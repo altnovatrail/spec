@@ -102,7 +102,6 @@ export const STATES = [
   { name: "home-quota-half", title: "Home, tutor time more than half used: yellow", from: "home", shows: "More than half used", run: (t) => (t.c.setState({ quotaPct: 65, quotaOut: false }), t.v().hs.toggleQuota()) },
   { name: "home-quota-low", title: "Home, tutor time almost used up: red", from: "home", shows: "Almost used up", run: (t) => (t.c.setState({ quotaPct: 85, quotaOut: false }), t.v().hs.toggleQuota()) },
   { name: "home-quota-out", title: "Home, tutor time used up: the full red ring's sign, and when it comes back", from: "home", shows: "Used up for today", run: (t) => (t.c.setState({ quotaPct: 100, quotaOut: true }), t.v().hs.toggleQuota()) },
-  { name: "home-legend", title: "Home, what the marks mean", from: "home", shows: "Time to review", run: (t) => t.v().hs.toggleLegend() },
   { name: "home-pages", title: "Home, the pages from paper on this device", from: "home", shows: "on this device", run: (t) => t.v().hs.togglePages() },
   { name: "home-tasks", title: "Home, which tasks to solve: the tutor's choice or a skill of the learner's own", from: "home", shows: "Which tasks to solve?", run: (t) => t.v().mods[0].pickOpen() },
   { name: "home-tasks-own", title: "Home, a skill of the learner's own chosen for a module's tasks", from: "home-tasks", shows: "Tasks on this skill alone", run: (t) => t.v().mods[0].rec[1].pick() },

@@ -295,10 +295,10 @@ test("the page opens a state by its address and says it is ready", async () => {
     return { doc: dom.window.document, app };
   };
 
-  const phone = await open("?screen=home-legend&device=phone");
+  const phone = await open("?screen=home-pages&device=phone");
   assert.equal(phone.doc.documentElement.dataset.ready, "true");
-  assert.equal(phone.doc.title, "Home, what the marks mean · phone");
-  assert.equal(phone.app.find("Main")[0].comp.state.legendOpen, true);
+  assert.equal(phone.doc.title, "Home, the pages from paper on this device · phone");
+  assert.equal(phone.app.find("Main")[0].comp.state.pagesOpen, true);
   assert.equal(phone.app.clock.live, true, "from the state on, the timers run live");
 
   const ipad = await open("?screen=module-task");
