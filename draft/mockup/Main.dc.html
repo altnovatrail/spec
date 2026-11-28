@@ -282,6 +282,20 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
 :where(.ph-home) .nt-subject-kind[data-kind="sequential"] { background: #1d1d1f; color: #ffffff; }
 :where(.ph-home) .nt-subject-kind[data-kind="rubric"] { background: rgb(246, 236, 252); color: #7a2ea8; }
 :where(.ph-home) .nt-subject-kind[data-kind="sheet"] { background: #fff4cc; color: #7a5200; }
+:where(.ph-home) button.nt-subject-kind { border: 0; font-family: inherit; cursor: pointer; }
+:where(.ph-home) .nt-kind-pop { display: flex; flex-direction: column; gap: 14px; box-sizing: border-box; background: rgba(255,255,255,0.98); color: #1d1d1f; }
+:where(.ph-home) .nt-kind-top { display: flex; align-items: center; gap: 12px; }
+:where(.ph-home) .nt-kind-top h2 { margin: 0; font-size: 17px; font-weight: 600; }
+:where(.ph-home) .nt-kind-top p { margin: 0; color: #6e6e73; font-size: 13px; }
+:where(.ph-home) .nt-kind-badge { display: inline-flex; flex: none; align-items: center; justify-content: center; inline-size: 40px; block-size: 40px; border-radius: 11px; font-size: 22px; }
+:where(.ph-home) .nt-kind-badge[data-kind="adaptive"] { background: rgb(232, 243, 255); color: rgb(0, 88, 184); }
+:where(.ph-home) .nt-kind-badge[data-kind="sheet"] { background: #fff4cc; color: #7a5200; }
+:where(.ph-home) .nt-kind-lines { display: flex; flex-direction: column; gap: 12px; margin: 0; padding: 0; list-style: none; }
+:where(.ph-home) .nt-kind-lines li { display: flex; align-items: flex-start; gap: 10px; font-size: 14px; line-height: 1.4; }
+:where(.ph-home) .nt-kind-sign { display: inline-flex; flex: none; margin-top: 1px; color: #6e6e73; font-size: 18px; }
+:where(.ph-home) .nt-kind-dots { display: inline-flex; flex: none; gap: 2px; margin-top: 6px; }
+:where(.ph-home) .nt-kind-pop .nt-dots.nt-kind-dots i { display: block; inline-size: 6px; block-size: 6px; border-radius: 1.5px; background: rgb(229, 229, 234); }
+:where(.ph-home) .nt-kind-ok { align-self: flex-start; min-block-size: 36px; padding: 0 16px; border: 0; border-radius: 18px; background: #e5f0ff; color: #0066cc; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
 :where(.ph-home) p.nt-subject-stat { margin: 0px; color: #6e6e73; font-size: 0.8125rem; }
 :where(.ph-home) .nt-subject-acts { display: flex; flex: 0 0 auto; align-items: center; gap: 0.625rem; }
 :where(.ph-home) .nt-subject-acts button.nt-icon-only.nt-subject-map { inline-size: 2.75rem; padding: 0px; border-color: transparent; border-radius: 50%; background: rgb(242, 242, 247); color: #1d1d1f; }
@@ -2414,7 +2428,7 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
                 <div class="nt-subject-words">
                   <div class="nt-subject-name">
                     <h3>{{m.name}}</h3>
-                    <span class="nt-subject-kind" data-kind="{{m.kind}}"><sc-if value="{{m.adaptive}}" hint-placeholder-val="{{ true }}"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="{{hs.ai.engine}}"></path></svg></sc-if><sc-if value="{{m.sheet}}" hint-placeholder-val="{{ false }}"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="{{hs.ai.sheet}}"></path></svg></sc-if>{{m.kindName}}</span>
+                    <sc-if value="{{m.explains}}" hint-placeholder-val="{{ true }}"><button class="nt-subject-kind" data-kind="{{m.kind}}" onClick="{{m.kindOpen}}" aria-haspopup="dialog" aria-expanded="{{m.kindStr}}" aria-label="{{m.kindAria}}"><sc-if value="{{m.adaptive}}" hint-placeholder-val="{{ true }}"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="{{hs.ai.engine}}"></path></svg></sc-if><sc-if value="{{m.sheet}}" hint-placeholder-val="{{ false }}"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="{{hs.ai.sheet}}"></path></svg></sc-if>{{m.kindName}}</button></sc-if><sc-if value="{{m.plainKind}}" hint-placeholder-val="{{ false }}"><span class="nt-subject-kind" data-kind="{{m.kind}}">{{m.kindName}}</span></sc-if>
                   </div>
                   <p class="nt-subject-stat">{{m.done}}</p>
                 </div>
@@ -2422,6 +2436,14 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
                   <button class="nt-icon-only nt-subject-map tip tip-b" onClick="{{m.map}}" aria-label="Skill map" data-tip="Skill map"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="{{hs.ai.skillMap}}"></path></svg></button>
                 </div>
               </div>
+              <!-- What the kind means, on the hover of a mouse or a stylus and on a click or a tap: Adaptive and the fixed set, as the course's canvas; Got it closes it. -->
+              <sc-if value="{{m.kindOn}}" hint-placeholder-val="{{ false }}">
+              <div class="nt-pop nt-kind-pop" role="dialog" aria-label="{{m.kindName}}" style="z-index: 6; {{hs.P.kind}}">
+                <div class="nt-kind-top"><span class="nt-kind-badge" data-kind="{{m.kind}}" aria-hidden="true"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor"><path d="{{m.kindIcon}}"></path></svg></span><div><h2>{{m.kindName}}</h2><p>{{m.kindSub}}</p></div></div>
+                <ul class="nt-kind-lines"><sc-for list="{{m.kindLines}}" as="k" hint-placeholder-count="4"><li><sc-if value="{{k.icon}}" hint-placeholder-val="{{ true }}"><span class="nt-kind-sign" aria-hidden="true"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor"><path d="{{k.icon}}"></path></svg></span></sc-if><sc-if value="{{k.dots}}" hint-placeholder-val="{{ false }}"><span class="nt-kind-dots nt-dots" aria-hidden="true"><sc-for list="{{k.dots}}" as="d" hint-placeholder-count="3"><i data-state="{{d.st}}"></i></sc-for></span></sc-if>{{k.text}}</li></sc-for></ul>
+                <button class="nt-kind-ok" onClick="{{hs.closePop}}">Got it</button>
+              </div>
+              </sc-if>
               <div class="nt-dots" role="img" aria-label="{{m.aria}}"><sc-for list="{{m.dots}}" as="d" hint-placeholder-count="20"><i data-state="{{d.st}}"></i></sc-for></div>
               <!-- The module's two ways in, the lesson's shut while the lessons are remade. Its lesson: the row leads to the page of the module's lessons — lessons may run side by side, so no number of them —, and under it the steps of this one and Continue. Its tasks: the row opens which skill they train — the tutor's choice, or one skill of the learner's own, the tasks on it alone —, and Solve. A module of tasks alone has the second. -->
               <div class="nt-modes">
@@ -3181,6 +3203,10 @@ const AI = {
   camera: 'M12 17.5q1.875 0 3.188-1.312T16.5 13t-1.312-3.187T12 8.5T8.813 9.813T7.5 13t1.313 3.188T12 17.5m0-2q-1.05 0-1.775-.725T9.5 13t.725-1.775T12 10.5t1.775.725T14.5 13t-.725 1.775T12 15.5M4 21q-.825 0-1.412-.587T2 19V7q0-.825.588-1.412T4 5h3.15L8.4 3.65q.275-.3.663-.475T9.875 3h4.25q.425 0 .813.175t.662.475L16.85 5H20q.825 0 1.413.588T22 7v12q0 .825-.587 1.413T20 21zm0-2h16V7h-4.05l-1.825-2h-4.25L8.05 7H4zm8-6',
   pages: 'M13.25 12.5L12.1 11q-.15-.2-.4-.2t-.4.2l-1.675 2.2q-.2.25-.063.525t.463.275h7.95q.325 0 .462-.275t-.062-.525l-2.425-3.175q-.15-.2-.4-.2t-.4.2zM8 18q-.825 0-1.412-.587T6 16V4q0-.825.588-1.412T8 2h12q.825 0 1.413.588T22 4v12q0 .825-.587 1.413T20 18zm0-2h12V4H8zm-4 6q-.825 0-1.412-.587T2 20V7q0-.425.288-.712T3 6t.713.288T4 7v13h13q.425 0 .713.288T18 21t-.288.713T17 22zM8 4v12z',
   sheet: 'M9 18h6q.425 0 .713-.288T16 17t-.288-.712T15 16H9q-.425 0-.712.288T8 17t.288.713T9 18m0-4h6q.425 0 .713-.288T16 13t-.288-.712T15 12H9q-.425 0-.712.288T8 13t.288.713T9 14m-3 8q-.825 0-1.412-.587T4 20V4q0-.825.588-1.412T6 2h7.175q.4 0 .763.15t.637.425l4.85 4.85q.275.275.425.638t.15.762V20q0 .825-.587 1.413T18 22zm7-14V4H6v16h12V9h-4q-.425 0-.712-.288T13 8',
+  review: 'M12 21q-1.875 0-3.512-.712t-2.85-1.925t-1.925-2.85T3 12t.713-3.512t1.924-2.85t2.85-1.925T12 3q2.05 0 3.888.875T19 6.35V5q0-.425.288-.712T20 4t.713.288T21 5v4q0 .425-.288.713T20 10h-4q-.425 0-.712-.288T15 9t.288-.712T16 8h1.75q-1.025-1.4-2.525-2.2T12 5Q9.075 5 7.038 7.038T5 12t2.038 4.963T12 19q2.375 0 4.25-1.425t2.475-3.675q.125-.4.45-.6t.725-.15q.425.05.675.362t.15.688q-.725 2.975-3.15 4.888T12 21m1-9.4l2.5 2.5q.275.275.275.7t-.275.7t-.7.275t-.7-.275l-2.8-2.8q-.15-.15-.225-.337T11 11.975V8q0-.425.288-.712T12 7t.713.288T13 8z',
+  checkCircle: 'm10.6 13.8l-2.15-2.15q-.275-.275-.7-.275t-.7.275t-.275.7t.275.7L9.9 15.9q.3.3.7.3t.7-.3l5.65-5.65q.275-.275.275-.7t-.275-.7t-.7-.275t-.7.275zM12 22q-2.075 0-3.9-.788t-3.175-2.137T2.788 15.9T2 12t.788-3.9t2.137-3.175T8.1 2.788T12 2t3.9.788t3.175 2.137T21.213 8.1T22 12t-.788 3.9t-2.137 3.175t-3.175 2.138T12 22m0-2q3.35 0 5.675-2.325T20 12t-2.325-5.675T12 4T6.325 6.325T4 12t2.325 5.675T12 20m0-8',
+  removeDone: 'm21.125 21.1l-5.9-5.9l-2.15 2.15q-.3.3-.7.3t-.7-.3l-4.25-4.25q-.3-.3-.287-.7t.287-.7q.3-.3.713-.312t.712.287l3.525 3.525l1.4-1.4l-9.65-9.65q-.3-.3-.288-.7t.288-.7q.3-.3.713-.312t.712.287L22.525 19.7q.275.275.275.7t-.275.7t-.7.275t-.7-.275m-15.1-3.75l-4.25-4.25q-.275-.275-.275-.7t.275-.7t.7-.275t.7.275l3.55 3.55l1.4 1.4l-.7.7q-.3.3-.7.3t-.7-.3m12-4.95l-1.4-1.4l4.225-4.225q.275-.275.675-.287t.7.262t.313.7t-.288.725zm-2.85-2.85l-1.4-1.4l1.45-1.45q.275-.275.7-.275t.7.275t.275.7t-.275.7z',
+  spark: 'M19 8.3q-.125 0-.263-.075T18.55 8l-.8-1.75l-1.75-.8q-.15-.05-.225-.187T15.7 5q0-.125.075-.262T16 4.55l1.75-.8l.8-1.75q.05-.15.188-.225T19 1.7q.125 0 .263.075T19.45 2l.8 1.75l1.75.8q.15.05.225.188T22.3 5q0 .125-.075.263T22 5.45l-1.75.8l-.8 1.75q-.05.15-.188.225T19 8.3Zm0 14q-.125 0-.263-.075T18.55 22l-.8-1.75l-1.75-.8q-.15-.05-.225-.188T15.7 19q0-.125.075-.263T16 18.55l1.75-.8l.8-1.75q.05-.15.188-.225T19 15.7q.125 0 .263.075t.187.225l.8 1.75l1.75.8q.15.05.225.188T22.3 19q0 .125-.075.263T22 19.45l-1.75.8l-.8 1.75q-.05.15-.188.225T19 22.3ZM9 18.575q-.275 0-.525-.15T8.1 18l-1.6-3.5L3 12.9q-.275-.125-.425-.375T2.425 12q0-.275.15-.525T3 11.1l3.5-1.6L8.1 6q.125-.275.375-.425T9 5.425q.275 0 .525.15T9.9 6l1.6 3.5l3.5 1.6q.275.125.425.375t.15.525q0 .275-.15.525T15 12.9l-3.5 1.6L9.9 18q-.125.275-.375.425t-.525.15Zm0-3.425L10 13l2.15-1L10 11L9 8.85L8 11l-2.15 1L8 13l1 2.15ZM9 12Z',
   engine: 'M6 12.05q0 .4.05.788t.175.762q.125.425-.025.813t-.525.562q-.4.2-.787.038t-.513-.588q-.2-.575-.288-1.175T4 12.05q0-3.35 2.325-5.7T12 4h.175l-.9-.9Q11 2.825 11 2.4t.275-.7t.7-.275t.7.275l2.6 2.6q.3.3.3.7t-.3.7l-2.6 2.6q-.275.275-.7.275t-.7-.275T11 7.6t.275-.7l.9-.9H12Q9.5 6 7.75 7.763T6 12.05m12-.1q0-.4-.05-.787t-.175-.763q-.125-.425.025-.812t.525-.563q.4-.2.787-.037t.513.587q.2.575.288 1.175t.087 1.2q0 3.35-2.325 5.7T12 20h-.175l.9.9q.275.275.275.7t-.275.7t-.7.275t-.7-.275l-2.6-2.6q-.3-.3-.3-.7t.3-.7l2.6-2.6q.275-.275.7-.275t.7.275t.275.7t-.275.7l-.9.9H12q2.5 0 4.25-1.762T18 11.95',
   skillMap: 'M15 19v-1h-2q-.825 0-1.412-.587T11 16V8H9v1q0 .825-.587 1.413T7 11H4q-.825 0-1.412-.587T2 9V5q0-.825.588-1.412T4 3h3q.825 0 1.413.588T9 5v1h6V5q0-.825.588-1.412T17 3h3q.825 0 1.413.588T22 5v4q0 .825-.587 1.413T20 11h-3q-.825 0-1.412-.587T15 9V8h-2v8h2v-1q0-.825.588-1.412T17 13h3q.825 0 1.413.588T22 15v4q0 .825-.587 1.413T20 21h-3q-.825 0-1.412-.587T15 19M4 5v4zm13 10v4zm0-10v4zm0 4h3V5h-3zm0 10h3v-4h-3zM4 9h3V5H4z',
   play: 'M8 17.175V6.825q0-.425.3-.713t.7-.287q.125 0 .263.037t.262.113l8.15 5.175q.225.15.338.375t.112.475t-.112.475t-.338.375l-8.15 5.175q-.125.075-.262.113T9 18.175q-.4 0-.7-.288t-.3-.712m2-1.825L15.25 12L10 8.65z',
@@ -5306,14 +5332,14 @@ class Component extends DCLogic {
   }
 
   homeVals(s, PH, pip, later) {
-    const SHUT = { homeLoading: false, helpOpen: false, switchOpen: false, menuView: 'main', legendOpen: false, pagesOpen: false, grownOpen: false, bellOpen: false, quotaOpen: false, modsOpen: false, chatOpen: false, aboutMod: null, skillsMod: null, mapSel: null, tasksPick: null };
+    const SHUT = { homeLoading: false, helpOpen: false, switchOpen: false, menuView: 'main', legendOpen: false, pagesOpen: false, grownOpen: false, bellOpen: false, quotaOpen: false, modsOpen: false, chatOpen: false, aboutMod: null, skillsMod: null, mapSel: null, tasksPick: null, kindMod: null };
     const tog = (k) => () => this.setState({ ...SHUT, [k]: !this.state[k] });
     const go = (screen) => () => this.setState({ ...SHUT, screen });
     // Subjects and the map in app's frame of a screen: under the row, 116 from the top on the iPad and 84 on the phone.
     const L = PH ? { h1: 28, gap1: 26, catCols: 'minmax(0, 1fr)', mapFlex: 'none' } : { h1: 32, gap1: 26, catCols: 'repeat(2, minmax(0, 1fr))', mapFlex: '1 1 auto' };
     const POP = 'border-radius: 20px; padding: 10px; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.08), 0 16px 48px rgba(17,24,39,0.16)';
     const SHEET = 'left: 0; right: 0; bottom: 0; border-radius: 28px 28px 0 0; padding: 56px 16px 28px; box-shadow: 0 -10px 40px rgba(0,0,0,0.16)';
-    const P = PH ? { account: SHEET, bell: SHEET, quota: SHEET, pages: SHEET, legend: SHEET, mods: SHEET, about: 'position: fixed; ' + SHEET, skills: 'position: fixed; ' + SHEET, tasks: 'position: fixed; ' + SHEET } : {
+    const P = PH ? { account: SHEET, bell: SHEET, quota: SHEET, pages: SHEET, legend: SHEET, mods: SHEET, about: 'position: fixed; ' + SHEET, skills: 'position: fixed; ' + SHEET, tasks: 'position: fixed; ' + SHEET, kind: 'position: fixed; ' + SHEET } : {
       // Each hangs from its button in the row or the pills: under it, at its start or its end, as app's pop-overs.
       account: 'right: 41px; top: 86px; width: 320px; transform-origin: top right; ' + POP + '; padding: 8px',
       bell: 'right: 159px; top: 86px; width: 300px; transform-origin: top right; ' + POP + '; padding: 12px',
@@ -5325,7 +5351,9 @@ class Component extends DCLogic {
       about: 'position: absolute; right: 10px; top: 60px; width: 320px; transform-origin: top right; ' + POP + '; padding: 10px 8px 8px',
       skills: 'position: absolute; left: 12px; right: 12px; top: 196px; transform-origin: top left; ' + POP + '; padding: 10px 8px 10px',
       // Which tasks to solve hangs under its tile, as wide as the tile, so that Solve stays in sight.
-      tasks: 'position: absolute; left: 0; right: 0; top: calc(100% + 8px); transform-origin: top center; ' + POP + '; padding: 18px' };
+      tasks: 'position: absolute; left: 0; right: 0; top: calc(100% + 8px); transform-origin: top center; ' + POP + '; padding: 18px',
+      // What a kind means hangs under its mark, at the mark's start.
+      kind: 'position: absolute; left: 76px; top: 62px; width: 420px; transform-origin: top left; ' + POP + '; padding: 18px' };
 
     // The cognitive map is not built yet: its place is shown, shut. A module's skill map opens from Subjects.
     const ICONS = { lock: 'M5 11h14v9H5zM8 11V8a4 4 0 0 1 8 0v3', map: 'M6 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM6 15.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM18 9.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM8.3 7.1l7.4 3.8M8.3 16.9l7.4-3.8' };
@@ -5482,7 +5510,7 @@ class Component extends DCLogic {
       mapLegend: (M.skills[0].st === 'rubric' ? ['rubric'] : ['mastered', 'review', 'progress', 'ready', 'locked']).map((k) => ({ name: word(k), st: DOT[k], n: M.skills.filter((x) => x.st === k).length })),
       modPick: MODS.map((m) => ({ ...m, on: m.name === s.mapMod, bg: m.name === s.mapMod ? 'rgba(0,113,227,0.08)' : 'transparent', pick: () => this.setState({ ...SHUT, mapMod: m.name }) })),
 
-      anyPop: s.helpOpen || s.switchOpen || s.legendOpen || s.pagesOpen || s.grownOpen || s.bellOpen || s.quotaOpen || s.modsOpen || !!s.aboutMod || !!s.skillsMod || !!s.tasksPick,
+      anyPop: s.helpOpen || s.switchOpen || s.legendOpen || s.pagesOpen || s.grownOpen || s.bellOpen || s.quotaOpen || s.modsOpen || !!s.aboutMod || !!s.skillsMod || !!s.tasksPick || !!s.kindMod,
       scrim: PH ? 'rgba(0,0,0,0.22)' : 'transparent', closePop: () => this.setState({ ...SHUT }),
       // The bell's notices: the next version of the privacy policy, as its page names it, until a state says there is none.
       ...(() => {
@@ -6034,7 +6062,23 @@ class Component extends DCLogic {
         reset: () => this.setState({ tasksPick: null, skillOpen: false, taskSkill: { ...(this.state.taskSkill || {}), [m.name]: '' } }),
         solve: m.sheet ? this.openBoard : m.name === OLY ? this.openModule : m.name === ESS ? this.openEssays : () => (this.openLesson(m.name), firstTask >= 0 && this.goSeg(firstTask)), solveAria: 'Solve the tasks of ' + m.name,
         rec: rec.map(chip), groups: tiers.map((name, t) => ({ name, chips: skills.filter((k) => k.t === t).map(chip) })).filter((g) => g.chips.length) };
-      const look = { name: m.name, meta: m.meta, glyph: m.glyph, color: m.color, letter: m.name[0], tone: m.tone, sheet: !!m.sheet, picks: !m.sheet };
+      const kindOn = s.kindMod === m.name;
+      const look = { name: m.name, meta: m.meta, glyph: m.glyph, color: m.color, letter: m.name[0], tone: m.tone, sheet: !!m.sheet, picks: !m.sheet,
+        explains: !m.mark, plainKind: !!m.mark, kindOn, kindStr: String(kindOn),
+        kindOpen: () => this.setState({ helpOpen: false, switchOpen: false, legendOpen: false, pagesOpen: false, bellOpen: false, quotaOpen: false, tasksPick: null, kindMod: kindOn ? null : m.name }),
+        kindAria: (m.sheet ? 'Fixed set' : 'Adaptive') + ': what it means', kindIcon: m.sheet ? AI.sheet : AI.engine,
+        kindSub: m.sheet ? 'The tasks of this module are the same for everyone and never change' : 'The module adapts to the learner',
+        kindLines: m.sheet ? [
+          { icon: AI.sheet, dots: null, text: 'The tasks are made in advance and go in order: they do not adapt to the learner and do not grow by themselves' },
+          { icon: '', dots: [{ st: 'solved' }, { st: 'solved' }, { st: 'not-yet' }], text: 'The squares under the title are tasks: green solved, grey not yet' },
+          { icon: AI.spark, dots: null, text: 'AI checks the solution' },
+          { icon: AI.removeDone, dots: null, text: 'Solved tasks mark no skill mastered' }
+        ] : [
+          { icon: AI.engine, dots: null, text: 'The tutor picks the next task by how the last ones went: not too easy and not too hard' },
+          { icon: '', dots: [{ st: 'mastered' }, { st: 'time-to-review' }, { st: 'in-progress' }], text: 'The squares under the title are the module’s skills: green mastered, orange time to review, blue in progress' },
+          { icon: AI.review, dots: null, text: 'A mastered skill comes back for review in time, so that it is not forgotten' },
+          { icon: AI.checkCircle, dots: null, text: 'Whether a solution is right, a program checks' }
+        ] };
       // The check board counts its tasks, not its skills: a square for each, solved or not yet, in the page's order, and its tile says how many are solved
       // and which is next. Its solved tasks master no skill, so its kind is the fixed set, never Adaptive.
       if (m.sheet) {
