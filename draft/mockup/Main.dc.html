@@ -295,7 +295,20 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
 :where(.ph-home) .nt-kind-sign { display: inline-flex; flex: none; margin-top: 1px; color: #6e6e73; font-size: 18px; }
 :where(.ph-home) .nt-kind-dots { display: inline-flex; flex: none; gap: 2px; margin-top: 6px; }
 :where(.ph-home) .nt-kind-pop .nt-dots.nt-kind-dots i { display: block; inline-size: 6px; block-size: 6px; border-radius: 1.5px; background: rgb(229, 229, 234); }
+:where(.ph-home) button.nt-dots-open { display: flex; align-items: center; min-block-size: 44px; margin-block: -10px; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+:where(.ph-home) .nt-key { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none; }
+:where(.ph-home) .nt-key li { display: grid; grid-template-columns: auto 1fr auto; align-items: center; column-gap: 10px; font-size: 14px; }
+:where(.ph-home) .nt-key-word { font-weight: 600; }
+:where(.ph-home) .nt-key-count { color: #6e6e73; font-variant-numeric: tabular-nums; }
+:where(.ph-home) .nt-key-line { grid-column: 2 / 4; color: #6e6e73; font-size: 13px; line-height: 1.35; }
+:where(.ph-home) .nt-key-here { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; background: #f2f2f7; font-size: 14px; }
+:where(.ph-home) .nt-key-here div { display: flex; flex-direction: column; }
+:where(.ph-home) .nt-key-here span { color: #636366; font-size: 13px; }
+:where(.ph-home) .nt-kind-pop .nt-dots.nt-key-sw i { display: block; inline-size: 12px; block-size: 12px; border-radius: 3px; background: rgb(229, 229, 234); }
+:where(.ph-home) .nt-key-hint { margin: 0; color: #6e6e73; font-size: 13px; }
+:where(.ph-home) .nt-key-acts { display: flex; gap: 8px; }
 :where(.ph-home) .nt-kind-ok { align-self: flex-start; min-block-size: 36px; padding: 0 16px; border: 0; border-radius: 18px; background: #e5f0ff; color: #0066cc; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+:where(.ph-home) .nt-kind-ok.nt-key-quiet { background: transparent; }
 :where(.ph-home) p.nt-subject-stat { margin: 0px; color: #6e6e73; font-size: 0.8125rem; }
 :where(.ph-home) .nt-subject-acts { display: flex; flex: 0 0 auto; align-items: center; gap: 0.625rem; }
 :where(.ph-home) .nt-subject-acts button.nt-icon-only.nt-subject-map { inline-size: 2.75rem; padding: 0px; border-color: transparent; border-radius: 50%; background: rgb(242, 242, 247); color: #1d1d1f; }
@@ -2444,7 +2457,17 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
                 <button class="nt-kind-ok" onClick="{{hs.closePop}}">Got it</button>
               </div>
               </sc-if>
-              <div class="nt-dots" role="img" aria-label="{{m.aria}}"><sc-for list="{{m.dots}}" as="d" hint-placeholder-count="20"><i data-state="{{d.st}}"></i></sc-for></div>
+              <!-- The squares are the button of their legend, on hover and on a click or a tap, as the course's canvas: how many, the skill or the task under the pointer — the next task until the pointer is on another —, each state with its count and what it means, and the skill map or Solve with Got it. -->
+              <button class="nt-dots-open" onClick="{{m.dotsOpen}}" aria-haspopup="dialog" aria-expanded="{{m.dotsStr}}" aria-label="{{m.aria}}"><span class="nt-dots"><sc-for list="{{m.dots}}" as="d" hint-placeholder-count="20"><i data-state="{{d.st}}" onPointerEnter="{{d.at}}"></i></sc-for></span></button>
+              <sc-if value="{{m.dotsOn}}" hint-placeholder-val="{{ false }}">
+              <div class="nt-pop nt-kind-pop" role="dialog" aria-label="{{m.dotsTitle}}" style="z-index: 6; {{hs.P.dots}}">
+                <div class="nt-kind-top"><div><h2>{{m.dotsTitle}}</h2><p>{{m.dotsSub}}</p></div></div>
+                <sc-if value="{{m.here}}" hint-placeholder-val="{{ true }}"><div class="nt-key-here"><span class="nt-dots nt-key-sw" aria-hidden="true"><i data-state="{{m.hereSt}}"></i></span><div><b>{{m.hereName}}</b><span>{{m.hereWord}}</span></div></div></sc-if>
+                <ul class="nt-key"><sc-for list="{{m.keys}}" as="k" hint-placeholder-count="5"><li><span class="nt-dots nt-key-sw" aria-hidden="true"><i data-state="{{k.st}}"></i></span><span class="nt-key-word">{{k.word}}</span><span class="nt-key-count">{{k.count}}</span><sc-if value="{{k.line}}" hint-placeholder-val="{{ true }}"><span class="nt-key-line">{{k.line}}</span></sc-if></li></sc-for></ul>
+                <p class="nt-key-hint">{{m.dotsHint}}</p>
+                <div class="nt-key-acts"><button class="nt-kind-ok" onClick="{{m.dotsGo}}">{{m.dotsGoName}}</button><button class="nt-kind-ok nt-key-quiet" onClick="{{hs.closePop}}">Got it</button></div>
+              </div>
+              </sc-if>
               <!-- The module's two ways in, the lesson's shut while the lessons are remade. Its lesson: the row leads to the page of the module's lessons — lessons may run side by side, so no number of them —, and under it the steps of this one and Continue. Its tasks: the row opens which skill they train — the tutor's choice, or one skill of the learner's own, the tasks on it alone —, and Solve. A module of tasks alone has the second. -->
               <div class="nt-modes">
                 <sc-if value="{{m.hasLesson}}" hint-placeholder-val="{{ true }}">
@@ -5332,14 +5355,14 @@ class Component extends DCLogic {
   }
 
   homeVals(s, PH, pip, later) {
-    const SHUT = { homeLoading: false, helpOpen: false, switchOpen: false, menuView: 'main', legendOpen: false, pagesOpen: false, grownOpen: false, bellOpen: false, quotaOpen: false, modsOpen: false, chatOpen: false, aboutMod: null, skillsMod: null, mapSel: null, tasksPick: null, kindMod: null };
+    const SHUT = { homeLoading: false, helpOpen: false, switchOpen: false, menuView: 'main', legendOpen: false, pagesOpen: false, grownOpen: false, bellOpen: false, quotaOpen: false, modsOpen: false, chatOpen: false, aboutMod: null, skillsMod: null, mapSel: null, tasksPick: null, kindMod: null, dotsMod: null, dotsAt: null };
     const tog = (k) => () => this.setState({ ...SHUT, [k]: !this.state[k] });
     const go = (screen) => () => this.setState({ ...SHUT, screen });
     // Subjects and the map in app's frame of a screen: under the row, 116 from the top on the iPad and 84 on the phone.
     const L = PH ? { h1: 28, gap1: 26, catCols: 'minmax(0, 1fr)', mapFlex: 'none' } : { h1: 32, gap1: 26, catCols: 'repeat(2, minmax(0, 1fr))', mapFlex: '1 1 auto' };
     const POP = 'border-radius: 20px; padding: 10px; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.08), 0 16px 48px rgba(17,24,39,0.16)';
     const SHEET = 'left: 0; right: 0; bottom: 0; border-radius: 28px 28px 0 0; padding: 56px 16px 28px; box-shadow: 0 -10px 40px rgba(0,0,0,0.16)';
-    const P = PH ? { account: SHEET, bell: SHEET, quota: SHEET, pages: SHEET, legend: SHEET, mods: SHEET, about: 'position: fixed; ' + SHEET, skills: 'position: fixed; ' + SHEET, tasks: 'position: fixed; ' + SHEET, kind: 'position: fixed; ' + SHEET } : {
+    const P = PH ? { account: SHEET, bell: SHEET, quota: SHEET, pages: SHEET, legend: SHEET, mods: SHEET, about: 'position: fixed; ' + SHEET, skills: 'position: fixed; ' + SHEET, tasks: 'position: fixed; ' + SHEET, kind: 'position: fixed; ' + SHEET, dots: 'position: fixed; ' + SHEET } : {
       // Each hangs from its button in the row or the pills: under it, at its start or its end, as app's pop-overs.
       account: 'right: 41px; top: 86px; width: 320px; transform-origin: top right; ' + POP + '; padding: 8px',
       bell: 'right: 159px; top: 86px; width: 300px; transform-origin: top right; ' + POP + '; padding: 12px',
@@ -5353,7 +5376,8 @@ class Component extends DCLogic {
       // Which tasks to solve hangs under its tile, as wide as the tile, so that Solve stays in sight.
       tasks: 'position: absolute; left: 0; right: 0; top: calc(100% + 8px); transform-origin: top center; ' + POP + '; padding: 18px',
       // What a kind means hangs under its mark, at the mark's start.
-      kind: 'position: absolute; left: 76px; top: 62px; width: 420px; transform-origin: top left; ' + POP + '; padding: 18px' };
+      kind: 'position: absolute; left: 76px; top: 62px; width: 420px; transform-origin: top left; ' + POP + '; padding: 18px',
+      dots: 'position: absolute; left: 76px; top: 104px; width: 400px; transform-origin: top left; ' + POP + '; padding: 18px' };
 
     // The cognitive map is not built yet: its place is shown, shut. A module's skill map opens from Subjects.
     const ICONS = { lock: 'M5 11h14v9H5zM8 11V8a4 4 0 0 1 8 0v3', map: 'M6 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM6 15.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM18 9.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM8.3 7.1l7.4 3.8M8.3 16.9l7.4-3.8' };
@@ -5510,7 +5534,7 @@ class Component extends DCLogic {
       mapLegend: (M.skills[0].st === 'rubric' ? ['rubric'] : ['mastered', 'review', 'progress', 'ready', 'locked']).map((k) => ({ name: word(k), st: DOT[k], n: M.skills.filter((x) => x.st === k).length })),
       modPick: MODS.map((m) => ({ ...m, on: m.name === s.mapMod, bg: m.name === s.mapMod ? 'rgba(0,113,227,0.08)' : 'transparent', pick: () => this.setState({ ...SHUT, mapMod: m.name }) })),
 
-      anyPop: s.helpOpen || s.switchOpen || s.legendOpen || s.pagesOpen || s.grownOpen || s.bellOpen || s.quotaOpen || s.modsOpen || !!s.aboutMod || !!s.skillsMod || !!s.tasksPick || !!s.kindMod,
+      anyPop: s.helpOpen || s.switchOpen || s.legendOpen || s.pagesOpen || s.grownOpen || s.bellOpen || s.quotaOpen || s.modsOpen || !!s.aboutMod || !!s.skillsMod || !!s.tasksPick || !!s.kindMod || !!s.dotsMod,
       scrim: PH ? 'rgba(0,0,0,0.22)' : 'transparent', closePop: () => this.setState({ ...SHUT }),
       // The bell's notices: the next version of the privacy policy, as its page names it, until a state says there is none.
       ...(() => {
@@ -6065,7 +6089,7 @@ class Component extends DCLogic {
       const kindOn = s.kindMod === m.name;
       const look = { name: m.name, meta: m.meta, glyph: m.glyph, color: m.color, letter: m.name[0], tone: m.tone, sheet: !!m.sheet, picks: !m.sheet,
         explains: !m.mark, plainKind: !!m.mark, kindOn, kindStr: String(kindOn),
-        kindOpen: () => this.setState({ helpOpen: false, switchOpen: false, legendOpen: false, pagesOpen: false, bellOpen: false, quotaOpen: false, tasksPick: null, kindMod: kindOn ? null : m.name }),
+        kindOpen: () => this.setState({ helpOpen: false, switchOpen: false, legendOpen: false, pagesOpen: false, bellOpen: false, quotaOpen: false, tasksPick: null, dotsMod: null, kindMod: kindOn ? null : m.name }),
         kindAria: (m.sheet ? 'Fixed set' : 'Adaptive') + ': what it means', kindIcon: m.sheet ? AI.sheet : AI.engine,
         kindSub: m.sheet ? 'The tasks of this module are the same for everyone and never change' : 'The module adapts to the learner',
         kindLines: m.sheet ? [
@@ -6079,20 +6103,43 @@ class Component extends DCLogic {
           { icon: AI.review, dots: null, text: 'A mastered skill comes back for review in time, so that it is not forgotten' },
           { icon: AI.checkCircle, dots: null, text: 'Whether a solution is right, a program checks' }
         ] };
+      const dotsOn = s.dotsMod === m.name, under = dotsOn ? s.dotsAt : null;
+      const legend = (title, sub, keys, hint, goName, go2) => ({ dotsOn, dotsStr: String(dotsOn), dotsTitle: title, dotsSub: sub, keys, dotsHint: hint, dotsGoName: goName,
+        dotsGo: () => (this.setState({ ...SHUT }), go2()),
+        dotsOpen: () => this.setState({ helpOpen: false, switchOpen: false, legendOpen: false, pagesOpen: false, bellOpen: false, quotaOpen: false, tasksPick: null, kindMod: null, dotsMod: dotsOn ? null : m.name, dotsAt: dotsOn ? null : this.state.dotsAt }) });
+      const point = (list) => list.map((d, i) => ({ ...d, at: () => this.setState({ dotsAt: i }) }));
       // The check board counts its tasks, not its skills: a square for each, solved or not yet, in the page's order, and its tile says how many are solved
       // and which is next. Its solved tasks master no skill, so its kind is the fixed set, never Adaptive.
       if (m.sheet) {
         const solved = Array.from({ length: m.tasks }, (_, i) => s.captured === 'sheet' && s.status[this.tkey(i + 1)] === 'done');
         const k = solved.filter(Boolean).length, next = solved.indexOf(false);
+        const n = under != null ? under : next < 0 ? null : next;
         return { ...go, ...look, kind: 'sheet', kindName: 'Fixed set', adaptive: false, done: m.tasks + ' tasks · checked by AI',
-          aria: 'Tasks: ' + k + ' solved, ' + (m.tasks - k) + ' not yet', dots: solved.map((x) => ({ st: x ? 'solved' : 'not-yet' })),
+          ...legend('The module’s tasks', 'Each square is one task, ' + m.tasks + ' in order', [
+            { st: 'solved', word: 'Solved', count: k, line: 'AI checked the solution on the sheet and accepted the answer' },
+            { st: 'not-yet', word: 'Not solved yet', count: m.tasks - k, line: 'Not begun, or its answer not accepted yet' }
+          ], 'The tasks go left to right in the order of the sheet. Solved tasks mark no skill mastered.', 'Solve', this.openBoard),
+          here: n != null, hereSt: n != null && solved[n] ? 'solved' : 'not-yet', hereName: n == null ? '' : 'Task ' + (n + 1) + (n === next ? ' · next' : ''),
+          hereWord: n != null && solved[n] ? 'Solved' : 'Not solved yet',
+          aria: 'Tasks: ' + k + ' solved, ' + (m.tasks - k) + ' not yet', dots: point(solved.map((x) => ({ st: x ? 'solved' : 'not-yet' }))),
           tasksEyebrow: 'Tasks', tasksTitle: 'Ready-made tasks, in order', tasksSub: 'Solved ' + k + ' of ' + m.tasks + (next < 0 ? '' : ' · next, task ' + (next + 1)) };
       }
-      if (m.mark) return { ...go, ...look, kind: 'rubric', kindName: 'Feedback by criteria', adaptive: false, done: m.mark + ' skills, each with a rubric',
-        aria: 'All the skills: Feedback by criteria: ' + m.mark, dots: Array.from({ length: m.mark }, () => ({ st: 'feedback-by-criteria' })) };
-      const all = m.sk.reduce((a, b) => a + b, 0), st = ['mastered', 'time-to-review', 'in-progress', 'ready-to-start', 'locked'];
-      return { ...go, ...look, kind: 'adaptive', kindName: 'Adaptive', adaptive: true, done: m.sk[0] + ' of ' + all + ' mastered',
-        aria: 'All the skills: ' + STATES.map((x, i) => x[1] + ': ' + m.sk[i]).join(', '), dots: m.sk.flatMap((n, i) => Array.from({ length: n }, () => ({ st: st[i] }))) };
+      // The legend of the skills: each of the five states with its count and what it means, a mark only when a skill has it, and the skill under the pointer
+      // by its title and state, in the order of the squares.
+      const st = ['mastered', 'time-to-review', 'in-progress', 'ready-to-start', 'locked'];
+      const MEANS = ['The learner solves such tasks with confidence', 'Mastered, but not met for a while: the tutor will give a task soon', 'The tutor gives tasks on these skills now',
+        'Everything the skill builds on is mastered', 'The skills it builds on come first'];
+      const counts = m.mark ? [0, 0, 0, 0, 0] : m.sk, all = m.mark || m.sk.reduce((a, b) => a + b, 0);
+      const keys = STATES.map((x, i) => ({ st: st[i], word: x[1], count: counts[i], line: MEANS[i] })).concat(m.mark ? [{ st: 'feedback-by-criteria', word: 'Feedback by criteria', count: m.mark, line: '' }] : []);
+      const named = MAPS[m.name] ? STATES.flatMap((x) => MAPS[m.name].skills.filter((k) => k.st === x[0])) : [];
+      const sq = m.mark ? Array.from({ length: m.mark }, () => 'feedback-by-criteria') : m.sk.flatMap((n, i) => Array.from({ length: n }, () => st[i]));
+      const one = under != null && named.length === sq.length ? named[under] : null;
+      const skillLegend = { ...legend('The module’s skills', 'Each square is one skill, ' + all + ' in all', keys, 'The squares go from mastered to locked.', 'Skill map', go.map),
+        here: !!one, hereSt: one ? sq[under] : 'mastered', hereName: one ? one.name : '', hereWord: one ? STATES[st.indexOf(sq[under])][1] : '', dots: point(sq.map((x) => ({ st: x }))) };
+      if (m.mark) return { ...go, ...look, ...skillLegend, kind: 'rubric', kindName: 'Feedback by criteria', adaptive: false, done: m.mark + ' skills, each with a rubric',
+        aria: 'All the skills: Feedback by criteria: ' + m.mark };
+      return { ...go, ...look, ...skillLegend, kind: 'adaptive', kindName: 'Adaptive', adaptive: true, done: m.sk[0] + ' of ' + all + ' mastered',
+        aria: 'All the skills: ' + STATES.map((x, i) => x[1] + ': ' + m.sk[i]).join(', ') };
   }
 }
 </script>

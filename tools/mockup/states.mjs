@@ -107,6 +107,7 @@ export const STATES = [
   { name: "home-tasks", title: "Home, which tasks to solve: the tutor's choice or a skill of the learner's own", from: "home", shows: "Which tasks to solve?", run: (t) => t.v().mods[0].pickOpen() },
   { name: "home-tasks-own", title: "Home, a skill of the learner's own chosen for a module's tasks", from: "home-tasks", shows: "Tasks on this skill alone", run: (t) => t.v().mods[0].rec[1].pick() },
   { name: "home-adaptive", title: "Home, what the kind Adaptive means, opened from its mark", from: "home", shows: "The module adapts to the learner", run: (t) => t.v().mods[0].kindOpen() },
+  { name: "home-dots", title: "Home, the legend of a module's squares of skills, a skill under the pointer", from: "home", shows: "Each square is one skill, 45 in all", run: (t) => (t.v().mods[0].dotsOpen(), t.v().mods[0].dots[30].at()) },
   { name: "lessons", title: "The module's lessons, from the row of its lesson on Home", from: "home", shows: "IN ANY ORDER", run: (t) => t.v().mods[0].lessons() },
   { name: "subjects", title: "Subjects, the catalog of this server", from: "home", shows: "Introductory block", run: (t) => t.v().hs.goSubjects() },
   { name: "subjects-about", title: "Subjects, About a module under its ⋯", from: "subjects", shows: "Apache-2.0", run: (t) => t.v().hs.catOn[0].about() },
@@ -122,6 +123,7 @@ export const STATES = [
   { name: "board-correct", title: "Correct on a task of the check board, and Next task", from: "board-not-yet", shows: "Correct", run: (t) => t.v().check() },
   { name: "board-home-solved", title: "Home after a task of the check board was solved: its square green, the next task named", from: "board-correct", shows: "Solved 1 of 11 · next, task 2", run: (t) => t.c.back() },
   { name: "board-fixed", title: "Home, what the fixed set of the check board means, opened from its mark", from: "board-home", shows: "never change", run: (t) => t.v().mods[2].kindOpen() },
+  { name: "board-dots", title: "Home, the legend of the check board's squares of tasks, the next task named", from: "board-home-solved", shows: "Task 2 · next", run: (t) => t.v().mods[2].dotsOpen() },
   // A task of the olympiad module on the same sheet, from Solve on its card: one at a time, as the engine picks it, the skill at the right. A proposal to the author.
   { name: "module-task", title: "A task of the olympiad module on the sheet of a task from paper", from: "home", shows: "Each line in the picture is a match", run: (t) => t.v().mods[0].solve() },
   { name: "module-task-options", title: "A task of the olympiad module, its answer options opened on the tracing paper", from: "module-task", shows: "13", run: (t) => t.v().tr.open() },
