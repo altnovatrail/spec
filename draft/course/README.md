@@ -53,6 +53,6 @@ From `discussion.html`, each with options and a recommendation there: Q1 who vou
 
 ## What the work found
 
-- `api` keeps no task of an attempt from the sheet: a paper attempt's row holds neither its module nor its task, the schema forbids them, and a later attempt of a sheet task names neither. `app` keeps the sheet of a module in the tab's memory alone. So nothing knew which tasks of the check board were solved, and `app` did not know their number on Home: the contract and `api` change for it (E28).
+- `api` keeps no task of an attempt from the sheet: a paper attempt's row holds neither its module nor its task, the schema forbids them, and a later attempt of a sheet task names neither. `app` keeps the sheet of a module in the tab's memory alone. So nothing knew which tasks of the check board were solved, and `app` did not know their number on Home. Now each such attempt keeps its module and task, a task begun anew names the attempt it renews, and `ConnectedModule.sheet_solved` gives Home the page's tasks, solved or not.
 - Keeping a sheet task's ID after its attempt closes changes what `docs/privacy.md` and the decision on tasks from paper say — that the history of such attempts is the device's alone — and the export of a profile.
-- The look of a module on the sheet in spec's interface mockup, `draft/mockup/`, had the same mistake as `app`: «Adaptive» and «0 of 3 mastered».
+- The look of a module on the sheet in spec's interface mockup, `draft/mockup/`, had the same mistake as `app`, «Adaptive» and «0 of 3 mastered»: both now draw the fixed set, the mockup's states `board-home` and `board-home-solved`.

@@ -1,12 +1,12 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/spec/export/6/profile.schema.json",
+  "$id": "https://altnovatrail.github.io/spec/export/7/profile.schema.json",
   "title": "Profile",
   "description": "A profile and every record of it, api/profiles/<id>.json.",
   "type": "object",
   "properties": {
     "format": {
-      "const": 6,
+      "const": 7,
       "description": "The version of the part, the integer in export/VERSION."
     },
     "profile_id": {
@@ -123,6 +123,15 @@
       },
       "description": "The profile's open attempts of tasks from paper, those of one page: api keeps one only while it is open, and nothing of it once it ends, by the retention periods of `docs/privacy.md`. Their page, crops and work are the device's, under paper/."
     },
+    "sheet_attempts": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/sheet_attempt",
+        "unevaluatedProperties": false,
+        "description": "An attempt of a task of a module on the sheet: one of them."
+      },
+      "description": "The profile's attempts of the tasks of modules on the sheet, open and closed, by when they began: api keeps of each its module and task, and after it closes how it closed, so that Home shows which tasks of such a module are solved; never its page, crop or work."
+    },
     "choices": {
       "type": "array",
       "items": {
@@ -205,6 +214,7 @@
     "lesson_runs",
     "attempts",
     "paper_attempts",
+    "sheet_attempts",
     "choices",
     "evidence",
     "state",
@@ -561,6 +571,49 @@
         "correct_answer_words_given",
         "submissions"
       ]
+    },
+    "sheet_attempt": {
+      "type": "object",
+      "properties": {
+        "attempt_id": {
+          "$ref": "common.schema.json#/$defs/id",
+          "description": "The attempt's ID; while it is open, paper_attempts holds it too."
+        },
+        "module_id": {
+          "type": "string",
+          "maxLength": 10000,
+          "description": "The ID of the module on the sheet whose task it is."
+        },
+        "task": {
+          "type": "string",
+          "maxLength": 10000,
+          "description": "The task's full ID; the database keeps the module ID and the local ID apart."
+        },
+        "begun_at": {
+          "$ref": "common.schema.json#/$defs/time",
+          "description": "When the attempt began."
+        },
+        "close_reason": {
+          "enum": [
+            "correct",
+            "left",
+            "abandoned",
+            "unchecked"
+          ],
+          "description": "Why the attempt was closed; absent while it is open."
+        },
+        "closed_at": {
+          "$ref": "common.schema.json#/$defs/time",
+          "description": "When it was closed; absent while it is open."
+        }
+      },
+      "required": [
+        "attempt_id",
+        "module_id",
+        "task",
+        "begun_at"
+      ],
+      "description": "An attempt of a task of a module on the sheet: its module and task, and how it closed."
     },
     "paper_attempt": {
       "type": "object",

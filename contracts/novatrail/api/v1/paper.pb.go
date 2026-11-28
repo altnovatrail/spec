@@ -304,8 +304,13 @@ type BeginPaperAttemptsRequest struct {
 	PageId string `protobuf:"bytes,5,opt,name=page_id,json=pageId,proto3" json:"page_id,omitempty"`
 	// The module solved on the sheet whose tasks the attempts are of, connected to the profile:
 	// empty for a page from paper. A later attempt of one of its tasks, after the one before closed,
-	// names no module and `tasks` 1, as a task from paper does.
-	ModuleId      string `protobuf:"bytes,6,opt,name=module_id,json=moduleId,proto3" json:"module_id,omitempty"`
+	// names no module and `tasks` 1, as a task from paper does, and names that attempt in `renews`.
+	ModuleId string `protobuf:"bytes,6,opt,name=module_id,json=moduleId,proto3" json:"module_id,omitempty"`
+	// With `tasks` 1 and no module: the attempt, of the profile and from paper, that this one begins
+	// anew. An attempt of a task of a module on the sheet passes its task to the new one, so that a
+	// later correct answer counts for that task; one of a page from paper passes nothing. Empty for
+	// a first attempt. An ID that is no attempt of the profile from paper is `invalid_argument`.
+	Renews        string `protobuf:"bytes,7,opt,name=renews,proto3" json:"renews,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -378,6 +383,13 @@ func (x *BeginPaperAttemptsRequest) GetPageId() string {
 func (x *BeginPaperAttemptsRequest) GetModuleId() string {
 	if x != nil {
 		return x.ModuleId
+	}
+	return ""
+}
+
+func (x *BeginPaperAttemptsRequest) GetRenews() string {
+	if x != nil {
+		return x.Renews
 	}
 	return ""
 }
@@ -471,7 +483,7 @@ const file_novatrail_api_v1_paper_proto_rawDesc = "" +
 	"\fturn_degrees\x18\x04 \x01(\x05R\vturnDegrees\"\x85\x01\n" +
 	"\tTaskFrame\x123\n" +
 	"\x03box\x18\x01 \x01(\v2!.novatrail.observation.v1.CropBoxR\x03box\x12C\n" +
-	"\vinstruction\x18\x02 \x01(\v2!.novatrail.observation.v1.CropBoxR\vinstruction\"\xd9\x01\n" +
+	"\vinstruction\x18\x02 \x01(\v2!.novatrail.observation.v1.CropBoxR\vinstruction\"\xf1\x01\n" +
 	"\x19BeginPaperAttemptsRequest\x12\x1d\n" +
 	"\n" +
 	"profile_id\x18\x01 \x01(\tR\tprofileId\x12'\n" +
@@ -479,7 +491,8 @@ const file_novatrail_api_v1_paper_proto_rawDesc = "" +
 	"\x05tasks\x18\x03 \x01(\x05R\x05tasks\x12(\n" +
 	"\x10own_key_provider\x18\x04 \x01(\tR\x0eownKeyProvider\x12\x17\n" +
 	"\apage_id\x18\x05 \x01(\tR\x06pageId\x12\x1b\n" +
-	"\tmodule_id\x18\x06 \x01(\tR\bmoduleId\"\x96\x01\n" +
+	"\tmodule_id\x18\x06 \x01(\tR\bmoduleId\x12\x16\n" +
+	"\x06renews\x18\a \x01(\tR\x06renews\"\x96\x01\n" +
 	"\x1aBeginPaperAttemptsResponse\x12\x1f\n" +
 	"\vattempt_ids\x18\x01 \x03(\tR\n" +
 	"attemptIds\x120\n" +

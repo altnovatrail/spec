@@ -601,7 +601,13 @@ type ConnectedModule struct {
 	// The task skill: the full ID of the skill the learner chose for the module's tasks, empty while
 	// the tutor chooses. A skill the graph of the current version no longer has is empty here, and
 	// the tutor chooses.
-	TaskSkill     string `protobuf:"bytes,5,opt,name=task_skill,json=taskSkill,proto3" json:"task_skill,omitempty"`
+	TaskSkill string `protobuf:"bytes,5,opt,name=task_skill,json=taskSkill,proto3" json:"task_skill,omitempty"`
+	// For a module on the sheet, one for each task its page holds for the learner now, in the order
+	// of the page, as `PaperService.BeginPaperAttempts` with its ID would begin them: whether the
+	// learner has solved the task, an attempt of it closed correct, on any version. Their number is
+	// the number of the page's tasks, which Home names before the page is begun. Empty for every
+	// other module and for one with no current version.
+	SheetSolved   []bool `protobuf:"varint,6,rep,packed,name=sheet_solved,json=sheetSolved,proto3" json:"sheet_solved,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -671,6 +677,13 @@ func (x *ConnectedModule) GetTaskSkill() string {
 	return ""
 }
 
+func (x *ConnectedModule) GetSheetSolved() []bool {
+	if x != nil {
+		return x.SheetSolved
+	}
+	return nil
+}
+
 var File_novatrail_api_v1_module_proto protoreflect.FileDescriptor
 
 const file_novatrail_api_v1_module_proto_rawDesc = "" +
@@ -707,14 +720,15 @@ const file_novatrail_api_v1_module_proto_rawDesc = "" +
 	"\tmodule_id\x18\x02 \x01(\tR\bmoduleId\x12\x14\n" +
 	"\x05skill\x18\x03 \x01(\tR\x05skill\"S\n" +
 	"\x14SetTaskSkillResponse\x12;\n" +
-	"\amodules\x18\x01 \x03(\v2!.novatrail.api.v1.ConnectedModuleR\amodules\"\xce\x01\n" +
+	"\amodules\x18\x01 \x03(\v2!.novatrail.api.v1.ConnectedModuleR\amodules\"\xf1\x01\n" +
 	"\x0fConnectedModule\x12\x1b\n" +
 	"\tmodule_id\x18\x01 \x01(\tR\bmoduleId\x12=\n" +
 	"\fconnected_at\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\vconnectedAt\x12%\n" +
 	"\x0epackage_digest\x18\x03 \x01(\tR\rpackageDigest\x12\x19\n" +
 	"\bon_sheet\x18\x04 \x01(\bR\aonSheet\x12\x1d\n" +
 	"\n" +
-	"task_skill\x18\x05 \x01(\tR\ttaskSkill2\x8e\x04\n" +
+	"task_skill\x18\x05 \x01(\tR\ttaskSkill\x12!\n" +
+	"\fsheet_solved\x18\x06 \x03(\bR\vsheetSolved2\x8e\x04\n" +
 	"\rModuleService\x12Z\n" +
 	"\vListCatalog\x12$.novatrail.api.v1.ListCatalogRequest\x1a%.novatrail.api.v1.ListCatalogResponse\x12`\n" +
 	"\rConnectModule\x12&.novatrail.api.v1.ConnectModuleRequest\x1a'.novatrail.api.v1.ConnectModuleResponse\x12i\n" +

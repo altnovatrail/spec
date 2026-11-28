@@ -127,8 +127,13 @@ message BeginPaperAttemptsRequest {
   string page_id = 5;
   // The module solved on the sheet whose tasks the attempts are of, connected to the profile:
   // empty for a page from paper. A later attempt of one of its tasks, after the one before closed,
-  // names no module and `tasks` 1, as a task from paper does.
+  // names no module and `tasks` 1, as a task from paper does, and names that attempt in `renews`.
   string module_id = 6;
+  // With `tasks` 1 and no module: the attempt, of the profile and from paper, that this one begins
+  // anew. An attempt of a task of a module on the sheet passes its task to the new one, so that a
+  // later correct answer counts for that task; one of a page from paper passes nothing. Empty for
+  // a first attempt. An ID that is no attempt of the profile from paper is `invalid_argument`.
+  string renews = 7;
 }
 
 // The attempts begun.

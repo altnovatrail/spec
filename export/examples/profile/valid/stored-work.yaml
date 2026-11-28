@@ -1,5 +1,5 @@
 # Synthetic: no learner's data. IDs, times and values are made up.
-format: 6
+format: 7
 profile_id: "p-1"
 owner: false
 pseudonym: "Comet"
@@ -68,6 +68,7 @@ attempts:
     close_reason: "correct"
     closed_at: "2026-11-10T09:40:00Z"
 paper_attempts: []
+sheet_attempts: []
 choices: []
 evidence:
   - seq: 1

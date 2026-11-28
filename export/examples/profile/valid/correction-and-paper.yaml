@@ -1,7 +1,7 @@
 # Synthetic: no learner's data. IDs, times and values are made up. An adult's correction of a module's
 # level in the evidence log, and an open attempt of a task from paper, without the model's hidden
 # solution and answer.
-format: 6
+format: 7
 profile_id: "p-2"
 owner: false
 pseudonym: "Orbit"
@@ -61,6 +61,13 @@ paper_attempts:
               value: "52"
         tapped_choices: []
         wrong_answers: 1
+sheet_attempts:
+  - attempt_id: "attempt-5"
+    module_id: "novatrail/check-board"
+    task: "novatrail/check-board/task/sum-of-two"
+    begun_at: "2026-11-17T10:00:00Z"
+    close_reason: "correct"
+    closed_at: "2026-11-17T10:04:00Z"
 choices: []
 evidence:
   - seq: 1

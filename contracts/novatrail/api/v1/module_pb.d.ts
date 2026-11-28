@@ -322,6 +322,17 @@ export declare type ConnectedModule = Message<"novatrail.api.v1.ConnectedModule"
    * @generated from field: string task_skill = 5;
    */
   taskSkill: string;
+
+  /**
+   * For a module on the sheet, one for each task its page holds for the learner now, in the order
+   * of the page, as `PaperService.BeginPaperAttempts` with its ID would begin them: whether the
+   * learner has solved the task, an attempt of it closed correct, on any version. Their number is
+   * the number of the page's tasks, which Home names before the page is begun. Empty for every
+   * other module and for one with no current version.
+   *
+   * @generated from field: repeated bool sheet_solved = 6;
+   */
+  sheetSolved: boolean[];
 };
 
 /**
