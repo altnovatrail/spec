@@ -51,6 +51,13 @@ A task starts with «Выполни задачу T01 из RUN.md» in a new sess
 - **DPIA** ([docs/dpia.md](docs/dpia.md), R129): a task that changes what it rests on — a kind of data or retention, a provider or processor, an AI capability or route, opening an age, a country or a feature to children — reviews it; its «Сделано» names the review, the DPIA's log the version. Also before the beta, before the public launch and at least yearly.
 - **Token savings** (R145): the limits of `docs-check` — [tools/docs-check/budgets.json](tools/docs-check/budgets.json), a raise shows in review; measure at an epic's archive and monthly (`just inbox` reminds, rule 13); a task of analysis goes to `run/TASKS.md` by the threshold of R145, and its planning decides whether it needs an epic; baselines, dates, last analysis — measurements 1.9.
 
-## Table 1. Current epic — none
+## Table 1. Current epic — E28. Курс «Олимпиадные задачи»
 
-The last done epic is E27, [docs/plan/E27.md](docs/plan/E27.md).
+**Результат** — курс «Олимпиадные задачи»: новые модули с нуля, по модулю на класс, начиная с 1 класса; модуль старшего класса знает навыки младшего и, когда ученику их не хватает, предлагает сначала закрепить их там; модули подключаются по отдельности; курс — новая сущность, которая их объединяет, и ведёт его ИИ.
+
+**Основа** — на 2026-11-28, ветка `e28` в `spec`, `app`, `api`, `canvas`, `tutor`, `modules` (клоны `.epics/e28`, задача across repositories, R166; репозиторий добавляется, когда его тронет задача); в проде spec v0.22.2, api v0.1.86, app v0.1.65, canvas v0.3.51, tutor v0.1.69, engine v0.1.22, modules v0.2.20 (развёртывание — PR `infra` #157); последний сделанный эпик — E27, [docs/plan/E27.md](docs/plan/E27.md).
+
+**Решено автором (2026-11-28):** задачи заводит автор позже, следующими номерами с T378; каждая — правка с тестом, который без правки падает, документы репозитория и, если тронут вид, макет `draft/mockup` (README ссылается на строки `Main.dc.html` — сдвигать), тесты в трёх браузерах, biome и tsc, строка `[x]` здесь и тело в `docs/plan/E28.md`, `just docs-check`, коммит и пуш в `e28` сразу; стенд — всегда `xrepo serve --ai`, перезапуск — без вопроса; pull requests, мержи, выпуск и деплой — только `xrepo ship` после «да» автора; эпик закрывается по слову автора; модуль `olympiad-math` («Olympiad mathematics, grades 1–6») не трогать — курс делается новыми модулями с нуля; сущность называется «курс», course: «пакет» уже занят пакетом модуля, а «course» глоссария придётся снять с «course of solution» и «course of writing»; вид — вариант D макета автора: главная учит — один класс курса, другой за кнопкой «3 класс ▾», «Предметы» управляют — подключение класса и обновление версий; метка курса, который ведёт ИИ, — «✦ Эволюционирует»; вопросы и отчёты — по-русски.
+
+| Status | ID | Task | Who | Plan | Depends on |
+|---|---|---|---|---|---|
