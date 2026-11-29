@@ -164,6 +164,7 @@ export const novatrailRepositories = [
   "api",
   "canvas",
   "skill-map",
+  "picture-kit",
   "app",
   "infra",
   "site",
