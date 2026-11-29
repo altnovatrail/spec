@@ -323,14 +323,25 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
 :where(.ph-home) .nt-course-name { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 17px; font-weight: 600; letter-spacing: -0.2px; }
 :where(.ph-home) .nt-course-line { color: #6e6e73; font-size: 13px; }
 :where(.ph-home) .nt-course-desc { max-inline-size: 760px; color: #3a3a3c; font-size: 14px; line-height: 1.45; }
-:where(.ph-home) .nt-course-rows { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
-:where(.ph-home) .nt-course-row { position: relative; display: flex; align-items: center; gap: 12px; padding: 10px 0 10px 4px; border-top: 1px solid #f2f2f7; }
-:where(.ph-home) .nt-course-row:first-child { border-top: 0; }
+:where(.ph-home) .nt-course-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+:where(.ph-home) .nt-course-tiles[data-phone="true"] { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+:where(.ph-home) .nt-grade { position: relative; box-sizing: border-box; display: flex; flex-direction: column; gap: 10px; padding: 16px 18px 0; border-radius: 20px; background: #f5f5f7; }
+:where(.ph-home) .nt-course-tiles[data-phone="true"] .nt-grade { gap: 8px; padding: 14px 14px 0; border-radius: 18px; }
+:where(.ph-home) .nt-grade-top { display: flex; align-items: center; gap: 12px; }
+:where(.ph-home) .nt-grade .nt-course-num { inline-size: 44px; block-size: 44px; border-radius: 12px; font-size: 20px; }
+:where(.ph-home) .nt-grade .nt-course-num[data-off="true"] { background: #ffffff; }
+:where(.ph-home) .nt-grade-words { display: flex; flex: 1 1 auto; flex-direction: column; gap: 2px; min-inline-size: 0; }
+:where(.ph-home) .nt-grade-name { font-size: 17px; font-weight: 600; }
+:where(.ph-home) .nt-grade-sub { color: #6e6e73; font-size: 13px; }
+:where(.ph-home) .nt-grade-tag { color: #3a3a3c; font-size: 14px; line-height: 1.45; }
+:where(.ph-home) .nt-course-tiles:not([data-phone="true"]) .nt-grade-tag { min-block-size: 40px; }
+:where(.ph-home) .nt-grade-progress { display: flex; flex-direction: column; gap: 6px; color: #3a3a3c; font-size: 13px; }
+:where(.ph-home) .nt-grade-foot { display: flex; flex-wrap: wrap; gap: 0 8px; margin-top: auto; border-top: 1px solid #e5e5ea; }
+:where(.ph-home) .nt-grade-foot > button:first-child { margin-inline-start: -10px; }
+:where(.ph-home) button.nt-grade-link { display: inline-flex; align-items: center; gap: 6px; block-size: 44px; padding: 0 10px; border-radius: 22px; color: #0066cc; font-size: 15px; font-weight: 600; }
+:where(.ph-home) .nt-course-about { align-self: flex-start; }
 :where(.ph-home) .nt-course-num { box-sizing: border-box; flex: none; display: inline-flex; align-items: center; justify-content: center; inline-size: 40px; block-size: 40px; border-radius: 11px; background: linear-gradient(135deg, #64d2ff 0%, #0a84ff 100%); color: #ffffff; font-size: 17px; font-weight: 700; }
 :where(.ph-home) .nt-course-num[data-off="true"] { border: 2px dashed #8bb8ee; background: transparent; color: #0066cc; }
-:where(.ph-home) .nt-course-row-words { display: flex; flex: 1 1 auto; flex-direction: column; min-inline-size: 0; }
-:where(.ph-home) .nt-course-row-name { font-size: 15px; font-weight: 600; }
-:where(.ph-home) .nt-course-row-sub { color: #6e6e73; font-size: 12.5px; }
 :where(.ph-home) .nt-course-on { flex: none; display: inline-flex; align-items: center; gap: 4px; color: #1e7a35; font-size: 13px; font-weight: 600; }
 :where(.ph-home) .nt-course-on svg { font-size: 17px; }
 :where(.ph-home) button.nt-course-btn { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px; block-size: 44px; padding: 0 18px; border-radius: 22px; background: #0071e3; color: #ffffff; font-size: 15px; font-weight: 600; }
@@ -2702,7 +2713,7 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
       <!-- The connected modules first, then the others; one card for both. "About the module" in its bottom row opens the module page, and nothing else on the card does; every skill by its tier hangs under the chip of the rest, a sheet from the bottom on the phone. -->
       <sc-for list="{{hs.catSections}}" as="sec" hint-placeholder-count="2">
       <h2 style="margin: {{sec.mt}}px 0 0; font-size: 13px; font-weight: 600; letter-spacing: 0.2px; color: #6E6E73">{{sec.title}}</h2>
-      <!-- A course: one card across the width, its kind and its label Evolving, what it teaches, and a row a grade — its version and skills, Connected on a connected one, Connect on another, which asks first, and ⓘ, which opens the grade's module page. -->
+      <!-- A course: one card across the width, its kind and its label Evolving, what it teaches, About the course, and a tile a grade — its number and skills, Connected on a connected one, Connect on another, which asks first, the grade's tagline, a connected one's progress, About the module, which opens the grade's module page, and its skill map. -->
       <sc-if value="{{sec.course}}" hint-placeholder-val="{{ false }}">
       <article class="nt-course" aria-label="{{hs.course.name}}">
         <div class="nt-course-head">
@@ -2711,17 +2722,29 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
             <div class="nt-course-name" data-tight="{{hs.course.tight}}"><span>{{hs.course.name}}</span><span class="nt-kind-marks"><button class="nt-subject-kind" data-kind="adaptive" onClick="{{hs.course.k.kindOpen}}" aria-haspopup="dialog" aria-expanded="{{hs.course.k.kindStr}}" aria-label="Adaptive: what it means"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="{{hs.ai.engine}}"></path></svg><span class="nt-kind-word">Adaptive</span></button><button class="nt-subject-kind" data-kind="evolving" onClick="{{hs.course.evoToggle}}" aria-haspopup="dialog" aria-expanded="{{hs.course.evoStr}}" aria-label="Evolving: AI runs this course. What it means"><svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true"><path d="{{hs.ai.evo}}" fill="url(#nt-evo)"></path></svg><span class="nt-kind-word">Evolving</span></button></span></div>
             <span class="nt-course-line">{{hs.course.line}}</span>
           </div>
-          <button class="nt-course-round nt-course-big tip tip-bl" onClick="{{hs.course.about}}" aria-expanded="{{hs.course.aboutStr}}" aria-label="About {{hs.course.name}}" data-tip="About the course"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="{{hs.ai.info}}"></path></svg></button>
+          <sc-if value="{{hs.isPad}}" hint-placeholder-val="{{ true }}"><span style="margin: -4px -10px 0 0"><button class="nt-grade-link nt-course-about" onClick="{{hs.course.about}}" aria-expanded="{{hs.course.aboutStr}}" aria-label="About the course: {{hs.course.name}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 11v5.5"></path><circle cx="12" cy="7.6" r="0.5" fill="currentColor"></circle></svg>About the course</button></span></sc-if>
         </div>
         <span class="nt-course-desc">{{hs.course.desc}}</span>
-        <ul class="nt-course-rows">
-          <sc-for list="{{hs.course.rows}}" as="r" hint-placeholder-count="6">
-          <li class="nt-course-row">
-            <span class="nt-course-num" data-off="{{r.offStr}}" aria-hidden="true">{{r.n}}</span>
-            <span class="nt-course-row-words"><span class="nt-course-row-name">{{r.name}}</span><span class="nt-course-row-sub">{{r.sub}}</span></span>
-            <sc-if value="{{r.on}}" hint-placeholder-val="{{ true }}"><span class="nt-course-on"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="{{hs.ai.checkCircle}}"></path></svg>Connected</span></sc-if>
-            <sc-if value="{{r.off}}" hint-placeholder-val="{{ false }}"><button class="nt-course-btn nt-course-sm" onClick="{{r.ask}}" aria-haspopup="dialog" aria-expanded="{{r.askStr}}" aria-label="Connect {{r.name}}"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="{{hs.ai.add}}"></path></svg>Connect</button></sc-if>
-            <button class="nt-course-round tip tip-bl" onClick="{{r.page}}" aria-label="About the module of {{r.name}}" data-tip="About the module"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="{{hs.ai.info}}"></path></svg></button>
+        <sc-if value="{{hs.isPhone}}" hint-placeholder-val="{{ false }}"><span style="margin: -10px 0 -4px -10px"><button class="nt-grade-link nt-course-about" onClick="{{hs.course.about}}" aria-expanded="{{hs.course.aboutStr}}" aria-label="About the course: {{hs.course.name}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 11v5.5"></path><circle cx="12" cy="7.6" r="0.5" fill="currentColor"></circle></svg>About the course</button></span></sc-if>
+        <ul class="nt-course-tiles" data-phone="{{hs.course.phone}}">
+          <sc-for list="{{hs.course.tiles}}" as="r" hint-placeholder-count="6">
+          <li class="nt-grade" aria-label="{{r.name}}">
+            <span class="nt-grade-top">
+              <span class="nt-course-num" data-off="{{r.offStr}}" aria-hidden="true">{{r.n}}</span>
+              <span class="nt-grade-words"><span class="nt-grade-name">{{r.name}}</span><span class="nt-grade-sub">{{r.sub}}</span></span>
+              <sc-if value="{{r.on}}" hint-placeholder-val="{{ true }}"><span class="nt-course-on"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="{{hs.ai.checkCircle}}"></path></svg>Connected</span></sc-if>
+              <sc-if value="{{r.off}}" hint-placeholder-val="{{ false }}"><button class="nt-course-btn nt-course-sm" onClick="{{r.ask}}" aria-haspopup="dialog" aria-expanded="{{r.askStr}}" aria-label="Connect {{r.name}}"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="{{hs.ai.add}}"></path></svg>Connect</button></sc-if>
+            </span>
+            <span class="nt-grade-tag">{{r.tagline}}</span>
+            <!-- A connected grade's progress: a square a skill in its state's colour, as on Home's card, and its counts. -->
+            <sc-if value="{{r.on}}" hint-placeholder-val="{{ true }}">
+            <span class="nt-grade-progress"><span class="nt-dots nt-catalog-dots" role="img" aria-label="{{r.aria}}"><sc-for list="{{r.dots}}" as="d" hint-placeholder-count="16"><i data-state="{{d.st}}"></i></sc-for></span><span>{{r.progress}}</span></span>
+            </sc-if>
+            <!-- About the module opens the grade's module page; Skill map its map, a grade not connected too. -->
+            <span class="nt-grade-foot">
+              <button class="nt-grade-link" onClick="{{r.page}}" aria-label="About the module: {{r.name}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 11v5.5"></path><circle cx="12" cy="7.6" r="0.5" fill="currentColor"></circle></svg>About the module</button>
+              <button class="nt-grade-link" onClick="{{r.map}}" aria-label="Skill map: {{r.name}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{hs.icons.map}}"></path></svg>Skill map</button>
+            </span>
             <!-- Connect a grade: what it teaches, its AI, its version, authors and license, then Connect or Not now. -->
             <sc-if value="{{r.askOn}}" hint-placeholder-val="{{ false }}">
             <div class="nt-pop nt-course-pop" role="dialog" aria-label="Connect {{r.name}}" style="z-index: 6; {{hs.P.connect}}">
@@ -3428,19 +3451,19 @@ const MODS = [
 // The check board "Introductory block" once connected in Subjects: a card on home, whose tasks are solved on the sheet of a task
 // from paper, the statement as tracing paper — text from the module where a task from paper has its photo. A proposal to the author.
 const BOARD_MOD = { name: 'Introductory block', meta: 'NovaTrail · for grown-ups', glyph: '✓', tone: 0, sk: [0, 0, 0, 3, 0], sheet: true, tasks: 11, skills: ['Arithmetic', 'Word problems', 'Equations'] };
-// The course "Olympiad tasks", evolving: a module a grade, joined into one card on Home, one grade at a time, and in Subjects, a row a
-// grade. Its versions, skills, lessons and progress are examples, as the course's canvas draws them; sk counts the squares of each
+// The course "Olympiad tasks", evolving: a module a grade, joined into one card on Home, one grade at a time, and in Subjects, a tile a
+// grade, with the tagline of its module. Its versions, skills, lessons and progress are examples, as the course's canvas draws them; sk counts the squares of each
 // state, as a module's, and "mastered" counts those to review too. The demo has no tasks, lessons or map of its own: its grade opens
 // those of the olympiad module.
 const COURSE = { id: 'novatrail/olympiad-tasks', ver: '1.0.0', name: 'Olympiad tasks', glyph: 'O', tone: 1, color: 'linear-gradient(135deg, #64D2FF 0%, #0A84FF 100%)', base: 'Olympiad maths 1–6',
   desc: 'Olympiad tasks by grade. Each grade is a module of its own, and the higher grades build on the skills of the lower ones. AI writes the tasks, and the course improves as learners work.',
   grades: [
-    { n: 1, ver: '1.2.0', skills: 14, sk: [14, 0, 0, 0, 0], lesson: 'Counting in order' },
-    { n: 2, ver: '1.4.0', skills: 16, sk: [8, 1, 3, 2, 2], lesson: 'Even and odd' },
-    { n: 3, ver: '1.1.0', skills: 18, sk: [2, 1, 4, 5, 6], lesson: 'Enumeration: first steps' },
-    { n: 4, ver: '1.0.0', skills: 18, sk: [0, 0, 0, 4, 14], lesson: 'Working backwards' },
-    { n: 5, ver: '1.0.0', skills: 19, sk: [0, 0, 0, 3, 16], lesson: 'Pigeonholes' },
-    { n: 6, ver: '1.0.0', skills: 20, sk: [0, 0, 0, 3, 17], lesson: 'Invariants' }] };
+    { n: 1, ver: '1.2.0', skills: 14, sk: [14, 0, 0, 0, 0], lesson: 'Counting in order', tagline: 'Counting, patterns and the first logic puzzles' },
+    { n: 2, ver: '1.4.0', skills: 16, sk: [8, 1, 3, 2, 2], lesson: 'Even and odd', tagline: 'Even and odd, simple logic and the first enumeration' },
+    { n: 3, ver: '1.1.0', skills: 18, sk: [2, 1, 4, 5, 6], lesson: 'Enumeration: first steps', tagline: 'Enumeration, clocks and calendars, figures on a grid' },
+    { n: 4, ver: '1.0.0', skills: 18, sk: [0, 0, 0, 4, 14], lesson: 'Working backwards', tagline: 'Working backwards, weighings and the first invariants' },
+    { n: 5, ver: '1.0.0', skills: 19, sk: [0, 0, 0, 3, 16], lesson: 'Pigeonholes', tagline: 'Pigeonholes, divisibility and logic tables' },
+    { n: 6, ver: '1.0.0', skills: 20, sk: [0, 0, 0, 3, 17], lesson: 'Invariants', tagline: 'Invariants, colourings and the first proofs' }] };
 // "N of M mastered", everywhere — a module's card on Home and in Subjects, its page, the skill map, a course's grade —, counts the skills mastered and those time to review.
 const masteredOf = (g) => g.sk[0] + g.sk[1];
 // The module page: what a module's manifest says of it in format 0.5 — its tagline, its description and its examples, each by a task, its band,
@@ -5695,13 +5718,13 @@ class Component extends DCLogic {
       kind: 'position: absolute; left: 76px; top: 62px; width: 420px; transform-origin: top left; ' + POP + '; padding: 18px',
       dots: 'position: absolute; left: 76px; top: 104px; width: 400px; transform-origin: top left; ' + POP + '; padding: 18px',
       // A course's card is the frame of its own pop-overs: Adaptive and Evolving under their marks, the grades under their pill; in Subjects
-      // Evolving under its mark, and Connect above its row, at the button's end.
+      // Evolving under its mark, and Connect above its tile, at the tile's end.
       courseKind: 'position: absolute; left: 300px; top: 62px; width: 420px; transform-origin: top left; ' + POP + '; padding: 18px',
       grades: 'position: absolute; left: 216px; top: 64px; width: 340px; transform-origin: top left; ' + POP,
       evo: 'position: absolute; left: 404px; top: 64px; width: 420px; transform-origin: top left; ' + POP + '; padding: 18px',
       subjectsEvo: 'position: absolute; left: 300px; top: 58px; width: 420px; transform-origin: top left; ' + POP + '; padding: 18px',
       subjectsKind: 'position: absolute; left: 196px; top: 58px; width: 420px; transform-origin: top left; ' + POP + '; padding: 18px',
-      connect: 'position: absolute; right: 46px; bottom: calc(100% + 2px); width: 384px; transform-origin: bottom right; ' + POP + '; padding: 18px' };
+      connect: 'position: absolute; right: 10px; bottom: calc(100% + 2px); width: 384px; transform-origin: bottom right; ' + POP + '; padding: 18px' };
   }
 
   // The module page over Subjects: the module's own data, a block drawn only where the module has data for it — the header,
@@ -5832,8 +5855,9 @@ class Component extends DCLogic {
     const catOn = MODS.map((m) => card(m, ABOUT[m.name], true));
     if (s.boardOn) catOn.push(card(BOARD, BOARD, true));
     const catOff = s.boardOn ? [] : [card(BOARD, BOARD, false)];
-    // The course, once the demo has it: one card first among the connected, a row a grade — Connected on a connected one, Connect on
-    // another, which asks first, and ⓘ, which opens the grade's module page. The course counts as one of the connected.
+    // The course, once the demo has it: one card first among the connected, a tile a grade — Connected on a connected one, Connect on
+    // another, which asks first, its tagline, a connected one's progress, About the module, which opens the grade's module page, and
+    // its skill map, which in the demo is the olympiad module's for every grade. The course counts as one of the connected.
     const conn = s.courseConn || [];
     const course = {
       name: COURSE.name, glyph: COURSE.glyph, color: COURSE.color, desc: COURSE.desc,
@@ -5843,14 +5867,17 @@ class Component extends DCLogic {
       k: (() => { const h = this.modVals(s, MODS[0]), on = s.kindMod === 'subjects:course';
         return { kind: 'adaptive', kindName: 'Adaptive', kindIcon: h.kindIcon, kindSub: h.kindSub, kindLines: h.kindLines, kindPos: P.subjectsKind,
           kindOn: on, kindStr: String(on), kindOpen: () => this.setState({ ...SHUT, kindMod: on ? null : 'subjects:course' }) }; })(),
-      tight: String(PH),
+      tight: String(PH), phone: String(PH),
       aboutOn: s.courseMore === 'course', aboutStr: String(s.courseMore === 'course'), about: () => this.setState({ ...SHUT, courseMore: this.state.courseMore === 'course' ? null : 'course' }),
       // What a course says of itself: its ID, version, grades and language; the authors and the license are each grade's module's, on its page and in its Connect.
       facts: [['Course', COURSE.id], ['Version', COURSE.ver], ['Grades', '1–6, a module each'], ['Explanation language', 'English']].map(([k, v]) => ({ k, v })),
-      rows: COURSE.grades.map((g) => {
+      tiles: COURSE.grades.map((g) => {
         const on = conn.includes(g.n), ask = s.courseAsk === g.n;
-        return { n: g.n, name: 'Grade ' + g.n, sub: 'Version ' + g.ver + ' · ' + g.skills + ' skills', on, off: !on, offStr: String(!on),
-          page: toPage('grade:' + g.n),
+        return { n: g.n, name: 'Grade ' + g.n, sub: g.skills + ' skills', tagline: g.tagline, on, off: !on, offStr: String(!on),
+          dots: g.sk.flatMap((n, i) => Array.from({ length: n }, () => ({ st: ST[i] }))),
+          aria: 'All the skills: ' + STATES.map((x, i) => x[1] + ': ' + g.sk[i]).join(', '),
+          progress: 'Mastered ' + masteredOf(g) + ' of ' + g.skills + ' · in progress: ' + g.sk[2],
+          page: toPage('grade:' + g.n), map: toMap(COURSE.base),
           askOn: ask, askStr: String(ask), ask: () => this.setState({ ...SHUT, courseAsk: ask ? null : g.n }),
           connect: () => this.setState({ ...SHUT, courseConn: conn.concat([g.n]).sort((a, b) => a - b) }),
           teaches: g.skills + ' skills, lessons and tasks for grade ' + g.n, made: 'Version ' + g.ver + ' · the NovaTrail authors · Apache-2.0' };
