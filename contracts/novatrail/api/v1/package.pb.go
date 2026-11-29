@@ -191,7 +191,7 @@ func (x *GetManifestRequest) GetPackageDigest() string {
 	return ""
 }
 
-// The open view of a manifest, with how many tasks the package holds.
+// The open view of a manifest, with how many tasks and lessons the package holds.
 type GetManifestResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The open view of the package's manifest.
@@ -203,8 +203,12 @@ type GetManifestResponse struct {
 	// task counts once for each skill that is a primary skill of one of its items — the item's own
 	// skills, or the task's for an item that names none. A skill that no task trains is no key.
 	SkillTaskCounts map[string]int32 `protobuf:"bytes,3,rep,name=skill_task_counts,json=skillTaskCounts,proto3" json:"skill_task_counts,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"varint,2,opt,name=value"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
+	// How many lessons the package holds: each lesson of the module counts once, whatever the age
+	// categories it suits, so the count is the same for every viewer and may be more than the lessons a
+	// learner gets. 0: the module has no lessons.
+	LessonCount   int32 `protobuf:"varint,4,opt,name=lesson_count,json=lessonCount,proto3" json:"lesson_count,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *GetManifestResponse) Reset() {
@@ -256,6 +260,13 @@ func (x *GetManifestResponse) GetSkillTaskCounts() map[string]int32 {
 		return x.SkillTaskCounts
 	}
 	return nil
+}
+
+func (x *GetManifestResponse) GetLessonCount() int32 {
+	if x != nil {
+		return x.LessonCount
+	}
+	return 0
 }
 
 // A request for the open view of a skill graph.
@@ -870,12 +881,13 @@ const file_novatrail_api_v1_package_proto_rawDesc = "" +
 	"\x04json\x18\x01 \x01(\fR\x04json\x122\n" +
 	"\x15module_format_version\x18\x02 \x01(\tR\x13moduleFormatVersion\";\n" +
 	"\x12GetManifestRequest\x12%\n" +
-	"\x0epackage_digest\x18\x01 \x01(\tR\rpackageDigest\"\x98\x02\n" +
+	"\x0epackage_digest\x18\x01 \x01(\tR\rpackageDigest\"\xbb\x02\n" +
 	"\x13GetManifestResponse\x126\n" +
 	"\bmanifest\x18\x01 \x01(\v2\x1a.novatrail.api.v1.OpenViewR\bmanifest\x12\x1d\n" +
 	"\n" +
 	"task_count\x18\x02 \x01(\x05R\ttaskCount\x12f\n" +
-	"\x11skill_task_counts\x18\x03 \x03(\v2:.novatrail.api.v1.GetManifestResponse.SkillTaskCountsEntryR\x0fskillTaskCounts\x1aB\n" +
+	"\x11skill_task_counts\x18\x03 \x03(\v2:.novatrail.api.v1.GetManifestResponse.SkillTaskCountsEntryR\x0fskillTaskCounts\x12!\n" +
+	"\flesson_count\x18\x04 \x01(\x05R\vlessonCount\x1aB\n" +
 	"\x14SkillTaskCountsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\x05R\x05value:\x028\x01\"=\n" +

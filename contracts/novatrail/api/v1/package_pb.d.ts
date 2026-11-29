@@ -67,7 +67,7 @@ export declare type GetManifestRequest = Message<"novatrail.api.v1.GetManifestRe
 export declare const GetManifestRequestSchema: GenMessage<GetManifestRequest>;
 
 /**
- * The open view of a manifest, with how many tasks the package holds.
+ * The open view of a manifest, with how many tasks and lessons the package holds.
  *
  * @generated from message novatrail.api.v1.GetManifestResponse
  */
@@ -95,6 +95,15 @@ export declare type GetManifestResponse = Message<"novatrail.api.v1.GetManifestR
    * @generated from field: map<string, int32> skill_task_counts = 3;
    */
   skillTaskCounts: { [key: string]: number };
+
+  /**
+   * How many lessons the package holds: each lesson of the module counts once, whatever the age
+   * categories it suits, so the count is the same for every viewer and may be more than the lessons a
+   * learner gets. 0: the module has no lessons.
+   *
+   * @generated from field: int32 lesson_count = 4;
+   */
+  lessonCount: number;
 };
 
 /**
