@@ -114,7 +114,6 @@ export const STATES = [
   { name: "subjects", title: "Subjects, the catalog of this server", from: "home", shows: "Introductory block", run: (t) => t.v().hs.goSubjects() },
   { name: "subjects-skills", title: "Subjects, every skill of a module by its tier", from: "subjects", shows: "TIER 4 · OLYMPIAD", run: (t) => t.v().hs.catOn[0].skills() },
   { name: "subjects-course", title: "Subjects, the course's card: a tile a grade, grades 1 to 5 connected", from: "subjects", shows: "Mathematics · Grades 1–6 · 5 of 6 connected", run: (t) => t.c.setState({ courseOn: true }) },
-  { name: "subjects-course-connect", title: "Subjects, connecting grade 6 of the course: what it is, Connect and Not now", from: "subjects-course", shows: "Not now", run: (t) => t.v().hs.course.tiles[5].ask() },
   // The module page, from "About the module" of a card or ⓘ of a grade: over Subjects, a block only where the module has data for it.
   { name: "module-page", title: "The module page of the olympiad module, connected: every block", from: "subjects", shows: "What it teaches · 45 skills", run: (t) => t.v().hs.catOn[0].page() },
   { name: "module-page-loading", title: "The module page while the module is read: its shapes", from: "subjects", shows: "Reading the module", run: (t) => (t.v().hs.catOn[0].page(), t.c.setState({ pageLoading: true })) },
