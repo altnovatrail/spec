@@ -66,25 +66,13 @@ A task starts with «Выполни задачу T01 из RUN.md» in a new sess
 | [x] | T380 | Легенда квадратиков по наведению и нажатию: навыки класса и задачи блока | я + Claude | — | T378 |
 | [x] | T381 | Формат 0.5 — курс и `selection`; `ListCourses`; словарь, решения, макет курса | я + Claude | — | — |
 | [x] | T382 | `module-kit`: формат 0.5 — курсы в индексе, `selection` | я + Claude | — | T381 |
-| [ ] | T383 | `modules`: курс «Olympiad tasks» и шесть модулей-заглушек; все модули на 0.5 | я + Claude | — | T382 |
+| [x] | T383 | `modules`: курс «Olympiad tasks» и шесть модулей-заглушек; все модули на 0.5 | я + Claude | — | T382 |
 | [ ] | T384 | `api`: курсы, готовый набор из манифеста, модули стенда из папки | я + Claude | — | T382 |
 | [ ] | T385 | Стенд собирает модули из клона `modules` | я + Claude | — | T383, T384 |
-| [ ] | T386 | `app`: карточка курса на Главной и в «Предметах» — D1, D2, D5 | я + Claude | — | T384 |
+| [ ] | T386 | `app`: карточка курса на Главной и в «Предметах» — D1, D2, D5 | я + Claude | — | T384, T387 |
+| [ ] | T387 | `canvas`: формат 0.5 — элемент и генератор образцов | я + Claude | — | T381 |
+| [ ] | T388 | `sim`: формат 0.5 — чтение пакетов и gate | я + Claude | — | T382 |
 
-
-#### T383. `modules`: курс «Olympiad tasks» и шесть модулей-заглушек; все модули на 0.5
-
-- **Цель:** в `modules` — курс `novatrail/olympiad-tasks` «Olympiad tasks» и шесть модулей `novatrail/olympiad-tasks-1` … `-6` «Olympiad tasks, grade N», в каждом по одной задаче-заглушке «hello world»; все модули на формате 0.5.
-- **Решено автором (2026-11-29):** модули и курс — по-английски, `en`; `olympiad-math` не трогать, кроме перехода на 0.5 (только строка формата); курс — новые модули с нуля.
-- **Выяснилось при планировании:** переход модуля на другую версию формата, пока формат v0, — мажорная часть его версии (`format/README.md`, версии модуля, 0.y.z): `olympiad-math` 0.4.0 → 0.5.0, `check-board` 0.1.1 → 0.2.0, `english-essays` — следующая 0.y.0; содержание не меняется.
-- **Сделать:**
-  - `courses/olympiad-tasks.yaml` (раскладку решает `modules`): «Olympiad tasks», описание в одну фразу, `subject: mathematics`, `en`, `evolving: true`, `grades` 1–6 → `novatrail/olympiad-tasks-N`;
-  - `modules/olympiad-tasks-N/`: `manifest.yaml` — 0.5, `"1.0.0"`, «Olympiad tasks, grade N», `mathematics`, `under_13` и `adult`, `grades: [N]`, одна полоса `grade-N`, `en`, авторы, `Apache-2.0`, две `rung_templates` без цифр; `LICENSE`; `skill-graph.yaml` — один навык `hello`, `verdict`; `tasks/hello-world.yaml` — «Hello, world! Choose the greeting.», ответ выбором (`binding: choice`), без чтения листа ИИ;
-  - `check-board`: `selection: fixed`; три старых модуля — строка формата и версия;
-  - `justfile`: `modules-check` и `release-files` проверяют и индексируют курсы; CLI `module-kit` на стенде — из клона `module-kit` (пин в `.devcontainer/Dockerfile` — при выпуске);
-  - документы `modules`.
-- **Как проверить:** тест, который без правки падает (курс в индексе; курс, называющий модуль не из выпуска, отвергнут); `just modules-check`, `just test` с CLI из клона `module-kit`; `just -f spec/justfile docs-check-repo`.
-- **Разделы:** `format/README.md` клона spec — курсы, манифест; R178; `modules/docs/architecture.md`.
 
 #### T384. `api`: курсы, готовый набор из манифеста, модули стенда из папки
 
@@ -103,6 +91,7 @@ A task starts with «Выполни задачу T01 из RUN.md» in a new sess
 - **Решено автором (2026-11-29):** стенд — из клона `modules`.
 - **Сделать:** `tools/orchestrator/stand.mjs`: перед api, если у эпика есть клон `modules`, — CLI `module-kit` из клона `module-kit` (если он есть; иначе — пин `modules`), `release-files` в контейнере `modules` в `.stand/modules/`, папка — api через `API_DEV_MODULES_DIR`; README оркестратора; тест оркестратора.
 - **Как проверить:** тест, который без правки падает; `just docs-check`; стенд `e28` поднят заново — «Предметы» показывают «Olympiad tasks».
+- **Выяснилось в T383:** `app` читает модули формата 0.4 до T386 (`FORMATS` в `src/packages/views.ts`), а элемент `canvas` — до T387: до них стенд проверяется по ответам `api` (`ListCourses`, `ListConnectedModules`), вид — после T386.
 - **Разделы:** `tools/orchestrator/README.md` — стенд.
 
 #### T386. `app`: карточка курса на Главной и в «Предметах» — D1, D2, D5
@@ -113,6 +102,26 @@ A task starts with «Выполни задачу T01 из RUN.md» in a new sess
   - данные: `useModules` зовёт `ListCourses`; модули курса — одна карточка курса, отдельных карточек у них нет;
   - Главная: класс — последний выбранный на устройстве, иначе подключённый класс профиля (`Profile.grade`), иначе младший подключённый; кнопка «N класс ▾» — `PopOver`-меню по образцу `ModulePicker` (`SkillMapScreen`): «Освоено X из Y», «ваш класс», галочка, неподключённые — «Новый · не подключён», внизу «Подключить и обновить — в «Предметах»»; строка «Освоено X из Y · ещё N классов»; метки «Адаптивный»/«Готовый набор» — из `manifest.selection`, «✦ Эволюционирует» — из `Course.evolving`, третий `KindMark`, окно D5 без строки «Что нового»; цвета #f1ebfd / #5b2fb0 и искра #8b5cf6 → #2f7bf6 — в `contrast.node.test.ts`;
   - «Предметы»: карточка курса — метки, «Mathematics · Grades 1–6 · connected K of 6», описание, строки классов «Версия · N навыков» с «Подключён» или «Подключить» и «⋯»; окно подключения (D2) — «N навыков, уроки и задачи для N класса», «Задачи составляет ИИ…» при `evolving`, «Версия · авторы · лицензия», «Подключить» и «Не сейчас»; без «Новый» и «Опирается на…»;
+  - формат 0.5: `FORMATS` в `src/packages/views.ts` (выяснилось в T383), тесты и фикстуры манифестов; пакет `canvas` — с T387;
   - строки en/ru; документы `app`, решение о карточке курса.
 - **Как проверить:** тесты, которые без правки падают (`HomeCard`/`MySubjects.browser.test.tsx`, a11y-экраны); biome, tsc, три браузера; `mockup-compare` для состояний `home-course`, `home-evolving`, `subjects-course`, `subjects-course-connect`; полный набор в фоне; стенд `--ai` — подключить 1 и 3 класс, Главная, меню классов, окно метки, «Решать» → «Hello, world!».
 - **Разделы:** `draft/course/README.md`, README `draft/mockup/` (новые состояния); R178; `app/docs/architecture.md`.
+
+#### T387. `canvas`: формат 0.5 — элемент и генератор образцов
+
+- **Цель:** элемент `canvas` и его генератор синтетических образцов читают модули формата 0.5, чтобы `app` показывал модули 0.5, а `modules` рисовал образцы своих модулей 0.5.
+- **Выяснилось в T383:** `FORMAT = "0.4"` в `src/core/manifest.ts` — элемент отказывает манифесту другой версии; генератор `synthetic-module_<tag>.mjs` (`src/eval/tasks.ts`) отказывает пакету 0.5 — в `modules` падают 4 теста образцов (`eval-match`, `synthetic`) с генератором v0.3.6.
+- **Решено автором (2026-11-29):** отдельная задача эпика, до T385; пин `CANVAS_VERSION` в `modules` и пакет `canvas` в `app` — при выпуске.
+- **Сделать:** `FORMAT` → 0.5 и фикстуры манифестов и задач (`manifest.test.ts`, `tasks.test.ts`, `consumer.test.ts`, `tasks.fixture.ts`); поле `selection` элемент пропускает, как прочие поля манифеста; страница образцов читает индекс 0.5 (`courses` не мешает); документы `canvas`.
+- **Как проверить:** тест, который без правки падает (манифест 0.5 принят, 0.4 отвергнут с причиной); проверки `canvas` по его правилам, три браузера; генератор из клона рисует образец `check-board` 0.2.0 — 4 теста образцов `modules` зелёные с ним.
+- **Разделы:** `format/README.md` клона spec — версии; `canvas/docs/architecture.md`.
+
+#### T388. `sim`: формат 0.5 — чтение пакетов и gate
+
+- **Цель:** `sim` читает пакеты формата 0.5, чтобы gate в CI `modules` прошёл на модулях 0.5.
+- **Выяснилось в T383:** `formatVersions = ["0.4"]` в `internal/pack/read.go` — пакет 0.5 отвергнут; gate — job «Gate» `ci.yml` `modules` (`SIM_TAG`, `SIM_COMMIT`).
+- **Решено автором (2026-11-29):** отдельная задача эпика, до T385; пин `SIM_TAG`/`SIM_COMMIT` в `modules` — при выпуске.
+- **Решить при планировании:** gate сравнивает новые пакеты с опубликованными 0.4 — читает ли `sim` обе версии на время перехода или опубликованные 0.4 только по местам, общим для всех версий (`format/README.md`, версии).
+- **Сделать:** клон `sim` в эпик (`xrepo up e28 sim`); чтение 0.5 в `internal/pack`; тесты; документы `sim`.
+- **Как проверить:** тест, который без правки падает (пакет 0.5 прочитан); проверки `sim`; gate на пакетах `modules` клона (`just gate-inputs`) с `sim` из клона.
+- **Разделы:** `format/README.md` клона spec — версии, пакеты; `sim/docs/architecture.md`.
