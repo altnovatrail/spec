@@ -3422,7 +3422,7 @@ const BOARD_MOD = { name: 'Introductory block', meta: 'NovaTrail · for grown-up
 // grade. Its versions, skills, lessons and progress are examples, as the course's canvas draws them; sk counts the squares of each
 // state, as a module's, and "mastered" counts those to review too. The demo has no tasks, lessons or map of its own: its grade opens
 // those of the olympiad module.
-const COURSE = { id: 'novatrail/olympiad-tasks', name: 'Olympiad tasks', glyph: 'O', tone: 1, color: 'linear-gradient(135deg, #64D2FF 0%, #0A84FF 100%)', base: 'Olympiad maths 1–6',
+const COURSE = { id: 'novatrail/olympiad-tasks', ver: '1.0.0', name: 'Olympiad tasks', glyph: 'O', tone: 1, color: 'linear-gradient(135deg, #64D2FF 0%, #0A84FF 100%)', base: 'Olympiad maths 1–6',
   desc: 'Olympiad tasks by grade. Each grade is a module of its own, and the higher grades build on the skills of the lower ones. AI writes the tasks, and the course improves as learners work.',
   grades: [
     { n: 1, ver: '1.2.0', skills: 14, sk: [14, 0, 0, 0, 0], lesson: 'Counting in order' },
@@ -3431,6 +3431,7 @@ const COURSE = { id: 'novatrail/olympiad-tasks', name: 'Olympiad tasks', glyph: 
     { n: 4, ver: '1.0.0', skills: 18, sk: [0, 0, 0, 4, 14], lesson: 'Working backwards' },
     { n: 5, ver: '1.0.0', skills: 19, sk: [0, 0, 0, 3, 16], lesson: 'Pigeonholes' },
     { n: 6, ver: '1.0.0', skills: 20, sk: [0, 0, 0, 3, 17], lesson: 'Invariants' }] };
+// "N of M mastered", everywhere — a module's card on Home and in Subjects, its page, the skill map, a course's grade —, counts the skills mastered and those time to review.
 const masteredOf = (g) => g.sk[0] + g.sk[1];
 // The module page: what a module's manifest says of it in format 0.5 — its tagline, its description and its examples, each by a task, its band,
 // primary skill and difficulty —, the techniques of its catalog, and what api counts of its package; written for the mockup in English, a sample of
@@ -5732,7 +5733,7 @@ class Component extends DCLogic {
     else if (on && base === BOARD_MOD.name) {
       const k = Array.from({ length: BOARD_MOD.tasks }, (_, n) => s.captured === 'sheet' && s.status[this.tkey(n + 1)] === 'done').filter(Boolean).length;
       progress = 'Solved ' + k + ' of ' + BOARD_MOD.tasks;
-    } else if (on) progress = 'Mastered ' + (card.sk[0] + card.sk[1]) + ' of ' + skillsN + ' · in progress: ' + card.sk[2];
+    } else if (on) progress = 'Mastered ' + masteredOf(card) + ' of ' + skillsN + ' · in progress: ' + card.sk[2];
     const examples = d.examples.map((e) => {
       const t = e.task ? OM.find((x) => x.id === e.task) : e.essay ? ES.find((x) => x.id === e.essay) : SH.find((x) => x.id === e.sheet);
       const pic = t.pic ? picOf(t.pic) : null;
@@ -5802,7 +5803,7 @@ class Component extends DCLogic {
     const card = (m, a, own) => {
       const total = a.skills, shown = a.chips.length, sk = m.sk || a.sk || [0, 0, 0, 0, 0];
       const tiers = a.tiers || (MAPS[m.name] ? MAPS[m.name].tiers.map((name, t) => ({ name: name.toUpperCase(), skills: MAPS[m.name].skills.filter((k) => k.t === t).map((k) => k.name) })) : []);
-      const progress = !own ? '' : a.rubric ? a.rubric : sk[0] + ' of ' + total + ' mastered' + (sk[1] ? ' · ' + sk[1] + ' to review' : '') + (sk[2] ? ' · ' + sk[2] + ' in progress' : '');
+      const progress = !own ? '' : a.rubric ? a.rubric : masteredOf({ sk }) + ' of ' + total + ' mastered' + (sk[2] ? ' · ' + sk[2] + ' in progress' : '');
       return { ...m, ...a, own, off: !own, map: toMap(m.name === BOARD.name ? MODS[0].name : m.name), mapAria: 'Skill map of ' + m.name,
         skillsHead: 'SKILLS · ' + total, chips: a.chips.map((t) => ({ t })), rest: total > shown ? '+' + (total - shown) + ' more' : 'All', builds: a.builds || '',
         dots: a.rubric ? Array.from({ length: total }, () => ({ st: 'feedback-by-criteria' })) : sk.flatMap((n, i) => Array.from({ length: n }, () => ({ st: ST[i] }))),
@@ -5823,7 +5824,8 @@ class Component extends DCLogic {
       line: 'Mathematics · Grades 1–6 · ' + conn.length + ' of ' + COURSE.grades.length + ' connected',
       evoOn: !!s.evoOpen && s.screen === 'subjects', evoStr: String(!!s.evoOpen && s.screen === 'subjects'), evoToggle: () => this.setState({ ...SHUT, evoOpen: !this.state.evoOpen }),
       aboutOn: s.courseMore === 'course', aboutStr: String(s.courseMore === 'course'), about: () => this.setState({ ...SHUT, courseMore: this.state.courseMore === 'course' ? null : 'course' }),
-      facts: [['Course', COURSE.id], ['Grades', '1–6, a module each'], ['Authors', 'The NovaTrail authors'], ['License', 'Apache-2.0']].map(([k, v]) => ({ k, v })),
+      // What a course says of itself: its ID, version, grades and language; the authors and the license are each grade's module's, on its page and in its Connect.
+      facts: [['Course', COURSE.id], ['Version', COURSE.ver], ['Grades', '1–6, a module each'], ['Explanation language', 'English']].map(([k, v]) => ({ k, v })),
       rows: COURSE.grades.map((g) => {
         const on = conn.includes(g.n), ask = s.courseAsk === g.n;
         return { n: g.n, name: 'Grade ' + g.n, sub: 'Version ' + g.ver + ' · ' + g.skills + ' skills', on, off: !on, offStr: String(!on),
@@ -5872,7 +5874,7 @@ class Component extends DCLogic {
       const list = M.skills.filter((k) => k.t === ti);
       const mid = (k) => { const ps = (k.from || []).filter((id) => pos[id] && !all.get(id).anchor); return ps.length ? ps.reduce((n, id) => n + pos[id].y + nh / 2, 0) / ps.length : Infinity; };
       const want = ti === 0 ? list.map((k, i) => [k, i]) : list.map((k) => [k, mid(k)]).sort((a, b) => a[1] - b[1] || (a[0].id < b[0].id ? -1 : 1));
-      const head = { name: name.toUpperCase(), dots: list.map((k) => ({ st: DOT[k.st] })), done: M.skills[0].st === 'rubric' ? list.length + ' skills' : list.filter((k) => k.st === 'mastered').length + ' of ' + list.length + ' mastered' };
+      const head = { name: name.toUpperCase(), dots: list.map((k) => ({ st: DOT[k.st] })), done: M.skills[0].st === 'rubric' ? list.length + ' skills' : list.filter(done).length + ' of ' + list.length + ' mastered' };
       if (PH) {
         const y0 = bottom;
         want.forEach(([k], i) => { pos[k.id] = { x: pad + (i % 2) * (nw + 8), y: y0 + 46 + Math.floor(i / 2) * step, w: nw, h: nh }; });
@@ -6555,7 +6557,7 @@ class Component extends DCLogic {
         here: !!one, hereSt: one ? sq[under] : 'mastered', hereName: one ? one.name : '', hereWord: one ? STATES[st.indexOf(sq[under])][1] : '', dots: point(sq.map((x) => ({ st: x }))) };
       if (m.mark) return { ...go, ...look, ...skillLegend, kind: 'rubric', kindName: 'Feedback by criteria', adaptive: false, done: m.mark + ' skills, each with a rubric',
         aria: 'All the skills: Feedback by criteria: ' + m.mark };
-      return { ...go, ...look, ...skillLegend, kind: 'adaptive', kindName: 'Adaptive', adaptive: true, done: m.sk[0] + ' of ' + all + ' mastered',
+      return { ...go, ...look, ...skillLegend, kind: 'adaptive', kindName: 'Adaptive', adaptive: true, done: masteredOf(m) + ' of ' + all + ' mastered',
         aria: 'All the skills: ' + STATES.map((x, i) => x[1] + ': ' + m.sk[i]).join(', ') };
   }
 
