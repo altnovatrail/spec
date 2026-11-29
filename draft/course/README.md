@@ -38,7 +38,12 @@ The canvases are files of a design canvas of claude.ai, as published on 2026-11-
   - of the check board: «Задачи блока», «Каждый квадратик — одна задача, N по порядку»; the square under the pointer — «Задача M · следующая» and its state; two states with counts; the squares go in the order of the sheet, and solved tasks mark no skill mastered; buttons **«Решать»** (which opens the sheet, not «Решать задачу 5» as the frame shows: the sheet opens all tasks at once) and «Понятно».
 - **Which tasks of the check board are solved is kept by `api`**, not by the device (see "What the work found").
 
+- **The architecture.** A course is data of the module format, version 0.5: a file of its own with its grades, each a grade and its module, published in the module index, given by `ModuleService.ListCourses`. A fixed set, «Готовый набор», is the manifest's `selection: fixed`, not a list in `api`'s code. The decision log holds it, with what it rejected. The first course, "Olympiad tasks", is six modules, `novatrail/olympiad-tasks-1` to `-6`, in English, with a stub task each.
+- **The first step** is D1, D2 and D5: Home's card of the course with its grades behind the button, Subjects' card of the course with a row for each grade and the pop-over that connects one, and the label «✦ Эволюционирует» with its pop-over, which names no «Что нового» while there is none. D3 and D4 come later.
+
 ## What is open
+
+The questions from the canvases are now open questions of `docs/product.md`: the update and the evolution О-28, a version per profile О-29, how the grades are linked О-30, the learners' data for evolution О-31, who connects a child's grades О-32.
 
 From the canvases:
 - **Update or evolution.** If the course improves itself, is a button «Обновить до 1.5.0» needed? Proposed: small improvements by AI come by themselves and show in «Что нового»; by the button only a major version, where skills change and progress is carried over.

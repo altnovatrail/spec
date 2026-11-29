@@ -3,7 +3,7 @@
 /**
  * The open view of each part of a module, as format/README.md defines it: the type of each struct
  * the open view of a part reaches, by the name it has in formatv0, with the fields marked x-open
- * alone, of version 0.4. An open view has no check, no template and no solver; a task's has its
+ * alone, of version 0.5. An open view has no check, no template and no solver; a task's has its
  * givens and its unknown. Strings, integers and enumerations are formatv0's.
  *
  * @packageDocumentation
@@ -18,10 +18,10 @@ import type * as formatv0 from "../index.js";
  * marked x-open.
  *
  * The manifest of a module, manifest.yaml at the root of its folder: the format version the module
- * is written in, its ID and version, what it is called and teaches, whom it is for, the bands of
- * its difficulty scale, its languages, the anchor skills it builds on, the settings of its canvas,
- * its authors and its license, and the templates of the rungs of its hint ladder. Every field is
- * open, since the learner's app shows them.
+ * is written in, its ID and version, what it is called and teaches, how its tasks are given, whom
+ * it is for, the bands of its difficulty scale, its languages, the anchor skills it builds on, the
+ * settings of its canvas, its authors and its license, and the templates of the rungs of its hint
+ * ladder. Every field is open, since the learner's app shows them.
  */
 export interface Manifest {
   /**
@@ -46,6 +46,16 @@ export interface Manifest {
    * What the module teaches.
    */
   readonly subject: formatv0.Subject;
+  /**
+   * How the platform gives the module's tasks. adaptive, unless given: the engine chooses the next
+   * task for a learner by the learner model, and the work is evidence of the module's skills.
+   * fixed: the module is a fixed set, whose tasks the platform gives all at once, the same to every
+   * learner, in the order of their local IDs; it keeps whether each is solved, and the work is
+   * evidence of no skill.
+   *
+   * @defaultValue "adaptive"
+   */
+  readonly selection?: formatv0.ManifestSelection;
   /**
    * Whom the module is for: its age categories and, for a module written for school grades, those
    * grades.

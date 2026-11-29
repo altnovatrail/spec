@@ -41,6 +41,8 @@ const (
 	ModuleServiceListConnectedModulesProcedure = "/novatrail.api.v1.ModuleService/ListConnectedModules"
 	// ModuleServiceSetTaskSkillProcedure is the procedure name of the ModuleService's SetTaskSkill RPC.
 	ModuleServiceSetTaskSkillProcedure = "/novatrail.api.v1.ModuleService/SetTaskSkill"
+	// ModuleServiceListCoursesProcedure is the procedure name of the ModuleService's ListCourses RPC.
+	ModuleServiceListCoursesProcedure = "/novatrail.api.v1.ModuleService/ListCourses"
 )
 
 var (
@@ -79,6 +81,13 @@ var (
 			Procedure:  ModuleServiceSetTaskSkillProcedure,
 		}
 	})
+	moduleServiceListCoursesSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_novatrail_api_v1_module_proto.Services().ByName("ModuleService").Methods().ByName("ListCourses"),
+			Procedure:  ModuleServiceListCoursesProcedure,
+		}
+	})
 )
 
 // ModuleServiceClient is a client for the novatrail.api.v1.ModuleService service.
@@ -110,6 +119,12 @@ type ModuleServiceClient interface {
 	// Refusals: `CAUSE_NOT_FOUND`, a module not connected or a skill its graph does not have, and
 	// `CAUSE_NO_CURRENT_VERSION`; a module solved on the sheet gets `invalid_argument`.
 	SetTaskSkill(context.Context, *v1.SetTaskSkillRequest) (*v1.SetTaskSkillResponse, error)
+	// The courses of the catalog: each course of the pinned index of `api` by its current version,
+	// its newest whose format version `api` reads, with those of its grades whose module is in the
+	// catalog of the profile, `ListCatalog`; a course with none of them is not in the answer. A
+	// course joins its modules on Home and in Subjects, and nothing else: each of its modules is
+	// connected, disconnected and learned as any other, by its own ID.
+	ListCourses(context.Context, *v1.ListCoursesRequest) (*v1.ListCoursesResponse, error)
 }
 
 // NewModuleServiceClient constructs a client for the novatrail.api.v1.ModuleService service.
@@ -147,6 +162,12 @@ type ModuleServiceHandler interface {
 	// Refusals: `CAUSE_NOT_FOUND`, a module not connected or a skill its graph does not have, and
 	// `CAUSE_NO_CURRENT_VERSION`; a module solved on the sheet gets `invalid_argument`.
 	SetTaskSkill(context.Context, *v1.SetTaskSkillRequest) (*v1.SetTaskSkillResponse, error)
+	// The courses of the catalog: each course of the pinned index of `api` by its current version,
+	// its newest whose format version `api` reads, with those of its grades whose module is in the
+	// catalog of the profile, `ListCatalog`; a course with none of them is not in the answer. A
+	// course joins its modules on Home and in Subjects, and nothing else: each of its modules is
+	// connected, disconnected and learned as any other, by its own ID.
+	ListCourses(context.Context, *v1.ListCoursesRequest) (*v1.ListCoursesResponse, error)
 }
 
 // RegisterModuleServiceHandler registers svc as the novatrail.api.v1.ModuleService implementation
@@ -159,6 +180,7 @@ func RegisterModuleServiceHandler(server *connect.Server, svc ModuleServiceHandl
 		connect.Method{Spec: moduleServiceDisconnectModuleSpec(), Handler: adapter.disconnectModule},
 		connect.Method{Spec: moduleServiceListConnectedModulesSpec(), Handler: adapter.listConnectedModules},
 		connect.Method{Spec: moduleServiceSetTaskSkillSpec(), Handler: adapter.setTaskSkill},
+		connect.Method{Spec: moduleServiceListCoursesSpec(), Handler: adapter.listCourses},
 	)
 }
 
@@ -183,6 +205,10 @@ func (UnimplementedModuleServiceHandler) ListConnectedModules(context.Context, *
 
 func (UnimplementedModuleServiceHandler) SetTaskSkill(context.Context, *v1.SetTaskSkillRequest) (*v1.SetTaskSkillResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, "novatrail.api.v1.ModuleService.SetTaskSkill is not implemented")
+}
+
+func (UnimplementedModuleServiceHandler) ListCourses(context.Context, *v1.ListCoursesRequest) (*v1.ListCoursesResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "novatrail.api.v1.ModuleService.ListCourses is not implemented")
 }
 
 type moduleServiceClient struct {
@@ -224,6 +250,14 @@ func (c *moduleServiceClient) ListConnectedModules(ctx context.Context, req *v1.
 func (c *moduleServiceClient) SetTaskSkill(ctx context.Context, req *v1.SetTaskSkillRequest) (*v1.SetTaskSkillResponse, error) {
 	var res v1.SetTaskSkillResponse
 	if err := c.client.CallUnary(ctx, moduleServiceSetTaskSkillSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *moduleServiceClient) ListCourses(ctx context.Context, req *v1.ListCoursesRequest) (*v1.ListCoursesResponse, error) {
+	var res v1.ListCoursesResponse
+	if err := c.client.CallUnary(ctx, moduleServiceListCoursesSpec(), req, &res); err != nil {
 		return nil, err
 	}
 	return &res, nil
@@ -285,6 +319,18 @@ func (h moduleServiceHandler) setTaskSkill(ctx context.Context, _ connect.Spec, 
 		return err
 	}
 	res, err := h.svc.SetTaskSkill(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h moduleServiceHandler) listCourses(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListCoursesRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListCourses(ctx, &req)
 	if err != nil {
 		return err
 	}

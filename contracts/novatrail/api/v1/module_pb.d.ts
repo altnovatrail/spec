@@ -303,12 +303,13 @@ export declare type ConnectedModule = Message<"novatrail.api.v1.ConnectedModule"
   packageDigest: string;
 
   /**
-   * The module is a page of tasks from paper: `app` opens its tasks on the sheet of a task from
-   * paper all at once, by `PaperService.BeginPaperAttempts` with its ID, each judged by a model as
-   * a task from paper is and none evidence of the learner model; the engine chooses none of them.
-   * Every other module is solved on the same sheet one task at a time, which
-   * `LearningService.ChooseNext` chooses and `BeginAttempt` begins, its verdict the program's by
-   * its key. `api` names such modules; none is a field of the module format.
+   * The module is a page of tasks from paper: its current version is a fixed set, `selection:
+   * fixed` of its manifest. `app` opens its tasks on the sheet of a task from paper all at once,
+   * by `PaperService.BeginPaperAttempts` with its ID, each judged by a model as a task from paper
+   * is and none evidence of the learner model; the engine chooses none of them. Every other module
+   * is solved on the same sheet one task at a time, which `LearningService.ChooseNext` chooses and
+   * `BeginAttempt` begins, its verdict the program's by its key. False for a module with no
+   * current version.
    *
    * @generated from field: bool on_sheet = 4;
    */
@@ -340,6 +341,144 @@ export declare type ConnectedModule = Message<"novatrail.api.v1.ConnectedModule"
  * Use `create(ConnectedModuleSchema)` to create a new message.
  */
 export declare const ConnectedModuleSchema: GenMessage<ConnectedModule>;
+
+/**
+ * A request for the courses of the catalog.
+ *
+ * @generated from message novatrail.api.v1.ListCoursesRequest
+ */
+export declare type ListCoursesRequest = Message<"novatrail.api.v1.ListCoursesRequest"> & {
+  /**
+   * The profile.
+   *
+   * @generated from field: string profile_id = 1;
+   */
+  profileId: string;
+};
+
+/**
+ * Describes the message novatrail.api.v1.ListCoursesRequest.
+ * Use `create(ListCoursesRequestSchema)` to create a new message.
+ */
+export declare const ListCoursesRequestSchema: GenMessage<ListCoursesRequest>;
+
+/**
+ * The courses of the catalog of a profile.
+ *
+ * @generated from message novatrail.api.v1.ListCoursesResponse
+ */
+export declare type ListCoursesResponse = Message<"novatrail.api.v1.ListCoursesResponse"> & {
+  /**
+   * The courses, in the order of their IDs' UTF-16 code units.
+   *
+   * @generated from field: repeated novatrail.api.v1.Course courses = 1;
+   */
+  courses: Course[];
+};
+
+/**
+ * Describes the message novatrail.api.v1.ListCoursesResponse.
+ * Use `create(ListCoursesResponseSchema)` to create a new message.
+ */
+export declare const ListCoursesResponseSchema: GenMessage<ListCoursesResponse>;
+
+/**
+ * A course: modules joined one for each school grade, by the current version of the course in the
+ * pinned index. Its texts are in its explanation language, as a module's are in its own.
+ *
+ * @generated from message novatrail.api.v1.Course
+ */
+export declare type Course = Message<"novatrail.api.v1.Course"> & {
+  /**
+   * The course's ID, as its file writes it: "novatrail/olympiad-tasks". No module has it.
+   *
+   * @generated from field: string course_id = 1;
+   */
+  courseId: string;
+
+  /**
+   * The version of the course, X.Y.Z.
+   *
+   * @generated from field: string version = 2;
+   */
+  version: string;
+
+  /**
+   * The title of the course.
+   *
+   * @generated from field: string title = 3;
+   */
+  title: string;
+
+  /**
+   * What the course is, a paragraph for the catalog.
+   *
+   * @generated from field: string description = 4;
+   */
+  description: string;
+
+  /**
+   * The subject's code, as a manifest writes it: "mathematics".
+   *
+   * @generated from field: string subject = 5;
+   */
+  subject: string;
+
+  /**
+   * The course's explanation language, a BCP 47 tag: "en".
+   *
+   * @generated from field: string language = 6;
+   */
+  language: string;
+
+  /**
+   * The course is evolving: its authors let AI write its tasks and improve the course between
+   * versions from how learners solve it. `app` marks such a course.
+   *
+   * @generated from field: bool evolving = 7;
+   */
+  evolving: boolean;
+
+  /**
+   * The grades of the course whose module is in the catalog of the profile, from the lowest.
+   *
+   * @generated from field: repeated novatrail.api.v1.CourseGrade grades = 8;
+   */
+  grades: CourseGrade[];
+};
+
+/**
+ * Describes the message novatrail.api.v1.Course.
+ * Use `create(CourseSchema)` to create a new message.
+ */
+export declare const CourseSchema: GenMessage<Course>;
+
+/**
+ * A grade of a course and its module.
+ *
+ * @generated from message novatrail.api.v1.CourseGrade
+ */
+export declare type CourseGrade = Message<"novatrail.api.v1.CourseGrade"> & {
+  /**
+   * The school grade, from 1 to 12.
+   *
+   * @generated from field: int32 grade = 1;
+   */
+  grade: number;
+
+  /**
+   * The ID of the grade's module: "novatrail/olympiad-tasks-3".
+   *
+   * @generated from field: string module_id = 2;
+   */
+  moduleId: string;
+};
+
+/**
+ * Describes the message novatrail.api.v1.CourseGrade.
+ * Use `create(CourseGradeSchema)` to create a new message.
+ */
+export declare const CourseGradeSchema: GenMessage<CourseGrade>;
 
 /**
  * The modules of a profile, from a learner's session: each method is a learning request, with the
@@ -420,6 +559,20 @@ export declare const ModuleService: GenService<{
     methodKind: "unary";
     input: typeof SetTaskSkillRequestSchema;
     output: typeof SetTaskSkillResponseSchema;
+  },
+  /**
+   * The courses of the catalog: each course of the pinned index of `api` by its current version,
+   * its newest whose format version `api` reads, with those of its grades whose module is in the
+   * catalog of the profile, `ListCatalog`; a course with none of them is not in the answer. A
+   * course joins its modules on Home and in Subjects, and nothing else: each of its modules is
+   * connected, disconnected and learned as any other, by its own ID.
+   *
+   * @generated from rpc novatrail.api.v1.ModuleService.ListCourses
+   */
+  listCourses: {
+    methodKind: "unary";
+    input: typeof ListCoursesRequestSchema;
+    output: typeof ListCoursesResponseSchema;
   },
 }>;
 

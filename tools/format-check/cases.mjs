@@ -5,8 +5,9 @@ import fs from "node:fs";
 import path from "node:path";
 import { markdownTree } from "../docs-check/markdown.mjs";
 import { byCodeUnits } from "../shared.mjs";
-import { INDEX_PART, INDEX_RULES, indexFormProblems, indexOf } from "./index.mjs";
-import { MANIFEST_PART, MODULE_RULES, VERSION_FIELD, VERSION_RULE, idOf, listFolder, listModule, mediaBreaches, placeFiles, textBreaches, versionProblem } from "./module.mjs";
+import { COURSE_INDEX_RULES, INDEX_PART, INDEX_RULES, indexFormProblems, indexOf } from "./index.mjs";
+import { COURSE_PART, COURSE_RULES, courseBreaches } from "./course.mjs";
+import { MANIFEST_PART, MODULE_RULES, VERSION_FIELD, VERSION_RULE, fixedSetBreaches, idOf, listFolder, listModule, mediaBreaches, placeFiles, textBreaches, versionProblem } from "./module.mjs";
 import { canonicalBytes, digestOf } from "./canonical.mjs";
 import { differenceOf, openViewOf } from "./openview.mjs";
 import { canonicalViewOf, memberOf, packageOf, tiersOf } from "./package.mjs";
@@ -90,20 +91,23 @@ export function partOf(rule) {
 }
 
 // The rules format-check checks against those the text lists, both ways: the YAML rules, the
-// whole-module rules, the index rules when hasIndex and the version rules when hasVersions; and
+// whole-module rules, the index rules when hasIndex — those of its courses too when hasCourses —,
+// the rules of a course when hasCourses and the version rules when hasVersions; and
 // manifest.format-version, whose cases it tells apart by the version they name. Problems at the
 // rules' lines in README.md, or at line 0.
-export function compareOwnRules(rules, hasIndex = false, hasVersions = false) {
+export function compareOwnRules(rules, hasIndex = false, hasVersions = false, hasCourses = false) {
   const problems = [];
   for (const [part, own, file] of [
     ["yaml", YAML_RULES, "yaml.mjs"],
     ["module", MODULE_RULES, "module.mjs"],
-    [INDEX_PART, INDEX_RULES, "index.mjs"],
+    [INDEX_PART, hasCourses ? [...INDEX_RULES, ...COURSE_INDEX_RULES] : INDEX_RULES, "index.mjs"],
+    [COURSE_PART, COURSE_RULES, "course.mjs"],
     [VERSION_PART, VERSION_RULES, "versions.mjs"],
   ]) {
     const listed = new Set(rules.filter((rule) => partOf(rule.id) === part).map((rule) => rule.id));
-    // A trial format may have no module index or no versions of a module, and so none of their rules.
-    if ((part === INDEX_PART && !hasIndex) || (part === VERSION_PART && !hasVersions)) continue;
+    // A trial format may have no module index, no course or no versions of a module, and so none of
+    // their rules.
+    if ((part === INDEX_PART && !hasIndex) || (part === COURSE_PART && !hasCourses) || (part === VERSION_PART && !hasVersions)) continue;
     for (const id of listed) {
       if (!own.includes(id)) problems.push({ line: rules.find((rule) => rule.id === id).line, message: `format-check does not check ${id}: tools/format-check/${file} has to` });
     }
@@ -128,7 +132,7 @@ export function checkExample(bytes, { kind, term, validate, version }) {
   if (kind === "invalid" && header?.problem) problems.push({ line: 1, message: header.problem });
   if (problems.length) return problems;
   // An invalid example breaks one thing: the version too, unless the version is what it shows.
-  if (term === MANIFEST_PART && !(kind === "invalid" && header.pointer === `/${VERSION_FIELD}`)) {
+  if ((term === MANIFEST_PART || term === COURSE_PART) && !(kind === "invalid" && header.pointer === `/${VERSION_FIELD}`)) {
     const problem = versionProblem(value, version, null);
     if (problem) problems.push({ line: 0, message: problem });
   }
@@ -140,6 +144,7 @@ export function checkExample(bytes, { kind, term, validate, version }) {
     for (const error of errors) problems.push({ line: 0, message: `does not pass its schema: ${describe(error)}` });
     if (valid && term === TASK_PART) problems.push(...taskRuleProblems(taskRuleBreaches(value, {}, validate), null));
     if (valid && term === LESSON_PART) problems.push(...taskRuleProblems(lessonRuleBreaches(value), null, LESSON_RULES));
+    if (valid && term === COURSE_PART) problems.push(...taskRuleProblems(courseBreaches(value), null, COURSE_RULES));
     if (valid && term === INDEX_PART) for (const message of indexFormProblems(value, version)) problems.push({ line: 0, message });
     return problems;
   }
@@ -159,6 +164,7 @@ export function checkVector(bytes, { rule, validate, version }) {
     const problems = partFileProblems(read, partOf(rule), { rule, validate, version });
     if (!problems.length && validate && partOf(rule) === TASK_PART) problems.push(...taskRuleProblems(taskRuleBreaches(read.value, {}, validate), rule));
     if (!problems.length && validate && partOf(rule) === LESSON_PART && rule !== LESSON_LEAKS) problems.push(...taskRuleProblems(lessonRuleBreaches(read.value), rule, LESSON_RULES));
+    if (!problems.length && validate && partOf(rule) === COURSE_PART) problems.push(...taskRuleProblems(courseBreaches(read.value), rule, COURSE_RULES));
     return problems;
   }
   const problems = read.notYaml.map(({ line, message }) => ({ line, message: `not YAML: ${message}` }));
@@ -227,6 +233,9 @@ function readModuleCase(folder, { rule, layout, validatorOf, version, forms }) {
   }
   const files = [...rows].filter(([, row]) => row).map(([file]) => file);
   breaches.push(...mediaBreaches(folder, files, forms), ...textBreaches(folder, listing.files));
+  // A fixed set is told by its manifest and its tasks, each read from a file that passed its schema.
+  if (values.partsOk) breaches.push(...fixedSetBreaches(values.manifest, values.tasks));
+  else unchecked.add("module.fixed-set");
   problems.push(...wholeModuleProblems(breaches, rule, unchecked));
   if (values.partsOk) problems.push(...moduleRuleProblems(values, rule, values.tasks.length ? validatorOf(TASK_PART) : undefined));
   const part = rule === null ? null : partOf(rule);
@@ -301,10 +310,17 @@ export function checkIndexVector(folder, { layout, validatorOf, version, forms, 
     if (value[field] === undefined) continue;
     for (const message of indexFormProblems(value[field], version, field === "previous")) problems.push({ file: INDEX_FILE, line: 0, message: `${field}: ${message}` });
   }
+  // A course file of the release names the format version in VERSION and breaks no rule of a course.
+  for (const [at, course] of (value.courses ?? []).entries()) {
+    const shown = (message) => ({ file: INDEX_FILE, line: 0, message: `courses/${at}: ${message}` });
+    const problem = versionProblem(course, version, null);
+    if (problem) problems.push(shown(problem));
+    for (const { message } of taskRuleProblems(courseBreaches(course), null, COURSE_RULES)) problems.push(shown(message));
+  }
   if (problems.length || !built) return { problems, refusal: value.refusal };
   // The form check above holds the previous index to what the build reads: valid against the index
   // schema and of no later format version. So no vector fails a release.
-  const { index, breaches } = indexOf({ version, previous: value.previous, packages, release: value.release, withdrawals: value.withdrawals });
+  const { index, breaches } = indexOf({ version, previous: value.previous, packages, courses: value.courses, release: value.release, withdrawals: value.withdrawals });
   problems.push(...refusalProblems(breaches, value.refusal, INDEX_FILE, "the build"));
   const at = breaches.length || value.refusal !== undefined ? null : differenceOf(index, value.index);
   if (at) problems.push({ file: INDEX_FILE, line: 0, message: `index is not the index that the release builds: they differ at ${fragmentOf(["index", ...at])}` });
@@ -895,7 +911,7 @@ function wholeModuleProblems(breaches, rule, unchecked) {
 function partFileProblems({ value, violations, notYaml }, part, { rule, validate, version }) {
   const problems = yamlProblems(violations, notYaml);
   if (problems.length) return problems;
-  const problem = part === MANIFEST_PART ? versionProblem(value, version, rule) : null;
+  const problem = part === MANIFEST_PART || part === COURSE_PART ? versionProblem(value, version, rule) : null;
   if (problem) problems.push({ line: 0, message: problem });
   if (validate && !validate(value)) for (const error of validate.errors) problems.push({ line: 0, message: `does not pass the schema of ${part}: ${describe(error)}` });
   return problems;

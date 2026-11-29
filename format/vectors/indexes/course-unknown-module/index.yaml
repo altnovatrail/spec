@@ -1,0 +1,20 @@
+# A course whose grade 3 names a module that the index does not name: every module of a course is
+# one that the index names.
+release: v0.1.0
+courses:
+  - module_format_version: "0.5"
+    id: example/times-course
+    version: "0.1.0"
+    title: Times tables, step by step
+    description: The smallest module first, then the times tables.
+    subject: mathematics
+    languages:
+      explanation: en
+    grades:
+      - grade: 1
+        module: example/smallest
+      - grade: 2
+        module: example/times-tables
+      - grade: 3
+        module: example/fractions
+refusal: module-index.course-modules

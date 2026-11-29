@@ -1,10 +1,12 @@
 // The module index: every published version of every module, each by the digest of its package,
 // with the tag of the release of modules whose files hold it, the anchor skills it teaches and its
-// withdrawal from publication. A release builds it from the index of the release before it,
-// its own packages, its tag and its withdrawals. A second implementation beside module-kit's, by
+// withdrawal from publication; and every published version of every course, with its value. A
+// release builds it from the index of the release before it, its own packages and course files, its
+// tag and its withdrawals. A second implementation beside module-kit's, by
 // which spec's CI computes the test vectors of the module index.
 
 import { byCodeUnits } from "../shared.mjs";
+import { canonicalText } from "./canonical.mjs";
 import { VERSION_FIELD } from "./module.mjs";
 import { formatVersionCompare, semverCompare } from "./versions.mjs";
 
@@ -14,6 +16,12 @@ export const ONE_PACKAGE = "module-index.one-package";
 export const KNOWN_WITHDRAWALS = "module-index.known-withdrawals";
 export const VERSION_ABOVE = "module-index.version-above";
 export const INDEX_RULES = [ENTRIES_KEPT, ONE_PACKAGE, KNOWN_WITHDRAWALS, VERSION_ABOVE];
+// The rules of the index that its courses break, which a format with no course has not.
+export const ONE_COURSE = "module-index.one-course";
+export const COURSE_VERSION_ABOVE = "module-index.course-version-above";
+export const COURSE_MODULES = "module-index.course-modules";
+export const COURSE_ID = "module-index.course-id";
+export const COURSE_INDEX_RULES = [ONE_COURSE, COURSE_VERSION_ABOVE, COURSE_MODULES, COURSE_ID];
 // The part of their IDs, <part>.<name>.
 export const INDEX_PART = "module-index";
 
@@ -52,13 +60,13 @@ export function unreadablePrevious(previous, version, validate) {
 
 // The index that a release builds. version is the format version it is built by;
 // previous the index of the release before, or undefined for the first release; packages the
-// release's packages as packageOf builds them; release its tag; withdrawals an object from a module's
-// ID to each version that the release withdraws to the reason; validate the schema of the module
-// index of version, which previous must pass. { index, breaches }: breaches lists each rule that the
+// release's packages as packageOf builds them; courses the values of its course files; release its
+// tag; withdrawals an object from a module's ID to each version that the release withdraws to the
+// reason; validate the schema of the module index of version, which previous must pass. { index, breaches }: breaches lists each rule that the
 // build breaks, { rule, message }, and a build that breaks one is refused. The index is what the
 // build gives without what breaks a rule. A previous index that the build cannot read gives
 // { failure }, why, instead: the release fails, and no rule of the index refuses it.
-export function indexOf({ version, previous, packages, release, withdrawals = {}, validate }) {
+export function indexOf({ version, previous, packages, courses = [], release, withdrawals = {}, validate }) {
   if (previous !== undefined) {
     const failure = unreadablePrevious(previous, version, validate);
     if (failure) return { failure, breaches: [] };
@@ -101,7 +109,54 @@ export function indexOf({ version, previous, packages, release, withdrawals = {}
       }
     }
   }
-  return { index: { [VERSION_FIELD]: version, modules }, breaches };
+  const index = { [VERSION_FIELD]: version, modules };
+  const published = coursesOf(previous?.courses ?? {}, courses, release, breaches);
+  if (Object.keys(published).length) index.courses = published;
+  breaches.push(...courseIndexBreaches(published, modules));
+  return { index, breaches };
+}
+
+// The courses of the new index: every entry of before, the courses of the previous index, as it was,
+// and an entry for each version of courses, the release's course files, that before does not name,
+// which names release. Each breach of a rule goes to breaches.
+function coursesOf(before, courses, release, breaches) {
+  const published = structuredClone(before);
+  // The canonical text of each course version that a file of this release gives, by its ID and version.
+  const given = new Map();
+  for (const course of courses) {
+    const key = `${course.id} ${course.version}`;
+    const text = canonicalText(course);
+    if (given.has(key)) {
+      if (given.get(key) !== text) breaches.push({ rule: ONE_COURSE, message: `the release has two course files of ${key}, and they differ` });
+      continue;
+    }
+    given.set(key, text);
+    const kept = entryAt(published, course.id, course.version);
+    if (kept !== undefined) {
+      if (canonicalText(kept.course) !== text) breaches.push({ rule: ONE_COURSE, message: `the previous index names ${key}, and the release's course file of it differs: a version of a course is published once` });
+      continue;
+    }
+    const above = Object.keys(Object.hasOwn(before, course.id) ? before[course.id] : {}).filter((named) => semverCompare(course.version, named) < 0);
+    if (above.length) breaches.push({ rule: COURSE_VERSION_ABOVE, message: `${key} is new in the release, and the previous index names ${above.sort(semverCompare).join(", ")} above it: a new version of a course stands above every published one` });
+    if (!Object.hasOwn(published, course.id)) published[course.id] = {};
+    published[course.id][course.version] = { [VERSION_FIELD]: course[VERSION_FIELD], release, course: structuredClone(course) };
+  }
+  return published;
+}
+
+// What the courses of a new index break against its modules: a course names a module that the index
+// does not name (module-index.course-modules), or has the ID of one (module-index.course-id).
+function courseIndexBreaches(courses, modules) {
+  const breaches = [];
+  for (const id of Object.keys(courses).sort(byCodeUnits)) {
+    if (Object.hasOwn(modules, id)) breaches.push({ rule: COURSE_ID, message: `${id} is the ID of a course and of a module: a course ID is never a module's` });
+    for (const courseVersion of Object.keys(courses[id]).sort(semverCompare)) {
+      for (const { module } of courses[id][courseVersion].course.grades ?? []) {
+        if (!Object.hasOwn(modules, module)) breaches.push({ rule: COURSE_MODULES, message: `${id} ${courseVersion} names the module ${module}, which the index does not name` });
+      }
+    }
+  }
+  return breaches;
 }
 
 // The format version that index names at its root when it is later than version, or undefined: none
@@ -129,6 +184,14 @@ export function indexFormProblems(index, version, earlier = false) {
       if (teaches.some((skill, at) => at > 0 && byCodeUnits(teaches[at - 1], skill) > 0)) {
         problems.push(`the teaches of ${id} ${moduleVersion} are not in the order of code units: ${[...teaches].sort(byCodeUnits).join(", ")}`);
       }
+    }
+  }
+  // A course entry stands under the ID and the version of its course, and names its format version.
+  for (const [id, versions] of Object.entries(index.courses ?? {})) {
+    for (const [courseVersion, entry] of Object.entries(versions)) {
+      const { course } = entry;
+      if (course.id !== id || course.version !== courseVersion) problems.push(`the course under ${id} ${courseVersion} is ${course.id} ${course.version}: a course entry stands under the ID and the version of its course`);
+      if (entry[VERSION_FIELD] !== course[VERSION_FIELD]) problems.push(`the entry of the course ${id} ${courseVersion} names the format version ${entry[VERSION_FIELD]}, and its course ${course[VERSION_FIELD]}`);
     }
   }
   return problems;

@@ -1,0 +1,22 @@
+module_format_version: "0.5"
+id: example/versions
+version: "0.2.0"
+title: A module with tasks
+subject: mathematics
+audience:
+  age_categories: [under_13]
+  grades: [3]
+bands:
+  - id: grade-3
+    title: Grade 3
+    grades: [3]
+languages:
+  explanation: en
+canvas:
+  digit_height: 40
+authors:
+  - name: The NovaTrail authors
+license: Apache-2.0
+rung_templates:
+  - Which step of your work gave you this answer?
+  - Read the task again slowly. Is there anything it says that your work does not use yet?

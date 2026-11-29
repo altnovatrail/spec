@@ -107,10 +107,15 @@ export const STATES = [
   { name: "home-tasks-own", title: "Home, a skill of the learner's own chosen for a module's tasks", from: "home-tasks", shows: "Tasks on this skill alone", run: (t) => t.v().mods[0].rec[1].pick() },
   { name: "home-adaptive", title: "Home, what the kind Adaptive means, opened from its mark", from: "home", shows: "The module adapts to the learner", run: (t) => t.v().mods[0].kindOpen() },
   { name: "home-dots", title: "Home, the legend of a module's squares of skills, a skill under the pointer", from: "home", shows: "Each square is one skill, 45 in all", run: (t) => (t.v().mods[0].dotsOpen(), t.v().mods[0].dots[30].at()) },
+  // The course "Olympiad tasks", connected grades 1 to 5: the demo's switch courseOn puts its card first on Home and in Subjects.
+  { name: "home-course", title: "Home, the course's card showing grade 3, its list of grades open", from: "home", shows: "Connect grades in Subjects", run: (t) => (t.c.setState({ courseOn: true }), t.v().mods[0].gradesToggle()) },
+  { name: "home-evolving", title: "Home, what the course's label Evolving means, opened from it", from: "home", shows: "AI runs this course, and it changes over time", run: (t) => (t.c.setState({ courseOn: true }), t.v().mods[0].evoToggle()) },
   { name: "lessons", title: "The module's lessons, from the row of its lesson on Home", from: "home", shows: "IN ANY ORDER", run: (t) => t.v().mods[0].lessons() },
   { name: "subjects", title: "Subjects, the catalog of this server", from: "home", shows: "Introductory block", run: (t) => t.v().hs.goSubjects() },
   { name: "subjects-about", title: "Subjects, About a module under its ⋯", from: "subjects", shows: "Apache-2.0", run: (t) => t.v().hs.catOn[0].about() },
   { name: "subjects-skills", title: "Subjects, every skill of a module by its tier", from: "subjects", shows: "TIER 4 · OLYMPIAD", run: (t) => t.v().hs.catOn[0].skills() },
+  { name: "subjects-course", title: "Subjects, the course's card: a row a grade, grades 1 to 5 connected", from: "subjects", shows: "Mathematics · Grades 1–6 · 5 of 6 connected", run: (t) => t.c.setState({ courseOn: true }) },
+  { name: "subjects-course-connect", title: "Subjects, connecting grade 6 of the course: what it is, Connect and Not now", from: "subjects-course", shows: "Not now", run: (t) => t.v().hs.course.rows[5].ask() },
   // The check board connected, and its tasks on the sheet of a task from paper: a proposal to the author, the statement the module's text.
   { name: "board-home", title: "Home with the check board connected: its card", from: "subjects", shows: "Solved 0 of 11 · next, task 1", run: (t) => (t.v().hs.catOff[0].connect(), t.v().hs.nav[0].go()) },
   { name: "board", title: "A task of the check board on the sheet of a task from paper", from: "board-home", shows: "Task of the module", run: (t) => t.v().mods[2].open() },

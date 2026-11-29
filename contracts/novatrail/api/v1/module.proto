@@ -44,6 +44,12 @@ service ModuleService {
   // Refusals: `CAUSE_NOT_FOUND`, a module not connected or a skill its graph does not have, and
   // `CAUSE_NO_CURRENT_VERSION`; a module solved on the sheet gets `invalid_argument`.
   rpc SetTaskSkill(SetTaskSkillRequest) returns (SetTaskSkillResponse);
+  // The courses of the catalog: each course of the pinned index of `api` by its current version,
+  // its newest whose format version `api` reads, with those of its grades whose module is in the
+  // catalog of the profile, `ListCatalog`; a course with none of them is not in the answer. A
+  // course joins its modules on Home and in Subjects, and nothing else: each of its modules is
+  // connected, disconnected and learned as any other, by its own ID.
+  rpc ListCourses(ListCoursesRequest) returns (ListCoursesResponse);
 }
 
 // A request for the catalog.
@@ -134,12 +140,13 @@ message ConnectedModule {
   // digest there is no manifest to name the module by: `app` names it by the title of a manifest
   // it keeps of an earlier version, or else by its ID.
   string package_digest = 3;
-  // The module is a page of tasks from paper: `app` opens its tasks on the sheet of a task from
-  // paper all at once, by `PaperService.BeginPaperAttempts` with its ID, each judged by a model as
-  // a task from paper is and none evidence of the learner model; the engine chooses none of them.
-  // Every other module is solved on the same sheet one task at a time, which
-  // `LearningService.ChooseNext` chooses and `BeginAttempt` begins, its verdict the program's by
-  // its key. `api` names such modules; none is a field of the module format.
+  // The module is a page of tasks from paper: its current version is a fixed set, `selection:
+  // fixed` of its manifest. `app` opens its tasks on the sheet of a task from paper all at once,
+  // by `PaperService.BeginPaperAttempts` with its ID, each judged by a model as a task from paper
+  // is and none evidence of the learner model; the engine chooses none of them. Every other module
+  // is solved on the same sheet one task at a time, which `LearningService.ChooseNext` chooses and
+  // `BeginAttempt` begins, its verdict the program's by its key. False for a module with no
+  // current version.
   bool on_sheet = 4;
   // The task skill: the full ID of the skill the learner chose for the module's tasks, empty while
   // the tutor chooses. A skill the graph of the current version no longer has is empty here, and
@@ -151,4 +158,46 @@ message ConnectedModule {
   // the number of the page's tasks, which Home names before the page is begun. Empty for every
   // other module and for one with no current version.
   repeated bool sheet_solved = 6;
+}
+
+// A request for the courses of the catalog.
+message ListCoursesRequest {
+  // The profile.
+  string profile_id = 1;
+}
+
+// The courses of the catalog of a profile.
+message ListCoursesResponse {
+  // The courses, in the order of their IDs' UTF-16 code units.
+  repeated Course courses = 1;
+}
+
+// A course: modules joined one for each school grade, by the current version of the course in the
+// pinned index. Its texts are in its explanation language, as a module's are in its own.
+message Course {
+  // The course's ID, as its file writes it: "novatrail/olympiad-tasks". No module has it.
+  string course_id = 1;
+  // The version of the course, X.Y.Z.
+  string version = 2;
+  // The title of the course.
+  string title = 3;
+  // What the course is, a paragraph for the catalog.
+  string description = 4;
+  // The subject's code, as a manifest writes it: "mathematics".
+  string subject = 5;
+  // The course's explanation language, a BCP 47 tag: "en".
+  string language = 6;
+  // The course is evolving: its authors let AI write its tasks and improve the course between
+  // versions from how learners solve it. `app` marks such a course.
+  bool evolving = 7;
+  // The grades of the course whose module is in the catalog of the profile, from the lowest.
+  repeated CourseGrade grades = 8;
+}
+
+// A grade of a course and its module.
+message CourseGrade {
+  // The school grade, from 1 to 12.
+  int32 grade = 1;
+  // The ID of the grade's module: "novatrail/olympiad-tasks-3".
+  string module_id = 2;
 }

@@ -1,0 +1,18 @@
+# A course with the ID of a module that the index names: a reader given the ID would not know
+# which of the two it names.
+release: v0.1.0
+courses:
+  - module_format_version: "0.5"
+    id: example/times-tables
+    version: "0.1.0"
+    title: Times tables, step by step
+    description: The smallest module first, then the times tables.
+    subject: mathematics
+    languages:
+      explanation: en
+    grades:
+      - grade: 1
+        module: example/smallest
+      - grade: 2
+        module: example/times-tables
+refusal: module-index.course-id

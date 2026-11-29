@@ -8,7 +8,7 @@ import { isKebabCase } from "./schemas.mjs";
 import { firstInvalidByte } from "./yaml.mjs";
 
 // In the order of the format text.
-export const MODULE_RULES = ["module.manifest", "module.layout", "module.file-ids", "module.media", "module.license", "module.plain-text"];
+export const MODULE_RULES = ["module.manifest", "module.layout", "module.file-ids", "module.media", "module.license", "module.plain-text", "module.fixed-set"];
 
 // The field that names the format version stands at the same place in every version of the format.
 // The rule that refuses a version the reader does not read is a rule of the part manifest, and its
@@ -226,6 +226,16 @@ function plainTextProblem(bytes) {
   if (startsWith(bytes, 0, [0xef, 0xbb, 0xbf])) return "begins with a byte order mark";
   const at = bytes.indexOf(0x0d);
   return at === -1 ? null : `holds a carriage return at byte ${at + 1}: a line ends with LF alone`;
+}
+
+// What breaks module.fixed-set in a module, by its manifest and its tasks, each { file, task }: a
+// fixed set, whose manifest names the selection fixed, holds at least one task and no template,
+// whose instance would need a seed. Each breach { rule, file, message }.
+export function fixedSetBreaches(manifest, tasks) {
+  if (manifest?.selection !== "fixed") return [];
+  const rule = "module.fixed-set";
+  if (!tasks.length) return [{ rule, file: "", message: "the manifest names the selection fixed, and the module has no task: a fixed set holds at least one" }];
+  return tasks.filter(({ task }) => task.template !== undefined).map(({ file }) => ({ rule, file, message: "is a template, and a fixed set gives every learner the same tasks, which no seed picks" }));
 }
 
 // What is wrong with the format version a manifest names, or null. version is format/VERSION's. A

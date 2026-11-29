@@ -8,10 +8,10 @@ import "github.com/altnovatrail/spec/types/formatv0"
 // marked x-open.
 //
 // The manifest of a module, manifest.yaml at the root of its folder: the format version the module
-// is written in, its ID and version, what it is called and teaches, whom it is for, the bands of
-// its difficulty scale, its languages, the anchor skills it builds on, the settings of its canvas,
-// its authors and its license, and the templates of the rungs of its hint ladder. Every field is
-// open, since the learner's app shows them.
+// is written in, its ID and version, what it is called and teaches, how its tasks are given, whom
+// it is for, the bands of its difficulty scale, its languages, the anchor skills it builds on, the
+// settings of its canvas, its authors and its license, and the templates of the rungs of its hint
+// ladder. Every field is open, since the learner's app shows them.
 type Manifest struct {
 	// The version of the module format the module is written in, "0.3": the module is checked,
 	// built and run by it. It stands at the root of the manifest in every version of the format, so
@@ -25,6 +25,14 @@ type Manifest struct {
 	Title formatv0.Text `json:"title"`
 	// What the module teaches.
 	Subject formatv0.Subject `json:"subject"`
+	// How the platform gives the module's tasks. adaptive, unless given: the engine chooses the
+	// next task for a learner by the learner model, and the work is evidence of the module's
+	// skills. fixed: the module is a fixed set, whose tasks the platform gives all at once, the
+	// same to every learner, in the order of their local IDs; it keeps whether each is solved, and
+	// the work is evidence of no skill.
+	//
+	// Default: "adaptive".
+	Selection *formatv0.ManifestSelection `json:"selection,omitzero"`
 	// Whom the module is for: its age categories and, for a module written for school grades, those
 	// grades.
 	Audience Audience `json:"audience"`

@@ -1,0 +1,14 @@
+# A fixed set with no task: a fixed set holds at least one.
+module_format_version: "0.5"
+id: example/fixed-set
+version: "0.1.0"
+title: The smallest module
+subject: mathematics
+selection: fixed
+audience:
+  age_categories: [adult]
+languages:
+  explanation: en
+authors:
+  - name: The NovaTrail authors
+license: Apache-2.0

@@ -192,6 +192,9 @@ test("the part found is the highest that a change raises, and the version alone 
   assert.equal(foundPartOf(stepped({}), stepped({ description: "Write the answer." })).part, "patch");
   assert.equal(foundPartOf(stepped({}), stepped({ exit_condition: "answer_slots_filled" })).part, "minor");
   assert.equal(partOf((view) => (view.manifest = { ...view.manifest, canvas: { digit_height: 24 } })), "patch");
+  // The selection: adaptive when absent, so writing it out is words, and another one is major.
+  assert.equal(partOf((view) => (view.manifest = { ...view.manifest, selection: "adaptive" })), "patch");
+  assert.equal(partOf((view) => (view.manifest = { ...view.manifest, selection: "fixed" })), "major");
   assert.equal(partOf((view) => (view.manifest = { ...view.manifest, bands: [{ id: "hard", title: "Hard" }] })), "patch");
   assert.equal(partOf((view) => (view.skill_graph.retired_skills = { c: { replaced_by: ["a"] } })), "major");
   // replaced_by is a set: another order is no change of the table, only of the view.

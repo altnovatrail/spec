@@ -25,6 +25,14 @@
       "type": "string",
       "description": "What the module is called.",
       "x-open": true
+    },
+    "selection": {
+      "enum": [
+        "adaptive",
+        "fixed"
+      ],
+      "description": "How the platform gives the module's tasks.",
+      "x-open": true
     }
   },
   "required": [

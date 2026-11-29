@@ -2,16 +2,16 @@
 # that names the release. The times tables teach two anchor skills, the smallest module none.
 release: v0.1.0
 index:
-  module_format_version: "0.4"
+  module_format_version: "0.5"
   modules:
     example/smallest:
       "0.1.0":
-        module_format_version: "0.4"
-        package_digest: sha256:1b974824c9360e67fc8c3cf61e084eb36bdf4820814069dade492d2736ac5dbf
+        module_format_version: "0.5"
+        package_digest: sha256:28581e71cc12f143f27b24baef6f3ad32f36bf2c33f9ce7982ae6f584fb246de
         release: v0.1.0
     example/times-tables:
       "0.1.0":
-        module_format_version: "0.4"
-        package_digest: sha256:29b391c30b183e80f71456dc9783b28df6e161388b762dc08adc42df9ca70dee
+        module_format_version: "0.5"
+        package_digest: sha256:ef37b060631cd0400de3f98cd5aa36f872241906e50712e690f9d79078418c49
         release: v0.1.0
         teaches: [core.division-with-remainder, core.multiplication-table]

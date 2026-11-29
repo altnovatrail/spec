@@ -1,0 +1,23 @@
+# A fixed set whose one task is a template: an instance of a template is picked by a seed, and a
+# fixed set gives every learner the same tasks.
+module_format_version: "0.5"
+id: example/fixed-set
+version: "0.1.0"
+title: A module with a template
+subject: mathematics
+selection: fixed
+audience:
+  age_categories: [under_13]
+  grades: [3]
+bands:
+  - id: grade-3
+    title: Grade 3
+    grades: [3]
+languages:
+  explanation: en
+authors:
+  - name: The NovaTrail authors
+license: Apache-2.0
+rung_templates:
+  - Which step of your work gave you this answer?
+  - Read the line again. Which number of the times table gives the product it asks for?

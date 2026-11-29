@@ -24,6 +24,8 @@ export const INLINE_NAMES = {
     "manifest.schema.json#/properties/languages": "Languages",
     "manifest.schema.json#/properties/canvas": "CanvasSettings",
     "manifest.schema.json#/properties/authors/items": "Author",
+    "course.schema.json#/properties/languages": "CourseLanguages",
+    "course.schema.json#/properties/grades/items": "CourseGrade",
     "skill-graph.schema.json#/properties/skills/additionalProperties": "Skill",
     "skill-graph.schema.json#/properties/retired_skills/additionalProperties": "RetiredSkill",
     "techniques.schema.json#/properties/techniques/additionalProperties": "Technique",

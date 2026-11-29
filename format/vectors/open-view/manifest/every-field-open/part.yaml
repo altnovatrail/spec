@@ -1,9 +1,10 @@
 # Every field of a manifest is open, so its open view is the manifest itself.
-module_format_version: "0.4"
+module_format_version: "0.5"
 id: example/vector
 version: "0.1.0"
 title: A test vector
 subject: mathematics
+selection: fixed
 audience:
   age_categories: [under_13]
   grades: [3, 4]

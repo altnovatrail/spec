@@ -5,10 +5,10 @@ package formatv0
 // IndexVector is the type of index-vector.schema.json.
 //
 // A release of modules that a test vector of the module index gives, index.yaml beside the modules/
-// it releases: the index of the release before it, the release's tag and its withdrawals, and
-// either the index that the release builds or the rule of the index by which the build is refused.
-// An implementation builds the package of each module and the index, and gets exactly these,
-// whatever the order of keys.
+// it releases: the index of the release before it, the release's tag, its withdrawals and its
+// course files, and either the index that the release builds or the rule of the index by which the
+// build is refused. An implementation builds the package of each module and the index, and gets
+// exactly these, whatever the order of keys.
 type IndexVector struct {
 	// The index of the release before this one. The first release of modules has none, and leaves
 	// this field out.
@@ -18,6 +18,9 @@ type IndexVector struct {
 	// The versions that the release withdraws from publication, by module ID and version. A release
 	// that withdraws none leaves this field out.
 	Withdrawals Withdrawals `json:"withdrawals,omitzero"`
+	// The course files of the release, each as its value, in any order. A release with no course
+	// file leaves this field out.
+	Courses []Course `json:"courses,omitzero"`
 	// The index that the release builds, when it builds one.
 	Index *ModuleIndex `json:"index,omitzero"`
 	// The rule of the index by which the build is refused, when it is: the case breaks that rule
@@ -33,8 +36,12 @@ type IndexVectorRefusal string
 
 // The values of IndexVectorRefusal.
 const (
-	IndexVectorRefusalModuleIndexEntriesKept      IndexVectorRefusal = "module-index.entries-kept"
-	IndexVectorRefusalModuleIndexOnePackage       IndexVectorRefusal = "module-index.one-package"
-	IndexVectorRefusalModuleIndexKnownWithdrawals IndexVectorRefusal = "module-index.known-withdrawals"
-	IndexVectorRefusalModuleIndexVersionAbove     IndexVectorRefusal = "module-index.version-above"
+	IndexVectorRefusalModuleIndexEntriesKept        IndexVectorRefusal = "module-index.entries-kept"
+	IndexVectorRefusalModuleIndexOnePackage         IndexVectorRefusal = "module-index.one-package"
+	IndexVectorRefusalModuleIndexKnownWithdrawals   IndexVectorRefusal = "module-index.known-withdrawals"
+	IndexVectorRefusalModuleIndexVersionAbove       IndexVectorRefusal = "module-index.version-above"
+	IndexVectorRefusalModuleIndexOneCourse          IndexVectorRefusal = "module-index.one-course"
+	IndexVectorRefusalModuleIndexCourseVersionAbove IndexVectorRefusal = "module-index.course-version-above"
+	IndexVectorRefusalModuleIndexCourseModules      IndexVectorRefusal = "module-index.course-modules"
+	IndexVectorRefusalModuleIndexCourseID           IndexVectorRefusal = "module-index.course-id"
 )

@@ -1,0 +1,51 @@
+# The first release with a course: the course file gets an entry that names the release and holds
+# the course as its file gives it, with no default filled in, beside the entries of the modules it
+# names.
+release: v0.1.0
+courses:
+  - module_format_version: "0.5"
+    id: example/times-course
+    version: "0.1.0"
+    title: Times tables, step by step
+    description: The smallest module first, then the times tables.
+    subject: mathematics
+    languages:
+      explanation: en
+    grades:
+      - grade: 1
+        module: example/smallest
+      - grade: 2
+        module: example/times-tables
+index:
+  module_format_version: "0.5"
+  modules:
+    example/smallest:
+      "0.1.0":
+        module_format_version: "0.5"
+        package_digest: sha256:28581e71cc12f143f27b24baef6f3ad32f36bf2c33f9ce7982ae6f584fb246de
+        release: v0.1.0
+    example/times-tables:
+      "0.1.0":
+        module_format_version: "0.5"
+        package_digest: sha256:ef37b060631cd0400de3f98cd5aa36f872241906e50712e690f9d79078418c49
+        release: v0.1.0
+        teaches: [core.division-with-remainder, core.multiplication-table]
+  courses:
+    example/times-course:
+      "0.1.0":
+        module_format_version: "0.5"
+        release: v0.1.0
+        course:
+          module_format_version: "0.5"
+          id: example/times-course
+          version: "0.1.0"
+          title: Times tables, step by step
+          description: The smallest module first, then the times tables.
+          subject: mathematics
+          languages:
+            explanation: en
+          grades:
+            - grade: 1
+              module: example/smallest
+            - grade: 2
+              module: example/times-tables
