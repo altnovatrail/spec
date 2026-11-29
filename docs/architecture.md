@@ -655,6 +655,7 @@ The fields, periods and places of storage are set in [privacy.md](privacy.md) an
   | smaller | `canvas`: "Smaller", the bar of the tracing paper | `remove` | — | as is |
   | larger | `canvas`: "Larger" | `add` | — | as is |
   | fit | `canvas`: "Fit" | `fit-screen` | — | as is |
+  | opaque | `canvas`: "Opaque", the bar of the tracing paper | `contrast-square` | when on | as is |
   | copy | `canvas`: "Copy", the bar over the strokes Select took | `content-copy` | — | as is |
   | delete | `canvas`: "Delete" | `delete` | — | as is |
   | recognise | `canvas`: "Recognise"; the sign "Recognised by AI" | `auto-awesome` | — | as is |
@@ -704,6 +705,7 @@ The fields, periods and places of storage are set in [privacy.md](privacy.md) an
   | larger | Larger | «Увеличить» | `canvas` |
   | back to 100% | {percent}: back to 100% | «{percent}: вернуть 100 %» | `canvas` |
   | fit | Fit | «Вписать» | `canvas` |
+  | opaque | Opaque | «Непрозрачная» | `canvas` |
   | selected strokes | Selected strokes | «Выделенные штрихи» | `canvas` |
   | copy | Copy | «Копировать» | `canvas` |
   | delete | Delete | «Удалить» | `canvas` |
