@@ -111,6 +111,44 @@ test("a chain of states starts at the first screen, and a state that is not ther
   assert.equal(new Set(STATES.map((s) => s.name)).size, STATES.length, "the names are one each");
 });
 
+test("a card of Subjects opens its module page by About the module alone, and the page draws a block only where the module has data", async () => {
+  const subjects = await drawState("subjects", "phone");
+  const cards = [...subjects.frame.querySelectorAll("[data-card]")];
+  assert.equal(cards.length, 3);
+  for (const card of cards) {
+    const names = [...card.querySelectorAll("button")].map((b) => b.textContent.trim());
+    assert.ok(names.includes("About the module"), `${card.dataset.card}: About the module`);
+    assert.ok(!card.querySelector("button[aria-label^='About '][data-tip]"), `${card.dataset.card}: no ⋯`);
+  }
+  const blocks = (d) => [...d.frame.querySelectorAll(".nt-mp-sec")].map((x) => x.getAttribute("aria-label"));
+  const facts = (d) => [...d.frame.querySelectorAll(".nt-mp-cap")].map((x) => x.textContent);
+  const buttons = (d) => [...d.frame.querySelectorAll(".nt-mp button")].map((b) => b.textContent.trim());
+  const full = await drawState("module-page", "ipad");
+  assert.deepEqual(blocks(full), ["About the module", "Example tasks", "What it teaches", "Information"]);
+  assert.deepEqual(facts(full), ["Bands", "Skills", "Tasks", "Lessons", "For", "Language"]);
+  assert.ok(full.frame.querySelector(".nt-mp-chips"), "the techniques");
+  assert.ok(buttons(full).includes("Disconnect the module"));
+  assert.ok(full.frame.querySelector(".ph-home > [role=region]").hasAttribute("inert"), "Subjects under the page is inert");
+  assert.match(full.frame.querySelector(".nt-mp-tier li").textContent, /^Counting on, Mastered6 tasks$/, "a skill's state in words");
+  const board = await drawState("module-page-connect", "ipad");
+  assert.deepEqual(blocks(board), ["About the module", "Example tasks", "What it teaches", "Information"]);
+  assert.deepEqual(facts(board), ["Skills", "Tasks", "For", "Language"], "one band and no lessons: no fact of them");
+  assert.equal(board.frame.querySelector(".nt-mp-chips"), null, "no technique catalog");
+  assert.ok(!buttons(board).includes("Disconnect the module") && buttons(board).includes("Connect"));
+  assert.equal(board.frame.querySelector(".nt-mp-skill .nt-dots"), null, "no state before it is connected");
+  const connected = await drawState("module-page-board", "ipad");
+  assert.ok(!buttons(connected).includes("Skill map") && buttons(connected).includes("Disconnect the module"), "the check board has no map of its own");
+  // Back by a swipe from the left edge; a swipe from elsewhere stays.
+  const main = full.app.find("Main")[0].comp;
+  const at = (x) => ({ clientX: x, currentTarget: { getBoundingClientRect: () => ({ left: 0 }) } });
+  main.renderVals().hs.page.down(at(200));
+  main.renderVals().hs.page.up(at(320));
+  assert.equal(main.state.modPage, "Olympiad maths 1–6");
+  main.renderVals().hs.page.down(at(8));
+  main.renderVals().hs.page.up(at(120));
+  assert.equal(main.state.modPage, null);
+});
+
 test("a source without its parts is an error that names it", () => {
   assert.throws(() => parseSource("<p></p>", "X"), /X: no <x-dc>/);
   assert.throws(() => parseSource("<x-dc></x-dc>", "X"), /X: no <script/);

@@ -112,10 +112,16 @@ export const STATES = [
   { name: "home-evolving", title: "Home, what the course's label Evolving means, opened from it", from: "home", shows: "AI runs this course, and it changes over time", run: (t) => (t.c.setState({ courseOn: true }), t.v().mods[0].evoToggle()) },
   { name: "lessons", title: "The module's lessons, from the row of its lesson on Home", from: "home", shows: "IN ANY ORDER", run: (t) => t.v().mods[0].lessons() },
   { name: "subjects", title: "Subjects, the catalog of this server", from: "home", shows: "Introductory block", run: (t) => t.v().hs.goSubjects() },
-  { name: "subjects-about", title: "Subjects, About a module under its ⋯", from: "subjects", shows: "Apache-2.0", run: (t) => t.v().hs.catOn[0].about() },
   { name: "subjects-skills", title: "Subjects, every skill of a module by its tier", from: "subjects", shows: "TIER 4 · OLYMPIAD", run: (t) => t.v().hs.catOn[0].skills() },
   { name: "subjects-course", title: "Subjects, the course's card: a row a grade, grades 1 to 5 connected", from: "subjects", shows: "Mathematics · Grades 1–6 · 5 of 6 connected", run: (t) => t.c.setState({ courseOn: true }) },
   { name: "subjects-course-connect", title: "Subjects, connecting grade 6 of the course: what it is, Connect and Not now", from: "subjects-course", shows: "Not now", run: (t) => t.v().hs.course.rows[5].ask() },
+  // The module page, from "About the module" of a card or ⓘ of a grade: over Subjects, a block only where the module has data for it.
+  { name: "module-page", title: "The module page of the olympiad module, connected: every block", from: "subjects", shows: "What it teaches · 45 skills", run: (t) => t.v().hs.catOn[0].page() },
+  { name: "module-page-loading", title: "The module page while the module is read: its shapes", from: "subjects", shows: "Reading the module", run: (t) => (t.v().hs.catOn[0].page(), t.c.setState({ pageLoading: true })) },
+  { name: "module-page-essays", title: "The module page of short essays: no grades, its skills feedback by criteria", from: "subjects", shows: "Write short essays, and see how each one meets its criteria.", run: (t) => t.v().hs.catOn[1].page() },
+  { name: "module-page-connect", title: "The module page of the check board, not connected: Connect, no techniques, no bands, no lessons", from: "subjects", shows: "Ready-made tasks to try the sheet and the tutor on.", run: (t) => t.v().hs.catOff[0].page() },
+  { name: "module-page-board", title: "The module page of the check board once connected on it: Continue, its tasks solved, and Disconnect", from: "module-page-connect", shows: "Solved 0 of 11", run: (t) => t.v().hs.page.connect() },
+  { name: "module-page-grade", title: "The module page of grade 6 of the course, from its ⓘ: Connect", from: "subjects-course", shows: "Olympiad tasks, grade 6", run: (t) => t.v().hs.course.rows[5].page() },
   // The check board connected, and its tasks on the sheet of a task from paper: a proposal to the author, the statement the module's text.
   { name: "board-home", title: "Home with the check board connected: its card", from: "subjects", shows: "Solved 0 of 11 · next, task 1", run: (t) => (t.v().hs.catOff[0].connect(), t.v().hs.nav[0].go()) },
   { name: "board", title: "A task of the check board on the sheet of a task from paper", from: "board-home", shows: "Task of the module", run: (t) => t.v().mods[2].open() },

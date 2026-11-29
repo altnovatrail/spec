@@ -23,7 +23,7 @@
 // It takes no package and touches no global but globalThis.__novatrailMockup, which the compiled
 // classes read their DCLogic and their timers from.
 
-const BOOLEAN = new Set(["disabled", "checked", "selected", "hidden", "readonly", "required", "multiple", "autofocus", "open"]);
+const BOOLEAN = new Set(["disabled", "checked", "selected", "hidden", "readonly", "required", "multiple", "autofocus", "open", "inert"]);
 const KNOWN = new Set(["sc-if", "sc-for", "dc-import"]);
 const PATH = /^\{\{([^{}]*)\}\}$/;
 const PART = /\{\{([^{}]*)\}\}/g;
