@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { main } from "../main.mjs";
-import { commandsOf, groupOf, isReady, LIMIT_USD, PORTS, readConfig, readPid, restarts, runStand, spentOf, watchedOf } from "../stand.mjs";
+import { commandsOf, groupOf, isReady, LIMIT_USD, pinnedKit, PORTS, readConfig, readPid, readStatus, restarts, runStand, spentOf, watchedOf } from "../stand.mjs";
 import { world, write } from "./world.mjs";
 
 const pause = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -31,7 +31,8 @@ async function until(check, ms = 20_000) {
 test("a server's pid file, what restarts api, what it watches, what the models spent and what stand.json may ask", (t) => {
   const dir = fs.mkdtempSync(path.join(fs.realpathSync("/tmp"), "stand-"));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
-  write(dir, { "a.pid": "12:345\n", "b.pid": "12\n" });
+  write(dir, { "a.pid": "12:345\n", "b.pid": "12\n", "a.status": "0\n", "b.status": "3", "c.status": "0; x\n" });
+  assert.deepEqual([readStatus(path.join(dir, "a.status")), readStatus(path.join(dir, "b.status")), readStatus(path.join(dir, "c.status")), readStatus(path.join(dir, "none.status"))], [0, 3, null, null]);
   assert.deepEqual(readPid(path.join(dir, "a.pid")), { pid: 12, start: 345 });
   assert.equal(readPid(path.join(dir, "b.pid")), null);
   assert.equal(readPid(path.join(dir, "none.pid")), null);
@@ -39,13 +40,26 @@ test("a server's pid file, what restarts api, what it watches, what the models s
   assert.ok(restarts("internal/server/routes.go"));
   assert.ok(restarts("migrations/0023.sql"));
   for (const file of ["docs/architecture.md", "README.md", ".git/index", "node_modules/x/y.js", "bin/api", "coverage/go.out"]) assert.ok(!restarts(file), file);
-  assert.ok(!restarts("spec/admission/table.json", { inApi: true }));
+  assert.ok(!restarts("spec/admission/table.json", { submodule: true }));
+  assert.ok(!restarts("dist/module-index.json"));
   assert.ok(restarts("admission/table.json"));
 
   const epic = path.join(dir, "e1");
   write(epic, { "api/go.work": "go 1.27\n\nuse .\n\nreplace github.com/altnovatrail/tutor => ../tutor\nreplace github.com/altnovatrail/spec/contracts => ../spec/contracts\nreplace x => ../../outside\nreplace y => ./inside\n" });
   assert.deepEqual(watchedOf(epic), [path.join(epic, "api"), path.join(epic, "tutor"), path.join(epic, "spec")]);
   assert.deepEqual(watchedOf(path.join(dir, "none")), [path.join(dir, "none", "api")]);
+  // The clones of modules and module-kit, once the epic has modules.
+  fs.mkdirSync(path.join(epic, "module-kit", ".git"), { recursive: true });
+  assert.deepEqual(watchedOf(epic), [path.join(epic, "api"), path.join(epic, "tutor"), path.join(epic, "spec")]);
+  fs.mkdirSync(path.join(epic, "modules", ".git"), { recursive: true });
+  assert.deepEqual(watchedOf(epic), [path.join(epic, "api"), path.join(epic, "modules"), path.join(epic, "module-kit"), path.join(epic, "tutor"), path.join(epic, "spec")]);
+
+  // The version of module-kit that modules' Dockerfile pins, of the form vX.Y.Z alone.
+  write(epic, { "modules/.devcontainer/Dockerfile": "FROM x\nARG MODULE_KIT_VERSION=v0.3.0\nARG OTHER=1\n" });
+  assert.equal(pinnedKit(path.join(epic, "modules")), "v0.3.0");
+  write(epic, { "modules/.devcontainer/Dockerfile": "ARG MODULE_KIT_VERSION=v0.3.0; rm -rf /\n" });
+  assert.throws(() => pinnedKit(path.join(epic, "modules")), /pins no ARG MODULE_KIT_VERSION=vX\.Y\.Z/);
+  assert.throws(() => pinnedKit(path.join(dir, "none")), /pins no ARG MODULE_KIT_VERSION/);
 
   write(dir, { "api-1.log": '{"cost_micro_usd":1500000}\n{"msg":"x"}\n{"cost_micro_usd":250000,"billed":false}\n', "api-2.log": '{"cost_micro_usd":1}\n' });
   assert.equal(spentOf([path.join(dir, "api-1.log"), path.join(dir, "api-2.log"), path.join(dir, "gone.log")]), 1.750001);
@@ -55,6 +69,9 @@ test("a server's pid file, what restarts api, what it watches, what the models s
   assert.deepEqual(readConfig(path.join(dir, "s")), { ai: false, mockup: false, limit_usd: LIMIT_USD, ports: { app: PORTS.app, api: 9000, mockup: PORTS.mockup, relay: PORTS.app, mockup_relay: PORTS.mockup } });
 
   assert.deepEqual(commandsOf({ ai: true }).api, ["env", "API_DEV_APP_AI=1", "just", "dev-app"]);
+  assert.deepEqual(commandsOf({ ai: true, modules: "/m" }).api, ["env", "API_DEV_APP_AI=1", "API_DEV_MODULES_DIR=/m", "just", "dev-app"]);
+  assert.deepEqual(commandsOf({ modules: "/m" }).api, ["env", "API_DEV_MODULES_DIR=/m", "just", "dev-app"]);
+  assert.deepEqual(commandsOf().api, ["just", "dev-app"]);
   assert.deepEqual(commandsOf({ canvas: false }).app, ["just", "dev"]);
   assert.ok(isReady({ root: 200, deployment: 200, rpc: 401 }) && !isReady({ root: 200, deployment: 404, rpc: 401 }));
 });
@@ -166,4 +183,111 @@ test("on the models the stand counts what api's calls cost, and stops api at its
   }
   assert.equal(stateOf(dir).phase, "over-limit");
   assert.equal(groupOf((a) => w.h.docker(a), "bbbb2222spec", stand.state.servers.mockup), 0);
+});
+
+test("with a clone of modules, api lays its modules: release-files by the module-kit of its clone, at modules' pin, again at a change of those clones", async (t) => {
+  const w = await world(t);
+  await run(w, ["xrepo", "up", "e1", "api", "app", "modules", "module-kit"]);
+  const dir = path.join(w.epics, "e1");
+  const laid = path.join(dir, ".stand", "modules");
+  const served = await run(w, ["xrepo", "serve"]);
+  t.after(() => run(w, ["xrepo", "stop"]));
+  assert.equal(served.status, 0, served.err);
+  const built = w.calls("go").filter((c) => c.args[0] === "build");
+  assert.deepEqual(built.map((c) => [path.basename(c.cwd), c.args]), [["module-kit", ["build", "-trimpath", "-ldflags", "-X main.version=v0.3.0", "-o", path.join(dir, ".stand", "bin", "module-kit"), "./cmd/module-kit"]]]);
+  // release-files of the clone, --first, by that module-kit; its dist/ is api's folder.
+  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(laid, "module-index.json"), "utf8")), { release: "v0.0.0", previous: "", modules: ["olympiad-tasks-1"], kit: "module-kit v0.3.0" });
+  const runs = () => w.calls("just").filter((c) => ["release-files", "dev-app"].includes(c.recipe)).map((c) => [path.basename(c.cwd), c.recipe, c.modules]);
+  assert.deepEqual(runs(), [["modules", "release-files", null], ["api", "dev-app", laid]]);
+  const { logs } = stateOf(dir).modules;
+  assert.deepEqual(stateOf(dir).modules, { dir: laid, module_kit: "clone", logs });
+  assert.deepEqual(logs.map((l) => path.basename(l).replace(/-\d{8}T\d{6}Z/, "")), ["module-kit.log", "modules.log"]);
+  assert.match(fs.readFileSync(logs[1], "utf8"), /release-files: dist\//);
+  for (const name of ["module-kit", "modules"]) assert.ok(!fs.existsSync(path.join(dir, ".stand", `${name}.pid`)), name);
+
+  // What release-files writes and the submodule change nothing; a module restarts api on modules built anew.
+  fs.writeFileSync(path.join(dir, "modules", "dist", "x.tar.gz"), "x");
+  fs.mkdirSync(path.join(dir, "modules", "spec"), { recursive: true });
+  fs.writeFileSync(path.join(dir, "modules", "spec", "x"), "x");
+  await pause(2500);
+  assert.equal(stateOf(dir).restarts, 0);
+  fs.writeFileSync(path.join(dir, "modules", "modules", "olympiad-tasks-1", "module.yaml"), "id: y\n");
+  await until(() => stateOf(dir).restarts === 1 && stateOf(dir).phase === "ready");
+  assert.deepEqual(runs(), [["modules", "release-files", null], ["api", "dev-app", laid], ["modules", "release-files", null], ["api", "dev-app", laid]]);
+  // Go of api restarts api on the modules it has.
+  fs.writeFileSync(path.join(dir, "api", "main.go"), "package main\n\n// one\n");
+  await until(() => stateOf(dir).restarts === 2 && stateOf(dir).phase === "ready");
+  assert.equal(runs().length, 5);
+
+  // A module refused at a restart leaves api on the modules before.
+  const api = stateOf(dir).servers.api;
+  fs.writeFileSync(path.join(dir, "module-kit", "FAIL"), "");
+  await until(() => stateOf(dir).phase === "failed");
+  assert.match(stateOf(dir).error, /modules: go build of module-kit failed; its log is \S+\/\.stand\/module-kit-\S+\.log/);
+  assert.equal(stateOf(dir).servers.api.pid, api.pid);
+  assert.equal(groupOf((a) => w.h.docker(a), "00xapi", api), 1);
+  assert.equal(runs().length, 5);
+
+  // A module-kit that does not build fails the stand before release-files.
+  await run(w, ["xrepo", "stop"]);
+  const failed = await run(w, ["xrepo", "serve"]);
+  assert.equal(failed.status, 1);
+  assert.match(failed.err, /the stand failed: modules: go build of module-kit failed; its log is \S+\/\.stand\/module-kit-\S+\.log/);
+  assert.equal(runs().length, 5);
+});
+
+test("without a clone of module-kit, release-files runs on the module-kit of modules' container; a build that fails fails the stand before api", async (t) => {
+  const w = await world(t);
+  await run(w, ["xrepo", "up", "e1", "api", "app", "modules"]);
+  const dir = path.join(w.epics, "e1");
+  const served = await run(w, ["xrepo", "serve"]);
+  t.after(() => run(w, ["xrepo", "stop"]));
+  assert.equal(served.status, 0, served.err);
+  assert.deepEqual(w.calls("go").filter((c) => c.args[0] === "build"), []);
+  assert.equal(JSON.parse(fs.readFileSync(path.join(dir, ".stand", "modules", "module-index.json"), "utf8")).kit, "module-kit v0.2.9");
+  assert.equal(stateOf(dir).modules.module_kit, "pinned");
+  await run(w, ["xrepo", "stop"]);
+
+  w.deps.env.XREPO_TEST_MODULES_FAIL = "1";
+  t.after(() => delete w.deps.env.XREPO_TEST_MODULES_FAIL);
+  const failed = await run(w, ["xrepo", "serve"]);
+  assert.equal(failed.status, 1);
+  assert.match(failed.err, /the stand failed: modules: just release-files failed; its log is \S+\/\.stand\/modules-\S+\.log/);
+  assert.match(fs.readFileSync(/its log is (\S+\/modules-\S+\.log)/.exec(failed.err)[1], "utf8"), /modules\/x: refused/);
+  // The modules laid before stay; api did not start on them again.
+  assert.equal(w.calls("just").filter((c) => c.recipe === "dev-app").length, 1);
+});
+
+test("a stop ends the job of the modules that runs, in its container, and so does its time-out", async (t) => {
+  const w = await world(t);
+  await run(w, ["xrepo", "up", "e1", "api", "app", "modules"]);
+  const dir = path.join(w.epics, "e1");
+  fs.writeFileSync(path.join(dir, ".stand", "stand.json"), JSON.stringify({ ports: w.ports }));
+  const env = { ...w.deps.env, XREPO_TEST_MODULES_SLOW: "1" };
+  const options = { program: w.deps.dockerProgram, env, hostname: "aaaa1111", step: 50, wait: 5 };
+  const job = path.join(dir, ".stand", "modules.pid");
+  const docker = (a) => w.h.docker(a);
+
+  const stand = runStand(dir, options);
+  stand.ready.catch(() => {});
+  let record;
+  try {
+    await until(() => (record = readPid(job)));
+  } finally {
+    await stand.stop();
+  }
+  assert.equal(stand.state.phase, "stopped");
+  assert.equal(stand.state.servers.api, undefined);
+  await until(() => !fs.existsSync(job));
+  assert.equal(groupOf(docker, "60xmodules", record), 0);
+
+  const late = runStand(dir, { ...options, readyMs: 300 });
+  try {
+    await assert.rejects(late.ready, /modules: just release-files ran past 0\.005 minutes, and is stopped; its log is \S+\/modules-\S+\.log/);
+  } finally {
+    await late.stop();
+  }
+  assert.equal(late.state.phase, "failed");
+  assert.ok(!fs.existsSync(job));
+  assert.equal(w.calls("just").filter((c) => c.recipe === "dev-app").length, 0);
 });

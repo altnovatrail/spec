@@ -5,7 +5,9 @@
 // A relay listens on app's port, and the mockup's, in the orchestrator's container, whose window
 // of VS Code forwards them to the author's browser: each server listens on 127.0.0.1 in its
 // container, which publishes no port and shares no network with the orchestrator's. api is restarted on a change of what its build reads, and the models' spend is
-// held to the stand's limit.
+// held to the stand's limit. With a clone of modules in the epic, api reads that clone's modules,
+// built as a release builds them before api starts, and again on a change of that clone or of
+// module-kit's.
 //
 //   node tools/orchestrator/stand.mjs <epic's folder> [--docker <program>] [--hostname <name>]
 //
@@ -42,7 +44,8 @@ const READY_MS = 15 * 60_000;
 export const DEBOUNCE_MS = 2000;
 const STOP_WAIT_S = 30;
 // What api's build does not read: a change there restarts nothing. In api's clone, `spec` is the
-// submodule, which the go.work replaces with the epic's clone.
+// submodule, which the go.work replaces with the epic's clone, as in module-kit's; in modules', one
+// that release-files does not read.
 const IGNORED = new Set([".git", ".stand", "node_modules", "bin", "coverage", "lib", "build", "dist", "docs", "draft"]);
 
 const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -79,10 +82,54 @@ export const GROUP = [
   'echo "$n"',
 ].join("\n");
 
-// What each server runs: commands of this module alone.
-export function commandsOf({ ai = false, canvas = true, mockup = PORTS.mockup } = {}) {
+// The modules of a clone of modules, for api, in two jobs, each in its repository's container as
+// a server runs, so that a stop or a time-out ends its group there: the module-kit of the epic's
+// clone of module-kit, when there is one, built static and saying the version that modules'
+// Dockerfile pins, which release-files's guard asks of it; then release-files of the clone of
+// modules, by that module-kit or else by the one its container installs by that pin, its dist/
+// copied to the folder given. An empty previous index is --first, which builds every module and
+// needs neither the network nor a published index that release-verify would have to accept:
+// api's window of the format would leave out the published versions of an older format anyway.
+// The tag is one no release takes. Each job writes its status to the file of its first argument.
+export const MODULES_RELEASE = "v0.0.0";
+export const JOBS = { "module-kit": "module-kit", modules: "modules" };
+export const KIT = 'status=$1; CGO_ENABLED=0 go build -trimpath -ldflags "-X main.version=$2" -o "$3/module-kit" ./cmd/module-kit; echo $? > "$status"';
+export const MODULES = [
+  'status=$1; bin=$2; out=$3',
+  'if [ -n "$bin" ]; then PATH=$bin:$PATH; fi',
+  `just release-files ${MODULES_RELEASE} "" && rm -rf "$out" && cp -R dist "$out"; echo $? > "$status"`,
+].join("\n");
+
+// The version of module-kit that modules' Dockerfile pins, held to the form vX.Y.Z: any container
+// can write the clone.
+export function pinnedKit(modulesDir) {
+  let text = "";
+  try {
+    text = fs.readFileSync(path.join(modulesDir, ".devcontainer", "Dockerfile"), "utf8");
+  } catch {
+    // No Dockerfile is the same as no pin.
+  }
+  const match = /^ARG MODULE_KIT_VERSION=(v\d+\.\d+\.\d+)$/m.exec(text);
+  if (!match) throw new Error("modules: .devcontainer/Dockerfile pins no ARG MODULE_KIT_VERSION=vX.Y.Z, which the module-kit of its clone must say");
+  return match[1];
+}
+
+// A job's status from its file, a number, or null when it wrote none.
+export function readStatus(file) {
+  try {
+    const match = /^(\d+)\n?$/.exec(fs.readFileSync(file, "utf8"));
+    return match ? Number(match[1]) : null;
+  } catch {
+    return null;
+  }
+}
+
+// What each server runs: commands of this module alone. `modules` is the folder of the modules api
+// lays, by an absolute path that is the same in its container.
+export function commandsOf({ ai = false, canvas = true, mockup = PORTS.mockup, modules = null } = {}) {
+  const env = [...(ai ? ["API_DEV_APP_AI=1"] : []), ...(modules ? [`API_DEV_MODULES_DIR=${modules}`] : [])];
   return {
-    api: ai ? ["env", "API_DEV_APP_AI=1", "just", "dev-app"] : ["just", "dev-app"],
+    api: env.length ? ["env", ...env, "just", "dev-app"] : ["just", "dev-app"],
     canvas: ["node_modules/.bin/tsc", "-p", "tsconfig.build.json", "--watch", "--preserveWatchOutput"],
     app: canvas ? ["just", "dev-canvas", "../canvas"] : ["just", "dev"],
     mockup: ["node", "tools/mockup/serve.mjs", "--port", String(mockup)],
@@ -187,12 +234,16 @@ export function spentOf(logs) {
   return micro / 1e6;
 }
 
-// The folders whose change restarts api: its clone, and each folder of the epic its go.work
-// replaces a module with. The go.work is the clone's, which any container can write: a folder
-// outside the epic's is not watched.
+// The folders whose change restarts api: its clone, the clones of modules and module-kit when
+// the epic has modules, whose change builds the modules again, and each folder of the epic its
+// go.work replaces a module with. The go.work is the clone's, which any container can write: a
+// folder outside the epic's is not watched.
 export function watchedOf(epicDir) {
   const api = path.join(epicDir, "api");
   const folders = new Set([api]);
+  if (fs.existsSync(path.join(epicDir, "modules", ".git"))) {
+    for (const repo of ["modules", "module-kit"]) if (fs.existsSync(path.join(epicDir, repo, ".git"))) folders.add(path.join(epicDir, repo));
+  }
   let work = "";
   try {
     work = fs.readFileSync(path.join(api, "go.work"), "utf8");
@@ -209,11 +260,12 @@ export function watchedOf(epicDir) {
   return [...folders];
 }
 
-// Whether a change of `file`, relative to a watched folder, restarts api.
-export function restarts(file, { inApi = false } = {}) {
+// Whether a change of `file`, relative to a watched folder, restarts api; `submodule` when that
+// folder's spec/ is a submodule nothing reads.
+export function restarts(file, { submodule = false } = {}) {
   const parts = file.split(/[\\/]/);
   if (parts.some((p) => IGNORED.has(p)) || file.endsWith(".md")) return false;
-  return !(inApi && parts[0] === "spec");
+  return !(submodule && parts[0] === "spec");
 }
 
 // The stand.json that serve wrote: what it asked, held to booleans and port numbers.
@@ -297,7 +349,7 @@ export function runStand(epicDir, { program = DOCKER, env = process.env, hostnam
       return id;
     };
   };
-  const state = { phase: "starting", pid: process.pid, started: now().toISOString(), ai: config.ai, limit_usd: config.limit_usd, spent_usd: 0, restarts: 0, relay: config.ports.relay, servers: {}, mockup: null, probe: null, error: null };
+  const state = { phase: "starting", pid: process.pid, started: now().toISOString(), ai: config.ai, limit_usd: config.limit_usd, spent_usd: 0, restarts: 0, relay: config.ports.relay, servers: {}, modules: null, mockup: null, probe: null, error: null };
   const save = () => {
     const file = path.join(dir, "state.json");
     fs.writeFileSync(`${file}.part`, `${JSON.stringify(state, null, 1)}\n`);
@@ -310,10 +362,58 @@ export function runStand(epicDir, { program = DOCKER, env = process.env, hostnam
   let stopping = false;
   let restarting = null;
 
+  // The modules of the clone of modules: built into .stand/modules.next/ while api still runs on
+  // those before, moved to .stand/modules/ once it has stopped. One deadline holds both jobs. `job`
+  // is the one that runs, which stop ends.
+  const modulesDir = path.join(dir, "modules");
+  const nextDir = path.join(dir, "modules.next");
+  let job = null;
+  const runJob = async (name, args, deadline) => {
+    const repo = JOBS[name];
+    const what = name === "modules" ? "just release-files" : "go build of module-kit";
+    const status = path.join(dir, `${name}.status`);
+    fs.rmSync(status, { force: true });
+    const id = containerOf(repo);
+    if (stopping) throw new Error("the stand stopped");
+    const record = await startServer(dir, name, { docker, id, clone: path.join(epicDir, repo), command: ["bash", "-c", name === "modules" ? MODULES : KIT, "bash", status, ...args], now });
+    job = { id, record };
+    try {
+      while (groupOf(docker, id, record) > 0) {
+        if (stopping || now().getTime() > deadline) {
+          await stopServer(docker, id, record, { wait, step });
+          if (!stopping) throw new Error(`modules: ${what} ran past ${readyMs / 60_000} minutes, and is stopped; its log is ${record.log}`);
+        }
+        await pause(step);
+      }
+    } finally {
+      job = null;
+      fs.rmSync(path.join(dir, `${name}.pid`), { force: true });
+    }
+    if (readStatus(status) !== 0) throw new Error(`modules: ${what} ${stopping ? "stopped with the stand" : "failed"}; its log is ${record.log}`);
+    return record.log;
+  };
+  const buildModules = async () => {
+    const deadline = now().getTime() + readyMs;
+    const logs = [];
+    let bin = "";
+    if (has("module-kit")) {
+      bin = path.join(dir, "bin");
+      logs.push(await runJob("module-kit", [pinnedKit(path.join(epicDir, "modules")), bin], deadline));
+    }
+    logs.push(await runJob("modules", [bin, nextDir], deadline));
+    return { module_kit: bin ? "clone" : "pinned", logs };
+  };
+  const layModules = (built) => {
+    fs.rmSync(modulesDir, { recursive: true, force: true });
+    fs.renameSync(nextDir, modulesDir);
+    state.modules = { dir: modulesDir, ...built };
+    save();
+  };
   const start = async (name) => {
     const repo = SERVERS[name];
     ids[name] = containerOf(repo);
-    const record = await startServer(dir, name, { docker, id: ids[name], clone: path.join(epicDir, repo), command: commandsOf({ ai: config.ai, canvas: has("canvas"), mockup: config.ports.mockup })[name], now });
+    if (stopping) throw new Error("the stand stopped");
+    const record = await startServer(dir, name, { docker, id: ids[name], clone: path.join(epicDir, repo), command: commandsOf({ ai: config.ai, canvas: has("canvas"), mockup: config.ports.mockup, modules: has("modules") ? modulesDir : null })[name], now });
     const logs = [...(state.servers[name]?.logs ?? []), record.log];
     state.servers[name] = { repo, pid: record.pid, start: record.start, log: record.log, logs };
     save();
@@ -340,23 +440,29 @@ export function runStand(epicDir, { program = DOCKER, env = process.env, hostnam
     }
   };
 
-  // The limit may come while api restarts: it stays stopped, and the phase stays over-limit.
-  const restart = async () => {
+  // The limit may come while api restarts: it stays stopped, and the phase stays over-limit. The
+  // modules are built first, so that a module refused leaves api on those before.
+  const restart = async (rebuild) => {
     state.phase = "restarting";
     save();
+    const built = rebuild ? await buildModules() : null;
     await stopOne("api");
     if (state.phase === "over-limit") return;
+    if (built) layModules(built);
     await start("api");
     state.restarts += 1;
     await until("after a restart", now().getTime() + readyMs);
     if (state.phase === "restarting") state.phase = "ready";
     save();
   };
-  // A change while api restarts restarts it once more, after.
+  // A change while api restarts restarts it once more, after. A change of the clones the modules
+  // are built from builds them again.
   let pending = null;
   let again = false;
-  const changed = () => {
+  let rebuild = false;
+  const changed = (modules = false) => {
     if (stopping || state.phase === "over-limit") return;
+    rebuild ||= modules;
     clearTimeout(pending);
     pending = setTimeout(() => {
       if (stopping || state.phase === "over-limit") return;
@@ -364,9 +470,11 @@ export function runStand(epicDir, { program = DOCKER, env = process.env, hostnam
         again = true;
         return;
       }
-      restarting = restart()
+      const build = rebuild;
+      rebuild = false;
+      restarting = restart(build)
         .catch((error) => {
-          if (state.phase === "over-limit") return;
+          if (stopping || state.phase === "over-limit") return;
           state.phase = "failed";
           state.error = error.message;
           save();
@@ -413,6 +521,7 @@ export function runStand(epicDir, { program = DOCKER, env = process.env, hostnam
       }
       await start("canvas");
     }
+    if (has("modules")) layModules(await buildModules());
     await start("api");
     await start("app");
     const node = (repo) => docker(["exec", "--user", "vscode", ids[repo === "spec" ? "mockup" : repo], "bash", "-lc", "command -v node"]).trim();
@@ -424,8 +533,9 @@ export function runStand(epicDir, { program = DOCKER, env = process.env, hostnam
     }
     // The watchers before ready: a stand that cannot watch fails before serve says it is ready.
     for (const folder of watchedOf(epicDir)) {
-      const inApi = folder === path.join(epicDir, "api");
-      watchers.push(fs.watch(folder, { recursive: true }, (_event, file) => file && restarts(String(file), { inApi }) && changed()));
+      const submodule = ["api", "modules", "module-kit"].some((repo) => folder === path.join(epicDir, repo));
+      const modules = has("modules") && Object.keys(JOBS).some((repo) => folder === path.join(epicDir, repo));
+      watchers.push(fs.watch(folder, { recursive: true }, (_event, file) => file && restarts(String(file), { submodule }) && changed(modules)));
     }
     if (config.ai) timers.push(setInterval(count, countMs));
     await until("before it was ready", now().getTime() + readyMs);
@@ -433,6 +543,8 @@ export function runStand(epicDir, { program = DOCKER, env = process.env, hostnam
     save();
   })();
   ready.catch((error) => {
+    // A start that stop cut short is no failure.
+    if (stopping) return;
     state.phase = "failed";
     state.error = error.message;
     save();
@@ -443,6 +555,13 @@ export function runStand(epicDir, { program = DOCKER, env = process.env, hostnam
     clearTimeout(pending);
     for (const t of timers) clearInterval(t);
     for (const w of watchers) w.close();
+    if (job) {
+      try {
+        await stopServer(docker, job.id, job.record, { wait, step });
+      } catch (error) {
+        state.error = error.message;
+      }
+    }
     await restarting;
     for (const r of relays) await r.close();
     for (const name of ["mockup", "app", "api", "canvas"]) {
@@ -483,6 +602,8 @@ if (isMain(import.meta.url)) {
   stand.ready.then(
     () => console.log(`stand: ready on 127.0.0.1:${stand.state.relay}`),
     async (error) => {
+      // A stop under way ends the process itself.
+      if (ending) return;
       console.error(`stand: ${error.message}`);
       await stand.stop();
       process.exit(1);
