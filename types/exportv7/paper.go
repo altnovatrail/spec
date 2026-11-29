@@ -64,8 +64,8 @@ type Task struct {
 	// strokes with id, kind, style and points x, y, t, p; on a stroke or a tutor event of the
 	// tracing paper, on "tracing".
 	History json.RawMessage `json:"history"`
-	// Where the tracing paper lay at the end, whether it was hidden and its scale, as the canvas
-	// gave it: at [x, y], hidden and scale, absent meaning 1.
+	// Where the tracing paper lay at the end, whether it was hidden or opaque and its scale, as the
+	// canvas gave it: at [x, y], hidden, scale, absent meaning 1, and opaque, absent meaning false.
 	Tracing json.RawMessage `json:"tracing"`
 	// Each submission of the task, in order: its context, as the canvas gave it, and the history
 	// length when it was sent.

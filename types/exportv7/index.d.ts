@@ -557,8 +557,8 @@ export interface Task {
    */
   readonly history: unknown;
   /**
-   * Where the tracing paper lay at the end, whether it was hidden and its scale, as the canvas gave
-   * it: at [x, y], hidden and scale, absent meaning 1.
+   * Where the tracing paper lay at the end, whether it was hidden or opaque and its scale, as the
+   * canvas gave it: at [x, y], hidden, scale, absent meaning 1, and opaque, absent meaning false.
    */
   readonly tracing: unknown;
   /**

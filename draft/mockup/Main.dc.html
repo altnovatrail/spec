@@ -573,6 +573,10 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
 .ph-tbar .ph-tmode{margin-inline-start:2px;background:#0071E3;color:#FFFFFF}
 .ph-tbar .ph-tmode.busy{background:#E5F0FF;color:#0058B8;cursor:default}
 .ph-tbar .ph-tmode.back{background:#F2F2F7;color:#1D1D1F}
+.ph-tbar .ph-topq[aria-pressed="true"]{background:#E5F0FF;color:#0058B8}
+.ph-tbreak{display:none}
+.nt-phone .ph-tbar{flex-wrap:wrap;justify-content:center;width:max-content;max-width:268px;row-gap:2px}
+.nt-phone .ph-tbreak{display:block;flex-basis:100%;height:0}
 .ph-tprose{position:absolute;inset:0;box-sizing:border-box;line-height:1.4;color:#1D1D1F;text-align:left;white-space:normal;pointer-events:none}
 /* A task of a module on the tracing paper: the module's picture under its statement, and the options of its answer behind one button; a tap is the answer, which the program checks by the key. */
 .ph-tpic{position:absolute;overflow:visible;pointer-events:none}
@@ -917,7 +921,8 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
   </div>
   <!-- The tracing paper's sign above it: the photo, the reading on its way, or the statement read. Its grip chooses it: a frame, four corners
        that scale it from the corner across, and under it the bar of scale — smaller, the percentage, which sets it back to 100%, larger, Fit,
-       and Recognise, which reads the statement into text and offers the photo back as Original (R169; R89 canvas). A press on the sheet lets it go. -->
+       Opaque, a toggle that lays the photo on white so the sheet's grid and strokes under it no longer show through, and Recognise, which reads
+       the statement into text and offers the photo back as Original (R169; R89 canvas). On the phone the bar is two rows. A press on the sheet lets it go. -->
   <div class="ph-tsign" data-shows="{{tr.shows}}" style="left: {{tr.x}}px; top: {{tr.signY}}px; opacity: {{clip.op}}; visibility: {{clip.vis}}">
     <sc-if value="{{tr.busy}}" hint-placeholder-val="{{ false }}"><span class="ph-tspin"></span></sc-if>
     <sc-if value="{{tr.still}}" hint-placeholder-val="{{ true }}"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{tr.signIcon}}"></path></svg></sc-if>
@@ -931,6 +936,8 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
       <button class="ib" onClick="{{tr.larger}}" aria-label="Larger"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6v12M6 12h12"></path></svg></button>
       <span class="ph-tline"></span>
       <button onClick="{{tr.fit}}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V5h4M20 9V5h-4M4 15v4h4M20 15v4h-4"></path></svg>Fit</button>
+      <span class="ph-tbreak"></span>
+      <sc-if value="{{tr.modeOn}}" hint-placeholder-val="{{ true }}"><button class="ph-topq" onClick="{{tr.opaque}}" aria-pressed="{{tr.opq}}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="4.5" width="15" height="15" rx="3"></rect><path d="M19.5 7.5v9a3 3 0 0 1-3 3h-9z" fill="currentColor" stroke="none"></path></svg>Opaque</button></sc-if>
       <sc-if value="{{tr.modeOn}}" hint-placeholder-val="{{ true }}"><button class="ph-tmode {{tr.modeCls}}" onClick="{{tr.mode}}" aria-disabled="{{tr.busy}}"><sc-if value="{{tr.busy}}" hint-placeholder-val="{{ false }}"><span class="ph-tspin" style="width: 15px; height: 15px"></span></sc-if><sc-if value="{{tr.still}}" hint-placeholder-val="{{ true }}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{tr.modeIcon}}"></path></svg></sc-if>{{tr.modeWords}}</button></sc-if>
     </div>
   </sc-if>
@@ -4633,7 +4640,7 @@ class Component extends DCLogic {
   openEssays = () => this.openSheet('essay');
   openSheet = (captured) => this.setState({ screen: 'canvas', surface: 'paper', stage: 'solve', back: 'home', captured, frames: { [captured]: [] }, selected: this.pageTasks(captured).map((t) => t.id), current: 1, chosen: {}, skillOpen: false, grid: captured === 'essay' ? 'lines' : 'dots',
     grownOpen: false, bellOpen: false, modsOpen: false, ptries: {}, status: {}, verdict: null, cardOpen: true, tasksOpen: false, more: false, chatOpen: false, helpOpen: false, switchOpen: false, pagesOpen: false,
-    view: { z: 1, x: 0, y: 0 }, tSel: false, tMode: 'orig', tScale: 1, clipPos: null });
+    view: { z: 1, x: 0, y: 0 }, tSel: false, tMode: 'orig', tScale: 1, tOpaque: {}, clipPos: null });
   openLesson(name) {
     this.setState({ grownOpen: false, bellOpen: false, modsOpen: false, screen: 'canvas', surface: 'sheet', lesson: name, more: false, verdict: null, chatOpen: false, helpOpen: false, switchOpen: false, view: { z: 1, x: 0, y: 0 },
       seg: 0, at: 0, lesEnd: false, demoN: 0, demoHide: false, mode: 'steps', modeOpen: false, stepI: 0, stepsOpen: false, ticks: {}, picks: {}, tries: {}, wrongs: {}, tstat: {}, altAt: {}, inkN: {}, strokes: without(this.state.strokes, 'lesson:' + name + ':'),
@@ -4981,7 +4988,8 @@ class Component extends DCLogic {
   // The tracing paper's sign, frame and bar, on the crop as clipXY() places it: the paper 26 below the clipping's top, under its grip (R89 canvas).
   tracingVals(t, PH, dim) {
     const s = this.state, mod = this.isBoard(s), mode = mod ? 'orig' : s.tMode || 'orig', busy = mode === 'busy', text = mode === 'text', sc = s.tScale || 1;
-    const k = this.cf(), w = Math.round(t.w * k), h = Math.round(t.ch * k), c = this.clipXY(), y = Math.round(c.y + 26), BW = 372;
+    const k = this.cf(), w = Math.round(t.w * k), h = Math.round(t.ch * k), c = this.clipXY(), y = Math.round(c.y + 26), BW = mod ? 268 : PH ? 268 : 488;
+    const key = this.tkey(t.id), opq = !mod && !!(s.tOpaque || {})[key];
     const BOOK = 'M12 6.5C10.5 5.3 8.3 4.8 4.5 5v13c3.8-.2 6 .3 7.5 1.5 1.5-1.2 3.7-1.7 7.5-1.5V5c-3.8-.2-6 .3-7.5 1.5zM12 6.5v13';
     const SPARK = 'M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z', PHOTO = 'M4 8.5A2.5 2.5 0 0 1 6.5 6h1.8l1.4-2h4.6l1.4 2h1.8A2.5 2.5 0 0 1 20 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 17.5zM12 16.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z';
     // A scale about the paper's centre, within 40% and 400%.
@@ -4993,10 +5001,12 @@ class Component extends DCLogic {
     const left = PH ? 76 : 84;
     return {
       on: !!s.tSel && s.cardOpen, x: Math.round(c.x), y, w, h, signY: y - 34, round: Math.round(6 * Math.min(sc, 2)),
-      barX: Math.round(Math.min(dim.W - BW / 2 - 8, Math.max(BW / 2 + 8, c.x + w / 2))), barY: Math.round(Math.max(8, Math.min(y + h + 18, dim.VH - 60))),
+      barX: Math.round(Math.min(dim.W - BW / 2 - 8, Math.max(BW / 2 + 8, c.x + w / 2))), barY: Math.round(Math.max(8, Math.min(y + h + 18, dim.VH - (PH ? 108 : 60)))),
       pct: Math.round(sc * 100) + '%', shows: mod ? 'module' : busy ? 'busy' : text ? 'text' : 'photo', busy, still: !busy, text, photoVis: text || mod ? 'hidden' : 'visible',
       signWords: mod ? 'Task of the module' : busy ? 'Recognising…' : text ? 'Recognised by AI' : 'Photo of the task', signIcon: mod ? BOOK : text ? SPARK : PHOTO,
-      prose: mod, proseText: t.text || '', pfs: Math.round(13 * k * 10) / 10, ppad: Math.round(9 * k) + 'px ' + Math.round(8 * k) + 'px', modeOn: !mod,
+      prose: mod, proseText: t.text || '', pfs: Math.round(13 * k * 10) / 10, ppad: Math.round(9 * k) + 'px ' + Math.round(8 * k) + 'px', modeOn: !mod, opq: String(opq),
+      // Opaque: the photo on white, the sheet's grid and the strokes under it out of sight; again, see-through. Each task keeps its own.
+      opaque: () => this.setState({ tOpaque: { ...(this.state.tOpaque || {}), [key]: !opq } }),
       ...this.tracingMore(t, k, mod),
       modeCls: busy ? 'busy' : text ? 'back' : '', modeWords: busy ? 'Recognising…' : text ? 'Original' : 'Recognise', modeIcon: text ? PHOTO : SPARK,
       ...this.readPieces(t.tex || t.label, w, h),
@@ -6424,7 +6434,8 @@ class Component extends DCLogic {
         rot: 0, lift: s.clipDrag ? 1.015 : 1,
         // A photo's is transparent: the sheet and its strokes show through; the print stays over them. A hairline marks the crop.
         // A module's is opaque: its statement is the module's text on white, which the sheet's grid would only cross.
-        bg: this.isBoard(s) ? '#FFFFFF' : s.clipDrag ? 'rgba(255,255,255,0.35)' : 'transparent',
+        // Opaque, the learner's choice by the bar of scale, lays a photo on white as well.
+        bg: this.isBoard(s) || (s.tOpaque || {})[this.tkey(t.id)] ? '#FFFFFF' : s.clipDrag ? 'rgba(255,255,255,0.35)' : 'transparent',
         shadow: s.clipDrag ? '0 0 0 1.5px rgba(0,113,227,0.45), 0 18px 44px rgba(0,0,0,0.12)' : '0 0 0 1px rgba(60,60,67,0.14)',
         tf: "translate(" + (-t.x * cf) + "px, " + (-t.y * cf) + "px) scale(" + cf + ")",
         op: s.cardOpen ? 1 : 0, dy: s.cardOpen ? 0 : -16, sc: s.cardOpen ? 1 : 0.97, vis: s.cardOpen ? 'visible' : 'hidden' },
