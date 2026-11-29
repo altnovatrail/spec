@@ -68,23 +68,12 @@ A task starts with «Выполни задачу T01 из RUN.md» in a new sess
 | [x] | T382 | `module-kit`: формат 0.5 — курсы в индексе, `selection` | я + Claude | — | T381 |
 | [x] | T383 | `modules`: курс «Olympiad tasks» и шесть модулей-заглушек; все модули на 0.5 | я + Claude | — | T382 |
 | [x] | T384 | `api`: курсы, готовый набор из манифеста, модули стенда из папки | я + Claude | — | T382 |
-| [ ] | T385 | Стенд собирает модули из клона `modules` | я + Claude | — | T383, T384 |
+| [x] | T385 | Стенд собирает модули из клона `modules` | я + Claude | — | T383, T384 |
 | [ ] | T386 | `app`: карточка курса на Главной и в «Предметах» — D1, D2, D5 | я + Claude | — | T384, T387 |
 | [x] | T387 | `canvas`: формат 0.5 — элемент и генератор образцов | я + Claude | — | T381 |
-| [ ] | T388 | `sim`: формат 0.5 — чтение пакетов и gate | я + Claude | — | T382 |
-| [ ] | T389 | `tutor`: файл открытых задач формата 0.5 | я + Claude | — | T381 |
+| [x] | T388 | `sim`: формат 0.5 — чтение пакетов и gate | я + Claude | — | T382 |
+| [x] | T389 | `tutor`: файл открытых задач формата 0.5 | я + Claude | — | T381 |
 | [ ] | T390 | `canvas`: копии `tasks/` — на выпуски 0.5, формат 0.4 убран | я + Claude | — | T387, T389, выпуски `tutor` и `modules` |
-
-
-#### T385. Стенд собирает модули из клона `modules`
-
-- **Цель:** `just xrepo serve <epic>` с клоном `modules` в эпике отдаёт api модули и курсы из этого клона, без выпуска.
-- **Решено автором (2026-11-29):** стенд — из клона `modules`.
-- **Сделать:** `tools/orchestrator/stand.mjs`: перед api, если у эпика есть клон `modules`, — CLI `module-kit` из клона `module-kit` (если он есть; иначе — пин `modules`), `release-files` в контейнере `modules` в `.stand/modules/`, папка — api через `API_DEV_MODULES_DIR`; README оркестратора; тест оркестратора.
-- **Как проверить:** тест, который без правки падает; `just docs-check`; стенд `e28` поднят заново — «Предметы» показывают «Olympiad tasks».
-- **Выяснилось в T383:** `app` читает модули формата 0.4 до T386 (`FORMATS` в `src/packages/views.ts`), а элемент `canvas` — до T387: до них стенд проверяется по ответам `api` (`ListCourses`, `ListConnectedModules`), вид — после T386.
-- **Выяснилось в T384:** `api packages --from <папка>` кладёт выпуск из папки `dist/` (индекс и архивы), а архив, которого в папке нет — версии, опубликованной прежним выпуском, когда `release-files` собран поверх прежнего индекса, — берёт из того выпуска на GitHub (нужна сеть); `API_DEV_MODULES_DIR` — абсолютный путь, видимый из контейнера `api` (`/workspaces/.epics/<эпик>/.stand/modules`); `dev.sh` сам ставит `API_PACKAGES_LOCAL=1`.
-- **Разделы:** `tools/orchestrator/README.md` — стенд.
 
 #### T386. `app`: карточка курса на Главной и в «Предметах» — D1, D2, D5
 
@@ -99,32 +88,12 @@ A task starts with «Выполни задачу T01 из RUN.md» in a new sess
 - **Как проверить:** тесты, которые без правки падают (`HomeCard`/`MySubjects.browser.test.tsx`, a11y-экраны); biome, tsc, три браузера; `mockup-compare` для состояний `home-course`, `home-evolving`, `subjects-course`, `subjects-course-connect`; полный набор в фоне; стенд `--ai` — подключить 1 и 3 класс, Главная, меню классов, окно метки, «Решать» → «Hello, world!».
 - **Разделы:** `draft/course/README.md`, README `draft/mockup/` (новые состояния); R178; `app/docs/architecture.md`.
 
-#### T388. `sim`: формат 0.5 — чтение пакетов и gate
-
-- **Цель:** `sim` читает пакеты формата 0.5, чтобы gate в CI `modules` прошёл на модулях 0.5.
-- **Выяснилось в T383:** `formatVersions = ["0.4"]` в `internal/pack/read.go` — пакет 0.5 отвергнут; gate — job «Gate» `ci.yml` `modules` (`SIM_TAG`, `SIM_COMMIT`).
-- **Решено автором (2026-11-29):** отдельная задача эпика, до T385; пин `SIM_TAG`/`SIM_COMMIT` в `modules` — при выпуске.
-- **Решить при планировании:** gate сравнивает новые пакеты с опубликованными 0.4 — читает ли `sim` обе версии на время перехода или опубликованные 0.4 только по местам, общим для всех версий (`format/README.md`, версии).
-- **Сделать:** клон `sim` в эпик (`xrepo up e28 sim`); чтение 0.5 в `internal/pack`; тесты; документы `sim`.
-- **Как проверить:** тест, который без правки падает (пакет 0.5 прочитан); проверки `sim`; gate на пакетах `modules` клона (`just gate-inputs`) с `sim` из клона.
-- **Разделы:** `format/README.md` клона spec — версии, пакеты; `sim/docs/architecture.md`.
-
-#### T389. `tutor`: файл открытых задач формата 0.5
-
-- **Цель:** `tutor` выпускает файл открытых задач `eval/open-tasks.json` формата 0.5, чтобы `canvas` (T390) взял его копию и перестал читать 0.4.
-- **Выяснилось в T387:** все копии файлов выпусков в `canvas/tasks/` — формата 0.4 (`tutor` v0.1.22, `modules` v0.2.0 и v0.2.7); в `tutor` версия — `openview.ModuleFormatVersion` (`internal/openview/openview.go`) и строка файла `eval/open-tasks.json`.
-- **Решено автором (2026-11-29):** всё — только на 0.5, все компоненты выпустить так, чтобы ничего не падало; круг (CI `modules` ждёт генератора `canvas`, CI `canvas` при «только 0.5» — выпусков `modules` и `tutor`) — в два шага `canvas`: T387 и T390.
-- **Сделать:** клон `tutor` в эпике уже есть; `ModuleFormatVersion` → 0.5, `just open-tasks` пишет файл заново — меняется только строка версии, дайджесты открытых видов те же (по правилу формата о переводе модуля 0.4 → 0.5); тесты; документы `tutor`.
-- **Как проверить:** тест, который без правки падает (файл 0.5 прочитан, 0.4 отвергнут); проверки `tutor`; дайджесты банков и открытых видов не изменились.
-- **Выпуск:** при `xrepo ship` — после `spec`, до `canvas` T390.
-- **Разделы:** `format/README.md` клона spec — версии; `tutor/docs/architecture.md` — файл открытых задач.
-
 #### T390. `canvas`: копии `tasks/` — на выпуски 0.5, формат 0.4 убран
 
 - **Цель:** `canvas` читает только формат 0.5 и в элементе, и в генераторе образцов, и в сборке страницы образцов.
 - **Выяснилось в T387:** копии `tasks/` — формата 0.4, а выпусков 0.5 ещё нет; поэтому T387 оставила читателям файлов выпусков окно `RELEASE_FORMATS` (0.4 и 0.5, `src/eval/tasks.ts`), `MODULE_FORMAT` `scripts/open-views.ts` — по `module_kit_tag`, и страница отдаёт элементу манифест 0.4 как переведённый на 0.5 (Д26 canvas, R93 canvas).
 - **Решено автором (2026-11-29):** второй шаг `canvas` — после выпусков `tutor` (T389) и `modules` с форматом 0.5.
-- **Порядок выпуска:** `spec` → `tutor` (T389) → `canvas` (T387, линия 0.4) → `modules` (пин `CANVAS_VERSION` на этот выпуск, `SIM_*` после T388) → `canvas` (T390) → `app` (T386, пакет `canvas` T390) → `api` (пин `modules.json`).
+- **Порядок выпуска:** первый заход — `spec` → `module-kit` → `sim` (T388, пин spec) → `tutor` (T389) → `canvas` (T387, линия 0.4) → `modules` (пины `MODULE_KIT_VERSION`, `CANVAS_VERSION` и `SIM_TAG`/`SIM_COMMIT` на эти выпуски); второй — `spec` → `api` (пин `modules.json`) → `canvas` (T390) → `app` (T386, пакет `canvas` T390) → `infra`.
 - **Сделать:** `TUTOR_FILE`, `tutor_tag` и копия файла `tutor` — на выпуск T389; `modules_tag`, `page_modules_tag`, `module_kit_tag`, `MODULES_FILE` и копии `tasks/modules-<tag>/` — на выпуски `modules` и `module-kit` с форматом 0.5 (`just modules-open copy`); убрать 0.4 из `RELEASE_FORMATS`, `MODULE_FORMAT` — 0.5, перевод манифеста в `openViewsOf` убрать; тесты на дайджесты новых копий; Д26 закрыть, R93 canvas переписать.
 - **Как проверить:** тест, который без правки падает (файл и пакет 0.4 отвергнуты); проверки `canvas`, три браузера, `ci-licenses` (`release-verify` новых копий); страница образцов собирается.
 - **Разделы:** R93 canvas, Д26 canvas; `canvas/docs/architecture.md` — сборка страницы образцов.
