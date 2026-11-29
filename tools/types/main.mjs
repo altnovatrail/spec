@@ -128,6 +128,22 @@ export function pageFiles(root) {
   return [[`${PAGE_DIR}/page.json`, json("format/page.yaml")], ...cases.map((name) => [`${PAGE_DIR}/vectors/${name.replace(/\.yaml$/, ".json")}`, json(`format/vectors/pages/${name}`)])];
 }
 
+// The vocabulary of anchor skills as JSON, for code that names an anchor skill to people:
+// types/taxonomy/anchors.json, an array of { id, title }, with deprecated: true where the skill is
+// marked so, in the order of the branches of format/schemas/shared-taxonomy.schema.json, which the
+// npm package carries. The title is the vocabulary's English one.
+export const TAXONOMY_DIR = "types/taxonomy";
+export function anchorFiles(root) {
+  const file = path.join(root, "format", "schemas", "shared-taxonomy.schema.json");
+  if (!fs.existsSync(file)) return [];
+  const branches = JSON.parse(fs.readFileSync(file, "utf8")).oneOf;
+  const anchors = branches.map(({ const: id, title, deprecated }) => {
+    if (typeof id !== "string" || typeof title !== "string") throw new Error("a branch of shared-taxonomy.schema.json lacks its const or its title: run just format-check");
+    return { id, title, ...(deprecated === true ? { deprecated } : {}) };
+  });
+  return [[`${TAXONOMY_DIR}/anchors.json`, `${JSON.stringify(anchors, null, 2)}\n`]];
+}
+
 // The models and the files of the format, of the admission table, of the deployment configuration,
 // of the legal texts, of the table of the age of digital consent and of the format of the export at
 // root, by their paths from the root of the repository: { model, admission, deployment, legal,
@@ -147,7 +163,7 @@ export function generate(root) {
   const consentAge = { model: buildModel(ages.schemas, [], ages.options), version: ages.version };
   const exportPart = readExport(root);
   const exported = { model: buildModel(exportPart.schemas, [], exportPart.options), version: exportPart.version };
-  const files = new Map([...goFiles(model, version, admission, deployment, legal, consentAge, exported), ...tsFiles(model, version, admission, deployment, legal, consentAge, exported), ...pageFiles(root)]);
+  const files = new Map([...goFiles(model, version, admission, deployment, legal, consentAge, exported), ...tsFiles(model, version, admission, deployment, legal, consentAge, exported), ...pageFiles(root), ...anchorFiles(root)]);
   return { model, admission: admission.model, deployment: deployment.model, legal: legal.model, consentAge: consentAge.model, exported: exported.model, files };
 }
 

@@ -88,10 +88,11 @@ export type Numbers = Readonly<Record<TemplateName, number>>;
  * Manifest is the type of manifest.schema.json.
  *
  * The manifest of a module, manifest.yaml at the root of its folder: the format version the module
- * is written in, its ID and version, what it is called and teaches, how its tasks are given, whom
- * it is for, the bands of its difficulty scale, its languages, the anchor skills it builds on, the
- * settings of its canvas, its authors and its license, and the templates of the rungs of its hint
- * ladder. Every field is open, since the learner's app shows them.
+ * is written in, its ID and version, what it is called and teaches, its tagline and description,
+ * how its tasks are given, whom it is for, the bands of its difficulty scale, its example tasks,
+ * its languages, the anchor skills it builds on, the settings of its canvas, its authors and its
+ * license, and the templates of the rungs of its hint ladder. Every field is open, since the
+ * learner's app shows them.
  */
 export interface Manifest {
   /**
@@ -112,6 +113,16 @@ export interface Manifest {
    * What the module is called, in its explanation language.
    */
   readonly title: Text;
+  /**
+   * What the module teaches, in one line of at most 120 characters in its explanation language:
+   * what the learner's app shows under its title, on its card and on its page.
+   */
+  readonly tagline?: Text;
+  /**
+   * What the module is, whom it suits and how it teaches, in at most 8 paragraphs of at most 1000
+   * characters each, in its explanation language: what the page of the module shows.
+   */
+  readonly description?: readonly Text[];
   /**
    * What the module teaches.
    */
@@ -136,6 +147,13 @@ export interface Manifest {
    * difficulty from 1 to 5 within it. A module with tasks has them.
    */
   readonly bands?: readonly Band[];
+  /**
+   * The example tasks of the module, at most 12, by local ID, in the order the page of the module
+   * shows them: the author SHOULD name one for each band. The platform shows each with its band,
+   * its difficulty and its primary skills, which a task keeps closed: naming a task here opens them
+   * for it. An example is neither a template nor a task with age categories of its own.
+   */
+  readonly examples?: readonly TaskID[];
   /**
    * The languages of the module.
    */
@@ -333,6 +351,13 @@ export type BandID = LocalID;
 export type LocalID = string;
 
 /**
+ * TaskID is the type of common.schema.json#/$defs/task_id.
+ *
+ * The local ID of a task.
+ */
+export type TaskID = LocalID;
+
+/**
  * LanguageTag is the type of common.schema.json#/$defs/language_tag.
  *
  * A language as a BCP 47 tag (RFC 5646) of a language subtag, an optional script and an optional
@@ -369,13 +394,6 @@ export type TrapID = LocalID;
  * The local ID of a technique.
  */
 export type TechniqueID = LocalID;
-
-/**
- * TaskID is the type of common.schema.json#/$defs/task_id.
- *
- * The local ID of a task.
- */
-export type TaskID = LocalID;
 
 /**
  * StatementPart is the type of common.schema.json#/$defs/statement_part.

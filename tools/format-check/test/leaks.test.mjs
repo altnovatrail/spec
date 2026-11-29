@@ -119,6 +119,10 @@ test("task.no-leaks searches the texts that the learner sees before the task is 
   assert.equal(leaksBefore(fixed, parts), true, "a rung template holds the leak phrase");
   const essay = { items: [{ answer_slots: [{ binding: "sheet", check: { kind: "rubric", criteria: [{ text: "A criterion." }] } }] }] };
   assert.deepEqual(textsShownBefore(essay, parts), [], "a task with no verdict shows no rung template");
+  // The tagline and the description of the module page, before every task, an essay too.
+  const page = { manifest: { tagline: "Count every rung.", description: ["Ladders of 7 rungs.", "And stairs."] } };
+  assert.deepEqual(textsShownBefore(essay, page), ["Count every rung.", "Ladders of 7 rungs.", "And stairs."]);
+  assert.equal(leaksBefore(fixed, page), true, "the description holds the key");
   // The leading question of the task, and the description of every solving step (app В13).
   const asked = { ...fixed, leading_question: "Is it 7?" };
   assert.ok(textsShownBefore(asked).includes("Is it 7?"));

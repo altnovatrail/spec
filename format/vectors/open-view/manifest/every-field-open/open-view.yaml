@@ -2,6 +2,9 @@ module_format_version: "0.5"
 id: example/vector
 version: "0.1.0"
 title: A test vector
+tagline: What the module teaches, in one line
+description:
+  - What the module is, in a paragraph.
 subject: mathematics
 selection: fixed
 audience:
@@ -11,6 +14,7 @@ bands:
   - id: grades-3-4
     title: Grades 3–4
     grades: [3, 4]
+examples: [first-task]
 languages:
   explanation: en
 dependencies: [core.division-with-remainder]

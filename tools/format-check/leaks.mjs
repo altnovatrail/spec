@@ -200,14 +200,16 @@ export const trapsNamed = (task) => [...(task.traps ?? []), ...trapValuesOf(task
 // statement and its solution, whose names its numbers fill — not a task's that is no template,
 // whose names the author wrote, often with the numbers of its ID; and, of the module's other
 // parts when they are given, the title and description of each technique the task names, the advice
-// of each trap it names, the description and title of each solving step and, for a task with an
-// item with a verdict, the manifest's rung templates.
+// of each trap it names, the description and title of each solving step, the manifest's tagline and
+// description, which the page of the module shows, and, for a task with an item with a verdict, the
+// manifest's rung templates.
 export function textsShownBefore(task, { manifest, traps, techniques, solvingSteps } = {}, instance = false) {
   const texts = [...(task.givens ?? []), task.unknown, task.leading_question, ...(task.items ?? []).map((item) => item.simpler_case), ...trapValuesOf(task).map((trapValue) => trapValue.text)];
   if (instance) texts.push(...[...(task.statement ?? []), ...(task.solution ?? [])].map((part) => part.picture));
   for (const id of task.techniques ?? []) texts.push(techniques?.techniques?.[id]?.title, techniques?.techniques?.[id]?.description);
   for (const id of trapsNamed(task)) texts.push(traps?.traps?.[id]?.trap_advice);
   for (const step of solvingSteps?.steps ?? []) texts.push(step.title, step.description);
+  texts.push(manifest?.tagline, ...(manifest?.description ?? []));
   if (hasVerdict(task)) texts.push(...(manifest?.rung_templates ?? []));
   return texts.filter(isText);
 }

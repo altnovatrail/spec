@@ -3,10 +3,10 @@
 /* eslint-disable */
 
 // What a package of a module gives by its digest, in the contract between `app` and `api`: the
-// open views of its manifest, skill graph and technique catalog, which go without a token, and
-// whether the image of `api` still gives a package. The files of a package's device part are no
-// method of the contract: they go by HTTP GET, as contracts/README.md has it, with the rules of
-// the whole contract.
+// open views of its manifest, skill graph, technique catalog and example tasks, which go without a
+// token, and whether the image of `api` still gives a package. The files of a package's device
+// part are no method of the contract: they go by HTTP GET, as contracts/README.md has it, with the
+// rules of the whole contract.
 
 import type { GenEnum, GenFile, GenMessage, GenService } from "@bufbuild/protobuf/codegenv2";
 import type { Message } from "@bufbuild/protobuf";
@@ -67,7 +67,7 @@ export declare type GetManifestRequest = Message<"novatrail.api.v1.GetManifestRe
 export declare const GetManifestRequestSchema: GenMessage<GetManifestRequest>;
 
 /**
- * The open view of a manifest.
+ * The open view of a manifest, with how many tasks the package holds.
  *
  * @generated from message novatrail.api.v1.GetManifestResponse
  */
@@ -78,6 +78,23 @@ export declare type GetManifestResponse = Message<"novatrail.api.v1.GetManifestR
    * @generated from field: novatrail.api.v1.OpenView manifest = 1;
    */
   manifest?: OpenView | undefined;
+
+  /**
+   * How many tasks the package holds: each task of the module counts once, a template too, whatever
+   * the number of its instances and the age categories it suits.
+   *
+   * @generated from field: int32 task_count = 2;
+   */
+  taskCount: number;
+
+  /**
+   * How many tasks of the package train each skill of its skill graph, by the skill's local ID: a
+   * task counts once for each skill that is a primary skill of one of its items — the item's own
+   * skills, or the task's for an item that names none. A skill that no task trains is no key.
+   *
+   * @generated from field: map<string, int32> skill_task_counts = 3;
+   */
+  skillTaskCounts: { [key: string]: number };
 };
 
 /**
@@ -174,6 +191,91 @@ export declare type GetTechniquesResponse = Message<"novatrail.api.v1.GetTechniq
  * Use `create(GetTechniquesResponseSchema)` to create a new message.
  */
 export declare const GetTechniquesResponseSchema: GenMessage<GetTechniquesResponse>;
+
+/**
+ * A request for the example tasks of a package.
+ *
+ * @generated from message novatrail.api.v1.GetExamplesRequest
+ */
+export declare type GetExamplesRequest = Message<"novatrail.api.v1.GetExamplesRequest"> & {
+  /**
+   * The package digest.
+   *
+   * @generated from field: string package_digest = 1;
+   */
+  packageDigest: string;
+};
+
+/**
+ * Describes the message novatrail.api.v1.GetExamplesRequest.
+ * Use `create(GetExamplesRequestSchema)` to create a new message.
+ */
+export declare const GetExamplesRequestSchema: GenMessage<GetExamplesRequest>;
+
+/**
+ * The example tasks of a package.
+ *
+ * @generated from message novatrail.api.v1.GetExamplesResponse
+ */
+export declare type GetExamplesResponse = Message<"novatrail.api.v1.GetExamplesResponse"> & {
+  /**
+   * Each example, in the order of the manifest's `examples`: none when the manifest names none.
+   *
+   * @generated from field: repeated novatrail.api.v1.Example examples = 1;
+   */
+  examples: Example[];
+};
+
+/**
+ * Describes the message novatrail.api.v1.GetExamplesResponse.
+ * Use `create(GetExamplesResponseSchema)` to create a new message.
+ */
+export declare const GetExamplesResponseSchema: GenMessage<GetExamplesResponse>;
+
+/**
+ * An example task of a module, as the page of the module shows it: neither an attempt nor a task of
+ * one.
+ *
+ * @generated from message novatrail.api.v1.Example
+ */
+export declare type Example = Message<"novatrail.api.v1.Example"> & {
+  /**
+   * The open view of the task: the same as an attempt of it gets, with no seed, since an example is
+   * no template.
+   *
+   * @generated from field: novatrail.api.v1.OpenView task = 1;
+   */
+  task?: OpenView | undefined;
+
+  /**
+   * The ID of the task's band, one of the manifest's `bands`.
+   *
+   * @generated from field: string band_id = 2;
+   */
+  bandId: string;
+
+  /**
+   * How hard the task is within its band, from 1 to 5.
+   *
+   * @generated from field: int32 difficulty = 3;
+   */
+  difficulty: number;
+
+  /**
+   * The local IDs of the primary skills of the task's items — an item's own skills, or the task's
+   * for an item that names none —, in the order of the items and of their lists, each once: their
+   * titles are the skill graph's.
+   *
+   * @generated from field: repeated string skill_ids = 4;
+   */
+  skillIds: string[];
+};
+
+/**
+ * Describes the message novatrail.api.v1.Example.
+ * Use `create(ExampleSchema)` to create a new message.
+ */
+export declare const ExampleSchema: GenMessage<Example>;
 
 /**
  * A request for the open view of solving steps: no longer used, as `GetSolvingSteps`.
@@ -340,9 +442,10 @@ export declare const PackageStatusSchema: GenEnum<PackageStatus>;
  */
 export declare const PackageService: GenService<{
   /**
-   * The open view of the manifest of a package: `app` caches it by the digest, gives it to the
-   * canvas with each task of the package, and reads in it the title and the explanation language of
-   * a module before its first attempt.
+   * The open view of the manifest of a package, with how many tasks the package holds: `app`
+   * caches it by the digest, gives it to the canvas with each task of the package, and reads in it
+   * the title and the explanation language of a module before its first attempt, and the page of
+   * the module.
    *
    * @generated from rpc novatrail.api.v1.PackageService.GetManifest
    */
@@ -371,6 +474,19 @@ export declare const PackageService: GenService<{
     methodKind: "unary";
     input: typeof GetTechniquesRequestSchema;
     output: typeof GetTechniquesResponseSchema;
+  },
+  /**
+   * The example tasks of a package, which its manifest names in `examples`, as the page of the
+   * module shows them: each by its open view, with its band, its difficulty and its primary skills,
+   * which the manifest opens for an example alone. An example is no attempt: `api` records nothing,
+   * and the request has no ID of a profile, so every viewer gets the same examples.
+   *
+   * @generated from rpc novatrail.api.v1.PackageService.GetExamples
+   */
+  getExamples: {
+    methodKind: "unary";
+    input: typeof GetExamplesRequestSchema;
+    output: typeof GetExamplesResponseSchema;
   },
   /**
    * No longer used: no screen leads the solving steps. `app` asks none, and `api` no longer holds

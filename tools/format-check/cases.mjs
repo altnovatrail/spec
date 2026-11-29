@@ -7,7 +7,7 @@ import { markdownTree } from "../docs-check/markdown.mjs";
 import { byCodeUnits } from "../shared.mjs";
 import { COURSE_INDEX_RULES, INDEX_PART, INDEX_RULES, indexFormProblems, indexOf } from "./index.mjs";
 import { COURSE_PART, COURSE_RULES, courseBreaches } from "./course.mjs";
-import { MANIFEST_PART, MODULE_RULES, VERSION_FIELD, VERSION_RULE, fixedSetBreaches, idOf, listFolder, listModule, mediaBreaches, placeFiles, textBreaches, versionProblem } from "./module.mjs";
+import { MANIFEST_PART, MODULE_RULES, VERSION_FIELD, VERSION_RULE, exampleBreaches, fixedSetBreaches, idOf, listFolder, listModule, mediaBreaches, placeFiles, textBreaches, versionProblem } from "./module.mjs";
 import { canonicalBytes, digestOf } from "./canonical.mjs";
 import { differenceOf, openViewOf } from "./openview.mjs";
 import { canonicalViewOf, memberOf, packageOf, tiersOf } from "./package.mjs";
@@ -234,8 +234,9 @@ function readModuleCase(folder, { rule, layout, validatorOf, version, forms }) {
   const files = [...rows].filter(([, row]) => row).map(([file]) => file);
   breaches.push(...mediaBreaches(folder, files, forms), ...textBreaches(folder, listing.files));
   // A fixed set is told by its manifest and its tasks, each read from a file that passed its schema.
-  if (values.partsOk) breaches.push(...fixedSetBreaches(values.manifest, values.tasks));
-  else unchecked.add("module.fixed-set");
+  // So are its examples.
+  if (values.partsOk) breaches.push(...fixedSetBreaches(values.manifest, values.tasks), ...exampleBreaches(values.manifest, values.tasks));
+  else for (const rule of ["module.fixed-set", "module.examples"]) unchecked.add(rule);
   problems.push(...wholeModuleProblems(breaches, rule, unchecked));
   if (values.partsOk) problems.push(...moduleRuleProblems(values, rule, values.tasks.length ? validatorOf(TASK_PART) : undefined));
   const part = rule === null ? null : partOf(rule);

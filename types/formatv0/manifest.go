@@ -5,10 +5,11 @@ package formatv0
 // Manifest is the type of manifest.schema.json.
 //
 // The manifest of a module, manifest.yaml at the root of its folder: the format version the module
-// is written in, its ID and version, what it is called and teaches, how its tasks are given, whom
-// it is for, the bands of its difficulty scale, its languages, the anchor skills it builds on, the
-// settings of its canvas, its authors and its license, and the templates of the rungs of its hint
-// ladder. Every field is open, since the learner's app shows them.
+// is written in, its ID and version, what it is called and teaches, its tagline and description,
+// how its tasks are given, whom it is for, the bands of its difficulty scale, its example tasks,
+// its languages, the anchor skills it builds on, the settings of its canvas, its authors and its
+// license, and the templates of the rungs of its hint ladder. Every field is open, since the
+// learner's app shows them.
 type Manifest struct {
 	// The version of the module format the module is written in, "0.3": the module is checked,
 	// built and run by it. It stands at the root of the manifest in every version of the format, so
@@ -20,6 +21,12 @@ type Manifest struct {
 	Version ModuleVersion `json:"version"`
 	// What the module is called, in its explanation language.
 	Title Text `json:"title"`
+	// What the module teaches, in one line of at most 120 characters in its explanation language:
+	// what the learner's app shows under its title, on its card and on its page.
+	Tagline *Text `json:"tagline,omitzero"`
+	// What the module is, whom it suits and how it teaches, in at most 8 paragraphs of at most 1000
+	// characters each, in its explanation language: what the page of the module shows.
+	Description []Text `json:"description,omitzero"`
 	// What the module teaches.
 	Subject Subject `json:"subject"`
 	// How the platform gives the module's tasks. adaptive, unless given: the engine chooses the
@@ -36,6 +43,11 @@ type Manifest struct {
 	// The bands of the module's difficulty scale, from the easiest: each task names its band and a
 	// difficulty from 1 to 5 within it. A module with tasks has them.
 	Bands []Band `json:"bands,omitzero"`
+	// The example tasks of the module, at most 12, by local ID, in the order the page of the module
+	// shows them: the author SHOULD name one for each band. The platform shows each with its band,
+	// its difficulty and its primary skills, which a task keeps closed: naming a task here opens
+	// them for it. An example is neither a template nor a task with age categories of its own.
+	Examples []TaskID `json:"examples,omitzero"`
 	// The languages of the module.
 	Languages Languages `json:"languages"`
 	// The anchor skills of the shared taxonomy that the module's skills need: exactly those that

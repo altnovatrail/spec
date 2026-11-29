@@ -15,7 +15,7 @@ import { lessonRuleBreaches } from "../cases.mjs";
 import { checkFormat } from "../main.mjs";
 import { hasPage, pageOf, usePage } from "../page.mjs";
 import { readModuleFile } from "../yaml.mjs";
-import { fixedSetBreaches, versionProblem } from "../module.mjs";
+import { exampleBreaches, fixedSetBreaches, versionProblem } from "../module.mjs";
 import { differenceOf, openViewOf } from "../openview.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -102,7 +102,7 @@ test("the base fixture is green, and its invalid examples pin how ajv names an e
   try {
     const { errors, stats } = checkFormat(root);
     assert.deepEqual(errors, []);
-    assert.deepEqual(stats, { schemas: 8, examples: 15, vectors: 21, rules: 20, openViews: 1, verdicts: 1, leaks: 1, random: 1, templates: 1, tiers: 0, pages: 0, packages: 0, indexes: 0, versions: 0 });
+    assert.deepEqual(stats, { schemas: 8, examples: 15, vectors: 22, rules: 21, openViews: 1, verdicts: 1, leaks: 1, random: 1, templates: 1, tiers: 0, pages: 0, packages: 0, indexes: 0, versions: 0 });
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
@@ -1247,7 +1247,7 @@ test("the fixture of the module index is green: its example holds, and its vecto
   try {
     const { errors, stats } = checkFormat(root);
     assert.deepEqual(errors, []);
-    assert.deepEqual([stats.schemas, stats.rules, stats.indexes], [14, 20, 5]);
+    assert.deepEqual([stats.schemas, stats.rules, stats.indexes], [14, 21, 5]);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
@@ -1504,6 +1504,19 @@ test("a fixed set holds a task and no template, and the rule goes unchecked whil
   assert.deepEqual(realErrorsOf([[`${vector}/manifest.yaml`, "selection: fixed\n", ""]]), [`${vector}:0: breaks no module.fixed-set`]);
   // A manifest that its schema refuses leaves the rule unchecked, so only the schema is named.
   assert.deepEqual(realErrorsOf([[`${vector}/manifest.yaml`, "selection: fixed\n", "selection: fixed\ncolour: red\n"]]), [`${vector}/manifest.yaml:0: does not pass the schema of manifest: unevaluatedProperties at #: must NOT have unevaluated properties`]);
+});
+
+// The examples of a module's page, on spec's real format/.
+test("an example is a task of the module, no template and with no age categories of its own", () => {
+  const tasks = [{ file: "tasks/a.yaml", id: "a", task: {} }, { file: "tasks/b.yaml", id: "b", task: { template: {} } }, { file: "tasks/c.yaml", id: "c", task: { age_categories: ["adult"] } }];
+  assert.deepEqual(exampleBreaches({}, tasks), []);
+  assert.deepEqual(exampleBreaches({ examples: ["a"] }, tasks), []);
+  assert.deepEqual(exampleBreaches({ examples: ["z", "a", "b", "c"] }, tasks).map(({ rule, file }) => [rule, file]), [["module.examples", "manifest.yaml"], ["module.examples", "tasks/b.yaml"], ["module.examples", "tasks/c.yaml"]]);
+  const example = "format/examples/module/valid/with-tasks";
+  const named = realErrorsOf([[`${example}/manifest.yaml`, "examples: [count-the-dots, tables-page]", "examples: [count-the-dots, dots-in-rows]"]]);
+  assert.deepEqual(named, [`${example}/tasks/dots-in-rows.yaml:0: module.examples: is a template, and the page of a module shows every viewer the same example, which no seed picks`]);
+  const vector = "format/vectors/rules/module.examples/unknown-task";
+  assert.deepEqual(realErrorsOf([[`${vector}/manifest.yaml`, "examples: [count-the-dots, missing-factor]", "examples: [count-the-dots]"]]), [`${vector}:0: breaks no module.examples`]);
 });
 
 test("a course: its examples pass its schema and its rule, its vectors break the rule, and it names the version in VERSION", () => {

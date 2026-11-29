@@ -64,6 +64,7 @@ A **module** is a versioned set of content by one author: everything the platfor
   - a band of a published version stands in the new one at the same place and with the same ID, and a new band only after the last; a band's grades may change, and a band's ID names no other band. Otherwise the learner's earlier evidence would fall on another scale.
 - **Manifest:**
   - the identifier, the version, the title, the subject;
+  - for the module page: the tagline, one line of what the module teaches, the description, its paragraphs, and the example tasks, by their local IDs, from 1 to 12, best one for each band, none a template;
   - the audience: which age categories the module suits, and for a module for school grades also its grades, `audience.grades`. The module manifest v0 names no presentation style: it follows the learner's age, and it can be chosen separately. What a module may say about it is О-23;
   - the languages: the explanation language — a module has one — and, for language modules, the target language;
   - the authors and the license of the content — an SPDX identifier: for official modules `Apache-2.0`, for third-party ones О-10;
@@ -536,7 +537,7 @@ The **engine** chooses what comes next: a lesson or a task — for a new skill, 
 | Term | In code and schemas | What it is |
 |---|---|---|
 | module («модуль») | module | a versioned set of content by one author |
-| module manifest («паспорт модуля») | manifest | a module's file `manifest.yaml`: the format version, ID, version, title, subject, audience, languages, authors and license; for a module for school grades, its grades, and for a module whose skills rest on anchor skills, its module dependencies. For a module with tasks, its difficulty bands, and the module manifest may name the digit height on a crop itself. For a module that has an item with a verdict, its rung templates; its task selection |
+| module manifest («паспорт модуля») | manifest | a module's file `manifest.yaml`: the format version, ID, version, title, subject, audience, languages, authors and license; for a module for school grades, its grades, and for a module whose skills rest on anchor skills, its module dependencies. For a module with tasks, its difficulty bands, and the module manifest may name the digit height on a crop itself. For a module that has an item with a verdict, its rung templates; its task selection; its tagline, description and example tasks |
 | module dependencies («зависимости модуля») | dependencies | the anchor skills of the shared taxonomy that a module's skills rest on: exactly those that its skill graph names as prerequisites. In the module manifest, `dependencies` |
 | module layout («раскладка модуля») | module layout | which files a module's folder consists of and where each lies: the module manifest, the files of the parts — the skill graph, the trap and technique catalogs, the solving steps, the tasks and the lessons —, `media/`, `eval/`, `LICENSE` and `NOTICE` |
 | subject («предмет») | subject | what a module teaches; in the module manifest, a code: `mathematics`, `physics`, `writing` |
@@ -585,6 +586,9 @@ The **engine** chooses what comes next: a lesson or a task — for a new skill, 
 | connected module («подключённый модуль») | connected module | a module connected to a profile, without a version: the engine takes lessons and tasks from the current versions of the connected modules that suit the learner |
 | module catalog («каталог модулей») | module catalog | the modules of the index pinned by `api` whose current version suits the profile by audience and which the deployment's list names, when it has one — what the profile may connect. The catalog does not select by explanation language |
 | course («курс») | course | modules joined one for each school grade: a file of the module format, in the module index, naming each grade's module. A module does not know its course. Home shows it as one card, a grade at a time. An evolving course, `evolving`, has tasks AI writes: «✦ Эволюционирует» |
+| module page («страница модуля») | module page | the page of `app` about one module, opened by "ⓘ About the module" on its card in Subjects: its facts, texts, techniques, example tasks and skills, and Disconnect |
+| tagline («слоган модуля») | tagline | the manifest's one line of what a module teaches, under its title |
+| example task («пример задачи») | example | a task the manifest names in `examples`, which the module page shows with its band, difficulty and skills, and no answer: no attempt. Not a worked example |
 | fixed set («готовый набор») | `selection: fixed` | the same tasks for all, by their IDs, at once on one sheet, judged by a model, evidence of no skill, as the check board. The default, `adaptive` («Адаптивный»), has the tutor choose each task |
 | wrong key («неверный ключ») | wrong key | the withdrawal reason `wrong_key`: the version's key or predicate gives wrong verdicts, and the evidence of its finished attempts no longer goes into the learner model |
 | answer leak («утечка ответа») | answer leak | the withdrawal reason `answer_leak`: a text the learner sees gives away the answer |

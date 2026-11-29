@@ -5,10 +5,10 @@
 // source: novatrail/api/v1/package.proto
 
 // What a package of a module gives by its digest, in the contract between `app` and `api`: the
-// open views of its manifest, skill graph and technique catalog, which go without a token, and
-// whether the image of `api` still gives a package. The files of a package's device part are no
-// method of the contract: they go by HTTP GET, as contracts/README.md has it, with the rules of
-// the whole contract.
+// open views of its manifest, skill graph, technique catalog and example tasks, which go without a
+// token, and whether the image of `api` still gives a package. The files of a package's device
+// part are no method of the contract: they go by HTTP GET, as contracts/README.md has it, with the
+// rules of the whole contract.
 
 package apiv1
 
@@ -191,13 +191,20 @@ func (x *GetManifestRequest) GetPackageDigest() string {
 	return ""
 }
 
-// The open view of a manifest.
+// The open view of a manifest, with how many tasks the package holds.
 type GetManifestResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The open view of the package's manifest.
-	Manifest      *OpenView `protobuf:"bytes,1,opt,name=manifest,proto3" json:"manifest,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Manifest *OpenView `protobuf:"bytes,1,opt,name=manifest,proto3" json:"manifest,omitempty"`
+	// How many tasks the package holds: each task of the module counts once, a template too, whatever
+	// the number of its instances and the age categories it suits.
+	TaskCount int32 `protobuf:"varint,2,opt,name=task_count,json=taskCount,proto3" json:"task_count,omitempty"`
+	// How many tasks of the package train each skill of its skill graph, by the skill's local ID: a
+	// task counts once for each skill that is a primary skill of one of its items — the item's own
+	// skills, or the task's for an item that names none. A skill that no task trains is no key.
+	SkillTaskCounts map[string]int32 `protobuf:"bytes,3,rep,name=skill_task_counts,json=skillTaskCounts,proto3" json:"skill_task_counts,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"varint,2,opt,name=value"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *GetManifestResponse) Reset() {
@@ -233,6 +240,20 @@ func (*GetManifestResponse) Descriptor() ([]byte, []int) {
 func (x *GetManifestResponse) GetManifest() *OpenView {
 	if x != nil {
 		return x.Manifest
+	}
+	return nil
+}
+
+func (x *GetManifestResponse) GetTaskCount() int32 {
+	if x != nil {
+		return x.TaskCount
+	}
+	return 0
+}
+
+func (x *GetManifestResponse) GetSkillTaskCounts() map[string]int32 {
+	if x != nil {
+		return x.SkillTaskCounts
 	}
 	return nil
 }
@@ -432,6 +453,175 @@ func (x *GetTechniquesResponse) GetTechniques() *OpenView {
 	return nil
 }
 
+// A request for the example tasks of a package.
+type GetExamplesRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The package digest.
+	PackageDigest string `protobuf:"bytes,1,opt,name=package_digest,json=packageDigest,proto3" json:"package_digest,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetExamplesRequest) Reset() {
+	*x = GetExamplesRequest{}
+	mi := &file_novatrail_api_v1_package_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetExamplesRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetExamplesRequest) ProtoMessage() {}
+
+func (x *GetExamplesRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_novatrail_api_v1_package_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetExamplesRequest.ProtoReflect.Descriptor instead.
+func (*GetExamplesRequest) Descriptor() ([]byte, []int) {
+	return file_novatrail_api_v1_package_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *GetExamplesRequest) GetPackageDigest() string {
+	if x != nil {
+		return x.PackageDigest
+	}
+	return ""
+}
+
+// The example tasks of a package.
+type GetExamplesResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Each example, in the order of the manifest's `examples`: none when the manifest names none.
+	Examples      []*Example `protobuf:"bytes,1,rep,name=examples,proto3" json:"examples,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetExamplesResponse) Reset() {
+	*x = GetExamplesResponse{}
+	mi := &file_novatrail_api_v1_package_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetExamplesResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetExamplesResponse) ProtoMessage() {}
+
+func (x *GetExamplesResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_novatrail_api_v1_package_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetExamplesResponse.ProtoReflect.Descriptor instead.
+func (*GetExamplesResponse) Descriptor() ([]byte, []int) {
+	return file_novatrail_api_v1_package_proto_rawDescGZIP(), []int{8}
+}
+
+func (x *GetExamplesResponse) GetExamples() []*Example {
+	if x != nil {
+		return x.Examples
+	}
+	return nil
+}
+
+// An example task of a module, as the page of the module shows it: neither an attempt nor a task of
+// one.
+type Example struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The open view of the task: the same as an attempt of it gets, with no seed, since an example is
+	// no template.
+	Task *OpenView `protobuf:"bytes,1,opt,name=task,proto3" json:"task,omitempty"`
+	// The ID of the task's band, one of the manifest's `bands`.
+	BandId string `protobuf:"bytes,2,opt,name=band_id,json=bandId,proto3" json:"band_id,omitempty"`
+	// How hard the task is within its band, from 1 to 5.
+	Difficulty int32 `protobuf:"varint,3,opt,name=difficulty,proto3" json:"difficulty,omitempty"`
+	// The local IDs of the primary skills of the task's items — an item's own skills, or the task's
+	// for an item that names none —, in the order of the items and of their lists, each once: their
+	// titles are the skill graph's.
+	SkillIds      []string `protobuf:"bytes,4,rep,name=skill_ids,json=skillIds,proto3" json:"skill_ids,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Example) Reset() {
+	*x = Example{}
+	mi := &file_novatrail_api_v1_package_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Example) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Example) ProtoMessage() {}
+
+func (x *Example) ProtoReflect() protoreflect.Message {
+	mi := &file_novatrail_api_v1_package_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Example.ProtoReflect.Descriptor instead.
+func (*Example) Descriptor() ([]byte, []int) {
+	return file_novatrail_api_v1_package_proto_rawDescGZIP(), []int{9}
+}
+
+func (x *Example) GetTask() *OpenView {
+	if x != nil {
+		return x.Task
+	}
+	return nil
+}
+
+func (x *Example) GetBandId() string {
+	if x != nil {
+		return x.BandId
+	}
+	return ""
+}
+
+func (x *Example) GetDifficulty() int32 {
+	if x != nil {
+		return x.Difficulty
+	}
+	return 0
+}
+
+func (x *Example) GetSkillIds() []string {
+	if x != nil {
+		return x.SkillIds
+	}
+	return nil
+}
+
 // A request for the open view of solving steps: no longer used, as `GetSolvingSteps`.
 type GetSolvingStepsRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -443,7 +633,7 @@ type GetSolvingStepsRequest struct {
 
 func (x *GetSolvingStepsRequest) Reset() {
 	*x = GetSolvingStepsRequest{}
-	mi := &file_novatrail_api_v1_package_proto_msgTypes[7]
+	mi := &file_novatrail_api_v1_package_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -455,7 +645,7 @@ func (x *GetSolvingStepsRequest) String() string {
 func (*GetSolvingStepsRequest) ProtoMessage() {}
 
 func (x *GetSolvingStepsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_novatrail_api_v1_package_proto_msgTypes[7]
+	mi := &file_novatrail_api_v1_package_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -468,7 +658,7 @@ func (x *GetSolvingStepsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetSolvingStepsRequest.ProtoReflect.Descriptor instead.
 func (*GetSolvingStepsRequest) Descriptor() ([]byte, []int) {
-	return file_novatrail_api_v1_package_proto_rawDescGZIP(), []int{7}
+	return file_novatrail_api_v1_package_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *GetSolvingStepsRequest) GetPackageDigest() string {
@@ -489,7 +679,7 @@ type GetSolvingStepsResponse struct {
 
 func (x *GetSolvingStepsResponse) Reset() {
 	*x = GetSolvingStepsResponse{}
-	mi := &file_novatrail_api_v1_package_proto_msgTypes[8]
+	mi := &file_novatrail_api_v1_package_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -501,7 +691,7 @@ func (x *GetSolvingStepsResponse) String() string {
 func (*GetSolvingStepsResponse) ProtoMessage() {}
 
 func (x *GetSolvingStepsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_novatrail_api_v1_package_proto_msgTypes[8]
+	mi := &file_novatrail_api_v1_package_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -514,7 +704,7 @@ func (x *GetSolvingStepsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetSolvingStepsResponse.ProtoReflect.Descriptor instead.
 func (*GetSolvingStepsResponse) Descriptor() ([]byte, []int) {
-	return file_novatrail_api_v1_package_proto_rawDescGZIP(), []int{8}
+	return file_novatrail_api_v1_package_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *GetSolvingStepsResponse) GetSolvingSteps() *OpenView {
@@ -535,7 +725,7 @@ type CheckPackagesRequest struct {
 
 func (x *CheckPackagesRequest) Reset() {
 	*x = CheckPackagesRequest{}
-	mi := &file_novatrail_api_v1_package_proto_msgTypes[9]
+	mi := &file_novatrail_api_v1_package_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -547,7 +737,7 @@ func (x *CheckPackagesRequest) String() string {
 func (*CheckPackagesRequest) ProtoMessage() {}
 
 func (x *CheckPackagesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_novatrail_api_v1_package_proto_msgTypes[9]
+	mi := &file_novatrail_api_v1_package_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -560,7 +750,7 @@ func (x *CheckPackagesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CheckPackagesRequest.ProtoReflect.Descriptor instead.
 func (*CheckPackagesRequest) Descriptor() ([]byte, []int) {
-	return file_novatrail_api_v1_package_proto_rawDescGZIP(), []int{9}
+	return file_novatrail_api_v1_package_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *CheckPackagesRequest) GetPackageDigests() []string {
@@ -581,7 +771,7 @@ type CheckPackagesResponse struct {
 
 func (x *CheckPackagesResponse) Reset() {
 	*x = CheckPackagesResponse{}
-	mi := &file_novatrail_api_v1_package_proto_msgTypes[10]
+	mi := &file_novatrail_api_v1_package_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -593,7 +783,7 @@ func (x *CheckPackagesResponse) String() string {
 func (*CheckPackagesResponse) ProtoMessage() {}
 
 func (x *CheckPackagesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_novatrail_api_v1_package_proto_msgTypes[10]
+	mi := &file_novatrail_api_v1_package_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -606,7 +796,7 @@ func (x *CheckPackagesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CheckPackagesResponse.ProtoReflect.Descriptor instead.
 func (*CheckPackagesResponse) Descriptor() ([]byte, []int) {
-	return file_novatrail_api_v1_package_proto_rawDescGZIP(), []int{10}
+	return file_novatrail_api_v1_package_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *CheckPackagesResponse) GetPackages() []*PackageCheck {
@@ -629,7 +819,7 @@ type PackageCheck struct {
 
 func (x *PackageCheck) Reset() {
 	*x = PackageCheck{}
-	mi := &file_novatrail_api_v1_package_proto_msgTypes[11]
+	mi := &file_novatrail_api_v1_package_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -641,7 +831,7 @@ func (x *PackageCheck) String() string {
 func (*PackageCheck) ProtoMessage() {}
 
 func (x *PackageCheck) ProtoReflect() protoreflect.Message {
-	mi := &file_novatrail_api_v1_package_proto_msgTypes[11]
+	mi := &file_novatrail_api_v1_package_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -654,7 +844,7 @@ func (x *PackageCheck) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PackageCheck.ProtoReflect.Descriptor instead.
 func (*PackageCheck) Descriptor() ([]byte, []int) {
-	return file_novatrail_api_v1_package_proto_rawDescGZIP(), []int{11}
+	return file_novatrail_api_v1_package_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *PackageCheck) GetPackageDigest() string {
@@ -680,9 +870,15 @@ const file_novatrail_api_v1_package_proto_rawDesc = "" +
 	"\x04json\x18\x01 \x01(\fR\x04json\x122\n" +
 	"\x15module_format_version\x18\x02 \x01(\tR\x13moduleFormatVersion\";\n" +
 	"\x12GetManifestRequest\x12%\n" +
-	"\x0epackage_digest\x18\x01 \x01(\tR\rpackageDigest\"M\n" +
+	"\x0epackage_digest\x18\x01 \x01(\tR\rpackageDigest\"\x98\x02\n" +
 	"\x13GetManifestResponse\x126\n" +
-	"\bmanifest\x18\x01 \x01(\v2\x1a.novatrail.api.v1.OpenViewR\bmanifest\"=\n" +
+	"\bmanifest\x18\x01 \x01(\v2\x1a.novatrail.api.v1.OpenViewR\bmanifest\x12\x1d\n" +
+	"\n" +
+	"task_count\x18\x02 \x01(\x05R\ttaskCount\x12f\n" +
+	"\x11skill_task_counts\x18\x03 \x03(\v2:.novatrail.api.v1.GetManifestResponse.SkillTaskCountsEntryR\x0fskillTaskCounts\x1aB\n" +
+	"\x14SkillTaskCountsEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\x05R\x05value:\x028\x01\"=\n" +
 	"\x14GetSkillGraphRequest\x12%\n" +
 	"\x0epackage_digest\x18\x01 \x01(\tR\rpackageDigest\"\xed\x01\n" +
 	"\x15GetSkillGraphResponse\x12;\n" +
@@ -698,7 +894,18 @@ const file_novatrail_api_v1_package_proto_rawDesc = "" +
 	"\x15GetTechniquesResponse\x12:\n" +
 	"\n" +
 	"techniques\x18\x01 \x01(\v2\x1a.novatrail.api.v1.OpenViewR\n" +
-	"techniques\"?\n" +
+	"techniques\";\n" +
+	"\x12GetExamplesRequest\x12%\n" +
+	"\x0epackage_digest\x18\x01 \x01(\tR\rpackageDigest\"L\n" +
+	"\x13GetExamplesResponse\x125\n" +
+	"\bexamples\x18\x01 \x03(\v2\x19.novatrail.api.v1.ExampleR\bexamples\"\x8f\x01\n" +
+	"\aExample\x12.\n" +
+	"\x04task\x18\x01 \x01(\v2\x1a.novatrail.api.v1.OpenViewR\x04task\x12\x17\n" +
+	"\aband_id\x18\x02 \x01(\tR\x06bandId\x12\x1e\n" +
+	"\n" +
+	"difficulty\x18\x03 \x01(\x05R\n" +
+	"difficulty\x12\x1b\n" +
+	"\tskill_ids\x18\x04 \x03(\tR\bskillIds\"?\n" +
 	"\x16GetSolvingStepsRequest\x12%\n" +
 	"\x0epackage_digest\x18\x01 \x01(\tR\rpackageDigest\"Z\n" +
 	"\x17GetSolvingStepsResponse\x12?\n" +
@@ -714,11 +921,12 @@ const file_novatrail_api_v1_package_proto_rawDesc = "" +
 	"\x1aPACKAGE_STATUS_UNSPECIFIED\x10\x00\x12\x18\n" +
 	"\x14PACKAGE_STATUS_GIVEN\x10\x01\x12\x1c\n" +
 	"\x18PACKAGE_STATUS_NOT_GIVEN\x10\x02\x12\x1a\n" +
-	"\x16PACKAGE_STATUS_UNKNOWN\x10\x032\x8e\x04\n" +
+	"\x16PACKAGE_STATUS_UNKNOWN\x10\x032\xef\x04\n" +
 	"\x0ePackageService\x12_\n" +
 	"\vGetManifest\x12$.novatrail.api.v1.GetManifestRequest\x1a%.novatrail.api.v1.GetManifestResponse\"\x03\x90\x02\x01\x12e\n" +
 	"\rGetSkillGraph\x12&.novatrail.api.v1.GetSkillGraphRequest\x1a'.novatrail.api.v1.GetSkillGraphResponse\"\x03\x90\x02\x01\x12e\n" +
-	"\rGetTechniques\x12&.novatrail.api.v1.GetTechniquesRequest\x1a'.novatrail.api.v1.GetTechniquesResponse\"\x03\x90\x02\x01\x12k\n" +
+	"\rGetTechniques\x12&.novatrail.api.v1.GetTechniquesRequest\x1a'.novatrail.api.v1.GetTechniquesResponse\"\x03\x90\x02\x01\x12_\n" +
+	"\vGetExamples\x12$.novatrail.api.v1.GetExamplesRequest\x1a%.novatrail.api.v1.GetExamplesResponse\"\x03\x90\x02\x01\x12k\n" +
 	"\x0fGetSolvingSteps\x12(.novatrail.api.v1.GetSolvingStepsRequest\x1a).novatrail.api.v1.GetSolvingStepsResponse\"\x03\x90\x02\x01\x12`\n" +
 	"\rCheckPackages\x12&.novatrail.api.v1.CheckPackagesRequest\x1a'.novatrail.api.v1.CheckPackagesResponseB\xc5\x01\n" +
 	"\x14com.novatrail.api.v1B\fPackageProtoP\x01Z=github.com/altnovatrail/spec/contracts/novatrail/api/v1;apiv1\xa2\x02\x03NAX\xaa\x02\x10Novatrail.Api.V1\xca\x02\x10Novatrail\\Api\\V1\xe2\x02\x1cNovatrail\\Api\\V1\\GPBMetadata\xea\x02\x12Novatrail::Api::V1b\x06proto3"
@@ -736,7 +944,7 @@ func file_novatrail_api_v1_package_proto_rawDescGZIP() []byte {
 }
 
 var file_novatrail_api_v1_package_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_novatrail_api_v1_package_proto_msgTypes = make([]protoimpl.MessageInfo, 13)
+var file_novatrail_api_v1_package_proto_msgTypes = make([]protoimpl.MessageInfo, 17)
 var file_novatrail_api_v1_package_proto_goTypes = []any{
 	(PackageStatus)(0),              // 0: novatrail.api.v1.PackageStatus
 	(*OpenView)(nil),                // 1: novatrail.api.v1.OpenView
@@ -746,36 +954,45 @@ var file_novatrail_api_v1_package_proto_goTypes = []any{
 	(*GetSkillGraphResponse)(nil),   // 5: novatrail.api.v1.GetSkillGraphResponse
 	(*GetTechniquesRequest)(nil),    // 6: novatrail.api.v1.GetTechniquesRequest
 	(*GetTechniquesResponse)(nil),   // 7: novatrail.api.v1.GetTechniquesResponse
-	(*GetSolvingStepsRequest)(nil),  // 8: novatrail.api.v1.GetSolvingStepsRequest
-	(*GetSolvingStepsResponse)(nil), // 9: novatrail.api.v1.GetSolvingStepsResponse
-	(*CheckPackagesRequest)(nil),    // 10: novatrail.api.v1.CheckPackagesRequest
-	(*CheckPackagesResponse)(nil),   // 11: novatrail.api.v1.CheckPackagesResponse
-	(*PackageCheck)(nil),            // 12: novatrail.api.v1.PackageCheck
-	nil,                             // 13: novatrail.api.v1.GetSkillGraphResponse.SkillTiersEntry
+	(*GetExamplesRequest)(nil),      // 8: novatrail.api.v1.GetExamplesRequest
+	(*GetExamplesResponse)(nil),     // 9: novatrail.api.v1.GetExamplesResponse
+	(*Example)(nil),                 // 10: novatrail.api.v1.Example
+	(*GetSolvingStepsRequest)(nil),  // 11: novatrail.api.v1.GetSolvingStepsRequest
+	(*GetSolvingStepsResponse)(nil), // 12: novatrail.api.v1.GetSolvingStepsResponse
+	(*CheckPackagesRequest)(nil),    // 13: novatrail.api.v1.CheckPackagesRequest
+	(*CheckPackagesResponse)(nil),   // 14: novatrail.api.v1.CheckPackagesResponse
+	(*PackageCheck)(nil),            // 15: novatrail.api.v1.PackageCheck
+	nil,                             // 16: novatrail.api.v1.GetManifestResponse.SkillTaskCountsEntry
+	nil,                             // 17: novatrail.api.v1.GetSkillGraphResponse.SkillTiersEntry
 }
 var file_novatrail_api_v1_package_proto_depIdxs = []int32{
 	1,  // 0: novatrail.api.v1.GetManifestResponse.manifest:type_name -> novatrail.api.v1.OpenView
-	1,  // 1: novatrail.api.v1.GetSkillGraphResponse.skill_graph:type_name -> novatrail.api.v1.OpenView
-	13, // 2: novatrail.api.v1.GetSkillGraphResponse.skill_tiers:type_name -> novatrail.api.v1.GetSkillGraphResponse.SkillTiersEntry
-	1,  // 3: novatrail.api.v1.GetTechniquesResponse.techniques:type_name -> novatrail.api.v1.OpenView
-	1,  // 4: novatrail.api.v1.GetSolvingStepsResponse.solving_steps:type_name -> novatrail.api.v1.OpenView
-	12, // 5: novatrail.api.v1.CheckPackagesResponse.packages:type_name -> novatrail.api.v1.PackageCheck
-	0,  // 6: novatrail.api.v1.PackageCheck.status:type_name -> novatrail.api.v1.PackageStatus
-	2,  // 7: novatrail.api.v1.PackageService.GetManifest:input_type -> novatrail.api.v1.GetManifestRequest
-	4,  // 8: novatrail.api.v1.PackageService.GetSkillGraph:input_type -> novatrail.api.v1.GetSkillGraphRequest
-	6,  // 9: novatrail.api.v1.PackageService.GetTechniques:input_type -> novatrail.api.v1.GetTechniquesRequest
-	8,  // 10: novatrail.api.v1.PackageService.GetSolvingSteps:input_type -> novatrail.api.v1.GetSolvingStepsRequest
-	10, // 11: novatrail.api.v1.PackageService.CheckPackages:input_type -> novatrail.api.v1.CheckPackagesRequest
-	3,  // 12: novatrail.api.v1.PackageService.GetManifest:output_type -> novatrail.api.v1.GetManifestResponse
-	5,  // 13: novatrail.api.v1.PackageService.GetSkillGraph:output_type -> novatrail.api.v1.GetSkillGraphResponse
-	7,  // 14: novatrail.api.v1.PackageService.GetTechniques:output_type -> novatrail.api.v1.GetTechniquesResponse
-	9,  // 15: novatrail.api.v1.PackageService.GetSolvingSteps:output_type -> novatrail.api.v1.GetSolvingStepsResponse
-	11, // 16: novatrail.api.v1.PackageService.CheckPackages:output_type -> novatrail.api.v1.CheckPackagesResponse
-	12, // [12:17] is the sub-list for method output_type
-	7,  // [7:12] is the sub-list for method input_type
-	7,  // [7:7] is the sub-list for extension type_name
-	7,  // [7:7] is the sub-list for extension extendee
-	0,  // [0:7] is the sub-list for field type_name
+	16, // 1: novatrail.api.v1.GetManifestResponse.skill_task_counts:type_name -> novatrail.api.v1.GetManifestResponse.SkillTaskCountsEntry
+	1,  // 2: novatrail.api.v1.GetSkillGraphResponse.skill_graph:type_name -> novatrail.api.v1.OpenView
+	17, // 3: novatrail.api.v1.GetSkillGraphResponse.skill_tiers:type_name -> novatrail.api.v1.GetSkillGraphResponse.SkillTiersEntry
+	1,  // 4: novatrail.api.v1.GetTechniquesResponse.techniques:type_name -> novatrail.api.v1.OpenView
+	10, // 5: novatrail.api.v1.GetExamplesResponse.examples:type_name -> novatrail.api.v1.Example
+	1,  // 6: novatrail.api.v1.Example.task:type_name -> novatrail.api.v1.OpenView
+	1,  // 7: novatrail.api.v1.GetSolvingStepsResponse.solving_steps:type_name -> novatrail.api.v1.OpenView
+	15, // 8: novatrail.api.v1.CheckPackagesResponse.packages:type_name -> novatrail.api.v1.PackageCheck
+	0,  // 9: novatrail.api.v1.PackageCheck.status:type_name -> novatrail.api.v1.PackageStatus
+	2,  // 10: novatrail.api.v1.PackageService.GetManifest:input_type -> novatrail.api.v1.GetManifestRequest
+	4,  // 11: novatrail.api.v1.PackageService.GetSkillGraph:input_type -> novatrail.api.v1.GetSkillGraphRequest
+	6,  // 12: novatrail.api.v1.PackageService.GetTechniques:input_type -> novatrail.api.v1.GetTechniquesRequest
+	8,  // 13: novatrail.api.v1.PackageService.GetExamples:input_type -> novatrail.api.v1.GetExamplesRequest
+	11, // 14: novatrail.api.v1.PackageService.GetSolvingSteps:input_type -> novatrail.api.v1.GetSolvingStepsRequest
+	13, // 15: novatrail.api.v1.PackageService.CheckPackages:input_type -> novatrail.api.v1.CheckPackagesRequest
+	3,  // 16: novatrail.api.v1.PackageService.GetManifest:output_type -> novatrail.api.v1.GetManifestResponse
+	5,  // 17: novatrail.api.v1.PackageService.GetSkillGraph:output_type -> novatrail.api.v1.GetSkillGraphResponse
+	7,  // 18: novatrail.api.v1.PackageService.GetTechniques:output_type -> novatrail.api.v1.GetTechniquesResponse
+	9,  // 19: novatrail.api.v1.PackageService.GetExamples:output_type -> novatrail.api.v1.GetExamplesResponse
+	12, // 20: novatrail.api.v1.PackageService.GetSolvingSteps:output_type -> novatrail.api.v1.GetSolvingStepsResponse
+	14, // 21: novatrail.api.v1.PackageService.CheckPackages:output_type -> novatrail.api.v1.CheckPackagesResponse
+	16, // [16:22] is the sub-list for method output_type
+	10, // [10:16] is the sub-list for method input_type
+	10, // [10:10] is the sub-list for extension type_name
+	10, // [10:10] is the sub-list for extension extendee
+	0,  // [0:10] is the sub-list for field type_name
 }
 
 func init() { file_novatrail_api_v1_package_proto_init() }
@@ -789,7 +1006,7 @@ func file_novatrail_api_v1_package_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_novatrail_api_v1_package_proto_rawDesc), len(file_novatrail_api_v1_package_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   13,
+			NumMessages:   17,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

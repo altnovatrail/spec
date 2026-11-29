@@ -70,6 +70,11 @@ type BandID LocalID
 // Windows reserves for a device, since a local ID may name a file: counting-gaps.
 type LocalID string
 
+// TaskID is the type of common.schema.json#/$defs/task_id.
+//
+// The local ID of a task.
+type TaskID LocalID
+
 // LanguageTag is the type of common.schema.json#/$defs/language_tag.
 //
 // A language as a BCP 47 tag (RFC 5646) of a language subtag, an optional script and an optional
@@ -97,11 +102,6 @@ type TrapID LocalID
 //
 // The local ID of a technique.
 type TechniqueID LocalID
-
-// TaskID is the type of common.schema.json#/$defs/task_id.
-//
-// The local ID of a task.
-type TaskID LocalID
 
 // StatementPart is the type of common.schema.json#/$defs/statement_part.
 //
