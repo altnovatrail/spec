@@ -268,7 +268,7 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
 :where(.ph-home) .nt-subject-kind[data-kind="sequential"] { background: #1d1d1f; color: #ffffff; }
 :where(.ph-home) .nt-subject-kind[data-kind="rubric"] { background: rgb(246, 236, 252); color: #7a2ea8; }
 :where(.ph-home) .nt-subject-kind[data-kind="sheet"] { background: #fff4cc; color: #7a5200; }
-:where(.ph-home) button.nt-subject-kind { border: 0; border-block: 0.5625rem solid transparent; font-family: inherit; cursor: pointer; } :where(.ph-home) button.nt-subject-kind[data-kind] { background-clip: padding-box; } :where(.ph-home) .nt-course-name > button.nt-subject-kind { margin-block: -0.5625rem; }
+:where(.ph-home) button.nt-subject-kind { border: 0; border-block: 0.5625rem solid transparent; font-family: inherit; cursor: pointer; } :where(.ph-home) button.nt-subject-kind[data-kind] { background-clip: padding-box; } :where(.ph-home) .nt-course-name .nt-kind-marks > button.nt-subject-kind { margin-block: -0.5625rem; }
 :where(.ph-home) .nt-kind-pop { display: flex; flex-direction: column; gap: 14px; box-sizing: border-box; background: rgba(255,255,255,0.98); color: #1d1d1f; }
 :where(.ph-home) .nt-kind-top { display: flex; align-items: center; gap: 12px; }
 :where(.ph-home) .nt-kind-top h2 { margin: 0; font-size: 17px; font-weight: 600; }
@@ -297,7 +297,7 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
 :where(.ph-home) .nt-kind-ok.nt-key-quiet { background: transparent; }
 /* The course: its label Evolving, purple beside the blue Adaptive, its sparkle the gradient #nt-evo; on Home the grade behind its pill and the list of its grades. */
 :where(.ph-home) .nt-subject-kind[data-kind="evolving"], :where(.ph-home) .nt-kind-badge[data-kind="evolving"] { background: #f1ebfd; color: #5b2fb0; }
-:where(.ph-home) button.nt-subject-kind[data-kind="evolving"][aria-expanded="true"] { box-shadow: inset 0 0 0 2px #7c4ddb; }
+:where(.ph-home) .nt-kind-marks { display: inline-flex; align-items: center; column-gap: inherit; } :where(.ph-home) [data-tight="true"] .nt-kind-marks > .nt-subject-kind:has(svg) { padding-inline: 7px; } :where(.ph-home) [data-tight="true"] .nt-kind-marks > button.nt-subject-kind:has(svg) { box-sizing: border-box; min-height: 44px; border-inline: 9px solid transparent; } :where(.ph-home) [data-tight="true"] .nt-kind-marks > .nt-subject-kind:has(svg) .nt-kind-word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 :where(.ph-home) .nt-kind-sign[data-kind="evolving"] { color: #5b2fb0; }
 :where(.ph-home) button.nt-grade-pill { display: inline-flex; align-items: center; gap: 4px; min-block-size: 30px; min-inline-size: 0; block-size: 30px; padding: 0 8px 0 12px; border: 0; border-radius: 15px; background: #f2f2f7; color: #1d1d1f; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
 :where(.ph-home) button.nt-grade-pill svg { font-size: 18px; }
@@ -2539,12 +2539,12 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
               <div class="nt-subject-head">
                 <span class="nt-module-tile" aria-hidden="true" data-tone="{{m.tone}}" data-glyph="{{m.letter}}"></span>
                 <div class="nt-subject-words">
-                  <div class="nt-subject-name">
+                  <div class="nt-subject-name" data-tight="{{m.tight}}">
                     <h3>{{m.name}}</h3>
                     <!-- A course shows one grade at a time: the grade behind its pill, the others in its list. -->
                     <sc-if value="{{m.course}}" hint-placeholder-val="{{ false }}"><button class="nt-grade-pill" onClick="{{m.gradesToggle}}" aria-haspopup="dialog" aria-expanded="{{m.gradesStr}}" aria-label="{{m.gradeAria}}">{{m.gradeName}}<svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="{{hs.ai.chevron}}"></path></svg></button></sc-if>
-                    <sc-if value="{{m.explains}}" hint-placeholder-val="{{ true }}"><button class="nt-subject-kind" data-kind="{{m.kind}}" onClick="{{m.kindOpen}}" aria-haspopup="dialog" aria-expanded="{{m.kindStr}}" aria-label="{{m.kindAria}}"><sc-if value="{{m.adaptive}}" hint-placeholder-val="{{ true }}"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="{{hs.ai.engine}}"></path></svg></sc-if><sc-if value="{{m.sheet}}" hint-placeholder-val="{{ false }}"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="{{hs.ai.sheet}}"></path></svg></sc-if>{{m.kindName}}</button></sc-if><sc-if value="{{m.plainKind}}" hint-placeholder-val="{{ false }}"><span class="nt-subject-kind" data-kind="{{m.kind}}">{{m.kindName}}</span></sc-if>
-                    <sc-if value="{{m.course}}" hint-placeholder-val="{{ false }}"><button class="nt-subject-kind" data-kind="evolving" onClick="{{m.evoToggle}}" aria-haspopup="dialog" aria-expanded="{{m.evoStr}}" aria-label="Evolving: AI runs this course. What it means"><svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true"><path d="{{hs.ai.evo}}" fill="url(#nt-evo)"></path></svg>Evolving</button></sc-if>
+                    <span class="nt-kind-marks"><sc-if value="{{m.explains}}" hint-placeholder-val="{{ true }}"><button class="nt-subject-kind" data-kind="{{m.kind}}" onClick="{{m.kindOpen}}" aria-haspopup="dialog" aria-expanded="{{m.kindStr}}" aria-label="{{m.kindAria}}"><sc-if value="{{m.adaptive}}" hint-placeholder-val="{{ true }}"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="{{hs.ai.engine}}"></path></svg></sc-if><sc-if value="{{m.sheet}}" hint-placeholder-val="{{ false }}"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="{{hs.ai.sheet}}"></path></svg></sc-if><span class="nt-kind-word">{{m.kindName}}</span></button></sc-if><sc-if value="{{m.plainKind}}" hint-placeholder-val="{{ false }}"><span class="nt-subject-kind" data-kind="{{m.kind}}">{{m.kindName}}</span></sc-if>
+                    <sc-if value="{{m.course}}" hint-placeholder-val="{{ false }}"><button class="nt-subject-kind" data-kind="evolving" onClick="{{m.evoToggle}}" aria-haspopup="dialog" aria-expanded="{{m.evoStr}}" aria-label="Evolving: AI runs this course. What it means"><svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true"><path d="{{hs.ai.evo}}" fill="url(#nt-evo)"></path></svg><span class="nt-kind-word">Evolving</span></button></sc-if></span>
                   </div>
                   <p class="nt-subject-stat">{{m.done}}</p>
                 </div>
@@ -2708,7 +2708,7 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
         <div class="nt-course-head">
           <span class="nt-course-tile" aria-hidden="true" style="background: {{hs.course.color}}">{{hs.course.glyph}}</span>
           <div class="nt-course-words">
-            <div class="nt-course-name"><span>{{hs.course.name}}</span><span class="nt-subject-kind" data-kind="adaptive"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="{{hs.ai.engine}}"></path></svg>Adaptive</span><button class="nt-subject-kind" data-kind="evolving" onClick="{{hs.course.evoToggle}}" aria-haspopup="dialog" aria-expanded="{{hs.course.evoStr}}" aria-label="Evolving: AI runs this course. What it means"><svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true"><path d="{{hs.ai.evo}}" fill="url(#nt-evo)"></path></svg>Evolving</button></div>
+            <div class="nt-course-name" data-tight="{{hs.course.tight}}"><span>{{hs.course.name}}</span><span class="nt-kind-marks"><button class="nt-subject-kind" data-kind="adaptive" onClick="{{hs.course.k.kindOpen}}" aria-haspopup="dialog" aria-expanded="{{hs.course.k.kindStr}}" aria-label="Adaptive: what it means"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="{{hs.ai.engine}}"></path></svg><span class="nt-kind-word">Adaptive</span></button><button class="nt-subject-kind" data-kind="evolving" onClick="{{hs.course.evoToggle}}" aria-haspopup="dialog" aria-expanded="{{hs.course.evoStr}}" aria-label="Evolving: AI runs this course. What it means"><svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true"><path d="{{hs.ai.evo}}" fill="url(#nt-evo)"></path></svg><span class="nt-kind-word">Evolving</span></button></span></div>
             <span class="nt-course-line">{{hs.course.line}}</span>
           </div>
           <button class="nt-course-round nt-course-big tip tip-bl" onClick="{{hs.course.about}}" aria-expanded="{{hs.course.aboutStr}}" aria-label="About {{hs.course.name}}" data-tip="About the course"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="{{hs.ai.info}}"></path></svg></button>
@@ -2741,6 +2741,14 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
           </li>
           </sc-for>
         </ul>
+        <!-- What Adaptive means, under its mark: the same words as on Home. -->
+        <sc-if value="{{hs.course.k.kindOn}}" hint-placeholder-val="{{ false }}">
+        <div class="nt-pop nt-kind-pop" role="dialog" aria-label="{{hs.course.k.kindName}}" style="z-index: 6; {{hs.course.k.kindPos}}">
+          <div class="nt-kind-top"><span class="nt-kind-badge" data-kind="{{hs.course.k.kind}}" aria-hidden="true"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor"><path d="{{hs.course.k.kindIcon}}"></path></svg></span><div><h2>{{hs.course.k.kindName}}</h2><p>{{hs.course.k.kindSub}}</p></div></div>
+          <ul class="nt-kind-lines"><sc-for list="{{hs.course.k.kindLines}}" as="k" hint-placeholder-count="4"><li><sc-if value="{{k.icon}}" hint-placeholder-val="{{ true }}"><span class="nt-kind-sign" aria-hidden="true"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor"><path d="{{k.icon}}"></path></svg></span></sc-if><sc-if value="{{k.dots}}" hint-placeholder-val="{{ false }}"><span class="nt-kind-dots nt-dots" aria-hidden="true"><sc-for list="{{k.dots}}" as="d" hint-placeholder-count="3"><i data-state="{{d.st}}"></i></sc-for></span></sc-if>{{k.text}}</li></sc-for></ul>
+          <button class="nt-kind-ok" onClick="{{hs.closePop}}">Got it</button>
+        </div>
+        </sc-if>
         <!-- What Evolving means, under its mark: the same words as on Home. -->
         <sc-if value="{{hs.course.evoOn}}" hint-placeholder-val="{{ false }}">
         <div class="nt-pop nt-kind-pop" role="dialog" aria-label="Evolving" style="z-index: 6; {{hs.P.subjectsEvo}}">
@@ -2767,7 +2775,7 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
             <span style="display: flex; align-items: flex-start; gap: 14px">
               <span style="flex: none; width: 52px; height: 52px; border-radius: 15px; background: {{m.color}}; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 700" aria-hidden="true">{{m.glyph}}</span>
               <span style="flex: 1 1 auto; display: flex; flex-direction: column; min-width: 0; padding-top: 4px">
-                <span style="font-size: 17px; font-weight: 600; letter-spacing: -0.2px">{{m.name}}</span>
+                <span class="nt-subject-name" data-tight="{{m.tight}}" style="column-gap: 8px"><span style="font-size: 17px; font-weight: 600; letter-spacing: -0.2px">{{m.name}}</span><span class="nt-kind-marks"><sc-if value="{{m.explains}}" hint-placeholder-val="{{ true }}"><button class="nt-subject-kind" data-kind="{{m.kind}}" onClick="{{m.kindOpen}}" aria-haspopup="dialog" aria-expanded="{{m.kindStr}}" aria-label="{{m.kindAria}}" style="margin-block: -9px"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="{{m.kindIcon}}"></path></svg><span class="nt-kind-word">{{m.kindName}}</span></button></sc-if><sc-if value="{{m.plainKind}}" hint-placeholder-val="{{ false }}"><span class="nt-subject-kind" data-kind="{{m.kind}}">{{m.kindName}}</span></sc-if></span></span>
                 <span style="margin-top: 3px; font-size: 13px; color: #6E6E73">{{m.line}}</span>
               </span>
             </span>
@@ -2783,9 +2791,6 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
             </sc-if>
             <sc-if value="{{m.progress}}" hint-placeholder-val="{{ false }}">
             <span style="margin-top: 7px; font-size: 13px; color: #3A3A3C">{{m.progress}}</span>
-            </sc-if>
-            <sc-if value="{{m.off}}" hint-placeholder-val="{{ false }}">
-            <span style="margin-top: 10px; font-size: 13px; color: #6E6E73">{{m.counts}}</span>
             </sc-if>
             <!-- The bottom row: Connected, or Connect, at its start; at its end "About the module", which alone opens the module page, and the skill map of a connected module. Where they do not fit one row, as on the phone, the two go under it, at its end. -->
             <span style="margin-top: auto; padding-top: 10px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 10px">
@@ -2816,6 +2821,14 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
               <sc-if value="{{m.own}}" hint-placeholder-val="{{ false }}">
               <button onClick="{{m.map}}" style="margin-top: 8px; width: 100%; height: 44px; padding: 0 10px; border-radius: 12px; display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; color: #0066CC"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{hs.icons.map}}"></path></svg>Open the skill map</button>
               </sc-if>
+            </div>
+            </sc-if>
+            <!-- What its kind means, under its pill: Adaptive and the fixed set, as on Home. -->
+            <sc-if value="{{m.kindOn}}" hint-placeholder-val="{{ false }}">
+            <div class="nt-pop nt-kind-pop" role="dialog" aria-label="{{m.kindName}}" style="z-index: 6; {{m.kindPos}}">
+              <div class="nt-kind-top"><span class="nt-kind-badge" data-kind="{{m.kind}}" aria-hidden="true"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor"><path d="{{m.kindIcon}}"></path></svg></span><div><h2>{{m.kindName}}</h2><p>{{m.kindSub}}</p></div></div>
+              <ul class="nt-kind-lines"><sc-for list="{{m.kindLines}}" as="k" hint-placeholder-count="4"><li><sc-if value="{{k.icon}}" hint-placeholder-val="{{ true }}"><span class="nt-kind-sign" aria-hidden="true"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor"><path d="{{k.icon}}"></path></svg></span></sc-if><sc-if value="{{k.dots}}" hint-placeholder-val="{{ false }}"><span class="nt-kind-dots nt-dots" aria-hidden="true"><sc-for list="{{k.dots}}" as="d" hint-placeholder-count="3"><i data-state="{{d.st}}"></i></sc-for></span></sc-if>{{k.text}}</li></sc-for></ul>
+              <button class="nt-kind-ok" onClick="{{hs.closePop}}">Got it</button>
             </div>
             </sc-if>
           </div>
@@ -5666,7 +5679,7 @@ class Component extends DCLogic {
   homePops(PH) {
     const POP = HOME_POP, SHEET = HOME_SHEET;
     return PH ? { account: SHEET, bell: SHEET, quota: SHEET, pages: SHEET, mods: SHEET, about: 'position: fixed; ' + SHEET, skills: 'position: fixed; ' + SHEET, tasks: 'position: fixed; ' + SHEET, kind: 'position: fixed; ' + SHEET, dots: 'position: fixed; ' + SHEET,
-      courseKind: 'position: fixed; ' + SHEET, grades: 'position: fixed; ' + SHEET, evo: 'position: fixed; ' + SHEET, subjectsEvo: 'position: fixed; ' + SHEET, connect: 'position: fixed; ' + SHEET + '; gap: 14px' } : {
+      courseKind: 'position: fixed; ' + SHEET, grades: 'position: fixed; ' + SHEET, evo: 'position: fixed; ' + SHEET, subjectsEvo: 'position: fixed; ' + SHEET, subjectsKind: 'position: fixed; ' + SHEET, connect: 'position: fixed; ' + SHEET + '; gap: 14px' } : {
       // Each hangs from its button in the row or the pills: under it, at its start or its end, as app's pop-overs.
       account: 'right: 41px; top: 86px; width: 320px; transform-origin: top right; ' + POP + '; padding: 8px',
       bell: 'right: 159px; top: 86px; width: 300px; transform-origin: top right; ' + POP + '; padding: 12px',
@@ -5687,6 +5700,7 @@ class Component extends DCLogic {
       grades: 'position: absolute; left: 216px; top: 64px; width: 340px; transform-origin: top left; ' + POP,
       evo: 'position: absolute; left: 404px; top: 64px; width: 420px; transform-origin: top left; ' + POP + '; padding: 18px',
       subjectsEvo: 'position: absolute; left: 300px; top: 58px; width: 420px; transform-origin: top left; ' + POP + '; padding: 18px',
+      subjectsKind: 'position: absolute; left: 196px; top: 58px; width: 420px; transform-origin: top left; ' + POP + '; padding: 18px',
       connect: 'position: absolute; right: 46px; bottom: calc(100% + 2px); width: 384px; transform-origin: bottom right; ' + POP + '; padding: 18px' };
   }
 
@@ -5783,14 +5797,14 @@ class Component extends DCLogic {
     // What a card says is the module's own: its subject and audience, its kind, a line of what it teaches, its skills by
     // the graph, and the profile's progress; "About the module" opens its page, and nothing else on the card does.
     const ABOUT = {
-      'Olympiad maths 1–6': { line: 'Mathematics · Grades 1–6 · Adaptive', desc: 'Olympiad problems for grades 1–6: patterns, logic, shapes and reasoning, each task at a band of its own.',
+      'Olympiad maths 1–6': { line: 'Mathematics · Grades 1–6', desc: 'Olympiad problems for grades 1–6: patterns, logic, shapes and reasoning, each task at a band of its own.',
         skills: 45, chips: ['Number patterns', 'Logic puzzles', 'Perimeter'] },
-      'Short essays': { line: 'Writing · 13 and up · Feedback by criteria', desc: 'Short essays in English: a rubric gives feedback on each by its criteria — the structure, the ideas and the words.',
+      'Short essays': { line: 'Writing · 13 and up', desc: 'Short essays in English: a rubric gives feedback on each by its criteria — the structure, the ideas and the words.',
         skills: 18, chips: ['Topic sentence', 'Order of ideas', 'Linking words'], rubric: 'Feedback by criteria on each of its 18 skills' }
     };
     const BOARD = { name: 'Introductory block', meta: 'NovaTrail · for grown-ups', glyph: '✓', color: 'linear-gradient(135deg, #8E8E93 0%, #48484A 100%)',
-      line: 'Mathematics · Grown-ups · On a sheet', desc: 'The eleven tasks of the tutor’s check board, solved on the sheet of a task from paper; the AI checks each one.',
-      skills: 3, chips: ['Arithmetic', 'Word problems'], counts: '11 tasks · in Russian', sk: [0, 0, 0, 3, 0],
+      line: 'Mathematics · Grown-ups', desc: 'The eleven tasks of the tutor’s check board, solved on the sheet of a task from paper; the AI checks each one.',
+      skills: 3, chips: ['Arithmetic', 'Word problems'], sk: [0, 0, 0, 3, 0],
       tiers: [{ name: 'TIER 1', skills: ['Arithmetic', 'Word problems', 'Equations'] }] };
     const toMap = (name) => () => this.setState({ ...SHUT, screen: 'map', mapMod: name });
     // The module page comes in over Subjects: a module by its name, a grade of the course as grade:N.
@@ -5798,14 +5812,19 @@ class Component extends DCLogic {
     // The squares' states, in the order of the counts sk, as Home's card has them.
     const ST = ['mastered', 'time-to-review', 'in-progress', 'ready-to-start', 'locked'];
     const card = (m, a, own) => {
+      // Its kind's pill and pop-over are Home's, by the same module; its key keeps it apart from Home's card.
+      const h = this.modVals(s, m.name === BOARD.name ? BOARD_MOD : m), kindOn = s.kindMod === 'subjects:' + m.name;
+      const kinds = { explains: h.explains, plainKind: h.plainKind, kind: h.kind, kindName: h.kindName, kindAria: h.kindAria, kindIcon: h.kindIcon, kindSub: h.kindSub, kindLines: h.kindLines,
+        kindOn, kindStr: String(kindOn), kindPos: P.kind, tight: 'false',
+        kindOpen: () => this.setState({ ...SHUT, kindMod: kindOn ? null : 'subjects:' + m.name }) };
       const total = a.skills, shown = a.chips.length, sk = m.sk || a.sk || [0, 0, 0, 0, 0];
       const tiers = a.tiers || (MAPS[m.name] ? MAPS[m.name].tiers.map((name, t) => ({ name: name.toUpperCase(), skills: MAPS[m.name].skills.filter((k) => k.t === t).map((k) => k.name) })) : []);
       const progress = !own ? '' : a.rubric ? a.rubric : masteredOf({ sk }) + ' of ' + total + ' mastered' + (sk[2] ? ' · ' + sk[2] + ' in progress' : '');
-      return { ...m, ...a, own, off: !own, map: toMap(m.name === BOARD.name ? MODS[0].name : m.name), mapAria: 'Skill map of ' + m.name,
+      return { ...m, ...a, ...kinds, own, off: !own, map: toMap(m.name === BOARD.name ? MODS[0].name : m.name), mapAria: 'Skill map of ' + m.name,
         skillsHead: 'SKILLS · ' + total, chips: a.chips.map((t) => ({ t })), rest: total > shown ? '+' + (total - shown) + ' more' : 'All',
         dots: a.rubric ? Array.from({ length: total }, () => ({ st: 'feedback-by-criteria' })) : sk.flatMap((n, i) => Array.from({ length: n }, () => ({ st: ST[i] }))),
         aria: a.rubric ? 'All the skills: Feedback by criteria: ' + total : 'All the skills: ' + STATES.map((x, i) => x[1] + ': ' + sk[i]).join(', '), progress,
-        counts: a.counts || total + ' skills', page: toPage(m.name),
+        page: toPage(m.name),
         tiers: tiers.map((t) => ({ name: t.name, skills: t.skills.map((x) => ({ t: x })) })), skillsTitle: 'Skills · ' + total,
         skillsOpen: s.skillsMod === m.name, skills: () => this.setState({ ...SHUT, skillsMod: s.skillsMod === m.name ? null : m.name }),
         connect: () => this.setState({ ...SHUT, boardOn: true }) };
@@ -5820,6 +5839,11 @@ class Component extends DCLogic {
       name: COURSE.name, glyph: COURSE.glyph, color: COURSE.color, desc: COURSE.desc,
       line: 'Mathematics · Grades 1–6 · ' + conn.length + ' of ' + COURSE.grades.length + ' connected',
       evoOn: !!s.evoOpen && s.screen === 'subjects', evoStr: String(!!s.evoOpen && s.screen === 'subjects'), evoToggle: () => this.setState({ ...SHUT, evoOpen: !this.state.evoOpen }),
+      // Adaptive explains itself as on Home, by the words of an adaptive module; on the phone its marks are their icons alone.
+      k: (() => { const h = this.modVals(s, MODS[0]), on = s.kindMod === 'subjects:course';
+        return { kind: 'adaptive', kindName: 'Adaptive', kindIcon: h.kindIcon, kindSub: h.kindSub, kindLines: h.kindLines, kindPos: P.subjectsKind,
+          kindOn: on, kindStr: String(on), kindOpen: () => this.setState({ ...SHUT, kindMod: on ? null : 'subjects:course' }) }; })(),
+      tight: String(PH),
       aboutOn: s.courseMore === 'course', aboutStr: String(s.courseMore === 'course'), about: () => this.setState({ ...SHUT, courseMore: this.state.courseMore === 'course' ? null : 'course' }),
       // What a course says of itself: its ID, version, grades and language; the authors and the license are each grade's module's, on its page and in its Connect.
       facts: [['Course', COURSE.id], ['Version', COURSE.ver], ['Grades', '1–6, a module each'], ['Explanation language', 'English']].map(([k, v]) => ({ k, v })),
@@ -6504,7 +6528,7 @@ class Component extends DCLogic {
         rec: rec.map(chip), groups: tiers.map((name, t) => ({ name, chips: skills.filter((k) => k.t === t).map(chip) })).filter((g) => g.chips.length) };
       const kindOn = s.kindMod === m.name;
       const look = { name: m.name, meta: m.meta, glyph: m.glyph, color: m.color, letter: m.name[0], tone: m.tone, sheet: !!m.sheet, picks: !m.sheet,
-        explains: !m.mark, plainKind: !!m.mark, kindOn, kindStr: String(kindOn), kindPos: P.kind, artStyle: '', course: false, evoOn: false, gradesOn: false,
+        explains: !m.mark, plainKind: !!m.mark, kindOn, kindStr: String(kindOn), kindPos: P.kind, tight: String(this.phone()), artStyle: '', course: false, evoOn: false, gradesOn: false,
         kindOpen: () => this.setState({ helpOpen: false, switchOpen: false, pagesOpen: false, bellOpen: false, quotaOpen: false, tasksPick: null, dotsMod: null, kindMod: kindOn ? null : m.name }),
         kindAria: (m.sheet ? 'Fixed set' : 'Adaptive') + ': what it means', kindIcon: m.sheet ? AI.sheet : AI.engine,
         kindSub: m.sheet ? 'The tasks of this module are the same for everyone and never change' : 'The module adapts to the learner',
