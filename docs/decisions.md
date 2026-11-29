@@ -4,7 +4,7 @@
 >
 > **Rule:** do not re-propose what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md), and a measurement its record of [measurements.md](measurements.md).
 >
-> The first entries rest on the dialogue about the platform with Gemini, which is not in the repository and whose arguments are retold here, on MathTrail's decisions that carry over, and on the plan of these documents; where an entry goes beyond what was settled, it calls itself a proposal of the plan. Next number — R180.
+> The first entries rest on the dialogue about the platform with Gemini, which is not in the repository and whose arguments are retold here, on MathTrail's decisions that carry over, and on the plan of these documents; where an entry goes beyond what was settled, it calls itself a proposal of the plan. Next number — R181.
 >
 > Each repository has its own log and its own numbering.
 >
@@ -6107,3 +6107,23 @@ What a session stops knowing — why and when a decision changed — is in git (
 - the pop-over behind ⋯ beside the page — two places to disconnect a module and two of its facts.
 
 — *Consequence:* `format/`; `types/formatv0`; `tools/format-check/`; `contracts/novatrail/api/v1/package.proto`; `contracts/README.md`; `docs/decisions.md`; `docs/concepts.md`; `docs/architecture.md`; `draft/mockup/`; `module-kit`; `modules`; `api`'s `docs/decisions.md`; `app`'s `docs/decisions.md`.
+
+## The pictures of tasks
+
+**R180. The picture of a task is drawn by a program from its scene: data that an author or a model writes — the kind of the picture and its members —, which the library `picture-kit`, a repository of its own, checks against its kind, draws as SVG with the objects of Noto Emoji and words as the picture's text alternative. A model never draws a picture, and the same scene gives the same picture.** The kinds are a closed list, and so are the objects and the colours, each colour with its word.
+- **Exact by construction.** A count of things, the side a balance tips to, the walls of a maze are what the scene says, so a picture cannot miscount: the program refuses a scene its kind does not allow, and a fact a scene gives — the weights of things on balances — is checked against what it draws.
+- **The key is proved from the picture.** A topic's solver reads the same scene as the program, so a task whose picture does not decide its answer is found before a learner sees it; the text alternative lets a model solve the task with no picture, a second check beside the solver.
+- **Cheap.** A model writes a scene of a few hundred bytes for each task; an image model would cost a call for each picture and could not be checked.
+- **It improves as a program.** A new kind, an object or a better drawing is a version of `picture-kit` with its tests and examples, which every module takes at once, and a pipeline that improves modules may improve it too.
+- **Noto Emoji.** Its SVGs are Apache-2.0, one style over thousands of objects, and each a file with a fixed view box of 128 × 128; `picture-kit` takes them at a tag, and its fonts, under the Open Font License, not at all.
+- **A repository of its own, in TypeScript.** It serves every module, like `module-kit`, and draws both at a module's build in Node and in a browser; how its picture reaches the learner is Т-43.
+
+— *Why:* the author's word: the AI passes JSON of what to draw and a program draws it, almost without errors and far cheaper than an image for each task; the pipeline may later improve the program on its own; Noto Emoji for the objects; the program a versioned component that any module uses.
+
+— *Rejected:*
+- a picture drawn by an image model for each task — a call for each picture, things miscounted and no proof of what the picture shows;
+- a model's picture checked by a vision model as the gate — a vision model reads a picture no better than it solves the task; it stays a check of how a picture reads, not of what it holds;
+- drawing code in each module — each module would draw anew and in its own style, and a module is data, not code;
+- the drawing in `module-kit` — Go, which does not run in a browser, in a library of the format that draws nothing.
+
+— *Consequence:* `docs/architecture.md`; `docs/repositories.md`; `docs/concepts.md`; `tools/release/repositories.mjs`; `picture-kit`.
