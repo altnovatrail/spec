@@ -67,23 +67,12 @@ A task starts with «Выполни задачу T01 из RUN.md» in a new sess
 | [x] | T381 | Формат 0.5 — курс и `selection`; `ListCourses`; словарь, решения, макет курса | я + Claude | — | — |
 | [x] | T382 | `module-kit`: формат 0.5 — курсы в индексе, `selection` | я + Claude | — | T381 |
 | [x] | T383 | `modules`: курс «Olympiad tasks» и шесть модулей-заглушек; все модули на 0.5 | я + Claude | — | T382 |
-| [ ] | T384 | `api`: курсы, готовый набор из манифеста, модули стенда из папки | я + Claude | — | T382 |
+| [x] | T384 | `api`: курсы, готовый набор из манифеста, модули стенда из папки | я + Claude | — | T382 |
 | [ ] | T385 | Стенд собирает модули из клона `modules` | я + Claude | — | T383, T384 |
 | [ ] | T386 | `app`: карточка курса на Главной и в «Предметах» — D1, D2, D5 | я + Claude | — | T384, T387 |
 | [ ] | T387 | `canvas`: формат 0.5 — элемент и генератор образцов | я + Claude | — | T381 |
 | [ ] | T388 | `sim`: формат 0.5 — чтение пакетов и gate | я + Claude | — | T382 |
 
-
-#### T384. `api`: курсы, готовый набор из манифеста, модули стенда из папки
-
-- **Цель:** `api` читает формат 0.5, отдаёт курсы `ModuleService.ListCourses`, ставит `on_sheet` по `selection: fixed` текущей версии, и стенд кладёт пакеты из локальной папки выпуска `modules`.
-- **Сделать:**
-  - курсы из индекса в `internal/packages` (`Set`): текущая версия — новейшая в окне формата; классы, чьи модули не в каталоге профиля (возраст, список развёртывания), отбрасываются; курс без классов не отдаётся; `ListCourses` в `internal/catalog/modules.go`;
-  - `OnSheet` — по манифесту текущей версии (`selection: fixed`); удалить список `onSheet` в `internal/packages/sheet.go`; тестовый `Sheet(ids…)` — по возможности убрать в пользу манифестов тестовых пакетов;
-  - стенд: `api packages --from <dir>` кладёт пакеты из локальной папки выпуска (`module-index.json` и пакеты), без сверки с `modules.json` — только для разработки; `scripts/dev.sh` берёт папку из `API_DEV_MODULES_DIR`;
-  - документы `api` (архитектура, решения о модулях на листе).
-- **Как проверить:** тесты, которые без правки падают: `ListCourses` (возраст, каталог, курс без классов), `on_sheet` по `selection`, `packages --from`; `just ci-test`, `just ci-lint` (при `go.work` допустимы `TestSpecAndItsContractsAreAtOneTag` и `release-licenses` на `spec/contracts`); `just -f spec/justfile docs-check-repo`.
-- **Разделы:** `contracts/README.md` клона spec — модули; R178, R175; `api/docs/architecture.md`.
 
 #### T385. Стенд собирает модули из клона `modules`
 
@@ -92,6 +81,7 @@ A task starts with «Выполни задачу T01 из RUN.md» in a new sess
 - **Сделать:** `tools/orchestrator/stand.mjs`: перед api, если у эпика есть клон `modules`, — CLI `module-kit` из клона `module-kit` (если он есть; иначе — пин `modules`), `release-files` в контейнере `modules` в `.stand/modules/`, папка — api через `API_DEV_MODULES_DIR`; README оркестратора; тест оркестратора.
 - **Как проверить:** тест, который без правки падает; `just docs-check`; стенд `e28` поднят заново — «Предметы» показывают «Olympiad tasks».
 - **Выяснилось в T383:** `app` читает модули формата 0.4 до T386 (`FORMATS` в `src/packages/views.ts`), а элемент `canvas` — до T387: до них стенд проверяется по ответам `api` (`ListCourses`, `ListConnectedModules`), вид — после T386.
+- **Выяснилось в T384:** `api packages --from <папка>` кладёт выпуск из папки `dist/` (индекс и архивы), а архив, которого в папке нет — версии, опубликованной прежним выпуском, когда `release-files` собран поверх прежнего индекса, — берёт из того выпуска на GitHub (нужна сеть); `API_DEV_MODULES_DIR` — абсолютный путь, видимый из контейнера `api` (`/workspaces/.epics/<эпик>/.stand/modules`); `dev.sh` сам ставит `API_PACKAGES_LOCAL=1`.
 - **Разделы:** `tools/orchestrator/README.md` — стенд.
 
 #### T386. `app`: карточка курса на Главной и в «Предметах» — D1, D2, D5
