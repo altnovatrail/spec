@@ -1,0 +1,4 @@
+# A fixed set with no task.
+module_format_version: "0.1"
+title: A trial module
+selection: fixed

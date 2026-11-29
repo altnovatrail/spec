@@ -345,7 +345,7 @@ func (x *Key) GetTasks() []*TaskKey {
 // One task on the crop of a task from paper, and its key.
 type TaskKey struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The task as the page prints it, at most 200 bytes of UTF-8, as "□ − 3 = 7", a fraction and a
+	// The task as the page prints it, at most 600 characters, as "□ − 3 = 7", a fraction and a
 	// power written as in `ReadStatementResponse.statements`: the reading of the work is given it, to
 	// tell which task each answer is of. It is the printed statement alone, never the learner's
 	// writing.

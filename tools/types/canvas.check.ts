@@ -238,6 +238,7 @@ sheet.history = traced;
 export const tracing: canvas.TracingState | undefined = sheet.tracing;
 sheet.tracing = { at: [0, 120], hidden: true };
 sheet.tracing = { at: [0, 120], hidden: false, scale: 1.5 };
+sheet.tracing = { at: [0, 120], hidden: false, scale: 1.5, opaque: true };
 sheet.tracing = undefined;
 // The reading of the statement by Recognise, which app gives back.
 export const reading: canvas.TracingReading | undefined = sheet.reading;

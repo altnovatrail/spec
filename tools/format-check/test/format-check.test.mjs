@@ -15,7 +15,7 @@ import { lessonRuleBreaches } from "../cases.mjs";
 import { checkFormat } from "../main.mjs";
 import { hasPage, pageOf, usePage } from "../page.mjs";
 import { readModuleFile } from "../yaml.mjs";
-import { versionProblem } from "../module.mjs";
+import { exampleBreaches, fixedSetBreaches, versionProblem } from "../module.mjs";
 import { differenceOf, openViewOf } from "../openview.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -102,7 +102,7 @@ test("the base fixture is green, and its invalid examples pin how ajv names an e
   try {
     const { errors, stats } = checkFormat(root);
     assert.deepEqual(errors, []);
-    assert.deepEqual(stats, { schemas: 8, examples: 15, vectors: 20, rules: 19, openViews: 1, verdicts: 1, leaks: 1, random: 1, templates: 1, tiers: 0, pages: 0, packages: 0, indexes: 0, versions: 0 });
+    assert.deepEqual(stats, { schemas: 8, examples: 15, vectors: 22, rules: 21, openViews: 1, verdicts: 1, leaks: 1, random: 1, templates: 1, tiers: 0, pages: 0, packages: 0, indexes: 0, versions: 0 });
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
@@ -1201,7 +1201,7 @@ test("a vector of packages gives the results of a solver on every instance, and 
   assert.deepEqual(realErrorsOf([[solver, first, ""]]), ["format/vectors/packages/with-solver/package.yaml:0: the results of the solver of number-thought-of are given for 34 instances, and it has 35"]);
   assert.deepEqual(realErrorsOf([[solver, first, first.replace("        sweets: 10\n", "")]]), ["format/vectors/packages/with-solver/package.yaml:0: the results of the solver of number-thought-of are not all given on instance 0: each of sweets is"]);
   // A wrong result is the vector's: spec cannot tell it, but the digests that pin the server part can.
-  const digests = [/with-solver\/package\.yaml:0: inventory is not the inventory of the module: they differ at #\/inventory\/server_part\/digest/, /with-solver\/package\.yaml:0: the digest of the package is sha256:[0-9a-f]{64}, not sha256:1e176443/];
+  const digests = [/with-solver\/package\.yaml:0: inventory is not the inventory of the module: they differ at #\/inventory\/server_part\/digest/, /with-solver\/package\.yaml:0: the digest of the package is sha256:[0-9a-f]{64}, not sha256:eb4a11fb/];
   expectEachOf(realErrorsOf([[solver, first, first.replace("sweets: 10", "sweets: 11")]]), digests);
   // A result that makes its instance break a rule of a task: a key of 5 is the trap value before_ben.
   expectEachOf(realErrorsOf([[solver, first, first.replace("sweets: 10", "sweets: 5")]]), [...digests, /with-solver\/package\.yaml:0: the instance left = 2, to_ben = 3 of number-thought-of, with the results of its solver that the vector gives, breaks task\.trap-values/]);
@@ -1247,7 +1247,7 @@ test("the fixture of the module index is green: its example holds, and its vecto
   try {
     const { errors, stats } = checkFormat(root);
     assert.deepEqual(errors, []);
-    assert.deepEqual([stats.schemas, stats.rules, stats.indexes], [14, 19, 5]);
+    assert.deepEqual([stats.schemas, stats.rules, stats.indexes], [14, 21, 5]);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
@@ -1377,11 +1377,13 @@ test("a published version of an earlier version of the format is a package as fi
   const spaced = realErrorsWith((root) => fs.writeFileSync(path.join(root, server), `${fs.readFileSync(path.join(root, server), "utf8")}\n`));
   // Its canonical text is no place that every version keeps, but its digest in the inventory is.
   expectEachOf(spaced, [/format-transition\/published\/1\.0\.0\/inventory\.json:0: names the server part \{"digest":"sha256:[0-9a-f]{64}","size":\d+\}, and server\.json is /]);
+  // The version in format/VERSION, which a published version laid out as files does not name.
+  const now = fs.readFileSync(path.join(spec, "format", "VERSION"), "utf8").trim();
   const current = realErrorsWith((root) => {
     const file = path.join(root, files, "inventory.json");
-    fs.writeFileSync(file, fs.readFileSync(file, "utf8").replace('"module_format_version":"0.2"', '"module_format_version":"0.4"'));
+    fs.writeFileSync(file, fs.readFileSync(file, "utf8").replace('"module_format_version":"0.2"', `"module_format_version":"${now}"`));
   });
-  assert.deepEqual(current, [`${files}:0: is a package of the format version 0.4: a published version of 0.4, which format/VERSION has, is laid out as a module, and one of a later version is none`]);
+  assert.deepEqual(current, [`${files}:0: is a package of the format version ${now}: a published version of ${now}, which format/VERSION has, is laid out as a module, and one of a later version is none`]);
   const placeless = realErrorsWith((root) => {
     const view = JSON.parse(fs.readFileSync(path.join(root, server), "utf8"));
     delete view.manifest.languages;
@@ -1413,8 +1415,8 @@ test("task_picture_path is media_path for pictures, with placeholders after a -"
 // vectors, a page and a refusal, which refer to no other schema.
 const PAGE_FROM = (file) => fs.readFileSync(path.join(spec, "format", file), "utf8");
 const pageFixture = () => [
-  ["format/schemas/page.schema.json", null, PAGE_FROM("schemas/page.schema.json").replace("/format/0.4/", "/format/0.1/").replace("/format/0.3/", "/format/0.1/")],
-  ["format/schemas/page-vector.schema.json", null, PAGE_FROM("schemas/page-vector.schema.json").replace("/format/0.4/", "/format/0.1/").replace("/format/0.3/", "/format/0.1/")],
+  ["format/schemas/page.schema.json", null, PAGE_FROM("schemas/page.schema.json").replace(/\/format\/[0-9]+\.[0-9]+\//, "/format/0.1/")],
+  ["format/schemas/page-vector.schema.json", null, PAGE_FROM("schemas/page-vector.schema.json").replace(/\/format\/[0-9]+\.[0-9]+\//, "/format/0.1/")],
   ["format/page.yaml", null, PAGE_FROM("page.yaml")],
   ["format/vectors/pages/times-ten.yaml", null, PAGE_FROM("vectors/pages/times-ten.yaml")],
   ["format/vectors/pages/huge-piece.yaml", null, PAGE_FROM("vectors/pages/huge-piece.yaml")],
@@ -1484,4 +1486,56 @@ test("a worked example on a workbook fills each box of its lines once, and its l
     usePage(null);
   }
   assert.deepEqual([...lessonRuleBreaches(lessonOf(long.map((_, n) => [n + 1, 1]), long))], [], "without page.yaml the page is not checked");
+});
+
+// A fixed set and a course, on spec's real format/.
+test("a fixed set holds a task and no template, and the rule goes unchecked while a file of a part does not pass", () => {
+  const manifest = { selection: "fixed" };
+  assert.deepEqual(fixedSetBreaches({}, []), []);
+  assert.deepEqual(fixedSetBreaches({ selection: "adaptive" }, []), []);
+  assert.deepEqual(fixedSetBreaches(manifest, []).map(({ rule, file }) => [rule, file]), [["module.fixed-set", ""]]);
+  const tasks = [{ file: "tasks/a.yaml", task: {} }, { file: "tasks/b.yaml", task: { template: {} } }];
+  assert.deepEqual(fixedSetBreaches(manifest, tasks).map(({ file }) => file), ["tasks/b.yaml"]);
+  const example = "format/examples/module/valid/fixed-set";
+  const template = "format/vectors/rules/module.fixed-set/template/tasks/missing-factor.yaml";
+  const withTemplate = realErrorsWith((root) => fs.copyFileSync(path.join(root, template), path.join(root, example, "tasks/missing-factor.yaml")));
+  assert.ok(withTemplate.some((error) => error.startsWith(`${example}/tasks/missing-factor.yaml:0: module.fixed-set: is a template`)), withTemplate.join("\n"));
+  const vector = "format/vectors/rules/module.fixed-set/no-tasks";
+  assert.deepEqual(realErrorsOf([[`${vector}/manifest.yaml`, "selection: fixed\n", ""]]), [`${vector}:0: breaks no module.fixed-set`]);
+  // A manifest that its schema refuses leaves the rule unchecked, so only the schema is named.
+  assert.deepEqual(realErrorsOf([[`${vector}/manifest.yaml`, "selection: fixed\n", "selection: fixed\ncolour: red\n"]]), [`${vector}/manifest.yaml:0: does not pass the schema of manifest: unevaluatedProperties at #: must NOT have unevaluated properties`]);
+});
+
+// The examples of a module's page, on spec's real format/.
+test("an example is a task of the module, no template and with no age categories of its own", () => {
+  const tasks = [{ file: "tasks/a.yaml", id: "a", task: {} }, { file: "tasks/b.yaml", id: "b", task: { template: {} } }, { file: "tasks/c.yaml", id: "c", task: { age_categories: ["adult"] } }];
+  assert.deepEqual(exampleBreaches({}, tasks), []);
+  assert.deepEqual(exampleBreaches({ examples: ["a"] }, tasks), []);
+  assert.deepEqual(exampleBreaches({ examples: ["z", "a", "b", "c"] }, tasks).map(({ rule, file }) => [rule, file]), [["module.examples", "manifest.yaml"], ["module.examples", "tasks/b.yaml"], ["module.examples", "tasks/c.yaml"]]);
+  const example = "format/examples/module/valid/with-tasks";
+  const named = realErrorsOf([[`${example}/manifest.yaml`, "examples: [count-the-dots, tables-page]", "examples: [count-the-dots, dots-in-rows]"]]);
+  assert.deepEqual(named, [`${example}/tasks/dots-in-rows.yaml:0: module.examples: is a template, and the page of a module shows every viewer the same example, which no seed picks`]);
+  const vector = "format/vectors/rules/module.examples/unknown-task";
+  assert.deepEqual(realErrorsOf([[`${vector}/manifest.yaml`, "examples: [count-the-dots, missing-factor]", "examples: [count-the-dots]"]]), [`${vector}:0: breaks no module.examples`]);
+});
+
+test("a course: its examples pass its schema and its rule, its vectors break the rule, and it names the version in VERSION", () => {
+  const example = "format/examples/course/valid/olympiad-tasks.yaml";
+  assert.deepEqual(realErrorsOf([[example, "  - grade: 2\n", "  - grade: 1\n"]]), [`${example}:0: breaks course.grades, #/grades/1: grade 1 stands after grade 1, and the grades stand in ascending order, each once`]);
+  assert.deepEqual(realErrorsOf([[example, 'module_format_version: "0.5"', 'module_format_version: "0.4"']]), [`${example}:0: names the format version 0.4: it names 0.5, as format/VERSION has it, or it breaks manifest.format-version`]);
+  const vector = "format/vectors/rules/course.grades/module-twice.yaml";
+  assert.deepEqual(realErrorsOf([[vector, "module: example/early-grades\n  - grade: 2\n    module: example/early-grades", "module: example/early-grades\n  - grade: 2\n    module: example/later-grades"]]), [`${vector}:0: breaks no course.grades`]);
+  assert.deepEqual(realErrorsOf([[vector, "title: A course\n", ""]]), [`${vector}:0: does not pass the schema of course: required at #: must have required property 'title'`]);
+  const rule = "| `course.grades` |";
+  const missing = realErrorsOf([["format/README.md", rule, "| `course.other` |"]]);
+  expectEachOf(missing, [/README\.md:0: format-check checks course\.grades, and the text does not list it/, /README\.md:\d+: format-check does not check course\.other: tools\/format-check\/course\.mjs has to/, /README\.md:\d+: course\.other has no test vectors/, /course\.grades:0: format\/README\.md lists no rule course\.grades/]);
+});
+
+test("the course files of a vector of the index break no rule of a course, and the index holds each as the build gives it", () => {
+  const vector = "format/vectors/indexes/courses-first-release/index.yaml";
+  assert.deepEqual(realErrorsOf([[vector, "      - grade: 2\n        module: example/times-tables\nindex", "      - grade: 1\n        module: example/times-tables\nindex"]]), [`${vector}:0: courses/0: breaks course.grades, #/grades/1: grade 1 stands after grade 1, and the grades stand in ascending order, each once`]);
+  assert.deepEqual(realErrorsOf([[vector, "        release: v0.1.0\n        course:", "        release: v0.2.0\n        course:"]]), [`${vector}:0: index is not the index that the release builds: they differ at #/index/courses/example~1times-course/0.1.0/release`]);
+  assert.deepEqual(realErrorsOf([[vector, "          title: Times tables, step by step", "          title: Times tables"]]), [`${vector}:0: index is not the index that the release builds: they differ at #/index/courses/example~1times-course/0.1.0/course/title`]);
+  const refused = "format/vectors/indexes/course-module-id/index.yaml";
+  assert.deepEqual(realErrorsOf([[refused, "id: example/times-tables", "id: example/times-course"]]), [`${refused}:0: the build breaks no module-index.course-id`]);
 });

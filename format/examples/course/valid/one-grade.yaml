@@ -1,0 +1,12 @@
+# The smallest course: one grade and its module, and evolving left out, so false.
+module_format_version: "0.5"
+id: example/one-grade
+version: "0.1.0"
+title: One grade
+description: A course of a single grade.
+subject: writing
+languages:
+  explanation: pt-BR
+grades:
+  - grade: 7
+    module: example/essays-7

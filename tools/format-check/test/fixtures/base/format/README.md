@@ -43,6 +43,8 @@ A small format for the tests of format-check. It lists its rules in tables, as t
 | `module.media` | A media file MUST stand at a media path and begin with its format's signature. |
 | `module.license` | The folder of a module MUST hold LICENSE, not empty. |
 | `module.plain-text` | LICENSE and NOTICE MUST be UTF-8 with no byte order mark and no carriage return. |
+| `module.fixed-set` | A module whose manifest names the selection fixed MUST hold a task and no template. |
+| `module.examples` | Every example the manifest names MUST be a task of the module, no template, with no age categories of its own. |
 
 ## 11. The manifest
 

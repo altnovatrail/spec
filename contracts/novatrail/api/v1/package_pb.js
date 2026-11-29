@@ -3,10 +3,10 @@
 /* eslint-disable */
 
 // What a package of a module gives by its digest, in the contract between `app` and `api`: the
-// open views of its manifest, skill graph and technique catalog, which go without a token, and
-// whether the image of `api` still gives a package. The files of a package's device part are no
-// method of the contract: they go by HTTP GET, as contracts/README.md has it, with the rules of
-// the whole contract.
+// open views of its manifest, skill graph, technique catalog and example tasks, which go without a
+// token, and whether the image of `api` still gives a package. The files of a package's device
+// part are no method of the contract: they go by HTTP GET, as contracts/README.md has it, with the
+// rules of the whole contract.
 
 import { enumDesc, fileDesc, messageDesc, serviceDesc, tsEnum } from "@bufbuild/protobuf/codegenv2";
 
@@ -14,7 +14,7 @@ import { enumDesc, fileDesc, messageDesc, serviceDesc, tsEnum } from "@bufbuild/
  * Describes the file novatrail/api/v1/package.proto.
  */
 export const file_novatrail_api_v1_package = /*@__PURE__*/
-  fileDesc("Ch5ub3ZhdHJhaWwvYXBpL3YxL3BhY2thZ2UucHJvdG8SEG5vdmF0cmFpbC5hcGkudjEiNwoIT3BlblZpZXcSDAoEanNvbhgBIAEoDBIdChVtb2R1bGVfZm9ybWF0X3ZlcnNpb24YAiABKAkiLAoSR2V0TWFuaWZlc3RSZXF1ZXN0EhYKDnBhY2thZ2VfZGlnZXN0GAEgASgJIkMKE0dldE1hbmlmZXN0UmVzcG9uc2USLAoIbWFuaWZlc3QYASABKAsyGi5ub3ZhdHJhaWwuYXBpLnYxLk9wZW5WaWV3Ii4KFEdldFNraWxsR3JhcGhSZXF1ZXN0EhYKDnBhY2thZ2VfZGlnZXN0GAEgASgJIskBChVHZXRTa2lsbEdyYXBoUmVzcG9uc2USLwoLc2tpbGxfZ3JhcGgYASABKAsyGi5ub3ZhdHJhaWwuYXBpLnYxLk9wZW5WaWV3EkwKC3NraWxsX3RpZXJzGAIgAygLMjcubm92YXRyYWlsLmFwaS52MS5HZXRTa2lsbEdyYXBoUmVzcG9uc2UuU2tpbGxUaWVyc0VudHJ5GjEKD1NraWxsVGllcnNFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAU6AjgBIi4KFEdldFRlY2huaXF1ZXNSZXF1ZXN0EhYKDnBhY2thZ2VfZGlnZXN0GAEgASgJIkcKFUdldFRlY2huaXF1ZXNSZXNwb25zZRIuCgp0ZWNobmlxdWVzGAEgASgLMhoubm92YXRyYWlsLmFwaS52MS5PcGVuVmlldyIwChZHZXRTb2x2aW5nU3RlcHNSZXF1ZXN0EhYKDnBhY2thZ2VfZGlnZXN0GAEgASgJIkwKF0dldFNvbHZpbmdTdGVwc1Jlc3BvbnNlEjEKDXNvbHZpbmdfc3RlcHMYASABKAsyGi5ub3ZhdHJhaWwuYXBpLnYxLk9wZW5WaWV3Ii8KFENoZWNrUGFja2FnZXNSZXF1ZXN0EhcKD3BhY2thZ2VfZGlnZXN0cxgBIAMoCSJJChVDaGVja1BhY2thZ2VzUmVzcG9uc2USMAoIcGFja2FnZXMYASADKAsyHi5ub3ZhdHJhaWwuYXBpLnYxLlBhY2thZ2VDaGVjayJXCgxQYWNrYWdlQ2hlY2sSFgoOcGFja2FnZV9kaWdlc3QYASABKAkSLwoGc3RhdHVzGAIgASgOMh8ubm92YXRyYWlsLmFwaS52MS5QYWNrYWdlU3RhdHVzKoMBCg1QYWNrYWdlU3RhdHVzEh4KGlBBQ0tBR0VfU1RBVFVTX1VOU1BFQ0lGSUVEEAASGAoUUEFDS0FHRV9TVEFUVVNfR0lWRU4QARIcChhQQUNLQUdFX1NUQVRVU19OT1RfR0lWRU4QAhIaChZQQUNLQUdFX1NUQVRVU19VTktOT1dOEAMyjgQKDlBhY2thZ2VTZXJ2aWNlEl8KC0dldE1hbmlmZXN0EiQubm92YXRyYWlsLmFwaS52MS5HZXRNYW5pZmVzdFJlcXVlc3QaJS5ub3ZhdHJhaWwuYXBpLnYxLkdldE1hbmlmZXN0UmVzcG9uc2UiA5ACARJlCg1HZXRTa2lsbEdyYXBoEiYubm92YXRyYWlsLmFwaS52MS5HZXRTa2lsbEdyYXBoUmVxdWVzdBonLm5vdmF0cmFpbC5hcGkudjEuR2V0U2tpbGxHcmFwaFJlc3BvbnNlIgOQAgESZQoNR2V0VGVjaG5pcXVlcxImLm5vdmF0cmFpbC5hcGkudjEuR2V0VGVjaG5pcXVlc1JlcXVlc3QaJy5ub3ZhdHJhaWwuYXBpLnYxLkdldFRlY2huaXF1ZXNSZXNwb25zZSIDkAIBEmsKD0dldFNvbHZpbmdTdGVwcxIoLm5vdmF0cmFpbC5hcGkudjEuR2V0U29sdmluZ1N0ZXBzUmVxdWVzdBopLm5vdmF0cmFpbC5hcGkudjEuR2V0U29sdmluZ1N0ZXBzUmVzcG9uc2UiA5ACARJgCg1DaGVja1BhY2thZ2VzEiYubm92YXRyYWlsLmFwaS52MS5DaGVja1BhY2thZ2VzUmVxdWVzdBonLm5vdmF0cmFpbC5hcGkudjEuQ2hlY2tQYWNrYWdlc1Jlc3BvbnNlQsUBChRjb20ubm92YXRyYWlsLmFwaS52MUIMUGFja2FnZVByb3RvUAFaPWdpdGh1Yi5jb20vYWx0bm92YXRyYWlsL3NwZWMvY29udHJhY3RzL25vdmF0cmFpbC9hcGkvdjE7YXBpdjGiAgNOQViqAhBOb3ZhdHJhaWwuQXBpLlYxygIQTm92YXRyYWlsXEFwaVxWMeICHE5vdmF0cmFpbFxBcGlcVjFcR1BCTWV0YWRhdGHqAhJOb3ZhdHJhaWw6OkFwaTo6VjFiBnByb3RvMw");
+  fileDesc("Ch5ub3ZhdHJhaWwvYXBpL3YxL3BhY2thZ2UucHJvdG8SEG5vdmF0cmFpbC5hcGkudjEiNwoIT3BlblZpZXcSDAoEanNvbhgBIAEoDBIdChVtb2R1bGVfZm9ybWF0X3ZlcnNpb24YAiABKAkiLAoSR2V0TWFuaWZlc3RSZXF1ZXN0EhYKDnBhY2thZ2VfZGlnZXN0GAEgASgJIvwBChNHZXRNYW5pZmVzdFJlc3BvbnNlEiwKCG1hbmlmZXN0GAEgASgLMhoubm92YXRyYWlsLmFwaS52MS5PcGVuVmlldxISCgp0YXNrX2NvdW50GAIgASgFElUKEXNraWxsX3Rhc2tfY291bnRzGAMgAygLMjoubm92YXRyYWlsLmFwaS52MS5HZXRNYW5pZmVzdFJlc3BvbnNlLlNraWxsVGFza0NvdW50c0VudHJ5EhQKDGxlc3Nvbl9jb3VudBgEIAEoBRo2ChRTa2lsbFRhc2tDb3VudHNFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAU6AjgBIi4KFEdldFNraWxsR3JhcGhSZXF1ZXN0EhYKDnBhY2thZ2VfZGlnZXN0GAEgASgJIskBChVHZXRTa2lsbEdyYXBoUmVzcG9uc2USLwoLc2tpbGxfZ3JhcGgYASABKAsyGi5ub3ZhdHJhaWwuYXBpLnYxLk9wZW5WaWV3EkwKC3NraWxsX3RpZXJzGAIgAygLMjcubm92YXRyYWlsLmFwaS52MS5HZXRTa2lsbEdyYXBoUmVzcG9uc2UuU2tpbGxUaWVyc0VudHJ5GjEKD1NraWxsVGllcnNFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAU6AjgBIi4KFEdldFRlY2huaXF1ZXNSZXF1ZXN0EhYKDnBhY2thZ2VfZGlnZXN0GAEgASgJIkcKFUdldFRlY2huaXF1ZXNSZXNwb25zZRIuCgp0ZWNobmlxdWVzGAEgASgLMhoubm92YXRyYWlsLmFwaS52MS5PcGVuVmlldyIsChJHZXRFeGFtcGxlc1JlcXVlc3QSFgoOcGFja2FnZV9kaWdlc3QYASABKAkiQgoTR2V0RXhhbXBsZXNSZXNwb25zZRIrCghleGFtcGxlcxgBIAMoCzIZLm5vdmF0cmFpbC5hcGkudjEuRXhhbXBsZSJrCgdFeGFtcGxlEigKBHRhc2sYASABKAsyGi5ub3ZhdHJhaWwuYXBpLnYxLk9wZW5WaWV3Eg8KB2JhbmRfaWQYAiABKAkSEgoKZGlmZmljdWx0eRgDIAEoBRIRCglza2lsbF9pZHMYBCADKAkiMAoWR2V0U29sdmluZ1N0ZXBzUmVxdWVzdBIWCg5wYWNrYWdlX2RpZ2VzdBgBIAEoCSJMChdHZXRTb2x2aW5nU3RlcHNSZXNwb25zZRIxCg1zb2x2aW5nX3N0ZXBzGAEgASgLMhoubm92YXRyYWlsLmFwaS52MS5PcGVuVmlldyIvChRDaGVja1BhY2thZ2VzUmVxdWVzdBIXCg9wYWNrYWdlX2RpZ2VzdHMYASADKAkiSQoVQ2hlY2tQYWNrYWdlc1Jlc3BvbnNlEjAKCHBhY2thZ2VzGAEgAygLMh4ubm92YXRyYWlsLmFwaS52MS5QYWNrYWdlQ2hlY2siVwoMUGFja2FnZUNoZWNrEhYKDnBhY2thZ2VfZGlnZXN0GAEgASgJEi8KBnN0YXR1cxgCIAEoDjIfLm5vdmF0cmFpbC5hcGkudjEuUGFja2FnZVN0YXR1cyqDAQoNUGFja2FnZVN0YXR1cxIeChpQQUNLQUdFX1NUQVRVU19VTlNQRUNJRklFRBAAEhgKFFBBQ0tBR0VfU1RBVFVTX0dJVkVOEAESHAoYUEFDS0FHRV9TVEFUVVNfTk9UX0dJVkVOEAISGgoWUEFDS0FHRV9TVEFUVVNfVU5LTk9XThADMu8ECg5QYWNrYWdlU2VydmljZRJfCgtHZXRNYW5pZmVzdBIkLm5vdmF0cmFpbC5hcGkudjEuR2V0TWFuaWZlc3RSZXF1ZXN0GiUubm92YXRyYWlsLmFwaS52MS5HZXRNYW5pZmVzdFJlc3BvbnNlIgOQAgESZQoNR2V0U2tpbGxHcmFwaBImLm5vdmF0cmFpbC5hcGkudjEuR2V0U2tpbGxHcmFwaFJlcXVlc3QaJy5ub3ZhdHJhaWwuYXBpLnYxLkdldFNraWxsR3JhcGhSZXNwb25zZSIDkAIBEmUKDUdldFRlY2huaXF1ZXMSJi5ub3ZhdHJhaWwuYXBpLnYxLkdldFRlY2huaXF1ZXNSZXF1ZXN0Gicubm92YXRyYWlsLmFwaS52MS5HZXRUZWNobmlxdWVzUmVzcG9uc2UiA5ACARJfCgtHZXRFeGFtcGxlcxIkLm5vdmF0cmFpbC5hcGkudjEuR2V0RXhhbXBsZXNSZXF1ZXN0GiUubm92YXRyYWlsLmFwaS52MS5HZXRFeGFtcGxlc1Jlc3BvbnNlIgOQAgESawoPR2V0U29sdmluZ1N0ZXBzEigubm92YXRyYWlsLmFwaS52MS5HZXRTb2x2aW5nU3RlcHNSZXF1ZXN0Gikubm92YXRyYWlsLmFwaS52MS5HZXRTb2x2aW5nU3RlcHNSZXNwb25zZSIDkAIBEmAKDUNoZWNrUGFja2FnZXMSJi5ub3ZhdHJhaWwuYXBpLnYxLkNoZWNrUGFja2FnZXNSZXF1ZXN0Gicubm92YXRyYWlsLmFwaS52MS5DaGVja1BhY2thZ2VzUmVzcG9uc2VCxQEKFGNvbS5ub3ZhdHJhaWwuYXBpLnYxQgxQYWNrYWdlUHJvdG9QAVo9Z2l0aHViLmNvbS9hbHRub3ZhdHJhaWwvc3BlYy9jb250cmFjdHMvbm92YXRyYWlsL2FwaS92MTthcGl2MaICA05BWKoCEE5vdmF0cmFpbC5BcGkuVjHKAhBOb3ZhdHJhaWxcQXBpXFYx4gIcTm92YXRyYWlsXEFwaVxWMVxHUEJNZXRhZGF0YeoCEk5vdmF0cmFpbDo6QXBpOjpWMWIGcHJvdG8z");
 
 /**
  * Describes the message novatrail.api.v1.OpenView.
@@ -66,39 +66,60 @@ export const GetTechniquesResponseSchema = /*@__PURE__*/
   messageDesc(file_novatrail_api_v1_package, 6);
 
 /**
+ * Describes the message novatrail.api.v1.GetExamplesRequest.
+ * Use `create(GetExamplesRequestSchema)` to create a new message.
+ */
+export const GetExamplesRequestSchema = /*@__PURE__*/
+  messageDesc(file_novatrail_api_v1_package, 7);
+
+/**
+ * Describes the message novatrail.api.v1.GetExamplesResponse.
+ * Use `create(GetExamplesResponseSchema)` to create a new message.
+ */
+export const GetExamplesResponseSchema = /*@__PURE__*/
+  messageDesc(file_novatrail_api_v1_package, 8);
+
+/**
+ * Describes the message novatrail.api.v1.Example.
+ * Use `create(ExampleSchema)` to create a new message.
+ */
+export const ExampleSchema = /*@__PURE__*/
+  messageDesc(file_novatrail_api_v1_package, 9);
+
+/**
  * Describes the message novatrail.api.v1.GetSolvingStepsRequest.
  * Use `create(GetSolvingStepsRequestSchema)` to create a new message.
  */
 export const GetSolvingStepsRequestSchema = /*@__PURE__*/
-  messageDesc(file_novatrail_api_v1_package, 7);
+  messageDesc(file_novatrail_api_v1_package, 10);
 
 /**
  * Describes the message novatrail.api.v1.GetSolvingStepsResponse.
  * Use `create(GetSolvingStepsResponseSchema)` to create a new message.
  */
 export const GetSolvingStepsResponseSchema = /*@__PURE__*/
-  messageDesc(file_novatrail_api_v1_package, 8);
+  messageDesc(file_novatrail_api_v1_package, 11);
 
 /**
  * Describes the message novatrail.api.v1.CheckPackagesRequest.
  * Use `create(CheckPackagesRequestSchema)` to create a new message.
  */
 export const CheckPackagesRequestSchema = /*@__PURE__*/
-  messageDesc(file_novatrail_api_v1_package, 9);
+  messageDesc(file_novatrail_api_v1_package, 12);
 
 /**
  * Describes the message novatrail.api.v1.CheckPackagesResponse.
  * Use `create(CheckPackagesResponseSchema)` to create a new message.
  */
 export const CheckPackagesResponseSchema = /*@__PURE__*/
-  messageDesc(file_novatrail_api_v1_package, 10);
+  messageDesc(file_novatrail_api_v1_package, 13);
 
 /**
  * Describes the message novatrail.api.v1.PackageCheck.
  * Use `create(PackageCheckSchema)` to create a new message.
  */
 export const PackageCheckSchema = /*@__PURE__*/
-  messageDesc(file_novatrail_api_v1_package, 11);
+  messageDesc(file_novatrail_api_v1_package, 14);
 
 /**
  * Describes the enum novatrail.api.v1.PackageStatus.

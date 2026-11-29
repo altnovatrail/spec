@@ -15,6 +15,7 @@ import { byCodeUnits, isMain } from "../shared.mjs";
 import { INDEX_FILE, INDEX_MODULES, LESSON_LEAKS, PACKAGE_FILE, PACKAGE_MODULE, VERSION_FILE, VERSION_MODULE, VERSION_PUBLISHED, checkExample, checkIndexVector, checkVersionVector, checkLeakVector, checkModuleCase, checkOpenView, checkPackageVector, checkRandomVector, checkTemplateVector, checkTierVector, checkPageFile, checkPageVector, DIGEST_FILE, checkVector, checkVerdictVector, compareOwnRules, isRuleId, partOf, readText } from "./cases.mjs";
 import { hasPage, usePage } from "./page.mjs";
 import { INDEX_PART } from "./index.mjs";
+import { COURSE_PART } from "./course.mjs";
 import { listFolder, readLayout } from "./module.mjs";
 import { checkConventions, compileSchemas, fragmentOf, isKebabCase, isSchemaName, readSchema } from "./schemas.mjs";
 import { FEEDBACK_KINDS, VERDICT_KINDS } from "./verdicts.mjs";
@@ -169,7 +170,7 @@ function readFormatText(root, schemas, report) {
     return { rules: null, layout: null };
   }
   const text = readText(fs.readFileSync(path.join(root, README), "utf8"));
-  for (const { line, message } of [...text.problems, ...compareOwnRules(text.rules, schemas.has(INDEX_PART), schemas.has(VERSION_VECTOR))]) report(README, line, message);
+  for (const { line, message } of [...text.problems, ...compareOwnRules(text.rules, schemas.has(INDEX_PART), schemas.has(VERSION_VECTOR), schemas.has(COURSE_PART))]) report(README, line, message);
   if (!text.layoutRows) return { rules: text.rules, layout: null };
   const { layout, problems } = readLayout(text.layoutRows);
   for (const { line, message } of problems) report(README, line, message);

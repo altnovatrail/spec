@@ -1,0 +1,27 @@
+# Two course files of one release with the same ID and version, which differ in their title: a
+# version of a course has one value.
+release: v0.1.0
+courses:
+  - module_format_version: "0.5"
+    id: example/times-course
+    version: "0.1.0"
+    title: Times tables, step by step
+    description: The smallest module first, then the times tables.
+    subject: mathematics
+    languages:
+      explanation: en
+    grades:
+      - grade: 1
+        module: example/smallest
+  - module_format_version: "0.5"
+    id: example/times-course
+    version: "0.1.0"
+    title: Times tables
+    description: The smallest module first, then the times tables.
+    subject: mathematics
+    languages:
+      explanation: en
+    grades:
+      - grade: 1
+        module: example/smallest
+refusal: module-index.one-course

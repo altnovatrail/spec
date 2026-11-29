@@ -1,10 +1,10 @@
 syntax = "proto3";
 
 // What a package of a module gives by its digest, in the contract between `app` and `api`: the
-// open views of its manifest, skill graph and technique catalog, which go without a token, and
-// whether the image of `api` still gives a package. The files of a package's device part are no
-// method of the contract: they go by HTTP GET, as contracts/README.md has it, with the rules of
-// the whole contract.
+// open views of its manifest, skill graph, technique catalog and example tasks, which go without a
+// token, and whether the image of `api` still gives a package. The files of a package's device
+// part are no method of the contract: they go by HTTP GET, as contracts/README.md has it, with the
+// rules of the whole contract.
 package novatrail.api.v1;
 
 // What a package of a module gives by its digest. The open views go without a token and
@@ -17,9 +17,10 @@ package novatrail.api.v1;
 // `CheckPackages` carries the token of the sign-in service and may get the refusals of every
 // request with a token, which the comment of `AccountService` names.
 service PackageService {
-  // The open view of the manifest of a package: `app` caches it by the digest, gives it to the
-  // canvas with each task of the package, and reads in it the title and the explanation language of
-  // a module before its first attempt.
+  // The open view of the manifest of a package, with how many tasks the package holds: `app`
+  // caches it by the digest, gives it to the canvas with each task of the package, and reads in it
+  // the title and the explanation language of a module before its first attempt, and the page of
+  // the module.
   rpc GetManifest(GetManifestRequest) returns (GetManifestResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
   }
@@ -30,6 +31,13 @@ service PackageService {
   }
   // The open view of the technique catalog of a package: the techniques whose IDs a hint gives.
   rpc GetTechniques(GetTechniquesRequest) returns (GetTechniquesResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+  // The example tasks of a package, which its manifest names in `examples`, as the page of the
+  // module shows them: each by its open view, with its band, its difficulty and its primary skills,
+  // which the manifest opens for an example alone. An example is no attempt: `api` records nothing,
+  // and the request has no ID of a profile, so every viewer gets the same examples.
+  rpc GetExamples(GetExamplesRequest) returns (GetExamplesResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
   }
   // No longer used: no screen leads the solving steps. `app` asks none, and `api` no longer holds
@@ -62,10 +70,21 @@ message GetManifestRequest {
   string package_digest = 1;
 }
 
-// The open view of a manifest.
+// The open view of a manifest, with how many tasks and lessons the package holds.
 message GetManifestResponse {
   // The open view of the package's manifest.
   OpenView manifest = 1;
+  // How many tasks the package holds: each task of the module counts once, a template too, whatever
+  // the number of its instances and the age categories it suits.
+  int32 task_count = 2;
+  // How many tasks of the package train each skill of its skill graph, by the skill's local ID: a
+  // task counts once for each skill that is a primary skill of one of its items — the item's own
+  // skills, or the task's for an item that names none. A skill that no task trains is no key.
+  map<string, int32> skill_task_counts = 3;
+  // How many lessons the package holds: each lesson of the module counts once, whatever the age
+  // categories it suits, so the count is the same for every viewer and may be more than the lessons a
+  // learner gets. 0: the module has no lessons.
+  int32 lesson_count = 4;
 }
 
 // A request for the open view of a skill graph.
@@ -94,6 +113,34 @@ message GetTechniquesRequest {
 message GetTechniquesResponse {
   // The open view of the package's technique catalog: absent when the module has none.
   OpenView techniques = 1;
+}
+
+// A request for the example tasks of a package.
+message GetExamplesRequest {
+  // The package digest.
+  string package_digest = 1;
+}
+
+// The example tasks of a package.
+message GetExamplesResponse {
+  // Each example, in the order of the manifest's `examples`: none when the manifest names none.
+  repeated Example examples = 1;
+}
+
+// An example task of a module, as the page of the module shows it: neither an attempt nor a task of
+// one.
+message Example {
+  // The open view of the task: the same as an attempt of it gets, with no seed, since an example is
+  // no template.
+  OpenView task = 1;
+  // The ID of the task's band, one of the manifest's `bands`.
+  string band_id = 2;
+  // How hard the task is within its band, from 1 to 5.
+  int32 difficulty = 3;
+  // The local IDs of the primary skills of the task's items — an item's own skills, or the task's
+  // for an item that names none —, in the order of the items and of their lists, each once: their
+  // titles are the skill graph's.
+  repeated string skill_ids = 4;
 }
 
 // A request for the open view of solving steps: no longer used, as `GetSolvingSteps`.

@@ -20,7 +20,7 @@ import { DOCKER, git as runGit } from "../shared.mjs";
 import { ensureRunning, findContainer, placeOf, REPOSITORY, runDocker } from "./containers.mjs";
 import { ORGANIZATION } from "./devcontainers.mjs";
 import { GIT_ENV } from "./runs.mjs";
-import { EPIC, EPICS, PORTS, readConfig, readPid, readState, SERVERS, STAND, stamp, stopServer } from "./stand.mjs";
+import { EPIC, EPICS, JOBS, PORTS, readConfig, readPid, readState, SERVERS, STAND, stamp, stopServer } from "./stand.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 
@@ -42,12 +42,13 @@ const SOURCE_OF = Object.fromEntries(Object.entries(SOURCES).flatMap(([repo, nam
 export const BROWSER_TESTS = { app: ["scripts/site.test.ts", "scripts/page.test.ts"] };
 const INSTALL_MS = 30 * 60_000;
 const TEST_MS = 60 * 60_000;
-// How long serve waits for the stand: canvas's build and the probe, each up to stand.mjs's 15
-// minutes, and five more. Then it stops the stand.
-const SERVE_MS = 35 * 60_000;
-// How long stop waits for the stand's process to stop its servers, each up to 30 seconds after
-// SIGINT and 10 after SIGKILL, before it kills the process and stops what is left itself.
-const STAND_WAIT_S = 4 * 40 + 10;
+// How long serve waits for the stand: canvas's build, the modules' and the probe, each up to
+// stand.mjs's 15 minutes, and five more. Then it stops the stand.
+const SERVE_MS = 50 * 60_000;
+// How long stop waits for the stand's process to stop its servers and the job of the modules that
+// runs, each up to 30 seconds after SIGINT and 10 after SIGKILL, before it kills the process and
+// stops what is left itself.
+const STAND_WAIT_S = 5 * 40 + 10;
 
 // ci-lint's check of the pin of spec, by the last line it prints when it fails: its last step, so
 // that every step before it passed.
@@ -586,8 +587,8 @@ export async function serve({ named = null, ai = false, limit = null, mockup = f
   }
 }
 
-// Ends the stand: SIGTERM to its process, which stops its servers; then whatever servers a stand
-// that died left, by their pid's files.
+// Ends the stand: SIGTERM to its process, which stops its servers; then whatever servers and jobs
+// a stand that died left, by their pid's files.
 export async function stop(named, deps) {
   const { epic, dir } = epicOf(deps, named);
   const stand = path.join(dir, STAND);
@@ -601,7 +602,7 @@ export async function stop(named, deps) {
   }
   fs.rmSync(path.join(stand, "stand.pid"), { force: true });
   const left = [];
-  for (const [name, repo] of Object.entries(SERVERS)) {
+  for (const [name, repo] of Object.entries({ ...SERVERS, ...JOBS })) {
     const pidFile = path.join(stand, `${name}.pid`);
     const server = readPid(pidFile);
     if (!server) continue;

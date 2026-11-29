@@ -227,6 +227,9 @@ function compareManifests(before, after, change) {
   }
   const height = (manifest) => manifest.canvas?.digit_height ?? 24;
   if (height(before) !== height(after)) change("#/manifest/canvas/digit_height", "minor", "the height of a digit on a crop changes");
+  // Whether the engine chooses the tasks or the module is a fixed set: the work is evidence of other things.
+  const selection = (manifest) => manifest.selection ?? "adaptive";
+  if (selection(before) !== selection(after)) change("#/manifest/selection", "major", "the selection of the tasks changes");
 }
 
 // Entries of a kind by local ID: one removed is a major change, and one added a minor one.

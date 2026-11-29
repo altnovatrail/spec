@@ -1,0 +1,116 @@
+# The next release: the file of the course 0.1.0, the same course again, keeps its entry, its
+# release among it, and the new version 0.2.0, which evolves, gets an entry that names this
+# release. The modules are built again from the same files and keep their entries.
+previous:
+  module_format_version: "0.5"
+  modules:
+    example/smallest:
+      "0.1.0":
+        module_format_version: "0.5"
+        package_digest: sha256:28581e71cc12f143f27b24baef6f3ad32f36bf2c33f9ce7982ae6f584fb246de
+        release: v0.1.0
+    example/times-tables:
+      "0.1.0":
+        module_format_version: "0.5"
+        package_digest: sha256:ef37b060631cd0400de3f98cd5aa36f872241906e50712e690f9d79078418c49
+        release: v0.1.0
+        teaches: [core.division-with-remainder, core.multiplication-table]
+  courses:
+    example/times-course:
+      "0.1.0":
+        module_format_version: "0.5"
+        release: v0.1.0
+        course:
+          module_format_version: "0.5"
+          id: example/times-course
+          version: "0.1.0"
+          title: Times tables, step by step
+          description: The smallest module first, then the times tables.
+          subject: mathematics
+          languages:
+            explanation: en
+          grades:
+            - grade: 1
+              module: example/smallest
+            - grade: 2
+              module: example/times-tables
+release: v0.2.0
+courses:
+  - module_format_version: "0.5"
+    id: example/times-course
+    version: "0.1.0"
+    title: Times tables, step by step
+    description: The smallest module first, then the times tables.
+    subject: mathematics
+    languages:
+      explanation: en
+    grades:
+      - grade: 1
+        module: example/smallest
+      - grade: 2
+        module: example/times-tables
+  - module_format_version: "0.5"
+    id: example/times-course
+    version: "0.2.0"
+    title: Times tables, step by step
+    description: The smallest module first, then the times tables, with new tasks in each version.
+    subject: mathematics
+    languages:
+      explanation: en
+    evolving: true
+    grades:
+      - grade: 1
+        module: example/smallest
+      - grade: 2
+        module: example/times-tables
+index:
+  module_format_version: "0.5"
+  modules:
+    example/smallest:
+      "0.1.0":
+        module_format_version: "0.5"
+        package_digest: sha256:28581e71cc12f143f27b24baef6f3ad32f36bf2c33f9ce7982ae6f584fb246de
+        release: v0.1.0
+    example/times-tables:
+      "0.1.0":
+        module_format_version: "0.5"
+        package_digest: sha256:ef37b060631cd0400de3f98cd5aa36f872241906e50712e690f9d79078418c49
+        release: v0.1.0
+        teaches: [core.division-with-remainder, core.multiplication-table]
+  courses:
+    example/times-course:
+      "0.1.0":
+        module_format_version: "0.5"
+        release: v0.1.0
+        course:
+          module_format_version: "0.5"
+          id: example/times-course
+          version: "0.1.0"
+          title: Times tables, step by step
+          description: The smallest module first, then the times tables.
+          subject: mathematics
+          languages:
+            explanation: en
+          grades:
+            - grade: 1
+              module: example/smallest
+            - grade: 2
+              module: example/times-tables
+      "0.2.0":
+        module_format_version: "0.5"
+        release: v0.2.0
+        course:
+          module_format_version: "0.5"
+          id: example/times-course
+          version: "0.2.0"
+          title: Times tables, step by step
+          description: The smallest module first, then the times tables, with new tasks in each version.
+          subject: mathematics
+          languages:
+            explanation: en
+          evolving: true
+          grades:
+            - grade: 1
+              module: example/smallest
+            - grade: 2
+              module: example/times-tables

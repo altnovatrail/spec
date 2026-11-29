@@ -25,6 +25,23 @@
       "type": "string",
       "description": "What the module is called.",
       "x-open": true
+    },
+    "selection": {
+      "enum": [
+        "adaptive",
+        "fixed"
+      ],
+      "description": "How the platform gives the module's tasks.",
+      "x-open": true
+    },
+    "examples": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "description": "The example tasks of the module, by local ID.",
+      "x-open": true
     }
   },
   "required": [

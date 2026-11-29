@@ -1,12 +1,12 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/spec/export/6/paper.schema.json",
+  "$id": "https://altnovatrail.github.io/spec/export/7/paper.schema.json",
   "title": "Page from paper",
   "description": "A page from the learner's paper that the device holds, paper/<profile id>/<page id>.json, which app writes beside api.zip: the photo of the page, its task frames, and each picked task's crop and work. The server keeps none of it.",
   "type": "object",
   "properties": {
     "format": {
-      "const": 6,
+      "const": 7,
       "description": "The version of the part, the integer in export/VERSION."
     },
     "profile_id": {
@@ -98,7 +98,7 @@
           "description": "The history of writing as the canvas gave it, the strokes of the sheet and of the tracing paper: write/erase/cut/clear/tutor/undo events with t, a cut with the pieces it left, a tutor event — the tutor's act in grown-up mode — with the strokes it wrote and the IDs it took off; strokes with id, kind, style and points x, y, t, p; on a stroke or a tutor event of the tracing paper, on \"tracing\"."
         },
         "tracing": {
-          "description": "Where the tracing paper lay at the end, whether it was hidden and its scale, as the canvas gave it: at [x, y], hidden and scale, absent meaning 1."
+          "description": "Where the tracing paper lay at the end, whether it was hidden or opaque and its scale, as the canvas gave it: at [x, y], hidden, scale, absent meaning 1, and opaque, absent meaning false."
         },
         "submissions": {
           "type": "array",

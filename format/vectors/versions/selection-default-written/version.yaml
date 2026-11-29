@@ -1,0 +1,4 @@
+# The selection adaptive written out, where 0.1.0 left it out: the same selection, as a default
+# written out is.
+# The new version is 0.1.1, and the published one is 0.1.0.
+version_part: patch

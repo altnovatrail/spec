@@ -591,17 +591,24 @@ type ConnectedModule struct {
 	// digest there is no manifest to name the module by: `app` names it by the title of a manifest
 	// it keeps of an earlier version, or else by its ID.
 	PackageDigest string `protobuf:"bytes,3,opt,name=package_digest,json=packageDigest,proto3" json:"package_digest,omitempty"`
-	// The module is a page of tasks from paper: `app` opens its tasks on the sheet of a task from
-	// paper all at once, by `PaperService.BeginPaperAttempts` with its ID, each judged by a model as
-	// a task from paper is and none evidence of the learner model; the engine chooses none of them.
-	// Every other module is solved on the same sheet one task at a time, which
-	// `LearningService.ChooseNext` chooses and `BeginAttempt` begins, its verdict the program's by
-	// its key. `api` names such modules; none is a field of the module format.
+	// The module is a page of tasks from paper: its current version is a fixed set, `selection:
+	// fixed` of its manifest. `app` opens its tasks on the sheet of a task from paper all at once,
+	// by `PaperService.BeginPaperAttempts` with its ID, each judged by a model as a task from paper
+	// is and none evidence of the learner model; the engine chooses none of them. Every other module
+	// is solved on the same sheet one task at a time, which `LearningService.ChooseNext` chooses and
+	// `BeginAttempt` begins, its verdict the program's by its key. False for a module with no
+	// current version.
 	OnSheet bool `protobuf:"varint,4,opt,name=on_sheet,json=onSheet,proto3" json:"on_sheet,omitempty"`
 	// The task skill: the full ID of the skill the learner chose for the module's tasks, empty while
 	// the tutor chooses. A skill the graph of the current version no longer has is empty here, and
 	// the tutor chooses.
-	TaskSkill     string `protobuf:"bytes,5,opt,name=task_skill,json=taskSkill,proto3" json:"task_skill,omitempty"`
+	TaskSkill string `protobuf:"bytes,5,opt,name=task_skill,json=taskSkill,proto3" json:"task_skill,omitempty"`
+	// For a module on the sheet, one for each task its page holds for the learner now, in the order
+	// of the page, as `PaperService.BeginPaperAttempts` with its ID would begin them: whether the
+	// learner has solved the task, an attempt of it closed correct, on any version. Their number is
+	// the number of the page's tasks, which Home names before the page is begun. Empty for every
+	// other module and for one with no current version.
+	SheetSolved   []bool `protobuf:"varint,6,rep,packed,name=sheet_solved,json=sheetSolved,proto3" json:"sheet_solved,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -671,6 +678,271 @@ func (x *ConnectedModule) GetTaskSkill() string {
 	return ""
 }
 
+func (x *ConnectedModule) GetSheetSolved() []bool {
+	if x != nil {
+		return x.SheetSolved
+	}
+	return nil
+}
+
+// A request for the courses of the catalog.
+type ListCoursesRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The profile.
+	ProfileId     string `protobuf:"bytes,1,opt,name=profile_id,json=profileId,proto3" json:"profile_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListCoursesRequest) Reset() {
+	*x = ListCoursesRequest{}
+	mi := &file_novatrail_api_v1_module_proto_msgTypes[12]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListCoursesRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListCoursesRequest) ProtoMessage() {}
+
+func (x *ListCoursesRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_novatrail_api_v1_module_proto_msgTypes[12]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListCoursesRequest.ProtoReflect.Descriptor instead.
+func (*ListCoursesRequest) Descriptor() ([]byte, []int) {
+	return file_novatrail_api_v1_module_proto_rawDescGZIP(), []int{12}
+}
+
+func (x *ListCoursesRequest) GetProfileId() string {
+	if x != nil {
+		return x.ProfileId
+	}
+	return ""
+}
+
+// The courses of the catalog of a profile.
+type ListCoursesResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The courses, in the order of their IDs' UTF-16 code units.
+	Courses       []*Course `protobuf:"bytes,1,rep,name=courses,proto3" json:"courses,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListCoursesResponse) Reset() {
+	*x = ListCoursesResponse{}
+	mi := &file_novatrail_api_v1_module_proto_msgTypes[13]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListCoursesResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListCoursesResponse) ProtoMessage() {}
+
+func (x *ListCoursesResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_novatrail_api_v1_module_proto_msgTypes[13]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListCoursesResponse.ProtoReflect.Descriptor instead.
+func (*ListCoursesResponse) Descriptor() ([]byte, []int) {
+	return file_novatrail_api_v1_module_proto_rawDescGZIP(), []int{13}
+}
+
+func (x *ListCoursesResponse) GetCourses() []*Course {
+	if x != nil {
+		return x.Courses
+	}
+	return nil
+}
+
+// A course: modules joined one for each school grade, by the current version of the course in the
+// pinned index. Its texts are in its explanation language, as a module's are in its own.
+type Course struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The course's ID, as its file writes it: "novatrail/olympiad-tasks". No module has it.
+	CourseId string `protobuf:"bytes,1,opt,name=course_id,json=courseId,proto3" json:"course_id,omitempty"`
+	// The version of the course, X.Y.Z.
+	Version string `protobuf:"bytes,2,opt,name=version,proto3" json:"version,omitempty"`
+	// The title of the course.
+	Title string `protobuf:"bytes,3,opt,name=title,proto3" json:"title,omitempty"`
+	// What the course is, a paragraph for the catalog.
+	Description string `protobuf:"bytes,4,opt,name=description,proto3" json:"description,omitempty"`
+	// The subject's code, as a manifest writes it: "mathematics".
+	Subject string `protobuf:"bytes,5,opt,name=subject,proto3" json:"subject,omitempty"`
+	// The course's explanation language, a BCP 47 tag: "en".
+	Language string `protobuf:"bytes,6,opt,name=language,proto3" json:"language,omitempty"`
+	// The course is evolving: its authors let AI write its tasks and improve the course between
+	// versions from how learners solve it. `app` marks such a course.
+	Evolving bool `protobuf:"varint,7,opt,name=evolving,proto3" json:"evolving,omitempty"`
+	// The grades of the course whose module is in the catalog of the profile, from the lowest.
+	Grades        []*CourseGrade `protobuf:"bytes,8,rep,name=grades,proto3" json:"grades,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Course) Reset() {
+	*x = Course{}
+	mi := &file_novatrail_api_v1_module_proto_msgTypes[14]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Course) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Course) ProtoMessage() {}
+
+func (x *Course) ProtoReflect() protoreflect.Message {
+	mi := &file_novatrail_api_v1_module_proto_msgTypes[14]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Course.ProtoReflect.Descriptor instead.
+func (*Course) Descriptor() ([]byte, []int) {
+	return file_novatrail_api_v1_module_proto_rawDescGZIP(), []int{14}
+}
+
+func (x *Course) GetCourseId() string {
+	if x != nil {
+		return x.CourseId
+	}
+	return ""
+}
+
+func (x *Course) GetVersion() string {
+	if x != nil {
+		return x.Version
+	}
+	return ""
+}
+
+func (x *Course) GetTitle() string {
+	if x != nil {
+		return x.Title
+	}
+	return ""
+}
+
+func (x *Course) GetDescription() string {
+	if x != nil {
+		return x.Description
+	}
+	return ""
+}
+
+func (x *Course) GetSubject() string {
+	if x != nil {
+		return x.Subject
+	}
+	return ""
+}
+
+func (x *Course) GetLanguage() string {
+	if x != nil {
+		return x.Language
+	}
+	return ""
+}
+
+func (x *Course) GetEvolving() bool {
+	if x != nil {
+		return x.Evolving
+	}
+	return false
+}
+
+func (x *Course) GetGrades() []*CourseGrade {
+	if x != nil {
+		return x.Grades
+	}
+	return nil
+}
+
+// A grade of a course and its module.
+type CourseGrade struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The school grade, from 1 to 12.
+	Grade int32 `protobuf:"varint,1,opt,name=grade,proto3" json:"grade,omitempty"`
+	// The ID of the grade's module: "novatrail/olympiad-tasks-3".
+	ModuleId      string `protobuf:"bytes,2,opt,name=module_id,json=moduleId,proto3" json:"module_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CourseGrade) Reset() {
+	*x = CourseGrade{}
+	mi := &file_novatrail_api_v1_module_proto_msgTypes[15]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CourseGrade) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CourseGrade) ProtoMessage() {}
+
+func (x *CourseGrade) ProtoReflect() protoreflect.Message {
+	mi := &file_novatrail_api_v1_module_proto_msgTypes[15]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CourseGrade.ProtoReflect.Descriptor instead.
+func (*CourseGrade) Descriptor() ([]byte, []int) {
+	return file_novatrail_api_v1_module_proto_rawDescGZIP(), []int{15}
+}
+
+func (x *CourseGrade) GetGrade() int32 {
+	if x != nil {
+		return x.Grade
+	}
+	return 0
+}
+
+func (x *CourseGrade) GetModuleId() string {
+	if x != nil {
+		return x.ModuleId
+	}
+	return ""
+}
+
 var File_novatrail_api_v1_module_proto protoreflect.FileDescriptor
 
 const file_novatrail_api_v1_module_proto_rawDesc = "" +
@@ -707,20 +979,39 @@ const file_novatrail_api_v1_module_proto_rawDesc = "" +
 	"\tmodule_id\x18\x02 \x01(\tR\bmoduleId\x12\x14\n" +
 	"\x05skill\x18\x03 \x01(\tR\x05skill\"S\n" +
 	"\x14SetTaskSkillResponse\x12;\n" +
-	"\amodules\x18\x01 \x03(\v2!.novatrail.api.v1.ConnectedModuleR\amodules\"\xce\x01\n" +
+	"\amodules\x18\x01 \x03(\v2!.novatrail.api.v1.ConnectedModuleR\amodules\"\xf1\x01\n" +
 	"\x0fConnectedModule\x12\x1b\n" +
 	"\tmodule_id\x18\x01 \x01(\tR\bmoduleId\x12=\n" +
 	"\fconnected_at\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\vconnectedAt\x12%\n" +
 	"\x0epackage_digest\x18\x03 \x01(\tR\rpackageDigest\x12\x19\n" +
 	"\bon_sheet\x18\x04 \x01(\bR\aonSheet\x12\x1d\n" +
 	"\n" +
-	"task_skill\x18\x05 \x01(\tR\ttaskSkill2\x8e\x04\n" +
+	"task_skill\x18\x05 \x01(\tR\ttaskSkill\x12!\n" +
+	"\fsheet_solved\x18\x06 \x03(\bR\vsheetSolved\"3\n" +
+	"\x12ListCoursesRequest\x12\x1d\n" +
+	"\n" +
+	"profile_id\x18\x01 \x01(\tR\tprofileId\"I\n" +
+	"\x13ListCoursesResponse\x122\n" +
+	"\acourses\x18\x01 \x03(\v2\x18.novatrail.api.v1.CourseR\acourses\"\x80\x02\n" +
+	"\x06Course\x12\x1b\n" +
+	"\tcourse_id\x18\x01 \x01(\tR\bcourseId\x12\x18\n" +
+	"\aversion\x18\x02 \x01(\tR\aversion\x12\x14\n" +
+	"\x05title\x18\x03 \x01(\tR\x05title\x12 \n" +
+	"\vdescription\x18\x04 \x01(\tR\vdescription\x12\x18\n" +
+	"\asubject\x18\x05 \x01(\tR\asubject\x12\x1a\n" +
+	"\blanguage\x18\x06 \x01(\tR\blanguage\x12\x1a\n" +
+	"\bevolving\x18\a \x01(\bR\bevolving\x125\n" +
+	"\x06grades\x18\b \x03(\v2\x1d.novatrail.api.v1.CourseGradeR\x06grades\"@\n" +
+	"\vCourseGrade\x12\x14\n" +
+	"\x05grade\x18\x01 \x01(\x05R\x05grade\x12\x1b\n" +
+	"\tmodule_id\x18\x02 \x01(\tR\bmoduleId2\xea\x04\n" +
 	"\rModuleService\x12Z\n" +
 	"\vListCatalog\x12$.novatrail.api.v1.ListCatalogRequest\x1a%.novatrail.api.v1.ListCatalogResponse\x12`\n" +
 	"\rConnectModule\x12&.novatrail.api.v1.ConnectModuleRequest\x1a'.novatrail.api.v1.ConnectModuleResponse\x12i\n" +
 	"\x10DisconnectModule\x12).novatrail.api.v1.DisconnectModuleRequest\x1a*.novatrail.api.v1.DisconnectModuleResponse\x12u\n" +
 	"\x14ListConnectedModules\x12-.novatrail.api.v1.ListConnectedModulesRequest\x1a..novatrail.api.v1.ListConnectedModulesResponse\x12]\n" +
-	"\fSetTaskSkill\x12%.novatrail.api.v1.SetTaskSkillRequest\x1a&.novatrail.api.v1.SetTaskSkillResponseB\xc4\x01\n" +
+	"\fSetTaskSkill\x12%.novatrail.api.v1.SetTaskSkillRequest\x1a&.novatrail.api.v1.SetTaskSkillResponse\x12Z\n" +
+	"\vListCourses\x12$.novatrail.api.v1.ListCoursesRequest\x1a%.novatrail.api.v1.ListCoursesResponseB\xc4\x01\n" +
 	"\x14com.novatrail.api.v1B\vModuleProtoP\x01Z=github.com/altnovatrail/spec/contracts/novatrail/api/v1;apiv1\xa2\x02\x03NAX\xaa\x02\x10Novatrail.Api.V1\xca\x02\x10Novatrail\\Api\\V1\xe2\x02\x1cNovatrail\\Api\\V1\\GPBMetadata\xea\x02\x12Novatrail::Api::V1b\x06proto3"
 
 var (
@@ -735,7 +1026,7 @@ func file_novatrail_api_v1_module_proto_rawDescGZIP() []byte {
 	return file_novatrail_api_v1_module_proto_rawDescData
 }
 
-var file_novatrail_api_v1_module_proto_msgTypes = make([]protoimpl.MessageInfo, 12)
+var file_novatrail_api_v1_module_proto_msgTypes = make([]protoimpl.MessageInfo, 16)
 var file_novatrail_api_v1_module_proto_goTypes = []any{
 	(*ListCatalogRequest)(nil),           // 0: novatrail.api.v1.ListCatalogRequest
 	(*ListCatalogResponse)(nil),          // 1: novatrail.api.v1.ListCatalogResponse
@@ -749,7 +1040,11 @@ var file_novatrail_api_v1_module_proto_goTypes = []any{
 	(*SetTaskSkillRequest)(nil),          // 9: novatrail.api.v1.SetTaskSkillRequest
 	(*SetTaskSkillResponse)(nil),         // 10: novatrail.api.v1.SetTaskSkillResponse
 	(*ConnectedModule)(nil),              // 11: novatrail.api.v1.ConnectedModule
-	(*timestamppb.Timestamp)(nil),        // 12: google.protobuf.Timestamp
+	(*ListCoursesRequest)(nil),           // 12: novatrail.api.v1.ListCoursesRequest
+	(*ListCoursesResponse)(nil),          // 13: novatrail.api.v1.ListCoursesResponse
+	(*Course)(nil),                       // 14: novatrail.api.v1.Course
+	(*CourseGrade)(nil),                  // 15: novatrail.api.v1.CourseGrade
+	(*timestamppb.Timestamp)(nil),        // 16: google.protobuf.Timestamp
 }
 var file_novatrail_api_v1_module_proto_depIdxs = []int32{
 	2,  // 0: novatrail.api.v1.ListCatalogResponse.modules:type_name -> novatrail.api.v1.CatalogModule
@@ -757,22 +1052,26 @@ var file_novatrail_api_v1_module_proto_depIdxs = []int32{
 	11, // 2: novatrail.api.v1.DisconnectModuleResponse.modules:type_name -> novatrail.api.v1.ConnectedModule
 	11, // 3: novatrail.api.v1.ListConnectedModulesResponse.modules:type_name -> novatrail.api.v1.ConnectedModule
 	11, // 4: novatrail.api.v1.SetTaskSkillResponse.modules:type_name -> novatrail.api.v1.ConnectedModule
-	12, // 5: novatrail.api.v1.ConnectedModule.connected_at:type_name -> google.protobuf.Timestamp
-	0,  // 6: novatrail.api.v1.ModuleService.ListCatalog:input_type -> novatrail.api.v1.ListCatalogRequest
-	3,  // 7: novatrail.api.v1.ModuleService.ConnectModule:input_type -> novatrail.api.v1.ConnectModuleRequest
-	5,  // 8: novatrail.api.v1.ModuleService.DisconnectModule:input_type -> novatrail.api.v1.DisconnectModuleRequest
-	7,  // 9: novatrail.api.v1.ModuleService.ListConnectedModules:input_type -> novatrail.api.v1.ListConnectedModulesRequest
-	9,  // 10: novatrail.api.v1.ModuleService.SetTaskSkill:input_type -> novatrail.api.v1.SetTaskSkillRequest
-	1,  // 11: novatrail.api.v1.ModuleService.ListCatalog:output_type -> novatrail.api.v1.ListCatalogResponse
-	4,  // 12: novatrail.api.v1.ModuleService.ConnectModule:output_type -> novatrail.api.v1.ConnectModuleResponse
-	6,  // 13: novatrail.api.v1.ModuleService.DisconnectModule:output_type -> novatrail.api.v1.DisconnectModuleResponse
-	8,  // 14: novatrail.api.v1.ModuleService.ListConnectedModules:output_type -> novatrail.api.v1.ListConnectedModulesResponse
-	10, // 15: novatrail.api.v1.ModuleService.SetTaskSkill:output_type -> novatrail.api.v1.SetTaskSkillResponse
-	11, // [11:16] is the sub-list for method output_type
-	6,  // [6:11] is the sub-list for method input_type
-	6,  // [6:6] is the sub-list for extension type_name
-	6,  // [6:6] is the sub-list for extension extendee
-	0,  // [0:6] is the sub-list for field type_name
+	16, // 5: novatrail.api.v1.ConnectedModule.connected_at:type_name -> google.protobuf.Timestamp
+	14, // 6: novatrail.api.v1.ListCoursesResponse.courses:type_name -> novatrail.api.v1.Course
+	15, // 7: novatrail.api.v1.Course.grades:type_name -> novatrail.api.v1.CourseGrade
+	0,  // 8: novatrail.api.v1.ModuleService.ListCatalog:input_type -> novatrail.api.v1.ListCatalogRequest
+	3,  // 9: novatrail.api.v1.ModuleService.ConnectModule:input_type -> novatrail.api.v1.ConnectModuleRequest
+	5,  // 10: novatrail.api.v1.ModuleService.DisconnectModule:input_type -> novatrail.api.v1.DisconnectModuleRequest
+	7,  // 11: novatrail.api.v1.ModuleService.ListConnectedModules:input_type -> novatrail.api.v1.ListConnectedModulesRequest
+	9,  // 12: novatrail.api.v1.ModuleService.SetTaskSkill:input_type -> novatrail.api.v1.SetTaskSkillRequest
+	12, // 13: novatrail.api.v1.ModuleService.ListCourses:input_type -> novatrail.api.v1.ListCoursesRequest
+	1,  // 14: novatrail.api.v1.ModuleService.ListCatalog:output_type -> novatrail.api.v1.ListCatalogResponse
+	4,  // 15: novatrail.api.v1.ModuleService.ConnectModule:output_type -> novatrail.api.v1.ConnectModuleResponse
+	6,  // 16: novatrail.api.v1.ModuleService.DisconnectModule:output_type -> novatrail.api.v1.DisconnectModuleResponse
+	8,  // 17: novatrail.api.v1.ModuleService.ListConnectedModules:output_type -> novatrail.api.v1.ListConnectedModulesResponse
+	10, // 18: novatrail.api.v1.ModuleService.SetTaskSkill:output_type -> novatrail.api.v1.SetTaskSkillResponse
+	13, // 19: novatrail.api.v1.ModuleService.ListCourses:output_type -> novatrail.api.v1.ListCoursesResponse
+	14, // [14:20] is the sub-list for method output_type
+	8,  // [8:14] is the sub-list for method input_type
+	8,  // [8:8] is the sub-list for extension type_name
+	8,  // [8:8] is the sub-list for extension extendee
+	0,  // [0:8] is the sub-list for field type_name
 }
 
 func init() { file_novatrail_api_v1_module_proto_init() }
@@ -786,7 +1085,7 @@ func file_novatrail_api_v1_module_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_novatrail_api_v1_module_proto_rawDesc), len(file_novatrail_api_v1_module_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   12,
+			NumMessages:   16,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

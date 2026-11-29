@@ -1,0 +1,31 @@
+# error: minItems at #/description
+# A module with nothing to say of itself leaves description out rather than writing an empty list.
+module_format_version: "0.5"
+id: novatrail/olympiad-math
+version: "0.1.0"
+title: Olympiad mathematics, grades 1–6
+tagline: Puzzles that teach a child to think before they count
+description: []
+subject: mathematics
+audience:
+  age_categories: [under_13]
+  grades: [1, 2, 3, 4, 5, 6]
+bands:
+  - id: grades-1-2
+    title: Grades 1–2
+    grades: [1, 2]
+  - id: grades-3-4
+    title: Grades 3–4
+    grades: [3, 4]
+  - id: grades-5-6
+    title: Grades 5–6
+    grades: [5, 6]
+languages:
+  explanation: en
+dependencies: [core.division-with-remainder, core.fractions-of-a-whole]
+authors:
+  - name: The NovaTrail authors
+license: Apache-2.0
+rung_templates:
+  - Which step of your work gave you this answer?
+  - Read the task again slowly. Is there anything it says that your work does not use yet?

@@ -19,7 +19,9 @@ import { container, host, HOST } from "./fakes.mjs";
 // "licenses-other", with a license not allowed too; "release-licenses", ci-lint's step of that
 // name on spec/contracts with no LICENSE, and "release-licenses-other", on a module go.work does
 // not replace. ci-test, coverage and ci write a report of every file git tracks, each line
-// hit, or missed where "<repo>:cover" is "miss".
+// hit, or missed where "<repo>:cover" is "miss". release-files writes dist/module-index.json, which
+// names its arguments, the modules of modules/ and what `module-kit --version` of the PATH says,
+// or fails when XREPO_TEST_MODULES_FAIL is set, or runs until SIGINT when XREPO_TEST_MODULES_SLOW is.
 const JUST = `#!/usr/bin/env node
 const fs = require("node:fs");
 const http = require("node:http");
@@ -29,7 +31,7 @@ let argv = process.argv.slice(2);
 if (argv[0] === "-f") argv = argv.slice(2);
 const [recipe] = argv;
 const repo = path.basename(process.cwd());
-fs.appendFileSync(process.env.FAKE_DOCKER + "/just.jsonl", JSON.stringify({ cwd: process.cwd(), recipe, ai: process.env.API_DEV_APP_AI ?? null, goflags: process.env.GOFLAGS ?? null, allowed: process.env.ALLOWED_LICENSES ?? null }) + "\\n");
+fs.appendFileSync(process.env.FAKE_DOCKER + "/just.jsonl", JSON.stringify({ cwd: process.cwd(), recipe, ai: process.env.API_DEV_APP_AI ?? null, modules: process.env.API_DEV_MODULES_DIR ?? null, goflags: process.env.GOFLAGS ?? null, allowed: process.env.ALLOWED_LICENSES ?? null }) + "\\n");
 const gate = JSON.parse(process.env.XREPO_TEST_GATE || "{}");
 const report = () => {
   const count = gate[repo + ":cover"] === "miss" ? 0 : 1;
@@ -67,6 +69,17 @@ if (recipe === "_install") {
     res.statusCode = req.url === "/" ? 200 : req.url === "/deployment.json" && fs.existsSync("deployment.local.json") ? 200 : 404;
     res.end();
   });
+} else if (recipe === "release-files") {
+  if (process.env.XREPO_TEST_MODULES_FAIL) { console.error("release-files: modules/x: refused"); process.exit(1); }
+  if (process.env.XREPO_TEST_MODULES_SLOW) { process.on("SIGINT", () => process.exit(130)); setInterval(() => {}, 1000); }
+  else {
+  let kit = null;
+  try { kit = execFileSync("module-kit", ["--version"], { encoding: "utf8" }).trim(); } catch {}
+  fs.rmSync("dist", { recursive: true, force: true });
+  fs.mkdirSync("dist");
+  fs.writeFileSync("dist/module-index.json", JSON.stringify({ release: argv[1], previous: argv[2], modules: fs.readdirSync("modules"), kit }));
+  console.log("release-files: dist/");
+  }
 } else if (recipe === "_tools" || recipe === "release-verify-npm" || recipe === "release-verify") {
   console.log("just " + recipe);
 } else if (recipe === "licenses-allowed") {
@@ -89,7 +102,8 @@ if (recipe === "_install") {
 `;
 
 // The stand-in of go: writes down its arguments and where, and fails in a folder that holds FAIL;
-// go get raises go.mod's requirements to the versions named.
+// go get raises go.mod's requirements to the versions named; go build -o <file> writes a program
+// that says "module-kit <version>", the version of its -X main.version=.
 const GO = `#!/usr/bin/env node
 const fs = require("node:fs");
 const args = process.argv.slice(2);
@@ -98,6 +112,12 @@ if (args[0] === "get") {
   let mod = fs.readFileSync("go.mod", "utf8");
   for (const a of args.slice(1)) { const [m, v] = a.split("@"); mod = mod.replace(new RegExp("(^|\\\\s)" + m.replace(/[.]/g, "\\\\.") + " v\\\\S+", "m"), "$1" + m + " " + v); }
   fs.writeFileSync("go.mod", mod);
+}
+if (args[0] === "build" && args.includes("-o") && !fs.existsSync("FAIL")) {
+  const version = /-X main\\.version=(\\S+)/.exec(args.join(" "))?.[1] ?? "dev";
+  const out = args[args.indexOf("-o") + 1];
+  fs.mkdirSync(require("node:path").dirname(out), { recursive: true });
+  fs.writeFileSync(out, "#!/bin/sh\\necho 'module-kit " + version + "'\\n", { mode: 0o755 });
 }
 console.log("go " + process.argv.slice(2).join(" "));
 process.exit(fs.existsSync("FAIL") ? 3 : 0);
@@ -175,6 +195,7 @@ const ORIGINS = {
   "module-kit": { "go.mod": `module github.com/altnovatrail/module-kit\n\ngo 1.27.0\n\n${requires(["spec v0.19.4", "spec/contracts v0.19.4"])}`, "CLAUDE.md": "# module-kit\n\n- `spec/` — spec at `v0.19.4`.\n- An example: `v0.19.4`.\n" },
   tutor: { "go.mod": `module github.com/altnovatrail/tutor\n\ngo 1.27.0\n\n${requires(["module-kit v0.3.16", "spec v0.19.4", "spec/contracts v0.19.4"])}` },
   infra: { "README.md": "# infra\n" },
+  modules: { ".gitignore": "/dist/\n", ".devcontainer/Dockerfile": "FROM x\nARG MODULE_KIT_VERSION=v0.3.0\n", "modules/olympiad-tasks-1/module.yaml": "id: x\n", "courses/olympiad-tasks.yaml": "title: x\n" },
   api: {
     "go.mod": `module github.com/altnovatrail/api\n\ngo 1.27.4\n\n${requires(["engine v0.1.8", "module-kit v0.3.16 // indirect", "spec v0.19.4", "spec/contracts v0.19.4"])}\nrequire github.com/altnovatrail/tutor v0.1.59\n`,
     "main.go": "package main\n",
@@ -235,9 +256,11 @@ export async function world(t) {
   fs.writeFileSync(path.join(h.bin, "just"), JUST, { mode: 0o755 });
   fs.writeFileSync(path.join(h.bin, "go"), GO, { mode: 0o755 });
   fs.writeFileSync(path.join(h.bin, "npm"), NPM, { mode: 0o755 });
+  // The module-kit that the container of modules installs by its pin.
+  fs.writeFileSync(path.join(h.bin, "module-kit"), "#!/bin/sh\necho 'module-kit v0.2.9'\n", { mode: 0o755 });
   const work = (repo) => path.join(h.root, "workspaces", repo);
   h.edit((cs) => {
-    for (const [i, repo] of ["api", "app", "canvas", "tutor", "module-kit", "skill-map"].entries()) {
+    for (const [i, repo] of ["api", "app", "canvas", "tutor", "module-kit", "skill-map", "modules"].entries()) {
       fs.mkdirSync(work(repo), { recursive: true });
       const mounts = [
         { Type: "bind", Source: `${HOST}/${repo}`, Destination: work(repo) },

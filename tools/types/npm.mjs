@@ -73,6 +73,10 @@ const EXPORT_V4 = "exportv4";
 // exportv6, in place of exportv5, which the lines 0.20 and 0.21 hold: a module's task skill.
 export const EXPORT_V6_LINE = "0.22";
 const EXPORT_V5 = "exportv5";
+// spec's first line whose package holds the types of the format of the export's version 7,
+// exportv7, in place of exportv6, which the line 0.22 holds: the attempts of modules on the sheet.
+export const EXPORT_V7_LINE = "0.23";
+const EXPORT_V6 = "exportv6";
 // The package's folder of the page, as format/ holds it, and the repository's, which tools/types
 // writes.
 const PAGE = "format";
@@ -119,7 +123,7 @@ const legalPackageOf = (version) => (fromLine(version, LEGAL_V3_LINE) ? LEGAL_PA
 const holdsConsentAge = (version) => fromLine(version, FIRST_CONSENT_AGE_LINE);
 const holdsExport = (version) => fromLine(version, FIRST_EXPORT_LINE);
 const exportPackageOf = (version) =>
-  fromLine(version, EXPORT_V6_LINE) ? EXPORT_PACKAGE : fromLine(version, EXPORT_V5_LINE) ? EXPORT_V5 : fromLine(version, EXPORT_V4_LINE) ? EXPORT_V4 : fromLine(version, EXPORT_V3_LINE) ? EXPORT_V3 : fromLine(version, EXPORT_V2_LINE) ? EXPORT_V2 : EXPORT_V1;
+  fromLine(version, EXPORT_V7_LINE) ? EXPORT_PACKAGE : fromLine(version, EXPORT_V6_LINE) ? EXPORT_V6 : fromLine(version, EXPORT_V5_LINE) ? EXPORT_V5 : fromLine(version, EXPORT_V4_LINE) ? EXPORT_V4 : fromLine(version, EXPORT_V3_LINE) ? EXPORT_V3 : fromLine(version, EXPORT_V2_LINE) ? EXPORT_V2 : EXPORT_V1;
 
 // The name npm pack gives the package's archive of version: the scope's @ dropped, its / a dash.
 export function archiveOf(version) {

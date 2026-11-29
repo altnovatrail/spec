@@ -1,0 +1,25 @@
+# error: required at #/courses/example~1times-course/0.1.0
+# The entry of a course names the release that first published it.
+module_format_version: "0.5"
+modules:
+  example/smallest:
+    "0.1.0":
+      module_format_version: "0.5"
+      package_digest: sha256:28581e71cc12f143f27b24baef6f3ad32f36bf2c33f9ce7982ae6f584fb246de
+      release: v0.1.0
+courses:
+  example/times-course:
+    "0.1.0":
+      module_format_version: "0.5"
+      course:
+        module_format_version: "0.5"
+        id: example/times-course
+        version: "0.1.0"
+        title: Times tables, step by step
+        description: The smallest module first.
+        subject: mathematics
+        languages:
+          explanation: en
+        grades:
+          - grade: 1
+            module: example/smallest

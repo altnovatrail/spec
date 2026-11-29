@@ -1,6 +1,6 @@
 # error: enum at #/problem_reports/0/kind
 # A report names a word of the closed set.
-format: 6
+format: 7
 profile_id: "p-2"
 owner: false
 pseudonym: "Orbit"
@@ -31,6 +31,7 @@ connected_modules: []
 lesson_runs: []
 attempts: []
 paper_attempts: []
+sheet_attempts: []
 choices: []
 evidence: []
 state:

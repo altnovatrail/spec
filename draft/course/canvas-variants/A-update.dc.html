@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>A3 · Обновить 2 класс</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+.scr,.scr *{box-sizing:border-box}
+.scr{position:relative;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:14px;line-height:1.5;color:#1d1d1f;background:linear-gradient(180deg,#eaf1fb 0px,#f5f5f7 520px)}
+.scr button{font:inherit;color:inherit;cursor:default}
+svg.i{display:block;width:1em;height:1em;fill:currentColor;flex:none}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:32px 40px 0}
+.nav,.pills{display:flex;align-items:center;gap:2px;padding:4px;border-radius:22px;background:rgba(255,255,255,.75);box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.navi{position:relative;display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 14px 0 12px;border:0;border-radius:22px;background:transparent;font-size:14px}
+.navi svg.i{font-size:16px}
+.navi.cur{background:#1d1d1f;color:#fff;font-weight:600}
+.navi .ndot{position:absolute;top:8px;right:6px;width:8px;height:8px;border-radius:50%;background:#0071e3;box-shadow:0 0 0 2px #fff}
+.soon{padding:2px 7px;border-radius:22px;background:rgba(118,118,128,.12);color:#636366;font-size:11px;font-weight:600}
+.pr{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border:0;border-radius:22px;background:transparent;font-size:18px}
+.prof{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 14px 0 4px;border:0;border-radius:22px;background:transparent;font-size:15px;font-weight:600}
+.av{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#ffd60a 0%,#ff9f0a 100%);box-shadow:0 6px 16px rgba(0,0,0,.12)}
+.main{display:flex;flex-direction:column;gap:12px;padding:28px 40px 40px}
+.card{position:relative;display:flex;flex-direction:column;gap:16px;padding:24px;border-radius:24px;background:#fff}
+.head{display:flex;align-items:center;gap:12px 14px}
+.tile{display:flex;align-items:center;justify-content:center;flex:none;width:48px;height:48px;border-radius:13px;background:linear-gradient(135deg,#64d2ff 0%,#0a84ff 100%);color:#fff;font-size:20px;font-weight:700}
+.tile.or{background:linear-gradient(135deg,#ffb340 0%,#ff9f0a 100%)}
+.tile.sm{width:40px;height:40px;border-radius:11px;font-size:17px}
+.words{display:flex;flex:1 1 auto;flex-direction:column;gap:4px;min-width:0}
+.name{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
+.name h3{margin:0;font-size:19px;font-weight:600;letter-spacing:-.01em}
+.kind{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:22px;background:#e8f3ff;color:#0058b8;font-size:12px;font-weight:600}
+.stat{margin:0;color:#6e6e73;font-size:13px}
+.acts{display:flex;flex:none;align-items:center;gap:10px}
+.round{position:relative;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:#f2f2f7;font-size:20px}
+.dots{display:flex;flex-wrap:wrap;gap:2px}
+.dots i{display:block;width:8px;height:8px;border-radius:2px;background:#e5e5ea}
+.dots i.m{background:#30a14e}
+.dots i.r{background:#ff9500}
+.dots i.p{background:#0071e3}
+.dots i.s{border:1.5px dashed #0071e3;background:transparent}
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.mode{position:relative;display:flex;flex-direction:column;gap:14px;padding:16px;border-radius:18px;background:#f5f9ff}
+.mode.t{background:#f0f8f2}
+.mrow{display:flex;align-items:center;gap:12px;width:100%;padding:0;border:0;background:transparent;text-align:left}
+.sign{display:inline-flex;align-items:center;justify-content:center;flex:none;width:36px;height:36px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.06);color:#0071e3;font-size:17px}
+.mode.t .sign{color:#1e7e34}
+.sign svg{display:block;width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.mw{display:flex;flex:1 1 auto;flex-direction:column;gap:2px;min-width:0}
+.eb{color:#0058b8;font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase}
+.mode.t .eb{color:#1d6b30}
+.mt{font-size:15px;font-weight:600}
+.chev{display:inline-flex;flex:none;color:#6e6e73;font-size:20px}
+.foot{display:flex;align-items:center;gap:12px}
+.note{display:flex;flex:1 1 auto;flex-direction:column;align-items:flex-start;gap:6px;min-width:0;color:#6e6e73;font-size:12px}
+.mbar{display:block;align-self:stretch;height:4px;border-radius:2px;background:#dbe8f7}
+.mbar i{display:block;height:100%;border-radius:inherit;background:#0071e3}
+.go{display:inline-flex;flex:none;align-items:center;gap:8px;height:44px;padding:0 18px 0 11px;border:0;border-radius:22px;background:#0071e3;color:#fff!important;font-size:15px;font-weight:500}
+.mode.t .go{background:#1e7e34}
+.gs{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.22);font-size:14px}
+.pop{position:absolute;z-index:5;display:flex;flex-direction:column;gap:14px;padding:18px;border-radius:18px;background:rgba(255,255,255,.98);box-shadow:0 18px 50px rgba(20,40,80,.18),0 0 0 .5px rgba(0,0,0,.08)}
+.pop h4{margin:0;font-size:17px;font-weight:700}
+.psub{margin:0;color:#6e6e73;font-size:13px}
+.plabel{color:#6e6e73;font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase}
+.facts{display:flex;flex-direction:column;gap:10px;margin:0;padding:0;list-style:none}
+.facts li{display:flex;align-items:flex-start;gap:10px;font-size:14px;line-height:1.4}
+.facts .fi{display:inline-flex;flex:none;margin-top:1px;color:#6e6e73;font-size:18px}
+.ok{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;background:#eaf8ee;color:#1e7a35;font-size:13px;font-weight:600}
+.ok svg.i{font-size:18px}
+.btns{display:flex;align-items:center;gap:8px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 18px;border:0;border-radius:22px;background:#0071e3;color:#fff!important;font-size:15px;font-weight:600}
+.btn.sec{background:#e5f0ff;color:#0066cc!important}
+.btn.ghost{padding:0 12px;background:transparent;color:#0066cc!important}
+.btn.sm{height:36px;padding:0 14px;border-radius:18px;font-size:14px}
+.hint{display:flex;flex-direction:column;gap:10px;padding:12px 14px;border-radius:14px;background:rgba(255,204,0,.18)}
+.hint p{margin:0;font-size:13.5px;line-height:1.45}
+.hc{display:flex;align-items:center;gap:6px;color:#9a5b00;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase}
+.hc svg.i{font-size:16px}
+/* Variant A: the grades of the package as one segmented row on the package's card. */
+.grades{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;padding:4px;border-radius:16px;background:#f2f2f7}
+.gseg{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:68px;padding:8px 6px;border:1.5px solid transparent;border-radius:12px;background:transparent}
+.gseg.sel{background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.gseg.open{background:#fff;box-shadow:0 0 0 2px #0071e3}
+.gseg.new{border:1.5px dashed #8bb8ee}
+.gseg.off{border:1.5px dashed #c7c7cc}
+.gseg.need{border:2px dashed #c77700;background:#fffaf0}
+.gn{font-size:14px;font-weight:600}
+.gseg.off .gn{color:#6e6e73}
+.gb{display:block;width:64%;height:4px;overflow:hidden;border-radius:2px;background:#e5e5ea}
+.gb i{display:block;height:100%;border-radius:inherit;background:#30a14e}
+.gc{display:inline-flex;align-items:center;gap:3px;color:#6e6e73;font-size:11px;font-variant-numeric:tabular-nums}
+.gc svg.i{font-size:13px}
+.gseg.new .gc{color:#0066cc;font-weight:600}
+.gseg.need .gc{color:#9a5b00;font-weight:600}
+.gdot{position:absolute;top:7px;right:9px;width:8px;height:8px;border-radius:50%;background:#0071e3;box-shadow:0 0 0 2px #fff}
+.selbox{display:flex;flex-direction:column;gap:8px}
+.selrow{display:flex;align-items:baseline;gap:10px}
+.sl{font-size:15px;font-weight:600}
+</style>
+</helmet>
+<div class="scr" style="width: 1194px; height: 880px">
+  <div class="bar">
+    <nav class="nav" aria-label="Разделы">
+      <button type="button" class="navi cur" aria-current="page"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ic.home}}"></path></svg>Главная</button>
+      <button type="button" class="navi"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ic.subjects}}"></path></svg>Предметы</button>
+      <button type="button" class="navi" aria-disabled="true"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ic.skillMap}}"></path></svg>Когнитивная карта<span class="soon">Скоро</span></button>
+    </nav>
+    <div class="pills">
+      <button type="button" class="pr" aria-label="Уведомления"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ic.bell}}"></path></svg></button>
+      <button type="button" class="prof"><span class="av" aria-hidden="true"></span>Маша</button>
+    </div>
+  </div>
+
+  <div class="main">
+    <article class="card" aria-label="Олимпиадные задачи">
+      <div class="head">
+        <span class="tile" aria-hidden="true">О</span>
+        <div class="words">
+          <div class="name"><h3>Олимпиадные задачи</h3><span class="kind"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ic.engine}}"></path></svg>Адаптивный</span></div>
+          <p class="stat">5 модулей · 1–5 класс · освоено 26 из 85</p>
+        </div>
+        <div class="acts">
+          <button type="button" class="round" aria-label="Карта навыков"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ic.skillMap}}"></path></svg></button>
+          <button type="button" class="round" aria-label="Модули пакета и версии"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ic.more}}"></path></svg></button>
+        </div>
+      </div>
+
+      <div class="grades" role="tablist" aria-label="Класс">
+        <sc-for list="{{grades}}" as="g" hint-placeholder-count="6">
+          <button type="button" class="{{g.cls}}" role="tab" aria-selected="{{g.sel}}" aria-label="{{g.aria}}">
+            <span class="gn">{{g.label}}</span>
+            <sc-if value="{{g.bar}}" hint-placeholder-val="{{ true }}"><span class="gb"><i style="width: {{g.pct}}"></i></span></sc-if>
+            <span class="gc"><sc-if value="{{g.isNew}}" hint-placeholder-val="{{ false }}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ic.add}}"></path></svg></sc-if><sc-if value="{{g.done}}" hint-placeholder-val="{{ false }}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="color: #30a14e"><path d="{{ic.check}}"></path></svg></sc-if>{{g.cap}}</span>
+            <sc-if value="{{g.upd}}" hint-placeholder-val="{{ false }}"><span class="gdot" aria-hidden="true"></span></sc-if>
+          </button>
+        </sc-for>
+      </div>
+
+      <div class="selbox">
+        <div class="selrow"><span class="sl">3 класс</span><span class="stat">Освоено 3 из 18</span></div>
+        <div class="dots" role="img" aria-label="Навыки 3 класса: 2 освоено, 1 пора повторить, 4 в работе, 5 можно начинать, 6 ещё закрыты"><sc-for list="{{g3}}" as="d" hint-placeholder-count="18"><i class="{{d.c}}"></i></sc-for></div>
+      </div>
+
+      <div class="modes">
+        <section class="mode" aria-label="Урок">
+          <button type="button" class="mrow">
+            <span class="sign" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5.5c2.6-1 5.4-1 8 .6 2.6-1.6 5.4-1.6 8-.6V19c-2.6-1-5.4-1-8 .6-2.6-1.6-5.4-1.6-8-.6z"></path><path d="M12 6.1v13.5"></path></svg></span>
+            <span class="mw"><span class="eb">Урок</span><span class="mt">Перебор: первые шаги</span></span>
+            <span class="chev" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><path d="{{ic.chevRight}}"></path></svg></span>
+          </button>
+          <div class="foot">
+            <div class="note"><span class="mbar" aria-hidden="true"><i style="width: 40%"></i></span>Шаг 2 из 5</div>
+            <button type="button" class="go"><span class="gs" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><path d="{{ic.play}}"></path></svg></span>Продолжить</button>
+          </div>
+        </section>
+        <section class="mode t" aria-label="Задачи">
+          <button type="button" class="mrow">
+            <span class="sign" aria-hidden="true"><svg viewBox="0 0 24 24" style="stroke-width: 2"><path d="M11 3l1.8 4.7 4.7 1.8-4.7 1.8L11 16l-1.8-4.7L4.5 9.5l4.7-1.8z"></path><path d="M18.5 14.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"></path></svg></span>
+            <span class="mw"><span class="eb">Задачи</span><span class="mt">Навык выбирает наставник</span></span>
+            <span class="chev" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><path d="{{ic.chevRight}}"></path></svg></span>
+          </button>
+          <div class="foot">
+            <div class="note">По ходу работы, по успехам</div>
+            <button type="button" class="go"><span class="gs" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><path d="{{ic.play}}"></path></svg></span>Решать</button>
+          </div>
+        </section>
+      </div>
+      <div class="pop" role="dialog" aria-label="Обновить 2 класс" style="top: 164px; left: 120px; width: 384px">
+        <div class="head">
+          <span class="tile sm" aria-hidden="true">2</span>
+          <div class="words"><h4>2 класс: новая версия</h4><p class="psub">1.4.0 → 1.5.0 · небольшое обновление</p></div>
+          <button type="button" class="round" aria-label="Закрыть" style="width: 32px; height: 32px; font-size: 16px"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ic.close}}"></path></svg></button>
+        </div>
+        <span class="plabel">Что нового</span>
+        <ul class="facts">
+          <li><span class="fi"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ic.add}}"></path></svg></span>Урок «Взвешивания: первые шаги»</li>
+          <li><span class="fi"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ic.add}}"></path></svg></span>12 задач на «Чётность»</li>
+          <li><span class="fi"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ic.check}}"></path></svg></span>Исправлен ответ в задаче про календарь</li>
+        </ul>
+        <div class="ok"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ic.checkCircle}}"></path></svg>Прогресс сохранится: навыки те же</div>
+        <div class="btns"><button type="button" class="btn"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ic.upgrade}}"></path></svg>Обновить</button><button type="button" class="btn ghost">Позже</button></div>
+      </div>
+    </article>
+
+    <article class="card" aria-label="Ознакомительный блок">
+      <div class="head">
+        <span class="tile or" aria-hidden="true">О</span>
+        <div class="words">
+          <div class="name"><h3>Ознакомительный блок</h3><span class="kind"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ic.engine}}"></path></svg>Адаптивный</span></div>
+          <p class="stat">Освоено 0 из 3</p>
+        </div>
+        <div class="acts"><button type="button" class="round" aria-label="Карта навыков"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ic.skillMap}}"></path></svg></button></div>
+      </div>
+      <div class="dots" role="img" aria-label="Навыки: 3 можно начинать"><i class="s"></i><i class="s"></i><i class="s"></i></div>
+      <div class="modes">
+        <section class="mode t" style="grid-column: 1 / -1" aria-label="Задачи">
+          <button type="button" class="mrow">
+            <span class="sign" aria-hidden="true"><svg viewBox="0 0 24 24" style="stroke-width: 2"><path d="M11 3l1.8 4.7 4.7 1.8-4.7 1.8L11 16l-1.8-4.7L4.5 9.5l4.7-1.8z"></path><path d="M18.5 14.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"></path></svg></span>
+            <span class="mw"><span class="eb">Задачи</span><span class="mt">Навык выбирает наставник</span></span>
+          </button>
+          <div class="foot">
+            <div class="note">По ходу работы, по успехам</div>
+            <button type="button" class="go"><span class="gs" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><path d="{{ic.play}}"></path></svg></span>Решать</button>
+          </div>
+        </section>
+      </div>
+    </article>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1194,"height":880}}'>
+const IC = {
+  close: 'm12 13.4l-4.9 4.9q-.275.275-.7.275t-.7-.275t-.275-.7t.275-.7l4.9-4.9l-4.9-4.9q-.275-.275-.275-.7t.275-.7t.7-.275t.7.275l4.9 4.9l4.9-4.9q.275-.275.7-.275t.7.275t.275.7t-.275.7L13.4 12l4.9 4.9q.275.275.275.7t-.275.7t-.7.275t-.7-.275z',
+  checkCircle: 'm10.6 13.8l-2.15-2.15q-.275-.275-.7-.275t-.7.275t-.275.7t.275.7L9.9 15.9q.3.3.7.3t.7-.3l5.65-5.65q.275-.275.275-.7t-.275-.7t-.7-.275t-.7.275zM12 22q-2.075 0-3.9-.788t-3.175-2.137T2.788 15.9T2 12t.788-3.9t2.137-3.175T8.1 2.788T12 2t3.9.788t3.175 2.137T21.213 8.1T22 12t-.788 3.9t-2.137 3.175t-3.175 2.138T12 22',
+  upgrade: 'M8 20q-.425 0-.712-.288T7 19t.288-.712T8 18h8q.425 0 .713.288T17 19t-.288.713T16 20zm3.288-4.288Q11 15.425 11 15V7.825L9.1 9.7q-.275.275-.687.288T7.7 9.7q-.275-.275-.275-.7t.275-.7l3.6-3.6q.15-.15.325-.212T12 4.425t.375.063t.325.212l3.6 3.6q.275.275.288.688T16.3 9.7q-.275.275-.7.275t-.7-.275L13 7.825V15q0 .425-.287.713T12 16t-.712-.288',
+  home: 'M5 11q-.825 0-1.412-.587T3 9V5q0-.825.588-1.412T5 3h4q.825 0 1.413.588T11 5v4q0 .825-.587 1.413T9 11zm0 10q-.825 0-1.412-.587T3 19v-4q0-.825.588-1.412T5 13h4q.825 0 1.413.588T11 15v4q0 .825-.587 1.413T9 21zm10-10q-.825 0-1.412-.587T13 9V5q0-.825.588-1.412T15 3h4q.825 0 1.413.588T21 5v4q0 .825-.587 1.413T19 11zm0 10q-.825 0-1.412-.587T13 19v-4q0-.825.588-1.412T15 13h4q.825 0 1.413.588T21 15v4q0 .825-.587 1.413T19 21z',
+  subjects: 'M6.5 16q1.175 0 2.288.263T11 17.05V7.2q-1.025-.6-2.175-.9T6.5 6q-.9 0-1.788.175T3 6.7v9.9q.875-.3 1.738-.45T6.5 16m6.5 1.05q1.1-.525 2.213-.787T17.5 16q.9 0 1.763.15T21 16.6V6.7q-.825-.35-1.713-.525T17.5 6q-1.175 0-2.325.3T13 7.2zm-1.662 2.338q-.313-.088-.588-.238q-.975-.575-2.05-.862T6.5 18q-1.05 0-2.062.275T2.5 19.05q-.525.275-1.012-.025T1 18.15V6.1q0-.275.138-.525T1.55 5.2q1.15-.6 2.4-.9T6.5 4q1.45 0 2.838.375T12 5.5q1.275-.75 2.663-1.125T17.5 4q1.3 0 2.55.3t2.4.9q.275.125.413.375T23 6.1v12.05q0 .575-.487.875t-1.013.025q-.925-.5-1.937-.775T17.5 18q-1.125 0-2.2.288t-2.05.862q-.275.15-.587.238t-.663.087t-.663-.088',
+  engine: 'M6 12.05q0 .4.05.788t.175.762q.125.425-.025.813t-.525.562q-.4.2-.787.038t-.513-.588q-.2-.575-.288-1.175T4 12.05q0-3.35 2.325-5.7T12 4h.175l-.9-.9Q11 2.825 11 2.4t.275-.7t.7-.275t.7.275l2.6 2.6q.3.3.3.7t-.3.7l-2.6 2.6q-.275.275-.7.275t-.7-.275T11 7.6t.275-.7l.9-.9H12Q9.5 6 7.75 7.763T6 12.05m12-.1q0-.4-.05-.787t-.175-.763q-.125-.425.025-.812t.525-.563q.4-.2.787-.037t.513.587q.2.575.288 1.175t.087 1.2q0 3.35-2.325 5.7T12 20h-.175l.9.9q.275.275.275.7t-.275.7t-.7.275t-.7-.275l-2.6-2.6q-.3-.3-.3-.7t.3-.7l2.6-2.6q.275-.275.7-.275t.7.275t.275.7t-.275.7l-.9.9H12q2.5 0 4.25-1.762T18 11.95',
+  skillMap: 'M15 19v-1h-2q-.825 0-1.412-.587T11 16V8H9v1q0 .825-.587 1.413T7 11H4q-.825 0-1.412-.587T2 9V5q0-.825.588-1.412T4 3h3q.825 0 1.413.588T9 5v1h6V5q0-.825.588-1.412T17 3h3q.825 0 1.413.588T22 5v4q0 .825-.587 1.413T20 11h-3q-.825 0-1.412-.587T15 9V8h-2v8h2v-1q0-.825.588-1.412T17 13h3q.825 0 1.413.588T22 15v4q0 .825-.587 1.413T20 21h-3q-.825 0-1.412-.587T15 19M4 5v4zm13 10v4zm0-10v4zm0 4h3V5h-3zm0 10h3v-4h-3zM4 9h3V5H4z',
+  play: 'M8 17.175V6.825q0-.425.3-.713t.7-.287q.125 0 .263.037t.262.113l8.15 5.175q.225.15.338.375t.112.475t-.112.475t-.338.375l-8.15 5.175q-.125.075-.262.113T9 18.175q-.4 0-.7-.288t-.3-.712m2-1.825L15.25 12L10 8.65z',
+  bell: 'M5 19q-.425 0-.712-.288T4 18t.288-.712T5 17h1v-7q0-2.075 1.25-3.687T10.5 4.2v-.7q0-.625.438-1.062T12 2t1.063.438T13.5 3.5v.7q2 .5 3.25 2.113T18 10v7h1q.425 0 .713.288T20 18t-.288.713T19 19zm7 3q-.825 0-1.412-.587T10 20h4q0 .825-.587 1.413T12 22m-4-5h8v-7q0-1.65-1.175-2.825T12 6T9.175 7.175T8 10z',
+  add: 'M11 13H6q-.425 0-.712-.288T5 12t.288-.712T6 11h5V6q0-.425.288-.712T12 5t.713.288T13 6v5h5q.425 0 .713.288T19 12t-.288.713T18 13h-5v5q0 .425-.288.713T12 19t-.712-.288T11 18z',
+  more: 'M6 14q-.825 0-1.412-.587T4 12t.588-1.412T6 10t1.413.588T8 12t-.587 1.413T6 14m6 0q-.825 0-1.412-.587T10 12t.588-1.412T12 10t1.413.588T14 12t-.587 1.413T12 14m6 0q-.825 0-1.412-.587T16 12t.588-1.412T18 10t1.413.588T20 12t-.587 1.413T18 14',
+  check: 'm9.55 15.15l8.475-8.475q.3-.3.7-.3t.7.3t.3.713t-.3.712l-9.175 9.2q-.3.3-.7.3t-.7-.3L4.55 13q-.3-.3-.288-.712t.313-.713t.713-.3t.712.3z',
+  chevRight: 'M12.6 12L8.7 8.1q-.275-.275-.275-.7t.275-.7t.7-.275t.7.275l4.6 4.6q.15.15.213.325t.062.375t-.062.375t-.213.325l-4.6 4.6q-.275.275-.7.275t-.7-.275t-.275-.7t.275-.7z'
+};
+const D = (s) => s.split('').map((c) => ({ c }));
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      ic: IC,
+      grades: [
+        { cls: 'gseg', label: '1 класс', bar: true, pct: '100%', cap: 'Освоен', done: true, sel: 'false', aria: '1 класс: освоен' },
+        { cls: 'gseg open', label: '2 класс', bar: true, pct: '56%', cap: '9 из 16', upd: true, sel: 'false', aria: '2 класс: освоено 9 из 16, есть новая версия' },
+        { cls: 'gseg sel', label: '3 класс', bar: true, pct: '17%', cap: '3 из 18', sel: 'true', aria: '3 класс: освоено 3 из 18' },
+        { cls: 'gseg', label: '4 класс', bar: true, pct: '0%', cap: '0 из 18', sel: 'false', aria: '4 класс: освоено 0 из 18' },
+        { cls: 'gseg', label: '5 класс', bar: true, pct: '0%', cap: '0 из 19', sel: 'false', aria: '5 класс: освоено 0 из 19' },
+        { cls: 'gseg new', label: '6 класс', bar: false, cap: 'Новый', isNew: true, sel: 'false', aria: '6 класс: новый модуль, не подключён' }
+      ],
+      g3: D('mmrppppsssssllllll')
+    };
+  }
+}
+</script>
+</body>
+</html>

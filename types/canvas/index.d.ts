@@ -196,8 +196,9 @@ export interface PenSettings {
 export type PenChangeEvent = CustomEvent<PenSettings>;
 
 /**
- * Where the tracing paper of a task from paper lies on the sheet, how large, and whether it is
- * hidden. A new task from paper starts at the element's own place for it, shown, at its own size.
+ * Where the tracing paper of a task from paper lies on the sheet, how large, whether it is hidden,
+ * and whether it is opaque. A new task from paper starts at the element's own place for it, shown,
+ * at its own size and see-through.
  */
 export interface TracingState {
   /** Its top left corner on the sheet, in the sheet's units: [x, y]. */
@@ -213,13 +214,22 @@ export interface TracingState {
    * the work for checking, out of sight.
    */
   readonly hidden: boolean;
+  /**
+   * Whether a photo's tracing paper is opaque: its crop drawn as it is, over white, so that the
+   * sheet's grid and the strokes under it no longer show through. It changes only what the learner
+   * sees: the work for checking takes the strokes under it as before. Absent is false, see-through;
+   * the element gives it only while it is true. A task of a module's paper is opaque whatever it
+   * says.
+   */
+  readonly opaque?: boolean;
 }
 
 /**
  * The event the element sends from its host, bubbling and composed, when the learner moves the
  * tracing paper by its grip "Move the task", scales it by its corners, its buttons or Ctrl/⌘ with
- * the wheel, fits it to the window, or hides or shows it by its button atop the tools — not when
- * the consumer sets `tracing`. Its detail is the new state, frozen.
+ * the wheel, fits it to the window, makes it opaque or see-through by Opaque of its bar of scale,
+ * or hides or shows it by its button atop the tools — not when the consumer sets `tracing`. Its
+ * detail is the new state, frozen.
  */
 export type TracingChangeEvent = CustomEvent<TracingState>;
 

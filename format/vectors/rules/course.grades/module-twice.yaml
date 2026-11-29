@@ -1,0 +1,14 @@
+# One module at grades 1 and 2: a module stands at one grade.
+module_format_version: "0.5"
+id: example/course
+version: "0.1.0"
+title: A course
+description: A course of an example.
+subject: mathematics
+languages:
+  explanation: en
+grades:
+  - grade: 1
+    module: example/early-grades
+  - grade: 2
+    module: example/early-grades

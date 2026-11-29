@@ -1,0 +1,29 @@
+# A page of the workbook: lines of text and boxes, and a line that trains a skill of its own.
+id: tables-page
+statement:
+  - text: Write the missing numbers.
+canvas:
+  kind: workbook
+items:
+  - line:
+      - text: "7 ×"
+      - binding: box
+        check: {kind: number, key: "8"}
+      - text: "= 56"
+  - line:
+      - text: "47 ÷ 6 ="
+      - binding: box
+        check: {kind: number, key: "7"}
+      - text: r
+      - binding: box
+        check: {kind: number, key: "5"}
+    skills:
+      primary: [division-with-remainder]
+      supporting: [times-tables]
+solution:
+  - text: "7 × 8 = 56, so the first missing number is 8."
+  - text: "6 × 7 = 42, and 47 − 42 = 5, so 47 ÷ 6 = 7 r 5."
+skills:
+  primary: [times-tables]
+band: grade-3
+difficulty: 2

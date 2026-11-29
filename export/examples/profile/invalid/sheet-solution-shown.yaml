@@ -1,0 +1,54 @@
+# error: enum at #/sheet_attempts/0/close_reason
+# An attempt of a module on the sheet closes as a task from paper does: never "solution_shown".
+format: 7
+profile_id: "p-2"
+owner: false
+pseudonym: "Orbit"
+avatar: "owl"
+age_category: "under_13"
+country: "US"
+presentation_style:
+  voicing:
+    enabled: false
+    speed: "normal"
+default_mode: "by_steps"
+hint_mode: "show_where"
+ask_before_showing: false
+active_on: "2026-11-10"
+consent:
+  consent_id: "consent-1"
+  giver: "parent"
+  state: "waiting"
+  request_code: "7K2QD-M4XHB"
+  form: "sent"
+  age_category: "under_13"
+  country: "US"
+  requested_at: "2026-11-10T09:30:00Z"
+  texts:
+    - id: "parent-consent"
+      version: 1
+connected_modules: []
+lesson_runs: []
+attempts: []
+paper_attempts: []
+sheet_attempts:
+  - attempt_id: "attempt-5"
+    module_id: "novatrail/check-board"
+    task: "novatrail/check-board/task/sum-of-two"
+    begun_at: "2026-11-17T10:00:00Z"
+    close_reason: "solution_shown"
+    closed_at: "2026-11-17T10:04:00Z"
+choices: []
+evidence: []
+state:
+  state: {}
+  learner_model_version: "0.1.0"
+  modules_release: "modules_release"
+  format_window: "format_window"
+  last_seq: 0
+  modules: []
+works: []
+work_storage: false
+storage_consents: []
+problem_reports: []
+quota_counters: []

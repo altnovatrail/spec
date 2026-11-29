@@ -1,0 +1,24 @@
+# A course of six grades, a module for each, which evolves: AI writes its tasks from the idea of
+# each class of tasks, and its authors improve it between versions.
+module_format_version: "0.5"
+id: novatrail/olympiad-tasks
+version: "1.0.0"
+title: Olympiad tasks
+description: Tasks of mathematical olympiads for grades 1 to 6, a module for each grade, from counting and patterns to the first proofs.
+subject: mathematics
+languages:
+  explanation: en
+evolving: true
+grades:
+  - grade: 1
+    module: novatrail/olympiad-tasks-1
+  - grade: 2
+    module: novatrail/olympiad-tasks-2
+  - grade: 3
+    module: novatrail/olympiad-tasks-3
+  - grade: 4
+    module: novatrail/olympiad-tasks-4
+  - grade: 5
+    module: novatrail/olympiad-tasks-5
+  - grade: 6
+    module: novatrail/olympiad-tasks-6

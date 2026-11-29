@@ -3,7 +3,7 @@
 cases:
   - files:
       api/profiles/p-2.json:
-        format: 6
+        format: 7
         profile_id: "p-2"
         owner: false
         pseudonym: "Orbit"
@@ -34,6 +34,7 @@ cases:
         lesson_runs: []
         attempts: []
         paper_attempts: []
+        sheet_attempts: []
         choices: []
         evidence: []
         state:
@@ -53,13 +54,13 @@ cases:
       - "manifest.json"
   - files:
       manifest.json:
-        format: 6
+        format: 7
         scope: "account"
         built_at: "2026-11-10T09:30:00Z"
         app_version: "0.1.0"
-        api_format: "6"
+        api_format: "7"
       api/account.json:
-        format: 6
+        format: 7
         account_id: "account-1"
         adult_stated_at: "2026-11-10T09:30:00Z"
         tariff: "invite"
@@ -85,7 +86,7 @@ cases:
             spent_micro_usd: 12000
             reserved_micro_usd: 0
       api/profiles/p-1.json:
-        format: 6
+        format: 7
         profile_id: "p-1"
         owner: false
         pseudonym: "Comet"
@@ -154,6 +155,7 @@ cases:
             close_reason: "correct"
             closed_at: "2026-11-10T09:40:00Z"
         paper_attempts: []
+        sheet_attempts: []
         choices: []
         evidence:
           - seq: 1
@@ -205,7 +207,7 @@ cases:
 
         syntax = \"proto3\";\n"
       device/p-1.json:
-        format: 6
+        format: 7
         profile_id: "p-1"
         attempts:
           - attempt_id: "attempt-2"
