@@ -77,10 +77,6 @@ const EXPORT_V5 = "exportv5";
 // exportv7, in place of exportv6, which the line 0.22 holds: the attempts of modules on the sheet.
 export const EXPORT_V7_LINE = "0.23";
 const EXPORT_V6 = "exportv6";
-// spec's first line whose package holds the vocabulary of anchor skills as JSON, format/anchors.json,
-// by which the app names an anchor skill that it has no words of its own for.
-export const FIRST_ANCHORS_LINE = "0.23";
-const ANCHORS_DIR = "types/taxonomy";
 // The package's folder of the page, as format/ holds it, and the repository's, which tools/types
 // writes.
 const PAGE = "format";
@@ -105,7 +101,6 @@ export function filesOf(version, tree) {
       files.push({ file: `${PAGE}/vectors/pages/${path.posix.basename(from)}`, from });
     }
   }
-  if (holdsAnchors(version)) files.push({ file: `${PAGE}/anchors.json`, from: `${ANCHORS_DIR}/anchors.json` });
   if (holdsDeployment(version)) files.push({ file: `${DEPLOYMENT_PACKAGE}/${DECLARATIONS}`, from: `${DEPLOYMENT_DIR}/${DECLARATIONS}` });
   if (holdsLegal(version)) files.push({ file: `${legalPackageOf(version)}/${DECLARATIONS}`, from: `types/${legalPackageOf(version)}/${DECLARATIONS}` });
   if (holdsConsentAge(version)) files.push({ file: `${CONSENT_AGE_PACKAGE}/${DECLARATIONS}`, from: `${CONSENT_AGE_DIR}/${DECLARATIONS}` });
@@ -122,7 +117,6 @@ function fromLine(version, first) {
 const holdsCanvas = (version) => fromLine(version, FIRST_CANVAS_LINE);
 const holdsAdmission = (version) => fromLine(version, FIRST_ADMISSION_LINE);
 const holdsPage = (version) => fromLine(version, FIRST_PAGE_LINE);
-const holdsAnchors = (version) => fromLine(version, FIRST_ANCHORS_LINE);
 const holdsDeployment = (version) => fromLine(version, FIRST_DEPLOYMENT_LINE);
 const holdsLegal = (version) => fromLine(version, FIRST_LEGAL_LINE);
 const legalPackageOf = (version) => (fromLine(version, LEGAL_V3_LINE) ? LEGAL_PACKAGE : fromLine(version, LEGAL_V2_LINE) ? LEGAL_V2 : LEGAL_V1);
@@ -143,12 +137,11 @@ export function manifestOf(version) {
   const canvas = holdsCanvas(version);
   const admission = holdsAdmission(version);
   const page = holdsPage(version);
-  const anchors = holdsAnchors(version);
   const deployment = holdsDeployment(version);
   const legal = holdsLegal(version);
   const consentAge = holdsConsentAge(version);
   const exported = holdsExport(version);
-  const description = [format, canvas ? "And the types of the element <novatrail-canvas>, the contract of the canvas and the app." : "", admission ? "And the types of the admission table, which says which AI provider may serve which age category." : "", page ? "And the numbers and widths of the workbook's page and its test vectors, as JSON, by which a canvas lays the page out." : "", anchors ? "And the vocabulary of anchor skills, as JSON: each anchor skill's ID and English title." : "", deployment ? "And the types of the deployment configuration, the file /deployment.json that the app reads at its start." : "", legal ? "And the types of the legal texts' passport, which names each text, its versions and the sets of texts of the samples page." : "", consentAge ? "And the types of the table of the age of digital consent, which gives each country's age with the law that sets it." : "", exported ? "And the types of the files of an export, the file the owner of an account gets of a profile or of the account." : ""].filter(Boolean).join(" ");
+  const description = [format, canvas ? "And the types of the element <novatrail-canvas>, the contract of the canvas and the app." : "", admission ? "And the types of the admission table, which says which AI provider may serve which age category." : "", page ? "And the numbers and widths of the workbook's page and its test vectors, as JSON, by which a canvas lays the page out." : "", deployment ? "And the types of the deployment configuration, the file /deployment.json that the app reads at its start." : "", legal ? "And the types of the legal texts' passport, which names each text, its versions and the sets of texts of the samples page." : "", consentAge ? "And the types of the table of the age of digital consent, which gives each country's age with the law that sets it." : "", exported ? "And the types of the files of an export, the file the owner of an account gets of a profile or of the account." : ""].filter(Boolean).join(" ");
   return {
     name: NAME,
     version: checkedVersion(version),
@@ -162,14 +155,13 @@ export function manifestOf(version) {
       ...(canvas ? { [`./${CANVAS}`]: { types: `./${CANVAS}/${DECLARATIONS}` } } : {}),
       ...(admission ? { [`./${ADMISSION_PACKAGE}`]: { types: `./${ADMISSION_PACKAGE}/${DECLARATIONS}` } } : {}),
       ...(page ? { "./format/page.json": "./format/page.json", "./format/vectors/pages/*.json": "./format/vectors/pages/*.json" } : {}),
-      ...(anchors ? { "./format/anchors.json": "./format/anchors.json" } : {}),
       ...(deployment ? { [`./${DEPLOYMENT_PACKAGE}`]: { types: `./${DEPLOYMENT_PACKAGE}/${DECLARATIONS}` } } : {}),
       ...(legal ? { [`./${legalPackageOf(version)}`]: { types: `./${legalPackageOf(version)}/${DECLARATIONS}` } } : {}),
       ...(consentAge ? { [`./${CONSENT_AGE_PACKAGE}`]: { types: `./${CONSENT_AGE_PACKAGE}/${DECLARATIONS}` } } : {}),
       ...(exported ? { [`./${exportPackageOf(version)}`]: { types: `./${exportPackageOf(version)}/${DECLARATIONS}` } } : {}),
       "./package.json": "./package.json",
     },
-    files: [TYPES, ...(canvas ? [CANVAS] : []), ...(admission ? [ADMISSION_PACKAGE] : []), ...(page || anchors ? [PAGE] : []), ...(deployment ? [DEPLOYMENT_PACKAGE] : []), ...(legal ? [legalPackageOf(version)] : []), ...(consentAge ? [CONSENT_AGE_PACKAGE] : []), ...(exported ? [exportPackageOf(version)] : [])],
+    files: [TYPES, ...(canvas ? [CANVAS] : []), ...(admission ? [ADMISSION_PACKAGE] : []), ...(page ? [PAGE] : []), ...(deployment ? [DEPLOYMENT_PACKAGE] : []), ...(legal ? [legalPackageOf(version)] : []), ...(consentAge ? [CONSENT_AGE_PACKAGE] : []), ...(exported ? [exportPackageOf(version)] : [])],
     sideEffects: false,
   };
 }

@@ -9,7 +9,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { TAR } from "../../shared.mjs";
-import { EXPORT_V2_LINE, EXPORT_V3_LINE, EXPORT_V4_LINE, EXPORT_V5_LINE, EXPORT_V6_LINE, EXPORT_V7_LINE, FIRST_ADMISSION_LINE, FIRST_ANCHORS_LINE, FIRST_CANVAS_LINE, FIRST_CONSENT_AGE_LINE, FIRST_DEPLOYMENT_LINE, FIRST_EXPORT_LINE, FIRST_LEGAL_LINE, LEGAL_V2_LINE, LEGAL_V3_LINE, FIRST_PAGE_LINE, NAME, archiveOf, checkArchive, filesOf, manifestOf, packOf, writePackage } from "../npm.mjs";
+import { EXPORT_V2_LINE, EXPORT_V3_LINE, EXPORT_V4_LINE, EXPORT_V5_LINE, EXPORT_V6_LINE, EXPORT_V7_LINE, FIRST_ADMISSION_LINE, FIRST_CANVAS_LINE, FIRST_CONSENT_AGE_LINE, FIRST_DEPLOYMENT_LINE, FIRST_EXPORT_LINE, FIRST_LEGAL_LINE, LEGAL_V2_LINE, LEGAL_V3_LINE, FIRST_PAGE_LINE, NAME, archiveOf, checkArchive, filesOf, manifestOf, packOf, writePackage } from "../npm.mjs";
 import { treeOf } from "../../npm-package.mjs";
 import { compareLines } from "../../release/version.mjs";
 import { scratchRepository, writeFile } from "../../release/test/repository.mjs";
@@ -113,34 +113,6 @@ test("from the line 0.10 on, the package holds the page of the workbook and its 
   // Without a tree, the vectors are not listed.
   assert.deepEqual(filesOf("0.10.0").filter(({ file }) => file.startsWith("format/")).map(({ file }) => file), ["format/page.json"]);
   assert.doesNotMatch(manifestOf("0.9.15").description, /page/);
-});
-
-// app names an anchor skill it has no words for by its English title from this package, and its tests
-// hold its own words to the same IDs.
-test("from the line 0.23 on, the package holds the vocabulary of anchor skills as JSON, each branch of the shared taxonomy by its ID and title", () => {
-  assert.equal(FIRST_ANCHORS_LINE, "0.23");
-  const tree = treeOf(spec);
-  const anchors = { file: "format/anchors.json", from: "types/taxonomy/anchors.json" };
-  for (const version of ["0.23.0", "1.0.0"]) {
-    const files = filesOf(version, tree);
-    assert.deepEqual(files.filter(({ file }) => file === anchors.file), [anchors], version);
-    // After the page and before the types of the deployment configuration.
-    assert.equal(files.indexOf(files.find(({ file }) => file === anchors.file)) - 1, files.findLastIndex(({ file }) => file.startsWith("format/vectors/pages/")), version);
-    const manifest = manifestOf(version);
-    assert.equal(manifest.exports["./format/anchors.json"], "./format/anchors.json");
-    assert.deepEqual(Object.keys(manifest.exports).slice(4, 7), ["./format/page.json", "./format/vectors/pages/*.json", "./format/anchors.json"], version);
-    assert.equal(manifest.files.filter((folder) => folder === "format").length, 1, version);
-    assert.match(manifest.description, /And the vocabulary of anchor skills, as JSON: each anchor skill's ID and English title./);
-  }
-  for (const version of ["0.22.9", "0.10.0"]) {
-    assert.ok(!filesOf(version, tree).some(({ file }) => file === anchors.file), version);
-    assert.equal(manifestOf(version).exports["./format/anchors.json"], undefined, version);
-    assert.doesNotMatch(manifestOf(version).description, /anchor/, version);
-  }
-  const branches = JSON.parse(fs.readFileSync(path.join(spec, "format", "schemas", "shared-taxonomy.schema.json"), "utf8")).oneOf;
-  const written = JSON.parse(fs.readFileSync(path.join(spec, anchors.from), "utf8"));
-  assert.deepEqual(written, branches.map(({ const: id, title, deprecated }) => ({ id, title, ...(deprecated ? { deprecated } : {}) })));
-  assert.ok(written.length > 0 && written.every(({ id }) => id.startsWith("core.")));
 });
 
 test("from the line 0.11 on, the package holds and exports the types of the deployment configuration too", () => {

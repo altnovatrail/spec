@@ -10,7 +10,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { OPEN_DIR, REGISTRY, TYPES_DIR, commentOf, goFiles } from "../go.mjs";
 import { admissionCorpusOf, consentAgeCorpusOf, corpusOf, deploymentCorpusOf, exportCorpusOf, legalCorpusOf } from "../corpus.mjs";
-import { anchorFiles, generate, readAdmission, readConsentAge, readDeployment, readExport, readFormat, readLegal, writeFiles } from "../main.mjs";
+import { generate, readAdmission, readConsentAge, readDeployment, readExport, readFormat, readLegal, writeFiles } from "../main.mjs";
 import { buildModel } from "../model.mjs";
 import { fieldOf, smallModel } from "./models.mjs";
 
@@ -70,26 +70,6 @@ test("what the Go of the model cannot hold stops it", () => {
   const twice = smallModel();
   twice.types.set("PartKindModule", { name: "PartKindModule", schema: "part.schema.json", pointer: "/$defs/y", doc: "", kind: "string", values: ["index.one"] });
   assert.throws(() => goFiles(twice, "0.1"), /the constant PartKindModuleIndexOne of PartKindModule is named as one of PartKind is/);
-});
-
-test("the vocabulary of anchor skills is written as JSON, each branch by its ID and title, and a branch without them stops it", () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "types-anchors-"));
-  try {
-    assert.deepEqual(anchorFiles(root), [], "with no shared taxonomy, no file");
-    const schema = path.join(root, "format", "schemas", "shared-taxonomy.schema.json");
-    fs.mkdirSync(path.dirname(schema), { recursive: true });
-    const write = (oneOf) => fs.writeFileSync(schema, JSON.stringify({ oneOf }));
-    write([{ const: "core.b", title: "B", description: "Does b." }, { const: "core.a", title: "A", description: "Does a.", deprecated: true }]);
-    const [[file, text]] = anchorFiles(root);
-    assert.equal(file, "types/taxonomy/anchors.json");
-    assert.equal(text, `${JSON.stringify([{ id: "core.b", title: "B" }, { id: "core.a", title: "A", deprecated: true }], null, 2)}\n`);
-    write([{ const: "core.a", description: "Does a." }]);
-    assert.throws(() => anchorFiles(root), /lacks its const or its title/);
-  } finally {
-    fs.rmSync(root, { recursive: true, force: true });
-  }
-  const [[, own]] = anchorFiles(spec);
-  assert.equal(fs.readFileSync(path.join(spec, "types", "taxonomy", "anchors.json"), "utf8"), own);
 });
 
 test("names and comments", () => {

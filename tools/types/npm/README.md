@@ -38,9 +38,7 @@ From 0.23.0 on, `@altnovatrail/spec/exportv7` takes the place of `@altnovatrail/
 
 From 0.22.0 on, `@altnovatrail/spec/exportv6` takes the place of `@altnovatrail/spec/exportv5`: the types of the part's version 6, whose connected module may name its task skill, `task_skill`, and whose choice may name the module it was among, `module_id`, and the reason code `lesson_chosen`.
 
-From 0.23.0 on, it holds the vocabulary of anchor skills too, `@altnovatrail/spec/format/anchors.json`: an array of each anchor skill of the shared taxonomy, by its `id`, such as `core.multiplication-table`, and its English `title`, with `deprecated: true` where the vocabulary marks it so, in the order of the branches of [`shared-taxonomy.schema.json`](https://github.com/altnovatrail/spec/blob/main/format/schemas/shared-taxonomy.schema.json) ([the format's text](https://github.com/altnovatrail/spec/blob/main/format/README.md)). A learner's app names an anchor skill by words of its own in the language of its interface, falls back on the title for one it has no words for, and its tests hold its words to the same IDs.
-
-The types are declarations alone, with no code to run, so import them with `import type`; the JSON of the page and of the anchor skills is data, which a module imports with `with { type: "json" }` or reads as a file:
+The types are declarations alone, with no code to run, so import them with `import type`; the page's JSON is data, which a module imports with `with { type: "json" }` or reads as a file:
 
 ```ts
 import type { Manifest, Task } from "@altnovatrail/spec/formatv0";

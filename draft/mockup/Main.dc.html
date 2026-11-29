@@ -268,7 +268,7 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
 :where(.ph-home) .nt-subject-kind[data-kind="sequential"] { background: #1d1d1f; color: #ffffff; }
 :where(.ph-home) .nt-subject-kind[data-kind="rubric"] { background: rgb(246, 236, 252); color: #7a2ea8; }
 :where(.ph-home) .nt-subject-kind[data-kind="sheet"] { background: #fff4cc; color: #7a5200; }
-:where(.ph-home) button.nt-subject-kind { border: 0; font-family: inherit; cursor: pointer; }
+:where(.ph-home) button.nt-subject-kind { border: 0; border-block: 0.5625rem solid transparent; font-family: inherit; cursor: pointer; } :where(.ph-home) button.nt-subject-kind[data-kind] { background-clip: padding-box; } :where(.ph-home) .nt-course-name > button.nt-subject-kind { margin-block: -0.5625rem; }
 :where(.ph-home) .nt-kind-pop { display: flex; flex-direction: column; gap: 14px; box-sizing: border-box; background: rgba(255,255,255,0.98); color: #1d1d1f; }
 :where(.ph-home) .nt-kind-top { display: flex; align-items: center; gap: 12px; }
 :where(.ph-home) .nt-kind-top h2 { margin: 0; font-size: 17px; font-weight: 600; }
@@ -297,7 +297,7 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
 :where(.ph-home) .nt-kind-ok.nt-key-quiet { background: transparent; }
 /* The course: its label Evolving, purple beside the blue Adaptive, its sparkle the gradient #nt-evo; on Home the grade behind its pill and the list of its grades. */
 :where(.ph-home) .nt-subject-kind[data-kind="evolving"], :where(.ph-home) .nt-kind-badge[data-kind="evolving"] { background: #f1ebfd; color: #5b2fb0; }
-:where(.ph-home) button.nt-subject-kind[data-kind="evolving"][aria-expanded="true"] { box-shadow: 0 0 0 2px #7c4ddb; }
+:where(.ph-home) button.nt-subject-kind[data-kind="evolving"][aria-expanded="true"] { box-shadow: inset 0 0 0 2px #7c4ddb; }
 :where(.ph-home) .nt-kind-sign[data-kind="evolving"] { color: #5b2fb0; }
 :where(.ph-home) button.nt-grade-pill { display: inline-flex; align-items: center; gap: 4px; min-block-size: 30px; min-inline-size: 0; block-size: 30px; padding: 0 8px 0 12px; border: 0; border-radius: 15px; background: #f2f2f7; color: #1d1d1f; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
 :where(.ph-home) button.nt-grade-pill svg { font-size: 18px; }
@@ -376,7 +376,7 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
 :where(.ph-home) .nt-mp-sec { display: flex; flex-direction: column; gap: 14px; }
 :where(.ph-home) .nt-mp-h2 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
 :where(.ph-home) .nt-mp-h2 > span { color: #6e6e73; }
-:where(.ph-home) .nt-mp-desc { max-inline-size: 62ch; font-size: 17px; line-height: 1.55; }
+:where(.ph-home) .nt-mp-desc { font-size: 17px; line-height: 1.55; }
 :where(.ph-home) .nt-mp-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 4px; }
 :where(.ph-home) .nt-mp-chips-k { margin-inline-end: 2px; color: #6e6e73; font-size: 13px; }
 :where(.ph-home) .nt-mp-chip { display: inline-flex; align-items: center; block-size: 30px; padding: 0 12px; border-radius: 15px; background: rgba(118,118,128,0.12); color: #3a3a3c; font-size: 14px; }
@@ -391,7 +391,7 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
 :where(.ph-home) .nt-mp-ex-words { display: flex; flex-direction: column; min-inline-size: 0; }
 :where(.ph-home) .nt-mp-ex-words b { font-size: 14px; font-weight: 600; }
 :where(.ph-home) .nt-mp-ex-words span { color: #6e6e73; font-size: 13px; }
-:where(.ph-home) .nt-mp-diff { flex: none; display: flex; gap: 3px; }
+:where(.ph-home) .nt-mp-diff-at { flex: none; display: flex; align-items: center; gap: 6px; } .nt-mp-diff-k { color: #6e6e73; font-size: 12px; } .nt-mp-diff { flex: none; display: flex; gap: 3px; }
 :where(.ph-home) .nt-mp-diff i { box-sizing: border-box; inline-size: 8px; block-size: 8px; border: 1.5px solid #8e8e93; border-radius: 50%; }
 :where(.ph-home) .nt-mp-diff i[data-on="true"] { border-color: #0071e3; background: #0071e3; }
 :where(.ph-home) .nt-mp-tier { padding: 18px 20px 10px; }
@@ -2777,9 +2777,6 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
               <sc-for list="{{m.chips}}" as="c" hint-placeholder-count="3"><span style="height: 28px; padding: 0 11px; border-radius: 14px; background: rgba(118,118,128,0.10); display: flex; align-items: center; font-size: 13px; color: #3A3A3C">{{c.t}}</span></sc-for>
               <button onClick="{{m.skills}}" aria-expanded="{{m.skillsOpen}}" aria-label="Every skill of {{m.name}}" style="height: 28px; padding: 0 11px; border-radius: 14px; background: rgba(0,113,227,0.08); display: flex; align-items: center; gap: 2px; font-size: 13px; font-weight: 600; color: #0066CC">{{m.rest}}<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10l5 5 5-5"></path></svg></button>
             </span>
-            <sc-if value="{{m.builds}}" hint-placeholder-val="{{ false }}">
-            <span style="margin-top: 10px; display: flex; align-items: center; gap: 6px; font-size: 13px; color: #6E6E73"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16M6 16h12M8 12h8M10 8h4"></path></svg>{{m.builds}}</span>
-            </sc-if>
             <!-- The profile's own progress: a square for each skill in its state's colour, as on Home's card, and a line of the counts. -->
             <sc-if value="{{m.own}}" hint-placeholder-val="{{ false }}">
             <div class="nt-dots nt-catalog-dots" role="img" aria-label="{{m.aria}}" style="margin-top: 14px"><sc-for list="{{m.dots}}" as="d" hint-placeholder-count="20"><i data-state="{{d.st}}"></i></sc-for></div>
@@ -3104,7 +3101,7 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
             </div>
             <div class="nt-mp-ex-foot">
               <span class="nt-mp-ex-words"><b>{{e.skill}}</b><sc-if value="{{e.band}}" hint-placeholder-val="{{ true }}"><span>{{e.band}}</span></sc-if></span>
-              <span class="nt-mp-diff" role="img" aria-label="{{e.diffAria}}"><sc-for list="{{e.diff}}" as="d" hint-placeholder-count="5"><i data-on="{{d.on}}"></i></sc-for></span>
+              <span class="nt-mp-diff-at"><span class="nt-mp-diff-k" aria-hidden="true">Difficulty</span><span class="nt-mp-diff" role="img" aria-label="{{e.diffAria}}"><sc-for list="{{e.diff}}" as="d" hint-placeholder-count="5"><i data-on="{{d.on}}"></i></sc-for></span></span>
             </div>
           </li>
           </sc-for>
@@ -3124,7 +3121,7 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
         </div>
         <ul class="nt-mp-legend"><sc-for list="{{hs.page.legend}}" as="g" hint-placeholder-count="4"><li><span class="nt-dots" aria-hidden="true"><i data-state="{{g.st}}"></i></span>{{g.word}}</li></sc-for><li>The number is the skill’s count of tasks</li></ul>
       </section>
-      <!-- Information: the manifest's facts — the version, the authors, the license, whom it is for, the explanation language and the anchor skills it builds on —, and Disconnect, the one place a module is disconnected. -->
+      <!-- Information: the manifest's facts — the version, the authors, the license, whom it is for and the explanation language —, and Disconnect, the one place a module is disconnected. -->
       <section class="nt-mp-sec" aria-label="Information">
         <h2>Information</h2>
         <dl class="nt-mp-info" style="grid-template-columns: {{hs.page.infoCols}}"><sc-for list="{{hs.page.info}}" as="r" hint-placeholder-count="6"><div><dt>{{r.k}}</dt><dd>{{r.v}}</dd></div></sc-for></dl>
@@ -3443,7 +3440,7 @@ const PAGES = {
     techs: ['Draw the problem', 'Make a table', 'Start with small numbers', 'List systematically', 'Work from the end', 'Look for a pattern', 'Suppose the opposite', 'Watch the parity', 'Pigeons and pigeonholes', 'Mirror the moves'],
     bands: ['Grades 1–2', 'Grades 3–4', 'Grades 5–6'], lessons: 8, forK: 'Under 13', forSub: 'and grown-ups', lang: ['EN', 'English'],
     examples: [{ task: 1, band: 0, diff: 2 }, { task: 2, band: 1, diff: 1 }, { task: 3, band: 2, diff: 3 }],
-    info: [['Version', '0.1.0'], ['Authors', 'The NovaTrail authors'], ['License', 'Apache-2.0'], ['For', 'Under 13 · grades 1–6'], ['Explanation language', 'English'], ['Builds on', 'Division with a remainder, Fractions of a whole']] },
+    info: [['Version', '0.1.0'], ['Authors', 'The NovaTrail authors'], ['License', 'Apache-2.0'], ['For', 'Under 13 · grades 1–6'], ['Explanation language', 'English']] },
   'Short essays': { line: 'Writing · Adaptive · English', tagline: 'Write short essays, and see how each one meets its criteria.',
     desc: ['Short essays on topics a learner can picture — a talking umbrella, a day worth remembering —, each written by hand on a lined sheet.',
       'There is no mark out of ten: the feedback goes criterion by criterion — the structure, the ideas and the words — and says what to try next.'],
@@ -5784,10 +5781,10 @@ class Component extends DCLogic {
 
     // The catalog: the three modules of the first slice, connected, and the check board beside them (architecture 3.10).
     // What a card says is the module's own: its subject and audience, its kind, a line of what it teaches, its skills by
-    // the graph, the anchor skills it builds on, and the profile's progress; "About the module" opens its page, and nothing else on the card does.
+    // the graph, and the profile's progress; "About the module" opens its page, and nothing else on the card does.
     const ABOUT = {
       'Olympiad maths 1–6': { line: 'Mathematics · Grades 1–6 · Adaptive', desc: 'Olympiad problems for grades 1–6: patterns, logic, shapes and reasoning, each task at a band of its own.',
-        skills: 45, chips: ['Number patterns', 'Logic puzzles', 'Perimeter'], builds: 'Builds on division with remainder and fractions of a whole' },
+        skills: 45, chips: ['Number patterns', 'Logic puzzles', 'Perimeter'] },
       'Short essays': { line: 'Writing · 13 and up · Feedback by criteria', desc: 'Short essays in English: a rubric gives feedback on each by its criteria — the structure, the ideas and the words.',
         skills: 18, chips: ['Topic sentence', 'Order of ideas', 'Linking words'], rubric: 'Feedback by criteria on each of its 18 skills' }
     };
@@ -5805,7 +5802,7 @@ class Component extends DCLogic {
       const tiers = a.tiers || (MAPS[m.name] ? MAPS[m.name].tiers.map((name, t) => ({ name: name.toUpperCase(), skills: MAPS[m.name].skills.filter((k) => k.t === t).map((k) => k.name) })) : []);
       const progress = !own ? '' : a.rubric ? a.rubric : masteredOf({ sk }) + ' of ' + total + ' mastered' + (sk[2] ? ' · ' + sk[2] + ' in progress' : '');
       return { ...m, ...a, own, off: !own, map: toMap(m.name === BOARD.name ? MODS[0].name : m.name), mapAria: 'Skill map of ' + m.name,
-        skillsHead: 'SKILLS · ' + total, chips: a.chips.map((t) => ({ t })), rest: total > shown ? '+' + (total - shown) + ' more' : 'All', builds: a.builds || '',
+        skillsHead: 'SKILLS · ' + total, chips: a.chips.map((t) => ({ t })), rest: total > shown ? '+' + (total - shown) + ' more' : 'All',
         dots: a.rubric ? Array.from({ length: total }, () => ({ st: 'feedback-by-criteria' })) : sk.flatMap((n, i) => Array.from({ length: n }, () => ({ st: ST[i] }))),
         aria: a.rubric ? 'All the skills: Feedback by criteria: ' + total : 'All the skills: ' + STATES.map((x, i) => x[1] + ': ' + sk[i]).join(', '), progress,
         counts: a.counts || total + ' skills', page: toPage(m.name),
