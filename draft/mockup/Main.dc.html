@@ -338,7 +338,7 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
 :where(.ph-home) .nt-grade-progress { display: flex; flex-direction: column; gap: 6px; color: #3a3a3c; font-size: 13px; }
 :where(.ph-home) .nt-grade-foot { display: flex; flex-wrap: wrap; gap: 0 8px; margin-top: auto; border-top: 1px solid #e5e5ea; }
 :where(.ph-home) .nt-grade-foot > button:first-child { margin-inline-start: -10px; }
-:where(.ph-home) button.nt-grade-link { display: inline-flex; align-items: center; gap: 6px; block-size: 44px; padding: 0 10px; border-radius: 22px; color: #0066cc; font-size: 15px; font-weight: 600; }
+:where(.ph-home) button.nt-grade-link { display: inline-flex; align-items: center; gap: 6px; block-size: 44px; padding: 0 10px; border-radius: 22px; color: #0066cc; font-size: 14px; font-weight: 600; }
 :where(.ph-home) .nt-course-about { align-self: flex-start; }
 :where(.ph-home) .nt-course-num { box-sizing: border-box; flex: none; display: inline-flex; align-items: center; justify-content: center; inline-size: 40px; block-size: 40px; border-radius: 11px; background: linear-gradient(135deg, #64d2ff 0%, #0a84ff 100%); color: #ffffff; font-size: 17px; font-weight: 700; }
 :where(.ph-home) .nt-course-num[data-off="true"] { border: 2px dashed #8bb8ee; background: transparent; color: #0066cc; }
@@ -2824,9 +2824,9 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
               <button onClick="{{m.connect}}" style="margin: 2px 0 4px; height: 44px; padding: 0 20px; border-radius: 22px; background: #0071E3; color: #FFFFFF; font-size: 15px; font-weight: 600; display: flex; align-items: center; gap: 6px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Connect</button>
               </sc-if>
               <span style="margin-left: auto; margin-right: -10px; display: flex; align-items: center">
-                <button onClick="{{m.page}}" aria-label="About the module: {{m.name}}" style="height: 44px; padding: 0 10px; border-radius: 22px; display: flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 600; color: #0066CC"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 11v5.5"></path><circle cx="12" cy="7.6" r="0.5" fill="currentColor"></circle></svg>About the module</button>
+                <button onClick="{{m.page}}" aria-label="About the module: {{m.name}}" style="height: 44px; padding: 0 10px; border-radius: 22px; display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; color: #0066CC"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 11v5.5"></path><circle cx="12" cy="7.6" r="0.5" fill="currentColor"></circle></svg>About the module</button>
                 <sc-if value="{{m.own}}" hint-placeholder-val="{{ true }}">
-                <button onClick="{{m.map}}" aria-label="{{m.mapAria}}" style="height: 44px; padding: 0 10px; border-radius: 22px; display: flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 600; color: #0066CC"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{hs.icons.map}}"></path></svg>Skill map</button>
+                <button onClick="{{m.map}}" aria-label="{{m.mapAria}}" style="height: 44px; padding: 0 10px; border-radius: 22px; display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; color: #0066CC"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{hs.icons.map}}"></path></svg>Skill map</button>
                 </sc-if>
               </span>
             </span>
