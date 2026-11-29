@@ -3160,7 +3160,7 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
     </div>
     </sc-if>
     </sc-if>
-    <!-- The course's page: its header, facts, what it is, its grades as the tiles of its card — Connect asks first, and About the module opens the grade's page, which goes back here —, and Information. -->
+    <!-- The course's page: its header, facts, what it is, its grades as the tiles of its card with no Connect — a grade is connected in Subjects or on its own page —, About the module opening the grade's page, which goes back here, and Information. -->
     <sc-if value="{{hs.page.isCourse}}" hint-placeholder-val="{{ false }}">
     <div class="nt-mp-col">
       <header class="nt-mp-head">
@@ -3187,7 +3187,6 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
                 <span class="nt-course-num" data-off="{{r.offStr}}" aria-hidden="true">{{r.n}}</span>
                 <span class="nt-grade-words"><span class="nt-grade-name">{{r.name}}</span><span class="nt-grade-sub">{{r.sub}}</span></span>
                 <sc-if value="{{r.on}}" hint-placeholder-val="{{ true }}"><span class="nt-course-on"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="{{hs.ai.checkCircle}}"></path></svg>Connected</span></sc-if>
-                <sc-if value="{{r.off}}" hint-placeholder-val="{{ false }}"><button class="nt-course-btn nt-course-sm" onClick="{{r.ask}}" aria-haspopup="dialog" aria-expanded="{{r.askStr}}" aria-label="Connect {{r.name}}"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="{{hs.ai.add}}"></path></svg>Connect</button></sc-if>
               </span>
               <span class="nt-grade-tag">{{r.tagline}}</span>
               <!-- A connected grade's progress: a square a skill in its state's colour, as on Home's card, and its counts. -->
@@ -3199,22 +3198,6 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
                 <button class="nt-grade-link" onClick="{{r.page}}" aria-label="About the module: {{r.name}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 11v5.5"></path><circle cx="12" cy="7.6" r="0.5" fill="currentColor"></circle></svg>About the module</button>
                 <button class="nt-grade-link" onClick="{{r.map}}" aria-label="Skill map: {{r.name}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{hs.icons.map}}"></path></svg>Skill map</button>
               </span>
-              <!-- Connect a grade: what it teaches, its AI, its version, authors and license, then Connect or Not now. -->
-              <sc-if value="{{r.askOn}}" hint-placeholder-val="{{ false }}">
-              <div class="nt-pop nt-course-pop" role="dialog" aria-label="Connect {{r.name}}" style="z-index: 6; {{hs.P.connect}}">
-                <div class="nt-course-head" style="align-items: center; gap: 12px">
-                  <span class="nt-course-num" aria-hidden="true">{{r.n}}</span>
-                  <div class="nt-course-words" style="padding-top: 0; gap: 0"><h2>{{r.name}}</h2><p>{{hs.course.name}} · not connected</p></div>
-                  <button class="nt-course-round" onClick="{{hs.closePop}}" aria-label="Close"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="{{hs.ai.close}}"></path></svg></button>
-                </div>
-                <ul class="nt-course-facts">
-                  <li><span class="nt-kind-sign" aria-hidden="true"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor"><path d="{{hs.ai.school}}"></path></svg></span>{{r.teaches}}</li>
-                  <li><span class="nt-kind-sign" data-kind="evolving" aria-hidden="true"><svg viewBox="0 0 24 24" width="1em" height="1em"><path d="{{hs.ai.evo}}" fill="url(#nt-evo)"></path></svg></span>AI writes the tasks, and the course improves itself</li>
-                  <li><span class="nt-kind-sign" aria-hidden="true"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor"><path d="{{hs.ai.info}}"></path></svg></span>{{r.made}}</li>
-                </ul>
-                <div class="nt-course-btns"><button class="nt-course-btn" onClick="{{r.connect}}"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="{{hs.ai.add}}"></path></svg>Connect</button><button class="nt-course-btn nt-course-ghost" onClick="{{hs.closePop}}">Not now</button></div>
-              </div>
-              </sc-if>
             </li>
             </sc-for>
         </ul>
@@ -5864,7 +5847,7 @@ class Component extends DCLogic {
   }
 
   // The course's page over Subjects, from About the course: its header — its letter, title, line and how many grades are
-  // connected —, its facts, what it is, its grades as the tiles of its card, and Information. It reads nothing of its own:
+  // connected —, its facts, what it is, its grades as the tiles of its card with no Connect, and Information. It reads nothing of its own:
   // all of it is the course's and its grades' modules', which Subjects has read; a grade's About the module opens that
   // grade's page, which goes back here.
   coursePageVals(s, PH) {
