@@ -149,7 +149,7 @@ test("a card of Subjects opens its module page by About the module alone, and th
   assert.equal(main.state.modPage, null);
 });
 
-test("N of M mastered counts the skills time to review too, and About the course says the course's own facts", async () => {
+test("N of M mastered counts the skills time to review too, and the course's page says the course's own facts", async () => {
   const flat = (el) => el.textContent.replace(/\s+/g, " ");
   const home = await drawState("home", "ipad");
   assert.match(flat(home.frame), /17 of 45 mastered/, "Home's card: 14 mastered and 3 to review");
@@ -159,10 +159,8 @@ test("N of M mastered counts the skills time to review too, and About the course
   assert.match(flat(map.frame), /12 of 12 mastered/, "a tier of the map: 11 mastered and 1 to review");
   const page = await drawState("module-page", "ipad");
   assert.match(flat(page.frame), /Mastered 17 of 45/);
-  const course = await drawState("subjects-course", "ipad");
-  course.app.find("Main")[0].comp.renderVals().hs.course.about();
-  course.app.settle();
-  const about = flat(course.frame.querySelector("[role=dialog][aria-label='About Olympiad tasks']"));
+  const course = await drawState("course-page", "ipad");
+  const about = flat(course.frame.querySelector("section[aria-label='Information']"));
   for (const fact of ["Course", "Version", "Grades", "Explanation language"]) assert.ok(about.includes(fact), fact);
   for (const fact of ["Authors", "License"]) assert.ok(!about.includes(fact), `no ${fact}: a course has none`);
 });

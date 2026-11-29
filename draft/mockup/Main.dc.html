@@ -362,6 +362,7 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
 @keyframes ntPush{from{transform:translateX(100%)}to{transform:none}}
 :where(.ph-home) .nt-mp { position: absolute; inset: 0; z-index: 9; overflow-y: auto; touch-action: pan-y; background: #f2f2f7; color: #1d1d1f; font-size: 15px; line-height: 1.45; box-shadow: -8px 0 24px rgba(0,0,0,0.08); animation: ntPush .35s cubic-bezier(.2,.8,.2,1); }
 :where(.ph-home) .nt-mp p { margin: 0; }
+:where(.ph-home) .nt-mp-grades .nt-grade { background: #ffffff; box-shadow: 0 1px 2px rgba(0,0,0,0.04), 0 8px 24px rgba(17,24,39,0.06); }
 :where(.ph-home) .nt-mp h1 { margin: 0; font-size: 34px; font-weight: 700; line-height: 1.15; letter-spacing: -0.4px; }
 :where(.ph-home) .nt-mp h2 { margin: 0; font-size: 24px; font-weight: 700; line-height: 1.2; letter-spacing: -0.2px; }
 :where(.ph-home) .nt-mp-bar { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 32px; background: rgba(242,242,247,0.86); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); }
@@ -2722,10 +2723,10 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
             <div class="nt-course-name" data-tight="{{hs.course.tight}}"><span>{{hs.course.name}}</span><span class="nt-kind-marks"><button class="nt-subject-kind" data-kind="adaptive" onClick="{{hs.course.k.kindOpen}}" aria-haspopup="dialog" aria-expanded="{{hs.course.k.kindStr}}" aria-label="Adaptive: what it means"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="{{hs.ai.engine}}"></path></svg><span class="nt-kind-word">Adaptive</span></button><button class="nt-subject-kind" data-kind="evolving" onClick="{{hs.course.evoToggle}}" aria-haspopup="dialog" aria-expanded="{{hs.course.evoStr}}" aria-label="Evolving: AI runs this course. What it means"><svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true"><path d="{{hs.ai.evo}}" fill="url(#nt-evo)"></path></svg><span class="nt-kind-word">Evolving</span></button></span></div>
             <span class="nt-course-line">{{hs.course.line}}</span>
           </div>
-          <sc-if value="{{hs.isPad}}" hint-placeholder-val="{{ true }}"><span style="margin: -4px 0 0 0"><button class="nt-grade-link nt-course-about" onClick="{{hs.course.about}}" aria-expanded="{{hs.course.aboutStr}}" aria-label="About the course: {{hs.course.name}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 11v5.5"></path><circle cx="12" cy="7.6" r="0.5" fill="currentColor"></circle></svg>About the course</button></span></sc-if>
+          <sc-if value="{{hs.isPad}}" hint-placeholder-val="{{ true }}"><span style="margin: -4px 0 0 0"><button class="nt-grade-link nt-course-about" onClick="{{hs.course.about}}" aria-label="About the course: {{hs.course.name}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 11v5.5"></path><circle cx="12" cy="7.6" r="0.5" fill="currentColor"></circle></svg>About the course</button></span></sc-if>
         </div>
         <span class="nt-course-desc">{{hs.course.desc}}</span>
-        <sc-if value="{{hs.isPhone}}" hint-placeholder-val="{{ false }}"><span style="margin: -10px 0 -4px -10px"><button class="nt-grade-link nt-course-about" onClick="{{hs.course.about}}" aria-expanded="{{hs.course.aboutStr}}" aria-label="About the course: {{hs.course.name}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 11v5.5"></path><circle cx="12" cy="7.6" r="0.5" fill="currentColor"></circle></svg>About the course</button></span></sc-if>
+        <sc-if value="{{hs.isPhone}}" hint-placeholder-val="{{ false }}"><span style="margin: -10px 0 -4px -10px"><button class="nt-grade-link nt-course-about" onClick="{{hs.course.about}}" aria-label="About the course: {{hs.course.name}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 11v5.5"></path><circle cx="12" cy="7.6" r="0.5" fill="currentColor"></circle></svg>About the course</button></span></sc-if>
         <ul class="nt-course-tiles" data-phone="{{hs.course.phone}}">
           <sc-for list="{{hs.course.tiles}}" as="r" hint-placeholder-count="6">
           <li class="nt-grade" aria-label="{{r.name}}">
@@ -2778,16 +2779,6 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
           <div class="nt-kind-top"><span class="nt-kind-badge" data-kind="evolving" aria-hidden="true"><svg viewBox="0 0 24 24" width="1em" height="1em"><path d="{{hs.ai.evo}}" fill="url(#nt-evo)"></path></svg></span><div><h2>Evolving</h2><p>{{hs.evo.sub}}</p></div></div>
           <ul class="nt-kind-lines"><sc-for list="{{hs.evo.lines}}" as="k" hint-placeholder-count="3"><li><span class="nt-kind-sign" data-kind="{{k.kind}}" aria-hidden="true"><svg viewBox="0 0 24 24" width="1em" height="1em"><path d="{{k.icon}}" fill="{{k.fill}}"></path></svg></span>{{k.text}}</li></sc-for></ul>
           <button class="nt-kind-ok" onClick="{{hs.closePop}}">Got it</button>
-        </div>
-        </sc-if>
-        <!-- About the course: what it is, its grades, its authors and license. -->
-        <sc-if value="{{hs.course.aboutOn}}" hint-placeholder-val="{{ false }}">
-        <div class="nt-pop" role="dialog" aria-label="About {{hs.course.name}}" style="z-index: 6; box-sizing: border-box; background: rgba(255,255,255,0.98); {{hs.P.about}}">
-          <sc-if value="{{hs.isPhone}}" hint-placeholder-val="{{ false }}"><button class="ib" onClick="{{hs.closePop}}" aria-label="Close" style="position: absolute; top: 8px; right: 8px; color: #6E6E73"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></sc-if>
-          <span style="display: block; padding: 4px 10px 8px; font-size: 15px; font-weight: 600">About the course</span>
-          <sc-for list="{{hs.course.facts}}" as="f" hint-placeholder-count="5">
-            <span style="display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 8px 10px; border-top: 0.5px solid rgba(60,60,67,0.18); font-size: 14px"><span style="color: #6E6E73">{{f.k}}</span><span style="text-align: right; color: #1D1D1F">{{f.v}}</span></span>
-          </sc-for>
         </div>
         </sc-if>
       </article>
@@ -3074,7 +3065,7 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
   <sc-if value="{{hs.page.on}}" hint-placeholder-val="{{ false }}">
   <div class="nt-mp" role="region" aria-label="{{hs.page.name}}" tabindex="{{scrollTab}}" onPointerDown="{{hs.page.down}}" onPointerUp="{{hs.page.up}}" onPointerCancel="{{hs.page.cancel}}">
     <div class="nt-mp-bar">
-      <button class="nt-mp-pill" onClick="{{hs.page.back}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>Subjects</button>
+      <button class="nt-mp-pill" onClick="{{hs.page.back}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>{{hs.page.backName}}</button>
       <sc-if value="{{hs.page.hasMap}}" hint-placeholder-val="{{ true }}">
       <button class="nt-mp-pill" onClick="{{hs.page.map}}" aria-label="{{hs.page.mapAria}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{hs.icons.map}}"></path></svg>Skill map</button>
       </sc-if>
@@ -3089,6 +3080,7 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
       <i class="nt-sk" aria-hidden="true" style="inline-size: 100%; block-size: 220px; border-radius: 20px"></i>
     </div>
     </sc-if>
+    <sc-if value="{{hs.page.isModule}}" hint-placeholder-val="{{ true }}">
     <sc-if value="{{hs.page.ready}}" hint-placeholder-val="{{ true }}">
     <div class="nt-mp-col">
       <!-- The header: the module's letter on its colour, as on its card, its title, its tagline, "subject · grades · kind · language", and Continue and Connected, or Connect, and the profile's progress. -->
@@ -3164,6 +3156,72 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
         <sc-if value="{{hs.page.isOn}}" hint-placeholder-val="{{ true }}">
         <button class="nt-mp-off" onClick="{{hs.page.disconnect}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7.5 12h9"></path><circle cx="12" cy="12" r="8.5"></circle></svg>Disconnect the module</button>
         </sc-if>
+      </section>
+    </div>
+    </sc-if>
+    </sc-if>
+    <!-- The course's page: its header, facts, what it is, its grades as the tiles of its card — Connect asks first, and About the module opens the grade's page, which goes back here —, and Information. -->
+    <sc-if value="{{hs.page.isCourse}}" hint-placeholder-val="{{ false }}">
+    <div class="nt-mp-col">
+      <header class="nt-mp-head">
+        <span class="nt-mp-tile" aria-hidden="true" style="background: {{hs.page.color}}">{{hs.page.glyph}}</span>
+        <div class="nt-mp-words">
+          <h1>{{hs.page.name}}</h1>
+          <p class="nt-mp-line">{{hs.page.line}}</p>
+          <div class="nt-mp-acts"><span class="nt-mp-progress">{{hs.page.progress}}</span></div>
+        </div>
+      </header>
+      <ul class="nt-mp-facts" aria-label="The course in short" style="grid-template-columns: {{hs.page.factCols}}">
+        <sc-for list="{{hs.page.facts}}" as="f" hint-placeholder-count="4"><li><span class="nt-mp-cap">{{f.k}}</span><b>{{f.v}}</b><span>{{f.sub}}</span></li></sc-for>
+      </ul>
+      <section class="nt-mp-sec" aria-label="About the course">
+        <h2>About the course</h2>
+        <sc-for list="{{hs.page.desc}}" as="p" hint-placeholder-count="1"><p class="nt-mp-desc">{{p.t}}</p></sc-for>
+      </section>
+      <section class="nt-mp-sec" aria-label="Grades">
+        <h2>{{hs.page.gradesHead}}</h2>
+        <ul class="nt-course-tiles nt-mp-grades" data-phone="{{hs.course.phone}}">
+            <sc-for list="{{hs.course.tiles}}" as="r" hint-placeholder-count="6">
+            <li class="nt-grade" aria-label="{{r.name}}">
+              <span class="nt-grade-top">
+                <span class="nt-course-num" data-off="{{r.offStr}}" aria-hidden="true">{{r.n}}</span>
+                <span class="nt-grade-words"><span class="nt-grade-name">{{r.name}}</span><span class="nt-grade-sub">{{r.sub}}</span></span>
+                <sc-if value="{{r.on}}" hint-placeholder-val="{{ true }}"><span class="nt-course-on"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="{{hs.ai.checkCircle}}"></path></svg>Connected</span></sc-if>
+                <sc-if value="{{r.off}}" hint-placeholder-val="{{ false }}"><button class="nt-course-btn nt-course-sm" onClick="{{r.ask}}" aria-haspopup="dialog" aria-expanded="{{r.askStr}}" aria-label="Connect {{r.name}}"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="{{hs.ai.add}}"></path></svg>Connect</button></sc-if>
+              </span>
+              <span class="nt-grade-tag">{{r.tagline}}</span>
+              <!-- A connected grade's progress: a square a skill in its state's colour, as on Home's card, and its counts. -->
+              <sc-if value="{{r.on}}" hint-placeholder-val="{{ true }}">
+              <span class="nt-grade-progress"><span class="nt-dots nt-catalog-dots" role="img" aria-label="{{r.aria}}"><sc-for list="{{r.dots}}" as="d" hint-placeholder-count="16"><i data-state="{{d.st}}"></i></sc-for></span><span>{{r.progress}}</span></span>
+              </sc-if>
+              <!-- About the module opens the grade's module page; Skill map its map, a grade not connected too. -->
+              <span class="nt-grade-foot">
+                <button class="nt-grade-link" onClick="{{r.page}}" aria-label="About the module: {{r.name}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 11v5.5"></path><circle cx="12" cy="7.6" r="0.5" fill="currentColor"></circle></svg>About the module</button>
+                <button class="nt-grade-link" onClick="{{r.map}}" aria-label="Skill map: {{r.name}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{hs.icons.map}}"></path></svg>Skill map</button>
+              </span>
+              <!-- Connect a grade: what it teaches, its AI, its version, authors and license, then Connect or Not now. -->
+              <sc-if value="{{r.askOn}}" hint-placeholder-val="{{ false }}">
+              <div class="nt-pop nt-course-pop" role="dialog" aria-label="Connect {{r.name}}" style="z-index: 6; {{hs.P.connect}}">
+                <div class="nt-course-head" style="align-items: center; gap: 12px">
+                  <span class="nt-course-num" aria-hidden="true">{{r.n}}</span>
+                  <div class="nt-course-words" style="padding-top: 0; gap: 0"><h2>{{r.name}}</h2><p>{{hs.course.name}} · not connected</p></div>
+                  <button class="nt-course-round" onClick="{{hs.closePop}}" aria-label="Close"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="{{hs.ai.close}}"></path></svg></button>
+                </div>
+                <ul class="nt-course-facts">
+                  <li><span class="nt-kind-sign" aria-hidden="true"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor"><path d="{{hs.ai.school}}"></path></svg></span>{{r.teaches}}</li>
+                  <li><span class="nt-kind-sign" data-kind="evolving" aria-hidden="true"><svg viewBox="0 0 24 24" width="1em" height="1em"><path d="{{hs.ai.evo}}" fill="url(#nt-evo)"></path></svg></span>AI writes the tasks, and the course improves itself</li>
+                  <li><span class="nt-kind-sign" aria-hidden="true"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor"><path d="{{hs.ai.info}}"></path></svg></span>{{r.made}}</li>
+                </ul>
+                <div class="nt-course-btns"><button class="nt-course-btn" onClick="{{r.connect}}"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="{{hs.ai.add}}"></path></svg>Connect</button><button class="nt-course-btn nt-course-ghost" onClick="{{hs.closePop}}">Not now</button></div>
+              </div>
+              </sc-if>
+            </li>
+            </sc-for>
+        </ul>
+      </section>
+      <section class="nt-mp-sec" aria-label="Information">
+        <h2>Information</h2>
+        <dl class="nt-mp-info" style="grid-template-columns: {{hs.page.infoCols}}"><sc-for list="{{hs.page.info}}" as="r" hint-placeholder-count="4"><div><dt>{{r.k}}</dt><dd>{{r.v}}</dd></div></sc-for></dl>
       </section>
     </div>
     </sc-if>
@@ -3503,7 +3561,7 @@ function picOf(pic) {
 }
 // The pop-overs of Home and Subjects close together: a place, another pop-over or the scrim shuts them all.
 const HOME_SHUT = { homeLoading: false, helpOpen: false, switchOpen: false, menuView: 'main', pagesOpen: false, grownOpen: false, bellOpen: false, quotaOpen: false, modsOpen: false, chatOpen: false, skillsMod: null, mapSel: null, tasksPick: null, kindMod: null, dotsMod: null, dotsAt: null,
-  gradesOpen: false, evoOpen: false, courseAsk: null, courseMore: null, modPage: null, pageLoading: false, techAll: false };
+  gradesOpen: false, evoOpen: false, courseAsk: null, modPage: null, pageFrom: null, pageLoading: false, techAll: false };
 const HOME_POP = 'border-radius: 20px; padding: 10px; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.08), 0 16px 48px rgba(17,24,39,0.16)';
 const HOME_SHEET = 'left: 0; right: 0; bottom: 0; border-radius: 28px 28px 0 0; padding: 56px 16px 28px; box-shadow: 0 -10px 40px rgba(0,0,0,0.16)';
 // A few of its eleven tasks, in English for the mockup. w and ch are in the page's units, as a crop's: the text wraps at
@@ -5701,7 +5759,7 @@ class Component extends DCLogic {
   // Where each pop-over of Home and Subjects hangs: from its button on the iPad, a sheet from the bottom on the phone.
   homePops(PH) {
     const POP = HOME_POP, SHEET = HOME_SHEET;
-    return PH ? { account: SHEET, bell: SHEET, quota: SHEET, pages: SHEET, mods: SHEET, about: 'position: fixed; ' + SHEET, skills: 'position: fixed; ' + SHEET, tasks: 'position: fixed; ' + SHEET, kind: 'position: fixed; ' + SHEET, dots: 'position: fixed; ' + SHEET,
+    return PH ? { account: SHEET, bell: SHEET, quota: SHEET, pages: SHEET, mods: SHEET, skills: 'position: fixed; ' + SHEET, tasks: 'position: fixed; ' + SHEET, kind: 'position: fixed; ' + SHEET, dots: 'position: fixed; ' + SHEET,
       courseKind: 'position: fixed; ' + SHEET, grades: 'position: fixed; ' + SHEET, evo: 'position: fixed; ' + SHEET, subjectsEvo: 'position: fixed; ' + SHEET, subjectsKind: 'position: fixed; ' + SHEET, connect: 'position: fixed; ' + SHEET + '; gap: 14px' } : {
       // Each hangs from its button in the row or the pills: under it, at its start or its end, as app's pop-overs.
       account: 'right: 41px; top: 86px; width: 320px; transform-origin: top right; ' + POP + '; padding: 8px',
@@ -5710,7 +5768,6 @@ class Component extends DCLogic {
       pages: 'left: 228px; top: 345px; width: 400px; transform-origin: top left; ' + POP + '; padding: 18px 8px 8px',
       mods: 'left: 190px; top: 208px; width: 300px; transform-origin: top left; ' + POP,
       // A card's own pop-overs hang inside it: About the course under its ⓘ at the top right, the skills under their chip.
-      about: 'position: absolute; right: 10px; top: 60px; width: 320px; transform-origin: top right; ' + POP + '; padding: 10px 8px 8px',
       skills: 'position: absolute; left: 12px; right: 12px; top: 196px; transform-origin: top left; ' + POP + '; padding: 10px 8px 10px',
       // Which tasks to solve hangs under its tile, as wide as the tile, so that Solve stays in sight.
       tasks: 'position: absolute; left: 0; right: 0; top: calc(100% + 8px); transform-origin: top center; ' + POP + '; padding: 18px',
@@ -5734,6 +5791,7 @@ class Component extends DCLogic {
     const key = s.modPage;
     if (!key) return { on: false };
     const SHUT = HOME_SHUT, conn = s.courseConn || [];
+    if (key === 'course') return this.coursePageVals(s, PH);
     const grade = COURSE.grades.find((g) => 'grade:' + g.n === key) || null, card = grade ? null : cards.find((c) => c.name === key);
     const base = grade ? COURSE.base : key, d = PAGES[base], on = grade ? conn.includes(grade.n) : card.own;
     const bands = grade ? ['Grade ' + grade.n] : d.bands, banded = bands.length > 1;
@@ -5794,13 +5852,36 @@ class Component extends DCLogic {
       legend: Object.keys(WORD).filter((k) => shown.has(k)).map((st) => ({ st, word: WORD[st] })),
       info: (grade ? [['Version', grade.ver], ['Authors', 'The NovaTrail authors'], ['License', 'Apache-2.0'], ['For', 'Under 13 · grade ' + grade.n], ['Explanation language', 'English']] : d.info).map(([k, v]) => ({ k, v })),
       infoCols: PH ? cols(1, 1) : cols(3, 3),
-      back: () => this.setState({ ...SHUT }), go: () => (this.setState({ ...SHUT }), open()),
+      isModule: true, isCourse: false, backName: s.pageFrom === 'course' ? COURSE.name : 'Subjects',
+      back: () => this.setState({ ...SHUT, ...(s.pageFrom ? { modPage: s.pageFrom } : {}) }), go: () => (this.setState({ ...SHUT }), open()),
       map: () => this.setState({ ...SHUT, screen: 'map', mapMod: base }), mapAria: 'Skill map of ' + (grade ? 'grade ' + grade.n : key),
       connect: () => this.setState(grade ? { courseConn: conn.concat([grade.n]).sort((a, b) => a - b) } : { boardOn: true }),
       disconnect: () => this.setState({ ...SHUT, ...(grade ? { courseConn: rest, courseGrade: s.courseGrade === grade.n ? (rest[0] || s.courseGrade) : s.courseGrade } : base === OLY || base === ESS ? {} : { boardOn: false }) }),
       // Back by a swipe from the left edge: a pointer down within 24 px of it, and up 72 px to the right.
       down: (e) => { this.edgeX = e.clientX - e.currentTarget.getBoundingClientRect().left < 24 ? e.clientX : null; },
-      up: (e) => { if (this.edgeX != null && e.clientX - this.edgeX > 72) this.setState({ ...SHUT }); this.edgeX = null; },
+      up: (e) => { if (this.edgeX != null && e.clientX - this.edgeX > 72) this.setState({ ...SHUT, ...(s.pageFrom ? { modPage: s.pageFrom } : {}) }); this.edgeX = null; },
+      cancel: () => { this.edgeX = null; } };
+  }
+
+  // The course's page over Subjects, from About the course: its header — its letter, title, line and how many grades are
+  // connected —, its facts, what it is, its grades as the tiles of its card, and Information. It reads nothing of its own:
+  // all of it is the course's and its grades' modules', which Subjects has read; a grade's About the module opens that
+  // grade's page, which goes back here.
+  coursePageVals(s, PH) {
+    const SHUT = HOME_SHUT, conn = s.courseConn || [], n = COURSE.grades.length;
+    const skills = COURSE.grades.reduce((a, g) => a + g.skills, 0);
+    const cols = (k, most) => 'repeat(' + Math.min(k, most) + ', minmax(0, 1fr))';
+    const facts = [['Grades', String(n), 'a module each'], ['Skills', String(skills), 'in ' + n + ' grades'], ['For', 'Under 13', 'grades 1–6'], ['Language', 'EN', 'English']]
+      .map(([k, v, sub]) => ({ k, v, sub }));
+    const back = () => this.setState({ ...SHUT });
+    return { on: true, loading: false, ready: true, isModule: false, isCourse: true, name: COURSE.name, color: COURSE.color, glyph: COURSE.glyph,
+      line: 'Mathematics · Grades 1–6 · Adaptive · Evolving · English', progress: conn.length + ' of ' + n + ' grades connected',
+      facts, factCols: PH ? cols(facts.length, 2) : cols(facts.length, 6), desc: [{ t: COURSE.desc }], gradesHead: 'Grades · ' + n,
+      // What a course says of itself: its ID, version, grades and language; the authors and the license are each grade's module's, on its page and in its Connect.
+      info: [['Course', COURSE.id], ['Version', COURSE.ver], ['Grades', '1–6, a module each'], ['Explanation language', 'English']].map(([k, v]) => ({ k, v })),
+      infoCols: PH ? cols(1, 1) : cols(2, 2), hasMap: false, backName: 'Subjects', back,
+      down: (e) => { this.edgeX = e.clientX - e.currentTarget.getBoundingClientRect().left < 24 ? e.clientX : null; },
+      up: (e) => { if (this.edgeX != null && e.clientX - this.edgeX > 72) back(); this.edgeX = null; },
       cancel: () => { this.edgeX = null; } };
   }
 
@@ -5868,16 +5949,15 @@ class Component extends DCLogic {
         return { kind: 'adaptive', kindName: 'Adaptive', kindIcon: h.kindIcon, kindSub: h.kindSub, kindLines: h.kindLines, kindPos: P.subjectsKind,
           kindOn: on, kindStr: String(on), kindOpen: () => this.setState({ ...SHUT, kindMod: on ? null : 'subjects:course' }) }; })(),
       tight: String(PH), phone: String(PH),
-      aboutOn: s.courseMore === 'course', aboutStr: String(s.courseMore === 'course'), about: () => this.setState({ ...SHUT, courseMore: this.state.courseMore === 'course' ? null : 'course' }),
-      // What a course says of itself: its ID, version, grades and language; the authors and the license are each grade's module's, on its page and in its Connect.
-      facts: [['Course', COURSE.id], ['Version', COURSE.ver], ['Grades', '1–6, a module each'], ['Explanation language', 'English']].map(([k, v]) => ({ k, v })),
+      // About the course opens the course's page, over Subjects as a module's.
+      about: toPage('course'),
       tiles: COURSE.grades.map((g) => {
         const on = conn.includes(g.n), ask = s.courseAsk === g.n;
         return { n: g.n, name: 'Grade ' + g.n, sub: g.skills + ' skills', tagline: g.tagline, on, off: !on, offStr: String(!on),
           dots: g.sk.flatMap((n, i) => Array.from({ length: n }, () => ({ st: ST[i] }))),
           aria: 'All the skills: ' + STATES.map((x, i) => x[1] + ': ' + g.sk[i]).join(', '),
           progress: 'Mastered ' + masteredOf(g) + ' of ' + g.skills + ' · in progress: ' + g.sk[2],
-          page: toPage('grade:' + g.n), map: toMap(COURSE.base),
+          page: () => this.setState({ ...SHUT, modPage: 'grade:' + g.n, pageFrom: s.modPage === 'course' ? 'course' : null }), map: toMap(COURSE.base),
           askOn: ask, askStr: String(ask), ask: () => this.setState({ ...SHUT, courseAsk: ask ? null : g.n }),
           connect: () => this.setState({ ...SHUT, courseConn: conn.concat([g.n]).sort((a, b) => a - b) }),
           teaches: g.skills + ' skills, lessons and tasks for grade ' + g.n, made: 'Version ' + g.ver + ' · the NovaTrail authors · Apache-2.0' };
@@ -5999,7 +6079,7 @@ class Component extends DCLogic {
       mapLegend: (M.skills[0].st === 'rubric' ? ['rubric'] : ['mastered', 'review', 'progress', 'ready', 'locked']).map((k) => ({ name: word(k), st: DOT[k], n: M.skills.filter((x) => x.st === k).length })),
       modPick: MODS.map((m) => ({ ...m, on: m.name === s.mapMod, bg: m.name === s.mapMod ? 'rgba(0,113,227,0.08)' : 'transparent', pick: () => this.setState({ ...SHUT, mapMod: m.name }) })),
 
-      anyPop: s.helpOpen || s.switchOpen || s.pagesOpen || s.grownOpen || s.bellOpen || s.quotaOpen || s.modsOpen || !!s.skillsMod || !!s.tasksPick || !!s.kindMod || !!s.dotsMod || !!s.gradesOpen || !!s.evoOpen || s.courseAsk != null || s.courseMore != null,
+      anyPop: s.helpOpen || s.switchOpen || s.pagesOpen || s.grownOpen || s.bellOpen || s.quotaOpen || s.modsOpen || !!s.skillsMod || !!s.tasksPick || !!s.kindMod || !!s.dotsMod || !!s.gradesOpen || !!s.evoOpen || s.courseAsk != null,
       scrim: PH ? 'rgba(0,0,0,0.22)' : 'transparent', closePop: () => this.setState({ ...SHUT }),
       // The bell's notices: the next version of the privacy policy, as its page names it, until a state says there is none.
       ...(() => {
