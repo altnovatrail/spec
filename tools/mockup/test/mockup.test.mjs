@@ -74,11 +74,18 @@ for (const device of Object.keys(BOARDS)) {
   test(`every state draws on the ${device}: what it shows, and nothing left of the template`, async (t) => {
     for (const state of STATES.filter((s) => devicesOf(s).includes(device))) {
       await t.test(state.name, async () => {
-        const { app, frame } = await drawState(state.name, device);
-        assert.deepEqual([...app.missing], [], "every {{…}} has its value");
-        assert.ok(!frame.innerHTML.includes("{{"), "no {{ is left in the drawing");
-        assert.ok(frame.textContent.replace(/\s+/g, " ").includes(state.shows), `it shows «${state.shows}»`);
-        if (state.slice === "later") assert.equal(app.find("Main")[0].comp.state.slice, "later");
+        const { doc, app, frame } = await drawState(state.name, device);
+        // Each state is a window of its own, closed once read: jsdom lets a closed window go only on a turn of the event loop,
+        // which the steps, all microtasks, never give, so that without the turn the states of the three devices outgrow the heap.
+        try {
+          assert.deepEqual([...app.missing], [], "every {{…}} has its value");
+          assert.ok(!frame.innerHTML.includes("{{"), "no {{ is left in the drawing");
+          assert.ok(frame.textContent.replace(/\s+/g, " ").includes(state.shows), `it shows «${state.shows}»`);
+          if (state.slice === "later") assert.equal(app.find("Main")[0].comp.state.slice, "later");
+        } finally {
+          doc.defaultView.close();
+          await new Promise((resolve) => setImmediate(resolve));
+        }
       });
     }
   });
@@ -745,6 +752,81 @@ test("the cognitive map's Portrait: the indicators, the letter with its chips, a
     empty.app.vals("CognitiveMap").p.toSkills();
     empty.app.flush();
     assert.equal(empty.frame.querySelectorAll(".cm-area").length, 6, "Open Skills");
+  }
+});
+
+test("a child's cognitive map under Later: the goal seen, set by a grown-up past the PIN of the profile's menu; the indicators without the letter, which the PIN opens until the tab changes", async () => {
+  const flat = (el) => el.textContent.replace(/\s+/g, " ").trim();
+  const closed = async (w) => (w.doc.defaultView.close(), new Promise((resolve) => setImmediate(resolve)));
+  const owner = await drawState("cog", "ipad");
+  assert.equal(owner.frame.querySelector(".cm-goal-by, .cm-lock"), null, "an adult's own map has no lock");
+  await closed(owner);
+  for (const device of ["ipad", "phone"]) {
+    const kid = await drawState("later-cog", device);
+    const main = kid.app.find("Main")[0].comp;
+    const map = () => kid.app.vals("CognitiveMap");
+    const tap = (fn) => (fn(), kid.app.flush());
+    const q = (sel) => kid.frame.querySelector(sel);
+    const pin = (n = 4) => { for (const k of "1234".slice(0, n)) tap(() => main.renderVals().hs.pinKeys.find((x) => x.label === k).go()); };
+    assert.equal(main.state.learner, "comet");
+    assert.equal(flat(q(".cm-goal-by")), "Set by a grown-up");
+    assert.deepEqual(map().goalChips.map((g) => g.n), ["Logic and reasoning", "Perspective"], "the goal is seen");
+    assert.equal(q(".cm-goal .cm-lockb").getAttribute("aria-label"), "Change, behind the PIN");
+
+    // Change: the PIN with what it is for; past it the sheet, and no Settings opened by it.
+    tap(() => map().openSheet());
+    assert.equal(map().sheetOn, false);
+    assert.equal(main.state.menuView, "pin");
+    assert.match(flat(kid.frame), /For grown-ups Enter the PIN To set the goal for the tutor/);
+    pin(3);
+    assert.equal(map().sheetOn, false, "three digits open nothing");
+    pin(1);
+    assert.equal(map().sheetOn, true);
+    assert.equal(main.state.switchOpen, false);
+    assert.ok(!main.state.gOk, "the map's PIN leaves Settings behind the PIN");
+    tap(() => map().cancelSheet());
+    tap(() => map().openSheet());
+    assert.equal(map().sheetOn, false, "each change asks again");
+    tap(() => main.renderVals().hs.closePop());
+    assert.equal(main.state.pinWhy, null);
+
+    // ★ of a skill: the PIN, then the sheet with the skill in its draft; the goal changes on Save alone.
+    tap(() => map().areas.find((a) => a.name === "Games and strategy").cells.find((c) => c.name === "Endgame").pick());
+    assert.equal(q(".cm-goal-go").getAttribute("aria-label"), "Make it the goal, behind the PIN");
+    tap(() => map().s.toggleGoal());
+    assert.equal(map().s.n, undefined, "the pop-over gives way to the PIN");
+    pin();
+    assert.deepEqual(map().draftRows.map((r) => r.n), ["Logic and reasoning", "Perspective", "Endgame"]);
+    assert.deepEqual(map().goalChips.map((g) => g.n), ["Logic and reasoning", "Perspective"]);
+    tap(() => map().saveSheet());
+    assert.deepEqual(map().goalChips.map((g) => g.n), ["Logic and reasoning", "Perspective", "Endgame"]);
+
+    // Portrait: the indicators, and in place of the letter and its books that it is a grown-up's, with no word about the learner.
+    tap(() => map().tabs[2].go());
+    kid.app.settle();
+    assert.equal(q(".cm-port").getAttribute("aria-busy"), "false");
+    assert.equal(kid.frame.querySelectorAll(".cm-kpi").length, 5);
+    assert.equal(q(".cm-letter, .cm-book, .cm-l-foot"), null);
+    assert.equal(flat(q("#cm-port-grown-title")), "The tutor’s letter is for a grown-up");
+    tap(() => map().p.openLetter());
+    assert.match(flat(kid.frame), /Enter the PIN To read the tutor’s letter/);
+    pin();
+    assert.equal(flat(q("#cm-letter-title")), "The tutor on November");
+    assert.equal(q("#cm-port-grown-title"), null);
+    assert.equal(kid.frame.querySelectorAll(".cm-book").length, 3);
+    assert.ok(q(".cm-goal .cm-lockb"), "the letter's PIN leaves the goal behind the PIN");
+    assert.equal(q(".cm-l-acts .cm-act").getAttribute("aria-label"), "The goal is full — change, behind the PIN", "Endgame made the goal three");
+    tap(() => map().p.goal.go());
+    assert.equal(main.state.pinWhy, "goal");
+    pin();
+    assert.equal(map().sheetOn, true);
+    assert.equal(map().q, "Division with remainder", "the sheet at the skill, a place to make for it");
+    tap(() => map().cancelSheet());
+    tap(() => map().tabs[0].go());
+    tap(() => map().tabs[2].go());
+    assert.equal(q(".cm-letter"), null, "the letter closes once the tab changes");
+    assert.ok(q("#cm-port-grown-title"));
+    await closed(kid);
   }
 });
 

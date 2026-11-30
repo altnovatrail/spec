@@ -52,6 +52,10 @@
 .cm-phone .cm-chip-meta{font-size:12px}
 .cm-phone .cm-none{font-size:13px}
 .cm-phone .cm-change{padding:0 12px;border-radius:10px}
+/* In a child’s profile the goal is a grown-up’s: who set it, under the label, and a lock on what changes it, which asks for the PIN. */
+.cm-goal-by{display:block;font-size:12px;font-weight:400;color:#6E6E73}
+.cm-lockb{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.cm-lock{flex:none;width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
 
 .cm-areas{margin-top:12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .cm-area{position:relative;background:#FFFFFF;border-radius:18px;padding:14px 16px 16px;display:flex;flex-direction:column;gap:10px}
@@ -477,7 +481,7 @@
 <!-- ============ The goal for the tutor: its items as numbered chips and Change; on the phone a card, with the next task ============ -->
 <section class="cm-goal" aria-label="Goal for the tutor">
   <span class="cm-goal-icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="8.5"></circle><circle cx="12" cy="12" r="4.5"></circle><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"></circle></svg></span>
-  <span class="cm-goal-label">Goal for the tutor</span>
+  <span class="cm-goal-label">Goal for the tutor<sc-if value="{{child}}" hint-placeholder-val="{{ false }}"><span class="cm-goal-by">Set by a grown-up</span></sc-if></span>
   <div class="cm-chips">
     <sc-if value="{{loaded}}" hint-placeholder-val="{{ true }}">
       <sc-for list="{{goalChips}}" as="g" hint-placeholder-count="2">
@@ -494,7 +498,7 @@
       <sc-for list="{{sk.two}}" as="x" hint-placeholder-count="2"><i class="cm-sk" aria-hidden="true" style="width: {{x.chip}}; height: {{sk.chipH}}; border-radius: 18px"></i></sc-for>
     </sc-if>
   </div>
-  <button class="cm-change" onClick="{{openSheet}}" aria-haspopup="dialog" aria-expanded="{{sheetStr}}" aria-disabled="{{busy}}">{{editText}}</button>
+  <button class="{{editCls}}" onClick="{{openSheet}}" aria-label="{{editLabel}}" aria-haspopup="dialog" aria-expanded="{{sheetStr}}" aria-disabled="{{busy}}"><sc-if value="{{pinLock}}" hint-placeholder-val="{{ false }}"><svg class="cm-lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg></sc-if>{{editText}}</button>
   <sc-if value="{{phone}}" hint-placeholder-val="{{ false }}">
     <button class="cm-next-row" onClick="{{toggleNext}}" aria-haspopup="dialog" aria-expanded="{{nextStr}}" aria-disabled="{{busy}}">
       <span style="flex: none; color: #6E6E73">Next:</span>
@@ -578,7 +582,7 @@
           </div>
           <div class="cm-acts">
             <button class="cm-go" disabled="{{s.locked}}">{{s.goText}}</button>
-            <sc-if value="{{s.canGoal}}" hint-placeholder-val="{{ true }}"><button class="{{s.gCls}}" onClick="{{s.toggleGoal}}" aria-haspopup="{{s.popup}}">{{s.gText}}</button></sc-if>
+            <sc-if value="{{s.canGoal}}" hint-placeholder-val="{{ true }}"><button class="{{s.gCls}}" onClick="{{s.toggleGoal}}" aria-label="{{s.gLabel}}" aria-haspopup="{{s.popup}}"><sc-if value="{{pinLock}}" hint-placeholder-val="{{ false }}"><svg class="cm-lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg></sc-if>{{s.gText}}</button></sc-if>
           </div>
         </div>
       </sc-if>
@@ -766,7 +770,7 @@
           <sc-if value="{{p.textReady}}" hint-placeholder-val="{{ true }}">
             <sc-for list="{{p.paras}}" as="para" hint-placeholder-count="3"><p class="cm-lp"><sc-for list="{{para.segs}}" as="g" hint-placeholder-count="5"><sc-if value="{{g.chip}}" hint-placeholder-val="{{ false }}"><button class="cm-lc" onClick="{{g.pick}}" aria-haspopup="{{g.popup}}" style="background: {{g.bg}}; color: {{g.fg}}">{{g.t}}</button></sc-if><sc-if value="{{g.text}}" hint-placeholder-val="{{ true }}">{{g.t}}</sc-if></sc-for></p></sc-for>
             <div class="cm-l-acts">
-              <button class="{{p.goal.cls}}" onClick="{{p.goal.go}}" aria-haspopup="{{p.goal.popup}}">{{p.goal.text}}</button>
+              <button class="{{p.goal.cls}}" onClick="{{p.goal.go}}" aria-label="{{p.goal.label}}" aria-haspopup="{{p.goal.popup}}"><sc-if value="{{pinLock}}" hint-placeholder-val="{{ false }}"><svg class="cm-lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg></sc-if>{{p.goal.text}}</button>
               <button class="cm-act" onClick="{{p.review.go}}" aria-haspopup="dialog" aria-expanded="{{nextStr}}">{{p.review.text}}</button>
             </div>
           </sc-if>
@@ -798,6 +802,15 @@
     <h2 id="cm-port-empty-title" class="cm-card-title">No portrait yet</h2>
     <p class="cm-empty-text">The tutor writes the portrait once a month, from the month’s tasks: what goes well, where it is hard, a piece of advice and books to read together. The first comes once the profile has a month of tasks; until then, the indicators above count what there is.</p>
     <button class="cm-change" onClick="{{p.toSkills}}">Open Skills</button>
+  </section>
+  </sc-if>
+<!-- ============ The letter for a grown-up: in a child's profile, in its place what it is and the PIN that opens it ============ -->
+  <sc-if value="{{p.forGrown}}" hint-placeholder-val="{{ false }}">
+  <section class="cm-card cm-prog-empty cm-port-empty" aria-labelledby="cm-port-grown-title">
+    <span class="cm-empty-icon" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg></span>
+    <h2 id="cm-port-grown-title" class="cm-card-title">The tutor’s letter is for a grown-up</h2>
+    <p class="cm-empty-text">Once a month the tutor writes a letter about the month’s tasks for the grown-up who looks after this profile, with books to read together. A grown-up opens it with the PIN.</p>
+    <button class="cm-change cm-lockb" onClick="{{p.openLetter}}" aria-label="Open the letter, behind the PIN" aria-haspopup="dialog"><svg class="cm-lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg>Open with the PIN</button>
   </section>
   </sc-if>
 </div>
@@ -894,7 +907,7 @@
 </sc-if>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"device":{"editor":"enum","options":["ipad","phone","desktop"],"default":"ipad"},"loading":{"editor":"boolean","default":false},"fresh":{"editor":"boolean","default":false},"$preview":{"width":1114,"height":760}}'>
+<script type="text/x-dc" data-dc-script data-props='{"device":{"editor":"enum","options":["ipad","phone","desktop"],"default":"ipad"},"loading":{"editor":"boolean","default":false},"fresh":{"editor":"boolean","default":false},"child":{"editor":"boolean","default":false},"$preview":{"width":1114,"height":760}}'>
 // The cognitive map of draft/cognitive-map/, the author's brief, in the interface mockup's runtime: its data are the brief's,
 // synthetic — six areas fed by five modules that are not Home's —, its words in English.
 // Each area: its name, its short name, its initial, and its skills as name:state:modules[:A for an anchor skill]:prerequisites.
@@ -966,17 +979,42 @@ class Component extends DCLogic {
   constructor(p) {
     super(p);
     this._fresh = this.fresh();
+    this._child = this.child();
     this.state = { tab: 'skills', ...this.profile(this._fresh) };
+  }
+  // A child's profile, under "Later": the goal is set by a grown-up and the letter is a grown-up's, each behind the PIN of
+  // Main.dc.html, which pin asks for and then calls back.
+  child() { return this.props.child === true || this.props.child === 'true'; }
+  // The letter stands for an adult's own map, and on a child's once the PIN opened it, until the tab changes.
+  letterOpen() { return !this.child() || (this.state.letter && this.state.tab === 'portrait'); }
+  // With no PIN to ask — the source drawn by itself — what was asked for opens at once.
+  askPin(why, then) {
+    this.setState({ sel: null, pop: null });
+    if (typeof this.props.pin === 'function') this.props.pin(why, then);
+    else then();
+  }
+  // Change, ★ of a skill and ★ of the letter: on a child's map the PIN each time, the letter's open too, then the sheet, the skill
+  // put in or taken out of its draft, so that the goal changes on Save alone.
+  editGoal(n) {
+    if (!this.child()) return n ? this.toggleGoal(n) : this.openSheet();
+    if (!n) return this.askPin('goal', () => this.openSheet());
+    const key = 's:' + n, goals = this.state.goals;
+    this.askPin('goal', () => goals.includes(key) ? this.openSheet('', goals.filter((x) => x !== key))
+      : goals.length >= 3 ? this.openSheet(n) : this.openSheet('', goals.concat([key])));
   }
   // A profile younger than a week: Main.dc.html says so by the prop fresh, and its map, goal and history are its own.
   fresh() { return this.props.fresh === true || this.props.fresh === 'true'; }
   // What belongs to the profile drawn: the brief's goal — the area Logic first, the skill Perspective second —, none for a new one.
   profile(fresh) {
-    return { sel: null, pop: null, sheet: false, draft: [], q: '', week: WEEKS, area: 0, playing: false, hist: 'none', port: 'none',
+    return { sel: null, pop: null, letter: false, sheet: false, draft: [], q: '', week: WEEKS, area: 0, playing: false, hist: 'none', port: 'none',
       goals: fresh ? [] : ['a:0', 's:Perspective'], since: fresh ? {} : { ...SET_IN } };
   }
   // Another profile drawn on the same screen: what was the other's goes, the tab stays.
   componentDidUpdate() {
+    if (this.child() !== this._child) {
+      this._child = this.child();
+      this.setState({ letter: false, sheet: false, draft: [], q: '', sel: null, pop: null });
+    }
     if (this.fresh() === this._fresh) return;
     this._fresh = this.fresh();
     clearTimeout(this._play); clearTimeout(this._hist); clearTimeout(this._port);
@@ -995,7 +1033,7 @@ class Component extends DCLogic {
   // The history is worked out once, the first time Progress opens, as api's cache would keep it.
   openTab(id) {
     if (id !== 'progress') this.stopPlay();
-    this.setState({ tab: id, sel: null, pop: null });
+    this.setState({ tab: id, sel: null, pop: null, letter: false });
     if (id === 'progress' && this.state.hist === 'none') this.readHistory();
     if (id === 'portrait' && this.state.port === 'none') this.readPortrait();
   }
@@ -1037,7 +1075,7 @@ class Component extends DCLogic {
   }
   setWeek(w) { this.stopPlay(); this.setState({ week: Math.min(WEEKS, Math.max(1, w)) }); }
   // The goal sheet opens on the goal saved; q fills its search, so that a fourth item waits there for a place.
-  openSheet(q = '') { this.setState({ sheet: true, draft: this.state.goals.slice(), q, sel: null, pop: null }); }
+  openSheet(q = '', draft = this.state.goals.slice()) { this.setState({ sheet: true, draft, q, sel: null, pop: null }); }
   // ★ of a skill's pop-over: takes the skill out of the goal, or puts it last; a goal of three opens the sheet instead.
   toggleGoal(n) {
     const key = 's:' + n, goals = this.state.goals;
@@ -1204,7 +1242,9 @@ class Component extends DCLogic {
   // no letter, and its indicators are its own.
   portraitVals(c) {
     const S = this.state, PH = c.PH, fresh = this.fresh(), tilesBusy = c.loading || S.port === 'none' || S.port === 'busy';
-    const textBusy = tilesBusy || S.port === 'writing', busy = tilesBusy || (!fresh && textBusy);
+    // In a child's profile the letter and its books stand only for a grown-up, past the PIN: in their place, what it is.
+    const letter = !fresh && this.letterOpen(), forGrown = !fresh && !letter, lock = this.child();
+    const textBusy = tilesBusy || S.port === 'writing', busy = tilesBusy || (letter && textBusy);
     // The sparkline of what is mastered: the history's twelve weeks in a box of 64 × 26.
     const all = this._all, wk = Array.from({ length: WEEKS }, (_, i) => all.filter((k) => k.mw && i + 1 >= k.mw).length), top = Math.max(1, ...wk);
     const spark = wk.map((v, i) => (i ? 'L' : 'M') + (2 + (i * 60) / (WEEKS - 1)).toFixed(1) + ' ' + (24 - (v / top) * 20).toFixed(1)).join(' ');
@@ -1234,13 +1274,14 @@ class Component extends DCLogic {
     const reported = this.props.reported === true || this.props.reported === 'true';
     const gk = c.gSkillK[HARD];
     return {
-      on: S.tab === 'portrait', hasLetter: !fresh, empty: S.tab === 'portrait' && fresh, busy,
-      tilesBusy, tilesReady: !tilesBusy, textBusy, textReady: !textBusy, writing: S.port === 'writing',
+      on: S.tab === 'portrait', hasLetter: letter, forGrown, openLetter: () => this.askPin('letter', () => this.setState({ letter: true })), empty: S.tab === 'portrait' && fresh, busy,
+      tilesBusy, tilesReady: !tilesBusy, textBusy, textReady: !textBusy, writing: letter && S.port === 'writing',
       tiles: tiles.map((m, i) => ({ ...m, skV: skV[i], skD: skD[i] })),
       refresh: () => textBusy || this.refreshPortrait(), noRefresh: textBusy || undefined,
       paras,
-      goal: { cls: 'cm-act' + (gk ? ' cm-act-on' : ''), text: gk ? '★ ' + HARD + ' — goal ' + gk : c.full ? 'The goal is full — change' : '★ Add to goal: ' + HARD,
-        popup: !gk && c.full ? 'dialog' : undefined, go: () => textBusy || this.toggleGoal(HARD) },
+      goal: { cls: 'cm-act' + (gk ? ' cm-act-on' : '') + (lock ? ' cm-lockb' : ''), text: gk ? '★ ' + HARD + ' — goal ' + gk : c.full ? 'The goal is full — change' : '★ Add to goal: ' + HARD,
+        label: lock ? (gk ? HARD + ' — goal ' + gk : c.full ? 'The goal is full — change' : 'Add to goal: ' + HARD) + ', behind the PIN' : undefined,
+        popup: lock || (!gk && c.full) ? 'dialog' : undefined, go: () => textBusy || this.editGoal(HARD) },
       review: { text: 'Review ' + plural(c.review, 'skill', 'skills'), go: () => textBusy || this.setState({ pop: 'next', sel: null }) },
       books: BOOKS.map((b, i) => ({ ...b, skT: ['70%', '82%', '92%'][i], skW: ['86%', '74%', '58%'][i] })),
       byLine: 'Written by AI on 30 November, from 46 tasks and 3 essays · may be wrong — ',
@@ -1268,7 +1309,8 @@ class Component extends DCLogic {
     if (sel) this.path(sel).forEach((k) => { if (k !== sel) ring.add(k); });
     else gInfo.forEach((g) => { if (g.isSkill) this.path(g.t).forEach((k) => { if (k !== g.t) ring.add(k); }); });
     // A cell, a step of a path or a task of Next opens its skill's pop-over, on Skills.
-    const pick = (k) => () => loading || (this.stopPlay(), this.setState({ tab: 'skills', sel: k.n, pop: null }));
+    const pick = (k) => () => loading || (this.stopPlay(), this.setState({ tab: 'skills', sel: k.n, pop: null, letter: false }));
+    const pinLock = this.child();
     const graded = all.filter((k) => k.st !== 'C').length, mastered = all.filter(known).length;
     const review = all.filter((k) => k.st === 'R').length, month = all.filter((k) => k.mw && k.mw >= 9).length;
 
@@ -1281,9 +1323,10 @@ class Component extends DCLogic {
         isGoal: !!gs, goalTag: gs ? 'Goal ' + gs : '',
         // ★: a skill not yet mastered, and not one with a rubric, which gives no evidence to master it by, can be the goal;
         // with nothing to practise it takes the accent. Its words say what a tap does.
-        canGoal: this.goalable(sel), popup: !gs && full ? 'dialog' : undefined, toggleGoal: () => this.toggleGoal(sel.n),
+        canGoal: this.goalable(sel), popup: pinLock || (!gs && full) ? 'dialog' : undefined, toggleGoal: () => this.editGoal(sel.n),
         gText: gs ? '★ Remove from the goal' : full ? 'The goal is full — change' : '★ Make it the goal',
-        gCls: 'cm-go cm-goal-go' + (!gs && !full && locked ? ' cm-prim' : ''),
+        gCls: 'cm-go cm-goal-go' + (!gs && !full && locked ? ' cm-prim' : '') + (pinLock ? ' cm-lockb' : ''),
+        gLabel: pinLock ? (gs ? 'Remove from the goal' : full ? 'The goal is full — change' : 'Make it the goal') + ', behind the PIN' : undefined,
         inArea: !!ga, areaNote: ga ? 'Part of goal ' + ga + ': the area “' + A.name + '”.' : '',
         hasPath: before.length > 0, noPath: before.length === 0,
         pathTitle: 'First master — ' + plural(before.length, 'skill', 'skills'),
@@ -1363,10 +1406,11 @@ class Component extends DCLogic {
       summary: [mastered + ' of ' + graded + ' mastered', fresh ? '' : '+' + month + ' this month', review ? review + ' due for review' : ''].filter(Boolean).join(' · '),
       tabs: [tab('skills', 'Skills'), tab('progress', 'Progress'), tab('portrait', 'Portrait')],
       goalChips: gInfo.map((g) => ({ k: g.k, n: g.n, meta: g.meta, isSkill: g.isSkill })), noGoal: !goals.length, editText: goals.length ? 'Change' : 'Set a goal',
+      child: this.child() && goals.length > 0, pinLock, editCls: 'cm-change' + (pinLock ? ' cm-lockb' : ''), editLabel: pinLock ? (goals.length ? 'Change' : 'Set a goal') + ', behind the PIN' : undefined,
       first: first ? { n: first.n, why: first.why, wc: first.wc } : { n: '', why: '', wc: TONE.usual },
       // While the map is read, Next and Change stand but take no tap.
       busy: loading || undefined,
-      openSheet: () => loading || this.openSheet(),
+      openSheet: () => loading || this.editGoal(),
       nextOn, nextStr: String(nextOn), toggleNext: () => loading || this.setState({ pop: S.pop === 'next' ? null : 'next', sel: null }),
       queue, firstName: first ? first.n : '',
       queueSub: goals.length ? 'By the goal: ' + gInfo.map((g) => (g.isSkill ? '★ ' : '') + g.short).join(', ') : 'No goal — as the tutor suggests',

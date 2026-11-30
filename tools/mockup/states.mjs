@@ -53,6 +53,8 @@ function ring(t) {
 
 // A cell of the cognitive map, by its area and its skill.
 const cogCell = (t, area, skill) => t.vals("CognitiveMap").areas.find((a) => a.name === area).cells.find((c) => c.name === skill);
+// Four digits on the keypad of the PIN in the profile's menu.
+const pinIn = (t) => { for (const k of "1234") t.v().hs.pinKeys.find((x) => x.label === k).go(); };
 const lesson = (name) => (t) => t.c.openLesson(name);
 const cont = (t) => t.les().cont();
 
@@ -512,9 +514,27 @@ export const STATES = [
   { name: "later-switch", title: "Later: a child's profile menu, Settings behind the PIN", slice: "later", from: "later-home", shows: "Switch learner", run: (t) => t.v().hs.toggleAccount() },
   { name: "later-help", title: "Later: a child's Help in the profile's menu, outside the PIN", slice: "later", from: "later-switch", shows: "call a helpline", run: (t) => t.v().hs.openHelp() },
   { name: "later-grownups", title: "Later: Settings, the PIN inside the profile's menu", slice: "later", from: "later-switch", shows: "Enter the PIN", run: (t) => t.v().hs.openSettings() },
-  { name: "later-settings", title: "Later: Settings past the PIN, a child's page", slice: "later", from: "later-grownups", shows: "Learner", run: (t) => { for (const k of "1234") t.v().hs.pinKeys.find((x) => x.label === k).go(); t.v().st.profiles.find((p) => p.name === t.v().me.name).open(); } },
+  { name: "later-settings", title: "Later: Settings past the PIN, a child's page", slice: "later", from: "later-grownups", shows: "Learner", run: (t) => { pinIn(t); t.v().st.profiles.find((p) => p.name === t.v().me.name).open(); } },
   { name: "later-pip", title: "Later: Pip, a child's tutor", slice: "later", from: "later-home", shows: "Hi, I’m Pip", run: (t) => (t.v().openCamera(), t.v().capture(), t.settle(), t.v().start(), t.c.openChat()) },
   { name: "later-kinds", title: "Later: the canvas kinds of other authors", slice: "later", from: "later-home", shows: "Number line", run: (t) => (t.v().openCamera(), t.v().capture(), t.settle(), t.v().start(), t.v().toggleMore()) },
+  // A child's cognitive map: the goal seen and set by a grown-up, the indicators without the letter, each behind the PIN of the profile's menu.
+  { name: "later-cog", title: "Later: a child's cognitive map, the goal set by a grown-up, Change behind the PIN", slice: "later", from: "later-home", shows: "Set by a grown-up", run: (t) => t.v().hs.nav[2].go() },
+  { name: "later-cog-pin", title: "Later: a child's cognitive map, Change tapped: the PIN of the profile's menu, for the goal", slice: "later", from: "later-cog", shows: "To set the goal for the tutor", run: (t) => t.vals("CognitiveMap").openSheet() },
+  { name: "later-cog-goal", title: "Later: a child's cognitive map, the PIN entered: the goal sheet", slice: "later", from: "later-cog-pin", shows: "The tutor will start with", run: pinIn },
+  {
+    name: "later-cog-skill-goal",
+    title: "Later: a child's cognitive map, ★ Make it the goal in a skill's pop-over and the PIN: the sheet with the skill in its draft",
+    slice: "later",
+    from: "later-cog",
+    shows: "In the goal · 3 of 3",
+    run: (t) => {
+      cogCell(t, "Games and strategy", "Endgame").pick();
+      t.vals("CognitiveMap").s.toggleGoal();
+      pinIn(t);
+    },
+  },
+  { name: "later-cog-portrait", title: "Later: a child's cognitive map, Portrait: the indicators, and in place of the letter that it is a grown-up's", slice: "later", from: "later-cog", shows: "The tutor’s letter is for a grown-up", run: (t) => t.vals("CognitiveMap").tabs[2].go() },
+  { name: "later-cog-letter", title: "Later: a child's cognitive map, the letter opened by a grown-up with the PIN", slice: "later", from: "later-cog-portrait", shows: "The tutor on November", run: (t) => (t.vals("CognitiveMap").p.openLetter(), pinIn(t)) },
 ];
 
 const BY_NAME = new Map(STATES.map((s) => [s.name, s]));

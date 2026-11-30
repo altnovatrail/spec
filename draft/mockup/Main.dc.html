@@ -2900,7 +2900,7 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
     </sc-if>
     <!-- The cognitive map, a file of its own: one component laid out by the device, its data the brief's. -->
     <sc-if value="{{hs.isCog}}" hint-placeholder-val="{{ false }}">
-      <dc-import name="CognitiveMap" device="{{hs.device}}" loading="{{hs.cogLoading}}" fresh="{{hs.cogFresh}}" report="{{hs.cogReport}}" rewrite="{{hs.cogRewrite}}" reported="{{hs.cogReported}}" hint-size="100%,760px"></dc-import>
+      <dc-import name="CognitiveMap" device="{{hs.device}}" loading="{{hs.cogLoading}}" fresh="{{hs.cogFresh}}" report="{{hs.cogReport}}" rewrite="{{hs.cogRewrite}}" reported="{{hs.cogReported}}" child="{{hs.cogChild}}" pin="{{hs.cogPin}}" hint-size="100%,760px"></dc-import>
     </sc-if>
     </main>
     </sc-if>
@@ -2937,6 +2937,7 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
       <div style="padding: 10px 8px 6px; display: flex; flex-direction: column; align-items: center; gap: 14px">
         <span style="font-size: 17px; font-weight: 700">For grown-ups</span>
         <span style="margin-top: -8px; font-size: 13px; color: #6E6E73">Enter the PIN</span>
+        <sc-if value="{{hs.hasPinWhy}}" hint-placeholder-val="{{ false }}"><span style="margin-top: -10px; font-size: 13px; color: #6E6E73; text-align: center">{{hs.pinWhy}}</span></sc-if>
         <span role="img" aria-label="{{hs.pinLen}} of 4 digits" style="display: flex; gap: 14px">
           <sc-for list="{{hs.pinDots}}" as="d" hint-placeholder-count="4"><span style="width: 14px; height: 14px; border-radius: 7px; box-shadow: inset 0 0 0 1.5px #1D1D1F; background: {{d.bg}}"></span></sc-for>
         </span>
@@ -3531,7 +3532,7 @@ function picOf(pic) {
   return { lines: [], dots: [2, 5, 8].flatMap((n, row) => Array.from({ length: n }, (_, i) => ({ x: 8 + i * 9.5, y: 5 + row * 10 }))), label: 'Three rows of dots: 2, 5 and 8' };
 }
 // The pop-overs of Home and Subjects close together: a place, another pop-over or the scrim shuts them all.
-const HOME_SHUT = { homeLoading: false, cogLoading: false, helpOpen: false, switchOpen: false, menuView: 'main', pagesOpen: false, grownOpen: false, bellOpen: false, quotaOpen: false, modsOpen: false, chatOpen: false, skillsMod: null, mapSel: null, tasksPick: null, kindMod: null, dotsMod: null, dotsAt: null,
+const HOME_SHUT = { homeLoading: false, cogLoading: false, helpOpen: false, switchOpen: false, menuView: 'main', pinWhy: null, pinThen: null, pagesOpen: false, grownOpen: false, bellOpen: false, quotaOpen: false, modsOpen: false, chatOpen: false, skillsMod: null, mapSel: null, tasksPick: null, kindMod: null, dotsMod: null, dotsAt: null,
   gradesOpen: false, evoOpen: false, modPage: null, pageFrom: null, pageLoading: false, techAll: false };
 const HOME_POP = 'border-radius: 20px; padding: 10px; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.08), 0 16px 48px rgba(17,24,39,0.16)';
 const HOME_SHEET = 'left: 0; right: 0; bottom: 0; border-radius: 28px 28px 0 0; padding: 56px 16px 28px; box-shadow: 0 -10px 40px rgba(0,0,0,0.16)';
@@ -4793,6 +4794,9 @@ class Component extends DCLogic {
   // one of its own, counted here, where what was reported is kept, so that the map, drawn again, knows which was.
   cogReport = (words) => this.setState({ report: 'portrait-' + (this.state.cogLetter || 0), reportWords: words, reportKind: null, reportErr: false });
   cogRewrite = () => this.setState({ cogLetter: (this.state.cogLetter || 0) + 1 });
+  // On a child's cognitive map the goal and the letter are a grown-up's: the PIN of the profile's menu, the same as before Settings,
+  // with what it is for, and past it what the map asked for. It opens that alone, not Settings: a child may hold the device next.
+  cogPin = (why, then) => this.setState({ ...HOME_SHUT, switchOpen: true, menuView: 'pin', gPin: '', pinWhy: why, pinThen: then });
 
   // The program's verdict goes to the card, and into the conversation; Pip words only what comes next.
   settle(v, brief, up, pip, k) {
@@ -6043,6 +6047,7 @@ class Component extends DCLogic {
       // The cognitive map draws itself, CognitiveMap.dc.html, by the device; while it is read, its shapes; for a profile younger than a week, no history;
       // its letter's "something is wrong here" opens the form "Report a problem" here.
       isCog: s.screen === 'cog', device: this.props.device, cogLoading: !!s.cogLoading, cogFresh: !!s.cogFresh, cogReport: this.cogReport, cogRewrite: this.cogRewrite, cogReported: !!s.reported['portrait-' + (s.cogLetter || 0)],
+      cogChild: pip, cogPin: this.cogPin,
       ...this.lessonsVals(s),
       otherH: PH ? '780px' : '750px', loading: !!s.homeLoading, loaded: !s.homeLoading, twoCards: [{}, {}],
       screenName: s.screen === 'home' ? 'Home' : s.screen === 'subjects' ? 'Subjects' : s.screen === 'lessons' ? 'Lessons of the module' : s.screen === 'cog' ? 'Cognitive map' : 'Skill map',
@@ -6101,11 +6106,12 @@ class Component extends DCLogic {
       menuName: { help: 'Help', pin: 'For grown-ups' }[s.menuView] || 'Profile',
       menuMain: !s.menuView || s.menuView === 'main', menuSub: !!s.menuView && s.menuView !== 'main', menuBackTo: 'Profile',
       menuHelp: s.menuView === 'help', menuPin: s.menuView === 'pin',
-      menuBack: () => this.setState({ menuView: 'main', gPin: '' }), openSettings: () => (pinNeeded ? this.setState({ menuView: 'pin', gPin: '' }) : this.setState({ ...SHUT, screen: 'settings', stFrom: s.screen, stRoot: true, stPage: 'profile', stWho: s.learner, stDone: false })),
+      menuBack: () => this.setState({ menuView: 'main', gPin: '', pinWhy: null, pinThen: null }), openSettings: () => (pinNeeded ? this.setState({ menuView: 'pin', gPin: '', pinWhy: null, pinThen: null }) : this.setState({ ...SHUT, screen: 'settings', stFrom: s.screen, stRoot: true, stPage: 'profile', stWho: s.learner, stDone: false })),
       settingsName: pinNeeded ? 'Settings, behind the PIN' : 'Settings',
       openHelp: () => this.setState({ menuView: 'help' }),
 
       pinNeeded, pinPassed: !pinNeeded, pinLen: pin.length,
+      hasPinWhy: !!s.pinWhy, pinWhy: { goal: 'To set the goal for the tutor', letter: 'To read the tutor’s letter' }[s.pinWhy] || '',
       grownWho: pip ? 'Settings of this profile and of this ' + this.devName() : 'Your profile and this ' + this.devName(),
       pinDots: [0, 1, 2, 3].map((i) => ({ bg: i < pin.length ? '#1D1D1F' : 'transparent' })),
       pinKeys: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', 'del'].map((k) => ({
@@ -6115,6 +6121,10 @@ class Component extends DCLogic {
           if (k === 'del') return this.setState({ gPin: pin.slice(0, -1) });
           if (!k) return;
           const next = pin + k;
+          if (next.length >= 4 && s.pinThen) {
+            this.setState({ ...SHUT, gPin: '' });
+            return s.pinThen();
+          }
           this.setState(next.length >= 4 ? { gPin: '', gOk: true, ...SHUT, screen: 'settings', stFrom: s.screen, stRoot: true, stPage: 'profile', stWho: s.learner, stDone: false } : { gPin: next });
         } })),
       // Behind the PIN the grown-up sets a child's hint mode too.
