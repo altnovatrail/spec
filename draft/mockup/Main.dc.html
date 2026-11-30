@@ -115,15 +115,15 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
 .nt-phone .ph-camfound{top:132px!important}
 .nt-phone .ph-gallery{left:40px!important}
 .nt-phone .ph-auto{left:auto!important;right:28px!important}
-/* Sign-in: the sky drawn small above the card of the first step, and none above the later steps, whose card stands under the name. */
-.nt-phone .ph-sky{transform:translate(89px,26px) scale(0.36)}
-.nt-phone .ph-sky.ph-noart{display:none!important}
+/* Sign-in on the phone: the trail out of view, past the left edge; the first step's card of the iPad's look, 16 from each edge, in the middle of the screen below the name; a later step's right under the name. */
+.nt-phone .ph-sky{display:none!important}
 .nt-phone .ph-logo{left:16px!important;top:16px!important}
 .nt-phone .ph-logo>span{font-size:20px!important}
 .nt-phone .ph-lang{right:16px!important;top:16px!important}
-.nt-phone .ph-card{left:16px!important;right:16px!important;width:auto!important;top:auto!important;bottom:16px!important;padding:24px 20px!important;border-radius:28px!important}
-.nt-phone .ph-card.ph-later{top:76px!important;bottom:auto!important}
+.nt-phone .ph-card{left:16px!important;right:16px!important;width:auto!important;top:76px!important;padding:24px 20px!important;border-radius:28px!important}
+.nt-phone .ph-card.ph-first{left:0!important;right:0!important;width:min(440px,calc(100% - 32px))!important;bottom:16px;height:fit-content;margin:auto;padding:40px!important;border-radius:32px!important}
 .nt-phone .ph-card>div:nth-of-type(1){font-size:32px!important}
+.nt-phone .ph-card.ph-first>div:nth-of-type(1){font-size:40px!important}
 .nt-phone .ph-codes{gap:5px!important}
 .nt-phone .ph-codesep{width:8px!important;margin:0 1px!important}
 /* The owner's profile and "Who's learning?": one column; the profiles' cards two by two. */
@@ -2172,7 +2172,7 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
 <sc-if value="{{isSignin}}" hint-placeholder-val="{{ true }}">
 <div class="ph-signin" style="position: absolute; inset: 0; overflow: hidden; color: #FFFFFF; background-color: #0B0D2E; background-image: radial-gradient(circle at 18% 28%, #5B5FE0 0, rgba(91,95,224,0) 38%), radial-gradient(circle at 88% 42%, #0A6BD6 0, rgba(10,107,214,0) 34%), radial-gradient(circle at 8% 100%, #B8325A 0, rgba(184,50,90,0) 34%), radial-gradient(circle at 58% 108%, #E0901E 0, rgba(224,144,30,0) 44%)">
   <div class="ph-stage" style="position: absolute; left: {{stage.x}}px; top: {{stage.y}}px; width: {{stage.w}}px; height: {{stage.h}}px">
-  <div class="ph-sky {{artCls}}" aria-hidden="true" style="position: absolute; left: 0; top: 0; width: 600px; height: 834px; transform-origin: 0 0">
+  <div class="ph-sky" aria-hidden="true" style="position: absolute; left: 0; top: 0; width: 600px; height: 834px; transform-origin: 0 0">
     <sc-for list="{{stars}}" as="st" hint-placeholder-count="6">
       <span style="position: absolute; left: {{st.x}}px; top: {{st.y}}px; width: {{st.r}}px; height: {{st.r}}px; border-radius: 50%; background: rgba(255,255,255,{{st.a}}); box-shadow: {{st.sh}}"></span>
     </sc-for>
@@ -6509,7 +6509,7 @@ class Component extends DCLogic {
       aWelcome: s.auth === 'welcome' || s.auth === 'signing', aInvite: s.auth === 'invite', aAgree: s.auth === 'agree',
       signing: s.auth === 'signing', notSigning: s.auth !== 'signing', signIn: this.signIn, authBack: this.authBack, signOut: this.signOut,
       trail: TRAIL, stars: STARS.map((st) => ({ ...st, sh: st.glow ? '0 0 8px rgba(255,255,255,0.8)' : 'none' })),
-      artCls: s.auth === 'welcome' || s.auth === 'signing' ? '' : 'ph-noart', cardCls: s.auth === 'welcome' || s.auth === 'signing' ? '' : 'ph-later',
+      cardCls: s.auth === 'welcome' || s.auth === 'signing' ? 'ph-first' : '',
       // The mockup is in English: a tap on either language only closes the pop-over.
       langOpen: !!s.langOpen, toggleLang: () => this.setState({ langOpen: !this.state.langOpen }),
       langs: [{ tag: 'en', name: 'English', on: true, bg: 'rgba(0,113,227,0.08)' }, { tag: 'ru', name: 'Русский', on: false, bg: 'transparent' }],
