@@ -197,8 +197,11 @@ export type PenChangeEvent = CustomEvent<PenSettings>;
 
 /**
  * Where the tracing paper of a task from paper lies on the sheet, how large, whether it is hidden,
- * and whether it is opaque. A new task from paper starts at the element's own place for it, shown,
- * at its own size and see-through.
+ * and whether it is opaque. A new task from paper starts shown and see-through at the top right of
+ * the sheet in sight, below the consumer's band over the top and above its bars at the bottom, at its
+ * own size or as much smaller as fits it whole there: the element tells that place by
+ * `tracingchange`, and lays it anew as the window or the paper's size changes till the learner
+ * moves it or writes.
  */
 export interface TracingState {
   /** Its top left corner on the sheet, in the sheet's units: [x, y]. */
@@ -228,8 +231,10 @@ export interface TracingState {
  * The event the element sends from its host, bubbling and composed, when the learner moves the
  * tracing paper by its grip "Move the task", scales it by its corners, its buttons or Ctrl/⌘ with
  * the wheel, fits it to the window, makes it opaque or see-through by Opaque of its bar of scale,
- * or hides or shows it by its button atop the tools — not when the consumer sets `tracing`. Its
- * detail is the new state, frozen.
+ * or hides or shows it by its button atop the tools, and when the element lays a new task's tracing
+ * paper at its start — not when the consumer sets `tracing`. Its detail is the new state, frozen:
+ * the consumer keeps it and gives it back, so that a task opened again lies where its work was
+ * written beside it.
  */
 export type TracingChangeEvent = CustomEvent<TracingState>;
 
