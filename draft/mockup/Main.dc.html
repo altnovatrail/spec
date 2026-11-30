@@ -41,6 +41,7 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
 .nt-pulse{animation:ntPulse 1.6s ease-in-out infinite}
 @keyframes ntSpark{0%,100%{transform:scale(.82);opacity:.55}50%{transform:scale(1);opacity:1}}
 .ph-waitspark svg{animation:ntSpark 1.4s ease-in-out infinite}
+@keyframes ntOrbit{to{transform:rotate(360deg)}}.ph-opening-orbit{animation:ntOrbit 2.4s linear infinite}.ph-opening-spark svg{animation:ntSpark 1.4s ease-in-out infinite}.ph-opening-card{animation:ntPop .25s cubic-bezier(.2,.8,.2,1)}
 @keyframes ntUp{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
 .nt-up{animation:ntUp .3s cubic-bezier(.2,.8,.2,1)}
 @keyframes ntPop{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
@@ -3358,6 +3359,26 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
 </div>
 </sc-if>
 
+<!-- ============ A task on its way: Solve or Next task pressed, the window over the screen till the task's sheet is drawn ============ -->
+<sc-if value="{{openingShow}}" hint-placeholder-val="{{ false }}">
+<!-- Once the wait passes 0.3 s: the screen dimmed, and in a white window the spark of the name pulsing in its halo, three dots going round it, and what is being done. Before that a clear cover takes no second press; the task screen under it keeps its own skeleton. Still under "Reduce motion". -->
+<div class="ph-opening" aria-busy="true" style="position: absolute; inset: 0; z-index: 60; display: grid; place-items: center; background: rgba(15,18,40,0.28)">
+  <div class="ph-opening-card" role="status" style="box-sizing: border-box; width: 260px; padding: 30px 24px 26px; border-radius: 28px; background: #FFFFFF; box-shadow: 0 30px 80px rgba(0,0,0,0.22); display: flex; flex-direction: column; align-items: center; gap: 18px; color: #1D1D1F">
+    <span aria-hidden="true" style="position: relative; width: 104px; height: 104px">
+      <span class="ph-opening-orbit" style="position: absolute; inset: 0">
+        <span style="position: absolute; left: 48px; top: 0; width: 8px; height: 8px; border-radius: 50%; background: #5B5FE0"></span>
+        <span style="position: absolute; left: 92px; top: 66px; width: 6px; height: 6px; border-radius: 50%; background: #5B5FE0; opacity: 0.6"></span>
+        <span style="position: absolute; left: 8px; top: 70px; width: 5px; height: 5px; border-radius: 50%; background: #5B5FE0; opacity: 0.35"></span>
+      </span>
+      <span class="ph-opening-spark" style="position: absolute; inset: 16px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: rgba(91,95,224,0.1)">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="#5B5FE0"><path d="M12 4l1.9 6.1 6.1 1.9-6.1 1.9L12 20l-1.9-6.1L4 12l6.1-1.9z"></path></svg>
+      </span>
+    </span>
+    <span style="font-size: 17px; font-weight: 600">Getting the task ready…</span>
+  </div>
+</div>
+</sc-if>
+
 <!-- ============ A legal text: its gist here; the English text is the one in force ============ -->
 <sc-if value="{{legalShow}}" hint-placeholder-val="{{ false }}">
   <button aria-label="Close" onClick="{{closeLegal}}" style="position: absolute; inset: 0; background: rgba(0,0,0,0.28); cursor: default"></button>
@@ -3537,7 +3558,7 @@ function picOf(pic) {
 }
 // The pop-overs of Home and Subjects close together: a place, another pop-over or the scrim shuts them all.
 const HOME_SHUT = { homeLoading: false, cogLoading: false, helpOpen: false, switchOpen: false, menuView: 'main', pinWhy: null, pinThen: null, pagesOpen: false, grownOpen: false, bellOpen: false, quotaOpen: false, modsOpen: false, chatOpen: false, skillsMod: null, mapSel: null, tasksPick: null, kindMod: null, dotsMod: null, dotsAt: null,
-  gradesOpen: false, evoOpen: false, modPage: null, pageFrom: null, pageLoading: false, techAll: false };
+  gradesOpen: false, evoOpen: false, modPage: null, pageFrom: null, pageLoading: false, techAll: false, taskOpening: false };
 const HOME_POP = 'border-radius: 20px; padding: 10px; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.08), 0 16px 48px rgba(17,24,39,0.16)';
 const HOME_SHEET = 'left: 0; right: 0; bottom: 0; border-radius: 28px 28px 0 0; padding: 56px 16px 28px; box-shadow: 0 -10px 40px rgba(0,0,0,0.16)';
 // A few of its eleven tasks, in English for the mockup. w and ch are in the page's units, as a crop's: the text wraps at
@@ -6547,7 +6568,7 @@ class Component extends DCLogic {
       send: this.send, micStart: this.micStart, micStop: this.micStop,
       openChat: this.openChat, closeChat: this.closeChat, askHint: this.askHint,
 
-      isSignin: s.screen === 'signin', isOwner: s.screen === 'owner', isWho: s.screen === 'who', isWait: s.screen === 'wait', isHome: s.screen === 'home', isMap: s.screen === 'map',
+      isSignin: s.screen === 'signin', isOwner: s.screen === 'owner', isWho: s.screen === 'who', isWait: s.screen === 'wait', isHome: s.screen === 'home', openingShow: !!s.taskOpening && s.screen === 'home', isMap: s.screen === 'map',
       aWelcome: s.auth === 'welcome' || s.auth === 'signing', aInvite: s.auth === 'invite', aAgree: s.auth === 'agree',
       signing: s.auth === 'signing', notSigning: s.auth !== 'signing', signIn: this.signIn, authBack: this.authBack, signOut: this.signOut,
       trail: TRAIL, stars: STARS.map((st) => ({ ...st, sh: st.glow ? '0 0 8px rgba(255,255,255,0.8)' : 'none' })),

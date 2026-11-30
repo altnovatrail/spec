@@ -143,6 +143,7 @@ export const STATES = [
   { name: "board-fixed", title: "Home, what the fixed set of the check board means, opened from its mark", from: "board-home", shows: "never change", run: (t) => t.v().mods[2].kindOpen() },
   { name: "board-dots", title: "Home, the legend of the check board's squares of tasks, the next task named", from: "board-home-solved", shows: "Task 2 · next", run: (t) => t.v().mods[2].dotsOpen() },
   // A task of the olympiad module on the same sheet, from Solve on its card: one at a time, as the engine picks it, the skill at the right. A proposal to the author.
+  { name: "task-opening", title: "Solve pressed on Home, the task not there yet: the window of a task on its way", from: "home", shows: "Getting the task ready…", run: (t) => t.c.setState({ taskOpening: true }) },
   { name: "module-task", title: "A task of the olympiad module on the sheet of a task from paper", from: "home", shows: "Each line in the picture is a match", run: (t) => t.v().mods[0].solve() },
   { name: "module-task-options", title: "A task of the olympiad module, its answer options opened on the tracing paper", from: "module-task", shows: "13", run: (t) => t.v().tr.open() },
   { name: "module-task-option-wrong", title: "A wrong option tapped: Not yet at once, the option orange and struck out", from: "module-task-options", shows: "You chose 12", run: (t) => t.v().tr.opts[0].pick() },
