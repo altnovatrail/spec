@@ -511,6 +511,26 @@ A repository's detailing may name items beyond its card or skip one of them; the
 - **Payment**, stage 3: a part of `api` and an external provider.
 - **Teachers and schools**, stage 5: roles and rights in `api`.
 
+### 3.14. picture-kit — the pictures of tasks from scenes
+
+- **Does:**
+  - draws the picture of a task from its scene — data, not a drawing: the kind of the picture and its members, which an author or a model writes as JSON. The kinds are a closed list, each with its members and limits: balances with things on their pans and the side each tips to; groups of things, on a tree, a bush, a plate, in a basket, a box, a pond or a jar; a grid of cells with walls, doors and a path; pieces of squares and a board; structures of cubes; dice; nets of a cube; tiles; shapes in rows and tables with signs; a card turned or mirrored; a line — a fence, a log, a number line, stairs, a belt; a map of places and roads; clocks; and the options of an answer, each a thing or a picture of its own. The same scene gives the same SVG, byte for byte;
+  - checks a scene against its kind before it draws it: a member the kind does not know, a count over a limit or a fact the picture would contradict — a balance tipped against the weights its scene gives, a net that folds into no cube — refuses the scene, each problem with its path in the scene;
+  - words a scene as the text alternative of its picture: what a screen reader reads, and what a model solves the task from with no picture. The words of a kind say what the picture shows, never what a task asks: the words of a structure of cubes name no total;
+  - draws a thing as one of a closed list of objects, each an emoji of Noto Emoji's SVGs, held once in a picture as a symbol however often it stands there, and everything else — the balances, holders, cells, cubes, lines and hands of a clock — itself, in one style, with a palette whose every colour has a word.
+- **Does not:** does not call AI and does not go to the network. It writes no task and gives no verdict: a model writes the scene, the program draws it, and a topic's solver — of balances, for one — reads the same scene to prove the task's key. It holds no learner's data.
+- **Links:** the consumers are the pictures of the official modules' tasks in `modules`, and later the generator of tasks of a module and `app`, by Т-43. Noto Emoji's SVGs it takes at a tag, Apache-2.0 ([2D/svg/LICENSE](https://github.com/googlefonts/noto-emoji/blob/v2026-09-24-unicode18_0/2D/svg/LICENSE)); the fonts of Noto Emoji, under the Open Font License, it does not take.
+- **Repository and stage:** `picture-kit`, stage 2.
+- **Enters its consumer** as the npm package `@altnovatrail/picture-kit`, TypeScript with no dependency at run time, so that it draws both in Node at a module's build and in a browser. Everything it puts out is the files of one GitHub release with the signature of the shared `release.yml` of `.github`: the package archive, `LICENSE` and the sums; the same archive goes out to npm by the npm step of the release through trusted publishing, like the UI packages.
+- **To decide when detailed:**
+  - How a picture reaches the learner: a PNG drawn at a module's build into `media/`, SVG as a media format of the module format, or the scene itself in a task, drawn on the device (Т-43).
+  - The home of the scene's contract — its kinds, members, limits, objects and colour words —: a schema of `spec`, beside the module format, or the package's own types.
+  - The language of the words: the text alternative and a picture's own texts in the module's explanation language, and where the words of objects, colours and kinds are translated.
+  - Text in a picture: the font it is drawn with, the same on every device.
+  - The dark theme of `app`: a picture on its own white ground, or colours by the theme.
+  - The topics' solvers, such as that of balances: in `picture-kit` beside the kinds, or in the module beside its topic.
+  - How a kind or an object comes into the list: a minor version of the package, its examples and tests with it.
+
 ## 4. Flows
 
 ### 4.1. Checking a handwritten answer

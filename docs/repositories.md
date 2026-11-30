@@ -42,6 +42,7 @@
 | api | the platform's service: accounts, attempts, checking, the learner model, the choice | service | tutor, module-kit, learner-model, engine | the sign-in service, the database; AI providers through tutor | 2 | now |
 | canvas | canvases: kinds, layers, strokes, the crop for checking; the samples page | package | — (in the CI of the samples page: module-kit and the release of modules; until the first content of modules, the release of tutor) | — | 2 | now |
 | skill-map | the skill map | package | — | — | 2 | now |
+| picture-kit | the pictures of tasks: a scene of JSON checked, drawn as SVG with Noto Emoji's objects and worded as its text alternative | library | — | — | 2 | now |
 | app | the web application of the learner and the adult | web application | canvas, skill-map | api, the sign-in service | 2 | now |
 | infra | the shared infrastructure: OpenTofu, domains, logs, deployment, self-hosting | infrastructure | — | — | 2 | code: the epic of the first code of `infra` |
 | site | the landing page, legal texts, the module catalog, documentation for authors | static site | skill-map | — | 3 | later |
@@ -143,6 +144,7 @@ flowchart LR
     pipe["module-pipeline, stage 4"] --> kit
     pipe --> tutor
     site["site, stage 3"] --> smap
+    mods -.->|"the pictures of tasks, Т-43"| pk["picture-kit"]
     wt["widget-template, stage 4"]
 ```
 
@@ -248,7 +250,8 @@ What is not in `spec`: the code of the platform's services and libraries, the co
    - The code of `canvas` also goes earlier than items 3 and 4, beside the detailing. First goes the handwriting sheet, the element `<novatrail-canvas>`; the samples page, the synthetic samples and the build that opens from a file wait until the measurement needs the samples of volunteers or children. While `modules` and `module-kit` have no code, the page's build takes the measurement tasks from the release of `tutor`.
 6. **api, app, skill-map and infra** — the first slice with a learner. Before the first child: parental consent and the agreements with AI providers (П-1, П-3). The data region before the first deployment (П-11).
    - The goal of the order is «Первый срез со взрослыми» of `COORDINATION.md`.
-7. **site** — by the beta, stage 3. **module-registry, module-pipeline and widget-template** — with the third module and third-party authors, after the format v1 (stage 4 of the product's roadmap).
+7. **picture-kit** — with the pictures of the tasks that a module's generator writes: a program draws each picture from its scene, so that a model writes data, not a drawing.
+8. **site** — by the beta, stage 3. **module-registry, module-pipeline and widget-template** — with the third module and third-party authors, after the format v1 (stage 4 of the product's roadmap).
 
 A repository can be set up before its code begins: the detailing begins with the documents.
 
@@ -277,7 +280,7 @@ By this order, the cross-repository plan [COORDINATION.md](../COORDINATION.md) l
 
 ## 8. Open questions
 
-Each open question: the gist, the options, a recommendation and what it blocks. The numbers do not change: a closed question keeps its row, its question in a clause, the mark «closed» and at most a clause of the answer; the decision that closed it, with what it decided, rejected and why, is in the decision log; the row keeps only what a decision cites it for and has no other home, such as the quotes of its sources, with their source and date read. New questions get the next number — Т-43.
+Each open question: the gist, the options, a recommendation and what it blocks. The numbers do not change: a closed question keeps its row, its question in a clause, the mark «closed» and at most a clause of the answer; the decision that closed it, with what it decided, rejected and why, is in the decision log; the row keeps only what a decision cites it for and has no other home, such as the quotes of its sources, with their source and date read. New questions get the next number — Т-44.
 
 | No. | Question | Options | Recommendation | Blocks |
 |---|---|---|---|---|
@@ -323,6 +326,7 @@ Each open question: the gist, the options, a recommendation and what it blocks. 
 | Т-40 | How a profile's stored works reach the export without one answer of unbounded size — **closed**: files of their own beside `api.zip`, by `GetWork` | — | — | — |
 | Т-41 | Sign-in through Apple. The first slice signs in through Google alone, as `architecture.md` and the interface mockup have it, and `api`'s decision on sign-in puts Apple off for the membership in the Apple Developer Program that it needs — a spending outside the repository, the author's. Its price and terms are read from Apple, into a record of sources, when this question is decided: Apple's pages of the program did not give the price, read 2026-11-14. It is a new provider of sign-in: the settings of the Firebase project by `infra`, a new version of `deployment/` if `signIn` has to name it, the button and the window in `app`, what `api` needs of it, which a change of `api`'s decision on sign-in decides, and Apple as a new recipient of the adult's data — new versions of `privacy-policy` and `terms-of-use`, a row of the kinds of data in `privacy.md` and a review of the DPIA | (a) before the beta, with the subscription and the public launch close; (b) before the public launch only; (c) not at all: Google alone | (a): adults on an iPhone or an iPad without a Google account cannot sign in, and the phone is in the first slice; the price waits for the author's decision before the beta, not before the slice with adults, whom the operator lets in by a code | `api`'s decision on sign-in and Д3 `api`; `deployment/`, `legal/`, `api`, `app`, `infra`; the DPIA |
 | Т-42 | The module format's canvas kind `workbook`, with its page rule `format/page.yaml`, and its solving steps `solving-steps.yaml`, which no component of the platform draws or leads any more: every task of a module is solved on the sheet of a task from paper, no module of the platform has a workbook, and `app` leads no steps. The format still defines both and `module-kit` checks them; `canvas` still draws a workbook; the contract keeps `WorkbookWork`, which `api` refuses, and the eval protocol the boxes of a workbook and their vectors | (a) keep them in the format, and the platform refuses a workbook and ignores the steps; (b) drop them from the format in its next version, together with the lessons that are remade | (b), with the remade lessons; until then (a): a version of the format for them alone is a version of every reader of it, `module-kit`, `api` and `app` | the next version of the format; `module-kit`, `canvas`, `api`; `contracts/`: `WorkbookWork` and the boxes of the eval protocol |
+| Т-43 | How the picture of a task that `picture-kit` draws from its scene reaches the learner. The module format's media are PNG, JPEG, WebP and MP3, and a picture's scene is data no part of the format holds | (a) a PNG drawn at the module's build into `media/`, by a browser or a rasterizer in the module's CI; (b) SVG as a media format of the module format, the module's file drawn by `picture-kit` at the build; (c) the scene as a field of a task, drawn on the device by `picture-kit` in `app`, its text alternative with it | (b) for the first pictures — one file, sharp at any size, no rasterizer in CI —, and (c) once a module's generator writes tasks as data at run time | the first pictures of `modules` drawn by `picture-kit`; a task that a generator writes at run time |
 
 ## 9. Claude Code sessions
 

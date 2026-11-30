@@ -23,8 +23,8 @@ The points of the card's *To decide when detailed* — a subsection for each. Ea
 <!-- FILL: a subsection "### 2.N. <point>" for each point of the card's *To decide when detailed*, in its order; points that cannot be decided apart — one subsection. In each:
 - **Gist:** what to decide and why it is decided here;
 - **What is known:** what spec and MathTrail settled about it, in words, and the open questions Т-, П-, О- it rests on;
-- **Options:** empty for now — the task brings them;
-- **Task:** its number in RUN.md. -->
+- **Options:** empty for now — the task brings them.
+No task's number: the point names what it decides, and its task in RUN.md names the point. -->
 
 ## 3. Design
 

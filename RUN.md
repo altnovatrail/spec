@@ -51,6 +51,34 @@ A task starts with «Выполни задачу T01 из RUN.md» in a new sess
 - **DPIA** ([docs/dpia.md](docs/dpia.md), R129): a task that changes what it rests on — a kind of data or retention, a provider or processor, an AI capability or route, opening an age, a country or a feature to children — reviews it; its «Сделано» names the review, the DPIA's log the version. Also before the beta, before the public launch and at least yearly.
 - **Token savings** (R145): the limits of `docs-check` — [tools/docs-check/budgets.json](tools/docs-check/budgets.json), a raise shows in review; measure at an epic's archive and monthly (`just inbox` reminds, rule 13); a task of analysis goes to `run/TASKS.md` by the threshold of R145, and its planning decides whether it needs an epic; baselines, dates, last analysis — measurements 1.9.
 
-## Table 1. Current epic — none
+## Table 1. Current epic — E29. Рисовальщик картинок задач
 
-The last done epic is E28, [docs/plan/E28.md](docs/plan/E28.md).
+**Результат** — компонент `picture-kit`: программа рисует картинку задачи по сцене — JSON, который пишет ИИ, — с предметами Noto Emoji; решатель темы доказывает ключ по той же сцене. Репозиторий `altnovatrail/picture-kit` заведён по шаблону, с общими проверками и настройками GitHub, и выходит его первый выпуск.
+
+**Основа** — на 2026-11-29, ветка `e29` в `spec` и в `picture-kit` (клоны `.epics/e29`, задача across repositories, R166). Прототип из 14 видов сцен и тема «Весы» с решателем написаны до репозитория и войдут в него первым кодом.
+
+**Решено автором (2026-11-29):** картинки рисует программа, ИИ передаёт JSON; предметы — Noto Emoji; рисовальщик — отдельный версионированный компонент для любого модуля; репозиторий автор создал сам и поручил привести его в порядок и настроить по образцу других, с правом довести до мержа; мерж в `spec` — после закрытия E28 и деплоя.
+
+| Status | ID | Task | Who | Plan | Depends on |
+|---|---|---|---|---|---|
+| [x] | T420 | `picture-kit` в платформе: карточка, строка репозиториев, R180, Т-43, ID для `release-verify` | Claude, проверяю я | — | — |
+| [ ] | T421 | Скелет `picture-kit` по шаблону: документы, CI, настройки и правила GitHub | Claude, проверяю я | — | T420, выпуск `spec` |
+| [ ] | T422 | Первый выпуск `picture-kit`: детализация и первый код по его RUN.md | Claude, проверяю я | да | T421 |
+
+#### T421. Скелет `picture-kit` по шаблону: документы, CI, настройки и правила GitHub
+
+- **Цель:** `altnovatrail/picture-kit` устроен как другие репозитории NovaTrail: копия шаблона с подмодулем `spec` на теге с карточкой, общие проверки CI, правила веток и тегов.
+- **Сделать:**
+  - копия `just new-repo picture-kit typescript 3.14` с заполненными FILL — README, CLAUDE.md, `docs/architecture.md`, RUN.md с эпиком E1 «Детализация» и E2 «Первый выпуск» в `run/EPICS.md`; `just new-repo-check picture-kit` зелёный;
+  - вызывающие файлы CI по образцу `skill-map`: секреты, DCO, документы, CodeQL, Scorecard, Dependabot, `.sonarcloud.properties`; проверки TypeScript и Codecov придут с первым кодом;
+  - коммит поверх первого коммита автора, PR в `picture-kit`, мерж на зелёных проверках;
+  - правило `main` — как у `skill-map`, без проверок TypeScript и `codecov/patch` до первого кода; правило тегов `v*`, неизменяемые выпуски, удаление ветки после мержа.
+- **Как проверить:** PR скелета зелёный, включая «SonarCloud Code Analysis»; `gh api repos/altnovatrail/picture-kit/rulesets` даёт `main` и `v-tags`.
+- **Разделы:** карточка `picture-kit` в `docs/architecture.md`; как заводится репозиторий в `docs/repositories.md`.
+
+#### T422. Первый выпуск `picture-kit`: детализация и первый код по его RUN.md
+
+- **Цель:** вышел первый выпуск `@altnovatrail/picture-kit` на GitHub и npm.
+- **Сделать:** эпики E1 и E2 RUN.md `picture-kit`; ответ на Т-43 — строкой «В реестр spec»; Codecov, доверенная публикация npm и проект OpenSSF Best Practices — по образцу `skill-map`.
+- **Решить при планировании:** порядок с автором — детализация целиком до кода или вместе с ним.
+- **Разделы:** Т-43; карточка `picture-kit`.
