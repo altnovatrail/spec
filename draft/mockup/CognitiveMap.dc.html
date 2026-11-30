@@ -333,10 +333,74 @@
 .cm-phone .cm-hc svg{width:11px;height:11px}
 .cm-phone .cm-prog-empty{flex:none;min-height:280px;border-radius:16px;padding:24px 16px}
 
+/* Portrait: the five indicators in a row on the iPad, fewer to a row where they do not fit; the letter, the books beside it, under it
+   where both do not fit. On the phone the indicators two to a row, the first across, then the letter and the books in one column. */
+.cm-port{margin-top:12px;display:flex;flex-direction:column;gap:12px}
+.cm-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(176px,1fr));gap:12px}
+.cm-kpi{box-sizing:border-box;height:104px;min-width:0;background:#FFFFFF;border-radius:16px;padding:12px 14px;display:flex;flex-direction:column}
+.cm-kpi-t{font-size:12px;line-height:16px;font-weight:600;color:#6E6E73;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cm-kpi-row{margin-top:4px;display:flex;align-items:flex-end;gap:8px}
+.cm-kpi-v{flex:1 1 auto;min-width:0;height:32px;font-size:26px;line-height:32px;font-weight:700;letter-spacing:-0.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cm-kpi-u{font-size:13px;font-weight:600;letter-spacing:0;color:#6E6E73}
+.cm-spark{flex:none;width:64px;height:26px}
+.cm-kpi-d{margin-top:auto;min-height:16px;font-size:12px;line-height:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cm-letter{border-radius:20px;padding:18px 22px;display:flex;flex-direction:column;gap:14px}
+.cm-l-head{display:flex;align-items:center;gap:10px;min-height:32px}
+.cm-ai{flex:none;width:30px;height:30px;border-radius:9px;background:#F3ECFB;color:#7A2EA8;display:flex;align-items:center;justify-content:center}
+.cm-l-head>.cm-card-title{flex:1 1 auto;min-width:0}
+/* Refresh is a pill of 32 in its target of 44. */
+.cm-refresh{flex:none;height:44px;margin:-6px -6px -6px 0;padding:0 6px;display:inline-flex;align-items:center}
+.cm-refresh>span{height:32px;padding:0 12px;border-radius:16px;background:#F2F2F7;color:#1D1D1F;font-size:13px;font-weight:600;display:inline-flex;align-items:center}
+.cm-refresh[aria-disabled="true"]{cursor:default}
+.cm-refresh[aria-disabled="true"]>span{color:#636366}
+/* The letter and the books side by side, a line between them; wrapped, the line goes out of the card by the clip of .cm-l-clip,
+   whose room of 10 above and below keeps the targets of the chips on the first and the last line whole, and of 4 at the sides the focus ring. */
+.cm-l-clip{overflow:hidden;padding:10px 4px;margin:-10px -4px}
+.cm-l-body{margin-left:-29px;display:flex;flex-wrap:wrap;row-gap:18px}
+.cm-l-text{flex:999 1 420px;min-width:0;box-sizing:border-box;padding:0 28px 0 29px;display:flex;flex-direction:column;gap:12px}
+.cm-lp{margin:0;font-size:15px;line-height:24px}
+/* A skill's name in the letter: a chip on its line, a target of 44 high across the lines above and below it. */
+.cm-lc{position:relative;display:inline;padding:1px 7px;border-radius:7px;font-size:14px;font-weight:600;white-space:nowrap}
+.cm-lc::after{content:"";position:absolute;left:0;right:0;top:50%;height:44px;margin-top:-22px}
+.cm-l-acts{display:flex;flex-wrap:wrap;gap:8px}
+.cm-act{height:44px;padding:0 16px;border-radius:22px;background:#E8F1FD;color:#0066CC;font-size:14px;font-weight:600;white-space:nowrap}
+.cm-act-on{background:#0071E3;color:#FFFFFF}
+.cm-books{flex:1 1 360px;min-width:0;box-sizing:border-box;border-left:1px solid #F2F2F7;padding-left:28px;display:flex;flex-direction:column;gap:14px}
+.cm-books-title{margin:0;font-size:15px;line-height:20px;font-weight:600}
+.cm-book{display:flex;align-items:center;gap:12px}
+.cm-cover{flex:none;width:30px;height:40px;border-radius:3px 6px 6px 3px;box-shadow:inset 3px 0 0 rgba(0,0,0,0.08)}
+.cm-book-w{flex:1 1 auto;min-width:0;font-size:14px;line-height:19px}
+.cm-book-a{color:#6E6E73}
+.cm-book-why{display:block;font-size:13px;line-height:18px;color:#3A3A3C}
+.cm-books-note{margin:auto 0 0;font-size:12px;line-height:17px;color:#6E6E73}
+.cm-l-foot{margin:0;min-height:17px;font-size:12px;line-height:17px;color:#6E6E73}
+.cm-wrong{position:relative;display:inline;font-size:12px;font-weight:600;color:#0066CC}
+.cm-wrong::after{content:"";position:absolute;left:0;right:0;top:50%;height:44px;margin-top:-22px}
+.cm-l-line{height:24px;display:flex;align-items:center}
+.cm-port-empty{flex:none;min-height:300px}
+.cm-phone .cm-port{margin-top:10px;gap:10px}
+.cm-phone .cm-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.cm-phone .cm-kpi:first-child{grid-column:1 / -1}
+.cm-phone .cm-kpi{height:96px;padding:10px 12px;border-radius:16px}
+.cm-phone .cm-kpi-v{height:28px;font-size:22px;line-height:28px}
+.cm-phone .cm-kpi-u{font-size:12px}
+.cm-phone .cm-spark{width:48px;height:20px}
+.cm-phone .cm-kpi-d{font-size:11.5px}
+.cm-phone .cm-letter{border-radius:16px;padding:14px 16px;gap:12px}
+.cm-phone .cm-ai{width:28px;height:28px;border-radius:8px}
+.cm-phone .cm-l-body{margin-left:0;flex-direction:column;flex-wrap:nowrap;row-gap:16px}
+.cm-phone .cm-l-text{flex:none;padding:0}
+.cm-phone .cm-lp{line-height:23px}
+.cm-phone .cm-l-line{height:23px}
+.cm-phone .cm-books{flex:none;border-left:0;border-top:1px solid #F2F2F7;padding:16px 0 0}
+.cm-phone .cm-act{padding:0 14px}
+.cm-phone .cm-port-empty{min-height:260px}
+
 /* The skeleton: a shape is #ECECEF, a lighter band sweeping across it from right to left. */
 .cm-sk{display:block;flex:none;border-radius:6px;background:linear-gradient(90deg,#ECECEF 0%,#F7F7F9 45%,#ECECEF 90%);background-size:220% 100%;animation:cmSweep 1.5s ease-in-out infinite}
 @keyframes cmSweep{from{background-position:120% 0}to{background-position:-120% 0}}
 @media (prefers-reduced-motion: reduce){.cm-sk,.cm-pop,.cm-sheet{animation:none}.cm-hc{transition:none}}
+@media (forced-colors: active){.cm-lc{border:1px solid ButtonText}}
 @media (forced-colors: active){.cm-sk{outline:1px solid GrayText}}
 </style>
 </helmet>
@@ -669,6 +733,76 @@
 </div>
 </sc-if>
 
+<!-- ============ Portrait: the indicators, the tutor's letter with its actions and the books to read together, and their shapes while read or written ============ -->
+<sc-if value="{{p.on}}" hint-placeholder-val="{{ false }}">
+<div class="cm-port" aria-busy="{{p.busy}}">
+  <sc-if value="{{p.tilesBusy}}" hint-placeholder-val="{{ false }}"><span class="cm-hidden" role="status">Reading the portrait</span></sc-if>
+  <sc-if value="{{p.writing}}" hint-placeholder-val="{{ false }}"><span class="cm-hidden" role="status">The tutor is writing the portrait</span></sc-if>
+  <!-- The indicators: each its value, its sparkline and its change over the month, computed by api when read. -->
+  <div class="cm-kpis">
+    <sc-for list="{{p.tiles}}" as="m" hint-placeholder-count="5">
+      <section class="cm-kpi" aria-label="{{m.t}}">
+        <span class="cm-kpi-t">{{m.t}}</span>
+        <span class="cm-kpi-row">
+          <sc-if value="{{p.tilesReady}}" hint-placeholder-val="{{ true }}"><span class="cm-kpi-v">{{m.v}}<span class="cm-kpi-u"> {{m.u}}</span></span><svg class="cm-spark" viewBox="0 0 64 26" aria-hidden="true"><path d="{{m.d}}" fill="none" stroke="{{m.c}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></sc-if>
+          <sc-if value="{{p.tilesBusy}}" hint-placeholder-val="{{ false }}"><span class="cm-kpi-v" aria-hidden="true"><i class="cm-sk" style="width: {{m.skV}}; height: {{p.sk.v}}; margin-top: 4px"></i></span><i class="cm-sk cm-spark" aria-hidden="true"></i></sc-if>
+        </span>
+        <sc-if value="{{p.tilesReady}}" hint-placeholder-val="{{ true }}"><span class="cm-kpi-d" style="color: {{m.dc}}">{{m.delta}}</span></sc-if>
+        <sc-if value="{{p.tilesBusy}}" hint-placeholder-val="{{ false }}"><span class="cm-kpi-d" aria-hidden="true"><i class="cm-sk" style="width: {{m.skD}}; height: 11px; margin-top: 3px"></i></span></sc-if>
+      </section>
+    </sc-for>
+  </div>
+  <!-- The letter of the month, for the adult: the names of skills chips that open their pop-over; its actions; the books, picked from the modules' lists. -->
+  <sc-if value="{{p.hasLetter}}" hint-placeholder-val="{{ true }}">
+  <section class="cm-card cm-letter" aria-labelledby="cm-letter-title">
+    <div class="cm-l-head">
+      <span class="cm-ai" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 3.5 13.8 9l5.7 1.8-5.7 1.9L12 18.3l-1.8-5.6L4.5 10.8 10.2 9z"></path><path d="M18.5 15.5l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"></path></svg></span>
+      <h2 id="cm-letter-title" class="cm-card-title">The tutor on November</h2>
+      <button class="cm-refresh" onClick="{{p.refresh}}" aria-disabled="{{p.noRefresh}}"><span>Refresh</span></button>
+    </div>
+    <div class="cm-l-clip">
+      <div class="cm-l-body">
+        <div class="cm-l-text">
+          <sc-if value="{{p.textReady}}" hint-placeholder-val="{{ true }}">
+            <sc-for list="{{p.paras}}" as="para" hint-placeholder-count="3"><p class="cm-lp"><sc-for list="{{para.segs}}" as="g" hint-placeholder-count="5"><sc-if value="{{g.chip}}" hint-placeholder-val="{{ false }}"><button class="cm-lc" onClick="{{g.pick}}" aria-haspopup="{{g.popup}}" style="background: {{g.bg}}; color: {{g.fg}}">{{g.t}}</button></sc-if><sc-if value="{{g.text}}" hint-placeholder-val="{{ true }}">{{g.t}}</sc-if></sc-for></p></sc-for>
+            <div class="cm-l-acts">
+              <button class="{{p.goal.cls}}" onClick="{{p.goal.go}}" aria-haspopup="{{p.goal.popup}}">{{p.goal.text}}</button>
+              <button class="cm-act" onClick="{{p.review.go}}" aria-haspopup="dialog" aria-expanded="{{nextStr}}">{{p.review.text}}</button>
+            </div>
+          </sc-if>
+          <sc-if value="{{p.textBusy}}" hint-placeholder-val="{{ false }}">
+            <sc-for list="{{p.sk.paras}}" as="x" hint-placeholder-count="3"><div class="cm-lp" aria-hidden="true"><sc-for list="{{x.lines}}" as="y" hint-placeholder-count="4"><span class="cm-l-line"><i class="cm-sk" style="width: {{y.w}}; height: 13px"></i></span></sc-for></div></sc-for>
+            <div class="cm-l-acts" aria-hidden="true"><sc-for list="{{p.sk.acts}}" as="x" hint-placeholder-count="2"><i class="cm-sk" style="width: {{x.w}}; height: 44px; border-radius: 22px"></i></sc-for></div>
+          </sc-if>
+        </div>
+        <div class="cm-books">
+          <h3 class="cm-books-title">Read together</h3>
+          <sc-for list="{{p.books}}" as="b" hint-placeholder-count="3">
+            <div class="cm-book">
+              <sc-if value="{{p.textReady}}" hint-placeholder-val="{{ true }}"><span class="cm-cover" aria-hidden="true" style="background: {{b.c}}"></span><span class="cm-book-w"><span style="font-weight: 600">{{b.t}}</span><span class="cm-book-a"> — {{b.a}}</span><span class="cm-book-why">{{b.why}}</span></span></sc-if>
+              <sc-if value="{{p.textBusy}}" hint-placeholder-val="{{ false }}"><i class="cm-sk cm-cover" aria-hidden="true"></i><span class="cm-book-w" aria-hidden="true"><span class="cm-l-line" style="height: 19px"><i class="cm-sk" style="width: {{b.skT}}; height: 12px"></i></span><span class="cm-l-line" style="height: 18px"><i class="cm-sk" style="width: {{b.skW}}; height: 11px"></i></span></span></sc-if>
+            </div>
+          </sc-for>
+          <p class="cm-books-note">The books come from the lists the subjects’ authors attached; the tutor only picks from them and says why.</p>
+        </div>
+      </div>
+    </div>
+    <sc-if value="{{p.textReady}}" hint-placeholder-val="{{ true }}"><p class="cm-l-foot">{{p.byLine}}<sc-if value="{{p.canReport}}" hint-placeholder-val="{{ true }}"><button class="cm-wrong" onClick="{{p.report}}" aria-haspopup="dialog">something is wrong here</button></sc-if><span role="status"><sc-if value="{{p.reported}}" hint-placeholder-val="{{ false }}">thank you: the report is sent.</sc-if></span></p></sc-if>
+    <sc-if value="{{p.textBusy}}" hint-placeholder-val="{{ false }}"><div class="cm-l-foot" aria-hidden="true"><sc-for list="{{p.sk.foot}}" as="x" hint-placeholder-count="1"><span class="cm-l-line" style="height: 17px"><i class="cm-sk" style="width: {{x.w}}; height: 11px"></i></span></sc-for></div></sc-if>
+  </section>
+  </sc-if>
+<!-- ============ No portrait yet: a profile younger than a month, its indicators above ============ -->
+  <sc-if value="{{p.empty}}" hint-placeholder-val="{{ false }}">
+  <section class="cm-card cm-prog-empty cm-port-empty" aria-labelledby="cm-port-empty-title">
+    <span class="cm-empty-icon" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3.5 13.8 9l5.7 1.8-5.7 1.9L12 18.3l-1.8-5.6L4.5 10.8 10.2 9z"></path><path d="M18.5 15.5l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"></path></svg></span>
+    <h2 id="cm-port-empty-title" class="cm-card-title">No portrait yet</h2>
+    <p class="cm-empty-text">The tutor writes the portrait once a month, from the month’s tasks: what goes well, where it is hard, a piece of advice and books to read together. The first comes once the profile has a month of tasks; until then, the indicators above count what there is.</p>
+    <button class="cm-change" onClick="{{p.toSkills}}">Open Skills</button>
+  </section>
+  </sc-if>
+</div>
+</sc-if>
+
 <sc-if value="{{anyPop}}" hint-placeholder-val="{{ false }}">
   <button class="cm-scrim" onClick="{{closePop}}" aria-label="Close" tabindex="-1" style="background: {{scrim}}"></button>
 </sc-if>
@@ -807,6 +941,26 @@ const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 
 // The plot on each device: its height, and where the counts run from the bottom to the top.
 const PLOT = { ipad: { h: 210, y0: 186, dy: 160 }, phone: { h: 196, y0: 176, dy: 156 } };
 const plural = (n, one, many) => n + ' ' + (n === 1 ? one : many);
+// Portrait: read for 0.9 s the first time it opens, its letter written anew in 2.4 s on Refresh.
+const PORTRAIT_MS = 900, WRITE_MS = 2400;
+// The letter of the month, the brief's in neutral words, no word of the learner's gender and none to the learner: its paragraphs as
+// pieces of text and names — [name, 'area'] an area, [name] a skill, [name, 'hard'] the hardest place.
+const LETTER = [
+  [['Logic', 'area'], ' is going best now: three skills mastered this month, and tasks on ', ['If — then'], ' are solved right at the first try in 9 cases of 10. ', ['Symmetry'], ' holds well too, and helps in maths and in drawing alike.'],
+  ['While the goal has the attention, most other areas stand still: “Numbers”, “Space”, “Words” and “Games” have no new skill this month. The hardest place is ', ['Division with remainder', 'hard'],
+    ': in 4 tasks of 11 the remainder came out greater than the divisor. It is the same trap each time, and ', ['Weighings'], ' and ', ['Pigeonhole principle'], ', the next steps in logic, rest on this skill.'],
+  ['A piece of advice: add ', ['Division with remainder', 'hard'], ' to the goal, and once a week take a task from “Words and languages”, so that ', ['Linking words'], ' in essays are not forgotten.']
+];
+const HARD = 'Division with remainder';
+// The books the letter picks from the lists of the learner's modules: the brief's, illustrative.
+const BOOKS = [
+  { t: 'Figures for Fun', a: 'Yakov Perelman', why: 'Puzzles of trying every case and of quick wit — for “Logic”.', c: '#FFE3C2' },
+  { t: 'Chess for the Very Young', a: 'Igor Sukhin', why: 'Chess as a fairy tale — a way back to “Games”.', c: '#D9F2E0' },
+  { t: 'Mathematical Puzzles and Diversions', a: 'Martin Gardner', why: 'Shapes and symmetry — for “Space”.', c: '#DCE9FB' }
+];
+// The words of a chip in the letter on its fill: an area, a skill mastered, the hardest place, any other skill.
+const CHIP = { area: ['#E8F1FD', '#0A3D7A'], ok: ['#E5F6E9', '#1E6B33'], hard: ['#FFF2DE', '#8A4B00'], plain: ['#F2F2F7', '#1D1D1F'] };
+const DELTA = { up: '#1E6B33', flat: '#6E6E73', rev: '#8A4B00' };
 
 class Component extends DCLogic {
   constructor(p) {
@@ -818,18 +972,20 @@ class Component extends DCLogic {
   fresh() { return this.props.fresh === true || this.props.fresh === 'true'; }
   // What belongs to the profile drawn: the brief's goal — the area Logic first, the skill Perspective second —, none for a new one.
   profile(fresh) {
-    return { sel: null, pop: null, sheet: false, draft: [], q: '', week: WEEKS, area: 0, playing: false, hist: 'none',
+    return { sel: null, pop: null, sheet: false, draft: [], q: '', week: WEEKS, area: 0, playing: false, hist: 'none', port: 'none',
       goals: fresh ? [] : ['a:0', 's:Perspective'], since: fresh ? {} : { ...SET_IN } };
   }
   // Another profile drawn on the same screen: what was the other's goes, the tab stays.
   componentDidUpdate() {
     if (this.fresh() === this._fresh) return;
     this._fresh = this.fresh();
-    clearTimeout(this._play); clearTimeout(this._hist);
+    clearTimeout(this._play); clearTimeout(this._hist); clearTimeout(this._port);
     this._play = null;
     this.setState(this.profile(this._fresh));
+    if (this.state.tab === 'progress' && !this._fresh) this.readHistory();
+    if (this.state.tab === 'portrait') this.readPortrait();
   }
-  componentWillUnmount() { clearTimeout(this._play); clearTimeout(this._hist); }
+  componentWillUnmount() { clearTimeout(this._play); clearTimeout(this._hist); clearTimeout(this._port); }
   // The week each item of goals was set: kept for an item that stays, now for a new one.
   setGoals(goals) {
     const since = {};
@@ -840,10 +996,26 @@ class Component extends DCLogic {
   openTab(id) {
     if (id !== 'progress') this.stopPlay();
     this.setState({ tab: id, sel: null, pop: null });
-    if (id === 'progress' && this.state.hist === 'none') {
-      this.setState({ hist: 'busy' });
-      this._hist = setTimeout(() => this.setState({ hist: 'ready' }), HISTORY_MS);
-    }
+    if (id === 'progress' && this.state.hist === 'none') this.readHistory();
+    if (id === 'portrait' && this.state.port === 'none') this.readPortrait();
+  }
+  readHistory() {
+    this.setState({ hist: 'busy' });
+    this._hist = setTimeout(() => this.setState({ hist: 'ready' }), HISTORY_MS);
+  }
+  // The portrait is read once, the first time its tab opens: its indicators and its letter.
+  readPortrait() {
+    this.setState({ port: 'busy' });
+    this._port = setTimeout(() => this.setState({ port: 'ready' }), PORTRAIT_MS);
+  }
+  // Refresh: the letter written anew, its indicators standing; Main.dc.html counts the letters, so that a new one can be reported again.
+  refreshPortrait() {
+    if (this.state.port !== 'ready') return;
+    this.setState({ port: 'writing' });
+    this._port = setTimeout(() => {
+      this.setState({ port: 'ready' });
+      if (typeof this.props.rewrite === 'function') this.props.rewrite();
+    }, WRITE_MS);
   }
   // A chain of setTimeout, the app's clock, so that settle() plays it to its end for a snapshot.
   togglePlay() {
@@ -1027,6 +1199,63 @@ class Component extends DCLogic {
     };
   }
 
+  // What Portrait draws: the five indicators — those of the map counted from it, the others the brief's —, the letter with its chips
+  // and actions, the books, and their shapes while the portrait is read or its letter written. A profile younger than a month has
+  // no letter, and its indicators are its own.
+  portraitVals(c) {
+    const S = this.state, PH = c.PH, fresh = this.fresh(), tilesBusy = c.loading || S.port === 'none' || S.port === 'busy';
+    const textBusy = tilesBusy || S.port === 'writing', busy = tilesBusy || (!fresh && textBusy);
+    // The sparkline of what is mastered: the history's twelve weeks in a box of 64 × 26.
+    const all = this._all, wk = Array.from({ length: WEEKS }, (_, i) => all.filter((k) => k.mw && i + 1 >= k.mw).length), top = Math.max(1, ...wk);
+    const spark = wk.map((v, i) => (i ? 'L' : 'M') + (2 + (i * 60) / (WEEKS - 1)).toFixed(1) + ' ' + (24 - (v / top) * 20).toFixed(1)).join(' ');
+    const tiles = fresh ? [
+      { t: 'Skills mastered', v: String(c.mastered), u: 'of ' + c.graded, delta: 'in the first week' },
+      { t: 'Right at the first try', v: '67%', u: '', delta: 'in the first week' },
+      { t: 'Needed a hint', v: '1', u: 'in 3 tasks', delta: 'in the first week' },
+      { t: 'Practice', v: '3', u: 'days this week', delta: 'about 20 minutes a day' },
+      { t: 'Due for review', v: String(c.review), u: c.review === 1 ? 'skill' : 'skills', delta: c.review ? 'in the first week' : 'none due yet' }
+    ].map((m) => ({ ...m, d: 'M0 0', c: 'none', dc: DELTA.flat })) : [
+      { t: 'Skills mastered', v: String(c.mastered), u: 'of ' + c.graded, d: spark, c: '#30A14E', delta: '+' + c.month + ' this month', dc: DELTA.up },
+      { t: 'Right at the first try', v: '74%', u: '', d: 'M2 18 L14 17 L26 19 L38 13 L50 11 L62 8', c: '#0071E3', delta: '+8 points this month', dc: DELTA.up },
+      { t: 'Needed a hint', v: '1', u: 'in 5 tasks', d: 'M2 8 L14 10 L26 9 L38 13 L50 15 L62 17', c: '#0071E3', delta: 'was 1 in 4', dc: DELTA.up },
+      { t: 'Practice', v: '4', u: 'days a week', d: 'M2 14 L14 12 L26 13 L38 12 L50 12 L62 11', c: '#8E8E93', delta: 'about 25 minutes a day', dc: DELTA.flat },
+      { t: 'Due for review', v: String(c.review), u: c.review === 1 ? 'skill' : 'skills', d: 'M2 20 L14 20 L26 17 L38 15 L50 12 L62 10', c: '#C77700', delta: 'the longest for 6 weeks', dc: DELTA.rev }
+    ];
+    const skV = ['58%', '44%', '64%', '78%', '60%'], skD = ['62%', '80%', '52%', '88%', '76%'];
+    // The letter's words: a name of a skill opens its pop-over on Skills, an area's opens Skills.
+    const paras = LETTER.map((para) => ({ segs: para.map((x) => {
+      if (typeof x === 'string') return { t: x, text: true, chip: false };
+      const [n, role] = x, k = role === 'area' ? null : this.find(n);
+      const tone = CHIP[role === 'area' ? 'area' : role === 'hard' ? 'hard' : this.known(k) ? 'ok' : 'plain'];
+      return { t: n, chip: true, text: false, bg: tone[0], fg: tone[1], popup: k ? 'dialog' : undefined,
+        pick: k ? c.pick(k) : () => c.loading || this.openTab('skills') };
+    }) }));
+    const words = LETTER.map((para) => para.map((x) => (typeof x === 'string' ? x : x[0])).join('')).join(' ');
+    const reported = this.props.reported === true || this.props.reported === 'true';
+    const gk = c.gSkillK[HARD];
+    return {
+      on: S.tab === 'portrait', hasLetter: !fresh, empty: S.tab === 'portrait' && fresh, busy,
+      tilesBusy, tilesReady: !tilesBusy, textBusy, textReady: !textBusy, writing: S.port === 'writing',
+      tiles: tiles.map((m, i) => ({ ...m, skV: skV[i], skD: skD[i] })),
+      refresh: () => textBusy || this.refreshPortrait(), noRefresh: textBusy || undefined,
+      paras,
+      goal: { cls: 'cm-act' + (gk ? ' cm-act-on' : ''), text: gk ? '★ ' + HARD + ' — goal ' + gk : c.full ? 'The goal is full — change' : '★ Add to goal: ' + HARD,
+        popup: !gk && c.full ? 'dialog' : undefined, go: () => textBusy || this.toggleGoal(HARD) },
+      review: { text: 'Review ' + plural(c.review, 'skill', 'skills'), go: () => textBusy || this.setState({ pop: 'next', sel: null }) },
+      books: BOOKS.map((b, i) => ({ ...b, skT: ['70%', '82%', '92%'][i], skW: ['86%', '74%', '58%'][i] })),
+      byLine: 'Written by AI on 30 November, from 46 tasks and 3 essays · may be wrong — ',
+      // Main.dc.html's form "Report a problem" takes the letter's words; a letter reported says so in place of the link.
+      canReport: !reported, reported,
+      report: () => typeof this.props.report === 'function' && this.props.report(words),
+      toSkills: () => this.openTab('skills'),
+      // The shapes: as many lines as the letter takes on each device, the actions and the line under the letter as wide as theirs.
+      sk: { v: PH ? '20px' : '24px',
+        paras: (PH ? [5, 9, 4] : [3, 4, 2]).map((n) => ({ lines: Array.from({ length: n }, (_, i) => ({ w: i === n - 1 ? '62%' : '100%' })) })),
+        acts: [{ w: PH ? '312px' : '316px' }, { w: PH ? '140px' : '144px' }],
+        foot: PH ? [{ w: '100%' }, { w: '64%' }] : [{ w: '580px' }] }
+    };
+  }
+
   renderVals() {
     const D = this.data(), S = this.state, all = this._all, PH = this.props.device === 'phone', loading = this.props.loading === true || this.props.loading === 'true';
     const known = (k) => this.known(k), look = (st) => ({ ...ST[st], ...ICON[st] });
@@ -1118,15 +1347,16 @@ class Component extends DCLogic {
         bg: ST[k.st].bg, bd: ST[k.st].bd, off: dFull, addLabel: 'Add the skill “' + k.n + '” to the goal',
         add: () => { const d = this.state.draft; if (d.length < 3) this.setDraft(d.concat(['s:' + k.n])); } };
     });
-    // Portrait stands in its place, shut; while the map is read, the other tabs take no tap.
+    // While the map is read, the other tabs take no tap.
     const tab = (id, label) => {
-      const off = id === 'portrait' || (loading && S.tab !== id);
+      const off = loading && S.tab !== id;
       return { label, on: String(S.tab === id), off: off || undefined, go: off ? undefined : () => this.openTab(id) };
     };
     // Progress: its shapes until the history is worked out; for a profile younger than a week, no history at all.
     const onSkills = S.tab === 'skills', onProg = S.tab === 'progress', fresh = this.fresh();
     const hBusy = !fresh && (loading || S.hist !== 'ready');
     const h = { ...this.historyVals(D, gAreaK, PH, hBusy), on: onProg && !fresh, empty: onProg && fresh, busy: hBusy, ready: !hBusy };
+    const p = this.portraitVals({ PH, loading, mastered, graded, review, month, gSkillK, full, pick });
     return {
       cls: 'cm ' + (PH ? 'cm-phone' : 'cm-pad'), pad: !PH, phone: PH, loading, loaded: !loading, star: STAR,
       // A profile younger than a week has no month to count; nothing due, no word of it.
@@ -1152,7 +1382,7 @@ class Component extends DCLogic {
         : named.some((k) => dr.includes('s:' + k.n)) ? 'Already in the goal' : named.some(known) ? 'Mastered already' : 'Feedback by criteria: no goal', results,
       preview: this.queue(dr).map(qMap),
       previewNote: note(dr.length),
-      areas, s, onSkills, skillsOn: onSkills && !loading, skillsBusy: onSkills && loading, h,
+      areas, s, onSkills, skillsOn: onSkills && !loading, skillsBusy: onSkills && loading, h, p,
       legendOn, legendStr: String(legendOn), toggleLegend: () => loading || this.setState({ pop: S.pop === 'legend' ? null : 'legend', sel: null }),
       legendPos: PH ? '' : 'position: absolute; right: 0; top: calc(100% + 8px); width: 300px; transform-origin: top right',
       legend: ['M', 'R', 'P', 'O', 'L', 'C'].map((c) => look(c)),

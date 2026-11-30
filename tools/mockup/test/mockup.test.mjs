@@ -471,7 +471,7 @@ test("the cognitive map's Progress: the week bar, the chart and the week's map f
     const q = (sel) => prog.frame.querySelector(sel);
     const qa = (sel) => [...prog.frame.querySelectorAll(sel)];
     assert.equal(q(".cm-tab[aria-selected=true]").textContent, "Progress");
-    assert.equal(q(".cm-tab[aria-disabled=true]").textContent, "Portrait", "Portrait alone stays shut");
+    assert.equal(q(".cm-tab[aria-disabled=true]"), null, "every tab takes a tap");
     assert.equal(q(".cm-area, .cm-key"), null, "the map's areas and key are Skills'");
     assert.ok(q(".cm-goal") && (device === "phone" ? q(".cm-next-row") : q(".cm-next")), "the goal's bar and Next stand on every tab");
     assert.equal(q(".cm-prog").getAttribute("aria-busy"), "false");
@@ -592,6 +592,11 @@ test("the cognitive map's Progress: the week bar, the chart and the week's map f
     assert.deepEqual([...loading.frame.querySelectorAll(".cm-row[aria-pressed=true] .cm-row-n")].map(flat), ["Logic and reasoning"]);
 
     const empty = await drawState("cog-progress-empty", device);
+    empty.app.find("Main")[0].comp.setState({ cogFresh: false });
+    empty.app.settle();
+    assert.equal(empty.frame.querySelector(".cm-prog").getAttribute("aria-busy"), "false", "another profile on Progress: its history worked out, not shapes for good");
+    empty.app.find("Main")[0].comp.setState({ cogFresh: true });
+    empty.app.settle();
     assert.equal(empty.frame.querySelector(".cm-weekbar, .cm-chart, .cm-wmap"), null, "one card in place of the history");
     assert.match(flat(empty.frame.querySelector(".cm-prog-empty")), /^No history yet The history shows the map week by week/);
     assert.equal(flat(empty.frame.querySelector(".cm-sum")), "3 of 63 mastered", "a new profile's line: no month to count, nothing due");
@@ -608,6 +613,11 @@ test("the cognitive map's Progress: the week bar, the chart and the week's map f
     assert.ok(fmap.queue.every((q) => q.why === "Suggested by the tutor"), "Next as the tutor suggests, with no review due");
     fresh.app.find("Main")[0].comp.setState({ cogFresh: false });
     fresh.app.flush();
+    fresh.app.vals("CognitiveMap").tabs[1].go();
+    fresh.app.settle();
+    assert.equal(fresh.frame.querySelector(".cm-prog").getAttribute("aria-busy"), "false", "the brief's history worked out");
+    fresh.app.vals("CognitiveMap").tabs[0].go();
+    fresh.app.flush();
     assert.equal(flat(fresh.frame.querySelector(".cm-sum")), "23 of 63 mastered · +4 this month · 5 due for review", "the brief's profile again, its goal its own");
     assert.deepEqual(fresh.app.vals("CognitiveMap").goalChips.map((g) => g.n), ["Logic and reasoning", "Perspective"]);
 
@@ -615,6 +625,126 @@ test("the cognitive map's Progress: the week bar, the chart and the week's map f
     const tabs = mapLoading.app.vals("CognitiveMap").tabs;
     assert.equal(tabs[1].off, true, "while the map is read, Progress takes no tap");
     assert.equal(tabs[1].go, undefined);
+  }
+});
+
+test("the cognitive map's Portrait: the indicators, the letter with its chips, actions and books; shapes while it is read and while Refresh writes; Report a problem with the letter's words; no letter for a new profile", async () => {
+  const flat = (el) => el.textContent.replace(/\s+/g, " ").trim();
+  for (const device of ["ipad", "phone"]) {
+    const port = await drawState("cog-portrait", device);
+    const map = () => port.app.vals("CognitiveMap");
+    const tap = (fn) => (fn(), port.app.flush());
+    const q = (sel) => port.frame.querySelector(sel);
+    const qa = (sel) => [...port.frame.querySelectorAll(sel)];
+    assert.equal(q(".cm-tab[aria-selected=true]").textContent, "Portrait");
+    assert.equal(q(".cm-area, .cm-key, .cm-prog"), null, "nothing of Skills or Progress");
+    assert.ok(q(".cm-goal") && (device === "phone" ? q(".cm-next-row") : q(".cm-next")), "the goal's bar and Next stand on every tab");
+    assert.equal(q(".cm-port").getAttribute("aria-busy"), "false");
+    assert.deepEqual(qa(".cm-kpi").map((k) => k.getAttribute("aria-label")), ["Skills mastered", "Right at the first try", "Needed a hint", "Practice", "Due for review"]);
+    assert.deepEqual(qa(".cm-kpi-v").map(flat), ["23 of 63", "74%", "1 in 5 tasks", "4 days a week", "5 skills"], "what is mastered and due counted from the map");
+    assert.deepEqual(qa(".cm-kpi-d").map(flat), ["+4 this month", "+8 points this month", "was 1 in 4", "about 25 minutes a day", "the longest for 6 weeks"]);
+    assert.match(q(".cm-spark path").getAttribute("d"), /^M2\.0 21\.4 (L[\d. ]+){10}L62\.0 4\.0$/, "what is mastered, week by week from the history");
+    assert.equal(flat(q("#cm-letter-title")), "The tutor on November");
+    assert.equal(qa(".cm-lp").length, 3);
+    assert.doesNotMatch(flat(q(".cm-l-text")), /\b(he|she|him|her|his|hers|you|your)\b/i, "neutral words: no gender, none to the learner");
+    assert.deepEqual(qa(".cm-lc").map(flat), ["Logic", "If — then", "Symmetry", "Division with remainder", "Weighings", "Pigeonhole principle", "Division with remainder", "Linking words"]);
+    assert.deepEqual(qa(".cm-lc").map((c) => c.style.color).slice(0, 4), ["rgb(10, 61, 122)", "rgb(30, 107, 51)", "rgb(30, 107, 51)", "rgb(138, 75, 0)"], "an area, two skills mastered, the hardest place");
+    assert.deepEqual(qa(".cm-act").map(flat), ["★ Add to goal: Division with remainder", "Review 5 skills"]);
+    assert.deepEqual(qa(".cm-book .cm-book-w").map((b) => flat(b.firstChild)), ["Figures for Fun", "Chess for the Very Young", "Mathematical Puzzles and Diversions"]);
+    assert.equal(flat(q(".cm-l-foot")), "Written by AI on 30 November, from 46 tasks and 3 essays · may be wrong — something is wrong here");
+
+    // A chip opens its skill's pop-over on Skills; an area's opens Skills.
+    tap(() => map().p.paras[0].segs.find((g) => g.t === "If — then").pick());
+    assert.equal(q(".cm-tab[aria-selected=true]").textContent, "Skills");
+    assert.equal(q(".cm-pop[role=dialog]").getAttribute("aria-label"), "If — then");
+    tap(() => map().tabs[2].go());
+    assert.equal(q(".cm-port").getAttribute("aria-busy"), "false", "the portrait is read once");
+    tap(() => map().p.paras[0].segs[0].pick());
+    assert.equal(port.frame.querySelectorAll(".cm-area").length, 6);
+    assert.equal(q(".cm-pop"), null);
+    tap(() => map().tabs[2].go());
+
+    // ★ Add to goal: the skill the goal's third item, and back; to a goal of three it opens the sheet at the skill. Review opens Next.
+    tap(() => map().p.goal.go());
+    assert.equal(q(".cm-act-on").textContent, "★ Division with remainder — goal 3");
+    assert.match(flat(q(".cm-goal")), /3 Division with remainder 2 steps/);
+    tap(() => map().p.goal.go());
+    assert.equal(q(".cm-act-on"), null);
+    tap(() => map().openSheet());
+    tap(() => map().sheetAreas.find((a) => a.name === "Creativity").tog());
+    tap(() => map().saveSheet());
+    assert.equal(flat(q(".cm-act")), "The goal is full — change");
+    assert.equal(q(".cm-act").getAttribute("aria-haspopup"), "dialog");
+    tap(() => map().p.goal.go());
+    assert.equal(map().sheetOn, true);
+    assert.equal(q(".cm-search").value, "Division with remainder");
+    tap(() => map().cancelSheet());
+    tap(() => map().p.review.go());
+    assert.equal(map().nextOn, true, "Review opens Next");
+    tap(() => map().closePop());
+
+    // Refresh: the indicators stand, the letter and the books are shapes until the tutor has written; no tap while it writes.
+    tap(() => map().p.refresh());
+    assert.equal(q(".cm-port").getAttribute("aria-busy"), "true");
+    assert.equal(q(".cm-port [role=status]").textContent, "The tutor is writing the portrait");
+    assert.equal(qa(".cm-kpi-v .cm-sk").length, 0, "the indicators stand");
+    assert.equal(q(".cm-lp .cm-lc, .cm-act, .cm-cover:not(.cm-sk), .cm-wrong"), null, "nothing of the letter stands");
+    assert.equal(qa(".cm-l-text .cm-l-line").length, device === "phone" ? 18 : 9, "as many lines as the letter takes");
+    assert.equal(q(".cm-refresh").getAttribute("aria-disabled"), "true");
+    assert.equal(map().p.goal.go(), true, "while it writes, its actions take no tap");
+    port.app.settle();
+    assert.equal(q(".cm-port").getAttribute("aria-busy"), "false");
+    assert.equal(qa(".cm-lp").length, 3);
+
+    // Something is wrong here: Main.dc.html's form with the letter's words; sent, the map says so in place of the link.
+    tap(() => map().p.report());
+    const main = port.app.find("Main")[0].comp;
+    const form = () => port.frame.querySelector("[aria-label='Report a problem with these words']");
+    assert.match(flat(form()), /^Report a problem with these words Logic is going best now: .* in essays are not forgotten\. The tutor’s words above go with the report/);
+    tap(() => main.renderVals().rep.send());
+    assert.ok(form(), "it waits for what is wrong");
+    tap(() => main.renderVals().rep.kinds[0].pick());
+    tap(() => main.renderVals().rep.send());
+    assert.equal(form(), null);
+    assert.equal(flat(q(".cm-l-foot")), "Written by AI on 30 November, from 46 tasks and 3 essays · may be wrong — thank you: the report is sent.");
+    assert.equal(flat(q(".cm-l-foot [role=status]")), "thank you: the report is sent.", "said where it is heard");
+    assert.equal(main.state.chat.length, 0, "the conversation stays as it is");
+    // Main keeps which letter was reported: the map drawn again knows it, and a letter written anew can be reported again.
+    tap(() => port.app.vals("Main").hs.nav[0].go());
+    tap(() => port.app.vals("Main").hs.nav[2].go());
+    tap(() => map().tabs[2].go());
+    port.app.settle();
+    assert.equal(q(".cm-wrong"), null, "the letter reported stays so");
+    tap(() => map().p.refresh());
+    port.app.settle();
+    assert.ok(q(".cm-wrong"), "a letter written anew can be reported again");
+    tap(() => port.app.vals("Main").hs.nav[0].go());
+    tap(() => port.app.vals("Main").hs.nav[2].go());
+    tap(() => map().tabs[2].go());
+    port.app.settle();
+    assert.ok(q(".cm-wrong"), "and stays unreported");
+
+    const loading = await drawState("cog-portrait-loading", device);
+    const lq = (sel) => loading.frame.querySelector(sel);
+    assert.equal(lq(".cm-port").getAttribute("aria-busy"), "true");
+    assert.equal(lq(".cm-port [role=status]").textContent, "Reading the portrait");
+    assert.deepEqual([...loading.frame.querySelectorAll(".cm-kpi-t")].map(flat), ["Skills mastered", "Right at the first try", "Needed a hint", "Practice", "Due for review"], "the indicators' names stand");
+    assert.equal(loading.frame.querySelectorAll(".cm-kpi .cm-sk").length, 15, "each value, sparkline and change a shape");
+    assert.equal(lq(".cm-kpi-u, .cm-lc, .cm-act, .cm-wrong"), null, "nothing of the data stands");
+    assert.equal(loading.frame.querySelectorAll(".cm-book .cm-sk.cm-cover").length, 3);
+    loading.app.settle();
+    assert.equal(lq(".cm-port").getAttribute("aria-busy"), "false", "its timer ends it");
+
+    const empty = await drawState("cog-portrait-empty", device);
+    const eq = (sel) => empty.frame.querySelector(sel);
+    assert.equal(eq(".cm-letter"), null, "no letter");
+    assert.match(flat(eq(".cm-port-empty")), /^No portrait yet The tutor writes the portrait once a month/);
+    assert.deepEqual([...empty.frame.querySelectorAll(".cm-kpi-v")].map(flat), ["3 of 63", "67%", "1 in 3 tasks", "3 days this week", "0 skills"], "the new profile's own indicators");
+    assert.ok([...empty.frame.querySelectorAll(".cm-spark path")].every((p) => p.getAttribute("d") === "M0 0"), "no sparkline in a first week");
+    assert.equal(flat(eq(".cm-sum")), "3 of 63 mastered");
+    empty.app.vals("CognitiveMap").p.toSkills();
+    empty.app.flush();
+    assert.equal(empty.frame.querySelectorAll(".cm-area").length, 6, "Open Skills");
   }
 });
 

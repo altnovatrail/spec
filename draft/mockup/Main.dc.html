@@ -2900,7 +2900,7 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
     </sc-if>
     <!-- The cognitive map, a file of its own: one component laid out by the device, its data the brief's. -->
     <sc-if value="{{hs.isCog}}" hint-placeholder-val="{{ false }}">
-      <dc-import name="CognitiveMap" device="{{hs.device}}" loading="{{hs.cogLoading}}" fresh="{{hs.cogFresh}}" hint-size="100%,760px"></dc-import>
+      <dc-import name="CognitiveMap" device="{{hs.device}}" loading="{{hs.cogLoading}}" fresh="{{hs.cogFresh}}" report="{{hs.cogReport}}" rewrite="{{hs.cogRewrite}}" reported="{{hs.cogReported}}" hint-size="100%,760px"></dc-import>
     </sc-if>
     </main>
     </sc-if>
@@ -3795,7 +3795,7 @@ class Component extends DCLogic {
     // A lesson (RUN.md, T155): the segment shown and the place reached, the demo, the solving mode and step, and each task's attempt.
     seg: 0, at: 0, lesEnd: false, demoN: 0, demoHide: false, mode: 'steps', modeOpen: false, stepI: 0, stepsOpen: false, ticks: {},
     picks: {}, tries: {}, wrongs: {}, tstat: {}, altAt: {}, choiceOpen: false, solAsk: false, segsOpen: false, fold: false,
-    report: null, reportKind: null, reportErr: false, reported: {}, grown: null, grownPad: null, grownPin: '', grownMiss: false, awaited: null, stopped: false, quotaOut: false, inkN: {},
+    report: null, reportWords: '', cogLetter: 0, reportKind: null, reportErr: false, reported: {}, grown: null, grownPad: null, grownPin: '', grownMiss: false, awaited: null, stopped: false, quotaOut: false, inkN: {},
     // The learner's request about the page (R165): the tasks the finding gave on it, by page, and the frames before it, for Undo.
     asked: {}, askUndo: null,
     // Debug (RUN.md, T233): the window, the models chosen, the log of the session's calls.
@@ -4784,8 +4784,15 @@ class Component extends DCLogic {
   reportSend = () => {
     const s = this.state;
     if (s.reportKind == null) return this.setState({ reportErr: true });
+    // The cognitive map's letter: the map says the report is sent, in place of its link; the conversation stays as it is.
+    if (typeof s.report === 'string') return this.setState({ report: null, reportWords: '', reportKind: null, reportErr: false, reported: { ...s.reported, [s.report]: true } });
     this.say([{ who: 'res', res: 'info', title: 'Thank you: the report is sent. It will be reviewed by 17 November' }], { report: null, reportKind: null, reportErr: false, reported: { ...s.reported, [s.report]: true } });
   };
+
+  // "Something is wrong here" under the cognitive map's letter: the same form, with the letter's words. Each letter written anew is
+  // one of its own, counted here, where what was reported is kept, so that the map, drawn again, knows which was.
+  cogReport = (words) => this.setState({ report: 'portrait-' + (this.state.cogLetter || 0), reportWords: words, reportKind: null, reportErr: false });
+  cogRewrite = () => this.setState({ cogLetter: (this.state.cogLetter || 0) + 1 });
 
   // The program's verdict goes to the card, and into the conversation; Pip words only what comes next.
   settle(v, brief, up, pip, k) {
@@ -5579,7 +5586,8 @@ class Component extends DCLogic {
   repVals(s) {
     const dot = (on) => ({ ring: on ? 'none' : 'inset 0 0 0 1.5px #C7C7CC', dot: on ? '#0071E3' : '#FFFFFF' }), none = s.reportKind == null;
     return {
-      open: s.report != null, words: s.report != null ? (s.chat.find((m) => m.id === s.report) || {}).text || '' : '',
+      // A message of the conversation by its id, or the cognitive map's letter by its key, with its words.
+      open: s.report != null, words: typeof s.report === 'string' ? s.reportWords : s.report != null ? (s.chat.find((m) => m.id === s.report) || {}).text || '' : '',
       cancel: () => this.setState({ report: null, reportKind: null, reportErr: false }), send: this.reportSend,
       kinds: REPORT_KINDS.map((t, i) => ({ t, on: s.reportKind === i, ...dot(s.reportKind === i), pick: () => this.setState({ reportKind: i, reportErr: false }) })),
       err: s.reportErr && none, sendOff: none, sendBtn: { bg: none ? 'rgba(118,118,128,0.16)' : '#0071E3', fg: none ? '#6E6E73' : '#FFFFFF' },
@@ -6032,8 +6040,9 @@ class Component extends DCLogic {
     return {
       on: this.atHome(s), isPad: !PH, isPhone: PH, L, P, icons: ICONS, ai: AI, noop: () => {},
       isHome: s.screen === 'home', isSubjects: s.screen === 'subjects', isOther: s.screen !== 'home', isLessons: s.screen === 'lessons',
-      // The cognitive map draws itself, CognitiveMap.dc.html, by the device; while it is read, its shapes; for a profile younger than a week, no history.
-      isCog: s.screen === 'cog', device: this.props.device, cogLoading: !!s.cogLoading, cogFresh: !!s.cogFresh,
+      // The cognitive map draws itself, CognitiveMap.dc.html, by the device; while it is read, its shapes; for a profile younger than a week, no history;
+      // its letter's "something is wrong here" opens the form "Report a problem" here.
+      isCog: s.screen === 'cog', device: this.props.device, cogLoading: !!s.cogLoading, cogFresh: !!s.cogFresh, cogReport: this.cogReport, cogRewrite: this.cogRewrite, cogReported: !!s.reported['portrait-' + (s.cogLetter || 0)],
       ...this.lessonsVals(s),
       otherH: PH ? '780px' : '750px', loading: !!s.homeLoading, loaded: !s.homeLoading, twoCards: [{}, {}],
       screenName: s.screen === 'home' ? 'Home' : s.screen === 'subjects' ? 'Subjects' : s.screen === 'lessons' ? 'Lessons of the module' : s.screen === 'cog' ? 'Cognitive map' : 'Skill map',

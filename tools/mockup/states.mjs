@@ -239,6 +239,18 @@ export const STATES = [
   { name: "cog-progress-loading", title: "The cognitive map, Progress while its history is worked out: its shapes", from: "cog", shows: "Working out the history", settle: false, run: (t) => t.vals("CognitiveMap").tabs[1].go() },
   { name: "cog-progress-empty", title: "The cognitive map, Progress of a profile younger than a week: no history yet, its line, goal and map its own", from: "cog-progress", shows: "No history yet", run: (t) => t.c.setState({ cogFresh: true }) },
   { name: "cog-fresh", title: "The cognitive map of a profile younger than a week, Open Skills from Progress: its first week's map, no goal", from: "cog-progress-empty", shows: "3 of 63 mastered", run: (t) => t.vals("CognitiveMap").h.toSkills() },
+  {
+    name: "cog-portrait",
+    title: "The cognitive map, Portrait: the five indicators, the tutor's letter on November with its actions, and the books to read together",
+    from: "cog",
+    shows: "Written by AI on 30 November, from 46 tasks and 3 essays · may be wrong — something is wrong here",
+    run: (t) => t.vals("CognitiveMap").tabs[2].go(),
+  },
+  // Portrait opened, being read, and its letter being written on Refresh: the timer that ends each waits, so that a snapshot shows the shapes.
+  { name: "cog-portrait-loading", title: "The cognitive map, Portrait while it is read: its shapes", from: "cog", shows: "Reading the portrait", settle: false, run: (t) => t.vals("CognitiveMap").tabs[2].go() },
+  { name: "cog-portrait-writing", title: "The cognitive map, Portrait on Refresh: the indicators stand, the letter and the books its shapes while the tutor writes", from: "cog-portrait", shows: "The tutor is writing the portrait", settle: false, run: (t) => t.vals("CognitiveMap").p.refresh() },
+  { name: "cog-portrait-empty", title: "The cognitive map, Portrait of a profile younger than a month: its own indicators, no portrait yet", from: "cog-portrait", shows: "No portrait yet", run: (t) => t.c.setState({ cogFresh: true }) },
+  { name: "cog-portrait-report", title: "The cognitive map, something is wrong here under the letter: the form Report a problem with the letter's words", from: "cog-portrait", shows: "Report a problem with these words", run: (t) => t.vals("CognitiveMap").p.report() },
 
   // A lesson of olympiad maths: the explanation and the worked example. Lessons are shut on Home while they are remade.
   { name: "lesson", title: "A lesson, the explanation", from: "home", shows: "Patterns that grow", run: lesson(OLYMPIAD) },
