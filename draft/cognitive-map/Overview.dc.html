@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Когнитивная карта — обзор</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width:1194px;height:834px;position:relative;overflow:hidden;background:#F2F2F7;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',Roboto,system-ui,sans-serif;color:#1D1D1F;">
+
+  <header style="height:64px;box-sizing:border-box;padding:12px 32px;display:flex;align-items:center;gap:18px;">
+    <div style="display:flex;align-items:center;gap:8px;font-weight:600;font-size:17px;">
+      <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="12" fill="#1D1D1F"></circle><path d="M6.5 17.5c3-1 4.2-6.2 6.5-6.2s2.8 3 6.4-2.2" stroke="#FFFFFF" stroke-width="1.8" fill="none" stroke-linecap="round"></path><circle cx="19.4" cy="8.8" r="1.9" fill="#FFFFFF"></circle></svg>
+      NovaTrail
+    </div>
+    <nav aria-label="Разделы" style="display:flex;gap:2px;padding:4px;border-radius:999px;background:rgba(255,255,255,0.72);box-shadow:0 0 0 1px rgba(0,0,0,0.06),0 4px 16px rgba(0,0,0,0.06);">
+      <button style="height:36px;padding:0 14px;border:none;border-radius:999px;background:transparent;color:#3A3A3C;font-family:inherit;font-size:14px;cursor:pointer;">Главная</button>
+      <button style="height:36px;padding:0 14px;border:none;border-radius:999px;background:transparent;color:#3A3A3C;font-family:inherit;font-size:14px;cursor:pointer;">Предметы</button>
+      <button aria-current="page" style="height:36px;padding:0 14px;border:none;border-radius:999px;background:#FFFFFF;color:#0066CC;font-family:inherit;font-weight:600;font-size:14px;box-shadow:0 1px 4px rgba(0,0,0,0.12);cursor:pointer;">Когнитивная карта</button>
+    </nav>
+    <span style="flex:1;"></span>
+    <button aria-label="Профиль: Лиса" style="width:44px;height:44px;border-radius:999px;border:none;background:#FFE3C2;color:#A04100;font-family:inherit;font-weight:700;font-size:16px;cursor:pointer;">Л</button>
+  </header>
+
+  <section style="height:60px;box-sizing:border-box;padding:0 32px;display:flex;align-items:flex-end;gap:12px;">
+    <div style="flex:1;min-width:0;">
+      <h1 style="margin:0;font-size:30px;line-height:36px;font-weight:700;letter-spacing:-0.4px;">Когнитивная карта</h1>
+      <p style="margin:2px 0 0;font-size:14px;line-height:20px;color:#6E6E73;">Освоено 23 из 63 · +4 за месяц · пора повторить 5</p>
+    </div>
+    <div role="tablist" aria-label="Вид карты" style="display:flex;gap:2px;padding:3px;border-radius:13px;background:#E3E3E8;">
+      <button role="tab" aria-selected="false" style="height:38px;min-width:104px;padding:0 14px;border:none;border-radius:10px;background:transparent;color:#1D1D1F;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;">Навыки</button>
+      <button role="tab" aria-selected="false" style="height:38px;min-width:104px;padding:0 14px;border:none;border-radius:10px;background:transparent;color:#1D1D1F;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;">Прогресс</button>
+      <button role="tab" aria-selected="true" style="height:38px;min-width:104px;padding:0 14px;border:none;border-radius:10px;background:#FFFFFF;box-shadow:0 1px 3px rgba(0,0,0,0.12);color:#1D1D1F;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;">Обзор</button>
+    </div>
+    <button style="height:44px;padding:0 16px;border-radius:999px;border:none;background:#0071E3;color:#FFFFFF;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;">Дальше</button>
+  </section>
+
+  <section aria-label="Цель для наставника" style="margin:10px 32px 0;height:56px;box-sizing:border-box;background:#FFFFFF;border-radius:16px;padding:0 8px 0 12px;display:flex;align-items:center;gap:12px;">
+    <span aria-hidden="true" style="flex:none;width:32px;height:32px;border-radius:10px;background:#E8F1FD;color:#0066CC;display:flex;align-items:center;justify-content:center;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="8.5"></circle><circle cx="12" cy="12" r="4.5"></circle><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"></circle></svg></span>
+    <span style="flex:none;font-size:14px;font-weight:600;">Цель для наставника</span>
+    <div style="flex:1;min-width:0;display:flex;align-items:center;gap:8px;">
+      <sc-for list="{{ goals }}" as="g" hint-placeholder-count="3">
+        <span style="flex:none;height:36px;box-sizing:border-box;padding:0 12px 0 4px;border-radius:18px;background:#F2F2F7;display:inline-flex;align-items:center;gap:7px;font-size:14px;white-space:nowrap;">
+          <span style="width:28px;height:28px;border-radius:14px;background:#0071E3;color:#FFFFFF;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;">{{ g.k }}</span>
+          <span style="font-weight:600;">{{ g.n }}</span><span style="font-size:13px;color:#6E6E73;">{{ g.meta }}</span>
+        </span>
+      </sc-for>
+    </div>
+    <button style="flex:none;height:40px;padding:0 16px;border-radius:12px;border:none;background:#E8F1FD;color:#0066CC;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;">Изменить</button>
+  </section>
+
+  <div style="margin:12px 32px 0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;">
+    <sc-for list="{{ kpis }}" as="m" hint-placeholder-count="5">
+      <section aria-label="{{ m.t }}" style="height:104px;box-sizing:border-box;background:#FFFFFF;border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;">
+        <span style="font-size:12px;font-weight:600;color:#6E6E73;">{{ m.t }}</span>
+        <span style="display:flex;align-items:flex-end;gap:8px;margin-top:4px;">
+          <span style="flex:1;font-size:26px;line-height:32px;font-weight:700;letter-spacing:-0.3px;">{{ m.v }}<span style="font-size:13px;font-weight:600;color:#6E6E73;"> {{ m.u }}</span></span>
+          <svg aria-hidden="true" width="64" height="26" viewBox="0 0 64 26"><path d="{{ m.d }}" fill="none" stroke="{{ m.c }}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+        </span>
+        <span style="margin-top:auto;font-size:12px;font-weight:600;color:{{ m.dc }};">{{ m.delta }}</span>
+      </section>
+    </sc-for>
+  </div>
+
+  <section aria-label="Что видит наставник" style="position:absolute;left:32px;top:330px;width:744px;height:488px;box-sizing:border-box;background:#FFFFFF;border-radius:20px;padding:16px 18px;display:flex;flex-direction:column;gap:12px;">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <span aria-hidden="true" style="flex:none;width:30px;height:30px;border-radius:9px;background:#F3ECFB;color:#7A2EA8;display:flex;align-items:center;justify-content:center;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 3.5 13.8 9l5.7 1.8-5.7 1.9L12 18.3l-1.8-5.6L4.5 10.8 10.2 9z"></path><path d="M18.5 15.5l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"></path></svg></span>
+      <h2 style="margin:0;flex:1;font-size:17px;font-weight:600;">Что видит наставник</h2>
+      <span style="font-size:12px;color:#6E6E73;">Написал ИИ · 30 ноября · по 46 задачам и 3 эссе</span>
+      <button style="flex:none;height:32px;padding:0 12px;border-radius:16px;border:none;background:#F2F2F7;color:#1D1D1F;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;">Обновить</button>
+    </div>
+    <div style="flex:1;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;">
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <h3 style="margin:0;display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:#1E6B33;"><span aria-hidden="true" style="width:8px;height:8px;border-radius:4px;background:#34C759;"></span>Получается</h3>
+        <sc-for list="{{ good }}" as="x" hint-placeholder-count="3">
+          <div style="border-radius:14px;background:#F3FAF5;padding:10px 12px;">
+            <div style="font-size:14px;font-weight:600;">{{ x.t }}</div>
+            <div style="margin-top:3px;font-size:13px;line-height:18px;color:#3A3A3C;">{{ x.d }}</div>
+          </div>
+        </sc-for>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <h3 style="margin:0;display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:#8A4B00;"><span aria-hidden="true" style="width:8px;height:8px;border-radius:4px;background:#FF9F0A;"></span>Над чем поработать</h3>
+        <sc-for list="{{ work }}" as="x" hint-placeholder-count="3">
+          <div style="border-radius:14px;background:#FFF6EA;padding:10px 12px;display:flex;gap:10px;align-items:flex-start;">
+            <div style="flex:1;min-width:0;">
+              <div style="font-size:14px;font-weight:600;">{{ x.t }}</div>
+              <div style="margin-top:3px;font-size:13px;line-height:18px;color:#3A3A3C;">{{ x.d }}</div>
+            </div>
+            <button onClick="{{ x.act }}" aria-pressed="{{ x.on }}" style="flex:none;height:32px;padding:0 10px;border-radius:16px;border:none;background:{{ x.bg }};color:{{ x.fg }};font-family:inherit;font-size:12px;font-weight:600;white-space:nowrap;cursor:pointer;">{{ x.b }}</button>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+    <p style="margin:0;font-size:12px;color:#6E6E73;">Наставник может ошибаться. <button style="border:none;background:transparent;padding:0;color:#0066CC;font-family:inherit;font-size:12px;font-weight:600;cursor:pointer;">Здесь что-то не так</button></p>
+  </section>
+
+  <section aria-label="Что почитать" style="position:absolute;left:788px;top:330px;width:374px;height:488px;box-sizing:border-box;background:#FFFFFF;border-radius:20px;padding:16px 18px;display:flex;flex-direction:column;gap:12px;">
+    <h2 style="margin:0;font-size:17px;font-weight:600;">Что почитать</h2>
+    <sc-for list="{{ books }}" as="b" hint-placeholder-count="3">
+      <div style="display:flex;gap:12px;align-items:flex-start;">
+        <span aria-hidden="true" style="flex:none;width:46px;height:64px;border-radius:4px 8px 8px 4px;background:{{ b.c }};box-shadow:inset 4px 0 0 rgba(0,0,0,0.08);display:flex;align-items:flex-end;padding:6px;box-sizing:border-box;font-size:10px;font-weight:700;color:rgba(0,0,0,0.55);">{{ b.ini }}</span>
+        <div style="flex:1;min-width:0;">
+          <div style="font-size:14px;font-weight:600;line-height:18px;">{{ b.t }}</div>
+          <div style="font-size:12px;color:#6E6E73;">{{ b.a }}</div>
+          <div style="margin-top:4px;font-size:13px;line-height:18px;color:#3A3A3C;">{{ b.why }}</div>
+        </div>
+      </div>
+    </sc-for>
+    <p style="margin:auto 0 0;font-size:12px;line-height:17px;color:#6E6E73;">Книги — из списков, которые приложили авторы предметов; наставник только выбирает и объясняет зачем.</p>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1194,"height":834}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { done: {} }; }
+  renderVals() {
+    const S = this.state, tog = k => () => this.setState(s => ({ done: Object.assign({}, s.done, { [k]: !s.done[k] }) }));
+    const work = [
+      { k: 'div', t: 'Деление с остатком', d: 'В 4 задачах из 11 остаток вышел больше делителя. Это одна и та же ловушка — её стоит разобрать.', b: '★ Сделать целью', b2: '★ В цели' },
+      { k: 'rev', t: 'Повторение', d: '5 навыков ждут повторения. Дольше всех — «Орфография», с середины октября.', b: 'Повторить', b2: 'В очереди ✓' },
+      { k: 'ess', t: 'Связки в эссе', d: 'В двух отзывах из трёх: мысль не переходит к следующей.', b: 'Отзывы', b2: 'Отзывы' }
+    ].map(x => { const on = !!S.done[x.k]; return Object.assign({}, x, { on, act: tog(x.k), b: on ? x.b2 : x.b, bg: on ? '#0071E3' : '#FFFFFF', fg: on ? '#FFFFFF' : '#0066CC' }); });
+    return {
+      goals: [{ k: '1', n: 'Логика и рассуждение', meta: '5 из 13' }, { k: '2', n: '★ Перспектива', meta: '3 шага' }],
+      kpis: [
+        { t: 'Освоено навыков', v: '23', u: 'из 63', d: 'M2 22 L14 19 L26 15 L38 12 L50 8 L62 5', c: '#34C759', delta: '+4 за месяц', dc: '#1E6B33' },
+        { t: 'С первой попытки', v: '74', u: '%', d: 'M2 18 L14 17 L26 19 L38 13 L50 11 L62 8', c: '#0071E3', delta: '+8 пунктов за месяц', dc: '#1E6B33' },
+        { t: 'Нужна подсказка', v: '1', u: 'из 5 задач', d: 'M2 8 L14 10 L26 9 L38 13 L50 15 L62 17', c: '#0071E3', delta: 'было 1 из 4', dc: '#1E6B33' },
+        { t: 'Занятия', v: '4', u: 'дня в неделю', d: 'M2 14 L14 12 L26 13 L38 12 L50 12 L62 11', c: '#8E8E93', delta: 'около 25 минут в день', dc: '#6E6E73' },
+        { t: 'Пора повторить', v: '5', u: 'навыков', d: 'M2 20 L14 20 L26 17 L38 15 L50 12 L62 10', c: '#FF9F0A', delta: 'дольше всех — 6 недель', dc: '#8A4B00' }
+      ],
+      good: [
+        { t: 'Перебор и «если — то»', d: '9 из 10 таких задач — с первой попытки. «Если — то» освоено на этой неделе.' },
+        { t: 'Симметрия', d: 'Отражения даются легко — и в математике, и в рисовании.' },
+        { t: 'Постоянство', d: '4 дня в неделю с самого октября: поэтому освоенное и держится.' }
+      ],
+      work,
+      books: [
+        { t: 'Живая математика', a: 'Я. И. Перельман', why: 'Задачи-головоломки на перебор и смекалку — к «Логике».', c: '#FFE3C2', ini: 'ЖМ' },
+        { t: 'Шахматы для самых маленьких', a: 'И. Г. Сухин', why: 'Сказка о шахматах: взятия и вилки — к «Стратегии».', c: '#D9F2E0', ini: 'Ш' },
+        { t: 'Математические головоломки и развлечения', a: 'М. Гарднер', why: 'Головоломки с фигурами и симметрией — к «Пространству».', c: '#DCE9FB', ini: 'МГ' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>
