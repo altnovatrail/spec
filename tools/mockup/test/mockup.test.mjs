@@ -354,6 +354,114 @@ test("the cognitive map: Main.dc.html opens it from its place, with the device; 
   }
 });
 
+test("the goal for the tutor: Next and the sheet's preview take the goal's items by turns, the sheet keeps its draft until Save, and ★ of a skill's pop-over adds a skill or, to a goal of three, opens the sheet", async () => {
+  const flat = (el) => el.textContent.replace(/\s+/g, " ").trim();
+  const whys = (rows) => rows.map((r) => r.why);
+  for (const device of ["ipad", "phone"]) {
+    const next = await drawState("cog-next", device);
+    const qpop = next.frame.querySelector(".cm-queue[role=dialog]");
+    assert.ok(qpop.closest(".cm-next-anchor"), "it hangs from Next's place");
+    assert.equal(next.frame.querySelector(device === "phone" ? ".cm-next-row" : ".cm-next").getAttribute("aria-expanded"), "true", "on the phone the goal's card opens it");
+    assert.deepEqual([...qpop.querySelectorAll(".cm-qi-n")].map((e) => e.textContent), ["Truth and lies", "Light and shade", "Euler circles", "Fractions", "Trying every case"]);
+    assert.deepEqual([...qpop.querySelectorAll(".cm-qi-why")].map((e) => e.textContent), ["Goal 1 · Logic", "★ Perspective · step 1 of 3", "Goal 1 · Logic", "★ Perspective · step 2 of 3", "Goal 1 · Logic"], "two items by turns, [1, 2]");
+    assert.match(flat(qpop), /By the goal: Logic, ★ Perspective/);
+    assert.match(flat(qpop), /Start: Truth and lies/);
+    assert.equal(!!qpop.querySelector(".cm-x"), device === "phone", "a sheet on the phone, closed by its button");
+    next.app.vals("CognitiveMap").queue[1].pick();
+    next.app.flush();
+    assert.equal(next.frame.querySelector(".cm-queue"), null, "a step closes Next");
+    assert.equal(next.frame.querySelector(".cm-pop[role=dialog]").getAttribute("aria-label"), "Light and shade", "and opens its skill's pop-over");
+
+    const sheet = await drawState("cog-goal-sheet", device);
+    const map = () => sheet.app.vals("CognitiveMap");
+    const dlg = () => sheet.frame.querySelector(".cm-sheet[role=dialog]");
+    const tap = (fn) => (fn(), sheet.app.flush());
+    assert.equal(dlg().getAttribute("aria-modal"), "true");
+    assert.equal(sheet.frame.querySelector(".cm-change").getAttribute("aria-expanded"), "true");
+    assert.match(flat(dlg()), /In the goal · 2 of 3/);
+    assert.deepEqual([...dlg().querySelectorAll(".cm-item-n")].map((e) => e.textContent), ["Logic and reasoning", "Perspective"]);
+    assert.ok(dlg().querySelector("button[aria-label='Move “Logic and reasoning” up']").disabled, "the first goes no higher");
+    assert.deepEqual([...dlg().querySelectorAll(".cm-tgl[aria-pressed=true]")].map((e) => e.getAttribute("aria-label")), ["Logic and reasoning, goal 1, 5 of 13 mastered"]);
+    assert.deepEqual(map().results.map((r) => r.n), ["Endgame", "Divisors", "Past tense"], "suggestions a few steps from what is mastered");
+    const up = map().draftRows[1].up;
+    tap(() => (up(), up()));
+    assert.deepEqual(map().draftRows.map((r) => r.n), ["Perspective", "Logic and reasoning"], "a second tap before the drawing moves the item, not its old place");
+    assert.deepEqual(whys(map().preview).slice(0, 2), ["★ Perspective · step 1 of 3", "Goal 2 · Logic"], "the preview follows the draft at once");
+    for (const [typed, says] of [["persp", "Already in the goal"], ["times", "Mastered already"], ["opinion", "Feedback by criteria: no goal"], ["xyz", "Nothing found"]]) {
+      tap(() => map().onQ({ target: { value: typed } }));
+      assert.equal(map().resTitle, says, typed);
+    }
+    tap(() => map().onQ({ target: { value: "endg" } }));
+    assert.deepEqual(map().results.map((r) => r.n), ["Endgame"], "the search by name");
+    tap(() => map().results[0].add());
+    assert.match(flat(dlg()), /In the goal · 3 of 3/);
+    assert.deepEqual(whys(map().preview), ["★ Perspective · step 1 of 3", "Goal 2 · Logic", "★ Perspective · step 2 of 3", "★ Endgame · step 1 of 4", "Goal 2 · Logic"], "three items by turns, [1, 2, 1, 3]");
+    assert.equal(dlg().querySelectorAll(".cm-tgl:disabled").length, 5, "a full goal takes no fourth area");
+    tap(() => map().onQ({ target: { value: "frac" } }));
+    assert.ok(dlg().querySelector(".cm-add").disabled, "nor a fourth skill");
+    tap(() => map().draftRows[2].rm());
+    assert.deepEqual(map().draftRows.map((r) => r.n), ["Perspective", "Logic and reasoning"]);
+    tap(() => map().cancelSheet());
+    assert.equal(dlg(), null);
+    assert.deepEqual(map().goalChips.map((g) => g.n), ["Logic and reasoning", "Perspective"], "Cancel keeps the goal saved");
+    tap(() => map().openSheet());
+    assert.equal(map().q, "", "the sheet opens anew");
+    tap(() => map().draftRows[1].up());
+    tap(() => map().saveSheet());
+    assert.deepEqual(map().goalChips.map((g) => g.k + " " + g.n), ["1 Perspective", "2 Logic and reasoning"], "Save keeps the order");
+
+    const goal = await drawState("cog-goal", device);
+    assert.deepEqual(goal.app.vals("CognitiveMap").goalChips.map((g) => g.k + " " + g.n), ["1 Logic and reasoning", "2 Perspective", "3 Words and languages"]);
+    assert.equal(goal.frame.querySelector(".cm-area[aria-label='Words and languages'] .cm-ini-goal").textContent, "3", "the area numbered by its place");
+    assert.deepEqual(whys(goal.app.vals("CognitiveMap").queue).slice(0, 4), ["Goal 1 · Logic", "★ Perspective · step 1 of 3", "Goal 1 · Logic", "Goal 3 · Words"], "[1, 2, 1, 3]");
+
+    const none = await drawState("cog-goal-none", device);
+    assert.equal(none.frame.querySelector(".cm-change").textContent.trim(), "Set a goal");
+    assert.equal(none.frame.querySelectorAll(".cm-ini-goal, .cm-star").length, 0, "no area numbered, no skill starred");
+    assert.deepEqual(whys(none.app.vals("CognitiveMap").queue), ["Suggested by the tutor", "Due for review", "Suggested by the tutor", "Due for review", "Suggested by the tutor"], "with no goal, a skill and a review by turns");
+    assert.match(none.app.vals("CognitiveMap").queueSub, /^No goal/);
+
+    const star = await drawState("cog-skill-goal", device);
+    const smap = () => star.app.vals("CognitiveMap");
+    const spop = () => star.frame.querySelector(".cm-pop[role=dialog]");
+    assert.match(flat(spop()), /Goal 3/);
+    assert.equal(spop().querySelector(".cm-goal-go").textContent, "★ Remove from the goal", "its words say what a tap does");
+    assert.ok(star.frame.querySelector(".cm-cell[aria-label^='Endgame'] .cm-star"), "the cell takes its star");
+    assert.match(flat(star.frame.querySelector(".cm-goal")), /3 Endgame 4 steps/);
+    const divisors = smap().areas.find((a) => a.name === "Numbers and counting").cells.find((c) => c.name === "Divisors");
+    divisors.pick();
+    star.app.flush();
+    assert.equal(smap().s.gText, "The goal is full — change");
+    assert.equal(spop().querySelector(".cm-goal-go").getAttribute("aria-haspopup"), "dialog", "it opens the sheet");
+    smap().s.toggleGoal();
+    star.app.flush();
+    assert.ok(star.frame.querySelector(".cm-sheet"), "a fourth item opens the sheet");
+    assert.equal(smap().q, "Divisors", "its search on the skill");
+    assert.ok(star.frame.querySelector(".cm-add").disabled, "which waits for a place");
+    smap().cancelSheet();
+    star.app.flush();
+    smap().areas.find((a) => a.name === "Games and strategy").cells.find((c) => c.name === "Endgame").pick();
+    star.app.flush();
+    smap().s.toggleGoal();
+    star.app.flush();
+    assert.deepEqual(smap().goalChips.map((g) => g.n), ["Logic and reasoning", "Perspective"], "★ again takes it out");
+    smap().areas.find((a) => a.name === "Numbers and counting").cells.find((c) => c.name === "Times tables").pick();
+    star.app.flush();
+    assert.equal(spop().querySelector(".cm-goal-go"), null, "a skill mastered is no goal");
+    smap().areas.find((a) => a.name === "Words and languages").cells.find((c) => c.name === "Opinion essay").pick();
+    star.app.flush();
+    assert.equal(spop().querySelector(".cm-goal-go"), null, "nor one with a rubric");
+
+    const loading = await drawState("cog-loading", device);
+    const lmap = loading.app.vals("CognitiveMap");
+    assert.equal(loading.frame.querySelector(".cm-change").getAttribute("aria-disabled"), "true");
+    lmap.openSheet();
+    lmap.toggleNext();
+    loading.app.flush();
+    assert.equal(loading.frame.querySelector(".cm-sheet, .cm-queue"), null, "while the map is read, Change and Next take no tap");
+  }
+});
+
 test("an import of a source that is not loaded, and a name that is no source's, are errors", async () => {
   await assert.rejects(mountOwn({ A: source("<p></p>", "class Component extends DCLogic { renderVals() { return {}; } }") }, "../x"), /not a source's name: \.\.\/x/);
   const { app, inst } = await mountOwn({ A: source("<sc-if value='{{on}}'><dc-import name='C'></dc-import></sc-if>", "class Component extends DCLogic { state = { on: false }; renderVals() { return this.state; } }") });

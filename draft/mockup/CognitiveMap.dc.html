@@ -137,11 +137,114 @@
 .cm-leg-sq{flex:none;width:26px;height:26px;border-radius:7px;box-sizing:border-box;display:flex;align-items:center;justify-content:center}
 .cm-leg-sq svg{width:14px;height:14px}
 .cm-leg-line{height:1px;background:#F2F2F7;margin:6px 0}
+.cm-acts{display:flex;flex-wrap:wrap;gap:8px}
+.cm-acts>.cm-go{flex:1 1 auto;padding:0 12px;white-space:nowrap}
+.cm-goal-go{background:#E8F1FD;color:#0066CC}
+.cm-goal-go.cm-prim{background:#0071E3;color:#FFFFFF}
+
+/* Next: the tutor's next five, each with why; a pop-over from its button on the iPad, a sheet on the phone. */
+.cm-pad .cm-queue{position:absolute;right:0;top:calc(100% + 8px);width:380px;gap:0;padding:16px;transform-origin:top right}
+.cm-phone .cm-next-anchor{display:contents}
+.cm-queue-title{margin:0;font-size:17px;line-height:22px;font-weight:600}
+.cm-pop-sub{margin:2px 0 0;font-size:13px;line-height:18px;color:#6E6E73}
+.cm-qs{margin-top:8px;display:flex;flex-direction:column}
+.cm-qi{box-sizing:border-box;width:100%;min-height:52px;border-top:1px solid #F2F2F7;display:flex;align-items:center;gap:12px;padding:6px 0;text-align:left}
+.cm-qi-i{flex:none;width:18px;font-size:13px;font-weight:600;color:#6E6E73}
+.cm-qi-sw{flex:none;width:24px;height:24px;border-radius:7px;box-sizing:border-box}
+.cm-qi-w{flex:1 1 auto;min-width:0}
+.cm-qi-n{display:block;font-size:15px;line-height:20px;color:#1D1D1F}
+.cm-qi-why{display:block;font-size:12px;line-height:16px;font-weight:600}
+.cm-queue .cm-go{margin-top:10px}
+.cm-fine{margin:10px 0 0;font-size:12px;line-height:17px;color:#6E6E73}
+.cm-phone .cm-qi{min-height:48px;gap:10px;padding:5px 0}
+.cm-phone .cm-qi-sw{width:20px;height:20px;border-radius:6px}
+.cm-phone .cm-qi-n{font-size:14px}
+
+/* The goal sheet: a sheet of 880 × 760 in the middle on the iPad, smaller only where the window is; from the bottom on the phone. */
+.cm-sheet-scrim{z-index:7;background:rgba(0,0,0,0.28)}
+.cm-sheet{position:fixed;z-index:8;box-sizing:border-box;background:#FFFFFF;display:flex;flex-direction:column;overflow:hidden;text-align:left}
+.cm-pad .cm-sheet{inset:0;margin:auto;width:min(880px,calc(100% - 48px));height:min(760px,calc(100% - 48px));border-radius:22px;box-shadow:0 24px 64px rgba(0,0,0,0.25);animation:cmPop .2s cubic-bezier(.2,.8,.2,1)}
+.cm-phone .cm-sheet{left:0;right:0;bottom:0;top:48px;border-radius:20px 20px 0 0;box-shadow:0 -8px 32px rgba(0,0,0,0.15);animation:cmSheet .3s cubic-bezier(.2,.8,.2,1)}
+.cm-sheet-head{flex:none;padding:20px 24px 14px}
+.cm-sheet-title{margin:0;font-size:22px;line-height:28px;font-weight:700}
+.cm-sheet .cm-pop-sub{margin-top:4px;font-size:14px;line-height:20px}
+.cm-sheet-body{flex:1 1 auto;min-height:0;display:flex;gap:20px;padding:0 24px}
+.cm-sheet-main{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:16px;overflow-y:auto;padding-bottom:12px}
+.cm-sheet-foot{flex:none;padding:14px 24px;border-top:1px solid #F2F2F7;display:flex;align-items:center;gap:10px}
+.cm-phone .cm-sheet-head{padding:14px 16px 10px}
+.cm-phone .cm-sheet-title{font-size:20px;line-height:26px}
+.cm-phone .cm-sheet .cm-pop-sub{font-size:13px;line-height:18px}
+.cm-phone .cm-sheet-body{flex-direction:column;gap:16px;padding:0 16px 16px;overflow-y:auto}
+.cm-phone .cm-sheet-main{flex:none;overflow:visible;padding-bottom:0}
+.cm-phone .cm-sheet-foot{padding:10px 16px 28px}
+.cm-sub-row{display:flex;align-items:center;gap:8px}
+.cm-sub-row>.cm-sub-title{flex:1 1 auto;margin:0}
+.cm-sheet .cm-sub{gap:8px}
+.cm-sheet .cm-sub-title{margin:0;font-size:13px}
+.cm-item{box-sizing:border-box;min-height:52px;border-radius:14px;background:#F2F2F7;display:flex;align-items:center;gap:8px;padding:4px 2px 4px 10px}
+.cm-item-w{flex:1 1 auto;min-width:0}
+.cm-item-n{display:flex;align-items:center;gap:6px;font-size:15px;font-weight:600;line-height:20px}
+.cm-item-n>span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cm-item-sub{display:block;font-size:12px;line-height:16px;color:#636366;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cm-ib{flex:none;width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#1D1D1F}
+.cm-ib:disabled{color:#C7C7CC;cursor:default}
+.cm-ib-x{color:#6E6E73}
+.cm-empty{margin:0;min-height:52px;box-sizing:border-box;border-radius:14px;border:1.5px dashed #C7C7CC;display:flex;align-items:center;padding:8px 14px;font-size:14px;line-height:20px;color:#6E6E73}
+.cm-tgls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.cm-tgl{box-sizing:border-box;height:48px;border-radius:14px;border:1px solid #E5E5EA;background:#FFFFFF;display:flex;align-items:center;gap:10px;padding:0 12px;text-align:left}
+.cm-tgl[aria-pressed="true"]{border:1.5px solid #0071E3;background:#E8F1FD}
+.cm-tgl:disabled{opacity:.45;cursor:default}
+.cm-tgl-k{flex:none;width:26px;height:26px;border-radius:8px;background:#F2F2F7;color:#3A3A3C;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.cm-tgl[aria-pressed="true"] .cm-tgl-k{border-radius:13px;background:#0071E3;color:#FFFFFF}
+.cm-tgl-w{flex:1 1 auto;min-width:0}
+.cm-tgl-n{display:block;font-size:14px;font-weight:600;line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cm-tgl-m{display:flex;align-items:center;gap:6px;margin-top:3px;font-size:12px;line-height:14px;color:#6E6E73}
+.cm-tgl[aria-pressed="true"] .cm-tgl-m{color:#0A3D7A}
+.cm-tgl-bar{flex:none;width:56px;height:4px;border-radius:2px;background:#E5E5EA;overflow:hidden}
+.cm-tgl-bar>span{display:block;height:4px;background:#30A14E}
+.cm-search{box-sizing:border-box;width:100%;height:44px;border-radius:12px;border:1px solid #8E8E93;background:#FFFFFF;padding:0 14px;font:inherit;font-size:15px;color:#1D1D1F}
+.cm-search::placeholder{color:#6E6E73}
+.cm-res-title{margin-top:2px;font-size:12px;color:#6E6E73}
+.cm-res{min-height:48px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #F2F2F7}
+.cm-res-sw{flex:none;width:18px;height:18px;border-radius:5px;box-sizing:border-box}
+.cm-res-w{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cm-res-n{font-size:14px;font-weight:600}
+.cm-res-sub{font-size:12px;color:#6E6E73}
+.cm-add{flex:none;min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+.cm-add>span{height:32px;padding:0 12px;border-radius:16px;background:#E8F1FD;color:#0066CC;font-size:13px;font-weight:600;display:inline-flex;align-items:center}
+.cm-add:disabled{opacity:.45;cursor:default}
+.cm-preview{flex:none;width:330px;align-self:flex-start;box-sizing:border-box;background:#F7F7FA;border-radius:16px;padding:16px}
+.cm-preview-title{margin:0;font-size:16px;line-height:22px;font-weight:600}
+.cm-preview .cm-pop-sub{font-size:12px}
+.cm-preview .cm-qs{margin-top:6px}
+.cm-preview .cm-qi{min-height:50px;border-top-color:#E5E5EA;gap:10px}
+.cm-preview .cm-qi-sw{width:22px;height:22px;border-radius:6px}
+.cm-preview .cm-qi-n{font-size:14px}
+.cm-phone .cm-preview{width:auto;align-self:stretch;padding:12px 14px}
+.cm-phone .cm-preview-title{font-size:15px}
+.cm-phone .cm-preview .cm-qi{min-height:46px;padding:5px 0}
+.cm-phone .cm-tgl{height:52px;gap:8px;padding:0 10px}
+.cm-phone .cm-tgl-k{width:24px;height:24px;border-radius:7px;font-size:12px}
+.cm-phone .cm-tgl[aria-pressed="true"] .cm-tgl-k{border-radius:12px}
+.cm-phone .cm-tgl-bar{width:40px}
+.cm-phone .cm-tgl-m{font-size:11px}
+.cm-phone .cm-item-n{font-size:14px}
+.cm-phone .cm-search{font-size:16px}
+.cm-phone .cm-res-w{white-space:normal}
+.cm-phone .cm-res-n,.cm-phone .cm-res-sub{display:block}
+.cm-clear{min-height:44px;padding:0 8px;color:#D70015;font-size:15px;font-weight:600}
+.cm-clear:disabled{opacity:.4;cursor:default}
+.cm-phone .cm-clear{font-size:13px;padding:0 4px}
+.cm-fill{flex:1 1 auto}
+.cm-btn{height:44px;padding:0 18px;border-radius:12px;font-size:15px;font-weight:600}
+.cm-btn-2{background:#F2F2F7;color:#1D1D1F}
+.cm-btn-1{padding:0 22px;background:#0071E3;color:#FFFFFF}
+.cm-phone .cm-btn{flex:1 1 0;height:48px;font-size:16px}
 
 /* The skeleton: a shape is #ECECEF, a lighter band sweeping across it from right to left. */
 .cm-sk{display:block;flex:none;border-radius:6px;background:linear-gradient(90deg,#ECECEF 0%,#F7F7F9 45%,#ECECEF 90%);background-size:220% 100%;animation:cmSweep 1.5s ease-in-out infinite}
 @keyframes cmSweep{from{background-position:120% 0}to{background-position:-120% 0}}
-@media (prefers-reduced-motion: reduce){.cm-sk,.cm-pop{animation:none}}
+@media (prefers-reduced-motion: reduce){.cm-sk,.cm-pop,.cm-sheet{animation:none}}
 @media (forced-colors: active){.cm-sk{outline:1px solid GrayText}}
 </style>
 </helmet>
@@ -161,10 +264,35 @@
       <button role="tab" class="cm-tab" aria-selected="{{t.on}}" aria-disabled="{{t.off}}" onClick="{{t.go}}">{{t.label}}</button>
     </sc-for>
   </div>
-  <sc-if value="{{pad}}" hint-placeholder-val="{{ true }}">
-    <button class="cm-next" aria-disabled="true">Next
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button>
-  </sc-if>
+  <span class="cm-anchor cm-next-anchor">
+    <sc-if value="{{pad}}" hint-placeholder-val="{{ true }}">
+      <button class="cm-next" onClick="{{toggleNext}}" aria-haspopup="dialog" aria-expanded="{{nextStr}}" aria-disabled="{{busy}}">Next
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button>
+    </sc-if>
+    <!-- Next: the tutor's next five by the goal, each with why; a step opens its skill's pop-over. On the phone the goal's card opens it. -->
+    <sc-if value="{{nextOn}}" hint-placeholder-val="{{ false }}">
+      <div class="cm-pop cm-queue" role="dialog" aria-labelledby="cm-queue-title">
+        <div class="cm-pop-head">
+          <div class="cm-pop-words">
+            <h2 id="cm-queue-title" class="cm-queue-title">Next from the tutor</h2>
+            <p class="cm-pop-sub">{{queueSub}}</p>
+          </div>
+          <sc-if value="{{phone}}" hint-placeholder-val="{{ false }}"><button class="cm-x" onClick="{{closePop}}" aria-label="Close"><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></span></button></sc-if>
+        </div>
+        <div class="cm-qs">
+          <sc-for list="{{queue}}" as="q" hint-placeholder-count="5">
+            <button class="cm-qi" onClick="{{q.pick}}" aria-haspopup="dialog">
+              <span class="cm-qi-i">{{q.i}}</span>
+              <span class="cm-qi-sw" aria-hidden="true" style="background: {{q.bg}}; border: {{q.bd}}"></span>
+              <span class="cm-qi-w"><span class="cm-qi-n">{{q.n}}</span><span class="cm-qi-why" style="color: {{q.wc}}">{{q.why}}</span></span>
+            </button>
+          </sc-for>
+        </div>
+        <button class="cm-go">Start: {{firstName}}</button>
+        <p class="cm-fine">{{queueNote}}</p>
+      </div>
+    </sc-if>
+  </span>
   <span class="cm-anchor">
     <button class="cm-q tip tip-bl" onClick="{{toggleLegend}}" aria-haspopup="dialog" aria-expanded="{{legendStr}}" aria-label="What the colours and marks mean" data-tip="What the colours and marks mean">?</button>
     <!-- The legend: the five states and the rubric's mark, then the marks of the goal and the anchor skill. -->
@@ -210,9 +338,9 @@
       <sc-for list="{{sk.two}}" as="x" hint-placeholder-count="2"><i class="cm-sk" aria-hidden="true" style="width: {{x.chip}}; height: {{sk.chipH}}; border-radius: 18px"></i></sc-for>
     </sc-if>
   </div>
-  <button class="cm-change" aria-disabled="true">{{editText}}</button>
+  <button class="cm-change" onClick="{{openSheet}}" aria-haspopup="dialog" aria-expanded="{{sheetStr}}" aria-disabled="{{busy}}">{{editText}}</button>
   <sc-if value="{{phone}}" hint-placeholder-val="{{ false }}">
-    <button class="cm-next-row" aria-disabled="true">
+    <button class="cm-next-row" onClick="{{toggleNext}}" aria-haspopup="dialog" aria-expanded="{{nextStr}}" aria-disabled="{{busy}}">
       <span style="flex: none; color: #6E6E73">Next:</span>
       <sc-if value="{{loaded}}" hint-placeholder-val="{{ true }}"><span class="cm-next-what"><span style="font-weight: 600">{{first.n}}</span><span style="font-size: 12px; font-weight: 600; color: {{first.wc}}"> · {{first.why}}</span></span></sc-if>
       <sc-if value="{{loading}}" hint-placeholder-val="{{ false }}"><span class="cm-next-what"><i class="cm-sk" aria-hidden="true" style="width: 60%; height: 13px"></i></span></sc-if>
@@ -292,7 +420,10 @@
               <sc-if value="{{s.noPost}}" hint-placeholder-val="{{ false }}"><span class="cm-quiet">The top of its area</span></sc-if>
             </div>
           </div>
-          <button class="cm-go" disabled="{{s.locked}}">{{s.goText}}</button>
+          <div class="cm-acts">
+            <button class="cm-go" disabled="{{s.locked}}">{{s.goText}}</button>
+            <sc-if value="{{s.canGoal}}" hint-placeholder-val="{{ true }}"><button class="{{s.gCls}}" onClick="{{s.toggleGoal}}" aria-haspopup="{{s.popup}}">{{s.gText}}</button></sc-if>
+          </div>
         </div>
       </sc-if>
     </section>
@@ -332,6 +463,92 @@
 
 <sc-if value="{{anyPop}}" hint-placeholder-val="{{ false }}">
   <button class="cm-scrim" onClick="{{closePop}}" aria-label="Close" tabindex="-1" style="background: {{scrim}}"></button>
+</sc-if>
+
+<!-- ============ The goal sheet: the items in order, the areas, a skill's search and how the tutor will start; Save keeps it ============ -->
+<sc-if value="{{sheetOn}}" hint-placeholder-val="{{ false }}">
+  <button class="cm-scrim cm-sheet-scrim" onClick="{{cancelSheet}}" aria-label="Close the goal" tabindex="-1"></button>
+  <div class="cm-sheet" role="dialog" aria-modal="true" aria-labelledby="cm-sheet-title">
+    <div class="cm-sheet-head">
+      <div class="cm-pop-head">
+        <div class="cm-pop-words">
+          <h2 id="cm-sheet-title" class="cm-sheet-title">Goal for the tutor</h2>
+          <p class="cm-pop-sub">What to develop first: up to three items, areas or skills. The higher, the more it counts.</p>
+        </div>
+        <button class="cm-x" onClick="{{cancelSheet}}" aria-label="Close"><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></span></button>
+      </div>
+    </div>
+    <div class="cm-sheet-body">
+      <div class="cm-sheet-main">
+        <section class="cm-sub" aria-labelledby="cm-in-goal">
+          <div class="cm-sub-row">
+            <h3 id="cm-in-goal" class="cm-sub-title">{{dCount}}</h3>
+            <sc-if value="{{phone}}" hint-placeholder-val="{{ false }}"><button class="cm-clear" onClick="{{clearDraft}}" disabled="{{draftEmpty}}">Remove goal</button></sc-if>
+          </div>
+          <sc-for list="{{draftRows}}" as="r" hint-placeholder-count="2">
+            <div class="cm-item">
+              <span class="cm-chip-k" aria-hidden="true">{{r.k}}</span>
+              <span class="cm-item-w">
+                <span class="cm-item-n"><sc-if value="{{r.isSkill}}" hint-placeholder-val="{{ false }}"><svg width="13" height="13" viewBox="0 0 24 24" fill="#0071E3" aria-hidden="true" style="flex: none"><path d="{{star}}"></path></svg></sc-if><span>{{r.n}}</span></span>
+                <span class="cm-item-sub">{{r.sub}}</span>
+              </span>
+              <button class="cm-ib" onClick="{{r.up}}" disabled="{{r.upOff}}" aria-label="{{r.upLabel}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m6 15 6-6 6 6"></path></svg></button>
+              <button class="cm-ib" onClick="{{r.down}}" disabled="{{r.downOff}}" aria-label="{{r.downLabel}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button>
+              <button class="cm-ib cm-ib-x" onClick="{{r.rm}}" aria-label="{{r.rmLabel}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button>
+            </div>
+          </sc-for>
+          <sc-if value="{{draftEmpty}}" hint-placeholder-val="{{ false }}"><p class="cm-empty">Empty — the tutor leads every subject evenly. Choose an area or a skill below.</p></sc-if>
+        </section>
+        <section class="cm-sub" aria-labelledby="cm-areas-title">
+          <h3 id="cm-areas-title" class="cm-sub-title">Areas</h3>
+          <div class="cm-tgls">
+            <sc-for list="{{sheetAreas}}" as="a" hint-placeholder-count="6">
+              <button class="cm-tgl" onClick="{{a.tog}}" aria-pressed="{{a.on}}" disabled="{{a.off}}" aria-label="{{a.aria}}">
+                <span class="cm-tgl-k" aria-hidden="true">{{a.badge}}</span>
+                <span class="cm-tgl-w" aria-hidden="true">
+                  <span class="cm-tgl-n">{{a.label}}</span>
+                  <span class="cm-tgl-m"><span class="cm-tgl-bar"><span style="width: {{a.w}}"></span></span>{{a.meta}}</span>
+                </span>
+              </button>
+            </sc-for>
+          </div>
+        </section>
+        <section class="cm-sub">
+          <label for="cm-goal-q" class="cm-sub-title">A skill ★</label>
+          <input id="cm-goal-q" class="cm-search" type="search" value="{{q}}" onChange="{{onQ}}" placeholder="Find a skill, such as “fractions”" autocomplete="off">
+          <div class="cm-res-title" role="status">{{resTitle}}</div>
+          <div>
+            <sc-for list="{{results}}" as="x" hint-placeholder-count="3">
+              <div class="cm-res">
+                <span class="cm-res-sw" aria-hidden="true" style="background: {{x.bg}}; border: {{x.bd}}"></span>
+                <span class="cm-res-w"><span class="cm-res-n">{{x.n}}</span><span class="cm-res-sub">{{x.sub}}</span></span>
+                <button class="cm-add" onClick="{{x.add}}" disabled="{{x.off}}" aria-label="{{x.addLabel}}"><span>★ Add</span></button>
+              </div>
+            </sc-for>
+          </div>
+        </section>
+      </div>
+      <section class="cm-preview" aria-labelledby="cm-preview-title">
+        <h3 id="cm-preview-title" class="cm-preview-title">The tutor will start with</h3>
+        <p class="cm-pop-sub">Changes as you choose</p>
+        <div class="cm-qs">
+          <sc-for list="{{preview}}" as="q" hint-placeholder-count="5">
+            <div class="cm-qi">
+              <span class="cm-qi-i">{{q.i}}</span>
+              <span class="cm-qi-sw" aria-hidden="true" style="background: {{q.bg}}; border: {{q.bd}}"></span>
+              <span class="cm-qi-w"><span class="cm-qi-n">{{q.n}}</span><span class="cm-qi-why" style="color: {{q.wc}}">{{q.why}}</span></span>
+            </div>
+          </sc-for>
+        </div>
+        <p class="cm-fine">{{previewNote}}</p>
+      </section>
+    </div>
+    <div class="cm-sheet-foot">
+      <sc-if value="{{pad}}" hint-placeholder-val="{{ true }}"><button class="cm-clear" onClick="{{clearDraft}}" disabled="{{draftEmpty}}">Remove goal</button><span class="cm-fill"></span></sc-if>
+      <button class="cm-btn cm-btn-2" onClick="{{cancelSheet}}">Cancel</button>
+      <button class="cm-btn cm-btn-1" onClick="{{saveSheet}}">Save</button>
+    </div>
+  </div>
 </sc-if>
 </div>
 </x-dc>
@@ -381,8 +598,26 @@ class Component extends DCLogic {
   constructor(p) {
     super(p);
     // The goal of the brief: the area Logic first, the skill Perspective second.
-    this.state = { tab: 'skills', sel: null, pop: null, goals: ['a:0', 's:Perspective'] };
+    this.state = { tab: 'skills', sel: null, pop: null, goals: ['a:0', 's:Perspective'], sheet: false, draft: [], q: '' };
   }
+  // The goal sheet opens on the goal saved; q fills its search, so that a fourth item waits there for a place.
+  openSheet(q = '') { this.setState({ sheet: true, draft: this.state.goals.slice(), q, sel: null, pop: null }); }
+  // ★ of a skill's pop-over: takes the skill out of the goal, or puts it last; a goal of three opens the sheet instead.
+  toggleGoal(n) {
+    const key = 's:' + n, goals = this.state.goals;
+    if (goals.includes(key)) this.setState({ goals: goals.filter((x) => x !== key) });
+    else if (goals.length >= 3) this.openSheet(n);
+    else this.setState({ goals: goals.concat([key]) });
+  }
+  setDraft(d) { this.setState({ draft: d }); }
+  // An item of the draft moved by one place, or taken out, found by itself at the tap: a second tap before the drawing moves it again.
+  moveItem(g, by) {
+    const d = this.state.draft.slice(), i = d.indexOf(g), j = i + by;
+    if (i < 0 || j < 0 || j >= d.length) return;
+    [d[i], d[j]] = [d[j], d[i]];
+    this.setDraft(d);
+  }
+  goalable(k) { return !this.known(k) && k.st !== 'C'; }
 
   data() {
     if (this._d) return this._d;
@@ -415,13 +650,15 @@ class Component extends DCLogic {
     const D = this.data();
     if (g[0] === 'a') {
       const A = D[+g.slice(2)], m = A.sk.filter((k) => this.known(k)).length, n = A.sk.filter((k) => k.st !== 'C').length;
-      return { k: String(i + 1), n: A.name, short: A.short, isArea: true, isSkill: false, ai: A.ai, meta: m + ' of ' + n };
+      return { k: String(i + 1), n: A.name, short: A.short, isArea: true, isSkill: false, ai: A.ai, meta: m + ' of ' + n, sub: 'Area · ' + m + ' of ' + n + ' mastered' };
     }
     const t = this.find(g.slice(2)), steps = this.path(t).length;
-    return { k: String(i + 1), n: t.n, short: t.n, isArea: false, isSkill: true, ai: t.ai, t, meta: steps ? plural(steps, 'step', 'steps') : 'mastered' };
+    const meta = steps ? plural(steps, 'step', 'steps') : 'mastered';
+    return { k: String(i + 1), n: t.n, short: t.n, isArea: false, isSkill: true, ai: t.ai, t, meta, sub: 'Skill · ' + D[t.ai].short + ' · ' + (steps ? meta + ' to it' : meta) };
   }
   // The tutor's next five under a goal: its items take turns, [1], [1, 2] or [1, 2, 1, 3]; an area gives its reachable skills,
-  // those in progress first, then by depth; a skill its path; when the goal's lists run out, what is due for review and the rest.
+  // those in progress first, then by depth; a skill its path. When the goal's lists run out, the rest come — a reachable skill
+  // and a review due by turns, a sample of the engine's own choice: the goal holds no place for a review.
   queue(goals) {
     const D = this.data(), all = this._all;
     const byDepth = (a, b) => a.d - b.d || a.gi - b.gi, begunFirst = (a, b) => (a.st === 'P' ? 0 : 1) - (b.st === 'P' ? 0 : 1) || byDepth(a, b);
@@ -430,8 +667,8 @@ class Component extends DCLogic {
       const t = this.find(g.slice(2)), p = this.path(t);
       return p.filter((k) => this.avail(k)).map((k) => ({ k, why: k === t ? '★ Goal ' + (i + 1) : '★ ' + t.n + ' · step ' + (p.indexOf(k) + 1) + ' of ' + p.length, tone: 'goal' }));
     });
-    const rest = all.filter((k) => k.st === 'R').sort((a, b) => a.mw - b.mw).map((k) => ({ k, why: 'Due for review', tone: 'rev' }))
-      .concat(all.filter((k) => this.avail(k)).sort(begunFirst).map((k) => ({ k, why: goals.length ? 'Outside the goal' : 'Suggested by the tutor', tone: 'usual' })));
+    const rev = all.filter((k) => k.st === 'R').sort((a, b) => a.mw - b.mw).map((k) => ({ k, why: 'Due for review', tone: 'rev' }));
+    const usual = all.filter((k) => this.avail(k)).sort(begunFirst).map((k) => ({ k, why: goals.length ? 'Outside the goal' : 'Suggested by the tutor', tone: 'usual' }));
     const turns = goals.length === 3 ? [0, 1, 0, 2] : goals.map((_, i) => i);
     const used = new Set(), out = [];
     const take = (l) => { while (l.length) { const it = l.shift(); if (!used.has(it.k)) { used.add(it.k); return it; } } return null; };
@@ -442,7 +679,7 @@ class Component extends DCLogic {
         if (it) { out.push(it); took = true; }
       }
     }
-    while (out.length < 5) { const it = take(rest); if (!it) break; out.push(it); }
+    for (let r = 0; out.length < 5; r++) { const it = take(r % 2 ? rev : usual) || take(r % 2 ? usual : rev); if (!it) break; out.push(it); }
     return out;
   }
 
@@ -452,7 +689,7 @@ class Component extends DCLogic {
     const goals = S.goals, gInfo = goals.map((g, i) => this.goalInfo(g, i));
     const gAreaK = {}, gSkillK = {};
     gInfo.forEach((g) => { if (g.isArea) gAreaK[g.ai] = g.k; else gSkillK[g.n] = g.k; });
-    const sel = !loading && S.sel ? this.find(S.sel) : null;
+    const sel = !loading && S.sel ? this.find(S.sel) : null, full = goals.length >= 3;
     // The rings: the path to the skill chosen, or with none chosen the paths to the goal's skills.
     const ring = new Set();
     if (sel) this.path(sel).forEach((k) => { if (k !== sel) ring.add(k); });
@@ -468,6 +705,11 @@ class Component extends DCLogic {
       const row = Math.floor(sel.ai / 2), last = row === Math.floor((D.length - 1) / 2);
       s = { ...look(sel.st), n: sel.n, area: A.name, mods: sel.mods.map((c) => MODS[c]).join(' · '), anchor: sel.anchor,
         isGoal: !!gs, goalTag: gs ? 'Goal ' + gs : '',
+        // ★: a skill not yet mastered, and not one with a rubric, which gives no evidence to master it by, can be the goal;
+        // with nothing to practise it takes the accent. Its words say what a tap does.
+        canGoal: this.goalable(sel), popup: !gs && full ? 'dialog' : undefined, toggleGoal: () => this.toggleGoal(sel.n),
+        gText: gs ? '★ Remove from the goal' : full ? 'The goal is full — change' : '★ Make it the goal',
+        gCls: 'cm-go cm-goal-go' + (!gs && !full && locked ? ' cm-prim' : ''),
         inArea: !!ga, areaNote: ga ? 'Part of goal ' + ga + ': the area “' + A.name + '”.' : '',
         hasPath: before.length > 0, noPath: before.length === 0,
         pathTitle: 'First master — ' + plural(before.length, 'skill', 'skills'),
@@ -499,8 +741,38 @@ class Component extends DCLogic {
       };
     });
 
-    const first = this.queue(goals)[0];
-    const legendOn = !loading && S.pop === 'legend';
+    // Next and the sheet's preview: the five the tutor gives, each with why.
+    const qMap = (it, i) => ({ i: String(i + 1), n: it.k.n, why: it.why, bg: ST[it.k.st].bg, bd: ST[it.k.st].bd, wc: TONE[it.tone], pick: pick(it.k) });
+    const queue = this.queue(goals).map(qMap), first = queue[0];
+    const note = (n) => n ? 'Tasks come from the goal’s items by turns, the first more often. Reviews and probes come in their own time.' : 'With no goal the tutor leads every subject evenly. Reviews and probes come in their own time.';
+    const legendOn = !loading && S.pop === 'legend', nextOn = !loading && S.pop === 'next', sheetOn = !loading && S.sheet;
+
+    // The goal sheet: its draft until Save.
+    const dr = sheetOn ? S.draft : [], dFull = dr.length >= 3;
+    const draftRows = dr.map((g, i) => {
+      const x = this.goalInfo(g, i);
+      return { k: x.k, n: x.n, sub: x.sub, isSkill: x.isSkill, upOff: i === 0, downOff: i === dr.length - 1, up: () => this.moveItem(g, -1), down: () => this.moveItem(g, 1),
+        rm: () => this.setDraft(this.state.draft.filter((y) => y !== g)),
+        upLabel: 'Move “' + x.n + '” up', downLabel: 'Move “' + x.n + '” down', rmLabel: 'Remove “' + x.n + '” from the goal' };
+    });
+    const sheetAreas = D.map((A) => {
+      const key = 'a:' + A.ai, on = dr.includes(key), m = A.sk.filter(known).length, g = A.sk.filter((k) => k.st !== 'C').length;
+      return { name: A.name, aria: A.name + (on ? ', goal ' + (dr.indexOf(key) + 1) : '') + ', ' + m + ' of ' + g + ' mastered', label: PH ? A.short : A.name, on, off: !on && dFull, meta: m + ' of ' + g, w: Math.round((m / g) * 100) + '%',
+        badge: on ? String(dr.indexOf(key) + 1) : A.ini,
+        tog: () => { const d = this.state.draft; this.setDraft(d.includes(key) ? d.filter((x) => x !== key) : d.length >= 3 ? d : d.concat([key])); } };
+    });
+    // A skill's search: by its name; with nothing typed, skills a few steps from what is mastered, outside the draft's areas.
+    const q = (S.q || '').trim().toLowerCase(), cand = all.filter((k) => this.goalable(k) && !dr.includes('s:' + k.n));
+    const named = q ? all.filter((k) => k.n.toLowerCase().includes(q)) : [];
+    const found = q ? named.filter((k) => cand.includes(k)).slice(0, 3)
+      : cand.filter((k) => !dr.includes('a:' + k.ai)).map((k) => ({ k, len: this.path(k).length })).filter((x) => x.len >= 2 && x.len <= 4)
+        .sort((a, b) => b.len - a.len || a.k.gi - b.k.gi).slice(0, 3).map((x) => x.k);
+    const results = found.map((k) => {
+      const len = this.path(k).length;
+      return { n: k.n, sub: (PH ? '' : ' · ') + D[k.ai].short + ' · ' + (len > 1 ? plural(len, 'step', 'steps') + ' to it' : ST[k.st].w.toLowerCase()),
+        bg: ST[k.st].bg, bd: ST[k.st].bd, off: dFull, addLabel: 'Add the skill “' + k.n + '” to the goal',
+        add: () => { const d = this.state.draft; if (d.length < 3) this.setDraft(d.concat(['s:' + k.n])); } };
+    });
     const tab = (id, label) => ({ label, on: String(S.tab === id), off: id !== 'skills' || undefined, go: id === 'skills' ? () => this.setState({ tab: id, sel: null, pop: null }) : undefined });
     return {
       cls: 'cm ' + (PH ? 'cm-phone' : 'cm-pad'), pad: !PH, phone: PH, loading, loaded: !loading, star: STAR,
@@ -508,12 +780,30 @@ class Component extends DCLogic {
       // The tabs Progress and Portrait stand in their places, shut: the map draws Skills alone.
       tabs: [tab('skills', 'Skills'), tab('progress', 'Progress'), tab('portrait', 'Portrait')],
       goalChips: gInfo.map((g) => ({ k: g.k, n: g.n, meta: g.meta, isSkill: g.isSkill })), noGoal: !goals.length, editText: goals.length ? 'Change' : 'Set a goal',
-      first: first ? { n: first.k.n, why: first.why, wc: TONE[first.tone] } : { n: '', why: '', wc: TONE.usual },
+      first: first ? { n: first.n, why: first.why, wc: first.wc } : { n: '', why: '', wc: TONE.usual },
+      // While the map is read, Next and Change stand but take no tap.
+      busy: loading || undefined,
+      openSheet: () => loading || this.openSheet(),
+      nextOn, nextStr: String(nextOn), toggleNext: () => loading || this.setState({ pop: S.pop === 'next' ? null : 'next', sel: null }),
+      queue, firstName: first ? first.n : '',
+      queueSub: goals.length ? 'By the goal: ' + gInfo.map((g) => (g.isSkill ? '★ ' : '') + g.short).join(', ') : 'No goal — as the tutor suggests',
+      queueNote: note(goals.length),
+      sheetOn, sheetStr: String(sheetOn),
+      cancelSheet: () => this.setState({ sheet: false, draft: [], q: '' }),
+      saveSheet: () => this.setState({ goals: this.state.draft.slice(), sheet: false, draft: [], q: '' }),
+      clearDraft: () => this.setDraft([]),
+      dCount: 'In the goal · ' + dr.length + ' of 3', draftRows, draftEmpty: !dr.length, sheetAreas,
+      q: S.q || '', onQ: (e) => this.setState({ q: e.target.value }),
+      // A name found but no skill to add says why: in the goal already, mastered, or taught by criteria.
+      resTitle: !q ? 'For example — a few steps from what is mastered' : results.length ? 'Found' : !named.length ? 'Nothing found'
+        : named.some((k) => dr.includes('s:' + k.n)) ? 'Already in the goal' : named.some(known) ? 'Mastered already' : 'Feedback by criteria: no goal', results,
+      preview: this.queue(dr).map(qMap),
+      previewNote: note(dr.length),
       areas, s,
       legendOn, legendStr: String(legendOn), toggleLegend: () => loading || this.setState({ pop: S.pop === 'legend' ? null : 'legend', sel: null }),
       legendPos: PH ? '' : 'position: absolute; right: 0; top: calc(100% + 8px); width: 300px; transform-origin: top right',
       legend: ['M', 'R', 'P', 'O', 'L', 'C'].map((c) => look(c)),
-      anyPop: !!sel || legendOn, scrim: PH ? 'rgba(0,0,0,0.22)' : 'transparent', closePop: () => this.setState({ sel: null, pop: null }),
+      anyPop: !!sel || legendOn || nextOn, scrim: PH ? 'rgba(0,0,0,0.22)' : 'transparent', closePop: () => this.setState({ sel: null, pop: null }),
       // The shapes while the map is read: as large as what they stand for on each device.
       sk: { sum: PH ? '230px' : '320px', chipH: PH ? '32px' : '36px', ini: PH ? '24px' : '28px', bar: PH ? '5px' : '6px',
         two: [{ chip: PH ? '128px' : '150px' }, { chip: PH ? '104px' : '128px' }],
