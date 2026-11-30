@@ -57,16 +57,16 @@ test("every state of the README is a state of states.mjs, and the other way roun
   assert.deepEqual(readmeStates(), STATES.map((s) => s.name));
 });
 
-test("the lines of Main.dc.html the README cites open the parts it names", () => {
+test("the lines of the sources the README cites open the parts it names", () => {
   const text = fs.readFileSync(README, "utf8");
-  const lines = fs.readFileSync(path.join(SOURCES, "Main.dc.html"), "utf8").split("\n");
-  const cited = [...text.matchAll(/`Main\.dc\.html:(\d+)` — ([^|\n]+?) \|/g)];
-  assert.ok(cited.length > 10, "the README cites the parts of the template by line");
-  for (const [, n, words] of cited) {
-    const line = lines[Number(n) - 1] || "";
-    assert.match(line, /<!-- =+ /, `line ${n} opens a part of the template`);
+  const cited = [...text.matchAll(/`([A-Z][A-Za-z0-9]*)\.dc\.html:(\d+)` — ([^|\n]+?) \|/g)];
+  assert.ok(cited.filter((m) => m[1] === "Main").length > 10, "the README cites the parts of Main.dc.html by line");
+  assert.ok(cited.some((m) => m[1] === "CognitiveMap"), "and those of CognitiveMap.dc.html");
+  for (const [, file, n, words] of cited) {
+    const line = fs.readFileSync(path.join(SOURCES, `${file}.dc.html`), "utf8").split("\n")[Number(n) - 1] || "";
+    assert.match(line, /<!-- =+ /, `${file}:${n} opens a part of the template`);
     const head = line.replace(/^\s*<!-- =+ /, "").replace(/ =+ -->\s*$/, "");
-    assert.ok(head.startsWith(words.trim()), `line ${n} opens «${words.trim()}»: ${head}`);
+    assert.ok(head.startsWith(words.trim()), `${file}:${n} opens «${words.trim()}»: ${head}`);
   }
 });
 
@@ -283,6 +283,75 @@ test("an import gets its props, is drawn again when they change, and is called b
   assert.equal(app.find("B").length, 1);
   assert.deepEqual(globalThis.__log, ["mount two", "mount one", "update three", "unmount"]);
   delete globalThis.__log;
+});
+
+test("a step reaches a component inside an import by the values of its renderVals", async () => {
+  const B = source(
+    `<b>{{label}}</b>`,
+    `class Component extends DCLogic {
+      state = { n: 0 };
+      renderVals() { return { label: this.props.page + this.state.n, bump: () => this.setState({ n: this.state.n + 1 }) }; }
+    }`,
+  );
+  const A = source(`<div><dc-import name="B" page="p"></dc-import><dc-import name="B" page="q"></dc-import></div>`, "class Component extends DCLogic { renderVals() { return {}; } }");
+  const { frame, app } = await mountOwn({ A, B });
+  assert.equal(app.vals("B").label, "p0", "the first instance");
+  app.vals("B").bump();
+  app.flush();
+  assert.deepEqual([...frame.querySelectorAll("b")].map((e) => e.textContent), ["p1", "q0"]);
+  assert.throws(() => app.vals("C"), /no C is drawn/);
+});
+
+test("the cognitive map: Main.dc.html opens it from its place, with the device; its shapes while it is read; a skill's pop-over and the legend hang on the iPad and are sheets on the phone", async () => {
+  const flat = (el) => el.textContent.replace(/\s+/g, " ");
+  for (const device of ["ipad", "phone"]) {
+    const cog = await drawState("cog", device);
+    const [map] = cog.app.find("CognitiveMap");
+    assert.equal(map.comp.props.device, device);
+    assert.equal(cog.frame.querySelector("nav.nt-nav [aria-current=page]").textContent.trim(), "Cognitive map");
+    assert.equal(cog.frame.querySelector(".cm").className, device === "phone" ? "cm cm-phone" : "cm cm-pad");
+    const areas = [...cog.frame.querySelectorAll(".cm-area")].map((a) => a.getAttribute("aria-label"));
+    assert.deepEqual(areas, ["Logic and reasoning", "Numbers and counting", "Space and shapes", "Words and languages", "Games and strategy", "Creativity"]);
+    assert.equal(cog.frame.querySelectorAll(".cm-cell").length, 66, "every skill a cell");
+    assert.match(flat(cog.frame.querySelector(".cm-goal")), /1 Logic and reasoning 5 of 13 2 Perspective 3 steps/);
+    assert.equal(/Next: Truth and lies · Goal 1 · Logic/.test(flat(cog.frame)), device === "phone", "the next task in the goal's card, on the phone alone");
+    assert.equal(cog.frame.querySelector(".cm-next") === null, device === "phone", "Next by the tabs, on the iPad alone");
+    const perspective = cog.frame.querySelector(".cm-cell[aria-label^='Perspective']");
+    assert.equal(perspective.getAttribute("aria-label"), "Perspective — Locked, goal 2");
+    assert.ok(perspective.querySelector(".cm-star"), "the goal's skill has its star");
+    assert.equal(cog.frame.querySelector(".cm-cell[aria-label^='Light and shade']").getAttribute("aria-label"), "Light and shade — Ready to start, on the path to the goal");
+    assert.ok(cog.frame.querySelector(".cm-cell[aria-label^='Times tables'] .cm-diamond"), "an anchor skill has its diamond");
+
+    const loading = await drawState("cog-loading", device);
+    const busy = loading.frame.querySelector("[aria-busy=true]");
+    assert.ok(busy.querySelector("[role=status]"), "a status says it is read");
+    assert.equal(loading.frame.querySelectorAll(".cm-area").length, 6, "the six areas' cards as shapes, where the map will stand");
+    assert.equal(loading.frame.querySelectorAll(".cm-area .cm-cell").length, 66, "as many cells as the map draws");
+    assert.equal(loading.frame.querySelectorAll(".cm-area button").length, 0, "no cell to tap");
+    assert.ok(!flat(loading.frame).includes("mastered"), "nothing of the data stands");
+
+    const skill = await drawState("cog-skill", device);
+    const pop = skill.frame.querySelector(".cm-pop[role=dialog]");
+    assert.equal(pop.getAttribute("aria-label"), "Endgame");
+    assert.equal(pop.closest(".cm-area").getAttribute("aria-label"), "Games and strategy", "it hangs in its area's card");
+    assert.equal(pop.getAttribute("style"), device === "phone" ? "" : "position: absolute; width: 372px; right: calc(-100% - 12px); transform-origin: top left; bottom: 0", "over the other column, from the last row's bottom");
+    assert.deepEqual([...pop.querySelectorAll(".cm-step-n")].map((e) => e.textContent), ["Captures", "Two moves ahead", "Exchanges"]);
+    assert.ok(skill.frame.querySelector(".cm-cell[aria-label^='Endgame']").getAttribute("aria-expanded") === "true");
+    assert.ok(skill.frame.querySelector(".cm-scrim"));
+    skill.app.vals("CognitiveMap").s.path[0].pick();
+    skill.app.flush();
+    assert.equal(skill.frame.querySelector(".cm-pop[role=dialog]").getAttribute("aria-label"), "Captures", "a step opens its own skill");
+    skill.app.vals("CognitiveMap").closePop();
+    skill.app.flush();
+    assert.equal(skill.frame.querySelector(".cm-pop"), null);
+
+    const legend = await drawState("cog-legend", device);
+    const lpop = legend.frame.querySelector(".cm-legend");
+    assert.equal(lpop.closest(".cm-anchor").querySelector(".cm-q").getAttribute("aria-expanded"), "true");
+    assert.equal([...lpop.querySelectorAll(".cm-leg-row")].length, 11, "six states and marks, the marks of the goal, the anchor and the gap of a tier");
+    assert.match(lpop.textContent, /A gap — the next tier/, "the key's word");
+    assert.equal(!!lpop.querySelector(".cm-x"), device === "phone", "a sheet closes by its button, a pop-over by a tap outside");
+  }
 });
 
 test("an import of a source that is not loaded, and a name that is no source's, are errors", async () => {

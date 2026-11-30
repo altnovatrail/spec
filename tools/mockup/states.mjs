@@ -10,14 +10,16 @@
 
 export const OLYMPIAD = "Olympiad maths 1–6";
 
-// What a step gets: the component of Main.dc.html, its values now, synthetic work on the sheet, and the app's
-// clock for a step that must let a timer end — a Check — before the next one.
+// What a step gets: the component of Main.dc.html, its values now and those of a component it imports, synthetic work on
+// the sheet, and the app's clock for a step that must let a timer end — a Check — before the next one.
 export function helpers(c, app) {
   const v = () => c.renderVals();
   return {
     c,
     v,
     settle: () => app && app.settle(),
+    // The values of a component drawn inside an import, as v() gives Main.dc.html's.
+    vals: (name) => app.vals(name),
     les: () => v().les,
     // A stroke of the pen on the sheet or page open now: synthetic, no learner's work.
     ink: (d = "M300 420 C330 400 360 440 390 420") => {
@@ -49,6 +51,8 @@ function ring(t) {
   });
 }
 
+// A cell of the cognitive map, by its area and its skill.
+const cogCell = (t, area, skill) => t.vals("CognitiveMap").areas.find((a) => a.name === area).cells.find((c) => c.name === skill);
 const lesson = (name) => (t) => t.c.openLesson(name);
 const cont = (t) => t.les().cont();
 
@@ -184,6 +188,13 @@ export const STATES = [
   { name: "map-skill-locked", title: "The skill map, a locked skill chosen: what it waits for", from: "map", shows: "Opens once", run: (t) => t.v().hs.map.nodes.find((n) => n.name === "Weighing and pouring").pick() },
   { name: "map-modules", title: "The skill map, the module chosen", from: "map", shows: "Connected modules", run: (t) => t.v().hs.toggleMods() },
   { name: "map-essays", title: "The skill map of a module with a rubric", from: "subjects", shows: "Feedback by criteria", run: (t) => t.v().hs.catOn[1].map() },
+
+  // The cognitive map, every skill of the profile across its modules by areas: the place of its own in the row of places,
+  // CognitiveMap.dc.html drawn inside Main.dc.html. Its data are the brief's, draft/cognitive-map/. A proposal to the author.
+  { name: "cog", title: "The cognitive map: its line, the tabs, Next and ?, the goal's bar, the six areas and the key", from: "home", shows: "23 of 63 mastered · +4 this month · 5 due for review", run: (t) => t.v().hs.nav[2].go() },
+  { name: "cog-loading", title: "The cognitive map while it is read: its shapes", from: "cog", shows: "Loading the cognitive map", run: (t) => t.c.setState({ cogLoading: true }) },
+  { name: "cog-skill", title: "The cognitive map, a skill's pop-over: its modules, the path to master first, what it opens", from: "cog", shows: "First master — 3 skills", run: (t) => cogCell(t, "Games and strategy", "Endgame").pick() },
+  { name: "cog-legend", title: "The cognitive map, the legend from ?: the five states, the rubric's mark, the goal's marks and the anchor skill", from: "cog", shows: "What the colours and marks mean", run: (t) => t.vals("CognitiveMap").toggleLegend() },
 
   // A lesson of olympiad maths: the explanation and the worked example. Lessons are shut on Home while they are remade.
   { name: "lesson", title: "A lesson, the explanation", from: "home", shows: "Patterns that grow", run: lesson(OLYMPIAD) },

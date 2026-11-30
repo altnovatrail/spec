@@ -336,6 +336,14 @@ export class App {
     return this.instances.filter((i) => i.def.name === name);
   }
 
+  // What renderVals of the first instance of a source gives now: the way a step reaches the buttons of a
+  // component drawn inside an import. A source with no instance is an error, so that a step taps nothing silently.
+  vals(name) {
+    const [inst] = this.find(name);
+    if (!inst) throw new Error(`no ${name} is drawn`);
+    return inst.comp.renderVals();
+  }
+
   schedule(inst) {
     this.queue.add(inst);
     if (this.scheduled) return;

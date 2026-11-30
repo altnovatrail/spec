@@ -1,0 +1,526 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cognitive map</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+/* The cognitive map: one component for every device, laid out by its prop device — the iPad's rules, and .cm-phone below 600 CSS px. */
+.cm{position:relative;display:flex;flex-direction:column;color:#1D1D1F}
+.cm-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.cm-head{display:flex;align-items:flex-end;gap:12px;min-height:60px}
+.cm-titles{flex:1 1 auto;min-width:0}
+.cm-h1{margin:0;font-size:30px;line-height:36px;font-weight:700;letter-spacing:-0.4px}
+.cm-sum{margin:2px 0 0;min-height:20px;display:flex;align-items:center;font-size:14px;line-height:20px;color:#6E6E73}
+.cm-tabs{flex:none;display:flex;gap:2px;padding:3px;border-radius:13px;background:#E3E3E8}
+/* A tab is 38 high in its control of 44: its target reaches the control's edge. */
+.cm-tab{position:relative;height:38px;min-width:112px;padding:0 16px;border-radius:10px;font-size:14px;font-weight:600;color:#1D1D1F}
+.cm-tab::after{content:"";position:absolute;inset:-3px -1px}
+.cm-tab[aria-selected="true"]{background:#FFFFFF;box-shadow:0 1px 3px rgba(0,0,0,0.12)}
+.cm-next{flex:none;height:44px;padding:0 16px;border-radius:22px;background:#0071E3;color:#FFFFFF;font-size:14px;font-weight:600;display:flex;align-items:center;gap:6px}
+.cm-anchor{position:relative;flex:none}
+.cm-q{width:44px;height:44px;border-radius:22px;background:#FFFFFF;box-shadow:0 0 0 1px rgba(0,0,0,0.08);font-size:16px;font-weight:600;color:#3A3A3C}
+.cm-q[aria-expanded="true"]{background:#E8F1FD;color:#0066CC;box-shadow:none}
+.cm-phone .cm-head{flex-wrap:wrap;align-items:flex-start;gap:10px 12px;min-height:0}
+.cm-phone .cm-h1{font-size:26px;line-height:32px;letter-spacing:-0.3px}
+.cm-phone .cm-sum{font-size:13px;line-height:18px;min-height:18px}
+.cm-phone .cm-tabs{order:3;flex:1 1 100%;border-radius:11px}
+.cm-phone .cm-tab{flex:1 1 0;min-width:0;padding:0 8px;border-radius:8px}
+
+.cm-goal{margin-top:10px;min-height:56px;box-sizing:border-box;background:#FFFFFF;border-radius:16px;padding:6px 8px 6px 12px;display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;grid-template-areas:"icon label chips change";align-items:center;gap:8px 12px}
+.cm-goal-icon{grid-area:icon;width:32px;height:32px;border-radius:10px;background:#E8F1FD;color:#0066CC;display:flex;align-items:center;justify-content:center}
+.cm-goal-label{grid-area:label;font-size:14px;font-weight:600}
+.cm-chips{grid-area:chips;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.cm-chip{height:36px;box-sizing:border-box;padding:0 12px 0 4px;border-radius:18px;background:#F2F2F7;display:inline-flex;align-items:center;gap:7px;font-size:14px;white-space:nowrap}
+.cm-chip-k{width:28px;height:28px;border-radius:14px;background:#0071E3;color:#FFFFFF;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.cm-chip-n{font-weight:600}
+.cm-chip-meta{font-size:13px;color:#6E6E73}
+.cm-none{font-size:14px;color:#6E6E73}
+.cm-change{grid-area:change;height:44px;padding:0 16px;border-radius:12px;background:#E8F1FD;color:#0066CC;font-size:14px;font-weight:600}
+.cm-next-row{grid-area:next;box-sizing:border-box;width:100%;min-height:44px;border-top:1px solid #F2F2F7;display:flex;align-items:center;gap:6px;font-size:13px;text-align:left}
+.cm-next-what{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cm-phone .cm-goal{padding:12px;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"icon label change" "chips chips chips" "next next next";gap:10px}
+.cm-phone .cm-goal-icon{width:28px;height:28px;border-radius:9px}
+.cm-phone .cm-goal-label{font-size:15px}
+.cm-phone .cm-chips{gap:6px}
+.cm-phone .cm-chip{height:32px;padding:0 10px 0 4px;border-radius:16px;gap:6px;font-size:13px}
+.cm-phone .cm-chip-k{width:24px;height:24px;border-radius:12px;font-size:12px}
+.cm-phone .cm-chip-meta{font-size:12px}
+.cm-phone .cm-none{font-size:13px}
+.cm-phone .cm-change{padding:0 12px;border-radius:10px}
+
+.cm-areas{margin-top:12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.cm-area{position:relative;background:#FFFFFF;border-radius:18px;padding:14px 16px 16px;display:flex;flex-direction:column;gap:10px}
+.cm-area-head{display:flex;align-items:center;gap:10px;min-height:28px}
+.cm-ini{flex:none;width:28px;height:28px;border-radius:8px;background:#F2F2F7;color:#3A3A3C;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.cm-ini-goal{border-radius:14px;background:#0071E3;color:#FFFFFF}
+.cm-area-name{margin:0;flex:1 1 auto;min-width:0;font-size:16px;font-weight:600}
+.cm-gain{flex:none;height:24px;padding:0 9px;border-radius:12px;background:#E5F6E9;color:#1E6B33;font-size:12px;font-weight:700;display:inline-flex;align-items:center}
+.cm-count{flex:none;font-size:13px;color:#6E6E73}
+.cm-bar{display:flex;height:6px;border-radius:3px;overflow:hidden;background:#F2F2F7;gap:2px}
+.cm-bar>span{flex:0 1 0;min-width:0}
+/* A cell is a target of 44 around its square: 40 on the iPad, 34 on the phone, as the brief draws them. */
+.cm-cells{display:flex;flex-wrap:wrap;gap:4px;margin:-2px}
+.cm-cell{position:relative;flex:none;width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:12px}
+.cm-sq{position:relative;box-sizing:border-box;width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;outline-offset:2px}
+.cm-sq svg{width:18px;height:18px}
+.cm-star{position:absolute;top:-6px;right:-6px;width:18px;height:18px;border-radius:9px;background:#0071E3;box-shadow:0 0 0 2px #FFFFFF;display:flex;align-items:center;justify-content:center}
+.cm-star svg{width:11px;height:11px}
+.cm-diamond{position:absolute;bottom:-4px;left:-4px;width:10px;height:10px;transform:rotate(45deg);background:#1D1D1F;box-shadow:0 0 0 2px #FFFFFF}
+.cm-phone .cm-areas{margin-top:10px;grid-template-columns:minmax(0,1fr);gap:10px}
+.cm-phone .cm-area{border-radius:16px;padding:12px;gap:8px}
+.cm-phone .cm-area-head{gap:8px;min-height:24px}
+.cm-phone .cm-ini{width:24px;height:24px;border-radius:7px;font-size:12px}
+.cm-phone .cm-ini-goal{border-radius:12px}
+.cm-phone .cm-area-name{font-size:15px}
+.cm-phone .cm-gain{height:22px;padding:0 7px;border-radius:11px}
+.cm-phone .cm-count{font-size:12px}
+.cm-phone .cm-bar{height:5px}
+.cm-phone .cm-cells{gap:0;margin:-5px}
+.cm-phone .cm-sq{width:34px;height:34px;border-radius:9px}
+.cm-phone .cm-sq svg{width:15px;height:15px}
+.cm-phone .cm-star{top:-5px;right:-5px;width:16px;height:16px;border-radius:8px}
+.cm-phone .cm-star svg{width:10px;height:10px}
+.cm-phone .cm-diamond{bottom:-3px;left:-3px;width:9px;height:9px}
+.cm-cell>.cm-sk{border-radius:10px}
+.cm-phone .cm-cell>.cm-sk{border-radius:9px}
+
+.cm-key{margin-top:14px;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 22px;font-size:13px;color:#6E6E73}
+.cm-key>span{display:inline-flex;align-items:center;gap:8px}
+.cm-phone .cm-key{gap:8px 16px;font-size:12px}
+
+/* A pop-over hangs from what opens it on the iPad; on the phone it is a sheet from the bottom. */
+.cm-scrim{position:fixed;inset:0;z-index:5;cursor:default}
+.cm-pop{z-index:6;box-sizing:border-box;background:#FFFFFF;display:flex;flex-direction:column;gap:12px;text-align:left}
+.cm-pad .cm-pop{border-radius:18px;padding:18px;box-shadow:0 16px 48px rgba(0,0,0,0.2),0 0 0 1px rgba(0,0,0,0.05);animation:cmPop .2s cubic-bezier(.2,.8,.2,1)}
+.cm-phone .cm-pop{position:fixed;left:0;right:0;bottom:0;max-height:78%;overflow-y:auto;border-radius:28px 28px 0 0;padding:16px 16px 28px;box-shadow:0 -10px 40px rgba(0,0,0,0.16);animation:cmSheet .3s cubic-bezier(.2,.8,.2,1)}
+@keyframes cmPop{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
+@keyframes cmSheet{from{opacity:0;transform:translateY(32px)}to{opacity:1;transform:none}}
+.cm-pop-head{display:flex;align-items:flex-start;gap:8px}
+.cm-pop-words{flex:1 1 auto;min-width:0}
+.cm-pop-where{font-size:12px;color:#6E6E73;font-weight:600}
+.cm-pop-title{margin:2px 0 0;font-size:20px;font-weight:600;line-height:26px}
+.cm-x{flex:none;width:44px;height:44px;margin:-6px -6px 0 0;border-radius:22px;display:flex;align-items:center;justify-content:center;color:#6E6E73}
+.cm-x>span{width:32px;height:32px;border-radius:16px;background:#F2F2F7;display:flex;align-items:center;justify-content:center}
+.cm-tags{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cm-tag{height:28px;box-sizing:border-box;padding:0 10px 0 4px;border-radius:14px;background:#F2F2F7;color:#1D1D1F;display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600}
+.cm-tag-sq{flex:none;width:20px;height:20px;border-radius:6px;box-sizing:border-box;display:flex;align-items:center;justify-content:center}
+.cm-tag-sq svg{width:13px;height:13px}
+.cm-tag-goal{padding:0 10px;background:#0071E3;color:#FFFFFF;gap:5px}
+.cm-tag-goal svg{flex:none}
+.cm-tag-goal svg{width:12px;height:12px}
+.cm-note{margin:0;padding:8px 12px;border-radius:10px;background:#F2F2F7;font-size:13px;line-height:18px;color:#3A3A3C}
+.cm-note-goal{background:#E8F1FD;color:#0A3D7A}
+.cm-sub{display:flex;flex-direction:column;gap:6px}
+.cm-sub-title{font-size:12px;color:#6E6E73;font-weight:600}
+.cm-step{min-height:44px;border-radius:10px;background:#F2F2F7;display:flex;align-items:center;gap:10px;padding:0 10px;text-align:left}
+.cm-step-i{flex:none;width:20px;height:20px;border-radius:10px;background:#0071E3;color:#FFFFFF;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.cm-step-n{flex:1 1 auto;min-width:0;font-size:14px}
+.cm-step-w{flex:none;font-size:12px;color:#6E6E73}
+.cm-sw{flex:none;width:12px;height:12px;border-radius:4px;box-sizing:border-box}
+.cm-links{display:flex;flex-wrap:wrap;gap:0 6px;margin:-6px 0}
+.cm-link{min-height:44px;display:inline-flex;align-items:center}
+.cm-link>span{min-height:32px;padding:0 10px;border-radius:16px;background:#F2F2F7;font-size:13px;display:inline-flex;align-items:center;gap:6px}
+.cm-link .cm-sw{width:10px;height:10px;border-radius:3px}
+.cm-quiet{min-height:44px;display:inline-flex;align-items:center;font-size:13px;color:#6E6E73}
+.cm-go{height:44px;border-radius:12px;background:#0071E3;color:#FFFFFF;font-size:15px;font-weight:600}
+.cm-go:disabled{background:#E5E5EA;color:#636366}
+.cm-phone .cm-go{height:48px;font-size:16px}
+.cm-legend{gap:0}
+.cm-pad .cm-legend{padding:12px 16px}
+.cm-leg-title{margin:0 0 4px;font-size:15px;font-weight:600}
+.cm-leg-row{display:flex;align-items:center;gap:10px;min-height:36px;font-size:14px}
+.cm-leg-sq{flex:none;width:26px;height:26px;border-radius:7px;box-sizing:border-box;display:flex;align-items:center;justify-content:center}
+.cm-leg-sq svg{width:14px;height:14px}
+.cm-leg-line{height:1px;background:#F2F2F7;margin:6px 0}
+
+/* The skeleton: a shape is #ECECEF, a lighter band sweeping across it from right to left. */
+.cm-sk{display:block;flex:none;border-radius:6px;background:linear-gradient(90deg,#ECECEF 0%,#F7F7F9 45%,#ECECEF 90%);background-size:220% 100%;animation:cmSweep 1.5s ease-in-out infinite}
+@keyframes cmSweep{from{background-position:120% 0}to{background-position:-120% 0}}
+@media (prefers-reduced-motion: reduce){.cm-sk,.cm-pop{animation:none}}
+@media (forced-colors: active){.cm-sk{outline:1px solid GrayText}}
+</style>
+</helmet>
+<div class="{{cls}}">
+
+<!-- ============ The head: the title and its line, the tabs, Next and the legend's button ============ -->
+<div class="cm-head">
+  <div class="cm-titles">
+    <h1 class="cm-h1">Cognitive map</h1>
+    <p class="cm-sum">
+      <sc-if value="{{loaded}}" hint-placeholder-val="{{ true }}">{{summary}}</sc-if>
+      <sc-if value="{{loading}}" hint-placeholder-val="{{ false }}"><i class="cm-sk" aria-hidden="true" style="width: {{sk.sum}}; height: 13px"></i></sc-if>
+    </p>
+  </div>
+  <div role="tablist" aria-label="The map's view" class="cm-tabs">
+    <sc-for list="{{tabs}}" as="t" hint-placeholder-count="3">
+      <button role="tab" class="cm-tab" aria-selected="{{t.on}}" aria-disabled="{{t.off}}" onClick="{{t.go}}">{{t.label}}</button>
+    </sc-for>
+  </div>
+  <sc-if value="{{pad}}" hint-placeholder-val="{{ true }}">
+    <button class="cm-next" aria-disabled="true">Next
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button>
+  </sc-if>
+  <span class="cm-anchor">
+    <button class="cm-q tip tip-bl" onClick="{{toggleLegend}}" aria-haspopup="dialog" aria-expanded="{{legendStr}}" aria-label="What the colours and marks mean" data-tip="What the colours and marks mean">?</button>
+    <!-- The legend: the five states and the rubric's mark, then the marks of the goal and the anchor skill. -->
+    <sc-if value="{{legendOn}}" hint-placeholder-val="{{ false }}">
+      <div class="cm-pop cm-legend" role="dialog" aria-label="What the colours and marks mean" style="{{legendPos}}">
+        <div class="cm-pop-head">
+          <h2 class="cm-leg-title cm-pop-words">What the colours and marks mean</h2>
+          <sc-if value="{{phone}}" hint-placeholder-val="{{ false }}"><button class="cm-x" onClick="{{closePop}}" aria-label="Close"><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></span></button></sc-if>
+        </div>
+        <sc-for list="{{legend}}" as="l" hint-placeholder-count="6">
+          <div class="cm-leg-row">
+            <span class="cm-leg-sq" aria-hidden="true" style="background: {{l.bg}}; color: {{l.fg}}; border: {{l.bd}}"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="{{l.sw}}" stroke-linecap="round" stroke-linejoin="round"><path d="{{l.d}}"></path><path d="{{l.fd}}" fill="currentColor" stroke="none"></path></svg></span>{{l.w}}
+          </div>
+        </sc-for>
+        <div class="cm-leg-line"></div>
+        <div class="cm-leg-row"><span class="cm-leg-sq" aria-hidden="true" style="border-radius: 13px; background: #0071E3; color: #FFFFFF; font-size: 13px; font-weight: 700">1</span>An area in the goal, and its place</div>
+        <div class="cm-leg-row"><span class="cm-leg-sq" aria-hidden="true"><svg viewBox="0 0 24 24" fill="#0071E3" style="width: 18px; height: 18px"><path d="{{star}}"></path></svg></span>A skill in the goal</div>
+        <div class="cm-leg-row"><span class="cm-leg-sq" aria-hidden="true"><span style="width: 16px; height: 16px; border-radius: 5px; background: #E5E5EA; box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 4px #0071E3"></span></span>To master on the way to the goal</div>
+        <div class="cm-leg-row"><span class="cm-leg-sq" aria-hidden="true"><span style="width: 10px; height: 10px; transform: rotate(45deg); background: #1D1D1F"></span></span>An anchor skill, shared by subjects</div>
+        <div class="cm-leg-row"><span class="cm-leg-sq" aria-hidden="true" style="width: 30px; gap: 2px; justify-content: flex-start"><span style="width: 7px; height: 7px; border-radius: 3px; background: #C7C7CC"></span><span style="width: 7px; height: 7px; border-radius: 3px; background: #C7C7CC"></span><span style="width: 7px; height: 7px; border-radius: 3px; background: #C7C7CC; margin-left: 4px"></span></span>A gap — the next tier: the skills after it build on those before</div>
+      </div>
+    </sc-if>
+  </span>
+</div>
+
+<!-- ============ The goal for the tutor: its items as numbered chips and Change; on the phone a card, with the next task ============ -->
+<section class="cm-goal" aria-label="Goal for the tutor">
+  <span class="cm-goal-icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="8.5"></circle><circle cx="12" cy="12" r="4.5"></circle><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"></circle></svg></span>
+  <span class="cm-goal-label">Goal for the tutor</span>
+  <div class="cm-chips">
+    <sc-if value="{{loaded}}" hint-placeholder-val="{{ true }}">
+      <sc-for list="{{goalChips}}" as="g" hint-placeholder-count="2">
+        <span class="cm-chip">
+          <span class="cm-chip-k">{{g.k}}</span>
+          <sc-if value="{{g.isSkill}}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="#0071E3" aria-hidden="true"><path d="{{star}}"></path></svg></sc-if>
+          <span class="cm-chip-n">{{g.n}}</span>
+          <span class="cm-chip-meta">{{g.meta}}</span>
+        </span>
+      </sc-for>
+      <sc-if value="{{noGoal}}" hint-placeholder-val="{{ false }}"><span class="cm-none">No goal — the tutor leads every subject evenly.</span></sc-if>
+    </sc-if>
+    <sc-if value="{{loading}}" hint-placeholder-val="{{ false }}">
+      <sc-for list="{{sk.two}}" as="x" hint-placeholder-count="2"><i class="cm-sk" aria-hidden="true" style="width: {{x.chip}}; height: {{sk.chipH}}; border-radius: 18px"></i></sc-for>
+    </sc-if>
+  </div>
+  <button class="cm-change" aria-disabled="true">{{editText}}</button>
+  <sc-if value="{{phone}}" hint-placeholder-val="{{ false }}">
+    <button class="cm-next-row" aria-disabled="true">
+      <span style="flex: none; color: #6E6E73">Next:</span>
+      <sc-if value="{{loaded}}" hint-placeholder-val="{{ true }}"><span class="cm-next-what"><span style="font-weight: 600">{{first.n}}</span><span style="font-size: 12px; font-weight: 600; color: {{first.wc}}"> · {{first.why}}</span></span></sc-if>
+      <sc-if value="{{loading}}" hint-placeholder-val="{{ false }}"><span class="cm-next-what"><i class="cm-sk" aria-hidden="true" style="width: 60%; height: 13px"></i></span></sc-if>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8E8E93" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M9 6l6 6-6 6"></path></svg>
+    </button>
+  </sc-if>
+</section>
+
+<!-- ============ Skills: the areas, each its skills as cells by depth, and a skill's pop-over ============ -->
+<sc-if value="{{loaded}}" hint-placeholder-val="{{ true }}">
+<div class="cm-areas">
+  <sc-for list="{{areas}}" as="a" hint-placeholder-count="6">
+    <section class="cm-area" aria-label="{{a.name}}" style="box-shadow: {{a.ring}}">
+      <div class="cm-area-head">
+        <sc-if value="{{a.isGoal}}" hint-placeholder-val="{{ false }}"><span class="cm-ini cm-ini-goal" role="img" aria-label="{{a.goalLabel}}">{{a.goalK}}</span></sc-if>
+        <sc-if value="{{a.notGoal}}" hint-placeholder-val="{{ true }}"><span class="cm-ini" aria-hidden="true">{{a.ini}}</span></sc-if>
+        <h2 class="cm-area-name">{{a.name}}</h2>
+        <sc-if value="{{a.hasGain}}" hint-placeholder-val="{{ false }}"><span class="cm-gain">{{a.gain}}</span></sc-if>
+        <span class="cm-count">{{a.count}}</span>
+      </div>
+      <div class="cm-bar" aria-hidden="true">
+        <sc-for list="{{a.bar}}" as="b" hint-placeholder-count="4"><span style="flex-grow: {{b.n}}; background: {{b.bg}}"></span></sc-for>
+      </div>
+      <div class="cm-cells">
+        <sc-for list="{{a.cells}}" as="c" hint-placeholder-count="12">
+          <button class="cm-cell" onClick="{{c.pick}}" aria-label="{{c.label}}" aria-haspopup="dialog" aria-expanded="{{c.open}}" style="margin-left: {{c.ml}}">
+            <span class="cm-sq" style="background: {{c.bg}}; color: {{c.fg}}; border: {{c.bd}}; outline: {{c.ol}}; box-shadow: {{c.sh}}">
+              <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="{{c.sw}}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{c.d}}"></path><path d="{{c.fd}}" fill="currentColor" stroke="none"></path></svg>
+              <sc-if value="{{c.goal}}" hint-placeholder-val="{{ false }}"><span class="cm-star" aria-hidden="true"><svg viewBox="0 0 24 24" fill="#FFFFFF"><path d="{{star}}"></path></svg></span></sc-if>
+              <sc-if value="{{c.anchor}}" hint-placeholder-val="{{ false }}"><span class="cm-diamond" aria-hidden="true"></span></sc-if>
+            </span>
+          </button>
+        </sc-for>
+      </div>
+      <!-- A skill's pop-over: over the other column on the iPad, its top at the card's, or its bottom on the last row; a sheet on the phone. -->
+      <sc-if value="{{a.hasPop}}" hint-placeholder-val="{{ false }}">
+        <div class="cm-pop" role="dialog" aria-label="{{s.n}}" style="{{s.pos}}">
+          <div class="cm-pop-head">
+            <div class="cm-pop-words">
+              <div class="cm-pop-where">{{s.area}} · {{s.mods}}</div>
+              <h3 class="cm-pop-title">{{s.n}}</h3>
+            </div>
+            <button class="cm-x tip tip-bl" onClick="{{closePop}}" aria-label="Close" data-tip="Close"><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></span></button>
+          </div>
+          <div class="cm-tags">
+            <span class="cm-tag"><span class="cm-tag-sq" aria-hidden="true" style="background: {{s.bg}}; color: {{s.fg}}; border: {{s.bd}}"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="{{s.sw}}" stroke-linecap="round" stroke-linejoin="round"><path d="{{s.d}}"></path><path d="{{s.fd}}" fill="currentColor" stroke="none"></path></svg></span>{{s.w}}</span>
+            <sc-if value="{{s.isGoal}}" hint-placeholder-val="{{ false }}"><span class="cm-tag cm-tag-goal"><svg viewBox="0 0 24 24" fill="#FFFFFF" aria-hidden="true"><path d="{{star}}"></path></svg>{{s.goalTag}}</span></sc-if>
+          </div>
+          <sc-if value="{{s.anchor}}" hint-placeholder-val="{{ false }}"><p class="cm-note">An anchor skill: several subjects teach it. Mastered in one, it counts in all.</p></sc-if>
+          <sc-if value="{{s.inArea}}" hint-placeholder-val="{{ false }}"><p class="cm-note cm-note-goal">{{s.areaNote}}</p></sc-if>
+          <sc-if value="{{s.hasPath}}" hint-placeholder-val="{{ false }}">
+            <div class="cm-sub">
+              <div class="cm-sub-title">{{s.pathTitle}}</div>
+              <sc-for list="{{s.path}}" as="p" hint-placeholder-count="3">
+                <button class="cm-step" onClick="{{p.pick}}">
+                  <span class="cm-step-i">{{p.i}}</span>
+                  <span class="cm-step-n">{{p.n}}</span>
+                  <span class="cm-sw" aria-hidden="true" style="background: {{p.bg}}; border: {{p.bd}}"></span>
+                  <span class="cm-step-w">{{p.w}}</span>
+                </button>
+              </sc-for>
+            </div>
+          </sc-if>
+          <sc-if value="{{s.noPath}}" hint-placeholder-val="{{ true }}">
+            <div class="cm-sub">
+              <div class="cm-sub-title">Builds on</div>
+              <div class="cm-links">
+                <sc-for list="{{s.pre}}" as="p" hint-placeholder-count="2"><button class="cm-link" onClick="{{p.pick}}"><span><span class="cm-sw" aria-hidden="true" style="background: {{p.bg}}; border: {{p.bd}}"></span>{{p.n}}</span></button></sc-for>
+                <sc-if value="{{s.noPre}}" hint-placeholder-val="{{ false }}"><span class="cm-quiet">Nothing — a place to start</span></sc-if>
+              </div>
+            </div>
+          </sc-if>
+          <div class="cm-sub">
+            <div class="cm-sub-title">Opens</div>
+            <div class="cm-links">
+              <sc-for list="{{s.post}}" as="p" hint-placeholder-count="2"><button class="cm-link" onClick="{{p.pick}}"><span><span class="cm-sw" aria-hidden="true" style="background: {{p.bg}}; border: {{p.bd}}"></span>{{p.n}}</span></button></sc-for>
+              <sc-if value="{{s.noPost}}" hint-placeholder-val="{{ false }}"><span class="cm-quiet">The top of its area</span></sc-if>
+            </div>
+          </div>
+          <button class="cm-go" disabled="{{s.locked}}">{{s.goText}}</button>
+        </div>
+      </sc-if>
+    </section>
+  </sc-for>
+</div>
+</sc-if>
+
+<!-- ============ While the map is read: the areas' cards, their shapes where and as large as what the load brings ============ -->
+<sc-if value="{{loading}}" hint-placeholder-val="{{ false }}">
+<div class="cm-areas" aria-busy="true">
+  <span class="cm-hidden" role="status">Loading the cognitive map</span>
+  <sc-for list="{{sk.areas}}" as="x" hint-placeholder-count="6">
+    <section class="cm-area" aria-hidden="true">
+      <div class="cm-area-head">
+        <i class="cm-sk" style="width: {{sk.ini}}; height: {{sk.ini}}; border-radius: 8px"></i>
+        <span style="flex: 1 1 auto; min-width: 0"><i class="cm-sk" style="width: {{x.name}}; height: 15px"></i></span>
+        <i class="cm-sk" style="width: 96px; height: 12px"></i>
+      </div>
+      <i class="cm-sk" style="width: 100%; height: {{sk.bar}}; border-radius: 3px"></i>
+      <div class="cm-cells">
+        <sc-for list="{{x.cells}}" as="y" hint-placeholder-count="12"><span class="cm-cell" style="margin-left: {{y.ml}}"><i class="cm-sk cm-sq"></i></span></sc-for>
+      </div>
+    </section>
+  </sc-for>
+</div>
+</sc-if>
+
+<!-- ============ The key under the map: the marks of the cells, without words beside each cell ============ -->
+<div class="cm-key" role="group" aria-label="Key">
+  <span><span aria-hidden="true" style="width: 18px; height: 18px; border-radius: 5px; background: #30A14E; color: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6.3l2 2 4-4.6"></path></svg></span>a skill</span>
+  <span><span aria-hidden="true" style="display: inline-flex; gap: 3px"><span style="width: 12px; height: 12px; border-radius: 3px; background: #C7C7CC"></span><span style="width: 12px; height: 12px; border-radius: 3px; background: #C7C7CC"></span><span style="width: 12px; height: 12px; border-radius: 3px; background: #C7C7CC; margin-left: 6px"></span></span>a gap — the next tier</span>
+  <span><span aria-hidden="true" style="width: 18px; height: 18px; border-radius: 9px; background: #0071E3; color: #FFFFFF; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center">1</span>an area in the goal</span>
+  <span><span aria-hidden="true" style="position: relative; width: 18px; height: 18px; border-radius: 5px; background: #E5E5EA"><span style="position: absolute; top: -5px; right: -5px; width: 12px; height: 12px; border-radius: 6px; background: #0071E3; box-shadow: 0 0 0 1.5px #F2F2F7; display: flex; align-items: center; justify-content: center"><svg width="8" height="8" viewBox="0 0 24 24" fill="#FFFFFF"><path d="{{star}}"></path></svg></span></span>a skill in the goal</span>
+  <span><span aria-hidden="true" style="width: 16px; height: 16px; margin: 0 1px; border-radius: 4px; background: #E5E5EA; box-shadow: 0 0 0 2px #F2F2F7, 0 0 0 3.5px #0071E3"></span>the path to the goal</span>
+  <span><span aria-hidden="true" style="width: 10px; height: 10px; margin: 0 4px; transform: rotate(45deg); background: #1D1D1F"></span>an anchor skill</span>
+</div>
+
+<sc-if value="{{anyPop}}" hint-placeholder-val="{{ false }}">
+  <button class="cm-scrim" onClick="{{closePop}}" aria-label="Close" tabindex="-1" style="background: {{scrim}}"></button>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"device":{"editor":"enum","options":["ipad","phone","desktop"],"default":"ipad"},"loading":{"editor":"boolean","default":false},"$preview":{"width":1114,"height":760}}'>
+// The cognitive map of draft/cognitive-map/, the author's brief, in the interface mockup's runtime: its data are the brief's,
+// synthetic — six areas fed by five modules that are not Home's —, its words in English.
+// Each area: its name, its short name, its initial, and its skills as name:state:modules[:A for an anchor skill]:prerequisites.
+const RAW = [
+  ['Logic and reasoning', 'Logic', 'L', 'Ordering:M:om|Patterns:M:om|Odd one out:M:om|Grouping:R:om|If — then:M:om::Ordering;Grouping|Euler circles:O:om::Grouping|Truth and lies:P:om::Odd one out;If — then|Trying every case:O:om ch::If — then;Patterns|Working backwards:O:om::If — then|Parity:L:om::Truth and lies;Even and odd|Invariants:L:om::Parity|Weighings:L:om::Trying every case;Division with remainder|Pigeonhole principle:L:om::Trying every case;Division with remainder'],
+  ['Numbers and counting', 'Numbers', 'N', 'Counting to 1000:M:om|Place value:M:om::Counting to 1000|Addition:M:om::Counting to 1000|Even and odd:M:om::Counting to 1000|Subtraction:M:om::Addition|Times tables:R:om:A:Addition|Rounding:O:om::Place value|Mental arithmetic:R:om::Addition|Division:P:om::Times tables|Two-step problems:P:om::Subtraction;Times tables|Parts of a whole:O:om::Times tables|Fractions:O:om:A:Times tables;Place value|Negative numbers:L:om::Subtraction;Rounding|Division with remainder:P:om:A:Division|Order of operations:L:om::Two-step problems|Divisors:L:om::Division with remainder'],
+  ['Space and shapes', 'Space', 'S', 'Shapes:M:om art|Symmetry:M:om art::Shapes|Grids and coordinates:P:om ch::Shapes|Mirror images:R:art::Symmetry|Perimeter:P:om::Shapes;Addition|Angles:L:om::Grids and coordinates|Area of a shape:O:om::Times tables;Shapes|Cube nets:L:om::Area of a shape|Scale:L:art::Times tables;Proportions;Fractions'],
+  ['Words and languages', 'Words', 'W', 'Full sentences:M:ess:A|New words:M:es|Main idea:M:ess::Full sentences|Questions in Spanish:P:es::New words|Listening:O:es::New words|Describing a picture:O:es::New words;Full sentences|Spelling:R:ess::Main idea|Linking words:P:ess::Main idea|Beginning, middle, end:C:ess::Main idea|Ser and estar:L:es::Questions in Spanish|Opinion essay:C:ess::Linking words|Past tense:L:es::Ser and estar'],
+  ['Games and strategy', 'Games', 'G', 'One move ahead:M:ch|Routes:M:ch om|Captures:P:ch::One move ahead|Forks:P:ch::One move ahead|Two moves ahead:O:ch::One move ahead;Routes|The game of Nim:O:om::Even and odd|Exchanges:L:ch::Captures|Pins:L:ch::Forks|Endgame:L:ch::Exchanges;Two moves ahead'],
+  ['Creativity', 'Creativity', 'C', 'Mixing colours:P:art|Shapes into objects:M:art::Shapes|Proportions:M:art::Shapes|Vivid details:C:ess::Main idea|Light and shade:O:art::Shapes into objects|Hatching:O:art::Shapes into objects|Perspective:L:art::Light and shade;Fractions']
+];
+const MODS = { om: 'Olympiad maths', ch: 'Chess', es: 'Spanish A1', ess: 'Short essays', art: 'Drawing' };
+// The week, of twelve, in which each skill was mastered; the history's own data.
+const MASTERED_IN = { 'Counting to 1000': 1, 'Shapes': 1, 'Full sentences': 1, 'New words': 2, 'One move ahead': 2, 'Addition': 2, 'Place value': 3, 'Ordering': 3, 'Symmetry': 3,
+  'Even and odd': 4, 'Main idea': 4, 'Routes': 4, 'Subtraction': 5, 'Spelling': 5, 'Times tables': 6, 'Shapes into objects': 6, 'Mental arithmetic': 7, 'Mirror images': 7,
+  'Odd one out': 8, 'Grouping': 9, 'Proportions': 9, 'Patterns': 10, 'If — then': 12 };
+// The states' words are the skill map's shared words; mastered is the bar's replacement, so that its white tick holds 3:1.
+const ST = {
+  M: { w: 'Mastered', bg: '#30A14E', fg: '#FFFFFF', bd: 'none' },
+  R: { w: 'Time to review', bg: '#FF9F0A', fg: '#3D2400', bd: 'none' },
+  P: { w: 'In progress', bg: '#0A84FF', fg: '#FFFFFF', bd: 'none' },
+  O: { w: 'Ready to start', bg: '#B9D7FF', fg: '#0A4FA8', bd: 'none' },
+  L: { w: 'Locked', bg: '#E5E5EA', fg: '#636366', bd: 'none' },
+  C: { w: 'Feedback by criteria', bg: '#F7F0FC', fg: '#7A2EA8', bd: '1.5px solid #7A2EA8' }
+};
+// Each state's icon in a 12 × 12 box: its stroke, the part filled, and the stroke's width.
+const LOCK = 'M4 5.6h4a1 1 0 0 1 1 1v2.4a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6.6a1 1 0 0 1 1-1z';
+const ICON = {
+  M: { d: 'M3 6.3l2 2 4-4.6', fd: 'M0 0', sw: 1.6 },
+  R: { d: 'M9.6 6.2A3.6 3.6 0 1 1 8.4 3.3M8.8 1.6v2.1H6.7', fd: 'M0 0', sw: 1.5 },
+  P: { d: 'M9.6 6a3.6 3.6 0 1 1-7.2 0a3.6 3.6 0 1 1 7.2 0', fd: 'M6 2.4a3.6 3.6 0 0 1 0 7.2z', sw: 1.4 },
+  O: { d: LOCK + 'M4.5 5.6V4.1a1.5 1.5 0 0 1 2.9-.6', fd: 'M0 0', sw: 1.3 },
+  L: { d: LOCK + 'M4.5 5.6V4.1a1.5 1.5 0 0 1 3 0v1.5', fd: 'M0 0', sw: 1.3 },
+  C: { d: 'M2.4 2.8h7.2v5H5.4L3.4 9.4V7.8h-1z', fd: 'M0 0', sw: 1.3 }
+};
+// The bar under an area's name: the replacements of the README's contrast table.
+const BAR = { M: '#30A14E', R: '#C77700', P: '#0A84FF', O: '#3D8BE0' };
+const STAR = 'm12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z';
+const TONE = { goal: '#0066CC', rev: '#8A4B00', usual: '#6E6E73' };
+const plural = (n, one, many) => n + ' ' + (n === 1 ? one : many);
+
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    // The goal of the brief: the area Logic first, the skill Perspective second.
+    this.state = { tab: 'skills', sel: null, pop: null, goals: ['a:0', 's:Perspective'] };
+  }
+
+  data() {
+    if (this._d) return this._d;
+    let gi = 0;
+    const D = RAW.map(([name, short, ini, list], ai) => ({ name, short, ini, ai, sk: list.split('|').map((t) => {
+      const [n, st, mods, anchor, pre] = t.split(':');
+      return { n, st, mods: mods.split(' '), anchor: anchor === 'A', preN: pre ? pre.split(';') : [], ai, gi: gi++, post: [] };
+    }) }));
+    const all = D.flatMap((a) => a.sk), by = {};
+    all.forEach((k) => { by[k.n] = k; });
+    all.forEach((k) => { k.pre = k.preN.map((n) => by[n]).filter(Boolean); k.pre.forEach((p) => p.post.push(k)); });
+    const depth = (k) => k.d || (k.d = 1 + Math.max(0, ...k.pre.map(depth)));
+    all.forEach(depth);
+    all.forEach((k) => { if (this.known(k)) k.mw = MASTERED_IN[k.n] || 1; });
+    D.forEach((a) => { a.cells = a.sk.slice().sort((x, y) => x.d - y.d || x.gi - y.gi); });
+    this._all = all; this._by = by; this._d = D;
+    return D;
+  }
+  find(n) { this.data(); return this._by[n] || null; }
+  known(k) { return k.st === 'M' || k.st === 'R'; }
+  avail(k) { return k.st === 'P' || k.st === 'O' || k.st === 'C'; }
+  // A skill's unmastered ancestors and the skill itself, by depth: the path to it.
+  path(t) {
+    const seen = new Set(), out = [];
+    const walk = (k) => { if (seen.has(k)) return; seen.add(k); if (this.known(k)) return; k.pre.forEach(walk); out.push(k); };
+    walk(t);
+    return out.sort((a, b) => a.d - b.d || a.gi - b.gi);
+  }
+  goalInfo(g, i) {
+    const D = this.data();
+    if (g[0] === 'a') {
+      const A = D[+g.slice(2)], m = A.sk.filter((k) => this.known(k)).length, n = A.sk.filter((k) => k.st !== 'C').length;
+      return { k: String(i + 1), n: A.name, short: A.short, isArea: true, isSkill: false, ai: A.ai, meta: m + ' of ' + n };
+    }
+    const t = this.find(g.slice(2)), steps = this.path(t).length;
+    return { k: String(i + 1), n: t.n, short: t.n, isArea: false, isSkill: true, ai: t.ai, t, meta: steps ? plural(steps, 'step', 'steps') : 'mastered' };
+  }
+  // The tutor's next five under a goal: its items take turns, [1], [1, 2] or [1, 2, 1, 3]; an area gives its reachable skills,
+  // those in progress first, then by depth; a skill its path; when the goal's lists run out, what is due for review and the rest.
+  queue(goals) {
+    const D = this.data(), all = this._all;
+    const byDepth = (a, b) => a.d - b.d || a.gi - b.gi, begunFirst = (a, b) => (a.st === 'P' ? 0 : 1) - (b.st === 'P' ? 0 : 1) || byDepth(a, b);
+    const lists = goals.map((g, i) => {
+      if (g[0] === 'a') { const A = D[+g.slice(2)]; return A.sk.filter((k) => this.avail(k)).sort(begunFirst).map((k) => ({ k, why: 'Goal ' + (i + 1) + ' · ' + A.short, tone: 'goal' })); }
+      const t = this.find(g.slice(2)), p = this.path(t);
+      return p.filter((k) => this.avail(k)).map((k) => ({ k, why: k === t ? '★ Goal ' + (i + 1) : '★ ' + t.n + ' · step ' + (p.indexOf(k) + 1) + ' of ' + p.length, tone: 'goal' }));
+    });
+    const rest = all.filter((k) => k.st === 'R').sort((a, b) => a.mw - b.mw).map((k) => ({ k, why: 'Due for review', tone: 'rev' }))
+      .concat(all.filter((k) => this.avail(k)).sort(begunFirst).map((k) => ({ k, why: goals.length ? 'Outside the goal' : 'Suggested by the tutor', tone: 'usual' })));
+    const turns = goals.length === 3 ? [0, 1, 0, 2] : goals.map((_, i) => i);
+    const used = new Set(), out = [];
+    const take = (l) => { while (l.length) { const it = l.shift(); if (!used.has(it.k)) { used.add(it.k); return it; } } return null; };
+    for (let took = true; out.length < 5 && took;) {
+      took = false;
+      for (const i of turns) {
+        const it = out.length < 5 ? take(lists[i]) : null;
+        if (it) { out.push(it); took = true; }
+      }
+    }
+    while (out.length < 5) { const it = take(rest); if (!it) break; out.push(it); }
+    return out;
+  }
+
+  renderVals() {
+    const D = this.data(), S = this.state, all = this._all, PH = this.props.device === 'phone', loading = this.props.loading === true || this.props.loading === 'true';
+    const known = (k) => this.known(k), look = (st) => ({ ...ST[st], ...ICON[st] });
+    const goals = S.goals, gInfo = goals.map((g, i) => this.goalInfo(g, i));
+    const gAreaK = {}, gSkillK = {};
+    gInfo.forEach((g) => { if (g.isArea) gAreaK[g.ai] = g.k; else gSkillK[g.n] = g.k; });
+    const sel = !loading && S.sel ? this.find(S.sel) : null;
+    // The rings: the path to the skill chosen, or with none chosen the paths to the goal's skills.
+    const ring = new Set();
+    if (sel) this.path(sel).forEach((k) => { if (k !== sel) ring.add(k); });
+    else gInfo.forEach((g) => { if (g.isSkill) this.path(g.t).forEach((k) => { if (k !== g.t) ring.add(k); }); });
+    const pick = (k) => () => loading || this.setState({ sel: k.n, pop: null });
+    const graded = all.filter((k) => k.st !== 'C').length, mastered = all.filter(known).length;
+    const review = all.filter((k) => k.st === 'R').length, month = all.filter((k) => k.mw && k.mw >= 9).length;
+
+    let s = {};
+    if (sel) {
+      const A = D[sel.ai], before = this.path(sel).filter((k) => k !== sel), locked = sel.st === 'L', gs = gSkillK[sel.n], ga = gAreaK[sel.ai];
+      const chip = (k) => ({ n: k.n, bg: ST[k.st].bg, bd: ST[k.st].bd, pick: pick(k) });
+      const row = Math.floor(sel.ai / 2), last = row === Math.floor((D.length - 1) / 2);
+      s = { ...look(sel.st), n: sel.n, area: A.name, mods: sel.mods.map((c) => MODS[c]).join(' · '), anchor: sel.anchor,
+        isGoal: !!gs, goalTag: gs ? 'Goal ' + gs : '',
+        inArea: !!ga, areaNote: ga ? 'Part of goal ' + ga + ': the area “' + A.name + '”.' : '',
+        hasPath: before.length > 0, noPath: before.length === 0,
+        pathTitle: 'First master — ' + plural(before.length, 'skill', 'skills'),
+        path: before.map((k, i) => ({ i: String(i + 1), n: k.n, w: ST[k.st].w, bg: ST[k.st].bg, bd: ST[k.st].bd, pick: pick(k) })),
+        pre: sel.pre.map(chip), noPre: !sel.pre.length, post: sel.post.map(chip), noPost: !sel.post.length,
+        locked, goText: sel.st === 'R' ? 'Review' : sel.st === 'C' ? 'Write' : locked ? 'Locked for now' : known(sel) ? 'Practise more' : 'Practise',
+        // On the iPad it covers the other column, its top at the card's top, on the last row its bottom at the card's bottom.
+        pos: PH ? '' : 'position: absolute; width: 372px; ' + (sel.ai % 2 === 0 ? 'right: calc(-100% - 12px); transform-origin: top left' : 'left: calc(-100% - 12px); transform-origin: top right') + '; ' + (last ? 'bottom: 0' : 'top: 0') };
+    }
+
+    const areas = D.map((A) => {
+      const n = A.sk.length, m = A.sk.filter(known).length, g = A.sk.filter((k) => k.st !== 'C').length, c = n - g;
+      const gain = A.sk.filter((k) => k.mw && k.mw >= 9).length, gk = gAreaK[A.ai];
+      return {
+        name: A.name, ini: A.ini, isGoal: !!gk, notGoal: !gk, goalK: gk || '', goalLabel: gk ? 'Goal ' + gk : '',
+        ring: gk ? '0 0 0 2px #0071E3' : 'none',
+        count: m + ' of ' + g + ' mastered' + (c ? ' · ' + c + ' by criteria' : ''),
+        hasGain: gain > 0, gain: '+' + gain + ' this month',
+        bar: ['M', 'R', 'P', 'O', ''].map((x) => ({ n: x ? A.sk.filter((k) => k.st === x).length : A.sk.filter((k) => !BAR[k.st]).length, bg: BAR[x] || 'transparent' })).filter((b) => b.n > 0),
+        hasPop: !!sel && sel.ai === A.ai,
+        cells: A.cells.map((k, j) => {
+          const isSel = sel === k, onPath = ring.has(k), gs = gSkillK[k.n];
+          return { ...look(k.st), name: k.n, pick: pick(k), open: String(isSel),
+            label: k.n + ' — ' + ST[k.st].w + (gs ? ', goal ' + gs : '') + (onPath ? (sel ? ', needed for “' + sel.n + '”' : ', on the path to the goal') : ''),
+            ml: j > 0 && A.cells[j - 1].d !== k.d ? '10px' : '0',
+            ol: isSel ? '3px solid #1D1D1F' : 'none', sh: onPath ? '0 0 0 2px #FFFFFF, 0 0 0 4px #0071E3' : 'none',
+            goal: !!gs, anchor: k.anchor };
+        })
+      };
+    });
+
+    const first = this.queue(goals)[0];
+    const legendOn = !loading && S.pop === 'legend';
+    const tab = (id, label) => ({ label, on: String(S.tab === id), off: id !== 'skills' || undefined, go: id === 'skills' ? () => this.setState({ tab: id, sel: null, pop: null }) : undefined });
+    return {
+      cls: 'cm ' + (PH ? 'cm-phone' : 'cm-pad'), pad: !PH, phone: PH, loading, loaded: !loading, star: STAR,
+      summary: mastered + ' of ' + graded + ' mastered · +' + month + ' this month · ' + review + ' due for review',
+      // The tabs Progress and Portrait stand in their places, shut: the map draws Skills alone.
+      tabs: [tab('skills', 'Skills'), tab('progress', 'Progress'), tab('portrait', 'Portrait')],
+      goalChips: gInfo.map((g) => ({ k: g.k, n: g.n, meta: g.meta, isSkill: g.isSkill })), noGoal: !goals.length, editText: goals.length ? 'Change' : 'Set a goal',
+      first: first ? { n: first.k.n, why: first.why, wc: TONE[first.tone] } : { n: '', why: '', wc: TONE.usual },
+      areas, s,
+      legendOn, legendStr: String(legendOn), toggleLegend: () => loading || this.setState({ pop: S.pop === 'legend' ? null : 'legend', sel: null }),
+      legendPos: PH ? '' : 'position: absolute; right: 0; top: calc(100% + 8px); width: 300px; transform-origin: top right',
+      legend: ['M', 'R', 'P', 'O', 'L', 'C'].map((c) => look(c)),
+      anyPop: !!sel || legendOn, scrim: PH ? 'rgba(0,0,0,0.22)' : 'transparent', closePop: () => this.setState({ sel: null, pop: null }),
+      // The shapes while the map is read: as large as what they stand for on each device.
+      sk: { sum: PH ? '230px' : '320px', chipH: PH ? '32px' : '36px', ini: PH ? '24px' : '28px', bar: PH ? '5px' : '6px',
+        two: [{ chip: PH ? '128px' : '150px' }, { chip: PH ? '104px' : '128px' }],
+        areas: D.map((A, i) => ({ name: ['46%', '58%', '40%', '52%', '44%', '34%'][i % 6], cells: A.cells.map((k, j) => ({ ml: j > 0 && A.cells[j - 1].d !== k.d ? '10px' : '0' })) })) }
+    };
+  }
+}
+</script>
+</body>
+</html>
