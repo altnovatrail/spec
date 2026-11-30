@@ -1,0 +1,717 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Когнитивная карта — навыки, прогресс и цель</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width:1194px;height:834px;position:relative;overflow:hidden;background:#F2F2F7;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',Roboto,system-ui,sans-serif;color:#1D1D1F;">
+
+  <header style="height:64px;box-sizing:border-box;padding:12px 32px;display:flex;align-items:center;gap:18px;">
+    <div style="display:flex;align-items:center;gap:8px;font-weight:600;font-size:17px;">
+      <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="12" fill="#1D1D1F"></circle><path d="M6.5 17.5c3-1 4.2-6.2 6.5-6.2s2.8 3 6.4-2.2" stroke="#FFFFFF" stroke-width="1.8" fill="none" stroke-linecap="round"></path><circle cx="19.4" cy="8.8" r="1.9" fill="#FFFFFF"></circle></svg>
+      NovaTrail
+    </div>
+    <nav aria-label="Разделы" style="display:flex;gap:2px;padding:4px;border-radius:999px;background:rgba(255,255,255,0.72);box-shadow:0 0 0 1px rgba(0,0,0,0.06),0 4px 16px rgba(0,0,0,0.06);">
+      <button style="height:36px;padding:0 14px;border:none;border-radius:999px;background:transparent;color:#3A3A3C;font-family:inherit;font-size:14px;display:flex;align-items:center;gap:6px;cursor:pointer;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V20h-5v-6H9v6H4z"></path></svg>Главная</button>
+      <button style="height:36px;padding:0 14px;border:none;border-radius:999px;background:transparent;color:#3A3A3C;font-family:inherit;font-size:14px;display:flex;align-items:center;gap:6px;cursor:pointer;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5h10.5A3.5 3.5 0 0 1 19 8v11.5H8.5A3.5 3.5 0 0 1 5 16z"></path><path d="M5 16a3.5 3.5 0 0 1 3.5-3.5H19"></path></svg>Предметы</button>
+      <button aria-current="page" style="height:36px;padding:0 14px;border:none;border-radius:999px;background:#FFFFFF;color:#0066CC;font-family:inherit;font-weight:600;font-size:14px;display:flex;align-items:center;gap:6px;box-shadow:0 1px 4px rgba(0,0,0,0.12);cursor:pointer;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="2.6"></circle><circle cx="5" cy="6" r="2"></circle><circle cx="19" cy="6" r="2"></circle><circle cx="6" cy="19" r="2"></circle><circle cx="18.5" cy="18.5" r="2"></circle><path d="M6.6 7.3 10 10.2M17.4 7.3 14 10.2M7.4 17.6l2.8-3.6M17 17l-3-3"></path></svg>Когнитивная карта</button>
+    </nav>
+    <span style="flex:1;"></span>
+    <button aria-label="Профиль: Лиса" style="width:44px;height:44px;border-radius:999px;border:none;background:#FFE3C2;color:#A04100;font-family:inherit;font-weight:700;font-size:16px;cursor:pointer;box-shadow:0 0 0 1px rgba(0,0,0,0.06);">Л</button>
+  </header>
+
+  <section style="height:60px;box-sizing:border-box;padding:0 32px;display:flex;align-items:flex-end;gap:12px;">
+    <div style="flex:1;min-width:0;">
+      <h1 style="margin:0;font-size:30px;line-height:36px;font-weight:700;letter-spacing:-0.4px;">Когнитивная карта</h1>
+      <p style="margin:2px 0 0;font-size:14px;line-height:20px;color:#6E6E73;">{{ summary }}</p>
+    </div>
+    <div role="tablist" aria-label="Вид карты" style="display:flex;gap:2px;padding:3px;border-radius:13px;background:#E3E3E8;">
+      <button role="tab" aria-selected="{{ isSkills }}" onClick="{{ toSkills }}" style="height:38px;min-width:112px;padding:0 16px;border:none;border-radius:10px;background:{{ tabA.bg }};box-shadow:{{ tabA.sh }};color:#1D1D1F;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;">Навыки</button>
+      <button role="tab" aria-selected="{{ isProgress }}" onClick="{{ toProgress }}" style="height:38px;min-width:112px;padding:0 16px;border:none;border-radius:10px;background:{{ tabB.bg }};box-shadow:{{ tabB.sh }};color:#1D1D1F;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;">Прогресс</button>
+      <button role="tab" aria-selected="{{ isPortrait }}" onClick="{{ toPortrait }}" style="height:38px;min-width:112px;padding:0 16px;border:none;border-radius:10px;background:{{ tabC.bg }};box-shadow:{{ tabC.sh }};color:#1D1D1F;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;">Портрет</button>
+    </div>
+    <button onClick="{{ openQueue }}" aria-haspopup="dialog" style="height:44px;padding:0 16px;border-radius:999px;border:none;background:#0071E3;color:#FFFFFF;font-family:inherit;font-size:14px;font-weight:600;display:flex;align-items:center;gap:6px;cursor:pointer;">Дальше
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button>
+    <button onClick="{{ openLegend }}" aria-label="Что значат цвета и знаки" style="width:44px;height:44px;border-radius:999px;border:none;background:#FFFFFF;box-shadow:0 0 0 1px rgba(0,0,0,0.08);font-family:inherit;font-size:16px;font-weight:600;color:#3A3A3C;cursor:pointer;">?</button>
+  </section>
+
+  <section aria-label="Цель для наставника" style="margin:10px 32px 0;height:56px;box-sizing:border-box;background:#FFFFFF;border-radius:16px;padding:0 8px 0 12px;display:flex;align-items:center;gap:12px;">
+    <span aria-hidden="true" style="flex:none;width:32px;height:32px;border-radius:10px;background:#E8F1FD;color:#0066CC;display:flex;align-items:center;justify-content:center;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="8.5"></circle><circle cx="12" cy="12" r="4.5"></circle><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"></circle></svg></span>
+    <span style="flex:none;font-size:14px;font-weight:600;">Цель для наставника</span>
+    <div style="flex:1;min-width:0;display:flex;align-items:center;gap:8px;">
+      <sc-for list="{{ goalChips }}" as="g" hint-placeholder-count="2">
+        <span style="flex:none;height:36px;box-sizing:border-box;padding:0 12px 0 4px;border-radius:18px;background:#F2F2F7;display:inline-flex;align-items:center;gap:7px;font-size:14px;white-space:nowrap;">
+          <span style="width:28px;height:28px;border-radius:14px;background:#0071E3;color:#FFFFFF;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;">{{ g.k }}</span>
+          <sc-if value="{{ g.isSkill }}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="#0071E3" aria-hidden="true"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"></path></svg></sc-if>
+          <span style="font-weight:600;">{{ g.n }}</span>
+          <span style="font-size:13px;color:#6E6E73;">{{ g.meta }}</span>
+        </span>
+      </sc-for>
+      <sc-if value="{{ noGoal }}" hint-placeholder-val="{{ false }}"><span style="font-size:14px;color:#6E6E73;">Цели нет — наставник ведёт все предметы ровно.</span></sc-if>
+    </div>
+    <button onClick="{{ openSheet }}" style="flex:none;height:40px;padding:0 16px;border-radius:12px;border:none;background:#E8F1FD;color:#0066CC;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;">{{ editText }}</button>
+  </section>
+
+  <sc-if value="{{ isSkills }}" hint-placeholder-val="{{ true }}">
+    <div>
+      <main style="margin:12px 32px 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;">
+        <sc-for list="{{ areas }}" as="a" hint-placeholder-count="6">
+          <section aria-label="{{ a.name }}" style="background:#FFFFFF;border-radius:18px;padding:14px 16px 16px;display:flex;flex-direction:column;gap:10px;box-shadow:{{ a.ring }};">
+            <div style="display:flex;align-items:center;gap:10px;">
+              <sc-if value="{{ a.isGoal }}" hint-placeholder-val="{{ false }}"><span role="img" aria-label="{{ a.goalLabel }}" style="flex:none;width:28px;height:28px;border-radius:14px;background:#0071E3;color:#FFFFFF;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;">{{ a.goalK }}</span></sc-if>
+              <sc-if value="{{ a.notGoal }}" hint-placeholder-val="{{ true }}"><span aria-hidden="true" style="flex:none;width:28px;height:28px;border-radius:8px;background:#F2F2F7;color:#3A3A3C;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;">{{ a.ini }}</span></sc-if>
+              <h2 style="margin:0;font-size:16px;font-weight:600;flex:1;min-width:0;">{{ a.name }}</h2>
+              <sc-if value="{{ a.hasGain }}" hint-placeholder-val="{{ false }}"><span style="flex:none;height:24px;padding:0 9px;border-radius:12px;background:#E5F6E9;color:#1E6B33;font-size:12px;font-weight:700;display:inline-flex;align-items:center;">{{ a.gain }}</span></sc-if>
+              <span style="flex:none;font-size:13px;color:#6E6E73;">{{ a.count }}</span>
+            </div>
+            <div aria-hidden="true" style="display:flex;height:6px;border-radius:3px;overflow:hidden;background:#F2F2F7;gap:2px;">
+              <sc-for list="{{ a.bar }}" as="b" hint-placeholder-count="4"><span style="width:{{ b.w }};background:{{ b.bg }};"></span></sc-for>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;">
+              <sc-for list="{{ a.cells }}" as="c" hint-placeholder-count="12">
+                <button onClick="{{ c.pick }}" aria-label="{{ c.label }}" aria-pressed="{{ c.sel }}" style="position:relative;width:40px;height:40px;padding:0;border-radius:10px;border:{{ c.bd }};background:{{ c.bg }};color:{{ c.fg }};display:flex;align-items:center;justify-content:center;cursor:pointer;margin-left:{{ c.ml }};outline:{{ c.ol }};outline-offset:2px;box-shadow:{{ c.sh }};box-sizing:border-box;font-family:inherit;">
+                  <sc-if value="{{ c.isM }}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.3l2 2 4-4.6"></path></svg></sc-if>
+                  <sc-if value="{{ c.isR }}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.6 6.2A3.6 3.6 0 1 1 8.4 3.3"></path><path d="M8.8 1.6v2.1H6.7"></path></svg></sc-if>
+                  <sc-if value="{{ c.isP }}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="6" cy="6" r="3.6"></circle><path d="M6 2.4a3.6 3.6 0 0 1 0 7.2z" fill="currentColor" stroke="none"></path></svg></sc-if>
+                  <sc-if value="{{ c.isO }}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5.6" width="6" height="4.4" rx="1"></rect><path d="M4.5 5.6V4.1a1.5 1.5 0 0 1 2.9-.6"></path></svg></sc-if>
+                  <sc-if value="{{ c.isL }}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5.6" width="6" height="4.4" rx="1"></rect><path d="M4.5 5.6V4.1a1.5 1.5 0 0 1 3 0v1.5"></path></svg></sc-if>
+                  <sc-if value="{{ c.isC }}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" aria-hidden="true"><path d="M2.4 2.8h7.2v5H5.4L3.4 9.4V7.8h-1z"></path></svg></sc-if>
+                  <sc-if value="{{ c.goal }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position:absolute;top:-6px;right:-6px;width:18px;height:18px;border-radius:9px;background:#0071E3;box-shadow:0 0 0 2px #FFFFFF;display:flex;align-items:center;justify-content:center;"><svg width="11" height="11" viewBox="0 0 24 24" fill="#FFFFFF"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"></path></svg></span></sc-if>
+                  <sc-if value="{{ c.anchor }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position:absolute;bottom:-4px;left:-4px;width:10px;height:10px;transform:rotate(45deg);background:#1D1D1F;box-shadow:0 0 0 2px #FFFFFF;"></span></sc-if>
+                </button>
+              </sc-for>
+            </div>
+          </section>
+        </sc-for>
+      </main>
+      <div aria-label="Обозначения" style="margin:14px 32px 0;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 22px;font-size:13px;color:#6E6E73;">
+        <span style="display:inline-flex;align-items:center;gap:8px;"><span aria-hidden="true" style="width:18px;height:18px;border-radius:5px;background:#34C759;color:#FFFFFF;display:flex;align-items:center;justify-content:center;"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6.3l2 2 4-4.6"></path></svg></span>навык</span>
+        <span style="display:inline-flex;align-items:center;gap:8px;"><span aria-hidden="true" style="display:inline-flex;gap:3px;"><span style="width:12px;height:12px;border-radius:3px;background:#C7C7CC;"></span><span style="width:12px;height:12px;border-radius:3px;background:#C7C7CC;"></span><span style="width:12px;height:12px;border-radius:3px;background:#C7C7CC;margin-left:6px;"></span></span>следующая ступень</span>
+        <span style="display:inline-flex;align-items:center;gap:8px;"><span aria-hidden="true" style="width:18px;height:18px;border-radius:9px;background:#0071E3;color:#FFFFFF;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;">1</span>область в цели</span>
+        <span style="display:inline-flex;align-items:center;gap:8px;"><span aria-hidden="true" style="position:relative;width:18px;height:18px;border-radius:5px;background:#E5E5EA;"><span style="position:absolute;top:-5px;right:-5px;width:12px;height:12px;border-radius:6px;background:#0071E3;box-shadow:0 0 0 1.5px #F2F2F7;display:flex;align-items:center;justify-content:center;"><svg width="8" height="8" viewBox="0 0 24 24" fill="#FFFFFF"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"></path></svg></span></span>навык в цели</span>
+        <span style="display:inline-flex;align-items:center;gap:8px;"><span aria-hidden="true" style="width:16px;height:16px;margin:0 1px;border-radius:4px;background:#E5E5EA;box-shadow:0 0 0 2px #F2F2F7,0 0 0 3.5px #0071E3;"></span>путь к цели</span>
+        <span style="display:inline-flex;align-items:center;gap:8px;"><span aria-hidden="true" style="width:10px;height:10px;margin:0 4px;transform:rotate(45deg);background:#1D1D1F;"></span>навык-опора</span>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isProgress }}" hint-placeholder-val="{{ false }}">
+    <div>
+      <section aria-label="Карта на выбранной неделе" style="position:absolute;left:32px;top:202px;width:724px;height:512px;box-sizing:border-box;background:#FFFFFF;border-radius:20px;padding:12px 12px 10px;display:flex;flex-direction:column;gap:4px;">
+        <div style="display:flex;align-items:center;gap:10px;padding:0 6px 6px;">
+          <h2 style="margin:0;font-size:17px;font-weight:600;white-space:nowrap;">{{ weekTitle }}</h2>
+          <span style="flex:none;height:24px;padding:0 10px;border-radius:12px;background:#E5F6E9;color:#1E6B33;font-size:12px;font-weight:700;display:inline-flex;align-items:center;">{{ gainText }}</span>
+          <span style="flex:1;min-width:0;font-size:12px;color:#6E6E73;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ gainNames }}</span>
+        </div>
+        <sc-for list="{{ rows }}" as="r" hint-placeholder-count="6">
+          <button onClick="{{ r.pick }}" aria-pressed="{{ r.on }}" aria-label="{{ r.aria }}" style="width:100%;min-height:72px;box-sizing:border-box;border:none;border-radius:14px;background:{{ r.bg }};padding:6px 8px;display:flex;align-items:center;gap:10px;text-align:left;cursor:pointer;font-family:inherit;">
+            <sc-if value="{{ r.isGoal }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="flex:none;width:26px;height:26px;border-radius:13px;background:#0071E3;color:#FFFFFF;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;">{{ r.goalK }}</span></sc-if>
+            <sc-if value="{{ r.notGoal }}" hint-placeholder-val="{{ true }}"><span aria-hidden="true" style="flex:none;width:26px;height:26px;border-radius:8px;background:#F2F2F7;color:#3A3A3C;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;">{{ r.ini }}</span></sc-if>
+            <span style="flex:none;width:150px;">
+              <span style="display:block;font-size:14px;font-weight:600;line-height:17px;color:#1D1D1F;">{{ r.name }}</span>
+              <span style="display:block;font-size:12px;color:#6E6E73;margin-top:3px;">{{ r.count }}</span>
+            </span>
+            <span style="flex:1;display:flex;flex-wrap:wrap;gap:6px;">
+              <sc-for list="{{ r.cells }}" as="c" hint-placeholder-count="10">
+                <span aria-hidden="true" style="width:22px;height:22px;border-radius:6px;background:{{ c.bg }};color:{{ c.fg }};border:{{ c.bd }};box-sizing:border-box;display:flex;align-items:center;justify-content:center;box-shadow:{{ c.sh }};transition:background-color 300ms ease;">
+                  <sc-if value="{{ c.isM }}" hint-placeholder-val="{{ false }}"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6.3l2 2 4-4.6"></path></svg></sc-if>
+                  <sc-if value="{{ c.isR }}" hint-placeholder-val="{{ false }}"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9.6 6.2A3.6 3.6 0 1 1 8.4 3.3"></path><path d="M8.8 1.6v2.1H6.7"></path></svg></sc-if>
+                  <sc-if value="{{ c.isP }}" hint-placeholder-val="{{ false }}"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="6" cy="6" r="3.6"></circle><path d="M6 2.4a3.6 3.6 0 0 1 0 7.2z" fill="currentColor" stroke="none"></path></svg></sc-if>
+                  <sc-if value="{{ c.isO }}" hint-placeholder-val="{{ false }}"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><rect x="3" y="5.6" width="6" height="4.4" rx="1"></rect><path d="M4.5 5.6V4.1a1.5 1.5 0 0 1 2.9-.6"></path></svg></sc-if>
+                  <sc-if value="{{ c.isL }}" hint-placeholder-val="{{ false }}"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><rect x="3" y="5.6" width="6" height="4.4" rx="1"></rect><path d="M4.5 5.6V4.1a1.5 1.5 0 0 1 3 0v1.5"></path></svg></sc-if>
+                  <sc-if value="{{ c.isC }}" hint-placeholder-val="{{ false }}"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M2.4 2.8h7.2v5H5.4L3.4 9.4V7.8h-1z"></path></svg></sc-if>
+                </span>
+              </sc-for>
+            </span>
+          </button>
+        </sc-for>
+      </section>
+
+      <section aria-label="График освоения" style="position:absolute;left:772px;top:202px;width:390px;height:512px;box-sizing:border-box;background:#FFFFFF;border-radius:20px;padding:16px;">
+        <h2 style="margin:0;font-size:17px;font-weight:600;">Освоено навыков</h2>
+        <div style="display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:6px;font-size:12px;color:#3A3A3C;">
+          <span style="display:flex;align-items:center;gap:6px;"><span aria-hidden="true" style="width:16px;height:3px;border-radius:2px;background:#1D1D1F;"></span>Всего</span>
+          <span style="display:flex;align-items:center;gap:6px;"><span aria-hidden="true" style="width:16px;height:3px;border-radius:2px;background:#0071E3;"></span>{{ areaName }}</span>
+          <span style="display:flex;align-items:center;gap:6px;"><span aria-hidden="true" style="width:16px;height:2px;border-radius:1px;background:rgba(60,60,67,0.3);"></span>другие</span>
+          <span style="display:flex;align-items:center;gap:6px;"><span aria-hidden="true" style="width:0;height:12px;border-left:1.5px dashed #0071E3;"></span>неделя, когда поставлена цель</span>
+        </div>
+        <div style="position:relative;width:358px;height:276px;margin-top:10px;">
+          <sc-for list="{{ grid }}" as="g" hint-placeholder-count="6">
+            <span aria-hidden="true" style="position:absolute;left:28px;top:{{ g.y }};width:326px;height:1px;background:#F2F2F7;"></span>
+            <span aria-hidden="true" style="position:absolute;left:0;top:{{ g.ty }};width:22px;text-align:right;font-size:10px;color:#8E8E93;">{{ g.t }}</span>
+          </sc-for>
+          <sc-for list="{{ xlabels }}" as="x" hint-placeholder-count="4"><span aria-hidden="true" style="position:absolute;left:{{ x.x }};top:258px;transform:translateX(-50%);font-size:10px;color:#8E8E93;white-space:nowrap;">{{ x.t }}</span></sc-for>
+          <sc-for list="{{ marks }}" as="m" hint-placeholder-count="2">
+            <span aria-hidden="true" style="position:absolute;left:{{ m.x }};top:20px;width:0;height:232px;border-left:1.5px dashed rgba(0,113,227,0.55);"></span>
+            <span role="img" aria-label="{{ m.label }}" style="position:absolute;left:{{ m.x }};top:0;transform:translateX(-50%);width:18px;height:18px;border-radius:9px;background:#0071E3;color:#FFFFFF;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;">{{ m.k }}</span>
+          </sc-for>
+          <span aria-hidden="true" style="position:absolute;left:{{ cursorX }};top:20px;width:0;height:232px;border-left:1.5px dashed rgba(29,29,31,0.35);"></span>
+          <sc-for list="{{ lines }}" as="l" hint-placeholder-count="8">
+            <svg aria-hidden="true" width="358" height="276" style="position:absolute;left:0;top:0;pointer-events:none;"><path d="{{ l.d }}" fill="none" stroke="{{ l.c }}" stroke-width="{{ l.w }}" stroke-linejoin="round" stroke-linecap="round"></path></svg>
+          </sc-for>
+          <sc-for list="{{ dots }}" as="d" hint-placeholder-count="2"><span aria-hidden="true" style="position:absolute;left:{{ d.x }};top:{{ d.y }};width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:5px;background:{{ d.c }};box-shadow:0 0 0 2px #FFFFFF;"></span></sc-for>
+        </div>
+        <p style="margin:10px 0 0;font-size:13px;line-height:19px;color:#3A3A3C;">{{ weekSummary }}</p>
+        <sc-if value="{{ hasEffect }}" hint-placeholder-val="{{ true }}"><p style="margin:8px 0 0;padding:10px 12px;border-radius:12px;background:#E8F1FD;font-size:13px;line-height:19px;color:#0A3D7A;">{{ effect }}</p></sc-if>
+      </section>
+
+      <section aria-label="Неделя" style="position:absolute;left:32px;top:726px;width:1130px;height:92px;box-sizing:border-box;background:#FFFFFF;border-radius:20px;padding:12px 20px;display:flex;align-items:center;gap:12px;">
+        <button onClick="{{ togglePlay }}" aria-label="{{ playLabel }}" style="flex:none;width:44px;height:44px;border-radius:22px;border:none;background:#0071E3;color:#FFFFFF;display:flex;align-items:center;justify-content:center;cursor:pointer;">
+          <sc-if value="{{ notPlaying }}" hint-placeholder-val="{{ true }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"></path></svg></sc-if>
+          <sc-if value="{{ playing }}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.5" y="5" width="4" height="14" rx="1"></rect><rect x="13.5" y="5" width="4" height="14" rx="1"></rect></svg></sc-if>
+        </button>
+        <button onClick="{{ prev }}" aria-label="Неделя назад" style="flex:none;width:44px;height:44px;border-radius:22px;border:none;background:#F2F2F7;color:#1D1D1F;font-family:inherit;font-size:20px;cursor:pointer;">‹</button>
+        <button onClick="{{ next }}" aria-label="Неделя вперёд" style="flex:none;width:44px;height:44px;border-radius:22px;border:none;background:#F2F2F7;color:#1D1D1F;font-family:inherit;font-size:20px;cursor:pointer;">›</button>
+        <div style="flex:1;display:flex;flex-direction:column;gap:4px;padding:0 8px;">
+          <label for="map-week" style="font-size:13px;font-weight:600;">{{ weekLabel }}</label>
+          <input id="map-week" type="range" min="1" max="12" step="1" value="{{ week }}" onChange="{{ onWeek }}" style="width:100%;accent-color:#0071E3;margin:0;">
+          <div aria-hidden="true" style="display:flex;justify-content:space-between;font-size:10px;color:#8E8E93;"><sc-for list="{{ ticks }}" as="t" hint-placeholder-count="12"><span style="width:28px;text-align:center;">{{ t.t }}</span></sc-for></div>
+        </div>
+      </section>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isPortrait }}" hint-placeholder-val="{{ false }}">
+    <div>
+      <div style="position:absolute;left:32px;top:202px;width:1130px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;">
+        <sc-for list="{{ kpis }}" as="m" hint-placeholder-count="5">
+          <section aria-label="{{ m.t }}" style="height:104px;box-sizing:border-box;background:#FFFFFF;border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;">
+            <span style="font-size:12px;font-weight:600;color:#6E6E73;">{{ m.t }}</span>
+            <span style="display:flex;align-items:flex-end;gap:8px;margin-top:4px;">
+              <span style="flex:1;font-size:26px;line-height:32px;font-weight:700;letter-spacing:-0.3px;">{{ m.v }}<span style="font-size:13px;font-weight:600;color:#6E6E73;"> {{ m.u }}</span></span>
+              <svg aria-hidden="true" width="64" height="26" viewBox="0 0 64 26"><path d="{{ m.d }}" fill="none" stroke="{{ m.c }}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+            </span>
+            <span style="margin-top:auto;font-size:12px;font-weight:600;color:{{ m.dc }};">{{ m.delta }}</span>
+          </section>
+        </sc-for>
+      </div>
+
+      <section aria-label="Наставник о ноябре" style="position:absolute;left:32px;top:318px;width:1130px;height:500px;box-sizing:border-box;background:#FFFFFF;border-radius:20px;padding:18px 22px;display:flex;flex-direction:column;gap:14px;">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span aria-hidden="true" style="flex:none;width:30px;height:30px;border-radius:9px;background:#F3ECFB;color:#7A2EA8;display:flex;align-items:center;justify-content:center;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 3.5 13.8 9l5.7 1.8-5.7 1.9L12 18.3l-1.8-5.6L4.5 10.8 10.2 9z"></path><path d="M18.5 15.5l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"></path></svg></span>
+          <h2 style="margin:0;flex:1;font-size:17px;font-weight:600;">Наставник о ноябре</h2>
+          <button style="flex:none;height:32px;padding:0 12px;border-radius:16px;border:none;background:#F2F2F7;color:#1D1D1F;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;">Обновить</button>
+        </div>
+        <div style="flex:1;min-height:0;display:flex;gap:28px;">
+          <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:12px;">
+            <p style="margin:0;font-size:15px;line-height:24px;">Лучше всего сейчас идёт <button onClick="{{ toSkills }}" style="display:inline;padding:1px 7px;border:none;border-radius:7px;background:#E8F1FD;color:#0A3D7A;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;">Логика</button>: за месяц освоено три навыка, а задачи на <button onClick="{{ seeIfThen }}" style="display:inline;padding:1px 7px;border:none;border-radius:7px;background:#E5F6E9;color:#1E6B33;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;">«если — то»</button> решаются с первой попытки в 9 случаях из 10. Хорошо держится и <button onClick="{{ seeSym }}" style="display:inline;padding:1px 7px;border:none;border-radius:7px;background:#E5F6E9;color:#1E6B33;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;">симметрия</button> — она помогает и в математике, и в рисовании.</p>
+            <p style="margin:0;font-size:15px;line-height:24px;">Пока всё внимание на цели, остальные области почти стоят: в «Числах», «Языке» и «Стратегии» за месяц нет новых навыков. Самое трудное место — <button onClick="{{ seeDiv }}" style="display:inline;padding:1px 7px;border:none;border-radius:7px;background:#FFF2DE;color:#8A4B00;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;">Деление с остатком</button>: в 4 задачах из 11 остаток вышел больше делителя. Это одна и та же ловушка, и на этом навыке держатся «Взвешивания» и «Принцип Дирихле» — следующие шаги в логике.</p>
+            <p style="margin:0;font-size:15px;line-height:24px;">Совет: добавить «Деление с остатком» в цель и раз в неделю брать задание из «Языка», чтобы связки в эссе не забылись.</p>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;">
+              <button onClick="{{ divGoal }}" aria-pressed="{{ divIn }}" style="height:36px;padding:0 14px;border-radius:18px;border:none;background:{{ divBg }};color:{{ divFg }};font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;">{{ divText }}</button>
+              <button style="height:36px;padding:0 14px;border-radius:18px;border:none;background:#E8F1FD;color:#0066CC;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;">Язык — раз в неделю</button>
+              <button onClick="{{ openQueue }}" style="height:36px;padding:0 14px;border-radius:18px;border:none;background:#E8F1FD;color:#0066CC;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;">{{ reviewText }}</button>
+            </div>
+          </div>
+          <div aria-hidden="true" style="flex:none;width:1px;background:#F2F2F7;"></div>
+          <div style="flex:none;width:360px;display:flex;flex-direction:column;gap:14px;">
+            <h3 style="margin:0;font-size:15px;font-weight:600;">Почитать вместе</h3>
+            <sc-for list="{{ books }}" as="b" hint-placeholder-count="3">
+              <div style="display:flex;align-items:center;gap:12px;">
+                <span aria-hidden="true" style="flex:none;width:30px;height:40px;border-radius:3px 6px 6px 3px;background:{{ b.c }};box-shadow:inset 3px 0 0 rgba(0,0,0,0.08);"></span>
+                <span style="flex:1;min-width:0;font-size:14px;line-height:19px;"><span style="font-weight:600;">{{ b.t }}</span><span style="color:#6E6E73;"> — {{ b.a }}</span><span style="display:block;font-size:13px;color:#3A3A3C;">{{ b.why }}</span></span>
+              </div>
+            </sc-for>
+            <p style="margin:auto 0 0;font-size:12px;line-height:17px;color:#6E6E73;">Книги — из списков, которые приложили авторы предметов; наставник только выбирает и объясняет зачем.</p>
+          </div>
+        </div>
+        <p style="margin:0;font-size:12px;color:#6E6E73;">Написал ИИ 30 ноября по 46 задачам и 3 эссе. Может ошибаться — <button style="border:none;background:transparent;padding:0;color:#0066CC;font-family:inherit;font-size:12px;font-weight:600;cursor:pointer;">здесь что-то не так</button></p>
+      </section>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ popOpen }}" hint-placeholder-val="{{ false }}">
+    <button onClick="{{ closePop }}" aria-label="Закрыть" style="position:absolute;inset:0;background:transparent;border:none;cursor:default;"></button>
+  </sc-if>
+
+  <sc-if value="{{ showQueue }}" hint-placeholder-val="{{ false }}">
+    <div role="dialog" aria-label="Дальше у наставника" style="position:absolute;top:128px;right:84px;width:380px;box-sizing:border-box;background:#FFFFFF;border-radius:18px;box-shadow:0 16px 48px rgba(0,0,0,0.2),0 0 0 1px rgba(0,0,0,0.05);padding:16px;">
+      <h3 style="margin:0;font-size:17px;font-weight:600;">Дальше у наставника</h3>
+      <p style="margin:2px 0 8px;font-size:13px;color:#6E6E73;">{{ queueSub }}</p>
+      <sc-for list="{{ queue }}" as="q" hint-placeholder-count="5">
+        <button onClick="{{ q.pick }}" style="width:100%;min-height:52px;border:none;border-top:1px solid #F2F2F7;background:transparent;display:flex;align-items:center;gap:12px;padding:6px 0;text-align:left;cursor:pointer;font-family:inherit;">
+          <span style="flex:none;width:18px;font-size:13px;color:#6E6E73;font-weight:600;">{{ q.i }}</span>
+          <span aria-hidden="true" style="flex:none;width:24px;height:24px;border-radius:7px;background:{{ q.bg }};border:{{ q.bd }};box-sizing:border-box;"></span>
+          <span style="flex:1;min-width:0;"><span style="display:block;font-size:15px;color:#1D1D1F;">{{ q.n }}</span><span style="display:block;font-size:12px;font-weight:600;color:{{ q.wc }};">{{ q.why }}</span></span>
+        </button>
+      </sc-for>
+      <button style="width:100%;height:44px;margin-top:10px;border:none;border-radius:12px;background:#0071E3;color:#FFFFFF;font-family:inherit;font-size:15px;font-weight:600;cursor:pointer;">Начать: {{ firstName }}</button>
+      <p style="margin:10px 0 0;font-size:12px;line-height:17px;color:#6E6E73;">Наставник берёт задания по очереди из пунктов цели, первый — чаще. Повторение — в свой срок.</p>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ showLegend }}" hint-placeholder-val="{{ false }}">
+    <div role="dialog" aria-label="Что значат цвета и знаки" style="position:absolute;top:128px;right:32px;width:300px;box-sizing:border-box;background:#FFFFFF;border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,0.18),0 0 0 1px rgba(0,0,0,0.05);padding:12px 16px;">
+      <sc-for list="{{ legend }}" as="l" hint-placeholder-count="6">
+        <div style="display:flex;align-items:center;gap:10px;height:36px;font-size:14px;">
+          <span aria-hidden="true" style="flex:none;width:26px;height:26px;border-radius:7px;background:{{ l.bg }};color:{{ l.fg }};border:{{ l.bd }};box-sizing:border-box;display:flex;align-items:center;justify-content:center;">
+            <sc-if value="{{ l.isM }}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6.3l2 2 4-4.6"></path></svg></sc-if>
+            <sc-if value="{{ l.isR }}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9.6 6.2A3.6 3.6 0 1 1 8.4 3.3"></path><path d="M8.8 1.6v2.1H6.7"></path></svg></sc-if>
+            <sc-if value="{{ l.isP }}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="6" cy="6" r="3.6"></circle><path d="M6 2.4a3.6 3.6 0 0 1 0 7.2z" fill="currentColor" stroke="none"></path></svg></sc-if>
+            <sc-if value="{{ l.isO }}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><rect x="3" y="5.6" width="6" height="4.4" rx="1"></rect><path d="M4.5 5.6V4.1a1.5 1.5 0 0 1 2.9-.6"></path></svg></sc-if>
+            <sc-if value="{{ l.isL }}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><rect x="3" y="5.6" width="6" height="4.4" rx="1"></rect><path d="M4.5 5.6V4.1a1.5 1.5 0 0 1 3 0v1.5"></path></svg></sc-if>
+            <sc-if value="{{ l.isC }}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M2.4 2.8h7.2v5H5.4L3.4 9.4V7.8h-1z"></path></svg></sc-if>
+          </span>{{ l.w }}
+        </div>
+      </sc-for>
+      <div style="height:1px;background:#F2F2F7;margin:6px 0;"></div>
+      <div style="display:flex;align-items:center;gap:10px;min-height:36px;font-size:14px;"><span aria-hidden="true" style="flex:none;width:26px;height:26px;border-radius:13px;background:#0071E3;color:#FFFFFF;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;">1</span>Область в цели и её место</div>
+      <div style="display:flex;align-items:center;gap:10px;min-height:36px;font-size:14px;"><span aria-hidden="true" style="flex:none;width:26px;display:flex;justify-content:center;"><svg width="18" height="18" viewBox="0 0 24 24" fill="#0071E3"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"></path></svg></span>Навык в цели</div>
+      <div style="display:flex;align-items:center;gap:10px;min-height:36px;font-size:14px;"><span aria-hidden="true" style="flex:none;width:26px;display:flex;justify-content:center;"><span style="width:16px;height:16px;border-radius:5px;background:#E5E5EA;box-shadow:0 0 0 2px #FFFFFF,0 0 0 4px #0071E3;"></span></span>Освоить по пути к цели</div>
+      <div style="display:flex;align-items:center;gap:10px;min-height:36px;font-size:14px;"><span aria-hidden="true" style="flex:none;width:26px;display:flex;justify-content:center;"><span style="width:10px;height:10px;transform:rotate(45deg);background:#1D1D1F;"></span></span>Навык-опора, общий для предметов</div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ hasSel }}" hint-placeholder-val="{{ false }}">
+    <div role="dialog" aria-label="{{ s.n }}" style="position:absolute;top:{{ s.top }};left:{{ s.left }};width:372px;box-sizing:border-box;background:#FFFFFF;border-radius:18px;box-shadow:0 16px 48px rgba(0,0,0,0.2),0 0 0 1px rgba(0,0,0,0.05);padding:18px;display:flex;flex-direction:column;gap:12px;">
+      <div style="display:flex;align-items:flex-start;gap:8px;">
+        <div style="flex:1;min-width:0;">
+          <div style="font-size:12px;color:#6E6E73;font-weight:600;">{{ s.area }} · {{ s.mods }}</div>
+          <h3 style="margin:2px 0 0;font-size:20px;font-weight:600;line-height:26px;">{{ s.n }}</h3>
+        </div>
+        <button onClick="{{ closeSel }}" aria-label="Закрыть" style="flex:none;width:32px;height:32px;border-radius:16px;border:none;background:#F2F2F7;color:#6E6E73;font-family:inherit;font-size:18px;line-height:1;cursor:pointer;">×</button>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span style="height:28px;padding:0 10px 0 6px;border-radius:999px;background:{{ s.bg }};color:{{ s.fg }};border:{{ s.bd }};box-sizing:border-box;display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;">
+          <sc-if value="{{ s.isM }}" hint-placeholder-val="{{ false }}"><svg width="16" height="16" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.3l2 2 4-4.6"></path></svg></sc-if>
+          <sc-if value="{{ s.isR }}" hint-placeholder-val="{{ false }}"><svg width="16" height="16" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.6 6.2A3.6 3.6 0 1 1 8.4 3.3"></path><path d="M8.8 1.6v2.1H6.7"></path></svg></sc-if>
+          <sc-if value="{{ s.isP }}" hint-placeholder-val="{{ false }}"><svg width="16" height="16" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="6" cy="6" r="3.6"></circle><path d="M6 2.4a3.6 3.6 0 0 1 0 7.2z" fill="currentColor" stroke="none"></path></svg></sc-if>
+          <sc-if value="{{ s.isO }}" hint-placeholder-val="{{ false }}"><svg width="16" height="16" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5.6" width="6" height="4.4" rx="1"></rect><path d="M4.5 5.6V4.1a1.5 1.5 0 0 1 2.9-.6"></path></svg></sc-if>
+          <sc-if value="{{ s.isL }}" hint-placeholder-val="{{ false }}"><svg width="16" height="16" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5.6" width="6" height="4.4" rx="1"></rect><path d="M4.5 5.6V4.1a1.5 1.5 0 0 1 3 0v1.5"></path></svg></sc-if>
+          <sc-if value="{{ s.isC }}" hint-placeholder-val="{{ false }}"><svg width="16" height="16" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" aria-hidden="true"><path d="M2.4 2.8h7.2v5H5.4L3.4 9.4V7.8h-1z"></path></svg></sc-if>
+          {{ s.w }}</span>
+        <sc-if value="{{ s.isGoal }}" hint-placeholder-val="{{ false }}"><span style="height:28px;padding:0 10px;border-radius:999px;background:#0071E3;color:#FFFFFF;font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:5px;"><svg width="12" height="12" viewBox="0 0 24 24" fill="#FFFFFF" aria-hidden="true"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"></path></svg>{{ s.goalTag }}</span></sc-if>
+      </div>
+      <sc-if value="{{ s.anchor }}" hint-placeholder-val="{{ false }}">
+        <p style="margin:0;padding:8px 12px;border-radius:10px;background:#F2F2F7;font-size:13px;color:#3A3A3C;">Навык-опора: его учат несколько предметов. Освоен в одном — засчитан во всех.</p>
+      </sc-if>
+      <sc-if value="{{ s.inArea }}" hint-placeholder-val="{{ false }}">
+        <p style="margin:0;padding:8px 12px;border-radius:10px;background:#E8F1FD;font-size:13px;color:#0A3D7A;">{{ s.areaNote }}</p>
+      </sc-if>
+      <sc-if value="{{ s.hasPath }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;flex-direction:column;gap:6px;">
+          <div style="font-size:12px;color:#6E6E73;font-weight:600;">{{ s.pathTitle }}</div>
+          <sc-for list="{{ s.path }}" as="p" hint-placeholder-count="3">
+            <button onClick="{{ p.pick }}" style="min-height:36px;border:none;border-radius:10px;background:#F2F2F7;display:flex;align-items:center;gap:10px;padding:0 10px;text-align:left;cursor:pointer;font-family:inherit;">
+              <span style="flex:none;width:20px;height:20px;border-radius:10px;background:#0071E3;color:#FFFFFF;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;">{{ p.i }}</span>
+              <span style="flex:1;min-width:0;font-size:14px;color:#1D1D1F;">{{ p.n }}</span>
+              <span aria-hidden="true" style="flex:none;width:12px;height:12px;border-radius:4px;background:{{ p.bg }};border:{{ p.bd }};box-sizing:border-box;"></span>
+              <span style="flex:none;font-size:12px;color:#6E6E73;">{{ p.w }}</span>
+            </button>
+          </sc-for>
+        </div>
+      </sc-if>
+      <sc-if value="{{ s.noPath }}" hint-placeholder-val="{{ true }}">
+        <div style="display:flex;flex-direction:column;gap:6px;">
+          <div style="font-size:12px;color:#6E6E73;font-weight:600;">Держится на</div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;">
+            <sc-for list="{{ s.pre }}" as="p" hint-placeholder-count="2"><button onClick="{{ p.pick }}" style="min-height:32px;padding:0 10px;border-radius:999px;border:none;background:#F2F2F7;font-family:inherit;font-size:13px;color:#1D1D1F;display:flex;align-items:center;gap:6px;cursor:pointer;"><span aria-hidden="true" style="width:10px;height:10px;border-radius:3px;background:{{ p.bg }};border:{{ p.bd }};box-sizing:border-box;"></span>{{ p.n }}</button></sc-for>
+            <sc-if value="{{ s.noPre }}" hint-placeholder-val="{{ false }}"><span style="font-size:13px;color:#6E6E73;">Ни на чём — с него можно начинать</span></sc-if>
+          </div>
+        </div>
+      </sc-if>
+      <div style="display:flex;flex-direction:column;gap:6px;">
+        <div style="font-size:12px;color:#6E6E73;font-weight:600;">Открывает</div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;">
+          <sc-for list="{{ s.post }}" as="p" hint-placeholder-count="2"><button onClick="{{ p.pick }}" style="min-height:32px;padding:0 10px;border-radius:999px;border:none;background:#F2F2F7;font-family:inherit;font-size:13px;color:#1D1D1F;display:flex;align-items:center;gap:6px;cursor:pointer;"><span aria-hidden="true" style="width:10px;height:10px;border-radius:3px;background:{{ p.bg }};border:{{ p.bd }};box-sizing:border-box;"></span>{{ p.n }}</button></sc-for>
+          <sc-if value="{{ s.noPost }}" hint-placeholder-val="{{ false }}"><span style="font-size:13px;color:#6E6E73;">Вершина области</span></sc-if>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button disabled="{{ s.locked }}" style="flex:1;height:44px;border-radius:12px;border:none;background:{{ s.goBg }};color:{{ s.goFg }};font-family:inherit;font-size:15px;font-weight:600;cursor:pointer;">{{ s.goText }}</button>
+        <sc-if value="{{ s.canGoal }}" hint-placeholder-val="{{ true }}"><button onClick="{{ toggleGoal }}" aria-pressed="{{ s.isGoal }}" style="flex:1;height:44px;padding:0 12px;border-radius:12px;border:none;background:{{ s.gBg }};color:{{ s.gFg }};font-family:inherit;font-size:15px;font-weight:600;cursor:pointer;">{{ s.gText }}</button></sc-if>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ sheetOpen }}" hint-placeholder-val="{{ false }}">
+    <div>
+      <button onClick="{{ cancelSheet }}" aria-label="Закрыть окно цели" style="position:absolute;inset:0;border:none;background:rgba(0,0,0,0.28);cursor:default;"></button>
+      <div role="dialog" aria-modal="true" aria-labelledby="goal-title" style="position:absolute;left:157px;top:37px;width:880px;height:760px;box-sizing:border-box;background:#FFFFFF;border-radius:22px;box-shadow:0 24px 64px rgba(0,0,0,0.25);display:flex;flex-direction:column;overflow:hidden;">
+        <div style="padding:20px 24px 14px;display:flex;align-items:flex-start;gap:12px;">
+          <div style="flex:1;min-width:0;">
+            <h2 id="goal-title" style="margin:0;font-size:22px;line-height:28px;font-weight:700;">Цель для наставника</h2>
+            <p style="margin:4px 0 0;font-size:14px;line-height:20px;color:#6E6E73;">Что развивать в первую очередь: до трёх пунктов — области или навыки. Выше — важнее.</p>
+          </div>
+          <button onClick="{{ cancelSheet }}" aria-label="Закрыть" style="flex:none;width:32px;height:32px;border-radius:16px;border:none;background:#F2F2F7;color:#6E6E73;font-family:inherit;font-size:18px;line-height:1;cursor:pointer;">×</button>
+        </div>
+        <div style="flex:1;min-height:0;display:flex;gap:20px;padding:0 24px;">
+          <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:16px;overflow:auto;padding-bottom:12px;">
+            <section aria-label="В цели">
+              <h3 style="margin:0 0 8px;font-size:13px;font-weight:600;color:#6E6E73;">{{ dCount }}</h3>
+              <div style="display:flex;flex-direction:column;gap:6px;">
+                <sc-for list="{{ draftRows }}" as="r" hint-placeholder-count="2">
+                  <div style="height:52px;box-sizing:border-box;border-radius:14px;background:#F2F2F7;display:flex;align-items:center;gap:10px;padding:0 4px 0 10px;">
+                    <span style="flex:none;width:28px;height:28px;border-radius:14px;background:#0071E3;color:#FFFFFF;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;">{{ r.k }}</span>
+                    <span style="flex:1;min-width:0;">
+                      <span style="display:flex;align-items:center;gap:6px;font-size:15px;font-weight:600;"><sc-if value="{{ r.isSkill }}" hint-placeholder-val="{{ false }}"><svg width="13" height="13" viewBox="0 0 24 24" fill="#0071E3" aria-hidden="true"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"></path></svg></sc-if>{{ r.n }}</span>
+                      <span style="display:block;font-size:12px;color:#6E6E73;">{{ r.sub }}</span>
+                    </span>
+                    <button onClick="{{ r.up }}" disabled="{{ r.upOff }}" aria-label="{{ r.upLabel }}" style="flex:none;width:40px;height:40px;border-radius:10px;border:none;background:transparent;color:{{ r.upC }};display:flex;align-items:center;justify-content:center;cursor:pointer;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m6 15 6-6 6 6"></path></svg></button>
+                    <button onClick="{{ r.down }}" disabled="{{ r.downOff }}" aria-label="{{ r.downLabel }}" style="flex:none;width:40px;height:40px;border-radius:10px;border:none;background:transparent;color:{{ r.downC }};display:flex;align-items:center;justify-content:center;cursor:pointer;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button>
+                    <button onClick="{{ r.rm }}" aria-label="{{ r.rmLabel }}" style="flex:none;width:40px;height:40px;border-radius:10px;border:none;background:transparent;color:#6E6E73;display:flex;align-items:center;justify-content:center;cursor:pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button>
+                  </div>
+                </sc-for>
+                <sc-if value="{{ draftEmpty }}" hint-placeholder-val="{{ false }}"><p style="margin:0;min-height:52px;box-sizing:border-box;border-radius:14px;border:1.5px dashed #C7C7CC;display:flex;align-items:center;padding:0 14px;font-size:14px;color:#6E6E73;">Пусто — наставник ведёт все предметы ровно. Выбери область или навык ниже.</p></sc-if>
+              </div>
+            </section>
+            <section aria-label="Области">
+              <h3 style="margin:0 0 8px;font-size:13px;font-weight:600;color:#6E6E73;">Области</h3>
+              <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;">
+                <sc-for list="{{ sheetAreas }}" as="a" hint-placeholder-count="6">
+                  <button onClick="{{ a.tog }}" aria-pressed="{{ a.on }}" disabled="{{ a.off }}" style="height:48px;box-sizing:border-box;border-radius:14px;border:{{ a.bdr }};background:{{ a.bg }};opacity:{{ a.op }};display:flex;align-items:center;gap:10px;padding:0 12px;text-align:left;cursor:pointer;font-family:inherit;">
+                    <span aria-hidden="true" style="flex:none;width:26px;height:26px;border-radius:{{ a.br }};background:{{ a.kBg }};color:{{ a.kFg }};font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;">{{ a.badge }}</span>
+                    <span style="flex:1;min-width:0;">
+                      <span style="display:block;font-size:14px;font-weight:600;color:#1D1D1F;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ a.name }}</span>
+                      <span style="display:flex;align-items:center;gap:6px;margin-top:3px;"><span aria-hidden="true" style="display:block;width:56px;height:4px;border-radius:2px;background:#E5E5EA;overflow:hidden;"><span style="display:block;height:4px;width:{{ a.w }};background:#34C759;"></span></span><span style="font-size:12px;color:#6E6E73;">{{ a.meta }}</span></span>
+                    </span>
+                  </button>
+                </sc-for>
+              </div>
+            </section>
+            <section aria-label="Навык">
+              <label for="goal-q" style="display:block;margin:0 0 8px;font-size:13px;font-weight:600;color:#6E6E73;">Навык ★</label>
+              <input id="goal-q" type="search" value="{{ q }}" onChange="{{ onQ }}" placeholder="Найти навык, например «дроби»" style="width:100%;height:44px;box-sizing:border-box;border-radius:12px;border:1px solid #D1D1D6;background:#FFFFFF;padding:0 14px;font-family:inherit;font-size:15px;color:#1D1D1F;">
+              <div style="margin:8px 0 2px;font-size:12px;color:#6E6E73;">{{ resTitle }}</div>
+              <sc-for list="{{ results }}" as="x" hint-placeholder-count="3">
+                <div style="height:40px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #F2F2F7;">
+                  <span aria-hidden="true" style="flex:none;width:18px;height:18px;border-radius:5px;background:{{ x.bg }};border:{{ x.bd }};box-sizing:border-box;"></span>
+                  <span style="flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"><span style="font-size:14px;font-weight:600;">{{ x.n }}</span><span style="font-size:12px;color:#6E6E73;"> · {{ x.sub }}</span></span>
+                  <button onClick="{{ x.add }}" disabled="{{ x.off }}" aria-label="{{ x.addLabel }}" style="flex:none;height:32px;padding:0 12px;border-radius:16px;border:none;background:#E8F1FD;color:#0066CC;opacity:{{ x.op }};font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;">★ В цель</button>
+                </div>
+              </sc-for>
+            </section>
+          </div>
+          <aside aria-label="Так начнёт наставник" style="flex:none;width:330px;align-self:flex-start;box-sizing:border-box;background:#F7F7FA;border-radius:16px;padding:16px;">
+            <h3 style="margin:0;font-size:16px;font-weight:600;">Так начнёт наставник</h3>
+            <p style="margin:2px 0 8px;font-size:12px;color:#6E6E73;">Меняется сразу, пока выбираешь</p>
+            <sc-for list="{{ preview }}" as="q" hint-placeholder-count="5">
+              <div style="min-height:50px;display:flex;align-items:center;gap:10px;border-top:1px solid #E5E5EA;padding:6px 0;">
+                <span style="flex:none;width:16px;font-size:13px;color:#6E6E73;font-weight:600;">{{ q.i }}</span>
+                <span aria-hidden="true" style="flex:none;width:22px;height:22px;border-radius:6px;background:{{ q.bg }};border:{{ q.bd }};box-sizing:border-box;"></span>
+                <span style="flex:1;min-width:0;"><span style="display:block;font-size:14px;color:#1D1D1F;">{{ q.n }}</span><span style="display:block;font-size:12px;font-weight:600;color:{{ q.wc }};">{{ q.why }}</span></span>
+              </div>
+            </sc-for>
+            <p style="margin:10px 0 0;font-size:12px;line-height:17px;color:#6E6E73;">Задания идут по очереди из пунктов цели, первый — чаще. Повторение — в свой срок, предметы вне цели — реже.</p>
+          </aside>
+        </div>
+        <div style="padding:14px 24px;border-top:1px solid #F2F2F7;display:flex;align-items:center;gap:10px;">
+          <button onClick="{{ clearDraft }}" disabled="{{ draftEmpty }}" style="height:44px;padding:0 8px;border:none;background:transparent;color:#D70015;opacity:{{ clearOp }};font-family:inherit;font-size:15px;font-weight:600;cursor:pointer;">Убрать цель</button>
+          <span style="flex:1;"></span>
+          <button onClick="{{ cancelSheet }}" style="height:44px;padding:0 18px;border-radius:12px;border:none;background:#F2F2F7;color:#1D1D1F;font-family:inherit;font-size:15px;font-weight:600;cursor:pointer;">Отмена</button>
+          <button onClick="{{ saveSheet }}" style="height:44px;padding:0 22px;border-radius:12px;border:none;background:#0071E3;color:#FFFFFF;font-family:inherit;font-size:15px;font-weight:600;cursor:pointer;">Сохранить</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"start":{"editor":"enum","options":["skills","skill","goal","progress","portrait"],"default":"skills"},"$preview":{"width":1194,"height":834}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = this.init((p && p.start) || 'skills'); }
+  init(start) {
+    const goals = ['a:0', 's:Перспектива'];
+    return { tab: start === 'progress' || start === 'portrait' ? start : 'skills', sel: start === 'skill' ? 'Эндшпиль' : null, pop: null,
+      goals, sheet: start === 'goal', draft: start === 'goal' ? goals.slice() : null, q: '', week: 12, area: 0, playing: false };
+  }
+  componentDidUpdate(pp) { if (pp && pp.start !== this.props.start) { this.stop(); this.setState(this.init(this.props.start || 'skills')); } }
+  componentWillUnmount() { this.stop(); }
+  stop() { if (this._t) { clearInterval(this._t); this._t = null; } }
+  togglePlay() {
+    if (this._t) { this.stop(); this.setState({ playing: false }); return; }
+    this.setState(s => ({ playing: true, week: s.week >= 12 ? 1 : s.week }));
+    this._t = setInterval(() => {
+      this.setState(s => {
+        if (s.week >= 12) { this.stop(); return { playing: false }; }
+        return { week: s.week + 1 };
+      });
+    }, 800);
+  }
+  raw() { return [
+    ['Логика и рассуждение', 'Логика', 'Л', 'Упорядочивание:M:om|Закономерности:M:om|Лишний предмет:M:om|Группировка:R:om|Если — то:M:om::Упорядочивание;Группировка|Круги Эйлера:O:om::Группировка|Правда и ложь:P:om::Лишний предмет;Если — то|Перебор всех случаев:O:om ch::Если — то;Закономерности|Решение с конца:O:om::Если — то|Чётность:L:om::Правда и ложь;Чётные и нечётные|Инварианты:L:om::Чётность|Взвешивания:L:om::Перебор всех случаев;Деление с остатком|Принцип Дирихле:L:om::Перебор всех случаев;Деление с остатком'],
+    ['Числа и счёт', 'Числа', 'Ч', 'Счёт до 1000:M:om|Разряды:M:om::Счёт до 1000|Сложение:M:om::Счёт до 1000|Чётные и нечётные:M:om::Счёт до 1000|Вычитание:M:om::Сложение|Таблица умножения:R:om:A:Сложение|Округление:O:om::Разряды|Устный счёт:R:om::Сложение|Деление:P:om::Таблица умножения|Задачи в два действия:P:om::Вычитание;Таблица умножения|Доли:O:om::Таблица умножения|Дроби:O:om:A:Таблица умножения;Разряды|Отрицательные числа:L:om::Вычитание;Округление|Деление с остатком:P:om:A:Деление|Порядок действий:L:om::Задачи в два действия|Делители:L:om::Деление с остатком'],
+    ['Пространство и фигуры', 'Пространство', 'П', 'Фигуры:M:om art|Симметрия:M:om art::Фигуры|Клетки и координаты:P:om ch::Фигуры|Зеркальные отражения:R:art::Симметрия|Периметр:P:om::Фигуры;Сложение|Углы:L:om::Клетки и координаты|Площадь:O:om::Таблица умножения;Фигуры|Развёртки куба:L:om::Площадь|Масштаб:L:art::Таблица умножения;Пропорции;Дроби'],
+    ['Язык и речь', 'Язык', 'Я', 'Полное предложение:M:ess:A|Новые слова:M:es|Главная мысль:M:ess::Полное предложение|Вопросы по-испански:P:es::Новые слова|Аудирование:O:es::Новые слова|Описание картинки:O:es::Новые слова;Полное предложение|Орфография:R:ess::Главная мысль|Связки:P:ess::Главная мысль|Начало, середина, конец:C:ess::Главная мысль|Ser и estar:L:es::Вопросы по-испански|Эссе-мнение:C:ess::Связки|Прошедшее время:L:es::Ser и estar'],
+    ['Стратегия', 'Стратегия', 'С', 'На ход вперёд:M:ch|Маршрут:M:ch om|Взятия:P:ch::На ход вперёд|Вилка:P:ch::На ход вперёд|На два хода:O:ch::На ход вперёд;Маршрут|Игра ним:O:om::Чётные и нечётные|Размен:L:ch::Взятия|Связка:L:ch::Вилка|Эндшпиль:L:ch::Размен;На два хода'],
+    ['Творчество', 'Творчество', 'Т', 'Смешение цветов:P:art|Фигуры в предметы:M:art::Фигуры|Пропорции:M:art::Фигуры|Яркие детали:C:ess::Главная мысль|Свет и тень:O:art::Фигуры в предметы|Штриховка:O:art::Фигуры в предметы|Перспектива:L:art::Свет и тень;Дроби']
+  ]; }
+  mods() { return { om: 'Олимпиадная математика', ch: 'Шахматы', es: 'Испанский A1', ess: 'Короткие эссе', art: 'Рисование' }; }
+  st() { return {
+    M: { w: 'Освоено', bg: '#34C759', fg: '#FFFFFF', bd: 'none' },
+    R: { w: 'Пора повторить', bg: '#FF9F0A', fg: '#3D2400', bd: 'none' },
+    P: { w: 'В работе', bg: '#0A84FF', fg: '#FFFFFF', bd: 'none' },
+    O: { w: 'Можно начинать', bg: '#B9D7FF', fg: '#0A4FA8', bd: 'none' },
+    L: { w: 'Ещё закрыт', bg: '#E5E5EA', fg: '#636366', bd: 'none' },
+    C: { w: 'Отзыв по критериям', bg: '#F7F0FC', fg: '#7A2EA8', bd: '1.5px solid #7A2EA8' }
+  }; }
+  mwMap() { return { 'Счёт до 1000': 1, 'Фигуры': 1, 'Полное предложение': 1, 'Новые слова': 2, 'На ход вперёд': 2, 'Сложение': 2, 'Разряды': 3, 'Упорядочивание': 3, 'Симметрия': 3, 'Чётные и нечётные': 4, 'Главная мысль': 4, 'Маршрут': 4, 'Вычитание': 5, 'Орфография': 5, 'Таблица умножения': 6, 'Фигуры в предметы': 6, 'Устный счёт': 7, 'Зеркальные отражения': 7, 'Лишний предмет': 8, 'Группировка': 9, 'Пропорции': 9, 'Закономерности': 10, 'Если — то': 12 }; }
+  setAt() { return { 'a:0': 8, 's:Перспектива': 11 }; }
+  data() {
+    if (this._d) return this._d;
+    let gi = 0;
+    const MW = this.mwMap();
+    const D = this.raw().map(([name, short, ini, s], ai) => ({ name, short, ini, ai, sk: s.split('|').map(t => { const p = t.split(':'); return { n: p[0], st: p[1], mods: p[2].split(' '), anchor: p[3] === 'A', preN: p[4] ? p[4].split(';') : [], ai, gi: gi++, post: [] }; }) }));
+    const all = D.flatMap(a => a.sk), by = {};
+    all.forEach(k => { by[k.n] = k; });
+    all.forEach(k => { k.pre = k.preN.map(n => by[n]).filter(Boolean); k.pre.forEach(p => p.post.push(k)); });
+    const dep = k => k.d || (k.d = 1 + Math.max(0, ...k.pre.map(dep)));
+    all.forEach(dep);
+    all.forEach(k => { if (k.st === 'M' || k.st === 'R') k.mw = MW[k.n] || 1; });
+    all.filter(k => k.st === 'P').sort((a, b) => a.d - b.d).forEach(k => {
+      const base = Math.max(0, ...k.pre.map(p => p.mw || p.sw || 0));
+      k.sw = Math.min(12, Math.max(base + 1, 8 + (k.gi % 4)));
+    });
+    D.forEach(a => { a.cells = a.sk.slice().sort((x, y) => x.d - y.d || x.gi - y.gi); });
+    this._all = all; this._by = by; this._d = D;
+    return D;
+  }
+  find(n) { this.data(); return this._by[n] || null; }
+  known(k) { return k.st === 'M' || k.st === 'R'; }
+  avail(k) { return k.st === 'P' || k.st === 'O' || k.st === 'C'; }
+  flags(st) { return { isM: st === 'M', isR: st === 'R', isP: st === 'P', isO: st === 'O', isL: st === 'L', isC: st === 'C' }; }
+  pl(n, a, b, c) { const m = n % 10, h = n % 100; return n + ' ' + (m === 1 && h !== 11 ? a : m >= 2 && m <= 4 && (h < 12 || h > 14) ? b : c); }
+  path(t) {
+    const seen = new Set(), out = [];
+    const walk = k => { if (seen.has(k)) return; seen.add(k); if (this.known(k)) return; k.pre.forEach(walk); out.push(k); };
+    walk(t);
+    return out.sort((a, b) => a.d - b.d || a.gi - b.gi);
+  }
+  goalInfo(g, i) {
+    const D = this.data();
+    if (g[0] === 'a') {
+      const A = D[+g.slice(2)], m = A.sk.filter(k => this.known(k)).length, n = A.sk.filter(k => k.st !== 'C').length;
+      return { k: String(i + 1), n: A.name, short: A.short, isArea: true, isSkill: false, ai: A.ai, meta: m + ' из ' + n, sub: 'Область · ' + m + ' из ' + n + ' освоено' };
+    }
+    const t = this.find(g.slice(2)), steps = this.path(t).length, st = steps ? this.pl(steps, 'шаг', 'шага', 'шагов') : 'освоен';
+    return { k: String(i + 1), n: t.n, short: t.n, isArea: false, isSkill: true, ai: t.ai, t, meta: st, sub: 'Навык · ' + D[t.ai].short + ' · ' + (steps ? 'до него ' + st : 'освоен') };
+  }
+  queue(goals) {
+    const D = this.data(), all = this._all;
+    const byD = (a, b) => a.d - b.d || a.gi - b.gi, pFirst = (a, b) => (a.st === 'P' ? 0 : 1) - (b.st === 'P' ? 0 : 1) || byD(a, b);
+    const gAreas = goals.filter(g => g[0] === 'a').map(g => +g.slice(2));
+    const lists = goals.map((g, i) => {
+      if (g[0] === 'a') { const A = D[+g.slice(2)]; return A.sk.filter(k => this.avail(k)).sort(pFirst).map(k => ({ k, why: 'Цель ' + (i + 1) + ' · ' + A.short, tone: 'goal' })); }
+      const t = this.find(g.slice(2)), p = this.path(t);
+      return p.filter(k => this.avail(k)).map(k => ({ k, why: k === t ? '★ Цель ' + (i + 1) : '★ ' + t.n + ' · шаг ' + (p.indexOf(k) + 1) + ' из ' + p.length, tone: 'goal' }));
+    });
+    const rev = all.filter(k => k.st === 'R').sort((a, b) => (gAreas.includes(b.ai) ? 1 : 0) - (gAreas.includes(a.ai) ? 1 : 0) || a.mw - b.mw).map(k => ({ k, why: 'Пора повторить', tone: 'rev' }));
+    const usual = all.filter(k => this.avail(k)).sort(pFirst).map(k => ({ k, why: goals.length ? 'Вне цели' : 'Предлагает наставник', tone: 'usual' }));
+    const used = new Set(), out = [];
+    const take = l => { while (l.length) { const it = l.shift(); if (!used.has(it.k)) { used.add(it.k); return it; } } return null; };
+    const seq = goals.length === 3 ? [0, 1, 0, 2] : goals.length === 2 ? [0, 1] : [0];
+    let si = 0;
+    while (out.length < 5) {
+      let it = out.length === 2 ? take(rev) : null;
+      for (let t = 0; !it && goals.length > 0 && t < seq.length; t++) { it = take(lists[seq[si % seq.length]]); si++; }
+      if (!it) it = take(usual) || take(rev);
+      if (!it) break;
+      out.push(it);
+    }
+    return out;
+  }
+  stateAt(k, w) {
+    const ok = k.pre.every(p => p.mw && w >= p.mw);
+    if (k.mw) { if (w >= k.mw) return k.st === 'R' && w >= Math.max(11, k.mw + 3) ? 'R' : 'M'; return !ok ? 'L' : w >= k.mw - 2 ? 'P' : 'O'; }
+    if (k.st === 'P') return w >= k.sw ? 'P' : ok ? 'O' : 'L';
+    if (k.st === 'O') return ok ? 'O' : 'L';
+    if (k.st === 'C') return w >= 4 ? 'C' : 'L';
+    return 'L';
+  }
+  date(w, short) {
+    const d = new Date(2026, 8, 14 + 7 * (w - 1));
+    const g = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+    const s = ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
+    return d.getDate() + ' ' + (short ? s : g)[d.getMonth()];
+  }
+  renderVals() {
+    const D = this.data(), ST = this.st(), M = this.mods(), S = this.state, all = this._all, SET = this.setAt();
+    const known = k => this.known(k), pl = (n, a, b, c) => this.pl(n, a, b, c);
+    const goals = S.goals, gInfo = goals.map((g, i) => this.goalInfo(g, i));
+    const gAreaK = {}, gSkillK = {};
+    gInfo.forEach(g => { if (g.isArea) gAreaK[g.ai] = g.k; else gSkillK[g.n] = g.k; });
+    const sel = S.sel ? this.find(S.sel) : null;
+    const ring = new Set();
+    if (sel) this.path(sel).forEach(k => { if (k !== sel) ring.add(k); });
+    else gInfo.forEach(g => { if (g.isSkill) this.path(g.t).forEach(k => { if (k !== g.t) ring.add(k); }); });
+    const pick = k => () => this.setState({ sel: k.n, pop: null });
+    const graded = all.filter(k => k.st !== 'C').length, mastered = all.filter(known).length;
+    const review = all.filter(k => k.st === 'R').length, month = all.filter(k => k.mw && k.mw >= 9).length;
+
+    const areas = D.map(A => {
+      const n = A.sk.length, m = A.sk.filter(known).length, g = A.sk.filter(k => k.st !== 'C').length, c = n - g;
+      const gain = A.sk.filter(k => k.mw && k.mw >= 9).length, gk = gAreaK[A.ai];
+      return {
+        name: A.name, ini: A.ini, isGoal: !!gk, notGoal: !gk, goalK: gk || '', goalLabel: gk ? 'Цель ' + gk : '',
+        ring: gk ? '0 0 0 2px #0071E3' : 'none',
+        count: m + ' из ' + g + ' освоено' + (c ? ' · ' + c + ' с отзывом' : ''),
+        hasGain: gain > 0, gain: '+' + gain + ' за месяц',
+        bar: ['M', 'R', 'P', 'O'].map(x => ({ w: (A.sk.filter(k => k.st === x).length / n * 100).toFixed(1) + '%', bg: ST[x].bg })),
+        cells: A.cells.map((k, j) => {
+          const isSel = sel === k, onPath = ring.has(k), gs = gSkillK[k.n];
+          return Object.assign({
+            pick: pick(k), sel: isSel,
+            label: k.n + ' — ' + ST[k.st].w + (gs ? ', цель ' + gs : '') + (onPath ? (sel ? ', нужно для «' + sel.n + '»' : ', на пути к цели') : ''),
+            bg: ST[k.st].bg, fg: ST[k.st].fg, bd: ST[k.st].bd,
+            ml: j > 0 && A.cells[j - 1].d !== k.d ? '10px' : '0',
+            ol: isSel ? '3px solid #1D1D1F' : 'none', sh: onPath ? '0 0 0 2px #FFFFFF, 0 0 0 4px #0071E3' : 'none',
+            goal: !!gs, anchor: k.anchor
+          }, this.flags(k.st));
+        })
+      };
+    });
+
+    let s = {};
+    if (sel) {
+      const A = D[sel.ai], before = this.path(sel).filter(k => k !== sel), locked = sel.st === 'L';
+      const gs = gSkillK[sel.n], ga = gAreaK[sel.ai], full = goals.length >= 3, prim = !gs && !full && locked;
+      const chip = k => ({ n: k.n, bg: ST[k.st].bg, bd: ST[k.st].bd, pick: pick(k) });
+      const rowTop = [202, 386, 570][Math.floor(sel.ai / 2)];
+      s = Object.assign({
+        n: sel.n, area: A.name, mods: sel.mods.map(c => M[c]).join(' · '),
+        w: ST[sel.st].w, bg: ST[sel.st].bg, fg: ST[sel.st].fg, bd: ST[sel.st].bd, anchor: sel.anchor,
+        isGoal: !!gs, goalTag: gs ? 'Цель ' + gs : '',
+        inArea: !!ga, areaNote: ga ? 'Входит в цель ' + ga + ': область «' + A.name + '».' : '',
+        hasPath: before.length > 0, noPath: before.length === 0,
+        pathTitle: 'Сначала освоить — ' + pl(before.length, 'навык', 'навыка', 'навыков'),
+        path: before.map((k, i) => ({ i: String(i + 1), n: k.n, w: ST[k.st].w, bg: ST[k.st].bg, bd: ST[k.st].bd, pick: pick(k) })),
+        pre: sel.pre.map(chip), noPre: !sel.pre.length, post: sel.post.map(chip), noPost: !sel.post.length,
+        locked, goText: sel.st === 'R' ? 'Повторить' : sel.st === 'C' ? 'Написать' : locked ? 'Пока закрыт' : known(sel) ? 'Решать ещё' : 'Решать',
+        goBg: locked ? '#E5E5EA' : '#0071E3', goFg: locked ? '#636366' : '#FFFFFF',
+        canGoal: !known(sel), gText: gs ? '★ Убрать из цели' : full ? 'Цель полная — изменить' : '★ Сделать целью',
+        gBg: prim ? '#0071E3' : '#E8F1FD', gFg: prim ? '#FFFFFF' : '#0066CC',
+        top: Math.min(rowTop, 404) + 'px', left: sel.ai % 2 === 0 ? '790px' : '32px'
+      }, this.flags(sel.st));
+    }
+
+    const qMap = (it, i) => ({ i: String(i + 1), n: it.k.n, why: it.why, bg: ST[it.k.st].bg, bd: ST[it.k.st].bd, wc: it.tone === 'goal' ? '#0066CC' : it.tone === 'rev' ? '#8A4B00' : '#6E6E73', pick: pick(it.k) });
+    const queue = this.queue(goals).map(qMap);
+
+    const dr = S.draft || [], dFull = dr.length >= 3, dInfo = dr.map((g, i) => this.goalInfo(g, i));
+    const draftRows = dInfo.map((g, i) => ({
+      k: g.k, n: g.n, sub: g.sub, isSkill: g.isSkill,
+      upOff: i === 0, downOff: i === dr.length - 1, upC: i === 0 ? '#C7C7CC' : '#1D1D1F', downC: i === dr.length - 1 ? '#C7C7CC' : '#1D1D1F',
+      upLabel: 'Поднять «' + g.n + '»', downLabel: 'Опустить «' + g.n + '»', rmLabel: 'Убрать «' + g.n + '» из цели',
+      up: () => this.setState(st => { const d = st.draft.slice(); if (i > 0) { const x = d[i - 1]; d[i - 1] = d[i]; d[i] = x; } return { draft: d }; }),
+      down: () => this.setState(st => { const d = st.draft.slice(); if (i < d.length - 1) { const x = d[i + 1]; d[i + 1] = d[i]; d[i] = x; } return { draft: d }; }),
+      rm: () => this.setState(st => ({ draft: st.draft.filter((_, j) => j !== i) }))
+    }));
+    const sheetAreas = D.map(A => {
+      const key = 'a:' + A.ai, on = dr.includes(key), m = A.sk.filter(known).length, g = A.sk.filter(k => k.st !== 'C').length, off = !on && dFull;
+      return { name: A.name, on, off, meta: m + ' из ' + g, w: (m / g * 100).toFixed(0) + '%',
+        bg: on ? '#E8F1FD' : '#FFFFFF', bdr: on ? '1.5px solid #0071E3' : '1px solid #E5E5EA', op: off ? '0.45' : '1',
+        badge: on ? String(dr.indexOf(key) + 1) : A.ini, br: on ? '13px' : '8px', kBg: on ? '#0071E3' : '#F2F2F7', kFg: on ? '#FFFFFF' : '#3A3A3C',
+        tog: () => this.setState(st => st.draft.includes(key) ? { draft: st.draft.filter(x => x !== key) } : st.draft.length >= 3 ? null : { draft: st.draft.concat([key]) }) };
+    });
+    const q = (S.q || '').trim().toLowerCase();
+    const cand = all.filter(k => !known(k) && !dr.includes('s:' + k.n));
+    const res = q ? cand.filter(k => k.n.toLowerCase().includes(q)).slice(0, 3)
+      : cand.filter(k => k.st !== 'C' && !dr.includes('a:' + k.ai)).map(k => ({ k, len: this.path(k).length })).filter(x => x.len >= 2 && x.len <= 4).sort((a, b) => b.len - a.len || a.k.gi - b.k.gi).slice(0, 3).map(x => x.k);
+    const results = res.map(k => { const len = this.path(k).length; return {
+      n: k.n, sub: D[k.ai].short + ' · ' + (len > 1 ? 'до него ' + pl(len, 'шаг', 'шага', 'шагов') : ST[k.st].w.toLowerCase()),
+      bg: ST[k.st].bg, bd: ST[k.st].bd, off: dFull, op: dFull ? '0.45' : '1', addLabel: 'Добавить в цель навык «' + k.n + '»',
+      add: () => this.setState(st => st.draft.length >= 3 ? null : { draft: st.draft.concat(['s:' + k.n]) }) }; });
+
+    const w = S.week, by = (ks, wk) => ks.filter(k => k.mw && wk >= k.mw).length;
+    const gainKs = all.filter(k => k.mw === w);
+    const rows = D.map(A => { const gk = gAreaK[A.ai]; return {
+      name: A.name, ini: A.ini, isGoal: !!gk, notGoal: !gk, goalK: gk || '',
+      on: S.area === A.ai, bg: S.area === A.ai ? '#F2F2F7' : 'transparent', aria: 'Показать на графике: ' + A.name,
+      count: by(A.sk, w) + ' из ' + A.sk.filter(k => k.st !== 'C').length + ' освоено',
+      pick: () => this.setState({ area: A.ai }),
+      cells: A.cells.map(k => { const s2 = this.stateAt(k, w), fresh = k.mw === w; return Object.assign({ bg: ST[s2].bg, fg: ST[s2].fg, bd: ST[s2].bd, sh: fresh ? '0 0 0 2px #FFFFFF, 0 0 0 4px #0071E3' : 'none' }, this.flags(s2)); })
+    }; });
+    const YMAX = Math.ceil(all.filter(k => k.mw).length / 5) * 5;
+    const X = wk => 28 + (wk - 1) * (320 / 11), Y = v => 252 - v * (226 / YMAX);
+    const series = ks => Array.from({ length: 12 }, (_, i) => by(ks, i + 1));
+    const line = vs => vs.map((v, i) => (i ? 'L' : 'M') + X(i + 1).toFixed(1) + ' ' + Y(v).toFixed(1)).join(' ');
+    const lines = D.filter(A => A.ai !== S.area).map(A => ({ d: line(series(A.sk)), c: 'rgba(60,60,67,0.28)', w: '1.3' }))
+      .concat([{ d: line(series(all)), c: '#1D1D1F', w: '2.2' }, { d: line(series(D[S.area].sk)), c: '#0071E3', w: '2.6' }]);
+    const tot = series(all), selS = series(D[S.area].sk);
+    let effect = '';
+    if (goals[0] && goals[0][0] === 'a') {
+      const A = D[+goals[0].slice(2)], sw = SET[goals[0]] || 12;
+      const after = A.sk.filter(k => k.mw && k.mw >= sw).length, before = A.sk.filter(k => k.mw && k.mw < sw).length;
+      effect = sw < 12 ? 'С ' + this.date(sw) + ' «' + A.name + '» — цель 1: в ней +' + pl(after, 'навык', 'навыка', 'навыков') + '. За ' + pl(sw - 1, 'неделю', 'недели', 'недель') + ' до этого — +' + before + '.' : '«' + A.name + '» — цель 1 с этой недели.';
+    }
+
+    const tabOn = { bg: '#FFFFFF', sh: '0 1px 3px rgba(0,0,0,0.12)' }, tabOff = { bg: 'transparent', sh: 'none' };
+    return {
+      summary: 'Освоено ' + mastered + ' из ' + graded + ' · +' + month + ' за месяц · пора повторить ' + review,
+      isSkills: S.tab === 'skills', isProgress: S.tab === 'progress', tabA: S.tab === 'skills' ? tabOn : tabOff, tabB: S.tab === 'progress' ? tabOn : tabOff,
+      isPortrait: S.tab === 'portrait', tabC: S.tab === 'portrait' ? tabOn : tabOff, toPortrait: () => this.setState({ tab: 'portrait', pop: null, sel: null }),
+      toSkills: () => this.setState({ tab: 'skills', pop: null, sel: null }),
+      seeIfThen: () => this.setState({ tab: 'skills', pop: null, sel: 'Если — то' }), seeSym: () => this.setState({ tab: 'skills', pop: null, sel: 'Симметрия' }), seeDiv: () => this.setState({ tab: 'skills', pop: null, sel: 'Деление с остатком' }),
+      divIn: goals.includes('s:Деление с остатком'), divText: goals.includes('s:Деление с остатком') ? '★ Деление с остатком — в цели' : '★ Добавить в цель: Деление с остатком',
+      divBg: goals.includes('s:Деление с остатком') ? '#0071E3' : '#E8F1FD', divFg: goals.includes('s:Деление с остатком') ? '#FFFFFF' : '#0066CC',
+      divGoal: () => this.setState(st => {
+        const key = 's:Деление с остатком';
+        if (st.goals.includes(key)) return { goals: st.goals.filter(x => x !== key) };
+        if (st.goals.length >= 3) return { sheet: true, draft: st.goals.slice(), q: '', sel: null, pop: null };
+        return { goals: st.goals.concat([key]) };
+      }),
+      reviewText: 'Повторить ' + pl(review, 'навык', 'навыка', 'навыков'),
+      kpis: [
+        { t: 'Освоено навыков', v: String(mastered), u: 'из ' + graded, d: 'M2 22 L14 19 L26 15 L38 12 L50 8 L62 5', c: '#34C759', delta: '+' + month + ' за месяц', dc: '#1E6B33' },
+        { t: 'С первой попытки', v: '74', u: '%', d: 'M2 18 L14 17 L26 19 L38 13 L50 11 L62 8', c: '#0071E3', delta: '+8 пунктов за месяц', dc: '#1E6B33' },
+        { t: 'Нужна подсказка', v: '1', u: 'из 5 задач', d: 'M2 8 L14 10 L26 9 L38 13 L50 15 L62 17', c: '#0071E3', delta: 'было 1 из 4', dc: '#1E6B33' },
+        { t: 'Занятия', v: '4', u: 'дня в неделю', d: 'M2 14 L14 12 L26 13 L38 12 L50 12 L62 11', c: '#8E8E93', delta: 'около 25 минут в день', dc: '#6E6E73' },
+        { t: 'Пора повторить', v: String(review), u: 'навыков', d: 'M2 20 L14 20 L26 17 L38 15 L50 12 L62 10', c: '#FF9F0A', delta: 'дольше всех — 6 недель', dc: '#8A4B00' }
+      ],
+      books: [
+        { t: 'Живая математика', a: 'Я. И. Перельман', why: 'Головоломки на перебор и смекалку — к «Логике».', c: '#FFE3C2' },
+        { t: 'Шахматы для самых маленьких', a: 'И. Г. Сухин', why: 'Сказка о шахматах — чтобы вернуться к «Стратегии».', c: '#D9F2E0' },
+        { t: 'Математические головоломки и развлечения', a: 'М. Гарднер', why: 'Фигуры и симметрия — к «Пространству».', c: '#DCE9FB' }
+      ], toProgress: () => this.setState({ tab: 'progress', pop: null, sel: null }),
+      goalChips: gInfo.map(g => ({ k: g.k, n: g.n, meta: g.meta, isSkill: g.isSkill })), noGoal: !goals.length, editText: goals.length ? 'Изменить' : 'Задать цель',
+      areas, hasSel: !!sel, s, closeSel: () => this.setState({ sel: null }),
+      toggleGoal: () => this.setState(st => {
+        const key = 's:' + st.sel;
+        if (st.goals.includes(key)) return { goals: st.goals.filter(x => x !== key) };
+        if (st.goals.length >= 3) return { sheet: true, draft: st.goals.slice(), q: '', sel: null };
+        return { goals: st.goals.concat([key]) };
+      }),
+      popOpen: !!S.pop, closePop: () => this.setState({ pop: null }),
+      openQueue: () => this.setState({ pop: 'queue', sel: null }), openLegend: () => this.setState({ pop: 'legend', sel: null }),
+      showQueue: S.pop === 'queue', showLegend: S.pop === 'legend',
+      queue, firstName: queue.length ? queue[0].n : '',
+      queueSub: goals.length ? 'По цели: ' + gInfo.map(g => (g.isSkill ? '★ ' : '') + g.short).join(', ') : 'Цели нет — как предлагает наставник',
+      legend: ['M', 'R', 'P', 'O', 'L', 'C'].map(c => Object.assign({ w: ST[c].w, bg: ST[c].bg, fg: ST[c].fg, bd: ST[c].bd }, this.flags(c))),
+      sheetOpen: !!S.sheet,
+      openSheet: () => this.setState(st => ({ sheet: true, draft: st.goals.slice(), q: '', pop: null, sel: null })),
+      cancelSheet: () => this.setState({ sheet: false, draft: null }),
+      saveSheet: () => this.setState(st => ({ goals: (st.draft || []).slice(), sheet: false, draft: null })),
+      clearDraft: () => this.setState({ draft: [] }), clearOp: dr.length ? '1' : '0.4',
+      dCount: 'В цели · ' + dr.length + ' из 3', draftRows, draftEmpty: !dr.length, sheetAreas,
+      q: S.q || '', onQ: e => this.setState({ q: e.target.value }),
+      resTitle: q ? (results.length ? 'Найдено' : 'Ничего не нашлось') : 'Например — в нескольких шагах от освоенного',
+      results, preview: this.queue(dr).map(qMap),
+      rows, lines, cursorX: X(w).toFixed(1) + 'px', week: w,
+      grid: Array.from({ length: YMAX / 5 + 1 }, (_, i) => ({ y: Y(i * 5).toFixed(0) + 'px', ty: (Y(i * 5) - 6).toFixed(0) + 'px', t: String(i * 5) })),
+      xlabels: [1, 4, 8, 12].map(wk => ({ x: X(wk).toFixed(0) + 'px', t: this.date(wk, true) })),
+      dots: [{ x: X(w).toFixed(1) + 'px', y: Y(tot[w - 1]).toFixed(1) + 'px', c: '#1D1D1F' }, { x: X(w).toFixed(1) + 'px', y: Y(selS[w - 1]).toFixed(1) + 'px', c: '#0071E3' }],
+      marks: goals.map((g, i) => ({ x: X(SET[g] || 12).toFixed(1) + 'px', k: String(i + 1), label: 'Цель ' + (i + 1) + ' поставлена ' + this.date(SET[g] || 12) })),
+      weekTitle: 'Неделя с ' + this.date(w) + (w === 12 ? ' — сейчас' : ''),
+      gainText: '+' + gainKs.length + ' за неделю', gainNames: gainKs.length ? gainKs.map(k => k.n).join(', ') : 'новых навыков нет',
+      weekLabel: 'Неделя ' + w + ' из 12 · с ' + this.date(w) + (w === 12 ? ' (сейчас)' : ''),
+      areaName: D[S.area].name,
+      weekSummary: 'К этой неделе освоено ' + pl(tot[w - 1], 'навык', 'навыка', 'навыков') + ' из ' + graded + '; в области «' + D[S.area].name + '» — ' + selS[w - 1] + '.',
+      effect, hasEffect: !!effect,
+      ticks: Array.from({ length: 12 }, (_, i) => ({ t: String(i + 1) })),
+      onWeek: e => this.setState({ week: +e.target.value }),
+      prev: () => this.setState(st => ({ week: Math.max(1, st.week - 1) })),
+      next: () => this.setState(st => ({ week: Math.min(12, st.week + 1) })),
+      togglePlay: () => this.togglePlay(), playing: S.playing, notPlaying: !S.playing, playLabel: S.playing ? 'Пауза' : 'Проиграть по неделям'
+    };
+  }
+}
+</script>
+</body>
+</html>
