@@ -388,11 +388,13 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
 :where(.ph-home) button.nt-mp-more { block-size: 44px; margin-block: -7px; }
 :where(.ph-home) button.nt-mp-more > .nt-mp-chip { background: rgba(0,113,227,0.10); color: #0058b8; font-weight: 600; }
 :where(.ph-home) .nt-mp-grid { display: grid; align-items: start; gap: 18px; margin: 0; padding: 0; list-style: none; }
+:where(.ph-home) .nt-mp-exs { grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); }
+:where(.ph-home) .nt-mp-tiers { grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
 :where(.ph-home) .nt-mp-card { box-sizing: border-box; overflow: hidden; border-radius: 20px; background: #ffffff; box-shadow: 0 1px 2px rgba(0,0,0,0.04), 0 8px 24px rgba(17,24,39,0.06); }
 :where(.ph-home) .nt-mp-ex { display: flex; flex-direction: column; align-self: stretch; }
 :where(.ph-home) .nt-mp-paper { box-sizing: border-box; display: flex; flex: 1 1 auto; flex-direction: column; gap: 14px; min-block-size: 190px; padding: 20px 22px; background-color: #ffffff; background-image: linear-gradient(rgba(0,113,227,0.08) 1px, transparent 1px), linear-gradient(90deg, rgba(0,113,227,0.08) 1px, transparent 1px); background-size: 18px 18px; background-position: -1px -1px; }
 :where(.ph-home) .nt-mp-paper p { font-size: 16px; line-height: 1.5; }
-:where(.ph-home) .nt-mp-ex-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 18px 14px; border-top: 1px solid #efeff4; }
+:where(.ph-home) .nt-mp-ex-foot { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 12px 18px 14px; border-top: 1px solid #efeff4; }
 :where(.ph-home) .nt-mp-ex-words { display: flex; flex-direction: column; min-inline-size: 0; }
 :where(.ph-home) .nt-mp-ex-words b { font-size: 14px; font-weight: 600; }
 :where(.ph-home) .nt-mp-ex-words span { color: #6e6e73; font-size: 13px; }
@@ -400,9 +402,10 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
 :where(.ph-home) .nt-mp-diff i { box-sizing: border-box; inline-size: 8px; block-size: 8px; border: 1.5px solid #8e8e93; border-radius: 50%; }
 :where(.ph-home) .nt-mp-diff i[data-on="true"] { border-color: #0071e3; background: #0071e3; }
 :where(.ph-home) .nt-mp-tier { padding: 18px 20px 10px; }
-:where(.ph-home) .nt-mp-tier-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+:where(.ph-home) .nt-mp-tier-head { display: flex; flex-direction: column; gap: 2px; margin-bottom: 6px; }
+:where(.ph-home) .nt-mp-tier-head span { color: #6e6e73; font-size: 11px; font-weight: 600; letter-spacing: 0.6px; text-transform: uppercase; }
 :where(.ph-home) .nt-mp-tier-head b { font-size: 17px; font-weight: 700; }
-:where(.ph-home) .nt-mp-tier-head span, :where(.ph-home) .nt-mp-n { flex: none; color: #6e6e73; font-size: 13px; font-variant-numeric: tabular-nums; }
+:where(.ph-home) .nt-mp-n { flex: none; color: #6e6e73; font-size: 13px; font-variant-numeric: tabular-nums; }
 :where(.ph-home) .nt-mp-tier ul { margin: 0; padding: 0; list-style: none; }
 :where(.ph-home) .nt-mp-tier li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0; border-top: 1px solid #efeff4; }
 :where(.ph-home) .nt-mp-skill { display: flex; align-items: center; gap: 8px; min-inline-size: 0; }
@@ -3100,11 +3103,11 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
         </sc-if>
       </section>
       </sc-if>
-      <!-- The examples the manifest names, each on a squared sheet: its statement and picture, its skill, band and difficulty; no answer and no solution. -->
+      <!-- The examples the manifest names, each on a squared sheet: its statement and picture, its skill and band, and its difficulty under them; no answer and no solution. As many to a row as fit 280 px wide. -->
       <sc-if value="{{hs.page.hasEx}}" hint-placeholder-val="{{ true }}">
       <section class="nt-mp-sec" aria-label="Example tasks">
         <div class="nt-mp-h2"><h2>Example tasks</h2><sc-if value="{{hs.page.exSub}}" hint-placeholder-val="{{ true }}"><span>{{hs.page.exSub}}</span></sc-if></div>
-        <ul class="nt-mp-grid" style="grid-template-columns: {{hs.page.exCols}}">
+        <ul class="nt-mp-grid nt-mp-exs">
           <sc-for list="{{hs.page.examples}}" as="e" hint-placeholder-count="3">
           <li class="nt-mp-card nt-mp-ex">
             <div class="nt-mp-paper">
@@ -3120,13 +3123,13 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
         </ul>
       </section>
       </sc-if>
-      <!-- What it teaches: the skills by tier, each its state for the profile that looks, on a connected module, and its count of tasks; the skill map of a connected one. -->
+      <!-- What it teaches: the skills by tier, each its state for the profile that looks, on a connected module, and its count of tasks; the skill map of a connected one. As many tiers to a row as fit 240 px wide, the tier's number above its name. -->
       <section class="nt-mp-sec" aria-label="What it teaches">
         <div class="nt-mp-h2"><h2>{{hs.page.skillsHead}}</h2><sc-if value="{{hs.page.hasMap}}" hint-placeholder-val="{{ true }}"><button class="nt-mp-link" onClick="{{hs.page.map}}">Open the skill map<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button></sc-if></div>
-        <div class="nt-mp-grid" style="grid-template-columns: {{hs.page.tierCols}}">
+        <div class="nt-mp-grid nt-mp-tiers">
           <sc-for list="{{hs.page.tiers}}" as="t" hint-placeholder-count="3">
           <section class="nt-mp-card nt-mp-tier" aria-label="{{t.name}}">
-            <div class="nt-mp-tier-head"><b>{{t.name}}</b><span>{{t.sub}}</span></div>
+            <div class="nt-mp-tier-head"><span>{{t.sub}}</span><b>{{t.name}}</b></div>
             <ul><sc-for list="{{t.skills}}" as="k" hint-placeholder-count="6"><li><span class="nt-mp-skill"><sc-if value="{{k.st}}" hint-placeholder-val="{{ true }}"><span class="nt-dots" aria-hidden="true"><i data-state="{{k.st}}"></i></span></sc-if>{{k.name}}<sc-if value="{{k.word}}" hint-placeholder-val="{{ true }}"><span class="nt-hidden-label">, {{k.word}}</span></sc-if></span><span class="nt-mp-n">{{k.n}}<span class="nt-hidden-label"> tasks</span></span></li></sc-for></ul>
           </section>
           </sc-for>
@@ -5816,8 +5819,8 @@ class Component extends DCLogic {
       facts, factCols: PH ? cols(facts.length, facts.length === 4 ? 2 : 3) : cols(facts.length, 6),
       hasAbout: desc.length > 0 || techs.length > 0, desc: desc.map((t) => ({ t })), hasTech: techs.length > 0, techs,
       techMore: restTech > 0 ? '+' + restTech + ' more' : '', techAll: () => this.setState({ techAll: true }),
-      hasEx: examples.length > 0, examples, exSub: banded ? 'one for each band' : '', exCols: PH ? cols(1, 1) : cols(examples.length, 3),
-      skillsHead: 'What it teaches · ' + skillsN + (skillsN === 1 ? ' skill' : ' skills'), tiers, tierCols: PH ? cols(1, 1) : cols(tiers.length, 4),
+      hasEx: examples.length > 0, examples, exSub: banded ? 'one for each band' : '',
+      skillsHead: 'What it teaches · ' + skillsN + (skillsN === 1 ? ' skill' : ' skills'), tiers,
       legend: Object.keys(WORD).filter((k) => shown.has(k)).map((st) => ({ st, word: WORD[st] })),
       info: (grade ? [['Version', grade.ver], ['Authors', 'The NovaTrail authors'], ['License', 'Apache-2.0'], ['For', 'Under 13 · grade ' + grade.n], ['Explanation language', 'English']] : d.info).map(([k, v]) => ({ k, v })),
       infoCols: PH ? cols(1, 1) : cols(3, 3),
