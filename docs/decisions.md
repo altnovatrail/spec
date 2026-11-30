@@ -4,7 +4,7 @@
 >
 > **Rule:** do not re-propose what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md), and a measurement its record of [measurements.md](measurements.md).
 >
-> The first entries rest on the dialogue about the platform with Gemini, which is not in the repository and whose arguments are retold here, on MathTrail's decisions that carry over, and on the plan of these documents; where an entry goes beyond what was settled, it calls itself a proposal of the plan. Next number — R182.
+> The first entries rest on the dialogue about the platform with Gemini, which is not in the repository and whose arguments are retold here, on MathTrail's decisions that carry over, and on the plan of these documents; where an entry goes beyond what was settled, it calls itself a proposal of the plan. Next number — R183.
 >
 > Each repository has its own log and its own numbering.
 >
@@ -4374,7 +4374,7 @@ Normative — format 0.3, from line 0.9 of `spec`: the [format text](../format/R
 - a skill the learner chose kept with the module alone, with no copy in the record — the repeat does not see it; a choice from the map for one choice;
 - a lesson of only one band; a field `band` of a lesson;
 - "at once" as 24 hours without exceptions; more tasks in the pool from `modules` instead of a second pass;
-- a daily goal as a field of the profile and an input of the engine — a change of the contract, of `api` and of `docs/privacy.md`, and one more rule;
+- a daily goal as a field of the profile and an input of the engine — a change of the contract, of `api` and of `docs/privacy.md`, and one more rule; the goal for the tutor that the cognitive map sets is no daily goal: up to three areas or skills that lead the choice across the modules, with a decision of its own;
 - three values "all mastered", "the bottom of the ladder", "a new band of the mastered"; removing branch 8;
 - a snapshot of the whole input in the record; only the skill from the map in the record — an old choice will not repeat after a change of the category or the connections;
 - the summary without these additions: a lesson does not move the queue, the turn of the probe after a lesson shifts by the number of its tasks, a correct repetition does not return from a pause, and "correct" is decided by `api`; the engine computes the summary by itself — it has no input "records of choices";
@@ -6021,7 +6021,7 @@ What a session stops knowing — why and when a decision changed — is in git (
 — *Rejected:*
 - one skill chosen for the profile, carried in the chain of choices — a skill of one module would lead another's, and no card could show it;
 - Solve giving lessons as well — the lesson has a tile of its own, and the learner chooses it there;
-- "Next up" beside the cards — two ways into one lesson, and the engine's choice across the modules the author no longer wants on Home;
+- "Next up" beside the cards — two ways into one lesson, and the engine's choice across the modules the author no longer wants on Home; it comes back on the cognitive map alone, as its Next toward the goal for the tutor;
 - the list of lessons from the package on the device — the states of the lessons are the server's runs, and the device holds no open view of lessons it has not opened;
 - "lesson N of M" on the tile — the lessons of a group have no order;
 - the order of lessons computed in `api` — a second copy of the engine's rule, which could drift;
@@ -6148,3 +6148,34 @@ What a session stops knowing — why and when a decision changed — is in git (
 - skills in `picture-kit`'s programming interface — it would tie the library to one course; its gallery names the course's skills beside each example scene, and the module keeps the list.
 
 — *Consequence:* `docs/architecture.md`; `docs/repositories.md`; `docs/concepts.md`; `picture-kit`; `modules`.
+
+## The cognitive map
+
+**R182. The cognitive map is a screen of `app` of its own, the item «Cognitive map» of its navigation, beside each module's skill map: every skill of a profile across its connected modules, grouped by areas, with three tabs — Skills, Progress and Portrait — and the goal for the tutor above them. An area is a code of a closed list of `spec` that the module format gives each skill, a module's subject its fallback. The goal for the tutor is a field of the profile and an input of the engine: up to three items in order, each an area or a skill, which change only which reachable skill and module the engine's choice across the modules takes. The history of the map is the learner model replayed over the evidence log to the end of each week; the portrait's indicators are computed by `api` from what it holds; the portrait's letter is written by a new capability of AI, `learner_summary`, from aggregates alone, for an adult.** The author's mockup, `draft/cognitive-map/`, draws the screen; its brief lists what each part needs.
+- **The areas.** `spec` keeps the closed list of areas, each a code with its words in the languages of the interface; the module format gains an area for each skill, in a minor version, and a skill with none falls in the area of its module's subject. One area gathers the skills of several modules, so «Logic» is fed by maths and chess together, and one skill taught by two modules is one cell.
+- **The reading list.** The module format gains, in the same minor version, a list of books for a skill or an area: a title, an author and what the book helps with, no link to a shop and no price. The official modules' lists are written by their authors. The portrait only picks from the lists of the learner's modules and says why.
+- **The goal for the tutor.** At most three items in order of importance, each an area or a skill; with none, the tutor leads the modules evenly. In a child's profile an adult sets it, behind the PIN, and the child sees it; an adult learner sets their own. A goal an adult sets goes into the evidence log, as the adult's correction of a module's level does. The task skill stays a choice inside one module.
+- **The goal in the engine.** The goal's items take turns — one item `[1]`, two `[1, 2]`, three `[1, 2, 1, 3]`; an area gives its reachable skills, those in progress first, then by depth; a skill gives its unmastered prerequisites by depth, then itself; when the goal's lists run out, the rest come. The corridor, consolidation, reviews and probes stay as they are. A choice toward the goal has a reason code of its own, «to the goal». `sim` measures the change before it ships, with a measure of its own — the time to master the goal — beside the criterion; Next on the cognitive map asks for the choice across the modules.
+- **The history.** The state of each skill at the end of each of the last weeks is `learner-model` replayed over the evidence log up to that moment, read through the modules' current versions; `api` keeps the result as a cache, never as a second copy of learner data.
+- **The indicators.** The share right at the first try, the share that needed a hint, the days and the minutes of practice and the skills due for review are computed by `api` when read, from the evidence log and the attempts; practice time is the time from an attempt's start to its last action, capped for pauses, and nothing is tracked outside a task. Nothing new is stored for them; a task with a rubric gives no evidence, and the contract says what each indicator leaves out.
+- **The portrait's letter.** A new capability of AI, `learner_summary`, with its rule for each age category in the admission table, its prompt and its eval set in `tutor`: it reads the aggregates of the evidence log and the traps, never the learner's work, and runs once a month or on «Refresh». The text never feeds advertising or anything outside the platform. Privacy and the DPIA are read and changed before it, and it comes last.
+- **Who reads the portrait.** The adult of a child's profile, behind the PIN, and an adult learner their own; a child sees the indicators. Whether a child sees the letter about themself is П-38. Its tone follows the presentation style by age, and its words about the learner show no gender.
+- **The mockup first.** What the brief does not draw — the phone's Portrait, the computer, the skeletons of each load, the empty states, a child's view, the goal behind the PIN — is drawn in `draft/mockup/`, in the interface mockup's style and through its runtime, and approved by the author before `app` builds the screen. `skill-map` draws the mosaic of areas and the weekly view, so that `site` can show them too.
+
+— *Why:* the author's word, on the brief of the mockup: one screen of what a learner can across every subject, how it grew, and where the tutor should lead. A field of the format names an area the author chose; a goal in the profile leads across the modules, where the task skill cannot; the evidence log is already the history, and the model is deterministic; the indicators are counts of what is held; a program decides every verdict, and the AI only words what the counts say, for the adult who cares for the learner.
+
+— *Rejected:*
+- areas through the anchor skills of the shared taxonomy — most skills rest on no anchor skill and would have no area;
+- an area for each module — «Logic» could not be fed by maths and chess together;
+- the task skill widened to several modules — it is a choice inside one module, kept with it, and a goal of areas would not fit it;
+- the goal set by a child, or by both with the adult's first — it steers what the tutor gives, which in a child's profile is the adult's to set;
+- the mockup's queue as the engine's rule, with a review in the third place of five — it would replace the reviews and probes that each module counts, untested by `sim`;
+- a weekly snapshot of the skills' state — a second copy of learner data, with its own retention and export;
+- a stored "time in a task" — a new kind of a child's data for a tile that the attempts' times already give;
+- a letter built from templates — dry, and with no advice; the AI's words come from the counts all the same;
+- the portrait's letter for the child — a text about a child is profiling, and its reader is the adult until privacy decides otherwise;
+- no reading list, or books the model names — a model asked for books invents some;
+- the cognitive map in place of the skill map — one module's map, opened from its card, stays the view of that module;
+- the mosaic drawn by `app` alone — `site` could not show it.
+
+— *Consequence:* `run/EPICS.md`; `docs/privacy.md`; `draft/cognitive-map/README.md`; later `docs/concepts.md`, `format/`, `contracts/`, `admission/`, `export/`, `docs/privacy.md`, `docs/dpia.md`, `draft/mockup/`, `engine`, `learner-model`, `sim`, `tutor`, `api`, `skill-map`, `app`, `modules`, `infra`.
