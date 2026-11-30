@@ -341,7 +341,7 @@ test("the cognitive map: Main.dc.html opens it from its place, with the device; 
     const pop = skill.frame.querySelector(".cm-pop[role=dialog]");
     assert.equal(pop.getAttribute("aria-label"), "Endgame");
     assert.equal(pop.closest(".cm-area").getAttribute("aria-label"), "Games and strategy", "it hangs in its area's card");
-    assert.equal(pop.getAttribute("style"), device === "phone" ? "" : "position: absolute; width: 372px; right: calc(-100% - 12px); transform-origin: top left; bottom: 0", "over the other column, from the last row's bottom");
+    assert.equal(pop.className, device === "phone" ? "cm-pop" : "cm-pop cm-skpop cm-skpop-r cm-skpop-up", "over the other column, from the last row's bottom");
     assert.deepEqual([...pop.querySelectorAll(".cm-step-n")].map((e) => e.textContent), ["Captures", "Two moves ahead", "Exchanges"]);
     assert.ok(skill.frame.querySelector(".cm-cell[aria-label^='Endgame']").getAttribute("aria-expanded") === "true");
     assert.ok(skill.frame.querySelector(".cm-scrim"));
@@ -830,6 +830,144 @@ test("a child's cognitive map under Later: the goal seen, set by a grown-up past
   }
 });
 
+test("the cognitive map on a computer: the window's own size past the sign-in, the iPad's layout from 600 and the phone's below; a profile with no subject has the title and the way to Subjects", async () => {
+  const flat = (el) => el.textContent.replace(/\s+/g, " ").trim();
+  const closed = async (w) => (w.doc.defaultView.close(), new Promise((resolve) => setImmediate(resolve)));
+  const root = (w) => w.frame.querySelector("dc-import > div");
+  const sizeOf = (el) => [el.style.width, el.style.height];
+
+  const signin = await drawState("signin", "desktop");
+  assert.deepEqual(sizeOf(root(signin)), ["1920px", "1080px"], "the sign-in at 1920 × 1080");
+  await closed(signin);
+  const cog = await drawState("cog", "desktop");
+  assert.deepEqual(sizeOf(root(cog)), ["100%", "100%"], "the map fills the window");
+  assert.equal(cog.app.find("CognitiveMap")[0].comp.props.device, "desktop");
+  assert.equal(cog.frame.querySelector(".cm").className, "cm cm-pad cm-win", "the iPad's layout, by the window's width");
+  assert.equal(cog.frame.querySelector("nav.nt-nav [aria-current=page]").textContent.trim(), "Cognitive map");
+  assert.ok(cog.frame.querySelector(".cm-ctrls .cm-tabs") && cog.frame.querySelector(".cm-ctrls .cm-next"), "the tabs, Next and ? keep together");
+  const account = cog.app.find("Main")[0].comp.homePops(false).account;
+  assert.match(account, /^right: calc\(max\(0px, \(100% - 74rem\) \/ 2\) \+ 36px\)/, "the profile's menu moves in with its pill");
+  await closed(cog);
+
+  // A window narrower than 600: the phone's layout, the map's and the row of places', and back from 600 as the window widens.
+  const keep = { innerWidth: globalThis.innerWidth, addEventListener: globalThis.addEventListener, removeEventListener: globalThis.removeEventListener };
+  const heard = new Set();
+  Object.assign(globalThis, { innerWidth: 420, addEventListener: (k, fn) => heard.add(fn), removeEventListener: (k, fn) => heard.delete(fn) });
+  try {
+    const narrow = await drawState("cog-skill", "desktop");
+    assert.equal(narrow.app.find("CognitiveMap")[0].comp.props.device, "phone");
+    assert.equal(narrow.frame.querySelector(".cm").className, "cm cm-phone cm-win", "the phone's layout, its sizes on the line");
+    assert.deepEqual(sizeOf(root(narrow)), ["100%", "100%"]);
+    assert.equal(narrow.frame.querySelector(".cm-pop[role=dialog]").className, "cm-pop", "a skill's pop-over a sheet");
+    assert.equal(heard.size, 1, "the board listens to the window's width");
+    globalThis.innerWidth = 600;
+    for (const fn of heard) fn();
+    narrow.app.flush();
+    assert.equal(narrow.frame.querySelector(".cm").className, "cm cm-pad cm-win");
+    assert.equal(narrow.frame.querySelector(".cm-pop[role=dialog]").className, "cm-pop cm-skpop cm-skpop-r cm-skpop-up");
+    await closed(narrow);
+    globalThis.innerWidth = 420;
+    const narrowSignin = await drawState("signin", "desktop");
+    assert.deepEqual(sizeOf(root(narrowSignin)), ["1920px", "1080px"], "the sign-in keeps its board in a narrow window");
+    await closed(narrowSignin);
+  } finally {
+    Object.assign(globalThis, keep);
+    for (const k of Object.keys(keep)) if (keep[k] === undefined) delete globalThis[k];
+  }
+
+  for (const device of ["ipad", "phone", "desktop"]) {
+    const none = await drawState("cog-empty", device);
+    const map = none.frame.querySelector(".cm");
+    assert.equal(map.querySelector(".cm-h1").textContent, "Cognitive map");
+    assert.equal(flat(map.querySelector(".cm-sum")), "", "no line of what is mastered");
+    for (const sel of [".cm-tabs", ".cm-next", ".cm-q", ".cm-goal", ".cm-areas", ".cm-key"]) assert.equal(map.querySelector(sel), null, `no ${sel}`);
+    assert.match(flat(map.querySelector(".cm-prog-empty")), /^No subjects yet The map gathers the skills of every subject this profile learns.* Open Subjects$/);
+    [...map.querySelectorAll("button")].find((b) => b.textContent === "Open Subjects").dispatchEvent(new none.doc.defaultView.MouseEvent("click", { bubbles: true }));
+    none.app.flush();
+    assert.equal(none.app.find("Main")[0].comp.state.screen, "subjects", "Open Subjects leads to Subjects");
+    await closed(none);
+  }
+  const sheet = await drawState("cog-goal-sheet", "ipad");
+  sheet.app.find("Main")[0].comp.setState({ cogNone: true });
+  sheet.app.flush();
+  sheet.app.flush();
+  assert.equal(sheet.frame.querySelector(".cm-sheet"), null, "no goal sheet over a map with no subject");
+  assert.equal(sheet.app.find("CognitiveMap")[0].comp.state.sheet, false);
+  await closed(sheet);
+});
+
+// The rules of a source's helmet at its top level, each its selector and its declarations, the box's shorthands as their longhands.
+function helmetRules(text) {
+  const css = /<style>([\s\S]*?)<\/style>/.exec(text)[1].replace(/\/\*[\s\S]*?\*\//g, "");
+  const BOX = { padding: ["padding-top", "padding-right", "padding-bottom", "padding-left"], margin: ["margin-top", "margin-right", "margin-bottom", "margin-left"],
+    "border-radius": ["border-top-left-radius", "border-top-right-radius", "border-bottom-right-radius", "border-bottom-left-radius"], gap: ["row-gap", "column-gap"] };
+  const expand = (k, v) => {
+    const L = BOX[k], p = v.split(/\s+(?![^(]*\))/);
+    if (!L) return [[k, v]];
+    if (L.length === 2) return [[L[0], p[0]], [L[1], p[1] ?? p[0]]];
+    const [t, r = t, b = t, l = r] = p;
+    return [[L[0], t], [L[1], r], [L[2], b], [L[3], l]];
+  };
+  const out = [];
+  let depth = 0, start = 0, sel = null, inAt = false;
+  for (let i = 0; i < css.length; i++) {
+    if (css[i] === "{") { if (depth === 0) { sel = css.slice(start, i).trim(); inAt = sel.startsWith("@"); start = i + 1; } depth++; }
+    else if (css[i] === "}") {
+      depth--;
+      if (depth === 0) {
+        if (!inAt) out.push({ sel, decls: css.slice(start, i).split(/;(?![^(]*\))/).map((d) => d.trim()).filter(Boolean).flatMap((d) => { const k = d.indexOf(":"); return expand(d.slice(0, k).trim(), d.slice(k + 1).trim()); }) });
+        start = i + 1;
+      }
+    }
+  }
+  return out;
+}
+
+test("the cognitive map on a computer's window: each size the phone sets otherwise than the iPad runs along a line from 390 to 1194, at no step at 600", async () => {
+  const rules = helmetRules(await readSource("CognitiveMap"));
+  const px = (v) => (v === "0" ? 0 : /^-?\d*\.?\d+px$/.test(v ?? "") ? parseFloat(v) : null);
+  const last = (list, k) => { let v; for (const r of list) for (const [key, val] of r.decls) if (key === k) v = val; return v; };
+  const of = (sel) => rules.filter((r) => r.sel === sel || r.sel === ".cm-pad " + sel);
+  // A clamp of the line at a width: the phone's value at 390, the iPad's at 1194, held beyond them.
+  const at = (v, w) => {
+    const m = /^clamp\((-?[\d.]+)px, calc\((-?[\d.]+)px \+ (-?[\d.]+) \* \(100vw - 390px\)\), (-?[\d.]+)px\)$/.exec(v);
+    assert.ok(m, `a line: ${v}`);
+    return Math.min(+m[4], Math.max(+m[1], +m[2] + +m[3] * (w - 390)));
+  };
+  let lines = 0;
+  for (const phone of rules.filter((r) => r.sel.startsWith(".cm-phone ") && !r.sel.includes(","))) {
+    const sel = phone.sel.slice(".cm-phone ".length);
+    if (sel === ".cm-pop" || sel === ".cm-sheet") continue;
+    const tail = sel.split(/[ >]/).pop();
+    const win = rules.filter((r) => r.sel === ".cm.cm-win " + sel);
+    for (const [k, v] of phone.decls) {
+      const p = px(v);
+      if (p === null) continue;
+      const iv = last(of(sel), k) ?? (tail === sel ? undefined : last(of(tail), k)) ?? (/^(padding|margin|row-gap|column-gap|border-)/.test(k) ? "0" : undefined);
+      const i = px(iv);
+      if (i === null || i === p) continue;
+      const line = last(win, k);
+      assert.ok(line, `${sel} ${k}: ${p} on the phone, ${i} on the iPad, a line on a computer`);
+      assert.ok(Math.abs(at(line, 390) - p) < 0.01 && Math.abs(at(line, 1194) - i) < 0.01, `${sel} ${k} runs from ${p} to ${i}`);
+      assert.ok(Math.abs(at(line, 600) - at(line, 599.9)) < 0.05, `${sel} ${k} does not step at 600`);
+      lines++;
+    }
+  }
+  assert.ok(lines > 150, `the sizes on lines: ${lines}`);
+
+  // The boards keep their own; a computer's window takes its class, on both sides of 600.
+  const cog = await drawState("cog-progress", "desktop");
+  assert.match(cog.frame.querySelector(".cm-grid").getAttribute("style"), /^top: calc\(var\(--y0\) - [\d.]+ \* var\(--dy\)\)$/, "the counts by the plot's line");
+  assert.ok(cog.frame.querySelector(".nt-win .ph-home"), "the page's insets on their line");
+  cog.doc.defaultView.close();
+  for (const device of ["ipad", "phone"]) {
+    const board = await drawState("cog-progress", device);
+    assert.match(board.frame.querySelector(".cm-grid").getAttribute("style"), /^top: \d+px$/, `the ${device}'s own plot`);
+    assert.ok(!board.frame.querySelector(".cm-win, .nt-win"), `the ${device}'s own sizes`);
+    board.doc.defaultView.close();
+  }
+});
+
 test("an import of a source that is not loaded, and a name that is no source's, are errors", async () => {
   await assert.rejects(mountOwn({ A: source("<p></p>", "class Component extends DCLogic { renderVals() { return {}; } }") }, "../x"), /not a source's name: \.\.\/x/);
   const { app, inst } = await mountOwn({ A: source("<sc-if value='{{on}}'><dc-import name='C'></dc-import></sc-if>", "class Component extends DCLogic { state = { on: false }; renderVals() { return this.state; } }") });
@@ -924,7 +1062,7 @@ test("the page opens a state by its address and says it is ready", async () => {
   for (const [query, reason] of [
     ["?screen=nowhere", /no state nowhere/],
     ["?screen=home&device=watch", /no device watch/],
-    ["?screen=home&device=desktop", /no desktop for home/],
+    ["?screen=home&device=desktop", /no desktop for home: a computer draws the sign-in's steps and the cognitive map alone/],
   ]) {
     const bad = await open(query);
     assert.equal(bad.doc.documentElement.dataset.ready, "error");

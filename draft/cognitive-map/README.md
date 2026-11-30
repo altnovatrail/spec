@@ -38,7 +38,7 @@ The variants of the third tab, on the page «Третья вкладка», kept
 
 The canvas's own runtime, `support.js`, is not here, as with [the interface mockup](../mockup/README.md): it is not NovaTrail's, and its license is unknown.
 
-NovaTrail's runtime, `tools/mockup/`, serves `draft/mockup/` alone. To open these files without the canvas, it has to take this folder too, and the folder's files must pass its checks. That is a task of the epic.
+The version of the screen in the interface mockup is now in `draft/mockup/`: `CognitiveMap.dc.html`, in English and in the mockup's style, opened through NovaTrail's runtime, `tools/mockup/`, which serves `draft/mockup/` alone — with what this folder does not draw: the phone's Portrait, the computer, the skeletons of each load, the empty states and a child's map. Its states and the rules of its sizes are in [the interface mockup's README](../mockup/README.md). This folder stays as the author published it.
 
 An earlier canvas of the author's, «Когнитивная карта учащегося — варианты», drew eight layouts, A to H. The design here is built on two of them: A, the mosaic of areas, and H, the growth over time.
 

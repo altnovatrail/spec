@@ -1,5 +1,6 @@
 // mockup: the named states of the interface mockup, which the page opens by its address —
-// ?screen=<name>&device=ipad|phone — and the test draws, each on both devices.
+// ?screen=<name>&device=ipad|phone|desktop — and the test draws, each on its devices: the iPad and the phone, and a computer
+// where desktop says so — the sign-in's steps and the cognitive map.
 //
 // A state is reached the way the learner or the adult reaches it in Play: from the state named by
 // from, by the steps of run, which call the handlers that renderVals of Main.dc.html gives its
@@ -193,14 +194,14 @@ export const STATES = [
 
   // The cognitive map, every skill of the profile across its modules by areas: the place of its own in the row of places,
   // CognitiveMap.dc.html drawn inside Main.dc.html. Its data are the brief's, draft/cognitive-map/. A proposal to the author.
-  { name: "cog", title: "The cognitive map: its line, the tabs, Next and ?, the goal's bar, the six areas and the key", from: "home", shows: "23 of 63 mastered · +4 this month · 5 due for review", run: (t) => t.v().hs.nav[2].go() },
-  { name: "cog-loading", title: "The cognitive map while it is read: its shapes", from: "cog", shows: "Loading the cognitive map", run: (t) => t.c.setState({ cogLoading: true }) },
-  { name: "cog-skill", title: "The cognitive map, a skill's pop-over: its modules, the path to master first, what it opens", from: "cog", shows: "First master — 3 skills", run: (t) => cogCell(t, "Games and strategy", "Endgame").pick() },
-  { name: "cog-legend", title: "The cognitive map, the legend from ?: the five states, the rubric's mark, the goal's marks and the anchor skill", from: "cog", shows: "What the colours and marks mean", run: (t) => t.vals("CognitiveMap").toggleLegend() },
-  { name: "cog-next", title: "The cognitive map, Next: the tutor's next five by the goal, each with why, and Start", from: "cog", shows: "Next from the tutor", run: (t) => t.vals("CognitiveMap").toggleNext() },
-  { name: "cog-goal-sheet", title: "The cognitive map, the goal sheet from Change: the items in order, the areas, a skill's search and how the tutor will start", from: "cog", shows: "The tutor will start with", run: (t) => t.vals("CognitiveMap").openSheet() },
+  { name: "cog", desktop: true, title: "The cognitive map: its line, the tabs, Next and ?, the goal's bar, the six areas and the key", from: "home", shows: "23 of 63 mastered · +4 this month · 5 due for review", run: (t) => t.v().hs.nav[2].go() },
+  { name: "cog-loading", desktop: true, title: "The cognitive map while it is read: its shapes", from: "cog", shows: "Loading the cognitive map", run: (t) => t.c.setState({ cogLoading: true }) },
+  { name: "cog-skill", desktop: true, title: "The cognitive map, a skill's pop-over: its modules, the path to master first, what it opens", from: "cog", shows: "First master — 3 skills", run: (t) => cogCell(t, "Games and strategy", "Endgame").pick() },
+  { name: "cog-legend", desktop: true, title: "The cognitive map, the legend from ?: the five states, the rubric's mark, the goal's marks and the anchor skill", from: "cog", shows: "What the colours and marks mean", run: (t) => t.vals("CognitiveMap").toggleLegend() },
+  { name: "cog-next", desktop: true, title: "The cognitive map, Next: the tutor's next five by the goal, each with why, and Start", from: "cog", shows: "Next from the tutor", run: (t) => t.vals("CognitiveMap").toggleNext() },
+  { name: "cog-goal-sheet", desktop: true, title: "The cognitive map, the goal sheet from Change: the items in order, the areas, a skill's search and how the tutor will start", from: "cog", shows: "The tutor will start with", run: (t) => t.vals("CognitiveMap").openSheet() },
   {
-    name: "cog-goal",
+    name: "cog-goal", desktop: true,
     title: "The cognitive map, a goal of three items saved from the sheet: an area, a skill ★ and an area",
     from: "cog-goal-sheet",
     shows: "3 Words and languages 4 of 10",
@@ -210,7 +211,7 @@ export const STATES = [
     },
   },
   {
-    name: "cog-goal-none",
+    name: "cog-goal-none", desktop: true,
     title: "The cognitive map with no goal: Remove goal and Save in the sheet",
     from: "cog-goal-sheet",
     shows: "No goal — the tutor leads every subject evenly.",
@@ -219,16 +220,16 @@ export const STATES = [
       t.vals("CognitiveMap").saveSheet();
     },
   },
-  { name: "cog-skill-goal", title: "The cognitive map, ★ Make it the goal in a skill's pop-over: the skill the goal's third item", from: "cog-skill", shows: "★ Remove from the goal", run: (t) => t.vals("CognitiveMap").s.toggleGoal() },
+  { name: "cog-skill-goal", desktop: true, title: "The cognitive map, ★ Make it the goal in a skill's pop-over: the skill the goal's third item", from: "cog-skill", shows: "★ Remove from the goal", run: (t) => t.vals("CognitiveMap").s.toggleGoal() },
   {
-    name: "cog-progress",
+    name: "cog-progress", desktop: true,
     title: "The cognitive map, Progress: the week bar, the chart of the skills mastered by week and the map of this week, a row per area",
     from: "cog",
     shows: "“Logic and reasoning”, goal 1, in the goal since 2 November: +4 skills in it. In the 7 weeks before, +1.",
     run: (t) => t.vals("CognitiveMap").tabs[1].go(),
   },
   {
-    name: "cog-progress-week",
+    name: "cog-progress-week", desktop: true,
     title: "The cognitive map, Progress: week 9 chosen by the slider and Creativity tapped — the map of that week, the chart's cursor and its area in blue",
     from: "cog-progress",
     shows: "+2 this week",
@@ -238,21 +239,23 @@ export const STATES = [
     },
   },
   // Progress opened, its history being worked out: the timer that ends it waits, so that a snapshot shows the shapes.
-  { name: "cog-progress-loading", title: "The cognitive map, Progress while its history is worked out: its shapes", from: "cog", shows: "Working out the history", settle: false, run: (t) => t.vals("CognitiveMap").tabs[1].go() },
-  { name: "cog-progress-empty", title: "The cognitive map, Progress of a profile younger than a week: no history yet, its line, goal and map its own", from: "cog-progress", shows: "No history yet", run: (t) => t.c.setState({ cogFresh: true }) },
-  { name: "cog-fresh", title: "The cognitive map of a profile younger than a week, Open Skills from Progress: its first week's map, no goal", from: "cog-progress-empty", shows: "3 of 63 mastered", run: (t) => t.vals("CognitiveMap").h.toSkills() },
+  { name: "cog-progress-loading", desktop: true, title: "The cognitive map, Progress while its history is worked out: its shapes", from: "cog", shows: "Working out the history", settle: false, run: (t) => t.vals("CognitiveMap").tabs[1].go() },
+  { name: "cog-progress-empty", desktop: true, title: "The cognitive map, Progress of a profile younger than a week: no history yet, its line, goal and map its own", from: "cog-progress", shows: "No history yet", run: (t) => t.c.setState({ cogFresh: true }) },
+  { name: "cog-fresh", desktop: true, title: "The cognitive map of a profile younger than a week, Open Skills from Progress: its first week's map, no goal", from: "cog-progress-empty", shows: "3 of 63 mastered", run: (t) => t.vals("CognitiveMap").h.toSkills() },
   {
-    name: "cog-portrait",
+    name: "cog-portrait", desktop: true,
     title: "The cognitive map, Portrait: the five indicators, the tutor's letter on November with its actions, and the books to read together",
     from: "cog",
     shows: "Written by AI on 30 November, from 46 tasks and 3 essays · may be wrong — something is wrong here",
     run: (t) => t.vals("CognitiveMap").tabs[2].go(),
   },
   // Portrait opened, being read, and its letter being written on Refresh: the timer that ends each waits, so that a snapshot shows the shapes.
-  { name: "cog-portrait-loading", title: "The cognitive map, Portrait while it is read: its shapes", from: "cog", shows: "Reading the portrait", settle: false, run: (t) => t.vals("CognitiveMap").tabs[2].go() },
-  { name: "cog-portrait-writing", title: "The cognitive map, Portrait on Refresh: the indicators stand, the letter and the books its shapes while the tutor writes", from: "cog-portrait", shows: "The tutor is writing the portrait", settle: false, run: (t) => t.vals("CognitiveMap").p.refresh() },
-  { name: "cog-portrait-empty", title: "The cognitive map, Portrait of a profile younger than a month: its own indicators, no portrait yet", from: "cog-portrait", shows: "No portrait yet", run: (t) => t.c.setState({ cogFresh: true }) },
-  { name: "cog-portrait-report", title: "The cognitive map, something is wrong here under the letter: the form Report a problem with the letter's words", from: "cog-portrait", shows: "Report a problem with these words", run: (t) => t.vals("CognitiveMap").p.report() },
+  { name: "cog-portrait-loading", desktop: true, title: "The cognitive map, Portrait while it is read: its shapes", from: "cog", shows: "Reading the portrait", settle: false, run: (t) => t.vals("CognitiveMap").tabs[2].go() },
+  { name: "cog-portrait-writing", desktop: true, title: "The cognitive map, Portrait on Refresh: the indicators stand, the letter and the books its shapes while the tutor writes", from: "cog-portrait", shows: "The tutor is writing the portrait", settle: false, run: (t) => t.vals("CognitiveMap").p.refresh() },
+  { name: "cog-portrait-empty", desktop: true, title: "The cognitive map, Portrait of a profile younger than a month: its own indicators, no portrait yet", from: "cog-portrait", shows: "No portrait yet", run: (t) => t.c.setState({ cogFresh: true }) },
+  { name: "cog-portrait-report", desktop: true, title: "The cognitive map, something is wrong here under the letter: the form Report a problem with the letter's words", from: "cog-portrait", shows: "Report a problem with these words", run: (t) => t.vals("CognitiveMap").p.report() },
+  // A profile with no subject connected, by the board's switch alone: the map's title and the way to Subjects.
+  { name: "cog-empty", desktop: true, title: "The cognitive map of a profile with no subject: no subjects yet, and Open Subjects", from: "cog", shows: "No subjects yet", run: (t) => t.c.setState({ cogNone: true }) },
 
   // A lesson of olympiad maths: the explanation and the worked example. Lessons are shut on Home while they are remade.
   { name: "lesson", title: "A lesson, the explanation", from: "home", shows: "Patterns that grow", run: lesson(OLYMPIAD) },
@@ -518,11 +521,11 @@ export const STATES = [
   { name: "later-pip", title: "Later: Pip, a child's tutor", slice: "later", from: "later-home", shows: "Hi, I’m Pip", run: (t) => (t.v().openCamera(), t.v().capture(), t.settle(), t.v().start(), t.c.openChat()) },
   { name: "later-kinds", title: "Later: the canvas kinds of other authors", slice: "later", from: "later-home", shows: "Number line", run: (t) => (t.v().openCamera(), t.v().capture(), t.settle(), t.v().start(), t.v().toggleMore()) },
   // A child's cognitive map: the goal seen and set by a grown-up, the indicators without the letter, each behind the PIN of the profile's menu.
-  { name: "later-cog", title: "Later: a child's cognitive map, the goal set by a grown-up, Change behind the PIN", slice: "later", from: "later-home", shows: "Set by a grown-up", run: (t) => t.v().hs.nav[2].go() },
-  { name: "later-cog-pin", title: "Later: a child's cognitive map, Change tapped: the PIN of the profile's menu, for the goal", slice: "later", from: "later-cog", shows: "To set the goal for the tutor", run: (t) => t.vals("CognitiveMap").openSheet() },
-  { name: "later-cog-goal", title: "Later: a child's cognitive map, the PIN entered: the goal sheet", slice: "later", from: "later-cog-pin", shows: "The tutor will start with", run: pinIn },
+  { name: "later-cog", desktop: true, title: "Later: a child's cognitive map, the goal set by a grown-up, Change behind the PIN", slice: "later", from: "later-home", shows: "Set by a grown-up", run: (t) => t.v().hs.nav[2].go() },
+  { name: "later-cog-pin", desktop: true, title: "Later: a child's cognitive map, Change tapped: the PIN of the profile's menu, for the goal", slice: "later", from: "later-cog", shows: "To set the goal for the tutor", run: (t) => t.vals("CognitiveMap").openSheet() },
+  { name: "later-cog-goal", desktop: true, title: "Later: a child's cognitive map, the PIN entered: the goal sheet", slice: "later", from: "later-cog-pin", shows: "The tutor will start with", run: pinIn },
   {
-    name: "later-cog-skill-goal",
+    name: "later-cog-skill-goal", desktop: true,
     title: "Later: a child's cognitive map, ★ Make it the goal in a skill's pop-over and the PIN: the sheet with the skill in its draft",
     slice: "later",
     from: "later-cog",
@@ -533,8 +536,8 @@ export const STATES = [
       pinIn(t);
     },
   },
-  { name: "later-cog-portrait", title: "Later: a child's cognitive map, Portrait: the indicators, and in place of the letter that it is a grown-up's", slice: "later", from: "later-cog", shows: "The tutor’s letter is for a grown-up", run: (t) => t.vals("CognitiveMap").tabs[2].go() },
-  { name: "later-cog-letter", title: "Later: a child's cognitive map, the letter opened by a grown-up with the PIN", slice: "later", from: "later-cog-portrait", shows: "The tutor on November", run: (t) => (t.vals("CognitiveMap").p.openLetter(), pinIn(t)) },
+  { name: "later-cog-portrait", desktop: true, title: "Later: a child's cognitive map, Portrait: the indicators, and in place of the letter that it is a grown-up's", slice: "later", from: "later-cog", shows: "The tutor’s letter is for a grown-up", run: (t) => t.vals("CognitiveMap").tabs[2].go() },
+  { name: "later-cog-letter", desktop: true, title: "Later: a child's cognitive map, the letter opened by a grown-up with the PIN", slice: "later", from: "later-cog-portrait", shows: "The tutor on November", run: (t) => (t.vals("CognitiveMap").p.openLetter(), pinIn(t)) },
 ];
 
 const BY_NAME = new Map(STATES.map((s) => [s.name, s]));

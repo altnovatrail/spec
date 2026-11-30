@@ -9,11 +9,16 @@
 <x-dc>
 <helmet>
 <style>
-/* The cognitive map: one component for every device, laid out by its prop device — the iPad's rules, and .cm-phone below 600 CSS px. */
+/* The cognitive map: one component for every device, laid out by its prop device — the iPad's rules from 600 CSS px, a computer's too,
+   and .cm-phone below 600. On the boards of the iPad and the phone every size is the device's. On a computer's window, .cm-win, each size
+   the phone sets otherwise than the iPad runs along a line from the phone's at 390 to the iPad's at 1194, by the rules at the end; what
+   does not fit reflows, and at 600 only the layout changes. The rules by the window's width hold .cm-win alone. */
 .cm{position:relative;display:flex;flex-direction:column;color:#1D1D1F}
 .cm-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.cm-head{display:flex;align-items:flex-end;gap:12px;min-height:60px}
-.cm-titles{flex:1 1 auto;min-width:0}
+/* The tabs, Next and ? keep together at the right; where the title and they do not fit in one row, they go under it. */
+.cm-head{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px;min-height:60px}
+.cm-titles{flex:1 1 220px;min-width:0}
+.cm-ctrls{flex:none;margin-left:auto;display:flex;align-items:center;gap:12px}
 .cm-h1{margin:0;font-size:30px;line-height:36px;font-weight:700;letter-spacing:-0.4px}
 .cm-sum{margin:2px 0 0;min-height:20px;display:flex;align-items:center;font-size:14px;line-height:20px;color:#6E6E73}
 .cm-tabs{flex:none;display:flex;gap:2px;padding:3px;border-radius:13px;background:#E3E3E8}
@@ -25,7 +30,8 @@
 .cm-anchor{position:relative;flex:none}
 .cm-q{width:44px;height:44px;border-radius:22px;background:#FFFFFF;box-shadow:0 0 0 1px rgba(0,0,0,0.08);font-size:16px;font-weight:600;color:#3A3A3C}
 .cm-q[aria-expanded="true"]{background:#E8F1FD;color:#0066CC;box-shadow:none}
-.cm-phone .cm-head{flex-wrap:wrap;align-items:flex-start;gap:10px 12px;min-height:0}
+.cm-phone .cm-head{align-items:flex-start;gap:10px 12px;min-height:0}
+.cm-phone .cm-ctrls{display:contents}
 .cm-phone .cm-h1{font-size:26px;line-height:32px;letter-spacing:-0.3px}
 .cm-phone .cm-sum{font-size:13px;line-height:18px;min-height:18px}
 .cm-phone .cm-tabs{order:3;flex:1 1 100%;border-radius:11px}
@@ -35,9 +41,9 @@
 .cm-goal-icon{grid-area:icon;width:32px;height:32px;border-radius:10px;background:#E8F1FD;color:#0066CC;display:flex;align-items:center;justify-content:center}
 .cm-goal-label{grid-area:label;font-size:14px;font-weight:600}
 .cm-chips{grid-area:chips;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-.cm-chip{height:36px;box-sizing:border-box;padding:0 12px 0 4px;border-radius:18px;background:#F2F2F7;display:inline-flex;align-items:center;gap:7px;font-size:14px;white-space:nowrap}
+.cm-chip{max-width:100%;height:36px;box-sizing:border-box;padding:0 12px 0 4px;border-radius:18px;background:#F2F2F7;display:inline-flex;align-items:center;gap:7px;font-size:14px;white-space:nowrap}
 .cm-chip-k{width:28px;height:28px;border-radius:14px;background:#0071E3;color:#FFFFFF;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
-.cm-chip-n{font-weight:600}
+.cm-chip-n{min-width:0;overflow:hidden;text-overflow:ellipsis;font-weight:600}
 .cm-chip-meta{font-size:13px;color:#6E6E73}
 .cm-none{font-size:14px;color:#6E6E73}
 .cm-change{grid-area:change;height:44px;padding:0 16px;border-radius:12px;background:#E8F1FD;color:#0066CC;font-size:14px;font-weight:600}
@@ -57,14 +63,16 @@
 .cm-lockb{display:inline-flex;align-items:center;justify-content:center;gap:6px}
 .cm-lock{flex:none;width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
 
+/* Two columns of areas while each is at least 360 wide — a map of 732, a window of 812 —, one below. */
 .cm-areas{margin-top:12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .cm-area{position:relative;background:#FFFFFF;border-radius:18px;padding:14px 16px 16px;display:flex;flex-direction:column;gap:10px}
-.cm-area-head{display:flex;align-items:center;gap:10px;min-height:28px}
+/* Where the name has less than 96 beside them, the month gain and the count go to a row of their own, the count at the right. */
+.cm-area-head{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;min-height:28px}
 .cm-ini{flex:none;width:28px;height:28px;border-radius:8px;background:#F2F2F7;color:#3A3A3C;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center}
 .cm-ini-goal{border-radius:14px;background:#0071E3;color:#FFFFFF}
-.cm-area-name{margin:0;flex:1 1 auto;min-width:0;font-size:16px;font-weight:600}
+.cm-area-name{margin:0;flex:1 1 96px;min-width:0;font-size:16px;font-weight:600}
 .cm-gain{flex:none;height:24px;padding:0 9px;border-radius:12px;background:#E5F6E9;color:#1E6B33;font-size:12px;font-weight:700;display:inline-flex;align-items:center}
-.cm-count{flex:none;font-size:13px;color:#6E6E73}
+.cm-count{flex:none;margin-left:auto;font-size:13px;color:#6E6E73}
 .cm-bar{display:flex;height:6px;border-radius:3px;overflow:hidden;background:#F2F2F7;gap:2px}
 .cm-bar>span{flex:0 1 0;min-width:0}
 /* A cell is a target of 44 around its square: 40 on the iPad, 34 on the phone, as the brief draws them. */
@@ -77,7 +85,7 @@
 .cm-diamond{position:absolute;bottom:-4px;left:-4px;width:10px;height:10px;transform:rotate(45deg);background:#1D1D1F;box-shadow:0 0 0 2px #FFFFFF}
 .cm-phone .cm-areas{margin-top:10px;grid-template-columns:minmax(0,1fr);gap:10px}
 .cm-phone .cm-area{border-radius:16px;padding:12px;gap:8px}
-.cm-phone .cm-area-head{gap:8px;min-height:24px}
+.cm-phone .cm-area-head{gap:4px 8px;min-height:24px}
 .cm-phone .cm-ini{width:24px;height:24px;border-radius:7px;font-size:12px}
 .cm-phone .cm-ini-goal{border-radius:12px}
 .cm-phone .cm-area-name{font-size:15px}
@@ -146,6 +154,18 @@
 .cm-goal-go{background:#E8F1FD;color:#0066CC}
 .cm-goal-go.cm-prim{background:#0071E3;color:#FFFFFF}
 
+/* A skill's pop-over on the iPad: over the other column, its top at its card's top, on the last row its bottom at the card's bottom;
+   in one column under its card, on the last card above it, as wide as the card where that is less than 372. */
+.cm-pad .cm-skpop{position:absolute;top:0;width:372px}
+.cm-pad .cm-skpop-r{right:calc(-100% - 12px);transform-origin:top left}
+.cm-pad .cm-skpop-l{left:calc(-100% - 12px);transform-origin:top right}
+.cm-pad .cm-skpop-up{top:auto;bottom:0}
+@media (max-width:811.98px){
+.cm-win .cm-areas{grid-template-columns:minmax(0,1fr)}
+.cm-win .cm-skpop{top:calc(100% + 8px);bottom:auto;left:auto;right:0;width:min(372px,100%);transform-origin:top right}
+.cm-win .cm-area:last-child>.cm-skpop{top:auto;bottom:calc(100% + 8px);transform-origin:bottom right}
+}
+
 /* Next: the tutor's next five, each with why; a pop-over from its button on the iPad, a sheet on the phone. */
 .cm-pad .cm-queue{position:absolute;right:0;top:calc(100% + 8px);width:380px;gap:0;padding:16px;transform-origin:top right}
 .cm-phone .cm-next-anchor{display:contents}
@@ -164,7 +184,8 @@
 .cm-phone .cm-qi-sw{width:20px;height:20px;border-radius:6px}
 .cm-phone .cm-qi-n{font-size:14px}
 
-/* The goal sheet: a sheet of 880 × 760 in the middle on the iPad, smaller only where the window is; from the bottom on the phone. */
+/* The goal sheet: a sheet of 880 × 760 in the middle on the iPad, smaller only where the window is, 24 from its edges; the preview
+   at its right, under the draft where the sheet is narrower than 720 — a window of 768 —, the body scrolling; from the bottom on the phone. */
 .cm-sheet-scrim{z-index:7;background:rgba(0,0,0,0.28)}
 .cm-sheet{position:fixed;z-index:8;box-sizing:border-box;background:#FFFFFF;display:flex;flex-direction:column;overflow:hidden;text-align:left}
 .cm-pad .cm-sheet{inset:0;margin:auto;width:min(880px,calc(100% - 48px));height:min(760px,calc(100% - 48px));border-radius:22px;box-shadow:0 24px 64px rgba(0,0,0,0.25);animation:cmPop .2s cubic-bezier(.2,.8,.2,1)}
@@ -175,6 +196,11 @@
 .cm-sheet-body{flex:1 1 auto;min-height:0;display:flex;gap:20px;padding:0 24px}
 .cm-sheet-main{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:16px;overflow-y:auto;padding-bottom:12px}
 .cm-sheet-foot{flex:none;padding:14px 24px;border-top:1px solid #F2F2F7;display:flex;align-items:center;gap:10px}
+@media (max-width:767.98px){
+.cm-win .cm-sheet-body{flex-direction:column;gap:16px;overflow-y:auto}
+.cm-win .cm-sheet-main{flex:none;overflow:visible}
+.cm-win .cm-preview{width:auto;align-self:stretch}
+}
 .cm-phone .cm-sheet-head{padding:14px 16px 10px}
 .cm-phone .cm-sheet-title{font-size:20px;line-height:26px}
 .cm-phone .cm-sheet .cm-pop-sub{font-size:13px;line-height:18px}
@@ -245,7 +271,8 @@
 .cm-btn-1{padding:0 22px;background:#0071E3;color:#FFFFFF}
 .cm-phone .cm-btn{flex:1 1 0;height:48px;font-size:16px}
 
-/* Progress: on the iPad the week's map and the chart side by side, the chart under the map where both do not fit, the week bar under them;
+/* Progress: on the iPad the week's map and the chart side by side, the chart under the map where both do not fit, the week bar under them,
+   what the week gave under its slider where the bar's row has no room for it;
    on the phone the week bar first, then the chart, then a row per area. */
 .cm-prog{margin-top:12px;display:flex;flex-wrap:wrap;align-items:stretch;gap:12px}
 .cm-card{box-sizing:border-box;min-width:0;background:#FFFFFF}
@@ -269,7 +296,7 @@
 .cm-chart-key>span{display:inline-flex;align-items:center;gap:6px}
 .cm-chart-key i{flex:none;width:16px;height:3px;border-radius:2px}
 /* The plot: its weeks across the width it has, from the gutter of the counts; its counts down a height of its device. */
-.cm-plot{--l:28px;--r:10px;position:relative;width:100%;height:210px;margin-top:8px}
+.cm-plot{--l:28px;--r:10px;--y0:186px;--dy:160px;position:relative;width:100%;height:210px;margin-top:8px}
 .cm-plot-in{position:absolute;left:var(--l);right:var(--r);top:0;height:100%}
 .cm-grid{position:absolute;left:var(--l);right:4px;height:1px;background:#F2F2F7}
 .cm-yl{position:absolute;left:0;width:22px;text-align:right;font-size:10px;line-height:12px;color:#6E6E73}
@@ -278,16 +305,18 @@
 .cm-cursor{border-left-color:rgba(29,29,31,0.35)}
 .cm-mark{position:absolute;top:0;transform:translateX(-50%);box-sizing:border-box;min-width:18px;height:18px;padding:0 5px;border-radius:9px;white-space:nowrap;background:#0071E3;color:#FFFFFF;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center}
 .cm-lines{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible}
+/* On a computer's window the lines span the band of the counts, from 0 at --y0 up by --dy, whatever the plot's height. */
+.cm-win .cm-lines{top:calc(var(--y0) - var(--dy));height:var(--dy)}
 .cm-dot{position:absolute;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:5px;box-shadow:0 0 0 2px #FFFFFF}
 .cm-chart-sum{margin:8px 0 0;font-size:13px;line-height:19px;color:#3A3A3C}
 .cm-effect{margin:8px 0 0;padding:10px 12px;border-radius:12px;background:#E8F1FD;font-size:13px;line-height:19px;color:#0A3D7A}
 .cm-weekbar{flex:1 1 100%;order:3;min-height:76px;border-radius:20px;padding:8px 20px;display:flex;flex-direction:column;justify-content:center}
-.cm-wb-row{display:flex;align-items:center;gap:12px}
+.cm-wb-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
 .cm-play{flex:none;height:44px;padding:0 16px 0 12px;border-radius:22px;background:#0071E3;color:#FFFFFF;font-size:14px;font-weight:600;display:flex;align-items:center;gap:6px;white-space:nowrap}
 .cm-play svg{width:18px;height:18px}
 .cm-step-b{flex:none;width:44px;height:44px;border-radius:22px;background:#F2F2F7;color:#1D1D1F;display:flex;align-items:center;justify-content:center}
 .cm-step-b[aria-disabled="true"]{color:#8E8E93;cursor:default}
-.cm-slider{flex:1 1 auto;min-width:0;padding:0 8px;display:flex;flex-direction:column}
+.cm-slider{flex:1 1 260px;min-width:0;padding:0 8px;display:flex;flex-direction:column}
 .cm-slider label{min-height:18px;font-size:13px;line-height:18px;font-weight:600}
 /* The range is a target of 44 high, drawn into the room of 28 between its label and its weeks. */
 .cm-range{box-sizing:border-box;width:100%;height:44px;margin:-8px 0;accent-color:#0071E3;background:transparent}
@@ -304,7 +333,7 @@
 .cm-phone .cm-prog{margin-top:10px;flex-direction:column;flex-wrap:nowrap;gap:10px}
 .cm-phone .cm-card-title{font-size:15px;line-height:20px}
 .cm-phone .cm-weekbar{flex:none;order:1;min-height:0;border-radius:16px;padding:12px;justify-content:flex-start;gap:4px}
-.cm-phone .cm-wb-row{flex-wrap:wrap;gap:10px;margin-top:6px}
+.cm-phone .cm-wb-row{gap:10px;margin-top:6px}
 .cm-phone .cm-back{margin-left:auto}
 .cm-phone .cm-slider{flex:1 1 100%;padding:0}
 .cm-phone .cm-slider label{font-size:12px}
@@ -313,7 +342,7 @@
 .cm-phone .cm-chart{flex:none;order:2;border-radius:16px;padding:12px}
 .cm-phone .cm-chart-key{gap:4px 12px}
 .cm-phone .cm-chart-key i{width:14px}
-.cm-phone .cm-plot{--l:26px;--r:16px;height:196px;margin-top:8px}
+.cm-phone .cm-plot{--l:26px;--r:16px;--y0:176px;--dy:156px;height:196px;margin-top:8px}
 .cm-phone .cm-yl{width:20px}
 .cm-phone .cm-vline{top:18px;bottom:20px}
 .cm-phone .cm-mark{min-width:16px;height:16px;padding:0 4px;border-radius:8px;font-size:10px}
@@ -406,6 +435,114 @@
 @media (prefers-reduced-motion: reduce){.cm-sk,.cm-pop,.cm-sheet{animation:none}.cm-hc{transition:none}}
 @media (forced-colors: active){.cm-lc{border:1px solid ButtonText}}
 @media (forced-colors: active){.cm-sk{outline:1px solid GrayText}}
+/* A computer's window: each size the phone's rules set otherwise than the iPad's, from the phone's at 390 to the iPad's at 1194 along a
+   line, at no step — the same on both sides of 600, where only the layout changes; the four after them keep what the sheet's preview
+   sets for itself on both devices. The pop-over and the sheet themselves are the layout's. The test of the mockup holds these to the rules above. */
+.cm.cm-win .cm-head{row-gap:clamp(10px, calc(10px + 0.00248756 * (100vw - 390px)), 12px);min-height:clamp(0px, calc(0px + 0.07462687 * (100vw - 390px)), 60px)}
+.cm.cm-win .cm-h1{font-size:clamp(26px, calc(26px + 0.00497512 * (100vw - 390px)), 30px);line-height:clamp(32px, calc(32px + 0.00497512 * (100vw - 390px)), 36px);letter-spacing:clamp(-0.4px, calc(-0.3px + -0.00012438 * (100vw - 390px)), -0.3px)}
+.cm.cm-win .cm-sum{font-size:clamp(13px, calc(13px + 0.00124378 * (100vw - 390px)), 14px);line-height:clamp(18px, calc(18px + 0.00248756 * (100vw - 390px)), 20px);min-height:clamp(18px, calc(18px + 0.00248756 * (100vw - 390px)), 20px)}
+.cm.cm-win .cm-tabs{border-top-left-radius:clamp(11px, calc(11px + 0.00248756 * (100vw - 390px)), 13px);border-top-right-radius:clamp(11px, calc(11px + 0.00248756 * (100vw - 390px)), 13px);border-bottom-right-radius:clamp(11px, calc(11px + 0.00248756 * (100vw - 390px)), 13px);border-bottom-left-radius:clamp(11px, calc(11px + 0.00248756 * (100vw - 390px)), 13px)}
+.cm.cm-win .cm-tab{min-width:clamp(0px, calc(0px + 0.13930348 * (100vw - 390px)), 112px);padding-right:clamp(8px, calc(8px + 0.00995025 * (100vw - 390px)), 16px);padding-left:clamp(8px, calc(8px + 0.00995025 * (100vw - 390px)), 16px);border-top-left-radius:clamp(8px, calc(8px + 0.00248756 * (100vw - 390px)), 10px);border-top-right-radius:clamp(8px, calc(8px + 0.00248756 * (100vw - 390px)), 10px);border-bottom-right-radius:clamp(8px, calc(8px + 0.00248756 * (100vw - 390px)), 10px);border-bottom-left-radius:clamp(8px, calc(8px + 0.00248756 * (100vw - 390px)), 10px)}
+.cm.cm-win .cm-goal{padding-top:clamp(6px, calc(12px + -0.00746269 * (100vw - 390px)), 12px);padding-right:clamp(8px, calc(12px + -0.00497512 * (100vw - 390px)), 12px);padding-bottom:clamp(6px, calc(12px + -0.00746269 * (100vw - 390px)), 12px);row-gap:clamp(8px, calc(10px + -0.00248756 * (100vw - 390px)), 10px);column-gap:clamp(10px, calc(10px + 0.00248756 * (100vw - 390px)), 12px)}
+.cm.cm-win .cm-goal-icon{width:clamp(28px, calc(28px + 0.00497512 * (100vw - 390px)), 32px);height:clamp(28px, calc(28px + 0.00497512 * (100vw - 390px)), 32px);border-top-left-radius:clamp(9px, calc(9px + 0.00124378 * (100vw - 390px)), 10px);border-top-right-radius:clamp(9px, calc(9px + 0.00124378 * (100vw - 390px)), 10px);border-bottom-right-radius:clamp(9px, calc(9px + 0.00124378 * (100vw - 390px)), 10px);border-bottom-left-radius:clamp(9px, calc(9px + 0.00124378 * (100vw - 390px)), 10px)}
+.cm.cm-win .cm-goal-label{font-size:clamp(14px, calc(15px + -0.00124378 * (100vw - 390px)), 15px)}
+.cm.cm-win .cm-chips{row-gap:clamp(6px, calc(6px + 0.00248756 * (100vw - 390px)), 8px);column-gap:clamp(6px, calc(6px + 0.00248756 * (100vw - 390px)), 8px)}
+.cm.cm-win .cm-chip{height:clamp(32px, calc(32px + 0.00497512 * (100vw - 390px)), 36px);padding-right:clamp(10px, calc(10px + 0.00248756 * (100vw - 390px)), 12px);border-top-left-radius:clamp(16px, calc(16px + 0.00248756 * (100vw - 390px)), 18px);border-top-right-radius:clamp(16px, calc(16px + 0.00248756 * (100vw - 390px)), 18px);border-bottom-right-radius:clamp(16px, calc(16px + 0.00248756 * (100vw - 390px)), 18px);border-bottom-left-radius:clamp(16px, calc(16px + 0.00248756 * (100vw - 390px)), 18px);row-gap:clamp(6px, calc(6px + 0.00124378 * (100vw - 390px)), 7px);column-gap:clamp(6px, calc(6px + 0.00124378 * (100vw - 390px)), 7px);font-size:clamp(13px, calc(13px + 0.00124378 * (100vw - 390px)), 14px)}
+.cm.cm-win .cm-chip-k{width:clamp(24px, calc(24px + 0.00497512 * (100vw - 390px)), 28px);height:clamp(24px, calc(24px + 0.00497512 * (100vw - 390px)), 28px);border-top-left-radius:clamp(12px, calc(12px + 0.00248756 * (100vw - 390px)), 14px);border-top-right-radius:clamp(12px, calc(12px + 0.00248756 * (100vw - 390px)), 14px);border-bottom-right-radius:clamp(12px, calc(12px + 0.00248756 * (100vw - 390px)), 14px);border-bottom-left-radius:clamp(12px, calc(12px + 0.00248756 * (100vw - 390px)), 14px);font-size:clamp(12px, calc(12px + 0.00124378 * (100vw - 390px)), 13px)}
+.cm.cm-win .cm-chip-meta{font-size:clamp(12px, calc(12px + 0.00124378 * (100vw - 390px)), 13px)}
+.cm.cm-win .cm-none{font-size:clamp(13px, calc(13px + 0.00124378 * (100vw - 390px)), 14px)}
+.cm.cm-win .cm-change{padding-right:clamp(12px, calc(12px + 0.00497512 * (100vw - 390px)), 16px);padding-left:clamp(12px, calc(12px + 0.00497512 * (100vw - 390px)), 16px);border-top-left-radius:clamp(10px, calc(10px + 0.00248756 * (100vw - 390px)), 12px);border-top-right-radius:clamp(10px, calc(10px + 0.00248756 * (100vw - 390px)), 12px);border-bottom-right-radius:clamp(10px, calc(10px + 0.00248756 * (100vw - 390px)), 12px);border-bottom-left-radius:clamp(10px, calc(10px + 0.00248756 * (100vw - 390px)), 12px)}
+.cm.cm-win .cm-areas{margin-top:clamp(10px, calc(10px + 0.00248756 * (100vw - 390px)), 12px);row-gap:clamp(10px, calc(10px + 0.00248756 * (100vw - 390px)), 12px);column-gap:clamp(10px, calc(10px + 0.00248756 * (100vw - 390px)), 12px)}
+.cm.cm-win .cm-area{border-top-left-radius:clamp(16px, calc(16px + 0.00248756 * (100vw - 390px)), 18px);border-top-right-radius:clamp(16px, calc(16px + 0.00248756 * (100vw - 390px)), 18px);border-bottom-right-radius:clamp(16px, calc(16px + 0.00248756 * (100vw - 390px)), 18px);border-bottom-left-radius:clamp(16px, calc(16px + 0.00248756 * (100vw - 390px)), 18px);padding-top:clamp(12px, calc(12px + 0.00248756 * (100vw - 390px)), 14px);padding-right:clamp(12px, calc(12px + 0.00497512 * (100vw - 390px)), 16px);padding-bottom:clamp(12px, calc(12px + 0.00497512 * (100vw - 390px)), 16px);padding-left:clamp(12px, calc(12px + 0.00497512 * (100vw - 390px)), 16px);row-gap:clamp(8px, calc(8px + 0.00248756 * (100vw - 390px)), 10px);column-gap:clamp(8px, calc(8px + 0.00248756 * (100vw - 390px)), 10px)}
+.cm.cm-win .cm-area-head{column-gap:clamp(8px, calc(8px + 0.00248756 * (100vw - 390px)), 10px);min-height:clamp(24px, calc(24px + 0.00497512 * (100vw - 390px)), 28px)}
+.cm.cm-win .cm-ini{width:clamp(24px, calc(24px + 0.00497512 * (100vw - 390px)), 28px);height:clamp(24px, calc(24px + 0.00497512 * (100vw - 390px)), 28px);border-top-left-radius:clamp(7px, calc(7px + 0.00124378 * (100vw - 390px)), 8px);border-top-right-radius:clamp(7px, calc(7px + 0.00124378 * (100vw - 390px)), 8px);border-bottom-right-radius:clamp(7px, calc(7px + 0.00124378 * (100vw - 390px)), 8px);border-bottom-left-radius:clamp(7px, calc(7px + 0.00124378 * (100vw - 390px)), 8px);font-size:clamp(12px, calc(12px + 0.00248756 * (100vw - 390px)), 14px)}
+.cm.cm-win .cm-ini-goal{border-top-left-radius:clamp(12px, calc(12px + 0.00248756 * (100vw - 390px)), 14px);border-top-right-radius:clamp(12px, calc(12px + 0.00248756 * (100vw - 390px)), 14px);border-bottom-right-radius:clamp(12px, calc(12px + 0.00248756 * (100vw - 390px)), 14px);border-bottom-left-radius:clamp(12px, calc(12px + 0.00248756 * (100vw - 390px)), 14px)}
+.cm.cm-win .cm-area-name{font-size:clamp(15px, calc(15px + 0.00124378 * (100vw - 390px)), 16px)}
+.cm.cm-win .cm-gain{height:clamp(22px, calc(22px + 0.00248756 * (100vw - 390px)), 24px);padding-right:clamp(7px, calc(7px + 0.00248756 * (100vw - 390px)), 9px);padding-left:clamp(7px, calc(7px + 0.00248756 * (100vw - 390px)), 9px);border-top-left-radius:clamp(11px, calc(11px + 0.00124378 * (100vw - 390px)), 12px);border-top-right-radius:clamp(11px, calc(11px + 0.00124378 * (100vw - 390px)), 12px);border-bottom-right-radius:clamp(11px, calc(11px + 0.00124378 * (100vw - 390px)), 12px);border-bottom-left-radius:clamp(11px, calc(11px + 0.00124378 * (100vw - 390px)), 12px)}
+.cm.cm-win .cm-count{font-size:clamp(12px, calc(12px + 0.00124378 * (100vw - 390px)), 13px)}
+.cm.cm-win .cm-bar{height:clamp(5px, calc(5px + 0.00124378 * (100vw - 390px)), 6px)}
+.cm.cm-win .cm-cells{row-gap:clamp(0px, calc(0px + 0.00497512 * (100vw - 390px)), 4px);column-gap:clamp(0px, calc(0px + 0.00497512 * (100vw - 390px)), 4px);margin-top:clamp(-5px, calc(-5px + 0.00373134 * (100vw - 390px)), -2px);margin-right:clamp(-5px, calc(-5px + 0.00373134 * (100vw - 390px)), -2px);margin-bottom:clamp(-5px, calc(-5px + 0.00373134 * (100vw - 390px)), -2px);margin-left:clamp(-5px, calc(-5px + 0.00373134 * (100vw - 390px)), -2px)}
+.cm.cm-win .cm-sq{width:clamp(34px, calc(34px + 0.00746269 * (100vw - 390px)), 40px);height:clamp(34px, calc(34px + 0.00746269 * (100vw - 390px)), 40px);border-top-left-radius:clamp(9px, calc(9px + 0.00124378 * (100vw - 390px)), 10px);border-top-right-radius:clamp(9px, calc(9px + 0.00124378 * (100vw - 390px)), 10px);border-bottom-right-radius:clamp(9px, calc(9px + 0.00124378 * (100vw - 390px)), 10px);border-bottom-left-radius:clamp(9px, calc(9px + 0.00124378 * (100vw - 390px)), 10px)}
+.cm.cm-win .cm-sq svg{width:clamp(15px, calc(15px + 0.00373134 * (100vw - 390px)), 18px);height:clamp(15px, calc(15px + 0.00373134 * (100vw - 390px)), 18px)}
+.cm.cm-win .cm-star{top:clamp(-6px, calc(-5px + -0.00124378 * (100vw - 390px)), -5px);right:clamp(-6px, calc(-5px + -0.00124378 * (100vw - 390px)), -5px);width:clamp(16px, calc(16px + 0.00248756 * (100vw - 390px)), 18px);height:clamp(16px, calc(16px + 0.00248756 * (100vw - 390px)), 18px);border-top-left-radius:clamp(8px, calc(8px + 0.00124378 * (100vw - 390px)), 9px);border-top-right-radius:clamp(8px, calc(8px + 0.00124378 * (100vw - 390px)), 9px);border-bottom-right-radius:clamp(8px, calc(8px + 0.00124378 * (100vw - 390px)), 9px);border-bottom-left-radius:clamp(8px, calc(8px + 0.00124378 * (100vw - 390px)), 9px)}
+.cm.cm-win .cm-star svg{width:clamp(10px, calc(10px + 0.00124378 * (100vw - 390px)), 11px);height:clamp(10px, calc(10px + 0.00124378 * (100vw - 390px)), 11px)}
+.cm.cm-win .cm-diamond{bottom:clamp(-4px, calc(-3px + -0.00124378 * (100vw - 390px)), -3px);left:clamp(-4px, calc(-3px + -0.00124378 * (100vw - 390px)), -3px);width:clamp(9px, calc(9px + 0.00124378 * (100vw - 390px)), 10px);height:clamp(9px, calc(9px + 0.00124378 * (100vw - 390px)), 10px)}
+.cm.cm-win .cm-cell>.cm-sk{border-top-left-radius:clamp(9px, calc(9px + 0.00124378 * (100vw - 390px)), 10px);border-top-right-radius:clamp(9px, calc(9px + 0.00124378 * (100vw - 390px)), 10px);border-bottom-right-radius:clamp(9px, calc(9px + 0.00124378 * (100vw - 390px)), 10px);border-bottom-left-radius:clamp(9px, calc(9px + 0.00124378 * (100vw - 390px)), 10px)}
+.cm.cm-win .cm-key{column-gap:clamp(16px, calc(16px + 0.00746269 * (100vw - 390px)), 22px);font-size:clamp(12px, calc(12px + 0.00124378 * (100vw - 390px)), 13px)}
+.cm.cm-win .cm-go{height:clamp(44px, calc(48px + -0.00497512 * (100vw - 390px)), 48px);font-size:clamp(15px, calc(16px + -0.00124378 * (100vw - 390px)), 16px)}
+.cm.cm-win .cm-qi{min-height:clamp(48px, calc(48px + 0.00497512 * (100vw - 390px)), 52px);row-gap:clamp(10px, calc(10px + 0.00248756 * (100vw - 390px)), 12px);column-gap:clamp(10px, calc(10px + 0.00248756 * (100vw - 390px)), 12px);padding-top:clamp(5px, calc(5px + 0.00124378 * (100vw - 390px)), 6px);padding-bottom:clamp(5px, calc(5px + 0.00124378 * (100vw - 390px)), 6px)}
+.cm.cm-win .cm-qi-sw{width:clamp(20px, calc(20px + 0.00497512 * (100vw - 390px)), 24px);height:clamp(20px, calc(20px + 0.00497512 * (100vw - 390px)), 24px);border-top-left-radius:clamp(6px, calc(6px + 0.00124378 * (100vw - 390px)), 7px);border-top-right-radius:clamp(6px, calc(6px + 0.00124378 * (100vw - 390px)), 7px);border-bottom-right-radius:clamp(6px, calc(6px + 0.00124378 * (100vw - 390px)), 7px);border-bottom-left-radius:clamp(6px, calc(6px + 0.00124378 * (100vw - 390px)), 7px)}
+.cm.cm-win .cm-qi-n{font-size:clamp(14px, calc(14px + 0.00124378 * (100vw - 390px)), 15px)}
+.cm.cm-win .cm-sheet-head{padding-top:clamp(14px, calc(14px + 0.00746269 * (100vw - 390px)), 20px);padding-right:clamp(16px, calc(16px + 0.00995025 * (100vw - 390px)), 24px);padding-bottom:clamp(10px, calc(10px + 0.00497512 * (100vw - 390px)), 14px);padding-left:clamp(16px, calc(16px + 0.00995025 * (100vw - 390px)), 24px)}
+.cm.cm-win .cm-sheet-title{font-size:clamp(20px, calc(20px + 0.00248756 * (100vw - 390px)), 22px);line-height:clamp(26px, calc(26px + 0.00248756 * (100vw - 390px)), 28px)}
+.cm.cm-win .cm-sheet .cm-pop-sub{font-size:clamp(13px, calc(13px + 0.00124378 * (100vw - 390px)), 14px);line-height:clamp(18px, calc(18px + 0.00248756 * (100vw - 390px)), 20px)}
+.cm.cm-win .cm-sheet-body{row-gap:clamp(16px, calc(16px + 0.00497512 * (100vw - 390px)), 20px);column-gap:clamp(16px, calc(16px + 0.00497512 * (100vw - 390px)), 20px);padding-right:clamp(16px, calc(16px + 0.00995025 * (100vw - 390px)), 24px);padding-bottom:clamp(0px, calc(16px + -0.0199005 * (100vw - 390px)), 16px);padding-left:clamp(16px, calc(16px + 0.00995025 * (100vw - 390px)), 24px)}
+.cm.cm-win .cm-sheet-main{padding-bottom:clamp(0px, calc(0px + 0.01492537 * (100vw - 390px)), 12px)}
+.cm.cm-win .cm-sheet-foot{padding-top:clamp(10px, calc(10px + 0.00497512 * (100vw - 390px)), 14px);padding-right:clamp(16px, calc(16px + 0.00995025 * (100vw - 390px)), 24px);padding-bottom:clamp(14px, calc(28px + -0.01741294 * (100vw - 390px)), 28px);padding-left:clamp(16px, calc(16px + 0.00995025 * (100vw - 390px)), 24px)}
+.cm.cm-win .cm-preview{padding-top:clamp(12px, calc(12px + 0.00497512 * (100vw - 390px)), 16px);padding-right:clamp(14px, calc(14px + 0.00248756 * (100vw - 390px)), 16px);padding-bottom:clamp(12px, calc(12px + 0.00497512 * (100vw - 390px)), 16px);padding-left:clamp(14px, calc(14px + 0.00248756 * (100vw - 390px)), 16px)}
+.cm.cm-win .cm-preview-title{font-size:clamp(15px, calc(15px + 0.00124378 * (100vw - 390px)), 16px)}
+.cm.cm-win .cm-preview .cm-qi{min-height:clamp(46px, calc(46px + 0.00497512 * (100vw - 390px)), 50px);padding-top:clamp(5px, calc(5px + 0.00124378 * (100vw - 390px)), 6px);padding-bottom:clamp(5px, calc(5px + 0.00124378 * (100vw - 390px)), 6px)}
+.cm.cm-win .cm-tgl{height:clamp(48px, calc(52px + -0.00497512 * (100vw - 390px)), 52px);row-gap:clamp(8px, calc(8px + 0.00248756 * (100vw - 390px)), 10px);column-gap:clamp(8px, calc(8px + 0.00248756 * (100vw - 390px)), 10px);padding-right:clamp(10px, calc(10px + 0.00248756 * (100vw - 390px)), 12px);padding-left:clamp(10px, calc(10px + 0.00248756 * (100vw - 390px)), 12px)}
+.cm.cm-win .cm-tgl-k{width:clamp(24px, calc(24px + 0.00248756 * (100vw - 390px)), 26px);height:clamp(24px, calc(24px + 0.00248756 * (100vw - 390px)), 26px);border-top-left-radius:clamp(7px, calc(7px + 0.00124378 * (100vw - 390px)), 8px);border-top-right-radius:clamp(7px, calc(7px + 0.00124378 * (100vw - 390px)), 8px);border-bottom-right-radius:clamp(7px, calc(7px + 0.00124378 * (100vw - 390px)), 8px);border-bottom-left-radius:clamp(7px, calc(7px + 0.00124378 * (100vw - 390px)), 8px);font-size:clamp(12px, calc(12px + 0.00124378 * (100vw - 390px)), 13px)}
+.cm.cm-win .cm-tgl[aria-pressed="true"] .cm-tgl-k{border-top-left-radius:clamp(12px, calc(12px + 0.00124378 * (100vw - 390px)), 13px);border-top-right-radius:clamp(12px, calc(12px + 0.00124378 * (100vw - 390px)), 13px);border-bottom-right-radius:clamp(12px, calc(12px + 0.00124378 * (100vw - 390px)), 13px);border-bottom-left-radius:clamp(12px, calc(12px + 0.00124378 * (100vw - 390px)), 13px)}
+.cm.cm-win .cm-tgl-bar{width:clamp(40px, calc(40px + 0.0199005 * (100vw - 390px)), 56px)}
+.cm.cm-win .cm-tgl-m{font-size:clamp(11px, calc(11px + 0.00124378 * (100vw - 390px)), 12px)}
+.cm.cm-win .cm-item-n{font-size:clamp(14px, calc(14px + 0.00124378 * (100vw - 390px)), 15px)}
+.cm.cm-win .cm-search{font-size:clamp(15px, calc(16px + -0.00124378 * (100vw - 390px)), 16px)}
+.cm.cm-win .cm-clear{font-size:clamp(13px, calc(13px + 0.00248756 * (100vw - 390px)), 15px);padding-right:clamp(4px, calc(4px + 0.00497512 * (100vw - 390px)), 8px);padding-left:clamp(4px, calc(4px + 0.00497512 * (100vw - 390px)), 8px)}
+.cm.cm-win .cm-btn{height:clamp(44px, calc(48px + -0.00497512 * (100vw - 390px)), 48px);font-size:clamp(15px, calc(16px + -0.00124378 * (100vw - 390px)), 16px)}
+.cm.cm-win .cm-prog{margin-top:clamp(10px, calc(10px + 0.00248756 * (100vw - 390px)), 12px);row-gap:clamp(10px, calc(10px + 0.00248756 * (100vw - 390px)), 12px);column-gap:clamp(10px, calc(10px + 0.00248756 * (100vw - 390px)), 12px)}
+.cm.cm-win .cm-card-title{font-size:clamp(15px, calc(15px + 0.00248756 * (100vw - 390px)), 17px);line-height:clamp(20px, calc(20px + 0.00248756 * (100vw - 390px)), 22px)}
+.cm.cm-win .cm-weekbar{min-height:clamp(0px, calc(0px + 0.09452736 * (100vw - 390px)), 76px);border-top-left-radius:clamp(16px, calc(16px + 0.00497512 * (100vw - 390px)), 20px);border-top-right-radius:clamp(16px, calc(16px + 0.00497512 * (100vw - 390px)), 20px);border-bottom-right-radius:clamp(16px, calc(16px + 0.00497512 * (100vw - 390px)), 20px);border-bottom-left-radius:clamp(16px, calc(16px + 0.00497512 * (100vw - 390px)), 20px);padding-top:clamp(8px, calc(12px + -0.00497512 * (100vw - 390px)), 12px);padding-right:clamp(12px, calc(12px + 0.00995025 * (100vw - 390px)), 20px);padding-bottom:clamp(8px, calc(12px + -0.00497512 * (100vw - 390px)), 12px);padding-left:clamp(12px, calc(12px + 0.00995025 * (100vw - 390px)), 20px);row-gap:clamp(0px, calc(4px + -0.00497512 * (100vw - 390px)), 4px);column-gap:clamp(0px, calc(4px + -0.00497512 * (100vw - 390px)), 4px)}
+.cm.cm-win .cm-wb-row{row-gap:clamp(8px, calc(10px + -0.00248756 * (100vw - 390px)), 10px);column-gap:clamp(10px, calc(10px + 0.00248756 * (100vw - 390px)), 12px);margin-top:clamp(0px, calc(6px + -0.00746269 * (100vw - 390px)), 6px)}
+.cm.cm-win .cm-slider{padding-right:clamp(0px, calc(0px + 0.00995025 * (100vw - 390px)), 8px);padding-left:clamp(0px, calc(0px + 0.00995025 * (100vw - 390px)), 8px)}
+.cm.cm-win .cm-slider label{font-size:clamp(12px, calc(12px + 0.00124378 * (100vw - 390px)), 13px)}
+.cm.cm-win .cm-chart{border-top-left-radius:clamp(16px, calc(16px + 0.00497512 * (100vw - 390px)), 20px);border-top-right-radius:clamp(16px, calc(16px + 0.00497512 * (100vw - 390px)), 20px);border-bottom-right-radius:clamp(16px, calc(16px + 0.00497512 * (100vw - 390px)), 20px);border-bottom-left-radius:clamp(16px, calc(16px + 0.00497512 * (100vw - 390px)), 20px);padding-right:clamp(12px, calc(12px + 0.00497512 * (100vw - 390px)), 16px);padding-left:clamp(12px, calc(12px + 0.00497512 * (100vw - 390px)), 16px)}
+.cm.cm-win .cm-chart-key{row-gap:clamp(4px, calc(4px + 0.00248756 * (100vw - 390px)), 6px);column-gap:clamp(12px, calc(12px + 0.00248756 * (100vw - 390px)), 14px)}
+.cm.cm-win .cm-chart-key i{width:clamp(14px, calc(14px + 0.00248756 * (100vw - 390px)), 16px)}
+.cm.cm-win .cm-plot{--l:clamp(26px, calc(26px + 0.00248756 * (100vw - 390px)), 28px);--r:clamp(10px, calc(16px + -0.00746269 * (100vw - 390px)), 16px);--y0:clamp(176px, calc(176px + 0.01243781 * (100vw - 390px)), 186px);--dy:clamp(156px, calc(156px + 0.00497512 * (100vw - 390px)), 160px);height:clamp(196px, calc(196px + 0.01741294 * (100vw - 390px)), 210px)}
+.cm.cm-win .cm-yl{width:clamp(20px, calc(20px + 0.00248756 * (100vw - 390px)), 22px)}
+.cm.cm-win .cm-vline{top:clamp(18px, calc(18px + 0.00248756 * (100vw - 390px)), 20px);bottom:clamp(20px, calc(20px + 0.00497512 * (100vw - 390px)), 24px)}
+.cm.cm-win .cm-mark{min-width:clamp(16px, calc(16px + 0.00248756 * (100vw - 390px)), 18px);height:clamp(16px, calc(16px + 0.00248756 * (100vw - 390px)), 18px);padding-right:clamp(4px, calc(4px + 0.00124378 * (100vw - 390px)), 5px);padding-left:clamp(4px, calc(4px + 0.00124378 * (100vw - 390px)), 5px);border-top-left-radius:clamp(8px, calc(8px + 0.00124378 * (100vw - 390px)), 9px);border-top-right-radius:clamp(8px, calc(8px + 0.00124378 * (100vw - 390px)), 9px);border-bottom-right-radius:clamp(8px, calc(8px + 0.00124378 * (100vw - 390px)), 9px);border-bottom-left-radius:clamp(8px, calc(8px + 0.00124378 * (100vw - 390px)), 9px);font-size:clamp(10px, calc(10px + 0.00124378 * (100vw - 390px)), 11px)}
+.cm.cm-win .cm-dot{width:clamp(9px, calc(9px + 0.00124378 * (100vw - 390px)), 10px);height:clamp(9px, calc(9px + 0.00124378 * (100vw - 390px)), 10px);margin-top:clamp(-5px, calc(-4.5px + -0.00062189 * (100vw - 390px)), -4.5px);margin-left:clamp(-5px, calc(-4.5px + -0.00062189 * (100vw - 390px)), -4.5px)}
+.cm.cm-win .cm-chart-sum{line-height:clamp(18px, calc(18px + 0.00124378 * (100vw - 390px)), 19px)}
+.cm.cm-win .cm-effect{line-height:clamp(18px, calc(18px + 0.00124378 * (100vw - 390px)), 19px)}
+.cm.cm-win .cm-wmap{border-top-left-radius:clamp(0px, calc(0px + 0.02487562 * (100vw - 390px)), 20px);border-top-right-radius:clamp(0px, calc(0px + 0.02487562 * (100vw - 390px)), 20px);border-bottom-right-radius:clamp(0px, calc(0px + 0.02487562 * (100vw - 390px)), 20px);border-bottom-left-radius:clamp(0px, calc(0px + 0.02487562 * (100vw - 390px)), 20px);padding-top:clamp(0px, calc(0px + 0.01243781 * (100vw - 390px)), 10px);padding-right:clamp(0px, calc(0px + 0.01243781 * (100vw - 390px)), 10px);padding-bottom:clamp(0px, calc(0px + 0.00995025 * (100vw - 390px)), 8px);padding-left:clamp(0px, calc(0px + 0.01243781 * (100vw - 390px)), 10px);row-gap:clamp(4px, calc(6px + -0.00248756 * (100vw - 390px)), 6px);column-gap:clamp(4px, calc(6px + -0.00248756 * (100vw - 390px)), 6px)}
+.cm.cm-win .cm-wmap-head{min-height:clamp(0px, calc(0px + 0.03482587 * (100vw - 390px)), 28px);padding-top:clamp(0px, calc(6px + -0.00746269 * (100vw - 390px)), 6px);padding-right:clamp(4px, calc(4px + 0.00248756 * (100vw - 390px)), 6px);padding-bottom:clamp(0px, calc(0px + 0.00497512 * (100vw - 390px)), 4px);padding-left:clamp(4px, calc(4px + 0.00248756 * (100vw - 390px)), 6px)}
+.cm.cm-win .cm-wmap-head>.cm-card-title{font-size:clamp(13px, calc(13px + 0.00497512 * (100vw - 390px)), 17px);line-height:clamp(18px, calc(18px + 0.00497512 * (100vw - 390px)), 22px)}
+.cm.cm-win .cm-row{min-height:clamp(0px, calc(0px + 0.06965174 * (100vw - 390px)), 56px);row-gap:clamp(8px, calc(8px + 0.00248756 * (100vw - 390px)), 10px);column-gap:clamp(8px, calc(8px + 0.00248756 * (100vw - 390px)), 10px);padding-top:clamp(5px, calc(10px + -0.00621891 * (100vw - 390px)), 10px);padding-right:clamp(8px, calc(12px + -0.00497512 * (100vw - 390px)), 12px);padding-bottom:clamp(5px, calc(10px + -0.00621891 * (100vw - 390px)), 10px);padding-left:clamp(8px, calc(12px + -0.00497512 * (100vw - 390px)), 12px)}
+.cm.cm-win .cm-row-top{row-gap:clamp(8px, calc(8px + 0.00248756 * (100vw - 390px)), 10px);column-gap:clamp(8px, calc(8px + 0.00248756 * (100vw - 390px)), 10px)}
+.cm.cm-win .cm-row-ini{width:clamp(22px, calc(22px + 0.00497512 * (100vw - 390px)), 26px);height:clamp(22px, calc(22px + 0.00497512 * (100vw - 390px)), 26px);border-top-left-radius:clamp(6px, calc(6px + 0.00248756 * (100vw - 390px)), 8px);border-top-right-radius:clamp(6px, calc(6px + 0.00248756 * (100vw - 390px)), 8px);border-bottom-right-radius:clamp(6px, calc(6px + 0.00248756 * (100vw - 390px)), 8px);border-bottom-left-radius:clamp(6px, calc(6px + 0.00248756 * (100vw - 390px)), 8px);font-size:clamp(11px, calc(11px + 0.00248756 * (100vw - 390px)), 13px)}
+.cm.cm-win .cm-row-ini.cm-ini-goal{border-top-left-radius:clamp(11px, calc(11px + 0.00248756 * (100vw - 390px)), 13px);border-top-right-radius:clamp(11px, calc(11px + 0.00248756 * (100vw - 390px)), 13px);border-bottom-right-radius:clamp(11px, calc(11px + 0.00248756 * (100vw - 390px)), 13px);border-bottom-left-radius:clamp(11px, calc(11px + 0.00248756 * (100vw - 390px)), 13px)}
+.cm.cm-win .cm-row-w{row-gap:clamp(0px, calc(8px + -0.00995025 * (100vw - 390px)), 8px);column-gap:clamp(0px, calc(8px + -0.00995025 * (100vw - 390px)), 8px)}
+.cm.cm-win .cm-row-c{margin-top:clamp(0px, calc(0px + 0.00373134 * (100vw - 390px)), 3px)}
+.cm.cm-win .cm-row-cells{row-gap:clamp(4px, calc(4px + 0.00248756 * (100vw - 390px)), 6px);column-gap:clamp(4px, calc(4px + 0.00248756 * (100vw - 390px)), 6px)}
+.cm.cm-win .cm-hc{width:clamp(15px, calc(15px + 0.00870647 * (100vw - 390px)), 22px);height:clamp(15px, calc(15px + 0.00870647 * (100vw - 390px)), 22px);border-top-left-radius:clamp(4px, calc(4px + 0.00248756 * (100vw - 390px)), 6px);border-top-right-radius:clamp(4px, calc(4px + 0.00248756 * (100vw - 390px)), 6px);border-bottom-right-radius:clamp(4px, calc(4px + 0.00248756 * (100vw - 390px)), 6px);border-bottom-left-radius:clamp(4px, calc(4px + 0.00248756 * (100vw - 390px)), 6px)}
+.cm.cm-win .cm-hc svg{width:clamp(11px, calc(11px + 0.00124378 * (100vw - 390px)), 12px);height:clamp(11px, calc(11px + 0.00124378 * (100vw - 390px)), 12px)}
+.cm.cm-win .cm-prog-empty{min-height:clamp(280px, calc(280px + 0.04975124 * (100vw - 390px)), 320px);border-top-left-radius:clamp(16px, calc(16px + 0.00497512 * (100vw - 390px)), 20px);border-top-right-radius:clamp(16px, calc(16px + 0.00497512 * (100vw - 390px)), 20px);border-bottom-right-radius:clamp(16px, calc(16px + 0.00497512 * (100vw - 390px)), 20px);border-bottom-left-radius:clamp(16px, calc(16px + 0.00497512 * (100vw - 390px)), 20px);padding-top:clamp(24px, calc(24px + 0.00995025 * (100vw - 390px)), 32px);padding-right:clamp(16px, calc(16px + 0.00995025 * (100vw - 390px)), 24px);padding-bottom:clamp(24px, calc(24px + 0.00995025 * (100vw - 390px)), 32px);padding-left:clamp(16px, calc(16px + 0.00995025 * (100vw - 390px)), 24px)}
+.cm.cm-win .cm-port{margin-top:clamp(10px, calc(10px + 0.00248756 * (100vw - 390px)), 12px);row-gap:clamp(10px, calc(10px + 0.00248756 * (100vw - 390px)), 12px);column-gap:clamp(10px, calc(10px + 0.00248756 * (100vw - 390px)), 12px)}
+.cm.cm-win .cm-kpis{row-gap:clamp(10px, calc(10px + 0.00248756 * (100vw - 390px)), 12px);column-gap:clamp(10px, calc(10px + 0.00248756 * (100vw - 390px)), 12px)}
+.cm.cm-win .cm-kpi{height:clamp(96px, calc(96px + 0.00995025 * (100vw - 390px)), 104px);padding-top:clamp(10px, calc(10px + 0.00248756 * (100vw - 390px)), 12px);padding-right:clamp(12px, calc(12px + 0.00248756 * (100vw - 390px)), 14px);padding-bottom:clamp(10px, calc(10px + 0.00248756 * (100vw - 390px)), 12px);padding-left:clamp(12px, calc(12px + 0.00248756 * (100vw - 390px)), 14px)}
+.cm.cm-win .cm-kpi-v{height:clamp(28px, calc(28px + 0.00497512 * (100vw - 390px)), 32px);font-size:clamp(22px, calc(22px + 0.00497512 * (100vw - 390px)), 26px);line-height:clamp(28px, calc(28px + 0.00497512 * (100vw - 390px)), 32px)}
+.cm.cm-win .cm-kpi-u{font-size:clamp(12px, calc(12px + 0.00124378 * (100vw - 390px)), 13px)}
+.cm.cm-win .cm-spark{width:clamp(48px, calc(48px + 0.0199005 * (100vw - 390px)), 64px);height:clamp(20px, calc(20px + 0.00746269 * (100vw - 390px)), 26px)}
+.cm.cm-win .cm-kpi-d{font-size:clamp(11.5px, calc(11.5px + 0.00062189 * (100vw - 390px)), 12px)}
+.cm.cm-win .cm-letter{border-top-left-radius:clamp(16px, calc(16px + 0.00497512 * (100vw - 390px)), 20px);border-top-right-radius:clamp(16px, calc(16px + 0.00497512 * (100vw - 390px)), 20px);border-bottom-right-radius:clamp(16px, calc(16px + 0.00497512 * (100vw - 390px)), 20px);border-bottom-left-radius:clamp(16px, calc(16px + 0.00497512 * (100vw - 390px)), 20px);padding-top:clamp(14px, calc(14px + 0.00497512 * (100vw - 390px)), 18px);padding-right:clamp(16px, calc(16px + 0.00746269 * (100vw - 390px)), 22px);padding-bottom:clamp(14px, calc(14px + 0.00497512 * (100vw - 390px)), 18px);padding-left:clamp(16px, calc(16px + 0.00746269 * (100vw - 390px)), 22px);row-gap:clamp(12px, calc(12px + 0.00248756 * (100vw - 390px)), 14px);column-gap:clamp(12px, calc(12px + 0.00248756 * (100vw - 390px)), 14px)}
+.cm.cm-win .cm-ai{width:clamp(28px, calc(28px + 0.00248756 * (100vw - 390px)), 30px);height:clamp(28px, calc(28px + 0.00248756 * (100vw - 390px)), 30px);border-top-left-radius:clamp(8px, calc(8px + 0.00124378 * (100vw - 390px)), 9px);border-top-right-radius:clamp(8px, calc(8px + 0.00124378 * (100vw - 390px)), 9px);border-bottom-right-radius:clamp(8px, calc(8px + 0.00124378 * (100vw - 390px)), 9px);border-bottom-left-radius:clamp(8px, calc(8px + 0.00124378 * (100vw - 390px)), 9px)}
+.cm.cm-win .cm-l-body{margin-left:clamp(-29px, calc(0px + -0.03606965 * (100vw - 390px)), 0px);row-gap:clamp(16px, calc(16px + 0.00248756 * (100vw - 390px)), 18px)}
+.cm.cm-win .cm-l-text{padding-right:clamp(0px, calc(0px + 0.03482587 * (100vw - 390px)), 28px);padding-left:clamp(0px, calc(0px + 0.03606965 * (100vw - 390px)), 29px)}
+.cm.cm-win .cm-lp{line-height:clamp(23px, calc(23px + 0.00124378 * (100vw - 390px)), 24px)}
+.cm.cm-win .cm-l-line{height:clamp(23px, calc(23px + 0.00124378 * (100vw - 390px)), 24px)}
+.cm.cm-win .cm-books{padding-top:clamp(0px, calc(16px + -0.0199005 * (100vw - 390px)), 16px);padding-left:clamp(0px, calc(0px + 0.03482587 * (100vw - 390px)), 28px)}
+.cm.cm-win .cm-act{padding-right:clamp(14px, calc(14px + 0.00248756 * (100vw - 390px)), 16px);padding-left:clamp(14px, calc(14px + 0.00248756 * (100vw - 390px)), 16px)}
+.cm.cm-win .cm-port-empty{min-height:clamp(260px, calc(260px + 0.04975124 * (100vw - 390px)), 300px)}
+.cm.cm-win .cm-preview .cm-qi{row-gap:10px;column-gap:10px}
+.cm.cm-win .cm-preview .cm-qi-sw{width:22px;height:22px;border-radius:6px}
+.cm.cm-win .cm-preview .cm-qi-n{font-size:14px}
+.cm.cm-win .cm-preview .cm-pop-sub{font-size:clamp(12px, calc(13px + -0.00124378 * (100vw - 390px)), 13px)}
+/* Progress's rows, each a card framed in white on the phone: the frame thins along the line, clear on the iPad's side. */
+.cm.cm-win .cm-row{border-width:clamp(0px, calc(1.5px + -0.00186567 * (100vw - 390px)), 1.5px)}
+.cm.cm-win.cm-pad .cm-row{border-style:solid;border-color:transparent}
 </style>
 </helmet>
 <div class="{{cls}}">
@@ -419,6 +556,8 @@
       <sc-if value="{{loading}}" hint-placeholder-val="{{ false }}"><i class="cm-sk" aria-hidden="true" style="width: {{sk.sum}}; height: 13px"></i></sc-if>
     </p>
   </div>
+  <sc-if value="{{some}}" hint-placeholder-val="{{ true }}">
+  <div class="cm-ctrls">
   <div role="tablist" aria-label="The map's view" class="cm-tabs">
     <sc-for list="{{tabs}}" as="t" hint-placeholder-count="3">
       <button role="tab" class="cm-tab" aria-selected="{{t.on}}" aria-disabled="{{t.off}}" onClick="{{t.go}}">{{t.label}}</button>
@@ -476,9 +615,12 @@
       </div>
     </sc-if>
   </span>
+  </div>
+  </sc-if>
 </div>
 
 <!-- ============ The goal for the tutor: its items as numbered chips and Change; on the phone a card, with the next task ============ -->
+<sc-if value="{{some}}" hint-placeholder-val="{{ true }}">
 <section class="cm-goal" aria-label="Goal for the tutor">
   <span class="cm-goal-icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="8.5"></circle><circle cx="12" cy="12" r="4.5"></circle><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"></circle></svg></span>
   <span class="cm-goal-label">Goal for the tutor<sc-if value="{{child}}" hint-placeholder-val="{{ false }}"><span class="cm-goal-by">Set by a grown-up</span></sc-if></span>
@@ -508,6 +650,7 @@
     </button>
   </sc-if>
 </section>
+</sc-if>
 
 <!-- ============ Skills: the areas, each its skills as cells by depth, and a skill's pop-over ============ -->
 <sc-if value="{{skillsOn}}" hint-placeholder-val="{{ true }}">
@@ -537,7 +680,7 @@
       </div>
       <!-- A skill's pop-over: over the other column on the iPad, its top at the card's, or its bottom on the last row; a sheet on the phone. -->
       <sc-if value="{{a.hasPop}}" hint-placeholder-val="{{ false }}">
-        <div class="cm-pop" role="dialog" aria-label="{{s.n}}" style="{{s.pos}}">
+        <div class="{{s.cls}}" role="dialog" aria-label="{{s.n}}">
           <div class="cm-pop-head">
             <div class="cm-pop-words">
               <div class="cm-pop-where">{{s.area}} · {{s.mods}}</div>
@@ -816,6 +959,18 @@
 </div>
 </sc-if>
 
+<!-- ============ No subjects yet: a profile with no subject connected, and the way to Subjects ============ -->
+<sc-if value="{{none}}" hint-placeholder-val="{{ false }}">
+<div class="cm-prog">
+  <section class="cm-card cm-prog-empty" aria-labelledby="cm-none-title">
+    <span class="cm-empty-icon" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="2"></rect><rect x="13" y="4" width="7" height="7" rx="2"></rect><rect x="4" y="13" width="7" height="7" rx="2"></rect><path d="M16.5 13.5v6M13.5 16.5h6" stroke-linecap="round"></path></svg></span>
+    <h2 id="cm-none-title" class="cm-card-title">No subjects yet</h2>
+    <p class="cm-empty-text">The map gathers the skills of every subject this profile learns, by areas — logic, numbers, words and more —, and shows how they grow week by week. Connect a subject in Subjects, and its skills come here.</p>
+    <button class="cm-change" onClick="{{toSubjects}}">Open Subjects</button>
+  </section>
+</div>
+</sc-if>
+
 <sc-if value="{{anyPop}}" hint-placeholder-val="{{ false }}">
   <button class="cm-scrim" onClick="{{closePop}}" aria-label="Close" tabindex="-1" style="background: {{scrim}}"></button>
 </sc-if>
@@ -907,7 +1062,7 @@
 </sc-if>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"device":{"editor":"enum","options":["ipad","phone","desktop"],"default":"ipad"},"loading":{"editor":"boolean","default":false},"fresh":{"editor":"boolean","default":false},"child":{"editor":"boolean","default":false},"$preview":{"width":1114,"height":760}}'>
+<script type="text/x-dc" data-dc-script data-props='{"device":{"editor":"enum","options":["ipad","phone","desktop"],"default":"ipad"},"loading":{"editor":"boolean","default":false},"fresh":{"editor":"boolean","default":false},"child":{"editor":"boolean","default":false},"none":{"editor":"boolean","default":false},"win":{"editor":"boolean","default":false},"$preview":{"width":1114,"height":760}}'>
 // The cognitive map of draft/cognitive-map/, the author's brief, in the interface mockup's runtime: its data are the brief's,
 // synthetic — six areas fed by five modules that are not Home's —, its words in English.
 // Each area: its name, its short name, its initial, and its skills as name:state:modules[:A for an anchor skill]:prerequisites.
@@ -954,6 +1109,8 @@ const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 
 // The plot on each device: its height, and where the counts run from the bottom to the top.
 const PLOT = { ipad: { h: 210, y0: 186, dy: 160 }, phone: { h: 196, y0: 176, dy: 156 } };
 const plural = (n, one, many) => n + ' ' + (n === 1 ? one : many);
+// A size on a computer's window: the phone's at 390 CSS px, the iPad's at 1194, on the line between, and held beyond them.
+const LINE = (ph, pad) => ph === pad ? ph + 'px' : 'clamp(' + Math.min(ph, pad) + 'px, calc(' + ph + 'px + ' + +((pad - ph) / 804).toFixed(8) + ' * (100vw - 390px)), ' + Math.max(ph, pad) + 'px)';
 // Portrait: read for 0.9 s the first time it opens, its letter written anew in 2.4 s on Refresh.
 const PORTRAIT_MS = 900, WRITE_MS = 2400;
 // The letter of the month, the brief's in neutral words, no word of the learner's gender and none to the learner: its paragraphs as
@@ -1002,6 +1159,12 @@ class Component extends DCLogic {
     this.askPin('goal', () => goals.includes(key) ? this.openSheet('', goals.filter((x) => x !== key))
       : goals.length >= 3 ? this.openSheet(n) : this.openSheet('', goals.concat([key])));
   }
+  // A computer's window, the prop win of Main.dc.html: its sizes run along the line from the phone's to the iPad's.
+  win() { return this.props.win === true || this.props.win === 'true' || this.props.device === 'desktop'; }
+  // A size of the phone and of the iPad, in px: the device's on its board, on a computer's window along the line.
+  size(ph, pad) { return this.win() ? LINE(ph, pad) : (this.props.device === 'phone' ? ph : pad) + 'px'; }
+  // A profile with no subject connected: Main.dc.html says so by the prop none.
+  none() { return this.props.none === true || this.props.none === 'true'; }
   // A profile younger than a week: Main.dc.html says so by the prop fresh, and its map, goal and history are its own.
   fresh() { return this.props.fresh === true || this.props.fresh === 'true'; }
   // What belongs to the profile drawn: the brief's goal — the area Logic first, the skill Perspective second —, none for a new one.
@@ -1011,6 +1174,10 @@ class Component extends DCLogic {
   }
   // Another profile drawn on the same screen: what was the other's goes, the tab stays.
   componentDidUpdate() {
+    if (this.none() !== !!this._none) {
+      this._none = this.none();
+      if (this._none) this.setState({ sheet: false, draft: [], q: '', sel: null, pop: null });
+    }
     if (this.child() !== this._child) {
       this._child = this.child();
       this.setState({ letter: false, sheet: false, draft: [], q: '', sel: null, pop: null });
@@ -1195,7 +1362,9 @@ class Component extends DCLogic {
     const series = (ks) => Array.from({ length: WEEKS }, (_, i) => by(ks, i + 1));
     const top = Math.ceil(all.filter((k) => k.mw).length / 5) * 5;
     const f = (wk) => (wk - 1) / (WEEKS - 1), X = (wk) => (f(wk) * 100).toFixed(2) + '%', Y = (v) => P.y0 - v * (P.dy / top);
-    const line = (vs) => vs.map((v, i) => (i ? 'L' : 'M') + (f(i + 1) * 1000).toFixed(1) + ' ' + Y(v).toFixed(1)).join(' ');
+    // On a computer's window a count stands at --y0 less its share of --dy, and the lines' box is that band, 1000 high.
+    const win = this.win(), at = (v, less) => win ? 'calc(var(--y0) - ' + +(v / top).toFixed(5) + ' * var(--dy)' + (less ? ' - ' + less + 'px' : '') + ')' : (Y(v) - (less || 0)).toFixed(0) + 'px';
+    const line = (vs) => vs.map((v, i) => (i ? 'L' : 'M') + (f(i + 1) * 1000).toFixed(1) + ' ' + (win ? (1000 - (v / top) * 1000) : Y(v)).toFixed(1)).join(' ');
     const tot = series(all), sel = series(A0.sk), gained = all.filter((k) => k.mw === w), first = S.goals[0];
     let effect = '';
     if (first && first[0] === 'a') {
@@ -1204,7 +1373,7 @@ class Component extends DCLogic {
       effect = sw < WEEKS ? '“' + A.name + '”, goal 1, in the goal since ' + this.date(sw) + ': +' + plural(after, 'skill', 'skills') + ' in it. In the ' + plural(sw - 1, 'week', 'weeks') + ' before, +' + before + '.'
         : '“' + A.name + '”, goal 1, in the goal from this week.';
     }
-    const weekTitle = 'Week from ' + this.date(w) + (w === WEEKS ? ' — now' : ''), ring = PH ? '0 0 0 1.5px #FFFFFF, 0 0 0 3px #0071E3' : '0 0 0 2px #FFFFFF, 0 0 0 4px #0071E3';
+    const weekTitle = 'Week from ' + this.date(w) + (w === WEEKS ? ' — now' : ''), ring = '0 0 0 ' + this.size(1.5, 2) + ' #FFFFFF, 0 0 0 ' + this.size(3, 4) + ' #0071E3';
     return {
       rows: D.map((A) => {
         const gk = gAreaK[A.ai];
@@ -1213,8 +1382,8 @@ class Component extends DCLogic {
           cells: A.cells.map((k) => { const st = this.stateAt(k, w); return { ...ST[st], ...ICON[st], sh: k.mw === w ? ring : 'none' }; }) };
       }),
       mapTitle: PH ? 'Areas — tap one to show it on the chart' : weekTitle, titled: PH || !busy, untitled: !PH && busy,
-      areaName: A0.name, box: '0 0 1000 ' + P.h,
-      grid: Array.from({ length: top / 5 + 1 }, (_, i) => ({ y: Y(i * 5).toFixed(0) + 'px', ty: (Y(i * 5) - 6).toFixed(0) + 'px', t: String(i * 5) })),
+      areaName: A0.name, box: '0 0 1000 ' + (win ? 1000 : P.h),
+      grid: Array.from({ length: top / 5 + 1 }, (_, i) => ({ y: at(i * 5), ty: at(i * 5, 6), t: String(i * 5) })),
       xlabels: [1, 4, 8, 12].map((wk) => ({ x: X(wk), t: this.date(wk, true) })),
       // Items set in one week share its mark: «2 3».
       marks: [...new Set(S.goals.map((g) => S.since[g] || WEEKS))].sort((a, b) => a - b)
@@ -1222,9 +1391,9 @@ class Component extends DCLogic {
       cursor: X(w),
       lines: D.filter((A) => A.ai !== S.area).map((A) => ({ d: line(series(A.sk)), c: 'rgba(60,60,67,0.3)', w: PH ? '1.2' : '1.3' }))
         .concat([{ d: line(tot), c: '#1D1D1F', w: PH ? '2' : '2.2' }, { d: line(sel), c: '#0071E3', w: PH ? '2.4' : '2.6' }]),
-      dots: [{ x: X(w), y: Y(tot[w - 1]).toFixed(1) + 'px', c: '#1D1D1F' }, { x: X(w), y: Y(sel[w - 1]).toFixed(1) + 'px', c: '#0071E3' }],
+      dots: [tot[w - 1], sel[w - 1]].map((v, i) => ({ x: X(w), y: win ? at(v) : Y(v).toFixed(1) + 'px', c: i ? '#0071E3' : '#1D1D1F' })),
       weekSummary: 'By this week, ' + tot[w - 1] + ' of ' + graded(all) + ' skills mastered; in “' + A0.name + '”, ' + sel[w - 1] + '.',
-      effect, hasEffect: !!effect, skEffect: PH ? '74px' : '58px',
+      effect, hasEffect: !!effect, skEffect: this.size(74, 58),
       weekTitle, gainText: '+' + gained.length + ' this week', gainNames: gained.length ? gained.map((k) => k.n).join(', ') : 'No new skills',
       week: String(w), weekLabel: 'Week ' + w + ' of ' + WEEKS, weekText: 'Week ' + w + ' of ' + WEEKS + ', from ' + this.date(w),
       ticks: Array.from({ length: WEEKS }, (_, i) => ({ t: String(i + 1) })), noPrev: busy || w === 1, noNext: busy || w === WEEKS,
@@ -1290,15 +1459,16 @@ class Component extends DCLogic {
       report: () => typeof this.props.report === 'function' && this.props.report(words),
       toSkills: () => this.openTab('skills'),
       // The shapes: as many lines as the letter takes on each device, the actions and the line under the letter as wide as theirs.
-      sk: { v: PH ? '20px' : '24px',
+      sk: { v: this.size(20, 24),
         paras: (PH ? [5, 9, 4] : [3, 4, 2]).map((n) => ({ lines: Array.from({ length: n }, (_, i) => ({ w: i === n - 1 ? '62%' : '100%' })) })),
-        acts: [{ w: PH ? '312px' : '316px' }, { w: PH ? '140px' : '144px' }],
+        acts: [{ w: this.size(312, 316) }, { w: this.size(140, 144) }],
         foot: PH ? [{ w: '100%' }, { w: '64%' }] : [{ w: '580px' }] }
     };
   }
 
   renderVals() {
-    const D = this.data(), S = this.state, all = this._all, PH = this.props.device === 'phone', loading = this.props.loading === true || this.props.loading === 'true';
+    const D = this.data(), S = this.state, all = this._all, PH = this.props.device === 'phone', none = this.none();
+    const loading = !none && (this.props.loading === true || this.props.loading === 'true');
     const known = (k) => this.known(k), look = (st) => ({ ...ST[st], ...ICON[st] });
     const goals = S.goals, gInfo = goals.map((g, i) => this.goalInfo(g, i));
     const gAreaK = {}, gSkillK = {};
@@ -1333,8 +1503,9 @@ class Component extends DCLogic {
         path: before.map((k, i) => ({ i: String(i + 1), n: k.n, w: ST[k.st].w, bg: ST[k.st].bg, bd: ST[k.st].bd, pick: pick(k) })),
         pre: sel.pre.map(chip), noPre: !sel.pre.length, post: sel.post.map(chip), noPost: !sel.post.length,
         locked, goText: sel.st === 'R' ? 'Review' : sel.st === 'C' ? 'Write' : locked ? 'Locked for now' : known(sel) ? 'Practise more' : 'Practise',
-        // On the iPad it covers the other column, its top at the card's top, on the last row its bottom at the card's bottom.
-        pos: PH ? '' : 'position: absolute; width: 372px; ' + (sel.ai % 2 === 0 ? 'right: calc(-100% - 12px); transform-origin: top left' : 'left: calc(-100% - 12px); transform-origin: top right') + '; ' + (last ? 'bottom: 0' : 'top: 0') };
+        // On the iPad it covers the other column, its top at the card's top, on the last row its bottom at the card's bottom; the styles
+        // .cm-skpop hang it in one column too.
+        cls: 'cm-pop' + (PH ? '' : ' cm-skpop ' + (sel.ai % 2 === 0 ? 'cm-skpop-r' : 'cm-skpop-l') + (last ? ' cm-skpop-up' : '')) };
     }
 
     const areas = D.map((A) => {
@@ -1362,7 +1533,7 @@ class Component extends DCLogic {
     const qMap = (it, i) => ({ i: String(i + 1), n: it.k.n, why: it.why, bg: ST[it.k.st].bg, bd: ST[it.k.st].bd, wc: TONE[it.tone], pick: pick(it.k) });
     const queue = this.queue(goals).map(qMap), first = queue[0];
     const note = (n) => n ? 'Tasks come from the goal’s items by turns, the first more often. Reviews and probes come in their own time.' : 'With no goal the tutor leads every subject evenly. Reviews and probes come in their own time.';
-    const legendOn = !loading && S.pop === 'legend', nextOn = !loading && S.pop === 'next', sheetOn = !loading && S.sheet;
+    const legendOn = !loading && S.pop === 'legend', nextOn = !loading && S.pop === 'next', sheetOn = !loading && !none && S.sheet;
 
     // The goal sheet: its draft until Save.
     const dr = sheetOn ? S.draft : [], dFull = dr.length >= 3;
@@ -1396,12 +1567,15 @@ class Component extends DCLogic {
       return { label, on: String(S.tab === id), off: off || undefined, go: off ? undefined : () => this.openTab(id) };
     };
     // Progress: its shapes until the history is worked out; for a profile younger than a week, no history at all.
-    const onSkills = S.tab === 'skills', onProg = S.tab === 'progress', fresh = this.fresh();
+    const onSkills = !none && S.tab === 'skills', onProg = !none && S.tab === 'progress', fresh = this.fresh();
     const hBusy = !fresh && (loading || S.hist !== 'ready');
     const h = { ...this.historyVals(D, gAreaK, PH, hBusy), on: onProg && !fresh, empty: onProg && fresh, busy: hBusy, ready: !hBusy };
     const p = this.portraitVals({ PH, loading, mastered, graded, review, month, gSkillK, full, pick });
+    if (none) p.on = false;
     return {
-      cls: 'cm ' + (PH ? 'cm-phone' : 'cm-pad'), pad: !PH, phone: PH, loading, loaded: !loading, star: STAR,
+      cls: 'cm ' + (PH ? 'cm-phone' : 'cm-pad') + (this.win() ? ' cm-win' : ''), pad: !PH, phone: PH, loading, loaded: !loading && !none, star: STAR,
+      // A profile with no subject has the title alone and the way to Subjects, by the prop subjects of Main.dc.html.
+      none, some: !none, toSubjects: () => typeof this.props.subjects === 'function' && this.props.subjects(),
       // A profile younger than a week has no month to count; nothing due, no word of it.
       summary: [mastered + ' of ' + graded + ' mastered', fresh ? '' : '+' + month + ' this month', review ? review + ' due for review' : ''].filter(Boolean).join(' · '),
       tabs: [tab('skills', 'Skills'), tab('progress', 'Progress'), tab('portrait', 'Portrait')],
@@ -1430,10 +1604,10 @@ class Component extends DCLogic {
       legendOn, legendStr: String(legendOn), toggleLegend: () => loading || this.setState({ pop: S.pop === 'legend' ? null : 'legend', sel: null }),
       legendPos: PH ? '' : 'position: absolute; right: 0; top: calc(100% + 8px); width: 300px; transform-origin: top right',
       legend: ['M', 'R', 'P', 'O', 'L', 'C'].map((c) => look(c)),
-      anyPop: !!sel || legendOn || nextOn, scrim: PH ? 'rgba(0,0,0,0.22)' : 'transparent', closePop: () => this.setState({ sel: null, pop: null }),
+      anyPop: !none && (!!sel || legendOn || nextOn), scrim: PH ? 'rgba(0,0,0,0.22)' : 'transparent', closePop: () => this.setState({ sel: null, pop: null }),
       // The shapes while the map is read: as large as what they stand for on each device.
-      sk: { sum: PH ? '230px' : '320px', chipH: PH ? '32px' : '36px', ini: PH ? '24px' : '28px', bar: PH ? '5px' : '6px',
-        two: [{ chip: PH ? '128px' : '150px' }, { chip: PH ? '104px' : '128px' }],
+      sk: { sum: this.size(230, 320), chipH: this.size(32, 36), ini: this.size(24, 28), bar: this.size(5, 6),
+        two: [{ chip: this.size(128, 150) }, { chip: this.size(104, 128) }],
         areas: D.map((A, i) => ({ name: ['46%', '58%', '40%', '52%', '44%', '34%'][i % 6], cells: A.cells.map((k, j) => ({ ml: j > 0 && A.cells[j - 1].d !== k.d ? '10px' : '0' })) })) }
     };
   }
