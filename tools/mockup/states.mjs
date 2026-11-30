@@ -218,6 +218,27 @@ export const STATES = [
     },
   },
   { name: "cog-skill-goal", title: "The cognitive map, ★ Make it the goal in a skill's pop-over: the skill the goal's third item", from: "cog-skill", shows: "★ Remove from the goal", run: (t) => t.vals("CognitiveMap").s.toggleGoal() },
+  {
+    name: "cog-progress",
+    title: "The cognitive map, Progress: the week bar, the chart of the skills mastered by week and the map of this week, a row per area",
+    from: "cog",
+    shows: "“Logic and reasoning”, goal 1, in the goal since 2 November: +4 skills in it. In the 7 weeks before, +1.",
+    run: (t) => t.vals("CognitiveMap").tabs[1].go(),
+  },
+  {
+    name: "cog-progress-week",
+    title: "The cognitive map, Progress: week 9 chosen by the slider and Creativity tapped — the map of that week, the chart's cursor and its area in blue",
+    from: "cog-progress",
+    shows: "+2 this week",
+    run: (t) => {
+      t.vals("CognitiveMap").h.onWeek({ target: { value: "9" } });
+      t.vals("CognitiveMap").h.rows.find((r) => r.name === "Creativity").pick();
+    },
+  },
+  // Progress opened, its history being worked out: the timer that ends it waits, so that a snapshot shows the shapes.
+  { name: "cog-progress-loading", title: "The cognitive map, Progress while its history is worked out: its shapes", from: "cog", shows: "Working out the history", settle: false, run: (t) => t.vals("CognitiveMap").tabs[1].go() },
+  { name: "cog-progress-empty", title: "The cognitive map, Progress of a profile younger than a week: no history yet, its line, goal and map its own", from: "cog-progress", shows: "No history yet", run: (t) => t.c.setState({ cogFresh: true }) },
+  { name: "cog-fresh", title: "The cognitive map of a profile younger than a week, Open Skills from Progress: its first week's map, no goal", from: "cog-progress-empty", shows: "3 of 63 mastered", run: (t) => t.vals("CognitiveMap").h.toSkills() },
 
   // A lesson of olympiad maths: the explanation and the worked example. Lessons are shut on Home while they are remade.
   { name: "lesson", title: "A lesson, the explanation", from: "home", shows: "Patterns that grow", run: lesson(OLYMPIAD) },

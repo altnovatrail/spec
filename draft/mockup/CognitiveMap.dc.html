@@ -241,10 +241,102 @@
 .cm-btn-1{padding:0 22px;background:#0071E3;color:#FFFFFF}
 .cm-phone .cm-btn{flex:1 1 0;height:48px;font-size:16px}
 
+/* Progress: on the iPad the week's map and the chart side by side, the chart under the map where both do not fit, the week bar under them;
+   on the phone the week bar first, then the chart, then a row per area. */
+.cm-prog{margin-top:12px;display:flex;flex-wrap:wrap;align-items:stretch;gap:12px}
+.cm-card{box-sizing:border-box;min-width:0;background:#FFFFFF}
+.cm-card-title{margin:0;font-size:17px;line-height:22px;font-weight:600}
+.cm-wmap{order:1;flex:999 1 560px;border-radius:20px;padding:10px 10px 8px;display:flex;flex-direction:column;gap:4px}
+.cm-wmap-head{min-height:28px;padding:0 6px 4px;display:flex;align-items:center}
+.cm-row{box-sizing:border-box;width:100%;min-height:56px;border-radius:14px;padding:5px 8px;display:flex;align-items:center;gap:10px;text-align:left}
+.cm-row[aria-pressed="true"]{background:#F2F2F7}
+.cm-row-top{flex:none;display:flex;align-items:center;gap:10px}
+.cm-row-ini{flex:none;width:26px;height:26px;border-radius:8px;background:#F2F2F7;color:#3A3A3C;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.cm-row[aria-pressed="true"] .cm-row-ini:not(.cm-ini-goal){background:#FFFFFF}
+.cm-row-ini.cm-ini-goal{border-radius:13px;background:#0071E3;color:#FFFFFF}
+.cm-row-w{width:150px;min-width:0}
+.cm-row-n{display:block;font-size:14px;line-height:17px;font-weight:600}
+.cm-row-c{display:block;margin-top:3px;min-height:16px;font-size:12px;line-height:16px;color:#6E6E73}
+.cm-row-cells{flex:1 1 auto;min-width:0;display:flex;flex-wrap:wrap;gap:6px}
+.cm-hc{flex:none;box-sizing:border-box;width:22px;height:22px;border-radius:6px;display:flex;align-items:center;justify-content:center;transition:background-color .3s ease}
+.cm-hc svg{width:12px;height:12px}
+.cm-chart{order:2;flex:1 1 390px;border-radius:20px;padding:12px 16px}
+.cm-chart-key{margin-top:6px;display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;line-height:16px;color:#3A3A3C}
+.cm-chart-key>span{display:inline-flex;align-items:center;gap:6px}
+.cm-chart-key i{flex:none;width:16px;height:3px;border-radius:2px}
+/* The plot: its weeks across the width it has, from the gutter of the counts; its counts down a height of its device. */
+.cm-plot{--l:28px;--r:10px;position:relative;width:100%;height:210px;margin-top:8px}
+.cm-plot-in{position:absolute;left:var(--l);right:var(--r);top:0;height:100%}
+.cm-grid{position:absolute;left:var(--l);right:4px;height:1px;background:#F2F2F7}
+.cm-yl{position:absolute;left:0;width:22px;text-align:right;font-size:10px;line-height:12px;color:#6E6E73}
+.cm-xl{position:absolute;bottom:0;transform:translateX(-50%);font-size:10px;line-height:12px;color:#6E6E73;white-space:nowrap}
+.cm-vline{position:absolute;top:20px;bottom:24px;width:0;border-left:1.5px dashed rgba(0,113,227,0.55)}
+.cm-cursor{border-left-color:rgba(29,29,31,0.35)}
+.cm-mark{position:absolute;top:0;transform:translateX(-50%);box-sizing:border-box;min-width:18px;height:18px;padding:0 5px;border-radius:9px;white-space:nowrap;background:#0071E3;color:#FFFFFF;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.cm-lines{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible}
+.cm-dot{position:absolute;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:5px;box-shadow:0 0 0 2px #FFFFFF}
+.cm-chart-sum{margin:8px 0 0;font-size:13px;line-height:19px;color:#3A3A3C}
+.cm-effect{margin:8px 0 0;padding:10px 12px;border-radius:12px;background:#E8F1FD;font-size:13px;line-height:19px;color:#0A3D7A}
+.cm-weekbar{flex:1 1 100%;order:3;min-height:76px;border-radius:20px;padding:8px 20px;display:flex;flex-direction:column;justify-content:center}
+.cm-wb-row{display:flex;align-items:center;gap:12px}
+.cm-play{flex:none;height:44px;padding:0 16px 0 12px;border-radius:22px;background:#0071E3;color:#FFFFFF;font-size:14px;font-weight:600;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.cm-play svg{width:18px;height:18px}
+.cm-step-b{flex:none;width:44px;height:44px;border-radius:22px;background:#F2F2F7;color:#1D1D1F;display:flex;align-items:center;justify-content:center}
+.cm-step-b[aria-disabled="true"]{color:#8E8E93;cursor:default}
+.cm-slider{flex:1 1 auto;min-width:0;padding:0 8px;display:flex;flex-direction:column}
+.cm-slider label{min-height:18px;font-size:13px;line-height:18px;font-weight:600}
+/* The range is a target of 44 high, drawn into the room of 28 between its label and its weeks. */
+.cm-range{box-sizing:border-box;width:100%;height:44px;margin:-8px 0;accent-color:#0071E3;background:transparent}
+.cm-ticks{display:flex;justify-content:space-between;font-size:10px;line-height:14px;color:#6E6E73}
+.cm-ticks>span{flex:0 1 24px;min-width:0;text-align:center}
+.cm-wb-gain{flex:0 1 300px;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.cm-wb-names{margin:0;max-width:100%;font-size:12px;line-height:16px;color:#6E6E73;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cm-wb-head{display:flex;align-items:center;gap:8px}
+.cm-wb-head>.cm-card-title{flex:1 1 auto;min-width:0}
+.cm-prog-empty{flex:1 1 100%;min-height:320px;border-radius:20px;padding:32px 24px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center}
+.cm-empty-icon{width:56px;height:56px;border-radius:16px;background:#E8F1FD;color:#0066CC;display:flex;align-items:center;justify-content:center}
+.cm-empty-text{margin:0;max-width:440px;font-size:14px;line-height:20px;color:#6E6E73}
+.cm-prog-empty .cm-change{margin-top:6px}
+.cm-phone .cm-prog{margin-top:10px;flex-direction:column;flex-wrap:nowrap;gap:10px}
+.cm-phone .cm-card-title{font-size:15px;line-height:20px}
+.cm-phone .cm-weekbar{flex:none;order:1;min-height:0;border-radius:16px;padding:12px;justify-content:flex-start;gap:4px}
+.cm-phone .cm-wb-row{flex-wrap:wrap;gap:10px;margin-top:6px}
+.cm-phone .cm-back{margin-left:auto}
+.cm-phone .cm-slider{flex:1 1 100%;padding:0}
+.cm-phone .cm-slider label{font-size:12px}
+.cm-phone .cm-wb-names{-webkit-line-clamp:3}
+.cm-phone .cm-gain{flex:none}
+.cm-phone .cm-chart{flex:none;order:2;border-radius:16px;padding:12px}
+.cm-phone .cm-chart-key{gap:4px 12px}
+.cm-phone .cm-chart-key i{width:14px}
+.cm-phone .cm-plot{--l:26px;--r:16px;height:196px;margin-top:8px}
+.cm-phone .cm-yl{width:20px}
+.cm-phone .cm-vline{top:18px;bottom:20px}
+.cm-phone .cm-mark{min-width:16px;height:16px;padding:0 4px;border-radius:8px;font-size:10px}
+.cm-phone .cm-dot{width:9px;height:9px;margin:-4.5px 0 0 -4.5px}
+.cm-phone .cm-chart-sum{margin-top:8px;line-height:18px}
+.cm-phone .cm-effect{line-height:18px}
+.cm-phone .cm-wmap{flex:none;order:3;background:transparent;border-radius:0;padding:0;gap:6px}
+.cm-phone .cm-wmap-head{min-height:0;padding:6px 4px 0}
+.cm-phone .cm-wmap-head>.cm-card-title{font-size:13px;line-height:18px;color:#6E6E73}
+.cm-phone .cm-row{min-height:0;flex-direction:column;align-items:stretch;gap:8px;padding:10px 12px;background:#FFFFFF;border:1.5px solid #FFFFFF}
+.cm-phone .cm-row[aria-pressed="true"]{background:#E8F1FD;border-color:#0071E3}
+.cm-phone .cm-row[aria-pressed="true"] .cm-row-c{color:#0A3D7A}
+.cm-phone .cm-row-top{gap:8px}
+.cm-phone .cm-row-ini{width:22px;height:22px;border-radius:6px;font-size:11px}
+.cm-phone .cm-row-ini.cm-ini-goal{border-radius:11px}
+.cm-phone .cm-row-w{flex:1 1 auto;width:auto;display:flex;align-items:baseline;gap:8px}
+.cm-phone .cm-row-n{flex:1 1 auto;min-width:0}
+.cm-phone .cm-row-c{flex:none;margin:0}
+.cm-phone .cm-row-cells{gap:4px}
+.cm-phone .cm-hc{width:15px;height:15px;border-radius:4px}
+.cm-phone .cm-hc svg{width:11px;height:11px}
+.cm-phone .cm-prog-empty{flex:none;min-height:280px;border-radius:16px;padding:24px 16px}
+
 /* The skeleton: a shape is #ECECEF, a lighter band sweeping across it from right to left. */
 .cm-sk{display:block;flex:none;border-radius:6px;background:linear-gradient(90deg,#ECECEF 0%,#F7F7F9 45%,#ECECEF 90%);background-size:220% 100%;animation:cmSweep 1.5s ease-in-out infinite}
 @keyframes cmSweep{from{background-position:120% 0}to{background-position:-120% 0}}
-@media (prefers-reduced-motion: reduce){.cm-sk,.cm-pop,.cm-sheet{animation:none}}
+@media (prefers-reduced-motion: reduce){.cm-sk,.cm-pop,.cm-sheet{animation:none}.cm-hc{transition:none}}
 @media (forced-colors: active){.cm-sk{outline:1px solid GrayText}}
 </style>
 </helmet>
@@ -350,7 +442,7 @@
 </section>
 
 <!-- ============ Skills: the areas, each its skills as cells by depth, and a skill's pop-over ============ -->
-<sc-if value="{{loaded}}" hint-placeholder-val="{{ true }}">
+<sc-if value="{{skillsOn}}" hint-placeholder-val="{{ true }}">
 <div class="cm-areas">
   <sc-for list="{{areas}}" as="a" hint-placeholder-count="6">
     <section class="cm-area" aria-label="{{a.name}}" style="box-shadow: {{a.ring}}">
@@ -432,7 +524,7 @@
 </sc-if>
 
 <!-- ============ While the map is read: the areas' cards, their shapes where and as large as what the load brings ============ -->
-<sc-if value="{{loading}}" hint-placeholder-val="{{ false }}">
+<sc-if value="{{skillsBusy}}" hint-placeholder-val="{{ false }}">
 <div class="cm-areas" aria-busy="true">
   <span class="cm-hidden" role="status">Loading the cognitive map</span>
   <sc-for list="{{sk.areas}}" as="x" hint-placeholder-count="6">
@@ -452,6 +544,7 @@
 </sc-if>
 
 <!-- ============ The key under the map: the marks of the cells, without words beside each cell ============ -->
+<sc-if value="{{onSkills}}" hint-placeholder-val="{{ true }}">
 <div class="cm-key" role="group" aria-label="Key">
   <span><span aria-hidden="true" style="width: 18px; height: 18px; border-radius: 5px; background: #30A14E; color: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6.3l2 2 4-4.6"></path></svg></span>a skill</span>
   <span><span aria-hidden="true" style="display: inline-flex; gap: 3px"><span style="width: 12px; height: 12px; border-radius: 3px; background: #C7C7CC"></span><span style="width: 12px; height: 12px; border-radius: 3px; background: #C7C7CC"></span><span style="width: 12px; height: 12px; border-radius: 3px; background: #C7C7CC; margin-left: 6px"></span></span>a gap — the next tier</span>
@@ -460,6 +553,121 @@
   <span><span aria-hidden="true" style="width: 16px; height: 16px; margin: 0 1px; border-radius: 4px; background: #E5E5EA; box-shadow: 0 0 0 2px #F2F2F7, 0 0 0 3.5px #0071E3"></span>the path to the goal</span>
   <span><span aria-hidden="true" style="width: 10px; height: 10px; margin: 0 4px; transform: rotate(45deg); background: #1D1D1F"></span>an anchor skill</span>
 </div>
+</sc-if>
+
+<!-- ============ Progress: the week bar, the chart of what is mastered and the map of the week chosen, and their shapes while the history is worked out ============ -->
+<sc-if value="{{h.on}}" hint-placeholder-val="{{ false }}">
+<div class="cm-prog" aria-busy="{{h.busy}}">
+  <sc-if value="{{h.busy}}" hint-placeholder-val="{{ false }}"><span class="cm-hidden" role="status">Working out the history</span></sc-if>
+  <!-- The week bar: Play by week, a week back and forward, the slider over the twelve weeks, and what the week gave. On the phone a card on top, with the week's title. -->
+  <section class="cm-card cm-weekbar" aria-label="Week">
+    <sc-if value="{{phone}}" hint-placeholder-val="{{ false }}">
+      <div class="cm-wb-head">
+        <sc-if value="{{h.ready}}" hint-placeholder-val="{{ true }}"><h2 class="cm-card-title">{{h.weekTitle}}</h2><span class="cm-gain">{{h.gainText}}</span></sc-if>
+        <sc-if value="{{h.busy}}" hint-placeholder-val="{{ false }}"><span class="cm-card-title" aria-hidden="true"><i class="cm-sk" style="width: 62%; height: 15px"></i></span><i class="cm-sk" aria-hidden="true" style="width: 88px; height: 22px; border-radius: 11px"></i></sc-if>
+      </div>
+      <sc-if value="{{h.ready}}" hint-placeholder-val="{{ true }}"><p class="cm-wb-names">{{h.gainNames}}</p></sc-if>
+      <sc-if value="{{h.busy}}" hint-placeholder-val="{{ false }}"><i class="cm-sk" aria-hidden="true" style="width: 70%; height: 12px; margin: 2px 0"></i></sc-if>
+    </sc-if>
+    <div class="cm-wb-row">
+      <button class="cm-play" onClick="{{h.togglePlay}}" aria-disabled="{{h.off}}">
+        <sc-if value="{{h.notPlaying}}" hint-placeholder-val="{{ true }}"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"></path></svg></sc-if>
+        <sc-if value="{{h.playing}}" hint-placeholder-val="{{ false }}"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.5" y="5" width="4" height="14" rx="1"></rect><rect x="13.5" y="5" width="4" height="14" rx="1"></rect></svg></sc-if>
+        {{h.playText}}
+      </button>
+      <button class="cm-step-b cm-back tip tip-bl" onClick="{{h.prev}}" aria-disabled="{{h.noPrev}}" aria-label="A week back" data-tip="A week back"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"></path></svg></button>
+      <button class="cm-step-b tip tip-bl" onClick="{{h.next}}" aria-disabled="{{h.noNext}}" aria-label="A week forward" data-tip="A week forward"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg></button>
+      <div class="cm-slider">
+        <sc-if value="{{h.ready}}" hint-placeholder-val="{{ true }}">
+          <label for="cm-week">{{h.weekLabel}}</label>
+          <input id="cm-week" class="cm-range" type="range" min="1" max="12" step="1" value="{{h.week}}" onChange="{{h.onWeek}}" aria-valuetext="{{h.weekText}}">
+          <div class="cm-ticks" aria-hidden="true"><sc-for list="{{h.ticks}}" as="x" hint-placeholder-count="12"><span>{{x.t}}</span></sc-for></div>
+        </sc-if>
+        <sc-if value="{{h.busy}}" hint-placeholder-val="{{ false }}">
+          <span aria-hidden="true" style="height: 18px; display: flex; align-items: center"><i class="cm-sk" style="width: 96px; height: 12px"></i></span>
+          <span aria-hidden="true" style="height: 28px; display: flex; align-items: center"><i class="cm-sk" style="width: 100%; height: 6px; border-radius: 3px"></i></span>
+          <span aria-hidden="true" style="height: 14px; display: flex; align-items: center"><i class="cm-sk" style="width: 100%; height: 9px"></i></span>
+        </sc-if>
+      </div>
+      <sc-if value="{{pad}}" hint-placeholder-val="{{ true }}">
+        <div class="cm-wb-gain">
+          <sc-if value="{{h.ready}}" hint-placeholder-val="{{ true }}"><span class="cm-gain">{{h.gainText}}</span><p class="cm-wb-names">{{h.gainNames}}</p></sc-if>
+          <sc-if value="{{h.busy}}" hint-placeholder-val="{{ false }}"><i class="cm-sk" aria-hidden="true" style="width: 96px; height: 24px; border-radius: 12px"></i><i class="cm-sk" aria-hidden="true" style="width: 80%; height: 12px; margin: 2px 0"></i></sc-if>
+        </div>
+      </sc-if>
+    </div>
+  </section>
+  <!-- The chart: the skills mastered by week — the whole map black, the area chosen blue, the others grey —, each goal's item numbered at the week it was set, the week chosen dashed; under it the week's counts and what the goal did. -->
+  <section class="cm-card cm-chart" aria-labelledby="cm-chart-title">
+    <h2 id="cm-chart-title" class="cm-card-title">Skills mastered</h2>
+    <div class="cm-chart-key" aria-hidden="true">
+      <span><i style="background: #1D1D1F"></i>All</span>
+      <span><i style="background: #0071E3"></i>{{h.areaName}}</span>
+      <span><i style="height: 2px; background: rgba(60,60,67,0.3)"></i>Other areas</span>
+      <span><i style="width: 0; height: 12px; border-left: 1.5px dashed #0071E3; border-radius: 0"></i>A goal set</span>
+    </div>
+    <div class="cm-plot" aria-hidden="true">
+      <sc-if value="{{h.ready}}" hint-placeholder-val="{{ true }}">
+        <sc-for list="{{h.grid}}" as="g" hint-placeholder-count="6"><span class="cm-grid" style="top: {{g.y}}"></span><span class="cm-yl" style="top: {{g.ty}}">{{g.t}}</span></sc-for>
+        <div class="cm-plot-in">
+          <sc-for list="{{h.xlabels}}" as="x" hint-placeholder-count="4"><span class="cm-xl" style="left: {{x.x}}">{{x.t}}</span></sc-for>
+          <sc-for list="{{h.marks}}" as="m" hint-placeholder-count="2"><span class="cm-vline" style="left: {{m.x}}"></span><span class="cm-mark" style="left: {{m.x}}">{{m.k}}</span></sc-for>
+          <span class="cm-vline cm-cursor" style="left: {{h.cursor}}"></span>
+          <sc-for list="{{h.lines}}" as="l" hint-placeholder-count="8"><svg class="cm-lines" viewBox="{{h.box}}" preserveAspectRatio="none"><path d="{{l.d}}" fill="none" stroke="{{l.c}}" stroke-width="{{l.w}}" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"></path></svg></sc-for>
+          <sc-for list="{{h.dots}}" as="d" hint-placeholder-count="2"><span class="cm-dot" style="left: {{d.x}}; top: {{d.y}}; background: {{d.c}}"></span></sc-for>
+        </div>
+      </sc-if>
+      <sc-if value="{{h.busy}}" hint-placeholder-val="{{ false }}"><i class="cm-sk" style="position: absolute; left: var(--l); right: 4px; top: 20px; bottom: 24px; border-radius: 10px"></i></sc-if>
+    </div>
+    <sc-if value="{{h.ready}}" hint-placeholder-val="{{ true }}">
+      <p class="cm-chart-sum">{{h.weekSummary}}</p>
+      <sc-if value="{{h.hasEffect}}" hint-placeholder-val="{{ true }}"><p class="cm-effect">{{h.effect}}</p></sc-if>
+    </sc-if>
+    <sc-if value="{{h.busy}}" hint-placeholder-val="{{ false }}">
+      <div class="cm-chart-sum" aria-hidden="true"><i class="cm-sk" style="width: 100%; height: 13px; margin: 3px 0"></i><i class="cm-sk" style="width: 58%; height: 13px; margin: 6px 0 3px"></i></div>
+      <sc-if value="{{h.hasEffect}}" hint-placeholder-val="{{ true }}"><i class="cm-sk" aria-hidden="true" style="width: 100%; height: {{h.skEffect}}; margin-top: 8px; border-radius: 12px"></i></sc-if>
+    </sc-if>
+  </section>
+  <!-- The week's map: a row per area, its cells in their state of that week, those mastered in it ringed; a row tapped is the area the chart draws in blue. -->
+  <section class="cm-card cm-wmap" aria-labelledby="cm-wmap-title">
+    <div class="cm-wmap-head">
+      <sc-if value="{{h.titled}}" hint-placeholder-val="{{ true }}"><h2 id="cm-wmap-title" class="cm-card-title">{{h.mapTitle}}</h2></sc-if>
+      <sc-if value="{{h.untitled}}" hint-placeholder-val="{{ false }}"><h2 id="cm-wmap-title" class="cm-card-title"><span class="cm-hidden">The map in the week chosen</span><i class="cm-sk" aria-hidden="true" style="width: 240px; height: 15px"></i></h2></sc-if>
+    </div>
+    <sc-for list="{{h.rows}}" as="r" hint-placeholder-count="6">
+      <button class="cm-row" onClick="{{r.pick}}" aria-pressed="{{r.on}}" aria-disabled="{{h.off}}">
+        <span class="cm-row-top">
+          <sc-if value="{{r.isGoal}}" hint-placeholder-val="{{ false }}"><span class="cm-row-ini cm-ini-goal" role="img" aria-label="{{r.goalLabel}}">{{r.goalK}}</span></sc-if>
+          <sc-if value="{{r.notGoal}}" hint-placeholder-val="{{ true }}"><span class="cm-row-ini" aria-hidden="true">{{r.ini}}</span></sc-if>
+          <span class="cm-row-w">
+            <span class="cm-row-n">{{r.name}}</span>
+            <sc-if value="{{h.ready}}" hint-placeholder-val="{{ true }}"><span class="cm-row-c">{{r.count}}</span></sc-if>
+            <sc-if value="{{h.busy}}" hint-placeholder-val="{{ false }}"><span class="cm-row-c" aria-hidden="true"><i class="cm-sk" style="width: 88px; height: 11px; margin-top: 3px"></i></span></sc-if>
+          </span>
+        </span>
+        <span class="cm-row-cells" aria-hidden="true">
+          <sc-for list="{{r.cells}}" as="c" hint-placeholder-count="10">
+            <sc-if value="{{h.ready}}" hint-placeholder-val="{{ true }}"><span class="cm-hc" style="background: {{c.bg}}; color: {{c.fg}}; border: {{c.bd}}; box-shadow: {{c.sh}}"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="{{c.sw}}" stroke-linecap="round" stroke-linejoin="round"><path d="{{c.d}}"></path><path d="{{c.fd}}" fill="currentColor" stroke="none"></path></svg></span></sc-if>
+            <sc-if value="{{h.busy}}" hint-placeholder-val="{{ false }}"><i class="cm-sk cm-hc"></i></sc-if>
+          </sc-for>
+        </span>
+      </button>
+    </sc-for>
+  </section>
+</div>
+</sc-if>
+
+<!-- ============ No history yet: a profile younger than a week ============ -->
+<sc-if value="{{h.empty}}" hint-placeholder-val="{{ false }}">
+<div class="cm-prog">
+  <section class="cm-card cm-prog-empty" aria-labelledby="cm-empty-title">
+    <span class="cm-empty-icon" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19h16"></path><path d="M7 15v1M12 11v5M17 7v9"></path></svg></span>
+    <h2 id="cm-empty-title" class="cm-card-title">No history yet</h2>
+    <p class="cm-empty-text">The history shows the map week by week once the profile is a week old: each Monday it adds the week before. Until then, Skills shows the map as it stands.</p>
+    <button class="cm-change" onClick="{{h.toSkills}}">Open Skills</button>
+  </section>
+</div>
+</sc-if>
 
 <sc-if value="{{anyPop}}" hint-placeholder-val="{{ false }}">
   <button class="cm-scrim" onClick="{{closePop}}" aria-label="Close" tabindex="-1" style="background: {{scrim}}"></button>
@@ -552,7 +760,7 @@
 </sc-if>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"device":{"editor":"enum","options":["ipad","phone","desktop"],"default":"ipad"},"loading":{"editor":"boolean","default":false},"$preview":{"width":1114,"height":760}}'>
+<script type="text/x-dc" data-dc-script data-props='{"device":{"editor":"enum","options":["ipad","phone","desktop"],"default":"ipad"},"loading":{"editor":"boolean","default":false},"fresh":{"editor":"boolean","default":false},"$preview":{"width":1114,"height":760}}'>
 // The cognitive map of draft/cognitive-map/, the author's brief, in the interface mockup's runtime: its data are the brief's,
 // synthetic — six areas fed by five modules that are not Home's —, its words in English.
 // Each area: its name, its short name, its initial, and its skills as name:state:modules[:A for an anchor skill]:prerequisites.
@@ -592,22 +800,78 @@ const ICON = {
 const BAR = { M: '#30A14E', R: '#C77700', P: '#0A84FF', O: '#3D8BE0' };
 const STAR = 'm12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z';
 const TONE = { goal: '#0066CC', rev: '#8A4B00', usual: '#6E6E73' };
+// The history: twelve weeks from Monday 14 September 2026, the last the week now; Play steps them every 0.8 s; the history is worked out
+// for 0.9 s when Progress first opens. The weeks the brief's goal was set: its area in week 8, its skill in week 11; an item set now, week 12.
+const WEEKS = 12, FIRST_MONDAY = [2026, 8, 14], PLAY_MS = 800, HISTORY_MS = 900, SET_IN = { 'a:0': 8, 's:Perspective': 11 };
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+// The plot on each device: its height, and where the counts run from the bottom to the top.
+const PLOT = { ipad: { h: 210, y0: 186, dy: 160 }, phone: { h: 196, y0: 176, dy: 156 } };
 const plural = (n, one, many) => n + ' ' + (n === 1 ? one : many);
 
 class Component extends DCLogic {
   constructor(p) {
     super(p);
-    // The goal of the brief: the area Logic first, the skill Perspective second.
-    this.state = { tab: 'skills', sel: null, pop: null, goals: ['a:0', 's:Perspective'], sheet: false, draft: [], q: '' };
+    this._fresh = this.fresh();
+    this.state = { tab: 'skills', ...this.profile(this._fresh) };
   }
+  // A profile younger than a week: Main.dc.html says so by the prop fresh, and its map, goal and history are its own.
+  fresh() { return this.props.fresh === true || this.props.fresh === 'true'; }
+  // What belongs to the profile drawn: the brief's goal — the area Logic first, the skill Perspective second —, none for a new one.
+  profile(fresh) {
+    return { sel: null, pop: null, sheet: false, draft: [], q: '', week: WEEKS, area: 0, playing: false, hist: 'none',
+      goals: fresh ? [] : ['a:0', 's:Perspective'], since: fresh ? {} : { ...SET_IN } };
+  }
+  // Another profile drawn on the same screen: what was the other's goes, the tab stays.
+  componentDidUpdate() {
+    if (this.fresh() === this._fresh) return;
+    this._fresh = this.fresh();
+    clearTimeout(this._play); clearTimeout(this._hist);
+    this._play = null;
+    this.setState(this.profile(this._fresh));
+  }
+  componentWillUnmount() { clearTimeout(this._play); clearTimeout(this._hist); }
+  // The week each item of goals was set: kept for an item that stays, now for a new one.
+  setGoals(goals) {
+    const since = {};
+    goals.forEach((g) => { since[g] = this.state.since[g] || WEEKS; });
+    this.setState({ goals, since });
+  }
+  // The history is worked out once, the first time Progress opens, as api's cache would keep it.
+  openTab(id) {
+    if (id !== 'progress') this.stopPlay();
+    this.setState({ tab: id, sel: null, pop: null });
+    if (id === 'progress' && this.state.hist === 'none') {
+      this.setState({ hist: 'busy' });
+      this._hist = setTimeout(() => this.setState({ hist: 'ready' }), HISTORY_MS);
+    }
+  }
+  // A chain of setTimeout, the app's clock, so that settle() plays it to its end for a snapshot.
+  togglePlay() {
+    if (this._play) { this.stopPlay(); return; }
+    this.setState({ playing: true, week: this.state.week >= WEEKS ? 1 : this.state.week });
+    const step = () => {
+      this._play = setTimeout(() => {
+        const w = this.state.week + 1;
+        if (w >= WEEKS) { this._play = null; this.setState({ week: WEEKS, playing: false }); }
+        else { this.setState({ week: w }); step(); }
+      }, PLAY_MS);
+    };
+    step();
+  }
+  stopPlay() {
+    clearTimeout(this._play);
+    this._play = null;
+    if (this.state.playing) this.setState({ playing: false });
+  }
+  setWeek(w) { this.stopPlay(); this.setState({ week: Math.min(WEEKS, Math.max(1, w)) }); }
   // The goal sheet opens on the goal saved; q fills its search, so that a fourth item waits there for a place.
   openSheet(q = '') { this.setState({ sheet: true, draft: this.state.goals.slice(), q, sel: null, pop: null }); }
   // ★ of a skill's pop-over: takes the skill out of the goal, or puts it last; a goal of three opens the sheet instead.
   toggleGoal(n) {
     const key = 's:' + n, goals = this.state.goals;
-    if (goals.includes(key)) this.setState({ goals: goals.filter((x) => x !== key) });
+    if (goals.includes(key)) this.setGoals(goals.filter((x) => x !== key));
     else if (goals.length >= 3) this.openSheet(n);
-    else this.setState({ goals: goals.concat([key]) });
+    else this.setGoals(goals.concat([key]));
   }
   setDraft(d) { this.setState({ draft: d }); }
   // An item of the draft moved by one place, or taken out, found by itself at the tap: a second tap before the drawing moves it again.
@@ -619,8 +883,17 @@ class Component extends DCLogic {
   }
   goalable(k) { return !this.known(k) && k.st !== 'C'; }
 
+  // The skills of the profile drawn, built once for each: the brief's, or a new profile's.
   data() {
-    if (this._d) return this._d;
+    const key = this.fresh() ? 'fresh' : 'full';
+    this._built ??= {};
+    this._built[key] ??= this.build(key === 'fresh');
+    ({ D: this._d, all: this._all, by: this._by } = this._built[key]);
+    return this._d;
+  }
+  // A new profile's map is the brief's history at the end of its first week, by the same replay as Progress: one logic for both.
+  // A skill with a rubric keeps its mark, which is no state.
+  build(fresh) {
     let gi = 0;
     const D = RAW.map(([name, short, ini, list], ai) => ({ name, short, ini, ai, sk: list.split('|').map((t) => {
       const [n, st, mods, anchor, pre] = t.split(':');
@@ -632,11 +905,32 @@ class Component extends DCLogic {
     const depth = (k) => k.d || (k.d = 1 + Math.max(0, ...k.pre.map(depth)));
     all.forEach(depth);
     all.forEach((k) => { if (this.known(k)) k.mw = MASTERED_IN[k.n] || 1; });
+    // The week a skill in progress was begun: after what it builds on, from week 8 on, by the brief.
+    all.filter((k) => k.st === 'P').sort((a, b) => a.d - b.d).forEach((k) => {
+      k.sw = Math.min(WEEKS, Math.max(1 + Math.max(0, ...k.pre.map((p) => p.mw || p.sw || 0)), 8 + (k.gi % 4)));
+    });
+    if (fresh) {
+      const st = all.map((k) => (k.st === 'C' ? 'C' : this.stateAt(k, 1)));
+      all.forEach((k, i) => { k.st = st[i]; k.mw = st[i] === 'M' ? 1 : undefined; k.sw = undefined; });
+    }
     D.forEach((a) => { a.cells = a.sk.slice().sort((x, y) => x.d - y.d || x.gi - y.gi); });
-    this._all = all; this._by = by; this._d = D;
-    return D;
+    return { D, all, by };
   }
   find(n) { this.data(); return this._by[n] || null; }
+  // A skill's state at the end of week w, from the week it was mastered or begun: the history replayed, as the brief draws it.
+  stateAt(k, w) {
+    const ok = k.pre.every((p) => p.mw && w >= p.mw);
+    if (k.mw) { if (w >= k.mw) return k.st === 'R' && w >= Math.max(11, k.mw + 3) ? 'R' : 'M'; return !ok ? 'L' : w >= k.mw - 2 ? 'P' : 'O'; }
+    if (k.st === 'P') return w >= k.sw ? 'P' : ok ? 'O' : 'L';
+    if (k.st === 'O') return ok ? 'O' : 'L';
+    if (k.st === 'C') return w >= 4 ? 'C' : 'L';
+    return 'L';
+  }
+  // The Monday that begins week w: «9 November», or «9 Nov».
+  date(w, short) {
+    const d = new Date(FIRST_MONDAY[0], FIRST_MONDAY[1], FIRST_MONDAY[2] + 7 * (w - 1)), m = MONTHS[d.getMonth()];
+    return d.getDate() + ' ' + (short ? m.slice(0, 3) : m);
+  }
   known(k) { return k.st === 'M' || k.st === 'R'; }
   avail(k) { return k.st === 'P' || k.st === 'O' || k.st === 'C'; }
   // A skill's unmastered ancestors and the skill itself, by depth: the path to it.
@@ -683,6 +977,56 @@ class Component extends DCLogic {
     return out;
   }
 
+  // What Progress draws for the week chosen: the map of that week, a row per area; the chart of the skills mastered by week; the week bar.
+  // Its x runs over the weeks as a share of the plot's width, its y in px of the device's plot; busy, its controls take no tap.
+  historyVals(D, gAreaK, PH, busy) {
+    const S = this.state, all = this._all, w = S.week, A0 = D[S.area], P = PLOT[PH ? 'phone' : 'ipad'];
+    const by = (ks, wk) => ks.filter((k) => k.mw && wk >= k.mw).length, graded = (ks) => ks.filter((k) => k.st !== 'C').length;
+    const series = (ks) => Array.from({ length: WEEKS }, (_, i) => by(ks, i + 1));
+    const top = Math.ceil(all.filter((k) => k.mw).length / 5) * 5;
+    const f = (wk) => (wk - 1) / (WEEKS - 1), X = (wk) => (f(wk) * 100).toFixed(2) + '%', Y = (v) => P.y0 - v * (P.dy / top);
+    const line = (vs) => vs.map((v, i) => (i ? 'L' : 'M') + (f(i + 1) * 1000).toFixed(1) + ' ' + Y(v).toFixed(1)).join(' ');
+    const tot = series(all), sel = series(A0.sk), gained = all.filter((k) => k.mw === w), first = S.goals[0];
+    let effect = '';
+    if (first && first[0] === 'a') {
+      const A = D[+first.slice(2)], sw = S.since[first] || WEEKS;
+      const after = A.sk.filter((k) => k.mw && k.mw >= sw).length, before = A.sk.filter((k) => k.mw && k.mw < sw).length;
+      effect = sw < WEEKS ? '“' + A.name + '”, goal 1, in the goal since ' + this.date(sw) + ': +' + plural(after, 'skill', 'skills') + ' in it. In the ' + plural(sw - 1, 'week', 'weeks') + ' before, +' + before + '.'
+        : '“' + A.name + '”, goal 1, in the goal from this week.';
+    }
+    const weekTitle = 'Week from ' + this.date(w) + (w === WEEKS ? ' — now' : ''), ring = PH ? '0 0 0 1.5px #FFFFFF, 0 0 0 3px #0071E3' : '0 0 0 2px #FFFFFF, 0 0 0 4px #0071E3';
+    return {
+      rows: D.map((A) => {
+        const gk = gAreaK[A.ai];
+        return { name: A.name, ini: A.ini, isGoal: !!gk, notGoal: !gk, goalK: gk || '', goalLabel: gk ? 'Goal ' + gk : '', on: S.area === A.ai,
+          count: by(A.sk, w) + ' of ' + graded(A.sk) + ' mastered', pick: () => busy || this.setState({ area: A.ai }),
+          cells: A.cells.map((k) => { const st = this.stateAt(k, w); return { ...ST[st], ...ICON[st], sh: k.mw === w ? ring : 'none' }; }) };
+      }),
+      mapTitle: PH ? 'Areas — tap one to show it on the chart' : weekTitle, titled: PH || !busy, untitled: !PH && busy,
+      areaName: A0.name, box: '0 0 1000 ' + P.h,
+      grid: Array.from({ length: top / 5 + 1 }, (_, i) => ({ y: Y(i * 5).toFixed(0) + 'px', ty: (Y(i * 5) - 6).toFixed(0) + 'px', t: String(i * 5) })),
+      xlabels: [1, 4, 8, 12].map((wk) => ({ x: X(wk), t: this.date(wk, true) })),
+      // Items set in one week share its mark: «2 3».
+      marks: [...new Set(S.goals.map((g) => S.since[g] || WEEKS))].sort((a, b) => a - b)
+        .map((wk) => ({ x: X(wk), k: S.goals.map((g, i) => ((S.since[g] || WEEKS) === wk ? String(i + 1) : '')).filter(Boolean).join(' ') })),
+      cursor: X(w),
+      lines: D.filter((A) => A.ai !== S.area).map((A) => ({ d: line(series(A.sk)), c: 'rgba(60,60,67,0.3)', w: PH ? '1.2' : '1.3' }))
+        .concat([{ d: line(tot), c: '#1D1D1F', w: PH ? '2' : '2.2' }, { d: line(sel), c: '#0071E3', w: PH ? '2.4' : '2.6' }]),
+      dots: [{ x: X(w), y: Y(tot[w - 1]).toFixed(1) + 'px', c: '#1D1D1F' }, { x: X(w), y: Y(sel[w - 1]).toFixed(1) + 'px', c: '#0071E3' }],
+      weekSummary: 'By this week, ' + tot[w - 1] + ' of ' + graded(all) + ' skills mastered; in “' + A0.name + '”, ' + sel[w - 1] + '.',
+      effect, hasEffect: !!effect, skEffect: PH ? '74px' : '58px',
+      weekTitle, gainText: '+' + gained.length + ' this week', gainNames: gained.length ? gained.map((k) => k.n).join(', ') : 'No new skills',
+      week: String(w), weekLabel: 'Week ' + w + ' of ' + WEEKS, weekText: 'Week ' + w + ' of ' + WEEKS + ', from ' + this.date(w),
+      ticks: Array.from({ length: WEEKS }, (_, i) => ({ t: String(i + 1) })), noPrev: busy || w === 1, noNext: busy || w === WEEKS,
+      playing: S.playing, notPlaying: !S.playing, playText: S.playing ? 'Pause' : 'Play by week', off: busy || undefined,
+      togglePlay: () => busy || this.togglePlay(),
+      // At either end the button keeps its focus and does nothing.
+      prev: () => busy || w === 1 || this.setWeek(w - 1), next: () => busy || w === WEEKS || this.setWeek(w + 1),
+      onWeek: (e) => busy || this.setWeek(Number(e.target.value)),
+      toSkills: () => this.openTab('skills')
+    };
+  }
+
   renderVals() {
     const D = this.data(), S = this.state, all = this._all, PH = this.props.device === 'phone', loading = this.props.loading === true || this.props.loading === 'true';
     const known = (k) => this.known(k), look = (st) => ({ ...ST[st], ...ICON[st] });
@@ -694,7 +1038,8 @@ class Component extends DCLogic {
     const ring = new Set();
     if (sel) this.path(sel).forEach((k) => { if (k !== sel) ring.add(k); });
     else gInfo.forEach((g) => { if (g.isSkill) this.path(g.t).forEach((k) => { if (k !== g.t) ring.add(k); }); });
-    const pick = (k) => () => loading || this.setState({ sel: k.n, pop: null });
+    // A cell, a step of a path or a task of Next opens its skill's pop-over, on Skills.
+    const pick = (k) => () => loading || (this.stopPlay(), this.setState({ tab: 'skills', sel: k.n, pop: null }));
     const graded = all.filter((k) => k.st !== 'C').length, mastered = all.filter(known).length;
     const review = all.filter((k) => k.st === 'R').length, month = all.filter((k) => k.mw && k.mw >= 9).length;
 
@@ -773,11 +1118,19 @@ class Component extends DCLogic {
         bg: ST[k.st].bg, bd: ST[k.st].bd, off: dFull, addLabel: 'Add the skill “' + k.n + '” to the goal',
         add: () => { const d = this.state.draft; if (d.length < 3) this.setDraft(d.concat(['s:' + k.n])); } };
     });
-    const tab = (id, label) => ({ label, on: String(S.tab === id), off: id !== 'skills' || undefined, go: id === 'skills' ? () => this.setState({ tab: id, sel: null, pop: null }) : undefined });
+    // Portrait stands in its place, shut; while the map is read, the other tabs take no tap.
+    const tab = (id, label) => {
+      const off = id === 'portrait' || (loading && S.tab !== id);
+      return { label, on: String(S.tab === id), off: off || undefined, go: off ? undefined : () => this.openTab(id) };
+    };
+    // Progress: its shapes until the history is worked out; for a profile younger than a week, no history at all.
+    const onSkills = S.tab === 'skills', onProg = S.tab === 'progress', fresh = this.fresh();
+    const hBusy = !fresh && (loading || S.hist !== 'ready');
+    const h = { ...this.historyVals(D, gAreaK, PH, hBusy), on: onProg && !fresh, empty: onProg && fresh, busy: hBusy, ready: !hBusy };
     return {
       cls: 'cm ' + (PH ? 'cm-phone' : 'cm-pad'), pad: !PH, phone: PH, loading, loaded: !loading, star: STAR,
-      summary: mastered + ' of ' + graded + ' mastered · +' + month + ' this month · ' + review + ' due for review',
-      // The tabs Progress and Portrait stand in their places, shut: the map draws Skills alone.
+      // A profile younger than a week has no month to count; nothing due, no word of it.
+      summary: [mastered + ' of ' + graded + ' mastered', fresh ? '' : '+' + month + ' this month', review ? review + ' due for review' : ''].filter(Boolean).join(' · '),
       tabs: [tab('skills', 'Skills'), tab('progress', 'Progress'), tab('portrait', 'Portrait')],
       goalChips: gInfo.map((g) => ({ k: g.k, n: g.n, meta: g.meta, isSkill: g.isSkill })), noGoal: !goals.length, editText: goals.length ? 'Change' : 'Set a goal',
       first: first ? { n: first.n, why: first.why, wc: first.wc } : { n: '', why: '', wc: TONE.usual },
@@ -790,7 +1143,7 @@ class Component extends DCLogic {
       queueNote: note(goals.length),
       sheetOn, sheetStr: String(sheetOn),
       cancelSheet: () => this.setState({ sheet: false, draft: [], q: '' }),
-      saveSheet: () => this.setState({ goals: this.state.draft.slice(), sheet: false, draft: [], q: '' }),
+      saveSheet: () => (this.setGoals(this.state.draft.slice()), this.setState({ sheet: false, draft: [], q: '' })),
       clearDraft: () => this.setDraft([]),
       dCount: 'In the goal · ' + dr.length + ' of 3', draftRows, draftEmpty: !dr.length, sheetAreas,
       q: S.q || '', onQ: (e) => this.setState({ q: e.target.value }),
@@ -799,7 +1152,7 @@ class Component extends DCLogic {
         : named.some((k) => dr.includes('s:' + k.n)) ? 'Already in the goal' : named.some(known) ? 'Mastered already' : 'Feedback by criteria: no goal', results,
       preview: this.queue(dr).map(qMap),
       previewNote: note(dr.length),
-      areas, s,
+      areas, s, onSkills, skillsOn: onSkills && !loading, skillsBusy: onSkills && loading, h,
       legendOn, legendStr: String(legendOn), toggleLegend: () => loading || this.setState({ pop: S.pop === 'legend' ? null : 'legend', sel: null }),
       legendPos: PH ? '' : 'position: absolute; right: 0; top: calc(100% + 8px); width: 300px; transform-origin: top right',
       legend: ['M', 'R', 'P', 'O', 'L', 'C'].map((c) => look(c)),

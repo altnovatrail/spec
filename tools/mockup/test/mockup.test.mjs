@@ -462,6 +462,162 @@ test("the goal for the tutor: Next and the sheet's preview take the goal's items
   }
 });
 
+test("the cognitive map's Progress: the week bar, the chart and the week's map follow the week and the area chosen; Play steps the weeks by the app's clock; shapes until the history is worked out, and none for a profile younger than a week", async () => {
+  const flat = (el) => el.textContent.replace(/\s+/g, " ").trim();
+  for (const device of ["ipad", "phone"]) {
+    const prog = await drawState("cog-progress", device);
+    const map = () => prog.app.vals("CognitiveMap");
+    const tap = (fn) => (fn(), prog.app.flush());
+    const q = (sel) => prog.frame.querySelector(sel);
+    const qa = (sel) => [...prog.frame.querySelectorAll(sel)];
+    assert.equal(q(".cm-tab[aria-selected=true]").textContent, "Progress");
+    assert.equal(q(".cm-tab[aria-disabled=true]").textContent, "Portrait", "Portrait alone stays shut");
+    assert.equal(q(".cm-area, .cm-key"), null, "the map's areas and key are Skills'");
+    assert.ok(q(".cm-goal") && (device === "phone" ? q(".cm-next-row") : q(".cm-next")), "the goal's bar and Next stand on every tab");
+    assert.equal(q(".cm-prog").getAttribute("aria-busy"), "false");
+    assert.deepEqual(qa(".cm-prog > section").map((e) => e.className), ["cm-card cm-weekbar", "cm-card cm-chart", "cm-card cm-wmap"], "the week bar first, ordered under the map on the iPad by its style");
+    assert.equal(!!q(".cm-wb-head"), device === "phone", "on the phone the week's title heads the week bar");
+    assert.equal(!!q(".cm-wb-gain"), device === "ipad", "on the iPad what the week gave stands at the bar's end");
+    assert.equal(flat(q(".cm-wmap-head")), device === "phone" ? "Areas — tap one to show it on the chart" : "Week from 30 November — now");
+    assert.match(flat(q(".cm-weekbar")), /\+1 this week/);
+    assert.match(flat(q(".cm-weekbar")), /If — then/);
+    assert.equal(q(".cm-range").value, "12");
+    assert.equal(q(".cm-range").getAttribute("aria-valuetext"), "Week 12 of 12, from 30 November");
+    assert.equal(q(".cm-step-b[aria-label='A week forward']").getAttribute("aria-disabled"), "true", "the last week has no week forward, and keeps its focus");
+    assert.equal(q(".cm-back").getAttribute("aria-disabled"), "false");
+    tap(() => map().h.next());
+    assert.equal(q(".cm-range").value, "12");
+    assert.equal(q(".cm-lines").getAttribute("viewBox"), device === "phone" ? "0 0 1000 196" : "0 0 1000 210", "the plot's height of its device, its width the card's");
+    assert.equal(qa(".cm-lines").length, 7, "five areas grey, the whole map and the area chosen");
+    assert.deepEqual(qa(".cm-mark").map((m) => m.textContent + " " + m.style.left), ["1 63.64%", "2 90.91%"], "goal 1 set in week 8, goal 2 in week 11");
+    assert.equal(q(".cm-cursor").style.left, "100%");
+    assert.deepEqual(qa(".cm-xl").map((e) => e.textContent), ["14 Sep", "5 Oct", "2 Nov", "30 Nov"]);
+    assert.equal(flat(q(".cm-chart-sum")), "By this week, 23 of 63 skills mastered; in “Logic and reasoning”, 5.");
+    assert.equal(flat(q(".cm-effect")), "“Logic and reasoning”, goal 1, in the goal since 2 November: +4 skills in it. In the 7 weeks before, +1.");
+    assert.equal(qa(".cm-row").length, 6);
+    assert.equal(qa(".cm-row .cm-hc").length, 66, "every skill a cell of its week");
+    assert.deepEqual(qa(".cm-row[aria-pressed=true]").map((r) => flat(r.querySelector(".cm-row-n"))), ["Logic and reasoning"]);
+    assert.equal(q(".cm-row .cm-ini-goal").textContent, "1", "an area of the goal numbered by its place");
+    assert.equal(qa(".cm-hc").filter((c) => c.style.boxShadow !== "none").length, 1, "the one skill mastered this week ringed");
+
+    // The area chosen, the week by its buttons and its slider.
+    tap(() => map().h.rows.find((r) => r.name === "Numbers and counting").pick());
+    assert.deepEqual(qa(".cm-row[aria-pressed=true]").map((r) => flat(r.querySelector(".cm-row-n"))), ["Numbers and counting"]);
+    assert.match(flat(q(".cm-chart-key")), /All Numbers and counting Other areas/);
+    tap(() => map().h.prev());
+    assert.equal(q(".cm-range").value, "11");
+    assert.match(flat(q(".cm-weekbar")), /\+0 this week/);
+    assert.match(flat(q(".cm-weekbar")), /No new skills/);
+    tap(() => map().h.onWeek({ target: { value: "1" } }));
+    assert.equal(q(".cm-back").getAttribute("aria-disabled"), "true", "the first week has no week back");
+    tap(() => map().h.prev());
+    assert.equal(q(".cm-range").value, "1");
+    assert.equal(flat(q(".cm-chart-sum")), "By this week, 3 of 63 skills mastered; in “Numbers and counting”, 1.");
+    assert.equal(q(".cm-row .cm-hc").style.background, "rgb(10, 132, 255)", "Ordering in progress in week 1, two weeks before it was mastered");
+    tap(() => map().h.next());
+    assert.equal(q(".cm-range").value, "2");
+
+    // Play by week: by the app's clock, every 0.8 s to the last week; a second tap pauses, a week chosen by hand stops it.
+    tap(() => map().h.togglePlay());
+    assert.equal(flat(q(".cm-play")), "Pause");
+    assert.equal(map().h.week, "2", "from the week chosen");
+    prog.app.clock.next();
+    prog.app.flush();
+    assert.equal(q(".cm-range").value, "3");
+    tap(() => map().h.togglePlay());
+    assert.equal(flat(q(".cm-play")), "Play by week");
+    assert.equal(prog.app.clock.pending.size, 0, "paused, no week waits");
+    tap(() => map().h.togglePlay());
+    tap(() => map().h.next());
+    assert.equal(map().h.playing, false, "a week chosen by hand stops it");
+    assert.equal(prog.app.clock.pending.size, 0);
+    tap(() => map().h.togglePlay());
+    prog.app.settle();
+    assert.equal(q(".cm-range").value, "12", "settled, it has played to the last week");
+    assert.equal(flat(q(".cm-play")), "Play by week");
+    tap(() => map().h.togglePlay());
+    assert.equal(map().h.week, "1", "from the last week it plays from the first");
+    tap(() => map().tabs[0].go());
+    assert.equal(map().h.playing, false, "leaving the tab stops it");
+    assert.equal(prog.app.clock.pending.size, 0);
+    assert.equal(prog.frame.querySelectorAll(".cm-area").length, 6, "Skills again");
+    tap(() => map().tabs[1].go());
+    assert.equal(q(".cm-prog").getAttribute("aria-busy"), "false", "the history is worked out once");
+
+    // The goal: an item set now is marked at the last week; with no area first, no line of what the goal did.
+    tap(() => map().openSheet());
+    tap(() => map().sheetAreas.find((a) => a.name === "Words and languages").tog());
+    tap(() => map().saveSheet());
+    assert.deepEqual(qa(".cm-mark").map((m) => m.style.left), ["63.64%", "90.91%", "100%"]);
+    tap(() => map().openSheet());
+    tap(() => map().draftRows[0].rm());
+    tap(() => map().saveSheet());
+    assert.equal(q(".cm-effect"), null, "goal 1 a skill: no line of what it did");
+    assert.equal(q(".cm-wmap .cm-ini-goal").textContent, "2", "Words and languages now goal 2");
+    tap(() => map().openSheet());
+    tap(() => map().sheetAreas.find((a) => a.name === "Logic and reasoning").tog());
+    tap(() => map().draftRows[2].up());
+    tap(() => map().draftRows[1].up());
+    tap(() => map().saveSheet());
+    assert.equal(flat(q(".cm-effect")), "“Logic and reasoning”, goal 1, in the goal from this week.", "set again, it is set now");
+    assert.deepEqual(qa(".cm-mark").map((m) => m.textContent + " " + m.style.left), ["2 90.91%", "1 3 100%"], "the items set in one week share its mark");
+
+    // A task of Next opens its skill on Skills.
+    tap(() => map().toggleNext());
+    tap(() => map().queue[0].pick());
+    assert.equal(q(".cm-tab[aria-selected=true]").textContent, "Skills");
+    assert.ok(q(".cm-pop[role=dialog]"), "its pop-over open");
+
+    const week = await drawState("cog-progress-week", device);
+    assert.equal(week.frame.querySelector(".cm-range").value, "9");
+    assert.equal(week.frame.querySelector(".cm-cursor").style.left, "72.73%");
+    assert.match(flat(week.frame.querySelector(".cm-weekbar")), /\+2 this week.*Grouping, Proportions/);
+    assert.equal([...week.frame.querySelectorAll(".cm-hc")].filter((c) => c.style.boxShadow !== "none").length, 2, "the two mastered that week ringed");
+    assert.equal(flat(week.frame.querySelector(".cm-row[aria-pressed=true] .cm-row-n")), "Creativity");
+
+    const loading = await drawState("cog-progress-loading", device);
+    const lq = (sel) => loading.frame.querySelector(sel);
+    assert.equal(lq(".cm-prog").getAttribute("aria-busy"), "true");
+    assert.equal(lq(".cm-prog [role=status]").textContent, "Working out the history");
+    assert.equal(loading.frame.querySelectorAll(".cm-row .cm-hc.cm-sk").length, 66, "as many cells as the week's map draws, as shapes");
+    assert.equal(lq(".cm-range, .cm-lines, .cm-effect, .cm-row-c:not([aria-hidden])"), null, "nothing of the history stands");
+    assert.match(flat(lq(".cm-chart")), /Skills mastered All Logic and reasoning Other areas A goal set/, "the chart's title and key stand");
+    assert.equal(lq(".cm-play").getAttribute("aria-disabled"), "true");
+    loading.app.vals("CognitiveMap").h.togglePlay();
+    loading.app.vals("CognitiveMap").h.rows[3].pick();
+    loading.app.flush();
+    assert.equal(loading.app.vals("CognitiveMap").h.playing, false, "while it is worked out, its controls take no tap");
+    loading.app.settle();
+    assert.equal(lq(".cm-prog").getAttribute("aria-busy"), "false", "its timer ends it");
+    assert.deepEqual([...loading.frame.querySelectorAll(".cm-row[aria-pressed=true] .cm-row-n")].map(flat), ["Logic and reasoning"]);
+
+    const empty = await drawState("cog-progress-empty", device);
+    assert.equal(empty.frame.querySelector(".cm-weekbar, .cm-chart, .cm-wmap"), null, "one card in place of the history");
+    assert.match(flat(empty.frame.querySelector(".cm-prog-empty")), /^No history yet The history shows the map week by week/);
+    assert.equal(flat(empty.frame.querySelector(".cm-sum")), "3 of 63 mastered", "a new profile's line: no month to count, nothing due");
+    assert.match(flat(empty.frame.querySelector(".cm-goal")), /No goal — the tutor leads every subject evenly\./, "and no goal yet");
+    assert.equal(empty.frame.querySelector(".cm-tab[aria-selected=true]").textContent, "Progress", "the tab stays");
+
+    const fresh = await drawState("cog-fresh", device);
+    const fmap = fresh.app.vals("CognitiveMap");
+    assert.equal(fresh.frame.querySelectorAll(".cm-area").length, 6, "Open Skills opens the map");
+    assert.deepEqual(fmap.areas.flatMap((a) => a.cells.filter((c) => c.w === "Mastered").map((c) => c.name)), ["Counting to 1000", "Shapes", "Full sentences"], "the first week's map, by the replay of Progress");
+    assert.equal(fmap.areas.flatMap((a) => a.cells).filter((c) => c.w === "Time to review").length, 0);
+    assert.equal(fmap.areas.flatMap((a) => a.cells).filter((c) => c.w === "Feedback by criteria").length, 3, "a rubric's mark is no state, and stays");
+    assert.equal(fresh.frame.querySelectorAll(".cm-gain, .cm-ini-goal, .cm-star").length, 0, "no month's gain, no goal");
+    assert.ok(fmap.queue.every((q) => q.why === "Suggested by the tutor"), "Next as the tutor suggests, with no review due");
+    fresh.app.find("Main")[0].comp.setState({ cogFresh: false });
+    fresh.app.flush();
+    assert.equal(flat(fresh.frame.querySelector(".cm-sum")), "23 of 63 mastered · +4 this month · 5 due for review", "the brief's profile again, its goal its own");
+    assert.deepEqual(fresh.app.vals("CognitiveMap").goalChips.map((g) => g.n), ["Logic and reasoning", "Perspective"]);
+
+    const mapLoading = await drawState("cog-loading", device);
+    const tabs = mapLoading.app.vals("CognitiveMap").tabs;
+    assert.equal(tabs[1].off, true, "while the map is read, Progress takes no tap");
+    assert.equal(tabs[1].go, undefined);
+  }
+});
+
 test("an import of a source that is not loaded, and a name that is no source's, are errors", async () => {
   await assert.rejects(mountOwn({ A: source("<p></p>", "class Component extends DCLogic { renderVals() { return {}; } }") }, "../x"), /not a source's name: \.\.\/x/);
   const { app, inst } = await mountOwn({ A: source("<sc-if value='{{on}}'><dc-import name='C'></dc-import></sc-if>", "class Component extends DCLogic { state = { on: false }; renderVals() { return this.state; } }") });

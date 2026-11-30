@@ -2900,7 +2900,7 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
     </sc-if>
     <!-- The cognitive map, a file of its own: one component laid out by the device, its data the brief's. -->
     <sc-if value="{{hs.isCog}}" hint-placeholder-val="{{ false }}">
-      <dc-import name="CognitiveMap" device="{{hs.device}}" loading="{{hs.cogLoading}}" hint-size="100%,760px"></dc-import>
+      <dc-import name="CognitiveMap" device="{{hs.device}}" loading="{{hs.cogLoading}}" fresh="{{hs.cogFresh}}" hint-size="100%,760px"></dc-import>
     </sc-if>
     </main>
     </sc-if>
@@ -6032,8 +6032,8 @@ class Component extends DCLogic {
     return {
       on: this.atHome(s), isPad: !PH, isPhone: PH, L, P, icons: ICONS, ai: AI, noop: () => {},
       isHome: s.screen === 'home', isSubjects: s.screen === 'subjects', isOther: s.screen !== 'home', isLessons: s.screen === 'lessons',
-      // The cognitive map draws itself, CognitiveMap.dc.html, by the device; while it is read, its shapes.
-      isCog: s.screen === 'cog', device: this.props.device, cogLoading: !!s.cogLoading,
+      // The cognitive map draws itself, CognitiveMap.dc.html, by the device; while it is read, its shapes; for a profile younger than a week, no history.
+      isCog: s.screen === 'cog', device: this.props.device, cogLoading: !!s.cogLoading, cogFresh: !!s.cogFresh,
       ...this.lessonsVals(s),
       otherH: PH ? '780px' : '750px', loading: !!s.homeLoading, loaded: !s.homeLoading, twoCards: [{}, {}],
       screenName: s.screen === 'home' ? 'Home' : s.screen === 'subjects' ? 'Subjects' : s.screen === 'lessons' ? 'Lessons of the module' : s.screen === 'cog' ? 'Cognitive map' : 'Skill map',
