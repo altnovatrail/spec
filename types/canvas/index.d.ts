@@ -90,9 +90,9 @@ export interface PaperTask {
   readonly source?: "photo" | "module";
   /**
    * The options of the answer of a task of a module, their texts in the order the consumer gives;
-   * absent for a task with none. The element keeps them behind one button under the statement,
-   * "Answer options", and draws them in its place once the learner taps it: buttons on the tracing
-   * paper, a part of it that moves, scales and hides with it, and the learner still writes on the
+   * absent for a task with none. The element keeps them behind one round button with an icon
+   * alone, "Answer options", at the paper's bottom right, and draws them once the learner taps it:
+   * chips on a band across the paper's bottom, a part of it that moves, scales and hides with it, and the learner still writes on the
    * tracing paper and the sheet beside them. Each new `paper` shuts them behind the button again. A
    * tap tells an `optiontap`; which option is chosen is the consumer's, `chosen`, and what each
    * came to, `optionVerdicts`. Options on a task whose `source` is not "module", or a list of

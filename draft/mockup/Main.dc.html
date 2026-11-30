@@ -578,15 +578,15 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
 .nt-phone .ph-tbar{flex-wrap:wrap;justify-content:center;width:max-content;max-width:268px;row-gap:2px}
 .nt-phone .ph-tbreak{display:block;flex-basis:100%;height:0}
 .ph-tprose{position:absolute;inset:0;box-sizing:border-box;line-height:1.4;color:#1D1D1F;text-align:left;white-space:normal;pointer-events:none}
-/* A task of a module on the tracing paper: the module's picture under its statement, and the options of its answer behind one button; a tap is the answer, which the program checks by the key. */
+/* A task of a module on the tracing paper: the module's picture under its statement, and the options of its answer behind one round button at the paper's bottom right, then a band of chips across its bottom; a tap is the answer, which the program checks by the key. */
 .ph-tpic{position:absolute;overflow:visible;pointer-events:none}
-.ph-topts{position:absolute;left:0;right:0;box-sizing:border-box;display:flex;flex-wrap:wrap;pointer-events:auto}
-.ph-topt{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;border-radius:999px;background:#FFFFFF;box-shadow:inset 0 0 0 1px rgba(60,60,67,0.30);color:#1D1D1F;font-weight:500;white-space:nowrap;transition:background .15s,box-shadow .15s}
+.ph-topts{position:absolute;left:0;right:0;bottom:0;box-sizing:border-box;display:flex;flex-wrap:wrap;justify-content:center;align-content:center;background:#F5F5F7;border-top:1px solid #E5E5EA;pointer-events:auto}
+.ph-topt{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;border-radius:999px;background:#FFFFFF;box-shadow:0 1px 3px rgba(0,0,0,0.12),0 0 0 0.5px rgba(0,0,0,0.06);color:#1D1D1F;font-weight:500;white-space:nowrap;transition:background .15s,box-shadow .15s}
 .ph-topt{gap:.3em;cursor:pointer}
 .ph-topt.right{background:#248A3D;box-shadow:none;color:#FFFFFF;font-weight:600}
 .ph-topt.wrong{background:#FFF1E6;box-shadow:inset 0 0 0 1.5px #FF9500;color:#A04100;text-decoration:line-through}
 .ph-topt.off{opacity:.4;cursor:default}
-.ph-treveal{position:absolute;box-sizing:border-box;display:inline-flex;align-items:center;border:0;border-radius:999px;background:#E5F0FF;color:#0058B8;font-family:inherit;font-weight:600;white-space:nowrap;cursor:pointer;pointer-events:auto}
+.ph-treveal{position:absolute;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:50%;background:#0071E3;color:#FFFFFF;cursor:pointer;pointer-events:auto}
 .ph-tstate{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:500;line-height:1.2;letter-spacing:-.02em;white-space:nowrap;color:#1D1D1F;pointer-events:none}
 .ph-tread{display:inline-flex;align-items:center;white-space:pre}.ph-frac{display:inline-flex;flex-direction:column;align-items:center;margin:0 .1em;line-height:1.1}.ph-num{padding:0 .12em .04em;border-bottom:.06em solid currentColor}.ph-it{font-style:italic}
 .ph-tscan{position:absolute;inset:0;overflow:hidden;background:rgba(0,113,227,.04);pointer-events:none}
@@ -872,8 +872,8 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
       <sc-if value="{{tr.pic}}" hint-placeholder-val="{{ false }}"><svg class="ph-tpic" role="img" aria-label="{{tr.picLabel}}" width="{{tr.picW}}" height="{{tr.picH}}" viewBox="{{tr.picVb}}" style="left: {{tr.picX}}px; top: {{tr.picY}}px"><sc-for list="{{tr.picLines}}" as="l" hint-placeholder-count="0"><line x1="{{l.x1}}" y1="{{l.y1}}" x2="{{l.x2}}" y2="{{l.y2}}" style="stroke: #C8A27A; stroke-width: 2.2px; stroke-linecap: round"></line><circle cx="{{l.x2}}" cy="{{l.y2}}" r="1.9" style="fill: #C0392B"></circle></sc-for><sc-for list="{{tr.picDots}}" as="d" hint-placeholder-count="0"><circle cx="{{d.x}}" cy="{{d.y}}" r="2.6" style="fill: #1D1D1F"></circle></sc-for></svg></sc-if>
       <sc-if value="{{tr.busy}}" hint-placeholder-val="{{ false }}"><div class="ph-tscan"><i></i></div></sc-if>
       <div data-w="{{clip.w}}" data-layer="clip" onPointerDown="{{inkDown}}" onPointerMove="{{inkMove}}" onPointerUp="{{inkUp}}" onPointerCancel="{{inkUp}}" style="position: absolute; inset: 0; touch-action: none"></div>
-      <sc-if value="{{tr.reveal}}" hint-placeholder-val="{{ false }}"><button class="ph-treveal" aria-expanded="false" onClick="{{tr.open}}" style="left: {{tr.optsPad}}px; top: {{tr.optsY}}px; height: {{tr.optsH}}px; padding: 0 {{tr.optsPx}}px; gap: {{tr.optsGap}}px; font-size: {{tr.optsFs}}px"><svg width="{{tr.iconS}}" height="{{tr.iconS}}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"></path><circle cx="4.5" cy="6" r="1"></circle><circle cx="4.5" cy="12" r="1"></circle><circle cx="4.5" cy="18" r="1"></circle></svg>Answer options</button></sc-if>
-      <sc-if value="{{tr.choice}}" hint-placeholder-val="{{ false }}"><div class="ph-topts" role="group" aria-label="Answer options" style="top: {{tr.optsY}}px; gap: {{tr.optsGap}}px; padding: 0 {{tr.optsPad}}px; font-size: {{tr.optsFs}}px"><sc-for list="{{tr.opts}}" as="o" hint-placeholder-count="0"><button class="ph-topt {{o.cls}}" aria-pressed="{{o.on}}" aria-disabled="{{o.shut}}" onClick="{{o.pick}}" style="height: {{tr.optsH}}px; padding: 0 {{tr.optsPx}}px"><sc-if value="{{o.right}}" hint-placeholder-val="{{ false }}"><svg width="{{tr.iconS}}" height="{{tr.iconS}}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></sc-if>{{o.s}}</button></sc-for></div></sc-if>
+      <sc-if value="{{tr.reveal}}" hint-placeholder-val="{{ false }}"><button class="ph-treveal" aria-label="Answer options" aria-expanded="false" onClick="{{tr.open}}" style="right: {{tr.btnIn}}px; bottom: {{tr.btnIn}}px; width: {{tr.btnS}}px; height: {{tr.btnS}}px"><svg width="{{tr.iconS}}" height="{{tr.iconS}}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"></path><circle cx="4.5" cy="6" r="1.2" fill="currentColor"></circle><circle cx="4.5" cy="12" r="1.2" fill="currentColor"></circle><circle cx="4.5" cy="18" r="1.2" fill="currentColor"></circle></svg></button></sc-if>
+      <sc-if value="{{tr.choice}}" hint-placeholder-val="{{ false }}"><div class="ph-topts" role="group" aria-label="Answer options" style="top: {{tr.optsY}}px; gap: {{tr.optsGap}}px; padding: {{tr.bandPad}}; font-size: {{tr.optsFs}}px"><sc-for list="{{tr.opts}}" as="o" hint-placeholder-count="0"><button class="ph-topt {{o.cls}}" aria-pressed="{{o.on}}" aria-disabled="{{o.shut}}" onClick="{{o.pick}}" style="height: {{tr.optsH}}px; padding: 0 {{tr.optsPx}}px"><sc-if value="{{o.right}}" hint-placeholder-val="{{ false }}"><svg width="{{tr.tickS}}" height="{{tr.tickS}}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></sc-if>{{o.s}}</button></sc-for></div></sc-if>
       <sc-for list="{{clipPaths}}" as="p" hint-placeholder-count="0">
         <svg width="{{clip.w}}" height="{{clip.h}}" style="position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none" aria-hidden="true"><path d="{{p.d}}" transform="{{p.tf}}" style="fill: none; stroke: {{p.color}}; stroke-width: {{p.w}}px; opacity: {{p.op}}; stroke-linecap: round; stroke-linejoin: round"></path></svg>
       </sc-for>
@@ -3556,7 +3556,7 @@ const SH = [
 // values, five as the module writes them. A tap is the answer, which the program checks by the key. A proposal to the author.
 // A picture is in the page's units, 96 wide; the button and an option's chip are 28 high, 6 apart, as wide as their words.
 const OLY = 'Olympiad maths 1–6';
-const optRows = (opts) => { let rows = 1, x = 0; for (const o of opts) { const w = 20 + o.length * 6.9; if (x && x + 6 + w > 256) { rows++; x = w; } else x += (x ? 6 : 0) + w; } return rows; };
+const optRows = (opts) => { let rows = 1, x = 0; for (const o of opts) { const w = 22 + o.length * 5.6; if (x && x + 5.4 + w > 253) { rows++; x = w; } else x += (x ? 5.4 : 0) + w; } return rows; };
 const OM = [
   { id: 1, label: 'Matches in squares', skill: 'Matchstick puzzles', text: 'Each line in the picture is a match. How many matches are in the picture?', pic: 'matches', ans: '10', wrong: '12',
     options: ['12', '9', '10', '13', '11'], key: '10', traps: { 12: 'Each square shares a side with the next one: is any match counted twice?' },
@@ -3569,7 +3569,7 @@ const OM = [
   { id: 3, label: 'Dots in rows', skill: 'Number patterns', text: 'Row 1 has 2 dots, row 2 has 5 dots, and row 3 has 8 dots: each row has 3 more dots than the row before. How many dots are there in row 10?', pic: 'dots', ans: '29', wrong: '32',
     options: ['30', '32', '26', '29', '28'], key: '29', traps: { 32: 'Row 1 already has its 2 dots: how many steps of 3 come after it?' },
     hint: 'How many steps of 3 are there from row 1 to row 10?', alt: 'Write the rows and their dots in two lines, and look at how they change.' }
-].map((t) => { const ch = 18 + Math.ceil(t.text.length / 40) * 18.2 + (t.pic ? 34 : 0); return { ...t, x: 0, y: 0, w: 272, ch: Math.round(ch + 36), chOpen: Math.round(ch + optRows(t.options) * 34 + 2) }; });
+].map((t) => { const ch = 18 + Math.ceil(t.text.length / 40) * 18.2 + (t.pic ? 34 : 0); return { ...t, x: 0, y: 0, w: 272, ch: Math.round(ch + 37), chOpen: Math.round(ch + 15 + optRows(t.options) * 32.6) }; });
 // Short essays on the same sheet, lined by the module's canvas: one essay at a time, as the engine picks it, its topic the module's
 // text on the tracing paper. Check gives feedback by the rubric in the tutor's panel; Done ends the attempt, and the marks by the
 // criteria come to an adult. A proposal to the author.
@@ -5052,7 +5052,7 @@ class Component extends DCLogic {
     }
     if (has) {
       const tried = (s.chosen || {})[key] || [], solved = tried.includes(t.key);
-      Object.assign(out, { optsY: r(y0 + (t.pic ? 34 : 2)), optsGap: r(6), optsPad: r(8), optsFs: r(12.5), optsH: r(28), optsPx: r(10), iconS: r(13),
+      Object.assign(out, { optsY: r(y0 + (t.pic ? 34 : 2)), optsGap: r(5.4), bandPad: r(9.5) + 'px ' + r(9.5) + 'px ' + r(10.9) + 'px', optsFs: r(10.2), optsH: r(27.2), optsPx: r(10.9), btnS: r(24.5), btnIn: r(8.2), iconS: r(13.6), tickS: r(11),
         open: () => this.setState({ optsOpen: { ...(this.state.optsOpen || {}), [key]: true } }),
         opts: t.options.map((o) => {
           const was = tried.includes(o), shut = was || solved;
@@ -5512,7 +5512,7 @@ class Component extends DCLogic {
 
   // Check on a task whose slot is a choice: no handwriting is read — its answer is an option tapped.
   checkChoice(t, k) {
-    const v = { kind: 'info', title: 'Choose an answer first', line: 'Open Answer options on the task and tap one.' };
+    const v = { kind: 'info', title: 'Choose an answer first', line: 'Tap the list button on the task and choose one.' };
     return this.settle(v, '', null, v.line, k);
   }
 
