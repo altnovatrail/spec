@@ -3496,13 +3496,14 @@ const COURSE = { id: 'novatrail/olympiad-tasks', ver: '1.0.0', name: 'Olympiad t
 const masteredOf = (g) => g.sk[0] + g.sk[1];
 // The module page: what a module's manifest says of it in format 0.5 — its tagline, its description and its examples, each by a task, its band,
 // primary skill and difficulty —, the techniques of its catalog, and what api counts of its package; written for the mockup in English, a sample of
-// what each module's author words. A field a module lacks is left out, and its block is not drawn. tasks counts each skill's tasks, a skill in its order.
+// what each module's author words. A field a module lacks is left out, and its block is not drawn. forK is whom it is for:
+// its grades where it names them, else its youngest age group — a category of consent, not an age —, and forSub the age groups beyond it. tasks counts each skill's tasks, a skill in its order.
 const PAGES = {
   'Olympiad maths 1–6': { line: 'Mathematics · Grades 1–6 · Adaptive · English', tagline: 'Puzzles with one idea inside: find it, and the answer follows.',
     desc: ['Problems that look simple and hide one idea: matches that share their sides, months that wrap round the year, rows that grow by the same step. Each task asks the learner to find that idea, not to count faster.',
       'The tasks grow with the learner, band by band, and a skill opens once the skills it builds on are mastered. A program checks every answer; the tutor asks a question and never gives the answer away.'],
     techs: ['Draw the problem', 'Make a table', 'Start with small numbers', 'List systematically', 'Work from the end', 'Look for a pattern', 'Suppose the opposite', 'Watch the parity', 'Pigeons and pigeonholes', 'Mirror the moves'],
-    bands: ['Grades 1–2', 'Grades 3–4', 'Grades 5–6'], lessons: 8, forK: 'Under 13', forSub: 'and grown-ups', lang: ['EN', 'English'],
+    bands: ['Grades 1–2', 'Grades 3–4', 'Grades 5–6'], lessons: 8, forK: 'Grades 1–6', forSub: 'and grown-ups', lang: ['EN', 'English'],
     examples: [{ task: 1, band: 0, diff: 2 }, { task: 2, band: 1, diff: 1 }, { task: 3, band: 2, diff: 3 }],
     info: [['Version', '0.1.0'], ['Authors', 'The NovaTrail authors'], ['License', 'Apache-2.0'], ['For', 'Under 13 · grades 1–6'], ['Explanation language', 'English']] },
   'Short essays': { line: 'Writing · Adaptive · English', tagline: 'Write short essays, and see how each one meets its criteria.',
@@ -5789,7 +5790,7 @@ class Component extends DCLogic {
     const facts = (banded ? [['Bands', String(bands.length), bands.map((b, j) => (j ? b.replace(/^Grades /, '') : b)).join(' · ')]] : []).concat([
       ['Skills', String(skillsN), 'in ' + tiers.length + (tiers.length === 1 ? ' tier' : ' tiers')], ['Tasks', String(tasksN), d.tasksSub || 'difficulty 1–5']],
       lessons ? [['Lessons', String(lessons), lessons === 1 ? 'with a worked example' : 'with worked examples']] : [],
-      [['For', d.forK, grade ? 'grade ' + grade.n : d.forSub], ['Language', d.lang[0], d.lang[1]]]).map(([k, v, sub]) => ({ k, v, sub }));
+      [grade ? ['For', 'Grade ' + grade.n, ''] : ['For', d.forK, d.forSub], ['Language', d.lang[0], d.lang[1]]]).map(([k, v, sub]) => ({ k, v, sub }));
     // The profile's progress: those to review count as mastered, as for a grade of the course; the fixed set counts its tasks solved.
     let progress = '';
     if (on && grade) progress = 'Mastered ' + masteredOf(grade) + ' of ' + grade.skills + ' · in progress: ' + grade.sk[2];
@@ -5843,7 +5844,7 @@ class Component extends DCLogic {
     const SHUT = HOME_SHUT, conn = s.courseConn || [], n = COURSE.grades.length;
     const skills = COURSE.grades.reduce((a, g) => a + g.skills, 0);
     const cols = (k, most) => 'repeat(' + Math.min(k, most) + ', minmax(0, 1fr))';
-    const facts = [['Grades', String(n), 'a module each'], ['Skills', String(skills), 'in ' + n + ' grades'], ['For', 'Under 13', 'grades 1–6'], ['Language', 'EN', 'English']]
+    const facts = [['Grades', String(n), 'a module each'], ['Skills', String(skills), 'in ' + n + ' grades'], ['For', 'Grades 1–6', ''], ['Language', 'EN', 'English']]
       .map(([k, v, sub]) => ({ k, v, sub }));
     const back = () => this.setState({ ...SHUT });
     return { on: true, loading: false, ready: true, isModule: false, isCourse: true, name: COURSE.name, color: COURSE.color, glyph: COURSE.glyph,
