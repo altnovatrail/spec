@@ -8,7 +8,7 @@ Table 4 of [RUN.md](../RUN.md): what was put off on purpose, its risk, when to r
 
 ## Table 4. Technical debt
 
-Numbers are not reused: next — Д311.
+Numbers are not reused: next — Д312.
 
 | ID | Debt | From | Risk while open | When to return |
 |---|---|---|---|---|
@@ -95,3 +95,4 @@ Numbers are not reused: next — Д311.
 | Д307 | R174: `drawing` has no eval set, one probe (measurements 5.1) | R174 | Wrong acts unmeasured | `tutor`'s set and run, with Д265 |
 | Д309 | `draft/mockup/Main.dc.html` keeps the parts of a task in a lesson — the lesson part's row of a task, the step's pill, the solving steps and mode (`les.toggleMode`, `stepsOf`), the options' pop-over, "Show the solution" asked first, `lesCheck` —, which no state reaches: the lessons hold only their explanation and worked example while they are remade | T359 | Dead code read as current; a lesson given a task draws the old task screen | The task that remakes the lessons: drop them, or draw its tasks on the sheet |
 | Д310 | `canvas` В90, option (a), by the author in the inbox triage of 2026-11-28 (R90): a task of a module's options on the tracing paper scale with the statement's print — 44 CSS px high on a paper 427 px wide, less on a phone and as the learner scales the paper down or zooms out —, so 2.5.5, and 2.5.8 at small sizes, are a declared `canvas` nonconformance; the paper's Larger and Fit, Zoom in and the keyboard stand instead | T361 canvas; R90 | `app`'s page «Доступность» silent on the options' size | `app` on `canvas` v0.3.51 or newer, which declares it: the page names both criteria |
+| Д311 | `canvas`, `element/tracing.ts`: scaling the tracing paper near the top of the stage can still push its grip «Переместить задачу» past the edge; dragging and arrows already stop at the edge | T424 | The paper can't be moved again until it is scaled back | Next `canvas` fix of the tracing paper, or the author's word |
