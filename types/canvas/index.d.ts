@@ -792,7 +792,12 @@ export type Media = (ref: string) => Promise<Blob>;
  * band in whose middle the bar stands, and `--novatrail-canvas-pad-top` and
  * `--novatrail-canvas-pad-bottom` how far app's own bars float over the element's top and bottom:
  * the statement starts below the first, the sheet scrolls up past the second, and the bar's band
- * ends above the second. On a worked example, app puts its own "Continue" into the element's named slot `actions`, a child
+ * ends above the second. `--novatrail-canvas-card-room`, any CSS length but a percentage, 0 by
+ * default, says how far above the second app's own cards may reach, as a verdict on an option over
+ * its bar of buttons: a tracing paper the element lays — at the start, or as a module task's options
+ * open — ends that far above the second, read in pixels as it is laid, and does not move when a card
+ * comes or the property changes; the bar's band, the padding and the paper's bar of scale keep to
+ * the second alone. On a worked example, app puts its own "Continue" into the element's named slot `actions`, a child
  * `<button slot="actions">`, in one row after the element's Next and Demo.
  */
 export interface CanvasElement extends HTMLElement {
