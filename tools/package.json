@@ -23,7 +23,7 @@
   },
   "overrides": {
     "@tufjs/models": {
-      "minimatch": "11.0.3"
+      "minimatch": "11.0.8"
     }
   }
 }
