@@ -172,6 +172,40 @@ test("N of M mastered counts the skills time to review too, and the course's pag
   for (const fact of ["Authors", "License"]) assert.ok(!about.includes(fact), `no ${fact}: a course has none`);
 });
 
+test("a skill with no tasks for the profile: grey with why on its map and its card, shut on the tile, and the skills after it open; the adult's map as before", async () => {
+  const flat = (el) => el.textContent.replace(/\s+/g, " ").trim();
+  const WHY = "Its tasks need the tutor, not open for this profile yet";
+  for (const device of ["ipad", "phone"]) {
+    const node = (d, name) => [...d.frame.querySelectorAll("button[aria-expanded]")].find((b) => (b.getAttribute("aria-label") || "").startsWith(name + ", "));
+    const adult = await drawState("map", device);
+    assert.equal(node(adult, "Enumeration").getAttribute("aria-label"), "Enumeration, In progress", device);
+    assert.equal(node(adult, "Pigeonhole principle").getAttribute("aria-label"), "Pigeonhole principle, Locked", device);
+    assert.ok(!flat(adult.frame).includes(WHY), `${device}: no line why on the adult's map`);
+
+    const child = await drawState("later-map-no-tasks", device);
+    assert.equal(node(child, "Enumeration").getAttribute("aria-label"), "Enumeration, Needs the tutor", device);
+    for (const after of ["Pigeonhole principle", "Knights and liars", "Grid figures"]) assert.equal(node(child, after).getAttribute("aria-label"), after + ", Ready to start", `${device}: ${after}`);
+    assert.equal(node(child, "Weighing and pouring").getAttribute("aria-label"), "Weighing and pouring, Locked", `${device}: Pigeonhole principle is not mastered`);
+    const pills = [...child.frame.querySelectorAll("[role='listitem']")].map(flat);
+    assert.ok(pills.includes("Needs the tutor1"), `${device}: the legend's pill and its count: ${pills}`);
+    assert.equal(child.frame.querySelector("[role='listitem'] i[data-state='no-tasks']") !== null, true, `${device}: its square`);
+    assert.equal(flat(child.frame.querySelector(".nt-map-why")), WHY, `${device}: the legend's line why`);
+
+    const card = await drawState("later-map-no-tasks-skill", device);
+    const dialog = card.frame.querySelector("[role='dialog'][aria-label='Enumeration']");
+    assert.ok(flat(dialog).includes("Needs the tutor") && flat(dialog).includes(WHY), `${device}: the card's state and why`);
+    assert.ok(![...dialog.querySelectorAll("button")].some((b) => flat(b) === "Practise"), `${device}: no Practise`);
+    assert.ok(!flat(dialog).includes("Opens once"), `${device}: it waits for nothing`);
+
+    const tile = await drawState("later-tasks-no-tasks", device);
+    const chip = [...tile.frame.querySelectorAll("button.nt-pick-chip")].find((b) => b.textContent.trim() === "Enumeration");
+    assert.ok(chip.disabled, `${device}: not to be chosen`);
+    assert.equal(chip.getAttribute("aria-label"), "Enumeration, " + WHY, device);
+    assert.equal(tile.frame.querySelectorAll(".nt-pick-why").length, 1, `${device}: why under its tier alone`);
+    assert.ok(!([...tile.frame.querySelectorAll("button.nt-pick-chip")].find((b) => b.textContent.trim() === "Pigeonhole principle").disabled), `${device}: the skill after it to choose`);
+  }
+});
+
 test("an option tapped waits for its verdict in a ring: no card of reading, the others and Check taking no tap, till the verdict ends it", async () => {
   const { app, frame } = await drawState("module-task-option-checking", "ipad");
   const main = app.find("Main")[0].comp;

@@ -193,17 +193,29 @@ export declare type SkillState = Message<"novatrail.api.v1.SkillState"> & {
   reviewDue: boolean;
 
   /**
-   * The skill's tasks are passed: each task of the module's current version where the skill is
-   * primary, of those that suit the profile's age category, has had an attempt — a template is one
-   * task, whatever its instance —, and at more than half of them the first attempt gave each item
-   * where the skill is primary the first verdict "correct". `api` counts it from its attempts, not
-   * `learner-model`. A prerequisite counts for the skills after it when it is mastered or its tasks
-   * are passed, by the same count the engine reads; a version that adds tasks to the skill can
-   * make it false again.
+   * The skill's tasks are passed: each task of its pool — the tasks of the module's current version
+   * where the skill is primary that the deployment can give the profile's age category — has had
+   * an attempt, a template being one task whatever its instance, and at more than half of them the
+   * first attempt gave each item where the skill is primary the first verdict "correct". `api`
+   * counts it from its attempts, not `learner-model`. A prerequisite counts for the skills after
+   * it when it is mastered, its tasks are passed or it has no tasks, by the same count the engine
+   * reads; a version that adds tasks to the skill can make it false again. False when the pool is
+   * empty.
    *
    * @generated from field: bool tasks_passed = 11;
    */
   tasksPassed: boolean;
+
+  /**
+   * The skill has no tasks for the profile: its pool, as `tasks_passed` counts it, is empty — the
+   * deployment can give the profile's age category none of the tasks of the module's current
+   * version where the skill is primary. `api` counts it by the same pool; `tasks_passed` is then
+   * false. Such a prerequisite counts for the skills after it, and the skill itself, mastered or
+   * not, is not offered for a module's tasks; why the pool is empty, the field does not say.
+   *
+   * @generated from field: bool no_tasks = 12;
+   */
+  noTasks: boolean;
 };
 
 /**

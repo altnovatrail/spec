@@ -392,14 +392,21 @@ type SkillState struct {
 	// Beside a mastered skill: the review is due already, since the threshold does not hold even
 	// without forgetting.
 	ReviewDue bool `protobuf:"varint,10,opt,name=review_due,json=reviewDue,proto3" json:"review_due,omitempty"`
-	// The skill's tasks are passed: each task of the module's current version where the skill is
-	// primary, of those that suit the profile's age category, has had an attempt — a template is one
-	// task, whatever its instance —, and at more than half of them the first attempt gave each item
-	// where the skill is primary the first verdict "correct". `api` counts it from its attempts, not
-	// `learner-model`. A prerequisite counts for the skills after it when it is mastered or its tasks
-	// are passed, by the same count the engine reads; a version that adds tasks to the skill can
-	// make it false again.
-	TasksPassed   bool `protobuf:"varint,11,opt,name=tasks_passed,json=tasksPassed,proto3" json:"tasks_passed,omitempty"`
+	// The skill's tasks are passed: each task of its pool — the tasks of the module's current version
+	// where the skill is primary that the deployment can give the profile's age category — has had
+	// an attempt, a template being one task whatever its instance, and at more than half of them the
+	// first attempt gave each item where the skill is primary the first verdict "correct". `api`
+	// counts it from its attempts, not `learner-model`. A prerequisite counts for the skills after
+	// it when it is mastered, its tasks are passed or it has no tasks, by the same count the engine
+	// reads; a version that adds tasks to the skill can make it false again. False when the pool is
+	// empty.
+	TasksPassed bool `protobuf:"varint,11,opt,name=tasks_passed,json=tasksPassed,proto3" json:"tasks_passed,omitempty"`
+	// The skill has no tasks for the profile: its pool, as `tasks_passed` counts it, is empty — the
+	// deployment can give the profile's age category none of the tasks of the module's current
+	// version where the skill is primary. `api` counts it by the same pool; `tasks_passed` is then
+	// false. Such a prerequisite counts for the skills after it, and the skill itself, mastered or
+	// not, is not offered for a module's tasks; why the pool is empty, the field does not say.
+	NoTasks       bool `protobuf:"varint,12,opt,name=no_tasks,json=noTasks,proto3" json:"no_tasks,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -507,6 +514,13 @@ func (x *SkillState) GetReviewDue() bool {
 func (x *SkillState) GetTasksPassed() bool {
 	if x != nil {
 		return x.TasksPassed
+	}
+	return false
+}
+
+func (x *SkillState) GetNoTasks() bool {
+	if x != nil {
+		return x.NoTasks
 	}
 	return false
 }
@@ -1245,7 +1259,7 @@ const file_novatrail_api_v1_progress_proto_rawDesc = "" +
 	"\n" +
 	"level_band\x18\x04 \x01(\tR\tlevelBand\x12<\n" +
 	"\flevel_set_at\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
-	"levelSetAt\"\x9a\x04\n" +
+	"levelSetAt\"\xb5\x04\n" +
 	"\n" +
 	"SkillState\x12\x14\n" +
 	"\x05skill\x18\x01 \x01(\tR\x05skill\x12%\n" +
@@ -1261,7 +1275,8 @@ const file_novatrail_api_v1_progress_proto_rawDesc = "" +
 	"\n" +
 	"review_due\x18\n" +
 	" \x01(\bR\treviewDue\x12!\n" +
-	"\ftasks_passed\x18\v \x01(\bR\vtasksPassedB\v\n" +
+	"\ftasks_passed\x18\v \x01(\bR\vtasksPassed\x12\x19\n" +
+	"\bno_tasks\x18\f \x01(\bR\anoTasksB\v\n" +
 	"\t_estimateB\x0e\n" +
 	"\f_uncertaintyB\f\n" +
 	"\n" +

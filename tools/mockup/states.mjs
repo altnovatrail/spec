@@ -522,6 +522,34 @@ export const STATES = [
   { name: "later-settings", title: "Later: Settings past the PIN, a child's page", slice: "later", from: "later-grownups", shows: "Learner", run: (t) => { pinIn(t); t.v().st.profiles.find((p) => p.name === t.v().me.name).open(); } },
   { name: "later-pip", title: "Later: Pip, a child's tutor", slice: "later", from: "later-home", shows: "Hi, I’m Pip", run: (t) => (t.v().openCamera(), t.v().capture(), t.settle(), t.v().start(), t.c.openChat()) },
   { name: "later-kinds", title: "Later: the canvas kinds of other authors", slice: "later", from: "later-home", shows: "Number line", run: (t) => (t.v().openCamera(), t.v().capture(), t.settle(), t.v().start(), t.v().toggleMore()) },
+  // Juniper, whose age category the deployment admits no AI for: Enumeration, whose tasks the tutor alone reads, has none for her.
+  {
+    name: "later-map-no-tasks",
+    title: "Later: a child's skill map, a skill with no tasks for the profile grey, the legend's line why, the skills after it ready to start",
+    slice: "later",
+    from: "later-who",
+    shows: "Its tasks need the tutor, not open for this profile yet",
+    run: (t) => {
+      t.v().profiles.find((p) => p.name === "Juniper").pick();
+      t.settle();
+      t.v().hs.goSubjects();
+      t.settle();
+      t.v().hs.catOn[0].map();
+    },
+  },
+  { name: "later-map-no-tasks-skill", title: "Later: a child's skill map, the skill with no tasks chosen: why in place of Practise", slice: "later", from: "later-map-no-tasks", shows: "Needs the tutor", run: (t) => t.v().hs.map.nodes.find((n) => n.name === "Enumeration").pick() },
+  {
+    name: "later-tasks-no-tasks",
+    title: "Later: a child's Home, which tasks to solve: the skill with no tasks shut by its icon, why under its tier",
+    slice: "later",
+    from: "later-map-no-tasks",
+    shows: "Its tasks need the tutor, not open for this profile yet",
+    run: (t) => {
+      t.v().hs.goHome();
+      t.settle();
+      t.v().mods[0].pickOpen();
+    },
+  },
   // A child's cognitive map: the goal seen and set by a grown-up, the indicators without the letter, each behind the PIN of the profile's menu.
   { name: "later-cog", desktop: true, title: "Later: a child's cognitive map, the goal set by a grown-up, Change behind the PIN", slice: "later", from: "later-home", shows: "Set by a grown-up", run: (t) => t.v().hs.nav[2].go() },
   { name: "later-cog-pin", desktop: true, title: "Later: a child's cognitive map, Change tapped: the PIN of the profile's menu, for the goal", slice: "later", from: "later-cog", shows: "To set the goal for the tutor", run: (t) => t.vals("CognitiveMap").openSheet() },
