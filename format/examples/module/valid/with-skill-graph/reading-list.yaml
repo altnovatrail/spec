@@ -1,0 +1,10 @@
+# Two made-up books: one for the times tables, and one for an area.
+books:
+  - title: "Times Tables in Rhyme"
+    author: "A. Example"
+    helps: "Rhymes that help a child remember the times tables."
+    skills: [times-tables]
+  - title: "Puzzles for a Rainy Day"
+    author: "B. Sample"
+    helps: "Short puzzles of logic, each solved in a few minutes."
+    areas: [logic]

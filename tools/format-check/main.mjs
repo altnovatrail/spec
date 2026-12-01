@@ -14,6 +14,8 @@ import { fileURLToPath } from "node:url";
 import { byCodeUnits, isMain } from "../shared.mjs";
 import { INDEX_FILE, INDEX_MODULES, LESSON_LEAKS, PACKAGE_FILE, PACKAGE_MODULE, VERSION_FILE, VERSION_MODULE, VERSION_PUBLISHED, checkExample, checkIndexVector, checkVersionVector, checkLeakVector, checkModuleCase, checkOpenView, checkPackageVector, checkRandomVector, checkTemplateVector, checkTierVector, checkPageFile, checkPageVector, checkAreasFile, DIGEST_FILE, checkVector, checkVerdictVector, compareOwnRules, isRuleId, partOf, readText } from "./cases.mjs";
 import { hasPage, usePage } from "./page.mjs";
+import { useAreas } from "./package.mjs";
+import { KNOWN_SKILLS } from "./readinglist.mjs";
 import { INDEX_PART } from "./index.mjs";
 import { COURSE_PART } from "./course.mjs";
 import { listFolder, readLayout } from "./module.mjs";
@@ -110,9 +112,11 @@ function readPage(root, schemas, report) {
   if (value) usePage(value);
 }
 
-// format/areas.yaml, against its schema and the enums area and subject of common; none, when the
+// format/areas.yaml, against its schema and the enums area and subject of common, which gives the
+// fallback area of a subject to the area of each skill in a package for this run; none, when the
 // format has neither the file nor its schema.
 function readAreas(root, schemas, report) {
+  useAreas(null);
   if (!fs.existsSync(path.join(root, AREAS_FILE))) {
     if (schemas.has(AREAS)) report(AREAS_FILE, 0, "the closed list of areas is missing");
     return;
@@ -122,7 +126,9 @@ function readAreas(root, schemas, report) {
     return;
   }
   const { area, subject } = schemas.enums;
-  for (const { line, message } of checkAreasFile(fs.readFileSync(path.join(root, AREAS_FILE)), { validate: schemas.validatorOf(AREAS), areas: area, subjects: subject })) report(AREAS_FILE, line, message);
+  const { problems, value } = checkAreasFile(fs.readFileSync(path.join(root, AREAS_FILE)), { validate: schemas.validatorOf(AREAS), areas: area, subjects: subject });
+  for (const { line, message } of problems) report(AREAS_FILE, line, message);
+  useAreas(value);
 }
 
 // format/VERSION, MAJOR.MINOR and a newline, or null.
@@ -545,8 +551,11 @@ function readVectorFiles(at, dir) {
       const add = (file, isFolder) => files.vectors.push({ file, rule: folder.name, folder: isFolder });
       const part = partOf(folder.name);
       const only = { yaml: { onlyFile: "a case of a YAML rule is a file, <case>.yaml: the rule is a file's" }, [MODULE]: { onlyFolder: "a case of a rule of a whole module is a folder laid out as a module, <case>/" } };
-      const onlyFolder = { onlyFolder: `a case of ${LESSON_LEAKS} is a folder laid out as a module, <case>/: the rule spans a lesson and its tasks` };
-      readCases(at, folder.file, folder.name === LESSON_LEAKS ? onlyFolder : (only[part] ?? {}), add);
+      const onlyFolders = {
+        [LESSON_LEAKS]: { onlyFolder: `a case of ${LESSON_LEAKS} is a folder laid out as a module, <case>/: the rule spans a lesson and its tasks` },
+        [KNOWN_SKILLS]: { onlyFolder: `a case of ${KNOWN_SKILLS} is a folder laid out as a module, <case>/: the rule spans a reading list and the skill graph` },
+      };
+      readCases(at, folder.file, onlyFolders[folder.name] ?? only[part] ?? {}, add);
     }
   }
 }

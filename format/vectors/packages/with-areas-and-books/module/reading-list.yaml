@@ -1,0 +1,10 @@
+# Two made-up books: one for a skill of the module, and one for two areas.
+books:
+  - title: "The Sentence Workshop"
+    author: "A. Example"
+    helps: "Short exercises in building a sentence, one idea at a time."
+    skills: [sentence]
+  - title: "Stories with a Twist"
+    author: "B. Sample and C. Placeholder"
+    helps: "Puzzles hidden in stories, for a reader who likes to guess the ending."
+    areas: [logic, language]

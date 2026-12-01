@@ -1,6 +1,6 @@
 # error: pattern at #/tagline
 # A tagline is one line, as the card and the page of the module show it under its title.
-module_format_version: "0.5"
+module_format_version: "0.6"
 id: novatrail/olympiad-math
 version: "0.1.0"
 title: Olympiad mathematics, grades 1–6

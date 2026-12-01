@@ -2,26 +2,26 @@
 # release among it, and the new version 0.2.0, which evolves, gets an entry that names this
 # release. The modules are built again from the same files and keep their entries.
 previous:
-  module_format_version: "0.5"
+  module_format_version: "0.6"
   modules:
     example/smallest:
       "0.1.0":
-        module_format_version: "0.5"
-        package_digest: sha256:28581e71cc12f143f27b24baef6f3ad32f36bf2c33f9ce7982ae6f584fb246de
+        module_format_version: "0.6"
+        package_digest: sha256:81e062cfbd97596110c4416f1fe6169176cb33a21c7d95b37124e196cacaead2
         release: v0.1.0
     example/times-tables:
       "0.1.0":
-        module_format_version: "0.5"
-        package_digest: sha256:ef37b060631cd0400de3f98cd5aa36f872241906e50712e690f9d79078418c49
+        module_format_version: "0.6"
+        package_digest: sha256:059e18367e776acad8c6401ea56a321e085341eaf6e618899aadf23a82d209e8
         release: v0.1.0
         teaches: [core.division-with-remainder, core.multiplication-table]
   courses:
     example/times-course:
       "0.1.0":
-        module_format_version: "0.5"
+        module_format_version: "0.6"
         release: v0.1.0
         course:
-          module_format_version: "0.5"
+          module_format_version: "0.6"
           id: example/times-course
           version: "0.1.0"
           title: Times tables, step by step
@@ -36,7 +36,7 @@ previous:
               module: example/times-tables
 release: v0.2.0
 courses:
-  - module_format_version: "0.5"
+  - module_format_version: "0.6"
     id: example/times-course
     version: "0.1.0"
     title: Times tables, step by step
@@ -49,7 +49,7 @@ courses:
         module: example/smallest
       - grade: 2
         module: example/times-tables
-  - module_format_version: "0.5"
+  - module_format_version: "0.6"
     id: example/times-course
     version: "0.2.0"
     title: Times tables, step by step
@@ -64,26 +64,26 @@ courses:
       - grade: 2
         module: example/times-tables
 index:
-  module_format_version: "0.5"
+  module_format_version: "0.6"
   modules:
     example/smallest:
       "0.1.0":
-        module_format_version: "0.5"
-        package_digest: sha256:28581e71cc12f143f27b24baef6f3ad32f36bf2c33f9ce7982ae6f584fb246de
+        module_format_version: "0.6"
+        package_digest: sha256:81e062cfbd97596110c4416f1fe6169176cb33a21c7d95b37124e196cacaead2
         release: v0.1.0
     example/times-tables:
       "0.1.0":
-        module_format_version: "0.5"
-        package_digest: sha256:ef37b060631cd0400de3f98cd5aa36f872241906e50712e690f9d79078418c49
+        module_format_version: "0.6"
+        package_digest: sha256:059e18367e776acad8c6401ea56a321e085341eaf6e618899aadf23a82d209e8
         release: v0.1.0
         teaches: [core.division-with-remainder, core.multiplication-table]
   courses:
     example/times-course:
       "0.1.0":
-        module_format_version: "0.5"
+        module_format_version: "0.6"
         release: v0.1.0
         course:
-          module_format_version: "0.5"
+          module_format_version: "0.6"
           id: example/times-course
           version: "0.1.0"
           title: Times tables, step by step
@@ -97,10 +97,10 @@ index:
             - grade: 2
               module: example/times-tables
       "0.2.0":
-        module_format_version: "0.5"
+        module_format_version: "0.6"
         release: v0.2.0
         course:
-          module_format_version: "0.5"
+          module_format_version: "0.6"
           id: example/times-course
           version: "0.2.0"
           title: Times tables, step by step

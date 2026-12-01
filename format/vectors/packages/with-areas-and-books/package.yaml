@@ -1,0 +1,61 @@
+# The package of a module of writing with a skill graph and a reading list. skill_areas gives each
+# skill its area: the plot the one it names, and the sentence the fallback area of writing, which the
+# skill graph does not write. The reading list stands in the canonical view as its file gives it.
+server_part:
+  manifest:
+    module_format_version: "0.6"
+    id: "example/with-areas-and-books"
+    version: "0.1.0"
+    title: "Short stories"
+    subject: "writing"
+    audience:
+      age_categories:
+        - "adult"
+    languages:
+      explanation: "en"
+    authors:
+      - name: "The NovaTrail authors"
+    license: "Apache-2.0"
+  skill_graph:
+    skills:
+      plot:
+        title: "Building a plot"
+        assessability: "rubric"
+        area: "logic"
+      sentence:
+        title: "Writing a sentence"
+        assessability: "rubric"
+  skill_tiers:
+    plot: 1
+    sentence: 1
+  skill_areas:
+    plot: "logic"
+    sentence: "language"
+  reading_list:
+    books:
+      - title: "The Sentence Workshop"
+        author: "A. Example"
+        helps: "Short exercises in building a sentence, one idea at a time."
+        skills:
+          - "sentence"
+      - title: "Stories with a Twist"
+        author: "B. Sample and C. Placeholder"
+        helps: "Puzzles hidden in stories, for a reader who likes to guess the ending."
+        areas:
+          - "logic"
+          - "language"
+device_part:
+  license:
+    digest: "sha256:c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+    size: 11357
+inventory:
+  module_format_version: "0.6"
+  id: "example/with-areas-and-books"
+  version: "0.1.0"
+  server_part:
+    digest: "sha256:7e5f554cee424d6972587f426f345d2bf0cfc3a9e7d7209434a600e518adfe22"
+    size: 901
+  device_part:
+    digest: "sha256:7866e51fff6d6b0cdab46531f4097231479159ab0667ad71f5ab4a8c88d33e74"
+    size: 109
+digest: "sha256:eecaa4d9f1c62b32ec15c9bc01a6a1742f9faad26cd4f0cb3f5469e0d4edd417"

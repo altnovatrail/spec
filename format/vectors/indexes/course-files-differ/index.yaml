@@ -2,7 +2,7 @@
 # version of a course has one value.
 release: v0.1.0
 courses:
-  - module_format_version: "0.5"
+  - module_format_version: "0.6"
     id: example/times-course
     version: "0.1.0"
     title: Times tables, step by step
@@ -13,7 +13,7 @@ courses:
     grades:
       - grade: 1
         module: example/smallest
-  - module_format_version: "0.5"
+  - module_format_version: "0.6"
     id: example/times-course
     version: "0.1.0"
     title: Times tables

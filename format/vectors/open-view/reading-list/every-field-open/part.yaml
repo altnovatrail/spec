@@ -1,0 +1,7 @@
+# The open view of a reading list is the whole list: every field of a book is open.
+books:
+  - title: "Counting Games"
+    author: "A. Example"
+    helps: "Games to play with a child that count things around the house."
+    skills: [counting]
+    areas: [numbers]

@@ -42,7 +42,7 @@ import { fileURLToPath } from "node:url";
 import { canonicalText } from "../format-check/canonical.mjs";
 import { partOf, readText } from "../format-check/cases.mjs";
 import { idOf, listModule, placeFiles, readLayout } from "../format-check/module.mjs";
-import { canonicalViewOf, memberOf } from "../format-check/package.mjs";
+import { canonicalViewOf, memberOf, useAreas } from "../format-check/package.mjs";
 import { compileSchemas, fragmentOf, readSchema } from "../format-check/schemas.mjs";
 import { isPackageFolder } from "../format-check/versions.mjs";
 import { readModuleFile } from "../format-check/yaml.mjs";
@@ -113,8 +113,14 @@ export function corpusOf(root, model) {
 
   // The numbers and widths of the workbook's page, the one value of page.schema.json.
   if (fs.existsSync(path.join(root, FORMAT, "page.yaml"))) add(`${FORMAT}/page.yaml`, "page", read(`${FORMAT}/page.yaml`));
-  // The closed list of areas, the one value of areas.schema.json.
-  if (fs.existsSync(path.join(root, FORMAT, "areas.yaml"))) add(`${FORMAT}/areas.yaml`, "areas", read(`${FORMAT}/areas.yaml`));
+  // The closed list of areas, the one value of areas.schema.json, whose fallback areas the canonical
+  // views take, as format-check's do.
+  useAreas(null);
+  if (fs.existsSync(path.join(root, FORMAT, "areas.yaml"))) {
+    const areas = read(`${FORMAT}/areas.yaml`);
+    add(`${FORMAT}/areas.yaml`, "areas", areas);
+    useAreas(areas);
+  }
 
   for (const term of list(`${FORMAT}/examples`).map((entry) => entry.name)) {
     const dir = `${FORMAT}/examples/${term}/valid`;

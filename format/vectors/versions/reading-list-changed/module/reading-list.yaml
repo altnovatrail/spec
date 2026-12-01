@@ -1,0 +1,5 @@
+books:
+  - title: "Numbers All Around"
+    author: "B. Sample"
+    helps: "Short stories in which numbers turn up, for reading aloud."
+    areas: [numbers]

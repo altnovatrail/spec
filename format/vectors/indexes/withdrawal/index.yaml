@@ -2,23 +2,23 @@
 # by the release before, v0.3.0, and are named again for the same reason, which changes nothing; the
 # smallest module 0.1.0 is withdrawn now. Every other entry stands as it was.
 previous:
-  module_format_version: "0.5"
+  module_format_version: "0.6"
   modules:
     example/smallest:
       "0.1.0":
-        module_format_version: "0.5"
-        package_digest: sha256:28581e71cc12f143f27b24baef6f3ad32f36bf2c33f9ce7982ae6f584fb246de
+        module_format_version: "0.6"
+        package_digest: sha256:81e062cfbd97596110c4416f1fe6169176cb33a21c7d95b37124e196cacaead2
         release: v0.1.0
     example/times-tables:
       "0.1.0":
-        module_format_version: "0.5"
+        module_format_version: "0.6"
         package_digest: sha256:860ba9ff55af668cb068de2cb8b6e99d86f8739ed40e00d3c40bba34d71f7555
         release: v0.1.0
         teaches: [core.division-with-remainder, core.multiplication-table]
         withdrawn: wrong_key
       "0.2.0":
-        module_format_version: "0.5"
-        package_digest: sha256:ab4c0571475b6208f71269c18cb4644d50b9e0138a24124a477f58f325ed9271
+        module_format_version: "0.6"
+        package_digest: sha256:a4b419dddeffcada2be155cb29372589f8b28dd4ad4c3b314eea5a54ba7f454f
         release: v0.2.0
         teaches: [core.division-with-remainder, core.multiplication-table]
 release: v0.4.0
@@ -28,23 +28,23 @@ withdrawals:
   example/times-tables:
     "0.1.0": wrong_key
 index:
-  module_format_version: "0.5"
+  module_format_version: "0.6"
   modules:
     example/smallest:
       "0.1.0":
-        module_format_version: "0.5"
-        package_digest: sha256:28581e71cc12f143f27b24baef6f3ad32f36bf2c33f9ce7982ae6f584fb246de
+        module_format_version: "0.6"
+        package_digest: sha256:81e062cfbd97596110c4416f1fe6169176cb33a21c7d95b37124e196cacaead2
         release: v0.1.0
         withdrawn: unsuitable_content
     example/times-tables:
       "0.1.0":
-        module_format_version: "0.5"
+        module_format_version: "0.6"
         package_digest: sha256:860ba9ff55af668cb068de2cb8b6e99d86f8739ed40e00d3c40bba34d71f7555
         release: v0.1.0
         teaches: [core.division-with-remainder, core.multiplication-table]
         withdrawn: wrong_key
       "0.2.0":
-        module_format_version: "0.5"
-        package_digest: sha256:ab4c0571475b6208f71269c18cb4644d50b9e0138a24124a477f58f325ed9271
+        module_format_version: "0.6"
+        package_digest: sha256:a4b419dddeffcada2be155cb29372589f8b28dd4ad4c3b314eea5a54ba7f454f
         release: v0.2.0
         teaches: [core.division-with-remainder, core.multiplication-table]

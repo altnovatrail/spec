@@ -1,6 +1,6 @@
 # error: type at #/evolving
 # evolving is true or false.
-module_format_version: "0.5"
+module_format_version: "0.6"
 id: example/course
 version: "0.1.0"
 title: A course

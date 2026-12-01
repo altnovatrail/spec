@@ -1,0 +1,6 @@
+# A book for a skill that the skill graph does not have.
+books:
+  - title: "Fractions in the Kitchen"
+    author: "A. Example"
+    helps: "Recipes to cook with a child that halve and quarter what they need."
+    skills: [fractions-of-a-whole]

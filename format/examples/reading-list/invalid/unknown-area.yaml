@@ -1,0 +1,7 @@
+# error: enum at #/books/0/areas/0
+# An area is a code of the closed list, and arithmetic is none.
+books:
+  - title: "Counting Games"
+    author: "A. Example"
+    helps: "Games to play with a child that count things around the house."
+    areas: [arithmetic]

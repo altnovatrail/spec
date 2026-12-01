@@ -195,6 +195,20 @@ test("the part found is the highest that a change raises, and the version alone 
   // The selection: adaptive when absent, so writing it out is words, and another one is major.
   assert.equal(partOf((view) => (view.manifest = { ...view.manifest, selection: "adaptive" })), "patch");
   assert.equal(partOf((view) => (view.manifest = { ...view.manifest, selection: "fixed" })), "major");
+  // The area of a skill as the package holds it, its fallback filled in: another one is minor, and an
+  // area that the fallback gave already, written out, is words. A reading list is words too.
+  const areas = { skill_areas: { a: "numbers", b: "numbers" } };
+  const areaPart = (change) => {
+    const before = { ...structuredClone(VIEW), ...areas };
+    const after = structuredClone(before);
+    change(after);
+    return foundPartOf({ view: before, device: DEVICE }, { view: after, device: DEVICE }).part;
+  };
+  assert.equal(areaPart((view) => ((view.skill_graph.skills.a.area = "logic"), (view.skill_areas.a = "logic"))), "minor");
+  assert.equal(areaPart((view) => (view.skill_graph.skills.a.area = "numbers")), "patch");
+  assert.equal(areaPart((view) => (view.reading_list = { books: [{ title: "A book", author: "A. Example", helps: "Counting.", skills: ["a"] }] })), "patch");
+  // A skill that the new version adds has no area to compare: it is minor as a skill added.
+  assert.equal(areaPart((view) => ((view.skill_graph.skills.c = { title: "C", assessability: "verdict" }), (view.skill_areas.c = "logic"))), "minor");
   assert.equal(partOf((view) => (view.manifest = { ...view.manifest, bands: [{ id: "hard", title: "Hard" }] })), "patch");
   assert.equal(partOf((view) => (view.skill_graph.retired_skills = { c: { replaced_by: ["a"] } })), "major");
   // replaced_by is a set: another order is no change of the table, only of the view.

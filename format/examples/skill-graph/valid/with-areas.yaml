@@ -1,0 +1,16 @@
+# A skill graph of a module of mathematics whose skills stand in areas of the cognitive map. A path
+# through a maze names space, and the strategy of a game names strategy; counting names none, and
+# stands in numbers, the fallback area of mathematics.
+skills:
+  counting:
+    title: Counting
+    assessability: verdict
+  mazes:
+    title: Finding a path through a maze
+    assessability: verdict
+    area: space
+  winning-strategy:
+    title: Finding a winning strategy
+    prerequisites: [counting]
+    assessability: verdict
+    area: strategy

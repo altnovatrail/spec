@@ -1,0 +1,11 @@
+# A book for a skill, in a module with no skill graph and so no skills. A book for an area alone
+# would stand.
+books:
+  - title: "Puzzles for a Rainy Day"
+    author: "A. Example"
+    helps: "Short puzzles of logic and shapes, each solved in a few minutes."
+    areas: [logic]
+  - title: "Times Tables in Rhyme"
+    author: "B. Sample"
+    helps: "Rhymes that help a child remember the times tables."
+    skills: [times-tables]

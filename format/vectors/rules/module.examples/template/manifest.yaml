@@ -1,6 +1,6 @@
 # A template as an example: an instance of a template is picked by a seed, and the page of the module
 # shows every learner the same example.
-module_format_version: "0.5"
+module_format_version: "0.6"
 id: example/with-tasks
 version: "0.1.0"
 title: A module with tasks

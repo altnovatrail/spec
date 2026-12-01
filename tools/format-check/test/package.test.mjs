@@ -7,10 +7,12 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { canonicalBytes, digestOf } from "../canonical.mjs";
-import { canonicalViewOf, deviceListingOf, memberOf, packageOf, tiersOf } from "../package.mjs";
+import { areasOf, canonicalViewOf, deviceListingOf, memberOf, packageOf, tiersOf, useAreas } from "../package.mjs";
 
 const skill = (prerequisites) => (prerequisites ? { title: "A skill", prerequisites, assessability: "verdict" } : { title: "A skill", assessability: "verdict" });
-const MANIFEST = { module_format_version: "0.1", id: "example/trial", version: "0.1.0", title: "A trial module" };
+const MANIFEST = { module_format_version: "0.1", id: "example/trial", version: "0.1.0", title: "A trial module", subject: "mathematics" };
+const AREAS = { areas: {}, subjects: { mathematics: "numbers" } };
+useAreas(AREAS);
 const TEMPLATE = {
   id: "pair",
   template: { parameters: { b: { from: 1, to: 2 }, a: { from: 1, to: 3 } }, derived: { sum: "a + b" }, constraint: "a != b" },
@@ -34,9 +36,25 @@ test("a cycle of prerequisites or a prerequisite of no skill gives no tiers, but
   assert.match(tiersOf({ skills: { a: skill(["gone"]) } }).problem, /a needs gone, which is no skill of the module/);
 });
 
+test("a skill stands in the area it names, or else in the fallback area of its module's subject", () => {
+  const graph = { skills: { b: { ...skill(), area: "logic" }, a: skill() } };
+  assert.deepEqual(areasOf(graph, "mathematics").areas, { a: "numbers", b: "logic" });
+  assert.match(areasOf(graph, "chess").problem, /^a names no area, and the subject chess has no fallback area in format\/areas\.yaml$/);
+  // A graph whose every skill names its area needs no fallback.
+  assert.deepEqual(areasOf({ skills: { b: graph.skills.b } }, "chess").areas, { b: "logic" });
+  useAreas(null);
+  try {
+    assert.match(areasOf(graph, "mathematics").problem, /^a names no area, and the run has no closed list of areas/);
+    assert.match(canonicalViewOf({ manifest: MANIFEST, skill_graph: graph }).problem, /no closed list of areas/);
+  } finally {
+    useAreas(AREAS);
+  }
+});
+
 test("the canonical view adds the tiers and the numbers of every instance, in their order", () => {
   const { view } = canonicalViewOf({ manifest: MANIFEST, skill_graph: { skills: { a: skill() } }, tasks: { pair: TEMPLATE, plain: { id: "plain" } } });
   assert.deepEqual(view.skill_tiers, { a: 1 });
+  assert.deepEqual(view.skill_areas, { a: "numbers" });
   // a before b, the first changing slowest, and the combinations with a == b left out.
   assert.deepEqual(view.instances, {
     pair: [

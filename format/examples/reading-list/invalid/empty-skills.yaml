@@ -1,0 +1,8 @@
+# error: minItems at #/books/0/skills
+# A book that names skills names at least one.
+books:
+  - title: "Counting Games"
+    author: "A. Example"
+    helps: "Games to play with a child that count things around the house."
+    skills: []
+    areas: [numbers]

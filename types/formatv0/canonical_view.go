@@ -5,11 +5,11 @@ package formatv0
 // CanonicalView is the type of canonical-view.schema.json.
 //
 // The canonical view of a module, the server part of its package: each part of the module as its
-// file gives it, a part that a module has many of as an object by local ID, the tier of each skill,
-// and the numbers of every instance of each template. module-kit builds it from the module's folder
-// by the format version that the manifest names, and so does spec's CI for the vectors of packages;
-// sim reads it by these types. No field of it is open: the learner's app gets the open view of a
-// part from the server, never the canonical view.
+// file gives it, a part that a module has many of as an object by local ID, the tier and the area
+// of each skill, and the numbers of every instance of each template. module-kit builds it from the
+// module's folder by the format version that the manifest names, and so does spec's CI for the
+// vectors of packages; sim reads it by these types. No field of it is open: the learner's app gets
+// the open view of a part from the server, never the canonical view.
 type CanonicalView struct {
 	// The manifest, manifest.yaml. Its module_format_version names the version by which the whole
 	// view is read.
@@ -19,12 +19,18 @@ type CanonicalView struct {
 	// The tier of each skill of the skill graph, which the rules of the skill graph compute from
 	// its prerequisites: there when the module has a skill graph, and only then.
 	SkillTiers SkillTiers `json:"skill_tiers,omitzero"`
+	// The area of each skill of the skill graph: the area that the skill names, or else the
+	// fallback area of the manifest's subject that format/areas.yaml gives. It is there when the
+	// module has a skill graph, and only then.
+	SkillAreas SkillAreas `json:"skill_areas,omitzero"`
 	// The trap catalog, traps.yaml, when the module has one.
 	Traps *Traps `json:"traps,omitzero"`
 	// The technique catalog, techniques.yaml, when the module has one.
 	Techniques *Techniques `json:"techniques,omitzero"`
 	// The solving steps, solving-steps.yaml, when the module has them.
 	SolvingSteps *SolvingSteps `json:"solving_steps,omitzero"`
+	// The reading list, reading-list.yaml, when the module has one.
+	ReadingList *ReadingList `json:"reading_list,omitzero"`
 	// The tasks of the module, when it has any, each under its local ID.
 	Tasks map[TaskID]Task `json:"tasks,omitzero"`
 	// The lessons of the module, when it has any, each under its local ID.
@@ -40,6 +46,11 @@ type CanonicalView struct {
 // The tier of every skill of a skill graph, by the skill's local ID, as the rules of the skill
 // graph compute it.
 type SkillTiers map[SkillID]int64
+
+// SkillAreas is the type of canonical-view.schema.json#/$defs/skill_areas.
+//
+// The area of every skill of a skill graph, by the skill's local ID, its fallback filled in.
+type SkillAreas map[SkillID]Area
 
 // Numbers is the type of canonical-view.schema.json#/$defs/numbers.
 //

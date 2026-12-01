@@ -1,6 +1,6 @@
 # A description that holds 56, which is the key of a task of the module: the page of the module
 # shows it before any task is solved.
-module_format_version: "0.5"
+module_format_version: "0.6"
 id: example/vector
 version: "0.1.0"
 title: A test vector

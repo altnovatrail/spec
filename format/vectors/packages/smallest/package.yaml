@@ -2,7 +2,7 @@
 # the manifest alone, and its device part LICENSE alone.
 server_part:
   manifest:
-    module_format_version: "0.5"
+    module_format_version: "0.6"
     id: "example/smallest"
     version: "0.1.0"
     title: "The smallest module"
@@ -20,13 +20,13 @@ device_part:
     digest: "sha256:c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
     size: 11357
 inventory:
-  module_format_version: "0.5"
+  module_format_version: "0.6"
   id: "example/smallest"
   version: "0.1.0"
   server_part:
-    digest: "sha256:38c20daa25c36e9014552ab567f464cb2049c4912989fbacf35fba2db9f3a13a"
+    digest: "sha256:17d3b216af1c103c1da50cb5a1ab7fe8abcc90e2f0be10356a2a49c4a800b1fa"
     size: 281
   device_part:
     digest: "sha256:7866e51fff6d6b0cdab46531f4097231479159ab0667ad71f5ab4a8c88d33e74"
     size: 109
-digest: "sha256:28581e71cc12f143f27b24baef6f3ad32f36bf2c33f9ce7982ae6f584fb246de"
+digest: "sha256:81e062cfbd97596110c4416f1fe6169176cb33a21c7d95b37124e196cacaead2"
