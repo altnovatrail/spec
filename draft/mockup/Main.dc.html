@@ -6749,7 +6749,7 @@ class Component extends DCLogic {
       // by its title and state, in the order of the squares.
       const st = ['mastered', 'time-to-review', 'in-progress', 'ready-to-start', 'locked'];
       const MEANS = ['The learner solves such tasks with confidence', 'Mastered, but not met for a while: the tutor will give a task soon', 'The tutor gives tasks on these skills now',
-        'Everything the skill builds on is mastered', 'The skills it builds on come first'];
+        'The skills it builds on are done', 'The skills it builds on come first'];
       const counts = m.mark ? [0, 0, 0, 0, 0] : m.sk, all = m.mark || m.sk.reduce((a, b) => a + b, 0);
       const keys = STATES.map((x, i) => ({ st: st[i], word: x[1], count: counts[i], line: MEANS[i] })).concat(m.mark ? [{ st: 'feedback-by-criteria', word: 'Feedback by criteria', count: m.mark, line: '' }] : []);
       const named = MAPS[key] ? STATES.flatMap((x) => MAPS[key].skills.filter((k) => k.st === x[0])) : [];
