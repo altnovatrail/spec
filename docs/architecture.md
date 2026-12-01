@@ -42,12 +42,12 @@ flowchart LR
     volunteer(["Adult volunteers"])
     subgraph device["Device"]
         app["app<br/>the app<br/>with canvas and skill-map"]
-        widget["module widgets<br/>in an iframe sandbox<br/>stage 4"]
+        widget["module widgets<br/>in an iframe sandbox<br/>stage 3"]
     end
     subgraph platform["Platform: Cloud Run and managed services"]
         api["api — the only service<br/>inside: tutor, module-kit,<br/>learner-model, engine"]
         db[("api database")]
-        wdom["widget domain<br/>stage 4"]
+        wdom["widget domain<br/>stage 3"]
         site["site<br/>stage 3"]
     end
     subgraph external["External services"]
@@ -486,7 +486,7 @@ A repository's detailing may name items beyond its card or skip one of them; the
 | database | learners' data | decided: Neon Postgres, the store of OpenFGA in the same project |
 | sign-in service | the sign-in of the account owner. The device calls the script `https://apis.google.com/js/api.js` — it executes in the origin of `app` with the rights of its code —, the hidden iframe `https://<authDomain>/__/auth/iframe`, the window `https://<authDomain>/__/auth/handler` with the Google sign-in pages and requests to `identitytoolkit.googleapis.com` and `securetoken.googleapis.com`. On an iPad, in Safari and in mobile browsers the script and the iframe load at each start, even when the sign-in is already there (by the code of the Firebase SDK 13.1.0, read by `app` 2026-11-02). In WebKit, which the SDK takes for Safari, Google's page in that iframe also asks `https://www.googleapis.com/identitytoolkit/v3/relyingparty/getProjectConfig`, twice in a path of `just walk` of `app`: the address is not in the code of `@firebase/auth` 1.13.9, Google's page calls it, and the device gives this host its IP address too — on an iPad, where every browser is WebKit, at each start. The domain of `app` stands in the authorized domains of the Firebase project of each deployment. The project of a local run is the dev project of `api` on the Spark plan, one for `api` and `app`: it holds a Web App whose `appId` and key go into `signIn` of `app`, and `127.0.0.1` in the authorized domains — a step of the author. When an account is deleted, the device revokes the Google access token of the fresh sign-in at `https://oauth2.googleapis.com/revoke` ([OAuth 2.0 for Client-side Web Applications](https://developers.google.com/identity/protocols/oauth2/javascript-implicit-flow), "Token revocation"). In the platform's production project there is neither `localhost` nor `127.0.0.1`. The SDK `@firebase/app` keeps on the device the database `firebase-heartbeat-database` — the SDK versions by UTC days, up to 30 records — and sends it as the header `X-Firebase-Client` with requests to Firebase Auth; there is no switch, and there are no learner's data in it | decided: Firebase Auth, sign-in through Google, by a window; in the platform's production project with Identity Platform, the configuration by `infra` |
 | hosting of the build of `app` | serving the application; its own response headers — CSP and cache (Т-17) | decided: Firebase Hosting, the project's default site, the Blaze plan, without a domain of its own — `<project>.web.app` (Т-17) |
-| domain and hosting of widgets | widget bundles, stage 4 | `infra`; the domain is a separate registrable one, bought together with the main one after О-16, the hosting — Т-17 |
+| domain and hosting of widgets | widget bundles, stage 3 | `infra`; the domain is a separate registrable one, bought together with the main one after О-16, the hosting — Т-17 |
 | operator's storage | samples from the samples page, the forms for them and the scans of consents | decided: two private Cloud Storage buckets in the project of `infra`, `us-east4` — the operator's bucket and the bucket of the scans; made by `infra` |
 | Secret Manager | the keys of AI providers; the keys for eval — `eval-key-anthropic`, `eval-key-openai`, read by CI of `modules` and `tutor` through Workload Identity Federation, with the pool `github-eval`; the deployment facts file of `api` — a version of a secret, as a volume in the revision; the connection strings of the databases `api` and `openfga` in Neon — the pooler's for the service, `sweep` and `after`, the direct ones for `migrate`: the operator puts the values, of the platform's service accounts only that of `api` reads them, and the deployment, which runs revisions and jobs as that account, reaches them that way; whoever reads them reads the learners' data | `infra` |
 | Artifact Registry | images | `infra` |

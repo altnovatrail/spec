@@ -1069,7 +1069,7 @@ The wait for the archive, not by the executor's earlier proposal: release v0.7.2
 — *Rejected:*
 - Spanish A1 for adults. Its answers do not test AI reading, it needs a text canvas of its own — a kind of its own on the page markup, not a sheet — and the step "pronounce" waits for voice input (О-6). It stays a module for later;
 - school maths of grade 3 on a workbook as a third module: the author's word removed it with the page of a workbook, so that every task of a module is solved on the one sheet of a task from paper; format v0 keeps the workbook, which the slice no longer tests;
-- physics with a bench: it needs a widget, and widgets are stage 4;
+- physics with a bench: it needs a widget, and widgets come after the first slice;
 - school maths alone — a sheet with fractions: the format would be tested on one subject.
 
 — *Consequence:* `docs/decisions.md`; `docs/product.md`; `docs/architecture.md`; `docs/repositories.md`.
