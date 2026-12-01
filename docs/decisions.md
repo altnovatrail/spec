@@ -4,7 +4,7 @@
 >
 > **Rule:** do not re-propose what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md), and a measurement its record of [measurements.md](measurements.md).
 >
-> The first entries rest on the dialogue about the platform with Gemini, which is not in the repository and whose arguments are retold here, on MathTrail's decisions that carry over, and on the plan of these documents; where an entry goes beyond what was settled, it calls itself a proposal of the plan. Next number — R184.
+> The first entries rest on the dialogue about the platform with Gemini, which is not in the repository and whose arguments are retold here, on MathTrail's decisions that carry over, and on the plan of these documents; where an entry goes beyond what was settled, it calls itself a proposal of the plan. Next number — R185.
 >
 > Each repository has its own log and its own numbering.
 >
@@ -326,14 +326,14 @@ The rest each repository decides in its own documents: storage, sign-in, access 
 
 **R18. The repositories and their names.** The names are terms of the vocabulary, the glossary of `docs/concepts.md`, where a term exists; the rest are short service names.
 - Created now, for stages 0–2: spec, .github, modules, module-kit, learner-model, engine, sim, tutor, api, canvas, skill-map, app, infra.
-- Later: site — stage 3; module-registry, module-pipeline, widget-template — stage 4.
+- Later: site — stage 3; module-registry, module-pipeline, widgets — stage 4.
 - Renamed:
   - cognitive-model → learner-model;
   - canvas-api → api;
   - canvas-shell → app;
   - map-ui → skill-map;
   - dataset-pipeline → module-pipeline;
-  - module-template-ui → widget-template.
+  - module-template-ui → widgets, whose template for authors is its folder `template/`.
 - Added: tutor, canvas, module-kit, modules, infra, .github.
 - All the organization's repositories are public.
 
@@ -6203,3 +6203,26 @@ What a session stops knowing — why and when a decision changed — is in git (
 - the engine and the map each counting by itself — the map has no attempts, and two counts would part.
 
 — *Consequence:* `docs/concepts.md`; `docs/architecture.md`; `contracts/novatrail/api/v1/progress.proto` and the code generated from it; `contracts/README.md`; `draft/mockup/Main.dc.html`, `draft/mockup/README.md` and `tools/mockup/states.mjs`; `RUN.md`; `engine`'s, `skill-map`'s and `api`'s `docs/decisions.md`; `app`'s `docs/decisions.md`.
+
+## Widgets
+
+**R184. The official widgets live in one repository, `widgets`, in TypeScript: the shell every widget shares and the widget kinds built on it. The template for third-party authors is its folder `template/`, not a repository of its own. A widget kind is chosen by its state, its move and its verdict, not by a skill: one kind serves the skills whose tasks share them.**
+- **What a widget kind is.** A scene of a kind — data an author, a model or a generator writes —, the learner's moves on it, the handles an AI may call with the rights of child and grown-up mode, its drawing, and a solver over its states. Examples the prototype has: a sheet of cells folded and painted, a die rolling on a path, balances. A new task of a kind is a scene; a new kind is code with its tests.
+- **The shell** is what the kinds share: the widget's side of the protocol from `spec`, the handles with their rights — a handle that would solve the task is refused in child mode with its reason —, the log of calls, highlights and notes, the camera, and the walkthrough of a solution over the kind's state graph, with its forks. A kind is written against the shell, not against the protocol.
+- **The verdict stays where the format puts it.** The widget reports its state and events; whether the answer is correct is decided by `module-kit` by the task's check, which may refer to the widget's state, and whether that state can be trusted is Т-24. The kind's solver gives the hints, the state graph and the walkthrough; where it lives, so that the module's build, the device and the check agree, is Т-44.
+- **Scenes and `picture-kit`.** Where `picture-kit` has a kind of picture of the same thing — balances, a grid of cells, structures of cubes, dice, nets, clocks —, the widget's scene is a scene of that kind with what the learner may change, so that one scene is both a task's picture and its interactive stage, and the topic solver that proves the picture's key reads the widget's scene too. `widgets` takes `picture-kit` as a library in its build.
+- **Releases.** A widget bundle is a file of a release of `widgets`, signed by the shared `release.yml` of `.github`; `modules` takes it at a tag through `release-verify` and pins it by its hash in the module package, as every widget is pinned.
+- **The template folder.** `template/` holds an empty kind on the shell and the test host of the protocol; a repository made from it by GitHub's template button comes only if third-party authors need one, at stage 4.
+
+— *Why:* the author's word: one repository for widgets, not `widgets` and `widget-template` both. The shell changes together with the kinds, and a release of each kind apart would pin versions against each other. Widgets are code that reaches children, under review (О-9), with no network; a pipeline that writes lessons calls AI providers and never reaches the device, so the two do not share a repository. The prototype of four widgets repeats the same shell four times: that part is written once. A survey of the olympiad module's 19 skills and 775 tasks puts them into thirteen kinds on five cores of solvers — search over states, games and adversaries, constraints, enumeration, exact arithmetic of the model —, with 58 tasks that need no widget: eight skills share the number line, six the strips of parts.
+
+— *Rejected:*
+- a repository for each widget kind — the shell would be pinned in each, and a change of it would be a release of every kind;
+- `widgets` and `widget-template` as two repositories now — no third-party author yet, and the template is the shell's empty kind, which changes with the shell;
+- widgets in `modules` — a module is data; a kind serves the skills of several modules;
+- widget kinds in `picture-kit` — the library draws and proves a key, and knows no learner's moves, handles or modes;
+- widgets together with `module-pipeline` — code for the device beside a tool that calls AI;
+- the name `engine` for a widget kind — the glossary's engine chooses the next lesson or task;
+- a widget kind for each skill — skills share kinds, and a kind per skill would write the same kind several times.
+
+— *Consequence:* `docs/architecture.md`; `docs/repositories.md`; `docs/product.md`; `docs/concepts.md`; `tools/docs-check/config.mjs`; `run/EPICS.md`; `run/DEBT.md`; `widgets`.

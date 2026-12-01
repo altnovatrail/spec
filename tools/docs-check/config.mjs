@@ -170,7 +170,7 @@ export const novatrailRepositories = [
   "site",
   "module-registry",
   "module-pipeline",
-  "widget-template",
+  "widgets",
 ];
 
 // Words after `раздел N` that make it a section of some other text, not of our documents:

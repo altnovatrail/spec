@@ -239,7 +239,7 @@ Module format v1 is fixed only after this.
 | 1. Format and core | module schemas v0; two modules and the check board; the module index and the author's CLI; the learner model, the engine and the simulator | spec, modules, module-kit, learner-model, engine, sim |
 | 2. The first slice with a learner | a measurement of AI reading; canvases, the check, the tutor, the skill map; tasks from paper; accounts; parental consent, the DPIA before the first child (AADC std 2, sources 3.3; [DPIA](dpia.md)) and agreements with AI providers before the first child; platform AI and own key | tutor, canvas, api, app, skill-map, infra |
 | 3. Beta and public launch | subscription; voice; more AI providers; site | site; api, tutor, app |
-| 4. Authors | the registry service, publishing third-party modules, the pipeline, a widget sample, others' widgets in an iframe sandbox | module-registry, module-pipeline, widget-template |
+| 4. Authors | the registry service, publishing third-party modules, the pipeline, a widget sample, others' widgets in an iframe sandbox | module-registry, module-pipeline, widgets |
 | 5. Further | schools and teachers; the MCP channel; offline; new interface languages | — |
 
 In what order the repositories appear is set in [repositories.md](repositories.md).
@@ -262,7 +262,7 @@ In what order the repositories appear is set in [repositories.md](repositories.m
 
 ## 13. Open questions
 
-Each open question: the gist, the options, a recommendation and what it blocks. The numbers do not change: a solved question moves to the table of solved questions and keeps its row, its question in a clause and the mark "solved"; the decision that solved it, with what it decided, rejected and why, is in the decision log. Next number — О-33.
+Each open question: the gist, the options, a recommendation and what it blocks. The numbers do not change: a solved question moves to the table of solved questions and keeps its row, its question in a clause and the mark "solved"; the decision that solved it, with what it decided, rejected and why, is in the decision log. Next number — О-34.
 
 ### 13.1. Solved
 
@@ -307,6 +307,7 @@ A solved row keeps its number, its question in a clause, the mark "solved" and a
 | О-30 | How the grades of a course are linked. A module of a higher grade rests on skills of a lower one, and when the learner lacks one, Home offers to firm it up in the lower grade first ("First the basis"); today a module names no skill of another module, and modules meet only by the anchor skills `core.*` of the shared taxonomy | by anchor skills `core.*`, which `api` already offers a teaching module for; by direct links to the skills of the lower grade's module, allowed only within one course | the second: more precise, and it does not swell the shared taxonomy with the skills of one course. The link is a field of the course, a new minor version of the format | the hint "First the basis" on Home |
 | О-31 | The learners' data for improving an evolving course: what goes to its pipeline, whether it is anonymised, whether consent is needed. Read against `docs/privacy.md` first | aggregates of attempts by task only; anonymised attempts with the work; nothing until a consent of its own | aggregates by task — success, time, the traps found — with no work and no identifier: they show an unclear statement; anything more only after privacy's reading and a decision | the pipeline of an evolving course |
 | О-32 | Who connects and updates a child's grades of a course: the child or the adult | the child, as any module today; the adult alone; the child connects, the adult is told | the child, as any module: a grade is content of the catalog the deployment already allows, and the adult sees the modules in the progress | the update of a grade (О-28) for a child |
+| О-33 | When interactive lessons and the pipeline that writes them come. The roadmap puts widgets and `module-pipeline` at stage 4, with third-party authors. The author wants each skill of the olympiad course to get one interactive lesson, made by a pipeline from the skill: research, the classes of problems and their typical solutions, the choice of a widget kind or a request for a new one, the scenes with keys proved by a solver, the lesson with its walkthrough, the checks, and the author's review with a child. The tasks of grade 1 are already written by agents in `modules`; the kinds are code under review, the lessons data | (a) stage 4, as the roadmap has it; (b) the official modules' interactive lessons, `widgets` and `module-pipeline` for them after the first slice with a learner, before the beta; third-party widgets and authors stay at stage 4; (c) now, beside the first slice | (b): the first slice does not wait, and the official modules get the lessons before the beta; the pipeline writes data into pull requests of `modules`, and a new kind goes through the review of `widgets`, never by the pipeline alone | `widgets`, `module-pipeline`, E5, Т-44, Т-45 |
 
 ## 14. Sources
 
