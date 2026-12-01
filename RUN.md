@@ -183,7 +183,7 @@ A table of its own (the author's word, 2026-11-30): the cognitive-map session ru
 
 | Status | ID | Task | Who | Plan | Depends on |
 |---|---|---|---|---|---|
-| [ ] | T454 | Области: закрытый список со словами и запасной областью предмета; словарь когнитивной карты | Claude, проверяю я | — | — |
+| [x] | T454 | Области: закрытый список со словами и запасной областью предмета; словарь когнитивной карты | Claude, проверяю я | — | — |
 | [ ] | T455 | Формат 0.6: `area` навыка, `reading-list.yaml`, правила, примеры, векторы, типы | Claude, проверяю я | да | T454 |
 | [ ] | T456 | `module-kit` читает формат 0.6 | Claude | — | T455 |
 | [ ] | T457 | `tutor`: файл открытых задач формата 0.6 | Claude | — | T455 |
@@ -193,13 +193,6 @@ A table of its own (the author's word, 2026-11-30): the cognitive-map session ru
 | [ ] | T461 | `modules`: книги `olympiad-math`, `olympiad-tasks-1`, `english-essays` | Claude, проверяю я | — | T460 |
 | [ ] | T462 | `api`: `module-kit` и пакеты формата 0.6 | Claude | — | T456, T460 |
 | [ ] | T463 | Выпуск E31: `xrepo gate`, `xrepo ship`, копии `tasks/` в `canvas`, закрытие эпика | я + Claude | — | T458, T459, T461, T462 |
-
-#### T454. Области: закрытый список со словами и запасной областью предмета; словарь когнитивной карты
-
-- **Цель:** в `spec` есть закрытый список областей — семь кодов со словами `en` и `ru` и запасная область каждого предмета, — и словарь знает термины когнитивной карты.
-- **Сделать:** `xrepo up e31 spec` (если клона ещё нет); `format/areas.yaml` и его схема в `format/schemas/` — код, слова `en`/`ru`, для каждого предмета `mathematics`, `physics`, `writing` — его запасная область; проверка `tools/format-check`: каждый предмет назван ровно раз, каждая область — со словами на всех языках интерфейса; файл — в выпуске `spec` (Go-модуль, npm-пакет, как формат); словарь `docs/concepts.md` — cognitive map, area, goal for the tutor, portrait, indicator, reading list, book; пункт «The areas» R182 — где живёт список и как он растёт. Версию формата и поле навыка не трогать — T455.
-- **Как проверить:** `just format-check`, `format-check-test`, `types-check`, `go-check`, `docs-check`; тест проверки падает на области без `ru` и на предмете без запасной.
-- **Разделы:** R182; бриф — «The screen», «Навыки»; `format/README.md` — соглашения, версии; `docs/concepts.md` — словарь.
 
 #### T455. Формат 0.6: `area` навыка, `reading-list.yaml`, правила, примеры, векторы, типы
 

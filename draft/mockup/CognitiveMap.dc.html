@@ -1067,11 +1067,11 @@
 // synthetic — six areas fed by five modules that are not Home's —, its words in English.
 // Each area: its name, its short name, its initial, and its skills as name:state:modules[:A for an anchor skill]:prerequisites.
 const RAW = [
-  ['Logic and reasoning', 'Logic', 'L', 'Ordering:M:om|Patterns:M:om|Odd one out:M:om|Grouping:R:om|If — then:M:om::Ordering;Grouping|Euler circles:O:om::Grouping|Truth and lies:P:om::Odd one out;If — then|Trying every case:O:om ch::If — then;Patterns|Working backwards:O:om::If — then|Parity:L:om::Truth and lies;Even and odd|Invariants:L:om::Parity|Weighings:L:om::Trying every case;Division with remainder|Pigeonhole principle:L:om::Trying every case;Division with remainder'],
+  ['Logic and reasoning', 'Logic', 'Lo', 'Ordering:M:om|Patterns:M:om|Odd one out:M:om|Grouping:R:om|If — then:M:om::Ordering;Grouping|Euler circles:O:om::Grouping|Truth and lies:P:om::Odd one out;If — then|Trying every case:O:om ch::If — then;Patterns|Working backwards:O:om::If — then|Parity:L:om::Truth and lies;Even and odd|Invariants:L:om::Parity|Weighings:L:om::Trying every case;Division with remainder|Pigeonhole principle:L:om::Trying every case;Division with remainder'],
   ['Numbers and counting', 'Numbers', 'N', 'Counting to 1000:M:om|Place value:M:om::Counting to 1000|Addition:M:om::Counting to 1000|Even and odd:M:om::Counting to 1000|Subtraction:M:om::Addition|Times tables:R:om:A:Addition|Rounding:O:om::Place value|Mental arithmetic:R:om::Addition|Division:P:om::Times tables|Two-step problems:P:om::Subtraction;Times tables|Parts of a whole:O:om::Times tables|Fractions:O:om:A:Times tables;Place value|Negative numbers:L:om::Subtraction;Rounding|Division with remainder:P:om:A:Division|Order of operations:L:om::Two-step problems|Divisors:L:om::Division with remainder'],
-  ['Space and shapes', 'Space', 'S', 'Shapes:M:om art|Symmetry:M:om art::Shapes|Grids and coordinates:P:om ch::Shapes|Mirror images:R:art::Symmetry|Perimeter:P:om::Shapes;Addition|Angles:L:om::Grids and coordinates|Area of a shape:O:om::Times tables;Shapes|Cube nets:L:om::Area of a shape|Scale:L:art::Times tables;Proportions;Fractions'],
-  ['Words and languages', 'Words', 'W', 'Full sentences:M:ess:A|New words:M:es|Main idea:M:ess::Full sentences|Questions in Spanish:P:es::New words|Listening:O:es::New words|Describing a picture:O:es::New words;Full sentences|Spelling:R:ess::Main idea|Linking words:P:ess::Main idea|Beginning, middle, end:C:ess::Main idea|Ser and estar:L:es::Questions in Spanish|Opinion essay:C:ess::Linking words|Past tense:L:es::Ser and estar'],
-  ['Games and strategy', 'Games', 'G', 'One move ahead:M:ch|Routes:M:ch om|Captures:P:ch::One move ahead|Forks:P:ch::One move ahead|Two moves ahead:O:ch::One move ahead;Routes|The game of Nim:O:om::Even and odd|Exchanges:L:ch::Captures|Pins:L:ch::Forks|Endgame:L:ch::Exchanges;Two moves ahead'],
+  ['Space and shapes', 'Space', 'Sp', 'Shapes:M:om art|Symmetry:M:om art::Shapes|Grids and coordinates:P:om ch::Shapes|Mirror images:R:art::Symmetry|Perimeter:P:om::Shapes;Addition|Angles:L:om::Grids and coordinates|Area of a shape:O:om::Times tables;Shapes|Cube nets:L:om::Area of a shape|Scale:L:art::Times tables;Proportions;Fractions'],
+  ['Language and speech', 'Language', 'La', 'Full sentences:M:ess:A|New words:M:es|Main idea:M:ess::Full sentences|Questions in Spanish:P:es::New words|Listening:O:es::New words|Describing a picture:O:es::New words;Full sentences|Spelling:R:ess::Main idea|Linking words:P:ess::Main idea|Beginning, middle, end:C:ess::Main idea|Ser and estar:L:es::Questions in Spanish|Opinion essay:C:ess::Linking words|Past tense:L:es::Ser and estar'],
+  ['Strategy', 'Strategy', 'St', 'One move ahead:M:ch|Routes:M:ch om|Captures:P:ch::One move ahead|Forks:P:ch::One move ahead|Two moves ahead:O:ch::One move ahead;Routes|The game of Nim:O:om::Even and odd|Exchanges:L:ch::Captures|Pins:L:ch::Forks|Endgame:L:ch::Exchanges;Two moves ahead'],
   ['Creativity', 'Creativity', 'C', 'Mixing colours:P:art|Shapes into objects:M:art::Shapes|Proportions:M:art::Shapes|Vivid details:C:ess::Main idea|Light and shade:O:art::Shapes into objects|Hatching:O:art::Shapes into objects|Perspective:L:art::Light and shade;Fractions']
 ];
 const MODS = { om: 'Olympiad maths', ch: 'Chess', es: 'Spanish A1', ess: 'Short essays', art: 'Drawing' };
@@ -1117,15 +1117,15 @@ const PORTRAIT_MS = 900, WRITE_MS = 2400;
 // pieces of text and names — [name, 'area'] an area, [name] a skill, [name, 'hard'] the hardest place.
 const LETTER = [
   [['Logic', 'area'], ' is going best now: three skills mastered this month, and tasks on ', ['If — then'], ' are solved right at the first try in 9 cases of 10. ', ['Symmetry'], ' holds well too, and helps in maths and in drawing alike.'],
-  ['While the goal has the attention, most other areas stand still: “Numbers”, “Space”, “Words” and “Games” have no new skill this month. The hardest place is ', ['Division with remainder', 'hard'],
+  ['While the goal has the attention, most other areas stand still: “Numbers”, “Space”, “Language” and “Strategy” have no new skill this month. The hardest place is ', ['Division with remainder', 'hard'],
     ': in 4 tasks of 11 the remainder came out greater than the divisor. It is the same trap each time, and ', ['Weighings'], ' and ', ['Pigeonhole principle'], ', the next steps in logic, rest on this skill.'],
-  ['A piece of advice: add ', ['Division with remainder', 'hard'], ' to the goal, and once a week take a task from “Words and languages”, so that ', ['Linking words'], ' in essays are not forgotten.']
+  ['A piece of advice: add ', ['Division with remainder', 'hard'], ' to the goal, and once a week take a task from “Language and speech”, so that ', ['Linking words'], ' in essays are not forgotten.']
 ];
 const HARD = 'Division with remainder';
 // The books the letter picks from the lists of the learner's modules: the brief's, illustrative.
 const BOOKS = [
   { t: 'Figures for Fun', a: 'Yakov Perelman', why: 'Puzzles of trying every case and of quick wit — for “Logic”.', c: '#FFE3C2' },
-  { t: 'Chess for the Very Young', a: 'Igor Sukhin', why: 'Chess as a fairy tale — a way back to “Games”.', c: '#D9F2E0' },
+  { t: 'Chess for the Very Young', a: 'Igor Sukhin', why: 'Chess as a fairy tale — a way back to “Strategy”.', c: '#D9F2E0' },
   { t: 'Mathematical Puzzles and Diversions', a: 'Martin Gardner', why: 'Shapes and symmetry — for “Space”.', c: '#DCE9FB' }
 ];
 // The words of a chip in the letter on its fill: an area, a skill mastered, the hardest place, any other skill.

@@ -197,7 +197,7 @@ export const STATES = [
   // CognitiveMap.dc.html drawn inside Main.dc.html. Its data are the brief's, draft/cognitive-map/. A proposal to the author.
   { name: "cog", desktop: true, title: "The cognitive map: its line, the tabs, Next and ?, the goal's bar, the six areas and the key", from: "home", shows: "23 of 63 mastered · +4 this month · 5 due for review", run: (t) => t.v().hs.nav[2].go() },
   { name: "cog-loading", desktop: true, title: "The cognitive map while it is read: its shapes", from: "cog", shows: "Loading the cognitive map", run: (t) => t.c.setState({ cogLoading: true }) },
-  { name: "cog-skill", desktop: true, title: "The cognitive map, a skill's pop-over: its modules, the path to master first, what it opens", from: "cog", shows: "First master — 3 skills", run: (t) => cogCell(t, "Games and strategy", "Endgame").pick() },
+  { name: "cog-skill", desktop: true, title: "The cognitive map, a skill's pop-over: its modules, the path to master first, what it opens", from: "cog", shows: "First master — 3 skills", run: (t) => cogCell(t, "Strategy", "Endgame").pick() },
   { name: "cog-legend", desktop: true, title: "The cognitive map, the legend from ?: the five states, the rubric's mark, the goal's marks and the anchor skill", from: "cog", shows: "What the colours and marks mean", run: (t) => t.vals("CognitiveMap").toggleLegend() },
   { name: "cog-next", desktop: true, title: "The cognitive map, Next: the tutor's next five by the goal, each with why, and Start", from: "cog", shows: "Next from the tutor", run: (t) => t.vals("CognitiveMap").toggleNext() },
   { name: "cog-goal-sheet", desktop: true, title: "The cognitive map, the goal sheet from Change: the items in order, the areas, a skill's search and how the tutor will start", from: "cog", shows: "The tutor will start with", run: (t) => t.vals("CognitiveMap").openSheet() },
@@ -205,9 +205,9 @@ export const STATES = [
     name: "cog-goal", desktop: true,
     title: "The cognitive map, a goal of three items saved from the sheet: an area, a skill ★ and an area",
     from: "cog-goal-sheet",
-    shows: "3 Words and languages 4 of 10",
+    shows: "3 Language and speech 4 of 10",
     run: (t) => {
-      t.vals("CognitiveMap").sheetAreas.find((a) => a.name === "Words and languages").tog();
+      t.vals("CognitiveMap").sheetAreas.find((a) => a.name === "Language and speech").tog();
       t.vals("CognitiveMap").saveSheet();
     },
   },
@@ -532,7 +532,7 @@ export const STATES = [
     from: "later-cog",
     shows: "In the goal · 3 of 3",
     run: (t) => {
-      cogCell(t, "Games and strategy", "Endgame").pick();
+      cogCell(t, "Strategy", "Endgame").pick();
       t.vals("CognitiveMap").s.toggleGoal();
       pinIn(t);
     },

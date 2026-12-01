@@ -318,7 +318,7 @@ test("the cognitive map: Main.dc.html opens it from its place, with the device; 
     assert.equal(cog.frame.querySelector("nav.nt-nav [aria-current=page]").textContent.trim(), "Cognitive map");
     assert.equal(cog.frame.querySelector(".cm").className, device === "phone" ? "cm cm-phone" : "cm cm-pad");
     const areas = [...cog.frame.querySelectorAll(".cm-area")].map((a) => a.getAttribute("aria-label"));
-    assert.deepEqual(areas, ["Logic and reasoning", "Numbers and counting", "Space and shapes", "Words and languages", "Games and strategy", "Creativity"]);
+    assert.deepEqual(areas, ["Logic and reasoning", "Numbers and counting", "Space and shapes", "Language and speech", "Strategy", "Creativity"]);
     assert.equal(cog.frame.querySelectorAll(".cm-cell").length, 66, "every skill a cell");
     assert.match(flat(cog.frame.querySelector(".cm-goal")), /1 Logic and reasoning 5 of 13 2 Perspective 3 steps/);
     assert.equal(/Next: Truth and lies · Goal 1 · Logic/.test(flat(cog.frame)), device === "phone", "the next task in the goal's card, on the phone alone");
@@ -340,7 +340,7 @@ test("the cognitive map: Main.dc.html opens it from its place, with the device; 
     const skill = await drawState("cog-skill", device);
     const pop = skill.frame.querySelector(".cm-pop[role=dialog]");
     assert.equal(pop.getAttribute("aria-label"), "Endgame");
-    assert.equal(pop.closest(".cm-area").getAttribute("aria-label"), "Games and strategy", "it hangs in its area's card");
+    assert.equal(pop.closest(".cm-area").getAttribute("aria-label"), "Strategy", "it hangs in its area's card");
     assert.equal(pop.className, device === "phone" ? "cm-pop" : "cm-pop cm-skpop cm-skpop-r cm-skpop-up", "over the other column, from the last row's bottom");
     assert.deepEqual([...pop.querySelectorAll(".cm-step-n")].map((e) => e.textContent), ["Captures", "Two moves ahead", "Exchanges"]);
     assert.ok(skill.frame.querySelector(".cm-cell[aria-label^='Endgame']").getAttribute("aria-expanded") === "true");
@@ -418,9 +418,9 @@ test("the goal for the tutor: Next and the sheet's preview take the goal's items
     assert.deepEqual(map().goalChips.map((g) => g.k + " " + g.n), ["1 Perspective", "2 Logic and reasoning"], "Save keeps the order");
 
     const goal = await drawState("cog-goal", device);
-    assert.deepEqual(goal.app.vals("CognitiveMap").goalChips.map((g) => g.k + " " + g.n), ["1 Logic and reasoning", "2 Perspective", "3 Words and languages"]);
-    assert.equal(goal.frame.querySelector(".cm-area[aria-label='Words and languages'] .cm-ini-goal").textContent, "3", "the area numbered by its place");
-    assert.deepEqual(whys(goal.app.vals("CognitiveMap").queue).slice(0, 4), ["Goal 1 · Logic", "★ Perspective · step 1 of 3", "Goal 1 · Logic", "Goal 3 · Words"], "[1, 2, 1, 3]");
+    assert.deepEqual(goal.app.vals("CognitiveMap").goalChips.map((g) => g.k + " " + g.n), ["1 Logic and reasoning", "2 Perspective", "3 Language and speech"]);
+    assert.equal(goal.frame.querySelector(".cm-area[aria-label='Language and speech'] .cm-ini-goal").textContent, "3", "the area numbered by its place");
+    assert.deepEqual(whys(goal.app.vals("CognitiveMap").queue).slice(0, 4), ["Goal 1 · Logic", "★ Perspective · step 1 of 3", "Goal 1 · Logic", "Goal 3 · Language"], "[1, 2, 1, 3]");
 
     const none = await drawState("cog-goal-none", device);
     assert.equal(none.frame.querySelector(".cm-change").textContent.trim(), "Set a goal");
@@ -447,7 +447,7 @@ test("the goal for the tutor: Next and the sheet's preview take the goal's items
     assert.ok(star.frame.querySelector(".cm-add").disabled, "which waits for a place");
     smap().cancelSheet();
     star.app.flush();
-    smap().areas.find((a) => a.name === "Games and strategy").cells.find((c) => c.name === "Endgame").pick();
+    smap().areas.find((a) => a.name === "Strategy").cells.find((c) => c.name === "Endgame").pick();
     star.app.flush();
     smap().s.toggleGoal();
     star.app.flush();
@@ -455,7 +455,7 @@ test("the goal for the tutor: Next and the sheet's preview take the goal's items
     smap().areas.find((a) => a.name === "Numbers and counting").cells.find((c) => c.name === "Times tables").pick();
     star.app.flush();
     assert.equal(spop().querySelector(".cm-goal-go"), null, "a skill mastered is no goal");
-    smap().areas.find((a) => a.name === "Words and languages").cells.find((c) => c.name === "Opinion essay").pick();
+    smap().areas.find((a) => a.name === "Language and speech").cells.find((c) => c.name === "Opinion essay").pick();
     star.app.flush();
     assert.equal(spop().querySelector(".cm-goal-go"), null, "nor one with a rubric");
 
@@ -553,14 +553,14 @@ test("the cognitive map's Progress: the week bar, the chart and the week's map f
 
     // The goal: an item set now is marked at the last week; with no area first, no line of what the goal did.
     tap(() => map().openSheet());
-    tap(() => map().sheetAreas.find((a) => a.name === "Words and languages").tog());
+    tap(() => map().sheetAreas.find((a) => a.name === "Language and speech").tog());
     tap(() => map().saveSheet());
     assert.deepEqual(qa(".cm-mark").map((m) => m.style.left), ["63.64%", "90.91%", "100%"]);
     tap(() => map().openSheet());
     tap(() => map().draftRows[0].rm());
     tap(() => map().saveSheet());
     assert.equal(q(".cm-effect"), null, "goal 1 a skill: no line of what it did");
-    assert.equal(q(".cm-wmap .cm-ini-goal").textContent, "2", "Words and languages now goal 2");
+    assert.equal(q(".cm-wmap .cm-ini-goal").textContent, "2", "Language and speech now goal 2");
     tap(() => map().openSheet());
     tap(() => map().sheetAreas.find((a) => a.name === "Logic and reasoning").tog());
     tap(() => map().draftRows[2].up());
@@ -791,7 +791,7 @@ test("a child's cognitive map under Later: the goal seen, set by a grown-up past
     assert.equal(main.state.pinWhy, null);
 
     // ★ of a skill: the PIN, then the sheet with the skill in its draft; the goal changes on Save alone.
-    tap(() => map().areas.find((a) => a.name === "Games and strategy").cells.find((c) => c.name === "Endgame").pick());
+    tap(() => map().areas.find((a) => a.name === "Strategy").cells.find((c) => c.name === "Endgame").pick());
     assert.equal(q(".cm-goal-go").getAttribute("aria-label"), "Make it the goal, behind the PIN");
     tap(() => map().s.toggleGoal());
     assert.equal(map().s.n, undefined, "the pop-over gives way to the PIN");
