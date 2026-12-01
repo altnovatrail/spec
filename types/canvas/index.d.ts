@@ -201,7 +201,10 @@ export type PenChangeEvent = CustomEvent<PenSettings>;
  * the sheet in sight, below the consumer's band over the top and above its bars at the bottom, at its
  * own size or as much smaller as fits it whole there: the element tells that place by
  * `tracingchange`, and lays it anew as the window or the paper's size changes till the learner
- * moves it or writes.
+ * moves it or writes; after that, a change of the window, or of the container's width, that leaves
+ * the shown paper past that room brings it back in by the least move at its scale, smaller only if
+ * it must, down to 0.4, also told by `tracingchange` — but not a paper wholly above or below the
+ * sheet in sight, and not while a pointer holds it or writes on it.
  */
 export interface TracingState {
   /** Its top left corner on the sheet, in the sheet's units: [x, y]. */
@@ -794,9 +797,9 @@ export type Media = (ref: string) => Promise<Blob>;
  * the statement starts below the first, the sheet scrolls up past the second, and the bar's band
  * ends above the second. `--novatrail-canvas-card-room`, any CSS length but a percentage, 0 by
  * default, says how far above the second app's own cards may reach, as a verdict on an option over
- * its bar of buttons: a tracing paper the element lays — at the start, or as a module task's options
- * open — ends that far above the second, read in pixels as it is laid, and does not move when a card
- * comes or the property changes; the bar's band, the padding and the paper's bar of scale keep to
+ * its bar of buttons: a tracing paper the element lays — at the start, as a module task's options
+ * open, or back into sight as the window grows smaller — ends that far above the second, read in
+ * pixels as it is laid, and does not move when a card comes or the property changes; the bar's band, the padding and the paper's bar of scale keep to
  * the second alone. On a worked example, app puts its own "Continue" into the element's named slot `actions`, a child
  * `<button slot="actions">`, in one row after the element's Next and Demo.
  */
