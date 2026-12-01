@@ -859,6 +859,17 @@ export interface CanvasElement extends HTMLElement {
   get optionVerdicts(): readonly (OptionVerdict | null)[];
   set optionVerdicts(verdicts: readonly (OptionVerdict | null)[]);
   /**
+   * Whether the consumer checks the option chosen, `chosen`, by the key: while it does and that
+   * option has no verdict, the element draws it as chosen within a ring of the accent, 3 px wide
+   * and 3 px off it, whose opacity goes 0 to 1 and back in 1.2 s — still at 1 under
+   * `prefers-reduced-motion: reduce` —, marks it `aria-busy`, and no option tells an `optiontap`,
+   * though none looks disabled. `false` as a task from paper or other options come; a verdict on
+   * the option chosen, or a correct one, sets it `false` again, whether the consumer does or not.
+   * What is not a boolean is a TypeError; it sends no event.
+   */
+  get optionChecking(): boolean;
+  set optionChecking(checking: boolean);
+  /**
    * The settings of the pen and the eraser, frozen: canvas's as an element comes. The learner
    * changes them in the popovers of the pen and the eraser, which a `penchange` tells; the consumer
    * keeps them and gives them back to the next element, which tells nothing. Settings not of
