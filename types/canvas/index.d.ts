@@ -92,7 +92,9 @@ export interface PaperTask {
    * The options of the answer of a task of a module, their texts in the order the consumer gives;
    * absent for a task with none. The element keeps them behind one round button with an icon
    * alone, "Answer options", at the paper's bottom right, and draws them once the learner taps it:
-   * chips on a band across the paper's bottom, a part of it that moves, scales and hides with it, and the learner still writes on the
+   * chips on a band across the paper's bottom, each no smaller than 44 × 44 CSS px on the screen as
+   * they open, at the sheet's own zoom, within the band's width, a part of it that moves, scales and
+   * hides with it, and the learner still writes on the
    * tracing paper and the sheet beside them. Each new `paper` shuts them behind the button again. A
    * tap tells an `optiontap`; which option is chosen is the consumer's, `chosen`, and what each
    * came to, `optionVerdicts`. Options on a task whose `source` is not "module", or a list of
