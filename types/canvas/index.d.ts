@@ -199,7 +199,9 @@ export type PenChangeEvent = CustomEvent<PenSettings>;
  * Where the tracing paper of a task from paper lies on the sheet, how large, whether it is hidden,
  * and whether it is opaque. A new task from paper starts shown and see-through at the top right of
  * the sheet in sight, below the consumer's band over the top and above its bars at the bottom, at its
- * own size or as much smaller as fits it whole there: the element tells that place by
+ * own size on the screen, a CSS pixel a unit — past scale 1 where the sheet is shown smaller than its
+ * units, as on a phone, and under it where the sheet is zoomed in —, or as much smaller as fits it
+ * whole there: the element tells that place by
  * `tracingchange`, and lays it anew as the window or the paper's size changes till the learner
  * moves it or writes; after that, a change of the window, or of the container's width, that leaves
  * the shown paper past that room brings it back in by the least move at its scale, smaller only if
@@ -800,7 +802,10 @@ export type Media = (ref: string) => Promise<Blob>;
  * its bar of buttons: a tracing paper the element lays — at the start, as a module task's options
  * open, or back into sight as the window grows smaller — ends that far above the second, read in
  * pixels as it is laid, and does not move when a card comes or the property changes; the bar's band, the padding and the paper's bar of scale keep to
- * the second alone. On a worked example, app puts its own "Continue" into the element's named slot `actions`, a child
+ * the second alone. `--novatrail-canvas-paper-letters`, a number above 0 without units, 15 by default
+ * and for any other value, is the size of the letters of a module's statement on its tracing paper, in
+ * 400ths of the paper's width, as app draws the statement's picture: the options' letters on the paper
+ * are as large, read as each task's picture is read. On a worked example, app puts its own "Continue" into the element's named slot `actions`, a child
  * `<button slot="actions">`, in one row after the element's Next and Demo.
  */
 export interface CanvasElement extends HTMLElement {
