@@ -217,6 +217,39 @@ test("an option tapped waits for its verdict in a ring: no card of reading, the 
   assert.deepEqual(main.state.chosen[key], ["12", "10"]);
 });
 
+test("a module's task on the phone reads at 16 px: its paper across the screen beside the tool bar, its chips as large, clear of the card and the row", async () => {
+  const px = (v) => Number.parseFloat(v);
+  // The phone's screen, and the room the verdict's card takes there at its tallest, an estimate: jsdom lays nothing out. The card
+  // is its title, three lines of the tutor's words and a row of buttons under them, 16 px of gap above it.
+  const W = 390, VH = 844, CARD = 180;
+  const states = ["module-task", "module-task-options", "module-task-option-checking", "module-task-option-wrong", "module-task-option-correct"];
+  for (const name of [...states, "module-choice-wrong", "module-choice-correct", "module-long"]) {
+    const { app, frame } = await drawState(name, "phone");
+    const v = app.find("Main")[0].comp.renderVals();
+    assert.deepEqual([v.clip.left, v.clip.left + v.clip.w], [76, W - 16], `${name}: the paper from the tool bar to 16 px short of the edge`);
+    const prose = frame.querySelector(".ph-tprose");
+    assert.equal(prose.style.fontSize, "16px", `${name}: the statement's letters`);
+    const [, side] = prose.style.padding.split(" ").map(px);
+    const ems = (v.clip.w - 2 * side) / 16;
+    assert.ok(ems > 15.5 && ems < 17, `${name}: a column of 16 em, about 30 characters at half an em each, ${ems} em`);
+    const pic = frame.querySelector(".ph-tpic");
+    if (pic) assert.equal(Math.round(px(pic.getAttribute("width"))), Math.round(96 * 16 / 13), `${name}: the picture as the letters grew`);
+    if (v.tr.reveal) assert.ok(v.tr.btnS >= 32, `${name}: the options' button 32 px at least`);
+    if (v.tr.choice) {
+      assert.equal(frame.querySelector(".ph-topts").style.fontSize, "16px", `${name}: the chips' letters as the statement's`);
+      for (const chip of frame.querySelectorAll(".ph-topt")) assert.equal(chip.style.height, "44px", `${name}: ${chip.textContent} 44 high`);
+    }
+    if (v.vShow) assert.ok(v.tr.y + v.tr.h <= VH - v.vB - CARD, `${name}: the paper ends above the card, ${v.tr.y + v.tr.h}`);
+  }
+  // The options' button in the statement's proportion, as on the iPad, whose sizes stay.
+  const ipad = (await drawState("module-task", "ipad")).app.find("Main")[0].comp.renderVals().tr;
+  const phone = (await drawState("module-task", "phone")).app.find("Main")[0].comp.renderVals().tr;
+  assert.deepEqual([ipad.pfs, ipad.btnS, ipad.w], [20.8, 39.2, 435]);
+  assert.ok(Math.abs(phone.btnS / phone.optsFs - ipad.btnS / ipad.optsFs) < 0.05, "the button to the chips' letters");
+  const open = (await drawState("module-task-options", "ipad")).app.find("Main")[0].comp.renderVals().tr;
+  assert.deepEqual([open.optsFs, open.optsH, open.h], [16.3, 43.5, 218]);
+});
+
 test("the ring of an option checked pulses its opacity 0 → 1 → 0 in 1.2 s, begun at its peak, and only to whom motion is no harm", async () => {
   const helmet = (await readSource("Main")).replace(/\s+/g, " ");
   assert.match(helmet, /@keyframes phChecking\{0%,100%\{opacity:0\}50%\{opacity:1\}\}/);
