@@ -191,6 +191,11 @@ message AttemptStart {
   // attempt's seed shuffles, the same at every read. Empty for a task of more than one answer
   // slot, a slot bound `sheet`, and a check that gives fewer than two.
   repeated string answer_options = 5;
+  // The local IDs of the primary skills of the task's items — an item's own skills, or the task's
+  // for an item that names none —, in the order of the items and of their lists, each once, as an
+  // example's: by them `app` goes on with the open attempt of a module only for the skill the
+  // learner chose. Empty for a task from paper.
+  repeated string skill_ids = 6;
 }
 
 // A request for the open attempt.

@@ -90,9 +90,11 @@ export interface PaperTask {
   readonly source?: "photo" | "module";
   /**
    * The options of the answer of a task of a module, their texts in the order the consumer gives;
-   * absent for a task with none. The element keeps them behind one button under the statement,
-   * "Answer options", and draws them in its place once the learner taps it: buttons on the tracing
-   * paper, a part of it that moves, scales and hides with it, and the learner still writes on the
+   * absent for a task with none. The element keeps them behind one round button with an icon
+   * alone, "Answer options", at the paper's bottom right, and draws them once the learner taps it:
+   * chips on a band across the paper's bottom, each no smaller than 44 × 44 CSS px on the screen as
+   * they open, at the sheet's own zoom, within the band's width, a part of it that moves, scales and
+   * hides with it, and the learner still writes on the
    * tracing paper and the sheet beside them. Each new `paper` shuts them behind the button again. A
    * tap tells an `optiontap`; which option is chosen is the consumer's, `chosen`, and what each
    * came to, `optionVerdicts`. Options on a task whose `source` is not "module", or a list of
@@ -197,8 +199,16 @@ export type PenChangeEvent = CustomEvent<PenSettings>;
 
 /**
  * Where the tracing paper of a task from paper lies on the sheet, how large, whether it is hidden,
- * and whether it is opaque. A new task from paper starts at the element's own place for it, shown,
- * at its own size and see-through.
+ * and whether it is opaque. A new task from paper starts shown and see-through at the top right of
+ * the sheet in sight, below the consumer's band over the top and above its bars at the bottom, at its
+ * own size on the screen, a CSS pixel a unit — past scale 1 where the sheet is shown smaller than its
+ * units, as on a phone, and under it where the sheet is zoomed in —, or as much smaller as fits it
+ * whole there: the element tells that place by
+ * `tracingchange`, and lays it anew as the window or the paper's size changes till the learner
+ * moves it or writes; after that, a change of the window, or of the container's width, that leaves
+ * the shown paper past that room brings it back in by the least move at its scale, smaller only if
+ * it must, down to 0.4, also told by `tracingchange` — but not a paper wholly above or below the
+ * sheet in sight, and not while a pointer holds it or writes on it.
  */
 export interface TracingState {
   /** Its top left corner on the sheet, in the sheet's units: [x, y]. */
@@ -228,8 +238,10 @@ export interface TracingState {
  * The event the element sends from its host, bubbling and composed, when the learner moves the
  * tracing paper by its grip "Move the task", scales it by its corners, its buttons or Ctrl/⌘ with
  * the wheel, fits it to the window, makes it opaque or see-through by Opaque of its bar of scale,
- * or hides or shows it by its button atop the tools — not when the consumer sets `tracing`. Its
- * detail is the new state, frozen.
+ * or hides or shows it by its button atop the tools, and when the element lays a new task's tracing
+ * paper at its start — not when the consumer sets `tracing`. Its detail is the new state, frozen:
+ * the consumer keeps it and gives it back, so that a task opened again lies where its work was
+ * written beside it.
  */
 export type TracingChangeEvent = CustomEvent<TracingState>;
 
@@ -787,7 +799,15 @@ export type Media = (ref: string) => Promise<Blob>;
  * band in whose middle the bar stands, and `--novatrail-canvas-pad-top` and
  * `--novatrail-canvas-pad-bottom` how far app's own bars float over the element's top and bottom:
  * the statement starts below the first, the sheet scrolls up past the second, and the bar's band
- * ends above the second. On a worked example, app puts its own "Continue" into the element's named slot `actions`, a child
+ * ends above the second. `--novatrail-canvas-card-room`, any CSS length but a percentage, 0 by
+ * default, says how far above the second app's own cards may reach, as a verdict on an option over
+ * its bar of buttons: a tracing paper the element lays — at the start, as a module task's options
+ * open, or back into sight as the window grows smaller — ends that far above the second, read in
+ * pixels as it is laid, and does not move when a card comes or the property changes; the bar's band, the padding and the paper's bar of scale keep to
+ * the second alone. `--novatrail-canvas-paper-letters`, a number above 0 without units, 15 by default
+ * and for any other value, is the size of the letters of a module's statement on its tracing paper, in
+ * 400ths of the paper's width, as app draws the statement's picture: the options' letters on the paper
+ * are as large, read as each task's picture is read. On a worked example, app puts its own "Continue" into the element's named slot `actions`, a child
  * `<button slot="actions">`, in one row after the element's Next and Demo.
  */
 export interface CanvasElement extends HTMLElement {
@@ -853,6 +873,17 @@ export interface CanvasElement extends HTMLElement {
    */
   get optionVerdicts(): readonly (OptionVerdict | null)[];
   set optionVerdicts(verdicts: readonly (OptionVerdict | null)[]);
+  /**
+   * Whether the consumer checks the option chosen, `chosen`, by the key: while it does and that
+   * option has no verdict, the element draws it as chosen within a ring of the accent, 3 px wide
+   * and 3 px off it, whose opacity goes 0 to 1 and back in 1.2 s — still at 1 under
+   * `prefers-reduced-motion: reduce` —, marks it `aria-busy`, and no option tells an `optiontap`,
+   * though none looks disabled. `false` as a task from paper or other options come; a verdict on
+   * the option chosen, or a correct one, sets it `false` again, whether the consumer does or not.
+   * What is not a boolean is a TypeError; it sends no event.
+   */
+  get optionChecking(): boolean;
+  set optionChecking(checking: boolean);
   /**
    * The settings of the pen and the eraser, frozen: canvas's as an element comes. The learner
    * changes them in the popovers of the pen and the eraser, which a `penchange` tells; the consumer

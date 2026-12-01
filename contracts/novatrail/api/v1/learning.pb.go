@@ -482,6 +482,11 @@ type AttemptStart struct {
 	// attempt's seed shuffles, the same at every read. Empty for a task of more than one answer
 	// slot, a slot bound `sheet`, and a check that gives fewer than two.
 	AnswerOptions []string `protobuf:"bytes,5,rep,name=answer_options,json=answerOptions,proto3" json:"answer_options,omitempty"`
+	// The local IDs of the primary skills of the task's items — an item's own skills, or the task's
+	// for an item that names none —, in the order of the items and of their lists, each once, as an
+	// example's: by them `app` goes on with the open attempt of a module only for the skill the
+	// learner chose. Empty for a task from paper.
+	SkillIds      []string `protobuf:"bytes,6,rep,name=skill_ids,json=skillIds,proto3" json:"skill_ids,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -547,6 +552,13 @@ func (x *AttemptStart) GetSegment() *SegmentPlace {
 func (x *AttemptStart) GetAnswerOptions() []string {
 	if x != nil {
 		return x.AnswerOptions
+	}
+	return nil
+}
+
+func (x *AttemptStart) GetSkillIds() []string {
+	if x != nil {
+		return x.SkillIds
 	}
 	return nil
 }
@@ -1622,14 +1634,15 @@ const file_novatrail_api_v1_learning_proto_rawDesc = "" +
 	"\aattempt\x18\x01 \x01(\v2\x1e.novatrail.api.v1.AttemptStartR\aattempt\"L\n" +
 	"\fSegmentPlace\x12\"\n" +
 	"\rlesson_run_id\x18\x01 \x01(\tR\vlessonRunId\x12\x18\n" +
-	"\asegment\x18\x02 \x01(\x05R\asegment\"\xe5\x01\n" +
+	"\asegment\x18\x02 \x01(\x05R\asegment\"\x82\x02\n" +
 	"\fAttemptStart\x12\x1d\n" +
 	"\n" +
 	"attempt_id\x18\x01 \x01(\tR\tattemptId\x12.\n" +
 	"\x04task\x18\x02 \x01(\v2\x1a.novatrail.api.v1.OpenViewR\x04task\x12%\n" +
 	"\x0epackage_digest\x18\x03 \x01(\tR\rpackageDigest\x128\n" +
 	"\asegment\x18\x04 \x01(\v2\x1e.novatrail.api.v1.SegmentPlaceR\asegment\x12%\n" +
-	"\x0eanswer_options\x18\x05 \x03(\tR\ranswerOptions\"U\n" +
+	"\x0eanswer_options\x18\x05 \x03(\tR\ranswerOptions\x12\x1b\n" +
+	"\tskill_ids\x18\x06 \x03(\tR\bskillIds\"U\n" +
 	"\x15GetOpenAttemptRequest\x12\x1d\n" +
 	"\n" +
 	"profile_id\x18\x01 \x01(\tR\tprofileId\x12\x1d\n" +

@@ -1,0 +1,750 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Живой модуль</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=Unbounded:wght@500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one reading column on squared notebook paper; figures and tables step out wider. Roles keep the colours of the product: violet = AI acts, blue = a program decides, amber = people write, grey = data. */
+:root {
+  --paper: #f8f9fc;
+  --card: #ffffff;
+  --ink: #1a2132;
+  --muted: #586379;
+  --line: #d8deea;
+  --grid: rgba(36, 99, 201, 0.07);
+  --program: #2463c9;
+  --program-soft: #e8f0fc;
+  --ai: #7646d6;
+  --ai-soft: #f1ebfd;
+  --people: #a8620c;
+  --people-soft: #fbf0e1;
+  --data: #5c667a;
+  --data-soft: #eef0f4;
+  --code-bg: #f1f3f8;
+  --display: "Unbounded", "Golos Text", system-ui, sans-serif;
+  --body: "Golos Text", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #10141c; --card: #171c27; --ink: #e6e9f1; --muted: #9ba4b7; --line: #2b3344;
+    --grid: rgba(110, 160, 255, 0.06);
+    --program: #78a6ff; --program-soft: #1a2640; --ai: #b69bff; --ai-soft: #251d3d;
+    --people: #e3a457; --people-soft: #2e2316; --data: #a3acbd; --data-soft: #1f2532; --code-bg: #1b2130;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #10141c; --card: #171c27; --ink: #e6e9f1; --muted: #9ba4b7; --line: #2b3344;
+  --grid: rgba(110, 160, 255, 0.06);
+  --program: #78a6ff; --program-soft: #1a2640; --ai: #b69bff; --ai-soft: #251d3d;
+  --people: #e3a457; --people-soft: #2e2316; --data: #a3acbd; --data-soft: #1f2532; --code-bg: #1b2130;
+  color-scheme: dark;
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: 16px;
+  line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 4rem;
+}
+.wrap { max-width: 980px; margin: 0 auto; }
+.col { max-width: 46rem; }
+
+header.hero {
+  margin-top: calc(-1 * env(safe-area-inset-top, 0px));
+  padding-top: calc(env(safe-area-inset-top, 0px) + 3rem);
+  padding-bottom: 2.25rem;
+  margin-inline: calc(-1 * max(16px, env(safe-area-inset-left, 0px)));
+  padding-inline: max(16px, env(safe-area-inset-left, 0px));
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 24px 24px;
+  border-bottom: 1px solid var(--line);
+}
+.eyebrow {
+  font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted);
+  display: flex; flex-wrap: wrap; gap: 0.4rem 1rem;
+}
+h1 {
+  font-family: var(--display); font-weight: 600; font-size: clamp(2.1rem, 6vw, 3.2rem);
+  line-height: 1.1; margin: 0.6rem 0 1rem; letter-spacing: -0.01em; text-wrap: balance;
+}
+.lede { font-size: 1.15rem; line-height: 1.55; max-width: 44rem; margin: 0; }
+.legend { display: flex; flex-wrap: wrap; gap: 0.5rem 1.1rem; margin-top: 1.4rem; font-size: 0.85rem; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 0.4rem; }
+.sw { width: 0.8rem; height: 0.8rem; border-radius: 3px; border: 1.5px solid; display: inline-block; }
+.sw.ai { border-color: var(--ai); background: var(--ai-soft); }
+.sw.pr { border-color: var(--program); background: var(--program-soft); }
+.sw.pe { border-color: var(--people); background: var(--people-soft); }
+.sw.da { border-color: var(--data); background: var(--data-soft); }
+
+nav.toc { margin: 1.75rem 0 0; display: flex; flex-wrap: wrap; gap: 0.4rem; }
+nav.toc a {
+  font-size: 0.82rem; color: var(--ink); text-decoration: none; border: 1px solid var(--line);
+  background: var(--card); padding: 0.22rem 0.6rem; border-radius: 999px;
+}
+nav.toc a:hover, nav.toc a:focus-visible { border-color: var(--program); color: var(--program); }
+
+section { padding-top: 2.75rem; }
+h2 {
+  font-family: var(--display); font-weight: 500; font-size: 1.45rem; line-height: 1.25;
+  margin: 0 0 0.9rem; text-wrap: balance;
+}
+h3 { font-size: 1.05rem; font-weight: 600; margin: 1.6rem 0 0.5rem; }
+p { margin: 0 0 0.9rem; }
+ul, ol { margin: 0 0 1rem; padding-left: 1.3rem; }
+li { margin: 0.25rem 0; }
+li::marker { color: var(--muted); }
+strong { font-weight: 600; }
+a { color: var(--program); }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--program); outline-offset: 2px; }
+
+.who {
+  display: inline-block; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.04em;
+  text-transform: uppercase; padding: 0.05rem 0.45rem; border-radius: 4px; margin-right: 0.35rem;
+  vertical-align: 0.12em;
+}
+.who.author { background: var(--people-soft); color: var(--people); }
+.who.claude { border: 1px solid var(--line); color: var(--muted); }
+
+.rules { counter-reset: r; list-style: none; padding: 0; display: grid; gap: 0.75rem; }
+.rules li {
+  counter-increment: r; display: grid; grid-template-columns: 2.2rem 1fr; gap: 0.6rem;
+  background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 0.85rem 1rem; margin: 0;
+}
+.rules li::before {
+  content: counter(r); font-family: var(--display); font-weight: 600; color: var(--program);
+  font-size: 1.2rem; line-height: 1.4;
+}
+.rules li > div { min-width: 0; }
+
+figure { margin: 1.4rem 0 1.6rem; }
+.fig-box { overflow-x: auto; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 1rem; }
+.fig-box svg { display: block; width: 100%; min-width: 720px; height: auto; color: var(--ink); }
+figcaption { font-size: 0.88rem; color: var(--muted); margin-top: 0.6rem; max-width: 46rem; }
+
+svg .n { stroke-width: 1.6; }
+svg .n-ai { stroke: var(--ai); fill: var(--ai-soft); }
+svg .n-pr { stroke: var(--program); fill: var(--program-soft); }
+svg .n-pe { stroke: var(--people); fill: var(--people-soft); }
+svg .n-da { stroke: var(--data); fill: var(--data-soft); }
+svg .t1 { font: 600 13px var(--body); fill: var(--ink); }
+svg .t2 { font: 400 11px var(--body); fill: var(--muted); }
+svg .lab { font: 500 11px var(--body); fill: var(--muted); }
+svg .ar { stroke: var(--muted); stroke-width: 1.4; fill: none; }
+svg .ar-d { stroke: var(--people); stroke-width: 1.3; fill: none; stroke-dasharray: 4 4; }
+svg .ar-r { stroke: var(--muted); stroke-width: 1.3; fill: none; stroke-dasharray: 3 3; }
+svg .head { fill: var(--muted); }
+svg .head-pe { fill: var(--people); }
+
+.tbl { overflow-x: auto; margin: 1rem 0 1.4rem; border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
+table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+th, td { text-align: left; vertical-align: top; padding: 0.6rem 0.8rem; border-bottom: 1px solid var(--line); }
+tr:last-child td { border-bottom: 0; }
+th { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); font-weight: 600; background: var(--data-soft); }
+td code, li code, p code { font-family: var(--mono); font-size: 0.86em; background: var(--code-bg); padding: 0.05rem 0.3rem; border-radius: 4px; }
+.risk { display: inline-block; font-size: 0.75rem; font-weight: 600; padding: 0.08rem 0.5rem; border-radius: 999px; white-space: nowrap; }
+.risk.low { background: var(--program-soft); color: var(--program); }
+.risk.mid { background: var(--ai-soft); color: var(--ai); }
+.risk.high { background: var(--people-soft); color: var(--people); }
+.risk.never { background: var(--data-soft); color: var(--ink); border: 1px solid var(--line); }
+
+pre.file {
+  font-family: var(--mono); font-size: 0.82rem; line-height: 1.55; background: var(--code-bg);
+  border: 1px solid var(--line); border-radius: 10px; padding: 1rem 1.1rem; overflow-x: auto; margin: 0.8rem 0 0.6rem;
+  white-space: pre;
+}
+pre.file .c { color: var(--muted); }
+pre.file .k { color: var(--program); }
+pre.file .h { color: var(--ai); font-weight: 500; }
+.filecap { font-size: 0.85rem; color: var(--muted); display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.filecap code { font-family: var(--mono); }
+
+.note {
+  background: var(--card); border: 1px solid var(--line); border-left: 3px solid var(--program);
+  border-radius: 6px; padding: 0.8rem 1rem; margin: 1rem 0 1.2rem;
+}
+
+.steps { list-style: none; padding: 0; margin: 1rem 0 1.4rem; display: grid; gap: 0; }
+.steps li { display: grid; grid-template-columns: 7.2rem 1fr; gap: 0.9rem; padding: 0.7rem 0; border-top: 1px solid var(--line); margin: 0; }
+.steps li:last-child { border-bottom: 1px solid var(--line); }
+.steps .role { font-size: 0.78rem; font-weight: 600; padding-top: 0.15rem; }
+.steps .role.ai { color: var(--ai); } .steps .role.pr { color: var(--program); } .steps .role.pe { color: var(--people); } .steps .role.da { color: var(--data); }
+.steps li > div { min-width: 0; }
+.steps b { font-weight: 600; }
+
+.stages { list-style: none; padding: 0; margin: 1.2rem 0; display: grid; gap: 0.9rem; }
+.stages > li { margin: 0; display: grid; grid-template-columns: 3rem 1fr; gap: 0.9rem; }
+.stages .num {
+  font-family: var(--display); font-weight: 600; font-size: 1.5rem; color: var(--program);
+  border-right: 2px solid var(--line); line-height: 1.2;
+}
+.stages > li > div { min-width: 0; }
+.stages h3 { margin: 0 0 0.3rem; }
+.stages .when { font-size: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+.stages .gate { font-size: 0.9rem; color: var(--muted); border-top: 1px dashed var(--line); padding-top: 0.4rem; margin-top: 0.4rem; }
+
+.qs { display: grid; gap: 1rem; margin-top: 1rem; }
+.q { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 1rem 1.1rem; }
+.q h3 { margin: 0 0 0.5rem; display: flex; gap: 0.6rem; align-items: baseline; }
+.q h3 .id { font-family: var(--mono); font-size: 0.85rem; color: var(--muted); font-weight: 500; }
+.q ol { margin-bottom: 0.6rem; }
+.q .rec { border-top: 1px solid var(--line); padding-top: 0.55rem; font-size: 0.95rem; }
+.q .rec b { color: var(--program); font-weight: 600; }
+
+@media (max-width: 560px) {
+  .steps li { grid-template-columns: 1fr; gap: 0.2rem; }
+  .stages > li { grid-template-columns: 2.2rem 1fr; }
+  body { font-size: 15.5px; }
+}
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+html { scroll-behavior: smooth; }
+</style>
+
+<header class="hero"><div class="wrap">
+  <div class="eyebrow"><span>NovaTrail</span><span>Черновик для обсуждения</span><span>29 ноября 2026</span><span>В spec ничего не записано</span></div>
+  <h1>Живой модуль</h1>
+  <p class="lede">Модуль урока, продуманный заново. Автор пишет замысел: темы, идеи задач, эталоны. ИИ собирает из замысла задачи и уроки, программа по-прежнему ставит вердикт, а конвейер по данным учеников со временем сам переписывает замысел. Документ продолжает черновик «Эволюционирующие модули» от 28 ноября.</p>
+  <div class="legend" aria-label="Цвета на схемах">
+    <span><i class="sw pe"></i>пишут люди</span>
+    <span><i class="sw ai"></i>действует ИИ</span>
+    <span><i class="sw pr"></i>решает программа</span>
+    <span><i class="sw da"></i>данные</span>
+  </div>
+  <nav class="toc" aria-label="Разделы">
+    <a href="#bet">Ставка</a>
+    <a href="#source">Исходник и сборка</a>
+    <a href="#author">Что пишет автор</a>
+    <a href="#build">Сборка и ворота</a>
+    <a href="#platform">Платформа</a>
+    <a href="#telemetry">Телеметрия</a>
+    <a href="#pipeline">Конвейер</a>
+    <a href="#improver">Улучшатель</a>
+    <a href="#reshape">Перестройка тем</a>
+    <a href="#year">Ваш год</a>
+    <a href="#simpler">Что упрощается</a>
+    <a href="#decisions">Решения spec</a>
+    <a href="#questions">Вопросы</a>
+    <a href="#first">Первый шаг</a>
+  </nav>
+</div></header>
+<div class="wrap">
+
+<section id="bet" class="col">
+  <h2>Ставка</h2>
+  <p><span class="who author">автор</span>Через несколько лет ИИ будет верно составлять 99,9&nbsp;% задач для 1–6 классов вместе с правильными решениями. Тьютору будет достаточно передать ему замысел задачи и эталонные примеры.</p>
+  <p><span class="who author">автор</span>Модуль будет улучшаться сам. Если конвейер находит ошибку или видит, что многие ученики решают задачи неоптимально, модуль перестраивается: появляются промежуточные темы, меняются задачи, переписываются руководства по решению.</p>
+  <p><span class="who author">автор</span>Путь такой: в v0 вы задаёте базовые темы и примеры идей задач, в течение года дополняете их вручную, потом полностью автоматизируете процесс конвейером по телеметрии и специальной моделью, у которой есть весь контекст и вся история модуля.</p>
+  <p><span class="who claude">Claude</span>Из ставки я вывожу три правила, на которых держится всё остальное в документе.</p>
+  <ol class="rules">
+    <li><div><strong>Люди и конвейер пишут только замысел.</strong> Замысел — короткий текст, который читает ИИ, а не схема для программы. Всё, что из замысла можно получить генерацией, получается генерацией: задачи, подсказки, уроки, проверка утечки.</div></li>
+    <li><div><strong>Вердикт по-прежнему ставит программа по ключу.</strong> Меняется только автор ключа: раньше это был человек, теперь ИИ. Ворота проверяют ключ до того, как задача попадёт к ученику, и ложная тревога по-прежнему хуже отсутствия проверки.</div></li>
+    <li><div><strong>Всё, что сегодня страхует от ошибок ИИ, — это настройки, а не части архитектуры.</strong> Второе решение вслепую, выборка автору, решатель-программа включены, пока измерения показывают, что они нужны. Когда модели станут лучше, мы выключаем настройку по цифрам и ничего не перестраиваем.</div></li>
+  </ol>
+</section>
+
+<section id="source">
+  <div class="col">
+    <h2>Исходник и сборка</h2>
+    <p><span class="who claude">Claude</span>Предлагаю смотреть на модуль как на программу. Замысел — это исходный код. ИИ вместе с воротами работает как компилятор. Пакет — собранный файл. Телеметрия играет роль профилировщика, а конвейер — оптимизатора, который правит исходник по результатам профилирования. Платформа, как и сейчас, читает только собранный пакет.</p>
+  </div>
+  <figure>
+    <div class="fig-box">
+      <svg viewBox="0 0 1040 340" role="img" aria-label="Цикл живого модуля: замысел, генератор, ворота, пакет, платформа; обратно через учеников, телеметрию, отчёт, улучшатель и допуск к новой версии замысла. Ограждения и отложенный набор пишет только автор.">
+        <defs>
+          <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="head"/></marker>
+          <marker id="ahp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="head-pe"/></marker>
+        </defs>
+        <!-- top row -->
+        <rect class="n n-pe" x="20" y="30" width="136" height="64" rx="8"/>
+        <text class="t1" x="88" y="57" text-anchor="middle">Замысел</text>
+        <text class="t2" x="88" y="75" text-anchor="middle">темы, эталоны</text>
+
+        <rect class="n n-ai" x="236" y="30" width="136" height="64" rx="8"/>
+        <text class="t1" x="304" y="57" text-anchor="middle">Генератор</text>
+        <text class="t2" x="304" y="75" text-anchor="middle">пишет кандидатов</text>
+
+        <rect class="n n-pr" x="452" y="30" width="136" height="64" rx="8"/>
+        <text class="t1" x="520" y="57" text-anchor="middle">Ворота</text>
+        <text class="t2" x="520" y="75" text-anchor="middle">программа + ИИ</text>
+
+        <rect class="n n-da" x="668" y="30" width="136" height="64" rx="8"/>
+        <text class="t1" x="736" y="57" text-anchor="middle">Пакет</text>
+        <text class="t2" x="736" y="75" text-anchor="middle">версия, подпись</text>
+
+        <rect class="n n-pr" x="884" y="30" width="136" height="64" rx="8"/>
+        <text class="t1" x="952" y="57" text-anchor="middle">Платформа</text>
+        <text class="t2" x="952" y="75" text-anchor="middle">движок, вердикт</text>
+
+        <line class="ar" x1="158" y1="62" x2="232" y2="62" marker-end="url(#ah)"/>
+        <text class="lab" x="196" y="52" text-anchor="middle">тема, заказ</text>
+        <line class="ar" x1="374" y1="62" x2="448" y2="62" marker-end="url(#ah)"/>
+        <text class="lab" x="412" y="52" text-anchor="middle">кандидаты</text>
+        <line class="ar" x1="590" y1="62" x2="664" y2="62" marker-end="url(#ah)"/>
+        <text class="lab" x="628" y="52" text-anchor="middle">принятые</text>
+        <line class="ar" x1="806" y1="62" x2="880" y2="62" marker-end="url(#ah)"/>
+        <text class="lab" x="844" y="52" text-anchor="middle">выпуск</text>
+
+        <!-- bottom row -->
+        <rect class="n n-pe" x="884" y="250" width="136" height="64" rx="8"/>
+        <text class="t1" x="952" y="277" text-anchor="middle">Ученики</text>
+        <text class="t2" x="952" y="295" text-anchor="middle">решают, жалуются</text>
+
+        <rect class="n n-da" x="668" y="250" width="136" height="64" rx="8"/>
+        <text class="t1" x="736" y="277" text-anchor="middle">Телеметрия</text>
+        <text class="t2" x="736" y="295" text-anchor="middle">только агрегаты</text>
+
+        <rect class="n n-pr" x="452" y="250" width="136" height="64" rx="8"/>
+        <text class="t1" x="520" y="277" text-anchor="middle">Детекторы</text>
+        <text class="t2" x="520" y="295" text-anchor="middle">отчёт модуля</text>
+
+        <rect class="n n-ai" x="236" y="250" width="136" height="64" rx="8"/>
+        <text class="t1" x="304" y="277" text-anchor="middle">Улучшатель</text>
+        <text class="t2" x="304" y="295" text-anchor="middle">правит замысел</text>
+
+        <rect class="n n-pe" x="20" y="250" width="136" height="64" rx="8"/>
+        <text class="t1" x="88" y="277" text-anchor="middle">Допуск</text>
+        <text class="t2" x="88" y="295" text-anchor="middle">автор или сам</text>
+
+        <line class="ar" x1="952" y1="96" x2="952" y2="246" marker-end="url(#ah)"/>
+        <text class="lab" x="962" y="175">задачи</text>
+        <line class="ar" x1="882" y1="282" x2="808" y2="282" marker-end="url(#ah)"/>
+        <text class="lab" x="845" y="272" text-anchor="middle">попытки</text>
+        <line class="ar" x1="666" y1="282" x2="592" y2="282" marker-end="url(#ah)"/>
+        <text class="lab" x="629" y="272" text-anchor="middle">агрегаты</text>
+        <line class="ar" x1="450" y1="282" x2="376" y2="282" marker-end="url(#ah)"/>
+        <text class="lab" x="413" y="272" text-anchor="middle">находки</text>
+        <line class="ar" x1="234" y1="282" x2="160" y2="282" marker-end="url(#ah)"/>
+        <text class="lab" x="197" y="272" text-anchor="middle">правка</text>
+        <line class="ar" x1="88" y1="248" x2="88" y2="98" marker-end="url(#ah)"/>
+        <text class="lab" x="98" y="175">новая версия</text>
+
+        <!-- guard rails -->
+        <rect class="n n-pe" x="400" y="140" width="240" height="56" rx="8" stroke-dasharray="5 4"/>
+        <text class="t1" x="520" y="164" text-anchor="middle">Ограждения, отложенный набор</text>
+        <text class="t2" x="520" y="182" text-anchor="middle">пишет только автор</text>
+        <line class="ar-d" x1="520" y1="138" x2="520" y2="98" marker-end="url(#ahp)"/>
+        <text class="lab" x="530" y="122">пороги</text>
+        <line class="ar-d" x1="470" y1="198" x2="330" y2="246" marker-end="url(#ahp)"/>
+        <text class="lab" x="356" y="222">рамки правок</text>
+        <line class="ar-d" x1="580" y1="198" x2="560" y2="246" marker-end="url(#ahp)"/>
+        <text class="lab" x="582" y="232">метрика</text>
+      </svg>
+    </div>
+    <figcaption>Правая половина цикла уже работает: пакет того же формата, движок, тьютор и вердикт программой. Новое здесь — левая половина (замысел, генератор, ворота) и нижняя дуга от учеников к новой версии замысла. Ограждения и отложенный набор конвейер читает, но не правит.</figcaption>
+  </figure>
+  <div class="col">
+    <p>Отсюда главное упрощение. <strong>На первых ступенях генерация идёт при сборке модуля, а не в тот момент, когда ученик нажимает «Решать».</strong> Ребёнок получает задачу из готового пула, как сегодня. Что это даёт:</p>
+    <ul>
+      <li>решение «генерации на лету нет» остаётся в силе до третьей ступени;</li>
+      <li>генератор не получает ничего о ребёнке, а конвейер видит только агрегаты;</li>
+      <li>задача оплачивается один раз и служит всем ученикам;</li>
+      <li>каждая задача пула до выпуска прошла ворота, а выборку из пула посмотрел автор;</li>
+      <li>движку, тьютору и app почти ничего не нужно менять.</li>
+    </ul>
+    <p>Ставка на будущий ИИ при этом не теряется. Когда ворота станут надёжными, та же сборка переедет ближе к ученику: сначала в общий пул, который пополняется непрерывно, потом в личный буфер под его частые ошибки. Замысел, ворота и пакет остаются теми же.</p>
+  </div>
+</section>
+
+<section id="author" class="col">
+  <h2>Что пишет автор</h2>
+  <p><span class="who claude">Claude</span>Живой модуль — это папка, где почти всё написано прозой. Структура остаётся только там, где её читает программа.</p>
+  <div class="tbl">
+    <table>
+      <thead><tr><th>Файл</th><th>Что в нём</th><th>Кто правит</th></tr></thead>
+      <tbody>
+        <tr><td><code>module.md</code></td><td>Для кого модуль: класс, возраст, язык, тон. Цель модуля в двух абзацах.</td><td>Автор</td></tr>
+        <tr><td><code>topics/&lt;id&gt;.md</code></td><td>По файлу на тему. Тема — это навык графа: один узел графа навыков и одна строка на карте навыков ученика.</td><td>Автор и конвейер</td></tr>
+        <tr><td><code>rules.md</code></td><td>Ограждения: возраст, тон, запрещённые сюжеты, допустимые виды ответа, целевая метрика, пороги ворот.</td><td>Только автор</td></tr>
+        <tr><td><code>holdout/</code></td><td>Отложенный набор: задачи, которые пишут люди и которых не видят ни генератор, ни конвейер. По нему видно, учит ли модуль на самом деле.</td><td>Только автор</td></tr>
+        <tr><td><code>journal.md</code></td><td>Память модуля: каждая правка, её причина в цифрах отчёта, результат после выпуска, отклонённые предложения.</td><td>Конвейер, автор</td></tr>
+        <tr><td><code>build/</code></td><td>Собранное: задачи, подсказки, уроки, у каждого записано происхождение. Руками не правится, только пересборкой.</td><td>Сборка</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Вот файл одной темы целиком. Тема взята классическая, для 1 класса: «столбы и промежутки». Текст по-английски, как и все модули курса.</p>
+  <pre class="file"><span class="c">---</span>
+<span class="k">id:</span> posts-and-gaps
+<span class="k">title:</span> Posts and gaps
+<span class="k">grade:</span> 1
+<span class="k">needs:</span> [counting-to-20]
+<span class="k">answer:</span> number            <span class="c"># a check kind of the platform</span>
+<span class="c">---</span>
+
+<span class="h">## Idea</span>
+Things in a row and the gaps between them are not equal in number:
+on a line there is one gap fewer, around a circle there are as many.
+
+<span class="h">## The learner can</span>
+- count the gaps between n things in a row;
+- tell a line from a circle;
+- see the pattern in a disguised story: cuts of a log, floors, clock strikes.
+
+<span class="h">## Harder</span>
+- a line → a circle → posts at one end only
+- numbers up to 10 → up to 20
+- the story says "posts" → the story hides them (a log, stairs, a train)
+
+<span class="h">## Examples</span>
+1. A log was cut into 5 pieces. How many cuts? — 4. Trap: 5 (one-more).
+2. 6 trees stand in a row, 2 m apart. How long is the row? — 10 m. Trap: 12.
+3. 7 children stand in a circle. How many gaps between them? — 7. Trap: 6.
+
+<span class="h">## Mistakes</span>
+- one-more: counts the things instead of the gaps.
+- circle-as-line: takes one away on a circle too.
+
+<span class="h">## Ways</span>
+- draw: draws the row and counts the gaps with a finger. Good in grade 1.
+- minus-one: knows that a line has one gap fewer. The goal.
+- count-all: counts the things. Leads to one-more.
+
+<span class="h">## How to explain</span>
+Draw it first: five dots, then the gaps between them. Count the gaps.
+Never say "one fewer" before the drawing; let the learner see it.
+
+<span class="h">## Not allowed</span>
+- more than two steps of arithmetic;
+- numbers above 20.</pre>
+  <div class="filecap"><span><code>topics/posts-and-gaps.md</code>, около 45 строк</span><span>пример, не часть модуля</span></div>
+  <p style="margin-top:1rem">В этом файле нет шаблонов с параметрами, решателей на Starlark, фраз утечки, разметки страницы и отдельных каталогов приёмов и шагов решения. Всё это либо собирает ИИ, либо сказано прозой в «How to explain». Программа читает только шапку и ID в «Mistakes» и «Ways»: ID нужны, потому что по ним модель ученика копит ошибки, а телеметрия считает способы решения.</p>
+  <p>Раздел «Ways» нужен для вашей задачи «ученики решают неоптимально». Тьютор и сейчас читает работу ученика. Новое в том, что он ставит на попытку метку способа из этого списка. В телеметрию уходит только метка, а сама работа никуда не уходит. Если половина решивших тему верно всё ещё пересчитывает столбы по одному, конвейер это увидит.</p>
+</section>
+
+<section id="build">
+  <div class="col">
+    <h2>Сборка и ворота</h2>
+    <p><span class="who claude">Claude</span>Сборка темы начинается с заказа, например: «20 задач, трудность от первой полосы до третьей, каждая ошибка из каталога — хотя бы в трёх задачах, все рычаги трудности задействованы». Генератор получает файл темы, ограждения и заказ и пишет кандидатов сразу в формате задачи пакета: условие, вид проверки с ключом и значениями-ловушками, решение, подсказки. Потом каждый кандидат проходит ворота.</p>
+  </div>
+  <figure>
+    <div class="fig-box">
+      <svg viewBox="0 0 1040 230" role="img" aria-label="Ворота: кандидат проходит проверку программой, решение ИИ вслепую, поиск второго прочтения, сверку программой и проверку возраста и тона; принятые идут в пул, при отказе причина уходит генератору, часть пула смотрит автор.">
+        <defs>
+          <marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="head"/></marker>
+        </defs>
+        <rect class="n n-ai" x="20" y="30" width="104" height="72" rx="8"/>
+        <text class="t1" x="72" y="62" text-anchor="middle">Кандидат</text>
+        <text class="t2" x="72" y="80" text-anchor="middle">от генератора</text>
+
+        <rect class="n n-pr" x="152" y="30" width="134" height="72" rx="8"/>
+        <text class="t1" x="219" y="58" text-anchor="middle">1. Формат</text>
+        <text class="t2" x="219" y="76" text-anchor="middle">вид ответа, ловушки</text>
+        <text class="t2" x="219" y="91" text-anchor="middle">из каталога, утечка</text>
+
+        <rect class="n n-ai" x="314" y="30" width="134" height="72" rx="8"/>
+        <text class="t1" x="381" y="58" text-anchor="middle">2. Вслепую</text>
+        <text class="t2" x="381" y="76" text-anchor="middle">другая модель решает</text>
+        <text class="t2" x="381" y="91" text-anchor="middle">без ключа</text>
+
+        <rect class="n n-ai" x="476" y="30" width="134" height="72" rx="8"/>
+        <text class="t1" x="543" y="58" text-anchor="middle">3. Прочтения</text>
+        <text class="t2" x="543" y="76" text-anchor="middle">есть ли второе</text>
+        <text class="t2" x="543" y="91" text-anchor="middle">понимание условия</text>
+
+        <rect class="n n-pr" x="638" y="30" width="134" height="72" rx="8"/>
+        <text class="t1" x="705" y="58" text-anchor="middle">4. Сверка</text>
+        <text class="t2" x="705" y="76" text-anchor="middle">ответ вслепую</text>
+        <text class="t2" x="705" y="91" text-anchor="middle">совпал с ключом</text>
+
+        <rect class="n n-ai" x="800" y="30" width="110" height="72" rx="8"/>
+        <text class="t1" x="855" y="58" text-anchor="middle">5. Возраст</text>
+        <text class="t2" x="855" y="76" text-anchor="middle">тон, сюжет,</text>
+        <text class="t2" x="855" y="91" text-anchor="middle">список запретов</text>
+
+        <rect class="n n-da" x="936" y="30" width="84" height="72" rx="8"/>
+        <text class="t1" x="978" y="62" text-anchor="middle">Пул</text>
+        <text class="t2" x="978" y="80" text-anchor="middle">снимок</text>
+
+        <line class="ar" x1="126" y1="66" x2="148" y2="66" marker-end="url(#ah2)"/>
+        <line class="ar" x1="288" y1="66" x2="310" y2="66" marker-end="url(#ah2)"/>
+        <line class="ar" x1="450" y1="66" x2="472" y2="66" marker-end="url(#ah2)"/>
+        <line class="ar" x1="612" y1="66" x2="634" y2="66" marker-end="url(#ah2)"/>
+        <line class="ar" x1="774" y1="66" x2="796" y2="66" marker-end="url(#ah2)"/>
+        <line class="ar" x1="912" y1="66" x2="932" y2="66" marker-end="url(#ah2)"/>
+
+        <!-- reject rail -->
+        <line class="ar-r" x1="219" y1="104" x2="219" y2="150"/>
+        <line class="ar-r" x1="381" y1="104" x2="381" y2="150"/>
+        <line class="ar-r" x1="543" y1="104" x2="543" y2="150"/>
+        <line class="ar-r" x1="705" y1="104" x2="705" y2="150"/>
+        <line class="ar-r" x1="855" y1="104" x2="855" y2="150"/>
+        <line class="ar-r" x1="855" y1="150" x2="72" y2="150"/>
+        <line class="ar-r" x1="72" y1="150" x2="72" y2="106" marker-end="url(#ah2)"/>
+        <text class="lab" x="300" y="168">отказ: причина уходит генератору, тема получает отметку в отчёте</text>
+
+        <!-- sample to author -->
+        <line class="ar-r" x1="978" y1="104" x2="978" y2="190" marker-end="url(#ah2)"/>
+        <rect class="n n-pe" x="900" y="192" width="120" height="30" rx="6"/>
+        <text class="t1" x="960" y="212" text-anchor="middle">выборка автору</text>
+      </svg>
+    </div>
+    <figcaption>Ключ принимается, когда другая модель, не видевшая ключа, получила тот же ответ, а второго прочтения условия не нашлось. Три шага ворот выполняет ИИ, но сверку и вердикт ученику выносит программа.</figcaption>
+  </figure>
+  <div class="col">
+    <p>Отдельный шаг для второго прочтения нужен вот почему. В задачах 1–6 классов неверный ключ чаще всего появляется не из-за арифметики, а из-за условия, которое понимается двумя способами: «между какими деревьями?», «считать ли самого Петю?». Две модели могут одинаково ошибиться в арифметике редко, а одинаково прочитать двусмысленное условие — часто. Каждый отказ на этом шаге попадает в отчёт темы: это сигнал, что замысел надо уточнить.</p>
+    <p>Каждая принятая задача хранится снимком целиком, с происхождением: версия файла темы, модель генератора, модели ворот, результаты каждого шага, дата. ID задачи — дайджест снимка. Попытка ученика ссылается на снимок, поэтому любую показанную задачу можно воспроизвести, а жалобу на неё — разобрать.</p>
+    <h3>Настройки ворот</h3>
+    <p>Это то самое третье правило: всё, что страхует от сегодняшних моделей, выключается по измерениям. Пороги здесь — предложения, их назначите вы.</p>
+  </div>
+  <div class="tbl">
+    <table>
+      <thead><tr><th>Настройка</th><th>На старте</th><th>Когда ослабляем</th></tr></thead>
+      <tbody>
+        <tr><td>Решение вслепую</td><td>Две модели разных поставщиков, обе должны совпасть с ключом</td><td>Одна модель, когда доля неверных ключей на выборке, проверенной людьми, ниже порога</td></tr>
+        <tr><td>Поиск второго прочтения</td><td>На каждой задаче</td><td>Остаётся всегда: он дешёвый и ловит главную ошибку</td></tr>
+        <tr><td>Решатель-программа</td><td>Для тем, где ответ вычисляется: ИИ пишет решатель на Starlark, module-kit его исполняет</td><td>Не нужен, когда ключи на выборке сходятся без него</td></tr>
+        <tr><td>Выборка автору</td><td>Все задачи новой темы и каждая десятая после правки темы</td><td>Одна из ста, потом только по отчёту</td></tr>
+        <tr><td>Возраст и тон</td><td>ИИ плюс список запретов из <code>rules.md</code></td><td>Остаётся всегда</td></tr>
+        <tr><td>Число попыток генератора</td><td>До пяти на задачу заказа, потом тема помечается</td><td>По цене принятой задачи</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="col">
+    <p>Ваши 99,9&nbsp;% в цифрах: ученик, решивший тысячу задач, в среднем встретит одну с неверным ключом. Ворота с двумя независимыми решениями нужны, чтобы до такого уровня добраться раньше, чем до него дорастёт одна модель. Когда модель дорастёт сама, ворота станут дешевле, а архитектура останется прежней.</p>
+  </div>
+</section>
+
+<section id="platform" class="col">
+  <h2>Что меняется на платформе</h2>
+  <p><span class="who claude">Claude</span>На ступенях 0–2 изменений почти нет:</p>
+  <ul>
+    <li><strong>Пакет</strong> остаётся в формате 0.5. Собранная задача — обычная задача модуля, у которой есть поле происхождения. Добавление этого поля — младшее изменение формата.</li>
+    <li><strong>Кнопка «Ошибка в задаче?»</strong> на листе — для ребёнка и для взрослого. Жалоба попадает в телеметрию.</li>
+    <li><strong>Карантин.</strong> api держит короткий список задач, снятых до следующего выпуска. Движок такие задачи больше не выдаёт, а их свидетельства не идут в модель ученика. Неверный ключ снимается за минуты, а не ждёт выпуска модуля.</li>
+    <li><strong>Метка способа</strong> на попытке: тьютор ставит её по списку «Ways» темы.</li>
+    <li><strong>Отчёт модуля.</strong> api и сейчас хранит попытки. Новое — ночной отчёт по каждому модулю, собранный из агрегатов.</li>
+    <li><strong>Версия модуля у профиля</strong> (О-29) понадобится, когда появятся выпуски на долю учеников, то есть на ступени 3.</li>
+  </ul>
+  <p>Тьютор во время решения работает как сейчас: читает задачу и подсказки из пакета, а «How to explain» темы использует как руководство, по которому подбирает слова. Движок тоже не меняется: он выбирает тему, то есть навык, и трудность, а пул ему даёт api.</p>
+</section>
+
+<section id="telemetry" class="col">
+  <h2>Телеметрия и отчёт модуля</h2>
+  <p><span class="who claude">Claude</span>Конвейеру не нужны ни дети, ни их работы. Ему нужны числа по задачам и темам. Агрегат попадает в отчёт, только когда за ним стоит не меньше заданного числа учеников, например двадцати. Так одного ребёнка в отчёте не узнать.</p>
+  <div class="tbl">
+    <table>
+      <thead><tr><th>По чему</th><th>Что считается</th></tr></thead>
+      <tbody>
+        <tr><td>Задача</td><td>Сколько учеников; доля верных с первого раза и после k-й подсказки; время; какие неверные ответы и как часто; жалобы</td></tr>
+        <tr><td>Тема</td><td>Сколько задач до освоения; где ученики бросают тему; метки способа у решивших верно; ошибки, которых нет в «Mistakes»</td></tr>
+        <tr><td>Связь тем</td><td>Как часто освоившие тему A проваливаются на зависимой теме B</td></tr>
+        <tr><td>Модуль</td><td>Прирост освоения на отложенном наборе; попадание в коридор успеха; доля жалоб</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Чего в отчёте нет: имён, точного возраста, текста и снимков работ, ID профилей. Возрастная категория в нём есть, потому что от неё зависит допуск. Как это соотносится с privacy и DPIA, решается в открытом вопросе О-31, и рекомендация там та же: только агрегаты по задачам.</p>
+</section>
+
+<section id="pipeline" class="col">
+  <h2>Конвейер улучшения</h2>
+  <p><span class="who claude">Claude</span>Конвейер похож на работу одной из наших сессий над задачей. Отличие в том, что задачу ставит отчёт, а не вы.</p>
+  <ol class="steps">
+    <li><span class="role pr">программа</span><div><b>Детекторы</b> читают ночной отчёт и заводят находки модуля, как строки долга или вопроса в наших таблицах. У каждой находки есть причина в цифрах.</div></li>
+    <li><span class="role pr">программа</span><div><b>Быстрый путь.</b> Подозрительный ключ и жалобы отправляют задачу в карантин сразу, до всякого анализа.</div></li>
+    <li><span class="role ai">ИИ</span><div><b>Улучшатель</b> берёт находку, читает замысел, журнал и прошлые отклонённые предложения и пишет правку замысла с объяснением: что не так, почему, что поможет и какая цифра должна сдвинуться.</div></li>
+    <li><span class="role ai">ИИ + программа</span><div><b>Пересборка</b> затронутых тем: генератор и ворота, как при обычной сборке.</div></li>
+    <li><span class="role pr">программа</span><div><b>Оценка до выпуска:</b> доля отказов ворот, симулятор ученика, разбор отложенного набора. Правка, которая ухудшает что-то из этого, дальше не идёт.</div></li>
+    <li><span class="role pe">автор или сам</span><div><b>Допуск</b> по классу риска правки (таблица ниже).</div></li>
+    <li><span class="role da">данные</span><div><b>Выпуск на долю учеников</b>, начиная со ступени 3. Сравнение с прошлой версией по той цифре, которую правка обещала сдвинуть, и по целевой метрике. После этого выпуск для всех или откат.</div></li>
+    <li><span class="role ai">ИИ</span><div><b>Журнал:</b> запись правки, её причины и результата. Это и есть память модуля, к которой улучшатель вернётся в следующий раз.</div></li>
+  </ol>
+  <h3>Что замечают детекторы</h3>
+  <ul>
+    <li><strong>Подозрительный ключ.</strong> Многие дают один и тот же «неверный» ответ, и среди них сильные ученики.</li>
+    <li><strong>Трудность мимо.</strong> Задачу решают заметно чаще или реже, чем обещала её полоса трудности.</li>
+    <li><strong>Неизвестная ошибка.</strong> Частый неверный ответ, которого нет в «Mistakes». Тьютору нечего на него сказать.</li>
+    <li><strong>Неоптимальный способ.</strong> Тему решают верно, но в основном наивным способом и медленно.</li>
+    <li><strong>Стена.</strong> Тему долго не осваивают или бросают. Это кандидат на промежуточную тему.</li>
+    <li><strong>Слабая опора.</strong> Освоившие тему A проваливаются на зависимой теме B: в графе не хватает темы или связи.</li>
+    <li><strong>Мёртвая подсказка.</strong> После подсказки ученик не продвигается.</li>
+  </ul>
+  <h3>Классы риска правок</h3>
+</section>
+<div class="wrap">
+  <div class="tbl">
+    <table>
+      <thead><tr><th>Риск</th><th>Что меняется</th><th>Кто допускает</th></tr></thead>
+      <tbody>
+        <tr><td><span class="risk low">низкий</span></td><td>Переписать «How to explain», добавить эталон, поправить рычаги трудности, добавить ошибку или способ в каталог темы, снять задачу из пула</td><td>Ступень 2 — автор; со ступени 4 — сам, с откатом</td></tr>
+        <tr><td><span class="risk mid">средний</span></td><td>Новая промежуточная тема, новая связь <code>needs</code>, разделить тему на две, перестроить урок</td><td>Автор, пока не наступит ступень 4; потом сам, с выпуском на долю учеников</td></tr>
+        <tr><td><span class="risk high">высокий</span></td><td>Удалить или слить темы, сменить класс темы или вид ответа, изменить <code>module.md</code></td><td>Всегда автор</td></tr>
+        <tr><td><span class="risk never">никогда</span></td><td><code>rules.md</code>, отложенный набор, целевая метрика, пороги ворот</td><td>Только автор, руками</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<section id="improver" class="col">
+  <h2>Улучшатель: агент или своя модель</h2>
+  <p><span class="who author">автор</span>Специальная модель, натренированная на улучшении конкретного модуля, с полным контекстом и историей.</p>
+  <p><span class="who claude">Claude</span>Рекомендую начать с ведущей модели общего назначения, которая работает агентом над репозиторием модуля, и не обучать свою. Причины такие:</p>
+  <ul>
+    <li><strong>Ставка на рост ИИ работает против своей модели.</strong> Лучшая модель выходит раз в несколько месяцев. Дообученная модель отстаёт уже в день выпуска, и её приходится обучать заново.</li>
+    <li><strong>Контекст модуля невелик.</strong> Замысел шести классов вместе с журналом и отчётами — это сотни килобайт, и они целиком помещаются в окно модели. Дообучение нужно, когда знания в окно не помещаются.</li>
+    <li><strong>Вы уже так работаете.</strong> Сессия Claude Code в репозитории с правилами, журналом решений, задачами и PR — это и есть улучшатель. Только задачу ему ставит отчёт, а не вы.</li>
+    <li><strong>Данные для обучения появятся сами собой.</strong> Каждая запись журнала — пример «находка → правка → помогло или нет». Через год их можно использовать, если измерение покажет, что своя модель лучше или дешевле на той же оценке.</li>
+  </ul>
+  <div class="note">Договор улучшателя не зависит от модели: на вход — репозиторий модуля и находка, на выход — правка замысла с объяснением и обещанной цифрой. Любая модель, своя или чужая, подключается к этому договору. Её допускают после оценки на тех же прошлых находках, как сейчас допускают модель, которая читает работы.</div>
+  <p>«Весь контекст и история» — это четыре вещи в репозитории: сам замысел, журнал правок с причинами и результатами, ночные отчёты и отклонённые предложения. Последние нужны, чтобы улучшатель не предлагал повторно то, что уже не сработало. Это так же, как мы не предлагаем снова отвергнутое решение без новых доводов.</p>
+</section>
+
+<section id="reshape" class="col">
+  <h2>Перестройка тем без потери прогресса</h2>
+  <p><span class="who claude">Claude</span>Когда конвейер делит тему или вставляет промежуточную, ученик не должен терять освоенное. У модели ученика уже есть для этого механизм: прогресс переносится по выбывшим навыкам (<code>retired_skills</code>). Выпуск несёт карту переезда:</p>
+  <pre class="file"><span class="k">retired:</span>
+  posts-and-gaps: [gaps-on-a-line, gaps-on-a-circle]   <span class="c"># mastery carries to both</span>
+<span class="k">new:</span>
+  gaps-in-a-story        <span class="c"># needs: gaps-on-a-line; starts unknown, the engine probes it</span></pre>
+  <p>Правило простое: ID темы никогда не используется повторно. Новая тема начинается с «неизвестно», и движок проверяет её пробой, как сейчас проверяет отложенный навык.</p>
+</section>
+
+<section id="year" class="col">
+  <h2>Ваш год: от v0 до автономии</h2>
+  <p><span class="who claude">Claude</span>Ступени идут по порядку. Переход на следующую открывает измерение, а не дата.</p>
+  <ol class="stages">
+    <li><span class="num">0</span><div>
+      <div class="when">первые недели</div>
+      <h3>v0: вы пишете замысел</h3>
+      <p><code>module.md</code>, <code>rules.md</code>, пять–десять тем первого класса с эталонами, отложенный набор. Сборка с воротами при выпуске, выборка вам, пул выходит обычной версией модуля. На платформе — кнопка жалобы и карантин.</p>
+    </div></li>
+    <li><span class="num">1</span><div>
+      <div class="when">ручной год</div>
+      <h3>Отчёт приходит, правите вы</h3>
+      <p>Раз в неделю приходит отчёт модуля. Вы вместе с Claude Code читаете его, правите замысел и записываете каждую правку с причиной в журнал. Здесь копятся примеры для улучшателя и настраиваются детекторы.</p>
+      <div class="gate">Дальше, когда детекторы находят то же, что находите вы.</div>
+    </div></li>
+    <li><span class="num">2</span><div>
+      <div class="when">конвейер предлагает</div>
+      <h3>Улучшатель открывает правки сам</h3>
+      <p>По отчёту улучшатель сам открывает правку замысла, вы её допускаете. Считаем долю правок, которые вы принимаете без изменений.</p>
+      <div class="gate">Дальше, когда эта доля высока несколько месяцев подряд.</div>
+    </div></li>
+    <li><span class="num">3</span><div>
+      <div class="when">ближе к ученику</div>
+      <h3>Выпуск на долю учеников и личный буфер</h3>
+      <p>Версия модуля у профиля, выпуск сначала на часть учеников, автооткат. Сборка в личный буфер под частые ошибки ученика: генератору уходят только ID ошибок, без имени, возраста и работ. Перед этим DPIA читается заново.</p>
+      <div class="gate">Дальше, когда доля неверных ключей на проверенной людьми выборке ниже порога, а прирост на отложенном наборе не хуже, чем у пула.</div>
+    </div></li>
+    <li><span class="num">4</span><div>
+      <div class="when">автономия в ограждениях</div>
+      <h3>Правки выходят сами</h3>
+      <p>Правки низкого и среднего риска выходят сами: сначала на долю учеников, с автооткатом. Правки высокого риска и ограждения остаются за вами.</p>
+    </div></li>
+  </ol>
+</section>
+
+<section id="simpler" class="col">
+  <h2>Что упрощается</h2>
+  <p><span class="who claude">Claude</span>Формат пакета, который читает платформа, остаётся строгим. Упрощается то, что пишут люди.</p>
+</section>
+<div class="wrap">
+  <div class="tbl">
+    <table>
+      <thead><tr><th>Сейчас, формат 0.5</th><th>Живой модуль</th></tr></thead>
+      <tbody>
+        <tr><td>Автор пишет каждую задачу в YAML по схеме</td><td>Автор пишет тему прозой с пятью полями шапки, задачи собирает ИИ</td></tr>
+        <tr><td>Шаблоны с параметрами, до 10&nbsp;000 вариантов, решатели на Starlark</td><td>Шаблонов нет: разнообразие даёт генератор. Решатель пишет ИИ, если его требуют ворота</td></tr>
+        <tr><td>Каталоги ловушек, приёмов и шаги решения — отдельные файлы</td><td>Разделы «Mistakes», «Ways» и «How to explain» в файле темы</td></tr>
+        <tr><td>Фразы утечки пишет автор</td><td>Проверка утечки — шаг ворот</td></tr>
+        <tr><td>Подсказки пишет автор</td><td>Подсказки собирает ИИ, слова в разговоре подбирает тьютор</td></tr>
+        <tr><td>Улучшение — новая версия, которую автор делает руками</td><td>Правка замысла по отчёту, пересборка, выпуск</td></tr>
+        <tr><td>Пакет, индекс модулей, курс</td><td>То же самое</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+<div class="wrap"><div class="col">
+  <p>Статичные модули, например «Ознакомительный блок», остаются как есть: у них нет замысла, а пакет у всех один и тот же. Живой модуль отличается только исходником и сборкой.</p>
+</div></div>
+
+<section id="decisions" class="col">
+  <h2>Что задевает решения spec</h2>
+  <p>Если идею примут, эти решения придётся переписать по правилам журнала.</p>
+</section>
+<div class="wrap">
+  <div class="tbl">
+    <table>
+      <thead><tr><th>Решение</th><th>Сейчас</th><th>Что меняется</th></tr></thead>
+      <tbody>
+        <tr><td>R02</td><td>Модуль — данные, не код и не инструкции модели</td><td>Замысел читает генератор, и по сути это материал для модели. Предложение: модуль остаётся данными, платформа его не исполняет, и он никогда не ставит вердикт</td></tr>
+        <tr><td>R60, R61</td><td>Пул и шаблоны, генерации на лету нет, ключ каждого варианта известен при сборке</td><td>До ступени 3 остаются в силе: генерация идёт при сборке, ключ известен до выпуска. Шаблоны и решатели автора больше не нужны</td></tr>
+        <tr><td>R04</td><td>Ложная тревога хуже отсутствия проверки</td><td>Без изменений. Ворота и карантин существуют ради этого решения</td></tr>
+        <tr><td>R07, таблица допуска</td><td>Модель допускается после оценки</td><td>Генератор, решение вслепую и улучшатель — новые возможности ИИ, у каждой своя оценка. На ступенях 0–2 они не получают данных ребёнка</td></tr>
+        <tr><td>R09, privacy, DPIA</td><td>Данных минимум</td><td>Отчёт модуля из агрегатов (О-31). Метка способа на попытке. ID ошибок в генератор — только со ступени 3</td></tr>
+        <tr><td>R80</td><td>Журнал свидетельств по задачам модуля</td><td>Свидетельство ссылается на снимок задачи. Карантин снимает свидетельства задачи с неверным ключом</td></tr>
+        <tr><td>R178</td><td>Курс с меткой «Эволюционирует»</td><td>Обещания окна метки («задачи составляет ИИ», «курс меняется») становятся правдой с первой сборки</td></tr>
+        <tr><td>Формат модуля</td><td>Задачи, шаблоны, каталоги</td><td>Новый формат исходника — темы; в формате пакета добавляется поле происхождения задачи</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<section id="questions" class="col">
+  <h2>Вопросы</h2>
+  <p>У каждого вопроса есть варианты и моя рекомендация. Решать вам. Вопросы Q1–Q10 из «Эволюционирующих модулей» остаются в силе; здесь только то, что добавила новая архитектура.</p>
+  <div class="qs">
+    <div class="q">
+      <h3><span class="id">В1</span>В каком виде пишется замысел</h3>
+      <ol><li>Markdown-проза с короткой шапкой, как в примере.</li><li>Строгий YAML по схеме, как задачи сейчас.</li><li>Свободный текст без шапки.</li></ol>
+      <p class="rec"><b>Рекомендация: первый.</b> Модели лучше всего читают прозу, а программе нужны только шапка и ID. Свободный текст лишает телеметрию ID тем и ошибок.</p>
+    </div>
+    <div class="q">
+      <h3><span class="id">В2</span>Когда генерировать</h3>
+      <ol><li>При сборке модуля, в пул версии.</li><li>Непрерывно, в общий пул на сервере.</li><li>В момент запроса, под конкретного ученика.</li></ol>
+      <p class="rec"><b>Рекомендация: первый на ступенях 0–2, потом второй и личный буфер.</b> Сборка не трогает R60 и privacy, а ценность даёт почти ту же.</p>
+    </div>
+    <div class="q">
+      <h3><span class="id">В3</span>Кто улучшает модуль</h3>
+      <ol><li>Ведущая модель общего назначения, работающая агентом над репозиторием модуля.</li><li>Своя модель, дообученная на модуле.</li><li>Агент сейчас, своя модель — если измерение покажет, что она лучше.</li></ol>
+      <p class="rec"><b>Рекомендация: третий.</b> Договор улучшателя один, модели меняются после оценки на прошлых находках.</p>
+    </div>
+    <div class="q">
+      <h3><span class="id">В4</span>Где хранить отложенный набор</h3>
+      <ol><li>В открытом репозитории <code>modules</code>, рядом с модулем.</li><li>В закрытом репозитории, доступном только оценке.</li><li>В открытом репозитории, но зашифрованным.</li></ol>
+      <p class="rec"><b>Рекомендация: второй.</b> Открытый набор рано или поздно попадёт в обучающие данные будущих моделей и в контекст генератора, и метрика перестанет что-либо измерять. Отложенный набор не входит в пакет, так что лицензии модулей это не затрагивает.</p>
+    </div>
+    <div class="q">
+      <h3><span class="id">В5</span>Как увидеть неоптимальное решение</h3>
+      <ol><li>Никак, только по времени и подсказкам.</li><li>Тьютор ставит на попытку метку способа из «Ways» темы.</li><li>Тьютор пишет в телеметрию свободный текст о работе.</li></ol>
+      <p class="rec"><b>Рекомендация: второй.</b> Метка — это ID из модуля, а не слова о ребёнке. Сама работа остаётся там же, где сейчас.</p>
+    </div>
+    <div class="q">
+      <h3><span class="id">В6</span>Порог агрегатов отчёта</h3>
+      <ol><li>Без порога.</li><li>Не меньше 20 учеников на агрегат.</li><li>Не меньше 50.</li></ol>
+      <p class="rec"><b>Рекомендация: второй на старте, со сверкой по privacy.</b> На пилоте учеников будет мало, и с порогом 50 отчёт почти всегда будет пустым.</p>
+    </div>
+    <div class="q">
+      <h3><span class="id">В7</span>Задачи для детей младше 13 лет</h3>
+      <ol><li>Как для всех: ворота и выборка автору.</li><li>Каждую задачу смотрит человек, пока доля неверных ключей не измерена.</li><li>Пока только для подростков и взрослых.</li></ol>
+      <p class="rec"><b>Рекомендация: второй.</b> На пилоте это около сотни задач — объём, который вы просмотрите сами. Это продолжает рекомендацию Q8 прошлого документа.</p>
+    </div>
+    <div class="q">
+      <h3><span class="id">В8</span>Какой модуль станет первым</h3>
+      <ol><li><code>olympiad-tasks-1</code> курса «Olympiad tasks»: он новый, в нём одна задача, и метка «Эволюционирует» уже стоит.</li><li>Новый модуль вне курса.</li></ol>
+      <p class="rec"><b>Рекомендация: первый.</b> Модуль <code>olympiad-math</code> по вашему слову не трогаем. Его 775 задач можно читать как источник эталонов и отложенного набора, но для этого нужно ваше слово.</p>
+    </div>
+  </div>
+</section>
+
+<section id="first" class="col">
+  <h2>Первый шаг</h2>
+  <p><span class="who claude">Claude</span>Это набросок, а не план: задачи заведём только по вашему слову.</p>
+  <ol class="steps">
+    <li><span class="role pe">spec</span><div><b>Формат исходника:</b> тема, <code>module.md</code>, <code>rules.md</code>. Поле происхождения задачи в формате пакета.</div></li>
+    <li><span class="role pr">сборщик</span><div><b>Сборка темы:</b> заказ, генератор, ворота, запись <code>build/</code>. Где он живёт — вопрос для обсуждения. Генератор и решение вслепую ближе к <code>tutor</code>, проверка формата и решатели — к <code>module-kit</code>.</div></li>
+    <li><span class="role pe">modules</span><div><b>Пилот:</b> <code>olympiad-tasks-1</code>, пять тем, около двадцати задач на тему, отложенный набор.</div></li>
+    <li><span class="role pr">api, app</span><div><b>Платформа:</b> кнопка «Ошибка в задаче?», карантин, ночной отчёт модуля.</div></li>
+    <li><span class="role da">измерение</span><div><b>Цифры пилота:</b> цена принятой задачи, доля отказов ворот, доля неверных ключей на вашей проверке. С них начинаются пороги.</div></li>
+  </ol>
+</section>
+</div>
+
+</body></html>

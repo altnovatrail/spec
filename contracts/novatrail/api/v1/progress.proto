@@ -108,6 +108,21 @@ message SkillState {
   // Beside a mastered skill: the review is due already, since the threshold does not hold even
   // without forgetting.
   bool review_due = 10;
+  // The skill's tasks are passed: each task of its pool — the tasks of the module's current version
+  // where the skill is primary that the deployment can give the profile's age category — has had
+  // an attempt, a template being one task whatever its instance, and at more than half of them the
+  // first attempt gave each item where the skill is primary the first verdict "correct". `api`
+  // counts it from its attempts, not `learner-model`. A prerequisite counts for the skills after
+  // it when it is mastered, its tasks are passed or it has no tasks, by the same count the engine
+  // reads; a version that adds tasks to the skill can make it false again. False when the pool is
+  // empty.
+  bool tasks_passed = 11;
+  // The skill has no tasks for the profile: its pool, as `tasks_passed` counts it, is empty — the
+  // deployment can give the profile's age category none of the tasks of the module's current
+  // version where the skill is primary. `api` counts it by the same pool; `tasks_passed` is then
+  // false. Such a prerequisite counts for the skills after it, and the skill itself, mastered or
+  // not, is not offered for a module's tasks; why the pool is empty, the field does not say.
+  bool no_tasks = 12;
 }
 
 // The state of an anchor skill of the shared taxonomy, as `learner-model` reads it from the skills
