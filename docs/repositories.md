@@ -48,7 +48,7 @@
 | site | the landing page, legal texts, the module catalog, documentation for authors | static site | skill-map | — | 3 | later |
 | module-registry | the service that publishes third-party modules | service | module-kit | the module store | 4 | later |
 | module-pipeline | help for the author: markup, task variants, checks | CLI, jobs | module-kit, tutor | AI providers, module-registry | 4 | later |
-| widgets | the official widgets of modules: the shell they share and the widget kinds — a scene, the learner's moves, handles for AI, the drawing and a solver —, and the template for authors as its folder `template/` | package | picture-kit | — | 4 | with the second widget kind |
+| widgets | the official widgets of modules: the shell they share and the widget kinds — a scene, the learner's moves, handles for AI, the drawing and a solver —, and the template for authors as its folder `template/` | package | picture-kit | — | 4 | now |
 
 - The dependency on `spec` is not listed: everything depends on it. All repositories take the shared CI checks from `.github`, `spec` too, even before code.
 - `sim` reads module packages — their server part, the canonical view — by the types from `spec`, without `module-kit`.
@@ -145,7 +145,7 @@ flowchart LR
     pipe --> tutor
     site["site, stage 3"] --> smap
     mods -.->|"the pictures of tasks and the topic solvers"| pk["picture-kit"]
-    wd["widgets, stage 4"] -->|"scenes and topic solvers"| pk
+    wd["widgets"] -->|"scenes and topic solvers"| pk
     mods -.->|"widget bundles"| wd
 ```
 
@@ -252,7 +252,8 @@ What is not in `spec`: the code of the platform's services and libraries, the co
 6. **api, app, skill-map and infra** — the first slice with a learner. Before the first child: parental consent and the agreements with AI providers (П-1, П-3). The data region before the first deployment (П-11).
    - The goal of the order is «Первый срез со взрослыми» of `COORDINATION.md`.
 7. **picture-kit** — with the pictures of the tasks that a module's generator writes: a program draws each picture from its scene, so that a model writes data, not a drawing.
-8. **site** — by the beta, stage 3. **module-registry and module-pipeline** — with the third module and third-party authors, after the format v1 (stage 4 of the product's roadmap). **widgets** — with the second widget kind, before the widget protocol is detailed (E5); О-33 may bring it and `module-pipeline` earlier.
+8. **widgets** — now, ahead of stage 4: the shell and the first kinds, from the prototype, before the widget protocol is detailed (E5). Its kinds reach a module's learners with the interactive lessons (О-33).
+9. **site** — by the beta, stage 3. **module-registry and module-pipeline** — with the third module and third-party authors, after the format v1 (stage 4 of the product's roadmap); О-33 may bring `module-pipeline` earlier.
 
 A repository can be set up before its code begins: the detailing begins with the documents.
 

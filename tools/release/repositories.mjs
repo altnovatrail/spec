@@ -10,7 +10,7 @@
 
 export const ORGANIZATION = Object.freeze({ name: "altnovatrail", id: "344507087" });
 
-// Read by `gh api orgs/altnovatrail/repos` on 2026-11-01, and picture-kit's on 2026-11-29.
+// Read by `gh api orgs/altnovatrail/repos` on 2026-11-01, picture-kit's on 2026-11-29 and widgets' on 2026-12-01.
 export const REPOSITORIES = Object.freeze({
   ".github": "1425707459",
   api: "1425823147",
@@ -26,4 +26,5 @@ export const REPOSITORIES = Object.freeze({
   "skill-map": "1425814799",
   spec: "1424771727",
   tutor: "1425813274",
+  widgets: "1479835364",
 });
