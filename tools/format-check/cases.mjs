@@ -500,6 +500,18 @@ export function checkPageFile(bytes, { validate }) {
   return vectorStart(bytes, validate, "the page");
 }
 
+// format/areas.yaml: the YAML rules, its schema, by validate, and the closed list it gives: each
+// code of the enum areas with its title, and each subject of the enum subjects with its fallback
+// area. A key names neither twice, by the YAML rules, nor anything else, by the schema. An enum that
+// is null goes unchecked.
+export function checkAreasFile(bytes, { validate, areas, subjects }) {
+  const { problems, value } = vectorStart(bytes, validate, "the areas");
+  if (!value) return problems;
+  for (const area of areas ?? []) if (!Object.hasOwn(value.areas, area)) problems.push({ line: 0, message: `the area ${area} has no title: the file gives every area of common.schema.json one` });
+  for (const subject of subjects ?? []) if (!Object.hasOwn(value.subjects, subject)) problems.push({ line: 0, message: `the subject ${subject} has no fallback area: the file names every subject of common.schema.json once` });
+  return problems;
+}
+
 // A vector of the page: the YAML rules, the schema of such vectors, by validate, and the page laid out
 // of its items, or the item at whose row it has no room.
 export function checkPageVector(bytes, { validate }) {

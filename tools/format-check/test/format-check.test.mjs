@@ -11,7 +11,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import Ajv2020 from "ajv/dist/2020.js";
 import { canonicalText } from "../canonical.mjs";
-import { lessonRuleBreaches } from "../cases.mjs";
+import { checkAreasFile, lessonRuleBreaches } from "../cases.mjs";
 import { checkFormat } from "../main.mjs";
 import { hasPage, pageOf, usePage } from "../page.mjs";
 import { readModuleFile } from "../yaml.mjs";
@@ -1441,6 +1441,42 @@ test("the page: page.yaml, its schema, and the vectors of the page laid out by i
   expectEach([...pageFixture(), ["format/page.yaml", "most_items: 99", "most_items: 0"]], [/^format\/page\.yaml:0: does not pass the schema of the page: minimum at #\/most_items/, /^format\/vectors\/pages:0: the vectors of the page are laid out by format\/page\.yaml, which this run has not/]);
   expectEach([...pageFixture(), ["format/page.yaml", "", null]], [/^format\/page\.yaml:0: the numbers and widths of the workbook's page are missing/, /^format\/vectors\/pages:0: the vectors of the page are laid out by format\/page\.yaml, which this run has not/]);
   expectOnly([...pageFixture().filter(([file]) => !file.startsWith("format/vectors/") && !file.includes("page-vector")), ["format/schemas/page.schema.json", "", null]], /^format\/page\.yaml:0: no schema page\.schema\.json for the numbers and widths of the page/);
+});
+
+// The closed list of areas: the fixture takes spec's own areas.yaml and its schema, and the enums
+// area and subject of spec's own common.
+const SPEC_COMMON = JSON.parse(PAGE_FROM("schemas/common.schema.json"));
+const AREAS_FILE = "format/areas.yaml";
+const AREAS_SCHEMA = "format/schemas/areas.schema.json";
+const areasFixture = () => [
+  commonSchema((schema) => Object.assign(schema.$defs, { area: SPEC_COMMON.$defs.area, subject: SPEC_COMMON.$defs.subject })),
+  [AREAS_SCHEMA, null, PAGE_FROM("schemas/areas.schema.json").replace(/\/format\/[0-9]+\.[0-9]+\//, "/format/0.1/")],
+  [AREAS_FILE, null, PAGE_FROM("areas.yaml")],
+];
+
+test("the areas: areas.yaml, its schema, and every area and subject of common in it", () => {
+  const root = trialCopy(areasFixture());
+  try {
+    const { errors, stats } = checkFormat(root);
+    assert.deepEqual(errors, []);
+    assert.equal(stats.schemas, 9);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+  expectOnly([...areasFixture(), [AREAS_FILE, "      ru: Природа и наука\n", ""]], /^format\/areas\.yaml:0: does not pass the schema of the areas: required at #\/areas\/science\/title/);
+  expectOnly([...areasFixture(), [AREAS_FILE, "  physics: science\n", ""]], /^format\/areas\.yaml:0: the subject physics has no fallback area: the file names every subject of common\.schema\.json once$/);
+  expectOnly([...areasFixture(), [AREAS_FILE, "  writing: language\n", "  writing: language\n  writing: numbers\n"]], /^format\/areas\.yaml:[0-9]+: .*yaml\.unique-keys/);
+  expectOnly([...areasFixture(), [AREAS_FILE, "  creativity:\n    title:\n      en: Creativity\n      ru: Творчество\n", ""]], /^format\/areas\.yaml:0: the area creativity has no title: the file gives every area of common\.schema\.json one$/);
+  expectOnly([...areasFixture(), [AREAS_FILE, "  physics: science", "  physics: physics"]], /^format\/areas\.yaml:0: does not pass the schema of the areas: enum at #\/subjects\/physics/);
+  expectEach([...areasFixture(), [AREAS_FILE, "subjects:\n", "subjects:\n  chess: strategy\n"]], [/^format\/areas\.yaml:0: does not pass the schema of the areas: propertyNames at #\/subjects/, /^format\/areas\.yaml:0: does not pass the schema of the areas: enum at #\/subjects/]);
+  expectOnly([...areasFixture(), [AREAS_FILE, "en: Creativity", 'en: " Creativity"']], /^format\/areas\.yaml:0: does not pass the schema of the areas: pattern at #\/areas\/creativity\/title\/en/);
+  expectOnly([...areasFixture(), [AREAS_FILE, "", null]], /^format\/areas\.yaml:0: the closed list of areas is missing$/);
+  expectOnly([...areasFixture(), [AREAS_SCHEMA, "", null]], /^format\/areas\.yaml:0: no schema areas\.schema\.json for the closed list of areas$/);
+  // Without an enum of common, the list goes unchecked by it.
+  const value = { areas: { logic: { title: { en: "Logic", ru: "Логика" } } }, subjects: {} };
+  const bytes = Buffer.from(JSON.stringify(value));
+  assert.deepEqual(checkAreasFile(bytes, { validate: () => true, areas: null, subjects: null }), []);
+  assert.deepEqual(checkAreasFile(bytes, { validate: () => true, areas: ["logic", "numbers"], subjects: ["writing"] }).map(({ message }) => message.split(":")[0]), ["the area numbers has no title", "the subject writing has no fallback area"]);
 });
 
 test("pageOf lays out no page without a table, and the table reads code points and ranges", () => {

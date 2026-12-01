@@ -29,6 +29,7 @@ var typesByName = map[string]func() any{
 	"exportv7.Profile":            func() any { return new(exportv7.Profile) },
 	"exportv7.ReadingVector":      func() any { return new(exportv7.ReadingVector) },
 	"exportv7.Work":               func() any { return new(exportv7.Work) },
+	"formatv0.Areas":              func() any { return new(formatv0.Areas) },
 	"formatv0.CanonicalView":      func() any { return new(formatv0.CanonicalView) },
 	"formatv0.Course":             func() any { return new(formatv0.Course) },
 	"formatv0.IndexVector":        func() any { return new(formatv0.IndexVector) },

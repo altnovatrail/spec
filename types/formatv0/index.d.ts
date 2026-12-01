@@ -11,6 +11,318 @@
  * @packageDocumentation
  */
 
+// The types of areas.schema.json.
+
+/**
+ * Areas is the type of areas.schema.json.
+ *
+ * The closed list of areas, format/areas.yaml: the title of each area in each language of the
+ * interface, and the fallback area of each subject, the area of a skill that names none. Its codes
+ * are the area of common.schema.json, and the file names each of them, and each subject, once.
+ */
+export interface Areas {
+  /**
+   * Each area by its code.
+   */
+  readonly areas: Readonly<Partial<Record<Area, AreaEntry>>>;
+  /**
+   * The fallback area of each subject, by the subject's code.
+   */
+  readonly subjects: Readonly<Partial<Record<Subject, Area>>>;
+}
+
+/**
+ * AreaEntry is the type of areas.schema.json#/$defs/area_entry.
+ *
+ * An area of the closed list: its title in each language of the interface.
+ */
+export interface AreaEntry {
+  /**
+   * What the area is called in each language of the interface: the words an interface shows for it,
+   * whatever the language of a module.
+   */
+  readonly title: AreaTitles;
+}
+
+/**
+ * AreaTitles is the type of areas.schema.json#/$defs/area_titles.
+ *
+ * The title of an area in each language of the interface, by the language's tag.
+ */
+export interface AreaTitles {
+  /**
+   * The title in English.
+   */
+  readonly en: AreaTitle;
+  /**
+   * The title in Russian.
+   */
+  readonly ru: AreaTitle;
+}
+
+/**
+ * AreaTitle is the type of areas.schema.json#/$defs/area_title.
+ *
+ * The title of an area in one language: short, as a card or a chip shows it, words apart by single
+ * spaces, with none at its ends.
+ */
+export type AreaTitle = string;
+
+// The types of common.schema.json.
+
+/**
+ * Area is the type of common.schema.json#/$defs/area.
+ *
+ * The code of an area: a group of skills of any subject that the cognitive map shows together, of
+ * the closed list that format/areas.yaml gives a title in each language of the interface.
+ */
+export type Area = "logic" | "numbers" | "space" | "language" | "strategy" | "creativity" | "science";
+
+/**
+ * Subject is the type of common.schema.json#/$defs/subject.
+ *
+ * The code of a subject: what a module teaches.
+ */
+export type Subject = "mathematics" | "physics" | "writing";
+
+/**
+ * ModuleFormatVersion is the type of common.schema.json#/$defs/module_format_version.
+ *
+ * A version of the module format, MAJOR.MINOR, written as a string: "0.3".
+ */
+export type ModuleFormatVersion = string;
+
+/**
+ * ModuleID is the type of common.schema.json#/$defs/module_id.
+ *
+ * The ID of a module, <publisher>/<name>, each a name in kebab-case that begins with a letter:
+ * novatrail/olympiad-math. The publisher owns the namespace its modules' names are in. Neither name
+ * is one that Windows reserves for a device, such as con or lpt1, since an ID may name a folder.
+ */
+export type ModuleID = string;
+
+/**
+ * ModuleVersion is the type of common.schema.json#/$defs/module_version.
+ *
+ * The version of a module in Semantic Versioning 2.0.0, X.Y.Z, with no pre-release and no build
+ * metadata, written as a string: "1.2.0".
+ */
+export type ModuleVersion = string;
+
+/**
+ * Text is the type of common.schema.json#/$defs/text.
+ *
+ * A text of the module for people to read, in its explanation language. Not empty.
+ */
+export type Text = string;
+
+/**
+ * AgeCategory is the type of common.schema.json#/$defs/age_category.
+ *
+ * An age category: under 13; from 13 to the age of digital consent in the learner's country; from
+ * that age to 18; 18 and over.
+ */
+export type AgeCategory = "under_13" | "from_13_to_consent" | "from_consent_to_18" | "adult";
+
+/**
+ * Grade is the type of common.schema.json#/$defs/grade.
+ *
+ * A school grade, from 1 to 12, as the module's author counts them: the platform does not map the
+ * grades of one country to another's.
+ */
+export type Grade = number;
+
+/**
+ * BandID is the type of common.schema.json#/$defs/band_id.
+ *
+ * The ID of a band of the module's difficulty scale, of the form of a local ID and unique among its
+ * bands. A band is no entry of the module, and no full ID names it.
+ */
+export type BandID = LocalID;
+
+/**
+ * LocalID is the type of common.schema.json#/$defs/local_id.
+ *
+ * The local ID of a skill, task, trap, technique or lesson: unique among the module's entries of
+ * its kind, in kebab-case, beginning with a letter, at most 64 characters, and not a name that
+ * Windows reserves for a device, since a local ID may name a file: counting-gaps.
+ */
+export type LocalID = string;
+
+/**
+ * TaskID is the type of common.schema.json#/$defs/task_id.
+ *
+ * The local ID of a task.
+ */
+export type TaskID = LocalID;
+
+/**
+ * LanguageTag is the type of common.schema.json#/$defs/language_tag.
+ *
+ * A language as a BCP 47 tag (RFC 5646) of a language subtag, an optional script and an optional
+ * region, each in the letter case of the registry: en, zh-Hans, pt-BR, es-419. Written in quotes
+ * when it is no, which YAML 1.1 reads as false.
+ */
+export type LanguageTag = string;
+
+/**
+ * License is the type of common.schema.json#/$defs/license.
+ *
+ * A license as an identifier of the SPDX License List, such as Apache-2.0 or CC-BY-SA-4.0: letters,
+ * digits, . and -.
+ */
+export type License = string;
+
+/**
+ * SkillID is the type of common.schema.json#/$defs/skill_id.
+ *
+ * The local ID of a skill.
+ */
+export type SkillID = LocalID;
+
+/**
+ * TrapID is the type of common.schema.json#/$defs/trap_id.
+ *
+ * The local ID of a trap.
+ */
+export type TrapID = LocalID;
+
+/**
+ * TechniqueID is the type of common.schema.json#/$defs/technique_id.
+ *
+ * The local ID of a technique.
+ */
+export type TechniqueID = LocalID;
+
+/**
+ * StatementPart is the type of common.schema.json#/$defs/statement_part.
+ *
+ * A part of a text that the learner reads — a statement, a solution, the statement of a worked
+ * example, or a paragraph or a picture of an explanation, which the lesson's own explanation_part
+ * repeats: a paragraph, or a picture with what it shows and its size.
+ */
+export interface StatementPart {
+  /**
+   * A paragraph, as plain text.
+   */
+  readonly text?: Text;
+  /**
+   * A picture, by its path from media/; in a task, a template's may hold placeholders, and a
+   * lesson's holds none.
+   */
+  readonly picture?: TaskPicturePath;
+  /**
+   * What the picture shows, in words: a screen reader reads it, and it stands in the picture's
+   * place until the picture comes. Empty for a picture that only decorates.
+   */
+  readonly alt?: string;
+  /**
+   * The width the picture is shown at, in CSS px; narrower when the text it stands in is.
+   */
+  readonly width?: number;
+  /**
+   * The height the picture is shown at, in CSS px, in proportion to its width.
+   */
+  readonly height?: number;
+}
+
+/**
+ * TaskPicturePath is the type of common.schema.json#/$defs/task_picture_path.
+ *
+ * The path of a picture of a task's statement or solution: a picture path, and in a template, one
+ * whose names MAY hold placeholders of parameters and derived numbers, each after a -, such as
+ * pictures/split-{total}-{parts}.png, which every instance replaces with numbers.
+ */
+export type TaskPicturePath = string;
+
+/**
+ * Canvas is the type of common.schema.json#/$defs/canvas.
+ *
+ * A canvas: its kind, and the grid of a handwriting sheet.
+ */
+export interface Canvas {
+  /**
+   * The canvas kind: a handwriting sheet, a free sheet of 1000 × 1400 units; or a workbook, lines
+   * of items with boxes for the answers.
+   */
+  readonly kind: CanvasKind;
+  /**
+   * The grid of a handwriting sheet: squares, lines or dots; squares unless given.
+   *
+   * @defaultValue "squares"
+   */
+  readonly grid?: CanvasGrid;
+  /**
+   * The step of the grid of a handwriting sheet, in its units: 50 unless given.
+   *
+   * @defaultValue 50
+   */
+  readonly grid_step?: number;
+}
+
+/**
+ * CanvasKind is the type of common.schema.json#/$defs/canvas/properties/kind.
+ *
+ * The canvas kind: a handwriting sheet, a free sheet of 1000 × 1400 units; or a workbook, lines of
+ * items with boxes for the answers.
+ */
+export type CanvasKind = "handwriting_sheet" | "workbook";
+
+/**
+ * CanvasGrid is the type of common.schema.json#/$defs/canvas/properties/grid.
+ *
+ * The grid of a handwriting sheet: squares, lines or dots; squares unless given.
+ */
+export type CanvasGrid = "squares" | "lines" | "dots";
+
+/**
+ * SheetRectangle is the type of common.schema.json#/$defs/sheet_rectangle.
+ *
+ * A rectangle of the handwriting sheet, in its units of 1000 × 1400 from the top left corner.
+ */
+export interface SheetRectangle {
+  /**
+   * How far the rectangle begins from the left edge of the sheet, in its units.
+   */
+  readonly left: number;
+  /**
+   * How far the rectangle begins from the top edge of the sheet, in its units.
+   */
+  readonly top: number;
+  /**
+   * The width of the rectangle, in units of the sheet.
+   */
+  readonly width: number;
+  /**
+   * The height of the rectangle, in units of the sheet.
+   */
+  readonly height: number;
+}
+
+/**
+ * LessonID is the type of common.schema.json#/$defs/lesson_id.
+ *
+ * The local ID of a lesson.
+ */
+export type LessonID = LocalID;
+
+/**
+ * PicturePath is the type of common.schema.json#/$defs/picture_path.
+ *
+ * The path of a picture from the module's media/ folder: a media path whose extension is .png, .jpg
+ * or .webp.
+ */
+export type PicturePath = MediaPath;
+
+/**
+ * MediaPath is the type of common.schema.json#/$defs/media_path.
+ *
+ * The path of a media file from the module's media/ folder: names in kebab-case that begin with a
+ * letter, joined by /, and the extension of the file's format — .png, .jpg, .webp or .mp3. No name
+ * is one that Windows reserves for a device. pictures/ladder.png.
+ */
+export type MediaPath = string;
+
 // The types of canonical-view.schema.json.
 
 /**
@@ -276,253 +588,6 @@ export interface Author {
    */
   readonly name: Text;
 }
-
-// The types of common.schema.json.
-
-/**
- * ModuleFormatVersion is the type of common.schema.json#/$defs/module_format_version.
- *
- * A version of the module format, MAJOR.MINOR, written as a string: "0.3".
- */
-export type ModuleFormatVersion = string;
-
-/**
- * ModuleID is the type of common.schema.json#/$defs/module_id.
- *
- * The ID of a module, <publisher>/<name>, each a name in kebab-case that begins with a letter:
- * novatrail/olympiad-math. The publisher owns the namespace its modules' names are in. Neither name
- * is one that Windows reserves for a device, such as con or lpt1, since an ID may name a folder.
- */
-export type ModuleID = string;
-
-/**
- * ModuleVersion is the type of common.schema.json#/$defs/module_version.
- *
- * The version of a module in Semantic Versioning 2.0.0, X.Y.Z, with no pre-release and no build
- * metadata, written as a string: "1.2.0".
- */
-export type ModuleVersion = string;
-
-/**
- * Text is the type of common.schema.json#/$defs/text.
- *
- * A text of the module for people to read, in its explanation language. Not empty.
- */
-export type Text = string;
-
-/**
- * Subject is the type of common.schema.json#/$defs/subject.
- *
- * The code of a subject: what a module teaches.
- */
-export type Subject = "mathematics" | "physics" | "writing";
-
-/**
- * AgeCategory is the type of common.schema.json#/$defs/age_category.
- *
- * An age category: under 13; from 13 to the age of digital consent in the learner's country; from
- * that age to 18; 18 and over.
- */
-export type AgeCategory = "under_13" | "from_13_to_consent" | "from_consent_to_18" | "adult";
-
-/**
- * Grade is the type of common.schema.json#/$defs/grade.
- *
- * A school grade, from 1 to 12, as the module's author counts them: the platform does not map the
- * grades of one country to another's.
- */
-export type Grade = number;
-
-/**
- * BandID is the type of common.schema.json#/$defs/band_id.
- *
- * The ID of a band of the module's difficulty scale, of the form of a local ID and unique among its
- * bands. A band is no entry of the module, and no full ID names it.
- */
-export type BandID = LocalID;
-
-/**
- * LocalID is the type of common.schema.json#/$defs/local_id.
- *
- * The local ID of a skill, task, trap, technique or lesson: unique among the module's entries of
- * its kind, in kebab-case, beginning with a letter, at most 64 characters, and not a name that
- * Windows reserves for a device, since a local ID may name a file: counting-gaps.
- */
-export type LocalID = string;
-
-/**
- * TaskID is the type of common.schema.json#/$defs/task_id.
- *
- * The local ID of a task.
- */
-export type TaskID = LocalID;
-
-/**
- * LanguageTag is the type of common.schema.json#/$defs/language_tag.
- *
- * A language as a BCP 47 tag (RFC 5646) of a language subtag, an optional script and an optional
- * region, each in the letter case of the registry: en, zh-Hans, pt-BR, es-419. Written in quotes
- * when it is no, which YAML 1.1 reads as false.
- */
-export type LanguageTag = string;
-
-/**
- * License is the type of common.schema.json#/$defs/license.
- *
- * A license as an identifier of the SPDX License List, such as Apache-2.0 or CC-BY-SA-4.0: letters,
- * digits, . and -.
- */
-export type License = string;
-
-/**
- * SkillID is the type of common.schema.json#/$defs/skill_id.
- *
- * The local ID of a skill.
- */
-export type SkillID = LocalID;
-
-/**
- * TrapID is the type of common.schema.json#/$defs/trap_id.
- *
- * The local ID of a trap.
- */
-export type TrapID = LocalID;
-
-/**
- * TechniqueID is the type of common.schema.json#/$defs/technique_id.
- *
- * The local ID of a technique.
- */
-export type TechniqueID = LocalID;
-
-/**
- * StatementPart is the type of common.schema.json#/$defs/statement_part.
- *
- * A part of a text that the learner reads — a statement, a solution, the statement of a worked
- * example, or a paragraph or a picture of an explanation, which the lesson's own explanation_part
- * repeats: a paragraph, or a picture with what it shows and its size.
- */
-export interface StatementPart {
-  /**
-   * A paragraph, as plain text.
-   */
-  readonly text?: Text;
-  /**
-   * A picture, by its path from media/; in a task, a template's may hold placeholders, and a
-   * lesson's holds none.
-   */
-  readonly picture?: TaskPicturePath;
-  /**
-   * What the picture shows, in words: a screen reader reads it, and it stands in the picture's
-   * place until the picture comes. Empty for a picture that only decorates.
-   */
-  readonly alt?: string;
-  /**
-   * The width the picture is shown at, in CSS px; narrower when the text it stands in is.
-   */
-  readonly width?: number;
-  /**
-   * The height the picture is shown at, in CSS px, in proportion to its width.
-   */
-  readonly height?: number;
-}
-
-/**
- * TaskPicturePath is the type of common.schema.json#/$defs/task_picture_path.
- *
- * The path of a picture of a task's statement or solution: a picture path, and in a template, one
- * whose names MAY hold placeholders of parameters and derived numbers, each after a -, such as
- * pictures/split-{total}-{parts}.png, which every instance replaces with numbers.
- */
-export type TaskPicturePath = string;
-
-/**
- * Canvas is the type of common.schema.json#/$defs/canvas.
- *
- * A canvas: its kind, and the grid of a handwriting sheet.
- */
-export interface Canvas {
-  /**
-   * The canvas kind: a handwriting sheet, a free sheet of 1000 × 1400 units; or a workbook, lines
-   * of items with boxes for the answers.
-   */
-  readonly kind: CanvasKind;
-  /**
-   * The grid of a handwriting sheet: squares, lines or dots; squares unless given.
-   *
-   * @defaultValue "squares"
-   */
-  readonly grid?: CanvasGrid;
-  /**
-   * The step of the grid of a handwriting sheet, in its units: 50 unless given.
-   *
-   * @defaultValue 50
-   */
-  readonly grid_step?: number;
-}
-
-/**
- * CanvasKind is the type of common.schema.json#/$defs/canvas/properties/kind.
- *
- * The canvas kind: a handwriting sheet, a free sheet of 1000 × 1400 units; or a workbook, lines of
- * items with boxes for the answers.
- */
-export type CanvasKind = "handwriting_sheet" | "workbook";
-
-/**
- * CanvasGrid is the type of common.schema.json#/$defs/canvas/properties/grid.
- *
- * The grid of a handwriting sheet: squares, lines or dots; squares unless given.
- */
-export type CanvasGrid = "squares" | "lines" | "dots";
-
-/**
- * SheetRectangle is the type of common.schema.json#/$defs/sheet_rectangle.
- *
- * A rectangle of the handwriting sheet, in its units of 1000 × 1400 from the top left corner.
- */
-export interface SheetRectangle {
-  /**
-   * How far the rectangle begins from the left edge of the sheet, in its units.
-   */
-  readonly left: number;
-  /**
-   * How far the rectangle begins from the top edge of the sheet, in its units.
-   */
-  readonly top: number;
-  /**
-   * The width of the rectangle, in units of the sheet.
-   */
-  readonly width: number;
-  /**
-   * The height of the rectangle, in units of the sheet.
-   */
-  readonly height: number;
-}
-
-/**
- * LessonID is the type of common.schema.json#/$defs/lesson_id.
- *
- * The local ID of a lesson.
- */
-export type LessonID = LocalID;
-
-/**
- * PicturePath is the type of common.schema.json#/$defs/picture_path.
- *
- * The path of a picture from the module's media/ folder: a media path whose extension is .png, .jpg
- * or .webp.
- */
-export type PicturePath = MediaPath;
-
-/**
- * MediaPath is the type of common.schema.json#/$defs/media_path.
- *
- * The path of a media file from the module's media/ folder: names in kebab-case that begin with a
- * letter, joined by /, and the extension of the file's format — .png, .jpg, .webp or .mp3. No name
- * is one that Windows reserves for a device. pictures/ladder.png.
- */
-export type MediaPath = string;
 
 // The types of shared-taxonomy.schema.json.
 

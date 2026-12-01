@@ -113,6 +113,8 @@ export function corpusOf(root, model) {
 
   // The numbers and widths of the workbook's page, the one value of page.schema.json.
   if (fs.existsSync(path.join(root, FORMAT, "page.yaml"))) add(`${FORMAT}/page.yaml`, "page", read(`${FORMAT}/page.yaml`));
+  // The closed list of areas, the one value of areas.schema.json.
+  if (fs.existsSync(path.join(root, FORMAT, "areas.yaml"))) add(`${FORMAT}/areas.yaml`, "areas", read(`${FORMAT}/areas.yaml`));
 
   for (const term of list(`${FORMAT}/examples`).map((entry) => entry.name)) {
     const dir = `${FORMAT}/examples/${term}/valid`;
