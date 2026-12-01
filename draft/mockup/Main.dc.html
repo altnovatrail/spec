@@ -3719,14 +3719,15 @@ const NO_TASKS = { word: 'Needs the tutor', why: 'Its tasks need the tutor, not 
   // Material Symbols' hourglass_empty, filled, as the chips draw theirs; and drawn by lines, as the map's nodes.
   fill: 'M8 20h8v-3q0-1.65-1.175-2.825T12 13t-2.825 1.175T8 17zm4-9q1.65 0 2.825-1.175T16 7V4H8v3q0 1.65 1.175 2.825T12 11M4 22v-2h2v-3q0-1.525.713-2.863T8.7 12q-1.275-.8-1.987-2.137T6 7V4H4V2h16v2h-2v3q0 1.525-.712 2.863T15.3 12q1.275.8 1.988 2.138T18 17v3h2v2z',
   line: 'M6.5 3.5h11M6.5 20.5h11M8 3.5v3a4 4 0 0 0 8 0v-3M8 20.5v-3a4 4 0 0 1 8 0v3' };
-// The module's map as the profile has it: a skill with no tasks its own state, and a locked skill whose every prerequisite of
-// the module is mastered, to review or with no tasks ready to start; an anchor skill counts as the demo's data have it.
+// The module's map as the profile has it: a skill with no tasks its own state, but a mastered one, which keeps its state and, as
+// the other, is chosen for no module's tasks; and a locked skill whose every prerequisite of the module is mastered, to review or
+// with no tasks ready to start; an anchor skill counts as the demo's data have it.
 const mapOf = (s, key) => {
   const M = MAPS[key], none = (NO_TUTOR[s.slice === 'later' ? s.learner : ''] || {})[key] || [];
   if (!M || !none.length) return M;
   const st = new Map(M.skills.map((k) => [k.id, none.includes(k.id) && k.st !== 'mastered' && k.st !== 'review' ? 'notasks' : k.st]));
   const counts = (id) => !st.has(id) || ['mastered', 'review', 'notasks'].includes(st.get(id));
-  return { ...M, skills: M.skills.map((k) => ({ ...k, st: st.get(k.id) === 'locked' && (k.from || []).every(counts) ? 'ready' : st.get(k.id) })) };
+  return { ...M, skills: M.skills.map((k) => ({ ...k, noTasks: none.includes(k.id), st: st.get(k.id) === 'locked' && (k.from || []).every(counts) ? 'ready' : st.get(k.id) })) };
 };
 const MAP_LOOK = { notasks: ['#F5F5F7', '#E5E5EA', '#6E6E73'], review: ['#FFF4E5', '#FFD8A8', '#B25000'], mastered: ['#EAF8EE', '#B7E4C3', '#1E7A35'], progress: ['#E8F1FE', '#B9D7FF', '#0058B8'], ready: ['#F3F8FF', '#D6E7FF', '#0058B8'], locked: ['#F5F5F7', '#E5E5EA', '#6E6E73'], rubric: ['#F7F0FC', '#E3CCF2', '#7A2EA8'] };
 // The gists are the summaries in English of the versions in force of legal/legal.yaml, word for word (R130; R148).
@@ -6129,9 +6130,9 @@ class Component extends DCLogic {
       chosen = { name: sel.name, word: word(sel.st), fg: (sel.anchor ? ANCHOR_LOOK[sel.st] : MAP_LOOK[sel.st])[2], bg: (sel.anchor ? ANCHOR_LOOK : MAP_LOOK)[sel.st][0], icon: NODE_ICON[sel.st], desc: sel.desc || '',
         hasDesc: !!sel.desc, headPad: PH ? '16px 0 0' : '2px 0 0', from, to, hasFrom: from.length > 0, hasTo: to.length > 0, toHead: sel.anchor ? 'NEEDED BY' : 'OPENS', fromHead: 'BUILDS ON',
         sub: sel.anchor ? 'A skill of ' + (sel.mod === 'not connected' ? 'a module not connected' : sel.mod) + (sel.st === 'unknown' ? ': not tried yet' : '') : '',
-        can: !sel.anchor && sel.st !== 'locked' && sel.st !== 'notasks' && sel.st !== 'rubric',
-        waits: sel.st === 'notasks' ? NO_TASKS.why : wait.length ? 'Opens once ' + wait.join(' and ') + (wait.length > 1 ? ' are' : ' is') + ' mastered' : '',
-        waitIcon: sel.st === 'notasks' ? NO_TASKS.line : ICONS.lock,
+        can: !sel.anchor && !sel.noTasks && sel.st !== 'locked' && sel.st !== 'rubric',
+        waits: sel.noTasks ? NO_TASKS.why : wait.length ? 'Opens once ' + wait.join(' and ') + (wait.length > 1 ? ' are' : ' is') + ' mastered' : '',
+        waitIcon: sel.noTasks ? NO_TASKS.line : ICONS.lock,
         close: () => this.setState({ mapSel: null }),
         // On the iPad a card docked at the bottom of the screen, as a place in a maps app: the map stays in sight above it.
         pos: PH ? 'position: fixed; max-height: 62%; overflow-y: auto; ' + SHEET : 'position: fixed; left: 37px; right: 37px; bottom: 20px; transform-origin: bottom center; ' + POP + '; padding: 18px 18px 16px; display: grid; grid-template-columns: 290px minmax(0, 1fr); gap: 0 28px' };
@@ -6713,10 +6714,10 @@ class Component extends DCLogic {
       const choose = (name) => this.setState({ tasksPick: null, skillOpen: false, taskSkill: { ...(this.state.taskSkill || {}), [m.name]: name } });
       const skills = MAPS[key] ? mapOf(s, key).skills : BOARD_MOD.skills.map((name) => ({ t: 0, name, st: 'ready' }));
       const tiers = MAPS[key] ? MAPS[key].tiers : ['Tier 1'];
-      const chip = (k) => ({ name: k.name, locked: k.st === 'locked' || k.st === 'notasks', on: String(k.name === own), pick: () => choose(k.name),
-        icon: k.st === 'notasks' ? NO_TASKS.fill : AI.locked,
-        aria: k.st === 'locked' ? k.name + ', locked until the skills it builds on' : k.st === 'notasks' ? k.name + ', ' + NO_TASKS.why : k.name });
-      const rec = ['review', 'progress', 'ready', 'rubric'].flatMap((st) => skills.filter((k) => k.st === st)).slice(0, 3);
+      const chip = (k) => ({ name: k.name, locked: k.st === 'locked' || !!k.noTasks, on: String(k.name === own), pick: () => choose(k.name),
+        icon: k.noTasks ? NO_TASKS.fill : AI.locked,
+        aria: k.noTasks ? k.name + ', ' + NO_TASKS.why : k.st === 'locked' ? k.name + ', locked until the skills it builds on' : k.name });
+      const rec = ['review', 'progress', 'ready', 'rubric'].flatMap((st) => skills.filter((k) => k.st === st && !k.noTasks)).slice(0, 3);
       const go = { open: m.sheet ? this.openBoard : () => this.openLesson(key), openAria: 'Continue the lesson ' + (L ? L.title : ''), mapAria: 'Skill map of ' + m.name,
         map: () => this.setState({ screen: 'map', mapMod: key, helpOpen: false, switchOpen: false, tasksPick: null }),
         hasLesson: !!L && !m.sheet, lesson: L ? L.title : '', lessonOff: true, lessonOffStr: 'true', lessonOn: false, lessonEyebrow: 'Lesson · Soon', lessonsAria: (L ? L.title : '') + ': every lesson of ' + m.name,
@@ -6730,7 +6731,7 @@ class Component extends DCLogic {
         reset: () => this.setState({ tasksPick: null, skillOpen: false, taskSkill: { ...(this.state.taskSkill || {}), [m.name]: '' } }),
         solve: m.sheet ? this.openBoard : key === OLY ? this.openModule : key === ESS ? this.openEssays : () => (this.openLesson(key), firstTask >= 0 && this.goSeg(firstTask)), solveAria: 'Solve the tasks of ' + m.name,
         rec: rec.map(chip), groups: tiers.map((name, t) => ({ name, chips: skills.filter((k) => k.t === t).map(chip),
-          note: skills.some((k) => k.t === t && k.st === 'notasks') ? NO_TASKS.why : '', noteIcon: NO_TASKS.fill })).filter((g) => g.chips.length) };
+          note: skills.some((k) => k.t === t && k.noTasks) ? NO_TASKS.why : '', noteIcon: NO_TASKS.fill })).filter((g) => g.chips.length) };
       const kindOn = s.kindMod === m.name;
       const look = { name: m.name, meta: m.meta, glyph: m.glyph, color: m.color, letter: m.name[0], tone: m.tone, sheet: !!m.sheet, picks: !m.sheet,
         explains: !m.mark, plainKind: !!m.mark, kindOn, kindStr: String(kindOn), kindPos: P.kind, tight: String(this.phone()), artStyle: '', course: false, evoOn: false, gradesOn: false,

@@ -206,6 +206,45 @@ test("a skill with no tasks for the profile: grey with why on its map and its ca
   }
 });
 
+test("a mastered skill with no tasks for the profile keeps its state, and is chosen neither by Practise on its card nor on the tile", async () => {
+  const flat = (el) => el.textContent.replace(/\s+/g, " ").trim();
+  const WHY = "Its tasks need the tutor, not open for this profile yet";
+  // The demo's data with Counting on, mastered, among Juniper's skills with no tasks.
+  const DATA = "const NO_TUTOR = { juniper: { 'Olympiad maths 1–6': ['b7'] } };";
+  const read = async (name) => {
+    const text = await readSource(name);
+    if (name !== "Main") return text;
+    assert.ok(text.includes(DATA), "the demo's skills with no tasks");
+    return text.replace(DATA, () => "const NO_TUTOR = { juniper: { 'Olympiad maths 1–6': ['b7', 'a1'] } };");
+  };
+  for (const device of ["ipad", "phone"]) {
+    const dom = page();
+    const doc = dom.window.document;
+    const app = new App(doc, read);
+    await app.mount(BOARDS[device], doc.getElementById("frame"));
+    app.settle();
+    const comp = app.find("Main")[0].comp;
+    reach(app, comp, "later-map-no-tasks");
+    const frame = doc.getElementById("frame");
+    const node = [...frame.querySelectorAll("button[aria-expanded]")].find((b) => (b.getAttribute("aria-label") || "").startsWith("Counting on, "));
+    assert.equal(node.getAttribute("aria-label"), "Counting on, Mastered", `${device}: it keeps its state`);
+    comp.renderVals().hs.map.nodes.find((n) => n.name === "Counting on").pick();
+    app.settle();
+    const dialog = frame.querySelector("[role='dialog'][aria-label='Counting on']");
+    assert.ok(flat(dialog).includes("Mastered") && flat(dialog).includes(WHY), `${device}: mastered, and why`);
+    assert.ok(![...dialog.querySelectorAll("button")].some((b) => flat(b) === "Practise"), `${device}: no Practise`);
+
+    comp.renderVals().hs.goHome();
+    app.settle();
+    comp.renderVals().mods[0].pickOpen();
+    app.settle();
+    const chip = [...frame.querySelectorAll("button.nt-pick-chip")].find((b) => b.textContent.trim() === "Counting on");
+    assert.ok(chip.disabled, `${device}: not to be chosen on the tile`);
+    assert.equal(chip.getAttribute("aria-label"), "Counting on, " + WHY, device);
+    assert.equal(frame.querySelectorAll(".nt-pick-why").length, 2, `${device}: why under each of the two tiers`);
+  }
+});
+
 test("an option tapped waits for its verdict in a ring: no card of reading, the others and Check taking no tap, till the verdict ends it", async () => {
   const { app, frame } = await drawState("module-task-option-checking", "ipad");
   const main = app.find("Main")[0].comp;
