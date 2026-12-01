@@ -587,6 +587,13 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
 .ph-topt.right{background:#248A3D;box-shadow:none;color:#FFFFFF;font-weight:600}
 .ph-topt.wrong{background:#FFF1E6;box-shadow:inset 0 0 0 1.5px #FF9500;color:#A04100;text-decoration:line-through}
 .ph-topt.off{opacity:.4;cursor:default}
+/* The option tapped while its answer is checked by the key: chosen, in a ring of the accent — canvas's 3 px wide and 3 px off its edge
+   at its 15 px letters, so .2em and .4em, inside the gap between the chips —, whose opacity goes 0 → 1 → 0 every 1.2 s, begun at its
+   peak so that a snapshot shows it, and stands whole and still under reduced motion. */
+.ph-topt.checking{position:relative;background:#0071E3;box-shadow:none;color:#FFFFFF;font-weight:600}
+.ph-topt.checking::after{content:"";position:absolute;inset:-.4em;box-sizing:border-box;border:.2em solid #0071E3;border-radius:999px;pointer-events:none}
+@keyframes phChecking{0%,100%{opacity:0}50%{opacity:1}}
+@media (prefers-reduced-motion: no-preference){.ph-topt.checking::after{animation:phChecking 1.2s ease-in-out -.6s infinite}}
 .ph-treveal{position:absolute;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:50%;background:#0071E3;color:#FFFFFF;cursor:pointer;pointer-events:auto}
 .ph-tstate{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:500;line-height:1.2;letter-spacing:-.02em;white-space:nowrap;color:#1D1D1F;pointer-events:none}
 .ph-tread{display:inline-flex;align-items:center;white-space:pre}.ph-frac{display:inline-flex;flex-direction:column;align-items:center;margin:0 .1em;line-height:1.1}.ph-num{padding:0 .12em .04em;border-bottom:.06em solid currentColor}.ph-it{font-style:italic}
@@ -878,7 +885,7 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
       <sc-if value="{{tr.busy}}" hint-placeholder-val="{{ false }}"><div class="ph-tscan"><i></i></div></sc-if>
       <div data-w="{{clip.w}}" data-layer="clip" onPointerDown="{{inkDown}}" onPointerMove="{{inkMove}}" onPointerUp="{{inkUp}}" onPointerCancel="{{inkUp}}" style="position: absolute; inset: 0; touch-action: none"></div>
       <sc-if value="{{tr.reveal}}" hint-placeholder-val="{{ false }}"><button class="ph-treveal" aria-label="Answer options" aria-expanded="false" onClick="{{tr.open}}" style="right: {{tr.btnIn}}px; bottom: {{tr.btnIn}}px; width: {{tr.btnS}}px; height: {{tr.btnS}}px"><svg width="{{tr.iconS}}" height="{{tr.iconS}}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"></path><circle cx="4.5" cy="6" r="1.2" fill="currentColor"></circle><circle cx="4.5" cy="12" r="1.2" fill="currentColor"></circle><circle cx="4.5" cy="18" r="1.2" fill="currentColor"></circle></svg></button></sc-if>
-      <sc-if value="{{tr.choice}}" hint-placeholder-val="{{ false }}"><div class="ph-topts" role="group" aria-label="Answer options" style="top: {{tr.optsY}}px; gap: {{tr.optsGap}}px; padding: {{tr.bandPad}}; font-size: {{tr.optsFs}}px"><sc-for list="{{tr.opts}}" as="o" hint-placeholder-count="0"><button class="ph-topt {{o.cls}}" aria-pressed="{{o.on}}" aria-disabled="{{o.shut}}" onClick="{{o.pick}}" style="height: {{tr.optsH}}px; padding: 0 {{tr.optsPx}}px"><sc-if value="{{o.right}}" hint-placeholder-val="{{ false }}"><svg width="{{tr.tickS}}" height="{{tr.tickS}}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></sc-if>{{o.s}}</button></sc-for></div></sc-if>
+      <sc-if value="{{tr.choice}}" hint-placeholder-val="{{ false }}"><div class="ph-topts" role="group" aria-label="Answer options" style="top: {{tr.optsY}}px; gap: {{tr.optsGap}}px; padding: {{tr.bandPad}}; font-size: {{tr.optsFs}}px"><sc-for list="{{tr.opts}}" as="o" hint-placeholder-count="0"><button class="ph-topt {{o.cls}}" aria-pressed="{{o.on}}" aria-disabled="{{o.shut}}" aria-busy="{{o.busy}}" onClick="{{o.pick}}" style="height: {{tr.optsH}}px; padding: 0 {{tr.optsPx}}px"><sc-if value="{{o.right}}" hint-placeholder-val="{{ false }}"><svg width="{{tr.tickS}}" height="{{tr.tickS}}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></sc-if>{{o.s}}</button></sc-for><span role="status" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap">{{tr.told}}</span></div></sc-if>
       <sc-for list="{{clipPaths}}" as="p" hint-placeholder-count="0">
         <svg width="{{clip.w}}" height="{{clip.h}}" style="position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none" aria-hidden="true"><path d="{{p.d}}" transform="{{p.tf}}" style="fill: none; stroke: {{p.color}}; stroke-width: {{p.w}}px; opacity: {{p.op}}; stroke-linecap: round; stroke-linejoin: round"></path></svg>
       </sc-for>
@@ -1793,7 +1800,7 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
       <button onClick="{{essayDone}}" aria-disabled="{{pDone.off}}" style="height: 44px; padding: 0 16px; border-radius: 22px; font-size: 14px; font-weight: 600; color: {{pDone.fg}}">Done</button>
     </sc-if>
     <div class="ph-rowsep" style="width: 1px; height: 24px; background: rgba(0,0,0,0.1); margin: 0 4px"></div>
-    <button onClick="{{check}}" style="height: 44px; padding: 0 22px; border-radius: 22px; background: {{pchk.bg}}; color: {{pchk.fg}}; font-size: 14px; font-weight: 600">Check</button>
+    <button onClick="{{check}}" aria-disabled="{{pchk.off}}" style="height: 44px; padding: 0 22px; border-radius: 22px; background: {{pchk.bg}}; color: {{pchk.fg}}; font-size: 14px; font-weight: 600">Check</button>
     <sc-if value="{{pover}}" hint-placeholder-val="{{ false }}">
       <button onClick="{{next}}" style="height: 44px; padding: 0 22px; border-radius: 22px; background: #0071E3; color: #FFFFFF; display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600">Next task</button>
     </sc-if>
@@ -3863,7 +3870,7 @@ class Component extends DCLogic {
     }
   }
   componentWillUnmount() {
-    this.timers.forEach((t) => clearTimeout(t)); clearTimeout(this.micT); try { window.speechSynthesis.cancel(); } catch (e) { /* none */ }
+    this.timers.forEach((t) => clearTimeout(t)); clearTimeout(this.micT); clearTimeout(this.optT); try { window.speechSynthesis.cancel(); } catch (e) { /* none */ }
     if (this.onWidth) globalThis.removeEventListener('resize', this.onWidth);
   }
   later(fn, ms) { this.timers.push(setTimeout(fn, ms)); }
@@ -4683,7 +4690,7 @@ class Component extends DCLogic {
   openBoard = () => this.openSheet('sheet');
   openModule = () => this.openSheet('module');
   openEssays = () => this.openSheet('essay');
-  openSheet = (captured) => this.setState({ screen: 'canvas', surface: 'paper', stage: 'solve', back: 'home', captured, frames: { [captured]: [] }, selected: this.pageTasks(captured).map((t) => t.id), current: 1, chosen: {}, skillOpen: false, grid: captured === 'essay' ? 'lines' : 'dots',
+  openSheet = (captured) => this.setState({ screen: 'canvas', surface: 'paper', stage: 'solve', back: 'home', captured, frames: { [captured]: [] }, selected: this.pageTasks(captured).map((t) => t.id), current: 1, chosen: {}, optWait: null, skillOpen: false, grid: captured === 'essay' ? 'lines' : 'dots',
     grownOpen: false, bellOpen: false, modsOpen: false, ptries: {}, status: {}, verdict: null, cardOpen: true, tasksOpen: false, more: false, chatOpen: false, helpOpen: false, switchOpen: false, pagesOpen: false,
     view: { z: 1, x: 0, y: 0 }, tSel: false, tMode: 'orig', tScale: 1, tOpaque: {}, clipPos: null });
   openLesson(name) {
@@ -5081,7 +5088,8 @@ class Component extends DCLogic {
   }
 
   // What a module's task adds to its tracing paper under the statement, in the page's units: its picture, and the options of its
-  // answer behind their button. An option judged, and every one once one is correct, takes no tap; once one is correct, the others fade.
+  // answer behind their button. An option judged, and every one once one is correct or while one is checked, takes no tap; once one
+  // is correct, the others fade.
   tracingMore(t, k, mod) {
     const s = this.state, y0 = 9 + Math.ceil((t.text || '').length / 40) * 18.2 + 2, r = (n) => Math.round(n * k * 10) / 10;
     const key = this.tkey(t.id), open = !!(s.optsOpen || {})[key], has = mod && !!t.options;
@@ -5091,13 +5099,13 @@ class Component extends DCLogic {
       Object.assign(out, { picX: r(8), picY: r(y0), picW: r(96), picH: r(30), picVb: '0 0 96 30', picLines: pic.lines, picDots: pic.dots, picLabel: pic.label });
     }
     if (has) {
-      const tried = (s.chosen || {})[key] || [], solved = tried.includes(t.key);
+      const tried = (s.chosen || {})[key] || [], solved = tried.includes(t.key), wait = this.optWaitOn(key);
       Object.assign(out, { optsY: r(y0 + (t.pic ? 34 : 2)), optsGap: r(5.4), bandPad: r(9.5) + 'px ' + r(9.5) + 'px ' + r(10.9) + 'px', optsFs: r(10.2), optsH: r(27.2), optsPx: r(10.9), btnS: r(24.5), btnIn: r(8.2), iconS: r(13.6), tickS: r(11),
-        open: () => this.setState({ optsOpen: { ...(this.state.optsOpen || {}), [key]: true } }),
+        open: () => this.setState({ optsOpen: { ...(this.state.optsOpen || {}), [key]: true } }), told: wait ? 'Checking your answer…' : '',
         opts: t.options.map((o) => {
-          const was = tried.includes(o), shut = was || solved;
-          return { s: o, cls: (was ? (o === t.key ? 'right' : 'wrong') : '') + (solved && o !== t.key ? ' off' : ''), right: was && o === t.key, on: String(was), shut: String(shut),
-            pick: () => { if (!shut) this.tapOption(t, key, o); } };
+          const was = tried.includes(o), shut = was || solved, now = !!wait && wait.o === o;
+          return { s: o, cls: now ? 'checking' : (was ? (o === t.key ? 'right' : 'wrong') : '') + (solved && o !== t.key ? ' off' : ''), right: was && o === t.key, on: String(was || now), shut: String(shut), busy: String(now),
+            pick: () => { if (!shut && !this.optWaitOn(key)) this.tapOption(t, key, o); } };
         }) });
     }
     return out;
@@ -5495,6 +5503,7 @@ class Component extends DCLogic {
   // and the second "Correct". A circled option is read like handwriting, from the crop with the strokes on it (R68).
   check = () => {
     const s = this.state, t = this.task(), k = this.tkey(t.id), ol = s.captured === 'olympiad' && !t.manual;
+    if (this.optWaitOn(k)) return;
     if (this.isAdaptive(s) && t.bound) return this.checkChoice(t, k);
     if (this.isEssay(s)) return this.checkEssay(t, k);
     if (!this.hasInk(t)) {
@@ -5556,9 +5565,21 @@ class Component extends DCLogic {
     return this.settle(v, '', null, v.line, k);
   }
 
-  // An option tapped on the tracing paper is the answer, at once: the program checks it by the key — no model reads it.
+  // The option of the task k tapped and checked now, if one is.
+  optWaitOn(k) { const w = this.state.optWait; return w && w.k === k ? w : null; }
+
+  // An option tapped on the tracing paper is the answer: the program checks it by the key — no model reads it, so no card of
+  // reading while it goes. The option stands chosen in its ring, the others take no tap and Check none, till the verdict ends it.
   tapOption(t, k, got) {
-    this.setState({ chosen: { ...(this.state.chosen || {}), [k]: ((this.state.chosen || {})[k] || []).concat(got) }, ptries: { ...this.state.ptries, [k]: (this.state.ptries[k] || 0) + 1 } });
+    this.setState({ optWait: { k, o: got }, verdict: null });
+    // A timer of its own: Stop of a question the tutor is asked clears this.timers, not the check of an answer.
+    clearTimeout(this.optT);
+    this.optT = setTimeout(() => this.optionChecked(t, k, got), 900);
+  }
+  optionChecked(t, k, got) {
+    const w = this.optWaitOn(k);
+    if (!w || w.o !== got) return;
+    this.setState({ optWait: null, chosen: { ...(this.state.chosen || {}), [k]: ((this.state.chosen || {})[k] || []).concat(got) }, ptries: { ...this.state.ptries, [k]: (this.state.ptries[k] || 0) + 1 } });
     const brief = 'You chose ' + got;
     if (got === t.key) {
       this.settle({ kind: 'ok', title: 'Correct', line: brief }, brief, { status: { ...this.state.status, [k]: 'done' } }, null, k);
@@ -6460,7 +6481,7 @@ class Component extends DCLogic {
       clipVerdicts: vmOn ? vm.marks.map(({ r, ok }, i) => ({ x: Math.round((r.x + r.w - 44 - t.x) * cf), y: Math.round((r.y + 22 - t.y) * cf),
         d: ok ? 'M7 12.5l3.5 3.5L17 8.5' : 'M8 8l8 8M16 8l-8 8', color: ok ? '#15803D' : '#B45309', label: 'Task ' + (i + 1) + ': ' + (ok ? 'correct' : 'not yet') })) : [],
       pbar: isSolve, pover: pOver, pHint: !pOver, essayDone: isSolve ? this.sheetDone : les.essayDone,
-      pDone: { on: isSolve && this.isEssay(s) && !pOver, off: String(!s.ptries[this.tkey(t.id)]), fg: s.ptries[this.tkey(t.id)] ? '#0071E3' : '#6E6E73' }, pchk: pOver ? { bg: 'transparent', fg: '#1D1D1F' } : { bg: '#0071E3', fg: '#FFFFFF' },
+      pDone: { on: isSolve && this.isEssay(s) && !pOver, off: String(!s.ptries[this.tkey(t.id)]), fg: s.ptries[this.tkey(t.id)] ? '#0071E3' : '#6E6E73' }, pchk: pOver ? { bg: 'transparent', fg: '#1D1D1F', off: 'false' } : this.optWaitOn(this.tkey(t.id)) ? { bg: 'rgba(118,118,128,0.16)', fg: '#6E6E73', off: 'true' } : { bg: '#0071E3', fg: '#FFFFFF', off: 'false' },
       viewTf: 'translate(' + (-s.view.x * s.view.z) + 'px, ' + (-s.view.y * s.view.z) + 'px) scale(' + s.view.z + ')',
       viewTr: s.panning ? 'none' : 'transform 0.25s cubic-bezier(.2,.8,.2,1)', wheel: this.wheel,
       vw: { inOff: s.view.z >= 2, inOp: s.view.z >= 2 ? 0.35 : 1, outOff: s.view.z <= 0.5, outOp: s.view.z <= 0.5 ? 0.35 : 1 },

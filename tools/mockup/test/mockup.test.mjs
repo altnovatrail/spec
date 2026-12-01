@@ -172,6 +172,58 @@ test("N of M mastered counts the skills time to review too, and the course's pag
   for (const fact of ["Authors", "License"]) assert.ok(!about.includes(fact), `no ${fact}: a course has none`);
 });
 
+test("an option tapped waits for its verdict in a ring: no card of reading, the others and Check taking no tap, till the verdict ends it", async () => {
+  const { app, frame } = await drawState("module-task-option-checking", "ipad");
+  const main = app.find("Main")[0].comp;
+  const chips = () => [...frame.querySelectorAll(".ph-topt")];
+  const [chosen, ...others] = chips();
+  assert.equal(chosen.textContent, "12");
+  assert.ok(chosen.classList.contains("checking"), "chosen, in its ring");
+  assert.equal(chosen.getAttribute("aria-busy"), "true");
+  assert.equal(chosen.getAttribute("aria-pressed"), "true");
+  for (const o of others) {
+    assert.ok(!o.classList.contains("checking") && !o.classList.contains("off"), `${o.textContent}: as it was, not greyed`);
+    assert.equal(o.getAttribute("aria-busy"), "false");
+  }
+  assert.equal(frame.querySelector(".ph-topts [role=status]").textContent, "Checking your answer…");
+  assert.equal(main.state.verdict, null, "no card, of reading or of a verdict");
+  const check = [...frame.querySelectorAll("button")].find((b) => b.textContent === "Check");
+  assert.equal(check.getAttribute("aria-disabled"), "true", "Check grey");
+  main.renderVals().tr.opts[2].pick();
+  main.renderVals().check();
+  app.flush();
+  assert.equal(main.state.optWait.o, "12", "another option takes no tap meanwhile");
+  assert.equal(main.state.verdict, null, "nor Check");
+  app.settle();
+  assert.equal(main.state.verdict.title, "Not yet");
+  assert.equal(main.state.optWait, null);
+  assert.ok(chips()[0].classList.contains("wrong") && !chips()[0].classList.contains("checking"), "the verdict ends the ring");
+  assert.equal(frame.querySelector(".ph-topts [role=status]").textContent, "");
+  const [key] = Object.keys(main.state.chosen);
+  assert.deepEqual(main.state.chosen[key], ["12"], "the option tapped meanwhile was not taken");
+  // Stop of a question to the tutor sent before the tap leaves the check of the answer going.
+  main.setState({ chatOpen: true, draft: "Why?" });
+  main.renderVals().send();
+  main.renderVals().tr.opts[2].pick();
+  main.renderVals().stop();
+  assert.equal(main.state.stopped, true, "Stop called the question off");
+  app.settle();
+  assert.equal(main.state.verdict.title, "Correct", "the check outlives Stop");
+  assert.deepEqual(main.state.chosen[key], ["12", "10"]);
+  // A verdict of a tap that is no longer waited for lands on nothing: the task left and opened anew.
+  main.setState({ optWait: { k: key, o: "13" } });
+  main.optionChecked({ key: "10", traps: {} }, key, "11");
+  assert.deepEqual(main.state.optWait, { k: key, o: "13" });
+  assert.deepEqual(main.state.chosen[key], ["12", "10"]);
+});
+
+test("the ring of an option checked pulses its opacity 0 → 1 → 0 in 1.2 s, begun at its peak, and only to whom motion is no harm", async () => {
+  const helmet = (await readSource("Main")).replace(/\s+/g, " ");
+  assert.match(helmet, /@keyframes phChecking\{0%,100%\{opacity:0\}50%\{opacity:1\}\}/);
+  assert.match(helmet, /@media \(prefers-reduced-motion: no-preference\)\{\.ph-topt\.checking::after\{animation:phChecking 1\.2s ease-in-out -\.6s infinite\}\}/);
+  assert.match(helmet, /\.ph-topt\.checking::after\{[^}]*inset:-\.4em;[^}]*border:\.2em solid #0071E3/, "3 px wide and 3 px off the edge at canvas's 15 px letters");
+});
+
 test("a source without its parts is an error that names it", () => {
   assert.throws(() => parseSource("<p></p>", "X"), /X: no <x-dc>/);
   assert.throws(() => parseSource("<x-dc></x-dc>", "X"), /X: no <script/);
