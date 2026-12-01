@@ -185,7 +185,7 @@ A table of its own (the author's word, 2026-11-30): the cognitive-map session ru
 |---|---|---|---|---|---|
 | [x] | T454 | Области: закрытый список со словами и запасной областью предмета; словарь когнитивной карты | Claude, проверяю я | — | — |
 | [x] | T455 | Формат 0.6: `area` навыка, `reading-list.yaml`, правила, примеры, векторы, типы | Claude, проверяю я | да | T454 |
-| [ ] | T456 | `module-kit` читает формат 0.6 | Claude | — | T455 |
+| [x] | T456 | `module-kit` читает формат 0.6 | Claude | — | T455 |
 | [ ] | T457 | `tutor`: файл открытых задач формата 0.6 | Claude | — | T455 |
 | [ ] | T458 | `sim`: чтение пакетов формата 0.6 | Claude | — | T455 |
 | [ ] | T459 | `canvas`: формат 0.6 — элемент и генератор образцов | Claude | — | T456 |
@@ -193,13 +193,6 @@ A table of its own (the author's word, 2026-11-30): the cognitive-map session ru
 | [ ] | T461 | `modules`: книги `olympiad-math`, `olympiad-tasks-1`, `english-essays` | Claude, проверяю я | — | T460 |
 | [ ] | T462 | `api`: `module-kit` и пакеты формата 0.6 | Claude | — | T456, T460 |
 | [ ] | T463 | Выпуск E31: `xrepo gate`, `xrepo ship`, копии `tasks/` в `canvas`, закрытие эпика | я + Claude | — | T458, T459, T461, T462 |
-
-#### T456. `module-kit` читает формат 0.6
-
-- **Цель:** `module-kit` проверяет и собирает модули 0.6 — область навыка с запасной по предмету, список книг в пакете и его правила, — и все векторы `spec` 0.6 проходят.
-- **Сделать:** `xrepo up e31 module-kit`; копии схем `internal/schema/schemas/` = `spec` клона (`TestSchemasAreSpecs`); `FormatVersion` → 0.6; область навыка — функция, отдающая область с запасной; `reading-list.yaml` — чтение, правила T455, место в пакете; CLI; тесты; документы `module-kit`; пин `spec` — при выпуске.
-- **Как проверить:** `xrepo test module-kit` (`just ci-test`, `ci-lint`); векторы `spec` без пропусков; тест, что без правки падает (модуль 0.6 с `area` и книгами прочитан).
-- **Разделы:** `format/README.md` клона `spec` — 0.6; `module-kit/docs/architecture.md`; E28, T382.
 
 #### T457. `tutor`: файл открытых задач формата 0.6
 
