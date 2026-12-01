@@ -4,7 +4,8 @@
 //
 // screen is a state of states.mjs, and device is ipad — 1194 × 834 in landscape, the board
 // Main.dc.html —, phone — 390 × 844 in portrait, the board Phone.dc.html — or, for the sign-in's
-// steps alone, desktop — a computer of 1920 × 1080, the board Desktop.dc.html. The page draws
+// steps and the cognitive map alone, desktop — a computer's window, the board Desktop.dc.html: the
+// sign-in at 1920 × 1080, the map at the window's own size, the phone's layout below 600. The page draws
 // the board, brings it to the state, runs its pending timers, and then sets data-ready on <html>:
 // "true", or "error" with the reason in the page. From there it is the mockup in Play, with its
 // timers live — but for a state that shows what a timer would end, such as the work being read: its
@@ -41,7 +42,7 @@ export async function start(win, { fetchFn = win.fetch.bind(win), base = import.
     if (!Object.hasOwn(BOARDS, device)) throw new Error(`no device ${device}: ipad, phone or desktop`);
     const state = STATES.find((s) => s.name === screen);
     if (!state) throw new Error(`no state ${screen}: open the page without ?screen= for the list`);
-    if (!devicesOf(state).includes(device)) throw new Error(`no ${device} for ${screen}: a computer draws the sign-in's steps alone`);
+    if (!devicesOf(state).includes(device)) throw new Error(`no ${device} for ${screen}: a computer draws the sign-in's steps and the cognitive map alone`);
     doc.title = `${state.title} · ${device}`;
     const app = new App(doc, sourceLoader(fetchFn, base), { live: true });
     await app.mount(BOARDS[device], frame);

@@ -57,16 +57,16 @@ test("every state of the README is a state of states.mjs, and the other way roun
   assert.deepEqual(readmeStates(), STATES.map((s) => s.name));
 });
 
-test("the lines of Main.dc.html the README cites open the parts it names", () => {
+test("the lines of the sources the README cites open the parts it names", () => {
   const text = fs.readFileSync(README, "utf8");
-  const lines = fs.readFileSync(path.join(SOURCES, "Main.dc.html"), "utf8").split("\n");
-  const cited = [...text.matchAll(/`Main\.dc\.html:(\d+)` — ([^|\n]+?) \|/g)];
-  assert.ok(cited.length > 10, "the README cites the parts of the template by line");
-  for (const [, n, words] of cited) {
-    const line = lines[Number(n) - 1] || "";
-    assert.match(line, /<!-- =+ /, `line ${n} opens a part of the template`);
+  const cited = [...text.matchAll(/`([A-Z][A-Za-z0-9]*)\.dc\.html:(\d+)` — ([^|\n]+?) \|/g)];
+  assert.ok(cited.filter((m) => m[1] === "Main").length > 10, "the README cites the parts of Main.dc.html by line");
+  assert.ok(cited.some((m) => m[1] === "CognitiveMap"), "and those of CognitiveMap.dc.html");
+  for (const [, file, n, words] of cited) {
+    const line = fs.readFileSync(path.join(SOURCES, `${file}.dc.html`), "utf8").split("\n")[Number(n) - 1] || "";
+    assert.match(line, /<!-- =+ /, `${file}:${n} opens a part of the template`);
     const head = line.replace(/^\s*<!-- =+ /, "").replace(/ =+ -->\s*$/, "");
-    assert.ok(head.startsWith(words.trim()), `line ${n} opens «${words.trim()}»: ${head}`);
+    assert.ok(head.startsWith(words.trim()), `${file}:${n} opens «${words.trim()}»: ${head}`);
   }
 });
 
@@ -74,11 +74,18 @@ for (const device of Object.keys(BOARDS)) {
   test(`every state draws on the ${device}: what it shows, and nothing left of the template`, async (t) => {
     for (const state of STATES.filter((s) => devicesOf(s).includes(device))) {
       await t.test(state.name, async () => {
-        const { app, frame } = await drawState(state.name, device);
-        assert.deepEqual([...app.missing], [], "every {{…}} has its value");
-        assert.ok(!frame.innerHTML.includes("{{"), "no {{ is left in the drawing");
-        assert.ok(frame.textContent.replace(/\s+/g, " ").includes(state.shows), `it shows «${state.shows}»`);
-        if (state.slice === "later") assert.equal(app.find("Main")[0].comp.state.slice, "later");
+        const { doc, app, frame } = await drawState(state.name, device);
+        // Each state is a window of its own, closed once read: jsdom lets a closed window go only on a turn of the event loop,
+        // which the steps, all microtasks, never give, so that without the turn the states of the three devices outgrow the heap.
+        try {
+          assert.deepEqual([...app.missing], [], "every {{…}} has its value");
+          assert.ok(!frame.innerHTML.includes("{{"), "no {{ is left in the drawing");
+          assert.ok(frame.textContent.replace(/\s+/g, " ").includes(state.shows), `it shows «${state.shows}»`);
+          if (state.slice === "later") assert.equal(app.find("Main")[0].comp.state.slice, "later");
+        } finally {
+          doc.defaultView.close();
+          await new Promise((resolve) => setImmediate(resolve));
+        }
       });
     }
   });
@@ -163,6 +170,181 @@ test("N of M mastered counts the skills time to review too, and the course's pag
   const about = flat(course.frame.querySelector("section[aria-label='Information']"));
   for (const fact of ["Course", "Version", "Grades", "Explanation language"]) assert.ok(about.includes(fact), fact);
   for (const fact of ["Authors", "License"]) assert.ok(!about.includes(fact), `no ${fact}: a course has none`);
+});
+
+test("a skill with no tasks for the profile: grey with why on its map and its card, shut on the tile, and the skills after it open; the adult's map as before", async () => {
+  const flat = (el) => el.textContent.replace(/\s+/g, " ").trim();
+  const WHY = "Its tasks need the tutor, not open for this profile yet";
+  for (const device of ["ipad", "phone"]) {
+    const node = (d, name) => [...d.frame.querySelectorAll("button[aria-expanded]")].find((b) => (b.getAttribute("aria-label") || "").startsWith(name + ", "));
+    const adult = await drawState("map", device);
+    assert.equal(node(adult, "Enumeration").getAttribute("aria-label"), "Enumeration, In progress", device);
+    assert.equal(node(adult, "Pigeonhole principle").getAttribute("aria-label"), "Pigeonhole principle, Locked", device);
+    assert.ok(!flat(adult.frame).includes(WHY), `${device}: no line why on the adult's map`);
+
+    const child = await drawState("later-map-no-tasks", device);
+    assert.equal(node(child, "Enumeration").getAttribute("aria-label"), "Enumeration, Needs the tutor", device);
+    for (const after of ["Pigeonhole principle", "Knights and liars", "Grid figures"]) assert.equal(node(child, after).getAttribute("aria-label"), after + ", Ready to start", `${device}: ${after}`);
+    assert.equal(node(child, "Weighing and pouring").getAttribute("aria-label"), "Weighing and pouring, Locked", `${device}: Pigeonhole principle is not mastered`);
+    const pills = [...child.frame.querySelectorAll("[role='listitem']")].map(flat);
+    assert.ok(pills.includes("Needs the tutor1"), `${device}: the legend's pill and its count: ${pills}`);
+    assert.equal(child.frame.querySelector("[role='listitem'] i[data-state='no-tasks']") !== null, true, `${device}: its square`);
+    assert.equal(flat(child.frame.querySelector(".nt-map-why")), WHY, `${device}: the legend's line why`);
+
+    const card = await drawState("later-map-no-tasks-skill", device);
+    const dialog = card.frame.querySelector("[role='dialog'][aria-label='Enumeration']");
+    assert.ok(flat(dialog).includes("Needs the tutor") && flat(dialog).includes(WHY), `${device}: the card's state and why`);
+    assert.ok(![...dialog.querySelectorAll("button")].some((b) => flat(b) === "Practise"), `${device}: no Practise`);
+    assert.ok(!flat(dialog).includes("Opens once"), `${device}: it waits for nothing`);
+
+    const tile = await drawState("later-tasks-no-tasks", device);
+    const chip = [...tile.frame.querySelectorAll("button.nt-pick-chip")].find((b) => b.textContent.trim() === "Enumeration");
+    assert.ok(chip.disabled, `${device}: not to be chosen`);
+    assert.equal(chip.getAttribute("aria-label"), "Enumeration, " + WHY, device);
+    assert.equal(tile.frame.querySelectorAll(".nt-pick-why").length, 1, `${device}: why under its tier alone`);
+    assert.ok(!([...tile.frame.querySelectorAll("button.nt-pick-chip")].find((b) => b.textContent.trim() === "Pigeonhole principle").disabled), `${device}: the skill after it to choose`);
+  }
+});
+
+test("a mastered skill with no tasks for the profile keeps its state, and is chosen neither by Practise on its card nor on the tile", async () => {
+  const flat = (el) => el.textContent.replace(/\s+/g, " ").trim();
+  const WHY = "Its tasks need the tutor, not open for this profile yet";
+  // The demo's data with Counting on, mastered, among Juniper's skills with no tasks.
+  const DATA = "const NO_TUTOR = { juniper: { 'Olympiad maths 1–6': ['b7'] } };";
+  const read = async (name) => {
+    const text = await readSource(name);
+    if (name !== "Main") return text;
+    assert.ok(text.includes(DATA), "the demo's skills with no tasks");
+    return text.replace(DATA, () => "const NO_TUTOR = { juniper: { 'Olympiad maths 1–6': ['b7', 'a1'] } };");
+  };
+  for (const device of ["ipad", "phone"]) {
+    const dom = page();
+    const doc = dom.window.document;
+    const app = new App(doc, read);
+    await app.mount(BOARDS[device], doc.getElementById("frame"));
+    app.settle();
+    const comp = app.find("Main")[0].comp;
+    reach(app, comp, "later-map-no-tasks");
+    const frame = doc.getElementById("frame");
+    const node = [...frame.querySelectorAll("button[aria-expanded]")].find((b) => (b.getAttribute("aria-label") || "").startsWith("Counting on, "));
+    assert.equal(node.getAttribute("aria-label"), "Counting on, Mastered", `${device}: it keeps its state`);
+    comp.renderVals().hs.map.nodes.find((n) => n.name === "Counting on").pick();
+    app.settle();
+    const dialog = frame.querySelector("[role='dialog'][aria-label='Counting on']");
+    assert.ok(flat(dialog).includes("Mastered") && flat(dialog).includes(WHY), `${device}: mastered, and why`);
+    assert.ok(![...dialog.querySelectorAll("button")].some((b) => flat(b) === "Practise"), `${device}: no Practise`);
+
+    comp.renderVals().hs.goHome();
+    app.settle();
+    comp.renderVals().mods[0].pickOpen();
+    app.settle();
+    const chip = [...frame.querySelectorAll("button.nt-pick-chip")].find((b) => b.textContent.trim() === "Counting on");
+    assert.ok(chip.disabled, `${device}: not to be chosen on the tile`);
+    assert.equal(chip.getAttribute("aria-label"), "Counting on, " + WHY, device);
+    assert.equal(frame.querySelectorAll(".nt-pick-why").length, 2, `${device}: why under each of the two tiers`);
+  }
+});
+
+test("an option tapped waits for its verdict in a ring: no card of reading, the others and Check taking no tap, till the verdict ends it", async () => {
+  const { app, frame } = await drawState("module-task-option-checking", "ipad");
+  const main = app.find("Main")[0].comp;
+  const chips = () => [...frame.querySelectorAll(".ph-topt")];
+  const [chosen, ...others] = chips();
+  assert.equal(chosen.textContent, "12");
+  assert.ok(chosen.classList.contains("checking"), "chosen, in its ring");
+  assert.equal(chosen.getAttribute("aria-busy"), "true");
+  assert.equal(chosen.getAttribute("aria-pressed"), "true");
+  for (const o of others) {
+    assert.ok(!o.classList.contains("checking") && !o.classList.contains("off"), `${o.textContent}: as it was, not greyed`);
+    assert.equal(o.getAttribute("aria-busy"), "false");
+  }
+  assert.equal(frame.querySelector(".ph-topts [role=status]").textContent, "Checking your answer…");
+  assert.equal(main.state.verdict, null, "no card, of reading or of a verdict");
+  const check = [...frame.querySelectorAll("button")].find((b) => b.textContent === "Check");
+  assert.equal(check.getAttribute("aria-disabled"), "true", "Check grey");
+  main.renderVals().tr.opts[2].pick();
+  main.renderVals().check();
+  app.flush();
+  assert.equal(main.state.optWait.o, "12", "another option takes no tap meanwhile");
+  assert.equal(main.state.verdict, null, "nor Check");
+  app.settle();
+  assert.equal(main.state.verdict.title, "Not yet");
+  assert.equal(main.state.optWait, null);
+  assert.ok(chips()[0].classList.contains("wrong") && !chips()[0].classList.contains("checking"), "the verdict ends the ring");
+  assert.equal(frame.querySelector(".ph-topts [role=status]").textContent, "");
+  const [key] = Object.keys(main.state.chosen);
+  assert.deepEqual(main.state.chosen[key], ["12"], "the option tapped meanwhile was not taken");
+  // Stop of a question to the tutor sent before the tap leaves the check of the answer going.
+  main.setState({ chatOpen: true, draft: "Why?" });
+  main.renderVals().send();
+  main.renderVals().tr.opts[2].pick();
+  main.renderVals().stop();
+  assert.equal(main.state.stopped, true, "Stop called the question off");
+  app.settle();
+  assert.equal(main.state.verdict.title, "Correct", "the check outlives Stop");
+  assert.deepEqual(main.state.chosen[key], ["12", "10"]);
+  // A verdict of a tap that is no longer waited for lands on nothing: the task left and opened anew.
+  main.setState({ optWait: { k: key, o: "13" } });
+  main.optionChecked({ key: "10", traps: {} }, key, "11");
+  assert.deepEqual(main.state.optWait, { k: key, o: "13" });
+  assert.deepEqual(main.state.chosen[key], ["12", "10"]);
+});
+
+test("a module's task on the phone reads at 16 px: its paper across the screen beside the tool bar, its chips as large, clear of the card and the row", async () => {
+  const px = (v) => Number.parseFloat(v);
+  // The phone's screen, and the room the verdict's card takes there at its tallest, an estimate: jsdom lays nothing out. The card
+  // is its title, three lines of the tutor's words and a row of buttons under them, 16 px of gap above it.
+  const W = 390, VH = 844, CARD = 180;
+  const states = ["module-task", "module-task-options", "module-task-option-checking", "module-task-option-wrong", "module-task-option-correct"];
+  for (const name of [...states, "module-choice-wrong", "module-choice-correct", "module-long"]) {
+    const { app, frame } = await drawState(name, "phone");
+    const v = app.find("Main")[0].comp.renderVals();
+    assert.deepEqual([v.clip.left, v.clip.left + v.clip.w], [84, W - 16], `${name}: the paper 16 px off the tool bar, which ends at 68, and off the edge`);
+    const prose = frame.querySelector(".ph-tprose");
+    assert.equal(prose.style.fontSize, "16px", `${name}: the statement's letters`);
+    const [, side] = prose.style.padding.split(" ").map(px);
+    const ems = (v.clip.w - 2 * side) / 16;
+    assert.ok(ems > 15.5 && ems < 17, `${name}: a column of 16 em, about 30 characters at half an em each, ${ems} em`);
+    const pic = frame.querySelector(".ph-tpic");
+    if (pic) assert.equal(Math.round(px(pic.getAttribute("width"))), Math.round(96 * 16 / 13), `${name}: the picture as the letters grew`);
+    if (v.tr.reveal) assert.ok(v.tr.btnS >= 32, `${name}: the options' button 32 px at least`);
+    if (v.tr.choice) {
+      assert.equal(frame.querySelector(".ph-topts").style.fontSize, "16px", `${name}: the chips' letters as the statement's`);
+      for (const chip of frame.querySelectorAll(".ph-topt")) assert.equal(chip.style.height, "44px", `${name}: ${chip.textContent} 44 high`);
+    }
+    if (v.vShow) assert.ok(v.tr.y + v.tr.h <= VH - v.vB - CARD, `${name}: the paper ends above the card, ${v.tr.y + v.tr.h}`);
+  }
+  // The options' button in the statement's proportion, as on the iPad, whose sizes stay.
+  const ipad = (await drawState("module-task", "ipad")).app.find("Main")[0].comp.renderVals().tr;
+  const phone = (await drawState("module-task", "phone")).app.find("Main")[0].comp.renderVals().tr;
+  assert.deepEqual([ipad.pfs, ipad.btnS, ipad.w], [20.8, 39.2, 435]);
+  assert.ok(Math.abs(phone.btnS / phone.optsFs - ipad.btnS / ipad.optsFs) < 0.05, "the button to the chips' letters");
+  const open = (await drawState("module-task-options", "ipad")).app.find("Main")[0].comp.renderVals().tr;
+  assert.deepEqual([open.optsFs, open.optsH, open.h], [16.3, 43.5, 218]);
+});
+
+test("an essay and a task of the check board on the phone read at 16 px too, on the paper of a module's task; the iPad's stay", async () => {
+  const W = 390;
+  const lines = (text) => { let n = 1, x = 0; for (const w of text.split(/\s+/)) { if (x && x + 1 + w.length > 30) { n++; x = w.length; } else x += (x ? 1 : 0) + w.length; } return n; };
+  for (const name of ["board", "board-long", "essay-sheet", "essay-sheet-next"]) {
+    const { app, frame } = await drawState(name, "phone");
+    const v = app.find("Main")[0].comp.renderVals();
+    assert.deepEqual([v.clip.left, v.clip.left + v.clip.w], [84, W - 16], `${name}: the paper 16 px off the tool bar and off the edge`);
+    const prose = frame.querySelector(".ph-tprose");
+    assert.equal(prose.style.fontSize, "16px", `${name}: the statement's letters`);
+    assert.ok(v.clip.h >= lines(v.tr.proseText) * 16 * 1.4, `${name}: the paper holds the statement's lines`);
+  }
+  for (const [name, clip] of [["board", [435, 58]], ["board-long", [435, 117]], ["essay-sheet", [435, 174]]]) {
+    const v = (await drawState(name, "ipad")).app.find("Main")[0].comp.renderVals();
+    assert.deepEqual([v.clip.w, v.clip.h, v.clip.left, v.tr.pfs], [...clip, 366, 20.8], `${name}: the iPad's paper as it was`);
+  }
+});
+
+test("the ring of an option checked pulses its opacity 0 → 1 → 0 in 1.2 s, begun at its peak, and only to whom motion is no harm", async () => {
+  const helmet = (await readSource("Main")).replace(/\s+/g, " ");
+  assert.match(helmet, /@keyframes phChecking\{0%,100%\{opacity:0\}50%\{opacity:1\}\}/);
+  assert.match(helmet, /@media \(prefers-reduced-motion: no-preference\)\{\.ph-topt\.checking::after\{animation:phChecking 1\.2s ease-in-out -\.6s infinite\}\}/);
+  assert.match(helmet, /\.ph-topt\.checking::after\{[^}]*inset:-\.4em;[^}]*border:\.2em solid #0071E3/, "3 px wide and 3 px off the edge at canvas's 15 px letters");
 });
 
 test("a source without its parts is an error that names it", () => {
@@ -285,6 +467,783 @@ test("an import gets its props, is drawn again when they change, and is called b
   delete globalThis.__log;
 });
 
+test("a step reaches a component inside an import by the values of its renderVals", async () => {
+  const B = source(
+    `<b>{{label}}</b>`,
+    `class Component extends DCLogic {
+      state = { n: 0 };
+      renderVals() { return { label: this.props.page + this.state.n, bump: () => this.setState({ n: this.state.n + 1 }) }; }
+    }`,
+  );
+  const A = source(`<div><dc-import name="B" page="p"></dc-import><dc-import name="B" page="q"></dc-import></div>`, "class Component extends DCLogic { renderVals() { return {}; } }");
+  const { frame, app } = await mountOwn({ A, B });
+  assert.equal(app.vals("B").label, "p0", "the first instance");
+  app.vals("B").bump();
+  app.flush();
+  assert.deepEqual([...frame.querySelectorAll("b")].map((e) => e.textContent), ["p1", "q0"]);
+  assert.throws(() => app.vals("C"), /no C is drawn/);
+});
+
+test("the cognitive map: Main.dc.html opens it from its place, with the device; its shapes while it is read; a skill's pop-over and the legend hang on the iPad and are sheets on the phone", async () => {
+  const flat = (el) => el.textContent.replace(/\s+/g, " ");
+  for (const device of ["ipad", "phone"]) {
+    const cog = await drawState("cog", device);
+    const [map] = cog.app.find("CognitiveMap");
+    assert.equal(map.comp.props.device, device);
+    assert.equal(cog.frame.querySelector("nav.nt-nav [aria-current=page]").textContent.trim(), "Cognitive map");
+    assert.equal(cog.frame.querySelector(".cm").className, device === "phone" ? "cm cm-phone" : "cm cm-pad");
+    const areas = [...cog.frame.querySelectorAll(".cm-area")].map((a) => a.getAttribute("aria-label"));
+    assert.deepEqual(areas, ["Logic and reasoning", "Numbers and counting", "Space and shapes", "Language and speech", "Strategy", "Creativity"]);
+    assert.equal(cog.frame.querySelectorAll(".cm-cell").length, 66, "every skill a cell");
+    assert.match(flat(cog.frame.querySelector(".cm-goal")), /1 Logic and reasoning 5 of 13 2 Perspective 3 steps/);
+    assert.equal(/Next: Truth and lies · Goal 1 · Logic/.test(flat(cog.frame)), device === "phone", "the next task in the goal's card, on the phone alone");
+    assert.equal(cog.frame.querySelector(".cm-next") === null, device === "phone", "Next by the tabs, on the iPad alone");
+    const perspective = cog.frame.querySelector(".cm-cell[aria-label^='Perspective']");
+    assert.equal(perspective.getAttribute("aria-label"), "Perspective — Locked, goal 2");
+    assert.ok(perspective.querySelector(".cm-star"), "the goal's skill has its star");
+    assert.equal(cog.frame.querySelector(".cm-cell[aria-label^='Light and shade']").getAttribute("aria-label"), "Light and shade — Ready to start, on the path to the goal");
+    assert.ok(cog.frame.querySelector(".cm-cell[aria-label^='Times tables'] .cm-diamond"), "an anchor skill has its diamond");
+
+    const loading = await drawState("cog-loading", device);
+    const busy = loading.frame.querySelector("[aria-busy=true]");
+    assert.ok(busy.querySelector("[role=status]"), "a status says it is read");
+    assert.equal(loading.frame.querySelectorAll(".cm-area").length, 6, "the six areas' cards as shapes, where the map will stand");
+    assert.equal(loading.frame.querySelectorAll(".cm-area .cm-cell").length, 66, "as many cells as the map draws");
+    assert.equal(loading.frame.querySelectorAll(".cm-area button").length, 0, "no cell to tap");
+    assert.ok(!flat(loading.frame).includes("mastered"), "nothing of the data stands");
+
+    const skill = await drawState("cog-skill", device);
+    const pop = skill.frame.querySelector(".cm-pop[role=dialog]");
+    assert.equal(pop.getAttribute("aria-label"), "Endgame");
+    assert.equal(pop.closest(".cm-area").getAttribute("aria-label"), "Strategy", "it hangs in its area's card");
+    assert.equal(pop.className, device === "phone" ? "cm-pop" : "cm-pop cm-skpop cm-skpop-r cm-skpop-up", "over the other column, from the last row's bottom");
+    assert.deepEqual([...pop.querySelectorAll(".cm-step-n")].map((e) => e.textContent), ["Captures", "Two moves ahead", "Exchanges"]);
+    assert.ok(skill.frame.querySelector(".cm-cell[aria-label^='Endgame']").getAttribute("aria-expanded") === "true");
+    assert.ok(skill.frame.querySelector(".cm-scrim"));
+    skill.app.vals("CognitiveMap").s.path[0].pick();
+    skill.app.flush();
+    assert.equal(skill.frame.querySelector(".cm-pop[role=dialog]").getAttribute("aria-label"), "Captures", "a step opens its own skill");
+    skill.app.vals("CognitiveMap").closePop();
+    skill.app.flush();
+    assert.equal(skill.frame.querySelector(".cm-pop"), null);
+
+    const legend = await drawState("cog-legend", device);
+    const lpop = legend.frame.querySelector(".cm-legend");
+    assert.equal(lpop.closest(".cm-anchor").querySelector(".cm-q").getAttribute("aria-expanded"), "true");
+    assert.equal([...lpop.querySelectorAll(".cm-leg-row")].length, 11, "six states and marks, the marks of the goal, the anchor and the gap of a tier");
+    assert.match(lpop.textContent, /A gap — the next tier/, "the key's word");
+    assert.equal(!!lpop.querySelector(".cm-x"), device === "phone", "a sheet closes by its button, a pop-over by a tap outside");
+  }
+});
+
+test("the goal for the tutor: Next and the sheet's preview take the goal's items by turns, the sheet keeps its draft until Save, and ★ of a skill's pop-over adds a skill or, to a goal of three, opens the sheet", async () => {
+  const flat = (el) => el.textContent.replace(/\s+/g, " ").trim();
+  const whys = (rows) => rows.map((r) => r.why);
+  for (const device of ["ipad", "phone"]) {
+    const next = await drawState("cog-next", device);
+    const qpop = next.frame.querySelector(".cm-queue[role=dialog]");
+    assert.ok(qpop.closest(".cm-next-anchor"), "it hangs from Next's place");
+    assert.equal(next.frame.querySelector(device === "phone" ? ".cm-next-row" : ".cm-next").getAttribute("aria-expanded"), "true", "on the phone the goal's card opens it");
+    assert.deepEqual([...qpop.querySelectorAll(".cm-qi-n")].map((e) => e.textContent), ["Truth and lies", "Light and shade", "Euler circles", "Fractions", "Trying every case"]);
+    assert.deepEqual([...qpop.querySelectorAll(".cm-qi-why")].map((e) => e.textContent), ["Goal 1 · Logic", "★ Perspective · step 1 of 3", "Goal 1 · Logic", "★ Perspective · step 2 of 3", "Goal 1 · Logic"], "two items by turns, [1, 2]");
+    assert.match(flat(qpop), /By the goal: Logic, ★ Perspective/);
+    assert.match(flat(qpop), /Start: Truth and lies/);
+    assert.equal(!!qpop.querySelector(".cm-x"), device === "phone", "a sheet on the phone, closed by its button");
+    next.app.vals("CognitiveMap").queue[1].pick();
+    next.app.flush();
+    assert.equal(next.frame.querySelector(".cm-queue"), null, "a step closes Next");
+    assert.equal(next.frame.querySelector(".cm-pop[role=dialog]").getAttribute("aria-label"), "Light and shade", "and opens its skill's pop-over");
+
+    const sheet = await drawState("cog-goal-sheet", device);
+    const map = () => sheet.app.vals("CognitiveMap");
+    const dlg = () => sheet.frame.querySelector(".cm-sheet[role=dialog]");
+    const tap = (fn) => (fn(), sheet.app.flush());
+    assert.equal(dlg().getAttribute("aria-modal"), "true");
+    assert.equal(sheet.frame.querySelector(".cm-change").getAttribute("aria-expanded"), "true");
+    assert.match(flat(dlg()), /In the goal · 2 of 3/);
+    assert.deepEqual([...dlg().querySelectorAll(".cm-item-n")].map((e) => e.textContent), ["Logic and reasoning", "Perspective"]);
+    assert.ok(dlg().querySelector("button[aria-label='Move “Logic and reasoning” up']").disabled, "the first goes no higher");
+    assert.deepEqual([...dlg().querySelectorAll(".cm-tgl[aria-pressed=true]")].map((e) => e.getAttribute("aria-label")), ["Logic and reasoning, goal 1, 5 of 13 mastered"]);
+    assert.deepEqual(map().results.map((r) => r.n), ["Endgame", "Divisors", "Past tense"], "suggestions a few steps from what is mastered");
+    const up = map().draftRows[1].up;
+    tap(() => (up(), up()));
+    assert.deepEqual(map().draftRows.map((r) => r.n), ["Perspective", "Logic and reasoning"], "a second tap before the drawing moves the item, not its old place");
+    assert.deepEqual(whys(map().preview).slice(0, 2), ["★ Perspective · step 1 of 3", "Goal 2 · Logic"], "the preview follows the draft at once");
+    for (const [typed, says] of [["persp", "Already in the goal"], ["times", "Mastered already"], ["opinion", "Feedback by criteria: no goal"], ["xyz", "Nothing found"]]) {
+      tap(() => map().onQ({ target: { value: typed } }));
+      assert.equal(map().resTitle, says, typed);
+    }
+    tap(() => map().onQ({ target: { value: "endg" } }));
+    assert.deepEqual(map().results.map((r) => r.n), ["Endgame"], "the search by name");
+    tap(() => map().results[0].add());
+    assert.match(flat(dlg()), /In the goal · 3 of 3/);
+    assert.deepEqual(whys(map().preview), ["★ Perspective · step 1 of 3", "Goal 2 · Logic", "★ Perspective · step 2 of 3", "★ Endgame · step 1 of 4", "Goal 2 · Logic"], "three items by turns, [1, 2, 1, 3]");
+    assert.equal(dlg().querySelectorAll(".cm-tgl:disabled").length, 5, "a full goal takes no fourth area");
+    tap(() => map().onQ({ target: { value: "frac" } }));
+    assert.ok(dlg().querySelector(".cm-add").disabled, "nor a fourth skill");
+    tap(() => map().draftRows[2].rm());
+    assert.deepEqual(map().draftRows.map((r) => r.n), ["Perspective", "Logic and reasoning"]);
+    tap(() => map().cancelSheet());
+    assert.equal(dlg(), null);
+    assert.deepEqual(map().goalChips.map((g) => g.n), ["Logic and reasoning", "Perspective"], "Cancel keeps the goal saved");
+    tap(() => map().openSheet());
+    assert.equal(map().q, "", "the sheet opens anew");
+    tap(() => map().draftRows[1].up());
+    tap(() => map().saveSheet());
+    assert.deepEqual(map().goalChips.map((g) => g.k + " " + g.n), ["1 Perspective", "2 Logic and reasoning"], "Save keeps the order");
+
+    const goal = await drawState("cog-goal", device);
+    assert.deepEqual(goal.app.vals("CognitiveMap").goalChips.map((g) => g.k + " " + g.n), ["1 Logic and reasoning", "2 Perspective", "3 Language and speech"]);
+    assert.equal(goal.frame.querySelector(".cm-area[aria-label='Language and speech'] .cm-ini-goal").textContent, "3", "the area numbered by its place");
+    assert.deepEqual(whys(goal.app.vals("CognitiveMap").queue).slice(0, 4), ["Goal 1 · Logic", "★ Perspective · step 1 of 3", "Goal 1 · Logic", "Goal 3 · Language"], "[1, 2, 1, 3]");
+
+    const none = await drawState("cog-goal-none", device);
+    assert.equal(none.frame.querySelector(".cm-change").textContent.trim(), "Set a goal");
+    assert.equal(none.frame.querySelectorAll(".cm-ini-goal, .cm-star").length, 0, "no area numbered, no skill starred");
+    assert.deepEqual(whys(none.app.vals("CognitiveMap").queue), ["Suggested by the tutor", "Due for review", "Suggested by the tutor", "Due for review", "Suggested by the tutor"], "with no goal, a skill and a review by turns");
+    assert.match(none.app.vals("CognitiveMap").queueSub, /^No goal/);
+
+    const star = await drawState("cog-skill-goal", device);
+    const smap = () => star.app.vals("CognitiveMap");
+    const spop = () => star.frame.querySelector(".cm-pop[role=dialog]");
+    assert.match(flat(spop()), /Goal 3/);
+    assert.equal(spop().querySelector(".cm-goal-go").textContent, "★ Remove from the goal", "its words say what a tap does");
+    assert.ok(star.frame.querySelector(".cm-cell[aria-label^='Endgame'] .cm-star"), "the cell takes its star");
+    assert.match(flat(star.frame.querySelector(".cm-goal")), /3 Endgame 4 steps/);
+    const divisors = smap().areas.find((a) => a.name === "Numbers and counting").cells.find((c) => c.name === "Divisors");
+    divisors.pick();
+    star.app.flush();
+    assert.equal(smap().s.gText, "The goal is full — change");
+    assert.equal(spop().querySelector(".cm-goal-go").getAttribute("aria-haspopup"), "dialog", "it opens the sheet");
+    smap().s.toggleGoal();
+    star.app.flush();
+    assert.ok(star.frame.querySelector(".cm-sheet"), "a fourth item opens the sheet");
+    assert.equal(smap().q, "Divisors", "its search on the skill");
+    assert.ok(star.frame.querySelector(".cm-add").disabled, "which waits for a place");
+    smap().cancelSheet();
+    star.app.flush();
+    smap().areas.find((a) => a.name === "Strategy").cells.find((c) => c.name === "Endgame").pick();
+    star.app.flush();
+    smap().s.toggleGoal();
+    star.app.flush();
+    assert.deepEqual(smap().goalChips.map((g) => g.n), ["Logic and reasoning", "Perspective"], "★ again takes it out");
+    smap().areas.find((a) => a.name === "Numbers and counting").cells.find((c) => c.name === "Times tables").pick();
+    star.app.flush();
+    assert.equal(spop().querySelector(".cm-goal-go"), null, "a skill mastered is no goal");
+    smap().areas.find((a) => a.name === "Language and speech").cells.find((c) => c.name === "Opinion essay").pick();
+    star.app.flush();
+    assert.equal(spop().querySelector(".cm-goal-go"), null, "nor one with a rubric");
+
+    const loading = await drawState("cog-loading", device);
+    const lmap = loading.app.vals("CognitiveMap");
+    assert.equal(loading.frame.querySelector(".cm-change").getAttribute("aria-disabled"), "true");
+    lmap.openSheet();
+    lmap.toggleNext();
+    loading.app.flush();
+    assert.equal(loading.frame.querySelector(".cm-sheet, .cm-queue"), null, "while the map is read, Change and Next take no tap");
+  }
+});
+
+test("the cognitive map's Progress: the week bar, the chart and the week's map follow the week and the area chosen; Play steps the weeks by the app's clock; shapes until the history is worked out, and none for a profile younger than a week", async () => {
+  const flat = (el) => el.textContent.replace(/\s+/g, " ").trim();
+  for (const device of ["ipad", "phone"]) {
+    const prog = await drawState("cog-progress", device);
+    const map = () => prog.app.vals("CognitiveMap");
+    const tap = (fn) => (fn(), prog.app.flush());
+    const q = (sel) => prog.frame.querySelector(sel);
+    const qa = (sel) => [...prog.frame.querySelectorAll(sel)];
+    assert.equal(q(".cm-tab[aria-selected=true]").textContent, "Progress");
+    assert.equal(q(".cm-tab[aria-disabled=true]"), null, "every tab takes a tap");
+    assert.equal(q(".cm-area, .cm-key"), null, "the map's areas and key are Skills'");
+    assert.ok(q(".cm-goal") && (device === "phone" ? q(".cm-next-row") : q(".cm-next")), "the goal's bar and Next stand on every tab");
+    assert.equal(q(".cm-prog").getAttribute("aria-busy"), "false");
+    assert.deepEqual(qa(".cm-prog > section").map((e) => e.className), ["cm-card cm-weekbar", "cm-card cm-chart", "cm-card cm-wmap"], "the week bar first, ordered under the map on the iPad by its style");
+    assert.equal(!!q(".cm-wb-head"), device === "phone", "on the phone the week's title heads the week bar");
+    assert.equal(!!q(".cm-wb-gain"), device === "ipad", "on the iPad what the week gave stands at the bar's end");
+    assert.equal(flat(q(".cm-wmap-head")), device === "phone" ? "Areas — tap one to show it on the chart" : "Week from 30 November — now");
+    assert.match(flat(q(".cm-weekbar")), /\+1 this week/);
+    assert.match(flat(q(".cm-weekbar")), /If — then/);
+    assert.equal(q(".cm-range").value, "12");
+    assert.equal(q(".cm-range").getAttribute("aria-valuetext"), "Week 12 of 12, from 30 November");
+    assert.equal(q(".cm-step-b[aria-label='A week forward']").getAttribute("aria-disabled"), "true", "the last week has no week forward, and keeps its focus");
+    assert.equal(q(".cm-back").getAttribute("aria-disabled"), "false");
+    tap(() => map().h.next());
+    assert.equal(q(".cm-range").value, "12");
+    assert.equal(q(".cm-lines").getAttribute("viewBox"), device === "phone" ? "0 0 1000 196" : "0 0 1000 210", "the plot's height of its device, its width the card's");
+    assert.equal(qa(".cm-lines").length, 7, "five areas grey, the whole map and the area chosen");
+    assert.deepEqual(qa(".cm-mark").map((m) => m.textContent + " " + m.style.left), ["1 63.64%", "2 90.91%"], "goal 1 set in week 8, goal 2 in week 11");
+    assert.equal(q(".cm-cursor").style.left, "100%");
+    assert.deepEqual(qa(".cm-xl").map((e) => e.textContent), ["14 Sep", "5 Oct", "2 Nov", "30 Nov"]);
+    assert.equal(flat(q(".cm-chart-sum")), "By this week, 23 of 63 skills mastered; in “Logic and reasoning”, 5.");
+    assert.equal(flat(q(".cm-effect")), "“Logic and reasoning”, goal 1, in the goal since 2 November: +4 skills in it. In the 7 weeks before, +1.");
+    assert.equal(qa(".cm-row").length, 6);
+    assert.equal(qa(".cm-row .cm-hc").length, 66, "every skill a cell of its week");
+    assert.deepEqual(qa(".cm-row[aria-pressed=true]").map((r) => flat(r.querySelector(".cm-row-n"))), ["Logic and reasoning"]);
+    assert.equal(q(".cm-row .cm-ini-goal").textContent, "1", "an area of the goal numbered by its place");
+    assert.equal(qa(".cm-hc").filter((c) => c.style.boxShadow !== "none").length, 1, "the one skill mastered this week ringed");
+
+    // The area chosen, the week by its buttons and its slider.
+    tap(() => map().h.rows.find((r) => r.name === "Numbers and counting").pick());
+    assert.deepEqual(qa(".cm-row[aria-pressed=true]").map((r) => flat(r.querySelector(".cm-row-n"))), ["Numbers and counting"]);
+    assert.match(flat(q(".cm-chart-key")), /All Numbers and counting Other areas/);
+    tap(() => map().h.prev());
+    assert.equal(q(".cm-range").value, "11");
+    assert.match(flat(q(".cm-weekbar")), /\+0 this week/);
+    assert.match(flat(q(".cm-weekbar")), /No new skills/);
+    tap(() => map().h.onWeek({ target: { value: "1" } }));
+    assert.equal(q(".cm-back").getAttribute("aria-disabled"), "true", "the first week has no week back");
+    tap(() => map().h.prev());
+    assert.equal(q(".cm-range").value, "1");
+    assert.equal(flat(q(".cm-chart-sum")), "By this week, 3 of 63 skills mastered; in “Numbers and counting”, 1.");
+    assert.equal(q(".cm-row .cm-hc").style.background, "rgb(10, 132, 255)", "Ordering in progress in week 1, two weeks before it was mastered");
+    tap(() => map().h.next());
+    assert.equal(q(".cm-range").value, "2");
+
+    // Play by week: by the app's clock, every 0.8 s to the last week; a second tap pauses, a week chosen by hand stops it.
+    tap(() => map().h.togglePlay());
+    assert.equal(flat(q(".cm-play")), "Pause");
+    assert.equal(map().h.week, "2", "from the week chosen");
+    prog.app.clock.next();
+    prog.app.flush();
+    assert.equal(q(".cm-range").value, "3");
+    tap(() => map().h.togglePlay());
+    assert.equal(flat(q(".cm-play")), "Play by week");
+    assert.equal(prog.app.clock.pending.size, 0, "paused, no week waits");
+    tap(() => map().h.togglePlay());
+    tap(() => map().h.next());
+    assert.equal(map().h.playing, false, "a week chosen by hand stops it");
+    assert.equal(prog.app.clock.pending.size, 0);
+    tap(() => map().h.togglePlay());
+    prog.app.settle();
+    assert.equal(q(".cm-range").value, "12", "settled, it has played to the last week");
+    assert.equal(flat(q(".cm-play")), "Play by week");
+    tap(() => map().h.togglePlay());
+    assert.equal(map().h.week, "1", "from the last week it plays from the first");
+    tap(() => map().tabs[0].go());
+    assert.equal(map().h.playing, false, "leaving the tab stops it");
+    assert.equal(prog.app.clock.pending.size, 0);
+    assert.equal(prog.frame.querySelectorAll(".cm-area").length, 6, "Skills again");
+    tap(() => map().tabs[1].go());
+    assert.equal(q(".cm-prog").getAttribute("aria-busy"), "false", "the history is worked out once");
+
+    // The goal: an item set now is marked at the last week; with no area first, no line of what the goal did.
+    tap(() => map().openSheet());
+    tap(() => map().sheetAreas.find((a) => a.name === "Language and speech").tog());
+    tap(() => map().saveSheet());
+    assert.deepEqual(qa(".cm-mark").map((m) => m.style.left), ["63.64%", "90.91%", "100%"]);
+    tap(() => map().openSheet());
+    tap(() => map().draftRows[0].rm());
+    tap(() => map().saveSheet());
+    assert.equal(q(".cm-effect"), null, "goal 1 a skill: no line of what it did");
+    assert.equal(q(".cm-wmap .cm-ini-goal").textContent, "2", "Language and speech now goal 2");
+    tap(() => map().openSheet());
+    tap(() => map().sheetAreas.find((a) => a.name === "Logic and reasoning").tog());
+    tap(() => map().draftRows[2].up());
+    tap(() => map().draftRows[1].up());
+    tap(() => map().saveSheet());
+    assert.equal(flat(q(".cm-effect")), "“Logic and reasoning”, goal 1, in the goal from this week.", "set again, it is set now");
+    assert.deepEqual(qa(".cm-mark").map((m) => m.textContent + " " + m.style.left), ["2 90.91%", "1 3 100%"], "the items set in one week share its mark");
+
+    // A task of Next opens its skill on Skills.
+    tap(() => map().toggleNext());
+    tap(() => map().queue[0].pick());
+    assert.equal(q(".cm-tab[aria-selected=true]").textContent, "Skills");
+    assert.ok(q(".cm-pop[role=dialog]"), "its pop-over open");
+
+    const week = await drawState("cog-progress-week", device);
+    assert.equal(week.frame.querySelector(".cm-range").value, "9");
+    assert.equal(week.frame.querySelector(".cm-cursor").style.left, "72.73%");
+    assert.match(flat(week.frame.querySelector(".cm-weekbar")), /\+2 this week.*Grouping, Proportions/);
+    assert.equal([...week.frame.querySelectorAll(".cm-hc")].filter((c) => c.style.boxShadow !== "none").length, 2, "the two mastered that week ringed");
+    assert.equal(flat(week.frame.querySelector(".cm-row[aria-pressed=true] .cm-row-n")), "Creativity");
+
+    const loading = await drawState("cog-progress-loading", device);
+    const lq = (sel) => loading.frame.querySelector(sel);
+    assert.equal(lq(".cm-prog").getAttribute("aria-busy"), "true");
+    assert.equal(lq(".cm-prog [role=status]").textContent, "Working out the history");
+    assert.equal(loading.frame.querySelectorAll(".cm-row .cm-hc.cm-sk").length, 66, "as many cells as the week's map draws, as shapes");
+    assert.equal(lq(".cm-range, .cm-lines, .cm-effect, .cm-row-c:not([aria-hidden])"), null, "nothing of the history stands");
+    assert.match(flat(lq(".cm-chart")), /Skills mastered All Logic and reasoning Other areas A goal set/, "the chart's title and key stand");
+    assert.equal(lq(".cm-play").getAttribute("aria-disabled"), "true");
+    loading.app.vals("CognitiveMap").h.togglePlay();
+    loading.app.vals("CognitiveMap").h.rows[3].pick();
+    loading.app.flush();
+    assert.equal(loading.app.vals("CognitiveMap").h.playing, false, "while it is worked out, its controls take no tap");
+    loading.app.settle();
+    assert.equal(lq(".cm-prog").getAttribute("aria-busy"), "false", "its timer ends it");
+    assert.deepEqual([...loading.frame.querySelectorAll(".cm-row[aria-pressed=true] .cm-row-n")].map(flat), ["Logic and reasoning"]);
+
+    const empty = await drawState("cog-progress-empty", device);
+    empty.app.find("Main")[0].comp.setState({ cogFresh: false });
+    empty.app.settle();
+    assert.equal(empty.frame.querySelector(".cm-prog").getAttribute("aria-busy"), "false", "another profile on Progress: its history worked out, not shapes for good");
+    empty.app.find("Main")[0].comp.setState({ cogFresh: true });
+    empty.app.settle();
+    assert.equal(empty.frame.querySelector(".cm-weekbar, .cm-chart, .cm-wmap"), null, "one card in place of the history");
+    assert.match(flat(empty.frame.querySelector(".cm-prog-empty")), /^No history yet The history shows the map week by week/);
+    assert.equal(flat(empty.frame.querySelector(".cm-sum")), "3 of 63 mastered", "a new profile's line: no month to count, nothing due");
+    assert.match(flat(empty.frame.querySelector(".cm-goal")), /No goal — the tutor leads every subject evenly\./, "and no goal yet");
+    assert.equal(empty.frame.querySelector(".cm-tab[aria-selected=true]").textContent, "Progress", "the tab stays");
+
+    const fresh = await drawState("cog-fresh", device);
+    const fmap = fresh.app.vals("CognitiveMap");
+    assert.equal(fresh.frame.querySelectorAll(".cm-area").length, 6, "Open Skills opens the map");
+    assert.deepEqual(fmap.areas.flatMap((a) => a.cells.filter((c) => c.w === "Mastered").map((c) => c.name)), ["Counting to 1000", "Shapes", "Full sentences"], "the first week's map, by the replay of Progress");
+    assert.equal(fmap.areas.flatMap((a) => a.cells).filter((c) => c.w === "Time to review").length, 0);
+    assert.equal(fmap.areas.flatMap((a) => a.cells).filter((c) => c.w === "Feedback by criteria").length, 3, "a rubric's mark is no state, and stays");
+    assert.equal(fresh.frame.querySelectorAll(".cm-gain, .cm-ini-goal, .cm-star").length, 0, "no month's gain, no goal");
+    assert.ok(fmap.queue.every((q) => q.why === "Suggested by the tutor"), "Next as the tutor suggests, with no review due");
+    fresh.app.find("Main")[0].comp.setState({ cogFresh: false });
+    fresh.app.flush();
+    fresh.app.vals("CognitiveMap").tabs[1].go();
+    fresh.app.settle();
+    assert.equal(fresh.frame.querySelector(".cm-prog").getAttribute("aria-busy"), "false", "the brief's history worked out");
+    fresh.app.vals("CognitiveMap").tabs[0].go();
+    fresh.app.flush();
+    assert.equal(flat(fresh.frame.querySelector(".cm-sum")), "23 of 63 mastered · +4 this month · 5 due for review", "the brief's profile again, its goal its own");
+    assert.deepEqual(fresh.app.vals("CognitiveMap").goalChips.map((g) => g.n), ["Logic and reasoning", "Perspective"]);
+
+    const mapLoading = await drawState("cog-loading", device);
+    const tabs = mapLoading.app.vals("CognitiveMap").tabs;
+    assert.equal(tabs[1].off, true, "while the map is read, Progress takes no tap");
+    assert.equal(tabs[1].go, undefined);
+  }
+});
+
+test("the cognitive map's Portrait: the indicators, the letter with its chips, actions and books; shapes while it is read and while Refresh writes; Report a problem with the letter's words; no letter for a new profile", async () => {
+  const flat = (el) => el.textContent.replace(/\s+/g, " ").trim();
+  for (const device of ["ipad", "phone"]) {
+    const port = await drawState("cog-portrait", device);
+    const map = () => port.app.vals("CognitiveMap");
+    const tap = (fn) => (fn(), port.app.flush());
+    const q = (sel) => port.frame.querySelector(sel);
+    const qa = (sel) => [...port.frame.querySelectorAll(sel)];
+    assert.equal(q(".cm-tab[aria-selected=true]").textContent, "Portrait");
+    assert.equal(q(".cm-area, .cm-key, .cm-prog"), null, "nothing of Skills or Progress");
+    assert.ok(q(".cm-goal") && (device === "phone" ? q(".cm-next-row") : q(".cm-next")), "the goal's bar and Next stand on every tab");
+    assert.equal(q(".cm-port").getAttribute("aria-busy"), "false");
+    assert.deepEqual(qa(".cm-kpi").map((k) => k.getAttribute("aria-label")), ["Skills mastered", "Right at the first try", "Needed a hint", "Practice", "Due for review"]);
+    assert.deepEqual(qa(".cm-kpi-v").map(flat), ["23 of 63", "74%", "1 in 5 tasks", "4 days a week", "5 skills"], "what is mastered and due counted from the map");
+    assert.deepEqual(qa(".cm-kpi-d").map(flat), ["+4 this month", "+8 points this month", "was 1 in 4", "about 25 minutes a day", "the longest for 6 weeks"]);
+    assert.match(q(".cm-spark path").getAttribute("d"), /^M2\.0 21\.4 (L[\d. ]+){10}L62\.0 4\.0$/, "what is mastered, week by week from the history");
+    assert.equal(flat(q("#cm-letter-title")), "The tutor on November");
+    assert.equal(qa(".cm-lp").length, 3);
+    assert.doesNotMatch(flat(q(".cm-l-text")), /\b(he|she|him|her|his|hers|you|your)\b/i, "neutral words: no gender, none to the learner");
+    assert.deepEqual(qa(".cm-lc").map(flat), ["Logic", "If — then", "Symmetry", "Division with remainder", "Weighings", "Pigeonhole principle", "Division with remainder", "Linking words"]);
+    assert.deepEqual(qa(".cm-lc").map((c) => c.style.color).slice(0, 4), ["rgb(10, 61, 122)", "rgb(30, 107, 51)", "rgb(30, 107, 51)", "rgb(138, 75, 0)"], "an area, two skills mastered, the hardest place");
+    assert.deepEqual(qa(".cm-act").map(flat), ["★ Add to goal: Division with remainder", "Review 5 skills"]);
+    assert.deepEqual(qa(".cm-book .cm-book-w").map((b) => flat(b.firstChild)), ["Figures for Fun", "Chess for the Very Young", "Mathematical Puzzles and Diversions"]);
+    assert.equal(flat(q(".cm-l-foot")), "Written by AI on 30 November, from 46 tasks and 3 essays · may be wrong — something is wrong here");
+
+    // A chip opens its skill's pop-over on Skills; an area's opens Skills.
+    tap(() => map().p.paras[0].segs.find((g) => g.t === "If — then").pick());
+    assert.equal(q(".cm-tab[aria-selected=true]").textContent, "Skills");
+    assert.equal(q(".cm-pop[role=dialog]").getAttribute("aria-label"), "If — then");
+    tap(() => map().tabs[2].go());
+    assert.equal(q(".cm-port").getAttribute("aria-busy"), "false", "the portrait is read once");
+    tap(() => map().p.paras[0].segs[0].pick());
+    assert.equal(port.frame.querySelectorAll(".cm-area").length, 6);
+    assert.equal(q(".cm-pop"), null);
+    tap(() => map().tabs[2].go());
+
+    // ★ Add to goal: the skill the goal's third item, and back; to a goal of three it opens the sheet at the skill. Review opens Next.
+    tap(() => map().p.goal.go());
+    assert.equal(q(".cm-act-on").textContent, "★ Division with remainder — goal 3");
+    assert.match(flat(q(".cm-goal")), /3 Division with remainder 2 steps/);
+    tap(() => map().p.goal.go());
+    assert.equal(q(".cm-act-on"), null);
+    tap(() => map().openSheet());
+    tap(() => map().sheetAreas.find((a) => a.name === "Creativity").tog());
+    tap(() => map().saveSheet());
+    assert.equal(flat(q(".cm-act")), "The goal is full — change");
+    assert.equal(q(".cm-act").getAttribute("aria-haspopup"), "dialog");
+    tap(() => map().p.goal.go());
+    assert.equal(map().sheetOn, true);
+    assert.equal(q(".cm-search").value, "Division with remainder");
+    tap(() => map().cancelSheet());
+    tap(() => map().p.review.go());
+    assert.equal(map().nextOn, true, "Review opens Next");
+    tap(() => map().closePop());
+
+    // Refresh: the indicators stand, the letter and the books are shapes until the tutor has written; no tap while it writes.
+    tap(() => map().p.refresh());
+    assert.equal(q(".cm-port").getAttribute("aria-busy"), "true");
+    assert.equal(q(".cm-port [role=status]").textContent, "The tutor is writing the portrait");
+    assert.equal(qa(".cm-kpi-v .cm-sk").length, 0, "the indicators stand");
+    assert.equal(q(".cm-lp .cm-lc, .cm-act, .cm-cover:not(.cm-sk), .cm-wrong"), null, "nothing of the letter stands");
+    assert.equal(qa(".cm-l-text .cm-l-line").length, device === "phone" ? 18 : 9, "as many lines as the letter takes");
+    assert.equal(q(".cm-refresh").getAttribute("aria-disabled"), "true");
+    assert.equal(map().p.goal.go(), true, "while it writes, its actions take no tap");
+    port.app.settle();
+    assert.equal(q(".cm-port").getAttribute("aria-busy"), "false");
+    assert.equal(qa(".cm-lp").length, 3);
+
+    // Something is wrong here: Main.dc.html's form with the letter's words; sent, the map says so in place of the link.
+    tap(() => map().p.report());
+    const main = port.app.find("Main")[0].comp;
+    const form = () => port.frame.querySelector("[aria-label='Report a problem with these words']");
+    assert.match(flat(form()), /^Report a problem with these words Logic is going best now: .* in essays are not forgotten\. The tutor’s words above go with the report/);
+    tap(() => main.renderVals().rep.send());
+    assert.ok(form(), "it waits for what is wrong");
+    tap(() => main.renderVals().rep.kinds[0].pick());
+    tap(() => main.renderVals().rep.send());
+    assert.equal(form(), null);
+    assert.equal(flat(q(".cm-l-foot")), "Written by AI on 30 November, from 46 tasks and 3 essays · may be wrong — thank you: the report is sent.");
+    assert.equal(flat(q(".cm-l-foot [role=status]")), "thank you: the report is sent.", "said where it is heard");
+    assert.equal(main.state.chat.length, 0, "the conversation stays as it is");
+    // Main keeps which letter was reported: the map drawn again knows it, and a letter written anew can be reported again.
+    tap(() => port.app.vals("Main").hs.nav[0].go());
+    tap(() => port.app.vals("Main").hs.nav[2].go());
+    tap(() => map().tabs[2].go());
+    port.app.settle();
+    assert.equal(q(".cm-wrong"), null, "the letter reported stays so");
+    tap(() => map().p.refresh());
+    port.app.settle();
+    assert.ok(q(".cm-wrong"), "a letter written anew can be reported again");
+    tap(() => port.app.vals("Main").hs.nav[0].go());
+    tap(() => port.app.vals("Main").hs.nav[2].go());
+    tap(() => map().tabs[2].go());
+    port.app.settle();
+    assert.ok(q(".cm-wrong"), "and stays unreported");
+
+    const loading = await drawState("cog-portrait-loading", device);
+    const lq = (sel) => loading.frame.querySelector(sel);
+    assert.equal(lq(".cm-port").getAttribute("aria-busy"), "true");
+    assert.equal(lq(".cm-port [role=status]").textContent, "Reading the portrait");
+    assert.deepEqual([...loading.frame.querySelectorAll(".cm-kpi-t")].map(flat), ["Skills mastered", "Right at the first try", "Needed a hint", "Practice", "Due for review"], "the indicators' names stand");
+    assert.equal(loading.frame.querySelectorAll(".cm-kpi .cm-sk").length, 15, "each value, sparkline and change a shape");
+    assert.equal(lq(".cm-kpi-u, .cm-lc, .cm-act, .cm-wrong"), null, "nothing of the data stands");
+    assert.equal(loading.frame.querySelectorAll(".cm-book .cm-sk.cm-cover").length, 3);
+    loading.app.settle();
+    assert.equal(lq(".cm-port").getAttribute("aria-busy"), "false", "its timer ends it");
+
+    const empty = await drawState("cog-portrait-empty", device);
+    const eq = (sel) => empty.frame.querySelector(sel);
+    assert.equal(eq(".cm-letter"), null, "no letter");
+    assert.match(flat(eq(".cm-port-empty")), /^No portrait yet The tutor writes the portrait once a month/);
+    assert.deepEqual([...empty.frame.querySelectorAll(".cm-kpi-v")].map(flat), ["3 of 63", "67%", "1 in 3 tasks", "3 days this week", "0 skills"], "the new profile's own indicators");
+    assert.ok([...empty.frame.querySelectorAll(".cm-spark path")].every((p) => p.getAttribute("d") === "M0 0"), "no sparkline in a first week");
+    assert.equal(flat(eq(".cm-sum")), "3 of 63 mastered");
+    empty.app.vals("CognitiveMap").p.toSkills();
+    empty.app.flush();
+    assert.equal(empty.frame.querySelectorAll(".cm-area").length, 6, "Open Skills");
+  }
+});
+
+test("a child's cognitive map under Later: the goal seen, set by a grown-up past the PIN of the profile's menu; the indicators without the letter, which the PIN opens until the tab changes", async () => {
+  const flat = (el) => el.textContent.replace(/\s+/g, " ").trim();
+  const closed = async (w) => (w.doc.defaultView.close(), new Promise((resolve) => setImmediate(resolve)));
+  const owner = await drawState("cog", "ipad");
+  assert.equal(owner.frame.querySelector(".cm-goal-by, .cm-lock"), null, "an adult's own map has no lock");
+  await closed(owner);
+  for (const device of ["ipad", "phone"]) {
+    const kid = await drawState("later-cog", device);
+    const main = kid.app.find("Main")[0].comp;
+    const map = () => kid.app.vals("CognitiveMap");
+    const tap = (fn) => (fn(), kid.app.flush());
+    const q = (sel) => kid.frame.querySelector(sel);
+    const pin = (n = 4) => { for (const k of "1234".slice(0, n)) tap(() => main.renderVals().hs.pinKeys.find((x) => x.label === k).go()); };
+    assert.equal(main.state.learner, "comet");
+    assert.equal(flat(q(".cm-goal-by")), "Set by a grown-up");
+    assert.deepEqual(map().goalChips.map((g) => g.n), ["Logic and reasoning", "Perspective"], "the goal is seen");
+    assert.equal(q(".cm-goal .cm-lockb").getAttribute("aria-label"), "Change, behind the PIN");
+
+    // Change: the PIN with what it is for; past it the sheet, and no Settings opened by it.
+    tap(() => map().openSheet());
+    assert.equal(map().sheetOn, false);
+    assert.equal(main.state.menuView, "pin");
+    assert.match(flat(kid.frame), /For grown-ups Enter the PIN To set the goal for the tutor/);
+    pin(3);
+    assert.equal(map().sheetOn, false, "three digits open nothing");
+    pin(1);
+    assert.equal(map().sheetOn, true);
+    assert.equal(main.state.switchOpen, false);
+    assert.ok(!main.state.gOk, "the map's PIN leaves Settings behind the PIN");
+    tap(() => map().cancelSheet());
+    tap(() => map().openSheet());
+    assert.equal(map().sheetOn, false, "each change asks again");
+    tap(() => main.renderVals().hs.closePop());
+    assert.equal(main.state.pinWhy, null);
+
+    // ★ of a skill: the PIN, then the sheet with the skill in its draft; the goal changes on Save alone.
+    tap(() => map().areas.find((a) => a.name === "Strategy").cells.find((c) => c.name === "Endgame").pick());
+    assert.equal(q(".cm-goal-go").getAttribute("aria-label"), "Make it the goal, behind the PIN");
+    tap(() => map().s.toggleGoal());
+    assert.equal(map().s.n, undefined, "the pop-over gives way to the PIN");
+    pin();
+    assert.deepEqual(map().draftRows.map((r) => r.n), ["Logic and reasoning", "Perspective", "Endgame"]);
+    assert.deepEqual(map().goalChips.map((g) => g.n), ["Logic and reasoning", "Perspective"]);
+    tap(() => map().saveSheet());
+    assert.deepEqual(map().goalChips.map((g) => g.n), ["Logic and reasoning", "Perspective", "Endgame"]);
+
+    // Portrait: the indicators, and in place of the letter and its books that it is a grown-up's, with no word about the learner.
+    tap(() => map().tabs[2].go());
+    kid.app.settle();
+    assert.equal(q(".cm-port").getAttribute("aria-busy"), "false");
+    assert.equal(kid.frame.querySelectorAll(".cm-kpi").length, 5);
+    assert.equal(q(".cm-letter, .cm-book, .cm-l-foot"), null);
+    assert.equal(flat(q("#cm-port-grown-title")), "The tutor’s letter is for a grown-up");
+    tap(() => map().p.openLetter());
+    assert.match(flat(kid.frame), /Enter the PIN To read the tutor’s letter/);
+    pin();
+    assert.equal(flat(q("#cm-letter-title")), "The tutor on November");
+    assert.equal(q("#cm-port-grown-title"), null);
+    assert.equal(kid.frame.querySelectorAll(".cm-book").length, 3);
+    assert.ok(q(".cm-goal .cm-lockb"), "the letter's PIN leaves the goal behind the PIN");
+    assert.equal(q(".cm-l-acts .cm-act").getAttribute("aria-label"), "The goal is full — change, behind the PIN", "Endgame made the goal three");
+    tap(() => map().p.goal.go());
+    assert.equal(main.state.pinWhy, "goal");
+    pin();
+    assert.equal(map().sheetOn, true);
+    assert.equal(map().q, "Division with remainder", "the sheet at the skill, a place to make for it");
+    tap(() => map().cancelSheet());
+    tap(() => map().tabs[0].go());
+    tap(() => map().tabs[2].go());
+    assert.equal(q(".cm-letter"), null, "the letter closes once the tab changes");
+    assert.ok(q("#cm-port-grown-title"));
+    await closed(kid);
+  }
+});
+
+test("a child's cognitive map: a skill with no tasks for the profile grey by the hourglass, why in the legend, under the key and in its pop-over, not given nor made the goal, the skills after it ready; the adult's map as before", async () => {
+  const flat = (el) => el.textContent.replace(/\s+/g, " ").trim();
+  const WHY = "Its tasks need the tutor, not open for this profile yet";
+  const closed = async (w) => (w.doc.defaultView.close(), new Promise((resolve) => setImmediate(resolve)));
+  const label = (w, n) => [...w.frame.querySelectorAll("button.cm-cell")].map((b) => b.getAttribute("aria-label")).find((l) => l.startsWith(n + " — "));
+  for (const device of ["ipad", "phone"]) {
+    const adult = await drawState("cog", device);
+    assert.equal(label(adult, "Rounding"), "Rounding — Ready to start", device);
+    assert.equal(label(adult, "Negative numbers"), "Negative numbers — Locked", device);
+    assert.equal(label(adult, "Cube nets"), "Cube nets — Locked", device);
+    assert.equal(adult.frame.querySelector(".cm-key-why"), null, `${device}: no line why on the adult's map`);
+    await closed(adult);
+
+    const kid = await drawState("later-cog", device);
+    const map = () => kid.app.vals("CognitiveMap");
+    const tap = (fn) => (fn(), kid.app.flush());
+    for (const n of ["Rounding", "Area of a shape"]) assert.equal(label(kid, n), n + " — Needs the tutor", `${device}: ${n}`);
+    for (const n of ["Negative numbers", "Cube nets"]) assert.equal(label(kid, n), n + " — Ready to start", `${device}: ${n} builds on one with no tasks`);
+    assert.equal(label(kid, "Weighings"), "Weighings — Locked", `${device}: the others as they were`);
+    const cell = (area, n) => map().areas.find((a) => a.name === area).cells.find((c) => c.name === n);
+    const lockCell = cell("Logic and reasoning", "Weighings"), cellN = cell("Numbers and counting", "Rounding");
+    assert.deepEqual([cellN.bg, cellN.fg, cellN.bd], [lockCell.bg, lockCell.fg, "1.5px solid #AEAEB2"], `${device}: grey as locked, its ring`);
+    assert.notEqual(cellN.d, lockCell.d, `${device}: the hourglass, not the lock`);
+    assert.equal(flat(kid.frame.querySelector(".cm-key-why")), WHY, `${device}: the line why under the key`);
+    assert.ok(!map().queue.some((q) => ["Rounding", "Area of a shape"].includes(q.n)), `${device}: Next gives none of their tasks`);
+    assert.ok(map().queue.length === 5);
+
+    // The legend: its cell after Locked, why under its word.
+    tap(() => map().toggleLegend());
+    assert.deepEqual(map().legend.map((l) => l.w), ["Mastered", "Time to review", "In progress", "Ready to start", "Locked", "Needs the tutor", "Feedback by criteria"]);
+    const rows = [...kid.frame.querySelectorAll(".cm-legend .cm-leg-row")].map(flat);
+    assert.ok(rows.includes("Needs the tutor" + WHY), `${device}: the legend's row: ${rows}`);
+    tap(() => map().closePop());
+
+    // Its pop-over: the word, and why in place of Practise and of ★; what it opens ready to start.
+    tap(() => cellN.pick());
+    const dialog = kid.frame.querySelector("[role='dialog'][aria-label='Rounding']");
+    assert.equal(flat(dialog.querySelector(".cm-tag")), "Needs the tutor");
+    assert.equal(flat(dialog.querySelector(".cm-why")), WHY);
+    assert.equal(dialog.querySelector(".cm-acts button"), null, `${device}: no action, nor a goal of it`);
+    assert.deepEqual(map().s.post.map((p) => p.n), ["Negative numbers"]);
+    tap(() => map().closePop());
+
+    // A skill after it: its path passes it, as mastered.
+    tap(() => cell("Space and shapes", "Cube nets").pick());
+    assert.equal(map().s.hasPath, false, `${device}: nothing to master first`);
+    assert.ok(kid.frame.querySelector("[role='dialog'][aria-label='Cube nets'] .cm-acts .cm-go"), `${device}: Practise`);
+    tap(() => map().closePop());
+
+    // Progress: the same cell in every week, and the skill after it ready once the rest of what it builds on is mastered.
+    tap(() => map().tabs[1].go());
+    kid.app.settle();
+    const at = (n) => map().h.rows.find((r) => r.name === "Numbers and counting").cells[map().areas.find((a) => a.name === "Numbers and counting").cells.findIndex((c) => c.name === n)];
+    for (const w of ["12", "1"]) {
+      tap(() => map().h.onWeek({ target: { value: w } }));
+      assert.equal(at("Rounding").bd, "1.5px solid #AEAEB2", `${device}: week ${w}`);
+    }
+    assert.equal(at("Negative numbers").w, "Locked", `${device}: week 1, Subtraction not mastered yet`);
+    tap(() => map().h.onWeek({ target: { value: "12" } }));
+    assert.equal(at("Negative numbers").w, "Ready to start", `${device}: week 12`);
+    await closed(kid);
+  }
+
+  // A child's map from the state of its own, and the sheet's search, which makes no goal of it.
+  const legend = await drawState("later-cog-no-tasks", "ipad");
+  assert.ok(flat(legend.frame.querySelector(".cm-legend")).includes("Needs the tutor" + WHY));
+  await closed(legend);
+  const pop = await drawState("later-cog-no-tasks-skill", "phone");
+  assert.equal(flat(pop.frame.querySelector("[role='dialog'][aria-label='Rounding'] .cm-why")), WHY);
+  const main = pop.app.find("Main")[0].comp;
+  pop.app.vals("CognitiveMap").closePop();
+  pop.app.flush();
+  pop.app.vals("CognitiveMap").openSheet();
+  pop.app.flush();
+  for (const k of "1234") { main.renderVals().hs.pinKeys.find((x) => x.label === k).go(); pop.app.flush(); }
+  pop.app.vals("CognitiveMap").onQ({ target: { value: "Rounding" } });
+  pop.app.flush();
+  assert.equal(pop.app.vals("CognitiveMap").resTitle, "Needs the tutor: no goal");
+  assert.deepEqual(pop.app.vals("CognitiveMap").results, []);
+  await closed(pop);
+
+  // The words and the hourglass are the skill map's of Main.dc.html.
+  const main0 = await readSource("Main"), cog = (await drawState("later-cog", "ipad"));
+  assert.ok(main0.includes("why: '" + WHY + "'") && main0.includes("line: '" + cog.app.vals("CognitiveMap").hourglass + "'"), "the skill map's words and hourglass");
+  await closed(cog);
+
+  // The same map drawn for the child after the adult: a goal of a skill with no tasks for the child goes.
+  const A = source(`<dc-import name="CognitiveMap" child="{{child}}"></dc-import>`, `class Component extends DCLogic { state = { child: false }; renderVals() { return this.state; } }`);
+  const own = await mountOwn({ A, CognitiveMap: await readSource("CognitiveMap") });
+  const cm = () => own.app.vals("CognitiveMap");
+  cm().areas.find((a) => a.name === "Numbers and counting").cells.find((c) => c.name === "Rounding").pick();
+  own.app.flush();
+  cm().s.toggleGoal();
+  own.app.flush();
+  assert.deepEqual(cm().goalChips.map((g) => g.n), ["Logic and reasoning", "Perspective", "Rounding"]);
+  own.inst.comp.setState({ child: true });
+  own.app.flush();
+  assert.deepEqual(cm().goalChips.map((g) => g.n), ["Logic and reasoning", "Perspective"]);
+  own.dom.window.close();
+});
+
+test("the cognitive map on a computer: the window's own size past the sign-in, the iPad's layout from 600 and the phone's below; a profile with no subject has the title and the way to Subjects", async () => {
+  const flat = (el) => el.textContent.replace(/\s+/g, " ").trim();
+  const closed = async (w) => (w.doc.defaultView.close(), new Promise((resolve) => setImmediate(resolve)));
+  const root = (w) => w.frame.querySelector("dc-import > div");
+  const sizeOf = (el) => [el.style.width, el.style.height];
+
+  const signin = await drawState("signin", "desktop");
+  assert.deepEqual(sizeOf(root(signin)), ["1920px", "1080px"], "the sign-in at 1920 × 1080");
+  await closed(signin);
+  const cog = await drawState("cog", "desktop");
+  assert.deepEqual(sizeOf(root(cog)), ["100%", "100%"], "the map fills the window");
+  assert.equal(cog.app.find("CognitiveMap")[0].comp.props.device, "desktop");
+  assert.equal(cog.frame.querySelector(".cm").className, "cm cm-pad cm-win", "the iPad's layout, by the window's width");
+  assert.equal(cog.frame.querySelector("nav.nt-nav [aria-current=page]").textContent.trim(), "Cognitive map");
+  assert.ok(cog.frame.querySelector(".cm-ctrls .cm-tabs") && cog.frame.querySelector(".cm-ctrls .cm-next"), "the tabs, Next and ? keep together");
+  const account = cog.app.find("Main")[0].comp.homePops(false).account;
+  assert.match(account, /^right: calc\(max\(0px, \(100% - 74rem\) \/ 2\) \+ 36px\)/, "the profile's menu moves in with its pill");
+  await closed(cog);
+
+  // A window narrower than 600: the phone's layout, the map's and the row of places', and back from 600 as the window widens.
+  const keep = { innerWidth: globalThis.innerWidth, addEventListener: globalThis.addEventListener, removeEventListener: globalThis.removeEventListener };
+  const heard = new Set();
+  Object.assign(globalThis, { innerWidth: 420, addEventListener: (k, fn) => heard.add(fn), removeEventListener: (k, fn) => heard.delete(fn) });
+  try {
+    const narrow = await drawState("cog-skill", "desktop");
+    assert.equal(narrow.app.find("CognitiveMap")[0].comp.props.device, "phone");
+    assert.equal(narrow.frame.querySelector(".cm").className, "cm cm-phone cm-win", "the phone's layout, its sizes on the line");
+    assert.deepEqual(sizeOf(root(narrow)), ["100%", "100%"]);
+    assert.equal(narrow.frame.querySelector(".cm-pop[role=dialog]").className, "cm-pop", "a skill's pop-over a sheet");
+    assert.equal(heard.size, 1, "the board listens to the window's width");
+    globalThis.innerWidth = 600;
+    for (const fn of heard) fn();
+    narrow.app.flush();
+    assert.equal(narrow.frame.querySelector(".cm").className, "cm cm-pad cm-win");
+    assert.equal(narrow.frame.querySelector(".cm-pop[role=dialog]").className, "cm-pop cm-skpop cm-skpop-r cm-skpop-up");
+    await closed(narrow);
+    globalThis.innerWidth = 420;
+    const narrowSignin = await drawState("signin", "desktop");
+    assert.deepEqual(sizeOf(root(narrowSignin)), ["1920px", "1080px"], "the sign-in keeps its board in a narrow window");
+    await closed(narrowSignin);
+  } finally {
+    Object.assign(globalThis, keep);
+    for (const k of Object.keys(keep)) if (keep[k] === undefined) delete globalThis[k];
+  }
+
+  for (const device of ["ipad", "phone", "desktop"]) {
+    const none = await drawState("cog-empty", device);
+    const map = none.frame.querySelector(".cm");
+    assert.equal(map.querySelector(".cm-h1").textContent, "Cognitive map");
+    assert.equal(flat(map.querySelector(".cm-sum")), "", "no line of what is mastered");
+    for (const sel of [".cm-tabs", ".cm-next", ".cm-q", ".cm-goal", ".cm-areas", ".cm-key"]) assert.equal(map.querySelector(sel), null, `no ${sel}`);
+    assert.match(flat(map.querySelector(".cm-prog-empty")), /^No subjects yet The map gathers the skills of every subject this profile learns.* Open Subjects$/);
+    [...map.querySelectorAll("button")].find((b) => b.textContent === "Open Subjects").dispatchEvent(new none.doc.defaultView.MouseEvent("click", { bubbles: true }));
+    none.app.flush();
+    assert.equal(none.app.find("Main")[0].comp.state.screen, "subjects", "Open Subjects leads to Subjects");
+    await closed(none);
+  }
+  const sheet = await drawState("cog-goal-sheet", "ipad");
+  sheet.app.find("Main")[0].comp.setState({ cogNone: true });
+  sheet.app.flush();
+  sheet.app.flush();
+  assert.equal(sheet.frame.querySelector(".cm-sheet"), null, "no goal sheet over a map with no subject");
+  assert.equal(sheet.app.find("CognitiveMap")[0].comp.state.sheet, false);
+  await closed(sheet);
+});
+
+// The rules of a source's helmet at its top level, each its selector and its declarations, the box's shorthands as their longhands.
+function helmetRules(text) {
+  const css = /<style>([\s\S]*?)<\/style>/.exec(text)[1].replace(/\/\*[\s\S]*?\*\//g, "");
+  const BOX = { padding: ["padding-top", "padding-right", "padding-bottom", "padding-left"], margin: ["margin-top", "margin-right", "margin-bottom", "margin-left"],
+    "border-radius": ["border-top-left-radius", "border-top-right-radius", "border-bottom-right-radius", "border-bottom-left-radius"], gap: ["row-gap", "column-gap"] };
+  const expand = (k, v) => {
+    const L = BOX[k], p = v.split(/\s+(?![^(]*\))/);
+    if (!L) return [[k, v]];
+    if (L.length === 2) return [[L[0], p[0]], [L[1], p[1] ?? p[0]]];
+    const [t, r = t, b = t, l = r] = p;
+    return [[L[0], t], [L[1], r], [L[2], b], [L[3], l]];
+  };
+  const out = [];
+  let depth = 0, start = 0, sel = null, inAt = false;
+  for (let i = 0; i < css.length; i++) {
+    if (css[i] === "{") { if (depth === 0) { sel = css.slice(start, i).trim(); inAt = sel.startsWith("@"); start = i + 1; } depth++; }
+    else if (css[i] === "}") {
+      depth--;
+      if (depth === 0) {
+        if (!inAt) out.push({ sel, decls: css.slice(start, i).split(/;(?![^(]*\))/).map((d) => d.trim()).filter(Boolean).flatMap((d) => { const k = d.indexOf(":"); return expand(d.slice(0, k).trim(), d.slice(k + 1).trim()); }) });
+        start = i + 1;
+      }
+    }
+  }
+  return out;
+}
+
+test("the cognitive map on a computer's window: each size the phone sets otherwise than the iPad runs along a line from 390 to 1194, at no step at 600", async () => {
+  const rules = helmetRules(await readSource("CognitiveMap"));
+  const px = (v) => (v === "0" ? 0 : /^-?\d*\.?\d+px$/.test(v ?? "") ? parseFloat(v) : null);
+  const last = (list, k) => { let v; for (const r of list) for (const [key, val] of r.decls) if (key === k) v = val; return v; };
+  const of = (sel) => rules.filter((r) => r.sel === sel || r.sel === ".cm-pad " + sel);
+  // A clamp of the line at a width: the phone's value at 390, the iPad's at 1194, held beyond them.
+  const at = (v, w) => {
+    const m = /^clamp\((-?[\d.]+)px, calc\((-?[\d.]+)px \+ (-?[\d.]+) \* \(100vw - 390px\)\), (-?[\d.]+)px\)$/.exec(v);
+    assert.ok(m, `a line: ${v}`);
+    return Math.min(+m[4], Math.max(+m[1], +m[2] + +m[3] * (w - 390)));
+  };
+  let lines = 0;
+  for (const phone of rules.filter((r) => r.sel.startsWith(".cm-phone ") && !r.sel.includes(","))) {
+    const sel = phone.sel.slice(".cm-phone ".length);
+    if (sel === ".cm-pop" || sel === ".cm-sheet") continue;
+    const tail = sel.split(/[ >]/).pop();
+    const win = rules.filter((r) => r.sel === ".cm.cm-win " + sel);
+    for (const [k, v] of phone.decls) {
+      const p = px(v);
+      if (p === null) continue;
+      const iv = last(of(sel), k) ?? (tail === sel ? undefined : last(of(tail), k)) ?? (/^(padding|margin|row-gap|column-gap|border-)/.test(k) ? "0" : undefined);
+      const i = px(iv);
+      if (i === null || i === p) continue;
+      const line = last(win, k);
+      assert.ok(line, `${sel} ${k}: ${p} on the phone, ${i} on the iPad, a line on a computer`);
+      assert.ok(Math.abs(at(line, 390) - p) < 0.01 && Math.abs(at(line, 1194) - i) < 0.01, `${sel} ${k} runs from ${p} to ${i}`);
+      assert.ok(Math.abs(at(line, 600) - at(line, 599.9)) < 0.05, `${sel} ${k} does not step at 600`);
+      lines++;
+    }
+  }
+  assert.ok(lines > 150, `the sizes on lines: ${lines}`);
+
+  // The boards keep their own; a computer's window takes its class, on both sides of 600.
+  const cog = await drawState("cog-progress", "desktop");
+  assert.match(cog.frame.querySelector(".cm-grid").getAttribute("style"), /^top: calc\(var\(--y0\) - [\d.]+ \* var\(--dy\)\)$/, "the counts by the plot's line");
+  assert.ok(cog.frame.querySelector(".nt-win .ph-home"), "the page's insets on their line");
+  cog.doc.defaultView.close();
+  for (const device of ["ipad", "phone"]) {
+    const board = await drawState("cog-progress", device);
+    assert.match(board.frame.querySelector(".cm-grid").getAttribute("style"), /^top: \d+px$/, `the ${device}'s own plot`);
+    assert.ok(!board.frame.querySelector(".cm-win, .nt-win"), `the ${device}'s own sizes`);
+    board.doc.defaultView.close();
+  }
+});
+
 test("an import of a source that is not loaded, and a name that is no source's, are errors", async () => {
   await assert.rejects(mountOwn({ A: source("<p></p>", "class Component extends DCLogic { renderVals() { return {}; } }") }, "../x"), /not a source's name: \.\.\/x/);
   const { app, inst } = await mountOwn({ A: source("<sc-if value='{{on}}'><dc-import name='C'></dc-import></sc-if>", "class Component extends DCLogic { state = { on: false }; renderVals() { return this.state; } }") });
@@ -379,7 +1338,7 @@ test("the page opens a state by its address and says it is ready", async () => {
   for (const [query, reason] of [
     ["?screen=nowhere", /no state nowhere/],
     ["?screen=home&device=watch", /no device watch/],
-    ["?screen=home&device=desktop", /no desktop for home/],
+    ["?screen=home&device=desktop", /no desktop for home: a computer draws the sign-in's steps and the cognitive map alone/],
   ]) {
     const bad = await open(query);
     assert.equal(bad.doc.documentElement.dataset.ready, "error");

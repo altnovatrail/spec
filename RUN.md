@@ -51,34 +51,72 @@ A task starts with «Выполни задачу T01 из RUN.md» in a new sess
 - **DPIA** ([docs/dpia.md](docs/dpia.md), R129): a task that changes what it rests on — a kind of data or retention, a provider or processor, an AI capability or route, opening an age, a country or a feature to children — reviews it; its «Сделано» names the review, the DPIA's log the version. Also before the beta, before the public launch and at least yearly.
 - **Token savings** (R145): the limits of `docs-check` — [tools/docs-check/budgets.json](tools/docs-check/budgets.json), a raise shows in review; measure at an epic's archive and monthly (`just inbox` reminds, rule 13); a task of analysis goes to `run/TASKS.md` by the threshold of R145, and its planning decides whether it needs an epic; baselines, dates, last analysis — measurements 1.9.
 
-## Table 1. Current epic — E29. Рисовальщик картинок задач
+## Table 1. Current epic — none
 
-**Результат** — компонент `picture-kit`: программа рисует картинку задачи по сцене — JSON, который пишет ИИ, — с предметами Noto Emoji; решатель темы доказывает ключ по той же сцене. Репозиторий `altnovatrail/picture-kit` заведён по шаблону, с общими проверками и настройками GitHub, и выходит его первый выпуск.
+The last done epic is E29, [docs/plan/E29.md](docs/plan/E29.md).
 
-**Основа** — на 2026-11-29, ветка `e29` в `spec` и в `picture-kit` (клоны `.epics/e29`, задача across repositories, R166). Прототип из 14 видов сцен и тема «Весы» с решателем написаны до репозитория и войдут в него первым кодом.
+## Cognitive map — a session beside E29
 
-**Решено автором (2026-11-29):** картинки рисует программа, ИИ передаёт JSON; предметы — Noto Emoji; рисовальщик — отдельный версионированный компонент для любого модуля; репозиторий автор создал сам и поручил привести его в порядок и настроить по образцу других, с правом довести до мержа; мерж в `spec` — после закрытия E28 и деплоя.
+A table of its own (the author's word, 2026-11-30): the cognitive-map session runs its epics here, beside E29's table 1, one at a time; a done epic goes to `docs/plan/<epic>.md` and this section leaves with the last.
+
+### E31. Cognitive map: areas and books in the format
+
+**Результат** — формат модуля 0.6: у каждого навыка — область из закрытого списка `spec` со словами на языках интерфейса, запасная — область предмета модуля; у модуля — список книг для навыка или области. Читатели модулей — `module-kit`, `tutor`, `sim`, `canvas`, `api` — читают 0.6; официальные модули — на 0.6, с областями всех навыков и книгами, выпущены.
+
+**Основа** — на 2026-12-01: R182; бриф [draft/cognitive-map/](draft/cognitive-map/README.md); порядок новой версии формата — [docs/repositories.md](docs/repositories.md); как шёл формат 0.5 — E28 (T381–T394). Формат 0.5 выпущен с v0.23.0, поэтому 0.6 — в новой линии `spec`.
+
+**Решено автором (2026-12-01):**
+- задача через репозитории (R166) на ветке `e31`, клоны `.epics/e31` от `main`: `spec`, `module-kit`, `tutor`, `sim`, `canvas`, `api`; `modules` — только после выпуска E29 (T432), затем `xrepo sync`, `gate`, `ship`. В клоне `e29` формат не трогаем: там `module-kit` собран против клона `spec`, и 0.6 сломала бы модуль 1 класса;
+- учёт эпика — этот раздел и архив `docs/plan/E31.md` — на ветке `e29`; клон `e31` RUN.md не правит;
+- области — семь кодов: `logic`, `numbers`, `space`, `language`, `strategy`, `creativity`, `science`; запасная область предмета: `mathematics` → `numbers`, `writing` → `language`, `physics` → `science`;
+- книги — отдельный необязательный файл модуля `reading-list.yaml`: у книги название, автор, чем помогает (на языке модуля), навыки и/или области; без ссылок и цен;
+- книги официальных модулей предлагает Claude, проверяет автор: реальные книги, каждая сверена с каталогом библиотеки; для `olympiad-math`, `olympiad-tasks-1`, `english-essays`; заглушки `olympiad-tasks-2`…`6` и `check-board` — без списка.
+
+**Решено при разбиении (автор может поправить):** поле навыка — `area`; в словаре — «area» (область навыков), участок листа урока остаётся «sheet area»; закрытый список — часть формата: коды — перечень в `common.schema.json`, слова `en`/`ru` и запасная область предмета — `format/areas.yaml` со своей схемой; новая область — минорная версия формата; правило «книга называет известный навык или область» — правило формата с векторами, его проверяет `module-kit`.
+
+**Общее для задач:** каждую выполняет исполнитель оркестратора в контейнере своего репозитория, в клоне `.epics/e31/<repo>` на ветке `e31`; перед правкой части — её правило `.claude/rules/`; готовая правка — коммит и push в `e31` после проверок; учёт ([x], «Сделано», архив) ведёт сессия карты на `e29`. Конец задачи — проверки её частей, `just docs-check` в `spec`, `/code-review high` один раунд.
 
 | Status | ID | Task | Who | Plan | Depends on |
 |---|---|---|---|---|---|
-| [x] | T420 | `picture-kit` в платформе: карточка, строка репозиториев, R180, Т-43, ID для `release-verify` | Claude, проверяю я | — | — |
-| [ ] | T421 | Скелет `picture-kit` по шаблону: документы, CI, настройки и правила GitHub | Claude, проверяю я | — | T420, выпуск `spec` |
-| [ ] | T422 | Первый выпуск `picture-kit`: детализация и первый код по его RUN.md | Claude, проверяю я | да | T421 |
+| [x] | T454 | Области: закрытый список со словами и запасной областью предмета; словарь когнитивной карты | Claude, проверяю я | — | — |
+| [x] | T455 | Формат 0.6: `area` навыка, `reading-list.yaml`, правила, примеры, векторы, типы | Claude, проверяю я | да | T454 |
+| [x] | T456 | `module-kit` читает формат 0.6 | Claude | — | T455 |
+| [x] | T457 | `tutor`: файл открытых задач формата 0.6 | Claude | — | T455 |
+| [x] | T458 | `sim`: чтение пакетов формата 0.6 | Claude | — | T455 |
+| [x] | T459 | `canvas`: формат 0.6 — элемент и генератор образцов | Claude | — | T456 |
+| [ ] | T460 | `modules`: все модули на 0.6, область каждого навыка | Claude, проверяю я | — | T456, T457, T432 |
+| [ ] | T461 | `modules`: книги `olympiad-math`, `olympiad-tasks-1`, `english-essays` | Claude, проверяю я | — | T460 |
+| [ ] | T462 | `api` и `app`: `module-kit` и `canvas` формата 0.6 | Claude | — | T456, T459, T460 |
+| [ ] | T463 | Выпуск E31: `xrepo gate`, `xrepo ship`, копии `tasks/` в `canvas`, закрытие эпика | я + Claude | — | T458, T459, T461, T462 |
 
-#### T421. Скелет `picture-kit` по шаблону: документы, CI, настройки и правила GitHub
+#### T460. `modules`: все модули на 0.6, область каждого навыка
 
-- **Цель:** `altnovatrail/picture-kit` устроен как другие репозитории NovaTrail: копия шаблона с подмодулем `spec` на теге с карточкой, общие проверки CI, правила веток и тегов.
-- **Сделать:**
-  - копия `just new-repo picture-kit typescript 3.14` с заполненными FILL — README, CLAUDE.md, `docs/architecture.md`, RUN.md с эпиком E1 «Детализация» и E2 «Первый выпуск» в `run/EPICS.md`; `just new-repo-check picture-kit` зелёный;
-  - вызывающие файлы CI по образцу `skill-map`: секреты, DCO, документы, CodeQL, Scorecard, Dependabot, `.sonarcloud.properties`; проверки TypeScript и Codecov придут с первым кодом;
-  - коммит поверх первого коммита автора, PR в `picture-kit`, мерж на зелёных проверках;
-  - правило `main` — как у `skill-map`, без проверок TypeScript и `codecov/patch` до первого кода; правило тегов `v*`, неизменяемые выпуски, удаление ветки после мержа.
-- **Как проверить:** PR скелета зелёный, включая «SonarCloud Code Analysis»; `gh api repos/altnovatrail/picture-kit/rulesets` даёт `main` и `v-tags`.
-- **Разделы:** карточка `picture-kit` в `docs/architecture.md`; как заводится репозиторий в `docs/repositories.md`.
+- **Цель:** все официальные модули — формата 0.6, у каждого навыка — область, и автор согласен с разметкой.
+- **Сделать:** после выпуска E29 (T432): `xrepo up e31 modules` от свежего `main`; `module_format_version: "0.6"` во всех манифестах, мажорная часть версии каждого модуля +1; `area` навыкам `olympiad-math`, `olympiad-tasks-1`, `english-essays`, `check-board`, где область отличается от запасной предмета; заглушки 2–6 — запасная; `module-kit` и `tutor` клона в CI; таблица «навык → область» для автора в отчёте.
+- **Мой шаг:** проверить области навыков по таблице.
+- **Как проверить:** `xrepo test modules` (`modules-check`); индекс модулей собирается.
+- **Разделы:** R182; `format/README.md` — 0.6, навыки; карточка `modules`; E28, T383.
 
-#### T422. Первый выпуск `picture-kit`: детализация и первый код по его RUN.md
+#### T461. `modules`: книги `olympiad-math`, `olympiad-tasks-1`, `english-essays`
 
-- **Цель:** вышел первый выпуск `@altnovatrail/picture-kit` на GitHub и npm.
-- **Сделать:** эпики E1 и E2 RUN.md `picture-kit`; ответ на Т-43 — строкой «В реестр spec»; Codecov, доверенная публикация npm и проект OpenSSF Best Practices — по образцу `skill-map`.
-- **Решить при планировании:** порядок с автором — детализация целиком до кода или вместе с ним.
-- **Разделы:** Т-43; карточка `picture-kit`.
+- **Цель:** у трёх модулей — списки реальных книг для навыков или областей, одобренные автором.
+- **Сделать:** `reading-list.yaml` трёх модулей — английские книги, у каждой название, автор, чем помогает; каждая сверена с каталогом библиотеки (Library of Congress или Open Library) — ссылка на запись в отчёте, не в модуле; без ссылок на магазины и цен; книги для детей начальной школы и для взрослого рядом — по аудитории модуля.
+- **Мой шаг:** проверить списки.
+- **Как проверить:** `xrepo test modules`; правила списка книг проходят.
+- **Разделы:** R182 — «The reading list»; `format/README.md` — список книг.
+
+#### T462. `api` и `app`: `module-kit` и `canvas` формата 0.6
+
+- **Цель:** `api` читает модули 0.6 через новый `module-kit`, `app` — с элементом `canvas` 0.6; на стенде модули 0.6 подключаются и решаются.
+- **Почему `app` (выяснилось в T459, слово автора 2026-12-01):** `app` берёт элемент `@altnovatrail/canvas` 0.4.x, а он отвергает манифесты 0.6 от `api`; пока формат v0, `api` и `app` выходят вместе.
+- **Сделать:** `xrepo up e31 api app`; в `api` — `module-kit` клона через `go.work`, правки чтения, где нужны, тесты, документы; в `app` — пакет `canvas` клона (его кладёт `xrepo up`), правки, где нужны, тесты, документы; стенд из клона `modules`; `modules.json`, пины `module-kit` и `canvas` — при выпуске.
+- **Как проверить:** `xrepo test api`, `xrepo test app`; `xrepo serve e31 --ai`: модули 0.6 подключаются, задачи решаются.
+- **Разделы:** `docs/repositories.md` — новая версия формата; E28, T384, T386.
+
+#### T463. Выпуск E31: `xrepo gate`, `xrepo ship`, копии `tasks/` в `canvas`, закрытие эпика
+
+- **Цель:** формат 0.6 и все его читатели выпущены, официальные модули 0.6 в индексе, `api` на них; эпик закрыт.
+- **Сделать:** `xrepo sync` с `main` после E29; `xrepo gate`; после «да» автора `xrepo ship` по порядку новой версии формата, с `canvas` до `modules` (выяснилось в T459: CI `modules` со старым `canvas` отвергнет пакеты 0.6): `spec` (новая линия) → `module-kit`, `tutor`, `canvas` v0.5.0 → `modules` (`CANVAS_VERSION`, `CANVAS_SYNTHETIC_SHA256` на v0.5.0) → `sim` (затем `SIM_TAG`/`SIM_COMMIT` в `modules`) → `api` и `app` → второй шаг `canvas`, патч v0.5.x: копии `tasks/` и теги `tutor`, `modules`, `module-kit` на выпуски 0.6 (`just modules-open copy`), 0.5 убрать из `RELEASE_FORMATS`, `MODULE_FORMAT` 0.6, Д27 `canvas` закрыть, R93 `canvas` переписать, `ci-licenses` и три браузера; затем архив `docs/plan/E31.md`, раздел убран (последний эпик — и раздел), замер `just tokens-report --since 2026-12-01 --project=-workspaces-spec --row` строкой в measurements 1.9; следующий — E32.
+- **Мой шаг:** «да» на выпуск.
+- **Как проверить:** `xrepo gate` зелёный; выпуски вышли; модули 0.6 в индексе `api`.
+- **Разделы:** R166; `docs/repositories.md` — новая версия формата.

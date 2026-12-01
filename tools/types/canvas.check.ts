@@ -24,6 +24,8 @@ declare class Sheet extends HTMLElement implements canvas.CanvasElement {
   set chosen(option: number | undefined);
   get optionVerdicts(): readonly (canvas.OptionVerdict | null)[];
   set optionVerdicts(verdicts: readonly (canvas.OptionVerdict | null)[]);
+  get optionChecking(): boolean;
+  set optionChecking(checking: boolean);
   get pens(): canvas.PenSettings;
   set pens(settings: canvas.PenSettings | undefined);
   workedExample: open.WorkedExample | undefined;
@@ -273,6 +275,9 @@ sheet.chosen = undefined;
 // What each option came to, as app sets it after each verdict.
 sheet.optionVerdicts = ["not_yet", "correct", null];
 export const judged: readonly (canvas.OptionVerdict | null)[] = sheet.optionVerdicts;
+// Whether app checks the option chosen, as it sets it while SubmitWork goes.
+sheet.optionChecking = true;
+export const checking: boolean = sheet.optionChecking;
 // @ts-expect-error: a verdict not of OptionVerdict
 sheet.optionVerdicts = ["wrong", null, null];
 // @ts-expect-error: options are their texts, not numbers

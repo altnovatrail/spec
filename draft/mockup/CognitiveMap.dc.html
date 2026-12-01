@@ -1,0 +1,1645 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cognitive map</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+/* The cognitive map: one component for every device, laid out by its prop device — the iPad's rules from 600 CSS px, a computer's too,
+   and .cm-phone below 600. On the boards of the iPad and the phone every size is the device's. On a computer's window, .cm-win, each size
+   the phone sets otherwise than the iPad runs along a line from the phone's at 390 to the iPad's at 1194, by the rules at the end; what
+   does not fit reflows, and at 600 only the layout changes. The rules by the window's width hold .cm-win alone. */
+.cm{position:relative;display:flex;flex-direction:column;color:#1D1D1F}
+.cm-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* The tabs, Next and ? keep together at the right; where the title and they do not fit in one row, they go under it. */
+.cm-head{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px;min-height:60px}
+.cm-titles{flex:1 1 220px;min-width:0}
+.cm-ctrls{flex:none;margin-left:auto;display:flex;align-items:center;gap:12px}
+.cm-h1{margin:0;font-size:30px;line-height:36px;font-weight:700;letter-spacing:-0.4px}
+.cm-sum{margin:2px 0 0;min-height:20px;display:flex;align-items:center;font-size:14px;line-height:20px;color:#6E6E73}
+.cm-tabs{flex:none;display:flex;gap:2px;padding:3px;border-radius:13px;background:#E3E3E8}
+/* A tab is 38 high in its control of 44: its target reaches the control's edge. */
+.cm-tab{position:relative;height:38px;min-width:112px;padding:0 16px;border-radius:10px;font-size:14px;font-weight:600;color:#1D1D1F}
+.cm-tab::after{content:"";position:absolute;inset:-3px -1px}
+.cm-tab[aria-selected="true"]{background:#FFFFFF;box-shadow:0 1px 3px rgba(0,0,0,0.12)}
+.cm-next{flex:none;height:44px;padding:0 16px;border-radius:22px;background:#0071E3;color:#FFFFFF;font-size:14px;font-weight:600;display:flex;align-items:center;gap:6px}
+.cm-anchor{position:relative;flex:none}
+.cm-q{width:44px;height:44px;border-radius:22px;background:#FFFFFF;box-shadow:0 0 0 1px rgba(0,0,0,0.08);font-size:16px;font-weight:600;color:#3A3A3C}
+.cm-q[aria-expanded="true"]{background:#E8F1FD;color:#0066CC;box-shadow:none}
+.cm-phone .cm-head{align-items:flex-start;gap:10px 12px;min-height:0}
+.cm-phone .cm-ctrls{display:contents}
+.cm-phone .cm-h1{font-size:26px;line-height:32px;letter-spacing:-0.3px}
+.cm-phone .cm-sum{font-size:13px;line-height:18px;min-height:18px}
+.cm-phone .cm-tabs{order:3;flex:1 1 100%;border-radius:11px}
+.cm-phone .cm-tab{flex:1 1 0;min-width:0;padding:0 8px;border-radius:8px}
+
+.cm-goal{margin-top:10px;min-height:56px;box-sizing:border-box;background:#FFFFFF;border-radius:16px;padding:6px 8px 6px 12px;display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;grid-template-areas:"icon label chips change";align-items:center;gap:8px 12px}
+.cm-goal-icon{grid-area:icon;width:32px;height:32px;border-radius:10px;background:#E8F1FD;color:#0066CC;display:flex;align-items:center;justify-content:center}
+.cm-goal-label{grid-area:label;font-size:14px;font-weight:600}
+.cm-chips{grid-area:chips;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.cm-chip{max-width:100%;height:36px;box-sizing:border-box;padding:0 12px 0 4px;border-radius:18px;background:#F2F2F7;display:inline-flex;align-items:center;gap:7px;font-size:14px;white-space:nowrap}
+.cm-chip-k{width:28px;height:28px;border-radius:14px;background:#0071E3;color:#FFFFFF;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.cm-chip-n{min-width:0;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.cm-chip-meta{font-size:13px;color:#6E6E73}
+.cm-none{font-size:14px;color:#6E6E73}
+.cm-change{grid-area:change;height:44px;padding:0 16px;border-radius:12px;background:#E8F1FD;color:#0066CC;font-size:14px;font-weight:600}
+.cm-next-row{grid-area:next;box-sizing:border-box;width:100%;min-height:44px;border-top:1px solid #F2F2F7;display:flex;align-items:center;gap:6px;font-size:13px;text-align:left}
+.cm-next-what{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cm-phone .cm-goal{padding:12px;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"icon label change" "chips chips chips" "next next next";gap:10px}
+.cm-phone .cm-goal-icon{width:28px;height:28px;border-radius:9px}
+.cm-phone .cm-goal-label{font-size:15px}
+.cm-phone .cm-chips{gap:6px}
+.cm-phone .cm-chip{height:32px;padding:0 10px 0 4px;border-radius:16px;gap:6px;font-size:13px}
+.cm-phone .cm-chip-k{width:24px;height:24px;border-radius:12px;font-size:12px}
+.cm-phone .cm-chip-meta{font-size:12px}
+.cm-phone .cm-none{font-size:13px}
+.cm-phone .cm-change{padding:0 12px;border-radius:10px}
+/* In a child’s profile the goal is a grown-up’s: who set it, under the label, and a lock on what changes it, which asks for the PIN. */
+.cm-goal-by{display:block;font-size:12px;font-weight:400;color:#6E6E73}
+.cm-lockb{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.cm-lock{flex:none;width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+
+/* Two columns of areas while each is at least 360 wide — a map of 732, a window of 812 —, one below. */
+.cm-areas{margin-top:12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.cm-area{position:relative;background:#FFFFFF;border-radius:18px;padding:14px 16px 16px;display:flex;flex-direction:column;gap:10px}
+/* Where the name has less than 96 beside them, the month gain and the count go to a row of their own, the count at the right. */
+.cm-area-head{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;min-height:28px}
+.cm-ini{flex:none;width:28px;height:28px;border-radius:8px;background:#F2F2F7;color:#3A3A3C;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.cm-ini-goal{border-radius:14px;background:#0071E3;color:#FFFFFF}
+.cm-area-name{margin:0;flex:1 1 96px;min-width:0;font-size:16px;font-weight:600}
+.cm-gain{flex:none;height:24px;padding:0 9px;border-radius:12px;background:#E5F6E9;color:#1E6B33;font-size:12px;font-weight:700;display:inline-flex;align-items:center}
+.cm-count{flex:none;margin-left:auto;font-size:13px;color:#6E6E73}
+.cm-bar{display:flex;height:6px;border-radius:3px;overflow:hidden;background:#F2F2F7;gap:2px}
+.cm-bar>span{flex:0 1 0;min-width:0}
+/* A cell is a target of 44 around its square: 40 on the iPad, 34 on the phone, as the brief draws them. */
+.cm-cells{display:flex;flex-wrap:wrap;gap:4px;margin:-2px}
+.cm-cell{position:relative;flex:none;width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:12px}
+.cm-sq{position:relative;box-sizing:border-box;width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;outline-offset:2px}
+.cm-sq svg{width:18px;height:18px}
+.cm-star{position:absolute;top:-6px;right:-6px;width:18px;height:18px;border-radius:9px;background:#0071E3;box-shadow:0 0 0 2px #FFFFFF;display:flex;align-items:center;justify-content:center}
+.cm-star svg{width:11px;height:11px}
+.cm-diamond{position:absolute;bottom:-4px;left:-4px;width:10px;height:10px;transform:rotate(45deg);background:#1D1D1F;box-shadow:0 0 0 2px #FFFFFF}
+.cm-phone .cm-areas{margin-top:10px;grid-template-columns:minmax(0,1fr);gap:10px}
+.cm-phone .cm-area{border-radius:16px;padding:12px;gap:8px}
+.cm-phone .cm-area-head{gap:4px 8px;min-height:24px}
+.cm-phone .cm-ini{width:24px;height:24px;border-radius:7px;font-size:12px}
+.cm-phone .cm-ini-goal{border-radius:12px}
+.cm-phone .cm-area-name{font-size:15px}
+.cm-phone .cm-gain{height:22px;padding:0 7px;border-radius:11px}
+.cm-phone .cm-count{font-size:12px}
+.cm-phone .cm-bar{height:5px}
+.cm-phone .cm-cells{gap:0;margin:-5px}
+.cm-phone .cm-sq{width:34px;height:34px;border-radius:9px}
+.cm-phone .cm-sq svg{width:15px;height:15px}
+.cm-phone .cm-star{top:-5px;right:-5px;width:16px;height:16px;border-radius:8px}
+.cm-phone .cm-star svg{width:10px;height:10px}
+.cm-phone .cm-diamond{bottom:-3px;left:-3px;width:9px;height:9px}
+.cm-cell>.cm-sk{border-radius:10px}
+.cm-phone .cm-cell>.cm-sk{border-radius:9px}
+
+.cm-key{margin-top:14px;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 22px;font-size:13px;color:#6E6E73}
+.cm-key>span{display:inline-flex;align-items:center;gap:8px}
+.cm-phone .cm-key{gap:8px 16px;font-size:12px}
+
+/* A pop-over hangs from what opens it on the iPad; on the phone it is a sheet from the bottom. */
+.cm-scrim{position:fixed;inset:0;z-index:5;cursor:default}
+.cm-pop{z-index:6;box-sizing:border-box;background:#FFFFFF;display:flex;flex-direction:column;gap:12px;text-align:left}
+.cm-pad .cm-pop{border-radius:18px;padding:18px;box-shadow:0 16px 48px rgba(0,0,0,0.2),0 0 0 1px rgba(0,0,0,0.05);animation:cmPop .2s cubic-bezier(.2,.8,.2,1)}
+.cm-phone .cm-pop{position:fixed;left:0;right:0;bottom:0;max-height:78%;overflow-y:auto;border-radius:28px 28px 0 0;padding:16px 16px 28px;box-shadow:0 -10px 40px rgba(0,0,0,0.16);animation:cmSheet .3s cubic-bezier(.2,.8,.2,1)}
+@keyframes cmPop{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
+@keyframes cmSheet{from{opacity:0;transform:translateY(32px)}to{opacity:1;transform:none}}
+.cm-pop-head{display:flex;align-items:flex-start;gap:8px}
+.cm-pop-words{flex:1 1 auto;min-width:0}
+.cm-pop-where{font-size:12px;color:#6E6E73;font-weight:600}
+.cm-pop-title{margin:2px 0 0;font-size:20px;font-weight:600;line-height:26px}
+.cm-x{flex:none;width:44px;height:44px;margin:-6px -6px 0 0;border-radius:22px;display:flex;align-items:center;justify-content:center;color:#6E6E73}
+.cm-x>span{width:32px;height:32px;border-radius:16px;background:#F2F2F7;display:flex;align-items:center;justify-content:center}
+.cm-tags{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cm-tag{height:28px;box-sizing:border-box;padding:0 10px 0 4px;border-radius:14px;background:#F2F2F7;color:#1D1D1F;display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600}
+.cm-tag-sq{flex:none;width:20px;height:20px;border-radius:6px;box-sizing:border-box;display:flex;align-items:center;justify-content:center}
+.cm-tag-sq svg{width:13px;height:13px}
+.cm-tag-goal{padding:0 10px;background:#0071E3;color:#FFFFFF;gap:5px}
+.cm-tag-goal svg{flex:none}
+.cm-tag-goal svg{width:12px;height:12px}
+.cm-note{margin:0;padding:8px 12px;border-radius:10px;background:#F2F2F7;font-size:13px;line-height:18px;color:#3A3A3C}
+.cm-note-goal{background:#E8F1FD;color:#0A3D7A}
+.cm-sub{display:flex;flex-direction:column;gap:6px}
+.cm-sub-title{font-size:12px;color:#6E6E73;font-weight:600}
+.cm-step{min-height:44px;border-radius:10px;background:#F2F2F7;display:flex;align-items:center;gap:10px;padding:0 10px;text-align:left}
+.cm-step-i{flex:none;width:20px;height:20px;border-radius:10px;background:#0071E3;color:#FFFFFF;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.cm-step-n{flex:1 1 auto;min-width:0;font-size:14px}
+.cm-step-w{flex:none;font-size:12px;color:#6E6E73}
+.cm-sw{flex:none;width:12px;height:12px;border-radius:4px;box-sizing:border-box}
+.cm-links{display:flex;flex-wrap:wrap;gap:0 6px;margin:-6px 0}
+.cm-link{min-height:44px;display:inline-flex;align-items:center}
+.cm-link>span{min-height:32px;padding:0 10px;border-radius:16px;background:#F2F2F7;font-size:13px;display:inline-flex;align-items:center;gap:6px}
+.cm-link .cm-sw{width:10px;height:10px;border-radius:3px}
+.cm-quiet{min-height:44px;display:inline-flex;align-items:center;font-size:13px;color:#6E6E73}
+.cm-go{height:44px;border-radius:12px;background:#0071E3;color:#FFFFFF;font-size:15px;font-weight:600}
+.cm-go:disabled{background:#E5E5EA;color:#636366}
+.cm-phone .cm-go{height:48px;font-size:16px}
+.cm-legend{gap:0}
+.cm-pad .cm-legend{padding:12px 16px}
+.cm-leg-title{margin:0 0 4px;font-size:15px;font-weight:600}
+.cm-leg-row{display:flex;align-items:center;gap:10px;min-height:36px;font-size:14px}
+.cm-leg-sq{flex:none;width:26px;height:26px;border-radius:7px;box-sizing:border-box;display:flex;align-items:center;justify-content:center}
+.cm-leg-sq svg{width:14px;height:14px}
+.cm-leg-line{height:1px;background:#F2F2F7;margin:6px 0}
+/* A skill with no tasks for the profile says why by the hourglass: under its word in the legend, on a line of its own under the
+   key, and in place of the action of its pop-over, as the skill map's card says it. */
+.cm-leg-sub{display:block;font-size:12px;line-height:16px;color:#6E6E73}
+.cm-key>.cm-key-why{flex-basis:100%;justify-content:center}
+.cm-why{flex:1 1 100%;margin:0;display:flex;align-items:center;gap:8px;padding:11px 12px;border-radius:12px;background:#F5F5F7;font-size:13.5px;line-height:1.35;color:#3A3A3C}
+.cm-why svg{flex:none;width:16px;height:16px}
+.cm-acts{display:flex;flex-wrap:wrap;gap:8px}
+.cm-acts>.cm-go{flex:1 1 auto;padding:0 12px;white-space:nowrap}
+.cm-goal-go{background:#E8F1FD;color:#0066CC}
+.cm-goal-go.cm-prim{background:#0071E3;color:#FFFFFF}
+
+/* A skill's pop-over on the iPad: over the other column, its top at its card's top, on the last row its bottom at the card's bottom;
+   in one column under its card, on the last card above it, as wide as the card where that is less than 372. */
+.cm-pad .cm-skpop{position:absolute;top:0;width:372px}
+.cm-pad .cm-skpop-r{right:calc(-100% - 12px);transform-origin:top left}
+.cm-pad .cm-skpop-l{left:calc(-100% - 12px);transform-origin:top right}
+.cm-pad .cm-skpop-up{top:auto;bottom:0}
+@media (max-width:811.98px){
+.cm-win .cm-areas{grid-template-columns:minmax(0,1fr)}
+.cm-win .cm-skpop{top:calc(100% + 8px);bottom:auto;left:auto;right:0;width:min(372px,100%);transform-origin:top right}
+.cm-win .cm-area:last-child>.cm-skpop{top:auto;bottom:calc(100% + 8px);transform-origin:bottom right}
+}
+
+/* Next: the tutor's next five, each with why; a pop-over from its button on the iPad, a sheet on the phone. */
+.cm-pad .cm-queue{position:absolute;right:0;top:calc(100% + 8px);width:380px;gap:0;padding:16px;transform-origin:top right}
+.cm-phone .cm-next-anchor{display:contents}
+.cm-queue-title{margin:0;font-size:17px;line-height:22px;font-weight:600}
+.cm-pop-sub{margin:2px 0 0;font-size:13px;line-height:18px;color:#6E6E73}
+.cm-qs{margin-top:8px;display:flex;flex-direction:column}
+.cm-qi{box-sizing:border-box;width:100%;min-height:52px;border-top:1px solid #F2F2F7;display:flex;align-items:center;gap:12px;padding:6px 0;text-align:left}
+.cm-qi-i{flex:none;width:18px;font-size:13px;font-weight:600;color:#6E6E73}
+.cm-qi-sw{flex:none;width:24px;height:24px;border-radius:7px;box-sizing:border-box}
+.cm-qi-w{flex:1 1 auto;min-width:0}
+.cm-qi-n{display:block;font-size:15px;line-height:20px;color:#1D1D1F}
+.cm-qi-why{display:block;font-size:12px;line-height:16px;font-weight:600}
+.cm-queue .cm-go{margin-top:10px}
+.cm-fine{margin:10px 0 0;font-size:12px;line-height:17px;color:#6E6E73}
+.cm-phone .cm-qi{min-height:48px;gap:10px;padding:5px 0}
+.cm-phone .cm-qi-sw{width:20px;height:20px;border-radius:6px}
+.cm-phone .cm-qi-n{font-size:14px}
+
+/* The goal sheet: a sheet of 880 × 760 in the middle on the iPad, smaller only where the window is, 24 from its edges; the preview
+   at its right, under the draft where the sheet is narrower than 720 — a window of 768 —, the body scrolling; from the bottom on the phone. */
+.cm-sheet-scrim{z-index:7;background:rgba(0,0,0,0.28)}
+.cm-sheet{position:fixed;z-index:8;box-sizing:border-box;background:#FFFFFF;display:flex;flex-direction:column;overflow:hidden;text-align:left}
+.cm-pad .cm-sheet{inset:0;margin:auto;width:min(880px,calc(100% - 48px));height:min(760px,calc(100% - 48px));border-radius:22px;box-shadow:0 24px 64px rgba(0,0,0,0.25);animation:cmPop .2s cubic-bezier(.2,.8,.2,1)}
+.cm-phone .cm-sheet{left:0;right:0;bottom:0;top:48px;border-radius:20px 20px 0 0;box-shadow:0 -8px 32px rgba(0,0,0,0.15);animation:cmSheet .3s cubic-bezier(.2,.8,.2,1)}
+.cm-sheet-head{flex:none;padding:20px 24px 14px}
+.cm-sheet-title{margin:0;font-size:22px;line-height:28px;font-weight:700}
+.cm-sheet .cm-pop-sub{margin-top:4px;font-size:14px;line-height:20px}
+.cm-sheet-body{flex:1 1 auto;min-height:0;display:flex;gap:20px;padding:0 24px}
+.cm-sheet-main{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:16px;overflow-y:auto;padding-bottom:12px}
+.cm-sheet-foot{flex:none;padding:14px 24px;border-top:1px solid #F2F2F7;display:flex;align-items:center;gap:10px}
+@media (max-width:767.98px){
+.cm-win .cm-sheet-body{flex-direction:column;gap:16px;overflow-y:auto}
+.cm-win .cm-sheet-main{flex:none;overflow:visible}
+.cm-win .cm-preview{width:auto;align-self:stretch}
+}
+.cm-phone .cm-sheet-head{padding:14px 16px 10px}
+.cm-phone .cm-sheet-title{font-size:20px;line-height:26px}
+.cm-phone .cm-sheet .cm-pop-sub{font-size:13px;line-height:18px}
+.cm-phone .cm-sheet-body{flex-direction:column;gap:16px;padding:0 16px 16px;overflow-y:auto}
+.cm-phone .cm-sheet-main{flex:none;overflow:visible;padding-bottom:0}
+.cm-phone .cm-sheet-foot{padding:10px 16px 28px}
+.cm-sub-row{display:flex;align-items:center;gap:8px}
+.cm-sub-row>.cm-sub-title{flex:1 1 auto;margin:0}
+.cm-sheet .cm-sub{gap:8px}
+.cm-sheet .cm-sub-title{margin:0;font-size:13px}
+.cm-item{box-sizing:border-box;min-height:52px;border-radius:14px;background:#F2F2F7;display:flex;align-items:center;gap:8px;padding:4px 2px 4px 10px}
+.cm-item-w{flex:1 1 auto;min-width:0}
+.cm-item-n{display:flex;align-items:center;gap:6px;font-size:15px;font-weight:600;line-height:20px}
+.cm-item-n>span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cm-item-sub{display:block;font-size:12px;line-height:16px;color:#636366;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cm-ib{flex:none;width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#1D1D1F}
+.cm-ib:disabled{color:#C7C7CC;cursor:default}
+.cm-ib-x{color:#6E6E73}
+.cm-empty{margin:0;min-height:52px;box-sizing:border-box;border-radius:14px;border:1.5px dashed #C7C7CC;display:flex;align-items:center;padding:8px 14px;font-size:14px;line-height:20px;color:#6E6E73}
+.cm-tgls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.cm-tgl{box-sizing:border-box;height:48px;border-radius:14px;border:1px solid #E5E5EA;background:#FFFFFF;display:flex;align-items:center;gap:10px;padding:0 12px;text-align:left}
+.cm-tgl[aria-pressed="true"]{border:1.5px solid #0071E3;background:#E8F1FD}
+.cm-tgl:disabled{opacity:.45;cursor:default}
+.cm-tgl-k{flex:none;width:26px;height:26px;border-radius:8px;background:#F2F2F7;color:#3A3A3C;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.cm-tgl[aria-pressed="true"] .cm-tgl-k{border-radius:13px;background:#0071E3;color:#FFFFFF}
+.cm-tgl-w{flex:1 1 auto;min-width:0}
+.cm-tgl-n{display:block;font-size:14px;font-weight:600;line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cm-tgl-m{display:flex;align-items:center;gap:6px;margin-top:3px;font-size:12px;line-height:14px;color:#6E6E73}
+.cm-tgl[aria-pressed="true"] .cm-tgl-m{color:#0A3D7A}
+.cm-tgl-bar{flex:none;width:56px;height:4px;border-radius:2px;background:#E5E5EA;overflow:hidden}
+.cm-tgl-bar>span{display:block;height:4px;background:#30A14E}
+.cm-search{box-sizing:border-box;width:100%;height:44px;border-radius:12px;border:1px solid #8E8E93;background:#FFFFFF;padding:0 14px;font:inherit;font-size:15px;color:#1D1D1F}
+.cm-search::placeholder{color:#6E6E73}
+.cm-res-title{margin-top:2px;font-size:12px;color:#6E6E73}
+.cm-res{min-height:48px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #F2F2F7}
+.cm-res-sw{flex:none;width:18px;height:18px;border-radius:5px;box-sizing:border-box}
+.cm-res-w{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cm-res-n{font-size:14px;font-weight:600}
+.cm-res-sub{font-size:12px;color:#6E6E73}
+.cm-add{flex:none;min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+.cm-add>span{height:32px;padding:0 12px;border-radius:16px;background:#E8F1FD;color:#0066CC;font-size:13px;font-weight:600;display:inline-flex;align-items:center}
+.cm-add:disabled{opacity:.45;cursor:default}
+.cm-preview{flex:none;width:330px;align-self:flex-start;box-sizing:border-box;background:#F7F7FA;border-radius:16px;padding:16px}
+.cm-preview-title{margin:0;font-size:16px;line-height:22px;font-weight:600}
+.cm-preview .cm-pop-sub{font-size:12px}
+.cm-preview .cm-qs{margin-top:6px}
+.cm-preview .cm-qi{min-height:50px;border-top-color:#E5E5EA;gap:10px}
+.cm-preview .cm-qi-sw{width:22px;height:22px;border-radius:6px}
+.cm-preview .cm-qi-n{font-size:14px}
+.cm-phone .cm-preview{width:auto;align-self:stretch;padding:12px 14px}
+.cm-phone .cm-preview-title{font-size:15px}
+.cm-phone .cm-preview .cm-qi{min-height:46px;padding:5px 0}
+.cm-phone .cm-tgl{height:52px;gap:8px;padding:0 10px}
+.cm-phone .cm-tgl-k{width:24px;height:24px;border-radius:7px;font-size:12px}
+.cm-phone .cm-tgl[aria-pressed="true"] .cm-tgl-k{border-radius:12px}
+.cm-phone .cm-tgl-bar{width:40px}
+.cm-phone .cm-tgl-m{font-size:11px}
+.cm-phone .cm-item-n{font-size:14px}
+.cm-phone .cm-search{font-size:16px}
+.cm-phone .cm-res-w{white-space:normal}
+.cm-phone .cm-res-n,.cm-phone .cm-res-sub{display:block}
+.cm-clear{min-height:44px;padding:0 8px;color:#D70015;font-size:15px;font-weight:600}
+.cm-clear:disabled{opacity:.4;cursor:default}
+.cm-phone .cm-clear{font-size:13px;padding:0 4px}
+.cm-fill{flex:1 1 auto}
+.cm-btn{height:44px;padding:0 18px;border-radius:12px;font-size:15px;font-weight:600}
+.cm-btn-2{background:#F2F2F7;color:#1D1D1F}
+.cm-btn-1{padding:0 22px;background:#0071E3;color:#FFFFFF}
+.cm-phone .cm-btn{flex:1 1 0;height:48px;font-size:16px}
+
+/* Progress: on the iPad the week's map and the chart side by side, the chart under the map where both do not fit, the week bar under them,
+   what the week gave under its slider where the bar's row has no room for it;
+   on the phone the week bar first, then the chart, then a row per area. */
+.cm-prog{margin-top:12px;display:flex;flex-wrap:wrap;align-items:stretch;gap:12px}
+.cm-card{box-sizing:border-box;min-width:0;background:#FFFFFF}
+.cm-card-title{margin:0;font-size:17px;line-height:22px;font-weight:600}
+.cm-wmap{order:1;flex:999 1 560px;border-radius:20px;padding:10px 10px 8px;display:flex;flex-direction:column;gap:4px}
+.cm-wmap-head{min-height:28px;padding:0 6px 4px;display:flex;align-items:center}
+.cm-row{box-sizing:border-box;width:100%;min-height:56px;border-radius:14px;padding:5px 8px;display:flex;align-items:center;gap:10px;text-align:left}
+.cm-row[aria-pressed="true"]{background:#F2F2F7}
+.cm-row-top{flex:none;display:flex;align-items:center;gap:10px}
+.cm-row-ini{flex:none;width:26px;height:26px;border-radius:8px;background:#F2F2F7;color:#3A3A3C;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.cm-row[aria-pressed="true"] .cm-row-ini:not(.cm-ini-goal){background:#FFFFFF}
+.cm-row-ini.cm-ini-goal{border-radius:13px;background:#0071E3;color:#FFFFFF}
+.cm-row-w{width:150px;min-width:0}
+.cm-row-n{display:block;font-size:14px;line-height:17px;font-weight:600}
+.cm-row-c{display:block;margin-top:3px;min-height:16px;font-size:12px;line-height:16px;color:#6E6E73}
+.cm-row-cells{flex:1 1 auto;min-width:0;display:flex;flex-wrap:wrap;gap:6px}
+.cm-hc{flex:none;box-sizing:border-box;width:22px;height:22px;border-radius:6px;display:flex;align-items:center;justify-content:center;transition:background-color .3s ease}
+.cm-hc svg{width:12px;height:12px}
+.cm-chart{order:2;flex:1 1 390px;border-radius:20px;padding:12px 16px}
+.cm-chart-key{margin-top:6px;display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;line-height:16px;color:#3A3A3C}
+.cm-chart-key>span{display:inline-flex;align-items:center;gap:6px}
+.cm-chart-key i{flex:none;width:16px;height:3px;border-radius:2px}
+/* The plot: its weeks across the width it has, from the gutter of the counts; its counts down a height of its device. */
+.cm-plot{--l:28px;--r:10px;--y0:186px;--dy:160px;position:relative;width:100%;height:210px;margin-top:8px}
+.cm-plot-in{position:absolute;left:var(--l);right:var(--r);top:0;height:100%}
+.cm-grid{position:absolute;left:var(--l);right:4px;height:1px;background:#F2F2F7}
+.cm-yl{position:absolute;left:0;width:22px;text-align:right;font-size:10px;line-height:12px;color:#6E6E73}
+.cm-xl{position:absolute;bottom:0;transform:translateX(-50%);font-size:10px;line-height:12px;color:#6E6E73;white-space:nowrap}
+.cm-vline{position:absolute;top:20px;bottom:24px;width:0;border-left:1.5px dashed rgba(0,113,227,0.55)}
+.cm-cursor{border-left-color:rgba(29,29,31,0.35)}
+.cm-mark{position:absolute;top:0;transform:translateX(-50%);box-sizing:border-box;min-width:18px;height:18px;padding:0 5px;border-radius:9px;white-space:nowrap;background:#0071E3;color:#FFFFFF;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.cm-lines{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible}
+/* On a computer's window the lines span the band of the counts, from 0 at --y0 up by --dy, whatever the plot's height. */
+.cm-win .cm-lines{top:calc(var(--y0) - var(--dy));height:var(--dy)}
+.cm-dot{position:absolute;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:5px;box-shadow:0 0 0 2px #FFFFFF}
+.cm-chart-sum{margin:8px 0 0;font-size:13px;line-height:19px;color:#3A3A3C}
+.cm-effect{margin:8px 0 0;padding:10px 12px;border-radius:12px;background:#E8F1FD;font-size:13px;line-height:19px;color:#0A3D7A}
+.cm-weekbar{flex:1 1 100%;order:3;min-height:76px;border-radius:20px;padding:8px 20px;display:flex;flex-direction:column;justify-content:center}
+.cm-wb-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.cm-play{flex:none;height:44px;padding:0 16px 0 12px;border-radius:22px;background:#0071E3;color:#FFFFFF;font-size:14px;font-weight:600;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.cm-play svg{width:18px;height:18px}
+.cm-step-b{flex:none;width:44px;height:44px;border-radius:22px;background:#F2F2F7;color:#1D1D1F;display:flex;align-items:center;justify-content:center}
+.cm-step-b[aria-disabled="true"]{color:#8E8E93;cursor:default}
+.cm-slider{flex:1 1 260px;min-width:0;padding:0 8px;display:flex;flex-direction:column}
+.cm-slider label{min-height:18px;font-size:13px;line-height:18px;font-weight:600}
+/* The range is a target of 44 high, drawn into the room of 28 between its label and its weeks. */
+.cm-range{box-sizing:border-box;width:100%;height:44px;margin:-8px 0;accent-color:#0071E3;background:transparent}
+.cm-ticks{display:flex;justify-content:space-between;font-size:10px;line-height:14px;color:#6E6E73}
+.cm-ticks>span{flex:0 1 24px;min-width:0;text-align:center}
+.cm-wb-gain{flex:0 1 300px;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.cm-wb-names{margin:0;max-width:100%;font-size:12px;line-height:16px;color:#6E6E73;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cm-wb-head{display:flex;align-items:center;gap:8px}
+.cm-wb-head>.cm-card-title{flex:1 1 auto;min-width:0}
+.cm-prog-empty{flex:1 1 100%;min-height:320px;border-radius:20px;padding:32px 24px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center}
+.cm-empty-icon{width:56px;height:56px;border-radius:16px;background:#E8F1FD;color:#0066CC;display:flex;align-items:center;justify-content:center}
+.cm-empty-text{margin:0;max-width:440px;font-size:14px;line-height:20px;color:#6E6E73}
+.cm-prog-empty .cm-change{margin-top:6px}
+.cm-phone .cm-prog{margin-top:10px;flex-direction:column;flex-wrap:nowrap;gap:10px}
+.cm-phone .cm-card-title{font-size:15px;line-height:20px}
+.cm-phone .cm-weekbar{flex:none;order:1;min-height:0;border-radius:16px;padding:12px;justify-content:flex-start;gap:4px}
+.cm-phone .cm-wb-row{gap:10px;margin-top:6px}
+.cm-phone .cm-back{margin-left:auto}
+.cm-phone .cm-slider{flex:1 1 100%;padding:0}
+.cm-phone .cm-slider label{font-size:12px}
+.cm-phone .cm-wb-names{-webkit-line-clamp:3}
+.cm-phone .cm-gain{flex:none}
+.cm-phone .cm-chart{flex:none;order:2;border-radius:16px;padding:12px}
+.cm-phone .cm-chart-key{gap:4px 12px}
+.cm-phone .cm-chart-key i{width:14px}
+.cm-phone .cm-plot{--l:26px;--r:16px;--y0:176px;--dy:156px;height:196px;margin-top:8px}
+.cm-phone .cm-yl{width:20px}
+.cm-phone .cm-vline{top:18px;bottom:20px}
+.cm-phone .cm-mark{min-width:16px;height:16px;padding:0 4px;border-radius:8px;font-size:10px}
+.cm-phone .cm-dot{width:9px;height:9px;margin:-4.5px 0 0 -4.5px}
+.cm-phone .cm-chart-sum{margin-top:8px;line-height:18px}
+.cm-phone .cm-effect{line-height:18px}
+.cm-phone .cm-wmap{flex:none;order:3;background:transparent;border-radius:0;padding:0;gap:6px}
+.cm-phone .cm-wmap-head{min-height:0;padding:6px 4px 0}
+.cm-phone .cm-wmap-head>.cm-card-title{font-size:13px;line-height:18px;color:#6E6E73}
+.cm-phone .cm-row{min-height:0;flex-direction:column;align-items:stretch;gap:8px;padding:10px 12px;background:#FFFFFF;border:1.5px solid #FFFFFF}
+.cm-phone .cm-row[aria-pressed="true"]{background:#E8F1FD;border-color:#0071E3}
+.cm-phone .cm-row[aria-pressed="true"] .cm-row-c{color:#0A3D7A}
+.cm-phone .cm-row-top{gap:8px}
+.cm-phone .cm-row-ini{width:22px;height:22px;border-radius:6px;font-size:11px}
+.cm-phone .cm-row-ini.cm-ini-goal{border-radius:11px}
+.cm-phone .cm-row-w{flex:1 1 auto;width:auto;display:flex;align-items:baseline;gap:8px}
+.cm-phone .cm-row-n{flex:1 1 auto;min-width:0}
+.cm-phone .cm-row-c{flex:none;margin:0}
+.cm-phone .cm-row-cells{gap:4px}
+.cm-phone .cm-hc{width:15px;height:15px;border-radius:4px}
+.cm-phone .cm-hc svg{width:11px;height:11px}
+.cm-phone .cm-prog-empty{flex:none;min-height:280px;border-radius:16px;padding:24px 16px}
+
+/* Portrait: the five indicators in a row on the iPad, fewer to a row where they do not fit; the letter, the books beside it, under it
+   where both do not fit. On the phone the indicators two to a row, the first across, then the letter and the books in one column. */
+.cm-port{margin-top:12px;display:flex;flex-direction:column;gap:12px}
+.cm-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(176px,1fr));gap:12px}
+.cm-kpi{box-sizing:border-box;height:104px;min-width:0;background:#FFFFFF;border-radius:16px;padding:12px 14px;display:flex;flex-direction:column}
+.cm-kpi-t{font-size:12px;line-height:16px;font-weight:600;color:#6E6E73;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cm-kpi-row{margin-top:4px;display:flex;align-items:flex-end;gap:8px}
+.cm-kpi-v{flex:1 1 auto;min-width:0;height:32px;font-size:26px;line-height:32px;font-weight:700;letter-spacing:-0.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cm-kpi-u{font-size:13px;font-weight:600;letter-spacing:0;color:#6E6E73}
+.cm-spark{flex:none;width:64px;height:26px}
+.cm-kpi-d{margin-top:auto;min-height:16px;font-size:12px;line-height:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cm-letter{border-radius:20px;padding:18px 22px;display:flex;flex-direction:column;gap:14px}
+.cm-l-head{display:flex;align-items:center;gap:10px;min-height:32px}
+.cm-ai{flex:none;width:30px;height:30px;border-radius:9px;background:#F3ECFB;color:#7A2EA8;display:flex;align-items:center;justify-content:center}
+.cm-l-head>.cm-card-title{flex:1 1 auto;min-width:0}
+/* Refresh is a pill of 32 in its target of 44. */
+.cm-refresh{flex:none;height:44px;margin:-6px -6px -6px 0;padding:0 6px;display:inline-flex;align-items:center}
+.cm-refresh>span{height:32px;padding:0 12px;border-radius:16px;background:#F2F2F7;color:#1D1D1F;font-size:13px;font-weight:600;display:inline-flex;align-items:center}
+.cm-refresh[aria-disabled="true"]{cursor:default}
+.cm-refresh[aria-disabled="true"]>span{color:#636366}
+/* The letter and the books side by side, a line between them; wrapped, the line goes out of the card by the clip of .cm-l-clip,
+   whose room of 10 above and below keeps the targets of the chips on the first and the last line whole, and of 4 at the sides the focus ring. */
+.cm-l-clip{overflow:hidden;padding:10px 4px;margin:-10px -4px}
+.cm-l-body{margin-left:-29px;display:flex;flex-wrap:wrap;row-gap:18px}
+.cm-l-text{flex:999 1 420px;min-width:0;box-sizing:border-box;padding:0 28px 0 29px;display:flex;flex-direction:column;gap:12px}
+.cm-lp{margin:0;font-size:15px;line-height:24px}
+/* A skill's name in the letter: a chip on its line, a target of 44 high across the lines above and below it. */
+.cm-lc{position:relative;display:inline;padding:1px 7px;border-radius:7px;font-size:14px;font-weight:600;white-space:nowrap}
+.cm-lc::after{content:"";position:absolute;left:0;right:0;top:50%;height:44px;margin-top:-22px}
+.cm-l-acts{display:flex;flex-wrap:wrap;gap:8px}
+.cm-act{height:44px;padding:0 16px;border-radius:22px;background:#E8F1FD;color:#0066CC;font-size:14px;font-weight:600;white-space:nowrap}
+.cm-act-on{background:#0071E3;color:#FFFFFF}
+.cm-books{flex:1 1 360px;min-width:0;box-sizing:border-box;border-left:1px solid #F2F2F7;padding-left:28px;display:flex;flex-direction:column;gap:14px}
+.cm-books-title{margin:0;font-size:15px;line-height:20px;font-weight:600}
+.cm-book{display:flex;align-items:center;gap:12px}
+.cm-cover{flex:none;width:30px;height:40px;border-radius:3px 6px 6px 3px;box-shadow:inset 3px 0 0 rgba(0,0,0,0.08)}
+.cm-book-w{flex:1 1 auto;min-width:0;font-size:14px;line-height:19px}
+.cm-book-a{color:#6E6E73}
+.cm-book-why{display:block;font-size:13px;line-height:18px;color:#3A3A3C}
+.cm-books-note{margin:auto 0 0;font-size:12px;line-height:17px;color:#6E6E73}
+.cm-l-foot{margin:0;min-height:17px;font-size:12px;line-height:17px;color:#6E6E73}
+.cm-wrong{position:relative;display:inline;font-size:12px;font-weight:600;color:#0066CC}
+.cm-wrong::after{content:"";position:absolute;left:0;right:0;top:50%;height:44px;margin-top:-22px}
+.cm-l-line{height:24px;display:flex;align-items:center}
+.cm-port-empty{flex:none;min-height:300px}
+.cm-phone .cm-port{margin-top:10px;gap:10px}
+.cm-phone .cm-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.cm-phone .cm-kpi:first-child{grid-column:1 / -1}
+.cm-phone .cm-kpi{height:96px;padding:10px 12px;border-radius:16px}
+.cm-phone .cm-kpi-v{height:28px;font-size:22px;line-height:28px}
+.cm-phone .cm-kpi-u{font-size:12px}
+.cm-phone .cm-spark{width:48px;height:20px}
+.cm-phone .cm-kpi-d{font-size:11.5px}
+.cm-phone .cm-letter{border-radius:16px;padding:14px 16px;gap:12px}
+.cm-phone .cm-ai{width:28px;height:28px;border-radius:8px}
+.cm-phone .cm-l-body{margin-left:0;flex-direction:column;flex-wrap:nowrap;row-gap:16px}
+.cm-phone .cm-l-text{flex:none;padding:0}
+.cm-phone .cm-lp{line-height:23px}
+.cm-phone .cm-l-line{height:23px}
+.cm-phone .cm-books{flex:none;border-left:0;border-top:1px solid #F2F2F7;padding:16px 0 0}
+.cm-phone .cm-act{padding:0 14px}
+.cm-phone .cm-port-empty{min-height:260px}
+
+/* The skeleton: a shape is #ECECEF, a lighter band sweeping across it from right to left. */
+.cm-sk{display:block;flex:none;border-radius:6px;background:linear-gradient(90deg,#ECECEF 0%,#F7F7F9 45%,#ECECEF 90%);background-size:220% 100%;animation:cmSweep 1.5s ease-in-out infinite}
+@keyframes cmSweep{from{background-position:120% 0}to{background-position:-120% 0}}
+@media (prefers-reduced-motion: reduce){.cm-sk,.cm-pop,.cm-sheet{animation:none}.cm-hc{transition:none}}
+@media (forced-colors: active){.cm-lc{border:1px solid ButtonText}}
+@media (forced-colors: active){.cm-sk{outline:1px solid GrayText}}
+/* A computer's window: each size the phone's rules set otherwise than the iPad's, from the phone's at 390 to the iPad's at 1194 along a
+   line, at no step — the same on both sides of 600, where only the layout changes; the four after them keep what the sheet's preview
+   sets for itself on both devices. The pop-over and the sheet themselves are the layout's. The test of the mockup holds these to the rules above. */
+.cm.cm-win .cm-head{row-gap:clamp(10px, calc(10px + 0.00248756 * (100vw - 390px)), 12px);min-height:clamp(0px, calc(0px + 0.07462687 * (100vw - 390px)), 60px)}
+.cm.cm-win .cm-h1{font-size:clamp(26px, calc(26px + 0.00497512 * (100vw - 390px)), 30px);line-height:clamp(32px, calc(32px + 0.00497512 * (100vw - 390px)), 36px);letter-spacing:clamp(-0.4px, calc(-0.3px + -0.00012438 * (100vw - 390px)), -0.3px)}
+.cm.cm-win .cm-sum{font-size:clamp(13px, calc(13px + 0.00124378 * (100vw - 390px)), 14px);line-height:clamp(18px, calc(18px + 0.00248756 * (100vw - 390px)), 20px);min-height:clamp(18px, calc(18px + 0.00248756 * (100vw - 390px)), 20px)}
+.cm.cm-win .cm-tabs{border-top-left-radius:clamp(11px, calc(11px + 0.00248756 * (100vw - 390px)), 13px);border-top-right-radius:clamp(11px, calc(11px + 0.00248756 * (100vw - 390px)), 13px);border-bottom-right-radius:clamp(11px, calc(11px + 0.00248756 * (100vw - 390px)), 13px);border-bottom-left-radius:clamp(11px, calc(11px + 0.00248756 * (100vw - 390px)), 13px)}
+.cm.cm-win .cm-tab{min-width:clamp(0px, calc(0px + 0.13930348 * (100vw - 390px)), 112px);padding-right:clamp(8px, calc(8px + 0.00995025 * (100vw - 390px)), 16px);padding-left:clamp(8px, calc(8px + 0.00995025 * (100vw - 390px)), 16px);border-top-left-radius:clamp(8px, calc(8px + 0.00248756 * (100vw - 390px)), 10px);border-top-right-radius:clamp(8px, calc(8px + 0.00248756 * (100vw - 390px)), 10px);border-bottom-right-radius:clamp(8px, calc(8px + 0.00248756 * (100vw - 390px)), 10px);border-bottom-left-radius:clamp(8px, calc(8px + 0.00248756 * (100vw - 390px)), 10px)}
+.cm.cm-win .cm-goal{padding-top:clamp(6px, calc(12px + -0.00746269 * (100vw - 390px)), 12px);padding-right:clamp(8px, calc(12px + -0.00497512 * (100vw - 390px)), 12px);padding-bottom:clamp(6px, calc(12px + -0.00746269 * (100vw - 390px)), 12px);row-gap:clamp(8px, calc(10px + -0.00248756 * (100vw - 390px)), 10px);column-gap:clamp(10px, calc(10px + 0.00248756 * (100vw - 390px)), 12px)}
+.cm.cm-win .cm-goal-icon{width:clamp(28px, calc(28px + 0.00497512 * (100vw - 390px)), 32px);height:clamp(28px, calc(28px + 0.00497512 * (100vw - 390px)), 32px);border-top-left-radius:clamp(9px, calc(9px + 0.00124378 * (100vw - 390px)), 10px);border-top-right-radius:clamp(9px, calc(9px + 0.00124378 * (100vw - 390px)), 10px);border-bottom-right-radius:clamp(9px, calc(9px + 0.00124378 * (100vw - 390px)), 10px);border-bottom-left-radius:clamp(9px, calc(9px + 0.00124378 * (100vw - 390px)), 10px)}
+.cm.cm-win .cm-goal-label{font-size:clamp(14px, calc(15px + -0.00124378 * (100vw - 390px)), 15px)}
+.cm.cm-win .cm-chips{row-gap:clamp(6px, calc(6px + 0.00248756 * (100vw - 390px)), 8px);column-gap:clamp(6px, calc(6px + 0.00248756 * (100vw - 390px)), 8px)}
+.cm.cm-win .cm-chip{height:clamp(32px, calc(32px + 0.00497512 * (100vw - 390px)), 36px);padding-right:clamp(10px, calc(10px + 0.00248756 * (100vw - 390px)), 12px);border-top-left-radius:clamp(16px, calc(16px + 0.00248756 * (100vw - 390px)), 18px);border-top-right-radius:clamp(16px, calc(16px + 0.00248756 * (100vw - 390px)), 18px);border-bottom-right-radius:clamp(16px, calc(16px + 0.00248756 * (100vw - 390px)), 18px);border-bottom-left-radius:clamp(16px, calc(16px + 0.00248756 * (100vw - 390px)), 18px);row-gap:clamp(6px, calc(6px + 0.00124378 * (100vw - 390px)), 7px);column-gap:clamp(6px, calc(6px + 0.00124378 * (100vw - 390px)), 7px);font-size:clamp(13px, calc(13px + 0.00124378 * (100vw - 390px)), 14px)}
+.cm.cm-win .cm-chip-k{width:clamp(24px, calc(24px + 0.00497512 * (100vw - 390px)), 28px);height:clamp(24px, calc(24px + 0.00497512 * (100vw - 390px)), 28px);border-top-left-radius:clamp(12px, calc(12px + 0.00248756 * (100vw - 390px)), 14px);border-top-right-radius:clamp(12px, calc(12px + 0.00248756 * (100vw - 390px)), 14px);border-bottom-right-radius:clamp(12px, calc(12px + 0.00248756 * (100vw - 390px)), 14px);border-bottom-left-radius:clamp(12px, calc(12px + 0.00248756 * (100vw - 390px)), 14px);font-size:clamp(12px, calc(12px + 0.00124378 * (100vw - 390px)), 13px)}
+.cm.cm-win .cm-chip-meta{font-size:clamp(12px, calc(12px + 0.00124378 * (100vw - 390px)), 13px)}
+.cm.cm-win .cm-none{font-size:clamp(13px, calc(13px + 0.00124378 * (100vw - 390px)), 14px)}
+.cm.cm-win .cm-change{padding-right:clamp(12px, calc(12px + 0.00497512 * (100vw - 390px)), 16px);padding-left:clamp(12px, calc(12px + 0.00497512 * (100vw - 390px)), 16px);border-top-left-radius:clamp(10px, calc(10px + 0.00248756 * (100vw - 390px)), 12px);border-top-right-radius:clamp(10px, calc(10px + 0.00248756 * (100vw - 390px)), 12px);border-bottom-right-radius:clamp(10px, calc(10px + 0.00248756 * (100vw - 390px)), 12px);border-bottom-left-radius:clamp(10px, calc(10px + 0.00248756 * (100vw - 390px)), 12px)}
+.cm.cm-win .cm-areas{margin-top:clamp(10px, calc(10px + 0.00248756 * (100vw - 390px)), 12px);row-gap:clamp(10px, calc(10px + 0.00248756 * (100vw - 390px)), 12px);column-gap:clamp(10px, calc(10px + 0.00248756 * (100vw - 390px)), 12px)}
+.cm.cm-win .cm-area{border-top-left-radius:clamp(16px, calc(16px + 0.00248756 * (100vw - 390px)), 18px);border-top-right-radius:clamp(16px, calc(16px + 0.00248756 * (100vw - 390px)), 18px);border-bottom-right-radius:clamp(16px, calc(16px + 0.00248756 * (100vw - 390px)), 18px);border-bottom-left-radius:clamp(16px, calc(16px + 0.00248756 * (100vw - 390px)), 18px);padding-top:clamp(12px, calc(12px + 0.00248756 * (100vw - 390px)), 14px);padding-right:clamp(12px, calc(12px + 0.00497512 * (100vw - 390px)), 16px);padding-bottom:clamp(12px, calc(12px + 0.00497512 * (100vw - 390px)), 16px);padding-left:clamp(12px, calc(12px + 0.00497512 * (100vw - 390px)), 16px);row-gap:clamp(8px, calc(8px + 0.00248756 * (100vw - 390px)), 10px);column-gap:clamp(8px, calc(8px + 0.00248756 * (100vw - 390px)), 10px)}
+.cm.cm-win .cm-area-head{column-gap:clamp(8px, calc(8px + 0.00248756 * (100vw - 390px)), 10px);min-height:clamp(24px, calc(24px + 0.00497512 * (100vw - 390px)), 28px)}
+.cm.cm-win .cm-ini{width:clamp(24px, calc(24px + 0.00497512 * (100vw - 390px)), 28px);height:clamp(24px, calc(24px + 0.00497512 * (100vw - 390px)), 28px);border-top-left-radius:clamp(7px, calc(7px + 0.00124378 * (100vw - 390px)), 8px);border-top-right-radius:clamp(7px, calc(7px + 0.00124378 * (100vw - 390px)), 8px);border-bottom-right-radius:clamp(7px, calc(7px + 0.00124378 * (100vw - 390px)), 8px);border-bottom-left-radius:clamp(7px, calc(7px + 0.00124378 * (100vw - 390px)), 8px);font-size:clamp(12px, calc(12px + 0.00248756 * (100vw - 390px)), 14px)}
+.cm.cm-win .cm-ini-goal{border-top-left-radius:clamp(12px, calc(12px + 0.00248756 * (100vw - 390px)), 14px);border-top-right-radius:clamp(12px, calc(12px + 0.00248756 * (100vw - 390px)), 14px);border-bottom-right-radius:clamp(12px, calc(12px + 0.00248756 * (100vw - 390px)), 14px);border-bottom-left-radius:clamp(12px, calc(12px + 0.00248756 * (100vw - 390px)), 14px)}
+.cm.cm-win .cm-area-name{font-size:clamp(15px, calc(15px + 0.00124378 * (100vw - 390px)), 16px)}
+.cm.cm-win .cm-gain{height:clamp(22px, calc(22px + 0.00248756 * (100vw - 390px)), 24px);padding-right:clamp(7px, calc(7px + 0.00248756 * (100vw - 390px)), 9px);padding-left:clamp(7px, calc(7px + 0.00248756 * (100vw - 390px)), 9px);border-top-left-radius:clamp(11px, calc(11px + 0.00124378 * (100vw - 390px)), 12px);border-top-right-radius:clamp(11px, calc(11px + 0.00124378 * (100vw - 390px)), 12px);border-bottom-right-radius:clamp(11px, calc(11px + 0.00124378 * (100vw - 390px)), 12px);border-bottom-left-radius:clamp(11px, calc(11px + 0.00124378 * (100vw - 390px)), 12px)}
+.cm.cm-win .cm-count{font-size:clamp(12px, calc(12px + 0.00124378 * (100vw - 390px)), 13px)}
+.cm.cm-win .cm-bar{height:clamp(5px, calc(5px + 0.00124378 * (100vw - 390px)), 6px)}
+.cm.cm-win .cm-cells{row-gap:clamp(0px, calc(0px + 0.00497512 * (100vw - 390px)), 4px);column-gap:clamp(0px, calc(0px + 0.00497512 * (100vw - 390px)), 4px);margin-top:clamp(-5px, calc(-5px + 0.00373134 * (100vw - 390px)), -2px);margin-right:clamp(-5px, calc(-5px + 0.00373134 * (100vw - 390px)), -2px);margin-bottom:clamp(-5px, calc(-5px + 0.00373134 * (100vw - 390px)), -2px);margin-left:clamp(-5px, calc(-5px + 0.00373134 * (100vw - 390px)), -2px)}
+.cm.cm-win .cm-sq{width:clamp(34px, calc(34px + 0.00746269 * (100vw - 390px)), 40px);height:clamp(34px, calc(34px + 0.00746269 * (100vw - 390px)), 40px);border-top-left-radius:clamp(9px, calc(9px + 0.00124378 * (100vw - 390px)), 10px);border-top-right-radius:clamp(9px, calc(9px + 0.00124378 * (100vw - 390px)), 10px);border-bottom-right-radius:clamp(9px, calc(9px + 0.00124378 * (100vw - 390px)), 10px);border-bottom-left-radius:clamp(9px, calc(9px + 0.00124378 * (100vw - 390px)), 10px)}
+.cm.cm-win .cm-sq svg{width:clamp(15px, calc(15px + 0.00373134 * (100vw - 390px)), 18px);height:clamp(15px, calc(15px + 0.00373134 * (100vw - 390px)), 18px)}
+.cm.cm-win .cm-star{top:clamp(-6px, calc(-5px + -0.00124378 * (100vw - 390px)), -5px);right:clamp(-6px, calc(-5px + -0.00124378 * (100vw - 390px)), -5px);width:clamp(16px, calc(16px + 0.00248756 * (100vw - 390px)), 18px);height:clamp(16px, calc(16px + 0.00248756 * (100vw - 390px)), 18px);border-top-left-radius:clamp(8px, calc(8px + 0.00124378 * (100vw - 390px)), 9px);border-top-right-radius:clamp(8px, calc(8px + 0.00124378 * (100vw - 390px)), 9px);border-bottom-right-radius:clamp(8px, calc(8px + 0.00124378 * (100vw - 390px)), 9px);border-bottom-left-radius:clamp(8px, calc(8px + 0.00124378 * (100vw - 390px)), 9px)}
+.cm.cm-win .cm-star svg{width:clamp(10px, calc(10px + 0.00124378 * (100vw - 390px)), 11px);height:clamp(10px, calc(10px + 0.00124378 * (100vw - 390px)), 11px)}
+.cm.cm-win .cm-diamond{bottom:clamp(-4px, calc(-3px + -0.00124378 * (100vw - 390px)), -3px);left:clamp(-4px, calc(-3px + -0.00124378 * (100vw - 390px)), -3px);width:clamp(9px, calc(9px + 0.00124378 * (100vw - 390px)), 10px);height:clamp(9px, calc(9px + 0.00124378 * (100vw - 390px)), 10px)}
+.cm.cm-win .cm-cell>.cm-sk{border-top-left-radius:clamp(9px, calc(9px + 0.00124378 * (100vw - 390px)), 10px);border-top-right-radius:clamp(9px, calc(9px + 0.00124378 * (100vw - 390px)), 10px);border-bottom-right-radius:clamp(9px, calc(9px + 0.00124378 * (100vw - 390px)), 10px);border-bottom-left-radius:clamp(9px, calc(9px + 0.00124378 * (100vw - 390px)), 10px)}
+.cm.cm-win .cm-key{column-gap:clamp(16px, calc(16px + 0.00746269 * (100vw - 390px)), 22px);font-size:clamp(12px, calc(12px + 0.00124378 * (100vw - 390px)), 13px)}
+.cm.cm-win .cm-go{height:clamp(44px, calc(48px + -0.00497512 * (100vw - 390px)), 48px);font-size:clamp(15px, calc(16px + -0.00124378 * (100vw - 390px)), 16px)}
+.cm.cm-win .cm-qi{min-height:clamp(48px, calc(48px + 0.00497512 * (100vw - 390px)), 52px);row-gap:clamp(10px, calc(10px + 0.00248756 * (100vw - 390px)), 12px);column-gap:clamp(10px, calc(10px + 0.00248756 * (100vw - 390px)), 12px);padding-top:clamp(5px, calc(5px + 0.00124378 * (100vw - 390px)), 6px);padding-bottom:clamp(5px, calc(5px + 0.00124378 * (100vw - 390px)), 6px)}
+.cm.cm-win .cm-qi-sw{width:clamp(20px, calc(20px + 0.00497512 * (100vw - 390px)), 24px);height:clamp(20px, calc(20px + 0.00497512 * (100vw - 390px)), 24px);border-top-left-radius:clamp(6px, calc(6px + 0.00124378 * (100vw - 390px)), 7px);border-top-right-radius:clamp(6px, calc(6px + 0.00124378 * (100vw - 390px)), 7px);border-bottom-right-radius:clamp(6px, calc(6px + 0.00124378 * (100vw - 390px)), 7px);border-bottom-left-radius:clamp(6px, calc(6px + 0.00124378 * (100vw - 390px)), 7px)}
+.cm.cm-win .cm-qi-n{font-size:clamp(14px, calc(14px + 0.00124378 * (100vw - 390px)), 15px)}
+.cm.cm-win .cm-sheet-head{padding-top:clamp(14px, calc(14px + 0.00746269 * (100vw - 390px)), 20px);padding-right:clamp(16px, calc(16px + 0.00995025 * (100vw - 390px)), 24px);padding-bottom:clamp(10px, calc(10px + 0.00497512 * (100vw - 390px)), 14px);padding-left:clamp(16px, calc(16px + 0.00995025 * (100vw - 390px)), 24px)}
+.cm.cm-win .cm-sheet-title{font-size:clamp(20px, calc(20px + 0.00248756 * (100vw - 390px)), 22px);line-height:clamp(26px, calc(26px + 0.00248756 * (100vw - 390px)), 28px)}
+.cm.cm-win .cm-sheet .cm-pop-sub{font-size:clamp(13px, calc(13px + 0.00124378 * (100vw - 390px)), 14px);line-height:clamp(18px, calc(18px + 0.00248756 * (100vw - 390px)), 20px)}
+.cm.cm-win .cm-sheet-body{row-gap:clamp(16px, calc(16px + 0.00497512 * (100vw - 390px)), 20px);column-gap:clamp(16px, calc(16px + 0.00497512 * (100vw - 390px)), 20px);padding-right:clamp(16px, calc(16px + 0.00995025 * (100vw - 390px)), 24px);padding-bottom:clamp(0px, calc(16px + -0.0199005 * (100vw - 390px)), 16px);padding-left:clamp(16px, calc(16px + 0.00995025 * (100vw - 390px)), 24px)}
+.cm.cm-win .cm-sheet-main{padding-bottom:clamp(0px, calc(0px + 0.01492537 * (100vw - 390px)), 12px)}
+.cm.cm-win .cm-sheet-foot{padding-top:clamp(10px, calc(10px + 0.00497512 * (100vw - 390px)), 14px);padding-right:clamp(16px, calc(16px + 0.00995025 * (100vw - 390px)), 24px);padding-bottom:clamp(14px, calc(28px + -0.01741294 * (100vw - 390px)), 28px);padding-left:clamp(16px, calc(16px + 0.00995025 * (100vw - 390px)), 24px)}
+.cm.cm-win .cm-preview{padding-top:clamp(12px, calc(12px + 0.00497512 * (100vw - 390px)), 16px);padding-right:clamp(14px, calc(14px + 0.00248756 * (100vw - 390px)), 16px);padding-bottom:clamp(12px, calc(12px + 0.00497512 * (100vw - 390px)), 16px);padding-left:clamp(14px, calc(14px + 0.00248756 * (100vw - 390px)), 16px)}
+.cm.cm-win .cm-preview-title{font-size:clamp(15px, calc(15px + 0.00124378 * (100vw - 390px)), 16px)}
+.cm.cm-win .cm-preview .cm-qi{min-height:clamp(46px, calc(46px + 0.00497512 * (100vw - 390px)), 50px);padding-top:clamp(5px, calc(5px + 0.00124378 * (100vw - 390px)), 6px);padding-bottom:clamp(5px, calc(5px + 0.00124378 * (100vw - 390px)), 6px)}
+.cm.cm-win .cm-tgl{height:clamp(48px, calc(52px + -0.00497512 * (100vw - 390px)), 52px);row-gap:clamp(8px, calc(8px + 0.00248756 * (100vw - 390px)), 10px);column-gap:clamp(8px, calc(8px + 0.00248756 * (100vw - 390px)), 10px);padding-right:clamp(10px, calc(10px + 0.00248756 * (100vw - 390px)), 12px);padding-left:clamp(10px, calc(10px + 0.00248756 * (100vw - 390px)), 12px)}
+.cm.cm-win .cm-tgl-k{width:clamp(24px, calc(24px + 0.00248756 * (100vw - 390px)), 26px);height:clamp(24px, calc(24px + 0.00248756 * (100vw - 390px)), 26px);border-top-left-radius:clamp(7px, calc(7px + 0.00124378 * (100vw - 390px)), 8px);border-top-right-radius:clamp(7px, calc(7px + 0.00124378 * (100vw - 390px)), 8px);border-bottom-right-radius:clamp(7px, calc(7px + 0.00124378 * (100vw - 390px)), 8px);border-bottom-left-radius:clamp(7px, calc(7px + 0.00124378 * (100vw - 390px)), 8px);font-size:clamp(12px, calc(12px + 0.00124378 * (100vw - 390px)), 13px)}
+.cm.cm-win .cm-tgl[aria-pressed="true"] .cm-tgl-k{border-top-left-radius:clamp(12px, calc(12px + 0.00124378 * (100vw - 390px)), 13px);border-top-right-radius:clamp(12px, calc(12px + 0.00124378 * (100vw - 390px)), 13px);border-bottom-right-radius:clamp(12px, calc(12px + 0.00124378 * (100vw - 390px)), 13px);border-bottom-left-radius:clamp(12px, calc(12px + 0.00124378 * (100vw - 390px)), 13px)}
+.cm.cm-win .cm-tgl-bar{width:clamp(40px, calc(40px + 0.0199005 * (100vw - 390px)), 56px)}
+.cm.cm-win .cm-tgl-m{font-size:clamp(11px, calc(11px + 0.00124378 * (100vw - 390px)), 12px)}
+.cm.cm-win .cm-item-n{font-size:clamp(14px, calc(14px + 0.00124378 * (100vw - 390px)), 15px)}
+.cm.cm-win .cm-search{font-size:clamp(15px, calc(16px + -0.00124378 * (100vw - 390px)), 16px)}
+.cm.cm-win .cm-clear{font-size:clamp(13px, calc(13px + 0.00248756 * (100vw - 390px)), 15px);padding-right:clamp(4px, calc(4px + 0.00497512 * (100vw - 390px)), 8px);padding-left:clamp(4px, calc(4px + 0.00497512 * (100vw - 390px)), 8px)}
+.cm.cm-win .cm-btn{height:clamp(44px, calc(48px + -0.00497512 * (100vw - 390px)), 48px);font-size:clamp(15px, calc(16px + -0.00124378 * (100vw - 390px)), 16px)}
+.cm.cm-win .cm-prog{margin-top:clamp(10px, calc(10px + 0.00248756 * (100vw - 390px)), 12px);row-gap:clamp(10px, calc(10px + 0.00248756 * (100vw - 390px)), 12px);column-gap:clamp(10px, calc(10px + 0.00248756 * (100vw - 390px)), 12px)}
+.cm.cm-win .cm-card-title{font-size:clamp(15px, calc(15px + 0.00248756 * (100vw - 390px)), 17px);line-height:clamp(20px, calc(20px + 0.00248756 * (100vw - 390px)), 22px)}
+.cm.cm-win .cm-weekbar{min-height:clamp(0px, calc(0px + 0.09452736 * (100vw - 390px)), 76px);border-top-left-radius:clamp(16px, calc(16px + 0.00497512 * (100vw - 390px)), 20px);border-top-right-radius:clamp(16px, calc(16px + 0.00497512 * (100vw - 390px)), 20px);border-bottom-right-radius:clamp(16px, calc(16px + 0.00497512 * (100vw - 390px)), 20px);border-bottom-left-radius:clamp(16px, calc(16px + 0.00497512 * (100vw - 390px)), 20px);padding-top:clamp(8px, calc(12px + -0.00497512 * (100vw - 390px)), 12px);padding-right:clamp(12px, calc(12px + 0.00995025 * (100vw - 390px)), 20px);padding-bottom:clamp(8px, calc(12px + -0.00497512 * (100vw - 390px)), 12px);padding-left:clamp(12px, calc(12px + 0.00995025 * (100vw - 390px)), 20px);row-gap:clamp(0px, calc(4px + -0.00497512 * (100vw - 390px)), 4px);column-gap:clamp(0px, calc(4px + -0.00497512 * (100vw - 390px)), 4px)}
+.cm.cm-win .cm-wb-row{row-gap:clamp(8px, calc(10px + -0.00248756 * (100vw - 390px)), 10px);column-gap:clamp(10px, calc(10px + 0.00248756 * (100vw - 390px)), 12px);margin-top:clamp(0px, calc(6px + -0.00746269 * (100vw - 390px)), 6px)}
+.cm.cm-win .cm-slider{padding-right:clamp(0px, calc(0px + 0.00995025 * (100vw - 390px)), 8px);padding-left:clamp(0px, calc(0px + 0.00995025 * (100vw - 390px)), 8px)}
+.cm.cm-win .cm-slider label{font-size:clamp(12px, calc(12px + 0.00124378 * (100vw - 390px)), 13px)}
+.cm.cm-win .cm-chart{border-top-left-radius:clamp(16px, calc(16px + 0.00497512 * (100vw - 390px)), 20px);border-top-right-radius:clamp(16px, calc(16px + 0.00497512 * (100vw - 390px)), 20px);border-bottom-right-radius:clamp(16px, calc(16px + 0.00497512 * (100vw - 390px)), 20px);border-bottom-left-radius:clamp(16px, calc(16px + 0.00497512 * (100vw - 390px)), 20px);padding-right:clamp(12px, calc(12px + 0.00497512 * (100vw - 390px)), 16px);padding-left:clamp(12px, calc(12px + 0.00497512 * (100vw - 390px)), 16px)}
+.cm.cm-win .cm-chart-key{row-gap:clamp(4px, calc(4px + 0.00248756 * (100vw - 390px)), 6px);column-gap:clamp(12px, calc(12px + 0.00248756 * (100vw - 390px)), 14px)}
+.cm.cm-win .cm-chart-key i{width:clamp(14px, calc(14px + 0.00248756 * (100vw - 390px)), 16px)}
+.cm.cm-win .cm-plot{--l:clamp(26px, calc(26px + 0.00248756 * (100vw - 390px)), 28px);--r:clamp(10px, calc(16px + -0.00746269 * (100vw - 390px)), 16px);--y0:clamp(176px, calc(176px + 0.01243781 * (100vw - 390px)), 186px);--dy:clamp(156px, calc(156px + 0.00497512 * (100vw - 390px)), 160px);height:clamp(196px, calc(196px + 0.01741294 * (100vw - 390px)), 210px)}
+.cm.cm-win .cm-yl{width:clamp(20px, calc(20px + 0.00248756 * (100vw - 390px)), 22px)}
+.cm.cm-win .cm-vline{top:clamp(18px, calc(18px + 0.00248756 * (100vw - 390px)), 20px);bottom:clamp(20px, calc(20px + 0.00497512 * (100vw - 390px)), 24px)}
+.cm.cm-win .cm-mark{min-width:clamp(16px, calc(16px + 0.00248756 * (100vw - 390px)), 18px);height:clamp(16px, calc(16px + 0.00248756 * (100vw - 390px)), 18px);padding-right:clamp(4px, calc(4px + 0.00124378 * (100vw - 390px)), 5px);padding-left:clamp(4px, calc(4px + 0.00124378 * (100vw - 390px)), 5px);border-top-left-radius:clamp(8px, calc(8px + 0.00124378 * (100vw - 390px)), 9px);border-top-right-radius:clamp(8px, calc(8px + 0.00124378 * (100vw - 390px)), 9px);border-bottom-right-radius:clamp(8px, calc(8px + 0.00124378 * (100vw - 390px)), 9px);border-bottom-left-radius:clamp(8px, calc(8px + 0.00124378 * (100vw - 390px)), 9px);font-size:clamp(10px, calc(10px + 0.00124378 * (100vw - 390px)), 11px)}
+.cm.cm-win .cm-dot{width:clamp(9px, calc(9px + 0.00124378 * (100vw - 390px)), 10px);height:clamp(9px, calc(9px + 0.00124378 * (100vw - 390px)), 10px);margin-top:clamp(-5px, calc(-4.5px + -0.00062189 * (100vw - 390px)), -4.5px);margin-left:clamp(-5px, calc(-4.5px + -0.00062189 * (100vw - 390px)), -4.5px)}
+.cm.cm-win .cm-chart-sum{line-height:clamp(18px, calc(18px + 0.00124378 * (100vw - 390px)), 19px)}
+.cm.cm-win .cm-effect{line-height:clamp(18px, calc(18px + 0.00124378 * (100vw - 390px)), 19px)}
+.cm.cm-win .cm-wmap{border-top-left-radius:clamp(0px, calc(0px + 0.02487562 * (100vw - 390px)), 20px);border-top-right-radius:clamp(0px, calc(0px + 0.02487562 * (100vw - 390px)), 20px);border-bottom-right-radius:clamp(0px, calc(0px + 0.02487562 * (100vw - 390px)), 20px);border-bottom-left-radius:clamp(0px, calc(0px + 0.02487562 * (100vw - 390px)), 20px);padding-top:clamp(0px, calc(0px + 0.01243781 * (100vw - 390px)), 10px);padding-right:clamp(0px, calc(0px + 0.01243781 * (100vw - 390px)), 10px);padding-bottom:clamp(0px, calc(0px + 0.00995025 * (100vw - 390px)), 8px);padding-left:clamp(0px, calc(0px + 0.01243781 * (100vw - 390px)), 10px);row-gap:clamp(4px, calc(6px + -0.00248756 * (100vw - 390px)), 6px);column-gap:clamp(4px, calc(6px + -0.00248756 * (100vw - 390px)), 6px)}
+.cm.cm-win .cm-wmap-head{min-height:clamp(0px, calc(0px + 0.03482587 * (100vw - 390px)), 28px);padding-top:clamp(0px, calc(6px + -0.00746269 * (100vw - 390px)), 6px);padding-right:clamp(4px, calc(4px + 0.00248756 * (100vw - 390px)), 6px);padding-bottom:clamp(0px, calc(0px + 0.00497512 * (100vw - 390px)), 4px);padding-left:clamp(4px, calc(4px + 0.00248756 * (100vw - 390px)), 6px)}
+.cm.cm-win .cm-wmap-head>.cm-card-title{font-size:clamp(13px, calc(13px + 0.00497512 * (100vw - 390px)), 17px);line-height:clamp(18px, calc(18px + 0.00497512 * (100vw - 390px)), 22px)}
+.cm.cm-win .cm-row{min-height:clamp(0px, calc(0px + 0.06965174 * (100vw - 390px)), 56px);row-gap:clamp(8px, calc(8px + 0.00248756 * (100vw - 390px)), 10px);column-gap:clamp(8px, calc(8px + 0.00248756 * (100vw - 390px)), 10px);padding-top:clamp(5px, calc(10px + -0.00621891 * (100vw - 390px)), 10px);padding-right:clamp(8px, calc(12px + -0.00497512 * (100vw - 390px)), 12px);padding-bottom:clamp(5px, calc(10px + -0.00621891 * (100vw - 390px)), 10px);padding-left:clamp(8px, calc(12px + -0.00497512 * (100vw - 390px)), 12px)}
+.cm.cm-win .cm-row-top{row-gap:clamp(8px, calc(8px + 0.00248756 * (100vw - 390px)), 10px);column-gap:clamp(8px, calc(8px + 0.00248756 * (100vw - 390px)), 10px)}
+.cm.cm-win .cm-row-ini{width:clamp(22px, calc(22px + 0.00497512 * (100vw - 390px)), 26px);height:clamp(22px, calc(22px + 0.00497512 * (100vw - 390px)), 26px);border-top-left-radius:clamp(6px, calc(6px + 0.00248756 * (100vw - 390px)), 8px);border-top-right-radius:clamp(6px, calc(6px + 0.00248756 * (100vw - 390px)), 8px);border-bottom-right-radius:clamp(6px, calc(6px + 0.00248756 * (100vw - 390px)), 8px);border-bottom-left-radius:clamp(6px, calc(6px + 0.00248756 * (100vw - 390px)), 8px);font-size:clamp(11px, calc(11px + 0.00248756 * (100vw - 390px)), 13px)}
+.cm.cm-win .cm-row-ini.cm-ini-goal{border-top-left-radius:clamp(11px, calc(11px + 0.00248756 * (100vw - 390px)), 13px);border-top-right-radius:clamp(11px, calc(11px + 0.00248756 * (100vw - 390px)), 13px);border-bottom-right-radius:clamp(11px, calc(11px + 0.00248756 * (100vw - 390px)), 13px);border-bottom-left-radius:clamp(11px, calc(11px + 0.00248756 * (100vw - 390px)), 13px)}
+.cm.cm-win .cm-row-w{row-gap:clamp(0px, calc(8px + -0.00995025 * (100vw - 390px)), 8px);column-gap:clamp(0px, calc(8px + -0.00995025 * (100vw - 390px)), 8px)}
+.cm.cm-win .cm-row-c{margin-top:clamp(0px, calc(0px + 0.00373134 * (100vw - 390px)), 3px)}
+.cm.cm-win .cm-row-cells{row-gap:clamp(4px, calc(4px + 0.00248756 * (100vw - 390px)), 6px);column-gap:clamp(4px, calc(4px + 0.00248756 * (100vw - 390px)), 6px)}
+.cm.cm-win .cm-hc{width:clamp(15px, calc(15px + 0.00870647 * (100vw - 390px)), 22px);height:clamp(15px, calc(15px + 0.00870647 * (100vw - 390px)), 22px);border-top-left-radius:clamp(4px, calc(4px + 0.00248756 * (100vw - 390px)), 6px);border-top-right-radius:clamp(4px, calc(4px + 0.00248756 * (100vw - 390px)), 6px);border-bottom-right-radius:clamp(4px, calc(4px + 0.00248756 * (100vw - 390px)), 6px);border-bottom-left-radius:clamp(4px, calc(4px + 0.00248756 * (100vw - 390px)), 6px)}
+.cm.cm-win .cm-hc svg{width:clamp(11px, calc(11px + 0.00124378 * (100vw - 390px)), 12px);height:clamp(11px, calc(11px + 0.00124378 * (100vw - 390px)), 12px)}
+.cm.cm-win .cm-prog-empty{min-height:clamp(280px, calc(280px + 0.04975124 * (100vw - 390px)), 320px);border-top-left-radius:clamp(16px, calc(16px + 0.00497512 * (100vw - 390px)), 20px);border-top-right-radius:clamp(16px, calc(16px + 0.00497512 * (100vw - 390px)), 20px);border-bottom-right-radius:clamp(16px, calc(16px + 0.00497512 * (100vw - 390px)), 20px);border-bottom-left-radius:clamp(16px, calc(16px + 0.00497512 * (100vw - 390px)), 20px);padding-top:clamp(24px, calc(24px + 0.00995025 * (100vw - 390px)), 32px);padding-right:clamp(16px, calc(16px + 0.00995025 * (100vw - 390px)), 24px);padding-bottom:clamp(24px, calc(24px + 0.00995025 * (100vw - 390px)), 32px);padding-left:clamp(16px, calc(16px + 0.00995025 * (100vw - 390px)), 24px)}
+.cm.cm-win .cm-port{margin-top:clamp(10px, calc(10px + 0.00248756 * (100vw - 390px)), 12px);row-gap:clamp(10px, calc(10px + 0.00248756 * (100vw - 390px)), 12px);column-gap:clamp(10px, calc(10px + 0.00248756 * (100vw - 390px)), 12px)}
+.cm.cm-win .cm-kpis{row-gap:clamp(10px, calc(10px + 0.00248756 * (100vw - 390px)), 12px);column-gap:clamp(10px, calc(10px + 0.00248756 * (100vw - 390px)), 12px)}
+.cm.cm-win .cm-kpi{height:clamp(96px, calc(96px + 0.00995025 * (100vw - 390px)), 104px);padding-top:clamp(10px, calc(10px + 0.00248756 * (100vw - 390px)), 12px);padding-right:clamp(12px, calc(12px + 0.00248756 * (100vw - 390px)), 14px);padding-bottom:clamp(10px, calc(10px + 0.00248756 * (100vw - 390px)), 12px);padding-left:clamp(12px, calc(12px + 0.00248756 * (100vw - 390px)), 14px)}
+.cm.cm-win .cm-kpi-v{height:clamp(28px, calc(28px + 0.00497512 * (100vw - 390px)), 32px);font-size:clamp(22px, calc(22px + 0.00497512 * (100vw - 390px)), 26px);line-height:clamp(28px, calc(28px + 0.00497512 * (100vw - 390px)), 32px)}
+.cm.cm-win .cm-kpi-u{font-size:clamp(12px, calc(12px + 0.00124378 * (100vw - 390px)), 13px)}
+.cm.cm-win .cm-spark{width:clamp(48px, calc(48px + 0.0199005 * (100vw - 390px)), 64px);height:clamp(20px, calc(20px + 0.00746269 * (100vw - 390px)), 26px)}
+.cm.cm-win .cm-kpi-d{font-size:clamp(11.5px, calc(11.5px + 0.00062189 * (100vw - 390px)), 12px)}
+.cm.cm-win .cm-letter{border-top-left-radius:clamp(16px, calc(16px + 0.00497512 * (100vw - 390px)), 20px);border-top-right-radius:clamp(16px, calc(16px + 0.00497512 * (100vw - 390px)), 20px);border-bottom-right-radius:clamp(16px, calc(16px + 0.00497512 * (100vw - 390px)), 20px);border-bottom-left-radius:clamp(16px, calc(16px + 0.00497512 * (100vw - 390px)), 20px);padding-top:clamp(14px, calc(14px + 0.00497512 * (100vw - 390px)), 18px);padding-right:clamp(16px, calc(16px + 0.00746269 * (100vw - 390px)), 22px);padding-bottom:clamp(14px, calc(14px + 0.00497512 * (100vw - 390px)), 18px);padding-left:clamp(16px, calc(16px + 0.00746269 * (100vw - 390px)), 22px);row-gap:clamp(12px, calc(12px + 0.00248756 * (100vw - 390px)), 14px);column-gap:clamp(12px, calc(12px + 0.00248756 * (100vw - 390px)), 14px)}
+.cm.cm-win .cm-ai{width:clamp(28px, calc(28px + 0.00248756 * (100vw - 390px)), 30px);height:clamp(28px, calc(28px + 0.00248756 * (100vw - 390px)), 30px);border-top-left-radius:clamp(8px, calc(8px + 0.00124378 * (100vw - 390px)), 9px);border-top-right-radius:clamp(8px, calc(8px + 0.00124378 * (100vw - 390px)), 9px);border-bottom-right-radius:clamp(8px, calc(8px + 0.00124378 * (100vw - 390px)), 9px);border-bottom-left-radius:clamp(8px, calc(8px + 0.00124378 * (100vw - 390px)), 9px)}
+.cm.cm-win .cm-l-body{margin-left:clamp(-29px, calc(0px + -0.03606965 * (100vw - 390px)), 0px);row-gap:clamp(16px, calc(16px + 0.00248756 * (100vw - 390px)), 18px)}
+.cm.cm-win .cm-l-text{padding-right:clamp(0px, calc(0px + 0.03482587 * (100vw - 390px)), 28px);padding-left:clamp(0px, calc(0px + 0.03606965 * (100vw - 390px)), 29px)}
+.cm.cm-win .cm-lp{line-height:clamp(23px, calc(23px + 0.00124378 * (100vw - 390px)), 24px)}
+.cm.cm-win .cm-l-line{height:clamp(23px, calc(23px + 0.00124378 * (100vw - 390px)), 24px)}
+.cm.cm-win .cm-books{padding-top:clamp(0px, calc(16px + -0.0199005 * (100vw - 390px)), 16px);padding-left:clamp(0px, calc(0px + 0.03482587 * (100vw - 390px)), 28px)}
+.cm.cm-win .cm-act{padding-right:clamp(14px, calc(14px + 0.00248756 * (100vw - 390px)), 16px);padding-left:clamp(14px, calc(14px + 0.00248756 * (100vw - 390px)), 16px)}
+.cm.cm-win .cm-port-empty{min-height:clamp(260px, calc(260px + 0.04975124 * (100vw - 390px)), 300px)}
+.cm.cm-win .cm-preview .cm-qi{row-gap:10px;column-gap:10px}
+.cm.cm-win .cm-preview .cm-qi-sw{width:22px;height:22px;border-radius:6px}
+.cm.cm-win .cm-preview .cm-qi-n{font-size:14px}
+.cm.cm-win .cm-preview .cm-pop-sub{font-size:clamp(12px, calc(13px + -0.00124378 * (100vw - 390px)), 13px)}
+/* Progress's rows, each a card framed in white on the phone: the frame thins along the line, clear on the iPad's side. */
+.cm.cm-win .cm-row{border-width:clamp(0px, calc(1.5px + -0.00186567 * (100vw - 390px)), 1.5px)}
+.cm.cm-win.cm-pad .cm-row{border-style:solid;border-color:transparent}
+</style>
+</helmet>
+<div class="{{cls}}">
+
+<!-- ============ The head: the title and its line, the tabs, Next and the legend's button ============ -->
+<div class="cm-head">
+  <div class="cm-titles">
+    <h1 class="cm-h1">Cognitive map</h1>
+    <p class="cm-sum">
+      <sc-if value="{{loaded}}" hint-placeholder-val="{{ true }}">{{summary}}</sc-if>
+      <sc-if value="{{loading}}" hint-placeholder-val="{{ false }}"><i class="cm-sk" aria-hidden="true" style="width: {{sk.sum}}; height: 13px"></i></sc-if>
+    </p>
+  </div>
+  <sc-if value="{{some}}" hint-placeholder-val="{{ true }}">
+  <div class="cm-ctrls">
+  <div role="tablist" aria-label="The map's view" class="cm-tabs">
+    <sc-for list="{{tabs}}" as="t" hint-placeholder-count="3">
+      <button role="tab" class="cm-tab" aria-selected="{{t.on}}" aria-disabled="{{t.off}}" onClick="{{t.go}}">{{t.label}}</button>
+    </sc-for>
+  </div>
+  <span class="cm-anchor cm-next-anchor">
+    <sc-if value="{{pad}}" hint-placeholder-val="{{ true }}">
+      <button class="cm-next" onClick="{{toggleNext}}" aria-haspopup="dialog" aria-expanded="{{nextStr}}" aria-disabled="{{busy}}">Next
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button>
+    </sc-if>
+    <!-- Next: the tutor's next five by the goal, each with why; a step opens its skill's pop-over. On the phone the goal's card opens it. -->
+    <sc-if value="{{nextOn}}" hint-placeholder-val="{{ false }}">
+      <div class="cm-pop cm-queue" role="dialog" aria-labelledby="cm-queue-title">
+        <div class="cm-pop-head">
+          <div class="cm-pop-words">
+            <h2 id="cm-queue-title" class="cm-queue-title">Next from the tutor</h2>
+            <p class="cm-pop-sub">{{queueSub}}</p>
+          </div>
+          <sc-if value="{{phone}}" hint-placeholder-val="{{ false }}"><button class="cm-x" onClick="{{closePop}}" aria-label="Close"><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></span></button></sc-if>
+        </div>
+        <div class="cm-qs">
+          <sc-for list="{{queue}}" as="q" hint-placeholder-count="5">
+            <button class="cm-qi" onClick="{{q.pick}}" aria-haspopup="dialog">
+              <span class="cm-qi-i">{{q.i}}</span>
+              <span class="cm-qi-sw" aria-hidden="true" style="background: {{q.bg}}; border: {{q.bd}}"></span>
+              <span class="cm-qi-w"><span class="cm-qi-n">{{q.n}}</span><span class="cm-qi-why" style="color: {{q.wc}}">{{q.why}}</span></span>
+            </button>
+          </sc-for>
+        </div>
+        <button class="cm-go">Start: {{firstName}}</button>
+        <p class="cm-fine">{{queueNote}}</p>
+      </div>
+    </sc-if>
+  </span>
+  <span class="cm-anchor">
+    <button class="cm-q tip tip-bl" onClick="{{toggleLegend}}" aria-haspopup="dialog" aria-expanded="{{legendStr}}" aria-label="What the colours and marks mean" data-tip="What the colours and marks mean">?</button>
+    <!-- The legend: the five states, a skill with no tasks where the map has one, and the rubric's mark, then the marks of the goal and the anchor skill. -->
+    <sc-if value="{{legendOn}}" hint-placeholder-val="{{ false }}">
+      <div class="cm-pop cm-legend" role="dialog" aria-label="What the colours and marks mean" style="{{legendPos}}">
+        <div class="cm-pop-head">
+          <h2 class="cm-leg-title cm-pop-words">What the colours and marks mean</h2>
+          <sc-if value="{{phone}}" hint-placeholder-val="{{ false }}"><button class="cm-x" onClick="{{closePop}}" aria-label="Close"><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></span></button></sc-if>
+        </div>
+        <sc-for list="{{legend}}" as="l" hint-placeholder-count="6">
+          <div class="cm-leg-row">
+            <span class="cm-leg-sq" aria-hidden="true" style="background: {{l.bg}}; color: {{l.fg}}; border: {{l.bd}}"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="{{l.sw}}" stroke-linecap="round" stroke-linejoin="round"><path d="{{l.d}}"></path><path d="{{l.fd}}" fill="currentColor" stroke="none"></path></svg></span><span>{{l.w}}<sc-if value="{{l.why}}" hint-placeholder-val="{{ false }}"><span class="cm-leg-sub">{{l.why}}</span></sc-if></span>
+          </div>
+        </sc-for>
+        <div class="cm-leg-line"></div>
+        <div class="cm-leg-row"><span class="cm-leg-sq" aria-hidden="true" style="border-radius: 13px; background: #0071E3; color: #FFFFFF; font-size: 13px; font-weight: 700">1</span>An area in the goal, and its place</div>
+        <div class="cm-leg-row"><span class="cm-leg-sq" aria-hidden="true"><svg viewBox="0 0 24 24" fill="#0071E3" style="width: 18px; height: 18px"><path d="{{star}}"></path></svg></span>A skill in the goal</div>
+        <div class="cm-leg-row"><span class="cm-leg-sq" aria-hidden="true"><span style="width: 16px; height: 16px; border-radius: 5px; background: #E5E5EA; box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 4px #0071E3"></span></span>To master on the way to the goal</div>
+        <div class="cm-leg-row"><span class="cm-leg-sq" aria-hidden="true"><span style="width: 10px; height: 10px; transform: rotate(45deg); background: #1D1D1F"></span></span>An anchor skill, shared by subjects</div>
+        <div class="cm-leg-row"><span class="cm-leg-sq" aria-hidden="true" style="width: 30px; gap: 2px; justify-content: flex-start"><span style="width: 7px; height: 7px; border-radius: 3px; background: #C7C7CC"></span><span style="width: 7px; height: 7px; border-radius: 3px; background: #C7C7CC"></span><span style="width: 7px; height: 7px; border-radius: 3px; background: #C7C7CC; margin-left: 4px"></span></span>A gap — the next tier: the skills after it build on those before</div>
+      </div>
+    </sc-if>
+  </span>
+  </div>
+  </sc-if>
+</div>
+
+<!-- ============ The goal for the tutor: its items as numbered chips and Change; on the phone a card, with the next task ============ -->
+<sc-if value="{{some}}" hint-placeholder-val="{{ true }}">
+<section class="cm-goal" aria-label="Goal for the tutor">
+  <span class="cm-goal-icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="8.5"></circle><circle cx="12" cy="12" r="4.5"></circle><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"></circle></svg></span>
+  <span class="cm-goal-label">Goal for the tutor<sc-if value="{{child}}" hint-placeholder-val="{{ false }}"><span class="cm-goal-by">Set by a grown-up</span></sc-if></span>
+  <div class="cm-chips">
+    <sc-if value="{{loaded}}" hint-placeholder-val="{{ true }}">
+      <sc-for list="{{goalChips}}" as="g" hint-placeholder-count="2">
+        <span class="cm-chip">
+          <span class="cm-chip-k">{{g.k}}</span>
+          <sc-if value="{{g.isSkill}}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="#0071E3" aria-hidden="true"><path d="{{star}}"></path></svg></sc-if>
+          <span class="cm-chip-n">{{g.n}}</span>
+          <span class="cm-chip-meta">{{g.meta}}</span>
+        </span>
+      </sc-for>
+      <sc-if value="{{noGoal}}" hint-placeholder-val="{{ false }}"><span class="cm-none">No goal — the tutor leads every subject evenly.</span></sc-if>
+    </sc-if>
+    <sc-if value="{{loading}}" hint-placeholder-val="{{ false }}">
+      <sc-for list="{{sk.two}}" as="x" hint-placeholder-count="2"><i class="cm-sk" aria-hidden="true" style="width: {{x.chip}}; height: {{sk.chipH}}; border-radius: 18px"></i></sc-for>
+    </sc-if>
+  </div>
+  <button class="{{editCls}}" onClick="{{openSheet}}" aria-label="{{editLabel}}" aria-haspopup="dialog" aria-expanded="{{sheetStr}}" aria-disabled="{{busy}}"><sc-if value="{{pinLock}}" hint-placeholder-val="{{ false }}"><svg class="cm-lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg></sc-if>{{editText}}</button>
+  <sc-if value="{{phone}}" hint-placeholder-val="{{ false }}">
+    <button class="cm-next-row" onClick="{{toggleNext}}" aria-haspopup="dialog" aria-expanded="{{nextStr}}" aria-disabled="{{busy}}">
+      <span style="flex: none; color: #6E6E73">Next:</span>
+      <sc-if value="{{loaded}}" hint-placeholder-val="{{ true }}"><span class="cm-next-what"><span style="font-weight: 600">{{first.n}}</span><span style="font-size: 12px; font-weight: 600; color: {{first.wc}}"> · {{first.why}}</span></span></sc-if>
+      <sc-if value="{{loading}}" hint-placeholder-val="{{ false }}"><span class="cm-next-what"><i class="cm-sk" aria-hidden="true" style="width: 60%; height: 13px"></i></span></sc-if>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8E8E93" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M9 6l6 6-6 6"></path></svg>
+    </button>
+  </sc-if>
+</section>
+</sc-if>
+
+<!-- ============ Skills: the areas, each its skills as cells by depth, and a skill's pop-over ============ -->
+<sc-if value="{{skillsOn}}" hint-placeholder-val="{{ true }}">
+<div class="cm-areas">
+  <sc-for list="{{areas}}" as="a" hint-placeholder-count="6">
+    <section class="cm-area" aria-label="{{a.name}}" style="box-shadow: {{a.ring}}">
+      <div class="cm-area-head">
+        <sc-if value="{{a.isGoal}}" hint-placeholder-val="{{ false }}"><span class="cm-ini cm-ini-goal" role="img" aria-label="{{a.goalLabel}}">{{a.goalK}}</span></sc-if>
+        <sc-if value="{{a.notGoal}}" hint-placeholder-val="{{ true }}"><span class="cm-ini" aria-hidden="true">{{a.ini}}</span></sc-if>
+        <h2 class="cm-area-name">{{a.name}}</h2>
+        <sc-if value="{{a.hasGain}}" hint-placeholder-val="{{ false }}"><span class="cm-gain">{{a.gain}}</span></sc-if>
+        <span class="cm-count">{{a.count}}</span>
+      </div>
+      <div class="cm-bar" aria-hidden="true">
+        <sc-for list="{{a.bar}}" as="b" hint-placeholder-count="4"><span style="flex-grow: {{b.n}}; background: {{b.bg}}"></span></sc-for>
+      </div>
+      <div class="cm-cells">
+        <sc-for list="{{a.cells}}" as="c" hint-placeholder-count="12">
+          <button class="cm-cell" onClick="{{c.pick}}" aria-label="{{c.label}}" aria-haspopup="dialog" aria-expanded="{{c.open}}" style="margin-left: {{c.ml}}">
+            <span class="cm-sq" style="background: {{c.bg}}; color: {{c.fg}}; border: {{c.bd}}; outline: {{c.ol}}; box-shadow: {{c.sh}}">
+              <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="{{c.sw}}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{c.d}}"></path><path d="{{c.fd}}" fill="currentColor" stroke="none"></path></svg>
+              <sc-if value="{{c.goal}}" hint-placeholder-val="{{ false }}"><span class="cm-star" aria-hidden="true"><svg viewBox="0 0 24 24" fill="#FFFFFF"><path d="{{star}}"></path></svg></span></sc-if>
+              <sc-if value="{{c.anchor}}" hint-placeholder-val="{{ false }}"><span class="cm-diamond" aria-hidden="true"></span></sc-if>
+            </span>
+          </button>
+        </sc-for>
+      </div>
+      <!-- A skill's pop-over: over the other column on the iPad, its top at the card's, or its bottom on the last row; a sheet on the phone. -->
+      <sc-if value="{{a.hasPop}}" hint-placeholder-val="{{ false }}">
+        <div class="{{s.cls}}" role="dialog" aria-label="{{s.n}}">
+          <div class="cm-pop-head">
+            <div class="cm-pop-words">
+              <div class="cm-pop-where">{{s.area}} · {{s.mods}}</div>
+              <h3 class="cm-pop-title">{{s.n}}</h3>
+            </div>
+            <button class="cm-x tip tip-bl" onClick="{{closePop}}" aria-label="Close" data-tip="Close"><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></span></button>
+          </div>
+          <div class="cm-tags">
+            <span class="cm-tag"><span class="cm-tag-sq" aria-hidden="true" style="background: {{s.bg}}; color: {{s.fg}}; border: {{s.bd}}"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="{{s.sw}}" stroke-linecap="round" stroke-linejoin="round"><path d="{{s.d}}"></path><path d="{{s.fd}}" fill="currentColor" stroke="none"></path></svg></span>{{s.w}}</span>
+            <sc-if value="{{s.isGoal}}" hint-placeholder-val="{{ false }}"><span class="cm-tag cm-tag-goal"><svg viewBox="0 0 24 24" fill="#FFFFFF" aria-hidden="true"><path d="{{star}}"></path></svg>{{s.goalTag}}</span></sc-if>
+          </div>
+          <sc-if value="{{s.anchor}}" hint-placeholder-val="{{ false }}"><p class="cm-note">An anchor skill: several subjects teach it. Mastered in one, it counts in all.</p></sc-if>
+          <sc-if value="{{s.inArea}}" hint-placeholder-val="{{ false }}"><p class="cm-note cm-note-goal">{{s.areaNote}}</p></sc-if>
+          <sc-if value="{{s.hasPath}}" hint-placeholder-val="{{ false }}">
+            <div class="cm-sub">
+              <div class="cm-sub-title">{{s.pathTitle}}</div>
+              <sc-for list="{{s.path}}" as="p" hint-placeholder-count="3">
+                <button class="cm-step" onClick="{{p.pick}}">
+                  <span class="cm-step-i">{{p.i}}</span>
+                  <span class="cm-step-n">{{p.n}}</span>
+                  <span class="cm-sw" aria-hidden="true" style="background: {{p.bg}}; border: {{p.bd}}"></span>
+                  <span class="cm-step-w">{{p.w}}</span>
+                </button>
+              </sc-for>
+            </div>
+          </sc-if>
+          <sc-if value="{{s.noPath}}" hint-placeholder-val="{{ true }}">
+            <div class="cm-sub">
+              <div class="cm-sub-title">Builds on</div>
+              <div class="cm-links">
+                <sc-for list="{{s.pre}}" as="p" hint-placeholder-count="2"><button class="cm-link" onClick="{{p.pick}}"><span><span class="cm-sw" aria-hidden="true" style="background: {{p.bg}}; border: {{p.bd}}"></span>{{p.n}}</span></button></sc-for>
+                <sc-if value="{{s.noPre}}" hint-placeholder-val="{{ false }}"><span class="cm-quiet">Nothing — a place to start</span></sc-if>
+              </div>
+            </div>
+          </sc-if>
+          <div class="cm-sub">
+            <div class="cm-sub-title">Opens</div>
+            <div class="cm-links">
+              <sc-for list="{{s.post}}" as="p" hint-placeholder-count="2"><button class="cm-link" onClick="{{p.pick}}"><span><span class="cm-sw" aria-hidden="true" style="background: {{p.bg}}; border: {{p.bd}}"></span>{{p.n}}</span></button></sc-for>
+              <sc-if value="{{s.noPost}}" hint-placeholder-val="{{ false }}"><span class="cm-quiet">The top of its area</span></sc-if>
+            </div>
+          </div>
+          <div class="cm-acts">
+            <sc-if value="{{s.go}}" hint-placeholder-val="{{ true }}"><button class="cm-go" disabled="{{s.locked}}">{{s.goText}}</button></sc-if>
+            <sc-if value="{{s.why}}" hint-placeholder-val="{{ false }}"><p class="cm-why"><svg viewBox="0 0 24 24" fill="none" stroke="#6E6E73" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{hourglass}}"></path></svg>{{s.why}}</p></sc-if>
+            <sc-if value="{{s.canGoal}}" hint-placeholder-val="{{ true }}"><button class="{{s.gCls}}" onClick="{{s.toggleGoal}}" aria-label="{{s.gLabel}}" aria-haspopup="{{s.popup}}"><sc-if value="{{pinLock}}" hint-placeholder-val="{{ false }}"><svg class="cm-lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg></sc-if>{{s.gText}}</button></sc-if>
+          </div>
+        </div>
+      </sc-if>
+    </section>
+  </sc-for>
+</div>
+</sc-if>
+
+<!-- ============ While the map is read: the areas' cards, their shapes where and as large as what the load brings ============ -->
+<sc-if value="{{skillsBusy}}" hint-placeholder-val="{{ false }}">
+<div class="cm-areas" aria-busy="true">
+  <span class="cm-hidden" role="status">Loading the cognitive map</span>
+  <sc-for list="{{sk.areas}}" as="x" hint-placeholder-count="6">
+    <section class="cm-area" aria-hidden="true">
+      <div class="cm-area-head">
+        <i class="cm-sk" style="width: {{sk.ini}}; height: {{sk.ini}}; border-radius: 8px"></i>
+        <span style="flex: 1 1 auto; min-width: 0"><i class="cm-sk" style="width: {{x.name}}; height: 15px"></i></span>
+        <i class="cm-sk" style="width: 96px; height: 12px"></i>
+      </div>
+      <i class="cm-sk" style="width: 100%; height: {{sk.bar}}; border-radius: 3px"></i>
+      <div class="cm-cells">
+        <sc-for list="{{x.cells}}" as="y" hint-placeholder-count="12"><span class="cm-cell" style="margin-left: {{y.ml}}"><i class="cm-sk cm-sq"></i></span></sc-for>
+      </div>
+    </section>
+  </sc-for>
+</div>
+</sc-if>
+
+<!-- ============ The key under the map: the marks of the cells, without words beside each cell ============ -->
+<sc-if value="{{onSkills}}" hint-placeholder-val="{{ true }}">
+<div class="cm-key" role="group" aria-label="Key">
+  <span><span aria-hidden="true" style="width: 18px; height: 18px; border-radius: 5px; background: #30A14E; color: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6.3l2 2 4-4.6"></path></svg></span>a skill</span>
+  <span><span aria-hidden="true" style="display: inline-flex; gap: 3px"><span style="width: 12px; height: 12px; border-radius: 3px; background: #C7C7CC"></span><span style="width: 12px; height: 12px; border-radius: 3px; background: #C7C7CC"></span><span style="width: 12px; height: 12px; border-radius: 3px; background: #C7C7CC; margin-left: 6px"></span></span>a gap — the next tier</span>
+  <span><span aria-hidden="true" style="width: 18px; height: 18px; border-radius: 9px; background: #0071E3; color: #FFFFFF; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center">1</span>an area in the goal</span>
+  <span><span aria-hidden="true" style="position: relative; width: 18px; height: 18px; border-radius: 5px; background: #E5E5EA"><span style="position: absolute; top: -5px; right: -5px; width: 12px; height: 12px; border-radius: 6px; background: #0071E3; box-shadow: 0 0 0 1.5px #F2F2F7; display: flex; align-items: center; justify-content: center"><svg width="8" height="8" viewBox="0 0 24 24" fill="#FFFFFF"><path d="{{star}}"></path></svg></span></span>a skill in the goal</span>
+  <span><span aria-hidden="true" style="width: 16px; height: 16px; margin: 0 1px; border-radius: 4px; background: #E5E5EA; box-shadow: 0 0 0 2px #F2F2F7, 0 0 0 3.5px #0071E3"></span>the path to the goal</span>
+  <span><span aria-hidden="true" style="width: 10px; height: 10px; margin: 0 4px; transform: rotate(45deg); background: #1D1D1F"></span>an anchor skill</span>
+  <sc-if value="{{noTasks}}" hint-placeholder-val="{{ false }}"><span class="cm-key-why"><span aria-hidden="true" style="box-sizing: border-box; width: 18px; height: 18px; border-radius: 5px; background: #E5E5EA; border: 1.5px solid #AEAEB2; color: #636366; display: flex; align-items: center; justify-content: center"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="{{cellHourglass}}"></path></svg></span>{{noTasks}}</span></sc-if>
+</div>
+</sc-if>
+
+<!-- ============ Progress: the week bar, the chart of what is mastered and the map of the week chosen, and their shapes while the history is worked out ============ -->
+<sc-if value="{{h.on}}" hint-placeholder-val="{{ false }}">
+<div class="cm-prog" aria-busy="{{h.busy}}">
+  <sc-if value="{{h.busy}}" hint-placeholder-val="{{ false }}"><span class="cm-hidden" role="status">Working out the history</span></sc-if>
+  <!-- The week bar: Play by week, a week back and forward, the slider over the twelve weeks, and what the week gave. On the phone a card on top, with the week's title. -->
+  <section class="cm-card cm-weekbar" aria-label="Week">
+    <sc-if value="{{phone}}" hint-placeholder-val="{{ false }}">
+      <div class="cm-wb-head">
+        <sc-if value="{{h.ready}}" hint-placeholder-val="{{ true }}"><h2 class="cm-card-title">{{h.weekTitle}}</h2><span class="cm-gain">{{h.gainText}}</span></sc-if>
+        <sc-if value="{{h.busy}}" hint-placeholder-val="{{ false }}"><span class="cm-card-title" aria-hidden="true"><i class="cm-sk" style="width: 62%; height: 15px"></i></span><i class="cm-sk" aria-hidden="true" style="width: 88px; height: 22px; border-radius: 11px"></i></sc-if>
+      </div>
+      <sc-if value="{{h.ready}}" hint-placeholder-val="{{ true }}"><p class="cm-wb-names">{{h.gainNames}}</p></sc-if>
+      <sc-if value="{{h.busy}}" hint-placeholder-val="{{ false }}"><i class="cm-sk" aria-hidden="true" style="width: 70%; height: 12px; margin: 2px 0"></i></sc-if>
+    </sc-if>
+    <div class="cm-wb-row">
+      <button class="cm-play" onClick="{{h.togglePlay}}" aria-disabled="{{h.off}}">
+        <sc-if value="{{h.notPlaying}}" hint-placeholder-val="{{ true }}"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"></path></svg></sc-if>
+        <sc-if value="{{h.playing}}" hint-placeholder-val="{{ false }}"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.5" y="5" width="4" height="14" rx="1"></rect><rect x="13.5" y="5" width="4" height="14" rx="1"></rect></svg></sc-if>
+        {{h.playText}}
+      </button>
+      <button class="cm-step-b cm-back tip tip-bl" onClick="{{h.prev}}" aria-disabled="{{h.noPrev}}" aria-label="A week back" data-tip="A week back"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"></path></svg></button>
+      <button class="cm-step-b tip tip-bl" onClick="{{h.next}}" aria-disabled="{{h.noNext}}" aria-label="A week forward" data-tip="A week forward"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg></button>
+      <div class="cm-slider">
+        <sc-if value="{{h.ready}}" hint-placeholder-val="{{ true }}">
+          <label for="cm-week">{{h.weekLabel}}</label>
+          <input id="cm-week" class="cm-range" type="range" min="1" max="12" step="1" value="{{h.week}}" onChange="{{h.onWeek}}" aria-valuetext="{{h.weekText}}">
+          <div class="cm-ticks" aria-hidden="true"><sc-for list="{{h.ticks}}" as="x" hint-placeholder-count="12"><span>{{x.t}}</span></sc-for></div>
+        </sc-if>
+        <sc-if value="{{h.busy}}" hint-placeholder-val="{{ false }}">
+          <span aria-hidden="true" style="height: 18px; display: flex; align-items: center"><i class="cm-sk" style="width: 96px; height: 12px"></i></span>
+          <span aria-hidden="true" style="height: 28px; display: flex; align-items: center"><i class="cm-sk" style="width: 100%; height: 6px; border-radius: 3px"></i></span>
+          <span aria-hidden="true" style="height: 14px; display: flex; align-items: center"><i class="cm-sk" style="width: 100%; height: 9px"></i></span>
+        </sc-if>
+      </div>
+      <sc-if value="{{pad}}" hint-placeholder-val="{{ true }}">
+        <div class="cm-wb-gain">
+          <sc-if value="{{h.ready}}" hint-placeholder-val="{{ true }}"><span class="cm-gain">{{h.gainText}}</span><p class="cm-wb-names">{{h.gainNames}}</p></sc-if>
+          <sc-if value="{{h.busy}}" hint-placeholder-val="{{ false }}"><i class="cm-sk" aria-hidden="true" style="width: 96px; height: 24px; border-radius: 12px"></i><i class="cm-sk" aria-hidden="true" style="width: 80%; height: 12px; margin: 2px 0"></i></sc-if>
+        </div>
+      </sc-if>
+    </div>
+  </section>
+  <!-- The chart: the skills mastered by week — the whole map black, the area chosen blue, the others grey —, each goal's item numbered at the week it was set, the week chosen dashed; under it the week's counts and what the goal did. -->
+  <section class="cm-card cm-chart" aria-labelledby="cm-chart-title">
+    <h2 id="cm-chart-title" class="cm-card-title">Skills mastered</h2>
+    <div class="cm-chart-key" aria-hidden="true">
+      <span><i style="background: #1D1D1F"></i>All</span>
+      <span><i style="background: #0071E3"></i>{{h.areaName}}</span>
+      <span><i style="height: 2px; background: rgba(60,60,67,0.3)"></i>Other areas</span>
+      <span><i style="width: 0; height: 12px; border-left: 1.5px dashed #0071E3; border-radius: 0"></i>A goal set</span>
+    </div>
+    <div class="cm-plot" aria-hidden="true">
+      <sc-if value="{{h.ready}}" hint-placeholder-val="{{ true }}">
+        <sc-for list="{{h.grid}}" as="g" hint-placeholder-count="6"><span class="cm-grid" style="top: {{g.y}}"></span><span class="cm-yl" style="top: {{g.ty}}">{{g.t}}</span></sc-for>
+        <div class="cm-plot-in">
+          <sc-for list="{{h.xlabels}}" as="x" hint-placeholder-count="4"><span class="cm-xl" style="left: {{x.x}}">{{x.t}}</span></sc-for>
+          <sc-for list="{{h.marks}}" as="m" hint-placeholder-count="2"><span class="cm-vline" style="left: {{m.x}}"></span><span class="cm-mark" style="left: {{m.x}}">{{m.k}}</span></sc-for>
+          <span class="cm-vline cm-cursor" style="left: {{h.cursor}}"></span>
+          <sc-for list="{{h.lines}}" as="l" hint-placeholder-count="8"><svg class="cm-lines" viewBox="{{h.box}}" preserveAspectRatio="none"><path d="{{l.d}}" fill="none" stroke="{{l.c}}" stroke-width="{{l.w}}" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"></path></svg></sc-for>
+          <sc-for list="{{h.dots}}" as="d" hint-placeholder-count="2"><span class="cm-dot" style="left: {{d.x}}; top: {{d.y}}; background: {{d.c}}"></span></sc-for>
+        </div>
+      </sc-if>
+      <sc-if value="{{h.busy}}" hint-placeholder-val="{{ false }}"><i class="cm-sk" style="position: absolute; left: var(--l); right: 4px; top: 20px; bottom: 24px; border-radius: 10px"></i></sc-if>
+    </div>
+    <sc-if value="{{h.ready}}" hint-placeholder-val="{{ true }}">
+      <p class="cm-chart-sum">{{h.weekSummary}}</p>
+      <sc-if value="{{h.hasEffect}}" hint-placeholder-val="{{ true }}"><p class="cm-effect">{{h.effect}}</p></sc-if>
+    </sc-if>
+    <sc-if value="{{h.busy}}" hint-placeholder-val="{{ false }}">
+      <div class="cm-chart-sum" aria-hidden="true"><i class="cm-sk" style="width: 100%; height: 13px; margin: 3px 0"></i><i class="cm-sk" style="width: 58%; height: 13px; margin: 6px 0 3px"></i></div>
+      <sc-if value="{{h.hasEffect}}" hint-placeholder-val="{{ true }}"><i class="cm-sk" aria-hidden="true" style="width: 100%; height: {{h.skEffect}}; margin-top: 8px; border-radius: 12px"></i></sc-if>
+    </sc-if>
+  </section>
+  <!-- The week's map: a row per area, its cells in their state of that week, those mastered in it ringed; a row tapped is the area the chart draws in blue. -->
+  <section class="cm-card cm-wmap" aria-labelledby="cm-wmap-title">
+    <div class="cm-wmap-head">
+      <sc-if value="{{h.titled}}" hint-placeholder-val="{{ true }}"><h2 id="cm-wmap-title" class="cm-card-title">{{h.mapTitle}}</h2></sc-if>
+      <sc-if value="{{h.untitled}}" hint-placeholder-val="{{ false }}"><h2 id="cm-wmap-title" class="cm-card-title"><span class="cm-hidden">The map in the week chosen</span><i class="cm-sk" aria-hidden="true" style="width: 240px; height: 15px"></i></h2></sc-if>
+    </div>
+    <sc-for list="{{h.rows}}" as="r" hint-placeholder-count="6">
+      <button class="cm-row" onClick="{{r.pick}}" aria-pressed="{{r.on}}" aria-disabled="{{h.off}}">
+        <span class="cm-row-top">
+          <sc-if value="{{r.isGoal}}" hint-placeholder-val="{{ false }}"><span class="cm-row-ini cm-ini-goal" role="img" aria-label="{{r.goalLabel}}">{{r.goalK}}</span></sc-if>
+          <sc-if value="{{r.notGoal}}" hint-placeholder-val="{{ true }}"><span class="cm-row-ini" aria-hidden="true">{{r.ini}}</span></sc-if>
+          <span class="cm-row-w">
+            <span class="cm-row-n">{{r.name}}</span>
+            <sc-if value="{{h.ready}}" hint-placeholder-val="{{ true }}"><span class="cm-row-c">{{r.count}}</span></sc-if>
+            <sc-if value="{{h.busy}}" hint-placeholder-val="{{ false }}"><span class="cm-row-c" aria-hidden="true"><i class="cm-sk" style="width: 88px; height: 11px; margin-top: 3px"></i></span></sc-if>
+          </span>
+        </span>
+        <span class="cm-row-cells" aria-hidden="true">
+          <sc-for list="{{r.cells}}" as="c" hint-placeholder-count="10">
+            <sc-if value="{{h.ready}}" hint-placeholder-val="{{ true }}"><span class="cm-hc" style="background: {{c.bg}}; color: {{c.fg}}; border: {{c.bd}}; box-shadow: {{c.sh}}"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="{{c.sw}}" stroke-linecap="round" stroke-linejoin="round"><path d="{{c.d}}"></path><path d="{{c.fd}}" fill="currentColor" stroke="none"></path></svg></span></sc-if>
+            <sc-if value="{{h.busy}}" hint-placeholder-val="{{ false }}"><i class="cm-sk cm-hc"></i></sc-if>
+          </sc-for>
+        </span>
+      </button>
+    </sc-for>
+  </section>
+</div>
+</sc-if>
+
+<!-- ============ No history yet: a profile younger than a week ============ -->
+<sc-if value="{{h.empty}}" hint-placeholder-val="{{ false }}">
+<div class="cm-prog">
+  <section class="cm-card cm-prog-empty" aria-labelledby="cm-empty-title">
+    <span class="cm-empty-icon" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19h16"></path><path d="M7 15v1M12 11v5M17 7v9"></path></svg></span>
+    <h2 id="cm-empty-title" class="cm-card-title">No history yet</h2>
+    <p class="cm-empty-text">The history shows the map week by week once the profile is a week old: each Monday it adds the week before. Until then, Skills shows the map as it stands.</p>
+    <button class="cm-change" onClick="{{h.toSkills}}">Open Skills</button>
+  </section>
+</div>
+</sc-if>
+
+<!-- ============ Portrait: the indicators, the tutor's letter with its actions and the books to read together, and their shapes while read or written ============ -->
+<sc-if value="{{p.on}}" hint-placeholder-val="{{ false }}">
+<div class="cm-port" aria-busy="{{p.busy}}">
+  <sc-if value="{{p.tilesBusy}}" hint-placeholder-val="{{ false }}"><span class="cm-hidden" role="status">Reading the portrait</span></sc-if>
+  <sc-if value="{{p.writing}}" hint-placeholder-val="{{ false }}"><span class="cm-hidden" role="status">The tutor is writing the portrait</span></sc-if>
+  <!-- The indicators: each its value, its sparkline and its change over the month, computed by api when read. -->
+  <div class="cm-kpis">
+    <sc-for list="{{p.tiles}}" as="m" hint-placeholder-count="5">
+      <section class="cm-kpi" aria-label="{{m.t}}">
+        <span class="cm-kpi-t">{{m.t}}</span>
+        <span class="cm-kpi-row">
+          <sc-if value="{{p.tilesReady}}" hint-placeholder-val="{{ true }}"><span class="cm-kpi-v">{{m.v}}<span class="cm-kpi-u"> {{m.u}}</span></span><svg class="cm-spark" viewBox="0 0 64 26" aria-hidden="true"><path d="{{m.d}}" fill="none" stroke="{{m.c}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></sc-if>
+          <sc-if value="{{p.tilesBusy}}" hint-placeholder-val="{{ false }}"><span class="cm-kpi-v" aria-hidden="true"><i class="cm-sk" style="width: {{m.skV}}; height: {{p.sk.v}}; margin-top: 4px"></i></span><i class="cm-sk cm-spark" aria-hidden="true"></i></sc-if>
+        </span>
+        <sc-if value="{{p.tilesReady}}" hint-placeholder-val="{{ true }}"><span class="cm-kpi-d" style="color: {{m.dc}}">{{m.delta}}</span></sc-if>
+        <sc-if value="{{p.tilesBusy}}" hint-placeholder-val="{{ false }}"><span class="cm-kpi-d" aria-hidden="true"><i class="cm-sk" style="width: {{m.skD}}; height: 11px; margin-top: 3px"></i></span></sc-if>
+      </section>
+    </sc-for>
+  </div>
+  <!-- The letter of the month, for the adult: the names of skills chips that open their pop-over; its actions; the books, picked from the modules' lists. -->
+  <sc-if value="{{p.hasLetter}}" hint-placeholder-val="{{ true }}">
+  <section class="cm-card cm-letter" aria-labelledby="cm-letter-title">
+    <div class="cm-l-head">
+      <span class="cm-ai" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 3.5 13.8 9l5.7 1.8-5.7 1.9L12 18.3l-1.8-5.6L4.5 10.8 10.2 9z"></path><path d="M18.5 15.5l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"></path></svg></span>
+      <h2 id="cm-letter-title" class="cm-card-title">The tutor on November</h2>
+      <button class="cm-refresh" onClick="{{p.refresh}}" aria-disabled="{{p.noRefresh}}"><span>Refresh</span></button>
+    </div>
+    <div class="cm-l-clip">
+      <div class="cm-l-body">
+        <div class="cm-l-text">
+          <sc-if value="{{p.textReady}}" hint-placeholder-val="{{ true }}">
+            <sc-for list="{{p.paras}}" as="para" hint-placeholder-count="3"><p class="cm-lp"><sc-for list="{{para.segs}}" as="g" hint-placeholder-count="5"><sc-if value="{{g.chip}}" hint-placeholder-val="{{ false }}"><button class="cm-lc" onClick="{{g.pick}}" aria-haspopup="{{g.popup}}" style="background: {{g.bg}}; color: {{g.fg}}">{{g.t}}</button></sc-if><sc-if value="{{g.text}}" hint-placeholder-val="{{ true }}">{{g.t}}</sc-if></sc-for></p></sc-for>
+            <div class="cm-l-acts">
+              <button class="{{p.goal.cls}}" onClick="{{p.goal.go}}" aria-label="{{p.goal.label}}" aria-haspopup="{{p.goal.popup}}"><sc-if value="{{pinLock}}" hint-placeholder-val="{{ false }}"><svg class="cm-lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg></sc-if>{{p.goal.text}}</button>
+              <button class="cm-act" onClick="{{p.review.go}}" aria-haspopup="dialog" aria-expanded="{{nextStr}}">{{p.review.text}}</button>
+            </div>
+          </sc-if>
+          <sc-if value="{{p.textBusy}}" hint-placeholder-val="{{ false }}">
+            <sc-for list="{{p.sk.paras}}" as="x" hint-placeholder-count="3"><div class="cm-lp" aria-hidden="true"><sc-for list="{{x.lines}}" as="y" hint-placeholder-count="4"><span class="cm-l-line"><i class="cm-sk" style="width: {{y.w}}; height: 13px"></i></span></sc-for></div></sc-for>
+            <div class="cm-l-acts" aria-hidden="true"><sc-for list="{{p.sk.acts}}" as="x" hint-placeholder-count="2"><i class="cm-sk" style="width: {{x.w}}; height: 44px; border-radius: 22px"></i></sc-for></div>
+          </sc-if>
+        </div>
+        <div class="cm-books">
+          <h3 class="cm-books-title">Read together</h3>
+          <sc-for list="{{p.books}}" as="b" hint-placeholder-count="3">
+            <div class="cm-book">
+              <sc-if value="{{p.textReady}}" hint-placeholder-val="{{ true }}"><span class="cm-cover" aria-hidden="true" style="background: {{b.c}}"></span><span class="cm-book-w"><span style="font-weight: 600">{{b.t}}</span><span class="cm-book-a"> — {{b.a}}</span><span class="cm-book-why">{{b.why}}</span></span></sc-if>
+              <sc-if value="{{p.textBusy}}" hint-placeholder-val="{{ false }}"><i class="cm-sk cm-cover" aria-hidden="true"></i><span class="cm-book-w" aria-hidden="true"><span class="cm-l-line" style="height: 19px"><i class="cm-sk" style="width: {{b.skT}}; height: 12px"></i></span><span class="cm-l-line" style="height: 18px"><i class="cm-sk" style="width: {{b.skW}}; height: 11px"></i></span></span></sc-if>
+            </div>
+          </sc-for>
+          <p class="cm-books-note">The books come from the lists the subjects’ authors attached; the tutor only picks from them and says why.</p>
+        </div>
+      </div>
+    </div>
+    <sc-if value="{{p.textReady}}" hint-placeholder-val="{{ true }}"><p class="cm-l-foot">{{p.byLine}}<sc-if value="{{p.canReport}}" hint-placeholder-val="{{ true }}"><button class="cm-wrong" onClick="{{p.report}}" aria-haspopup="dialog">something is wrong here</button></sc-if><span role="status"><sc-if value="{{p.reported}}" hint-placeholder-val="{{ false }}">thank you: the report is sent.</sc-if></span></p></sc-if>
+    <sc-if value="{{p.textBusy}}" hint-placeholder-val="{{ false }}"><div class="cm-l-foot" aria-hidden="true"><sc-for list="{{p.sk.foot}}" as="x" hint-placeholder-count="1"><span class="cm-l-line" style="height: 17px"><i class="cm-sk" style="width: {{x.w}}; height: 11px"></i></span></sc-for></div></sc-if>
+  </section>
+  </sc-if>
+<!-- ============ No portrait yet: a profile younger than a month, its indicators above ============ -->
+  <sc-if value="{{p.empty}}" hint-placeholder-val="{{ false }}">
+  <section class="cm-card cm-prog-empty cm-port-empty" aria-labelledby="cm-port-empty-title">
+    <span class="cm-empty-icon" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3.5 13.8 9l5.7 1.8-5.7 1.9L12 18.3l-1.8-5.6L4.5 10.8 10.2 9z"></path><path d="M18.5 15.5l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"></path></svg></span>
+    <h2 id="cm-port-empty-title" class="cm-card-title">No portrait yet</h2>
+    <p class="cm-empty-text">The tutor writes the portrait once a month, from the month’s tasks: what goes well, where it is hard, a piece of advice and books to read together. The first comes once the profile has a month of tasks; until then, the indicators above count what there is.</p>
+    <button class="cm-change" onClick="{{p.toSkills}}">Open Skills</button>
+  </section>
+  </sc-if>
+<!-- ============ The letter for a grown-up: in a child's profile, in its place what it is and the PIN that opens it ============ -->
+  <sc-if value="{{p.forGrown}}" hint-placeholder-val="{{ false }}">
+  <section class="cm-card cm-prog-empty cm-port-empty" aria-labelledby="cm-port-grown-title">
+    <span class="cm-empty-icon" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg></span>
+    <h2 id="cm-port-grown-title" class="cm-card-title">The tutor’s letter is for a grown-up</h2>
+    <p class="cm-empty-text">Once a month the tutor writes a letter about the month’s tasks for the grown-up who looks after this profile, with books to read together. A grown-up opens it with the PIN.</p>
+    <button class="cm-change cm-lockb" onClick="{{p.openLetter}}" aria-label="Open the letter, behind the PIN" aria-haspopup="dialog"><svg class="cm-lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg>Open with the PIN</button>
+  </section>
+  </sc-if>
+</div>
+</sc-if>
+
+<!-- ============ No subjects yet: a profile with no subject connected, and the way to Subjects ============ -->
+<sc-if value="{{none}}" hint-placeholder-val="{{ false }}">
+<div class="cm-prog">
+  <section class="cm-card cm-prog-empty" aria-labelledby="cm-none-title">
+    <span class="cm-empty-icon" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="2"></rect><rect x="13" y="4" width="7" height="7" rx="2"></rect><rect x="4" y="13" width="7" height="7" rx="2"></rect><path d="M16.5 13.5v6M13.5 16.5h6" stroke-linecap="round"></path></svg></span>
+    <h2 id="cm-none-title" class="cm-card-title">No subjects yet</h2>
+    <p class="cm-empty-text">The map gathers the skills of every subject this profile learns, by areas — logic, numbers, words and more —, and shows how they grow week by week. Connect a subject in Subjects, and its skills come here.</p>
+    <button class="cm-change" onClick="{{toSubjects}}">Open Subjects</button>
+  </section>
+</div>
+</sc-if>
+
+<sc-if value="{{anyPop}}" hint-placeholder-val="{{ false }}">
+  <button class="cm-scrim" onClick="{{closePop}}" aria-label="Close" tabindex="-1" style="background: {{scrim}}"></button>
+</sc-if>
+
+<!-- ============ The goal sheet: the items in order, the areas, a skill's search and how the tutor will start; Save keeps it ============ -->
+<sc-if value="{{sheetOn}}" hint-placeholder-val="{{ false }}">
+  <button class="cm-scrim cm-sheet-scrim" onClick="{{cancelSheet}}" aria-label="Close the goal" tabindex="-1"></button>
+  <div class="cm-sheet" role="dialog" aria-modal="true" aria-labelledby="cm-sheet-title">
+    <div class="cm-sheet-head">
+      <div class="cm-pop-head">
+        <div class="cm-pop-words">
+          <h2 id="cm-sheet-title" class="cm-sheet-title">Goal for the tutor</h2>
+          <p class="cm-pop-sub">What to develop first: up to three items, areas or skills. The higher, the more it counts.</p>
+        </div>
+        <button class="cm-x" onClick="{{cancelSheet}}" aria-label="Close"><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></span></button>
+      </div>
+    </div>
+    <div class="cm-sheet-body">
+      <div class="cm-sheet-main">
+        <section class="cm-sub" aria-labelledby="cm-in-goal">
+          <div class="cm-sub-row">
+            <h3 id="cm-in-goal" class="cm-sub-title">{{dCount}}</h3>
+            <sc-if value="{{phone}}" hint-placeholder-val="{{ false }}"><button class="cm-clear" onClick="{{clearDraft}}" disabled="{{draftEmpty}}">Remove goal</button></sc-if>
+          </div>
+          <sc-for list="{{draftRows}}" as="r" hint-placeholder-count="2">
+            <div class="cm-item">
+              <span class="cm-chip-k" aria-hidden="true">{{r.k}}</span>
+              <span class="cm-item-w">
+                <span class="cm-item-n"><sc-if value="{{r.isSkill}}" hint-placeholder-val="{{ false }}"><svg width="13" height="13" viewBox="0 0 24 24" fill="#0071E3" aria-hidden="true" style="flex: none"><path d="{{star}}"></path></svg></sc-if><span>{{r.n}}</span></span>
+                <span class="cm-item-sub">{{r.sub}}</span>
+              </span>
+              <button class="cm-ib" onClick="{{r.up}}" disabled="{{r.upOff}}" aria-label="{{r.upLabel}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m6 15 6-6 6 6"></path></svg></button>
+              <button class="cm-ib" onClick="{{r.down}}" disabled="{{r.downOff}}" aria-label="{{r.downLabel}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button>
+              <button class="cm-ib cm-ib-x" onClick="{{r.rm}}" aria-label="{{r.rmLabel}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button>
+            </div>
+          </sc-for>
+          <sc-if value="{{draftEmpty}}" hint-placeholder-val="{{ false }}"><p class="cm-empty">Empty — the tutor leads every subject evenly. Choose an area or a skill below.</p></sc-if>
+        </section>
+        <section class="cm-sub" aria-labelledby="cm-areas-title">
+          <h3 id="cm-areas-title" class="cm-sub-title">Areas</h3>
+          <div class="cm-tgls">
+            <sc-for list="{{sheetAreas}}" as="a" hint-placeholder-count="6">
+              <button class="cm-tgl" onClick="{{a.tog}}" aria-pressed="{{a.on}}" disabled="{{a.off}}" aria-label="{{a.aria}}">
+                <span class="cm-tgl-k" aria-hidden="true">{{a.badge}}</span>
+                <span class="cm-tgl-w" aria-hidden="true">
+                  <span class="cm-tgl-n">{{a.label}}</span>
+                  <span class="cm-tgl-m"><span class="cm-tgl-bar"><span style="width: {{a.w}}"></span></span>{{a.meta}}</span>
+                </span>
+              </button>
+            </sc-for>
+          </div>
+        </section>
+        <section class="cm-sub">
+          <label for="cm-goal-q" class="cm-sub-title">A skill ★</label>
+          <input id="cm-goal-q" class="cm-search" type="search" value="{{q}}" onChange="{{onQ}}" placeholder="Find a skill, such as “fractions”" autocomplete="off">
+          <div class="cm-res-title" role="status">{{resTitle}}</div>
+          <div>
+            <sc-for list="{{results}}" as="x" hint-placeholder-count="3">
+              <div class="cm-res">
+                <span class="cm-res-sw" aria-hidden="true" style="background: {{x.bg}}; border: {{x.bd}}"></span>
+                <span class="cm-res-w"><span class="cm-res-n">{{x.n}}</span><span class="cm-res-sub">{{x.sub}}</span></span>
+                <button class="cm-add" onClick="{{x.add}}" disabled="{{x.off}}" aria-label="{{x.addLabel}}"><span>★ Add</span></button>
+              </div>
+            </sc-for>
+          </div>
+        </section>
+      </div>
+      <section class="cm-preview" aria-labelledby="cm-preview-title">
+        <h3 id="cm-preview-title" class="cm-preview-title">The tutor will start with</h3>
+        <p class="cm-pop-sub">Changes as you choose</p>
+        <div class="cm-qs">
+          <sc-for list="{{preview}}" as="q" hint-placeholder-count="5">
+            <div class="cm-qi">
+              <span class="cm-qi-i">{{q.i}}</span>
+              <span class="cm-qi-sw" aria-hidden="true" style="background: {{q.bg}}; border: {{q.bd}}"></span>
+              <span class="cm-qi-w"><span class="cm-qi-n">{{q.n}}</span><span class="cm-qi-why" style="color: {{q.wc}}">{{q.why}}</span></span>
+            </div>
+          </sc-for>
+        </div>
+        <p class="cm-fine">{{previewNote}}</p>
+      </section>
+    </div>
+    <div class="cm-sheet-foot">
+      <sc-if value="{{pad}}" hint-placeholder-val="{{ true }}"><button class="cm-clear" onClick="{{clearDraft}}" disabled="{{draftEmpty}}">Remove goal</button><span class="cm-fill"></span></sc-if>
+      <button class="cm-btn cm-btn-2" onClick="{{cancelSheet}}">Cancel</button>
+      <button class="cm-btn cm-btn-1" onClick="{{saveSheet}}">Save</button>
+    </div>
+  </div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"device":{"editor":"enum","options":["ipad","phone","desktop"],"default":"ipad"},"loading":{"editor":"boolean","default":false},"fresh":{"editor":"boolean","default":false},"child":{"editor":"boolean","default":false},"none":{"editor":"boolean","default":false},"win":{"editor":"boolean","default":false},"$preview":{"width":1114,"height":760}}'>
+// The cognitive map of draft/cognitive-map/, the author's brief, in the interface mockup's runtime: its data are the brief's,
+// synthetic — six areas fed by five modules that are not Home's —, its words in English.
+// Each area: its name, its short name, its initial, and its skills as name:state:modules[:A for an anchor skill]:prerequisites.
+const RAW = [
+  ['Logic and reasoning', 'Logic', 'Lo', 'Ordering:M:om|Patterns:M:om|Odd one out:M:om|Grouping:R:om|If — then:M:om::Ordering;Grouping|Euler circles:O:om::Grouping|Truth and lies:P:om::Odd one out;If — then|Trying every case:O:om ch::If — then;Patterns|Working backwards:O:om::If — then|Parity:L:om::Truth and lies;Even and odd|Invariants:L:om::Parity|Weighings:L:om::Trying every case;Division with remainder|Pigeonhole principle:L:om::Trying every case;Division with remainder'],
+  ['Numbers and counting', 'Numbers', 'N', 'Counting to 1000:M:om|Place value:M:om::Counting to 1000|Addition:M:om::Counting to 1000|Even and odd:M:om::Counting to 1000|Subtraction:M:om::Addition|Times tables:R:om:A:Addition|Rounding:O:om::Place value|Mental arithmetic:R:om::Addition|Division:P:om::Times tables|Two-step problems:P:om::Subtraction;Times tables|Parts of a whole:O:om::Times tables|Fractions:O:om:A:Times tables;Place value|Negative numbers:L:om::Subtraction;Rounding|Division with remainder:P:om:A:Division|Order of operations:L:om::Two-step problems|Divisors:L:om::Division with remainder'],
+  ['Space and shapes', 'Space', 'Sp', 'Shapes:M:om art|Symmetry:M:om art::Shapes|Grids and coordinates:P:om ch::Shapes|Mirror images:R:art::Symmetry|Perimeter:P:om::Shapes;Addition|Angles:L:om::Grids and coordinates|Area of a shape:O:om::Times tables;Shapes|Cube nets:L:om::Area of a shape|Scale:L:art::Times tables;Proportions;Fractions'],
+  ['Language and speech', 'Language', 'La', 'Full sentences:M:ess:A|New words:M:es|Main idea:M:ess::Full sentences|Questions in Spanish:P:es::New words|Listening:O:es::New words|Describing a picture:O:es::New words;Full sentences|Spelling:R:ess::Main idea|Linking words:P:ess::Main idea|Beginning, middle, end:C:ess::Main idea|Ser and estar:L:es::Questions in Spanish|Opinion essay:C:ess::Linking words|Past tense:L:es::Ser and estar'],
+  ['Strategy', 'Strategy', 'St', 'One move ahead:M:ch|Routes:M:ch om|Captures:P:ch::One move ahead|Forks:P:ch::One move ahead|Two moves ahead:O:ch::One move ahead;Routes|The game of Nim:O:om::Even and odd|Exchanges:L:ch::Captures|Pins:L:ch::Forks|Endgame:L:ch::Exchanges;Two moves ahead'],
+  ['Creativity', 'Creativity', 'C', 'Mixing colours:P:art|Shapes into objects:M:art::Shapes|Proportions:M:art::Shapes|Vivid details:C:ess::Main idea|Light and shade:O:art::Shapes into objects|Hatching:O:art::Shapes into objects|Perspective:L:art::Light and shade;Fractions']
+];
+const MODS = { om: 'Olympiad maths', ch: 'Chess', es: 'Spanish A1', ess: 'Short essays', art: 'Drawing' };
+// The week, of twelve, in which each skill was mastered; the history's own data.
+const MASTERED_IN = { 'Counting to 1000': 1, 'Shapes': 1, 'Full sentences': 1, 'New words': 2, 'One move ahead': 2, 'Addition': 2, 'Place value': 3, 'Ordering': 3, 'Symmetry': 3,
+  'Even and odd': 4, 'Main idea': 4, 'Routes': 4, 'Subtraction': 5, 'Spelling': 5, 'Times tables': 6, 'Shapes into objects': 6, 'Mental arithmetic': 7, 'Mirror images': 7,
+  'Odd one out': 8, 'Grouping': 9, 'Proportions': 9, 'Patterns': 10, 'If — then': 12 };
+// The states' words are the skill map's shared words; mastered is the bar's replacement, so that its white tick holds 3:1.
+const ST = {
+  M: { w: 'Mastered', bg: '#30A14E', fg: '#FFFFFF', bd: 'none' },
+  R: { w: 'Time to review', bg: '#FF9F0A', fg: '#3D2400', bd: 'none' },
+  P: { w: 'In progress', bg: '#0A84FF', fg: '#FFFFFF', bd: 'none' },
+  O: { w: 'Ready to start', bg: '#B9D7FF', fg: '#0A4FA8', bd: 'none' },
+  L: { w: 'Locked', bg: '#E5E5EA', fg: '#636366', bd: 'none' },
+  N: { w: 'Needs the tutor', bg: '#E5E5EA', fg: '#636366', bd: '1.5px solid #AEAEB2', why: 'Its tasks need the tutor, not open for this profile yet' },
+  C: { w: 'Feedback by criteria', bg: '#F7F0FC', fg: '#7A2EA8', bd: '1.5px solid #7A2EA8' }
+};
+// Each state's icon in a 12 × 12 box: its stroke, the part filled, and the stroke's width.
+const LOCK = 'M4 5.6h4a1 1 0 0 1 1 1v2.4a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6.6a1 1 0 0 1 1-1z';
+const ICON = {
+  M: { d: 'M3 6.3l2 2 4-4.6', fd: 'M0 0', sw: 1.6 },
+  R: { d: 'M9.6 6.2A3.6 3.6 0 1 1 8.4 3.3M8.8 1.6v2.1H6.7', fd: 'M0 0', sw: 1.5 },
+  P: { d: 'M9.6 6a3.6 3.6 0 1 1-7.2 0a3.6 3.6 0 1 1 7.2 0', fd: 'M6 2.4a3.6 3.6 0 0 1 0 7.2z', sw: 1.4 },
+  O: { d: LOCK + 'M4.5 5.6V4.1a1.5 1.5 0 0 1 2.9-.6', fd: 'M0 0', sw: 1.3 },
+  L: { d: LOCK + 'M4.5 5.6V4.1a1.5 1.5 0 0 1 3 0v1.5', fd: 'M0 0', sw: 1.3 },
+  N: { d: 'M3.25 1.75h5.5M3.25 10.25h5.5M4 1.75v1.5a2 2 0 0 0 4 0v-1.5M4 10.25v-1.5a2 2 0 0 1 4 0v1.5', fd: 'M0 0', sw: 1.3 },
+  C: { d: 'M2.4 2.8h7.2v5H5.4L3.4 9.4V7.8h-1z', fd: 'M0 0', sw: 1.3 }
+};
+// The hourglass of a skill with no tasks, in a 24 × 24 box: the pop-over's line why.
+const HOURGLASS = 'M6.5 3.5h11M6.5 20.5h11M8 3.5v3a4 4 0 0 0 8 0v-3M8 20.5v-3a4 4 0 0 1 8 0v3';
+// A child's profile, whose age category the deployment admits no AI for: the skills whose tasks the tutor alone reads have none
+// for it. Unless mastered, such a skill is grey as a locked one, by the hourglass, and is not chosen for tasks nor made the goal;
+// the skills after it open as by one mastered. An adult's map has none.
+const NO_TUTOR = ['Rounding', 'Area of a shape'];
+// The bar under an area's name: the replacements of the README's contrast table.
+const BAR = { M: '#30A14E', R: '#C77700', P: '#0A84FF', O: '#3D8BE0' };
+const STAR = 'm12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z';
+const TONE = { goal: '#0066CC', rev: '#8A4B00', usual: '#6E6E73' };
+// The history: twelve weeks from Monday 14 September 2026, the last the week now; Play steps them every 0.8 s; the history is worked out
+// for 0.9 s when Progress first opens. The weeks the brief's goal was set: its area in week 8, its skill in week 11; an item set now, week 12.
+const WEEKS = 12, FIRST_MONDAY = [2026, 8, 14], PLAY_MS = 800, HISTORY_MS = 900, SET_IN = { 'a:0': 8, 's:Perspective': 11 };
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+// The plot on each device: its height, and where the counts run from the bottom to the top.
+const PLOT = { ipad: { h: 210, y0: 186, dy: 160 }, phone: { h: 196, y0: 176, dy: 156 } };
+const plural = (n, one, many) => n + ' ' + (n === 1 ? one : many);
+// A size on a computer's window: the phone's at 390 CSS px, the iPad's at 1194, on the line between, and held beyond them.
+const LINE = (ph, pad) => ph === pad ? ph + 'px' : 'clamp(' + Math.min(ph, pad) + 'px, calc(' + ph + 'px + ' + +((pad - ph) / 804).toFixed(8) + ' * (100vw - 390px)), ' + Math.max(ph, pad) + 'px)';
+// Portrait: read for 0.9 s the first time it opens, its letter written anew in 2.4 s on Refresh.
+const PORTRAIT_MS = 900, WRITE_MS = 2400;
+// The letter of the month, the brief's in neutral words, no word of the learner's gender and none to the learner: its paragraphs as
+// pieces of text and names — [name, 'area'] an area, [name] a skill, [name, 'hard'] the hardest place.
+const LETTER = [
+  [['Logic', 'area'], ' is going best now: three skills mastered this month, and tasks on ', ['If — then'], ' are solved right at the first try in 9 cases of 10. ', ['Symmetry'], ' holds well too, and helps in maths and in drawing alike.'],
+  ['While the goal has the attention, most other areas stand still: “Numbers”, “Space”, “Language” and “Strategy” have no new skill this month. The hardest place is ', ['Division with remainder', 'hard'],
+    ': in 4 tasks of 11 the remainder came out greater than the divisor. It is the same trap each time, and ', ['Weighings'], ' and ', ['Pigeonhole principle'], ', the next steps in logic, rest on this skill.'],
+  ['A piece of advice: add ', ['Division with remainder', 'hard'], ' to the goal, and once a week take a task from “Language and speech”, so that ', ['Linking words'], ' in essays are not forgotten.']
+];
+const HARD = 'Division with remainder';
+// The books the letter picks from the lists of the learner's modules: the brief's, illustrative.
+const BOOKS = [
+  { t: 'Figures for Fun', a: 'Yakov Perelman', why: 'Puzzles of trying every case and of quick wit — for “Logic”.', c: '#FFE3C2' },
+  { t: 'Chess for the Very Young', a: 'Igor Sukhin', why: 'Chess as a fairy tale — a way back to “Strategy”.', c: '#D9F2E0' },
+  { t: 'Mathematical Puzzles and Diversions', a: 'Martin Gardner', why: 'Shapes and symmetry — for “Space”.', c: '#DCE9FB' }
+];
+// The words of a chip in the letter on its fill: an area, a skill mastered, the hardest place, any other skill.
+const CHIP = { area: ['#E8F1FD', '#0A3D7A'], ok: ['#E5F6E9', '#1E6B33'], hard: ['#FFF2DE', '#8A4B00'], plain: ['#F2F2F7', '#1D1D1F'] };
+const DELTA = { up: '#1E6B33', flat: '#6E6E73', rev: '#8A4B00' };
+
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this._fresh = this.fresh();
+    this._child = this.child();
+    this.state = { tab: 'skills', ...this.profile(this._fresh) };
+  }
+  // A child's profile, under "Later": the goal is set by a grown-up and the letter is a grown-up's, each behind the PIN of
+  // Main.dc.html, which pin asks for and then calls back.
+  child() { return this.props.child === true || this.props.child === 'true'; }
+  // The letter stands for an adult's own map, and on a child's once the PIN opened it, until the tab changes.
+  letterOpen() { return !this.child() || (this.state.letter && this.state.tab === 'portrait'); }
+  // With no PIN to ask — the source drawn by itself — what was asked for opens at once.
+  askPin(why, then) {
+    this.setState({ sel: null, pop: null });
+    if (typeof this.props.pin === 'function') this.props.pin(why, then);
+    else then();
+  }
+  // Change, ★ of a skill and ★ of the letter: on a child's map the PIN each time, the letter's open too, then the sheet, the skill
+  // put in or taken out of its draft, so that the goal changes on Save alone.
+  editGoal(n) {
+    if (!this.child()) return n ? this.toggleGoal(n) : this.openSheet();
+    if (!n) return this.askPin('goal', () => this.openSheet());
+    const key = 's:' + n, goals = this.state.goals;
+    this.askPin('goal', () => goals.includes(key) ? this.openSheet('', goals.filter((x) => x !== key))
+      : goals.length >= 3 ? this.openSheet(n) : this.openSheet('', goals.concat([key])));
+  }
+  // A computer's window, the prop win of Main.dc.html: its sizes run along the line from the phone's to the iPad's.
+  win() { return this.props.win === true || this.props.win === 'true' || this.props.device === 'desktop'; }
+  // A size of the phone and of the iPad, in px: the device's on its board, on a computer's window along the line.
+  size(ph, pad) { return this.win() ? LINE(ph, pad) : (this.props.device === 'phone' ? ph : pad) + 'px'; }
+  // A profile with no subject connected: Main.dc.html says so by the prop none.
+  none() { return this.props.none === true || this.props.none === 'true'; }
+  // A profile younger than a week: Main.dc.html says so by the prop fresh, and its map, goal and history are its own.
+  fresh() { return this.props.fresh === true || this.props.fresh === 'true'; }
+  // What belongs to the profile drawn: the brief's goal — the area Logic first, the skill Perspective second —, none for a new one.
+  profile(fresh) {
+    return { sel: null, pop: null, letter: false, sheet: false, draft: [], q: '', week: WEEKS, area: 0, playing: false, hist: 'none', port: 'none',
+      goals: fresh ? [] : ['a:0', 's:Perspective'], since: fresh ? {} : { ...SET_IN } };
+  }
+  // Another profile drawn on the same screen: what was the other's goes, the tab stays.
+  componentDidUpdate() {
+    if (this.none() !== !!this._none) {
+      this._none = this.none();
+      if (this._none) this.setState({ sheet: false, draft: [], q: '', sel: null, pop: null });
+    }
+    if (this.child() !== this._child) {
+      this._child = this.child();
+      // A skill with no tasks for the child's profile is no goal of it.
+      const goals = this.state.goals.filter((g) => g[0] !== 's' || this.find(g.slice(2)).st !== 'N');
+      this.setState({ letter: false, sheet: false, draft: [], q: '', sel: null, pop: null, goals });
+    }
+    if (this.fresh() === this._fresh) return;
+    this._fresh = this.fresh();
+    clearTimeout(this._play); clearTimeout(this._hist); clearTimeout(this._port);
+    this._play = null;
+    this.setState(this.profile(this._fresh));
+    if (this.state.tab === 'progress' && !this._fresh) this.readHistory();
+    if (this.state.tab === 'portrait') this.readPortrait();
+  }
+  componentWillUnmount() { clearTimeout(this._play); clearTimeout(this._hist); clearTimeout(this._port); }
+  // The week each item of goals was set: kept for an item that stays, now for a new one.
+  setGoals(goals) {
+    const since = {};
+    goals.forEach((g) => { since[g] = this.state.since[g] || WEEKS; });
+    this.setState({ goals, since });
+  }
+  // The history is worked out once, the first time Progress opens, as api's cache would keep it.
+  openTab(id) {
+    if (id !== 'progress') this.stopPlay();
+    this.setState({ tab: id, sel: null, pop: null, letter: false });
+    if (id === 'progress' && this.state.hist === 'none') this.readHistory();
+    if (id === 'portrait' && this.state.port === 'none') this.readPortrait();
+  }
+  readHistory() {
+    this.setState({ hist: 'busy' });
+    this._hist = setTimeout(() => this.setState({ hist: 'ready' }), HISTORY_MS);
+  }
+  // The portrait is read once, the first time its tab opens: its indicators and its letter.
+  readPortrait() {
+    this.setState({ port: 'busy' });
+    this._port = setTimeout(() => this.setState({ port: 'ready' }), PORTRAIT_MS);
+  }
+  // Refresh: the letter written anew, its indicators standing; Main.dc.html counts the letters, so that a new one can be reported again.
+  refreshPortrait() {
+    if (this.state.port !== 'ready') return;
+    this.setState({ port: 'writing' });
+    this._port = setTimeout(() => {
+      this.setState({ port: 'ready' });
+      if (typeof this.props.rewrite === 'function') this.props.rewrite();
+    }, WRITE_MS);
+  }
+  // A chain of setTimeout, the app's clock, so that settle() plays it to its end for a snapshot.
+  togglePlay() {
+    if (this._play) { this.stopPlay(); return; }
+    this.setState({ playing: true, week: this.state.week >= WEEKS ? 1 : this.state.week });
+    const step = () => {
+      this._play = setTimeout(() => {
+        const w = this.state.week + 1;
+        if (w >= WEEKS) { this._play = null; this.setState({ week: WEEKS, playing: false }); }
+        else { this.setState({ week: w }); step(); }
+      }, PLAY_MS);
+    };
+    step();
+  }
+  stopPlay() {
+    clearTimeout(this._play);
+    this._play = null;
+    if (this.state.playing) this.setState({ playing: false });
+  }
+  setWeek(w) { this.stopPlay(); this.setState({ week: Math.min(WEEKS, Math.max(1, w)) }); }
+  // The goal sheet opens on the goal saved; q fills its search, so that a fourth item waits there for a place.
+  openSheet(q = '', draft = this.state.goals.slice()) { this.setState({ sheet: true, draft, q, sel: null, pop: null }); }
+  // ★ of a skill's pop-over: takes the skill out of the goal, or puts it last; a goal of three opens the sheet instead.
+  toggleGoal(n) {
+    const key = 's:' + n, goals = this.state.goals;
+    if (goals.includes(key)) this.setGoals(goals.filter((x) => x !== key));
+    else if (goals.length >= 3) this.openSheet(n);
+    else this.setGoals(goals.concat([key]));
+  }
+  setDraft(d) { this.setState({ draft: d }); }
+  // An item of the draft moved by one place, or taken out, found by itself at the tap: a second tap before the drawing moves it again.
+  moveItem(g, by) {
+    const d = this.state.draft.slice(), i = d.indexOf(g), j = i + by;
+    if (i < 0 || j < 0 || j >= d.length) return;
+    [d[i], d[j]] = [d[j], d[i]];
+    this.setDraft(d);
+  }
+  goalable(k) { return !this.known(k) && k.st !== 'C' && k.st !== 'N'; }
+
+  // The skills of the profile drawn, built once for each: the brief's, or a new profile's.
+  data() {
+    const key = (this.fresh() ? 'fresh' : 'full') + (this.child() ? '-child' : '');
+    this._built ??= {};
+    this._built[key] ??= this.build(this.fresh(), this.child());
+    ({ D: this._d, all: this._all, by: this._by } = this._built[key]);
+    return this._d;
+  }
+  // A new profile's map is the brief's history at the end of its first week, by the same replay as Progress: one logic for both.
+  // A skill with a rubric keeps its mark, which is no state.
+  build(fresh, child) {
+    let gi = 0;
+    const D = RAW.map(([name, short, ini, list], ai) => ({ name, short, ini, ai, sk: list.split('|').map((t) => {
+      const [n, st, mods, anchor, pre] = t.split(':');
+      return { n, st, mods: mods.split(' '), anchor: anchor === 'A', preN: pre ? pre.split(';') : [], ai, gi: gi++, post: [] };
+    }) }));
+    const all = D.flatMap((a) => a.sk), by = {};
+    all.forEach((k) => { by[k.n] = k; });
+    all.forEach((k) => { k.pre = k.preN.map((n) => by[n]).filter(Boolean); k.pre.forEach((p) => p.post.push(k)); });
+    if (child) {
+      NO_TUTOR.forEach((n) => { const k = by[n]; k.nt = true; if (!this.known(k)) k.st = 'N'; });
+      all.forEach((k) => { if (k.st === 'L' && k.pre.every((p) => this.known(p) || p.st === 'N')) k.st = 'O'; });
+    }
+    const depth = (k) => k.d || (k.d = 1 + Math.max(0, ...k.pre.map(depth)));
+    all.forEach(depth);
+    all.forEach((k) => { if (this.known(k)) k.mw = MASTERED_IN[k.n] || 1; });
+    // The week a skill in progress was begun: after what it builds on, from week 8 on, by the brief.
+    all.filter((k) => k.st === 'P').sort((a, b) => a.d - b.d).forEach((k) => {
+      k.sw = Math.min(WEEKS, Math.max(1 + Math.max(0, ...k.pre.map((p) => p.mw || p.sw || 0)), 8 + (k.gi % 4)));
+    });
+    if (fresh) {
+      const st = all.map((k) => (k.st === 'C' ? 'C' : this.stateAt(k, 1)));
+      all.forEach((k, i) => { k.st = st[i]; k.mw = st[i] === 'M' ? 1 : undefined; k.sw = undefined; });
+    }
+    D.forEach((a) => { a.cells = a.sk.slice().sort((x, y) => x.d - y.d || x.gi - y.gi); });
+    return { D, all, by };
+  }
+  find(n) { this.data(); return this._by[n] || null; }
+  // A skill's state at the end of week w, from the week it was mastered or begun: the history replayed, as the brief draws it.
+  stateAt(k, w) {
+    if (k.st === 'N') return 'N';
+    const ok = k.pre.every((p) => p.st === 'N' || (p.mw && w >= p.mw));
+    if (k.mw) { if (w >= k.mw) return k.st === 'R' && w >= Math.max(11, k.mw + 3) ? 'R' : 'M'; return !ok ? 'L' : w >= k.mw - 2 ? 'P' : 'O'; }
+    if (k.st === 'P') return w >= k.sw ? 'P' : ok ? 'O' : 'L';
+    if (k.st === 'O') return ok ? 'O' : 'L';
+    if (k.st === 'C') return w >= 4 ? 'C' : 'L';
+    return 'L';
+  }
+  // The Monday that begins week w: «9 November», or «9 Nov».
+  date(w, short) {
+    const d = new Date(FIRST_MONDAY[0], FIRST_MONDAY[1], FIRST_MONDAY[2] + 7 * (w - 1)), m = MONTHS[d.getMonth()];
+    return d.getDate() + ' ' + (short ? m.slice(0, 3) : m);
+  }
+  known(k) { return k.st === 'M' || k.st === 'R'; }
+  avail(k) { return k.st === 'P' || k.st === 'O' || k.st === 'C'; }
+  // A skill's unmastered ancestors and the skill itself, by depth: the path to it. An ancestor with no tasks is passed, as mastered.
+  path(t) {
+    const seen = new Set(), out = [];
+    const walk = (k) => { if (seen.has(k)) return; seen.add(k); if (this.known(k) || (k !== t && k.st === 'N')) return; k.pre.forEach(walk); out.push(k); };
+    walk(t);
+    return out.sort((a, b) => a.d - b.d || a.gi - b.gi);
+  }
+  goalInfo(g, i) {
+    const D = this.data();
+    if (g[0] === 'a') {
+      const A = D[+g.slice(2)], m = A.sk.filter((k) => this.known(k)).length, n = A.sk.filter((k) => k.st !== 'C').length;
+      return { k: String(i + 1), n: A.name, short: A.short, isArea: true, isSkill: false, ai: A.ai, meta: m + ' of ' + n, sub: 'Area · ' + m + ' of ' + n + ' mastered' };
+    }
+    const t = this.find(g.slice(2)), steps = this.path(t).length;
+    const meta = steps ? plural(steps, 'step', 'steps') : 'mastered';
+    return { k: String(i + 1), n: t.n, short: t.n, isArea: false, isSkill: true, ai: t.ai, t, meta, sub: 'Skill · ' + D[t.ai].short + ' · ' + (steps ? meta + ' to it' : meta) };
+  }
+  // The tutor's next five under a goal: its items take turns, [1], [1, 2] or [1, 2, 1, 3]; an area gives its reachable skills,
+  // those in progress first, then by depth; a skill its path. When the goal's lists run out, the rest come — a reachable skill
+  // and a review due by turns, a sample of the engine's own choice: the goal holds no place for a review.
+  queue(goals) {
+    const D = this.data(), all = this._all;
+    const byDepth = (a, b) => a.d - b.d || a.gi - b.gi, begunFirst = (a, b) => (a.st === 'P' ? 0 : 1) - (b.st === 'P' ? 0 : 1) || byDepth(a, b);
+    const lists = goals.map((g, i) => {
+      if (g[0] === 'a') { const A = D[+g.slice(2)]; return A.sk.filter((k) => this.avail(k)).sort(begunFirst).map((k) => ({ k, why: 'Goal ' + (i + 1) + ' · ' + A.short, tone: 'goal' })); }
+      const t = this.find(g.slice(2)), p = this.path(t);
+      return p.filter((k) => this.avail(k)).map((k) => ({ k, why: k === t ? '★ Goal ' + (i + 1) : '★ ' + t.n + ' · step ' + (p.indexOf(k) + 1) + ' of ' + p.length, tone: 'goal' }));
+    });
+    const rev = all.filter((k) => k.st === 'R' && !k.nt).sort((a, b) => a.mw - b.mw).map((k) => ({ k, why: 'Due for review', tone: 'rev' }));
+    const usual = all.filter((k) => this.avail(k)).sort(begunFirst).map((k) => ({ k, why: goals.length ? 'Outside the goal' : 'Suggested by the tutor', tone: 'usual' }));
+    const turns = goals.length === 3 ? [0, 1, 0, 2] : goals.map((_, i) => i);
+    const used = new Set(), out = [];
+    const take = (l) => { while (l.length) { const it = l.shift(); if (!used.has(it.k)) { used.add(it.k); return it; } } return null; };
+    for (let took = true; out.length < 5 && took;) {
+      took = false;
+      for (const i of turns) {
+        const it = out.length < 5 ? take(lists[i]) : null;
+        if (it) { out.push(it); took = true; }
+      }
+    }
+    for (let r = 0; out.length < 5; r++) { const it = take(r % 2 ? rev : usual) || take(r % 2 ? usual : rev); if (!it) break; out.push(it); }
+    return out;
+  }
+
+  // What Progress draws for the week chosen: the map of that week, a row per area; the chart of the skills mastered by week; the week bar.
+  // Its x runs over the weeks as a share of the plot's width, its y in px of the device's plot; busy, its controls take no tap.
+  historyVals(D, gAreaK, PH, busy) {
+    const S = this.state, all = this._all, w = S.week, A0 = D[S.area], P = PLOT[PH ? 'phone' : 'ipad'];
+    const by = (ks, wk) => ks.filter((k) => k.mw && wk >= k.mw).length, graded = (ks) => ks.filter((k) => k.st !== 'C').length;
+    const series = (ks) => Array.from({ length: WEEKS }, (_, i) => by(ks, i + 1));
+    const top = Math.ceil(all.filter((k) => k.mw).length / 5) * 5;
+    const f = (wk) => (wk - 1) / (WEEKS - 1), X = (wk) => (f(wk) * 100).toFixed(2) + '%', Y = (v) => P.y0 - v * (P.dy / top);
+    // On a computer's window a count stands at --y0 less its share of --dy, and the lines' box is that band, 1000 high.
+    const win = this.win(), at = (v, less) => win ? 'calc(var(--y0) - ' + +(v / top).toFixed(5) + ' * var(--dy)' + (less ? ' - ' + less + 'px' : '') + ')' : (Y(v) - (less || 0)).toFixed(0) + 'px';
+    const line = (vs) => vs.map((v, i) => (i ? 'L' : 'M') + (f(i + 1) * 1000).toFixed(1) + ' ' + (win ? (1000 - (v / top) * 1000) : Y(v)).toFixed(1)).join(' ');
+    const tot = series(all), sel = series(A0.sk), gained = all.filter((k) => k.mw === w), first = S.goals[0];
+    let effect = '';
+    if (first && first[0] === 'a') {
+      const A = D[+first.slice(2)], sw = S.since[first] || WEEKS;
+      const after = A.sk.filter((k) => k.mw && k.mw >= sw).length, before = A.sk.filter((k) => k.mw && k.mw < sw).length;
+      effect = sw < WEEKS ? '“' + A.name + '”, goal 1, in the goal since ' + this.date(sw) + ': +' + plural(after, 'skill', 'skills') + ' in it. In the ' + plural(sw - 1, 'week', 'weeks') + ' before, +' + before + '.'
+        : '“' + A.name + '”, goal 1, in the goal from this week.';
+    }
+    const weekTitle = 'Week from ' + this.date(w) + (w === WEEKS ? ' — now' : ''), ring = '0 0 0 ' + this.size(1.5, 2) + ' #FFFFFF, 0 0 0 ' + this.size(3, 4) + ' #0071E3';
+    return {
+      rows: D.map((A) => {
+        const gk = gAreaK[A.ai];
+        return { name: A.name, ini: A.ini, isGoal: !!gk, notGoal: !gk, goalK: gk || '', goalLabel: gk ? 'Goal ' + gk : '', on: S.area === A.ai,
+          count: by(A.sk, w) + ' of ' + graded(A.sk) + ' mastered', pick: () => busy || this.setState({ area: A.ai }),
+          cells: A.cells.map((k) => { const st = this.stateAt(k, w); return { ...ST[st], ...ICON[st], sh: k.mw === w ? ring : 'none' }; }) };
+      }),
+      mapTitle: PH ? 'Areas — tap one to show it on the chart' : weekTitle, titled: PH || !busy, untitled: !PH && busy,
+      areaName: A0.name, box: '0 0 1000 ' + (win ? 1000 : P.h),
+      grid: Array.from({ length: top / 5 + 1 }, (_, i) => ({ y: at(i * 5), ty: at(i * 5, 6), t: String(i * 5) })),
+      xlabels: [1, 4, 8, 12].map((wk) => ({ x: X(wk), t: this.date(wk, true) })),
+      // Items set in one week share its mark: «2 3».
+      marks: [...new Set(S.goals.map((g) => S.since[g] || WEEKS))].sort((a, b) => a - b)
+        .map((wk) => ({ x: X(wk), k: S.goals.map((g, i) => ((S.since[g] || WEEKS) === wk ? String(i + 1) : '')).filter(Boolean).join(' ') })),
+      cursor: X(w),
+      lines: D.filter((A) => A.ai !== S.area).map((A) => ({ d: line(series(A.sk)), c: 'rgba(60,60,67,0.3)', w: PH ? '1.2' : '1.3' }))
+        .concat([{ d: line(tot), c: '#1D1D1F', w: PH ? '2' : '2.2' }, { d: line(sel), c: '#0071E3', w: PH ? '2.4' : '2.6' }]),
+      dots: [tot[w - 1], sel[w - 1]].map((v, i) => ({ x: X(w), y: win ? at(v) : Y(v).toFixed(1) + 'px', c: i ? '#0071E3' : '#1D1D1F' })),
+      weekSummary: 'By this week, ' + tot[w - 1] + ' of ' + graded(all) + ' skills mastered; in “' + A0.name + '”, ' + sel[w - 1] + '.',
+      effect, hasEffect: !!effect, skEffect: this.size(74, 58),
+      weekTitle, gainText: '+' + gained.length + ' this week', gainNames: gained.length ? gained.map((k) => k.n).join(', ') : 'No new skills',
+      week: String(w), weekLabel: 'Week ' + w + ' of ' + WEEKS, weekText: 'Week ' + w + ' of ' + WEEKS + ', from ' + this.date(w),
+      ticks: Array.from({ length: WEEKS }, (_, i) => ({ t: String(i + 1) })), noPrev: busy || w === 1, noNext: busy || w === WEEKS,
+      playing: S.playing, notPlaying: !S.playing, playText: S.playing ? 'Pause' : 'Play by week', off: busy || undefined,
+      togglePlay: () => busy || this.togglePlay(),
+      // At either end the button keeps its focus and does nothing.
+      prev: () => busy || w === 1 || this.setWeek(w - 1), next: () => busy || w === WEEKS || this.setWeek(w + 1),
+      onWeek: (e) => busy || this.setWeek(Number(e.target.value)),
+      toSkills: () => this.openTab('skills')
+    };
+  }
+
+  // What Portrait draws: the five indicators — those of the map counted from it, the others the brief's —, the letter with its chips
+  // and actions, the books, and their shapes while the portrait is read or its letter written. A profile younger than a month has
+  // no letter, and its indicators are its own.
+  portraitVals(c) {
+    const S = this.state, PH = c.PH, fresh = this.fresh(), tilesBusy = c.loading || S.port === 'none' || S.port === 'busy';
+    // In a child's profile the letter and its books stand only for a grown-up, past the PIN: in their place, what it is.
+    const letter = !fresh && this.letterOpen(), forGrown = !fresh && !letter, lock = this.child();
+    const textBusy = tilesBusy || S.port === 'writing', busy = tilesBusy || (letter && textBusy);
+    // The sparkline of what is mastered: the history's twelve weeks in a box of 64 × 26.
+    const all = this._all, wk = Array.from({ length: WEEKS }, (_, i) => all.filter((k) => k.mw && i + 1 >= k.mw).length), top = Math.max(1, ...wk);
+    const spark = wk.map((v, i) => (i ? 'L' : 'M') + (2 + (i * 60) / (WEEKS - 1)).toFixed(1) + ' ' + (24 - (v / top) * 20).toFixed(1)).join(' ');
+    const tiles = fresh ? [
+      { t: 'Skills mastered', v: String(c.mastered), u: 'of ' + c.graded, delta: 'in the first week' },
+      { t: 'Right at the first try', v: '67%', u: '', delta: 'in the first week' },
+      { t: 'Needed a hint', v: '1', u: 'in 3 tasks', delta: 'in the first week' },
+      { t: 'Practice', v: '3', u: 'days this week', delta: 'about 20 minutes a day' },
+      { t: 'Due for review', v: String(c.review), u: c.review === 1 ? 'skill' : 'skills', delta: c.review ? 'in the first week' : 'none due yet' }
+    ].map((m) => ({ ...m, d: 'M0 0', c: 'none', dc: DELTA.flat })) : [
+      { t: 'Skills mastered', v: String(c.mastered), u: 'of ' + c.graded, d: spark, c: '#30A14E', delta: '+' + c.month + ' this month', dc: DELTA.up },
+      { t: 'Right at the first try', v: '74%', u: '', d: 'M2 18 L14 17 L26 19 L38 13 L50 11 L62 8', c: '#0071E3', delta: '+8 points this month', dc: DELTA.up },
+      { t: 'Needed a hint', v: '1', u: 'in 5 tasks', d: 'M2 8 L14 10 L26 9 L38 13 L50 15 L62 17', c: '#0071E3', delta: 'was 1 in 4', dc: DELTA.up },
+      { t: 'Practice', v: '4', u: 'days a week', d: 'M2 14 L14 12 L26 13 L38 12 L50 12 L62 11', c: '#8E8E93', delta: 'about 25 minutes a day', dc: DELTA.flat },
+      { t: 'Due for review', v: String(c.review), u: c.review === 1 ? 'skill' : 'skills', d: 'M2 20 L14 20 L26 17 L38 15 L50 12 L62 10', c: '#C77700', delta: 'the longest for 6 weeks', dc: DELTA.rev }
+    ];
+    const skV = ['58%', '44%', '64%', '78%', '60%'], skD = ['62%', '80%', '52%', '88%', '76%'];
+    // The letter's words: a name of a skill opens its pop-over on Skills, an area's opens Skills.
+    const paras = LETTER.map((para) => ({ segs: para.map((x) => {
+      if (typeof x === 'string') return { t: x, text: true, chip: false };
+      const [n, role] = x, k = role === 'area' ? null : this.find(n);
+      const tone = CHIP[role === 'area' ? 'area' : role === 'hard' ? 'hard' : this.known(k) ? 'ok' : 'plain'];
+      return { t: n, chip: true, text: false, bg: tone[0], fg: tone[1], popup: k ? 'dialog' : undefined,
+        pick: k ? c.pick(k) : () => c.loading || this.openTab('skills') };
+    }) }));
+    const words = LETTER.map((para) => para.map((x) => (typeof x === 'string' ? x : x[0])).join('')).join(' ');
+    const reported = this.props.reported === true || this.props.reported === 'true';
+    const gk = c.gSkillK[HARD];
+    return {
+      on: S.tab === 'portrait', hasLetter: letter, forGrown, openLetter: () => this.askPin('letter', () => this.setState({ letter: true })), empty: S.tab === 'portrait' && fresh, busy,
+      tilesBusy, tilesReady: !tilesBusy, textBusy, textReady: !textBusy, writing: letter && S.port === 'writing',
+      tiles: tiles.map((m, i) => ({ ...m, skV: skV[i], skD: skD[i] })),
+      refresh: () => textBusy || this.refreshPortrait(), noRefresh: textBusy || undefined,
+      paras,
+      goal: { cls: 'cm-act' + (gk ? ' cm-act-on' : '') + (lock ? ' cm-lockb' : ''), text: gk ? '★ ' + HARD + ' — goal ' + gk : c.full ? 'The goal is full — change' : '★ Add to goal: ' + HARD,
+        label: lock ? (gk ? HARD + ' — goal ' + gk : c.full ? 'The goal is full — change' : 'Add to goal: ' + HARD) + ', behind the PIN' : undefined,
+        popup: lock || (!gk && c.full) ? 'dialog' : undefined, go: () => textBusy || this.editGoal(HARD) },
+      review: { text: 'Review ' + plural(c.review, 'skill', 'skills'), go: () => textBusy || this.setState({ pop: 'next', sel: null }) },
+      books: BOOKS.map((b, i) => ({ ...b, skT: ['70%', '82%', '92%'][i], skW: ['86%', '74%', '58%'][i] })),
+      byLine: 'Written by AI on 30 November, from 46 tasks and 3 essays · may be wrong — ',
+      // Main.dc.html's form "Report a problem" takes the letter's words; a letter reported says so in place of the link.
+      canReport: !reported, reported,
+      report: () => typeof this.props.report === 'function' && this.props.report(words),
+      toSkills: () => this.openTab('skills'),
+      // The shapes: as many lines as the letter takes on each device, the actions and the line under the letter as wide as theirs.
+      sk: { v: this.size(20, 24),
+        paras: (PH ? [5, 9, 4] : [3, 4, 2]).map((n) => ({ lines: Array.from({ length: n }, (_, i) => ({ w: i === n - 1 ? '62%' : '100%' })) })),
+        acts: [{ w: this.size(312, 316) }, { w: this.size(140, 144) }],
+        foot: PH ? [{ w: '100%' }, { w: '64%' }] : [{ w: '580px' }] }
+    };
+  }
+
+  renderVals() {
+    const D = this.data(), S = this.state, all = this._all, PH = this.props.device === 'phone', none = this.none();
+    const loading = !none && (this.props.loading === true || this.props.loading === 'true');
+    const known = (k) => this.known(k), look = (st) => ({ ...ST[st], ...ICON[st] });
+    const goals = S.goals, gInfo = goals.map((g, i) => this.goalInfo(g, i));
+    const gAreaK = {}, gSkillK = {};
+    gInfo.forEach((g) => { if (g.isArea) gAreaK[g.ai] = g.k; else gSkillK[g.n] = g.k; });
+    const sel = !loading && S.sel ? this.find(S.sel) : null, full = goals.length >= 3;
+    // The rings: the path to the skill chosen, or with none chosen the paths to the goal's skills.
+    const ring = new Set();
+    if (sel) this.path(sel).forEach((k) => { if (k !== sel) ring.add(k); });
+    else gInfo.forEach((g) => { if (g.isSkill) this.path(g.t).forEach((k) => { if (k !== g.t) ring.add(k); }); });
+    // A cell, a step of a path or a task of Next opens its skill's pop-over, on Skills.
+    const pick = (k) => () => loading || (this.stopPlay(), this.setState({ tab: 'skills', sel: k.n, pop: null, letter: false }));
+    const pinLock = this.child();
+    const graded = all.filter((k) => k.st !== 'C').length, mastered = all.filter(known).length;
+    const review = all.filter((k) => k.st === 'R').length, month = all.filter((k) => k.mw && k.mw >= 9).length;
+    const anyN = all.some((k) => k.st === 'N');
+
+    let s = {};
+    if (sel) {
+      const A = D[sel.ai], before = this.path(sel).filter((k) => k !== sel), locked = sel.st === 'L', gs = gSkillK[sel.n], ga = gAreaK[sel.ai];
+      const chip = (k) => ({ n: k.n, bg: ST[k.st].bg, bd: ST[k.st].bd, pick: pick(k) });
+      const row = Math.floor(sel.ai / 2), last = row === Math.floor((D.length - 1) / 2);
+      s = { ...look(sel.st), n: sel.n, area: A.name, mods: sel.mods.map((c) => MODS[c]).join(' · '), anchor: sel.anchor,
+        isGoal: !!gs, goalTag: gs ? 'Goal ' + gs : '',
+        // ★: a skill not yet mastered, and not one with a rubric, which gives no evidence to master it by, can be the goal;
+        // with nothing to practise it takes the accent. Its words say what a tap does.
+        canGoal: this.goalable(sel), popup: pinLock || (!gs && full) ? 'dialog' : undefined, toggleGoal: () => this.editGoal(sel.n),
+        gText: gs ? '★ Remove from the goal' : full ? 'The goal is full — change' : '★ Make it the goal',
+        gCls: 'cm-go cm-goal-go' + (!gs && !full && locked ? ' cm-prim' : '') + (pinLock ? ' cm-lockb' : ''),
+        gLabel: pinLock ? (gs ? 'Remove from the goal' : full ? 'The goal is full — change' : 'Make it the goal') + ', behind the PIN' : undefined,
+        inArea: !!ga, areaNote: ga ? 'Part of goal ' + ga + ': the area “' + A.name + '”.' : '',
+        hasPath: before.length > 0, noPath: before.length === 0,
+        pathTitle: 'First master — ' + plural(before.length, 'skill', 'skills'),
+        path: before.map((k, i) => ({ i: String(i + 1), n: k.n, w: ST[k.st].w, bg: ST[k.st].bg, bd: ST[k.st].bd, pick: pick(k) })),
+        pre: sel.pre.map(chip), noPre: !sel.pre.length, post: sel.post.map(chip), noPost: !sel.post.length,
+        // A skill with no tasks, mastered or not, is not chosen for tasks: why, by the hourglass, in place of its action.
+        go: !sel.nt, why: sel.nt ? ST.N.why : '',
+        locked, goText: sel.st === 'R' ? 'Review' : sel.st === 'C' ? 'Write' : locked ? 'Locked for now' : known(sel) ? 'Practise more' : 'Practise',
+        // On the iPad it covers the other column, its top at the card's top, on the last row its bottom at the card's bottom; the styles
+        // .cm-skpop hang it in one column too.
+        cls: 'cm-pop' + (PH ? '' : ' cm-skpop ' + (sel.ai % 2 === 0 ? 'cm-skpop-r' : 'cm-skpop-l') + (last ? ' cm-skpop-up' : '')) };
+    }
+
+    const areas = D.map((A) => {
+      const n = A.sk.length, m = A.sk.filter(known).length, g = A.sk.filter((k) => k.st !== 'C').length, c = n - g;
+      const gain = A.sk.filter((k) => k.mw && k.mw >= 9).length, gk = gAreaK[A.ai];
+      return {
+        name: A.name, ini: A.ini, isGoal: !!gk, notGoal: !gk, goalK: gk || '', goalLabel: gk ? 'Goal ' + gk : '',
+        ring: gk ? '0 0 0 2px #0071E3' : 'none',
+        count: m + ' of ' + g + ' mastered' + (c ? ' · ' + c + ' by criteria' : ''),
+        hasGain: gain > 0, gain: '+' + gain + ' this month',
+        bar: ['M', 'R', 'P', 'O', ''].map((x) => ({ n: x ? A.sk.filter((k) => k.st === x).length : A.sk.filter((k) => !BAR[k.st]).length, bg: BAR[x] || 'transparent' })).filter((b) => b.n > 0),
+        hasPop: !!sel && sel.ai === A.ai,
+        cells: A.cells.map((k, j) => {
+          const isSel = sel === k, onPath = ring.has(k), gs = gSkillK[k.n];
+          return { ...look(k.st), name: k.n, pick: pick(k), open: String(isSel),
+            label: k.n + ' — ' + ST[k.st].w + (gs ? ', goal ' + gs : '') + (onPath ? (sel ? ', needed for “' + sel.n + '”' : ', on the path to the goal') : ''),
+            ml: j > 0 && A.cells[j - 1].d !== k.d ? '10px' : '0',
+            ol: isSel ? '3px solid #1D1D1F' : 'none', sh: onPath ? '0 0 0 2px #FFFFFF, 0 0 0 4px #0071E3' : 'none',
+            goal: !!gs, anchor: k.anchor };
+        })
+      };
+    });
+
+    // Next and the sheet's preview: the five the tutor gives, each with why.
+    const qMap = (it, i) => ({ i: String(i + 1), n: it.k.n, why: it.why, bg: ST[it.k.st].bg, bd: ST[it.k.st].bd, wc: TONE[it.tone], pick: pick(it.k) });
+    const queue = this.queue(goals).map(qMap), first = queue[0];
+    const note = (n) => n ? 'Tasks come from the goal’s items by turns, the first more often. Reviews and probes come in their own time.' : 'With no goal the tutor leads every subject evenly. Reviews and probes come in their own time.';
+    const legendOn = !loading && S.pop === 'legend', nextOn = !loading && S.pop === 'next', sheetOn = !loading && !none && S.sheet;
+
+    // The goal sheet: its draft until Save.
+    const dr = sheetOn ? S.draft : [], dFull = dr.length >= 3;
+    const draftRows = dr.map((g, i) => {
+      const x = this.goalInfo(g, i);
+      return { k: x.k, n: x.n, sub: x.sub, isSkill: x.isSkill, upOff: i === 0, downOff: i === dr.length - 1, up: () => this.moveItem(g, -1), down: () => this.moveItem(g, 1),
+        rm: () => this.setDraft(this.state.draft.filter((y) => y !== g)),
+        upLabel: 'Move “' + x.n + '” up', downLabel: 'Move “' + x.n + '” down', rmLabel: 'Remove “' + x.n + '” from the goal' };
+    });
+    const sheetAreas = D.map((A) => {
+      const key = 'a:' + A.ai, on = dr.includes(key), m = A.sk.filter(known).length, g = A.sk.filter((k) => k.st !== 'C').length;
+      return { name: A.name, aria: A.name + (on ? ', goal ' + (dr.indexOf(key) + 1) : '') + ', ' + m + ' of ' + g + ' mastered', label: PH ? A.short : A.name, on, off: !on && dFull, meta: m + ' of ' + g, w: Math.round((m / g) * 100) + '%',
+        badge: on ? String(dr.indexOf(key) + 1) : A.ini,
+        tog: () => { const d = this.state.draft; this.setDraft(d.includes(key) ? d.filter((x) => x !== key) : d.length >= 3 ? d : d.concat([key])); } };
+    });
+    // A skill's search: by its name; with nothing typed, skills a few steps from what is mastered, outside the draft's areas.
+    const q = (S.q || '').trim().toLowerCase(), cand = all.filter((k) => this.goalable(k) && !dr.includes('s:' + k.n));
+    const named = q ? all.filter((k) => k.n.toLowerCase().includes(q)) : [];
+    const found = q ? named.filter((k) => cand.includes(k)).slice(0, 3)
+      : cand.filter((k) => !dr.includes('a:' + k.ai)).map((k) => ({ k, len: this.path(k).length })).filter((x) => x.len >= 2 && x.len <= 4)
+        .sort((a, b) => b.len - a.len || a.k.gi - b.k.gi).slice(0, 3).map((x) => x.k);
+    const results = found.map((k) => {
+      const len = this.path(k).length;
+      return { n: k.n, sub: (PH ? '' : ' · ') + D[k.ai].short + ' · ' + (len > 1 ? plural(len, 'step', 'steps') + ' to it' : ST[k.st].w.toLowerCase()),
+        bg: ST[k.st].bg, bd: ST[k.st].bd, off: dFull, addLabel: 'Add the skill “' + k.n + '” to the goal',
+        add: () => { const d = this.state.draft; if (d.length < 3) this.setDraft(d.concat(['s:' + k.n])); } };
+    });
+    // While the map is read, the other tabs take no tap.
+    const tab = (id, label) => {
+      const off = loading && S.tab !== id;
+      return { label, on: String(S.tab === id), off: off || undefined, go: off ? undefined : () => this.openTab(id) };
+    };
+    // Progress: its shapes until the history is worked out; for a profile younger than a week, no history at all.
+    const onSkills = !none && S.tab === 'skills', onProg = !none && S.tab === 'progress', fresh = this.fresh();
+    const hBusy = !fresh && (loading || S.hist !== 'ready');
+    const h = { ...this.historyVals(D, gAreaK, PH, hBusy), on: onProg && !fresh, empty: onProg && fresh, busy: hBusy, ready: !hBusy };
+    const p = this.portraitVals({ PH, loading, mastered, graded, review, month, gSkillK, full, pick });
+    if (none) p.on = false;
+    return {
+      cls: 'cm ' + (PH ? 'cm-phone' : 'cm-pad') + (this.win() ? ' cm-win' : ''), pad: !PH, phone: PH, loading, loaded: !loading && !none, star: STAR,
+      // A profile with no subject has the title alone and the way to Subjects, by the prop subjects of Main.dc.html.
+      none, some: !none, toSubjects: () => typeof this.props.subjects === 'function' && this.props.subjects(),
+      // A profile younger than a week has no month to count; nothing due, no word of it.
+      summary: [mastered + ' of ' + graded + ' mastered', fresh ? '' : '+' + month + ' this month', review ? review + ' due for review' : ''].filter(Boolean).join(' · '),
+      tabs: [tab('skills', 'Skills'), tab('progress', 'Progress'), tab('portrait', 'Portrait')],
+      goalChips: gInfo.map((g) => ({ k: g.k, n: g.n, meta: g.meta, isSkill: g.isSkill })), noGoal: !goals.length, editText: goals.length ? 'Change' : 'Set a goal',
+      child: this.child() && goals.length > 0, pinLock, editCls: 'cm-change' + (pinLock ? ' cm-lockb' : ''), editLabel: pinLock ? (goals.length ? 'Change' : 'Set a goal') + ', behind the PIN' : undefined,
+      first: first ? { n: first.n, why: first.why, wc: first.wc } : { n: '', why: '', wc: TONE.usual },
+      // While the map is read, Next and Change stand but take no tap.
+      busy: loading || undefined,
+      openSheet: () => loading || this.editGoal(),
+      nextOn, nextStr: String(nextOn), toggleNext: () => loading || this.setState({ pop: S.pop === 'next' ? null : 'next', sel: null }),
+      queue, firstName: first ? first.n : '',
+      queueSub: goals.length ? 'By the goal: ' + gInfo.map((g) => (g.isSkill ? '★ ' : '') + g.short).join(', ') : 'No goal — as the tutor suggests',
+      queueNote: note(goals.length),
+      sheetOn, sheetStr: String(sheetOn),
+      cancelSheet: () => this.setState({ sheet: false, draft: [], q: '' }),
+      saveSheet: () => (this.setGoals(this.state.draft.slice()), this.setState({ sheet: false, draft: [], q: '' })),
+      clearDraft: () => this.setDraft([]),
+      dCount: 'In the goal · ' + dr.length + ' of 3', draftRows, draftEmpty: !dr.length, sheetAreas,
+      q: S.q || '', onQ: (e) => this.setState({ q: e.target.value }),
+      // A name found but no skill to add says why: in the goal already, mastered, with no tasks for the profile, or taught by criteria.
+      resTitle: !q ? 'For example — a few steps from what is mastered' : results.length ? 'Found' : !named.length ? 'Nothing found'
+        : named.some((k) => dr.includes('s:' + k.n)) ? 'Already in the goal' : named.some(known) ? 'Mastered already'
+        : named.some((k) => k.st === 'N') ? 'Needs the tutor: no goal' : 'Feedback by criteria: no goal', results,
+      preview: this.queue(dr).map(qMap),
+      previewNote: note(dr.length),
+      areas, s, onSkills, skillsOn: onSkills && !loading, skillsBusy: onSkills && loading, h, p,
+      legendOn, legendStr: String(legendOn), toggleLegend: () => loading || this.setState({ pop: S.pop === 'legend' ? null : 'legend', sel: null }),
+      legendPos: PH ? '' : 'position: absolute; right: 0; top: calc(100% + 8px); width: 300px; transform-origin: top right',
+      legend: ['M', 'R', 'P', 'O', 'L'].concat(anyN ? ['N'] : [], ['C']).map((c) => ({ why: '', ...look(c) })),
+      noTasks: all.some((k) => k.nt) ? ST.N.why : '', hourglass: HOURGLASS, cellHourglass: ICON.N.d,
+      anyPop: !none && (!!sel || legendOn || nextOn), scrim: PH ? 'rgba(0,0,0,0.22)' : 'transparent', closePop: () => this.setState({ sel: null, pop: null }),
+      // The shapes while the map is read: as large as what they stand for on each device.
+      sk: { sum: this.size(230, 320), chipH: this.size(32, 36), ini: this.size(24, 28), bar: this.size(5, 6),
+        two: [{ chip: this.size(128, 150) }, { chip: this.size(104, 128) }],
+        areas: D.map((A, i) => ({ name: ['46%', '58%', '40%', '52%', '44%', '34%'][i % 6], cells: A.cells.map((k, j) => ({ ml: j > 0 && A.cells[j - 1].d !== k.d ? '10px' : '0' })) })) }
+    };
+  }
+}
+</script>
+</body>
+</html>

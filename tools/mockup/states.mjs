@@ -1,5 +1,6 @@
 // mockup: the named states of the interface mockup, which the page opens by its address —
-// ?screen=<name>&device=ipad|phone — and the test draws, each on both devices.
+// ?screen=<name>&device=ipad|phone|desktop — and the test draws, each on its devices: the iPad and the phone, and a computer
+// where desktop says so — the sign-in's steps and the cognitive map.
 //
 // A state is reached the way the learner or the adult reaches it in Play: from the state named by
 // from, by the steps of run, which call the handlers that renderVals of Main.dc.html gives its
@@ -10,14 +11,16 @@
 
 export const OLYMPIAD = "Olympiad maths 1–6";
 
-// What a step gets: the component of Main.dc.html, its values now, synthetic work on the sheet, and the app's
-// clock for a step that must let a timer end — a Check — before the next one.
+// What a step gets: the component of Main.dc.html, its values now and those of a component it imports, synthetic work on
+// the sheet, and the app's clock for a step that must let a timer end — a Check — before the next one.
 export function helpers(c, app) {
   const v = () => c.renderVals();
   return {
     c,
     v,
     settle: () => app && app.settle(),
+    // The values of a component drawn inside an import, as v() gives Main.dc.html's.
+    vals: (name) => app.vals(name),
     les: () => v().les,
     // A stroke of the pen on the sheet or page open now: synthetic, no learner's work.
     ink: (d = "M300 420 C330 400 360 440 390 420") => {
@@ -49,6 +52,10 @@ function ring(t) {
   });
 }
 
+// A cell of the cognitive map, by its area and its skill.
+const cogCell = (t, area, skill) => t.vals("CognitiveMap").areas.find((a) => a.name === area).cells.find((c) => c.name === skill);
+// Four digits on the keypad of the PIN in the profile's menu.
+const pinIn = (t) => { for (const k of "1234") t.v().hs.pinKeys.find((x) => x.label === k).go(); };
 const lesson = (name) => (t) => t.c.openLesson(name);
 const cont = (t) => t.les().cont();
 
@@ -136,9 +143,11 @@ export const STATES = [
   { name: "board-fixed", title: "Home, what the fixed set of the check board means, opened from its mark", from: "board-home", shows: "never change", run: (t) => t.v().mods[2].kindOpen() },
   { name: "board-dots", title: "Home, the legend of the check board's squares of tasks, the next task named", from: "board-home-solved", shows: "Task 2 · next", run: (t) => t.v().mods[2].dotsOpen() },
   // A task of the olympiad module on the same sheet, from Solve on its card: one at a time, as the engine picks it, the skill at the right. A proposal to the author.
+  { name: "task-opening", title: "Solve pressed on Home, the task not there yet: the window of a task on its way", from: "home", shows: "Getting the task ready…", run: (t) => t.c.setState({ taskOpening: true }) },
   { name: "module-task", title: "A task of the olympiad module on the sheet of a task from paper", from: "home", shows: "Each line in the picture is a match", run: (t) => t.v().mods[0].solve() },
   { name: "module-task-options", title: "A task of the olympiad module, its answer options opened on the tracing paper", from: "module-task", shows: "13", run: (t) => t.v().tr.open() },
-  { name: "module-task-option-wrong", title: "A wrong option tapped: Not yet at once, the option orange and struck out", from: "module-task-options", shows: "You chose 12", run: (t) => t.v().tr.opts[0].pick() },
+  { name: "module-task-option-checking", title: "An option tapped, checked by the key: chosen in a pulsing ring, no card of reading, the others taking no tap", from: "module-task-options", shows: "Checking your answer…", settle: false, run: (t) => t.v().tr.opts[0].pick() },
+  { name: "module-task-option-wrong", title: "A wrong option tapped and checked: Not yet, the option orange and struck out", from: "module-task-options", shows: "You chose 12", run: (t) => t.v().tr.opts[0].pick() },
   { name: "module-task-option-correct", title: "The right option tapped: Correct, the option green with a tick, the others faded", from: "module-task-option-wrong", shows: "You chose 10", run: (t) => t.v().tr.opts[2].pick() },
   { name: "module-task-skill", title: "The skill pill: which tasks to solve", from: "module-task", shows: "Which tasks to solve?", run: (t) => t.v().skill.toggle() },
   { name: "module-task-own", title: "A skill of the learner's own chosen at the task", from: "module-task-skill", shows: "Matchstick puzzles", run: (t) => t.v().skill.m.groups[1].chips.find((c) => c.name === "Matchstick puzzles").pick() },
@@ -166,7 +175,7 @@ export const STATES = [
   { name: "module-task-report", title: "A task of the olympiad module, Report a problem", from: "module-task-rung", shows: "Send", run: (t) => t.v().msgs.find((m) => m.report).doReport() },
   { name: "module-task-full", title: "A task of the olympiad module, the tutor's sheet over the whole screen", from: "module-task-rung", shows: "Report a problem", run: (t) => t.v().toggleTutorFull() },
   { name: "module-task-quota", title: "A task of the olympiad module, the tutor's time used up: Check reads no work", from: "module-task", shows: "the platform’s AI checks no work", run: (t) => (t.c.setState({ quotaOut: true }), t.ink(), t.v().check()) },
-  { name: "module-choice", title: "A task with a choice: its options behind their button on the tracing paper", from: "module-task-correct", shows: "Answer options", run: (t) => t.v().next() },
+  { name: "module-choice", title: "A task with a choice: its options behind their button on the tracing paper", from: "module-task-correct", shows: "Which month will it be in 2 months?", run: (t) => t.v().next() },
   { name: "module-choice-empty", title: "Check with no option chosen", from: "module-choice", shows: "Choose an answer first", run: (t) => t.v().check() },
   { name: "module-choice-wrong", title: "A wrong option: Not yet", from: "module-choice", shows: "You chose December", run: (t) => (t.v().tr.open(), t.v().tr.opts[0].pick()) },
   { name: "module-choice-correct", title: "The right option: Correct", from: "module-choice-wrong", shows: "You chose January", run: (t) => t.v().tr.opts[1].pick() },
@@ -184,6 +193,71 @@ export const STATES = [
   { name: "map-skill-locked", title: "The skill map, a locked skill chosen: what it waits for", from: "map", shows: "Opens once", run: (t) => t.v().hs.map.nodes.find((n) => n.name === "Weighing and pouring").pick() },
   { name: "map-modules", title: "The skill map, the module chosen", from: "map", shows: "Connected modules", run: (t) => t.v().hs.toggleMods() },
   { name: "map-essays", title: "The skill map of a module with a rubric", from: "subjects", shows: "Feedback by criteria", run: (t) => t.v().hs.catOn[1].map() },
+
+  // The cognitive map, every skill of the profile across its modules by areas: the place of its own in the row of places,
+  // CognitiveMap.dc.html drawn inside Main.dc.html. Its data are the brief's, draft/cognitive-map/. A proposal to the author.
+  { name: "cog", desktop: true, title: "The cognitive map: its line, the tabs, Next and ?, the goal's bar, the six areas and the key", from: "home", shows: "23 of 63 mastered · +4 this month · 5 due for review", run: (t) => t.v().hs.nav[2].go() },
+  { name: "cog-loading", desktop: true, title: "The cognitive map while it is read: its shapes", from: "cog", shows: "Loading the cognitive map", run: (t) => t.c.setState({ cogLoading: true }) },
+  { name: "cog-skill", desktop: true, title: "The cognitive map, a skill's pop-over: its modules, the path to master first, what it opens", from: "cog", shows: "First master — 3 skills", run: (t) => cogCell(t, "Strategy", "Endgame").pick() },
+  { name: "cog-legend", desktop: true, title: "The cognitive map, the legend from ?: the five states, the rubric's mark, the goal's marks and the anchor skill", from: "cog", shows: "What the colours and marks mean", run: (t) => t.vals("CognitiveMap").toggleLegend() },
+  { name: "cog-next", desktop: true, title: "The cognitive map, Next: the tutor's next five by the goal, each with why, and Start", from: "cog", shows: "Next from the tutor", run: (t) => t.vals("CognitiveMap").toggleNext() },
+  { name: "cog-goal-sheet", desktop: true, title: "The cognitive map, the goal sheet from Change: the items in order, the areas, a skill's search and how the tutor will start", from: "cog", shows: "The tutor will start with", run: (t) => t.vals("CognitiveMap").openSheet() },
+  {
+    name: "cog-goal", desktop: true,
+    title: "The cognitive map, a goal of three items saved from the sheet: an area, a skill ★ and an area",
+    from: "cog-goal-sheet",
+    shows: "3 Language and speech 4 of 10",
+    run: (t) => {
+      t.vals("CognitiveMap").sheetAreas.find((a) => a.name === "Language and speech").tog();
+      t.vals("CognitiveMap").saveSheet();
+    },
+  },
+  {
+    name: "cog-goal-none", desktop: true,
+    title: "The cognitive map with no goal: Remove goal and Save in the sheet",
+    from: "cog-goal-sheet",
+    shows: "No goal — the tutor leads every subject evenly.",
+    run: (t) => {
+      t.vals("CognitiveMap").clearDraft();
+      t.vals("CognitiveMap").saveSheet();
+    },
+  },
+  { name: "cog-skill-goal", desktop: true, title: "The cognitive map, ★ Make it the goal in a skill's pop-over: the skill the goal's third item", from: "cog-skill", shows: "★ Remove from the goal", run: (t) => t.vals("CognitiveMap").s.toggleGoal() },
+  {
+    name: "cog-progress", desktop: true,
+    title: "The cognitive map, Progress: the week bar, the chart of the skills mastered by week and the map of this week, a row per area",
+    from: "cog",
+    shows: "“Logic and reasoning”, goal 1, in the goal since 2 November: +4 skills in it. In the 7 weeks before, +1.",
+    run: (t) => t.vals("CognitiveMap").tabs[1].go(),
+  },
+  {
+    name: "cog-progress-week", desktop: true,
+    title: "The cognitive map, Progress: week 9 chosen by the slider and Creativity tapped — the map of that week, the chart's cursor and its area in blue",
+    from: "cog-progress",
+    shows: "+2 this week",
+    run: (t) => {
+      t.vals("CognitiveMap").h.onWeek({ target: { value: "9" } });
+      t.vals("CognitiveMap").h.rows.find((r) => r.name === "Creativity").pick();
+    },
+  },
+  // Progress opened, its history being worked out: the timer that ends it waits, so that a snapshot shows the shapes.
+  { name: "cog-progress-loading", desktop: true, title: "The cognitive map, Progress while its history is worked out: its shapes", from: "cog", shows: "Working out the history", settle: false, run: (t) => t.vals("CognitiveMap").tabs[1].go() },
+  { name: "cog-progress-empty", desktop: true, title: "The cognitive map, Progress of a profile younger than a week: no history yet, its line, goal and map its own", from: "cog-progress", shows: "No history yet", run: (t) => t.c.setState({ cogFresh: true }) },
+  { name: "cog-fresh", desktop: true, title: "The cognitive map of a profile younger than a week, Open Skills from Progress: its first week's map, no goal", from: "cog-progress-empty", shows: "3 of 63 mastered", run: (t) => t.vals("CognitiveMap").h.toSkills() },
+  {
+    name: "cog-portrait", desktop: true,
+    title: "The cognitive map, Portrait: the five indicators, the tutor's letter on November with its actions, and the books to read together",
+    from: "cog",
+    shows: "Written by AI on 30 November, from 46 tasks and 3 essays · may be wrong — something is wrong here",
+    run: (t) => t.vals("CognitiveMap").tabs[2].go(),
+  },
+  // Portrait opened, being read, and its letter being written on Refresh: the timer that ends each waits, so that a snapshot shows the shapes.
+  { name: "cog-portrait-loading", desktop: true, title: "The cognitive map, Portrait while it is read: its shapes", from: "cog", shows: "Reading the portrait", settle: false, run: (t) => t.vals("CognitiveMap").tabs[2].go() },
+  { name: "cog-portrait-writing", desktop: true, title: "The cognitive map, Portrait on Refresh: the indicators stand, the letter and the books its shapes while the tutor writes", from: "cog-portrait", shows: "The tutor is writing the portrait", settle: false, run: (t) => t.vals("CognitiveMap").p.refresh() },
+  { name: "cog-portrait-empty", desktop: true, title: "The cognitive map, Portrait of a profile younger than a month: its own indicators, no portrait yet", from: "cog-portrait", shows: "No portrait yet", run: (t) => t.c.setState({ cogFresh: true }) },
+  { name: "cog-portrait-report", desktop: true, title: "The cognitive map, something is wrong here under the letter: the form Report a problem with the letter's words", from: "cog-portrait", shows: "Report a problem with these words", run: (t) => t.vals("CognitiveMap").p.report() },
+  // A profile with no subject connected, by the board's switch alone: the map's title and the way to Subjects.
+  { name: "cog-empty", desktop: true, title: "The cognitive map of a profile with no subject: no subjects yet, and Open Subjects", from: "cog", shows: "No subjects yet", run: (t) => t.c.setState({ cogNone: true }) },
 
   // A lesson of olympiad maths: the explanation and the worked example. Lessons are shut on Home while they are remade.
   { name: "lesson", title: "A lesson, the explanation", from: "home", shows: "Patterns that grow", run: lesson(OLYMPIAD) },
@@ -445,9 +519,58 @@ export const STATES = [
   { name: "later-switch", title: "Later: a child's profile menu, Settings behind the PIN", slice: "later", from: "later-home", shows: "Switch learner", run: (t) => t.v().hs.toggleAccount() },
   { name: "later-help", title: "Later: a child's Help in the profile's menu, outside the PIN", slice: "later", from: "later-switch", shows: "call a helpline", run: (t) => t.v().hs.openHelp() },
   { name: "later-grownups", title: "Later: Settings, the PIN inside the profile's menu", slice: "later", from: "later-switch", shows: "Enter the PIN", run: (t) => t.v().hs.openSettings() },
-  { name: "later-settings", title: "Later: Settings past the PIN, a child's page", slice: "later", from: "later-grownups", shows: "Learner", run: (t) => { for (const k of "1234") t.v().hs.pinKeys.find((x) => x.label === k).go(); t.v().st.profiles.find((p) => p.name === t.v().me.name).open(); } },
+  { name: "later-settings", title: "Later: Settings past the PIN, a child's page", slice: "later", from: "later-grownups", shows: "Learner", run: (t) => { pinIn(t); t.v().st.profiles.find((p) => p.name === t.v().me.name).open(); } },
   { name: "later-pip", title: "Later: Pip, a child's tutor", slice: "later", from: "later-home", shows: "Hi, I’m Pip", run: (t) => (t.v().openCamera(), t.v().capture(), t.settle(), t.v().start(), t.c.openChat()) },
   { name: "later-kinds", title: "Later: the canvas kinds of other authors", slice: "later", from: "later-home", shows: "Number line", run: (t) => (t.v().openCamera(), t.v().capture(), t.settle(), t.v().start(), t.v().toggleMore()) },
+  // Juniper, whose age category the deployment admits no AI for: Enumeration, whose tasks the tutor alone reads, has none for her.
+  {
+    name: "later-map-no-tasks",
+    title: "Later: a child's skill map, a skill with no tasks for the profile grey, the legend's line why, the skills after it ready to start",
+    slice: "later",
+    from: "later-who",
+    shows: "Its tasks need the tutor, not open for this profile yet",
+    run: (t) => {
+      t.v().profiles.find((p) => p.name === "Juniper").pick();
+      t.settle();
+      t.v().hs.goSubjects();
+      t.settle();
+      t.v().hs.catOn[0].map();
+    },
+  },
+  { name: "later-map-no-tasks-skill", title: "Later: a child's skill map, the skill with no tasks chosen: why in place of Practise", slice: "later", from: "later-map-no-tasks", shows: "Needs the tutor", run: (t) => t.v().hs.map.nodes.find((n) => n.name === "Enumeration").pick() },
+  {
+    name: "later-tasks-no-tasks",
+    title: "Later: a child's Home, which tasks to solve: the skill with no tasks shut by its icon, why under its tier",
+    slice: "later",
+    from: "later-map-no-tasks",
+    shows: "Its tasks need the tutor, not open for this profile yet",
+    run: (t) => {
+      t.v().hs.goHome();
+      t.settle();
+      t.v().mods[0].pickOpen();
+    },
+  },
+  // A child's cognitive map: the goal seen and set by a grown-up, the indicators without the letter, each behind the PIN of the profile's menu.
+  { name: "later-cog", desktop: true, title: "Later: a child's cognitive map, the goal set by a grown-up, Change behind the PIN", slice: "later", from: "later-home", shows: "Set by a grown-up", run: (t) => t.v().hs.nav[2].go() },
+  { name: "later-cog-pin", desktop: true, title: "Later: a child's cognitive map, Change tapped: the PIN of the profile's menu, for the goal", slice: "later", from: "later-cog", shows: "To set the goal for the tutor", run: (t) => t.vals("CognitiveMap").openSheet() },
+  { name: "later-cog-goal", desktop: true, title: "Later: a child's cognitive map, the PIN entered: the goal sheet", slice: "later", from: "later-cog-pin", shows: "The tutor will start with", run: pinIn },
+  {
+    name: "later-cog-skill-goal", desktop: true,
+    title: "Later: a child's cognitive map, ★ Make it the goal in a skill's pop-over and the PIN: the sheet with the skill in its draft",
+    slice: "later",
+    from: "later-cog",
+    shows: "In the goal · 3 of 3",
+    run: (t) => {
+      cogCell(t, "Strategy", "Endgame").pick();
+      t.vals("CognitiveMap").s.toggleGoal();
+      pinIn(t);
+    },
+  },
+  { name: "later-cog-portrait", desktop: true, title: "Later: a child's cognitive map, Portrait: the indicators, and in place of the letter that it is a grown-up's", slice: "later", from: "later-cog", shows: "The tutor’s letter is for a grown-up", run: (t) => t.vals("CognitiveMap").tabs[2].go() },
+  { name: "later-cog-letter", desktop: true, title: "Later: a child's cognitive map, the letter opened by a grown-up with the PIN", slice: "later", from: "later-cog-portrait", shows: "The tutor on November", run: (t) => (t.vals("CognitiveMap").p.openLetter(), pinIn(t)) },
+  // A child's cognitive map, whose age category the deployment admits no AI for: Rounding and Area of a shape, whose tasks the tutor alone reads.
+  { name: "later-cog-no-tasks", desktop: true, title: "Later: a child's cognitive map, the legend from ?: a skill with no tasks for the profile grey by the hourglass, and why", slice: "later", from: "later-cog", shows: "Needs the tutor", run: (t) => t.vals("CognitiveMap").toggleLegend() },
+  { name: "later-cog-no-tasks-skill", desktop: true, title: "Later: a child's cognitive map, the pop-over of a skill with no tasks: why in place of Practise, the skill after it ready to start", slice: "later", from: "later-cog", shows: "Needs the tutor", run: (t) => cogCell(t, "Numbers and counting", "Rounding").pick() },
 ];
 
 const BY_NAME = new Map(STATES.map((s) => [s.name, s]));
