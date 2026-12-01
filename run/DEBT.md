@@ -8,7 +8,7 @@ Table 4 of [RUN.md](../RUN.md): what was put off on purpose, its risk, when to r
 
 ## Table 4. Technical debt
 
-Numbers are not reused: next — Д312.
+Numbers are not reused: next — Д313.
 
 | ID | Debt | From | Risk while open | When to return |
 |---|---|---|---|---|
@@ -94,4 +94,5 @@ Numbers are not reused: next — Д312.
 | Д306 | R174: the drawing's `max_tokens`, 64000, a constant in `tutor` | R174 | An act cut off; cost not the parent's | The parent's setting |
 | Д307 | R174: `drawing` has no eval set, one probe (measurements 5.1) | R174 | Wrong acts unmeasured | `tutor`'s set and run, with Д265 |
 | Д309 | `draft/mockup/Main.dc.html` keeps the parts of a task in a lesson — the lesson part's row of a task, the step's pill, the solving steps and mode (`les.toggleMode`, `stepsOf`), the options' pop-over, "Show the solution" asked first, `lesCheck` —, which no state reaches: the lessons hold only their explanation and worked example while they are remade | T359 | Dead code read as current; a lesson given a task draws the old task screen | The task that remakes the lessons: drop them, or draw its tasks on the sheet |
-| Д310 | `canvas` В90, option (a), by the author in the inbox triage of 2026-11-28 (R90): a task of a module's options on the tracing paper scale with the statement's print — 44 CSS px high on a paper 427 px wide, less on a phone and as the learner scales the paper down or zooms out —, so 2.5.5, and 2.5.8 at small sizes, are a declared `canvas` nonconformance; the paper's Larger and Fit, Zoom in and the keyboard stand instead | T361 canvas; R90 | `app`'s page «Доступность» silent on the options' size | `app` on `canvas` v0.3.51 or newer, which declares it: the page names both criteria |
+| Д310 | `canvas` В90, option (a), by the author in the inbox triage of 2026-11-28 (R90): a task of a module's options on the tracing paper scale with the statement's print — at least 44 × 44 CSS px as they open, less as the learner scales the paper down or zooms out —, so 2.5.5, and 2.5.8 at small sizes, are a declared `canvas` nonconformance; the paper's Larger and Fit, Zoom in and the keyboard stand instead | T361 canvas; R90 | `app`'s page «Доступность» silent on the options' size | `app` on `canvas` v0.3.51 or newer, which declares it: the page names both criteria |
+| Д312 | `no_tasks` has no why: `skill-map` and `app` say «Needs the tutor» for any empty pool (R183) | T464 | A skill empty for another reason blames the tutor | The first such module |
