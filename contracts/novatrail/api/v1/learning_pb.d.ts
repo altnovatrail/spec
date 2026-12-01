@@ -263,6 +263,16 @@ export declare type AttemptStart = Message<"novatrail.api.v1.AttemptStart"> & {
    * @generated from field: repeated string answer_options = 5;
    */
   answerOptions: string[];
+
+  /**
+   * The local IDs of the primary skills of the task's items — an item's own skills, or the task's
+   * for an item that names none —, in the order of the items and of their lists, each once, as an
+   * example's: by them `app` goes on with the open attempt of a module only for the skill the
+   * learner chose. Empty for a task from paper.
+   *
+   * @generated from field: repeated string skill_ids = 6;
+   */
+  skillIds: string[];
 };
 
 /**
