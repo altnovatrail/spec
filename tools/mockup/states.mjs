@@ -568,6 +568,9 @@ export const STATES = [
   },
   { name: "later-cog-portrait", desktop: true, title: "Later: a child's cognitive map, Portrait: the indicators, and in place of the letter that it is a grown-up's", slice: "later", from: "later-cog", shows: "The tutor’s letter is for a grown-up", run: (t) => t.vals("CognitiveMap").tabs[2].go() },
   { name: "later-cog-letter", desktop: true, title: "Later: a child's cognitive map, the letter opened by a grown-up with the PIN", slice: "later", from: "later-cog-portrait", shows: "The tutor on November", run: (t) => (t.vals("CognitiveMap").p.openLetter(), pinIn(t)) },
+  // A child's cognitive map, whose age category the deployment admits no AI for: Rounding and Area of a shape, whose tasks the tutor alone reads.
+  { name: "later-cog-no-tasks", desktop: true, title: "Later: a child's cognitive map, the legend from ?: a skill with no tasks for the profile grey by the hourglass, and why", slice: "later", from: "later-cog", shows: "Needs the tutor", run: (t) => t.vals("CognitiveMap").toggleLegend() },
+  { name: "later-cog-no-tasks-skill", desktop: true, title: "Later: a child's cognitive map, the pop-over of a skill with no tasks: why in place of Practise, the skill after it ready to start", slice: "later", from: "later-cog", shows: "Needs the tutor", run: (t) => cogCell(t, "Numbers and counting", "Rounding").pick() },
 ];
 
 const BY_NAME = new Map(STATES.map((s) => [s.name, s]));

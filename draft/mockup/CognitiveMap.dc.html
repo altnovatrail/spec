@@ -149,6 +149,12 @@
 .cm-leg-sq{flex:none;width:26px;height:26px;border-radius:7px;box-sizing:border-box;display:flex;align-items:center;justify-content:center}
 .cm-leg-sq svg{width:14px;height:14px}
 .cm-leg-line{height:1px;background:#F2F2F7;margin:6px 0}
+/* A skill with no tasks for the profile says why by the hourglass: under its word in the legend, on a line of its own under the
+   key, and in place of the action of its pop-over, as the skill map's card says it. */
+.cm-leg-sub{display:block;font-size:12px;line-height:16px;color:#6E6E73}
+.cm-key>.cm-key-why{flex-basis:100%;justify-content:center}
+.cm-why{flex:1 1 100%;margin:0;display:flex;align-items:center;gap:8px;padding:11px 12px;border-radius:12px;background:#F5F5F7;font-size:13.5px;line-height:1.35;color:#3A3A3C}
+.cm-why svg{flex:none;width:16px;height:16px}
 .cm-acts{display:flex;flex-wrap:wrap;gap:8px}
 .cm-acts>.cm-go{flex:1 1 auto;padding:0 12px;white-space:nowrap}
 .cm-goal-go{background:#E8F1FD;color:#0066CC}
@@ -594,7 +600,7 @@
   </span>
   <span class="cm-anchor">
     <button class="cm-q tip tip-bl" onClick="{{toggleLegend}}" aria-haspopup="dialog" aria-expanded="{{legendStr}}" aria-label="What the colours and marks mean" data-tip="What the colours and marks mean">?</button>
-    <!-- The legend: the five states and the rubric's mark, then the marks of the goal and the anchor skill. -->
+    <!-- The legend: the five states, a skill with no tasks where the map has one, and the rubric's mark, then the marks of the goal and the anchor skill. -->
     <sc-if value="{{legendOn}}" hint-placeholder-val="{{ false }}">
       <div class="cm-pop cm-legend" role="dialog" aria-label="What the colours and marks mean" style="{{legendPos}}">
         <div class="cm-pop-head">
@@ -603,7 +609,7 @@
         </div>
         <sc-for list="{{legend}}" as="l" hint-placeholder-count="6">
           <div class="cm-leg-row">
-            <span class="cm-leg-sq" aria-hidden="true" style="background: {{l.bg}}; color: {{l.fg}}; border: {{l.bd}}"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="{{l.sw}}" stroke-linecap="round" stroke-linejoin="round"><path d="{{l.d}}"></path><path d="{{l.fd}}" fill="currentColor" stroke="none"></path></svg></span>{{l.w}}
+            <span class="cm-leg-sq" aria-hidden="true" style="background: {{l.bg}}; color: {{l.fg}}; border: {{l.bd}}"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="{{l.sw}}" stroke-linecap="round" stroke-linejoin="round"><path d="{{l.d}}"></path><path d="{{l.fd}}" fill="currentColor" stroke="none"></path></svg></span><span>{{l.w}}<sc-if value="{{l.why}}" hint-placeholder-val="{{ false }}"><span class="cm-leg-sub">{{l.why}}</span></sc-if></span>
           </div>
         </sc-for>
         <div class="cm-leg-line"></div>
@@ -724,7 +730,8 @@
             </div>
           </div>
           <div class="cm-acts">
-            <button class="cm-go" disabled="{{s.locked}}">{{s.goText}}</button>
+            <sc-if value="{{s.go}}" hint-placeholder-val="{{ true }}"><button class="cm-go" disabled="{{s.locked}}">{{s.goText}}</button></sc-if>
+            <sc-if value="{{s.why}}" hint-placeholder-val="{{ false }}"><p class="cm-why"><svg viewBox="0 0 24 24" fill="none" stroke="#6E6E73" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{hourglass}}"></path></svg>{{s.why}}</p></sc-if>
             <sc-if value="{{s.canGoal}}" hint-placeholder-val="{{ true }}"><button class="{{s.gCls}}" onClick="{{s.toggleGoal}}" aria-label="{{s.gLabel}}" aria-haspopup="{{s.popup}}"><sc-if value="{{pinLock}}" hint-placeholder-val="{{ false }}"><svg class="cm-lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg></sc-if>{{s.gText}}</button></sc-if>
           </div>
         </div>
@@ -763,6 +770,7 @@
   <span><span aria-hidden="true" style="position: relative; width: 18px; height: 18px; border-radius: 5px; background: #E5E5EA"><span style="position: absolute; top: -5px; right: -5px; width: 12px; height: 12px; border-radius: 6px; background: #0071E3; box-shadow: 0 0 0 1.5px #F2F2F7; display: flex; align-items: center; justify-content: center"><svg width="8" height="8" viewBox="0 0 24 24" fill="#FFFFFF"><path d="{{star}}"></path></svg></span></span>a skill in the goal</span>
   <span><span aria-hidden="true" style="width: 16px; height: 16px; margin: 0 1px; border-radius: 4px; background: #E5E5EA; box-shadow: 0 0 0 2px #F2F2F7, 0 0 0 3.5px #0071E3"></span>the path to the goal</span>
   <span><span aria-hidden="true" style="width: 10px; height: 10px; margin: 0 4px; transform: rotate(45deg); background: #1D1D1F"></span>an anchor skill</span>
+  <sc-if value="{{noTasks}}" hint-placeholder-val="{{ false }}"><span class="cm-key-why"><span aria-hidden="true" style="box-sizing: border-box; width: 18px; height: 18px; border-radius: 5px; background: #E5E5EA; border: 1.5px solid #AEAEB2; color: #636366; display: flex; align-items: center; justify-content: center"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="{{cellHourglass}}"></path></svg></span>{{noTasks}}</span></sc-if>
 </div>
 </sc-if>
 
@@ -1086,6 +1094,7 @@ const ST = {
   P: { w: 'In progress', bg: '#0A84FF', fg: '#FFFFFF', bd: 'none' },
   O: { w: 'Ready to start', bg: '#B9D7FF', fg: '#0A4FA8', bd: 'none' },
   L: { w: 'Locked', bg: '#E5E5EA', fg: '#636366', bd: 'none' },
+  N: { w: 'Needs the tutor', bg: '#E5E5EA', fg: '#636366', bd: '1.5px solid #AEAEB2', why: 'Its tasks need the tutor, not open for this profile yet' },
   C: { w: 'Feedback by criteria', bg: '#F7F0FC', fg: '#7A2EA8', bd: '1.5px solid #7A2EA8' }
 };
 // Each state's icon in a 12 × 12 box: its stroke, the part filled, and the stroke's width.
@@ -1096,8 +1105,15 @@ const ICON = {
   P: { d: 'M9.6 6a3.6 3.6 0 1 1-7.2 0a3.6 3.6 0 1 1 7.2 0', fd: 'M6 2.4a3.6 3.6 0 0 1 0 7.2z', sw: 1.4 },
   O: { d: LOCK + 'M4.5 5.6V4.1a1.5 1.5 0 0 1 2.9-.6', fd: 'M0 0', sw: 1.3 },
   L: { d: LOCK + 'M4.5 5.6V4.1a1.5 1.5 0 0 1 3 0v1.5', fd: 'M0 0', sw: 1.3 },
+  N: { d: 'M3.25 1.75h5.5M3.25 10.25h5.5M4 1.75v1.5a2 2 0 0 0 4 0v-1.5M4 10.25v-1.5a2 2 0 0 1 4 0v1.5', fd: 'M0 0', sw: 1.3 },
   C: { d: 'M2.4 2.8h7.2v5H5.4L3.4 9.4V7.8h-1z', fd: 'M0 0', sw: 1.3 }
 };
+// The hourglass of a skill with no tasks, in a 24 × 24 box: the pop-over's line why.
+const HOURGLASS = 'M6.5 3.5h11M6.5 20.5h11M8 3.5v3a4 4 0 0 0 8 0v-3M8 20.5v-3a4 4 0 0 1 8 0v3';
+// A child's profile, whose age category the deployment admits no AI for: the skills whose tasks the tutor alone reads have none
+// for it. Unless mastered, such a skill is grey as a locked one, by the hourglass, and is not chosen for tasks nor made the goal;
+// the skills after it open as by one mastered. An adult's map has none.
+const NO_TUTOR = ['Rounding', 'Area of a shape'];
 // The bar under an area's name: the replacements of the README's contrast table.
 const BAR = { M: '#30A14E', R: '#C77700', P: '#0A84FF', O: '#3D8BE0' };
 const STAR = 'm12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z';
@@ -1180,7 +1196,9 @@ class Component extends DCLogic {
     }
     if (this.child() !== this._child) {
       this._child = this.child();
-      this.setState({ letter: false, sheet: false, draft: [], q: '', sel: null, pop: null });
+      // A skill with no tasks for the child's profile is no goal of it.
+      const goals = this.state.goals.filter((g) => g[0] !== 's' || this.find(g.slice(2)).st !== 'N');
+      this.setState({ letter: false, sheet: false, draft: [], q: '', sel: null, pop: null, goals });
     }
     if (this.fresh() === this._fresh) return;
     this._fresh = this.fresh();
@@ -1258,19 +1276,19 @@ class Component extends DCLogic {
     [d[i], d[j]] = [d[j], d[i]];
     this.setDraft(d);
   }
-  goalable(k) { return !this.known(k) && k.st !== 'C'; }
+  goalable(k) { return !this.known(k) && k.st !== 'C' && k.st !== 'N'; }
 
   // The skills of the profile drawn, built once for each: the brief's, or a new profile's.
   data() {
-    const key = this.fresh() ? 'fresh' : 'full';
+    const key = (this.fresh() ? 'fresh' : 'full') + (this.child() ? '-child' : '');
     this._built ??= {};
-    this._built[key] ??= this.build(key === 'fresh');
+    this._built[key] ??= this.build(this.fresh(), this.child());
     ({ D: this._d, all: this._all, by: this._by } = this._built[key]);
     return this._d;
   }
   // A new profile's map is the brief's history at the end of its first week, by the same replay as Progress: one logic for both.
   // A skill with a rubric keeps its mark, which is no state.
-  build(fresh) {
+  build(fresh, child) {
     let gi = 0;
     const D = RAW.map(([name, short, ini, list], ai) => ({ name, short, ini, ai, sk: list.split('|').map((t) => {
       const [n, st, mods, anchor, pre] = t.split(':');
@@ -1279,6 +1297,10 @@ class Component extends DCLogic {
     const all = D.flatMap((a) => a.sk), by = {};
     all.forEach((k) => { by[k.n] = k; });
     all.forEach((k) => { k.pre = k.preN.map((n) => by[n]).filter(Boolean); k.pre.forEach((p) => p.post.push(k)); });
+    if (child) {
+      NO_TUTOR.forEach((n) => { const k = by[n]; k.nt = true; if (!this.known(k)) k.st = 'N'; });
+      all.forEach((k) => { if (k.st === 'L' && k.pre.every((p) => this.known(p) || p.st === 'N')) k.st = 'O'; });
+    }
     const depth = (k) => k.d || (k.d = 1 + Math.max(0, ...k.pre.map(depth)));
     all.forEach(depth);
     all.forEach((k) => { if (this.known(k)) k.mw = MASTERED_IN[k.n] || 1; });
@@ -1296,7 +1318,8 @@ class Component extends DCLogic {
   find(n) { this.data(); return this._by[n] || null; }
   // A skill's state at the end of week w, from the week it was mastered or begun: the history replayed, as the brief draws it.
   stateAt(k, w) {
-    const ok = k.pre.every((p) => p.mw && w >= p.mw);
+    if (k.st === 'N') return 'N';
+    const ok = k.pre.every((p) => p.st === 'N' || (p.mw && w >= p.mw));
     if (k.mw) { if (w >= k.mw) return k.st === 'R' && w >= Math.max(11, k.mw + 3) ? 'R' : 'M'; return !ok ? 'L' : w >= k.mw - 2 ? 'P' : 'O'; }
     if (k.st === 'P') return w >= k.sw ? 'P' : ok ? 'O' : 'L';
     if (k.st === 'O') return ok ? 'O' : 'L';
@@ -1310,10 +1333,10 @@ class Component extends DCLogic {
   }
   known(k) { return k.st === 'M' || k.st === 'R'; }
   avail(k) { return k.st === 'P' || k.st === 'O' || k.st === 'C'; }
-  // A skill's unmastered ancestors and the skill itself, by depth: the path to it.
+  // A skill's unmastered ancestors and the skill itself, by depth: the path to it. An ancestor with no tasks is passed, as mastered.
   path(t) {
     const seen = new Set(), out = [];
-    const walk = (k) => { if (seen.has(k)) return; seen.add(k); if (this.known(k)) return; k.pre.forEach(walk); out.push(k); };
+    const walk = (k) => { if (seen.has(k)) return; seen.add(k); if (this.known(k) || (k !== t && k.st === 'N')) return; k.pre.forEach(walk); out.push(k); };
     walk(t);
     return out.sort((a, b) => a.d - b.d || a.gi - b.gi);
   }
@@ -1338,7 +1361,7 @@ class Component extends DCLogic {
       const t = this.find(g.slice(2)), p = this.path(t);
       return p.filter((k) => this.avail(k)).map((k) => ({ k, why: k === t ? '★ Goal ' + (i + 1) : '★ ' + t.n + ' · step ' + (p.indexOf(k) + 1) + ' of ' + p.length, tone: 'goal' }));
     });
-    const rev = all.filter((k) => k.st === 'R').sort((a, b) => a.mw - b.mw).map((k) => ({ k, why: 'Due for review', tone: 'rev' }));
+    const rev = all.filter((k) => k.st === 'R' && !k.nt).sort((a, b) => a.mw - b.mw).map((k) => ({ k, why: 'Due for review', tone: 'rev' }));
     const usual = all.filter((k) => this.avail(k)).sort(begunFirst).map((k) => ({ k, why: goals.length ? 'Outside the goal' : 'Suggested by the tutor', tone: 'usual' }));
     const turns = goals.length === 3 ? [0, 1, 0, 2] : goals.map((_, i) => i);
     const used = new Set(), out = [];
@@ -1483,6 +1506,7 @@ class Component extends DCLogic {
     const pinLock = this.child();
     const graded = all.filter((k) => k.st !== 'C').length, mastered = all.filter(known).length;
     const review = all.filter((k) => k.st === 'R').length, month = all.filter((k) => k.mw && k.mw >= 9).length;
+    const anyN = all.some((k) => k.st === 'N');
 
     let s = {};
     if (sel) {
@@ -1502,6 +1526,8 @@ class Component extends DCLogic {
         pathTitle: 'First master — ' + plural(before.length, 'skill', 'skills'),
         path: before.map((k, i) => ({ i: String(i + 1), n: k.n, w: ST[k.st].w, bg: ST[k.st].bg, bd: ST[k.st].bd, pick: pick(k) })),
         pre: sel.pre.map(chip), noPre: !sel.pre.length, post: sel.post.map(chip), noPost: !sel.post.length,
+        // A skill with no tasks, mastered or not, is not chosen for tasks: why, by the hourglass, in place of its action.
+        go: !sel.nt, why: sel.nt ? ST.N.why : '',
         locked, goText: sel.st === 'R' ? 'Review' : sel.st === 'C' ? 'Write' : locked ? 'Locked for now' : known(sel) ? 'Practise more' : 'Practise',
         // On the iPad it covers the other column, its top at the card's top, on the last row its bottom at the card's bottom; the styles
         // .cm-skpop hang it in one column too.
@@ -1595,15 +1621,17 @@ class Component extends DCLogic {
       clearDraft: () => this.setDraft([]),
       dCount: 'In the goal · ' + dr.length + ' of 3', draftRows, draftEmpty: !dr.length, sheetAreas,
       q: S.q || '', onQ: (e) => this.setState({ q: e.target.value }),
-      // A name found but no skill to add says why: in the goal already, mastered, or taught by criteria.
+      // A name found but no skill to add says why: in the goal already, mastered, with no tasks for the profile, or taught by criteria.
       resTitle: !q ? 'For example — a few steps from what is mastered' : results.length ? 'Found' : !named.length ? 'Nothing found'
-        : named.some((k) => dr.includes('s:' + k.n)) ? 'Already in the goal' : named.some(known) ? 'Mastered already' : 'Feedback by criteria: no goal', results,
+        : named.some((k) => dr.includes('s:' + k.n)) ? 'Already in the goal' : named.some(known) ? 'Mastered already'
+        : named.some((k) => k.st === 'N') ? 'Needs the tutor: no goal' : 'Feedback by criteria: no goal', results,
       preview: this.queue(dr).map(qMap),
       previewNote: note(dr.length),
       areas, s, onSkills, skillsOn: onSkills && !loading, skillsBusy: onSkills && loading, h, p,
       legendOn, legendStr: String(legendOn), toggleLegend: () => loading || this.setState({ pop: S.pop === 'legend' ? null : 'legend', sel: null }),
       legendPos: PH ? '' : 'position: absolute; right: 0; top: calc(100% + 8px); width: 300px; transform-origin: top right',
-      legend: ['M', 'R', 'P', 'O', 'L', 'C'].map((c) => look(c)),
+      legend: ['M', 'R', 'P', 'O', 'L'].concat(anyN ? ['N'] : [], ['C']).map((c) => ({ why: '', ...look(c) })),
+      noTasks: all.some((k) => k.nt) ? ST.N.why : '', hourglass: HOURGLASS, cellHourglass: ICON.N.d,
       anyPop: !none && (!!sel || legendOn || nextOn), scrim: PH ? 'rgba(0,0,0,0.22)' : 'transparent', closePop: () => this.setState({ sel: null, pop: null }),
       // The shapes while the map is read: as large as what they stand for on each device.
       sk: { sum: this.size(230, 320), chipH: this.size(32, 36), ini: this.size(24, 28), bar: this.size(5, 6),

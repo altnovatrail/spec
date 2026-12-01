@@ -949,6 +949,107 @@ test("a child's cognitive map under Later: the goal seen, set by a grown-up past
   }
 });
 
+test("a child's cognitive map: a skill with no tasks for the profile grey by the hourglass, why in the legend, under the key and in its pop-over, not given nor made the goal, the skills after it ready; the adult's map as before", async () => {
+  const flat = (el) => el.textContent.replace(/\s+/g, " ").trim();
+  const WHY = "Its tasks need the tutor, not open for this profile yet";
+  const closed = async (w) => (w.doc.defaultView.close(), new Promise((resolve) => setImmediate(resolve)));
+  const label = (w, n) => [...w.frame.querySelectorAll("button.cm-cell")].map((b) => b.getAttribute("aria-label")).find((l) => l.startsWith(n + " — "));
+  for (const device of ["ipad", "phone"]) {
+    const adult = await drawState("cog", device);
+    assert.equal(label(adult, "Rounding"), "Rounding — Ready to start", device);
+    assert.equal(label(adult, "Negative numbers"), "Negative numbers — Locked", device);
+    assert.equal(label(adult, "Cube nets"), "Cube nets — Locked", device);
+    assert.equal(adult.frame.querySelector(".cm-key-why"), null, `${device}: no line why on the adult's map`);
+    await closed(adult);
+
+    const kid = await drawState("later-cog", device);
+    const map = () => kid.app.vals("CognitiveMap");
+    const tap = (fn) => (fn(), kid.app.flush());
+    for (const n of ["Rounding", "Area of a shape"]) assert.equal(label(kid, n), n + " — Needs the tutor", `${device}: ${n}`);
+    for (const n of ["Negative numbers", "Cube nets"]) assert.equal(label(kid, n), n + " — Ready to start", `${device}: ${n} builds on one with no tasks`);
+    assert.equal(label(kid, "Weighings"), "Weighings — Locked", `${device}: the others as they were`);
+    const cell = (area, n) => map().areas.find((a) => a.name === area).cells.find((c) => c.name === n);
+    const lockCell = cell("Logic and reasoning", "Weighings"), cellN = cell("Numbers and counting", "Rounding");
+    assert.deepEqual([cellN.bg, cellN.fg, cellN.bd], [lockCell.bg, lockCell.fg, "1.5px solid #AEAEB2"], `${device}: grey as locked, its ring`);
+    assert.notEqual(cellN.d, lockCell.d, `${device}: the hourglass, not the lock`);
+    assert.equal(flat(kid.frame.querySelector(".cm-key-why")), WHY, `${device}: the line why under the key`);
+    assert.ok(!map().queue.some((q) => ["Rounding", "Area of a shape"].includes(q.n)), `${device}: Next gives none of their tasks`);
+    assert.ok(map().queue.length === 5);
+
+    // The legend: its cell after Locked, why under its word.
+    tap(() => map().toggleLegend());
+    assert.deepEqual(map().legend.map((l) => l.w), ["Mastered", "Time to review", "In progress", "Ready to start", "Locked", "Needs the tutor", "Feedback by criteria"]);
+    const rows = [...kid.frame.querySelectorAll(".cm-legend .cm-leg-row")].map(flat);
+    assert.ok(rows.includes("Needs the tutor" + WHY), `${device}: the legend's row: ${rows}`);
+    tap(() => map().closePop());
+
+    // Its pop-over: the word, and why in place of Practise and of ★; what it opens ready to start.
+    tap(() => cellN.pick());
+    const dialog = kid.frame.querySelector("[role='dialog'][aria-label='Rounding']");
+    assert.equal(flat(dialog.querySelector(".cm-tag")), "Needs the tutor");
+    assert.equal(flat(dialog.querySelector(".cm-why")), WHY);
+    assert.equal(dialog.querySelector(".cm-acts button"), null, `${device}: no action, nor a goal of it`);
+    assert.deepEqual(map().s.post.map((p) => p.n), ["Negative numbers"]);
+    tap(() => map().closePop());
+
+    // A skill after it: its path passes it, as mastered.
+    tap(() => cell("Space and shapes", "Cube nets").pick());
+    assert.equal(map().s.hasPath, false, `${device}: nothing to master first`);
+    assert.ok(kid.frame.querySelector("[role='dialog'][aria-label='Cube nets'] .cm-acts .cm-go"), `${device}: Practise`);
+    tap(() => map().closePop());
+
+    // Progress: the same cell in every week, and the skill after it ready once the rest of what it builds on is mastered.
+    tap(() => map().tabs[1].go());
+    kid.app.settle();
+    const at = (n) => map().h.rows.find((r) => r.name === "Numbers and counting").cells[map().areas.find((a) => a.name === "Numbers and counting").cells.findIndex((c) => c.name === n)];
+    for (const w of ["12", "1"]) {
+      tap(() => map().h.onWeek({ target: { value: w } }));
+      assert.equal(at("Rounding").bd, "1.5px solid #AEAEB2", `${device}: week ${w}`);
+    }
+    assert.equal(at("Negative numbers").w, "Locked", `${device}: week 1, Subtraction not mastered yet`);
+    tap(() => map().h.onWeek({ target: { value: "12" } }));
+    assert.equal(at("Negative numbers").w, "Ready to start", `${device}: week 12`);
+    await closed(kid);
+  }
+
+  // A child's map from the state of its own, and the sheet's search, which makes no goal of it.
+  const legend = await drawState("later-cog-no-tasks", "ipad");
+  assert.ok(flat(legend.frame.querySelector(".cm-legend")).includes("Needs the tutor" + WHY));
+  await closed(legend);
+  const pop = await drawState("later-cog-no-tasks-skill", "phone");
+  assert.equal(flat(pop.frame.querySelector("[role='dialog'][aria-label='Rounding'] .cm-why")), WHY);
+  const main = pop.app.find("Main")[0].comp;
+  pop.app.vals("CognitiveMap").closePop();
+  pop.app.flush();
+  pop.app.vals("CognitiveMap").openSheet();
+  pop.app.flush();
+  for (const k of "1234") { main.renderVals().hs.pinKeys.find((x) => x.label === k).go(); pop.app.flush(); }
+  pop.app.vals("CognitiveMap").onQ({ target: { value: "Rounding" } });
+  pop.app.flush();
+  assert.equal(pop.app.vals("CognitiveMap").resTitle, "Needs the tutor: no goal");
+  assert.deepEqual(pop.app.vals("CognitiveMap").results, []);
+  await closed(pop);
+
+  // The words and the hourglass are the skill map's of Main.dc.html.
+  const main0 = await readSource("Main"), cog = (await drawState("later-cog", "ipad"));
+  assert.ok(main0.includes("why: '" + WHY + "'") && main0.includes("line: '" + cog.app.vals("CognitiveMap").hourglass + "'"), "the skill map's words and hourglass");
+  await closed(cog);
+
+  // The same map drawn for the child after the adult: a goal of a skill with no tasks for the child goes.
+  const A = source(`<dc-import name="CognitiveMap" child="{{child}}"></dc-import>`, `class Component extends DCLogic { state = { child: false }; renderVals() { return this.state; } }`);
+  const own = await mountOwn({ A, CognitiveMap: await readSource("CognitiveMap") });
+  const cm = () => own.app.vals("CognitiveMap");
+  cm().areas.find((a) => a.name === "Numbers and counting").cells.find((c) => c.name === "Rounding").pick();
+  own.app.flush();
+  cm().s.toggleGoal();
+  own.app.flush();
+  assert.deepEqual(cm().goalChips.map((g) => g.n), ["Logic and reasoning", "Perspective", "Rounding"]);
+  own.inst.comp.setState({ child: true });
+  own.app.flush();
+  assert.deepEqual(cm().goalChips.map((g) => g.n), ["Logic and reasoning", "Perspective"]);
+  own.dom.window.close();
+});
+
 test("the cognitive map on a computer: the window's own size past the sign-in, the iPad's layout from 600 and the phone's below; a profile with no subject has the title and the way to Subjects", async () => {
   const flat = (el) => el.textContent.replace(/\s+/g, " ").trim();
   const closed = async (w) => (w.doc.defaultView.close(), new Promise((resolve) => setImmediate(resolve)));
