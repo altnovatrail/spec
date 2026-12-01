@@ -184,7 +184,7 @@ A table of its own (the author's word, 2026-11-30): the cognitive-map session ru
 | Status | ID | Task | Who | Plan | Depends on |
 |---|---|---|---|---|---|
 | [x] | T454 | Области: закрытый список со словами и запасной областью предмета; словарь когнитивной карты | Claude, проверяю я | — | — |
-| [ ] | T455 | Формат 0.6: `area` навыка, `reading-list.yaml`, правила, примеры, векторы, типы | Claude, проверяю я | да | T454 |
+| [x] | T455 | Формат 0.6: `area` навыка, `reading-list.yaml`, правила, примеры, векторы, типы | Claude, проверяю я | да | T454 |
 | [ ] | T456 | `module-kit` читает формат 0.6 | Claude | — | T455 |
 | [ ] | T457 | `tutor`: файл открытых задач формата 0.6 | Claude | — | T455 |
 | [ ] | T458 | `sim`: чтение пакетов формата 0.6 | Claude | — | T455 |
@@ -193,14 +193,6 @@ A table of its own (the author's word, 2026-11-30): the cognitive-map session ru
 | [ ] | T461 | `modules`: книги `olympiad-math`, `olympiad-tasks-1`, `english-essays` | Claude, проверяю я | — | T460 |
 | [ ] | T462 | `api`: `module-kit` и пакеты формата 0.6 | Claude | — | T456, T460 |
 | [ ] | T463 | Выпуск E31: `xrepo gate`, `xrepo ship`, копии `tasks/` в `canvas`, закрытие эпика | я + Claude | — | T458, T459, T461, T462 |
-
-#### T455. Формат 0.6: `area` навыка, `reading-list.yaml`, правила, примеры, векторы, типы
-
-- **Цель:** формат модуля 0.6 описывает область навыка и список книг модуля, и `spec` выпускает его в новой линии.
-- **Сделать:** `format/VERSION` и `$id` всех схем → 0.6; `skill-graph.schema.json` — необязательное `area` (код из списка T454); `reading-list.schema.json` — книга: `title`, `author`, `helps` (на языке модуля), `skills` и/или `areas`, хотя бы одно; без ссылок и цен; файл необязателен; `format/README.md` — пункт версии 0.6 (что даёт и почему модуль 0.5 читается так же), разделы навыков и нового файла, запасная область; правила с векторами — книга называет известный навык модуля или код области, повтор книги; примеры `valid`/`invalid`; векторы `manifest.format-version` → 0.7 и 0.5; пакет — где лежит список книг (векторы `packages`); `just types`; карточки `module-kit` и `modules` в `docs/architecture.md`.
-- **Решить при планировании:** как пакет и индекс модулей несут область навыка — уже разрешённую по запасной или как в исходнике; что проверяет `spec`, а что `module-kit`.
-- **Как проверить:** `just format-check`, `format-check-test`, `types`, `types-check`, `go-check`, `docs-check`; `just release-version` принимает новую линию.
-- **Разделы:** R182, R44; `format/README.md` — версии, навыки, пакеты, правила; `docs/repositories.md` — новая версия формата; E28, T381.
 
 #### T456. `module-kit` читает формат 0.6
 
