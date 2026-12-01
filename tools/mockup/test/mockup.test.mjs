@@ -226,7 +226,7 @@ test("a module's task on the phone reads at 16 px: its paper across the screen b
   for (const name of [...states, "module-choice-wrong", "module-choice-correct", "module-long"]) {
     const { app, frame } = await drawState(name, "phone");
     const v = app.find("Main")[0].comp.renderVals();
-    assert.deepEqual([v.clip.left, v.clip.left + v.clip.w], [76, W - 16], `${name}: the paper from the tool bar to 16 px short of the edge`);
+    assert.deepEqual([v.clip.left, v.clip.left + v.clip.w], [84, W - 16], `${name}: the paper 16 px off the tool bar, which ends at 68, and off the edge`);
     const prose = frame.querySelector(".ph-tprose");
     assert.equal(prose.style.fontSize, "16px", `${name}: the statement's letters`);
     const [, side] = prose.style.padding.split(" ").map(px);

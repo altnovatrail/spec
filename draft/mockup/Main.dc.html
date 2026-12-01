@@ -3588,18 +3588,18 @@ const SH = [
 // values, five as the module writes them. A tap is the answer, which the program checks by the key. A proposal to the author.
 // A picture is in the page's units, 96 wide; on the iPad the button and an option's chip are 28 high, 6 apart, as wide as their words.
 const OLY = 'Olympiad maths 1–6';
-// The phone's screen width, the scale of a task's paper there and the room of the tool bar at its left, px.
-const PHONE = { W: 390, k: 1.12, rail: 76 };
+// The phone's screen width, the scale of a task's paper there, the room of the tool bar at its left and where the bar ends, px.
+const PHONE = { W: 390, k: 1.12, rail: 76, bar: 68 };
 // How many rows of chips the options take in a band `room` wide, in the chips' units.
 const optRows = (opts, room) => { let rows = 1, x = 0; for (const o of opts) { const w = 22 + o.length * 5.6; if (x && x + 5.4 + w > room) { rows++; x = w; } else x += (x ? 5.4 : 0) + w; } return rows; };
 // A module's task laid on its paper, in the page's units: on the iPad 40 characters a line at 13, a chip's letters 10.2; on the phone
-// a narrower column — the paper across the screen beside the tool bar, from 76 to 16 short of the right edge, at the phone's 1.12 —,
+// a narrower column — the paper across the screen beside the tool bar, 16 px off the bar and off the right edge, at the phone's 1.12 —,
 // its letters 16 px, about 30 characters a line, the picture grown with them, and the chips' letters as the statement's, 44 px high,
 // their band and the options' button in the same proportion.
 // The phone's lines are counted word by word, so that a long word never takes the room of the picture under them.
 const wrappedLines = (text, per) => { let n = 1, x = 0; for (const w of text.split(/\s+/).filter(Boolean)) { if (x && x + 1 + w.length > per) { n++; x = w.length; } else x += (x ? 1 : 0) + w.length; } return n; };
 const layOf = (t, phone) => {
-  const q = phone ? 16 / (13 * PHONE.k) : 1, o = phone ? 16 / (10.2 * PHONE.k) : 1, w = phone ? (PHONE.W - PHONE.rail - 16) / PHONE.k : 272;
+  const q = phone ? 16 / (13 * PHONE.k) : 1, o = phone ? 16 / (10.2 * PHONE.k) : 1, w = phone ? (PHONE.W - PHONE.bar - 2 * 16) / PHONE.k : 272;
   const y0 = q * (11 + (phone ? wrappedLines(t.text, 30) : Math.ceil(t.text.length / 40)) * 18.2), pic = t.pic ? 34 * q : 0, chipH = phone ? 44 / PHONE.k : 27.2;
   const lay = { phone, q, o, y0, chipH, padX: phone ? 16 : 8, optsY: y0 + (t.pic ? pic : 2 * q) };
   const ch = y0 + 7 * q + pic, rows = t.options ? optRows(t.options, (w - 19 * o) / o) : 0;
