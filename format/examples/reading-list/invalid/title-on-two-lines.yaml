@@ -1,0 +1,7 @@
+# error: pattern at #/books/0/title
+# A title is one line.
+books:
+  - title: "Counting Games:\nA Book for Parents"
+    author: "A. Example"
+    helps: "Games to play with a child that count things around the house."
+    skills: [counting]

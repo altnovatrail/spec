@@ -6,10 +6,11 @@ package formatv0
 //
 // The skill graph of a module, skill-graph.yaml at the root of its folder: the module's skills,
 // what a learner needs before each one, how the platform can know a learner's command of each,
-// which anchor skills of the shared taxonomy each one teaches, the names of the tiers, and the
-// skills that the module had once and has no more. The tier of a skill is computed from the
-// prerequisites, never written, and module-kit puts it into the module's package. Every field is
-// open but retired_skills, since the skill map shows them.
+// which anchor skills of the shared taxonomy each one teaches, the area each one stands in, the
+// names of the tiers, and the skills that the module had once and has no more. The tier of a skill
+// is computed from the prerequisites, never written, and module-kit puts it into the module's
+// package, with the area of every skill, its fallback filled in. Every field is open but
+// retired_skills, since the skill map shows them.
 type SkillGraph struct {
 	// The names of the tiers, in order from tier 1. The tiers past the last name are shown by their
 	// numbers, and a name past the last tier names none.
@@ -43,6 +44,9 @@ type Skill struct {
 	// checked against a key or a predicate; rubric, when work on it gets feedback by the author's
 	// rubric and no verdict; none, when it is practised and not assessed.
 	Assessability SkillAssessability `json:"assessability"`
+	// The area of the cognitive map that the skill stands in, by its code. A skill that names none
+	// stands in the fallback area of its module's subject, which format/areas.yaml gives.
+	Area *Area `json:"area,omitzero"`
 }
 
 // SkillAssessability is the type of

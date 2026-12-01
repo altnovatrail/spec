@@ -1,0 +1,8 @@
+# error: unevaluatedProperties at #/books/0
+# A book has no price.
+books:
+  - title: "Counting Games"
+    author: "A. Example"
+    helps: "Games to play with a child that count things around the house."
+    skills: [counting]
+    price: 10

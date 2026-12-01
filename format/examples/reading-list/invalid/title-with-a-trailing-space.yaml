@@ -1,0 +1,7 @@
+# error: pattern at #/books/0/title
+# A space at the end of a title would make the same book another one.
+books:
+  - title: "Counting Games "
+    author: "A. Example"
+    helps: "Games to play with a child that count things around the house."
+    skills: [counting]

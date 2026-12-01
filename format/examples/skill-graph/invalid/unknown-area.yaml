@@ -1,0 +1,7 @@
+# error: enum at #/skills/chess-openings/area
+# An area is a code of the closed list, and chess is none: the openings of chess stand in strategy.
+skills:
+  chess-openings:
+    title: Chess openings
+    assessability: none
+    area: chess

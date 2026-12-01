@@ -1,0 +1,10 @@
+# The same book twice, for a skill and then for an area: one book names both.
+books:
+  - title: "Counting Games"
+    author: "A. Example"
+    helps: "Games to play with a child that count things around the house."
+    skills: [counting]
+  - title: "Counting Games"
+    author: "A. Example"
+    helps: "More games that count, for a younger child."
+    areas: [numbers]

@@ -1,6 +1,6 @@
 # An example that suits fewer age categories than the module: the page of the module shows every
 # viewer the same examples, a learner whom the task does not suit among them.
-module_format_version: "0.5"
+module_format_version: "0.6"
 id: example/with-tasks
 version: "0.1.0"
 title: A module with tasks

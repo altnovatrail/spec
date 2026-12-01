@@ -1,6 +1,6 @@
 # A fixed set: its two tasks are given all at once, the same to every learner, in the order of
 # their local IDs, count-the-dots and then tables-page, and neither is a template.
-module_format_version: "0.5"
+module_format_version: "0.6"
 id: example/fixed-set
 version: "0.1.0"
 title: A module with tasks

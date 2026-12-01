@@ -1,4 +1,4 @@
-module_format_version: "0.5"
+module_format_version: "0.6"
 id: example/versions
 version: "3.0.0"
 title: Counting and adding

@@ -1,0 +1,14 @@
+# A module of writing whose skills stand in areas: one names its area, and the other falls in the
+# fallback area of writing. Its reading list names a book for a skill and a book for areas.
+module_format_version: "0.6"
+id: example/with-areas-and-books
+version: "0.1.0"
+title: Short stories
+subject: writing
+audience:
+  age_categories: [adult]
+languages:
+  explanation: en
+authors:
+  - name: The NovaTrail authors
+license: Apache-2.0

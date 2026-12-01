@@ -1,6 +1,6 @@
 # A fixed set whose one task is a template: an instance of a template is picked by a seed, and a
 # fixed set gives every learner the same tasks.
-module_format_version: "0.5"
+module_format_version: "0.6"
 id: example/fixed-set
 version: "0.1.0"
 title: A module with a template

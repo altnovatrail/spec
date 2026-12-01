@@ -112,20 +112,31 @@ function schemasIn(root, dir) {
     .map((name) => ({ name, json: JSON.parse(fs.readFileSync(path.join(root, dir, name), "utf8")) }));
 }
 
+// A file of format/ at root, YAML within the rules, as JSON.
+function jsonOf(root, file) {
+  const { value, violations, notYaml } = readModuleFile(fs.readFileSync(path.join(root, file)));
+  if (violations.length || notYaml.length || value === undefined) throw new Error(`${file} is not YAML within the rules: run just format-check`);
+  return `${JSON.stringify(value, null, 2)}\n`;
+}
+
 // The page of the workbook as JSON, for code that reads no YAML: format/page.yaml as
 // types/page/page.json, and each vector of the page, format/vectors/pages/<case>.yaml, as
 // types/page/vectors/<case>.json, which the npm package carries. None when the format has no page.
 export const PAGE_DIR = "types/page";
 export function pageFiles(root) {
-  const json = (file) => {
-    const { value, violations, notYaml } = readModuleFile(fs.readFileSync(path.join(root, file)));
-    if (violations.length || notYaml.length || value === undefined) throw new Error(`${file} is not YAML within the rules: run just format-check`);
-    return `${JSON.stringify(value, null, 2)}\n`;
-  };
+  const json = (file) => jsonOf(root, file);
   if (!fs.existsSync(path.join(root, "format", "page.yaml"))) return [];
   const vectors = path.join(root, "format", "vectors", "pages");
   const cases = fs.existsSync(vectors) ? fs.readdirSync(vectors).filter((name) => name.endsWith(".yaml")).sort(byCodeUnits) : [];
   return [[`${PAGE_DIR}/page.json`, json("format/page.yaml")], ...cases.map((name) => [`${PAGE_DIR}/vectors/${name.replace(/\.yaml$/, ".json")}`, json(`format/vectors/pages/${name}`)])];
+}
+
+// The closed list of areas as JSON, for code that reads no YAML: format/areas.yaml as
+// types/areas/areas.json, which the npm package carries. None when the format has no such list.
+export const AREAS_DIR = "types/areas";
+export function areasFiles(root) {
+  if (!fs.existsSync(path.join(root, "format", "areas.yaml"))) return [];
+  return [[`${AREAS_DIR}/areas.json`, jsonOf(root, "format/areas.yaml")]];
 }
 
 // The models and the files of the format, of the admission table, of the deployment configuration,
@@ -147,7 +158,7 @@ export function generate(root) {
   const consentAge = { model: buildModel(ages.schemas, [], ages.options), version: ages.version };
   const exportPart = readExport(root);
   const exported = { model: buildModel(exportPart.schemas, [], exportPart.options), version: exportPart.version };
-  const files = new Map([...goFiles(model, version, admission, deployment, legal, consentAge, exported), ...tsFiles(model, version, admission, deployment, legal, consentAge, exported), ...pageFiles(root)]);
+  const files = new Map([...goFiles(model, version, admission, deployment, legal, consentAge, exported), ...tsFiles(model, version, admission, deployment, legal, consentAge, exported), ...pageFiles(root), ...areasFiles(root)]);
   return { model, admission: admission.model, deployment: deployment.model, legal: legal.model, consentAge: consentAge.model, exported: exported.model, files };
 }
 

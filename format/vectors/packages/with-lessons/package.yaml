@@ -3,7 +3,7 @@
 # no file writes: one skill stands on another, so they stand in tiers 1 and 2.
 server_part:
   manifest:
-    module_format_version: "0.5"
+    module_format_version: "0.6"
     id: "example/with-lessons"
     version: "0.1.0"
     title: "A module with lessons"
@@ -41,6 +41,9 @@ server_part:
   skill_tiers:
     counting-gaps: 1
     time-calendar: 2
+  skill_areas:
+    counting-gaps: "numbers"
+    time-calendar: "numbers"
   tasks:
     camp-days-1:
       id: "camp-days-1"
@@ -143,13 +146,13 @@ device_part:
       digest: "sha256:064b66188821584121784c30ca28eadbc5f265e025c6dd9eeed64cf1ef8e1f46"
       size: 67
 inventory:
-  module_format_version: "0.5"
+  module_format_version: "0.6"
   id: "example/with-lessons"
   version: "0.1.0"
   server_part:
-    digest: "sha256:ae8cc97be45b46a59277287b8a33f3562b3eedfdfc4432096e1e63399822881d"
-    size: 3350
+    digest: "sha256:5659857242c3816c866523c2df256fd68f7492f3f3a38bb718034f34c06d678d"
+    size: 3418
   device_part:
     digest: "sha256:af6eef318606293bccb44b66f404094224d0ae46df2a7d813cbcd60b87189a11"
     size: 373
-digest: "sha256:e1835b20b6d296fdabda31ad3c1a59d6f61359a2a237ae631d1fcc964f3c693a"
+digest: "sha256:908e28aa36356a06b017b98bf181678ddc2527d489ea481925c3b345ad2a3235"

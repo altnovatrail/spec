@@ -38,7 +38,9 @@ From 0.23.0 on, `@altnovatrail/spec/exportv7` takes the place of `@altnovatrail/
 
 From 0.22.0 on, `@altnovatrail/spec/exportv6` takes the place of `@altnovatrail/spec/exportv5`: the types of the part's version 6, whose connected module may name its task skill, `task_skill`, and whose choice may name the module it was among, `module_id`, and the reason code `lesson_chosen`.
 
-The types are declarations alone, with no code to run, so import them with `import type`; the page's JSON is data, which a module imports with `with { type: "json" }` or reads as a file:
+From 0.24.0 on, it holds the closed list of areas too, `@altnovatrail/spec/format/areas.json`: the JSON of the format's [`areas.yaml`](https://github.com/altnovatrail/spec/blob/main/format/areas.yaml), the title of each area in each language of the interface and the fallback area of each subject ([the format's text](https://github.com/altnovatrail/spec/blob/main/format/README.md)). An interface reads the titles from it; its type is `Areas` of `formatv0`, and an area's code is `Area`.
+
+The types are declarations alone, with no code to run, so import them with `import type`; the JSON of the page and of the areas is data, which a module imports with `with { type: "json" }` or reads as a file:
 
 ```ts
 import type { Manifest, Task } from "@altnovatrail/spec/formatv0";

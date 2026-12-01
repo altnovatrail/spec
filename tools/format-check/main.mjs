@@ -12,8 +12,10 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { byCodeUnits, isMain } from "../shared.mjs";
-import { INDEX_FILE, INDEX_MODULES, LESSON_LEAKS, PACKAGE_FILE, PACKAGE_MODULE, VERSION_FILE, VERSION_MODULE, VERSION_PUBLISHED, checkExample, checkIndexVector, checkVersionVector, checkLeakVector, checkModuleCase, checkOpenView, checkPackageVector, checkRandomVector, checkTemplateVector, checkTierVector, checkPageFile, checkPageVector, DIGEST_FILE, checkVector, checkVerdictVector, compareOwnRules, isRuleId, partOf, readText } from "./cases.mjs";
+import { INDEX_FILE, INDEX_MODULES, LESSON_LEAKS, PACKAGE_FILE, PACKAGE_MODULE, VERSION_FILE, VERSION_MODULE, VERSION_PUBLISHED, checkExample, checkIndexVector, checkVersionVector, checkLeakVector, checkModuleCase, checkOpenView, checkPackageVector, checkRandomVector, checkTemplateVector, checkTierVector, checkPageFile, checkPageVector, checkAreasFile, DIGEST_FILE, checkVector, checkVerdictVector, compareOwnRules, isRuleId, partOf, readText } from "./cases.mjs";
 import { hasPage, usePage } from "./page.mjs";
+import { useAreas } from "./package.mjs";
+import { KNOWN_SKILLS } from "./readinglist.mjs";
 import { INDEX_PART } from "./index.mjs";
 import { COURSE_PART } from "./course.mjs";
 import { listFolder, readLayout } from "./module.mjs";
@@ -51,6 +53,9 @@ const PAGE_FILE = "format/page.yaml";
 const PAGE = "page";
 const PAGES = "pages";
 const PAGE_VECTOR = "page-vector";
+// The closed list of areas, format/areas.yaml, and its schema.
+const AREAS_FILE = "format/areas.yaml";
+const AREAS = "areas";
 // The vectors of packages, and their schema, and the schema of the canonical view, by
 // which the canonical view of each example of a whole module is checked.
 const PACKAGES = "packages";
@@ -78,6 +83,7 @@ export function checkFormat(root) {
   const version = readVersion(root, report);
   const schemas = readSchemas(root, files.schemas, version, report);
   readPage(root, schemas, report);
+  readAreas(root, schemas, report);
   const { rules, layout } = readFormatText(root, schemas, report);
   checkCases(root, files, { rules, layout, version, schemas }, report);
 
@@ -106,6 +112,25 @@ function readPage(root, schemas, report) {
   if (value) usePage(value);
 }
 
+// format/areas.yaml, against its schema and the enums area and subject of common, which gives the
+// fallback area of a subject to the area of each skill in a package for this run; none, when the
+// format has neither the file nor its schema.
+function readAreas(root, schemas, report) {
+  useAreas(null);
+  if (!fs.existsSync(path.join(root, AREAS_FILE))) {
+    if (schemas.has(AREAS)) report(AREAS_FILE, 0, "the closed list of areas is missing");
+    return;
+  }
+  if (!schemas.has(AREAS)) {
+    report(AREAS_FILE, 0, `no schema ${AREAS}.schema.json for the closed list of areas`);
+    return;
+  }
+  const { area, subject } = schemas.enums;
+  const { problems, value } = checkAreasFile(fs.readFileSync(path.join(root, AREAS_FILE)), { validate: schemas.validatorOf(AREAS), areas: area, subjects: subject });
+  for (const { line, message } of problems) report(AREAS_FILE, line, message);
+  useAreas(value);
+}
+
 // format/VERSION, MAJOR.MINOR and a newline, or null.
 function readVersion(root, report) {
   const file = "format/VERSION";
@@ -123,12 +148,13 @@ function readVersion(root, report) {
   return version;
 }
 
-// The schemas, checked and compiled: { has(term), validatorOf(term), forms, openView, checkKinds }. A term whose
-// schema did not compile has no validator, and its files go unchecked, as is said once. forms holds
-// isLocalId(name) and isMediaPath(path), the forms of common's local_id and media_path, by which the
+// The schemas, checked and compiled: { has(term), validatorOf(term), forms, openView, checkKinds,
+// enums }. A term whose schema did not compile has no validator, and its files go unchecked, as is
+// said once. forms holds isLocalId(name) and isMediaPath(path), the forms of common's local_id and media_path, by which the
 // layout's <id> and module.media read names, or null when common has no such definition that
 // compiled: then they go unchecked. openView holds byName and schemaAt, what the open view is built
-// from. checkKinds is the enum of the task's $defs/check/properties/kind, or null when it has none.
+// from. checkKinds is the enum of the task's $defs/check/properties/kind, or null when it has none;
+// enums the enums area and subject of common, each null when it has none.
 function readSchemas(root, names, version, report) {
   const schemas = names.map((name) => readSchema(root, name));
   checkConventions(schemas, version);
@@ -146,8 +172,13 @@ function readSchemas(root, names, version, report) {
     }
   }
   const kinds = byTerm.get(TASK)?.json?.$defs?.check?.properties?.kind?.enum;
+  const enumOf = (name) => {
+    const values = byTerm.get(COMMON)?.json?.$defs?.[name]?.enum;
+    return Array.isArray(values) ? values : null;
+  };
   return {
     checkKinds: Array.isArray(kinds) ? kinds : null,
+    enums: { area: enumOf("area"), subject: enumOf("subject") },
     forms: { isLocalId: localId ? (name) => localId(name) : null, isMediaPath: mediaPath ? (media) => mediaPath(media) : null },
     openView: { byName: new Map(schemas.map((schema) => [schema.name, schema])), schemaAt },
     has: (term) => byTerm.has(term),
@@ -418,7 +449,7 @@ function readFiles(root, report) {
   }
   const at = { root, report, files };
   for (const entry of entriesOf(root, "format")) {
-    if (entry.isFile && (entry.name === "README.md" || entry.name === "VERSION" || entry.file === PAGE_FILE)) continue;
+    if (entry.isFile && (entry.name === "README.md" || entry.name === "VERSION" || entry.file === PAGE_FILE || entry.file === AREAS_FILE)) continue;
     if (!entry.isFolder) report(entry.file, 0, UNKNOWN);
     else if (entry.name === "schemas") readSchemaFiles(at, entry.file);
     else if (entry.name === "examples") readExampleFiles(at, entry.file);
@@ -520,8 +551,11 @@ function readVectorFiles(at, dir) {
       const add = (file, isFolder) => files.vectors.push({ file, rule: folder.name, folder: isFolder });
       const part = partOf(folder.name);
       const only = { yaml: { onlyFile: "a case of a YAML rule is a file, <case>.yaml: the rule is a file's" }, [MODULE]: { onlyFolder: "a case of a rule of a whole module is a folder laid out as a module, <case>/" } };
-      const onlyFolder = { onlyFolder: `a case of ${LESSON_LEAKS} is a folder laid out as a module, <case>/: the rule spans a lesson and its tasks` };
-      readCases(at, folder.file, folder.name === LESSON_LEAKS ? onlyFolder : (only[part] ?? {}), add);
+      const onlyFolders = {
+        [LESSON_LEAKS]: { onlyFolder: `a case of ${LESSON_LEAKS} is a folder laid out as a module, <case>/: the rule spans a lesson and its tasks` },
+        [KNOWN_SKILLS]: { onlyFolder: `a case of ${KNOWN_SKILLS} is a folder laid out as a module, <case>/: the rule spans a reading list and the skill graph` },
+      };
+      readCases(at, folder.file, onlyFolders[folder.name] ?? only[part] ?? {}, add);
     }
   }
 }

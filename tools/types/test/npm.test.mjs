@@ -9,7 +9,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { TAR } from "../../shared.mjs";
-import { EXPORT_V2_LINE, EXPORT_V3_LINE, EXPORT_V4_LINE, EXPORT_V5_LINE, EXPORT_V6_LINE, EXPORT_V7_LINE, FIRST_ADMISSION_LINE, FIRST_CANVAS_LINE, FIRST_CONSENT_AGE_LINE, FIRST_DEPLOYMENT_LINE, FIRST_EXPORT_LINE, FIRST_LEGAL_LINE, LEGAL_V2_LINE, LEGAL_V3_LINE, FIRST_PAGE_LINE, NAME, archiveOf, checkArchive, filesOf, manifestOf, packOf, writePackage } from "../npm.mjs";
+import { EXPORT_V2_LINE, EXPORT_V3_LINE, EXPORT_V4_LINE, EXPORT_V5_LINE, EXPORT_V6_LINE, EXPORT_V7_LINE, FIRST_ADMISSION_LINE, FIRST_CANVAS_LINE, FIRST_CONSENT_AGE_LINE, FIRST_DEPLOYMENT_LINE, FIRST_EXPORT_LINE, FIRST_LEGAL_LINE, LEGAL_V2_LINE, LEGAL_V3_LINE, FIRST_PAGE_LINE, FIRST_AREAS_LINE, NAME, archiveOf, checkArchive, filesOf, manifestOf, packOf, writePackage } from "../npm.mjs";
 import { treeOf } from "../../npm-package.mjs";
 import { compareLines } from "../../release/version.mjs";
 import { scratchRepository, writeFile } from "../../release/test/repository.mjs";
@@ -113,6 +113,29 @@ test("from the line 0.10 on, the package holds the page of the workbook and its 
   // Without a tree, the vectors are not listed.
   assert.deepEqual(filesOf("0.10.0").filter(({ file }) => file.startsWith("format/")).map(({ file }) => file), ["format/page.json"]);
   assert.doesNotMatch(manifestOf("0.9.15").description, /page/);
+});
+
+// An interface reads the titles of the areas from this package.
+test("from the line 0.24 on, the package holds the closed list of areas, as JSON, after the page", () => {
+  assert.equal(FIRST_AREAS_LINE, "0.24");
+  const tree = treeOf(spec);
+  for (const version of ["0.24.0", "1.0.0"]) {
+    const files = filesOf(version, tree);
+    const format = files.filter(({ file }) => file.startsWith("format/"));
+    assert.deepEqual(format.at(-1), { file: "format/areas.json", from: "types/areas/areas.json" }, version);
+    assert.equal(format.length, 2 + fs.readdirSync(path.join(spec, "format", "vectors", "pages")).length, version);
+    assert.equal(JSON.parse(fs.readFileSync(path.join(spec, "types", "areas", "areas.json"), "utf8")).subjects.mathematics, "numbers");
+    const manifest = manifestOf(version);
+    assert.equal(manifest.exports["./format/areas.json"], "./format/areas.json");
+    assert.equal(Object.keys(manifest.exports).at(-1), "./package.json");
+    assert.equal(manifest.files.filter((folder) => folder === "format").length, 1);
+    assert.match(manifest.description, /the closed list of areas, as JSON/);
+  }
+  for (const version of ["0.23.3", "0.10.0"]) {
+    assert.ok(!filesOf(version, tree).some(({ file }) => file === "format/areas.json"), version);
+    assert.equal(manifestOf(version).exports["./format/areas.json"], undefined, version);
+    assert.doesNotMatch(manifestOf(version).description, /areas/, version);
+  }
 });
 
 test("from the line 0.11 on, the package holds and exports the types of the deployment configuration too", () => {

@@ -1,0 +1,6 @@
+# error: required at #/books/0
+# A book says what it helps with.
+books:
+  - title: "Counting Games"
+    author: "A. Example"
+    skills: [counting]

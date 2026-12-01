@@ -3,7 +3,7 @@
 /**
  * The open view of each part of a module, as format/README.md defines it: the type of each struct
  * the open view of a part reaches, by the name it has in formatv0, with the fields marked x-open
- * alone, of version 0.5. An open view has no check, no template and no solver; a task's has its
+ * alone, of version 0.6. An open view has no check, no template and no solver; a task's has its
  * givens and its unknown. Strings, integers and enumerations are formatv0's.
  *
  * @packageDocumentation
@@ -209,10 +209,11 @@ export interface Author {
  *
  * The skill graph of a module, skill-graph.yaml at the root of its folder: the module's skills,
  * what a learner needs before each one, how the platform can know a learner's command of each,
- * which anchor skills of the shared taxonomy each one teaches, the names of the tiers, and the
- * skills that the module had once and has no more. The tier of a skill is computed from the
- * prerequisites, never written, and module-kit puts it into the module's package. Every field is
- * open but retired_skills, since the skill map shows them.
+ * which anchor skills of the shared taxonomy each one teaches, the area each one stands in, the
+ * names of the tiers, and the skills that the module had once and has no more. The tier of a skill
+ * is computed from the prerequisites, never written, and module-kit puts it into the module's
+ * package, with the area of every skill, its fallback filled in. Every field is open but
+ * retired_skills, since the skill map shows them.
  */
 export interface SkillGraph {
   /**
@@ -259,6 +260,11 @@ export interface Skill {
    * no verdict; none, when it is practised and not assessed.
    */
   readonly assessability: formatv0.SkillAssessability;
+  /**
+   * The area of the cognitive map that the skill stands in, by its code. A skill that names none
+   * stands in the fallback area of its module's subject, which format/areas.yaml gives.
+   */
+  readonly area?: formatv0.Area;
 }
 
 // The open views of the types of traps.schema.json.
@@ -358,6 +364,57 @@ export interface Step {
    * of the task holds something of the learner's; none, when the learner moves on.
    */
   readonly exit_condition: formatv0.StepExitCondition;
+}
+
+// The open views of the types of reading-list.schema.json.
+
+/**
+ * ReadingList is the open view of formatv0.ReadingList, the type of reading-list.schema.json: its
+ * fields marked x-open.
+ *
+ * The reading list of a module, reading-list.yaml at the root of its folder: the books that its
+ * author recommends for its skills and for areas, each with what it helps with. A module with no
+ * books has no reading list. The portrait of the cognitive map picks books only from the reading
+ * lists of the learner's modules. Every field is open.
+ */
+export interface ReadingList {
+  /**
+   * The books of the reading list, in the order the author gives them. No two of them have the same
+   * title and author.
+   */
+  readonly books: readonly Book[];
+}
+
+/**
+ * Book is the open view of formatv0.Book, the type of reading-list.schema.json#/$defs/book: its
+ * fields marked x-open.
+ *
+ * A book: its title, its author, what it helps with, and the skills of the module or the areas that
+ * it serves, at least one of the two. It has no link and no price.
+ */
+export interface Book {
+  /**
+   * The title of the book, as its edition prints it, in one line of at most 200 characters.
+   */
+  readonly title: formatv0.BookLine;
+  /**
+   * Who wrote the book, as its edition prints them, in one line of at most 200 characters: several
+   * authors stand in this one line.
+   */
+  readonly author: formatv0.BookLine;
+  /**
+   * What the book helps with, in one paragraph of plain text of at most 400 characters in the
+   * module's explanation language: why the portrait offers it.
+   */
+  readonly helps: formatv0.Text;
+  /**
+   * The skills of the module that the book serves, each by its local ID.
+   */
+  readonly skills?: readonly formatv0.SkillID[];
+  /**
+   * The areas that the book serves, each by its code.
+   */
+  readonly areas?: readonly formatv0.Area[];
 }
 
 // The open views of the types of task.schema.json.

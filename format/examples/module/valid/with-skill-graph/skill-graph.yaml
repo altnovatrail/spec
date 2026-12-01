@@ -1,4 +1,6 @@
-# Two skills in two tiers, and a skill of version 1 that the times tables took over in version 2.0.0.
+# Two skills in two tiers, the division in the area of logic and the times tables in numbers, the
+# fallback area of mathematics, and a skill of version 1 that the times tables took over in
+# version 2.0.0.
 tiers: [Tables, Division]
 skills:
   times-tables:
@@ -6,6 +8,7 @@ skills:
     assessability: verdict
   division-with-remainder:
     title: Division with a remainder
+    area: logic
     prerequisites: [times-tables]
     assessability: verdict
 retired_skills:

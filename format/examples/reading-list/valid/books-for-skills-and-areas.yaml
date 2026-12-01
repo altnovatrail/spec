@@ -1,0 +1,16 @@
+# A reading list of a module of mathematics, of made-up books: one for a skill of the module, one for
+# two areas, and one for both.
+books:
+  - title: "Counting Games"
+    author: "A. Example"
+    helps: "Games to play with a child that count things around the house."
+    skills: [counting]
+  - title: "Puzzles for a Rainy Day"
+    author: "B. Sample and C. Placeholder"
+    helps: "Short puzzles of logic and shapes, each solved in a few minutes."
+    areas: [logic, space]
+  - title: "The Game Board"
+    author: "D. Specimen"
+    helps: "Simple games for two in which the first player can always win, and how to find out why."
+    skills: [winning-strategy]
+    areas: [strategy]

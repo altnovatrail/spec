@@ -11,7 +11,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import Ajv2020 from "ajv/dist/2020.js";
 import { canonicalText } from "../canonical.mjs";
-import { lessonRuleBreaches } from "../cases.mjs";
+import { checkAreasFile, lessonRuleBreaches } from "../cases.mjs";
 import { checkFormat } from "../main.mjs";
 import { hasPage, pageOf, usePage } from "../page.mjs";
 import { readModuleFile } from "../yaml.mjs";
@@ -1201,15 +1201,54 @@ test("a vector of packages gives the results of a solver on every instance, and 
   assert.deepEqual(realErrorsOf([[solver, first, ""]]), ["format/vectors/packages/with-solver/package.yaml:0: the results of the solver of number-thought-of are given for 34 instances, and it has 35"]);
   assert.deepEqual(realErrorsOf([[solver, first, first.replace("        sweets: 10\n", "")]]), ["format/vectors/packages/with-solver/package.yaml:0: the results of the solver of number-thought-of are not all given on instance 0: each of sweets is"]);
   // A wrong result is the vector's: spec cannot tell it, but the digests that pin the server part can.
-  const digests = [/with-solver\/package\.yaml:0: inventory is not the inventory of the module: they differ at #\/inventory\/server_part\/digest/, /with-solver\/package\.yaml:0: the digest of the package is sha256:[0-9a-f]{64}, not sha256:eb4a11fb/];
+  const digests = [/with-solver\/package\.yaml:0: inventory is not the inventory of the module: they differ at #\/inventory\/server_part\/digest/, /with-solver\/package\.yaml:0: the digest of the package is sha256:[0-9a-f]{64}, not sha256:fe4bb65c/];
   expectEachOf(realErrorsOf([[solver, first, first.replace("sweets: 10", "sweets: 11")]]), digests);
   // A result that makes its instance break a rule of a task: a key of 5 is the trap value before_ben.
   expectEachOf(realErrorsOf([[solver, first, first.replace("sweets: 10", "sweets: 5")]]), [...digests, /with-solver\/package\.yaml:0: the instance left = 2, to_ben = 3 of number-thought-of, with the results of its solver that the vector gives, breaks task\.trap-values/]);
 });
 
-test("the canonical view holds the tiers when it holds a skill graph, and only then", () => {
+test("the canonical view holds the tiers and the areas when it holds a skill graph, and only then", () => {
   const lessons = "format/vectors/packages/with-lessons/package.yaml";
-  assert.deepEqual(realErrorsOf([[lessons, "  skill_tiers:\n    counting-gaps: 1\n    time-calendar: 2\n", ""]]), ["format/vectors/packages/with-lessons/package.yaml:0: does not pass the schema of package vectors: dependentRequired at #/server_part: must have property skill_tiers when property skill_graph is present"]);
+  const needed = "format/vectors/packages/with-lessons/package.yaml:0: does not pass the schema of package vectors: dependentRequired at #/server_part: must have properties skill_tiers, skill_areas when property skill_graph is present";
+  assert.deepEqual(realErrorsOf([[lessons, "  skill_tiers:\n    counting-gaps: 1\n    time-calendar: 2\n", ""]]), [needed]);
+  assert.deepEqual(realErrorsOf([[lessons, '  skill_areas:\n    counting-gaps: "numbers"\n    time-calendar: "numbers"\n', ""]]), [needed]);
+});
+
+test("the area of a skill in a package is the one it names, or else its subject's fallback", () => {
+  const books = "format/vectors/packages/with-areas-and-books/package.yaml";
+  // The sentence names no area, and stands in language, the fallback of writing.
+  const fallback = realErrorsOf([[books, 'sentence: "language"', 'sentence: "numbers"']]);
+  assert.ok(fallback.includes(`${books}:0: server_part is not the canonical view of the module: they differ at #/server_part/skill_areas/sentence`), fallback.join("\n"));
+  // The plot names logic.
+  const named = realErrorsOf([[books, 'plot: "logic"', 'plot: "language"']]);
+  assert.ok(named.includes(`${books}:0: server_part is not the canonical view of the module: they differ at #/server_part/skill_areas/plot`), named.join("\n"));
+  // Another fallback in areas.yaml moves the skill that names none.
+  const moved = realErrorsOf([["format/areas.yaml", "  writing: language", "  writing: creativity"]]);
+  assert.ok(moved.includes(`${books}:0: server_part is not the canonical view of the module: they differ at #/server_part/skill_areas/sentence`), moved.join("\n"));
+  // An area left out is reported once, and the fallbacks still serve the packages.
+  assert.deepEqual(realErrorsOf([["format/areas.yaml", "  creativity:\n    title:\n      en: Creativity\n      ru: Творчество\n", ""]]), ["format/areas.yaml:0: the area creativity has no title: the file gives every area of common.schema.json one"]);
+  // Without the closed list, no package with a skill graph is built.
+  const none = realErrorsWith((root) => fs.writeFileSync(path.join(root, "format/areas.yaml"), "areas: {}\n"));
+  assert.ok(none.some((error) => /packages\/with-areas-and-books\/module:0: sentence names no area, and the run has no closed list of areas/.test(error)), none.join("\n"));
+});
+
+test("a reading list holds the rules of a reading list, in its file and in a module", () => {
+  // A book twice: an example of a reading list breaks reading-list.unique-books.
+  const example = "format/examples/reading-list/valid/books-for-skills-and-areas.yaml";
+  assert.deepEqual(realErrorsOf([[example, '"Puzzles for a Rainy Day"', '"Counting Games"'], [example, '"B. Sample and C. Placeholder"', '"A. Example"']]), [`${example}:0: breaks reading-list.unique-books, #/books/1: the book "Counting Games" by "A. Example" stands at #/books/0 already`]);
+  // Another author is another book, and the case of the rule breaks it no more.
+  const twice = "format/vectors/rules/reading-list.unique-books/same-book-twice.yaml";
+  assert.deepEqual(realErrorsOf([[twice, 'author: "A. Example"\n    helps: "More', 'author: "B. Sample"\n    helps: "More']]), [`${twice}:0: breaks no reading-list.unique-books`]);
+  // A skill of the module: the case of known-skills breaks it no more.
+  const unknown = "format/vectors/rules/reading-list.known-skills/unknown-skill/reading-list.yaml";
+  assert.deepEqual(realErrorsOf([[unknown, "skills: [fractions-of-a-whole]", "skills: [times-tables]"]]), ["format/vectors/rules/reading-list.known-skills/unknown-skill:0: breaks no reading-list.known-skills"]);
+  // A case of known-skills is a folder: in a file there is no skill graph to read.
+  const file = "format/vectors/rules/reading-list.known-skills/as-a-file.yaml";
+  const lone = realErrorsWith((root) => fs.copyFileSync(path.join(root, unknown), path.join(root, file)));
+  assert.ok(lone.some((error) => error.startsWith(`${file}:0: a case of reading-list.known-skills is a folder laid out as a module`)), lone.join("\n"));
+  // A whole module whose book names a skill it has not breaks the rule.
+  const module = "format/examples/module/valid/with-skill-graph/reading-list.yaml";
+  assert.deepEqual(realErrorsOf([[module, "skills: [times-tables]", "skills: [table-of-seven]"]]), ["format/examples/module/valid/with-skill-graph/reading-list.yaml:0: breaks reading-list.known-skills, #/books/0: table-of-seven is no skill of the module"]);
 });
 
 test("an example whose skills need each other in a cycle builds no canonical view", () => {
@@ -1443,6 +1482,42 @@ test("the page: page.yaml, its schema, and the vectors of the page laid out by i
   expectOnly([...pageFixture().filter(([file]) => !file.startsWith("format/vectors/") && !file.includes("page-vector")), ["format/schemas/page.schema.json", "", null]], /^format\/page\.yaml:0: no schema page\.schema\.json for the numbers and widths of the page/);
 });
 
+// The closed list of areas: the fixture takes spec's own areas.yaml and its schema, and the enums
+// area and subject of spec's own common.
+const SPEC_COMMON = JSON.parse(PAGE_FROM("schemas/common.schema.json"));
+const AREAS_FILE = "format/areas.yaml";
+const AREAS_SCHEMA = "format/schemas/areas.schema.json";
+const areasFixture = () => [
+  commonSchema((schema) => Object.assign(schema.$defs, { area: SPEC_COMMON.$defs.area, subject: SPEC_COMMON.$defs.subject })),
+  [AREAS_SCHEMA, null, PAGE_FROM("schemas/areas.schema.json").replace(/\/format\/[0-9]+\.[0-9]+\//, "/format/0.1/")],
+  [AREAS_FILE, null, PAGE_FROM("areas.yaml")],
+];
+
+test("the areas: areas.yaml, its schema, and every area and subject of common in it", () => {
+  const root = trialCopy(areasFixture());
+  try {
+    const { errors, stats } = checkFormat(root);
+    assert.deepEqual(errors, []);
+    assert.equal(stats.schemas, 9);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+  expectOnly([...areasFixture(), [AREAS_FILE, "      ru: Природа и наука\n", ""]], /^format\/areas\.yaml:0: does not pass the schema of the areas: required at #\/areas\/science\/title/);
+  expectOnly([...areasFixture(), [AREAS_FILE, "  physics: science\n", ""]], /^format\/areas\.yaml:0: the subject physics has no fallback area: the file names every subject of common\.schema\.json once$/);
+  expectOnly([...areasFixture(), [AREAS_FILE, "  writing: language\n", "  writing: language\n  writing: numbers\n"]], /^format\/areas\.yaml:[0-9]+: .*yaml\.unique-keys/);
+  expectOnly([...areasFixture(), [AREAS_FILE, "  creativity:\n    title:\n      en: Creativity\n      ru: Творчество\n", ""]], /^format\/areas\.yaml:0: the area creativity has no title: the file gives every area of common\.schema\.json one$/);
+  expectOnly([...areasFixture(), [AREAS_FILE, "  physics: science", "  physics: physics"]], /^format\/areas\.yaml:0: does not pass the schema of the areas: enum at #\/subjects\/physics/);
+  expectEach([...areasFixture(), [AREAS_FILE, "subjects:\n", "subjects:\n  chess: strategy\n"]], [/^format\/areas\.yaml:0: does not pass the schema of the areas: propertyNames at #\/subjects/, /^format\/areas\.yaml:0: does not pass the schema of the areas: enum at #\/subjects/]);
+  expectOnly([...areasFixture(), [AREAS_FILE, "en: Creativity", 'en: " Creativity"']], /^format\/areas\.yaml:0: does not pass the schema of the areas: pattern at #\/areas\/creativity\/title\/en/);
+  expectOnly([...areasFixture(), [AREAS_FILE, "", null]], /^format\/areas\.yaml:0: the closed list of areas is missing$/);
+  expectOnly([...areasFixture(), [AREAS_SCHEMA, "", null]], /^format\/areas\.yaml:0: no schema areas\.schema\.json for the closed list of areas$/);
+  // Without an enum of common, the list goes unchecked by it.
+  const value = { areas: { logic: { title: { en: "Logic", ru: "Логика" } } }, subjects: {} };
+  const bytes = Buffer.from(JSON.stringify(value));
+  assert.deepEqual(checkAreasFile(bytes, { validate: () => true, areas: null, subjects: null }).problems, []);
+  assert.deepEqual(checkAreasFile(bytes, { validate: () => true, areas: ["logic", "numbers"], subjects: ["writing"] }).problems.map(({ message }) => message.split(":")[0]), ["the area numbers has no title", "the subject writing has no fallback area"]);
+});
+
 test("pageOf lays out no page without a table, and the table reads code points and ranges", () => {
   usePage(null);
   assert.equal(hasPage(), false);
@@ -1522,7 +1597,7 @@ test("an example is a task of the module, no template and with no age categories
 test("a course: its examples pass its schema and its rule, its vectors break the rule, and it names the version in VERSION", () => {
   const example = "format/examples/course/valid/olympiad-tasks.yaml";
   assert.deepEqual(realErrorsOf([[example, "  - grade: 2\n", "  - grade: 1\n"]]), [`${example}:0: breaks course.grades, #/grades/1: grade 1 stands after grade 1, and the grades stand in ascending order, each once`]);
-  assert.deepEqual(realErrorsOf([[example, 'module_format_version: "0.5"', 'module_format_version: "0.4"']]), [`${example}:0: names the format version 0.4: it names 0.5, as format/VERSION has it, or it breaks manifest.format-version`]);
+  assert.deepEqual(realErrorsOf([[example, 'module_format_version: "0.6"', 'module_format_version: "0.4"']]), [`${example}:0: names the format version 0.4: it names 0.6, as format/VERSION has it, or it breaks manifest.format-version`]);
   const vector = "format/vectors/rules/course.grades/module-twice.yaml";
   assert.deepEqual(realErrorsOf([[vector, "module: example/early-grades\n  - grade: 2\n    module: example/early-grades", "module: example/early-grades\n  - grade: 2\n    module: example/later-grades"]]), [`${vector}:0: breaks no course.grades`]);
   assert.deepEqual(realErrorsOf([[vector, "title: A course\n", ""]]), [`${vector}:0: does not pass the schema of course: required at #: must have required property 'title'`]);

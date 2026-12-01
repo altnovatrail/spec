@@ -2,6 +2,35 @@
 
 package formatv0
 
+// Area is the type of common.schema.json#/$defs/area.
+//
+// The code of an area: a group of skills of any subject that the cognitive map shows together, of
+// the closed list that format/areas.yaml gives a title in each language of the interface.
+type Area string
+
+// The values of Area.
+const (
+	AreaLogic      Area = "logic"
+	AreaNumbers    Area = "numbers"
+	AreaSpace      Area = "space"
+	AreaLanguage   Area = "language"
+	AreaStrategy   Area = "strategy"
+	AreaCreativity Area = "creativity"
+	AreaScience    Area = "science"
+)
+
+// Subject is the type of common.schema.json#/$defs/subject.
+//
+// The code of a subject: what a module teaches.
+type Subject string
+
+// The values of Subject.
+const (
+	SubjectMathematics Subject = "mathematics"
+	SubjectPhysics     Subject = "physics"
+	SubjectWriting     Subject = "writing"
+)
+
 // ModuleFormatVersion is the type of common.schema.json#/$defs/module_format_version.
 //
 // A version of the module format, MAJOR.MINOR, written as a string: "0.3".
@@ -24,18 +53,6 @@ type ModuleVersion string
 //
 // A text of the module for people to read, in its explanation language. Not empty.
 type Text string
-
-// Subject is the type of common.schema.json#/$defs/subject.
-//
-// The code of a subject: what a module teaches.
-type Subject string
-
-// The values of Subject.
-const (
-	SubjectMathematics Subject = "mathematics"
-	SubjectPhysics     Subject = "physics"
-	SubjectWriting     Subject = "writing"
-)
 
 // AgeCategory is the type of common.schema.json#/$defs/age_category.
 //

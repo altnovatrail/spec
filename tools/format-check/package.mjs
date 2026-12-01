@@ -1,5 +1,5 @@
-// The package of a module: its canonical view, which is its server part, with the tier of each skill
-// and the numbers of every instance of each template; its device part, named by a listing of its
+// The package of a module: its canonical view, which is its server part, with the tier and the area of
+// each skill and the numbers of every instance of each template; its device part, named by a listing of its
 // files; and its inventory, which names both parts by their digests, and whose digest is the
 // package's. A second implementation beside module-kit's, by which spec's CI computes the test
 // vectors of packages and of tiers. spec runs no Starlark, so a solver's results come from a vector.
@@ -11,15 +11,39 @@ import { canonicalBytes, descriptorOf, digestOf } from "./canonical.mjs";
 import { LICENSE, MANIFEST_PART, NOTICE, VERSION_FIELD } from "./module.mjs";
 import { resultsOf, templateOf } from "./templates.mjs";
 
-// The members of a canonical view that no part of the layout gives: the tier of each skill of the
-// skill graph, and the numbers of the instances of the templates among the tasks.
+// The members of a canonical view that no part of the layout gives: the tier and the area of each
+// skill of the skill graph, and the numbers of the instances of the templates among the tasks.
 const SKILL_GRAPH = "skill_graph";
 const SKILL_TIERS = "skill_tiers";
+const SKILL_AREAS = "skill_areas";
 const TASKS = "tasks";
 const INSTANCES = "instances";
 const MEDIA = "media";
 // An anchor skill of the shared taxonomy, core.<name>, counts for no tier.
 const isAnchor = (id) => id.startsWith("core.");
+
+// The fallback area of each subject, by its code, as format/areas.yaml gives it: set once for a run
+// by useAreas, as the page is, and null when the run has no closed list of areas.
+let fallbacks = null;
+
+export function useAreas(value) {
+  fallbacks = value ? value.subjects : null;
+}
+
+// The area of each skill of a skill graph in a module of subject: { areas }, an object from each
+// skill's local ID to the area it names, or else to the subject's fallback area; or { problem } when
+// the run has no closed list of areas, or it gives the subject no fallback.
+export function areasOf(skillGraph, subject) {
+  const { skills } = skillGraph;
+  const fallback = fallbacks && Object.hasOwn(fallbacks, subject) ? fallbacks[subject] : null;
+  const areas = {};
+  for (const id of Object.keys(skills).sort(byCodeUnits)) {
+    if (skills[id].area !== undefined) areas[id] = skills[id].area;
+    else if (fallback !== null) areas[id] = fallback;
+    else return { problem: fallbacks ? `${id} names no area, and the subject ${subject} has no fallback area in format/areas.yaml` : `${id} names no area, and the run has no closed list of areas, format/areas.yaml, to give it its subject's fallback` };
+  }
+  return { areas };
+}
 
 // The name of the member of a canonical view that holds a part, by its row of the layout: a part
 // that a module has once under its term in snake_case, skill_graph; a part that it has many of under
@@ -56,7 +80,7 @@ export function tiersOf(skillGraph) {
 }
 
 // The canonical view of a module from its members, each part's value under memberOf its row: the
-// members as they are, then skill_tiers when there is a skill graph, and instances when a task is a
+// members as they are, then skill_tiers and skill_areas when there is a skill graph, and instances when a task is a
 // template — each template's instances in order, each an object from every parameter,
 // derived number and result of its solver to its number. results, an object from a template's ID to
 // the results of its solver on each instance, in order, as a vector gives them, adds them; without
@@ -68,6 +92,9 @@ export function canonicalViewOf(members, results = {}) {
     const { tiers, problem } = tiersOf(members[SKILL_GRAPH]);
     if (problem) return { problem };
     view[SKILL_TIERS] = tiers;
+    const { areas, problem: noArea } = areasOf(members[SKILL_GRAPH], members[MANIFEST_PART]?.subject);
+    if (noArea) return { problem: noArea };
+    view[SKILL_AREAS] = areas;
   }
   const instances = {};
   for (const id of Object.keys(members[TASKS] ?? {}).sort(byCodeUnits)) {

@@ -1,0 +1,10 @@
+# The plot names its area, logic; the sentence names none, and stands in language, the fallback
+# area of writing.
+skills:
+  plot:
+    title: Building a plot
+    assessability: rubric
+    area: logic
+  sentence:
+    title: Writing a sentence
+    assessability: rubric

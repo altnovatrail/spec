@@ -1,6 +1,6 @@
 # A module with tasks: its bands, its skill graph, a page of its workbook and a task with a picture,
 # two of which its page shows as examples. Its third task, a template, can be no example.
-module_format_version: "0.5"
+module_format_version: "0.6"
 id: example/with-tasks
 version: "0.1.0"
 title: A module with tasks

@@ -195,6 +195,7 @@ export function foundPartOf(before, after) {
   if (differ(before.device, after.device)) change("#device", "patch", "the listing of the device part differs");
   compareManifests(before.view.manifest, after.view.manifest, change);
   compareSkillGraphs(before.view.skill_graph ?? {}, after.view.skill_graph ?? {}, change);
+  compareAreas(before.view.skill_areas ?? {}, after.view.skill_areas ?? {}, change);
   compareCatalogs(before.view, after.view, change);
   compareSolvingSteps(before.view.solving_steps, after.view.solving_steps, change);
   compareTasks(before.view, after.view, change);
@@ -255,6 +256,15 @@ function compareSkillGraphs(before, after, change) {
   // set: its order carries no meaning.
   const table = (graph) => Object.fromEntries(Object.entries(graph.retired_skills ?? {}).map(([id, entry]) => [id, [...setOf(entry.replaced_by)].sort(byCodeUnits)]));
   if (differ(table(before), table(after))) change("#/skill_graph/retired_skills", "major", "the retired skills change");
+}
+
+// The area of a skill that both versions have, as skill_areas gives it, its fallback filled in: another
+// area leads the tutor otherwise, a minor change. An area written out that the fallback gave already
+// changes no area.
+function compareAreas(before, after, change) {
+  for (const id of Object.keys(before).sort(byCodeUnits)) {
+    if (Object.hasOwn(after, id) && before[id] !== after[id]) change(`#/skill_areas/${id}`, "minor", `the area of ${id} changes`);
+  }
 }
 
 function compareCatalogs(before, after, change) {

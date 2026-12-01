@@ -1,0 +1,6 @@
+# error: anyOf at #/books/0
+# A book serves a skill of the module or an area, or both.
+books:
+  - title: "Counting Games"
+    author: "A. Example"
+    helps: "Games to play with a child that count things around the house."

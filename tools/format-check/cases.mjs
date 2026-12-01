@@ -7,6 +7,7 @@ import { markdownTree } from "../docs-check/markdown.mjs";
 import { byCodeUnits } from "../shared.mjs";
 import { COURSE_INDEX_RULES, INDEX_PART, INDEX_RULES, indexFormProblems, indexOf } from "./index.mjs";
 import { COURSE_PART, COURSE_RULES, courseBreaches } from "./course.mjs";
+import { READING_LIST_FILE_RULES, READING_LIST_PART, READING_LIST_RULES, readingListBreaches } from "./readinglist.mjs";
 import { MANIFEST_PART, MODULE_RULES, VERSION_FIELD, VERSION_RULE, exampleBreaches, fixedSetBreaches, idOf, listFolder, listModule, mediaBreaches, placeFiles, textBreaches, versionProblem } from "./module.mjs";
 import { canonicalBytes, digestOf } from "./canonical.mjs";
 import { differenceOf, openViewOf } from "./openview.mjs";
@@ -34,7 +35,7 @@ export const LESSON_LEAKS = "lesson.no-leaks";
 // Checked on a lesson's file alone.
 const LESSON_RULES = ["lesson.example-fills", "lesson.workbook-page"];
 // A case of one of these breaks it, and a case of any other rule breaks none of them.
-const IMPLEMENTED_RULES = [...TASK_RULES, ...LESSON_RULES, LESSON_LEAKS];
+const IMPLEMENTED_RULES = [...TASK_RULES, ...LESSON_RULES, LESSON_LEAKS, ...READING_LIST_RULES];
 
 // The rules, from the rows of each table whose first column is headed ID, and the module layout, from
 // the one table headed Path; other tables are neither, whatever their first cells look like.
@@ -145,6 +146,7 @@ export function checkExample(bytes, { kind, term, validate, version }) {
     if (valid && term === TASK_PART) problems.push(...taskRuleProblems(taskRuleBreaches(value, {}, validate), null));
     if (valid && term === LESSON_PART) problems.push(...taskRuleProblems(lessonRuleBreaches(value), null, LESSON_RULES));
     if (valid && term === COURSE_PART) problems.push(...taskRuleProblems(courseBreaches(value), null, COURSE_RULES));
+    if (valid && term === READING_LIST_PART) problems.push(...taskRuleProblems(readingListBreaches(value), null, READING_LIST_FILE_RULES));
     if (valid && term === INDEX_PART) for (const message of indexFormProblems(value, version)) problems.push({ line: 0, message });
     return problems;
   }
@@ -165,6 +167,7 @@ export function checkVector(bytes, { rule, validate, version }) {
     if (!problems.length && validate && partOf(rule) === TASK_PART) problems.push(...taskRuleProblems(taskRuleBreaches(read.value, {}, validate), rule));
     if (!problems.length && validate && partOf(rule) === LESSON_PART && rule !== LESSON_LEAKS) problems.push(...taskRuleProblems(lessonRuleBreaches(read.value), rule, LESSON_RULES));
     if (!problems.length && validate && partOf(rule) === COURSE_PART) problems.push(...taskRuleProblems(courseBreaches(read.value), rule, COURSE_RULES));
+    if (!problems.length && validate && partOf(rule) === READING_LIST_PART) problems.push(...taskRuleProblems(readingListBreaches(read.value), rule, READING_LIST_FILE_RULES));
     return problems;
   }
   const problems = read.notYaml.map(({ line, message }) => ({ line, message: `not YAML: ${message}` }));
@@ -498,6 +501,19 @@ export function checkTierVector(bytes, { validate }) {
 // format/page.yaml: the YAML rules and its schema, by validate. { problems, value }.
 export function checkPageFile(bytes, { validate }) {
   return vectorStart(bytes, validate, "the page");
+}
+
+// format/areas.yaml: the YAML rules, its schema, by validate, and the closed list it gives: each
+// code of the enum areas with its title, and each subject of the enum subjects with its fallback
+// area. A key names neither twice, by the YAML rules, nor anything else, by the schema. An enum that
+// is null goes unchecked. { problems, value }: value, the list, once it passes its schema, so that a
+// title missing or a subject without a fallback is reported once, not again by every package.
+export function checkAreasFile(bytes, { validate, areas, subjects }) {
+  const { problems, value } = vectorStart(bytes, validate, "the areas");
+  if (!value) return { problems, value: null };
+  for (const area of areas ?? []) if (!Object.hasOwn(value.areas, area)) problems.push({ line: 0, message: `the area ${area} has no title: the file gives every area of common.schema.json one` });
+  for (const subject of subjects ?? []) if (!Object.hasOwn(value.subjects, subject)) problems.push({ line: 0, message: `the subject ${subject} has no fallback area: the file names every subject of common.schema.json once` });
+  return { problems, value };
 }
 
 // A vector of the page: the YAML rules, the schema of such vectors, by validate, and the page laid out
@@ -872,9 +888,13 @@ function taskRuleProblems(breaches, rule, rules = TASK_RULES) {
   return problems;
 }
 
-// The same for the tasks and the lessons of a case laid out as a module, with its manifest, its trap
-// catalog, its technique catalog and its solving steps: one of them breaks the rule of the case.
-function moduleRuleProblems({ tasks, lessons, manifest, traps, techniques, "solving-steps": solvingSteps }, rule, validateTask) {
+// The file of a reading list in a module.
+const READING_LIST_FILE = `${READING_LIST_PART}.yaml`;
+
+// The same for the tasks, the lessons and the reading list of a case laid out as a module, with its
+// manifest, its trap catalog, its technique catalog, its solving steps and its skill graph: one of
+// them breaks the rule of the case.
+function moduleRuleProblems({ tasks, lessons, manifest, traps, techniques, "solving-steps": solvingSteps, "skill-graph": skillGraph, [READING_LIST_PART]: readingList }, rule, validateTask) {
   const own = IMPLEMENTED_RULES.includes(rule) ? rule : null;
   const parts = leakPartsOf(manifest, traps, techniques, solvingSteps);
   const expanded = tasks.map(({ file, id, task }) => ({ file, id, ...expandedOf(task, parts, validateTask) }));
@@ -882,6 +902,7 @@ function moduleRuleProblems({ tasks, lessons, manifest, traps, techniques, "solv
   const files = [
     ...expanded.map(({ file, breaches }) => ({ file, breaches })),
     ...lessons.map(({ file, lesson }) => ({ file, breaches: new Map([...lessonRuleBreaches(lesson), ...(lessonLeaks(lesson, byId) ? [[LESSON_LEAKS, null]] : [])]) })),
+    ...(readingList ? [{ file: READING_LIST_FILE, breaches: readingListBreaches(readingList, skillGraph ?? null) }] : []),
   ];
   const problems = [];
   let ownBroken = false;

@@ -1,6 +1,6 @@
 // The npm package @altnovatrail/spec: the TypeScript of the module format's types, which
 // tools/types writes under types/, with spec's LICENSE and the package's README, tools/types/npm/.
-// It holds declarations and the page's JSON, no code, and exports each package of the types by its
+// It holds declarations, the page's JSON and the areas', no code, and exports each package of the types by its
 // Go path. What a package holds is what the line of its version held, by the constants *_LINE
 // below, so that a release of an earlier line, run again, gets the package it got.
 //
@@ -81,6 +81,10 @@ const EXPORT_V6 = "exportv6";
 // writes.
 const PAGE = "format";
 const PAGE_DIR = "types/page";
+// spec's first line whose package holds the closed list of areas, as JSON, in the package's folder
+// of the page, and the repository's folder of it, which tools/types writes.
+export const FIRST_AREAS_LINE = "0.24";
+const AREAS_DIR = "types/areas";
 // What a file missing from the working tree asks for.
 const HINT = "run just types";
 
@@ -100,6 +104,7 @@ export function filesOf(version, tree) {
     for (const from of (tree?.list(`${PAGE_DIR}/vectors`) ?? []).filter((name) => name.endsWith(".json"))) {
       files.push({ file: `${PAGE}/vectors/pages/${path.posix.basename(from)}`, from });
     }
+    if (holdsAreas(version)) files.push({ file: `${PAGE}/areas.json`, from: `${AREAS_DIR}/areas.json` });
   }
   if (holdsDeployment(version)) files.push({ file: `${DEPLOYMENT_PACKAGE}/${DECLARATIONS}`, from: `${DEPLOYMENT_DIR}/${DECLARATIONS}` });
   if (holdsLegal(version)) files.push({ file: `${legalPackageOf(version)}/${DECLARATIONS}`, from: `types/${legalPackageOf(version)}/${DECLARATIONS}` });
@@ -122,6 +127,7 @@ const holdsLegal = (version) => fromLine(version, FIRST_LEGAL_LINE);
 const legalPackageOf = (version) => (fromLine(version, LEGAL_V3_LINE) ? LEGAL_PACKAGE : fromLine(version, LEGAL_V2_LINE) ? LEGAL_V2 : LEGAL_V1);
 const holdsConsentAge = (version) => fromLine(version, FIRST_CONSENT_AGE_LINE);
 const holdsExport = (version) => fromLine(version, FIRST_EXPORT_LINE);
+const holdsAreas = (version) => fromLine(version, FIRST_AREAS_LINE);
 const exportPackageOf = (version) =>
   fromLine(version, EXPORT_V7_LINE) ? EXPORT_PACKAGE : fromLine(version, EXPORT_V6_LINE) ? EXPORT_V6 : fromLine(version, EXPORT_V5_LINE) ? EXPORT_V5 : fromLine(version, EXPORT_V4_LINE) ? EXPORT_V4 : fromLine(version, EXPORT_V3_LINE) ? EXPORT_V3 : fromLine(version, EXPORT_V2_LINE) ? EXPORT_V2 : EXPORT_V1;
 
@@ -141,7 +147,8 @@ export function manifestOf(version) {
   const legal = holdsLegal(version);
   const consentAge = holdsConsentAge(version);
   const exported = holdsExport(version);
-  const description = [format, canvas ? "And the types of the element <novatrail-canvas>, the contract of the canvas and the app." : "", admission ? "And the types of the admission table, which says which AI provider may serve which age category." : "", page ? "And the numbers and widths of the workbook's page and its test vectors, as JSON, by which a canvas lays the page out." : "", deployment ? "And the types of the deployment configuration, the file /deployment.json that the app reads at its start." : "", legal ? "And the types of the legal texts' passport, which names each text, its versions and the sets of texts of the samples page." : "", consentAge ? "And the types of the table of the age of digital consent, which gives each country's age with the law that sets it." : "", exported ? "And the types of the files of an export, the file the owner of an account gets of a profile or of the account." : ""].filter(Boolean).join(" ");
+  const areas = holdsAreas(version);
+  const description = [format, canvas ? "And the types of the element <novatrail-canvas>, the contract of the canvas and the app." : "", admission ? "And the types of the admission table, which says which AI provider may serve which age category." : "", page ? "And the numbers and widths of the workbook's page and its test vectors, as JSON, by which a canvas lays the page out." : "", deployment ? "And the types of the deployment configuration, the file /deployment.json that the app reads at its start." : "", legal ? "And the types of the legal texts' passport, which names each text, its versions and the sets of texts of the samples page." : "", consentAge ? "And the types of the table of the age of digital consent, which gives each country's age with the law that sets it." : "", exported ? "And the types of the files of an export, the file the owner of an account gets of a profile or of the account." : "", areas ? "And the closed list of areas, as JSON: the title of each area in each language of the interface and the fallback area of each subject." : ""].filter(Boolean).join(" ");
   return {
     name: NAME,
     version: checkedVersion(version),
@@ -159,6 +166,7 @@ export function manifestOf(version) {
       ...(legal ? { [`./${legalPackageOf(version)}`]: { types: `./${legalPackageOf(version)}/${DECLARATIONS}` } } : {}),
       ...(consentAge ? { [`./${CONSENT_AGE_PACKAGE}`]: { types: `./${CONSENT_AGE_PACKAGE}/${DECLARATIONS}` } } : {}),
       ...(exported ? { [`./${exportPackageOf(version)}`]: { types: `./${exportPackageOf(version)}/${DECLARATIONS}` } } : {}),
+      ...(areas ? { "./format/areas.json": "./format/areas.json" } : {}),
       "./package.json": "./package.json",
     },
     files: [TYPES, ...(canvas ? [CANVAS] : []), ...(admission ? [ADMISSION_PACKAGE] : []), ...(page ? [PAGE] : []), ...(deployment ? [DEPLOYMENT_PACKAGE] : []), ...(legal ? [legalPackageOf(version)] : []), ...(consentAge ? [CONSENT_AGE_PACKAGE] : []), ...(exported ? [exportPackageOf(version)] : [])],
