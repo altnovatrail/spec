@@ -188,18 +188,11 @@ A table of its own (the author's word, 2026-11-30): the cognitive-map session ru
 | [x] | T456 | `module-kit` читает формат 0.6 | Claude | — | T455 |
 | [x] | T457 | `tutor`: файл открытых задач формата 0.6 | Claude | — | T455 |
 | [x] | T458 | `sim`: чтение пакетов формата 0.6 | Claude | — | T455 |
-| [ ] | T459 | `canvas`: формат 0.6 — элемент и генератор образцов | Claude | — | T456 |
+| [x] | T459 | `canvas`: формат 0.6 — элемент и генератор образцов | Claude | — | T456 |
 | [ ] | T460 | `modules`: все модули на 0.6, область каждого навыка | Claude, проверяю я | — | T456, T457, T432 |
 | [ ] | T461 | `modules`: книги `olympiad-math`, `olympiad-tasks-1`, `english-essays` | Claude, проверяю я | — | T460 |
-| [ ] | T462 | `api`: `module-kit` и пакеты формата 0.6 | Claude | — | T456, T460 |
+| [ ] | T462 | `api` и `app`: `module-kit` и `canvas` формата 0.6 | Claude | — | T456, T459, T460 |
 | [ ] | T463 | Выпуск E31: `xrepo gate`, `xrepo ship`, копии `tasks/` в `canvas`, закрытие эпика | я + Claude | — | T458, T459, T461, T462 |
-
-#### T459. `canvas`: формат 0.6 — элемент и генератор образцов
-
-- **Цель:** элемент и генератор образцов `canvas` читают модули 0.6; копии `tasks/` переходят на выпуски 0.6 в T463.
-- **Сделать:** `xrepo up e31 canvas`; версия формата и типы `@altnovatrail/spec` клона; генератор образцов на модуле 0.6; тесты; документы `canvas`.
-- **Как проверить:** `xrepo test canvas`.
-- **Разделы:** `format/README.md` — версии, открытый вид; E28, T387, T390.
 
 #### T460. `modules`: все модули на 0.6, область каждого навыка
 
@@ -217,17 +210,18 @@ A table of its own (the author's word, 2026-11-30): the cognitive-map session ru
 - **Как проверить:** `xrepo test modules`; правила списка книг проходят.
 - **Разделы:** R182 — «The reading list»; `format/README.md` — список книг.
 
-#### T462. `api`: `module-kit` и пакеты формата 0.6
+#### T462. `api` и `app`: `module-kit` и `canvas` формата 0.6
 
-- **Цель:** `api` читает модули 0.6 через новый `module-kit`.
-- **Сделать:** `xrepo up e31 api`; `module-kit` клона через `go.work`; правки чтения, где они нужны; стенд из клона `modules`; тесты; документы `api`; `modules.json` и пин `module-kit` — при выпуске.
-- **Как проверить:** `xrepo test api`; `xrepo serve e31 --ai`: модули 0.6 подключаются, задачи решаются.
-- **Разделы:** `docs/repositories.md` — новая версия формата; E28, T384.
+- **Цель:** `api` читает модули 0.6 через новый `module-kit`, `app` — с элементом `canvas` 0.6; на стенде модули 0.6 подключаются и решаются.
+- **Почему `app` (выяснилось в T459, слово автора 2026-12-01):** `app` берёт элемент `@altnovatrail/canvas` 0.4.x, а он отвергает манифесты 0.6 от `api`; пока формат v0, `api` и `app` выходят вместе.
+- **Сделать:** `xrepo up e31 api app`; в `api` — `module-kit` клона через `go.work`, правки чтения, где нужны, тесты, документы; в `app` — пакет `canvas` клона (его кладёт `xrepo up`), правки, где нужны, тесты, документы; стенд из клона `modules`; `modules.json`, пины `module-kit` и `canvas` — при выпуске.
+- **Как проверить:** `xrepo test api`, `xrepo test app`; `xrepo serve e31 --ai`: модули 0.6 подключаются, задачи решаются.
+- **Разделы:** `docs/repositories.md` — новая версия формата; E28, T384, T386.
 
 #### T463. Выпуск E31: `xrepo gate`, `xrepo ship`, копии `tasks/` в `canvas`, закрытие эпика
 
 - **Цель:** формат 0.6 и все его читатели выпущены, официальные модули 0.6 в индексе, `api` на них; эпик закрыт.
-- **Сделать:** `xrepo sync` с `main` после E29; `xrepo gate`; после «да» автора `xrepo ship` по порядку новой версии формата: `spec` (новая линия) → `module-kit`, `tutor` → `modules` → `sim` → `api`, `canvas` (копии `tasks/` на выпуски 0.6); затем архив `docs/plan/E31.md`, раздел убран (последний эпик — и раздел), замер `just tokens-report --since 2026-12-01 --project=-workspaces-spec --row` строкой в measurements 1.9; следующий — E32.
+- **Сделать:** `xrepo sync` с `main` после E29; `xrepo gate`; после «да» автора `xrepo ship` по порядку новой версии формата, с `canvas` до `modules` (выяснилось в T459: CI `modules` со старым `canvas` отвергнет пакеты 0.6): `spec` (новая линия) → `module-kit`, `tutor`, `canvas` v0.5.0 → `modules` (`CANVAS_VERSION`, `CANVAS_SYNTHETIC_SHA256` на v0.5.0) → `sim` (затем `SIM_TAG`/`SIM_COMMIT` в `modules`) → `api` и `app` → второй шаг `canvas`, патч v0.5.x: копии `tasks/` и теги `tutor`, `modules`, `module-kit` на выпуски 0.6 (`just modules-open copy`), 0.5 убрать из `RELEASE_FORMATS`, `MODULE_FORMAT` 0.6, Д27 `canvas` закрыть, R93 `canvas` переписать, `ci-licenses` и три браузера; затем архив `docs/plan/E31.md`, раздел убран (последний эпик — и раздел), замер `just tokens-report --since 2026-12-01 --project=-workspaces-spec --row` строкой в measurements 1.9; следующий — E32.
 - **Мой шаг:** «да» на выпуск.
 - **Как проверить:** `xrepo gate` зелёный; выпуски вышли; модули 0.6 в индексе `api`.
 - **Разделы:** R166; `docs/repositories.md` — новая версия формата.
