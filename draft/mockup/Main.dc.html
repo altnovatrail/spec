@@ -3568,8 +3568,8 @@ const HOME_SHUT = { homeLoading: false, cogLoading: false, helpOpen: false, swit
   gradesOpen: false, evoOpen: false, modPage: null, pageFrom: null, pageLoading: false, techAll: false, taskOpening: false };
 const HOME_POP = 'border-radius: 20px; padding: 10px; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.08), 0 16px 48px rgba(17,24,39,0.16)';
 const HOME_SHEET = 'left: 0; right: 0; bottom: 0; border-radius: 28px 28px 0 0; padding: 56px 16px 28px; box-shadow: 0 -10px 40px rgba(0,0,0,0.16)';
-// A few of its eleven tasks, in English for the mockup. w and ch are in the page's units, as a crop's: the text wraps at
-// about 40 characters a line of 13 units, 1.4 apart, under a margin of 9.
+// A few of its eleven tasks, in English for the mockup. w and ch are in the page's units, as a crop's: on the iPad the text wraps at
+// about 40 characters a line of 13 units, 1.4 apart, under a margin of 9; the phone lays them as a module's task.
 const SH = [
   { id: 1, label: '(47 + 19) ÷ 6', text: 'Calculate (47 + 19) ÷ 6.', ans: '11', wrong: '13',
     hint: 'What do you work out first: the brackets or the division?', alt: 'Add 47 and 19 first. How many sixes go into what you got?' },
@@ -3603,7 +3603,7 @@ const layOf = (t, phone) => {
   const y0 = q * (11 + (phone ? wrappedLines(t.text, 30) : Math.ceil(t.text.length / 40)) * 18.2), pic = t.pic ? 34 * q : 0, chipH = phone ? 44 / PHONE.k : 27.2;
   const lay = { phone, q, o, y0, chipH, padX: phone ? 16 : 8, optsY: y0 + (t.pic ? pic : 2 * q) };
   const ch = y0 + 7 * q + pic, rows = t.options ? optRows(t.options, (w - 19 * o) / o) : 0;
-  return { w, lay, ch: Math.round(ch + (t.options ? 37 * o : 11 * q)), ...(t.options ? { chOpen: Math.round(ch + 20.4 * o + rows * chipH + (rows - 1) * 5.4 * o) } : {}) };
+  return { w, lay, ch: Math.round(ch + (t.options ? 37 * o : 0)), ...(t.options ? { chOpen: Math.round(ch + 20.4 * o + rows * chipH + (rows - 1) * 5.4 * o) } : {}) };
 };
 const OM = [
   { id: 1, label: 'Matches in squares', skill: 'Matchstick puzzles', text: 'Each line in the picture is a match. How many matches are in the picture?', pic: 'matches', ans: '10', wrong: '12',
@@ -3618,8 +3618,8 @@ const OM = [
     options: ['30', '32', '26', '29', '28'], key: '29', traps: { 32: 'Row 1 already has its 2 dots: how many steps of 3 come after it?' },
     hint: 'How many steps of 3 are there from row 1 to row 10?', alt: 'Write the rows and their dots in two lines, and look at how they change.' }
 ].map((t) => ({ ...t, x: 0, y: 0, ...layOf(t, false) }));
-// The same tasks as the phone lays them.
-const OM_PHONE = OM.map((t) => ({ ...t, ...layOf(t, true) }));
+// The same tasks as the phone lays them, and the check board's; the essays' below.
+const OM_PHONE = OM.map((t) => ({ ...t, ...layOf(t, true) })), SH_PHONE = SH.map((t) => ({ ...t, ...layOf(t, true) }));
 // Short essays on the same sheet, lined by the module's canvas: one essay at a time, as the engine picks it, its topic the module's
 // text on the tracing paper. Check gives feedback by the rubric in the tutor's panel; Done ends the attempt, and the marks by the
 // criteria come to an adult. A proposal to the author.
@@ -3633,7 +3633,7 @@ const ES = [
     hint: 'What happened first that day, and what came after it?', alt: 'Give each part of the day a paragraph of its own. What is the first one about?',
     feedback: 'The day comes in order, and the walk to the river is easy to picture. The ending stops at the bus home: why was the day worth remembering?',
     criteria: [['One day, in paragraphs, in order', 'met'], ['The ending says why it is remembered', 'not_met'], ['At least one person or place of that day', 'met']] }
-].map((t) => ({ ...t, x: 0, y: 0, w: 272, ch: Math.round(18 + Math.ceil(t.text.length / 40) * 18.2) }));
+].map((t) => ({ ...t, x: 0, y: 0, w: 272, ch: Math.round(18 + Math.ceil(t.text.length / 40) * 18.2) })), ES_PHONE = ES.map((t) => ({ ...t, ...layOf(t, true) }));
 // The icons of app's shell and Home: app's own set, Material Symbols Rounded (Apache-2.0), as src/app/icons.ts of app has them.
 const AI = {
   home: 'M5 11q-.825 0-1.412-.587T3 9V5q0-.825.588-1.412T5 3h4q.825 0 1.413.588T11 5v4q0 .825-.587 1.413T9 11zm0 10q-.825 0-1.412-.587T3 19v-4q0-.825.588-1.412T5 13h4q.825 0 1.413.588T11 15v4q0 .825-.587 1.413T9 21zm10-10q-.825 0-1.412-.587T13 9V5q0-.825.588-1.412T15 3h4q.825 0 1.413.588T21 5v4q0 .825-.587 1.413T19 11zm0 10q-.825 0-1.412-.587T13 19v-4q0-.825.588-1.412T15 13h4q.825 0 1.413.588T21 15v4q0 .825-.587 1.413T19 21z',
@@ -4914,7 +4914,7 @@ class Component extends DCLogic {
   // A page with no task still draws the values of the solving screen it hides: they take the page's first task.
   task(st) { st = st || this.state; const ts = this.tasks(st); return ts.find((t) => t.id === st.current) || ts[0] || this.pageTasks(st.captured)[0]; }
   // The tasks of a source: a photographed page, or the check board, whose tasks come from the module.
-  pageTasks(d) { return d === 'sheet' ? SH : d === 'module' ? (this.phone() ? OM_PHONE : OM) : d === 'essay' ? ES : d === 'olympiad' ? OL : WS; }
+  pageTasks(d) { return d === 'sheet' ? (this.phone() ? SH_PHONE : SH) : d === 'module' ? (this.phone() ? OM_PHONE : OM) : d === 'essay' ? (this.phone() ? ES_PHONE : ES) : d === 'olympiad' ? OL : WS; }
   // A module solved on the sheet: the check board, or the olympiad module, whose tasks the engine picks one at a time.
   isBoard(st) { st = st || this.state; return st.captured === 'sheet' || st.captured === 'module' || st.captured === 'essay'; }
   // A module whose tasks the engine picks one at a time — the olympiad module, or short essays —, and its name.

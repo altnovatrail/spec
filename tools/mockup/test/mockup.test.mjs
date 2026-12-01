@@ -323,6 +323,23 @@ test("a module's task on the phone reads at 16 px: its paper across the screen b
   assert.deepEqual([open.optsFs, open.optsH, open.h], [16.3, 43.5, 218]);
 });
 
+test("an essay and a task of the check board on the phone read at 16 px too, on the paper of a module's task; the iPad's stay", async () => {
+  const W = 390;
+  const lines = (text) => { let n = 1, x = 0; for (const w of text.split(/\s+/)) { if (x && x + 1 + w.length > 30) { n++; x = w.length; } else x += (x ? 1 : 0) + w.length; } return n; };
+  for (const name of ["board", "board-long", "essay-sheet", "essay-sheet-next"]) {
+    const { app, frame } = await drawState(name, "phone");
+    const v = app.find("Main")[0].comp.renderVals();
+    assert.deepEqual([v.clip.left, v.clip.left + v.clip.w], [84, W - 16], `${name}: the paper 16 px off the tool bar and off the edge`);
+    const prose = frame.querySelector(".ph-tprose");
+    assert.equal(prose.style.fontSize, "16px", `${name}: the statement's letters`);
+    assert.ok(v.clip.h >= lines(v.tr.proseText) * 16 * 1.4, `${name}: the paper holds the statement's lines`);
+  }
+  for (const [name, clip] of [["board", [435, 58]], ["board-long", [435, 117]], ["essay-sheet", [435, 174]]]) {
+    const v = (await drawState(name, "ipad")).app.find("Main")[0].comp.renderVals();
+    assert.deepEqual([v.clip.w, v.clip.h, v.clip.left, v.tr.pfs], [...clip, 366, 20.8], `${name}: the iPad's paper as it was`);
+  }
+});
+
 test("the ring of an option checked pulses its opacity 0 → 1 → 0 in 1.2 s, begun at its peak, and only to whom motion is no harm", async () => {
   const helmet = (await readSource("Main")).replace(/\s+/g, " ");
   assert.match(helmet, /@keyframes phChecking\{0%,100%\{opacity:0\}50%\{opacity:1\}\}/);
