@@ -191,6 +191,19 @@ export declare type SkillState = Message<"novatrail.api.v1.SkillState"> & {
    * @generated from field: bool review_due = 10;
    */
   reviewDue: boolean;
+
+  /**
+   * The skill's tasks are passed: each task of the module's current version where the skill is
+   * primary, of those that suit the profile's age category, has had an attempt — a template is one
+   * task, whatever its instance —, and at more than half of them the first attempt gave each item
+   * where the skill is primary the first verdict "correct". `api` counts it from its attempts, not
+   * `learner-model`. A prerequisite counts for the skills after it when it is mastered or its tasks
+   * are passed, by the same count the engine reads; a version that adds tasks to the skill can
+   * make it false again.
+   *
+   * @generated from field: bool tasks_passed = 11;
+   */
+  tasksPassed: boolean;
 };
 
 /**

@@ -391,7 +391,15 @@ type SkillState struct {
 	ReviewDate *timestamppb.Timestamp `protobuf:"bytes,9,opt,name=review_date,json=reviewDate,proto3" json:"review_date,omitempty"`
 	// Beside a mastered skill: the review is due already, since the threshold does not hold even
 	// without forgetting.
-	ReviewDue     bool `protobuf:"varint,10,opt,name=review_due,json=reviewDue,proto3" json:"review_due,omitempty"`
+	ReviewDue bool `protobuf:"varint,10,opt,name=review_due,json=reviewDue,proto3" json:"review_due,omitempty"`
+	// The skill's tasks are passed: each task of the module's current version where the skill is
+	// primary, of those that suit the profile's age category, has had an attempt — a template is one
+	// task, whatever its instance —, and at more than half of them the first attempt gave each item
+	// where the skill is primary the first verdict "correct". `api` counts it from its attempts, not
+	// `learner-model`. A prerequisite counts for the skills after it when it is mastered or its tasks
+	// are passed, by the same count the engine reads; a version that adds tasks to the skill can
+	// make it false again.
+	TasksPassed   bool `protobuf:"varint,11,opt,name=tasks_passed,json=tasksPassed,proto3" json:"tasks_passed,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -492,6 +500,13 @@ func (x *SkillState) GetReviewDate() *timestamppb.Timestamp {
 func (x *SkillState) GetReviewDue() bool {
 	if x != nil {
 		return x.ReviewDue
+	}
+	return false
+}
+
+func (x *SkillState) GetTasksPassed() bool {
+	if x != nil {
+		return x.TasksPassed
 	}
 	return false
 }
@@ -1230,7 +1245,7 @@ const file_novatrail_api_v1_progress_proto_rawDesc = "" +
 	"\n" +
 	"level_band\x18\x04 \x01(\tR\tlevelBand\x12<\n" +
 	"\flevel_set_at\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
-	"levelSetAt\"\xf7\x03\n" +
+	"levelSetAt\"\x9a\x04\n" +
 	"\n" +
 	"SkillState\x12\x14\n" +
 	"\x05skill\x18\x01 \x01(\tR\x05skill\x12%\n" +
@@ -1245,7 +1260,8 @@ const file_novatrail_api_v1_progress_proto_rawDesc = "" +
 	"reviewDate\x12\x1d\n" +
 	"\n" +
 	"review_due\x18\n" +
-	" \x01(\bR\treviewDueB\v\n" +
+	" \x01(\bR\treviewDue\x12!\n" +
+	"\ftasks_passed\x18\v \x01(\bR\vtasksPassedB\v\n" +
 	"\t_estimateB\x0e\n" +
 	"\f_uncertaintyB\f\n" +
 	"\n" +

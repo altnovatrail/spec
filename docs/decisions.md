@@ -4,7 +4,7 @@
 >
 > **Rule:** do not re-propose what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md), and a measurement its record of [measurements.md](measurements.md).
 >
-> The first entries rest on the dialogue about the platform with Gemini, which is not in the repository and whose arguments are retold here, on MathTrail's decisions that carry over, and on the plan of these documents; where an entry goes beyond what was settled, it calls itself a proposal of the plan. Next number — R183.
+> The first entries rest on the dialogue about the platform with Gemini, which is not in the repository and whose arguments are retold here, on MathTrail's decisions that carry over, and on the plan of these documents; where an entry goes beyond what was settled, it calls itself a proposal of the plan. Next number — R184.
 >
 > Each repository has its own log and its own numbering.
 >
@@ -6179,3 +6179,21 @@ What a session stops knowing — why and when a decision changed — is in git (
 - the mosaic drawn by `app` alone — `site` could not show it.
 
 — *Consequence:* `run/EPICS.md`; `docs/privacy.md`; `draft/cognitive-map/README.md`; later `docs/concepts.md`, `format/`, `contracts/`, `admission/`, `export/`, `docs/privacy.md`, `docs/dpia.md`, `draft/mockup/`, `engine`, `learner-model`, `sim`, `tutor`, `api`, `skill-map`, `app`, `modules`, `infra`.
+
+## A prerequisite by its tasks passed
+
+**R183. A prerequisite of a module's skill counts when the learner model has mastered it or when its tasks are passed: each task of the module's current version where the skill is primary, of those that suit the learner's age category, has had an attempt, and at more than half of them the first attempt gave each item where the skill is primary the first verdict "correct". `api` counts it from its records of attempts and gives it to the engine with the summary of issues and to the skill map as a field of `GetSkillMap`; "mastered" stays the model's, unchanged.**
+- **What opens.** A skill with a verdict is reachable for the engine and "ready to start" on the map once each prerequisite of its module is mastered or has its tasks passed; an anchor skill counts as before. A prerequisite with its tasks passed stays "in progress" until the model masters it, and the engine keeps giving it, in the queue and in rotation, as any unmastered skill.
+- **The tasks.** A template is one task, attempted with any of its instances; a task the learner left without a verdict is attempted and not right. They are the tasks of the module's current version, so a version that adds tasks to the skill can take "passed" away; a skill with evidence of its own stays open by the engine's rule whatever its prerequisites.
+- **The contract.** `SkillState` of `GetSkillMap` gains the field `tasks_passed`, and the summary of issues the same fact for a skill; the rule of the states in `skill-map` and the rule "open" in `engine` read it beside "mastered".
+
+— *Why:* on the stand, in the module of grade 1 of "Olympiad tasks", a learner who began with a few wrong answers used up the twenty new tasks of a skill before the cautious estimate reached the threshold of "mastered", and a repeat of a solved task is help, so the skill could never be mastered and every skill after it stayed locked for good; the same learner without the first errors masters it before the new tasks run out. A learner who has met every task of a skill and solved most of them right at the first try has shown enough of it to go on, and the skill keeps coming until the model's cautious claim holds. `api` keeps the attempts, and the summary of issues is already its facts of attempts for the engine: one count for the engine and the map keeps them from parting.
+
+— *Rejected:*
+- a repeat of a solved task counting as unaided after a pause — "mastered" would rest on answers that may be remembered, and the author chose to open the next skill instead;
+- more tasks for each skill alone — it mends one module, and any module with a small pool keeps the gap;
+- every task given, whatever its result — a learner who solved none of them would go on;
+- the model counting "passed" — its state would keep the tasks of each skill, a new kind of data in the fold of the evidence, while `api` keeps the attempts already;
+- the engine and the map each counting by itself — the map has no attempts, and two counts would part.
+
+— *Consequence:* `docs/concepts.md`; `docs/architecture.md`; `contracts/novatrail/api/v1/progress.proto` and the code generated from it; `RUN.md`; `engine`'s, `skill-map`'s and `api`'s `docs/decisions.md`.
