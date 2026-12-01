@@ -86,16 +86,8 @@ A table of its own (the author's word, 2026-11-30): the cognitive-map session ru
 | [x] | T459 | `canvas`: формат 0.6 — элемент и генератор образцов | Claude | — | T456 |
 | [x] | T460 | `modules`: все модули на 0.6, область каждого навыка | Claude, проверяю я | — | T456, T457, T432 |
 | [x] | T461 | `modules`: книги `olympiad-math`, `olympiad-tasks-1`, `english-essays` | Claude, проверяю я | — | T460 |
-| [ ] | T462 | `api` и `app`: `module-kit` и `canvas` формата 0.6 | Claude | — | T456, T459, T460 |
+| [x] | T462 | `api` и `app`: `module-kit` и `canvas` формата 0.6 | Claude | — | T456, T459, T460 |
 | [ ] | T463 | Выпуск E31: `xrepo gate`, `xrepo ship`, копии `tasks/` в `canvas`, закрытие эпика | я + Claude | — | T458, T459, T461, T462 |
-
-#### T462. `api` и `app`: `module-kit` и `canvas` формата 0.6
-
-- **Цель:** `api` читает модули 0.6 через новый `module-kit`, `app` — с элементом `canvas` 0.6; на стенде модули 0.6 подключаются и решаются.
-- **Почему `app` (выяснилось в T459, слово автора 2026-12-01):** `app` берёт элемент `@altnovatrail/canvas` 0.4.x, а он отвергает манифесты 0.6 от `api`; пока формат v0, `api` и `app` выходят вместе.
-- **Сделать:** `xrepo up e31 api app`; в `api` — `module-kit` клона через `go.work`, правки чтения, где нужны, тесты, документы; в `app` — пакет `canvas` клона (его кладёт `xrepo up`), правки, где нужны, тесты, документы; стенд из клона `modules`; `modules.json`, пины `module-kit` и `canvas` — при выпуске.
-- **Как проверить:** `xrepo test api`, `xrepo test app`; `xrepo serve e31 --ai`: модули 0.6 подключаются, задачи решаются.
-- **Разделы:** `docs/repositories.md` — новая версия формата; E28, T384, T386.
 
 #### T463. Выпуск E31: `xrepo gate`, `xrepo ship`, копии `tasks/` в `canvas`, закрытие эпика
 
