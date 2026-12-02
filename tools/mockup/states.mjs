@@ -204,8 +204,9 @@ export const STATES = [
   { name: "cog-loading", desktop: true, title: "The cognitive map while it is read: its shapes", from: "cog", shows: "Loading the cognitive map", run: (t) => t.c.setState({ cogLoading: true }) },
   { name: "cog-skill", desktop: true, title: "The cognitive map, a skill's pop-over: its modules, the path to master first, what it opens", from: "cog", shows: "First master — 3 skills", run: (t) => cogCell(t, "Strategy", "Endgame").pick() },
   { name: "cog-legend", desktop: true, title: "The cognitive map, the legend from ?: the five states, the rubric's mark, the goal's marks and the anchor skill", from: "cog", shows: "What the colours and marks mean", run: (t) => t.vals("CognitiveMap").toggleLegend() },
-  { name: "cog-next", desktop: true, title: "The cognitive map, Next: the tutor's next five by the goal, each with why, and Start", from: "cog", shows: "Next from the tutor", run: (t) => t.vals("CognitiveMap").toggleNext() },
-  { name: "cog-goal-sheet", desktop: true, title: "The cognitive map, the goal sheet from Change: the items in order, the areas, a skill's search and how the tutor will start", from: "cog", shows: "The tutor will start with", run: (t) => t.vals("CognitiveMap").openSheet() },
+  { name: "cog-next", desktop: true, title: "The cognitive map, Next: the first five skills toward the goal, each with its item and module, the rule of two tasks of three, and Start", from: "cog", shows: "Two tasks of three lead to the goal", run: (t) => t.vals("CognitiveMap").toggleNext() },
+  { name: "cog-goal-sheet", desktop: true, title: "The cognitive map, the goal sheet from Change: the items in order, the areas, a skill's search and the first five skills toward the draft", from: "cog", shows: "The tutor will start with", run: (t) => t.vals("CognitiveMap").openSheet() },
+  { name: "cog-goal-sheet-empty", desktop: true, title: "The cognitive map, the goal sheet with its draft emptied: no item, and no skill to start with", from: "cog-goal-sheet", shows: "With no goal the tutor leads every subject evenly: no skill comes first.", run: (t) => t.vals("CognitiveMap").clearDraft() },
   {
     name: "cog-goal", desktop: true,
     title: "The cognitive map, a goal of three items saved from the sheet: an area, a skill ★ and an area",
@@ -226,6 +227,7 @@ export const STATES = [
       t.vals("CognitiveMap").saveSheet();
     },
   },
+  { name: "cog-next-none", desktop: true, title: "The cognitive map with no goal, Next: why there is no list, Start and Set a goal", from: "cog-goal-none", shows: "Start chooses across all subjects.", run: (t) => t.vals("CognitiveMap").toggleNext() },
   { name: "cog-skill-goal", desktop: true, title: "The cognitive map, ★ Make it the goal in a skill's pop-over: the skill the goal's third item", from: "cog-skill", shows: "★ Remove from the goal", run: (t) => t.vals("CognitiveMap").s.toggleGoal() },
   {
     name: "cog-progress", desktop: true,
