@@ -6,7 +6,8 @@
 // its profiles, by which `app` erases on the device what was deleted elsewhere; the profile of the
 // account's owner and a child's profile, which a consent comes before; how a consent is given,
 // confirmed by a parent's signed form, withdrawn and taken back, and the age given again; the PIN
-// of the section for adults; the voicing and the hint mode a learner sets; the storage of works;
+// of the section for adults; the voicing and the hint mode a learner sets; the goal for the tutor
+// an adult sets; the storage of works;
 // the own key checked when it is connected; the share of the quota of platform AI; deletion and
 // export. What each message means, and what `app` does on each refusal, are the rules of
 // contracts/README.md for the contract between `app` and `api`.
@@ -15,9 +16,9 @@ import type { GenEnum, GenFile, GenMessage, GenService } from "@bufbuild/protobu
 import type { Message } from "@bufbuild/protobuf";
 import type { LegalTextRef } from "./legal_pb.js";
 import type { LessonRunRef, OpenAttemptRef } from "./learning_pb.js";
+import type { Goal, Outcome } from "./cause_pb.js";
 import type { Timestamp } from "@bufbuild/protobuf/wkt";
 import type { Action, OwnKey } from "./attempt_pb.js";
-import type { Outcome } from "./cause_pb.js";
 
 /**
  * Describes the file novatrail/api/v1/account.proto.
@@ -294,6 +295,14 @@ export declare type Profile = Message<"novatrail.api.v1.Profile"> & {
    * @generated from field: novatrail.api.v1.HintMode hint_mode = 17;
    */
   hintMode: HintMode;
+
+  /**
+   * The goal for the tutor, as an adult set it by `SetGoal`: absent, or with no items, while the
+   * profile has none and the tutor leads the modules evenly. The learner sees it, a child too.
+   *
+   * @generated from field: novatrail.api.v1.Goal goal = 18;
+   */
+  goal?: Goal | undefined;
 };
 
 /**
@@ -1296,6 +1305,53 @@ export declare type SetHintModeResponse = Message<"novatrail.api.v1.SetHintModeR
  * Use `create(SetHintModeResponseSchema)` to create a new message.
  */
 export declare const SetHintModeResponseSchema: GenMessage<SetHintModeResponse>;
+
+/**
+ * The goal for the tutor set from the cognitive map.
+ *
+ * @generated from message novatrail.api.v1.SetGoalRequest
+ */
+export declare type SetGoalRequest = Message<"novatrail.api.v1.SetGoalRequest"> & {
+  /**
+   * The profile.
+   *
+   * @generated from field: string profile_id = 1;
+   */
+  profileId: string;
+
+  /**
+   * The whole goal, its items in order of importance: absent, or with no items, removes it.
+   *
+   * @generated from field: novatrail.api.v1.Goal goal = 2;
+   */
+  goal?: Goal | undefined;
+};
+
+/**
+ * Describes the message novatrail.api.v1.SetGoalRequest.
+ * Use `create(SetGoalRequestSchema)` to create a new message.
+ */
+export declare const SetGoalRequestSchema: GenMessage<SetGoalRequest>;
+
+/**
+ * The profile with its goal for the tutor.
+ *
+ * @generated from message novatrail.api.v1.SetGoalResponse
+ */
+export declare type SetGoalResponse = Message<"novatrail.api.v1.SetGoalResponse"> & {
+  /**
+   * The profile.
+   *
+   * @generated from field: novatrail.api.v1.Profile profile = 1;
+   */
+  profile?: Profile | undefined;
+};
+
+/**
+ * Describes the message novatrail.api.v1.SetGoalResponse.
+ * Use `create(SetGoalResponseSchema)` to create a new message.
+ */
+export declare const SetGoalResponseSchema: GenMessage<SetGoalResponse>;
 
 /**
  * The storage of works switched on or off.
@@ -2337,6 +2393,32 @@ export declare const AccountService: GenService<{
     methodKind: "unary";
     input: typeof SetHintModeRequestSchema;
     output: typeof SetHintModeResponseSchema;
+  },
+  /**
+   * Sets the goal for the tutor of a profile, the whole goal, by an action of an adult with the
+   * right `can_manage`, at every profile of the account: the owner's, a child's and that of a
+   * learner who gave their own consent. A goal with no items removes it. A goal of more than
+   * three items, with an item twice, or with an item of neither an area nor a skill gets
+   * `invalid_argument`. `api` holds each item the profile's goal does not hold yet: an area of
+   * the closed list of the module format, else `invalid_argument`; a skill by its full ID, else
+   * `invalid_argument`, of a module connected to the profile, else `CAUSE_NOT_FOUND`, with a
+   * current version for the learner, else `CAUSE_NO_CURRENT_VERSION`, not solved on the sheet,
+   * else `invalid_argument`, and of the graph of that version, else `CAUSE_NOT_FOUND`. An item
+   * the goal holds already it takes as it is, though it leads to no skill now, so that the adult
+   * may reorder or remove it. `api` appends the goal to the evidence log, a fact for
+   * `learner-model`, as it appends the adult's correction of a module's level. A request that
+   * names the goal the profile has, the same items in the same order, appends nothing and answers
+   * as the profile is: so it repeats by the state of the profile, with no idempotency key. The
+   * answer is the profile. Refusals: `CAUSE_NO_PROFILE`, `CAUSE_NOT_FOUND`,
+   * `CAUSE_NO_CURRENT_VERSION`, and `CAUSE_NO_CONSENT` and `CAUSE_AGE_NEEDED`, as at a learning
+   * request: the goal is processing of the learner's data.
+   *
+   * @generated from rpc novatrail.api.v1.AccountService.SetGoal
+   */
+  setGoal: {
+    methodKind: "unary";
+    input: typeof SetGoalRequestSchema;
+    output: typeof SetGoalResponseSchema;
   },
   /**
    * Switches the storage of a profile's works on the server on or off. Switching it on is a

@@ -3,21 +3,113 @@
 /* eslint-disable */
 
 // The way from a module to a task in the contract between `app` and `api`: the engine's choice, the
-// beginning of an attempt and the open attempt, and lessons, which `api` leads by lesson runs. What
+// goal for the tutor that leads it across the modules and its preview, the beginning of an attempt
+// and the open attempt, and lessons, which `api` leads by lesson runs. What
 // each message means is the rule of contracts/README.md for the contract
 // between `app` and `api`.
 
 import type { GenEnum, GenFile, GenMessage, GenService } from "@bufbuild/protobuf/codegenv2";
 import type { Message } from "@bufbuild/protobuf";
-import type { EngineChoice, RunEnd } from "./cause_pb.js";
+import type { Action, ItemVerdict, RungHint, SubmissionEnd } from "./attempt_pb.js";
+import type { EngineChoice, Goal, RunEnd } from "./cause_pb.js";
 import type { OpenView } from "./package_pb.js";
-import type { ItemVerdict, RungHint, SubmissionEnd } from "./attempt_pb.js";
 import type { Timestamp } from "@bufbuild/protobuf/wkt";
 
 /**
  * Describes the file novatrail/api/v1/learning.proto.
  */
 export declare const file_novatrail_api_v1_learning: GenFile;
+
+/**
+ * A request for the preview of the goal for the tutor.
+ *
+ * @generated from message novatrail.api.v1.PreviewGoalRequest
+ */
+export declare type PreviewGoalRequest = Message<"novatrail.api.v1.PreviewGoalRequest"> & {
+  /**
+   * The profile.
+   *
+   * @generated from field: string profile_id = 1;
+   */
+  profileId: string;
+
+  /**
+   * Whose action it is: the learner's, Next on the cognitive map, or an adult's, the goal sheet.
+   *
+   * @generated from field: novatrail.api.v1.Action action = 2;
+   */
+  action: Action;
+
+  /**
+   * A draft of the goal sheet, not saved, which the preview is of: absent, the goal the profile
+   * has. A draft with no items is a goal removed, and gives no skill.
+   *
+   * @generated from field: novatrail.api.v1.Goal draft = 3;
+   */
+  draft?: Goal | undefined;
+};
+
+/**
+ * Describes the message novatrail.api.v1.PreviewGoalRequest.
+ * Use `create(PreviewGoalRequestSchema)` to create a new message.
+ */
+export declare const PreviewGoalRequestSchema: GenMessage<PreviewGoalRequest>;
+
+/**
+ * The preview of the goal for the tutor.
+ *
+ * @generated from message novatrail.api.v1.PreviewGoalResponse
+ */
+export declare type PreviewGoalResponse = Message<"novatrail.api.v1.PreviewGoalResponse"> & {
+  /**
+   * The first five skills toward the goal, in the order the choice would take them: fewer when the
+   * goal leads to fewer, and none with no goal.
+   *
+   * @generated from field: repeated novatrail.api.v1.GoalPreviewSkill skills = 1;
+   */
+  skills: GoalPreviewSkill[];
+};
+
+/**
+ * Describes the message novatrail.api.v1.PreviewGoalResponse.
+ * Use `create(PreviewGoalResponseSchema)` to create a new message.
+ */
+export declare const PreviewGoalResponseSchema: GenMessage<PreviewGoalResponse>;
+
+/**
+ * A skill of the preview of the goal for the tutor.
+ *
+ * @generated from message novatrail.api.v1.GoalPreviewSkill
+ */
+export declare type GoalPreviewSkill = Message<"novatrail.api.v1.GoalPreviewSkill"> & {
+  /**
+   * The full ID of the skill.
+   *
+   * @generated from field: string skill = 1;
+   */
+  skill: string;
+
+  /**
+   * The ID of its module, connected to the profile, by whose current version `app` names the
+   * skill.
+   *
+   * @generated from field: string module_id = 2;
+   */
+  moduleId: string;
+
+  /**
+   * The number of the goal's item the skill leads to, from 1, in the order of the goal.
+   *
+   * @generated from field: int32 goal_item = 3;
+   */
+  goalItem: number;
+};
+
+/**
+ * Describes the message novatrail.api.v1.GoalPreviewSkill.
+ * Use `create(GoalPreviewSkillSchema)` to create a new message.
+ */
+export declare const GoalPreviewSkillSchema: GenMessage<GoalPreviewSkill>;
 
 /**
  * A request for the engine's choice.
@@ -61,7 +153,8 @@ export declare type ChooseNextRequest = Message<"novatrail.api.v1.ChooseNextRequ
 
   /**
    * The module whose tasks alone the choice is among, by its ID: Solve on the tile of its tasks.
-   * Empty for a choice among all the modules connected.
+   * Empty for a choice among all the modules connected, Next on the cognitive map, which the goal
+   * for the tutor leads.
    *
    * @generated from field: string module_id = 5;
    */
@@ -890,21 +983,23 @@ export declare const LessonStateSchema: GenEnum<LessonState>;
 
 /**
  * The way from a module to a task, from a learner's session: each method is a learning request,
- * with the right `can_learn`. Every method carries the token of the sign-in service and may get the
- * refusals of every request with a token, which the comment of `AccountService` names with what
- * `app` does on each; a profile that is not the account's gets `CAUSE_NO_PROFILE`, a request of a
- * profile whose consent is not confirmed `CAUSE_NO_CONSENT`, one of a profile whose age is to be
- * given again `CAUSE_AGE_NEEDED`, and a request whose form the contract refuses the code
- * `invalid_argument` with no `Refusal`. A profile has one open attempt of a task of a module: a new
- * one closes the one before `CLOSE_REASON_LEFT`, and leaves as they are the open attempts of tasks
- * from paper, which `PaperService` begins. A lesson run goes on the package it began on, and
- * every attempt of its task segments too. `app` keeps the place in a lesson and the state of its
- * demos by the key "lesson's full ID, package digest", beside the ID of the run: the state of
- * another run under the same key it drops, and it erases the state of the lesson at every end of
- * the run, in an answer or in a refusal. An engine's choice that an answer or a refusal gives goes
- * by the route to AI that the request names, the own key's by `own_key_provider` or platform AI's
- * without it, so that it gives nothing that `BeginAttempt` by the same route would refuse; a
- * profile not of the category `adult` that names a provider gets `CAUSE_KEY_NOT_FOR_PROFILE`.
+ * with the right `can_learn`, but `PreviewGoal`, which the goal sheet asks as an action of an adult
+ * too, with the right `can_view`, and which gets the refusals of consent and age either way. Every
+ * method carries the token of the sign-in service and may get the refusals of every request with a
+ * token, which the comment of `AccountService` names with what `app` does on each; a profile that
+ * is not the account's gets `CAUSE_NO_PROFILE`, a request of a profile whose consent is not
+ * confirmed `CAUSE_NO_CONSENT`, one of a profile whose age is to be given again `CAUSE_AGE_NEEDED`,
+ * and a request whose form the contract refuses the code `invalid_argument` with no `Refusal`. A
+ * profile has one open attempt of a task of a module: a new one closes the one before
+ * `CLOSE_REASON_LEFT`, and leaves as they are the open attempts of tasks from paper, which
+ * `PaperService` begins. A lesson run goes on the package it began on, and every attempt of its
+ * task segments too. `app` keeps the place in a lesson and the state of its demos by the key
+ * "lesson's full ID, package digest", beside the ID of the run: the state of another run under the
+ * same key it drops, and it erases the state of the lesson at every end of the run, in an answer or
+ * in a refusal. An engine's choice that an answer or a refusal gives goes by the route to AI that
+ * the request names, the own key's by `own_key_provider` or platform AI's without it, so that it
+ * gives nothing that `BeginAttempt` by the same route would refuse; a profile not of the category
+ * `adult` that names a provider gets `CAUSE_KEY_NOT_FOR_PROFILE`.
  *
  * @generated from service novatrail.api.v1.LearningService
  */
@@ -912,9 +1007,11 @@ export declare const LearningService: GenService<{
   /**
    * The engine's choice of what comes next, when the learner asks for it. With a module, Solve on
    * the tile of its tasks: a task of that module alone, on its task skill when it has one, and no
-   * lesson; a choice made so keeps the module, and every choice after it that an answer gives —
-   * the end of an attempt of the task — keeps it too. Without one, the choice is among all the
-   * modules connected and gives a lesson or a task. It closes the open attempt of a task of a
+   * lesson; a choice made so keeps the module, and every choice after it that an answer gives — the
+   * end of an attempt of the task — keeps it too. Without one — Next on the cognitive map —, the
+   * choice is among all the modules connected and gives a lesson or a task, by the goal for the
+   * tutor of the profile as it is then, `Profile.goal`, unless a skill is named; a choice toward
+   * the goal names its item, `EngineChoice.goal_item`. It closes the open attempt of a task of a
    * module `CLOSE_REASON_LEFT`, and `app` warns beforehand that the attempt cannot be gone back to.
    * The choice gives a lesson or a task, or nothing, with the outcome that says why, by the route
    * the request names; with a module, a task skill on which its pool holds no task gives nothing,
@@ -930,6 +1027,32 @@ export declare const LearningService: GenService<{
     methodKind: "unary";
     input: typeof ChooseNextRequestSchema;
     output: typeof ChooseNextResponseSchema;
+  },
+  /**
+   * The preview of the goal for the tutor, "The tutor will start with", on Next of the cognitive
+   * map and in the goal sheet: the first five skills toward the goal, each once, with its module
+   * and the goal's item it leads to, in the order the engine's choice across the modules would take
+   * them — for the goal the profile has, or for a draft of the sheet not saved. The engine computes
+   * it by its rule of the goal, from the learner model and the skill graphs of the modules
+   * connected at the time of the request. Consolidation, repetition and probes come in their own
+   * time and are not in it, nor is a skill with no tasks, as `ProgressService.GetSkillMap` counts
+   * it; it judges no route to AI and no quota, so Start, `ChooseNext`, may give another skill. It
+   * writes nothing: no choice is made, the open attempt stays open, and nothing goes to the
+   * evidence log. A learning action, Next, needs the right `can_learn`, and an action of an adult,
+   * the goal sheet, `can_view`; either may name a draft, and `ACTION_UNSPECIFIED` gets
+   * `invalid_argument`. A draft of more than three items, with an item twice, or with an item of
+   * neither an area nor a skill gets `invalid_argument`; an item of it that leads to no skill — an
+   * area the module format does not list, or a skill of a module not connected, with no current
+   * version or solved on the sheet, or that its graph does not have — gives none, and a skill its
+   * current version retired leads to the skills that replaced it, as in a saved goal. It repeats by
+   * the state of the profile.
+   *
+   * @generated from rpc novatrail.api.v1.LearningService.PreviewGoal
+   */
+  previewGoal: {
+    methodKind: "unary";
+    input: typeof PreviewGoalRequestSchema;
+    output: typeof PreviewGoalResponseSchema;
   },
   /**
    * Begins an attempt: by an engine's choice of a task, on a task segment of a lesson run, or the

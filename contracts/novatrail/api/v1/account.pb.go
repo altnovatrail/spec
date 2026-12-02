@@ -8,7 +8,8 @@
 // its profiles, by which `app` erases on the device what was deleted elsewhere; the profile of the
 // account's owner and a child's profile, which a consent comes before; how a consent is given,
 // confirmed by a parent's signed form, withdrawn and taken back, and the age given again; the PIN
-// of the section for adults; the voicing and the hint mode a learner sets; the storage of works;
+// of the section for adults; the voicing and the hint mode a learner sets; the goal for the tutor
+// an adult sets; the storage of works;
 // the own key checked when it is connected; the share of the quota of platform AI; deletion and
 // export. What each message means, and what `app` does on each refusal, are the rules of
 // contracts/README.md for the contract between `app` and `api`.
@@ -806,7 +807,10 @@ type Profile struct {
 	WorkStorage bool `protobuf:"varint,16,opt,name=work_storage,json=workStorage,proto3" json:"work_storage,omitempty"`
 	// The hint mode: whether a task from paper gets the wavy line with the words of a rung. It goes
 	// to no AI.
-	HintMode      HintMode `protobuf:"varint,17,opt,name=hint_mode,json=hintMode,proto3,enum=novatrail.api.v1.HintMode" json:"hint_mode,omitempty"`
+	HintMode HintMode `protobuf:"varint,17,opt,name=hint_mode,json=hintMode,proto3,enum=novatrail.api.v1.HintMode" json:"hint_mode,omitempty"`
+	// The goal for the tutor, as an adult set it by `SetGoal`: absent, or with no items, while the
+	// profile has none and the tutor leads the modules evenly. The learner sees it, a child too.
+	Goal          *Goal `protobuf:"bytes,18,opt,name=goal,proto3" json:"goal,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -958,6 +962,13 @@ func (x *Profile) GetHintMode() HintMode {
 		return x.HintMode
 	}
 	return HintMode_HINT_MODE_UNSPECIFIED
+}
+
+func (x *Profile) GetGoal() *Goal {
+	if x != nil {
+		return x.Goal
+	}
+	return nil
 }
 
 // The consent of a profile.
@@ -2957,6 +2968,107 @@ func (x *SetHintModeResponse) GetProfile() *Profile {
 	return nil
 }
 
+// The goal for the tutor set from the cognitive map.
+type SetGoalRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The profile.
+	ProfileId string `protobuf:"bytes,1,opt,name=profile_id,json=profileId,proto3" json:"profile_id,omitempty"`
+	// The whole goal, its items in order of importance: absent, or with no items, removes it.
+	Goal          *Goal `protobuf:"bytes,2,opt,name=goal,proto3" json:"goal,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetGoalRequest) Reset() {
+	*x = SetGoalRequest{}
+	mi := &file_novatrail_api_v1_account_proto_msgTypes[42]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetGoalRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetGoalRequest) ProtoMessage() {}
+
+func (x *SetGoalRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_novatrail_api_v1_account_proto_msgTypes[42]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetGoalRequest.ProtoReflect.Descriptor instead.
+func (*SetGoalRequest) Descriptor() ([]byte, []int) {
+	return file_novatrail_api_v1_account_proto_rawDescGZIP(), []int{42}
+}
+
+func (x *SetGoalRequest) GetProfileId() string {
+	if x != nil {
+		return x.ProfileId
+	}
+	return ""
+}
+
+func (x *SetGoalRequest) GetGoal() *Goal {
+	if x != nil {
+		return x.Goal
+	}
+	return nil
+}
+
+// The profile with its goal for the tutor.
+type SetGoalResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The profile.
+	Profile       *Profile `protobuf:"bytes,1,opt,name=profile,proto3" json:"profile,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetGoalResponse) Reset() {
+	*x = SetGoalResponse{}
+	mi := &file_novatrail_api_v1_account_proto_msgTypes[43]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetGoalResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetGoalResponse) ProtoMessage() {}
+
+func (x *SetGoalResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_novatrail_api_v1_account_proto_msgTypes[43]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetGoalResponse.ProtoReflect.Descriptor instead.
+func (*SetGoalResponse) Descriptor() ([]byte, []int) {
+	return file_novatrail_api_v1_account_proto_rawDescGZIP(), []int{43}
+}
+
+func (x *SetGoalResponse) GetProfile() *Profile {
+	if x != nil {
+		return x.Profile
+	}
+	return nil
+}
+
 // The storage of works switched on or off.
 type SetWorkStorageRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -2976,7 +3088,7 @@ type SetWorkStorageRequest struct {
 
 func (x *SetWorkStorageRequest) Reset() {
 	*x = SetWorkStorageRequest{}
-	mi := &file_novatrail_api_v1_account_proto_msgTypes[42]
+	mi := &file_novatrail_api_v1_account_proto_msgTypes[44]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2988,7 +3100,7 @@ func (x *SetWorkStorageRequest) String() string {
 func (*SetWorkStorageRequest) ProtoMessage() {}
 
 func (x *SetWorkStorageRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_novatrail_api_v1_account_proto_msgTypes[42]
+	mi := &file_novatrail_api_v1_account_proto_msgTypes[44]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3001,7 +3113,7 @@ func (x *SetWorkStorageRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetWorkStorageRequest.ProtoReflect.Descriptor instead.
 func (*SetWorkStorageRequest) Descriptor() ([]byte, []int) {
-	return file_novatrail_api_v1_account_proto_rawDescGZIP(), []int{42}
+	return file_novatrail_api_v1_account_proto_rawDescGZIP(), []int{44}
 }
 
 func (x *SetWorkStorageRequest) GetProfileId() string {
@@ -3043,7 +3155,7 @@ type SetWorkStorageResponse struct {
 
 func (x *SetWorkStorageResponse) Reset() {
 	*x = SetWorkStorageResponse{}
-	mi := &file_novatrail_api_v1_account_proto_msgTypes[43]
+	mi := &file_novatrail_api_v1_account_proto_msgTypes[45]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3055,7 +3167,7 @@ func (x *SetWorkStorageResponse) String() string {
 func (*SetWorkStorageResponse) ProtoMessage() {}
 
 func (x *SetWorkStorageResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_novatrail_api_v1_account_proto_msgTypes[43]
+	mi := &file_novatrail_api_v1_account_proto_msgTypes[45]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3068,7 +3180,7 @@ func (x *SetWorkStorageResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetWorkStorageResponse.ProtoReflect.Descriptor instead.
 func (*SetWorkStorageResponse) Descriptor() ([]byte, []int) {
-	return file_novatrail_api_v1_account_proto_rawDescGZIP(), []int{43}
+	return file_novatrail_api_v1_account_proto_rawDescGZIP(), []int{45}
 }
 
 func (x *SetWorkStorageResponse) GetProfile() *Profile {
@@ -3089,7 +3201,7 @@ type DeleteProfileRequest struct {
 
 func (x *DeleteProfileRequest) Reset() {
 	*x = DeleteProfileRequest{}
-	mi := &file_novatrail_api_v1_account_proto_msgTypes[44]
+	mi := &file_novatrail_api_v1_account_proto_msgTypes[46]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3101,7 +3213,7 @@ func (x *DeleteProfileRequest) String() string {
 func (*DeleteProfileRequest) ProtoMessage() {}
 
 func (x *DeleteProfileRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_novatrail_api_v1_account_proto_msgTypes[44]
+	mi := &file_novatrail_api_v1_account_proto_msgTypes[46]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3114,7 +3226,7 @@ func (x *DeleteProfileRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteProfileRequest.ProtoReflect.Descriptor instead.
 func (*DeleteProfileRequest) Descriptor() ([]byte, []int) {
-	return file_novatrail_api_v1_account_proto_rawDescGZIP(), []int{44}
+	return file_novatrail_api_v1_account_proto_rawDescGZIP(), []int{46}
 }
 
 func (x *DeleteProfileRequest) GetProfileId() string {
@@ -3133,7 +3245,7 @@ type DeleteProfileResponse struct {
 
 func (x *DeleteProfileResponse) Reset() {
 	*x = DeleteProfileResponse{}
-	mi := &file_novatrail_api_v1_account_proto_msgTypes[45]
+	mi := &file_novatrail_api_v1_account_proto_msgTypes[47]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3145,7 +3257,7 @@ func (x *DeleteProfileResponse) String() string {
 func (*DeleteProfileResponse) ProtoMessage() {}
 
 func (x *DeleteProfileResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_novatrail_api_v1_account_proto_msgTypes[45]
+	mi := &file_novatrail_api_v1_account_proto_msgTypes[47]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3158,7 +3270,7 @@ func (x *DeleteProfileResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteProfileResponse.ProtoReflect.Descriptor instead.
 func (*DeleteProfileResponse) Descriptor() ([]byte, []int) {
-	return file_novatrail_api_v1_account_proto_rawDescGZIP(), []int{45}
+	return file_novatrail_api_v1_account_proto_rawDescGZIP(), []int{47}
 }
 
 // The deletion of the account: the account is the token's.
@@ -3170,7 +3282,7 @@ type DeleteAccountRequest struct {
 
 func (x *DeleteAccountRequest) Reset() {
 	*x = DeleteAccountRequest{}
-	mi := &file_novatrail_api_v1_account_proto_msgTypes[46]
+	mi := &file_novatrail_api_v1_account_proto_msgTypes[48]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3182,7 +3294,7 @@ func (x *DeleteAccountRequest) String() string {
 func (*DeleteAccountRequest) ProtoMessage() {}
 
 func (x *DeleteAccountRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_novatrail_api_v1_account_proto_msgTypes[46]
+	mi := &file_novatrail_api_v1_account_proto_msgTypes[48]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3195,7 +3307,7 @@ func (x *DeleteAccountRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteAccountRequest.ProtoReflect.Descriptor instead.
 func (*DeleteAccountRequest) Descriptor() ([]byte, []int) {
-	return file_novatrail_api_v1_account_proto_rawDescGZIP(), []int{46}
+	return file_novatrail_api_v1_account_proto_rawDescGZIP(), []int{48}
 }
 
 // "Deleted": the account is gone, and what its deletion has still to do `api` finishes itself.
@@ -3207,7 +3319,7 @@ type DeleteAccountResponse struct {
 
 func (x *DeleteAccountResponse) Reset() {
 	*x = DeleteAccountResponse{}
-	mi := &file_novatrail_api_v1_account_proto_msgTypes[47]
+	mi := &file_novatrail_api_v1_account_proto_msgTypes[49]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3219,7 +3331,7 @@ func (x *DeleteAccountResponse) String() string {
 func (*DeleteAccountResponse) ProtoMessage() {}
 
 func (x *DeleteAccountResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_novatrail_api_v1_account_proto_msgTypes[47]
+	mi := &file_novatrail_api_v1_account_proto_msgTypes[49]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3232,7 +3344,7 @@ func (x *DeleteAccountResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteAccountResponse.ProtoReflect.Descriptor instead.
 func (*DeleteAccountResponse) Descriptor() ([]byte, []int) {
-	return file_novatrail_api_v1_account_proto_rawDescGZIP(), []int{47}
+	return file_novatrail_api_v1_account_proto_rawDescGZIP(), []int{49}
 }
 
 // A request for a profile's part of the export.
@@ -3250,7 +3362,7 @@ type ExportProfileRequest struct {
 
 func (x *ExportProfileRequest) Reset() {
 	*x = ExportProfileRequest{}
-	mi := &file_novatrail_api_v1_account_proto_msgTypes[48]
+	mi := &file_novatrail_api_v1_account_proto_msgTypes[50]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3262,7 +3374,7 @@ func (x *ExportProfileRequest) String() string {
 func (*ExportProfileRequest) ProtoMessage() {}
 
 func (x *ExportProfileRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_novatrail_api_v1_account_proto_msgTypes[48]
+	mi := &file_novatrail_api_v1_account_proto_msgTypes[50]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3275,7 +3387,7 @@ func (x *ExportProfileRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ExportProfileRequest.ProtoReflect.Descriptor instead.
 func (*ExportProfileRequest) Descriptor() ([]byte, []int) {
-	return file_novatrail_api_v1_account_proto_rawDescGZIP(), []int{48}
+	return file_novatrail_api_v1_account_proto_rawDescGZIP(), []int{50}
 }
 
 func (x *ExportProfileRequest) GetProfileId() string {
@@ -3307,7 +3419,7 @@ type ExportProfileResponse struct {
 
 func (x *ExportProfileResponse) Reset() {
 	*x = ExportProfileResponse{}
-	mi := &file_novatrail_api_v1_account_proto_msgTypes[49]
+	mi := &file_novatrail_api_v1_account_proto_msgTypes[51]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3319,7 +3431,7 @@ func (x *ExportProfileResponse) String() string {
 func (*ExportProfileResponse) ProtoMessage() {}
 
 func (x *ExportProfileResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_novatrail_api_v1_account_proto_msgTypes[49]
+	mi := &file_novatrail_api_v1_account_proto_msgTypes[51]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3332,7 +3444,7 @@ func (x *ExportProfileResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ExportProfileResponse.ProtoReflect.Descriptor instead.
 func (*ExportProfileResponse) Descriptor() ([]byte, []int) {
-	return file_novatrail_api_v1_account_proto_rawDescGZIP(), []int{49}
+	return file_novatrail_api_v1_account_proto_rawDescGZIP(), []int{51}
 }
 
 func (x *ExportProfileResponse) GetPart() []byte {
@@ -3358,7 +3470,7 @@ type ExportAccountRequest struct {
 
 func (x *ExportAccountRequest) Reset() {
 	*x = ExportAccountRequest{}
-	mi := &file_novatrail_api_v1_account_proto_msgTypes[50]
+	mi := &file_novatrail_api_v1_account_proto_msgTypes[52]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3370,7 +3482,7 @@ func (x *ExportAccountRequest) String() string {
 func (*ExportAccountRequest) ProtoMessage() {}
 
 func (x *ExportAccountRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_novatrail_api_v1_account_proto_msgTypes[50]
+	mi := &file_novatrail_api_v1_account_proto_msgTypes[52]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3383,7 +3495,7 @@ func (x *ExportAccountRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ExportAccountRequest.ProtoReflect.Descriptor instead.
 func (*ExportAccountRequest) Descriptor() ([]byte, []int) {
-	return file_novatrail_api_v1_account_proto_rawDescGZIP(), []int{50}
+	return file_novatrail_api_v1_account_proto_rawDescGZIP(), []int{52}
 }
 
 // The part of the account's export that `api` holds.
@@ -3401,7 +3513,7 @@ type ExportAccountResponse struct {
 
 func (x *ExportAccountResponse) Reset() {
 	*x = ExportAccountResponse{}
-	mi := &file_novatrail_api_v1_account_proto_msgTypes[51]
+	mi := &file_novatrail_api_v1_account_proto_msgTypes[53]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3413,7 +3525,7 @@ func (x *ExportAccountResponse) String() string {
 func (*ExportAccountResponse) ProtoMessage() {}
 
 func (x *ExportAccountResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_novatrail_api_v1_account_proto_msgTypes[51]
+	mi := &file_novatrail_api_v1_account_proto_msgTypes[53]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3426,7 +3538,7 @@ func (x *ExportAccountResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ExportAccountResponse.ProtoReflect.Descriptor instead.
 func (*ExportAccountResponse) Descriptor() ([]byte, []int) {
-	return file_novatrail_api_v1_account_proto_rawDescGZIP(), []int{51}
+	return file_novatrail_api_v1_account_proto_rawDescGZIP(), []int{53}
 }
 
 func (x *ExportAccountResponse) GetPart() []byte {
@@ -3456,7 +3568,7 @@ type CheckOwnKeyRequest struct {
 
 func (x *CheckOwnKeyRequest) Reset() {
 	*x = CheckOwnKeyRequest{}
-	mi := &file_novatrail_api_v1_account_proto_msgTypes[52]
+	mi := &file_novatrail_api_v1_account_proto_msgTypes[54]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3468,7 +3580,7 @@ func (x *CheckOwnKeyRequest) String() string {
 func (*CheckOwnKeyRequest) ProtoMessage() {}
 
 func (x *CheckOwnKeyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_novatrail_api_v1_account_proto_msgTypes[52]
+	mi := &file_novatrail_api_v1_account_proto_msgTypes[54]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3481,7 +3593,7 @@ func (x *CheckOwnKeyRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CheckOwnKeyRequest.ProtoReflect.Descriptor instead.
 func (*CheckOwnKeyRequest) Descriptor() ([]byte, []int) {
-	return file_novatrail_api_v1_account_proto_rawDescGZIP(), []int{52}
+	return file_novatrail_api_v1_account_proto_rawDescGZIP(), []int{54}
 }
 
 func (x *CheckOwnKeyRequest) GetProfileId() string {
@@ -3512,7 +3624,7 @@ type CheckOwnKeyResponse struct {
 
 func (x *CheckOwnKeyResponse) Reset() {
 	*x = CheckOwnKeyResponse{}
-	mi := &file_novatrail_api_v1_account_proto_msgTypes[53]
+	mi := &file_novatrail_api_v1_account_proto_msgTypes[55]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3524,7 +3636,7 @@ func (x *CheckOwnKeyResponse) String() string {
 func (*CheckOwnKeyResponse) ProtoMessage() {}
 
 func (x *CheckOwnKeyResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_novatrail_api_v1_account_proto_msgTypes[53]
+	mi := &file_novatrail_api_v1_account_proto_msgTypes[55]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3537,7 +3649,7 @@ func (x *CheckOwnKeyResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CheckOwnKeyResponse.ProtoReflect.Descriptor instead.
 func (*CheckOwnKeyResponse) Descriptor() ([]byte, []int) {
-	return file_novatrail_api_v1_account_proto_rawDescGZIP(), []int{53}
+	return file_novatrail_api_v1_account_proto_rawDescGZIP(), []int{55}
 }
 
 func (x *CheckOwnKeyResponse) GetCheck() OwnKeyCheck {
@@ -3565,7 +3677,7 @@ type ListOwnKeyProvidersRequest struct {
 
 func (x *ListOwnKeyProvidersRequest) Reset() {
 	*x = ListOwnKeyProvidersRequest{}
-	mi := &file_novatrail_api_v1_account_proto_msgTypes[54]
+	mi := &file_novatrail_api_v1_account_proto_msgTypes[56]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3577,7 +3689,7 @@ func (x *ListOwnKeyProvidersRequest) String() string {
 func (*ListOwnKeyProvidersRequest) ProtoMessage() {}
 
 func (x *ListOwnKeyProvidersRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_novatrail_api_v1_account_proto_msgTypes[54]
+	mi := &file_novatrail_api_v1_account_proto_msgTypes[56]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3590,7 +3702,7 @@ func (x *ListOwnKeyProvidersRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListOwnKeyProvidersRequest.ProtoReflect.Descriptor instead.
 func (*ListOwnKeyProvidersRequest) Descriptor() ([]byte, []int) {
-	return file_novatrail_api_v1_account_proto_rawDescGZIP(), []int{54}
+	return file_novatrail_api_v1_account_proto_rawDescGZIP(), []int{56}
 }
 
 func (x *ListOwnKeyProvidersRequest) GetProfileId() string {
@@ -3612,7 +3724,7 @@ type ListOwnKeyProvidersResponse struct {
 
 func (x *ListOwnKeyProvidersResponse) Reset() {
 	*x = ListOwnKeyProvidersResponse{}
-	mi := &file_novatrail_api_v1_account_proto_msgTypes[55]
+	mi := &file_novatrail_api_v1_account_proto_msgTypes[57]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3624,7 +3736,7 @@ func (x *ListOwnKeyProvidersResponse) String() string {
 func (*ListOwnKeyProvidersResponse) ProtoMessage() {}
 
 func (x *ListOwnKeyProvidersResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_novatrail_api_v1_account_proto_msgTypes[55]
+	mi := &file_novatrail_api_v1_account_proto_msgTypes[57]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3637,7 +3749,7 @@ func (x *ListOwnKeyProvidersResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListOwnKeyProvidersResponse.ProtoReflect.Descriptor instead.
 func (*ListOwnKeyProvidersResponse) Descriptor() ([]byte, []int) {
-	return file_novatrail_api_v1_account_proto_rawDescGZIP(), []int{55}
+	return file_novatrail_api_v1_account_proto_rawDescGZIP(), []int{57}
 }
 
 func (x *ListOwnKeyProvidersResponse) GetProviders() []*OwnKeyProvider {
@@ -3660,7 +3772,7 @@ type OwnKeyProvider struct {
 
 func (x *OwnKeyProvider) Reset() {
 	*x = OwnKeyProvider{}
-	mi := &file_novatrail_api_v1_account_proto_msgTypes[56]
+	mi := &file_novatrail_api_v1_account_proto_msgTypes[58]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3672,7 +3784,7 @@ func (x *OwnKeyProvider) String() string {
 func (*OwnKeyProvider) ProtoMessage() {}
 
 func (x *OwnKeyProvider) ProtoReflect() protoreflect.Message {
-	mi := &file_novatrail_api_v1_account_proto_msgTypes[56]
+	mi := &file_novatrail_api_v1_account_proto_msgTypes[58]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3685,7 +3797,7 @@ func (x *OwnKeyProvider) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use OwnKeyProvider.ProtoReflect.Descriptor instead.
 func (*OwnKeyProvider) Descriptor() ([]byte, []int) {
-	return file_novatrail_api_v1_account_proto_rawDescGZIP(), []int{56}
+	return file_novatrail_api_v1_account_proto_rawDescGZIP(), []int{58}
 }
 
 func (x *OwnKeyProvider) GetProvider() string {
@@ -3716,7 +3828,7 @@ type GetQuotaRequest struct {
 
 func (x *GetQuotaRequest) Reset() {
 	*x = GetQuotaRequest{}
-	mi := &file_novatrail_api_v1_account_proto_msgTypes[57]
+	mi := &file_novatrail_api_v1_account_proto_msgTypes[59]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3728,7 +3840,7 @@ func (x *GetQuotaRequest) String() string {
 func (*GetQuotaRequest) ProtoMessage() {}
 
 func (x *GetQuotaRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_novatrail_api_v1_account_proto_msgTypes[57]
+	mi := &file_novatrail_api_v1_account_proto_msgTypes[59]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3741,7 +3853,7 @@ func (x *GetQuotaRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetQuotaRequest.ProtoReflect.Descriptor instead.
 func (*GetQuotaRequest) Descriptor() ([]byte, []int) {
-	return file_novatrail_api_v1_account_proto_rawDescGZIP(), []int{57}
+	return file_novatrail_api_v1_account_proto_rawDescGZIP(), []int{59}
 }
 
 func (x *GetQuotaRequest) GetProfileId() string {
@@ -3769,7 +3881,7 @@ type GetQuotaResponse struct {
 
 func (x *GetQuotaResponse) Reset() {
 	*x = GetQuotaResponse{}
-	mi := &file_novatrail_api_v1_account_proto_msgTypes[58]
+	mi := &file_novatrail_api_v1_account_proto_msgTypes[60]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3781,7 +3893,7 @@ func (x *GetQuotaResponse) String() string {
 func (*GetQuotaResponse) ProtoMessage() {}
 
 func (x *GetQuotaResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_novatrail_api_v1_account_proto_msgTypes[58]
+	mi := &file_novatrail_api_v1_account_proto_msgTypes[60]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3794,7 +3906,7 @@ func (x *GetQuotaResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetQuotaResponse.ProtoReflect.Descriptor instead.
 func (*GetQuotaResponse) Descriptor() ([]byte, []int) {
-	return file_novatrail_api_v1_account_proto_rawDescGZIP(), []int{58}
+	return file_novatrail_api_v1_account_proto_rawDescGZIP(), []int{60}
 }
 
 func (x *GetQuotaResponse) GetShare() *QuotaShare {
@@ -3833,7 +3945,7 @@ type QuotaShare struct {
 
 func (x *QuotaShare) Reset() {
 	*x = QuotaShare{}
-	mi := &file_novatrail_api_v1_account_proto_msgTypes[59]
+	mi := &file_novatrail_api_v1_account_proto_msgTypes[61]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3845,7 +3957,7 @@ func (x *QuotaShare) String() string {
 func (*QuotaShare) ProtoMessage() {}
 
 func (x *QuotaShare) ProtoReflect() protoreflect.Message {
-	mi := &file_novatrail_api_v1_account_proto_msgTypes[59]
+	mi := &file_novatrail_api_v1_account_proto_msgTypes[61]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3858,7 +3970,7 @@ func (x *QuotaShare) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use QuotaShare.ProtoReflect.Descriptor instead.
 func (*QuotaShare) Descriptor() ([]byte, []int) {
-	return file_novatrail_api_v1_account_proto_rawDescGZIP(), []int{59}
+	return file_novatrail_api_v1_account_proto_rawDescGZIP(), []int{61}
 }
 
 func (x *QuotaShare) GetProfilePercent() int32 {
@@ -3909,7 +4021,7 @@ const file_novatrail_api_v1_account_proto_rawDesc = "" +
 	"account_id\x18\x01 \x01(\tR\taccountId\x12\x17\n" +
 	"\apin_set\x18\x02 \x01(\bR\x06pinSet\x125\n" +
 	"\bprofiles\x18\x03 \x03(\v2\x19.novatrail.api.v1.ProfileR\bprofiles\x12E\n" +
-	"\x0echild_consents\x18\x04 \x03(\v2\x1e.novatrail.api.v1.ChildConsentR\rchildConsents\"\xa9\x06\n" +
+	"\x0echild_consents\x18\x04 \x03(\v2\x1e.novatrail.api.v1.ChildConsentR\rchildConsents\"\xd5\x06\n" +
 	"\aProfile\x12\x1d\n" +
 	"\n" +
 	"profile_id\x18\x01 \x01(\tR\tprofileId\x12\x14\n" +
@@ -3929,7 +4041,8 @@ const file_novatrail_api_v1_account_proto_rawDesc = "" +
 	"\aconsent\x18\x0e \x01(\v2 .novatrail.api.v1.ProfileConsentR\aconsent\x12\"\n" +
 	"\rage_check_due\x18\x0f \x01(\bR\vageCheckDue\x12!\n" +
 	"\fwork_storage\x18\x10 \x01(\bR\vworkStorage\x127\n" +
-	"\thint_mode\x18\x11 \x01(\x0e2\x1a.novatrail.api.v1.HintModeR\bhintModeB\x15\n" +
+	"\thint_mode\x18\x11 \x01(\x0e2\x1a.novatrail.api.v1.HintModeR\bhintMode\x12*\n" +
+	"\x04goal\x18\x12 \x01(\v2\x16.novatrail.api.v1.GoalR\x04goalB\x15\n" +
 	"\x13_interface_languageB\b\n" +
 	"\x06_grade\"\xb3\x01\n" +
 	"\x0eProfileConsent\x124\n" +
@@ -4061,6 +4174,12 @@ const file_novatrail_api_v1_account_proto_rawDesc = "" +
 	"profile_id\x18\x01 \x01(\tR\tprofileId\x127\n" +
 	"\thint_mode\x18\x02 \x01(\x0e2\x1a.novatrail.api.v1.HintModeR\bhintMode\"J\n" +
 	"\x13SetHintModeResponse\x123\n" +
+	"\aprofile\x18\x01 \x01(\v2\x19.novatrail.api.v1.ProfileR\aprofile\"[\n" +
+	"\x0eSetGoalRequest\x12\x1d\n" +
+	"\n" +
+	"profile_id\x18\x01 \x01(\tR\tprofileId\x12*\n" +
+	"\x04goal\x18\x02 \x01(\v2\x16.novatrail.api.v1.GoalR\x04goal\"F\n" +
+	"\x0fSetGoalResponse\x123\n" +
 	"\aprofile\x18\x01 \x01(\v2\x19.novatrail.api.v1.ProfileR\aprofile\"\xb6\x01\n" +
 	"\x15SetWorkStorageRequest\x12\x1d\n" +
 	"\n" +
@@ -4154,7 +4273,7 @@ const file_novatrail_api_v1_account_proto_rawDesc = "" +
 	"\x16OWN_KEY_CHECK_ACCEPTED\x10\x01\x12\x19\n" +
 	"\x15OWN_KEY_CHECK_INVALID\x10\x02\x12\x1f\n" +
 	"\x1bOWN_KEY_CHECK_NO_PERMISSION\x10\x03\x12!\n" +
-	"\x1dOWN_KEY_CHECK_PROVIDER_CLOSED\x10\x042\x9c\x13\n" +
+	"\x1dOWN_KEY_CHECK_PROVIDER_CLOSED\x10\x042\xec\x13\n" +
 	"\x0eAccountService\x12W\n" +
 	"\n" +
 	"GetAccount\x12#.novatrail.api.v1.GetAccountRequest\x1a$.novatrail.api.v1.GetAccountResponse\x12`\n" +
@@ -4175,7 +4294,8 @@ const file_novatrail_api_v1_account_proto_rawDesc = "" +
 	"\rUpdateProfile\x12&.novatrail.api.v1.UpdateProfileRequest\x1a'.novatrail.api.v1.UpdateProfileResponse\x12W\n" +
 	"\n" +
 	"SetVoicing\x12#.novatrail.api.v1.SetVoicingRequest\x1a$.novatrail.api.v1.SetVoicingResponse\x12Z\n" +
-	"\vSetHintMode\x12$.novatrail.api.v1.SetHintModeRequest\x1a%.novatrail.api.v1.SetHintModeResponse\x12c\n" +
+	"\vSetHintMode\x12$.novatrail.api.v1.SetHintModeRequest\x1a%.novatrail.api.v1.SetHintModeResponse\x12N\n" +
+	"\aSetGoal\x12 .novatrail.api.v1.SetGoalRequest\x1a!.novatrail.api.v1.SetGoalResponse\x12c\n" +
 	"\x0eSetWorkStorage\x12'.novatrail.api.v1.SetWorkStorageRequest\x1a(.novatrail.api.v1.SetWorkStorageResponse\x12`\n" +
 	"\rDeleteProfile\x12&.novatrail.api.v1.DeleteProfileRequest\x1a'.novatrail.api.v1.DeleteProfileResponse\x12`\n" +
 	"\rDeleteAccount\x12&.novatrail.api.v1.DeleteAccountRequest\x1a'.novatrail.api.v1.DeleteAccountResponse\x12`\n" +
@@ -4199,7 +4319,7 @@ func file_novatrail_api_v1_account_proto_rawDescGZIP() []byte {
 }
 
 var file_novatrail_api_v1_account_proto_enumTypes = make([]protoimpl.EnumInfo, 8)
-var file_novatrail_api_v1_account_proto_msgTypes = make([]protoimpl.MessageInfo, 60)
+var file_novatrail_api_v1_account_proto_msgTypes = make([]protoimpl.MessageInfo, 62)
 var file_novatrail_api_v1_account_proto_goTypes = []any{
 	(ConsentGiver)(0),                   // 0: novatrail.api.v1.ConsentGiver
 	(ConsentNeed)(0),                    // 1: novatrail.api.v1.ConsentNeed
@@ -4251,141 +4371,149 @@ var file_novatrail_api_v1_account_proto_goTypes = []any{
 	(*SetVoicingResponse)(nil),          // 47: novatrail.api.v1.SetVoicingResponse
 	(*SetHintModeRequest)(nil),          // 48: novatrail.api.v1.SetHintModeRequest
 	(*SetHintModeResponse)(nil),         // 49: novatrail.api.v1.SetHintModeResponse
-	(*SetWorkStorageRequest)(nil),       // 50: novatrail.api.v1.SetWorkStorageRequest
-	(*SetWorkStorageResponse)(nil),      // 51: novatrail.api.v1.SetWorkStorageResponse
-	(*DeleteProfileRequest)(nil),        // 52: novatrail.api.v1.DeleteProfileRequest
-	(*DeleteProfileResponse)(nil),       // 53: novatrail.api.v1.DeleteProfileResponse
-	(*DeleteAccountRequest)(nil),        // 54: novatrail.api.v1.DeleteAccountRequest
-	(*DeleteAccountResponse)(nil),       // 55: novatrail.api.v1.DeleteAccountResponse
-	(*ExportProfileRequest)(nil),        // 56: novatrail.api.v1.ExportProfileRequest
-	(*ExportProfileResponse)(nil),       // 57: novatrail.api.v1.ExportProfileResponse
-	(*ExportAccountRequest)(nil),        // 58: novatrail.api.v1.ExportAccountRequest
-	(*ExportAccountResponse)(nil),       // 59: novatrail.api.v1.ExportAccountResponse
-	(*CheckOwnKeyRequest)(nil),          // 60: novatrail.api.v1.CheckOwnKeyRequest
-	(*CheckOwnKeyResponse)(nil),         // 61: novatrail.api.v1.CheckOwnKeyResponse
-	(*ListOwnKeyProvidersRequest)(nil),  // 62: novatrail.api.v1.ListOwnKeyProvidersRequest
-	(*ListOwnKeyProvidersResponse)(nil), // 63: novatrail.api.v1.ListOwnKeyProvidersResponse
-	(*OwnKeyProvider)(nil),              // 64: novatrail.api.v1.OwnKeyProvider
-	(*GetQuotaRequest)(nil),             // 65: novatrail.api.v1.GetQuotaRequest
-	(*GetQuotaResponse)(nil),            // 66: novatrail.api.v1.GetQuotaResponse
-	(*QuotaShare)(nil),                  // 67: novatrail.api.v1.QuotaShare
-	(*LegalTextRef)(nil),                // 68: novatrail.api.v1.LegalTextRef
-	(*OpenAttemptRef)(nil),              // 69: novatrail.api.v1.OpenAttemptRef
-	(*LessonRunRef)(nil),                // 70: novatrail.api.v1.LessonRunRef
-	(*timestamppb.Timestamp)(nil),       // 71: google.protobuf.Timestamp
-	(Action)(0),                         // 72: novatrail.api.v1.Action
-	(*OwnKey)(nil),                      // 73: novatrail.api.v1.OwnKey
-	(*Outcome)(nil),                     // 74: novatrail.api.v1.Outcome
+	(*SetGoalRequest)(nil),              // 50: novatrail.api.v1.SetGoalRequest
+	(*SetGoalResponse)(nil),             // 51: novatrail.api.v1.SetGoalResponse
+	(*SetWorkStorageRequest)(nil),       // 52: novatrail.api.v1.SetWorkStorageRequest
+	(*SetWorkStorageResponse)(nil),      // 53: novatrail.api.v1.SetWorkStorageResponse
+	(*DeleteProfileRequest)(nil),        // 54: novatrail.api.v1.DeleteProfileRequest
+	(*DeleteProfileResponse)(nil),       // 55: novatrail.api.v1.DeleteProfileResponse
+	(*DeleteAccountRequest)(nil),        // 56: novatrail.api.v1.DeleteAccountRequest
+	(*DeleteAccountResponse)(nil),       // 57: novatrail.api.v1.DeleteAccountResponse
+	(*ExportProfileRequest)(nil),        // 58: novatrail.api.v1.ExportProfileRequest
+	(*ExportProfileResponse)(nil),       // 59: novatrail.api.v1.ExportProfileResponse
+	(*ExportAccountRequest)(nil),        // 60: novatrail.api.v1.ExportAccountRequest
+	(*ExportAccountResponse)(nil),       // 61: novatrail.api.v1.ExportAccountResponse
+	(*CheckOwnKeyRequest)(nil),          // 62: novatrail.api.v1.CheckOwnKeyRequest
+	(*CheckOwnKeyResponse)(nil),         // 63: novatrail.api.v1.CheckOwnKeyResponse
+	(*ListOwnKeyProvidersRequest)(nil),  // 64: novatrail.api.v1.ListOwnKeyProvidersRequest
+	(*ListOwnKeyProvidersResponse)(nil), // 65: novatrail.api.v1.ListOwnKeyProvidersResponse
+	(*OwnKeyProvider)(nil),              // 66: novatrail.api.v1.OwnKeyProvider
+	(*GetQuotaRequest)(nil),             // 67: novatrail.api.v1.GetQuotaRequest
+	(*GetQuotaResponse)(nil),            // 68: novatrail.api.v1.GetQuotaResponse
+	(*QuotaShare)(nil),                  // 69: novatrail.api.v1.QuotaShare
+	(*LegalTextRef)(nil),                // 70: novatrail.api.v1.LegalTextRef
+	(*OpenAttemptRef)(nil),              // 71: novatrail.api.v1.OpenAttemptRef
+	(*LessonRunRef)(nil),                // 72: novatrail.api.v1.LessonRunRef
+	(*Goal)(nil),                        // 73: novatrail.api.v1.Goal
+	(*timestamppb.Timestamp)(nil),       // 74: google.protobuf.Timestamp
+	(Action)(0),                         // 75: novatrail.api.v1.Action
+	(*OwnKey)(nil),                      // 76: novatrail.api.v1.OwnKey
+	(*Outcome)(nil),                     // 77: novatrail.api.v1.Outcome
 }
 var file_novatrail_api_v1_account_proto_depIdxs = []int32{
 	12, // 0: novatrail.api.v1.GetAccountResponse.account:type_name -> novatrail.api.v1.Account
-	68, // 1: novatrail.api.v1.CreateAccountRequest.accepted_texts:type_name -> novatrail.api.v1.LegalTextRef
+	70, // 1: novatrail.api.v1.CreateAccountRequest.accepted_texts:type_name -> novatrail.api.v1.LegalTextRef
 	12, // 2: novatrail.api.v1.CreateAccountResponse.account:type_name -> novatrail.api.v1.Account
 	13, // 3: novatrail.api.v1.Account.profiles:type_name -> novatrail.api.v1.Profile
 	18, // 4: novatrail.api.v1.Account.child_consents:type_name -> novatrail.api.v1.ChildConsent
 	15, // 5: novatrail.api.v1.Profile.presentation_style:type_name -> novatrail.api.v1.PresentationStyle
 	3,  // 6: novatrail.api.v1.Profile.default_mode:type_name -> novatrail.api.v1.Mode
-	69, // 7: novatrail.api.v1.Profile.open_attempt:type_name -> novatrail.api.v1.OpenAttemptRef
-	70, // 8: novatrail.api.v1.Profile.open_lesson_runs:type_name -> novatrail.api.v1.LessonRunRef
+	71, // 7: novatrail.api.v1.Profile.open_attempt:type_name -> novatrail.api.v1.OpenAttemptRef
+	72, // 8: novatrail.api.v1.Profile.open_lesson_runs:type_name -> novatrail.api.v1.LessonRunRef
 	14, // 9: novatrail.api.v1.Profile.consent:type_name -> novatrail.api.v1.ProfileConsent
 	4,  // 10: novatrail.api.v1.Profile.hint_mode:type_name -> novatrail.api.v1.HintMode
-	0,  // 11: novatrail.api.v1.ProfileConsent.giver:type_name -> novatrail.api.v1.ConsentGiver
-	1,  // 12: novatrail.api.v1.ProfileConsent.need:type_name -> novatrail.api.v1.ConsentNeed
-	18, // 13: novatrail.api.v1.ProfileConsent.waiting:type_name -> novatrail.api.v1.ChildConsent
-	16, // 14: novatrail.api.v1.PresentationStyle.voicing:type_name -> novatrail.api.v1.Voicing
-	2,  // 15: novatrail.api.v1.Voicing.speed:type_name -> novatrail.api.v1.VoicingSpeed
-	16, // 16: novatrail.api.v1.ProfileSettings.voicing:type_name -> novatrail.api.v1.Voicing
-	3,  // 17: novatrail.api.v1.ProfileSettings.default_mode:type_name -> novatrail.api.v1.Mode
-	4,  // 18: novatrail.api.v1.ProfileSettings.hint_mode:type_name -> novatrail.api.v1.HintMode
-	6,  // 19: novatrail.api.v1.ChildConsent.state:type_name -> novatrail.api.v1.ConsentState
-	0,  // 20: novatrail.api.v1.ChildConsent.giver:type_name -> novatrail.api.v1.ConsentGiver
-	5,  // 21: novatrail.api.v1.ChildConsent.form:type_name -> novatrail.api.v1.FormState
-	25, // 22: novatrail.api.v1.VerifyPinResponse.check:type_name -> novatrail.api.v1.PinCheck
-	25, // 23: novatrail.api.v1.ChangePinResponse.check:type_name -> novatrail.api.v1.PinCheck
-	71, // 24: novatrail.api.v1.PinCheck.locked_until:type_name -> google.protobuf.Timestamp
-	17, // 25: novatrail.api.v1.CreateOwnerProfileRequest.settings:type_name -> novatrail.api.v1.ProfileSettings
-	13, // 26: novatrail.api.v1.CreateOwnerProfileResponse.profile:type_name -> novatrail.api.v1.Profile
-	68, // 27: novatrail.api.v1.RequestChildConsentRequest.parent_consent_text:type_name -> novatrail.api.v1.LegalTextRef
-	18, // 28: novatrail.api.v1.RequestChildConsentResponse.consent:type_name -> novatrail.api.v1.ChildConsent
-	18, // 29: novatrail.api.v1.SendConsentFormResponse.consent:type_name -> novatrail.api.v1.ChildConsent
-	17, // 30: novatrail.api.v1.CreateChildProfileRequest.settings:type_name -> novatrail.api.v1.ProfileSettings
-	13, // 31: novatrail.api.v1.CreateChildProfileResponse.profile:type_name -> novatrail.api.v1.Profile
-	68, // 32: novatrail.api.v1.GiveOwnConsentRequest.text:type_name -> novatrail.api.v1.LegalTextRef
-	13, // 33: novatrail.api.v1.GiveOwnConsentResponse.profile:type_name -> novatrail.api.v1.Profile
-	68, // 34: novatrail.api.v1.RestateAgeRequest.parent_consent_text:type_name -> novatrail.api.v1.LegalTextRef
-	13, // 35: novatrail.api.v1.RestateAgeResponse.profile:type_name -> novatrail.api.v1.Profile
-	17, // 36: novatrail.api.v1.UpdateProfileRequest.settings:type_name -> novatrail.api.v1.ProfileSettings
-	13, // 37: novatrail.api.v1.UpdateProfileResponse.profile:type_name -> novatrail.api.v1.Profile
-	16, // 38: novatrail.api.v1.SetVoicingRequest.voicing:type_name -> novatrail.api.v1.Voicing
-	13, // 39: novatrail.api.v1.SetVoicingResponse.profile:type_name -> novatrail.api.v1.Profile
-	4,  // 40: novatrail.api.v1.SetHintModeRequest.hint_mode:type_name -> novatrail.api.v1.HintMode
-	13, // 41: novatrail.api.v1.SetHintModeResponse.profile:type_name -> novatrail.api.v1.Profile
-	72, // 42: novatrail.api.v1.SetWorkStorageRequest.action:type_name -> novatrail.api.v1.Action
-	68, // 43: novatrail.api.v1.SetWorkStorageRequest.text:type_name -> novatrail.api.v1.LegalTextRef
-	13, // 44: novatrail.api.v1.SetWorkStorageResponse.profile:type_name -> novatrail.api.v1.Profile
-	72, // 45: novatrail.api.v1.ExportProfileRequest.action:type_name -> novatrail.api.v1.Action
-	73, // 46: novatrail.api.v1.CheckOwnKeyRequest.own_key:type_name -> novatrail.api.v1.OwnKey
-	7,  // 47: novatrail.api.v1.CheckOwnKeyResponse.check:type_name -> novatrail.api.v1.OwnKeyCheck
-	74, // 48: novatrail.api.v1.CheckOwnKeyResponse.outcome:type_name -> novatrail.api.v1.Outcome
-	64, // 49: novatrail.api.v1.ListOwnKeyProvidersResponse.providers:type_name -> novatrail.api.v1.OwnKeyProvider
-	72, // 50: novatrail.api.v1.GetQuotaRequest.action:type_name -> novatrail.api.v1.Action
-	67, // 51: novatrail.api.v1.GetQuotaResponse.share:type_name -> novatrail.api.v1.QuotaShare
-	71, // 52: novatrail.api.v1.QuotaShare.next_family_day:type_name -> google.protobuf.Timestamp
-	8,  // 53: novatrail.api.v1.AccountService.GetAccount:input_type -> novatrail.api.v1.GetAccountRequest
-	10, // 54: novatrail.api.v1.AccountService.CreateAccount:input_type -> novatrail.api.v1.CreateAccountRequest
-	19, // 55: novatrail.api.v1.AccountService.SetPin:input_type -> novatrail.api.v1.SetPinRequest
-	21, // 56: novatrail.api.v1.AccountService.VerifyPin:input_type -> novatrail.api.v1.VerifyPinRequest
-	23, // 57: novatrail.api.v1.AccountService.ChangePin:input_type -> novatrail.api.v1.ChangePinRequest
-	26, // 58: novatrail.api.v1.AccountService.ResetPin:input_type -> novatrail.api.v1.ResetPinRequest
-	28, // 59: novatrail.api.v1.AccountService.CreateOwnerProfile:input_type -> novatrail.api.v1.CreateOwnerProfileRequest
-	30, // 60: novatrail.api.v1.AccountService.RequestChildConsent:input_type -> novatrail.api.v1.RequestChildConsentRequest
-	32, // 61: novatrail.api.v1.AccountService.SendConsentForm:input_type -> novatrail.api.v1.SendConsentFormRequest
-	34, // 62: novatrail.api.v1.AccountService.CancelChildConsent:input_type -> novatrail.api.v1.CancelChildConsentRequest
-	36, // 63: novatrail.api.v1.AccountService.CreateChildProfile:input_type -> novatrail.api.v1.CreateChildProfileRequest
-	38, // 64: novatrail.api.v1.AccountService.GiveOwnConsent:input_type -> novatrail.api.v1.GiveOwnConsentRequest
-	40, // 65: novatrail.api.v1.AccountService.WithdrawOwnConsent:input_type -> novatrail.api.v1.WithdrawOwnConsentRequest
-	42, // 66: novatrail.api.v1.AccountService.RestateAge:input_type -> novatrail.api.v1.RestateAgeRequest
-	44, // 67: novatrail.api.v1.AccountService.UpdateProfile:input_type -> novatrail.api.v1.UpdateProfileRequest
-	46, // 68: novatrail.api.v1.AccountService.SetVoicing:input_type -> novatrail.api.v1.SetVoicingRequest
-	48, // 69: novatrail.api.v1.AccountService.SetHintMode:input_type -> novatrail.api.v1.SetHintModeRequest
-	50, // 70: novatrail.api.v1.AccountService.SetWorkStorage:input_type -> novatrail.api.v1.SetWorkStorageRequest
-	52, // 71: novatrail.api.v1.AccountService.DeleteProfile:input_type -> novatrail.api.v1.DeleteProfileRequest
-	54, // 72: novatrail.api.v1.AccountService.DeleteAccount:input_type -> novatrail.api.v1.DeleteAccountRequest
-	56, // 73: novatrail.api.v1.AccountService.ExportProfile:input_type -> novatrail.api.v1.ExportProfileRequest
-	58, // 74: novatrail.api.v1.AccountService.ExportAccount:input_type -> novatrail.api.v1.ExportAccountRequest
-	60, // 75: novatrail.api.v1.AccountService.CheckOwnKey:input_type -> novatrail.api.v1.CheckOwnKeyRequest
-	62, // 76: novatrail.api.v1.AccountService.ListOwnKeyProviders:input_type -> novatrail.api.v1.ListOwnKeyProvidersRequest
-	65, // 77: novatrail.api.v1.AccountService.GetQuota:input_type -> novatrail.api.v1.GetQuotaRequest
-	9,  // 78: novatrail.api.v1.AccountService.GetAccount:output_type -> novatrail.api.v1.GetAccountResponse
-	11, // 79: novatrail.api.v1.AccountService.CreateAccount:output_type -> novatrail.api.v1.CreateAccountResponse
-	20, // 80: novatrail.api.v1.AccountService.SetPin:output_type -> novatrail.api.v1.SetPinResponse
-	22, // 81: novatrail.api.v1.AccountService.VerifyPin:output_type -> novatrail.api.v1.VerifyPinResponse
-	24, // 82: novatrail.api.v1.AccountService.ChangePin:output_type -> novatrail.api.v1.ChangePinResponse
-	27, // 83: novatrail.api.v1.AccountService.ResetPin:output_type -> novatrail.api.v1.ResetPinResponse
-	29, // 84: novatrail.api.v1.AccountService.CreateOwnerProfile:output_type -> novatrail.api.v1.CreateOwnerProfileResponse
-	31, // 85: novatrail.api.v1.AccountService.RequestChildConsent:output_type -> novatrail.api.v1.RequestChildConsentResponse
-	33, // 86: novatrail.api.v1.AccountService.SendConsentForm:output_type -> novatrail.api.v1.SendConsentFormResponse
-	35, // 87: novatrail.api.v1.AccountService.CancelChildConsent:output_type -> novatrail.api.v1.CancelChildConsentResponse
-	37, // 88: novatrail.api.v1.AccountService.CreateChildProfile:output_type -> novatrail.api.v1.CreateChildProfileResponse
-	39, // 89: novatrail.api.v1.AccountService.GiveOwnConsent:output_type -> novatrail.api.v1.GiveOwnConsentResponse
-	41, // 90: novatrail.api.v1.AccountService.WithdrawOwnConsent:output_type -> novatrail.api.v1.WithdrawOwnConsentResponse
-	43, // 91: novatrail.api.v1.AccountService.RestateAge:output_type -> novatrail.api.v1.RestateAgeResponse
-	45, // 92: novatrail.api.v1.AccountService.UpdateProfile:output_type -> novatrail.api.v1.UpdateProfileResponse
-	47, // 93: novatrail.api.v1.AccountService.SetVoicing:output_type -> novatrail.api.v1.SetVoicingResponse
-	49, // 94: novatrail.api.v1.AccountService.SetHintMode:output_type -> novatrail.api.v1.SetHintModeResponse
-	51, // 95: novatrail.api.v1.AccountService.SetWorkStorage:output_type -> novatrail.api.v1.SetWorkStorageResponse
-	53, // 96: novatrail.api.v1.AccountService.DeleteProfile:output_type -> novatrail.api.v1.DeleteProfileResponse
-	55, // 97: novatrail.api.v1.AccountService.DeleteAccount:output_type -> novatrail.api.v1.DeleteAccountResponse
-	57, // 98: novatrail.api.v1.AccountService.ExportProfile:output_type -> novatrail.api.v1.ExportProfileResponse
-	59, // 99: novatrail.api.v1.AccountService.ExportAccount:output_type -> novatrail.api.v1.ExportAccountResponse
-	61, // 100: novatrail.api.v1.AccountService.CheckOwnKey:output_type -> novatrail.api.v1.CheckOwnKeyResponse
-	63, // 101: novatrail.api.v1.AccountService.ListOwnKeyProviders:output_type -> novatrail.api.v1.ListOwnKeyProvidersResponse
-	66, // 102: novatrail.api.v1.AccountService.GetQuota:output_type -> novatrail.api.v1.GetQuotaResponse
-	78, // [78:103] is the sub-list for method output_type
-	53, // [53:78] is the sub-list for method input_type
-	53, // [53:53] is the sub-list for extension type_name
-	53, // [53:53] is the sub-list for extension extendee
-	0,  // [0:53] is the sub-list for field type_name
+	73, // 11: novatrail.api.v1.Profile.goal:type_name -> novatrail.api.v1.Goal
+	0,  // 12: novatrail.api.v1.ProfileConsent.giver:type_name -> novatrail.api.v1.ConsentGiver
+	1,  // 13: novatrail.api.v1.ProfileConsent.need:type_name -> novatrail.api.v1.ConsentNeed
+	18, // 14: novatrail.api.v1.ProfileConsent.waiting:type_name -> novatrail.api.v1.ChildConsent
+	16, // 15: novatrail.api.v1.PresentationStyle.voicing:type_name -> novatrail.api.v1.Voicing
+	2,  // 16: novatrail.api.v1.Voicing.speed:type_name -> novatrail.api.v1.VoicingSpeed
+	16, // 17: novatrail.api.v1.ProfileSettings.voicing:type_name -> novatrail.api.v1.Voicing
+	3,  // 18: novatrail.api.v1.ProfileSettings.default_mode:type_name -> novatrail.api.v1.Mode
+	4,  // 19: novatrail.api.v1.ProfileSettings.hint_mode:type_name -> novatrail.api.v1.HintMode
+	6,  // 20: novatrail.api.v1.ChildConsent.state:type_name -> novatrail.api.v1.ConsentState
+	0,  // 21: novatrail.api.v1.ChildConsent.giver:type_name -> novatrail.api.v1.ConsentGiver
+	5,  // 22: novatrail.api.v1.ChildConsent.form:type_name -> novatrail.api.v1.FormState
+	25, // 23: novatrail.api.v1.VerifyPinResponse.check:type_name -> novatrail.api.v1.PinCheck
+	25, // 24: novatrail.api.v1.ChangePinResponse.check:type_name -> novatrail.api.v1.PinCheck
+	74, // 25: novatrail.api.v1.PinCheck.locked_until:type_name -> google.protobuf.Timestamp
+	17, // 26: novatrail.api.v1.CreateOwnerProfileRequest.settings:type_name -> novatrail.api.v1.ProfileSettings
+	13, // 27: novatrail.api.v1.CreateOwnerProfileResponse.profile:type_name -> novatrail.api.v1.Profile
+	70, // 28: novatrail.api.v1.RequestChildConsentRequest.parent_consent_text:type_name -> novatrail.api.v1.LegalTextRef
+	18, // 29: novatrail.api.v1.RequestChildConsentResponse.consent:type_name -> novatrail.api.v1.ChildConsent
+	18, // 30: novatrail.api.v1.SendConsentFormResponse.consent:type_name -> novatrail.api.v1.ChildConsent
+	17, // 31: novatrail.api.v1.CreateChildProfileRequest.settings:type_name -> novatrail.api.v1.ProfileSettings
+	13, // 32: novatrail.api.v1.CreateChildProfileResponse.profile:type_name -> novatrail.api.v1.Profile
+	70, // 33: novatrail.api.v1.GiveOwnConsentRequest.text:type_name -> novatrail.api.v1.LegalTextRef
+	13, // 34: novatrail.api.v1.GiveOwnConsentResponse.profile:type_name -> novatrail.api.v1.Profile
+	70, // 35: novatrail.api.v1.RestateAgeRequest.parent_consent_text:type_name -> novatrail.api.v1.LegalTextRef
+	13, // 36: novatrail.api.v1.RestateAgeResponse.profile:type_name -> novatrail.api.v1.Profile
+	17, // 37: novatrail.api.v1.UpdateProfileRequest.settings:type_name -> novatrail.api.v1.ProfileSettings
+	13, // 38: novatrail.api.v1.UpdateProfileResponse.profile:type_name -> novatrail.api.v1.Profile
+	16, // 39: novatrail.api.v1.SetVoicingRequest.voicing:type_name -> novatrail.api.v1.Voicing
+	13, // 40: novatrail.api.v1.SetVoicingResponse.profile:type_name -> novatrail.api.v1.Profile
+	4,  // 41: novatrail.api.v1.SetHintModeRequest.hint_mode:type_name -> novatrail.api.v1.HintMode
+	13, // 42: novatrail.api.v1.SetHintModeResponse.profile:type_name -> novatrail.api.v1.Profile
+	73, // 43: novatrail.api.v1.SetGoalRequest.goal:type_name -> novatrail.api.v1.Goal
+	13, // 44: novatrail.api.v1.SetGoalResponse.profile:type_name -> novatrail.api.v1.Profile
+	75, // 45: novatrail.api.v1.SetWorkStorageRequest.action:type_name -> novatrail.api.v1.Action
+	70, // 46: novatrail.api.v1.SetWorkStorageRequest.text:type_name -> novatrail.api.v1.LegalTextRef
+	13, // 47: novatrail.api.v1.SetWorkStorageResponse.profile:type_name -> novatrail.api.v1.Profile
+	75, // 48: novatrail.api.v1.ExportProfileRequest.action:type_name -> novatrail.api.v1.Action
+	76, // 49: novatrail.api.v1.CheckOwnKeyRequest.own_key:type_name -> novatrail.api.v1.OwnKey
+	7,  // 50: novatrail.api.v1.CheckOwnKeyResponse.check:type_name -> novatrail.api.v1.OwnKeyCheck
+	77, // 51: novatrail.api.v1.CheckOwnKeyResponse.outcome:type_name -> novatrail.api.v1.Outcome
+	66, // 52: novatrail.api.v1.ListOwnKeyProvidersResponse.providers:type_name -> novatrail.api.v1.OwnKeyProvider
+	75, // 53: novatrail.api.v1.GetQuotaRequest.action:type_name -> novatrail.api.v1.Action
+	69, // 54: novatrail.api.v1.GetQuotaResponse.share:type_name -> novatrail.api.v1.QuotaShare
+	74, // 55: novatrail.api.v1.QuotaShare.next_family_day:type_name -> google.protobuf.Timestamp
+	8,  // 56: novatrail.api.v1.AccountService.GetAccount:input_type -> novatrail.api.v1.GetAccountRequest
+	10, // 57: novatrail.api.v1.AccountService.CreateAccount:input_type -> novatrail.api.v1.CreateAccountRequest
+	19, // 58: novatrail.api.v1.AccountService.SetPin:input_type -> novatrail.api.v1.SetPinRequest
+	21, // 59: novatrail.api.v1.AccountService.VerifyPin:input_type -> novatrail.api.v1.VerifyPinRequest
+	23, // 60: novatrail.api.v1.AccountService.ChangePin:input_type -> novatrail.api.v1.ChangePinRequest
+	26, // 61: novatrail.api.v1.AccountService.ResetPin:input_type -> novatrail.api.v1.ResetPinRequest
+	28, // 62: novatrail.api.v1.AccountService.CreateOwnerProfile:input_type -> novatrail.api.v1.CreateOwnerProfileRequest
+	30, // 63: novatrail.api.v1.AccountService.RequestChildConsent:input_type -> novatrail.api.v1.RequestChildConsentRequest
+	32, // 64: novatrail.api.v1.AccountService.SendConsentForm:input_type -> novatrail.api.v1.SendConsentFormRequest
+	34, // 65: novatrail.api.v1.AccountService.CancelChildConsent:input_type -> novatrail.api.v1.CancelChildConsentRequest
+	36, // 66: novatrail.api.v1.AccountService.CreateChildProfile:input_type -> novatrail.api.v1.CreateChildProfileRequest
+	38, // 67: novatrail.api.v1.AccountService.GiveOwnConsent:input_type -> novatrail.api.v1.GiveOwnConsentRequest
+	40, // 68: novatrail.api.v1.AccountService.WithdrawOwnConsent:input_type -> novatrail.api.v1.WithdrawOwnConsentRequest
+	42, // 69: novatrail.api.v1.AccountService.RestateAge:input_type -> novatrail.api.v1.RestateAgeRequest
+	44, // 70: novatrail.api.v1.AccountService.UpdateProfile:input_type -> novatrail.api.v1.UpdateProfileRequest
+	46, // 71: novatrail.api.v1.AccountService.SetVoicing:input_type -> novatrail.api.v1.SetVoicingRequest
+	48, // 72: novatrail.api.v1.AccountService.SetHintMode:input_type -> novatrail.api.v1.SetHintModeRequest
+	50, // 73: novatrail.api.v1.AccountService.SetGoal:input_type -> novatrail.api.v1.SetGoalRequest
+	52, // 74: novatrail.api.v1.AccountService.SetWorkStorage:input_type -> novatrail.api.v1.SetWorkStorageRequest
+	54, // 75: novatrail.api.v1.AccountService.DeleteProfile:input_type -> novatrail.api.v1.DeleteProfileRequest
+	56, // 76: novatrail.api.v1.AccountService.DeleteAccount:input_type -> novatrail.api.v1.DeleteAccountRequest
+	58, // 77: novatrail.api.v1.AccountService.ExportProfile:input_type -> novatrail.api.v1.ExportProfileRequest
+	60, // 78: novatrail.api.v1.AccountService.ExportAccount:input_type -> novatrail.api.v1.ExportAccountRequest
+	62, // 79: novatrail.api.v1.AccountService.CheckOwnKey:input_type -> novatrail.api.v1.CheckOwnKeyRequest
+	64, // 80: novatrail.api.v1.AccountService.ListOwnKeyProviders:input_type -> novatrail.api.v1.ListOwnKeyProvidersRequest
+	67, // 81: novatrail.api.v1.AccountService.GetQuota:input_type -> novatrail.api.v1.GetQuotaRequest
+	9,  // 82: novatrail.api.v1.AccountService.GetAccount:output_type -> novatrail.api.v1.GetAccountResponse
+	11, // 83: novatrail.api.v1.AccountService.CreateAccount:output_type -> novatrail.api.v1.CreateAccountResponse
+	20, // 84: novatrail.api.v1.AccountService.SetPin:output_type -> novatrail.api.v1.SetPinResponse
+	22, // 85: novatrail.api.v1.AccountService.VerifyPin:output_type -> novatrail.api.v1.VerifyPinResponse
+	24, // 86: novatrail.api.v1.AccountService.ChangePin:output_type -> novatrail.api.v1.ChangePinResponse
+	27, // 87: novatrail.api.v1.AccountService.ResetPin:output_type -> novatrail.api.v1.ResetPinResponse
+	29, // 88: novatrail.api.v1.AccountService.CreateOwnerProfile:output_type -> novatrail.api.v1.CreateOwnerProfileResponse
+	31, // 89: novatrail.api.v1.AccountService.RequestChildConsent:output_type -> novatrail.api.v1.RequestChildConsentResponse
+	33, // 90: novatrail.api.v1.AccountService.SendConsentForm:output_type -> novatrail.api.v1.SendConsentFormResponse
+	35, // 91: novatrail.api.v1.AccountService.CancelChildConsent:output_type -> novatrail.api.v1.CancelChildConsentResponse
+	37, // 92: novatrail.api.v1.AccountService.CreateChildProfile:output_type -> novatrail.api.v1.CreateChildProfileResponse
+	39, // 93: novatrail.api.v1.AccountService.GiveOwnConsent:output_type -> novatrail.api.v1.GiveOwnConsentResponse
+	41, // 94: novatrail.api.v1.AccountService.WithdrawOwnConsent:output_type -> novatrail.api.v1.WithdrawOwnConsentResponse
+	43, // 95: novatrail.api.v1.AccountService.RestateAge:output_type -> novatrail.api.v1.RestateAgeResponse
+	45, // 96: novatrail.api.v1.AccountService.UpdateProfile:output_type -> novatrail.api.v1.UpdateProfileResponse
+	47, // 97: novatrail.api.v1.AccountService.SetVoicing:output_type -> novatrail.api.v1.SetVoicingResponse
+	49, // 98: novatrail.api.v1.AccountService.SetHintMode:output_type -> novatrail.api.v1.SetHintModeResponse
+	51, // 99: novatrail.api.v1.AccountService.SetGoal:output_type -> novatrail.api.v1.SetGoalResponse
+	53, // 100: novatrail.api.v1.AccountService.SetWorkStorage:output_type -> novatrail.api.v1.SetWorkStorageResponse
+	55, // 101: novatrail.api.v1.AccountService.DeleteProfile:output_type -> novatrail.api.v1.DeleteProfileResponse
+	57, // 102: novatrail.api.v1.AccountService.DeleteAccount:output_type -> novatrail.api.v1.DeleteAccountResponse
+	59, // 103: novatrail.api.v1.AccountService.ExportProfile:output_type -> novatrail.api.v1.ExportProfileResponse
+	61, // 104: novatrail.api.v1.AccountService.ExportAccount:output_type -> novatrail.api.v1.ExportAccountResponse
+	63, // 105: novatrail.api.v1.AccountService.CheckOwnKey:output_type -> novatrail.api.v1.CheckOwnKeyResponse
+	65, // 106: novatrail.api.v1.AccountService.ListOwnKeyProviders:output_type -> novatrail.api.v1.ListOwnKeyProvidersResponse
+	68, // 107: novatrail.api.v1.AccountService.GetQuota:output_type -> novatrail.api.v1.GetQuotaResponse
+	82, // [82:108] is the sub-list for method output_type
+	56, // [56:82] is the sub-list for method input_type
+	56, // [56:56] is the sub-list for extension type_name
+	56, // [56:56] is the sub-list for extension extendee
+	0,  // [0:56] is the sub-list for field type_name
 }
 
 func init() { file_novatrail_api_v1_account_proto_init() }
@@ -4402,14 +4530,14 @@ func file_novatrail_api_v1_account_proto_init() {
 	file_novatrail_api_v1_account_proto_msgTypes[9].OneofWrappers = []any{}
 	file_novatrail_api_v1_account_proto_msgTypes[22].OneofWrappers = []any{}
 	file_novatrail_api_v1_account_proto_msgTypes[34].OneofWrappers = []any{}
-	file_novatrail_api_v1_account_proto_msgTypes[59].OneofWrappers = []any{}
+	file_novatrail_api_v1_account_proto_msgTypes[61].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_novatrail_api_v1_account_proto_rawDesc), len(file_novatrail_api_v1_account_proto_rawDesc)),
 			NumEnums:      8,
-			NumMessages:   60,
+			NumMessages:   62,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

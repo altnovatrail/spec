@@ -4,7 +4,8 @@ syntax = "proto3";
 // its profiles, by which `app` erases on the device what was deleted elsewhere; the profile of the
 // account's owner and a child's profile, which a consent comes before; how a consent is given,
 // confirmed by a parent's signed form, withdrawn and taken back, and the age given again; the PIN
-// of the section for adults; the voicing and the hint mode a learner sets; the storage of works;
+// of the section for adults; the voicing and the hint mode a learner sets; the goal for the tutor
+// an adult sets; the storage of works;
 // the own key checked when it is connected; the share of the quota of platform AI; deletion and
 // export. What each message means, and what `app` does on each refusal, are the rules of
 // contracts/README.md for the contract between `app` and `api`.
@@ -153,6 +154,24 @@ service AccountService {
   // `CAUSE_NO_PROFILE`, and `CAUSE_ADULT_NEEDED` for a child's profile, whose mode an adult sets
   // with `UpdateProfile`.
   rpc SetHintMode(SetHintModeRequest) returns (SetHintModeResponse);
+  // Sets the goal for the tutor of a profile, the whole goal, by an action of an adult with the
+  // right `can_manage`, at every profile of the account: the owner's, a child's and that of a
+  // learner who gave their own consent. A goal with no items removes it. A goal of more than
+  // three items, with an item twice, or with an item of neither an area nor a skill gets
+  // `invalid_argument`. `api` holds each item the profile's goal does not hold yet: an area of
+  // the closed list of the module format, else `invalid_argument`; a skill by its full ID, else
+  // `invalid_argument`, of a module connected to the profile, else `CAUSE_NOT_FOUND`, with a
+  // current version for the learner, else `CAUSE_NO_CURRENT_VERSION`, not solved on the sheet,
+  // else `invalid_argument`, and of the graph of that version, else `CAUSE_NOT_FOUND`. An item
+  // the goal holds already it takes as it is, though it leads to no skill now, so that the adult
+  // may reorder or remove it. `api` appends the goal to the evidence log, a fact for
+  // `learner-model`, as it appends the adult's correction of a module's level. A request that
+  // names the goal the profile has, the same items in the same order, appends nothing and answers
+  // as the profile is: so it repeats by the state of the profile, with no idempotency key. The
+  // answer is the profile. Refusals: `CAUSE_NO_PROFILE`, `CAUSE_NOT_FOUND`,
+  // `CAUSE_NO_CURRENT_VERSION`, and `CAUSE_NO_CONSENT` and `CAUSE_AGE_NEEDED`, as at a learning
+  // request: the goal is processing of the learner's data.
+  rpc SetGoal(SetGoalRequest) returns (SetGoalResponse);
   // Switches the storage of a profile's works on the server on or off. Switching it on is a
   // consent by the text `storage-consent`, which the one who consents for the learner gives: an
   // action of an adult with the right `can_manage`, and at a profile whose learner gave their own
@@ -308,6 +327,9 @@ message Profile {
   // The hint mode: whether a task from paper gets the wavy line with the words of a rung. It goes
   // to no AI.
   HintMode hint_mode = 17;
+  // The goal for the tutor, as an adult set it by `SetGoal`: absent, or with no items, while the
+  // profile has none and the tutor leads the modules evenly. The learner sees it, a child too.
+  Goal goal = 18;
 }
 
 // The consent of a profile.
@@ -697,6 +719,20 @@ message SetHintModeRequest {
 
 // The profile with its hint mode.
 message SetHintModeResponse {
+  // The profile.
+  Profile profile = 1;
+}
+
+// The goal for the tutor set from the cognitive map.
+message SetGoalRequest {
+  // The profile.
+  string profile_id = 1;
+  // The whole goal, its items in order of importance: absent, or with no items, removes it.
+  Goal goal = 2;
+}
+
+// The profile with its goal for the tutor.
+message SetGoalResponse {
   // The profile.
   Profile profile = 1;
 }

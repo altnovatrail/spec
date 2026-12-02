@@ -5,7 +5,8 @@
 // source: novatrail/api/v1/learning.proto
 
 // The way from a module to a task in the contract between `app` and `api`: the engine's choice, the
-// beginning of an attempt and the open attempt, and lessons, which `api` leads by lesson runs. What
+// goal for the tutor that leads it across the modules and its preview, the beginning of an attempt
+// and the open attempt, and lessons, which `api` leads by lesson runs. What
 // each message means is the rule of contracts/README.md for the contract
 // between `app` and `api`.
 
@@ -85,6 +86,183 @@ func (LessonState) EnumDescriptor() ([]byte, []int) {
 	return file_novatrail_api_v1_learning_proto_rawDescGZIP(), []int{0}
 }
 
+// A request for the preview of the goal for the tutor.
+type PreviewGoalRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The profile.
+	ProfileId string `protobuf:"bytes,1,opt,name=profile_id,json=profileId,proto3" json:"profile_id,omitempty"`
+	// Whose action it is: the learner's, Next on the cognitive map, or an adult's, the goal sheet.
+	Action Action `protobuf:"varint,2,opt,name=action,proto3,enum=novatrail.api.v1.Action" json:"action,omitempty"`
+	// A draft of the goal sheet, not saved, which the preview is of: absent, the goal the profile
+	// has. A draft with no items is a goal removed, and gives no skill.
+	Draft         *Goal `protobuf:"bytes,3,opt,name=draft,proto3" json:"draft,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PreviewGoalRequest) Reset() {
+	*x = PreviewGoalRequest{}
+	mi := &file_novatrail_api_v1_learning_proto_msgTypes[0]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PreviewGoalRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PreviewGoalRequest) ProtoMessage() {}
+
+func (x *PreviewGoalRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_novatrail_api_v1_learning_proto_msgTypes[0]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PreviewGoalRequest.ProtoReflect.Descriptor instead.
+func (*PreviewGoalRequest) Descriptor() ([]byte, []int) {
+	return file_novatrail_api_v1_learning_proto_rawDescGZIP(), []int{0}
+}
+
+func (x *PreviewGoalRequest) GetProfileId() string {
+	if x != nil {
+		return x.ProfileId
+	}
+	return ""
+}
+
+func (x *PreviewGoalRequest) GetAction() Action {
+	if x != nil {
+		return x.Action
+	}
+	return Action_ACTION_UNSPECIFIED
+}
+
+func (x *PreviewGoalRequest) GetDraft() *Goal {
+	if x != nil {
+		return x.Draft
+	}
+	return nil
+}
+
+// The preview of the goal for the tutor.
+type PreviewGoalResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The first five skills toward the goal, in the order the choice would take them: fewer when the
+	// goal leads to fewer, and none with no goal.
+	Skills        []*GoalPreviewSkill `protobuf:"bytes,1,rep,name=skills,proto3" json:"skills,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PreviewGoalResponse) Reset() {
+	*x = PreviewGoalResponse{}
+	mi := &file_novatrail_api_v1_learning_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PreviewGoalResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PreviewGoalResponse) ProtoMessage() {}
+
+func (x *PreviewGoalResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_novatrail_api_v1_learning_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PreviewGoalResponse.ProtoReflect.Descriptor instead.
+func (*PreviewGoalResponse) Descriptor() ([]byte, []int) {
+	return file_novatrail_api_v1_learning_proto_rawDescGZIP(), []int{1}
+}
+
+func (x *PreviewGoalResponse) GetSkills() []*GoalPreviewSkill {
+	if x != nil {
+		return x.Skills
+	}
+	return nil
+}
+
+// A skill of the preview of the goal for the tutor.
+type GoalPreviewSkill struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The full ID of the skill.
+	Skill string `protobuf:"bytes,1,opt,name=skill,proto3" json:"skill,omitempty"`
+	// The ID of its module, connected to the profile, by whose current version `app` names the
+	// skill.
+	ModuleId string `protobuf:"bytes,2,opt,name=module_id,json=moduleId,proto3" json:"module_id,omitempty"`
+	// The number of the goal's item the skill leads to, from 1, in the order of the goal.
+	GoalItem      int32 `protobuf:"varint,3,opt,name=goal_item,json=goalItem,proto3" json:"goal_item,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GoalPreviewSkill) Reset() {
+	*x = GoalPreviewSkill{}
+	mi := &file_novatrail_api_v1_learning_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GoalPreviewSkill) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GoalPreviewSkill) ProtoMessage() {}
+
+func (x *GoalPreviewSkill) ProtoReflect() protoreflect.Message {
+	mi := &file_novatrail_api_v1_learning_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GoalPreviewSkill.ProtoReflect.Descriptor instead.
+func (*GoalPreviewSkill) Descriptor() ([]byte, []int) {
+	return file_novatrail_api_v1_learning_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *GoalPreviewSkill) GetSkill() string {
+	if x != nil {
+		return x.Skill
+	}
+	return ""
+}
+
+func (x *GoalPreviewSkill) GetModuleId() string {
+	if x != nil {
+		return x.ModuleId
+	}
+	return ""
+}
+
+func (x *GoalPreviewSkill) GetGoalItem() int32 {
+	if x != nil {
+		return x.GoalItem
+	}
+	return 0
+}
+
 // A request for the engine's choice.
 type ChooseNextRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -103,7 +281,8 @@ type ChooseNextRequest struct {
 	// would begin a task, though the request calls no AI. Empty on platform AI.
 	OwnKeyProvider string `protobuf:"bytes,4,opt,name=own_key_provider,json=ownKeyProvider,proto3" json:"own_key_provider,omitempty"`
 	// The module whose tasks alone the choice is among, by its ID: Solve on the tile of its tasks.
-	// Empty for a choice among all the modules connected.
+	// Empty for a choice among all the modules connected, Next on the cognitive map, which the goal
+	// for the tutor leads.
 	ModuleId      string `protobuf:"bytes,5,opt,name=module_id,json=moduleId,proto3" json:"module_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -111,7 +290,7 @@ type ChooseNextRequest struct {
 
 func (x *ChooseNextRequest) Reset() {
 	*x = ChooseNextRequest{}
-	mi := &file_novatrail_api_v1_learning_proto_msgTypes[0]
+	mi := &file_novatrail_api_v1_learning_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -123,7 +302,7 @@ func (x *ChooseNextRequest) String() string {
 func (*ChooseNextRequest) ProtoMessage() {}
 
 func (x *ChooseNextRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_novatrail_api_v1_learning_proto_msgTypes[0]
+	mi := &file_novatrail_api_v1_learning_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -136,7 +315,7 @@ func (x *ChooseNextRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ChooseNextRequest.ProtoReflect.Descriptor instead.
 func (*ChooseNextRequest) Descriptor() ([]byte, []int) {
-	return file_novatrail_api_v1_learning_proto_rawDescGZIP(), []int{0}
+	return file_novatrail_api_v1_learning_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *ChooseNextRequest) GetProfileId() string {
@@ -185,7 +364,7 @@ type ChooseNextResponse struct {
 
 func (x *ChooseNextResponse) Reset() {
 	*x = ChooseNextResponse{}
-	mi := &file_novatrail_api_v1_learning_proto_msgTypes[1]
+	mi := &file_novatrail_api_v1_learning_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -197,7 +376,7 @@ func (x *ChooseNextResponse) String() string {
 func (*ChooseNextResponse) ProtoMessage() {}
 
 func (x *ChooseNextResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_novatrail_api_v1_learning_proto_msgTypes[1]
+	mi := &file_novatrail_api_v1_learning_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -210,7 +389,7 @@ func (x *ChooseNextResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ChooseNextResponse.ProtoReflect.Descriptor instead.
 func (*ChooseNextResponse) Descriptor() ([]byte, []int) {
-	return file_novatrail_api_v1_learning_proto_rawDescGZIP(), []int{1}
+	return file_novatrail_api_v1_learning_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *ChooseNextResponse) GetChoice() *EngineChoice {
@@ -248,7 +427,7 @@ type BeginAttemptRequest struct {
 
 func (x *BeginAttemptRequest) Reset() {
 	*x = BeginAttemptRequest{}
-	mi := &file_novatrail_api_v1_learning_proto_msgTypes[2]
+	mi := &file_novatrail_api_v1_learning_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -260,7 +439,7 @@ func (x *BeginAttemptRequest) String() string {
 func (*BeginAttemptRequest) ProtoMessage() {}
 
 func (x *BeginAttemptRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_novatrail_api_v1_learning_proto_msgTypes[2]
+	mi := &file_novatrail_api_v1_learning_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -273,7 +452,7 @@ func (x *BeginAttemptRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BeginAttemptRequest.ProtoReflect.Descriptor instead.
 func (*BeginAttemptRequest) Descriptor() ([]byte, []int) {
-	return file_novatrail_api_v1_learning_proto_rawDescGZIP(), []int{2}
+	return file_novatrail_api_v1_learning_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *BeginAttemptRequest) GetProfileId() string {
@@ -371,7 +550,7 @@ type BeginAttemptResponse struct {
 
 func (x *BeginAttemptResponse) Reset() {
 	*x = BeginAttemptResponse{}
-	mi := &file_novatrail_api_v1_learning_proto_msgTypes[3]
+	mi := &file_novatrail_api_v1_learning_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -383,7 +562,7 @@ func (x *BeginAttemptResponse) String() string {
 func (*BeginAttemptResponse) ProtoMessage() {}
 
 func (x *BeginAttemptResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_novatrail_api_v1_learning_proto_msgTypes[3]
+	mi := &file_novatrail_api_v1_learning_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -396,7 +575,7 @@ func (x *BeginAttemptResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BeginAttemptResponse.ProtoReflect.Descriptor instead.
 func (*BeginAttemptResponse) Descriptor() ([]byte, []int) {
-	return file_novatrail_api_v1_learning_proto_rawDescGZIP(), []int{3}
+	return file_novatrail_api_v1_learning_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *BeginAttemptResponse) GetAttempt() *AttemptStart {
@@ -419,7 +598,7 @@ type SegmentPlace struct {
 
 func (x *SegmentPlace) Reset() {
 	*x = SegmentPlace{}
-	mi := &file_novatrail_api_v1_learning_proto_msgTypes[4]
+	mi := &file_novatrail_api_v1_learning_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -431,7 +610,7 @@ func (x *SegmentPlace) String() string {
 func (*SegmentPlace) ProtoMessage() {}
 
 func (x *SegmentPlace) ProtoReflect() protoreflect.Message {
-	mi := &file_novatrail_api_v1_learning_proto_msgTypes[4]
+	mi := &file_novatrail_api_v1_learning_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -444,7 +623,7 @@ func (x *SegmentPlace) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SegmentPlace.ProtoReflect.Descriptor instead.
 func (*SegmentPlace) Descriptor() ([]byte, []int) {
-	return file_novatrail_api_v1_learning_proto_rawDescGZIP(), []int{4}
+	return file_novatrail_api_v1_learning_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *SegmentPlace) GetLessonRunId() string {
@@ -493,7 +672,7 @@ type AttemptStart struct {
 
 func (x *AttemptStart) Reset() {
 	*x = AttemptStart{}
-	mi := &file_novatrail_api_v1_learning_proto_msgTypes[5]
+	mi := &file_novatrail_api_v1_learning_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -505,7 +684,7 @@ func (x *AttemptStart) String() string {
 func (*AttemptStart) ProtoMessage() {}
 
 func (x *AttemptStart) ProtoReflect() protoreflect.Message {
-	mi := &file_novatrail_api_v1_learning_proto_msgTypes[5]
+	mi := &file_novatrail_api_v1_learning_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -518,7 +697,7 @@ func (x *AttemptStart) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AttemptStart.ProtoReflect.Descriptor instead.
 func (*AttemptStart) Descriptor() ([]byte, []int) {
-	return file_novatrail_api_v1_learning_proto_rawDescGZIP(), []int{5}
+	return file_novatrail_api_v1_learning_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *AttemptStart) GetAttemptId() string {
@@ -576,7 +755,7 @@ type GetOpenAttemptRequest struct {
 
 func (x *GetOpenAttemptRequest) Reset() {
 	*x = GetOpenAttemptRequest{}
-	mi := &file_novatrail_api_v1_learning_proto_msgTypes[6]
+	mi := &file_novatrail_api_v1_learning_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -588,7 +767,7 @@ func (x *GetOpenAttemptRequest) String() string {
 func (*GetOpenAttemptRequest) ProtoMessage() {}
 
 func (x *GetOpenAttemptRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_novatrail_api_v1_learning_proto_msgTypes[6]
+	mi := &file_novatrail_api_v1_learning_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -601,7 +780,7 @@ func (x *GetOpenAttemptRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetOpenAttemptRequest.ProtoReflect.Descriptor instead.
 func (*GetOpenAttemptRequest) Descriptor() ([]byte, []int) {
-	return file_novatrail_api_v1_learning_proto_rawDescGZIP(), []int{6}
+	return file_novatrail_api_v1_learning_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *GetOpenAttemptRequest) GetProfileId() string {
@@ -629,7 +808,7 @@ type GetOpenAttemptResponse struct {
 
 func (x *GetOpenAttemptResponse) Reset() {
 	*x = GetOpenAttemptResponse{}
-	mi := &file_novatrail_api_v1_learning_proto_msgTypes[7]
+	mi := &file_novatrail_api_v1_learning_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -641,7 +820,7 @@ func (x *GetOpenAttemptResponse) String() string {
 func (*GetOpenAttemptResponse) ProtoMessage() {}
 
 func (x *GetOpenAttemptResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_novatrail_api_v1_learning_proto_msgTypes[7]
+	mi := &file_novatrail_api_v1_learning_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -654,7 +833,7 @@ func (x *GetOpenAttemptResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetOpenAttemptResponse.ProtoReflect.Descriptor instead.
 func (*GetOpenAttemptResponse) Descriptor() ([]byte, []int) {
-	return file_novatrail_api_v1_learning_proto_rawDescGZIP(), []int{7}
+	return file_novatrail_api_v1_learning_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *GetOpenAttemptResponse) GetAttempt() *OpenAttempt {
@@ -698,7 +877,7 @@ type OpenAttempt struct {
 
 func (x *OpenAttempt) Reset() {
 	*x = OpenAttempt{}
-	mi := &file_novatrail_api_v1_learning_proto_msgTypes[8]
+	mi := &file_novatrail_api_v1_learning_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -710,7 +889,7 @@ func (x *OpenAttempt) String() string {
 func (*OpenAttempt) ProtoMessage() {}
 
 func (x *OpenAttempt) ProtoReflect() protoreflect.Message {
-	mi := &file_novatrail_api_v1_learning_proto_msgTypes[8]
+	mi := &file_novatrail_api_v1_learning_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -723,7 +902,7 @@ func (x *OpenAttempt) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use OpenAttempt.ProtoReflect.Descriptor instead.
 func (*OpenAttempt) Descriptor() ([]byte, []int) {
-	return file_novatrail_api_v1_learning_proto_rawDescGZIP(), []int{8}
+	return file_novatrail_api_v1_learning_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *OpenAttempt) GetStart() *AttemptStart {
@@ -802,7 +981,7 @@ type EssaySubmission struct {
 
 func (x *EssaySubmission) Reset() {
 	*x = EssaySubmission{}
-	mi := &file_novatrail_api_v1_learning_proto_msgTypes[9]
+	mi := &file_novatrail_api_v1_learning_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -814,7 +993,7 @@ func (x *EssaySubmission) String() string {
 func (*EssaySubmission) ProtoMessage() {}
 
 func (x *EssaySubmission) ProtoReflect() protoreflect.Message {
-	mi := &file_novatrail_api_v1_learning_proto_msgTypes[9]
+	mi := &file_novatrail_api_v1_learning_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -827,7 +1006,7 @@ func (x *EssaySubmission) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EssaySubmission.ProtoReflect.Descriptor instead.
 func (*EssaySubmission) Descriptor() ([]byte, []int) {
-	return file_novatrail_api_v1_learning_proto_rawDescGZIP(), []int{9}
+	return file_novatrail_api_v1_learning_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *EssaySubmission) GetSubmittedAt() *timestamppb.Timestamp {
@@ -865,7 +1044,7 @@ type OpenLessonRequest struct {
 
 func (x *OpenLessonRequest) Reset() {
 	*x = OpenLessonRequest{}
-	mi := &file_novatrail_api_v1_learning_proto_msgTypes[10]
+	mi := &file_novatrail_api_v1_learning_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -877,7 +1056,7 @@ func (x *OpenLessonRequest) String() string {
 func (*OpenLessonRequest) ProtoMessage() {}
 
 func (x *OpenLessonRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_novatrail_api_v1_learning_proto_msgTypes[10]
+	mi := &file_novatrail_api_v1_learning_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -890,7 +1069,7 @@ func (x *OpenLessonRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use OpenLessonRequest.ProtoReflect.Descriptor instead.
 func (*OpenLessonRequest) Descriptor() ([]byte, []int) {
-	return file_novatrail_api_v1_learning_proto_rawDescGZIP(), []int{10}
+	return file_novatrail_api_v1_learning_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *OpenLessonRequest) GetProfileId() string {
@@ -932,7 +1111,7 @@ type OpenLessonResponse struct {
 
 func (x *OpenLessonResponse) Reset() {
 	*x = OpenLessonResponse{}
-	mi := &file_novatrail_api_v1_learning_proto_msgTypes[11]
+	mi := &file_novatrail_api_v1_learning_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -944,7 +1123,7 @@ func (x *OpenLessonResponse) String() string {
 func (*OpenLessonResponse) ProtoMessage() {}
 
 func (x *OpenLessonResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_novatrail_api_v1_learning_proto_msgTypes[11]
+	mi := &file_novatrail_api_v1_learning_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -957,7 +1136,7 @@ func (x *OpenLessonResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use OpenLessonResponse.ProtoReflect.Descriptor instead.
 func (*OpenLessonResponse) Descriptor() ([]byte, []int) {
-	return file_novatrail_api_v1_learning_proto_rawDescGZIP(), []int{11}
+	return file_novatrail_api_v1_learning_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *OpenLessonResponse) GetRun() *LessonRun {
@@ -980,7 +1159,7 @@ type ListLessonsRequest struct {
 
 func (x *ListLessonsRequest) Reset() {
 	*x = ListLessonsRequest{}
-	mi := &file_novatrail_api_v1_learning_proto_msgTypes[12]
+	mi := &file_novatrail_api_v1_learning_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -992,7 +1171,7 @@ func (x *ListLessonsRequest) String() string {
 func (*ListLessonsRequest) ProtoMessage() {}
 
 func (x *ListLessonsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_novatrail_api_v1_learning_proto_msgTypes[12]
+	mi := &file_novatrail_api_v1_learning_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1005,7 +1184,7 @@ func (x *ListLessonsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListLessonsRequest.ProtoReflect.Descriptor instead.
 func (*ListLessonsRequest) Descriptor() ([]byte, []int) {
-	return file_novatrail_api_v1_learning_proto_rawDescGZIP(), []int{12}
+	return file_novatrail_api_v1_learning_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *ListLessonsRequest) GetProfileId() string {
@@ -1040,7 +1219,7 @@ type ListLessonsResponse struct {
 
 func (x *ListLessonsResponse) Reset() {
 	*x = ListLessonsResponse{}
-	mi := &file_novatrail_api_v1_learning_proto_msgTypes[13]
+	mi := &file_novatrail_api_v1_learning_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1052,7 +1231,7 @@ func (x *ListLessonsResponse) String() string {
 func (*ListLessonsResponse) ProtoMessage() {}
 
 func (x *ListLessonsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_novatrail_api_v1_learning_proto_msgTypes[13]
+	mi := &file_novatrail_api_v1_learning_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1065,7 +1244,7 @@ func (x *ListLessonsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListLessonsResponse.ProtoReflect.Descriptor instead.
 func (*ListLessonsResponse) Descriptor() ([]byte, []int) {
-	return file_novatrail_api_v1_learning_proto_rawDescGZIP(), []int{13}
+	return file_novatrail_api_v1_learning_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *ListLessonsResponse) GetLessons() []*ModuleLesson {
@@ -1106,7 +1285,7 @@ type ModuleLesson struct {
 
 func (x *ModuleLesson) Reset() {
 	*x = ModuleLesson{}
-	mi := &file_novatrail_api_v1_learning_proto_msgTypes[14]
+	mi := &file_novatrail_api_v1_learning_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1118,7 +1297,7 @@ func (x *ModuleLesson) String() string {
 func (*ModuleLesson) ProtoMessage() {}
 
 func (x *ModuleLesson) ProtoReflect() protoreflect.Message {
-	mi := &file_novatrail_api_v1_learning_proto_msgTypes[14]
+	mi := &file_novatrail_api_v1_learning_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1131,7 +1310,7 @@ func (x *ModuleLesson) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ModuleLesson.ProtoReflect.Descriptor instead.
 func (*ModuleLesson) Descriptor() ([]byte, []int) {
-	return file_novatrail_api_v1_learning_proto_rawDescGZIP(), []int{14}
+	return file_novatrail_api_v1_learning_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *ModuleLesson) GetLesson() string {
@@ -1194,7 +1373,7 @@ type GetLessonRunRequest struct {
 
 func (x *GetLessonRunRequest) Reset() {
 	*x = GetLessonRunRequest{}
-	mi := &file_novatrail_api_v1_learning_proto_msgTypes[15]
+	mi := &file_novatrail_api_v1_learning_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1206,7 +1385,7 @@ func (x *GetLessonRunRequest) String() string {
 func (*GetLessonRunRequest) ProtoMessage() {}
 
 func (x *GetLessonRunRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_novatrail_api_v1_learning_proto_msgTypes[15]
+	mi := &file_novatrail_api_v1_learning_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1219,7 +1398,7 @@ func (x *GetLessonRunRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetLessonRunRequest.ProtoReflect.Descriptor instead.
 func (*GetLessonRunRequest) Descriptor() ([]byte, []int) {
-	return file_novatrail_api_v1_learning_proto_rawDescGZIP(), []int{15}
+	return file_novatrail_api_v1_learning_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *GetLessonRunRequest) GetProfileId() string {
@@ -1254,7 +1433,7 @@ type GetLessonRunResponse struct {
 
 func (x *GetLessonRunResponse) Reset() {
 	*x = GetLessonRunResponse{}
-	mi := &file_novatrail_api_v1_learning_proto_msgTypes[16]
+	mi := &file_novatrail_api_v1_learning_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1266,7 +1445,7 @@ func (x *GetLessonRunResponse) String() string {
 func (*GetLessonRunResponse) ProtoMessage() {}
 
 func (x *GetLessonRunResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_novatrail_api_v1_learning_proto_msgTypes[16]
+	mi := &file_novatrail_api_v1_learning_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1279,7 +1458,7 @@ func (x *GetLessonRunResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetLessonRunResponse.ProtoReflect.Descriptor instead.
 func (*GetLessonRunResponse) Descriptor() ([]byte, []int) {
-	return file_novatrail_api_v1_learning_proto_rawDescGZIP(), []int{16}
+	return file_novatrail_api_v1_learning_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *GetLessonRunResponse) GetRun() *LessonRun {
@@ -1311,7 +1490,7 @@ type LessonRun struct {
 
 func (x *LessonRun) Reset() {
 	*x = LessonRun{}
-	mi := &file_novatrail_api_v1_learning_proto_msgTypes[17]
+	mi := &file_novatrail_api_v1_learning_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1323,7 +1502,7 @@ func (x *LessonRun) String() string {
 func (*LessonRun) ProtoMessage() {}
 
 func (x *LessonRun) ProtoReflect() protoreflect.Message {
-	mi := &file_novatrail_api_v1_learning_proto_msgTypes[17]
+	mi := &file_novatrail_api_v1_learning_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1336,7 +1515,7 @@ func (x *LessonRun) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LessonRun.ProtoReflect.Descriptor instead.
 func (*LessonRun) Descriptor() ([]byte, []int) {
-	return file_novatrail_api_v1_learning_proto_rawDescGZIP(), []int{17}
+	return file_novatrail_api_v1_learning_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *LessonRun) GetLessonRunId() string {
@@ -1392,7 +1571,7 @@ type CompleteLessonRequest struct {
 
 func (x *CompleteLessonRequest) Reset() {
 	*x = CompleteLessonRequest{}
-	mi := &file_novatrail_api_v1_learning_proto_msgTypes[18]
+	mi := &file_novatrail_api_v1_learning_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1404,7 +1583,7 @@ func (x *CompleteLessonRequest) String() string {
 func (*CompleteLessonRequest) ProtoMessage() {}
 
 func (x *CompleteLessonRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_novatrail_api_v1_learning_proto_msgTypes[18]
+	mi := &file_novatrail_api_v1_learning_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1417,7 +1596,7 @@ func (x *CompleteLessonRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CompleteLessonRequest.ProtoReflect.Descriptor instead.
 func (*CompleteLessonRequest) Descriptor() ([]byte, []int) {
-	return file_novatrail_api_v1_learning_proto_rawDescGZIP(), []int{18}
+	return file_novatrail_api_v1_learning_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *CompleteLessonRequest) GetProfileId() string {
@@ -1452,7 +1631,7 @@ type CompleteLessonResponse struct {
 
 func (x *CompleteLessonResponse) Reset() {
 	*x = CompleteLessonResponse{}
-	mi := &file_novatrail_api_v1_learning_proto_msgTypes[19]
+	mi := &file_novatrail_api_v1_learning_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1464,7 +1643,7 @@ func (x *CompleteLessonResponse) String() string {
 func (*CompleteLessonResponse) ProtoMessage() {}
 
 func (x *CompleteLessonResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_novatrail_api_v1_learning_proto_msgTypes[19]
+	mi := &file_novatrail_api_v1_learning_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1477,7 +1656,7 @@ func (x *CompleteLessonResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CompleteLessonResponse.ProtoReflect.Descriptor instead.
 func (*CompleteLessonResponse) Descriptor() ([]byte, []int) {
-	return file_novatrail_api_v1_learning_proto_rawDescGZIP(), []int{19}
+	return file_novatrail_api_v1_learning_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *CompleteLessonResponse) GetEnd() *RunEnd {
@@ -1500,7 +1679,7 @@ type OpenAttemptRef struct {
 
 func (x *OpenAttemptRef) Reset() {
 	*x = OpenAttemptRef{}
-	mi := &file_novatrail_api_v1_learning_proto_msgTypes[20]
+	mi := &file_novatrail_api_v1_learning_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1512,7 +1691,7 @@ func (x *OpenAttemptRef) String() string {
 func (*OpenAttemptRef) ProtoMessage() {}
 
 func (x *OpenAttemptRef) ProtoReflect() protoreflect.Message {
-	mi := &file_novatrail_api_v1_learning_proto_msgTypes[20]
+	mi := &file_novatrail_api_v1_learning_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1525,7 +1704,7 @@ func (x *OpenAttemptRef) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use OpenAttemptRef.ProtoReflect.Descriptor instead.
 func (*OpenAttemptRef) Descriptor() ([]byte, []int) {
-	return file_novatrail_api_v1_learning_proto_rawDescGZIP(), []int{20}
+	return file_novatrail_api_v1_learning_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *OpenAttemptRef) GetAttemptId() string {
@@ -1558,7 +1737,7 @@ type LessonRunRef struct {
 
 func (x *LessonRunRef) Reset() {
 	*x = LessonRunRef{}
-	mi := &file_novatrail_api_v1_learning_proto_msgTypes[21]
+	mi := &file_novatrail_api_v1_learning_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1570,7 +1749,7 @@ func (x *LessonRunRef) String() string {
 func (*LessonRunRef) ProtoMessage() {}
 
 func (x *LessonRunRef) ProtoReflect() protoreflect.Message {
-	mi := &file_novatrail_api_v1_learning_proto_msgTypes[21]
+	mi := &file_novatrail_api_v1_learning_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1583,7 +1762,7 @@ func (x *LessonRunRef) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LessonRunRef.ProtoReflect.Descriptor instead.
 func (*LessonRunRef) Descriptor() ([]byte, []int) {
-	return file_novatrail_api_v1_learning_proto_rawDescGZIP(), []int{21}
+	return file_novatrail_api_v1_learning_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *LessonRunRef) GetLessonRunId() string {
@@ -1611,7 +1790,18 @@ var File_novatrail_api_v1_learning_proto protoreflect.FileDescriptor
 
 const file_novatrail_api_v1_learning_proto_rawDesc = "" +
 	"\n" +
-	"\x1fnovatrail/api/v1/learning.proto\x12\x10novatrail.api.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1enovatrail/api/v1/attempt.proto\x1a\x1cnovatrail/api/v1/cause.proto\x1a\x1enovatrail/api/v1/package.proto\"\xb8\x01\n" +
+	"\x1fnovatrail/api/v1/learning.proto\x12\x10novatrail.api.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1enovatrail/api/v1/attempt.proto\x1a\x1cnovatrail/api/v1/cause.proto\x1a\x1enovatrail/api/v1/package.proto\"\x93\x01\n" +
+	"\x12PreviewGoalRequest\x12\x1d\n" +
+	"\n" +
+	"profile_id\x18\x01 \x01(\tR\tprofileId\x120\n" +
+	"\x06action\x18\x02 \x01(\x0e2\x18.novatrail.api.v1.ActionR\x06action\x12,\n" +
+	"\x05draft\x18\x03 \x01(\v2\x16.novatrail.api.v1.GoalR\x05draft\"Q\n" +
+	"\x13PreviewGoalResponse\x12:\n" +
+	"\x06skills\x18\x01 \x03(\v2\".novatrail.api.v1.GoalPreviewSkillR\x06skills\"b\n" +
+	"\x10GoalPreviewSkill\x12\x14\n" +
+	"\x05skill\x18\x01 \x01(\tR\x05skill\x12\x1b\n" +
+	"\tmodule_id\x18\x02 \x01(\tR\bmoduleId\x12\x1b\n" +
+	"\tgoal_item\x18\x03 \x01(\x05R\bgoalItem\"\xb8\x01\n" +
 	"\x11ChooseNextRequest\x12\x1d\n" +
 	"\n" +
 	"profile_id\x18\x01 \x01(\tR\tprofileId\x12'\n" +
@@ -1718,10 +1908,11 @@ const file_novatrail_api_v1_learning_proto_rawDesc = "" +
 	"\x18LESSON_STATE_UNSPECIFIED\x10\x00\x12\x14\n" +
 	"\x10LESSON_STATE_NEW\x10\x01\x12\x15\n" +
 	"\x11LESSON_STATE_OPEN\x10\x02\x12\x17\n" +
-	"\x13LESSON_STATE_PASSED\x10\x032\xa7\x05\n" +
+	"\x13LESSON_STATE_PASSED\x10\x032\x83\x06\n" +
 	"\x0fLearningService\x12W\n" +
 	"\n" +
-	"ChooseNext\x12#.novatrail.api.v1.ChooseNextRequest\x1a$.novatrail.api.v1.ChooseNextResponse\x12]\n" +
+	"ChooseNext\x12#.novatrail.api.v1.ChooseNextRequest\x1a$.novatrail.api.v1.ChooseNextResponse\x12Z\n" +
+	"\vPreviewGoal\x12$.novatrail.api.v1.PreviewGoalRequest\x1a%.novatrail.api.v1.PreviewGoalResponse\x12]\n" +
 	"\fBeginAttempt\x12%.novatrail.api.v1.BeginAttemptRequest\x1a&.novatrail.api.v1.BeginAttemptResponse\x12c\n" +
 	"\x0eGetOpenAttempt\x12'.novatrail.api.v1.GetOpenAttemptRequest\x1a(.novatrail.api.v1.GetOpenAttemptResponse\x12W\n" +
 	"\n" +
@@ -1744,79 +1935,89 @@ func file_novatrail_api_v1_learning_proto_rawDescGZIP() []byte {
 }
 
 var file_novatrail_api_v1_learning_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_novatrail_api_v1_learning_proto_msgTypes = make([]protoimpl.MessageInfo, 22)
+var file_novatrail_api_v1_learning_proto_msgTypes = make([]protoimpl.MessageInfo, 25)
 var file_novatrail_api_v1_learning_proto_goTypes = []any{
 	(LessonState)(0),               // 0: novatrail.api.v1.LessonState
-	(*ChooseNextRequest)(nil),      // 1: novatrail.api.v1.ChooseNextRequest
-	(*ChooseNextResponse)(nil),     // 2: novatrail.api.v1.ChooseNextResponse
-	(*BeginAttemptRequest)(nil),    // 3: novatrail.api.v1.BeginAttemptRequest
-	(*BeginAttemptResponse)(nil),   // 4: novatrail.api.v1.BeginAttemptResponse
-	(*SegmentPlace)(nil),           // 5: novatrail.api.v1.SegmentPlace
-	(*AttemptStart)(nil),           // 6: novatrail.api.v1.AttemptStart
-	(*GetOpenAttemptRequest)(nil),  // 7: novatrail.api.v1.GetOpenAttemptRequest
-	(*GetOpenAttemptResponse)(nil), // 8: novatrail.api.v1.GetOpenAttemptResponse
-	(*OpenAttempt)(nil),            // 9: novatrail.api.v1.OpenAttempt
-	(*EssaySubmission)(nil),        // 10: novatrail.api.v1.EssaySubmission
-	(*OpenLessonRequest)(nil),      // 11: novatrail.api.v1.OpenLessonRequest
-	(*OpenLessonResponse)(nil),     // 12: novatrail.api.v1.OpenLessonResponse
-	(*ListLessonsRequest)(nil),     // 13: novatrail.api.v1.ListLessonsRequest
-	(*ListLessonsResponse)(nil),    // 14: novatrail.api.v1.ListLessonsResponse
-	(*ModuleLesson)(nil),           // 15: novatrail.api.v1.ModuleLesson
-	(*GetLessonRunRequest)(nil),    // 16: novatrail.api.v1.GetLessonRunRequest
-	(*GetLessonRunResponse)(nil),   // 17: novatrail.api.v1.GetLessonRunResponse
-	(*LessonRun)(nil),              // 18: novatrail.api.v1.LessonRun
-	(*CompleteLessonRequest)(nil),  // 19: novatrail.api.v1.CompleteLessonRequest
-	(*CompleteLessonResponse)(nil), // 20: novatrail.api.v1.CompleteLessonResponse
-	(*OpenAttemptRef)(nil),         // 21: novatrail.api.v1.OpenAttemptRef
-	(*LessonRunRef)(nil),           // 22: novatrail.api.v1.LessonRunRef
-	(*EngineChoice)(nil),           // 23: novatrail.api.v1.EngineChoice
-	(*OpenView)(nil),               // 24: novatrail.api.v1.OpenView
-	(*ItemVerdict)(nil),            // 25: novatrail.api.v1.ItemVerdict
-	(*RungHint)(nil),               // 26: novatrail.api.v1.RungHint
-	(*timestamppb.Timestamp)(nil),  // 27: google.protobuf.Timestamp
-	(SubmissionEnd)(0),             // 28: novatrail.api.v1.SubmissionEnd
-	(*RunEnd)(nil),                 // 29: novatrail.api.v1.RunEnd
+	(*PreviewGoalRequest)(nil),     // 1: novatrail.api.v1.PreviewGoalRequest
+	(*PreviewGoalResponse)(nil),    // 2: novatrail.api.v1.PreviewGoalResponse
+	(*GoalPreviewSkill)(nil),       // 3: novatrail.api.v1.GoalPreviewSkill
+	(*ChooseNextRequest)(nil),      // 4: novatrail.api.v1.ChooseNextRequest
+	(*ChooseNextResponse)(nil),     // 5: novatrail.api.v1.ChooseNextResponse
+	(*BeginAttemptRequest)(nil),    // 6: novatrail.api.v1.BeginAttemptRequest
+	(*BeginAttemptResponse)(nil),   // 7: novatrail.api.v1.BeginAttemptResponse
+	(*SegmentPlace)(nil),           // 8: novatrail.api.v1.SegmentPlace
+	(*AttemptStart)(nil),           // 9: novatrail.api.v1.AttemptStart
+	(*GetOpenAttemptRequest)(nil),  // 10: novatrail.api.v1.GetOpenAttemptRequest
+	(*GetOpenAttemptResponse)(nil), // 11: novatrail.api.v1.GetOpenAttemptResponse
+	(*OpenAttempt)(nil),            // 12: novatrail.api.v1.OpenAttempt
+	(*EssaySubmission)(nil),        // 13: novatrail.api.v1.EssaySubmission
+	(*OpenLessonRequest)(nil),      // 14: novatrail.api.v1.OpenLessonRequest
+	(*OpenLessonResponse)(nil),     // 15: novatrail.api.v1.OpenLessonResponse
+	(*ListLessonsRequest)(nil),     // 16: novatrail.api.v1.ListLessonsRequest
+	(*ListLessonsResponse)(nil),    // 17: novatrail.api.v1.ListLessonsResponse
+	(*ModuleLesson)(nil),           // 18: novatrail.api.v1.ModuleLesson
+	(*GetLessonRunRequest)(nil),    // 19: novatrail.api.v1.GetLessonRunRequest
+	(*GetLessonRunResponse)(nil),   // 20: novatrail.api.v1.GetLessonRunResponse
+	(*LessonRun)(nil),              // 21: novatrail.api.v1.LessonRun
+	(*CompleteLessonRequest)(nil),  // 22: novatrail.api.v1.CompleteLessonRequest
+	(*CompleteLessonResponse)(nil), // 23: novatrail.api.v1.CompleteLessonResponse
+	(*OpenAttemptRef)(nil),         // 24: novatrail.api.v1.OpenAttemptRef
+	(*LessonRunRef)(nil),           // 25: novatrail.api.v1.LessonRunRef
+	(Action)(0),                    // 26: novatrail.api.v1.Action
+	(*Goal)(nil),                   // 27: novatrail.api.v1.Goal
+	(*EngineChoice)(nil),           // 28: novatrail.api.v1.EngineChoice
+	(*OpenView)(nil),               // 29: novatrail.api.v1.OpenView
+	(*ItemVerdict)(nil),            // 30: novatrail.api.v1.ItemVerdict
+	(*RungHint)(nil),               // 31: novatrail.api.v1.RungHint
+	(*timestamppb.Timestamp)(nil),  // 32: google.protobuf.Timestamp
+	(SubmissionEnd)(0),             // 33: novatrail.api.v1.SubmissionEnd
+	(*RunEnd)(nil),                 // 34: novatrail.api.v1.RunEnd
 }
 var file_novatrail_api_v1_learning_proto_depIdxs = []int32{
-	23, // 0: novatrail.api.v1.ChooseNextResponse.choice:type_name -> novatrail.api.v1.EngineChoice
-	5,  // 1: novatrail.api.v1.BeginAttemptRequest.segment:type_name -> novatrail.api.v1.SegmentPlace
-	6,  // 2: novatrail.api.v1.BeginAttemptResponse.attempt:type_name -> novatrail.api.v1.AttemptStart
-	24, // 3: novatrail.api.v1.AttemptStart.task:type_name -> novatrail.api.v1.OpenView
-	5,  // 4: novatrail.api.v1.AttemptStart.segment:type_name -> novatrail.api.v1.SegmentPlace
-	9,  // 5: novatrail.api.v1.GetOpenAttemptResponse.attempt:type_name -> novatrail.api.v1.OpenAttempt
-	6,  // 6: novatrail.api.v1.OpenAttempt.start:type_name -> novatrail.api.v1.AttemptStart
-	25, // 7: novatrail.api.v1.OpenAttempt.items:type_name -> novatrail.api.v1.ItemVerdict
-	26, // 8: novatrail.api.v1.OpenAttempt.rung:type_name -> novatrail.api.v1.RungHint
-	10, // 9: novatrail.api.v1.OpenAttempt.essay_submissions:type_name -> novatrail.api.v1.EssaySubmission
-	27, // 10: novatrail.api.v1.EssaySubmission.submitted_at:type_name -> google.protobuf.Timestamp
-	28, // 11: novatrail.api.v1.EssaySubmission.end:type_name -> novatrail.api.v1.SubmissionEnd
-	18, // 12: novatrail.api.v1.OpenLessonResponse.run:type_name -> novatrail.api.v1.LessonRun
-	15, // 13: novatrail.api.v1.ListLessonsResponse.lessons:type_name -> novatrail.api.v1.ModuleLesson
-	0,  // 14: novatrail.api.v1.ModuleLesson.state:type_name -> novatrail.api.v1.LessonState
-	18, // 15: novatrail.api.v1.GetLessonRunResponse.run:type_name -> novatrail.api.v1.LessonRun
-	24, // 16: novatrail.api.v1.LessonRun.lesson:type_name -> novatrail.api.v1.OpenView
-	21, // 17: novatrail.api.v1.LessonRun.open_attempt:type_name -> novatrail.api.v1.OpenAttemptRef
-	29, // 18: novatrail.api.v1.CompleteLessonResponse.end:type_name -> novatrail.api.v1.RunEnd
-	5,  // 19: novatrail.api.v1.OpenAttemptRef.segment:type_name -> novatrail.api.v1.SegmentPlace
-	1,  // 20: novatrail.api.v1.LearningService.ChooseNext:input_type -> novatrail.api.v1.ChooseNextRequest
-	3,  // 21: novatrail.api.v1.LearningService.BeginAttempt:input_type -> novatrail.api.v1.BeginAttemptRequest
-	7,  // 22: novatrail.api.v1.LearningService.GetOpenAttempt:input_type -> novatrail.api.v1.GetOpenAttemptRequest
-	11, // 23: novatrail.api.v1.LearningService.OpenLesson:input_type -> novatrail.api.v1.OpenLessonRequest
-	13, // 24: novatrail.api.v1.LearningService.ListLessons:input_type -> novatrail.api.v1.ListLessonsRequest
-	16, // 25: novatrail.api.v1.LearningService.GetLessonRun:input_type -> novatrail.api.v1.GetLessonRunRequest
-	19, // 26: novatrail.api.v1.LearningService.CompleteLesson:input_type -> novatrail.api.v1.CompleteLessonRequest
-	2,  // 27: novatrail.api.v1.LearningService.ChooseNext:output_type -> novatrail.api.v1.ChooseNextResponse
-	4,  // 28: novatrail.api.v1.LearningService.BeginAttempt:output_type -> novatrail.api.v1.BeginAttemptResponse
-	8,  // 29: novatrail.api.v1.LearningService.GetOpenAttempt:output_type -> novatrail.api.v1.GetOpenAttemptResponse
-	12, // 30: novatrail.api.v1.LearningService.OpenLesson:output_type -> novatrail.api.v1.OpenLessonResponse
-	14, // 31: novatrail.api.v1.LearningService.ListLessons:output_type -> novatrail.api.v1.ListLessonsResponse
-	17, // 32: novatrail.api.v1.LearningService.GetLessonRun:output_type -> novatrail.api.v1.GetLessonRunResponse
-	20, // 33: novatrail.api.v1.LearningService.CompleteLesson:output_type -> novatrail.api.v1.CompleteLessonResponse
-	27, // [27:34] is the sub-list for method output_type
-	20, // [20:27] is the sub-list for method input_type
-	20, // [20:20] is the sub-list for extension type_name
-	20, // [20:20] is the sub-list for extension extendee
-	0,  // [0:20] is the sub-list for field type_name
+	26, // 0: novatrail.api.v1.PreviewGoalRequest.action:type_name -> novatrail.api.v1.Action
+	27, // 1: novatrail.api.v1.PreviewGoalRequest.draft:type_name -> novatrail.api.v1.Goal
+	3,  // 2: novatrail.api.v1.PreviewGoalResponse.skills:type_name -> novatrail.api.v1.GoalPreviewSkill
+	28, // 3: novatrail.api.v1.ChooseNextResponse.choice:type_name -> novatrail.api.v1.EngineChoice
+	8,  // 4: novatrail.api.v1.BeginAttemptRequest.segment:type_name -> novatrail.api.v1.SegmentPlace
+	9,  // 5: novatrail.api.v1.BeginAttemptResponse.attempt:type_name -> novatrail.api.v1.AttemptStart
+	29, // 6: novatrail.api.v1.AttemptStart.task:type_name -> novatrail.api.v1.OpenView
+	8,  // 7: novatrail.api.v1.AttemptStart.segment:type_name -> novatrail.api.v1.SegmentPlace
+	12, // 8: novatrail.api.v1.GetOpenAttemptResponse.attempt:type_name -> novatrail.api.v1.OpenAttempt
+	9,  // 9: novatrail.api.v1.OpenAttempt.start:type_name -> novatrail.api.v1.AttemptStart
+	30, // 10: novatrail.api.v1.OpenAttempt.items:type_name -> novatrail.api.v1.ItemVerdict
+	31, // 11: novatrail.api.v1.OpenAttempt.rung:type_name -> novatrail.api.v1.RungHint
+	13, // 12: novatrail.api.v1.OpenAttempt.essay_submissions:type_name -> novatrail.api.v1.EssaySubmission
+	32, // 13: novatrail.api.v1.EssaySubmission.submitted_at:type_name -> google.protobuf.Timestamp
+	33, // 14: novatrail.api.v1.EssaySubmission.end:type_name -> novatrail.api.v1.SubmissionEnd
+	21, // 15: novatrail.api.v1.OpenLessonResponse.run:type_name -> novatrail.api.v1.LessonRun
+	18, // 16: novatrail.api.v1.ListLessonsResponse.lessons:type_name -> novatrail.api.v1.ModuleLesson
+	0,  // 17: novatrail.api.v1.ModuleLesson.state:type_name -> novatrail.api.v1.LessonState
+	21, // 18: novatrail.api.v1.GetLessonRunResponse.run:type_name -> novatrail.api.v1.LessonRun
+	29, // 19: novatrail.api.v1.LessonRun.lesson:type_name -> novatrail.api.v1.OpenView
+	24, // 20: novatrail.api.v1.LessonRun.open_attempt:type_name -> novatrail.api.v1.OpenAttemptRef
+	34, // 21: novatrail.api.v1.CompleteLessonResponse.end:type_name -> novatrail.api.v1.RunEnd
+	8,  // 22: novatrail.api.v1.OpenAttemptRef.segment:type_name -> novatrail.api.v1.SegmentPlace
+	4,  // 23: novatrail.api.v1.LearningService.ChooseNext:input_type -> novatrail.api.v1.ChooseNextRequest
+	1,  // 24: novatrail.api.v1.LearningService.PreviewGoal:input_type -> novatrail.api.v1.PreviewGoalRequest
+	6,  // 25: novatrail.api.v1.LearningService.BeginAttempt:input_type -> novatrail.api.v1.BeginAttemptRequest
+	10, // 26: novatrail.api.v1.LearningService.GetOpenAttempt:input_type -> novatrail.api.v1.GetOpenAttemptRequest
+	14, // 27: novatrail.api.v1.LearningService.OpenLesson:input_type -> novatrail.api.v1.OpenLessonRequest
+	16, // 28: novatrail.api.v1.LearningService.ListLessons:input_type -> novatrail.api.v1.ListLessonsRequest
+	19, // 29: novatrail.api.v1.LearningService.GetLessonRun:input_type -> novatrail.api.v1.GetLessonRunRequest
+	22, // 30: novatrail.api.v1.LearningService.CompleteLesson:input_type -> novatrail.api.v1.CompleteLessonRequest
+	5,  // 31: novatrail.api.v1.LearningService.ChooseNext:output_type -> novatrail.api.v1.ChooseNextResponse
+	2,  // 32: novatrail.api.v1.LearningService.PreviewGoal:output_type -> novatrail.api.v1.PreviewGoalResponse
+	7,  // 33: novatrail.api.v1.LearningService.BeginAttempt:output_type -> novatrail.api.v1.BeginAttemptResponse
+	11, // 34: novatrail.api.v1.LearningService.GetOpenAttempt:output_type -> novatrail.api.v1.GetOpenAttemptResponse
+	15, // 35: novatrail.api.v1.LearningService.OpenLesson:output_type -> novatrail.api.v1.OpenLessonResponse
+	17, // 36: novatrail.api.v1.LearningService.ListLessons:output_type -> novatrail.api.v1.ListLessonsResponse
+	20, // 37: novatrail.api.v1.LearningService.GetLessonRun:output_type -> novatrail.api.v1.GetLessonRunResponse
+	23, // 38: novatrail.api.v1.LearningService.CompleteLesson:output_type -> novatrail.api.v1.CompleteLessonResponse
+	31, // [31:39] is the sub-list for method output_type
+	23, // [23:31] is the sub-list for method input_type
+	23, // [23:23] is the sub-list for extension type_name
+	23, // [23:23] is the sub-list for extension extendee
+	0,  // [0:23] is the sub-list for field type_name
 }
 
 func init() { file_novatrail_api_v1_learning_proto_init() }
@@ -1827,7 +2028,7 @@ func file_novatrail_api_v1_learning_proto_init() {
 	file_novatrail_api_v1_attempt_proto_init()
 	file_novatrail_api_v1_cause_proto_init()
 	file_novatrail_api_v1_package_proto_init()
-	file_novatrail_api_v1_learning_proto_msgTypes[2].OneofWrappers = []any{
+	file_novatrail_api_v1_learning_proto_msgTypes[5].OneofWrappers = []any{
 		(*BeginAttemptRequest_ChoiceId)(nil),
 		(*BeginAttemptRequest_Segment)(nil),
 		(*BeginAttemptRequest_PreviousAttemptId)(nil),
@@ -1838,7 +2039,7 @@ func file_novatrail_api_v1_learning_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_novatrail_api_v1_learning_proto_rawDesc), len(file_novatrail_api_v1_learning_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   22,
+			NumMessages:   25,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

@@ -3,7 +3,8 @@
 // Source: novatrail/api/v1/learning.proto
 
 // The way from a module to a task in the contract between `app` and `api`: the engine's choice, the
-// beginning of an attempt and the open attempt, and lessons, which `api` leads by lesson runs. What
+// goal for the tutor that leads it across the modules and its preview, the beginning of an attempt
+// and the open attempt, and lessons, which `api` leads by lesson runs. What
 // each message means is the rule of contracts/README.md for the contract
 // between `app` and `api`.
 package apiv1connect
@@ -30,6 +31,9 @@ const (
 const (
 	// LearningServiceChooseNextProcedure is the procedure name of the LearningService's ChooseNext RPC.
 	LearningServiceChooseNextProcedure = "/novatrail.api.v1.LearningService/ChooseNext"
+	// LearningServicePreviewGoalProcedure is the procedure name of the LearningService's PreviewGoal
+	// RPC.
+	LearningServicePreviewGoalProcedure = "/novatrail.api.v1.LearningService/PreviewGoal"
 	// LearningServiceBeginAttemptProcedure is the procedure name of the LearningService's BeginAttempt
 	// RPC.
 	LearningServiceBeginAttemptProcedure = "/novatrail.api.v1.LearningService/BeginAttempt"
@@ -55,6 +59,13 @@ var (
 			StreamType: connect.StreamTypeUnary,
 			Schema:     v1.File_novatrail_api_v1_learning_proto.Services().ByName("LearningService").Methods().ByName("ChooseNext"),
 			Procedure:  LearningServiceChooseNextProcedure,
+		}
+	})
+	learningServicePreviewGoalSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_novatrail_api_v1_learning_proto.Services().ByName("LearningService").Methods().ByName("PreviewGoal"),
+			Procedure:  LearningServicePreviewGoalProcedure,
 		}
 	})
 	learningServiceBeginAttemptSpec = sync.OnceValue(func() connect.Spec {
@@ -105,9 +116,11 @@ var (
 type LearningServiceClient interface {
 	// The engine's choice of what comes next, when the learner asks for it. With a module, Solve on
 	// the tile of its tasks: a task of that module alone, on its task skill when it has one, and no
-	// lesson; a choice made so keeps the module, and every choice after it that an answer gives —
-	// the end of an attempt of the task — keeps it too. Without one, the choice is among all the
-	// modules connected and gives a lesson or a task. It closes the open attempt of a task of a
+	// lesson; a choice made so keeps the module, and every choice after it that an answer gives — the
+	// end of an attempt of the task — keeps it too. Without one — Next on the cognitive map —, the
+	// choice is among all the modules connected and gives a lesson or a task, by the goal for the
+	// tutor of the profile as it is then, `Profile.goal`, unless a skill is named; a choice toward
+	// the goal names its item, `EngineChoice.goal_item`. It closes the open attempt of a task of a
 	// module `CLOSE_REASON_LEFT`, and `app` warns beforehand that the attempt cannot be gone back to.
 	// The choice gives a lesson or a task, or nothing, with the outcome that says why, by the route
 	// the request names; with a module, a task skill on which its pool holds no task gives nothing,
@@ -117,6 +130,24 @@ type LearningServiceClient interface {
 	// module solved on the sheet, or a module and a skill both named, get `invalid_argument`. A
 	// repeat with the same idempotency key gets the same choice.
 	ChooseNext(context.Context, *v1.ChooseNextRequest) (*v1.ChooseNextResponse, error)
+	// The preview of the goal for the tutor, "The tutor will start with", on Next of the cognitive
+	// map and in the goal sheet: the first five skills toward the goal, each once, with its module
+	// and the goal's item it leads to, in the order the engine's choice across the modules would take
+	// them — for the goal the profile has, or for a draft of the sheet not saved. The engine computes
+	// it by its rule of the goal, from the learner model and the skill graphs of the modules
+	// connected at the time of the request. Consolidation, repetition and probes come in their own
+	// time and are not in it, nor is a skill with no tasks, as `ProgressService.GetSkillMap` counts
+	// it; it judges no route to AI and no quota, so Start, `ChooseNext`, may give another skill. It
+	// writes nothing: no choice is made, the open attempt stays open, and nothing goes to the
+	// evidence log. A learning action, Next, needs the right `can_learn`, and an action of an adult,
+	// the goal sheet, `can_view`; either may name a draft, and `ACTION_UNSPECIFIED` gets
+	// `invalid_argument`. A draft of more than three items, with an item twice, or with an item of
+	// neither an area nor a skill gets `invalid_argument`; an item of it that leads to no skill — an
+	// area the module format does not list, or a skill of a module not connected, with no current
+	// version or solved on the sheet, or that its graph does not have — gives none, and a skill its
+	// current version retired leads to the skills that replaced it, as in a saved goal. It repeats by
+	// the state of the profile.
+	PreviewGoal(context.Context, *v1.PreviewGoalRequest) (*v1.PreviewGoalResponse, error)
 	// Begins an attempt: by an engine's choice of a task, on a task segment of a lesson run, or the
 	// same task again. It closes the open attempt of a task of a module `CLOSE_REASON_LEFT`. A choice
 	// begins one attempt: once it has, another request by it gets `CAUSE_ALREADY_EXISTS`, and `app`
@@ -187,9 +218,11 @@ func NewLearningServiceClient(client *connect.Client) LearningServiceClient {
 type LearningServiceHandler interface {
 	// The engine's choice of what comes next, when the learner asks for it. With a module, Solve on
 	// the tile of its tasks: a task of that module alone, on its task skill when it has one, and no
-	// lesson; a choice made so keeps the module, and every choice after it that an answer gives —
-	// the end of an attempt of the task — keeps it too. Without one, the choice is among all the
-	// modules connected and gives a lesson or a task. It closes the open attempt of a task of a
+	// lesson; a choice made so keeps the module, and every choice after it that an answer gives — the
+	// end of an attempt of the task — keeps it too. Without one — Next on the cognitive map —, the
+	// choice is among all the modules connected and gives a lesson or a task, by the goal for the
+	// tutor of the profile as it is then, `Profile.goal`, unless a skill is named; a choice toward
+	// the goal names its item, `EngineChoice.goal_item`. It closes the open attempt of a task of a
 	// module `CLOSE_REASON_LEFT`, and `app` warns beforehand that the attempt cannot be gone back to.
 	// The choice gives a lesson or a task, or nothing, with the outcome that says why, by the route
 	// the request names; with a module, a task skill on which its pool holds no task gives nothing,
@@ -199,6 +232,24 @@ type LearningServiceHandler interface {
 	// module solved on the sheet, or a module and a skill both named, get `invalid_argument`. A
 	// repeat with the same idempotency key gets the same choice.
 	ChooseNext(context.Context, *v1.ChooseNextRequest) (*v1.ChooseNextResponse, error)
+	// The preview of the goal for the tutor, "The tutor will start with", on Next of the cognitive
+	// map and in the goal sheet: the first five skills toward the goal, each once, with its module
+	// and the goal's item it leads to, in the order the engine's choice across the modules would take
+	// them — for the goal the profile has, or for a draft of the sheet not saved. The engine computes
+	// it by its rule of the goal, from the learner model and the skill graphs of the modules
+	// connected at the time of the request. Consolidation, repetition and probes come in their own
+	// time and are not in it, nor is a skill with no tasks, as `ProgressService.GetSkillMap` counts
+	// it; it judges no route to AI and no quota, so Start, `ChooseNext`, may give another skill. It
+	// writes nothing: no choice is made, the open attempt stays open, and nothing goes to the
+	// evidence log. A learning action, Next, needs the right `can_learn`, and an action of an adult,
+	// the goal sheet, `can_view`; either may name a draft, and `ACTION_UNSPECIFIED` gets
+	// `invalid_argument`. A draft of more than three items, with an item twice, or with an item of
+	// neither an area nor a skill gets `invalid_argument`; an item of it that leads to no skill — an
+	// area the module format does not list, or a skill of a module not connected, with no current
+	// version or solved on the sheet, or that its graph does not have — gives none, and a skill its
+	// current version retired leads to the skills that replaced it, as in a saved goal. It repeats by
+	// the state of the profile.
+	PreviewGoal(context.Context, *v1.PreviewGoalRequest) (*v1.PreviewGoalResponse, error)
 	// Begins an attempt: by an engine's choice of a task, on a task segment of a lesson run, or the
 	// same task again. It closes the open attempt of a task of a module `CLOSE_REASON_LEFT`. A choice
 	// begins one attempt: once it has, another request by it gets `CAUSE_ALREADY_EXISTS`, and `app`
@@ -265,6 +316,7 @@ func RegisterLearningServiceHandler(server *connect.Server, svc LearningServiceH
 	adapter := learningServiceHandler{svc: svc}
 	server.Register(
 		connect.Method{Spec: learningServiceChooseNextSpec(), Handler: adapter.chooseNext},
+		connect.Method{Spec: learningServicePreviewGoalSpec(), Handler: adapter.previewGoal},
 		connect.Method{Spec: learningServiceBeginAttemptSpec(), Handler: adapter.beginAttempt},
 		connect.Method{Spec: learningServiceGetOpenAttemptSpec(), Handler: adapter.getOpenAttempt},
 		connect.Method{Spec: learningServiceOpenLessonSpec(), Handler: adapter.openLesson},
@@ -279,6 +331,10 @@ type UnimplementedLearningServiceHandler struct{}
 
 func (UnimplementedLearningServiceHandler) ChooseNext(context.Context, *v1.ChooseNextRequest) (*v1.ChooseNextResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, "novatrail.api.v1.LearningService.ChooseNext is not implemented")
+}
+
+func (UnimplementedLearningServiceHandler) PreviewGoal(context.Context, *v1.PreviewGoalRequest) (*v1.PreviewGoalResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "novatrail.api.v1.LearningService.PreviewGoal is not implemented")
 }
 
 func (UnimplementedLearningServiceHandler) BeginAttempt(context.Context, *v1.BeginAttemptRequest) (*v1.BeginAttemptResponse, error) {
@@ -312,6 +368,14 @@ type learningServiceClient struct {
 func (c *learningServiceClient) ChooseNext(ctx context.Context, req *v1.ChooseNextRequest) (*v1.ChooseNextResponse, error) {
 	var res v1.ChooseNextResponse
 	if err := c.client.CallUnary(ctx, learningServiceChooseNextSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *learningServiceClient) PreviewGoal(ctx context.Context, req *v1.PreviewGoalRequest) (*v1.PreviewGoalResponse, error) {
+	var res v1.PreviewGoalResponse
+	if err := c.client.CallUnary(ctx, learningServicePreviewGoalSpec(), req, &res); err != nil {
 		return nil, err
 	}
 	return &res, nil
@@ -373,6 +437,18 @@ func (h learningServiceHandler) chooseNext(ctx context.Context, _ connect.Spec, 
 		return err
 	}
 	res, err := h.svc.ChooseNext(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h learningServiceHandler) previewGoal(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.PreviewGoalRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.PreviewGoal(ctx, &req)
 	if err != nil {
 		return err
 	}
