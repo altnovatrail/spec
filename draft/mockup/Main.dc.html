@@ -447,6 +447,7 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
 /* What the cells show, Skills or Lessons, once the lessons are remade: two segments on a grey track, the one shown white; each 44 high. */
 :where(.ph-home) .nt-seg { display: inline-flex; flex: none; align-self: flex-start; padding: 0.1875rem; border-radius: 1.5625rem; background: rgb(242, 242, 247); }
 :where(.ph-home .ph-homemain) .nt-seg > button { padding: 0 1rem; border: 0; border-radius: 1.375rem; background: transparent; color: #3a3a3c; font-size: 0.875rem; font-weight: 500; }
+:where(.ph-home .ph-homemain) .nt-seg > button[aria-disabled="true"] { display: inline-flex; align-items: center; gap: 0.3125rem; border-color: transparent; background: transparent; color: #8e8e93; cursor: default; } :where(.ph-home) .nt-seg > button[aria-disabled="true"] > svg { font-size: 0.8125rem; }
 :where(.ph-home .ph-homemain) .nt-seg > button[aria-pressed="true"] { background: #ffffff; color: #1d1d1f; box-shadow: rgba(0, 0, 0, 0.14) 0px 1px 3px; }
 /* The lesson's tile once the lessons are remade: the ring of the lessons passed, how many in words, and the step of this one. */
 :where(.ph-home) .nt-mode-prog { display: flex; flex: 1 1 auto; align-items: center; gap: 0.75rem; min-inline-size: 0px; }
@@ -2597,8 +2598,8 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
                   <p class="nt-subject-stat">{{m.done}}</p>
                 </div>
                 <div class="nt-subject-acts">
-                  <!-- What the cells show, once the lessons are remade: the skills or the lessons, before the skill map. -->
-                  <sc-if value="{{m.modes}}" hint-placeholder-val="{{ false }}"><div class="nt-seg" role="group" aria-label="What the squares show"><button aria-pressed="{{m.skillsStr}}" onClick="{{m.showSkills}}">Skills</button><button aria-pressed="{{m.lessonsStr}}" onClick="{{m.showLessons}}">Lessons</button></div></sc-if>
+                  <!-- What the cells show, the skills or the lessons, before the skill map; Lessons shut under its lock while the lessons are remade. -->
+                  <sc-if value="{{m.modes}}" hint-placeholder-val="{{ false }}"><div class="nt-seg" role="group" aria-label="What the squares show"><button aria-pressed="{{m.skillsStr}}" onClick="{{m.showSkills}}">Skills</button><sc-if value="{{m.lessonsShut}}" hint-placeholder-val="{{ true }}"><button aria-pressed="false" aria-disabled="true" aria-label="Lessons — the lessons are being remade" class="tip tip-b" data-tip="The lessons are being remade"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5z"></path></svg>Lessons</button></sc-if><sc-if value="{{m.lessonsLive}}" hint-placeholder-val="{{ false }}"><button aria-pressed="{{m.lessonsStr}}" onClick="{{m.showLessons}}">Lessons</button></sc-if></div></sc-if>
                   <button class="nt-icon-only nt-subject-map tip tip-b" onClick="{{m.map}}" aria-label="Skill map" data-tip="Skill map"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="{{hs.ai.skillMap}}"></path></svg></button>
                 </div>
               </div>
@@ -6770,7 +6771,7 @@ class Component extends DCLogic {
       const rec = ['review', 'progress', 'ready', 'rubric'].flatMap((st) => skills.filter((k) => k.st === st && !k.noTasks)).slice(0, 3);
       const go = { open: m.sheet ? this.openBoard : () => this.openLesson(key), openAria: 'Continue the lesson ' + (L ? L.title : ''), mapAria: 'Skill map of ' + m.name,
         map: () => this.setState({ screen: 'map', mapMod: key, helpOpen: false, switchOpen: false, tasksPick: null }),
-        modes: false, ring: false, hasLesson: !!L && !m.sheet, lesson: L ? L.title : '', lessonOff: true, lessonOffStr: 'true', lessonOn: false, lessonEyebrow: 'Lesson · Soon', lessonsAria: (L ? L.title : '') + ': every lesson of ' + m.name,
+        modes: false, lessonsShut: false, lessonsLive: false, ring: false, hasLesson: !!L && !m.sheet, lesson: L ? L.title : '', lessonOff: true, lessonOffStr: 'true', lessonOn: false, lessonEyebrow: 'Lesson · Soon', lessonsAria: (L ? L.title : '') + ': every lesson of ' + m.name,
         lessons: () => this.setState({ screen: 'lessons', lessonsMod: key, helpOpen: false, switchOpen: false, tasksPick: null }),
         lessonStep: 'The lessons are being remade', lessonWas: L ? 'Step ' + at + ' of ' + L.segs.length + ' · in the author’s order' : '', lessonPct: L ? Math.round(at / L.segs.length * 100) + '%' : '0%',
         own: !!own, ownStr: String(!!own), ai: !own, aiStr: String(!own), pickOn, pickStr: String(pickOn),
@@ -6851,20 +6852,22 @@ class Component extends DCLogic {
         aria: 'All the skills: ' + STATES.map((x, i) => x[1] + ': ' + m.sk[i]).join(', '), ...lp };
   }
 
-  // A card's lessons once they are remade — the demo's switch lessonsOpen; while they are remade, nothing. The card's choice of what its cells
-  // show, Skills or Lessons, before the skill map, skills at first; the lesson's tile open, with
+  // A card's lessons once they are remade — the demo's switch lessonsOpen; while they are remade, and on a course's grade, which has no lessons
+  // in the demo, the choice stands with Lessons shut under its lock. The card's choice of what its cells show, Skills or Lessons, before the
+  // skill map, skills at first; the lesson's tile open, with
   // the ring of the lessons passed, the step of its own and All lessons; in Lessons, the cells of the lessons by the tiers ListLessons gives,
   // each passed, begun or not begun, the lesson of the tile ringed as next, the line under the title counting the lessons passed, and the legend
-  // of the lessons, the next one named until the pointer is on another. A course's grade has no lessons in the demo.
+  // of the lessons, the next one named until the pointer is on another.
   lessonsPart(s, m, key, go, legend, laid, under) {
-    const groups = s.lessonsOpen && !m.sheet && !m.tiers && MAPS[key] ? LESSON_LIST[key] : null;
-    if (!groups) return { modes: false, ring: false };
+    if (m.sheet) return { modes: false, ring: false };
+    const groups = s.lessonsOpen && !m.tiers && MAPS[key] ? LESSON_LIST[key] : null;
+    if (!groups) return { modes: true, lessonsShut: true, lessonsLive: false, skillsStr: 'true', showSkills: () => {}, ring: false };
     const list = groups.flat(), tierOf = LESSON_TIER[key], at = LESSON_AT[key] || 1, n = list.length;
     const passed = list.filter((x) => x[1] === 'passed').length, begun = list.filter((x) => x[1] === 'begun').length;
     const next = list.findIndex((x) => x[1] === 'begun') >= 0 ? list.findIndex((x) => x[1] === 'begun') : Math.max(0, list.findIndex((x) => x[1] === 'new'));
     const [title, tst, steps] = list[next], lessonsOn = (s.cellsMode || {})[m.name] === 'lessons';
     const setMode = (v) => this.setState({ cellsMode: { ...(this.state.cellsMode || {}), [m.name]: v }, dotsAt: null });
-    const base = { modes: true, skillsStr: String(!lessonsOn), lessonsStr: String(lessonsOn), showSkills: () => setMode('skills'), showLessons: () => setMode('lessons'),
+    const base = { modes: true, lessonsShut: false, lessonsLive: true, skillsStr: String(!lessonsOn), lessonsStr: String(lessonsOn), showSkills: () => setMode('skills'), showLessons: () => setMode('lessons'),
       lessonOff: false, lessonOffStr: 'false', lessonEyebrow: 'Lesson · Next', lesson: title, lessonsAria: title + ': every lesson of ' + m.name, openAria: 'Continue the lesson ' + title,
       ring: true, ringArc: passed > 0, ringDash: (passed / n * 94.2).toFixed(1) + ' 100', ringText: passed + '/' + n, ringLine: passed + ' of ' + n + ' lessons passed',
       ringSub: tst === 'begun' ? 'This lesson: step ' + at + ' of ' + steps : 'This lesson: ' + steps + ' steps' };

@@ -362,6 +362,11 @@ message ModuleLesson {
   // The places of the task segments of its open run that have ended, in order: beside
   // `LESSON_STATE_OPEN` alone.
   repeated int32 ended_segments = 6;
+  // The tier of the lesson in its module's skill graph, from 0: the least of the tiers of its
+  // skills, as `skill_tiers` of `GetSkillGraph` numbers them, so that the cells of the lessons
+  // stand by the tiers of the skill map; on the package of its open run when the current version
+  // does not list it.
+  int32 tier = 7;
 }
 
 // The state of a lesson for a profile. A state its build does not know `app` reads as
