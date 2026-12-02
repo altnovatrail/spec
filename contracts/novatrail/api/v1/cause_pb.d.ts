@@ -237,9 +237,9 @@ export declare const EngineChoiceSchema: GenMessage<EngineChoice>;
 /**
  * The goal for the tutor of a profile: up to three items in order of importance, each an area or a
  * skill, which change only which reachable skill and module the engine's choice across the
- * modules takes; the corridor, consolidation, repetition and probes stay as they are. With none,
- * the tutor leads the modules evenly. An adult sets it, `AccountService.SetGoal`, and the learner
- * sees it, a child too.
+ * modules takes, in two of its every three choices; the corridor, consolidation, repetition and
+ * probes stay as they are. With none, the tutor leads the modules evenly. An adult sets it,
+ * `AccountService.SetGoal`, and the learner sees it, a child too.
  *
  * @generated from message novatrail.api.v1.Goal
  */
@@ -1045,8 +1045,10 @@ export enum ReasonCode {
 
   /**
    * To the goal: a choice across the modules on a reachable skill that an item of the goal for
-   * the tutor leads to, by the turns of the goal's items. Consolidation, repetition and probes keep
-   * their codes; which other branches of its rule the goal takes the place of is the engine's.
+   * the tutor leads to, by the turns of the goal's items: in the goal's turn, two choices of three,
+   * in place of a new skill, the author's order and the queue. The lesson of an open run,
+   * consolidation, repetition and probes keep their codes, and so does a module's turn while it
+   * places the learner.
    *
    * @generated from enum value: REASON_CODE_TO_GOAL = 11;
    */

@@ -62,8 +62,8 @@ export declare const PreviewGoalRequestSchema: GenMessage<PreviewGoalRequest>;
  */
 export declare type PreviewGoalResponse = Message<"novatrail.api.v1.PreviewGoalResponse"> & {
   /**
-   * The first five skills toward the goal, in the order the choice would take them: fewer when the
-   * goal leads to fewer, and none with no goal.
+   * The first five skills toward the goal, by the turns of the goal's items from the first: fewer
+   * when the goal leads to fewer, and none with no goal.
    *
    * @generated from field: repeated novatrail.api.v1.GoalPreviewSkill skills = 1;
    */
@@ -1031,16 +1031,16 @@ export declare const LearningService: GenService<{
   /**
    * The preview of the goal for the tutor, "The tutor will start with", on Next of the cognitive
    * map and in the goal sheet: the first five skills toward the goal, each once, with its module
-   * and the goal's item it leads to, in the order the engine's choice across the modules would take
-   * them — for the goal the profile has, or for a draft of the sheet not saved. The engine computes
-   * it by its rule of the goal, from the learner model and the skill graphs of the modules
-   * connected at the time of the request. Consolidation, repetition and probes come in their own
-   * time and are not in it, nor is a skill with no tasks, as `ProgressService.GetSkillMap` counts
-   * it; it judges no route to AI and no quota, so Start, `ChooseNext`, may give another skill. It
-   * writes nothing: no choice is made, the open attempt stays open, and nothing goes to the
-   * evidence log. A learning action, Next, needs the right `can_learn`, and an action of an adult,
-   * the goal sheet, `can_view`; either may name a draft, and `ACTION_UNSPECIFIED` gets
-   * `invalid_argument`. A draft of more than three items, with an item twice, or with an item of
+   * and the goal's item it leads to, by the turns of the goal's items from the first — for the goal
+   * the profile has, or for a draft of the sheet not saved. The engine computes it by its rule of
+   * the goal, from the learner model and the skill graphs of the modules connected at the time of
+   * the request. Consolidation, repetition, probes and a module's placement come in their own time
+   * and are not in it, nor is a skill mastered or out of reach, nor one with no tasks, as
+   * `ProgressService.GetSkillMap` counts it; it judges no route to AI and no quota, so Start,
+   * `ChooseNext`, may give another skill. It writes nothing: no choice is made, the open attempt
+   * stays open, and nothing goes to the evidence log. A learning action, Next, needs the right
+   * `can_learn`, and an action of an adult, the goal sheet, `can_view`; either may name a draft,
+   * and `ACTION_UNSPECIFIED` gets `invalid_argument`. A draft of more than three items, with an item twice, or with an item of
    * neither an area nor a skill gets `invalid_argument`; an item of it that leads to no skill — an
    * area the module format does not list, or a skill of a module not connected, with no current
    * version or solved on the sheet, or that its graph does not have — gives none, and a skill its

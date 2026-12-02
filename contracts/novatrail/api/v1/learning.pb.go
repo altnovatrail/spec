@@ -154,8 +154,8 @@ func (x *PreviewGoalRequest) GetDraft() *Goal {
 // The preview of the goal for the tutor.
 type PreviewGoalResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The first five skills toward the goal, in the order the choice would take them: fewer when the
-	// goal leads to fewer, and none with no goal.
+	// The first five skills toward the goal, by the turns of the goal's items from the first: fewer
+	// when the goal leads to fewer, and none with no goal.
 	Skills        []*GoalPreviewSkill `protobuf:"bytes,1,rep,name=skills,proto3" json:"skills,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

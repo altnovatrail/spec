@@ -490,10 +490,12 @@ export declare type HistoryWeek = Message<"novatrail.api.v1.HistoryWeek"> & {
   /**
    * The state of the skills of each module of the cognitive map at the end of the week — midnight
    * on the Monday after it, and of the current week the request —, as `learner-model` replays the
-   * evidence log up to then, reading every piece of evidence through the module's current version,
-   * in the order of `GetCognitiveMapResponse.modules`. Each field of a skill's state is as at that
-   * moment — the retention, the review date and whether the review is due among them —, and
-   * `tasks_passed` counts the attempts up to then on the pool of the current version.
+   * records of the evidence log before then, in the order of the log, leaving out a record its
+   * version refuses, reading every piece of evidence through the module's current version, in the
+   * order of `GetCognitiveMapResponse.modules`; the current week is the map of the request. Each
+   * field of a skill's state is as at that moment — the retention, the review date and whether the
+   * review is due among them —, and `tasks_passed` counts the attempts before then on the pool of
+   * the current version.
    *
    * @generated from field: repeated novatrail.api.v1.ModuleSkills modules = 2;
    */
@@ -521,7 +523,8 @@ export declare type GoalItemSince = Message<"novatrail.api.v1.GoalItemSince"> & 
 
   /**
    * When it was set: the moment of the goal set, a fact of the evidence log, from which the item
-   * has stood in the goal without a break. A goal set that only reorders the items keeps it.
+   * has stood in the goal without a break. A goal set that only reorders the items keeps it, and an
+   * item removed and set again takes the moment it was set again.
    *
    * @generated from field: google.protobuf.Timestamp set_at = 2;
    */

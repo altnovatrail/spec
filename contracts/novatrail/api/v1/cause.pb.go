@@ -584,8 +584,10 @@ const (
 	// branch of the engine's rule made it.
 	ReasonCode_REASON_CODE_LESSON_CHOSEN ReasonCode = 10
 	// To the goal: a choice across the modules on a reachable skill that an item of the goal for
-	// the tutor leads to, by the turns of the goal's items. Consolidation, repetition and probes keep
-	// their codes; which other branches of its rule the goal takes the place of is the engine's.
+	// the tutor leads to, by the turns of the goal's items: in the goal's turn, two choices of three,
+	// in place of a new skill, the author's order and the queue. The lesson of an open run,
+	// consolidation, repetition and probes keep their codes, and so does a module's turn while it
+	// places the learner.
 	ReasonCode_REASON_CODE_TO_GOAL ReasonCode = 11
 )
 
@@ -1126,9 +1128,9 @@ func (x *EngineChoice) GetGoalItem() *GoalItem {
 
 // The goal for the tutor of a profile: up to three items in order of importance, each an area or a
 // skill, which change only which reachable skill and module the engine's choice across the
-// modules takes; the corridor, consolidation, repetition and probes stay as they are. With none,
-// the tutor leads the modules evenly. An adult sets it, `AccountService.SetGoal`, and the learner
-// sees it, a child too.
+// modules takes, in two of its every three choices; the corridor, consolidation, repetition and
+// probes stay as they are. With none, the tutor leads the modules evenly. An adult sets it,
+// `AccountService.SetGoal`, and the learner sees it, a child too.
 type Goal struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The items, the first the most important: three at most, none twice.

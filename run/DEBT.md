@@ -8,7 +8,7 @@ Table 4 of [RUN.md](../RUN.md): what was put off on purpose, its risk, when to r
 
 ## Table 4. Technical debt
 
-Numbers are not reused: next — Д316.
+Numbers are not reused: next — Д317.
 
 | ID | Debt | From | Risk while open | When to return |
 |---|---|---|---|---|
@@ -99,3 +99,4 @@ Numbers are not reused: next — Д316.
 | Д313 | DPIA's condition before the first child (dpia 8): the texts for the family and the child name the goal for the tutor — the adult sets it, the child sees it — and the cognitive map, its history and indicators. The draft `privacy-policy` 6 and the draft versions 2 of `child-notice`, `teen-notice`, `parent-consent` and `teen-consent` do; none is in force | T468, T470 | A child sees a goal and a map that no text in force names | Before `app` shows a child the cognitive map or the goal, and before the first child: the drafts read by the author and put in force (R112, R130) |
 | Д314 | `widgets` puts out `@altnovatrail/widgets` with its bundles (R184). The shared release's npm step publishes only a package already in the registry: the author publishes its first version by hand from the release file and sets its trusted publisher, as for `picture-kit` (R37; RUN.md rule 4) | T472 (В4 `widgets`) | The npm step cannot publish it; `modules`' gate cannot take the kinds' solvers | `widgets`' first release with the package |
 | Д315 | [product.md](../docs/product.md) and R05 lag two decisions: principle 5 of product 7 and R05's heading name grown-up mode on a task from paper alone, while R174 and the glossary open it on a module's task too; О-20 says its server verdict follows Т-24's recommendation of a repeat, which R186 rejected — its own reason, a verdict independent of the device's code, stands | T472 | A session reads the mode as closed on a module's task, or the repeat as recommended | R05 rewritten in E5 (В9 `widgets`), product.md with it |
+| Д316 | The goal in `sim` (R79–R82 `sim`) on thin margins: far-skill gate numbers 200/1/1, zero half-width; `TD-` not gated, grade 5 `M11.band` 0.0152 of 0.0155; the area judged on `modules` v0.2.5, no `skill_areas` | T479 | A learner at the far skill turns the gate red; a change unfair under the goal passes it | `modules` pin with `skill_areas`, E37 ship or a new goal rule: goal-<n> by R79 |
