@@ -33,7 +33,7 @@
 |---|---|---|---|---|---|---|
 | spec | the vocabulary, formats, contracts, the platform's documents | specification | — | — | 0 | exists |
 | .github | the organization's profile; the shared CONTRIBUTING, SECURITY and code of conduct; the shared CI workflows | meta | — | — | 0 | now |
-| modules | the official modules: olympiad maths, school maths of grade 3, short essays in English | content | — (in CI: module-kit and sim; from stage 2, tutor) | — | 1 | now |
+| modules | the official modules: olympiad maths, school maths of grade 3, short essays in English | content | — (in CI: module-kit and sim; from stage 2, tutor; picture-kit; with the first interactive lesson, widgets) | — | 1 | now |
 | module-kit | the module format in code: validation, package and index, templates with a seed, the open view, the check kinds; the author's CLI | library, CLI | — | — | 1 | now |
 | learner-model | the learner model: an estimate of skill mastery from evidence | library | — | — | 1 | now |
 | engine | the choice of the next lesson or task | library | learner-model | — | 1 | now |
@@ -48,7 +48,7 @@
 | site | the landing page, legal texts, the module catalog, documentation for authors | static site | skill-map | — | 3 | later |
 | module-registry | the service that publishes third-party modules | service | module-kit | the module store | 4 | later |
 | module-pipeline | help for the author: markup, task variants, checks, the interactive lessons of the official modules | CLI, jobs | module-kit, tutor | AI providers, module-registry | 3 | later |
-| widgets | the official widgets of modules: the shell they share and the widget kinds — a scene, the learner's moves, handles for AI, the drawing and a solver —, and the template for authors as its folder `template/` | package | — | — | 3 | now |
+| widgets | the official widgets of modules: the shell they share and the widget kinds — a scene, the learner's moves, handles for AI, the drawing and a kind solver —, and the template for authors as its folder `template/` | package | — | — | 3 | now |
 
 - The dependency on `spec` is not listed: everything depends on it. All repositories take the shared CI checks from `.github`, `spec` too, even before code.
 - `sim` reads module packages — their server part, the canonical view — by the types from `spec`, without `module-kit`.
@@ -145,7 +145,7 @@ flowchart LR
     pipe --> tutor
     site["site, stage 3"] --> smap
     mods -.->|"the pictures of tasks and the topic solvers"| pk["picture-kit"]
-    mods -.->|"widget bundles"| wd["widgets"]
+    mods -.->|"widget bundles and the kinds' package"| wd["widgets"]
 ```
 
 - The links of `canvas` and `tutor` are not drawn either, for the same reason as the gate of `sim` below: they take each other's releases as CI tools. The CI of `tutor` takes the synthetic samples of `canvas`, the CI of `canvas` the open views of the measurement tasks of `tutor`, while `modules` has no content. There is no cycle in the build: each side takes an already released release of the other at an exact tag, and the release of `tutor` comes out first.
@@ -153,7 +153,7 @@ flowchart LR
 - All repositories take the shared CI checks from `.github`; those arrows are not drawn either.
 - The CI of `spec` checks the module examples with an ordinary JSON Schema validator, not with `module-kit`: otherwise `spec` would depend on what depends on it. It checks a vector of a part's rule with the schema and the YAML rules, and the rule itself is checked by the CI of `module-kit`. The YAML rules and the rules of the whole module — the layout, the IDs in file names and the signatures of the media files — `format-check` checks itself and builds the open view itself, and so it checks the verdicts of the verdict vectors, except those whose predicate Starlark gives, the traps that name incorrect values in them, what the leak check finds in the texts of the leak vectors, the rule `lesson.no-leaks` on lessons, and the tiers and the module package, its canonical view and digests: this is a second implementation beside `module-kit`, and the vectors compare the two.
 - In the diagram from the dialogue with Gemini, the registry and the pipeline depended on each other. Here there is no cycle: the pipeline publishes through the registry's API, and the registry does not know of the pipeline.
-- `widgets` takes nothing but `spec`: the widget protocol is set in `spec`, and the application's side in `canvas`. `modules` takes its bundles at a tag, as a CI tool is taken.
+- `widgets` takes nothing but `spec`: the widget protocol is set in `spec`, and the application's side in `canvas`. `modules` takes one release of it for all its modules, as a CI tool is taken: the bundles, which a package pins by hash, and the npm package `@altnovatrail/widgets` of the same tag — the kinds' scene schemas, rules and solvers and their scene vectors, with no DOM —, which its gate imports in Node to prove each scene's key and write the tasks' scene vectors, `release-verify-npm` accepting its lock.
 
 ## 4. Flows between repositories
 
@@ -308,7 +308,7 @@ Each open question: the gist, the options, a recommendation and what it blocks. 
 | Т-21 | How UI packages connect to the app — **closed**: web components with data types from the releases of `spec` | — | — | — |
 | Т-22 | What `api` stores about the learner model — **closed**: an append-only evidence log, and the state is a cache | — | — | — |
 | Т-23 | Reading and review: one AI call or two — **closed**: two, a reading without the key and a review with the key. Sources: the key in the prompt makes a model score wrong answers as correct — on 61 exams, when the prompt gave a reference solution, "wrong answer scored as correct" grew for all five models, for GPT-5.2 from 5 to 80, for Grok-4.3 from 1 to 193 ([arXiv 2606.11477](https://arxiv.org/html/2606.11477v1), table 2, read 2026-10-22). | — | — | — |
-| Т-24 | Whether to trust the state a widget reports | trust it; the server repeats the state by the seed and the learner's events | repeat it on the server: then the verdict is reproducible and does not depend on the code on the device. A widget whose state cannot be repeated — decide separately, before its publication | the widget protocol, stage 4 |
+| Т-24 | Whether to trust the state a widget reports — **closed**: the check reads the reported state, the server repeats none, and `api` draws the widget's seed | — | — | — |
 | Т-25 | Whether a real-time channel is needed | no: the verdict and the tutor's words are two requests; yes: an event stream, like Centrifugo in canvas-api | the first slice has none: a check of handwriting is two requests, the submission with the verdict and then the tutor's words, and an essay is one. Return to the question with voice (Т-13), and decide then too whether a channel is needed if voice input goes as a stream | api, app; stage 3 |
 | Т-26 | Where to publish UI packages — **closed**: npm, scope `@altnovatrail` | — | — | — |
 | Т-27 | What the signature of a package or a build that the shared release workflow of `.github` puts checks — **closed**: both the SAN and the caller's repository and workflow, by the recipe `release-verify`. Sources: a signature from a shared workflow names the workflow itself in the SAN — "GitHub Actions uses the `job_workflow_ref` as its SAN" ([Fulcio, OIDC usage](https://github.com/sigstore/fulcio/blob/a699382/docs/oidc.md)) —, and the caller's workflow in the Build Config URI — "A reference to the initiating build instructions" ([Fulcio, OID information](https://github.com/sigstore/fulcio/blob/a699382/docs/oid-info.md)); both read 2026-10-20. Immutable releases and a ruleset of the tags `v*` are on at `.github`, `spec` and `module-kit` (GitHub API, read 2026-11-01). | — | — | — |
