@@ -4218,20 +4218,23 @@ Normative — format 0.3, from line 0.9 of `spec`: the [format text](../format/R
   - For a skill: the time of the last issue and, if the last closed attempt of the skill was a probe or a repetition, its result as facts — how many items where the skill is primary got a first verdict, at how many of them it is "correct" and whether the solution was shown —, not as a mark "correct": the engine computes "failure".
   - For a module: the number of choices, of a task and of a lesson one each.
   - For a task with a key: when its solution last went to the device. The solution of a task with a rubric, open after "Done", does not count.
+  - For a choice across the modules with a goal for the tutor: the count of the choices across the modules before it, which `api` stores with the choice.
 
-  By it the rule keeps the queue "not issued for the longest", the turn of a probe — once in six tasks —, the return of a skill from a pause by a correct answer of a probe and the pause before a task with a seen solution. The types of the summary are its own and simple, like the types of the graph, and the repeat of a choice gathers the summary anew from the records before the choice, which do not change.
+  By it the rule keeps the queue "not issued for the longest", the turn of a probe — once in six tasks —, the return of a skill from a pause by a correct answer of a probe and the pause before a task with a seen solution. The types of the summary are its own and simple, like the types of the graph. The repeat of a choice takes the count of the choices across the modules as the choice's record stores it, and gathers the rest of the summary anew from the records before the choice.
 - **The trial series:** in a module's trial series the engine does not work through an error and gives no probes, as in standalone's SPEC ([standalone@42b4408](https://github.com/mathtrail/mathtrail-standalone/tree/42b4408)), and the series — the first five answers in the module — is a state of the model. So `Read` gives two marks for a module: whether the trial series has ended, and whether the module's last evidence was still in it — the second is needed so that an error in the series' last answer is not worked through.
 - **A skill from the map:** the detailing of `engine` takes the rule "open" of the skill map as an input. For a skill that the map opened and the learner chose, `ChooseNext` gives a lesson or a task on it with the code "the learner chose the skill", if the pool and the lessons hold at least one, and the reachability for "My subjects" may be its own. Such a choice is empty only when `api` has limited the pool to tasks without AI, or, in a choice of a module's tasks, which has no lessons, when the pool holds no task on the skill. The skill the learner chose is the task skill of its module, kept with the connected module, which a choice of the module's tasks reads anew each time.
 
 — *Why:*
 - the time of practice from the model is not the time of issue: a task issued without evidence gives no practice, and the rule needs both. `api` keeps the records of choices and attempts anyway, so the summary adds no learner's data, it only hands them to the engine;
 - the solution of a task with a rubric, open after "Done", is a sample, not a key;
+- a choice that waited on a lock of `api` may be written with a time earlier than a choice written before it, so a count made again by time could give the repeat another number than the choice had; the stored count holds, and the rest of the summary reads the same records as the choice did;
 - the model counts the series, and the engine does not repeat its rules: were it to count by itself by the number of evidence of the module's skills, evidence with several skills would be counted more than once;
 - the map's rule rests on the definition of the code "new skill" in the contract, no new field is needed, and the learner's choice gives something wherever the module has a lesson or a task on the skill.
 
 — *Rejected:*
 - giving `ChoiceKind` the kind "item" — a change of the contract `app` ↔ `api` and of `api` for a choice the rule does not make;
 - a summary only from the model, and in the input only the tasks with a seen solution: a task issued without evidence would not move the queue; a log of the last N issues, like standalone's window `recent` — more learner's data in the call than the rule reads;
+- the count of the choices across the modules made again by time at a repeat — a choice written later with an earlier time would move it;
 - the engine counts the series by itself; a rule without a trial series;
 - `engine` decides the reachability by itself, and the map moves to its rule by a field of `GetSkillMap` — the map would wait for the detailing of `engine`, and a field in `v1` cannot be removed afterwards; the map chooses any skill — `skill-map` rejects it.
 
