@@ -86,7 +86,7 @@ A task starts with «Выполни задачу T01 из RUN.md» in a new sess
 
 | Status | ID | Task | Who | Plan | Depends on |
 |---|---|---|---|---|---|
-| [ ] | T482 | `api`: пин `spec` v0.25.0 и экспорт версии 8 | Claude, проверяю я | — | — |
+| [x] | T482 | `api`: пин `spec` v0.25.0 и экспорт версии 8 | Claude, проверяю я | — | — |
 | [ ] | T483 | `api`: журнал принимает установку цели, каждый читатель пропускает отвергнутое | Claude, проверяю я | — | T482 |
 | [ ] | T484 | `api`: `Profile.goal` и `SetGoal` | Claude, проверяю я | — | T483 |
 | [ ] | T485 | `api`: цель во выборе по всем модулям и `goal_item` | Claude, проверяю я | — | T484 |
@@ -97,17 +97,6 @@ A task starts with «Выполни задачу T01 из RUN.md» in a new sess
 | [ ] | T490 | `spec`: карточка `api`, privacy и DPIA — по тому, что вышло | Claude | — | T486, T489 |
 | [ ] | T491 | `engine`, `learner-model`: CI судит по `sim` v0.1.44 | Claude | — | — |
 | [ ] | T492 | Закрытие E34 без выпуска: архив, замер, входящие, промпт E35 | я + Claude | — | T490, T491 |
-
-#### T482. `api`: пин `spec` v0.25.0 и экспорт версии 8
-
-- **Цель:** `api` стоит на `spec` v0.25.0 — с контрактом цели и карты — и пишет экспорт версии 8.
-- **Сделать:**
-  - `go.mod` — `spec` и `spec/contracts` v0.25.0, подмодуль `spec` — на тег v0.25.0, строки CLAUDE.md и RUN.md `api`, что называют тег;
-  - экспорт через `types/exportv8`: `ExportFormat` 8, `export_format_version` "8"; `EvidenceEntry.ModuleID` и `PackageDigest` — указатели; поля цели (`Profile.goal`, `Choice.goal_item`, `goal_set_id`) пока пусты — их заполняют T483–T485;
-  - новые RPC контракта остаются `Unimplemented`, пока их не сделают свои задачи;
-  - журнал решений `api` о версии экспорта — текущее состояние.
-- **Как проверить:** `just ci-lint` (подмодуль равен тегам Go-модулей), `ci-test` — экспорт проходит схемы версии 8, `ci-vuln`, `ci-licenses`, `docs-check-repo`; `xrepo test api`.
-- **Разделы:** `export/README.md` — версия 8; `.claude/rules/go.md` `api`.
 
 #### T483. `api`: журнал принимает установку цели, каждый читатель пропускает отвергнутое
 
