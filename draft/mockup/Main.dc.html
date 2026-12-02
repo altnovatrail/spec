@@ -279,9 +279,22 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
 :where(.ph-home) .nt-kind-lines { display: flex; flex-direction: column; gap: 12px; margin: 0; padding: 0; list-style: none; }
 :where(.ph-home) .nt-kind-lines li { display: flex; align-items: flex-start; gap: 10px; font-size: 14px; line-height: 1.4; }
 :where(.ph-home) .nt-kind-sign { display: inline-flex; flex: none; margin-top: 1px; color: #6e6e73; font-size: 18px; }
-:where(.ph-home) .nt-kind-dots { display: inline-flex; flex: none; gap: 2px; margin-top: 6px; }
-:where(.ph-home) .nt-kind-pop .nt-dots.nt-kind-dots i { display: block; inline-size: 6px; block-size: 6px; border-radius: 1.5px; } :where(.ph-home .nt-kind-pop .nt-dots) i { background: rgb(229, 229, 234); }
-:where(.ph-home) button.nt-dots-open { display: flex; align-items: center; min-block-size: 44px; margin-block: -10px; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+/* A skill's cell on a module's card, as the cognitive map draws its cells — ST and ICON of CognitiveMap.dc.html: its state's fill and its icon in the state's ink, 30 px; a task of a fixed set solved green with the tick, not yet grey with its number, the next one ringed. In a kind's pop-over 16 px, in a legend 20. */
+:where(.ph-home) .nt-cell { box-sizing: border-box; display: flex; flex: none; align-items: center; justify-content: center; inline-size: 1.875rem; block-size: 1.875rem; border-radius: 0.5rem; background: #e5e5ea; color: #636366; font-style: normal; }
+:where(.ph-home) .nt-cell-icon { display: block; inline-size: 1rem; block-size: 1rem; }
+:where(.ph-home) .nt-cell[data-state="mastered"], :where(.ph-home) .nt-cell[data-state="solved"] { background: #30a14e; color: #fff; } :where(.ph-home) .nt-cell[data-state="time-to-review"] { background: #ff9f0a; color: #3d2400; } :where(.ph-home) .nt-cell[data-state="in-progress"] { background: #0a84ff; color: #fff; } :where(.ph-home) .nt-cell[data-state="ready-to-start"] { background: #b9d7ff; color: #0a4fa8; }
+:where(.ph-home) .nt-cell[data-state="no-tasks"] { border: 1.5px solid #aeaeb2; } :where(.ph-home) .nt-cell[data-state="feedback-by-criteria"] { border: 1.5px solid #7a2ea8; background: #f7f0fc; color: #7a2ea8; } :where(.ph-home) .nt-cell[data-state="not-assessed"] { border: 1px solid #c7c7cc; background: transparent; }
+:where(.ph-home) .nt-cell[data-state="not-yet"] { color: #3a3a3c; } :where(.ph-home) .nt-cell[data-next] { box-shadow: inset 0 0 0 2px #0071e3; } :where(.ph-home) .nt-cell-num { font-size: 0.8125rem; font-variant-numeric: tabular-nums; font-weight: 600; line-height: 1; }
+:where(.ph-home) .nt-kind-cells { display: flex; flex: none; gap: 0.125rem; margin-block-start: 0.125rem; } :where(.ph-home) .nt-kind-cells .nt-cell { inline-size: 1rem; block-size: 1rem; border-radius: 0.25rem; } :where(.ph-home) .nt-kind-cells .nt-cell-icon { inline-size: 0.625rem; block-size: 0.625rem; }
+:where(.ph-home) .nt-cell-sw .nt-cell { inline-size: 1.25rem; block-size: 1.25rem; border-radius: 0.375rem; } :where(.ph-home) .nt-cell-sw .nt-cell-icon { inline-size: 0.75rem; block-size: 0.75rem; }
+/* The cells by tier: in one line, each tier its cells and under them its name and "done/judged"; where one line does not fit the card, a line a tier, its name and count in a column as wide as the widest name, its cells wrapping after them; with no tiers, the cells wrap with no names. */
+:where(.ph-home) .nt-cells { display: flex; inline-size: 100%; min-inline-size: 0; column-gap: 1.125rem; align-items: flex-start; text-align: start; }
+:where(.ph-home) .nt-cells-tier { display: flex; flex: none; flex-direction: column-reverse; align-items: flex-start; gap: 0.4375rem; } :where(.ph-home) .nt-cells-row { display: flex; gap: 0.25rem; }
+:where(.ph-home) .nt-cells-name { display: flex; gap: 0.25rem; color: #6e6e73; font-size: 0.75rem; white-space: nowrap; } :where(.ph-home) .nt-cells-count b { color: #1d1d1f; font-weight: 600; } :where(.ph-home) .nt-cells[data-layout="line"] .nt-cells-count::before { content: "· "; }
+:where(.ph-home) .nt-cells[data-layout="wrap"] .nt-cells-tier { flex: 1 1 auto; min-inline-size: 0; } :where(.ph-home) .nt-cells[data-layout="wrap"] .nt-cells-row, :where(.ph-home) .nt-cells[data-layout="rows"] .nt-cells-row { flex-wrap: wrap; }
+:where(.ph-home) .nt-cells[data-layout="rows"] { display: grid; grid-template-columns: max-content minmax(0, 1fr); column-gap: 0.875rem; row-gap: 0.5rem; } :where(.ph-home) .nt-cells[data-layout="rows"] .nt-cells-tier { display: contents; }
+:where(.ph-home) .nt-cells[data-layout="rows"] .nt-cells-name { align-items: center; justify-content: space-between; gap: 0.75rem; block-size: 1.875rem; color: #1d1d1f; font-size: 0.8125rem; } :where(.ph-home) .nt-cells[data-layout="rows"] .nt-cells-count { color: #6e6e73; font-size: 0.75rem; }
+:where(.ph-home) button.nt-dots-open { display: flex; align-items: center; min-block-size: 44px; margin-block: -10px; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; } :where(.ph-home) button.nt-cells-open { inline-size: 100%; margin-block: 0; }
 :where(.ph-home) .nt-key { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none; }
 :where(.ph-home) .nt-key li { display: grid; grid-template-columns: auto 1fr auto; align-items: center; column-gap: 10px; font-size: 14px; }
 :where(.ph-home) .nt-key-word { font-weight: 600; }
@@ -290,7 +303,6 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
 :where(.ph-home) .nt-key-here { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; background: #f2f2f7; font-size: 14px; }
 :where(.ph-home) .nt-key-here div { display: flex; flex-direction: column; }
 :where(.ph-home) .nt-key-here span { color: #636366; font-size: 13px; }
-:where(.ph-home) .nt-kind-pop .nt-dots.nt-key-sw i { display: block; inline-size: 12px; block-size: 12px; border-radius: 3px; }
 :where(.ph-home) .nt-key-hint { margin: 0; color: #6e6e73; font-size: 13px; }
 :where(.ph-home) .nt-key-acts { display: flex; gap: 8px; }
 :where(.ph-home) .nt-kind-ok { align-self: flex-start; min-block-size: 36px; padding: 0 16px; border: 0; border-radius: 18px; background: #e5f0ff; color: #0066cc; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
@@ -2548,7 +2560,7 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
                     </div>
                     <div class="nt-subject-acts"><i class="nt-sk" style="inline-size: 2.75rem; block-size: 2.75rem; border-radius: 50%"></i></div>
                   </div>
-                  <i class="nt-sk" style="inline-size: 38%; block-size: 0.5rem; border-radius: 0.1875rem"></i>
+                  <i class="nt-sk" style="inline-size: 9.375rem; block-size: 1.875rem; border-radius: 0.5rem"></i>
                   <div class="nt-modes"><div class="nt-mode" style="background: rgb(245, 245, 247)"><span style="display: flex; align-items: center; gap: 0.75rem"><i class="nt-sk" style="inline-size: 2.25rem; block-size: 2.25rem; border-radius: 50%"></i><span class="nt-mode-words nt-loading"><i class="nt-sk" style="inline-size: 4rem; block-size: 0.625rem; border-radius: 0.25rem"></i><i class="nt-sk" style="inline-size: 11rem; block-size: 0.875rem; border-radius: 0.3125rem"></i></span></span><span class="nt-mode-foot"><span class="nt-mode-note nt-loading"><i class="nt-sk" style="inline-size: 70%; block-size: 0.625rem; border-radius: 0.25rem"></i></span><i class="nt-sk" style="inline-size: 7.5rem; block-size: 2.75rem; border-radius: 999px"></i></span></div><div class="nt-mode" style="background: rgb(245, 245, 247)"><span style="display: flex; align-items: center; gap: 0.75rem"><i class="nt-sk" style="inline-size: 2.25rem; block-size: 2.25rem; border-radius: 50%"></i><span class="nt-mode-words nt-loading"><i class="nt-sk" style="inline-size: 4rem; block-size: 0.625rem; border-radius: 0.25rem"></i><i class="nt-sk" style="inline-size: 11rem; block-size: 0.875rem; border-radius: 0.3125rem"></i></span></span><span class="nt-mode-foot"><span class="nt-mode-note nt-loading"><i class="nt-sk" style="inline-size: 70%; block-size: 0.625rem; border-radius: 0.25rem"></i></span><i class="nt-sk" style="inline-size: 7.5rem; block-size: 2.75rem; border-radius: 999px"></i></span></div></div>
                 </article></li>
               </sc-for>
@@ -2579,7 +2591,7 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
               <sc-if value="{{m.kindOn}}" hint-placeholder-val="{{ false }}">
               <div class="nt-pop nt-kind-pop" role="dialog" aria-label="{{m.kindName}}" style="z-index: 6; {{m.kindPos}}">
                 <div class="nt-kind-top"><span class="nt-kind-badge" data-kind="{{m.kind}}" aria-hidden="true"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor"><path d="{{m.kindIcon}}"></path></svg></span><div><h2>{{m.kindName}}</h2><p>{{m.kindSub}}</p></div></div>
-                <ul class="nt-kind-lines"><sc-for list="{{m.kindLines}}" as="k" hint-placeholder-count="4"><li><sc-if value="{{k.icon}}" hint-placeholder-val="{{ true }}"><span class="nt-kind-sign" aria-hidden="true"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor"><path d="{{k.icon}}"></path></svg></span></sc-if><sc-if value="{{k.dots}}" hint-placeholder-val="{{ false }}"><span class="nt-kind-dots nt-dots" aria-hidden="true"><sc-for list="{{k.dots}}" as="d" hint-placeholder-count="3"><i data-state="{{d.st}}"></i></sc-for></span></sc-if>{{k.text}}</li></sc-for></ul>
+                <ul class="nt-kind-lines"><sc-for list="{{m.kindLines}}" as="k" hint-placeholder-count="4"><li><sc-if value="{{k.icon}}" hint-placeholder-val="{{ true }}"><span class="nt-kind-sign" aria-hidden="true"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor"><path d="{{k.icon}}"></path></svg></span></sc-if><sc-if value="{{k.dots}}" hint-placeholder-val="{{ false }}"><span class="nt-kind-cells" aria-hidden="true"><sc-for list="{{k.dots}}" as="d" hint-placeholder-count="3"><i class="nt-cell" data-state="{{d.st}}" data-next="{{d.next}}"><sc-if value="{{d.ic}}" hint-placeholder-val="{{ true }}"><svg class="nt-cell-icon" viewBox="0 0 12 12" aria-hidden="true"><path d="{{d.id}}" fill="none" stroke="currentColor" stroke-width="{{d.isw}}" stroke-linecap="round" stroke-linejoin="round"></path><path d="{{d.ifd}}" fill="currentColor"></path></svg></sc-if><sc-if value="{{d.num}}" hint-placeholder-val="{{ false }}"><span class="nt-cell-num">{{d.num}}</span></sc-if></i></sc-for></span></sc-if>{{k.text}}</li></sc-for></ul>
                 <button class="nt-kind-ok" onClick="{{hs.closePop}}">Got it</button>
               </div>
               </sc-if>
@@ -2603,13 +2615,13 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
                 <button class="nt-grades-link" onClick="{{m.toSubjects}}">Connect grades in Subjects<svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="{{hs.ai.chevRight}}"></path></svg></button>
               </div>
               </sc-if>
-              <!-- The squares are the button of their legend, on hover and on a click or a tap, as the course's canvas: how many, the skill or the task under the pointer — the next task until the pointer is on another —, each state with its count and what it means, and the skill map or Solve with Got it. -->
-              <button class="nt-dots-open" onClick="{{m.dotsOpen}}" aria-haspopup="dialog" aria-expanded="{{m.dotsStr}}" aria-label="{{m.aria}}"><span class="nt-dots"><sc-for list="{{m.dots}}" as="d" hint-placeholder-count="20"><i data-state="{{d.st}}" onPointerEnter="{{d.at}}"></i></sc-for></span></button>
+              <!-- A cell for each skill — or each task of a fixed set — by tier: in one line, each tier's name and count under its cells, where it fits the card, else a line a tier; with no tiers the cells wrap. The cells are the button of their legend, on hover and on a click or a tap, as the course's canvas: how many, the skill or the task under the pointer — the next task until the pointer is on another —, each state with its count and what it means, and the skill map or Solve with Got it. -->
+              <button class="nt-dots-open nt-cells-open" onClick="{{m.dotsOpen}}" aria-haspopup="dialog" aria-expanded="{{m.dotsStr}}" aria-label="{{m.aria}}"><span class="nt-cells" data-layout="{{m.layout}}"><sc-for list="{{m.tiers}}" as="t" hint-placeholder-count="4"><span class="nt-cells-tier"><sc-if value="{{t.named}}" hint-placeholder-val="{{ true }}"><span class="nt-cells-name"><span>{{t.name}}</span><sc-if value="{{t.judged}}" hint-placeholder-val="{{ true }}"><span class="nt-cells-count"><b>{{t.done}}</b>/{{t.judged}}</span></sc-if></span></sc-if><span class="nt-cells-row"><sc-for list="{{t.cells}}" as="d" hint-placeholder-count="12"><i class="nt-cell" data-state="{{d.st}}" data-next="{{d.next}}" onPointerEnter="{{d.at}}"><sc-if value="{{d.ic}}" hint-placeholder-val="{{ true }}"><svg class="nt-cell-icon" viewBox="0 0 12 12" aria-hidden="true"><path d="{{d.id}}" fill="none" stroke="currentColor" stroke-width="{{d.isw}}" stroke-linecap="round" stroke-linejoin="round"></path><path d="{{d.ifd}}" fill="currentColor"></path></svg></sc-if><sc-if value="{{d.num}}" hint-placeholder-val="{{ false }}"><span class="nt-cell-num">{{d.num}}</span></sc-if></i></sc-for></span></span></sc-for></span></button>
               <sc-if value="{{m.dotsOn}}" hint-placeholder-val="{{ false }}">
               <div class="nt-pop nt-kind-pop" role="dialog" aria-label="{{m.dotsTitle}}" style="z-index: 6; {{hs.P.dots}}">
                 <div class="nt-kind-top"><div><h2>{{m.dotsTitle}}</h2><p>{{m.dotsSub}}</p></div></div>
-                <sc-if value="{{m.here}}" hint-placeholder-val="{{ true }}"><div class="nt-key-here"><span class="nt-dots nt-key-sw" aria-hidden="true"><i data-state="{{m.hereSt}}"></i></span><div><b>{{m.hereName}}</b><span>{{m.hereWord}}</span></div></div></sc-if>
-                <ul class="nt-key"><sc-for list="{{m.keys}}" as="k" hint-placeholder-count="5"><li><span class="nt-dots nt-key-sw" aria-hidden="true"><i data-state="{{k.st}}"></i></span><span class="nt-key-word">{{k.word}}</span><span class="nt-key-count">{{k.count}}</span><sc-if value="{{k.line}}" hint-placeholder-val="{{ true }}"><span class="nt-key-line">{{k.line}}</span></sc-if></li></sc-for></ul>
+                <sc-if value="{{m.here}}" hint-placeholder-val="{{ true }}"><div class="nt-key-here"><span class="nt-cell-sw" aria-hidden="true"><i class="nt-cell" data-state="{{m.hereCell.st}}" data-next="{{m.hereCell.next}}"><sc-if value="{{m.hereCell.ic}}" hint-placeholder-val="{{ true }}"><svg class="nt-cell-icon" viewBox="0 0 12 12" aria-hidden="true"><path d="{{m.hereCell.id}}" fill="none" stroke="currentColor" stroke-width="{{m.hereCell.isw}}" stroke-linecap="round" stroke-linejoin="round"></path><path d="{{m.hereCell.ifd}}" fill="currentColor"></path></svg></sc-if><sc-if value="{{m.hereCell.num}}" hint-placeholder-val="{{ false }}"><span class="nt-cell-num">{{m.hereCell.num}}</span></sc-if></i></span><div><b>{{m.hereName}}</b><span>{{m.hereWord}}</span></div></div></sc-if>
+                <ul class="nt-key"><sc-for list="{{m.keys}}" as="k" hint-placeholder-count="5"><li><span class="nt-cell-sw" aria-hidden="true"><i class="nt-cell" data-state="{{k.st}}" data-next="{{k.next}}"><sc-if value="{{k.ic}}" hint-placeholder-val="{{ true }}"><svg class="nt-cell-icon" viewBox="0 0 12 12" aria-hidden="true"><path d="{{k.id}}" fill="none" stroke="currentColor" stroke-width="{{k.isw}}" stroke-linecap="round" stroke-linejoin="round"></path><path d="{{k.ifd}}" fill="currentColor"></path></svg></sc-if><sc-if value="{{k.num}}" hint-placeholder-val="{{ false }}"><span class="nt-cell-num">{{k.num}}</span></sc-if></i></span><span class="nt-key-word">{{k.word}}</span><span class="nt-key-count">{{k.count}}</span><sc-if value="{{k.line}}" hint-placeholder-val="{{ true }}"><span class="nt-key-line">{{k.line}}</span></sc-if></li></sc-for></ul>
                 <p class="nt-key-hint">{{m.dotsHint}}</p>
                 <div class="nt-key-acts"><button class="nt-kind-ok" onClick="{{m.dotsGo}}">{{m.dotsGoName}}</button><button class="nt-kind-ok nt-key-quiet" onClick="{{hs.closePop}}">Got it</button></div>
               </div>
@@ -2764,7 +2776,7 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
         <sc-if value="{{hs.course.k.kindOn}}" hint-placeholder-val="{{ false }}">
         <div class="nt-pop nt-kind-pop" role="dialog" aria-label="{{hs.course.k.kindName}}" style="z-index: 6; {{hs.course.k.kindPos}}">
           <div class="nt-kind-top"><span class="nt-kind-badge" data-kind="{{hs.course.k.kind}}" aria-hidden="true"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor"><path d="{{hs.course.k.kindIcon}}"></path></svg></span><div><h2>{{hs.course.k.kindName}}</h2><p>{{hs.course.k.kindSub}}</p></div></div>
-          <ul class="nt-kind-lines"><sc-for list="{{hs.course.k.kindLines}}" as="k" hint-placeholder-count="4"><li><sc-if value="{{k.icon}}" hint-placeholder-val="{{ true }}"><span class="nt-kind-sign" aria-hidden="true"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor"><path d="{{k.icon}}"></path></svg></span></sc-if><sc-if value="{{k.dots}}" hint-placeholder-val="{{ false }}"><span class="nt-kind-dots nt-dots" aria-hidden="true"><sc-for list="{{k.dots}}" as="d" hint-placeholder-count="3"><i data-state="{{d.st}}"></i></sc-for></span></sc-if>{{k.text}}</li></sc-for></ul>
+          <ul class="nt-kind-lines"><sc-for list="{{hs.course.k.kindLines}}" as="k" hint-placeholder-count="4"><li><sc-if value="{{k.icon}}" hint-placeholder-val="{{ true }}"><span class="nt-kind-sign" aria-hidden="true"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor"><path d="{{k.icon}}"></path></svg></span></sc-if><sc-if value="{{k.dots}}" hint-placeholder-val="{{ false }}"><span class="nt-kind-cells" aria-hidden="true"><sc-for list="{{k.dots}}" as="d" hint-placeholder-count="3"><i class="nt-cell" data-state="{{d.st}}" data-next="{{d.next}}"><sc-if value="{{d.ic}}" hint-placeholder-val="{{ true }}"><svg class="nt-cell-icon" viewBox="0 0 12 12" aria-hidden="true"><path d="{{d.id}}" fill="none" stroke="currentColor" stroke-width="{{d.isw}}" stroke-linecap="round" stroke-linejoin="round"></path><path d="{{d.ifd}}" fill="currentColor"></path></svg></sc-if><sc-if value="{{d.num}}" hint-placeholder-val="{{ false }}"><span class="nt-cell-num">{{d.num}}</span></sc-if></i></sc-for></span></sc-if>{{k.text}}</li></sc-for></ul>
           <button class="nt-kind-ok" onClick="{{hs.closePop}}">Got it</button>
         </div>
         </sc-if>
@@ -2836,7 +2848,7 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
             <sc-if value="{{m.kindOn}}" hint-placeholder-val="{{ false }}">
             <div class="nt-pop nt-kind-pop" role="dialog" aria-label="{{m.kindName}}" style="z-index: 6; {{m.kindPos}}">
               <div class="nt-kind-top"><span class="nt-kind-badge" data-kind="{{m.kind}}" aria-hidden="true"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor"><path d="{{m.kindIcon}}"></path></svg></span><div><h2>{{m.kindName}}</h2><p>{{m.kindSub}}</p></div></div>
-              <ul class="nt-kind-lines"><sc-for list="{{m.kindLines}}" as="k" hint-placeholder-count="4"><li><sc-if value="{{k.icon}}" hint-placeholder-val="{{ true }}"><span class="nt-kind-sign" aria-hidden="true"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor"><path d="{{k.icon}}"></path></svg></span></sc-if><sc-if value="{{k.dots}}" hint-placeholder-val="{{ false }}"><span class="nt-kind-dots nt-dots" aria-hidden="true"><sc-for list="{{k.dots}}" as="d" hint-placeholder-count="3"><i data-state="{{d.st}}"></i></sc-for></span></sc-if>{{k.text}}</li></sc-for></ul>
+              <ul class="nt-kind-lines"><sc-for list="{{m.kindLines}}" as="k" hint-placeholder-count="4"><li><sc-if value="{{k.icon}}" hint-placeholder-val="{{ true }}"><span class="nt-kind-sign" aria-hidden="true"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor"><path d="{{k.icon}}"></path></svg></span></sc-if><sc-if value="{{k.dots}}" hint-placeholder-val="{{ false }}"><span class="nt-kind-cells" aria-hidden="true"><sc-for list="{{k.dots}}" as="d" hint-placeholder-count="3"><i class="nt-cell" data-state="{{d.st}}" data-next="{{d.next}}"><sc-if value="{{d.ic}}" hint-placeholder-val="{{ true }}"><svg class="nt-cell-icon" viewBox="0 0 12 12" aria-hidden="true"><path d="{{d.id}}" fill="none" stroke="currentColor" stroke-width="{{d.isw}}" stroke-linecap="round" stroke-linejoin="round"></path><path d="{{d.ifd}}" fill="currentColor"></path></svg></sc-if><sc-if value="{{d.num}}" hint-placeholder-val="{{ false }}"><span class="nt-cell-num">{{d.num}}</span></sc-if></i></sc-for></span></sc-if>{{k.text}}</li></sc-for></ul>
               <button class="nt-kind-ok" onClick="{{hs.closePop}}">Got it</button>
             </div>
             </sc-if>
@@ -3676,6 +3688,19 @@ const AI = {
 // The bar's colours: the replacements of the README's contrast table, a white gap of 2 px between segments.
 const BAR = ['#30A14E', '#C77700', '#0A84FF', '#3D8BE0', '#8E8E93'];
 const STATES = [['mastered', 'Mastered', '#34C759'], ['review', 'Time to review', '#FF9F0A'], ['progress', 'In progress', '#0A84FF'], ['ready', 'Ready to start', '#B9D7FF'], ['locked', 'Locked', '#E5E5EA']];
+// A cell of a module's card: each state's icon in a 12 × 12 box — its stroke, the part filled and the stroke's width —, ICON of
+// CognitiveMap.dc.html by the state's name; a skill not assessed has none, and a task not yet solved its number instead.
+const CELL_LOCK = 'M4 5.6h4a1 1 0 0 1 1 1v2.4a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6.6a1 1 0 0 1 1-1z', CELL_TICK = { d: 'M3 6.3l2 2 4-4.6', fd: 'M0 0', sw: 1.6 };
+const CELL_ICON = { mastered: CELL_TICK, solved: CELL_TICK, 'time-to-review': { d: 'M9.6 6.2A3.6 3.6 0 1 1 8.4 3.3M8.8 1.6v2.1H6.7', fd: 'M0 0', sw: 1.5 },
+  'in-progress': { d: 'M9.6 6a3.6 3.6 0 1 1-7.2 0a3.6 3.6 0 1 1 7.2 0', fd: 'M6 2.4a3.6 3.6 0 0 1 0 7.2z', sw: 1.4 },
+  'ready-to-start': { d: CELL_LOCK + 'M4.5 5.6V4.1a1.5 1.5 0 0 1 2.9-.6', fd: 'M0 0', sw: 1.3 }, locked: { d: CELL_LOCK + 'M4.5 5.6V4.1a1.5 1.5 0 0 1 3 0v1.5', fd: 'M0 0', sw: 1.3 },
+  'no-tasks': { d: 'M3.25 1.75h5.5M3.25 10.25h5.5M4 1.75v1.5a2 2 0 0 0 4 0v-1.5M4 10.25v-1.5a2 2 0 0 1 4 0v1.5', fd: 'M0 0', sw: 1.3 },
+  'feedback-by-criteria': { d: 'M2.4 2.8h7.2v5H5.4L3.4 9.4V7.8h-1z', fd: 'M0 0', sw: 1.3 } };
+const cellOf = (st, more) => { const i = CELL_ICON[st]; return { st, next: false, num: '', ic: !!i, id: i ? i.d : 'M0 0', ifd: i ? i.fd : 'M0 0', isw: i ? i.sw : 0, ...more }; };
+// The card's inner width on each board, which decides as app's measure does whether the cells by tier stand in one line: 30 a cell, 4
+// between cells and 18 between tiers.
+const CARD_IN = { ipad: 1070, phone: 308 };
+const lineOf = (tiers) => tiers.reduce((w, t) => w + t.cells.length * 34 - 4, 0) + (tiers.length - 1) * 18;
 // The map in the frame: a sketch of what skill-map draws, the skills of one module in tiers. Each module has its own map;
 // a skill with a rubric has the mark "Feedback by criteria" instead of a state (architecture 3.3).
 // A module's skills from their tiers, each [id, name, state, prerequisites, description]; r is the place in the tier.
@@ -6740,12 +6765,12 @@ class Component extends DCLogic {
         kindSub: m.sheet ? 'The tasks of this module are the same for everyone and never change' : 'The module adapts to the learner',
         kindLines: m.sheet ? [
           { icon: AI.sheet, dots: null, text: 'The tasks are made in advance and go in order: they do not adapt to the learner and do not grow by themselves' },
-          { icon: '', dots: [{ st: 'solved' }, { st: 'solved' }, { st: 'not-yet' }], text: 'The squares under the title are tasks: green solved, grey not yet' },
+          { icon: '', dots: ['solved', 'solved', 'not-yet'].map((x) => cellOf(x)), text: 'The squares under the title are tasks: green solved, grey not yet' },
           { icon: AI.spark, dots: null, text: 'AI checks the solution' },
           { icon: AI.removeDone, dots: null, text: 'Solved tasks mark no skill mastered' }
         ] : [
           { icon: AI.engine, dots: null, text: 'The tutor picks the next task by how the last ones went: not too easy and not too hard' },
-          { icon: '', dots: [{ st: 'mastered' }, { st: 'time-to-review' }, { st: 'in-progress' }], text: 'The squares under the title are the module’s skills: green mastered, orange time to review, blue in progress' },
+          { icon: '', dots: ['mastered', 'time-to-review', 'in-progress'].map((x) => cellOf(x)), text: 'The squares under the title are the module’s skills: green mastered, orange time to review, blue in progress' },
           { icon: AI.review, dots: null, text: 'A mastered skill comes back for review in time, so that it is not forgotten' },
           { icon: AI.checkCircle, dots: null, text: 'Whether a solution is right, a program checks' }
         ] };
@@ -6754,8 +6779,13 @@ class Component extends DCLogic {
         dotsGo: () => (this.setState({ ...HOME_SHUT }), go2()),
         dotsOpen: () => this.setState({ helpOpen: false, switchOpen: false, pagesOpen: false, bellOpen: false, quotaOpen: false, tasksPick: null, kindMod: null, dotsMod: dotsOn ? null : m.name, dotsAt: dotsOn ? null : this.state.dotsAt }) });
       const point = (list) => list.map((d, i) => ({ ...d, at: () => this.setState({ dotsAt: i }) }));
-      // The check board counts its tasks, not its skills: a square for each, solved or not yet, in the page's order, and its tile says how many are solved
-      // and which is next. Its solved tasks master no skill, so its kind is the fixed set, never Adaptive.
+      // The cells as the card lays them out: by tier, in one line where it fits the card's inner width, else a line a tier; one group with no
+      // name wraps. Each cell is told under the pointer by its place, across the tiers.
+      const laid = (groups) => { let at = 0; const tiers = groups.map((t) => ({ ...t, cells: t.cells.map((c) => (i => ({ ...c, at: () => this.setState({ dotsAt: i }) }))(at++)) }));
+        const named = tiers.some((t) => t.named);
+        return { tiers, dots: tiers.flatMap((t) => t.cells), layout: !named ? 'wrap' : lineOf(tiers) <= CARD_IN[this.phone() ? 'phone' : 'ipad'] ? 'line' : 'rows' }; };
+      // The check board counts its tasks, not its skills: a cell for each, solved or not yet with its number, the next one ringed, in the page's order,
+      // and its tile says how many are solved and which is next. Its solved tasks master no skill, so its kind is the fixed set, never Adaptive.
       if (m.sheet) {
         const solved = Array.from({ length: m.tasks }, (_, i) => s.captured === 'sheet' && s.status[this.tkey(i + 1)] === 'done');
         const k = solved.filter(Boolean).length, next = solved.indexOf(false);
@@ -6764,24 +6794,31 @@ class Component extends DCLogic {
           ...legend('The module’s tasks', 'Each square is one task, ' + m.tasks + ' in order', [
             { st: 'solved', word: 'Solved', count: k, line: 'AI checked the solution on the sheet and accepted the answer' },
             { st: 'not-yet', word: 'Not solved yet', count: m.tasks - k, line: 'Not begun, or its answer not accepted yet' }
-          ], 'The tasks go left to right in the order of the sheet. Solved tasks mark no skill mastered.', 'Solve', this.openBoard),
-          here: n != null, hereSt: n != null && solved[n] ? 'solved' : 'not-yet', hereName: n == null ? '' : 'Task ' + (n + 1) + (n === next ? ' · next' : ''),
+          ].map((x) => cellOf(x.st, x)), 'The tasks go left to right in the order of the sheet. Solved tasks mark no skill mastered.', 'Solve', this.openBoard),
+          here: n != null, hereCell: cellOf(n != null && solved[n] ? 'solved' : 'not-yet'), hereName: n == null ? '' : 'Task ' + (n + 1) + (n === next ? ' · next' : ''),
           hereWord: n != null && solved[n] ? 'Solved' : 'Not solved yet',
-          aria: 'Tasks: ' + k + ' solved, ' + (m.tasks - k) + ' not yet', dots: point(solved.map((x) => ({ st: x ? 'solved' : 'not-yet' }))),
+          aria: 'Tasks: ' + k + ' solved, ' + (m.tasks - k) + ' not yet',
+          ...laid([{ named: false, name: '', done: 0, judged: 0, cells: solved.map((x, i) => cellOf(x ? 'solved' : 'not-yet', { next: i === next, num: x ? '' : String(i + 1) })) }]),
           tasksEyebrow: 'Tasks', tasksTitle: 'Ready-made tasks, in order', tasksSub: 'Solved ' + k + ' of ' + m.tasks + (next < 0 ? '' : ' · next, task ' + (next + 1)) };
       }
       // The legend of the skills: each of the five states with its count and what it means, a mark only when a skill has it, and the skill under the pointer
-      // by its title and state, in the order of the squares.
+      // by its title and state. The cells go by the tiers of the module's map where it counts the card's skills, in the map's order, each tier named with
+      // its count mastered — those to review too — of those with a verdict; a course's grade by the tiers the demo gives it; else in one group by state.
       const st = ['mastered', 'time-to-review', 'in-progress', 'ready-to-start', 'locked'];
       const MEANS = ['The learner solves such tasks with confidence', 'Mastered, but not met for a while: the tutor will give a task soon', 'The tutor gives tasks on these skills now',
         'The skills it builds on are done', 'The skills it builds on come first'];
       const counts = m.mark ? [0, 0, 0, 0, 0] : m.sk, all = m.mark || m.sk.reduce((a, b) => a + b, 0);
-      const keys = STATES.map((x, i) => ({ st: st[i], word: x[1], count: counts[i], line: MEANS[i] })).concat(m.mark ? [{ st: 'feedback-by-criteria', word: 'Feedback by criteria', count: m.mark, line: '' }] : []);
-      const named = MAPS[key] ? STATES.flatMap((x) => MAPS[key].skills.filter((k) => k.st === x[0])) : [];
+      const keys = STATES.map((x, i) => ({ st: st[i], word: x[1], count: counts[i], line: MEANS[i] })).concat(m.mark ? [{ st: 'feedback-by-criteria', word: 'Feedback by criteria', count: m.mark, line: '' }] : []).map((x) => cellOf(x.st, x));
+      const DOT = { mastered: 'mastered', review: 'time-to-review', progress: 'in-progress', ready: 'ready-to-start', locked: 'locked', notasks: 'no-tasks', rubric: 'feedback-by-criteria' };
       const sq = m.mark ? Array.from({ length: m.mark }, () => 'feedback-by-criteria') : m.sk.flatMap((n, i) => Array.from({ length: n }, () => st[i]));
-      const one = under != null && named.length === sq.length ? named[under] : null;
-      const skillLegend = { ...legend('The module’s skills', 'Each square is one skill, ' + all + ' in all', keys, 'The squares go from mastered to locked.', 'Skill map', go.map),
-        here: !!one, hereSt: one ? sq[under] : 'mastered', hereName: one ? one.name : '', hereWord: one ? STATES[st.indexOf(sq[under])][1] : '', dots: point(sq.map((x) => ({ st: x }))) };
+      const tier = (name, list) => ({ named: true, name, done: list.filter((k) => k.st === 'mastered' || k.st === 'time-to-review').length,
+        judged: list.filter((k) => st.includes(k.st) || k.st === 'no-tasks').length, cells: list.map((k) => cellOf(k.st, { name: k.name || '' })) });
+      const byMap = MAPS[key] && MAPS[key].skills.length === sq.length && !m.tiers;
+      const cells = laid(m.tiers ? m.tiers.map((t) => tier(t.name, t.sts.map((x) => ({ st: x })))) : byMap ? MAPS[key].tiers.map((name, t) => tier(name.split(' · ')[1],
+        MAPS[key].skills.filter((k) => k.t === t).map((k) => ({ name: k.name, st: DOT[k.st] })))) : [{ named: false, name: '', done: 0, judged: 0, cells: sq.map((x) => cellOf(x)) }]);
+      const one = under != null && byMap ? cells.dots[under] : null;
+      const skillLegend = { ...legend('The module’s skills', 'Each square is one skill, ' + all + ' in all', keys, 'The squares go by the tiers of the skill map, the first one first.', 'Skill map', go.map),
+        here: !!one, hereCell: cellOf(one ? one.st : 'mastered'), hereName: one ? one.name : '', hereWord: one ? STATES[st.indexOf(one.st)][1] : '', ...cells };
       if (m.mark) return { ...go, ...look, ...skillLegend, kind: 'rubric', kindName: 'Feedback by criteria', adaptive: false, done: m.mark + ' skills, each with a rubric',
         aria: 'All the skills: Feedback by criteria: ' + m.mark };
       return { ...go, ...look, ...skillLegend, kind: 'adaptive', kindName: 'Adaptive', adaptive: true, done: masteredOf(m) + ' of ' + all + ' mastered',
@@ -6794,7 +6831,10 @@ class Component extends DCLogic {
   courseVals(s) {
     const conn = COURSE.grades.filter((g) => (s.courseConn || []).includes(g.n)), off = COURSE.grades.filter((g) => !conn.includes(g));
     const g = conn.find((x) => x.n === s.courseGrade) || conn[0], P = this.homePops(this.phone()), more = conn.length - 1;
-    const v = this.modVals(s, { name: COURSE.name, base: COURSE.base, meta: 'NovaTrail · evolving', glyph: COURSE.glyph, tone: COURSE.tone, sk: g.sk });
+    // The grade's skills fall in the three tiers of its map, a third each, in the order of the states: the demo's, as the course has no map of its own.
+    const sts = g.sk.flatMap((n, i) => Array.from({ length: n }, () => ['mastered', 'time-to-review', 'in-progress', 'ready-to-start', 'locked'][i])), third = Math.ceil(sts.length / 3);
+    const tiers = ['Foundations', 'Rules', 'Hard problems'].map((name, t) => ({ name, sts: sts.slice(t * third, (t + 1) * third) })).filter((t) => t.sts.length);
+    const v = this.modVals(s, { name: COURSE.name, base: COURSE.base, meta: 'NovaTrail · evolving', glyph: COURSE.glyph, tone: COURSE.tone, sk: g.sk, tiers });
     const gradesOn = !!s.gradesOpen, evoOn = !!s.evoOpen && s.screen === 'home';
     const shut = { ...HOME_SHUT };
     return { ...v, course: true, artStyle: 'position: relative', kindPos: P.courseKind,
