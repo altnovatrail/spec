@@ -3,7 +3,8 @@
 /* eslint-disable */
 
 // The way from a module to a task in the contract between `app` and `api`: the engine's choice, the
-// beginning of an attempt and the open attempt, and lessons, which `api` leads by lesson runs. What
+// goal for the tutor that leads it across the modules and its preview, the beginning of an attempt
+// and the open attempt, and lessons, which `api` leads by lesson runs. What
 // each message means is the rule of contracts/README.md for the contract
 // between `app` and `api`.
 
@@ -17,161 +18,182 @@ import { file_novatrail_api_v1_package } from "./package_pb.js";
  * Describes the file novatrail/api/v1/learning.proto.
  */
 export const file_novatrail_api_v1_learning = /*@__PURE__*/
-  fileDesc("Ch9ub3ZhdHJhaWwvYXBpL3YxL2xlYXJuaW5nLnByb3RvEhBub3ZhdHJhaWwuYXBpLnYxInwKEUNob29zZU5leHRSZXF1ZXN0EhIKCnByb2ZpbGVfaWQYASABKAkSFwoPaWRlbXBvdGVuY3lfa2V5GAIgASgJEg0KBXNraWxsGAMgASgJEhgKEG93bl9rZXlfcHJvdmlkZXIYBCABKAkSEQoJbW9kdWxlX2lkGAUgASgJIkQKEkNob29zZU5leHRSZXNwb25zZRIuCgZjaG9pY2UYASABKAsyHi5ub3ZhdHJhaWwuYXBpLnYxLkVuZ2luZUNob2ljZSLMAQoTQmVnaW5BdHRlbXB0UmVxdWVzdBISCgpwcm9maWxlX2lkGAEgASgJEhcKD2lkZW1wb3RlbmN5X2tleRgCIAEoCRITCgljaG9pY2VfaWQYAyABKAlIABIxCgdzZWdtZW50GAQgASgLMh4ubm92YXRyYWlsLmFwaS52MS5TZWdtZW50UGxhY2VIABIdChNwcmV2aW91c19hdHRlbXB0X2lkGAUgASgJSAASGAoQb3duX2tleV9wcm92aWRlchgGIAEoCUIHCgVzdGFydCJHChRCZWdpbkF0dGVtcHRSZXNwb25zZRIvCgdhdHRlbXB0GAEgASgLMh4ubm92YXRyYWlsLmFwaS52MS5BdHRlbXB0U3RhcnQiNgoMU2VnbWVudFBsYWNlEhUKDWxlc3Nvbl9ydW5faWQYASABKAkSDwoHc2VnbWVudBgCIAEoBSLAAQoMQXR0ZW1wdFN0YXJ0EhIKCmF0dGVtcHRfaWQYASABKAkSKAoEdGFzaxgCIAEoCzIaLm5vdmF0cmFpbC5hcGkudjEuT3BlblZpZXcSFgoOcGFja2FnZV9kaWdlc3QYAyABKAkSLwoHc2VnbWVudBgEIAEoCzIeLm5vdmF0cmFpbC5hcGkudjEuU2VnbWVudFBsYWNlEhYKDmFuc3dlcl9vcHRpb25zGAUgAygJEhEKCXNraWxsX2lkcxgGIAMoCSI/ChVHZXRPcGVuQXR0ZW1wdFJlcXVlc3QSEgoKcHJvZmlsZV9pZBgBIAEoCRISCgphdHRlbXB0X2lkGAIgASgJIkgKFkdldE9wZW5BdHRlbXB0UmVzcG9uc2USLgoHYXR0ZW1wdBgBIAEoCzIdLm5vdmF0cmFpbC5hcGkudjEuT3BlbkF0dGVtcHQi6QIKC09wZW5BdHRlbXB0Ei0KBXN0YXJ0GAEgASgLMh4ubm92YXRyYWlsLmFwaS52MS5BdHRlbXB0U3RhcnQSLAoFaXRlbXMYAiADKAsyHS5ub3ZhdHJhaWwuYXBpLnYxLkl0ZW1WZXJkaWN0EhUKDXdyb25nX2Fuc3dlcnMYAyABKAUSKAoEcnVuZxgEIAEoCzIaLm5vdmF0cmFpbC5hcGkudjEuUnVuZ0hpbnQSHQoVZXhwbGFpbmVkX2RpZmZlcmVudGx5GAUgASgIEhoKEnN0ZXBfdGVjaG5pcXVlX2lkcxgGIAMoCRIfChdyZXF1ZXN0ZWRfdGVjaG5pcXVlX2lkcxgHIAMoCRI8ChFlc3NheV9zdWJtaXNzaW9ucxgIIAMoCzIhLm5vdmF0cmFpbC5hcGkudjEuRXNzYXlTdWJtaXNzaW9uEiIKGnJlcXVlc3RlZF9sZWFkaW5nX3F1ZXN0aW9uGAkgASgJInEKD0Vzc2F5U3VibWlzc2lvbhIwCgxzdWJtaXR0ZWRfYXQYASABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEiwKA2VuZBgCIAEoDjIfLm5vdmF0cmFpbC5hcGkudjEuU3VibWlzc2lvbkVuZCJkChFPcGVuTGVzc29uUmVxdWVzdBISCgpwcm9maWxlX2lkGAEgASgJEhEKCWNob2ljZV9pZBgCIAEoCRIYChBvd25fa2V5X3Byb3ZpZGVyGAMgASgJEg4KBmxlc3NvbhgEIAEoCSI+ChJPcGVuTGVzc29uUmVzcG9uc2USKAoDcnVuGAEgASgLMhsubm92YXRyYWlsLmFwaS52MS5MZXNzb25SdW4iOwoSTGlzdExlc3NvbnNSZXF1ZXN0EhIKCnByb2ZpbGVfaWQYASABKAkSEQoJbW9kdWxlX2lkGAIgASgJIlsKE0xpc3RMZXNzb25zUmVzcG9uc2USLwoHbGVzc29ucxgBIAMoCzIeLm5vdmF0cmFpbC5hcGkudjEuTW9kdWxlTGVzc29uEhMKC3RpbGVfbGVzc29uGAIgASgJIpQBCgxNb2R1bGVMZXNzb24SDgoGbGVzc29uGAEgASgJEg0KBXRpdGxlGAIgASgJEhAKCHNlZ21lbnRzGAMgASgFEg0KBWdyb3VwGAQgASgFEiwKBXN0YXRlGAUgASgOMh0ubm92YXRyYWlsLmFwaS52MS5MZXNzb25TdGF0ZRIWCg5lbmRlZF9zZWdtZW50cxgGIAMoBSJaChNHZXRMZXNzb25SdW5SZXF1ZXN0EhIKCnByb2ZpbGVfaWQYASABKAkSFQoNbGVzc29uX3J1bl9pZBgCIAEoCRIYChBvd25fa2V5X3Byb3ZpZGVyGAMgASgJIkAKFEdldExlc3NvblJ1blJlc3BvbnNlEigKA3J1bhgBIAEoCzIbLm5vdmF0cmFpbC5hcGkudjEuTGVzc29uUnVuIrYBCglMZXNzb25SdW4SFQoNbGVzc29uX3J1bl9pZBgBIAEoCRIqCgZsZXNzb24YAiABKAsyGi5ub3ZhdHJhaWwuYXBpLnYxLk9wZW5WaWV3EhYKDnBhY2thZ2VfZGlnZXN0GAMgASgJEhYKDmVuZGVkX3NlZ21lbnRzGAQgAygFEjYKDG9wZW5fYXR0ZW1wdBgFIAEoCzIgLm5vdmF0cmFpbC5hcGkudjEuT3BlbkF0dGVtcHRSZWYiXAoVQ29tcGxldGVMZXNzb25SZXF1ZXN0EhIKCnByb2ZpbGVfaWQYASABKAkSFQoNbGVzc29uX3J1bl9pZBgCIAEoCRIYChBvd25fa2V5X3Byb3ZpZGVyGAMgASgJIj8KFkNvbXBsZXRlTGVzc29uUmVzcG9uc2USJQoDZW5kGAEgASgLMhgubm92YXRyYWlsLmFwaS52MS5SdW5FbmQiVQoOT3BlbkF0dGVtcHRSZWYSEgoKYXR0ZW1wdF9pZBgBIAEoCRIvCgdzZWdtZW50GAIgASgLMh4ubm92YXRyYWlsLmFwaS52MS5TZWdtZW50UGxhY2UiTQoMTGVzc29uUnVuUmVmEhUKDWxlc3Nvbl9ydW5faWQYASABKAkSDgoGbGVzc29uGAIgASgJEhYKDnBhY2thZ2VfZGlnZXN0GAMgASgJKnEKC0xlc3NvblN0YXRlEhwKGExFU1NPTl9TVEFURV9VTlNQRUNJRklFRBAAEhQKEExFU1NPTl9TVEFURV9ORVcQARIVChFMRVNTT05fU1RBVEVfT1BFThACEhcKE0xFU1NPTl9TVEFURV9QQVNTRUQQAzKnBQoPTGVhcm5pbmdTZXJ2aWNlElcKCkNob29zZU5leHQSIy5ub3ZhdHJhaWwuYXBpLnYxLkNob29zZU5leHRSZXF1ZXN0GiQubm92YXRyYWlsLmFwaS52MS5DaG9vc2VOZXh0UmVzcG9uc2USXQoMQmVnaW5BdHRlbXB0EiUubm92YXRyYWlsLmFwaS52MS5CZWdpbkF0dGVtcHRSZXF1ZXN0GiYubm92YXRyYWlsLmFwaS52MS5CZWdpbkF0dGVtcHRSZXNwb25zZRJjCg5HZXRPcGVuQXR0ZW1wdBInLm5vdmF0cmFpbC5hcGkudjEuR2V0T3BlbkF0dGVtcHRSZXF1ZXN0Gigubm92YXRyYWlsLmFwaS52MS5HZXRPcGVuQXR0ZW1wdFJlc3BvbnNlElcKCk9wZW5MZXNzb24SIy5ub3ZhdHJhaWwuYXBpLnYxLk9wZW5MZXNzb25SZXF1ZXN0GiQubm92YXRyYWlsLmFwaS52MS5PcGVuTGVzc29uUmVzcG9uc2USWgoLTGlzdExlc3NvbnMSJC5ub3ZhdHJhaWwuYXBpLnYxLkxpc3RMZXNzb25zUmVxdWVzdBolLm5vdmF0cmFpbC5hcGkudjEuTGlzdExlc3NvbnNSZXNwb25zZRJdCgxHZXRMZXNzb25SdW4SJS5ub3ZhdHJhaWwuYXBpLnYxLkdldExlc3NvblJ1blJlcXVlc3QaJi5ub3ZhdHJhaWwuYXBpLnYxLkdldExlc3NvblJ1blJlc3BvbnNlEmMKDkNvbXBsZXRlTGVzc29uEicubm92YXRyYWlsLmFwaS52MS5Db21wbGV0ZUxlc3NvblJlcXVlc3QaKC5ub3ZhdHJhaWwuYXBpLnYxLkNvbXBsZXRlTGVzc29uUmVzcG9uc2VCxgEKFGNvbS5ub3ZhdHJhaWwuYXBpLnYxQg1MZWFybmluZ1Byb3RvUAFaPWdpdGh1Yi5jb20vYWx0bm92YXRyYWlsL3NwZWMvY29udHJhY3RzL25vdmF0cmFpbC9hcGkvdjE7YXBpdjGiAgNOQViqAhBOb3ZhdHJhaWwuQXBpLlYxygIQTm92YXRyYWlsXEFwaVxWMeICHE5vdmF0cmFpbFxBcGlcVjFcR1BCTWV0YWRhdGHqAhJOb3ZhdHJhaWw6OkFwaTo6VjFiBnByb3RvMw", [file_google_protobuf_timestamp, file_novatrail_api_v1_attempt, file_novatrail_api_v1_cause, file_novatrail_api_v1_package]);
+  fileDesc("Ch9ub3ZhdHJhaWwvYXBpL3YxL2xlYXJuaW5nLnByb3RvEhBub3ZhdHJhaWwuYXBpLnYxInkKElByZXZpZXdHb2FsUmVxdWVzdBISCgpwcm9maWxlX2lkGAEgASgJEigKBmFjdGlvbhgCIAEoDjIYLm5vdmF0cmFpbC5hcGkudjEuQWN0aW9uEiUKBWRyYWZ0GAMgASgLMhYubm92YXRyYWlsLmFwaS52MS5Hb2FsIkkKE1ByZXZpZXdHb2FsUmVzcG9uc2USMgoGc2tpbGxzGAEgAygLMiIubm92YXRyYWlsLmFwaS52MS5Hb2FsUHJldmlld1NraWxsIkcKEEdvYWxQcmV2aWV3U2tpbGwSDQoFc2tpbGwYASABKAkSEQoJbW9kdWxlX2lkGAIgASgJEhEKCWdvYWxfaXRlbRgDIAEoBSJ8ChFDaG9vc2VOZXh0UmVxdWVzdBISCgpwcm9maWxlX2lkGAEgASgJEhcKD2lkZW1wb3RlbmN5X2tleRgCIAEoCRINCgVza2lsbBgDIAEoCRIYChBvd25fa2V5X3Byb3ZpZGVyGAQgASgJEhEKCW1vZHVsZV9pZBgFIAEoCSJEChJDaG9vc2VOZXh0UmVzcG9uc2USLgoGY2hvaWNlGAEgASgLMh4ubm92YXRyYWlsLmFwaS52MS5FbmdpbmVDaG9pY2UizAEKE0JlZ2luQXR0ZW1wdFJlcXVlc3QSEgoKcHJvZmlsZV9pZBgBIAEoCRIXCg9pZGVtcG90ZW5jeV9rZXkYAiABKAkSEwoJY2hvaWNlX2lkGAMgASgJSAASMQoHc2VnbWVudBgEIAEoCzIeLm5vdmF0cmFpbC5hcGkudjEuU2VnbWVudFBsYWNlSAASHQoTcHJldmlvdXNfYXR0ZW1wdF9pZBgFIAEoCUgAEhgKEG93bl9rZXlfcHJvdmlkZXIYBiABKAlCBwoFc3RhcnQiRwoUQmVnaW5BdHRlbXB0UmVzcG9uc2USLwoHYXR0ZW1wdBgBIAEoCzIeLm5vdmF0cmFpbC5hcGkudjEuQXR0ZW1wdFN0YXJ0IjYKDFNlZ21lbnRQbGFjZRIVCg1sZXNzb25fcnVuX2lkGAEgASgJEg8KB3NlZ21lbnQYAiABKAUiwAEKDEF0dGVtcHRTdGFydBISCgphdHRlbXB0X2lkGAEgASgJEigKBHRhc2sYAiABKAsyGi5ub3ZhdHJhaWwuYXBpLnYxLk9wZW5WaWV3EhYKDnBhY2thZ2VfZGlnZXN0GAMgASgJEi8KB3NlZ21lbnQYBCABKAsyHi5ub3ZhdHJhaWwuYXBpLnYxLlNlZ21lbnRQbGFjZRIWCg5hbnN3ZXJfb3B0aW9ucxgFIAMoCRIRCglza2lsbF9pZHMYBiADKAkiPwoVR2V0T3BlbkF0dGVtcHRSZXF1ZXN0EhIKCnByb2ZpbGVfaWQYASABKAkSEgoKYXR0ZW1wdF9pZBgCIAEoCSJIChZHZXRPcGVuQXR0ZW1wdFJlc3BvbnNlEi4KB2F0dGVtcHQYASABKAsyHS5ub3ZhdHJhaWwuYXBpLnYxLk9wZW5BdHRlbXB0IukCCgtPcGVuQXR0ZW1wdBItCgVzdGFydBgBIAEoCzIeLm5vdmF0cmFpbC5hcGkudjEuQXR0ZW1wdFN0YXJ0EiwKBWl0ZW1zGAIgAygLMh0ubm92YXRyYWlsLmFwaS52MS5JdGVtVmVyZGljdBIVCg13cm9uZ19hbnN3ZXJzGAMgASgFEigKBHJ1bmcYBCABKAsyGi5ub3ZhdHJhaWwuYXBpLnYxLlJ1bmdIaW50Eh0KFWV4cGxhaW5lZF9kaWZmZXJlbnRseRgFIAEoCBIaChJzdGVwX3RlY2huaXF1ZV9pZHMYBiADKAkSHwoXcmVxdWVzdGVkX3RlY2huaXF1ZV9pZHMYByADKAkSPAoRZXNzYXlfc3VibWlzc2lvbnMYCCADKAsyIS5ub3ZhdHJhaWwuYXBpLnYxLkVzc2F5U3VibWlzc2lvbhIiChpyZXF1ZXN0ZWRfbGVhZGluZ19xdWVzdGlvbhgJIAEoCSJxCg9Fc3NheVN1Ym1pc3Npb24SMAoMc3VibWl0dGVkX2F0GAEgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIsCgNlbmQYAiABKA4yHy5ub3ZhdHJhaWwuYXBpLnYxLlN1Ym1pc3Npb25FbmQiZAoRT3Blbkxlc3NvblJlcXVlc3QSEgoKcHJvZmlsZV9pZBgBIAEoCRIRCgljaG9pY2VfaWQYAiABKAkSGAoQb3duX2tleV9wcm92aWRlchgDIAEoCRIOCgZsZXNzb24YBCABKAkiPgoST3Blbkxlc3NvblJlc3BvbnNlEigKA3J1bhgBIAEoCzIbLm5vdmF0cmFpbC5hcGkudjEuTGVzc29uUnVuIjsKEkxpc3RMZXNzb25zUmVxdWVzdBISCgpwcm9maWxlX2lkGAEgASgJEhEKCW1vZHVsZV9pZBgCIAEoCSJbChNMaXN0TGVzc29uc1Jlc3BvbnNlEi8KB2xlc3NvbnMYASADKAsyHi5ub3ZhdHJhaWwuYXBpLnYxLk1vZHVsZUxlc3NvbhITCgt0aWxlX2xlc3NvbhgCIAEoCSKUAQoMTW9kdWxlTGVzc29uEg4KBmxlc3NvbhgBIAEoCRINCgV0aXRsZRgCIAEoCRIQCghzZWdtZW50cxgDIAEoBRINCgVncm91cBgEIAEoBRIsCgVzdGF0ZRgFIAEoDjIdLm5vdmF0cmFpbC5hcGkudjEuTGVzc29uU3RhdGUSFgoOZW5kZWRfc2VnbWVudHMYBiADKAUiWgoTR2V0TGVzc29uUnVuUmVxdWVzdBISCgpwcm9maWxlX2lkGAEgASgJEhUKDWxlc3Nvbl9ydW5faWQYAiABKAkSGAoQb3duX2tleV9wcm92aWRlchgDIAEoCSJAChRHZXRMZXNzb25SdW5SZXNwb25zZRIoCgNydW4YASABKAsyGy5ub3ZhdHJhaWwuYXBpLnYxLkxlc3NvblJ1biK2AQoJTGVzc29uUnVuEhUKDWxlc3Nvbl9ydW5faWQYASABKAkSKgoGbGVzc29uGAIgASgLMhoubm92YXRyYWlsLmFwaS52MS5PcGVuVmlldxIWCg5wYWNrYWdlX2RpZ2VzdBgDIAEoCRIWCg5lbmRlZF9zZWdtZW50cxgEIAMoBRI2CgxvcGVuX2F0dGVtcHQYBSABKAsyIC5ub3ZhdHJhaWwuYXBpLnYxLk9wZW5BdHRlbXB0UmVmIlwKFUNvbXBsZXRlTGVzc29uUmVxdWVzdBISCgpwcm9maWxlX2lkGAEgASgJEhUKDWxlc3Nvbl9ydW5faWQYAiABKAkSGAoQb3duX2tleV9wcm92aWRlchgDIAEoCSI/ChZDb21wbGV0ZUxlc3NvblJlc3BvbnNlEiUKA2VuZBgBIAEoCzIYLm5vdmF0cmFpbC5hcGkudjEuUnVuRW5kIlUKDk9wZW5BdHRlbXB0UmVmEhIKCmF0dGVtcHRfaWQYASABKAkSLwoHc2VnbWVudBgCIAEoCzIeLm5vdmF0cmFpbC5hcGkudjEuU2VnbWVudFBsYWNlIk0KDExlc3NvblJ1blJlZhIVCg1sZXNzb25fcnVuX2lkGAEgASgJEg4KBmxlc3NvbhgCIAEoCRIWCg5wYWNrYWdlX2RpZ2VzdBgDIAEoCSpxCgtMZXNzb25TdGF0ZRIcChhMRVNTT05fU1RBVEVfVU5TUEVDSUZJRUQQABIUChBMRVNTT05fU1RBVEVfTkVXEAESFQoRTEVTU09OX1NUQVRFX09QRU4QAhIXChNMRVNTT05fU1RBVEVfUEFTU0VEEAMygwYKD0xlYXJuaW5nU2VydmljZRJXCgpDaG9vc2VOZXh0EiMubm92YXRyYWlsLmFwaS52MS5DaG9vc2VOZXh0UmVxdWVzdBokLm5vdmF0cmFpbC5hcGkudjEuQ2hvb3NlTmV4dFJlc3BvbnNlEloKC1ByZXZpZXdHb2FsEiQubm92YXRyYWlsLmFwaS52MS5QcmV2aWV3R29hbFJlcXVlc3QaJS5ub3ZhdHJhaWwuYXBpLnYxLlByZXZpZXdHb2FsUmVzcG9uc2USXQoMQmVnaW5BdHRlbXB0EiUubm92YXRyYWlsLmFwaS52MS5CZWdpbkF0dGVtcHRSZXF1ZXN0GiYubm92YXRyYWlsLmFwaS52MS5CZWdpbkF0dGVtcHRSZXNwb25zZRJjCg5HZXRPcGVuQXR0ZW1wdBInLm5vdmF0cmFpbC5hcGkudjEuR2V0T3BlbkF0dGVtcHRSZXF1ZXN0Gigubm92YXRyYWlsLmFwaS52MS5HZXRPcGVuQXR0ZW1wdFJlc3BvbnNlElcKCk9wZW5MZXNzb24SIy5ub3ZhdHJhaWwuYXBpLnYxLk9wZW5MZXNzb25SZXF1ZXN0GiQubm92YXRyYWlsLmFwaS52MS5PcGVuTGVzc29uUmVzcG9uc2USWgoLTGlzdExlc3NvbnMSJC5ub3ZhdHJhaWwuYXBpLnYxLkxpc3RMZXNzb25zUmVxdWVzdBolLm5vdmF0cmFpbC5hcGkudjEuTGlzdExlc3NvbnNSZXNwb25zZRJdCgxHZXRMZXNzb25SdW4SJS5ub3ZhdHJhaWwuYXBpLnYxLkdldExlc3NvblJ1blJlcXVlc3QaJi5ub3ZhdHJhaWwuYXBpLnYxLkdldExlc3NvblJ1blJlc3BvbnNlEmMKDkNvbXBsZXRlTGVzc29uEicubm92YXRyYWlsLmFwaS52MS5Db21wbGV0ZUxlc3NvblJlcXVlc3QaKC5ub3ZhdHJhaWwuYXBpLnYxLkNvbXBsZXRlTGVzc29uUmVzcG9uc2VCxgEKFGNvbS5ub3ZhdHJhaWwuYXBpLnYxQg1MZWFybmluZ1Byb3RvUAFaPWdpdGh1Yi5jb20vYWx0bm92YXRyYWlsL3NwZWMvY29udHJhY3RzL25vdmF0cmFpbC9hcGkvdjE7YXBpdjGiAgNOQViqAhBOb3ZhdHJhaWwuQXBpLlYxygIQTm92YXRyYWlsXEFwaVxWMeICHE5vdmF0cmFpbFxBcGlcVjFcR1BCTWV0YWRhdGHqAhJOb3ZhdHJhaWw6OkFwaTo6VjFiBnByb3RvMw", [file_google_protobuf_timestamp, file_novatrail_api_v1_attempt, file_novatrail_api_v1_cause, file_novatrail_api_v1_package]);
+
+/**
+ * Describes the message novatrail.api.v1.PreviewGoalRequest.
+ * Use `create(PreviewGoalRequestSchema)` to create a new message.
+ */
+export const PreviewGoalRequestSchema = /*@__PURE__*/
+  messageDesc(file_novatrail_api_v1_learning, 0);
+
+/**
+ * Describes the message novatrail.api.v1.PreviewGoalResponse.
+ * Use `create(PreviewGoalResponseSchema)` to create a new message.
+ */
+export const PreviewGoalResponseSchema = /*@__PURE__*/
+  messageDesc(file_novatrail_api_v1_learning, 1);
+
+/**
+ * Describes the message novatrail.api.v1.GoalPreviewSkill.
+ * Use `create(GoalPreviewSkillSchema)` to create a new message.
+ */
+export const GoalPreviewSkillSchema = /*@__PURE__*/
+  messageDesc(file_novatrail_api_v1_learning, 2);
 
 /**
  * Describes the message novatrail.api.v1.ChooseNextRequest.
  * Use `create(ChooseNextRequestSchema)` to create a new message.
  */
 export const ChooseNextRequestSchema = /*@__PURE__*/
-  messageDesc(file_novatrail_api_v1_learning, 0);
+  messageDesc(file_novatrail_api_v1_learning, 3);
 
 /**
  * Describes the message novatrail.api.v1.ChooseNextResponse.
  * Use `create(ChooseNextResponseSchema)` to create a new message.
  */
 export const ChooseNextResponseSchema = /*@__PURE__*/
-  messageDesc(file_novatrail_api_v1_learning, 1);
+  messageDesc(file_novatrail_api_v1_learning, 4);
 
 /**
  * Describes the message novatrail.api.v1.BeginAttemptRequest.
  * Use `create(BeginAttemptRequestSchema)` to create a new message.
  */
 export const BeginAttemptRequestSchema = /*@__PURE__*/
-  messageDesc(file_novatrail_api_v1_learning, 2);
+  messageDesc(file_novatrail_api_v1_learning, 5);
 
 /**
  * Describes the message novatrail.api.v1.BeginAttemptResponse.
  * Use `create(BeginAttemptResponseSchema)` to create a new message.
  */
 export const BeginAttemptResponseSchema = /*@__PURE__*/
-  messageDesc(file_novatrail_api_v1_learning, 3);
+  messageDesc(file_novatrail_api_v1_learning, 6);
 
 /**
  * Describes the message novatrail.api.v1.SegmentPlace.
  * Use `create(SegmentPlaceSchema)` to create a new message.
  */
 export const SegmentPlaceSchema = /*@__PURE__*/
-  messageDesc(file_novatrail_api_v1_learning, 4);
+  messageDesc(file_novatrail_api_v1_learning, 7);
 
 /**
  * Describes the message novatrail.api.v1.AttemptStart.
  * Use `create(AttemptStartSchema)` to create a new message.
  */
 export const AttemptStartSchema = /*@__PURE__*/
-  messageDesc(file_novatrail_api_v1_learning, 5);
+  messageDesc(file_novatrail_api_v1_learning, 8);
 
 /**
  * Describes the message novatrail.api.v1.GetOpenAttemptRequest.
  * Use `create(GetOpenAttemptRequestSchema)` to create a new message.
  */
 export const GetOpenAttemptRequestSchema = /*@__PURE__*/
-  messageDesc(file_novatrail_api_v1_learning, 6);
+  messageDesc(file_novatrail_api_v1_learning, 9);
 
 /**
  * Describes the message novatrail.api.v1.GetOpenAttemptResponse.
  * Use `create(GetOpenAttemptResponseSchema)` to create a new message.
  */
 export const GetOpenAttemptResponseSchema = /*@__PURE__*/
-  messageDesc(file_novatrail_api_v1_learning, 7);
+  messageDesc(file_novatrail_api_v1_learning, 10);
 
 /**
  * Describes the message novatrail.api.v1.OpenAttempt.
  * Use `create(OpenAttemptSchema)` to create a new message.
  */
 export const OpenAttemptSchema = /*@__PURE__*/
-  messageDesc(file_novatrail_api_v1_learning, 8);
+  messageDesc(file_novatrail_api_v1_learning, 11);
 
 /**
  * Describes the message novatrail.api.v1.EssaySubmission.
  * Use `create(EssaySubmissionSchema)` to create a new message.
  */
 export const EssaySubmissionSchema = /*@__PURE__*/
-  messageDesc(file_novatrail_api_v1_learning, 9);
+  messageDesc(file_novatrail_api_v1_learning, 12);
 
 /**
  * Describes the message novatrail.api.v1.OpenLessonRequest.
  * Use `create(OpenLessonRequestSchema)` to create a new message.
  */
 export const OpenLessonRequestSchema = /*@__PURE__*/
-  messageDesc(file_novatrail_api_v1_learning, 10);
+  messageDesc(file_novatrail_api_v1_learning, 13);
 
 /**
  * Describes the message novatrail.api.v1.OpenLessonResponse.
  * Use `create(OpenLessonResponseSchema)` to create a new message.
  */
 export const OpenLessonResponseSchema = /*@__PURE__*/
-  messageDesc(file_novatrail_api_v1_learning, 11);
+  messageDesc(file_novatrail_api_v1_learning, 14);
 
 /**
  * Describes the message novatrail.api.v1.ListLessonsRequest.
  * Use `create(ListLessonsRequestSchema)` to create a new message.
  */
 export const ListLessonsRequestSchema = /*@__PURE__*/
-  messageDesc(file_novatrail_api_v1_learning, 12);
+  messageDesc(file_novatrail_api_v1_learning, 15);
 
 /**
  * Describes the message novatrail.api.v1.ListLessonsResponse.
  * Use `create(ListLessonsResponseSchema)` to create a new message.
  */
 export const ListLessonsResponseSchema = /*@__PURE__*/
-  messageDesc(file_novatrail_api_v1_learning, 13);
+  messageDesc(file_novatrail_api_v1_learning, 16);
 
 /**
  * Describes the message novatrail.api.v1.ModuleLesson.
  * Use `create(ModuleLessonSchema)` to create a new message.
  */
 export const ModuleLessonSchema = /*@__PURE__*/
-  messageDesc(file_novatrail_api_v1_learning, 14);
+  messageDesc(file_novatrail_api_v1_learning, 17);
 
 /**
  * Describes the message novatrail.api.v1.GetLessonRunRequest.
  * Use `create(GetLessonRunRequestSchema)` to create a new message.
  */
 export const GetLessonRunRequestSchema = /*@__PURE__*/
-  messageDesc(file_novatrail_api_v1_learning, 15);
+  messageDesc(file_novatrail_api_v1_learning, 18);
 
 /**
  * Describes the message novatrail.api.v1.GetLessonRunResponse.
  * Use `create(GetLessonRunResponseSchema)` to create a new message.
  */
 export const GetLessonRunResponseSchema = /*@__PURE__*/
-  messageDesc(file_novatrail_api_v1_learning, 16);
+  messageDesc(file_novatrail_api_v1_learning, 19);
 
 /**
  * Describes the message novatrail.api.v1.LessonRun.
  * Use `create(LessonRunSchema)` to create a new message.
  */
 export const LessonRunSchema = /*@__PURE__*/
-  messageDesc(file_novatrail_api_v1_learning, 17);
+  messageDesc(file_novatrail_api_v1_learning, 20);
 
 /**
  * Describes the message novatrail.api.v1.CompleteLessonRequest.
  * Use `create(CompleteLessonRequestSchema)` to create a new message.
  */
 export const CompleteLessonRequestSchema = /*@__PURE__*/
-  messageDesc(file_novatrail_api_v1_learning, 18);
+  messageDesc(file_novatrail_api_v1_learning, 21);
 
 /**
  * Describes the message novatrail.api.v1.CompleteLessonResponse.
  * Use `create(CompleteLessonResponseSchema)` to create a new message.
  */
 export const CompleteLessonResponseSchema = /*@__PURE__*/
-  messageDesc(file_novatrail_api_v1_learning, 19);
+  messageDesc(file_novatrail_api_v1_learning, 22);
 
 /**
  * Describes the message novatrail.api.v1.OpenAttemptRef.
  * Use `create(OpenAttemptRefSchema)` to create a new message.
  */
 export const OpenAttemptRefSchema = /*@__PURE__*/
-  messageDesc(file_novatrail_api_v1_learning, 20);
+  messageDesc(file_novatrail_api_v1_learning, 23);
 
 /**
  * Describes the message novatrail.api.v1.LessonRunRef.
  * Use `create(LessonRunRefSchema)` to create a new message.
  */
 export const LessonRunRefSchema = /*@__PURE__*/
-  messageDesc(file_novatrail_api_v1_learning, 21);
+  messageDesc(file_novatrail_api_v1_learning, 24);
 
 /**
  * Describes the enum novatrail.api.v1.LessonState.
@@ -190,21 +212,23 @@ export const LessonState = /*@__PURE__*/
 
 /**
  * The way from a module to a task, from a learner's session: each method is a learning request,
- * with the right `can_learn`. Every method carries the token of the sign-in service and may get the
- * refusals of every request with a token, which the comment of `AccountService` names with what
- * `app` does on each; a profile that is not the account's gets `CAUSE_NO_PROFILE`, a request of a
- * profile whose consent is not confirmed `CAUSE_NO_CONSENT`, one of a profile whose age is to be
- * given again `CAUSE_AGE_NEEDED`, and a request whose form the contract refuses the code
- * `invalid_argument` with no `Refusal`. A profile has one open attempt of a task of a module: a new
- * one closes the one before `CLOSE_REASON_LEFT`, and leaves as they are the open attempts of tasks
- * from paper, which `PaperService` begins. A lesson run goes on the package it began on, and
- * every attempt of its task segments too. `app` keeps the place in a lesson and the state of its
- * demos by the key "lesson's full ID, package digest", beside the ID of the run: the state of
- * another run under the same key it drops, and it erases the state of the lesson at every end of
- * the run, in an answer or in a refusal. An engine's choice that an answer or a refusal gives goes
- * by the route to AI that the request names, the own key's by `own_key_provider` or platform AI's
- * without it, so that it gives nothing that `BeginAttempt` by the same route would refuse; a
- * profile not of the category `adult` that names a provider gets `CAUSE_KEY_NOT_FOR_PROFILE`.
+ * with the right `can_learn`, but `PreviewGoal`, which the goal sheet asks as an action of an adult
+ * too, with the right `can_view`, and which gets the refusals of consent and age either way. Every
+ * method carries the token of the sign-in service and may get the refusals of every request with a
+ * token, which the comment of `AccountService` names with what `app` does on each; a profile that
+ * is not the account's gets `CAUSE_NO_PROFILE`, a request of a profile whose consent is not
+ * confirmed `CAUSE_NO_CONSENT`, one of a profile whose age is to be given again `CAUSE_AGE_NEEDED`,
+ * and a request whose form the contract refuses the code `invalid_argument` with no `Refusal`. A
+ * profile has one open attempt of a task of a module: a new one closes the one before
+ * `CLOSE_REASON_LEFT`, and leaves as they are the open attempts of tasks from paper, which
+ * `PaperService` begins. A lesson run goes on the package it began on, and every attempt of its
+ * task segments too. `app` keeps the place in a lesson and the state of its demos by the key
+ * "lesson's full ID, package digest", beside the ID of the run: the state of another run under the
+ * same key it drops, and it erases the state of the lesson at every end of the run, in an answer or
+ * in a refusal. An engine's choice that an answer or a refusal gives goes by the route to AI that
+ * the request names, the own key's by `own_key_provider` or platform AI's without it, so that it
+ * gives nothing that `BeginAttempt` by the same route would refuse; a profile not of the category
+ * `adult` that names a provider gets `CAUSE_KEY_NOT_FOR_PROFILE`.
  *
  * @generated from service novatrail.api.v1.LearningService
  */

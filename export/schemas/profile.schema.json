@@ -1,12 +1,12 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/spec/export/7/profile.schema.json",
+  "$id": "https://altnovatrail.github.io/spec/export/8/profile.schema.json",
   "title": "Profile",
   "description": "A profile and every record of it, api/profiles/<id>.json.",
   "type": "object",
   "properties": {
     "format": {
-      "const": 7,
+      "const": 8,
       "description": "The version of the part, the integer in export/VERSION."
     },
     "profile_id": {
@@ -73,6 +73,17 @@
     "grade": {
       "type": "integer",
       "description": "The grade, 1 to 12, when a module asks for it."
+    },
+    "goal": {
+      "type": "array",
+      "maxItems": 3,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/goal_item",
+        "unevaluatedProperties": false,
+        "description": "An item of the goal for the tutor: one of them."
+      },
+      "description": "The goal for the tutor in force, as an adult last set it: its items in order of importance, the first the most important, none twice; empty while the profile has none and the tutor leads the modules evenly. Each goal set is also a record of the evidence log, with goal_set_id."
     },
     "ask_before_showing": {
       "type": "boolean",
@@ -210,6 +221,7 @@
     "ask_before_showing",
     "active_on",
     "consent",
+    "goal",
     "connected_modules",
     "lesson_runs",
     "attempts",
@@ -226,6 +238,35 @@
   ],
   "unevaluatedProperties": false,
   "$defs": {
+    "goal_item": {
+      "type": "object",
+      "properties": {
+        "area": {
+          "type": "string",
+          "maxLength": 10000,
+          "description": "The code of an area of the closed list of the module format, by its spelling: the reachable skills of the area in the modules connected. It stays as it was set, though a later version of the format no longer lists it."
+        },
+        "skill": {
+          "type": "string",
+          "maxLength": 10000,
+          "description": "The full ID of a skill: the skill and the prerequisites it still needs. It stays as it was set, though the current version of its module retired it or the module is disconnected."
+        }
+      },
+      "oneOf": [
+        {
+          "required": [
+            "area"
+          ],
+          "description": "An item of an area."
+        },
+        {
+          "required": [
+            "skill"
+          ],
+          "description": "An item of a skill."
+        }
+      ]
+    },
     "connected_module": {
       "type": "object",
       "properties": {
@@ -947,9 +988,15 @@
             "author_order",
             "open_run",
             "rotation",
-            "lesson_chosen"
+            "lesson_chosen",
+            "to_goal"
           ],
           "description": "The reason code, from the closed list ReasonCode."
+        },
+        "goal_item": {
+          "$ref": "#/$defs/goal_item",
+          "unevaluatedProperties": false,
+          "description": "Beside the reason code to_goal, and beside it alone: the item of the goal for the tutor the choice leads to, as the goal held it when the choice was made. A choice toward the goal is among all the modules connected, so it names no module_id and no skill."
         },
         "engine_version": {
           "type": "string",
@@ -1019,7 +1066,43 @@
         "last_evidence_seq",
         "pool_without_ai",
         "age_category"
-      ]
+      ],
+      "if": {
+        "properties": {
+          "reason_code": {
+            "const": "to_goal"
+          }
+        },
+        "required": [
+          "reason_code"
+        ]
+      },
+      "then": {
+        "required": [
+          "goal_item"
+        ],
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "module_id"
+              ]
+            },
+            {
+              "required": [
+                "skill"
+              ]
+            }
+          ]
+        }
+      },
+      "else": {
+        "not": {
+          "required": [
+            "goal_item"
+          ]
+        }
+      }
     },
     "evidence_entry": {
       "type": "object",
@@ -1030,34 +1113,36 @@
         },
         "attempt_id": {
           "$ref": "common.schema.json#/$defs/id",
-          "description": "The attempt the evidence is of; one per attempt. Absent from an adult's correction of the module's level, whose evidence has level_set_by_adult and which is of no attempt."
+          "description": "The attempt the evidence is of; one per attempt. Absent from an adult's correction of the module's level, whose evidence has level_set_by_adult, and from a goal set, which are of no attempt."
         },
         "correction_id": {
           "$ref": "common.schema.json#/$defs/id",
-          "description": "The ID of an adult's correction of the module's level, whose evidence has level_set_by_adult: absent from the evidence of an attempt."
+          "description": "The ID of an adult's correction of the module's level, whose evidence has level_set_by_adult: absent from the evidence of an attempt and from a goal set."
+        },
+        "goal_set_id": {
+          "$ref": "common.schema.json#/$defs/id",
+          "description": "The ID of a goal set, an adult's setting of the goal for the tutor, whose evidence is learner-model's fact of the goal: absent from the evidence of an attempt and of a correction. A goal set is of no module and no package, so it names neither, and no wrong_key version filters it out."
         },
         "package_digest": {
           "type": "string",
           "maxLength": 10000,
-          "description": "The digest of the package the evidence is of: of the attempt, by which wrong_key versions filter the evidence of attempts; of an adult's correction, the package of the module's current version, which no wrong_key version filters out."
+          "description": "The digest of the package the evidence is of: of the attempt, by which wrong_key versions filter the evidence of attempts; of an adult's correction, the package of the module's current version, which no wrong_key version filters out. Absent from a goal set."
         },
         "module_id": {
           "type": "string",
           "maxLength": 10000,
-          "description": "The module's ID."
+          "description": "The module's ID. Absent from a goal set, whose items may be of several modules."
         },
         "recorded_at": {
           "$ref": "common.schema.json#/$defs/time",
           "description": "When the evidence was appended."
         },
         "evidence": {
-          "description": "The evidence itself, as learner-model's message."
+          "description": "The evidence itself, as learner-model's message: of a goal set, the fact of the goal by the kind of the message that learner-model's evidence.proto gives it."
         }
       },
       "required": [
         "seq",
-        "package_digest",
-        "module_id",
         "recorded_at",
         "evidence"
       ],
@@ -1073,8 +1158,41 @@
             "correction_id"
           ],
           "description": "The evidence of an adult's correction of the module's level."
+        },
+        {
+          "required": [
+            "goal_set_id"
+          ],
+          "description": "The fact of a goal set."
         }
-      ]
+      ],
+      "if": {
+        "required": [
+          "goal_set_id"
+        ]
+      },
+      "then": {
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "package_digest"
+              ]
+            },
+            {
+              "required": [
+                "module_id"
+              ]
+            }
+          ]
+        }
+      },
+      "else": {
+        "required": [
+          "package_digest",
+          "module_id"
+        ]
+      }
     },
     "state_entry_module": {
       "type": "object",

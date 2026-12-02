@@ -1,6 +1,6 @@
 # error: unevaluatedProperties at #
 # The own key never goes into the export (R84).
-format: 7
+format: 8
 profile_id: "p-1"
 owner: false
 pseudonym: "Comet"
@@ -29,6 +29,7 @@ consent:
       version: 1
   method: "signed_form"
   confirmed_at: "2026-11-10T10:00:00Z"
+goal: []
 connected_modules: []
 lesson_runs: []
 attempts:

@@ -2,17 +2,18 @@
 // @generated from file novatrail/api/v1/progress.proto (package novatrail.api.v1, syntax proto3)
 /* eslint-disable */
 
-// The skill map and the adult's progress in the contract between `app` and `api`: the state of a
-// learner's skills in a module, as the learner model reads it, the attempts of a profile with the
-// traps that repeat in them, and the adult's correction of a module's level. What each
-// message means is the rule of contracts/README.md for the contract between
-// `app` and `api`.
+// The skill map, the cognitive map and the adult's progress in the contract between `app` and
+// `api`: the state of a learner's skills in a module, as the learner model reads it, the same
+// across the modules connected with its history week by week and the portrait's indicators, the
+// attempts of a profile with the traps that repeat in them, and the adult's correction of a
+// module's level. What each message means is the rule of contracts/README.md for the contract
+// between `app` and `api`.
 
 import type { GenEnum, GenFile, GenMessage, GenService } from "@bufbuild/protobuf/codegenv2";
 import type { Message } from "@bufbuild/protobuf";
 import type { Action, SubmissionEnd } from "./attempt_pb.js";
 import type { Timestamp } from "@bufbuild/protobuf/wkt";
-import type { CloseReason, ReasonCode } from "./cause_pb.js";
+import type { CloseReason, GoalItem, ReasonCode } from "./cause_pb.js";
 
 /**
  * Describes the file novatrail/api/v1/progress.proto.
@@ -155,7 +156,8 @@ export declare type SkillState = Message<"novatrail.api.v1.SkillState"> & {
   uncertainty?: number | undefined;
 
   /**
-   * The retention of the skill at the time of the request, from 0 to 1: absent without practice.
+   * The retention of the skill at the moment the state is of — the request, or in the history of
+   * the cognitive map the end of the week —, from 0 to 1: absent without practice.
    *
    * @generated from field: optional double retention = 6;
    */
@@ -276,6 +278,433 @@ export declare type AnchorSkillState = Message<"novatrail.api.v1.AnchorSkillStat
  * Use `create(AnchorSkillStateSchema)` to create a new message.
  */
 export declare const AnchorSkillStateSchema: GenMessage<AnchorSkillState>;
+
+/**
+ * A request for the cognitive map.
+ *
+ * @generated from message novatrail.api.v1.GetCognitiveMapRequest
+ */
+export declare type GetCognitiveMapRequest = Message<"novatrail.api.v1.GetCognitiveMapRequest"> & {
+  /**
+   * The profile.
+   *
+   * @generated from field: string profile_id = 1;
+   */
+  profileId: string;
+
+  /**
+   * Whose action it is: the learner's, on the learner's screen, or an adult's, in the section for
+   * adults.
+   *
+   * @generated from field: novatrail.api.v1.Action action = 2;
+   */
+  action: Action;
+
+  /**
+   * The time zone of the device, by its name in the IANA time zone database, "Europe/Berlin", by
+   * which the window of the indicators begins at midnight. `api` reads it for this request alone
+   * and writes it nowhere. Needed: empty, or a name `api` does not know, the request is refused
+   * `invalid_argument`.
+   *
+   * @generated from field: string time_zone = 3;
+   */
+  timeZone: string;
+};
+
+/**
+ * Describes the message novatrail.api.v1.GetCognitiveMapRequest.
+ * Use `create(GetCognitiveMapRequestSchema)` to create a new message.
+ */
+export declare const GetCognitiveMapRequestSchema: GenMessage<GetCognitiveMapRequest>;
+
+/**
+ * The cognitive map.
+ *
+ * @generated from message novatrail.api.v1.GetCognitiveMapResponse
+ */
+export declare type GetCognitiveMapResponse = Message<"novatrail.api.v1.GetCognitiveMapResponse"> & {
+  /**
+   * The modules connected to the profile that have a current version for the learner and are not
+   * on the sheet, in the order of their IDs' UTF-16 code units, each with the state of its skills
+   * as `GetSkillMap` gives it at the time of the request. Empty when the profile has none.
+   *
+   * @generated from field: repeated novatrail.api.v1.ModuleSkills modules = 1;
+   */
+  modules: ModuleSkills[];
+
+  /**
+   * The map at the start of the window of the indicators: absent while the profile was created
+   * inside the window, and then the map gives no change over it. By it `app` counts "+N this
+   * month", of the whole map and of each area: the skills of the map mastered now, less those
+   * mastered then, as the change of `IndicatorCounts.mastered` counts it.
+   *
+   * @generated from field: novatrail.api.v1.WindowStart window_start = 2;
+   */
+  windowStart?: WindowStart | undefined;
+};
+
+/**
+ * Describes the message novatrail.api.v1.GetCognitiveMapResponse.
+ * Use `create(GetCognitiveMapResponseSchema)` to create a new message.
+ */
+export declare const GetCognitiveMapResponseSchema: GenMessage<GetCognitiveMapResponse>;
+
+/**
+ * The cognitive map at the start of the window of the indicators, midnight of the window's first
+ * day by the time zone of the request.
+ *
+ * @generated from message novatrail.api.v1.WindowStart
+ */
+export declare type WindowStart = Message<"novatrail.api.v1.WindowStart"> & {
+  /**
+   * The full IDs of the skills of the map's modules that were mastered then, by the modules'
+   * current versions, as the history replays them, in the order of their UTF-16 code units.
+   *
+   * @generated from field: repeated string mastered_skills = 1;
+   */
+  masteredSkills: string[];
+};
+
+/**
+ * Describes the message novatrail.api.v1.WindowStart.
+ * Use `create(WindowStartSchema)` to create a new message.
+ */
+export declare const WindowStartSchema: GenMessage<WindowStart>;
+
+/**
+ * The state of the skills of a module of the cognitive map, by its current version.
+ *
+ * @generated from message novatrail.api.v1.ModuleSkills
+ */
+export declare type ModuleSkills = Message<"novatrail.api.v1.ModuleSkills"> & {
+  /**
+   * The module's ID.
+   *
+   * @generated from field: string module_id = 1;
+   */
+  moduleId: string;
+
+  /**
+   * The digest of the package of the module's current version, by which `app` takes the open view
+   * of its skill graph, its tiers and the area of each skill.
+   *
+   * @generated from field: string package_digest = 2;
+   */
+  packageDigest: string;
+
+  /**
+   * The state of each skill of the graph whose assessability is `verdict`, by its local ID, as
+   * `GetSkillMapResponse.skills` gives it. A skill of `rubric` or `none` has none.
+   *
+   * @generated from field: repeated novatrail.api.v1.SkillState skills = 3;
+   */
+  skills: SkillState[];
+};
+
+/**
+ * Describes the message novatrail.api.v1.ModuleSkills.
+ * Use `create(ModuleSkillsSchema)` to create a new message.
+ */
+export declare const ModuleSkillsSchema: GenMessage<ModuleSkills>;
+
+/**
+ * A request for the history of the cognitive map.
+ *
+ * @generated from message novatrail.api.v1.GetMapHistoryRequest
+ */
+export declare type GetMapHistoryRequest = Message<"novatrail.api.v1.GetMapHistoryRequest"> & {
+  /**
+   * The profile.
+   *
+   * @generated from field: string profile_id = 1;
+   */
+  profileId: string;
+
+  /**
+   * Whose action it is: the learner's, on the learner's screen, or an adult's, in the section for
+   * adults.
+   *
+   * @generated from field: novatrail.api.v1.Action action = 2;
+   */
+  action: Action;
+
+  /**
+   * The time zone of the device, by its name in the IANA time zone database, "Europe/Berlin", by
+   * which a week begins at midnight on Monday. `api` reads it for this request alone and writes it
+   * nowhere. Needed: empty, or a name `api` does not know, the request is refused
+   * `invalid_argument`.
+   *
+   * @generated from field: string time_zone = 3;
+   */
+  timeZone: string;
+};
+
+/**
+ * Describes the message novatrail.api.v1.GetMapHistoryRequest.
+ * Use `create(GetMapHistoryRequestSchema)` to create a new message.
+ */
+export declare const GetMapHistoryRequestSchema: GenMessage<GetMapHistoryRequest>;
+
+/**
+ * The history of the cognitive map.
+ *
+ * @generated from message novatrail.api.v1.GetMapHistoryResponse
+ */
+export declare type GetMapHistoryResponse = Message<"novatrail.api.v1.GetMapHistoryResponse"> & {
+  /**
+   * The weeks, the oldest first and the current one last: the last twelve, or fewer, from the week
+   * the profile was created in. A profile in its first week has the current week alone.
+   *
+   * @generated from field: repeated novatrail.api.v1.HistoryWeek weeks = 1;
+   */
+  weeks: HistoryWeek[];
+
+  /**
+   * Since when each item of the goal for the tutor has stood in the goal, in the order of the goal:
+   * empty with no goal.
+   *
+   * @generated from field: repeated novatrail.api.v1.GoalItemSince goal_items = 2;
+   */
+  goalItems: GoalItemSince[];
+};
+
+/**
+ * Describes the message novatrail.api.v1.GetMapHistoryResponse.
+ * Use `create(GetMapHistoryResponseSchema)` to create a new message.
+ */
+export declare const GetMapHistoryResponseSchema: GenMessage<GetMapHistoryResponse>;
+
+/**
+ * A week of the history of the cognitive map.
+ *
+ * @generated from message novatrail.api.v1.HistoryWeek
+ */
+export declare type HistoryWeek = Message<"novatrail.api.v1.HistoryWeek"> & {
+  /**
+   * When it begins: midnight on Monday by the time zone of the request.
+   *
+   * @generated from field: google.protobuf.Timestamp begins_at = 1;
+   */
+  beginsAt?: Timestamp | undefined;
+
+  /**
+   * The state of the skills of each module of the cognitive map at the end of the week — midnight
+   * on the Monday after it, and of the current week the request —, as `learner-model` replays the
+   * records of the evidence log before then, in the order of the log, leaving out a record its
+   * version refuses, reading every piece of evidence through the module's current version, in the
+   * order of `GetCognitiveMapResponse.modules`; the current week is the map of the request. Each
+   * field of a skill's state is as at that moment — the retention, the review date and whether the
+   * review is due among them —, and `tasks_passed` counts the attempts before then on the pool of
+   * the current version.
+   *
+   * @generated from field: repeated novatrail.api.v1.ModuleSkills modules = 2;
+   */
+  modules: ModuleSkills[];
+};
+
+/**
+ * Describes the message novatrail.api.v1.HistoryWeek.
+ * Use `create(HistoryWeekSchema)` to create a new message.
+ */
+export declare const HistoryWeekSchema: GenMessage<HistoryWeek>;
+
+/**
+ * An item of the goal for the tutor, and since when it has stood in the goal.
+ *
+ * @generated from message novatrail.api.v1.GoalItemSince
+ */
+export declare type GoalItemSince = Message<"novatrail.api.v1.GoalItemSince"> & {
+  /**
+   * The item, as `Profile.goal` holds it.
+   *
+   * @generated from field: novatrail.api.v1.GoalItem item = 1;
+   */
+  item?: GoalItem | undefined;
+
+  /**
+   * When it was set: the moment of the goal set, a fact of the evidence log, from which the item
+   * has stood in the goal without a break. A goal set that only reorders the items keeps it, and an
+   * item removed and set again takes the moment it was set again.
+   *
+   * @generated from field: google.protobuf.Timestamp set_at = 2;
+   */
+  setAt?: Timestamp | undefined;
+};
+
+/**
+ * Describes the message novatrail.api.v1.GoalItemSince.
+ * Use `create(GoalItemSinceSchema)` to create a new message.
+ */
+export declare const GoalItemSinceSchema: GenMessage<GoalItemSince>;
+
+/**
+ * A request for the indicators of the portrait.
+ *
+ * @generated from message novatrail.api.v1.GetIndicatorsRequest
+ */
+export declare type GetIndicatorsRequest = Message<"novatrail.api.v1.GetIndicatorsRequest"> & {
+  /**
+   * The profile.
+   *
+   * @generated from field: string profile_id = 1;
+   */
+  profileId: string;
+
+  /**
+   * Whose action it is: the learner's, on the learner's screen, or an adult's, in the section for
+   * adults.
+   *
+   * @generated from field: novatrail.api.v1.Action action = 2;
+   */
+  action: Action;
+
+  /**
+   * The time zone of the device, by its name in the IANA time zone database, "Europe/Berlin", by
+   * which a day begins at midnight and a week on Monday. `api` reads it for this request alone and
+   * writes it nowhere. Needed: empty, or a name `api` does not know, the request is refused
+   * `invalid_argument`.
+   *
+   * @generated from field: string time_zone = 3;
+   */
+  timeZone: string;
+};
+
+/**
+ * Describes the message novatrail.api.v1.GetIndicatorsRequest.
+ * Use `create(GetIndicatorsRequestSchema)` to create a new message.
+ */
+export declare const GetIndicatorsRequestSchema: GenMessage<GetIndicatorsRequest>;
+
+/**
+ * The indicators of the portrait.
+ *
+ * @generated from message novatrail.api.v1.GetIndicatorsResponse
+ */
+export declare type GetIndicatorsResponse = Message<"novatrail.api.v1.GetIndicatorsResponse"> & {
+  /**
+   * How many days the window has: 28, the days that end with the day of the request, that day
+   * included, or fewer, from the day the profile was created on. By it `app` counts the days of
+   * practice a week and the minutes a day.
+   *
+   * @generated from field: int32 window_days = 1;
+   */
+  windowDays: number;
+
+  /**
+   * The counts over the window, of the skills at the request.
+   *
+   * @generated from field: novatrail.api.v1.IndicatorCounts current = 2;
+   */
+  current?: IndicatorCounts | undefined;
+
+  /**
+   * The counts over the 28 days before the window, of the skills at their end, the window's start,
+   * for the change: absent while the profile was created inside the window.
+   *
+   * @generated from field: novatrail.api.v1.IndicatorCounts previous = 3;
+   */
+  previous?: IndicatorCounts | undefined;
+
+  /**
+   * The counts over each week of the history, of the skills at the week's end and of the current
+   * week at the request, for the sparklines: the weeks of `GetMapHistoryResponse.weeks`, the oldest
+   * first and the current one last.
+   *
+   * @generated from field: repeated novatrail.api.v1.IndicatorCounts weeks = 4;
+   */
+  weeks: IndicatorCounts[];
+
+  /**
+   * Of the skills due for review at the request, when the one practised longest ago was last
+   * practised: absent while none is due.
+   *
+   * @generated from field: google.protobuf.Timestamp longest_due_practiced_at = 5;
+   */
+  longestDuePracticedAt?: Timestamp | undefined;
+};
+
+/**
+ * Describes the message novatrail.api.v1.GetIndicatorsResponse.
+ * Use `create(GetIndicatorsResponseSchema)` to create a new message.
+ */
+export declare const GetIndicatorsResponseSchema: GenMessage<GetIndicatorsResponse>;
+
+/**
+ * The indicators over a period: the window, the 28 days before it, or a week of the history.
+ *
+ * @generated from message novatrail.api.v1.IndicatorCounts
+ */
+export declare type IndicatorCounts = Message<"novatrail.api.v1.IndicatorCounts"> & {
+  /**
+   * The skills of the cognitive map mastered at the period's end — of the window and of the current
+   * week the request —, by the modules' current versions, as the history replays them. A skill
+   * with a rubric or without assessment is never mastered.
+   *
+   * @generated from field: int32 mastered = 1;
+   */
+  mastered: number;
+
+  /**
+   * The skills of the cognitive map due for review at the period's end, as `mastered` takes it:
+   * mastered, with the review date come or the review due already.
+   *
+   * @generated from field: int32 due_for_review = 2;
+   */
+  dueForReview: number;
+
+  /**
+   * The attempts that count for the answers: those of tasks of a module, of any module, begun in
+   * the period by the time zone and closed, whose evidence the learner model reads, but not one
+   * whose outcome is "unchecked". An attempt of a task with a rubric gives no evidence and is not
+   * among them, nor is one left with no wrong answer, one grown-up mode acted on, or one of a task
+   * from paper or of a module on the sheet.
+   *
+   * @generated from field: int32 answered_attempts = 3;
+   */
+  answeredAttempts: number;
+
+  /**
+   * Of `answered_attempts`, those right at the first try: closed `CLOSE_REASON_CORRECT` with no
+   * wrong answer, and with none of the help that `hinted_attempts` counts, so that no attempt is in
+   * both.
+   *
+   * @generated from field: int32 first_try_attempts = 4;
+   */
+  firstTryAttempts: number;
+
+  /**
+   * Of `answered_attempts`, those that needed a hint: a rung of the hint ladder was given, or a
+   * technique or the leading question on request.
+   *
+   * @generated from field: int32 hinted_attempts = 5;
+   */
+  hintedAttempts: number;
+
+  /**
+   * The days of the period, by the time zone, on which an attempt of a task of a module began, of
+   * any module and of a task with a rubric too. An attempt of a task from paper or of a module on
+   * the sheet counts none: `api` keeps no time of it once it ends. Neither do the worked examples
+   * and demos of a lesson: they are no attempt, and `api` does not know them.
+   *
+   * @generated from field: int32 practice_days = 6;
+   */
+  practiceDays: number;
+
+  /**
+   * The minutes of practice of the period: the practice time of each attempt that `practice_days`
+   * counts, begun in the period — from its beginning to its last action, 30 minutes at most, so
+   * that a pause counts no more —, summed and rounded down to whole minutes.
+   *
+   * @generated from field: int32 practice_minutes = 7;
+   */
+  practiceMinutes: number;
+};
+
+/**
+ * Describes the message novatrail.api.v1.IndicatorCounts.
+ * Use `create(IndicatorCountsSchema)` to create a new message.
+ */
+export declare const IndicatorCountsSchema: GenMessage<IndicatorCounts>;
 
 /**
  * A request for the progress of a profile.
@@ -780,16 +1209,16 @@ export enum CriterionMark {
 export declare const CriterionMarkSchema: GenEnum<CriterionMark>;
 
 /**
- * What the learner model and the history of a profile show: the skill map, on the learner's screen
- * and in the section for adults, and the progress, which the adult views; and the adult's
- * correction of a module's level. Every method carries the token of the sign-in service and may
- * get the refusals of every request with a token, which the comment of `AccountService` names with
- * what `app` does on each; a profile that is not the account's gets `CAUSE_NO_PROFILE`, a learning
- * request of a profile whose consent is not confirmed `CAUSE_NO_CONSENT` and one of a profile
- * whose age is to be given again `CAUSE_AGE_NEEDED`, a request without the right it needs the code
- * `permission_denied` with no `Refusal`, and a request whose form the contract refuses the code
- * `invalid_argument` with no `Refusal`. Each repeats by the state of the profile, with no
- * idempotency key.
+ * What the learner model and the history of a profile show: the skill map and the cognitive map,
+ * with its history and indicators, on the learner's screen and in the section for adults, and the
+ * progress, which the adult views; and the adult's correction of a module's level. Every method
+ * carries the token of the sign-in service and may get the refusals of every request with a token,
+ * which the comment of `AccountService` names with what `app` does on each; a profile that is not
+ * the account's gets `CAUSE_NO_PROFILE`, a learning request of a profile whose consent is not
+ * confirmed `CAUSE_NO_CONSENT` and one of a profile whose age is to be given again
+ * `CAUSE_AGE_NEEDED`, a request without the right it needs the code `permission_denied` with no
+ * `Refusal`, and a request whose form the contract refuses the code `invalid_argument` with no
+ * `Refusal`. Each repeats by the state of the profile, with no idempotency key.
  *
  * @generated from service novatrail.api.v1.ProgressService
  */
@@ -808,6 +1237,61 @@ export declare const ProgressService: GenService<{
     methodKind: "unary";
     input: typeof GetSkillMapRequestSchema;
     output: typeof GetSkillMapResponseSchema;
+  },
+  /**
+   * The cognitive map: the state of the skills of every module connected to the profile, by its
+   * current version, as `GetSkillMap` gives a module's, with the skills that were mastered at the
+   * start of the window of the indicators, by the time zone the request names. The graphs, their
+   * tiers and the areas of the skills `app` takes by the digest of each module. It leaves out a
+   * module with no current version for the learner and a module on the sheet, whose tasks give no
+   * evidence, and gives no state of a skill with a rubric or without assessment, as `GetSkillMap`
+   * gives none. A learning action needs the right `can_learn`, and an action of an adult
+   * `can_view`; a time zone that `api` does not know gets `invalid_argument`. It has no refusal of
+   * its own: a profile with no module to show gets no module.
+   *
+   * @generated from rpc novatrail.api.v1.ProgressService.GetCognitiveMap
+   */
+  getCognitiveMap: {
+    methodKind: "unary";
+    input: typeof GetCognitiveMapRequestSchema;
+    output: typeof GetCognitiveMapResponseSchema;
+  },
+  /**
+   * The history of the cognitive map: the state of the skills of the cognitive map's modules at the
+   * end of each of the last twelve weeks, Monday to Sunday by the time zone the request names, the
+   * current week last and as at the request, from the week the profile was created in; and since
+   * when each item of the goal for the tutor has stood in it. `learner-model` replays the evidence
+   * log up to the end of each week, reading every piece of evidence through the module's current
+   * version, and `api` keeps the result as a cache, never as a record of its own. It leaves out
+   * what `GetCognitiveMap` leaves out, and every week before the profile was created. A learning
+   * action needs the right `can_learn`, and an action of an adult `can_view`; a time zone that
+   * `api` does not know gets `invalid_argument`.
+   *
+   * @generated from rpc novatrail.api.v1.ProgressService.GetMapHistory
+   */
+  getMapHistory: {
+    methodKind: "unary";
+    input: typeof GetMapHistoryRequestSchema;
+    output: typeof GetMapHistoryResponseSchema;
+  },
+  /**
+   * The indicators of the portrait, which `api` computes when read from the evidence log and the
+   * attempts, storing nothing new: the skills mastered, the attempts right at the first try and
+   * those that needed a hint, the days and the minutes of practice, and the skills due for review,
+   * over the window of the 28 days that end with the day of the request, by the time zone the
+   * request names; over the 28 days before them, for the change; and week by week over the weeks
+   * of the history, for the sparklines. Each count's comment says what it leaves out: an attempt
+   * of a task with a rubric is in no count of answers, an attempt of a task from paper or of a
+   * module on the sheet and the demos of a lesson in no count at all. The learner sees them, a
+   * child too: a learning action needs the right `can_learn`, and an action of an adult
+   * `can_view`; a time zone that `api` does not know gets `invalid_argument`.
+   *
+   * @generated from rpc novatrail.api.v1.ProgressService.GetIndicators
+   */
+  getIndicators: {
+    methodKind: "unary";
+    input: typeof GetIndicatorsRequestSchema;
+    output: typeof GetIndicatorsResponseSchema;
   },
   /**
    * The progress of a profile, which an adult views with the right `can_view`: its attempts, newest

@@ -1,5 +1,5 @@
 # Synthetic: no learner's data. IDs, times and values are made up.
-format: 7
+format: 8
 profile_id: "p-1"
 attempt_id: "attempt-1"
 kind: "handwriting"

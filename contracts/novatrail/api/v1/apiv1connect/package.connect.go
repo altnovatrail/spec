@@ -104,8 +104,8 @@ type PackageServiceClient interface {
 	// the title and the explanation language of a module before its first attempt, and the page of
 	// the module.
 	GetManifest(context.Context, *v1.GetManifestRequest) (*v1.GetManifestResponse, error)
-	// The open view of the skill graph of a package, with the tier of each skill: what the skill map
-	// draws, and what `app` reads a sequential module by.
+	// The open view of the skill graph of a package, with the tier and the area of each skill: what
+	// the skill map and the cognitive map draw, and what `app` reads a sequential module by.
 	GetSkillGraph(context.Context, *v1.GetSkillGraphRequest) (*v1.GetSkillGraphResponse, error)
 	// The open view of the technique catalog of a package: the techniques whose IDs a hint gives.
 	GetTechniques(context.Context, *v1.GetTechniquesRequest) (*v1.GetTechniquesResponse, error)
@@ -138,8 +138,8 @@ type PackageServiceHandler interface {
 	// the title and the explanation language of a module before its first attempt, and the page of
 	// the module.
 	GetManifest(context.Context, *v1.GetManifestRequest) (*v1.GetManifestResponse, error)
-	// The open view of the skill graph of a package, with the tier of each skill: what the skill map
-	// draws, and what `app` reads a sequential module by.
+	// The open view of the skill graph of a package, with the tier and the area of each skill: what
+	// the skill map and the cognitive map draw, and what `app` reads a sequential module by.
 	GetSkillGraph(context.Context, *v1.GetSkillGraphRequest) (*v1.GetSkillGraphResponse, error)
 	// The open view of the technique catalog of a package: the techniques whose IDs a hint gives.
 	GetTechniques(context.Context, *v1.GetTechniquesRequest) (*v1.GetTechniquesResponse, error)

@@ -1,0 +1,74 @@
+# error: not at #/evidence/0
+# A goal set is of no module and no package: its items may be of several modules.
+format: 8
+profile_id: "p-2"
+owner: false
+pseudonym: "Orbit"
+avatar: "owl"
+age_category: "under_13"
+country: "US"
+presentation_style:
+  voicing:
+    enabled: false
+    speed: "normal"
+default_mode: "by_steps"
+hint_mode: "show_where"
+ask_before_showing: false
+active_on: "2026-11-10"
+consent:
+  consent_id: "consent-1"
+  giver: "parent"
+  state: "confirmed"
+  request_code: "7K2QD-M4XHB"
+  form: "sent"
+  age_category: "under_13"
+  country: "US"
+  requested_at: "2026-11-10T09:30:00Z"
+  texts:
+    - id: "parent-consent"
+      version: 1
+goal:
+  - area: "logic"
+  - skill: "olympiad-math/skill/addition"
+connected_modules:
+  - module_id: "olympiad-math"
+    connected_at: "2026-11-10T10:00:00Z"
+lesson_runs: []
+attempts: []
+paper_attempts: []
+sheet_attempts: []
+choices:
+  - choice_id: "choice-1"
+    kind: "task"
+    chosen_at: "2026-11-20T09:29:00Z"
+    task: "olympiad-math/sum-of-two"
+    reason_code: "to_goal"
+    goal_item:
+      skill: "olympiad-math/skill/addition"
+    engine_version: "0.1.8"
+    learner_model_version: "0.1.4"
+    package_digests:
+      - package_digest: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+        engine_module: true
+    modules_release: "0.2.0"
+    last_evidence_seq: 1
+    pool_without_ai: false
+    age_category: "under_13"
+evidence:
+  - seq: 1
+    goal_set_id: "goal-set-1"
+    module_id: "olympiad-math"
+    recorded_at: "2026-11-20T09:00:00Z"
+    evidence: {}
+state:
+  state: {}
+  learner_model_version: "0.1.0"
+  modules_release: "modules_release"
+  format_window: "format_window"
+  last_seq: 1
+  modules: []
+works: []
+work_storage: false
+storage_consents: []
+problem_reports: []
+quota_counters: []

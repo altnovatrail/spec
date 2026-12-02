@@ -1,26 +1,27 @@
 syntax = "proto3";
 
-// The skill map and the adult's progress in the contract between `app` and `api`: the state of a
-// learner's skills in a module, as the learner model reads it, the attempts of a profile with the
-// traps that repeat in them, and the adult's correction of a module's level. What each
-// message means is the rule of contracts/README.md for the contract between
-// `app` and `api`.
+// The skill map, the cognitive map and the adult's progress in the contract between `app` and
+// `api`: the state of a learner's skills in a module, as the learner model reads it, the same
+// across the modules connected with its history week by week and the portrait's indicators, the
+// attempts of a profile with the traps that repeat in them, and the adult's correction of a
+// module's level. What each message means is the rule of contracts/README.md for the contract
+// between `app` and `api`.
 package novatrail.api.v1;
 
 import "google/protobuf/timestamp.proto";
 import "novatrail/api/v1/attempt.proto";
 import "novatrail/api/v1/cause.proto";
 
-// What the learner model and the history of a profile show: the skill map, on the learner's screen
-// and in the section for adults, and the progress, which the adult views; and the adult's
-// correction of a module's level. Every method carries the token of the sign-in service and may
-// get the refusals of every request with a token, which the comment of `AccountService` names with
-// what `app` does on each; a profile that is not the account's gets `CAUSE_NO_PROFILE`, a learning
-// request of a profile whose consent is not confirmed `CAUSE_NO_CONSENT` and one of a profile
-// whose age is to be given again `CAUSE_AGE_NEEDED`, a request without the right it needs the code
-// `permission_denied` with no `Refusal`, and a request whose form the contract refuses the code
-// `invalid_argument` with no `Refusal`. Each repeats by the state of the profile, with no
-// idempotency key.
+// What the learner model and the history of a profile show: the skill map and the cognitive map,
+// with its history and indicators, on the learner's screen and in the section for adults, and the
+// progress, which the adult views; and the adult's correction of a module's level. Every method
+// carries the token of the sign-in service and may get the refusals of every request with a token,
+// which the comment of `AccountService` names with what `app` does on each; a profile that is not
+// the account's gets `CAUSE_NO_PROFILE`, a learning request of a profile whose consent is not
+// confirmed `CAUSE_NO_CONSENT` and one of a profile whose age is to be given again
+// `CAUSE_AGE_NEEDED`, a request without the right it needs the code `permission_denied` with no
+// `Refusal`, and a request whose form the contract refuses the code `invalid_argument` with no
+// `Refusal`. Each repeats by the state of the profile, with no idempotency key.
 service ProgressService {
   // The state of the skills of a connected module's current version, for the skill map,
   // as `learner-model` reads it at the time of the request. The graph and its tiers `app`
@@ -29,6 +30,37 @@ service ProgressService {
   // an adult `can_view`. Refusals: `CAUSE_NOT_FOUND`, a module not connected, and
   // `CAUSE_NO_CURRENT_VERSION`.
   rpc GetSkillMap(GetSkillMapRequest) returns (GetSkillMapResponse);
+  // The cognitive map: the state of the skills of every module connected to the profile, by its
+  // current version, as `GetSkillMap` gives a module's, with the skills that were mastered at the
+  // start of the window of the indicators, by the time zone the request names. The graphs, their
+  // tiers and the areas of the skills `app` takes by the digest of each module. It leaves out a
+  // module with no current version for the learner and a module on the sheet, whose tasks give no
+  // evidence, and gives no state of a skill with a rubric or without assessment, as `GetSkillMap`
+  // gives none. A learning action needs the right `can_learn`, and an action of an adult
+  // `can_view`; a time zone that `api` does not know gets `invalid_argument`. It has no refusal of
+  // its own: a profile with no module to show gets no module.
+  rpc GetCognitiveMap(GetCognitiveMapRequest) returns (GetCognitiveMapResponse);
+  // The history of the cognitive map: the state of the skills of the cognitive map's modules at the
+  // end of each of the last twelve weeks, Monday to Sunday by the time zone the request names, the
+  // current week last and as at the request, from the week the profile was created in; and since
+  // when each item of the goal for the tutor has stood in it. `learner-model` replays the evidence
+  // log up to the end of each week, reading every piece of evidence through the module's current
+  // version, and `api` keeps the result as a cache, never as a record of its own. It leaves out
+  // what `GetCognitiveMap` leaves out, and every week before the profile was created. A learning
+  // action needs the right `can_learn`, and an action of an adult `can_view`; a time zone that
+  // `api` does not know gets `invalid_argument`.
+  rpc GetMapHistory(GetMapHistoryRequest) returns (GetMapHistoryResponse);
+  // The indicators of the portrait, which `api` computes when read from the evidence log and the
+  // attempts, storing nothing new: the skills mastered, the attempts right at the first try and
+  // those that needed a hint, the days and the minutes of practice, and the skills due for review,
+  // over the window of the 28 days that end with the day of the request, by the time zone the
+  // request names; over the 28 days before them, for the change; and week by week over the weeks
+  // of the history, for the sparklines. Each count's comment says what it leaves out: an attempt
+  // of a task with a rubric is in no count of answers, an attempt of a task from paper or of a
+  // module on the sheet and the demos of a lesson in no count at all. The learner sees them, a
+  // child too: a learning action needs the right `can_learn`, and an action of an adult
+  // `can_view`; a time zone that `api` does not know gets `invalid_argument`.
+  rpc GetIndicators(GetIndicatorsRequest) returns (GetIndicatorsResponse);
   // The progress of a profile, which an adult views with the right `can_view`: its attempts, newest
   // first, a page at a time, and the traps that repeat in its closed attempts, with their
   // descriptions and advice from the module's trap catalog, and the adult's last correction of
@@ -95,7 +127,8 @@ message SkillState {
   optional double estimate = 4;
   // The uncertainty of the estimate, as `learner-model` gives it: absent without practice.
   optional double uncertainty = 5;
-  // The retention of the skill at the time of the request, from 0 to 1: absent without practice.
+  // The retention of the skill at the moment the state is of — the request, or in the history of
+  // the cognitive map the end of the week —, from 0 to 1: absent without practice.
   optional double retention = 6;
   // The ID of the mastery band, the band the skill is mastered at: empty when it is not mastered.
   string mastery_band = 7;
@@ -172,6 +205,169 @@ enum AnchorSkillReason {
   // Unknown: only skills that cannot be mastered, of `rubric` or `none`, or with no band they are
   // taught at, teach it.
   ANCHOR_SKILL_REASON_ONLY_UNASSESSABLE = 4;
+}
+
+// A request for the cognitive map.
+message GetCognitiveMapRequest {
+  // The profile.
+  string profile_id = 1;
+  // Whose action it is: the learner's, on the learner's screen, or an adult's, in the section for
+  // adults.
+  Action action = 2;
+  // The time zone of the device, by its name in the IANA time zone database, "Europe/Berlin", by
+  // which the window of the indicators begins at midnight. `api` reads it for this request alone
+  // and writes it nowhere. Needed: empty, or a name `api` does not know, the request is refused
+  // `invalid_argument`.
+  string time_zone = 3;
+}
+
+// The cognitive map.
+message GetCognitiveMapResponse {
+  // The modules connected to the profile that have a current version for the learner and are not
+  // on the sheet, in the order of their IDs' UTF-16 code units, each with the state of its skills
+  // as `GetSkillMap` gives it at the time of the request. Empty when the profile has none.
+  repeated ModuleSkills modules = 1;
+  // The map at the start of the window of the indicators: absent while the profile was created
+  // inside the window, and then the map gives no change over it. By it `app` counts "+N this
+  // month", of the whole map and of each area: the skills of the map mastered now, less those
+  // mastered then, as the change of `IndicatorCounts.mastered` counts it.
+  WindowStart window_start = 2;
+}
+
+// The cognitive map at the start of the window of the indicators, midnight of the window's first
+// day by the time zone of the request.
+message WindowStart {
+  // The full IDs of the skills of the map's modules that were mastered then, by the modules'
+  // current versions, as the history replays them, in the order of their UTF-16 code units.
+  repeated string mastered_skills = 1;
+}
+
+// The state of the skills of a module of the cognitive map, by its current version.
+message ModuleSkills {
+  // The module's ID.
+  string module_id = 1;
+  // The digest of the package of the module's current version, by which `app` takes the open view
+  // of its skill graph, its tiers and the area of each skill.
+  string package_digest = 2;
+  // The state of each skill of the graph whose assessability is `verdict`, by its local ID, as
+  // `GetSkillMapResponse.skills` gives it. A skill of `rubric` or `none` has none.
+  repeated SkillState skills = 3;
+}
+
+// A request for the history of the cognitive map.
+message GetMapHistoryRequest {
+  // The profile.
+  string profile_id = 1;
+  // Whose action it is: the learner's, on the learner's screen, or an adult's, in the section for
+  // adults.
+  Action action = 2;
+  // The time zone of the device, by its name in the IANA time zone database, "Europe/Berlin", by
+  // which a week begins at midnight on Monday. `api` reads it for this request alone and writes it
+  // nowhere. Needed: empty, or a name `api` does not know, the request is refused
+  // `invalid_argument`.
+  string time_zone = 3;
+}
+
+// The history of the cognitive map.
+message GetMapHistoryResponse {
+  // The weeks, the oldest first and the current one last: the last twelve, or fewer, from the week
+  // the profile was created in. A profile in its first week has the current week alone.
+  repeated HistoryWeek weeks = 1;
+  // Since when each item of the goal for the tutor has stood in the goal, in the order of the goal:
+  // empty with no goal.
+  repeated GoalItemSince goal_items = 2;
+}
+
+// A week of the history of the cognitive map.
+message HistoryWeek {
+  // When it begins: midnight on Monday by the time zone of the request.
+  google.protobuf.Timestamp begins_at = 1;
+  // The state of the skills of each module of the cognitive map at the end of the week — midnight
+  // on the Monday after it, and of the current week the request —, as `learner-model` replays the
+  // records of the evidence log before then, in the order of the log, leaving out a record its
+  // version refuses, reading every piece of evidence through the module's current version, in the
+  // order of `GetCognitiveMapResponse.modules`; the current week is the map of the request. Each
+  // field of a skill's state is as at that moment — the retention, the review date and whether the
+  // review is due among them —, and `tasks_passed` counts the attempts before then on the pool of
+  // the current version.
+  repeated ModuleSkills modules = 2;
+}
+
+// An item of the goal for the tutor, and since when it has stood in the goal.
+message GoalItemSince {
+  // The item, as `Profile.goal` holds it.
+  GoalItem item = 1;
+  // When it was set: the moment of the goal set, a fact of the evidence log, from which the item
+  // has stood in the goal without a break. A goal set that only reorders the items keeps it, and an
+  // item removed and set again takes the moment it was set again.
+  google.protobuf.Timestamp set_at = 2;
+}
+
+// A request for the indicators of the portrait.
+message GetIndicatorsRequest {
+  // The profile.
+  string profile_id = 1;
+  // Whose action it is: the learner's, on the learner's screen, or an adult's, in the section for
+  // adults.
+  Action action = 2;
+  // The time zone of the device, by its name in the IANA time zone database, "Europe/Berlin", by
+  // which a day begins at midnight and a week on Monday. `api` reads it for this request alone and
+  // writes it nowhere. Needed: empty, or a name `api` does not know, the request is refused
+  // `invalid_argument`.
+  string time_zone = 3;
+}
+
+// The indicators of the portrait.
+message GetIndicatorsResponse {
+  // How many days the window has: 28, the days that end with the day of the request, that day
+  // included, or fewer, from the day the profile was created on. By it `app` counts the days of
+  // practice a week and the minutes a day.
+  int32 window_days = 1;
+  // The counts over the window, of the skills at the request.
+  IndicatorCounts current = 2;
+  // The counts over the 28 days before the window, of the skills at their end, the window's start,
+  // for the change: absent while the profile was created inside the window.
+  IndicatorCounts previous = 3;
+  // The counts over each week of the history, of the skills at the week's end and of the current
+  // week at the request, for the sparklines: the weeks of `GetMapHistoryResponse.weeks`, the oldest
+  // first and the current one last.
+  repeated IndicatorCounts weeks = 4;
+  // Of the skills due for review at the request, when the one practised longest ago was last
+  // practised: absent while none is due.
+  google.protobuf.Timestamp longest_due_practiced_at = 5;
+}
+
+// The indicators over a period: the window, the 28 days before it, or a week of the history.
+message IndicatorCounts {
+  // The skills of the cognitive map mastered at the period's end — of the window and of the current
+  // week the request —, by the modules' current versions, as the history replays them. A skill
+  // with a rubric or without assessment is never mastered.
+  int32 mastered = 1;
+  // The skills of the cognitive map due for review at the period's end, as `mastered` takes it:
+  // mastered, with the review date come or the review due already.
+  int32 due_for_review = 2;
+  // The attempts that count for the answers: those of tasks of a module, of any module, begun in
+  // the period by the time zone and closed, whose evidence the learner model reads, but not one
+  // whose outcome is "unchecked". An attempt of a task with a rubric gives no evidence and is not
+  // among them, nor is one left with no wrong answer, one grown-up mode acted on, or one of a task
+  // from paper or of a module on the sheet.
+  int32 answered_attempts = 3;
+  // Of `answered_attempts`, those right at the first try: closed `CLOSE_REASON_CORRECT` with no
+  // wrong answer, and with none of the help that `hinted_attempts` counts, so that no attempt is in
+  // both.
+  int32 first_try_attempts = 4;
+  // Of `answered_attempts`, those that needed a hint: a rung of the hint ladder was given, or a
+  // technique or the leading question on request.
+  int32 hinted_attempts = 5;
+  // The days of the period, by the time zone, on which an attempt of a task of a module began, of
+  // any module and of a task with a rubric too. An attempt of a task from paper or of a module on
+  // the sheet counts none: `api` keeps no time of it once it ends. Neither do the worked examples
+  // and demos of a lesson: they are no attempt, and `api` does not know them.
+  int32 practice_days = 6;
+  // The minutes of practice of the period: the practice time of each attempt that `practice_days`
+  // counts, begun in the period — from its beginning to its last action, 30 minutes at most, so
+  // that a pause counts no more —, summed and rounded down to whole minutes.
+  int32 practice_minutes = 7;
 }
 
 // A request for the progress of a profile.

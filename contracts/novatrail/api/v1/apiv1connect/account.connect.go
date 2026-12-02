@@ -6,7 +6,8 @@
 // its profiles, by which `app` erases on the device what was deleted elsewhere; the profile of the
 // account's owner and a child's profile, which a consent comes before; how a consent is given,
 // confirmed by a parent's signed form, withdrawn and taken back, and the age given again; the PIN
-// of the section for adults; the voicing and the hint mode a learner sets; the storage of works;
+// of the section for adults; the voicing and the hint mode a learner sets; the goal for the tutor
+// an adult sets; the storage of works;
 // the own key checked when it is connected; the share of the quota of platform AI; deletion and
 // export. What each message means, and what `app` does on each refusal, are the rules of
 // contracts/README.md for the contract between `app` and `api`.
@@ -75,6 +76,8 @@ const (
 	AccountServiceSetVoicingProcedure = "/novatrail.api.v1.AccountService/SetVoicing"
 	// AccountServiceSetHintModeProcedure is the procedure name of the AccountService's SetHintMode RPC.
 	AccountServiceSetHintModeProcedure = "/novatrail.api.v1.AccountService/SetHintMode"
+	// AccountServiceSetGoalProcedure is the procedure name of the AccountService's SetGoal RPC.
+	AccountServiceSetGoalProcedure = "/novatrail.api.v1.AccountService/SetGoal"
 	// AccountServiceSetWorkStorageProcedure is the procedure name of the AccountService's
 	// SetWorkStorage RPC.
 	AccountServiceSetWorkStorageProcedure = "/novatrail.api.v1.AccountService/SetWorkStorage"
@@ -217,6 +220,13 @@ var (
 			StreamType: connect.StreamTypeUnary,
 			Schema:     v1.File_novatrail_api_v1_account_proto.Services().ByName("AccountService").Methods().ByName("SetHintMode"),
 			Procedure:  AccountServiceSetHintModeProcedure,
+		}
+	})
+	accountServiceSetGoalSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_novatrail_api_v1_account_proto.Services().ByName("AccountService").Methods().ByName("SetGoal"),
+			Procedure:  AccountServiceSetGoalProcedure,
 		}
 	})
 	accountServiceSetWorkStorageSpec = sync.OnceValue(func() connect.Spec {
@@ -391,6 +401,24 @@ type AccountServiceClient interface {
 	// `CAUSE_NO_PROFILE`, and `CAUSE_ADULT_NEEDED` for a child's profile, whose mode an adult sets
 	// with `UpdateProfile`.
 	SetHintMode(context.Context, *v1.SetHintModeRequest) (*v1.SetHintModeResponse, error)
+	// Sets the goal for the tutor of a profile, the whole goal, by an action of an adult with the
+	// right `can_manage`, at every profile of the account: the owner's, a child's and that of a
+	// learner who gave their own consent. A goal with no items removes it. A goal of more than
+	// three items, with an item twice, or with an item of neither an area nor a skill gets
+	// `invalid_argument`. `api` holds each item the profile's goal does not hold yet: an area of
+	// the closed list of the module format, else `invalid_argument`; a skill by its full ID, else
+	// `invalid_argument`, of a module connected to the profile, else `CAUSE_NOT_FOUND`, with a
+	// current version for the learner, else `CAUSE_NO_CURRENT_VERSION`, not solved on the sheet,
+	// else `invalid_argument`, and of the graph of that version, else `CAUSE_NOT_FOUND`. An item
+	// the goal holds already it takes as it is, though it leads to no skill now, so that the adult
+	// may reorder or remove it. `api` appends the goal to the evidence log, a fact for
+	// `learner-model`, as it appends the adult's correction of a module's level. A request that
+	// names the goal the profile has, the same items in the same order, appends nothing and answers
+	// as the profile is: so it repeats by the state of the profile, with no idempotency key. The
+	// answer is the profile. Refusals: `CAUSE_NO_PROFILE`, `CAUSE_NOT_FOUND`,
+	// `CAUSE_NO_CURRENT_VERSION`, and `CAUSE_NO_CONSENT` and `CAUSE_AGE_NEEDED`, as at a learning
+	// request: the goal is processing of the learner's data.
+	SetGoal(context.Context, *v1.SetGoalRequest) (*v1.SetGoalResponse, error)
 	// Switches the storage of a profile's works on the server on or off. Switching it on is a
 	// consent by the text `storage-consent`, which the one who consents for the learner gives: an
 	// action of an adult with the right `can_manage`, and at a profile whose learner gave their own
@@ -576,6 +604,24 @@ type AccountServiceHandler interface {
 	// `CAUSE_NO_PROFILE`, and `CAUSE_ADULT_NEEDED` for a child's profile, whose mode an adult sets
 	// with `UpdateProfile`.
 	SetHintMode(context.Context, *v1.SetHintModeRequest) (*v1.SetHintModeResponse, error)
+	// Sets the goal for the tutor of a profile, the whole goal, by an action of an adult with the
+	// right `can_manage`, at every profile of the account: the owner's, a child's and that of a
+	// learner who gave their own consent. A goal with no items removes it. A goal of more than
+	// three items, with an item twice, or with an item of neither an area nor a skill gets
+	// `invalid_argument`. `api` holds each item the profile's goal does not hold yet: an area of
+	// the closed list of the module format, else `invalid_argument`; a skill by its full ID, else
+	// `invalid_argument`, of a module connected to the profile, else `CAUSE_NOT_FOUND`, with a
+	// current version for the learner, else `CAUSE_NO_CURRENT_VERSION`, not solved on the sheet,
+	// else `invalid_argument`, and of the graph of that version, else `CAUSE_NOT_FOUND`. An item
+	// the goal holds already it takes as it is, though it leads to no skill now, so that the adult
+	// may reorder or remove it. `api` appends the goal to the evidence log, a fact for
+	// `learner-model`, as it appends the adult's correction of a module's level. A request that
+	// names the goal the profile has, the same items in the same order, appends nothing and answers
+	// as the profile is: so it repeats by the state of the profile, with no idempotency key. The
+	// answer is the profile. Refusals: `CAUSE_NO_PROFILE`, `CAUSE_NOT_FOUND`,
+	// `CAUSE_NO_CURRENT_VERSION`, and `CAUSE_NO_CONSENT` and `CAUSE_AGE_NEEDED`, as at a learning
+	// request: the goal is processing of the learner's data.
+	SetGoal(context.Context, *v1.SetGoalRequest) (*v1.SetGoalResponse, error)
 	// Switches the storage of a profile's works on the server on or off. Switching it on is a
 	// consent by the text `storage-consent`, which the one who consents for the learner gives: an
 	// action of an adult with the right `can_manage`, and at a profile whose learner gave their own
@@ -663,6 +709,7 @@ func RegisterAccountServiceHandler(server *connect.Server, svc AccountServiceHan
 		connect.Method{Spec: accountServiceUpdateProfileSpec(), Handler: adapter.updateProfile},
 		connect.Method{Spec: accountServiceSetVoicingSpec(), Handler: adapter.setVoicing},
 		connect.Method{Spec: accountServiceSetHintModeSpec(), Handler: adapter.setHintMode},
+		connect.Method{Spec: accountServiceSetGoalSpec(), Handler: adapter.setGoal},
 		connect.Method{Spec: accountServiceSetWorkStorageSpec(), Handler: adapter.setWorkStorage},
 		connect.Method{Spec: accountServiceDeleteProfileSpec(), Handler: adapter.deleteProfile},
 		connect.Method{Spec: accountServiceDeleteAccountSpec(), Handler: adapter.deleteAccount},
@@ -743,6 +790,10 @@ func (UnimplementedAccountServiceHandler) SetVoicing(context.Context, *v1.SetVoi
 
 func (UnimplementedAccountServiceHandler) SetHintMode(context.Context, *v1.SetHintModeRequest) (*v1.SetHintModeResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, "novatrail.api.v1.AccountService.SetHintMode is not implemented")
+}
+
+func (UnimplementedAccountServiceHandler) SetGoal(context.Context, *v1.SetGoalRequest) (*v1.SetGoalResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "novatrail.api.v1.AccountService.SetGoal is not implemented")
 }
 
 func (UnimplementedAccountServiceHandler) SetWorkStorage(context.Context, *v1.SetWorkStorageRequest) (*v1.SetWorkStorageResponse, error) {
@@ -912,6 +963,14 @@ func (c *accountServiceClient) SetVoicing(ctx context.Context, req *v1.SetVoicin
 func (c *accountServiceClient) SetHintMode(ctx context.Context, req *v1.SetHintModeRequest) (*v1.SetHintModeResponse, error) {
 	var res v1.SetHintModeResponse
 	if err := c.client.CallUnary(ctx, accountServiceSetHintModeSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *accountServiceClient) SetGoal(ctx context.Context, req *v1.SetGoalRequest) (*v1.SetGoalResponse, error) {
+	var res v1.SetGoalResponse
+	if err := c.client.CallUnary(ctx, accountServiceSetGoalSpec(), req, &res); err != nil {
 		return nil, err
 	}
 	return &res, nil
@@ -1181,6 +1240,18 @@ func (h accountServiceHandler) setHintMode(ctx context.Context, _ connect.Spec, 
 		return err
 	}
 	res, err := h.svc.SetHintMode(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h accountServiceHandler) setGoal(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.SetGoalRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.SetGoal(ctx, &req)
 	if err != nil {
 		return err
 	}
