@@ -90,20 +90,13 @@ A task starts with «Выполни задачу T01 из RUN.md» in a new sess
 | [x] | T483 | `api`: журнал принимает установку цели, каждый читатель пропускает отвергнутое | Claude, проверяю я | — | T482 |
 | [x] | T484 | `api`: `Profile.goal` и `SetGoal` | Claude, проверяю я | — | T483 |
 | [x] | T485 | `api`: цель во выборе по всем модулям и `goal_item` | Claude, проверяю я | — | T484 |
-| [ ] | T486 | `api`: `PreviewGoal` | Claude, проверяю я | — | T485 |
+| [x] | T486 | `api`: `PreviewGoal` | Claude, проверяю я | — | T485 |
 | [ ] | T487 | `api`: `skill_areas` в `GetSkillGraph`, `GetCognitiveMap` и пояс устройства | Claude, проверяю я | — | T483 |
 | [ ] | T488 | `api`: `GetMapHistory` и кэш истории | Claude, проверяю я | — | T487 |
 | [ ] | T489 | `api`: `GetIndicators` | Claude, проверяю я | — | T488 |
 | [ ] | T490 | `spec`: карточка `api`, privacy и DPIA — по тому, что вышло | Claude | — | T486, T489 |
 | [ ] | T491 | `engine`, `learner-model`: CI судит по `sim` v0.1.44 | Claude | — | — |
 | [ ] | T492 | Закрытие E34 без выпуска: архив, замер, входящие, промпт E35 | я + Claude | — | T490, T491 |
-
-#### T486. `api`: `PreviewGoal`
-
-- **Цель:** «С чего начнёт наставник» — первые пять навыков к цели из профиля или к черновику листа цели, ничего не записав.
-- **Сделать:** `PreviewGoal` в `LearningService`: действие — Next с `can_learn`, лист цели с `can_view`, `ACTION_UNSPECIFIED` — `invalid_argument`; черновик проверяется как пункты `SetGoal`; пул — по допуску категории, как его считает `GetSkillMap`, без маршрута к ИИ и квоты; `engine.PreviewGoal`, каждый `PreviewSkill` — навык, модуль и номер пункта; ни выбора, ни записи журнала, открытая попытка остаётся открытой.
-- **Как проверить:** тесты прав, черновика, пустой цели, навыков без задач; до и после вызова журнал, выборы и попытки те же; проверки `api`; на стенде — запросом.
-- **Разделы:** R182; `contracts/README.md` — `PreviewGoal`; `learning.proto`.
 
 #### T487. `api`: `skill_areas` в `GetSkillGraph`, `GetCognitiveMap` и пояс устройства
 
