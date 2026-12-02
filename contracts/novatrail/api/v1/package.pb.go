@@ -323,7 +323,13 @@ type GetSkillGraphResponse struct {
 	// The tier of each skill of the graph, by its local ID, as the module format computes it for the
 	// skill graph and the canonical view of the package holds it, `skill_tiers`: no field of the
 	// graph, nor of its open view.
-	SkillTiers    map[string]int32 `protobuf:"bytes,2,rep,name=skill_tiers,json=skillTiers,proto3" json:"skill_tiers,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"varint,2,opt,name=value"`
+	SkillTiers map[string]int32 `protobuf:"bytes,2,rep,name=skill_tiers,json=skillTiers,proto3" json:"skill_tiers,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"varint,2,opt,name=value"`
+	// The area of each skill of the graph, by its local ID, as the canonical view of the package
+	// holds it, `skill_areas`: the skill's own `area`, or else the fallback area of the subject of
+	// the module's manifest, which the open view of the graph does not fill in. The cognitive map
+	// groups the skills by it. Empty for a package of a version of the module format before the
+	// areas.
+	SkillAreas    map[string]string `protobuf:"bytes,3,rep,name=skill_areas,json=skillAreas,proto3" json:"skill_areas,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -368,6 +374,13 @@ func (x *GetSkillGraphResponse) GetSkillGraph() *OpenView {
 func (x *GetSkillGraphResponse) GetSkillTiers() map[string]int32 {
 	if x != nil {
 		return x.SkillTiers
+	}
+	return nil
+}
+
+func (x *GetSkillGraphResponse) GetSkillAreas() map[string]string {
+	if x != nil {
+		return x.SkillAreas
 	}
 	return nil
 }
@@ -892,15 +905,20 @@ const file_novatrail_api_v1_package_proto_rawDesc = "" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\x05R\x05value:\x028\x01\"=\n" +
 	"\x14GetSkillGraphRequest\x12%\n" +
-	"\x0epackage_digest\x18\x01 \x01(\tR\rpackageDigest\"\xed\x01\n" +
+	"\x0epackage_digest\x18\x01 \x01(\tR\rpackageDigest\"\x86\x03\n" +
 	"\x15GetSkillGraphResponse\x12;\n" +
 	"\vskill_graph\x18\x01 \x01(\v2\x1a.novatrail.api.v1.OpenViewR\n" +
 	"skillGraph\x12X\n" +
 	"\vskill_tiers\x18\x02 \x03(\v27.novatrail.api.v1.GetSkillGraphResponse.SkillTiersEntryR\n" +
-	"skillTiers\x1a=\n" +
+	"skillTiers\x12X\n" +
+	"\vskill_areas\x18\x03 \x03(\v27.novatrail.api.v1.GetSkillGraphResponse.SkillAreasEntryR\n" +
+	"skillAreas\x1a=\n" +
 	"\x0fSkillTiersEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\x05R\x05value:\x028\x01\"=\n" +
+	"\x05value\x18\x02 \x01(\x05R\x05value:\x028\x01\x1a=\n" +
+	"\x0fSkillAreasEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"=\n" +
 	"\x14GetTechniquesRequest\x12%\n" +
 	"\x0epackage_digest\x18\x01 \x01(\tR\rpackageDigest\"S\n" +
 	"\x15GetTechniquesResponse\x12:\n" +
@@ -956,7 +974,7 @@ func file_novatrail_api_v1_package_proto_rawDescGZIP() []byte {
 }
 
 var file_novatrail_api_v1_package_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_novatrail_api_v1_package_proto_msgTypes = make([]protoimpl.MessageInfo, 17)
+var file_novatrail_api_v1_package_proto_msgTypes = make([]protoimpl.MessageInfo, 18)
 var file_novatrail_api_v1_package_proto_goTypes = []any{
 	(PackageStatus)(0),              // 0: novatrail.api.v1.PackageStatus
 	(*OpenView)(nil),                // 1: novatrail.api.v1.OpenView
@@ -976,35 +994,37 @@ var file_novatrail_api_v1_package_proto_goTypes = []any{
 	(*PackageCheck)(nil),            // 15: novatrail.api.v1.PackageCheck
 	nil,                             // 16: novatrail.api.v1.GetManifestResponse.SkillTaskCountsEntry
 	nil,                             // 17: novatrail.api.v1.GetSkillGraphResponse.SkillTiersEntry
+	nil,                             // 18: novatrail.api.v1.GetSkillGraphResponse.SkillAreasEntry
 }
 var file_novatrail_api_v1_package_proto_depIdxs = []int32{
 	1,  // 0: novatrail.api.v1.GetManifestResponse.manifest:type_name -> novatrail.api.v1.OpenView
 	16, // 1: novatrail.api.v1.GetManifestResponse.skill_task_counts:type_name -> novatrail.api.v1.GetManifestResponse.SkillTaskCountsEntry
 	1,  // 2: novatrail.api.v1.GetSkillGraphResponse.skill_graph:type_name -> novatrail.api.v1.OpenView
 	17, // 3: novatrail.api.v1.GetSkillGraphResponse.skill_tiers:type_name -> novatrail.api.v1.GetSkillGraphResponse.SkillTiersEntry
-	1,  // 4: novatrail.api.v1.GetTechniquesResponse.techniques:type_name -> novatrail.api.v1.OpenView
-	10, // 5: novatrail.api.v1.GetExamplesResponse.examples:type_name -> novatrail.api.v1.Example
-	1,  // 6: novatrail.api.v1.Example.task:type_name -> novatrail.api.v1.OpenView
-	1,  // 7: novatrail.api.v1.GetSolvingStepsResponse.solving_steps:type_name -> novatrail.api.v1.OpenView
-	15, // 8: novatrail.api.v1.CheckPackagesResponse.packages:type_name -> novatrail.api.v1.PackageCheck
-	0,  // 9: novatrail.api.v1.PackageCheck.status:type_name -> novatrail.api.v1.PackageStatus
-	2,  // 10: novatrail.api.v1.PackageService.GetManifest:input_type -> novatrail.api.v1.GetManifestRequest
-	4,  // 11: novatrail.api.v1.PackageService.GetSkillGraph:input_type -> novatrail.api.v1.GetSkillGraphRequest
-	6,  // 12: novatrail.api.v1.PackageService.GetTechniques:input_type -> novatrail.api.v1.GetTechniquesRequest
-	8,  // 13: novatrail.api.v1.PackageService.GetExamples:input_type -> novatrail.api.v1.GetExamplesRequest
-	11, // 14: novatrail.api.v1.PackageService.GetSolvingSteps:input_type -> novatrail.api.v1.GetSolvingStepsRequest
-	13, // 15: novatrail.api.v1.PackageService.CheckPackages:input_type -> novatrail.api.v1.CheckPackagesRequest
-	3,  // 16: novatrail.api.v1.PackageService.GetManifest:output_type -> novatrail.api.v1.GetManifestResponse
-	5,  // 17: novatrail.api.v1.PackageService.GetSkillGraph:output_type -> novatrail.api.v1.GetSkillGraphResponse
-	7,  // 18: novatrail.api.v1.PackageService.GetTechniques:output_type -> novatrail.api.v1.GetTechniquesResponse
-	9,  // 19: novatrail.api.v1.PackageService.GetExamples:output_type -> novatrail.api.v1.GetExamplesResponse
-	12, // 20: novatrail.api.v1.PackageService.GetSolvingSteps:output_type -> novatrail.api.v1.GetSolvingStepsResponse
-	14, // 21: novatrail.api.v1.PackageService.CheckPackages:output_type -> novatrail.api.v1.CheckPackagesResponse
-	16, // [16:22] is the sub-list for method output_type
-	10, // [10:16] is the sub-list for method input_type
-	10, // [10:10] is the sub-list for extension type_name
-	10, // [10:10] is the sub-list for extension extendee
-	0,  // [0:10] is the sub-list for field type_name
+	18, // 4: novatrail.api.v1.GetSkillGraphResponse.skill_areas:type_name -> novatrail.api.v1.GetSkillGraphResponse.SkillAreasEntry
+	1,  // 5: novatrail.api.v1.GetTechniquesResponse.techniques:type_name -> novatrail.api.v1.OpenView
+	10, // 6: novatrail.api.v1.GetExamplesResponse.examples:type_name -> novatrail.api.v1.Example
+	1,  // 7: novatrail.api.v1.Example.task:type_name -> novatrail.api.v1.OpenView
+	1,  // 8: novatrail.api.v1.GetSolvingStepsResponse.solving_steps:type_name -> novatrail.api.v1.OpenView
+	15, // 9: novatrail.api.v1.CheckPackagesResponse.packages:type_name -> novatrail.api.v1.PackageCheck
+	0,  // 10: novatrail.api.v1.PackageCheck.status:type_name -> novatrail.api.v1.PackageStatus
+	2,  // 11: novatrail.api.v1.PackageService.GetManifest:input_type -> novatrail.api.v1.GetManifestRequest
+	4,  // 12: novatrail.api.v1.PackageService.GetSkillGraph:input_type -> novatrail.api.v1.GetSkillGraphRequest
+	6,  // 13: novatrail.api.v1.PackageService.GetTechniques:input_type -> novatrail.api.v1.GetTechniquesRequest
+	8,  // 14: novatrail.api.v1.PackageService.GetExamples:input_type -> novatrail.api.v1.GetExamplesRequest
+	11, // 15: novatrail.api.v1.PackageService.GetSolvingSteps:input_type -> novatrail.api.v1.GetSolvingStepsRequest
+	13, // 16: novatrail.api.v1.PackageService.CheckPackages:input_type -> novatrail.api.v1.CheckPackagesRequest
+	3,  // 17: novatrail.api.v1.PackageService.GetManifest:output_type -> novatrail.api.v1.GetManifestResponse
+	5,  // 18: novatrail.api.v1.PackageService.GetSkillGraph:output_type -> novatrail.api.v1.GetSkillGraphResponse
+	7,  // 19: novatrail.api.v1.PackageService.GetTechniques:output_type -> novatrail.api.v1.GetTechniquesResponse
+	9,  // 20: novatrail.api.v1.PackageService.GetExamples:output_type -> novatrail.api.v1.GetExamplesResponse
+	12, // 21: novatrail.api.v1.PackageService.GetSolvingSteps:output_type -> novatrail.api.v1.GetSolvingStepsResponse
+	14, // 22: novatrail.api.v1.PackageService.CheckPackages:output_type -> novatrail.api.v1.CheckPackagesResponse
+	17, // [17:23] is the sub-list for method output_type
+	11, // [11:17] is the sub-list for method input_type
+	11, // [11:11] is the sub-list for extension type_name
+	11, // [11:11] is the sub-list for extension extendee
+	0,  // [0:11] is the sub-list for field type_name
 }
 
 func init() { file_novatrail_api_v1_package_proto_init() }
@@ -1018,7 +1038,7 @@ func file_novatrail_api_v1_package_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_novatrail_api_v1_package_proto_rawDesc), len(file_novatrail_api_v1_package_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   17,
+			NumMessages:   18,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

@@ -153,6 +153,17 @@ export declare type GetSkillGraphResponse = Message<"novatrail.api.v1.GetSkillGr
    * @generated from field: map<string, int32> skill_tiers = 2;
    */
   skillTiers: { [key: string]: number };
+
+  /**
+   * The area of each skill of the graph, by its local ID, as the canonical view of the package
+   * holds it, `skill_areas`: the skill's own `area`, or else the fallback area of the subject of
+   * the module's manifest, which the open view of the graph does not fill in. The cognitive map
+   * groups the skills by it. Empty for a package of a version of the module format before the
+   * areas.
+   *
+   * @generated from field: map<string, string> skill_areas = 3;
+   */
+  skillAreas: { [key: string]: string };
 };
 
 /**
@@ -464,8 +475,8 @@ export declare const PackageService: GenService<{
     output: typeof GetManifestResponseSchema;
   },
   /**
-   * The open view of the skill graph of a package, with the tier of each skill: what the skill map
-   * draws, and what `app` reads a sequential module by.
+   * The open view of the skill graph of a package, with the tier and the area of each skill: what
+   * the skill map and the cognitive map draw, and what `app` reads a sequential module by.
    *
    * @generated from rpc novatrail.api.v1.PackageService.GetSkillGraph
    */

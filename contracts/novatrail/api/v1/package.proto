@@ -24,8 +24,8 @@ service PackageService {
   rpc GetManifest(GetManifestRequest) returns (GetManifestResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
   }
-  // The open view of the skill graph of a package, with the tier of each skill: what the skill map
-  // draws, and what `app` reads a sequential module by.
+  // The open view of the skill graph of a package, with the tier and the area of each skill: what
+  // the skill map and the cognitive map draw, and what `app` reads a sequential module by.
   rpc GetSkillGraph(GetSkillGraphRequest) returns (GetSkillGraphResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
   }
@@ -101,6 +101,12 @@ message GetSkillGraphResponse {
   // skill graph and the canonical view of the package holds it, `skill_tiers`: no field of the
   // graph, nor of its open view.
   map<string, int32> skill_tiers = 2;
+  // The area of each skill of the graph, by its local ID, as the canonical view of the package
+  // holds it, `skill_areas`: the skill's own `area`, or else the fallback area of the subject of
+  // the module's manifest, which the open view of the graph does not fill in. The cognitive map
+  // groups the skills by it. Empty for a package of a version of the module format before the
+  // areas.
+  map<string, string> skill_areas = 3;
 }
 
 // A request for the open view of a technique catalog.
