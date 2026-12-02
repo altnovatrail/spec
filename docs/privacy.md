@@ -191,7 +191,7 @@ The learner model evaluates what a learner can do from their attempts: profiling
 - **What the adult of the account sees,** behind the PIN: the same map, history and indicators, the progress of the attempts with their reason codes, once `app` shows the adult's progress again, and the goal, which the adult alone sets and changes. No number of the map about a child is one the child cannot see: the days and the minutes of practice too.
 - **Off by default.** With no goal the tutor leads the modules evenly. A goal changes only which reachable skill and module the engine's choice across the modules takes — the corridor, consolidation, reviews and probes stay —, and the learner still chooses a module's task skill on its card or on the map.
 - **No pressure in the numbers.** The indicators are counts over 28 days and by week, which the learner and the adult alone see: no streak of days, no daily target, no reminder, no ranking and no comparison with another learner, and nothing is counted outside a task. They go to no AI and to nobody else.
-- **What the child is told.** The texts in force name none of it. Their next versions, for the family and for the child, name the goal for the tutor — that the adult sets it and the child sees it —, and the map with its history and indicators, which the adult sees too: a condition before the first child in the DPIA.
+- **What the child is told.** The texts in force name none of it. The drafts of their next versions — `privacy-policy` version 6, and version 2 of `parent-consent`, `teen-consent`, `child-notice` and `teen-notice` — name the goal for the tutor — that the adult sets it and the child sees it, with the item of a task chosen toward it —, and the map with its history and indicators, which the adult sees too, with no pressure in the numbers; once in force, they meet a condition before the first child in the DPIA.
 - **The portrait's letter,** a text about the learner that a capability of AI would write, is not yet processed: whether a child sees it is П-38, and it comes with a review of its own of this document and the DPIA.
 
 ## 5. AI routes
@@ -285,7 +285,9 @@ The basis of the privacy policy, whose text is in [the part `legal/`](../legal/R
 - In grown-up mode, behind your PIN, the AI tutor may solve a task from paper and write on the sheet as you ask. For that the shape of the strokes on the sheet goes too, without how fast or how hard they were written, and we keep none of it. It changes no progress.
 - The picture shows everything written on the sheet. Ask your child not to write their name there, nor the real names of people they know — in an essay either: the app does not remind them before a work is checked.
 - We do not read essays and look for nothing in them. The child always sees whom to turn to if something is wrong: an adult they trust, and a helpline.
-- We store the results of checks to show progress and choose tasks.
+- We store the results of checks to show progress — to you and to the learner, a child too, on the cognitive map — and to choose tasks.
+- You may set a goal for the tutor: up to three areas or skills it leads your child toward first. Your child sees the goal, and which of its items a task chosen toward it is for. With none, the tutor leads through the modules evenly.
+- Your child sees their cognitive map — what they can do, how it grew over the last 12 weeks, and the days and the minutes they practised —, and you see the same. It is drawn from what we keep already: its history is a temporary copy, deleted with the profile, and there is no streak, daily target, reminder or ranking.
 - You can make a module's tasks easier or harder for your child in one step. Your child sees that you did, and when.
 - There is no advertising, no sale of data, no communication with other users and no external links.
 - Data can be exported and deleted in one step. We honestly name the deletion periods — with backups and logs, the AI providers' logs included.
@@ -377,10 +379,20 @@ The texts for the family need no new version: for a learner under 18 nothing cha
 
 The texts for the family need new versions before the first child: run/DEBT.md, Д259 and Д279.
 
+**The privacy policy, version 6**, a draft with a translation into Russian, is version 5 but for these places:
+
+| Section | What it rests on |
+|---|---|
+| introduction | the month of editing, December 2026 — CGS §42-520(b)(1)(I) |
+| What we collect and why | the goal in "A learner's profile"; in "Learning", each goal set, the item of a choice toward the goal, an attempt's beginning and last action, and the map, its history and indicators drawn from them — the cognitive map, the kinds of data |
+| Where AI comes in | the reminder on the camera alone — run/DEBT.md, Д288; the goal, the map and the indicators go to no AI — the kinds of data |
+| How long we keep it | the goal sets and the map's history; the five newest pages from paper — the retention periods, the five newest pages from paper |
+| Children, Your rights | the goal, the reason "to the goal" and the map, which the child sees and is told of — the cognitive map, AADC std 4 and 11; setting the goal in the app; the map among what we infer — CGS §42-518 |
+
 **The texts in force behind the Check.** A task from paper has no key: the model's Check judges the work, and "Couldn't check this one" is left for a Check that read nothing of a solution. Texts in force still say otherwise, and wait for their next versions before the first child:
 - `privacy-policy` version 5, and its draft version 6 the same: "Where AI comes in" — "A program decides whether an answer is right, from the task's key, not AI", and of a task from paper that a program computes the key from the statement read, or the AI's answer is the key, a task with no answer a program can compare is not checked, "A program still compares the work with the key", and "Such a key can be wrong"; its "What goes to an AI provider" — a crop "to read the statement of each task in it or to solve them", and the work "with the printed text of its tasks", with no crop of the instruction, age category or attempt's history; "A task from paper" of "What we collect and why", and "How long we keep it" — the server keeps "its key" with the printed text, not the model's hidden solution and answer, the ladder and the boxes of the errors; "Who receives data" — "reading and solving such a task"; "Children" — the crops' trips "to read or solve each task"; "Your rights" — "A program checks the answers", though a model's verdict is still no decision with legal effect: it moves no evidence.
 - `terms-of-use` version 1, "The service": "A program decides whether an answer is right, from the task's key."
-- `teen-notice` version 1, "Your work", and `teen-consent` version 1: "A program decides whether an answer is right"; `parent-consent` version 1, "What your child does": "A program checks the answers"; `child-notice` version 1, "Your work": "A computer program checks them."
+- `teen-notice` version 1, "Your work", and `teen-consent` version 1: "A program decides whether an answer is right"; `parent-consent` version 1, "What your child does": "A program checks the answers"; `child-notice` version 1, "Your work": "A computer program checks them." The drafts version 2 of the four texts keep these words.
 
 **The child consent** — `parent-consent`, version 1:
 
@@ -403,6 +415,8 @@ The texts for the family need new versions before the first child: run/DEBT.md, 
 **A teenager's own consent** — `teen-consent`, version 1: who gives it; confirming or withdrawing the parent's consent; "Who we are" and "Why we may" — as in `parent-consent`, Art. 6(1)(a); what is stored, where, and where the work goes; the recipients; storing works, and the question after confirmation, refusal and a year without the question — GBL §899-ff; withdrawal — Art. 7(3), deletion of the profile by the adult; what remains; the age again and 18 — GBL §899-hh; where to turn; in danger right now. The teenager cannot report a problem themselves — П-26, and the text tells them to tell the account's adult.
 
 **The text for a child under 13** — `child-notice`, and **for a learner of 13–17** — `teen-notice`, version 1 of each: two texts by category — AADC std 4; who runs the platform; what is read and what is kept; no names in the work; who sees progress — AADC std 11, and the problem report is read by the operator; who decides about the data, the age asked again and 18 — GBL §899-hh; where to turn, and telling an adult about the tutor's words — П-26; in danger now; that the tutor is AI.
+
+**The texts for the family, version 2** — `parent-consent`, `teen-consent`, `child-notice` and `teen-notice`, drafts — are version 1 but for the goal, which the adult sets and the learner sees, with the tasks chosen toward it, and the cognitive map, its history and indicators, drawn from what is kept, which the learner and the adult see, with no streak, target or ranking — the cognitive map, the kinds of data, AADC std 4 and 11; the correction of a level, which the learner sees — run/DEBT.md, Д259; in the consents, an attempt's beginning and last action among what is kept; and, in `parent-consent`, the reminder on the camera alone, so the parent asks the child to keep names out — run/DEBT.md, Д288. They do not yet name the photo of a page from paper — run/DEBT.md, Д279.
 
 **The text sets of the samples page** — versions 1 of the notices `measure-notice`, `eval-set-notice` and `child-sample-notice` and of the forms `measure-form`, `volunteer-form` and `child-sample-form`, versions 2 of `measure-notice` and `measure-form`, with the statement about Colorado and Washington, and the set `measure` version 3 — `measure-notice` and `measure-form` version 3 — and the set `eval-set` version 2 — `eval-set-notice` and `volunteer-form` version 2 —, with the upload link of at most 12 hours:
 
