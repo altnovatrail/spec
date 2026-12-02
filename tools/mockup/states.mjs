@@ -21,6 +21,8 @@ export function helpers(c, app) {
     settle: () => app && app.settle(),
     // The values of a component drawn inside an import, as v() gives Main.dc.html's.
     vals: (name) => app.vals(name),
+    // The component itself, for a state that no tap of the mockup makes: a profile's data as api would give them.
+    comp: (name) => app.find(name)[0].comp,
     les: () => v().les,
     // A stroke of the pen on the sheet or page open now: synthetic, no learner's work.
     ink: (d = "M300 420 C330 400 360 440 390 420") => {
@@ -228,6 +230,17 @@ export const STATES = [
     },
   },
   { name: "cog-next-none", desktop: true, title: "The cognitive map with no goal, Next: why there is no list, Start and Set a goal", from: "cog-goal-none", shows: "Start chooses across all subjects.", run: (t) => t.vals("CognitiveMap").toggleNext() },
+  // A goal whose first item leads to no skill now: Symmetry, set in week 2 and mastered in week 3 — the profile's goal as api gives it,
+  // which no tap of the mockup makes, since the sheet offers no skill mastered. Its turn goes to the next item.
+  {
+    name: "cog-goal-mastered", desktop: true,
+    title: "The cognitive map, a goal whose first item, a skill, is mastered: its chip says it leads to no skill now, and Next starts from goal 2",
+    from: "cog",
+    shows: "mastered · no skill now",
+    run: (t) => t.comp("CognitiveMap").setState({ goals: ["s:Symmetry", "a:0", "s:Perspective"], since: { "s:Symmetry": 2, "a:0": 8, "s:Perspective": 11 } }),
+  },
+  { name: "cog-goal-mastered-next", desktop: true, title: "The cognitive map, Next with goal 1 mastered: the skills of goals 2 and 3, and that goal 1 leads to no skill now", from: "cog-goal-mastered", shows: "Goal 1 leads to no skill now: its turn goes to the next item.", run: (t) => t.vals("CognitiveMap").toggleNext() },
+  { name: "cog-goal-mastered-sheet", desktop: true, title: "The cognitive map, the goal sheet with goal 1 mastered: its row says it leads to no skill now, and the preview starts from goal 2", from: "cog-goal-mastered", shows: "Leads to no skill now: its turn goes to the next item.", run: (t) => t.vals("CognitiveMap").openSheet() },
   { name: "cog-skill-goal", desktop: true, title: "The cognitive map, ★ Make it the goal in a skill's pop-over: the skill the goal's third item", from: "cog-skill", shows: "★ Remove from the goal", run: (t) => t.vals("CognitiveMap").s.toggleGoal() },
   {
     name: "cog-progress", desktop: true,
@@ -264,6 +277,19 @@ export const STATES = [
   { name: "cog-portrait-report", desktop: true, title: "The cognitive map, something is wrong here under the letter: the form Report a problem with the letter's words", from: "cog-portrait", shows: "Report a problem with these words", run: (t) => t.vals("CognitiveMap").p.report() },
   // A profile with no subject connected, by the board's switch alone: the map's title and the way to Subjects.
   { name: "cog-empty", desktop: true, title: "The cognitive map of a profile with no subject: no subjects yet, and Open Subjects", from: "cog", shows: "No subjects yet", run: (t) => t.c.setState({ cogNone: true }) },
+  // Start of Next: a task the engine chose toward the goal, its item on the sign by its number in the goal; once a grown-up has
+  // taken the item out of the goal — elsewhere, while the task stays open — the item alone.
+  { name: "goal-task", title: "A task begun by Start of the cognitive map's Next, toward goal 1: Goal 1 and the item on the sign over the task", from: "cog-next", shows: "Goal 1 · Logic", run: (t) => t.vals("CognitiveMap").start() },
+  {
+    name: "goal-task-gone",
+    title: "The same task once its item is no longer in the goal: the item alone on the sign, with no number",
+    from: "goal-task",
+    shows: "Each line in the picture is a match",
+    run: (t) => {
+      const gf = t.c.state.goalFor;
+      t.c.setState({ goalFor: { ...gf, goal: gf.goal.filter((k) => k !== gf.key) } });
+    },
+  },
 
   // A lesson of olympiad maths: the explanation and the worked example. Lessons are shut on Home while they are remade.
   { name: "lesson", title: "A lesson, the explanation", from: "home", shows: "Patterns that grow", run: lesson(OLYMPIAD) },

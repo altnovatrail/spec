@@ -47,7 +47,7 @@ An earlier canvas of the author's, «Когнитивная карта учащ�
 A header with «Когнитивная карта» as an item of the app's navigation. Under it:
 - the title, with the line «Освоено 23 из 63 · +4 за месяц · пора повторить 5»;
 - the tabs «Навыки | Прогресс | Портрет»;
-- the button «Дальше», which opens the tutor's next five tasks;
+- the button «Дальше», which opens the tutor's next five tasks — on the platform the first five skills toward the goal, by the rule under «The tutor's queue under a goal» below;
 - «?», which opens the legend.
 
 The bar «Цель для наставника» stands under the title on every tab.
@@ -92,18 +92,16 @@ The legend under the map shows these marks as icons, centred, with no text besid
   - the items, reordered by ↑ ↓ and removed by ×;
   - a toggle for each area;
   - a search of skills, with suggestions of those a few steps from what is mastered;
-  - the preview «Так начнёт наставник», the first five tasks the goal would give;
+  - the preview «Так начнёт наставник», the first five tasks the goal would give — on the platform its first five skills, as «Дальше» shows them;
   - «Убрать цель», «Отмена» and «Сохранить».
 
   When the goal holds three items, a fourth opens the sheet instead of being added.
-- **The tutor's queue under a goal**, as the mockup computes it (`queue`):
-  - The goal's items take turns: one item `[1]`; two items `[1, 2]`; three items `[1, 2, 1, 3]`. The first item comes most often.
-  - An area gives its available skills, those in progress first, then by depth.
-  - A skill ★ gives its path: its unmastered ancestors, by depth, then the skill itself.
-  - The third place of the five is a review, when one is due. Reviews in the goal's areas come first, then the longest mastered.
-  - Once the goal's lists run out, the skills outside the goal come, marked «Вне цели».
-
-  Each task in «Дальше» carries its reason: «Цель 1 · Логика», «★ Перспектива · шаг 2 из 3», «Пора повторить», «Вне цели», or, with no goal, «Предлагает наставник».
+- **The tutor's queue under a goal.** The canvas's own queue, `queue` in `Main.dc.html` and `Phone.dc.html`, is not the platform's rule: its review in the third place of five, the skills outside the goal marked «Вне цели» once the goal's lists run out, and the reasons «Пора повторить», «Вне цели» and, with no goal, «Предлагает наставник» are dropped, and its code stays here as published. The rule is the decision on the cognitive map in [docs/decisions.md](../../docs/decisions.md), which the interface mockup draws:
+  - The goal's items take turns: one item `[1]`; two items `[1, 2]`; three items `[1, 2, 1, 3]`. An area gives its skills within reach, those in progress first, then by depth; a skill ★ gives the steps of its path within reach — its unmastered ancestors, by depth, then the skill itself.
+  - An item stays as it was set. One that leads to no skill now — a skill mastered, an area all mastered or closed, a skill whose tasks are not open to the profile, a skill whose module is disconnected — gives its turn to the next item, and the bar and the sheet show it as such and why.
+  - Two of the tutor's every three choices lead to the goal; the third goes to the subjects in turn, as with no goal. While the subject of the goal's skill still finds the learner's level, the goal's turn is that subject's own. Reviews and probes come in each subject's own time.
+  - «Дальше» and the sheet's preview show the first five skills toward the goal, each once, with the number of its item and its module, and one line of the rule of two choices of three. Start is the tutor's choice across the subjects, which may begin with another skill. With no goal, «Дальше» says the tutor leads every subject evenly, with Start and the button to set a goal.
+  - The one reason a learner sees, a child too, is «к цели», by the item's number in the goal; a task whose item has left the goal shows the item alone.
 
 ### «Прогресс» — the weekly history
 
@@ -137,7 +135,7 @@ In the mockup's data, `mwMap` sets the week each skill was mastered, and `stateA
   The names of skills in the text are chips that open the map at that skill's pop-over. Under the text are actions:
   - «★ Добавить в цель: Деление с остатком», which changes the real goal;
   - «Язык — раз в неделю»;
-  - «Повторить N навыков», which opens «Дальше».
+  - «Повторить N навыков», which opens «Дальше» — on the platform it opens «Навыки» at the skill that has waited longest for review, as «Дальше» holds no reviews.
 - **«Почитать вместе»**, three books, each with a line on why it helps: Perelman's «Живая математика» for logic, Sukhin's «Шахматы для самых маленьких» for strategy, Gardner's «Математические головоломки и развлечения» for space. The titles are illustrative. The note under them says the books come from lists that the subjects' authors attached, and that the tutor only picks from them and says why.
 - At the bottom: «Написал ИИ 30 ноября по 46 задачам и 3 эссе. Может ошибаться — здесь что-то не так», and «Обновить» at the top of the card.
 
@@ -146,7 +144,7 @@ All text about the learner is gender-neutral: no он or она, and no past-ten
 ### The phone
 
 - One column, with segmented tabs at the top and the tab bar of the app at the bottom.
-- The goal is a card, with a line «Дальше» naming the next task.
+- The goal is a card, with a line «Дальше» naming the next task — on the platform the first skill toward the goal, with its item and module.
 - The area cards have cells of 34 px; the legend is centred under them.
 - The progress shows the week's card, a chart of 334 × 196 and a row per area.
 - A skill's pop-over and the goal open as sheets from the bottom.
@@ -219,6 +217,7 @@ Each question below is for the epic's planning task to register in its register 
    - Recommendation: (b) for a child, (a) for an adult learner. The bar says «Цель для наставника», and it steers what the tutor gives. A goal set by an adult goes into the evidence log as the adult's correction of a module's level does.
 4. **How the goal shares the queue with the rest.** The mockup's turns `[1]`, `[1, 2]`, `[1, 2, 1, 3]`, with a review in the third place and the rest outside the goal, are a proposal. The engine's rule has its own corridor, consolidation, reviews and probes.
    - Recommendation: a goal changes only which reachable skill the queue picks, never the corridor, consolidation or reviews. `sim` measures it before it ships, as every change of the rule is measured.
+   - Settled: two choices of three lead to the goal and the third is the subjects' turn, a subject finding the learner's level first, as «The tutor's queue under a goal» above gives it.
 5. **The history behind «Прогресс».** The map in a past week, and the week each skill was mastered, need the states over time.
    - Options:
      - (a) replay `learner-model` over the evidence log up to each week;

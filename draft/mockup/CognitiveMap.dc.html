@@ -45,6 +45,11 @@
 .cm-chip-k{width:28px;height:28px;border-radius:14px;background:#0071E3;color:#FFFFFF;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
 .cm-chip-n{min-width:0;overflow:hidden;text-overflow:ellipsis;font-weight:600}
 .cm-chip-meta{font-size:13px;color:#6E6E73}
+/* An item of the goal that leads to no skill now: framed as an empty place, its number and words grey. */
+.cm-chip-none{background:#FFFFFF;border:1.5px dashed #C7C7CC}
+.cm-chip-none .cm-chip-k,.cm-item-none .cm-chip-k{background:#E5E5EA;color:#636366}
+.cm-chip-none .cm-chip-meta{color:#636366}
+.cm-chip-none svg,.cm-item-none .cm-item-n svg{fill:#8E8E93}
 .cm-none{font-size:14px;color:#6E6E73}
 .cm-change{grid-area:change;height:44px;padding:0 16px;border-radius:12px;background:#E8F1FD;color:#0066CC;font-size:14px;font-weight:600}
 .cm-next-row{grid-area:next;box-sizing:border-box;width:100%;min-height:44px;border-top:1px solid #F2F2F7;display:flex;align-items:center;gap:6px;font-size:13px;text-align:left}
@@ -225,6 +230,7 @@
 .cm-item-n{display:flex;align-items:center;gap:6px;font-size:15px;font-weight:600;line-height:20px}
 .cm-item-n>span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cm-item-sub{display:block;font-size:12px;line-height:16px;color:#636366;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cm-item-why{display:block;font-size:12px;line-height:16px;color:#636366}
 .cm-ib{flex:none;width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#1D1D1F}
 .cm-ib:disabled{color:#C7C7CC;cursor:default}
 .cm-ib-x{color:#6E6E73}
@@ -577,8 +583,8 @@
       <button class="cm-next" onClick="{{toggleNext}}" aria-haspopup="dialog" aria-expanded="{{nextStr}}" aria-disabled="{{busy}}">Next
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button>
     </sc-if>
-    <!-- Next: the first five skills toward the goal, each with its item and module, a step opening its skill's pop-over; with no goal,
-         why there is no list and Set a goal. Start chooses across the modules. On the phone the goal's card opens it. -->
+    <!-- Next: the first five skills toward the goal, each with its item and module, a step opening its skill's pop-over, and which items
+         give none now; with no goal, why there is no list and Set a goal. Start chooses across the modules. On the phone the goal's card opens it. -->
     <sc-if value="{{nextOn}}" hint-placeholder-val="{{ false }}">
       <div class="cm-pop cm-queue" role="dialog" aria-labelledby="cm-queue-title">
         <div class="cm-pop-head">
@@ -599,11 +605,12 @@
             </sc-for>
           </div>
           <sc-if value="{{queueEmpty}}" hint-placeholder-val="{{ false }}"><p class="cm-empty">{{nothingNote}}</p></sc-if>
+          <sc-if value="{{queueSkips}}" hint-placeholder-val="{{ false }}"><p class="cm-fine">{{queueSkip}}</p></sc-if>
           <sc-if value="{{queueSome}}" hint-placeholder-val="{{ true }}"><p class="cm-fine">{{turnsNote}}</p></sc-if>
         </sc-if>
         <sc-if value="{{noGoal}}" hint-placeholder-val="{{ false }}"><p class="cm-empty">No goal — the tutor leads every subject evenly.</p></sc-if>
         <div class="cm-q-acts">
-          <button class="cm-go">Start</button>
+          <button class="cm-go" onClick="{{start}}">Start</button>
           <sc-if value="{{noGoal}}" hint-placeholder-val="{{ false }}"><button class="{{setCls}}" onClick="{{openSheet}}" aria-label="{{editLabel}}" aria-haspopup="dialog"><sc-if value="{{pinLock}}" hint-placeholder-val="{{ false }}"><svg class="cm-lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg></sc-if>Set a goal</button></sc-if>
         </div>
         <p class="cm-fine">{{startNote}}</p>
@@ -645,7 +652,7 @@
   <div class="cm-chips">
     <sc-if value="{{loaded}}" hint-placeholder-val="{{ true }}">
       <sc-for list="{{goalChips}}" as="g" hint-placeholder-count="2">
-        <span class="cm-chip">
+        <span class="{{g.cls}}">
           <span class="cm-chip-k">{{g.k}}</span>
           <sc-if value="{{g.isSkill}}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="#0071E3" aria-hidden="true"><path d="{{star}}"></path></svg></sc-if>
           <span class="cm-chip-n">{{g.n}}</span>
@@ -1016,11 +1023,12 @@
             <sc-if value="{{phone}}" hint-placeholder-val="{{ false }}"><button class="cm-clear" onClick="{{clearDraft}}" disabled="{{draftEmpty}}">Remove goal</button></sc-if>
           </div>
           <sc-for list="{{draftRows}}" as="r" hint-placeholder-count="2">
-            <div class="cm-item">
+            <div class="{{r.cls}}">
               <span class="cm-chip-k" aria-hidden="true">{{r.k}}</span>
               <span class="cm-item-w">
                 <span class="cm-item-n"><sc-if value="{{r.isSkill}}" hint-placeholder-val="{{ false }}"><svg width="13" height="13" viewBox="0 0 24 24" fill="#0071E3" aria-hidden="true" style="flex: none"><path d="{{star}}"></path></svg></sc-if><span>{{r.n}}</span></span>
                 <span class="cm-item-sub">{{r.sub}}</span>
+                <sc-if value="{{r.none}}" hint-placeholder-val="{{ false }}"><span class="cm-item-why">{{r.why}}</span></sc-if>
               </span>
               <button class="cm-ib" onClick="{{r.up}}" disabled="{{r.upOff}}" aria-label="{{r.upLabel}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m6 15 6-6 6 6"></path></svg></button>
               <button class="cm-ib" onClick="{{r.down}}" disabled="{{r.downOff}}" aria-label="{{r.downLabel}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button>
@@ -1071,6 +1079,7 @@
           </sc-for>
         </div>
         <sc-if value="{{previewEmpty}}" hint-placeholder-val="{{ false }}"><p class="cm-empty">{{previewEmptyNote}}</p></sc-if>
+        <sc-if value="{{previewSkips}}" hint-placeholder-val="{{ false }}"><p class="cm-fine">{{previewSkip}}</p></sc-if>
         <sc-if value="{{previewSome}}" hint-placeholder-val="{{ true }}"><p class="cm-fine">{{turnsNote}}</p></sc-if>
       </section>
     </div>
@@ -1351,15 +1360,38 @@ class Component extends DCLogic {
     walk(t);
     return out.sort((a, b) => a.d - b.d || a.gi - b.gi);
   }
+  // An item stays in the goal as it was set. One whose list is empty leads to no skill now: the bar and the sheet say so and why —
+  // a skill mastered, an area all mastered, a skill or every skill left of an area with no tasks for the profile, or else nothing
+  // within reach, its path or its skills behind skills that give no verdict or are locked —, and its turn goes to the next item.
   goalInfo(g, i) {
-    const D = this.data();
+    const D = this.data(), none = !this.itemSkills(g).length, nothing = ' · no skill now';
+    const why = 'Leads to no skill now: its turn goes to the next item.';
     if (g[0] === 'a') {
       const A = D[+g.slice(2)], m = A.sk.filter((k) => this.known(k)).length, n = A.sk.filter((k) => k.st !== 'C').length;
-      return { k: String(i + 1), n: A.name, short: A.short, isArea: true, isSkill: false, ai: A.ai, meta: m + ' of ' + n, sub: 'Area · ' + m + ' of ' + n + ' mastered' };
+      const left = A.sk.filter((k) => k.st !== 'C' && !this.known(k));
+      const cause = !left.length ? 'all mastered' : left.every((k) => k.st === 'N') ? 'needs the tutor' : 'nothing within reach';
+      return { k: String(i + 1), n: A.name, short: A.short, isArea: true, isSkill: false, ai: A.ai, none, why,
+        meta: none ? cause + nothing : m + ' of ' + n, sub: 'Area · ' + m + ' of ' + n + ' mastered' };
     }
     const t = this.find(g.slice(2)), steps = this.path(t).length;
     const meta = steps ? plural(steps, 'step', 'steps') : 'mastered';
-    return { k: String(i + 1), n: t.n, short: t.n, isArea: false, isSkill: true, ai: t.ai, t, meta, sub: 'Skill · ' + D[t.ai].short + ' · ' + (steps ? meta + ' to it' : meta) };
+    const cause = !steps ? 'mastered' : t.st === 'N' ? 'needs the tutor' : 'nothing within reach';
+    return { k: String(i + 1), n: t.n, short: t.n, isArea: false, isSkill: true, ai: t.ai, t, none, why,
+      meta: none ? cause + nothing : meta, sub: 'Skill · ' + D[t.ai].short + ' · ' + (none ? cause : steps ? meta + ' to it' : meta) };
+  }
+  // The skills an item of the goal could give now: an area its skills within reach, those in progress first, then by depth; a skill
+  // the steps of its path within reach, itself last.
+  itemSkills(g) {
+    const within = (k) => k.st === 'P' || k.st === 'O', byDepth = (a, b) => a.d - b.d || a.gi - b.gi;
+    if (g[0] === 'a') return this.data()[+g.slice(2)].sk.filter(within).sort((a, b) => (a.st === 'P' ? 0 : 1) - (b.st === 'P' ? 0 : 1) || byDepth(a, b));
+    return this.path(this.find(g.slice(2))).filter(within);
+  }
+  // The items of a goal that give no skill now while others do: their turns go on to the next item.
+  skipNote(goals, list) {
+    const ks = goals.map((g, i) => (this.itemSkills(g).length ? 0 : i + 1)).filter(Boolean);
+    if (!ks.length || !list.length) return '';
+    return ks.length === 1 ? 'Goal ' + ks[0] + ' leads to no skill now: its turn goes to the next item.'
+      : 'Goals ' + ks.join(' and ') + ' lead to no skill now: their turns go to the next item.';
   }
   // The preview of the goal, as the engine gives it: the first five skills toward the goal, each once, by the turns of its items —
   // [1], [1, 2] or [1, 2, 1, 3], an empty list passing its turn on —, each with the number of its item and its module. An area gives
@@ -1367,11 +1399,9 @@ class Component extends DCLogic {
   // mastered, locked, taught by criteria, which gives no verdict, or with no tasks for the profile is in none; reviews, probes and a
   // module's placement come in their own time and are not in it. With no goal, or no item leading to a skill, it is empty.
   queue(goals) {
-    const D = this.data(), within = (k) => k.st === 'P' || k.st === 'O';
-    const byDepth = (a, b) => a.d - b.d || a.gi - b.gi, begunFirst = (a, b) => (a.st === 'P' ? 0 : 1) - (b.st === 'P' ? 0 : 1) || byDepth(a, b);
-    const lists = goals.map((g, i) => (g[0] === 'a' ? D[+g.slice(2)].sk.filter(within).sort(begunFirst) : this.path(this.find(g.slice(2))).filter(within))
+    const lists = goals.map((g, i) => this.itemSkills(g)
       // A skill of two modules is given by one of them: here the first it lists.
-      .map((k) => ({ k, why: 'Goal ' + (i + 1) + ' · ' + MODS[k.mods[0]] })));
+      .map((k) => ({ k, gi: i, why: 'Goal ' + (i + 1) + ' · ' + MODS[k.mods[0]] })));
     const turns = goals.length === 3 ? [0, 1, 0, 2] : goals.map((_, i) => i);
     const used = new Set(), out = [];
     const take = (l) => { while (l.length) { const it = l.shift(); if (!used.has(it.k)) { used.add(it.k); return it; } } return null; };
@@ -1571,9 +1601,10 @@ class Component extends DCLogic {
 
     // The goal sheet: its draft until Save.
     const dr = sheetOn ? S.draft : [], dFull = dr.length >= 3, preview = this.queue(dr).map(qMap);
+    const queueSkip = this.skipNote(goals, queue), previewSkip = this.skipNote(dr, preview);
     const draftRows = dr.map((g, i) => {
       const x = this.goalInfo(g, i);
-      return { k: x.k, n: x.n, sub: x.sub, isSkill: x.isSkill, upOff: i === 0, downOff: i === dr.length - 1, up: () => this.moveItem(g, -1), down: () => this.moveItem(g, 1),
+      return { k: x.k, n: x.n, sub: x.sub, isSkill: x.isSkill, none: x.none, why: x.why, cls: 'cm-item' + (x.none ? ' cm-item-none' : ''), upOff: i === 0, downOff: i === dr.length - 1, up: () => this.moveItem(g, -1), down: () => this.moveItem(g, 1),
         rm: () => this.setDraft(this.state.draft.filter((y) => y !== g)),
         upLabel: 'Move “' + x.n + '” up', downLabel: 'Move “' + x.n + '” down', rmLabel: 'Remove “' + x.n + '” from the goal' };
     });
@@ -1613,7 +1644,7 @@ class Component extends DCLogic {
       // A profile younger than a week has no month to count; nothing due, no word of it.
       summary: [mastered + ' of ' + graded + ' mastered', fresh ? '' : '+' + month + ' this month', review ? review + ' due for review' : ''].filter(Boolean).join(' · '),
       tabs: [tab('skills', 'Skills'), tab('progress', 'Progress'), tab('portrait', 'Portrait')],
-      goalChips: gInfo.map((g) => ({ k: g.k, n: g.n, meta: g.meta, isSkill: g.isSkill })), noGoal: !goals.length, editText: goals.length ? 'Change' : 'Set a goal',
+      goalChips: gInfo.map((g) => ({ k: g.k, n: g.n, meta: g.meta, isSkill: g.isSkill, none: g.none, cls: 'cm-chip' + (g.none ? ' cm-chip-none' : '') })), noGoal: !goals.length, editText: goals.length ? 'Change' : 'Set a goal',
       child: this.child() && goals.length > 0, pinLock, editCls: 'cm-change' + (pinLock ? ' cm-lockb' : ''), editLabel: pinLock ? (goals.length ? 'Change' : 'Set a goal') + ', behind the PIN' : undefined,
       // On the phone the card's row: the preview's first skill, or with none every subject evenly.
       first: first ? { n: first.n, why: first.why } : { n: 'Every subject evenly', why: '' },
@@ -1622,6 +1653,15 @@ class Component extends DCLogic {
       openSheet: () => loading || this.editGoal(),
       nextOn, nextStr: String(nextOn), toggleNext: () => loading || this.setState({ pop: S.pop === 'next' ? null : 'next', sel: null }),
       queue, hasGoal: goals.length > 0, queueEmpty: goals.length > 0 && !queue.length, queueSome: queue.length > 0,
+      queueSkip, queueSkips: !!queueSkip,
+      // Start: the engine's choice across the modules, which Main.dc.html opens as a task; one toward the goal names its item — here
+      // the item of the preview's first skill — and the goal as the profile has it now, by which the task numbers the item.
+      start: () => {
+        if (loading) return;
+        const it = this.queue(goals)[0], x = it && this.goalInfo(goals[it.gi], it.gi);
+        this.setState({ pop: null, sel: null });
+        if (typeof this.props.start === 'function') this.props.start(x ? { key: goals[it.gi], n: x.n, short: x.short, goal: goals.slice() } : null);
+      },
       queueSub: 'By the goal: ' + gInfo.map((g) => (g.isSkill ? '★ ' : '') + g.short).join(', '),
       // The engine's rule of the goal, in Next and under the sheet's preview.
       turnsNote: 'Two tasks of three lead to the goal, the third goes to the subjects in turn; a subject new to the profile first finds its level.',
@@ -1638,7 +1678,7 @@ class Component extends DCLogic {
       resTitle: !q ? 'For example — a few steps from what is mastered' : results.length ? 'Found' : !named.length ? 'Nothing found'
         : named.some((k) => dr.includes('s:' + k.n)) ? 'Already in the goal' : named.some(known) ? 'Mastered already'
         : named.some((k) => k.st === 'N') ? 'Needs the tutor: no goal' : 'Feedback by criteria: no goal', results,
-      preview, previewSome: preview.length > 0, previewEmpty: !preview.length,
+      preview, previewSome: preview.length > 0, previewEmpty: !preview.length, previewSkip, previewSkips: !!previewSkip,
       previewEmptyNote: dr.length ? 'No skill leads to this goal now: the tutor will lead every subject evenly.' : 'With no goal the tutor leads every subject evenly: no skill comes first.',
       areas, s, onSkills, skillsOn: onSkills && !loading, skillsBusy: onSkills && loading, h, p,
       legendOn, legendStr: String(legendOn), toggleLegend: () => loading || this.setState({ pop: S.pop === 'legend' ? null : 'legend', sel: null }),

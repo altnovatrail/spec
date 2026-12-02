@@ -588,6 +588,7 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
 /* The tracing paper's sign, frame, corners and bar of scale, and its statement read, as canvas draws them (R169; R89 canvas). */
 .ph-tsign{position:absolute;z-index:2;display:flex;align-items:center;gap:6px;height:24px;box-sizing:border-box;padding:0 10px;border-radius:999px;white-space:nowrap;font-size:12px;font-weight:600;background:#F2F2F2;color:#6E6E73;pointer-events:none;transition:opacity .25s}
 .ph-tsign[data-shows="busy"],.ph-tsign[data-shows="text"]{background:#E5F0FF;color:#0058B8}
+.ph-tgoal{min-width:0;overflow:hidden;text-overflow:ellipsis;color:#0058B8}
 .ph-tspin{display:block;flex:none;box-sizing:border-box;width:12px;height:12px;border-radius:50%;border:2px solid rgba(0,88,184,.25);border-top-color:currentColor;animation:ntSpin .8s linear infinite}
 .ph-tframe{position:absolute;z-index:2;box-sizing:border-box;border:1.5px solid #0071E3;pointer-events:none}
 .ph-tframe>i{position:absolute;width:18px;height:18px;margin:-9px;box-sizing:border-box;border-radius:50%;background:#FFFFFF;border:2px solid #0071E3;box-shadow:0 1px 4px rgba(0,0,0,.15)}
@@ -961,10 +962,11 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
        that scale it from the corner across, and under it the bar of scale — smaller, the percentage, which sets it back to 100%, larger, Fit,
        Opaque, a toggle that lays the photo on white so the sheet's grid and strokes under it no longer show through, and Recognise, which reads
        the statement into text and offers the photo back as Original (R169; R89 canvas). On the phone the bar is two rows. A press on the sheet lets it go. -->
-  <div class="ph-tsign" data-shows="{{tr.shows}}" style="left: {{tr.x}}px; top: {{tr.signY}}px; opacity: {{clip.op}}; visibility: {{clip.vis}}">
+  <div class="ph-tsign" data-shows="{{tr.shows}}" style="left: {{tr.x}}px; top: {{tr.signY}}px; max-width: {{tr.w}}px; opacity: {{clip.op}}; visibility: {{clip.vis}}">
     <sc-if value="{{tr.busy}}" hint-placeholder-val="{{ false }}"><span class="ph-tspin"></span></sc-if>
     <sc-if value="{{tr.still}}" hint-placeholder-val="{{ true }}"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{tr.signIcon}}"></path></svg></sc-if>
     {{tr.signWords}}
+    <sc-if value="{{tr.hasGoal}}" hint-placeholder-val="{{ false }}"><span class="ph-tgoal">· {{tr.goal}}</span></sc-if>
   </div>
   <sc-if value="{{tr.on}}" hint-placeholder-val="{{ false }}">
     <div class="ph-tframe" style="left: {{tr.x}}px; top: {{tr.y}}px; width: {{tr.w}}px; height: {{tr.h}}px; border-radius: {{tr.round}}px"><i class="tl"></i><i class="tr"></i><i class="bl"></i><i class="br"></i></div>
@@ -2942,7 +2944,7 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
     </sc-if>
     <!-- The cognitive map, a file of its own: one component laid out by the device, its data the brief's. -->
     <sc-if value="{{hs.isCog}}" hint-placeholder-val="{{ false }}">
-      <dc-import name="CognitiveMap" device="{{hs.device}}" loading="{{hs.cogLoading}}" fresh="{{hs.cogFresh}}" report="{{hs.cogReport}}" rewrite="{{hs.cogRewrite}}" reported="{{hs.cogReported}}" child="{{hs.cogChild}}" pin="{{hs.cogPin}}" none="{{hs.cogNone}}" subjects="{{hs.goSubjects}}" win="{{hs.cogWin}}" hint-size="100%,760px"></dc-import>
+      <dc-import name="CognitiveMap" device="{{hs.device}}" loading="{{hs.cogLoading}}" fresh="{{hs.cogFresh}}" report="{{hs.cogReport}}" rewrite="{{hs.cogRewrite}}" reported="{{hs.cogReported}}" child="{{hs.cogChild}}" pin="{{hs.cogPin}}" start="{{hs.cogStart}}" none="{{hs.cogNone}}" subjects="{{hs.goSubjects}}" win="{{hs.cogWin}}" hint-size="100%,760px"></dc-import>
     </sc-if>
     </main>
     </sc-if>
@@ -4778,7 +4780,7 @@ class Component extends DCLogic {
   openBoard = () => this.openSheet('sheet');
   openModule = () => this.openSheet('module');
   openEssays = () => this.openSheet('essay');
-  openSheet = (captured) => this.setState({ screen: 'canvas', surface: 'paper', stage: 'solve', back: 'home', captured, frames: { [captured]: [] }, selected: this.pageTasks(captured).map((t) => t.id), current: 1, chosen: {}, optWait: null, skillOpen: false, grid: captured === 'essay' ? 'lines' : 'dots',
+  openSheet = (captured) => this.setState({ screen: 'canvas', surface: 'paper', stage: 'solve', back: 'home', captured, goalFor: null, fromCog: false, frames: { [captured]: [] }, selected: this.pageTasks(captured).map((t) => t.id), current: 1, chosen: {}, optWait: null, skillOpen: false, grid: captured === 'essay' ? 'lines' : 'dots',
     grownOpen: false, bellOpen: false, modsOpen: false, ptries: {}, status: {}, verdict: null, cardOpen: true, tasksOpen: false, more: false, chatOpen: false, helpOpen: false, switchOpen: false, pagesOpen: false,
     view: { z: 1, x: 0, y: 0 }, tSel: false, tMode: 'orig', tScale: 1, tOpaque: {}, clipPos: null });
   openLesson(name) {
@@ -4932,6 +4934,10 @@ class Component extends DCLogic {
   // On a child's cognitive map the goal and the letter are a grown-up's: the PIN of the profile's menu, the same as before Settings,
   // with what it is for, and past it what the map asked for. It opens that alone, not Settings: a child may hold the device next.
   cogPin = (why, then) => this.setState({ ...HOME_SHUT, switchOpen: true, menuView: 'pin', gPin: '', pinWhy: why, pinThen: then });
+  // Start of the cognitive map's Next: the engine's choice across the modules, here a task of the olympiad module, Back leading to the
+  // map. A choice toward the goal names its item, with the goal as the profile has it, which app reads anew when it changes elsewhere:
+  // the task shows the item by its number there, or alone once it is gone.
+  cogStart = (goalFor) => (this.openModule(), this.setState({ goalFor, fromCog: true }));
 
   // The program's verdict goes to the card, and into the conversation; Pip words only what comes next.
   settle(v, brief, up, pip, k) {
@@ -4995,7 +5001,7 @@ class Component extends DCLogic {
       if (s.back === 'paper' && s.captured) return this.setState({ surface: 'paper', verdict: null, back: s.paperBack || 'home' });
       return this.setState({ screen: 'home', chatOpen: false, lesson: null, segsOpen: false, verdict: null });
     }
-    if (s.stage === 'solve') this.setState(this.isBoard(s) ? { screen: 'home', surface: 'sheet', chatOpen: false, verdict: null } : { stage: 'pick', verdict: null });
+    if (s.stage === 'solve') this.setState(this.isBoard(s) ? { screen: s.fromCog ? 'cog' : 'home', surface: 'sheet', chatOpen: false, verdict: null } : { stage: 'pick', verdict: null });
     else if (s.stage === 'pick') this.setState(s.fromFile ? { screen: 'home', surface: 'sheet' } : { stage: 'camera' });
     else if (s.back === 'home') this.setState({ screen: 'home', surface: 'sheet' });
     else this.setState({ surface: s.back || 'sheet' });
@@ -5149,7 +5155,12 @@ class Component extends DCLogic {
       this.setState({ tScale: to, clipPos: { x: c.x + (t.w * k - w1) / 2, y: c.y + (t.ch * k - h1) / 2 } });
     };
     const left = PH ? 76 : 84;
+    // A task the engine chose toward the goal: its item on the sign, "Goal 1 · Logic and reasoning", the item alone once the goal holds
+    // it no more — on the phone by its short name, so that the sign keeps one line over the paper. The one reason a learner sees, a child too.
+    const gf = mod && s.captured === 'module' ? s.goalFor : null, gAt = gf ? gf.goal.indexOf(gf.key) : -1;
+    const goal = gf ? (gAt >= 0 ? 'Goal ' + (gAt + 1) + ' · ' : '') + (PH ? gf.short : gf.n) : '';
     return {
+      goal, hasGoal: !!goal,
       on: !!s.tSel && s.cardOpen, x: Math.round(c.x), y, w, h, signY: y - 34, round: Math.round(6 * Math.min(sc, 2)),
       barX: Math.round(Math.min(dim.W - BW / 2 - 8, Math.max(BW / 2 + 8, c.x + w / 2))), barY: Math.round(Math.max(8, Math.min(y + h + 18, dim.VH - (PH ? 108 : 60)))),
       pct: Math.round(sc * 100) + '%', shows: mod ? 'module' : busy ? 'busy' : text ? 'text' : 'photo', busy, still: !busy, text, photoVis: text || mod ? 'hidden' : 'visible',
@@ -6203,7 +6214,7 @@ class Component extends DCLogic {
       // its letter's "something is wrong here" opens the form "Report a problem" here.
       // A computer's window narrower than 600 draws the map as the phone does. A profile with no subject connected, by the board's switch alone.
       isCog: s.screen === 'cog', device: PH ? 'phone' : this.props.device, cogLoading: !!s.cogLoading, cogFresh: !!s.cogFresh, cogNone: !!s.cogNone, cogWin: this.props.device === 'desktop', cogReport: this.cogReport, cogRewrite: this.cogRewrite, cogReported: !!s.reported['portrait-' + (s.cogLetter || 0)],
-      cogChild: pip, cogPin: this.cogPin,
+      cogChild: pip, cogPin: this.cogPin, cogStart: this.cogStart,
       ...this.lessonsVals(s),
       otherH: PH ? '780px' : '750px', loading: !!s.homeLoading, loaded: !s.homeLoading, twoCards: [{}, {}],
       screenName: s.screen === 'home' ? 'Home' : s.screen === 'subjects' ? 'Subjects' : s.screen === 'lessons' ? 'Lessons of the module' : s.screen === 'cog' ? 'Cognitive map' : 'Skill map',
