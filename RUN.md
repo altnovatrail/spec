@@ -51,62 +51,9 @@ A task starts with «Выполни задачу T01 из RUN.md» in a new sess
 - **DPIA** ([docs/dpia.md](docs/dpia.md), R129): a task that changes what it rests on — a kind of data or retention, a provider or processor, an AI capability or route, opening an age, a country or a feature to children — reviews it; its «Сделано» names the review, the DPIA's log the version. Also before the beta, before the public launch and at least yearly.
 - **Token savings** (R145): the limits of `docs-check` — [tools/docs-check/budgets.json](tools/docs-check/budgets.json), a raise shows in review; measure at an epic's archive and monthly (`just inbox` reminds, rule 13); a task of analysis goes to `run/TASKS.md` by the threshold of R145, and its planning decides whether it needs an epic; baselines, dates, last analysis — measurements 1.9.
 
-## Table 1. Current epic — E34
+## Table 1. Current epic — none
 
-## E34. Cognitive map in `api`
-
-**Результат** — цель для наставника и когнитивная карта в `api`, на ветке `e32`, без выпуска:
-- цель в профиле: `SetGoal`, факт установки в журнале свидетельств, который каждый читатель журнала `api` пропускает, если не может прочесть; цель — во входе движка при выборе по всем модулям, `goal_item` — в выборе и в экспорте; `PreviewGoal`;
-- карта: `skill_areas` в `GetSkillGraph`, `GetCognitiveMap`, `GetMapHistory` с кэшем истории, `GetIndicators` — по поясу устройства, который `api` нигде не пишет;
-- экспорт версии 8 и пин `spec` v0.25.0;
-- CI `engine` и `learner-model` судит по `sim` v0.1.44;
-- `spec`: карточка `api`, privacy и DPIA — по тому, что вышло.
-
-**Основа** — на 2026-12-02: R182; E32 и E33 ([docs/plan/E32.md](docs/plan/E32.md), [docs/plan/E33.md](docs/plan/E33.md)); контракт — `contracts/README.md`, подразделы «The goal for the tutor», «The history of the map», «The indicators», `cause.proto`, `account.proto` (`SetGoal`, `Profile.goal`), `learning.proto` (`PreviewGoal`, `ChooseNext`), `progress.proto`, `package.proto` (`skill_areas`); экспорт версии 8 — `export/README.md`, `types/exportv8`; карточка `api` в `docs/architecture.md`; мера 7 и профилирование в `docs/dpia.md` (версия 50); R34 `engine`, R49 и R50 `learner-model`. `api` стоит на выпусках `engine` v0.1.24 и `learner-model` v0.1.23 — в них уже есть всё, что нужно: вид `Evidence` 4, `GoalSet`, `ReplayBefore`, `GoalBefore`, `NoBound`, `Input.Goal`, `Module.Areas`, `Summary.AcrossChoices`, `PreviewGoal`; модули v0.2.23 — формат 0.6, у пакетов есть `skill_areas`. Задача через репозитории (R166): `api`, `spec`, в T491 `engine` и `learner-model`; клоны `.epics/e32/<repo>`, ветка `e32` — общая для всех эпиков карты, E32–E37: своего выпуска у эпика нет, всё выходит разом после E37.
-
-**Решено автором (2026-12-02):**
-- класс прошлых недель истории — текущий класс профиля: он задаёт только стартовую полосу модуля без свидетельств, и с ним нетронутый модуль одинаков во всех неделях;
-- кэш истории — таблица в базе, как `skill_states`: удаляется с профилем каскадом, в экспорт не идёт; её ключи — концы недель последнего запроса, по ним видно смещение UTC устройства, и privacy и DPIA говорят это словами (T490);
-- откат: `api` выходит одним выпуском, а процедура отката `infra` называет его нижней границей — образ ниже, откаченный поверх журнала с установкой цели, ломает прогресс; это — в строке E37;
-- `SIM_TAG`/`SIM_COMMIT` в CI `engine` и `learner-model` поднимаются до `sim` v0.1.44 в E34, задачей T491.
-
-**Решено при разбиении (автор может поправить):**
-- `api` остаётся на выпусках `engine` v0.1.24 и `learner-model` v0.1.23, без `go.work`; клон библиотеки нужен, только если `api` нашёл в ней ошибку, — и тогда правка в ней своей задачей; `spec` — на выпуск v0.25.0, где контракт и `types/exportv8`;
-- писатель установки цели (`SetGoal`, T484) приходит только после того, как каждый читатель журнала пропускает отвергнутое (T483);
-- `AcrossChoices` `api` считает по своим записям выборов — без модуля и навыка, давшим урок или задачу, урок один раз — для выбора и для его повтора; цель повтора — `GoalBefore(log[:по последнюю запись выбора], NoBound)`;
-- одна функция прогона недель служит истории, показателям и `window_start`;
-- `api` нигде не пишет пояс: ни в запись, ни в журнал, ни в лог запроса.
-
-**Общее для задач:**
-- каждую выполняет исполнитель оркестратора в контейнере своего репозитория, в клоне `.epics/e32/<repo>` на ветке `e32`; подмодуль `spec` клона для проверки — на клон `spec` (`fetch` и `checkout --detach`), ссылка подмодуля не коммитится, кроме сдвига пина на тег в T482; перед правкой — CLAUDE.md репозитория и его `.claude/rules/`;
-- исполнитель не коммитит и не ведёт учёт; [x], «Сделано», архив `docs/plan/E34.md` (первая сделанная задача заводит его по образцу `E33.md`), коммит путей задачи в её репозитории, коммит учёта в `spec` и push в `e32` — у сессии карты после «годится» автора;
-- всё о данных учеников сначала сверяется с `docs/privacy.md`; документы `api` — `docs/architecture.md` и журнал решений — следуют задаче в той же задаче;
-- что видно в работе `api`, сессия карты показывает автору на стенде `xrepo serve --ai`;
-- конец задачи — тест, который без правки падает, проверки по правилам репозитория (у `api` — `ci-lint`, `ci-test`, `ci-vuln`, `ci-licenses`; покрытие изменённых строк не ниже 90%), `xrepo test <repo>`, `docs-check-repo`, `/code-review high` по диффу клона, один раунд.
-
-| Status | ID | Task | Who | Plan | Depends on |
-|---|---|---|---|---|---|
-| [x] | T482 | `api`: пин `spec` v0.25.0 и экспорт версии 8 | Claude, проверяю я | — | — |
-| [x] | T483 | `api`: журнал принимает установку цели, каждый читатель пропускает отвергнутое | Claude, проверяю я | — | T482 |
-| [x] | T484 | `api`: `Profile.goal` и `SetGoal` | Claude, проверяю я | — | T483 |
-| [x] | T485 | `api`: цель во выборе по всем модулям и `goal_item` | Claude, проверяю я | — | T484 |
-| [x] | T486 | `api`: `PreviewGoal` | Claude, проверяю я | — | T485 |
-| [x] | T487 | `api`: `skill_areas` в `GetSkillGraph`, `GetCognitiveMap` и пояс устройства | Claude, проверяю я | — | T483 |
-| [x] | T488 | `api`: `GetMapHistory` и кэш истории | Claude, проверяю я | — | T487 |
-| [x] | T489 | `api`: `GetIndicators` | Claude, проверяю я | — | T488 |
-| [x] | T490 | `spec`: карточка `api`, privacy и DPIA — по тому, что вышло | Claude | — | T486, T489 |
-| [x] | T491 | `engine`, `learner-model`: CI судит по `sim` v0.1.44 | Claude | — | — |
-| [ ] | T492 | Закрытие E34 без выпуска: архив, замер, входящие, промпт E35 | я + Claude | — | T490, T491 |
-
-#### T492. Закрытие E34 без выпуска: архив, замер, входящие, промпт E35
-
-- **Цель:** E34 в архиве, E35 готов к разбиению.
-- **Сделать:**
-  - описание и таблица — в `docs/plan/E34.md`, таблица 1 называет E34 последним сделанным;
-  - замер `just tokens-report --since 2026-12-02T16:20 --project=-workspaces-spec --row` — строка measurements 1.9;
-  - `just inbox` — по каждой строке вопрос автору;
-  - промпт сессии E35 — с разделом о ветке многих эпиков и одной доставке в конце.
-- **Как проверить:** `just docs-check`.
+The last done epic is E34, [docs/plan/E34.md](docs/plan/E34.md).
 
 ## E39. Olympiad grade 1: new topics — a session beside E34
 
@@ -179,34 +126,6 @@ A task starts with «Выполни задачу T01 из RUN.md» in a new sess
 - **Цель:** E39 в архиве, его изменения — в списке общей поставки после E37.
 - **Сделать:** описание и таблица — в `docs/plan/E39.md`; замер `just tokens-report --since 2026-12-02 --row` — строка measurements 1.9; сессии E34–E37 — что `modules` и `picture-kit` выходят в общей поставке, `modules` до пина в `api`; урокам E38 — новые темы.
 - **Как проверить:** `just docs-check`.
-
-## Home: the skill cells of a module's card — a session beside E34
-
-**Результат** — на карточке модуля на Home вместо квадратиков по 8 px — клетки когнитивной карты, 30 px, заливка и значок состояния, по ярусам карты навыков, под ярусом «Foundations · 4/5»; пока клетки входят в одну строку — так, иначе ярус на строку, название и счёт слева. Счётчиков состояний рядом нет: состояние клетки называет легенда под указателем. Ветка `e32`, без своего выпуска, с общей поставкой после E37.
-
-**Решено автором (2026-12-02)** — по холсту вариантов: D (клетки со значками) с подписями ярусов из A, без легенды справа; «ярус на строку», когда не входит одна строка. Грейд 1 после E39 — 30 навыков (10/13/7) — уже не входит в одну строку.
-
-**Общее для задач:** задача через репозитории (R166), `app` и `spec`; клоны `.epics/e32/app` и `.epics/e32/spec-home`, ветка `e32`; рабочее дерево `.epics/e32/spec` — сессии E34, его не трогать; номера R, Д, В, О-, Т- — только после сообщения сессии E34. Вид клетки — `ST` и `ICON` из `draft/mockup/CognitiveMap.dc.html`: E35 рисует ими карту и берёт классы `.nt-cell` из `app`.
-
-| Status | ID | Task | Who | Plan | Depends on |
-|---|---|---|---|---|---|
-| [x] | T500 | `app`: клетки навыков по ярусам на карточке Home | Claude, проверяю я | да | — |
-| [x] | T501 | `spec`: макет — клетки на карточке Home, README макета | Claude, проверяю я | — | T500 |
-
-#### T500. `app`: клетки навыков по ярусам на карточке Home
-
-- **Цель:** на карточке модуля видно, какие навыки освоены и где, крупно и по ярусам.
-- **Сделать:** `src/subjects/SkillCells.tsx` — клетка со значком состояния, ярусы, одна строка или ярус на строку по ширине карточки; `dotsOf` в `states.ts` — по ярусам графа; легенда рисует состояния клетками, подсказка — «по ярусам»; классы `.nt-cell`, `.nt-cells` в `theme.css`; R62 `app` переписан на месте.
-- **Как проверить:** тесты `SkillCells`, `HomeCard`, `HomeLoading`, `MySubjects`, `states`; стенд `xrepo serve --ai`, Home на iPad и телефоне.
-- **Решено автором (2026-12-02):** задачи готового набора — тоже клетки: решённая зелёная с галочкой, нерешённая серая с номером, следующая в синей рамке; мини-клетки в пояснениях видов.
-- **Сделано (2026-12-02):** `app` e32 3b49f33 — `SkillCells.tsx` (клетки, ярусы, одна строка или ярус на строку, клетки задач), `dotsOf` по ярусам, легенды и пояснения видов клетками, `.nt-cell`/`.nt-cells` в `theme.css`, R62 `app` на месте; Biome, tsc, `docs-check-repo` зелёные; тесты `SkillCells` в трёх движках, `HomeCard`, `HomeLoading`, `MySubjects`, a11y в Chromium, `states` в Node; стенд — автор проверил, «подходит»; без PR — общая поставка после E37.
-
-#### T501. `spec`: макет — клетки на карточке Home, README макета
-
-- **Цель:** макет рисует карточку так же, как `app`, и `mockup-compare` `app` сходится.
-- **Сделать:** в `draft/mockup/Main.dc.html` клетки по ярусам на карточке Home и курса, состояния `home`, `home-dots`, `home-course`; README макета — их строки, цвета клеток в таблице контраста.
-- **Как проверить:** `just docs-check`; `just mockup-compare <клон spec>` в `app`.
-- **Сделано (2026-12-02):** `Main.dc.html` — клетки по ярусам на карточках Home и курса (одна строка или ярус на строку по ширине карточки), клетки задач готового набора с номером и рамкой следующей, легенды клетками 20 px, мини-клетки 16 px в пояснениях видов, скелетон клеток; классам курса в демо — три яруса по трети; README макета — строки состояний, «Two sizes», контраст номера (9.04) и рамки (3.74), ссылки на строки сдвинуты; `app` e32 1f2aa07 — `mockup-compare` по клеткам, скелетон списка; `docs-check`, тесты макета (508), `mockup-compare` в трёх движках зелёные; автор проверил скриншоты, «подходит».
 
 ## Home: lesson progress on a module's card — a session beside E34
 
