@@ -1,15 +1,15 @@
-# Exports a file of which its schema refuses, named by the file and the place in it, among them an attempt's ID that would name a work's file outside its folder.
+# Exports a file of which its schema refuses, named by the file and the place in it, among them an attempt's ID that would name a work's file outside its folder and a goal set that names a package, as no goal set does.
 
 cases:
   - files:
       manifest.json:
-        format: 7
+        format: 8
         scope: "account"
         built_at: "2026-11-10T09:30:00Z"
         app_version: "0.1.0"
-        api_format: "7"
+        api_format: "8"
       api/account.json:
-        format: 7
+        format: 8
         account_id: "account-1"
         adult_stated_at: "2026-11-10T09:30:00Z"
         tariff: "invite"
@@ -35,7 +35,7 @@ cases:
             spent_micro_usd: 12000
             reserved_micro_usd: 0
       api/profiles/p-1.json:
-        format: 7
+        format: 8
         profile_id: "p-1"
         owner: false
         pseudonym: "Comet"
@@ -64,6 +64,7 @@ cases:
               version: 1
           method: "signed_form"
           confirmed_at: "2026-11-10T10:00:00Z"
+        goal: []
         connected_modules: []
         lesson_runs: []
         attempts:
@@ -156,7 +157,7 @@ cases:
 
         syntax = \"proto3\";\n"
       device/p-1.json:
-        format: 7
+        format: 8
         profile_id: "p-1"
         attempts:
           - attempt_id: "attempt-2"
@@ -179,12 +180,12 @@ cases:
       - "api/profiles/p-1.json#age_category"
   - files:
       manifest.json:
-        format: 7
+        format: 8
         scope: "account"
         app_version: "0.1.0"
-        api_format: "7"
+        api_format: "8"
       api/account.json:
-        format: 7
+        format: 8
         account_id: "account-1"
         adult_stated_at: "2026-11-10T09:30:00Z"
         tariff: "invite"
@@ -210,7 +211,7 @@ cases:
             spent_micro_usd: 12000
             reserved_micro_usd: 0
       api/profiles/p-1.json:
-        format: 7
+        format: 8
         profile_id: "p-1"
         owner: false
         pseudonym: "Comet"
@@ -239,6 +240,7 @@ cases:
               version: 1
           method: "signed_form"
           confirmed_at: "2026-11-10T10:00:00Z"
+        goal: []
         connected_modules: []
         lesson_runs: []
         attempts:
@@ -331,7 +333,7 @@ cases:
 
         syntax = \"proto3\";\n"
       device/p-1.json:
-        format: 7
+        format: 8
         profile_id: "p-1"
         attempts:
           - attempt_id: "attempt-2"
@@ -354,13 +356,13 @@ cases:
       - "manifest.json#built_at"
   - files:
       manifest.json:
-        format: 7
+        format: 8
         scope: "profile"
         built_at: "2026-11-10T09:30:00Z"
         app_version: "0.1.0"
-        api_format: "7"
+        api_format: "8"
       api/profiles/p-1.json:
-        format: 7
+        format: 8
         profile_id: "p-1"
         owner: false
         pseudonym: "Comet"
@@ -389,6 +391,7 @@ cases:
               version: 1
           method: "signed_form"
           confirmed_at: "2026-11-10T10:00:00Z"
+        goal: []
         connected_modules: []
         lesson_runs: []
         attempts:
@@ -490,7 +493,7 @@ cases:
 
         syntax = \"proto3\";\n"
       device/p-1.json:
-        format: 7
+        format: 8
         profile_id: "p-1"
         attempts:
           - attempt_id: "attempt-2"
@@ -511,3 +514,76 @@ cases:
     refused_by: "schema"
     names:
       - "api/profiles/p-1.json#works.0.attempt_id"
+  - files:
+      manifest.json:
+        format: 8
+        scope: "profile"
+        built_at: "2026-11-10T09:30:00Z"
+        app_version: "0.1.0"
+        api_format: "8"
+      api/profiles/p-2.json:
+        format: 8
+        profile_id: "p-2"
+        owner: false
+        pseudonym: "Orbit"
+        avatar: "owl"
+        age_category: "under_13"
+        country: "US"
+        presentation_style:
+          voicing:
+            enabled: false
+            speed: "normal"
+        default_mode: "by_steps"
+        hint_mode: "show_where"
+        ask_before_showing: false
+        active_on: "2026-11-10"
+        consent:
+          consent_id: "consent-1"
+          giver: "parent"
+          state: "waiting"
+          request_code: "7K2QD-M4XHB"
+          form: "not_sent"
+          age_category: "under_13"
+          country: "US"
+          requested_at: "2026-11-10T09:30:00Z"
+          texts:
+            - id: "parent-consent"
+              version: 1
+        goal:
+          - area: "logic"
+        connected_modules: []
+        lesson_runs: []
+        attempts: []
+        paper_attempts: []
+        sheet_attempts: []
+        choices: []
+        evidence:
+          - seq: 1
+            goal_set_id: "goal-set-1"
+            package_digest: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+            recorded_at: "2026-11-10T09:41:00Z"
+            evidence: {}
+        state:
+          state: {}
+          learner_model_version: "0.1.0"
+          modules_release: "modules_release"
+          format_window: "format_window"
+          last_seq: 1
+          modules: []
+        works: []
+        work_storage: false
+        storage_consents: []
+        problem_reports: []
+        quota_counters: []
+      api/proto/novatrail/learnermodel/v1/common.proto: "// A stand-in for novatrail/learnermodel/v1/common.proto, as the export carries it.
+
+        syntax = \"proto3\";\n"
+      api/proto/novatrail/learnermodel/v1/evidence.proto: "// A stand-in for novatrail/learnermodel/v1/evidence.proto, as the export carries it.
+
+        syntax = \"proto3\";\n"
+      api/proto/novatrail/learnermodel/v1/state.proto: "// A stand-in for novatrail/learnermodel/v1/state.proto, as the export carries it.
+
+        syntax = \"proto3\";\n"
+    refused_by: "schema"
+    names:
+      - "api/profiles/p-2.json#evidence.0"

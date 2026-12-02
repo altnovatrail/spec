@@ -1,6 +1,6 @@
 # error: enum at #/sheet_attempts/0/close_reason
 # An attempt of a module on the sheet closes as a task from paper does: never "solution_shown".
-format: 7
+format: 8
 profile_id: "p-2"
 owner: false
 pseudonym: "Orbit"
@@ -27,6 +27,7 @@ consent:
   texts:
     - id: "parent-consent"
       version: 1
+goal: []
 connected_modules: []
 lesson_runs: []
 attempts: []
