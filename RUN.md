@@ -94,20 +94,9 @@ A task starts with «Выполни задачу T01 из RUN.md» in a new sess
 | [x] | T487 | `api`: `skill_areas` в `GetSkillGraph`, `GetCognitiveMap` и пояс устройства | Claude, проверяю я | — | T483 |
 | [x] | T488 | `api`: `GetMapHistory` и кэш истории | Claude, проверяю я | — | T487 |
 | [x] | T489 | `api`: `GetIndicators` | Claude, проверяю я | — | T488 |
-| [ ] | T490 | `spec`: карточка `api`, privacy и DPIA — по тому, что вышло | Claude | — | T486, T489 |
+| [x] | T490 | `spec`: карточка `api`, privacy и DPIA — по тому, что вышло | Claude | — | T486, T489 |
 | [ ] | T491 | `engine`, `learner-model`: CI судит по `sim` v0.1.44 | Claude | — | — |
 | [ ] | T492 | Закрытие E34 без выпуска: архив, замер, входящие, промпт E35 | я + Claude | — | T490, T491 |
-
-#### T490. `spec`: карточка `api`, privacy и DPIA — по тому, что вышло
-
-- **Цель:** документы `spec` говорят то, что сделал `api`, а строки E35–E37 знают, что им оставлено.
-- **Сделать:**
-  - карточка `api` в `docs/architecture.md`: решённое о карте уходит из «что решить», текст ужат в бюджет раздела;
-  - `docs/privacy.md` и `docs/dpia.md` (версия 51): кэш истории — таблица в базе, ключи — концы недель последнего запроса, по которым видно смещение UTC устройства; класс прошлых недель — текущий;
-  - контракт и R182 — только если `api` нашёл в них неточность, без поломки контракта; R182 у предела бюджета записи;
-  - строки E35–E37 `run/EPICS.md` — что оставил E34.
-- **Как проверить:** `just docs-check`.
-- **Разделы:** R182; `docs/architecture.md` — `api`; `docs/privacy.md`; `docs/dpia.md`.
 
 #### T491. `engine`, `learner-model`: CI судит по `sim` v0.1.44
 
