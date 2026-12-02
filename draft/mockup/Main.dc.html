@@ -194,9 +194,9 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
 :where(.ph-home) .nt-avatar { display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center; box-sizing: border-box; border-radius: 50%; background: linear-gradient(135deg, var(--nt-avatar-from) 0%, var(--nt-avatar-to) 100%); box-shadow: rgba(0, 0, 0, 0.14) 0px 10px 28px; color: #ffffff; }
 :where(.ph-home) .nt-learner-name { font-size: 1.125rem; font-weight: 600; line-height: 1.2; }
 :where(.ph-home) .nt-home-top { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 31.25rem), 1fr)); margin-block-end: 2rem; border: 0.0625rem solid transparent; border-radius: 1.75rem; background: rgba(255, 255, 255, 0.85); box-shadow: rgba(20, 40, 80, 0.06) 0px 10px 40px; overflow: hidden; }
-:where(.ph-home) .nt-paper { position: relative; box-sizing: border-box; display: flex; flex-direction: column; gap: 0.875rem; padding: 2rem; overflow: hidden; }
-:where(.ph-home) .nt-paper > :not(.nt-deco) { position: relative; }
-:where(.ph-home) .nt-paper-eyebrow { display: flex; align-items: center; gap: 0.5rem; margin: 0px; font-size: 0.875rem; font-weight: 600; }
+:where(.ph-home) .nt-paper { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.25rem; padding: 1.25rem 1.5rem; }
+:where(.ph-home) .nt-paper-tile { display: flex; flex: none; align-items: center; justify-content: center; inline-size: 3.5rem; block-size: 3.5rem; border-radius: 1rem; background: linear-gradient(160deg, #3d9bff, #0066cc); color: #ffffff; font-size: 1.75rem; }
+:where(.ph-home) .nt-paper-words { display: flex; flex: 999 1 13.75rem; flex-direction: column; gap: 0.25rem; min-inline-size: 0; }
 /* Tutor time: its ring among the pills at the top right, and its pop-over. The ring is 32 in a target of 44; the number inside is the share, a sign instead while none is used and once it is used up. */
 :where(.ph-home) .nt-quota-ring{position:relative;display:inline-flex;align-items:center;justify-content:center;inline-size:2rem;block-size:2rem;flex:none}
 :where(.ph-home) .nt-quota-ring>svg:first-child{position:absolute;inset:0}
@@ -215,23 +215,23 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
 :where(.ph-home) .nt-q-demo-chip{flex:none;margin-inline-end:.25rem;padding:2px 6px;border-radius:6px;background:rgba(118,118,128,.14);font-size:10.5px;font-weight:700;color:#3a3a3c}
 :where(.ph-home) .nt-q-demo>button{flex:1 1 0;min-inline-size:0;block-size:2.25rem;border:0;border-radius:.625rem;background:transparent;color:#0066cc;font-size:.8125rem;font-weight:600}
 :where(.ph-home) .nt-q-demo>button[aria-pressed="true"]{background:rgba(0,113,227,.1)}
-:where(.ph-home) .nt-paper-eyebrow { color: #0066cc; }
-:where(.ph-home) .nt-paper > h2 { max-inline-size: 62%; margin: 0px; font-size: 1.875rem; letter-spacing: -0.025em; line-height: 1.1; }
-:where(.ph-home) main .nt-paper > p.nt-paper-sub { max-inline-size: 62%; margin: 0px; color: #6e6e73; font-size: 0.9375rem; line-height: 1.45; }
-:where(.ph-home) .nt-paper-acts { display: flex; flex-wrap: wrap; gap: 0.625rem; max-inline-size: 62%; margin-block-start: auto; padding-block-start: 1.5rem; }
-:where(.ph-home) .nt-paper-acts > button { display: inline-flex; align-items: center; gap: 0.5rem; padding-inline: 1rem 1.25rem; font-size: 0.9375rem; }
-:where(.ph-home) .nt-paper-acts > button.nt-paper-file, :where(.ph-home) .nt-paper-acts > button.nt-paper-pages { border-color: transparent; background: rgb(229, 240, 255); color: #0066cc; }
-:where(.ph-home) .nt-deco { position: absolute; inset: 0px; overflow: hidden; pointer-events: none; }
-:where(.ph-home) .nt-paper-sheet { position: absolute; box-sizing: border-box; border-radius: 0.25rem; box-shadow: rgba(20, 40, 80, 0.1) 0px 8px 30px; }
-:where(.ph-home) .nt-paper-sheet { inset-block-start: 1.875rem; inset-inline-end: -1.875rem; display: flex; flex-direction: column; gap: 0.625rem; inline-size: 13.75rem; block-size: 16.25rem; padding: 1.625rem 1.375rem; background: rgb(251, 250, 247); transform: rotate(6deg); }
-:where(.ph-home) .nt-paper-sheet i { display: block; block-size: 0.25rem; border-radius: 0.125rem; background: rgb(229, 229, 234); }
-:where(.ph-home) .nt-paper-sheet > i:first-child { inline-size: 45%; block-size: 0.4375rem; background: rgb(199, 204, 214); }
-:where(.ph-home) .nt-paper-sheet > i:nth-child(3) { inline-size: 80%; }
-:where(.ph-home) .nt-paper-sheet > i:nth-last-child(2) { inline-size: 60%; }
-:where(.ph-home) .nt-paper-sheet > i:last-child { inline-size: 85%; }
-:where(.ph-home) .nt-sheet-task { display: flex; flex-direction: column; gap: 0.375rem; margin: 0.125rem -0.375rem; padding: 0.5rem; border: 2px solid #0071e3; border-radius: 0.375rem; background: rgba(0, 113, 227, 0.07); }
-:where(.ph-home) .nt-paper-sheet .nt-sheet-task > i { background: rgb(179, 212, 247); }
-:where(.ph-home) .nt-paper-sheet .nt-sheet-task > i:last-child { inline-size: 70%; }
+:where(.ph-home) .nt-paper-words > h2 { margin: 0px; font-size: 1.125rem; letter-spacing: -0.01em; line-height: 1.25; }
+:where(.ph-home) main .nt-paper-words > p.nt-paper-sub { margin: 0px; color: #6e6e73; font-size: 0.875rem; line-height: 1.4; }
+:where(.ph-home) .nt-paper-acts { display: flex; flex: 1 0 auto; justify-content: flex-end; gap: 0.625rem; }
+:where(.ph-home) .nt-paper-acts > button.nt-icon-text { display: inline-flex; flex: 1 0 auto; align-items: center; justify-content: center; gap: 0.5rem; max-inline-size: 20rem; padding-inline: 1rem 1.25rem; font-size: 0.9375rem; }
+:where(.ph-home) .nt-paper-acts > button.nt-paper-file, :where(.ph-home) .nt-paper-acts > button.nt-paper-pages { position: relative; display: inline-flex; flex: none; align-items: center; justify-content: center; inline-size: 2.75rem; padding: 0px; border-color: transparent; background: rgb(229, 240, 255); color: #0066cc; font-size: 1.125rem; }
+:where(.ph-home) .nt-paper-count { position: absolute; inset-block-start: -0.25rem; inset-inline-end: -0.25rem; box-sizing: border-box; min-inline-size: 1.25rem; block-size: 1.25rem; padding-inline: 0.25rem; border: 0.125rem solid #ffffff; border-radius: 0.625rem; background: #0071e3; color: #ffffff; font-size: 0.6875rem; font-weight: 700; line-height: 1rem; text-align: center; font-variant-numeric: tabular-nums; }
+
+
+
+
+
+
+
+
+
+
+
 :where(.ph-home) .nt-module-tile { display: flex; align-items: center; justify-content: center; inline-size: 2.875rem; block-size: 2.875rem; margin-block-end: 0.875rem; border-radius: 0.8125rem; background: linear-gradient(135deg, rgb(255, 179, 64) 0%, rgb(255, 159, 10) 100%); }
 :where(.ph-home) .nt-module-tile[data-tone="1"] { background: linear-gradient(135deg, rgb(100, 210, 255) 0%, rgb(10, 132, 255) 100%); }
 :where(.ph-home) .nt-module-tile[data-tone="2"] { background: linear-gradient(135deg, rgb(218, 143, 255) 0%, rgb(175, 82, 222) 100%); }
@@ -523,9 +523,9 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
 :where(.ph-home) .nt-shell-top button.nt-learner-pill { block-size: 2.75rem; padding: 0px 0.625rem 0px 0.25rem; border-color: transparent; border-radius: 1.375rem; background: transparent; box-shadow: none; }
 :where(.ph-home) .nt-shell > main { box-sizing: border-box; max-inline-size: 74rem; margin-inline: auto; padding: 2rem 2rem 4rem; }
 :where(.ph-home) .nt-shell > main > h1 { margin-block: 0px 1.25rem; line-height: 1.1; }
-:where(.nt-phone .ph-home) .nt-paper { padding: 1.5rem; }
-:where(.nt-phone .ph-home) .nt-paper > h2, :where(.nt-phone .ph-home) main .nt-paper > p.nt-paper-sub, :where(.nt-phone .ph-home) .nt-paper-acts { max-inline-size: none; }
-:where(.nt-phone .ph-home) .nt-deco { display: none; }
+
+
+
 :where(.nt-phone .ph-home) .nt-nav { position: fixed; z-index: 4; inset-inline: 0px; inset-block-end: 0px; display: grid; grid-template-columns: repeat(3, minmax(0px, 1fr)); padding: 0.375rem 0.25rem max(1.375rem, env(safe-area-inset-bottom)); background: rgba(255, 255, 255, 0.96); box-shadow: rgba(0, 0, 0, 0.14) 0px -0.5px 0px; }
 :where(.nt-phone .ph-home) .nt-nav-item { flex-direction: column; gap: 0.25rem; min-block-size: 3.25rem; padding: 0.25rem 0px; border-radius: 0.875rem; color: #6e6e73; font-size: 0.6875rem; font-weight: 600; line-height: 1.1; text-align: center; overflow-wrap: anywhere; }
 :where(.nt-phone .ph-home) .nt-nav-item[aria-current="page"], :where(.nt-phone .ph-home) .nt-nav-item[aria-expanded="true"] { color: #0066cc; }
@@ -2545,17 +2545,17 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
     <main class="nt-reference ph-homemain">
       <h1 class="nt-hidden-label">Home</h1>
       <div class="nt-home-top">
-        <!-- The way into Take from my paper, open to every profile: the main feature of the app (product 4). -->
+        <!-- The way into Take from my paper, open to every profile: the main feature of the app (product 4), one row — its tile, its words and its buttons —, so that the modules' cards stand in the first screen. -->
         <section class="nt-paper">
-          <span class="nt-deco" aria-hidden="true"><span class="nt-paper-sheet"><i></i><i></i><i></i><span class="nt-sheet-task"><i></i><i></i></span><i></i><i></i><i></i></span></span>
-          <p class="nt-paper-eyebrow"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="{{hs.ai.camera}}"></path></svg>Camera</p>
-          <h2>Tasks from my paper</h2>
-          <p class="nt-paper-sub">Take a photo of a page, pick the tasks, and start solving</p>
-          <!-- A page comes by the camera or from a file of the device — a photo or a scan —, both to the same page to pick the tasks on; the pages solved that this device keeps for the profile, the history of solving, are behind a small button, as a pop-over. -->
+          <span class="nt-paper-tile" aria-hidden="true"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="{{hs.ai.camera}}"></path></svg></span>
+          <div class="nt-paper-words">
+            <h2>Tasks from my paper</h2>
+            <p class="nt-paper-sub">Take a photo of a page and solve its tasks</p></div>
+          <!-- A page comes by the camera or from a file of the device — a photo or a scan —, both to the same page to pick the tasks on; the pages solved that this device keeps for the profile, the history of solving, are behind a small button, as a pop-over. "From a file" and History are of the closed list of buttons without a caption: the icon alone, the caption its name and its tooltip; History's mark counts the pages kept. -->
           <div class="nt-paper-acts">
             <button class="nt-icon-text" onClick="{{openCamera}}"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="{{hs.ai.camera}}"></path></svg>Open camera</button>
-            <button class="nt-paper-file" onClick="{{openFile}}"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path><path d="M14 3v5h5"></path><path d="M12 17v-6M9.5 13.5 12 11l2.5 2.5"></path></svg>From a file</button>
-            <button class="nt-paper-pages" onClick="{{hs.togglePages}}" aria-expanded="{{pagesOpen}}"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1L3.5 8.5"></path><path d="M3.5 3.5v5h5"></path><path d="M12 7.5V12l3 2"></path></svg>History</button>
+            <button class="nt-paper-file tip tip-b" data-tip="From a file" aria-label="From a file" onClick="{{openFile}}"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path><path d="M14 3v5h5"></path><path d="M12 17v-6M9.5 13.5 12 11l2.5 2.5"></path></svg></button>
+            <button class="nt-paper-pages tip tip-b" data-tip="Solving history" aria-label="Solving history" aria-describedby="nt-paper-count" onClick="{{hs.togglePages}}" aria-expanded="{{pagesOpen}}"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1L3.5 8.5"></path><path d="M3.5 3.5v5h5"></path><path d="M12 7.5V12l3 2"></path></svg><span class="nt-paper-count"><span aria-hidden="true">{{hs.pageCount}}</span><span id="nt-paper-count" class="nt-hidden-label">{{hs.pageCountWords}}</span></span></button>
           </div>
         </section>
       </div>
@@ -5913,7 +5913,7 @@ class Component extends DCLogic {
       account: 'right: calc(max(0px, (100% - 74rem) / 2) + 36px); top: 86px; width: 320px; transform-origin: top right; ' + POP + '; padding: 8px',
       bell: 'right: calc(max(0px, (100% - 74rem) / 2) + 154px); top: 86px; width: 300px; transform-origin: top right; ' + POP + '; padding: 12px',
       quota: 'right: calc(max(0px, (100% - 74rem) / 2) + 244px); top: 86px; width: 320px; transform-origin: top right; ' + POP + '; padding: 12px 8px 8px',
-      pages: 'left: calc(max(0px, (100% - 74.625rem) / 2) + 228px); top: 345px; width: 400px; transform-origin: top left; ' + POP + '; padding: 18px 8px 8px',
+      pages: 'right: calc(max(0px, (100% - 74.625rem) / 2) + 62px); top: 193px; width: 400px; transform-origin: top right; ' + POP + '; padding: 18px 8px 8px',
       mods: 'left: calc(max(0px, (100% - 74.625rem) / 2) + 190px); top: 208px; width: 300px; transform-origin: top left; ' + POP,
       // A card's own pop-overs hang inside it: About the course under its ⓘ at the top right, the skills under their chip.
       skills: 'position: absolute; left: 12px; right: 12px; top: 196px; transform-origin: top left; ' + POP + '; padding: 10px 8px 10px',
@@ -6266,7 +6266,7 @@ class Component extends DCLogic {
       })(),
       quotaOpen: !!s.quotaOpen, toggleQuota: tog('quotaOpen'),
       grownOpen: !!s.grownOpen, bellOpen: !!s.bellOpen, tutorOpen: !!s.chatOpen, modsOpen: !!s.modsOpen,
-      toggleGrown: tog('grownOpen'), toggleAccount: tog('switchOpen'), toggleBell: () => (this.setState({ bellSeen: true }), tog('bellOpen')()), toggleHelp: tog('helpOpen'), togglePages: tog('pagesOpen'),
+      toggleGrown: tog('grownOpen'), toggleAccount: tog('switchOpen'), toggleBell: () => (this.setState({ bellSeen: true }), tog('bellOpen')()), toggleHelp: tog('helpOpen'), togglePages: tog('pagesOpen'), pageCount: 2, pageCountWords: '2 pages',
       toggleMods: tog('modsOpen'), toggleTutor: () => (this.state.chatOpen ? this.closeChat() : (this.setState({ ...SHUT }), this.openChat())),
       meCap: pip ? 'Learner' : 'Your profile',
       // The menu's views: its first, and Hints, Help and the PIN inside it, each with a way back to it.
