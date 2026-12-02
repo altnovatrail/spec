@@ -181,11 +181,11 @@ A task starts with «Выполни задачу T01 из RUN.md» in a new sess
 | `attributes` | Find it by its signs | 1 | — | `features`, `groups`, `choices` |
 | `positions` | Left, right, above, below | 1 | — | `line`, `grid` |
 | `views` | Seen from above, from behind | 1 | — | `views`, `cubes`, `choices` |
-| `rules` | Follow the rule | 1 | — | `machine`, `states`, `commands` |
-| `cutting` | Cut into parts | 1 | — | `cut`, `shade`, `grid` |
+| `rules` | Follow the rule | 1 | — | `machine`, `states`, `choices` |
+| `cutting` | Cut into parts | 1 | — | `cut`, `shade`, `grid`, `choices` |
 | `who-has-what` | Who has what | 2 | `attributes`, `positions` | `puzzlegrid`, `line`, `features` |
 | `legs-and-ears` | Legs, ears and wheels | 2 | `count-objects` | `groups` |
-| `ciphers` | Secret codes | 3 | `shape-sums` | `codes`, `shapes` |
+| `ciphers` | Secret codes | 3 | `shape-sums` | `codes`, `choices` |
 | `rows-and-columns` | Rows and columns | 3 | `positions`, `number-puzzles` | `puzzlegrid`, `grid` |
 
 Новые предпосылки существующих тем, ярус не меняется: `ordering` ← `positions`; `compare-groups` ← `attributes`; `mirror-and-turn` и `cubes-and-dice` ← `views`; `figure-counting` ← `cutting`; `number-puzzles` ← `rules`; `alternation` ← `rules`. Добавить навык и предпосылку — минорная версия модуля; начатый учеником навык остаётся открытым по R183, закрытый ждёт новые основания; `engine`, `api` и `learner-model` не меняются.
@@ -198,26 +198,13 @@ A task starts with «Выполни задачу T01 из RUN.md» in a new sess
 
 | Status | ID | Task | Who | Plan | Depends on |
 |---|---|---|---|---|---|
-| [ ] | T493 | `modules`, `spec`: идеи девяти тем и граф навыков | Claude, проверяю я | да | — |
+| [x] | T493 | `modules`, `spec`: идеи девяти тем и граф навыков | Claude, проверяю я | да | — |
 | [ ] | T494 | `picture-kit`: сцены и вопросы решателей для 1 класса | Claude | — | T493 |
 | [ ] | T495 | `modules`: эталонные задачи девяти тем | Claude, проверяю я | — | T494 |
 | [ ] | T496 | `modules`: пулы пяти новых оснований | Claude, проверяю я | — | T495 |
 | [ ] | T497 | `modules`: пулы тем второго и третьего ярусов | Claude, проверяю я | — | T495 |
 | [ ] | T498 | `modules`: сборка 3.1.0, гейт `sim` и стенд | Claude, проверяю я | — | T496, T497 |
 | [ ] | T499 | Закрытие E39 без выпуска: архив, замер, поставка после E37 | я + Claude | — | T498 |
-
-#### T493. `modules`, `spec`: идеи девяти тем и граф навыков
-
-- **Цель:** у каждой из девяти новых тем есть идея, у графа — новые навыки и предпосылки; ясно, чего не хватает `picture-kit`.
-- **Сделать:**
-  - `sources/olympiad-tasks-1/topics/<тема>.md` для девяти тем — заголовок и все разделы по `module.md`, пять своих примеров;
-  - предпосылки в заголовках семи тем и в `modules/olympiad-tasks-1/skill-graph.yaml`; ярусы в `module.md`;
-  - ловушки и способы: `mistakes.md` и `traps.yaml`, `ways.md` и `techniques.yaml`; `gates.json` — слова тем;
-  - по каждой теме — какие сцены 1 класса и вопросы решателей нужны от `picture-kit` (например, у `grid` — «слева от», «в строке»): список — тело T494;
-  - `spec`: R181 — «about 20 tasks in each of 21 topics» без числа тем; строка E38 в `run/EPICS.md` — уроки всех тем, не 21.
-- **Решить при планировании:** вопросы и `read_off` каждой темы; какие типы из исследования уходят в какую тему; не пересекается ли `cutting` с `pieces`, а `views` — с `mirror-and-turn`.
-- **Как проверить:** `just tasks-sources`, заголовки проходят `tools/tasks/gates/idea.ts`; автор читает идеи; `just docs-check` в клоне `spec`.
-- **Разделы:** R181, R183; `sources/olympiad-tasks-1/module.md` в `modules`.
 
 #### T494. `picture-kit`: сцены и вопросы решателей для 1 класса
 
