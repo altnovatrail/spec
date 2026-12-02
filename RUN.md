@@ -95,15 +95,8 @@ A task starts with «Выполни задачу T01 из RUN.md» in a new sess
 | [x] | T488 | `api`: `GetMapHistory` и кэш истории | Claude, проверяю я | — | T487 |
 | [x] | T489 | `api`: `GetIndicators` | Claude, проверяю я | — | T488 |
 | [x] | T490 | `spec`: карточка `api`, privacy и DPIA — по тому, что вышло | Claude | — | T486, T489 |
-| [ ] | T491 | `engine`, `learner-model`: CI судит по `sim` v0.1.44 | Claude | — | — |
+| [x] | T491 | `engine`, `learner-model`: CI судит по `sim` v0.1.44 | Claude | — | — |
 | [ ] | T492 | Закрытие E34 без выпуска: архив, замер, входящие, промпт E35 | я + Claude | — | T490, T491 |
-
-#### T491. `engine`, `learner-model`: CI судит по `sim` v0.1.44
-
-- **Цель:** гейт CI обеих библиотек идёт на `sim` с популяциями цели.
-- **Сделать:** `SIM_TAG` и `SIM_COMMIT` в CI `engine` и `learner-model` — `sim` v0.1.44 и коммит его тега; то, что эти значения называет в документах репозиториев.
-- **Как проверить:** `just gate` каждого репозитория в его контейнере, на клоне; `docs-check-repo`.
-- **Разделы:** `docs/plan/E33.md` — T478; CI `engine` и `learner-model`.
 
 #### T492. Закрытие E34 без выпуска: архив, замер, входящие, промпт E35
 
