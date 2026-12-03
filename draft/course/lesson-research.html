@@ -1,0 +1,904 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Урок олимпиадных задач</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Onest:wght@400;500;600;700&family=Caveat:wght@600;700&display=swap">
+<style>
+/* Layout: one reading column; the lesson is a time strip of six stages in their family colours, each stage a card; the parent card and the notebook drawings sit on squared paper. */
+:root{
+  --bg:#f3f4f7; --surface:#ffffff; --sunk:#eceff4; --fg:#1b2130; --muted:#586074; --line:#dce0e8;
+  --try:#b85f06; --try-soft:#fcefdc;
+  --key:#1d5ccc; --key-soft:#e5edfc;
+  --solo:#1a7040; --solo-soft:#e2f2e8;
+  --box:#673dc9; --box-soft:#ede7fb;
+  --home:#b3305a; --home-soft:#fbe5ec;
+  --paper:#fffdf6; --grid:#d9e5f2; --ink:#21386e;
+  --display:"Nunito","Trebuchet MS",system-ui,sans-serif;
+  --body:"Onest","Segoe UI",system-ui,sans-serif;
+  --hand:"Caveat","Comic Sans MS",cursive;
+  --r:14px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#13161c; --surface:#1b1f28; --sunk:#252a34; --fg:#e8ebf1; --muted:#a3abba; --line:#313744;
+  --try:#ffad4a; --try-soft:#38291a; --key:#7aa9ff; --key-soft:#1c2842; --solo:#62cb8b; --solo-soft:#1a3125;
+  --box:#b39bff; --box-soft:#2a2341; --home:#ff8fae; --home-soft:#3b1f2a;
+  --paper:#1c2027; --grid:#2b3747; --ink:#b9cdf6; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#13161c; --surface:#1b1f28; --sunk:#252a34; --fg:#e8ebf1; --muted:#a3abba; --line:#313744;
+  --try:#ffad4a; --try-soft:#38291a; --key:#7aa9ff; --key-soft:#1c2842; --solo:#62cb8b; --solo-soft:#1a3125;
+  --box:#b39bff; --box-soft:#2a2341; --home:#ff8fae; --home-soft:#3b1f2a;
+  --paper:#1c2027; --grid:#2b3747; --ink:#b9cdf6; color-scheme:dark}
+
+body{background:var(--bg);color:var(--fg);font:400 16px/1.62 var(--body);-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+.wrap{max-width:860px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+a{color:var(--key);text-decoration-thickness:1px;text-underline-offset:2px}
+a:focus-visible{outline:2px solid var(--key);outline-offset:2px;border-radius:4px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;line-height:1.2;margin:0}
+h1{font-weight:900;font-size:clamp(1.85rem,1.2rem + 2.6vw,2.7rem);letter-spacing:-.01em}
+h2{font-weight:800;font-size:clamp(1.4rem,1.15rem + 1vw,1.75rem)}
+h3{font-weight:800;font-size:1.1rem}
+p{margin:0;max-width:70ch}
+code{font:500 .88em/1 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--sunk);padding:.12em .35em;border-radius:5px}
+.muted{color:var(--muted)}
+.small{font-size:.88rem}
+
+/* hero */
+.hero{padding-block:2.4rem 1.6rem}
+.hero .wrap{display:grid;gap:.9rem}
+.eyebrow{font:600 .78rem/1.3 var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.lead{font-size:1.1rem;color:var(--fg)}
+.meta{font-size:.92rem;color:var(--muted)}
+
+/* sticky nav */
+.nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.nav-in{display:flex;gap:.4rem;overflow-x:auto;padding-block:.55rem;scrollbar-width:none}
+.nav-in::-webkit-scrollbar{display:none}
+.nav a{flex:none;font:500 .84rem/1 var(--body);color:var(--fg);text-decoration:none;padding:.45rem .75rem;border:1px solid var(--line);background:var(--surface);border-radius:999px}
+.nav a:hover{border-color:var(--key)}
+
+main{display:grid;gap:3.2rem;padding-block:2rem 3rem}
+section{display:grid;gap:1.1rem;scroll-margin-top:70px}
+.sec-sub{color:var(--muted);max-width:70ch}
+
+/* summary */
+.tldr{list-style:none;margin:0;padding:0;display:grid;gap:.85rem}
+.tldr li{display:grid;grid-template-columns:auto 1fr;gap:.75rem;align-items:start}
+.tldr li::before{content:"";width:.55rem;height:.55rem;border-radius:50%;background:var(--key);margin-top:.55rem}
+.tldr b{font-weight:700}
+
+/* four parts */
+.four{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}
+.four div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:.9rem 1rem;display:grid;gap:.35rem;align-content:start}
+.four h3{font-size:1rem}
+.four .where{font-size:.88rem;color:var(--muted)}
+blockquote{margin:0;padding:.9rem 1.1rem;border-radius:12px;background:var(--sunk);display:grid;gap:.4rem}
+blockquote p{font-size:1.02rem}
+blockquote cite{font-style:normal;font-size:.85rem;color:var(--muted)}
+
+/* solving path */
+.path{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.5rem;counter-reset:step}
+.path li{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:.7rem .75rem;display:grid;gap:.25rem;align-content:start;counter-increment:step}
+.path li b{font-family:var(--display);font-weight:800;font-size:1rem}
+.path li b::before{content:counter(step) " ";color:var(--muted);font-weight:700}
+.path li span{font-size:.85rem;color:var(--muted);line-height:1.4}
+.path li.new{border-color:var(--key);background:var(--key-soft)}
+.path li.new span{color:var(--fg)}
+
+/* principles */
+.legend{display:flex;flex-wrap:wrap;gap:.5rem 1rem;font-size:.85rem;color:var(--muted);align-items:center}
+.pill{display:inline-block;font:600 .72rem/1 var(--body);letter-spacing:.03em;padding:.38em .65em;border-radius:999px;white-space:nowrap}
+.pill.strong{background:var(--solo-soft);color:var(--solo)}
+.pill.mixed{background:var(--try-soft);color:var(--try)}
+.pill.practice{background:var(--sunk);color:var(--muted)}
+.prs{display:grid}
+.pr{border-top:1px solid var(--line);padding-block:1.2rem;display:grid;gap:.55rem}
+.pr:last-child{border-bottom:1px solid var(--line)}
+.pr-head{display:flex;flex-wrap:wrap;gap:.4rem .7rem;align-items:center}
+.pr p b{font-weight:700}
+.pr .in-lesson{background:var(--key-soft);border-radius:10px;padding:.6rem .8rem}
+.pr .src{font-size:.82rem;color:var(--muted)}
+
+/* others */
+.others{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.2rem 1.4rem}
+.other{display:grid;gap:.45rem;align-content:start;padding-top:.8rem;border-top:2px solid var(--line)}
+.other .for-us{font-size:.9rem;color:var(--muted)}
+.other .for-us b{color:var(--fg)}
+
+/* lesson strip */
+.strip{display:flex;gap:3px;height:46px;border-radius:12px;overflow:hidden}
+.seg{display:grid;place-items:center;font:800 .95rem/1 var(--display);font-variant-numeric:tabular-nums;min-width:0}
+.c-try{--c:var(--try);--cs:var(--try-soft)}
+.c-key{--c:var(--key);--cs:var(--key-soft)}
+.c-solo{--c:var(--solo);--cs:var(--solo-soft)}
+.c-box{--c:var(--box);--cs:var(--box-soft)}
+.c-home{--c:var(--home);--cs:var(--home-soft)}
+.seg{background:var(--cs);color:var(--c)}
+.strip-legend{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.5rem;font-size:.85rem}
+.strip-legend div{display:grid;gap:.1rem}
+.strip-legend b{color:var(--c);font-family:var(--display);font-weight:800;font-size:.95rem}
+.strip-legend span{color:var(--muted);line-height:1.35}
+
+.stages{display:grid;gap:.9rem}
+.stage{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:1rem 1.1rem 1.1rem;display:grid;gap:.75rem}
+.stage-head{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap}
+.badge{width:2rem;height:2rem;border-radius:50%;display:grid;place-items:center;background:var(--cs);color:var(--c);font:900 1rem/1 var(--display);flex:none}
+.stage-head h3{font-size:1.2rem}
+.mins{font:600 .8rem/1 var(--body);color:var(--c);background:var(--cs);padding:.35em .6em;border-radius:999px;font-variant-numeric:tabular-nums}
+.rows{display:grid;grid-template-columns:8.2rem minmax(0,1fr);gap:.45rem 1rem;margin:0}
+.rows dt{font:600 .76rem/1.5 var(--body);letter-spacing:.05em;text-transform:uppercase;color:var(--muted);padding-top:.12rem}
+.rows dd{margin:0}
+.extra{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.9rem}
+.extra div{border:1.5px dashed var(--line);border-radius:var(--r);padding:.9rem 1rem;display:grid;gap:.35rem;align-content:start}
+.extra h3{color:var(--c)}
+
+.compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.9rem}
+.compare > div{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:.95rem 1.05rem;display:grid;gap:.5rem;align-content:start}
+.compare ul{margin:0;padding-left:1.1rem;display:grid;gap:.35rem}
+.compare h3{font-size:1rem}
+
+/* example frames */
+.frames{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.9rem}
+.frame{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;display:grid;align-content:start}
+.frame-top{display:flex;align-items:center;gap:.55rem;padding:.55rem .85rem;background:var(--cs);color:var(--c);font:800 .95rem/1.2 var(--display)}
+.frame-top .badge{width:1.6rem;height:1.6rem;font-size:.85rem;background:var(--surface)}
+.frame-body{padding:.85rem .95rem 1rem;display:grid;gap:.65rem}
+.pip{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.55rem;align-items:start}
+.pip i{font-style:normal;width:1.7rem;height:1.7rem;border-radius:50%;background:var(--key);color:var(--surface);display:grid;place-items:center;font:900 .85rem/1 var(--display)}
+.pip p{background:var(--sunk);border-radius:4px 12px 12px 12px;padding:.5rem .7rem;font-size:.95rem}
+.opts{display:grid;gap:.4rem}
+.opt{border:1.5px solid var(--line);border-radius:10px;padding:.45rem .7rem;font-size:.92rem;display:grid;gap:.15rem}
+.opt small{font-size:.82rem;color:var(--muted)}
+.opt.trap{border-color:var(--try)}
+.opt.trap small{color:var(--try)}
+.opt.right{border-color:var(--solo)}
+.opt.right small{color:var(--solo)}
+.thumbs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.4rem}
+.thumb{border:1.5px solid var(--line);border-radius:10px;padding:.5rem .55rem;font-size:.82rem;line-height:1.35}
+.thumb.right{border-color:var(--solo);background:var(--solo-soft)}
+
+/* notebook */
+.tetrad{background-color:var(--paper);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:22px 22px;border:1px solid var(--line);border-radius:10px;padding:.7rem .8rem;overflow-x:auto}
+.tetrad table{border-collapse:collapse;font:700 1.35rem/1 var(--hand);color:var(--ink)}
+.tetrad th{font:700 1.15rem/1.1 var(--hand);padding:.15rem .6rem;text-align:center;color:var(--ink)}
+.tetrad td{padding:.15rem .6rem;text-align:center;height:1.6rem}
+.tetrad tr.out td:first-child{text-decoration:line-through;text-decoration-thickness:2px}
+.tetrad tr.ok td{color:var(--solo)}
+.tetrad .note{font:600 1.15rem/1.2 var(--hand);color:var(--ink);margin-top:.35rem}
+
+/* parent card */
+.pcard{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:1.1rem 1.2rem 1.25rem;display:grid;gap:1rem}
+.pcard-top{display:grid;gap:.25rem;border-bottom:2px solid var(--home);padding-bottom:.7rem}
+.pcard-top .eyebrow{color:var(--home)}
+.pcard-top h3{font-size:1.3rem}
+.pcard-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem 1.3rem}
+.pcard-grid > div{display:grid;gap:.35rem;align-content:start}
+.pcard h4{margin:0;font:800 .95rem/1.2 var(--display);color:var(--home)}
+.pcard ul{margin:0;padding-left:1.05rem;display:grid;gap:.3rem;font-size:.93rem}
+.pcard p{font-size:.95rem}
+.mini{background-color:var(--paper);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:18px 18px;border:1px solid var(--line);border-radius:8px;padding:.4rem .55rem;width:max-content;max-width:100%;overflow-x:auto}
+.mini table{border-collapse:collapse;font:700 1.15rem/1 var(--hand);color:var(--ink)}
+.mini th,.mini td{padding:.1rem .45rem;text-align:center}
+.mini th{font-size:1rem}
+
+.memo{list-style:none;margin:0;padding:0;display:grid;gap:.5rem;counter-reset:m}
+.memo li{display:grid;grid-template-columns:6.3rem minmax(0,1fr);gap:.8rem;align-items:baseline;counter-increment:m;padding-block:.45rem;border-bottom:1px solid var(--line)}
+.memo li b{font-family:var(--display);font-weight:800}
+.memo li b::before{content:counter(m) ". ";color:var(--muted)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.9rem 1.3rem}
+.two > div{display:grid;gap:.35rem;align-content:start}
+.two ul{margin:0;padding-left:1.1rem;display:grid;gap:.3rem}
+
+/* tables */
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.tbl table{border-collapse:collapse;width:100%;font-size:.92rem;min-width:560px}
+.tbl th,.tbl td{text-align:left;vertical-align:top;padding:.6rem .75rem;border-bottom:1px solid var(--line)}
+.tbl tr:last-child td{border-bottom:0}
+.tbl th{font:600 .76rem/1.4 var(--body);letter-spacing:.05em;text-transform:uppercase;color:var(--muted);background:var(--sunk)}
+.tbl td b{font-weight:700}
+.st{display:inline-block;font:600 .72rem/1 var(--body);padding:.35em .6em;border-radius:999px;white-space:nowrap}
+.st.built{background:var(--solo-soft);color:var(--solo)}
+.st.proto{background:var(--try-soft);color:var(--try)}
+.st.plan{background:var(--sunk);color:var(--muted)}
+.bul{margin:0;padding-left:1.1rem;display:grid;gap:.45rem}
+
+/* decisions */
+.qs{display:grid;gap:.9rem}
+.q{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:1rem 1.1rem;display:grid;gap:.55rem}
+.q h3{font-size:1.05rem}
+.q .chips{display:flex;flex-wrap:wrap;gap:.4rem}
+.q .chips span{font-size:.85rem;border:1px solid var(--line);border-radius:999px;padding:.28rem .65rem;background:var(--bg)}
+.q .rec{font-size:.95rem}
+.q .rec b{color:var(--key)}
+
+/* sources */
+.srcs{display:grid;gap:1.2rem}
+.srcs div{display:grid;gap:.4rem}
+.srcs h3{font-size:1rem}
+.srcs ul{margin:0;padding-left:1.1rem;display:grid;gap:.3rem;font-size:.9rem}
+footer{border-top:1px solid var(--line);padding-block:1.4rem 2.4rem;color:var(--muted);font-size:.88rem}
+footer .wrap{display:grid;gap:.5rem}
+
+@media (max-width:760px){
+  .path{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .strip-legend{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (max-width:620px){
+  .four,.others,.extra,.compare,.frames,.pcard-grid,.two{grid-template-columns:minmax(0,1fr)}
+  .path{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .rows{grid-template-columns:minmax(0,1fr);gap:.15rem}
+  .rows dd{margin-bottom:.45rem}
+  .memo li{grid-template-columns:minmax(0,1fr);gap:.15rem}
+  .thumbs{grid-template-columns:minmax(0,1fr)}
+}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <p class="eyebrow">Исследование для NovaTrail · 2 декабря 2026 · этап 1 из 2, дальше макет урока</p>
+    <h1>Как учить ребёнка решать незнакомые задачи</h1>
+    <p class="lead">Что знают исследования и кружковая традиция о том, как дети учатся справляться с задачами, которых раньше не видели. Из каких этапов собрать интерактивный урок курса «Олимпиадные задачи», что дать родителю и где в уроке работают виджеты.</p>
+    <p class="meta">Продолжает страницу <a href="https://claude.ai/artifact/2r9T3RFPB5cyf3ZnfwwJWK">«Как строить урок»</a> от 1 декабря. Там общая схема урока, здесь то, что меняется, когда учим олимпиадному мышлению. Виджеты описаны по <a href="https://claude.ai/artifact/KbPMYGEs8Y9WvEuka2YJju">обзору видов</a> и репозиторию <a href="https://github.com/altnovatrail/widgets">altnovatrail/widgets</a>.</p>
+  </div>
+</header>
+
+<nav class="nav" aria-label="Разделы страницы">
+  <div class="wrap nav-in">
+    <a href="#main">Главное</a>
+    <a href="#think">Что значит «нестандартно»</a>
+    <a href="#principles">Как учить</a>
+    <a href="#others">Как делают другие</a>
+    <a href="#lesson">Шесть этапов</a>
+    <a href="#example">Пример урока</a>
+    <a href="#parents">Для родителя</a>
+    <a href="#widgets">Виджеты</a>
+    <a href="#decide">Решено до макета</a>
+    <a href="#sources">Источники</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<section id="main" aria-labelledby="h-main">
+  <h2 id="h-main">Главное</h2>
+  <ul class="tldr">
+    <li><p><b>Нестандартному мышлению не учат «вообще».</b> Тренировка общих приёмов вроде «нарисуй» или «упрости» сама по себе на новые задачи не переносится. Переносятся запас идей, каждая выученная на своём классе задач, привычка проверять себя и умение узнать, какая идея подходит. Русские кружковые книги устроены так же: по идеям решения.</p></li>
+    <li><p><b>Один урок учит одной идее, потом идеи смешиваются.</b> Урок показывает приём на задачах одного класса. Затем приём встречается вперемешку с другими, и ребёнок учится узнавать, когда он нужен. Смешанная практика в опытах со школьниками давала крупный выигрыш именно в выборе способа.</p></li>
+    <li><p><b>Рисовать надо схему, а не картинку.</b> Схема отношений помогает решать, рисунок того, как выглядят предметы, не помогает. У каждого класса свой рисунок: таблица признаков, цепочка стрелок, точки и промежутки. Виджет урока и есть живая версия этого рисунка, а в конце урока ребёнок видит, как нарисовать то же в тетради.</p></li>
+    <li><p><b>Класс задачи виден в сравнении.</b> Две непохожие задачи с одной идеей, две похожие с разными. Отдельное короткое упражнение: назвать способ, не решая.</p></li>
+    <li><p><b>Шесть этапов, около 15 минут для 1 класса.</b> Загадка без оценки, ключ на виджете, развилка, «сам» с лесенкой подсказок, «узнай класс», шкатулка приёмов. Взрослому достаются карточка урока и игра дома.</p></li>
+    <li><p><b>Подсказка — короткий вопрос по просьбе ребёнка.</b> ИИ, который давал готовые ответы, поднимал результат тренировки и снижал экзамен. ИИ-тьютор с подсказками без ответа этого вреда не дал. Длинные расспросы утомляют: один вопрос, потом ребёнок действует сам.</p></li>
+    <li><p><b>Родителю нужен сценарий, а не пересказ темы.</b> Идея урока одной фразой, рисунок, признаки класса, вопросы вместо ответа, частые ошибки, чего не делать, одна игра. Тревожные родители, которые часто помогают с уроками, в исследованиях ухудшали результаты детей, поэтому готовые вопросы важнее объяснений.</p></li>
+  </ul>
+</section>
+
+<section id="think" aria-labelledby="h-think">
+  <h2 id="h-think">Что значит «учить нестандартно думать»</h2>
+  <p>В школьной задаче способ известен: его только что объяснили, и задача его тренирует. В олимпиадной способ не назван. Ребёнок сам понимает ситуацию, представляет её, ищет идею и проверяет ответ. В источнике нашего модуля для 1 класса сказано: олимпиадная задача 1 класса требует одной идеи сверх счёта (посмотреть на нижнюю чашу весов, посчитать промежутки, представить самый невезучий случай) и решается на листе в несколько шагов.</p>
+  <p>Шёнфельд (1992) разложил умение решать задачи на четыре части. Каждой из них в уроке нужно своё место.</p>
+  <div class="four">
+    <div><h3>Знания</h3><p>Факты, приёмы и идеи, которые ребёнок уже знает.</p><p class="where">В уроке: ключ и шкатулка приёмов.</p></div>
+    <div><h3>Эвристики</h3><p>Способы искать решение: нарисовать, начать с малого, идти с конца.</p><p class="where">В уроке: рисунок класса и карточка приёма.</p></div>
+    <div><h3>Контроль</h3><p>Следить за своим решением: что я делаю, помогает ли это, не пора ли сменить путь.</p><p class="where">В уроке: вопросы к себе, этапы «Узнай» и «Проверь».</p></div>
+    <div><h3>Убеждения</h3><p>Что ребёнок думает о задачах и о себе: «застрять нормально», «я могу разобраться».</p><p class="where">В уроке: загадка без оценки, похвала за способ.</p></div>
+  </div>
+  <p>Можно ли научить «решать задачи вообще»? Свеллер, Кларк и Киршнер (2010) отвечают, что нет: умение решать задачи предметно, и тренировка общих навыков не заменяет обучения математике. Шёнфельд возражал, что приёмы решения существуют, но работают только вместе со знаниями и самоконтролем. Для нас обе стороны дают один вывод: приём учат на конкретном классе задач и отдельно тренируют выбор приёма.</p>
+  <blockquote>
+    <p>«Отметим, что слова „идея“ и „метод“ иногда используются как синонимы, хотя „метод“ — это алгоритм решения, а „идея“ — это путь к решению».</p>
+    <cite>А. Я. Канель-Белов, А. К. Ковальджи, «Как решают нестандартные задачи», предисловие</cite>
+  </blockquote>
+  <p>Урок курса учит идее: пути, который ребёнок потом узнает в незнакомой задаче.</p>
+
+  <h3>Путь решения одной задачи</h3>
+  <ol class="path">
+    <li><b>Пойми</b><span>О чём задача? Что надо найти?</span></li>
+    <li><b>Нарисуй</b><span>Как показать главное: точки, стрелки, таблица?</span></li>
+    <li class="new"><b>Узнай</b><span>На какую задачу похоже? Какой приём подходит?</span></li>
+    <li><b>Попробуй</b><span>Начни с одной карточки, с малого числа, с конца.</span></li>
+    <li><b>Проверь</b><span>Подходит ли ответ ко всем условиям?</span></li>
+    <li class="new"><b>Расскажи</b><span>Как ты решал? Что помогло?</span></li>
+  </ol>
+  <p class="small muted">Это четыре фазы Пойа (понять, составить план, выполнить, оглянуться назад) с двумя шагами, важными для олимпиады: нарисовать и узнать класс. Похожий список шагов есть в руководстве IES для 4–8 классов: найти данные и цель, определить тип задачи, вспомнить похожие, нарисовать, решить, проверить. В модуле 1 класса сейчас четыре шага решения: Understand the task, Look at the picture, Make a plan, Check before you tap. Синим отмечены шаги, которых в модуле нет.</p>
+</section>
+
+<section id="principles" aria-labelledby="h-principles">
+  <h2 id="h-principles">Как научить решать незнакомые задачи</h2>
+  <div class="legend"><span class="pill strong">сильные данные</span><span>мета-анализы, крупные рандомизированные опыты, руководства с уровнем «strong»</span><span class="pill mixed">смешанные данные</span><span>эффект есть не везде</span><span class="pill practice">практика</span><span>опыт школ и кружков без строгих сравнений</span></div>
+  <div class="prs">
+
+    <article class="pr">
+      <div class="pr-head"><h3>Одна идея на своём классе задач</h3><span class="pill strong">сильные данные</span></div>
+      <p><b>Что известно.</b> Руководство IES 2021 для начальной школы, рекомендация о текстовых задачах (уровень «сильный», 18 исследований): вводить типы задач по одному; сначала история со всеми числами, потом та же история с пропуском; способ показывать на разобранном примере, проговаривая каждый шаг; держать перед глазами карточку шагов (прочитай задачу, найди вопрос, узнай тип, нарисуй) и постепенно её убирать. Канель-Белов и Ковальджи строят книгу по идеям: чётность, обратный ход, принцип Дирихле, раскраски, игры.</p>
+      <p><b>Оговорка.</b> Руководство написано о текстовых задачах для отстающих учеников, не об олимпиадах. Перенос на олимпиадные классы — наш вывод.</p>
+      <p class="in-lesson"><b>В уроке.</b> Урок = навык модуля = одна идея. Для курса так и решено: один интерактивный урок на навык.</p>
+      <p class="src"><a href="https://ies.ed.gov/ncee/WWC/Docs/PracticeGuide/WWC-PraxGuide-Elementary-Math-Summary-508c.pdf">IES 2021, сводка руководства</a> · <a href="https://old.mccme.ru/free-books/olymp/KanKov.pdf">Канель-Белов, Ковальджи</a></p>
+    </article>
+
+    <article class="pr">
+      <div class="pr-head"><h3>Потом перемешать, чтобы учиться выбирать</h3><span class="pill strong">сильные данные</span></div>
+      <p><b>Что известно.</b> Когда десять задач одного типа идут подряд, способ подсказан порядком. Когда задачи перемешаны, ученик каждый раз выбирает способ сам. Четвероклассники через день после перемешанной практики решили 77% задач против 38% после блочной (Taylor, Rohrer, 2010). В рандомизированном опыте в 54 седьмых классах (Rohrer и др., 2020) перемешанная практика дала 61% против 38% на необъявленном отсроченном тесте, d = 0,83. IES 2021 советует смешивать новые типы задач со старыми и давать задание «назови тип, не решая», с карточкой признаков типа или с жестом.</p>
+      <p><b>Оговорка.</b> Для первоклассников прямых данных нет. Смешивать стоит после того, как приём освоен.</p>
+      <p class="in-lesson"><b>В уроке.</b> Этап «Узнай» и повторение навыка вперемешку с другими темами, которое ведёт движок.</p>
+      <p class="src"><a href="https://www.aft.org/node/18339">American Educator: Interleaving in Math</a> · <a href="https://ies.ed.gov/use-work/awards/efficacy-study-interleaved-mathematics-practice">IES: Rohrer и др., 2020</a></p>
+    </article>
+
+    <article class="pr">
+      <div class="pr-head"><h3>Класс виден в сравнении</h3><span class="pill strong">сильные данные</span></div>
+      <p><b>Что известно.</b> Мета-анализ 57 экспериментов (Alfieri и др., 2013): сравнение двух случаев учит лучше, чем разбор по одному, d = 0,50. Эффект больше, когда просят найти сходство и когда принцип называют после сравнения. Новички группируют задачи по сюжету, опытные по принципу решения (Chi и др., 1981). Учителя Японии и Гонконга чаще американских держат оба случая на доске рядом и показывают соответствия жестом (Richland и др., 2007).</p>
+      <p class="in-lesson"><b>В уроке.</b> «Найди пару»: две задачи рядом, выровненные по частям. Сначала вопрос «чем похожи?», потом название приёма.</p>
+      <p class="src"><a href="https://www.lrdc.pitt.edu/Schunn/papers/ContrastingCasesMeta-AlfieriEtAl2013.pdf">Alfieri и др., 2013</a> · <a href="https://education.asu.edu/lcl/publications/chi-m-t-h-feltovich-p-glaser-r-1981-categorization-and-representation-physics">Chi и др., 1981</a> · <a href="https://pubmed.ncbi.nlm.nih.gov/17525320">Richland и др., 2007</a></p>
+    </article>
+
+    <article class="pr">
+      <div class="pr-head"><h3>Рисовать схему, а не картинку</h3><span class="pill strong">сильные данные</span></div>
+      <p><b>Что известно.</b> Шестиклассники, которые представляли задачу схемой отношений, решали успешнее. Рисунок того, как выглядят предметы, с успехом не связан или связан отрицательно (Hegarty, Kozhevnikov, 1999). Руководство IES 2012 (уровень «сильный»): учить наглядному представлению задачи, выбирать одно представление на тип задач и держаться его, строить рисунок вслух. Их пример похож на олимпиадный: переправа четырёх взрослых и двух детей на маленькой лодке, где схема рейсов помогает, а рисунок реки с лишними подробностями нет. В Венгрии 20 уроков, на которых третьеклассники рисовали каждую задачу, улучшили решение текстовых задач по сравнению с контрольными классами (Csíkos и др., 2012).</p>
+      <p><b>Оговорка.</b> Руководство IES 2012 написано для 4–8 классов.</p>
+      <p class="in-lesson"><b>В уроке.</b> У каждого класса свой рисунок. Виджет показывает его живым, в конце ключа тот же рисунок появляется в тетради, а карточка для родителя объясняет, как его нарисовать.</p>
+      <p class="src"><a href="https://doi.org/10.1037/0022-0663.91.4.684">Hegarty, Kozhevnikov, 1999</a> · <a href="https://ies.ed.gov/ncee/wwc/practiceguide/16">IES 2012</a> · <a href="https://doi.org/10.1007/s10649-011-9360-z">Csíkos и др., 2012</a></p>
+    </article>
+
+    <article class="pr">
+      <div class="pr-head"><h3>Вопросы к себе</h3><span class="pill strong">сильные данные</span></div>
+      <p><b>Что известно.</b> IES 2012 (уровень «сильный»): учить следить за своим решением и показывать это вслух. Их список вопросов: «О чём история в задаче? Что спрашивают? Что я уже знаю? Чем задача похожа на те, что я решал? Работает ли мой способ? Если застрял, как ещё можно подумать? Есть ли смысл в ответе? Почему шаги сработали?» При ошибке они советуют спросить ученика, какие вопросы ему стоило себе задать, вместо того чтобы назвать верный ответ. Фонд EEF относит обучение метакогнитивным стратегиям к самым действенным и недорогим мерам.</p>
+      <p class="in-lesson"><b>В уроке.</b> Вопросы задаёт Пип в ключе и развилке, этап «Узнай» тренирует вопрос «на что похоже?», те же вопросы стоят в карточке для родителя.</p>
+      <p class="src"><a href="https://ies.ed.gov/ncee/wwc/practiceguide/16">IES 2012</a> · <a href="https://educationendowmentfoundation.org.uk/education-evidence/guidance-reports/metacognition">EEF: Metacognition and self-regulated learning</a></p>
+    </article>
+
+    <article class="pr">
+      <div class="pr-head"><h3>Сначала попытка, короткая и безопасная</h3><span class="pill mixed">смешанные данные</span></div>
+      <p><b>Что известно.</b> Задача до объяснения в одном мета-анализе даёт выигрыш (Sinha, Kapur), в другом нет (ETH Zürich); подробности на странице 1 декабря. Канель-Белов и Ковальджи предлагают два пути освоения идеи: прочитать описание, разобрать примеры и решать, или «сразу начать с задач, чтобы самим уловить идею». В кружке учитель «вбрасывает» задачу и даёт несколько минут подумать.</p>
+      <p class="in-lesson"><b>В уроке.</b> «Загадка» на 2–3 минуты, без оценки и без потерь. Ключ опирается на то, что ребёнок пробовал.</p>
+      <p class="src"><a href="https://claude.ai/artifact/2r9T3RFPB5cyf3ZnfwwJWK">«Как строить урок»</a> · <a href="https://arxiv.org/abs/1502.01893">Ковальджи, Канель-Белов, 2015</a></p>
+    </article>
+
+    <article class="pr">
+      <div class="pr-head"><h3>Объяснить решение</h3><span class="pill mixed">смешанные данные</span></div>
+      <p><b>Что известно.</b> Просьба объяснить шаг даёт небольшой или средний выигрыш, но не во всех опытах (мета-анализ Rittle-Johnson и др., 2017). В системе Константинова решение надо было «объяснить в ходе пренаиподробнейшего разговора с потоком неожиданных вопросов со стороны принимающего», а если ученик увязал, ему помогали «боковыми вопросами». У NRICH последняя стадия решения — объяснить найденное устно и письменно и сравнить способы. Канель-Белов и Ковальджи советуют, решив задачу, подумать, какие идеи к ней привели и чем она похожа на другие: «Важно не количество решенных задач, а то новое, что удалось понять».</p>
+      <p class="in-lesson"><b>В уроке.</b> В «Шкатулке» первоклассник выбирает верное объяснение из трёх, а если взрослый рядом, рассказывает решение ему вслух. Голос ребёнка в ИИ пока закрыт.</p>
+      <p class="src"><a href="https://link.springer.com/article/10.1007/s11858-017-0834-z">Rittle-Johnson и др., 2017</a> · <a href="https://arxiv.org/abs/2110.03621">Неретин о системе Константинова</a> · <a href="https://nrich.maths.org/10865">NRICH</a></p>
+    </article>
+
+    <article class="pr">
+      <div class="pr-head"><h3>Подсказка — вопрос, коротко и по просьбе</h3><span class="pill strong">сильные данные</span></div>
+      <p><b>Что известно.</b> Ковальджи и Канель-Белов: учитель должен «уметь давать минимальные подсказки, если задача не решается за разумное время», и «важно спросить детей: „Ну, что, подсказать немножко?“ Обычно они отказываются». В Beast Academy подсказки к трудным задачам — наводящие вопросы в конце книги. Старшеклассники в Турции (Bastani и др., PNAS, 2025, около тысячи учеников): с обычным ChatGPT результат тренировки вырос на 48%, а экзамен без ИИ оказался на 17% хуже, чем у контрольной группы; версия-тьютор, которая давала подсказки без ответов, подняла тренировку на 127% и экзамен не ухудшила. Google и Eedi (октябрь 2026, 1179 учеников в 10 британских школах, 10 недель): ИИ-тьютор помогал исправлять ошибки так же, как опытные тьюторы-люди, и лучше стандартных подсказок, но на общем тесте через 10 недель выигрыша не дал. После исправленной ошибки ИИ задавал ещё проверочный вопрос в 91% разговоров, люди-тьюторы в 60%. По словам авторов, слабым ученикам это, возможно, помогало, но расспросы после верного ответа раздражали тех, кто и так не хотел разговаривать, и наблюдавшие тьюторы часто вмешивались в конце, чтобы отпустить ученика дальше. Уверенным в себе ученикам обязательный разговор после каждой ошибки мог казаться знаком неудачи. В гарвардском опыте (Kestin и др., 2025) ИИ-тьютор обогнал активное занятие в аудитории, но авторы пишут, что системный промпт не давал уроку достаточно структуры, и вели студентов по частям задачи в заданном порядке.</p>
+      <p><b>Оговорка.</b> Все три опыта — подростки и студенты.</p>
+      <p class="in-lesson"><b>В уроке.</b> Лесенка подсказок, как в spec: вопрос о месте ошибки, вопрос о правиле или ловушке, более простой случай. Решения ребёнку не показывают; после третьей ступени предлагают позвать взрослого. Один вопрос, потом ребёнок действует. Тупик на виджете — повод спросить «Подсказать немножко?», а не подсказывать сразу. Ход урока задаёт автор, ИИ подбирает слова.</p>
+      <p class="src"><a href="https://doi.org/10.1073/pnas.2422633122">Bastani и др., 2025</a> · <a href="https://services.google.com/fh/files/misc/learnlm_oct26.pdf">Google и Eedi, 2026</a> · <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12179260/">Kestin и др., 2025</a></p>
+    </article>
+
+    <article class="pr">
+      <div class="pr-head"><h3>Застрять — нормально</h3><span class="pill practice">практика</span></div>
+      <p><b>Что известно.</b> Похвала способа и усилий в 1–3 года предсказывала, что в 7–8 лет ребёнок считает способности развиваемыми (Gunderson и др., 2013; это наблюдение, а не эксперимент). Beast Academy: если ребёнок долго решает трудную задачу, это не значит, что он плохо знает математику. Ковальджи и Канель-Белов: дети должны учиться, «совершая ошибки, за которые никто не поставит двойку», а плюсики за решённые задачи нужны в меру, «чтобы плюсики, как внешний стимул к занятиям, не вытеснили главное». И из книги тех же авторов: «Если у вас после решения хорошей задачи поднимается настроение — это признак успешной работы».</p>
+      <p class="in-lesson"><b>В уроке.</b> Загадка без оценки; похвала называет способ («проверил каждый признак»); звёзды и счётчики в меру.</p>
+      <p class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3655123">Gunderson и др., 2013</a> · <a href="https://beastacademy.com/faq">Beast Academy FAQ</a></p>
+    </article>
+
+  </div>
+</section>
+
+<section id="others" aria-labelledby="h-others">
+  <h2 id="h-others">Как это делают другие</h2>
+  <div class="others">
+    <div class="other">
+      <h3>Русский математический кружок</h3>
+      <p>Занятие: разминка, обсуждение темы, основной набор из пяти–девяти задач (часть на прошлые темы, самые трудные отделены чертой), разбор домашних задач, иногда игры и турниры. В системе листков ученик решает сам и сдаёт решение устно, в разговоре с преподавателем. Для 3–5 классов Ковальджи и Канель-Белов советуют больше диалога: учитель «дирижирует», ответы на задачи с подвохом выписывают на доску и голосуют, игра для младших стоит в конце занятия.</p>
+      <p class="for-us"><b>Для нас:</b> тема = идея; задачи лесенкой; решение объясняют; голосование заменяет выбор ответа с отзывом на каждый вариант.</p>
+    </div>
+    <div class="other">
+      <h3>NRICH, Кембридж, 5–11 лет</h3>
+      <p>Четыре стадии решения: начать (getting started), работать над задачей, копнуть глубже (обобщить, доказать), подвести итог (объяснить устно и письменно, сравнить способы). Стадии не обязательно идут по порядку. Навыки называют детям явно, по одному-два: проба и улучшение, систематический перебор, поиск закономерности, решение с конца, логическое рассуждение, наглядное представление, гипотеза. Их формула: дети не становятся решателями только оттого, что решают задачи.</p>
+      <p class="for-us"><b>Для нас:</b> «Загадка» — начать, «Сам» — работать, «А если…?» — глубже, «Шкатулка» — итог.</p>
+    </div>
+    <div class="other">
+      <h3>Beast Academy, AoPS, 6–13 лет</h3>
+      <p>Глава начинается с объяснения в комиксе, за ним практика и головоломки. Трудные задачи помечены звёздочкой, к ним есть наводящие вопросы. Начинать советуют на уровень ниже школьного класса; на главу 12–15 дней, решать всё не обязательно. Комикс сам показывает ошибки героев и выход из них.</p>
+      <p class="for-us"><b>Для нас:</b> персонаж и сюжет (Пип), трудные задачи по желанию, подсказка вопросом.</p>
+    </div>
+    <div class="other">
+      <h3>Desmos и Amplify, цифровые уроки</h3>
+      <p>Их принципы: дать ученикам быть правыми и неправыми по-разному и интересно; отзыв придаёт смысл мысли ученика, а не ставит оценку («вот как мы поняли твой ответ, что думаешь теперь?»); создавать потребность в новом инструменте; сочетать экран с бумагой и разговором.</p>
+      <p class="for-us"><b>Для нас:</b> неверный вариант развилки ведёт туда, где виден его смысл; тетрадь — часть урока.</p>
+    </div>
+  </div>
+  <p class="small muted">Японский урок и урок открытия знания по Петерсон разобраны на странице «Как строить урок».</p>
+</section>
+
+<section id="lesson" aria-labelledby="h-lesson">
+  <h2 id="h-lesson">Урок из шести этапов</h2>
+  <p class="sec-sub">Каркас для 1 класса, около 15 минут. Цвет обозначает семейство этапа, как на странице 1 декабря: оранжевый — вызов, синий — понимание, зелёный — практика, фиолетовый — итог. Для 2–6 классов каркас тот же, но в «Сам» больше задач и чаще звучит «А если…?».</p>
+
+  <div class="strip" role="img" aria-label="Лента урока: загадка 2 минуты, ключ 3, развилка 2, сам 5, узнай 2, шкатулка 1">
+    <div class="seg c-try" style="flex:2">2</div>
+    <div class="seg c-key" style="flex:3">3</div>
+    <div class="seg c-key" style="flex:2">2</div>
+    <div class="seg c-solo" style="flex:5">5</div>
+    <div class="seg c-solo" style="flex:2">2</div>
+    <div class="seg c-box" style="flex:1">1</div>
+  </div>
+  <div class="strip-legend">
+    <div class="c-try"><b>1 Загадка</b><span>пробую сам</span></div>
+    <div class="c-key"><b>2 Ключ</b><span>идея на виджете</span></div>
+    <div class="c-key"><b>3 Развилка</b><span>выбираю путь</span></div>
+    <div class="c-solo"><b>4 Сам</b><span>задачи лесенкой</span></div>
+    <div class="c-solo"><b>5 Узнай</b><span>класс среди других</span></div>
+    <div class="c-box"><b>6 Шкатулка</b><span>приём на память</span></div>
+  </div>
+
+  <div class="stages">
+    <article class="stage c-try">
+      <div class="stage-head"><span class="badge">1</span><h3>Загадка</h3><span class="mins">2–3 мин</span></div>
+      <dl class="rows">
+        <dt>Ребёнок</dt><dd>Пробует решить задачу нового класса, двигает виджет, выбирает ответ или говорит «не знаю».</dd>
+        <dt>Экран</dt><dd>Виджет в свободной игре на сцене с целью и одна строчка Пипа, озвученная.</dd>
+        <dt>Тьютор</dt><dd>Молчит, пока не позовут. Если ребёнок ходит по кругу или упёрся в тупик (виджет это видит), Пип спрашивает: «Подсказать немножко?».</dd>
+        <dt>Оценка</dt><dd>Нет. Попытка не идёт в модель ученика: интерактивный сегмент свидетельства не даёт.</dd>
+        <dt>Откуда</dt><dd>Попытка до объяснения; «вбрасывание» задачи в кружке; стадия «начать» у NRICH; «создать потребность» у Desmos.</dd>
+      </dl>
+    </article>
+    <article class="stage c-key">
+      <div class="stage-head"><span class="badge">2</span><h3>Ключ</h3><span class="mins">3 мин</span></div>
+      <dl class="rows">
+        <dt>Ребёнок</dt><dd>Проходит разбор по шагам: смотрит, что подсвечено, делает ход, который предлагает шаг.</dd>
+        <dt>Экран</dt><dd>Шаги разбора на виджете: что заметить, что попробовать, вывод, почему этот инструмент, ловушка. В конце тот же рисунок появляется в тетради в клетку.</dd>
+        <dt>Тьютор</dt><dd>Связывает ключ с попыткой ребёнка: «В загадке ты смотрел на цвет. А что было у всех Бипов?»</dd>
+        <dt>Откуда</dt><dd>Разобранный пример; предмет → картинка → знак; одно представление на класс задач (IES 2012).</dd>
+      </dl>
+    </article>
+    <article class="stage c-key">
+      <div class="stage-head"><span class="badge">3</span><h3>Развилка</h3><span class="mins">2 мин</span></div>
+      <dl class="rows">
+        <dt>Ребёнок</dt><dd>Решает пример вместе с Пипом и в главном месте выбирает, как идти дальше. Виджет показывает, куда ведёт каждый вариант, ловушка тоже.</dd>
+        <dt>Экран</dt><dd>Вопрос развилки, два-три варианта (текст или ход на виджете), отзыв автора на каждый. Потом «Почему так?» с выбором из двух объяснений.</dd>
+        <dt>Откуда</dt><dd>Угасающие примеры; самообъяснение; «быть правым и неправым интересно».</dd>
+      </dl>
+    </article>
+    <article class="stage c-solo">
+      <div class="stage-head"><span class="badge">4</span><h3>Сам</h3><span class="mins">5 мин</span></div>
+      <dl class="rows">
+        <dt>Ребёнок</dt><dd>Решает три-четыре задачи по лесенке трудности: рисует на листе, выбирает ответ. Кто справился быстро, получает «А если…?».</dd>
+        <dt>Экран</dt><dd>Задача на листе в клетку и пять вариантов, как сейчас.</dd>
+        <dt>Тьютор</dt><dd>Неверный вариант отвечает текстом своей ловушки. До первой ошибки по просьбе — приём и наводящий вопрос задачи; после ошибок лесенка: где ошибка, правило или ловушка, более простой случай. После верного ответа: «Какой приём помог?».</dd>
+        <dt>Откуда</dt><dd>Практика с поддержкой; около 80% верных ответов (страница 1 декабря); «копнуть глубже» у NRICH и совет Канель-Белова и Ковальджи подумать над решённой задачей.</dd>
+      </dl>
+    </article>
+    <article class="stage c-solo">
+      <div class="stage-head"><span class="badge">5</span><h3>Узнай</h3><span class="mins">2 мин</span></div>
+      <dl class="rows">
+        <dt>Ребёнок</dt><dd>Смотрит на три задачи и показывает, какая решается сегодняшним приёмом, или находит пару задач с одним способом. Не решает.</dd>
+        <dt>Экран</dt><dd>Три миниатюры задач рядом: одна сегодняшнего класса, две из прошлых тем. После ответа показаны признаки класса.</dd>
+        <dt>Откуда</dt><dd>«Назови тип, не решая» (IES 2021); смешанная практика; сравнение случаев.</dd>
+      </dl>
+    </article>
+    <article class="stage c-box">
+      <div class="stage-head"><span class="badge">6</span><h3>Шкатулка</h3><span class="mins">1 мин</span></div>
+      <dl class="rows">
+        <dt>Ребёнок</dt><dd>Возвращается к загадке и решает её, выбирает верное объяснение из трёх и получает карточку приёма в свою шкатулку.</dd>
+        <dt>Экран</dt><dd>Карточка приёма: название, рисунок класса, «когда пригодится» (признаки класса) и один пример.</dd>
+        <dt>Откуда</dt><dd>Итог у NRICH; устная сдача решения в кружке; вопрос «какие идеи привели к решению?» у Канель-Белова и Ковальджи; матомэ японского урока.</dd>
+      </dl>
+    </article>
+  </div>
+
+  <div class="extra">
+    <div class="c-home"><h3>Дома</h3><p>Карточка урока для взрослого и одна игра без экрана. Взрослый открывает её с последнего экрана урока или со страницы модуля. Подробно в разделе «Что дать родителю».</p></div>
+    <div class="c-key"><h3>Потом</h3><p>Навык возвращается задачами вперемешку с другими темами: повторение и смешивание делает движок. Перед следующим уроком одна задача из прошлых тем.</p></div>
+  </div>
+
+  <div class="compare">
+    <div>
+      <h3>Схема 1 декабря, семь этапов</h3>
+      <ul>
+        <li>Разминка и прогноз, проба руками</li>
+        <li>Правило одной фразой, разобранный пример</li>
+        <li>Пример с пропущенным шагом</li>
+        <li>Сам: 3–5 задач по нарастающей</li>
+        <li>Итог: выбрать верное правило из трёх</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Что меняется для олимпиады</h3>
+      <ul>
+        <li>Прогноз и проба слиты в «Загадку», к которой урок возвращается в конце</li>
+        <li>Правило и пример стали «Ключом» с рисунком класса в тетради</li>
+        <li>Пример с пропуском стал «Развилкой»: выбор способа, а не только шага</li>
+        <li>Новое: «Узнай», где класс узнают среди других, не решая</li>
+        <li>Итог стал «Шкатулкой»: объяснение загадки и карточка приёма</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="compare">
+    <div>
+      <h3>Уже есть в NovaTrail</h3>
+      <ul>
+        <li>Урок как сегменты в порядке автора: объяснение, разобранный пример по частям, задачи (задачи вынуты, пока уроки переделываются)</li>
+        <li>Решённый, но ещё не вошедший в формат интерактивный сегмент: виджет, шаги разбора с ролями текста, развилки; каталог классов <code>classes.yaml</code> и поле <code>class</code> у задачи</li>
+        <li>Подсказка по просьбе (данные и неизвестное, приём, наводящий вопрос задачи) и лесенка из трёх ступеней после ошибок: где ошибка, правило или ловушка, более простой случай. Решение ребёнку не показывают, тьютор отвечает вопросом</li>
+        <li>Ловушки с текстом у неверных вариантов, каталог ошибок темы</li>
+        <li>Каталог приёмов (14 в модуле 1 класса) и вопрос «какой приём помог?»</li>
+        <li>Озвучка для детей до 13 лет, Пип как персонаж для детей, взрослый режим за PIN, список книг в модуле</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Нового нет нигде</h3>
+      <ul>
+        <li>Элемент «Узнай»: узнать класс задачи, не решая</li>
+        <li>Шкатулка приёмов ребёнка в app</li>
+        <li>Карточка для взрослого у каждого урока</li>
+        <li>Шаги решения «Узнай» и «Расскажи» в модуле</li>
+        <li>Возврат к загадке в конце урока: в разборе это шаг, который снова открывает сцену загадки</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="example" aria-labelledby="h-example">
+  <h2 id="h-example">Пример: урок «Find it by its signs»</h2>
+  <p class="sec-sub">Тема курса <code>attributes</code>, её урок стоит на плитке главной. Идея темы в модуле: проверить каждый признак описания на каждой карточке, не только первый или самый заметный, и прочитать «нет» так же внимательно, как «да». Задачи ниже взяты из примеров идеи темы. В настоящем уроке примеры пишет конвейер, и они не совпадают с задачами пула: урок не должен решать задачу, которую движок потом даст отдельно.</p>
+  <div class="frames">
+
+    <div class="frame c-try">
+      <div class="frame-top"><span class="badge">1</span>Загадка</div>
+      <div class="frame-body">
+        <div class="pip"><i>П</i><p>Это Бипы. А это не Бипы. Кто из этих пятерых — Бип?</p></div>
+        <p class="small">Наверху три полосатых существа с двумя глазами, все разного цвета. Рядом «не Бипы»: полосатое с тремя глазами и пятнистое с двумя. Внизу пять существ на выбор.</p>
+        <p class="small muted">Среди вариантов ловушки: цвет Бипа без полосок, полоски с тремя глазами, два глаза с пятнами. Ошибиться здесь нормально, ради этого затруднения урок и нужен. Ответ не оценивается; Пип говорит: «Запомним. Вернёмся в конце».</p>
+      </div>
+    </div>
+
+    <div class="frame c-key">
+      <div class="frame-top"><span class="badge">2</span>Ключ</div>
+      <div class="frame-body">
+        <div class="pip"><i>П</i><p>Кто с рогами, но без шапки? Проверим по одному признаку.</p></div>
+        <p class="small">Шаги разбора: <b>заметь</b> — признаков два, второй со словом «нет»; <b>попробуй</b> — закрой всех без рогов (C, D); <b>вывод</b> — закрой всех в шапке (A, E), осталась B; <b>почему таблица</b> — она не даёт забыть второй признак; <b>ловушка</b> — у A и E рога есть, но шапка тоже.</p>
+        <div class="tetrad" aria-label="Таблица признаков в тетради">
+          <table>
+            <thead><tr><th></th><th>рога</th><th>без шапки</th></tr></thead>
+            <tbody>
+              <tr class="out"><td>A</td><td>✓</td><td>✗</td></tr>
+              <tr class="ok"><td>B</td><td>✓</td><td>✓</td></tr>
+              <tr class="out"><td>C</td><td>✗</td><td>✗</td></tr>
+              <tr class="out"><td>D</td><td>✗</td><td>✓</td></tr>
+              <tr class="out"><td>E</td><td>✓</td><td>✗</td></tr>
+            </tbody>
+          </table>
+          <p class="note">подходит, где все ✓ → B</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="frame c-key">
+      <div class="frame-top"><span class="badge">3</span>Развилка</div>
+      <div class="frame-body">
+        <div class="pip"><i>П</i><p>Сколько существ с пятнами и двумя глазами? С чего начнём?</p></div>
+        <div class="opts">
+          <div class="opt trap">Посчитаю всех пятнистых<small>Виджет подсвечивает троих, но у одного из них не два глаза. Пятна есть, а глаза? Это ловушка «один признак».</small></div>
+          <div class="opt right">Закрою всех без пятен, потом тех, у кого не два глаза<small>Остаются двое. Дальше вопрос «Почему так?» с выбором из двух объяснений.</small></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="frame c-solo">
+      <div class="frame-top"><span class="badge">4</span>Сам</div>
+      <div class="frame-body">
+        <p class="small">Четыре задачи пула лесенкой: один признак → два признака со словом «нет» → «сколько таких?» → «кто лишний?».</p>
+        <p class="small">Неверные варианты отвечают текстом ловушки: «Рога есть. А шапка?» (проверен один признак), «Прочитай ещё раз, что сказано про шапку» («нет» прочитано как «да»), «Цвет в вопросе назван?» (выбор по самому яркому).</p>
+        <p class="small muted">Лесенка после ошибок: «Посмотри на свою карточку ещё раз: всё сходится?» → «Сколько признаков в вопросе? Ты проверил каждый?» → «Возьми только две карточки и проверь их». Решения Пип не показывает.</p>
+      </div>
+    </div>
+
+    <div class="frame c-solo">
+      <div class="frame-top"><span class="badge">5</span>Узнай</div>
+      <div class="frame-body">
+        <div class="pip"><i>П</i><p>Какую задачу решаем сегодняшним приёмом? Решать не надо.</p></div>
+        <div class="thumbs">
+          <div class="thumb">Сколько яблок на дереве?</div>
+          <div class="thumb right">Какая корзина: три яблока и ни одной груши?</div>
+          <div class="thumb">Кто тяжелее: кот или заяц?</div>
+        </div>
+        <p class="small muted">После ответа признаки класса: несколько условий сразу; есть «нет»; спрашивают «какой», «сколько таких», «кто лишний», «кто из группы».</p>
+      </div>
+    </div>
+
+    <div class="frame c-box">
+      <div class="frame-top"><span class="badge">6</span>Шкатулка</div>
+      <div class="frame-body">
+        <div class="pip"><i>П</i><p>Снова Бипы. Что есть у всех Бипов и нет ни у кого из не-Бипов? Почему твой — Бип?</p></div>
+        <div class="opts">
+          <div class="opt">Он зелёный, как Бип</div>
+          <div class="opt right">У него полоски и два глаза, как у всех Бипов</div>
+          <div class="opt">У него полоски, значит, он Бип</div>
+        </div>
+        <p class="small muted">Карточка «Проверяй каждый признак» уходит в шкатулку: таблица-рисунок, когда пригодится, пример.</p>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<section id="parents" aria-labelledby="h-parents">
+  <h2 id="h-parents">Что дать родителю</h2>
+  <p class="sec-sub">Модуль 1 класса написан для ребёнка, который любит головоломки, и для взрослого, который решает рядом. Взрослому нужна не лекция о теме, а сценарий на две минуты чтения.</p>
+
+  <h3>Что говорят исследования</h3>
+  <ul class="bul">
+    <li><b>Тревога передаётся через помощь.</b> Дети 1–2 классов, чьи родители боятся математики, за год усвоили меньше и сами стали тревожнее, но только если родители часто помогали с домашней работой (Maloney и др., 2015). Авторы предлагают готовить родителей к помощи.</li>
+    <li><b>Короткие совместные задачи помогают, но данные спорные.</b> Математические истории с вопросами, которые родитель читал с первоклассником в приложении, подняли результаты за год, сильнее всего у детей тревожных родителей (Berkowitz и др., Science, 2015, 587 детей). Повторный анализ данных (Frank, 2016) сильных доказательств эффекта не нашёл.</li>
+    <li><b>Важно, как помогать, а не сколько.</b> Обзор Pomerantz и др. (2007) вынес это в подзаголовок: «больше — не всегда лучше».</li>
+    <li><b>Спрашивать, а не рассказывать.</b> NRICH: «Не нужно быть экспертом, чтобы говорить с ребёнком о математике». Их вопросы для совместной игры: «Замечаешь что-нибудь интересное? Можем предсказать, что будет дальше? Какие ходы хорошие? Есть закономерность?» DREME (Стэнфорд) советует смотреть на процесс решения, а не на «верно или неверно», и хвалить конкретно.</li>
+  </ul>
+
+  <h3>Три вещи для взрослого</h3>
+  <div class="two">
+    <div><p><b>Карточка урока.</b> Одна на урок, читается за две минуты. Пример ниже.</p></div>
+    <div><p><b>Памятка «Как помогать с нестандартной задачей».</b> Одна на курс: путь решения с фразами для взрослого, чего не делать, что делать, если ребёнок застрял, как хвалить.</p></div>
+    <div><p><b>Игра без экрана.</b> Одна на тему, на пять минут, с вещами, которые есть дома.</p></div>
+    <div><p><b>Книги.</b> В модуле уже есть список книг для взрослого и ребёнка, среди них дневник домашнего кружка Звонкина «Малыши и математика».</p></div>
+  </div>
+
+  <article class="pcard" aria-label="Пример карточки урока для взрослого">
+    <div class="pcard-top">
+      <span class="eyebrow">Для взрослого · 1 класс · урок 15 минут</span>
+      <h3>«Find it by its signs»: найди по признакам</h3>
+    </div>
+    <div class="pcard-grid">
+      <div>
+        <h4>Что сегодня узнал ребёнок</h4>
+        <p>Чтобы найти нужную карточку, проверяем каждый признак у каждой карточки по очереди. «Нет шапки» проверяем так же внимательно, как «есть рога».</p>
+      </div>
+      <div>
+        <h4>Как это нарисовать</h4>
+        <div class="mini"><table><thead><tr><th></th><th>признак 1</th><th>признак 2</th></tr></thead><tbody><tr><td>A</td><td>✓</td><td>✗</td></tr><tr><td>B</td><td>✓</td><td>✓</td></tr><tr><td>C</td><td>✗</td><td>✓</td></tr></tbody></table></div>
+        <p>Сначала скажите описание списком: «рога — да, шапка — нет». Буквы карточек столбиком, признаки сверху, в клетках ✓ и ✗. Подходит строка, где все ✓. Можно проще: закрывать пальцем карточки без первого признака, потом без второго.</p>
+      </div>
+      <div>
+        <h4>Как узнать такую задачу</h4>
+        <ul><li>в вопросе сразу несколько признаков;</li><li>среди них есть «нет» или «без»;</li><li>спрашивают «какой», «сколько таких», «кто лишний», «кто из группы».</li></ul>
+      </div>
+      <div>
+        <h4>Вопросы вместо ответа</h4>
+        <ul><li>Какие признаки названы?</li><li>Давай проверим первый у всех. Кого закрыли?</li><li>Теперь второй. Кто остался?</li><li>Подходит ли он ко всем признакам?</li></ul>
+      </div>
+      <div>
+        <h4>Частые ошибки и что сказать</h4>
+        <ul><li>Проверил один признак: «Рога есть. А шапка?»</li><li>Прочитал «без шапки» как «в шапке»: «Прочитай ещё раз, что сказано про шапку».</li><li>Выбрал самую яркую: «Цвет в задаче назван?»</li><li>Пропустил карточку: «Покажи пальцем каждую».</li></ul>
+      </div>
+      <div>
+        <h4>Не надо</h4>
+        <ul><li>показывать на правильную карточку;</li><li>торопить и решать ручкой за ребёнка;</li><li>говорить «это же просто».</li></ul>
+        <h4>Игра на 5 минут</h4>
+        <p>«Угадай, кого я задумал»: пять-шесть игрушек, ребёнок спрашивает только «да или нет» про признаки и убирает лишние. Потом меняетесь ролями.</p>
+        <h4>Как похвалить</h4>
+        <p>«Ты проверил каждый признак по очереди, так и работают сыщики».</p>
+      </div>
+    </div>
+  </article>
+
+  <h3>Памятка: как помогать с нестандартной задачей</h3>
+  <ol class="memo">
+    <li><b>Пойми</b><span>«Расскажи своими словами, о чём задача. Что надо найти?»</span></li>
+    <li><b>Нарисуй</b><span>«Нарисуй так, чтобы было видно главное. Красиво не нужно: точки, стрелки, таблица».</span></li>
+    <li><b>Узнай</b><span>«На какую задачу похоже? Какой приём из шкатулки подойдёт?»</span></li>
+    <li><b>Попробуй</b><span>«Начни с одной карточки, с маленького числа или с конца. Можно разыграть игрушками».</span></li>
+    <li><b>Проверь</b><span>«Подставь ответ в задачу. Всё сходится?»</span></li>
+    <li><b>Расскажи</b><span>«Расскажи мне, как ты решал. Что помогло?»</span></li>
+  </ol>
+  <div class="two">
+    <div>
+      <h3>Не делать</h3>
+      <ul><li>называть ответ или показывать на него;</li><li>объяснять «как решают в школе»;</li><li>держать ручку за ребёнка и торопить;</li><li>говорить «это же просто», сравнивать с другими детьми.</li></ul>
+    </div>
+    <div>
+      <h3>Если застрял</h3>
+      <ul><li>сделать перерыв;</li><li>взять задачу проще: две карточки вместо пяти;</li><li>разыграть с предметами;</li><li>спросить «Подсказать немножко?» и дать один вопрос.</li></ul>
+    </div>
+  </div>
+
+  <h3>Игры дома: идеи для конвейера</h3>
+  <p class="small muted">Это мои предложения, не из исследований. Конвейер мог бы писать по одной игре на тему вместе с уроком.</p>
+  <ul class="bul">
+    <li><b>Which is heavier.</b> Весы из вешалки и двух пакетов: найти самый тяжёлый из трёх предметов за два взвешивания.</li>
+    <li><b>Posts and gaps.</b> «Забор» из карандашей: сколько промежутков между пятью столбиками? А если забор замкнуть в круг?</li>
+    <li><b>Sure to get.</b> Носки в непрозрачном мешке: сколько достать, чтобы точно попалась пара?</li>
+    <li><b>Who has what.</b> Три чашки и три игрушки под ними, две подсказки: «под синей не мяч», «мяч не под красной».</li>
+  </ul>
+
+  <h3>Где это живёт</h3>
+  <ul class="bul">
+    <li>На последнем экране урока маленькая кнопка «Для взрослого», та же карточка на странице модуля. PIN не нужен: в карточке нет данных ребёнка и ответов задач.</li>
+    <li>Текст карточки — часть урока в модуле. Его пишет конвейер вместе с уроком, а проверка утечек следит, чтобы в нём не оказалось ключей задач урока.</li>
+    <li>Во взрослом режиме, за PIN, взрослый может спросить тьютора: «Как объяснить это ребёнку?». Там тьютор может показать и решение. Это дополнение, а не замена карточки.</li>
+  </ul>
+</section>
+
+<section id="widgets" aria-labelledby="h-widgets">
+  <h2 id="h-widgets">Виджеты в уроке</h2>
+  <p class="sec-sub">Репозиторий <a href="https://github.com/altnovatrail/widgets">altnovatrail/widgets</a> хранит официальные виджеты модулей: общую оболочку, виды виджетов и шаблон для сторонних авторов. Вид выбирается по тому, что ребёнок видит и двигает, а не по навыку, поэтому один вид служит нескольким темам. Готов первый вид, клетчатое поле <code>cells</code>: сгибы, раскраска, фигуры, пути, ходы фигур. Весы работают в прототипе <a href="https://claude.ai/artifact/TvD5anK2K9XLUYhnC26o25">«Весы Пипа»</a>. Остальные виды строятся в том порядке, в каком их попросят уроки.</p>
+
+  <h3>Что виджет умеет в уроке</h3>
+  <ul class="bul">
+    <li><b>Ведёт разбор по шагам.</b> Текст шага имеет роль: что заметить, что попробовать, вывод, почему этот инструмент, ловушка. У шага может быть развилка: вопрос и варианты, среди которых бывают ходы на виджете, и отзыв автора на каждый.</li>
+    <li><b>Считает от того места, где сейчас ребёнок.</b> Сколько ходов до цели, достижима ли она ещё, к чему ведёт каждый ход, лучший путь. Лист такого не покажет: тупик виден сразу.</li>
+    <li><b>Даёт ИИ показывать.</b> Тьютор может подсветить часть, повернуть камеру, открыть шаг разбора. В режиме ребёнка он не делает ходов и не решает за ребёнка.</li>
+    <li><b>Не судит и не запоминает.</b> Верно ли решение, решает проверка модуля. Интерактивный сегмент не даёт свидетельства модели ученика, а выборы ребёнка остаются на устройстве.</li>
+  </ul>
+
+  <h3>Роль виджета на каждом этапе</h3>
+  <div class="tbl">
+    <table>
+      <thead><tr><th>Этап</th><th>Что делает виджет</th></tr></thead>
+      <tbody>
+        <tr><td><b>Загадка</b></td><td>Свободная игра на сцене с целью. Ход в тупик или ходы по кругу дают повод спросить «Подсказать немножко?».</td></tr>
+        <tr><td><b>Ключ</b></td><td>Ходы автора по очереди, подсветки частей, в конце вид «как в тетради».</td></tr>
+        <tr><td><b>Развилка</b></td><td>Варианты-ходы и их последствия: ближе к цели, так же далеко или в тупик.</td></tr>
+        <tr><td><b>Сам</b></td><td>Пока задачи на листе с пятью вариантами. Задача прямо на виджете придёт, когда формат научится проверять состояние виджета.</td></tr>
+        <tr><td><b>Узнай</b></td><td>Не нужен: миниатюры задач рядом.</td></tr>
+        <tr><td><b>Шкатулка</b></td><td>Снимок рисунка класса для карточки приёма.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Виды и темы 1 класса</h3>
+  <p class="small muted">Обзор видов размечал 19 навыков старого модуля olympiad-math. Сопоставление с 30 темами 1 класса ниже — моё предложение; знак «?» стоит там, где вид под вопросом.</p>
+  <div class="tbl">
+    <table>
+      <thead><tr><th>Вид</th><th>Что делает ребёнок</th><th>Статус</th><th>Темы 1 класса</th></tr></thead>
+      <tbody>
+        <tr><td><b>Клетчатое поле</b> <code>cells</code></td><td>красит, режет, складывает лист, ведёт путь</td><td><span class="st built">построен</span></td><td>Mirrors, folds and turns · Mazes, paths and commands · Which piece fits · Cut into parts · Left, right, above, below</td></tr>
+        <tr><td><b>Весы</b> <code>balance</code></td><td>кладёт предметы на чаши, гири</td><td><span class="st proto">прототип</span></td><td>Which is heavier · Shapes stand for numbers ?</td></tr>
+        <tr><td><b>Логическая таблица</b> <code>logic</code></td><td>ставит ✓ и ✗ в таблице признаков, места в ряду</td><td><span class="st plan">в плане</span></td><td>Find it by its signs · Who has what · Rows and columns ? · Secret codes ?</td></tr>
+        <tr><td><b>Прямая и отрезки</b> <code>line</code></td><td>столбы и промежутки, прыжки, порядок по росту</td><td><span class="st plan">в плане</span></td><td>Posts and gaps · Who is first, who is taller · What comes next · Taking turns · Legs, ears and wheels ?</td></tr>
+        <tr><td><b>Циферблат и цикл</b> <code>cycle</code></td><td>двигает стрелки, крутит колесо дней</td><td><span class="st plan">в плане</span></td><td>Clock times · Days of the week</td></tr>
+        <tr><td><b>Ящики</b> <code>boxes</code></td><td>раскладывает предметы; мешок отдаёт самый невезучий</td><td><span class="st plan">в плане</span></td><td>Sure to get</td></tr>
+        <tr><td><b>Дерево перебора</b> <code>tree</code></td><td>выбирает по шагам, одинаковые листья склеиваются</td><td><span class="st plan">в плане</span></td><td>How many ways · Paying with coins ?</td></tr>
+        <tr><td><b>Точки и линии</b> <code>dots</code></td><td>ищет фигуры на чертеже, двигает спички</td><td><span class="st plan">в плане</span></td><td>How many triangles or squares · Matchstick shapes</td></tr>
+        <tr><td><b>Кубы и развёртки</b> <code>solids</code></td><td>сворачивает развёртку, катит кубик, смотрит с разных сторон</td><td><span class="st plan">в плане</span></td><td>Cubes and dice · Seen from above, from behind</td></tr>
+        <tr><td><b>Выражение</b> <code>expr</code></td><td>машина операций и её обратный ход</td><td><span class="st plan">в плане</span></td><td>Follow the rule · Pyramids, magic figures, targets ?</td></tr>
+        <tr><td><b>Полоски</b> <code>bars</code></td><td>сравнивает полоски одной длины</td><td><span class="st plan">в плане</span></td><td>More, fewer, the same ?</td></tr>
+        <tr><td><b>Круги Эйлера</b> <code>venn</code></td><td>раскладывает по кругам</td><td><span class="st plan">в плане</span></td><td>группы «Бипы и не Бипы» в Find it by its signs ?</td></tr>
+        <tr><td><b>Ходы и состояния</b> <code>moves</code></td><td>переливания, игры против соперника</td><td><span class="st plan">в плане</span></td><td>в 1 классе тем нет, нужен со 2 класса</td></tr>
+        <tr><td><b>Лист</b></td><td>рукописный лист, как сейчас</td><td><span class="st built">есть</span></td><td>Counting in a picture · Dominoes and dots ?</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="decide" aria-labelledby="h-decide">
+  <h2 id="h-decide">Решено до макета</h2>
+  <p class="sec-sub">Восемь вопросов ко второму этапу: у каждого короткое объяснение и варианты. 3 декабря автор выбрал рекомендованный вариант в каждом.</p>
+  <div class="qs">
+    <div class="q">
+      <h3>1. На какой теме делать макет</h3>
+      <p>Макет покажет все шесть этапов на одной теме. Темы отличаются тем, готов ли их виджет.</p>
+      <div class="chips"><span>Find it by its signs: виджет «логическая таблица» рисуем в макете</span><span>Which is heavier: есть прототип весов</span><span>Mirrors, folds and turns: вид <code>cells</code> построен</span></div>
+      <p class="rec"><b>Решено:</b> Find it by its signs — её урок стоит на главной, идея простая, и на ней хорошо видно «Узнай».</p>
+    </div>
+    <div class="q">
+      <h3>2. Сколько длится урок 1 класса</h3>
+      <p>Первокласснику хватает 10–15 минут сосредоточенной работы.</p>
+      <div class="chips"><span>10 минут</span><span>15 минут</span><span>20 минут</span></div>
+      <p class="rec"><b>Решено:</b> 15 минут и шесть этапов; «А если…?» только тем, кто быстро справился.</p>
+    </div>
+    <div class="q">
+      <h3>3. Кто рядом с ребёнком</h3>
+      <p>От этого зависят «Расскажи» и тон подсказок. Голос ребёнка в ИИ закрыт, поэтому рассказать решение вслух можно только человеку.</p>
+      <div class="chips"><span>ребёнок один, с озвучкой</span><span>ребёнок и взрослый рядом</span></div>
+      <p class="rec"><b>Решено:</b> рассчитывать на взрослого рядом, как сказано в описании модуля, но так, чтобы урок проходился и одному: «Расскажи» тогда выбором объяснения.</p>
+    </div>
+    <div class="q">
+      <h3>4. Даёт ли «Узнай» свидетельство в модель ученика</h3>
+      <p>Если даёт, узнавание класса станет измеряемым умением. Если нет, это просто тренировка внутри урока.</p>
+      <div class="chips"><span>нет, тренировка</span><span>да, отдельное умение</span></div>
+      <p class="rec"><b>Решено:</b> нет, пока урок не проверен на ребёнке и не видно, что узнавание надо мерить. Класс задачи берётся из поля <code>class</code>.</p>
+    </div>
+    <div class="q">
+      <h3>5. Где живёт шкатулка приёмов</h3>
+      <p>Ребёнок собирает карточки приёмов из каталога модуля. Им нужно место, где их видно и можно перечитать.</p>
+      <div class="chips"><span>кнопка «Приёмы» с поповером на карточке модуля</span><span>в когнитивной карте</span><span>только в конце урока</span></div>
+      <p class="rec"><b>Решено:</b> маленькая кнопка с поповером на карточке модуля, без постоянной панели.</p>
+    </div>
+    <div class="q">
+      <h3>6. Откуда карточка для взрослого</h3>
+      <p>Её можно хранить в уроке, писать одну на модуль или получать от ИИ во взрослом режиме.</p>
+      <div class="chips"><span>поле урока, пишет конвейер</span><span>общий текст модуля</span><span>ответ ИИ по запросу</span></div>
+      <p class="rec"><b>Решено:</b> поле урока плюс одна памятка на модуль; ответ ИИ во взрослом режиме как дополнение.</p>
+    </div>
+    <div class="q">
+      <h3>7. Где решаются задачи «Сам»</h3>
+      <p>Формат пока проверяет ответ по выбору варианта на листе, а не по состоянию виджета.</p>
+      <div class="chips"><span>на листе с пятью вариантами, как сейчас</span><span>на виджете</span></div>
+      <p class="rec"><b>Решено:</b> на листе; виджет работает в загадке, ключе и развилке, пока формат не умеет проверять его состояние.</p>
+    </div>
+    <div class="q">
+      <h3>8. Ведёт ли урок Пип</h3>
+      <p>Персонаж для детей уже решён: Пип. Вопрос в том, нужен ли уроку маленький сюжет.</p>
+      <div class="chips"><span>Пип ведёт, одна реплика на экран</span><span>без персонажа</span></div>
+      <p class="rec"><b>Решено:</b> Пип в 1 классе с маленьким сюжетом, как «Бипы» в примере.</p>
+    </div>
+  </div>
+</section>
+
+<section id="sources" aria-labelledby="h-sources">
+  <h2 id="h-sources">Источники</h2>
+  <div class="srcs">
+    <div>
+      <h3>Руководства и обзоры</h3>
+      <ul>
+        <li><a href="https://ies.ed.gov/ncee/wwc/practiceguide/16">IES / WWC, 2012. Improving Mathematical Problem Solving in Grades 4 Through 8</a></li>
+        <li><a href="https://ies.ed.gov/ncee/WWC/Docs/PracticeGuide/WWC-PraxGuide-Elementary-Math-Summary-508c.pdf">IES / WWC, 2021. Assisting Students Struggling with Mathematics: Intervention in the Elementary Grades, сводка</a></li>
+        <li><a href="https://educationendowmentfoundation.org.uk/education-evidence/guidance-reports/metacognition">EEF. Metacognition and Self-Regulated Learning</a></li>
+        <li><a href="https://serc.carleton.edu/resources/20890.html">Schoenfeld, 1992. Learning to Think Mathematically</a></li>
+        <li><a href="https://research.ou.nl/en/publications/teaching-general-problem-solving-does-not-lead-to-mathematical-sk/">Sweller, Clark, Kirschner, 2010. Teaching general problem solving does not lead to mathematical skills or knowledge</a></li>
+        <li><a href="https://en.wikipedia.org/wiki/How_to_Solve_It">Пойа. How to Solve It</a></li>
+      </ul>
+    </div>
+    <div>
+      <h3>Исследования</h3>
+      <ul>
+        <li><a href="https://www.aft.org/node/18339">American Educator: Interleaving in Math</a> (Taylor, Rohrer, 2010)</li>
+        <li><a href="https://ies.ed.gov/use-work/awards/efficacy-study-interleaved-mathematics-practice">IES: Rohrer и др., 2020, рандомизированный опыт с перемешанной практикой</a></li>
+        <li><a href="https://www.lrdc.pitt.edu/Schunn/papers/ContrastingCasesMeta-AlfieriEtAl2013.pdf">Alfieri, Nokes-Malach, Schunn, 2013. Learning Through Case Comparisons</a></li>
+        <li><a href="https://education.asu.edu/lcl/publications/chi-m-t-h-feltovich-p-glaser-r-1981-categorization-and-representation-physics">Chi, Feltovich, Glaser, 1981. Categorization and representation of physics problems</a></li>
+        <li><a href="https://pubmed.ncbi.nlm.nih.gov/17525320">Richland, Zur, Holyoak, 2007. Cognitive supports for analogies in the mathematics classroom</a></li>
+        <li><a href="https://doi.org/10.1037/0022-0663.91.4.684">Hegarty, Kozhevnikov, 1999. Types of visual-spatial representations and mathematical problem solving</a></li>
+        <li><a href="https://doi.org/10.1007/s10649-011-9360-z">Csíkos, Szitányi, Kelemen, 2012. The effects of using drawings in developing young children's word problem solving</a></li>
+        <li><a href="https://link.springer.com/article/10.1007/s11858-017-0834-z">Rittle-Johnson, Loehr, Durkin, 2017. Promoting self-explanation to improve mathematics learning</a></li>
+        <li><a href="https://doi.org/10.1073/pnas.2422633122">Bastani и др., 2025. Generative AI without guardrails can harm learning</a> · <a href="https://knowledge.wharton.upenn.edu/article/without-guardrails-generative-ai-can-harm-education">пересказ Wharton</a></li>
+        <li><a href="https://services.google.com/fh/files/misc/learnlm_oct26.pdf">LearnLM Team, Google и Eedi, 2026. Measuring the impact of AI tutoring</a> · <a href="https://www.eedi.com/news/eedi-publishes-full-findings-from-its-most-recent-ai-tutor-trial">пресс-релиз Eedi</a></li>
+        <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12179260/">Kestin и др., 2025. AI tutoring outperforms in-class active learning</a></li>
+        <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3655123">Gunderson и др., 2013. Parent praise to 1- to 3-year-olds</a></li>
+        <li><a href="https://pubmed.ncbi.nlm.nih.gov/26253552/">Maloney и др., 2015. Intergenerational effects of parents' math anxiety</a></li>
+        <li><a href="https://pubmed.ncbi.nlm.nih.gov/26450209/">Berkowitz и др., 2015. Math at home adds up to achievement in school</a> · <a href="https://ui.adsabs.harvard.edu/abs/2016Sci...351.1161F">комментарий Frank, 2016</a></li>
+        <li><a href="https://experts.illinois.edu/en/publications/the-how-whom-and-why-of-parents-involvement-in-childrens-academic/">Pomerantz, Moorman, Litwack, 2007. The how, whom, and why of parents' involvement</a></li>
+      </ul>
+    </div>
+    <div>
+      <h3>Кружковая традиция</h3>
+      <ul>
+        <li><a href="https://old.mccme.ru/free-books/olymp/KanKov.pdf">Канель-Белов А. Я., Ковальджи А. К. Как решают нестандартные задачи. МЦНМО</a></li>
+        <li><a href="https://arxiv.org/abs/1502.01893">Ковальджи А. К., Канель-Белов А. Я. Занятия по математике — листки и диалог, 2015</a></li>
+        <li><a href="https://arxiv.org/abs/2110.03621">Неретин Ю. А. Николай Константинов и Константиновская система, 2021</a></li>
+        <li><a href="https://biblio.mccme.ru/sites/default/files/bookfiles/vvedenie_0.pdf">Введение к русскому изданию книги А. Бураго о математическом кружке (mathcirclediaries.com)</a></li>
+        <li><a href="https://bookstore.ams.org/MCL/5">Звонкин А. К. Math from Three to Seven («Малыши и математика»)</a></li>
+      </ul>
+    </div>
+    <div>
+      <h3>Практика</h3>
+      <ul>
+        <li><a href="https://nrich.maths.org/10865">NRICH. Developing Excellence in Problem Solving with Young Learners</a></li>
+        <li><a href="https://nrich.maths.org/13242">NRICH. What's the problem with problem solving?</a></li>
+        <li><a href="https://nrich.maths.org/solving-together-guidance-parents">NRICH. Solving Together: guidance for parents</a></li>
+        <li><a href="https://blog.desmos.com/articles/desmos-guide-to-building-great-digital-math-2021/">Desmos. Guide to Building Great (Digital) Math Activities, 2021</a></li>
+        <li><a href="https://beastacademy.com/faq">Beast Academy FAQ</a> · <a href="https://beastacademy.com/about">About</a></li>
+        <li><a href="https://dreme.stanford.edu/news/expand-childrens-math-thinking-through-comments-questions-and-conversations/">DREME, Stanford. Expand children's math thinking through comments, questions, and conversations</a></li>
+      </ul>
+    </div>
+    <div>
+      <h3>NovaTrail</h3>
+      <ul>
+        <li><a href="https://claude.ai/artifact/2r9T3RFPB5cyf3ZnfwwJWK">«Как строить урок», исследование 1 декабря</a></li>
+        <li><a href="https://claude.ai/artifact/KbPMYGEs8Y9WvEuka2YJju">Обзор видов виджетов</a> · <a href="https://claude.ai/artifact/TvD5anK2K9XLUYhnC26o25">прототип «Весы Пипа»</a></li>
+        <li><a href="https://github.com/altnovatrail/widgets">altnovatrail/widgets</a>: README и <code>docs/architecture.md</code>, раздел об интерактивном сегменте урока</li>
+        <li>Модуль <code>olympiad-tasks-1</code>: каталоги приёмов и шагов решения, список книг; идея темы <code>sources/olympiad-tasks-1/topics/attributes.md</code> в ветке e32 репозитория modules</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Проверено по первоисточникам: руководства IES 2012 и 2021, книга Канель-Белова и Ковальджи, статья Ковальджи и Канель-Белова 2015, статья Неретина о Константинове, введение книги Бураго, отчёт Google и Eedi 2026, статья Kestin и др., страницы NRICH, Desmos и Beast Academy, файлы модуля <code>olympiad-tasks-1</code> и spec.</p>
+    <p>По аннотациям и пересказам: Bastani и др. (страница PNAS не открылась), Taylor и Rohrer 2010 (цифры из American Educator), Rohrer и др. 2020 (сводка IES), Csíkos и др., Hegarty и Kozhevnikov, Alfieri и др., Gunderson и др., Maloney и др., Berkowitz и др., Pomerantz и др. Почти все исследования сделаны на детях старше первоклассника; перенос на 1 класс — наш вывод, и проверит его урок с ребёнком.</p>
+  </div>
+</footer>
+</body>
+</html>
