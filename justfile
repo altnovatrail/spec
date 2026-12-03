@@ -246,6 +246,20 @@ export-check: _tools
 export-check-test: _tools
     node --test 'tools/export/test/*.test.mjs'
 
+# Reads spec's own widget-protocol/, the widget protocol, by the layout of its text: VERSION,
+# MAJOR.MINOR from 1.0; each schema against the conventions of the format's schemas under the
+# prefix of the part, with no x-open; each example against its schema, an example of a message by
+# the definition its name names, every message with one example taken and one refused; each case
+# of the conformance tests against its schema and its side, the document it opens and the requests
+# its answers answer; and each document, which runs one script and loads nothing.
+# Check the widget protocol in widget-protocol/: schemas, examples and conformance cases.
+widget-protocol-check: _tools
+    node tools/widget-protocol/main.mjs
+
+# Run widget-protocol-check's own tests, on trial copies of spec's widget-protocol/.
+widget-protocol-check-test: _tools
+    node --test 'tools/widget-protocol/test/*.test.mjs'
+
 # The types of the module format, generated from its schemas by tools/types: the packages formatv0
 # and formatv0/open under types/, and admissionv0 of the admission table, generated from
 # admission/schemas, which spec's Go module ships at the tag of every release, each with its
@@ -593,7 +607,8 @@ licenses-check-test:
 # (admission-line.mjs); and another version, another shape of the schema of its file or other IDs
 # of its rules under the same version of the deployment configuration (deployment-line.mjs), the
 # legal texts (legal-line.mjs), the table of the age of digital consent (consent-age-line.mjs) and
-# the format of the export (export-line.mjs). These four read their part's text by the packages of
+# the format of the export (export-line.mjs); and another version, or another shape of a schema
+# under the same version, of the widget protocol (widget-protocol-line.mjs). The four before it read their part's text by the packages of
 # tools/, so in spec the recipe installs them first.
 # Anywhere else — another repository, a working copy in .repos/ among them — the line is
 # RELEASE_LINE as the workflow named second sets it at that commit, a path from the repository's
@@ -653,7 +668,8 @@ release-version commit="HEAD" workflow="":
             | node {{quote(justfile_directory() / "tools/release/deployment-line.mjs")}} "$commit" \
             | node {{quote(justfile_directory() / "tools/release/legal-line.mjs")}} "$commit" \
             | node {{quote(justfile_directory() / "tools/release/consent-age-line.mjs")}} "$commit" \
-            | node {{quote(justfile_directory() / "tools/release/export-line.mjs")}} "$commit"
+            | node {{quote(justfile_directory() / "tools/release/export-line.mjs")}} "$commit" \
+            | node {{quote(justfile_directory() / "tools/release/widget-protocol-line.mjs")}} "$commit"
     else
         tags | node {{quote(justfile_directory() / "tools/release/version.mjs")}}
     fi
@@ -661,8 +677,9 @@ release-version commit="HEAD" workflow="":
 # spec's own: another repository's release builds its own files, by its own recipe. The folder is a
 # new one, and a relative path is from spec's root. Each normative part with a version of its own
 # goes in as <part>-<version>.tar.gz once the line release.yml sets at the commit reaches the part's
-# FIRST_…_LINE (tools/release/files.mjs; FIRST_FILES_LINE for format/): format/, admission/, and
-# deployment/, legal/, consent-age/ and export/, whose versions are integers. Each is git archive of
+# FIRST_…_LINE (tools/release/files.mjs; FIRST_FILES_LINE for format/): format/, admission/ and
+# widget-protocol/, whose versions are MAJOR.MINOR, and deployment/, legal/, consent-age/ and
+# export/, whose versions are integers. Each is git archive of
 # the commit, a folder of that name holding LICENSE and the part as the commit has them, every file
 # and nothing else, which the recipe checks against git ls-tree. From FIRST_NPM_LINE on, the npm
 # package @altnovatrail/spec goes in too, altnovatrail-spec-<X.Y.Z>.tgz, of the release's tag, the
@@ -699,6 +716,8 @@ release-files commit dir tag="":
             if git cat-file -e "${commit}:consent-age/VERSION" 2>/dev/null; then git show "${commit}:consent-age/VERSION"; fi
             echo --
             if git cat-file -e "${commit}:export/VERSION" 2>/dev/null; then git show "${commit}:export/VERSION"; fi
+            echo --
+            if git cat-file -e "${commit}:widget-protocol/VERSION" 2>/dev/null; then git show "${commit}:widget-protocol/VERSION"; fi
         } | node tools/release/files.mjs "$line" "$tag"
     )
     mkdir -p "$dir"

@@ -47,6 +47,11 @@ var consentAgeFiles embed.FS
 //go:embed all:export
 var exportFiles embed.FS
 
+// The files of widget-protocol/, with the prefix all: as format/'s.
+//
+//go:embed all:widget-protocol
+var widgetProtocolFiles embed.FS
+
 // Format is the module format as the release has it: format/ at its tag, laid out as
 // format/README.md says. Its root is format/, so that VERSION is "VERSION" and a schema is
 // "schemas/task.schema.json".
@@ -76,6 +81,12 @@ var ConsentAge fs.FS = &part{&consentAgeFiles, "consent-age"}
 // export/README.md says, by which api writes its part of an export. Its root is export/, so that
 // the schema of a profile's file is "schemas/profile.schema.json".
 var Export fs.FS = &part{&exportFiles, "export"}
+
+// WidgetProtocol is the widget protocol as the release has it: widget-protocol/ at its tag, laid out
+// as widget-protocol/README.md says, by which a module's build reads a bundle's file and the list of
+// withdrawn bundles of a release of widgets. Its root is widget-protocol/, so that the schema of the
+// list is "schemas/withdrawn-bundles.schema.json".
+var WidgetProtocol fs.FS = &part{&widgetProtocolFiles, "widget-protocol"}
 
 // part is a folder of an embed.FS seen as its root, as fs.Sub gives it: the same paths, the same
 // errors and the same methods — those of fs.ReadDirFS, fs.ReadFileFS, fs.GlobFS, fs.SubFS and

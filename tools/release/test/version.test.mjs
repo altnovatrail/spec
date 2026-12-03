@@ -200,8 +200,8 @@ test("in spec, a commit is numbered in the line its own release.yml sets, whatev
     // spec as far as the recipe goes: its justfile and the release tools, beside a release.yml,
     // the format's version, which the line of a v1 spec holds to, and the admission table's, which
     // every commit of spec has from the line 0.8 on, the deployment configuration's, from the line
-    // 0.11 on, the legal texts', from the line 0.13 on, and the table of the age of digital
-    // consent's, from the line 0.14 on.
+    // 0.11 on, the legal texts', from the line 0.13 on, the table of the age of digital consent's,
+    // from the line 0.14 on, the format of the export's and the widget protocol's.
     copySpecTools(dir, git);
     writeFile(dir, git, "format/VERSION", "1.0\n");
     writeFile(dir, git, "admission/VERSION", "0.4\n");
@@ -209,6 +209,7 @@ test("in spec, a commit is numbered in the line its own release.yml sets, whatev
     writeFile(dir, git, "legal/VERSION", "1\n");
     writeFile(dir, git, "consent-age/VERSION", "1\n");
     writeFile(dir, git, "export/VERSION", "1\n");
+    writeFile(dir, git, "widget-protocol/VERSION", "1.0\n");
     releaseLine(dir, git, "1.4");
     git("commit", "--quiet", "-m", "first");
     git("tag", "v1.4.0");

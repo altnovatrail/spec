@@ -1,7 +1,7 @@
 // part-line: a new version of a normative part with a version of its own starts a new line of
 // spec's releases, as a new version of the module format does: the admission table, the deployment
-// configuration, the legal texts, the table of the age of digital consent and the format of the
-// export hold their releases to it by this one rule, each by its script <part>-line.mjs.
+// configuration, the legal texts, the table of the age of digital consent, the format of the export
+// and the widget protocol hold their releases to it by this one rule, each by its script <part>-line.mjs.
 // release-version passes its lines through each part's script, with the commit, and the script
 // prints the same lines, or refuses.
 //
