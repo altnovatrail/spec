@@ -821,7 +821,7 @@ test("the cognitive map as app draws it: a skill not assessed counted nowhere, t
     const cell = un.frame.querySelector(".cm-cell[aria-label^='Sketching from life']");
     assert.equal(cell.getAttribute("aria-label"), "Sketching from life — Not assessed");
     assert.equal(cell.closest(".cm-area").getAttribute("aria-label"), "Creativity", "a new skill of Drawing, in Creativity");
-    assert.match(cell.querySelector(".cm-sq").getAttribute("style"), /background: #FFFFFF; color: #636366; border: 1px solid #C7C7CC/, "white, framed as skill-map frames it");
+    assert.match(cell.querySelector(".cm-sq").getAttribute("style"), /background: #FFFFFF; color: #636366; border: 1px solid #8E8E93/, "white, framed as skill-map frames it, 3:1 on the card");
     assert.equal(un.frame.querySelectorAll(".cm-cell").length, 67);
     assert.deepEqual({ sum: flat(un.frame.querySelector(".cm-sum")), heads: [...un.frame.querySelectorAll(".cm-area-head")].map(flat), bars: [...un.frame.querySelectorAll(".cm-bar")].map((b) => b.innerHTML) }, before, "counted in no heading, no bar and no line");
     un.app.vals("CognitiveMap").areas[5].cells.find((c) => c.name === "Sketching from life").pick();
@@ -832,6 +832,8 @@ test("the cognitive map as app draws it: a skill not assessed counted nowhere, t
     un.doc.defaultView.close();
     const leg = await drawState("cog-not-assessed-legend", device);
     const rows = [...leg.frame.querySelectorAll(".cm-legend .cm-leg-row")].map(flat);
+    const legU = [...leg.frame.querySelectorAll(".cm-legend .cm-leg-row")].find((r) => flat(r) === "Not assessed");
+    assert.match(legU.querySelector(".cm-leg-sq").getAttribute("style"), /border: 1px solid #8E8E93/, "the legend's cell framed alike");
     assert.deepEqual(rows.slice(0, 7), ["Mastered", "Time to review", "In progress", "Ready to start", "Locked", "Feedback by criteria", "Not assessed"], "the states, then the marks, as app's legend");
     leg.doc.defaultView.close();
     const plain = await drawState("cog-legend", device);
@@ -983,8 +985,8 @@ test("the cognitive map's Progress: the week bar, the chart and the week's map f
     assert.match(flat(q(".cm-chart-key")), /All Numbers and counting Other areas/);
     tap(() => map().h.prev());
     assert.equal(q(".cm-range").value, "11");
-    assert.match(flat(q(".cm-weekbar")), /\+0 this week/);
-    assert.match(flat(q(".cm-weekbar")), /No new skills/);
+    assert.match(flat(q(".cm-weekbar")), /Nothing new this week/, "a week with nothing mastered says so");
+    assert.doesNotMatch(flat(q(".cm-weekbar")), /\+0|No new skills/);
     tap(() => map().h.onWeek({ target: { value: "1" } }));
     assert.equal(q(".cm-back").getAttribute("aria-disabled"), "true", "the first week has no week back");
     tap(() => map().h.prev());
@@ -1103,6 +1105,185 @@ test("the cognitive map's Progress: the week bar, the chart and the week's map f
     const tabs = mapLoading.app.vals("CognitiveMap").tabs;
     assert.equal(tabs[1].off, true, "while the map is read, Progress takes no tap");
     assert.equal(tabs[1].go, undefined);
+  }
+});
+
+test("the cognitive map's Progress: a week with nothing new, the history not read, Play to the last week and its pauses, and the frame of a skill not assessed in the week's map", async () => {
+  const flat = (el) => el.textContent.replace(/\s+/g, " ").trim();
+  const closed = async (w) => (w.doc.defaultView.close(), new Promise((resolve) => setImmediate(resolve)));
+  for (const device of ["ipad", "phone", "desktop"]) {
+    // Week 11: nothing mastered — its words in place of the count and the names, in the grey chip, and no cell ringed.
+    const quiet = await drawState("cog-progress-quiet", device);
+    const qq = (sel) => quiet.frame.querySelector(sel);
+    assert.equal(qq(".cm-range").value, "11");
+    assert.equal(flat(qq(".cm-weekbar .cm-gain")), "Nothing new this week");
+    assert.equal(qq(".cm-weekbar .cm-gain").className, "cm-gain cm-gain-none");
+    assert.equal(qq(".cm-wb-names"), null, "no line of names");
+    assert.equal([...quiet.frame.querySelectorAll(".cm-row .cm-hc")].filter((c) => c.style.boxShadow !== "none").length, 0, "no cell ringed");
+    assert.equal(quiet.frame.querySelectorAll(".cm-row .cm-hc").length, 66, "the week's map stands");
+    quiet.app.vals("CognitiveMap").h.prev();
+    quiet.app.flush();
+    assert.equal(qq(".cm-weekbar .cm-gain").className, "cm-gain", "a week with something mastered: its count again");
+    assert.match(flat(qq(".cm-weekbar")), /\+1 this week.*Patterns/);
+    await closed(quiet);
+
+    // The history not read: one card in its place, the head, the goal and Next standing; Try again reads it again.
+    const failed = await drawState("cog-progress-error", device);
+    const fq = (sel) => failed.frame.querySelector(sel);
+    assert.equal(fq(".cm-tab[aria-selected=true]").textContent, "Progress");
+    assert.equal(fq(".cm-weekbar, .cm-chart, .cm-wmap, .cm-prog .cm-sk"), null, "no week bar, chart, rows or shapes");
+    assert.equal(flat(fq(".cm-prog-fail")), "No connection.Try again", "one line and Try again");
+    assert.equal(fq(".cm-prog-fail [role=alert]").textContent, "No connection.");
+    assert.equal(fq(".cm-prog-fail .cm-err").className, "cm-err", "in #D70015, as Next's failure");
+    assert.equal(flat(fq(".cm-sum")), "23 of 63 mastered · +4 this month · 5 due for review", "the head stands");
+    assert.match(flat(fq(".cm-goal")), /Logic and reasoning/, "the goal's bar stands");
+    assert.ok(device === "phone" ? fq(".cm-next-row") : fq(".cm-next"), "Next stands");
+    [...failed.frame.querySelectorAll(".cm-prog-fail button")].find((b) => b.textContent === "Try again").dispatchEvent(new failed.doc.defaultView.MouseEvent("click", { bubbles: true }));
+    failed.app.flush();
+    assert.equal(fq(".cm-prog-fail"), null);
+    assert.equal(fq(".cm-prog").getAttribute("aria-busy"), "true", "read again: its shapes");
+    failed.app.settle();
+    assert.equal(fq(".cm-prog").getAttribute("aria-busy"), "false");
+    assert.ok(fq(".cm-weekbar") && fq(".cm-chart") && fq(".cm-wmap"), "and then the history");
+    await closed(failed);
+
+    // Play: Pause while it plays, its name the same words; a row, the slider or a week tapped pauses it where it is; it stops at the last week.
+    const play = await drawState("cog-progress-playing", device);
+    const map = () => play.app.vals("CognitiveMap");
+    const pq = (sel) => play.frame.querySelector(sel);
+    const tap = (fn) => (fn(), play.app.flush());
+    assert.equal(flat(pq(".cm-play")), "Pause");
+    assert.equal(pq(".cm-play").getAttribute("aria-label"), null, "its name is its words");
+    assert.equal(pq(".cm-range").value, "5");
+    play.app.clock.next();
+    play.app.flush();
+    assert.equal(pq(".cm-range").value, "6", "a week on");
+    tap(() => map().h.rows.find((r) => r.name === "Strategy").pick());
+    assert.equal(map().h.playing, false, "a row tapped pauses it");
+    assert.equal(flat(pq(".cm-play")), "Play by week");
+    assert.equal(play.app.clock.pending.size, 0, "paused, no week waits");
+    assert.equal(pq(".cm-range").value, "6", "at the week it was at");
+    assert.equal(flat(pq(".cm-row[aria-pressed=true] .cm-row-n")), "Strategy");
+    tap(() => map().h.togglePlay());
+    tap(() => map().h.onWeek({ target: { value: "3" } }));
+    assert.equal(map().h.playing, false, "the slider pauses it");
+    assert.equal(pq(".cm-range").value, "3");
+    tap(() => map().h.togglePlay());
+    tap(() => map().h.prev());
+    assert.equal(map().h.playing, false, "a week back pauses it");
+    tap(() => map().h.togglePlay());
+    play.app.settle();
+    assert.equal(pq(".cm-range").value, "12", "it plays to the last week");
+    assert.equal(map().h.playing, false, "and stops there");
+    assert.equal(flat(pq(".cm-play")), "Play by week");
+    assert.equal(play.app.clock.pending.size, 0);
+    await closed(play);
+  }
+
+  // Under reduced motion the cells of a week change with no transition: the one transition of Progress.
+  const text = await readSource("CognitiveMap");
+  const css = /<style>([\s\S]*?)<\/style>/.exec(text)[1].replace(/\/\*[\s\S]*?\*\//g, "");
+  const moving = [...css.matchAll(/(^|\})([^{}@]+)\{[^}]*transition:(?!none)/g)].map((m) => m[2].trim());
+  assert.deepEqual(moving, [".cm-hc"]);
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\)\{[^@]*\.cm-hc\{transition:none\}\}/);
+
+  // A skill not assessed in the week's map: white in the same frame as on Skills.
+  for (const device of ["ipad", "phone"]) {
+    const un = await drawState("cog-not-assessed", device);
+    un.app.vals("CognitiveMap").tabs[1].go();
+    un.app.settle();
+    const row = [...un.frame.querySelectorAll(".cm-row")].find((r) => flat(r.querySelector(".cm-row-n")) === "Creativity");
+    const framed = [...row.querySelectorAll(".cm-hc")].filter((c) => /border: 1px solid #8E8E93/.test(c.getAttribute("style")));
+    assert.equal(framed.length, 1, "its one cell framed");
+    assert.match(framed[0].getAttribute("style"), /background: #FFFFFF/);
+    await closed(un);
+  }
+  // A module's card on Home frames it alike.
+  const main = await readSource("Main");
+  assert.match(main, /\.nt-cell\[data-state="not-assessed"\] \{ border: 1px solid #8e8e93;/);
+  assert.match(main, /\.nt-dots i\[data-state="not-assessed"\] \{ border: 1px solid rgb\(142, 142, 147\);/);
+});
+
+test("the cognitive map's Practise while a task begun on the map is open: Start a new task? first, its pop-over under it; none with no task open, nor after a switch of learner", async () => {
+  const flat = (el) => el.textContent.replace(/\s+/g, " ").trim();
+  for (const device of ["ipad", "phone", "desktop"]) {
+    const ask = await drawState("cog-skill-close", device);
+    const dialog = () => ask.frame.querySelector("[role=alertdialog]");
+    const main = () => ask.app.find("Main")[0].comp;
+    assert.equal(flat(dialog()), "Start a new task? The task you began closes, and you can’t go back to it. Start Cancel");
+    assert.equal(main().state.screen, "cog", "the map stays under it");
+    assert.equal(flat(ask.frame.querySelector(".cm-pop[role=dialog] .cm-pop-title")), "Truth and lies", "its pop-over open under it");
+    ask.app.vals("Main").askCancel();
+    ask.app.flush();
+    assert.equal(dialog(), null, "Cancel stays on the map");
+    assert.ok(ask.frame.querySelector(".cm-pop[role=dialog]"), "the pop-over still open, its Practise to go back to");
+    ask.app.vals("CognitiveMap").s.practise();
+    ask.app.flush();
+    assert.ok(dialog(), "and asks again");
+    ask.app.vals("Main").askStart();
+    ask.app.settle();
+    assert.equal(dialog(), null);
+    assert.equal(main().state.screen, "canvas", "Start closes the task and opens one of the skill's module");
+    assert.equal(main().state.goalFor, null, "toward no item of the goal");
+    assert.equal(main().state.fromCog, true, "its Back leads to the map");
+    ask.doc.defaultView.close();
+
+    // With no task begun on the map, Practise opens at once.
+    const plain = await drawState("cog", device);
+    plain.app.vals("CognitiveMap").areas[0].cells.find((c) => c.name === "Truth and lies").pick();
+    plain.app.flush();
+    plain.app.vals("CognitiveMap").s.practise();
+    plain.app.settle();
+    assert.equal(plain.frame.querySelector("[role=alertdialog]"), null, "with no task open, no question");
+    assert.equal(plain.app.find("Main")[0].comp.state.screen, "canvas");
+    plain.doc.defaultView.close();
+
+    // A switch of learner: the task begun is its profile's, and the profile chosen next has none open.
+    const sw = await drawState("goal-task", device);
+    sw.app.find("Main")[0].comp.back();
+    sw.app.settle();
+    sw.app.vals("Main").switchLearner();
+    sw.app.flush();
+    sw.app.vals("Main").profiles[0].pick();
+    sw.app.settle();
+    sw.app.vals("Main").hs.nav[2].go();
+    sw.app.settle();
+    sw.app.vals("CognitiveMap").areas[0].cells.find((c) => c.name === "Truth and lies").pick();
+    sw.app.flush();
+    sw.app.vals("CognitiveMap").s.practise();
+    sw.app.settle();
+    assert.equal(sw.frame.querySelector("[role=alertdialog]"), null, "no question after a switch of learner");
+    assert.equal(sw.app.find("Main")[0].comp.state.screen, "canvas");
+    sw.doc.defaultView.close();
+
+    // Signing out leaves it too.
+    const out = await drawState("goal-task", device);
+    out.app.find("Main")[0].comp.back();
+    out.app.settle();
+    out.app.vals("Main").signOut();
+    out.app.flush();
+    assert.equal(out.app.find("Main")[0].comp.state.cogOpen, false, "signed out, no task of the map open");
+    out.doc.defaultView.close();
+
+    // Where the engine chooses nothing, by the board's switch: no task, and the map says so over its areas, as for Start.
+    const nothing = await drawState("cog", device);
+    nothing.app.find("Main")[0].comp.setState({ cogNothing: true });
+    nothing.app.flush();
+    nothing.app.vals("CognitiveMap").areas[0].cells.find((c) => c.name === "Truth and lies").pick();
+    nothing.app.flush();
+    nothing.app.vals("CognitiveMap").s.practise();
+    nothing.app.settle();
+    assert.equal(nothing.app.find("Main")[0].comp.state.screen, "cog", "no task");
+    assert.equal(flat(nothing.frame.querySelector(".cm-status[role=status]")), "There is nothing more to offer for now.");
+    assert.equal(nothing.frame.querySelector(".cm-pop[role=dialog]"), null, "its pop-over gives way to the words");
+    nothing.doc.defaultView.close();
+
+    // A locked skill's Practise does nothing.
+    const locked = await drawState("cog-skill", device);
+    locked.app.vals("CognitiveMap").s.practise();
+    locked.app.settle();
+    assert.equal(locked.app.find("Main")[0].comp.state.screen, "cog");
+    locked.doc.defaultView.close();
   }
 });
 

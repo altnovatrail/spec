@@ -82,6 +82,7 @@
 .cm-ini-goal{border-radius:14px;background:#0071E3;color:#FFFFFF}
 .cm-area-name{margin:0;flex:1 1 96px;min-width:0;font-size:16px;font-weight:600}
 .cm-gain{flex:none;height:24px;padding:0 9px;border-radius:12px;background:#E5F6E9;color:#1E6B33;font-size:12px;font-weight:700;display:inline-flex;align-items:center}
+.cm-gain.cm-gain-none{background:#F2F2F7;color:#636366}
 .cm-count{flex:none;margin-left:auto;font-size:13px;color:#6E6E73}
 .cm-bar{display:flex;height:6px;border-radius:3px;overflow:hidden;background:#F2F2F7;gap:2px}
 .cm-bar>span{flex:0 1 0;min-width:0}
@@ -359,6 +360,7 @@
 .cm-empty-icon{width:56px;height:56px;border-radius:16px;background:#E8F1FD;color:#0066CC;display:flex;align-items:center;justify-content:center}
 .cm-empty-text{margin:0;max-width:440px;font-size:14px;line-height:20px;color:#6E6E73}
 .cm-prog-empty .cm-change{margin-top:6px}
+.cm-prog-fail>.cm-fail{margin:0;align-items:center}
 .cm-phone .cm-prog{margin-top:10px;flex-direction:column;flex-wrap:nowrap;gap:10px}
 .cm-phone .cm-card-title{font-size:15px;line-height:20px}
 .cm-phone .cm-weekbar{flex:none;order:1;min-height:0;border-radius:16px;padding:12px;justify-content:flex-start;gap:4px}
@@ -782,7 +784,7 @@
             </div>
           </div>
           <div class="cm-acts">
-            <sc-if value="{{s.go}}" hint-placeholder-val="{{ true }}"><button class="cm-go" disabled="{{s.locked}}">{{s.goText}}</button></sc-if>
+            <sc-if value="{{s.go}}" hint-placeholder-val="{{ true }}"><button class="cm-go" onClick="{{s.practise}}" disabled="{{s.locked}}">{{s.goText}}</button></sc-if>
             <sc-if value="{{s.why}}" hint-placeholder-val="{{ false }}"><p class="cm-why"><svg viewBox="0 0 24 24" fill="none" stroke="#6E6E73" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{hourglass}}"></path></svg>{{s.why}}</p></sc-if>
             <sc-if value="{{s.canGoal}}" hint-placeholder-val="{{ true }}"><button class="{{s.gCls}}" onClick="{{s.toggleGoal}}" aria-label="{{s.gLabel}}" aria-haspopup="{{s.popup}}"><sc-if value="{{pinLock}}" hint-placeholder-val="{{ false }}"><svg class="cm-lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg></sc-if>{{s.gText}}</button></sc-if>
           </div>
@@ -830,14 +832,15 @@
 <sc-if value="{{h.on}}" hint-placeholder-val="{{ false }}">
 <div class="cm-prog" aria-busy="{{h.busy}}">
   <sc-if value="{{h.busy}}" hint-placeholder-val="{{ false }}"><span class="cm-hidden" role="status">Working out the history</span></sc-if>
-  <!-- The week bar: Play by week, a week back and forward, the slider over the twelve weeks, and what the week gave. On the phone a card on top, with the week's title. -->
+  <!-- The week bar, app's own: Play by week — Pause while it plays, to the last week —, a week back and forward, the slider over the twelve weeks, and what the week gave,
+       or that it gave nothing. On the phone a card on top, with the week's title. -->
   <section class="cm-card cm-weekbar" aria-label="Week">
     <sc-if value="{{phone}}" hint-placeholder-val="{{ false }}">
       <div class="cm-wb-head">
-        <sc-if value="{{h.ready}}" hint-placeholder-val="{{ true }}"><h2 class="cm-card-title">{{h.weekTitle}}</h2><span class="cm-gain">{{h.gainText}}</span></sc-if>
+        <sc-if value="{{h.ready}}" hint-placeholder-val="{{ true }}"><h2 class="cm-card-title">{{h.weekTitle}}</h2><span class="{{h.gainCls}}">{{h.gainText}}</span></sc-if>
         <sc-if value="{{h.busy}}" hint-placeholder-val="{{ false }}"><span class="cm-card-title" aria-hidden="true"><i class="cm-sk" style="width: 62%; height: 15px"></i></span><i class="cm-sk" aria-hidden="true" style="width: 88px; height: 22px; border-radius: 11px"></i></sc-if>
       </div>
-      <sc-if value="{{h.ready}}" hint-placeholder-val="{{ true }}"><p class="cm-wb-names">{{h.gainNames}}</p></sc-if>
+      <sc-if value="{{h.named}}" hint-placeholder-val="{{ true }}"><p class="cm-wb-names">{{h.gainNames}}</p></sc-if>
       <sc-if value="{{h.busy}}" hint-placeholder-val="{{ false }}"><i class="cm-sk" aria-hidden="true" style="width: 70%; height: 12px; margin: 2px 0"></i></sc-if>
     </sc-if>
     <div class="cm-wb-row">
@@ -862,13 +865,13 @@
       </div>
       <sc-if value="{{pad}}" hint-placeholder-val="{{ true }}">
         <div class="cm-wb-gain">
-          <sc-if value="{{h.ready}}" hint-placeholder-val="{{ true }}"><span class="cm-gain">{{h.gainText}}</span><p class="cm-wb-names">{{h.gainNames}}</p></sc-if>
+          <sc-if value="{{h.ready}}" hint-placeholder-val="{{ true }}"><span class="{{h.gainCls}}">{{h.gainText}}</span><sc-if value="{{h.named}}" hint-placeholder-val="{{ true }}"><p class="cm-wb-names">{{h.gainNames}}</p></sc-if></sc-if>
           <sc-if value="{{h.busy}}" hint-placeholder-val="{{ false }}"><i class="cm-sk" aria-hidden="true" style="width: 96px; height: 24px; border-radius: 12px"></i><i class="cm-sk" aria-hidden="true" style="width: 80%; height: 12px; margin: 2px 0"></i></sc-if>
         </div>
       </sc-if>
     </div>
   </section>
-  <!-- The chart: the skills mastered by week — the whole map black, the area chosen blue, the others grey —, each goal's item numbered at the week it was set, the week chosen dashed; under it the week's counts and what the goal did. -->
+  <!-- The chart, app's own: the skills mastered by week — the whole map black, the area chosen blue, the others grey —, each goal's item numbered at the week it was set, the week chosen dashed; under it the week's counts and what the goal did. -->
   <section class="cm-card cm-chart" aria-labelledby="cm-chart-title">
     <h2 id="cm-chart-title" class="cm-card-title">Skills mastered</h2>
     <div class="cm-chart-key" aria-hidden="true">
@@ -899,7 +902,8 @@
       <sc-if value="{{h.hasEffect}}" hint-placeholder-val="{{ true }}"><i class="cm-sk" aria-hidden="true" style="width: 100%; height: {{h.skEffect}}; margin-top: 8px; border-radius: 12px"></i></sc-if>
     </sc-if>
   </section>
-  <!-- The week's map: a row per area, its cells in their state of that week, those mastered in it ringed; a row tapped is the area the chart draws in blue. -->
+  <!-- The week's map, skill-map's beside its mosaic: a row per area, its cells in their state of that week, those mastered in it ringed; a row tapped is the area
+       the chart draws in blue, which app chooses by the row's event. -->
   <section class="cm-card cm-wmap" aria-labelledby="cm-wmap-title">
     <div class="cm-wmap-head">
       <sc-if value="{{h.titled}}" hint-placeholder-val="{{ true }}"><h2 id="cm-wmap-title" class="cm-card-title">{{h.mapTitle}}</h2></sc-if>
@@ -924,6 +928,15 @@
         </span>
       </button>
     </sc-for>
+  </section>
+</div>
+</sc-if>
+
+<!-- ============ The history not read: its failure and Try again, in place of the week bar, the chart and the rows ============ -->
+<sc-if value="{{h.failed}}" hint-placeholder-val="{{ false }}">
+<div class="cm-prog">
+  <section class="cm-card cm-prog-empty cm-prog-fail" aria-label="History">
+    <div class="cm-fail"><p class="cm-err" role="alert">No connection.</p><button class="cm-btn cm-btn-2" onClick="{{h.retry}}">Try again</button></div>
   </section>
 </div>
 </sc-if>
@@ -1154,8 +1167,8 @@ const ST = {
   L: { w: 'Locked', bg: '#E5E5EA', fg: '#636366', bd: 'none' },
   N: { w: 'Needs the tutor', bg: '#E5E5EA', fg: '#636366', bd: '1.5px solid #AEAEB2', why: 'Its tasks need the tutor, not open for this profile yet' },
   C: { w: 'Feedback by criteria', bg: '#F7F0FC', fg: '#7A2EA8', bd: '1.5px solid #7A2EA8' },
-  // A frame alone, as skill-map draws it: 1.68 on the card, below the 3:1 the README's contrast table asks of it.
-  U: { w: 'Not assessed', bg: '#FFFFFF', fg: '#636366', bd: '1px solid #C7C7CC' }
+  // A frame alone, which skill-map and app are to draw alike (Д317): 3.26 on the card, past the 3:1 the README's contrast table asks of it.
+  U: { w: 'Not assessed', bg: '#FFFFFF', fg: '#636366', bd: '1px solid #8E8E93' }
 };
 // Each state's icon in a 12 × 12 box: its stroke, the part filled, and the stroke's width.
 const LOCK = 'M4 5.6h4a1 1 0 0 1 1 1v2.4a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6.6a1 1 0 0 1 1-1z';
@@ -1180,8 +1193,8 @@ const NO_TUTOR = ['Rounding', 'Area of a shape'];
 // The bar under an area's name: the replacements of the README's contrast table.
 const BAR = { M: '#30A14E', R: '#C77700', P: '#0A84FF', O: '#3D8BE0' };
 const STAR = 'm12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z';
-// The history: twelve weeks from Monday 14 September 2026, the last the week now; Play steps them every 0.8 s; the history is worked out
-// for 0.9 s when Progress first opens. The weeks the brief's goal was set: its area in week 8, its skill in week 11; an item set now, week 12.
+// The history: twelve weeks from Monday 14 September 2026, the last the week now, week 11 one with nothing new; Play steps them every 0.8 s
+// and stops at the last; the history is worked out for 0.9 s when Progress first opens. The weeks the brief's goal was set: its area in week 8, its skill in week 11; an item set now, week 12.
 const WEEKS = 12, FIRST_MONDAY = [2026, 8, 14], PLAY_MS = 800, HISTORY_MS = 900, SET_IN = { 'a:0': 8, 's:Perspective': 11 };
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 // The plot on each device: its height, and where the counts run from the bottom to the top.
@@ -1487,7 +1500,7 @@ class Component extends DCLogic {
       rows: D.map((A) => {
         const gk = gAreaK[A.ai];
         return { name: A.name, ini: A.ini, isGoal: !!gk, notGoal: !gk, goalK: gk || '', goalLabel: gk ? 'Goal ' + gk : '', on: S.area === A.ai,
-          count: by(A.sk, w) + ' of ' + graded(A.sk) + ' mastered', pick: () => busy || this.setState({ area: A.ai }),
+          count: by(A.sk, w) + ' of ' + graded(A.sk) + ' mastered', pick: () => busy || (this.stopPlay(), this.setState({ area: A.ai })),
           cells: A.cells.map((k) => { const st = this.stateAt(k, w); return { ...ST[st], ...ICON[st], sh: k.mw === w ? ring : 'none' }; }) };
       }),
       mapTitle: PH ? 'Areas — tap one to show it on the chart' : weekTitle, titled: PH || !busy, untitled: !PH && busy,
@@ -1503,7 +1516,9 @@ class Component extends DCLogic {
       dots: [tot[w - 1], sel[w - 1]].map((v, i) => ({ x: X(w), y: win ? at(v) : Y(v).toFixed(1) + 'px', c: i ? '#0071E3' : '#1D1D1F' })),
       weekSummary: 'By this week, ' + tot[w - 1] + ' of ' + graded(all) + ' skills mastered; in “' + A0.name + '”, ' + sel[w - 1] + '.',
       effect, hasEffect: !!effect, skEffect: this.size(74, 58),
-      weekTitle, gainText: '+' + gained.length + ' this week', gainNames: gained.length ? gained.map((k) => k.n).join(', ') : 'No new skills',
+      // A week with nothing mastered says so in place of the count and the names, and rings no cell.
+      weekTitle, gainText: gained.length ? '+' + gained.length + ' this week' : 'Nothing new this week', gainCls: 'cm-gain' + (gained.length ? '' : ' cm-gain-none'),
+      gainNames: gained.map((k) => k.n).join(', '), named: !busy && gained.length > 0,
       week: String(w), weekLabel: 'Week ' + w + ' of ' + WEEKS, weekText: 'Week ' + w + ' of ' + WEEKS + ', from ' + this.date(w),
       ticks: Array.from({ length: WEEKS }, (_, i) => ({ t: String(i + 1) })), noPrev: busy || w === 1, noNext: busy || w === WEEKS,
       playing: S.playing, notPlaying: !S.playing, playText: S.playing ? 'Pause' : 'Play by week', off: busy || undefined,
@@ -1511,7 +1526,7 @@ class Component extends DCLogic {
       // At either end the button keeps its focus and does nothing.
       prev: () => busy || w === 1 || this.setWeek(w - 1), next: () => busy || w === WEEKS || this.setWeek(w + 1),
       onWeek: (e) => busy || this.setWeek(Number(e.target.value)),
-      toSkills: () => this.openTab('skills')
+      toSkills: () => this.openTab('skills'), retry: () => this.readHistory()
     };
   }
 
@@ -1615,6 +1630,10 @@ class Component extends DCLogic {
         pre: sel.pre.map(chip), noPre: !sel.pre.length, post: sel.post.map(chip), noPost: !sel.post.length,
         // A skill with no tasks, mastered or not, is not chosen for tasks: why, by the hourglass, in place of its action.
         go: !sel.nt, why: sel.nt ? ST.N.why : '',
+        // Practise: Main.dc.html opens a task of the skill's module, first asking "Start a new task?" while one begun on the map is open;
+        // where the engine chose nothing, the map says so over its areas, as for Start.
+        practise: () => locked || (typeof this.props.practise === 'function' && this.props.practise(sel.n) === false
+          && this.setState({ sel: null, said: 'There is nothing more to offer for now.' })),
         locked, goText: sel.st === 'R' ? 'Review' : sel.st === 'C' ? 'Write' : locked ? 'Locked for now' : known(sel) ? 'Practise more' : 'Practise',
         // On the iPad it covers the other column, its top at the card's top, on the last row its bottom at the card's bottom; the styles
         // .cm-skpop hang it in one column too.
@@ -1684,8 +1703,9 @@ class Component extends DCLogic {
     };
     // Progress: its shapes until the history is worked out; for a profile younger than a week, no history at all.
     const onSkills = !none && S.tab === 'skills', onProg = !none && S.tab === 'progress', fresh = this.fresh();
-    const hBusy = !fresh && (loading || S.hist !== 'ready');
-    const h = { ...this.historyVals(D, gAreaK, PH, hBusy), on: onProg && !fresh, empty: onProg && fresh, busy: hBusy, ready: !hBusy };
+    // The history not read: its failure in place of it, the head, the goal and Next standing; Try again reads it again.
+    const hFail = !fresh && !loading && S.hist === 'failed', hBusy = !fresh && !hFail && (loading || S.hist !== 'ready');
+    const h = { ...this.historyVals(D, gAreaK, PH, hBusy), on: onProg && !fresh && !hFail, failed: onProg && hFail, empty: onProg && fresh, busy: hBusy, ready: !hBusy };
     const p = this.portraitVals({ PH, loading, mastered, graded, review, month, gSkillK, full, pick });
     if (none) p.on = false;
     return {

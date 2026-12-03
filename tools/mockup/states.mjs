@@ -292,8 +292,24 @@ export const STATES = [
       t.vals("CognitiveMap").h.rows.find((r) => r.name === "Creativity").pick();
     },
   },
+  // A week in which nothing was mastered: its words in place of the count and the names, no cell ringed.
+  { name: "cog-progress-quiet", desktop: true, title: "The cognitive map, Progress: week 11, in which nothing was mastered — nothing new this week, and no cell ringed", from: "cog-progress", shows: "Nothing new this week", run: (t) => t.vals("CognitiveMap").h.prev() },
+  // Play from week 5: the timer of the next week waits, so that a snapshot shows the week and Pause.
+  {
+    name: "cog-progress-playing", desktop: true,
+    title: "The cognitive map, Progress while Play by week plays from week 5: Pause, and the week it is at",
+    from: "cog-progress",
+    shows: "Pause",
+    settle: false,
+    run: (t) => {
+      t.vals("CognitiveMap").h.onWeek({ target: { value: "5" } });
+      t.vals("CognitiveMap").h.togglePlay();
+    },
+  },
   // Progress opened, its history being worked out: the timer that ends it waits, so that a snapshot shows the shapes.
   { name: "cog-progress-loading", desktop: true, title: "The cognitive map, Progress while its history is worked out: its shapes", from: "cog", shows: "Working out the history", settle: false, run: (t) => t.vals("CognitiveMap").tabs[1].go() },
+  // The history not read: its failure in place of it, the head, the goal and Next standing.
+  { name: "cog-progress-error", desktop: true, title: "The cognitive map, Progress whose history was not read: No connection. and Try again in its place", from: "cog", shows: "No connection.", run: (t) => (t.comp("CognitiveMap").setState({ hist: "failed" }), t.vals("CognitiveMap").tabs[1].go()) },
   { name: "cog-progress-empty", desktop: true, title: "The cognitive map, Progress of a profile younger than a week: no history yet, its line, goal and map its own", from: "cog-progress", shows: "No history yet", run: (t) => t.c.setState({ cogFresh: true }) },
   { name: "cog-fresh", desktop: true, title: "The cognitive map of a profile younger than a week, Open Skills from Progress: its first week's map, no goal", from: "cog-progress-empty", shows: "3 of 63 mastered", run: (t) => t.vals("CognitiveMap").h.toSkills() },
   {
@@ -335,6 +351,20 @@ export const STATES = [
       t.settle();
       t.vals("CognitiveMap").toggleNext();
       t.vals("CognitiveMap").start();
+    },
+  },
+  // Back to the map from that task, still open, and Practise of a skill: the same question, its pop-over standing under it.
+  {
+    name: "cog-skill-close", desktop: true,
+    title: "Back to the map from a task begun there, and Practise of a skill: Start a new task?, as the task begun closes",
+    from: "goal-task",
+    shows: "Start a new task?",
+    run: (t) => {
+      t.c.back();
+      t.settle();
+      cogCell(t, "Logic and reasoning", "Truth and lies").pick();
+      t.settle();
+      t.vals("CognitiveMap").s.practise();
     },
   },
 

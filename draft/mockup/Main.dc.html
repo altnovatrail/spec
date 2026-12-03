@@ -283,7 +283,7 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
 :where(.ph-home) .nt-cell { box-sizing: border-box; display: flex; flex: none; align-items: center; justify-content: center; inline-size: 1.875rem; block-size: 1.875rem; border-radius: 0.5rem; background: #e5e5ea; color: #636366; font-style: normal; }
 :where(.ph-home) .nt-cell-icon { display: block; inline-size: 1rem; block-size: 1rem; }
 :where(.ph-home) .nt-cell[data-state="mastered"], :where(.ph-home) .nt-cell[data-state="solved"] { background: #30a14e; color: #fff; } :where(.ph-home) .nt-cell[data-state="time-to-review"] { background: #ff9f0a; color: #3d2400; } :where(.ph-home) .nt-cell[data-state="in-progress"] { background: #0a84ff; color: #fff; } :where(.ph-home) .nt-cell[data-state="ready-to-start"] { background: #b9d7ff; color: #0a4fa8; }
-:where(.ph-home) .nt-cell[data-state="no-tasks"] { border: 1.5px solid #aeaeb2; } :where(.ph-home) .nt-cell[data-state="feedback-by-criteria"] { border: 1.5px solid #7a2ea8; background: #f7f0fc; color: #7a2ea8; } :where(.ph-home) .nt-cell[data-state="not-assessed"] { border: 1px solid #c7c7cc; background: transparent; }
+:where(.ph-home) .nt-cell[data-state="no-tasks"] { border: 1.5px solid #aeaeb2; } :where(.ph-home) .nt-cell[data-state="feedback-by-criteria"] { border: 1.5px solid #7a2ea8; background: #f7f0fc; color: #7a2ea8; } :where(.ph-home) .nt-cell[data-state="not-assessed"] { border: 1px solid #8e8e93; background: transparent; }
 :where(.ph-home) .nt-cell[data-state="not-yet"] { color: #3a3a3c; } :where(.ph-home) .nt-cell[data-next] { box-shadow: inset 0 0 0 2px #0071e3; }
 /* A lesson's cell: passed graphite with a tick, begun white in a graphite frame, not begun white in a grey one; the next lesson ringed. */
 :where(.ph-home) .nt-cell[data-state="passed"] { background: #2c2c2e; color: #fff; } :where(.ph-home) .nt-cell[data-state="begun"] { background: #fff; box-shadow: inset 0 0 0 2px #2c2c2e; color: #2c2c2e; }
@@ -464,7 +464,7 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
 :where(.ph-home) .nt-dots i[data-state="in-progress"] { background: #0071e3; }
 :where(.ph-home) .nt-dots i[data-state="ready-to-start"] { border: 1.5px dashed #0071e3; background: transparent; }
 :where(.ph-home) .nt-dots i[data-state="feedback-by-criteria"] { background: rgb(217, 179, 240); }
-:where(.ph-home) .nt-dots i[data-state="not-assessed"] { border: 1px solid rgb(199, 199, 204); background: transparent; } :where(.ph-home) .nt-dots i[data-state="no-tasks"] { background: rgb(229, 229, 234); box-shadow: inset 0 0 0 1.5px #aeaeb2; }
+:where(.ph-home) .nt-dots i[data-state="not-assessed"] { border: 1px solid rgb(142, 142, 147); background: transparent; } :where(.ph-home) .nt-dots i[data-state="no-tasks"] { background: rgb(229, 229, 234); box-shadow: inset 0 0 0 1.5px #aeaeb2; }
 /* A module's two ways in, side by side from 600 px: its lesson, whose row leads to the module's lessons, and its tasks, whose row opens which skill they train. */
 :where(.ph-home) .nt-modes { display: grid; grid-template-columns: repeat(2, minmax(0px, 1fr)); gap: 0.75rem; }
 :where(.nt-phone .ph-home) .nt-modes { grid-template-columns: minmax(0px, 1fr); }
@@ -2944,7 +2944,7 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
     </sc-if>
     <!-- The cognitive map, a file of its own: one component laid out by the device, its data the brief's. -->
     <sc-if value="{{hs.isCog}}" hint-placeholder-val="{{ false }}">
-      <dc-import name="CognitiveMap" device="{{hs.device}}" loading="{{hs.cogLoading}}" fresh="{{hs.cogFresh}}" report="{{hs.cogReport}}" rewrite="{{hs.cogRewrite}}" reported="{{hs.cogReported}}" child="{{hs.cogChild}}" pin="{{hs.cogPin}}" start="{{hs.cogStart}}" none="{{hs.cogNone}}" connected="{{hs.cogConnected}}" unassessed="{{hs.cogUnassessed}}" soon="{{hs.cogSoon}}" subjects="{{hs.goSubjects}}" win="{{hs.cogWin}}" hint-size="100%,760px"></dc-import>
+      <dc-import name="CognitiveMap" device="{{hs.device}}" loading="{{hs.cogLoading}}" fresh="{{hs.cogFresh}}" report="{{hs.cogReport}}" rewrite="{{hs.cogRewrite}}" reported="{{hs.cogReported}}" child="{{hs.cogChild}}" pin="{{hs.cogPin}}" start="{{hs.cogStart}}" practise="{{hs.cogPractise}}" none="{{hs.cogNone}}" connected="{{hs.cogConnected}}" unassessed="{{hs.cogUnassessed}}" soon="{{hs.cogSoon}}" subjects="{{hs.goSubjects}}" win="{{hs.cogWin}}" hint-size="100%,760px"></dc-import>
     </sc-if>
     </main>
     </sc-if>
@@ -3417,8 +3417,8 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
   </div>
 </div>
 </sc-if>
-<!-- Start of the cognitive map's Next while a task begun there is open: the choice closes it for good, so first this question over the
-     dimmed screen, as Settings asks "Save changes?" — Start goes on and closes it, Cancel stays. -->
+<!-- Start of the cognitive map's Next, or Practise of a skill's pop-over, while a task begun there is open: the choice closes it for good,
+     so first this question over the dimmed screen, as Settings asks "Save changes?" — Start goes on and closes it, Cancel stays. -->
 <sc-if value="{{askShow}}" hint-placeholder-val="{{ false }}">
 <div style="position: absolute; inset: 0; z-index: 60; background: rgba(0,0,0,0.28); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center; padding: 16px">
   <div role="alertdialog" aria-modal="true" aria-labelledby="cog-ask-title" aria-describedby="cog-ask-line" style="box-sizing: border-box; width: 320px; max-width: 100%; padding: 22px 20px 16px; border-radius: 28px; background: #FAF9F6; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.08), 0 20px 60px rgba(0,0,0,0.22); display: flex; flex-direction: column; align-items: stretch; text-align: center">
@@ -4772,7 +4772,7 @@ class Component extends DCLogic {
   profilesNow() { return this.state.slice === 'later' ? CHILDREN.concat([this.owner()]) : [this.owner()]; }
   signIn = () => { this.setState({ auth: 'signing' }); this.later(() => this.setState({ auth: 'invite' }), 1100); };
   authBack = () => this.setState({ auth: this.state.auth === 'agree' ? 'invite' : 'welcome' });
-  signOut = () => this.setState({ grownOpen: false, bellOpen: false, modsOpen: false, gOk: false, screen: 'signin', auth: 'welcome', langOpen: false, code: false, ok18: false, okTerms: false, pinOpen: false, pin: '', addOpen: false, switchOpen: false, helpOpen: false });
+  signOut = () => this.setState({ grownOpen: false, bellOpen: false, modsOpen: false, gOk: false, screen: 'signin', auth: 'welcome', langOpen: false, code: false, ok18: false, okTerms: false, pinOpen: false, pin: '', addOpen: false, switchOpen: false, helpOpen: false, cogOpen: false, cogAsk: null });
 
   pinKey(d) {
     const pin = this.state.pin + d;
@@ -4955,6 +4955,15 @@ class Component extends DCLogic {
     if (this.state.cogOpen && !closing) return this.setState({ cogAsk: { goalFor } });
     this.openModule();
     this.setState({ goalFor, fromCog: true, cogOpen: true, cogAsk: null });
+  };
+  // Practise of a skill's pop-over on the map: a task of its module, here the olympiad module's, as Start opens it, toward no item of the
+  // goal; while a task begun on the map is open, the same question first, the pop-over standing under it. Where the module's engine
+  // chooses nothing, by the same switch as Start, no task, and false to the map.
+  cogPractise = (skill, closing) => {
+    if (this.state.cogNothing) return false;
+    if (this.state.cogOpen && !closing) return this.setState({ cogAsk: { skill } });
+    this.openModule();
+    this.setState({ fromCog: true, cogOpen: true, cogAsk: null });
   };
 
   // The program's verdict goes to the card, and into the conversation; Pip words only what comes next.
@@ -6234,7 +6243,7 @@ class Component extends DCLogic {
       // A computer's window narrower than 600 draws the map as the phone does. By the board's switches alone: a profile with no subject connected,
       // or with subjects none of which is on the map; a module with a skill not assessed; Progress and Portrait shut with "Soon", as app has them.
       isCog: s.screen === 'cog', device: PH ? 'phone' : this.props.device, cogLoading: !!s.cogLoading, cogFresh: !!s.cogFresh, cogNone: !!s.cogNone, cogConnected: !!s.cogConnected, cogUnassessed: !!s.cogUnassessed, cogSoon: !!s.cogSoon, cogWin: this.props.device === 'desktop', cogReport: this.cogReport, cogRewrite: this.cogRewrite, cogReported: !!s.reported['portrait-' + (s.cogLetter || 0)],
-      cogChild: pip, cogPin: this.cogPin, cogStart: this.cogStart,
+      cogChild: pip, cogPin: this.cogPin, cogStart: this.cogStart, cogPractise: this.cogPractise,
       ...this.lessonsVals(s),
       otherH: PH ? '780px' : '750px', loading: !!s.homeLoading, loaded: !s.homeLoading, twoCards: [{}, {}],
       screenName: s.screen === 'home' ? 'Home' : s.screen === 'subjects' ? 'Subjects' : s.screen === 'lessons' ? 'Lessons of the module' : s.screen === 'cog' ? 'Cognitive map' : 'Skill map',
@@ -6713,7 +6722,7 @@ class Component extends DCLogic {
       openChat: this.openChat, closeChat: this.closeChat, askHint: this.askHint,
 
       isSignin: s.screen === 'signin', isOwner: s.screen === 'owner', isWho: s.screen === 'who', isWait: s.screen === 'wait', isHome: s.screen === 'home', openingShow: !!s.taskOpening && s.screen === 'home',
-      askShow: !!s.cogAsk && s.screen === 'cog', askStart: () => this.cogStart(s.cogAsk.goalFor, true), askCancel: () => this.setState({ cogAsk: null }), isMap: s.screen === 'map',
+      askShow: !!s.cogAsk && s.screen === 'cog', askStart: () => ('skill' in s.cogAsk ? this.cogPractise(s.cogAsk.skill, true) : this.cogStart(s.cogAsk.goalFor, true)), askCancel: () => this.setState({ cogAsk: null }), isMap: s.screen === 'map',
       aWelcome: s.auth === 'welcome' || s.auth === 'signing', aInvite: s.auth === 'invite', aAgree: s.auth === 'agree',
       signing: s.auth === 'signing', notSigning: s.auth !== 'signing', signIn: this.signIn, authBack: this.authBack, signOut: this.signOut,
       trail: TRAIL, stars: STARS.map((st) => ({ ...st, sh: st.glow ? '0 0 8px rgba(255,255,255,0.8)' : 'none' })),
@@ -6775,7 +6784,8 @@ class Component extends DCLogic {
         go: () => (k === 'del' ? this.setState({ pin: this.state.pin.slice(0, -1) }) : k && this.state.pin.length < 4 ? this.pinKey(k) : null) })),
       me: { name: me.name, grad: AV(me.avatar).grad, glyph: AV(me.avatar).glyph },
       switchOpen: s.switchOpen, toggleSwitch: () => this.setState({ switchOpen: !this.state.switchOpen, helpOpen: false }),
-      switchLearner: () => this.setState({ grownOpen: false, bellOpen: false, modsOpen: false, gOk: false, screen: 'who', switchOpen: false, pinOpen: false, chat: [] }),
+      // The task begun on the map is the profile's: the profile chosen next has its own, here none, so its map asks nothing before Start or Practise.
+      switchLearner: () => this.setState({ grownOpen: false, bellOpen: false, modsOpen: false, gOk: false, screen: 'who', switchOpen: false, pinOpen: false, chat: [], cogOpen: false, cogAsk: null }),
       pagesOpen: s.pagesOpen, togglePages: () => this.setState({ pagesOpen: !this.state.pagesOpen, helpOpen: false, switchOpen: false }),
       pages: [{ when: 'Nov 22, 2026, 4:05 PM', meta: '3 tasks', page: 'worksheet', open: this.openPage }, { when: 'Nov 18, 2026, 9:12 AM', meta: '1 task', page: 'olympiad', open: this.openPage }],
       helpOpen: s.helpOpen, toggleHelp: () => this.setState({ helpOpen: !this.state.helpOpen, switchOpen: false }),
