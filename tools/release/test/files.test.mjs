@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
-import { FIRST_ADMISSION_LINE, FIRST_CONTRACTS_LINE, FIRST_DEPLOYMENT_LINE, FIRST_CONSENT_AGE_LINE, FIRST_EXPORT_LINE, FIRST_LEGAL_LINE, FIRST_NPM_LINE, consentAgeVersion, deploymentVersion, exportVersion, formatVersion, legalVersion, releaseFiles, versionTexts } from "../files.mjs";
+import { FIRST_WIDGET_PROTOCOL_LINE, FIRST_ADMISSION_LINE, FIRST_CONTRACTS_LINE, FIRST_DEPLOYMENT_LINE, FIRST_CONSENT_AGE_LINE, FIRST_EXPORT_LINE, FIRST_LEGAL_LINE, FIRST_NPM_LINE, consentAgeVersion, deploymentVersion, exportVersion, formatVersion, legalVersion, releaseFiles, versionTexts } from "../files.mjs";
 import { FIRST_FILES_LINE, compareLines } from "../version.mjs";
 import { TAR } from "../../shared.mjs";
 import { copySpecTools, env, recipe, releaseLine, root, scratchRepository, writeFile } from "./repository.mjs";
@@ -16,7 +16,7 @@ const script = path.join(root, "tools", "release", "files.mjs");
 test("from the line 0.3 on, a release carries the format as one file, named by its version", () => {
   assert.equal(FIRST_FILES_LINE, "0.3");
   assert.deepEqual(releaseFiles("0.3", "0.1\n"), [{ name: "format-0.1.tar.gz", path: "format" }]);
-  assert.deepEqual(releaseFiles("2.10", "2.4\n--\n0.3\n--\n1\n--\n1\n--\n1\n--\n1\n", "v2.10.0")[0], { name: "format-2.4.tar.gz", path: "format" });
+  assert.deepEqual(releaseFiles("2.10", "2.4\n--\n0.3\n--\n1\n--\n1\n--\n1\n--\n1\n--\n1.0\n", "v2.10.0")[0], { name: "format-2.4.tar.gz", path: "format" });
   // A release of an earlier line carries none, and its commit need not have a VERSION.
   assert.deepEqual(releaseFiles("0.2", ""), []);
   assert.deepEqual(releaseFiles("0.2", "0.1\n"), []);
@@ -29,7 +29,7 @@ test("from the line 0.4 on, a release carries the npm package too, of the releas
     { name: "format-0.1.tar.gz", path: "format" },
     { name: "altnovatrail-spec-0.4.0.tgz", path: "types" },
   ]);
-  assert.deepEqual(releaseFiles("1.12", "1.3\n--\n0.2\n--\n3\n--\n2\n--\n1\n--\n1\n", "v1.12.7")[6], { name: "altnovatrail-spec-1.12.7.tgz", path: "types" });
+  assert.deepEqual(releaseFiles("1.12", "1.3\n--\n0.2\n--\n3\n--\n2\n--\n1\n--\n1\n--\n1.0\n", "v1.12.7")[7], { name: "altnovatrail-spec-1.12.7.tgz", path: "types" });
   for (const tag of [undefined, "", "0.4.0", "v0.4", "v0.4.0-rc.1"]) {
     assert.throws(() => releaseFiles("0.4", "0.1\n", tag), /a release of the line 0\.4 carries the npm package, which takes the release's tag/, String(tag));
   }
@@ -44,7 +44,7 @@ test("from the line 0.7 on, a release carries the npm package of the contracts' 
     { name: "altnovatrail-spec-0.7.0.tgz", path: "types" },
     { name: "altnovatrail-contracts-0.7.0.tgz", path: "contracts" },
   ]);
-  assert.deepEqual(releaseFiles("1.2", "1.0\n--\n0.1\n--\n2\n--\n1\n--\n1\n--\n1\n", "v1.2.3")[7], { name: "altnovatrail-contracts-1.2.3.tgz", path: "contracts" });
+  assert.deepEqual(releaseFiles("1.2", "1.0\n--\n0.1\n--\n2\n--\n1\n--\n1\n--\n1\n--\n1.0\n", "v1.2.3")[8], { name: "altnovatrail-contracts-1.2.3.tgz", path: "contracts" });
 });
 
 test("from the line 0.8 on, a release carries the admission table too, named by its own version", () => {
@@ -59,15 +59,15 @@ test("from the line 0.8 on, a release carries the admission table too, named by 
     { name: "altnovatrail-spec-0.8.0.tgz", path: "types" },
     { name: "altnovatrail-contracts-0.8.0.tgz", path: "contracts" },
   ]);
-  assert.deepEqual(versionTexts("0.2\n"), { format: "0.2\n", admission: null, deployment: null, legal: null, consentAge: null, export: null });
-  assert.deepEqual(versionTexts("--\n0.1\n"), { format: "", admission: "0.1\n", deployment: null, legal: null, consentAge: null, export: null });
+  assert.deepEqual(versionTexts("0.2\n"), { format: "0.2\n", admission: null, deployment: null, legal: null, consentAge: null, export: null, widgetProtocol: null });
+  assert.deepEqual(versionTexts("--\n0.1\n"), { format: "", admission: "0.1\n", deployment: null, legal: null, consentAge: null, export: null, widgetProtocol: null });
   for (const text of ["0.2\n", "0.2\n--\n"]) {
     assert.throws(() => releaseFiles("0.8", text, "v0.8.0"), /a release of the line 0\.8 carries the admission table, and the commit has no admission\/VERSION/, JSON.stringify(text));
   }
   assert.throws(() => releaseFiles("0.8", "0.2\n--\n0.01\n", "v0.8.0"), /^Error: admission\/VERSION is "0\.01\\n", not MAJOR\.MINOR and a newline/);
   // With no format/VERSION, its side is empty, and the refusal names it, not the table's.
   assert.throws(() => releaseFiles("0.8", "--\n0.1\n", "v0.8.0"), /^Error: format\/VERSION is "", not MAJOR\.MINOR/);
-  assert.throws(() => releaseFiles("0.8", "0.2\n--\n0.1\n--\n1\n--\n1\n--\n1\n--\n1\n--\n", "v0.8.0"), /there are more lines --/);
+  assert.throws(() => releaseFiles("0.8", "0.2\n--\n0.1\n--\n1\n--\n1\n--\n1\n--\n1\n--\n1.0\n--\n", "v0.8.0"), /there are more lines --/);
 });
 
 test("from the line 0.11 on, a release carries the deployment configuration too, named by its integer", () => {
@@ -81,7 +81,7 @@ test("from the line 0.11 on, a release carries the deployment configuration too,
     { name: "altnovatrail-spec-0.11.0.tgz", path: "types" },
     { name: "altnovatrail-contracts-0.11.0.tgz", path: "contracts" },
   ]);
-  assert.deepEqual(versionTexts("0.4\n--\n0.1\n--\n1\n"), { format: "0.4\n", admission: "0.1\n", deployment: "1\n", legal: null, consentAge: null, export: null });
+  assert.deepEqual(versionTexts("0.4\n--\n0.1\n--\n1\n"), { format: "0.4\n", admission: "0.1\n", deployment: "1\n", legal: null, consentAge: null, export: null, widgetProtocol: null });
   for (const text of ["0.4\n--\n0.1\n", "0.4\n--\n0.1\n--\n"]) {
     assert.throws(() => releaseFiles("0.11", text, "v0.11.0"), /a release of the line 0\.11 carries the deployment configuration, and the commit has no deployment\/VERSION/, JSON.stringify(text));
   }
@@ -104,7 +104,7 @@ test("from the line 0.13 on, a release carries the legal texts too, named by the
     { name: "altnovatrail-spec-0.13.0.tgz", path: "types" },
     { name: "altnovatrail-contracts-0.13.0.tgz", path: "contracts" },
   ]);
-  assert.deepEqual(versionTexts("0.4\n--\n0.1\n--\n1\n--\n2\n"), { format: "0.4\n", admission: "0.1\n", deployment: "1\n", legal: "2\n", consentAge: null, export: null });
+  assert.deepEqual(versionTexts("0.4\n--\n0.1\n--\n1\n--\n2\n"), { format: "0.4\n", admission: "0.1\n", deployment: "1\n", legal: "2\n", consentAge: null, export: null, widgetProtocol: null });
   for (const text of ["0.4\n--\n0.1\n--\n1\n", "0.4\n--\n0.1\n--\n1\n--\n"]) {
     assert.throws(() => releaseFiles("0.13", text, "v0.13.0"), /a release of the line 0\.13 carries the legal texts, and the commit has no legal\/VERSION/, JSON.stringify(text));
   }
@@ -128,8 +128,9 @@ test("from the line 0.14 on, a release carries the table of the age of digital c
     { name: "altnovatrail-spec-0.14.0.tgz", path: "types" },
     { name: "altnovatrail-contracts-0.14.0.tgz", path: "contracts" },
   ]);
-  assert.deepEqual(versionTexts("0.4\n--\n0.1\n--\n1\n--\n2\n--\n3\n--\n4\n"), { format: "0.4\n", admission: "0.1\n", deployment: "1\n", legal: "2\n", consentAge: "3\n", export: "4\n" });
-  assert.throws(() => versionTexts("0.4\n--\n0.1\n--\n1\n--\n2\n--\n3\n--\n4\n--\n5\n"), /there are more lines --/);
+  assert.deepEqual(versionTexts("0.4\n--\n0.1\n--\n1\n--\n2\n--\n3\n--\n4\n"), { format: "0.4\n", admission: "0.1\n", deployment: "1\n", legal: "2\n", consentAge: "3\n", export: "4\n", widgetProtocol: null });
+  assert.deepEqual(versionTexts("0.4\n--\n0.1\n--\n1\n--\n2\n--\n3\n--\n4\n--\n1.0\n").widgetProtocol, "1.0\n");
+  assert.throws(() => versionTexts("0.4\n--\n0.1\n--\n1\n--\n2\n--\n3\n--\n4\n--\n1.0\n--\n5\n"), /there are more lines --/);
   assert.equal(FIRST_EXPORT_LINE, "0.14");
   assert.throws(() => releaseFiles("0.14", "0.4\n--\n0.1\n--\n1\n--\n1\n--\n1\n", "v0.14.0"), /a release of the line 0\.14 carries the format of the export, and the commit has no export\/VERSION/);
   assert.equal(exportVersion("2\n"), "2");
@@ -430,4 +431,13 @@ test("a commit of the line 0.3 or later without format/VERSION is refused", () =
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test("from the line 0.26 on, a release carries the widget protocol too, named by its own version", () => {
+  assert.equal(FIRST_WIDGET_PROTOCOL_LINE, "0.26");
+  const text = "0.6\n--\n0.1\n--\n1\n--\n3\n--\n1\n--\n8\n";
+  assert.deepEqual(releaseFiles("0.25", `${text}--\nnot a version\n`, "v0.25.1").map(({ name }) => name).includes("widget-protocol-1.0.tar.gz"), false);
+  assert.deepEqual(releaseFiles("0.26", `${text}--\n1.0\n`, "v0.26.0").slice(6, 7), [{ name: "widget-protocol-1.0.tar.gz", path: "widget-protocol" }]);
+  assert.throws(() => releaseFiles("0.26", text, "v0.26.0"), /a release of the line 0\.26 carries the widget protocol, and the commit has no widget-protocol\/VERSION/);
+  assert.throws(() => releaseFiles("0.26", `${text}--\n1\n`, "v0.26.0"), /^Error: widget-protocol\/VERSION is "1\\n", not MAJOR\.MINOR and a newline/);
 });

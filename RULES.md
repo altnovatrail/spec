@@ -45,7 +45,7 @@ A text gives its reason in words and stands by itself; who decided what, and whe
 - No section and no document is cited: what a text needs from another, it says in words. The one exception is a fact no run checks, or a measurement, which cites its one record, `sources 2.3` or `measurements 1.4`, and from another repository spec's record as `sources 2.3 spec`. Naming the file where a thing lives is no citation.
 - No task's number and no dated attribution or amendment — "the author's decision of <date>", "the amendment of <date> to …".
 - The open questions О-, П- and Т- of spec's registers and the rows Д and В of `run/` name open work, and stand anywhere. A repository other than spec keeps no register of open questions: what it has still to decide is listed in its `docs/architecture.md`.
-- The normative texts for authors whose versions in force never change — `legal/`'s texts in force, the prose of `format/`, `admission/`, `deployment/`, `consent-age/` and `export/` — stand outside the rule too; the comments of a `.proto` file do not: editing one changes no contract.
+- The normative texts for authors whose versions in force never change — `legal/`'s texts in force and the prose of every normative part — stand outside the rule too; the comments of a `.proto` file do not: editing one changes no contract.
 - An example of a citation is written in code — `R03`, `architecture 2` —, which the documents check does not take for one; it checks the rule where `docs-budgets.json` sets `"citations": true`.
 - MathTrail's repositories, `github.com/mathtrail/canvas-api` and `github.com/mathtrail/mathtrail-standalone`, are cloned into a temporary directory, never into a NovaTrail repository.
 

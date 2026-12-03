@@ -201,6 +201,43 @@ func TestConsentAgeHoldsEveryFile(t *testing.T) {
 	}
 }
 
+// WidgetProtocol holds every file of widget-protocol/, and its VERSION is MAJOR.MINOR from 1.0,
+// which the $id of each schema names.
+func TestWidgetProtocolHoldsEveryFile(t *testing.T) {
+	embedded := filesOf(t, WidgetProtocol)
+	onDisk := filesOf(t, os.DirFS("widget-protocol"))
+	if !slices.Equal(embedded, onDisk) {
+		t.Fatalf("WidgetProtocol holds %d files, and widget-protocol/ %d", len(embedded), len(onDisk))
+	}
+	version, err := fs.ReadFile(WidgetProtocol, "VERSION")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !regexp.MustCompile(`^[1-9][0-9]*\.(0|[1-9][0-9]*)\n$`).Match(version) {
+		t.Fatalf("VERSION is %q, not MAJOR.MINOR from 1.0 and a newline", version)
+	}
+	prefix := "https://altnovatrail.github.io/spec/widget-protocol/" + strings.TrimSuffix(string(version), "\n") + "/"
+	names, err := fs.Glob(WidgetProtocol, "schemas/*.schema.json")
+	if err != nil || len(names) == 0 {
+		t.Fatalf("no schemas: %v", err)
+	}
+	for _, name := range names {
+		data, err := fs.ReadFile(WidgetProtocol, name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var schema struct {
+			ID string `json:"$id"`
+		}
+		if err := json.Unmarshal(data, &schema); err != nil {
+			t.Fatalf("%s is not JSON: %v", name, err)
+		}
+		if schema.ID != prefix+strings.TrimPrefix(name, "schemas/") {
+			t.Fatalf("the $id of %s is %q, not under %s", name, schema.ID, prefix)
+		}
+	}
+}
+
 // Export holds every file of export/, and its VERSION is an integer, which the field format of the
 // schema of each file of an export holds.
 func TestExportHoldsEveryFile(t *testing.T) {
@@ -267,6 +304,7 @@ func TestPartIsWhatSubGives(t *testing.T) {
 		{Legal, &legalFiles, "legal"},
 		{ConsentAge, &consentAgeFiles, "consent-age"},
 		{Export, &exportFiles, "export"},
+		{WidgetProtocol, &widgetProtocolFiles, "widget-protocol"},
 	} {
 		sub, err := fs.Sub(each.files, each.dir)
 		if err != nil {
@@ -357,12 +395,13 @@ func TestBinaryKeepsOnlyThePartsItReads(t *testing.T) {
 	goTool := filepath.Join(runtime.GOROOT(), "bin", "go")
 	// A file of each part that no other part holds, byte for byte.
 	marks := map[string]string{
-		"Format":     "format/schemas/task.schema.json",
-		"Admission":  "admission/admission-table.json",
-		"Deployment": "deployment/schemas/deployment.schema.json",
-		"Legal":      "legal/legal.yaml",
-		"ConsentAge": "consent-age/consent-age.yaml",
-		"Export":     "export/schemas/profile.schema.json",
+		"Format":         "format/schemas/task.schema.json",
+		"Admission":      "admission/admission-table.json",
+		"Deployment":     "deployment/schemas/deployment.schema.json",
+		"Legal":          "legal/legal.yaml",
+		"ConsentAge":     "consent-age/consent-age.yaml",
+		"Export":         "export/schemas/profile.schema.json",
+		"WidgetProtocol": "widget-protocol/schemas/withdrawn-bundles.schema.json",
 	}
 	contents := map[string][]byte{}
 	for name, file := range marks {

@@ -56,9 +56,9 @@ const BUNDLE = "application/vnd.dev.sigstore.bundle.v0.3+json";
 const SHA = /^[0-9a-f]{40}$/;
 const ORGANIZATION_URI = `https://github.com/${ORGANIZATION.name}`;
 // The normative parts with a version of their own, each one archive of git archive: the module
-// format and the admission table by MAJOR.MINOR, and the deployment configuration, the legal
+// format, the admission table and the widget protocol by MAJOR.MINOR, and the deployment configuration, the legal
 // texts, the table of the age of digital consent and the format of the export by an integer.
-const PART_FILE = /^(?:(?:format|admission)-(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)|(?:deployment|legal|consent-age|export)-[1-9]\d*)\.tar\.gz$/;
+const PART_FILE = /^(?:(?:format|admission|widget-protocol)-(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)|(?:deployment|legal|consent-age|export)-[1-9]\d*)\.tar\.gz$/;
 // The npm packages of spec's release, by the name of their archive: the types of the format, and
 // the code of the contracts.
 const NPM_FILE = /^altnovatrail-(spec|contracts)-((0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*))\.tgz$/;
@@ -243,7 +243,7 @@ export function checkSpecContent(name, bytes, tag, source) {
     if (!source.tagCommit("spec", tag)) throw new Error(`spec has no tag ${tag}`);
     return;
   }
-  throw new Error(`${name} is no file of spec's release that release-verify binds to its tag: format-<version>.tar.gz, admission-<version>.tar.gz, deployment-<version>.tar.gz, legal-<version>.tar.gz, consent-age-<version>.tar.gz, export-<version>.tar.gz, altnovatrail-spec-<version>.tgz or altnovatrail-contracts-<version>.tgz`);
+  throw new Error(`${name} is no file of spec's release that release-verify binds to its tag: format-<version>.tar.gz, admission-<version>.tar.gz, deployment-<version>.tar.gz, legal-<version>.tar.gz, consent-age-<version>.tar.gz, export-<version>.tar.gz, widget-protocol-<version>.tar.gz, altnovatrail-spec-<version>.tgz or altnovatrail-contracts-<version>.tgz`);
 }
 
 // A part's archive holds what its name says, as release-files writes it (tools/release/files.mjs
