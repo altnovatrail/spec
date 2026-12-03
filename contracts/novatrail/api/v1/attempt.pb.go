@@ -2050,15 +2050,16 @@ type AskGrownUpRequest struct {
 	// of 1000 units of the sheet taken as the 210 mm of A4: what a request in millimetres, as a grid
 	// every 2 mm, is drawn by. 0 when unknown; else finite, above 0 and at most 100.
 	PixelsPerMm float32 `protobuf:"fixed32,11,opt,name=pixels_per_mm,json=pixelsPerMm,proto3" json:"pixels_per_mm,omitempty"`
-	// The free sheet below the crop of the work, as the element measured it: how deep, in pixels of
-	// the crop, below its bottom edge and across its whole width, the sheet holds no stroke, no
-	// task's crop and no edge of the sheet. The drawing writes there what has no room in the crop,
-	// and the element moves the view to it as it puts the act on the sheet. 0 when none; else finite
-	// and at most 5000.
-	FreeBelow float32 `protobuf:"fixed32,12,opt,name=free_below,json=freeBelow,proto3" json:"free_below,omitempty"`
-	// The free sheet to the right of the crop of the work, as `free_below` is below it: how far, in
-	// pixels of the crop, right of its right edge and across its whole height.
-	FreeRight     float32 `protobuf:"fixed32,13,opt,name=free_right,json=freeRight,proto3" json:"free_right,omitempty"`
+	// The free sheet below the crop of the work, across its whole width, as the element measured it:
+	// the band from below the lowest stroke or task's crop there, or from the crop's bottom edge
+	// when that is lower, down to the edge of the sheet or at most 5000 pixels on. The drawing writes
+	// there what has no room in the crop, and the element moves the view to it as it puts the act on
+	// the sheet. Absent when there is none.
+	FreeBelow *FreeBand `protobuf:"bytes,12,opt,name=free_below,json=freeBelow,proto3" json:"free_below,omitempty"`
+	// The free sheet to the right of the crop of the work, across its whole height, as `free_below`
+	// is below it: from right of the rightmost stroke or task's crop there, or from the crop's right
+	// edge.
+	FreeRight     *FreeBand `protobuf:"bytes,13,opt,name=free_right,json=freeRight,proto3" json:"free_right,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2170,16 +2171,73 @@ func (x *AskGrownUpRequest) GetPixelsPerMm() float32 {
 	return 0
 }
 
-func (x *AskGrownUpRequest) GetFreeBelow() float32 {
+func (x *AskGrownUpRequest) GetFreeBelow() *FreeBand {
 	if x != nil {
 		return x.FreeBelow
+	}
+	return nil
+}
+
+func (x *AskGrownUpRequest) GetFreeRight() *FreeBand {
+	if x != nil {
+		return x.FreeRight
+	}
+	return nil
+}
+
+// A band of free sheet beyond the crop of the work, in its pixels: down from `from` to `to`, `y`,
+// below it; across, `x`, to its right. `from` is at least the crop's height or width, `to` above
+// `from` and at most 5000 past it, both finite and at most 100000.
+type FreeBand struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Where the band begins.
+	From float32 `protobuf:"fixed32,1,opt,name=from,proto3" json:"from,omitempty"`
+	// Where it ends.
+	To            float32 `protobuf:"fixed32,2,opt,name=to,proto3" json:"to,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *FreeBand) Reset() {
+	*x = FreeBand{}
+	mi := &file_novatrail_api_v1_attempt_proto_msgTypes[21]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *FreeBand) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*FreeBand) ProtoMessage() {}
+
+func (x *FreeBand) ProtoReflect() protoreflect.Message {
+	mi := &file_novatrail_api_v1_attempt_proto_msgTypes[21]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use FreeBand.ProtoReflect.Descriptor instead.
+func (*FreeBand) Descriptor() ([]byte, []int) {
+	return file_novatrail_api_v1_attempt_proto_rawDescGZIP(), []int{21}
+}
+
+func (x *FreeBand) GetFrom() float32 {
+	if x != nil {
+		return x.From
 	}
 	return 0
 }
 
-func (x *AskGrownUpRequest) GetFreeRight() float32 {
+func (x *FreeBand) GetTo() float32 {
 	if x != nil {
-		return x.FreeRight
+		return x.To
 	}
 	return 0
 }
@@ -2198,7 +2256,7 @@ type SheetStroke struct {
 
 func (x *SheetStroke) Reset() {
 	*x = SheetStroke{}
-	mi := &file_novatrail_api_v1_attempt_proto_msgTypes[21]
+	mi := &file_novatrail_api_v1_attempt_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2210,7 +2268,7 @@ func (x *SheetStroke) String() string {
 func (*SheetStroke) ProtoMessage() {}
 
 func (x *SheetStroke) ProtoReflect() protoreflect.Message {
-	mi := &file_novatrail_api_v1_attempt_proto_msgTypes[21]
+	mi := &file_novatrail_api_v1_attempt_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2223,7 +2281,7 @@ func (x *SheetStroke) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SheetStroke.ProtoReflect.Descriptor instead.
 func (*SheetStroke) Descriptor() ([]byte, []int) {
-	return file_novatrail_api_v1_attempt_proto_rawDescGZIP(), []int{21}
+	return file_novatrail_api_v1_attempt_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *SheetStroke) GetId() int32 {
@@ -2261,7 +2319,7 @@ type AskGrownUpResponse struct {
 
 func (x *AskGrownUpResponse) Reset() {
 	*x = AskGrownUpResponse{}
-	mi := &file_novatrail_api_v1_attempt_proto_msgTypes[22]
+	mi := &file_novatrail_api_v1_attempt_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2273,7 +2331,7 @@ func (x *AskGrownUpResponse) String() string {
 func (*AskGrownUpResponse) ProtoMessage() {}
 
 func (x *AskGrownUpResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_novatrail_api_v1_attempt_proto_msgTypes[22]
+	mi := &file_novatrail_api_v1_attempt_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2286,7 +2344,7 @@ func (x *AskGrownUpResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AskGrownUpResponse.ProtoReflect.Descriptor instead.
 func (*AskGrownUpResponse) Descriptor() ([]byte, []int) {
-	return file_novatrail_api_v1_attempt_proto_rawDescGZIP(), []int{22}
+	return file_novatrail_api_v1_attempt_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *AskGrownUpResponse) GetWords() string {
@@ -2340,7 +2398,7 @@ type TutorStroke struct {
 
 func (x *TutorStroke) Reset() {
 	*x = TutorStroke{}
-	mi := &file_novatrail_api_v1_attempt_proto_msgTypes[23]
+	mi := &file_novatrail_api_v1_attempt_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2352,7 +2410,7 @@ func (x *TutorStroke) String() string {
 func (*TutorStroke) ProtoMessage() {}
 
 func (x *TutorStroke) ProtoReflect() protoreflect.Message {
-	mi := &file_novatrail_api_v1_attempt_proto_msgTypes[23]
+	mi := &file_novatrail_api_v1_attempt_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2365,7 +2423,7 @@ func (x *TutorStroke) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TutorStroke.ProtoReflect.Descriptor instead.
 func (*TutorStroke) Descriptor() ([]byte, []int) {
-	return file_novatrail_api_v1_attempt_proto_rawDescGZIP(), []int{23}
+	return file_novatrail_api_v1_attempt_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *TutorStroke) GetPoints() []float32 {
@@ -2411,7 +2469,7 @@ type ReadStatementRequest struct {
 
 func (x *ReadStatementRequest) Reset() {
 	*x = ReadStatementRequest{}
-	mi := &file_novatrail_api_v1_attempt_proto_msgTypes[24]
+	mi := &file_novatrail_api_v1_attempt_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2423,7 +2481,7 @@ func (x *ReadStatementRequest) String() string {
 func (*ReadStatementRequest) ProtoMessage() {}
 
 func (x *ReadStatementRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_novatrail_api_v1_attempt_proto_msgTypes[24]
+	mi := &file_novatrail_api_v1_attempt_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2436,7 +2494,7 @@ func (x *ReadStatementRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReadStatementRequest.ProtoReflect.Descriptor instead.
 func (*ReadStatementRequest) Descriptor() ([]byte, []int) {
-	return file_novatrail_api_v1_attempt_proto_rawDescGZIP(), []int{24}
+	return file_novatrail_api_v1_attempt_proto_rawDescGZIP(), []int{25}
 }
 
 func (x *ReadStatementRequest) GetProfileId() string {
@@ -2501,7 +2559,7 @@ type ReadStatementResponse struct {
 
 func (x *ReadStatementResponse) Reset() {
 	*x = ReadStatementResponse{}
-	mi := &file_novatrail_api_v1_attempt_proto_msgTypes[25]
+	mi := &file_novatrail_api_v1_attempt_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2513,7 +2571,7 @@ func (x *ReadStatementResponse) String() string {
 func (*ReadStatementResponse) ProtoMessage() {}
 
 func (x *ReadStatementResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_novatrail_api_v1_attempt_proto_msgTypes[25]
+	mi := &file_novatrail_api_v1_attempt_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2526,7 +2584,7 @@ func (x *ReadStatementResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReadStatementResponse.ProtoReflect.Descriptor instead.
 func (*ReadStatementResponse) Descriptor() ([]byte, []int) {
-	return file_novatrail_api_v1_attempt_proto_rawDescGZIP(), []int{25}
+	return file_novatrail_api_v1_attempt_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *ReadStatementResponse) GetStatements() []string {
@@ -2574,7 +2632,7 @@ type GetHintResponse struct {
 
 func (x *GetHintResponse) Reset() {
 	*x = GetHintResponse{}
-	mi := &file_novatrail_api_v1_attempt_proto_msgTypes[26]
+	mi := &file_novatrail_api_v1_attempt_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2586,7 +2644,7 @@ func (x *GetHintResponse) String() string {
 func (*GetHintResponse) ProtoMessage() {}
 
 func (x *GetHintResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_novatrail_api_v1_attempt_proto_msgTypes[26]
+	mi := &file_novatrail_api_v1_attempt_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2599,7 +2657,7 @@ func (x *GetHintResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetHintResponse.ProtoReflect.Descriptor instead.
 func (*GetHintResponse) Descriptor() ([]byte, []int) {
-	return file_novatrail_api_v1_attempt_proto_rawDescGZIP(), []int{26}
+	return file_novatrail_api_v1_attempt_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *GetHintResponse) GetHint() isGetHintResponse_Hint {
@@ -2664,7 +2722,7 @@ type Techniques struct {
 
 func (x *Techniques) Reset() {
 	*x = Techniques{}
-	mi := &file_novatrail_api_v1_attempt_proto_msgTypes[27]
+	mi := &file_novatrail_api_v1_attempt_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2676,7 +2734,7 @@ func (x *Techniques) String() string {
 func (*Techniques) ProtoMessage() {}
 
 func (x *Techniques) ProtoReflect() protoreflect.Message {
-	mi := &file_novatrail_api_v1_attempt_proto_msgTypes[27]
+	mi := &file_novatrail_api_v1_attempt_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2689,7 +2747,7 @@ func (x *Techniques) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Techniques.ProtoReflect.Descriptor instead.
 func (*Techniques) Descriptor() ([]byte, []int) {
-	return file_novatrail_api_v1_attempt_proto_rawDescGZIP(), []int{27}
+	return file_novatrail_api_v1_attempt_proto_rawDescGZIP(), []int{28}
 }
 
 func (x *Techniques) GetTechniqueIds() []string {
@@ -2712,7 +2770,7 @@ type RungHint struct {
 
 func (x *RungHint) Reset() {
 	*x = RungHint{}
-	mi := &file_novatrail_api_v1_attempt_proto_msgTypes[28]
+	mi := &file_novatrail_api_v1_attempt_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2724,7 +2782,7 @@ func (x *RungHint) String() string {
 func (*RungHint) ProtoMessage() {}
 
 func (x *RungHint) ProtoReflect() protoreflect.Message {
-	mi := &file_novatrail_api_v1_attempt_proto_msgTypes[28]
+	mi := &file_novatrail_api_v1_attempt_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2737,7 +2795,7 @@ func (x *RungHint) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RungHint.ProtoReflect.Descriptor instead.
 func (*RungHint) Descriptor() ([]byte, []int) {
-	return file_novatrail_api_v1_attempt_proto_rawDescGZIP(), []int{28}
+	return file_novatrail_api_v1_attempt_proto_rawDescGZIP(), []int{29}
 }
 
 func (x *RungHint) GetRung() int32 {
@@ -2769,7 +2827,7 @@ type BeginStepRequest struct {
 
 func (x *BeginStepRequest) Reset() {
 	*x = BeginStepRequest{}
-	mi := &file_novatrail_api_v1_attempt_proto_msgTypes[29]
+	mi := &file_novatrail_api_v1_attempt_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2781,7 +2839,7 @@ func (x *BeginStepRequest) String() string {
 func (*BeginStepRequest) ProtoMessage() {}
 
 func (x *BeginStepRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_novatrail_api_v1_attempt_proto_msgTypes[29]
+	mi := &file_novatrail_api_v1_attempt_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2794,7 +2852,7 @@ func (x *BeginStepRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BeginStepRequest.ProtoReflect.Descriptor instead.
 func (*BeginStepRequest) Descriptor() ([]byte, []int) {
-	return file_novatrail_api_v1_attempt_proto_rawDescGZIP(), []int{29}
+	return file_novatrail_api_v1_attempt_proto_rawDescGZIP(), []int{30}
 }
 
 func (x *BeginStepRequest) GetProfileId() string {
@@ -2829,7 +2887,7 @@ type BeginStepResponse struct {
 
 func (x *BeginStepResponse) Reset() {
 	*x = BeginStepResponse{}
-	mi := &file_novatrail_api_v1_attempt_proto_msgTypes[30]
+	mi := &file_novatrail_api_v1_attempt_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2841,7 +2899,7 @@ func (x *BeginStepResponse) String() string {
 func (*BeginStepResponse) ProtoMessage() {}
 
 func (x *BeginStepResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_novatrail_api_v1_attempt_proto_msgTypes[30]
+	mi := &file_novatrail_api_v1_attempt_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2854,7 +2912,7 @@ func (x *BeginStepResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BeginStepResponse.ProtoReflect.Descriptor instead.
 func (*BeginStepResponse) Descriptor() ([]byte, []int) {
-	return file_novatrail_api_v1_attempt_proto_rawDescGZIP(), []int{30}
+	return file_novatrail_api_v1_attempt_proto_rawDescGZIP(), []int{31}
 }
 
 func (x *BeginStepResponse) GetTechniques() *Techniques {
@@ -2885,7 +2943,7 @@ type ShowSolutionRequest struct {
 
 func (x *ShowSolutionRequest) Reset() {
 	*x = ShowSolutionRequest{}
-	mi := &file_novatrail_api_v1_attempt_proto_msgTypes[31]
+	mi := &file_novatrail_api_v1_attempt_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2897,7 +2955,7 @@ func (x *ShowSolutionRequest) String() string {
 func (*ShowSolutionRequest) ProtoMessage() {}
 
 func (x *ShowSolutionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_novatrail_api_v1_attempt_proto_msgTypes[31]
+	mi := &file_novatrail_api_v1_attempt_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2910,7 +2968,7 @@ func (x *ShowSolutionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ShowSolutionRequest.ProtoReflect.Descriptor instead.
 func (*ShowSolutionRequest) Descriptor() ([]byte, []int) {
-	return file_novatrail_api_v1_attempt_proto_rawDescGZIP(), []int{31}
+	return file_novatrail_api_v1_attempt_proto_rawDescGZIP(), []int{32}
 }
 
 func (x *ShowSolutionRequest) GetProfileId() string {
@@ -2961,7 +3019,7 @@ type ShowSolutionResponse struct {
 
 func (x *ShowSolutionResponse) Reset() {
 	*x = ShowSolutionResponse{}
-	mi := &file_novatrail_api_v1_attempt_proto_msgTypes[32]
+	mi := &file_novatrail_api_v1_attempt_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2973,7 +3031,7 @@ func (x *ShowSolutionResponse) String() string {
 func (*ShowSolutionResponse) ProtoMessage() {}
 
 func (x *ShowSolutionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_novatrail_api_v1_attempt_proto_msgTypes[32]
+	mi := &file_novatrail_api_v1_attempt_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2986,7 +3044,7 @@ func (x *ShowSolutionResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ShowSolutionResponse.ProtoReflect.Descriptor instead.
 func (*ShowSolutionResponse) Descriptor() ([]byte, []int) {
-	return file_novatrail_api_v1_attempt_proto_rawDescGZIP(), []int{32}
+	return file_novatrail_api_v1_attempt_proto_rawDescGZIP(), []int{33}
 }
 
 func (x *ShowSolutionResponse) GetSolved() *SolvedTask {
@@ -3030,7 +3088,7 @@ type ReportProblemRequest struct {
 
 func (x *ReportProblemRequest) Reset() {
 	*x = ReportProblemRequest{}
-	mi := &file_novatrail_api_v1_attempt_proto_msgTypes[33]
+	mi := &file_novatrail_api_v1_attempt_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3042,7 +3100,7 @@ func (x *ReportProblemRequest) String() string {
 func (*ReportProblemRequest) ProtoMessage() {}
 
 func (x *ReportProblemRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_novatrail_api_v1_attempt_proto_msgTypes[33]
+	mi := &file_novatrail_api_v1_attempt_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3055,7 +3113,7 @@ func (x *ReportProblemRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReportProblemRequest.ProtoReflect.Descriptor instead.
 func (*ReportProblemRequest) Descriptor() ([]byte, []int) {
-	return file_novatrail_api_v1_attempt_proto_rawDescGZIP(), []int{33}
+	return file_novatrail_api_v1_attempt_proto_rawDescGZIP(), []int{34}
 }
 
 func (x *ReportProblemRequest) GetProfileId() string {
@@ -3127,7 +3185,7 @@ type ReportProblemResponse struct {
 
 func (x *ReportProblemResponse) Reset() {
 	*x = ReportProblemResponse{}
-	mi := &file_novatrail_api_v1_attempt_proto_msgTypes[34]
+	mi := &file_novatrail_api_v1_attempt_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3139,7 +3197,7 @@ func (x *ReportProblemResponse) String() string {
 func (*ReportProblemResponse) ProtoMessage() {}
 
 func (x *ReportProblemResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_novatrail_api_v1_attempt_proto_msgTypes[34]
+	mi := &file_novatrail_api_v1_attempt_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3152,7 +3210,7 @@ func (x *ReportProblemResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReportProblemResponse.ProtoReflect.Descriptor instead.
 func (*ReportProblemResponse) Descriptor() ([]byte, []int) {
-	return file_novatrail_api_v1_attempt_proto_rawDescGZIP(), []int{34}
+	return file_novatrail_api_v1_attempt_proto_rawDescGZIP(), []int{35}
 }
 
 func (x *ReportProblemResponse) GetReportId() string {
@@ -3190,7 +3248,7 @@ type Work struct {
 
 func (x *Work) Reset() {
 	*x = Work{}
-	mi := &file_novatrail_api_v1_attempt_proto_msgTypes[35]
+	mi := &file_novatrail_api_v1_attempt_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3202,7 +3260,7 @@ func (x *Work) String() string {
 func (*Work) ProtoMessage() {}
 
 func (x *Work) ProtoReflect() protoreflect.Message {
-	mi := &file_novatrail_api_v1_attempt_proto_msgTypes[35]
+	mi := &file_novatrail_api_v1_attempt_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3215,7 +3273,7 @@ func (x *Work) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Work.ProtoReflect.Descriptor instead.
 func (*Work) Descriptor() ([]byte, []int) {
-	return file_novatrail_api_v1_attempt_proto_rawDescGZIP(), []int{35}
+	return file_novatrail_api_v1_attempt_proto_rawDescGZIP(), []int{36}
 }
 
 func (x *Work) GetSurface() isWork_Surface {
@@ -3290,7 +3348,7 @@ type SheetWork struct {
 
 func (x *SheetWork) Reset() {
 	*x = SheetWork{}
-	mi := &file_novatrail_api_v1_attempt_proto_msgTypes[36]
+	mi := &file_novatrail_api_v1_attempt_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3302,7 +3360,7 @@ func (x *SheetWork) String() string {
 func (*SheetWork) ProtoMessage() {}
 
 func (x *SheetWork) ProtoReflect() protoreflect.Message {
-	mi := &file_novatrail_api_v1_attempt_proto_msgTypes[36]
+	mi := &file_novatrail_api_v1_attempt_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3315,7 +3373,7 @@ func (x *SheetWork) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SheetWork.ProtoReflect.Descriptor instead.
 func (*SheetWork) Descriptor() ([]byte, []int) {
-	return file_novatrail_api_v1_attempt_proto_rawDescGZIP(), []int{36}
+	return file_novatrail_api_v1_attempt_proto_rawDescGZIP(), []int{37}
 }
 
 func (x *SheetWork) GetCrop() []byte {
@@ -3337,7 +3395,7 @@ type WorkbookWork struct {
 
 func (x *WorkbookWork) Reset() {
 	*x = WorkbookWork{}
-	mi := &file_novatrail_api_v1_attempt_proto_msgTypes[37]
+	mi := &file_novatrail_api_v1_attempt_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3349,7 +3407,7 @@ func (x *WorkbookWork) String() string {
 func (*WorkbookWork) ProtoMessage() {}
 
 func (x *WorkbookWork) ProtoReflect() protoreflect.Message {
-	mi := &file_novatrail_api_v1_attempt_proto_msgTypes[37]
+	mi := &file_novatrail_api_v1_attempt_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3362,7 +3420,7 @@ func (x *WorkbookWork) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WorkbookWork.ProtoReflect.Descriptor instead.
 func (*WorkbookWork) Descriptor() ([]byte, []int) {
-	return file_novatrail_api_v1_attempt_proto_rawDescGZIP(), []int{37}
+	return file_novatrail_api_v1_attempt_proto_rawDescGZIP(), []int{38}
 }
 
 func (x *WorkbookWork) GetBoxes() []*BoxCrop {
@@ -3394,7 +3452,7 @@ type PaperWork struct {
 
 func (x *PaperWork) Reset() {
 	*x = PaperWork{}
-	mi := &file_novatrail_api_v1_attempt_proto_msgTypes[38]
+	mi := &file_novatrail_api_v1_attempt_proto_msgTypes[39]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3406,7 +3464,7 @@ func (x *PaperWork) String() string {
 func (*PaperWork) ProtoMessage() {}
 
 func (x *PaperWork) ProtoReflect() protoreflect.Message {
-	mi := &file_novatrail_api_v1_attempt_proto_msgTypes[38]
+	mi := &file_novatrail_api_v1_attempt_proto_msgTypes[39]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3419,7 +3477,7 @@ func (x *PaperWork) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PaperWork.ProtoReflect.Descriptor instead.
 func (*PaperWork) Descriptor() ([]byte, []int) {
-	return file_novatrail_api_v1_attempt_proto_rawDescGZIP(), []int{38}
+	return file_novatrail_api_v1_attempt_proto_rawDescGZIP(), []int{39}
 }
 
 func (x *PaperWork) GetStatement() []byte {
@@ -3456,7 +3514,7 @@ type BoxCrop struct {
 
 func (x *BoxCrop) Reset() {
 	*x = BoxCrop{}
-	mi := &file_novatrail_api_v1_attempt_proto_msgTypes[39]
+	mi := &file_novatrail_api_v1_attempt_proto_msgTypes[40]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3468,7 +3526,7 @@ func (x *BoxCrop) String() string {
 func (*BoxCrop) ProtoMessage() {}
 
 func (x *BoxCrop) ProtoReflect() protoreflect.Message {
-	mi := &file_novatrail_api_v1_attempt_proto_msgTypes[39]
+	mi := &file_novatrail_api_v1_attempt_proto_msgTypes[40]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3481,7 +3539,7 @@ func (x *BoxCrop) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BoxCrop.ProtoReflect.Descriptor instead.
 func (*BoxCrop) Descriptor() ([]byte, []int) {
-	return file_novatrail_api_v1_attempt_proto_rawDescGZIP(), []int{39}
+	return file_novatrail_api_v1_attempt_proto_rawDescGZIP(), []int{40}
 }
 
 func (x *BoxCrop) GetAnswerSlot() *v1.AnswerSlotPlace {
@@ -3512,7 +3570,7 @@ type TappedChoice struct {
 
 func (x *TappedChoice) Reset() {
 	*x = TappedChoice{}
-	mi := &file_novatrail_api_v1_attempt_proto_msgTypes[40]
+	mi := &file_novatrail_api_v1_attempt_proto_msgTypes[41]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3524,7 +3582,7 @@ func (x *TappedChoice) String() string {
 func (*TappedChoice) ProtoMessage() {}
 
 func (x *TappedChoice) ProtoReflect() protoreflect.Message {
-	mi := &file_novatrail_api_v1_attempt_proto_msgTypes[40]
+	mi := &file_novatrail_api_v1_attempt_proto_msgTypes[41]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3537,7 +3595,7 @@ func (x *TappedChoice) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TappedChoice.ProtoReflect.Descriptor instead.
 func (*TappedChoice) Descriptor() ([]byte, []int) {
-	return file_novatrail_api_v1_attempt_proto_rawDescGZIP(), []int{40}
+	return file_novatrail_api_v1_attempt_proto_rawDescGZIP(), []int{41}
 }
 
 func (x *TappedChoice) GetAnswerSlot() *v1.AnswerSlotPlace {
@@ -3567,7 +3625,7 @@ type OwnKey struct {
 
 func (x *OwnKey) Reset() {
 	*x = OwnKey{}
-	mi := &file_novatrail_api_v1_attempt_proto_msgTypes[41]
+	mi := &file_novatrail_api_v1_attempt_proto_msgTypes[42]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3579,7 +3637,7 @@ func (x *OwnKey) String() string {
 func (*OwnKey) ProtoMessage() {}
 
 func (x *OwnKey) ProtoReflect() protoreflect.Message {
-	mi := &file_novatrail_api_v1_attempt_proto_msgTypes[41]
+	mi := &file_novatrail_api_v1_attempt_proto_msgTypes[42]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3592,7 +3650,7 @@ func (x *OwnKey) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use OwnKey.ProtoReflect.Descriptor instead.
 func (*OwnKey) Descriptor() ([]byte, []int) {
-	return file_novatrail_api_v1_attempt_proto_rawDescGZIP(), []int{41}
+	return file_novatrail_api_v1_attempt_proto_rawDescGZIP(), []int{42}
 }
 
 func (x *OwnKey) GetProvider() string {
@@ -3623,7 +3681,7 @@ type ItemVerdict struct {
 
 func (x *ItemVerdict) Reset() {
 	*x = ItemVerdict{}
-	mi := &file_novatrail_api_v1_attempt_proto_msgTypes[42]
+	mi := &file_novatrail_api_v1_attempt_proto_msgTypes[43]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3635,7 +3693,7 @@ func (x *ItemVerdict) String() string {
 func (*ItemVerdict) ProtoMessage() {}
 
 func (x *ItemVerdict) ProtoReflect() protoreflect.Message {
-	mi := &file_novatrail_api_v1_attempt_proto_msgTypes[42]
+	mi := &file_novatrail_api_v1_attempt_proto_msgTypes[43]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3648,7 +3706,7 @@ func (x *ItemVerdict) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ItemVerdict.ProtoReflect.Descriptor instead.
 func (*ItemVerdict) Descriptor() ([]byte, []int) {
-	return file_novatrail_api_v1_attempt_proto_rawDescGZIP(), []int{42}
+	return file_novatrail_api_v1_attempt_proto_rawDescGZIP(), []int{43}
 }
 
 func (x *ItemVerdict) GetVerdict() string {
@@ -3692,7 +3750,7 @@ type AnswerSlotVerdict struct {
 
 func (x *AnswerSlotVerdict) Reset() {
 	*x = AnswerSlotVerdict{}
-	mi := &file_novatrail_api_v1_attempt_proto_msgTypes[43]
+	mi := &file_novatrail_api_v1_attempt_proto_msgTypes[44]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3704,7 +3762,7 @@ func (x *AnswerSlotVerdict) String() string {
 func (*AnswerSlotVerdict) ProtoMessage() {}
 
 func (x *AnswerSlotVerdict) ProtoReflect() protoreflect.Message {
-	mi := &file_novatrail_api_v1_attempt_proto_msgTypes[43]
+	mi := &file_novatrail_api_v1_attempt_proto_msgTypes[44]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3717,7 +3775,7 @@ func (x *AnswerSlotVerdict) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AnswerSlotVerdict.ProtoReflect.Descriptor instead.
 func (*AnswerSlotVerdict) Descriptor() ([]byte, []int) {
-	return file_novatrail_api_v1_attempt_proto_rawDescGZIP(), []int{43}
+	return file_novatrail_api_v1_attempt_proto_rawDescGZIP(), []int{44}
 }
 
 func (x *AnswerSlotVerdict) GetAnswerSlot() *v1.AnswerSlotPlace {
@@ -3776,7 +3834,7 @@ type SolvedTask struct {
 
 func (x *SolvedTask) Reset() {
 	*x = SolvedTask{}
-	mi := &file_novatrail_api_v1_attempt_proto_msgTypes[44]
+	mi := &file_novatrail_api_v1_attempt_proto_msgTypes[45]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3788,7 +3846,7 @@ func (x *SolvedTask) String() string {
 func (*SolvedTask) ProtoMessage() {}
 
 func (x *SolvedTask) ProtoReflect() protoreflect.Message {
-	mi := &file_novatrail_api_v1_attempt_proto_msgTypes[44]
+	mi := &file_novatrail_api_v1_attempt_proto_msgTypes[45]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3801,7 +3859,7 @@ func (x *SolvedTask) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SolvedTask.ProtoReflect.Descriptor instead.
 func (*SolvedTask) Descriptor() ([]byte, []int) {
-	return file_novatrail_api_v1_attempt_proto_rawDescGZIP(), []int{44}
+	return file_novatrail_api_v1_attempt_proto_rawDescGZIP(), []int{45}
 }
 
 func (x *SolvedTask) GetKeys() []*AnswerSlotKey {
@@ -3850,7 +3908,7 @@ type Next struct {
 
 func (x *Next) Reset() {
 	*x = Next{}
-	mi := &file_novatrail_api_v1_attempt_proto_msgTypes[45]
+	mi := &file_novatrail_api_v1_attempt_proto_msgTypes[46]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3862,7 +3920,7 @@ func (x *Next) String() string {
 func (*Next) ProtoMessage() {}
 
 func (x *Next) ProtoReflect() protoreflect.Message {
-	mi := &file_novatrail_api_v1_attempt_proto_msgTypes[45]
+	mi := &file_novatrail_api_v1_attempt_proto_msgTypes[46]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3875,7 +3933,7 @@ func (x *Next) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Next.ProtoReflect.Descriptor instead.
 func (*Next) Descriptor() ([]byte, []int) {
-	return file_novatrail_api_v1_attempt_proto_rawDescGZIP(), []int{45}
+	return file_novatrail_api_v1_attempt_proto_rawDescGZIP(), []int{46}
 }
 
 func (x *Next) GetNext() isNext_Next {
@@ -3951,7 +4009,7 @@ type AnswerSlotKey struct {
 
 func (x *AnswerSlotKey) Reset() {
 	*x = AnswerSlotKey{}
-	mi := &file_novatrail_api_v1_attempt_proto_msgTypes[46]
+	mi := &file_novatrail_api_v1_attempt_proto_msgTypes[47]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3963,7 +4021,7 @@ func (x *AnswerSlotKey) String() string {
 func (*AnswerSlotKey) ProtoMessage() {}
 
 func (x *AnswerSlotKey) ProtoReflect() protoreflect.Message {
-	mi := &file_novatrail_api_v1_attempt_proto_msgTypes[46]
+	mi := &file_novatrail_api_v1_attempt_proto_msgTypes[47]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3976,7 +4034,7 @@ func (x *AnswerSlotKey) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AnswerSlotKey.ProtoReflect.Descriptor instead.
 func (*AnswerSlotKey) Descriptor() ([]byte, []int) {
-	return file_novatrail_api_v1_attempt_proto_rawDescGZIP(), []int{46}
+	return file_novatrail_api_v1_attempt_proto_rawDescGZIP(), []int{47}
 }
 
 func (x *AnswerSlotKey) GetAnswerSlot() *v1.AnswerSlotPlace {
@@ -4013,7 +4071,7 @@ type Mark struct {
 
 func (x *Mark) Reset() {
 	*x = Mark{}
-	mi := &file_novatrail_api_v1_attempt_proto_msgTypes[47]
+	mi := &file_novatrail_api_v1_attempt_proto_msgTypes[48]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4025,7 +4083,7 @@ func (x *Mark) String() string {
 func (*Mark) ProtoMessage() {}
 
 func (x *Mark) ProtoReflect() protoreflect.Message {
-	mi := &file_novatrail_api_v1_attempt_proto_msgTypes[47]
+	mi := &file_novatrail_api_v1_attempt_proto_msgTypes[48]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4038,7 +4096,7 @@ func (x *Mark) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Mark.ProtoReflect.Descriptor instead.
 func (*Mark) Descriptor() ([]byte, []int) {
-	return file_novatrail_api_v1_attempt_proto_rawDescGZIP(), []int{47}
+	return file_novatrail_api_v1_attempt_proto_rawDescGZIP(), []int{48}
 }
 
 func (x *Mark) GetKind() MarkKind {
@@ -4246,7 +4304,7 @@ const file_novatrail_api_v1_attempt_proto_rawDesc = "" +
 	"\x10AskTutorResponse\x12\x14\n" +
 	"\x05words\x18\x01 \x01(\tR\x05words\x123\n" +
 	"\aoutcome\x18\x02 \x01(\v2\x19.novatrail.api.v1.OutcomeR\aoutcome\x12\x1a\n" +
-	"\brepeated\x18\x03 \x01(\bR\brepeated\"\xba\x04\n" +
+	"\brepeated\x18\x03 \x01(\bR\brepeated\"\xf2\x04\n" +
 	"\x11AskGrownUpRequest\x12\x1d\n" +
 	"\n" +
 	"profile_id\x18\x01 \x01(\tR\tprofileId\x12\x1d\n" +
@@ -4261,12 +4319,15 @@ const file_novatrail_api_v1_attempt_proto_rawDesc = "" +
 	"\x14clock_offset_minutes\x18\t \x01(\x05H\x00R\x12clockOffsetMinutes\x88\x01\x01\x12%\n" +
 	"\x0ewords_language\x18\n" +
 	" \x01(\tR\rwordsLanguage\x12\"\n" +
-	"\rpixels_per_mm\x18\v \x01(\x02R\vpixelsPerMm\x12\x1d\n" +
+	"\rpixels_per_mm\x18\v \x01(\x02R\vpixelsPerMm\x129\n" +
 	"\n" +
-	"free_below\x18\f \x01(\x02R\tfreeBelow\x12\x1d\n" +
+	"free_below\x18\f \x01(\v2\x1a.novatrail.api.v1.FreeBandR\tfreeBelow\x129\n" +
 	"\n" +
-	"free_right\x18\r \x01(\x02R\tfreeRightB\x17\n" +
-	"\x15_clock_offset_minutes\"5\n" +
+	"free_right\x18\r \x01(\v2\x1a.novatrail.api.v1.FreeBandR\tfreeRightB\x17\n" +
+	"\x15_clock_offset_minutes\".\n" +
+	"\bFreeBand\x12\x12\n" +
+	"\x04from\x18\x01 \x01(\x02R\x04from\x12\x0e\n" +
+	"\x02to\x18\x02 \x01(\x02R\x02to\"5\n" +
 	"\vSheetStroke\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x05R\x02id\x12\x16\n" +
 	"\x06points\x18\x02 \x03(\x02R\x06points\"\xca\x01\n" +
@@ -4463,7 +4524,7 @@ func file_novatrail_api_v1_attempt_proto_rawDescGZIP() []byte {
 }
 
 var file_novatrail_api_v1_attempt_proto_enumTypes = make([]protoimpl.EnumInfo, 5)
-var file_novatrail_api_v1_attempt_proto_msgTypes = make([]protoimpl.MessageInfo, 48)
+var file_novatrail_api_v1_attempt_proto_msgTypes = make([]protoimpl.MessageInfo, 49)
 var file_novatrail_api_v1_attempt_proto_goTypes = []any{
 	(SubmissionEnd)(0),                    // 0: novatrail.api.v1.SubmissionEnd
 	(TutorReply)(0),                       // 1: novatrail.api.v1.TutorReply
@@ -4491,137 +4552,140 @@ var file_novatrail_api_v1_attempt_proto_goTypes = []any{
 	(*TutorTurn)(nil),                     // 23: novatrail.api.v1.TutorTurn
 	(*AskTutorResponse)(nil),              // 24: novatrail.api.v1.AskTutorResponse
 	(*AskGrownUpRequest)(nil),             // 25: novatrail.api.v1.AskGrownUpRequest
-	(*SheetStroke)(nil),                   // 26: novatrail.api.v1.SheetStroke
-	(*AskGrownUpResponse)(nil),            // 27: novatrail.api.v1.AskGrownUpResponse
-	(*TutorStroke)(nil),                   // 28: novatrail.api.v1.TutorStroke
-	(*ReadStatementRequest)(nil),          // 29: novatrail.api.v1.ReadStatementRequest
-	(*ReadStatementResponse)(nil),         // 30: novatrail.api.v1.ReadStatementResponse
-	(*GetHintResponse)(nil),               // 31: novatrail.api.v1.GetHintResponse
-	(*Techniques)(nil),                    // 32: novatrail.api.v1.Techniques
-	(*RungHint)(nil),                      // 33: novatrail.api.v1.RungHint
-	(*BeginStepRequest)(nil),              // 34: novatrail.api.v1.BeginStepRequest
-	(*BeginStepResponse)(nil),             // 35: novatrail.api.v1.BeginStepResponse
-	(*ShowSolutionRequest)(nil),           // 36: novatrail.api.v1.ShowSolutionRequest
-	(*ShowSolutionResponse)(nil),          // 37: novatrail.api.v1.ShowSolutionResponse
-	(*ReportProblemRequest)(nil),          // 38: novatrail.api.v1.ReportProblemRequest
-	(*ReportProblemResponse)(nil),         // 39: novatrail.api.v1.ReportProblemResponse
-	(*Work)(nil),                          // 40: novatrail.api.v1.Work
-	(*SheetWork)(nil),                     // 41: novatrail.api.v1.SheetWork
-	(*WorkbookWork)(nil),                  // 42: novatrail.api.v1.WorkbookWork
-	(*PaperWork)(nil),                     // 43: novatrail.api.v1.PaperWork
-	(*BoxCrop)(nil),                       // 44: novatrail.api.v1.BoxCrop
-	(*TappedChoice)(nil),                  // 45: novatrail.api.v1.TappedChoice
-	(*OwnKey)(nil),                        // 46: novatrail.api.v1.OwnKey
-	(*ItemVerdict)(nil),                   // 47: novatrail.api.v1.ItemVerdict
-	(*AnswerSlotVerdict)(nil),             // 48: novatrail.api.v1.AnswerSlotVerdict
-	(*SolvedTask)(nil),                    // 49: novatrail.api.v1.SolvedTask
-	(*Next)(nil),                          // 50: novatrail.api.v1.Next
-	(*AnswerSlotKey)(nil),                 // 51: novatrail.api.v1.AnswerSlotKey
-	(*Mark)(nil),                          // 52: novatrail.api.v1.Mark
-	(*Outcome)(nil),                       // 53: novatrail.api.v1.Outcome
-	(CloseReason)(0),                      // 54: novatrail.api.v1.CloseReason
-	(*timestamppb.Timestamp)(nil),         // 55: google.protobuf.Timestamp
-	(*v1.AnswerSlotPlace)(nil),            // 56: novatrail.observation.v1.AnswerSlotPlace
-	(*v1.CropBox)(nil),                    // 57: novatrail.observation.v1.CropBox
-	(*EngineChoice)(nil),                  // 58: novatrail.api.v1.EngineChoice
+	(*FreeBand)(nil),                      // 26: novatrail.api.v1.FreeBand
+	(*SheetStroke)(nil),                   // 27: novatrail.api.v1.SheetStroke
+	(*AskGrownUpResponse)(nil),            // 28: novatrail.api.v1.AskGrownUpResponse
+	(*TutorStroke)(nil),                   // 29: novatrail.api.v1.TutorStroke
+	(*ReadStatementRequest)(nil),          // 30: novatrail.api.v1.ReadStatementRequest
+	(*ReadStatementResponse)(nil),         // 31: novatrail.api.v1.ReadStatementResponse
+	(*GetHintResponse)(nil),               // 32: novatrail.api.v1.GetHintResponse
+	(*Techniques)(nil),                    // 33: novatrail.api.v1.Techniques
+	(*RungHint)(nil),                      // 34: novatrail.api.v1.RungHint
+	(*BeginStepRequest)(nil),              // 35: novatrail.api.v1.BeginStepRequest
+	(*BeginStepResponse)(nil),             // 36: novatrail.api.v1.BeginStepResponse
+	(*ShowSolutionRequest)(nil),           // 37: novatrail.api.v1.ShowSolutionRequest
+	(*ShowSolutionResponse)(nil),          // 38: novatrail.api.v1.ShowSolutionResponse
+	(*ReportProblemRequest)(nil),          // 39: novatrail.api.v1.ReportProblemRequest
+	(*ReportProblemResponse)(nil),         // 40: novatrail.api.v1.ReportProblemResponse
+	(*Work)(nil),                          // 41: novatrail.api.v1.Work
+	(*SheetWork)(nil),                     // 42: novatrail.api.v1.SheetWork
+	(*WorkbookWork)(nil),                  // 43: novatrail.api.v1.WorkbookWork
+	(*PaperWork)(nil),                     // 44: novatrail.api.v1.PaperWork
+	(*BoxCrop)(nil),                       // 45: novatrail.api.v1.BoxCrop
+	(*TappedChoice)(nil),                  // 46: novatrail.api.v1.TappedChoice
+	(*OwnKey)(nil),                        // 47: novatrail.api.v1.OwnKey
+	(*ItemVerdict)(nil),                   // 48: novatrail.api.v1.ItemVerdict
+	(*AnswerSlotVerdict)(nil),             // 49: novatrail.api.v1.AnswerSlotVerdict
+	(*SolvedTask)(nil),                    // 50: novatrail.api.v1.SolvedTask
+	(*Next)(nil),                          // 51: novatrail.api.v1.Next
+	(*AnswerSlotKey)(nil),                 // 52: novatrail.api.v1.AnswerSlotKey
+	(*Mark)(nil),                          // 53: novatrail.api.v1.Mark
+	(*Outcome)(nil),                       // 54: novatrail.api.v1.Outcome
+	(CloseReason)(0),                      // 55: novatrail.api.v1.CloseReason
+	(*timestamppb.Timestamp)(nil),         // 56: google.protobuf.Timestamp
+	(*v1.AnswerSlotPlace)(nil),            // 57: novatrail.observation.v1.AnswerSlotPlace
+	(*v1.CropBox)(nil),                    // 58: novatrail.observation.v1.CropBox
+	(*EngineChoice)(nil),                  // 59: novatrail.api.v1.EngineChoice
 }
 var file_novatrail_api_v1_attempt_proto_depIdxs = []int32{
-	40, // 0: novatrail.api.v1.SubmitWorkRequest.work:type_name -> novatrail.api.v1.Work
-	45, // 1: novatrail.api.v1.SubmitWorkRequest.tapped_choices:type_name -> novatrail.api.v1.TappedChoice
-	46, // 2: novatrail.api.v1.SubmitWorkRequest.own_key:type_name -> novatrail.api.v1.OwnKey
-	47, // 3: novatrail.api.v1.SubmitWorkResponse.items:type_name -> novatrail.api.v1.ItemVerdict
-	53, // 4: novatrail.api.v1.SubmitWorkResponse.outcome:type_name -> novatrail.api.v1.Outcome
-	49, // 5: novatrail.api.v1.SubmitWorkResponse.solved:type_name -> novatrail.api.v1.SolvedTask
-	50, // 6: novatrail.api.v1.SubmitWorkResponse.next:type_name -> novatrail.api.v1.Next
-	46, // 7: novatrail.api.v1.SubmitEssayRequest.own_key:type_name -> novatrail.api.v1.OwnKey
+	41, // 0: novatrail.api.v1.SubmitWorkRequest.work:type_name -> novatrail.api.v1.Work
+	46, // 1: novatrail.api.v1.SubmitWorkRequest.tapped_choices:type_name -> novatrail.api.v1.TappedChoice
+	47, // 2: novatrail.api.v1.SubmitWorkRequest.own_key:type_name -> novatrail.api.v1.OwnKey
+	48, // 3: novatrail.api.v1.SubmitWorkResponse.items:type_name -> novatrail.api.v1.ItemVerdict
+	54, // 4: novatrail.api.v1.SubmitWorkResponse.outcome:type_name -> novatrail.api.v1.Outcome
+	50, // 5: novatrail.api.v1.SubmitWorkResponse.solved:type_name -> novatrail.api.v1.SolvedTask
+	51, // 6: novatrail.api.v1.SubmitWorkResponse.next:type_name -> novatrail.api.v1.Next
+	47, // 7: novatrail.api.v1.SubmitEssayRequest.own_key:type_name -> novatrail.api.v1.OwnKey
 	0,  // 8: novatrail.api.v1.SubmitEssayResponse.end:type_name -> novatrail.api.v1.SubmissionEnd
-	53, // 9: novatrail.api.v1.SubmitEssayResponse.outcome:type_name -> novatrail.api.v1.Outcome
-	54, // 10: novatrail.api.v1.SubmitEssayResponse.closed:type_name -> novatrail.api.v1.CloseReason
-	49, // 11: novatrail.api.v1.DoneResponse.solved:type_name -> novatrail.api.v1.SolvedTask
-	50, // 12: novatrail.api.v1.DoneResponse.next:type_name -> novatrail.api.v1.Next
-	40, // 13: novatrail.api.v1.GetRungWordsRequest.work:type_name -> novatrail.api.v1.Work
-	46, // 14: novatrail.api.v1.GetRungWordsRequest.own_key:type_name -> novatrail.api.v1.OwnKey
-	52, // 15: novatrail.api.v1.GetRungWordsResponse.marks:type_name -> novatrail.api.v1.Mark
-	53, // 16: novatrail.api.v1.GetRungWordsResponse.outcome:type_name -> novatrail.api.v1.Outcome
-	40, // 17: novatrail.api.v1.GetCorrectAnswerWordsRequest.work:type_name -> novatrail.api.v1.Work
-	46, // 18: novatrail.api.v1.GetCorrectAnswerWordsRequest.own_key:type_name -> novatrail.api.v1.OwnKey
-	53, // 19: novatrail.api.v1.GetCorrectAnswerWordsResponse.outcome:type_name -> novatrail.api.v1.Outcome
-	46, // 20: novatrail.api.v1.ExplainDifferentlyRequest.own_key:type_name -> novatrail.api.v1.OwnKey
-	53, // 21: novatrail.api.v1.ExplainDifferentlyResponse.outcome:type_name -> novatrail.api.v1.Outcome
-	46, // 22: novatrail.api.v1.GetOpeningWordsRequest.own_key:type_name -> novatrail.api.v1.OwnKey
-	40, // 23: novatrail.api.v1.GetOpeningWordsRequest.work:type_name -> novatrail.api.v1.Work
-	53, // 24: novatrail.api.v1.GetOpeningWordsResponse.outcome:type_name -> novatrail.api.v1.Outcome
+	54, // 9: novatrail.api.v1.SubmitEssayResponse.outcome:type_name -> novatrail.api.v1.Outcome
+	55, // 10: novatrail.api.v1.SubmitEssayResponse.closed:type_name -> novatrail.api.v1.CloseReason
+	50, // 11: novatrail.api.v1.DoneResponse.solved:type_name -> novatrail.api.v1.SolvedTask
+	51, // 12: novatrail.api.v1.DoneResponse.next:type_name -> novatrail.api.v1.Next
+	41, // 13: novatrail.api.v1.GetRungWordsRequest.work:type_name -> novatrail.api.v1.Work
+	47, // 14: novatrail.api.v1.GetRungWordsRequest.own_key:type_name -> novatrail.api.v1.OwnKey
+	53, // 15: novatrail.api.v1.GetRungWordsResponse.marks:type_name -> novatrail.api.v1.Mark
+	54, // 16: novatrail.api.v1.GetRungWordsResponse.outcome:type_name -> novatrail.api.v1.Outcome
+	41, // 17: novatrail.api.v1.GetCorrectAnswerWordsRequest.work:type_name -> novatrail.api.v1.Work
+	47, // 18: novatrail.api.v1.GetCorrectAnswerWordsRequest.own_key:type_name -> novatrail.api.v1.OwnKey
+	54, // 19: novatrail.api.v1.GetCorrectAnswerWordsResponse.outcome:type_name -> novatrail.api.v1.Outcome
+	47, // 20: novatrail.api.v1.ExplainDifferentlyRequest.own_key:type_name -> novatrail.api.v1.OwnKey
+	54, // 21: novatrail.api.v1.ExplainDifferentlyResponse.outcome:type_name -> novatrail.api.v1.Outcome
+	47, // 22: novatrail.api.v1.GetOpeningWordsRequest.own_key:type_name -> novatrail.api.v1.OwnKey
+	41, // 23: novatrail.api.v1.GetOpeningWordsRequest.work:type_name -> novatrail.api.v1.Work
+	54, // 24: novatrail.api.v1.GetOpeningWordsResponse.outcome:type_name -> novatrail.api.v1.Outcome
 	23, // 25: novatrail.api.v1.AskTutorRequest.turns:type_name -> novatrail.api.v1.TutorTurn
-	40, // 26: novatrail.api.v1.AskTutorRequest.work:type_name -> novatrail.api.v1.Work
-	46, // 27: novatrail.api.v1.AskTutorRequest.own_key:type_name -> novatrail.api.v1.OwnKey
-	53, // 28: novatrail.api.v1.AskTutorResponse.outcome:type_name -> novatrail.api.v1.Outcome
+	41, // 26: novatrail.api.v1.AskTutorRequest.work:type_name -> novatrail.api.v1.Work
+	47, // 27: novatrail.api.v1.AskTutorRequest.own_key:type_name -> novatrail.api.v1.OwnKey
+	54, // 28: novatrail.api.v1.AskTutorResponse.outcome:type_name -> novatrail.api.v1.Outcome
 	23, // 29: novatrail.api.v1.AskGrownUpRequest.turns:type_name -> novatrail.api.v1.TutorTurn
-	40, // 30: novatrail.api.v1.AskGrownUpRequest.work:type_name -> novatrail.api.v1.Work
-	26, // 31: novatrail.api.v1.AskGrownUpRequest.strokes:type_name -> novatrail.api.v1.SheetStroke
-	46, // 32: novatrail.api.v1.AskGrownUpRequest.own_key:type_name -> novatrail.api.v1.OwnKey
-	28, // 33: novatrail.api.v1.AskGrownUpResponse.strokes:type_name -> novatrail.api.v1.TutorStroke
-	53, // 34: novatrail.api.v1.AskGrownUpResponse.outcome:type_name -> novatrail.api.v1.Outcome
-	46, // 35: novatrail.api.v1.ReadStatementRequest.own_key:type_name -> novatrail.api.v1.OwnKey
-	53, // 36: novatrail.api.v1.ReadStatementResponse.outcome:type_name -> novatrail.api.v1.Outcome
-	32, // 37: novatrail.api.v1.GetHintResponse.techniques:type_name -> novatrail.api.v1.Techniques
-	33, // 38: novatrail.api.v1.GetHintResponse.rung:type_name -> novatrail.api.v1.RungHint
-	32, // 39: novatrail.api.v1.BeginStepResponse.techniques:type_name -> novatrail.api.v1.Techniques
-	3,  // 40: novatrail.api.v1.ShowSolutionRequest.action:type_name -> novatrail.api.v1.Action
-	49, // 41: novatrail.api.v1.ShowSolutionResponse.solved:type_name -> novatrail.api.v1.SolvedTask
-	50, // 42: novatrail.api.v1.ShowSolutionResponse.next:type_name -> novatrail.api.v1.Next
-	1,  // 43: novatrail.api.v1.ReportProblemRequest.reply:type_name -> novatrail.api.v1.TutorReply
-	2,  // 44: novatrail.api.v1.ReportProblemRequest.kind:type_name -> novatrail.api.v1.ProblemKind
-	55, // 45: novatrail.api.v1.ReportProblemResponse.review_by:type_name -> google.protobuf.Timestamp
-	41, // 46: novatrail.api.v1.Work.sheet:type_name -> novatrail.api.v1.SheetWork
-	42, // 47: novatrail.api.v1.Work.workbook:type_name -> novatrail.api.v1.WorkbookWork
-	43, // 48: novatrail.api.v1.Work.paper:type_name -> novatrail.api.v1.PaperWork
-	44, // 49: novatrail.api.v1.WorkbookWork.boxes:type_name -> novatrail.api.v1.BoxCrop
-	56, // 50: novatrail.api.v1.BoxCrop.answer_slot:type_name -> novatrail.observation.v1.AnswerSlotPlace
-	56, // 51: novatrail.api.v1.TappedChoice.answer_slot:type_name -> novatrail.observation.v1.AnswerSlotPlace
-	48, // 52: novatrail.api.v1.ItemVerdict.answer_slots:type_name -> novatrail.api.v1.AnswerSlotVerdict
-	56, // 53: novatrail.api.v1.AnswerSlotVerdict.answer_slot:type_name -> novatrail.observation.v1.AnswerSlotPlace
-	57, // 54: novatrail.api.v1.AnswerSlotVerdict.crop_box:type_name -> novatrail.observation.v1.CropBox
-	51, // 55: novatrail.api.v1.SolvedTask.keys:type_name -> novatrail.api.v1.AnswerSlotKey
-	58, // 56: novatrail.api.v1.Next.choice:type_name -> novatrail.api.v1.EngineChoice
-	56, // 57: novatrail.api.v1.AnswerSlotKey.answer_slot:type_name -> novatrail.observation.v1.AnswerSlotPlace
-	4,  // 58: novatrail.api.v1.Mark.kind:type_name -> novatrail.api.v1.MarkKind
-	56, // 59: novatrail.api.v1.Mark.answer_slot:type_name -> novatrail.observation.v1.AnswerSlotPlace
-	57, // 60: novatrail.api.v1.Mark.crop_box:type_name -> novatrail.observation.v1.CropBox
-	5,  // 61: novatrail.api.v1.AttemptService.SubmitWork:input_type -> novatrail.api.v1.SubmitWorkRequest
-	9,  // 62: novatrail.api.v1.AttemptService.GetCheckProgress:input_type -> novatrail.api.v1.GetCheckProgressRequest
-	7,  // 63: novatrail.api.v1.AttemptService.SubmitEssay:input_type -> novatrail.api.v1.SubmitEssayRequest
-	11, // 64: novatrail.api.v1.AttemptService.Done:input_type -> novatrail.api.v1.DoneRequest
-	13, // 65: novatrail.api.v1.AttemptService.GetRungWords:input_type -> novatrail.api.v1.GetRungWordsRequest
-	15, // 66: novatrail.api.v1.AttemptService.GetCorrectAnswerWords:input_type -> novatrail.api.v1.GetCorrectAnswerWordsRequest
-	17, // 67: novatrail.api.v1.AttemptService.ExplainDifferently:input_type -> novatrail.api.v1.ExplainDifferentlyRequest
-	19, // 68: novatrail.api.v1.AttemptService.GetHint:input_type -> novatrail.api.v1.GetHintRequest
-	20, // 69: novatrail.api.v1.AttemptService.GetOpeningWords:input_type -> novatrail.api.v1.GetOpeningWordsRequest
-	22, // 70: novatrail.api.v1.AttemptService.AskTutor:input_type -> novatrail.api.v1.AskTutorRequest
-	25, // 71: novatrail.api.v1.AttemptService.AskGrownUp:input_type -> novatrail.api.v1.AskGrownUpRequest
-	29, // 72: novatrail.api.v1.AttemptService.ReadStatement:input_type -> novatrail.api.v1.ReadStatementRequest
-	34, // 73: novatrail.api.v1.AttemptService.BeginStep:input_type -> novatrail.api.v1.BeginStepRequest
-	36, // 74: novatrail.api.v1.AttemptService.ShowSolution:input_type -> novatrail.api.v1.ShowSolutionRequest
-	38, // 75: novatrail.api.v1.AttemptService.ReportProblem:input_type -> novatrail.api.v1.ReportProblemRequest
-	6,  // 76: novatrail.api.v1.AttemptService.SubmitWork:output_type -> novatrail.api.v1.SubmitWorkResponse
-	10, // 77: novatrail.api.v1.AttemptService.GetCheckProgress:output_type -> novatrail.api.v1.GetCheckProgressResponse
-	8,  // 78: novatrail.api.v1.AttemptService.SubmitEssay:output_type -> novatrail.api.v1.SubmitEssayResponse
-	12, // 79: novatrail.api.v1.AttemptService.Done:output_type -> novatrail.api.v1.DoneResponse
-	14, // 80: novatrail.api.v1.AttemptService.GetRungWords:output_type -> novatrail.api.v1.GetRungWordsResponse
-	16, // 81: novatrail.api.v1.AttemptService.GetCorrectAnswerWords:output_type -> novatrail.api.v1.GetCorrectAnswerWordsResponse
-	18, // 82: novatrail.api.v1.AttemptService.ExplainDifferently:output_type -> novatrail.api.v1.ExplainDifferentlyResponse
-	31, // 83: novatrail.api.v1.AttemptService.GetHint:output_type -> novatrail.api.v1.GetHintResponse
-	21, // 84: novatrail.api.v1.AttemptService.GetOpeningWords:output_type -> novatrail.api.v1.GetOpeningWordsResponse
-	24, // 85: novatrail.api.v1.AttemptService.AskTutor:output_type -> novatrail.api.v1.AskTutorResponse
-	27, // 86: novatrail.api.v1.AttemptService.AskGrownUp:output_type -> novatrail.api.v1.AskGrownUpResponse
-	30, // 87: novatrail.api.v1.AttemptService.ReadStatement:output_type -> novatrail.api.v1.ReadStatementResponse
-	35, // 88: novatrail.api.v1.AttemptService.BeginStep:output_type -> novatrail.api.v1.BeginStepResponse
-	37, // 89: novatrail.api.v1.AttemptService.ShowSolution:output_type -> novatrail.api.v1.ShowSolutionResponse
-	39, // 90: novatrail.api.v1.AttemptService.ReportProblem:output_type -> novatrail.api.v1.ReportProblemResponse
-	76, // [76:91] is the sub-list for method output_type
-	61, // [61:76] is the sub-list for method input_type
-	61, // [61:61] is the sub-list for extension type_name
-	61, // [61:61] is the sub-list for extension extendee
-	0,  // [0:61] is the sub-list for field type_name
+	41, // 30: novatrail.api.v1.AskGrownUpRequest.work:type_name -> novatrail.api.v1.Work
+	27, // 31: novatrail.api.v1.AskGrownUpRequest.strokes:type_name -> novatrail.api.v1.SheetStroke
+	47, // 32: novatrail.api.v1.AskGrownUpRequest.own_key:type_name -> novatrail.api.v1.OwnKey
+	26, // 33: novatrail.api.v1.AskGrownUpRequest.free_below:type_name -> novatrail.api.v1.FreeBand
+	26, // 34: novatrail.api.v1.AskGrownUpRequest.free_right:type_name -> novatrail.api.v1.FreeBand
+	29, // 35: novatrail.api.v1.AskGrownUpResponse.strokes:type_name -> novatrail.api.v1.TutorStroke
+	54, // 36: novatrail.api.v1.AskGrownUpResponse.outcome:type_name -> novatrail.api.v1.Outcome
+	47, // 37: novatrail.api.v1.ReadStatementRequest.own_key:type_name -> novatrail.api.v1.OwnKey
+	54, // 38: novatrail.api.v1.ReadStatementResponse.outcome:type_name -> novatrail.api.v1.Outcome
+	33, // 39: novatrail.api.v1.GetHintResponse.techniques:type_name -> novatrail.api.v1.Techniques
+	34, // 40: novatrail.api.v1.GetHintResponse.rung:type_name -> novatrail.api.v1.RungHint
+	33, // 41: novatrail.api.v1.BeginStepResponse.techniques:type_name -> novatrail.api.v1.Techniques
+	3,  // 42: novatrail.api.v1.ShowSolutionRequest.action:type_name -> novatrail.api.v1.Action
+	50, // 43: novatrail.api.v1.ShowSolutionResponse.solved:type_name -> novatrail.api.v1.SolvedTask
+	51, // 44: novatrail.api.v1.ShowSolutionResponse.next:type_name -> novatrail.api.v1.Next
+	1,  // 45: novatrail.api.v1.ReportProblemRequest.reply:type_name -> novatrail.api.v1.TutorReply
+	2,  // 46: novatrail.api.v1.ReportProblemRequest.kind:type_name -> novatrail.api.v1.ProblemKind
+	56, // 47: novatrail.api.v1.ReportProblemResponse.review_by:type_name -> google.protobuf.Timestamp
+	42, // 48: novatrail.api.v1.Work.sheet:type_name -> novatrail.api.v1.SheetWork
+	43, // 49: novatrail.api.v1.Work.workbook:type_name -> novatrail.api.v1.WorkbookWork
+	44, // 50: novatrail.api.v1.Work.paper:type_name -> novatrail.api.v1.PaperWork
+	45, // 51: novatrail.api.v1.WorkbookWork.boxes:type_name -> novatrail.api.v1.BoxCrop
+	57, // 52: novatrail.api.v1.BoxCrop.answer_slot:type_name -> novatrail.observation.v1.AnswerSlotPlace
+	57, // 53: novatrail.api.v1.TappedChoice.answer_slot:type_name -> novatrail.observation.v1.AnswerSlotPlace
+	49, // 54: novatrail.api.v1.ItemVerdict.answer_slots:type_name -> novatrail.api.v1.AnswerSlotVerdict
+	57, // 55: novatrail.api.v1.AnswerSlotVerdict.answer_slot:type_name -> novatrail.observation.v1.AnswerSlotPlace
+	58, // 56: novatrail.api.v1.AnswerSlotVerdict.crop_box:type_name -> novatrail.observation.v1.CropBox
+	52, // 57: novatrail.api.v1.SolvedTask.keys:type_name -> novatrail.api.v1.AnswerSlotKey
+	59, // 58: novatrail.api.v1.Next.choice:type_name -> novatrail.api.v1.EngineChoice
+	57, // 59: novatrail.api.v1.AnswerSlotKey.answer_slot:type_name -> novatrail.observation.v1.AnswerSlotPlace
+	4,  // 60: novatrail.api.v1.Mark.kind:type_name -> novatrail.api.v1.MarkKind
+	57, // 61: novatrail.api.v1.Mark.answer_slot:type_name -> novatrail.observation.v1.AnswerSlotPlace
+	58, // 62: novatrail.api.v1.Mark.crop_box:type_name -> novatrail.observation.v1.CropBox
+	5,  // 63: novatrail.api.v1.AttemptService.SubmitWork:input_type -> novatrail.api.v1.SubmitWorkRequest
+	9,  // 64: novatrail.api.v1.AttemptService.GetCheckProgress:input_type -> novatrail.api.v1.GetCheckProgressRequest
+	7,  // 65: novatrail.api.v1.AttemptService.SubmitEssay:input_type -> novatrail.api.v1.SubmitEssayRequest
+	11, // 66: novatrail.api.v1.AttemptService.Done:input_type -> novatrail.api.v1.DoneRequest
+	13, // 67: novatrail.api.v1.AttemptService.GetRungWords:input_type -> novatrail.api.v1.GetRungWordsRequest
+	15, // 68: novatrail.api.v1.AttemptService.GetCorrectAnswerWords:input_type -> novatrail.api.v1.GetCorrectAnswerWordsRequest
+	17, // 69: novatrail.api.v1.AttemptService.ExplainDifferently:input_type -> novatrail.api.v1.ExplainDifferentlyRequest
+	19, // 70: novatrail.api.v1.AttemptService.GetHint:input_type -> novatrail.api.v1.GetHintRequest
+	20, // 71: novatrail.api.v1.AttemptService.GetOpeningWords:input_type -> novatrail.api.v1.GetOpeningWordsRequest
+	22, // 72: novatrail.api.v1.AttemptService.AskTutor:input_type -> novatrail.api.v1.AskTutorRequest
+	25, // 73: novatrail.api.v1.AttemptService.AskGrownUp:input_type -> novatrail.api.v1.AskGrownUpRequest
+	30, // 74: novatrail.api.v1.AttemptService.ReadStatement:input_type -> novatrail.api.v1.ReadStatementRequest
+	35, // 75: novatrail.api.v1.AttemptService.BeginStep:input_type -> novatrail.api.v1.BeginStepRequest
+	37, // 76: novatrail.api.v1.AttemptService.ShowSolution:input_type -> novatrail.api.v1.ShowSolutionRequest
+	39, // 77: novatrail.api.v1.AttemptService.ReportProblem:input_type -> novatrail.api.v1.ReportProblemRequest
+	6,  // 78: novatrail.api.v1.AttemptService.SubmitWork:output_type -> novatrail.api.v1.SubmitWorkResponse
+	10, // 79: novatrail.api.v1.AttemptService.GetCheckProgress:output_type -> novatrail.api.v1.GetCheckProgressResponse
+	8,  // 80: novatrail.api.v1.AttemptService.SubmitEssay:output_type -> novatrail.api.v1.SubmitEssayResponse
+	12, // 81: novatrail.api.v1.AttemptService.Done:output_type -> novatrail.api.v1.DoneResponse
+	14, // 82: novatrail.api.v1.AttemptService.GetRungWords:output_type -> novatrail.api.v1.GetRungWordsResponse
+	16, // 83: novatrail.api.v1.AttemptService.GetCorrectAnswerWords:output_type -> novatrail.api.v1.GetCorrectAnswerWordsResponse
+	18, // 84: novatrail.api.v1.AttemptService.ExplainDifferently:output_type -> novatrail.api.v1.ExplainDifferentlyResponse
+	32, // 85: novatrail.api.v1.AttemptService.GetHint:output_type -> novatrail.api.v1.GetHintResponse
+	21, // 86: novatrail.api.v1.AttemptService.GetOpeningWords:output_type -> novatrail.api.v1.GetOpeningWordsResponse
+	24, // 87: novatrail.api.v1.AttemptService.AskTutor:output_type -> novatrail.api.v1.AskTutorResponse
+	28, // 88: novatrail.api.v1.AttemptService.AskGrownUp:output_type -> novatrail.api.v1.AskGrownUpResponse
+	31, // 89: novatrail.api.v1.AttemptService.ReadStatement:output_type -> novatrail.api.v1.ReadStatementResponse
+	36, // 90: novatrail.api.v1.AttemptService.BeginStep:output_type -> novatrail.api.v1.BeginStepResponse
+	38, // 91: novatrail.api.v1.AttemptService.ShowSolution:output_type -> novatrail.api.v1.ShowSolutionResponse
+	40, // 92: novatrail.api.v1.AttemptService.ReportProblem:output_type -> novatrail.api.v1.ReportProblemResponse
+	78, // [78:93] is the sub-list for method output_type
+	63, // [63:78] is the sub-list for method input_type
+	63, // [63:63] is the sub-list for extension type_name
+	63, // [63:63] is the sub-list for extension extendee
+	0,  // [0:63] is the sub-list for field type_name
 }
 
 func init() { file_novatrail_api_v1_attempt_proto_init() }
@@ -4640,23 +4704,23 @@ func file_novatrail_api_v1_attempt_proto_init() {
 	file_novatrail_api_v1_attempt_proto_msgTypes[15].OneofWrappers = []any{}
 	file_novatrail_api_v1_attempt_proto_msgTypes[17].OneofWrappers = []any{}
 	file_novatrail_api_v1_attempt_proto_msgTypes[20].OneofWrappers = []any{}
-	file_novatrail_api_v1_attempt_proto_msgTypes[24].OneofWrappers = []any{}
-	file_novatrail_api_v1_attempt_proto_msgTypes[26].OneofWrappers = []any{
+	file_novatrail_api_v1_attempt_proto_msgTypes[25].OneofWrappers = []any{}
+	file_novatrail_api_v1_attempt_proto_msgTypes[27].OneofWrappers = []any{
 		(*GetHintResponse_Techniques)(nil),
 		(*GetHintResponse_Rung)(nil),
 	}
-	file_novatrail_api_v1_attempt_proto_msgTypes[35].OneofWrappers = []any{
+	file_novatrail_api_v1_attempt_proto_msgTypes[36].OneofWrappers = []any{
 		(*Work_Sheet)(nil),
 		(*Work_Workbook)(nil),
 		(*Work_Paper)(nil),
 	}
-	file_novatrail_api_v1_attempt_proto_msgTypes[43].OneofWrappers = []any{}
-	file_novatrail_api_v1_attempt_proto_msgTypes[45].OneofWrappers = []any{
+	file_novatrail_api_v1_attempt_proto_msgTypes[44].OneofWrappers = []any{}
+	file_novatrail_api_v1_attempt_proto_msgTypes[46].OneofWrappers = []any{
 		(*Next_Segment)(nil),
 		(*Next_SegmentsEnded)(nil),
 		(*Next_Choice)(nil),
 	}
-	file_novatrail_api_v1_attempt_proto_msgTypes[47].OneofWrappers = []any{
+	file_novatrail_api_v1_attempt_proto_msgTypes[48].OneofWrappers = []any{
 		(*Mark_AnswerSlot)(nil),
 		(*Mark_CropBox)(nil),
 	}
@@ -4666,7 +4730,7 @@ func file_novatrail_api_v1_attempt_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_novatrail_api_v1_attempt_proto_rawDesc), len(file_novatrail_api_v1_attempt_proto_rawDesc)),
 			NumEnums:      5,
-			NumMessages:   48,
+			NumMessages:   49,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

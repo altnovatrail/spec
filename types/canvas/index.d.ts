@@ -602,16 +602,24 @@ export interface DrawingCover {
 }
 
 /**
- * The free sheet beyond the drawing's crop of grown-up mode, in the crop's pixels: how deep below
- * its bottom edge, across its whole width, and how far right of its right edge, across its whole
- * height, the sheet holds no stroke, no tracing paper, shown or hidden, and no edge of the sheet,
- * a margin kept from each; 0 when none, at most three times the crop's longer edge. It is
- * `free_below` and `free_right` of the contract's `AskGrownUpRequest`: the drawing writes there
- * what has no room in the crop.
+ * A band of free sheet beyond the drawing's crop, in the crop's pixels: from `from` to `to`, down
+ * below the crop or across to its right — `FreeBand` of the contract's `AskGrownUpRequest`.
+ */
+export interface FreeBand {
+  readonly from: number;
+  readonly to: number;
+}
+
+/**
+ * The free sheet beyond the drawing's crop of grown-up mode, where the drawing writes what has no
+ * room in the crop: `below` it, across its whole width, from below the lowest stroke or tracing
+ * paper, shown or hidden, there, a margin kept, or from the crop's bottom edge when that is
+ * lower, down to the sheet's edge or at most three times the crop's longer edge on; `right` of
+ * it, across its whole height, the same. A side with no free sheet is absent.
  */
 export interface DrawingRoom {
-  readonly below: number;
-  readonly right: number;
+  readonly below?: FreeBand;
+  readonly right?: FreeBand;
 }
 
 /**
