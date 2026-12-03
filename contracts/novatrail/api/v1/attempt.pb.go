@@ -2049,7 +2049,16 @@ type AskGrownUpRequest struct {
 	// How many pixels of the crop of the work make a millimetre of the task's page, the page's width
 	// of 1000 units of the sheet taken as the 210 mm of A4: what a request in millimetres, as a grid
 	// every 2 mm, is drawn by. 0 when unknown; else finite, above 0 and at most 100.
-	PixelsPerMm   float32 `protobuf:"fixed32,11,opt,name=pixels_per_mm,json=pixelsPerMm,proto3" json:"pixels_per_mm,omitempty"`
+	PixelsPerMm float32 `protobuf:"fixed32,11,opt,name=pixels_per_mm,json=pixelsPerMm,proto3" json:"pixels_per_mm,omitempty"`
+	// The free sheet below the crop of the work, as the element measured it: how deep, in pixels of
+	// the crop, below its bottom edge and across its whole width, the sheet holds no stroke, no
+	// task's crop and no edge of the sheet. The drawing writes there what has no room in the crop,
+	// and the element moves the view to it as it puts the act on the sheet. 0 when none; else finite
+	// and at most 5000.
+	FreeBelow float32 `protobuf:"fixed32,12,opt,name=free_below,json=freeBelow,proto3" json:"free_below,omitempty"`
+	// The free sheet to the right of the crop of the work, as `free_below` is below it: how far, in
+	// pixels of the crop, right of its right edge and across its whole height.
+	FreeRight     float32 `protobuf:"fixed32,13,opt,name=free_right,json=freeRight,proto3" json:"free_right,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2157,6 +2166,20 @@ func (x *AskGrownUpRequest) GetWordsLanguage() string {
 func (x *AskGrownUpRequest) GetPixelsPerMm() float32 {
 	if x != nil {
 		return x.PixelsPerMm
+	}
+	return 0
+}
+
+func (x *AskGrownUpRequest) GetFreeBelow() float32 {
+	if x != nil {
+		return x.FreeBelow
+	}
+	return 0
+}
+
+func (x *AskGrownUpRequest) GetFreeRight() float32 {
+	if x != nil {
+		return x.FreeRight
 	}
 	return 0
 }
@@ -2305,7 +2328,7 @@ func (x *AskGrownUpResponse) GetRepeated() bool {
 type TutorStroke struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Its points across and down in pixels of the crop of the work, in pairs: x1, y1, x2, y2, …, at
-	// least two points.
+	// least two points, each in the crop or in the free sheet beyond it that the request named.
 	Points []float32 `protobuf:"fixed32,1,rep,packed,name=points,proto3" json:"points,omitempty"`
 	// Its colour, `#rrggbb`.
 	Color string `protobuf:"bytes,2,opt,name=color,proto3" json:"color,omitempty"`
@@ -4223,7 +4246,7 @@ const file_novatrail_api_v1_attempt_proto_rawDesc = "" +
 	"\x10AskTutorResponse\x12\x14\n" +
 	"\x05words\x18\x01 \x01(\tR\x05words\x123\n" +
 	"\aoutcome\x18\x02 \x01(\v2\x19.novatrail.api.v1.OutcomeR\aoutcome\x12\x1a\n" +
-	"\brepeated\x18\x03 \x01(\bR\brepeated\"\xfc\x03\n" +
+	"\brepeated\x18\x03 \x01(\bR\brepeated\"\xba\x04\n" +
 	"\x11AskGrownUpRequest\x12\x1d\n" +
 	"\n" +
 	"profile_id\x18\x01 \x01(\tR\tprofileId\x12\x1d\n" +
@@ -4238,7 +4261,11 @@ const file_novatrail_api_v1_attempt_proto_rawDesc = "" +
 	"\x14clock_offset_minutes\x18\t \x01(\x05H\x00R\x12clockOffsetMinutes\x88\x01\x01\x12%\n" +
 	"\x0ewords_language\x18\n" +
 	" \x01(\tR\rwordsLanguage\x12\"\n" +
-	"\rpixels_per_mm\x18\v \x01(\x02R\vpixelsPerMmB\x17\n" +
+	"\rpixels_per_mm\x18\v \x01(\x02R\vpixelsPerMm\x12\x1d\n" +
+	"\n" +
+	"free_below\x18\f \x01(\x02R\tfreeBelow\x12\x1d\n" +
+	"\n" +
+	"free_right\x18\r \x01(\x02R\tfreeRightB\x17\n" +
 	"\x15_clock_offset_minutes\"5\n" +
 	"\vSheetStroke\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x05R\x02id\x12\x16\n" +

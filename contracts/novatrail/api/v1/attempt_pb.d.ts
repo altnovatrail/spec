@@ -1120,6 +1120,25 @@ export declare type AskGrownUpRequest = Message<"novatrail.api.v1.AskGrownUpRequ
    * @generated from field: float pixels_per_mm = 11;
    */
   pixelsPerMm: number;
+
+  /**
+   * The free sheet below the crop of the work, as the element measured it: how deep, in pixels of
+   * the crop, below its bottom edge and across its whole width, the sheet holds no stroke, no
+   * task's crop and no edge of the sheet. The drawing writes there what has no room in the crop,
+   * and the element moves the view to it as it puts the act on the sheet. 0 when none; else finite
+   * and at most 5000.
+   *
+   * @generated from field: float free_below = 12;
+   */
+  freeBelow: number;
+
+  /**
+   * The free sheet to the right of the crop of the work, as `free_below` is below it: how far, in
+   * pixels of the crop, right of its right edge and across its whole height.
+   *
+   * @generated from field: float free_right = 13;
+   */
+  freeRight: number;
 };
 
 /**
@@ -1214,7 +1233,7 @@ export declare const AskGrownUpResponseSchema: GenMessage<AskGrownUpResponse>;
 export declare type TutorStroke = Message<"novatrail.api.v1.TutorStroke"> & {
   /**
    * Its points across and down in pixels of the crop of the work, in pairs: x1, y1, x2, y2, …, at
-   * least two points.
+   * least two points, each in the crop or in the free sheet beyond it that the request named.
    *
    * @generated from field: repeated float points = 1;
    */

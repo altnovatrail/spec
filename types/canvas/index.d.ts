@@ -602,6 +602,19 @@ export interface DrawingCover {
 }
 
 /**
+ * The free sheet beyond the drawing's crop of grown-up mode, in the crop's pixels: how deep below
+ * its bottom edge, across its whole width, and how far right of its right edge, across its whole
+ * height, the sheet holds no stroke, no tracing paper, shown or hidden, and no edge of the sheet,
+ * a margin kept from each; 0 when none, at most three times the crop's longer edge. It is
+ * `free_below` and `free_right` of the contract's `AskGrownUpRequest`: the drawing writes there
+ * what has no room in the crop.
+ */
+export interface DrawingRoom {
+  readonly below: number;
+  readonly right: number;
+}
+
+/**
  * The tutor's act in grown-up mode, as the drawing gave it on a crop of a task from paper: the
  * strokes to write, each with its points across and down in the crop's pixels, in pairs, at least
  * two points, its colour and the width of its line in the crop's pixels, and the IDs of the strokes
@@ -658,6 +671,8 @@ export interface ExportedPaper {
    * `SheetWork.crop`, and the crop of an essay. Absent on a task from a photo.
    */
   readonly strokes?: Blob;
+  /** The free sheet beyond the crop: given by `exportForDrawing()` alone. */
+  readonly free?: DrawingRoom;
 }
 
 /**
@@ -974,8 +989,8 @@ export interface CanvasElement extends HTMLElement {
    * in sight that the grown-up sees free — the element's own bar of buttons and what `cover` names
    * left out, so that the tutor writes nowhere they hide; the tracing paper where it lies, when
    * shown, and every stroke there, in its style —, with room to write in, at most 1568 px on its longer edge, the task's
-   * crop as `exportWork()` gives it, and the context of the submission for
-   * `cropStrokes` and `drawTutor`. A sheet with no stroke gives it too. Without a task from paper it
+   * crop as `exportWork()` gives it, the free sheet beyond the crop, `free`, and the context of
+   * the submission for `cropStrokes` and `drawTutor`. A sheet with no stroke gives it too. Without a task from paper it
    * is a TypeError.
    */
   exportForDrawing(cover?: DrawingCover): Promise<ExportedPaper>;
@@ -989,8 +1004,11 @@ export interface CanvasElement extends HTMLElement {
    * The tutor's act in grown-up mode put on the sheet, by the context of the submission whose crop
    * the drawing read: one `tutor` event, its strokes on the tracing paper when the context's
    * tracing paper is shown, else on the sheet, of the pen kind "liner", and the strokes it takes off
-   * among those the sheet shows. Its strokes are drawn one after another, at the speed of a hand but
-   * all within 3 s, and at once with reduced motion; an undo takes the act back whole. It sends
+   * among those the sheet shows; its points lie in the crop or in the free sheet beyond it. Before
+   * the first stroke the view moves by the least that brings the whole act into the part in sight
+   * the drawing's crop was cut of — the bar and the cover left out as then —, smoothly, and at once
+   * with reduced motion; it stays there. Its strokes are drawn one after another, at the speed of a
+   * hand but all within 3 s, and at once with reduced motion; an undo takes the act back whole. It sends
    * `historychange` at once, and resolves once the last stroke is drawn, or at once when the drawing
    * is cut short. An act with an ID the sheet does not show, a point off the sheet or a colour that
    * is not `#rrggbb` is a TypeError, thrown before anything changes.
