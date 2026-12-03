@@ -1,5 +1,6 @@
 # spec's own checks: the documents, the module format, the admission table, the deployment
-# configuration, the legal texts, the age of digital consent, the format of the export, the types
+# configuration, the legal texts, the age of digital consent, the format of the export, the widget
+# protocol, the types
 # of each in Go and TypeScript, the Go module code takes from a release and its zip, the licenses
 # of the packages of tools/, the version the next release takes and the files it carries. The
 # tests of tools/ run in three jobs, and one job of its own sends their coverage to Codecov; the
@@ -122,6 +123,12 @@ jobs:
       - name: Export format
         if: ${{ !cancelled() && steps.image.outcome == 'success' }}
         run: tools/toolchain/toolchain.sh spec export-check
+
+      # widget-protocol/: its schemas, its examples, and its cases of the conformance tests with the
+      # documents they open, read as widget-protocol/README.md lays them out.
+      - name: Widget protocol
+        if: ${{ !cancelled() && steps.image.outcome == 'success' }}
+        run: tools/toolchain/toolchain.sh spec widget-protocol-check
 
       # The types of the module format: those its schemas give, file for file, and each value of
       # format/ read by its Go type and written back as it was, and taken by tsc as a value of its

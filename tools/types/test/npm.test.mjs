@@ -9,7 +9,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { TAR } from "../../shared.mjs";
-import { EXPORT_V2_LINE, EXPORT_V3_LINE, EXPORT_V4_LINE, EXPORT_V5_LINE, EXPORT_V6_LINE, EXPORT_V7_LINE, EXPORT_V8_LINE, FIRST_ADMISSION_LINE, FIRST_CANVAS_LINE, FIRST_CONSENT_AGE_LINE, FIRST_DEPLOYMENT_LINE, FIRST_EXPORT_LINE, FIRST_LEGAL_LINE, LEGAL_V2_LINE, LEGAL_V3_LINE, FIRST_PAGE_LINE, FIRST_AREAS_LINE, NAME, archiveOf, checkArchive, filesOf, manifestOf, packOf, writePackage } from "../npm.mjs";
+import { EXPORT_V2_LINE, EXPORT_V3_LINE, EXPORT_V4_LINE, EXPORT_V5_LINE, EXPORT_V6_LINE, EXPORT_V7_LINE, EXPORT_V8_LINE, FIRST_ADMISSION_LINE, FIRST_CANVAS_LINE, FIRST_CONSENT_AGE_LINE, FIRST_DEPLOYMENT_LINE, FIRST_EXPORT_LINE, FIRST_LEGAL_LINE, LEGAL_V2_LINE, LEGAL_V3_LINE, FIRST_PAGE_LINE, FIRST_AREAS_LINE, FIRST_WIDGET_PROTOCOL_LINE, NAME, archiveOf, checkArchive, filesOf, manifestOf, packOf, writePackage } from "../npm.mjs";
 import { treeOf } from "../../npm-package.mjs";
 import { compareLines } from "../../release/version.mjs";
 import { scratchRepository, writeFile } from "../../release/test/repository.mjs";
@@ -215,7 +215,7 @@ test("from the line 0.17 on, the package holds and exports the types of the lega
     assert.ok(files.some(({ file, from }) => file === "legalv3/index.d.ts" && from === "types/legalv3/index.d.ts"), version);
     assert.ok(!files.some(({ file }) => file.startsWith("legalv2/") || file.startsWith("legalv1/")), version);
     const manifest = manifestOf(version);
-    assert.deepEqual(manifest.files, ["formatv0", "canvas", "admissionv0", "format", "deploymentv1", "legalv3", "consentagev1", exportOfLine(version)]);
+    assert.deepEqual(manifest.files, ["formatv0", "canvas", "admissionv0", "format", "deploymentv1", "legalv3", "consentagev1", exportOfLine(version), ...(compareLines(version.split(".").slice(0, 2).join("."), FIRST_WIDGET_PROTOCOL_LINE) >= 0 ? ["widget-protocol"] : [])]);
     assert.deepEqual(manifest.exports["./legalv3"], { types: "./legalv3/index.d.ts" });
     assert.equal(manifest.exports["./legalv2"], undefined);
   }
@@ -232,7 +232,7 @@ test("from the line 0.17 on, the package holds and exports the types of the expo
   const tree = treeOf(spec);
   for (const version of ["0.17.0", "0.18.0", "0.19.0", "0.20.0", "0.22.0", "0.23.0", "0.25.0", "1.0.0"]) {
     const name = exportOfLine(version);
-    const files = filesOf(version, tree);
+    const files = filesOf(version, tree).filter(({ file }) => !file.startsWith("widget-protocol/"));
     assert.deepEqual(files.at(-1), { file: `${name}/index.d.ts`, from: `types/${name}/index.d.ts` }, version);
     assert.equal(files.filter(({ file }) => file.startsWith("export")).length, 1, version);
     const manifest = manifestOf(version);
@@ -406,4 +406,22 @@ test("the script packs spec's own package and prints the archive's path, or says
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test("from the line 0.26 on, the package holds the widget protocol's schemas, cases and documents, at their paths in the tree", () => {
+  assert.equal(FIRST_WIDGET_PROTOCOL_LINE, "0.26");
+  const tree = treeOf(spec);
+  const wanted = [...tree.list("widget-protocol/schemas"), ...tree.list("widget-protocol/conformance")];
+  assert.ok(wanted.includes("widget-protocol/schemas/to-widget.schema.json") && wanted.includes("widget-protocol/conformance/documents/silent.html"));
+  for (const version of ["0.26.0", "1.0.0"]) {
+    const held = filesOf(version, tree).filter(({ file }) => file.startsWith("widget-protocol/"));
+    assert.deepEqual(held, wanted.map((from) => ({ file: from, from })), version);
+    const manifest = manifestOf(version);
+    assert.equal(manifest.files.at(-1), "widget-protocol");
+    assert.equal(manifest.exports["./widget-protocol/schemas/*.json"], "./widget-protocol/schemas/*.json");
+    assert.equal(manifest.exports["./widget-protocol/conformance/*"], "./widget-protocol/conformance/*");
+    assert.match(manifest.description, /And the widget protocol: its schemas, and the cases of its conformance tests/);
+  }
+  assert.equal(filesOf("0.25.9", tree).some(({ file }) => file.startsWith("widget-protocol/")), false);
+  assert.equal(manifestOf("0.25.9").files.includes("widget-protocol"), false);
 });

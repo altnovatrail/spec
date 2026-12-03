@@ -24,6 +24,7 @@ func scratch(t *testing.T, goMod string) string {
 	write(t, root, "legal/VERSION", "1\n")
 	write(t, root, "consent-age/VERSION", "1\n")
 	write(t, root, "export/VERSION", "1\n")
+	write(t, root, "widget-protocol/VERSION", "1.0\n")
 	write(t, root, "types/formatv0/doc.go", "package formatv0\n")
 	commit(t, root)
 	return root
@@ -63,7 +64,7 @@ func TestTheModuleCarriesEveryFile(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(report, "github.com/altnovatrail/spec@v0.3.0") || !strings.Contains(report, "the 8 files of format/, admission/, deployment/, legal/, consent-age/, export/ and types/") {
+	if !strings.Contains(report, "github.com/altnovatrail/spec@v0.3.0") || !strings.Contains(report, "the 9 files of format/, admission/, deployment/, legal/, consent-age/, export/, widget-protocol/ and types/") {
 		t.Fatalf("report: %s", report)
 	}
 }
@@ -191,7 +192,7 @@ func TestTheContractsModuleCarriesEveryFile(t *testing.T) {
 		t.Fatalf("report: %s", report)
 	}
 	// spec's own module leaves contracts/, a module of its own, out.
-	if report, err := check(root, "HEAD", "0.7", "."); err != nil || !strings.Contains(report, "the 8 files of format/, admission/, deployment/, legal/, consent-age/, export/ and types/") {
+	if report, err := check(root, "HEAD", "0.7", "."); err != nil || !strings.Contains(report, "the 9 files of format/, admission/, deployment/, legal/, consent-age/, export/, widget-protocol/ and types/") {
 		t.Fatalf("the root beside the contracts: %s, %v", report, err)
 	}
 }

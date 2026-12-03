@@ -42,6 +42,8 @@ From 0.25.0 on, `@altnovatrail/spec/exportv8` takes the place of `@altnovatrail/
 
 From 0.24.0 on, it holds the closed list of areas too, `@altnovatrail/spec/format/areas.json`: the JSON of the format's [`areas.yaml`](https://github.com/altnovatrail/spec/blob/main/format/areas.yaml), the title of each area in each language of the interface and the fallback area of each subject ([the format's text](https://github.com/altnovatrail/spec/blob/main/format/README.md)). An interface reads the titles from it; its type is `Areas` of `formatv0`, and an area's code is `Area`.
 
+From 0.26.0 on, it holds the widget protocol too, under `@altnovatrail/spec/widget-protocol/`, as files of [the protocol's folder](https://github.com/altnovatrail/spec/tree/main/widget-protocol), byte for byte and at the same paths: its JSON Schemas, `widget-protocol/schemas/<file>.schema.json` — the envelope of JSON-RPC 2.0, the messages the widget and the host receive, what they share, a bundle's file and the list of withdrawn bundles —, and its conformance tests, `widget-protocol/conformance/host/<case>.json` and `widget-protocol/conformance/widget/<case>.json`, with the documents the host's cases open, `widget-protocol/conformance/documents/<name>.html`. A widget's shell and a host read the schemas as JSON, and their tests run the cases, with no file of `spec` beside them; no type is generated from them here.
+
 The types are declarations alone, with no code to run, so import them with `import type`; the JSON of the page and of the areas is data, which a module imports with `with { type: "json" }` or reads as a file:
 
 ```ts

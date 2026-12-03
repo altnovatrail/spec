@@ -112,7 +112,7 @@ export const specProfile = {
     archives: [ARCHIVES],
     // The template's log names its next free number as a repository's does.
     logs: ["docs/decisions.md", "repo-template/files/docs/decisions.md"],
-    prose: ["format", "admission", "deployment", "legal", "consent-age", "export"],
+    prose: ["format", "admission", "deployment", "legal", "consent-age", "export", "widget-protocol"],
   },
   excluded: { names: [".git", "node_modules"], paths: ["tools/docs-check/test/fixtures", "tools/format-check/test/fixtures", ".repos"] },
 };

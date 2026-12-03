@@ -2,14 +2,15 @@
 //
 //   { git show <commit>:format/VERSION; echo --; git show <commit>:admission/VERSION; echo --;
 //     git show <commit>:deployment/VERSION; echo --; git show <commit>:legal/VERSION; echo --;
-//     git show <commit>:consent-age/VERSION; echo --; git show <commit>:export/VERSION; } \
+//     git show <commit>:consent-age/VERSION; echo --; git show <commit>:export/VERSION; echo --;
+//     git show <commit>:widget-protocol/VERSION; } \
 //       | node tools/release/files.mjs <line> [<tag>]
 //
 // A release carries each normative part that has a version of its own as one file,
 // <part>-<version>.tar.gz, for each version of it the platform reads, at the version its VERSION
 // names at the commit: the format from FIRST_FILES_LINE on, and the admission table, the
-// deployment configuration, the legal texts, the table of the age of digital consent and the
-// format of the export each from its own FIRST_<PART>_LINE on.
+// deployment configuration, the legal texts, the table of the age of digital consent, the format of
+// the export and the widget protocol each from its own FIRST_<PART>_LINE on.
 // Their VERSION files come on stdin in that order, apart by lines --. Any of them may be missing
 // from the commit, and then its side of the line is empty; a release of a line before a part's
 // first reads no VERSION of that part. From FIRST_NPM_LINE on, it carries the npm package
@@ -24,7 +25,7 @@
 // Takes nothing from its command line but the line and the tag, which it checks for their form.
 
 import fs from "node:fs";
-import { FIRST_ADMISSION_LINE, FIRST_CONSENT_AGE_LINE, FIRST_DEPLOYMENT_LINE, FIRST_EXPORT_LINE, FIRST_LEGAL_LINE, archiveOf } from "../types/npm.mjs";
+import { FIRST_ADMISSION_LINE, FIRST_CONSENT_AGE_LINE, FIRST_DEPLOYMENT_LINE, FIRST_EXPORT_LINE, FIRST_LEGAL_LINE, FIRST_WIDGET_PROTOCOL_LINE, archiveOf } from "../types/npm.mjs";
 import { archiveOf as contractsArchiveOf } from "../contracts/npm.mjs";
 import { FIRST_FILES_LINE, LINE, RELEASE_TAG, compareLines } from "./version.mjs";
 import { isMain } from "../shared.mjs";
@@ -41,6 +42,7 @@ export { FIRST_DEPLOYMENT_LINE };
 export { FIRST_LEGAL_LINE };
 export { FIRST_CONSENT_AGE_LINE };
 export { FIRST_EXPORT_LINE };
+export { FIRST_WIDGET_PROTOCOL_LINE };
 
 const VERSION = /^((?:0|[1-9]\d*)\.(?:0|[1-9]\d*))\n$/;
 const INTEGER = /^([1-9]\d*)\n$/;
@@ -78,12 +80,13 @@ export function exportVersion(text) {
 }
 
 // The text of format/VERSION, of admission/VERSION, of deployment/VERSION, of legal/VERSION, of
-// consent-age/VERSION and of export/VERSION, apart by lines --: { format, admission, deployment,
-// legal, consentAge, export }, each the file's text, and null for each that no line -- comes before.
+// consent-age/VERSION, of export/VERSION and of widget-protocol/VERSION, apart by lines --:
+// { format, admission, deployment, legal, consentAge, export, widgetProtocol }, each the file's text,
+// and null for each that no line -- comes before.
 export function versionTexts(text) {
   const parts = text.split(/^--\n/m);
-  if (parts.length > 6) throw new Error("the VERSION files are format/VERSION, a line --, admission/VERSION, a line --, deployment/VERSION, a line --, legal/VERSION, a line --, consent-age/VERSION, a line --, and export/VERSION: there are more lines --");
-  return { format: parts[0], admission: parts[1] ?? null, deployment: parts[2] ?? null, legal: parts[3] ?? null, consentAge: parts[4] ?? null, export: parts[5] ?? null };
+  if (parts.length > 7) throw new Error("the VERSION files are format/VERSION, a line --, admission/VERSION, a line --, deployment/VERSION, a line --, legal/VERSION, a line --, consent-age/VERSION, a line --, export/VERSION, a line --, and widget-protocol/VERSION: there are more lines --");
+  return { format: parts[0], admission: parts[1] ?? null, deployment: parts[2] ?? null, legal: parts[3] ?? null, consentAge: parts[4] ?? null, export: parts[5] ?? null, widgetProtocol: parts[6] ?? null };
 }
 
 // The files of a release of the line, given the VERSION files at its commit, as versionTexts reads
@@ -114,6 +117,10 @@ export function releaseFiles(line, versionText, tag) {
   if (compareLines(line, FIRST_EXPORT_LINE) >= 0) {
     if (!texts.export) throw new Error(`a release of the line ${line} carries the format of the export, and the commit has no export/VERSION`);
     files.push({ name: `export-${exportVersion(texts.export)}.tar.gz`, path: "export" });
+  }
+  if (compareLines(line, FIRST_WIDGET_PROTOCOL_LINE) >= 0) {
+    if (!texts.widgetProtocol) throw new Error(`a release of the line ${line} carries the widget protocol, and the commit has no widget-protocol/VERSION`);
+    files.push({ name: `widget-protocol-${formatVersion(texts.widgetProtocol, "widget-protocol/VERSION")}.tar.gz`, path: "widget-protocol" });
   }
   if (compareLines(line, FIRST_NPM_LINE) < 0) return files;
   const match = RELEASE_TAG.exec(tag ?? "");
