@@ -112,3 +112,20 @@ Open tasks outside the current epic, each as its body, in Russian (R154, R155).
 - **Как проверить:** `just types-check`, тесты `tools/types` (`npm.test.mjs` — файлы пакета с векторами и схемой), `just docs-check`; пробная упаковка — файлы на месте и совпадают с YAML.
 - **Не делать:** собственный выпуск — задача уходит с ближайшим минорным тегом `spec`; на ветке `e32` это одна поставка после E37.
 - **Разделы:** `.claude/rules/types.md`; `tools/types/main.mjs`, `tools/types/npm.mjs`, `tools/types/npm/README.md`; `format/vectors/random/`, `format/schemas/random-vector.schema.json`; В11 `widgets`.
+
+#### T504. `api`: ярус урока в `ListLessons`
+
+- **Цель:** ответ `ListLessons` несёт ярус каждого урока.
+- **Основа:** раздел «Home: lesson progress on a module's card» в [docs/plan/E34.md](../docs/plan/E34.md) — результат, решения автора и сделанные T502, T503, T505; задача выходит с общей доставкой ветки `e32` после E37.
+- **Сделать:** `internal/learning/lessons.go` — `tier` по правилу T503; тесты `lessons_test.go`.
+- **Как проверить:** `xrepo test api`.
+- **Не делать:** до поставки: `api` на `e32` закреплён на теге `spec` без поля `tier` и не соберётся с ним; `spec` не подключается к стенду через go.work (решение записано в `.epics/e32/notes.md`, «Home lessons»). Сначала выходит тег `spec`, закрепление `api` переходит на него, затем T504.
+
+#### T506. `app`: режим «Уроки» — клетки уроков по ярусам, кольцо, легенда уроков
+
+- **Цель:** когда уроки откроются, карточка показывает прогресс уроков, как `home-lessons`, `home-lessons-skills` и `home-lessons-dots` макета.
+- **Основа:** раздел «Home: lesson progress on a module's card» в [docs/plan/E34.md](../docs/plan/E34.md) — результат, решения автора и сделанные T502, T503, T505; задача выходит с общей доставкой ветки `e32` после E37.
+- **Сделать:** `SkillCells.tsx` — режим уроков (клетки по `state` и `tier`, следующий — `tile_lesson`); переключатель T505 открывает «Уроки» при `lessonsOpen()`; легенда уроков; слова в i18n; `mockup-compare` по новым состояниям.
+- **Уже сделано (2026-12-02, по слову автора, сессия рядом с E35):** `app` e32 fc27140 — плитка урока с кольцом «3/30», «Пройдено 3 урока из 30», «Этот урок: шаг N из M» (или «M шагов»), «Все уроки ›» и «Продолжить»; выключатель `src/subjects/lessonsOpen.ts`: в сборке уроки закрыты (`LESSONS_OPEN = false`), локальная сборка открывает плитку по `?lessons=open` в адресе — так её видно на стенде. У грейда курса уроков нет — его плитка остаётся «Скоро».
+- **Как проверить:** тесты `SkillCells`, `HomeCard`, `MySubjects`, a11y; `mockup-compare`; стенд `xrepo serve --ai` — после слова сессии E34.
+- **Не делать:** до поставки: `app` закреплён на `@altnovatrail/contracts` без поля `tier`; после T504 и перехода `app` на новый тег `spec`.
