@@ -1150,8 +1150,8 @@ export declare const AskGrownUpRequestSchema: GenMessage<AskGrownUpRequest>;
 
 /**
  * A band of free sheet beyond the crop of the work, in its pixels: down from `from` to `to`, `y`,
- * below it; across, `x`, to its right. `from` is at least the crop's height or width, `to` above
- * `from` and at most 5000 past it, both finite and at most 100000.
+ * below it; across, `x`, to its right. `from` is at least the crop's height or width, `to` 1 to
+ * 5000 past `from`, both finite and at most 100000.
  *
  * @generated from message novatrail.api.v1.FreeBand
  */
