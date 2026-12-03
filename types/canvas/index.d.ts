@@ -101,6 +101,19 @@ export interface PaperTask {
    * fewer than two, or a text empty or of white space alone, are a TypeError.
    */
   readonly options?: readonly string[];
+  /**
+   * The item of the learner's goal that the engine chose a task of a module toward, as the consumer
+   * words it in the element's language: "Goal 1 · Logic and reasoning", by the item's number in the
+   * goal, or the item alone, "Logic and reasoning", once the goal holds it no more; absent for a
+   * task chosen toward none. The element draws it on the sign after the sign's words and a "·", in
+   * `#0058B8`, the sign one line no wider than the paper — or than its own words, where the paper is
+   * narrower —, the item alone cut short with "…" where it would be; the paper's grip, which a screen
+   * reader reaches, is described by the item. A paper of the same `statement` with another goal, as
+   * the consumer gives once the goal changes while the task is open, changes the sign alone. A goal
+   * on a task whose `source` is not "module", or one that is not a string, or empty or of white
+   * space alone, is a TypeError.
+   */
+  readonly goal?: string;
 }
 
 /** What an option of `PaperTask.options` came to: the program's verdict on it as the answer. */
