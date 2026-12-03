@@ -1287,10 +1287,110 @@ test("the cognitive map's Practise while a task begun on the map is open: Start 
   }
 });
 
-test("the cognitive map's Portrait: the indicators, the letter with its chips, actions and books; shapes while it is read and while Refresh writes; Report a problem with the letter's words; no letter for a new profile", async () => {
+test("the cognitive map's Portrait without the letter: five indicators and nothing under them; the days a week by the window and the minutes a day on the days practised; no change with no previous; the indicators' shapes; their failure and Try again", async () => {
+  const flat = (el) => el.textContent.replace(/\s+/g, " ").trim();
+  const closed = async (w) => (w.doc.defaultView.close(), new Promise((resolve) => setImmediate(resolve)));
+  const NAMES = ["Skills mastered", "Right at the first try", "Needed a hint", "Practice", "Due for review"];
+  const LETTER = /The tutor on|Refresh|Read together|No portrait yet|something is wrong here|for a grown-up/;
+  for (const device of ["ipad", "phone", "desktop"]) {
+    const port = await drawState("cog-portrait", device);
+    const q = (sel) => port.frame.querySelector(sel);
+    const qa = (sel) => [...port.frame.querySelectorAll(sel)];
+    assert.equal(q(".cm-tab[aria-selected=true]").textContent, "Portrait");
+    assert.ok(q(".cm-goal") && (device === "phone" ? q(".cm-next-row") : q(".cm-next")), "the goal's bar and Next stand");
+    assert.equal(flat(q(".cm-sum")), "23 of 63 mastered · +4 this month · 5 due for review");
+    assert.equal(q(".cm-port").getAttribute("aria-busy"), "false");
+    assert.deepEqual(qa(".cm-kpi").map((k) => k.getAttribute("aria-label")), NAMES);
+    assert.deepEqual(qa(".cm-kpi-v").map(flat), ["23 of 63", "74%", "1 in 5 tasks", "4 days a week", "5 skills"], "16 days of 28 are 4 a week");
+    assert.deepEqual(qa(".cm-kpi-d").map(flat), ["+4 this month", "+8 points this month", "was 1 in 4", "about 25 minutes a day", "the longest for 6 weeks"], "400 minutes on 16 days");
+    assert.match(q(".cm-spark path").getAttribute("d"), /^M2\.0 21\.4 (L[\d. ]+){10}L62\.0 4\.0$/, "what is mastered, week by week from the history");
+    assert.deepEqual([...q(".cm-port").children].filter((el) => !el.classList.contains("cm-hidden")).map((el) => el.className), ["cm-kpis"], "nothing under the indicators");
+    assert.equal(q(".cm-letter, .cm-books, .cm-refresh, .cm-l-foot, .cm-port-empty, .cm-act"), null, "no letter, no actions, no books");
+    assert.doesNotMatch(flat(port.frame), LETTER);
+    await closed(port);
+
+    // Being read: the names stand, every value, sparkline and change a shape, and no shape of a letter.
+    const loading = await drawState("cog-portrait-loading", device);
+    const lq = (sel) => loading.frame.querySelector(sel);
+    assert.equal(lq(".cm-port").getAttribute("aria-busy"), "true");
+    assert.equal(lq(".cm-port [role=status]").textContent, "Reading the portrait");
+    assert.deepEqual([...loading.frame.querySelectorAll(".cm-kpi-t")].map(flat), NAMES);
+    assert.equal(loading.frame.querySelectorAll(".cm-kpi .cm-sk").length, 15);
+    assert.equal(loading.frame.querySelectorAll(".cm-port .cm-sk").length, 15, "the indicators' shapes alone");
+    assert.equal(lq(".cm-letter, .cm-book, .cm-l-line, .cm-kpi-u"), null);
+    loading.app.settle();
+    assert.equal(lq(".cm-port").getAttribute("aria-busy"), "false", "its timer ends it");
+    assert.equal(flat(lq(".cm-kpi-d")), "+4 this month");
+    await closed(loading);
+
+    // A profile younger than a week, its window of 3 days: the days themselves this week, no sparkline, no change, and no card in place of a letter.
+    const empty = await drawState("cog-portrait-empty", device);
+    const eq = (sel) => empty.frame.querySelector(sel);
+    assert.deepEqual([...empty.frame.querySelectorAll(".cm-kpi-v")].map(flat), ["3 of 63", "67%", "1 in 3 tasks", "3 days this week", "0 skills"]);
+    assert.deepEqual([...empty.frame.querySelectorAll(".cm-kpi-d")].map(flat), ["in the first week", "in the first week", "in the first week", "about 20 minutes a day", "none due yet"]);
+    assert.ok([...empty.frame.querySelectorAll(".cm-spark path")].every((p) => p.getAttribute("d") === "M0 0"), "no sparkline in a first week");
+    assert.equal(flat(eq(".cm-sum")), "3 of 63 mastered");
+    assert.equal(eq(".cm-letter, .cm-port-empty"), null);
+    assert.doesNotMatch(flat(empty.frame), LETTER);
+    await closed(empty);
+
+    // A profile of 17 days: 8 days practised are 3 a week, 176 minutes 22 a day; three weeks of sparkline; no change over a month anywhere.
+    const young = await drawState("cog-portrait-young", device);
+    const yq = (sel) => young.frame.querySelector(sel);
+    const ya = (sel) => [...young.frame.querySelectorAll(sel)];
+    assert.deepEqual(ya(".cm-kpi-v").map(flat), ["23 of 63", "71%", "1 in 4 tasks", "3 days a week", "5 skills"]);
+    assert.deepEqual(ya(".cm-kpi-d").map(flat), ["since 17 November", "since 17 November", "since 17 November", "about 22 minutes a day", "the longest for 2 weeks"]);
+    assert.ok(ya(".cm-spark path").every((p) => /^M2\.0 [\d.]+ L32\.0 [\d.]+ L62\.0 [\d.]+$/.test(p.getAttribute("d"))), "each over the profile's three weeks");
+    assert.equal(flat(yq(".cm-sum")), "23 of 63 mastered · 5 due for review", "no month in the head");
+    assert.doesNotMatch(flat(young.frame), /this month|was 1 in|points/);
+    assert.doesNotMatch(flat(young.frame), LETTER);
+    young.app.vals("CognitiveMap").tabs[0].go();
+    young.app.flush();
+    assert.equal(young.frame.querySelectorAll(".cm-area").length, 6);
+    assert.equal(yq(".cm-area .cm-gain"), null, "nor on an area");
+    await closed(young);
+
+    // The indicators not read: one card as large as their rows, the head, the goal and Next standing; Try again reads them again.
+    const failed = await drawState("cog-portrait-error", device);
+    const fq = (sel) => failed.frame.querySelector(sel);
+    const fa = (sel) => [...failed.frame.querySelectorAll(sel)];
+    assert.equal(fq(".cm-tab[aria-selected=true]").textContent, "Portrait");
+    assert.equal(flat(fq(".cm-kpi-fail")), "No connection.Try again");
+    assert.equal(fq(".cm-kpi-fail [role=alert]").textContent, "No connection.");
+    assert.equal(fq(".cm-kpi-fail .cm-err").className, "cm-err", "in #D70015, as Next's failure");
+    assert.equal(fq(".cm-kpi-fail").parentElement.className, "cm-kpis cm-kpis-fail", "over the rows of the indicators");
+    assert.deepEqual(fa(".cm-kpis-fail > .cm-kpi").map((k) => [k.getAttribute("aria-hidden"), k.textContent]), Array(5).fill(["true", ""]), "kept unseen, so that the card is as large as they are");
+    assert.equal(fq(".cm-kpi-v, .cm-port .cm-sk, .cm-letter"), null);
+    assert.equal(flat(fq(".cm-sum")), "23 of 63 mastered · +4 this month · 5 due for review", "the head stands");
+    assert.match(flat(fq(".cm-goal")), /Logic and reasoning/, "the goal's bar stands");
+    assert.ok(device === "phone" ? fq(".cm-next-row") : fq(".cm-next"), "Next stands");
+    fa(".cm-kpi-fail button").find((b) => b.textContent === "Try again").dispatchEvent(new failed.doc.defaultView.MouseEvent("click", { bubbles: true }));
+    failed.app.flush();
+    assert.equal(fq(".cm-kpi-fail"), null);
+    assert.equal(fq(".cm-port").getAttribute("aria-busy"), "true", "read again: its shapes");
+    assert.equal(fa(".cm-kpi .cm-sk").length, 15);
+    failed.app.settle();
+    assert.equal(fa(".cm-kpi-v").map(flat)[3], "4 days a week", "and then the indicators");
+    await closed(failed);
+  }
+  // The rule of Practice: by the window's days, the days practised and their minutes.
+  const map = await drawState("cog", "ipad");
+  const practice = (...a) => map.app.find("CognitiveMap")[0].comp.practice(...a);
+  assert.deepEqual(practice(3, 3, 60), { v: "3", u: "days this week", delta: "about 20 minutes a day" }, "a window under a week: the days themselves");
+  assert.deepEqual(practice(6, 1, 1), { v: "1", u: "day this week", delta: "about 1 minute a day" });
+  assert.deepEqual(practice(7, 1, 5), { v: "1", u: "day a week", delta: "about 5 minutes a day" }, "a week: the days a week");
+  assert.deepEqual(practice(17, 9, 270), { v: "4", u: "days a week", delta: "about 30 minutes a day" }, "9 × 7 / 17 = 3.7, rounded");
+  assert.deepEqual(practice(17, 8, 176), { v: "3", u: "days a week", delta: "about 22 minutes a day" }, "8 × 7 / 17 = 3.3, rounded");
+  assert.deepEqual(practice(28, 16, 400), { v: "4", u: "days a week", delta: "about 25 minutes a day" });
+  assert.deepEqual(practice(28, 1, 10), { v: "1", u: "day a week", delta: "about 10 minutes a day" }, "1 × 7 / 28 rounds to 0: at least 1 beside its minutes");
+  assert.deepEqual(practice(28, 0, 0), { v: "0", u: "days a week", delta: "" }, "no day practised: no minutes");
+  await closed(map);
+});
+
+test("the cognitive map's Portrait with the tutor's letter: the indicators, the letter with its chips, actions and books; shapes while it is read and while Refresh writes; Report a problem with the letter's words; no letter for a new profile", async () => {
   const flat = (el) => el.textContent.replace(/\s+/g, " ").trim();
   for (const device of ["ipad", "phone"]) {
-    const port = await drawState("cog-portrait", device);
+    const port = await drawState("cog-portrait-letter", device);
     const map = () => port.app.vals("CognitiveMap");
     const tap = (fn) => (fn(), port.app.flush());
     const q = (sel) => port.frame.querySelector(sel);
@@ -1387,7 +1487,7 @@ test("the cognitive map's Portrait: the indicators, the letter with its chips, a
     port.app.settle();
     assert.ok(q(".cm-wrong"), "and stays unreported");
 
-    const loading = await drawState("cog-portrait-loading", device);
+    const loading = await drawState("cog-portrait-letter-loading", device);
     const lq = (sel) => loading.frame.querySelector(sel);
     assert.equal(lq(".cm-port").getAttribute("aria-busy"), "true");
     assert.equal(lq(".cm-port [role=status]").textContent, "Reading the portrait");
@@ -1398,7 +1498,14 @@ test("the cognitive map's Portrait: the indicators, the letter with its chips, a
     loading.app.settle();
     assert.equal(lq(".cm-port").getAttribute("aria-busy"), "false", "its timer ends it");
 
-    const empty = await drawState("cog-portrait-empty", device);
+    const youngLetter = await drawState("cog-portrait-letter", device);
+    youngLetter.app.find("Main")[0].comp.setState({ cogYoung: true });
+    youngLetter.app.flush();
+    assert.equal(youngLetter.frame.querySelector(".cm-letter"), null, "a profile of 17 days has no letter yet");
+    assert.ok(youngLetter.frame.querySelector("#cm-port-empty-title"));
+    youngLetter.doc.defaultView.close();
+
+    const empty = await drawState("cog-portrait-letter-empty", device);
     const eq = (sel) => empty.frame.querySelector(sel);
     assert.equal(eq(".cm-letter"), null, "no letter");
     assert.match(flat(eq(".cm-port-empty")), /^No portrait yet The tutor writes the portrait once a month/);
@@ -1457,9 +1564,13 @@ test("a child's cognitive map under Later: the goal seen, set by a grown-up past
     tap(() => map().saveSheet());
     assert.deepEqual(map().goalChips.map((g) => g.n), ["Logic and reasoning", "Perspective", "Endgame"]);
 
-    // Portrait: the indicators, and in place of the letter and its books that it is a grown-up's, with no word about the learner.
+    // Portrait without the letter: the indicators as the adult's, and nothing in place of a letter.
     tap(() => map().tabs[2].go());
     kid.app.settle();
+    assert.deepEqual([...kid.frame.querySelectorAll(".cm-kpi-v")].map(flat), ["23 of 63", "74%", "1 in 5 tasks", "4 days a week", "5 skills"], "the child sees the indicators");
+    assert.equal(q(".cm-letter, .cm-port-empty"), null);
+    // With the tutor's letter: in place of the letter and its books that it is a grown-up's, with no word about the learner.
+    tap(() => main.setState({ cogLetters: true }));
     assert.equal(q(".cm-port").getAttribute("aria-busy"), "false");
     assert.equal(kid.frame.querySelectorAll(".cm-kpi").length, 5);
     assert.equal(q(".cm-letter, .cm-book, .cm-l-foot"), null);

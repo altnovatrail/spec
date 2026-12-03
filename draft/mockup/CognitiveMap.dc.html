@@ -442,6 +442,11 @@
 .cm-wrong::after{content:"";position:absolute;left:0;right:0;top:50%;height:44px;margin-top:-22px}
 .cm-l-line{height:24px;display:flex;align-items:center}
 .cm-port-empty{flex:none;min-height:300px}
+/* The indicators not read: their rows kept, unseen, so that the card over them is as large as they are at every width. */
+.cm-kpis-fail{position:relative}
+.cm-kpis-fail>.cm-kpi{visibility:hidden}
+.cm-kpi-fail{position:absolute;inset:0;border-radius:16px;display:flex;align-items:center;justify-content:center}
+.cm-kpi-fail>.cm-fail{margin:0;align-items:center}
 .cm-phone .cm-port{margin-top:10px;gap:10px}
 .cm-phone .cm-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .cm-phone .cm-kpi:first-child{grid-column:1 / -1}
@@ -953,12 +958,13 @@
 </div>
 </sc-if>
 
-<!-- ============ Portrait: the indicators, the tutor's letter with its actions and the books to read together, and their shapes while read or written ============ -->
+<!-- ============ Portrait: the five indicators and, by the board's switch of the letter, the tutor's letter with its actions and the books to read together, and their shapes while read or written ============ -->
 <sc-if value="{{p.on}}" hint-placeholder-val="{{ false }}">
 <div class="cm-port" aria-busy="{{p.busy}}">
   <sc-if value="{{p.tilesBusy}}" hint-placeholder-val="{{ false }}"><span class="cm-hidden" role="status">Reading the portrait</span></sc-if>
   <sc-if value="{{p.writing}}" hint-placeholder-val="{{ false }}"><span class="cm-hidden" role="status">The tutor is writing the portrait</span></sc-if>
-  <!-- The indicators: each its value, its sparkline and its change over the month, computed by api when read. -->
+  <!-- The indicators: each its value, its sparkline and its change over the month, computed by api when read. With no letter nothing stands under them. -->
+  <sc-if value="{{p.tilesOn}}" hint-placeholder-val="{{ true }}">
   <div class="cm-kpis">
     <sc-for list="{{p.tiles}}" as="m" hint-placeholder-count="5">
       <section class="cm-kpi" aria-label="{{m.t}}">
@@ -972,6 +978,16 @@
       </section>
     </sc-for>
   </div>
+  </sc-if>
+<!-- ============ The indicators not read: in their place one card as large as their rows, its failure and Try again ============ -->
+  <sc-if value="{{p.failed}}" hint-placeholder-val="{{ false }}">
+  <div class="cm-kpis cm-kpis-fail">
+    <sc-for list="{{p.tiles}}" as="m" hint-placeholder-count="5"><span class="cm-kpi" aria-hidden="true"></span></sc-for>
+    <section class="cm-card cm-kpi-fail" aria-label="Indicators">
+      <div class="cm-fail"><p class="cm-err" role="alert">No connection.</p><button class="cm-btn cm-btn-2" onClick="{{p.retry}}">Try again</button></div>
+    </section>
+  </div>
+  </sc-if>
   <!-- The letter of the month, for the adult: the names of skills chips that open their pop-over; its actions; the books, picked from the modules' lists. -->
   <sc-if value="{{p.hasLetter}}" hint-placeholder-val="{{ true }}">
   <section class="cm-card cm-letter" aria-labelledby="cm-letter-title">
@@ -1138,7 +1154,7 @@
 </sc-if>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"device":{"editor":"enum","options":["ipad","phone","desktop"],"default":"ipad"},"loading":{"editor":"boolean","default":false},"fresh":{"editor":"boolean","default":false},"child":{"editor":"boolean","default":false},"none":{"editor":"boolean","default":false},"connected":{"editor":"boolean","default":false},"unassessed":{"editor":"boolean","default":false},"soon":{"editor":"boolean","default":false},"win":{"editor":"boolean","default":false},"$preview":{"width":1114,"height":760}}'>
+<script type="text/x-dc" data-dc-script data-props='{"device":{"editor":"enum","options":["ipad","phone","desktop"],"default":"ipad"},"loading":{"editor":"boolean","default":false},"fresh":{"editor":"boolean","default":false},"child":{"editor":"boolean","default":false},"none":{"editor":"boolean","default":false},"connected":{"editor":"boolean","default":false},"unassessed":{"editor":"boolean","default":false},"soon":{"editor":"boolean","default":false},"letters":{"editor":"boolean","default":false},"young":{"editor":"boolean","default":false},"win":{"editor":"boolean","default":false},"$preview":{"width":1114,"height":760}}'>
 // The cognitive map of draft/cognitive-map/, the author's brief, in the interface mockup's runtime: its data are the brief's,
 // synthetic — six areas fed by five modules that are not Home's —, its words in English.
 // Each area: its name, its initial, and its skills as name:state:modules[:A for an anchor skill]:prerequisites.
@@ -1204,6 +1220,11 @@ const plural = (n, one, many) => n + ' ' + (n === 1 ? one : many);
 const LINE = (ph, pad) => ph === pad ? ph + 'px' : 'clamp(' + Math.min(ph, pad) + 'px, calc(' + ph + 'px + ' + +((pad - ph) / 804).toFixed(8) + ' * (100vw - 390px)), ' + Math.max(ph, pad) + 'px)';
 // Portrait: read for 0.9 s the first time it opens, its letter written anew in 2.4 s on Refresh.
 const PORTRAIT_MS = 900, WRITE_MS = 2400;
+// The window of the indicators as api gives it, read on Thursday 3 December, in week 12: 28 days, or the days from the one the profile
+// was created on — a profile of 17 days created on 17 November, its history weeks 10 to 12, or one younger than a week, of 3 days —,
+// with the days and the minutes of practice in it. previous comes only for a profile older than the window.
+const WINDOW = { full: { days: 28, practised: 16, minutes: 400 }, young: { days: 17, practised: 8, minutes: 176, from: '17 November', weeks: 3 },
+  fresh: { days: 3, practised: 3, minutes: 60 } };
 // The letter of the month, the brief's in neutral words, no word of the learner's gender and none to the learner: its paragraphs as
 // pieces of text and names — [name, 'area'] an area, [name] a skill, [name, 'hard'] the hardest place.
 const LETTER = [
@@ -1262,6 +1283,19 @@ class Component extends DCLogic {
   unassessed() { return this.props.unassessed === true || this.props.unassessed === 'true'; }
   // Progress and Portrait shut with "Soon", as app draws them until it builds them: the prop soon of Main.dc.html.
   soon() { return this.props.soon === true || this.props.soon === 'true'; }
+  // The tutor's letter on Portrait, which app does not build yet, by the board's switch of Main.dc.html, the prop letters: off, the indicators alone.
+  letters() { return this.props.letters === true || this.props.letters === 'true'; }
+  // A profile of 17 days, by the prop young of Main.dc.html: the brief's map and goal, its window and history shorter, and no change over a month.
+  // It draws Portrait, the line and the areas' gains; Progress keeps the brief's twelve weeks, which no state shows with it.
+  young() { return !this.fresh() && (this.props.young === true || this.props.young === 'true'); }
+  // Practice, from the window's days, the days practised in it and their minutes: in a window of a week or more the days a week,
+  // rounded, and at least 1 once a day was practised, so that no minutes stand beside none; in a shorter one the days themselves,
+  // this week; and the minutes a day on the days practised.
+  practice(days, practised, minutes) {
+    const v = days >= 7 ? (practised ? Math.max(1, Math.round((practised * 7) / days)) : 0) : practised;
+    return { v: String(v), u: (v === 1 ? 'day' : 'days') + (days >= 7 ? ' a week' : ' this week'),
+      delta: practised ? 'about ' + plural(Math.round(minutes / practised), 'minute', 'minutes') + ' a day' : '' };
+  }
   // A profile younger than a week: Main.dc.html says so by the prop fresh, and its map, goal and history are its own.
   fresh() { return this.props.fresh === true || this.props.fresh === 'true'; }
   // What belongs to the profile drawn: the brief's goal — the area Logic first, the skill Perspective second —, none for a new one.
@@ -1530,28 +1564,36 @@ class Component extends DCLogic {
     };
   }
 
-  // What Portrait draws: the five indicators — those of the map counted from it, the others the brief's —, the letter with its chips
-  // and actions, the books, and their shapes while the portrait is read or its letter written. A profile younger than a month has
-  // no letter, and its indicators are its own.
+  // What Portrait draws: the five indicators — those of the map counted from it, the others the brief's —, and, by the board's switch
+  // of the letter, the letter with its chips and actions and the books; their shapes while the portrait is read or its letter written,
+  // and its failure in place of the indicators. A profile younger than the window has no change over a month, and its indicators are its own.
   portraitVals(c) {
-    const S = this.state, PH = c.PH, fresh = this.fresh(), tilesBusy = c.loading || S.port === 'none' || S.port === 'busy';
+    const S = this.state, PH = c.PH, fresh = this.fresh(), young = this.young(), failed = !c.loading && S.port === 'failed';
+    const tilesBusy = !failed && (c.loading || S.port === 'none' || S.port === 'busy');
     // In a child's profile the letter and its books stand only for a grown-up, past the PIN: in their place, what it is.
-    const letter = !fresh && this.letterOpen(), forGrown = !fresh && !letter, lock = this.child();
+    // A profile younger than a month has no letter yet: in its place, that it comes.
+    const letters = this.letters() && !failed, noMonth = fresh || young, letter = letters && !noMonth && this.letterOpen(), forGrown = letters && !noMonth && !letter, lock = this.child();
     const textBusy = tilesBusy || S.port === 'writing', busy = tilesBusy || (letter && textBusy);
-    // The sparkline of what is mastered: the history's twelve weeks in a box of 64 × 26.
-    const all = this._all, wk = Array.from({ length: WEEKS }, (_, i) => all.filter((k) => k.mw && i + 1 >= k.mw).length), top = Math.max(1, ...wk);
-    const spark = wk.map((v, i) => (i ? 'L' : 'M') + (2 + (i * 60) / (WEEKS - 1)).toFixed(1) + ' ' + (24 - (v / top) * 20).toFixed(1)).join(' ');
-    const tiles = fresh ? [
-      { t: 'Skills mastered', v: String(c.mastered), u: 'of ' + c.graded, delta: 'in the first week' },
-      { t: 'Right at the first try', v: '67%', u: '', delta: 'in the first week' },
-      { t: 'Needed a hint', v: '1', u: 'in 3 tasks', delta: 'in the first week' },
-      { t: 'Practice', v: '3', u: 'days this week', delta: 'about 20 minutes a day' },
-      { t: 'Due for review', v: String(c.review), u: c.review === 1 ? 'skill' : 'skills', delta: c.review ? 'in the first week' : 'none due yet' }
-    ].map((m) => ({ ...m, d: 'M0 0', c: 'none', dc: DELTA.flat })) : [
-      { t: 'Skills mastered', v: String(c.mastered), u: 'of ' + c.graded, d: spark, c: '#30A14E', delta: '+' + c.month + ' this month', dc: DELTA.up },
+    // A sparkline over the weeks of the profile's history in a box of 64 × 26, the last now; a history of one week has none.
+    const spark = (vals) => vals.map((v, i) => (i ? 'L' : 'M') + (2 + (i * 60) / (vals.length - 1)).toFixed(1) + ' ' + v.toFixed(1)).join(' ');
+    const all = this._all, wk = Array.from({ length: WEEKS }, (_, i) => all.filter((k) => k.mw && i + 1 >= k.mw).length);
+    const mine = wk.slice(young ? WEEKS - WINDOW.young.weeks : 0), top = Math.max(1, ...mine);
+    const sparkM = spark(mine.map((v) => 24 - (v / top) * 20));
+    const win = WINDOW[fresh ? 'fresh' : young ? 'young' : 'full'], pr = this.practice(win.days, win.practised, win.minutes);
+    // No previous: in place of the change, the days it counts.
+    const since = fresh ? 'in the first week' : 'since ' + WINDOW.young.from;
+    const tiles = fresh || young ? [
+      { t: 'Skills mastered', v: String(c.mastered), u: 'of ' + c.graded, d: sparkM, c: '#30A14E', delta: since },
+      { t: 'Right at the first try', v: fresh ? '67%' : '71%', u: '', d: spark([16, 13, 10]), c: '#0071E3', delta: since },
+      { t: 'Needed a hint', v: '1', u: fresh ? 'in 3 tasks' : 'in 4 tasks', d: spark([9, 12, 14]), c: '#0071E3', delta: since },
+      { t: 'Practice', v: pr.v, u: pr.u, d: spark([13, 11, 12]), c: '#8E8E93', delta: pr.delta },
+      { t: 'Due for review', v: String(c.review), u: c.review === 1 ? 'skill' : 'skills', d: spark([20, 16, 12]), c: '#C77700',
+        delta: !c.review ? 'none due yet' : fresh ? since : 'the longest for 2 weeks' }
+    ].map((m) => ({ ...m, ...(fresh ? { d: 'M0 0', c: 'none' } : {}), dc: m.t === 'Due for review' && young && c.review ? DELTA.rev : DELTA.flat })) : [
+      { t: 'Skills mastered', v: String(c.mastered), u: 'of ' + c.graded, d: sparkM, c: '#30A14E', delta: '+' + c.month + ' this month', dc: DELTA.up },
       { t: 'Right at the first try', v: '74%', u: '', d: 'M2 18 L14 17 L26 19 L38 13 L50 11 L62 8', c: '#0071E3', delta: '+8 points this month', dc: DELTA.up },
       { t: 'Needed a hint', v: '1', u: 'in 5 tasks', d: 'M2 8 L14 10 L26 9 L38 13 L50 15 L62 17', c: '#0071E3', delta: 'was 1 in 4', dc: DELTA.up },
-      { t: 'Practice', v: '4', u: 'days a week', d: 'M2 14 L14 12 L26 13 L38 12 L50 12 L62 11', c: '#8E8E93', delta: 'about 25 minutes a day', dc: DELTA.flat },
+      { t: 'Practice', v: pr.v, u: pr.u, d: 'M2 14 L14 12 L26 13 L38 12 L50 12 L62 11', c: '#8E8E93', delta: pr.delta, dc: DELTA.flat },
       { t: 'Due for review', v: String(c.review), u: c.review === 1 ? 'skill' : 'skills', d: 'M2 20 L14 20 L26 17 L38 15 L50 12 L62 10', c: '#C77700', delta: 'the longest for 6 weeks', dc: DELTA.rev }
     ];
     const skV = ['58%', '44%', '64%', '78%', '60%'], skD = ['62%', '80%', '52%', '88%', '76%'];
@@ -1567,7 +1609,8 @@ class Component extends DCLogic {
     const reported = this.props.reported === true || this.props.reported === 'true';
     const gk = c.gSkillK[HARD], due = this._all.filter((k) => k.st === 'R' && !k.nt).sort((a, b) => a.mw - b.mw || a.gi - b.gi)[0];
     return {
-      on: S.tab === 'portrait', hasLetter: letter, forGrown, openLetter: () => this.askPin('letter', () => this.setState({ letter: true })), empty: S.tab === 'portrait' && fresh, busy,
+      on: S.tab === 'portrait', hasLetter: letter, forGrown, openLetter: () => this.askPin('letter', () => this.setState({ letter: true })), empty: letters && S.tab === 'portrait' && noMonth, busy,
+      tilesOn: !failed, failed, retry: () => this.readPortrait(),
       tilesBusy, tilesReady: !tilesBusy, textBusy, textReady: !textBusy, writing: letter && S.port === 'writing',
       tiles: tiles.map((m, i) => ({ ...m, skV: skV[i], skD: skD[i] })),
       refresh: () => textBusy || this.refreshPortrait(), noRefresh: textBusy || undefined,
@@ -1647,7 +1690,7 @@ class Component extends DCLogic {
         name: A.name, ini: A.ini, isGoal: !!gk, notGoal: !gk, goalK: gk || '', goalLabel: gk ? 'Goal ' + gk : '',
         ring: gk ? '0 0 0 2px #0071E3' : 'none',
         count: m + ' of ' + g + ' mastered' + (c ? ' · ' + c + ' by criteria' : ''),
-        hasGain: gain > 0, gain: '+' + gain + ' this month',
+        hasGain: gain > 0 && !this.young(), gain: '+' + gain + ' this month',
         bar: ['M', 'R', 'P', 'O', ''].map((x) => ({ n: x ? A.sk.filter((k) => k.st === x).length : A.sk.filter((k) => !BAR[k.st] && k.st !== 'U').length, bg: BAR[x] || 'transparent' })).filter((b) => b.n > 0),
         hasPop: !!sel && sel.ai === A.ai,
         cells: A.cells.map((k, j) => {
@@ -1716,8 +1759,8 @@ class Component extends DCLogic {
       noneText: this.connected() ? 'The subjects connected have no skills the map can show now. Connect a subject with skills in Subjects, and its skills come here.'
         : 'The map gathers the skills of every subject this profile learns, by areas — logic, numbers, words and more —, and shows how they grow week by week. Connect a subject in Subjects, and its skills come here.',
       toSubjects: () => typeof this.props.subjects === 'function' && this.props.subjects(),
-      // A profile younger than a week has no month to count; nothing due, no word of it.
-      summary: [mastered + ' of ' + graded + ' mastered', fresh ? '' : '+' + month + ' this month', review ? review + ' due for review' : ''].filter(Boolean).join(' · '),
+      // A profile younger than the window of the indicators has no month to count; nothing due, no word of it.
+      summary: [mastered + ' of ' + graded + ' mastered', fresh || this.young() ? '' : '+' + month + ' this month', review ? review + ' due for review' : ''].filter(Boolean).join(' · '),
       tabs: [tab('skills', 'Skills'), tab('progress', 'Progress'), tab('portrait', 'Portrait')], tabsCls: 'cm-tabs' + (this.soon() ? ' cm-tabs-soon' : ''),
       goalChips: gInfo.map((g) => ({ k: g.k, n: g.n, meta: g.meta, isSkill: g.isSkill, none: g.none, cls: 'cm-chip' + (g.none ? ' cm-chip-none' : '') })), noGoal: !goals.length, editText: goals.length ? 'Change' : 'Set a goal',
       child: this.child() && goals.length > 0, pinLock, editCls: 'cm-change' + (pinLock ? ' cm-lockb' : ''), editLabel: pinLock ? (goals.length ? 'Change' : 'Set a goal') + ', behind the PIN' : undefined,
