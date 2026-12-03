@@ -6,7 +6,7 @@
       "RUN.md": 96,
       "run/EPICS.md": 16,
       "run/QUESTIONS.md": 24,
-      "run/DEBT.md": 52,
+      "run/DEBT.md": 56,
       "run/INBOX.md": 12,
       "run/TASKS.md": 48,
       "COORDINATION.md": 25
@@ -35,6 +35,7 @@
       "R82": 16,
       "R83": 30,
       "R86": 17,
+      "R90": 13,
       "R93": 16,
       "R95": 18,
       "R96": 13,
@@ -45,13 +46,14 @@
       "R148": 14,
       "R156": 14,
       "R162": 18,
-      "R166": 15
+      "R166": 15,
+      "R182": 13
     },
     "section": 24,
     "sections": {
       "concepts 15": 86,
       "architecture 3.5": 26,
-      "measurements 1.9": 25,
+      "measurements 1.9": 26,
       "privacy 7.1": 26
     },
     "rows": {

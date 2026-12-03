@@ -101,6 +101,19 @@ export interface PaperTask {
    * fewer than two, or a text empty or of white space alone, are a TypeError.
    */
   readonly options?: readonly string[];
+  /**
+   * The item of the learner's goal that the engine chose a task of a module toward, as the consumer
+   * words it in the element's language: "Goal 1 · Logic and reasoning", by the item's number in the
+   * goal, or the item alone, "Logic and reasoning", once the goal holds it no more; absent for a
+   * task chosen toward none. The element draws it on the sign after the sign's words and a "·", in
+   * `#0058B8`, the sign one line no wider than the paper — or than its own words, where the paper is
+   * narrower —, the item alone cut short with "…" where it would be; the paper's grip, which a screen
+   * reader reaches, is described by the item. A paper of the same `statement` with another goal, as
+   * the consumer gives once the goal changes while the task is open, changes the sign alone. A goal
+   * on a task whose `source` is not "module", or one that is not a string, or empty or of white
+   * space alone, is a TypeError.
+   */
+  readonly goal?: string;
 }
 
 /** What an option of `PaperTask.options` came to: the program's verdict on it as the answer. */
@@ -602,6 +615,27 @@ export interface DrawingCover {
 }
 
 /**
+ * A band of free sheet beyond the drawing's crop, in the crop's pixels: from `from` to `to`, down
+ * below the crop or across to its right — `FreeBand` of the contract's `AskGrownUpRequest`.
+ */
+export interface FreeBand {
+  readonly from: number;
+  readonly to: number;
+}
+
+/**
+ * The free sheet beyond the drawing's crop of grown-up mode, where the drawing writes what has no
+ * room in the crop: `below` it, across its whole width, from below the lowest stroke or tracing
+ * paper, shown or hidden, there, a margin kept, or from the crop's bottom edge when that is
+ * lower, down to the sheet's edge or at most three times the crop's longer edge on; `right` of
+ * it, across its whole height, the same. A side with no free sheet is absent.
+ */
+export interface DrawingRoom {
+  readonly below?: FreeBand;
+  readonly right?: FreeBand;
+}
+
+/**
  * The tutor's act in grown-up mode, as the drawing gave it on a crop of a task from paper: the
  * strokes to write, each with its points across and down in the crop's pixels, in pairs, at least
  * two points, its colour and the width of its line in the crop's pixels, and the IDs of the strokes
@@ -658,6 +692,8 @@ export interface ExportedPaper {
    * `SheetWork.crop`, and the crop of an essay. Absent on a task from a photo.
    */
   readonly strokes?: Blob;
+  /** The free sheet beyond the crop: given by `exportForDrawing()` alone. */
+  readonly free?: DrawingRoom;
 }
 
 /**
@@ -974,8 +1010,8 @@ export interface CanvasElement extends HTMLElement {
    * in sight that the grown-up sees free — the element's own bar of buttons and what `cover` names
    * left out, so that the tutor writes nowhere they hide; the tracing paper where it lies, when
    * shown, and every stroke there, in its style —, with room to write in, at most 1568 px on its longer edge, the task's
-   * crop as `exportWork()` gives it, and the context of the submission for
-   * `cropStrokes` and `drawTutor`. A sheet with no stroke gives it too. Without a task from paper it
+   * crop as `exportWork()` gives it, the free sheet beyond the crop, `free`, and the context of
+   * the submission for `cropStrokes` and `drawTutor`. A sheet with no stroke gives it too. Without a task from paper it
    * is a TypeError.
    */
   exportForDrawing(cover?: DrawingCover): Promise<ExportedPaper>;
@@ -989,8 +1025,11 @@ export interface CanvasElement extends HTMLElement {
    * The tutor's act in grown-up mode put on the sheet, by the context of the submission whose crop
    * the drawing read: one `tutor` event, its strokes on the tracing paper when the context's
    * tracing paper is shown, else on the sheet, of the pen kind "liner", and the strokes it takes off
-   * among those the sheet shows. Its strokes are drawn one after another, at the speed of a hand but
-   * all within 3 s, and at once with reduced motion; an undo takes the act back whole. It sends
+   * among those the sheet shows; its points lie in the crop or in the free sheet beyond it. Before
+   * the first stroke the view moves by the least that brings the whole act into the part in sight
+   * the drawing's crop was cut of — the bar and the cover left out as then —, smoothly, and at once
+   * with reduced motion; it stays there. Its strokes are drawn one after another, at the speed of a
+   * hand but all within 3 s, and at once with reduced motion; an undo takes the act back whole. It sends
    * `historychange` at once, and resolves once the last stroke is drawn, or at once when the drawing
    * is cut short. An act with an ID the sheet does not show, a point off the sheet or a colour that
    * is not `#rrggbb` is a TypeError, thrown before anything changes.

@@ -563,6 +563,26 @@ message AskGrownUpRequest {
   // of 1000 units of the sheet taken as the 210 mm of A4: what a request in millimetres, as a grid
   // every 2 mm, is drawn by. 0 when unknown; else finite, above 0 and at most 100.
   float pixels_per_mm = 11;
+  // The free sheet below the crop of the work, across its whole width, as the element measured it:
+  // the band from below the lowest stroke or task's crop there, or from the crop's bottom edge
+  // when that is lower, down to the edge of the sheet or at most 5000 pixels on. The drawing writes
+  // there what has no room in the crop, and the element moves the view to it as it puts the act on
+  // the sheet. Absent when there is none.
+  FreeBand free_below = 12;
+  // The free sheet to the right of the crop of the work, across its whole height, as `free_below`
+  // is below it: from right of the rightmost stroke or task's crop there, or from the crop's right
+  // edge.
+  FreeBand free_right = 13;
+}
+
+// A band of free sheet beyond the crop of the work, in its pixels: down from `from` to `to`, `y`,
+// below it; across, `x`, to its right. `from` is at least the crop's height or width, `to` 1 to
+// 5000 past `from`, both finite and at most 100000.
+message FreeBand {
+  // Where the band begins.
+  float from = 1;
+  // Where it ends.
+  float to = 2;
 }
 
 // A stroke the crop of the work shows, as data for the drawing: no time and no pressure.
@@ -593,7 +613,7 @@ message AskGrownUpResponse {
 // A stroke the tutor writes on the sheet in grown-up mode.
 message TutorStroke {
   // Its points across and down in pixels of the crop of the work, in pairs: x1, y1, x2, y2, …, at
-  // least two points.
+  // least two points, each in the crop or in the free sheet beyond it that the request named.
   repeated float points = 1;
   // Its colour, `#rrggbb`.
   string color = 2;

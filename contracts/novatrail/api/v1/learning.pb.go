@@ -1279,6 +1279,11 @@ type ModuleLesson struct {
 	// The places of the task segments of its open run that have ended, in order: beside
 	// `LESSON_STATE_OPEN` alone.
 	EndedSegments []int32 `protobuf:"varint,6,rep,packed,name=ended_segments,json=endedSegments,proto3" json:"ended_segments,omitempty"`
+	// The tier of the lesson in its module's skill graph, from 0: the least of the tiers of its
+	// skills, as `skill_tiers` of `GetSkillGraph` numbers them, so that the cells of the lessons
+	// stand by the tiers of the skill map; on the package of its open run when the current version
+	// does not list it.
+	Tier          int32 `protobuf:"varint,7,opt,name=tier,proto3" json:"tier,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1353,6 +1358,13 @@ func (x *ModuleLesson) GetEndedSegments() []int32 {
 		return x.EndedSegments
 	}
 	return nil
+}
+
+func (x *ModuleLesson) GetTier() int32 {
+	if x != nil {
+		return x.Tier
+	}
+	return 0
 }
 
 // A request for an open lesson run.
@@ -1868,14 +1880,15 @@ const file_novatrail_api_v1_learning_proto_rawDesc = "" +
 	"\x13ListLessonsResponse\x128\n" +
 	"\alessons\x18\x01 \x03(\v2\x1e.novatrail.api.v1.ModuleLessonR\alessons\x12\x1f\n" +
 	"\vtile_lesson\x18\x02 \x01(\tR\n" +
-	"tileLesson\"\xca\x01\n" +
+	"tileLesson\"\xde\x01\n" +
 	"\fModuleLesson\x12\x16\n" +
 	"\x06lesson\x18\x01 \x01(\tR\x06lesson\x12\x14\n" +
 	"\x05title\x18\x02 \x01(\tR\x05title\x12\x1a\n" +
 	"\bsegments\x18\x03 \x01(\x05R\bsegments\x12\x14\n" +
 	"\x05group\x18\x04 \x01(\x05R\x05group\x123\n" +
 	"\x05state\x18\x05 \x01(\x0e2\x1d.novatrail.api.v1.LessonStateR\x05state\x12%\n" +
-	"\x0eended_segments\x18\x06 \x03(\x05R\rendedSegments\"\x82\x01\n" +
+	"\x0eended_segments\x18\x06 \x03(\x05R\rendedSegments\x12\x12\n" +
+	"\x04tier\x18\a \x01(\x05R\x04tier\"\x82\x01\n" +
 	"\x13GetLessonRunRequest\x12\x1d\n" +
 	"\n" +
 	"profile_id\x18\x01 \x01(\tR\tprofileId\x12\"\n" +

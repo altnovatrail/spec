@@ -100,3 +100,32 @@ Open tasks outside the current epic, each as its body, in Russian (R154, R155).
   - `api` пишет версию 7 и флаг — после тега `spec`; `app` помечает такую попытку в прогрессе, с макетом `draft/mockup`, если меняется вид.
 - **Как проверить:** `just docs-check`, `just contracts-check`, `just types-check`, проверки части выгрузки по её правилу; CI `api` и `app`.
 - **Разделы:** `export/README.md`, `contracts/README.md`, `docs/privacy.md` (что хранит `api`), `docs/concepts.md` (взрослый режим, свидетельства); В89 и В90 `api`.
+
+#### T507. Векторы генератора мест случайности — в npm-пакете `@altnovatrail/spec`
+
+- **Цель:** `widgets` берёт векторы генератора мест случайности из npm-пакета `@altnovatrail/spec`, проверенного `release-verify-npm` в CI, и убирает свою копию `format/` и пакет `yaml`.
+- **Почему:** разбор входящих 2026-12-02 — ответ автора на В11 `widgets`, вариант (a): `ci-test` `widgets` идёт без подмодуля `spec/`, а на v0.24.1 векторы `format/vectors/random/` есть только в файле выпуска `format-0.6.tar.gz`, так что `widgets` держит копию, которую `just random-vectors` делает из проверенного файла. Пакет уже несёт так векторы страницы тетради для `canvas`.
+- **Сделать:**
+  - `tools/types`: каждый вектор `format/vectors/random/<case>.yaml` как JSON — `types/random/vectors/<case>.json`, и схема `format/schemas/random-vector.schema.json`; пакет несёт их как `@altnovatrail/spec/format/vectors/random/<case>.json` и `@altnovatrail/spec/format/schemas/random-vector.schema.json`, начиная с первой минорной линии, которая их держит, — как векторы страницы с её линии;
+  - тип вектора в `formatv0`, если его ещё нет; README пакета `tools/types/npm/README.md` — с какой линии и что держит;
+  - в `run/QUESTIONS.md` `widgets` ничего не писать: `widgets` переходит на тег своей задачей.
+- **Как проверить:** `just types-check`, тесты `tools/types` (`npm.test.mjs` — файлы пакета с векторами и схемой), `just docs-check`; пробная упаковка — файлы на месте и совпадают с YAML.
+- **Не делать:** собственный выпуск — задача уходит с ближайшим минорным тегом `spec`; на ветке `e32` это одна поставка после E37.
+- **Разделы:** `.claude/rules/types.md`; `tools/types/main.mjs`, `tools/types/npm.mjs`, `tools/types/npm/README.md`; `format/vectors/random/`, `format/schemas/random-vector.schema.json`; В11 `widgets`.
+
+#### T504. `api`: ярус урока в `ListLessons`
+
+- **Цель:** ответ `ListLessons` несёт ярус каждого урока.
+- **Основа:** раздел «Home: lesson progress on a module's card» в [docs/plan/E34.md](../docs/plan/E34.md) — результат, решения автора и сделанные T502, T503, T505; задача выходит с общей доставкой ветки `e32` после E37.
+- **Сделать:** `internal/learning/lessons.go` — `tier` по правилу T503; тесты `lessons_test.go`.
+- **Как проверить:** `xrepo test api`.
+- **Не делать:** до поставки: `api` на `e32` закреплён на теге `spec` без поля `tier` и не соберётся с ним; `spec` не подключается к стенду через go.work (решение записано в `.epics/e32/notes.md`, «Home lessons»). Сначала выходит тег `spec`, закрепление `api` переходит на него, затем T504.
+
+#### T506. `app`: режим «Уроки» — клетки уроков по ярусам, кольцо, легенда уроков
+
+- **Цель:** когда уроки откроются, карточка показывает прогресс уроков, как `home-lessons`, `home-lessons-skills` и `home-lessons-dots` макета.
+- **Основа:** раздел «Home: lesson progress on a module's card» в [docs/plan/E34.md](../docs/plan/E34.md) — результат, решения автора и сделанные T502, T503, T505; задача выходит с общей доставкой ветки `e32` после E37.
+- **Сделать:** `SkillCells.tsx` — режим уроков (клетки по `state` и `tier`, следующий — `tile_lesson`); переключатель T505 открывает «Уроки» при `lessonsOpen()`; легенда уроков; слова в i18n; `mockup-compare` по новым состояниям.
+- **Уже сделано (2026-12-02, по слову автора, сессия рядом с E35):** `app` e32 fc27140 — плитка урока с кольцом «3/30», «Пройдено 3 урока из 30», «Этот урок: шаг N из M» (или «M шагов»), «Все уроки ›» и «Продолжить»; выключатель `src/subjects/lessonsOpen.ts`: в сборке уроки закрыты (`LESSONS_OPEN = false`), локальная сборка открывает плитку по `?lessons=open` в адресе — так её видно на стенде. У грейда курса уроков нет — его плитка остаётся «Скоро».
+- **Как проверить:** тесты `SkillCells`, `HomeCard`, `MySubjects`, a11y; `mockup-compare`; стенд `xrepo serve --ai` — после слова сессии E34.
+- **Не делать:** до поставки: `app` закреплён на `@altnovatrail/contracts` без поля `tier`; после T504 и перехода `app` на новый тег `spec`.

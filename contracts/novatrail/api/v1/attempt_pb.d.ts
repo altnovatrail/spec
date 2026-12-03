@@ -1120,6 +1120,26 @@ export declare type AskGrownUpRequest = Message<"novatrail.api.v1.AskGrownUpRequ
    * @generated from field: float pixels_per_mm = 11;
    */
   pixelsPerMm: number;
+
+  /**
+   * The free sheet below the crop of the work, across its whole width, as the element measured it:
+   * the band from below the lowest stroke or task's crop there, or from the crop's bottom edge
+   * when that is lower, down to the edge of the sheet or at most 5000 pixels on. The drawing writes
+   * there what has no room in the crop, and the element moves the view to it as it puts the act on
+   * the sheet. Absent when there is none.
+   *
+   * @generated from field: novatrail.api.v1.FreeBand free_below = 12;
+   */
+  freeBelow?: FreeBand | undefined;
+
+  /**
+   * The free sheet to the right of the crop of the work, across its whole height, as `free_below`
+   * is below it: from right of the rightmost stroke or task's crop there, or from the crop's right
+   * edge.
+   *
+   * @generated from field: novatrail.api.v1.FreeBand free_right = 13;
+   */
+  freeRight?: FreeBand | undefined;
 };
 
 /**
@@ -1127,6 +1147,35 @@ export declare type AskGrownUpRequest = Message<"novatrail.api.v1.AskGrownUpRequ
  * Use `create(AskGrownUpRequestSchema)` to create a new message.
  */
 export declare const AskGrownUpRequestSchema: GenMessage<AskGrownUpRequest>;
+
+/**
+ * A band of free sheet beyond the crop of the work, in its pixels: down from `from` to `to`, `y`,
+ * below it; across, `x`, to its right. `from` is at least the crop's height or width, `to` 1 to
+ * 5000 past `from`, both finite and at most 100000.
+ *
+ * @generated from message novatrail.api.v1.FreeBand
+ */
+export declare type FreeBand = Message<"novatrail.api.v1.FreeBand"> & {
+  /**
+   * Where the band begins.
+   *
+   * @generated from field: float from = 1;
+   */
+  from: number;
+
+  /**
+   * Where it ends.
+   *
+   * @generated from field: float to = 2;
+   */
+  to: number;
+};
+
+/**
+ * Describes the message novatrail.api.v1.FreeBand.
+ * Use `create(FreeBandSchema)` to create a new message.
+ */
+export declare const FreeBandSchema: GenMessage<FreeBand>;
 
 /**
  * A stroke the crop of the work shows, as data for the drawing: no time and no pressure.
@@ -1214,7 +1263,7 @@ export declare const AskGrownUpResponseSchema: GenMessage<AskGrownUpResponse>;
 export declare type TutorStroke = Message<"novatrail.api.v1.TutorStroke"> & {
   /**
    * Its points across and down in pixels of the crop of the work, in pairs: x1, y1, x2, y2, …, at
-   * least two points.
+   * least two points, each in the crop or in the free sheet beyond it that the request named.
    *
    * @generated from field: repeated float points = 1;
    */

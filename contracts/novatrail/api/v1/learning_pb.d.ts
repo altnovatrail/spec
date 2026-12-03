@@ -705,6 +705,16 @@ export declare type ModuleLesson = Message<"novatrail.api.v1.ModuleLesson"> & {
    * @generated from field: repeated int32 ended_segments = 6;
    */
   endedSegments: number[];
+
+  /**
+   * The tier of the lesson in its module's skill graph, from 0: the least of the tiers of its
+   * skills, as `skill_tiers` of `GetSkillGraph` numbers them, so that the cells of the lessons
+   * stand by the tiers of the skill map; on the package of its open run when the current version
+   * does not list it.
+   *
+   * @generated from field: int32 tier = 7;
+   */
+  tier: number;
 };
 
 /**
