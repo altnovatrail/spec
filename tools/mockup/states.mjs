@@ -206,7 +206,27 @@ export const STATES = [
   { name: "cog-loading", desktop: true, title: "The cognitive map while it is read: its shapes", from: "cog", shows: "Loading the cognitive map", run: (t) => t.c.setState({ cogLoading: true }) },
   { name: "cog-skill", desktop: true, title: "The cognitive map, a skill's pop-over: its modules, the path to master first, what it opens", from: "cog", shows: "First master — 3 skills", run: (t) => cogCell(t, "Strategy", "Endgame").pick() },
   { name: "cog-legend", desktop: true, title: "The cognitive map, the legend from ?: the five states, the rubric's mark, the goal's marks and the anchor skill", from: "cog", shows: "What the colours and marks mean", run: (t) => t.vals("CognitiveMap").toggleLegend() },
+  // A skill not assessed, whose tasks give no verdict, by the board's switch: a new skill of Drawing, so that no count of the map changes.
+  { name: "cog-not-assessed", desktop: true, title: "The cognitive map with a skill not assessed: its cell white in its frame, counted in no heading and no line", from: "cog", shows: "23 of 63 mastered · +4 this month · 5 due for review", run: (t) => t.c.setState({ cogUnassessed: true }) },
+  { name: "cog-not-assessed-legend", desktop: true, title: "The cognitive map with a skill not assessed, the legend from ?: Not assessed after the rubric's mark", from: "cog-not-assessed", shows: "Not assessed", run: (t) => t.vals("CognitiveMap").toggleLegend() },
+  // Progress and Portrait shut with "Soon", as app draws them until it builds them, by the board's switch.
+  { name: "cog-soon", desktop: true, title: "The cognitive map, Progress and Portrait shut with Soon, Skills open", from: "cog", shows: "Progress Soon", run: (t) => t.c.setState({ cogSoon: true }) },
   { name: "cog-next", desktop: true, title: "The cognitive map, Next: the first five skills toward the goal, each with its item and module, the rule of two tasks of three, and Start", from: "cog", shows: "Two tasks of three lead to the goal", run: (t) => t.vals("CognitiveMap").toggleNext() },
+  // Next opened while PreviewGoal is read, and once it has failed: the profile's preview as api gives it, which no tap of the mockup makes.
+  { name: "cog-next-loading", desktop: true, title: "The cognitive map, Next while its preview is read: its rows as shapes, Start and its note standing", from: "cog", shows: "Next from the tutor", run: (t) => (t.comp("CognitiveMap").setState({ pv: "busy" }), t.vals("CognitiveMap").toggleNext()) },
+  { name: "cog-next-error", desktop: true, title: "The cognitive map, Next whose preview failed: the failure and Try again in the list's place", from: "cog", shows: "No connection.", run: (t) => (t.comp("CognitiveMap").setState({ pv: "failed" }), t.vals("CognitiveMap").toggleNext()) },
+  // Start pressed and the engine chose nothing, by the board's switch: no task, and the map says so.
+  {
+    name: "cog-next-nothing", desktop: true,
+    title: "The cognitive map, Start of Next and the engine chose nothing: there is nothing more to offer, over the areas",
+    from: "cog",
+    shows: "There is nothing more to offer for now.",
+    run: (t) => {
+      t.c.setState({ cogNothing: true });
+      t.vals("CognitiveMap").toggleNext();
+      t.vals("CognitiveMap").start();
+    },
+  },
   { name: "cog-goal-sheet", desktop: true, title: "The cognitive map, the goal sheet from Change: the items in order, the areas, a skill's search and the first five skills toward the draft", from: "cog", shows: "The tutor will start with", run: (t) => t.vals("CognitiveMap").openSheet() },
   { name: "cog-goal-sheet-empty", desktop: true, title: "The cognitive map, the goal sheet with its draft emptied: no item, and no skill to start with", from: "cog-goal-sheet", shows: "With no goal the tutor leads every subject evenly: no skill comes first.", run: (t) => t.vals("CognitiveMap").clearDraft() },
   {
@@ -241,6 +261,19 @@ export const STATES = [
   },
   { name: "cog-goal-mastered-next", desktop: true, title: "The cognitive map, Next with goal 1 mastered: the skills of goals 2 and 3, and that goal 1 leads to no skill now", from: "cog-goal-mastered", shows: "Goal 1 leads to no skill now: its turn goes to the next item.", run: (t) => t.vals("CognitiveMap").toggleNext() },
   { name: "cog-goal-mastered-sheet", desktop: true, title: "The cognitive map, the goal sheet with goal 1 mastered: its row says it leads to no skill now, and the preview starts from goal 2", from: "cog-goal-mastered", shows: "Leads to no skill now: its turn goes to the next item.", run: (t) => t.vals("CognitiveMap").openSheet() },
+  // The goal left with its mastered skill alone, in the sheet: no item leads to a skill now.
+  {
+    name: "cog-next-nowhere", desktop: true,
+    title: "The cognitive map, Next with a goal of one skill mastered: no skill leads to the goal, in place of the list",
+    from: "cog-goal-mastered-sheet",
+    shows: "No skill leads to the goal now: the tutor leads every subject evenly.",
+    run: (t) => {
+      t.vals("CognitiveMap").draftRows[2].rm();
+      t.vals("CognitiveMap").draftRows[1].rm();
+      t.vals("CognitiveMap").saveSheet();
+      t.vals("CognitiveMap").toggleNext();
+    },
+  },
   { name: "cog-skill-goal", desktop: true, title: "The cognitive map, ★ Make it the goal in a skill's pop-over: the skill the goal's third item", from: "cog-skill", shows: "★ Remove from the goal", run: (t) => t.vals("CognitiveMap").s.toggleGoal() },
   {
     name: "cog-progress", desktop: true,
@@ -277,9 +310,10 @@ export const STATES = [
   { name: "cog-portrait-report", desktop: true, title: "The cognitive map, something is wrong here under the letter: the form Report a problem with the letter's words", from: "cog-portrait", shows: "Report a problem with these words", run: (t) => t.vals("CognitiveMap").p.report() },
   // A profile with no subject connected, by the board's switch alone: the map's title and the way to Subjects.
   { name: "cog-empty", desktop: true, title: "The cognitive map of a profile with no subject: no subjects yet, and Open Subjects", from: "cog", shows: "No subjects yet", run: (t) => t.c.setState({ cogNone: true }) },
+  { name: "cog-none", desktop: true, title: "The cognitive map of a profile whose subjects connected have nothing on it: no skills on the map yet, and Open Subjects", from: "cog", shows: "No skills on the map yet", run: (t) => t.c.setState({ cogNone: true, cogConnected: true }) },
   // Start of Next: a task the engine chose toward the goal, its item on the sign by its number in the goal; once a grown-up has
   // taken the item out of the goal — elsewhere, while the task stays open — the item alone.
-  { name: "goal-task", title: "A task begun by Start of the cognitive map's Next, toward goal 1: Goal 1 and the item on the sign over the task", from: "cog-next", shows: "Goal 1 · Logic", run: (t) => t.vals("CognitiveMap").start() },
+  { name: "goal-task", title: "A task begun by Start of the cognitive map's Next, toward goal 1: Goal 1 and the item on the sign over the task", from: "cog-next", shows: "Goal 1 · Logic and reasoning", run: (t) => t.vals("CognitiveMap").start() },
   {
     name: "goal-task-gone",
     title: "The same task once its item is no longer in the goal: the item alone on the sign, with no number",
@@ -288,6 +322,19 @@ export const STATES = [
     run: (t) => {
       const gf = t.c.state.goalFor;
       t.c.setState({ goalFor: { ...gf, goal: gf.goal.filter((k) => k !== gf.key) } });
+    },
+  },
+  // Back to the map from that task, still open, and Start of Next again: the question before the choice closes it.
+  {
+    name: "cog-next-close", desktop: true,
+    title: "Back to the map from a task begun there, and Start of Next: Start a new task?, as the task begun closes",
+    from: "goal-task",
+    shows: "The task you began closes, and you can’t go back to it.",
+    run: (t) => {
+      t.c.back();
+      t.settle();
+      t.vals("CognitiveMap").toggleNext();
+      t.vals("CognitiveMap").start();
     },
   },
 
@@ -586,6 +633,19 @@ export const STATES = [
   { name: "later-cog", desktop: true, title: "Later: a child's cognitive map, the goal set by a grown-up, Change behind the PIN", slice: "later", from: "later-home", shows: "Set by a grown-up", run: (t) => t.v().hs.nav[2].go() },
   { name: "later-cog-pin", desktop: true, title: "Later: a child's cognitive map, Change tapped: the PIN of the profile's menu, for the goal", slice: "later", from: "later-cog", shows: "To set the goal for the tutor", run: (t) => t.vals("CognitiveMap").openSheet() },
   { name: "later-cog-goal", desktop: true, title: "Later: a child's cognitive map, the PIN entered: the goal sheet", slice: "later", from: "later-cog-pin", shows: "The tutor will start with", run: pinIn },
+  // With no goal, Next on a child's map has Start alone: Set a goal is the owner's; a child's goal is a grown-up's, from the bar behind the PIN.
+  {
+    name: "later-cog-next-none", desktop: true,
+    title: "Later: a child's cognitive map with no goal, Next: Start alone, no Set a goal",
+    slice: "later",
+    from: "later-cog-goal",
+    shows: "Start chooses across all subjects.",
+    run: (t) => {
+      t.vals("CognitiveMap").clearDraft();
+      t.vals("CognitiveMap").saveSheet();
+      t.vals("CognitiveMap").toggleNext();
+    },
+  },
   {
     name: "later-cog-skill-goal", desktop: true,
     title: "Later: a child's cognitive map, ★ Make it the goal in a skill's pop-over and the PIN: the sheet with the skill in its draft",

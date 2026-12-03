@@ -26,6 +26,9 @@
 .cm-tab{position:relative;height:38px;min-width:112px;padding:0 16px;border-radius:10px;font-size:14px;font-weight:600;color:#1D1D1F}
 .cm-tab::after{content:"";position:absolute;inset:-3px -1px}
 .cm-tab[aria-selected="true"]{background:#FFFFFF;box-shadow:0 1px 3px rgba(0,0,0,0.12)}
+/* A tab that comes later, shut: grey, its "Soon" beside its word, under it where the row has no room for both. */
+.cm-tab-soon{display:inline-flex;flex-wrap:wrap;align-items:center;align-content:center;justify-content:center;gap:2px 6px;color:#8E8E93;line-height:1.2}
+.cm-soon{flex:none;padding:2px 7px;border-radius:999px;background:rgba(118,118,128,0.12);color:#636366;font-size:11px;font-weight:700;line-height:14px}
 .cm-next{flex:none;height:44px;padding:0 16px;border-radius:22px;background:#0071E3;color:#FFFFFF;font-size:14px;font-weight:600;display:flex;align-items:center;gap:6px}
 .cm-anchor{position:relative;flex:none}
 .cm-q{width:44px;height:44px;border-radius:22px;background:#FFFFFF;box-shadow:0 0 0 1px rgba(0,0,0,0.08);font-size:16px;font-weight:600;color:#3A3A3C}
@@ -36,6 +39,7 @@
 .cm-phone .cm-sum{font-size:13px;line-height:18px;min-height:18px}
 .cm-phone .cm-tabs{order:3;flex:1 1 100%;border-radius:11px}
 .cm-phone .cm-tab{flex:1 1 0;min-width:0;padding:0 8px;border-radius:8px}
+.cm-phone .cm-tabs-soon .cm-tab{flex:1 1 auto;min-width:min-content}
 
 .cm-goal{margin-top:10px;min-height:56px;box-sizing:border-box;background:#FFFFFF;border-radius:16px;padding:6px 8px 6px 12px;display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;grid-template-areas:"icon label chips change";align-items:center;gap:8px 12px}
 .cm-goal-icon{grid-area:icon;width:32px;height:32px;border-radius:10px;background:#E8F1FD;color:#0066CC;display:flex;align-items:center;justify-content:center}
@@ -53,7 +57,8 @@
 .cm-none{font-size:14px;color:#6E6E73}
 .cm-change{grid-area:change;height:44px;padding:0 16px;border-radius:12px;background:#E8F1FD;color:#0066CC;font-size:14px;font-weight:600}
 .cm-next-row{grid-area:next;box-sizing:border-box;width:100%;min-height:44px;border-top:1px solid #F2F2F7;display:flex;align-items:center;gap:6px;font-size:13px;text-align:left}
-.cm-next-what{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cm-next-row>svg{flex:none;margin-left:auto}
+.cm-next-what{flex:1 1 auto;min-width:0;overflow-wrap:break-word}
 .cm-phone .cm-goal{padding:12px;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"icon label change" "chips chips chips" "next next next";gap:10px}
 .cm-phone .cm-goal-icon{width:28px;height:28px;border-radius:9px}
 .cm-phone .cm-goal-label{font-size:15px}
@@ -160,8 +165,9 @@
 .cm-key>.cm-key-why{flex-basis:100%;justify-content:center}
 .cm-why{flex:1 1 100%;margin:0;display:flex;align-items:center;gap:8px;padding:11px 12px;border-radius:12px;background:#F5F5F7;font-size:13.5px;line-height:1.35;color:#3A3A3C}
 .cm-why svg{flex:none;width:16px;height:16px}
-.cm-acts{display:flex;flex-wrap:wrap;gap:8px}
-.cm-acts>.cm-go{flex:1 1 auto;padding:0 12px;white-space:nowrap}
+/* The practice, or why there is none, and the goal's star under it, each the pop-over's width, as skill-map's window stands them. */
+.cm-acts{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.cm-acts>.cm-go{padding:0 12px;white-space:nowrap}
 .cm-goal-go{background:#E8F1FD;color:#0066CC}
 .cm-goal-go.cm-prim{background:#0071E3;color:#FFFFFF}
 
@@ -194,6 +200,13 @@
 .cm-go.cm-go-2{background:#E8F1FD;color:#0066CC}
 .cm-queue .cm-empty,.cm-preview .cm-empty{margin-top:8px}
 .cm-fine{margin:10px 0 0;font-size:12px;line-height:17px;color:#6E6E73}
+/* Next's list while PreviewGoal is read, as many shapes as it holds, and its failure with Try again in its place. */
+.cm-qi-sk{border-top:1px solid #F2F2F7}
+.cm-fail{margin-top:8px;display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.cm-fail>.cm-btn{flex:none}
+.cm-err{margin:0;font-size:14px;line-height:20px;font-weight:600;color:#D70015}
+/* Over the map, what Start came to where it opened no task: the engine chose nothing. */
+.cm-status{margin:12px 0 0;font-size:14px;line-height:20px;color:#6E6E73}
 .cm-phone .cm-qi{min-height:48px;gap:10px;padding:5px 0}
 .cm-phone .cm-qi-sw{width:20px;height:20px;border-radius:6px}
 .cm-phone .cm-qi-n{font-size:14px}
@@ -236,13 +249,14 @@
 .cm-ib-x{color:#6E6E73}
 .cm-empty{margin:0;min-height:52px;box-sizing:border-box;border-radius:14px;border:1.5px dashed #C7C7CC;display:flex;align-items:center;padding:8px 14px;font-size:14px;line-height:20px;color:#6E6E73}
 .cm-tgls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.cm-tgl{box-sizing:border-box;height:48px;border-radius:14px;border:1px solid #E5E5EA;background:#FFFFFF;display:flex;align-items:center;gap:10px;padding:0 12px;text-align:left}
+.cm-tgl{box-sizing:border-box;min-height:48px;border-radius:14px;border:1px solid #E5E5EA;background:#FFFFFF;display:flex;align-items:center;gap:10px;padding:4px 12px;text-align:left}
 .cm-tgl[aria-pressed="true"]{border:1.5px solid #0071E3;background:#E8F1FD}
 .cm-tgl:disabled{opacity:.45;cursor:default}
 .cm-tgl-k{flex:none;width:26px;height:26px;border-radius:8px;background:#F2F2F7;color:#3A3A3C;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
 .cm-tgl[aria-pressed="true"] .cm-tgl-k{border-radius:13px;background:#0071E3;color:#FFFFFF}
 .cm-tgl-w{flex:1 1 auto;min-width:0}
-.cm-tgl-n{display:block;font-size:14px;font-weight:600;line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* An area by its full title, as the format names it: over two lines where the toggle is narrow, the phone’s. */
+.cm-tgl-n{display:block;font-size:14px;font-weight:600;line-height:18px;overflow-wrap:break-word}
 .cm-tgl-m{display:flex;align-items:center;gap:6px;margin-top:3px;font-size:12px;line-height:14px;color:#6E6E73}
 .cm-tgl[aria-pressed="true"] .cm-tgl-m{color:#0A3D7A}
 .cm-tgl-bar{flex:none;width:56px;height:4px;border-radius:2px;background:#E5E5EA;overflow:hidden}
@@ -268,7 +282,7 @@
 .cm-phone .cm-preview{width:auto;align-self:stretch;padding:12px 14px}
 .cm-phone .cm-preview-title{font-size:15px}
 .cm-phone .cm-preview .cm-qi{min-height:46px;padding:5px 0}
-.cm-phone .cm-tgl{height:52px;gap:8px;padding:0 10px}
+.cm-phone .cm-tgl{min-height:52px;gap:8px;padding:4px 10px}
 .cm-phone .cm-tgl-k{width:24px;height:24px;border-radius:7px;font-size:12px}
 .cm-phone .cm-tgl[aria-pressed="true"] .cm-tgl-k{border-radius:12px}
 .cm-phone .cm-tgl-bar{width:40px}
@@ -497,7 +511,7 @@
 .cm.cm-win .cm-preview{padding-top:clamp(12px, calc(12px + 0.00497512 * (100vw - 390px)), 16px);padding-right:clamp(14px, calc(14px + 0.00248756 * (100vw - 390px)), 16px);padding-bottom:clamp(12px, calc(12px + 0.00497512 * (100vw - 390px)), 16px);padding-left:clamp(14px, calc(14px + 0.00248756 * (100vw - 390px)), 16px)}
 .cm.cm-win .cm-preview-title{font-size:clamp(15px, calc(15px + 0.00124378 * (100vw - 390px)), 16px)}
 .cm.cm-win .cm-preview .cm-qi{min-height:clamp(46px, calc(46px + 0.00497512 * (100vw - 390px)), 50px);padding-top:clamp(5px, calc(5px + 0.00124378 * (100vw - 390px)), 6px);padding-bottom:clamp(5px, calc(5px + 0.00124378 * (100vw - 390px)), 6px)}
-.cm.cm-win .cm-tgl{height:clamp(48px, calc(52px + -0.00497512 * (100vw - 390px)), 52px);row-gap:clamp(8px, calc(8px + 0.00248756 * (100vw - 390px)), 10px);column-gap:clamp(8px, calc(8px + 0.00248756 * (100vw - 390px)), 10px);padding-right:clamp(10px, calc(10px + 0.00248756 * (100vw - 390px)), 12px);padding-left:clamp(10px, calc(10px + 0.00248756 * (100vw - 390px)), 12px)}
+.cm.cm-win .cm-tgl{min-height:clamp(48px, calc(52px + -0.00497512 * (100vw - 390px)), 52px);row-gap:clamp(8px, calc(8px + 0.00248756 * (100vw - 390px)), 10px);column-gap:clamp(8px, calc(8px + 0.00248756 * (100vw - 390px)), 10px);padding-right:clamp(10px, calc(10px + 0.00248756 * (100vw - 390px)), 12px);padding-left:clamp(10px, calc(10px + 0.00248756 * (100vw - 390px)), 12px)}
 .cm.cm-win .cm-tgl-k{width:clamp(24px, calc(24px + 0.00248756 * (100vw - 390px)), 26px);height:clamp(24px, calc(24px + 0.00248756 * (100vw - 390px)), 26px);border-top-left-radius:clamp(7px, calc(7px + 0.00124378 * (100vw - 390px)), 8px);border-top-right-radius:clamp(7px, calc(7px + 0.00124378 * (100vw - 390px)), 8px);border-bottom-right-radius:clamp(7px, calc(7px + 0.00124378 * (100vw - 390px)), 8px);border-bottom-left-radius:clamp(7px, calc(7px + 0.00124378 * (100vw - 390px)), 8px);font-size:clamp(12px, calc(12px + 0.00124378 * (100vw - 390px)), 13px)}
 .cm.cm-win .cm-tgl[aria-pressed="true"] .cm-tgl-k{border-top-left-radius:clamp(12px, calc(12px + 0.00124378 * (100vw - 390px)), 13px);border-top-right-radius:clamp(12px, calc(12px + 0.00124378 * (100vw - 390px)), 13px);border-bottom-right-radius:clamp(12px, calc(12px + 0.00124378 * (100vw - 390px)), 13px);border-bottom-left-radius:clamp(12px, calc(12px + 0.00124378 * (100vw - 390px)), 13px)}
 .cm.cm-win .cm-tgl-bar{width:clamp(40px, calc(40px + 0.0199005 * (100vw - 390px)), 56px)}
@@ -573,9 +587,9 @@
   </div>
   <sc-if value="{{some}}" hint-placeholder-val="{{ true }}">
   <div class="cm-ctrls">
-  <div role="tablist" aria-label="The map's view" class="cm-tabs">
+  <div role="tablist" aria-label="The map's view" class="{{tabsCls}}">
     <sc-for list="{{tabs}}" as="t" hint-placeholder-count="3">
-      <button role="tab" class="cm-tab" aria-selected="{{t.on}}" aria-disabled="{{t.off}}" onClick="{{t.go}}">{{t.label}}</button>
+      <button role="tab" class="{{t.cls}}" aria-selected="{{t.on}}" aria-disabled="{{t.off}}" onClick="{{t.go}}">{{t.label}}<sc-if value="{{t.soon}}" hint-placeholder-val="{{ false }}"><span class="cm-soon"> Soon</span></sc-if></button>
     </sc-for>
   </div>
   <span class="cm-anchor cm-next-anchor">
@@ -595,6 +609,21 @@
           <sc-if value="{{phone}}" hint-placeholder-val="{{ false }}"><button class="cm-x" onClick="{{closePop}}" aria-label="Close"><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></span></button></sc-if>
         </div>
         <sc-if value="{{hasGoal}}" hint-placeholder-val="{{ true }}">
+          <sc-if value="{{pvBusy}}" hint-placeholder-val="{{ false }}">
+            <div class="cm-qs" aria-busy="true">
+              <span class="cm-hidden" role="status">Loading</span>
+              <sc-for list="{{pvRows}}" as="x" hint-placeholder-count="5">
+                <div class="cm-qi cm-qi-sk" aria-hidden="true">
+                  <span class="cm-qi-i"><i class="cm-sk" style="width: 12px; height: 13px"></i></span>
+                  <i class="cm-sk cm-qi-sw"></i>
+                  <span class="cm-qi-w"><i class="cm-sk" style="width: {{x.w}}; height: 14px"></i><i class="cm-sk" style="width: 45%; height: 12px; margin-top: 4px"></i></span>
+                </div>
+              </sc-for>
+            </div>
+          </sc-if>
+          <sc-if value="{{pvFail}}" hint-placeholder-val="{{ false }}">
+            <div class="cm-fail"><p class="cm-err" role="alert">No connection.</p><button class="cm-btn cm-btn-2" onClick="{{retryPreview}}">Try again</button></div>
+          </sc-if>
           <div class="cm-qs">
             <sc-for list="{{queue}}" as="q" hint-placeholder-count="5">
               <button class="cm-qi" onClick="{{q.pick}}" aria-haspopup="dialog">
@@ -611,15 +640,16 @@
         <sc-if value="{{noGoal}}" hint-placeholder-val="{{ false }}"><p class="cm-empty">No goal — the tutor leads every subject evenly.</p></sc-if>
         <div class="cm-q-acts">
           <button class="cm-go" onClick="{{start}}">Start</button>
-          <sc-if value="{{noGoal}}" hint-placeholder-val="{{ false }}"><button class="{{setCls}}" onClick="{{openSheet}}" aria-label="{{editLabel}}" aria-haspopup="dialog"><sc-if value="{{pinLock}}" hint-placeholder-val="{{ false }}"><svg class="cm-lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg></sc-if>Set a goal</button></sc-if>
+          <sc-if value="{{setOn}}" hint-placeholder-val="{{ false }}"><button class="{{setCls}}" onClick="{{openSheet}}" aria-label="{{editLabel}}" aria-haspopup="dialog"><sc-if value="{{pinLock}}" hint-placeholder-val="{{ false }}"><svg class="cm-lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg></sc-if>Set a goal</button></sc-if>
         </div>
         <p class="cm-fine">{{startNote}}</p>
       </div>
     </sc-if>
   </span>
   <span class="cm-anchor">
-    <button class="cm-q tip tip-bl" onClick="{{toggleLegend}}" aria-haspopup="dialog" aria-expanded="{{legendStr}}" aria-label="What the colours and marks mean" data-tip="What the colours and marks mean">?</button>
-    <!-- The legend: the five states, a skill with no tasks where the map has one, and the rubric's mark, then the marks of the goal and the anchor skill. -->
+    <button class="cm-q tip tip-bl" onClick="{{toggleLegend}}" aria-haspopup="dialog" aria-expanded="{{legendStr}}" aria-label="What do the colours and marks mean?" data-tip="What do the colours and marks mean?">?</button>
+    <!-- The legend: the five states, a skill with no tasks where the map has one, the rubric's mark and a skill not assessed where the map has one,
+         then the marks of the goal and the anchor skill. Its button's name ends in the "?" it shows. -->
     <sc-if value="{{legendOn}}" hint-placeholder-val="{{ false }}">
       <div class="cm-pop cm-legend" role="dialog" aria-label="What the colours and marks mean" style="{{legendPos}}">
         <div class="cm-pop-head">
@@ -669,8 +699,9 @@
   <sc-if value="{{phone}}" hint-placeholder-val="{{ false }}">
     <button class="cm-next-row" onClick="{{toggleNext}}" aria-haspopup="dialog" aria-expanded="{{nextStr}}" aria-disabled="{{busy}}">
       <span style="flex: none; color: #6E6E73">Next:</span>
-      <sc-if value="{{loaded}}" hint-placeholder-val="{{ true }}"><span class="cm-next-what"><span style="font-weight: 600">{{first.n}}</span><sc-if value="{{first.why}}" hint-placeholder-val="{{ true }}"><span style="font-size: 12px; font-weight: 600; color: #0066CC"> · {{first.why}}</span></sc-if></span></sc-if>
-      <sc-if value="{{loading}}" hint-placeholder-val="{{ false }}"><span class="cm-next-what"><i class="cm-sk" aria-hidden="true" style="width: 60%; height: 13px"></i></span></sc-if>
+      <sc-if value="{{row.ready}}" hint-placeholder-val="{{ true }}"><span class="cm-next-what"><span style="font-weight: 600">{{first.n}}</span><sc-if value="{{first.why}}" hint-placeholder-val="{{ true }}"><span style="font-size: 12px; font-weight: 600; color: #0066CC"> · {{first.why}}</span></sc-if></span></sc-if>
+      <sc-if value="{{row.busy}}" hint-placeholder-val="{{ false }}"><span class="cm-next-what"><i class="cm-sk" aria-hidden="true" style="width: 60%; height: 13px"></i></span></sc-if>
+      <sc-if value="{{row.fail}}" hint-placeholder-val="{{ false }}"><span class="cm-next-what">not loaded</span></sc-if>
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8E8E93" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M9 6l6 6-6 6"></path></svg>
     </button>
   </sc-if>
@@ -679,6 +710,7 @@
 
 <!-- ============ Skills: the areas, each its skills as cells by depth, and a skill's pop-over ============ -->
 <sc-if value="{{skillsOn}}" hint-placeholder-val="{{ true }}">
+<sc-if value="{{said}}" hint-placeholder-val="{{ false }}"><p class="cm-status" role="status">{{said}}</p></sc-if>
 <div class="cm-areas">
   <sc-for list="{{areas}}" as="a" hint-placeholder-count="6">
     <section class="cm-area" aria-label="{{a.name}}" style="box-shadow: {{a.ring}}">
@@ -719,6 +751,7 @@
           </div>
           <sc-if value="{{s.anchor}}" hint-placeholder-val="{{ false }}"><p class="cm-note">An anchor skill: several subjects teach it. Mastered in one, it counts in all.</p></sc-if>
           <sc-if value="{{s.inArea}}" hint-placeholder-val="{{ false }}"><p class="cm-note cm-note-goal">{{s.areaNote}}</p></sc-if>
+          <sc-if value="{{s.unassessed}}" hint-placeholder-val="{{ false }}"><p class="cm-note">Not assessed: its tasks give no verdict, so nothing counts it mastered.</p></sc-if>
           <sc-if value="{{s.hasPath}}" hint-placeholder-val="{{ false }}">
             <div class="cm-sub">
               <div class="cm-sub-title">{{s.pathTitle}}</div>
@@ -986,13 +1019,13 @@
 </div>
 </sc-if>
 
-<!-- ============ No subjects yet: a profile with no subject connected, and the way to Subjects ============ -->
+<!-- ============ No subjects yet: a profile with no subject connected, or none on the map, and the way to Subjects ============ -->
 <sc-if value="{{none}}" hint-placeholder-val="{{ false }}">
 <div class="cm-prog">
   <section class="cm-card cm-prog-empty" aria-labelledby="cm-none-title">
     <span class="cm-empty-icon" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="2"></rect><rect x="13" y="4" width="7" height="7" rx="2"></rect><rect x="4" y="13" width="7" height="7" rx="2"></rect><path d="M16.5 13.5v6M13.5 16.5h6" stroke-linecap="round"></path></svg></span>
-    <h2 id="cm-none-title" class="cm-card-title">No subjects yet</h2>
-    <p class="cm-empty-text">The map gathers the skills of every subject this profile learns, by areas — logic, numbers, words and more —, and shows how they grow week by week. Connect a subject in Subjects, and its skills come here.</p>
+    <h2 id="cm-none-title" class="cm-card-title">{{noneTitle}}</h2>
+    <p class="cm-empty-text">{{noneText}}</p>
     <button class="cm-change" onClick="{{toSubjects}}">Open Subjects</button>
   </section>
 </div>
@@ -1092,19 +1125,22 @@
 </sc-if>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"device":{"editor":"enum","options":["ipad","phone","desktop"],"default":"ipad"},"loading":{"editor":"boolean","default":false},"fresh":{"editor":"boolean","default":false},"child":{"editor":"boolean","default":false},"none":{"editor":"boolean","default":false},"win":{"editor":"boolean","default":false},"$preview":{"width":1114,"height":760}}'>
+<script type="text/x-dc" data-dc-script data-props='{"device":{"editor":"enum","options":["ipad","phone","desktop"],"default":"ipad"},"loading":{"editor":"boolean","default":false},"fresh":{"editor":"boolean","default":false},"child":{"editor":"boolean","default":false},"none":{"editor":"boolean","default":false},"connected":{"editor":"boolean","default":false},"unassessed":{"editor":"boolean","default":false},"soon":{"editor":"boolean","default":false},"win":{"editor":"boolean","default":false},"$preview":{"width":1114,"height":760}}'>
 // The cognitive map of draft/cognitive-map/, the author's brief, in the interface mockup's runtime: its data are the brief's,
 // synthetic — six areas fed by five modules that are not Home's —, its words in English.
-// Each area: its name, its short name, its initial, and its skills as name:state:modules[:A for an anchor skill]:prerequisites.
+// Each area: its name, its initial, and its skills as name:state:modules[:A for an anchor skill]:prerequisites.
 const RAW = [
-  ['Logic and reasoning', 'Logic', 'Lo', 'Ordering:M:om|Patterns:M:om|Odd one out:M:om|Grouping:R:om|If — then:M:om::Ordering;Grouping|Euler circles:O:om::Grouping|Truth and lies:P:om::Odd one out;If — then|Trying every case:O:om ch::If — then;Patterns|Working backwards:O:om::If — then|Parity:L:om::Truth and lies;Even and odd|Invariants:L:om::Parity|Weighings:L:om::Trying every case;Division with remainder|Pigeonhole principle:L:om::Trying every case;Division with remainder'],
-  ['Numbers and counting', 'Numbers', 'N', 'Counting to 1000:M:om|Place value:M:om::Counting to 1000|Addition:M:om::Counting to 1000|Even and odd:M:om::Counting to 1000|Subtraction:M:om::Addition|Times tables:R:om:A:Addition|Rounding:O:om::Place value|Mental arithmetic:R:om::Addition|Division:P:om::Times tables|Two-step problems:P:om::Subtraction;Times tables|Parts of a whole:O:om::Times tables|Fractions:O:om:A:Times tables;Place value|Negative numbers:L:om::Subtraction;Rounding|Division with remainder:P:om:A:Division|Order of operations:L:om::Two-step problems|Divisors:L:om::Division with remainder'],
-  ['Space and shapes', 'Space', 'Sp', 'Shapes:M:om art|Symmetry:M:om art::Shapes|Grids and coordinates:P:om ch::Shapes|Mirror images:R:art::Symmetry|Perimeter:P:om::Shapes;Addition|Angles:L:om::Grids and coordinates|Area of a shape:O:om::Times tables;Shapes|Cube nets:L:om::Area of a shape|Scale:L:art::Times tables;Proportions;Fractions'],
-  ['Language and speech', 'Language', 'La', 'Full sentences:M:ess:A|New words:M:es|Main idea:M:ess::Full sentences|Questions in Spanish:P:es::New words|Listening:O:es::New words|Describing a picture:O:es::New words;Full sentences|Spelling:R:ess::Main idea|Linking words:P:ess::Main idea|Beginning, middle, end:C:ess::Main idea|Ser and estar:L:es::Questions in Spanish|Opinion essay:C:ess::Linking words|Past tense:L:es::Ser and estar'],
-  ['Strategy', 'Strategy', 'St', 'One move ahead:M:ch|Routes:M:ch om|Captures:P:ch::One move ahead|Forks:P:ch::One move ahead|Two moves ahead:O:ch::One move ahead;Routes|The game of Nim:O:om::Even and odd|Exchanges:L:ch::Captures|Pins:L:ch::Forks|Endgame:L:ch::Exchanges;Two moves ahead'],
-  ['Creativity', 'Creativity', 'C', 'Mixing colours:P:art|Shapes into objects:M:art::Shapes|Proportions:M:art::Shapes|Vivid details:C:ess::Main idea|Light and shade:O:art::Shapes into objects|Hatching:O:art::Shapes into objects|Perspective:L:art::Light and shade;Fractions']
+  ['Logic and reasoning', 'Lo', 'Ordering:M:om|Patterns:M:om|Odd one out:M:om|Grouping:R:om|If — then:M:om::Ordering;Grouping|Euler circles:O:om::Grouping|Truth and lies:P:om::Odd one out;If — then|Trying every case:O:om ch::If — then;Patterns|Working backwards:O:om::If — then|Parity:L:om::Truth and lies;Even and odd|Invariants:L:om::Parity|Weighings:L:om::Trying every case;Division with remainder|Pigeonhole principle:L:om::Trying every case;Division with remainder'],
+  ['Numbers and counting', 'N', 'Counting to 1000:M:om|Place value:M:om::Counting to 1000|Addition:M:om::Counting to 1000|Even and odd:M:om::Counting to 1000|Subtraction:M:om::Addition|Times tables:R:om:A:Addition|Rounding:O:om::Place value|Mental arithmetic:R:om::Addition|Division:P:om::Times tables|Two-step problems:P:om::Subtraction;Times tables|Parts of a whole:O:om::Times tables|Fractions:O:om:A:Times tables;Place value|Negative numbers:L:om::Subtraction;Rounding|Division with remainder:P:om:A:Division|Order of operations:L:om::Two-step problems|Divisors:L:om::Division with remainder'],
+  ['Space and shapes', 'Sp', 'Shapes:M:om art|Symmetry:M:om art::Shapes|Grids and coordinates:P:om ch::Shapes|Mirror images:R:art::Symmetry|Perimeter:P:om::Shapes;Addition|Angles:L:om::Grids and coordinates|Area of a shape:O:om::Times tables;Shapes|Cube nets:L:om::Area of a shape|Scale:L:art::Times tables;Proportions;Fractions'],
+  ['Language and speech', 'La', 'Full sentences:M:ess:A|New words:M:es|Main idea:M:ess::Full sentences|Questions in Spanish:P:es::New words|Listening:O:es::New words|Describing a picture:O:es::New words;Full sentences|Spelling:R:ess::Main idea|Linking words:P:ess::Main idea|Beginning, middle, end:C:ess::Main idea|Ser and estar:L:es::Questions in Spanish|Opinion essay:C:ess::Linking words|Past tense:L:es::Ser and estar'],
+  ['Strategy', 'St', 'One move ahead:M:ch|Routes:M:ch om|Captures:P:ch::One move ahead|Forks:P:ch::One move ahead|Two moves ahead:O:ch::One move ahead;Routes|The game of Nim:O:om::Even and odd|Exchanges:L:ch::Captures|Pins:L:ch::Forks|Endgame:L:ch::Exchanges;Two moves ahead'],
+  ['Creativity', 'C', 'Mixing colours:P:art|Shapes into objects:M:art::Shapes|Proportions:M:art::Shapes|Vivid details:C:ess::Main idea|Light and shade:O:art::Shapes into objects|Hatching:O:art::Shapes into objects|Perspective:L:art::Light and shade;Fractions']
 ];
 const MODS = { om: 'Olympiad maths', ch: 'Chess', es: 'Spanish A1', ess: 'Short essays', art: 'Drawing' };
+// A skill not assessed, whose tasks give no verdict: the board's switch unassessed adds it to Drawing, in Creativity, a skill of its
+// own, so that no count of the map changes — it is counted in no heading and no line, and its cell, white and framed, says so.
+const UNASSESSED = { n: 'Sketching from life', ai: 5, mods: ['art'], pre: ['Shapes into objects'] };
 // The week, of twelve, in which each skill was mastered; the history's own data.
 const MASTERED_IN = { 'Counting to 1000': 1, 'Shapes': 1, 'Full sentences': 1, 'New words': 2, 'One move ahead': 2, 'Addition': 2, 'Place value': 3, 'Ordering': 3, 'Symmetry': 3,
   'Even and odd': 4, 'Main idea': 4, 'Routes': 4, 'Subtraction': 5, 'Spelling': 5, 'Times tables': 6, 'Shapes into objects': 6, 'Mental arithmetic': 7, 'Mirror images': 7,
@@ -1117,7 +1153,9 @@ const ST = {
   O: { w: 'Ready to start', bg: '#B9D7FF', fg: '#0A4FA8', bd: 'none' },
   L: { w: 'Locked', bg: '#E5E5EA', fg: '#636366', bd: 'none' },
   N: { w: 'Needs the tutor', bg: '#E5E5EA', fg: '#636366', bd: '1.5px solid #AEAEB2', why: 'Its tasks need the tutor, not open for this profile yet' },
-  C: { w: 'Feedback by criteria', bg: '#F7F0FC', fg: '#7A2EA8', bd: '1.5px solid #7A2EA8' }
+  C: { w: 'Feedback by criteria', bg: '#F7F0FC', fg: '#7A2EA8', bd: '1.5px solid #7A2EA8' },
+  // A frame alone, as skill-map draws it: 1.68 on the card, below the 3:1 the README's contrast table asks of it.
+  U: { w: 'Not assessed', bg: '#FFFFFF', fg: '#636366', bd: '1px solid #C7C7CC' }
 };
 // Each state's icon in a 12 × 12 box: its stroke, the part filled, and the stroke's width.
 const LOCK = 'M4 5.6h4a1 1 0 0 1 1 1v2.4a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6.6a1 1 0 0 1 1-1z';
@@ -1128,8 +1166,11 @@ const ICON = {
   O: { d: LOCK + 'M4.5 5.6V4.1a1.5 1.5 0 0 1 2.9-.6', fd: 'M0 0', sw: 1.3 },
   L: { d: LOCK + 'M4.5 5.6V4.1a1.5 1.5 0 0 1 3 0v1.5', fd: 'M0 0', sw: 1.3 },
   N: { d: 'M3.25 1.75h5.5M3.25 10.25h5.5M4 1.75v1.5a2 2 0 0 0 4 0v-1.5M4 10.25v-1.5a2 2 0 0 1 4 0v1.5', fd: 'M0 0', sw: 1.3 },
-  C: { d: 'M2.4 2.8h7.2v5H5.4L3.4 9.4V7.8h-1z', fd: 'M0 0', sw: 1.3 }
+  C: { d: 'M2.4 2.8h7.2v5H5.4L3.4 9.4V7.8h-1z', fd: 'M0 0', sw: 1.3 },
+  U: { d: 'M0 0', fd: 'M0 0', sw: 1 }
 };
+// A skill with a verdict, counted mastered of n: not one with a rubric, nor one not assessed.
+const judged = (k) => k.st !== 'C' && k.st !== 'U';
 // The hourglass of a skill with no tasks, in a 24 × 24 box: the pop-over's line why.
 const HOURGLASS = 'M6.5 3.5h11M6.5 20.5h11M8 3.5v3a4 4 0 0 0 8 0v-3M8 20.5v-3a4 4 0 0 1 8 0v3';
 // A child's profile, whose age category the deployment admits no AI for: the skills whose tasks the tutor alone reads have none
@@ -1202,11 +1243,17 @@ class Component extends DCLogic {
   size(ph, pad) { return this.win() ? LINE(ph, pad) : (this.props.device === 'phone' ? ph : pad) + 'px'; }
   // A profile with no subject connected: Main.dc.html says so by the prop none.
   none() { return this.props.none === true || this.props.none === 'true'; }
+  // Subjects connected, none of them on the map: Main.dc.html says so by the prop connected with none.
+  connected() { return this.props.connected === true || this.props.connected === 'true'; }
+  // One module with a skill not assessed, by the prop unassessed of Main.dc.html.
+  unassessed() { return this.props.unassessed === true || this.props.unassessed === 'true'; }
+  // Progress and Portrait shut with "Soon", as app draws them until it builds them: the prop soon of Main.dc.html.
+  soon() { return this.props.soon === true || this.props.soon === 'true'; }
   // A profile younger than a week: Main.dc.html says so by the prop fresh, and its map, goal and history are its own.
   fresh() { return this.props.fresh === true || this.props.fresh === 'true'; }
   // What belongs to the profile drawn: the brief's goal — the area Logic first, the skill Perspective second —, none for a new one.
   profile(fresh) {
-    return { sel: null, pop: null, letter: false, sheet: false, draft: [], q: '', week: WEEKS, area: 0, playing: false, hist: 'none', port: 'none',
+    return { sel: null, pop: null, letter: false, sheet: false, draft: [], q: '', week: WEEKS, area: 0, playing: false, hist: 'none', port: 'none', pv: 'ready', said: '',
       goals: fresh ? [] : ['a:0', 's:Perspective'], since: fresh ? {} : { ...SET_IN } };
   }
   // Another profile drawn on the same screen: what was the other's goes, the tab stays.
@@ -1239,7 +1286,7 @@ class Component extends DCLogic {
   // The history is worked out once, the first time Progress opens, as api's cache would keep it.
   openTab(id) {
     if (id !== 'progress') this.stopPlay();
-    this.setState({ tab: id, sel: null, pop: null, letter: false });
+    this.setState({ tab: id, sel: null, pop: null, letter: false, said: '' });
     if (id === 'progress' && this.state.hist === 'none') this.readHistory();
     if (id === 'portrait' && this.state.port === 'none') this.readPortrait();
   }
@@ -1297,24 +1344,25 @@ class Component extends DCLogic {
     [d[i], d[j]] = [d[j], d[i]];
     this.setDraft(d);
   }
-  goalable(k) { return !this.known(k) && k.st !== 'C' && k.st !== 'N'; }
+  goalable(k) { return !this.known(k) && judged(k) && k.st !== 'N'; }
 
   // The skills of the profile drawn, built once for each: the brief's, or a new profile's.
   data() {
-    const key = (this.fresh() ? 'fresh' : 'full') + (this.child() ? '-child' : '');
+    const key = (this.fresh() ? 'fresh' : 'full') + (this.child() ? '-child' : '') + (this.unassessed() ? '-unassessed' : '');
     this._built ??= {};
-    this._built[key] ??= this.build(this.fresh(), this.child());
+    this._built[key] ??= this.build(this.fresh(), this.child(), this.unassessed());
     ({ D: this._d, all: this._all, by: this._by } = this._built[key]);
     return this._d;
   }
   // A new profile's map is the brief's history at the end of its first week, by the same replay as Progress: one logic for both.
   // A skill with a rubric keeps its mark, which is no state.
-  build(fresh, child) {
+  build(fresh, child, unassessed) {
     let gi = 0;
-    const D = RAW.map(([name, short, ini, list], ai) => ({ name, short, ini, ai, sk: list.split('|').map((t) => {
+    const D = RAW.map(([name, ini, list], ai) => ({ name, ini, ai, sk: list.split('|').map((t) => {
       const [n, st, mods, anchor, pre] = t.split(':');
       return { n, st, mods: mods.split(' '), anchor: anchor === 'A', preN: pre ? pre.split(';') : [], ai, gi: gi++, post: [] };
     }) }));
+    if (unassessed) { const u = UNASSESSED; D[u.ai].sk.push({ n: u.n, st: 'U', mods: u.mods, anchor: false, preN: u.pre, ai: u.ai, gi: gi++, post: [] }); }
     const all = D.flatMap((a) => a.sk), by = {};
     all.forEach((k) => { by[k.n] = k; });
     all.forEach((k) => { k.pre = k.preN.map((n) => by[n]).filter(Boolean); k.pre.forEach((p) => p.post.push(k)); });
@@ -1330,7 +1378,7 @@ class Component extends DCLogic {
       k.sw = Math.min(WEEKS, Math.max(1 + Math.max(0, ...k.pre.map((p) => p.mw || p.sw || 0)), 8 + (k.gi % 4)));
     });
     if (fresh) {
-      const st = all.map((k) => (k.st === 'C' ? 'C' : this.stateAt(k, 1)));
+      const st = all.map((k) => (judged(k) ? this.stateAt(k, 1) : k.st));
       all.forEach((k, i) => { k.st = st[i]; k.mw = st[i] === 'M' ? 1 : undefined; k.sw = undefined; });
     }
     D.forEach((a) => { a.cells = a.sk.slice().sort((x, y) => x.d - y.d || x.gi - y.gi); });
@@ -1339,7 +1387,7 @@ class Component extends DCLogic {
   find(n) { this.data(); return this._by[n] || null; }
   // A skill's state at the end of week w, from the week it was mastered or begun: the history replayed, as the brief draws it.
   stateAt(k, w) {
-    if (k.st === 'N') return 'N';
+    if (k.st === 'N' || k.st === 'U') return k.st;
     const ok = k.pre.every((p) => p.st === 'N' || (p.mw && w >= p.mw));
     if (k.mw) { if (w >= k.mw) return k.st === 'R' && w >= Math.max(11, k.mw + 3) ? 'R' : 'M'; return !ok ? 'L' : w >= k.mw - 2 ? 'P' : 'O'; }
     if (k.st === 'P') return w >= k.sw ? 'P' : ok ? 'O' : 'L';
@@ -1353,10 +1401,10 @@ class Component extends DCLogic {
     return d.getDate() + ' ' + (short ? m.slice(0, 3) : m);
   }
   known(k) { return k.st === 'M' || k.st === 'R'; }
-  // A skill's unmastered ancestors and the skill itself, by depth: the path to it. An ancestor with no tasks is passed, as mastered.
+  // A skill's unmastered ancestors and the skill itself, by depth: the path to it. An ancestor with no tasks or not assessed ends the walk.
   path(t) {
     const seen = new Set(), out = [];
-    const walk = (k) => { if (seen.has(k)) return; seen.add(k); if (this.known(k) || (k !== t && k.st === 'N')) return; k.pre.forEach(walk); out.push(k); };
+    const walk = (k) => { if (seen.has(k)) return; seen.add(k); if (this.known(k) || (k !== t && (k.st === 'N' || k.st === 'U'))) return; k.pre.forEach(walk); out.push(k); };
     walk(t);
     return out.sort((a, b) => a.d - b.d || a.gi - b.gi);
   }
@@ -1367,17 +1415,17 @@ class Component extends DCLogic {
     const D = this.data(), none = !this.itemSkills(g).length, nothing = ' · no skill now';
     const why = 'Leads to no skill now: its turn goes to the next item.';
     if (g[0] === 'a') {
-      const A = D[+g.slice(2)], m = A.sk.filter((k) => this.known(k)).length, n = A.sk.filter((k) => k.st !== 'C').length;
-      const left = A.sk.filter((k) => k.st !== 'C' && !this.known(k));
+      const A = D[+g.slice(2)], m = A.sk.filter((k) => this.known(k)).length, n = A.sk.filter(judged).length;
+      const left = A.sk.filter((k) => judged(k) && !this.known(k));
       const cause = !left.length ? 'all mastered' : left.every((k) => k.st === 'N') ? 'needs the tutor' : 'nothing within reach';
-      return { k: String(i + 1), n: A.name, short: A.short, isArea: true, isSkill: false, ai: A.ai, none, why,
+      return { k: String(i + 1), n: A.name, isArea: true, isSkill: false, ai: A.ai, none, why,
         meta: none ? cause + nothing : m + ' of ' + n, sub: 'Area · ' + m + ' of ' + n + ' mastered' };
     }
     const t = this.find(g.slice(2)), steps = this.path(t).length;
     const meta = steps ? plural(steps, 'step', 'steps') : 'mastered';
     const cause = !steps ? 'mastered' : t.st === 'N' ? 'needs the tutor' : 'nothing within reach';
-    return { k: String(i + 1), n: t.n, short: t.n, isArea: false, isSkill: true, ai: t.ai, t, none, why,
-      meta: none ? cause + nothing : meta, sub: 'Skill · ' + D[t.ai].short + ' · ' + (none ? cause : steps ? meta + ' to it' : meta) };
+    return { k: String(i + 1), n: t.n, isArea: false, isSkill: true, ai: t.ai, t, none, why,
+      meta: none ? cause + nothing : meta, sub: 'Skill · ' + D[t.ai].name + ' · ' + (none ? cause : steps ? meta + ' to it' : meta) };
   }
   // The skills an item of the goal could give now: an area its skills within reach, those in progress first, then by depth; a skill
   // the steps of its path within reach, itself last.
@@ -1419,7 +1467,7 @@ class Component extends DCLogic {
   // Its x runs over the weeks as a share of the plot's width, its y in px of the device's plot; busy, its controls take no tap.
   historyVals(D, gAreaK, PH, busy) {
     const S = this.state, all = this._all, w = S.week, A0 = D[S.area], P = PLOT[PH ? 'phone' : 'ipad'];
-    const by = (ks, wk) => ks.filter((k) => k.mw && wk >= k.mw).length, graded = (ks) => ks.filter((k) => k.st !== 'C').length;
+    const by = (ks, wk) => ks.filter((k) => k.mw && wk >= k.mw).length, graded = (ks) => ks.filter(judged).length;
     const series = (ks) => Array.from({ length: WEEKS }, (_, i) => by(ks, i + 1));
     const top = Math.ceil(all.filter((k) => k.mw).length / 5) * 5;
     const f = (wk) => (wk - 1) / (WEEKS - 1), X = (wk) => (f(wk) * 100).toFixed(2) + '%', Y = (v) => P.y0 - v * (P.dy / top);
@@ -1543,9 +1591,9 @@ class Component extends DCLogic {
     // A cell, a step of a path or a task of Next opens its skill's pop-over, on Skills.
     const pick = (k) => () => loading || (this.stopPlay(), this.setState({ tab: 'skills', sel: k.n, pop: null, letter: false }));
     const pinLock = this.child();
-    const graded = all.filter((k) => k.st !== 'C').length, mastered = all.filter(known).length;
+    const graded = all.filter(judged).length, mastered = all.filter(known).length;
     const review = all.filter((k) => k.st === 'R').length, month = all.filter((k) => k.mw && k.mw >= 9).length;
-    const anyN = all.some((k) => k.st === 'N');
+    const anyN = all.some((k) => k.st === 'N'), anyU = all.some((k) => k.st === 'U');
 
     let s = {};
     if (sel) {
@@ -1560,7 +1608,7 @@ class Component extends DCLogic {
         gText: gs ? '★ Remove from the goal' : full ? 'The goal is full — change' : '★ Make it the goal',
         gCls: 'cm-go cm-goal-go' + (!gs && !full && locked ? ' cm-prim' : '') + (pinLock ? ' cm-lockb' : ''),
         gLabel: pinLock ? (gs ? 'Remove from the goal' : full ? 'The goal is full — change' : 'Make it the goal') + ', behind the PIN' : undefined,
-        inArea: !!ga, areaNote: ga ? 'Part of goal ' + ga + ': the area “' + A.name + '”.' : '',
+        unassessed: sel.st === 'U', inArea: !!ga, areaNote: ga ? 'Part of goal ' + ga + ': the area “' + A.name + '”.' : '',
         hasPath: before.length > 0, noPath: before.length === 0,
         pathTitle: 'First master — ' + plural(before.length, 'skill', 'skills'),
         path: before.map((k, i) => ({ i: String(i + 1), n: k.n, w: ST[k.st].w, bg: ST[k.st].bg, bd: ST[k.st].bd, pick: pick(k) })),
@@ -1574,14 +1622,14 @@ class Component extends DCLogic {
     }
 
     const areas = D.map((A) => {
-      const n = A.sk.length, m = A.sk.filter(known).length, g = A.sk.filter((k) => k.st !== 'C').length, c = n - g;
+      const m = A.sk.filter(known).length, g = A.sk.filter(judged).length, c = A.sk.filter((k) => k.st === 'C').length;
       const gain = A.sk.filter((k) => k.mw && k.mw >= 9).length, gk = gAreaK[A.ai];
       return {
         name: A.name, ini: A.ini, isGoal: !!gk, notGoal: !gk, goalK: gk || '', goalLabel: gk ? 'Goal ' + gk : '',
         ring: gk ? '0 0 0 2px #0071E3' : 'none',
         count: m + ' of ' + g + ' mastered' + (c ? ' · ' + c + ' by criteria' : ''),
         hasGain: gain > 0, gain: '+' + gain + ' this month',
-        bar: ['M', 'R', 'P', 'O', ''].map((x) => ({ n: x ? A.sk.filter((k) => k.st === x).length : A.sk.filter((k) => !BAR[k.st]).length, bg: BAR[x] || 'transparent' })).filter((b) => b.n > 0),
+        bar: ['M', 'R', 'P', 'O', ''].map((x) => ({ n: x ? A.sk.filter((k) => k.st === x).length : A.sk.filter((k) => !BAR[k.st] && k.st !== 'U').length, bg: BAR[x] || 'transparent' })).filter((b) => b.n > 0),
         hasPop: !!sel && sel.ai === A.ai,
         cells: A.cells.map((k, j) => {
           const isSel = sel === k, onPath = ring.has(k), gs = gSkillK[k.n];
@@ -1596,7 +1644,9 @@ class Component extends DCLogic {
 
     // Next and the sheet's preview: the first five skills toward the goal, each with its item and module.
     const qMap = (it, i) => ({ i: String(i + 1), n: it.k.n, why: it.why, bg: ST[it.k.st].bg, bd: ST[it.k.st].bd, pick: pick(it.k) });
-    const queue = this.queue(goals).map(qMap), first = queue[0];
+    // Next's preview, PreviewGoal: while it is read its shapes, failed its failure and Try again; with no goal nothing is asked.
+    const pvBusy = goals.length > 0 && S.pv === 'busy', pvFail = goals.length > 0 && S.pv === 'failed', pvReady = !pvBusy && !pvFail;
+    const queue = pvReady ? this.queue(goals).map(qMap) : [], first = queue[0];
     const legendOn = !loading && S.pop === 'legend', nextOn = !loading && S.pop === 'next', sheetOn = !loading && !none && S.sheet;
 
     // The goal sheet: its draft until Save.
@@ -1609,8 +1659,8 @@ class Component extends DCLogic {
         upLabel: 'Move “' + x.n + '” up', downLabel: 'Move “' + x.n + '” down', rmLabel: 'Remove “' + x.n + '” from the goal' };
     });
     const sheetAreas = D.map((A) => {
-      const key = 'a:' + A.ai, on = dr.includes(key), m = A.sk.filter(known).length, g = A.sk.filter((k) => k.st !== 'C').length;
-      return { name: A.name, aria: A.name + (on ? ', goal ' + (dr.indexOf(key) + 1) : '') + ', ' + m + ' of ' + g + ' mastered', label: PH ? A.short : A.name, on, off: !on && dFull, meta: m + ' of ' + g, w: Math.round((m / g) * 100) + '%',
+      const key = 'a:' + A.ai, on = dr.includes(key), m = A.sk.filter(known).length, g = A.sk.filter(judged).length;
+      return { name: A.name, aria: A.name + (on ? ', goal ' + (dr.indexOf(key) + 1) : '') + ', ' + m + ' of ' + g + ' mastered', label: A.name, on, off: !on && dFull, meta: m + ' of ' + g, w: Math.round((m / g) * 100) + '%',
         badge: on ? String(dr.indexOf(key) + 1) : A.ini,
         tog: () => { const d = this.state.draft; this.setDraft(d.includes(key) ? d.filter((x) => x !== key) : d.length >= 3 ? d : d.concat([key])); } };
     });
@@ -1622,14 +1672,15 @@ class Component extends DCLogic {
         .sort((a, b) => b.len - a.len || a.k.gi - b.k.gi).slice(0, 3).map((x) => x.k);
     const results = found.map((k) => {
       const len = this.path(k).length;
-      return { n: k.n, sub: (PH ? '' : ' · ') + D[k.ai].short + ' · ' + (len > 1 ? plural(len, 'step', 'steps') + ' to it' : ST[k.st].w.toLowerCase()),
+      return { n: k.n, sub: (PH ? '' : ' · ') + D[k.ai].name + ' · ' + (len > 1 ? plural(len, 'step', 'steps') + ' to it' : ST[k.st].w.toLowerCase()),
         bg: ST[k.st].bg, bd: ST[k.st].bd, off: dFull, addLabel: 'Add the skill “' + k.n + '” to the goal',
         add: () => { const d = this.state.draft; if (d.length < 3) this.setDraft(d.concat(['s:' + k.n])); } };
     });
     // While the map is read, the other tabs take no tap.
+    // Progress and Portrait shut with "Soon" where the board says so, grey and taking no tap.
     const tab = (id, label) => {
-      const off = loading && S.tab !== id;
-      return { label, on: String(S.tab === id), off: off || undefined, go: off ? undefined : () => this.openTab(id) };
+      const soon = this.soon() && id !== 'skills', off = soon || (loading && S.tab !== id);
+      return { label, soon, cls: 'cm-tab' + (soon ? ' cm-tab-soon' : ''), on: String(S.tab === id), off: off || undefined, go: off ? undefined : () => this.openTab(id) };
     };
     // Progress: its shapes until the history is worked out; for a profile younger than a week, no history at all.
     const onSkills = !none && S.tab === 'skills', onProg = !none && S.tab === 'progress', fresh = this.fresh();
@@ -1640,34 +1691,46 @@ class Component extends DCLogic {
     return {
       cls: 'cm ' + (PH ? 'cm-phone' : 'cm-pad') + (this.win() ? ' cm-win' : ''), pad: !PH, phone: PH, loading, loaded: !loading && !none, star: STAR,
       // A profile with no subject has the title alone and the way to Subjects, by the prop subjects of Main.dc.html.
-      none, some: !none, toSubjects: () => typeof this.props.subjects === 'function' && this.props.subjects(),
+      none, some: !none,
+      noneTitle: this.connected() ? 'No skills on the map yet' : 'No subjects yet',
+      noneText: this.connected() ? 'The subjects connected have no skills the map can show now. Connect a subject with skills in Subjects, and its skills come here.'
+        : 'The map gathers the skills of every subject this profile learns, by areas — logic, numbers, words and more —, and shows how they grow week by week. Connect a subject in Subjects, and its skills come here.',
+      toSubjects: () => typeof this.props.subjects === 'function' && this.props.subjects(),
       // A profile younger than a week has no month to count; nothing due, no word of it.
       summary: [mastered + ' of ' + graded + ' mastered', fresh ? '' : '+' + month + ' this month', review ? review + ' due for review' : ''].filter(Boolean).join(' · '),
-      tabs: [tab('skills', 'Skills'), tab('progress', 'Progress'), tab('portrait', 'Portrait')],
+      tabs: [tab('skills', 'Skills'), tab('progress', 'Progress'), tab('portrait', 'Portrait')], tabsCls: 'cm-tabs' + (this.soon() ? ' cm-tabs-soon' : ''),
       goalChips: gInfo.map((g) => ({ k: g.k, n: g.n, meta: g.meta, isSkill: g.isSkill, none: g.none, cls: 'cm-chip' + (g.none ? ' cm-chip-none' : '') })), noGoal: !goals.length, editText: goals.length ? 'Change' : 'Set a goal',
       child: this.child() && goals.length > 0, pinLock, editCls: 'cm-change' + (pinLock ? ' cm-lockb' : ''), editLabel: pinLock ? (goals.length ? 'Change' : 'Set a goal') + ', behind the PIN' : undefined,
-      // On the phone the card's row: the preview's first skill, or with none every subject evenly.
+      // On the phone the card's row, a button with its chevron at the right end: the preview's first skill, or with none every subject
+      // evenly; while the map or the preview is read a shape, and the preview failed "not loaded".
       first: first ? { n: first.n, why: first.why } : { n: 'Every subject evenly', why: '' },
+      row: { busy: loading || pvBusy, fail: !loading && pvFail, ready: !loading && !none && pvReady },
       // While the map is read, Next and Change stand but take no tap.
       busy: loading || undefined,
       openSheet: () => loading || this.editGoal(),
       nextOn, nextStr: String(nextOn), toggleNext: () => loading || this.setState({ pop: S.pop === 'next' ? null : 'next', sel: null }),
-      queue, hasGoal: goals.length > 0, queueEmpty: goals.length > 0 && !queue.length, queueSome: queue.length > 0,
-      queueSkip, queueSkips: !!queueSkip,
+      queue, hasGoal: goals.length > 0, queueEmpty: goals.length > 0 && pvReady && !queue.length, queueSome: queue.length > 0,
+      queueSkip, queueSkips: !!queueSkip, pvBusy, pvFail, retryPreview: () => this.setState({ pv: 'ready' }),
+      // As many shapes as the list holds, five at most.
+      pvRows: ['58%', '72%', '52%', '66%', '80%'].map((w) => ({ w })),
       // Start: the engine's choice across the modules, which Main.dc.html opens as a task; one toward the goal names its item — here
-      // the item of the preview's first skill — and the goal as the profile has it now, by which the task numbers the item.
+      // the item of the preview's first skill — and the goal as the profile has it now, by which the task numbers the item. Where the
+      // engine chose nothing, Main.dc.html answers false, and the map says so over its areas.
       start: () => {
         if (loading) return;
         const it = this.queue(goals)[0], x = it && this.goalInfo(goals[it.gi], it.gi);
-        this.setState({ pop: null, sel: null });
-        if (typeof this.props.start === 'function') this.props.start(x ? { key: goals[it.gi], n: x.n, short: x.short, goal: goals.slice() } : null);
+        this.setState({ pop: null, sel: null, said: '' });
+        if (typeof this.props.start === 'function' && this.props.start(x ? { key: goals[it.gi], n: x.n, goal: goals.slice() } : null) === false) {
+          this.setState({ said: 'There is nothing more to offer for now.' });
+        }
       },
-      queueSub: 'By the goal: ' + gInfo.map((g) => (g.isSkill ? '★ ' : '') + g.short).join(', '),
+      queueSub: 'By the goal: ' + gInfo.map((g) => (g.isSkill ? '★ ' : '') + g.n).join(', '),
       // The engine's rule of the goal, in Next and under the sheet's preview.
       turnsNote: 'Two tasks of three lead to the goal, the third goes to the subjects in turn; a subject new to the profile first finds its level.',
       nothingNote: 'No skill leads to the goal now: the tutor leads every subject evenly.',
       startNote: (goals.length ? 'Start chooses across all subjects and may begin with another skill. ' : 'Start chooses across all subjects. ') + 'Reviews and probes come in their own time.',
-      setCls: 'cm-go cm-go-2' + (pinLock ? ' cm-lockb' : ''),
+      // Set a goal beside Start stands in the owner's profile alone: a child's goal is a grown-up's, from the bar behind the PIN.
+      setOn: !goals.length && !this.child(), setCls: 'cm-go cm-go-2' + (pinLock ? ' cm-lockb' : ''),
       sheetOn, sheetStr: String(sheetOn),
       cancelSheet: () => this.setState({ sheet: false, draft: [], q: '' }),
       saveSheet: () => (this.setGoals(this.state.draft.slice()), this.setState({ sheet: false, draft: [], q: '' })),
@@ -1677,13 +1740,15 @@ class Component extends DCLogic {
       // A name found but no skill to add says why: in the goal already, mastered, with no tasks for the profile, or taught by criteria.
       resTitle: !q ? 'For example — a few steps from what is mastered' : results.length ? 'Found' : !named.length ? 'Nothing found'
         : named.some((k) => dr.includes('s:' + k.n)) ? 'Already in the goal' : named.some(known) ? 'Mastered already'
-        : named.some((k) => k.st === 'N') ? 'Needs the tutor: no goal' : 'Feedback by criteria: no goal', results,
+        : named.some((k) => k.st === 'N') ? 'Needs the tutor: no goal' : named.some((k) => k.st === 'U') ? 'Not assessed: no goal' : 'Feedback by criteria: no goal', results,
       preview, previewSome: preview.length > 0, previewEmpty: !preview.length, previewSkip, previewSkips: !!previewSkip,
       previewEmptyNote: dr.length ? 'No skill leads to this goal now: the tutor will lead every subject evenly.' : 'With no goal the tutor leads every subject evenly: no skill comes first.',
       areas, s, onSkills, skillsOn: onSkills && !loading, skillsBusy: onSkills && loading, h, p,
       legendOn, legendStr: String(legendOn), toggleLegend: () => loading || this.setState({ pop: S.pop === 'legend' ? null : 'legend', sel: null }),
       legendPos: PH ? '' : 'position: absolute; right: 0; top: calc(100% + 8px); width: 300px; transform-origin: top right',
-      legend: ['M', 'R', 'P', 'O', 'L'].concat(anyN ? ['N'] : [], ['C']).map((c) => ({ why: '', ...look(c) })),
+      // The five states, "Needs the tutor" only where the map has one, the rubric's mark, then "Not assessed" only where the map has one.
+      legend: ['M', 'R', 'P', 'O', 'L'].concat(anyN ? ['N'] : [], ['C'], anyU ? ['U'] : []).map((c) => ({ why: '', ...look(c) })),
+      said: onSkills && !loading ? S.said : '',
       noTasks: all.some((k) => k.nt) ? ST.N.why : '', hourglass: HOURGLASS, cellHourglass: ICON.N.d,
       anyPop: !none && (!!sel || legendOn || nextOn), scrim: PH ? 'rgba(0,0,0,0.22)' : 'transparent', closePop: () => this.setState({ sel: null, pop: null }),
       // The shapes while the map is read: as large as what they stand for on each device.
