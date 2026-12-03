@@ -13,7 +13,7 @@
 import { spawnSync } from "node:child_process";
 import { FIRST_WIDGET_PROTOCOL_LINE, formatVersion } from "./files.mjs";
 import { checkPartLine, checked as partChecked, fileAt, runPartLine, shapeOf } from "./part-line.mjs";
-import { GIT, isMain } from "../shared.mjs";
+import { GIT, byCodeUnits, isMain } from "../shared.mjs";
 
 const FILE = "widget-protocol/VERSION";
 const SCHEMAS = "widget-protocol/schemas";
@@ -53,7 +53,7 @@ export function shapesChange(now, then) {
       }),
     );
   const [a, b] = [shapes(now, "the commit"), shapes(then, "the release before")];
-  const changed = [...new Set([...a.keys(), ...b.keys()])].sort().filter((name) => a.get(name) !== b.get(name));
+  const changed = [...new Set([...a.keys(), ...b.keys()])].sort(byCodeUnits).filter((name) => a.get(name) !== b.get(name));
   return changed.length ? `the shape of ${changed.map((name) => `${SCHEMAS}/${name}`).join(", ")} changed` : null;
 }
 
