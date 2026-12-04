@@ -25,9 +25,11 @@ import { byCodeUnits, isMain } from "../shared.mjs";
 import { describe, filesUnder, printCheck, readVersion as readVersionFile, uniqueErrors, yamlProblems } from "../parts.mjs";
 
 export const FOLDER = "widget-protocol";
-export const WIDGET_PROTOCOL_PART = { folder: FOLDER, prefix: "https://altnovatrail.github.io/spec/widget-protocol/", open: false };
+// handles.schema.json names its fields as the Model Context Protocol names a tool's members, inputSchema
+// among them, in camelCase.
+export const WIDGET_PROTOCOL_PART = { folder: FOLDER, prefix: "https://altnovatrail.github.io/spec/widget-protocol/", open: false, camelCase: ["handles.schema.json"] };
 // The schemas the text names, and of them those whose root takes one message of its definitions.
-const TERMS = ["envelope", "common", "to-widget", "to-host", "bundle", "withdrawn-bundles", "conformance-case"];
+const TERMS = ["envelope", "common", "to-widget", "to-host", "bundle", "handles", "withdrawn-bundles", "conformance-case"];
 const MESSAGES = ["envelope", "to-widget", "to-host"];
 // The schemas with no examples of their own: common has no root value, and the cases themselves are
 // the values of conformance-case beside its examples.

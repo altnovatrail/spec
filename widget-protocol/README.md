@@ -4,7 +4,7 @@
 
 - A module's widget is a document of HTML that runs in an iframe of the learner's app, a widget kind's bundle: the cells of a sheet folded and painted, a die rolled on a path, balances. The widget protocol is all it shares with the page that holds it, the host: how the two connect, the messages they exchange, what the host knows of a bundle before it loads it, how a bundle is withdrawn, and the tests a host and a widget pass to conform.
 - The host is the widget host of `canvas` in the learner's app, the test host of `widgets`, and any host a third party writes. The widget is a bundle of `widgets`, built on its shell, or a third party's.
-- The protocol carries no verdict. The widget reports its state; whether the learner's answer is correct is decided by the module's check, on the server, from the state the widget reported. What a kind's scene, state and moves hold is the kind's own schema, in `widgets`, which this protocol does not read.
+- The protocol carries no verdict. The widget reports its state; whether the learner's answer is correct is decided by the module's check, on the server, from the state the widget reported. A step of a lesson's walkthrough is judged on the device, and gives no evidence of the learner's mastery. What a kind's scene, state and moves hold is the kind's own schema, in `widgets`, which this protocol does not read.
 - The protocol is normative: what a side MUST send, take and do is said by the schemas, this text and the conformance tests. The examples show the schemas and test them, and add no rules. The key words MUST, MUST NOT, SHOULD and MAY are those of [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119) where they are in capitals.
 
 ## 2. Versions
@@ -16,6 +16,7 @@
 - A widget takes `init` of its own version alone. It reads the version in `init`'s params before the rest of them, since a host of another version may send what the widget's schema refuses, and answers a version of the right form that is not its own with the error `-32001`, its own version in the error's `data`, never with a guess at the scene.
 - Editorial changes give no new version: descriptions, examples, the words of this text that keep its rules, and a case of the conformance tests that holds what the text already says. The tag of `spec` names such a revision.
 - A version number never goes back and is never reused: undoing a change is a new version too.
+- Version 1.1 adds the schema of a kind's handles file, `handles.schema.json` (section 8), and changes no message: a bundle of 1.0 and one of 1.1 speak the same.
 
 ## 3. Files
 
@@ -27,13 +28,14 @@
 | `schemas/to-widget.schema.json` | Every message the widget receives. |
 | `schemas/to-host.schema.json` | Every message the host receives. |
 | `schemas/bundle.schema.json` | A bundle's file, `<kind>.bundle.json` (section 11). |
+| `schemas/handles.schema.json` | A kind's handles file, `<kind>.handles.json` (section 8). |
 | `schemas/withdrawn-bundles.schema.json` | The list of withdrawn bundles, `withdrawn-bundles.json` (section 12). |
 | `schemas/conformance-case.schema.json` | A case of the conformance tests (section 13). |
 | `examples/<schema>/valid/<case>.yaml`, `examples/<schema>/invalid/<case>.yaml` | Values each schema takes and refuses. An example of a message is named by the definition of its message under `$defs`, in kebab-case, then a number: `init-request-2.yaml`. |
 | `conformance/host/<case>.json`, `conformance/widget/<case>.json` | The conformance tests of each side. |
 | `conformance/documents/<name>.html` | The documents that the host's cases open in place of a bundle. |
 
-- The schemas are JSON Schema 2020-12 by the conventions of the module format's schemas, in [the format's text](../format/README.md): its keywords, its closed objects, its references and its patterns. Each `$id` is `https://altnovatrail.github.io/spec/widget-protocol/`, then the version in `VERSION`, a slash and the file name. A message is a definition under `$defs`, and the root of `to-widget.schema.json` and of `to-host.schema.json` takes one of them; its fields are the schema's alone, and no text repeats them.
+- The schemas are JSON Schema 2020-12 by the conventions of the module format's schemas, in [the format's text](../format/README.md): its keywords, its closed objects, its references and its patterns. Each `$id` is `https://altnovatrail.github.io/spec/widget-protocol/`, then the version in `VERSION`, a slash and the file name. A message is a definition under `$defs`, and the root of `to-widget.schema.json` and of `to-host.schema.json` takes one of them; its fields are the schema's alone, and no text repeats them. `handles.schema.json` names a handle's fields as the Model Context Protocol names a tool's, `inputSchema` in camelCase.
 - An example is YAML, read by the YAML rules of the module format; the messages in it are written in JSON's syntax, which YAML reads as it is. A case is JSON, which the same rules read, so that a runner needs no reader of YAML. An invalid example's first line names the error a validator gives, `# error: <keyword> at <JSON Pointer>`, as the format's invalid examples do.
 - The npm package of `spec`'s types, `@altnovatrail/spec`, carries the schemas, the cases as JSON and the documents, under `widget-protocol/`, for a host's or a widget's tests that run without `spec`'s files.
 
@@ -49,7 +51,7 @@
 ## 5. Messages
 
 - Messages are objects of [JSON-RPC 2.0](https://www.jsonrpc.org/specification), posted as they are, with `"jsonrpc": "2.0"` in each: a request, which the other side answers with a response of its ID; a notification, which nobody answers; a response with its `result`, or with an `error` of an integer `code`. Parameters are given by name, never by position. The host alone sends requests, and chooses their IDs.
-- **From the host to the widget:** `connect` on the widget's window (section 4); then over the port the request `init`, what the widget shows and how; the notifications `mode`, child or grown-up mode as the grown-ups' PIN opens or closes it, `settings`, a new language, theme or reduced motion, and `view`, the step of a lesson's walkthrough to lay; and the request `call`, one call of a handle from the tutor's reply (section 8).
+- **From the host to the widget:** `connect` on the widget's window (section 4); then over the port the request `init`, what the widget shows and how; the notifications `mode`, child or grown-up mode as the grown-ups' PIN opens or closes it, `settings`, a new language, theme or reduced motion, and `view`, the step of a lesson's walkthrough to lay; and the request `call`, one call of a handle from the tutor's reply or a lesson's data (section 8).
 - **From the widget to the host**, over the port: the answer to `init`, `ready`, once the widget's first frame is drawn; the answers to `call`, `done`, `refused` with its reason or `stale`; an error; and the notifications `state`, `parts`, `size` and `failed`, each with the state's version.
 - **The errors** are JSON-RPC's own and one of the protocol's: `-32600`, the message is no request the widget can take — unreadable, or out of its order, as a second `init` or a `call` before `init`; `-32601`, no such method; `-32602`, the params fail the method's schema, or the scene, the lesson's segment or the state to go on from fail the kind's rules; `-32603`, an error inside the widget, or any request to a widget that has failed; `-32001`, a protocol version the widget does not take, its own in `data`. An error's `message` is for the author of a widget or a host, never shown to a learner.
 
@@ -72,10 +74,11 @@
 
 ## 8. Calls
 
+- **A kind's handles** come from its handles file, `<kind>.handles.json`, valid against `schemas/handles.schema.json`, which the module package carries beside the kind's bundle: the shell's handles and the kind's own, each a tool of the Model Context Protocol — its name, its description for the model and the JSON Schema of its arguments — with its class, `show`, `rewind` or `solve`. A call comes from the tutor's reply, or from a lesson's data, as a hint that shows a part.
 - A tutor's reply carries the words and a batch of calls of the widget's handles. The host sends a batch's calls in order, each a `call` with the handle's name, its arguments, the state's version the reply answers and the reply's batch, a number the host gives each reply and never twice to one widget, and stops at the first that is not done.
 - The calls of one batch run in order, each on the version the one before left, and are one step of the widget's undo. A call of class `rewind` or `solve` is stale once the state has left the reply's version by anything but the calls of its own batch before it; a call of any class is stale where the widget never reached that version, and so is a call of a batch that a later batch has closed.
 - `done` names the version the call left — one more for each change it made, each sent as a `state` of its own, marked the tutor's, before the answer — and what the handle gives back, which the host keeps in its log of calls and sends no model. `refused` names the version, unchanged, and why: a code of the shell or of the kind; nothing of a refused call stays. `stale` names the version now.
-- Which handles a kind has, their classes and which mode allows which class are the kind's and the platform's, not this protocol's: `call` is only their envelope.
+- Which handles a kind has is its handles file; which mode allows which class is the platform's, not this protocol's: `call` is only their envelope.
 
 ## 9. A lesson's segment
 
