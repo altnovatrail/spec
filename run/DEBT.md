@@ -8,7 +8,7 @@ Table 4 of [RUN.md](../RUN.md): what was put off on purpose, its risk, when to r
 
 ## Table 4. Technical debt
 
-Numbers are not reused: next — Д325.
+Numbers are not reused: next — Д326.
 
 | ID | Debt | From | Risk while open | When to return |
 |---|---|---|---|---|
@@ -103,3 +103,4 @@ Numbers are not reused: next — Д325.
 | Д321 | `engine` and `learner-model`: the commit «CI: gate on sim v0.1.44» of T491 is on their branch `e32` alone — `engine` e4d9812, `learner-model` f4350fb —, not on `main` and not in E35's ship: a release of them would move `engine` onto a new `learner-model`, and its vectors, preview and `testdata/choose/goal.txt`, recorded against `learner-model` v0.1.6, would need recording again (Д316). COORDINATION.md row 4.23 waits on it | T491, T517 | CI on `main` of both still gates on the older `sim`; their `e32` drifts from `main` | A task of their own: the commit to `main`, a release of each, `ENGINE_UPDATE=1` and `sim`'s judgement of the goal again; E37's ship at the latest |
 | Д323 | E39's finding on the stand: the skill's pill of a task of `rows-and-columns`, `olympiad-tasks-1` 3.1.0, stayed a skeleton for 10 s; not taken apart — `app`, `api` or the module | E39 | A learner sees a skeleton where the skill should be, or it never comes | After E35's ship: reproduce on prod, then a task in the repository at fault |
 | Д324 | `app`'s separate skill map of a module, `SkillMapScreen`, waits on the server at Connect with no cover, against R168 — every press that waits on the server takes the cover at once and its window after 0.3 s; Practise there has it | T528 | The learner presses again or takes the app for stuck | A task of `app` with the next change of that screen; before the first child at the latest |
+| Д325 | `tutor`'s rules of admission — of the words, the correct answer's words and the portrait's letter — take a run's log made on the stub as a real one: `-stub` is written nowhere in the log | T537 | A model admitted on a stub's log, with no real call behind its evidence | The next change of `tutor-eval`'s logs or of a rule of admission |
