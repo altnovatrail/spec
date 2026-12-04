@@ -7,7 +7,10 @@ The author settled the following for it:
 - **Skills is a profile of abilities, not a list of skills.** Progress stays the weekly history. Portrait stays the AI's words.
 - **The goal for the tutor is one ability.** It is set from that ability's pop-over. No more than one goal; no skill as a goal; no goal sheet. The goal dialog `app` has now is removed with all its code.
 - **A goal ends by itself.** It ends when its result is reached — its area reaches «уверенно», or no skill of the area is left within reach, whichever comes first — and in any case a month after it was set. A month is a hard limit: no longer term can be set. Setting the same area again starts a new month. An ended goal is written into the evidence log as a goal set to none, as a removal by hand is.
-- **A notification tells of a goal's end.** When a goal is reached, or removed — by its month or by hand —, a notification says so in the notifications of the bell at the top right. The bar itself shows no line about it: with no goal, it says what it says with none. The bar shows the day the goal ends, as «★ Стратегия · до 4 января».
+- **A notification tells of a goal's end.** When a goal is reached, or removed — by its month or by hand —, a notification says so in the notifications of the bell at the top right. The bar itself shows no line about it: with no goal, it says what it says with none.
+  - **Who gets it.** The child, in the bell of the child's own profile when the child has one, and the parent, in the bell of the parent's profile.
+  - **Its words.** One line, with the day and a button that opens the cognitive map: «Цель «Стратегия» достигнута», «Цель «Стратегия» снята: прошёл месяц», or «Цель «Стратегия» снята» when it was removed by hand.
+  - **Inside the app alone.** No push and no mail: the bell is inside the app. `docs/privacy.md` and the DPIA are read for it before it ships.
 - **Modules are connected elsewhere.** The tab has no button that connects one.
 - **No extra text.** There is no line about what a newly connected module brought, and no explanation of the goal's effect in the goal's bar.
 - **The exact sciences first.** The abilities drawn are logic, numbers, space, strategy and algorithms. Language and creativity are left out of the mockup.
@@ -203,7 +206,3 @@ Each question is for the epic's planning to register, or to decide with the auth
 
    `docs/privacy.md` and the DPIA are read for a child's view of a profile of their own abilities before the epic builds it.
 9. **«Дальше» with one goal.** It stays, showing the first five skills toward the goal, as now. Recommendation: keep it. The preview inside the goal's sheet leaves with the sheet.
-10. **The notification of a goal's end.** Open:
-    - **Who gets it.** Options: the profile's bell alone, which the child and the adult both read; or the adult alone. Recommendation: the profile's bell, since the child sees the goal too.
-    - **Its words.** Recommendation: one line each — «Цель «Стратегия» достигнута», «Цель «Стратегия» снята: прошёл месяц», «Цель «Стратегия» снята» — with the day and a button that opens the cognitive map.
-    - **No push and no mail.** The platform sends no notification outside the app and no mailing, to children least of all; the bell is inside the app. Recommendation: the bell alone, checked against `docs/privacy.md` and the DPIA before it ships.
