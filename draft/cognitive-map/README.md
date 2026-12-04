@@ -8,7 +8,7 @@ This README is the brief for the task that plans the epic implementing the cogni
 - what the documents already hold for it;
 - what they lack — the open questions, each with options and a recommendation.
 
-The open questions below are settled: what was decided is the decision on the cognitive map in [docs/decisions.md](../../docs/decisions.md), what stays open is П-38 of [docs/privacy.md](../../docs/privacy.md), and the work falls into the epics E30–E37 of [run/EPICS.md](../../run/EPICS.md). Where the mockup and the documents differ, the documents win until an epic changes them.
+The open questions below are settled: what was decided is the decision on the cognitive map in [docs/decisions.md](../../docs/decisions.md), with what a child sees of it in [docs/privacy.md](../../docs/privacy.md), and the work falls into the epics E30–E37 of [run/EPICS.md](../../run/EPICS.md). Where the mockup and the documents differ, the documents win until an epic changes them.
 
 ## The files
 
