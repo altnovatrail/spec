@@ -408,6 +408,11 @@
 .cm-l-head{display:flex;align-items:center;gap:10px;min-height:32px}
 .cm-ai{flex:none;width:30px;height:30px;border-radius:9px;background:#F3ECFB;color:#7A2EA8;display:flex;align-items:center;justify-content:center}
 .cm-l-head>.cm-card-title{flex:1 1 auto;min-width:0}
+/* What Refresh cannot do now, the second line under the line of who wrote it, 4 below it: why it is shut, or the writing. Its failure
+   with Try again stands the card's gap below it, clear of the target of "something is wrong here", its button over that target. */
+.cm-l-why{margin:-10px 0 0;font-size:12px;line-height:17px;color:#6E6E73}
+.cm-l-fail{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}
+.cm-l-fail>.cm-btn{flex:none;position:relative}
 /* Refresh is a pill of 32 in its target of 44. */
 .cm-refresh{flex:none;height:44px;margin:-6px -6px -6px 0;padding:0 6px;display:inline-flex;align-items:center}
 .cm-refresh>span{height:32px;padding:0 12px;border-radius:16px;background:#F2F2F7;color:#1D1D1F;font-size:13px;font-weight:600;display:inline-flex;align-items:center}
@@ -453,6 +458,7 @@
 .cm-phone .cm-kpi-d{font-size:11.5px}
 .cm-phone .cm-letter{border-radius:16px;padding:14px 16px;gap:12px}
 .cm-phone .cm-ai{width:28px;height:28px;border-radius:8px}
+.cm-phone .cm-l-why{margin-top:-8px}
 .cm-phone .cm-l-body{margin-left:0;flex-direction:column;flex-wrap:nowrap;row-gap:16px}
 .cm-phone .cm-l-text{flex:none;padding:0}
 .cm-phone .cm-lp{line-height:23px}
@@ -560,6 +566,7 @@
 .cm.cm-win .cm-spark{width:clamp(48px, calc(48px + 0.0199005 * (100vw - 390px)), 64px);height:clamp(20px, calc(20px + 0.00746269 * (100vw - 390px)), 26px)}
 .cm.cm-win .cm-kpi-d{font-size:clamp(11.5px, calc(11.5px + 0.00062189 * (100vw - 390px)), 12px)}
 .cm.cm-win .cm-letter{border-top-left-radius:clamp(16px, calc(16px + 0.00497512 * (100vw - 390px)), 20px);border-top-right-radius:clamp(16px, calc(16px + 0.00497512 * (100vw - 390px)), 20px);border-bottom-right-radius:clamp(16px, calc(16px + 0.00497512 * (100vw - 390px)), 20px);border-bottom-left-radius:clamp(16px, calc(16px + 0.00497512 * (100vw - 390px)), 20px);padding-top:clamp(14px, calc(14px + 0.00497512 * (100vw - 390px)), 18px);padding-right:clamp(16px, calc(16px + 0.00746269 * (100vw - 390px)), 22px);padding-bottom:clamp(14px, calc(14px + 0.00497512 * (100vw - 390px)), 18px);padding-left:clamp(16px, calc(16px + 0.00746269 * (100vw - 390px)), 22px);row-gap:clamp(12px, calc(12px + 0.00248756 * (100vw - 390px)), 14px);column-gap:clamp(12px, calc(12px + 0.00248756 * (100vw - 390px)), 14px)}
+.cm.cm-win .cm-l-why{margin-top:clamp(-10px, calc(-8px + -0.00248756 * (100vw - 390px)), -8px)}
 .cm.cm-win .cm-ai{width:clamp(28px, calc(28px + 0.00248756 * (100vw - 390px)), 30px);height:clamp(28px, calc(28px + 0.00248756 * (100vw - 390px)), 30px);border-top-left-radius:clamp(8px, calc(8px + 0.00124378 * (100vw - 390px)), 9px);border-top-right-radius:clamp(8px, calc(8px + 0.00124378 * (100vw - 390px)), 9px);border-bottom-right-radius:clamp(8px, calc(8px + 0.00124378 * (100vw - 390px)), 9px);border-bottom-left-radius:clamp(8px, calc(8px + 0.00124378 * (100vw - 390px)), 9px)}
 .cm.cm-win .cm-l-body{margin-left:clamp(-29px, calc(0px + -0.03606965 * (100vw - 390px)), 0px);row-gap:clamp(16px, calc(16px + 0.00248756 * (100vw - 390px)), 18px)}
 .cm.cm-win .cm-l-text{padding-right:clamp(0px, calc(0px + 0.03482587 * (100vw - 390px)), 28px);padding-left:clamp(0px, calc(0px + 0.03606965 * (100vw - 390px)), 29px)}
@@ -957,8 +964,7 @@
 <!-- ============ Portrait: the five indicators and, by the board's switch of the letter, the tutor's letter with its actions and the books to read together, and their shapes while read or written ============ -->
 <sc-if value="{{p.on}}" hint-placeholder-val="{{ false }}">
 <div class="cm-port" aria-busy="{{p.busy}}">
-  <sc-if value="{{p.tilesBusy}}" hint-placeholder-val="{{ false }}"><span class="cm-hidden" role="status">Reading the portrait</span></sc-if>
-  <sc-if value="{{p.writing}}" hint-placeholder-val="{{ false }}"><span class="cm-hidden" role="status">The tutor is writing the portrait</span></sc-if>
+  <span class="cm-hidden" role="status">{{p.said}}</span>
   <!-- The indicators: each its value, its sparkline and its change over the month, computed by api when read. With no letter nothing stands under them. -->
   <sc-if value="{{p.tilesOn}}" hint-placeholder-val="{{ true }}">
   <div class="cm-kpis">
@@ -984,13 +990,15 @@
     </section>
   </div>
   </sc-if>
-  <!-- The letter of the month, for the adult: the names of skills chips that open their pop-over; its actions; the books, picked from the modules' lists. -->
+  <!-- The letter of the month, for the adult: the names of skills chips that open their pop-over; its actions; the books, picked from the modules' lists.
+       Under the line of who wrote it, a second line of what Refresh cannot do now: why it is shut, that the tutor is writing, or that
+       the writing failed, with Try again — at the card's bottom, so that the letter and the books stand where they stand without it. -->
   <sc-if value="{{p.hasLetter}}" hint-placeholder-val="{{ true }}">
   <section class="cm-card cm-letter" aria-labelledby="cm-letter-title">
     <div class="cm-l-head">
       <span class="cm-ai" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 3.5 13.8 9l5.7 1.8-5.7 1.9L12 18.3l-1.8-5.6L4.5 10.8 10.2 9z"></path><path d="M18.5 15.5l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"></path></svg></span>
-      <h2 id="cm-letter-title" class="cm-card-title">The tutor on November</h2>
-      <button class="cm-refresh" onClick="{{p.refresh}}" aria-disabled="{{p.noRefresh}}"><span>Refresh</span></button>
+      <h2 id="cm-letter-title" class="cm-card-title">{{p.title}}</h2>
+      <button class="cm-refresh" onClick="{{p.refresh}}" aria-disabled="{{p.noRefresh}}" aria-describedby="{{p.why.by}}"><span>Refresh</span></button>
     </div>
     <div class="cm-l-clip">
       <div class="cm-l-body">
@@ -1007,6 +1015,7 @@
             <div class="cm-l-acts" aria-hidden="true"><sc-for list="{{p.sk.acts}}" as="x" hint-placeholder-count="2"><i class="cm-sk" style="width: {{x.w}}; height: 44px; border-radius: 22px"></i></sc-for></div>
           </sc-if>
         </div>
+        <sc-if value="{{p.booksOn}}" hint-placeholder-val="{{ true }}">
         <div class="cm-books">
           <h3 class="cm-books-title">Read together</h3>
           <sc-for list="{{p.books}}" as="b" hint-placeholder-count="3">
@@ -1017,19 +1026,37 @@
           </sc-for>
           <p class="cm-books-note">The books come from the lists the subjects’ authors attached; the tutor only picks from them and says why.</p>
         </div>
+        </sc-if>
       </div>
     </div>
     <sc-if value="{{p.textReady}}" hint-placeholder-val="{{ true }}"><p class="cm-l-foot">{{p.byLine}}<sc-if value="{{p.canReport}}" hint-placeholder-val="{{ true }}"><button class="cm-wrong" onClick="{{p.report}}" aria-haspopup="dialog">something is wrong here</button></sc-if><span role="status"><sc-if value="{{p.reported}}" hint-placeholder-val="{{ false }}">thank you: the report is sent.</sc-if></span></p></sc-if>
     <sc-if value="{{p.textBusy}}" hint-placeholder-val="{{ false }}"><div class="cm-l-foot" aria-hidden="true"><sc-for list="{{p.sk.foot}}" as="x" hint-placeholder-count="1"><span class="cm-l-line" style="height: 17px"><i class="cm-sk" style="width: {{x.w}}; height: 11px"></i></span></sc-for></div></sc-if>
+    <sc-if value="{{p.why.say}}" hint-placeholder-val="{{ false }}"><p id="cm-l-why" class="cm-l-why">{{p.why.t}}</p></sc-if>
+    <sc-if value="{{p.why.fail}}" hint-placeholder-val="{{ false }}"><div class="cm-l-fail"><p id="cm-l-why" class="cm-err">{{p.why.t}}</p><button class="cm-btn cm-btn-2" onClick="{{p.retryLetter}}">Try again</button></div></sc-if>
   </section>
   </sc-if>
-<!-- ============ No portrait yet: a profile younger than a month, its indicators above ============ -->
+<!-- ============ No portrait yet: no letter yet, and a profile younger than 28 days or with fewer than 10 tasks in them, its indicators above ============ -->
   <sc-if value="{{p.empty}}" hint-placeholder-val="{{ false }}">
   <section class="cm-card cm-prog-empty cm-port-empty" aria-labelledby="cm-port-empty-title">
     <span class="cm-empty-icon" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3.5 13.8 9l5.7 1.8-5.7 1.9L12 18.3l-1.8-5.6L4.5 10.8 10.2 9z"></path><path d="M18.5 15.5l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"></path></svg></span>
     <h2 id="cm-port-empty-title" class="cm-card-title">No portrait yet</h2>
-    <p class="cm-empty-text">The tutor writes the portrait once a month, from the month’s tasks: what goes well, where it is hard, a piece of advice and books to read together. The first comes once the profile has a month of tasks; until then, the indicators above count what there is.</p>
+    <p class="cm-empty-text">The tutor writes the portrait once a month, from the tasks of the last 28 days: what goes well, where it is hard, a piece of advice and books to read together. It comes once the profile is 28 days old and has 10 tasks with a verdict in those days; until then, the indicators above count what there is.</p>
     <button class="cm-change" onClick="{{p.toSkills}}">Open Skills</button>
+  </section>
+  </sc-if>
+<!-- ============ The letter needs the tutor's AI: none written yet, and the AI closed to the profile ============ -->
+  <sc-if value="{{p.noAi}}" hint-placeholder-val="{{ false }}">
+  <section class="cm-card cm-prog-empty cm-port-empty" aria-labelledby="cm-port-ai-title">
+    <span class="cm-empty-icon" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3.5 13.8 9l5.7 1.8-5.7 1.9L12 18.3l-1.8-5.6L4.5 10.8 10.2 9z"></path><path d="M18.5 15.5l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"></path></svg></span>
+    <h2 id="cm-port-ai-title" class="cm-card-title">The letter needs the tutor’s AI</h2>
+    <p class="cm-empty-text">{{p.noAiText}}</p>
+    <button class="cm-change" onClick="{{p.toSkills}}">Open Skills</button>
+  </section>
+  </sc-if>
+<!-- ============ The letter not written: none yet, and its writing failed; its failure and Try again ============ -->
+  <sc-if value="{{p.lost}}" hint-placeholder-val="{{ false }}">
+  <section class="cm-card cm-prog-empty cm-port-empty cm-prog-fail" aria-label="The tutor’s letter">
+    <div class="cm-fail"><p class="cm-err">{{p.why.t}}</p><button class="cm-btn cm-btn-2" onClick="{{p.retryLetter}}">Try again</button></div>
   </section>
   </sc-if>
 <!-- ============ The letter for a grown-up: in a child's profile, in its place what it is and the PIN that opens it ============ -->
@@ -1220,7 +1247,7 @@ const PORTRAIT_MS = 900, WRITE_MS = 2400;
 // was created on — a profile of 17 days created on 17 November, its history weeks 10 to 12, or one younger than a week, of 3 days —,
 // with the days and the minutes of practice in it. previous comes only for a profile older than the window.
 const WINDOW = { full: { days: 28, practised: 16, minutes: 400 }, young: { days: 17, practised: 8, minutes: 176, from: '17 November', weeks: 3 },
-  fresh: { days: 3, practised: 3, minutes: 60 } };
+  fresh: { days: 3, practised: 3, minutes: 60 }, thin: { days: 28, practised: 4, minutes: 60 } };
 // The letter of the month, the brief's in neutral words, no word of the learner's gender and none to the learner: its paragraphs as
 // pieces of text and names — [name, 'area'] an area, [name] a skill, [name, 'hard'] the hardest place.
 const LETTER = [
@@ -1230,6 +1257,37 @@ const LETTER = [
   ['A piece of advice: add ', ['Division with remainder', 'hard'], ' to the goal, and once a week take a task from “Language and speech”, so that ', ['Linking words'], ' in essays are not forgotten.']
 ];
 const HARD = 'Division with remainder';
+// The letters as GetPortraitLetter gives them on Thursday 3 December, their words LETTER's: the month's, written on the first
+// opening in December, on 1 December, tasks done since, so Refresh is open; the last of November, before which the first opening
+// in December writes the month's; and the one written today, on that opening or on Refresh. A profile that has none has no lt.
+const LETTERS = { dec: { month: 'December', on: '1 December', tasks: 46, essays: 3 }, nov: { month: 'November', on: '2 November', tasks: 41, essays: 2 },
+  now: { month: 'December', on: '3 December', tasks: 48, essays: 3 } };
+const MONTH_NOW = 'December';
+// Why Refresh is shut under a letter, by the cause of closed, the first that holds: fewer than 10 tasks in the window, CAUSE_NO_PORTRAIT,
+// with a letter written before; the AI closed to the profile — the quota till the next family day, the platform's limit, or no
+// admission —; no task done since the letter; a letter written today.
+const SHUT = {
+  quota: 'Today’s tutor time is used up: Refresh opens tomorrow at 08:00.',
+  limit: 'The tutor’s AI is closed on the platform for now: Refresh opens once it is back.',
+  admit: 'The tutor’s AI is not open for this profile: the letter stays as it is.',
+  portrait: 'Refresh needs 10 tasks in the last 4 weeks.',
+  tasks: 'No new tasks since this letter: Refresh opens once a new task is done.',
+  today: 'The letter was written today: Refresh opens again tomorrow.'
+};
+// With no letter and the AI closed, the card's words of why none comes, by the same causes.
+const NO_AI = {
+  quota: 'Today’s tutor time is used up: the letter is written when the portrait is opened after it comes back, tomorrow at 08:00.',
+  limit: 'The tutor’s AI is closed on the platform for now: the letter is written when the portrait is opened after it is back.',
+  admit: 'The tutor’s AI is not open for this profile, so no letter is written.'
+};
+const AI_SHUT = ['quota', 'limit', 'admit'];
+// What the reading of the letter gives, the board's by default — a state that no tap makes sets the profile's own: lt, the last
+// letter; due, the month's to be written; cause, the first of closed — portrait for a profile older than 28 days with fewer than 10
+// tasks in them, whose own indicators Portrait draws —; books, how many the letter has; and fail, what the next writing comes to. wfail is what the last one came to, occ its
+// occasion, month or refresh.
+const LETTER_READ = { lt: 'dec', due: false, cause: null, books: 3, fail: null, wfail: null, occ: null };
+// A writing that failed, to be tried again: no connection, or the Outcome CAUSE_AI_FAILURE; the last letter, if any, stands.
+const FAILED = { net: 'No connection.', outcome: 'The tutor can’t answer right now.' };
 // The books the letter picks from the lists of the learner's modules: the brief's, illustrative.
 const BOOKS = [
   { t: 'Figures for Fun', a: 'Yakov Perelman', why: 'Puzzles of trying every case and of quick wit — for “Logic”.', c: '#FFE3C2' },
@@ -1295,7 +1353,7 @@ class Component extends DCLogic {
   // What belongs to the profile drawn: the brief's goal — the area Logic first, the skill Perspective second —, none for a new one.
   profile(fresh) {
     return { sel: null, pop: null, letter: false, sheet: false, draft: [], q: '', week: WEEKS, area: 0, playing: false, hist: 'none', port: 'none', pv: 'ready', said: '',
-      goals: fresh ? [] : ['a:0', 's:Perspective'], since: fresh ? {} : { ...SET_IN } };
+      goals: fresh ? [] : ['a:0', 's:Perspective'], since: fresh ? {} : { ...SET_IN }, ...LETTER_READ };
   }
   // Another profile drawn on the same screen: what was the other's goes, the tab stays.
   componentDidUpdate() {
@@ -1307,7 +1365,13 @@ class Component extends DCLogic {
       this._child = this.child();
       // A skill with no tasks for the child's profile is no goal of it.
       const goals = this.state.goals.filter((g) => g[0] !== 's' || this.find(g.slice(2)).st !== 'N');
-      this.setState({ letter: false, sheet: false, draft: [], q: '', sel: null, pop: null, goals });
+      this.setState({ letter: false, sheet: false, draft: [], q: '', sel: null, pop: null, goals, ...LETTER_READ });
+      // The letter is the profile's: read again for the one drawn now.
+      if (this.state.port !== 'none') {
+        clearTimeout(this._port);
+        this.setState({ port: 'none' });
+        if (this.state.tab === 'portrait') this.readPortrait();
+      }
     }
     if (this.fresh() === this._fresh) return;
     this._fresh = this.fresh();
@@ -1338,16 +1402,38 @@ class Component extends DCLogic {
   // The portrait is read once, the first time its tab opens: its indicators and its letter.
   readPortrait() {
     this.setState({ port: 'busy' });
-    this._port = setTimeout(() => this.setState({ port: 'ready' }), PORTRAIT_MS);
+    this._port = setTimeout(() => this.portraitRead(), PORTRAIT_MS);
   }
-  // Refresh: the letter written anew, its indicators standing; Main.dc.html counts the letters, so that a new one can be reported again.
-  refreshPortrait() {
-    if (this.state.port !== 'ready') return;
-    this.setState({ port: 'writing' });
+  // The portrait read: the month's letter, due, is written at once — by the opening of its adult reader alone, never of a child.
+  portraitRead() {
+    clearTimeout(this._port);
+    this.setState({ port: 'ready' });
+    if (this.mayWrite('month')) this.writeLetter('month');
+  }
+  // Whether a letter may be written now, on the month's first opening or on Refresh, by the reading's due and closed.
+  mayWrite(occ) {
+    const S = this.state;
+    if (!this.letters() || this.fresh() || this.young() || !this.letterOpen() || S.cause) return false;
+    return occ === 'month' ? S.due : !S.due;
+  }
+  // The letter written, its indicators standing, the last letter's place its shapes; written, it is today's, with no task after it.
+  // Failed, the last letter stands, if there is one. Main.dc.html counts the letters, so that a new one can be reported again.
+  writeLetter(occ) {
+    this.setState({ port: 'writing', occ, wfail: null });
     this._port = setTimeout(() => {
-      this.setState({ port: 'ready' });
+      // An Outcome that closes the AI shuts the letter as the reading's closed would; no connection or the AI's failure may be tried again.
+      const fail = this.state.fail;
+      if (fail) return this.setState(AI_SHUT.includes(fail) ? { port: 'ready', fail: null, cause: fail } : { port: 'ready', fail: null, wfail: fail });
+      this.setState({ port: 'ready', lt: 'now', due: false, cause: 'tasks' });
       if (typeof this.props.rewrite === 'function') this.props.rewrite();
     }, WRITE_MS);
+  }
+  refreshPortrait() {
+    if (this.state.port === 'ready' && this.mayWrite('refresh')) this.writeLetter('refresh');
+  }
+  // Try again of a failed writing: the same occasion again.
+  retryLetter() {
+    if (this.state.port === 'ready' && this.state.wfail && this.mayWrite(this.state.occ)) this.writeLetter(this.state.occ);
   }
   // A chain of setTimeout, the app's clock, so that settle() plays it to its end for a snapshot.
   togglePlay() {
@@ -1566,9 +1652,22 @@ class Component extends DCLogic {
     const S = this.state, PH = c.PH, fresh = this.fresh(), young = this.young(), failed = !c.loading && S.port === 'failed';
     const tilesBusy = !failed && (c.loading || S.port === 'none' || S.port === 'busy');
     // In a child's profile the letter and its books stand only for a grown-up, past the PIN: in their place, what it is.
-    // A profile younger than a month has no letter yet: in its place, that it comes.
-    const letters = this.letters() && !failed, noMonth = fresh || young, letter = letters && !noMonth && this.letterOpen(), forGrown = letters && !noMonth && !letter, lock = this.child();
-    const textBusy = tilesBusy || S.port === 'writing', busy = tilesBusy || (letter && textBusy);
+    // A profile younger than 28 days has no letter yet, nor one with fewer than 10 tasks in them that had none: in its place, that it
+    // comes. One that had a letter keeps it, Refresh shut.
+    // With none written yet, while it is not being written, a card in its place: the AI closed, or the writing failed.
+    const L = LETTERS[S.lt], letters = this.letters() && !failed, thin = !fresh && !young && S.cause === 'portrait', noMonth = fresh || young || (thin && !L);
+    const open = letters && !noMonth && this.letterOpen();
+    // No letter, nothing to say why and nothing failed: the letter is awaited, its shapes, never a blank.
+    const writing = S.port === 'writing', aiShut = AI_SHUT.includes(S.cause), textBusy = tilesBusy || writing || (open && !L && !aiShut && !S.wfail);
+    const letter = open && (textBusy || !!L), noAi = open && !textBusy && !L && aiShut, lost = open && !textBusy && !L && !aiShut && !!S.wfail;
+    const forGrown = letters && !noMonth && !this.letterOpen(), lock = this.child(), busy = tilesBusy || (letter && textBusy);
+    // The line at the card's bottom, under the line of who wrote it: that the tutor writes, said where it is heard; a failure, with Try again; or why Refresh is shut.
+    const noRefresh = textBusy || !!S.cause || S.due;
+    const line = tilesBusy ? null : writing ? { t: S.occ === 'month' ? 'The tutor is writing ' + MONTH_NOW + '’s letter…' : 'The tutor is writing the letter anew…', role: 'status' }
+      : S.wfail ? { t: FAILED[S.wfail], fail: true } : S.cause ? { t: SHUT[S.cause] } : null;
+    const why = { say: letter && !!line && !line.fail, fail: letter && !!line && !!line.fail, t: line ? line.t : '', by: letter && line && noRefresh ? 'cm-l-why' : undefined };
+    // What a screen reader hears, in the one status that stands with the tab: the reading, the writing, its failure.
+    const said = tilesBusy ? 'Reading the portrait' : (letter || lost) && line && (line.role || line.fail) ? line.t : '';
     // A sparkline over the weeks of the profile's history in a box of 64 × 26, the last now; a history of one week has none.
     const spark = (vals) => vals.map((v, i) => (i ? 'L' : 'M') + (2 + (i * 60) / (vals.length - 1)).toFixed(1) + ' ' + v.toFixed(1)).join(' ');
     const all = this._all, wk = Array.from({ length: WEEKS }, (_, i) => all.filter((k) => k.mw && i + 1 >= k.mw).length);
@@ -1577,6 +1676,8 @@ class Component extends DCLogic {
     const win = WINDOW[fresh ? 'fresh' : young ? 'young' : 'full'], pr = this.practice(win.days, win.practised, win.minutes);
     // No previous: in place of the change, the days it counts.
     const since = fresh ? 'in the first week' : 'since ' + WINDOW.young.from;
+    // A profile older than the window with fewer than 10 tasks in it: its own indicators, 7 tasks over 4 days practised.
+    const thinPr = this.practice(WINDOW.thin.days, WINDOW.thin.practised, WINDOW.thin.minutes);
     const tiles = fresh || young ? [
       { t: 'Skills mastered', v: String(c.mastered), u: 'of ' + c.graded, d: sparkM, c: '#30A14E', delta: since },
       { t: 'Right at the first try', v: fresh ? '67%' : '71%', u: '', d: spark([16, 13, 10]), c: '#0071E3', delta: since },
@@ -1584,7 +1685,13 @@ class Component extends DCLogic {
       { t: 'Practice', v: pr.v, u: pr.u, d: spark([13, 11, 12]), c: '#8E8E93', delta: pr.delta },
       { t: 'Due for review', v: String(c.review), u: c.review === 1 ? 'skill' : 'skills', d: spark([20, 16, 12]), c: '#C77700',
         delta: !c.review ? 'none due yet' : fresh ? since : 'the longest for 2 weeks' }
-    ].map((m) => ({ ...m, ...(fresh ? { d: 'M0 0', c: 'none' } : {}), dc: m.t === 'Due for review' && young && c.review ? DELTA.rev : DELTA.flat })) : [
+    ].map((m) => ({ ...m, ...(fresh ? { d: 'M0 0', c: 'none' } : {}), dc: m.t === 'Due for review' && young && c.review ? DELTA.rev : DELTA.flat })) : thin ? [
+      { t: 'Skills mastered', v: String(c.mastered), u: 'of ' + c.graded, d: sparkM, c: '#30A14E', delta: '+' + c.month + ' this month', dc: DELTA.up },
+      { t: 'Right at the first try', v: '71%', u: '', d: 'M2 16 L14 17 L26 15 L38 16 L50 14 L62 13', c: '#0071E3', delta: '+2 points this month', dc: DELTA.up },
+      { t: 'Needed a hint', v: '1', u: 'in 7 tasks', d: 'M2 9 L14 10 L26 11 L38 12 L50 13 L62 14', c: '#0071E3', delta: 'was 1 in 5', dc: DELTA.up },
+      { t: 'Practice', v: thinPr.v, u: thinPr.u, d: 'M2 12 L14 14 L26 13 L38 16 L50 17 L62 18', c: '#8E8E93', delta: thinPr.delta, dc: DELTA.flat },
+      { t: 'Due for review', v: String(c.review), u: c.review === 1 ? 'skill' : 'skills', d: 'M2 20 L14 20 L26 17 L38 15 L50 12 L62 10', c: '#C77700', delta: 'the longest for 6 weeks', dc: DELTA.rev }
+    ] : [
       { t: 'Skills mastered', v: String(c.mastered), u: 'of ' + c.graded, d: sparkM, c: '#30A14E', delta: '+' + c.month + ' this month', dc: DELTA.up },
       { t: 'Right at the first try', v: '74%', u: '', d: 'M2 18 L14 17 L26 19 L38 13 L50 11 L62 8', c: '#0071E3', delta: '+8 points this month', dc: DELTA.up },
       { t: 'Needed a hint', v: '1', u: 'in 5 tasks', d: 'M2 8 L14 10 L26 9 L38 13 L50 15 L62 17', c: '#0071E3', delta: 'was 1 in 4', dc: DELTA.up },
@@ -1604,19 +1711,27 @@ class Component extends DCLogic {
     const reported = this.props.reported === true || this.props.reported === 'true';
     const gk = c.gSkillK[HARD], due = this._all.filter((k) => k.st === 'R' && !k.nt).sort((a, b) => a.mw - b.mw || a.gi - b.gi)[0];
     return {
-      on: S.tab === 'portrait', hasLetter: letter, forGrown, openLetter: () => this.askPin('letter', () => this.setState({ letter: true })), empty: letters && S.tab === 'portrait' && noMonth, busy,
+      on: S.tab === 'portrait', hasLetter: letter, forGrown, empty: letters && S.tab === 'portrait' && noMonth, noAi, lost, busy,
+      // Past the PIN the grown-up is the letter's reader: their opening writes the month's letter, due, as an adult's does.
+      openLetter: () => this.askPin('letter', () => {
+        this.setState({ letter: true });
+        if (this.state.port === 'ready' && this.mayWrite('month')) this.writeLetter('month');
+      }),
+      noAiText: 'The tutor writes this letter with AI once a month, from the tasks of the last 28 days. ' + (NO_AI[S.cause] || ''),
+      said, title: 'The tutor’s letter' + (tilesBusy ? '' : ' · ' + (writing ? MONTH_NOW : L ? L.month : MONTH_NOW)), why, retryLetter: () => this.retryLetter(),
       tilesOn: !failed, failed, retry: () => this.readPortrait(),
-      tilesBusy, tilesReady: !tilesBusy, textBusy, textReady: !textBusy, writing: letter && S.port === 'writing',
+      tilesBusy, tilesReady: !tilesBusy, textBusy, textReady: !textBusy,
       tiles: tiles.map((m, i) => ({ ...m, skV: skV[i], skD: skD[i] })),
-      refresh: () => textBusy || this.refreshPortrait(), noRefresh: textBusy || undefined,
+      refresh: () => noRefresh || this.refreshPortrait(), noRefresh: noRefresh || undefined,
       paras,
       goal: { cls: 'cm-act' + (gk ? ' cm-act-on' : '') + (lock ? ' cm-lockb' : ''), text: gk ? '★ ' + HARD + ' — goal ' + gk : c.full ? 'The goal is full — change' : '★ Add to goal: ' + HARD,
         label: lock ? (gk ? HARD + ' — goal ' + gk : c.full ? 'The goal is full — change' : 'Add to goal: ' + HARD) + ', behind the PIN' : undefined,
         popup: lock || (!gk && c.full) ? 'dialog' : undefined, go: () => textBusy || this.editGoal(HARD) },
       // Next gives no review, which comes in its own time: Review opens the skill due the longest on Skills, its action Review.
       review: { text: 'Review ' + plural(c.review, 'skill', 'skills'), go: () => textBusy || (due ? c.pick(due)() : this.openTab('skills')) },
-      books: BOOKS.map((b, i) => ({ ...b, skT: ['70%', '82%', '92%'][i], skW: ['86%', '74%', '58%'][i] })),
-      byLine: 'Written by AI on 30 November, from 46 tasks and 3 essays · may be wrong — ',
+      // While read or written, three books' shapes: how many the letter has comes with it.
+      booksOn: textBusy || S.books > 0, books: BOOKS.slice(0, textBusy ? 3 : S.books).map((b, i) => ({ ...b, skT: ['70%', '82%', '92%'][i], skW: ['86%', '74%', '58%'][i] })),
+      byLine: L ? 'Written by AI on ' + L.on + ', from ' + plural(L.tasks, 'task', 'tasks') + ' and ' + plural(L.essays, 'essay', 'essays') + ' · may be wrong — ' : '',
       // Main.dc.html's form "Report a problem" takes the letter's words; a letter reported says so in place of the link.
       canReport: !reported, reported,
       report: () => typeof this.props.report === 'function' && this.props.report(words),
