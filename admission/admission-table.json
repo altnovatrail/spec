@@ -399,6 +399,42 @@
         "privacy 6",
         "R174"
       ]
+    },
+    {
+      "capability": "learner_summary",
+      "age_category": "under_13",
+      "admission": "open",
+      "basis": [
+        "privacy 4.2",
+        "R182"
+      ]
+    },
+    {
+      "capability": "learner_summary",
+      "age_category": "from_13_to_consent",
+      "admission": "open",
+      "basis": [
+        "privacy 4.2",
+        "R182"
+      ]
+    },
+    {
+      "capability": "learner_summary",
+      "age_category": "from_consent_to_18",
+      "admission": "open",
+      "basis": [
+        "privacy 4.2",
+        "R182"
+      ]
+    },
+    {
+      "capability": "learner_summary",
+      "age_category": "adult",
+      "admission": "open",
+      "basis": [
+        "privacy 4.2",
+        "R182"
+      ]
     }
   ],
   "cells": [

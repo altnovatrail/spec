@@ -1,5 +1,5 @@
 # Synthetic: no learner's data. IDs, times and values are made up.
-format: 8
+format: 9
 profile_id: "p-1"
 attempts:
   - attempt_id: "attempt-2"
@@ -15,5 +15,4 @@ attempts:
               t: 0
               p: 0.5
     submissions: []
-essays: []
 lessons: []

@@ -1,6 +1,6 @@
 # error: uniqueItems at #/goal
 # An item stands in the goal once.
-format: 8
+format: 9
 profile_id: "p-2"
 owner: false
 pseudonym: "Orbit"

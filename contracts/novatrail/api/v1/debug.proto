@@ -163,6 +163,8 @@ enum DebugActionKind {
   // an attempt of a task of a module `GetRungWords`, `ExplainDifferently` and
   // `GetCorrectAnswerWords`; on either `AskGrownUp`, the drawing.
   DEBUG_ACTION_KIND_WORDS = 3;
+  // `WritePortraitLetter`, of no attempt.
+  DEBUG_ACTION_KIND_LETTER = 4;
 }
 
 // One call of a request, of a model.
@@ -240,6 +242,8 @@ enum DebugCallKind {
   DEBUG_CALL_KIND_DRAWING = 8;
   // The text of an essay assessed by the criteria of its rubric, `rubric_assessment`.
   DEBUG_CALL_KIND_ESSAY_ASSESSMENT = 9;
+  // The portrait's letter, `learner_summary`, from the aggregates of the evidence log.
+  DEBUG_CALL_KIND_LEARNER_SUMMARY = 10;
 }
 
 // A Check of a task from paper as the debug mode exports it, a case of the set of a task from

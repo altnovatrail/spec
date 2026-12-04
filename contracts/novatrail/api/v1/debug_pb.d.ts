@@ -699,6 +699,13 @@ export enum DebugActionKind {
    * @generated from enum value: DEBUG_ACTION_KIND_WORDS = 3;
    */
   WORDS = 3,
+
+  /**
+   * `WritePortraitLetter`, of no attempt.
+   *
+   * @generated from enum value: DEBUG_ACTION_KIND_LETTER = 4;
+   */
+  LETTER = 4,
 }
 
 /**
@@ -788,6 +795,13 @@ export enum DebugCallKind {
    * @generated from enum value: DEBUG_CALL_KIND_ESSAY_ASSESSMENT = 9;
    */
   ESSAY_ASSESSMENT = 9,
+
+  /**
+   * The portrait's letter, `learner_summary`, from the aggregates of the evidence log.
+   *
+   * @generated from enum value: DEBUG_CALL_KIND_LEARNER_SUMMARY = 10;
+   */
+  LEARNER_SUMMARY = 10,
 }
 
 /**

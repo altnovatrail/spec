@@ -1,0 +1,82 @@
+# error: minItems at #/portrait_letter/paragraphs
+# A letter has three paragraphs.
+format: 9
+profile_id: "p-2"
+owner: false
+pseudonym: "Orbit"
+avatar: "owl"
+age_category: "under_13"
+country: "US"
+presentation_style:
+  voicing:
+    enabled: false
+    speed: "normal"
+default_mode: "by_steps"
+hint_mode: "show_where"
+ask_before_showing: false
+active_on: "2026-11-10"
+consent:
+  consent_id: "consent-1"
+  giver: "parent"
+  state: "confirmed"
+  request_code: "7K2QD-M4XHB"
+  form: "sent"
+  age_category: "under_13"
+  country: "US"
+  requested_at: "2026-11-10T09:30:00Z"
+  texts:
+    - id: "parent-consent"
+      version: 1
+goal: []
+connected_modules:
+  - module_id: "olympiad-math"
+    connected_at: "2026-10-01T10:00:00Z"
+lesson_runs: []
+attempts: []
+paper_attempts: []
+sheet_attempts: []
+choices: []
+evidence: []
+state:
+  state: {}
+  learner_model_version: "0.1.0"
+  modules_release: "modules_release"
+  format_window: "format_window"
+  last_seq: 0
+  modules: []
+works: []
+work_storage: false
+storage_consents: []
+portrait_letter:
+  paragraphs:
+    - pieces:
+        - text: "Logic"
+          area: "logic"
+        - text: " goes best: tasks on "
+        - text: "If — then"
+          skill: "olympiad-math/skill/if-then"
+        - text: " were right at the first try in 9 of 10."
+    - pieces:
+        - text: "The hardest place is "
+        - text: "Division with remainder"
+          skill: "olympiad-math/skill/division-with-remainder"
+        - text: ": in 4 tasks of 11 the remainder came out greater than the divisor."
+  books:
+    - module_id: "olympiad-math"
+      title: "Figures for Fun"
+      author: "Yakov Perelman"
+      why: "Puzzles of trying every case, for logic."
+  hard_skill: "olympiad-math/skill/division-with-remainder"
+  written_at: "2026-11-30T18:00:00Z"
+  task_count: 46
+  essay_count: 3
+  language: "en"
+problem_reports:
+  - report_id: "report-1"
+    reply: "portrait_letter"
+    words: "Logic goes best: tasks on If — then were right at the first try in 9 of 10."
+    kind: "wrong"
+    text: ""
+    reported_at: "2026-11-30T18:05:00Z"
+    review_by: "2026-12-03T18:05:00Z"
+quota_counters: []

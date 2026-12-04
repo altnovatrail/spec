@@ -46,8 +46,8 @@ const (
 	// The profile has no attempt, lesson run or engine's choice with the ID named, no module
 	// connected with the ID named, and no skill by the full ID named in the current version of a
 	// module connected to it; or the account has no consent with the ID named; or the pinned index
-	// of `api` has no module with the ID named. Another profile's, or another account's, is the
-	// same. Code `not_found`.
+	// of `api` has no module with the ID named; or the profile has no portrait's letter, to refresh
+	// or to report. Another profile's, or another account's, is the same. Code `not_found`.
 	Cause_CAUSE_NOT_FOUND Cause = 2
 	// The attempt is closed, and the request acts on an open one. The refusal holds the close reason
 	// of the attempt. Code `failed_precondition`. An essay whose attempt was closed while its
@@ -212,6 +212,16 @@ const (
 	// verdict is given, "Couldn't check this one", and the hints still are. An outcome alone, of
 	// that submission: the next one checks again.
 	Cause_CAUSE_NO_KEY Cause = 47
+	// No portrait's letter is written, "No portrait yet": the profile is younger than 28 days, or the
+	// 28 days that end with the day of the request have fewer than 10 tasks that a letter counts,
+	// the attempts that the indicators count as answered. Code `failed_precondition`.
+	Cause_CAUSE_NO_PORTRAIT Cause = 48
+	// "Refresh" of the portrait's letter with no task that a letter counts closed after the letter
+	// was written. Code `failed_precondition`.
+	Cause_CAUSE_NO_NEW_TASKS Cause = 49
+	// "Refresh" of the portrait's letter on the day the letter was written, by the time zone of the
+	// request: a letter is written at most once a day. Code `failed_precondition`.
+	Cause_CAUSE_LETTER_TODAY Cause = 50
 )
 
 // Enum value maps for Cause.
@@ -265,6 +275,9 @@ var (
 		45: "CAUSE_KEY_CHECKS_EXHAUSTED",
 		46: "CAUSE_BAND_NOT_NEXT",
 		47: "CAUSE_NO_KEY",
+		48: "CAUSE_NO_PORTRAIT",
+		49: "CAUSE_NO_NEW_TASKS",
+		50: "CAUSE_LETTER_TODAY",
 	}
 	Cause_value = map[string]int32{
 		"CAUSE_UNSPECIFIED":          0,
@@ -315,6 +328,9 @@ var (
 		"CAUSE_KEY_CHECKS_EXHAUSTED": 45,
 		"CAUSE_BAND_NOT_NEXT":        46,
 		"CAUSE_NO_KEY":               47,
+		"CAUSE_NO_PORTRAIT":          48,
+		"CAUSE_NO_NEW_TASKS":         49,
+		"CAUSE_LETTER_TODAY":         50,
 	}
 )
 
@@ -1415,7 +1431,8 @@ const file_novatrail_api_v1_cause_proto_rawDesc = "" +
 	"\x06reason\x18\x01 \x01(\x0e2\x1e.novatrail.api.v1.RunEndReasonR\x06reason\x126\n" +
 	"\x06choice\x18\x02 \x01(\v2\x1e.novatrail.api.v1.EngineChoiceR\x06choice\"'\n" +
 	"\rEndedSegments\x12\x16\n" +
-	"\x06places\x18\x01 \x03(\x05R\x06places*\xbb\t\n" +
+	"\x06places\x18\x01 \x03(\x05R\x06places*\x82\n" +
+	"\n" +
 	"\x05Cause\x12\x15\n" +
 	"\x11CAUSE_UNSPECIFIED\x10\x00\x12\x14\n" +
 	"\x10CAUSE_NO_PROFILE\x10\x01\x12\x13\n" +
@@ -1465,7 +1482,10 @@ const file_novatrail_api_v1_cause_proto_rawDesc = "" +
 	"\x14CAUSE_WORK_TOO_LARGE\x10,\x12\x1e\n" +
 	"\x1aCAUSE_KEY_CHECKS_EXHAUSTED\x10-\x12\x17\n" +
 	"\x13CAUSE_BAND_NOT_NEXT\x10.\x12\x10\n" +
-	"\fCAUSE_NO_KEY\x10/*\x88\x01\n" +
+	"\fCAUSE_NO_KEY\x10/\x12\x15\n" +
+	"\x11CAUSE_NO_PORTRAIT\x100\x12\x16\n" +
+	"\x12CAUSE_NO_NEW_TASKS\x101\x12\x16\n" +
+	"\x12CAUSE_LETTER_TODAY\x102*\x88\x01\n" +
 	"\n" +
 	"LimitCause\x12\x1b\n" +
 	"\x17LIMIT_CAUSE_UNSPECIFIED\x10\x00\x12\x15\n" +

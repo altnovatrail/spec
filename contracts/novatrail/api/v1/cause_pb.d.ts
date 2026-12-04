@@ -383,8 +383,8 @@ export enum Cause {
    * The profile has no attempt, lesson run or engine's choice with the ID named, no module
    * connected with the ID named, and no skill by the full ID named in the current version of a
    * module connected to it; or the account has no consent with the ID named; or the pinned index
-   * of `api` has no module with the ID named. Another profile's, or another account's, is the
-   * same. Code `not_found`.
+   * of `api` has no module with the ID named; or the profile has no portrait's letter, to refresh
+   * or to report. Another profile's, or another account's, is the same. Code `not_found`.
    *
    * @generated from enum value: CAUSE_NOT_FOUND = 2;
    */
@@ -777,6 +777,31 @@ export enum Cause {
    * @generated from enum value: CAUSE_NO_KEY = 47;
    */
   NO_KEY = 47,
+
+  /**
+   * No portrait's letter is written, "No portrait yet": the profile is younger than 28 days, or the
+   * 28 days that end with the day of the request have fewer than 10 tasks that a letter counts,
+   * the attempts that the indicators count as answered. Code `failed_precondition`.
+   *
+   * @generated from enum value: CAUSE_NO_PORTRAIT = 48;
+   */
+  NO_PORTRAIT = 48,
+
+  /**
+   * "Refresh" of the portrait's letter with no task that a letter counts closed after the letter
+   * was written. Code `failed_precondition`.
+   *
+   * @generated from enum value: CAUSE_NO_NEW_TASKS = 49;
+   */
+  NO_NEW_TASKS = 49,
+
+  /**
+   * "Refresh" of the portrait's letter on the day the letter was written, by the time zone of the
+   * request: a letter is written at most once a day. Code `failed_precondition`.
+   *
+   * @generated from enum value: CAUSE_LETTER_TODAY = 50;
+   */
+  LETTER_TODAY = 50,
 }
 
 /**

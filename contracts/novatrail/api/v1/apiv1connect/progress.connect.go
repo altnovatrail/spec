@@ -4,9 +4,9 @@
 
 // The skill map, the cognitive map and the adult's progress in the contract between `app` and
 // `api`: the state of a learner's skills in a module, as the learner model reads it, the same
-// across the modules connected with its history week by week and the portrait's indicators, the
-// attempts of a profile with the traps that repeat in them, and the adult's correction of a
-// module's level. What each message means is the rule of contracts/README.md for the contract
+// across the modules connected with its history week by week, the portrait's indicators and its
+// letter, the attempts of a profile with the traps that repeat in them, and the adult's correction
+// of a module's level. What each message means is the rule of contracts/README.md for the contract
 // between `app` and `api`.
 package apiv1connect
 
@@ -42,6 +42,12 @@ const (
 	// ProgressServiceGetIndicatorsProcedure is the procedure name of the ProgressService's
 	// GetIndicators RPC.
 	ProgressServiceGetIndicatorsProcedure = "/novatrail.api.v1.ProgressService/GetIndicators"
+	// ProgressServiceGetPortraitLetterProcedure is the procedure name of the ProgressService's
+	// GetPortraitLetter RPC.
+	ProgressServiceGetPortraitLetterProcedure = "/novatrail.api.v1.ProgressService/GetPortraitLetter"
+	// ProgressServiceWritePortraitLetterProcedure is the procedure name of the ProgressService's
+	// WritePortraitLetter RPC.
+	ProgressServiceWritePortraitLetterProcedure = "/novatrail.api.v1.ProgressService/WritePortraitLetter"
 	// ProgressServiceGetProgressProcedure is the procedure name of the ProgressService's GetProgress
 	// RPC.
 	ProgressServiceGetProgressProcedure = "/novatrail.api.v1.ProgressService/GetProgress"
@@ -77,6 +83,20 @@ var (
 			StreamType: connect.StreamTypeUnary,
 			Schema:     v1.File_novatrail_api_v1_progress_proto.Services().ByName("ProgressService").Methods().ByName("GetIndicators"),
 			Procedure:  ProgressServiceGetIndicatorsProcedure,
+		}
+	})
+	progressServiceGetPortraitLetterSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_novatrail_api_v1_progress_proto.Services().ByName("ProgressService").Methods().ByName("GetPortraitLetter"),
+			Procedure:  ProgressServiceGetPortraitLetterProcedure,
+		}
+	})
+	progressServiceWritePortraitLetterSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_novatrail_api_v1_progress_proto.Services().ByName("ProgressService").Methods().ByName("WritePortraitLetter"),
+			Procedure:  ProgressServiceWritePortraitLetterProcedure,
 		}
 	})
 	progressServiceGetProgressSpec = sync.OnceValue(func() connect.Spec {
@@ -135,6 +155,31 @@ type ProgressServiceClient interface {
 	// child too: a learning action needs the right `can_learn`, and an action of an adult
 	// `can_view`; a time zone that `api` does not know gets `invalid_argument`.
 	GetIndicators(context.Context, *v1.GetIndicatorsRequest) (*v1.GetIndicatorsResponse, error)
+	// The portrait's letter, which an adult alone reads: the profile's last letter, and whether a
+	// letter may be written now, and if not, why. It writes nothing and calls no AI. Its reader is an
+	// action of an adult with the right `can_view`, at every profile of the account, or a learning
+	// action with the right `can_learn` at a profile of the category `adult`, the adult learner's
+	// own; a learning action at a profile of another category gets the code `permission_denied`
+	// with no `Refusal`, and `app` shows a child, by the profile's category, that the letter is for
+	// the grown-up. An adult's action reads the letter whatever the profile's consent, as the map. A
+	// time zone that `api` does not know gets `invalid_argument`. Refusals:
+	// `CAUSE_KEY_NOT_FOR_PROFILE`.
+	GetPortraitLetter(context.Context, *v1.GetPortraitLetterRequest) (*v1.GetPortraitLetterResponse, error)
+	// Writes the portrait's letter: the letter of the month, once `GetPortraitLetter` says it is
+	// due, or "Refresh". One call of AI, the capability `learner_summary`, from the aggregates of the
+	// evidence log over the window of the indicators and the traps, the age category, of the
+	// presentation style only what changes the words, and the reading lists of the profile's
+	// modules: never the learner's work, the pseudonym, an identifier or the adult's data. A letter
+	// written replaces the profile's last one, which `api` alone keeps. Its reader is as at
+	// `GetPortraitLetter`. The letter of the month, when one was written in the current month
+	// already, is the answer, with no AI. A call of AI that gave no letter, and AI closed to the
+	// profile, are an outcome, and the last letter stays. Refusals: `CAUSE_NO_PORTRAIT`; on
+	// "Refresh", `CAUSE_NOT_FOUND` while the profile has no letter, `CAUSE_NO_NEW_TASKS` and
+	// `CAUSE_LETTER_TODAY`; `CAUSE_NO_CONSENT` and `CAUSE_AGE_NEEDED`, at an adult's action too,
+	// since the letter is processing of the learner's data; `CAUSE_KEY_NOT_FOR_PROFILE`,
+	// `CAUSE_KEY_ALREADY_USED` and `CAUSE_STILL_GOING`. A repeat with the same idempotency key gets
+	// the profile's letter as it stands, or the same outcome, with no AI.
+	WritePortraitLetter(context.Context, *v1.WritePortraitLetterRequest) (*v1.WritePortraitLetterResponse, error)
 	// The progress of a profile, which an adult views with the right `can_view`: its attempts, newest
 	// first, a page at a time, and the traps that repeat in its closed attempts, with their
 	// descriptions and advice from the module's trap catalog, and the adult's last correction of
@@ -199,6 +244,31 @@ type ProgressServiceHandler interface {
 	// child too: a learning action needs the right `can_learn`, and an action of an adult
 	// `can_view`; a time zone that `api` does not know gets `invalid_argument`.
 	GetIndicators(context.Context, *v1.GetIndicatorsRequest) (*v1.GetIndicatorsResponse, error)
+	// The portrait's letter, which an adult alone reads: the profile's last letter, and whether a
+	// letter may be written now, and if not, why. It writes nothing and calls no AI. Its reader is an
+	// action of an adult with the right `can_view`, at every profile of the account, or a learning
+	// action with the right `can_learn` at a profile of the category `adult`, the adult learner's
+	// own; a learning action at a profile of another category gets the code `permission_denied`
+	// with no `Refusal`, and `app` shows a child, by the profile's category, that the letter is for
+	// the grown-up. An adult's action reads the letter whatever the profile's consent, as the map. A
+	// time zone that `api` does not know gets `invalid_argument`. Refusals:
+	// `CAUSE_KEY_NOT_FOR_PROFILE`.
+	GetPortraitLetter(context.Context, *v1.GetPortraitLetterRequest) (*v1.GetPortraitLetterResponse, error)
+	// Writes the portrait's letter: the letter of the month, once `GetPortraitLetter` says it is
+	// due, or "Refresh". One call of AI, the capability `learner_summary`, from the aggregates of the
+	// evidence log over the window of the indicators and the traps, the age category, of the
+	// presentation style only what changes the words, and the reading lists of the profile's
+	// modules: never the learner's work, the pseudonym, an identifier or the adult's data. A letter
+	// written replaces the profile's last one, which `api` alone keeps. Its reader is as at
+	// `GetPortraitLetter`. The letter of the month, when one was written in the current month
+	// already, is the answer, with no AI. A call of AI that gave no letter, and AI closed to the
+	// profile, are an outcome, and the last letter stays. Refusals: `CAUSE_NO_PORTRAIT`; on
+	// "Refresh", `CAUSE_NOT_FOUND` while the profile has no letter, `CAUSE_NO_NEW_TASKS` and
+	// `CAUSE_LETTER_TODAY`; `CAUSE_NO_CONSENT` and `CAUSE_AGE_NEEDED`, at an adult's action too,
+	// since the letter is processing of the learner's data; `CAUSE_KEY_NOT_FOR_PROFILE`,
+	// `CAUSE_KEY_ALREADY_USED` and `CAUSE_STILL_GOING`. A repeat with the same idempotency key gets
+	// the profile's letter as it stands, or the same outcome, with no AI.
+	WritePortraitLetter(context.Context, *v1.WritePortraitLetterRequest) (*v1.WritePortraitLetterResponse, error)
 	// The progress of a profile, which an adult views with the right `can_view`: its attempts, newest
 	// first, a page at a time, and the traps that repeat in its closed attempts, with their
 	// descriptions and advice from the module's trap catalog, and the adult's last correction of
@@ -226,6 +296,8 @@ func RegisterProgressServiceHandler(server *connect.Server, svc ProgressServiceH
 		connect.Method{Spec: progressServiceGetCognitiveMapSpec(), Handler: adapter.getCognitiveMap},
 		connect.Method{Spec: progressServiceGetMapHistorySpec(), Handler: adapter.getMapHistory},
 		connect.Method{Spec: progressServiceGetIndicatorsSpec(), Handler: adapter.getIndicators},
+		connect.Method{Spec: progressServiceGetPortraitLetterSpec(), Handler: adapter.getPortraitLetter},
+		connect.Method{Spec: progressServiceWritePortraitLetterSpec(), Handler: adapter.writePortraitLetter},
 		connect.Method{Spec: progressServiceGetProgressSpec(), Handler: adapter.getProgress},
 		connect.Method{Spec: progressServiceSetModuleLevelSpec(), Handler: adapter.setModuleLevel},
 	)
@@ -248,6 +320,14 @@ func (UnimplementedProgressServiceHandler) GetMapHistory(context.Context, *v1.Ge
 
 func (UnimplementedProgressServiceHandler) GetIndicators(context.Context, *v1.GetIndicatorsRequest) (*v1.GetIndicatorsResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, "novatrail.api.v1.ProgressService.GetIndicators is not implemented")
+}
+
+func (UnimplementedProgressServiceHandler) GetPortraitLetter(context.Context, *v1.GetPortraitLetterRequest) (*v1.GetPortraitLetterResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "novatrail.api.v1.ProgressService.GetPortraitLetter is not implemented")
+}
+
+func (UnimplementedProgressServiceHandler) WritePortraitLetter(context.Context, *v1.WritePortraitLetterRequest) (*v1.WritePortraitLetterResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "novatrail.api.v1.ProgressService.WritePortraitLetter is not implemented")
 }
 
 func (UnimplementedProgressServiceHandler) GetProgress(context.Context, *v1.GetProgressRequest) (*v1.GetProgressResponse, error) {
@@ -289,6 +369,22 @@ func (c *progressServiceClient) GetMapHistory(ctx context.Context, req *v1.GetMa
 func (c *progressServiceClient) GetIndicators(ctx context.Context, req *v1.GetIndicatorsRequest) (*v1.GetIndicatorsResponse, error) {
 	var res v1.GetIndicatorsResponse
 	if err := c.client.CallUnary(ctx, progressServiceGetIndicatorsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *progressServiceClient) GetPortraitLetter(ctx context.Context, req *v1.GetPortraitLetterRequest) (*v1.GetPortraitLetterResponse, error) {
+	var res v1.GetPortraitLetterResponse
+	if err := c.client.CallUnary(ctx, progressServiceGetPortraitLetterSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *progressServiceClient) WritePortraitLetter(ctx context.Context, req *v1.WritePortraitLetterRequest) (*v1.WritePortraitLetterResponse, error) {
+	var res v1.WritePortraitLetterResponse
+	if err := c.client.CallUnary(ctx, progressServiceWritePortraitLetterSpec(), req, &res); err != nil {
 		return nil, err
 	}
 	return &res, nil
@@ -354,6 +450,30 @@ func (h progressServiceHandler) getIndicators(ctx context.Context, _ connect.Spe
 		return err
 	}
 	res, err := h.svc.GetIndicators(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h progressServiceHandler) getPortraitLetter(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetPortraitLetterRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetPortraitLetter(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h progressServiceHandler) writePortraitLetter(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.WritePortraitLetterRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.WritePortraitLetter(ctx, &req)
 	if err != nil {
 		return err
 	}
