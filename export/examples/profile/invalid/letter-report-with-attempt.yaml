@@ -1,6 +1,6 @@
 # error: not at #/problem_reports/0
 # A report of the portrait's letter names no attempt.
-format: 9
+format: 10
 profile_id: "p-2"
 owner: false
 pseudonym: "Orbit"
@@ -27,7 +27,7 @@ consent:
   texts:
     - id: "parent-consent"
       version: 1
-goal: []
+goal_ends: []
 connected_modules:
   - module_id: "olympiad-math"
     connected_at: "2026-10-01T10:00:00Z"

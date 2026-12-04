@@ -1,6 +1,6 @@
 # error: enum at #/problem_reports/0/kind
 # A report names a word of the closed set.
-format: 9
+format: 10
 profile_id: "p-2"
 owner: false
 pseudonym: "Orbit"
@@ -27,7 +27,7 @@ consent:
   texts:
     - id: "parent-consent"
       version: 1
-goal: []
+goal_ends: []
 connected_modules: []
 lesson_runs: []
 attempts: []

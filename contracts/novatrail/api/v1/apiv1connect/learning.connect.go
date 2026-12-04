@@ -119,34 +119,30 @@ type LearningServiceClient interface {
 	// lesson; a choice made so keeps the module, and every choice after it that an answer gives — the
 	// end of an attempt of the task — keeps it too. Without one — Next on the cognitive map —, the
 	// choice is among all the modules connected and gives a lesson or a task, by the goal for the
-	// tutor of the profile as it is then, `Profile.goal`, unless a skill is named; a choice toward
-	// the goal names its item, `EngineChoice.goal_item`. It closes the open attempt of a task of a
-	// module `CLOSE_REASON_LEFT`, and `app` warns beforehand that the attempt cannot be gone back to.
-	// The choice gives a lesson or a task, or nothing, with the outcome that says why, by the route
-	// the request names; with a module, a task skill on which its pool holds no task gives nothing,
-	// with no outcome. Refusals: `CAUSE_NOT_FOUND`, a module not connected or a skill named that no
-	// module connected has, `CAUSE_NO_CURRENT_VERSION`, a module with no current version for the
-	// learner, `CAUSE_KEY_NOT_FOR_PROFILE`, `CAUSE_KEY_ALREADY_USED` and `CAUSE_STILL_GOING`; a
-	// module solved on the sheet, or a module and a skill both named, get `invalid_argument`. A
-	// repeat with the same idempotency key gets the same choice.
+	// tutor of the profile as it is then, `Profile.goal`, its end checked first, unless a skill is
+	// named; a choice toward the goal names its area, `EngineChoice.goal_item`. It closes the open
+	// attempt of a task of a module `CLOSE_REASON_LEFT`, and `app` warns beforehand that the attempt
+	// cannot be gone back to. The choice gives a lesson or a task, or nothing, with the outcome that
+	// says why, by the route the request names; with a module, a task skill on which its pool holds
+	// no task gives nothing, with no outcome. Refusals: `CAUSE_NOT_FOUND`, a module not connected or
+	// a skill named that no module connected has, `CAUSE_NO_CURRENT_VERSION`, a module with no
+	// current version for the learner, `CAUSE_KEY_NOT_FOR_PROFILE`, `CAUSE_KEY_ALREADY_USED` and
+	// `CAUSE_STILL_GOING`; a module solved on the sheet, or a module and a skill both named, get
+	// `invalid_argument`. A repeat with the same idempotency key gets the same choice.
 	ChooseNext(context.Context, *v1.ChooseNextRequest) (*v1.ChooseNextResponse, error)
 	// The preview of the goal for the tutor, "The tutor will start with", on Next of the cognitive
-	// map and in the goal sheet: the first five skills toward the goal, each once, with its module
-	// and the goal's item it leads to, by the turns of the goal's items from the first — for the goal
-	// the profile has, or for a draft of the sheet not saved. The engine computes it by its rule of
-	// the goal, from the learner model and the skill graphs of the modules connected at the time of
-	// the request. Consolidation, repetition, probes and a module's placement come in their own time
-	// and are not in it, nor is a skill mastered or out of reach, nor one with no tasks, as
+	// map: the first five skills of the goal's area toward the goal, each once, with its module, for
+	// the goal the profile has, its end checked first. The engine computes it by its rule of the
+	// goal, from the learner model and the skill graphs of the modules connected at the time of the
+	// request. Consolidation, repetition, probes and a module's placement come in their own time and
+	// are not in it, nor is a skill mastered or out of reach, nor one with no tasks, as
 	// `ProgressService.GetSkillMap` counts it; it judges no route to AI and no quota, so Start,
-	// `ChooseNext`, may give another skill. It writes nothing: no choice is made, the open attempt
-	// stays open, and nothing goes to the evidence log. A learning action, Next, needs the right
-	// `can_learn`, and an action of an adult, the goal sheet, `can_view`; either may name a draft,
-	// and `ACTION_UNSPECIFIED` gets `invalid_argument`. A draft of more than three items, with an item twice, or with an item of
-	// neither an area nor a skill gets `invalid_argument`; an item of it that leads to no skill — an
-	// area the module format does not list, or a skill of a module not connected, with no current
-	// version or solved on the sheet, or that its graph does not have — gives none, and a skill its
-	// current version retired leads to the skills that replaced it, as in a saved goal. It repeats by
-	// the state of the profile.
+	// `ChooseNext`, may give another skill. It writes nothing but the goal's end it finds, with its
+	// fact in the evidence log: no choice is made, and the open attempt stays open. A learning
+	// action, Next, needs the right `can_learn`; an action of an adult, `can_view`, `api` answers the
+	// same, though `app` sends none since the goal has no sheet; `ACTION_UNSPECIFIED` gets
+	// `invalid_argument`, and so does a draft, which is no longer used. It repeats by the state of
+	// the profile.
 	PreviewGoal(context.Context, *v1.PreviewGoalRequest) (*v1.PreviewGoalResponse, error)
 	// Begins an attempt: by an engine's choice of a task, on a task segment of a lesson run, or the
 	// same task again. It closes the open attempt of a task of a module `CLOSE_REASON_LEFT`. A choice
@@ -221,34 +217,30 @@ type LearningServiceHandler interface {
 	// lesson; a choice made so keeps the module, and every choice after it that an answer gives — the
 	// end of an attempt of the task — keeps it too. Without one — Next on the cognitive map —, the
 	// choice is among all the modules connected and gives a lesson or a task, by the goal for the
-	// tutor of the profile as it is then, `Profile.goal`, unless a skill is named; a choice toward
-	// the goal names its item, `EngineChoice.goal_item`. It closes the open attempt of a task of a
-	// module `CLOSE_REASON_LEFT`, and `app` warns beforehand that the attempt cannot be gone back to.
-	// The choice gives a lesson or a task, or nothing, with the outcome that says why, by the route
-	// the request names; with a module, a task skill on which its pool holds no task gives nothing,
-	// with no outcome. Refusals: `CAUSE_NOT_FOUND`, a module not connected or a skill named that no
-	// module connected has, `CAUSE_NO_CURRENT_VERSION`, a module with no current version for the
-	// learner, `CAUSE_KEY_NOT_FOR_PROFILE`, `CAUSE_KEY_ALREADY_USED` and `CAUSE_STILL_GOING`; a
-	// module solved on the sheet, or a module and a skill both named, get `invalid_argument`. A
-	// repeat with the same idempotency key gets the same choice.
+	// tutor of the profile as it is then, `Profile.goal`, its end checked first, unless a skill is
+	// named; a choice toward the goal names its area, `EngineChoice.goal_item`. It closes the open
+	// attempt of a task of a module `CLOSE_REASON_LEFT`, and `app` warns beforehand that the attempt
+	// cannot be gone back to. The choice gives a lesson or a task, or nothing, with the outcome that
+	// says why, by the route the request names; with a module, a task skill on which its pool holds
+	// no task gives nothing, with no outcome. Refusals: `CAUSE_NOT_FOUND`, a module not connected or
+	// a skill named that no module connected has, `CAUSE_NO_CURRENT_VERSION`, a module with no
+	// current version for the learner, `CAUSE_KEY_NOT_FOR_PROFILE`, `CAUSE_KEY_ALREADY_USED` and
+	// `CAUSE_STILL_GOING`; a module solved on the sheet, or a module and a skill both named, get
+	// `invalid_argument`. A repeat with the same idempotency key gets the same choice.
 	ChooseNext(context.Context, *v1.ChooseNextRequest) (*v1.ChooseNextResponse, error)
 	// The preview of the goal for the tutor, "The tutor will start with", on Next of the cognitive
-	// map and in the goal sheet: the first five skills toward the goal, each once, with its module
-	// and the goal's item it leads to, by the turns of the goal's items from the first — for the goal
-	// the profile has, or for a draft of the sheet not saved. The engine computes it by its rule of
-	// the goal, from the learner model and the skill graphs of the modules connected at the time of
-	// the request. Consolidation, repetition, probes and a module's placement come in their own time
-	// and are not in it, nor is a skill mastered or out of reach, nor one with no tasks, as
+	// map: the first five skills of the goal's area toward the goal, each once, with its module, for
+	// the goal the profile has, its end checked first. The engine computes it by its rule of the
+	// goal, from the learner model and the skill graphs of the modules connected at the time of the
+	// request. Consolidation, repetition, probes and a module's placement come in their own time and
+	// are not in it, nor is a skill mastered or out of reach, nor one with no tasks, as
 	// `ProgressService.GetSkillMap` counts it; it judges no route to AI and no quota, so Start,
-	// `ChooseNext`, may give another skill. It writes nothing: no choice is made, the open attempt
-	// stays open, and nothing goes to the evidence log. A learning action, Next, needs the right
-	// `can_learn`, and an action of an adult, the goal sheet, `can_view`; either may name a draft,
-	// and `ACTION_UNSPECIFIED` gets `invalid_argument`. A draft of more than three items, with an item twice, or with an item of
-	// neither an area nor a skill gets `invalid_argument`; an item of it that leads to no skill — an
-	// area the module format does not list, or a skill of a module not connected, with no current
-	// version or solved on the sheet, or that its graph does not have — gives none, and a skill its
-	// current version retired leads to the skills that replaced it, as in a saved goal. It repeats by
-	// the state of the profile.
+	// `ChooseNext`, may give another skill. It writes nothing but the goal's end it finds, with its
+	// fact in the evidence log: no choice is made, and the open attempt stays open. A learning
+	// action, Next, needs the right `can_learn`; an action of an adult, `can_view`, `api` answers the
+	// same, though `app` sends none since the goal has no sheet; `ACTION_UNSPECIFIED` gets
+	// `invalid_argument`, and so does a draft, which is no longer used. It repeats by the state of
+	// the profile.
 	PreviewGoal(context.Context, *v1.PreviewGoalRequest) (*v1.PreviewGoalResponse, error)
 	// Begins an attempt: by an engine's choice of a task, on a task segment of a lesson run, or the
 	// same task again. It closes the open attempt of a task of a module `CLOSE_REASON_LEFT`. A choice

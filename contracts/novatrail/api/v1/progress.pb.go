@@ -6,10 +6,10 @@
 
 // The skill map, the cognitive map and the adult's progress in the contract between `app` and
 // `api`: the state of a learner's skills in a module, as the learner model reads it, the same
-// across the modules connected with its history week by week, the portrait's indicators and its
-// letter, the attempts of a profile with the traps that repeat in them, and the adult's correction
-// of a module's level. What each message means is the rule of contracts/README.md for the contract
-// between `app` and `api`.
+// across the modules connected with its history week by week, the profile of abilities, the
+// portrait's indicators and its letter, the attempts of a profile with the traps that repeat in
+// them, and the adult's correction of a module's level. What each message means is the rule of
+// contracts/README.md for the contract between `app` and `api`.
 
 package apiv1
 
@@ -911,6 +911,407 @@ func (x *ModuleSkills) GetSkills() []*SkillState {
 	return nil
 }
 
+// A request for the profile of abilities.
+type GetAbilityProfileRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The profile.
+	ProfileId string `protobuf:"bytes,1,opt,name=profile_id,json=profileId,proto3" json:"profile_id,omitempty"`
+	// Whose action it is: the learner's, on the learner's screen, or an adult's, in the section for
+	// adults.
+	Action Action `protobuf:"varint,2,opt,name=action,proto3,enum=novatrail.api.v1.Action" json:"action,omitempty"`
+	// The time zone of the device, by its name in the IANA time zone database, "Europe/Berlin", by
+	// which the window of the indicators begins at midnight. `api` reads it for this request alone
+	// and writes it nowhere. Needed: empty, or a name `api` does not know, the request is refused
+	// `invalid_argument`.
+	TimeZone      string `protobuf:"bytes,3,opt,name=time_zone,json=timeZone,proto3" json:"time_zone,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetAbilityProfileRequest) Reset() {
+	*x = GetAbilityProfileRequest{}
+	mi := &file_novatrail_api_v1_progress_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetAbilityProfileRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetAbilityProfileRequest) ProtoMessage() {}
+
+func (x *GetAbilityProfileRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_novatrail_api_v1_progress_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetAbilityProfileRequest.ProtoReflect.Descriptor instead.
+func (*GetAbilityProfileRequest) Descriptor() ([]byte, []int) {
+	return file_novatrail_api_v1_progress_proto_rawDescGZIP(), []int{8}
+}
+
+func (x *GetAbilityProfileRequest) GetProfileId() string {
+	if x != nil {
+		return x.ProfileId
+	}
+	return ""
+}
+
+func (x *GetAbilityProfileRequest) GetAction() Action {
+	if x != nil {
+		return x.Action
+	}
+	return Action_ACTION_UNSPECIFIED
+}
+
+func (x *GetAbilityProfileRequest) GetTimeZone() string {
+	if x != nil {
+		return x.TimeZone
+	}
+	return ""
+}
+
+// The profile of abilities.
+type GetAbilityProfileResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// An ability in a module for each pair of an area and a module of the cognitive map — those of
+	// `GetCognitiveMapResponse.modules` — whose current version gives the area to a skill with a
+	// verdict, practised or not, in the order of the areas' codes and then of the modules' IDs, by
+	// their UTF-16 code units. Empty when the profile has no module to show.
+	Abilities     []*ModuleAbility `protobuf:"bytes,1,rep,name=abilities,proto3" json:"abilities,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetAbilityProfileResponse) Reset() {
+	*x = GetAbilityProfileResponse{}
+	mi := &file_novatrail_api_v1_progress_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetAbilityProfileResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetAbilityProfileResponse) ProtoMessage() {}
+
+func (x *GetAbilityProfileResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_novatrail_api_v1_progress_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetAbilityProfileResponse.ProtoReflect.Descriptor instead.
+func (*GetAbilityProfileResponse) Descriptor() ([]byte, []int) {
+	return file_novatrail_api_v1_progress_proto_rawDescGZIP(), []int{9}
+}
+
+func (x *GetAbilityProfileResponse) GetAbilities() []*ModuleAbility {
+	if x != nil {
+		return x.Abilities
+	}
+	return nil
+}
+
+// An area's ability in one module: what `app` adds up over the modules it shows, weighing the
+// levels by their tasks. Every count reads the module's current version: the area of each skill,
+// `skill_areas`, by its package, and evidence on a skill that version retired goes to the skills
+// that replaced it, as on the cognitive map.
+type ModuleAbility struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The area, by the code of the closed list of the module format.
+	Area string `protobuf:"bytes,1,opt,name=area,proto3" json:"area,omitempty"`
+	// The module's ID.
+	ModuleId string `protobuf:"bytes,2,opt,name=module_id,json=moduleId,proto3" json:"module_id,omitempty"`
+	// The digest of the package of the module's current version, by which `app` names the skills.
+	PackageDigest string `protobuf:"bytes,3,opt,name=package_digest,json=packageDigest,proto3" json:"package_digest,omitempty"`
+	// The tasks the ability rests on: the attempts of the module's tasks, of any version, that
+	// `IndicatorCounts.answered_attempts` would count over the whole life of the profile, where a
+	// skill of the area is primary in an item. Zero while none: then the ability has no level.
+	TaskCount int32 `protobuf:"varint,4,opt,name=task_count,json=taskCount,proto3" json:"task_count,omitempty"`
+	// The ability level, 0–100: the mean of the levels of the area's skills with evidence, each
+	// weighed by its `SkillState.evidence_count`, rounded to the nearest integer, half up. A skill's
+	// level is 100 times its chance of a right answer, with no guessing and no forgetting, by its
+	// estimate of mastery, at the middle task of the band the learner model masters it at now: the
+	// highest band the skill is taught at that is not above the band of the module's level, else
+	// the lowest it is taught at. Absent while no skill of the area has evidence.
+	Level *int32 `protobuf:"varint,5,opt,name=level,proto3,oneof" json:"level,omitempty"`
+	// The low end of the band of uncertainty around `level`, 0–100: the same mean, of each skill's
+	// chance with its estimate less the square root of its uncertainty, as `SkillState.uncertainty`
+	// gives it. Absent beside an absent `level`.
+	LevelLow *int32 `protobuf:"varint,6,opt,name=level_low,json=levelLow,proto3,oneof" json:"level_low,omitempty"`
+	// The high end of the band, 0–100: the same, with the estimate plus the square root of its
+	// uncertainty. Absent beside an absent `level`.
+	LevelHigh *int32 `protobuf:"varint,7,opt,name=level_high,json=levelHigh,proto3,oneof" json:"level_high,omitempty"`
+	// The ability level at the start of the window of the indicators, midnight of its first day by
+	// the time zone of the request, by the state of the skills that the history replays then, as
+	// `level` counts it: absent when no skill of the area had evidence then, or the profile was
+	// created inside the window — a new ability.
+	WindowStartLevel *int32 `protobuf:"varint,8,opt,name=window_start_level,json=windowStartLevel,proto3,oneof" json:"window_start_level,omitempty"`
+	// The tasks at the start of the window, as `task_count` counts them over the attempts begun
+	// before it, by which `app` weighs `window_start_level` over the modules it shows.
+	WindowStartTaskCount int32 `protobuf:"varint,9,opt,name=window_start_task_count,json=windowStartTaskCount,proto3" json:"window_start_task_count,omitempty"`
+	// The area's skills with a verdict in the module that are mastered now.
+	MasteredSkills int32 `protobuf:"varint,10,opt,name=mastered_skills,json=masteredSkills,proto3" json:"mastered_skills,omitempty"`
+	// The area's skills with a verdict in the module, of its current version: "Skills: N of M" adds
+	// `mastered_skills` and this over the modules shown.
+	SkillCount int32 `protobuf:"varint,11,opt,name=skill_count,json=skillCount,proto3" json:"skill_count,omitempty"`
+	// Of `task_count`, those right at the first try, as `IndicatorCounts.first_try_attempts` counts
+	// them: `app` adds them up over the modules shown and divides by the sum of `task_count`.
+	FirstTryTasks int32 `protobuf:"varint,12,opt,name=first_try_tasks,json=firstTryTasks,proto3" json:"first_try_tasks,omitempty"`
+	// Of `task_count`, those that needed a hint, as `IndicatorCounts.hinted_attempts` counts them,
+	// added up and divided the same way.
+	HintedTasks int32 `protobuf:"varint,13,opt,name=hinted_tasks,json=hintedTasks,proto3" json:"hinted_tasks,omitempty"`
+	// The strongest skill, by its full ID: of the area's skills with three tasks or more, the one of
+	// the highest level, then of more tasks, then the first by its ID's UTF-16 code units; never the
+	// skill `hardest_skill` names. Empty when none qualifies.
+	StrongestSkill string `protobuf:"bytes,14,opt,name=strongest_skill,json=strongestSkill,proto3" json:"strongest_skill,omitempty"`
+	// Its level, 0–100, as `level` counts a skill's: by it `app` picks the strongest over the
+	// modules shown. 0 beside an empty `strongest_skill`.
+	StrongestLevel int32 `protobuf:"varint,15,opt,name=strongest_level,json=strongestLevel,proto3" json:"strongest_level,omitempty"`
+	// The hardest skill, by its full ID, by the rule of the portrait's letter over the tasks of
+	// `task_count`: of the area's skills with three tasks or more, more than half of them not right
+	// at the first try, the one with the most such tasks, then the one whose traps were found more
+	// often, then the first by its ID. Empty when none qualifies.
+	HardestSkill string `protobuf:"bytes,16,opt,name=hardest_skill,json=hardestSkill,proto3" json:"hardest_skill,omitempty"`
+	// Of `hardest_skill`, how many of its tasks were not right at the first try: by it `app` picks
+	// the hardest over the modules shown. 0 beside an empty `hardest_skill`.
+	HardestMissed int32 `protobuf:"varint,17,opt,name=hardest_missed,json=hardestMissed,proto3" json:"hardest_missed,omitempty"`
+	// The trap of `hardest_skill` found most often in the closed attempts of `task_count`, then the
+	// first by its full ID: absent when none was found, or the trap catalog of the module's current
+	// version has it no more. The learner sees it, a child too.
+	HardestTrap   *AbilityTrap `protobuf:"bytes,18,opt,name=hardest_trap,json=hardestTrap,proto3" json:"hardest_trap,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ModuleAbility) Reset() {
+	*x = ModuleAbility{}
+	mi := &file_novatrail_api_v1_progress_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ModuleAbility) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ModuleAbility) ProtoMessage() {}
+
+func (x *ModuleAbility) ProtoReflect() protoreflect.Message {
+	mi := &file_novatrail_api_v1_progress_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ModuleAbility.ProtoReflect.Descriptor instead.
+func (*ModuleAbility) Descriptor() ([]byte, []int) {
+	return file_novatrail_api_v1_progress_proto_rawDescGZIP(), []int{10}
+}
+
+func (x *ModuleAbility) GetArea() string {
+	if x != nil {
+		return x.Area
+	}
+	return ""
+}
+
+func (x *ModuleAbility) GetModuleId() string {
+	if x != nil {
+		return x.ModuleId
+	}
+	return ""
+}
+
+func (x *ModuleAbility) GetPackageDigest() string {
+	if x != nil {
+		return x.PackageDigest
+	}
+	return ""
+}
+
+func (x *ModuleAbility) GetTaskCount() int32 {
+	if x != nil {
+		return x.TaskCount
+	}
+	return 0
+}
+
+func (x *ModuleAbility) GetLevel() int32 {
+	if x != nil && x.Level != nil {
+		return *x.Level
+	}
+	return 0
+}
+
+func (x *ModuleAbility) GetLevelLow() int32 {
+	if x != nil && x.LevelLow != nil {
+		return *x.LevelLow
+	}
+	return 0
+}
+
+func (x *ModuleAbility) GetLevelHigh() int32 {
+	if x != nil && x.LevelHigh != nil {
+		return *x.LevelHigh
+	}
+	return 0
+}
+
+func (x *ModuleAbility) GetWindowStartLevel() int32 {
+	if x != nil && x.WindowStartLevel != nil {
+		return *x.WindowStartLevel
+	}
+	return 0
+}
+
+func (x *ModuleAbility) GetWindowStartTaskCount() int32 {
+	if x != nil {
+		return x.WindowStartTaskCount
+	}
+	return 0
+}
+
+func (x *ModuleAbility) GetMasteredSkills() int32 {
+	if x != nil {
+		return x.MasteredSkills
+	}
+	return 0
+}
+
+func (x *ModuleAbility) GetSkillCount() int32 {
+	if x != nil {
+		return x.SkillCount
+	}
+	return 0
+}
+
+func (x *ModuleAbility) GetFirstTryTasks() int32 {
+	if x != nil {
+		return x.FirstTryTasks
+	}
+	return 0
+}
+
+func (x *ModuleAbility) GetHintedTasks() int32 {
+	if x != nil {
+		return x.HintedTasks
+	}
+	return 0
+}
+
+func (x *ModuleAbility) GetStrongestSkill() string {
+	if x != nil {
+		return x.StrongestSkill
+	}
+	return ""
+}
+
+func (x *ModuleAbility) GetStrongestLevel() int32 {
+	if x != nil {
+		return x.StrongestLevel
+	}
+	return 0
+}
+
+func (x *ModuleAbility) GetHardestSkill() string {
+	if x != nil {
+		return x.HardestSkill
+	}
+	return ""
+}
+
+func (x *ModuleAbility) GetHardestMissed() int32 {
+	if x != nil {
+		return x.HardestMissed
+	}
+	return 0
+}
+
+func (x *ModuleAbility) GetHardestTrap() *AbilityTrap {
+	if x != nil {
+		return x.HardestTrap
+	}
+	return nil
+}
+
+// The trap of an ability's hardest skill.
+type AbilityTrap struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The full ID of the trap, "novatrail/olympiad-math/trap/off-by-one".
+	Trap string `protobuf:"bytes,1,opt,name=trap,proto3" json:"trap,omitempty"`
+	// The trap's `description`, what the mistake is, from the trap catalog of the module's current
+	// version, in its explanation language.
+	Description   string `protobuf:"bytes,2,opt,name=description,proto3" json:"description,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AbilityTrap) Reset() {
+	*x = AbilityTrap{}
+	mi := &file_novatrail_api_v1_progress_proto_msgTypes[11]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AbilityTrap) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AbilityTrap) ProtoMessage() {}
+
+func (x *AbilityTrap) ProtoReflect() protoreflect.Message {
+	mi := &file_novatrail_api_v1_progress_proto_msgTypes[11]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AbilityTrap.ProtoReflect.Descriptor instead.
+func (*AbilityTrap) Descriptor() ([]byte, []int) {
+	return file_novatrail_api_v1_progress_proto_rawDescGZIP(), []int{11}
+}
+
+func (x *AbilityTrap) GetTrap() string {
+	if x != nil {
+		return x.Trap
+	}
+	return ""
+}
+
+func (x *AbilityTrap) GetDescription() string {
+	if x != nil {
+		return x.Description
+	}
+	return ""
+}
+
 // A request for the history of the cognitive map.
 type GetMapHistoryRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -930,7 +1331,7 @@ type GetMapHistoryRequest struct {
 
 func (x *GetMapHistoryRequest) Reset() {
 	*x = GetMapHistoryRequest{}
-	mi := &file_novatrail_api_v1_progress_proto_msgTypes[8]
+	mi := &file_novatrail_api_v1_progress_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -942,7 +1343,7 @@ func (x *GetMapHistoryRequest) String() string {
 func (*GetMapHistoryRequest) ProtoMessage() {}
 
 func (x *GetMapHistoryRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_novatrail_api_v1_progress_proto_msgTypes[8]
+	mi := &file_novatrail_api_v1_progress_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -955,7 +1356,7 @@ func (x *GetMapHistoryRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetMapHistoryRequest.ProtoReflect.Descriptor instead.
 func (*GetMapHistoryRequest) Descriptor() ([]byte, []int) {
-	return file_novatrail_api_v1_progress_proto_rawDescGZIP(), []int{8}
+	return file_novatrail_api_v1_progress_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *GetMapHistoryRequest) GetProfileId() string {
@@ -985,8 +1386,8 @@ type GetMapHistoryResponse struct {
 	// The weeks, the oldest first and the current one last: the last twelve, or fewer, from the week
 	// the profile was created in. A profile in its first week has the current week alone.
 	Weeks []*HistoryWeek `protobuf:"bytes,1,rep,name=weeks,proto3" json:"weeks,omitempty"`
-	// Since when each item of the goal for the tutor has stood in the goal, in the order of the goal:
-	// empty with no goal.
+	// Since when the area of the goal for the tutor has stood in the goal, as one item: empty with no
+	// goal.
 	GoalItems     []*GoalItemSince `protobuf:"bytes,2,rep,name=goal_items,json=goalItems,proto3" json:"goal_items,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -994,7 +1395,7 @@ type GetMapHistoryResponse struct {
 
 func (x *GetMapHistoryResponse) Reset() {
 	*x = GetMapHistoryResponse{}
-	mi := &file_novatrail_api_v1_progress_proto_msgTypes[9]
+	mi := &file_novatrail_api_v1_progress_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1006,7 +1407,7 @@ func (x *GetMapHistoryResponse) String() string {
 func (*GetMapHistoryResponse) ProtoMessage() {}
 
 func (x *GetMapHistoryResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_novatrail_api_v1_progress_proto_msgTypes[9]
+	mi := &file_novatrail_api_v1_progress_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1019,7 +1420,7 @@ func (x *GetMapHistoryResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetMapHistoryResponse.ProtoReflect.Descriptor instead.
 func (*GetMapHistoryResponse) Descriptor() ([]byte, []int) {
-	return file_novatrail_api_v1_progress_proto_rawDescGZIP(), []int{9}
+	return file_novatrail_api_v1_progress_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *GetMapHistoryResponse) GetWeeks() []*HistoryWeek {
@@ -1056,7 +1457,7 @@ type HistoryWeek struct {
 
 func (x *HistoryWeek) Reset() {
 	*x = HistoryWeek{}
-	mi := &file_novatrail_api_v1_progress_proto_msgTypes[10]
+	mi := &file_novatrail_api_v1_progress_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1068,7 +1469,7 @@ func (x *HistoryWeek) String() string {
 func (*HistoryWeek) ProtoMessage() {}
 
 func (x *HistoryWeek) ProtoReflect() protoreflect.Message {
-	mi := &file_novatrail_api_v1_progress_proto_msgTypes[10]
+	mi := &file_novatrail_api_v1_progress_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1081,7 +1482,7 @@ func (x *HistoryWeek) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use HistoryWeek.ProtoReflect.Descriptor instead.
 func (*HistoryWeek) Descriptor() ([]byte, []int) {
-	return file_novatrail_api_v1_progress_proto_rawDescGZIP(), []int{10}
+	return file_novatrail_api_v1_progress_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *HistoryWeek) GetBeginsAt() *timestamppb.Timestamp {
@@ -1098,14 +1499,15 @@ func (x *HistoryWeek) GetModules() []*ModuleSkills {
 	return nil
 }
 
-// An item of the goal for the tutor, and since when it has stood in the goal.
+// The area of the goal for the tutor, and since when it has stood in the goal.
 type GoalItemSince struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The item, as `Profile.goal` holds it.
+	// The area, as `Profile.goal` holds it.
 	Item *GoalItem `protobuf:"bytes,1,opt,name=item,proto3" json:"item,omitempty"`
-	// When it was set: the moment of the goal set, a fact of the evidence log, from which the item
-	// has stood in the goal without a break. A goal set that only reorders the items keeps it, and an
-	// item removed and set again takes the moment it was set again.
+	// When it was set: the moment of the goal set, a fact of the evidence log, from which the area
+	// has stood in the goal without a break. The same area set again, a new month, keeps it, since
+	// no fact is appended; an area removed, ended or replaced and set again takes the moment it was
+	// set again.
 	SetAt         *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=set_at,json=setAt,proto3" json:"set_at,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -1113,7 +1515,7 @@ type GoalItemSince struct {
 
 func (x *GoalItemSince) Reset() {
 	*x = GoalItemSince{}
-	mi := &file_novatrail_api_v1_progress_proto_msgTypes[11]
+	mi := &file_novatrail_api_v1_progress_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1125,7 +1527,7 @@ func (x *GoalItemSince) String() string {
 func (*GoalItemSince) ProtoMessage() {}
 
 func (x *GoalItemSince) ProtoReflect() protoreflect.Message {
-	mi := &file_novatrail_api_v1_progress_proto_msgTypes[11]
+	mi := &file_novatrail_api_v1_progress_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1138,7 +1540,7 @@ func (x *GoalItemSince) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GoalItemSince.ProtoReflect.Descriptor instead.
 func (*GoalItemSince) Descriptor() ([]byte, []int) {
-	return file_novatrail_api_v1_progress_proto_rawDescGZIP(), []int{11}
+	return file_novatrail_api_v1_progress_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *GoalItemSince) GetItem() *GoalItem {
@@ -1174,7 +1576,7 @@ type GetIndicatorsRequest struct {
 
 func (x *GetIndicatorsRequest) Reset() {
 	*x = GetIndicatorsRequest{}
-	mi := &file_novatrail_api_v1_progress_proto_msgTypes[12]
+	mi := &file_novatrail_api_v1_progress_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1186,7 +1588,7 @@ func (x *GetIndicatorsRequest) String() string {
 func (*GetIndicatorsRequest) ProtoMessage() {}
 
 func (x *GetIndicatorsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_novatrail_api_v1_progress_proto_msgTypes[12]
+	mi := &file_novatrail_api_v1_progress_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1199,7 +1601,7 @@ func (x *GetIndicatorsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetIndicatorsRequest.ProtoReflect.Descriptor instead.
 func (*GetIndicatorsRequest) Descriptor() ([]byte, []int) {
-	return file_novatrail_api_v1_progress_proto_rawDescGZIP(), []int{12}
+	return file_novatrail_api_v1_progress_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *GetIndicatorsRequest) GetProfileId() string {
@@ -1248,7 +1650,7 @@ type GetIndicatorsResponse struct {
 
 func (x *GetIndicatorsResponse) Reset() {
 	*x = GetIndicatorsResponse{}
-	mi := &file_novatrail_api_v1_progress_proto_msgTypes[13]
+	mi := &file_novatrail_api_v1_progress_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1260,7 +1662,7 @@ func (x *GetIndicatorsResponse) String() string {
 func (*GetIndicatorsResponse) ProtoMessage() {}
 
 func (x *GetIndicatorsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_novatrail_api_v1_progress_proto_msgTypes[13]
+	mi := &file_novatrail_api_v1_progress_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1273,7 +1675,7 @@ func (x *GetIndicatorsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetIndicatorsResponse.ProtoReflect.Descriptor instead.
 func (*GetIndicatorsResponse) Descriptor() ([]byte, []int) {
-	return file_novatrail_api_v1_progress_proto_rawDescGZIP(), []int{13}
+	return file_novatrail_api_v1_progress_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *GetIndicatorsResponse) GetWindowDays() int32 {
@@ -1334,7 +1736,7 @@ type GetPortraitLetterRequest struct {
 
 func (x *GetPortraitLetterRequest) Reset() {
 	*x = GetPortraitLetterRequest{}
-	mi := &file_novatrail_api_v1_progress_proto_msgTypes[14]
+	mi := &file_novatrail_api_v1_progress_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1346,7 +1748,7 @@ func (x *GetPortraitLetterRequest) String() string {
 func (*GetPortraitLetterRequest) ProtoMessage() {}
 
 func (x *GetPortraitLetterRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_novatrail_api_v1_progress_proto_msgTypes[14]
+	mi := &file_novatrail_api_v1_progress_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1359,7 +1761,7 @@ func (x *GetPortraitLetterRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetPortraitLetterRequest.ProtoReflect.Descriptor instead.
 func (*GetPortraitLetterRequest) Descriptor() ([]byte, []int) {
-	return file_novatrail_api_v1_progress_proto_rawDescGZIP(), []int{14}
+	return file_novatrail_api_v1_progress_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *GetPortraitLetterRequest) GetProfileId() string {
@@ -1420,7 +1822,7 @@ type GetPortraitLetterResponse struct {
 
 func (x *GetPortraitLetterResponse) Reset() {
 	*x = GetPortraitLetterResponse{}
-	mi := &file_novatrail_api_v1_progress_proto_msgTypes[15]
+	mi := &file_novatrail_api_v1_progress_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1432,7 +1834,7 @@ func (x *GetPortraitLetterResponse) String() string {
 func (*GetPortraitLetterResponse) ProtoMessage() {}
 
 func (x *GetPortraitLetterResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_novatrail_api_v1_progress_proto_msgTypes[15]
+	mi := &file_novatrail_api_v1_progress_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1445,7 +1847,7 @@ func (x *GetPortraitLetterResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetPortraitLetterResponse.ProtoReflect.Descriptor instead.
 func (*GetPortraitLetterResponse) Descriptor() ([]byte, []int) {
-	return file_novatrail_api_v1_progress_proto_rawDescGZIP(), []int{15}
+	return file_novatrail_api_v1_progress_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *GetPortraitLetterResponse) GetLetter() *PortraitLetter {
@@ -1504,7 +1906,7 @@ type WritePortraitLetterRequest struct {
 
 func (x *WritePortraitLetterRequest) Reset() {
 	*x = WritePortraitLetterRequest{}
-	mi := &file_novatrail_api_v1_progress_proto_msgTypes[16]
+	mi := &file_novatrail_api_v1_progress_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1516,7 +1918,7 @@ func (x *WritePortraitLetterRequest) String() string {
 func (*WritePortraitLetterRequest) ProtoMessage() {}
 
 func (x *WritePortraitLetterRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_novatrail_api_v1_progress_proto_msgTypes[16]
+	mi := &file_novatrail_api_v1_progress_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1529,7 +1931,7 @@ func (x *WritePortraitLetterRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WritePortraitLetterRequest.ProtoReflect.Descriptor instead.
 func (*WritePortraitLetterRequest) Descriptor() ([]byte, []int) {
-	return file_novatrail_api_v1_progress_proto_rawDescGZIP(), []int{16}
+	return file_novatrail_api_v1_progress_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *WritePortraitLetterRequest) GetProfileId() string {
@@ -1608,7 +2010,7 @@ type WritePortraitLetterResponse struct {
 
 func (x *WritePortraitLetterResponse) Reset() {
 	*x = WritePortraitLetterResponse{}
-	mi := &file_novatrail_api_v1_progress_proto_msgTypes[17]
+	mi := &file_novatrail_api_v1_progress_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1620,7 +2022,7 @@ func (x *WritePortraitLetterResponse) String() string {
 func (*WritePortraitLetterResponse) ProtoMessage() {}
 
 func (x *WritePortraitLetterResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_novatrail_api_v1_progress_proto_msgTypes[17]
+	mi := &file_novatrail_api_v1_progress_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1633,7 +2035,7 @@ func (x *WritePortraitLetterResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WritePortraitLetterResponse.ProtoReflect.Descriptor instead.
 func (*WritePortraitLetterResponse) Descriptor() ([]byte, []int) {
-	return file_novatrail_api_v1_progress_proto_rawDescGZIP(), []int{17}
+	return file_novatrail_api_v1_progress_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *WritePortraitLetterResponse) GetLetter() *PortraitLetter {
@@ -1669,8 +2071,8 @@ type PortraitLetter struct {
 	// profile, as the module's current version held it when the letter was written: a model asked
 	// for books invents some.
 	Books []*LetterBook `protobuf:"bytes,2,rep,name=books,proto3" json:"books,omitempty"`
-	// The full ID of the skill where it is hard, which the second paragraph names, and "Add to goal"
-	// takes: empty when the letter names none.
+	// The full ID of the skill where it is hard, which the second paragraph names: empty when the
+	// letter names none.
 	HardSkill string `protobuf:"bytes,3,opt,name=hard_skill,json=hardSkill,proto3" json:"hard_skill,omitempty"`
 	// When it was written.
 	WrittenAt *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=written_at,json=writtenAt,proto3" json:"written_at,omitempty"`
@@ -1688,7 +2090,7 @@ type PortraitLetter struct {
 
 func (x *PortraitLetter) Reset() {
 	*x = PortraitLetter{}
-	mi := &file_novatrail_api_v1_progress_proto_msgTypes[18]
+	mi := &file_novatrail_api_v1_progress_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1700,7 +2102,7 @@ func (x *PortraitLetter) String() string {
 func (*PortraitLetter) ProtoMessage() {}
 
 func (x *PortraitLetter) ProtoReflect() protoreflect.Message {
-	mi := &file_novatrail_api_v1_progress_proto_msgTypes[18]
+	mi := &file_novatrail_api_v1_progress_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1713,7 +2115,7 @@ func (x *PortraitLetter) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PortraitLetter.ProtoReflect.Descriptor instead.
 func (*PortraitLetter) Descriptor() ([]byte, []int) {
-	return file_novatrail_api_v1_progress_proto_rawDescGZIP(), []int{18}
+	return file_novatrail_api_v1_progress_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *PortraitLetter) GetParagraphs() []*LetterParagraph {
@@ -1777,7 +2179,7 @@ type LetterParagraph struct {
 
 func (x *LetterParagraph) Reset() {
 	*x = LetterParagraph{}
-	mi := &file_novatrail_api_v1_progress_proto_msgTypes[19]
+	mi := &file_novatrail_api_v1_progress_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1789,7 +2191,7 @@ func (x *LetterParagraph) String() string {
 func (*LetterParagraph) ProtoMessage() {}
 
 func (x *LetterParagraph) ProtoReflect() protoreflect.Message {
-	mi := &file_novatrail_api_v1_progress_proto_msgTypes[19]
+	mi := &file_novatrail_api_v1_progress_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1802,7 +2204,7 @@ func (x *LetterParagraph) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LetterParagraph.ProtoReflect.Descriptor instead.
 func (*LetterParagraph) Descriptor() ([]byte, []int) {
-	return file_novatrail_api_v1_progress_proto_rawDescGZIP(), []int{19}
+	return file_novatrail_api_v1_progress_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *LetterParagraph) GetPieces() []*LetterPiece {
@@ -1833,7 +2235,7 @@ type LetterPiece struct {
 
 func (x *LetterPiece) Reset() {
 	*x = LetterPiece{}
-	mi := &file_novatrail_api_v1_progress_proto_msgTypes[20]
+	mi := &file_novatrail_api_v1_progress_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1845,7 +2247,7 @@ func (x *LetterPiece) String() string {
 func (*LetterPiece) ProtoMessage() {}
 
 func (x *LetterPiece) ProtoReflect() protoreflect.Message {
-	mi := &file_novatrail_api_v1_progress_proto_msgTypes[20]
+	mi := &file_novatrail_api_v1_progress_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1858,7 +2260,7 @@ func (x *LetterPiece) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LetterPiece.ProtoReflect.Descriptor instead.
 func (*LetterPiece) Descriptor() ([]byte, []int) {
-	return file_novatrail_api_v1_progress_proto_rawDescGZIP(), []int{20}
+	return file_novatrail_api_v1_progress_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *LetterPiece) GetText() string {
@@ -1931,7 +2333,7 @@ type LetterBook struct {
 
 func (x *LetterBook) Reset() {
 	*x = LetterBook{}
-	mi := &file_novatrail_api_v1_progress_proto_msgTypes[21]
+	mi := &file_novatrail_api_v1_progress_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1943,7 +2345,7 @@ func (x *LetterBook) String() string {
 func (*LetterBook) ProtoMessage() {}
 
 func (x *LetterBook) ProtoReflect() protoreflect.Message {
-	mi := &file_novatrail_api_v1_progress_proto_msgTypes[21]
+	mi := &file_novatrail_api_v1_progress_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1956,7 +2358,7 @@ func (x *LetterBook) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LetterBook.ProtoReflect.Descriptor instead.
 func (*LetterBook) Descriptor() ([]byte, []int) {
-	return file_novatrail_api_v1_progress_proto_rawDescGZIP(), []int{21}
+	return file_novatrail_api_v1_progress_proto_rawDescGZIP(), []int{25}
 }
 
 func (x *LetterBook) GetModuleId() string {
@@ -2025,7 +2427,7 @@ type IndicatorCounts struct {
 
 func (x *IndicatorCounts) Reset() {
 	*x = IndicatorCounts{}
-	mi := &file_novatrail_api_v1_progress_proto_msgTypes[22]
+	mi := &file_novatrail_api_v1_progress_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2037,7 +2439,7 @@ func (x *IndicatorCounts) String() string {
 func (*IndicatorCounts) ProtoMessage() {}
 
 func (x *IndicatorCounts) ProtoReflect() protoreflect.Message {
-	mi := &file_novatrail_api_v1_progress_proto_msgTypes[22]
+	mi := &file_novatrail_api_v1_progress_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2050,7 +2452,7 @@ func (x *IndicatorCounts) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use IndicatorCounts.ProtoReflect.Descriptor instead.
 func (*IndicatorCounts) Descriptor() ([]byte, []int) {
-	return file_novatrail_api_v1_progress_proto_rawDescGZIP(), []int{22}
+	return file_novatrail_api_v1_progress_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *IndicatorCounts) GetMastered() int32 {
@@ -2115,7 +2517,7 @@ type GetProgressRequest struct {
 
 func (x *GetProgressRequest) Reset() {
 	*x = GetProgressRequest{}
-	mi := &file_novatrail_api_v1_progress_proto_msgTypes[23]
+	mi := &file_novatrail_api_v1_progress_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2127,7 +2529,7 @@ func (x *GetProgressRequest) String() string {
 func (*GetProgressRequest) ProtoMessage() {}
 
 func (x *GetProgressRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_novatrail_api_v1_progress_proto_msgTypes[23]
+	mi := &file_novatrail_api_v1_progress_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2140,7 +2542,7 @@ func (x *GetProgressRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetProgressRequest.ProtoReflect.Descriptor instead.
 func (*GetProgressRequest) Descriptor() ([]byte, []int) {
-	return file_novatrail_api_v1_progress_proto_rawDescGZIP(), []int{23}
+	return file_novatrail_api_v1_progress_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *GetProgressRequest) GetProfileId() string {
@@ -2177,7 +2579,7 @@ type GetProgressResponse struct {
 
 func (x *GetProgressResponse) Reset() {
 	*x = GetProgressResponse{}
-	mi := &file_novatrail_api_v1_progress_proto_msgTypes[24]
+	mi := &file_novatrail_api_v1_progress_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2189,7 +2591,7 @@ func (x *GetProgressResponse) String() string {
 func (*GetProgressResponse) ProtoMessage() {}
 
 func (x *GetProgressResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_novatrail_api_v1_progress_proto_msgTypes[24]
+	mi := &file_novatrail_api_v1_progress_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2202,7 +2604,7 @@ func (x *GetProgressResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetProgressResponse.ProtoReflect.Descriptor instead.
 func (*GetProgressResponse) Descriptor() ([]byte, []int) {
-	return file_novatrail_api_v1_progress_proto_rawDescGZIP(), []int{24}
+	return file_novatrail_api_v1_progress_proto_rawDescGZIP(), []int{28}
 }
 
 func (x *GetProgressResponse) GetAttempts() []*AttemptRecord {
@@ -2249,7 +2651,7 @@ type LevelSetting struct {
 
 func (x *LevelSetting) Reset() {
 	*x = LevelSetting{}
-	mi := &file_novatrail_api_v1_progress_proto_msgTypes[25]
+	mi := &file_novatrail_api_v1_progress_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2261,7 +2663,7 @@ func (x *LevelSetting) String() string {
 func (*LevelSetting) ProtoMessage() {}
 
 func (x *LevelSetting) ProtoReflect() protoreflect.Message {
-	mi := &file_novatrail_api_v1_progress_proto_msgTypes[25]
+	mi := &file_novatrail_api_v1_progress_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2274,7 +2676,7 @@ func (x *LevelSetting) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LevelSetting.ProtoReflect.Descriptor instead.
 func (*LevelSetting) Descriptor() ([]byte, []int) {
-	return file_novatrail_api_v1_progress_proto_rawDescGZIP(), []int{25}
+	return file_novatrail_api_v1_progress_proto_rawDescGZIP(), []int{29}
 }
 
 func (x *LevelSetting) GetModuleId() string {
@@ -2318,7 +2720,7 @@ type SetModuleLevelRequest struct {
 
 func (x *SetModuleLevelRequest) Reset() {
 	*x = SetModuleLevelRequest{}
-	mi := &file_novatrail_api_v1_progress_proto_msgTypes[26]
+	mi := &file_novatrail_api_v1_progress_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2330,7 +2732,7 @@ func (x *SetModuleLevelRequest) String() string {
 func (*SetModuleLevelRequest) ProtoMessage() {}
 
 func (x *SetModuleLevelRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_novatrail_api_v1_progress_proto_msgTypes[26]
+	mi := &file_novatrail_api_v1_progress_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2343,7 +2745,7 @@ func (x *SetModuleLevelRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetModuleLevelRequest.ProtoReflect.Descriptor instead.
 func (*SetModuleLevelRequest) Descriptor() ([]byte, []int) {
-	return file_novatrail_api_v1_progress_proto_rawDescGZIP(), []int{26}
+	return file_novatrail_api_v1_progress_proto_rawDescGZIP(), []int{30}
 }
 
 func (x *SetModuleLevelRequest) GetProfileId() string {
@@ -2381,7 +2783,7 @@ type SetModuleLevelResponse struct {
 
 func (x *SetModuleLevelResponse) Reset() {
 	*x = SetModuleLevelResponse{}
-	mi := &file_novatrail_api_v1_progress_proto_msgTypes[27]
+	mi := &file_novatrail_api_v1_progress_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2393,7 +2795,7 @@ func (x *SetModuleLevelResponse) String() string {
 func (*SetModuleLevelResponse) ProtoMessage() {}
 
 func (x *SetModuleLevelResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_novatrail_api_v1_progress_proto_msgTypes[27]
+	mi := &file_novatrail_api_v1_progress_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2406,7 +2808,7 @@ func (x *SetModuleLevelResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetModuleLevelResponse.ProtoReflect.Descriptor instead.
 func (*SetModuleLevelResponse) Descriptor() ([]byte, []int) {
-	return file_novatrail_api_v1_progress_proto_rawDescGZIP(), []int{27}
+	return file_novatrail_api_v1_progress_proto_rawDescGZIP(), []int{31}
 }
 
 func (x *SetModuleLevelResponse) GetLevelBand() string {
@@ -2470,7 +2872,7 @@ type AttemptRecord struct {
 
 func (x *AttemptRecord) Reset() {
 	*x = AttemptRecord{}
-	mi := &file_novatrail_api_v1_progress_proto_msgTypes[28]
+	mi := &file_novatrail_api_v1_progress_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2482,7 +2884,7 @@ func (x *AttemptRecord) String() string {
 func (*AttemptRecord) ProtoMessage() {}
 
 func (x *AttemptRecord) ProtoReflect() protoreflect.Message {
-	mi := &file_novatrail_api_v1_progress_proto_msgTypes[28]
+	mi := &file_novatrail_api_v1_progress_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2495,7 +2897,7 @@ func (x *AttemptRecord) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AttemptRecord.ProtoReflect.Descriptor instead.
 func (*AttemptRecord) Descriptor() ([]byte, []int) {
-	return file_novatrail_api_v1_progress_proto_rawDescGZIP(), []int{28}
+	return file_novatrail_api_v1_progress_proto_rawDescGZIP(), []int{32}
 }
 
 func (x *AttemptRecord) GetTask() string {
@@ -2598,7 +3000,7 @@ type EssayRecord struct {
 
 func (x *EssayRecord) Reset() {
 	*x = EssayRecord{}
-	mi := &file_novatrail_api_v1_progress_proto_msgTypes[29]
+	mi := &file_novatrail_api_v1_progress_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2610,7 +3012,7 @@ func (x *EssayRecord) String() string {
 func (*EssayRecord) ProtoMessage() {}
 
 func (x *EssayRecord) ProtoReflect() protoreflect.Message {
-	mi := &file_novatrail_api_v1_progress_proto_msgTypes[29]
+	mi := &file_novatrail_api_v1_progress_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2623,7 +3025,7 @@ func (x *EssayRecord) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EssayRecord.ProtoReflect.Descriptor instead.
 func (*EssayRecord) Descriptor() ([]byte, []int) {
-	return file_novatrail_api_v1_progress_proto_rawDescGZIP(), []int{29}
+	return file_novatrail_api_v1_progress_proto_rawDescGZIP(), []int{33}
 }
 
 func (x *EssayRecord) GetSubmittedAt() *timestamppb.Timestamp {
@@ -2669,7 +3071,7 @@ type RepeatingTrap struct {
 
 func (x *RepeatingTrap) Reset() {
 	*x = RepeatingTrap{}
-	mi := &file_novatrail_api_v1_progress_proto_msgTypes[30]
+	mi := &file_novatrail_api_v1_progress_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2681,7 +3083,7 @@ func (x *RepeatingTrap) String() string {
 func (*RepeatingTrap) ProtoMessage() {}
 
 func (x *RepeatingTrap) ProtoReflect() protoreflect.Message {
-	mi := &file_novatrail_api_v1_progress_proto_msgTypes[30]
+	mi := &file_novatrail_api_v1_progress_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2694,7 +3096,7 @@ func (x *RepeatingTrap) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RepeatingTrap.ProtoReflect.Descriptor instead.
 func (*RepeatingTrap) Descriptor() ([]byte, []int) {
-	return file_novatrail_api_v1_progress_proto_rawDescGZIP(), []int{30}
+	return file_novatrail_api_v1_progress_proto_rawDescGZIP(), []int{34}
 }
 
 func (x *RepeatingTrap) GetTrap() string {
@@ -2791,7 +3193,45 @@ const file_novatrail_api_v1_progress_proto_rawDesc = "" +
 	"\fModuleSkills\x12\x1b\n" +
 	"\tmodule_id\x18\x01 \x01(\tR\bmoduleId\x12%\n" +
 	"\x0epackage_digest\x18\x02 \x01(\tR\rpackageDigest\x124\n" +
-	"\x06skills\x18\x03 \x03(\v2\x1c.novatrail.api.v1.SkillStateR\x06skills\"\x84\x01\n" +
+	"\x06skills\x18\x03 \x03(\v2\x1c.novatrail.api.v1.SkillStateR\x06skills\"\x88\x01\n" +
+	"\x18GetAbilityProfileRequest\x12\x1d\n" +
+	"\n" +
+	"profile_id\x18\x01 \x01(\tR\tprofileId\x120\n" +
+	"\x06action\x18\x02 \x01(\x0e2\x18.novatrail.api.v1.ActionR\x06action\x12\x1b\n" +
+	"\ttime_zone\x18\x03 \x01(\tR\btimeZone\"Z\n" +
+	"\x19GetAbilityProfileResponse\x12=\n" +
+	"\tabilities\x18\x01 \x03(\v2\x1f.novatrail.api.v1.ModuleAbilityR\tabilities\"\x84\x06\n" +
+	"\rModuleAbility\x12\x12\n" +
+	"\x04area\x18\x01 \x01(\tR\x04area\x12\x1b\n" +
+	"\tmodule_id\x18\x02 \x01(\tR\bmoduleId\x12%\n" +
+	"\x0epackage_digest\x18\x03 \x01(\tR\rpackageDigest\x12\x1d\n" +
+	"\n" +
+	"task_count\x18\x04 \x01(\x05R\ttaskCount\x12\x19\n" +
+	"\x05level\x18\x05 \x01(\x05H\x00R\x05level\x88\x01\x01\x12 \n" +
+	"\tlevel_low\x18\x06 \x01(\x05H\x01R\blevelLow\x88\x01\x01\x12\"\n" +
+	"\n" +
+	"level_high\x18\a \x01(\x05H\x02R\tlevelHigh\x88\x01\x01\x121\n" +
+	"\x12window_start_level\x18\b \x01(\x05H\x03R\x10windowStartLevel\x88\x01\x01\x125\n" +
+	"\x17window_start_task_count\x18\t \x01(\x05R\x14windowStartTaskCount\x12'\n" +
+	"\x0fmastered_skills\x18\n" +
+	" \x01(\x05R\x0emasteredSkills\x12\x1f\n" +
+	"\vskill_count\x18\v \x01(\x05R\n" +
+	"skillCount\x12&\n" +
+	"\x0ffirst_try_tasks\x18\f \x01(\x05R\rfirstTryTasks\x12!\n" +
+	"\fhinted_tasks\x18\r \x01(\x05R\vhintedTasks\x12'\n" +
+	"\x0fstrongest_skill\x18\x0e \x01(\tR\x0estrongestSkill\x12'\n" +
+	"\x0fstrongest_level\x18\x0f \x01(\x05R\x0estrongestLevel\x12#\n" +
+	"\rhardest_skill\x18\x10 \x01(\tR\fhardestSkill\x12%\n" +
+	"\x0ehardest_missed\x18\x11 \x01(\x05R\rhardestMissed\x12@\n" +
+	"\fhardest_trap\x18\x12 \x01(\v2\x1d.novatrail.api.v1.AbilityTrapR\vhardestTrapB\b\n" +
+	"\x06_levelB\f\n" +
+	"\n" +
+	"_level_lowB\r\n" +
+	"\v_level_highB\x15\n" +
+	"\x13_window_start_level\"C\n" +
+	"\vAbilityTrap\x12\x12\n" +
+	"\x04trap\x18\x01 \x01(\tR\x04trap\x12 \n" +
+	"\vdescription\x18\x02 \x01(\tR\vdescription\"\x84\x01\n" +
 	"\x14GetMapHistoryRequest\x12\x1d\n" +
 	"\n" +
 	"profile_id\x18\x01 \x01(\tR\tprofileId\x120\n" +
@@ -2949,10 +3389,11 @@ const file_novatrail_api_v1_progress_proto_rawDesc = "" +
 	"\x1aCRITERION_MARK_UNSPECIFIED\x10\x00\x12\x16\n" +
 	"\x12CRITERION_MARK_MET\x10\x01\x12\x1a\n" +
 	"\x16CRITERION_MARK_NOT_MET\x10\x02\x12\x1f\n" +
-	"\x1bCRITERION_MARK_NOT_ASSESSED\x10\x032\xbc\x06\n" +
+	"\x1bCRITERION_MARK_NOT_ASSESSED\x10\x032\xaa\a\n" +
 	"\x0fProgressService\x12Z\n" +
 	"\vGetSkillMap\x12$.novatrail.api.v1.GetSkillMapRequest\x1a%.novatrail.api.v1.GetSkillMapResponse\x12f\n" +
-	"\x0fGetCognitiveMap\x12(.novatrail.api.v1.GetCognitiveMapRequest\x1a).novatrail.api.v1.GetCognitiveMapResponse\x12`\n" +
+	"\x0fGetCognitiveMap\x12(.novatrail.api.v1.GetCognitiveMapRequest\x1a).novatrail.api.v1.GetCognitiveMapResponse\x12l\n" +
+	"\x11GetAbilityProfile\x12*.novatrail.api.v1.GetAbilityProfileRequest\x1a+.novatrail.api.v1.GetAbilityProfileResponse\x12`\n" +
 	"\rGetMapHistory\x12&.novatrail.api.v1.GetMapHistoryRequest\x1a'.novatrail.api.v1.GetMapHistoryResponse\x12`\n" +
 	"\rGetIndicators\x12&.novatrail.api.v1.GetIndicatorsRequest\x1a'.novatrail.api.v1.GetIndicatorsResponse\x12l\n" +
 	"\x11GetPortraitLetter\x12*.novatrail.api.v1.GetPortraitLetterRequest\x1a+.novatrail.api.v1.GetPortraitLetterResponse\x12r\n" +
@@ -2974,7 +3415,7 @@ func file_novatrail_api_v1_progress_proto_rawDescGZIP() []byte {
 }
 
 var file_novatrail_api_v1_progress_proto_enumTypes = make([]protoimpl.EnumInfo, 4)
-var file_novatrail_api_v1_progress_proto_msgTypes = make([]protoimpl.MessageInfo, 31)
+var file_novatrail_api_v1_progress_proto_msgTypes = make([]protoimpl.MessageInfo, 35)
 var file_novatrail_api_v1_progress_proto_goTypes = []any{
 	(AnchorSkillHolding)(0),             // 0: novatrail.api.v1.AnchorSkillHolding
 	(AnchorSkillReason)(0),              // 1: novatrail.api.v1.AnchorSkillReason
@@ -2988,113 +3429,122 @@ var file_novatrail_api_v1_progress_proto_goTypes = []any{
 	(*GetCognitiveMapResponse)(nil),     // 9: novatrail.api.v1.GetCognitiveMapResponse
 	(*WindowStart)(nil),                 // 10: novatrail.api.v1.WindowStart
 	(*ModuleSkills)(nil),                // 11: novatrail.api.v1.ModuleSkills
-	(*GetMapHistoryRequest)(nil),        // 12: novatrail.api.v1.GetMapHistoryRequest
-	(*GetMapHistoryResponse)(nil),       // 13: novatrail.api.v1.GetMapHistoryResponse
-	(*HistoryWeek)(nil),                 // 14: novatrail.api.v1.HistoryWeek
-	(*GoalItemSince)(nil),               // 15: novatrail.api.v1.GoalItemSince
-	(*GetIndicatorsRequest)(nil),        // 16: novatrail.api.v1.GetIndicatorsRequest
-	(*GetIndicatorsResponse)(nil),       // 17: novatrail.api.v1.GetIndicatorsResponse
-	(*GetPortraitLetterRequest)(nil),    // 18: novatrail.api.v1.GetPortraitLetterRequest
-	(*GetPortraitLetterResponse)(nil),   // 19: novatrail.api.v1.GetPortraitLetterResponse
-	(*WritePortraitLetterRequest)(nil),  // 20: novatrail.api.v1.WritePortraitLetterRequest
-	(*WritePortraitLetterResponse)(nil), // 21: novatrail.api.v1.WritePortraitLetterResponse
-	(*PortraitLetter)(nil),              // 22: novatrail.api.v1.PortraitLetter
-	(*LetterParagraph)(nil),             // 23: novatrail.api.v1.LetterParagraph
-	(*LetterPiece)(nil),                 // 24: novatrail.api.v1.LetterPiece
-	(*LetterBook)(nil),                  // 25: novatrail.api.v1.LetterBook
-	(*IndicatorCounts)(nil),             // 26: novatrail.api.v1.IndicatorCounts
-	(*GetProgressRequest)(nil),          // 27: novatrail.api.v1.GetProgressRequest
-	(*GetProgressResponse)(nil),         // 28: novatrail.api.v1.GetProgressResponse
-	(*LevelSetting)(nil),                // 29: novatrail.api.v1.LevelSetting
-	(*SetModuleLevelRequest)(nil),       // 30: novatrail.api.v1.SetModuleLevelRequest
-	(*SetModuleLevelResponse)(nil),      // 31: novatrail.api.v1.SetModuleLevelResponse
-	(*AttemptRecord)(nil),               // 32: novatrail.api.v1.AttemptRecord
-	(*EssayRecord)(nil),                 // 33: novatrail.api.v1.EssayRecord
-	(*RepeatingTrap)(nil),               // 34: novatrail.api.v1.RepeatingTrap
-	(Action)(0),                         // 35: novatrail.api.v1.Action
-	(*timestamppb.Timestamp)(nil),       // 36: google.protobuf.Timestamp
-	(*GoalItem)(nil),                    // 37: novatrail.api.v1.GoalItem
-	(Cause)(0),                          // 38: novatrail.api.v1.Cause
-	(*OwnKey)(nil),                      // 39: novatrail.api.v1.OwnKey
-	(*Outcome)(nil),                     // 40: novatrail.api.v1.Outcome
-	(CloseReason)(0),                    // 41: novatrail.api.v1.CloseReason
-	(ReasonCode)(0),                     // 42: novatrail.api.v1.ReasonCode
-	(SubmissionEnd)(0),                  // 43: novatrail.api.v1.SubmissionEnd
+	(*GetAbilityProfileRequest)(nil),    // 12: novatrail.api.v1.GetAbilityProfileRequest
+	(*GetAbilityProfileResponse)(nil),   // 13: novatrail.api.v1.GetAbilityProfileResponse
+	(*ModuleAbility)(nil),               // 14: novatrail.api.v1.ModuleAbility
+	(*AbilityTrap)(nil),                 // 15: novatrail.api.v1.AbilityTrap
+	(*GetMapHistoryRequest)(nil),        // 16: novatrail.api.v1.GetMapHistoryRequest
+	(*GetMapHistoryResponse)(nil),       // 17: novatrail.api.v1.GetMapHistoryResponse
+	(*HistoryWeek)(nil),                 // 18: novatrail.api.v1.HistoryWeek
+	(*GoalItemSince)(nil),               // 19: novatrail.api.v1.GoalItemSince
+	(*GetIndicatorsRequest)(nil),        // 20: novatrail.api.v1.GetIndicatorsRequest
+	(*GetIndicatorsResponse)(nil),       // 21: novatrail.api.v1.GetIndicatorsResponse
+	(*GetPortraitLetterRequest)(nil),    // 22: novatrail.api.v1.GetPortraitLetterRequest
+	(*GetPortraitLetterResponse)(nil),   // 23: novatrail.api.v1.GetPortraitLetterResponse
+	(*WritePortraitLetterRequest)(nil),  // 24: novatrail.api.v1.WritePortraitLetterRequest
+	(*WritePortraitLetterResponse)(nil), // 25: novatrail.api.v1.WritePortraitLetterResponse
+	(*PortraitLetter)(nil),              // 26: novatrail.api.v1.PortraitLetter
+	(*LetterParagraph)(nil),             // 27: novatrail.api.v1.LetterParagraph
+	(*LetterPiece)(nil),                 // 28: novatrail.api.v1.LetterPiece
+	(*LetterBook)(nil),                  // 29: novatrail.api.v1.LetterBook
+	(*IndicatorCounts)(nil),             // 30: novatrail.api.v1.IndicatorCounts
+	(*GetProgressRequest)(nil),          // 31: novatrail.api.v1.GetProgressRequest
+	(*GetProgressResponse)(nil),         // 32: novatrail.api.v1.GetProgressResponse
+	(*LevelSetting)(nil),                // 33: novatrail.api.v1.LevelSetting
+	(*SetModuleLevelRequest)(nil),       // 34: novatrail.api.v1.SetModuleLevelRequest
+	(*SetModuleLevelResponse)(nil),      // 35: novatrail.api.v1.SetModuleLevelResponse
+	(*AttemptRecord)(nil),               // 36: novatrail.api.v1.AttemptRecord
+	(*EssayRecord)(nil),                 // 37: novatrail.api.v1.EssayRecord
+	(*RepeatingTrap)(nil),               // 38: novatrail.api.v1.RepeatingTrap
+	(Action)(0),                         // 39: novatrail.api.v1.Action
+	(*timestamppb.Timestamp)(nil),       // 40: google.protobuf.Timestamp
+	(*GoalItem)(nil),                    // 41: novatrail.api.v1.GoalItem
+	(Cause)(0),                          // 42: novatrail.api.v1.Cause
+	(*OwnKey)(nil),                      // 43: novatrail.api.v1.OwnKey
+	(*Outcome)(nil),                     // 44: novatrail.api.v1.Outcome
+	(CloseReason)(0),                    // 45: novatrail.api.v1.CloseReason
+	(ReasonCode)(0),                     // 46: novatrail.api.v1.ReasonCode
+	(SubmissionEnd)(0),                  // 47: novatrail.api.v1.SubmissionEnd
 }
 var file_novatrail_api_v1_progress_proto_depIdxs = []int32{
-	35, // 0: novatrail.api.v1.GetSkillMapRequest.action:type_name -> novatrail.api.v1.Action
+	39, // 0: novatrail.api.v1.GetSkillMapRequest.action:type_name -> novatrail.api.v1.Action
 	6,  // 1: novatrail.api.v1.GetSkillMapResponse.skills:type_name -> novatrail.api.v1.SkillState
 	7,  // 2: novatrail.api.v1.GetSkillMapResponse.anchor_skills:type_name -> novatrail.api.v1.AnchorSkillState
-	36, // 3: novatrail.api.v1.GetSkillMapResponse.level_set_at:type_name -> google.protobuf.Timestamp
-	36, // 4: novatrail.api.v1.SkillState.last_practiced_at:type_name -> google.protobuf.Timestamp
-	36, // 5: novatrail.api.v1.SkillState.review_date:type_name -> google.protobuf.Timestamp
+	40, // 3: novatrail.api.v1.GetSkillMapResponse.level_set_at:type_name -> google.protobuf.Timestamp
+	40, // 4: novatrail.api.v1.SkillState.last_practiced_at:type_name -> google.protobuf.Timestamp
+	40, // 5: novatrail.api.v1.SkillState.review_date:type_name -> google.protobuf.Timestamp
 	0,  // 6: novatrail.api.v1.AnchorSkillState.holding:type_name -> novatrail.api.v1.AnchorSkillHolding
 	1,  // 7: novatrail.api.v1.AnchorSkillState.reason:type_name -> novatrail.api.v1.AnchorSkillReason
-	35, // 8: novatrail.api.v1.GetCognitiveMapRequest.action:type_name -> novatrail.api.v1.Action
+	39, // 8: novatrail.api.v1.GetCognitiveMapRequest.action:type_name -> novatrail.api.v1.Action
 	11, // 9: novatrail.api.v1.GetCognitiveMapResponse.modules:type_name -> novatrail.api.v1.ModuleSkills
 	10, // 10: novatrail.api.v1.GetCognitiveMapResponse.window_start:type_name -> novatrail.api.v1.WindowStart
 	6,  // 11: novatrail.api.v1.ModuleSkills.skills:type_name -> novatrail.api.v1.SkillState
-	35, // 12: novatrail.api.v1.GetMapHistoryRequest.action:type_name -> novatrail.api.v1.Action
-	14, // 13: novatrail.api.v1.GetMapHistoryResponse.weeks:type_name -> novatrail.api.v1.HistoryWeek
-	15, // 14: novatrail.api.v1.GetMapHistoryResponse.goal_items:type_name -> novatrail.api.v1.GoalItemSince
-	36, // 15: novatrail.api.v1.HistoryWeek.begins_at:type_name -> google.protobuf.Timestamp
-	11, // 16: novatrail.api.v1.HistoryWeek.modules:type_name -> novatrail.api.v1.ModuleSkills
-	37, // 17: novatrail.api.v1.GoalItemSince.item:type_name -> novatrail.api.v1.GoalItem
-	36, // 18: novatrail.api.v1.GoalItemSince.set_at:type_name -> google.protobuf.Timestamp
-	35, // 19: novatrail.api.v1.GetIndicatorsRequest.action:type_name -> novatrail.api.v1.Action
-	26, // 20: novatrail.api.v1.GetIndicatorsResponse.current:type_name -> novatrail.api.v1.IndicatorCounts
-	26, // 21: novatrail.api.v1.GetIndicatorsResponse.previous:type_name -> novatrail.api.v1.IndicatorCounts
-	26, // 22: novatrail.api.v1.GetIndicatorsResponse.weeks:type_name -> novatrail.api.v1.IndicatorCounts
-	36, // 23: novatrail.api.v1.GetIndicatorsResponse.longest_due_practiced_at:type_name -> google.protobuf.Timestamp
-	35, // 24: novatrail.api.v1.GetPortraitLetterRequest.action:type_name -> novatrail.api.v1.Action
-	22, // 25: novatrail.api.v1.GetPortraitLetterResponse.letter:type_name -> novatrail.api.v1.PortraitLetter
-	38, // 26: novatrail.api.v1.GetPortraitLetterResponse.closed:type_name -> novatrail.api.v1.Cause
-	36, // 27: novatrail.api.v1.GetPortraitLetterResponse.next_family_day:type_name -> google.protobuf.Timestamp
-	35, // 28: novatrail.api.v1.WritePortraitLetterRequest.action:type_name -> novatrail.api.v1.Action
-	2,  // 29: novatrail.api.v1.WritePortraitLetterRequest.occasion:type_name -> novatrail.api.v1.LetterOccasion
-	39, // 30: novatrail.api.v1.WritePortraitLetterRequest.own_key:type_name -> novatrail.api.v1.OwnKey
-	22, // 31: novatrail.api.v1.WritePortraitLetterResponse.letter:type_name -> novatrail.api.v1.PortraitLetter
-	40, // 32: novatrail.api.v1.WritePortraitLetterResponse.outcome:type_name -> novatrail.api.v1.Outcome
-	23, // 33: novatrail.api.v1.PortraitLetter.paragraphs:type_name -> novatrail.api.v1.LetterParagraph
-	25, // 34: novatrail.api.v1.PortraitLetter.books:type_name -> novatrail.api.v1.LetterBook
-	36, // 35: novatrail.api.v1.PortraitLetter.written_at:type_name -> google.protobuf.Timestamp
-	24, // 36: novatrail.api.v1.LetterParagraph.pieces:type_name -> novatrail.api.v1.LetterPiece
-	32, // 37: novatrail.api.v1.GetProgressResponse.attempts:type_name -> novatrail.api.v1.AttemptRecord
-	34, // 38: novatrail.api.v1.GetProgressResponse.repeating_traps:type_name -> novatrail.api.v1.RepeatingTrap
-	29, // 39: novatrail.api.v1.GetProgressResponse.level_settings:type_name -> novatrail.api.v1.LevelSetting
-	36, // 40: novatrail.api.v1.LevelSetting.set_at:type_name -> google.protobuf.Timestamp
-	36, // 41: novatrail.api.v1.SetModuleLevelResponse.level_set_at:type_name -> google.protobuf.Timestamp
-	41, // 42: novatrail.api.v1.AttemptRecord.close_reason:type_name -> novatrail.api.v1.CloseReason
-	36, // 43: novatrail.api.v1.AttemptRecord.begun_at:type_name -> google.protobuf.Timestamp
-	36, // 44: novatrail.api.v1.AttemptRecord.closed_at:type_name -> google.protobuf.Timestamp
-	36, // 45: novatrail.api.v1.AttemptRecord.chosen_at:type_name -> google.protobuf.Timestamp
-	33, // 46: novatrail.api.v1.AttemptRecord.essay_submissions:type_name -> novatrail.api.v1.EssayRecord
-	42, // 47: novatrail.api.v1.AttemptRecord.reason_code:type_name -> novatrail.api.v1.ReasonCode
-	36, // 48: novatrail.api.v1.EssayRecord.submitted_at:type_name -> google.protobuf.Timestamp
-	43, // 49: novatrail.api.v1.EssayRecord.end:type_name -> novatrail.api.v1.SubmissionEnd
-	3,  // 50: novatrail.api.v1.EssayRecord.criterion_marks:type_name -> novatrail.api.v1.CriterionMark
-	36, // 51: novatrail.api.v1.RepeatingTrap.last_closed_at:type_name -> google.protobuf.Timestamp
-	4,  // 52: novatrail.api.v1.ProgressService.GetSkillMap:input_type -> novatrail.api.v1.GetSkillMapRequest
-	8,  // 53: novatrail.api.v1.ProgressService.GetCognitiveMap:input_type -> novatrail.api.v1.GetCognitiveMapRequest
-	12, // 54: novatrail.api.v1.ProgressService.GetMapHistory:input_type -> novatrail.api.v1.GetMapHistoryRequest
-	16, // 55: novatrail.api.v1.ProgressService.GetIndicators:input_type -> novatrail.api.v1.GetIndicatorsRequest
-	18, // 56: novatrail.api.v1.ProgressService.GetPortraitLetter:input_type -> novatrail.api.v1.GetPortraitLetterRequest
-	20, // 57: novatrail.api.v1.ProgressService.WritePortraitLetter:input_type -> novatrail.api.v1.WritePortraitLetterRequest
-	27, // 58: novatrail.api.v1.ProgressService.GetProgress:input_type -> novatrail.api.v1.GetProgressRequest
-	30, // 59: novatrail.api.v1.ProgressService.SetModuleLevel:input_type -> novatrail.api.v1.SetModuleLevelRequest
-	5,  // 60: novatrail.api.v1.ProgressService.GetSkillMap:output_type -> novatrail.api.v1.GetSkillMapResponse
-	9,  // 61: novatrail.api.v1.ProgressService.GetCognitiveMap:output_type -> novatrail.api.v1.GetCognitiveMapResponse
-	13, // 62: novatrail.api.v1.ProgressService.GetMapHistory:output_type -> novatrail.api.v1.GetMapHistoryResponse
-	17, // 63: novatrail.api.v1.ProgressService.GetIndicators:output_type -> novatrail.api.v1.GetIndicatorsResponse
-	19, // 64: novatrail.api.v1.ProgressService.GetPortraitLetter:output_type -> novatrail.api.v1.GetPortraitLetterResponse
-	21, // 65: novatrail.api.v1.ProgressService.WritePortraitLetter:output_type -> novatrail.api.v1.WritePortraitLetterResponse
-	28, // 66: novatrail.api.v1.ProgressService.GetProgress:output_type -> novatrail.api.v1.GetProgressResponse
-	31, // 67: novatrail.api.v1.ProgressService.SetModuleLevel:output_type -> novatrail.api.v1.SetModuleLevelResponse
-	60, // [60:68] is the sub-list for method output_type
-	52, // [52:60] is the sub-list for method input_type
-	52, // [52:52] is the sub-list for extension type_name
-	52, // [52:52] is the sub-list for extension extendee
-	0,  // [0:52] is the sub-list for field type_name
+	39, // 12: novatrail.api.v1.GetAbilityProfileRequest.action:type_name -> novatrail.api.v1.Action
+	14, // 13: novatrail.api.v1.GetAbilityProfileResponse.abilities:type_name -> novatrail.api.v1.ModuleAbility
+	15, // 14: novatrail.api.v1.ModuleAbility.hardest_trap:type_name -> novatrail.api.v1.AbilityTrap
+	39, // 15: novatrail.api.v1.GetMapHistoryRequest.action:type_name -> novatrail.api.v1.Action
+	18, // 16: novatrail.api.v1.GetMapHistoryResponse.weeks:type_name -> novatrail.api.v1.HistoryWeek
+	19, // 17: novatrail.api.v1.GetMapHistoryResponse.goal_items:type_name -> novatrail.api.v1.GoalItemSince
+	40, // 18: novatrail.api.v1.HistoryWeek.begins_at:type_name -> google.protobuf.Timestamp
+	11, // 19: novatrail.api.v1.HistoryWeek.modules:type_name -> novatrail.api.v1.ModuleSkills
+	41, // 20: novatrail.api.v1.GoalItemSince.item:type_name -> novatrail.api.v1.GoalItem
+	40, // 21: novatrail.api.v1.GoalItemSince.set_at:type_name -> google.protobuf.Timestamp
+	39, // 22: novatrail.api.v1.GetIndicatorsRequest.action:type_name -> novatrail.api.v1.Action
+	30, // 23: novatrail.api.v1.GetIndicatorsResponse.current:type_name -> novatrail.api.v1.IndicatorCounts
+	30, // 24: novatrail.api.v1.GetIndicatorsResponse.previous:type_name -> novatrail.api.v1.IndicatorCounts
+	30, // 25: novatrail.api.v1.GetIndicatorsResponse.weeks:type_name -> novatrail.api.v1.IndicatorCounts
+	40, // 26: novatrail.api.v1.GetIndicatorsResponse.longest_due_practiced_at:type_name -> google.protobuf.Timestamp
+	39, // 27: novatrail.api.v1.GetPortraitLetterRequest.action:type_name -> novatrail.api.v1.Action
+	26, // 28: novatrail.api.v1.GetPortraitLetterResponse.letter:type_name -> novatrail.api.v1.PortraitLetter
+	42, // 29: novatrail.api.v1.GetPortraitLetterResponse.closed:type_name -> novatrail.api.v1.Cause
+	40, // 30: novatrail.api.v1.GetPortraitLetterResponse.next_family_day:type_name -> google.protobuf.Timestamp
+	39, // 31: novatrail.api.v1.WritePortraitLetterRequest.action:type_name -> novatrail.api.v1.Action
+	2,  // 32: novatrail.api.v1.WritePortraitLetterRequest.occasion:type_name -> novatrail.api.v1.LetterOccasion
+	43, // 33: novatrail.api.v1.WritePortraitLetterRequest.own_key:type_name -> novatrail.api.v1.OwnKey
+	26, // 34: novatrail.api.v1.WritePortraitLetterResponse.letter:type_name -> novatrail.api.v1.PortraitLetter
+	44, // 35: novatrail.api.v1.WritePortraitLetterResponse.outcome:type_name -> novatrail.api.v1.Outcome
+	27, // 36: novatrail.api.v1.PortraitLetter.paragraphs:type_name -> novatrail.api.v1.LetterParagraph
+	29, // 37: novatrail.api.v1.PortraitLetter.books:type_name -> novatrail.api.v1.LetterBook
+	40, // 38: novatrail.api.v1.PortraitLetter.written_at:type_name -> google.protobuf.Timestamp
+	28, // 39: novatrail.api.v1.LetterParagraph.pieces:type_name -> novatrail.api.v1.LetterPiece
+	36, // 40: novatrail.api.v1.GetProgressResponse.attempts:type_name -> novatrail.api.v1.AttemptRecord
+	38, // 41: novatrail.api.v1.GetProgressResponse.repeating_traps:type_name -> novatrail.api.v1.RepeatingTrap
+	33, // 42: novatrail.api.v1.GetProgressResponse.level_settings:type_name -> novatrail.api.v1.LevelSetting
+	40, // 43: novatrail.api.v1.LevelSetting.set_at:type_name -> google.protobuf.Timestamp
+	40, // 44: novatrail.api.v1.SetModuleLevelResponse.level_set_at:type_name -> google.protobuf.Timestamp
+	45, // 45: novatrail.api.v1.AttemptRecord.close_reason:type_name -> novatrail.api.v1.CloseReason
+	40, // 46: novatrail.api.v1.AttemptRecord.begun_at:type_name -> google.protobuf.Timestamp
+	40, // 47: novatrail.api.v1.AttemptRecord.closed_at:type_name -> google.protobuf.Timestamp
+	40, // 48: novatrail.api.v1.AttemptRecord.chosen_at:type_name -> google.protobuf.Timestamp
+	37, // 49: novatrail.api.v1.AttemptRecord.essay_submissions:type_name -> novatrail.api.v1.EssayRecord
+	46, // 50: novatrail.api.v1.AttemptRecord.reason_code:type_name -> novatrail.api.v1.ReasonCode
+	40, // 51: novatrail.api.v1.EssayRecord.submitted_at:type_name -> google.protobuf.Timestamp
+	47, // 52: novatrail.api.v1.EssayRecord.end:type_name -> novatrail.api.v1.SubmissionEnd
+	3,  // 53: novatrail.api.v1.EssayRecord.criterion_marks:type_name -> novatrail.api.v1.CriterionMark
+	40, // 54: novatrail.api.v1.RepeatingTrap.last_closed_at:type_name -> google.protobuf.Timestamp
+	4,  // 55: novatrail.api.v1.ProgressService.GetSkillMap:input_type -> novatrail.api.v1.GetSkillMapRequest
+	8,  // 56: novatrail.api.v1.ProgressService.GetCognitiveMap:input_type -> novatrail.api.v1.GetCognitiveMapRequest
+	12, // 57: novatrail.api.v1.ProgressService.GetAbilityProfile:input_type -> novatrail.api.v1.GetAbilityProfileRequest
+	16, // 58: novatrail.api.v1.ProgressService.GetMapHistory:input_type -> novatrail.api.v1.GetMapHistoryRequest
+	20, // 59: novatrail.api.v1.ProgressService.GetIndicators:input_type -> novatrail.api.v1.GetIndicatorsRequest
+	22, // 60: novatrail.api.v1.ProgressService.GetPortraitLetter:input_type -> novatrail.api.v1.GetPortraitLetterRequest
+	24, // 61: novatrail.api.v1.ProgressService.WritePortraitLetter:input_type -> novatrail.api.v1.WritePortraitLetterRequest
+	31, // 62: novatrail.api.v1.ProgressService.GetProgress:input_type -> novatrail.api.v1.GetProgressRequest
+	34, // 63: novatrail.api.v1.ProgressService.SetModuleLevel:input_type -> novatrail.api.v1.SetModuleLevelRequest
+	5,  // 64: novatrail.api.v1.ProgressService.GetSkillMap:output_type -> novatrail.api.v1.GetSkillMapResponse
+	9,  // 65: novatrail.api.v1.ProgressService.GetCognitiveMap:output_type -> novatrail.api.v1.GetCognitiveMapResponse
+	13, // 66: novatrail.api.v1.ProgressService.GetAbilityProfile:output_type -> novatrail.api.v1.GetAbilityProfileResponse
+	17, // 67: novatrail.api.v1.ProgressService.GetMapHistory:output_type -> novatrail.api.v1.GetMapHistoryResponse
+	21, // 68: novatrail.api.v1.ProgressService.GetIndicators:output_type -> novatrail.api.v1.GetIndicatorsResponse
+	23, // 69: novatrail.api.v1.ProgressService.GetPortraitLetter:output_type -> novatrail.api.v1.GetPortraitLetterResponse
+	25, // 70: novatrail.api.v1.ProgressService.WritePortraitLetter:output_type -> novatrail.api.v1.WritePortraitLetterResponse
+	32, // 71: novatrail.api.v1.ProgressService.GetProgress:output_type -> novatrail.api.v1.GetProgressResponse
+	35, // 72: novatrail.api.v1.ProgressService.SetModuleLevel:output_type -> novatrail.api.v1.SetModuleLevelResponse
+	64, // [64:73] is the sub-list for method output_type
+	55, // [55:64] is the sub-list for method input_type
+	55, // [55:55] is the sub-list for extension type_name
+	55, // [55:55] is the sub-list for extension extendee
+	0,  // [0:55] is the sub-list for field type_name
 }
 
 func init() { file_novatrail_api_v1_progress_proto_init() }
@@ -3105,8 +3555,9 @@ func file_novatrail_api_v1_progress_proto_init() {
 	file_novatrail_api_v1_attempt_proto_init()
 	file_novatrail_api_v1_cause_proto_init()
 	file_novatrail_api_v1_progress_proto_msgTypes[2].OneofWrappers = []any{}
-	file_novatrail_api_v1_progress_proto_msgTypes[16].OneofWrappers = []any{}
-	file_novatrail_api_v1_progress_proto_msgTypes[20].OneofWrappers = []any{
+	file_novatrail_api_v1_progress_proto_msgTypes[10].OneofWrappers = []any{}
+	file_novatrail_api_v1_progress_proto_msgTypes[20].OneofWrappers = []any{}
+	file_novatrail_api_v1_progress_proto_msgTypes[24].OneofWrappers = []any{
 		(*LetterPiece_Skill)(nil),
 		(*LetterPiece_Area)(nil),
 	}
@@ -3116,7 +3567,7 @@ func file_novatrail_api_v1_progress_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_novatrail_api_v1_progress_proto_rawDesc), len(file_novatrail_api_v1_progress_proto_rawDesc)),
 			NumEnums:      4,
-			NumMessages:   31,
+			NumMessages:   35,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

@@ -8,9 +8,9 @@
 // outcomes of its calls of AI, the refusal that a method's error carries, and the outcome that its
 // answer carries; and the values that come both in answers and in the data of a refusal: why an
 // attempt was closed, how a lesson run ended, and the engine's choice, with the list of its reason
-// codes, which the adult's progress alone carries, and the goal for the tutor it leads to. What
-// they mean, and how `app` reads a cause it does not know, are the rules of contracts/README.md for
-// the contract between `app` and `api`.
+// codes, which the adult's progress alone carries, and the goal for the tutor it leads to, with its
+// ends. What they mean, and how `app` reads a cause it does not know, are the rules of
+// contracts/README.md for the contract between `app` and `api`.
 
 package apiv1
 
@@ -498,6 +498,64 @@ func (CloseReason) EnumDescriptor() ([]byte, []int) {
 	return file_novatrail_api_v1_cause_proto_rawDescGZIP(), []int{2}
 }
 
+// Why a goal for the tutor ended. A reason its build does not know `app` words as the goal removed.
+type GoalEndReason int32
+
+const (
+	// Not named: never sent.
+	GoalEndReason_GOAL_END_REASON_UNSPECIFIED GoalEndReason = 0
+	// Reached: the area's ability level 80 or more without "few data", fewer than 20 tasks, or no
+	// skill of the area left for the engine within reach, whichever came first.
+	GoalEndReason_GOAL_END_REASON_REACHED GoalEndReason = 1
+	// Its month is over: the goal's `until` came.
+	GoalEndReason_GOAL_END_REASON_MONTH_OVER GoalEndReason = 2
+	// Removed by an adult, `SetGoal` with no area.
+	GoalEndReason_GOAL_END_REASON_REMOVED GoalEndReason = 3
+)
+
+// Enum value maps for GoalEndReason.
+var (
+	GoalEndReason_name = map[int32]string{
+		0: "GOAL_END_REASON_UNSPECIFIED",
+		1: "GOAL_END_REASON_REACHED",
+		2: "GOAL_END_REASON_MONTH_OVER",
+		3: "GOAL_END_REASON_REMOVED",
+	}
+	GoalEndReason_value = map[string]int32{
+		"GOAL_END_REASON_UNSPECIFIED": 0,
+		"GOAL_END_REASON_REACHED":     1,
+		"GOAL_END_REASON_MONTH_OVER":  2,
+		"GOAL_END_REASON_REMOVED":     3,
+	}
+)
+
+func (x GoalEndReason) Enum() *GoalEndReason {
+	p := new(GoalEndReason)
+	*p = x
+	return p
+}
+
+func (x GoalEndReason) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (GoalEndReason) Descriptor() protoreflect.EnumDescriptor {
+	return file_novatrail_api_v1_cause_proto_enumTypes[3].Descriptor()
+}
+
+func (GoalEndReason) Type() protoreflect.EnumType {
+	return &file_novatrail_api_v1_cause_proto_enumTypes[3]
+}
+
+func (x GoalEndReason) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use GoalEndReason.Descriptor instead.
+func (GoalEndReason) EnumDescriptor() ([]byte, []int) {
+	return file_novatrail_api_v1_cause_proto_rawDescGZIP(), []int{3}
+}
+
 // What an engine's choice gives. A kind its build does not know `app` reads as
 // `CHOICE_KIND_NOTHING`.
 type ChoiceKind int32
@@ -540,11 +598,11 @@ func (x ChoiceKind) String() string {
 }
 
 func (ChoiceKind) Descriptor() protoreflect.EnumDescriptor {
-	return file_novatrail_api_v1_cause_proto_enumTypes[3].Descriptor()
+	return file_novatrail_api_v1_cause_proto_enumTypes[4].Descriptor()
 }
 
 func (ChoiceKind) Type() protoreflect.EnumType {
-	return &file_novatrail_api_v1_cause_proto_enumTypes[3]
+	return &file_novatrail_api_v1_cause_proto_enumTypes[4]
 }
 
 func (x ChoiceKind) Number() protoreflect.EnumNumber {
@@ -553,12 +611,12 @@ func (x ChoiceKind) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use ChoiceKind.Descriptor instead.
 func (ChoiceKind) EnumDescriptor() ([]byte, []int) {
-	return file_novatrail_api_v1_cause_proto_rawDescGZIP(), []int{3}
+	return file_novatrail_api_v1_cause_proto_rawDescGZIP(), []int{4}
 }
 
 // Why the engine gave what it chose: its reason code. The adult sees it in the progress of a
 // profile, and a child is not told it: no answer to a learning request carries it.
-// `REASON_CODE_TO_GOAL` alone the learner sees too, a child as well, by the item of the goal that
+// `REASON_CODE_TO_GOAL` alone the learner sees too, a child as well, by the goal's area that
 // `EngineChoice.goal_item` names: the learner sees the goal. A choice has one code, that of the
 // branch of the engine's rule that made it, a lesson's as a task's, and `ChoiceKind` says what it
 // gave. A value never changes its meaning: a branch of the engine's rule that the list does not
@@ -599,11 +657,10 @@ const (
 	// The learner chose the lesson on the lessons of its module, and `OpenLesson` opened it: no
 	// branch of the engine's rule made it.
 	ReasonCode_REASON_CODE_LESSON_CHOSEN ReasonCode = 10
-	// To the goal: a choice across the modules on a reachable skill that an item of the goal for
-	// the tutor leads to, by the turns of the goal's items: in the goal's turn, two choices of three,
-	// in place of a new skill, the author's order and the queue. The lesson of an open run,
-	// consolidation, repetition and probes keep their codes, and so does a module's turn while it
-	// places the learner.
+	// To the goal: a choice across the modules on a reachable skill of the area of the goal for the
+	// tutor: in the goal's turn, two choices of three, in place of a new skill, the author's order
+	// and the queue. The lesson of an open run, consolidation, repetition and probes keep their
+	// codes, and so does a module's turn while it places the learner.
 	ReasonCode_REASON_CODE_TO_GOAL ReasonCode = 11
 )
 
@@ -650,11 +707,11 @@ func (x ReasonCode) String() string {
 }
 
 func (ReasonCode) Descriptor() protoreflect.EnumDescriptor {
-	return file_novatrail_api_v1_cause_proto_enumTypes[4].Descriptor()
+	return file_novatrail_api_v1_cause_proto_enumTypes[5].Descriptor()
 }
 
 func (ReasonCode) Type() protoreflect.EnumType {
-	return &file_novatrail_api_v1_cause_proto_enumTypes[4]
+	return &file_novatrail_api_v1_cause_proto_enumTypes[5]
 }
 
 func (x ReasonCode) Number() protoreflect.EnumNumber {
@@ -663,7 +720,7 @@ func (x ReasonCode) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use ReasonCode.Descriptor instead.
 func (ReasonCode) EnumDescriptor() ([]byte, []int) {
-	return file_novatrail_api_v1_cause_proto_rawDescGZIP(), []int{4}
+	return file_novatrail_api_v1_cause_proto_rawDescGZIP(), []int{5}
 }
 
 // Why a lesson run ended. A reason its build does not know `app` reads as an end other
@@ -714,11 +771,11 @@ func (x RunEndReason) String() string {
 }
 
 func (RunEndReason) Descriptor() protoreflect.EnumDescriptor {
-	return file_novatrail_api_v1_cause_proto_enumTypes[5].Descriptor()
+	return file_novatrail_api_v1_cause_proto_enumTypes[6].Descriptor()
 }
 
 func (RunEndReason) Type() protoreflect.EnumType {
-	return &file_novatrail_api_v1_cause_proto_enumTypes[5]
+	return &file_novatrail_api_v1_cause_proto_enumTypes[6]
 }
 
 func (x RunEndReason) Number() protoreflect.EnumNumber {
@@ -727,7 +784,7 @@ func (x RunEndReason) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use RunEndReason.Descriptor instead.
 func (RunEndReason) EnumDescriptor() ([]byte, []int) {
-	return file_novatrail_api_v1_cause_proto_rawDescGZIP(), []int{5}
+	return file_novatrail_api_v1_cause_proto_rawDescGZIP(), []int{6}
 }
 
 // A refusal: the detail of an error of Connect when the request was not done.
@@ -1060,7 +1117,7 @@ func (x *OwnKeyLimit) GetAccessReturns() *timestamppb.Timestamp {
 // that there is nothing to give. A choice begins nothing: `app` opens a lesson by
 // `OpenLesson` and begins a task by `BeginAttempt`, each naming the choice. Its reason code is not
 // here: a child is not told it, and it goes to the adult's progress alone, `AttemptRecord`. The
-// item of the goal for the tutor that a choice toward the goal leads to is here, `goal_item`: the
+// area of the goal for the tutor that a choice toward the goal leads to is here, `goal_item`: the
 // learner sees the goal, a child too.
 type EngineChoice struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -1075,10 +1132,11 @@ type EngineChoice struct {
 	// Absent when there is nothing to give for another reason, such as no module connected
 	// with a current version.
 	Outcome *Outcome `protobuf:"bytes,3,opt,name=outcome,proto3" json:"outcome,omitempty"`
-	// Beside a choice toward the goal for the tutor, `REASON_CODE_TO_GOAL`: the item of the goal it
-	// leads to, as the goal held it when the choice was made; absent beside every other choice.
-	// `app` shows its number in the goal as the profile has it, and the item alone once the goal
-	// holds it no more. `api` keeps it with the choice, as it keeps the reason code.
+	// Beside a choice toward the goal for the tutor, `REASON_CODE_TO_GOAL`: the goal's area it leads
+	// to, as the goal held it when the choice was made; absent beside every other choice. `app`
+	// shows the area, with no number: a goal holds one area. `api` keeps it with the choice, as it
+	// keeps the reason code; a choice made toward a goal of several items, before the goal held one
+	// area, keeps the item it led to as it was, an area or a skill, in `api` and in the export.
 	GoalItem      *GoalItem `protobuf:"bytes,4,opt,name=goal_item,json=goalItem,proto3" json:"goal_item,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -1142,15 +1200,27 @@ func (x *EngineChoice) GetGoalItem() *GoalItem {
 	return nil
 }
 
-// The goal for the tutor of a profile: up to three items in order of importance, each an area or a
-// skill, which change only which reachable skill and module the engine's choice across the
-// modules takes, in two of its every three choices; the corridor, consolidation, repetition and
-// probes stay as they are. With none, the tutor leads the modules evenly. An adult sets it,
-// `AccountService.SetGoal`, and the learner sees it, a child too.
+// The goal for the tutor of a profile: one area, or none, which changes only which reachable skill
+// and module the engine's choice across the modules takes, in two of its every three choices; the
+// corridor, consolidation, repetition and probes stay as they are. With none, the tutor leads the
+// modules evenly. An adult sets it, `AccountService.SetGoal`, for a month at most, and the learner
+// sees it, a child too. It ends by its result, when its month is over or when removed, and `api`
+// keeps a record of each end, `GoalEnd`.
 type Goal struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The items, the first the most important: three at most, none twice.
-	Items         []*GoalItem `protobuf:"bytes,1,rep,name=items,proto3" json:"items,omitempty"`
+	// The goal's area, as one item, `GoalItem.area`: one at most, so that a build that reads a goal
+	// of several items reads this one too. With none, there is no goal. An item of a skill `api`
+	// never gives.
+	Items []*GoalItem `protobuf:"bytes,1,rep,name=items,proto3" json:"items,omitempty"`
+	// When its month began: the moment of the `SetGoal` that set its area, or set the same area
+	// again. Absent with no goal.
+	SetAt *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=set_at,json=setAt,proto3" json:"set_at,omitempty"`
+	// The end of its month, a moment: `set_at` moved to the same day of the next month in UTC, at
+	// the same hour, minute and second, or to the last day of that month when it has no such day,
+	// 31 January to 28 or 29 February. The month is over once the moment of a reading is at it or
+	// past it. `app` shows its day, "until <day>", by the time zone of the device, as the cognitive
+	// map counts its days; `api` keeps no time zone for it. Absent with no goal.
+	Until         *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=until,proto3" json:"until,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1192,11 +1262,21 @@ func (x *Goal) GetItems() []*GoalItem {
 	return nil
 }
 
-// An item of the goal for the tutor. It stays in the goal as it was set: an item whose skill the
-// current version of its module retired leads to the skills that replaced it, by the graph's
-// `retired_skills`, as the learner's progress is carried to them; one whose skill's module is
-// disconnected, has no current version for the learner or is solved on the sheet, or whose area
-// the module format no longer lists, leads to no skill until it is back.
+func (x *Goal) GetSetAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.SetAt
+	}
+	return nil
+}
+
+func (x *Goal) GetUntil() *timestamppb.Timestamp {
+	if x != nil {
+		return x.Until
+	}
+	return nil
+}
+
+// The area of the goal for the tutor, as an item.
 type GoalItem struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// What the item leads to.
@@ -1277,14 +1357,86 @@ type GoalItem_Area struct {
 }
 
 type GoalItem_Skill struct {
-	// The full ID of a skill, "novatrail/olympiad-math/skill/counting-gaps": the skill and the
-	// prerequisites it still needs.
+	// No longer used: a goal is one area, and no skill. `SetGoal` refuses a skill
+	// `invalid_argument`, and `api` gives none in a goal; a past choice toward a goal of a skill,
+	// `EngineChoice.goal_item`, keeps it in `api` and in the export alone. The full ID of a skill,
+	// "novatrail/olympiad-math/skill/counting-gaps".
 	Skill string `protobuf:"bytes,2,opt,name=skill,proto3,oneof"`
 }
 
 func (*GoalItem_Area) isGoalItem_Item() {}
 
 func (*GoalItem_Skill) isGoalItem_Item() {}
+
+// An end of the goal for the tutor, which `api` alone writes: the goal reached, checked after
+// each answer and whenever `api` reads the goal; its month over, checked by its `until` whenever
+// `api` reads the goal, `SetGoal` before it applies too; or the goal removed by `SetGoal`. A goal
+// replaced by another area has no end, nor have the goals saved before a goal held one area with
+// its month, all of which `api` removed at that change. `api` keeps each end 30 days from its
+// moment, gives it with the profile, `Profile.goal_ends`, puts it into the export, and deletes it
+// with the profile; the bell of `app` tells it, and what the device has shown the device keeps.
+type GoalEnd struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The goal's area, by the code of the closed list of the module format.
+	Area string `protobuf:"bytes,1,opt,name=area,proto3" json:"area,omitempty"`
+	// Why it ended.
+	Reason GoalEndReason `protobuf:"varint,2,opt,name=reason,proto3,enum=novatrail.api.v1.GoalEndReason" json:"reason,omitempty"`
+	// When it ended: the moment `api` found the end — of an end by its month, `until` itself.
+	EndedAt       *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=ended_at,json=endedAt,proto3" json:"ended_at,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GoalEnd) Reset() {
+	*x = GoalEnd{}
+	mi := &file_novatrail_api_v1_cause_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GoalEnd) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GoalEnd) ProtoMessage() {}
+
+func (x *GoalEnd) ProtoReflect() protoreflect.Message {
+	mi := &file_novatrail_api_v1_cause_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GoalEnd.ProtoReflect.Descriptor instead.
+func (*GoalEnd) Descriptor() ([]byte, []int) {
+	return file_novatrail_api_v1_cause_proto_rawDescGZIP(), []int{6}
+}
+
+func (x *GoalEnd) GetArea() string {
+	if x != nil {
+		return x.Area
+	}
+	return ""
+}
+
+func (x *GoalEnd) GetReason() GoalEndReason {
+	if x != nil {
+		return x.Reason
+	}
+	return GoalEndReason_GOAL_END_REASON_UNSPECIFIED
+}
+
+func (x *GoalEnd) GetEndedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.EndedAt
+	}
+	return nil
+}
 
 // How a lesson run ended.
 type RunEnd struct {
@@ -1305,7 +1457,7 @@ type RunEnd struct {
 
 func (x *RunEnd) Reset() {
 	*x = RunEnd{}
-	mi := &file_novatrail_api_v1_cause_proto_msgTypes[6]
+	mi := &file_novatrail_api_v1_cause_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1317,7 +1469,7 @@ func (x *RunEnd) String() string {
 func (*RunEnd) ProtoMessage() {}
 
 func (x *RunEnd) ProtoReflect() protoreflect.Message {
-	mi := &file_novatrail_api_v1_cause_proto_msgTypes[6]
+	mi := &file_novatrail_api_v1_cause_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1330,7 +1482,7 @@ func (x *RunEnd) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RunEnd.ProtoReflect.Descriptor instead.
 func (*RunEnd) Descriptor() ([]byte, []int) {
-	return file_novatrail_api_v1_cause_proto_rawDescGZIP(), []int{6}
+	return file_novatrail_api_v1_cause_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *RunEnd) GetReason() RunEndReason {
@@ -1358,7 +1510,7 @@ type EndedSegments struct {
 
 func (x *EndedSegments) Reset() {
 	*x = EndedSegments{}
-	mi := &file_novatrail_api_v1_cause_proto_msgTypes[7]
+	mi := &file_novatrail_api_v1_cause_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1370,7 +1522,7 @@ func (x *EndedSegments) String() string {
 func (*EndedSegments) ProtoMessage() {}
 
 func (x *EndedSegments) ProtoReflect() protoreflect.Message {
-	mi := &file_novatrail_api_v1_cause_proto_msgTypes[7]
+	mi := &file_novatrail_api_v1_cause_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1383,7 +1535,7 @@ func (x *EndedSegments) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EndedSegments.ProtoReflect.Descriptor instead.
 func (*EndedSegments) Descriptor() ([]byte, []int) {
-	return file_novatrail_api_v1_cause_proto_rawDescGZIP(), []int{7}
+	return file_novatrail_api_v1_cause_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *EndedSegments) GetPlaces() []int32 {
@@ -1420,13 +1572,19 @@ const file_novatrail_api_v1_cause_proto_rawDesc = "" +
 	"\tchoice_id\x18\x01 \x01(\tR\bchoiceId\x120\n" +
 	"\x04kind\x18\x02 \x01(\x0e2\x1c.novatrail.api.v1.ChoiceKindR\x04kind\x123\n" +
 	"\aoutcome\x18\x03 \x01(\v2\x19.novatrail.api.v1.OutcomeR\aoutcome\x127\n" +
-	"\tgoal_item\x18\x04 \x01(\v2\x1a.novatrail.api.v1.GoalItemR\bgoalItem\"8\n" +
+	"\tgoal_item\x18\x04 \x01(\v2\x1a.novatrail.api.v1.GoalItemR\bgoalItem\"\x9d\x01\n" +
 	"\x04Goal\x120\n" +
-	"\x05items\x18\x01 \x03(\v2\x1a.novatrail.api.v1.GoalItemR\x05items\"@\n" +
+	"\x05items\x18\x01 \x03(\v2\x1a.novatrail.api.v1.GoalItemR\x05items\x121\n" +
+	"\x06set_at\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\x05setAt\x120\n" +
+	"\x05until\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\x05until\"@\n" +
 	"\bGoalItem\x12\x14\n" +
 	"\x04area\x18\x01 \x01(\tH\x00R\x04area\x12\x16\n" +
 	"\x05skill\x18\x02 \x01(\tH\x00R\x05skillB\x06\n" +
-	"\x04item\"x\n" +
+	"\x04item\"\x8d\x01\n" +
+	"\aGoalEnd\x12\x12\n" +
+	"\x04area\x18\x01 \x01(\tR\x04area\x127\n" +
+	"\x06reason\x18\x02 \x01(\x0e2\x1f.novatrail.api.v1.GoalEndReasonR\x06reason\x125\n" +
+	"\bended_at\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\aendedAt\"x\n" +
 	"\x06RunEnd\x126\n" +
 	"\x06reason\x18\x01 \x01(\x0e2\x1e.novatrail.api.v1.RunEndReasonR\x06reason\x126\n" +
 	"\x06choice\x18\x02 \x01(\v2\x1e.novatrail.api.v1.EngineChoiceR\x06choice\"'\n" +
@@ -1501,7 +1659,12 @@ const file_novatrail_api_v1_cause_proto_rawDesc = "" +
 	"\x16CLOSE_REASON_ABANDONED\x10\x04\x12\x1a\n" +
 	"\x16CLOSE_REASON_UNCHECKED\x10\x05\x12\x1d\n" +
 	"\x19CLOSE_REASON_NOT_SUITABLE\x10\x06\x12\x15\n" +
-	"\x11CLOSE_REASON_DONE\x10\a*p\n" +
+	"\x11CLOSE_REASON_DONE\x10\a*\x8a\x01\n" +
+	"\rGoalEndReason\x12\x1f\n" +
+	"\x1bGOAL_END_REASON_UNSPECIFIED\x10\x00\x12\x1b\n" +
+	"\x17GOAL_END_REASON_REACHED\x10\x01\x12\x1e\n" +
+	"\x1aGOAL_END_REASON_MONTH_OVER\x10\x02\x12\x1b\n" +
+	"\x17GOAL_END_REASON_REMOVED\x10\x03*p\n" +
 	"\n" +
 	"ChoiceKind\x12\x1b\n" +
 	"\x17CHOICE_KIND_UNSPECIFIED\x10\x00\x12\x16\n" +
@@ -1544,49 +1707,55 @@ func file_novatrail_api_v1_cause_proto_rawDescGZIP() []byte {
 	return file_novatrail_api_v1_cause_proto_rawDescData
 }
 
-var file_novatrail_api_v1_cause_proto_enumTypes = make([]protoimpl.EnumInfo, 6)
-var file_novatrail_api_v1_cause_proto_msgTypes = make([]protoimpl.MessageInfo, 8)
+var file_novatrail_api_v1_cause_proto_enumTypes = make([]protoimpl.EnumInfo, 7)
+var file_novatrail_api_v1_cause_proto_msgTypes = make([]protoimpl.MessageInfo, 9)
 var file_novatrail_api_v1_cause_proto_goTypes = []any{
 	(Cause)(0),                    // 0: novatrail.api.v1.Cause
 	(LimitCause)(0),               // 1: novatrail.api.v1.LimitCause
 	(CloseReason)(0),              // 2: novatrail.api.v1.CloseReason
-	(ChoiceKind)(0),               // 3: novatrail.api.v1.ChoiceKind
-	(ReasonCode)(0),               // 4: novatrail.api.v1.ReasonCode
-	(RunEndReason)(0),             // 5: novatrail.api.v1.RunEndReason
-	(*Refusal)(nil),               // 6: novatrail.api.v1.Refusal
-	(*Outcome)(nil),               // 7: novatrail.api.v1.Outcome
-	(*OwnKeyLimit)(nil),           // 8: novatrail.api.v1.OwnKeyLimit
-	(*EngineChoice)(nil),          // 9: novatrail.api.v1.EngineChoice
-	(*Goal)(nil),                  // 10: novatrail.api.v1.Goal
-	(*GoalItem)(nil),              // 11: novatrail.api.v1.GoalItem
-	(*RunEnd)(nil),                // 12: novatrail.api.v1.RunEnd
-	(*EndedSegments)(nil),         // 13: novatrail.api.v1.EndedSegments
-	(*timestamppb.Timestamp)(nil), // 14: google.protobuf.Timestamp
+	(GoalEndReason)(0),            // 3: novatrail.api.v1.GoalEndReason
+	(ChoiceKind)(0),               // 4: novatrail.api.v1.ChoiceKind
+	(ReasonCode)(0),               // 5: novatrail.api.v1.ReasonCode
+	(RunEndReason)(0),             // 6: novatrail.api.v1.RunEndReason
+	(*Refusal)(nil),               // 7: novatrail.api.v1.Refusal
+	(*Outcome)(nil),               // 8: novatrail.api.v1.Outcome
+	(*OwnKeyLimit)(nil),           // 9: novatrail.api.v1.OwnKeyLimit
+	(*EngineChoice)(nil),          // 10: novatrail.api.v1.EngineChoice
+	(*Goal)(nil),                  // 11: novatrail.api.v1.Goal
+	(*GoalItem)(nil),              // 12: novatrail.api.v1.GoalItem
+	(*GoalEnd)(nil),               // 13: novatrail.api.v1.GoalEnd
+	(*RunEnd)(nil),                // 14: novatrail.api.v1.RunEnd
+	(*EndedSegments)(nil),         // 15: novatrail.api.v1.EndedSegments
+	(*timestamppb.Timestamp)(nil), // 16: google.protobuf.Timestamp
 }
 var file_novatrail_api_v1_cause_proto_depIdxs = []int32{
 	0,  // 0: novatrail.api.v1.Refusal.cause:type_name -> novatrail.api.v1.Cause
 	2,  // 1: novatrail.api.v1.Refusal.close_reason:type_name -> novatrail.api.v1.CloseReason
-	14, // 2: novatrail.api.v1.Refusal.next_family_day:type_name -> google.protobuf.Timestamp
-	14, // 3: novatrail.api.v1.Refusal.locked_until:type_name -> google.protobuf.Timestamp
-	12, // 4: novatrail.api.v1.Refusal.run_end:type_name -> novatrail.api.v1.RunEnd
-	13, // 5: novatrail.api.v1.Refusal.ended_segments:type_name -> novatrail.api.v1.EndedSegments
-	14, // 6: novatrail.api.v1.Refusal.next_key_check:type_name -> google.protobuf.Timestamp
+	16, // 2: novatrail.api.v1.Refusal.next_family_day:type_name -> google.protobuf.Timestamp
+	16, // 3: novatrail.api.v1.Refusal.locked_until:type_name -> google.protobuf.Timestamp
+	14, // 4: novatrail.api.v1.Refusal.run_end:type_name -> novatrail.api.v1.RunEnd
+	15, // 5: novatrail.api.v1.Refusal.ended_segments:type_name -> novatrail.api.v1.EndedSegments
+	16, // 6: novatrail.api.v1.Refusal.next_key_check:type_name -> google.protobuf.Timestamp
 	0,  // 7: novatrail.api.v1.Outcome.cause:type_name -> novatrail.api.v1.Cause
-	14, // 8: novatrail.api.v1.Outcome.next_family_day:type_name -> google.protobuf.Timestamp
-	8,  // 9: novatrail.api.v1.Outcome.own_key_limit:type_name -> novatrail.api.v1.OwnKeyLimit
+	16, // 8: novatrail.api.v1.Outcome.next_family_day:type_name -> google.protobuf.Timestamp
+	9,  // 9: novatrail.api.v1.Outcome.own_key_limit:type_name -> novatrail.api.v1.OwnKeyLimit
 	1,  // 10: novatrail.api.v1.OwnKeyLimit.cause:type_name -> novatrail.api.v1.LimitCause
-	14, // 11: novatrail.api.v1.OwnKeyLimit.access_returns:type_name -> google.protobuf.Timestamp
-	3,  // 12: novatrail.api.v1.EngineChoice.kind:type_name -> novatrail.api.v1.ChoiceKind
-	7,  // 13: novatrail.api.v1.EngineChoice.outcome:type_name -> novatrail.api.v1.Outcome
-	11, // 14: novatrail.api.v1.EngineChoice.goal_item:type_name -> novatrail.api.v1.GoalItem
-	11, // 15: novatrail.api.v1.Goal.items:type_name -> novatrail.api.v1.GoalItem
-	5,  // 16: novatrail.api.v1.RunEnd.reason:type_name -> novatrail.api.v1.RunEndReason
-	9,  // 17: novatrail.api.v1.RunEnd.choice:type_name -> novatrail.api.v1.EngineChoice
-	18, // [18:18] is the sub-list for method output_type
-	18, // [18:18] is the sub-list for method input_type
-	18, // [18:18] is the sub-list for extension type_name
-	18, // [18:18] is the sub-list for extension extendee
-	0,  // [0:18] is the sub-list for field type_name
+	16, // 11: novatrail.api.v1.OwnKeyLimit.access_returns:type_name -> google.protobuf.Timestamp
+	4,  // 12: novatrail.api.v1.EngineChoice.kind:type_name -> novatrail.api.v1.ChoiceKind
+	8,  // 13: novatrail.api.v1.EngineChoice.outcome:type_name -> novatrail.api.v1.Outcome
+	12, // 14: novatrail.api.v1.EngineChoice.goal_item:type_name -> novatrail.api.v1.GoalItem
+	12, // 15: novatrail.api.v1.Goal.items:type_name -> novatrail.api.v1.GoalItem
+	16, // 16: novatrail.api.v1.Goal.set_at:type_name -> google.protobuf.Timestamp
+	16, // 17: novatrail.api.v1.Goal.until:type_name -> google.protobuf.Timestamp
+	3,  // 18: novatrail.api.v1.GoalEnd.reason:type_name -> novatrail.api.v1.GoalEndReason
+	16, // 19: novatrail.api.v1.GoalEnd.ended_at:type_name -> google.protobuf.Timestamp
+	6,  // 20: novatrail.api.v1.RunEnd.reason:type_name -> novatrail.api.v1.RunEndReason
+	10, // 21: novatrail.api.v1.RunEnd.choice:type_name -> novatrail.api.v1.EngineChoice
+	22, // [22:22] is the sub-list for method output_type
+	22, // [22:22] is the sub-list for method input_type
+	22, // [22:22] is the sub-list for extension type_name
+	22, // [22:22] is the sub-list for extension extendee
+	0,  // [0:22] is the sub-list for field type_name
 }
 
 func init() { file_novatrail_api_v1_cause_proto_init() }
@@ -1613,8 +1782,8 @@ func file_novatrail_api_v1_cause_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_novatrail_api_v1_cause_proto_rawDesc), len(file_novatrail_api_v1_cause_proto_rawDesc)),
-			NumEnums:      6,
-			NumMessages:   8,
+			NumEnums:      7,
+			NumMessages:   9,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

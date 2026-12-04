@@ -1,6 +1,6 @@
-# error: maxItems at #/goal
-# A goal for the tutor has three items at most.
-format: 9
+# error: unevaluatedProperties at #/goal
+# A goal for the tutor is one area, never a skill.
+format: 10
 profile_id: "p-2"
 owner: false
 pseudonym: "Orbit"
@@ -28,10 +28,14 @@ consent:
     - id: "parent-consent"
       version: 1
 goal:
-  - area: "logic"
+  area: "logic"
+  skill: "olympiad-math/skill/addition"
+  set_at: "2027-01-31T09:00:00Z"
+  until: "2027-02-28T09:00:00Z"
+goal_ends:
   - area: "numbers"
-  - area: "space"
-  - skill: "olympiad-math/skill/addition"
+    reason: "removed"
+    ended_at: "2027-01-30T18:00:00Z"
 connected_modules:
   - module_id: "olympiad-math"
     connected_at: "2026-11-10T10:00:00Z"
@@ -56,17 +60,41 @@ choices:
     last_evidence_seq: 1
     pool_without_ai: false
     age_category: "under_13"
+  - choice_id: "choice-2"
+    kind: "task"
+    chosen_at: "2027-01-31T09:05:00Z"
+    task: "olympiad-math/sum-of-two"
+    reason_code: "to_goal"
+    goal_item:
+      area: "logic"
+    engine_version: "0.1.8"
+    learner_model_version: "0.1.4"
+    package_digests:
+      - package_digest: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+        engine_module: true
+    modules_release: "0.2.0"
+    last_evidence_seq: 3
+    pool_without_ai: false
+    age_category: "under_13"
 evidence:
   - seq: 1
     goal_set_id: "goal-set-1"
     recorded_at: "2026-11-20T09:00:00Z"
+    evidence: {}
+  - seq: 2
+    goal_set_id: "goal-set-2"
+    recorded_at: "2027-01-30T18:00:00Z"
+    evidence: {}
+  - seq: 3
+    goal_set_id: "goal-set-3"
+    recorded_at: "2027-01-31T09:00:00Z"
     evidence: {}
 state:
   state: {}
   learner_model_version: "0.1.0"
   modules_release: "modules_release"
   format_window: "format_window"
-  last_seq: 1
+  last_seq: 3
   modules: []
 works: []
 work_storage: false

@@ -1,15 +1,15 @@
-# Exports a reader accepts: of the account with its .proto files and a device's file, whose profile has a goal for the tutor, a choice toward it and the goal set in its evidence log, of one profile, of a new profile with no attempt, whose state comes with learner-model's .proto and with no observation's, and of a profile with a stored work beside api.zip, whose time its file writes with a fraction of a second, and of a profile with two pages from paper beside api.zip, one task of them framed by hand. Synthetic.
+# Exports a reader accepts: of the account with its .proto files and a device's file, whose profile has a goal for the tutor of one area with its month, a choice toward it and the goal set in its evidence log, of one profile, of a new profile with no attempt, whose state comes with learner-model's .proto and with no observation's, and of a profile with a stored work beside api.zip, whose time its file writes with a fraction of a second, and of a profile with two pages from paper beside api.zip, one task of them framed by hand. Synthetic.
 
 cases:
   - files:
       manifest.json:
-        format: 9
+        format: 10
         scope: "account"
         built_at: "2026-11-10T09:30:00Z"
         app_version: "0.1.0"
-        api_format: "9"
+        api_format: "10"
       api/account.json:
-        format: 9
+        format: 10
         account_id: "account-1"
         adult_stated_at: "2026-11-10T09:30:00Z"
         tariff: "invite"
@@ -35,7 +35,7 @@ cases:
             spent_micro_usd: 12000
             reserved_micro_usd: 0
       api/profiles/p-1.json:
-        format: 9
+        format: 10
         profile_id: "p-1"
         owner: false
         pseudonym: "Comet"
@@ -65,8 +65,10 @@ cases:
           method: "signed_form"
           confirmed_at: "2026-11-10T10:00:00Z"
         goal:
-          - area: "logic"
-          - skill: "olympiad-math/skill/addition"
+          area: "logic"
+          set_at: "2026-11-10T09:41:00Z"
+          until: "2026-12-10T09:41:00Z"
+        goal_ends: []
         connected_modules: []
         lesson_runs: []
         attempts:
@@ -179,7 +181,7 @@ cases:
 
         syntax = \"proto3\";\n"
       device/p-1.json:
-        format: 9
+        format: 10
         profile_id: "p-1"
         attempts:
           - attempt_id: "attempt-2"
@@ -199,13 +201,13 @@ cases:
     accepted: true
   - files:
       manifest.json:
-        format: 9
+        format: 10
         scope: "profile"
         built_at: "2026-11-10T09:30:00Z"
         app_version: "0.1.0"
-        api_format: "9"
+        api_format: "10"
       api/profiles/p-1.json:
-        format: 9
+        format: 10
         profile_id: "p-1"
         owner: false
         pseudonym: "Comet"
@@ -234,7 +236,7 @@ cases:
               version: 1
           method: "signed_form"
           confirmed_at: "2026-11-10T10:00:00Z"
-        goal: []
+        goal_ends: []
         connected_modules: []
         lesson_runs: []
         attempts:
@@ -327,7 +329,7 @@ cases:
 
         syntax = \"proto3\";\n"
       device/p-1.json:
-        format: 9
+        format: 10
         profile_id: "p-1"
         attempts:
           - attempt_id: "attempt-2"
@@ -347,13 +349,13 @@ cases:
     accepted: true
   - files:
       manifest.json:
-        format: 9
+        format: 10
         scope: "profile"
         built_at: "2026-11-10T09:30:00Z"
         app_version: "0.1.0"
-        api_format: "9"
+        api_format: "10"
       api/profiles/p-2.json:
-        format: 9
+        format: 10
         profile_id: "p-2"
         owner: false
         pseudonym: "Orbit"
@@ -380,7 +382,7 @@ cases:
           texts:
             - id: "parent-consent"
               version: 1
-        goal: []
+        goal_ends: []
         connected_modules: []
         lesson_runs: []
         attempts: []
@@ -412,13 +414,13 @@ cases:
     accepted: true
   - files:
       manifest.json:
-        format: 9
+        format: 10
         scope: "profile"
         built_at: "2026-11-10T09:30:00Z"
         app_version: "0.1.0"
-        api_format: "9"
+        api_format: "10"
       api/profiles/p-1.json:
-        format: 9
+        format: 10
         profile_id: "p-1"
         owner: false
         pseudonym: "Comet"
@@ -447,7 +449,7 @@ cases:
               version: 1
           method: "signed_form"
           confirmed_at: "2026-11-10T10:00:00Z"
-        goal: []
+        goal_ends: []
         connected_modules: []
         lesson_runs: []
         attempts:
@@ -549,7 +551,7 @@ cases:
 
         syntax = \"proto3\";\n"
       device/p-1.json:
-        format: 9
+        format: 10
         profile_id: "p-1"
         attempts:
           - attempt_id: "attempt-2"
@@ -567,7 +569,7 @@ cases:
             submissions: []
         lessons: []
       works/p-1/attempt-1.json:
-        format: 9
+        format: 10
         profile_id: "p-1"
         attempt_id: "attempt-1"
         kind: "handwriting"
@@ -588,13 +590,13 @@ cases:
     accepted: true
   - files:
       manifest.json:
-        format: 9
+        format: 10
         scope: "profile"
         built_at: "2026-11-10T09:30:00Z"
         app_version: "0.1.0"
-        api_format: "9"
+        api_format: "10"
       api/profiles/p-1.json:
-        format: 9
+        format: 10
         profile_id: "p-1"
         owner: false
         pseudonym: "Comet"
@@ -623,7 +625,7 @@ cases:
               version: 1
           method: "signed_form"
           confirmed_at: "2026-11-10T10:00:00Z"
-        goal: []
+        goal_ends: []
         connected_modules: []
         lesson_runs: []
         attempts:
@@ -721,7 +723,7 @@ cases:
 
         syntax = \"proto3\";\n"
       device/p-1.json:
-        format: 9
+        format: 10
         profile_id: "p-1"
         attempts:
           - attempt_id: "attempt-2"
@@ -739,7 +741,7 @@ cases:
             submissions: []
         lessons: []
       paper/p-1/page-1.json:
-        format: 9
+        format: 10
         profile_id: "p-1"
         page_id: "page-1"
         taken_at: "2026-11-10T09:20:00Z"
@@ -795,7 +797,7 @@ cases:
               hidden: false
             submissions: []
       paper/p-1/page-2.json:
-        format: 9
+        format: 10
         profile_id: "p-1"
         page_id: "page-2"
         taken_at: "2026-11-10T09:20:00Z"
