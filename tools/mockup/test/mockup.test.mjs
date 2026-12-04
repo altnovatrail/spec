@@ -811,7 +811,7 @@ test("Start of Next begins a task that names the goal's item it is toward: by it
   }
 });
 
-test("the cognitive map as app draws it: a skill not assessed counted nowhere, the tabs shut with Soon, the map of subjects none of which is on it, and the areas by their full titles", async () => {
+test("the cognitive map as app draws it: a skill not assessed counted nowhere, the map of subjects none of which is on it, and the areas by their full titles", async () => {
   const flat = (el) => el.textContent.replace(/\s+/g, " ").trim();
   for (const device of ["ipad", "phone"]) {
     const cog = await drawState("cog", device);
@@ -843,15 +843,6 @@ test("the cognitive map as app draws it: a skill not assessed counted nowhere, t
     assert.equal(q.getAttribute("data-tip"), "What do the colours and marks mean?");
     assert.equal(plain.frame.querySelector(".cm-legend").getAttribute("aria-label"), "What the colours and marks mean");
     plain.doc.defaultView.close();
-
-    const soon = await drawState("cog-soon", device);
-    const tabs = [...soon.frame.querySelectorAll(".cm-tab")];
-    assert.deepEqual(tabs.map(flat), ["Skills", "Progress Soon", "Portrait Soon"]);
-    assert.deepEqual(tabs.map((t) => t.getAttribute("aria-disabled")), [null, "true", "true"]);
-    soon.app.vals("CognitiveMap").tabs.forEach((t) => t.go && t.go());
-    soon.app.flush();
-    assert.equal(flat(soon.frame.querySelector(".cm-tab[aria-selected=true]")), "Skills", "a shut tab takes no tap");
-    soon.doc.defaultView.close();
 
     const none = await drawState("cog-none", device);
     const card = none.frame.querySelector(".cm-prog-empty");
@@ -972,7 +963,7 @@ test("the cognitive map's Progress: the week bar, the chart and the week's map f
     assert.equal(q(".cm-cursor").style.left, "100%");
     assert.deepEqual(qa(".cm-xl").map((e) => e.textContent), ["14 Sep", "5 Oct", "2 Nov", "30 Nov"]);
     assert.equal(flat(q(".cm-chart-sum")), "By this week, 23 of 63 skills mastered; in “Logic and reasoning”, 5.");
-    assert.equal(flat(q(".cm-effect")), "“Logic and reasoning”, goal 1, in the goal since 2 November: +4 skills in it. In the 7 weeks before, +1.");
+    assert.equal(flat(q(".cm-effect")), "“Logic and reasoning”, goal 1, in the goal since 2 November: +4 skills in it. In the 6 weeks before, +1.");
     assert.equal(qa(".cm-row").length, 6);
     assert.equal(qa(".cm-row .cm-hc").length, 66, "every skill a cell of its week");
     assert.deepEqual(qa(".cm-row[aria-pressed=true]").map((r) => flat(r.querySelector(".cm-row-n"))), ["Logic and reasoning"]);
@@ -993,6 +984,8 @@ test("the cognitive map's Progress: the week bar, the chart and the week's map f
     assert.equal(q(".cm-range").value, "1");
     assert.equal(flat(q(".cm-chart-sum")), "By this week, 3 of 63 skills mastered; in “Numbers and counting”, 1.");
     assert.equal(q(".cm-row .cm-hc").style.background, "rgb(10, 132, 255)", "Ordering in progress in week 1, two weeks before it was mastered");
+    assert.equal(q(".cm-gain"), null, "the first week has none before it, so it tells no gain");
+    assert.equal(qa(".cm-hc").filter((c) => c.style.boxShadow !== "none").length, 0, "and rings no cell");
     tap(() => map().h.next());
     assert.equal(q(".cm-range").value, "2");
 

@@ -26,9 +26,6 @@
 .cm-tab{position:relative;height:38px;min-width:112px;padding:0 16px;border-radius:10px;font-size:14px;font-weight:600;color:#1D1D1F}
 .cm-tab::after{content:"";position:absolute;inset:-3px -1px}
 .cm-tab[aria-selected="true"]{background:#FFFFFF;box-shadow:0 1px 3px rgba(0,0,0,0.12)}
-/* A tab that comes later, shut: grey, its "Soon" beside its word, under it where the row has no room for both. */
-.cm-tab-soon{display:inline-flex;flex-wrap:wrap;align-items:center;align-content:center;justify-content:center;gap:2px 6px;color:#8E8E93;line-height:1.2}
-.cm-soon{flex:none;padding:2px 7px;border-radius:999px;background:rgba(118,118,128,0.12);color:#636366;font-size:11px;font-weight:700;line-height:14px}
 .cm-next{flex:none;height:44px;padding:0 16px;border-radius:22px;background:#0071E3;color:#FFFFFF;font-size:14px;font-weight:600;display:flex;align-items:center;gap:6px}
 .cm-anchor{position:relative;flex:none}
 .cm-q{width:44px;height:44px;border-radius:22px;background:#FFFFFF;box-shadow:0 0 0 1px rgba(0,0,0,0.08);font-size:16px;font-weight:600;color:#3A3A3C}
@@ -39,7 +36,6 @@
 .cm-phone .cm-sum{font-size:13px;line-height:18px;min-height:18px}
 .cm-phone .cm-tabs{order:3;flex:1 1 100%;border-radius:11px}
 .cm-phone .cm-tab{flex:1 1 0;min-width:0;padding:0 8px;border-radius:8px}
-.cm-phone .cm-tabs-soon .cm-tab{flex:1 1 auto;min-width:min-content}
 
 .cm-goal{margin-top:10px;min-height:56px;box-sizing:border-box;background:#FFFFFF;border-radius:16px;padding:6px 8px 6px 12px;display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;grid-template-areas:"icon label chips change";align-items:center;gap:8px 12px}
 .cm-goal-icon{grid-area:icon;width:32px;height:32px;border-radius:10px;background:#E8F1FD;color:#0066CC;display:flex;align-items:center;justify-content:center}
@@ -596,7 +592,7 @@
   <div class="cm-ctrls">
   <div role="tablist" aria-label="The map's view" class="{{tabsCls}}">
     <sc-for list="{{tabs}}" as="t" hint-placeholder-count="3">
-      <button role="tab" class="{{t.cls}}" aria-selected="{{t.on}}" aria-disabled="{{t.off}}" onClick="{{t.go}}">{{t.label}}<sc-if value="{{t.soon}}" hint-placeholder-val="{{ false }}"><span class="cm-soon"> Soon</span></sc-if></button>
+      <button role="tab" class="{{t.cls}}" aria-selected="{{t.on}}" aria-disabled="{{t.off}}" onClick="{{t.go}}">{{t.label}}</button>
     </sc-for>
   </div>
   <span class="cm-anchor cm-next-anchor">
@@ -842,7 +838,7 @@
   <section class="cm-card cm-weekbar" aria-label="Week">
     <sc-if value="{{phone}}" hint-placeholder-val="{{ false }}">
       <div class="cm-wb-head">
-        <sc-if value="{{h.ready}}" hint-placeholder-val="{{ true }}"><h2 class="cm-card-title">{{h.weekTitle}}</h2><span class="{{h.gainCls}}">{{h.gainText}}</span></sc-if>
+        <sc-if value="{{h.ready}}" hint-placeholder-val="{{ true }}"><h2 class="cm-card-title">{{h.weekTitle}}</h2><sc-if value="{{h.gainShown}}" hint-placeholder-val="{{ true }}"><span class="{{h.gainCls}}">{{h.gainText}}</span></sc-if></sc-if>
         <sc-if value="{{h.busy}}" hint-placeholder-val="{{ false }}"><span class="cm-card-title" aria-hidden="true"><i class="cm-sk" style="width: 62%; height: 15px"></i></span><i class="cm-sk" aria-hidden="true" style="width: 88px; height: 22px; border-radius: 11px"></i></sc-if>
       </div>
       <sc-if value="{{h.named}}" hint-placeholder-val="{{ true }}"><p class="cm-wb-names">{{h.gainNames}}</p></sc-if>
@@ -870,7 +866,7 @@
       </div>
       <sc-if value="{{pad}}" hint-placeholder-val="{{ true }}">
         <div class="cm-wb-gain">
-          <sc-if value="{{h.ready}}" hint-placeholder-val="{{ true }}"><span class="{{h.gainCls}}">{{h.gainText}}</span><sc-if value="{{h.named}}" hint-placeholder-val="{{ true }}"><p class="cm-wb-names">{{h.gainNames}}</p></sc-if></sc-if>
+          <sc-if value="{{h.ready}}" hint-placeholder-val="{{ true }}"><sc-if value="{{h.gainShown}}" hint-placeholder-val="{{ true }}"><span class="{{h.gainCls}}">{{h.gainText}}</span></sc-if><sc-if value="{{h.named}}" hint-placeholder-val="{{ true }}"><p class="cm-wb-names">{{h.gainNames}}</p></sc-if></sc-if>
           <sc-if value="{{h.busy}}" hint-placeholder-val="{{ false }}"><i class="cm-sk" aria-hidden="true" style="width: 96px; height: 24px; border-radius: 12px"></i><i class="cm-sk" aria-hidden="true" style="width: 80%; height: 12px; margin: 2px 0"></i></sc-if>
         </div>
       </sc-if>
@@ -1154,7 +1150,7 @@
 </sc-if>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"device":{"editor":"enum","options":["ipad","phone","desktop"],"default":"ipad"},"loading":{"editor":"boolean","default":false},"fresh":{"editor":"boolean","default":false},"child":{"editor":"boolean","default":false},"none":{"editor":"boolean","default":false},"connected":{"editor":"boolean","default":false},"unassessed":{"editor":"boolean","default":false},"soon":{"editor":"boolean","default":false},"letters":{"editor":"boolean","default":false},"young":{"editor":"boolean","default":false},"win":{"editor":"boolean","default":false},"$preview":{"width":1114,"height":760}}'>
+<script type="text/x-dc" data-dc-script data-props='{"device":{"editor":"enum","options":["ipad","phone","desktop"],"default":"ipad"},"loading":{"editor":"boolean","default":false},"fresh":{"editor":"boolean","default":false},"child":{"editor":"boolean","default":false},"none":{"editor":"boolean","default":false},"connected":{"editor":"boolean","default":false},"unassessed":{"editor":"boolean","default":false},"letters":{"editor":"boolean","default":false},"young":{"editor":"boolean","default":false},"win":{"editor":"boolean","default":false},"$preview":{"width":1114,"height":760}}'>
 // The cognitive map of draft/cognitive-map/, the author's brief, in the interface mockup's runtime: its data are the brief's,
 // synthetic — six areas fed by five modules that are not Home's —, its words in English.
 // Each area: its name, its initial, and its skills as name:state:modules[:A for an anchor skill]:prerequisites.
@@ -1281,8 +1277,6 @@ class Component extends DCLogic {
   connected() { return this.props.connected === true || this.props.connected === 'true'; }
   // One module with a skill not assessed, by the prop unassessed of Main.dc.html.
   unassessed() { return this.props.unassessed === true || this.props.unassessed === 'true'; }
-  // Progress and Portrait shut with "Soon", as app draws them until it builds them: the prop soon of Main.dc.html.
-  soon() { return this.props.soon === true || this.props.soon === 'true'; }
   // The tutor's letter on Portrait, which app does not build yet, by the board's switch of Main.dc.html, the prop letters: off, the indicators alone.
   letters() { return this.props.letters === true || this.props.letters === 'true'; }
   // A profile of 17 days, by the prop young of Main.dc.html: the brief's map and goal, its window and history shorter, and no change over a month.
@@ -1521,12 +1515,12 @@ class Component extends DCLogic {
     // On a computer's window a count stands at --y0 less its share of --dy, and the lines' box is that band, 1000 high.
     const win = this.win(), at = (v, less) => win ? 'calc(var(--y0) - ' + +(v / top).toFixed(5) + ' * var(--dy)' + (less ? ' - ' + less + 'px' : '') + ')' : (Y(v) - (less || 0)).toFixed(0) + 'px';
     const line = (vs) => vs.map((v, i) => (i ? 'L' : 'M') + (f(i + 1) * 1000).toFixed(1) + ' ' + (win ? (1000 - (v / top) * 1000) : Y(v)).toFixed(1)).join(' ');
-    const tot = series(all), sel = series(A0.sk), gained = all.filter((k) => k.mw === w), first = S.goals[0];
+    const tot = series(all), sel = series(A0.sk), gained = w > 1 ? all.filter((k) => k.mw === w) : [], first = S.goals[0];
     let effect = '';
     if (first && first[0] === 'a') {
       const A = D[+first.slice(2)], sw = S.since[first] || WEEKS;
-      const after = A.sk.filter((k) => k.mw && k.mw >= sw).length, before = A.sk.filter((k) => k.mw && k.mw < sw).length;
-      effect = sw < WEEKS ? '“' + A.name + '”, goal 1, in the goal since ' + this.date(sw) + ': +' + plural(after, 'skill', 'skills') + ' in it. In the ' + plural(sw - 1, 'week', 'weeks') + ' before, +' + before + '.'
+      const after = A.sk.filter((k) => k.mw && k.mw >= sw).length, before = A.sk.filter((k) => k.mw > 1 && k.mw < sw).length;
+      effect = sw < WEEKS ? '“' + A.name + '”, goal 1, in the goal since ' + this.date(sw) + ': +' + plural(after, 'skill', 'skills') + ' in it.' + (sw > 2 ? ' In the ' + plural(sw - 2, 'week', 'weeks') + ' before, +' + before + '.' : '')
         : '“' + A.name + '”, goal 1, in the goal from this week.';
     }
     const weekTitle = 'Week from ' + this.date(w) + (w === WEEKS ? ' — now' : ''), ring = '0 0 0 ' + this.size(1.5, 2) + ' #FFFFFF, 0 0 0 ' + this.size(3, 4) + ' #0071E3';
@@ -1535,7 +1529,7 @@ class Component extends DCLogic {
         const gk = gAreaK[A.ai];
         return { name: A.name, ini: A.ini, isGoal: !!gk, notGoal: !gk, goalK: gk || '', goalLabel: gk ? 'Goal ' + gk : '', on: S.area === A.ai,
           count: by(A.sk, w) + ' of ' + graded(A.sk) + ' mastered', pick: () => busy || (this.stopPlay(), this.setState({ area: A.ai })),
-          cells: A.cells.map((k) => { const st = this.stateAt(k, w); return { ...ST[st], ...ICON[st], sh: k.mw === w ? ring : 'none' }; }) };
+          cells: A.cells.map((k) => { const st = this.stateAt(k, w); return { ...ST[st], ...ICON[st], sh: w > 1 && k.mw === w ? ring : 'none' }; }) };
       }),
       mapTitle: PH ? 'Areas — tap one to show it on the chart' : weekTitle, titled: PH || !busy, untitled: !PH && busy,
       areaName: A0.name, box: '0 0 1000 ' + (win ? 1000 : P.h),
@@ -1551,7 +1545,8 @@ class Component extends DCLogic {
       weekSummary: 'By this week, ' + tot[w - 1] + ' of ' + graded(all) + ' skills mastered; in “' + A0.name + '”, ' + sel[w - 1] + '.',
       effect, hasEffect: !!effect, skEffect: this.size(74, 58),
       // A week with nothing mastered says so in place of the count and the names, and rings no cell.
-      weekTitle, gainText: gained.length ? '+' + gained.length + ' this week' : 'Nothing new this week', gainCls: 'cm-gain' + (gained.length ? '' : ' cm-gain-none'),
+      // The history's first week has no week before it, so it tells no gain and rings no cell.
+      weekTitle, gainShown: w > 1, gainText: gained.length ? '+' + gained.length + ' this week' : 'Nothing new this week', gainCls: 'cm-gain' + (gained.length ? '' : ' cm-gain-none'),
       gainNames: gained.map((k) => k.n).join(', '), named: !busy && gained.length > 0,
       week: String(w), weekLabel: 'Week ' + w + ' of ' + WEEKS, weekText: 'Week ' + w + ' of ' + WEEKS + ', from ' + this.date(w),
       ticks: Array.from({ length: WEEKS }, (_, i) => ({ t: String(i + 1) })), noPrev: busy || w === 1, noNext: busy || w === WEEKS,
@@ -1739,10 +1734,9 @@ class Component extends DCLogic {
         add: () => { const d = this.state.draft; if (d.length < 3) this.setDraft(d.concat(['s:' + k.n])); } };
     });
     // While the map is read, the other tabs take no tap.
-    // Progress and Portrait shut with "Soon" where the board says so, grey and taking no tap.
     const tab = (id, label) => {
-      const soon = this.soon() && id !== 'skills', off = soon || (loading && S.tab !== id);
-      return { label, soon, cls: 'cm-tab' + (soon ? ' cm-tab-soon' : ''), on: String(S.tab === id), off: off || undefined, go: off ? undefined : () => this.openTab(id) };
+      const off = loading && S.tab !== id;
+      return { label, cls: 'cm-tab', on: String(S.tab === id), off: off || undefined, go: off ? undefined : () => this.openTab(id) };
     };
     // Progress: its shapes until the history is worked out; for a profile younger than a week, no history at all.
     const onSkills = !none && S.tab === 'skills', onProg = !none && S.tab === 'progress', fresh = this.fresh();
@@ -1761,7 +1755,7 @@ class Component extends DCLogic {
       toSubjects: () => typeof this.props.subjects === 'function' && this.props.subjects(),
       // A profile younger than the window of the indicators has no month to count; nothing due, no word of it.
       summary: [mastered + ' of ' + graded + ' mastered', fresh || this.young() ? '' : '+' + month + ' this month', review ? review + ' due for review' : ''].filter(Boolean).join(' · '),
-      tabs: [tab('skills', 'Skills'), tab('progress', 'Progress'), tab('portrait', 'Portrait')], tabsCls: 'cm-tabs' + (this.soon() ? ' cm-tabs-soon' : ''),
+      tabs: [tab('skills', 'Skills'), tab('progress', 'Progress'), tab('portrait', 'Portrait')], tabsCls: 'cm-tabs',
       goalChips: gInfo.map((g) => ({ k: g.k, n: g.n, meta: g.meta, isSkill: g.isSkill, none: g.none, cls: 'cm-chip' + (g.none ? ' cm-chip-none' : '') })), noGoal: !goals.length, editText: goals.length ? 'Change' : 'Set a goal',
       child: this.child() && goals.length > 0, pinLock, editCls: 'cm-change' + (pinLock ? ' cm-lockb' : ''), editLabel: pinLock ? (goals.length ? 'Change' : 'Set a goal') + ', behind the PIN' : undefined,
       // On the phone the card's row, a button with its chevron at the right end: the preview's first skill, or with none every subject

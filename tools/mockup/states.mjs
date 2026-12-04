@@ -209,8 +209,6 @@ export const STATES = [
   // A skill not assessed, whose tasks give no verdict, by the board's switch: a new skill of Drawing, so that no count of the map changes.
   { name: "cog-not-assessed", desktop: true, title: "The cognitive map with a skill not assessed: its cell white in its frame, counted in no heading and no line", from: "cog", shows: "23 of 63 mastered · +4 this month · 5 due for review", run: (t) => t.c.setState({ cogUnassessed: true }) },
   { name: "cog-not-assessed-legend", desktop: true, title: "The cognitive map with a skill not assessed, the legend from ?: Not assessed after the rubric's mark", from: "cog-not-assessed", shows: "Not assessed", run: (t) => t.vals("CognitiveMap").toggleLegend() },
-  // Progress and Portrait shut with "Soon", as app draws them until it builds them, by the board's switch.
-  { name: "cog-soon", desktop: true, title: "The cognitive map, Progress and Portrait shut with Soon, Skills open", from: "cog", shows: "Progress Soon", run: (t) => t.c.setState({ cogSoon: true }) },
   { name: "cog-next", desktop: true, title: "The cognitive map, Next: the first five skills toward the goal, each with its item and module, the rule of two tasks of three, and Start", from: "cog", shows: "Two tasks of three lead to the goal", run: (t) => t.vals("CognitiveMap").toggleNext() },
   // Next opened while PreviewGoal is read, and once it has failed: the profile's preview as api gives it, which no tap of the mockup makes.
   { name: "cog-next-loading", desktop: true, title: "The cognitive map, Next while its preview is read: its rows as shapes, Start and its note standing", from: "cog", shows: "Next from the tutor", run: (t) => (t.comp("CognitiveMap").setState({ pv: "busy" }), t.vals("CognitiveMap").toggleNext()) },
@@ -279,7 +277,7 @@ export const STATES = [
     name: "cog-progress", desktop: true,
     title: "The cognitive map, Progress: the week bar, the chart of the skills mastered by week and the map of this week, a row per area",
     from: "cog",
-    shows: "“Logic and reasoning”, goal 1, in the goal since 2 November: +4 skills in it. In the 7 weeks before, +1.",
+    shows: "“Logic and reasoning”, goal 1, in the goal since 2 November: +4 skills in it. In the 6 weeks before, +1.",
     run: (t) => t.vals("CognitiveMap").tabs[1].go(),
   },
   {
