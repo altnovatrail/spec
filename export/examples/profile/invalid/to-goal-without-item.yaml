@@ -1,6 +1,6 @@
 # error: required at #/choices/0
 # A choice toward the goal names the item of the goal it leads to.
-format: 8
+format: 9
 profile_id: "p-2"
 owner: false
 pseudonym: "Orbit"

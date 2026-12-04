@@ -62,7 +62,7 @@ const read = (file) => JSON.parse(fs.readFileSync(path.join(spec, file), "utf8")
 test("spec's own widget-protocol/ passes, every part of it counted", () => {
   const { errors, stats } = checkWidgetProtocol(spec);
   assert.deepEqual(errors, []);
-  assert.equal(stats.schemas, 7);
+  assert.equal(stats.schemas, 8);
   assert.ok(stats.examples > 100 && stats.cases > 15 && stats.documents === 7, JSON.stringify(stats));
 });
 
@@ -76,8 +76,8 @@ test("a root with no widget-protocol/ says so", () => {
 });
 
 test("VERSION is MAJOR.MINOR from 1.0, which every $id names", () => {
-  expectSome([[`${W}/VERSION`, "1.0\n", "0.3\n"]], /VERSION:1: the protocol's version is MAJOR\.MINOR and a newline, its major version 1 or more/);
-  expectSome([[`${W}/VERSION`, "1.0\n", "1.1\n"]], /\$id is https:\/\/altnovatrail\.github\.io\/spec\/widget-protocol\/1\.1\/bundle\.schema\.json/);
+  expectSome([[`${W}/VERSION`, "1.1\n", "0.3\n"]], /VERSION:1: the protocol's version is MAJOR\.MINOR and a newline, its major version 1 or more/);
+  expectSome([[`${W}/VERSION`, "1.1\n", "1.2\n"]], /\$id is https:\/\/altnovatrail\.github\.io\/spec\/widget-protocol\/1\.2\/bundle\.schema\.json/);
   expectSome([[`${W}/VERSION`, null, null]], /VERSION:0: no VERSION/);
 });
 
@@ -90,6 +90,10 @@ test("a file the layout does not know, and a schema the text names but the folde
 test("a schema off the conventions is named", () => {
   expectSome([[`${W}/schemas/bundle.schema.json`, '"title": "A bundle\'s file",', ""]], /bundle\.schema\.json:\d+: the root has title/);
   expectSome([[`${W}/schemas/bundle.schema.json`, '"title": "A bundle\'s file",', '"title": "A bundle\'s file", "x-open": true,']], /x-open: widget-protocol\/ has no open view/);
+  // The handles name their fields as a tool of the Model Context Protocol does, and no other schema.
+  expectSome([[`${W}/schemas/bundle.schema.json`, '"kind_version": {', '"kindVersion": {']], /bundle\.schema\.json:\d+: kindVersion: a name in snake_case/);
+  expectSome([[`${W}/schemas/handles.schema.json`, '"inputSchema": {', '"input_schema": {']], /handles\.schema\.json:\d+: input_schema: a name in camelCase/);
+  expectSome([[`${W}/schemas/handles.schema.json`, null, null]], /schemas:0: no handles\.schema\.json, which the text names/);
 });
 
 test("an example of a message is named by its definition, passes it, and every definition has both kinds", () => {
@@ -142,7 +146,7 @@ test("the command prints ok on spec's widget-protocol/, and the errors and their
   const log = mock.method(console, "log", () => {});
   try {
     widgetProtocolCheck(spec);
-    assert.match(log.mock.calls[0].arguments[0], /^widget-protocol-check: ok — 7 schemas, \d+ examples, \d+ cases of the conformance tests, 7 documents$/);
+    assert.match(log.mock.calls[0].arguments[0], /^widget-protocol-check: ok — 8 schemas, \d+ examples, \d+ cases of the conformance tests, 7 documents$/);
   } finally {
     log.mock.restore();
     process.exitCode = 0;

@@ -18,8 +18,9 @@ export const ID_PREFIX = "https://altnovatrail.github.io/spec/format/";
 
 // A part: its folder, the prefix of each $id, whether its schemas may mark fields x-open (only the
 // format has an open view), and in camelCase the schemas whose fields are named in camelCase rather
-// than snake_case — deployment.schema.json alone, whose names are those that app reads, the keys of
-// a Firebase project's configuration. The names of $defs stay in snake_case everywhere.
+// than snake_case — deployment.schema.json, whose names are those that app reads, the keys of a
+// Firebase project's configuration, and the widget protocol's handles.schema.json, whose names are a
+// tool's of the Model Context Protocol. The names of $defs stay in snake_case everywhere.
 export const FORMAT_PART = { folder: "format", prefix: ID_PREFIX, open: true };
 
 // The keywords a schema may use, by what their values hold. Left out of 2020-12: $anchor, $dynamicRef, $dynamicAnchor and $vocabulary, since a reference names only

@@ -81,6 +81,10 @@ const EXPORT_V6 = "exportv6";
 // exportv8, in place of exportv7, which the lines 0.23 and 0.24 hold: the goal for the tutor.
 export const EXPORT_V8_LINE = "0.25";
 const EXPORT_V7 = "exportv7";
+// spec's first line whose package holds the types of the format of the export's version 9,
+// exportv9, in place of exportv8, which the lines 0.25 and 0.26 hold: the portrait's letter.
+export const EXPORT_V9_LINE = "0.27";
+const EXPORT_V8 = "exportv8";
 // The package's folder of the page, as format/ holds it, and the repository's, which tools/types
 // writes.
 const PAGE = "format";
@@ -144,7 +148,7 @@ const holdsExport = (version) => fromLine(version, FIRST_EXPORT_LINE);
 const holdsAreas = (version) => fromLine(version, FIRST_AREAS_LINE);
 const holdsWidgetProtocol = (version) => fromLine(version, FIRST_WIDGET_PROTOCOL_LINE);
 const exportPackageOf = (version) =>
-  fromLine(version, EXPORT_V8_LINE) ? EXPORT_PACKAGE : fromLine(version, EXPORT_V7_LINE) ? EXPORT_V7 : fromLine(version, EXPORT_V6_LINE) ? EXPORT_V6 : fromLine(version, EXPORT_V5_LINE) ? EXPORT_V5 : fromLine(version, EXPORT_V4_LINE) ? EXPORT_V4 : fromLine(version, EXPORT_V3_LINE) ? EXPORT_V3 : fromLine(version, EXPORT_V2_LINE) ? EXPORT_V2 : EXPORT_V1;
+  fromLine(version, EXPORT_V9_LINE) ? EXPORT_PACKAGE : fromLine(version, EXPORT_V8_LINE) ? EXPORT_V8 : fromLine(version, EXPORT_V7_LINE) ? EXPORT_V7 : fromLine(version, EXPORT_V6_LINE) ? EXPORT_V6 : fromLine(version, EXPORT_V5_LINE) ? EXPORT_V5 : fromLine(version, EXPORT_V4_LINE) ? EXPORT_V4 : fromLine(version, EXPORT_V3_LINE) ? EXPORT_V3 : fromLine(version, EXPORT_V2_LINE) ? EXPORT_V2 : EXPORT_V1;
 
 // The name npm pack gives the package's archive of version: the scope's @ dropped, its / a dash.
 export function archiveOf(version) {

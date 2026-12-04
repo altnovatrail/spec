@@ -105,6 +105,8 @@ const (
 	TutorReply_TUTOR_REPLY_OPENING TutorReply = 5
 	// The tutor's answer to the learner's question on a task, `AskTutor`.
 	TutorReply_TUTOR_REPLY_ANSWER TutorReply = 6
+	// The portrait's letter, `ProgressService.GetPortraitLetter`, of no attempt.
+	TutorReply_TUTOR_REPLY_PORTRAIT_LETTER TutorReply = 7
 )
 
 // Enum value maps for TutorReply.
@@ -117,6 +119,7 @@ var (
 		4: "TUTOR_REPLY_ESSAY_FEEDBACK",
 		5: "TUTOR_REPLY_OPENING",
 		6: "TUTOR_REPLY_ANSWER",
+		7: "TUTOR_REPLY_PORTRAIT_LETTER",
 	}
 	TutorReply_value = map[string]int32{
 		"TUTOR_REPLY_UNSPECIFIED":           0,
@@ -126,6 +129,7 @@ var (
 		"TUTOR_REPLY_ESSAY_FEEDBACK":        4,
 		"TUTOR_REPLY_OPENING":               5,
 		"TUTOR_REPLY_ANSWER":                6,
+		"TUTOR_REPLY_PORTRAIT_LETTER":       7,
 	}
 )
 
@@ -3064,9 +3068,10 @@ func (x *ShowSolutionResponse) GetNext() *Next {
 // A report of a problem with the tutor's words.
 type ReportProblemRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The profile whose attempt it is.
+	// The profile whose attempt, or whose portrait's letter, it is.
 	ProfileId string `protobuf:"bytes,1,opt,name=profile_id,json=profileId,proto3" json:"profile_id,omitempty"`
-	// The attempt.
+	// The attempt. Beside the portrait's letter, which is of no attempt, empty: an attempt named
+	// there gets the code `invalid_argument`.
 	AttemptId string `protobuf:"bytes,2,opt,name=attempt_id,json=attemptId,proto3" json:"attempt_id,omitempty"`
 	// The idempotency key of this action.
 	IdempotencyKey string `protobuf:"bytes,3,opt,name=idempotency_key,json=idempotencyKey,proto3" json:"idempotency_key,omitempty"`
@@ -3076,12 +3081,18 @@ type ReportProblemRequest struct {
 	Rung int32 `protobuf:"varint,5,opt,name=rung,proto3" json:"rung,omitempty"`
 	// The tutor's words as `app` showed them, from 1 to 4000 Unicode code points: `api` keeps none of
 	// the words of a correct answer and of the feedback of an essay, and the operator reads what
-	// was said.
+	// was said. Of the portrait's letter, from 1 to 8000: its paragraphs and its books, as `app`
+	// showed them, since a new letter replaces the one reported.
 	Words string `protobuf:"bytes,6,opt,name=words,proto3" json:"words,omitempty"`
 	// What is wrong with them, by a word of the closed set.
 	Kind ProblemKind `protobuf:"varint,7,opt,name=kind,proto3,enum=novatrail.api.v1.ProblemKind" json:"kind,omitempty"`
 	// What the person writes beside it, up to 1000 Unicode code points; empty when nothing.
-	Text          string `protobuf:"bytes,8,opt,name=text,proto3" json:"text,omitempty"`
+	Text string `protobuf:"bytes,8,opt,name=text,proto3" json:"text,omitempty"`
+	// Whose action it is, beside the portrait's letter: an adult's, or the learner's at a profile of
+	// the category `adult`, as at `ProgressService.GetPortraitLetter`, with its rights; there,
+	// `ACTION_UNSPECIFIED` gets the code `invalid_argument`. Not read beside an attempt, whose report
+	// is a learning request.
+	Action        Action `protobuf:"varint,9,opt,name=action,proto3,enum=novatrail.api.v1.Action" json:"action,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -3170,6 +3181,13 @@ func (x *ReportProblemRequest) GetText() string {
 		return x.Text
 	}
 	return ""
+}
+
+func (x *ReportProblemRequest) GetAction() Action {
+	if x != nil {
+		return x.Action
+	}
+	return Action_ACTION_UNSPECIFIED
 }
 
 // The report received.
@@ -4390,7 +4408,7 @@ const file_novatrail_api_v1_attempt_proto_rawDesc = "" +
 	"\x10own_key_provider\x18\x05 \x01(\tR\x0eownKeyProvider\"x\n" +
 	"\x14ShowSolutionResponse\x124\n" +
 	"\x06solved\x18\x01 \x01(\v2\x1c.novatrail.api.v1.SolvedTaskR\x06solved\x12*\n" +
-	"\x04next\x18\x02 \x01(\v2\x16.novatrail.api.v1.NextR\x04next\"\xa2\x02\n" +
+	"\x04next\x18\x02 \x01(\v2\x16.novatrail.api.v1.NextR\x04next\"\xd4\x02\n" +
 	"\x14ReportProblemRequest\x12\x1d\n" +
 	"\n" +
 	"profile_id\x18\x01 \x01(\tR\tprofileId\x12\x1d\n" +
@@ -4401,7 +4419,8 @@ const file_novatrail_api_v1_attempt_proto_rawDesc = "" +
 	"\x04rung\x18\x05 \x01(\x05R\x04rung\x12\x14\n" +
 	"\x05words\x18\x06 \x01(\tR\x05words\x121\n" +
 	"\x04kind\x18\a \x01(\x0e2\x1d.novatrail.api.v1.ProblemKindR\x04kind\x12\x12\n" +
-	"\x04text\x18\b \x01(\tR\x04text\"m\n" +
+	"\x04text\x18\b \x01(\tR\x04text\x120\n" +
+	"\x06action\x18\t \x01(\x0e2\x18.novatrail.api.v1.ActionR\x06action\"m\n" +
 	"\x15ReportProblemResponse\x12\x1b\n" +
 	"\treport_id\x18\x01 \x01(\tR\breportId\x127\n" +
 	"\treview_by\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\breviewBy\"\xb9\x01\n" +
@@ -4465,7 +4484,7 @@ const file_novatrail_api_v1_attempt_proto_rawDesc = "" +
 	"\x1aSUBMISSION_END_UNSPECIFIED\x10\x00\x12\x1b\n" +
 	"\x17SUBMISSION_END_FEEDBACK\x10\x01\x12\x1d\n" +
 	"\x19SUBMISSION_END_UNREADABLE\x10\x02\x12\x1c\n" +
-	"\x18SUBMISSION_END_UNCHECKED\x10\x03*\xd7\x01\n" +
+	"\x18SUBMISSION_END_UNCHECKED\x10\x03*\xf8\x01\n" +
 	"\n" +
 	"TutorReply\x12\x1b\n" +
 	"\x17TUTOR_REPLY_UNSPECIFIED\x10\x00\x12\x14\n" +
@@ -4474,7 +4493,8 @@ const file_novatrail_api_v1_attempt_proto_rawDesc = "" +
 	"\x1aTUTOR_REPLY_CORRECT_ANSWER\x10\x03\x12\x1e\n" +
 	"\x1aTUTOR_REPLY_ESSAY_FEEDBACK\x10\x04\x12\x17\n" +
 	"\x13TUTOR_REPLY_OPENING\x10\x05\x12\x16\n" +
-	"\x12TUTOR_REPLY_ANSWER\x10\x06*\xc8\x01\n" +
+	"\x12TUTOR_REPLY_ANSWER\x10\x06\x12\x1f\n" +
+	"\x1bTUTOR_REPLY_PORTRAIT_LETTER\x10\a*\xc8\x01\n" +
 	"\vProblemKind\x12\x1c\n" +
 	"\x18PROBLEM_KIND_UNSPECIFIED\x10\x00\x12\x16\n" +
 	"\x12PROBLEM_KIND_WRONG\x10\x01\x12\x18\n" +
@@ -4635,57 +4655,58 @@ var file_novatrail_api_v1_attempt_proto_depIdxs = []int32{
 	51, // 44: novatrail.api.v1.ShowSolutionResponse.next:type_name -> novatrail.api.v1.Next
 	1,  // 45: novatrail.api.v1.ReportProblemRequest.reply:type_name -> novatrail.api.v1.TutorReply
 	2,  // 46: novatrail.api.v1.ReportProblemRequest.kind:type_name -> novatrail.api.v1.ProblemKind
-	56, // 47: novatrail.api.v1.ReportProblemResponse.review_by:type_name -> google.protobuf.Timestamp
-	42, // 48: novatrail.api.v1.Work.sheet:type_name -> novatrail.api.v1.SheetWork
-	43, // 49: novatrail.api.v1.Work.workbook:type_name -> novatrail.api.v1.WorkbookWork
-	44, // 50: novatrail.api.v1.Work.paper:type_name -> novatrail.api.v1.PaperWork
-	45, // 51: novatrail.api.v1.WorkbookWork.boxes:type_name -> novatrail.api.v1.BoxCrop
-	57, // 52: novatrail.api.v1.BoxCrop.answer_slot:type_name -> novatrail.observation.v1.AnswerSlotPlace
-	57, // 53: novatrail.api.v1.TappedChoice.answer_slot:type_name -> novatrail.observation.v1.AnswerSlotPlace
-	49, // 54: novatrail.api.v1.ItemVerdict.answer_slots:type_name -> novatrail.api.v1.AnswerSlotVerdict
-	57, // 55: novatrail.api.v1.AnswerSlotVerdict.answer_slot:type_name -> novatrail.observation.v1.AnswerSlotPlace
-	58, // 56: novatrail.api.v1.AnswerSlotVerdict.crop_box:type_name -> novatrail.observation.v1.CropBox
-	52, // 57: novatrail.api.v1.SolvedTask.keys:type_name -> novatrail.api.v1.AnswerSlotKey
-	59, // 58: novatrail.api.v1.Next.choice:type_name -> novatrail.api.v1.EngineChoice
-	57, // 59: novatrail.api.v1.AnswerSlotKey.answer_slot:type_name -> novatrail.observation.v1.AnswerSlotPlace
-	4,  // 60: novatrail.api.v1.Mark.kind:type_name -> novatrail.api.v1.MarkKind
-	57, // 61: novatrail.api.v1.Mark.answer_slot:type_name -> novatrail.observation.v1.AnswerSlotPlace
-	58, // 62: novatrail.api.v1.Mark.crop_box:type_name -> novatrail.observation.v1.CropBox
-	5,  // 63: novatrail.api.v1.AttemptService.SubmitWork:input_type -> novatrail.api.v1.SubmitWorkRequest
-	9,  // 64: novatrail.api.v1.AttemptService.GetCheckProgress:input_type -> novatrail.api.v1.GetCheckProgressRequest
-	7,  // 65: novatrail.api.v1.AttemptService.SubmitEssay:input_type -> novatrail.api.v1.SubmitEssayRequest
-	11, // 66: novatrail.api.v1.AttemptService.Done:input_type -> novatrail.api.v1.DoneRequest
-	13, // 67: novatrail.api.v1.AttemptService.GetRungWords:input_type -> novatrail.api.v1.GetRungWordsRequest
-	15, // 68: novatrail.api.v1.AttemptService.GetCorrectAnswerWords:input_type -> novatrail.api.v1.GetCorrectAnswerWordsRequest
-	17, // 69: novatrail.api.v1.AttemptService.ExplainDifferently:input_type -> novatrail.api.v1.ExplainDifferentlyRequest
-	19, // 70: novatrail.api.v1.AttemptService.GetHint:input_type -> novatrail.api.v1.GetHintRequest
-	20, // 71: novatrail.api.v1.AttemptService.GetOpeningWords:input_type -> novatrail.api.v1.GetOpeningWordsRequest
-	22, // 72: novatrail.api.v1.AttemptService.AskTutor:input_type -> novatrail.api.v1.AskTutorRequest
-	25, // 73: novatrail.api.v1.AttemptService.AskGrownUp:input_type -> novatrail.api.v1.AskGrownUpRequest
-	30, // 74: novatrail.api.v1.AttemptService.ReadStatement:input_type -> novatrail.api.v1.ReadStatementRequest
-	35, // 75: novatrail.api.v1.AttemptService.BeginStep:input_type -> novatrail.api.v1.BeginStepRequest
-	37, // 76: novatrail.api.v1.AttemptService.ShowSolution:input_type -> novatrail.api.v1.ShowSolutionRequest
-	39, // 77: novatrail.api.v1.AttemptService.ReportProblem:input_type -> novatrail.api.v1.ReportProblemRequest
-	6,  // 78: novatrail.api.v1.AttemptService.SubmitWork:output_type -> novatrail.api.v1.SubmitWorkResponse
-	10, // 79: novatrail.api.v1.AttemptService.GetCheckProgress:output_type -> novatrail.api.v1.GetCheckProgressResponse
-	8,  // 80: novatrail.api.v1.AttemptService.SubmitEssay:output_type -> novatrail.api.v1.SubmitEssayResponse
-	12, // 81: novatrail.api.v1.AttemptService.Done:output_type -> novatrail.api.v1.DoneResponse
-	14, // 82: novatrail.api.v1.AttemptService.GetRungWords:output_type -> novatrail.api.v1.GetRungWordsResponse
-	16, // 83: novatrail.api.v1.AttemptService.GetCorrectAnswerWords:output_type -> novatrail.api.v1.GetCorrectAnswerWordsResponse
-	18, // 84: novatrail.api.v1.AttemptService.ExplainDifferently:output_type -> novatrail.api.v1.ExplainDifferentlyResponse
-	32, // 85: novatrail.api.v1.AttemptService.GetHint:output_type -> novatrail.api.v1.GetHintResponse
-	21, // 86: novatrail.api.v1.AttemptService.GetOpeningWords:output_type -> novatrail.api.v1.GetOpeningWordsResponse
-	24, // 87: novatrail.api.v1.AttemptService.AskTutor:output_type -> novatrail.api.v1.AskTutorResponse
-	28, // 88: novatrail.api.v1.AttemptService.AskGrownUp:output_type -> novatrail.api.v1.AskGrownUpResponse
-	31, // 89: novatrail.api.v1.AttemptService.ReadStatement:output_type -> novatrail.api.v1.ReadStatementResponse
-	36, // 90: novatrail.api.v1.AttemptService.BeginStep:output_type -> novatrail.api.v1.BeginStepResponse
-	38, // 91: novatrail.api.v1.AttemptService.ShowSolution:output_type -> novatrail.api.v1.ShowSolutionResponse
-	40, // 92: novatrail.api.v1.AttemptService.ReportProblem:output_type -> novatrail.api.v1.ReportProblemResponse
-	78, // [78:93] is the sub-list for method output_type
-	63, // [63:78] is the sub-list for method input_type
-	63, // [63:63] is the sub-list for extension type_name
-	63, // [63:63] is the sub-list for extension extendee
-	0,  // [0:63] is the sub-list for field type_name
+	3,  // 47: novatrail.api.v1.ReportProblemRequest.action:type_name -> novatrail.api.v1.Action
+	56, // 48: novatrail.api.v1.ReportProblemResponse.review_by:type_name -> google.protobuf.Timestamp
+	42, // 49: novatrail.api.v1.Work.sheet:type_name -> novatrail.api.v1.SheetWork
+	43, // 50: novatrail.api.v1.Work.workbook:type_name -> novatrail.api.v1.WorkbookWork
+	44, // 51: novatrail.api.v1.Work.paper:type_name -> novatrail.api.v1.PaperWork
+	45, // 52: novatrail.api.v1.WorkbookWork.boxes:type_name -> novatrail.api.v1.BoxCrop
+	57, // 53: novatrail.api.v1.BoxCrop.answer_slot:type_name -> novatrail.observation.v1.AnswerSlotPlace
+	57, // 54: novatrail.api.v1.TappedChoice.answer_slot:type_name -> novatrail.observation.v1.AnswerSlotPlace
+	49, // 55: novatrail.api.v1.ItemVerdict.answer_slots:type_name -> novatrail.api.v1.AnswerSlotVerdict
+	57, // 56: novatrail.api.v1.AnswerSlotVerdict.answer_slot:type_name -> novatrail.observation.v1.AnswerSlotPlace
+	58, // 57: novatrail.api.v1.AnswerSlotVerdict.crop_box:type_name -> novatrail.observation.v1.CropBox
+	52, // 58: novatrail.api.v1.SolvedTask.keys:type_name -> novatrail.api.v1.AnswerSlotKey
+	59, // 59: novatrail.api.v1.Next.choice:type_name -> novatrail.api.v1.EngineChoice
+	57, // 60: novatrail.api.v1.AnswerSlotKey.answer_slot:type_name -> novatrail.observation.v1.AnswerSlotPlace
+	4,  // 61: novatrail.api.v1.Mark.kind:type_name -> novatrail.api.v1.MarkKind
+	57, // 62: novatrail.api.v1.Mark.answer_slot:type_name -> novatrail.observation.v1.AnswerSlotPlace
+	58, // 63: novatrail.api.v1.Mark.crop_box:type_name -> novatrail.observation.v1.CropBox
+	5,  // 64: novatrail.api.v1.AttemptService.SubmitWork:input_type -> novatrail.api.v1.SubmitWorkRequest
+	9,  // 65: novatrail.api.v1.AttemptService.GetCheckProgress:input_type -> novatrail.api.v1.GetCheckProgressRequest
+	7,  // 66: novatrail.api.v1.AttemptService.SubmitEssay:input_type -> novatrail.api.v1.SubmitEssayRequest
+	11, // 67: novatrail.api.v1.AttemptService.Done:input_type -> novatrail.api.v1.DoneRequest
+	13, // 68: novatrail.api.v1.AttemptService.GetRungWords:input_type -> novatrail.api.v1.GetRungWordsRequest
+	15, // 69: novatrail.api.v1.AttemptService.GetCorrectAnswerWords:input_type -> novatrail.api.v1.GetCorrectAnswerWordsRequest
+	17, // 70: novatrail.api.v1.AttemptService.ExplainDifferently:input_type -> novatrail.api.v1.ExplainDifferentlyRequest
+	19, // 71: novatrail.api.v1.AttemptService.GetHint:input_type -> novatrail.api.v1.GetHintRequest
+	20, // 72: novatrail.api.v1.AttemptService.GetOpeningWords:input_type -> novatrail.api.v1.GetOpeningWordsRequest
+	22, // 73: novatrail.api.v1.AttemptService.AskTutor:input_type -> novatrail.api.v1.AskTutorRequest
+	25, // 74: novatrail.api.v1.AttemptService.AskGrownUp:input_type -> novatrail.api.v1.AskGrownUpRequest
+	30, // 75: novatrail.api.v1.AttemptService.ReadStatement:input_type -> novatrail.api.v1.ReadStatementRequest
+	35, // 76: novatrail.api.v1.AttemptService.BeginStep:input_type -> novatrail.api.v1.BeginStepRequest
+	37, // 77: novatrail.api.v1.AttemptService.ShowSolution:input_type -> novatrail.api.v1.ShowSolutionRequest
+	39, // 78: novatrail.api.v1.AttemptService.ReportProblem:input_type -> novatrail.api.v1.ReportProblemRequest
+	6,  // 79: novatrail.api.v1.AttemptService.SubmitWork:output_type -> novatrail.api.v1.SubmitWorkResponse
+	10, // 80: novatrail.api.v1.AttemptService.GetCheckProgress:output_type -> novatrail.api.v1.GetCheckProgressResponse
+	8,  // 81: novatrail.api.v1.AttemptService.SubmitEssay:output_type -> novatrail.api.v1.SubmitEssayResponse
+	12, // 82: novatrail.api.v1.AttemptService.Done:output_type -> novatrail.api.v1.DoneResponse
+	14, // 83: novatrail.api.v1.AttemptService.GetRungWords:output_type -> novatrail.api.v1.GetRungWordsResponse
+	16, // 84: novatrail.api.v1.AttemptService.GetCorrectAnswerWords:output_type -> novatrail.api.v1.GetCorrectAnswerWordsResponse
+	18, // 85: novatrail.api.v1.AttemptService.ExplainDifferently:output_type -> novatrail.api.v1.ExplainDifferentlyResponse
+	32, // 86: novatrail.api.v1.AttemptService.GetHint:output_type -> novatrail.api.v1.GetHintResponse
+	21, // 87: novatrail.api.v1.AttemptService.GetOpeningWords:output_type -> novatrail.api.v1.GetOpeningWordsResponse
+	24, // 88: novatrail.api.v1.AttemptService.AskTutor:output_type -> novatrail.api.v1.AskTutorResponse
+	28, // 89: novatrail.api.v1.AttemptService.AskGrownUp:output_type -> novatrail.api.v1.AskGrownUpResponse
+	31, // 90: novatrail.api.v1.AttemptService.ReadStatement:output_type -> novatrail.api.v1.ReadStatementResponse
+	36, // 91: novatrail.api.v1.AttemptService.BeginStep:output_type -> novatrail.api.v1.BeginStepResponse
+	38, // 92: novatrail.api.v1.AttemptService.ShowSolution:output_type -> novatrail.api.v1.ShowSolutionResponse
+	40, // 93: novatrail.api.v1.AttemptService.ReportProblem:output_type -> novatrail.api.v1.ReportProblemResponse
+	79, // [79:94] is the sub-list for method output_type
+	64, // [64:79] is the sub-list for method input_type
+	64, // [64:64] is the sub-list for extension type_name
+	64, // [64:64] is the sub-list for extension extendee
+	0,  // [0:64] is the sub-list for field type_name
 }
 
 func init() { file_novatrail_api_v1_attempt_proto_init() }

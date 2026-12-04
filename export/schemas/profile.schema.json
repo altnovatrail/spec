@@ -1,12 +1,12 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/spec/export/8/profile.schema.json",
+  "$id": "https://altnovatrail.github.io/spec/export/9/profile.schema.json",
   "title": "Profile",
   "description": "A profile and every record of it, api/profiles/<id>.json.",
   "type": "object",
   "properties": {
     "format": {
-      "const": 8,
+      "const": 9,
       "description": "The version of the part, the integer in export/VERSION."
     },
     "profile_id": {
@@ -188,6 +188,11 @@
       },
       "description": "Each time the storage of works was switched on, by whom, by which version of storage-consent, and when it was switched off: the records live as long as the profile."
     },
+    "portrait_letter": {
+      "$ref": "#/$defs/portrait_letter",
+      "unevaluatedProperties": false,
+      "description": "The profile's portrait's letter, which AI wrote for the adult who reads it: the last alone, which a new one replaced; absent while the profile has none."
+    },
     "problem_reports": {
       "type": "array",
       "items": {
@@ -195,7 +200,7 @@
         "unevaluatedProperties": false,
         "description": "A report of a problem: one of them."
       },
-      "description": "The reports of a problem with the tutor's words of the profile's attempts that api keeps: until the operator reviewed them, and for a year after."
+      "description": "The reports of a problem with the tutor's words of the profile's attempts, or with its portrait's letter, that api keeps: until the operator reviewed them, and for a year after."
     },
     "quota_counters": {
       "type": "array",
@@ -265,6 +270,151 @@
           ],
           "description": "An item of a skill."
         }
+      ]
+    },
+    "portrait_letter": {
+      "type": "object",
+      "properties": {
+        "paragraphs": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "$ref": "#/$defs/letter_paragraph",
+            "unevaluatedProperties": false,
+            "description": "A paragraph: one of them."
+          },
+          "description": "Three paragraphs, in this order: what goes best, with its evidence; where it is hard, with its trap; one piece of advice."
+        },
+        "books": {
+          "type": "array",
+          "maxItems": 3,
+          "items": {
+            "$ref": "#/$defs/letter_book",
+            "unevaluatedProperties": false,
+            "description": "A book: one of them."
+          },
+          "description": "The books the letter offers, none to three, each of the reading list of a module of the profile."
+        },
+        "hard_skill": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 10000,
+          "description": "The full ID of the skill where it is hard, which the second paragraph names; absent when the letter names none."
+        },
+        "written_at": {
+          "$ref": "common.schema.json#/$defs/time",
+          "description": "When it was written."
+        },
+        "task_count": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "The tasks it rests on: the attempts the indicators count as answered over the 28 days that ended with the day it was written."
+        },
+        "essay_count": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "The essays it rests on: the attempts of a task with a rubric begun in those 28 days with a submission that ended with a feedback."
+        },
+        "language": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "The language it is written in, a BCP 47 tag."
+        }
+      },
+      "required": [
+        "paragraphs",
+        "books",
+        "written_at",
+        "task_count",
+        "essay_count",
+        "language"
+      ]
+    },
+    "letter_paragraph": {
+      "type": "object",
+      "properties": {
+        "pieces": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/letter_piece",
+            "unevaluatedProperties": false,
+            "description": "A piece: one of them."
+          },
+          "description": "Its pieces, in order: the paragraph is their text joined, with nothing between them."
+        }
+      },
+      "required": [
+        "pieces"
+      ]
+    },
+    "letter_piece": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000,
+          "description": "The words; of a name, the skill's title or the area's words as the letter was written."
+        },
+        "skill": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 10000,
+          "description": "The full ID of the skill the words name."
+        },
+        "area": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 10000,
+          "description": "The code of the area the words name, of the closed list of the module format."
+        }
+      },
+      "required": [
+        "text"
+      ],
+      "not": {
+        "required": [
+          "skill",
+          "area"
+        ]
+      }
+    },
+    "letter_book": {
+      "type": "object",
+      "properties": {
+        "module_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 10000,
+          "description": "The ID of the module whose reading list holds the book."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "The book's title, as that reading list writes it."
+        },
+        "author": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "The book's author, as that reading list writes it: the title and the author name the book."
+        },
+        "why": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "Why the letter offers it, in the letter's language."
+        }
+      },
+      "required": [
+        "module_id",
+        "title",
+        "author",
+        "why"
       ]
     },
     "connected_module": {
@@ -1362,7 +1512,7 @@
         },
         "attempt_id": {
           "$ref": "common.schema.json#/$defs/id",
-          "description": "The attempt whose tutor's words it is about."
+          "description": "The attempt whose tutor's words it is about; absent from a report of the portrait's letter, which is of no attempt."
         },
         "reply": {
           "enum": [
@@ -1370,9 +1520,11 @@
             "explained_differently",
             "correct_answer",
             "essay_feedback",
-            "opening"
+            "opening",
+            "answer",
+            "portrait_letter"
           ],
-          "description": "The answer that brought the words: a rung's, explain differently, after a correct answer, the feedback of an essay, or the opening question of a task from paper."
+          "description": "The answer that brought the words: a rung's, explain differently, after a correct answer, the feedback of an essay, the opening question of a task from paper, the tutor's answer to the learner's question, or the portrait's letter."
         },
         "rung": {
           "type": "integer",
@@ -1383,8 +1535,8 @@
         "words": {
           "type": "string",
           "minLength": 1,
-          "maxLength": 4000,
-          "description": "The tutor's words as app showed them."
+          "maxLength": 8000,
+          "description": "The tutor's words as app showed them, up to 4000 characters; of the portrait's letter, its paragraphs and books, up to 8000."
         },
         "kind": {
           "enum": [
@@ -1417,14 +1569,50 @@
       },
       "required": [
         "report_id",
-        "attempt_id",
         "reply",
         "words",
         "kind",
         "text",
         "reported_at",
         "review_by"
-      ]
+      ],
+      "if": {
+        "properties": {
+          "reply": {
+            "const": "portrait_letter"
+          }
+        },
+        "required": [
+          "reply"
+        ]
+      },
+      "then": {
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "attempt_id"
+              ]
+            },
+            {
+              "required": [
+                "rung"
+              ]
+            }
+          ]
+        }
+      },
+      "else": {
+        "required": [
+          "attempt_id"
+        ],
+        "properties": {
+          "words": {
+            "maxLength": 4000,
+            "description": "Of an attempt, up to 4000 characters."
+          }
+        }
+      }
     }
   }
 }

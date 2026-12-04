@@ -859,8 +859,9 @@ export type StepExitCondition = "givens_ticked" | "answer_slots_filled" | "none"
  *
  * The reading list of a module, reading-list.yaml at the root of its folder: the books that its
  * author recommends for its skills and for areas, each with what it helps with. A module with no
- * books has no reading list. The portrait of the cognitive map picks books only from the reading
- * lists of the learner's modules. Every field is open.
+ * books has no reading list. The portrait's letter of the cognitive map offers only books that the
+ * server picks from the reading lists of the profile's modules, and names each by its module, title
+ * and author. Every field is open.
  */
 export interface ReadingList {
   /**
@@ -888,7 +889,8 @@ export interface Book {
   readonly author: BookLine;
   /**
    * What the book helps with, in one paragraph of plain text of at most 400 characters in the
-   * module's explanation language: why the portrait offers it.
+   * module's explanation language, which informs the reason the portrait's letter gives for the
+   * book.
    */
   readonly helps: Text;
   /**

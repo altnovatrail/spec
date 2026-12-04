@@ -1,12 +1,12 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/spec/export/8/device.schema.json",
+  "$id": "https://altnovatrail.github.io/spec/export/9/device.schema.json",
   "title": "Device",
-  "description": "What this device holds of a profile, device/<id>.json: its unfinished attempts with their history, its essays and its places in lessons.",
+  "description": "What this device holds of a profile, device/<id>.json: its unfinished attempts with their history and its places in lessons.",
   "type": "object",
   "properties": {
     "format": {
-      "const": 8,
+      "const": 9,
       "description": "The version of the part, the integer in export/VERSION."
     },
     "profile_id": {
@@ -22,15 +22,6 @@
       },
       "description": "The unfinished attempts this device holds."
     },
-    "essays": {
-      "type": "array",
-      "items": {
-        "$ref": "#/$defs/device_essay",
-        "unevaluatedProperties": false,
-        "description": "An essay as this device holds it."
-      },
-      "description": "The essays this device holds, with what was read and the feedback."
-    },
     "lessons": {
       "type": "array",
       "items": {
@@ -45,7 +36,6 @@
     "format",
     "profile_id",
     "attempts",
-    "essays",
     "lessons"
   ],
   "unevaluatedProperties": false,
@@ -113,37 +103,6 @@
         "attempt_id",
         "history",
         "submissions"
-      ]
-    },
-    "device_essay": {
-      "type": "object",
-      "properties": {
-        "attempt_id": {
-          "$ref": "common.schema.json#/$defs/id",
-          "description": "The essay's attempt, finished or not."
-        },
-        "module_version_withdrawn": {
-          "type": "boolean",
-          "description": "Whether the module version was withdrawn, so the essay goes without the task's statement."
-        },
-        "history": {
-          "description": "The history of writing of the essay."
-        },
-        "text": {
-          "type": "string",
-          "maxLength": 10000,
-          "description": "What was read of the essay."
-        },
-        "feedback": {
-          "type": "string",
-          "maxLength": 10000,
-          "description": "The rubric feedback's words."
-        }
-      },
-      "required": [
-        "attempt_id",
-        "module_version_withdrawn",
-        "history"
       ]
     },
     "device_lesson_demo_state": {

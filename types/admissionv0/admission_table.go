@@ -72,8 +72,9 @@ type CapabilityRule struct {
 // question of which technique helped —, voice — the voicing of the tutor by a provider and the
 // learner's voice input, which are one capability for now —, and for a task from paper the finding
 // of the tasks on the photo of a page, the reading of a task's statement for "Recognise", the
-// Check, in which a model judges the learner's work, and the drawing of grown-up mode, in which a
-// model with none of the tutor's limits acts on the sheet as a grown-up asks.
+// Check, in which a model judges the learner's work, the drawing of grown-up mode, in which a model
+// with none of the tutor's limits acts on the sheet as a grown-up asks, and the portrait's letter,
+// which words the aggregates of a learner's evidence log for the adult who reads it, with no work.
 type Capability string
 
 // The values of Capability.
@@ -89,6 +90,7 @@ const (
 	CapabilityStatementReading   Capability = "statement_reading"
 	CapabilityTaskChecking       Capability = "task_checking"
 	CapabilityDrawing            Capability = "drawing"
+	CapabilityLearnerSummary     Capability = "learner_summary"
 )
 
 // AgeCategory is the type of admission-table.schema.json#/$defs/age_category.

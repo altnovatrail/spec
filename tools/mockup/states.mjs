@@ -209,8 +209,6 @@ export const STATES = [
   // A skill not assessed, whose tasks give no verdict, by the board's switch: a new skill of Drawing, so that no count of the map changes.
   { name: "cog-not-assessed", desktop: true, title: "The cognitive map with a skill not assessed: its cell white in its frame, counted in no heading and no line", from: "cog", shows: "23 of 63 mastered · +4 this month · 5 due for review", run: (t) => t.c.setState({ cogUnassessed: true }) },
   { name: "cog-not-assessed-legend", desktop: true, title: "The cognitive map with a skill not assessed, the legend from ?: Not assessed after the rubric's mark", from: "cog-not-assessed", shows: "Not assessed", run: (t) => t.vals("CognitiveMap").toggleLegend() },
-  // Progress and Portrait shut with "Soon", as app draws them until it builds them, by the board's switch.
-  { name: "cog-soon", desktop: true, title: "The cognitive map, Progress and Portrait shut with Soon, Skills open", from: "cog", shows: "Progress Soon", run: (t) => t.c.setState({ cogSoon: true }) },
   { name: "cog-next", desktop: true, title: "The cognitive map, Next: the first five skills toward the goal, each with its item and module, the rule of two tasks of three, and Start", from: "cog", shows: "Two tasks of three lead to the goal", run: (t) => t.vals("CognitiveMap").toggleNext() },
   // Next opened while PreviewGoal is read, and once it has failed: the profile's preview as api gives it, which no tap of the mockup makes.
   { name: "cog-next-loading", desktop: true, title: "The cognitive map, Next while its preview is read: its rows as shapes, Start and its note standing", from: "cog", shows: "Next from the tutor", run: (t) => (t.comp("CognitiveMap").setState({ pv: "busy" }), t.vals("CognitiveMap").toggleNext()) },
@@ -279,7 +277,7 @@ export const STATES = [
     name: "cog-progress", desktop: true,
     title: "The cognitive map, Progress: the week bar, the chart of the skills mastered by week and the map of this week, a row per area",
     from: "cog",
-    shows: "“Logic and reasoning”, goal 1, in the goal since 2 November: +4 skills in it. In the 7 weeks before, +1.",
+    shows: "“Logic and reasoning”, goal 1, in the goal since 2 November: +4 skills in it. In the 6 weeks before, +1.",
     run: (t) => t.vals("CognitiveMap").tabs[1].go(),
   },
   {
@@ -292,22 +290,75 @@ export const STATES = [
       t.vals("CognitiveMap").h.rows.find((r) => r.name === "Creativity").pick();
     },
   },
+  // A week in which nothing was mastered: its words in place of the count and the names, no cell ringed.
+  { name: "cog-progress-quiet", desktop: true, title: "The cognitive map, Progress: week 11, in which nothing was mastered — nothing new this week, and no cell ringed", from: "cog-progress", shows: "Nothing new this week", run: (t) => t.vals("CognitiveMap").h.prev() },
+  // Play from week 5: the timer of the next week waits, so that a snapshot shows the week and Pause.
+  {
+    name: "cog-progress-playing", desktop: true,
+    title: "The cognitive map, Progress while Play by week plays from week 5: Pause, and the week it is at",
+    from: "cog-progress",
+    shows: "Pause",
+    settle: false,
+    run: (t) => {
+      t.vals("CognitiveMap").h.onWeek({ target: { value: "5" } });
+      t.vals("CognitiveMap").h.togglePlay();
+    },
+  },
   // Progress opened, its history being worked out: the timer that ends it waits, so that a snapshot shows the shapes.
   { name: "cog-progress-loading", desktop: true, title: "The cognitive map, Progress while its history is worked out: its shapes", from: "cog", shows: "Working out the history", settle: false, run: (t) => t.vals("CognitiveMap").tabs[1].go() },
+  // The history not read: its failure in place of it, the head, the goal and Next standing.
+  { name: "cog-progress-error", desktop: true, title: "The cognitive map, Progress whose history was not read: No connection. and Try again in its place", from: "cog", shows: "No connection.", run: (t) => (t.comp("CognitiveMap").setState({ hist: "failed" }), t.vals("CognitiveMap").tabs[1].go()) },
   { name: "cog-progress-empty", desktop: true, title: "The cognitive map, Progress of a profile younger than a week: no history yet, its line, goal and map its own", from: "cog-progress", shows: "No history yet", run: (t) => t.c.setState({ cogFresh: true }) },
   { name: "cog-fresh", desktop: true, title: "The cognitive map of a profile younger than a week, Open Skills from Progress: its first week's map, no goal", from: "cog-progress-empty", shows: "3 of 63 mastered", run: (t) => t.vals("CognitiveMap").h.toSkills() },
+  // Portrait as app builds it first: the five indicators, with no letter and nothing in its place.
+  { name: "cog-portrait", desktop: true, title: "The cognitive map, Portrait: the five indicators, each its value, sparkline and change over the month", from: "cog", shows: "about 25 minutes a day", run: (t) => t.vals("CognitiveMap").tabs[2].go() },
+  // Portrait opened, being read: the timer that ends it waits, so that a snapshot shows the shapes.
+  { name: "cog-portrait-loading", desktop: true, title: "The cognitive map, Portrait while it is read: the indicators' shapes", from: "cog", shows: "Reading the portrait", settle: false, run: (t) => t.vals("CognitiveMap").tabs[2].go() },
+  { name: "cog-portrait-empty", desktop: true, title: "The cognitive map, Portrait of a profile younger than a week: its own indicators, the days this week, no sparkline and no change", from: "cog-portrait", shows: "3 days this week", run: (t) => t.c.setState({ cogFresh: true }) },
+  // A profile of 17 days, by the board's switch: its window and history shorter, no change over a month.
+  { name: "cog-portrait-young", desktop: true, title: "The cognitive map, Portrait of a profile of 17 days: the days a week by its window, sparklines over its three weeks, no change over a month", from: "cog-portrait", shows: "since 17 November", run: (t) => t.c.setState({ cogYoung: true }) },
+  // The indicators not read: their failure in their place, the head, the goal and Next standing.
+  { name: "cog-portrait-error", desktop: true, title: "The cognitive map, Portrait whose indicators were not read: No connection. and Try again in their place", from: "cog", shows: "No connection.", run: (t) => (t.comp("CognitiveMap").setState({ port: "failed" }), t.vals("CognitiveMap").tabs[2].go()) },
+  // The tutor's letter, which app does not build yet, by the board's switch: the states of the letter.
   {
-    name: "cog-portrait", desktop: true,
-    title: "The cognitive map, Portrait: the five indicators, the tutor's letter on November with its actions, and the books to read together",
+    name: "cog-portrait-letter", desktop: true,
+    title: "The cognitive map, Portrait with the tutor's letter: the indicators, December's letter, written on 1 December, with its actions, and the books to read together",
     from: "cog",
-    shows: "Written by AI on 30 November, from 46 tasks and 3 essays · may be wrong — something is wrong here",
-    run: (t) => t.vals("CognitiveMap").tabs[2].go(),
+    shows: "Written by AI on 1 December, from 46 tasks and 3 essays · may be wrong — something is wrong here",
+    run: (t) => (t.c.setState({ cogLetters: true }), t.vals("CognitiveMap").tabs[2].go()),
   },
-  // Portrait opened, being read, and its letter being written on Refresh: the timer that ends each waits, so that a snapshot shows the shapes.
-  { name: "cog-portrait-loading", desktop: true, title: "The cognitive map, Portrait while it is read: its shapes", from: "cog", shows: "Reading the portrait", settle: false, run: (t) => t.vals("CognitiveMap").tabs[2].go() },
-  { name: "cog-portrait-writing", desktop: true, title: "The cognitive map, Portrait on Refresh: the indicators stand, the letter and the books its shapes while the tutor writes", from: "cog-portrait", shows: "The tutor is writing the portrait", settle: false, run: (t) => t.vals("CognitiveMap").p.refresh() },
-  { name: "cog-portrait-empty", desktop: true, title: "The cognitive map, Portrait of a profile younger than a month: its own indicators, no portrait yet", from: "cog-portrait", shows: "No portrait yet", run: (t) => t.c.setState({ cogFresh: true }) },
-  { name: "cog-portrait-report", desktop: true, title: "The cognitive map, something is wrong here under the letter: the form Report a problem with the letter's words", from: "cog-portrait", shows: "Report a problem with these words", run: (t) => t.vals("CognitiveMap").p.report() },
+  // The letter's portrait opened, being read, and its letter being written on Refresh: the timer that ends each waits, so that a snapshot shows the shapes.
+  { name: "cog-portrait-letter-loading", desktop: true, title: "The cognitive map, Portrait with the tutor's letter while it is read: its shapes", from: "cog", shows: "Reading the portrait", settle: false, run: (t) => (t.c.setState({ cogLetters: true }), t.vals("CognitiveMap").tabs[2].go()) },
+  { name: "cog-portrait-writing", desktop: true, title: "The cognitive map, Portrait on Refresh: the indicators stand, the letter and the books its shapes while the tutor writes", from: "cog-portrait-letter", shows: "The tutor is writing the letter anew…", settle: false, run: (t) => t.vals("CognitiveMap").p.refresh() },
+  // What GetPortraitLetter gives, which no tap of the mockup makes, set on the map before Portrait opens: the month's letter due,
+  // a cause of closed, the AI closed with no letter, a writing that fails, a profile with few tasks, a letter with no books.
+  {
+    name: "cog-portrait-letter-month", desktop: true,
+    title: "The cognitive map, Portrait opened for the first time in December, its last letter November's: the indicators read, December's letter being written in its place",
+    from: "cog",
+    shows: "The tutor is writing December’s letter…",
+    settle: false,
+    run: (t) => {
+      // The board drawn with the letter first, so that the map has it before Portrait opens.
+      t.c.setState({ cogLetters: true });
+      t.settle();
+      t.comp("CognitiveMap").setState({ lt: "nov", due: true });
+      t.vals("CognitiveMap").tabs[2].go();
+      // The reading ends, as its timer would, and the writing it begins is held for the snapshot.
+      t.comp("CognitiveMap").portraitRead();
+    },
+  },
+  { name: "cog-portrait-letter-no-tasks", desktop: true, title: "The cognitive map, December's letter written on opening: Refresh shut, no new tasks since it", from: "cog-portrait-letter-month", shows: "No new tasks since this letter: Refresh opens once a new task is done.", run: (t) => t.settle() },
+  { name: "cog-portrait-letter-today", desktop: true, title: "The cognitive map, the letter written today and tasks done since: Refresh shut till tomorrow", from: "cog", shows: "The letter was written today: Refresh opens again tomorrow.", run: (t) => (t.c.setState({ cogLetters: true }), t.comp("CognitiveMap").setState({ lt: "now", cause: "today" }), t.vals("CognitiveMap").tabs[2].go()) },
+  { name: "cog-portrait-letter-quota", desktop: true, title: "The cognitive map, the tutor's time used up: the letter stands, Refresh shut till the next family day", from: "cog", shows: "Today’s tutor time is used up: Refresh opens tomorrow at 08:00.", run: (t) => (t.c.setState({ cogLetters: true }), t.comp("CognitiveMap").setState({ cause: "quota" }), t.vals("CognitiveMap").tabs[2].go()) },
+  { name: "cog-portrait-letter-no-ai", desktop: true, title: "The cognitive map, no letter yet and the tutor's time used up: in its place, that the letter needs the tutor's AI", from: "cog", shows: "The letter needs the tutor’s AI", run: (t) => (t.c.setState({ cogLetters: true }), t.comp("CognitiveMap").setState({ lt: null, cause: "quota" }), t.vals("CognitiveMap").tabs[2].go()) },
+  { name: "cog-portrait-letter-failed", desktop: true, title: "The cognitive map, Refresh whose writing the tutor could not do: the letter stands, the failure and Try again at the card's bottom", from: "cog-portrait-letter", shows: "The tutor can’t answer right now.", run: (t) => (t.comp("CognitiveMap").setState({ fail: "outcome" }), t.vals("CognitiveMap").p.refresh()) },
+  { name: "cog-portrait-letter-failed-none", desktop: true, title: "The cognitive map, the first letter's writing failed with no connection: in its place, the failure and Try again", from: "cog", shows: "No connection.", run: (t) => (t.c.setState({ cogLetters: true }), t.comp("CognitiveMap").setState({ lt: null, due: true, fail: "net" }), t.vals("CognitiveMap").tabs[2].go()) },
+  { name: "cog-portrait-letter-empty", desktop: true, title: "The cognitive map, Portrait with the tutor's letter of a profile younger than 28 days: its own indicators, no portrait yet", from: "cog-portrait-letter", shows: "No portrait yet", run: (t) => t.c.setState({ cogFresh: true }) },
+  { name: "cog-portrait-letter-thin", desktop: true, title: "The cognitive map, Portrait of a profile older than 28 days with 7 tasks in them and no letter yet: its own indicators, no portrait yet", from: "cog", shows: "1 in 7 tasks", run: (t) => (t.c.setState({ cogLetters: true }), t.comp("CognitiveMap").setState({ lt: null, cause: "portrait" }), t.vals("CognitiveMap").tabs[2].go()) },
+  { name: "cog-portrait-letter-thin-kept", desktop: true, title: "The cognitive map, Portrait of a profile with 7 tasks in its 28 days that had a letter: November's letter stands, Refresh shut, and why", from: "cog", shows: "Refresh needs 10 tasks in the last 4 weeks.", run: (t) => (t.c.setState({ cogLetters: true }), t.comp("CognitiveMap").setState({ lt: "nov", cause: "portrait" }), t.vals("CognitiveMap").tabs[2].go()) },
+  { name: "cog-portrait-letter-no-books", desktop: true, title: "The cognitive map, a letter with no books: the letter across the card, no Read together", from: "cog", shows: "Written by AI on 1 December", run: (t) => (t.c.setState({ cogLetters: true }), t.comp("CognitiveMap").setState({ books: 0 }), t.vals("CognitiveMap").tabs[2].go()) },
+  { name: "cog-portrait-report", desktop: true, title: "The cognitive map, something is wrong here under the letter: the form Report a problem with the letter's words", from: "cog-portrait-letter", shows: "Report a problem with these words", run: (t) => t.vals("CognitiveMap").p.report() },
   // A profile with no subject connected, by the board's switch alone: the map's title and the way to Subjects.
   { name: "cog-empty", desktop: true, title: "The cognitive map of a profile with no subject: no subjects yet, and Open Subjects", from: "cog", shows: "No subjects yet", run: (t) => t.c.setState({ cogNone: true }) },
   { name: "cog-none", desktop: true, title: "The cognitive map of a profile whose subjects connected have nothing on it: no skills on the map yet, and Open Subjects", from: "cog", shows: "No skills on the map yet", run: (t) => t.c.setState({ cogNone: true, cogConnected: true }) },
@@ -335,6 +386,20 @@ export const STATES = [
       t.settle();
       t.vals("CognitiveMap").toggleNext();
       t.vals("CognitiveMap").start();
+    },
+  },
+  // Back to the map from that task, still open, and Practise of a skill: the same question, its pop-over standing under it.
+  {
+    name: "cog-skill-close", desktop: true,
+    title: "Back to the map from a task begun there, and Practise of a skill: Start a new task?, as the task begun closes",
+    from: "goal-task",
+    shows: "Start a new task?",
+    run: (t) => {
+      t.c.back();
+      t.settle();
+      cogCell(t, "Logic and reasoning", "Truth and lies").pick();
+      t.settle();
+      t.vals("CognitiveMap").s.practise();
     },
   },
 
@@ -658,8 +723,8 @@ export const STATES = [
       pinIn(t);
     },
   },
-  { name: "later-cog-portrait", desktop: true, title: "Later: a child's cognitive map, Portrait: the indicators, and in place of the letter that it is a grown-up's", slice: "later", from: "later-cog", shows: "The tutor’s letter is for a grown-up", run: (t) => t.vals("CognitiveMap").tabs[2].go() },
-  { name: "later-cog-letter", desktop: true, title: "Later: a child's cognitive map, the letter opened by a grown-up with the PIN", slice: "later", from: "later-cog-portrait", shows: "The tutor on November", run: (t) => (t.vals("CognitiveMap").p.openLetter(), pinIn(t)) },
+  { name: "later-cog-portrait", desktop: true, title: "Later: a child's cognitive map, Portrait with the tutor's letter: the indicators, and in place of the letter that it is a grown-up's", slice: "later", from: "later-cog", shows: "The tutor’s letter is for a grown-up", run: (t) => (t.c.setState({ cogLetters: true }), t.vals("CognitiveMap").tabs[2].go()) },
+  { name: "later-cog-letter", desktop: true, title: "Later: a child's cognitive map, the letter opened by a grown-up with the PIN", slice: "later", from: "later-cog-portrait", shows: "The tutor’s letter · December", run: (t) => (t.vals("CognitiveMap").p.openLetter(), pinIn(t)) },
   // A child's cognitive map, whose age category the deployment admits no AI for: Rounding and Area of a shape, whose tasks the tutor alone reads.
   { name: "later-cog-no-tasks", desktop: true, title: "Later: a child's cognitive map, the legend from ?: a skill with no tasks for the profile grey by the hourglass, and why", slice: "later", from: "later-cog", shows: "Needs the tutor", run: (t) => t.vals("CognitiveMap").toggleLegend() },
   { name: "later-cog-no-tasks-skill", desktop: true, title: "Later: a child's cognitive map, the pop-over of a skill with no tasks: why in place of Practise, the skill after it ready to start", slice: "later", from: "later-cog", shows: "Needs the tutor", run: (t) => cogCell(t, "Numbers and counting", "Rounding").pick() },

@@ -1,6 +1,6 @@
 # error: maxItems at #/goal
 # A goal for the tutor has three items at most.
-format: 8
+format: 9
 profile_id: "p-2"
 owner: false
 pseudonym: "Orbit"

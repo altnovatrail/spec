@@ -1620,14 +1620,15 @@ export declare const ShowSolutionResponseSchema: GenMessage<ShowSolutionResponse
  */
 export declare type ReportProblemRequest = Message<"novatrail.api.v1.ReportProblemRequest"> & {
   /**
-   * The profile whose attempt it is.
+   * The profile whose attempt, or whose portrait's letter, it is.
    *
    * @generated from field: string profile_id = 1;
    */
   profileId: string;
 
   /**
-   * The attempt.
+   * The attempt. Beside the portrait's letter, which is of no attempt, empty: an attempt named
+   * there gets the code `invalid_argument`.
    *
    * @generated from field: string attempt_id = 2;
    */
@@ -1657,7 +1658,8 @@ export declare type ReportProblemRequest = Message<"novatrail.api.v1.ReportProbl
   /**
    * The tutor's words as `app` showed them, from 1 to 4000 Unicode code points: `api` keeps none of
    * the words of a correct answer and of the feedback of an essay, and the operator reads what
-   * was said.
+   * was said. Of the portrait's letter, from 1 to 8000: its paragraphs and its books, as `app`
+   * showed them, since a new letter replaces the one reported.
    *
    * @generated from field: string words = 6;
    */
@@ -1676,6 +1678,16 @@ export declare type ReportProblemRequest = Message<"novatrail.api.v1.ReportProbl
    * @generated from field: string text = 8;
    */
   text: string;
+
+  /**
+   * Whose action it is, beside the portrait's letter: an adult's, or the learner's at a profile of
+   * the category `adult`, as at `ProgressService.GetPortraitLetter`, with its rights; there,
+   * `ACTION_UNSPECIFIED` gets the code `invalid_argument`. Not read beside an attempt, whose report
+   * is a learning request.
+   *
+   * @generated from field: novatrail.api.v1.Action action = 9;
+   */
+  action: Action;
 };
 
 /**
@@ -2267,6 +2279,13 @@ export enum TutorReply {
    * @generated from enum value: TUTOR_REPLY_ANSWER = 6;
    */
   ANSWER = 6,
+
+  /**
+   * The portrait's letter, `ProgressService.GetPortraitLetter`, of no attempt.
+   *
+   * @generated from enum value: TUTOR_REPLY_PORTRAIT_LETTER = 7;
+   */
+  PORTRAIT_LETTER = 7,
 }
 
 /**
@@ -2405,8 +2424,9 @@ export declare const MarkKindSchema: GenEnum<MarkKind>;
 
 /**
  * The requests on an attempt of a task, as a learner and an adult act on it. Every method names
- * the profile and the attempt; one of another profile, or none, gets `CAUSE_NOT_FOUND`, and a
- * profile that is not the account's `CAUSE_NO_PROFILE`. A request whose form the contract refuses
+ * the profile and the attempt, but a report of the portrait's letter, which names no attempt; one
+ * of another profile, or none, gets `CAUSE_NOT_FOUND`, and a profile that is not the account's
+ * `CAUSE_NO_PROFILE`. A request whose form the contract refuses
  * — a field it needs left out, a place the task does not have, a method the task's kind does not
  * take — gets the code `invalid_argument` with no `Refusal`. Every method carries the token of the
  * sign-in service and may get the refusals of every request with a token, which the comment of
@@ -2673,10 +2693,13 @@ export declare const AttemptService: GenService<{
   /**
    * Reports a problem with the tutor's words of the attempt, from the screen of the task: a
    * learning request with the right `can_learn`, on an open attempt or a closed one. Who sees it,
-   * `app` decides (П-26). `api` keeps the report until the operator reviews it, within 3
-   * days, and for a year after, by its own clock, and the operator follows the path of escalation.
-   * Neither `CAUSE_NO_CONSENT` nor `CAUSE_AGE_NEEDED` refuses it. The report keeps
-   * the words and the text as they were written, so `app` asks the person to write no name in it.
+   * `app` decides (П-26). Or with the profile's portrait's letter, "Something is wrong here",
+   * which names no attempt: by its reader, as `ProgressService.GetPortraitLetter` names them, and
+   * a profile with no letter gets `CAUSE_NOT_FOUND`. `api` keeps the report until the operator
+   * reviews it, within 3 days, and for a year after, by its own clock, and the operator follows
+   * the path of escalation. Neither `CAUSE_NO_CONSENT` nor `CAUSE_AGE_NEEDED` refuses it. The
+   * report keeps the words and the text as they were written, so `app` asks the person to write no
+   * name in it.
    * Refusals: `CAUSE_KEY_ALREADY_USED` and `CAUSE_STILL_GOING`. A repeat with the same idempotency
    * key gets the same report.
    *

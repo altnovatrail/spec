@@ -2,9 +2,9 @@ syntax = "proto3";
 
 // The skill map, the cognitive map and the adult's progress in the contract between `app` and
 // `api`: the state of a learner's skills in a module, as the learner model reads it, the same
-// across the modules connected with its history week by week and the portrait's indicators, the
-// attempts of a profile with the traps that repeat in them, and the adult's correction of a
-// module's level. What each message means is the rule of contracts/README.md for the contract
+// across the modules connected with its history week by week, the portrait's indicators and its
+// letter, the attempts of a profile with the traps that repeat in them, and the adult's correction
+// of a module's level. What each message means is the rule of contracts/README.md for the contract
 // between `app` and `api`.
 package novatrail.api.v1;
 
@@ -13,15 +13,17 @@ import "novatrail/api/v1/attempt.proto";
 import "novatrail/api/v1/cause.proto";
 
 // What the learner model and the history of a profile show: the skill map and the cognitive map,
-// with its history and indicators, on the learner's screen and in the section for adults, and the
-// progress, which the adult views; and the adult's correction of a module's level. Every method
+// with its history and indicators, on the learner's screen and in the section for adults, the
+// portrait's letter and the progress, which an adult views; and the adult's correction of a
+// module's level. Every method
 // carries the token of the sign-in service and may get the refusals of every request with a token,
 // which the comment of `AccountService` names with what `app` does on each; a profile that is not
 // the account's gets `CAUSE_NO_PROFILE`, a learning request of a profile whose consent is not
 // confirmed `CAUSE_NO_CONSENT` and one of a profile whose age is to be given again
 // `CAUSE_AGE_NEEDED`, a request without the right it needs the code `permission_denied` with no
 // `Refusal`, and a request whose form the contract refuses the code `invalid_argument` with no
-// `Refusal`. Each repeats by the state of the profile, with no idempotency key.
+// `Refusal`. Each but `WritePortraitLetter`, which calls AI and carries an idempotency key,
+// repeats by the state of the profile.
 service ProgressService {
   // The state of the skills of a connected module's current version, for the skill map,
   // as `learner-model` reads it at the time of the request. The graph and its tiers `app`
@@ -61,6 +63,31 @@ service ProgressService {
   // child too: a learning action needs the right `can_learn`, and an action of an adult
   // `can_view`; a time zone that `api` does not know gets `invalid_argument`.
   rpc GetIndicators(GetIndicatorsRequest) returns (GetIndicatorsResponse);
+  // The portrait's letter, which an adult alone reads: the profile's last letter, and whether a
+  // letter may be written now, and if not, why. It writes nothing and calls no AI. Its reader is an
+  // action of an adult with the right `can_view`, at every profile of the account, or a learning
+  // action with the right `can_learn` at a profile of the category `adult`, the adult learner's
+  // own; a learning action at a profile of another category gets the code `permission_denied`
+  // with no `Refusal`, and `app` shows a child, by the profile's category, that the letter is for
+  // the grown-up. An adult's action reads the letter whatever the profile's consent, as the map. A
+  // time zone that `api` does not know gets `invalid_argument`. Refusals:
+  // `CAUSE_KEY_NOT_FOR_PROFILE`.
+  rpc GetPortraitLetter(GetPortraitLetterRequest) returns (GetPortraitLetterResponse);
+  // Writes the portrait's letter: the letter of the month, once `GetPortraitLetter` says it is
+  // due, or "Refresh". One call of AI, the capability `learner_summary`, from the aggregates of the
+  // evidence log over the window of the indicators and the traps, the age category, of the
+  // presentation style only what changes the words, and the reading lists of the profile's
+  // modules: never the learner's work, the pseudonym, an identifier or the adult's data. A letter
+  // written replaces the profile's last one, which `api` alone keeps. Its reader is as at
+  // `GetPortraitLetter`. The letter of the month, when one was written in the current month
+  // already, is the answer, with no AI. A call of AI that gave no letter, and AI closed to the
+  // profile, are an outcome, and the last letter stays. Refusals: `CAUSE_NO_PORTRAIT`; on
+  // "Refresh", `CAUSE_NOT_FOUND` while the profile has no letter, `CAUSE_NO_NEW_TASKS` and
+  // `CAUSE_LETTER_TODAY`; `CAUSE_NO_CONSENT` and `CAUSE_AGE_NEEDED`, at an adult's action too,
+  // since the letter is processing of the learner's data; `CAUSE_KEY_NOT_FOR_PROFILE`,
+  // `CAUSE_KEY_ALREADY_USED` and `CAUSE_STILL_GOING`. A repeat with the same idempotency key gets
+  // the profile's letter as it stands, or the same outcome, with no AI.
+  rpc WritePortraitLetter(WritePortraitLetterRequest) returns (WritePortraitLetterResponse);
   // The progress of a profile, which an adult views with the right `can_view`: its attempts, newest
   // first, a page at a time, and the traps that repeat in its closed attempts, with their
   // descriptions and advice from the module's trap catalog, and the adult's last correction of
@@ -335,6 +362,163 @@ message GetIndicatorsResponse {
   // Of the skills due for review at the request, when the one practised longest ago was last
   // practised: absent while none is due.
   google.protobuf.Timestamp longest_due_practiced_at = 5;
+}
+
+// A request for the portrait's letter.
+message GetPortraitLetterRequest {
+  // The profile.
+  string profile_id = 1;
+  // Whose action it is: an adult's, in the section for adults, at any profile of the account; or
+  // the learner's, at a profile of the category `adult` alone.
+  Action action = 2;
+  // The time zone of the device, by its name in the IANA time zone database, "Europe/Berlin", by
+  // which a month begins on its first day at midnight and a day at midnight. `api` reads it for
+  // this request alone and writes it nowhere. Needed: empty, or a name `api` does not know, the
+  // request is refused `invalid_argument`.
+  string time_zone = 3;
+  // The provider of the learner's own key, by its code in the admission table, without the key:
+  // with a profile of its owner whose letter is written by its own key, so that `api` judges
+  // whether AI is closed on that route. Empty on platform AI.
+  string own_key_provider = 4;
+}
+
+// The portrait's letter, and whether one may be written now.
+message GetPortraitLetterResponse {
+  // The profile's last letter: absent while it has none.
+  PortraitLetter letter = 1;
+  // The letter of the month is due: the profile has none, or its last was written before the
+  // first day of the current month by the time zone, and `closed` names nothing. `app` writes it
+  // at once, `WritePortraitLetter` with `LETTER_OCCASION_MONTH`, showing that it is being
+  // written.
+  bool due = 2;
+  // Why no letter may be written now, which "Refresh" says beside it, the first that holds:
+  // `CAUSE_NO_CONSENT` or `CAUSE_AGE_NEEDED`, while the profile's consent is not confirmed or its
+  // age is to be given again, since the letter is processing of the learner's data;
+  // `CAUSE_NO_PORTRAIT`, "No portrait yet", while the profile is younger than 28 days or the
+  // window of the indicators has fewer than 10 tasks that a letter counts; the AI closed to the
+  // profile on the route named — `CAUSE_QUOTA`, `CAUSE_PLATFORM_LIMIT` or
+  // `CAUSE_NOT_ADMITTED`, on the own key `CAUSE_NOT_ADMITTED` alone —, the last letter standing,
+  // and with none, a card that the letter needs the tutor's AI; and beside a letter that is not
+  // due, `CAUSE_NO_NEW_TASKS` and then `CAUSE_LETTER_TODAY`. `CAUSE_UNSPECIFIED` while a letter
+  // may be written: with `due` false, "Refresh" is open. A cause its build does not know `app`
+  // reads as "Refresh" closed.
+  Cause closed = 3;
+  // Beside `CAUSE_QUOTA` in `closed`: when the next family day begins.
+  google.protobuf.Timestamp next_family_day = 4;
+}
+
+// A request to write the portrait's letter.
+message WritePortraitLetterRequest {
+  // The profile.
+  string profile_id = 1;
+  // Whose action it is, as at `GetPortraitLetterRequest`.
+  Action action = 2;
+  // The time zone of the device, as at `GetPortraitLetterRequest`: by it the month of the letter
+  // and the day of "Refresh". Needed.
+  string time_zone = 3;
+  // The idempotency key of this action.
+  string idempotency_key = 4;
+  // Why the letter is written: the month's or "Refresh". Needed.
+  LetterOccasion occasion = 5;
+  // The language of the screens `app` shows the reader, a tag of BCP 47: the letter is written in
+  // it and keeps it. Empty: the profile's `interface_language`, else English. A tag that is not
+  // well-formed gets the code `invalid_argument`.
+  string language = 6;
+  // The learner's own key and its provider: with a profile of its owner, whose letter it writes.
+  OwnKey own_key = 7;
+  // The offset of the device's clock from UTC, in minutes: with a request on platform AI alone.
+  optional int32 clock_offset_minutes = 8;
+}
+
+// Why the portrait's letter is written. An occasion its build does not know is never sent.
+enum LetterOccasion {
+  // Not named: the request is refused `invalid_argument`.
+  LETTER_OCCASION_UNSPECIFIED = 0;
+  // The letter of the month, on the reader's first opening of the portrait in a month: when the
+  // current month has a letter already, it is the answer, with no AI.
+  LETTER_OCCASION_MONTH = 1;
+  // "Refresh": open only when a task that a letter counts was closed after the letter, and at most
+  // once a day.
+  LETTER_OCCASION_REFRESH = 2;
+}
+
+// The portrait's letter written, or why not.
+message WritePortraitLetterResponse {
+  // The profile's letter after the request: the one it wrote, or the letter of the month written
+  // before it; the last letter when the call of AI gave none; absent when the profile has none.
+  PortraitLetter letter = 1;
+  // What the call of AI came to, when it wrote no letter: `CAUSE_AI_FAILURE`, `CAUSE_QUOTA` with
+  // when the next family day begins, `CAUSE_PLATFORM_LIMIT`, `CAUSE_NOT_ADMITTED`,
+  // `CAUSE_LIMIT_REACHED` or `CAUSE_KEY_REFUSED`. Absent when a letter was written, or the month's
+  // was there already.
+  Outcome outcome = 2;
+  // The answer of a repeat with the same idempotency key: the profile's letter as it stands, or the
+  // same outcome, with no AI.
+  bool repeated = 3;
+}
+
+// The portrait's letter: what AI wrote of a learner's 28 days, from the counts of what the learner
+// did, for the adult who reads it. A profile keeps its last letter alone, which a new one replaces
+// and the deletion of the profile deletes; the export holds it.
+message PortraitLetter {
+  // Three paragraphs, in this order: what goes best, with its evidence; where it is hard, with its
+  // trap; one piece of advice.
+  repeated LetterParagraph paragraphs = 1;
+  // The books the letter offers, none to three, each from the reading list of a module of the
+  // profile, as the module's current version held it when the letter was written: a model asked
+  // for books invents some.
+  repeated LetterBook books = 2;
+  // The full ID of the skill where it is hard, which the second paragraph names, and "Add to goal"
+  // takes: empty when the letter names none.
+  string hard_skill = 3;
+  // When it was written.
+  google.protobuf.Timestamp written_at = 4;
+  // The tasks it rests on: the attempts that `IndicatorCounts.answered_attempts` counts over the
+  // window of the 28 days that ended with the day it was written, by the time zone of its request.
+  int32 task_count = 5;
+  // The essays it rests on: the attempts of a task with a rubric begun in that window with a
+  // submission that ended with a feedback.
+  int32 essay_count = 6;
+  // The language it is written in, a tag of BCP 47.
+  string language = 7;
+}
+
+// A paragraph of the portrait's letter: its words, with the names of skills and areas among them.
+message LetterParagraph {
+  // Its pieces, in order: the paragraph is their `text` joined, with nothing between them, at
+  // most 1000 Unicode code points.
+  repeated LetterPiece pieces = 1;
+}
+
+// A piece of a paragraph of the portrait's letter: words, or the name of a skill or an area, which
+// `app` draws as a chip.
+message LetterPiece {
+  // The words. Of a name, the skill's `title` from the skill graph of its module's current version
+  // when the letter was written, or the area's words in the letter's language, else English, from
+  // the closed list of areas: `app` shows them when it no longer knows the skill.
+  string text = 1;
+  // What the words name: absent from plain words.
+  oneof name {
+    // The full ID of a skill of a module of the profile,
+    // "novatrail/olympiad-math/skill/counting-gaps".
+    string skill = 2;
+    // The code of an area of the closed list of the module format, "logic".
+    string area = 3;
+  }
+}
+
+// A book the portrait's letter offers.
+message LetterBook {
+  // The ID of the module whose reading list holds the book.
+  string module_id = 1;
+  // The book's `title` in that reading list, as it writes it. The title and the author name the
+  // book: it has no ID of its own, and no two books of a list have the same title and author.
+  string title = 2;
+  // The book's `author` in that reading list, as it writes it.
+  string author = 3;
+  // Why the letter offers it, from the book's `helps` and what the letter says, in the letter's
+  // language: one line, from 1 to 200 Unicode code points.
+  string why = 4;
 }
 
 // The indicators over a period: the window, the 28 days before it, or a week of the history.

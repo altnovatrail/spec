@@ -1,7 +1,7 @@
 # error: const at #/format
-# The part's version is 8.
-format: 9
+# The part's version is 9.
+format: 10
 scope: "account"
 built_at: "2026-11-10T09:30:00Z"
 app_version: "0.1.0"
-api_format: "8"
+api_format: "9"

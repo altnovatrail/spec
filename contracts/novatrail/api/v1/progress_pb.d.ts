@@ -4,16 +4,16 @@
 
 // The skill map, the cognitive map and the adult's progress in the contract between `app` and
 // `api`: the state of a learner's skills in a module, as the learner model reads it, the same
-// across the modules connected with its history week by week and the portrait's indicators, the
-// attempts of a profile with the traps that repeat in them, and the adult's correction of a
-// module's level. What each message means is the rule of contracts/README.md for the contract
+// across the modules connected with its history week by week, the portrait's indicators and its
+// letter, the attempts of a profile with the traps that repeat in them, and the adult's correction
+// of a module's level. What each message means is the rule of contracts/README.md for the contract
 // between `app` and `api`.
 
 import type { GenEnum, GenFile, GenMessage, GenService } from "@bufbuild/protobuf/codegenv2";
 import type { Message } from "@bufbuild/protobuf";
-import type { Action, SubmissionEnd } from "./attempt_pb.js";
+import type { Action, OwnKey, SubmissionEnd } from "./attempt_pb.js";
 import type { Timestamp } from "@bufbuild/protobuf/wkt";
-import type { CloseReason, GoalItem, ReasonCode } from "./cause_pb.js";
+import type { Cause, CloseReason, GoalItem, Outcome, ReasonCode } from "./cause_pb.js";
 
 /**
  * Describes the file novatrail/api/v1/progress.proto.
@@ -630,6 +630,399 @@ export declare type GetIndicatorsResponse = Message<"novatrail.api.v1.GetIndicat
 export declare const GetIndicatorsResponseSchema: GenMessage<GetIndicatorsResponse>;
 
 /**
+ * A request for the portrait's letter.
+ *
+ * @generated from message novatrail.api.v1.GetPortraitLetterRequest
+ */
+export declare type GetPortraitLetterRequest = Message<"novatrail.api.v1.GetPortraitLetterRequest"> & {
+  /**
+   * The profile.
+   *
+   * @generated from field: string profile_id = 1;
+   */
+  profileId: string;
+
+  /**
+   * Whose action it is: an adult's, in the section for adults, at any profile of the account; or
+   * the learner's, at a profile of the category `adult` alone.
+   *
+   * @generated from field: novatrail.api.v1.Action action = 2;
+   */
+  action: Action;
+
+  /**
+   * The time zone of the device, by its name in the IANA time zone database, "Europe/Berlin", by
+   * which a month begins on its first day at midnight and a day at midnight. `api` reads it for
+   * this request alone and writes it nowhere. Needed: empty, or a name `api` does not know, the
+   * request is refused `invalid_argument`.
+   *
+   * @generated from field: string time_zone = 3;
+   */
+  timeZone: string;
+
+  /**
+   * The provider of the learner's own key, by its code in the admission table, without the key:
+   * with a profile of its owner whose letter is written by its own key, so that `api` judges
+   * whether AI is closed on that route. Empty on platform AI.
+   *
+   * @generated from field: string own_key_provider = 4;
+   */
+  ownKeyProvider: string;
+};
+
+/**
+ * Describes the message novatrail.api.v1.GetPortraitLetterRequest.
+ * Use `create(GetPortraitLetterRequestSchema)` to create a new message.
+ */
+export declare const GetPortraitLetterRequestSchema: GenMessage<GetPortraitLetterRequest>;
+
+/**
+ * The portrait's letter, and whether one may be written now.
+ *
+ * @generated from message novatrail.api.v1.GetPortraitLetterResponse
+ */
+export declare type GetPortraitLetterResponse = Message<"novatrail.api.v1.GetPortraitLetterResponse"> & {
+  /**
+   * The profile's last letter: absent while it has none.
+   *
+   * @generated from field: novatrail.api.v1.PortraitLetter letter = 1;
+   */
+  letter?: PortraitLetter | undefined;
+
+  /**
+   * The letter of the month is due: the profile has none, or its last was written before the
+   * first day of the current month by the time zone, and `closed` names nothing. `app` writes it
+   * at once, `WritePortraitLetter` with `LETTER_OCCASION_MONTH`, showing that it is being
+   * written.
+   *
+   * @generated from field: bool due = 2;
+   */
+  due: boolean;
+
+  /**
+   * Why no letter may be written now, which "Refresh" says beside it, the first that holds:
+   * `CAUSE_NO_CONSENT` or `CAUSE_AGE_NEEDED`, while the profile's consent is not confirmed or its
+   * age is to be given again, since the letter is processing of the learner's data;
+   * `CAUSE_NO_PORTRAIT`, "No portrait yet", while the profile is younger than 28 days or the
+   * window of the indicators has fewer than 10 tasks that a letter counts; the AI closed to the
+   * profile on the route named — `CAUSE_QUOTA`, `CAUSE_PLATFORM_LIMIT` or
+   * `CAUSE_NOT_ADMITTED`, on the own key `CAUSE_NOT_ADMITTED` alone —, the last letter standing,
+   * and with none, a card that the letter needs the tutor's AI; and beside a letter that is not
+   * due, `CAUSE_NO_NEW_TASKS` and then `CAUSE_LETTER_TODAY`. `CAUSE_UNSPECIFIED` while a letter
+   * may be written: with `due` false, "Refresh" is open. A cause its build does not know `app`
+   * reads as "Refresh" closed.
+   *
+   * @generated from field: novatrail.api.v1.Cause closed = 3;
+   */
+  closed: Cause;
+
+  /**
+   * Beside `CAUSE_QUOTA` in `closed`: when the next family day begins.
+   *
+   * @generated from field: google.protobuf.Timestamp next_family_day = 4;
+   */
+  nextFamilyDay?: Timestamp | undefined;
+};
+
+/**
+ * Describes the message novatrail.api.v1.GetPortraitLetterResponse.
+ * Use `create(GetPortraitLetterResponseSchema)` to create a new message.
+ */
+export declare const GetPortraitLetterResponseSchema: GenMessage<GetPortraitLetterResponse>;
+
+/**
+ * A request to write the portrait's letter.
+ *
+ * @generated from message novatrail.api.v1.WritePortraitLetterRequest
+ */
+export declare type WritePortraitLetterRequest = Message<"novatrail.api.v1.WritePortraitLetterRequest"> & {
+  /**
+   * The profile.
+   *
+   * @generated from field: string profile_id = 1;
+   */
+  profileId: string;
+
+  /**
+   * Whose action it is, as at `GetPortraitLetterRequest`.
+   *
+   * @generated from field: novatrail.api.v1.Action action = 2;
+   */
+  action: Action;
+
+  /**
+   * The time zone of the device, as at `GetPortraitLetterRequest`: by it the month of the letter
+   * and the day of "Refresh". Needed.
+   *
+   * @generated from field: string time_zone = 3;
+   */
+  timeZone: string;
+
+  /**
+   * The idempotency key of this action.
+   *
+   * @generated from field: string idempotency_key = 4;
+   */
+  idempotencyKey: string;
+
+  /**
+   * Why the letter is written: the month's or "Refresh". Needed.
+   *
+   * @generated from field: novatrail.api.v1.LetterOccasion occasion = 5;
+   */
+  occasion: LetterOccasion;
+
+  /**
+   * The language of the screens `app` shows the reader, a tag of BCP 47: the letter is written in
+   * it and keeps it. Empty: the profile's `interface_language`, else English. A tag that is not
+   * well-formed gets the code `invalid_argument`.
+   *
+   * @generated from field: string language = 6;
+   */
+  language: string;
+
+  /**
+   * The learner's own key and its provider: with a profile of its owner, whose letter it writes.
+   *
+   * @generated from field: novatrail.api.v1.OwnKey own_key = 7;
+   */
+  ownKey?: OwnKey | undefined;
+
+  /**
+   * The offset of the device's clock from UTC, in minutes: with a request on platform AI alone.
+   *
+   * @generated from field: optional int32 clock_offset_minutes = 8;
+   */
+  clockOffsetMinutes?: number | undefined;
+};
+
+/**
+ * Describes the message novatrail.api.v1.WritePortraitLetterRequest.
+ * Use `create(WritePortraitLetterRequestSchema)` to create a new message.
+ */
+export declare const WritePortraitLetterRequestSchema: GenMessage<WritePortraitLetterRequest>;
+
+/**
+ * The portrait's letter written, or why not.
+ *
+ * @generated from message novatrail.api.v1.WritePortraitLetterResponse
+ */
+export declare type WritePortraitLetterResponse = Message<"novatrail.api.v1.WritePortraitLetterResponse"> & {
+  /**
+   * The profile's letter after the request: the one it wrote, or the letter of the month written
+   * before it; the last letter when the call of AI gave none; absent when the profile has none.
+   *
+   * @generated from field: novatrail.api.v1.PortraitLetter letter = 1;
+   */
+  letter?: PortraitLetter | undefined;
+
+  /**
+   * What the call of AI came to, when it wrote no letter: `CAUSE_AI_FAILURE`, `CAUSE_QUOTA` with
+   * when the next family day begins, `CAUSE_PLATFORM_LIMIT`, `CAUSE_NOT_ADMITTED`,
+   * `CAUSE_LIMIT_REACHED` or `CAUSE_KEY_REFUSED`. Absent when a letter was written, or the month's
+   * was there already.
+   *
+   * @generated from field: novatrail.api.v1.Outcome outcome = 2;
+   */
+  outcome?: Outcome | undefined;
+
+  /**
+   * The answer of a repeat with the same idempotency key: the profile's letter as it stands, or the
+   * same outcome, with no AI.
+   *
+   * @generated from field: bool repeated = 3;
+   */
+  repeated: boolean;
+};
+
+/**
+ * Describes the message novatrail.api.v1.WritePortraitLetterResponse.
+ * Use `create(WritePortraitLetterResponseSchema)` to create a new message.
+ */
+export declare const WritePortraitLetterResponseSchema: GenMessage<WritePortraitLetterResponse>;
+
+/**
+ * The portrait's letter: what AI wrote of a learner's 28 days, from the counts of what the learner
+ * did, for the adult who reads it. A profile keeps its last letter alone, which a new one replaces
+ * and the deletion of the profile deletes; the export holds it.
+ *
+ * @generated from message novatrail.api.v1.PortraitLetter
+ */
+export declare type PortraitLetter = Message<"novatrail.api.v1.PortraitLetter"> & {
+  /**
+   * Three paragraphs, in this order: what goes best, with its evidence; where it is hard, with its
+   * trap; one piece of advice.
+   *
+   * @generated from field: repeated novatrail.api.v1.LetterParagraph paragraphs = 1;
+   */
+  paragraphs: LetterParagraph[];
+
+  /**
+   * The books the letter offers, none to three, each from the reading list of a module of the
+   * profile, as the module's current version held it when the letter was written: a model asked
+   * for books invents some.
+   *
+   * @generated from field: repeated novatrail.api.v1.LetterBook books = 2;
+   */
+  books: LetterBook[];
+
+  /**
+   * The full ID of the skill where it is hard, which the second paragraph names, and "Add to goal"
+   * takes: empty when the letter names none.
+   *
+   * @generated from field: string hard_skill = 3;
+   */
+  hardSkill: string;
+
+  /**
+   * When it was written.
+   *
+   * @generated from field: google.protobuf.Timestamp written_at = 4;
+   */
+  writtenAt?: Timestamp | undefined;
+
+  /**
+   * The tasks it rests on: the attempts that `IndicatorCounts.answered_attempts` counts over the
+   * window of the 28 days that ended with the day it was written, by the time zone of its request.
+   *
+   * @generated from field: int32 task_count = 5;
+   */
+  taskCount: number;
+
+  /**
+   * The essays it rests on: the attempts of a task with a rubric begun in that window with a
+   * submission that ended with a feedback.
+   *
+   * @generated from field: int32 essay_count = 6;
+   */
+  essayCount: number;
+
+  /**
+   * The language it is written in, a tag of BCP 47.
+   *
+   * @generated from field: string language = 7;
+   */
+  language: string;
+};
+
+/**
+ * Describes the message novatrail.api.v1.PortraitLetter.
+ * Use `create(PortraitLetterSchema)` to create a new message.
+ */
+export declare const PortraitLetterSchema: GenMessage<PortraitLetter>;
+
+/**
+ * A paragraph of the portrait's letter: its words, with the names of skills and areas among them.
+ *
+ * @generated from message novatrail.api.v1.LetterParagraph
+ */
+export declare type LetterParagraph = Message<"novatrail.api.v1.LetterParagraph"> & {
+  /**
+   * Its pieces, in order: the paragraph is their `text` joined, with nothing between them, at
+   * most 1000 Unicode code points.
+   *
+   * @generated from field: repeated novatrail.api.v1.LetterPiece pieces = 1;
+   */
+  pieces: LetterPiece[];
+};
+
+/**
+ * Describes the message novatrail.api.v1.LetterParagraph.
+ * Use `create(LetterParagraphSchema)` to create a new message.
+ */
+export declare const LetterParagraphSchema: GenMessage<LetterParagraph>;
+
+/**
+ * A piece of a paragraph of the portrait's letter: words, or the name of a skill or an area, which
+ * `app` draws as a chip.
+ *
+ * @generated from message novatrail.api.v1.LetterPiece
+ */
+export declare type LetterPiece = Message<"novatrail.api.v1.LetterPiece"> & {
+  /**
+   * The words. Of a name, the skill's `title` from the skill graph of its module's current version
+   * when the letter was written, or the area's words in the letter's language, else English, from
+   * the closed list of areas: `app` shows them when it no longer knows the skill.
+   *
+   * @generated from field: string text = 1;
+   */
+  text: string;
+
+  /**
+   * What the words name: absent from plain words.
+   *
+   * @generated from oneof novatrail.api.v1.LetterPiece.name
+   */
+  name: {
+    /**
+     * The full ID of a skill of a module of the profile,
+     * "novatrail/olympiad-math/skill/counting-gaps".
+     *
+     * @generated from field: string skill = 2;
+     */
+    value: string;
+    case: "skill";
+  } | {
+    /**
+     * The code of an area of the closed list of the module format, "logic".
+     *
+     * @generated from field: string area = 3;
+     */
+    value: string;
+    case: "area";
+  } | { case: undefined; value?: undefined };
+};
+
+/**
+ * Describes the message novatrail.api.v1.LetterPiece.
+ * Use `create(LetterPieceSchema)` to create a new message.
+ */
+export declare const LetterPieceSchema: GenMessage<LetterPiece>;
+
+/**
+ * A book the portrait's letter offers.
+ *
+ * @generated from message novatrail.api.v1.LetterBook
+ */
+export declare type LetterBook = Message<"novatrail.api.v1.LetterBook"> & {
+  /**
+   * The ID of the module whose reading list holds the book.
+   *
+   * @generated from field: string module_id = 1;
+   */
+  moduleId: string;
+
+  /**
+   * The book's `title` in that reading list, as it writes it. The title and the author name the
+   * book: it has no ID of its own, and no two books of a list have the same title and author.
+   *
+   * @generated from field: string title = 2;
+   */
+  title: string;
+
+  /**
+   * The book's `author` in that reading list, as it writes it.
+   *
+   * @generated from field: string author = 3;
+   */
+  author: string;
+
+  /**
+   * Why the letter offers it, from the book's `helps` and what the letter says, in the letter's
+   * language: one line, from 1 to 200 Unicode code points.
+   *
+   * @generated from field: string why = 4;
+   */
+  why: string;
+};
+
+/**
+ * Describes the message novatrail.api.v1.LetterBook.
+ * Use `create(LetterBookSchema)` to create a new message.
+ */
+export declare const LetterBookSchema: GenMessage<LetterBook>;
+
+/**
  * The indicators over a period: the window, the 28 days before it, or a week of the history.
  *
  * @generated from message novatrail.api.v1.IndicatorCounts
@@ -1168,6 +1561,41 @@ export enum AnchorSkillReason {
 export declare const AnchorSkillReasonSchema: GenEnum<AnchorSkillReason>;
 
 /**
+ * Why the portrait's letter is written. An occasion its build does not know is never sent.
+ *
+ * @generated from enum novatrail.api.v1.LetterOccasion
+ */
+export enum LetterOccasion {
+  /**
+   * Not named: the request is refused `invalid_argument`.
+   *
+   * @generated from enum value: LETTER_OCCASION_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * The letter of the month, on the reader's first opening of the portrait in a month: when the
+   * current month has a letter already, it is the answer, with no AI.
+   *
+   * @generated from enum value: LETTER_OCCASION_MONTH = 1;
+   */
+  MONTH = 1,
+
+  /**
+   * "Refresh": open only when a task that a letter counts was closed after the letter, and at most
+   * once a day.
+   *
+   * @generated from enum value: LETTER_OCCASION_REFRESH = 2;
+   */
+  REFRESH = 2,
+}
+
+/**
+ * Describes the enum novatrail.api.v1.LetterOccasion.
+ */
+export declare const LetterOccasionSchema: GenEnum<LetterOccasion>;
+
+/**
  * The mark of a criterion in a feedback. A mark its build does not know `app` reads as
  * `CRITERION_MARK_NOT_ASSESSED`.
  *
@@ -1210,15 +1638,17 @@ export declare const CriterionMarkSchema: GenEnum<CriterionMark>;
 
 /**
  * What the learner model and the history of a profile show: the skill map and the cognitive map,
- * with its history and indicators, on the learner's screen and in the section for adults, and the
- * progress, which the adult views; and the adult's correction of a module's level. Every method
+ * with its history and indicators, on the learner's screen and in the section for adults, the
+ * portrait's letter and the progress, which an adult views; and the adult's correction of a
+ * module's level. Every method
  * carries the token of the sign-in service and may get the refusals of every request with a token,
  * which the comment of `AccountService` names with what `app` does on each; a profile that is not
  * the account's gets `CAUSE_NO_PROFILE`, a learning request of a profile whose consent is not
  * confirmed `CAUSE_NO_CONSENT` and one of a profile whose age is to be given again
  * `CAUSE_AGE_NEEDED`, a request without the right it needs the code `permission_denied` with no
  * `Refusal`, and a request whose form the contract refuses the code `invalid_argument` with no
- * `Refusal`. Each repeats by the state of the profile, with no idempotency key.
+ * `Refusal`. Each but `WritePortraitLetter`, which calls AI and carries an idempotency key,
+ * repeats by the state of the profile.
  *
  * @generated from service novatrail.api.v1.ProgressService
  */
@@ -1292,6 +1722,47 @@ export declare const ProgressService: GenService<{
     methodKind: "unary";
     input: typeof GetIndicatorsRequestSchema;
     output: typeof GetIndicatorsResponseSchema;
+  },
+  /**
+   * The portrait's letter, which an adult alone reads: the profile's last letter, and whether a
+   * letter may be written now, and if not, why. It writes nothing and calls no AI. Its reader is an
+   * action of an adult with the right `can_view`, at every profile of the account, or a learning
+   * action with the right `can_learn` at a profile of the category `adult`, the adult learner's
+   * own; a learning action at a profile of another category gets the code `permission_denied`
+   * with no `Refusal`, and `app` shows a child, by the profile's category, that the letter is for
+   * the grown-up. An adult's action reads the letter whatever the profile's consent, as the map. A
+   * time zone that `api` does not know gets `invalid_argument`. Refusals:
+   * `CAUSE_KEY_NOT_FOR_PROFILE`.
+   *
+   * @generated from rpc novatrail.api.v1.ProgressService.GetPortraitLetter
+   */
+  getPortraitLetter: {
+    methodKind: "unary";
+    input: typeof GetPortraitLetterRequestSchema;
+    output: typeof GetPortraitLetterResponseSchema;
+  },
+  /**
+   * Writes the portrait's letter: the letter of the month, once `GetPortraitLetter` says it is
+   * due, or "Refresh". One call of AI, the capability `learner_summary`, from the aggregates of the
+   * evidence log over the window of the indicators and the traps, the age category, of the
+   * presentation style only what changes the words, and the reading lists of the profile's
+   * modules: never the learner's work, the pseudonym, an identifier or the adult's data. A letter
+   * written replaces the profile's last one, which `api` alone keeps. Its reader is as at
+   * `GetPortraitLetter`. The letter of the month, when one was written in the current month
+   * already, is the answer, with no AI. A call of AI that gave no letter, and AI closed to the
+   * profile, are an outcome, and the last letter stays. Refusals: `CAUSE_NO_PORTRAIT`; on
+   * "Refresh", `CAUSE_NOT_FOUND` while the profile has no letter, `CAUSE_NO_NEW_TASKS` and
+   * `CAUSE_LETTER_TODAY`; `CAUSE_NO_CONSENT` and `CAUSE_AGE_NEEDED`, at an adult's action too,
+   * since the letter is processing of the learner's data; `CAUSE_KEY_NOT_FOR_PROFILE`,
+   * `CAUSE_KEY_ALREADY_USED` and `CAUSE_STILL_GOING`. A repeat with the same idempotency key gets
+   * the profile's letter as it stands, or the same outcome, with no AI.
+   *
+   * @generated from rpc novatrail.api.v1.ProgressService.WritePortraitLetter
+   */
+  writePortraitLetter: {
+    methodKind: "unary";
+    input: typeof WritePortraitLetterRequestSchema;
+    output: typeof WritePortraitLetterResponseSchema;
   },
   /**
    * The progress of a profile, which an adult views with the right `can_view`: its attempts, newest

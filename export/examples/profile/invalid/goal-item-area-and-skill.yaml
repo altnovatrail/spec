@@ -1,6 +1,6 @@
 # error: oneOf at #/goal/0
 # An item of the goal is an area or a skill, never both.
-format: 8
+format: 9
 profile_id: "p-2"
 owner: false
 pseudonym: "Orbit"

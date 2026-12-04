@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Навыки — форма профиля</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F2F2F7}
+a{color:#0066CC}a:hover{color:#004C99}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0;text-align:left}
+.nav{display:flex;align-items:center;gap:4px;background:#fff;border-radius:999px;padding:6px}
+.ni{padding:10px 18px;border-radius:999px;font-size:15px;color:#1D1D1F}
+.ni.on{background:#1D1D1F;color:#fff}
+.seg{display:flex;background:#E3E3E8;border-radius:12px;padding:3px}
+.seg button{padding:10px 22px;border-radius:10px;font-size:15px;font-weight:500}
+.seg .on{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.pri{background:#0071E3;color:#fff;border-radius:999px;padding:12px 20px;font-size:15px;font-weight:600}
+.circ{width:44px;height:44px;border-radius:50%;background:#fff;font-size:17px;font-weight:600;text-align:center}
+.soft{background:#E8F1FD;color:#0066CC;border-radius:12px;padding:12px 18px;font-size:15px;font-weight:600}
+.card{background:#fff;border-radius:20px}
+.li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;width:100%;padding:12px 14px;border-radius:14px;box-sizing:border-box}
+.li:hover{background:#F5F5F7}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:1px}
+.h{font-size:13px;font-weight:600;color:#6E6E73;text-transform:uppercase;letter-spacing:.04em}
+</style>
+</helmet>
+<div style="width: 1194px; height: 940px; box-sizing: border-box; padding: 24px 40px 32px; background: #F2F2F7; font-family: Inter, system-ui, sans-serif; color: #1D1D1F; display: flex; flex-direction: column; gap: 16px; overflow: hidden">
+  <header style="display: flex; align-items: center; justify-content: space-between">
+    <nav class="nav" aria-label="Разделы">
+      <a class="ni" href="#">Главная</a>
+      <a class="ni" href="#">Предметы</a>
+      <a class="ni on" href="#" aria-current="page">Когнитивная карта</a>
+    </nav>
+    <div class="nav" style="padding: 6px 16px 6px 6px; gap: 10px">
+      <span aria-hidden="true" style="width: 36px; height: 36px; border-radius: 50%; background: #48484A"></span>
+      <span style="font-size: 15px; font-weight: 600">Dev</span>
+    </div>
+  </header>
+
+  <div style="display: flex; align-items: flex-end; justify-content: space-between">
+    <div>
+      <h1 style="margin: 0; font-size: 34px; font-weight: 700; letter-spacing: -0.02em">Когнитивная карта</h1>
+      <p style="margin: 4px 0 0; font-size: 15px; color: #6E6E73">{{ summary }}</p>
+    </div>
+    <div style="display: flex; gap: 12px; align-items: center">
+      <div class="seg" role="tablist">
+        <button class="on" role="tab" aria-selected="true">Навыки</button>
+        <button role="tab" aria-selected="false">Прогресс</button>
+        <button role="tab" aria-selected="false">Портрет</button>
+      </div>
+      <button class="pri">Дальше</button>
+      <button class="circ" aria-label="Как считается уровень">?</button>
+    </div>
+  </div>
+
+  <div class="card" style="display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 18px; font-size: 15px">
+    <span style="font-weight: 600">Цель для наставника</span>
+    <span style="color: #6E6E73; flex: 1">Цели нет — наставник ведёт все предметы поровну</span>
+    <button class="soft">Поставить цель</button>
+  </div>
+
+  <div style="display: grid; grid-template-columns: 640px minmax(0, 1fr); gap: 16px; flex: 1; min-height: 0">
+    <section class="card" style="padding: 18px 20px; display: flex; flex-direction: column; align-items: center">
+      <div style="align-self: stretch; display: flex; justify-content: space-between; align-items: baseline">
+        <h2 style="margin: 0; font-size: 20px; font-weight: 700">Форма профиля</h2>
+        <span style="display: flex; gap: 16px; font-size: 13px; color: #6E6E73">
+          <span style="display: inline-flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 18px; height: 3px; border-radius: 2px; background: #0071E3"></span>сейчас</span>
+          <span style="display: inline-flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 18px; height: 0; border-top: 2px dashed #8E8E93"></span>месяц назад</span>
+        </span>
+      </div>
+      <svg width="600" height="500" viewBox="0 0 600 500" role="img" aria-label="Уровень шести способностей сейчас и месяц назад">
+        <sc-for list="{{ rings }}" as="g" hint-placeholder-count="4">
+          <polygon points="{{ g.pts }}" fill="none" stroke="#E5E5EA" stroke-width="1"></polygon>
+        </sc-for>
+        <sc-for list="{{ axes }}" as="x" hint-placeholder-count="6">
+          <line x1="300" y1="255" x2="{{ x.x }}" y2="{{ x.y }}" stroke="#E5E5EA" stroke-width="1"></line>
+        </sc-for>
+        <sc-for list="{{ rings }}" as="g" hint-placeholder-count="4">
+          <text x="306" y="{{ g.ly }}" font-size="11" fill="#8E8E93">{{ g.label }}</text>
+        </sc-for>
+        <polygon points="{{ prevPts }}" fill="none" stroke="#8E8E93" stroke-width="2" stroke-dasharray="5 4"></polygon>
+        <polygon points="{{ nowPts }}" fill="#0071E3" fill-opacity="0.14" stroke="#0071E3" stroke-width="2" stroke-linejoin="round"></polygon>
+        <sc-for list="{{ pts }}" as="p" hint-placeholder-count="6">
+          <circle cx="{{ p.x }}" cy="{{ p.y }}" r="6" fill="{{ p.fill }}" stroke="{{ p.stroke }}" stroke-width="2"><title>{{ p.tip }}</title></circle>
+        </sc-for>
+        <sc-for list="{{ labels }}" as="l" hint-placeholder-count="6">
+          <text x="{{ l.x }}" y="{{ l.y }}" text-anchor="{{ l.anchor }}" font-size="14" font-weight="600" fill="#1D1D1F">{{ l.name }}</text>
+          <text x="{{ l.x }}" y="{{ l.y2 }}" text-anchor="{{ l.anchor }}" font-size="13" fill="{{ l.subFill }}">{{ l.sub }}</text>
+        </sc-for>
+      </svg>
+      <p style="margin: auto 0 0; align-self: stretch; font-size: 13px; color: #6E6E73">Полый кружок — мало задач, оценка неточная. Уровень — от 0 до 100, по задачам всех модулей.</p>
+    </section>
+
+    <section class="card" style="padding: 16px 10px; display: flex; flex-direction: column; gap: 2px; min-height: 0">
+      <div class="h" style="padding: 4px 14px 8px">От сильной к слабой</div>
+      <sc-for list="{{ list }}" as="r" hint-placeholder-count="6">
+        <button class="li">
+          <span style="font-size: 15px; font-weight: 600">{{ r.name }}</span>
+          <span style="font-size: 15px; font-weight: 600">{{ r.num }}</span>
+          <span style="font-size: 13px; color: #6E6E73"><sc-for list="{{ r.mods }}" as="m" hint-placeholder-count="2"><span style="margin-right: 10px; white-space: nowrap"><span class="dot" style="{{ m.dot }}"></span>{{ m.label }}</span></sc-for></span>
+          <span style="{{ r.deltaStyle }}">{{ r.delta }}</span>
+        </button>
+      </sc-for>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1194,"height":940}}'>
+class Component extends DCLogic {
+  mods() { return { om: ['Олимп. математика', '#2a78d6'], ch: ['Шахматы', '#eb6834'], es: ['Испанский', '#1baf7a'], ess: ['Эссе', '#eda100'], art: ['Рисование', '#e87ba4'] }; }
+  raw() { return [
+    ['Логика и рассуждение', 'Логика', .78, .66, 96, [['om', 70], ['ch', 26]]],
+    ['Числа и счёт', 'Числа', .72, .68, 88, [['om', 88]]],
+    ['Пространство и фигуры', 'Пространство', .60, .56, 52, [['om', 34], ['art', 12], ['ch', 6]]],
+    ['Язык и речь', 'Язык', .66, .57, 41, [['es', 29], ['ess', 12]]],
+    ['Стратегия', 'Стратегия', .47, .43, 30, [['ch', 26], ['om', 4]]],
+    ['Творчество', 'Творчество', .62, .62, 14, [['art', 10], ['ess', 4]]]
+  ]; }
+  pl(n, a, b, c) { const m = n % 10, h = n % 100; return n + ' ' + (m === 1 && h !== 11 ? a : m >= 2 && m <= 4 && (h < 12 || h > 14) ? b : c); }
+  word(v) { return v >= .8 ? 'уверенно' : v >= .65 ? 'хорошо' : v >= .5 ? 'развивается' : 'складывается'; }
+  renderVals() {
+    const M = this.mods(), A = this.raw().map(([name, short, lvl, prev, tasks, mods]) => ({ name, short, lvl, prev, tasks, mods }));
+    const cx = 300, cy = 255, R = 170, n = A.length;
+    const at = (i, v) => { const a = -Math.PI / 2 + i * 2 * Math.PI / n; return [cx + Math.cos(a) * R * v, cy + Math.sin(a) * R * v]; };
+    const poly = f => A.map((a, i) => at(i, f(a)).map(z => z.toFixed(1)).join(',')).join(' ');
+    const rings = [.25, .5, .75, 1].map(v => ({ pts: A.map((a, i) => at(i, v).map(z => z.toFixed(1)).join(',')).join(' '), ly: (cy - R * v + 13).toFixed(0), label: String(v * 100) }));
+    const axes = A.map((a, i) => { const [x, y] = at(i, 1); return { x: x.toFixed(1), y: y.toFixed(1) }; });
+    const pts = A.map((a, i) => { const [x, y] = at(i, a.lvl), few = a.tasks < 20;
+      return { x: x.toFixed(1), y: y.toFixed(1), fill: few ? '#FFFFFF' : '#0071E3', stroke: few ? '#0071E3' : '#FFFFFF', tip: a.name + ': ' + Math.round(a.lvl * 100) }; });
+    const labels = A.map((a, i) => {
+      const [x, y] = at(i, 1.12), d = Math.round((a.lvl - a.prev) * 100), few = a.tasks < 20;
+      const anchor = Math.abs(x - cx) < 8 ? 'middle' : x > cx ? 'start' : 'end';
+      const top = y < cy - R * .9, bottom = y > cy + R * .9;
+      const yy = top ? y - 22 : bottom ? y + 8 : y - 4;
+      return { x: x.toFixed(1), y: yy.toFixed(1), y2: (yy + 18).toFixed(1), anchor, name: a.short,
+        sub: few ? 'мало данных · ' + Math.round(a.lvl * 100) : this.word(a.lvl) + ' · ' + Math.round(a.lvl * 100) + (d >= 2 ? ' (+' + d + ')' : ''),
+        subFill: '#6E6E73' };
+    });
+    const list = A.slice().sort((x, y) => y.lvl - x.lvl).map(a => { const d = Math.round((a.lvl - a.prev) * 100);
+      return { name: a.name, num: Math.round(a.lvl * 100) + ' · ' + (a.tasks < 20 ? 'мало данных' : this.word(a.lvl)),
+        mods: a.mods.map(([k, t]) => ({ dot: 'background:' + M[k][1], label: M[k][0] + ' ' + t })),
+        delta: d >= 2 ? '+' + d + ' за месяц' : 'без перемен', deltaStyle: 'font-size:13px;font-weight:600;color:' + (d >= 5 ? '#1E7F3A' : '#6E6E73') }; });
+    const all = A.reduce((s, a) => s + a.tasks, 0);
+    return { rings, axes, pts, labels, list, prevPts: poly(a => a.prev), nowPts: poly(a => a.lvl),
+      summary: '6 способностей по 5 модулям · ' + this.pl(all, 'задача', 'задачи', 'задач') + ' за 12 недель' };
+  }
+}
+</script>
+</body>
+</html>
