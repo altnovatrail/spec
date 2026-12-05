@@ -63,7 +63,8 @@ Each is said here so that the epics that build it plan it; none is decided by th
 5. **The solver's showings of a queue**, `show_answer` and `show_step {n}`, from the core of constraints' witness — `widgets`.
 6. **The tasks of Сам as scenes of `line`**, each laying its options in Pip's box in their order — names as their things, places as cards of their numbers, "It cannot be told" as `untold` —, each proving its key by the kind as `widgets`' scene vectors do — `modules`; the vectors of `ordering-youngest-open` and `ordering-ship-queue-undecided` then also meet their goal by a tap, `widgets`.
 7. **The step and the lesson of two kinds** need nothing beyond the lesson of patterns: a step that expects a state, and a segment `interactive` of `line` and one of `cards` for Узнай — `spec`, in the format's minor version of the first interactive lesson.
-8. **The two tasks counted from both ends**, `ordering-brick-tower-both-ends` and `ordering-efe-in-front-behind`, answer a number written on the sheet, with no option to tap, so Сам takes none of them, and the lesson teaches no count from both ends; the adult's card says how to draw it.
+8. **A fork with two right options**: in Развилка both "Ema first" and "Jon first" fit the clues, and the step goes on only after both are tried. The fork of the format's minor version of the first interactive lesson must allow options that are right together, the step waiting for each of them — `spec`; else the fork keeps one of the two and Pip names the other.
+9. **The two tasks counted from both ends**, `ordering-brick-tower-both-ends` and `ordering-efe-in-front-behind`, answer a number written on the sheet, with no option to tap, so Сам takes none of them, and the lesson teaches no count from both ends; the adult's card says how to draw it.
 
 ## Where the work falls
 
