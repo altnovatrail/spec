@@ -45,7 +45,7 @@
 - **`connect`.** At the `load` of the widget's own document the host posts the widget's window one message, `{"jsonrpc": "2.0", "method": "connect"}`, with one port of a `MessageChannel` in its transfer list. Every other message, both ways, goes over that port.
   - The widget adds its window's `message` listener in the first script its document runs, before anything that waits, since a message to a window with no listener yet is lost and `connect` comes once.
   - The widget takes `connect` only from its parent, `event.source` its window's `parent`, and only the first port of the first `connect`. Then it takes nothing more from its window: another frame of the page, a second widget among them, can post to it too.
-- **The widget never navigates**: no links, no forms, no `location`. The host takes every `load` of the iframe after the one of the widget's own document for the widget gone: it closes the port, shows the widget's place as failed and posts nothing to the document that came. A document the widget navigated to never got the port.
+- **The widget never navigates**: no links, no forms, no `location`. The host takes every `load` of the iframe after the one of the widget's own document for the widget gone: it closes the port, shows the widget's panel as failed and posts nothing to the document that came. A document the widget navigated to never got the port.
 - **The host's page** lets an iframe load from the widgets' domain alone, by its Content Security Policy's `frame-src`, so that a widget that navigates anyway carries nothing out in a URL: the engine refuses the navigation before any request leaves. Chromium and WebKit then load an error document into the iframe, which fires `load`; Firefox leaves the widget's document in place and fires none, so a host learns of it there only by the widget's silence (section 10).
 
 ## 5. Messages
@@ -88,10 +88,10 @@
 
 ## 10. Loading and failure
 
-- Until `ready`, the host shows the widget's place as a skeleton, never a blank or a spinner. The widget answers `init` once its first frame is drawn.
+- Until `ready`, the host shows the widget's panel as a skeleton, never a blank or a spinner. The widget answers `init` once its first frame is drawn.
 - **The time for `ready`.** The host fails a widget that has not answered `init` with `ready` within a time of its own, counted from when the iframe went into the page, though the widget took the port: in Firefox a widget that navigated outside the widgets' domain gives no `load`, and its silence is all the host learns. The time is at least five seconds.
 - **`failed`.** A widget that cannot go on sends `failed` with its code and the state's version: the code `kind-error` where the kind's rules, drawing or a handle threw, or one of the widget's own.
-- **The host fails a widget** at `failed`, at a later `load` of the iframe, at a message that fails its schema or its order, and when the time for `ready` has passed. It closes the port and shows the widget's place as failed, never a blank.
+- **The host fails a widget** at `failed`, at a later `load` of the iframe, at a message that fails its schema or its order, and when the time for `ready` has passed. It closes the port and shows the widget's panel as failed, never a blank.
 - **Closing at once.** A widget whose bundle is withdrawn while it runs is closed at once: the host closes the port, takes the iframe out of the page and shows a neutral phrase in its place, sending the widget nothing — harmful code cannot be trusted to stop itself. No message tells a widget that it is withdrawn.
 
 ## 11. The bundle and its Content Security Policy
