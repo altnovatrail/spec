@@ -8,7 +8,7 @@ Table 4 of [RUN.md](../RUN.md): what was put off on purpose, its risk, when to r
 
 ## Table 4. Technical debt
 
-Numbers are not reused: next — Д327.
+Numbers are not reused: next — Д329.
 
 | ID | Debt | From | Risk while open | When to return |
 |---|---|---|---|---|
@@ -104,3 +104,5 @@ Numbers are not reused: next — Д327.
 | Д324 | `app`'s separate skill map of a module, `SkillMapScreen`, waits on the server at Connect with no cover, against R168 — every press that waits on the server takes the cover at once and its window after 0.3 s; Practise there has it | T528 | The learner presses again or takes the app for stuck | A task of `app` with the next change of that screen; before the first child at the latest |
 | Д325 | `tutor`'s rules of admission — of the words, the correct answer's words and the portrait's letter — take a run's log made on the stub as a real one: `-stub` is written nowhere in the log | T537 | A model admitted on a stub's log, with no real call behind its evidence | The next change of `tutor-eval`'s logs or of a rule of admission |
 | Д326 | `app`: Next of the cognitive map with a goal and an empty preview — the pop-over's title is still «The tutor will start with these, toward the goal “X”» where the mockup's `cog-next-empty` has «The goal “X”», and `mockup-compare` does not compare that state | T571 | The pop-over promises a list it does not have | The next task of `app` on the cognitive map, before the release of E41 |
+| Д327 | `app`: the count of skills of the cognitive map differs between tabs — Skills says «0 of 48 skills mastered», Progress and Portrait «0 of 49 mastered» on the same profile (seen on the stand); likely the ability with no tasks (Strategy) or a skill outside every area left out of the profile of abilities, while the map counts every skill of the connected modules | T572 (the author at the stand) | Two numbers for one fact on neighbouring tabs: the learner and the adult cannot tell which is true | The next task of `app` or `api` on the cognitive map: find which skill drops out, count it one way in all tabs, a test over the same profile |
+| Д328 | `api`, `spec` (R182, `cause.proto`): a goal whose area has no skill left within reach — the module disconnected, every remaining skill out of reach without being mastered — ends as REACHED, and the bell says «Цель «…» достигнута» though nothing was reached | T572 (the author at the stand) | A false word of success to a learner and a parent | Before the first child: a reason of its own (e.g. NOTHING_LEFT, «Цель «…» снята: в ней не осталось занятий») or REMOVED, decided by the author; contract, `api`, the bell of `app`, R182 |
