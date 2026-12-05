@@ -7,7 +7,7 @@
 // account's owner and a child's profile, which a consent comes before; how a consent is given,
 // confirmed by a parent's signed form, withdrawn and taken back, and the age given again; the PIN
 // of the section for adults; the voicing and the hint mode a learner sets; the goal for the tutor
-// an adult sets; the storage of works;
+// an adult sets, with its ends of the last 30 days; the storage of works;
 // the own key checked when it is connected; the share of the quota of platform AI; deletion and
 // export. What each message means, and what `app` does on each refusal, are the rules of
 // contracts/README.md for the contract between `app` and `api`.
@@ -401,23 +401,21 @@ type AccountServiceClient interface {
 	// `CAUSE_NO_PROFILE`, and `CAUSE_ADULT_NEEDED` for a child's profile, whose mode an adult sets
 	// with `UpdateProfile`.
 	SetHintMode(context.Context, *v1.SetHintModeRequest) (*v1.SetHintModeResponse, error)
-	// Sets the goal for the tutor of a profile, the whole goal, by an action of an adult with the
+	// Sets the goal for the tutor of a profile, one area or none, by an action of an adult with the
 	// right `can_manage`, at every profile of the account: the owner's, a child's and that of a
-	// learner who gave their own consent. A goal with no items removes it. A goal of more than
-	// three items, with an item twice, or with an item of neither an area nor a skill gets
-	// `invalid_argument`. `api` holds each item the profile's goal does not hold yet: an area of
-	// the closed list of the module format, else `invalid_argument`; a skill by its full ID, else
-	// `invalid_argument`, of a module connected to the profile, else `CAUSE_NOT_FOUND`, with a
-	// current version for the learner, else `CAUSE_NO_CURRENT_VERSION`, not solved on the sheet,
-	// else `invalid_argument`, and of the graph of that version, else `CAUSE_NOT_FOUND`. An item
-	// the goal holds already it takes as it is, though it leads to no skill now, so that the adult
-	// may reorder or remove it. `api` appends the goal to the evidence log, a fact for
-	// `learner-model`, as it appends the adult's correction of a module's level. A request that
-	// names the goal the profile has, the same items in the same order, appends nothing and answers
-	// as the profile is: so it repeats by the state of the profile, with no idempotency key. The
-	// answer is the profile. Refusals: `CAUSE_NO_PROFILE`, `CAUSE_NOT_FOUND`,
-	// `CAUSE_NO_CURRENT_VERSION`, and `CAUSE_NO_CONSENT` and `CAUSE_AGE_NEEDED`, as at a learning
-	// request: the goal is processing of the learner's data.
+	// learner who gave their own consent. A goal with no item removes it, and `api` records its end
+	// `GOAL_END_REASON_REMOVED`; with no goal, it changes nothing. A goal of more than one item, an
+	// item of a skill or of neither, or an area that is no code of the closed list of the module
+	// format gets `invalid_argument`. `api` checks the end of the goal first, as at every reading of
+	// it, so a goal whose month is over ends `GOAL_END_REASON_MONTH_OVER` before the request applies.
+	// An area in place of another replaces the goal, with no end of the one before; the area of the
+	// goal again starts a new month from the request, a new `set_at` and `until`. `api` appends each
+	// goal set, and each removal, to the evidence log, a fact for `learner-model`, as it appends the
+	// adult's correction of a module's level; the area of the goal again appends nothing. So it
+	// repeats by the state of the profile, with no idempotency key: a repeat after an answer lost
+	// moves the month's end by the seconds between the two, and a repeat of a removal changes
+	// nothing. The answer is the profile. Refusals: `CAUSE_NO_PROFILE`, and `CAUSE_NO_CONSENT` and
+	// `CAUSE_AGE_NEEDED`, as at a learning request: the goal is processing of the learner's data.
 	SetGoal(context.Context, *v1.SetGoalRequest) (*v1.SetGoalResponse, error)
 	// Switches the storage of a profile's works on the server on or off. Switching it on is a
 	// consent by the text `storage-consent`, which the one who consents for the learner gives: an
@@ -604,23 +602,21 @@ type AccountServiceHandler interface {
 	// `CAUSE_NO_PROFILE`, and `CAUSE_ADULT_NEEDED` for a child's profile, whose mode an adult sets
 	// with `UpdateProfile`.
 	SetHintMode(context.Context, *v1.SetHintModeRequest) (*v1.SetHintModeResponse, error)
-	// Sets the goal for the tutor of a profile, the whole goal, by an action of an adult with the
+	// Sets the goal for the tutor of a profile, one area or none, by an action of an adult with the
 	// right `can_manage`, at every profile of the account: the owner's, a child's and that of a
-	// learner who gave their own consent. A goal with no items removes it. A goal of more than
-	// three items, with an item twice, or with an item of neither an area nor a skill gets
-	// `invalid_argument`. `api` holds each item the profile's goal does not hold yet: an area of
-	// the closed list of the module format, else `invalid_argument`; a skill by its full ID, else
-	// `invalid_argument`, of a module connected to the profile, else `CAUSE_NOT_FOUND`, with a
-	// current version for the learner, else `CAUSE_NO_CURRENT_VERSION`, not solved on the sheet,
-	// else `invalid_argument`, and of the graph of that version, else `CAUSE_NOT_FOUND`. An item
-	// the goal holds already it takes as it is, though it leads to no skill now, so that the adult
-	// may reorder or remove it. `api` appends the goal to the evidence log, a fact for
-	// `learner-model`, as it appends the adult's correction of a module's level. A request that
-	// names the goal the profile has, the same items in the same order, appends nothing and answers
-	// as the profile is: so it repeats by the state of the profile, with no idempotency key. The
-	// answer is the profile. Refusals: `CAUSE_NO_PROFILE`, `CAUSE_NOT_FOUND`,
-	// `CAUSE_NO_CURRENT_VERSION`, and `CAUSE_NO_CONSENT` and `CAUSE_AGE_NEEDED`, as at a learning
-	// request: the goal is processing of the learner's data.
+	// learner who gave their own consent. A goal with no item removes it, and `api` records its end
+	// `GOAL_END_REASON_REMOVED`; with no goal, it changes nothing. A goal of more than one item, an
+	// item of a skill or of neither, or an area that is no code of the closed list of the module
+	// format gets `invalid_argument`. `api` checks the end of the goal first, as at every reading of
+	// it, so a goal whose month is over ends `GOAL_END_REASON_MONTH_OVER` before the request applies.
+	// An area in place of another replaces the goal, with no end of the one before; the area of the
+	// goal again starts a new month from the request, a new `set_at` and `until`. `api` appends each
+	// goal set, and each removal, to the evidence log, a fact for `learner-model`, as it appends the
+	// adult's correction of a module's level; the area of the goal again appends nothing. So it
+	// repeats by the state of the profile, with no idempotency key: a repeat after an answer lost
+	// moves the month's end by the seconds between the two, and a repeat of a removal changes
+	// nothing. The answer is the profile. Refusals: `CAUSE_NO_PROFILE`, and `CAUSE_NO_CONSENT` and
+	// `CAUSE_AGE_NEEDED`, as at a learning request: the goal is processing of the learner's data.
 	SetGoal(context.Context, *v1.SetGoalRequest) (*v1.SetGoalResponse, error)
 	// Switches the storage of a profile's works on the server on or off. Switching it on is a
 	// consent by the text `storage-consent`, which the one who consents for the learner gives: an

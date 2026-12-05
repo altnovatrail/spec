@@ -282,9 +282,9 @@ export const checking: boolean = sheet.optionChecking;
 sheet.optionVerdicts = ["wrong", null, null];
 // @ts-expect-error: options are their texts, not numbers
 sheet.paper = { statement, source: "module", options: [12, 15] };
-// A task the engine chose toward the goal: its item, as app words it, on the sign.
-sheet.paper = { statement, source: "module", goal: "Goal 1 · Logic and reasoning" };
-// @ts-expect-error: the item is its words, not its number
+// A task the engine chose toward the goal: its area, as app words it, on the sign.
+sheet.paper = { statement, source: "module", goal: "To the goal · Logic and reasoning" };
+// @ts-expect-error: the goal is its words, not a number
 sheet.paper = { statement, source: "module", goal: 1 };
 sheet.tool = "hand";
 sheet.paper = undefined;

@@ -1,12 +1,12 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/spec/export/9/profile.schema.json",
+  "$id": "https://altnovatrail.github.io/spec/export/10/profile.schema.json",
   "title": "Profile",
   "description": "A profile and every record of it, api/profiles/<id>.json.",
   "type": "object",
   "properties": {
     "format": {
-      "const": 9,
+      "const": 10,
       "description": "The version of the part, the integer in export/VERSION."
     },
     "profile_id": {
@@ -75,15 +75,18 @@
       "description": "The grade, 1 to 12, when a module asks for it."
     },
     "goal": {
+      "$ref": "#/$defs/goal",
+      "unevaluatedProperties": false,
+      "description": "The goal for the tutor in force, one area for a month at most, as an adult last set it: absent while the profile has none and the tutor leads the modules evenly. Each goal set, and each end of a goal, is also a record of the evidence log, with goal_set_id."
+    },
+    "goal_ends": {
       "type": "array",
-      "maxItems": 3,
-      "uniqueItems": true,
       "items": {
-        "$ref": "#/$defs/goal_item",
+        "$ref": "#/$defs/goal_end",
         "unevaluatedProperties": false,
-        "description": "An item of the goal for the tutor: one of them."
+        "description": "An end of the goal for the tutor: one of them."
       },
-      "description": "The goal for the tutor in force, as an adult last set it: its items in order of importance, the first the most important, none twice; empty while the profile has none and the tutor leads the modules evenly. Each goal set is also a record of the evidence log, with goal_set_id."
+      "description": "The ends of the goal for the tutor of the last 30 days, the newest first, which the bell of app tells: api keeps each 30 days and deletes it with the profile. A goal replaced by another area has no end."
     },
     "ask_before_showing": {
       "type": "boolean",
@@ -226,7 +229,7 @@
     "ask_before_showing",
     "active_on",
     "consent",
-    "goal",
+    "goal_ends",
     "connected_modules",
     "lesson_runs",
     "attempts",
@@ -243,6 +246,29 @@
   ],
   "unevaluatedProperties": false,
   "$defs": {
+    "goal": {
+      "type": "object",
+      "properties": {
+        "area": {
+          "type": "string",
+          "maxLength": 10000,
+          "description": "The goal's area, by the code of the closed list of the module format: the reachable skills of the area in the modules connected."
+        },
+        "set_at": {
+          "$ref": "common.schema.json#/$defs/time",
+          "description": "When its month began: the moment an adult set the area, or set the same area again."
+        },
+        "until": {
+          "$ref": "common.schema.json#/$defs/time",
+          "description": "The end of its month: set_at moved to the same day of the next month in UTC, at the same hour, minute and second, or to the last day of that month when it has no such day."
+        }
+      },
+      "required": [
+        "area",
+        "set_at",
+        "until"
+      ]
+    },
     "goal_item": {
       "type": "object",
       "properties": {
@@ -254,7 +280,7 @@
         "skill": {
           "type": "string",
           "maxLength": 10000,
-          "description": "The full ID of a skill: the skill and the prerequisites it still needs. It stays as it was set, though the current version of its module retired it or the module is disconnected."
+          "description": "The full ID of a skill: the skill and the prerequisites it still needs, of a goal saved before a goal held one area alone. It stays as it was set, though the current version of its module retired it or the module is disconnected."
         }
       },
       "oneOf": [
@@ -270,6 +296,33 @@
           ],
           "description": "An item of a skill."
         }
+      ]
+    },
+    "goal_end": {
+      "type": "object",
+      "properties": {
+        "area": {
+          "type": "string",
+          "maxLength": 10000,
+          "description": "The goal's area, by the code of the closed list of the module format."
+        },
+        "reason": {
+          "enum": [
+            "reached",
+            "month_over",
+            "removed"
+          ],
+          "description": "Why it ended: reached, the area's ability level 80 or more without few data, or no skill of the area left for the engine within reach; month_over, its until came; removed, by an adult."
+        },
+        "ended_at": {
+          "$ref": "common.schema.json#/$defs/time",
+          "description": "When it ended: the moment api found the end, of an end by its month the goal's until."
+        }
+      },
+      "required": [
+        "area",
+        "reason",
+        "ended_at"
       ]
     },
     "portrait_letter": {
@@ -1146,7 +1199,7 @@
         "goal_item": {
           "$ref": "#/$defs/goal_item",
           "unevaluatedProperties": false,
-          "description": "Beside the reason code to_goal, and beside it alone: the item of the goal for the tutor the choice leads to, as the goal held it when the choice was made. A choice toward the goal is among all the modules connected, so it names no module_id and no skill."
+          "description": "Beside the reason code to_goal, and beside it alone: the area of the goal for the tutor the choice leads to, as the goal held it when the choice was made; a choice made toward a goal saved before a goal held one area alone keeps its item as it was, an area or a skill. A choice toward the goal is among all the modules connected, so it names no module_id and no skill."
         },
         "engine_version": {
           "type": "string",
@@ -1271,7 +1324,7 @@
         },
         "goal_set_id": {
           "$ref": "common.schema.json#/$defs/id",
-          "description": "The ID of a goal set, an adult's setting of the goal for the tutor, whose evidence is learner-model's fact of the goal: absent from the evidence of an attempt and of a correction. A goal set is of no module and no package, so it names neither, and no wrong_key version filters it out."
+          "description": "The ID of a goal set, an adult's setting or removal of the goal for the tutor or its end, a goal of none, whose evidence is learner-model's fact of the goal: absent from the evidence of an attempt and of a correction. A goal set is of no module and no package, so it names neither, and no wrong_key version filters it out."
         },
         "package_digest": {
           "type": "string",
@@ -1281,7 +1334,7 @@
         "module_id": {
           "type": "string",
           "maxLength": 10000,
-          "description": "The module's ID. Absent from a goal set, whose items may be of several modules."
+          "description": "The module's ID. Absent from a goal set, whose area may be of several modules."
         },
         "recorded_at": {
           "$ref": "common.schema.json#/$defs/time",

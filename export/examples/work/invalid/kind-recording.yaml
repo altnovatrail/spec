@@ -1,6 +1,6 @@
 # error: enum at #/kind
 # A stored work is handwriting, an essay or a drawing: the part has no recording.
-format: 9
+format: 10
 profile_id: "p-1"
 attempt_id: "attempt-1"
 kind: "recording"

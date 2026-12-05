@@ -212,8 +212,8 @@ export const LessonState = /*@__PURE__*/
 
 /**
  * The way from a module to a task, from a learner's session: each method is a learning request,
- * with the right `can_learn`, but `PreviewGoal`, which the goal sheet asks as an action of an adult
- * too, with the right `can_view`, and which gets the refusals of consent and age either way. Every
+ * with the right `can_learn`, but `PreviewGoal`, which `api` answers as an action of an adult too,
+ * with the right `can_view`, and which gets the refusals of consent and age either way. Every
  * method carries the token of the sign-in service and may get the refusals of every request with a
  * token, which the comment of `AccountService` names with what `app` does on each; a profile that
  * is not the account's gets `CAUSE_NO_PROFILE`, a request of a profile whose consent is not

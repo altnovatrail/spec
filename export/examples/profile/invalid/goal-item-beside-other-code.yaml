@@ -1,6 +1,6 @@
 # error: not at #/choices/0
-# Only a choice toward the goal names an item of the goal.
-format: 9
+# Only a choice toward the goal names the area of the goal.
+format: 10
 profile_id: "p-2"
 owner: false
 pseudonym: "Orbit"
@@ -28,8 +28,10 @@ consent:
     - id: "parent-consent"
       version: 1
 goal:
-  - area: "logic"
-  - skill: "olympiad-math/skill/addition"
+  area: "logic"
+  set_at: "2026-11-20T09:00:00Z"
+  until: "2026-12-20T09:00:00Z"
+goal_ends: []
 connected_modules:
   - module_id: "olympiad-math"
     connected_at: "2026-11-10T10:00:00Z"

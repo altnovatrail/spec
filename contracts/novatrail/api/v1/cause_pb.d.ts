@@ -6,9 +6,9 @@
 // outcomes of its calls of AI, the refusal that a method's error carries, and the outcome that its
 // answer carries; and the values that come both in answers and in the data of a refusal: why an
 // attempt was closed, how a lesson run ended, and the engine's choice, with the list of its reason
-// codes, which the adult's progress alone carries, and the goal for the tutor it leads to. What
-// they mean, and how `app` reads a cause it does not know, are the rules of contracts/README.md for
-// the contract between `app` and `api`.
+// codes, which the adult's progress alone carries, and the goal for the tutor it leads to, with its
+// ends. What they mean, and how `app` reads a cause it does not know, are the rules of
+// contracts/README.md for the contract between `app` and `api`.
 
 import type { GenEnum, GenFile, GenMessage } from "@bufbuild/protobuf/codegenv2";
 import type { Message } from "@bufbuild/protobuf";
@@ -185,7 +185,7 @@ export declare const OwnKeyLimitSchema: GenMessage<OwnKeyLimit>;
  * that there is nothing to give. A choice begins nothing: `app` opens a lesson by
  * `OpenLesson` and begins a task by `BeginAttempt`, each naming the choice. Its reason code is not
  * here: a child is not told it, and it goes to the adult's progress alone, `AttemptRecord`. The
- * item of the goal for the tutor that a choice toward the goal leads to is here, `goal_item`: the
+ * area of the goal for the tutor that a choice toward the goal leads to is here, `goal_item`: the
  * learner sees the goal, a child too.
  *
  * @generated from message novatrail.api.v1.EngineChoice
@@ -218,10 +218,11 @@ export declare type EngineChoice = Message<"novatrail.api.v1.EngineChoice"> & {
   outcome?: Outcome | undefined;
 
   /**
-   * Beside a choice toward the goal for the tutor, `REASON_CODE_TO_GOAL`: the item of the goal it
-   * leads to, as the goal held it when the choice was made; absent beside every other choice.
-   * `app` shows its number in the goal as the profile has it, and the item alone once the goal
-   * holds it no more. `api` keeps it with the choice, as it keeps the reason code.
+   * Beside a choice toward the goal for the tutor, `REASON_CODE_TO_GOAL`: the goal's area it leads
+   * to, as the goal held it when the choice was made; absent beside every other choice. `app`
+   * shows the area, with no number: a goal holds one area. `api` keeps it with the choice, as it
+   * keeps the reason code; a choice made toward a goal of several items, before the goal held one
+   * area, keeps the item it led to as it was, an area or a skill, in `api` and in the export.
    *
    * @generated from field: novatrail.api.v1.GoalItem goal_item = 4;
    */
@@ -235,21 +236,43 @@ export declare type EngineChoice = Message<"novatrail.api.v1.EngineChoice"> & {
 export declare const EngineChoiceSchema: GenMessage<EngineChoice>;
 
 /**
- * The goal for the tutor of a profile: up to three items in order of importance, each an area or a
- * skill, which change only which reachable skill and module the engine's choice across the
- * modules takes, in two of its every three choices; the corridor, consolidation, repetition and
- * probes stay as they are. With none, the tutor leads the modules evenly. An adult sets it,
- * `AccountService.SetGoal`, and the learner sees it, a child too.
+ * The goal for the tutor of a profile: one area, or none, which changes only which reachable skill
+ * and module the engine's choice across the modules takes, in two of its every three choices; the
+ * corridor, consolidation, repetition and probes stay as they are. With none, the tutor leads the
+ * modules evenly. An adult sets it, `AccountService.SetGoal`, for a month at most, and the learner
+ * sees it, a child too. It ends by its result, when its month is over or when removed, and `api`
+ * keeps a record of each end, `GoalEnd`.
  *
  * @generated from message novatrail.api.v1.Goal
  */
 export declare type Goal = Message<"novatrail.api.v1.Goal"> & {
   /**
-   * The items, the first the most important: three at most, none twice.
+   * The goal's area, as one item, `GoalItem.area`: one at most, so that a build that reads a goal
+   * of several items reads this one too. With none, there is no goal. An item of a skill `api`
+   * never gives.
    *
    * @generated from field: repeated novatrail.api.v1.GoalItem items = 1;
    */
   items: GoalItem[];
+
+  /**
+   * When its month began: the moment of the `SetGoal` that set its area, or set the same area
+   * again. Absent with no goal.
+   *
+   * @generated from field: google.protobuf.Timestamp set_at = 2;
+   */
+  setAt?: Timestamp | undefined;
+
+  /**
+   * The end of its month, a moment: `set_at` moved to the same day of the next month in UTC, at
+   * the same hour, minute and second, or to the last day of that month when it has no such day,
+   * 31 January to 28 or 29 February. The month is over once the moment of a reading is at it or
+   * past it. `app` shows its day, "until <day>", by the time zone of the device, as the cognitive
+   * map counts its days; `api` keeps no time zone for it. Absent with no goal.
+   *
+   * @generated from field: google.protobuf.Timestamp until = 3;
+   */
+  until?: Timestamp | undefined;
 };
 
 /**
@@ -259,11 +282,7 @@ export declare type Goal = Message<"novatrail.api.v1.Goal"> & {
 export declare const GoalSchema: GenMessage<Goal>;
 
 /**
- * An item of the goal for the tutor. It stays in the goal as it was set: an item whose skill the
- * current version of its module retired leads to the skills that replaced it, by the graph's
- * `retired_skills`, as the learner's progress is carried to them; one whose skill's module is
- * disconnected, has no current version for the learner or is solved on the sheet, or whose area
- * the module format no longer lists, leads to no skill until it is back.
+ * The area of the goal for the tutor, as an item.
  *
  * @generated from message novatrail.api.v1.GoalItem
  */
@@ -285,8 +304,10 @@ export declare type GoalItem = Message<"novatrail.api.v1.GoalItem"> & {
     case: "area";
   } | {
     /**
-     * The full ID of a skill, "novatrail/olympiad-math/skill/counting-gaps": the skill and the
-     * prerequisites it still needs.
+     * No longer used: a goal is one area, and no skill. `SetGoal` refuses a skill
+     * `invalid_argument`, and `api` gives none in a goal; a past choice toward a goal of a skill,
+     * `EngineChoice.goal_item`, keeps it in `api` and in the export alone. The full ID of a skill,
+     * "novatrail/olympiad-math/skill/counting-gaps".
      *
      * @generated from field: string skill = 2;
      */
@@ -300,6 +321,47 @@ export declare type GoalItem = Message<"novatrail.api.v1.GoalItem"> & {
  * Use `create(GoalItemSchema)` to create a new message.
  */
 export declare const GoalItemSchema: GenMessage<GoalItem>;
+
+/**
+ * An end of the goal for the tutor, which `api` alone writes: the goal reached, checked after
+ * each answer that gives evidence and whenever `api` reads the goal; its month over, checked by
+ * its `until` whenever `api` reads the goal, `SetGoal` before it applies too; or the goal
+ * removed by `SetGoal`. A goal
+ * replaced by another area has no end, nor have the goals saved before a goal held one area with
+ * its month, all of which `api` removed at that change. `api` keeps each end 30 days from its
+ * moment, gives it with the profile, `Profile.goal_ends`, puts it into the export, and deletes it
+ * with the profile; the bell of `app` tells it, and what the device has shown the device keeps.
+ *
+ * @generated from message novatrail.api.v1.GoalEnd
+ */
+export declare type GoalEnd = Message<"novatrail.api.v1.GoalEnd"> & {
+  /**
+   * The goal's area, by the code of the closed list of the module format.
+   *
+   * @generated from field: string area = 1;
+   */
+  area: string;
+
+  /**
+   * Why it ended.
+   *
+   * @generated from field: novatrail.api.v1.GoalEndReason reason = 2;
+   */
+  reason: GoalEndReason;
+
+  /**
+   * When it ended: the moment `api` found the end — of an end by its month, `until` itself.
+   *
+   * @generated from field: google.protobuf.Timestamp ended_at = 3;
+   */
+  endedAt?: Timestamp | undefined;
+};
+
+/**
+ * Describes the message novatrail.api.v1.GoalEnd.
+ * Use `create(GoalEndSchema)` to create a new message.
+ */
+export declare const GoalEndSchema: GenMessage<GoalEnd>;
 
 /**
  * How a lesson run ended.
@@ -928,6 +990,48 @@ export enum CloseReason {
 export declare const CloseReasonSchema: GenEnum<CloseReason>;
 
 /**
+ * Why a goal for the tutor ended. A reason its build does not know `app` words as the goal removed.
+ *
+ * @generated from enum novatrail.api.v1.GoalEndReason
+ */
+export enum GoalEndReason {
+  /**
+   * Not named: never sent.
+   *
+   * @generated from enum value: GOAL_END_REASON_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * Reached: the area's ability level over every module 80 or more on 20 tasks or more, or no
+   * skill of the area left for the engine — none not mastered with a task of the pool, within
+   * reach now or later —, whichever came first.
+   *
+   * @generated from enum value: GOAL_END_REASON_REACHED = 1;
+   */
+  REACHED = 1,
+
+  /**
+   * Its month is over: the goal's `until` came.
+   *
+   * @generated from enum value: GOAL_END_REASON_MONTH_OVER = 2;
+   */
+  MONTH_OVER = 2,
+
+  /**
+   * Removed by an adult, `SetGoal` with no area.
+   *
+   * @generated from enum value: GOAL_END_REASON_REMOVED = 3;
+   */
+  REMOVED = 3,
+}
+
+/**
+ * Describes the enum novatrail.api.v1.GoalEndReason.
+ */
+export declare const GoalEndReasonSchema: GenEnum<GoalEndReason>;
+
+/**
  * What an engine's choice gives. A kind its build does not know `app` reads as
  * `CHOICE_KIND_NOTHING`.
  *
@@ -971,7 +1075,7 @@ export declare const ChoiceKindSchema: GenEnum<ChoiceKind>;
 /**
  * Why the engine gave what it chose: its reason code. The adult sees it in the progress of a
  * profile, and a child is not told it: no answer to a learning request carries it.
- * `REASON_CODE_TO_GOAL` alone the learner sees too, a child as well, by the item of the goal that
+ * `REASON_CODE_TO_GOAL` alone the learner sees too, a child as well, by the goal's area that
  * `EngineChoice.goal_item` names: the learner sees the goal. A choice has one code, that of the
  * branch of the engine's rule that made it, a lesson's as a task's, and `ChoiceKind` says what it
  * gave. A value never changes its meaning: a branch of the engine's rule that the list does not
@@ -1069,11 +1173,10 @@ export enum ReasonCode {
   LESSON_CHOSEN = 10,
 
   /**
-   * To the goal: a choice across the modules on a reachable skill that an item of the goal for
-   * the tutor leads to, by the turns of the goal's items: in the goal's turn, two choices of three,
-   * in place of a new skill, the author's order and the queue. The lesson of an open run,
-   * consolidation, repetition and probes keep their codes, and so does a module's turn while it
-   * places the learner.
+   * To the goal: a choice across the modules on a reachable skill of the area of the goal for the
+   * tutor: in the goal's turn, two choices of three, in place of a new skill, the author's order
+   * and the queue. The lesson of an open run, consolidation, repetition and probes keep their
+   * codes, and so does a module's turn while it places the learner.
    *
    * @generated from enum value: REASON_CODE_TO_GOAL = 11;
    */

@@ -91,10 +91,10 @@ type PreviewGoalRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The profile.
 	ProfileId string `protobuf:"bytes,1,opt,name=profile_id,json=profileId,proto3" json:"profile_id,omitempty"`
-	// Whose action it is: the learner's, Next on the cognitive map, or an adult's, the goal sheet.
+	// Whose action it is: the learner's, Next on the cognitive map, or an adult's.
 	Action Action `protobuf:"varint,2,opt,name=action,proto3,enum=novatrail.api.v1.Action" json:"action,omitempty"`
-	// A draft of the goal sheet, not saved, which the preview is of: absent, the goal the profile
-	// has. A draft with no items is a goal removed, and gives no skill.
+	// No longer used: the goal has no sheet, and its preview is of the goal the profile has. `app`
+	// sends none, and `api` refuses one `invalid_argument`.
 	Draft         *Goal `protobuf:"bytes,3,opt,name=draft,proto3" json:"draft,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -154,8 +154,8 @@ func (x *PreviewGoalRequest) GetDraft() *Goal {
 // The preview of the goal for the tutor.
 type PreviewGoalResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The first five skills toward the goal, by the turns of the goal's items from the first: fewer
-	// when the goal leads to fewer, and none with no goal.
+	// The first five skills toward the goal, in the order the engine would give them: fewer when the
+	// goal leads to fewer, and none with no goal.
 	Skills        []*GoalPreviewSkill `protobuf:"bytes,1,rep,name=skills,proto3" json:"skills,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -206,7 +206,8 @@ type GoalPreviewSkill struct {
 	// The ID of its module, connected to the profile, by whose current version `app` names the
 	// skill.
 	ModuleId string `protobuf:"bytes,2,opt,name=module_id,json=moduleId,proto3" json:"module_id,omitempty"`
-	// The number of the goal's item the skill leads to, from 1, in the order of the goal.
+	// No longer used: a goal is one area, and its items have no number. `api` gives 0, and `app`
+	// reads none.
 	GoalItem      int32 `protobuf:"varint,3,opt,name=goal_item,json=goalItem,proto3" json:"goal_item,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

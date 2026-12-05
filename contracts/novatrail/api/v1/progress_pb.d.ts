@@ -4,10 +4,10 @@
 
 // The skill map, the cognitive map and the adult's progress in the contract between `app` and
 // `api`: the state of a learner's skills in a module, as the learner model reads it, the same
-// across the modules connected with its history week by week, the portrait's indicators and its
-// letter, the attempts of a profile with the traps that repeat in them, and the adult's correction
-// of a module's level. What each message means is the rule of contracts/README.md for the contract
-// between `app` and `api`.
+// across the modules connected with its history week by week, the profile of abilities, the
+// portrait's indicators and its letter, the attempts of a profile with the traps that repeat in
+// them, and the adult's correction of a module's level. What each message means is the rule of
+// contracts/README.md for the contract between `app` and `api`.
 
 import type { GenEnum, GenFile, GenMessage, GenService } from "@bufbuild/protobuf/codegenv2";
 import type { Message } from "@bufbuild/protobuf";
@@ -408,6 +408,265 @@ export declare type ModuleSkills = Message<"novatrail.api.v1.ModuleSkills"> & {
 export declare const ModuleSkillsSchema: GenMessage<ModuleSkills>;
 
 /**
+ * A request for the profile of abilities.
+ *
+ * @generated from message novatrail.api.v1.GetAbilityProfileRequest
+ */
+export declare type GetAbilityProfileRequest = Message<"novatrail.api.v1.GetAbilityProfileRequest"> & {
+  /**
+   * The profile.
+   *
+   * @generated from field: string profile_id = 1;
+   */
+  profileId: string;
+
+  /**
+   * Whose action it is: the learner's, on the learner's screen, or an adult's, in the section for
+   * adults.
+   *
+   * @generated from field: novatrail.api.v1.Action action = 2;
+   */
+  action: Action;
+
+  /**
+   * The time zone of the device, by its name in the IANA time zone database, "Europe/Berlin", by
+   * which the window of the indicators begins at midnight. `api` reads it for this request alone
+   * and writes it nowhere. Needed: empty, or a name `api` does not know, the request is refused
+   * `invalid_argument`.
+   *
+   * @generated from field: string time_zone = 3;
+   */
+  timeZone: string;
+};
+
+/**
+ * Describes the message novatrail.api.v1.GetAbilityProfileRequest.
+ * Use `create(GetAbilityProfileRequestSchema)` to create a new message.
+ */
+export declare const GetAbilityProfileRequestSchema: GenMessage<GetAbilityProfileRequest>;
+
+/**
+ * The profile of abilities.
+ *
+ * @generated from message novatrail.api.v1.GetAbilityProfileResponse
+ */
+export declare type GetAbilityProfileResponse = Message<"novatrail.api.v1.GetAbilityProfileResponse"> & {
+  /**
+   * An ability in a module for each pair of an area and a module of the cognitive map — those of
+   * `GetCognitiveMapResponse.modules` — whose current version gives the area to a skill with a
+   * verdict, practised or not, in the order of the areas' codes and then of the modules' IDs, by
+   * their UTF-16 code units. Empty when the profile has no module to show.
+   *
+   * @generated from field: repeated novatrail.api.v1.ModuleAbility abilities = 1;
+   */
+  abilities: ModuleAbility[];
+};
+
+/**
+ * Describes the message novatrail.api.v1.GetAbilityProfileResponse.
+ * Use `create(GetAbilityProfileResponseSchema)` to create a new message.
+ */
+export declare const GetAbilityProfileResponseSchema: GenMessage<GetAbilityProfileResponse>;
+
+/**
+ * An area's ability in one module: what `app` adds up over the modules it shows, weighing the
+ * levels by their tasks. Every count reads the module's current version: the area of each skill,
+ * `skill_areas`, by its package, and evidence on a skill that version retired goes to the skills
+ * that replaced it, as on the cognitive map.
+ *
+ * @generated from message novatrail.api.v1.ModuleAbility
+ */
+export declare type ModuleAbility = Message<"novatrail.api.v1.ModuleAbility"> & {
+  /**
+   * The area, by the code of the closed list of the module format.
+   *
+   * @generated from field: string area = 1;
+   */
+  area: string;
+
+  /**
+   * The module's ID.
+   *
+   * @generated from field: string module_id = 2;
+   */
+  moduleId: string;
+
+  /**
+   * The digest of the package of the module's current version, by which `app` names the skills.
+   *
+   * @generated from field: string package_digest = 3;
+   */
+  packageDigest: string;
+
+  /**
+   * The tasks the ability rests on: the attempts of the module's tasks, of any version, that
+   * `IndicatorCounts.answered_attempts` would count over the whole life of the profile, where a
+   * skill of the area is primary in an item. Zero while none: then the ability has no level.
+   *
+   * @generated from field: int32 task_count = 4;
+   */
+  taskCount: number;
+
+  /**
+   * The ability level, 0–100: the mean of the levels of the area's skills with evidence, each
+   * weighed by its `SkillState.evidence_count`, rounded to the nearest integer, half up. A skill's
+   * level is 100 times its chance of a right answer, with no guessing and no forgetting, by its
+   * estimate of mastery, at the middle task of the band the learner model masters it at now: the
+   * highest band the skill is taught at that is not above the band of the module's level, else
+   * the lowest it is taught at. Absent while no skill of the area has evidence, and while
+   * `task_count` is zero.
+   *
+   * @generated from field: optional int32 level = 5;
+   */
+  level?: number | undefined;
+
+  /**
+   * The low end of the band of uncertainty around `level`, 0–100: the same mean, of each skill's
+   * chance with its estimate less the square root of its uncertainty, as `SkillState.uncertainty`
+   * gives it. Absent beside an absent `level`.
+   *
+   * @generated from field: optional int32 level_low = 6;
+   */
+  levelLow?: number | undefined;
+
+  /**
+   * The high end of the band, 0–100: the same, with the estimate plus the square root of its
+   * uncertainty. Absent beside an absent `level`.
+   *
+   * @generated from field: optional int32 level_high = 7;
+   */
+  levelHigh?: number | undefined;
+
+  /**
+   * The ability level at the start of the window of the indicators, midnight of its first day by
+   * the time zone of the request, by the state of the skills that the history replays then, as
+   * `level` counts it: absent when no skill of the area had evidence then, when
+   * `window_start_task_count` is zero, or when the profile was created inside the window — a new
+   * ability.
+   *
+   * @generated from field: optional int32 window_start_level = 8;
+   */
+  windowStartLevel?: number | undefined;
+
+  /**
+   * The tasks at the start of the window, as `task_count` counts them over the attempts begun
+   * before it, by which `app` weighs `window_start_level` over the modules it shows.
+   *
+   * @generated from field: int32 window_start_task_count = 9;
+   */
+  windowStartTaskCount: number;
+
+  /**
+   * The area's skills with a verdict in the module that are mastered now.
+   *
+   * @generated from field: int32 mastered_skills = 10;
+   */
+  masteredSkills: number;
+
+  /**
+   * The area's skills with a verdict in the module, of its current version: "Skills: N of M" adds
+   * `mastered_skills` and this over the modules shown.
+   *
+   * @generated from field: int32 skill_count = 11;
+   */
+  skillCount: number;
+
+  /**
+   * Of `task_count`, those right at the first try, as `IndicatorCounts.first_try_attempts` counts
+   * them: `app` adds them up over the modules shown and divides by the sum of `task_count`.
+   *
+   * @generated from field: int32 first_try_tasks = 12;
+   */
+  firstTryTasks: number;
+
+  /**
+   * Of `task_count`, those that needed a hint, as `IndicatorCounts.hinted_attempts` counts them,
+   * added up and divided the same way.
+   *
+   * @generated from field: int32 hinted_tasks = 13;
+   */
+  hintedTasks: number;
+
+  /**
+   * The strongest skill, by its full ID: of the area's skills with three tasks or more, the one of
+   * the highest level, then of more tasks, then the first by its ID's UTF-16 code units; never the
+   * skill `hardest_skill` names. Empty when none qualifies.
+   *
+   * @generated from field: string strongest_skill = 14;
+   */
+  strongestSkill: string;
+
+  /**
+   * Its level, 0–100, as `level` counts a skill's: by it `app` picks the strongest over the
+   * modules shown. 0 beside an empty `strongest_skill`.
+   *
+   * @generated from field: int32 strongest_level = 15;
+   */
+  strongestLevel: number;
+
+  /**
+   * The hardest skill, by its full ID, by the rule of the portrait's letter over the tasks of
+   * `task_count`: of the area's skills with three tasks or more, more than half of them not right
+   * at the first try, the one with the most such tasks, then the one whose traps were found more
+   * often, then the first by its ID. Empty when none qualifies.
+   *
+   * @generated from field: string hardest_skill = 16;
+   */
+  hardestSkill: string;
+
+  /**
+   * Of `hardest_skill`, how many of its tasks were not right at the first try: by it `app` picks
+   * the hardest over the modules shown. 0 beside an empty `hardest_skill`.
+   *
+   * @generated from field: int32 hardest_missed = 17;
+   */
+  hardestMissed: number;
+
+  /**
+   * The trap of `hardest_skill` found most often in the closed attempts of `task_count`, then the
+   * first by its full ID: absent when none was found, or the trap catalog of the module's current
+   * version has it no more. The learner sees it, a child too.
+   *
+   * @generated from field: novatrail.api.v1.AbilityTrap hardest_trap = 18;
+   */
+  hardestTrap?: AbilityTrap | undefined;
+};
+
+/**
+ * Describes the message novatrail.api.v1.ModuleAbility.
+ * Use `create(ModuleAbilitySchema)` to create a new message.
+ */
+export declare const ModuleAbilitySchema: GenMessage<ModuleAbility>;
+
+/**
+ * The trap of an ability's hardest skill.
+ *
+ * @generated from message novatrail.api.v1.AbilityTrap
+ */
+export declare type AbilityTrap = Message<"novatrail.api.v1.AbilityTrap"> & {
+  /**
+   * The full ID of the trap, "novatrail/olympiad-math/trap/off-by-one".
+   *
+   * @generated from field: string trap = 1;
+   */
+  trap: string;
+
+  /**
+   * The trap's `description`, what the mistake is, from the trap catalog of the module's current
+   * version, in its explanation language.
+   *
+   * @generated from field: string description = 2;
+   */
+  description: string;
+};
+
+/**
+ * Describes the message novatrail.api.v1.AbilityTrap.
+ * Use `create(AbilityTrapSchema)` to create a new message.
+ */
+export declare const AbilityTrapSchema: GenMessage<AbilityTrap>;
+
+/**
  * A request for the history of the cognitive map.
  *
  * @generated from message novatrail.api.v1.GetMapHistoryRequest
@@ -460,8 +719,8 @@ export declare type GetMapHistoryResponse = Message<"novatrail.api.v1.GetMapHist
   weeks: HistoryWeek[];
 
   /**
-   * Since when each item of the goal for the tutor has stood in the goal, in the order of the goal:
-   * empty with no goal.
+   * Since when the area of the goal for the tutor has stood in the goal, as one item: empty with no
+   * goal.
    *
    * @generated from field: repeated novatrail.api.v1.GoalItemSince goal_items = 2;
    */
@@ -509,22 +768,23 @@ export declare type HistoryWeek = Message<"novatrail.api.v1.HistoryWeek"> & {
 export declare const HistoryWeekSchema: GenMessage<HistoryWeek>;
 
 /**
- * An item of the goal for the tutor, and since when it has stood in the goal.
+ * The area of the goal for the tutor, and since when it has stood in the goal.
  *
  * @generated from message novatrail.api.v1.GoalItemSince
  */
 export declare type GoalItemSince = Message<"novatrail.api.v1.GoalItemSince"> & {
   /**
-   * The item, as `Profile.goal` holds it.
+   * The area, as `Profile.goal` holds it.
    *
    * @generated from field: novatrail.api.v1.GoalItem item = 1;
    */
   item?: GoalItem | undefined;
 
   /**
-   * When it was set: the moment of the goal set, a fact of the evidence log, from which the item
-   * has stood in the goal without a break. A goal set that only reorders the items keeps it, and an
-   * item removed and set again takes the moment it was set again.
+   * When it was set: the moment of the goal set, a fact of the evidence log, from which the area
+   * has stood in the goal without a break. The same area set again, a new month, keeps it, since
+   * no fact is appended; an area removed, ended or replaced and set again takes the moment it was
+   * set again.
    *
    * @generated from field: google.protobuf.Timestamp set_at = 2;
    */
@@ -867,8 +1127,8 @@ export declare type PortraitLetter = Message<"novatrail.api.v1.PortraitLetter"> 
   books: LetterBook[];
 
   /**
-   * The full ID of the skill where it is hard, which the second paragraph names, and "Add to goal"
-   * takes: empty when the letter names none.
+   * The full ID of the skill where it is hard, which the second paragraph names: empty when the
+   * letter names none.
    *
    * @generated from field: string hard_skill = 3;
    */
@@ -1638,17 +1898,16 @@ export declare const CriterionMarkSchema: GenEnum<CriterionMark>;
 
 /**
  * What the learner model and the history of a profile show: the skill map and the cognitive map,
- * with its history and indicators, on the learner's screen and in the section for adults, the
- * portrait's letter and the progress, which an adult views; and the adult's correction of a
- * module's level. Every method
- * carries the token of the sign-in service and may get the refusals of every request with a token,
- * which the comment of `AccountService` names with what `app` does on each; a profile that is not
- * the account's gets `CAUSE_NO_PROFILE`, a learning request of a profile whose consent is not
- * confirmed `CAUSE_NO_CONSENT` and one of a profile whose age is to be given again
- * `CAUSE_AGE_NEEDED`, a request without the right it needs the code `permission_denied` with no
- * `Refusal`, and a request whose form the contract refuses the code `invalid_argument` with no
- * `Refusal`. Each but `WritePortraitLetter`, which calls AI and carries an idempotency key,
- * repeats by the state of the profile.
+ * with its history, its profile of abilities and its indicators, on the learner's screen and in the
+ * section for adults, the portrait's letter and the progress, which an adult views; and the adult's
+ * correction of a module's level. Every method carries the token of the sign-in service and may get
+ * the refusals of every request with a token, which the comment of `AccountService` names with what
+ * `app` does on each; a profile that is not the account's gets `CAUSE_NO_PROFILE`, a learning
+ * request of a profile whose consent is not confirmed `CAUSE_NO_CONSENT` and one of a profile whose
+ * age is to be given again `CAUSE_AGE_NEEDED`, a request without the right it needs the code
+ * `permission_denied` with no `Refusal`, and a request whose form the contract refuses the code
+ * `invalid_argument` with no `Refusal`. Each but `WritePortraitLetter`, which calls AI and carries
+ * an idempotency key, repeats by the state of the profile.
  *
  * @generated from service novatrail.api.v1.ProgressService
  */
@@ -1687,10 +1946,30 @@ export declare const ProgressService: GenService<{
     output: typeof GetCognitiveMapResponseSchema;
   },
   /**
+   * The profile of abilities, the tab Skills of the cognitive map: for each area that a module of
+   * the cognitive map feeds, in each such module, the ability level with its band of uncertainty
+   * and at the start of the window of the indicators, by the time zone the request names, the
+   * tasks it rests on, the skills mastered of all, the tasks right at the first try and those that
+   * needed a hint, the strongest skill and the hardest with its trap. `api` computes it when read,
+   * from the state of the skills and the evidence log and its records of attempts, storing nothing
+   * and calling no AI; `app` adds up the modules it shows, so a filter of modules asks for nothing.
+   * The thresholds of the words and tags of a level are not in it. The learner sees it, a child
+   * too: a learning action needs the right `can_learn`, and an action of an adult `can_view`; a
+   * time zone that `api` does not know gets `invalid_argument`. It has no refusal of its own: a
+   * profile with no module to show gets no ability.
+   *
+   * @generated from rpc novatrail.api.v1.ProgressService.GetAbilityProfile
+   */
+  getAbilityProfile: {
+    methodKind: "unary";
+    input: typeof GetAbilityProfileRequestSchema;
+    output: typeof GetAbilityProfileResponseSchema;
+  },
+  /**
    * The history of the cognitive map: the state of the skills of the cognitive map's modules at the
    * end of each of the last twelve weeks, Monday to Sunday by the time zone the request names, the
    * current week last and as at the request, from the week the profile was created in; and since
-   * when each item of the goal for the tutor has stood in it. `learner-model` replays the evidence
+   * when the area of the goal for the tutor has stood in it. `learner-model` replays the evidence
    * log up to the end of each week, reading every piece of evidence through the module's current
    * version, and `api` keeps the result as a cache, never as a record of its own. It leaves out
    * what `GetCognitiveMap` leaves out, and every week before the profile was created. A learning

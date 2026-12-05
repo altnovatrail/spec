@@ -2526,7 +2526,7 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
           <button class="nt-icon-only nt-top-round tip tip-bl" aria-disabled="true" aria-label="{{tutorName}}" data-tip="{{tutorName}} — comes later">
             <svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="{{hs.ai.tutor}}"></path></svg>
           </button>
-          <!-- Notifications: a next version of a legal text before the day it applies from; a red dot while one is not yet seen, gone once the bell opens. -->
+          <!-- Notifications: a next version of a legal text before the day it applies from, and a goal's end; a red dot while one is not yet seen, gone once the bell opens. -->
           <button class="nt-icon-only nt-top-round nt-bell-btn tip tip-bl" onClick="{{hs.toggleBell}}" aria-expanded="{{hs.bellOpen}}" aria-label="Notifications" aria-description="{{hs.bellAria}}" data-tip="Notifications">
             <svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="{{hs.ai.bell}}"></path></svg>
             <sc-if value="{{hs.bellNew}}" hint-placeholder-val="{{ false }}"><span class="nt-bell-dot"></span></sc-if>
@@ -2944,7 +2944,7 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
     </sc-if>
     <!-- The cognitive map, a file of its own: one component laid out by the device, its data the brief's. -->
     <sc-if value="{{hs.isCog}}" hint-placeholder-val="{{ false }}">
-      <dc-import name="CognitiveMap" device="{{hs.device}}" loading="{{hs.cogLoading}}" fresh="{{hs.cogFresh}}" report="{{hs.cogReport}}" rewrite="{{hs.cogRewrite}}" reported="{{hs.cogReported}}" child="{{hs.cogChild}}" pin="{{hs.cogPin}}" start="{{hs.cogStart}}" practise="{{hs.cogPractise}}" none="{{hs.cogNone}}" connected="{{hs.cogConnected}}" unassessed="{{hs.cogUnassessed}}" letters="{{hs.cogLetters}}" young="{{hs.cogYoung}}" subjects="{{hs.goSubjects}}" win="{{hs.cogWin}}" hint-size="100%,760px"></dc-import>
+      <dc-import name="CognitiveMap" device="{{hs.device}}" loading="{{hs.cogLoading}}" fresh="{{hs.cogFresh}}" report="{{hs.cogReport}}" rewrite="{{hs.cogRewrite}}" reported="{{hs.cogReported}}" child="{{hs.cogChild}}" pin="{{hs.cogPin}}" start="{{hs.cogStart}}" practise="{{hs.cogPractise}}" stage="{{hs.cogStage}}" opening="{{hs.cogOpening}}" ended="{{hs.cogEnded}}" skillmap="{{hs.cogSkillMap}}" kept="{{hs.cogKept}}" keep="{{hs.cogKeep}}" none="{{hs.cogNone}}" connected="{{hs.cogConnected}}" unassessed="{{hs.cogUnassessed}}" letters="{{hs.cogLetters}}" young="{{hs.cogYoung}}" subjects="{{hs.goSubjects}}" win="{{hs.cogWin}}" hint-size="100%,760px"></dc-import>
     </sc-if>
     </main>
     </sc-if>
@@ -3018,7 +3018,7 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
     <h2 class="nt-pop-heading">Notifications</h2>
     <sc-for list="{{hs.bellNews}}" as="n" hint-placeholder-count="1">
     <div class="nt-bell-item">
-      <span class="nt-bell-tile"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"></path></svg></span>
+      <span class="nt-bell-tile"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{n.icon}}"></path></svg></span>
       <span class="nt-bell-text">
         <b>{{n.title}}</b>
         <span>{{n.when}}</span>
@@ -3398,10 +3398,11 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
 </div>
 </sc-if>
 
-<!-- ============ A task on its way: Solve or Next task pressed, the window over the screen till the task's sheet is drawn, and the warning before it ============ -->
+<!-- ============ A task on its way: Solve or Next task pressed, or the map's goal saved, the window over the screen till the answer comes, and the warning before it ============ -->
 <sc-if value="{{openingShow}}" hint-placeholder-val="{{ false }}">
 <!-- Once the wait passes 0.3 s: the screen dimmed, and in a white window the spark of the name pulsing in its halo, three dots going round it, and what is being done. Before that a clear cover takes no second press; the task screen under it keeps its own skeleton. Still under "Reduce motion". -->
-<div class="ph-opening" aria-busy="true" style="position: absolute; inset: 0; z-index: 60; display: grid; place-items: center; background: rgba(15,18,40,0.28)">
+<div class="ph-opening" aria-busy="true" style="position: absolute; inset: 0; z-index: 60; display: grid; place-items: center; background: {{openingBg}}">
+  <sc-if value="{{openingCard}}" hint-placeholder-val="{{ true }}">
   <div class="ph-opening-card" role="status" style="box-sizing: border-box; width: 260px; padding: 30px 24px 26px; border-radius: 28px; background: #FFFFFF; box-shadow: 0 30px 80px rgba(0,0,0,0.22); display: flex; flex-direction: column; align-items: center; gap: 18px; color: #1D1D1F">
     <span aria-hidden="true" style="position: relative; width: 104px; height: 104px">
       <span class="ph-opening-orbit" style="position: absolute; inset: 0">
@@ -3413,11 +3414,12 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
         <svg width="40" height="40" viewBox="0 0 24 24" fill="#5B5FE0"><path d="M12 4l1.9 6.1 6.1 1.9-6.1 1.9L12 20l-1.9-6.1L4 12l6.1-1.9z"></path></svg>
       </span>
     </span>
-    <span style="font-size: 17px; font-weight: 600">Getting the task ready…</span>
+    <span style="font-size: 17px; font-weight: 600">{{openingWords}}</span>
   </div>
+  </sc-if>
 </div>
 </sc-if>
-<!-- Start of the cognitive map's Next, or Practise of a skill's pop-over, while a task begun there is open: the choice closes it for good,
+<!-- Start of the cognitive map's Next, or Review of its letter, while a task begun there is open: the choice closes it for good,
      so first this question over the dimmed screen, as Settings asks "Save changes?" — Start goes on and closes it, Cancel stays. -->
 <sc-if value="{{askShow}}" hint-placeholder-val="{{ false }}">
 <div style="position: absolute; inset: 0; z-index: 60; background: rgba(0,0,0,0.28); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center; padding: 16px">
@@ -3549,6 +3551,14 @@ const CHILDREN = [
 const COUNTRIES = [['US', 'United States'], ['CA', 'Canada'], ['AU', 'Australia'], ['NZ', 'New Zealand'], ['SG', 'Singapore']];
 // The first slice's three modules (product 10). The skills' states — mastered, time to review, in progress,
 // ready to start, locked — or a mark instead of one, come from the function ./states of skill-map (R148; architecture 3.3).
+// The bell's lines: a legal text's icon and a goal's, the target of the cognitive map's bar; a goal's end by how it ended, X its area.
+const DOC_ICON = 'M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6';
+const GOAL_ICON = 'M12 3.5a8.5 8.5 0 1 0 0 17a8.5 8.5 0 1 0 0-17M12 7.5a4.5 4.5 0 1 0 0 9a4.5 4.5 0 1 0 0-9M12 11.2v1.6';
+const GOAL_END = { reached: 'Goal “X” reached', month: 'Goal “X” removed: a month passed', removed: 'Goal “X” removed' };
+// The board's ends of goals, newest first, the bell's lines by its switch cogEnds: Numbers reached, Logic removed, Space's month over —
+// a goal at a time, each end within the 30 days the bell keeps.
+const GOAL_ENDS = [{ key: 'end-numbers', area: 'Numbers and counting', how: 'reached', day: '30 November' },
+  { key: 'end-logic', area: 'Logic and reasoning', how: 'removed', day: '27 November' }, { key: 'end-space', area: 'Space and shapes', how: 'month', day: '24 November' }];
 const MODS = [
   { name: 'Olympiad maths 1–6', meta: 'NovaTrail · adaptive', glyph: '∑', color: 'linear-gradient(135deg, #FFB340 0%, #FF9F0A 100%)', tone: 0, sk: [14, 3, 6, 9, 13] },
   { name: 'Short essays', meta: 'NovaTrail · feedback by a rubric', glyph: 'Aa', color: 'linear-gradient(135deg, #DA8FFF 0%, #AF52DE 100%)', tone: 2, mark: 18 }
@@ -4947,8 +4957,7 @@ class Component extends DCLogic {
   // with what it is for, and past it what the map asked for. It opens that alone, not Settings: a child may hold the device next.
   cogPin = (why, then) => this.setState({ ...HOME_SHUT, switchOpen: true, menuView: 'pin', gPin: '', pinWhy: why, pinThen: then });
   // Start of the cognitive map's Next: the engine's choice across the modules, here a task of the olympiad module, Back leading to the
-  // map. A choice toward the goal names its item, with the goal as the profile has it, which app reads anew when it changes elsewhere:
-  // the task shows the item by its number there, or alone once it is gone. While a task begun on the map is open, "Start a new task?"
+  // map. A choice toward the goal names its area, which the task's sign shows. While a task begun on the map is open, "Start a new task?"
   // first, whose Start closes it; where the engine chooses nothing, by the board's switch, no task, and false to the map.
   cogStart = (goalFor, closing) => {
     if (this.state.cogNothing) return false;
@@ -4956,9 +4965,18 @@ class Component extends DCLogic {
     this.openModule();
     this.setState({ goalFor, fromCog: true, cogOpen: true, cogAsk: null });
   };
-  // Practise of a skill's pop-over on the map: a task of its module, here the olympiad module's, as Start opens it, toward no item of the
-  // goal; while a task begun on the map is open, the same question first, the pop-over standing under it. Where the module's engine
-  // chooses nothing, by the same switch as Start, no task, and false to the map.
+  // The cognitive map's goal saved or removed: the cover, then the window of what is being done, until the server answers.
+  cogOpening = (phase) => this.setState({ cogOpening: phase });
+  // A goal ended by hand on the map: a line of the bell, newest first.
+  cogEnded = (area) => this.setState({ goalEnds: [{ key: 'end-' + (this.state.goalEnds || []).length, area, how: 'removed', day: '3 December' }].concat(this.state.goalEnds || []) });
+  // A skill of an area's sheet: its module's skill map, here the olympiad module's, the one the mockup draws.
+  // The ends of goals the bell tells: those ended by hand on the map, newest first, then the board's first cogEnds of GOAL_ENDS.
+  goalEnds = (s) => (s.goalEnds || []).concat(GOAL_ENDS.slice(0, s.cogEnds || 0));
+  cogSkillMap = () => this.setState({ ...HOME_SHUT, screen: 'map', mapMod: MODS[0].name });
+  cogKeep = (list) => this.setState({ cogKept: list });
+  // Review of the map's letter: a task of the skill due the longest, here the olympiad module's, as Start opens it, toward no goal;
+  // while a task begun on the map is open, the same question first. Where the module's engine chooses nothing, by the same switch as
+  // Start, no task, and false to the map.
   cogPractise = (skill, closing) => {
     if (this.state.cogNothing) return false;
     if (this.state.cogOpen && !closing) return this.setState({ cogAsk: { skill } });
@@ -5182,11 +5200,10 @@ class Component extends DCLogic {
       this.setState({ tScale: to, clipPos: { x: c.x + (t.w * k - w1) / 2, y: c.y + (t.ch * k - h1) / 2 } });
     };
     const left = PH ? 76 : 84;
-    // A task the engine chose toward the goal: its item on the sign, "Goal 1 · Logic and reasoning", the item alone once the goal holds
-    // it no more — an area by its full title on the phone too, cut with "…" where the sign's one line over the paper ends. The one reason a
-    // learner sees, a child too.
-    const gf = mod && s.captured === 'module' ? s.goalFor : null, gAt = gf ? gf.goal.indexOf(gf.key) : -1;
-    const goal = gf ? (gAt >= 0 ? 'Goal ' + (gAt + 1) + ' · ' : '') + gf.n : '';
+    // A task the engine chose toward the goal: "To the goal · Strategy" on the sign — the area by its full title on the phone too, cut with
+    // "…" where the sign's one line over the paper ends. The one reason a learner sees, a child too.
+    const gf = mod && s.captured === 'module' ? s.goalFor : null;
+    const goal = gf ? 'To the goal · ' + gf.area : '';
     return {
       goal, hasGoal: !!goal,
       on: !!s.tSel && s.cardOpen, x: Math.round(c.x), y, w, h, signY: y - 34, round: Math.round(6 * Math.min(sc, 2)),
@@ -6245,6 +6262,8 @@ class Component extends DCLogic {
       // the tutor's letter on Portrait, which app does not build yet; a profile of 17 days, younger than the window of the indicators.
       isCog: s.screen === 'cog', device: PH ? 'phone' : this.props.device, cogLoading: !!s.cogLoading, cogFresh: !!s.cogFresh, cogNone: !!s.cogNone, cogConnected: !!s.cogConnected, cogUnassessed: !!s.cogUnassessed, cogLetters: !!s.cogLetters, cogYoung: !!s.cogYoung, cogWin: this.props.device === 'desktop', cogReport: this.cogReport, cogRewrite: this.cogRewrite, cogReported: !!s.reported['portrait-' + (s.cogLetter || 0)],
       cogChild: pip, cogPin: this.cogPin, cogStart: this.cogStart, cogPractise: this.cogPractise,
+      // How many of the four modules of the tab Skills are connected, by the board's switch alone; the filter's modules, kept on the device.
+      cogStage: s.cogStage || 4, cogOpening: this.cogOpening, cogEnded: this.cogEnded, cogSkillMap: this.cogSkillMap, cogKept: s.cogKept || null, cogKeep: this.cogKeep,
       ...this.lessonsVals(s),
       otherH: PH ? '780px' : '750px', loading: !!s.homeLoading, loaded: !s.homeLoading, twoCards: [{}, {}],
       screenName: s.screen === 'home' ? 'Home' : s.screen === 'subjects' ? 'Subjects' : s.screen === 'lessons' ? 'Lessons of the module' : s.screen === 'cog' ? 'Cognitive map' : 'Skill map',
@@ -6266,12 +6285,16 @@ class Component extends DCLogic {
       scrim: PH ? 'rgba(0,0,0,0.22)' : 'transparent', closePop: () => this.setState({ ...SHUT }),
       // The bell's notices: the next version of the privacy policy, as its page names it, until a state says there is none.
       ...(() => {
-        const news = s.bellNone ? [] : [{ title: 'Privacy Policy: version 3', when: 'Applies from 27 November 2026. Until then, version 2 is in force.',
+        const news = (s.bellNone ? [] : [{ key: 'privacy-3', icon: DOC_ICON, title: 'Privacy Policy: version 3', when: 'Applies from 27 November 2026. Until then, version 2 is in force.',
           keep: this.profilesNow().some((p) => ({ ...ST_FORM, ...(s.stSaved || {})[p.id] }).keep),
           keepLine: 'A profile keeps its works on the server: if you don’t agree, turn that off in Settings before that day.',
-          readCap: 'Read version 3', read: () => this.setState({ ...SHUT, legal: 'privacy' }) }];
-        const fresh = news.length > 0 && !s.bellSeen;
-        return { bellNews: news, bellNone: news.length === 0, bellNew: fresh, bellAria: fresh ? news.length + ' new' : '' };
+          readCap: 'Read version 3', read: () => this.setState({ ...SHUT, legal: 'privacy' }) }])
+          // A goal's end, by the board's list or by hand on the map: one line each, newest first, with its day and the way to the map.
+          .concat(this.goalEnds(s).map((e) => ({ key: e.key, icon: GOAL_ICON, title: GOAL_END[e.how].replace('X', e.area), when: e.day, keep: false, keepLine: '',
+            readCap: 'Open the cognitive map', read: () => this.setState({ ...SHUT, screen: 'cog' }) })));
+        // A red dot while any line is not yet seen; the bell opened, every line there is seen.
+        const unseen = news.filter((n) => !(s.bellSeen || []).includes(n.key)).length;
+        return { bellNews: news, bellNone: news.length === 0, bellNew: unseen > 0, bellAria: unseen ? unseen + ' new' : '' };
       })(),
       // Tutor time: today's share of this profile, its ring green below 50, yellow to 80, red from 80; a sign while none is used and once it is used up.
       // The demo's switch in the lesson ends it; the pop-over's DEMO row sets the share.
@@ -6296,7 +6319,7 @@ class Component extends DCLogic {
       })(),
       quotaOpen: !!s.quotaOpen, toggleQuota: tog('quotaOpen'),
       grownOpen: !!s.grownOpen, bellOpen: !!s.bellOpen, tutorOpen: !!s.chatOpen, modsOpen: !!s.modsOpen,
-      toggleGrown: tog('grownOpen'), toggleAccount: tog('switchOpen'), toggleBell: () => (this.setState({ bellSeen: true }), tog('bellOpen')()), toggleHelp: tog('helpOpen'), togglePages: tog('pagesOpen'), pageCount: 2, pageCountWords: '2 pages',
+      toggleGrown: tog('grownOpen'), toggleAccount: tog('switchOpen'), toggleBell: () => (this.setState({ bellSeen: ['privacy-3'].concat(this.goalEnds(s).map((e) => e.key)) }), tog('bellOpen')()), toggleHelp: tog('helpOpen'), togglePages: tog('pagesOpen'), pageCount: 2, pageCountWords: '2 pages',
       toggleMods: tog('modsOpen'), toggleTutor: () => (this.state.chatOpen ? this.closeChat() : (this.setState({ ...SHUT }), this.openChat())),
       meCap: pip ? 'Learner' : 'Your profile',
       // The menu's views: its first, and Hints, Help and the PIN inside it, each with a way back to it.
@@ -6722,7 +6745,10 @@ class Component extends DCLogic {
       send: this.send, micStart: this.micStart, micStop: this.micStop,
       openChat: this.openChat, closeChat: this.closeChat, askHint: this.askHint,
 
-      isSignin: s.screen === 'signin', isOwner: s.screen === 'owner', isWho: s.screen === 'who', isWait: s.screen === 'wait', isHome: s.screen === 'home', openingShow: !!s.taskOpening && s.screen === 'home',
+      isSignin: s.screen === 'signin', isOwner: s.screen === 'owner', isWho: s.screen === 'who', isWait: s.screen === 'wait', isHome: s.screen === 'home', openingShow: (!!s.taskOpening && s.screen === 'home') || (!!s.cogOpening && s.screen === 'cog'),
+      // The map's goal: before 0.3 s a clear cover alone, then the window, saying what is being done.
+      openingCard: !(s.screen === 'cog' && s.cogOpening === 'cover'), openingBg: s.screen === 'cog' && s.cogOpening === 'cover' ? 'transparent' : 'rgba(15,18,40,0.28)',
+      openingWords: s.screen === 'cog' ? 'Saving the goal…' : 'Getting the task ready…',
       askShow: !!s.cogAsk && s.screen === 'cog', askStart: () => ('skill' in s.cogAsk ? this.cogPractise(s.cogAsk.skill, true) : this.cogStart(s.cogAsk.goalFor, true)), askCancel: () => this.setState({ cogAsk: null }), isMap: s.screen === 'map',
       aWelcome: s.auth === 'welcome' || s.auth === 'signing', aInvite: s.auth === 'invite', aAgree: s.auth === 'agree',
       signing: s.auth === 'signing', notSigning: s.auth !== 'signing', signIn: this.signIn, authBack: this.authBack, signOut: this.signOut,

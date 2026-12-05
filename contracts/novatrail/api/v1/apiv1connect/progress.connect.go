@@ -4,10 +4,10 @@
 
 // The skill map, the cognitive map and the adult's progress in the contract between `app` and
 // `api`: the state of a learner's skills in a module, as the learner model reads it, the same
-// across the modules connected with its history week by week, the portrait's indicators and its
-// letter, the attempts of a profile with the traps that repeat in them, and the adult's correction
-// of a module's level. What each message means is the rule of contracts/README.md for the contract
-// between `app` and `api`.
+// across the modules connected with its history week by week, the profile of abilities, the
+// portrait's indicators and its letter, the attempts of a profile with the traps that repeat in
+// them, and the adult's correction of a module's level. What each message means is the rule of
+// contracts/README.md for the contract between `app` and `api`.
 package apiv1connect
 
 import (
@@ -36,6 +36,9 @@ const (
 	// ProgressServiceGetCognitiveMapProcedure is the procedure name of the ProgressService's
 	// GetCognitiveMap RPC.
 	ProgressServiceGetCognitiveMapProcedure = "/novatrail.api.v1.ProgressService/GetCognitiveMap"
+	// ProgressServiceGetAbilityProfileProcedure is the procedure name of the ProgressService's
+	// GetAbilityProfile RPC.
+	ProgressServiceGetAbilityProfileProcedure = "/novatrail.api.v1.ProgressService/GetAbilityProfile"
 	// ProgressServiceGetMapHistoryProcedure is the procedure name of the ProgressService's
 	// GetMapHistory RPC.
 	ProgressServiceGetMapHistoryProcedure = "/novatrail.api.v1.ProgressService/GetMapHistory"
@@ -69,6 +72,13 @@ var (
 			StreamType: connect.StreamTypeUnary,
 			Schema:     v1.File_novatrail_api_v1_progress_proto.Services().ByName("ProgressService").Methods().ByName("GetCognitiveMap"),
 			Procedure:  ProgressServiceGetCognitiveMapProcedure,
+		}
+	})
+	progressServiceGetAbilityProfileSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_novatrail_api_v1_progress_proto.Services().ByName("ProgressService").Methods().ByName("GetAbilityProfile"),
+			Procedure:  ProgressServiceGetAbilityProfileProcedure,
 		}
 	})
 	progressServiceGetMapHistorySpec = sync.OnceValue(func() connect.Spec {
@@ -134,10 +144,22 @@ type ProgressServiceClient interface {
 	// `can_view`; a time zone that `api` does not know gets `invalid_argument`. It has no refusal of
 	// its own: a profile with no module to show gets no module.
 	GetCognitiveMap(context.Context, *v1.GetCognitiveMapRequest) (*v1.GetCognitiveMapResponse, error)
+	// The profile of abilities, the tab Skills of the cognitive map: for each area that a module of
+	// the cognitive map feeds, in each such module, the ability level with its band of uncertainty
+	// and at the start of the window of the indicators, by the time zone the request names, the
+	// tasks it rests on, the skills mastered of all, the tasks right at the first try and those that
+	// needed a hint, the strongest skill and the hardest with its trap. `api` computes it when read,
+	// from the state of the skills and the evidence log and its records of attempts, storing nothing
+	// and calling no AI; `app` adds up the modules it shows, so a filter of modules asks for nothing.
+	// The thresholds of the words and tags of a level are not in it. The learner sees it, a child
+	// too: a learning action needs the right `can_learn`, and an action of an adult `can_view`; a
+	// time zone that `api` does not know gets `invalid_argument`. It has no refusal of its own: a
+	// profile with no module to show gets no ability.
+	GetAbilityProfile(context.Context, *v1.GetAbilityProfileRequest) (*v1.GetAbilityProfileResponse, error)
 	// The history of the cognitive map: the state of the skills of the cognitive map's modules at the
 	// end of each of the last twelve weeks, Monday to Sunday by the time zone the request names, the
 	// current week last and as at the request, from the week the profile was created in; and since
-	// when each item of the goal for the tutor has stood in it. `learner-model` replays the evidence
+	// when the area of the goal for the tutor has stood in it. `learner-model` replays the evidence
 	// log up to the end of each week, reading every piece of evidence through the module's current
 	// version, and `api` keeps the result as a cache, never as a record of its own. It leaves out
 	// what `GetCognitiveMap` leaves out, and every week before the profile was created. A learning
@@ -223,10 +245,22 @@ type ProgressServiceHandler interface {
 	// `can_view`; a time zone that `api` does not know gets `invalid_argument`. It has no refusal of
 	// its own: a profile with no module to show gets no module.
 	GetCognitiveMap(context.Context, *v1.GetCognitiveMapRequest) (*v1.GetCognitiveMapResponse, error)
+	// The profile of abilities, the tab Skills of the cognitive map: for each area that a module of
+	// the cognitive map feeds, in each such module, the ability level with its band of uncertainty
+	// and at the start of the window of the indicators, by the time zone the request names, the
+	// tasks it rests on, the skills mastered of all, the tasks right at the first try and those that
+	// needed a hint, the strongest skill and the hardest with its trap. `api` computes it when read,
+	// from the state of the skills and the evidence log and its records of attempts, storing nothing
+	// and calling no AI; `app` adds up the modules it shows, so a filter of modules asks for nothing.
+	// The thresholds of the words and tags of a level are not in it. The learner sees it, a child
+	// too: a learning action needs the right `can_learn`, and an action of an adult `can_view`; a
+	// time zone that `api` does not know gets `invalid_argument`. It has no refusal of its own: a
+	// profile with no module to show gets no ability.
+	GetAbilityProfile(context.Context, *v1.GetAbilityProfileRequest) (*v1.GetAbilityProfileResponse, error)
 	// The history of the cognitive map: the state of the skills of the cognitive map's modules at the
 	// end of each of the last twelve weeks, Monday to Sunday by the time zone the request names, the
 	// current week last and as at the request, from the week the profile was created in; and since
-	// when each item of the goal for the tutor has stood in it. `learner-model` replays the evidence
+	// when the area of the goal for the tutor has stood in it. `learner-model` replays the evidence
 	// log up to the end of each week, reading every piece of evidence through the module's current
 	// version, and `api` keeps the result as a cache, never as a record of its own. It leaves out
 	// what `GetCognitiveMap` leaves out, and every week before the profile was created. A learning
@@ -294,6 +328,7 @@ func RegisterProgressServiceHandler(server *connect.Server, svc ProgressServiceH
 	server.Register(
 		connect.Method{Spec: progressServiceGetSkillMapSpec(), Handler: adapter.getSkillMap},
 		connect.Method{Spec: progressServiceGetCognitiveMapSpec(), Handler: adapter.getCognitiveMap},
+		connect.Method{Spec: progressServiceGetAbilityProfileSpec(), Handler: adapter.getAbilityProfile},
 		connect.Method{Spec: progressServiceGetMapHistorySpec(), Handler: adapter.getMapHistory},
 		connect.Method{Spec: progressServiceGetIndicatorsSpec(), Handler: adapter.getIndicators},
 		connect.Method{Spec: progressServiceGetPortraitLetterSpec(), Handler: adapter.getPortraitLetter},
@@ -312,6 +347,10 @@ func (UnimplementedProgressServiceHandler) GetSkillMap(context.Context, *v1.GetS
 
 func (UnimplementedProgressServiceHandler) GetCognitiveMap(context.Context, *v1.GetCognitiveMapRequest) (*v1.GetCognitiveMapResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, "novatrail.api.v1.ProgressService.GetCognitiveMap is not implemented")
+}
+
+func (UnimplementedProgressServiceHandler) GetAbilityProfile(context.Context, *v1.GetAbilityProfileRequest) (*v1.GetAbilityProfileResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "novatrail.api.v1.ProgressService.GetAbilityProfile is not implemented")
 }
 
 func (UnimplementedProgressServiceHandler) GetMapHistory(context.Context, *v1.GetMapHistoryRequest) (*v1.GetMapHistoryResponse, error) {
@@ -353,6 +392,14 @@ func (c *progressServiceClient) GetSkillMap(ctx context.Context, req *v1.GetSkil
 func (c *progressServiceClient) GetCognitiveMap(ctx context.Context, req *v1.GetCognitiveMapRequest) (*v1.GetCognitiveMapResponse, error) {
 	var res v1.GetCognitiveMapResponse
 	if err := c.client.CallUnary(ctx, progressServiceGetCognitiveMapSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *progressServiceClient) GetAbilityProfile(ctx context.Context, req *v1.GetAbilityProfileRequest) (*v1.GetAbilityProfileResponse, error) {
+	var res v1.GetAbilityProfileResponse
+	if err := c.client.CallUnary(ctx, progressServiceGetAbilityProfileSpec(), req, &res); err != nil {
 		return nil, err
 	}
 	return &res, nil
@@ -426,6 +473,18 @@ func (h progressServiceHandler) getCognitiveMap(ctx context.Context, _ connect.S
 		return err
 	}
 	res, err := h.svc.GetCognitiveMap(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h progressServiceHandler) getAbilityProfile(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetAbilityProfileRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetAbilityProfile(ctx, &req)
 	if err != nil {
 		return err
 	}

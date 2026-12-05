@@ -3,7 +3,7 @@
 The author's mockup of 2026-12-04. It replaces the tab Skills of the cognitive map with a **profile of the learner's abilities across all their modules**, for the learner and the adult alike. The tab the platform has now shows a mosaic of unlabelled cells, a cell per skill. Its reader learns what a cell is only by tapping it, and learns nothing about the learner's strengths and weak places. The new tab answers one question at a glance: what is this learner strong in, and where is it hard. An ability is an area of the cognitive map, such as logic or numbers. One ability gathers the skills of several modules, so the tab shows the learner in another cut than each module's skill map.
 
 The author settled the following for it:
-- **Everyone reads it.** The cognitive map is open to every learner, a child too, and to the adult of their account. They see the same profile with the same numbers. The mockup draws the adult's view; how a child's view differs is an open question below.
+- **Everyone reads it.** The cognitive map is open to every learner, a child too, and to the adult of their account. They see the same profile with the same numbers. The mockup draws the adult's view; how a child's view differs is decided below.
 - **Skills is a profile of abilities, not a list of skills.** Progress stays the weekly history. Portrait stays the AI's words.
 - **The goal for the tutor is one ability.** It is set from that ability's pop-over. No more than one goal; no skill as a goal; no goal sheet. The goal dialog `app` has now is removed with all its code.
 - **A goal ends by itself.** It ends when its result is reached — its area reaches «уверенно», or no skill of the area is left within reach, whichever comes first — and in any case a month after it was set. A month is a hard limit: no longer term can be set. Setting the same area again starts a new month. An ended goal is written into the evidence log as a goal set to none, as a removal by hand is.
@@ -15,7 +15,7 @@ The author settled the following for it:
 - **No extra text.** There is no line about what a newly connected module brought, and no explanation of the goal's effect in the goal's bar.
 - **The exact sciences first.** The abilities drawn are logic, numbers, space, strategy and algorithms. Language and creativity are left out of the mockup.
 
-This README is the brief for the planning of the epic that builds the tab: epic E41 of [run/EPICS.md](../../run/EPICS.md). Where the mockup and the documents differ, the documents win until the epic changes them.
+This README was the brief for the planning of epic E41, which built the tab; its archive is [docs/plan/E41.md](../../docs/plan/E41.md). What it settled is in the documents now: the profile of abilities, its thresholds and tags, the one goal, its month, its ends and the bell, in the decision on the cognitive map in [docs/decisions.md](../../docs/decisions.md); `GetAbilityProfile`, `SetGoal` and the goal's ends in [contracts/README.md](../../contracts/README.md), and the export of version 10 in [export/README.md](../../export/README.md); what a learner, a child too, sees of it in [docs/privacy.md](../../docs/privacy.md) and [docs/dpia.md](../../docs/dpia.md); the parts of `api`, `engine`, `learner-model`, `sim`, `skill-map` and `app` in their cards of [docs/architecture.md](../../docs/architecture.md); and the screens and states in [draft/mockup/](../mockup/README.md). Where the mockup and the documents differ, the documents win.
 
 ## The files
 
@@ -85,7 +85,7 @@ A tap on a row opens its pop-over over the right of the card; × or a tap on ano
 - «Труднее всего»: its weakest skill, with its trap;
 - two buttons:
   - the goal's button: «★ Сделать целью»; «★ Сделать целью вместо прежней» when another ability is the goal; «Убрать цель» when this one is;
-  - «Навыки: N из M» — the ability's skills, mastered of all. Where it leads is an open question below.
+  - «Навыки: N из M» — the ability's skills, mastered of all. Where it leads is decided below.
 
 ### The filter by modules
 
@@ -124,7 +124,7 @@ It is the look of the interface mockup, [draft/mockup/](../mockup/README.md):
 
 The mockup draws neither the skeleton of a load nor the phone; the epic draws both in `draft/mockup/`.
 
-## What the documents hold
+## What the documents held before the epic
 
 - **The cognitive map**, the decision on it in [docs/decisions.md](../../docs/decisions.md), states the following:
   - the screen and its three tabs;
@@ -136,7 +136,7 @@ The mockup draws neither the skeleton of a load nor the phone; the epic draws bo
 - **The state of a skill** in `learner-model` holds what the profile needs: the estimate of mastery and its uncertainty, the number of pieces of evidence, the traps.
 - **The indicators** of the tab Portrait already count the share right at the first try and the share that needed a hint, over 28 days, for the whole profile.
 
-## What changes
+## What the epic changed
 
 - **The goal for the tutor** becomes a single area, or none. Every place that holds the goal changes with it:
   - the decision on the cognitive map;
@@ -149,7 +149,7 @@ The mockup draws neither the skeleton of a load nor the phone; the epic draws bo
   - the mockup;
   - `docs/privacy.md`, where it names the goal.
 
-  A goal also gains its end: by its result, and at the latest a month after it was set, with a notification in the bell. `sim` checks that a goal ending by its result keeps the fairness by the grade. The mockup draws neither the goal's date, nor its end, nor the notification: the epic draws them in `draft/mockup/`. The rule of two choices of three, and the placement first, stay. A goal saved with several items, or with a skill, must become one area or none; how is an open question below.
+  A goal also gains its end: by its result, and at the latest a month after it was set, with a notification in the bell. `sim` checks that a goal ending by its result keeps the fairness by the grade. The mockup draws neither the goal's date, nor its end, nor the notification: the epic draws them in `draft/mockup/`. The rule of two choices of three, and the placement first, stay. A goal saved with several items, or with a skill, must become one area or none; how is decided below.
 - **Removed from `app`:**
   - the goal's sheet, with its rows ↑ ↓ ×, its toggles, its search, its preview and its Save;
   - the skill's ★ of the mosaic's pop-over;
@@ -159,50 +159,18 @@ The mockup draws neither the skeleton of a load nor the phone; the epic draws bo
   The labels of ↑ ↓ × in the decision on the icons and on the accessible names leave too.
 - **Added:** the profile of abilities, its pop-over and its filter, with the numbers the profile needs for each area and each module.
 
-## Open questions
+## Decided at planning
 
-Each question is for the epic's planning to register, or to decide with the author.
+The brief's open questions were decided when epic E41 was split, with the author; the epic's description in [RUN.md](../../RUN.md) holds them with the tasks.
 
-1. **The level of an ability.** How the level of an area is computed from its skills.
-   - The mockup weighs each skill's estimate of mastery by its count of tasks.
-   - Another way weighs each skill equally.
-   - A third counts only the skills that have been practised.
+1. **The level of an ability**: each skill's estimate weighed by its count of tasks, over the area's practised skills only. How much of the area is open is what «Навыки: N из M» says.
+2. **The band of certainty**: the model's own uncertainty, aggregated from the state of each skill; no new constant.
+3. **Where the numbers are computed**: `api`, in a new read that gives each pair of area and module; `app` adds up the modules chosen, so the filter needs no request.
+4. **The goals saved before**: all removed at the change, each by a goal set to none in the evidence log.
+5. **«Навыки: N из M»**: a sheet listing the ability's skills by module, each with its name and state, a tap to the module's skill map.
+6. **The tags under a filter**: computed among the abilities shown.
+7. **The thresholds**: the mockup's, set in the decision on the cognitive map; `api` uses them to end a goal, `app` to word a level.
+8. **A child's view**: the adult alone sets the goal, behind the PIN in a child's profile; the same words and numbers for every age until children's profiles come, then words by the presentation style; the trap of the hardest skill is shown to a child too.
+9. **«Дальше» with one goal**: it stays; the preview inside the goal's sheet leaves with the sheet.
 
-   Recommendation: the first, but over the area's practised skills only. The level then says how well the learner does what they practise. How much of the area is open is what «Навыки: N из M» says.
-2. **The band of certainty.** The mockup draws ±min(0.2, 0.6/√tasks). The model's own uncertainty, aggregated, is another way. Recommendation: the model's uncertainty, from the state of each skill, since it is the program's own measure and needs no new constant.
-3. **Where the numbers are computed.** Either `api` gives the profile in a new read, or `app` computes it from the cognitive map's read and the indicators. Recommendation: `api`. It already computes the indicators. Its numbers per area and per module, filtered by module, come from the evidence log as theirs do, and `site` could show the same profile.
-4. **The goals saved before.** A goal with several items or with a skill must become one area or none. Options:
-   - keep the first item that is an area;
-   - drop the goal and tell the adult once;
-   - keep the area of the first item, a skill's area if needed.
-
-   Recommendation: the first item that is an area, else none. The change is written into the evidence log as a goal set, by the platform.
-5. **«Навыки: N из M».** It can lead to:
-   - the skill map of the ability's module, when it has one;
-   - a list of the ability's skills in a sheet;
-   - nothing — only a count.
-
-   Recommendation: a sheet listing the skills of the ability by module, each with its state, its name visible and a tap to the module's skill map. Then the tab never hides a skill's name behind a tap again.
-6. **The tags under a filter.** «Сильная сторона» and «зона роста» are computed among the abilities shown. Should they be hidden while a filter is on? Recommendation: computed among those shown, as the mockup does, since the filter asks exactly that question.
-7. **The thresholds.** The mockup's thresholds are its own:
-   - 20 tasks for «мало данных», and 15 for a pale module;
-   - the words at 80, 65 and 50;
-   - green from +5.
-
-   Recommendation: keep them as constants of `app`, named in its `docs/architecture.md`, until `sim` or use says otherwise.
-8. **A child's view.** The child reads the same tab. Three things are open:
-   - **Who sets the goal in a child's profile.** The decision on the cognitive map gives it to the adult, behind the PIN. Options:
-     - the adult alone, as now: the child sees the goal, and the pop-over's goal button opens the PIN;
-     - the child too;
-     - the child proposes and the adult confirms.
-
-     Recommendation: the adult alone, as now, since the goal steers what the tutor gives.
-   - **The words.** «Зона роста», «складывается», «мало данных» and the numbers 0–100 may read harshly or flatly to a young child. Options:
-     - the same words for all;
-     - the words by the presentation style of the profile's age.
-
-     Recommendation: the words by age, a list of each in `app`, the numbers kept for all.
-   - **What a child sees in the pop-over.** The trap of the hardest skill is about the child. Recommendation: shown to a child too, as the tutor's hint names the same trap.
-
-   `docs/privacy.md` and the DPIA are read for a child's view of a profile of their own abilities before the epic builds it.
-9. **«Дальше» with one goal.** It stays, showing the first five skills toward the goal, as now. Recommendation: keep it. The preview inside the goal's sheet leaves with the sheet.
+Beside them, the goal's bar shows its end date, «до 4 января»; the letter of the Portrait loses its «★ В цель», since a goal is set only from an ability's pop-over; the profile is drawn by `app`, not `skill-map`; «Алгоритмы и планирование» in the mockup illustrates an area a module may add later — E41 adds none.
