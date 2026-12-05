@@ -6,7 +6,7 @@
       "RUN.md": 96,
       "run/EPICS.md": 16,
       "run/QUESTIONS.md": 24,
-      "run/DEBT.md": 56,
+      "run/DEBT.md": 58,
       "run/INBOX.md": 12,
       "run/TASKS.md": 48,
       "COORDINATION.md": 25
@@ -51,7 +51,7 @@
     },
     "section": 24,
     "sections": {
-      "concepts 15": 89,
+      "concepts 15": 90,
       "architecture 3.5": 27,
       "measurements 1.9": 26,
       "privacy 7.1": 26
