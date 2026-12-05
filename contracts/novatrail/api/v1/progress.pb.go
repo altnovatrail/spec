@@ -1049,7 +1049,8 @@ type ModuleAbility struct {
 	// level is 100 times its chance of a right answer, with no guessing and no forgetting, by its
 	// estimate of mastery, at the middle task of the band the learner model masters it at now: the
 	// highest band the skill is taught at that is not above the band of the module's level, else
-	// the lowest it is taught at. Absent while no skill of the area has evidence.
+	// the lowest it is taught at. Absent while no skill of the area has evidence, and while
+	// `task_count` is zero.
 	Level *int32 `protobuf:"varint,5,opt,name=level,proto3,oneof" json:"level,omitempty"`
 	// The low end of the band of uncertainty around `level`, 0–100: the same mean, of each skill's
 	// chance with its estimate less the square root of its uncertainty, as `SkillState.uncertainty`
@@ -1060,8 +1061,9 @@ type ModuleAbility struct {
 	LevelHigh *int32 `protobuf:"varint,7,opt,name=level_high,json=levelHigh,proto3,oneof" json:"level_high,omitempty"`
 	// The ability level at the start of the window of the indicators, midnight of its first day by
 	// the time zone of the request, by the state of the skills that the history replays then, as
-	// `level` counts it: absent when no skill of the area had evidence then, or the profile was
-	// created inside the window — a new ability.
+	// `level` counts it: absent when no skill of the area had evidence then, when
+	// `window_start_task_count` is zero, or when the profile was created inside the window — a new
+	// ability.
 	WindowStartLevel *int32 `protobuf:"varint,8,opt,name=window_start_level,json=windowStartLevel,proto3,oneof" json:"window_start_level,omitempty"`
 	// The tasks at the start of the window, as `task_count` counts them over the attempts begun
 	// before it, by which `app` weighs `window_start_level` over the modules it shows.

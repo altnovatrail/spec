@@ -8,7 +8,7 @@ This README is the brief for the task that plans the epic implementing the cogni
 - what the documents already hold for it;
 - what they lack — the open questions, each with options and a recommendation.
 
-The open questions below are settled: what was decided is the decision on the cognitive map in [docs/decisions.md](../../docs/decisions.md), with what a child sees of it in [docs/privacy.md](../../docs/privacy.md), and the work falls into the epics E30–E37 of [run/EPICS.md](../../run/EPICS.md). Where the mockup and the documents differ, the documents win until an epic changes them.
+The open questions below are settled: what was decided is the decision on the cognitive map in [docs/decisions.md](../../docs/decisions.md), with what a child sees of it in [docs/privacy.md](../../docs/privacy.md), and the work falls into the epics E30–E37 of [run/EPICS.md](../../run/EPICS.md). Where the mockup and the documents differ, the documents win until an epic changes them. Epic E41, by the brief of [draft/cognitive-map-skills/](../cognitive-map-skills/README.md), replaced three parts of this mockup: the tab Skills is a profile of abilities, not the mosaic; the goal is one area or none, set from an ability's pop-over, not up to three items with a sheet; and it ends by its result or a month after it was set.
 
 ## The files
 

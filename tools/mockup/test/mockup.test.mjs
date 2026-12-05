@@ -771,6 +771,16 @@ test("Next as app has it: its preview read and failed; Start where the engine ch
     assert.equal(fpop().querySelectorAll(".cm-qi").length, 5, "Try again reads it again");
     failed.doc.defaultView.close();
 
+    const empty = await drawState("cog-next-empty", device);
+    const epop = empty.frame.querySelector(".cm-queue[role=dialog]");
+    assert.equal(epop.querySelectorAll(".cm-qi").length, 0, "no skill toward the goal now");
+    assert.equal(flat(epop.querySelector(".cm-empty")), "No skill leads to the goal now: the tutor leads every subject evenly.");
+    assert.ok(!/Two tasks of three/.test(flat(epop)), "no line under an empty list");
+    assert.equal(flat(epop.querySelector(".cm-pop-sub")), "The goal “Strategy”", "no promise of a list");
+    assert.equal(empty.app.vals("CognitiveMap").hasGoal, true, "the goal stands");
+    if (device === "phone") assert.equal(flat(empty.frame.querySelector(".cm-next-row")), "Next: nothing toward the goal now");
+    empty.doc.defaultView.close();
+
     const nothing = await drawState("cog-next-nothing", device);
     assert.equal(nothing.app.find("Main")[0].comp.state.screen, "cog", "no task");
     assert.equal(nothing.frame.querySelector(".cm-queue"), null);

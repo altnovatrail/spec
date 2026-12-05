@@ -534,6 +534,7 @@
             </sc-for>
           </ol>
           <sc-if value="{{queueSome}}" hint-placeholder-val="{{ true }}"><p class="cm-fine">{{turnsNote}}</p></sc-if>
+          <sc-if value="{{queueNone}}" hint-placeholder-val="{{ false }}"><p class="cm-empty">No skill leads to the goal now: the tutor leads every subject evenly.</p></sc-if>
         </sc-if>
         <sc-if value="{{noGoal}}" hint-placeholder-val="{{ false }}"><p class="cm-empty">No goal — the tutor leads every subject evenly.</p></sc-if>
         <div class="cm-q-acts">
@@ -601,7 +602,7 @@
   <sc-if value="{{phone}}" hint-placeholder-val="{{ false }}">
     <button class="cm-next-row" onClick="{{toggleNext}}" aria-haspopup="dialog" aria-expanded="{{nextStr}}" aria-disabled="{{busy}}">
       <span style="flex: none; color: #6E6E73">Next:</span>
-      <sc-if value="{{row.ready}}" hint-placeholder-val="{{ true }}"><span class="cm-next-what"><span style="font-weight: 600">{{first.n}}</span><sc-if value="{{first.why}}" hint-placeholder-val="{{ true }}"><span style="font-size: 12px; color: #6E6E73"> · {{first.why}}</span></sc-if></span></sc-if>
+      <sc-if value="{{row.ready}}" hint-placeholder-val="{{ true }}"><span class="cm-next-what"><span style="font-weight: {{first.w}}">{{first.n}}</span><sc-if value="{{first.why}}" hint-placeholder-val="{{ true }}"><span style="font-size: 12px; color: #6E6E73"> · {{first.why}}</span></sc-if></span></sc-if>
       <sc-if value="{{row.busy}}" hint-placeholder-val="{{ false }}"><span class="cm-next-what"><i class="cm-sk" aria-hidden="true" style="width: 60%; height: 13px"></i></span></sc-if>
       <sc-if value="{{row.fail}}" hint-placeholder-val="{{ false }}"><span class="cm-next-what">not loaded</span></sc-if>
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8E8E93" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M9 6l6 6-6 6"></path></svg>
@@ -782,7 +783,7 @@
       </sc-if>
     </div>
   </section>
-  <!-- The chart, app's own: the skills mastered by week — the whole map black, the area chosen blue, the others grey —, each goal's item numbered at the week it was set, the week chosen dashed; under it the week's counts and what the goal did. -->
+  <!-- The chart, app's own: the skills mastered by week — the whole map black, the area chosen blue, the others grey —, the goal's ★ at the week it was set, the week chosen dashed; under it the week's counts and what the goal did. -->
   <section class="cm-card cm-chart" aria-labelledby="cm-chart-title">
     <h2 id="cm-chart-title" class="cm-card-title">Skills mastered</h2>
     <div class="cm-chart-key" aria-hidden="true">
@@ -1654,9 +1655,10 @@ class Component extends DCLogic {
         skills: s.skills.map((k) => ({ ...look(k.st), n: k.n, why: k.st === 'N' ? ST.N.why : '',
           go: () => typeof this.props.skillmap === 'function' && this.props.skillmap(MODS4[s.k].name) })) })) } : { mods: [] };
 
-    // Next: the preview of the goal, PreviewGoal — while it is read its shapes, failed its failure and Try again; with no goal nothing is asked.
+    // Next: the preview of the goal, PreviewGoal — while it is read its shapes, failed its failure and Try again, empty that nothing leads
+    // to the goal now; with no goal nothing is asked.
     const pvBusy = !!goal && S.pv === 'busy', pvFail = !!goal && S.pv === 'failed', pvReady = !pvBusy && !pvFail;
-    const queue = pvReady ? this.queue(goal).map((k, i) => ({ i: String(i + 1), n: k.n, why: k.why, bg: ST[k.st].bg, bd: ST[k.st].bd })) : [], first = queue[0];
+    const queue = pvReady && S.pv !== 'empty' ? this.queue(goal).map((k, i) => ({ i: String(i + 1), n: k.n, why: k.why, bg: ST[k.st].bg, bd: ST[k.st].bd })) : [], first = queue[0];
     const legendOn = !loading && S.pop === 'legend', nextOn = !loading && S.pop === 'next';
     // While the map is read, the other tabs take no tap.
     const tab = (id, label) => {
@@ -1691,13 +1693,14 @@ class Component extends DCLogic {
       child: pinLock && !!G, pinLock, removeOn: !!G && !loading, removeGoal: () => loading || this.saveGoal(null),
       editCls: 'cm-change' + (pinLock ? ' cm-lockb' : ''), editLabel: pinLock ? 'Remove the goal, behind the PIN' : undefined,
       // On the phone the card's row, a button with its chevron at the right end: the preview's first skill, or with none every subject
-      // evenly; while the map or the preview is read a shape, and the preview failed "not loaded".
-      first: first ? { n: first.n, why: first.why } : { n: 'Every subject evenly', why: '' },
+      // evenly, with a goal and an empty preview nothing toward it now; while the map or the preview is read a shape, and the preview failed
+      // "not loaded".
+      first: first ? { n: first.n, why: first.why, w: 600 } : G ? { n: 'nothing toward the goal now', why: '', w: 400 } : { n: 'Every subject evenly', why: '', w: 600 },
       row: { busy: loading || pvBusy, fail: !loading && pvFail, ready: !loading && !none && pvReady },
       // While the map is read, Next stands but takes no tap, and Remove the goal is a shape of its size: the goal is not read yet.
       busy: loading || undefined,
       nextOn, nextStr: String(nextOn), toggleNext: () => loading || this.setState({ pop: S.pop === 'next' ? null : 'next', ab: null }),
-      queue, queueSome: queue.length > 0, pvBusy, pvFail, retryPreview: () => this.setState({ pv: 'ready' }),
+      queue, queueSome: queue.length > 0, queueNone: !!G && pvReady && queue.length === 0, pvBusy, pvFail, retryPreview: () => this.setState({ pv: 'ready' }),
       // As many shapes as the list holds, five at most.
       pvRows: ['58%', '72%', '52%', '66%', '80%'].map((w) => ({ w })),
       // Start: the engine's choice across the modules, which Main.dc.html opens as a task; one toward the goal names its area. Where the
@@ -1707,7 +1710,7 @@ class Component extends DCLogic {
         this.setState({ pop: null, ab: null, said: '' });
         if (typeof this.props.start === 'function' && this.props.start(G ? { area: G.name } : null) === false) this.setState({ tab: 'skills', said: 'There is nothing more to offer for now.' });
       },
-      queueSub: G ? 'The tutor will start with these, toward the goal “' + G.name + '”' : '',
+      queueSub: G ? (queue.length || !pvReady ? 'The tutor will start with these, toward the goal “' : 'The goal “') + G.name + '”' : '',
       // The engine's rule of the goal, under the preview.
       turnsNote: 'Two tasks of three lead to the goal, the third goes to the modules in turn; a module new to the profile first finds its level.',
       startNote: (G ? 'Start chooses across all modules and may begin with another skill. ' : 'Start chooses across all modules. ') + 'Reviews and probes come in their own time.',

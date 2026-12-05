@@ -15,7 +15,7 @@ The author settled the following for it:
 - **No extra text.** There is no line about what a newly connected module brought, and no explanation of the goal's effect in the goal's bar.
 - **The exact sciences first.** The abilities drawn are logic, numbers, space, strategy and algorithms. Language and creativity are left out of the mockup.
 
-This README is the brief for the planning of the epic that builds the tab: epic E41 of [RUN.md](../../RUN.md). Where the mockup and the documents differ, the documents win until the epic changes them.
+This README was the brief for the planning of epic E41, which built the tab; its archive is [docs/plan/E41.md](../../docs/plan/E41.md). What it settled is in the documents now: the profile of abilities, its thresholds and tags, the one goal, its month, its ends and the bell, in the decision on the cognitive map in [docs/decisions.md](../../docs/decisions.md); `GetAbilityProfile`, `SetGoal` and the goal's ends in [contracts/README.md](../../contracts/README.md), and the export of version 10 in [export/README.md](../../export/README.md); what a learner, a child too, sees of it in [docs/privacy.md](../../docs/privacy.md) and [docs/dpia.md](../../docs/dpia.md); the parts of `api`, `engine`, `learner-model`, `sim`, `skill-map` and `app` in their cards of [docs/architecture.md](../../docs/architecture.md); and the screens and states in [draft/mockup/](../mockup/README.md). Where the mockup and the documents differ, the documents win.
 
 ## The files
 
@@ -124,7 +124,7 @@ It is the look of the interface mockup, [draft/mockup/](../mockup/README.md):
 
 The mockup draws neither the skeleton of a load nor the phone; the epic draws both in `draft/mockup/`.
 
-## What the documents hold
+## What the documents held before the epic
 
 - **The cognitive map**, the decision on it in [docs/decisions.md](../../docs/decisions.md), states the following:
   - the screen and its three tabs;
@@ -136,7 +136,7 @@ The mockup draws neither the skeleton of a load nor the phone; the epic draws bo
 - **The state of a skill** in `learner-model` holds what the profile needs: the estimate of mastery and its uncertainty, the number of pieces of evidence, the traps.
 - **The indicators** of the tab Portrait already count the share right at the first try and the share that needed a hint, over 28 days, for the whole profile.
 
-## What changes
+## What the epic changed
 
 - **The goal for the tutor** becomes a single area, or none. Every place that holds the goal changes with it:
   - the decision on the cognitive map;

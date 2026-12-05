@@ -234,9 +234,10 @@ export const STATES = [
   { name: "cog-goal-none", desktop: true, title: "The cognitive map, Remove the goal in the bar: no goal, the tutor leads every subject evenly", from: "cog", shows: "No goal — the tutor leads every subject evenly.", run: (t) => t.vals("CognitiveMap").removeGoal() },
   { name: "cog-legend", desktop: true, title: "The cognitive map, the legend from ? on Skills: the level, its band and words, the tick of a month ago, a pale part and the tags", from: "cog", shows: "A pale part: a module with fewer than 15 tasks yet", run: (t) => t.vals("CognitiveMap").toggleLegend() },
   { name: "cog-next", desktop: true, title: "The cognitive map, Next: the first five skills toward the goal, each with its module, the rule of two tasks of three, and Start", from: "cog", shows: "Two tasks of three lead to the goal", run: (t) => t.vals("CognitiveMap").toggleNext() },
-  // Next opened while PreviewGoal is read, and once it has failed: the profile's preview as api gives it, which no tap of the mockup makes.
+  // Next opened while PreviewGoal is read, once it has failed, and empty: the profile's preview as api gives it, which no tap of the mockup makes.
   { name: "cog-next-loading", desktop: true, title: "The cognitive map, Next while its preview is read: its rows as shapes, Start and its note standing", from: "cog", shows: "Next from the tutor", run: (t) => (t.comp("CognitiveMap").setState({ pv: "busy" }), t.vals("CognitiveMap").toggleNext()) },
   { name: "cog-next-error", desktop: true, title: "The cognitive map, Next whose preview failed: the failure and Try again in the list's place", from: "cog", shows: "No connection.", run: (t) => (t.comp("CognitiveMap").setState({ pv: "failed" }), t.vals("CognitiveMap").toggleNext()) },
+  { name: "cog-next-empty", desktop: true, title: "The cognitive map, Next with the goal and an empty preview: nothing leads to the goal now", from: "cog", shows: "No skill leads to the goal now", run: (t) => (t.comp("CognitiveMap").setState({ pv: "empty" }), t.vals("CognitiveMap").toggleNext()) },
   // Start pressed and the engine chose nothing, by the board's switch: no task, and Skills says so.
   {
     name: "cog-next-nothing", desktop: true,

@@ -513,7 +513,8 @@ export declare type ModuleAbility = Message<"novatrail.api.v1.ModuleAbility"> & 
    * level is 100 times its chance of a right answer, with no guessing and no forgetting, by its
    * estimate of mastery, at the middle task of the band the learner model masters it at now: the
    * highest band the skill is taught at that is not above the band of the module's level, else
-   * the lowest it is taught at. Absent while no skill of the area has evidence.
+   * the lowest it is taught at. Absent while no skill of the area has evidence, and while
+   * `task_count` is zero.
    *
    * @generated from field: optional int32 level = 5;
    */
@@ -539,8 +540,9 @@ export declare type ModuleAbility = Message<"novatrail.api.v1.ModuleAbility"> & 
   /**
    * The ability level at the start of the window of the indicators, midnight of its first day by
    * the time zone of the request, by the state of the skills that the history replays then, as
-   * `level` counts it: absent when no skill of the area had evidence then, or the profile was
-   * created inside the window — a new ability.
+   * `level` counts it: absent when no skill of the area had evidence then, when
+   * `window_start_task_count` is zero, or when the profile was created inside the window — a new
+   * ability.
    *
    * @generated from field: optional int32 window_start_level = 8;
    */
