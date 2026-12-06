@@ -3088,8 +3088,8 @@ type ReportProblemRequest struct {
 	Kind ProblemKind `protobuf:"varint,7,opt,name=kind,proto3,enum=novatrail.api.v1.ProblemKind" json:"kind,omitempty"`
 	// What the person writes beside it, up to 1000 Unicode code points; empty when nothing.
 	Text string `protobuf:"bytes,8,opt,name=text,proto3" json:"text,omitempty"`
-	// Whose action it is, beside the portrait's letter: an adult's, or the learner's at a profile of
-	// the category `adult`, as at `ProgressService.GetPortraitLetter`, with its rights; there,
+	// Whose action it is, beside the portrait's letter: an adult's, with the right `can_view`, or the
+	// learner's, with `can_learn`, at a profile of the category `adult` alone; there,
 	// `ACTION_UNSPECIFIED` gets the code `invalid_argument`. Not read beside an attempt, whose report
 	// is a learning request.
 	Action        Action `protobuf:"varint,9,opt,name=action,proto3,enum=novatrail.api.v1.Action" json:"action,omitempty"`

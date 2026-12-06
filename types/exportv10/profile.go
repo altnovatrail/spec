@@ -82,8 +82,8 @@ type Profile struct {
 	// Each time the storage of works was switched on, by whom, by which version of storage-consent,
 	// and when it was switched off: the records live as long as the profile.
 	StorageConsents []StorageConsent `json:"storage_consents"`
-	// The profile's portrait's letter, which AI wrote for the adult who reads it: the last alone,
-	// which a new one replaced; absent while the profile has none.
+	// The profile's portrait's letter, which AI wrote for the learner and the adult of the account:
+	// the last alone, which a new one replaced; absent while the profile has none.
 	PortraitLetter *PortraitLetter `json:"portrait_letter,omitzero"`
 	// The reports of a problem with the tutor's words of the profile's attempts, or with its
 	// portrait's letter, that api keeps: until the operator reviewed them, and for a year after.

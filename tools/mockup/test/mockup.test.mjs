@@ -1203,7 +1203,7 @@ test("the cognitive map's Portrait without the letter: five indicators and nothi
   const flat = (el) => el.textContent.replace(/\s+/g, " ").trim();
   const closed = async (w) => (w.doc.defaultView.close(), new Promise((resolve) => setImmediate(resolve)));
   const NAMES = ["Skills mastered", "Right at the first try", "Needed a hint", "Practice", "Due for review"];
-  const LETTER = /The tutor’s letter|Refresh|Read together|No portrait yet|something is wrong here|for a grown-up/;
+  const LETTER = /The tutor’s letter|Refresh|What to read|No portrait yet|something is wrong here|tell a grown-up/;
   for (const device of ["ipad", "phone", "desktop"]) {
     const port = await drawState("cog-portrait", device);
     const q = (sel) => port.frame.querySelector(sel);
@@ -1393,7 +1393,7 @@ test("the cognitive map's Portrait with the tutor's letter: the indicators, the 
     assert.equal(lq(".cm-port [role=status]").textContent, "Reading the portrait");
     assert.equal(flat(lq("#cm-letter-title")), "The tutor’s letter", "no month till the letter comes");
     assert.equal(lq(".cm-refresh").getAttribute("aria-disabled"), "true");
-    assert.equal(flat(lq(".cm-books-title")), "Read together");
+    assert.equal(flat(lq(".cm-books-title")), "What to read");
     assert.deepEqual([...loading.frame.querySelectorAll(".cm-kpi-t")].map(flat), ["Skills mastered", "Right at the first try", "Needed a hint", "Practice", "Due for review"], "the indicators' names stand");
     assert.equal(loading.frame.querySelectorAll(".cm-kpi .cm-sk").length, 15, "each value, sparkline and change a shape");
     assert.equal(lq(".cm-kpi-u, .cm-lc, .cm-act, .cm-wrong"), null, "nothing of the data stands");
@@ -1421,7 +1421,7 @@ test("the cognitive map's Portrait with the tutor's letter: the indicators, the 
   }
 });
 
-test("the portrait's letter by what its reading gives: the month's letter written on the first opening, not on Refresh; Refresh shut with why, by each cause; the AI closed with a letter and with none; a writing that fails and Try again; no portrait under 28 days or 10 tasks; no books; a child's opening writes nothing", async () => {
+test("the portrait's letter by what its reading gives: the month's letter written on the first opening, not on Refresh; Refresh shut with why, by each cause; the AI closed with a letter and with none; a writing that fails and Try again; no portrait under 28 days or 10 tasks; no books; a child's opening writes the month's letter", async () => {
   const flat = (el) => el.textContent.replace(/\s+/g, " ").trim();
   const closed = async (w) => (w.doc.defaultView.close(), new Promise((resolve) => setImmediate(resolve)));
   for (const device of ["ipad", "phone", "desktop"]) {
@@ -1577,38 +1577,38 @@ test("the portrait's letter by what its reading gives: the month's letter writte
       }
     }
 
-    // A letter with no books: no Read together, the letter alone.
+    // A letter with no books: no What to read, the letter alone.
     const bare = await draw("cog-portrait-letter-no-books");
     assert.equal(bare.q(".cm-books"), null);
     assert.equal(bare.frame.querySelectorAll(".cm-lp").length, 3);
     await closed(bare);
 
-    // A child's opening writes nothing, the month's letter due; its grown-up's, past the PIN, writes it.
+    // A child's opening writes the month's letter, due, as an adult learner's does: no PIN stands before the letter.
     if (device !== "desktop") {
       const kid = await draw("later-cog");
       const main = kid.app.find("Main")[0].comp;
       kid.tap(() => main.setState({ cogLetters: true }));
       kid.tap(() => kid.comp().setState({ lt: "nov", due: true }));
       kid.tap(() => kid.map().tabs[2].go());
-      kid.app.settle();
-      assert.equal(kid.comp().state.port, "ready");
-      assert.equal(kid.comp().state.lt, "nov", "nothing written");
-      assert.ok(kid.q("#cm-port-grown-title"));
-      kid.tap(() => kid.map().p.openLetter());
-      for (const k of "1234") kid.tap(() => main.renderVals().hs.pinKeys.find((x) => x.label === k).go());
-      assert.equal(kid.comp().state.occ, "month", "the grown-up's opening writes it");
+      kid.tap(() => kid.comp().portraitRead());
+      assert.equal(main.state.menuView, "main", "no PIN is asked for");
+      assert.equal(kid.comp().state.occ, "month", "the child's opening writes it");
       assert.equal(flat(kid.q(".cm-l-why")), "The tutor is writing December’s letter…");
+      kid.app.settle();
+      assert.equal(kid.comp().state.lt, "now", "December's letter written");
+      assert.equal(flat(kid.q("#cm-letter-title")), "The tutor’s letter · December");
       await closed(kid);
     }
   }
-  // No state of the letter, nor its rows, says it waits on an open question.
-  const rows = fs.readFileSync(README, "utf8").split("\n").filter((l) => /^\| `(cog-portrait|later-cog-portrait|later-cog-letter)/.test(l));
-  assert.ok(rows.length >= 16);
+  // No state of the letter, nor its rows, says it waits on an open question; and no state opens the letter with a PIN.
+  const rows = fs.readFileSync(README, "utf8").split("\n").filter((l) => /^\| `(cog-portrait|later-cog-portrait)/.test(l));
+  assert.ok(rows.length >= 15);
+  assert.equal(STATES.find((s) => s.name === "later-cog-letter"), undefined);
   for (const r of rows) assert.doesNotMatch(r, /П-38/);
   assert.doesNotMatch(await readSource("CognitiveMap"), /П-38/);
 });
 
-test("a child's cognitive map under Later: the same tabs and numbers; the goal seen, set and removed by a grown-up past the PIN of the profile's menu; the indicators without the letter, which the PIN opens until the tab changes", async () => {
+test("a child's cognitive map under Later: the same tabs and numbers; the goal seen, set and removed by a grown-up past the PIN of the profile's menu; the letter read with no PIN, as an adult learner's, and reported by a grown-up past the PIN", async () => {
   const flat = (el) => el.textContent.replace(/\s+/g, " ").trim();
   const closed = async (w) => (w.doc.defaultView.close(), new Promise((resolve) => setImmediate(resolve)));
   for (const device of ["ipad", "phone"]) {
@@ -1659,24 +1659,38 @@ test("a child's cognitive map under Later: the same tabs and numbers; the goal s
     kid.app.settle();
     assert.deepEqual([...kid.frame.querySelectorAll(".cm-kpi-v")].map(flat), ["23 of 63", "74%", "1 in 5 tasks", "4 days a week", "5 skills"], "the child sees the indicators");
     assert.equal(q(".cm-letter, .cm-port-empty"), null);
-    // With the tutor's letter: in place of the letter and its books that it is a grown-up's, with no word about the learner.
+    // With the tutor's letter: the child reads it at once, with no PIN — the same letter, action and books as an adult learner's.
     tap(() => main.setState({ cogLetters: true }));
     assert.equal(q(".cm-port").getAttribute("aria-busy"), "false");
     assert.equal(kid.frame.querySelectorAll(".cm-kpi").length, 5);
-    assert.equal(q(".cm-letter, .cm-book, .cm-l-foot"), null);
-    assert.equal(flat(q("#cm-port-grown-title")), "The tutor’s letter is for a grown-up");
-    tap(() => map().p.openLetter());
-    assert.match(flat(kid.frame), /Enter the PIN To read the tutor’s letter/);
-    pin();
+    assert.equal(main.state.menuView, "main", "no PIN before the letter");
     assert.equal(flat(q("#cm-letter-title")), "The tutor’s letter · December");
-    assert.equal(q("#cm-port-grown-title"), null);
+    assert.equal(kid.frame.querySelectorAll(".cm-lp").length, 3);
+    assert.equal(flat(q(".cm-books-title")), "What to read");
     assert.equal(kid.frame.querySelectorAll(".cm-book").length, 3);
-    assert.ok(q(".cm-goal .cm-lockb"), "the letter's PIN leaves the goal behind the PIN");
     assert.deepEqual([...kid.frame.querySelectorAll(".cm-l-acts .cm-act")].map(flat), ["Review 5 skills"], "no goal from the letter");
+    assert.equal(q(".cm-refresh").getAttribute("aria-disabled"), null, "Refresh is the child's too");
+    assert.doesNotMatch(flat(kid.frame), /for a grown-up|Open with the PIN/);
+    // A report is a grown-up's to send: the child reads to tell one, and the link, with its lock, asks for the PIN first.
+    assert.equal(flat(q(".cm-l-foot")), "Written by AI on 1 December, from 46 tasks and 3 essays · may be wrong — if it seems wrong, tell a grown-up: something is wrong here");
+    assert.ok(q(".cm-wrong .cm-lock"));
+    assert.equal(q(".cm-wrong").getAttribute("aria-label"), "Something is wrong here, behind the PIN");
+    const form = () => kid.frame.querySelector("[aria-label='Report a problem with these words']");
+    tap(() => map().p.report());
+    assert.equal(form(), null, "the PIN first");
+    assert.match(flat(kid.frame), /Enter the PIN To report the tutor’s letter/);
+    pin();
+    assert.match(flat(form()), /^Report a problem with these words Logic is going best now: /);
+    assert.equal(main.state.switchOpen, false);
+    assert.ok(q(".cm-goal .cm-lockb"), "the report's PIN leaves the goal behind the PIN");
+    // Sent, the line says so in place of the hint and the link; the letter stands when the tab changes and comes back.
+    tap(() => main.renderVals().rep.kinds[0].pick());
+    tap(() => main.renderVals().rep.send());
+    assert.equal(form(), null);
+    assert.equal(flat(q(".cm-l-foot")), "Written by AI on 1 December, from 46 tasks and 3 essays · may be wrong — thank you: the report is sent.");
     tap(() => map().tabs[0].go());
     tap(() => map().tabs[2].go());
-    assert.equal(q(".cm-letter"), null, "the letter closes once the tab changes");
-    assert.ok(q("#cm-port-grown-title"));
+    assert.equal(flat(q("#cm-letter-title")), "The tutor’s letter · December");
     await closed(kid);
   }
 });

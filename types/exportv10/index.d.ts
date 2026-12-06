@@ -681,8 +681,8 @@ export interface Profile {
    */
   readonly storage_consents: readonly StorageConsent[];
   /**
-   * The profile's portrait's letter, which AI wrote for the adult who reads it: the last alone,
-   * which a new one replaced; absent while the profile has none.
+   * The profile's portrait's letter, which AI wrote for the learner and the adult of the account:
+   * the last alone, which a new one replaced; absent while the profile has none.
    */
   readonly portrait_letter?: PortraitLetter;
   /**

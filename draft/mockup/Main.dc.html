@@ -6331,7 +6331,7 @@ class Component extends DCLogic {
       openHelp: () => this.setState({ menuView: 'help' }),
 
       pinNeeded, pinPassed: !pinNeeded, pinLen: pin.length,
-      hasPinWhy: !!s.pinWhy, pinWhy: { goal: 'To set the goal for the tutor', letter: 'To read the tutor’s letter' }[s.pinWhy] || '',
+      hasPinWhy: !!s.pinWhy, pinWhy: { goal: 'To set the goal for the tutor', report: 'To report the tutor’s letter' }[s.pinWhy] || '',
       grownWho: pip ? 'Settings of this profile and of this ' + this.devName() : 'Your profile and this ' + this.devName(),
       pinDots: [0, 1, 2, 3].map((i) => ({ bg: i < pin.length ? '#1D1D1F' : 'transparent' })),
       pinKeys: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', 'del'].map((k) => ({

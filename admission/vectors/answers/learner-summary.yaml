@@ -1,7 +1,8 @@
 # The portrait's letter is a capability of its own, learner_summary, open to every age category,
-# since it is written about the learner for the adult who reads it, from the aggregates of the
-# evidence log, with no work: the function reads its rule, not another's. Past its rule the
-# request goes to the cell as any other, and a minor's cell still waits for minor_safeguards.
+# since it is written about the learner from the aggregates of the evidence log, with no work, for
+# the learner and the adult of the account: the function reads its rule, not another's. Past its
+# rule the request goes to the cell as any other, and a minor's cell still waits for
+# minor_safeguards.
 table:
   providers:
     alpha: {name: Alpha}

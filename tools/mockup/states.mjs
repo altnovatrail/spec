@@ -307,7 +307,7 @@ export const STATES = [
   // The tutor's letter, which app does not build yet, by the board's switch: the states of the letter.
   {
     name: "cog-portrait-letter", desktop: true,
-    title: "The cognitive map, Portrait with the tutor's letter: the indicators, December's letter, written on 1 December, with its actions, and the books to read together",
+    title: "The cognitive map, Portrait with the tutor's letter: the indicators, December's letter, written on 1 December, with its actions, and the books to read",
     from: "cog",
     shows: "Written by AI on 1 December, from 46 tasks and 3 essays · may be wrong — something is wrong here",
     run: (t) => (t.c.setState({ cogLetters: true }), t.vals("CognitiveMap").tabs[2].go()),
@@ -342,7 +342,7 @@ export const STATES = [
   { name: "cog-portrait-letter-empty", desktop: true, title: "The cognitive map, Portrait with the tutor's letter of a profile younger than 28 days: its own indicators, no portrait yet", from: "cog-portrait-letter", shows: "No portrait yet", run: (t) => t.c.setState({ cogFresh: true }) },
   { name: "cog-portrait-letter-thin", desktop: true, title: "The cognitive map, Portrait of a profile older than 28 days with 7 tasks in them and no letter yet: its own indicators, no portrait yet", from: "cog", shows: "1 in 7 tasks", run: (t) => (t.c.setState({ cogLetters: true }), t.comp("CognitiveMap").setState({ lt: null, cause: "portrait" }), t.vals("CognitiveMap").tabs[2].go()) },
   { name: "cog-portrait-letter-thin-kept", desktop: true, title: "The cognitive map, Portrait of a profile with 7 tasks in its 28 days that had a letter: November's letter stands, Refresh shut, and why", from: "cog", shows: "Refresh needs 10 tasks in the last 4 weeks.", run: (t) => (t.c.setState({ cogLetters: true }), t.comp("CognitiveMap").setState({ lt: "nov", cause: "portrait" }), t.vals("CognitiveMap").tabs[2].go()) },
-  { name: "cog-portrait-letter-no-books", desktop: true, title: "The cognitive map, a letter with no books: the letter across the card, no Read together", from: "cog", shows: "Written by AI on 1 December", run: (t) => (t.c.setState({ cogLetters: true }), t.comp("CognitiveMap").setState({ books: 0 }), t.vals("CognitiveMap").tabs[2].go()) },
+  { name: "cog-portrait-letter-no-books", desktop: true, title: "The cognitive map, a letter with no books: the letter across the card, no What to read", from: "cog", shows: "Written by AI on 1 December", run: (t) => (t.c.setState({ cogLetters: true }), t.comp("CognitiveMap").setState({ books: 0 }), t.vals("CognitiveMap").tabs[2].go()) },
   { name: "cog-portrait-report", desktop: true, title: "The cognitive map, something is wrong here under the letter: the form Report a problem with the letter's words", from: "cog-portrait-letter", shows: "Report a problem with these words", run: (t) => t.vals("CognitiveMap").p.report() },
   // A profile with no subject connected, by the board's switch alone: the map's title and the way to Subjects.
   { name: "cog-empty", desktop: true, title: "The cognitive map of a profile with no subject: no subjects yet, and Open Subjects", from: "cog", shows: "No subjects yet", run: (t) => t.c.setState({ cogNone: true }) },
@@ -669,13 +669,12 @@ export const STATES = [
       t.v().mods[0].pickOpen();
     },
   },
-  // A child's cognitive map: the same tabs and numbers, the goal set and removed by a grown-up and the letter a grown-up's, each behind the PIN of the profile's menu.
+  // A child's cognitive map: the same tabs, numbers and letter, which the child reads with no PIN; the goal set and removed by a grown-up and a report of the letter sent by one, each behind the PIN of the profile's menu.
   { name: "later-cog", desktop: true, title: "Later: a child's cognitive map, the goal set by a grown-up, Remove the goal behind the PIN", slice: "later", from: "later-home", shows: "Set by a grown-up", run: (t) => t.v().hs.nav[2].go() },
   { name: "later-cog-ability", desktop: true, title: "Later: a child's cognitive map, an ability's window: ★ Make it the goal instead behind the PIN", slice: "later", from: "later-cog", shows: "★ Make it the goal instead", run: (t) => abRow(t, "Space and shapes").pick() },
   { name: "later-cog-pin", desktop: true, title: "Later: a child's cognitive map, ★ Make it the goal instead tapped: the PIN of the profile's menu, for the goal", slice: "later", from: "later-cog-ability", shows: "To set the goal for the tutor", run: (t) => t.vals("CognitiveMap").ap.goalGo() },
   { name: "later-cog-goal", desktop: true, title: "Later: a child's cognitive map, the PIN entered: the goal saved, Space and shapes", slice: "later", from: "later-cog-pin", shows: "64 of 100 · until 3 January", run: pinIn },
-  { name: "later-cog-portrait", desktop: true, title: "Later: a child's cognitive map, Portrait with the tutor's letter: the indicators, and in place of the letter that it is a grown-up's", slice: "later", from: "later-cog", shows: "The tutor’s letter is for a grown-up", run: (t) => (t.c.setState({ cogLetters: true }), t.vals("CognitiveMap").tabs[2].go()) },
-  { name: "later-cog-letter", desktop: true, title: "Later: a child's cognitive map, the letter opened by a grown-up with the PIN", slice: "later", from: "later-cog-portrait", shows: "The tutor’s letter · December", run: (t) => (t.vals("CognitiveMap").p.openLetter(), pinIn(t)) },
+  { name: "later-cog-portrait", desktop: true, title: "Later: a child's cognitive map, Portrait with the tutor's letter: the indicators and the letter, as an adult learner's, with no PIN; to report it, a grown-up's PIN", slice: "later", from: "later-cog", shows: "if it seems wrong, tell a grown-up", run: (t) => (t.c.setState({ cogLetters: true }), t.vals("CognitiveMap").tabs[2].go()) },
   // A child's cognitive map, whose age category the deployment admits no AI for: Rounding and Area of a shape, whose tasks the tutor alone reads.
   { name: "later-cog-no-tasks", desktop: true, title: "Later: a child's cognitive map, Progress and the legend from ?: a skill with no tasks for the profile grey by the hourglass, and why", slice: "later", from: "later-cog", shows: "Needs the tutor", run: (t) => (t.vals("CognitiveMap").tabs[1].go(), t.settle(), t.vals("CognitiveMap").toggleLegend()) },
   { name: "later-cog-no-tasks-skill", desktop: true, title: "Later: a child's cognitive map, the skills of Numbers and counting: a skill with no tasks grey by the hourglass, and why", slice: "later", from: "later-cog", shows: "Its tasks need the tutor, not open for this profile yet", run: (t) => (abRow(t, "Numbers and counting").pick(), t.settle(), t.vals("CognitiveMap").ap.openSkills()) },

@@ -316,12 +316,15 @@ type AttemptServiceClient interface {
 	// Reports a problem with the tutor's words of the attempt, from the screen of the task: a
 	// learning request with the right `can_learn`, on an open attempt or a closed one. Who sees it,
 	// `app` decides (П-26). Or with the profile's portrait's letter, "Something is wrong here",
-	// which names no attempt: by its reader, as `ProgressService.GetPortraitLetter` names them, and
-	// a profile with no letter gets `CAUSE_NOT_FOUND`. `api` keeps the report until the operator
-	// reviews it, within 3 days, and for a year after, by its own clock, and the operator follows
-	// the path of escalation. Neither `CAUSE_NO_CONSENT` nor `CAUSE_AGE_NEEDED` refuses it. The
-	// report keeps the words and the text as they were written, so `app` asks the person to write no
-	// name in it.
+	// which names no attempt: by an action of an adult with the right `can_view`, at every profile
+	// of the account, or by a learning action with `can_learn` at a profile of the category
+	// `adult`, the adult learner's own. A learning action at a profile of another category gets the
+	// code `permission_denied` with no `Refusal`: a child reads the letter and tells their grown-up
+	// of one that seems wrong, and the adult reports it. A profile with no letter gets
+	// `CAUSE_NOT_FOUND`. `api` keeps the report until the operator reviews it, within 3 days, and
+	// for a year after, by its own clock, and the operator follows the path of escalation. Neither
+	// `CAUSE_NO_CONSENT` nor `CAUSE_AGE_NEEDED` refuses it. The report keeps the words and the text
+	// as they were written, so `app` asks the person to write no name in it.
 	// Refusals: `CAUSE_KEY_ALREADY_USED` and `CAUSE_STILL_GOING`. A repeat with the same idempotency
 	// key gets the same report.
 	ReportProblem(context.Context, *v1.ReportProblemRequest) (*v1.ReportProblemResponse, error)
@@ -471,12 +474,15 @@ type AttemptServiceHandler interface {
 	// Reports a problem with the tutor's words of the attempt, from the screen of the task: a
 	// learning request with the right `can_learn`, on an open attempt or a closed one. Who sees it,
 	// `app` decides (П-26). Or with the profile's portrait's letter, "Something is wrong here",
-	// which names no attempt: by its reader, as `ProgressService.GetPortraitLetter` names them, and
-	// a profile with no letter gets `CAUSE_NOT_FOUND`. `api` keeps the report until the operator
-	// reviews it, within 3 days, and for a year after, by its own clock, and the operator follows
-	// the path of escalation. Neither `CAUSE_NO_CONSENT` nor `CAUSE_AGE_NEEDED` refuses it. The
-	// report keeps the words and the text as they were written, so `app` asks the person to write no
-	// name in it.
+	// which names no attempt: by an action of an adult with the right `can_view`, at every profile
+	// of the account, or by a learning action with `can_learn` at a profile of the category
+	// `adult`, the adult learner's own. A learning action at a profile of another category gets the
+	// code `permission_denied` with no `Refusal`: a child reads the letter and tells their grown-up
+	// of one that seems wrong, and the adult reports it. A profile with no letter gets
+	// `CAUSE_NOT_FOUND`. `api` keeps the report until the operator reviews it, within 3 days, and
+	// for a year after, by its own clock, and the operator follows the path of escalation. Neither
+	// `CAUSE_NO_CONSENT` nor `CAUSE_AGE_NEEDED` refuses it. The report keeps the words and the text
+	// as they were written, so `app` asks the person to write no name in it.
 	// Refusals: `CAUSE_KEY_ALREADY_USED` and `CAUSE_STILL_GOING`. A repeat with the same idempotency
 	// key gets the same report.
 	ReportProblem(context.Context, *v1.ReportProblemRequest) (*v1.ReportProblemResponse, error)

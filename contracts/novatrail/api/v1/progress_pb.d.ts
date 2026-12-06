@@ -903,8 +903,8 @@ export declare type GetPortraitLetterRequest = Message<"novatrail.api.v1.GetPort
   profileId: string;
 
   /**
-   * Whose action it is: an adult's, in the section for adults, at any profile of the account; or
-   * the learner's, at a profile of the category `adult` alone.
+   * Whose action it is: the learner's, at their own profile, of any age category; or an adult's,
+   * in the section for adults, at any profile of the account.
    *
    * @generated from field: novatrail.api.v1.Action action = 2;
    */
@@ -1103,8 +1103,9 @@ export declare const WritePortraitLetterResponseSchema: GenMessage<WritePortrait
 
 /**
  * The portrait's letter: what AI wrote of a learner's 28 days, from the counts of what the learner
- * did, for the adult who reads it. A profile keeps its last letter alone, which a new one replaces
- * and the deletion of the profile deletes; the export holds it.
+ * did, for the learner and the adult of the account, who read the same letter. A profile keeps its
+ * last letter alone, which a new one replaces and the deletion of the profile deletes; the export
+ * holds it.
  *
  * @generated from message novatrail.api.v1.PortraitLetter
  */
@@ -1898,16 +1899,17 @@ export declare const CriterionMarkSchema: GenEnum<CriterionMark>;
 
 /**
  * What the learner model and the history of a profile show: the skill map and the cognitive map,
- * with its history, its profile of abilities and its indicators, on the learner's screen and in the
- * section for adults, the portrait's letter and the progress, which an adult views; and the adult's
- * correction of a module's level. Every method carries the token of the sign-in service and may get
- * the refusals of every request with a token, which the comment of `AccountService` names with what
- * `app` does on each; a profile that is not the account's gets `CAUSE_NO_PROFILE`, a learning
- * request of a profile whose consent is not confirmed `CAUSE_NO_CONSENT` and one of a profile whose
- * age is to be given again `CAUSE_AGE_NEEDED`, a request without the right it needs the code
- * `permission_denied` with no `Refusal`, and a request whose form the contract refuses the code
- * `invalid_argument` with no `Refusal`. Each but `WritePortraitLetter`, which calls AI and carries
- * an idempotency key, repeats by the state of the profile.
+ * with its history, its profile of abilities, its indicators and the portrait's letter, on the
+ * learner's screen and in the section for adults; the progress, which an adult views; and the
+ * adult's correction of a module's level. Every method carries the token of the sign-in service
+ * and may get the refusals of every request with a token, which the comment of `AccountService`
+ * names with what `app` does on each; a profile that is not the account's gets
+ * `CAUSE_NO_PROFILE`, a learning request of a profile whose consent is not confirmed
+ * `CAUSE_NO_CONSENT` and one of a profile whose age is to be given again `CAUSE_AGE_NEEDED`, a
+ * request without the right it needs the code `permission_denied` with no `Refusal`, and a
+ * request whose form the contract refuses the code `invalid_argument` with no `Refusal`. Each but
+ * `WritePortraitLetter`, which calls AI and carries an idempotency key, repeats by the state of
+ * the profile.
  *
  * @generated from service novatrail.api.v1.ProgressService
  */
@@ -2003,15 +2005,13 @@ export declare const ProgressService: GenService<{
     output: typeof GetIndicatorsResponseSchema;
   },
   /**
-   * The portrait's letter, which an adult alone reads: the profile's last letter, and whether a
-   * letter may be written now, and if not, why. It writes nothing and calls no AI. Its reader is an
-   * action of an adult with the right `can_view`, at every profile of the account, or a learning
-   * action with the right `can_learn` at a profile of the category `adult`, the adult learner's
-   * own; a learning action at a profile of another category gets the code `permission_denied`
-   * with no `Refusal`, and `app` shows a child, by the profile's category, that the letter is for
-   * the grown-up. An adult's action reads the letter whatever the profile's consent, as the map. A
-   * time zone that `api` does not know gets `invalid_argument`. Refusals:
-   * `CAUSE_KEY_NOT_FOR_PROFILE`.
+   * The portrait's letter, which the learner reads, a child too, and the adult of the account: the
+   * profile's last letter, and whether a letter may be written now, and if not, why. It writes
+   * nothing and calls no AI. Its reader is a learning action with the right `can_learn`, at a
+   * profile of any age category, the learner's own, or an action of an adult with the right
+   * `can_view`, at every profile of the account. An adult's action reads the letter whatever the
+   * profile's consent, as the map. A time zone that `api` does not know gets `invalid_argument`.
+   * Refusals: `CAUSE_KEY_NOT_FOR_PROFILE`.
    *
    * @generated from rpc novatrail.api.v1.ProgressService.GetPortraitLetter
    */
@@ -2027,14 +2027,16 @@ export declare const ProgressService: GenService<{
    * presentation style only what changes the words, and the reading lists of the profile's
    * modules: never the learner's work, the pseudonym, an identifier or the adult's data. A letter
    * written replaces the profile's last one, which `api` alone keeps. Its reader is as at
-   * `GetPortraitLetter`. The letter of the month, when one was written in the current month
-   * already, is the answer, with no AI. A call of AI that gave no letter, and AI closed to the
-   * profile, are an outcome, and the last letter stays. Refusals: `CAUSE_NO_PORTRAIT`; on
-   * "Refresh", `CAUSE_NOT_FOUND` while the profile has no letter, `CAUSE_NO_NEW_TASKS` and
-   * `CAUSE_LETTER_TODAY`; `CAUSE_NO_CONSENT` and `CAUSE_AGE_NEEDED`, at an adult's action too,
-   * since the letter is processing of the learner's data; `CAUSE_KEY_NOT_FOR_PROFILE`,
-   * `CAUSE_KEY_ALREADY_USED` and `CAUSE_STILL_GOING`. A repeat with the same idempotency key gets
-   * the profile's letter as it stands, or the same outcome, with no AI.
+   * `GetPortraitLetter`: a child's opening of the portrait writes the letter of the month, and a
+   * child's "Refresh" is open and shut as an adult's. The letter of the month, when one was
+   * written in the current month already, is the answer, with no AI. A call of AI that gave no
+   * letter, and AI closed to the profile, are an outcome, and the last letter stays. Refusals:
+   * `CAUSE_NO_PORTRAIT`; on "Refresh", `CAUSE_NOT_FOUND` while the profile has no letter,
+   * `CAUSE_NO_NEW_TASKS` and `CAUSE_LETTER_TODAY`; `CAUSE_NO_CONSENT` and `CAUSE_AGE_NEEDED`, at
+   * an adult's action too, since the letter is processing of the learner's data;
+   * `CAUSE_KEY_NOT_FOR_PROFILE`, `CAUSE_KEY_ALREADY_USED` and `CAUSE_STILL_GOING`. A repeat with
+   * the same idempotency key gets the profile's letter as it stands, or the same outcome, with no
+   * AI.
    *
    * @generated from rpc novatrail.api.v1.ProgressService.WritePortraitLetter
    */

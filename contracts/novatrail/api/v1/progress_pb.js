@@ -326,16 +326,17 @@ export const CriterionMark = /*@__PURE__*/
 
 /**
  * What the learner model and the history of a profile show: the skill map and the cognitive map,
- * with its history, its profile of abilities and its indicators, on the learner's screen and in the
- * section for adults, the portrait's letter and the progress, which an adult views; and the adult's
- * correction of a module's level. Every method carries the token of the sign-in service and may get
- * the refusals of every request with a token, which the comment of `AccountService` names with what
- * `app` does on each; a profile that is not the account's gets `CAUSE_NO_PROFILE`, a learning
- * request of a profile whose consent is not confirmed `CAUSE_NO_CONSENT` and one of a profile whose
- * age is to be given again `CAUSE_AGE_NEEDED`, a request without the right it needs the code
- * `permission_denied` with no `Refusal`, and a request whose form the contract refuses the code
- * `invalid_argument` with no `Refusal`. Each but `WritePortraitLetter`, which calls AI and carries
- * an idempotency key, repeats by the state of the profile.
+ * with its history, its profile of abilities, its indicators and the portrait's letter, on the
+ * learner's screen and in the section for adults; the progress, which an adult views; and the
+ * adult's correction of a module's level. Every method carries the token of the sign-in service
+ * and may get the refusals of every request with a token, which the comment of `AccountService`
+ * names with what `app` does on each; a profile that is not the account's gets
+ * `CAUSE_NO_PROFILE`, a learning request of a profile whose consent is not confirmed
+ * `CAUSE_NO_CONSENT` and one of a profile whose age is to be given again `CAUSE_AGE_NEEDED`, a
+ * request without the right it needs the code `permission_denied` with no `Refusal`, and a
+ * request whose form the contract refuses the code `invalid_argument` with no `Refusal`. Each but
+ * `WritePortraitLetter`, which calls AI and carries an idempotency key, repeats by the state of
+ * the profile.
  *
  * @generated from service novatrail.api.v1.ProgressService
  */

@@ -1720,8 +1720,8 @@ type GetPortraitLetterRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The profile.
 	ProfileId string `protobuf:"bytes,1,opt,name=profile_id,json=profileId,proto3" json:"profile_id,omitempty"`
-	// Whose action it is: an adult's, in the section for adults, at any profile of the account; or
-	// the learner's, at a profile of the category `adult` alone.
+	// Whose action it is: the learner's, at their own profile, of any age category; or an adult's,
+	// in the section for adults, at any profile of the account.
 	Action Action `protobuf:"varint,2,opt,name=action,proto3,enum=novatrail.api.v1.Action" json:"action,omitempty"`
 	// The time zone of the device, by its name in the IANA time zone database, "Europe/Berlin", by
 	// which a month begins on its first day at midnight and a day at midnight. `api` reads it for
@@ -2062,8 +2062,9 @@ func (x *WritePortraitLetterResponse) GetRepeated() bool {
 }
 
 // The portrait's letter: what AI wrote of a learner's 28 days, from the counts of what the learner
-// did, for the adult who reads it. A profile keeps its last letter alone, which a new one replaces
-// and the deletion of the profile deletes; the export holds it.
+// did, for the learner and the adult of the account, who read the same letter. A profile keeps its
+// last letter alone, which a new one replaces and the deletion of the profile deletes; the export
+// holds it.
 type PortraitLetter struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Three paragraphs, in this order: what goes best, with its evidence; where it is hard, with its
