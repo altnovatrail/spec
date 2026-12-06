@@ -64,7 +64,7 @@ Each is said here so that the epics that build it plan it; none is decided by th
 
 ## Where the work falls
 
-- **`spec`**: the card of `widgets` naming `expr`'s chain and rule cards, the walk among them; the mapping of a signed number to a text option among the keys mapped to an option, in the format's minor version of the first interactive lesson; the lesson's states in `draft/mockup/` when its mockup is built.
+- **`spec`**: the card of `widgets` naming `expr`'s chain and rule cards, the walk among them; the mapping of a whole number to the option that writes it with its sign, `6` to "+6", among the keys mapped to an option — decided in the entry on `widgets` of the decision log, the format naming it in its minor version of the first interactive lesson; the lesson's states in `draft/mockup/` when its mockup is built.
 - **`widgets`**: the kind `expr`, its chain, the turned row, Pip's box of numbers and ops, `fill`, `choose`, `suppose`, the chain's goals and showings, its parts named as above; the rule cards with `put`, the walk with `hop`, and the pictures they lack; the panel on an iPad and at 390 CSS px; a release that `modules` pins.
 - **`modules`**: `lessons/rules.yaml`, its scenes of `expr` and `cards`, the four tasks of Сам as scenes of `expr` from the topic's `machine` scenes, `for_adult`.
 - **`canvas`**, **`app`**, **`api`**, **`tutor`**: nothing beyond the lessons before it but `expr`'s handles among the tutor's tools in a lesson.
