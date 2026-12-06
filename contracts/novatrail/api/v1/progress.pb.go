@@ -336,7 +336,7 @@ type GetSkillMapResponse struct {
 	// of its skill graph and its tiers.
 	PackageDigest string `protobuf:"bytes,1,opt,name=package_digest,json=packageDigest,proto3" json:"package_digest,omitempty"`
 	// The state of each skill of the graph whose assessability is `verdict`, by its local ID. A skill
-	// of `rubric` or `none` has none.
+	// of `rubric` or `none` has none, and so no pool and no count of its tasks.
 	Skills []*SkillState `protobuf:"bytes,2,rep,name=skills,proto3" json:"skills,omitempty"`
 	// The state of each anchor skill that the graph names as a prerequisite or in `teaches`.
 	AnchorSkills []*AnchorSkillState `protobuf:"bytes,3,rep,name=anchor_skills,json=anchorSkills,proto3" json:"anchor_skills,omitempty"`
@@ -463,9 +463,22 @@ type SkillState struct {
 	// version where the skill is primary. `api` counts it by the same pool; `tasks_passed` is then
 	// false. Such a prerequisite counts for the skills after it, and the skill itself, mastered or
 	// not, is not offered for a module's tasks; why the pool is empty, the field does not say.
-	NoTasks       bool `protobuf:"varint,12,opt,name=no_tasks,json=noTasks,proto3" json:"no_tasks,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	NoTasks bool `protobuf:"varint,12,opt,name=no_tasks,json=noTasks,proto3" json:"no_tasks,omitempty"`
+	// How many tasks the skill's pool holds, as `tasks_passed` counts it: the tasks of the module's
+	// current version where the skill is primary that the deployment can give the profile's age
+	// category, a template being one task whatever its instance. 0 when the pool is empty, and
+	// `no_tasks` is then true. In the history of the cognitive map it is the same pool in every
+	// week, that of the current version at the request.
+	PoolTasks int32 `protobuf:"varint,13,opt,name=pool_tasks,json=poolTasks,proto3" json:"pool_tasks,omitempty"`
+	// How many tasks of the pool have had an attempt, as `tasks_passed` counts one: whatever the
+	// attempt gave, right, wrong or no verdict, and a task once, however many attempts it has had.
+	// It is from 0 to `pool_tasks`, and equal to it once each task of the pool has had an attempt;
+	// 0 when the pool is empty. How the attempts came out it does not say: `tasks_passed` and the
+	// estimate do. `api` counts it from its attempts, by the count that gives `tasks_passed`. In
+	// the history of the cognitive map it counts the attempts before the end of the week.
+	AttemptedTasks int32 `protobuf:"varint,14,opt,name=attempted_tasks,json=attemptedTasks,proto3" json:"attempted_tasks,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *SkillState) Reset() {
@@ -580,6 +593,20 @@ func (x *SkillState) GetNoTasks() bool {
 		return x.NoTasks
 	}
 	return false
+}
+
+func (x *SkillState) GetPoolTasks() int32 {
+	if x != nil {
+		return x.PoolTasks
+	}
+	return 0
+}
+
+func (x *SkillState) GetAttemptedTasks() int32 {
+	if x != nil {
+		return x.AttemptedTasks
+	}
+	return 0
 }
 
 // The state of an anchor skill of the shared taxonomy, as `learner-model` reads it from the skills
@@ -854,7 +881,8 @@ type ModuleSkills struct {
 	// of its skill graph, its tiers and the area of each skill.
 	PackageDigest string `protobuf:"bytes,2,opt,name=package_digest,json=packageDigest,proto3" json:"package_digest,omitempty"`
 	// The state of each skill of the graph whose assessability is `verdict`, by its local ID, as
-	// `GetSkillMapResponse.skills` gives it. A skill of `rubric` or `none` has none.
+	// `GetSkillMapResponse.skills` gives it, `pool_tasks` and `attempted_tasks` among its fields. A
+	// skill of `rubric` or `none` has none.
 	Skills        []*SkillState `protobuf:"bytes,3,rep,name=skills,proto3" json:"skills,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -1450,8 +1478,9 @@ type HistoryWeek struct {
 	// version refuses, reading every piece of evidence through the module's current version, in the
 	// order of `GetCognitiveMapResponse.modules`; the current week is the map of the request. Each
 	// field of a skill's state is as at that moment — the retention, the review date and whether the
-	// review is due among them —, and `tasks_passed` counts the attempts before then on the pool of
-	// the current version.
+	// review is due among them —, and `tasks_passed` and `attempted_tasks` count the attempts before
+	// then on the pool of the current version, whose size, `pool_tasks`, is the request's in every
+	// week.
 	Modules       []*ModuleSkills `protobuf:"bytes,2,rep,name=modules,proto3" json:"modules,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -3154,7 +3183,7 @@ const file_novatrail_api_v1_progress_proto_rawDesc = "" +
 	"\n" +
 	"level_band\x18\x04 \x01(\tR\tlevelBand\x12<\n" +
 	"\flevel_set_at\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
-	"levelSetAt\"\xb5\x04\n" +
+	"levelSetAt\"\xfd\x04\n" +
 	"\n" +
 	"SkillState\x12\x14\n" +
 	"\x05skill\x18\x01 \x01(\tR\x05skill\x12%\n" +
@@ -3171,7 +3200,10 @@ const file_novatrail_api_v1_progress_proto_rawDesc = "" +
 	"review_due\x18\n" +
 	" \x01(\bR\treviewDue\x12!\n" +
 	"\ftasks_passed\x18\v \x01(\bR\vtasksPassed\x12\x19\n" +
-	"\bno_tasks\x18\f \x01(\bR\anoTasksB\v\n" +
+	"\bno_tasks\x18\f \x01(\bR\anoTasks\x12\x1d\n" +
+	"\n" +
+	"pool_tasks\x18\r \x01(\x05R\tpoolTasks\x12'\n" +
+	"\x0fattempted_tasks\x18\x0e \x01(\x05R\x0eattemptedTasksB\v\n" +
 	"\t_estimateB\x0e\n" +
 	"\f_uncertaintyB\f\n" +
 	"\n" +
