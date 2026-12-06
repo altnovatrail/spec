@@ -815,14 +815,14 @@ test("Next as app has it: its preview read and failed; Start where the engine ch
   }
 });
 
-test("a goal's end in the bell: the legal text first, then each end newest first — reached, removed, a month passed —, its day and the way to the map; a red dot while one is unseen", async () => {
+test("a goal's end in the bell: the legal text first, then each end newest first — reached, nothing left, removed, a month passed —, its day and the way to the map; a red dot while one is unseen", async () => {
   const flat = (el) => el.textContent.replace(/\s+/g, " ").trim();
   for (const device of ["ipad", "phone"]) {
     const bell = await drawState("cog-bell", device);
     const items = [...bell.frame.querySelectorAll(".nt-bell-item")].map(flat);
     assert.deepEqual(items, ["Privacy Policy: version 3 Applies from 27 November 2026. Until then, version 2 is in force. Read version 3",
-      "Goal “Numbers and counting” reached 30 November Open the cognitive map", "Goal “Logic and reasoning” removed 27 November Open the cognitive map",
-      "Goal “Space and shapes” removed: a month passed 24 November Open the cognitive map"]);
+      "Goal “Numbers and counting” reached 30 November Open the cognitive map", "Goal “Creativity” removed: nothing is left to do in it 29 November Open the cognitive map",
+      "Goal “Logic and reasoning” removed 27 November Open the cognitive map", "Goal “Space and shapes” removed: a month passed 24 November Open the cognitive map"]);
     bell.doc.defaultView.close();
     const home = await drawState("home", device);
     const main = home.app.find("Main")[0].comp;

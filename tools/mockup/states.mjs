@@ -251,8 +251,8 @@ export const STATES = [
     },
   },
   { name: "cog-next-none", desktop: true, title: "The cognitive map with no goal, Next: no list, Start and its note", from: "cog-goal-none", shows: "Start chooses across all modules.", run: (t) => t.vals("CognitiveMap").toggleNext() },
-  // The bell: a goal's ends, by the board's list — reached, its month over, removed —, each with its day and the way to the map.
-  { name: "cog-bell", desktop: true, title: "The cognitive map, the bell: the legal text's line, then the goals' ends, newest first, each with its day and Open the cognitive map", from: "cog", shows: "Goal “Space and shapes” removed: a month passed", run: (t) => (t.c.setState({ cogEnds: 3 }), t.v().hs.toggleBell()) },
+  // The bell: a goal's ends, by the board's list — reached, nothing left, removed, its month over —, each with its day and the way to the map.
+  { name: "cog-bell", desktop: true, title: "The cognitive map, the bell: the legal text's line, then the goals' ends, newest first, each with its day and Open the cognitive map", from: "cog", shows: "Goal “Creativity” removed: nothing is left to do in it", run: (t) => (t.c.setState({ cogEnds: 4 }), t.v().hs.toggleBell()) },
   { name: "home-bell-goal", title: "Home with a goal's end not yet seen: the bell's red dot, then its line", from: "home", shows: "Goal “Numbers and counting” reached", run: (t) => (t.c.setState({ cogEnds: 1, bellSeen: ["privacy-3"] }), t.v().hs.toggleBell()) },
   { name: "cog-bell-open", title: "Open the cognitive map from a goal's end in the bell", from: "home-bell-goal", shows: "58 of 100 · until 3 January", run: (t) => t.v().hs.bellNews[1].read() },
   {

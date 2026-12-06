@@ -3554,10 +3554,10 @@ const COUNTRIES = [['US', 'United States'], ['CA', 'Canada'], ['AU', 'Australia'
 // The bell's lines: a legal text's icon and a goal's, the target of the cognitive map's bar; a goal's end by how it ended, X its area.
 const DOC_ICON = 'M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6';
 const GOAL_ICON = 'M12 3.5a8.5 8.5 0 1 0 0 17a8.5 8.5 0 1 0 0-17M12 7.5a4.5 4.5 0 1 0 0 9a4.5 4.5 0 1 0 0-9M12 11.2v1.6';
-const GOAL_END = { reached: 'Goal “X” reached', month: 'Goal “X” removed: a month passed', removed: 'Goal “X” removed' };
-// The board's ends of goals, newest first, the bell's lines by its switch cogEnds: Numbers reached, Logic removed, Space's month over —
-// a goal at a time, each end within the 30 days the bell keeps.
-const GOAL_ENDS = [{ key: 'end-numbers', area: 'Numbers and counting', how: 'reached', day: '30 November' },
+const GOAL_END = { reached: 'Goal “X” reached', nothing: 'Goal “X” removed: nothing is left to do in it', month: 'Goal “X” removed: a month passed', removed: 'Goal “X” removed' };
+// The board's ends of goals, newest first, the bell's lines by its switch cogEnds: Numbers reached, Creativity with nothing left, an area
+// with no row on Skills, Logic removed, Space's month over — a goal at a time, each end within the 30 days the bell keeps.
+const GOAL_ENDS = [{ key: 'end-numbers', area: 'Numbers and counting', how: 'reached', day: '30 November' }, { key: 'end-creativity', area: 'Creativity', how: 'nothing', day: '29 November' },
   { key: 'end-logic', area: 'Logic and reasoning', how: 'removed', day: '27 November' }, { key: 'end-space', area: 'Space and shapes', how: 'month', day: '24 November' }];
 const MODS = [
   { name: 'Olympiad maths 1–6', meta: 'NovaTrail · adaptive', glyph: '∑', color: 'linear-gradient(135deg, #FFB340 0%, #FF9F0A 100%)', tone: 0, sk: [14, 3, 6, 9, 13] },

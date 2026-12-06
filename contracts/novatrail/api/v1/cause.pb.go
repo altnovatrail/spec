@@ -504,14 +504,16 @@ type GoalEndReason int32
 const (
 	// Not named: never sent.
 	GoalEndReason_GOAL_END_REASON_UNSPECIFIED GoalEndReason = 0
-	// Reached: the area's ability level over every module 80 or more on 20 tasks or more, or no
-	// skill of the area left for the engine — none not mastered with a task of the pool, within
-	// reach now or later —, whichever came first.
+	// Reached: the area's ability level over every module 80 or more on 20 tasks or more.
 	GoalEndReason_GOAL_END_REASON_REACHED GoalEndReason = 1
 	// Its month is over: the goal's `until` came.
 	GoalEndReason_GOAL_END_REASON_MONTH_OVER GoalEndReason = 2
 	// Removed by an adult, `SetGoal` with no area.
 	GoalEndReason_GOAL_END_REASON_REMOVED GoalEndReason = 3
+	// Nothing left to do: no skill of the area left for the engine — none not mastered with a task
+	// of the pool, within reach now or later —, while its level is not reached. No success of the
+	// learner's and no act of an adult: neither reached nor removed by hand.
+	GoalEndReason_GOAL_END_REASON_NOTHING_LEFT GoalEndReason = 4
 )
 
 // Enum value maps for GoalEndReason.
@@ -521,12 +523,14 @@ var (
 		1: "GOAL_END_REASON_REACHED",
 		2: "GOAL_END_REASON_MONTH_OVER",
 		3: "GOAL_END_REASON_REMOVED",
+		4: "GOAL_END_REASON_NOTHING_LEFT",
 	}
 	GoalEndReason_value = map[string]int32{
-		"GOAL_END_REASON_UNSPECIFIED": 0,
-		"GOAL_END_REASON_REACHED":     1,
-		"GOAL_END_REASON_MONTH_OVER":  2,
-		"GOAL_END_REASON_REMOVED":     3,
+		"GOAL_END_REASON_UNSPECIFIED":  0,
+		"GOAL_END_REASON_REACHED":      1,
+		"GOAL_END_REASON_MONTH_OVER":   2,
+		"GOAL_END_REASON_REMOVED":      3,
+		"GOAL_END_REASON_NOTHING_LEFT": 4,
 	}
 )
 
@@ -1205,8 +1209,8 @@ func (x *EngineChoice) GetGoalItem() *GoalItem {
 // and module the engine's choice across the modules takes, in two of its every three choices; the
 // corridor, consolidation, repetition and probes stay as they are. With none, the tutor leads the
 // modules evenly. An adult sets it, `AccountService.SetGoal`, for a month at most, and the learner
-// sees it, a child too. It ends by its result, when its month is over or when removed, and `api`
-// keeps a record of each end, `GoalEnd`.
+// sees it, a child too. It ends by its result, when nothing of its area is left to do, when its
+// month is over or when removed, and `api` keeps a record of each end, `GoalEnd`.
 type Goal struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The goal's area, as one item, `GoalItem.area`: one at most, so that a build that reads a goal
@@ -1369,14 +1373,14 @@ func (*GoalItem_Area) isGoalItem_Item() {}
 
 func (*GoalItem_Skill) isGoalItem_Item() {}
 
-// An end of the goal for the tutor, which `api` alone writes: the goal reached, checked after
-// each answer that gives evidence and whenever `api` reads the goal; its month over, checked by
-// its `until` whenever `api` reads the goal, `SetGoal` before it applies too; or the goal
-// removed by `SetGoal`. A goal
-// replaced by another area has no end, nor have the goals saved before a goal held one area with
-// its month, all of which `api` removed at that change. `api` keeps each end 30 days from its
-// moment, gives it with the profile, `Profile.goal_ends`, puts it into the export, and deletes it
-// with the profile; the bell of `app` tells it, and what the device has shown the device keeps.
+// An end of the goal for the tutor, which `api` alone writes: the goal reached, or nothing of its
+// area left to do, either checked after each answer that gives evidence and whenever `api` reads
+// the goal; its month over, checked by its `until` whenever `api` reads the goal, `SetGoal` before
+// it applies too; or the goal removed by `SetGoal`. A goal replaced by another area has no end, nor
+// have the goals saved before a goal held one area with its month, all of which `api` removed at
+// that change. `api` keeps each end 30 days from its moment, gives it with the profile,
+// `Profile.goal_ends`, puts it into the export, and deletes it with the profile; the bell of `app`
+// tells it, and what the device has shown the device keeps.
 type GoalEnd struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The goal's area, by the code of the closed list of the module format.
@@ -1661,12 +1665,13 @@ const file_novatrail_api_v1_cause_proto_rawDesc = "" +
 	"\x16CLOSE_REASON_ABANDONED\x10\x04\x12\x1a\n" +
 	"\x16CLOSE_REASON_UNCHECKED\x10\x05\x12\x1d\n" +
 	"\x19CLOSE_REASON_NOT_SUITABLE\x10\x06\x12\x15\n" +
-	"\x11CLOSE_REASON_DONE\x10\a*\x8a\x01\n" +
+	"\x11CLOSE_REASON_DONE\x10\a*\xac\x01\n" +
 	"\rGoalEndReason\x12\x1f\n" +
 	"\x1bGOAL_END_REASON_UNSPECIFIED\x10\x00\x12\x1b\n" +
 	"\x17GOAL_END_REASON_REACHED\x10\x01\x12\x1e\n" +
 	"\x1aGOAL_END_REASON_MONTH_OVER\x10\x02\x12\x1b\n" +
-	"\x17GOAL_END_REASON_REMOVED\x10\x03*p\n" +
+	"\x17GOAL_END_REASON_REMOVED\x10\x03\x12 \n" +
+	"\x1cGOAL_END_REASON_NOTHING_LEFT\x10\x04*p\n" +
 	"\n" +
 	"ChoiceKind\x12\x1b\n" +
 	"\x17CHOICE_KIND_UNSPECIFIED\x10\x00\x12\x16\n" +
