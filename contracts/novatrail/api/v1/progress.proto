@@ -85,8 +85,8 @@ service ProgressService {
   rpc GetPortraitLetter(GetPortraitLetterRequest) returns (GetPortraitLetterResponse);
   // Writes the portrait's letter: the letter of the month, once `GetPortraitLetter` says it is
   // due, or "Refresh". One call of AI, the capability `learner_summary`, from the aggregates of the
-  // evidence log over the window of the indicators and the traps, the age category, of the
-  // presentation style only what changes the words, and the reading lists of the profile's
+  // evidence log over the window of the indicators and the traps, the words of the presentation
+  // style for the tone, never the age category itself, and the reading lists of the profile's
   // modules: never the learner's work, the pseudonym, an identifier or the adult's data. A letter
   // written replaces the profile's last one, which `api` alone keeps. Its reader is as at
   // `GetPortraitLetter`: a child's opening of the portrait writes the letter of the month, and a
