@@ -525,7 +525,7 @@
           <sc-if value="{{pvFail}}" hint-placeholder-val="{{ false }}">
             <div class="cm-fail"><p class="cm-err" role="alert">No connection.</p><button class="cm-btn cm-btn-2" onClick="{{retryPreview}}">Try again</button></div>
           </sc-if>
-          <ol class="cm-qs">
+          <sc-if value="{{queueSome}}" hint-placeholder-val="{{ true }}"><ol class="cm-qs">
             <sc-for list="{{queue}}" as="q" hint-placeholder-count="5">
               <li class="cm-qi">
                 <span class="cm-qi-i" aria-hidden="true">{{q.i}}</span>
@@ -533,7 +533,7 @@
                 <span class="cm-qi-w"><span class="cm-qi-n">{{q.n}}</span><span class="cm-qi-why">{{q.why}}</span></span>
               </li>
             </sc-for>
-          </ol>
+          </ol></sc-if>
           <sc-if value="{{queueSome}}" hint-placeholder-val="{{ true }}"><p class="cm-fine">{{turnsNote}}</p></sc-if>
           <sc-if value="{{queueNone}}" hint-placeholder-val="{{ false }}"><p class="cm-empty">No skill leads to the goal now: the tutor leads every subject evenly.</p></sc-if>
         </sc-if>
