@@ -3806,7 +3806,7 @@ const HINT_WORD = { mastered: 'Mastered', 'time-to-review': 'Time to review', 'i
 const HINT_LINE = { mastered: 'The learner solves such tasks with confidence', 'time-to-review': 'Mastered, but not met for a while: the tutor will give a task soon',
   'in-progress': 'The tutor gives tasks on this skill now', 'ready-to-start': 'The skills it builds on are done', locked: 'The skills it builds on come first', 'no-tasks': NO_TASKS.why };
 // A skill's tasks, the demo's: its pool — the module's tasks where the skill is primary and that the profile can be given —, 5 to 9 by the skill's
-// name, and how many of them the learner has had a try at: all of a skill mastered or to review, some of one in progress, none of one not begun.
+// name, and how many of them the learner has solved themself: all of a skill mastered or to review, some of one in progress, none of one not begun.
 const tasksOf = (name, st) => { const n = [...name].reduce((a, c) => a + c.charCodeAt(0), 0), all = 5 + n % 5;
   return { all, done: st === 'mastered' || st === 'time-to-review' ? all : st === 'in-progress' ? 1 + n % (all - 2) : 0 }; };
 // Where a skill's hint hangs beside its cell from 600 px: its own width, the gap to the cell, a cell and the space after it kept clear on either side, and the margin of its frame.

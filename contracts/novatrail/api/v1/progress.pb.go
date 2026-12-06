@@ -470,15 +470,19 @@ type SkillState struct {
 	// `no_tasks` is then true. In the history of the cognitive map it is the same pool in every
 	// week, that of the current version at the request.
 	PoolTasks int32 `protobuf:"varint,13,opt,name=pool_tasks,json=poolTasks,proto3" json:"pool_tasks,omitempty"`
-	// How many tasks of the pool have had an attempt, as `tasks_passed` counts one: whatever the
-	// attempt gave, right, wrong or no verdict, and a task once, however many attempts it has had.
-	// It is from 0 to `pool_tasks`, and equal to it once each task of the pool has had an attempt;
-	// 0 when the pool is empty. How the attempts came out it does not say: `tasks_passed` and the
-	// estimate do. `api` counts it from its attempts, by the count that gives `tasks_passed`. In
+	// How many tasks of the pool the learner has solved. A task is solved once an attempt of it was
+	// closed `CLOSE_REASON_CORRECT` — at the first submission, or after wrong answers and hints —
+	// with no act of grown-up mode on it. No other attempt solves it: not one closed with the
+	// solution shown, left, abandoned, unchecked or ended with its lesson run as not suitable, and
+	// not one still open; so a task opened and left, or answered wrong and no more, is not solved.
+	// A task counts once, however many of its attempts solved it, a template being one task whatever
+	// its instance. It is from 0 to `pool_tasks`; 0 when the pool is empty. `api` counts it from
+	// its closed attempts, on the pool that `tasks_passed` counts and by a rule of its own:
+	// `tasks_passed` reads the first attempt of each task, so neither number gives the other. In
 	// the history of the cognitive map it counts the attempts before the end of the week.
-	AttemptedTasks int32 `protobuf:"varint,14,opt,name=attempted_tasks,json=attemptedTasks,proto3" json:"attempted_tasks,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	SolvedTasks   int32 `protobuf:"varint,14,opt,name=solved_tasks,json=solvedTasks,proto3" json:"solved_tasks,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *SkillState) Reset() {
@@ -602,9 +606,9 @@ func (x *SkillState) GetPoolTasks() int32 {
 	return 0
 }
 
-func (x *SkillState) GetAttemptedTasks() int32 {
+func (x *SkillState) GetSolvedTasks() int32 {
 	if x != nil {
-		return x.AttemptedTasks
+		return x.SolvedTasks
 	}
 	return 0
 }
@@ -881,7 +885,7 @@ type ModuleSkills struct {
 	// of its skill graph, its tiers and the area of each skill.
 	PackageDigest string `protobuf:"bytes,2,opt,name=package_digest,json=packageDigest,proto3" json:"package_digest,omitempty"`
 	// The state of each skill of the graph whose assessability is `verdict`, by its local ID, as
-	// `GetSkillMapResponse.skills` gives it, `pool_tasks` and `attempted_tasks` among its fields. A
+	// `GetSkillMapResponse.skills` gives it, `pool_tasks` and `solved_tasks` among its fields. A
 	// skill of `rubric` or `none` has none.
 	Skills        []*SkillState `protobuf:"bytes,3,rep,name=skills,proto3" json:"skills,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -1478,7 +1482,7 @@ type HistoryWeek struct {
 	// version refuses, reading every piece of evidence through the module's current version, in the
 	// order of `GetCognitiveMapResponse.modules`; the current week is the map of the request. Each
 	// field of a skill's state is as at that moment — the retention, the review date and whether the
-	// review is due among them —, and `tasks_passed` and `attempted_tasks` count the attempts before
+	// review is due among them —, and `tasks_passed` and `solved_tasks` count the attempts before
 	// then on the pool of the current version, whose size, `pool_tasks`, is the request's in every
 	// week.
 	Modules       []*ModuleSkills `protobuf:"bytes,2,rep,name=modules,proto3" json:"modules,omitempty"`
@@ -3183,7 +3187,7 @@ const file_novatrail_api_v1_progress_proto_rawDesc = "" +
 	"\n" +
 	"level_band\x18\x04 \x01(\tR\tlevelBand\x12<\n" +
 	"\flevel_set_at\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
-	"levelSetAt\"\xfd\x04\n" +
+	"levelSetAt\"\xf7\x04\n" +
 	"\n" +
 	"SkillState\x12\x14\n" +
 	"\x05skill\x18\x01 \x01(\tR\x05skill\x12%\n" +
@@ -3202,8 +3206,8 @@ const file_novatrail_api_v1_progress_proto_rawDesc = "" +
 	"\ftasks_passed\x18\v \x01(\bR\vtasksPassed\x12\x19\n" +
 	"\bno_tasks\x18\f \x01(\bR\anoTasks\x12\x1d\n" +
 	"\n" +
-	"pool_tasks\x18\r \x01(\x05R\tpoolTasks\x12'\n" +
-	"\x0fattempted_tasks\x18\x0e \x01(\x05R\x0eattemptedTasksB\v\n" +
+	"pool_tasks\x18\r \x01(\x05R\tpoolTasks\x12!\n" +
+	"\fsolved_tasks\x18\x0e \x01(\x05R\vsolvedTasksB\v\n" +
 	"\t_estimateB\x0e\n" +
 	"\f_uncertaintyB\f\n" +
 	"\n" +
