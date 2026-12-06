@@ -117,7 +117,8 @@ export const STATES = [
   { name: "home-tasks", title: "Home, which tasks to solve: the tutor's choice or a skill of the learner's own", from: "home", shows: "Which tasks to solve?", run: (t) => t.v().mods[0].pickOpen() },
   { name: "home-tasks-own", title: "Home, a skill of the learner's own chosen for a module's tasks", from: "home-tasks", shows: "Tasks on this skill alone", run: (t) => t.v().mods[0].rec[1].pick() },
   { name: "home-adaptive", title: "Home, what the kind Adaptive means, opened from its mark", from: "home", shows: "The module adapts to the learner", run: (t) => t.v().mods[0].kindOpen() },
-  { name: "home-dots", title: "Home, the legend of a module's squares of skills, a skill under the pointer", from: "home", shows: "Each square is one skill, 45 in all", run: (t) => (t.v().mods[0].dotsOpen(), t.v().mods[0].dots[30].at()) },
+  { name: "home-dots", title: "Home, the hint of a skill in progress, from its square on a module's card: its state, what it means and how many of its tasks are done", from: "home", shows: "The tutor gives tasks on this skill now", run: (t) => (t.v().mods[0].dotsOpen(), t.v().mods[0].dots[30].at()) },
+  { name: "home-dots-rubric", title: "Home, the hint of a skill with a rubric: its mark alone, no count of tasks", from: "home", shows: "Topic sentence", run: (t) => (t.v().mods[1].dotsOpen(), t.v().mods[1].dots[2].at()) },
   // The lessons remade and open, by the demo's switch lessonsOpen: each card's choice of Skills or Lessons, and its lesson's tile with the ring.
   { name: "home-lessons-skills", title: "Home once the lessons are remade: Skills shown, the lesson's tile with the ring of the lessons passed", from: "home", shows: "3 of 8 lessons passed", run: (t) => t.c.setState({ lessonsOpen: true }) },
   { name: "home-lessons", title: "Home once the lessons are remade: Lessons shown, a square for each lesson by tier, the next one ringed", from: "home-lessons-skills", shows: "All lessons", run: (t) => t.v().mods[0].showLessons() },
@@ -667,6 +668,20 @@ export const STATES = [
       t.v().hs.goHome();
       t.settle();
       t.v().mods[0].pickOpen();
+    },
+  },
+  {
+    name: "later-home-dots-no-tasks",
+    title: "Later: a child's Home, the hint of the skill with no tasks for the profile: Needs the tutor and why, no count of tasks",
+    slice: "later",
+    from: "later-map-no-tasks",
+    shows: "Its tasks need the tutor, not open for this profile yet",
+    run: (t) => {
+      t.v().hs.goHome();
+      t.settle();
+      const card = t.v().mods[0];
+      card.dotsOpen();
+      card.dots.find((d) => d.name === "Enumeration").at();
     },
   },
   // A child's cognitive map: the same tabs, numbers and letter, which the child reads with no PIN; the goal set and removed by a grown-up and a report of the letter sent by one, each behind the PIN of the profile's menu.

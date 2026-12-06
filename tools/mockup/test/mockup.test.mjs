@@ -206,6 +206,116 @@ test("a skill with no tasks for the profile: grey with why on its map and its ca
   }
 });
 
+test("a skill's hint on a module's card: the one skill, its state's line and its tasks done, a mark alone, a skill with no tasks with why; no legend of the states", async () => {
+  const flat = (el) => el.textContent.replace(/\s+/g, " ").trim();
+  const closed = async (w) => (w.doc.defaultView.close(), new Promise((resolve) => setImmediate(resolve)));
+  const hint = (w) => w.frame.querySelector(".nt-skill-hint");
+  const parts = (w) => [".nt-hint-head b", ".nt-hint-head b + span", ".nt-hint-line", ".nt-hint-count span", ".nt-hint-count b"].map((q) => (hint(w).querySelector(q) ? flat(hint(w).querySelector(q)) : null));
+  const scrim = (w) => [...w.frame.querySelectorAll('button[aria-label="Close"]')].some((b) => (b.getAttribute("style") || "").includes("inset: 0"));
+  for (const device of ["ipad", "phone"]) {
+    const w = await drawState("home-dots", device);
+    const card = () => w.app.find("Main")[0].comp.renderVals().mods[0];
+    assert.deepEqual(parts(w), ["Logic puzzles", "In progress", "The tutor gives tasks on this skill now", "Tasks done", "4 of 8"], device);
+    assert.equal(hint(w).getAttribute("aria-label"), "Logic puzzles, In progress", device);
+    assert.equal(hint(w).querySelector(".nt-cell").getAttribute("data-state"), "in-progress", `${device}: the state's cell beside the title`);
+    assert.match(hint(w).querySelector(".nt-hint-bar i").getAttribute("style"), /inline-size: 50%/, `${device}: the bar as wide as the share done`);
+    assert.deepEqual([...hint(w).querySelectorAll("button")].map((b) => b.getAttribute("aria-label")), device === "phone" ? ["Close"] : [], `${device}: no Skill map and no Got it; the sheet's close on the phone`);
+    assert.equal(w.frame.querySelector(".nt-subject .nt-kind-pop"), null, `${device}: no legend of the states`);
+    assert.ok(!flat(w.frame).includes("Each square is one skill"), device);
+    assert.equal(w.frame.querySelectorAll(".nt-cell[data-here]").length, 1, `${device}: the cell it tells`);
+    assert.equal(scrim(w), true, `${device}: kept, a tap outside closes it`);
+
+    // The pointer on another cell moves it; each state its line; a skill mastered or to review has every task done, one not begun none.
+    const LINE = { mastered: "The learner solves such tasks with confidence", "time-to-review": "Mastered, but not met for a while: the tutor will give a task soon",
+      "in-progress": "The tutor gives tasks on this skill now", "ready-to-start": "The skills it builds on are done", locked: "The skills it builds on come first" };
+    const WORD = { mastered: "Mastered", "time-to-review": "Time to review", "in-progress": "In progress", "ready-to-start": "Ready to start", locked: "Locked" };
+    for (const [i, cell] of card().dots.entries()) {
+      cell.at();
+      w.app.flush();
+      const [name, word, line, , count] = parts(w);
+      assert.deepEqual([name, word, line], [cell.name, WORD[cell.st], LINE[cell.st]], `${device}: cell ${i}`);
+      const [done, all] = count.split(" of ").map(Number);
+      assert.ok(all >= 5 && all <= 9, `${device}: ${name}: a pool of ${all}`);
+      if (cell.st === "mastered" || cell.st === "time-to-review") assert.equal(done, all, `${device}: ${name}`);
+      else if (cell.st === "in-progress") assert.ok(done >= 1 && done < all, `${device}: ${name}: ${count}`);
+      else assert.equal(done, 0, `${device}: ${name}`);
+    }
+
+    // Its own button closes it. Opened with no cell under a pointer, as from the keyboard: the first skill in progress.
+    card().dotsOpen();
+    w.app.flush();
+    assert.equal(hint(w), null, `${device}: closed`);
+    card().dotsOpen();
+    w.app.flush();
+    assert.deepEqual(parts(w).slice(0, 2), ["Days and cycles", "In progress"], `${device}: the first skill in progress`);
+    card().dotsOpen();
+    w.app.flush();
+
+    // The hover of a mouse or a stylus opens it with no scrim on the iPad, follows the pointer and ends when the pointer leaves the cells;
+    // a click keeps it. The phone's sheet opens on no hover; a finger's tap opens it kept, and a tap on another cell moves it.
+    card().dots[0].at({ pointerType: "mouse" });
+    w.app.flush();
+    if (device === "phone") assert.equal(hint(w), null, "the phone: no hover");
+    else {
+      assert.deepEqual([parts(w)[0], scrim(w)], ["Counting on", false], "hover: the hint, and no scrim");
+      card().dots[13].at({ pointerType: "pen" });
+      w.app.flush();
+      assert.equal(parts(w)[0], "Days and cycles", "it follows the pointer");
+      card().dotsLeave();
+      w.app.flush();
+      assert.equal(hint(w), null, "the pointer off the cells closes it");
+      card().dots[13].at({ pointerType: "mouse" });
+      card().dotsOpen();
+      w.app.flush();
+      assert.deepEqual([parts(w)[0], scrim(w)], ["Days and cycles", true], "a click keeps it");
+      card().dotsLeave();
+      w.app.flush();
+      assert.ok(hint(w), "kept, it stays when the pointer leaves");
+      card().dotsOpen();
+      w.app.flush();
+      assert.equal(hint(w), null, "a click on its cell closes it");
+    }
+    card().dots[1].at({ pointerType: "touch" });
+    card().dotsOpen();
+    w.app.flush();
+    assert.deepEqual([parts(w)[0], scrim(w)], ["Even and odd", true], `${device}: a tap opens it kept`);
+    card().dots[2].at({ pointerType: "touch" });
+    card().dotsOpen();
+    w.app.flush();
+    assert.equal(parts(w)[0], "Perimeter", `${device}: a tap on another cell moves it`);
+    card().dots[2].at({ pointerType: "touch" });
+    card().dotsOpen();
+    w.app.flush();
+    assert.equal(hint(w), null, `${device}: a tap on its own cell closes it`);
+    await closed(w);
+
+    // A mark is its word alone; a skill with no tasks for the profile has why, and neither a count of tasks.
+    const rubric = await drawState("home-dots-rubric", device);
+    assert.deepEqual(parts(rubric), ["Topic sentence", "Feedback by criteria", null, null, null], device);
+    assert.equal(rubric.frame.querySelector(".nt-hint-bar"), null, `${device}: no bar`);
+    const essays = rubric.app.find("Main")[0].comp.renderVals().mods[1];
+    assert.equal(new Set(essays.dots.map((d) => d.name)).size, 18, `${device}: each of the 18 skills its own name`);
+    await closed(rubric);
+
+    const child = await drawState("later-home-dots-no-tasks", device);
+    assert.deepEqual(parts(child), ["Enumeration", "Needs the tutor", "Its tasks need the tutor, not open for this profile yet", null, null], device);
+    assert.equal(child.frame.querySelector(".nt-hint-bar"), null, `${device}: no bar`);
+    assert.equal(child.frame.querySelector(".nt-cell[data-here]").getAttribute("data-state"), "no-tasks", `${device}: its cell on the card`);
+    assert.match(child.frame.querySelector(".nt-subject .nt-cells-open").getAttribute("aria-label"), /^All the skills: Mastered: 14, Time to review: 3, In progress: 5, Ready to start: \d+, Locked: \d+, Needs the tutor: 1$/, device);
+    await closed(child);
+
+    // A course's card: the hint of its grade's skills, each named.
+    const course = await drawState("home-course", device);
+    const grade = () => course.app.find("Main")[0].comp.renderVals().mods[0];
+    grade().gradesToggle();
+    grade().dotsOpen();
+    course.app.flush();
+    assert.deepEqual(parts(course).slice(0, 4), [grade().dots.find((d) => d.st === "in-progress").name, "In progress", "The tutor gives tasks on this skill now", "Tasks done"], `${device}: the course's card`);
+    assert.ok(grade().dots.every((d) => d.name), `${device}: every skill of the grade named`);
+    await closed(course);
+  }
+});
+
 test("a mastered skill with no tasks for the profile keeps its state, and is chosen neither by Practise on its card nor on the tile", async () => {
   const flat = (el) => el.textContent.replace(/\s+/g, " ").trim();
   const WHY = "Its tasks need the tutor, not open for this profile yet";
