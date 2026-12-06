@@ -8,7 +8,7 @@ Table 4 of [RUN.md](../RUN.md): what was put off on purpose, its risk, when to r
 
 ## Table 4. Technical debt
 
-Numbers are not reused: next — Д340.
+Numbers are not reused: next — Д341.
 
 | ID | Debt | From | Risk while open | When to return |
 |---|---|---|---|---|
@@ -109,6 +109,7 @@ Numbers are not reused: next — Д340.
 | Д334 | Repositories but `api` call `.github`'s `release.yml` below v0.1.38, which uploads at once; GitHub refused 276 files | E41 ship | A large release fails | Before its next release |
 | Д335 | `api` takes `ReportProblem` of the portrait's letter at a profile with no letter; `attempt.proto` gives it `CAUSE_NOT_FOUND` | T585 | A report of nothing reaches the operator; the contract and `api` part | The next task of `api` on the letter: refuse it, or the contract drops the refusal |
 | Д336 | `app`: a tab left long on the choice of the learner opens its first frame with the profile as the sign-in read it, so a goal's end since waits for the next opening; a reload on a task's screen with no open attempt reads `GetAccount` twice | T588 | A bell behind by one opening; a request too many | The next task of `app` on the shell or the bell |
-| Д337 | `tutor`: the judge of the portrait's letter, `internal/letterjudge`, errs in about one verdict of a hundred — it passed its 48 control letters in two runs of three, 46, 48 and 48, none wrong on a good letter —, and the admission stands on a run that passed | T592 | A letter a child would read as a label passes the eval unflagged | Before the first child: a steadier judge — a stronger model or a vote of runs —, then the admission again |
+| Д337 | `tutor`: the judge of the portrait's letter, `internal/letterjudge`, errs in about one verdict of a hundred on its control letters — it passed them in two runs of three on its earlier prompt, 54 of 54 in three on the present —, and flagged a good letter of the admission's set once; the admission stands on one run of it | T592, T593 | A letter a child would read as a label passes the eval unflagged | Before the first child: a steadier judge — a stronger model or a vote of runs —, then the admission again |
 | Д338 | `engine`: its CLAUDE.md and RUN.md name `spec` `v0.25.0`, its submodule stands at `v0.28.0` | T590 | A session takes the wrong tag for the pinned one | `engine`'s next move to a tag (RULES.md, Across repositories) |
 | Д339 | `app`: `mockup-compare` holds neither `cog-next-loading` nor `cog-next-error` of the mockup | T589 | Next's skeleton and its failure drift from the mockup unseen | The next task of `app` on the cognitive map |
+| Д340 | `tutor`: in six cases of the letter's set, l15–l17 and l25–l27, the total of skills mastered does not rise while a skill is marked mastered within the window: the generator draws the two apart, and a letter may say both | T593 | A letter of the admission contradicts itself, unflagged | The next task of `tutor` on the letter's set |
