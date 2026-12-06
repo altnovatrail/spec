@@ -1,6 +1,6 @@
 # error: enum at #/goal_ends/0/reason
-# A goal ends reached, by its month or removed, and by no other reason.
-format: 10
+# A goal ends reached, with nothing left, by its month or removed, and by no other reason.
+format: 11
 profile_id: "p-2"
 owner: false
 pseudonym: "Orbit"

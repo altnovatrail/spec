@@ -1,12 +1,12 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/spec/export/10/profile.schema.json",
+  "$id": "https://altnovatrail.github.io/spec/export/11/profile.schema.json",
   "title": "Profile",
   "description": "A profile and every record of it, api/profiles/<id>.json.",
   "type": "object",
   "properties": {
     "format": {
-      "const": 10,
+      "const": 11,
       "description": "The version of the part, the integer in export/VERSION."
     },
     "profile_id": {
@@ -310,9 +310,10 @@
           "enum": [
             "reached",
             "month_over",
-            "removed"
+            "removed",
+            "nothing_left"
           ],
-          "description": "Why it ended: reached, the area's ability level 80 or more without few data, or no skill of the area left for the engine within reach; month_over, its until came; removed, by an adult."
+          "description": "Why it ended: reached, the area's ability level 80 or more without few data; nothing_left, no skill of the area left for the engine, none not mastered with a task, within reach now or later; month_over, its until came; removed, by an adult."
         },
         "ended_at": {
           "$ref": "common.schema.json#/$defs/time",

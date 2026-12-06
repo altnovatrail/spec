@@ -1,12 +1,12 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/spec/export/10/device.schema.json",
+  "$id": "https://altnovatrail.github.io/spec/export/11/device.schema.json",
   "title": "Device",
   "description": "What this device holds of a profile, device/<id>.json: its unfinished attempts with their history and its places in lessons.",
   "type": "object",
   "properties": {
     "format": {
-      "const": 10,
+      "const": 11,
       "description": "The version of the part, the integer in export/VERSION."
     },
     "profile_id": {
