@@ -8,7 +8,7 @@ Table 4 of [RUN.md](../RUN.md): what was put off on purpose, its risk, when to r
 
 ## Table 4. Technical debt
 
-Numbers are not reused: next — Д333.
+Numbers are not reused: next — Д335.
 
 | ID | Debt | From | Risk while open | When to return |
 |---|---|---|---|---|
@@ -110,3 +110,5 @@ Numbers are not reused: next — Д333.
 | Д330 | `api`: the emptied `goal_items` and its trigger `goal_items_take_none`, kept for the rollout, and `engine_choices.goal_skill`, filled only by old records | T566 | Dead schema read as live | A release whose rollback floor is above every revision reading `goal_items`: a `contract:` migration drops them |
 | Д331 | `api`: the letter's hardest skill counts by `Task.Primary` retired skills untranslated, the profile's by translated items; `app`'s bell reads `GetAccount` twice at start | T565, T570 | The letter and Skills name different skills | The next task of `api` or `app` on the cognitive map |
 | Д332 | What the briefs of the lessons of grade 1, `draft/lesson-<topic>/`, ask of `spec` beyond the decision on the lesson on the sheet, each named in its brief's «What this lesson needs»: new readings of marks with their vectors — the link, a stroke joining two places (`balance`, `compare-groups`, the hops of `clocks` and `calendar`), the way, an open stroke read as the cells it passes in order (`positions`, `paths`), a loop among parts whose boxes nest or overlap (`count-objects`, `views`, `cubes-and-dice`), and two loops crossing on a "?" (`rows-and-columns`) —; parts outlined by a polygon, not a box, a minor version of the widget protocol (`figure-counting`); in the format's minor version of the first interactive lesson — a fork whose options are right together (`ordering`), a step whose goal is its own, not its scene's, and whose expected state may break the scene's rule (`enumeration`, `number-puzzles`), words for each wrong state a step names (`coins`, `sure-to-get`), whether a step's check `marks` ignores marks on places it does not name (`paths`), and the forms the mapping of a scene's key to a task's option takes — a signed number to "+3", a time `[h, m]` to "H:MM", a part to an option's text, `unreachable` to "never" —; and Сам's tasks whose slot is `anywhere`, which a lesson asks as a choice of the key and the task's trap values — `modules` gives them options, or Сам keeps the written number | T581 | A kind built from a brief whose reading or step the format then refuses, and its panel redrawn | The format's minor version of the first interactive lesson; each lesson's planning in E38 takes its own items |
+| Д333 | `engine` pins `learner-model` v0.1.6: its goldens change on v0.1.23+, while `api` runs it on v0.1.24 | E41 ship | Choices in production untested | The next task of `engine` |
+| Д334 | Repositories but `api` call `.github`'s `release.yml` below v0.1.38, which uploads at once; GitHub refused 276 files | E41 ship | A large release fails | Before its next release |
