@@ -26,11 +26,12 @@ import "novatrail/api/v1/cause.proto";
 // the profile.
 service ProgressService {
   // The state of the skills of a connected module's current version, for the skill map,
-  // as `learner-model` reads it at the time of the request. The graph and its tiers `app`
-  // takes by the digest of the answer, `GetSkillGraph`, so a skill that the current version no
-  // longer names is not on the map. A learning action needs the right `can_learn`, and an action of
-  // an adult `can_view`. Refusals: `CAUSE_NOT_FOUND`, a module not connected, and
-  // `CAUSE_NO_CURRENT_VERSION`.
+  // as `learner-model` reads it at the time of the request, with a skill whose every task the
+  // learner has solved mastered too, by `api`'s own count (`SkillState.mastery_band`). The graph
+  // and its tiers `app` takes by the digest of the answer, `GetSkillGraph`, so a skill that the
+  // current version no longer names is not on the map. A learning action needs the right
+  // `can_learn`, and an action of an adult `can_view`. Refusals: `CAUSE_NOT_FOUND`, a module not
+  // connected, and `CAUSE_NO_CURRENT_VERSION`.
   rpc GetSkillMap(GetSkillMapRequest) returns (GetSkillMapResponse);
   // The cognitive map: the state of the skills of every module connected to the profile, by its
   // current version, as `GetSkillMap` gives a module's, with the skills that were mastered at the
@@ -59,10 +60,11 @@ service ProgressService {
   // current week last and as at the request, from the week the profile was created in; and since
   // when the area of the goal for the tutor has stood in it. `learner-model` replays the evidence
   // log up to the end of each week, reading every piece of evidence through the module's current
-  // version, and `api` keeps the result as a cache, never as a record of its own. It leaves out
-  // what `GetCognitiveMap` leaves out, and every week before the profile was created. A learning
-  // action needs the right `can_learn`, and an action of an adult `can_view`; a time zone that
-  // `api` does not know gets `invalid_argument`.
+  // version, and `api` keeps the result as a cache, never as a record of its own. A skill whose
+  // every task was solved before the end of a week is mastered in that week too, as
+  // `SkillState.mastery_band` says. It leaves out what `GetCognitiveMap` leaves out, and every
+  // week before the profile was created. A learning action needs the right `can_learn`, and an
+  // action of an adult `can_view`; a time zone that `api` does not know gets `invalid_argument`.
   rpc GetMapHistory(GetMapHistoryRequest) returns (GetMapHistoryResponse);
   // The indicators of the portrait, which `api` computes when read from the evidence log and the
   // attempts, storing nothing new: the skills mastered, the attempts right at the first try and
@@ -151,8 +153,10 @@ message GetSkillMapResponse {
   google.protobuf.Timestamp level_set_at = 5;
 }
 
-// The state of a skill of a module, as `learner-model` reads it. No trap is in it:
-// the trap catalog is closed, and the traps that repeat go to the adult's progress alone.
+// The state of a skill of a module, as `learner-model` reads it, and what `api` counts of the
+// skill's tasks from its attempts; by that count a skill is mastered too, whatever the model says
+// (`mastery_band`). No trap is in it: the trap catalog is closed, and the traps that repeat go to
+// the adult's progress alone.
 message SkillState {
   // The skill's local ID.
   string skill = 1;
@@ -170,15 +174,29 @@ message SkillState {
   // the cognitive map the end of the week —, from 0 to 1: absent without practice.
   optional double retention = 6;
   // The ID of the mastery band, the band the skill is mastered at: empty when it is not mastered.
+  // A skill is mastered in one of two ways, and a reader takes either as "mastered". By the
+  // model: `learner-model` has mastered it, and the band is the highest band the skill is taught
+  // at where the model's cautious estimate holds the threshold of mastery. By its tasks: the
+  // learner has solved every task of its pool, `solved_tasks` equal to `pool_tasks` and above 0,
+  // whatever the model's evidence says; `api` marks it, not `learner-model`, in the state at the
+  // request and at each past moment it gives a state of. A skill mastered by its tasks alone,
+  // which the model has not mastered, has here the highest band among its tasks for the learner's
+  // age category, whichever route to AI gives them, and no review: `cautious_probability` and `review_date` absent, `review_due` false. It is
+  // mastered while every task of the pool is solved: a task that a version of the module adds to
+  // the pool empties the field until that task is solved, and the model's loss of mastery after
+  // failures does not. A skill the model has mastered keeps the model's band, its tasks all
+  // solved or not.
   string mastery_band = 7;
-  // Beside a mastered skill: the cautious probability of a correct answer with retention, at the
-  // middle task of the mastery band.
+  // Beside a skill `learner-model` has mastered: the cautious probability of a correct answer
+  // with retention, at the middle task of the mastery band. Absent beside a skill mastered by its
+  // tasks alone.
   optional double cautious_probability = 8;
-  // Beside a mastered skill: the review date, when the cautious probability with retention falls
-  // below the threshold of mastery. Absent when the review is due already.
+  // Beside a skill `learner-model` has mastered: the review date, when the cautious probability
+  // with retention falls below the threshold of mastery. Absent when the review is due already,
+  // and beside a skill mastered by its tasks alone, which has no review.
   google.protobuf.Timestamp review_date = 9;
-  // Beside a mastered skill: the review is due already, since the threshold does not hold even
-  // without forgetting.
+  // Beside a skill `learner-model` has mastered: the review is due already, since the threshold
+  // does not hold even without forgetting. False beside a skill mastered by its tasks alone.
   bool review_due = 10;
   // The skill's tasks are passed: each task of its pool — the tasks of the module's current version
   // where the skill is primary that the deployment can give the profile's age category — has had
@@ -199,7 +217,8 @@ message SkillState {
   // current version where the skill is primary that the deployment can give the profile's age
   // category, a template being one task whatever its instance. 0 when the pool is empty, and
   // `no_tasks` is then true. In the history of the cognitive map it is the same pool in every
-  // week, that of the current version at the request.
+  // week, that of the current version at the request. An empty pool masters no skill by its
+  // tasks.
   int32 pool_tasks = 13;
   // How many tasks of the pool the learner has solved. A task is solved once an attempt of it was
   // closed `CLOSE_REASON_CORRECT` — at the first submission, or after wrong answers and hints —
@@ -210,7 +229,9 @@ message SkillState {
   // its instance. It is from 0 to `pool_tasks`; 0 when the pool is empty. `api` counts it from
   // its closed attempts, on the pool that `tasks_passed` counts and by a rule of its own:
   // `tasks_passed` reads the first attempt of each task, so neither number gives the other. In
-  // the history of the cognitive map it counts the attempts before the end of the week.
+  // the history of the cognitive map it counts the attempts before the end of the week. Once it
+  // equals `pool_tasks`, above 0, the skill is mastered, as `mastery_band` says: so a task with
+  // options, which closes correct after wrong tries too, counts toward it as any task solved.
   int32 solved_tasks = 14;
 }
 
@@ -294,7 +315,9 @@ message GetCognitiveMapResponse {
 // day by the time zone of the request.
 message WindowStart {
   // The full IDs of the skills of the map's modules that were mastered then, by the modules'
-  // current versions, as the history replays them, in the order of their UTF-16 code units.
+  // current versions, as the history replays them, those mastered by their tasks by the attempts
+  // closed before then among them (`SkillState.mastery_band`), in the order of their UTF-16 code
+  // units.
   repeated string mastered_skills = 1;
 }
 
@@ -373,7 +396,8 @@ message ModuleAbility {
   // The tasks at the start of the window, as `task_count` counts them over the attempts begun
   // before it, by which `app` weighs `window_start_level` over the modules it shows.
   int32 window_start_task_count = 9;
-  // The area's skills with a verdict in the module that are mastered now.
+  // The area's skills with a verdict in the module that are mastered now, by the model or by
+  // their tasks, as `SkillState.mastery_band` names them.
   int32 mastered_skills = 10;
   // The area's skills with a verdict in the module, of its current version: "Skills: N of M" adds
   // `mastered_skills` and this over the modules shown.
@@ -450,7 +474,8 @@ message HistoryWeek {
   // field of a skill's state is as at that moment — the retention, the review date and whether the
   // review is due among them —, and `tasks_passed` and `solved_tasks` count the attempts before
   // then on the pool of the current version, whose size, `pool_tasks`, is the request's in every
-  // week.
+  // week; by them a skill whose every task was solved by then is mastered in the week, as
+  // `SkillState.mastery_band` says.
   repeated ModuleSkills modules = 2;
 }
 
@@ -660,11 +685,13 @@ message LetterBook {
 // The indicators over a period: the window, the 28 days before it, or a week of the history.
 message IndicatorCounts {
   // The skills of the cognitive map mastered at the period's end — of the window and of the current
-  // week the request —, by the modules' current versions, as the history replays them. A skill
-  // with a rubric or without assessment is never mastered.
+  // week the request —, by the modules' current versions, as the history replays them, by the
+  // model or by their tasks then (`SkillState.mastery_band`). A skill with a rubric or without
+  // assessment is never mastered.
   int32 mastered = 1;
   // The skills of the cognitive map due for review at the period's end, as `mastered` takes it:
-  // mastered, with the review date come or the review due already.
+  // mastered, with the review date come or the review due already. A skill mastered by its tasks
+  // alone has no review and is never among them.
   int32 due_for_review = 2;
   // The attempts that count for the answers: those of tasks of a module, of any module, begun in
   // the period by the time zone and closed, whose evidence the learner model reads, but not one

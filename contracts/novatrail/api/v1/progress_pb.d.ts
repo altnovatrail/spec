@@ -112,8 +112,10 @@ export declare type GetSkillMapResponse = Message<"novatrail.api.v1.GetSkillMapR
 export declare const GetSkillMapResponseSchema: GenMessage<GetSkillMapResponse>;
 
 /**
- * The state of a skill of a module, as `learner-model` reads it. No trap is in it:
- * the trap catalog is closed, and the traps that repeat go to the adult's progress alone.
+ * The state of a skill of a module, as `learner-model` reads it, and what `api` counts of the
+ * skill's tasks from its attempts; by that count a skill is mastered too, whatever the model says
+ * (`mastery_band`). No trap is in it: the trap catalog is closed, and the traps that repeat go to
+ * the adult's progress alone.
  *
  * @generated from message novatrail.api.v1.SkillState
  */
@@ -165,30 +167,44 @@ export declare type SkillState = Message<"novatrail.api.v1.SkillState"> & {
 
   /**
    * The ID of the mastery band, the band the skill is mastered at: empty when it is not mastered.
+   * A skill is mastered in one of two ways, and a reader takes either as "mastered". By the
+   * model: `learner-model` has mastered it, and the band is the highest band the skill is taught
+   * at where the model's cautious estimate holds the threshold of mastery. By its tasks: the
+   * learner has solved every task of its pool, `solved_tasks` equal to `pool_tasks` and above 0,
+   * whatever the model's evidence says; `api` marks it, not `learner-model`, in the state at the
+   * request and at each past moment it gives a state of. A skill mastered by its tasks alone,
+   * which the model has not mastered, has here the highest band among its tasks for the learner's
+   * age category, whichever route to AI gives them, and no review: `cautious_probability` and `review_date` absent, `review_due` false. It is
+   * mastered while every task of the pool is solved: a task that a version of the module adds to
+   * the pool empties the field until that task is solved, and the model's loss of mastery after
+   * failures does not. A skill the model has mastered keeps the model's band, its tasks all
+   * solved or not.
    *
    * @generated from field: string mastery_band = 7;
    */
   masteryBand: string;
 
   /**
-   * Beside a mastered skill: the cautious probability of a correct answer with retention, at the
-   * middle task of the mastery band.
+   * Beside a skill `learner-model` has mastered: the cautious probability of a correct answer
+   * with retention, at the middle task of the mastery band. Absent beside a skill mastered by its
+   * tasks alone.
    *
    * @generated from field: optional double cautious_probability = 8;
    */
   cautiousProbability?: number | undefined;
 
   /**
-   * Beside a mastered skill: the review date, when the cautious probability with retention falls
-   * below the threshold of mastery. Absent when the review is due already.
+   * Beside a skill `learner-model` has mastered: the review date, when the cautious probability
+   * with retention falls below the threshold of mastery. Absent when the review is due already,
+   * and beside a skill mastered by its tasks alone, which has no review.
    *
    * @generated from field: google.protobuf.Timestamp review_date = 9;
    */
   reviewDate?: Timestamp | undefined;
 
   /**
-   * Beside a mastered skill: the review is due already, since the threshold does not hold even
-   * without forgetting.
+   * Beside a skill `learner-model` has mastered: the review is due already, since the threshold
+   * does not hold even without forgetting. False beside a skill mastered by its tasks alone.
    *
    * @generated from field: bool review_due = 10;
    */
@@ -224,7 +240,8 @@ export declare type SkillState = Message<"novatrail.api.v1.SkillState"> & {
    * current version where the skill is primary that the deployment can give the profile's age
    * category, a template being one task whatever its instance. 0 when the pool is empty, and
    * `no_tasks` is then true. In the history of the cognitive map it is the same pool in every
-   * week, that of the current version at the request.
+   * week, that of the current version at the request. An empty pool masters no skill by its
+   * tasks.
    *
    * @generated from field: int32 pool_tasks = 13;
    */
@@ -240,7 +257,9 @@ export declare type SkillState = Message<"novatrail.api.v1.SkillState"> & {
    * its instance. It is from 0 to `pool_tasks`; 0 when the pool is empty. `api` counts it from
    * its closed attempts, on the pool that `tasks_passed` counts and by a rule of its own:
    * `tasks_passed` reads the first attempt of each task, so neither number gives the other. In
-   * the history of the cognitive map it counts the attempts before the end of the week.
+   * the history of the cognitive map it counts the attempts before the end of the week. Once it
+   * equals `pool_tasks`, above 0, the skill is mastered, as `mastery_band` says: so a task with
+   * options, which closes correct after wrong tries too, counts toward it as any task solved.
    *
    * @generated from field: int32 solved_tasks = 14;
    */
@@ -385,7 +404,9 @@ export declare const GetCognitiveMapResponseSchema: GenMessage<GetCognitiveMapRe
 export declare type WindowStart = Message<"novatrail.api.v1.WindowStart"> & {
   /**
    * The full IDs of the skills of the map's modules that were mastered then, by the modules'
-   * current versions, as the history replays them, in the order of their UTF-16 code units.
+   * current versions, as the history replays them, those mastered by their tasks by the attempts
+   * closed before then among them (`SkillState.mastery_band`), in the order of their UTF-16 code
+   * units.
    *
    * @generated from field: repeated string mastered_skills = 1;
    */
@@ -585,7 +606,8 @@ export declare type ModuleAbility = Message<"novatrail.api.v1.ModuleAbility"> & 
   windowStartTaskCount: number;
 
   /**
-   * The area's skills with a verdict in the module that are mastered now.
+   * The area's skills with a verdict in the module that are mastered now, by the model or by
+   * their tasks, as `SkillState.mastery_band` names them.
    *
    * @generated from field: int32 mastered_skills = 10;
    */
@@ -783,7 +805,8 @@ export declare type HistoryWeek = Message<"novatrail.api.v1.HistoryWeek"> & {
    * field of a skill's state is as at that moment — the retention, the review date and whether the
    * review is due among them —, and `tasks_passed` and `solved_tasks` count the attempts before
    * then on the pool of the current version, whose size, `pool_tasks`, is the request's in every
-   * week.
+   * week; by them a skill whose every task was solved by then is mastered in the week, as
+   * `SkillState.mastery_band` says.
    *
    * @generated from field: repeated novatrail.api.v1.ModuleSkills modules = 2;
    */
@@ -1320,8 +1343,9 @@ export declare const LetterBookSchema: GenMessage<LetterBook>;
 export declare type IndicatorCounts = Message<"novatrail.api.v1.IndicatorCounts"> & {
   /**
    * The skills of the cognitive map mastered at the period's end — of the window and of the current
-   * week the request —, by the modules' current versions, as the history replays them. A skill
-   * with a rubric or without assessment is never mastered.
+   * week the request —, by the modules' current versions, as the history replays them, by the
+   * model or by their tasks then (`SkillState.mastery_band`). A skill with a rubric or without
+   * assessment is never mastered.
    *
    * @generated from field: int32 mastered = 1;
    */
@@ -1329,7 +1353,8 @@ export declare type IndicatorCounts = Message<"novatrail.api.v1.IndicatorCounts"
 
   /**
    * The skills of the cognitive map due for review at the period's end, as `mastered` takes it:
-   * mastered, with the review date come or the review due already.
+   * mastered, with the review date come or the review due already. A skill mastered by its tasks
+   * alone has no review and is never among them.
    *
    * @generated from field: int32 due_for_review = 2;
    */
@@ -1945,11 +1970,12 @@ export declare const CriterionMarkSchema: GenEnum<CriterionMark>;
 export declare const ProgressService: GenService<{
   /**
    * The state of the skills of a connected module's current version, for the skill map,
-   * as `learner-model` reads it at the time of the request. The graph and its tiers `app`
-   * takes by the digest of the answer, `GetSkillGraph`, so a skill that the current version no
-   * longer names is not on the map. A learning action needs the right `can_learn`, and an action of
-   * an adult `can_view`. Refusals: `CAUSE_NOT_FOUND`, a module not connected, and
-   * `CAUSE_NO_CURRENT_VERSION`.
+   * as `learner-model` reads it at the time of the request, with a skill whose every task the
+   * learner has solved mastered too, by `api`'s own count (`SkillState.mastery_band`). The graph
+   * and its tiers `app` takes by the digest of the answer, `GetSkillGraph`, so a skill that the
+   * current version no longer names is not on the map. A learning action needs the right
+   * `can_learn`, and an action of an adult `can_view`. Refusals: `CAUSE_NOT_FOUND`, a module not
+   * connected, and `CAUSE_NO_CURRENT_VERSION`.
    *
    * @generated from rpc novatrail.api.v1.ProgressService.GetSkillMap
    */
@@ -2002,10 +2028,11 @@ export declare const ProgressService: GenService<{
    * current week last and as at the request, from the week the profile was created in; and since
    * when the area of the goal for the tutor has stood in it. `learner-model` replays the evidence
    * log up to the end of each week, reading every piece of evidence through the module's current
-   * version, and `api` keeps the result as a cache, never as a record of its own. It leaves out
-   * what `GetCognitiveMap` leaves out, and every week before the profile was created. A learning
-   * action needs the right `can_learn`, and an action of an adult `can_view`; a time zone that
-   * `api` does not know gets `invalid_argument`.
+   * version, and `api` keeps the result as a cache, never as a record of its own. A skill whose
+   * every task was solved before the end of a week is mastered in that week too, as
+   * `SkillState.mastery_band` says. It leaves out what `GetCognitiveMap` leaves out, and every
+   * week before the profile was created. A learning action needs the right `can_learn`, and an
+   * action of an adult `can_view`; a time zone that `api` does not know gets `invalid_argument`.
    *
    * @generated from rpc novatrail.api.v1.ProgressService.GetMapHistory
    */

@@ -128,11 +128,12 @@ var (
 // ProgressServiceClient is a client for the novatrail.api.v1.ProgressService service.
 type ProgressServiceClient interface {
 	// The state of the skills of a connected module's current version, for the skill map,
-	// as `learner-model` reads it at the time of the request. The graph and its tiers `app`
-	// takes by the digest of the answer, `GetSkillGraph`, so a skill that the current version no
-	// longer names is not on the map. A learning action needs the right `can_learn`, and an action of
-	// an adult `can_view`. Refusals: `CAUSE_NOT_FOUND`, a module not connected, and
-	// `CAUSE_NO_CURRENT_VERSION`.
+	// as `learner-model` reads it at the time of the request, with a skill whose every task the
+	// learner has solved mastered too, by `api`'s own count (`SkillState.mastery_band`). The graph
+	// and its tiers `app` takes by the digest of the answer, `GetSkillGraph`, so a skill that the
+	// current version no longer names is not on the map. A learning action needs the right
+	// `can_learn`, and an action of an adult `can_view`. Refusals: `CAUSE_NOT_FOUND`, a module not
+	// connected, and `CAUSE_NO_CURRENT_VERSION`.
 	GetSkillMap(context.Context, *v1.GetSkillMapRequest) (*v1.GetSkillMapResponse, error)
 	// The cognitive map: the state of the skills of every module connected to the profile, by its
 	// current version, as `GetSkillMap` gives a module's, with the skills that were mastered at the
@@ -161,10 +162,11 @@ type ProgressServiceClient interface {
 	// current week last and as at the request, from the week the profile was created in; and since
 	// when the area of the goal for the tutor has stood in it. `learner-model` replays the evidence
 	// log up to the end of each week, reading every piece of evidence through the module's current
-	// version, and `api` keeps the result as a cache, never as a record of its own. It leaves out
-	// what `GetCognitiveMap` leaves out, and every week before the profile was created. A learning
-	// action needs the right `can_learn`, and an action of an adult `can_view`; a time zone that
-	// `api` does not know gets `invalid_argument`.
+	// version, and `api` keeps the result as a cache, never as a record of its own. A skill whose
+	// every task was solved before the end of a week is mastered in that week too, as
+	// `SkillState.mastery_band` says. It leaves out what `GetCognitiveMap` leaves out, and every
+	// week before the profile was created. A learning action needs the right `can_learn`, and an
+	// action of an adult `can_view`; a time zone that `api` does not know gets `invalid_argument`.
 	GetMapHistory(context.Context, *v1.GetMapHistoryRequest) (*v1.GetMapHistoryResponse, error)
 	// The indicators of the portrait, which `api` computes when read from the evidence log and the
 	// attempts, storing nothing new: the skills mastered, the attempts right at the first try and
@@ -229,11 +231,12 @@ func NewProgressServiceClient(client *connect.Client) ProgressServiceClient {
 // ProgressServiceHandler is an implementation of the novatrail.api.v1.ProgressService service.
 type ProgressServiceHandler interface {
 	// The state of the skills of a connected module's current version, for the skill map,
-	// as `learner-model` reads it at the time of the request. The graph and its tiers `app`
-	// takes by the digest of the answer, `GetSkillGraph`, so a skill that the current version no
-	// longer names is not on the map. A learning action needs the right `can_learn`, and an action of
-	// an adult `can_view`. Refusals: `CAUSE_NOT_FOUND`, a module not connected, and
-	// `CAUSE_NO_CURRENT_VERSION`.
+	// as `learner-model` reads it at the time of the request, with a skill whose every task the
+	// learner has solved mastered too, by `api`'s own count (`SkillState.mastery_band`). The graph
+	// and its tiers `app` takes by the digest of the answer, `GetSkillGraph`, so a skill that the
+	// current version no longer names is not on the map. A learning action needs the right
+	// `can_learn`, and an action of an adult `can_view`. Refusals: `CAUSE_NOT_FOUND`, a module not
+	// connected, and `CAUSE_NO_CURRENT_VERSION`.
 	GetSkillMap(context.Context, *v1.GetSkillMapRequest) (*v1.GetSkillMapResponse, error)
 	// The cognitive map: the state of the skills of every module connected to the profile, by its
 	// current version, as `GetSkillMap` gives a module's, with the skills that were mastered at the
@@ -262,10 +265,11 @@ type ProgressServiceHandler interface {
 	// current week last and as at the request, from the week the profile was created in; and since
 	// when the area of the goal for the tutor has stood in it. `learner-model` replays the evidence
 	// log up to the end of each week, reading every piece of evidence through the module's current
-	// version, and `api` keeps the result as a cache, never as a record of its own. It leaves out
-	// what `GetCognitiveMap` leaves out, and every week before the profile was created. A learning
-	// action needs the right `can_learn`, and an action of an adult `can_view`; a time zone that
-	// `api` does not know gets `invalid_argument`.
+	// version, and `api` keeps the result as a cache, never as a record of its own. A skill whose
+	// every task was solved before the end of a week is mastered in that week too, as
+	// `SkillState.mastery_band` says. It leaves out what `GetCognitiveMap` leaves out, and every
+	// week before the profile was created. A learning action needs the right `can_learn`, and an
+	// action of an adult `can_view`; a time zone that `api` does not know gets `invalid_argument`.
 	GetMapHistory(context.Context, *v1.GetMapHistoryRequest) (*v1.GetMapHistoryResponse, error)
 	// The indicators of the portrait, which `api` computes when read from the evidence log and the
 	// attempts, storing nothing new: the skills mastered, the attempts right at the first try and
