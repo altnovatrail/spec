@@ -70,17 +70,4 @@ The last done epic is E43, [docs/plan/E43.md](docs/plan/E43.md).
 | [x] | T602 | `spec`: примеры задач в карточке навыка — решение, контракт `GetSkillExamples`, правило формата, карточки архитектуры, макет | я + Claude | да | — |
 | [x] | T603 | `api`: `GetSkillExamples` — до трёх примеров на навык, с картинкой первыми | Claude | — | T602 |
 | [x] | T604 | `skill-map`: лист примеров в карточке навыка — событие `skillopen`, свойство `examples`, скелетон, стрелки | Claude | — | T602 |
-| [ ] | T605 | `app`: примеры навыка на карте — чтение `GetSkillExamples`, картинки по `skillopen` | Claude | — | T603, T604 |
-
-#### T605. `app`: примеры навыка на карте
-
-- **Цель:** на карте навыков `app` даёт элементу примеры открытого навыка: читает `GetSkillExamples` вместе с картой, по `skillopen` грузит картинки и отдаёт `examples`.
-- **Сделать:**
-  - `src/packages/views.ts`: `skillExamples(digest)` по образцу `examples()` — открытые виды по версии формата;
-  - `src/skills/map.ts`, `SkillMapScreen.tsx`: чтение вместе с картой; сбой — карта без примеров;
-  - `src/skills/SkillMap.tsx`: `onskillopen` — его `detail.skill` полный ID (`модуль/навык`), а ключи `GetSkillExamplesResponse.skills` — локальные ID: префикс модуля снимается, тест на это; `examples` с `loading`, картинки до трёх примеров через `files.media(digest)`, object URL, `ready`; URL прошлого навыка отзываются; картинка, что не пришла, — её `alt`, как в `Picture.tsx`; `src/skills/jsx.ts` — типы;
-  - пакет `@altnovatrail/skill-map` — из клона эпика, через `xrepo`, до выпуска;
-  - тесты `SkillMapScreen.browser.test.tsx`: фейковый `api` с примерами — по `skillopen` элемент получает `loading`, затем `ready` с адресами; сбой примеров не ломает карту;
-  - `mockup-compare` по `map-skill`, `map-skill-locked`, `map-skill-examples-loading`, если сравнение дотягивается до карточки.
-- **Как проверить:** `node_modules/.bin/vitest run --project '*(chromium)'` по экрану карты; `just -f spec/justfile docs-check-repo`; `/code-review high`; на закрытии эпика — стенд `xrepo serve --ai`: у «Find it by its signs» три примера с картинками, у закрытого «More, fewer, the same» — его примеры.
-- **Разделы:** `spec`: `docs/architecture.md` — карточка `app`; R190; `contracts/README.md` — «Open views by digest», «Files of a device part».
+| [x] | T605 | `app`: примеры навыка на карте — чтение `GetSkillExamples`, картинки по `skillopen` | Claude | — | T603, T604 |
