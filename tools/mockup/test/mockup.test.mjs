@@ -779,7 +779,7 @@ test("the goal for the tutor: one area, set from its window in place of the one 
     assert.match(flat(w.frame.querySelector(".cm-goal")), /Logic and reasoning 75 of 100 · until 3 January Remove the goal/);
     assert.deepEqual(abRows(w.frame).map((r) => r.tag), ["strength", "★ the tutor’s goal", "room to grow", "new ability"], "one goal: the star moves");
     const bell = () => (main.renderVals().hs.toggleBell(), w.app.flush(), flat(w.frame.querySelector(".nt-pop[aria-label=Notifications]")));
-    assert.doesNotMatch(bell(), /Goal “/, "a goal replaced has no end: nothing of a goal in the bell");
+    assert.doesNotMatch(bell(), /Goals/, "a goal replaced has no end: nothing of a goal in the bell");
     main.renderVals().hs.toggleBell();
     w.app.flush();
     assert.equal(w.frame.querySelector(".nt-bell-dot"), null);
@@ -788,7 +788,7 @@ test("the goal for the tutor: one area, set from its window in place of the one 
     assert.match(flat(w.frame.querySelector(".cm-goal")), /^Goal for the tutor No goal/);
     assert.ok(w.frame.querySelector(".nt-bell-dot"), "the goal removed by hand comes to the bell, unseen");
     const lines = bell();
-    assert.match(lines, /Goal “Logic and reasoning” removed 3 December Open the cognitive map/);
+    assert.match(lines, /Goals Logic and reasoning Removed · 3 December$/);
     assert.doesNotMatch(lines, /Strategy/);
     assert.equal(w.frame.querySelector(".nt-bell-dot"), null, "seen once the bell opens");
     w.doc.defaultView.close();
@@ -925,15 +925,55 @@ test("Next as app has it: its preview read and failed; Start where the engine ch
   }
 });
 
-test("a goal's end in the bell: the legal text first, then each end newest first — reached, nothing left, removed, a month passed —, its day and the way to the map; a red dot while one is unseen", async () => {
+test("the bell: Documents, then Goals, a line for each goal by its latest end, newest first, the way to the map; the earlier ends behind N more; a red dot while one is unseen", async () => {
   const flat = (el) => el.textContent.replace(/\s+/g, " ").trim();
   for (const device of ["ipad", "phone"]) {
     const bell = await drawState("cog-bell", device);
-    const items = [...bell.frame.querySelectorAll(".nt-bell-item")].map(flat);
-    assert.deepEqual(items, ["Privacy Policy: version 3 Applies from 27 November 2026. Until then, version 2 is in force. Read version 3",
-      "Goal “Numbers and counting” reached 30 November Open the cognitive map", "Goal “Creativity” removed: nothing is left to do in it 29 November Open the cognitive map",
-      "Goal “Logic and reasoning” removed 27 November Open the cognitive map", "Goal “Space and shapes” removed: a month passed 24 November Open the cognitive map"]);
+    const pop = bell.frame.querySelector(".nt-bell[role=dialog]");
+    assert.match(pop.getAttribute("style"), device === "ipad" ? /width: 21\.75rem/ : /left: 0; right: 0; bottom: 0/, "21.75rem wide from 600 px, a sheet on the phone");
+    assert.equal(flat(pop.querySelector(".nt-bell-head > h2")), "Notifications");
+    assert.equal(pop.querySelector(".nt-bell-head > button.nt-bell-clear").getAttribute("aria-label"), "Remove all notifications");
+    const list = pop.querySelector(".nt-bell-list");
+    assert.deepEqual(["tabindex", "role", "aria-label"].map((a) => list.getAttribute(a)), ["0", "region", "List of notifications"], "the list scrolls inside the pop-over");
+    assert.deepEqual([...list.children].map((el) => el.className + ": " + flat(el)), [
+      "nt-bell-caption: Documents",
+      "nt-bell-item: Privacy Policy: version 3 Applies from 27 November 2026. Until then, version 2 is in force. Read version 3",
+      "nt-bell-caption: Goals",
+      "nt-bell-goal: Numbers and counting Reached · 30 November 3 more",
+      "nt-bell-goal: Creativity Removed: nothing is left to do · 29 November",
+      "nt-bell-goal: Logic and reasoning Removed · 27 November",
+      "nt-bell-goal: Space and shapes Removed: a month passed · 24 November"]);
+    assert.equal(list.querySelector(".nt-bell-item > .nt-bell-tile").dataset.kind, "doc");
+    assert.equal(list.querySelector(".nt-bell-item > button.nt-bell-remove").getAttribute("aria-label"), "Remove the notification: Privacy Policy: version 3");
+    const goals = [...list.querySelectorAll(".nt-bell-goal")];
+    assert.deepEqual(goals.map((g) => g.querySelector("button.nt-bell-open .nt-bell-tile").dataset.kind), ["reached", "ended", "ended", "ended"], "a tick on green once reached, else the target on grey");
+    assert.deepEqual(goals.map((g) => g.querySelector(".nt-bell-text > span").dataset.kind), ["reached", "ended", "ended", "ended"]);
+    assert.deepEqual(goals.map((g) => g.querySelector("button.nt-bell-remove").getAttribute("aria-label")), ["Numbers and counting", "Creativity", "Logic and reasoning", "Space and shapes"].map((a) => `Remove the notifications of the goal “${a}”`));
+    assert.equal(pop.querySelector(".nt-bell-read, .nt-bell-open").textContent.includes("Open the cognitive map"), false, "no button Open the cognitive map: the line itself leads there");
+    for (const b of pop.querySelectorAll("button.nt-bell-remove, button.nt-bell-clear")) assert.ok(b.classList.contains("nt-icon-only") && b.querySelector("svg[aria-hidden=true]") && !flat(b), "an icon alone, named by its caption");
+    // The earlier ends: folded, one button for the goal that has them, each a short line once unfolded.
+    assert.deepEqual(goals.map((g) => !!g.querySelector("button.nt-bell-more")), [true, false, false, false]);
+    const more = () => bell.frame.querySelector("button.nt-bell-more");
+    assert.equal(more().getAttribute("aria-expanded"), "false");
+    assert.equal(bell.frame.querySelector(".nt-bell-earlier"), null);
+    click(bell, more());
+    bell.app.flush();
+    assert.equal(more().getAttribute("aria-expanded"), "true", "the chevron turns by it");
+    assert.deepEqual([...bell.frame.querySelectorAll(".nt-bell-earlier > li")].map((li) => [...li.children].map(flat)),
+      [["Removed", "27 November, 18:42"], ["Removed", "27 November, 18:40"], ["Removed", "27 November, 18:31"]], "the state at the left, the day and time at the right");
+    click(bell, more());
+    bell.app.flush();
+    assert.equal(bell.frame.querySelector(".nt-bell-earlier"), null, "and folded again");
     bell.doc.defaultView.close();
+
+    const unfolded = await drawState("cog-bell-more", device);
+    assert.equal(unfolded.frame.querySelectorAll(".nt-bell-earlier > li").length, 3);
+    unfolded.app.find("Main")[0].comp.renderVals().hs.toggleBell();
+    unfolded.app.find("Main")[0].comp.renderVals().hs.toggleBell();
+    unfolded.app.flush();
+    assert.equal(unfolded.frame.querySelector(".nt-bell-earlier"), null, "the bell opened again has them folded");
+    unfolded.doc.defaultView.close();
+
     const home = await drawState("home", device);
     const main = home.app.find("Main")[0].comp;
     main.setState({ cogEnds: 1, bellSeen: ["privacy-3"] });
@@ -943,10 +983,94 @@ test("a goal's end in the bell: the legal text first, then each end newest first
     main.renderVals().hs.toggleBell();
     home.app.flush();
     assert.equal(home.frame.querySelector(".nt-bell-dot"), null, "seen once the bell opens");
-    main.renderVals().hs.bellNews[1].read();
+    assert.equal(home.frame.querySelector("button.nt-bell-more"), null, "one end: nothing to unfold");
+    click(home, home.frame.querySelector("button.nt-bell-open"));
     home.app.settle();
-    assert.equal(main.state.screen, "cog", "its button opens the map");
+    assert.equal(main.state.screen, "cog", "the line opens the map");
+    assert.equal(home.frame.querySelector(".nt-bell"), null);
     home.doc.defaultView.close();
+
+    const none = await drawState("home-bell-none", device);
+    assert.equal(flat(none.frame.querySelector(".nt-bell")), "Notifications Nothing new yet Notifications will appear here");
+    assert.equal(none.frame.querySelector(".nt-bell-clear, .nt-bell-list, .nt-bell-undo"), null, "nothing to remove: no trash, no list");
+    none.doc.defaultView.close();
+    const keep = await drawState("home-bell-keep", device);
+    assert.deepEqual([...keep.frame.querySelectorAll(".nt-bell-list > *")].map((el) => el.className), ["nt-bell-caption", "nt-bell-item"], "no goal's end: no section Goals");
+    assert.match(flat(keep.frame.querySelector(".nt-bell-item")), /is in force\. A profile keeps its works on the server: if you don’t agree, turn that off in Settings before that day\. Read version 3$/);
+    keep.doc.defaultView.close();
+  }
+});
+
+test("the bell: a line removed by its ×, a goal's with its earlier ends, and all by the trash; the bar for 7 s, its Undo, and the bell closed end it; what was removed stays removed, a new end shows", async () => {
+  const flat = (el) => el.textContent.replace(/\s+/g, " ").trim();
+  for (const device of ["ipad", "phone"]) {
+    const w = await drawState("cog-bell", device);
+    const main = w.app.find("Main")[0].comp;
+    const areas = () => [...w.frame.querySelectorAll(".nt-bell-goal .nt-bell-text > b")].map(flat);
+    const bar = () => w.frame.querySelector(".nt-bell-undo");
+    const tap = (sel, n = 0) => (click(w, w.frame.querySelectorAll(sel)[n]), w.app.flush());
+    assert.equal(bar(), null);
+    // One end: the notification; several: the notifications.
+    tap(".nt-bell-goal button.nt-bell-remove", 1);
+    assert.deepEqual(areas(), ["Numbers and counting", "Logic and reasoning", "Space and shapes"]);
+    assert.equal(flat(bar().querySelector("[role=status]")), "Notification removed");
+    assert.equal(flat(bar().querySelector("button")), "Undo");
+    assert.deepEqual(main.state.bellGone, ["end-creativity"]);
+    tap(".nt-bell-undo > button");
+    assert.deepEqual(areas(), ["Numbers and counting", "Creativity", "Logic and reasoning", "Space and shapes"], "Undo puts it back in its place");
+    assert.equal(bar(), null);
+    assert.equal(w.app.clock.pending.size, 0, "and stops the bar's timer");
+    tap(".nt-bell-goal button.nt-bell-remove");
+    assert.deepEqual(areas(), ["Creativity", "Logic and reasoning", "Space and shapes"]);
+    assert.deepEqual(main.state.bellGone, ["end-numbers", "end-numbers-3", "end-numbers-2", "end-numbers-1"], "the latest end and the earlier ones");
+    assert.equal(flat(bar().querySelector("[role=status]")), "Notifications removed");
+    // The bar lasts 7 s from the last removal, and Undo gives back that removal alone.
+    const [timer] = [...w.app.clock.pending.values()];
+    assert.equal(timer.at - w.app.clock.now, 7000);
+    tap(".nt-bell-item > button.nt-bell-remove");
+    assert.equal(w.frame.querySelector(".nt-bell-item > .nt-bell-tile[data-kind=doc]"), null, "the legal text's line is removed as any other");
+    assert.deepEqual([...w.frame.querySelectorAll(".nt-bell-caption")].map(flat), ["Goals"], "a section with nothing in it is not drawn");
+    assert.equal(w.app.clock.pending.size, 1, "one bar, one timer");
+    assert.equal(flat(bar().querySelector("[role=status]")), "Notification removed");
+    w.app.settle();
+    assert.equal(bar(), null, "the bar goes after 7 s");
+    assert.deepEqual(areas(), ["Creativity", "Logic and reasoning", "Space and shapes"], "what was removed stays removed");
+    // All at once, and back.
+    tap("button.nt-bell-clear");
+    assert.equal(flat(w.frame.querySelector(".nt-bell")), "Notifications Nothing new yet Notifications will appear here Notifications removed Undo");
+    assert.equal(w.frame.querySelector(".nt-bell-clear, .nt-bell-list"), null);
+    tap(".nt-bell-undo > button");
+    assert.deepEqual(areas(), ["Creativity", "Logic and reasoning", "Space and shapes"], "Undo gives back the last removal, not those before it");
+    assert.equal(w.frame.querySelector(".nt-bell-item > .nt-bell-tile[data-kind=doc]"), null);
+    // The bell closed ends the bar; opened again, the removed lines are not there, and nothing is new.
+    tap("button.nt-bell-clear");
+    assert.ok(bar());
+    main.renderVals().hs.toggleBell();
+    w.app.flush();
+    assert.equal(w.frame.querySelector(".nt-bell"), null);
+    assert.equal(w.frame.querySelector(".nt-bell-dot"), null);
+    main.renderVals().hs.toggleBell();
+    w.app.flush();
+    assert.equal(flat(w.frame.querySelector(".nt-bell")), "Notifications Nothing new yet Notifications will appear here", "no bar, no way back");
+    w.app.settle();
+    // A goal that ends after its line was removed has a line again, of the new end alone.
+    main.cogEnded("Numbers and counting");
+    w.app.flush();
+    assert.ok(w.frame.querySelector(".nt-bell-dot"), "unseen");
+    assert.deepEqual([...w.frame.querySelectorAll(".nt-bell-list > *")].map(flat), ["Goals", "Numbers and counting Removed · 3 December"]);
+    w.doc.defaultView.close();
+
+    const removed = await drawState("cog-bell-removed", device);
+    assert.deepEqual([...removed.frame.querySelectorAll(".nt-bell-goal .nt-bell-text > b")].map(flat), ["Numbers and counting", "Logic and reasoning", "Space and shapes"]);
+    assert.equal(flat(removed.frame.querySelector(".nt-bell-undo")), "Notification removed Undo");
+    assert.equal(removed.app.clock.pending.size, 0, "the state keeps its bar: no timer takes it");
+    click(removed, removed.frame.querySelector(".nt-bell-undo > button"));
+    removed.app.flush();
+    assert.equal(removed.frame.querySelectorAll(".nt-bell-goal").length, 4);
+    removed.doc.defaultView.close();
+    const cleared = await drawState("cog-bell-cleared", device);
+    assert.equal(flat(cleared.frame.querySelector(".nt-bell")), "Notifications Nothing new yet Notifications will appear here Notifications removed Undo");
+    cleared.doc.defaultView.close();
   }
 });
 

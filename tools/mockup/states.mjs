@@ -21,6 +21,8 @@ export function helpers(c, app) {
     settle: () => app && app.settle(),
     // The timer due first, alone: a wait of the mockup a step at a time, as a state that does not settle shows it.
     tick: () => app && (app.clock.next(), app.flush()),
+    // The timers pending, forgotten: what a timer of the mockup would take away — the bar of a removal in the bell — stays as the step left it.
+    forget: () => app && app.clock.pending.clear(),
     // The values of a component drawn inside an import, as v() gives Main.dc.html's.
     vals: (name) => app.vals(name),
     // The component itself, for a state that no tap of the mockup makes: a profile's data as api would give them.
@@ -105,7 +107,7 @@ export const STATES = [
   { name: "settings-device", title: "Settings: this device — its voice, what each profile keeps on it, and erasing it", from: "settings", shows: "Erase this", run: (t) => t.v().st.sideGroups[0].rows[0].open() },
   { name: "settings-key", title: "Settings: own AI key — the provider, the key, keeping it here, Connect, and what happens to it", from: "settings", shows: "About the key", run: (t) => t.v().st.sideGroups[0].rows[2].open() },
   { name: "settings-key-on", title: "Settings: own AI key connected — the provider and its last four, keeping it here, Replace and Remove", from: "settings-key", shows: "Replace the key", run: (t) => t.c.setState({ stKeyText: "sk-ant-api03", stKeyKeep: true, stKeyOn: true }) },
-  { name: "home-bell", title: "Home, the notifications: the next version of the privacy policy, its day and the way to it", from: "home", shows: "Privacy Policy: version 3", run: (t) => t.v().hs.toggleBell() },
+  { name: "home-bell", title: "Home, the notifications: under Documents the next version of the privacy policy, its day, the way to it and its ×; the trash of the heading", from: "home", shows: "Privacy Policy: version 3", run: (t) => t.v().hs.toggleBell() },
   { name: "home-bell-keep", title: "Home, the notifications while a profile keeps its works on the server: that it can be turned off before the day", from: "home", shows: "turn that off in Settings", run: (t) => (t.c.setState({ stSaved: { [t.c.profilesNow()[0].id]: { keep: true } } }), t.v().hs.toggleBell()) },
   { name: "home-bell-none", title: "Home, the notifications with nothing new", from: "home", shows: "Nothing new yet", run: (t) => (t.c.setState({ bellNone: true }), t.v().hs.toggleBell()) },
   { name: "home-quota", title: "Home, tutor time by its ring at the top right: a fifth used, green", from: "home", shows: "Plenty left today", run: (t) => (t.c.setState({ quotaPct: 20, quotaOut: false }), t.v().hs.toggleQuota()) },
@@ -252,10 +254,14 @@ export const STATES = [
     },
   },
   { name: "cog-next-none", desktop: true, title: "The cognitive map with no goal, Next: no list, Start and its note", from: "cog-goal-none", shows: "Start chooses across all modules.", run: (t) => t.vals("CognitiveMap").toggleNext() },
-  // The bell: a goal's ends, by the board's list — reached, nothing left, removed, its month over —, each with its day and the way to the map.
-  { name: "cog-bell", desktop: true, title: "The cognitive map, the bell: the legal text's line, then the goals' ends, newest first, each with its day and Open the cognitive map", from: "cog", shows: "Goal “Creativity” removed: nothing is left to do in it", run: (t) => (t.c.setState({ cogEnds: 4 }), t.v().hs.toggleBell()) },
-  { name: "home-bell-goal", title: "Home with a goal's end not yet seen: the bell's red dot, then its line", from: "home", shows: "Goal “Numbers and counting” reached", run: (t) => (t.c.setState({ cogEnds: 1, bellSeen: ["privacy-3"] }), t.v().hs.toggleBell()) },
-  { name: "cog-bell-open", title: "Open the cognitive map from a goal's end in the bell", from: "home-bell-goal", shows: "58 of 100 · until 3 January", run: (t) => t.v().hs.bellNews[1].read() },
+  // The bell: a line for each goal of the board's ends, by its latest — reached, nothing left, removed, its month over —, the earlier ones folded;
+  // a line removed, all removed, and the bar that gives them back.
+  { name: "cog-bell", desktop: true, title: "The cognitive map, the bell: Documents, then Goals, a line for each goal with how it last ended and the day, newest first, the earlier ends behind 3 more", from: "cog", shows: "Removed: nothing is left to do · 29 November", run: (t) => (t.c.setState({ cogEnds: 7 }), t.v().hs.toggleBell()) },
+  { name: "cog-bell-more", desktop: true, title: "The bell, 3 more of a goal unfolded: its earlier ends, each with its day and time", from: "cog-bell", shows: "27 November, 18:31", run: (t) => t.v().hs.bellGoals[0].toggleMore() },
+  { name: "cog-bell-removed", desktop: true, title: "The bell, a goal's line removed by its ×: the bar Notification removed, with Undo", from: "cog-bell", shows: "Notification removed", run: (t) => (t.v().hs.bellGoals[1].remove(), t.forget()) },
+  { name: "cog-bell-cleared", desktop: true, title: "The bell, all removed by the trash of the heading: Nothing new yet, and the bar Notifications removed, with Undo", from: "cog-bell", shows: "Notifications removed", run: (t) => (t.v().hs.bellClear(), t.forget()) },
+  { name: "home-bell-goal", title: "Home with a goal's end not yet seen: the bell's red dot, then its line", from: "home", shows: "Reached · 30 November", run: (t) => (t.c.setState({ cogEnds: 1, bellSeen: ["privacy-3"] }), t.v().hs.toggleBell()) },
+  { name: "cog-bell-open", title: "The cognitive map opened by a goal's line of the bell", from: "home-bell-goal", shows: "58 of 100 · until 3 January", run: (t) => t.v().hs.bellGoals[0].open() },
   {
     name: "cog-progress", desktop: true,
     title: "The cognitive map, Progress: the week bar, the chart of the skills mastered by week and the map of this week, a row per area",
