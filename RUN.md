@@ -68,21 +68,9 @@ The last done epic is E43, [docs/plan/E43.md](docs/plan/E43.md).
 | Status | ID | Task | Who | Plan | Depends on |
 |---|---|---|---|---|---|
 | [x] | T602 | `spec`: примеры задач в карточке навыка — решение, контракт `GetSkillExamples`, правило формата, карточки архитектуры, макет | я + Claude | да | — |
-| [ ] | T603 | `api`: `GetSkillExamples` — до трёх примеров на навык, с картинкой первыми | Claude | — | T602 |
+| [x] | T603 | `api`: `GetSkillExamples` — до трёх примеров на навык, с картинкой первыми | Claude | — | T602 |
 | [ ] | T604 | `skill-map`: лист примеров в карточке навыка — событие `skillopen`, свойство `examples`, скелетон, стрелки | Claude | — | T602 |
 | [ ] | T605 | `app`: примеры навыка на карте — чтение `GetSkillExamples`, картинки по `skillopen` | Claude | — | T603, T604 |
-
-#### T603. `api`: `GetSkillExamples`
-
-- **Цель:** `api` отдаёт примеры задач каждого навыка пакета по контракту `PackageService.GetSkillExamples` и решению R190 `spec`: до трёх задач на навык, где он основной, без шаблонов, задач со своими возрастными категориями и задач на тетради (`workbook`); с картинкой в условии первыми, без картинки и со слотом `binding: choice` последними, затем по месту пояса, сложности и ID; открытый вид задачи, без ответа.
-- **Сделать:**
-  - `internal/catalog/catalog.go`: примеры навыков строятся при старте, рядом с `examplesOf` — через `module.PrimarySkills` и `openOf`; навык без таких задач — не ключ ответа;
-  - `internal/catalog/packages.go`: обработчик через `given`, как у `GetExamples` (`Cache-Control`, отказы);
-  - `internal/rpc/methods.go`: правило `openView` — без токена и профиля;
-  - тесты `internal/catalog/catalog_test.go` по образцу `TestTheExamplesAndTheCountsOfTasksComeWithoutAToken`: порядок (картинка, выбор без картинки последним, пояс, сложность, ID), предел 3, без шаблонов, задач со своими возрастными категориями и задач на тетради, в JSON нет `key`, `solution`, `trap_values`, без токена, Connect GET и кеш; фикстура `packagestest/modules/choices` — при нужде задача с картинкой;
-  - `docs/architecture.md` и `docs/decisions.md` `api`; подмодуль `spec` клона — на клон эпика (`xrepo up e44 spec api`), ссылка подмодуля не коммитится.
-- **Как проверить:** `xrepo test api --epic e44`; новый тест без правки падает; `just -f spec/justfile docs-check-repo`; `/code-review high`.
-- **Разделы:** `spec`: `contracts/novatrail/api/v1/package.proto` — `GetSkillExamples`, `SkillExamples`; `contracts/README.md` — «Open views by digest»; R190.
 
 #### T604. `skill-map`: лист примеров в карточке навыка
 
