@@ -51,6 +51,23 @@ A task starts with «Выполни задачу T01 из RUN.md» in a new sess
 - **DPIA** ([docs/dpia.md](docs/dpia.md), R129): a task that changes what it rests on — a kind of data or retention, a provider or processor, an AI capability or route, opening an age, a country or a feature to children — reviews it; its «Сделано» names the review, the DPIA's log the version. Also before the beta, before the public launch and at least yearly.
 - **Token savings** (R145): the limits of `docs-check` — [tools/docs-check/budgets.json](tools/docs-check/budgets.json), a raise shows in review; measure at an epic's archive and monthly (`just inbox` reminds, rule 13); a task of analysis goes to `run/TASKS.md` by the threshold of R145, and its planning decides whether it needs an epic; baselines, dates, last analysis — measurements 1.9.
 
-## Table 1. Current epic — none
+## Table 1. Current epic — E44. Small improvements of UI and function
 
-The last done epic is E43, [docs/plan/E43.md](docs/plan/E43.md). The next is not chosen yet.
+The last done epic is E43, [docs/plan/E43.md](docs/plan/E43.md).
+
+**Эпик E44.** Мелкие улучшения интерфейса и функций. Задачи автор добавляет по одной, по ходу эпика: новая — следующей строкой таблицы и своим телом ниже.
+
+**Общее для задач:**
+- ветка `e44` в каждом репозитории, который задача трогает; клоны `.epics/e44/<repo>` по `xrepo up e44 <repos…>`, репозиторий добавляется, когда до него доходит задача; план и учёт эпика — только в клоне `.epics/e44/spec`;
+- одна задача — одна сессия и один коммит в `e44` каждого репозитория, который она тронула, с `-s`; в `spec` учёт задачи — `[x]`, «Сделано», архив `docs/plan/E44.md` (первая сделанная задача заводит его по образцу `E43.md`) — входит в тот же коммит; коммит путей задачи, без `add -A`, `stash`, `reset` и force push; push в `e44` сразу после коммита;
+- дизайн — сначала варианты на холсте Claude, автор выбирает; выбранное становится состоянием `draft/mockup`, затем код;
+- конец задачи с кодом — тест, который без правки падает, быстрые проверки (`xrepo test <repo> --epic e44`), `docs-check` (`docs-check-repo`), `/code-review high` по диффу, один раунд; полные наборы и браузеры — гейтом при закрытии эпика; выпуск и деплой — по слову автора;
+- интерфейс: каждая загрузка — скелетон; каждое нажатие, что ждёт сервер, — крышка сразу (R168); ничего не прыгает при изменении ширины;
+- отчёт задачи кончается промптом следующей сессии: что прочитать, ветка и клоны, что сделано и что дальше.
+
+| Status | ID | Task | Who | Plan | Depends on |
+|---|---|---|---|---|---|
+| [x] | T602 | `spec`: примеры задач в карточке навыка — решение, контракт `GetSkillExamples`, правило формата, карточки архитектуры, макет | я + Claude | да | — |
+| [x] | T603 | `api`: `GetSkillExamples` — до трёх примеров на навык, с картинкой первыми | Claude | — | T602 |
+| [x] | T604 | `skill-map`: лист примеров в карточке навыка — событие `skillopen`, свойство `examples`, скелетон, стрелки | Claude | — | T602 |
+| [x] | T605 | `app`: примеры навыка на карте — чтение `GetSkillExamples`, картинки по `skillopen` | Claude | — | T603, T604 |

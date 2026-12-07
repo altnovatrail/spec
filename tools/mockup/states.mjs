@@ -198,8 +198,9 @@ export const STATES = [
   { name: "solve-kept", title: "A page from the solving history, its work kept", from: "home-pages", shows: "1 / ", run: (t) => t.v().pages[0].open() },
   { name: "legal-access", title: "The page Accessibility", from: "home-help", shows: "WCAG 2.2", run: (t) => t.v().openAccess() },
   { name: "map", title: "The skill map of a module", from: "subjects", shows: "Enumeration", run: (t) => t.v().hs.catOn[0].map() },
-  { name: "map-skill", title: "The skill map, a skill chosen: its chain lit", from: "map", shows: "BUILDS ON", run: (t) => t.v().hs.map.nodes.find((n) => n.name === "Enumeration").pick() },
-  { name: "map-skill-locked", title: "The skill map, a locked skill chosen: what it waits for", from: "map", shows: "Opens once", run: (t) => t.v().hs.map.nodes.find((n) => n.name === "Weighing and pouring").pick() },
+  { name: "map-skill", title: "The skill map, a skill chosen: its chain lit", from: "map", shows: "EXAMPLE TASK · 1 OF 3", run: (t) => t.v().hs.map.nodes.find((n) => n.name === "Enumeration").pick() },
+  { name: "map-skill-locked", title: "The skill map, a locked skill chosen: what it waits for", from: "map", shows: "Nine coins look the same", run: (t) => t.v().hs.map.nodes.find((n) => n.name === "Weighing and pouring").pick() },
+  { name: "map-skill-examples-loading", title: "The skill map, a skill chosen while its examples' pictures load", from: "map-skill", shows: "Loading the example", run: (t) => t.c.setState({ mapExLoading: true }) },
   { name: "map-modules", title: "The skill map, the module chosen", from: "map", shows: "Connected modules", run: (t) => t.v().hs.toggleMods() },
   { name: "map-essays", title: "The skill map of a module with a rubric", from: "subjects", shows: "Feedback by criteria", run: (t) => t.v().hs.catOn[1].map() },
 

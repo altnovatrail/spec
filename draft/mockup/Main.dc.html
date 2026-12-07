@@ -2947,7 +2947,7 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
         <sc-if value="{{hs.map.hasCard}}" hint-placeholder-val="{{ false }}">
         <div class="nt-pop" role="dialog" aria-label="{{hs.map.card.name}}" style="z-index: 6; box-sizing: border-box; background: rgba(255,255,255,0.98); {{hs.map.card.pos}}">
           <button class="ib" onClick="{{hs.map.card.close}}" aria-label="Close" style="position: absolute; top: 6px; right: 6px; color: #6E6E73"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
-          <span style="display: flex; flex-direction: column; align-items: flex-start; min-width: 0">
+          <span style="grid-area: main; display: flex; flex-direction: column; align-items: flex-start; min-width: 0">
             <span style="padding-right: 44px; font-size: 19px; font-weight: 700; line-height: 1.25">{{hs.map.card.name}}</span>
             <span style="margin-top: 8px; height: 26px; padding: 0 10px 0 6px; border-radius: 13px; background: {{hs.map.card.bg}}; color: {{hs.map.card.fg}}; display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 600"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{hs.map.card.icon}}"></path></svg>{{hs.map.card.word}}</span>
             <sc-if value="{{hs.map.card.sub}}" hint-placeholder-val="{{ false }}"><span style="margin-top: 8px; font-size: 13.5px; color: #6E6E73">{{hs.map.card.sub}}</span></sc-if>
@@ -2955,7 +2955,7 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
             <sc-if value="{{hs.map.card.can}}" hint-placeholder-val="{{ false }}"><button onClick="{{hs.noop}}" style="margin-top: 14px; align-self: stretch; height: 44px; border-radius: 12px; background: #0071E3; color: #FFFFFF; font-size: 15px; font-weight: 600">Practise</button></sc-if>
             <sc-if value="{{hs.map.card.waits}}" hint-placeholder-val="{{ false }}"><span style="margin-top: 14px; align-self: stretch; padding: 11px 12px; border-radius: 12px; background: #F5F5F7; display: flex; align-items: center; gap: 8px; font-size: 13.5px; line-height: 1.35; color: #3A3A3C"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6E6E73" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="{{hs.map.card.waitIcon}}"></path></svg>{{hs.map.card.waits}}</span></sc-if>
           </span>
-          <span style="display: flex; flex-direction: column; min-width: 0; padding-right: 36px">
+          <span style="grid-area: links; display: flex; flex-direction: column; min-width: 0; padding-right: {{hs.map.card.linksPad}}">
             <sc-if value="{{hs.map.card.hasFrom}}" hint-placeholder-val="{{ false }}">
               <span style="padding: {{hs.map.card.headPad}}; font-size: 12px; font-weight: 600; letter-spacing: 0.3px; color: #6E6E73">{{hs.map.card.fromHead}}</span>
               <span style="display: flex; flex-wrap: wrap; gap: 0 6px"><sc-for list="{{hs.map.card.from}}" as="r" hint-placeholder-count="2"><button onClick="{{r.pick}}" aria-label="{{r.aria}}" style="height: 44px; display: flex; align-items: center"><span style="height: 34px; padding: 0 12px 0 9px; border-radius: 17px; background: {{r.bg}}; display: flex; align-items: center; gap: 6px; font-size: 13.5px; color: #1D1D1F"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="{{r.fg}}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="{{r.icon}}"></path></svg>{{r.name}}</span></button></sc-for></span>
@@ -2965,6 +2965,23 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
               <span style="display: flex; flex-wrap: wrap; gap: 0 6px"><sc-for list="{{hs.map.card.to}}" as="r" hint-placeholder-count="2"><button onClick="{{r.pick}}" aria-label="{{r.aria}}" style="height: 44px; display: flex; align-items: center"><span style="height: 34px; padding: 0 12px 0 9px; border-radius: 17px; background: {{r.bg}}; display: flex; align-items: center; gap: 6px; font-size: 13.5px; color: #1D1D1F"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="{{r.fg}}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="{{r.icon}}"></path></svg>{{r.name}}</span></button></sc-for></span>
             </sc-if>
           </span>
+          <!-- The skill's examples, as api picks them: each on a squared sheet, its statement alone, flipped by the arrows; a picture's place a shape while it loads. -->
+          <sc-if value="{{hs.map.card.hasEx}}" hint-placeholder-val="{{ false }}">
+          <div role="group" aria-label="Example tasks" style="grid-area: sheet; display: flex; flex-direction: column; gap: 6px; min-width: 0; {{hs.map.card.exAt}}">
+            <span style="display: flex; align-items: center; gap: 2px; min-height: 44px">
+              <span aria-live="polite" style="flex: 1; font-size: 12px; font-weight: 600; letter-spacing: 0.3px; color: #6E6E73">{{hs.map.card.exHead}}</span>
+              <sc-if value="{{hs.map.card.exMany}}" hint-placeholder-val="{{ true }}">
+                <button class="ib" onClick="{{hs.map.card.exPrev}}" aria-label="Previous example" style="color: #1D1D1F"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></button>
+                <button class="ib" onClick="{{hs.map.card.exNext}}" aria-label="Next example" style="color: #1D1D1F"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button>
+              </sc-if>
+            </span>
+            <div class="nt-mp-paper" lang="en" style="border-radius: 16px; box-shadow: inset 0 0 0 1px #E3E6EC">
+              <p>{{hs.map.card.ex.text}}</p>
+              <sc-if value="{{hs.map.card.exLoading}}" hint-placeholder-val="{{ false }}"><span class="nt-hidden-label">Loading the example</span><i class="nt-sk" aria-hidden="true" style="inline-size: {{hs.map.card.exPicW}}px; block-size: {{hs.map.card.exPicH}}px; border-radius: 10px"></i></sc-if>
+              <sc-if value="{{hs.map.card.exPicReady}}" hint-placeholder-val="{{ false }}"><svg role="img" aria-label="{{hs.map.card.ex.picLabel}}" width="{{hs.map.card.exPicW}}" height="{{hs.map.card.exPicH}}" viewBox="0 0 96 30"><sc-for list="{{hs.map.card.ex.lines}}" as="l" hint-placeholder-count="0"><line x1="{{l.x1}}" y1="{{l.y1}}" x2="{{l.x2}}" y2="{{l.y2}}" style="stroke: #C8A27A; stroke-width: 2.2px; stroke-linecap: round"></line><circle cx="{{l.x2}}" cy="{{l.y2}}" r="1.9" style="fill: #C0392B"></circle></sc-for><sc-for list="{{hs.map.card.ex.dots}}" as="d" hint-placeholder-count="0"><circle cx="{{d.x}}" cy="{{d.y}}" r="2.6" style="fill: #1D1D1F"></circle></sc-for></svg></sc-if>
+            </div>
+          </div>
+          </sc-if>
         </div>
         </sc-if>
       </div>
@@ -3693,10 +3710,26 @@ function picOf(pic) {
     const H = [8, 32, 56], V = [8, 32, 56, 80], line = (x1, y1, x2, y2) => ({ x1, y1, x2, y2 });
     return { lines: H.flatMap((x) => [line(x + 4, 3, x + 20, 3), line(x + 4, 27, x + 20, 27)]).concat(V.map((x) => line(x, 7, x, 23))), dots: [], label: 'Three squares in a row, made of matches' };
   }
+  if (pic === 'coins') return { lines: [], dots: Array.from({ length: 9 }, (_, i) => ({ x: 8 + i * 10, y: 15 })), label: 'Nine coins in a row' };
   return { lines: [], dots: [2, 5, 8].flatMap((n, row) => Array.from({ length: n }, (_, i) => ({ x: 8 + i * 9.5, y: 5 + row * 10 }))), label: 'Three rows of dots: 2, 5 and 8' };
 }
+// The examples of a skill on its card of the skill map, as `api` picks them: up to three tasks the skill is primary to, those with a
+// picture first; the statement alone, no answer. Synthetic, as the map's skills.
+const SKILL_EX = {
+  'Olympiad maths 1–6': {
+    b7: [
+      { text: 'Three squares in a row are made of matches. How many rectangles of any size can you see?', pic: 'matches' },
+      { text: 'Take one dot from each row. In how many ways can you do it?', pic: 'dots' },
+      { text: 'Write every two-digit number whose digits are 1, 2 or 3, each used once. How many are there?' }
+    ],
+    d2: [
+      { text: 'Nine coins look the same, but one is lighter. Find it in two weighings on scales with no weights.', pic: 'coins' },
+      { text: 'You have a 3-litre jug and a 5-litre jug. How do you measure exactly 4 litres of water?' }
+    ]
+  }
+};
 // The pop-overs of Home and Subjects close together: a place, another pop-over or the scrim shuts them all.
-const HOME_SHUT = { homeLoading: false, cogLoading: false, helpOpen: false, switchOpen: false, menuView: 'main', pinWhy: null, pinThen: null, pagesOpen: false, grownOpen: false, bellOpen: false, bellUndo: null, bellMore: [], quotaOpen: false, modsOpen: false, chatOpen: false, skillsMod: null, mapSel: null, tasksPick: null, kindMod: null, dotsMod: null, dotsAt: null, dotsHover: false, dotsBox: null,
+const HOME_SHUT = { homeLoading: false, cogLoading: false, helpOpen: false, switchOpen: false, menuView: 'main', pinWhy: null, pinThen: null, pagesOpen: false, grownOpen: false, bellOpen: false, bellUndo: null, bellMore: [], quotaOpen: false, modsOpen: false, chatOpen: false, skillsMod: null, mapSel: null, mapEx: 0, mapExLoading: false, tasksPick: null, kindMod: null, dotsMod: null, dotsAt: null, dotsHover: false, dotsBox: null,
   gradesOpen: false, evoOpen: false, modPage: null, pageFrom: null, pageLoading: false, techAll: false, taskOpening: false };
 const HOME_POP = 'border-radius: 20px; padding: 10px; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.08), 0 16px 48px rgba(17,24,39,0.16)';
 const HOME_SHEET = 'left: 0; right: 0; bottom: 0; border-radius: 28px 28px 0 0; padding: 56px 16px 28px; box-shadow: 0 -10px 40px rgba(0,0,0,0.16)';
@@ -6343,7 +6376,7 @@ class Component extends DCLogic {
       if (PH && !on) return null;
       return { d: edgeOf(a, b), on, c: on ? '#0071E3' : path ? '#BFE6C9' : '#DADADF', w: on ? 2.4 : 1.3, o: chain && !on ? 0.3 : 1, dash: a.anchor ? '5 4' : 'none' };
     })).filter(Boolean);
-    const pick = (id) => () => this.setState({ ...SHUT, mapSel: s.mapSel === id ? null : id });
+    const pick = (id) => () => this.setState({ ...SHUT, mapSel: s.mapSel === id ? null : id, mapEx: 0 });
     const nodes = [...all.values()].map((k) => {
       const c = k.anchor ? ANCHOR_LOOK[k.st] : MAP_LOOK[k.st], p = pos[k.id], on = !!sel && sel.id === k.id, dim = !!chain && !chain.has(k.id);
       // A dimmed skill stays opaque, so that a lit line runs under it and not through it.
@@ -6353,19 +6386,29 @@ class Component extends DCLogic {
     const row = (id) => { const k = all.get(id), c = k.anchor ? ANCHOR_LOOK[k.st] : MAP_LOOK[k.st]; return { name: k.name, aria: k.name + ', ' + word(k.st), fg: c[2], bg: k.anchor ? '#F5F5F7' : c[0], icon: NODE_ICON[k.st], pick: pick(id) }; };
     let chosen = null;
     if (sel) {
+      // Its examples: the sheet at the right on the iPad, under the description and the main action on the phone, the links under them.
+      const exs = sel.anchor ? [] : ((SKILL_EX[s.mapMod] || {})[sel.id] || []), hasEx = exs.length > 0, n = exs.length;
+      const at = hasEx ? ((s.mapEx % n) + n) % n : 0, pic = hasEx && exs[at].pic ? picOf(exs[at].pic) : null;
+      const ex = hasEx ? { text: exs[at].text, pic: !!pic, picLabel: pic ? pic.label : '', lines: pic ? pic.lines : [], dots: pic ? pic.dots : [] } : null;
       const p = pos[sel.id], from = (sel.from || []).map(row), to = opens(sel.id).map(row), wait = (sel.from || []).filter((id) => !all.get(id).anchor && !done(all.get(id)) && all.get(id).st !== 'notasks').map((id) => all.get(id).name);
       chosen = { name: sel.name, word: word(sel.st), fg: (sel.anchor ? ANCHOR_LOOK[sel.st] : MAP_LOOK[sel.st])[2], bg: (sel.anchor ? ANCHOR_LOOK : MAP_LOOK)[sel.st][0], icon: NODE_ICON[sel.st], desc: sel.desc || '',
-        hasDesc: !!sel.desc, headPad: PH ? '16px 0 0' : '2px 0 0', from, to, hasFrom: from.length > 0, hasTo: to.length > 0, toHead: sel.anchor ? 'NEEDED BY' : 'OPENS', fromHead: 'BUILDS ON',
+        hasDesc: !!sel.desc, headPad: PH || hasEx ? '16px 0 0' : '2px 0 0', linksPad: PH || hasEx ? '0' : '36px',
+        hasEx, ex, exHead: n > 1 ? 'EXAMPLE TASK · ' + (at + 1) + ' OF ' + n : 'EXAMPLE TASK', exMany: n > 1,
+        exLoading: !!pic && !!s.mapExLoading, exPicReady: !!pic && !s.mapExLoading, exPicW: PH ? 240 : 288, exPicH: PH ? 75 : 90,
+        exAt: PH ? 'margin-top: 12px' : 'padding-right: 40px',
+        exPrev: () => this.setState({ mapEx: at - 1 }), exNext: () => this.setState({ mapEx: at + 1 }), from, to, hasFrom: from.length > 0, hasTo: to.length > 0, toHead: sel.anchor ? 'NEEDED BY' : 'OPENS', fromHead: 'BUILDS ON',
         sub: sel.anchor ? 'A skill of ' + (sel.mod === 'not connected' ? 'a module not connected' : sel.mod) + (sel.st === 'unknown' ? ': not tried yet' : '') : '',
         can: !sel.anchor && !sel.noTasks && sel.st !== 'locked' && sel.st !== 'rubric',
         waits: sel.noTasks ? NO_TASKS.why : wait.length ? 'Opens once ' + wait.join(' and ') + (wait.length > 1 ? ' are' : ' is') + ' mastered' : '',
         waitIcon: sel.noTasks ? NO_TASKS.line : ICONS.lock,
         close: () => this.setState({ mapSel: null }),
         // On the iPad a card docked at the bottom of the screen, as a place in a maps app: the map stays in sight above it.
-        pos: PH ? 'position: fixed; max-height: 62%; overflow-y: auto; ' + SHEET : 'position: fixed; left: 37px; right: 37px; bottom: 20px; transform-origin: bottom center; ' + POP + '; padding: 18px 18px 16px; display: grid; grid-template-columns: 290px minmax(0, 1fr); gap: 0 28px' };
+        pos: PH ? 'position: fixed; max-height: 62%; overflow-y: auto; ' + SHEET + (hasEx ? '; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "main" "sheet" "links"' : '')
+          : 'position: fixed; left: 37px; right: 37px; bottom: 20px; transform-origin: bottom center; ' + POP + '; padding: 18px 18px 16px; display: grid; gap: 0 28px; '
+            + (hasEx ? 'grid-template-columns: 400px minmax(0, 1fr); grid-template-rows: auto 1fr; grid-template-areas: "main sheet" "links sheet"' : 'grid-template-columns: 290px minmax(0, 1fr); grid-template-areas: "main links"') };
     }
     // The lit chain runs over the dimmed skills, so that it reads unbroken, and under the skills it links.
-    const map = { w: W, h: bottom + (sel ? (PH ? 380 : 230) : 0), cols, under: edges.filter((e) => !e.on), lit: edges.filter((e) => e.on), nameWrap: PH ? 'display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden' : 'overflow: hidden; text-overflow: ellipsis; white-space: nowrap', nodes, edges, card: chosen, hasCard: !!chosen, hint: PH ? 'Tap a skill to see what it builds on and what it opens' : 'Tap a skill: what it builds on and what it opens light up',
+    const map = { w: W, h: bottom + (sel ? (PH ? 380 : chosen.hasEx ? 380 : 230) : 0), cols, under: edges.filter((e) => !e.on), lit: edges.filter((e) => e.on), nameWrap: PH ? 'display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden' : 'overflow: hidden; text-overflow: ellipsis; white-space: nowrap', nodes, edges, card: chosen, hasCard: !!chosen, hint: PH ? 'Tap a skill to see what it builds on and what it opens' : 'Tap a skill: what it builds on and what it opens light up',
       noTasks: M.skills.some((k) => k.st === 'notasks') ? NO_TASKS.why : '', noTasksIcon: NO_TASKS.line };
 
     // A child's profile opens For grown-ups behind the PIN, under "Later" (epic E4 of app).

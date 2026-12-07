@@ -3,10 +3,10 @@
 // Source: novatrail/api/v1/package.proto
 
 // What a package of a module gives by its digest, in the contract between `app` and `api`: the
-// open views of its manifest, skill graph, technique catalog and example tasks, which go without a
-// token, and whether the image of `api` still gives a package. The files of a package's device
-// part are no method of the contract: they go by HTTP GET, as contracts/README.md has it, with the
-// rules of the whole contract.
+// open views of its manifest, skill graph, technique catalog, example tasks and examples of each
+// skill, which go without a token, and whether the image of `api` still gives a package. The
+// files of a package's device part are no method of the contract: they go by HTTP GET, as
+// contracts/README.md has it, with the rules of the whole contract.
 package apiv1connect
 
 import (
@@ -39,6 +39,9 @@ const (
 	PackageServiceGetTechniquesProcedure = "/novatrail.api.v1.PackageService/GetTechniques"
 	// PackageServiceGetExamplesProcedure is the procedure name of the PackageService's GetExamples RPC.
 	PackageServiceGetExamplesProcedure = "/novatrail.api.v1.PackageService/GetExamples"
+	// PackageServiceGetSkillExamplesProcedure is the procedure name of the PackageService's
+	// GetSkillExamples RPC.
+	PackageServiceGetSkillExamplesProcedure = "/novatrail.api.v1.PackageService/GetSkillExamples"
 	// PackageServiceGetSolvingStepsProcedure is the procedure name of the PackageService's
 	// GetSolvingSteps RPC.
 	PackageServiceGetSolvingStepsProcedure = "/novatrail.api.v1.PackageService/GetSolvingSteps"
@@ -80,6 +83,14 @@ var (
 			IdempotencyLevel: connect.IdempotencyNoSideEffects,
 		}
 	})
+	packageServiceGetSkillExamplesSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_novatrail_api_v1_package_proto.Services().ByName("PackageService").Methods().ByName("GetSkillExamples"),
+			Procedure:        PackageServiceGetSkillExamplesProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
 	packageServiceGetSolvingStepsSpec = sync.OnceValue(func() connect.Spec {
 		return connect.Spec{
 			StreamType:       connect.StreamTypeUnary,
@@ -114,6 +125,11 @@ type PackageServiceClient interface {
 	// which the manifest opens for an example alone. An example is no attempt: `api` records nothing,
 	// and the request has no ID of a profile, so every viewer gets the same examples.
 	GetExamples(context.Context, *v1.GetExamplesRequest) (*v1.GetExamplesResponse, error)
+	// The examples of each skill of a package, as the card of a skill on the skill map shows them: up
+	// to three tasks the skill is primary to, each by its open view alone. An example of a
+	// skill is no attempt either: `api` records nothing, and the request has no ID of a profile, so
+	// every viewer gets the same examples, whatever their band.
+	GetSkillExamples(context.Context, *v1.GetSkillExamplesRequest) (*v1.GetSkillExamplesResponse, error)
 	// No longer used: no screen leads the solving steps. `app` asks none, and `api` no longer holds
 	// it and answers `unimplemented`.
 	GetSolvingSteps(context.Context, *v1.GetSolvingStepsRequest) (*v1.GetSolvingStepsResponse, error)
@@ -148,6 +164,11 @@ type PackageServiceHandler interface {
 	// which the manifest opens for an example alone. An example is no attempt: `api` records nothing,
 	// and the request has no ID of a profile, so every viewer gets the same examples.
 	GetExamples(context.Context, *v1.GetExamplesRequest) (*v1.GetExamplesResponse, error)
+	// The examples of each skill of a package, as the card of a skill on the skill map shows them: up
+	// to three tasks the skill is primary to, each by its open view alone. An example of a
+	// skill is no attempt either: `api` records nothing, and the request has no ID of a profile, so
+	// every viewer gets the same examples, whatever their band.
+	GetSkillExamples(context.Context, *v1.GetSkillExamplesRequest) (*v1.GetSkillExamplesResponse, error)
 	// No longer used: no screen leads the solving steps. `app` asks none, and `api` no longer holds
 	// it and answers `unimplemented`.
 	GetSolvingSteps(context.Context, *v1.GetSolvingStepsRequest) (*v1.GetSolvingStepsResponse, error)
@@ -168,6 +189,7 @@ func RegisterPackageServiceHandler(server *connect.Server, svc PackageServiceHan
 		connect.Method{Spec: packageServiceGetSkillGraphSpec(), Handler: adapter.getSkillGraph},
 		connect.Method{Spec: packageServiceGetTechniquesSpec(), Handler: adapter.getTechniques},
 		connect.Method{Spec: packageServiceGetExamplesSpec(), Handler: adapter.getExamples},
+		connect.Method{Spec: packageServiceGetSkillExamplesSpec(), Handler: adapter.getSkillExamples},
 		connect.Method{Spec: packageServiceGetSolvingStepsSpec(), Handler: adapter.getSolvingSteps},
 		connect.Method{Spec: packageServiceCheckPackagesSpec(), Handler: adapter.checkPackages},
 	)
@@ -190,6 +212,10 @@ func (UnimplementedPackageServiceHandler) GetTechniques(context.Context, *v1.Get
 
 func (UnimplementedPackageServiceHandler) GetExamples(context.Context, *v1.GetExamplesRequest) (*v1.GetExamplesResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, "novatrail.api.v1.PackageService.GetExamples is not implemented")
+}
+
+func (UnimplementedPackageServiceHandler) GetSkillExamples(context.Context, *v1.GetSkillExamplesRequest) (*v1.GetSkillExamplesResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "novatrail.api.v1.PackageService.GetSkillExamples is not implemented")
 }
 
 func (UnimplementedPackageServiceHandler) GetSolvingSteps(context.Context, *v1.GetSolvingStepsRequest) (*v1.GetSolvingStepsResponse, error) {
@@ -231,6 +257,14 @@ func (c *packageServiceClient) GetTechniques(ctx context.Context, req *v1.GetTec
 func (c *packageServiceClient) GetExamples(ctx context.Context, req *v1.GetExamplesRequest) (*v1.GetExamplesResponse, error) {
 	var res v1.GetExamplesResponse
 	if err := c.client.CallUnary(ctx, packageServiceGetExamplesSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *packageServiceClient) GetSkillExamples(ctx context.Context, req *v1.GetSkillExamplesRequest) (*v1.GetSkillExamplesResponse, error) {
+	var res v1.GetSkillExamplesResponse
+	if err := c.client.CallUnary(ctx, packageServiceGetSkillExamplesSpec(), req, &res); err != nil {
 		return nil, err
 	}
 	return &res, nil
@@ -296,6 +330,18 @@ func (h packageServiceHandler) getExamples(ctx context.Context, _ connect.Spec, 
 		return err
 	}
 	res, err := h.svc.GetExamples(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h packageServiceHandler) getSkillExamples(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetSkillExamplesRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetSkillExamples(ctx, &req)
 	if err != nil {
 		return err
 	}

@@ -153,7 +153,7 @@ A module is written in [YAML 1.2.2](https://yaml.org/spec/1.2.2/) and read with 
 - An open object whose fields are all closed stays in the open view, as an empty object.
 - When an open object chooses a branch of `oneOf`, or a `then` of an `if`, by one of its fields, that field MUST be open.
 - A check — with its key, its trap values, its predicate, the options of a choice written by hand and the criteria of a rubric —, the solution of a task, a trap, of the trap catalog or of a task, a leak phrase and the `template` of a task MUST NOT be open (R05; sections 15, 16, 20 and 23). The demo of a worked example in a lesson is open: a worked example is no task (section 21).
-- The tasks that the manifest names as examples are the one place where closed fields go to the learner's app beside an open view: their band, their difficulty and their primary skills, which the author opens for them alone by naming them (section 11). The open view of a task stays the same.
+- Two places give closed fields to the learner's app beside an open view. The tasks that the manifest names as examples come with their band, their difficulty and their primary skills, which the author opens for them alone by naming them (section 11). The examples of a skill, which the platform picks among the module's tasks that are no template and name no `age_categories` of their own, come under each skill they are primary to, with neither their band nor their difficulty. The open view of a task stays the same.
 - Opening a closed field is a major change; a new field that is open from the start is a minor one (section 2).
 
 ## 7. Format rules
