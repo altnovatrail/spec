@@ -69,20 +69,8 @@ The last done epic is E43, [docs/plan/E43.md](docs/plan/E43.md).
 |---|---|---|---|---|---|
 | [x] | T602 | `spec`: примеры задач в карточке навыка — решение, контракт `GetSkillExamples`, правило формата, карточки архитектуры, макет | я + Claude | да | — |
 | [x] | T603 | `api`: `GetSkillExamples` — до трёх примеров на навык, с картинкой первыми | Claude | — | T602 |
-| [ ] | T604 | `skill-map`: лист примеров в карточке навыка — событие `skillopen`, свойство `examples`, скелетон, стрелки | Claude | — | T602 |
+| [x] | T604 | `skill-map`: лист примеров в карточке навыка — событие `skillopen`, свойство `examples`, скелетон, стрелки | Claude | — | T602 |
 | [ ] | T605 | `app`: примеры навыка на карте — чтение `GetSkillExamples`, картинки по `skillopen` | Claude | — | T603, T604 |
-
-#### T604. `skill-map`: лист примеров в карточке навыка
-
-- **Цель:** карточка навыка `<novatrail-skill-map>` показывает примеры задач навыка на листе в клетку, как в состояниях `map-skill`, `map-skill-locked` и `map-skill-examples-loading` макета `spec`; элемент по-прежнему без сети.
-- **Сделать:**
-  - `src/element/index.ts`: событие `skillopen` (detail `{skill}`, полный ID) — при открытии карточки нажатием на плитку или чип; свойство `examples`: `{skill, state: "loading" | "ready", tasks}` или `null`, где задача — части условия `{text}` или `{picture, alt, width, height}` (`picture` — адрес, который сделал `app`) и `lang`; типы в `GlobalEventHandlersEventMap`;
-  - `src/element/tree.ts`, `#drawCard`: широкий режим — слева состояние, описание, «Заниматься» или «Ждёт», ниже чипы; справа лист; узкий режим — лист после «Заниматься»/«Ждёт», чипы под ним; «Пример задачи · 1 из N» и стрелки 44 px, по кругу, фокус остаётся на стрелке; один пример — без счёта и стрелок; `loading` — текст условия стоит, место каждой картинки — скелетон её размера (`width`, `height`) со скрытой подписью, пример без картинки — как готовый; `examples` другого навыка, `null` или пустой список — листа нет;
-  - `src/element/styles.ts` — без inline-стилей (CSP), forced-colors; `src/element/words.ts` — en/ru;
-  - тесты `map.test.ts` (событие на плитке и чипе, лист, скелетон, нет листа, листание), `look.test.ts` (1000×800, 414×896), `a11y`, `csp`, `forced-colors`, `words`;
-  - `docs/architecture.md` (таблица 3.3) и `docs/decisions.md` пакета.
-- **Как проверить:** `node_modules/.bin/vitest run --project 'browser (chromium)'` по файлам карточки; `just -f spec/justfile docs-check-repo`; `/code-review high`.
-- **Разделы:** `spec`: `docs/architecture.md` — карточка `skill-map`; R190; `draft/mockup/README.md` — `map-skill`, `map-skill-locked`, `map-skill-examples-loading`.
 
 #### T605. `app`: примеры навыка на карте
 
