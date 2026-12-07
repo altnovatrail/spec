@@ -4518,21 +4518,30 @@ class Component extends DCLogic {
   }
 
   // A skill's hint from 600 px, once drawn: beside the cell it tells, its top the cell's or as far up as keeps it in sight, the cell after that one
-  // clear on either side — at the cell's left where its frame has the room, else at its right, else under the cell. Its place is in the frame it
-  // hangs in, so it holds as the page scrolls.
+  // clear on either side — at the cell's left where its frame has the room, else at its right. With room at neither side it hangs from the whole
+  // row of cells, as a pop-over from its button: under the row where it fits in sight, else over it where that fits, else on the side with more
+  // room; at the row's left edge, or at its right where the left would leave the frame. Its place is in the frame it hangs in, so it holds as the
+  // page scrolls.
   placeHint() {
     if (typeof document === 'undefined' || !this.state.dotsMod || this.phone()) return;
     const pop = document.querySelector('.nt-skill-hint'), card = pop && pop.closest('article'), cell = card && card.querySelector('.nt-cell[data-here]'), frame = pop && pop.offsetParent;
-    if (!cell || !frame) return;
+    const row = cell && cell.closest('.nt-cells-open');
+    if (!row || !frame) return;
     const c = cell.getBoundingClientRect(), f = frame.getBoundingClientRect(), k = f.width ? frame.offsetWidth / f.width : 1;
     if (!c.width) return;
     let view = null;
     for (let el = pop.parentElement; el && !view; el = el.parentElement) if (/auto|scroll/.test(getComputedStyle(el).overflowY)) view = el.getBoundingClientRect();
-    const low = (view ? view.bottom : globalThis.innerHeight) - (HINT_EDGE + pop.offsetHeight) / k, top = Math.max((view ? view.top : 0) + HINT_EDGE / k, Math.min(c.top, low));
-    const x = (c.left - f.left) * k - frame.clientLeft + frame.scrollLeft, y = (top - f.top) * k - frame.clientTop + frame.scrollTop;
+    const vTop = (view ? view.top : 0) + HINT_EDGE / k, vBottom = (view ? view.bottom : globalThis.innerHeight) - HINT_EDGE / k, h = pop.offsetHeight / k;
+    const inView = (t) => Math.max(vTop, Math.min(t, vBottom - h)), across = (left) => (left - f.left) * k - frame.clientLeft + frame.scrollLeft, down = (t) => (t - f.top) * k - frame.clientTop + frame.scrollTop;
+    const x = across(c.left), y = down(inView(c.top));
     const w = pop.offsetWidth, cw = c.width * k, W = frame.clientWidth, away = HINT_CLEAR + HINT_GAP;
-    const at = x - away - w >= HINT_EDGE ? { x: x - away - w, y, from: 'right' } : x + cw + away + w <= W - HINT_EDGE ? { x: x + cw + away, y, from: 'left' }
-      : { x: Math.max(HINT_EDGE, Math.min(x, W - HINT_EDGE - w)), y: (c.bottom - f.top) * k - frame.clientTop + frame.scrollTop + HINT_GAP, from: 'left' };
+    let at = x - away - w >= HINT_EDGE ? { x: x - away - w, y, from: 'top right' } : x + cw + away + w <= W - HINT_EDGE ? { x: x + cw + away, y, from: 'top left' } : null;
+    if (!at) {
+      const r = row.getBoundingClientRect(), g = HINT_GAP / k, left = across(r.left), start = left + w <= W - HINT_EDGE;
+      const fitsBelow = r.bottom + g + h <= vBottom, fitsAbove = r.top - g - h >= vTop, below = fitsBelow || (!fitsAbove && vBottom - r.bottom >= r.top - vTop);
+      at = { x: Math.max(HINT_EDGE, Math.min(start ? left : across(r.right) - w, W - HINT_EDGE - w)), y: down(inView(below ? r.bottom + g : r.top - g - h)),
+        from: (below ? 'top' : 'bottom') + ' ' + (start ? 'left' : 'right') };
+    }
     const box = { x: Math.round(at.x), y: Math.round(at.y), from: at.from }, was = this.state.dotsBox;
     if (!was || was.x !== box.x || was.y !== box.y || was.from !== box.from) this.setState({ dotsBox: box });
   }
@@ -7043,17 +7052,22 @@ class Component extends DCLogic {
         judged: list.filter((k) => st.includes(k.st) || k.st === 'no-tasks').length, cells: list.map((k) => cellOf(k.st, { name: k.name })) });
       const byMap = MAPS[key] && MAPS[key].skills.length === sq.length && !m.tiers;
       // A skill's hint. The hover of a mouse or a stylus on a cell hangs it beside that cell, with no scrim, and it follows the pointer from cell to
-      // cell until the pointer leaves the cells; a click keeps it, and a finger's tap on a cell opens it kept — a tap on another cell moves it there,
-      // a tap or a click on its own cell, or outside, closes it. Below 600 px it is the sheet, which the hover does not open.
+      // cell until the pointer leaves the cells; a click keeps it, and a finger's tap on a cell opens it kept. Kept, it stays at its cell whatever
+      // the hover: a click or a tap on another cell moves it there, a click or a tap on its own cell, or outside, closes it. Below 600 px it is the
+      // sheet, which the hover does not open.
       const point = (i, e) => {
         const now = this.state, open = now.dotsMod === m.name, hover = !!e && !!e.pointerType && e.pointerType !== 'touch' && !this.phone();
+        if (open && hover && !now.dotsHover) return;
         this.cellTap = open && !!e && !hover && i !== now.dotsAt;
         this.setState(open || !hover ? { dotsAt: i } : { dotsMod: m.name, dotsAt: i, dotsHover: true, dotsBox: null });
       };
-      const hintOpen = () => {
+      const hintOpen = (e) => {
         const now = this.state, open = now.dotsMod === m.name, moved = this.cellTap;
         this.cellTap = false;
         if (open && (now.dotsHover || moved)) return this.setState({ dotsHover: false });
+        const hit = e && e.target && e.target.closest ? e.target.closest('.nt-cell') : null, row = hit && e.currentTarget;
+        const to = row ? [...row.querySelectorAll('.nt-cell')].indexOf(hit) : -1;
+        if (open && to >= 0 && to !== now.dotsAt) return this.setState({ dotsAt: to });
         this.setState({ ...others, dotsMod: open ? null : m.name, dotsAt: open ? null : now.dotsAt, dotsHover: false, dotsBox: null });
       };
       const hintLeave = () => { if (this.state.dotsMod === m.name && this.state.dotsHover) this.setState({ dotsMod: null, dotsAt: null, dotsHover: false, dotsBox: null }); };
@@ -7066,9 +7080,9 @@ class Component extends DCLogic {
       const one = cells.dots[hereAt], had = tasksOf(one.name, one.st), box = s.dotsBox;
       if (dotsOn) one.here = true;
       // From 600 px it hangs where placeHint has measured its cell, and until then under the card's head; the row of cells stands over the tap
-      // outside while the hint is kept, so that the pointer still reaches the next cell.
+      // outside while the hint is kept, so that a click on another cell reaches it and moves the hint there.
       const skillHint = { dotsOn: false, hintOn: dotsOn, dotsStr: String(dotsOn), dotsOpen: hintOpen, dotsLeave: hintLeave, dotsLift: dotsOn && !s.dotsHover && !this.phone() ? 'position: relative; z-index: 6' : '',
-        hintPos: this.phone() ? P.dots : 'position: absolute; left: ' + (box ? box.x : 76) + 'px; top: ' + (box ? box.y : 104) + 'px; width: min(' + HINT_W + 'px, 100% - ' + 2 * HINT_EDGE + 'px); transform-origin: top ' + (box ? box.from : 'left') + '; ' + HOME_POP + '; padding: 14px',
+        hintPos: this.phone() ? P.dots : 'position: absolute; left: ' + (box ? box.x : 76) + 'px; top: ' + (box ? box.y : 104) + 'px; width: min(' + HINT_W + 'px, 100% - ' + 2 * HINT_EDGE + 'px); transform-origin: ' + (box ? box.from : 'top left') + '; ' + HOME_POP + '; padding: 14px',
         hint: { cell: cellOf(one.st), name: one.name, word: HINT_WORD[one.st], aria: one.name + ', ' + HINT_WORD[one.st], line: HINT_LINE[one.st] || '',
           counted: st.includes(one.st), count: had.done + ' of ' + had.all, part: Math.round(had.done / had.all * 100) + '%' }, ...cells };
       const lp = this.lessonsPart(s, m, key, go, legend, laid, under);

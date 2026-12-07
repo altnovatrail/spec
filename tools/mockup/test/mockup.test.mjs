@@ -268,10 +268,19 @@ test("a skill's hint on a module's card: the one skill, its state's line and its
       card().dotsOpen();
       w.app.flush();
       assert.deepEqual([parts(w)[0], scrim(w)], ["Days and cycles", true], "a click keeps it");
+      // Kept, it stays at its cell under the hover; a click on another cell moves it there, and one on its own cell closes it.
+      const cellEl = (i) => w.frame.querySelector(".nt-subject .nt-cells-open").querySelectorAll(".nt-cell")[i];
+      card().dots[0].at({ pointerType: "mouse" });
+      card().dots[2].at({ pointerType: "pen" });
+      w.app.flush();
+      assert.equal(parts(w)[0], "Days and cycles", "kept, it does not follow the pointer");
+      cellEl(1).click();
+      w.app.flush();
+      assert.deepEqual([parts(w)[0], scrim(w)], ["Even and odd", true], "a click on another cell moves it, kept");
       card().dotsLeave();
       w.app.flush();
       assert.ok(hint(w), "kept, it stays when the pointer leaves");
-      card().dotsOpen();
+      cellEl(1).click();
       w.app.flush();
       assert.equal(hint(w), null, "a click on its cell closes it");
     }
@@ -314,6 +323,48 @@ test("a skill's hint on a module's card: the one skill, its state's line and its
     assert.ok(grade().dots.every((d) => d.name), `${device}: every skill of the grade named`);
     await closed(course);
   }
+});
+
+test("a skill's hint from 600 px hangs beside its cell, the next cell clear, and with room at neither side from the whole row of cells, under it or over it", async () => {
+  const w = await drawState("home-dots", "ipad");
+  const comp = w.app.find("Main")[0].comp, win = w.doc.defaultView;
+  // jsdom lays nothing out: the frame, the row of cells, the cell it tells and the hint take the boxes the test gives them.
+  let W = 1194, cell = { left: 600, top: 300 }, row = { left: 40, top: 280, right: 1150, bottom: 380 };
+  const box = (b) => ({ ...b, width: b.right - b.left, height: b.bottom - b.top, x: b.left, y: b.top });
+  const frame = w.frame;
+  win.Element.prototype.getBoundingClientRect = function () {
+    if (this.matches(".nt-cells-open .nt-cell[data-here]")) return box({ ...cell, right: cell.left + 30, bottom: cell.top + 30 });
+    if (this.matches(".nt-cells-open")) return box(row);
+    return box({ left: 0, top: 0, right: W, bottom: 1000 });
+  };
+  const size = { offsetWidth: (el) => (el.classList.contains("nt-skill-hint") ? 268 : W), offsetHeight: (el) => (el.classList.contains("nt-skill-hint") ? 150 : 1000),
+    clientWidth: () => W, offsetParent: (el) => (el.classList.contains("nt-skill-hint") ? frame : null) };
+  for (const [k, get] of Object.entries(size)) Object.defineProperty(win.HTMLElement.prototype, k, { configurable: true, get() { return get(this); } });
+  const keep = { document: globalThis.document, getComputedStyle: globalThis.getComputedStyle, innerHeight: globalThis.innerHeight };
+  Object.assign(globalThis, { document: w.doc, getComputedStyle: () => ({ overflowY: "visible" }), innerHeight: 1000 });
+  const placed = () => (comp.placeHint(), w.app.flush(), comp.state.dotsBox);
+  try {
+    assert.deepEqual(placed(), { x: 600 - 46 - 268, y: 300, from: "top right" }, "at the cell's left, the next cell clear");
+    cell = { left: 60, top: 300 };
+    assert.deepEqual(placed(), { x: 60 + 30 + 46, y: 300, from: "top left" }, "at its right where the left has no room");
+    assert.match(w.frame.querySelector(".nt-skill-hint").getAttribute("style"), /left: 136px; top: 300px;.* transform-origin: top left;/, "drawn where it was placed");
+    W = 660;
+    cell = { left: 320, top: 300 };
+    row = { left: 40, top: 280, right: 620, bottom: 380 };
+    assert.deepEqual(placed(), { x: 40, y: 380 + 12, from: "top left" }, "room at neither side: under the whole row, at its left edge");
+    W = 610;
+    row = { left: 327, top: 280, right: 590, bottom: 380 };
+    cell = { left: 328, top: 300 };
+    assert.deepEqual(placed(), { x: 590 - 268, y: 392, from: "top right" }, "at the row's right where its left would leave the frame");
+    row = { left: 40, top: 800, right: 620, bottom: 900 };
+    cell = { left: 320, top: 820 };
+    assert.deepEqual(placed(), { x: 40, y: 800 - 12 - 150, from: "bottom left" }, "over the row where there is no room under it");
+    assert.match(w.frame.querySelector(".nt-skill-hint").getAttribute("style"), /transform-origin: bottom left;/);
+  } finally {
+    Object.assign(globalThis, keep);
+    for (const k of Object.keys(keep)) if (keep[k] === undefined) delete globalThis[k];
+  }
+  w.doc.defaultView.close();
 });
 
 test("a mastered skill with no tasks for the profile keeps its state, and is chosen neither by Practise on its card nor on the tile", async () => {
