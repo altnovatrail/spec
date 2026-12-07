@@ -116,7 +116,8 @@ export interface CapabilityRule {
  * of the tasks on the photo of a page, the reading of a task's statement for "Recognise", the
  * Check, in which a model judges the learner's work, the drawing of grown-up mode, in which a model
  * with none of the tutor's limits acts on the sheet as a grown-up asks, and the portrait's letter,
- * which words the aggregates of a learner's evidence log for the adult who reads it, with no work.
+ * which words the aggregates of a learner's evidence log for the learner and the adult of the
+ * account, with no work.
  */
 export type Capability = "handwriting_reading" | "text_reading" | "solution_analysis" | "rubric_assessment" | "hint" | "correct_answer_words" | "voice" | "task_finding" | "statement_reading" | "task_checking" | "drawing" | "learner_summary";
 

@@ -105,7 +105,7 @@ export const STATES = [
   { name: "settings-device", title: "Settings: this device — its voice, what each profile keeps on it, and erasing it", from: "settings", shows: "Erase this", run: (t) => t.v().st.sideGroups[0].rows[0].open() },
   { name: "settings-key", title: "Settings: own AI key — the provider, the key, keeping it here, Connect, and what happens to it", from: "settings", shows: "About the key", run: (t) => t.v().st.sideGroups[0].rows[2].open() },
   { name: "settings-key-on", title: "Settings: own AI key connected — the provider and its last four, keeping it here, Replace and Remove", from: "settings-key", shows: "Replace the key", run: (t) => t.c.setState({ stKeyText: "sk-ant-api03", stKeyKeep: true, stKeyOn: true }) },
-  { name: "home-bell", title: "Home, the notifications: the next version of the privacy policy, its day and the way to it", from: "home", shows: "Privacy Policy: version 3", run: (t) => t.v().hs.toggleBell() },
+  { name: "home-bell", title: "Home, the notifications: under Documents the next version of the privacy policy, its day, the way to it and its ×; the trash of the heading", from: "home", shows: "Privacy Policy: version 3", run: (t) => t.v().hs.toggleBell() },
   { name: "home-bell-keep", title: "Home, the notifications while a profile keeps its works on the server: that it can be turned off before the day", from: "home", shows: "turn that off in Settings", run: (t) => (t.c.setState({ stSaved: { [t.c.profilesNow()[0].id]: { keep: true } } }), t.v().hs.toggleBell()) },
   { name: "home-bell-none", title: "Home, the notifications with nothing new", from: "home", shows: "Nothing new yet", run: (t) => (t.c.setState({ bellNone: true }), t.v().hs.toggleBell()) },
   { name: "home-quota", title: "Home, tutor time by its ring at the top right: a fifth used, green", from: "home", shows: "Plenty left today", run: (t) => (t.c.setState({ quotaPct: 20, quotaOut: false }), t.v().hs.toggleQuota()) },
@@ -117,7 +117,8 @@ export const STATES = [
   { name: "home-tasks", title: "Home, which tasks to solve: the tutor's choice or a skill of the learner's own", from: "home", shows: "Which tasks to solve?", run: (t) => t.v().mods[0].pickOpen() },
   { name: "home-tasks-own", title: "Home, a skill of the learner's own chosen for a module's tasks", from: "home-tasks", shows: "Tasks on this skill alone", run: (t) => t.v().mods[0].rec[1].pick() },
   { name: "home-adaptive", title: "Home, what the kind Adaptive means, opened from its mark", from: "home", shows: "The module adapts to the learner", run: (t) => t.v().mods[0].kindOpen() },
-  { name: "home-dots", title: "Home, the legend of a module's squares of skills, a skill under the pointer", from: "home", shows: "Each square is one skill, 45 in all", run: (t) => (t.v().mods[0].dotsOpen(), t.v().mods[0].dots[30].at()) },
+  { name: "home-dots", title: "Home, the hint of a skill in progress, from its square on a module's card: its state, what it means and how many of its tasks are done", from: "home", shows: "The tutor gives tasks on this skill now", run: (t) => (t.v().mods[0].dotsOpen(), t.v().mods[0].dots[30].at()) },
+  { name: "home-dots-rubric", title: "Home, the hint of a skill with a rubric: its mark alone, no count of tasks", from: "home", shows: "Topic sentence", run: (t) => (t.v().mods[1].dotsOpen(), t.v().mods[1].dots[2].at()) },
   // The lessons remade and open, by the demo's switch lessonsOpen: each card's choice of Skills or Lessons, and its lesson's tile with the ring.
   { name: "home-lessons-skills", title: "Home once the lessons are remade: Skills shown, the lesson's tile with the ring of the lessons passed", from: "home", shows: "3 of 8 lessons passed", run: (t) => t.c.setState({ lessonsOpen: true }) },
   { name: "home-lessons", title: "Home once the lessons are remade: Lessons shown, a square for each lesson by tier, the next one ringed", from: "home-lessons-skills", shows: "All lessons", run: (t) => t.v().mods[0].showLessons() },
@@ -251,10 +252,14 @@ export const STATES = [
     },
   },
   { name: "cog-next-none", desktop: true, title: "The cognitive map with no goal, Next: no list, Start and its note", from: "cog-goal-none", shows: "Start chooses across all modules.", run: (t) => t.vals("CognitiveMap").toggleNext() },
-  // The bell: a goal's ends, by the board's list — reached, its month over, removed —, each with its day and the way to the map.
-  { name: "cog-bell", desktop: true, title: "The cognitive map, the bell: the legal text's line, then the goals' ends, newest first, each with its day and Open the cognitive map", from: "cog", shows: "Goal “Space and shapes” removed: a month passed", run: (t) => (t.c.setState({ cogEnds: 3 }), t.v().hs.toggleBell()) },
-  { name: "home-bell-goal", title: "Home with a goal's end not yet seen: the bell's red dot, then its line", from: "home", shows: "Goal “Numbers and counting” reached", run: (t) => (t.c.setState({ cogEnds: 1, bellSeen: ["privacy-3"] }), t.v().hs.toggleBell()) },
-  { name: "cog-bell-open", title: "Open the cognitive map from a goal's end in the bell", from: "home-bell-goal", shows: "58 of 100 · until 3 January", run: (t) => t.v().hs.bellNews[1].read() },
+  // The bell: a line for each goal of the board's ends, by its latest — reached, nothing left, removed, its month over —, the earlier ones folded;
+  // a line removed, all removed, and the bar that gives them back.
+  { name: "cog-bell", desktop: true, title: "The cognitive map, the bell: Documents, then Goals, a line for each goal with how it last ended and the day, newest first, the earlier ends behind 3 more", from: "cog", shows: "Removed: nothing is left to do · 29 November", run: (t) => (t.c.setState({ cogEnds: 7 }), t.v().hs.toggleBell()) },
+  { name: "cog-bell-more", desktop: true, title: "The bell, 3 more of a goal unfolded: its earlier ends, each with its day and time", from: "cog-bell", shows: "27 November, 18:31", run: (t) => t.v().hs.bellGoals[0].toggleMore() },
+  { name: "cog-bell-removed", desktop: true, title: "The bell, a goal's line removed by its ×: the bar Notification removed, with Undo", from: "cog-bell", shows: "Notification removed", run: (t) => t.v().hs.bellGoals[1].remove() },
+  { name: "cog-bell-cleared", desktop: true, title: "The bell, all removed by the trash of the heading: Nothing new yet, and the bar Notifications removed, with Undo", from: "cog-bell", shows: "Notifications removed", run: (t) => t.v().hs.bellClear() },
+  { name: "home-bell-goal", title: "Home with a goal's end not yet seen: the bell's red dot, then its line", from: "home", shows: "Reached · 30 November", run: (t) => (t.c.setState({ cogEnds: 1, bellSeen: ["privacy-3"] }), t.v().hs.toggleBell()) },
+  { name: "cog-bell-open", title: "The cognitive map opened by a goal's line of the bell", from: "home-bell-goal", shows: "58 of 100 · until 3 January", run: (t) => t.v().hs.bellGoals[0].open() },
   {
     name: "cog-progress", desktop: true,
     title: "The cognitive map, Progress: the week bar, the chart of the skills mastered by week and the map of this week, a row per area",
@@ -307,7 +312,7 @@ export const STATES = [
   // The tutor's letter, which app does not build yet, by the board's switch: the states of the letter.
   {
     name: "cog-portrait-letter", desktop: true,
-    title: "The cognitive map, Portrait with the tutor's letter: the indicators, December's letter, written on 1 December, with its actions, and the books to read together",
+    title: "The cognitive map, Portrait with the tutor's letter: the indicators, December's letter, written on 1 December, with its actions, and the books to read",
     from: "cog",
     shows: "Written by AI on 1 December, from 46 tasks and 3 essays · may be wrong — something is wrong here",
     run: (t) => (t.c.setState({ cogLetters: true }), t.vals("CognitiveMap").tabs[2].go()),
@@ -342,7 +347,7 @@ export const STATES = [
   { name: "cog-portrait-letter-empty", desktop: true, title: "The cognitive map, Portrait with the tutor's letter of a profile younger than 28 days: its own indicators, no portrait yet", from: "cog-portrait-letter", shows: "No portrait yet", run: (t) => t.c.setState({ cogFresh: true }) },
   { name: "cog-portrait-letter-thin", desktop: true, title: "The cognitive map, Portrait of a profile older than 28 days with 7 tasks in them and no letter yet: its own indicators, no portrait yet", from: "cog", shows: "1 in 7 tasks", run: (t) => (t.c.setState({ cogLetters: true }), t.comp("CognitiveMap").setState({ lt: null, cause: "portrait" }), t.vals("CognitiveMap").tabs[2].go()) },
   { name: "cog-portrait-letter-thin-kept", desktop: true, title: "The cognitive map, Portrait of a profile with 7 tasks in its 28 days that had a letter: November's letter stands, Refresh shut, and why", from: "cog", shows: "Refresh needs 10 tasks in the last 4 weeks.", run: (t) => (t.c.setState({ cogLetters: true }), t.comp("CognitiveMap").setState({ lt: "nov", cause: "portrait" }), t.vals("CognitiveMap").tabs[2].go()) },
-  { name: "cog-portrait-letter-no-books", desktop: true, title: "The cognitive map, a letter with no books: the letter across the card, no Read together", from: "cog", shows: "Written by AI on 1 December", run: (t) => (t.c.setState({ cogLetters: true }), t.comp("CognitiveMap").setState({ books: 0 }), t.vals("CognitiveMap").tabs[2].go()) },
+  { name: "cog-portrait-letter-no-books", desktop: true, title: "The cognitive map, a letter with no books: the letter across the card, no What to read", from: "cog", shows: "Written by AI on 1 December", run: (t) => (t.c.setState({ cogLetters: true }), t.comp("CognitiveMap").setState({ books: 0 }), t.vals("CognitiveMap").tabs[2].go()) },
   { name: "cog-portrait-report", desktop: true, title: "The cognitive map, something is wrong here under the letter: the form Report a problem with the letter's words", from: "cog-portrait-letter", shows: "Report a problem with these words", run: (t) => t.vals("CognitiveMap").p.report() },
   // A profile with no subject connected, by the board's switch alone: the map's title and the way to Subjects.
   { name: "cog-empty", desktop: true, title: "The cognitive map of a profile with no subject: no subjects yet, and Open Subjects", from: "cog", shows: "No subjects yet", run: (t) => t.c.setState({ cogNone: true }) },
@@ -669,13 +674,26 @@ export const STATES = [
       t.v().mods[0].pickOpen();
     },
   },
-  // A child's cognitive map: the same tabs and numbers, the goal set and removed by a grown-up and the letter a grown-up's, each behind the PIN of the profile's menu.
+  {
+    name: "later-home-dots-no-tasks",
+    title: "Later: a child's Home, the hint of the skill with no tasks for the profile: Needs the tutor and why, no count of tasks",
+    slice: "later",
+    from: "later-map-no-tasks",
+    shows: "Its tasks need the tutor, not open for this profile yet",
+    run: (t) => {
+      t.v().hs.goHome();
+      t.settle();
+      const card = t.v().mods[0];
+      card.dotsOpen();
+      card.dots.find((d) => d.name === "Enumeration").at();
+    },
+  },
+  // A child's cognitive map: the same tabs, numbers and letter, which the child reads with no PIN; the goal set and removed by a grown-up and a report of the letter sent by one, each behind the PIN of the profile's menu.
   { name: "later-cog", desktop: true, title: "Later: a child's cognitive map, the goal set by a grown-up, Remove the goal behind the PIN", slice: "later", from: "later-home", shows: "Set by a grown-up", run: (t) => t.v().hs.nav[2].go() },
   { name: "later-cog-ability", desktop: true, title: "Later: a child's cognitive map, an ability's window: ★ Make it the goal instead behind the PIN", slice: "later", from: "later-cog", shows: "★ Make it the goal instead", run: (t) => abRow(t, "Space and shapes").pick() },
   { name: "later-cog-pin", desktop: true, title: "Later: a child's cognitive map, ★ Make it the goal instead tapped: the PIN of the profile's menu, for the goal", slice: "later", from: "later-cog-ability", shows: "To set the goal for the tutor", run: (t) => t.vals("CognitiveMap").ap.goalGo() },
   { name: "later-cog-goal", desktop: true, title: "Later: a child's cognitive map, the PIN entered: the goal saved, Space and shapes", slice: "later", from: "later-cog-pin", shows: "64 of 100 · until 3 January", run: pinIn },
-  { name: "later-cog-portrait", desktop: true, title: "Later: a child's cognitive map, Portrait with the tutor's letter: the indicators, and in place of the letter that it is a grown-up's", slice: "later", from: "later-cog", shows: "The tutor’s letter is for a grown-up", run: (t) => (t.c.setState({ cogLetters: true }), t.vals("CognitiveMap").tabs[2].go()) },
-  { name: "later-cog-letter", desktop: true, title: "Later: a child's cognitive map, the letter opened by a grown-up with the PIN", slice: "later", from: "later-cog-portrait", shows: "The tutor’s letter · December", run: (t) => (t.vals("CognitiveMap").p.openLetter(), pinIn(t)) },
+  { name: "later-cog-portrait", desktop: true, title: "Later: a child's cognitive map, Portrait with the tutor's letter: the indicators and the letter, as an adult learner's, with no PIN; to report it, a grown-up's PIN", slice: "later", from: "later-cog", shows: "if it seems wrong, tell a grown-up", run: (t) => (t.c.setState({ cogLetters: true }), t.vals("CognitiveMap").tabs[2].go()) },
   // A child's cognitive map, whose age category the deployment admits no AI for: Rounding and Area of a shape, whose tasks the tutor alone reads.
   { name: "later-cog-no-tasks", desktop: true, title: "Later: a child's cognitive map, Progress and the legend from ?: a skill with no tasks for the profile grey by the hourglass, and why", slice: "later", from: "later-cog", shows: "Needs the tutor", run: (t) => (t.vals("CognitiveMap").tabs[1].go(), t.settle(), t.vals("CognitiveMap").toggleLegend()) },
   { name: "later-cog-no-tasks-skill", desktop: true, title: "Later: a child's cognitive map, the skills of Numbers and counting: a skill with no tasks grey by the hourglass, and why", slice: "later", from: "later-cog", shows: "Its tasks need the tutor, not open for this profile yet", run: (t) => (abRow(t, "Numbers and counting").pick(), t.settle(), t.vals("CognitiveMap").ap.openSkills()) },

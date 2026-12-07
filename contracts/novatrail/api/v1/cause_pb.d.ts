@@ -240,8 +240,8 @@ export declare const EngineChoiceSchema: GenMessage<EngineChoice>;
  * and module the engine's choice across the modules takes, in two of its every three choices; the
  * corridor, consolidation, repetition and probes stay as they are. With none, the tutor leads the
  * modules evenly. An adult sets it, `AccountService.SetGoal`, for a month at most, and the learner
- * sees it, a child too. It ends by its result, when its month is over or when removed, and `api`
- * keeps a record of each end, `GoalEnd`.
+ * sees it, a child too. It ends by its result, when nothing of its area is left to do, when its
+ * month is over or when removed, and `api` keeps a record of each end, `GoalEnd`.
  *
  * @generated from message novatrail.api.v1.Goal
  */
@@ -323,14 +323,14 @@ export declare type GoalItem = Message<"novatrail.api.v1.GoalItem"> & {
 export declare const GoalItemSchema: GenMessage<GoalItem>;
 
 /**
- * An end of the goal for the tutor, which `api` alone writes: the goal reached, checked after
- * each answer that gives evidence and whenever `api` reads the goal; its month over, checked by
- * its `until` whenever `api` reads the goal, `SetGoal` before it applies too; or the goal
- * removed by `SetGoal`. A goal
- * replaced by another area has no end, nor have the goals saved before a goal held one area with
- * its month, all of which `api` removed at that change. `api` keeps each end 30 days from its
- * moment, gives it with the profile, `Profile.goal_ends`, puts it into the export, and deletes it
- * with the profile; the bell of `app` tells it, and what the device has shown the device keeps.
+ * An end of the goal for the tutor, which `api` alone writes: the goal reached, or nothing of its
+ * area left to do, either checked after each answer that gives evidence and whenever `api` reads
+ * the goal; its month over, checked by its `until` whenever `api` reads the goal, `SetGoal` before
+ * it applies too; or the goal removed by `SetGoal`. A goal replaced by another area has no end, nor
+ * have the goals saved before a goal held one area with its month, all of which `api` removed at
+ * that change. `api` keeps each end 30 days from its moment, gives it with the profile,
+ * `Profile.goal_ends`, puts it into the export, and deletes it with the profile; the bell of `app`
+ * tells it, and what the device has shown the device keeps.
  *
  * @generated from message novatrail.api.v1.GoalEnd
  */
@@ -1003,9 +1003,7 @@ export enum GoalEndReason {
   UNSPECIFIED = 0,
 
   /**
-   * Reached: the area's ability level over every module 80 or more on 20 tasks or more, or no
-   * skill of the area left for the engine — none not mastered with a task of the pool, within
-   * reach now or later —, whichever came first.
+   * Reached: the area's ability level over every module 80 or more on 20 tasks or more.
    *
    * @generated from enum value: GOAL_END_REASON_REACHED = 1;
    */
@@ -1024,6 +1022,15 @@ export enum GoalEndReason {
    * @generated from enum value: GOAL_END_REASON_REMOVED = 3;
    */
   REMOVED = 3,
+
+  /**
+   * Nothing left to do: no skill of the area left for the engine — none not mastered with a task
+   * of the pool, within reach now or later —, while its level is not reached. No success of the
+   * learner's and no act of an adult: neither reached nor removed by hand.
+   *
+   * @generated from enum value: GOAL_END_REASON_NOTHING_LEFT = 4;
+   */
+  NOTHING_LEFT = 4,
 }
 
 /**

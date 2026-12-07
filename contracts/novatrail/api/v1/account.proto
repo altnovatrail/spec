@@ -160,7 +160,8 @@ service AccountService {
   // `GOAL_END_REASON_REMOVED`; with no goal, it changes nothing. A goal of more than one item, an
   // item of a skill or of neither, or an area that is no code of the closed list of the module
   // format gets `invalid_argument`. `api` checks the end of the goal first, as at every reading of
-  // it, so a goal whose month is over ends `GOAL_END_REASON_MONTH_OVER` before the request applies.
+  // it, so a goal whose month is over ends `GOAL_END_REASON_MONTH_OVER` before the request applies,
+  // and one reached, or with nothing of its area left to do, by its own reason.
   // An area in place of another replaces the goal, with no end of the one before; the area of the
   // goal again starts a new month from the request, a new `set_at` and `until`. `api` appends each
   // goal set, and each removal, to the evidence log, a fact for `learner-model`, as it appends the

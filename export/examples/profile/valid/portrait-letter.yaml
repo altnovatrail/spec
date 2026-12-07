@@ -1,7 +1,7 @@
 # Synthetic: no learner's data. IDs, times and values are made up. The profile's portrait's letter:
 # three paragraphs of words and names of skills and areas, a book of a module's reading list with
 # why, the skill where it is hard; and a report of a problem with the letter, which names no attempt.
-format: 10
+format: 11
 profile_id: "p-2"
 owner: false
 pseudonym: "Orbit"

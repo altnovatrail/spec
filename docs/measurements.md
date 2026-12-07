@@ -586,6 +586,7 @@ How what epic E10 saved is kept from growing back: budgets of size in `docs-chec
 | `-workspaces-spec` — epic E36, at its archive | 2026-12-03T17:04 … 2026-12-04T02:39 | 5 | 660 / 292 | 188.8 / 63.7 | 2 | $65.82 | 164.3 |
 | `-workspaces-spec` — epic E37, at its archive | 2026-12-04T03:01 … 2026-12-04T19:10 | 6 | 720 / 407 | 187.1 / 90.1 | 1 | $73.25 | 162.1 |
 | `-workspaces-spec` — epic E41, at its archive, with the sessions beside it | 2026-12-04T20:36 … 2026-12-05T16:00 | 8 | 912 / 1,435 | 178.0 / 120.0 | 2 | $174.39 | 151.1 |
+| `-workspaces-spec` — epic E43, at its archive | 2026-12-06T14:53 … 2026-12-07T02:36 | 4 | 509 / 2,145 | 221.2 / 177.3 | 4 | $32.02 | 164.7 |
 
 - In `spec`, part 2 of E10 lowered the context of a main call from 448.5 to 183.2 thousand, −59%, and of a subagent's from 109.2 to 90.4. The windows differ in work: E4 and E9 against the edits of E10.
 - The other 12 took E10's savings by the tasks of row 7 of [COORDINATION.md](../COORDINATION.md), all but `learner-model` by 2026-11-13. Their first rows are their "before", from 292.4 to 398.5 thousand for a main call.
@@ -610,12 +611,13 @@ How what epic E10 saved is kept from growing back: budgets of size in `docs-chec
 - The row of epic E31 runs from its split, 2026-12-01T00:38:17Z, to its archive, `--project=-workspaces-spec`: one session of the orchestrator, compacted in place, beside E29 until its ship, with executors in the containers of the other repositories, whose own folders it does not count.
 - The row of epic E32 runs from its split, 2026-12-02T01:40:03Z: the orchestrator and its six executors in spec's container.
 - The row of epic E33 runs from 2026-12-02T03:00, so its first minutes are also the end of E32's row and its archive: the session of the map, a subagent for each task and spec's executor; the executors of `engine`, `learner-model` and `sim` are in their own folders. 17% below the reference, 189.7.
-- The row of epic E34 runs from its split, 2026-12-02T16:20, to its archive: the session of the map, a subagent for each task and spec's executor, and the sessions of `spec` beside it on `e32` — E39 and the two of the Home card —, which the recipe does not tell apart in one folder; 5% below the reference, 189.7.
-- The row of epic E39 runs from its first day, 2026-12-02, to its archive, with every other session of `spec` on `e32` in that window, so it overlaps the rows of E32 to E34. 9% below the reference, 189.7.
-- The row of epic E35 runs from its split, 2026-12-02T21:50, to its archive, with the sessions of `spec` beside it on `e32`, so it overlaps the row of E39. 2% above the reference, 189.7.
-- The row of epic E36 runs from its split, 2026-12-03T17:04, to its archive; its tasks ran by the author's word «работай автономно». 13% below the reference, 189.7.
-- The row of epic E37 runs from its split, 2026-12-04T03:01, to its archive, with an inbox triage and a later epic's mockup in `spec`'s folder beside it; its paid eval is `tutor`'s. 15% below the reference, 189.7.
+- E34: from its split, 2026-12-02T16:20, to its archive, with the sessions of `spec` beside it on `e32` — E39 and the Home card —, which the recipe does not tell apart; 5% below the reference.
+- E39: from its first day, 2026-12-02, to its archive, with every session of `spec` on `e32` then, overlapping E32 to E34; 9% below the reference.
+- E35: from its split, 2026-12-02T21:50, to its archive, with `spec`'s sessions on `e32`, overlapping E39; 2% above the reference.
+- E36: from its split, 2026-12-03T17:04, to its archive, by the word «работай автономно»; 13% below the reference.
+- E37: from its split, 2026-12-04T03:01, to its archive, with an inbox triage and a later mockup beside it; its paid eval is `tutor`'s; 15% below the reference.
 - The row of epic E41 runs from its split, 2026-12-04T20:36, to its archive, with widgets' E6 in `spec`'s folder beside it; its tasks ran by the author's word «автономно». 6% below the reference, 189.7.
+- E43: from its split to its archive; the cost is Opus's alone — 2,097 of 2,655 calls ran on `claude-fable-5-2`, unpriced in `tools/tokens/prices.mjs`. 17% above the reference, under 25%.
 - The monthly row of `module-kit` needs the fix of 2026-11-12: a path the user may not look at is not a file for the recipe, and the report is printed (`tools/tokens/report.mjs`, `fileCheck`).
 
 **The threshold** of a new analysis: the context of a main call more than 25% above the repository's reference, over at least 300 main calls; or three raises of a budget since the last analysis, by `git log` of the budgets file; or a quarter since the last check of Claude Code's changelog. The analysis then becomes a task outside an epic in `run/TASKS.md`. A raise is a commit of a file of budgets that raises one limit or more; a repository's first `docs-budgets.json`, a limit held only until a translation and a lowering are not raises. The threshold counts every main call; an analysis by its first condition begins with the context of a session's first 80: at the reference or below it, the excess is the length of tasks, which the rules of RUN.md split, not what the sessions read. In `spec`, the window of the reference holds 141.8 thousand for a call among the first 80, read 2026-11-18.

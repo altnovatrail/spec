@@ -206,6 +206,167 @@ test("a skill with no tasks for the profile: grey with why on its map and its ca
   }
 });
 
+test("a skill's hint on a module's card: the one skill, its state's line and its tasks done, a mark alone, a skill with no tasks with why; no legend of the states", async () => {
+  const flat = (el) => el.textContent.replace(/\s+/g, " ").trim();
+  const closed = async (w) => (w.doc.defaultView.close(), new Promise((resolve) => setImmediate(resolve)));
+  const hint = (w) => w.frame.querySelector(".nt-skill-hint");
+  const parts = (w) => [".nt-hint-head b", ".nt-hint-head b + span", ".nt-hint-line", ".nt-hint-count span", ".nt-hint-count b"].map((q) => (hint(w).querySelector(q) ? flat(hint(w).querySelector(q)) : null));
+  const scrim = (w) => [...w.frame.querySelectorAll('button[aria-label="Close"]')].some((b) => (b.getAttribute("style") || "").includes("inset: 0"));
+  for (const device of ["ipad", "phone"]) {
+    const w = await drawState("home-dots", device);
+    const card = () => w.app.find("Main")[0].comp.renderVals().mods[0];
+    assert.deepEqual(parts(w), ["Logic puzzles", "In progress", "The tutor gives tasks on this skill now", "Tasks done", "4 of 8"], device);
+    assert.equal(hint(w).getAttribute("aria-label"), "Logic puzzles, In progress", device);
+    assert.equal(hint(w).querySelector(".nt-cell").getAttribute("data-state"), "in-progress", `${device}: the state's cell beside the title`);
+    assert.match(hint(w).querySelector(".nt-hint-bar i").getAttribute("style"), /inline-size: 50%/, `${device}: the bar as wide as the share done`);
+    assert.deepEqual([...hint(w).querySelectorAll("button")].map((b) => b.getAttribute("aria-label")), device === "phone" ? ["Close"] : [], `${device}: no Skill map and no Got it; the sheet's close on the phone`);
+    assert.equal(w.frame.querySelector(".nt-subject .nt-kind-pop"), null, `${device}: no legend of the states`);
+    assert.ok(!flat(w.frame).includes("Each square is one skill"), device);
+    assert.equal(w.frame.querySelectorAll(".nt-cell[data-here]").length, 1, `${device}: the cell it tells`);
+    assert.equal(scrim(w), true, `${device}: kept, a tap outside closes it`);
+
+    // The pointer on another cell moves it; each state its line; a skill mastered or to review has every task done, one not begun none.
+    const LINE = { mastered: "The learner solves such tasks with confidence", "time-to-review": "Mastered, but not met for a while: the tutor will give a task soon",
+      "in-progress": "The tutor gives tasks on this skill now", "ready-to-start": "The skills it builds on are done", locked: "The skills it builds on come first" };
+    const WORD = { mastered: "Mastered", "time-to-review": "Time to review", "in-progress": "In progress", "ready-to-start": "Ready to start", locked: "Locked" };
+    for (const [i, cell] of card().dots.entries()) {
+      cell.at();
+      w.app.flush();
+      const [name, word, line, , count] = parts(w);
+      assert.deepEqual([name, word, line], [cell.name, WORD[cell.st], LINE[cell.st]], `${device}: cell ${i}`);
+      const [done, all] = count.split(" of ").map(Number);
+      assert.ok(all >= 5 && all <= 9, `${device}: ${name}: a pool of ${all}`);
+      if (cell.st === "mastered" || cell.st === "time-to-review") assert.equal(done, all, `${device}: ${name}`);
+      else if (cell.st === "in-progress") assert.ok(done >= 1 && done < all, `${device}: ${name}: ${count}`);
+      else assert.equal(done, 0, `${device}: ${name}`);
+    }
+
+    // Its own button closes it. Opened with no cell under a pointer, as from the keyboard: the first skill in progress.
+    card().dotsOpen();
+    w.app.flush();
+    assert.equal(hint(w), null, `${device}: closed`);
+    card().dotsOpen();
+    w.app.flush();
+    assert.deepEqual(parts(w).slice(0, 2), ["Days and cycles", "In progress"], `${device}: the first skill in progress`);
+    card().dotsOpen();
+    w.app.flush();
+
+    // The hover of a mouse or a stylus opens it with no scrim on the iPad, follows the pointer and ends when the pointer leaves the cells;
+    // a click keeps it. The phone's sheet opens on no hover; a finger's tap opens it kept, and a tap on another cell moves it.
+    card().dots[0].at({ pointerType: "mouse" });
+    w.app.flush();
+    if (device === "phone") assert.equal(hint(w), null, "the phone: no hover");
+    else {
+      assert.deepEqual([parts(w)[0], scrim(w)], ["Counting on", false], "hover: the hint, and no scrim");
+      card().dots[13].at({ pointerType: "pen" });
+      w.app.flush();
+      assert.equal(parts(w)[0], "Days and cycles", "it follows the pointer");
+      card().dotsLeave();
+      w.app.flush();
+      assert.equal(hint(w), null, "the pointer off the cells closes it");
+      card().dots[13].at({ pointerType: "mouse" });
+      card().dotsOpen();
+      w.app.flush();
+      assert.deepEqual([parts(w)[0], scrim(w)], ["Days and cycles", true], "a click keeps it");
+      // Kept, it stays at its cell under the hover; a click on another cell moves it there, and one on its own cell closes it.
+      const cellEl = (i) => w.frame.querySelector(".nt-subject .nt-cells-open").querySelectorAll(".nt-cell")[i];
+      card().dots[0].at({ pointerType: "mouse" });
+      card().dots[2].at({ pointerType: "pen" });
+      w.app.flush();
+      assert.equal(parts(w)[0], "Days and cycles", "kept, it does not follow the pointer");
+      cellEl(1).click();
+      w.app.flush();
+      assert.deepEqual([parts(w)[0], scrim(w)], ["Even and odd", true], "a click on another cell moves it, kept");
+      card().dotsLeave();
+      w.app.flush();
+      assert.ok(hint(w), "kept, it stays when the pointer leaves");
+      cellEl(1).click();
+      w.app.flush();
+      assert.equal(hint(w), null, "a click on its cell closes it");
+    }
+    card().dots[1].at({ pointerType: "touch" });
+    card().dotsOpen();
+    w.app.flush();
+    assert.deepEqual([parts(w)[0], scrim(w)], ["Even and odd", true], `${device}: a tap opens it kept`);
+    card().dots[2].at({ pointerType: "touch" });
+    card().dotsOpen();
+    w.app.flush();
+    assert.equal(parts(w)[0], "Perimeter", `${device}: a tap on another cell moves it`);
+    card().dots[2].at({ pointerType: "touch" });
+    card().dotsOpen();
+    w.app.flush();
+    assert.equal(hint(w), null, `${device}: a tap on its own cell closes it`);
+    await closed(w);
+
+    // A mark is its word alone; a skill with no tasks for the profile has why, and neither a count of tasks.
+    const rubric = await drawState("home-dots-rubric", device);
+    assert.deepEqual(parts(rubric), ["Topic sentence", "Feedback by criteria", null, null, null], device);
+    assert.equal(rubric.frame.querySelector(".nt-hint-bar"), null, `${device}: no bar`);
+    const essays = rubric.app.find("Main")[0].comp.renderVals().mods[1];
+    assert.equal(new Set(essays.dots.map((d) => d.name)).size, 18, `${device}: each of the 18 skills its own name`);
+    await closed(rubric);
+
+    const child = await drawState("later-home-dots-no-tasks", device);
+    assert.deepEqual(parts(child), ["Enumeration", "Needs the tutor", "Its tasks need the tutor, not open for this profile yet", null, null], device);
+    assert.equal(child.frame.querySelector(".nt-hint-bar"), null, `${device}: no bar`);
+    assert.equal(child.frame.querySelector(".nt-cell[data-here]").getAttribute("data-state"), "no-tasks", `${device}: its cell on the card`);
+    assert.match(child.frame.querySelector(".nt-subject .nt-cells-open").getAttribute("aria-label"), /^All the skills: Mastered: 14, Time to review: 3, In progress: 5, Ready to start: \d+, Locked: \d+, Needs the tutor: 1$/, device);
+    await closed(child);
+
+    // A course's card: the hint of its grade's skills, each named.
+    const course = await drawState("home-course", device);
+    const grade = () => course.app.find("Main")[0].comp.renderVals().mods[0];
+    grade().gradesToggle();
+    grade().dotsOpen();
+    course.app.flush();
+    assert.deepEqual(parts(course).slice(0, 4), [grade().dots.find((d) => d.st === "in-progress").name, "In progress", "The tutor gives tasks on this skill now", "Tasks done"], `${device}: the course's card`);
+    assert.ok(grade().dots.every((d) => d.name), `${device}: every skill of the grade named`);
+    await closed(course);
+  }
+});
+
+test("a skill's hint from 600 px hangs beside its cell, the next cell clear, and with room at neither side from the whole row of cells, under it or over it", async () => {
+  const w = await drawState("home-dots", "ipad");
+  const comp = w.app.find("Main")[0].comp, win = w.doc.defaultView;
+  // jsdom lays nothing out: the frame, the row of cells, the cell it tells and the hint take the boxes the test gives them.
+  let W = 1194, cell = { left: 600, top: 300 }, row = { left: 40, top: 280, right: 1150, bottom: 380 };
+  const box = (b) => ({ ...b, width: b.right - b.left, height: b.bottom - b.top, x: b.left, y: b.top });
+  const frame = w.frame;
+  win.Element.prototype.getBoundingClientRect = function () {
+    if (this.matches(".nt-cells-open .nt-cell[data-here]")) return box({ ...cell, right: cell.left + 30, bottom: cell.top + 30 });
+    if (this.matches(".nt-cells-open")) return box(row);
+    return box({ left: 0, top: 0, right: W, bottom: 1000 });
+  };
+  const size = { offsetWidth: (el) => (el.classList.contains("nt-skill-hint") ? 268 : W), offsetHeight: (el) => (el.classList.contains("nt-skill-hint") ? 150 : 1000),
+    clientWidth: () => W, offsetParent: (el) => (el.classList.contains("nt-skill-hint") ? frame : null) };
+  for (const [k, get] of Object.entries(size)) Object.defineProperty(win.HTMLElement.prototype, k, { configurable: true, get() { return get(this); } });
+  const keep = { document: globalThis.document, getComputedStyle: globalThis.getComputedStyle, innerHeight: globalThis.innerHeight };
+  Object.assign(globalThis, { document: w.doc, getComputedStyle: () => ({ overflowY: "visible" }), innerHeight: 1000 });
+  const placed = () => (comp.placeHint(), w.app.flush(), comp.state.dotsBox);
+  try {
+    assert.deepEqual(placed(), { x: 600 - 46 - 268, y: 300, from: "top right" }, "at the cell's left, the next cell clear");
+    cell = { left: 60, top: 300 };
+    assert.deepEqual(placed(), { x: 60 + 30 + 46, y: 300, from: "top left" }, "at its right where the left has no room");
+    assert.match(w.frame.querySelector(".nt-skill-hint").getAttribute("style"), /left: 136px; top: 300px;.* transform-origin: top left;/, "drawn where it was placed");
+    W = 660;
+    cell = { left: 320, top: 300 };
+    row = { left: 40, top: 280, right: 620, bottom: 380 };
+    assert.deepEqual(placed(), { x: 40, y: 380 + 12, from: "top left" }, "room at neither side: under the whole row, at its left edge");
+    W = 610;
+    row = { left: 327, top: 280, right: 590, bottom: 380 };
+    cell = { left: 328, top: 300 };
+    assert.deepEqual(placed(), { x: 590 - 268, y: 392, from: "top right" }, "at the row's right where its left would leave the frame");
+    row = { left: 40, top: 800, right: 620, bottom: 900 };
+    cell = { left: 320, top: 820 };
+    assert.deepEqual(placed(), { x: 40, y: 800 - 12 - 150, from: "bottom left" }, "over the row where there is no room under it");
+    assert.match(w.frame.querySelector(".nt-skill-hint").getAttribute("style"), /transform-origin: bottom left;/);
+  } finally {
+    Object.assign(globalThis, keep);
+    for (const k of Object.keys(keep)) if (keep[k] === undefined) delete globalThis[k];
+  }
+  w.doc.defaultView.close();
+});
+
 test("a mastered skill with no tasks for the profile keeps its state, and is chosen neither by Practise on its card nor on the tile", async () => {
   const flat = (el) => el.textContent.replace(/\s+/g, " ").trim();
   const WHY = "Its tasks need the tutor, not open for this profile yet";
@@ -669,7 +830,7 @@ test("the goal for the tutor: one area, set from its window in place of the one 
     assert.match(flat(w.frame.querySelector(".cm-goal")), /Logic and reasoning 75 of 100 · until 3 January Remove the goal/);
     assert.deepEqual(abRows(w.frame).map((r) => r.tag), ["strength", "★ the tutor’s goal", "room to grow", "new ability"], "one goal: the star moves");
     const bell = () => (main.renderVals().hs.toggleBell(), w.app.flush(), flat(w.frame.querySelector(".nt-pop[aria-label=Notifications]")));
-    assert.doesNotMatch(bell(), /Goal “/, "a goal replaced has no end: nothing of a goal in the bell");
+    assert.doesNotMatch(bell(), /Goals/, "a goal replaced has no end: nothing of a goal in the bell");
     main.renderVals().hs.toggleBell();
     w.app.flush();
     assert.equal(w.frame.querySelector(".nt-bell-dot"), null);
@@ -678,7 +839,7 @@ test("the goal for the tutor: one area, set from its window in place of the one 
     assert.match(flat(w.frame.querySelector(".cm-goal")), /^Goal for the tutor No goal/);
     assert.ok(w.frame.querySelector(".nt-bell-dot"), "the goal removed by hand comes to the bell, unseen");
     const lines = bell();
-    assert.match(lines, /Goal “Logic and reasoning” removed 3 December Open the cognitive map/);
+    assert.match(lines, /Goals Logic and reasoning Removed · 3 December$/);
     assert.doesNotMatch(lines, /Strategy/);
     assert.equal(w.frame.querySelector(".nt-bell-dot"), null, "seen once the bell opens");
     w.doc.defaultView.close();
@@ -815,15 +976,55 @@ test("Next as app has it: its preview read and failed; Start where the engine ch
   }
 });
 
-test("a goal's end in the bell: the legal text first, then each end newest first — reached, removed, a month passed —, its day and the way to the map; a red dot while one is unseen", async () => {
+test("the bell: Documents, then Goals, a line for each goal by its latest end, newest first, the way to the map; the earlier ends behind N more; a red dot while one is unseen", async () => {
   const flat = (el) => el.textContent.replace(/\s+/g, " ").trim();
   for (const device of ["ipad", "phone"]) {
     const bell = await drawState("cog-bell", device);
-    const items = [...bell.frame.querySelectorAll(".nt-bell-item")].map(flat);
-    assert.deepEqual(items, ["Privacy Policy: version 3 Applies from 27 November 2026. Until then, version 2 is in force. Read version 3",
-      "Goal “Numbers and counting” reached 30 November Open the cognitive map", "Goal “Logic and reasoning” removed 27 November Open the cognitive map",
-      "Goal “Space and shapes” removed: a month passed 24 November Open the cognitive map"]);
+    const pop = bell.frame.querySelector(".nt-bell[role=dialog]");
+    assert.match(pop.getAttribute("style"), device === "ipad" ? /width: 21\.75rem/ : /left: 0; right: 0; bottom: 0/, "21.75rem wide from 600 px, a sheet on the phone");
+    assert.equal(flat(pop.querySelector(".nt-bell-head > h2")), "Notifications");
+    assert.equal(pop.querySelector(".nt-bell-head > button.nt-bell-clear").getAttribute("aria-label"), "Remove all notifications");
+    const list = pop.querySelector(".nt-bell-list");
+    assert.deepEqual(["tabindex", "role", "aria-label"].map((a) => list.getAttribute(a)), ["0", "region", "List of notifications"], "the list scrolls inside the pop-over");
+    assert.deepEqual([...list.children].map((el) => el.className + ": " + flat(el)), [
+      "nt-bell-caption: Documents",
+      "nt-bell-item: Privacy Policy: version 3 Applies from 27 November 2026. Until then, version 2 is in force. Read version 3",
+      "nt-bell-caption: Goals",
+      "nt-bell-goal: Numbers and counting Reached · 30 November 3 more",
+      "nt-bell-goal: Creativity Removed: nothing is left to do · 29 November",
+      "nt-bell-goal: Logic and reasoning Removed · 27 November",
+      "nt-bell-goal: Space and shapes Removed: a month passed · 24 November"]);
+    assert.equal(list.querySelector(".nt-bell-item > .nt-bell-tile").dataset.kind, "doc");
+    assert.equal(list.querySelector(".nt-bell-item > button.nt-bell-remove").getAttribute("aria-label"), "Remove the notification: Privacy Policy: version 3");
+    const goals = [...list.querySelectorAll(".nt-bell-goal")];
+    assert.deepEqual(goals.map((g) => g.querySelector("button.nt-bell-open .nt-bell-tile").dataset.kind), ["reached", "ended", "ended", "ended"], "a tick on green once reached, else the target on grey");
+    assert.deepEqual(goals.map((g) => g.querySelector(".nt-bell-text > span").dataset.kind), ["reached", "ended", "ended", "ended"]);
+    assert.deepEqual(goals.map((g) => g.querySelector("button.nt-bell-remove").getAttribute("aria-label")), ["Numbers and counting", "Creativity", "Logic and reasoning", "Space and shapes"].map((a) => `Remove the notifications of the goal “${a}”`));
+    assert.equal(pop.querySelector(".nt-bell-read, .nt-bell-open").textContent.includes("Open the cognitive map"), false, "no button Open the cognitive map: the line itself leads there");
+    for (const b of pop.querySelectorAll("button.nt-bell-remove, button.nt-bell-clear")) assert.ok(b.classList.contains("nt-icon-only") && b.querySelector("svg[aria-hidden=true]") && !flat(b), "an icon alone, named by its caption");
+    // The earlier ends: folded, one button for the goal that has them, each a short line once unfolded.
+    assert.deepEqual(goals.map((g) => !!g.querySelector("button.nt-bell-more")), [true, false, false, false]);
+    const more = () => bell.frame.querySelector("button.nt-bell-more");
+    assert.equal(more().getAttribute("aria-expanded"), "false");
+    assert.equal(bell.frame.querySelector(".nt-bell-earlier"), null);
+    click(bell, more());
+    bell.app.flush();
+    assert.equal(more().getAttribute("aria-expanded"), "true", "the chevron turns by it");
+    assert.deepEqual([...bell.frame.querySelectorAll(".nt-bell-earlier > li")].map((li) => [...li.children].map(flat)),
+      [["Removed", "27 November, 18:42"], ["Removed", "27 November, 18:40"], ["Removed", "27 November, 18:31"]], "the state at the left, the day and time at the right");
+    click(bell, more());
+    bell.app.flush();
+    assert.equal(bell.frame.querySelector(".nt-bell-earlier"), null, "and folded again");
     bell.doc.defaultView.close();
+
+    const unfolded = await drawState("cog-bell-more", device);
+    assert.equal(unfolded.frame.querySelectorAll(".nt-bell-earlier > li").length, 3);
+    unfolded.app.find("Main")[0].comp.renderVals().hs.toggleBell();
+    unfolded.app.find("Main")[0].comp.renderVals().hs.toggleBell();
+    unfolded.app.flush();
+    assert.equal(unfolded.frame.querySelector(".nt-bell-earlier"), null, "the bell opened again has them folded");
+    unfolded.doc.defaultView.close();
+
     const home = await drawState("home", device);
     const main = home.app.find("Main")[0].comp;
     main.setState({ cogEnds: 1, bellSeen: ["privacy-3"] });
@@ -833,10 +1034,92 @@ test("a goal's end in the bell: the legal text first, then each end newest first
     main.renderVals().hs.toggleBell();
     home.app.flush();
     assert.equal(home.frame.querySelector(".nt-bell-dot"), null, "seen once the bell opens");
-    main.renderVals().hs.bellNews[1].read();
+    assert.equal(home.frame.querySelector("button.nt-bell-more"), null, "one end: nothing to unfold");
+    click(home, home.frame.querySelector("button.nt-bell-open"));
     home.app.settle();
-    assert.equal(main.state.screen, "cog", "its button opens the map");
+    assert.equal(main.state.screen, "cog", "the line opens the map");
+    assert.equal(home.frame.querySelector(".nt-bell"), null);
     home.doc.defaultView.close();
+
+    const none = await drawState("home-bell-none", device);
+    assert.equal(flat(none.frame.querySelector(".nt-bell")), "Notifications Nothing new yet Notifications will appear here");
+    assert.equal(none.frame.querySelector(".nt-bell-clear, .nt-bell-list, .nt-bell-undo"), null, "nothing to remove: no trash, no list");
+    none.doc.defaultView.close();
+    const keep = await drawState("home-bell-keep", device);
+    assert.deepEqual([...keep.frame.querySelectorAll(".nt-bell-list > *")].map((el) => el.className), ["nt-bell-caption", "nt-bell-item"], "no goal's end: no section Goals");
+    assert.match(flat(keep.frame.querySelector(".nt-bell-item")), /is in force\. A profile keeps its works on the server: if you don’t agree, turn that off in Settings before that day\. Read version 3$/);
+    keep.doc.defaultView.close();
+  }
+});
+
+test("the bell: a line removed by its ×, a goal's with its earlier ends, and all by the trash; the bar with no timer, the next removal its own; its Undo and the bell closed end it; what was removed stays removed, a new end shows", async () => {
+  const flat = (el) => el.textContent.replace(/\s+/g, " ").trim();
+  for (const device of ["ipad", "phone"]) {
+    const w = await drawState("cog-bell", device);
+    const main = w.app.find("Main")[0].comp;
+    const areas = () => [...w.frame.querySelectorAll(".nt-bell-goal .nt-bell-text > b")].map(flat);
+    const bar = () => w.frame.querySelector(".nt-bell-undo");
+    const tap = (sel, n = 0) => (click(w, w.frame.querySelectorAll(sel)[n]), w.app.flush());
+    assert.equal(bar(), null);
+    // One end: the notification; several: the notifications.
+    tap(".nt-bell-goal button.nt-bell-remove", 1);
+    assert.deepEqual(areas(), ["Numbers and counting", "Logic and reasoning", "Space and shapes"]);
+    assert.equal(flat(bar().querySelector("[role=status]")), "Notification removed");
+    assert.equal(flat(bar().querySelector("button")), "Undo");
+    assert.deepEqual(main.state.bellGone, ["end-creativity"]);
+    assert.equal(w.app.clock.pending.size, 0, "the bar has no timer");
+    tap(".nt-bell-undo > button");
+    assert.deepEqual(areas(), ["Numbers and counting", "Creativity", "Logic and reasoning", "Space and shapes"], "Undo puts it back in its place");
+    assert.equal(bar(), null);
+    tap(".nt-bell-goal button.nt-bell-remove");
+    assert.deepEqual(areas(), ["Creativity", "Logic and reasoning", "Space and shapes"]);
+    assert.deepEqual(main.state.bellGone, ["end-numbers", "end-numbers-3", "end-numbers-2", "end-numbers-1"], "the latest end and the earlier ones");
+    assert.equal(flat(bar().querySelector("[role=status]")), "Notifications removed");
+    // The next removal replaces the bar, whose Undo gives back that removal alone (below).
+    tap(".nt-bell-item > button.nt-bell-remove");
+    assert.equal(w.frame.querySelector(".nt-bell-item > .nt-bell-tile[data-kind=doc]"), null, "the legal text's line is removed as any other");
+    assert.deepEqual([...w.frame.querySelectorAll(".nt-bell-caption")].map(flat), ["Goals"], "a section with nothing in it is not drawn");
+    assert.equal(w.frame.querySelectorAll(".nt-bell-undo").length, 1, "one bar, the last removal's");
+    assert.equal(flat(bar().querySelector("[role=status]")), "Notification removed");
+    w.app.settle();
+    assert.ok(bar(), "no timer takes the bar away while the bell is open");
+    assert.deepEqual(areas(), ["Creativity", "Logic and reasoning", "Space and shapes"], "what was removed stays removed");
+    // All at once, and back.
+    tap("button.nt-bell-clear");
+    assert.equal(flat(w.frame.querySelector(".nt-bell")), "Notifications Nothing new yet Notifications will appear here Notifications removed Undo");
+    assert.equal(w.frame.querySelector(".nt-bell-clear, .nt-bell-list"), null);
+    tap(".nt-bell-undo > button");
+    assert.deepEqual(areas(), ["Creativity", "Logic and reasoning", "Space and shapes"], "Undo gives back the last removal, not those before it");
+    assert.equal(w.frame.querySelector(".nt-bell-item > .nt-bell-tile[data-kind=doc]"), null);
+    // The bell closed ends the bar; opened again, the removed lines are not there, and nothing is new.
+    tap("button.nt-bell-clear");
+    assert.ok(bar());
+    main.renderVals().hs.toggleBell();
+    w.app.flush();
+    assert.equal(w.frame.querySelector(".nt-bell"), null);
+    assert.equal(w.frame.querySelector(".nt-bell-dot"), null);
+    main.renderVals().hs.toggleBell();
+    w.app.flush();
+    assert.equal(flat(w.frame.querySelector(".nt-bell")), "Notifications Nothing new yet Notifications will appear here", "no bar, no way back");
+    w.app.settle();
+    // A goal that ends after its line was removed has a line again, of the new end alone.
+    main.cogEnded("Numbers and counting");
+    w.app.flush();
+    assert.ok(w.frame.querySelector(".nt-bell-dot"), "unseen");
+    assert.deepEqual([...w.frame.querySelectorAll(".nt-bell-list > *")].map(flat), ["Goals", "Numbers and counting Removed · 3 December"]);
+    w.doc.defaultView.close();
+
+    const removed = await drawState("cog-bell-removed", device);
+    assert.deepEqual([...removed.frame.querySelectorAll(".nt-bell-goal .nt-bell-text > b")].map(flat), ["Numbers and counting", "Logic and reasoning", "Space and shapes"]);
+    assert.equal(flat(removed.frame.querySelector(".nt-bell-undo")), "Notification removed Undo");
+    assert.equal(removed.app.clock.pending.size, 0, "the state keeps its bar: no timer takes it");
+    click(removed, removed.frame.querySelector(".nt-bell-undo > button"));
+    removed.app.flush();
+    assert.equal(removed.frame.querySelectorAll(".nt-bell-goal").length, 4);
+    removed.doc.defaultView.close();
+    const cleared = await drawState("cog-bell-cleared", device);
+    assert.equal(flat(cleared.frame.querySelector(".nt-bell")), "Notifications Nothing new yet Notifications will appear here Notifications removed Undo");
+    cleared.doc.defaultView.close();
   }
 });
 
@@ -1203,7 +1486,7 @@ test("the cognitive map's Portrait without the letter: five indicators and nothi
   const flat = (el) => el.textContent.replace(/\s+/g, " ").trim();
   const closed = async (w) => (w.doc.defaultView.close(), new Promise((resolve) => setImmediate(resolve)));
   const NAMES = ["Skills mastered", "Right at the first try", "Needed a hint", "Practice", "Due for review"];
-  const LETTER = /The tutor’s letter|Refresh|Read together|No portrait yet|something is wrong here|for a grown-up/;
+  const LETTER = /The tutor’s letter|Refresh|What to read|No portrait yet|something is wrong here|tell a grown-up/;
   for (const device of ["ipad", "phone", "desktop"]) {
     const port = await drawState("cog-portrait", device);
     const q = (sel) => port.frame.querySelector(sel);
@@ -1393,7 +1676,7 @@ test("the cognitive map's Portrait with the tutor's letter: the indicators, the 
     assert.equal(lq(".cm-port [role=status]").textContent, "Reading the portrait");
     assert.equal(flat(lq("#cm-letter-title")), "The tutor’s letter", "no month till the letter comes");
     assert.equal(lq(".cm-refresh").getAttribute("aria-disabled"), "true");
-    assert.equal(flat(lq(".cm-books-title")), "Read together");
+    assert.equal(flat(lq(".cm-books-title")), "What to read");
     assert.deepEqual([...loading.frame.querySelectorAll(".cm-kpi-t")].map(flat), ["Skills mastered", "Right at the first try", "Needed a hint", "Practice", "Due for review"], "the indicators' names stand");
     assert.equal(loading.frame.querySelectorAll(".cm-kpi .cm-sk").length, 15, "each value, sparkline and change a shape");
     assert.equal(lq(".cm-kpi-u, .cm-lc, .cm-act, .cm-wrong"), null, "nothing of the data stands");
@@ -1421,7 +1704,7 @@ test("the cognitive map's Portrait with the tutor's letter: the indicators, the 
   }
 });
 
-test("the portrait's letter by what its reading gives: the month's letter written on the first opening, not on Refresh; Refresh shut with why, by each cause; the AI closed with a letter and with none; a writing that fails and Try again; no portrait under 28 days or 10 tasks; no books; a child's opening writes nothing", async () => {
+test("the portrait's letter by what its reading gives: the month's letter written on the first opening, not on Refresh; Refresh shut with why, by each cause; the AI closed with a letter and with none; a writing that fails and Try again; no portrait under 28 days or 10 tasks; no books; a child's opening writes the month's letter", async () => {
   const flat = (el) => el.textContent.replace(/\s+/g, " ").trim();
   const closed = async (w) => (w.doc.defaultView.close(), new Promise((resolve) => setImmediate(resolve)));
   for (const device of ["ipad", "phone", "desktop"]) {
@@ -1577,38 +1860,38 @@ test("the portrait's letter by what its reading gives: the month's letter writte
       }
     }
 
-    // A letter with no books: no Read together, the letter alone.
+    // A letter with no books: no What to read, the letter alone.
     const bare = await draw("cog-portrait-letter-no-books");
     assert.equal(bare.q(".cm-books"), null);
     assert.equal(bare.frame.querySelectorAll(".cm-lp").length, 3);
     await closed(bare);
 
-    // A child's opening writes nothing, the month's letter due; its grown-up's, past the PIN, writes it.
+    // A child's opening writes the month's letter, due, as an adult learner's does: no PIN stands before the letter.
     if (device !== "desktop") {
       const kid = await draw("later-cog");
       const main = kid.app.find("Main")[0].comp;
       kid.tap(() => main.setState({ cogLetters: true }));
       kid.tap(() => kid.comp().setState({ lt: "nov", due: true }));
       kid.tap(() => kid.map().tabs[2].go());
-      kid.app.settle();
-      assert.equal(kid.comp().state.port, "ready");
-      assert.equal(kid.comp().state.lt, "nov", "nothing written");
-      assert.ok(kid.q("#cm-port-grown-title"));
-      kid.tap(() => kid.map().p.openLetter());
-      for (const k of "1234") kid.tap(() => main.renderVals().hs.pinKeys.find((x) => x.label === k).go());
-      assert.equal(kid.comp().state.occ, "month", "the grown-up's opening writes it");
+      kid.tap(() => kid.comp().portraitRead());
+      assert.equal(main.state.menuView, "main", "no PIN is asked for");
+      assert.equal(kid.comp().state.occ, "month", "the child's opening writes it");
       assert.equal(flat(kid.q(".cm-l-why")), "The tutor is writing December’s letter…");
+      kid.app.settle();
+      assert.equal(kid.comp().state.lt, "now", "December's letter written");
+      assert.equal(flat(kid.q("#cm-letter-title")), "The tutor’s letter · December");
       await closed(kid);
     }
   }
-  // No state of the letter, nor its rows, says it waits on an open question.
-  const rows = fs.readFileSync(README, "utf8").split("\n").filter((l) => /^\| `(cog-portrait|later-cog-portrait|later-cog-letter)/.test(l));
-  assert.ok(rows.length >= 16);
+  // No state of the letter, nor its rows, says it waits on an open question; and no state opens the letter with a PIN.
+  const rows = fs.readFileSync(README, "utf8").split("\n").filter((l) => /^\| `(cog-portrait|later-cog-portrait)/.test(l));
+  assert.ok(rows.length >= 15);
+  assert.equal(STATES.find((s) => s.name === "later-cog-letter"), undefined);
   for (const r of rows) assert.doesNotMatch(r, /П-38/);
   assert.doesNotMatch(await readSource("CognitiveMap"), /П-38/);
 });
 
-test("a child's cognitive map under Later: the same tabs and numbers; the goal seen, set and removed by a grown-up past the PIN of the profile's menu; the indicators without the letter, which the PIN opens until the tab changes", async () => {
+test("a child's cognitive map under Later: the same tabs and numbers; the goal seen, set and removed by a grown-up past the PIN of the profile's menu; the letter read with no PIN, as an adult learner's, and reported by a grown-up past the PIN", async () => {
   const flat = (el) => el.textContent.replace(/\s+/g, " ").trim();
   const closed = async (w) => (w.doc.defaultView.close(), new Promise((resolve) => setImmediate(resolve)));
   for (const device of ["ipad", "phone"]) {
@@ -1659,24 +1942,38 @@ test("a child's cognitive map under Later: the same tabs and numbers; the goal s
     kid.app.settle();
     assert.deepEqual([...kid.frame.querySelectorAll(".cm-kpi-v")].map(flat), ["23 of 63", "74%", "1 in 5 tasks", "4 days a week", "5 skills"], "the child sees the indicators");
     assert.equal(q(".cm-letter, .cm-port-empty"), null);
-    // With the tutor's letter: in place of the letter and its books that it is a grown-up's, with no word about the learner.
+    // With the tutor's letter: the child reads it at once, with no PIN — the same letter, action and books as an adult learner's.
     tap(() => main.setState({ cogLetters: true }));
     assert.equal(q(".cm-port").getAttribute("aria-busy"), "false");
     assert.equal(kid.frame.querySelectorAll(".cm-kpi").length, 5);
-    assert.equal(q(".cm-letter, .cm-book, .cm-l-foot"), null);
-    assert.equal(flat(q("#cm-port-grown-title")), "The tutor’s letter is for a grown-up");
-    tap(() => map().p.openLetter());
-    assert.match(flat(kid.frame), /Enter the PIN To read the tutor’s letter/);
-    pin();
+    assert.equal(main.state.menuView, "main", "no PIN before the letter");
     assert.equal(flat(q("#cm-letter-title")), "The tutor’s letter · December");
-    assert.equal(q("#cm-port-grown-title"), null);
+    assert.equal(kid.frame.querySelectorAll(".cm-lp").length, 3);
+    assert.equal(flat(q(".cm-books-title")), "What to read");
     assert.equal(kid.frame.querySelectorAll(".cm-book").length, 3);
-    assert.ok(q(".cm-goal .cm-lockb"), "the letter's PIN leaves the goal behind the PIN");
     assert.deepEqual([...kid.frame.querySelectorAll(".cm-l-acts .cm-act")].map(flat), ["Review 5 skills"], "no goal from the letter");
+    assert.equal(q(".cm-refresh").getAttribute("aria-disabled"), null, "Refresh is the child's too");
+    assert.doesNotMatch(flat(kid.frame), /for a grown-up|Open with the PIN/);
+    // A report is a grown-up's to send: the child reads to tell one, and the link, with its lock, asks for the PIN first.
+    assert.equal(flat(q(".cm-l-foot")), "Written by AI on 1 December, from 46 tasks and 3 essays · may be wrong — if it seems wrong, tell a grown-up: something is wrong here");
+    assert.ok(q(".cm-wrong .cm-lock"));
+    assert.equal(q(".cm-wrong").getAttribute("aria-label"), "Something is wrong here, behind the PIN");
+    const form = () => kid.frame.querySelector("[aria-label='Report a problem with these words']");
+    tap(() => map().p.report());
+    assert.equal(form(), null, "the PIN first");
+    assert.match(flat(kid.frame), /Enter the PIN To report the tutor’s letter/);
+    pin();
+    assert.match(flat(form()), /^Report a problem with these words Logic is going best now: /);
+    assert.equal(main.state.switchOpen, false);
+    assert.ok(q(".cm-goal .cm-lockb"), "the report's PIN leaves the goal behind the PIN");
+    // Sent, the line says so in place of the hint and the link; the letter stands when the tab changes and comes back.
+    tap(() => main.renderVals().rep.kinds[0].pick());
+    tap(() => main.renderVals().rep.send());
+    assert.equal(form(), null);
+    assert.equal(flat(q(".cm-l-foot")), "Written by AI on 1 December, from 46 tasks and 3 essays · may be wrong — thank you: the report is sent.");
     tap(() => map().tabs[0].go());
     tap(() => map().tabs[2].go());
-    assert.equal(q(".cm-letter"), null, "the letter closes once the tab changes");
-    assert.ok(q("#cm-port-grown-title"));
+    assert.equal(flat(q("#cm-letter-title")), "The tutor’s letter · December");
     await closed(kid);
   }
 });

@@ -71,7 +71,7 @@ export declare type GetSkillMapResponse = Message<"novatrail.api.v1.GetSkillMapR
 
   /**
    * The state of each skill of the graph whose assessability is `verdict`, by its local ID. A skill
-   * of `rubric` or `none` has none.
+   * of `rubric` or `none` has none, and so no pool and no count of its tasks.
    *
    * @generated from field: repeated novatrail.api.v1.SkillState skills = 2;
    */
@@ -112,8 +112,10 @@ export declare type GetSkillMapResponse = Message<"novatrail.api.v1.GetSkillMapR
 export declare const GetSkillMapResponseSchema: GenMessage<GetSkillMapResponse>;
 
 /**
- * The state of a skill of a module, as `learner-model` reads it. No trap is in it:
- * the trap catalog is closed, and the traps that repeat go to the adult's progress alone.
+ * The state of a skill of a module, as `learner-model` reads it, and what `api` counts of the
+ * skill's tasks from its attempts; by that count a skill is mastered too, whatever the model says
+ * (`mastery_band`). No trap is in it: the trap catalog is closed, and the traps that repeat go to
+ * the adult's progress alone.
  *
  * @generated from message novatrail.api.v1.SkillState
  */
@@ -165,30 +167,44 @@ export declare type SkillState = Message<"novatrail.api.v1.SkillState"> & {
 
   /**
    * The ID of the mastery band, the band the skill is mastered at: empty when it is not mastered.
+   * A skill is mastered in one of two ways, and a reader takes either as "mastered". By the
+   * model: `learner-model` has mastered it, and the band is the highest band the skill is taught
+   * at where the model's cautious estimate holds the threshold of mastery. By its tasks: the
+   * learner has solved every task of its pool, `solved_tasks` equal to `pool_tasks` and above 0,
+   * whatever the model's evidence says; `api` marks it, not `learner-model`, in the state at the
+   * request and at each past moment it gives a state of. A skill mastered by its tasks alone,
+   * which the model has not mastered, has here the highest band among its tasks for the learner's
+   * age category, whichever route to AI gives them, and no review: `cautious_probability` and `review_date` absent, `review_due` false. It is
+   * mastered while every task of the pool is solved: a task that a version of the module adds to
+   * the pool empties the field until that task is solved, and the model's loss of mastery after
+   * failures does not. A skill the model has mastered keeps the model's band, its tasks all
+   * solved or not.
    *
    * @generated from field: string mastery_band = 7;
    */
   masteryBand: string;
 
   /**
-   * Beside a mastered skill: the cautious probability of a correct answer with retention, at the
-   * middle task of the mastery band.
+   * Beside a skill `learner-model` has mastered: the cautious probability of a correct answer
+   * with retention, at the middle task of the mastery band. Absent beside a skill mastered by its
+   * tasks alone.
    *
    * @generated from field: optional double cautious_probability = 8;
    */
   cautiousProbability?: number | undefined;
 
   /**
-   * Beside a mastered skill: the review date, when the cautious probability with retention falls
-   * below the threshold of mastery. Absent when the review is due already.
+   * Beside a skill `learner-model` has mastered: the review date, when the cautious probability
+   * with retention falls below the threshold of mastery. Absent when the review is due already,
+   * and beside a skill mastered by its tasks alone, which has no review.
    *
    * @generated from field: google.protobuf.Timestamp review_date = 9;
    */
   reviewDate?: Timestamp | undefined;
 
   /**
-   * Beside a mastered skill: the review is due already, since the threshold does not hold even
-   * without forgetting.
+   * Beside a skill `learner-model` has mastered: the review is due already, since the threshold
+   * does not hold even without forgetting. False beside a skill mastered by its tasks alone.
    *
    * @generated from field: bool review_due = 10;
    */
@@ -218,6 +234,36 @@ export declare type SkillState = Message<"novatrail.api.v1.SkillState"> & {
    * @generated from field: bool no_tasks = 12;
    */
   noTasks: boolean;
+
+  /**
+   * How many tasks the skill's pool holds, as `tasks_passed` counts it: the tasks of the module's
+   * current version where the skill is primary that the deployment can give the profile's age
+   * category, a template being one task whatever its instance. 0 when the pool is empty, and
+   * `no_tasks` is then true. In the history of the cognitive map it is the same pool in every
+   * week, that of the current version at the request. An empty pool masters no skill by its
+   * tasks.
+   *
+   * @generated from field: int32 pool_tasks = 13;
+   */
+  poolTasks: number;
+
+  /**
+   * How many tasks of the pool the learner has solved. A task is solved once an attempt of it was
+   * closed `CLOSE_REASON_CORRECT` — at the first submission, or after wrong answers and hints —
+   * with no act of grown-up mode on it. No other attempt solves it: not one closed with the
+   * solution shown, left, abandoned, unchecked or ended with its lesson run as not suitable, and
+   * not one still open; so a task opened and left, or answered wrong and no more, is not solved.
+   * A task counts once, however many of its attempts solved it, a template being one task whatever
+   * its instance. It is from 0 to `pool_tasks`; 0 when the pool is empty. `api` counts it from
+   * its closed attempts, on the pool that `tasks_passed` counts and by a rule of its own:
+   * `tasks_passed` reads the first attempt of each task, so neither number gives the other. In
+   * the history of the cognitive map it counts the attempts before the end of the week. Once it
+   * equals `pool_tasks`, above 0, the skill is mastered, as `mastery_band` says: so a task with
+   * options, which closes correct after wrong tries too, counts toward it as any task solved.
+   *
+   * @generated from field: int32 solved_tasks = 14;
+   */
+  solvedTasks: number;
 };
 
 /**
@@ -358,7 +404,9 @@ export declare const GetCognitiveMapResponseSchema: GenMessage<GetCognitiveMapRe
 export declare type WindowStart = Message<"novatrail.api.v1.WindowStart"> & {
   /**
    * The full IDs of the skills of the map's modules that were mastered then, by the modules'
-   * current versions, as the history replays them, in the order of their UTF-16 code units.
+   * current versions, as the history replays them, those mastered by their tasks by the attempts
+   * closed before then among them (`SkillState.mastery_band`), in the order of their UTF-16 code
+   * units.
    *
    * @generated from field: repeated string mastered_skills = 1;
    */
@@ -394,7 +442,8 @@ export declare type ModuleSkills = Message<"novatrail.api.v1.ModuleSkills"> & {
 
   /**
    * The state of each skill of the graph whose assessability is `verdict`, by its local ID, as
-   * `GetSkillMapResponse.skills` gives it. A skill of `rubric` or `none` has none.
+   * `GetSkillMapResponse.skills` gives it, `pool_tasks` and `solved_tasks` among its fields. A
+   * skill of `rubric` or `none` has none.
    *
    * @generated from field: repeated novatrail.api.v1.SkillState skills = 3;
    */
@@ -557,7 +606,8 @@ export declare type ModuleAbility = Message<"novatrail.api.v1.ModuleAbility"> & 
   windowStartTaskCount: number;
 
   /**
-   * The area's skills with a verdict in the module that are mastered now.
+   * The area's skills with a verdict in the module that are mastered now, by the model or by
+   * their tasks, as `SkillState.mastery_band` names them.
    *
    * @generated from field: int32 mastered_skills = 10;
    */
@@ -753,8 +803,10 @@ export declare type HistoryWeek = Message<"novatrail.api.v1.HistoryWeek"> & {
    * version refuses, reading every piece of evidence through the module's current version, in the
    * order of `GetCognitiveMapResponse.modules`; the current week is the map of the request. Each
    * field of a skill's state is as at that moment — the retention, the review date and whether the
-   * review is due among them —, and `tasks_passed` counts the attempts before then on the pool of
-   * the current version.
+   * review is due among them —, and `tasks_passed` and `solved_tasks` count the attempts before
+   * then on the pool of the current version, whose size, `pool_tasks`, is the request's in every
+   * week; by them a skill whose every task was solved by then is mastered in the week, as
+   * `SkillState.mastery_band` says.
    *
    * @generated from field: repeated novatrail.api.v1.ModuleSkills modules = 2;
    */
@@ -903,8 +955,8 @@ export declare type GetPortraitLetterRequest = Message<"novatrail.api.v1.GetPort
   profileId: string;
 
   /**
-   * Whose action it is: an adult's, in the section for adults, at any profile of the account; or
-   * the learner's, at a profile of the category `adult` alone.
+   * Whose action it is: the learner's, at their own profile, of any age category; or an adult's,
+   * in the section for adults, at any profile of the account.
    *
    * @generated from field: novatrail.api.v1.Action action = 2;
    */
@@ -1103,8 +1155,9 @@ export declare const WritePortraitLetterResponseSchema: GenMessage<WritePortrait
 
 /**
  * The portrait's letter: what AI wrote of a learner's 28 days, from the counts of what the learner
- * did, for the adult who reads it. A profile keeps its last letter alone, which a new one replaces
- * and the deletion of the profile deletes; the export holds it.
+ * did, for the learner and the adult of the account, who read the same letter. A profile keeps its
+ * last letter alone, which a new one replaces and the deletion of the profile deletes; the export
+ * holds it.
  *
  * @generated from message novatrail.api.v1.PortraitLetter
  */
@@ -1290,8 +1343,9 @@ export declare const LetterBookSchema: GenMessage<LetterBook>;
 export declare type IndicatorCounts = Message<"novatrail.api.v1.IndicatorCounts"> & {
   /**
    * The skills of the cognitive map mastered at the period's end — of the window and of the current
-   * week the request —, by the modules' current versions, as the history replays them. A skill
-   * with a rubric or without assessment is never mastered.
+   * week the request —, by the modules' current versions, as the history replays them, by the
+   * model or by their tasks then (`SkillState.mastery_band`). A skill with a rubric or without
+   * assessment is never mastered.
    *
    * @generated from field: int32 mastered = 1;
    */
@@ -1299,7 +1353,8 @@ export declare type IndicatorCounts = Message<"novatrail.api.v1.IndicatorCounts"
 
   /**
    * The skills of the cognitive map due for review at the period's end, as `mastered` takes it:
-   * mastered, with the review date come or the review due already.
+   * mastered, with the review date come or the review due already. A skill mastered by its tasks
+   * alone has no review and is never among them.
    *
    * @generated from field: int32 due_for_review = 2;
    */
@@ -1898,27 +1953,29 @@ export declare const CriterionMarkSchema: GenEnum<CriterionMark>;
 
 /**
  * What the learner model and the history of a profile show: the skill map and the cognitive map,
- * with its history, its profile of abilities and its indicators, on the learner's screen and in the
- * section for adults, the portrait's letter and the progress, which an adult views; and the adult's
- * correction of a module's level. Every method carries the token of the sign-in service and may get
- * the refusals of every request with a token, which the comment of `AccountService` names with what
- * `app` does on each; a profile that is not the account's gets `CAUSE_NO_PROFILE`, a learning
- * request of a profile whose consent is not confirmed `CAUSE_NO_CONSENT` and one of a profile whose
- * age is to be given again `CAUSE_AGE_NEEDED`, a request without the right it needs the code
- * `permission_denied` with no `Refusal`, and a request whose form the contract refuses the code
- * `invalid_argument` with no `Refusal`. Each but `WritePortraitLetter`, which calls AI and carries
- * an idempotency key, repeats by the state of the profile.
+ * with its history, its profile of abilities, its indicators and the portrait's letter, on the
+ * learner's screen and in the section for adults; the progress, which an adult views; and the
+ * adult's correction of a module's level. Every method carries the token of the sign-in service
+ * and may get the refusals of every request with a token, which the comment of `AccountService`
+ * names with what `app` does on each; a profile that is not the account's gets
+ * `CAUSE_NO_PROFILE`, a learning request of a profile whose consent is not confirmed
+ * `CAUSE_NO_CONSENT` and one of a profile whose age is to be given again `CAUSE_AGE_NEEDED`, a
+ * request without the right it needs the code `permission_denied` with no `Refusal`, and a
+ * request whose form the contract refuses the code `invalid_argument` with no `Refusal`. Each but
+ * `WritePortraitLetter`, which calls AI and carries an idempotency key, repeats by the state of
+ * the profile.
  *
  * @generated from service novatrail.api.v1.ProgressService
  */
 export declare const ProgressService: GenService<{
   /**
    * The state of the skills of a connected module's current version, for the skill map,
-   * as `learner-model` reads it at the time of the request. The graph and its tiers `app`
-   * takes by the digest of the answer, `GetSkillGraph`, so a skill that the current version no
-   * longer names is not on the map. A learning action needs the right `can_learn`, and an action of
-   * an adult `can_view`. Refusals: `CAUSE_NOT_FOUND`, a module not connected, and
-   * `CAUSE_NO_CURRENT_VERSION`.
+   * as `learner-model` reads it at the time of the request, with a skill whose every task the
+   * learner has solved mastered too, by `api`'s own count (`SkillState.mastery_band`). The graph
+   * and its tiers `app` takes by the digest of the answer, `GetSkillGraph`, so a skill that the
+   * current version no longer names is not on the map. A learning action needs the right
+   * `can_learn`, and an action of an adult `can_view`. Refusals: `CAUSE_NOT_FOUND`, a module not
+   * connected, and `CAUSE_NO_CURRENT_VERSION`.
    *
    * @generated from rpc novatrail.api.v1.ProgressService.GetSkillMap
    */
@@ -1971,10 +2028,11 @@ export declare const ProgressService: GenService<{
    * current week last and as at the request, from the week the profile was created in; and since
    * when the area of the goal for the tutor has stood in it. `learner-model` replays the evidence
    * log up to the end of each week, reading every piece of evidence through the module's current
-   * version, and `api` keeps the result as a cache, never as a record of its own. It leaves out
-   * what `GetCognitiveMap` leaves out, and every week before the profile was created. A learning
-   * action needs the right `can_learn`, and an action of an adult `can_view`; a time zone that
-   * `api` does not know gets `invalid_argument`.
+   * version, and `api` keeps the result as a cache, never as a record of its own. A skill whose
+   * every task was solved before the end of a week is mastered in that week too, as
+   * `SkillState.mastery_band` says. It leaves out what `GetCognitiveMap` leaves out, and every
+   * week before the profile was created. A learning action needs the right `can_learn`, and an
+   * action of an adult `can_view`; a time zone that `api` does not know gets `invalid_argument`.
    *
    * @generated from rpc novatrail.api.v1.ProgressService.GetMapHistory
    */
@@ -2003,15 +2061,13 @@ export declare const ProgressService: GenService<{
     output: typeof GetIndicatorsResponseSchema;
   },
   /**
-   * The portrait's letter, which an adult alone reads: the profile's last letter, and whether a
-   * letter may be written now, and if not, why. It writes nothing and calls no AI. Its reader is an
-   * action of an adult with the right `can_view`, at every profile of the account, or a learning
-   * action with the right `can_learn` at a profile of the category `adult`, the adult learner's
-   * own; a learning action at a profile of another category gets the code `permission_denied`
-   * with no `Refusal`, and `app` shows a child, by the profile's category, that the letter is for
-   * the grown-up. An adult's action reads the letter whatever the profile's consent, as the map. A
-   * time zone that `api` does not know gets `invalid_argument`. Refusals:
-   * `CAUSE_KEY_NOT_FOR_PROFILE`.
+   * The portrait's letter, which the learner reads, a child too, and the adult of the account: the
+   * profile's last letter, and whether a letter may be written now, and if not, why. It writes
+   * nothing and calls no AI. Its reader is a learning action with the right `can_learn`, at a
+   * profile of any age category, the learner's own, or an action of an adult with the right
+   * `can_view`, at every profile of the account. An adult's action reads the letter whatever the
+   * profile's consent, as the map. A time zone that `api` does not know gets `invalid_argument`.
+   * Refusals: `CAUSE_KEY_NOT_FOR_PROFILE`.
    *
    * @generated from rpc novatrail.api.v1.ProgressService.GetPortraitLetter
    */
@@ -2023,18 +2079,20 @@ export declare const ProgressService: GenService<{
   /**
    * Writes the portrait's letter: the letter of the month, once `GetPortraitLetter` says it is
    * due, or "Refresh". One call of AI, the capability `learner_summary`, from the aggregates of the
-   * evidence log over the window of the indicators and the traps, the age category, of the
-   * presentation style only what changes the words, and the reading lists of the profile's
+   * evidence log over the window of the indicators and the traps, the words of the presentation
+   * style for the tone, never the age category itself, and the reading lists of the profile's
    * modules: never the learner's work, the pseudonym, an identifier or the adult's data. A letter
    * written replaces the profile's last one, which `api` alone keeps. Its reader is as at
-   * `GetPortraitLetter`. The letter of the month, when one was written in the current month
-   * already, is the answer, with no AI. A call of AI that gave no letter, and AI closed to the
-   * profile, are an outcome, and the last letter stays. Refusals: `CAUSE_NO_PORTRAIT`; on
-   * "Refresh", `CAUSE_NOT_FOUND` while the profile has no letter, `CAUSE_NO_NEW_TASKS` and
-   * `CAUSE_LETTER_TODAY`; `CAUSE_NO_CONSENT` and `CAUSE_AGE_NEEDED`, at an adult's action too,
-   * since the letter is processing of the learner's data; `CAUSE_KEY_NOT_FOR_PROFILE`,
-   * `CAUSE_KEY_ALREADY_USED` and `CAUSE_STILL_GOING`. A repeat with the same idempotency key gets
-   * the profile's letter as it stands, or the same outcome, with no AI.
+   * `GetPortraitLetter`: a child's opening of the portrait writes the letter of the month, and a
+   * child's "Refresh" is open and shut as an adult's. The letter of the month, when one was
+   * written in the current month already, is the answer, with no AI. A call of AI that gave no
+   * letter, and AI closed to the profile, are an outcome, and the last letter stays. Refusals:
+   * `CAUSE_NO_PORTRAIT`; on "Refresh", `CAUSE_NOT_FOUND` while the profile has no letter,
+   * `CAUSE_NO_NEW_TASKS` and `CAUSE_LETTER_TODAY`; `CAUSE_NO_CONSENT` and `CAUSE_AGE_NEEDED`, at
+   * an adult's action too, since the letter is processing of the learner's data;
+   * `CAUSE_KEY_NOT_FOR_PROFILE`, `CAUSE_KEY_ALREADY_USED` and `CAUSE_STILL_GOING`. A repeat with
+   * the same idempotency key gets the profile's letter as it stands, or the same outcome, with no
+   * AI.
    *
    * @generated from rpc novatrail.api.v1.ProgressService.WritePortraitLetter
    */

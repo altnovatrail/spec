@@ -1,10 +1,11 @@
 # Synthetic: no learner's data. IDs, times and values are made up. A goal for the tutor of one area
-# with its month, 31 January to the last day of February; the end of the goal before it, removed by
-# an adult inside its month; a choice toward the goal that names its area, and one made toward a goal
-# of a skill saved before a goal held one area; and the goal sets in the evidence log — that goal's,
-# its removal at the change, the goal before and its end, and the goal —, of no module and no
-# package, whose fields are those of learner-model's evidence.proto.
-format: 10
+# with its month, 31 January to the last day of February; the ends of the two goals before it, the
+# later removed by an adult inside its month, the earlier with nothing of its area left to do; a
+# choice toward the goal that names its area, and one made toward a goal of a skill saved before a
+# goal held one area; and the goal sets in the evidence log — that goal's, its removal at the
+# change, each of the two goals before and its end, and the goal —, of no module and no package,
+# whose fields are those of learner-model's evidence.proto.
+format: 11
 profile_id: "p-2"
 owner: false
 pseudonym: "Orbit"
@@ -39,6 +40,9 @@ goal_ends:
   - area: "numbers"
     reason: "removed"
     ended_at: "2027-01-30T18:00:00Z"
+  - area: "space"
+    reason: "nothing_left"
+    ended_at: "2027-01-12T10:00:00Z"
 connected_modules:
   - module_id: "olympiad-math"
     connected_at: "2026-11-10T10:00:00Z"
@@ -76,7 +80,7 @@ choices:
       - package_digest: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
         engine_module: true
     modules_release: "0.2.0"
-    last_evidence_seq: 5
+    last_evidence_seq: 7
     pool_without_ai: false
     age_category: "under_13"
 evidence:
@@ -90,14 +94,22 @@ evidence:
     evidence: {}
   - seq: 3
     goal_set_id: "goal-set-3"
-    recorded_at: "2027-01-20T18:00:00Z"
+    recorded_at: "2027-01-06T08:00:00Z"
     evidence: {}
   - seq: 4
     goal_set_id: "goal-set-4"
-    recorded_at: "2027-01-30T18:00:00Z"
+    recorded_at: "2027-01-12T10:00:00Z"
     evidence: {}
   - seq: 5
     goal_set_id: "goal-set-5"
+    recorded_at: "2027-01-20T18:00:00Z"
+    evidence: {}
+  - seq: 6
+    goal_set_id: "goal-set-6"
+    recorded_at: "2027-01-30T18:00:00Z"
+    evidence: {}
+  - seq: 7
+    goal_set_id: "goal-set-7"
     recorded_at: "2027-01-31T09:00:00Z"
     evidence: {}
 state:
@@ -105,7 +117,7 @@ state:
   learner_model_version: "0.1.0"
   modules_release: "modules_release"
   format_window: "format_window"
-  last_seq: 5
+  last_seq: 7
   modules: []
 works: []
 work_storage: false

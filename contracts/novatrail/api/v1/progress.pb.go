@@ -336,7 +336,7 @@ type GetSkillMapResponse struct {
 	// of its skill graph and its tiers.
 	PackageDigest string `protobuf:"bytes,1,opt,name=package_digest,json=packageDigest,proto3" json:"package_digest,omitempty"`
 	// The state of each skill of the graph whose assessability is `verdict`, by its local ID. A skill
-	// of `rubric` or `none` has none.
+	// of `rubric` or `none` has none, and so no pool and no count of its tasks.
 	Skills []*SkillState `protobuf:"bytes,2,rep,name=skills,proto3" json:"skills,omitempty"`
 	// The state of each anchor skill that the graph names as a prerequisite or in `teaches`.
 	AnchorSkills []*AnchorSkillState `protobuf:"bytes,3,rep,name=anchor_skills,json=anchorSkills,proto3" json:"anchor_skills,omitempty"`
@@ -419,8 +419,10 @@ func (x *GetSkillMapResponse) GetLevelSetAt() *timestamppb.Timestamp {
 	return nil
 }
 
-// The state of a skill of a module, as `learner-model` reads it. No trap is in it:
-// the trap catalog is closed, and the traps that repeat go to the adult's progress alone.
+// The state of a skill of a module, as `learner-model` reads it, and what `api` counts of the
+// skill's tasks from its attempts; by that count a skill is mastered too, whatever the model says
+// (`mastery_band`). No trap is in it: the trap catalog is closed, and the traps that repeat go to
+// the adult's progress alone.
 type SkillState struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The skill's local ID.
@@ -439,15 +441,29 @@ type SkillState struct {
 	// the cognitive map the end of the week —, from 0 to 1: absent without practice.
 	Retention *float64 `protobuf:"fixed64,6,opt,name=retention,proto3,oneof" json:"retention,omitempty"`
 	// The ID of the mastery band, the band the skill is mastered at: empty when it is not mastered.
+	// A skill is mastered in one of two ways, and a reader takes either as "mastered". By the
+	// model: `learner-model` has mastered it, and the band is the highest band the skill is taught
+	// at where the model's cautious estimate holds the threshold of mastery. By its tasks: the
+	// learner has solved every task of its pool, `solved_tasks` equal to `pool_tasks` and above 0,
+	// whatever the model's evidence says; `api` marks it, not `learner-model`, in the state at the
+	// request and at each past moment it gives a state of. A skill mastered by its tasks alone,
+	// which the model has not mastered, has here the highest band among its tasks for the learner's
+	// age category, whichever route to AI gives them, and no review: `cautious_probability` and `review_date` absent, `review_due` false. It is
+	// mastered while every task of the pool is solved: a task that a version of the module adds to
+	// the pool empties the field until that task is solved, and the model's loss of mastery after
+	// failures does not. A skill the model has mastered keeps the model's band, its tasks all
+	// solved or not.
 	MasteryBand string `protobuf:"bytes,7,opt,name=mastery_band,json=masteryBand,proto3" json:"mastery_band,omitempty"`
-	// Beside a mastered skill: the cautious probability of a correct answer with retention, at the
-	// middle task of the mastery band.
+	// Beside a skill `learner-model` has mastered: the cautious probability of a correct answer
+	// with retention, at the middle task of the mastery band. Absent beside a skill mastered by its
+	// tasks alone.
 	CautiousProbability *float64 `protobuf:"fixed64,8,opt,name=cautious_probability,json=cautiousProbability,proto3,oneof" json:"cautious_probability,omitempty"`
-	// Beside a mastered skill: the review date, when the cautious probability with retention falls
-	// below the threshold of mastery. Absent when the review is due already.
+	// Beside a skill `learner-model` has mastered: the review date, when the cautious probability
+	// with retention falls below the threshold of mastery. Absent when the review is due already,
+	// and beside a skill mastered by its tasks alone, which has no review.
 	ReviewDate *timestamppb.Timestamp `protobuf:"bytes,9,opt,name=review_date,json=reviewDate,proto3" json:"review_date,omitempty"`
-	// Beside a mastered skill: the review is due already, since the threshold does not hold even
-	// without forgetting.
+	// Beside a skill `learner-model` has mastered: the review is due already, since the threshold
+	// does not hold even without forgetting. False beside a skill mastered by its tasks alone.
 	ReviewDue bool `protobuf:"varint,10,opt,name=review_due,json=reviewDue,proto3" json:"review_due,omitempty"`
 	// The skill's tasks are passed: each task of its pool — the tasks of the module's current version
 	// where the skill is primary that the deployment can give the profile's age category — has had
@@ -463,7 +479,27 @@ type SkillState struct {
 	// version where the skill is primary. `api` counts it by the same pool; `tasks_passed` is then
 	// false. Such a prerequisite counts for the skills after it, and the skill itself, mastered or
 	// not, is not offered for a module's tasks; why the pool is empty, the field does not say.
-	NoTasks       bool `protobuf:"varint,12,opt,name=no_tasks,json=noTasks,proto3" json:"no_tasks,omitempty"`
+	NoTasks bool `protobuf:"varint,12,opt,name=no_tasks,json=noTasks,proto3" json:"no_tasks,omitempty"`
+	// How many tasks the skill's pool holds, as `tasks_passed` counts it: the tasks of the module's
+	// current version where the skill is primary that the deployment can give the profile's age
+	// category, a template being one task whatever its instance. 0 when the pool is empty, and
+	// `no_tasks` is then true. In the history of the cognitive map it is the same pool in every
+	// week, that of the current version at the request. An empty pool masters no skill by its
+	// tasks.
+	PoolTasks int32 `protobuf:"varint,13,opt,name=pool_tasks,json=poolTasks,proto3" json:"pool_tasks,omitempty"`
+	// How many tasks of the pool the learner has solved. A task is solved once an attempt of it was
+	// closed `CLOSE_REASON_CORRECT` — at the first submission, or after wrong answers and hints —
+	// with no act of grown-up mode on it. No other attempt solves it: not one closed with the
+	// solution shown, left, abandoned, unchecked or ended with its lesson run as not suitable, and
+	// not one still open; so a task opened and left, or answered wrong and no more, is not solved.
+	// A task counts once, however many of its attempts solved it, a template being one task whatever
+	// its instance. It is from 0 to `pool_tasks`; 0 when the pool is empty. `api` counts it from
+	// its closed attempts, on the pool that `tasks_passed` counts and by a rule of its own:
+	// `tasks_passed` reads the first attempt of each task, so neither number gives the other. In
+	// the history of the cognitive map it counts the attempts before the end of the week. Once it
+	// equals `pool_tasks`, above 0, the skill is mastered, as `mastery_band` says: so a task with
+	// options, which closes correct after wrong tries too, counts toward it as any task solved.
+	SolvedTasks   int32 `protobuf:"varint,14,opt,name=solved_tasks,json=solvedTasks,proto3" json:"solved_tasks,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -580,6 +616,20 @@ func (x *SkillState) GetNoTasks() bool {
 		return x.NoTasks
 	}
 	return false
+}
+
+func (x *SkillState) GetPoolTasks() int32 {
+	if x != nil {
+		return x.PoolTasks
+	}
+	return 0
+}
+
+func (x *SkillState) GetSolvedTasks() int32 {
+	if x != nil {
+		return x.SolvedTasks
+	}
+	return 0
 }
 
 // The state of an anchor skill of the shared taxonomy, as `learner-model` reads it from the skills
@@ -802,7 +852,9 @@ func (x *GetCognitiveMapResponse) GetWindowStart() *WindowStart {
 type WindowStart struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The full IDs of the skills of the map's modules that were mastered then, by the modules'
-	// current versions, as the history replays them, in the order of their UTF-16 code units.
+	// current versions, as the history replays them, those mastered by their tasks by the attempts
+	// closed before then among them (`SkillState.mastery_band`), in the order of their UTF-16 code
+	// units.
 	MasteredSkills []string `protobuf:"bytes,1,rep,name=mastered_skills,json=masteredSkills,proto3" json:"mastered_skills,omitempty"`
 	unknownFields  protoimpl.UnknownFields
 	sizeCache      protoimpl.SizeCache
@@ -854,7 +906,8 @@ type ModuleSkills struct {
 	// of its skill graph, its tiers and the area of each skill.
 	PackageDigest string `protobuf:"bytes,2,opt,name=package_digest,json=packageDigest,proto3" json:"package_digest,omitempty"`
 	// The state of each skill of the graph whose assessability is `verdict`, by its local ID, as
-	// `GetSkillMapResponse.skills` gives it. A skill of `rubric` or `none` has none.
+	// `GetSkillMapResponse.skills` gives it, `pool_tasks` and `solved_tasks` among its fields. A
+	// skill of `rubric` or `none` has none.
 	Skills        []*SkillState `protobuf:"bytes,3,rep,name=skills,proto3" json:"skills,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -1068,7 +1121,8 @@ type ModuleAbility struct {
 	// The tasks at the start of the window, as `task_count` counts them over the attempts begun
 	// before it, by which `app` weighs `window_start_level` over the modules it shows.
 	WindowStartTaskCount int32 `protobuf:"varint,9,opt,name=window_start_task_count,json=windowStartTaskCount,proto3" json:"window_start_task_count,omitempty"`
-	// The area's skills with a verdict in the module that are mastered now.
+	// The area's skills with a verdict in the module that are mastered now, by the model or by
+	// their tasks, as `SkillState.mastery_band` names them.
 	MasteredSkills int32 `protobuf:"varint,10,opt,name=mastered_skills,json=masteredSkills,proto3" json:"mastered_skills,omitempty"`
 	// The area's skills with a verdict in the module, of its current version: "Skills: N of M" adds
 	// `mastered_skills` and this over the modules shown.
@@ -1450,8 +1504,10 @@ type HistoryWeek struct {
 	// version refuses, reading every piece of evidence through the module's current version, in the
 	// order of `GetCognitiveMapResponse.modules`; the current week is the map of the request. Each
 	// field of a skill's state is as at that moment — the retention, the review date and whether the
-	// review is due among them —, and `tasks_passed` counts the attempts before then on the pool of
-	// the current version.
+	// review is due among them —, and `tasks_passed` and `solved_tasks` count the attempts before
+	// then on the pool of the current version, whose size, `pool_tasks`, is the request's in every
+	// week; by them a skill whose every task was solved by then is mastered in the week, as
+	// `SkillState.mastery_band` says.
 	Modules       []*ModuleSkills `protobuf:"bytes,2,rep,name=modules,proto3" json:"modules,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -1720,8 +1776,8 @@ type GetPortraitLetterRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The profile.
 	ProfileId string `protobuf:"bytes,1,opt,name=profile_id,json=profileId,proto3" json:"profile_id,omitempty"`
-	// Whose action it is: an adult's, in the section for adults, at any profile of the account; or
-	// the learner's, at a profile of the category `adult` alone.
+	// Whose action it is: the learner's, at their own profile, of any age category; or an adult's,
+	// in the section for adults, at any profile of the account.
 	Action Action `protobuf:"varint,2,opt,name=action,proto3,enum=novatrail.api.v1.Action" json:"action,omitempty"`
 	// The time zone of the device, by its name in the IANA time zone database, "Europe/Berlin", by
 	// which a month begins on its first day at midnight and a day at midnight. `api` reads it for
@@ -2062,8 +2118,9 @@ func (x *WritePortraitLetterResponse) GetRepeated() bool {
 }
 
 // The portrait's letter: what AI wrote of a learner's 28 days, from the counts of what the learner
-// did, for the adult who reads it. A profile keeps its last letter alone, which a new one replaces
-// and the deletion of the profile deletes; the export holds it.
+// did, for the learner and the adult of the account, who read the same letter. A profile keeps its
+// last letter alone, which a new one replaces and the deletion of the profile deletes; the export
+// holds it.
 type PortraitLetter struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Three paragraphs, in this order: what goes best, with its evidence; where it is hard, with its
@@ -2395,11 +2452,13 @@ func (x *LetterBook) GetWhy() string {
 type IndicatorCounts struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The skills of the cognitive map mastered at the period's end — of the window and of the current
-	// week the request —, by the modules' current versions, as the history replays them. A skill
-	// with a rubric or without assessment is never mastered.
+	// week the request —, by the modules' current versions, as the history replays them, by the
+	// model or by their tasks then (`SkillState.mastery_band`). A skill with a rubric or without
+	// assessment is never mastered.
 	Mastered int32 `protobuf:"varint,1,opt,name=mastered,proto3" json:"mastered,omitempty"`
 	// The skills of the cognitive map due for review at the period's end, as `mastered` takes it:
-	// mastered, with the review date come or the review due already.
+	// mastered, with the review date come or the review due already. A skill mastered by its tasks
+	// alone has no review and is never among them.
 	DueForReview int32 `protobuf:"varint,2,opt,name=due_for_review,json=dueForReview,proto3" json:"due_for_review,omitempty"`
 	// The attempts that count for the answers: those of tasks of a module, of any module, begun in
 	// the period by the time zone and closed, whose evidence the learner model reads, but not one
@@ -3153,7 +3212,7 @@ const file_novatrail_api_v1_progress_proto_rawDesc = "" +
 	"\n" +
 	"level_band\x18\x04 \x01(\tR\tlevelBand\x12<\n" +
 	"\flevel_set_at\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
-	"levelSetAt\"\xb5\x04\n" +
+	"levelSetAt\"\xf7\x04\n" +
 	"\n" +
 	"SkillState\x12\x14\n" +
 	"\x05skill\x18\x01 \x01(\tR\x05skill\x12%\n" +
@@ -3170,7 +3229,10 @@ const file_novatrail_api_v1_progress_proto_rawDesc = "" +
 	"review_due\x18\n" +
 	" \x01(\bR\treviewDue\x12!\n" +
 	"\ftasks_passed\x18\v \x01(\bR\vtasksPassed\x12\x19\n" +
-	"\bno_tasks\x18\f \x01(\bR\anoTasksB\v\n" +
+	"\bno_tasks\x18\f \x01(\bR\anoTasks\x12\x1d\n" +
+	"\n" +
+	"pool_tasks\x18\r \x01(\x05R\tpoolTasks\x12!\n" +
+	"\fsolved_tasks\x18\x0e \x01(\x05R\vsolvedTasksB\v\n" +
 	"\t_estimateB\x0e\n" +
 	"\f_uncertaintyB\f\n" +
 	"\n" +

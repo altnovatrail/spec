@@ -128,11 +128,12 @@ var (
 // ProgressServiceClient is a client for the novatrail.api.v1.ProgressService service.
 type ProgressServiceClient interface {
 	// The state of the skills of a connected module's current version, for the skill map,
-	// as `learner-model` reads it at the time of the request. The graph and its tiers `app`
-	// takes by the digest of the answer, `GetSkillGraph`, so a skill that the current version no
-	// longer names is not on the map. A learning action needs the right `can_learn`, and an action of
-	// an adult `can_view`. Refusals: `CAUSE_NOT_FOUND`, a module not connected, and
-	// `CAUSE_NO_CURRENT_VERSION`.
+	// as `learner-model` reads it at the time of the request, with a skill whose every task the
+	// learner has solved mastered too, by `api`'s own count (`SkillState.mastery_band`). The graph
+	// and its tiers `app` takes by the digest of the answer, `GetSkillGraph`, so a skill that the
+	// current version no longer names is not on the map. A learning action needs the right
+	// `can_learn`, and an action of an adult `can_view`. Refusals: `CAUSE_NOT_FOUND`, a module not
+	// connected, and `CAUSE_NO_CURRENT_VERSION`.
 	GetSkillMap(context.Context, *v1.GetSkillMapRequest) (*v1.GetSkillMapResponse, error)
 	// The cognitive map: the state of the skills of every module connected to the profile, by its
 	// current version, as `GetSkillMap` gives a module's, with the skills that were mastered at the
@@ -161,10 +162,11 @@ type ProgressServiceClient interface {
 	// current week last and as at the request, from the week the profile was created in; and since
 	// when the area of the goal for the tutor has stood in it. `learner-model` replays the evidence
 	// log up to the end of each week, reading every piece of evidence through the module's current
-	// version, and `api` keeps the result as a cache, never as a record of its own. It leaves out
-	// what `GetCognitiveMap` leaves out, and every week before the profile was created. A learning
-	// action needs the right `can_learn`, and an action of an adult `can_view`; a time zone that
-	// `api` does not know gets `invalid_argument`.
+	// version, and `api` keeps the result as a cache, never as a record of its own. A skill whose
+	// every task was solved before the end of a week is mastered in that week too, as
+	// `SkillState.mastery_band` says. It leaves out what `GetCognitiveMap` leaves out, and every
+	// week before the profile was created. A learning action needs the right `can_learn`, and an
+	// action of an adult `can_view`; a time zone that `api` does not know gets `invalid_argument`.
 	GetMapHistory(context.Context, *v1.GetMapHistoryRequest) (*v1.GetMapHistoryResponse, error)
 	// The indicators of the portrait, which `api` computes when read from the evidence log and the
 	// attempts, storing nothing new: the skills mastered, the attempts right at the first try and
@@ -177,30 +179,30 @@ type ProgressServiceClient interface {
 	// child too: a learning action needs the right `can_learn`, and an action of an adult
 	// `can_view`; a time zone that `api` does not know gets `invalid_argument`.
 	GetIndicators(context.Context, *v1.GetIndicatorsRequest) (*v1.GetIndicatorsResponse, error)
-	// The portrait's letter, which an adult alone reads: the profile's last letter, and whether a
-	// letter may be written now, and if not, why. It writes nothing and calls no AI. Its reader is an
-	// action of an adult with the right `can_view`, at every profile of the account, or a learning
-	// action with the right `can_learn` at a profile of the category `adult`, the adult learner's
-	// own; a learning action at a profile of another category gets the code `permission_denied`
-	// with no `Refusal`, and `app` shows a child, by the profile's category, that the letter is for
-	// the grown-up. An adult's action reads the letter whatever the profile's consent, as the map. A
-	// time zone that `api` does not know gets `invalid_argument`. Refusals:
-	// `CAUSE_KEY_NOT_FOR_PROFILE`.
+	// The portrait's letter, which the learner reads, a child too, and the adult of the account: the
+	// profile's last letter, and whether a letter may be written now, and if not, why. It writes
+	// nothing and calls no AI. Its reader is a learning action with the right `can_learn`, at a
+	// profile of any age category, the learner's own, or an action of an adult with the right
+	// `can_view`, at every profile of the account. An adult's action reads the letter whatever the
+	// profile's consent, as the map. A time zone that `api` does not know gets `invalid_argument`.
+	// Refusals: `CAUSE_KEY_NOT_FOR_PROFILE`.
 	GetPortraitLetter(context.Context, *v1.GetPortraitLetterRequest) (*v1.GetPortraitLetterResponse, error)
 	// Writes the portrait's letter: the letter of the month, once `GetPortraitLetter` says it is
 	// due, or "Refresh". One call of AI, the capability `learner_summary`, from the aggregates of the
-	// evidence log over the window of the indicators and the traps, the age category, of the
-	// presentation style only what changes the words, and the reading lists of the profile's
+	// evidence log over the window of the indicators and the traps, the words of the presentation
+	// style for the tone, never the age category itself, and the reading lists of the profile's
 	// modules: never the learner's work, the pseudonym, an identifier or the adult's data. A letter
 	// written replaces the profile's last one, which `api` alone keeps. Its reader is as at
-	// `GetPortraitLetter`. The letter of the month, when one was written in the current month
-	// already, is the answer, with no AI. A call of AI that gave no letter, and AI closed to the
-	// profile, are an outcome, and the last letter stays. Refusals: `CAUSE_NO_PORTRAIT`; on
-	// "Refresh", `CAUSE_NOT_FOUND` while the profile has no letter, `CAUSE_NO_NEW_TASKS` and
-	// `CAUSE_LETTER_TODAY`; `CAUSE_NO_CONSENT` and `CAUSE_AGE_NEEDED`, at an adult's action too,
-	// since the letter is processing of the learner's data; `CAUSE_KEY_NOT_FOR_PROFILE`,
-	// `CAUSE_KEY_ALREADY_USED` and `CAUSE_STILL_GOING`. A repeat with the same idempotency key gets
-	// the profile's letter as it stands, or the same outcome, with no AI.
+	// `GetPortraitLetter`: a child's opening of the portrait writes the letter of the month, and a
+	// child's "Refresh" is open and shut as an adult's. The letter of the month, when one was
+	// written in the current month already, is the answer, with no AI. A call of AI that gave no
+	// letter, and AI closed to the profile, are an outcome, and the last letter stays. Refusals:
+	// `CAUSE_NO_PORTRAIT`; on "Refresh", `CAUSE_NOT_FOUND` while the profile has no letter,
+	// `CAUSE_NO_NEW_TASKS` and `CAUSE_LETTER_TODAY`; `CAUSE_NO_CONSENT` and `CAUSE_AGE_NEEDED`, at
+	// an adult's action too, since the letter is processing of the learner's data;
+	// `CAUSE_KEY_NOT_FOR_PROFILE`, `CAUSE_KEY_ALREADY_USED` and `CAUSE_STILL_GOING`. A repeat with
+	// the same idempotency key gets the profile's letter as it stands, or the same outcome, with no
+	// AI.
 	WritePortraitLetter(context.Context, *v1.WritePortraitLetterRequest) (*v1.WritePortraitLetterResponse, error)
 	// The progress of a profile, which an adult views with the right `can_view`: its attempts, newest
 	// first, a page at a time, and the traps that repeat in its closed attempts, with their
@@ -229,11 +231,12 @@ func NewProgressServiceClient(client *connect.Client) ProgressServiceClient {
 // ProgressServiceHandler is an implementation of the novatrail.api.v1.ProgressService service.
 type ProgressServiceHandler interface {
 	// The state of the skills of a connected module's current version, for the skill map,
-	// as `learner-model` reads it at the time of the request. The graph and its tiers `app`
-	// takes by the digest of the answer, `GetSkillGraph`, so a skill that the current version no
-	// longer names is not on the map. A learning action needs the right `can_learn`, and an action of
-	// an adult `can_view`. Refusals: `CAUSE_NOT_FOUND`, a module not connected, and
-	// `CAUSE_NO_CURRENT_VERSION`.
+	// as `learner-model` reads it at the time of the request, with a skill whose every task the
+	// learner has solved mastered too, by `api`'s own count (`SkillState.mastery_band`). The graph
+	// and its tiers `app` takes by the digest of the answer, `GetSkillGraph`, so a skill that the
+	// current version no longer names is not on the map. A learning action needs the right
+	// `can_learn`, and an action of an adult `can_view`. Refusals: `CAUSE_NOT_FOUND`, a module not
+	// connected, and `CAUSE_NO_CURRENT_VERSION`.
 	GetSkillMap(context.Context, *v1.GetSkillMapRequest) (*v1.GetSkillMapResponse, error)
 	// The cognitive map: the state of the skills of every module connected to the profile, by its
 	// current version, as `GetSkillMap` gives a module's, with the skills that were mastered at the
@@ -262,10 +265,11 @@ type ProgressServiceHandler interface {
 	// current week last and as at the request, from the week the profile was created in; and since
 	// when the area of the goal for the tutor has stood in it. `learner-model` replays the evidence
 	// log up to the end of each week, reading every piece of evidence through the module's current
-	// version, and `api` keeps the result as a cache, never as a record of its own. It leaves out
-	// what `GetCognitiveMap` leaves out, and every week before the profile was created. A learning
-	// action needs the right `can_learn`, and an action of an adult `can_view`; a time zone that
-	// `api` does not know gets `invalid_argument`.
+	// version, and `api` keeps the result as a cache, never as a record of its own. A skill whose
+	// every task was solved before the end of a week is mastered in that week too, as
+	// `SkillState.mastery_band` says. It leaves out what `GetCognitiveMap` leaves out, and every
+	// week before the profile was created. A learning action needs the right `can_learn`, and an
+	// action of an adult `can_view`; a time zone that `api` does not know gets `invalid_argument`.
 	GetMapHistory(context.Context, *v1.GetMapHistoryRequest) (*v1.GetMapHistoryResponse, error)
 	// The indicators of the portrait, which `api` computes when read from the evidence log and the
 	// attempts, storing nothing new: the skills mastered, the attempts right at the first try and
@@ -278,30 +282,30 @@ type ProgressServiceHandler interface {
 	// child too: a learning action needs the right `can_learn`, and an action of an adult
 	// `can_view`; a time zone that `api` does not know gets `invalid_argument`.
 	GetIndicators(context.Context, *v1.GetIndicatorsRequest) (*v1.GetIndicatorsResponse, error)
-	// The portrait's letter, which an adult alone reads: the profile's last letter, and whether a
-	// letter may be written now, and if not, why. It writes nothing and calls no AI. Its reader is an
-	// action of an adult with the right `can_view`, at every profile of the account, or a learning
-	// action with the right `can_learn` at a profile of the category `adult`, the adult learner's
-	// own; a learning action at a profile of another category gets the code `permission_denied`
-	// with no `Refusal`, and `app` shows a child, by the profile's category, that the letter is for
-	// the grown-up. An adult's action reads the letter whatever the profile's consent, as the map. A
-	// time zone that `api` does not know gets `invalid_argument`. Refusals:
-	// `CAUSE_KEY_NOT_FOR_PROFILE`.
+	// The portrait's letter, which the learner reads, a child too, and the adult of the account: the
+	// profile's last letter, and whether a letter may be written now, and if not, why. It writes
+	// nothing and calls no AI. Its reader is a learning action with the right `can_learn`, at a
+	// profile of any age category, the learner's own, or an action of an adult with the right
+	// `can_view`, at every profile of the account. An adult's action reads the letter whatever the
+	// profile's consent, as the map. A time zone that `api` does not know gets `invalid_argument`.
+	// Refusals: `CAUSE_KEY_NOT_FOR_PROFILE`.
 	GetPortraitLetter(context.Context, *v1.GetPortraitLetterRequest) (*v1.GetPortraitLetterResponse, error)
 	// Writes the portrait's letter: the letter of the month, once `GetPortraitLetter` says it is
 	// due, or "Refresh". One call of AI, the capability `learner_summary`, from the aggregates of the
-	// evidence log over the window of the indicators and the traps, the age category, of the
-	// presentation style only what changes the words, and the reading lists of the profile's
+	// evidence log over the window of the indicators and the traps, the words of the presentation
+	// style for the tone, never the age category itself, and the reading lists of the profile's
 	// modules: never the learner's work, the pseudonym, an identifier or the adult's data. A letter
 	// written replaces the profile's last one, which `api` alone keeps. Its reader is as at
-	// `GetPortraitLetter`. The letter of the month, when one was written in the current month
-	// already, is the answer, with no AI. A call of AI that gave no letter, and AI closed to the
-	// profile, are an outcome, and the last letter stays. Refusals: `CAUSE_NO_PORTRAIT`; on
-	// "Refresh", `CAUSE_NOT_FOUND` while the profile has no letter, `CAUSE_NO_NEW_TASKS` and
-	// `CAUSE_LETTER_TODAY`; `CAUSE_NO_CONSENT` and `CAUSE_AGE_NEEDED`, at an adult's action too,
-	// since the letter is processing of the learner's data; `CAUSE_KEY_NOT_FOR_PROFILE`,
-	// `CAUSE_KEY_ALREADY_USED` and `CAUSE_STILL_GOING`. A repeat with the same idempotency key gets
-	// the profile's letter as it stands, or the same outcome, with no AI.
+	// `GetPortraitLetter`: a child's opening of the portrait writes the letter of the month, and a
+	// child's "Refresh" is open and shut as an adult's. The letter of the month, when one was
+	// written in the current month already, is the answer, with no AI. A call of AI that gave no
+	// letter, and AI closed to the profile, are an outcome, and the last letter stays. Refusals:
+	// `CAUSE_NO_PORTRAIT`; on "Refresh", `CAUSE_NOT_FOUND` while the profile has no letter,
+	// `CAUSE_NO_NEW_TASKS` and `CAUSE_LETTER_TODAY`; `CAUSE_NO_CONSENT` and `CAUSE_AGE_NEEDED`, at
+	// an adult's action too, since the letter is processing of the learner's data;
+	// `CAUSE_KEY_NOT_FOR_PROFILE`, `CAUSE_KEY_ALREADY_USED` and `CAUSE_STILL_GOING`. A repeat with
+	// the same idempotency key gets the profile's letter as it stands, or the same outcome, with no
+	// AI.
 	WritePortraitLetter(context.Context, *v1.WritePortraitLetterRequest) (*v1.WritePortraitLetterResponse, error)
 	// The progress of a profile, which an adult views with the right `can_view`: its attempts, newest
 	// first, a page at a time, and the traps that repeat in its closed attempts, with their
