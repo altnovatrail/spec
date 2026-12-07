@@ -4072,7 +4072,7 @@ class Component extends DCLogic {
     }
   }
   componentWillUnmount() {
-    this.timers.forEach((t) => clearTimeout(t)); clearTimeout(this.micT); clearTimeout(this.optT); clearTimeout(this.bellT); try { window.speechSynthesis.cancel(); } catch (e) { /* none */ }
+    this.timers.forEach((t) => clearTimeout(t)); clearTimeout(this.micT); clearTimeout(this.optT); try { window.speechSynthesis.cancel(); } catch (e) { /* none */ }
     if (this.onWidth) globalThis.removeEventListener('resize', this.onWidth);
   }
   later(fn, ms) { this.timers.push(setTimeout(fn, ms)); }
@@ -6395,14 +6395,10 @@ class Component extends DCLogic {
       anyPop: s.helpOpen || s.switchOpen || s.pagesOpen || s.grownOpen || s.bellOpen || s.quotaOpen || s.modsOpen || !!s.skillsMod || !!s.tasksPick || !!s.kindMod || (!!s.dotsMod && !s.dotsHover) || !!s.gradesOpen || !!s.evoOpen,
       scrim: PH ? 'rgba(0,0,0,0.22)' : 'transparent', closePop: () => this.setState({ ...SHUT }),
       // The bell's lines. What the learner removed, bellGone, the device keeps beside what the bell has shown, bellSeen: the keys of
-      // the legal texts and of the goals' ends. A removal shows its bar for 7 s, whose Undo gives back what it took; the bell closed ends it.
+      // the legal texts and of the goals' ends. A removal shows its bar, whose Undo gives back what it took, with no timer, till the next removal; the bell closed ends it.
       ...(() => {
         const gone = s.bellGone || [], seen = s.bellSeen || [], more = s.bellMore || [];
-        const drop = (keys, many) => {
-          clearTimeout(this.bellT);
-          this.setState({ bellGone: gone.concat(keys), bellUndo: { keys, many } });
-          this.bellT = setTimeout(() => this.setState({ bellUndo: null }), 7000);
-        };
+        const drop = (keys, many) => this.setState({ bellGone: gone.concat(keys), bellUndo: { keys, many } });
         // The documents: the next version of the privacy policy, as its page names it, until a state says there is none.
         const docs = (s.bellNone ? [] : [{ key: 'privacy-3', icon: DOC_ICON, title: 'Privacy Policy: version 3', when: 'Applies from 27 November 2026. Until then, version 2 is in force.',
           keep: this.profilesNow().some((p) => ({ ...ST_FORM, ...(s.stSaved || {})[p.id] }).keep),
@@ -6432,7 +6428,7 @@ class Component extends DCLogic {
         return { bellDocs: docs, bellHasDocs: docs.length > 0, bellGoals: lines, bellHasGoals: lines.length > 0, bellAny: all.length > 0, bellNone: all.length === 0,
           bellNew: unseen > 0, bellAria: unseen ? unseen + ' new' : '', bellClear: () => drop(all.flatMap((n) => n.keys), true),
           bellUndo: !!s.bellUndo, bellUndoLine: s.bellUndo && s.bellUndo.many ? 'Notifications removed' : 'Notification removed',
-          bellBack: () => { clearTimeout(this.bellT); const back = s.bellUndo ? s.bellUndo.keys : []; this.setState({ bellGone: gone.filter((k) => !back.includes(k)), bellUndo: null }); } };
+          bellBack: () => { const back = s.bellUndo ? s.bellUndo.keys : []; this.setState({ bellGone: gone.filter((k) => !back.includes(k)), bellUndo: null }); } };
       })(),
       // Tutor time: today's share of this profile, its ring green below 50, yellow to 80, red from 80; a sign while none is used and once it is used up.
       // The demo's switch in the lesson ends it; the pop-over's DEMO row sets the share.

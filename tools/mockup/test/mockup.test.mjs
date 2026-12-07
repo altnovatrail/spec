@@ -1001,7 +1001,7 @@ test("the bell: Documents, then Goals, a line for each goal by its latest end, n
   }
 });
 
-test("the bell: a line removed by its ×, a goal's with its earlier ends, and all by the trash; the bar for 7 s, its Undo, and the bell closed end it; what was removed stays removed, a new end shows", async () => {
+test("the bell: a line removed by its ×, a goal's with its earlier ends, and all by the trash; the bar with no timer, the next removal its own; its Undo and the bell closed end it; what was removed stays removed, a new end shows", async () => {
   const flat = (el) => el.textContent.replace(/\s+/g, " ").trim();
   for (const device of ["ipad", "phone"]) {
     const w = await drawState("cog-bell", device);
@@ -1016,24 +1016,22 @@ test("the bell: a line removed by its ×, a goal's with its earlier ends, and al
     assert.equal(flat(bar().querySelector("[role=status]")), "Notification removed");
     assert.equal(flat(bar().querySelector("button")), "Undo");
     assert.deepEqual(main.state.bellGone, ["end-creativity"]);
+    assert.equal(w.app.clock.pending.size, 0, "the bar has no timer");
     tap(".nt-bell-undo > button");
     assert.deepEqual(areas(), ["Numbers and counting", "Creativity", "Logic and reasoning", "Space and shapes"], "Undo puts it back in its place");
     assert.equal(bar(), null);
-    assert.equal(w.app.clock.pending.size, 0, "and stops the bar's timer");
     tap(".nt-bell-goal button.nt-bell-remove");
     assert.deepEqual(areas(), ["Creativity", "Logic and reasoning", "Space and shapes"]);
     assert.deepEqual(main.state.bellGone, ["end-numbers", "end-numbers-3", "end-numbers-2", "end-numbers-1"], "the latest end and the earlier ones");
     assert.equal(flat(bar().querySelector("[role=status]")), "Notifications removed");
-    // The bar lasts 7 s from the last removal, and Undo gives back that removal alone.
-    const [timer] = [...w.app.clock.pending.values()];
-    assert.equal(timer.at - w.app.clock.now, 7000);
+    // The next removal replaces the bar, whose Undo gives back that removal alone (below).
     tap(".nt-bell-item > button.nt-bell-remove");
     assert.equal(w.frame.querySelector(".nt-bell-item > .nt-bell-tile[data-kind=doc]"), null, "the legal text's line is removed as any other");
     assert.deepEqual([...w.frame.querySelectorAll(".nt-bell-caption")].map(flat), ["Goals"], "a section with nothing in it is not drawn");
-    assert.equal(w.app.clock.pending.size, 1, "one bar, one timer");
+    assert.equal(w.frame.querySelectorAll(".nt-bell-undo").length, 1, "one bar, the last removal's");
     assert.equal(flat(bar().querySelector("[role=status]")), "Notification removed");
     w.app.settle();
-    assert.equal(bar(), null, "the bar goes after 7 s");
+    assert.ok(bar(), "no timer takes the bar away while the bell is open");
     assert.deepEqual(areas(), ["Creativity", "Logic and reasoning", "Space and shapes"], "what was removed stays removed");
     // All at once, and back.
     tap("button.nt-bell-clear");

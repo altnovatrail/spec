@@ -21,8 +21,6 @@ export function helpers(c, app) {
     settle: () => app && app.settle(),
     // The timer due first, alone: a wait of the mockup a step at a time, as a state that does not settle shows it.
     tick: () => app && (app.clock.next(), app.flush()),
-    // The timers pending, forgotten: what a timer of the mockup would take away — the bar of a removal in the bell — stays as the step left it.
-    forget: () => app && app.clock.pending.clear(),
     // The values of a component drawn inside an import, as v() gives Main.dc.html's.
     vals: (name) => app.vals(name),
     // The component itself, for a state that no tap of the mockup makes: a profile's data as api would give them.
@@ -258,8 +256,8 @@ export const STATES = [
   // a line removed, all removed, and the bar that gives them back.
   { name: "cog-bell", desktop: true, title: "The cognitive map, the bell: Documents, then Goals, a line for each goal with how it last ended and the day, newest first, the earlier ends behind 3 more", from: "cog", shows: "Removed: nothing is left to do · 29 November", run: (t) => (t.c.setState({ cogEnds: 7 }), t.v().hs.toggleBell()) },
   { name: "cog-bell-more", desktop: true, title: "The bell, 3 more of a goal unfolded: its earlier ends, each with its day and time", from: "cog-bell", shows: "27 November, 18:31", run: (t) => t.v().hs.bellGoals[0].toggleMore() },
-  { name: "cog-bell-removed", desktop: true, title: "The bell, a goal's line removed by its ×: the bar Notification removed, with Undo", from: "cog-bell", shows: "Notification removed", run: (t) => (t.v().hs.bellGoals[1].remove(), t.forget()) },
-  { name: "cog-bell-cleared", desktop: true, title: "The bell, all removed by the trash of the heading: Nothing new yet, and the bar Notifications removed, with Undo", from: "cog-bell", shows: "Notifications removed", run: (t) => (t.v().hs.bellClear(), t.forget()) },
+  { name: "cog-bell-removed", desktop: true, title: "The bell, a goal's line removed by its ×: the bar Notification removed, with Undo", from: "cog-bell", shows: "Notification removed", run: (t) => t.v().hs.bellGoals[1].remove() },
+  { name: "cog-bell-cleared", desktop: true, title: "The bell, all removed by the trash of the heading: Nothing new yet, and the bar Notifications removed, with Undo", from: "cog-bell", shows: "Notifications removed", run: (t) => t.v().hs.bellClear() },
   { name: "home-bell-goal", title: "Home with a goal's end not yet seen: the bell's red dot, then its line", from: "home", shows: "Reached · 30 November", run: (t) => (t.c.setState({ cogEnds: 1, bellSeen: ["privacy-3"] }), t.v().hs.toggleBell()) },
   { name: "cog-bell-open", title: "The cognitive map opened by a goal's line of the bell", from: "home-bell-goal", shows: "58 of 100 · until 3 January", run: (t) => t.v().hs.bellGoals[0].open() },
   {
