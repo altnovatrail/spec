@@ -1,10 +1,10 @@
 syntax = "proto3";
 
 // What a package of a module gives by its digest, in the contract between `app` and `api`: the
-// open views of its manifest, skill graph, technique catalog and example tasks, which go without a
-// token, and whether the image of `api` still gives a package. The files of a package's device
-// part are no method of the contract: they go by HTTP GET, as contracts/README.md has it, with the
-// rules of the whole contract.
+// open views of its manifest, skill graph, technique catalog, example tasks and examples of each
+// skill, which go without a token, and whether the image of `api` still gives a package. The
+// files of a package's device part are no method of the contract: they go by HTTP GET, as
+// contracts/README.md has it, with the rules of the whole contract.
 package novatrail.api.v1;
 
 // What a package of a module gives by its digest. The open views go without a token and
@@ -38,6 +38,13 @@ service PackageService {
   // which the manifest opens for an example alone. An example is no attempt: `api` records nothing,
   // and the request has no ID of a profile, so every viewer gets the same examples.
   rpc GetExamples(GetExamplesRequest) returns (GetExamplesResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+  // The examples of each skill of a package, as the card of a skill on the skill map shows them: up
+  // to three tasks the skill is primary to, each by its open view alone. An example of a
+  // skill is no attempt either: `api` records nothing, and the request has no ID of a profile, so
+  // every viewer gets the same examples, whatever their band.
+  rpc GetSkillExamples(GetSkillExamplesRequest) returns (GetSkillExamplesResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
   }
   // No longer used: no screen leads the solving steps. `app` asks none, and `api` no longer holds
@@ -147,6 +154,31 @@ message Example {
   // for an item that names none —, in the order of the items and of their lists, each once: their
   // titles are the skill graph's.
   repeated string skill_ids = 4;
+}
+
+// A request for the example tasks of each skill of a package.
+message GetSkillExamplesRequest {
+  // The package digest.
+  string package_digest = 1;
+}
+
+// The example tasks of each skill of a package.
+message GetSkillExamplesResponse {
+  // The examples of each skill, by the local ID of the skill in the skill graph: a skill no task
+  // can be an example of is no key.
+  map<string, SkillExamples> skills = 1;
+}
+
+// The examples of one skill: up to three tasks of the package whose primary skills hold it —
+// neither a template, which needs a seed, nor a task that names age categories of its own, which
+// not every viewer may get, nor a task on a workbook, whose lines the statement alone does not
+// show. A task whose statement holds a picture comes first, and one with no picture and an answer
+// slot bound `choice`, whose options are closed, last; then the easiest first: by the place of the
+// band in the manifest's `bands`, then by difficulty, then by the ID of the task.
+message SkillExamples {
+  // The open view of each example task, in that order, the same as an attempt of it gets, with no
+  // seed: one at least.
+  repeated OpenView tasks = 1;
 }
 
 // A request for the open view of solving steps: no longer used, as `GetSolvingSteps`.

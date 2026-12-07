@@ -67,23 +67,44 @@ The last done epic is E43, [docs/plan/E43.md](docs/plan/E43.md).
 
 | Status | ID | Task | Who | Plan | Depends on |
 |---|---|---|---|---|---|
-| [ ] | T602 | `spec`, `skill-map`, `api`, `app`: карточка навыка на карте показывает пример задачи навыка — текст и картинку | я + Claude | да | — |
+| [x] | T602 | `spec`: примеры задач в карточке навыка — решение, контракт `GetSkillExamples`, правило формата, карточки архитектуры, макет | я + Claude | да | — |
+| [ ] | T603 | `api`: `GetSkillExamples` — до трёх примеров на навык, с картинкой первыми | Claude | — | T602 |
+| [ ] | T604 | `skill-map`: лист примеров в карточке навыка — событие `skillopen`, свойство `examples`, скелетон, стрелки | Claude | — | T602 |
+| [ ] | T605 | `app`: примеры навыка на карте — чтение `GetSkillExamples`, картинки по `skillopen` | Claude | — | T603, T604 |
 
-#### T602. Карточка навыка: пример задачи
+#### T603. `api`: `GetSkillExamples`
 
-- **Цель:** на карте навыков нажатый навык показывает в своей карточке, кроме описания, состояния и того, на что он опирается и что открывает, пример задачи этого навыка — её текст и картинку, без ответа.
+- **Цель:** `api` отдаёт примеры задач каждого навыка пакета по контракту `PackageService.GetSkillExamples` и решению R190 `spec`: до трёх задач на навык, где он основной, без шаблонов, задач со своими возрастными категориями и задач на тетради (`workbook`); с картинкой в условии первыми, без картинки и со слотом `binding: choice` последними, затем по месту пояса, сложности и ID; открытый вид задачи, без ответа.
 - **Сделать:**
-  - варианты дизайна — на холсте [«Пример задачи в карточке навыка»](https://claude.ai/artifact/DSs2ehrS4tZNysxqJuHwvj): A — третья колонка, B — под описанием, C — лист с примерами, которые листаются, D — вкладки «О навыке | Пример задачи», закрытый навык с широкой картинкой, лист на телефоне; автор выбирает;
-  - `spec`: выбранное — в состояниях `map-skill`, `map-skill-locked` и в телефоне `draft/mockup/`, в его README; откуда `app` берёт пример — в контракте и в карточках `api`, `app` и `skill-map` `docs/architecture.md`;
-  - `api`: пример задачи навыка — открытый вид задачи, как у `GetExamples`, без ответа;
-  - `skill-map`: место примера в карточке навыка, его скелетон, пока пример читается, и что карточка показывает, когда примера нет;
-  - `app`: читает пример и отдаёт его карточке.
-- **Решить при планировании** (у каждого — рекомендация):
-  - какой вариант дизайна — автор;
-  - какая задача навыка — пример: рекомендация — самая лёгкая задача навыка в поясе ученика, одна и та же при каждом открытии (по `difficulty`, затем по ID), чтобы карточка не мигала; решённая учеником — тоже годится;
-  - откуда пример: новый вызов `api` по навыку или поле навыка в манифесте модуля, которого сейчас нет (манифест называет примеры модуля, а не навыка). Рекомендация — новый вызов `api`: пример есть у каждого навыка с задачами, модули не трогаем;
-  - закрытый навык и навык без задач: рекомендация — у закрытого пример есть (видно, что откроется), у навыка без задач места примера нет;
-  - картинка: нажатие увеличивает её; рекомендация — да, на весь экран, как картинку задачи на листе.
-- **Как проверить:** макет — `just mockup` по состояниям карточки, ширины от 1920 до 320 без скачков; код — тесты `skill-map`, `api` и `app`, `mockup-compare` `app` по этим состояниям; на стенде `xrepo serve --ai` карточка навыка показывает его пример.
-- **Разделы:** `draft/mockup/README.md`; `contracts/novatrail/api/v1/package.proto` — `GetExamples`; `docs/architecture.md` — карточки `api`, `app`, `skill-map`; `docs/privacy.md` — пример — задача модуля, не данные ученика.
-- **Риски:** ответ не должен попасть в карточку — только условие задачи, открытый вид; картинка — файл пакета, по пути открытого вида.
+  - `internal/catalog/catalog.go`: примеры навыков строятся при старте, рядом с `examplesOf` — через `module.PrimarySkills` и `openOf`; навык без таких задач — не ключ ответа;
+  - `internal/catalog/packages.go`: обработчик через `given`, как у `GetExamples` (`Cache-Control`, отказы);
+  - `internal/rpc/methods.go`: правило `openView` — без токена и профиля;
+  - тесты `internal/catalog/catalog_test.go` по образцу `TestTheExamplesAndTheCountsOfTasksComeWithoutAToken`: порядок (картинка, выбор без картинки последним, пояс, сложность, ID), предел 3, без шаблонов, задач со своими возрастными категориями и задач на тетради, в JSON нет `key`, `solution`, `trap_values`, без токена, Connect GET и кеш; фикстура `packagestest/modules/choices` — при нужде задача с картинкой;
+  - `docs/architecture.md` и `docs/decisions.md` `api`; подмодуль `spec` клона — на клон эпика (`xrepo up e44 spec api`), ссылка подмодуля не коммитится.
+- **Как проверить:** `xrepo test api --epic e44`; новый тест без правки падает; `just -f spec/justfile docs-check-repo`; `/code-review high`.
+- **Разделы:** `spec`: `contracts/novatrail/api/v1/package.proto` — `GetSkillExamples`, `SkillExamples`; `contracts/README.md` — «Open views by digest»; R190.
+
+#### T604. `skill-map`: лист примеров в карточке навыка
+
+- **Цель:** карточка навыка `<novatrail-skill-map>` показывает примеры задач навыка на листе в клетку, как в состояниях `map-skill`, `map-skill-locked` и `map-skill-examples-loading` макета `spec`; элемент по-прежнему без сети.
+- **Сделать:**
+  - `src/element/index.ts`: событие `skillopen` (detail `{skill}`, полный ID) — при открытии карточки нажатием на плитку или чип; свойство `examples`: `{skill, state: "loading" | "ready", tasks}` или `null`, где задача — части условия `{text}` или `{picture, alt, width, height}` (`picture` — адрес, который сделал `app`) и `lang`; типы в `GlobalEventHandlersEventMap`;
+  - `src/element/tree.ts`, `#drawCard`: широкий режим — слева состояние, описание, «Заниматься» или «Ждёт», ниже чипы; справа лист; узкий режим — лист после «Заниматься»/«Ждёт», чипы под ним; «Пример задачи · 1 из N» и стрелки 44 px, по кругу, фокус остаётся на стрелке; один пример — без счёта и стрелок; `loading` — текст условия стоит, место каждой картинки — скелетон её размера (`width`, `height`) со скрытой подписью, пример без картинки — как готовый; `examples` другого навыка, `null` или пустой список — листа нет;
+  - `src/element/styles.ts` — без inline-стилей (CSP), forced-colors; `src/element/words.ts` — en/ru;
+  - тесты `map.test.ts` (событие на плитке и чипе, лист, скелетон, нет листа, листание), `look.test.ts` (1000×800, 414×896), `a11y`, `csp`, `forced-colors`, `words`;
+  - `docs/architecture.md` (таблица 3.3) и `docs/decisions.md` пакета.
+- **Как проверить:** `node_modules/.bin/vitest run --project 'browser (chromium)'` по файлам карточки; `just -f spec/justfile docs-check-repo`; `/code-review high`.
+- **Разделы:** `spec`: `docs/architecture.md` — карточка `skill-map`; R190; `draft/mockup/README.md` — `map-skill`, `map-skill-locked`, `map-skill-examples-loading`.
+
+#### T605. `app`: примеры навыка на карте
+
+- **Цель:** на карте навыков `app` даёт элементу примеры открытого навыка: читает `GetSkillExamples` вместе с картой, по `skillopen` грузит картинки и отдаёт `examples`.
+- **Сделать:**
+  - `src/packages/views.ts`: `skillExamples(digest)` по образцу `examples()` — открытые виды по версии формата;
+  - `src/skills/map.ts`, `SkillMapScreen.tsx`: чтение вместе с картой; сбой — карта без примеров;
+  - `src/skills/SkillMap.tsx`: `onskillopen` — его `detail.skill` полный ID (`модуль/навык`), а ключи `GetSkillExamplesResponse.skills` — локальные ID: префикс модуля снимается, тест на это; `examples` с `loading`, картинки до трёх примеров через `files.media(digest)`, object URL, `ready`; URL прошлого навыка отзываются; картинка, что не пришла, — её `alt`, как в `Picture.tsx`; `src/skills/jsx.ts` — типы;
+  - пакет `@altnovatrail/skill-map` — из клона эпика, через `xrepo`, до выпуска;
+  - тесты `SkillMapScreen.browser.test.tsx`: фейковый `api` с примерами — по `skillopen` элемент получает `loading`, затем `ready` с адресами; сбой примеров не ломает карту;
+  - `mockup-compare` по `map-skill`, `map-skill-locked`, `map-skill-examples-loading`, если сравнение дотягивается до карточки.
+- **Как проверить:** `node_modules/.bin/vitest run --project '*(chromium)'` по экрану карты; `just -f spec/justfile docs-check-repo`; `/code-review high`; на закрытии эпика — стенд `xrepo serve --ai`: у «Find it by its signs» три примера с картинками, у закрытого «More, fewer, the same» — его примеры.
+- **Разделы:** `spec`: `docs/architecture.md` — карточка `app`; R190; `contracts/README.md` — «Open views by digest», «Files of a device part».

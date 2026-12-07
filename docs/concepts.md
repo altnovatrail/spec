@@ -596,6 +596,7 @@ The **engine** chooses what comes next: a lesson or a task — for a new skill, 
 | module page («страница модуля») | module page | the page of `app` about one module, opened by "ⓘ About the module" on its card in Subjects: its facts, texts, techniques, example tasks and skills, and Disconnect |
 | tagline («слоган модуля») | tagline | the manifest's one line of what a module teaches, under its title |
 | example task («пример задачи») | example | a task the manifest names in `examples`, which the module page shows with its band, difficulty and skills, and no answer: no attempt. Not a worked example |
+| example of a skill («пример навыка») | `GetSkillExamples` | a task of a skill that `api` picks, up to three a skill, and the card of the skill on the skill map shows: its statement alone, no answer, band or difficulty; no attempt. Not an example task of the module page |
 | fixed set («готовый набор») | `selection: fixed` | the same tasks for all, by their IDs, at once on one sheet, judged by a model, evidence of no skill, as the check board. The default, `adaptive` («Адаптивный»), has the tutor choose each task |
 | wrong key («неверный ключ») | wrong key | the withdrawal reason `wrong_key`: the version's key or predicate gives wrong verdicts, and the evidence of its finished attempts no longer goes into the learner model |
 | answer leak («утечка ответа») | answer leak | the withdrawal reason `answer_leak`: a text the learner sees gives away the answer |

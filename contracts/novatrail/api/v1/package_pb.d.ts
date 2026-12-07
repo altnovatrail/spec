@@ -3,10 +3,10 @@
 /* eslint-disable */
 
 // What a package of a module gives by its digest, in the contract between `app` and `api`: the
-// open views of its manifest, skill graph, technique catalog and example tasks, which go without a
-// token, and whether the image of `api` still gives a package. The files of a package's device
-// part are no method of the contract: they go by HTTP GET, as contracts/README.md has it, with the
-// rules of the whole contract.
+// open views of its manifest, skill graph, technique catalog, example tasks and examples of each
+// skill, which go without a token, and whether the image of `api` still gives a package. The
+// files of a package's device part are no method of the contract: they go by HTTP GET, as
+// contracts/README.md has it, with the rules of the whole contract.
 
 import type { GenEnum, GenFile, GenMessage, GenService } from "@bufbuild/protobuf/codegenv2";
 import type { Message } from "@bufbuild/protobuf";
@@ -298,6 +298,73 @@ export declare type Example = Message<"novatrail.api.v1.Example"> & {
 export declare const ExampleSchema: GenMessage<Example>;
 
 /**
+ * A request for the example tasks of each skill of a package.
+ *
+ * @generated from message novatrail.api.v1.GetSkillExamplesRequest
+ */
+export declare type GetSkillExamplesRequest = Message<"novatrail.api.v1.GetSkillExamplesRequest"> & {
+  /**
+   * The package digest.
+   *
+   * @generated from field: string package_digest = 1;
+   */
+  packageDigest: string;
+};
+
+/**
+ * Describes the message novatrail.api.v1.GetSkillExamplesRequest.
+ * Use `create(GetSkillExamplesRequestSchema)` to create a new message.
+ */
+export declare const GetSkillExamplesRequestSchema: GenMessage<GetSkillExamplesRequest>;
+
+/**
+ * The example tasks of each skill of a package.
+ *
+ * @generated from message novatrail.api.v1.GetSkillExamplesResponse
+ */
+export declare type GetSkillExamplesResponse = Message<"novatrail.api.v1.GetSkillExamplesResponse"> & {
+  /**
+   * The examples of each skill, by the local ID of the skill in the skill graph: a skill no task
+   * can be an example of is no key.
+   *
+   * @generated from field: map<string, novatrail.api.v1.SkillExamples> skills = 1;
+   */
+  skills: { [key: string]: SkillExamples };
+};
+
+/**
+ * Describes the message novatrail.api.v1.GetSkillExamplesResponse.
+ * Use `create(GetSkillExamplesResponseSchema)` to create a new message.
+ */
+export declare const GetSkillExamplesResponseSchema: GenMessage<GetSkillExamplesResponse>;
+
+/**
+ * The examples of one skill: up to three tasks of the package whose primary skills hold it —
+ * neither a template, which needs a seed, nor a task that names age categories of its own, which
+ * not every viewer may get, nor a task on a workbook, whose lines the statement alone does not
+ * show. A task whose statement holds a picture comes first, and one with no picture and an answer
+ * slot bound `choice`, whose options are closed, last; then the easiest first: by the place of the
+ * band in the manifest's `bands`, then by difficulty, then by the ID of the task.
+ *
+ * @generated from message novatrail.api.v1.SkillExamples
+ */
+export declare type SkillExamples = Message<"novatrail.api.v1.SkillExamples"> & {
+  /**
+   * The open view of each example task, in that order, the same as an attempt of it gets, with no
+   * seed: one at least.
+   *
+   * @generated from field: repeated novatrail.api.v1.OpenView tasks = 1;
+   */
+  tasks: OpenView[];
+};
+
+/**
+ * Describes the message novatrail.api.v1.SkillExamples.
+ * Use `create(SkillExamplesSchema)` to create a new message.
+ */
+export declare const SkillExamplesSchema: GenMessage<SkillExamples>;
+
+/**
  * A request for the open view of solving steps: no longer used, as `GetSolvingSteps`.
  *
  * @generated from message novatrail.api.v1.GetSolvingStepsRequest
@@ -507,6 +574,19 @@ export declare const PackageService: GenService<{
     methodKind: "unary";
     input: typeof GetExamplesRequestSchema;
     output: typeof GetExamplesResponseSchema;
+  },
+  /**
+   * The examples of each skill of a package, as the card of a skill on the skill map shows them: up
+   * to three tasks the skill is primary to, each by its open view alone. An example of a
+   * skill is no attempt either: `api` records nothing, and the request has no ID of a profile, so
+   * every viewer gets the same examples, whatever their band.
+   *
+   * @generated from rpc novatrail.api.v1.PackageService.GetSkillExamples
+   */
+  getSkillExamples: {
+    methodKind: "unary";
+    input: typeof GetSkillExamplesRequestSchema;
+    output: typeof GetSkillExamplesResponseSchema;
   },
   /**
    * No longer used: no screen leads the solving steps. `app` asks none, and `api` no longer holds
