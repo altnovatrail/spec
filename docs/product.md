@@ -43,7 +43,7 @@
 - the principles of checking and of hints;
 - the learner model and the simulator;
 - the catalogs of topics, traps and techniques;
-- 753 reference tasks with traps and 39 templates with solvers of standalone ([standalone@42b4408](https://github.com/mathtrail/mathtrail-standalone/tree/42b4408));
+- the ideas of standalone's 753 reference tasks, never their words ([standalone@42b4408](https://github.com/mathtrail/mathtrail-standalone/tree/42b4408));
 - the framework of the services, the development environment and the delivery.
 
 What is carried over from where is in [repositories.md](repositories.md).
@@ -179,13 +179,13 @@ In detail — in [privacy.md](privacy.md).
 
 **The goal** is to prove universality: two modules of two unlike subjects — maths and writing — go through one platform, and the core holds no code of any subject.
 
-**Module 1 — olympiad maths 1–6** from MathTrail:
+**Module 1 — olympiad maths 1–6**, the course Olympiad tasks, `novatrail/olympiad-tasks`: a module for each grade, `novatrail/olympiad-tasks-1` to `-6`, its tasks written by AI from the ideas of its topics and kept only where the author found them good:
 - the learner is a child, the work is handwriting on a sheet. The manifest names adults too in the audience, `adult`: adults learn on the first slice;
 - one task at a time, chosen by the engine in the module's task skill, on the sheet of a task from paper; its verdict the program's by its key, and its attempt evidence;
 - the answer is a number by hand, or one of five options behind "Answer options" on the tracing paper — the key and the module's trap values, filled by the program —, tapped and checked by the program at once, with no AI;
 - techniques and traps; Pólya's steps stay the module's solving steps, data that the platform does not run;
-- the explanations are in English, as the standalone tasks and the format examples are; the same module in Russian is another module, with its own name;
-- 753 reference tasks of standalone: the first batch at commit [89986bc](https://github.com/mathtrail/mathtrail-standalone/tree/89986bc), the other 726 at [42b4408](https://github.com/mathtrail/mathtrail-standalone/tree/42b4408).
+- the explanations are in English, as the format examples are; the same module in Russian is another module, with its own name;
+- MathTrail's tasks and the olympiads' problems give ideas, never words: no task repeats one of MathTrail's, by the duplicates gate of the writer of tasks.
 
 **Module 2 — short essays in English**:
 - the learner is of any age, a child or an adult, and the presentation style is by age; the canvas is a handwriting sheet, lined, of the sheet of a task from paper;
