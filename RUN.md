@@ -105,7 +105,7 @@ The last done epic is E44, [docs/plan/E44.md](docs/plan/E44.md). Done tasks of E
 | [x] | T608 | `spec`: формат 0.7, часть 2 — `for_adult`, `classes.yaml` и `class`, техника урока для шкатулки | Claude, проверяю я | да | T550 |
 | [x] | T609 | `spec`: формат 0.7, часть 3 — задача на виджете: сцена, слот на состоянии, векторы сцен, ключ, сид, 99 пунктов | Claude, проверяю я | да | T608 |
 | [ ] | T610 | `spec`: формат 0.7, часть 4 — виджеты в пакете и индексе: пин бандла, `dangerous_bundle`, отзыв; Д260; строка E5 | Claude, проверяю я | — | T609 |
-| [ ] | T611 | `modules`, `api`, `infra`, `spec`: удалить модуль `olympiad-math` — папка, переносчик MathTrail и Go, тесты, каталоги прода и стенда, документы | Claude, проверяю я | — | — |
+| [x] | T611 | `modules`, `api`, `infra`, `spec`: удалить модуль `olympiad-math` — папка, переносчик MathTrail и Go, тесты, каталоги прода и стенда, документы | Claude, проверяю я | — | — |
 | [ ] | T551 | `spec`: векторы чтения отметок — штрихи и места на входе, отметки на выходе | Claude, проверяю я | — | T550 |
 | [ ] | T552 | `spec`: урок в `draft/mockup/` — состояния шести этапов, конец, телефон | Claude, проверяю я | да | T550, T608 |
 | [ ] | T553 | `module-kit`: сцены и шаги урока — проверка, правила, открытый вид; проверка утечек; `marks` | Claude, проверяю я | да | T551, T610 |
@@ -122,22 +122,6 @@ The last done epic is E44, [docs/plan/E44.md](docs/plan/E44.md). Done tasks of E
 - **Сделать:** по R63 и R188 — пин бандла пакетом с файлом бандла и ручками; причина отзыва `dangerous_bundle`; дайджесты бандлов в записи индекса и правило, что отзыв бандла отзывает каждую версию модуля с ним; векторы пакетов и индексов, `format-check`, типы; абзац 0.7 в разделе версий формата — что она добавила; Д260 — фраза о стартовой полосе; Д346 — числа JSON вида, что не пишет канонический текст, — правилом или схемой сцены вида; строка E5 в `run/EPICS.md` — что взято в 0.7.
 - **Как проверить:** `just format-check`, `format-check-test`, `types`, затем `types-check`, `docs-check`.
 - **Разделы:** `format/README.md` — версии, пакет, индекс модулей, полосы, канонический текст; R63, R188; Д260, Д346; строка E5.
-
-#### T611. `modules`, `api`, `infra`, `spec`: удалить модуль `olympiad-math`
-
-- **Цель:** модуля «Olympiad mathematics, grades 1–6», `novatrail/olympiad-math`, больше нет ни в `modules`, ни в каталогах; олимпиадную математику ведёт курс Olympiad tasks. Выпущенные версии остаются в релизах и накопительном индексе, ни одна не отзывается — как с `grade-3-math`, R15 `modules`.
-- **Почему:** модуль больше не нужен, его заменяет курс Olympiad tasks; продуктом никто не пользуется. Задачи и картинки курсу не нужны: курс пишет задачи заново по идеям тем, картинки рисует `picture-kit`; со старыми задачами его сверяла только проверка повторов, а она сверяет и с MathTrail, откуда они перенесены.
-- **Решено автором (2026-12-08):**
-  - каталог: индекс накопительный, и без списка модулей развёртывания версия 0.6.0 осталась бы текущей — модуль убирают списки: прод — `api_catalog_modules` в `infra`, стенд и `api dev` — список по умолчанию в `api`; новой отметки индекса нет;
-  - переносчик MathTrail `tools/port/` уходит вместе с Go из `modules`: `go.mod`, задание Go в CI, CodeQL для Go, вид `go` девконтейнера; пять обязательных проверок Go в правилах ветки `main` `modules` убирает сессия через `gh api` перед мержем, с подтверждением автора.
-- **Сделать:**
-  - `modules`: удалить `modules/olympiad-math/`, `tools/port/`, `go.mod`, `go.sum`, `.devcontainer/gopls/`, `.claude/rules/port.md`; рецепты `port`, `lesson-pictures`, `template-pictures`, `port-survey`, `ci-*` Go и их шаги CI; тесты, что держатся только на модуле или переносчике, остальные — на другие модули; упоминания в `sources/`, `tools/tasks/prompts/`, комментариях `olympiad-tasks-1`; документы — новое решение в decisions.md по образцу R15, architecture, CLAUDE.md, README, правила `.claude/rules/`;
-  - `api`: `internal/learning/release_test.go` и `scripts/dev.sh` — на модули курса; список модулей по умолчанию для `dev` и `dev-app`, если `dev.env` его не задаёт; документы;
-  - `infra`: убрать модуль из `api_catalog_modules` в `tofu/production.auto.tfvars`, пример в SELF-HOSTING.md;
-  - `spec`: строка `modules` в `docs/repositories.md` и где модуль назван модулем первого приложения или первого среза в `docs/`.
-- **Не делать:** `sim`, `engine`, `tutor`, `app`, `canvas`, `skill-map`, `learner-model`, `widgets` — там имя только в тестовых данных и копиях старых релизов; примеры и векторы `format/` и `export/` — синтетические; архивы `docs/plan/` и замеры.
-- **Как проверить:** `modules` — `just modules-check`, `just test`, `just tasks-test`, `just tasks-lint`, `docs-check-repo`; `api` — `go test ./...`, `just lint`, `just dev-check`; `infra` — `tofu test`, `just test`; `spec` — `docs-check`; `grep -rn olympiad-math` вне архивов, замеров, примеров и данных тестов пуст.
-- **Разделы:** R15 `modules`; `api` architecture — список модулей развёртывания; карточка `modules` в `docs/architecture.md`.
 
 #### T551. `spec`: векторы чтения отметок — штрихи и места на входе, отметки на выходе
 
