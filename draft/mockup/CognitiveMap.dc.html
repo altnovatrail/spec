@@ -64,9 +64,9 @@
 .cm-lockb{display:inline-flex;align-items:center;justify-content:center;gap:6px}
 .cm-lock{flex:none;width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
 
-/* Skills: the profile of abilities, one card, a row per area — its name and tag, its level, its change over the month and where its tasks
-   come from. The four stand side by side on the iPad; where they do not fit, the change and where from go under the level, and narrower
-   the level under the name: each part wraps by the width it has, its sizes the same at every width. On the phone the heads go. */
+/* Skills: the profile of abilities, one card, a row per area — its name and tag, its step and the change of the month, and the tasks from
+   its modules. The three stand side by side on the iPad; where they do not fit, the tasks go under the level, and narrower the level under
+   the name: each part wraps by the width it has, its sizes the same at every width. On the phone the heads go, the steps' names with them. */
 .cm-prof{position:relative;margin-top:12px;box-sizing:border-box;background:#FFFFFF;border-radius:20px;padding:10px 10px 12px;display:flex;flex-direction:column}
 .cm-prof-top{display:flex;justify-content:flex-end;padding:0 6px 2px}
 .cm-filter{min-height:44px;padding:0 14px;border-radius:22px;background:#F2F2F7;color:#1D1D1F;font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
@@ -74,27 +74,39 @@
 .cm-ab{position:relative;box-sizing:border-box;width:100%;min-height:78px;border-radius:16px;padding:12px 40px 12px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;text-align:left}
 .cm-ab[aria-expanded="true"]{background:#E8F1FD}
 .cm-ab-goal{box-shadow:inset 0 0 0 2px #0071E3}
-.cm-ab[aria-expanded="true"] .cm-ab-num,.cm-ab[aria-expanded="true"] .cm-src-l{color:#636366}
+.cm-ab[aria-expanded="true"] .cm-src-l{color:#636366}
 .cm-ab-head{min-height:0;padding-top:4px;padding-bottom:4px}
 .cm-h{font-size:12px;line-height:16px;font-weight:600;color:#6E6E73;text-transform:uppercase;letter-spacing:.04em}
-.cm-h-key{display:inline-flex;align-items:center;gap:6px;margin-left:8px;font-weight:500;text-transform:none;letter-spacing:0}
-.cm-h-key>i{width:2px;height:14px;border-radius:1px;background:#1D1D1F}
 .cm-ab-name{flex:0 1 230px;min-width:0;display:flex;flex-direction:column;gap:4px}
 .cm-ab-n{font-size:16px;line-height:20px;font-weight:600}
 .cm-ab-tag{min-height:17px;font-size:13px;line-height:17px;font-weight:600}
 .cm-ab-rest{flex:1 1 260px;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px}
-.cm-ab-lvl{flex:1 1 240px;min-width:0;display:flex;flex-direction:column;gap:8px}
-.cm-ab-lw{display:flex;justify-content:space-between;gap:8px;font-size:14px;line-height:18px}
-.cm-ab-num{color:#6E6E73}
-.cm-ab-more{flex:1 1 380px;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:6px 20px}
-.cm-ab-delta{flex:0 0 96px;font-size:15px;line-height:20px;font-weight:600}
-.cm-ab-delta.cm-h{font-size:12px;line-height:16px;white-space:nowrap}
-.cm-ab-src{flex:1 1 160px;min-width:0;display:flex;flex-direction:column;gap:7px}
+/* The level: its step's name and the chip of the month over the bar of four steps, one segment a step, each filled by its own share of
+   the step; at 300 wide or more, each step's name fits over its segment in the head. */
+.cm-ab-lvl{position:relative;flex:3 1 300px;min-width:0;display:flex;flex-direction:column;gap:8px}
+.cm-ab-lw{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 8px;min-height:22px}
+.cm-step{font-size:15px;line-height:20px;font-weight:600}
+.cm-trend{flex:none;height:22px;padding:0 8px;border-radius:11px;font-size:12px;line-height:22px;font-weight:600;white-space:nowrap}
+.cm-trend-up{background:#E5F6E9;color:#1E6B33}
+.cm-trend-down{background:#FDECEC;color:#B3261E}
+.cm-trend-flat{background:#F2F2F7;color:#636366}
+.cm-steps{display:flex;gap:4px}
+.cm-seg{position:relative;flex:1 1 0;min-width:0;height:10px;border-radius:5px;background:#E8E8ED;overflow:hidden}
+.cm-seg>span{position:absolute;top:0;bottom:0}
+.cm-seg-b{left:0;background:#0071E3}
+.cm-ab-lvl.cm-h-steps{flex-direction:row;gap:4px}
+.cm-h-steps>span{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-transform:none;letter-spacing:0}
+/* The level's tooltip, under the pointer on the level or with the row's keyboard focus; a tap opens the row's window, as on touch. */
+.cm-lt{position:absolute;left:0;top:calc(100% + 8px);z-index:4;box-sizing:border-box;width:320px;max-width:100%;padding:14px 16px;border-radius:14px;background:#FFFFFF;box-shadow:0 12px 40px rgba(0,0,0,0.18),0 0 0 1px rgba(0,0,0,0.06);display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:20px;font-weight:400;color:#3A3A3C;text-align:left;visibility:hidden;opacity:0;pointer-events:none;transition:opacity .12s,visibility .12s}
+.cm-lt-t{font-size:15px;font-weight:600;color:#1D1D1F}
+.cm-lt-c{display:flex;align-items:center;gap:8px}
+.cm-lt-c>i{flex:none;width:22px;height:8px;border-radius:4px}
+.cm-ab:focus-visible .cm-lt{visibility:visible;opacity:1;transition-delay:.3s}
+@media (hover: hover){.cm-ab-lvl:hover>.cm-lt{visibility:visible;opacity:1;transition-delay:.3s}}
+.cm-ab-src{flex:2 1 240px;min-width:0;display:flex;flex-direction:column;gap:7px}
 .cm-ab-chev{position:absolute;right:12px;top:50%;margin-top:-10px;width:20px;height:20px}
 .cm-track{position:relative;height:10px;border-radius:5px;background:#E8E8ED}
-.cm-band{position:absolute;top:0;bottom:0;border-radius:5px;background:#0071E3;opacity:.2}
 .cm-fill{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:#0071E3}
-.cm-tick{position:absolute;top:-5px;width:2px;height:20px;border-radius:1px;background:#1D1D1F}
 .cm-track-thin{height:6px;border-radius:3px}
 .cm-track-thin>.cm-fill{border-radius:3px}
 /* A module's part, 2 apart, in its colour, pale below 15 tasks; its name beside it, since three of the colours hold less than 3:1 on white. */
@@ -393,7 +405,7 @@
 /* The skeleton: a shape is #ECECEF, a lighter band sweeping across it from right to left. */
 .cm-sk{display:block;flex:none;border-radius:6px;background:linear-gradient(90deg,#ECECEF 0%,#F7F7F9 45%,#ECECEF 90%);background-size:220% 100%;animation:cmSweep 1.5s ease-in-out infinite}
 @keyframes cmSweep{from{background-position:120% 0}to{background-position:-120% 0}}
-@media (prefers-reduced-motion: reduce){.cm-sk,.cm-pop,.cm-sheet{animation:none}.cm-hc{transition:none}}
+@media (prefers-reduced-motion: reduce){.cm-sk,.cm-pop,.cm-sheet{animation:none}.cm-hc,.cm-lt{transition:none}}
 @media (forced-colors: active){.cm-lc{border:1px solid ButtonText}}
 @media (forced-colors: active){.cm-sk{outline:1px solid GrayText}}
 /* A computer's window: each size the phone's rules set otherwise than the iPad's, from the phone's at 390 to the iPad's at 1194 along a
@@ -547,7 +559,7 @@
   </span>
   <span class="cm-anchor">
     <button class="cm-q tip tip-bl" onClick="{{toggleLegend}}" aria-haspopup="dialog" aria-expanded="{{legendStr}}" aria-label="What do the colours and marks mean?" data-tip="What do the colours and marks mean?">?</button>
-    <!-- The legend of the tab open. On Skills: the level and its words, the band, the tick of a month ago, a pale part and the tags. On Progress and
+    <!-- The legend of the tab open. On Skills: the four steps, the green and the red end of the month, a pale part and the tags. On Progress and
          Portrait: the five states, a skill with no tasks where the map has one, the rubric's mark, a skill not assessed where the map has one, and the
          goal's mark. Its button's name ends in the "?" it shows. -->
     <sc-if value="{{legendOn}}" hint-placeholder-val="{{ false }}">
@@ -557,8 +569,10 @@
           <sc-if value="{{phone}}" hint-placeholder-val="{{ false }}"><button class="cm-x" onClick="{{closePop}}" aria-label="Close"><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></span></button></sc-if>
         </div>
         <sc-if value="{{onSkills}}" hint-placeholder-val="{{ true }}">
-          <div class="cm-leg-row"><span class="cm-leg-sq" aria-hidden="true"><span class="cm-track" style="width: 26px"><span class="cm-band" style="left: 40%; width: 44%"></span><span class="cm-fill" style="width: 62%"></span></span></span><span>The level, 0 to 100, and how sure it is: the light band<span class="cm-leg-sub">confident from 80 · good from 65 · developing from 50 · taking shape below</span></span></div>
-          <div class="cm-leg-row"><span class="cm-leg-sq" aria-hidden="true"><span style="width: 2px; height: 20px; border-radius: 1px; background: #1D1D1F"></span></span>The level a month ago</div>
+          <div class="cm-leg-row"><span class="cm-leg-sq" aria-hidden="true"><span class="cm-steps" style="width: 26px; gap: 2px"><span class="cm-seg"><span class="cm-seg-b" style="width: 100%"></span></span><span class="cm-seg"><span class="cm-seg-b" style="width: 40%"></span></span><span class="cm-seg"></span><span class="cm-seg"></span></span></span><span>The level, one of four steps<span class="cm-leg-sub">{{stepsLine}}</span></span></div>
+          <sc-for list="{{endKey}}" as="l" hint-placeholder-count="2">
+            <div class="cm-leg-row"><span class="cm-leg-sq" aria-hidden="true"><span class="cm-seg" style="flex: none; width: 26px"><span class="cm-seg-b" style="width: 50%"></span><span style="left: 50%; width: 30%; background: {{l.c}}"></span></span></span>{{l.w}}</div>
+          </sc-for>
           <sc-if value="{{many}}" hint-placeholder-val="{{ true }}"><div class="cm-leg-row"><span class="cm-leg-sq" aria-hidden="true"><span class="cm-stack" style="width: 26px"><span style="flex: 3 1 0; background: #2a78d6"></span><span style="flex: 1 1 0; background: #eda100; opacity: .45"></span></span></span>A pale part: a module with fewer than 15 tasks yet</div></sc-if>
           <div class="cm-leg-line"></div>
           <sc-for list="{{tagKey}}" as="l" hint-placeholder-count="4">
@@ -622,20 +636,19 @@
   <div class="cm-ab cm-ab-head" aria-hidden="true">
     <span class="cm-ab-name cm-h">Ability</span>
     <span class="cm-ab-rest">
-      <span class="cm-ab-lvl cm-h" style="flex-direction: row; align-items: center; gap: 0">Level<span class="cm-h-key"><i></i>a month ago</span></span>
-      <span class="cm-ab-more"><span class="cm-ab-delta cm-h">This month</span><span class="cm-ab-src cm-h">{{srcHead}}</span></span>
+      <span class="cm-ab-lvl cm-h cm-h-steps"><sc-for list="{{steps}}" as="st" hint-placeholder-count="4"><span>{{st.n}}</span></sc-for></span>
+      <span class="cm-ab-src cm-h">{{srcHead}}</span>
     </span>
   </div>
   <sc-for list="{{rows}}" as="r" hint-placeholder-count="4">
-    <button class="{{r.cls}}" onClick="{{r.pick}}" aria-haspopup="dialog" aria-expanded="{{r.open}}">
+    <button class="{{r.cls}}" onClick="{{r.pick}}" aria-haspopup="dialog" aria-expanded="{{r.open}}" aria-describedby="{{r.tipId}}">
       <span class="cm-ab-name"><span class="cm-ab-n">{{r.name}}</span><span class="cm-ab-tag" style="color: {{r.tagC}}">{{r.tag}}</span></span>
       <span class="cm-ab-rest">
         <span class="cm-ab-lvl">
-          <span class="cm-ab-lw"><span style="font-weight: 600">{{r.word}}</span><span class="cm-ab-num">{{r.num}}</span></span>
-          <span class="cm-track" aria-hidden="true"><span class="cm-band" style="left: {{r.lo}}; width: {{r.bw}}"></span><span class="cm-fill" style="width: {{r.fill}}"></span><sc-if value="{{r.hasPrev}}" hint-placeholder-val="{{ true }}"><span class="cm-tick" style="left: {{r.tick}}"></span></sc-if></span>
+          <span class="cm-ab-lw"><span class="cm-step">{{r.step}}</span><span class="{{r.trendCls}}">{{r.trend}}</span></span>
+          <span class="cm-steps" aria-hidden="true"><sc-for list="{{r.bar}}" as="b" hint-placeholder-count="4"><span class="cm-seg"><span class="cm-seg-b" style="width: {{b.w}}"></span><span style="left: {{b.w}}; width: {{b.ew}}; background: {{r.endC}}"></span></span></sc-for></span>
+          <span class="cm-lt" role="tooltip" id="{{r.tipId}}"><span class="cm-lt-t">{{r.tipT}}</span> <span>{{r.tipN}}</span> <span class="cm-lt-c"><sc-if value="{{r.endC}}" hint-placeholder-val="{{ true }}"><i style="background: {{r.endC}}"></i></sc-if>{{r.tipC}}</span></span>
         </span>
-        <span class="cm-ab-more">
-          <span class="cm-ab-delta" style="color: {{r.deltaC}}">{{r.delta}}</span>
           <sc-if value="{{many}}" hint-placeholder-val="{{ true }}">
             <span class="cm-ab-src">
               <span class="cm-stack" aria-hidden="true"><sc-for list="{{r.segs}}" as="s" hint-placeholder-count="2"><span style="flex: {{s.t}} 1 0; background: {{s.c}}; opacity: {{s.o}}"></span></sc-for></span>
@@ -648,7 +661,6 @@
               <span class="cm-src-l">{{r.skills}}</span>
             </span>
           </sc-if>
-        </span>
       </span>
       <svg class="cm-ab-chev" viewBox="0 0 20 20" aria-hidden="true"><path d="M8 5l5 5-5 5" fill="none" stroke="#8E8E93" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
     </button>
@@ -719,8 +731,8 @@
   <div class="cm-ab cm-ab-head" aria-hidden="true">
     <span class="cm-ab-name cm-h">Ability</span>
     <span class="cm-ab-rest">
-      <span class="cm-ab-lvl cm-h" style="flex-direction: row; align-items: center; gap: 0">Level<span class="cm-h-key"><i></i>a month ago</span></span>
-      <span class="cm-ab-more"><span class="cm-ab-delta cm-h">This month</span><span class="cm-ab-src cm-h">{{srcHead}}</span></span>
+      <span class="cm-ab-lvl cm-h cm-h-steps"><sc-for list="{{steps}}" as="st" hint-placeholder-count="4"><span>{{st.n}}</span></sc-for></span>
+      <span class="cm-ab-src cm-h">{{srcHead}}</span>
     </span>
   </div>
   <sc-for list="{{sk.rows}}" as="x" hint-placeholder-count="4">
@@ -728,13 +740,10 @@
       <span class="cm-ab-name"><span class="cm-ab-n"><i class="cm-sk" style="width: {{x.name}}; height: 15px; margin: 2px 0 3px"></i></span><span class="cm-ab-tag"><i class="cm-sk" style="width: {{x.tag}}; height: 12px; margin-top: 2px"></i></span></span>
       <span class="cm-ab-rest">
         <span class="cm-ab-lvl">
-          <span class="cm-ab-lw"><i class="cm-sk" style="width: 84px; height: 13px; margin: 2px 0 3px"></i><i class="cm-sk" style="width: 64px; height: 13px; margin: 2px 0 3px"></i></span>
-          <i class="cm-sk cm-track"></i>
+          <span class="cm-ab-lw"><i class="cm-sk" style="width: 84px; height: 14px; margin: 3px 0"></i><i class="cm-sk" style="width: {{x.trend}}; height: 22px; border-radius: 11px"></i></span>
+          <span class="cm-steps"><i class="cm-sk cm-seg"></i><i class="cm-sk cm-seg"></i><i class="cm-sk cm-seg"></i><i class="cm-sk cm-seg"></i></span>
         </span>
-        <span class="cm-ab-more">
-          <span class="cm-ab-delta"><i class="cm-sk" style="width: 40px; height: 14px; margin: 3px 0"></i></span>
-          <span class="cm-ab-src"><i class="cm-sk cm-stack"></i><span class="cm-src-l"><i class="cm-sk" style="width: {{x.src}}; height: 12px; margin: 4px 0"></i></span></span>
-        </span>
+        <span class="cm-ab-src"><i class="cm-sk cm-stack"></i><span class="cm-src-l"><i class="cm-sk" style="width: {{x.src}}; height: 12px; margin: 4px 0"></i></span></span>
       </span>
     </div>
   </sc-for>
@@ -1156,7 +1165,7 @@ const ABIL = [
     ma: [.85, 9, null, 89, 0, ['Adding on the abacus', 90], ['Complements to 5', 60, 'moves the lower beads instead of the upper one'],
       'Adding on the abacus:M|Subtracting on the abacus:M|Complements to 5:P|Complements to 10:O|Two-digit sums:L|Multiplying in the head:L|Speed rounds:L|Flash numbers:L'] }],
   ['Space and shapes', 2, {
-    om: [.52, 14, .49, 55, 25, ['Symmetry', 85], ['Perimeter', 44, 'adds only two of the sides']],
+    om: [.52, 14, .58, 55, 25, ['Symmetry', 85], ['Perimeter', 44, 'adds only two of the sides']],
     geo: [.68, 40, .58, 66, 19, ['Mirror lines', 86], ['Cutting into parts', 40, 'cuts into parts of different areas'],
       'Lines and points:M|Circles:M|Triangles:M|Mirror lines:M|Rotations:M|Tilings:P|Cutting into parts:P|Folding paper:O|Solids:L|Views from three sides:L'] }],
   ['Strategy', -1, {
@@ -1164,9 +1173,13 @@ const ABIL = [
       'Sequence of commands:M|Robot on a grid:M|Loops:P|Planning a route:P|Shortest path:O|Debugging a plan:O|Procedures:O'] }]
 ];
 const FRESH_PAIRS = { 'Logic and reasoning': [.6, 6, null, 67, 17], 'Numbers and counting': [.66, 9, null, 67, 11], 'Space and shapes': [.5, 3, null, 33, 33] };
-// The level's words and the tags' ink, 4.5:1 on white and on the row chosen, #E8F1FD, by the README's contrast table: the brief's
-// #1E7F3A and #6E6E73 give 4.44 and 4.45 there.
-const WORD = (v) => (v >= 0.8 ? 'confident' : v >= 0.65 ? 'good' : v >= 0.5 ? 'developing' : 'taking shape');
+// The level's four steps, each from its threshold, by the level as rounded: one segment of the bar a step, filled by its own share.
+const STEPS = [['Beginning', 0], ['Foundation', 50], ['Good', 65], ['Mastery', 80]].map(([n, from], i, a) => ({ n, from, to: i < 3 ? a[i + 1][1] : 100 }));
+const stepOf = (n) => STEPS.reduce((k, st, i) => (n >= st.from ? i : k), 0);
+// The bar's end over the month: green after a rise of 2 or more, red after a fall of 2 or more; each holds 3:1 on the track #E8E8ED.
+const END = { up: '#248A3D', down: '#D70015' }, MOVED = 2;
+// The tags' ink, 4.5:1 on white and on the row chosen, #E8F1FD, by the README's contrast table: the brief's #1E7F3A and #6E6E73 give 4.44
+// and 4.45 there.
 const TAG = { goal: '#0066CC', few: '#636366', fresh: '#0066CC', strength: '#1A7534', room: '#8A4B00' };
 // Below 20 tasks an area has few data, and a module's part below 15 is pale; a level of 80 with enough tasks ends a goal by its result.
 const FEW = 20, PALE = 15, REACHED = 0.8;
@@ -1601,12 +1614,20 @@ class Component extends DCLogic {
     const tagOf = (a) => a.name === goal ? ['★ the tutor’s goal', TAG.goal] : a.tasks < FEW ? ['few data — ' + plural(a.tasks, 'task', 'tasks'), TAG.few]
       : a.prev == null ? ['new ability', TAG.fresh] : a === hi ? ['strength', TAG.strength] : a === lo ? ['room to grow', TAG.room] : ['', TAG.few];
     const many = F.avail.length > 1, one = !many;
-    const rows = A.map((a) => {
-      const u = Math.min(0.2, 0.6 / Math.sqrt(a.tasks)), l = Math.max(0, a.lvl - u), h = Math.min(1, a.lvl + u), d = a.prev == null ? null : pct(a.lvl) - pct(a.prev);
+    const rows = A.map((a, i) => {
+      // The step and the month's end: blue to the lower of the levels now and at the window's start, then the change's colour to the higher.
+      const now = pct(a.lvl), was = a.prev == null ? null : pct(a.prev), d = was == null ? 0 : now - was, k = stepOf(now);
+      const end = d >= MOVED ? END.up : d <= -MOVED ? END.down : '', lo = end ? Math.min(now, was) : now, hi = end ? Math.max(now, was) : now;
+      const share = (st, v) => Math.max(0, Math.min(1, (v - st.from) / (st.to - st.from))) * 100;
       const [tag, tagC] = tagOf(a);
-      return { name: a.name, tag, tagC, word: WORD(a.lvl), num: pct(a.lvl) + ' of 100', fill: pct(a.lvl) + '%', lo: pct(l) + '%', bw: pct(h) - pct(l) + '%',
-        hasPrev: a.prev != null, tick: a.prev != null ? 'calc(' + pct(a.prev) + '% - 1px)' : '',
-        delta: d == null ? 'first time' : d >= 2 ? '+' + d : d <= -2 ? '−' + -d : 'no change', deltaC: d != null && d >= 5 ? DELTA.up : TAG.few,
+      const [trend, tone] = was == null ? ['first month', 'flat'] : d >= MOVED ? [k > stepOf(was) ? '↑ new step' : '↑ higher than a month ago', 'up']
+        : d <= -MOVED ? ['↓ lower than a month ago', 'down'] : ['no change', 'flat'];
+      const next = STEPS[k + 1], grows = 'The level grows with each task solved.';
+      return { name: a.name, tag, tagC, step: STEPS[k].n, trend, trendCls: 'cm-trend cm-trend-' + tone, endC: end,
+        bar: STEPS.map((st) => ({ w: share(st, lo) + '%', ew: share(st, hi) - share(st, lo) + '%' })),
+        tipId: 'cm-lt-' + i, tipT: 'Step “' + STEPS[k].n + '”, ' + now + ' of 100',
+        tipN: next ? 'To “' + next.n + '” — ' + plural(next.from - now, 'point', 'points') + ' of 100. ' + grows : grows,
+        tipC: was == null ? 'No level a month ago yet' : d >= MOVED ? 'This month the level rose by ' + d : d <= -MOVED ? 'This month the level fell by ' + -d : 'The level is unchanged this month',
         segs: a.src.map((s) => ({ t: s.t, c: MODS4[s.k].c, o: s.t < PALE ? '.45' : '1', label: MODS4[s.k].name + ' ' + s.t })),
         known: Math.round((a.known / a.total) * 100) + '%', skills: a.known + ' of ' + plural(a.total, 'skill', 'skills') + ' mastered',
         cls: 'cm-ab' + (a.name === goal ? ' cm-ab-goal' : ''), open: String(S.ab === a.name), pick: () => loading || this.setState({ ab: a.name, pop: null }) };
@@ -1616,10 +1637,10 @@ class Component extends DCLogic {
     const P = !loading && S.ab ? A.find((a) => a.name === S.ab) || null : null, PW = P && whole.find((a) => a.name === P.name);
     const mine = !!P && goal === P.name, reached = !!PW && pct(PW.lvl) >= REACHED * 100 && PW.tasks >= FEW;
     const goalText = mine ? 'Remove the goal' : goal ? '★ Make it the goal instead' : '★ Make it the goal';
-    const ap = P ? { name: P.name, line: WORD(P.lvl) + ' · ' + pct(P.lvl) + ' of 100' + (P.prev != null ? ' · a month ago ' + pct(P.prev) : '') + ' · over ' + plural(P.tasks, 'task', 'tasks'),
-      mods: P.src.map((s) => ({ c: MODS4[s.k].c, name: MODS4[s.k].name, fill: pct(s.lvl) + '%', meta: (s.t < PALE ? 'few tasks' : WORD(s.lvl)) + ' · ' + s.t })),
+    const ap = P ? { name: P.name, line: STEPS[stepOf(pct(P.lvl))].n + ' · ' + pct(P.lvl) + ' of 100' + (P.prev != null ? ' · a month ago ' + pct(P.prev) : '') + ' · over ' + plural(P.tasks, 'task', 'tasks'),
+      mods: P.src.map((s) => ({ c: MODS4[s.k].c, name: MODS4[s.k].name, fill: pct(s.lvl) + '%', meta: (s.t < PALE ? 'few tasks' : STEPS[stepOf(pct(s.lvl))].n) + ' · ' + s.t })),
       ft: P.ft + '%', hint: P.hint + '%', top: P.top, hard: P.hard, trap: P.trap,
-      hasGoalBtn: mine || !reached, reached: !mine && reached, reachedText: 'Confident already: a goal here would be reached at once.',
+      hasGoalBtn: mine || !reached, reached: !mine && reached, reachedText: 'At “Mastery” already: a goal here would be reached at once.',
       goalCls: 'cm-ap-btn' + (mine ? '' : ' cm-ap-goal') + (pinLock ? ' cm-lockb' : ''), goalText, goalLabel: pinLock ? goalText.replace('★ ', '') + ', behind the PIN' : undefined,
       goalGo: () => this.saveGoal(mine ? null : P.name), openSkills: () => this.setState({ sheet: P.name, ab: null }), skills: 'Skills: ' + P.known + ' of ' + P.total } : {};
     // The filter: All modules, or the modules ticked; a tap on one while all are shown shows it alone; the last one ticked stays.
@@ -1700,13 +1721,15 @@ class Component extends DCLogic {
       turnsNote: 'Two tasks of three lead to the goal, the third goes to the modules in turn; a module new to the profile first finds its level.',
       startNote: (G ? 'Start chooses across all modules and may begin with another skill. ' : 'Start chooses across all modules. ') + 'Reviews and probes come in their own time.',
       skillsOn: onSkills && !loading, skillsBusy: onSkills && loading, onSkills, offSkills: !onSkills, h, p,
-      rows, many, one, srcHead: many ? 'By module, in tasks' : 'Skills', f, hasAp: !!P, ap,
+      rows, many, one, srcHead: many ? 'Tasks from modules' : 'Skills', f, hasAp: !!P, ap, steps: STEPS,
       gone: F.hidden.length ? 'No tasks in the chosen modules: ' + F.hidden.join(', ') + '.' : '',
       sheetOn, sh, closeSheet: () => this.setState({ sheet: null }),
       legendOn, legendStr: String(legendOn), toggleLegend: () => loading || this.setState({ pop: S.pop === 'legend' ? null : 'legend', ab: null }),
       legendPos: PH ? '' : 'position: absolute; right: 0; top: calc(100% + 8px); width: 300px; transform-origin: top right',
-      // Skills: the tags, each its words; the other tabs: the five states, "Needs the tutor" only where the map has one, the rubric's mark,
-      // then "Not assessed" only where the map has one.
+      // Skills: the steps by their thresholds, the two ends of the month and the tags, each its words; the other tabs: the five states,
+      // "Needs the tutor" only where the map has one, the rubric's mark, then "Not assessed" only where the map has one.
+      stepsLine: STEPS.map((st, i) => st.n + (i ? ' from ' + st.from : ' below ' + STEPS[1].from)).join(' · '),
+      endKey: [{ c: END.up, w: 'The green end: higher than a month ago' }, { c: END.down, w: 'The red end: lower than a month ago' }],
       tagKey: [['★ the tutor’s goal', TAG.goal, 'the area the tutor leads to for a month'], ['few data', TAG.few, 'fewer than 20 tasks: the level may still move'],
         ['new ability', TAG.fresh, 'no level a month ago yet'], ['strength', TAG.strength, 'the highest of the abilities with enough tasks'],
         ['room to grow', TAG.room, 'the lowest of them']].map(([t, c, w]) => ({ t, c, w })),
@@ -1715,7 +1738,7 @@ class Component extends DCLogic {
       anyPop: !none && (!!P || legendOn || nextOn || fOn), scrim: PH ? 'rgba(0,0,0,0.22)' : 'transparent', closePop: () => this.setState({ ab: null, pop: null }),
       // The shapes while the map is read: as large as what they stand for on each device.
       sk: { sum: this.size(230, 320), btn: this.size(129, 137), btnR: this.size(10, 12), chip: this.size(120, 140), chipH: this.size(32, 36), meta: this.size(140, 170),
-        rows: [['46%', '38%', '62%'], ['58%', '30%', '70%'], ['52%', '44%', '56%'], ['40%', '34%', '66%']].map(([name, tag, src]) => ({ name, tag, src })) }
+        rows: [['46%', '38%', '62%', '150px'], ['58%', '30%', '70%', '150px'], ['52%', '44%', '56%', '72px'], ['40%', '34%', '66%', '80px']].map(([name, tag, src, trend]) => ({ name, tag, src, trend })) }
     };
   }
 }

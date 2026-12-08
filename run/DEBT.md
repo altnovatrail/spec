@@ -8,7 +8,7 @@ Table 4 of [RUN.md](../RUN.md): what was put off on purpose, its risk, when to r
 
 ## Table 4. Technical debt
 
-Numbers are not reused: next — Д345.
+Numbers are not reused: next — Д346.
 
 | ID | Debt | From | Risk while open | When to return |
 |---|---|---|---|---|
@@ -116,3 +116,4 @@ Numbers are not reused: next — Д345.
 | Д342 | `engine`'s probe reads the model's probability, not «mastered»: it may pick a skill mastered by its tasks | T596 | A task of a mastered skill | Next `engine` task on the choice |
 | Д343 | `sim` lacks «every task solved — mastered», yet the DPIA judges fairness by it | T596 | Fairness of a rule not kept | Next `sim` criteria task; before the first child |
 | Д344 | `api`: `TestAnAdultSetsReplacesAndRemovesTheGoal` failed once at a second's edge under load | T596 | A red gate, nothing broken | Next `api` task on the goal |
+| Д345 | `contracts/`: the profile's `level_low` and `level_high`, read by no one since the level is a step without a band | T606 | Dead fields read as live | The next change of the profile's contract |

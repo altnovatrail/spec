@@ -71,3 +71,12 @@ The last done epic is E43, [docs/plan/E43.md](docs/plan/E43.md).
 | [x] | T603 | `api`: `GetSkillExamples` — до трёх примеров на навык, с картинкой первыми | Claude | — | T602 |
 | [x] | T604 | `skill-map`: лист примеров в карточке навыка — событие `skillopen`, свойство `examples`, скелетон, стрелки | Claude | — | T602 |
 | [x] | T605 | `app`: примеры навыка на карте — чтение `GetSkillExamples`, картинки по `skillopen` | Claude | — | T603, T604 |
+| [x] | T606 | `spec`: уровень способности ступенями — R182, макет «Навыков», легенда | Claude | — | — |
+| [ ] | T607 | `app`: уровень способности ступенями на «Навыках» — по макету T606 | Claude | — | T606 |
+
+#### T607. `app`: уровень способности ступенями на «Навыках»
+
+- **Цель:** `app` рисует строку способности, как состояния `cog*` макета после T606.
+- **Сделать:** `src/cognitive/abilities.ts` — ступень, доля каждого сегмента, отрезок роста или спада, плашка; `src/cognitive/AbilityProfile.tsx` — шапка со ступенями, строка, подсказка по наведению и фокусу, без столбца «За месяц»; легенда и окно способности; `src/theme/theme.css`; `src/i18n` ru и en; тесты `abilities.node.test.ts` и компонента; состояния `mockup-compare`.
+- **Как проверить:** `xrepo test app --epic e44`; новый тест без правки падает; `mockup-compare` по `cog*`; `just -f spec/justfile docs-check-repo`; `/code-review high`.
+- **Разделы:** T606; R182; `draft/mockup/README.md` — `cog*`.
