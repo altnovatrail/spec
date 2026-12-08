@@ -97,6 +97,10 @@
       "uniqueItems": true,
       "description": "The traps of the module's trap catalog that AI may suggest from the kind of mistake in the learner's work, by local ID. A trap that a wrong value shows is named in the check instead, among its trap values."
     },
+    "class": {
+      "$ref": "common.schema.json#/$defs/class_id",
+      "description": "The class of problems that the task is of, from the module's class catalog, by local ID. Closed: the class tells which tools solve the task, as a technique's title does."
+    },
     "solution": {
       "type": "array",
       "items": {

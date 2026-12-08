@@ -1,0 +1,27 @@
+# media/ holds pictures/jumps.png, and the drawing of the adult's card names pictures/steps.png.
+id: times-tables
+title: Times tables
+skills: [times-tables]
+class: one-fact
+for_adult:
+  idea: A product of the times table can be counted up to, one step at a time.
+  drawing:
+    text: Draw the steps as jumps along a line, one jump for each step.
+    picture:
+      picture: pictures/steps.png
+      alt: A line with a jump for each step.
+      width: 300
+      height: 100
+  ask:
+    - What do you count up in?
+    - How many steps have you made?
+  mistakes:
+    - mistake: A step skipped.
+      say: Count up with me in sevens.
+  avoid:
+    - say the product
+  game: Count up in twos while you climb the stairs, one step at a time.
+  praise: You counted every step in turn.
+segments:
+  - explanation:
+      - text: Count up in steps to reach a product.

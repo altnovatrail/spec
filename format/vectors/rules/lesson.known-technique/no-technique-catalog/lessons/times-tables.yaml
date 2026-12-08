@@ -1,0 +1,8 @@
+# A technique, and the module has no technique catalog.
+id: times-tables
+title: Times tables
+skills: [times-tables]
+technique: count-up
+segments:
+  - explanation:
+      - text: Count up in steps to reach a product.

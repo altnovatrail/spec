@@ -1,0 +1,17 @@
+# The class catalog of a module of olympiad tasks for grade 1, with the class of the lesson on signs:
+# its signals in a statement, its tool and its trap.
+classes:
+  find-by-signs:
+    title: Find it by its signs
+    description: Several signs name the thing to find, and each thing is checked against every sign.
+    signals:
+      - several signs at once
+      - a “no” or “without” among them
+      - it asks which one, how many such, or the odd one out
+    techniques: [mark-off]
+    traps: [one-sign-only]
+  odd-one-out:
+    title: The odd one out
+    signals:
+      - several things, one of which differs
+      - it asks which one does not belong

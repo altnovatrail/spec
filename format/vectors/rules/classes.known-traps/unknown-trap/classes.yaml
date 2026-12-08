@@ -1,0 +1,8 @@
+# A trap of the class that the trap catalog does not have.
+classes:
+  one-fact:
+    title: One fact of the times table
+    signals:
+      - a product of two numbers of the times table
+      - it asks for the product
+    traps: [off-by-one]

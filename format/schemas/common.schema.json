@@ -48,6 +48,10 @@
       "$ref": "#/$defs/local_id",
       "description": "The local ID of a technique."
     },
+    "class_id": {
+      "$ref": "#/$defs/local_id",
+      "description": "The local ID of a class of problems."
+    },
     "lesson_id": {
       "$ref": "#/$defs/local_id",
       "description": "The local ID of a lesson."
@@ -204,6 +208,42 @@
         }
       },
       "description": "A part of a text that the learner reads — a statement, a solution, the statement of a worked example, or a paragraph or a picture of an explanation, which the lesson's own explanation_part repeats: a paragraph, or a picture with what it shows and its size."
+    },
+    "picture": {
+      "type": "object",
+      "properties": {
+        "picture": {
+          "$ref": "#/$defs/picture_path",
+          "description": "The picture, by its path from media/.",
+          "x-open": true
+        },
+        "alt": {
+          "type": "string",
+          "description": "What the picture shows, in words: a screen reader reads it, and it stands in the picture's place until the picture comes. Empty for a picture that only decorates.",
+          "x-open": true
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991,
+          "description": "The width the picture is shown at, in CSS px; narrower when the text it stands in is.",
+          "x-open": true
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991,
+          "description": "The height the picture is shown at, in CSS px, in proportion to its width.",
+          "x-open": true
+        }
+      },
+      "required": [
+        "picture",
+        "alt",
+        "width",
+        "height"
+      ],
+      "description": "A picture alone, beside a text: its path from media/, what it shows and its size, as a picture of a statement has them."
     },
     "canvas": {
       "type": "object",

@@ -30,6 +30,7 @@ export const INLINE_NAMES = {
     "skill-graph.schema.json#/properties/retired_skills/additionalProperties": "RetiredSkill",
     "techniques.schema.json#/properties/techniques/additionalProperties": "Technique",
     "traps.schema.json#/properties/traps/additionalProperties": "Trap",
+    "classes.schema.json#/properties/classes/additionalProperties": "Class",
     "random-vector.schema.json#/properties/state": "RandomState",
     "random-vector.schema.json#/$defs/draw/properties/integer": "IntegerDraw",
     "random-vector.schema.json#/$defs/draw/properties/below": "BelowDraw",

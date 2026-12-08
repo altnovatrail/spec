@@ -465,14 +465,14 @@ function resultsGiven(members, view) {
 
 // The parts of a module beside its tasks whose texts task.no-leaks searches, in one place so that
 // both callers pass the same.
-const leakPartsOf = (manifest, traps, techniques, solvingSteps) => ({ manifest, traps, techniques, solvingSteps });
+const leakPartsOf = (manifest, traps, techniques, solvingSteps, classes, memo) => ({ manifest, traps, techniques, solvingSteps, classes, memo });
 
 // The implemented task rules on every instance of each template with a solver, filled with the
 // results a vector of packages gives: they make the instances module-kit checks, as an attempt's
 // results do in a vector of templates.
 function solvedProblems(members, instances = {}) {
   const problems = [];
-  const parts = leakPartsOf(members.manifest, members.traps, members.techniques, members.solving_steps);
+  const parts = leakPartsOf(members.manifest, members.traps, members.techniques, members.solving_steps, members.classes, members.memo);
   for (const [id, task] of Object.entries(members.tasks ?? {})) {
     if (!resultsOf(task).length) continue;
     const make = instanceMaker(task);
@@ -927,16 +927,16 @@ function taskRuleProblems(breaches, rule, rules = TASK_RULES) {
 const READING_LIST_FILE = `${READING_LIST_PART}.yaml`;
 
 // The same for the tasks, the lessons and the reading list of a case laid out as a module, with its
-// manifest, its trap catalog, its technique catalog, its solving steps and its skill graph: one of
-// them breaks the rule of the case.
-function moduleRuleProblems({ tasks, lessons, manifest, traps, techniques, "solving-steps": solvingSteps, "skill-graph": skillGraph, [READING_LIST_PART]: readingList }, rule, validateTask) {
+// manifest, its trap catalog, its technique catalog, its class catalog, its solving steps, its memo
+// and its skill graph: one of them breaks the rule of the case.
+function moduleRuleProblems({ tasks, lessons, manifest, traps, techniques, classes, memo, "solving-steps": solvingSteps, "skill-graph": skillGraph, [READING_LIST_PART]: readingList }, rule, validateTask) {
   const own = IMPLEMENTED_RULES.includes(rule) ? rule : null;
-  const parts = leakPartsOf(manifest, traps, techniques, solvingSteps);
+  const parts = leakPartsOf(manifest, traps, techniques, solvingSteps, classes, memo);
   const expanded = tasks.map(({ file, id, task }) => ({ file, id, ...expandedOf(task, parts, validateTask) }));
   const byId = new Map(expanded.map(({ id, tasks: theirs }) => [id, theirs]));
   const files = [
     ...expanded.map(({ file, breaches }) => ({ file, breaches })),
-    ...lessons.map(({ file, lesson }) => ({ file, breaches: new Map([...lessonRuleBreaches(lesson), ...(lessonLeaks(lesson, byId) ? [[LESSON_LEAKS, null]] : [])]) })),
+    ...lessons.map(({ file, lesson }) => ({ file, breaches: new Map([...lessonRuleBreaches(lesson), ...(lessonLeaks(lesson, byId, { techniques, classes }) ? [[LESSON_LEAKS, null]] : [])]) })),
     ...(readingList ? [{ file: READING_LIST_FILE, breaches: readingListBreaches(readingList, skillGraph ?? null) }] : []),
   ];
   const problems = [];

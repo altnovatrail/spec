@@ -167,6 +167,41 @@ test("lesson.no-leaks searches every text of a lesson for the keys of each task 
   assert.deepEqual(lessonTexts({ segments: [{ task: "ladder" }] }), [], "a lesson with no title and no texts");
 });
 
+test("task.no-leaks searches the class of a task, the example and picture of each technique it names and the memo", () => {
+  const keyed = (extra) => task([anywhere({ kind: "number", key: "7" })], extra);
+  const classes = { classes: { gaps: { title: "Count the gaps", description: "Posts and gaps.", signals: ["posts in a row", "7 gaps"] }, other: { title: "Other", signals: ["7 of them"] } } };
+  assert.deepEqual(textsShownBefore(keyed({ class: "gaps" }), { classes }), ["Count the gaps", "Posts and gaps.", "posts in a row", "7 gaps"]);
+  assert.equal(leaksBefore(keyed({ class: "gaps" }), { classes }), true, "a signal of the task's class holds the key");
+  assert.equal(leaksBefore(keyed(), { classes }), false, "a task with no class shows no class");
+  assert.equal(leaksBefore(keyed({ class: "missing" }), { classes }), false, "a class the catalog does not hold is task.known-class', not this rule's");
+  const techniques = { techniques: { draw: { title: "Draw it", example: "Draw 7 rungs." } } };
+  assert.deepEqual(textsShownBefore(keyed({ techniques: ["draw"] }), { techniques }), ["Draw it", "Draw 7 rungs."]);
+  assert.equal(leaksBefore(keyed({ techniques: ["draw"] }), { techniques }), true, "the example of a technique the task names");
+  const pictured = { techniques: { draw: { title: "Draw it", picture: { picture: "pictures/r.png", alt: "A ladder of 7 rungs.", width: 1, height: 1 } } } };
+  assert.equal(leaksBefore(keyed({ techniques: ["draw"] }), { techniques: pictured }), true, "the alt of the picture of a technique the task names");
+  const memo = { parts: [{ text: "Ask, rather than tell." }, { picture: "pictures/a.png", alt: "A child.", width: 1, height: 1 }, { numbered_list: ["Read it.", "Count to 7."] }] };
+  assert.deepEqual(textsShownBefore(keyed(), { memo }), ["Ask, rather than tell.", "A child.", "Read it.", "Count to 7."]);
+  assert.equal(leaksBefore(keyed(), { memo }), true, "the memo is a text of the whole module");
+});
+
+test("lesson.no-leaks searches the adult's card, and the class and the technique that the lesson names", () => {
+  const keyed = task([anywhere({ kind: "number", key: "7" })]);
+  const tasks = new Map([["ladder", [keyed]]]);
+  const card = { idea: "Count the gaps.", drawing: { text: "Draw the posts.", picture: { picture: "pictures/p.png", alt: "Posts.", width: 1, height: 1 } }, ask: ["How many gaps?"], mistakes: [{ mistake: "Counted the posts.", say: "And the gaps?" }], avoid: ["say the answer"], game: "Count steps.", praise: "Well counted." };
+  const lesson = (extra) => ({ title: "Posts", class: "gaps", technique: "draw", segments: [{ task: "ladder" }], ...extra });
+  const catalogs = { classes: { classes: { gaps: { title: "Gaps", signals: ["posts in a row"] } } }, techniques: { techniques: { draw: { title: "Draw it", description: "Lines.", example: "Draw the rungs." } } } };
+  assert.deepEqual(lessonTexts(lesson({ for_adult: card }), catalogs), ["Posts", "Count the gaps.", "Draw the posts.", "Posts.", "How many gaps?", "Counted the posts.", "And the gaps?", "say the answer", "Count steps.", "Well counted.", "Gaps", "posts in a row", "Draw it", "Lines.", "Draw the rungs."]);
+  assert.equal(lessonLeaks(lesson({ for_adult: card }), tasks, catalogs), false);
+  assert.equal(lessonLeaks(lesson({ for_adult: { ...card, mistakes: [{ mistake: "Counted 8.", say: "Is it 7?" }] } }), tasks, catalogs), true, "what to say to a mistake");
+  assert.equal(lessonLeaks(lesson({ for_adult: { ...card, drawing: { ...card.drawing, picture: { ...card.drawing.picture, alt: "7 posts." } } } }), tasks, catalogs), true, "the alt of the drawing");
+  const leaky = { ...catalogs, techniques: { techniques: { draw: { title: "Draw it", example: "Draw 7 rungs." } } } };
+  assert.equal(lessonLeaks(lesson(), tasks, leaky), true, "the example of the lesson's technique");
+  assert.equal(lessonLeaks(lesson(), tasks), false, "without the catalogs, the lesson's own texts alone");
+  assert.equal(lessonLeaks(lesson(), tasks, { classes: { classes: { gaps: { title: "Gaps", signals: ["7 gaps"] } } } }), true, "a signal of the lesson's class");
+  assert.equal(lessonLeaks(lesson(), tasks, { classes: { classes: { gaps: { title: "Gaps", description: "Seven gaps.", signals: ["posts"] } } } }), false, "a number word is no key");
+  assert.equal(lessonLeaks(lesson(), tasks, { classes: { classes: { gaps: { title: "Gaps", description: "Gaps such as 7.", signals: ["posts"] } } } }), true, "the description of the lesson's class");
+});
+
 test("lesson.no-leaks searches the texts of a walkthrough's steps and the strings of its scenes, but a number of their own key", () => {
   const step = (scene, texts, extra = {}) => ({ stage: "key", view: { scene, moves: [] }, lines: texts, ...extra });
   const lesson = (steps, scenes = { posts: { scene: {}, key: 7 }, cards: { scene: {}, key: ["B", 3] } }) => ({ title: "Posts", segments: [{ interactive: { kind: "cards", scene_schema: 1, scenes, walkthrough: { steps } } }, { task: "ladder" }] });

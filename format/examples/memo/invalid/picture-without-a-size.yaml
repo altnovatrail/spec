@@ -1,0 +1,4 @@
+# error: required at #/parts/0
+parts:
+  - picture: pictures/beside-the-child.png
+    alt: An adult sits beside a child.

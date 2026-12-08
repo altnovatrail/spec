@@ -1,0 +1,8 @@
+# A technique that the technique catalog does not have.
+id: times-tables
+title: Times tables
+skills: [times-tables]
+technique: undo-it
+segments:
+  - explanation:
+      - text: Count up in steps to reach a product.

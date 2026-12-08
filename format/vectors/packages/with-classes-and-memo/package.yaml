@@ -1,0 +1,170 @@
+# The package of a module with a class catalog and a memo: both stand in the canonical view as their
+# files give them, classes and memo, and their pictures are files of the device part.
+server_part:
+  manifest:
+    module_format_version: "0.7"
+    id: "example/with-classes-and-memo"
+    version: "0.1.0"
+    title: "A module with classes"
+    subject: "mathematics"
+    audience:
+      age_categories:
+        - "under_13"
+      grades:
+        - 1
+    bands:
+      - id: "grade-1"
+        title: "Grade 1"
+        grades:
+          - 1
+    languages:
+      explanation: "en"
+    authors:
+      - name: "The NovaTrail authors"
+    license: "Apache-2.0"
+    rung_templates:
+      - "Which sign did you check first?"
+      - "Read the question again. Does your card have every sign it names?"
+  skill_graph:
+    skills:
+      attributes:
+        title: "Signs of things"
+        assessability: "verdict"
+  traps:
+    traps:
+      one-sign-only:
+        description: "Checked one sign of several and took the first card that had it."
+        skills:
+          - "attributes"
+        trap_advice: "Check every sign the question names, one at a time, on each card."
+  techniques:
+    techniques:
+      mark-off:
+        title: "Tick them off"
+        description: "Tick or cross out each thing once it is checked. It helps when the things are mixed, and when a long list is to be followed."
+        example: "Horns, but no hat: cross out the cards without horns, then the cards with a hat."
+        picture:
+          picture: "pictures/mark-off-table.png"
+          alt: "A table drawn by hand, its rows the cards and its columns the signs, with a tick or a cross in each cell."
+          width: 240
+          height: 120
+  classes:
+    classes:
+      find-by-signs:
+        title: "Find it by its signs"
+        description: "Several signs name the thing to find, and each thing is checked against every sign."
+        signals:
+          - "several signs at once"
+          - "a “no” or “without” among them"
+          - "it asks which one, how many such, or the odd one out"
+        techniques:
+          - "mark-off"
+        traps:
+          - "one-sign-only"
+  memo:
+    parts:
+      - text: "Sit beside the child, and let the child hold the pen."
+      - numbered_list:
+          - "Ask what the task says, in the child's own words."
+          - "Ask what the child will try first."
+          - "Ask how the child knows it is right."
+      - text: "Ask, rather than tell. A question that points at a place on the sheet helps more than the answer."
+      - picture: "pictures/beside-the-child.png"
+        alt: "An adult sits beside a child, who holds the pen."
+        width: 320
+        height: 200
+      - text: "Praise the way the child took, not the child."
+  tasks:
+    horns-no-hat:
+      id: "horns-no-hat"
+      statement:
+        - text: "Five creatures: A has horns and a hat, B has horns, C has a hat, D has neither, and E has horns and a hat. Which creature has horns but no hat?"
+      canvas:
+        kind: "handwriting_sheet"
+      items:
+        - answer_slots:
+            - binding: "choice"
+              options:
+                - "A"
+                - "B"
+                - "C"
+                - "D"
+                - "E"
+              check:
+                kind: "choice"
+                key: "B"
+                trap_values:
+                  - value: "A"
+                    trap: "one-sign-only"
+                    text: "A has horns, and a hat as well. One sign is not enough."
+      solution:
+        - text: "Cross out the creatures without horns, C and D, then those with a hat, A and E. B is left."
+      techniques:
+        - "mark-off"
+      class: "find-by-signs"
+      skills:
+        primary:
+          - "attributes"
+      band: "grade-1"
+      difficulty: 1
+  lessons:
+    signs:
+      id: "signs"
+      title: "Find it by its signs"
+      skills:
+        - "attributes"
+      class: "find-by-signs"
+      technique: "mark-off"
+      for_adult:
+        idea: "To find the right card, check every sign on every card, one sign at a time. Check a “no” sign as carefully as a “yes” sign."
+        drawing:
+          text: "Cards down the side, signs on top, a tick or a cross in each square. The row with every tick is the one."
+          picture:
+            picture: "pictures/mark-off-table.png"
+            alt: "A table drawn by hand, its rows the cards and its columns the signs."
+            width: 240
+            height: 120
+        ask:
+          - "Which words are the signs? Underline them."
+          - "Cross out every card without the first sign. Which did you cross out?"
+          - "Now the second sign. Who is left?"
+        mistakes:
+          - mistake: "One sign checked."
+            say: "Horns, yes. And the hat?"
+          - mistake: "A card skipped."
+            say: "Point at each one."
+        avoid:
+          - "point at the right card"
+          - "hold the pen for the child"
+        game: "Guess who I'm thinking of: the child asks only yes-or-no questions about signs and puts away the toys that do not fit."
+        praise: "You checked every sign in turn, just like a detective."
+      segments:
+        - explanation:
+            - text: "A question may name several signs at once. Check every sign on every card, one at a time."
+        - task: "horns-no-hat"
+  skill_tiers:
+    attributes: 1
+  skill_areas:
+    attributes: "numbers"
+device_part:
+  license:
+    digest: "sha256:c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+    size: 11357
+  media:
+    pictures/beside-the-child.png:
+      digest: "sha256:064b66188821584121784c30ca28eadbc5f265e025c6dd9eeed64cf1ef8e1f46"
+      size: 67
+    pictures/mark-off-table.png:
+      digest: "sha256:064b66188821584121784c30ca28eadbc5f265e025c6dd9eeed64cf1ef8e1f46"
+      size: 67
+inventory:
+  module_format_version: "0.7"
+  id: "example/with-classes-and-memo"
+  version: "0.1.0"
+  server_part:
+    digest: "sha256:92437583855bc0dc039c986091258daf36155c4e56bc7837f46db8fa86ad93a3"
+    size: 4259
+  device_part:
+    digest: "sha256:647916824a36e92b7897d5d232d8929b97962e6128d0b0243aadb23174c555d7"
+    size: 371
+digest: "sha256:759561bfe26e7258c774c96bd8420fa7b36d7b2d8d79b0c3d9b0c20064ae9a40"

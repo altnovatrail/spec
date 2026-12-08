@@ -4,45 +4,6 @@ package formatv0
 
 import "encoding/json"
 
-// Lesson is the type of lesson.schema.json.
-//
-// A lesson of a module: a sequence that its author made — explanations, worked examples, tasks and
-// walkthroughs over a widget, in order — and the skills of the module that it teaches. The skill
-// graph orders the lessons.
-type Lesson struct {
-	// The lesson's local ID: the name of its file, without .yaml.
-	ID LessonID `json:"id"`
-	// What the lesson is called, in the module's explanation language. The learner sees it before
-	// every task of the lesson, and the leak check searches it for their keys.
-	Title Text `json:"title"`
-	// The skills of the module, by local ID, that the lesson teaches. Every task of the lesson
-	// trains one of them as a primary skill.
-	Skills []SkillID `json:"skills"`
-	// The age categories that the lesson suits, when they are fewer than the module's: the platform
-	// gives the lesson only to a learner whom the lesson and each of its tasks suit.
-	AgeCategories []AgeCategory `json:"age_categories,omitzero"`
-	// The segments of the lesson, in the author's order: explanations, worked examples, tasks and
-	// interactive segments. No two are the same.
-	Segments []Segment `json:"segments"`
-}
-
-// Segment is the type of lesson.schema.json#/$defs/segment.
-//
-// A segment of a lesson: an explanation, a worked example, a task or an interactive segment, by its
-// one field.
-type Segment struct {
-	// An explanation: paragraphs, pictures and numbered lists that the learner reads, in order, in
-	// the module's explanation language.
-	Explanation []ExplanationPart `json:"explanation,omitzero"`
-	// A worked example: an example solved before the learner's eyes, on a handwriting sheet.
-	WorkedExample *WorkedExample `json:"worked_example,omitzero"`
-	// A task of the module, by its local ID. The next segment begins when the task ends.
-	Task *TaskID `json:"task,omitzero"`
-	// An interactive segment: a widget on the handwriting sheet and the walkthrough over it, whose
-	// steps the learner's device judges, with no evidence.
-	Interactive *Interactive `json:"interactive,omitzero"`
-}
-
 // ExplanationPart is the type of lesson.schema.json#/$defs/explanation_part.
 //
 // A part of an explanation: a numbered list, or a paragraph or a picture with what it shows and its
@@ -65,6 +26,55 @@ type ExplanationPart struct {
 	// numbers, so the leak check reads none of them; it searches the texts as it searches the
 	// paragraphs.
 	NumberedList []Text `json:"numbered_list,omitzero"`
+}
+
+// Lesson is the type of lesson.schema.json.
+//
+// A lesson of a module: a sequence that its author made — explanations, worked examples, tasks and
+// walkthroughs over a widget, in order — and the skills of the module that it teaches. The skill
+// graph orders the lessons.
+type Lesson struct {
+	// The lesson's local ID: the name of its file, without .yaml.
+	ID LessonID `json:"id"`
+	// What the lesson is called, in the module's explanation language. The learner sees it before
+	// every task of the lesson, and the leak check searches it for their keys.
+	Title Text `json:"title"`
+	// The skills of the module, by local ID, that the lesson teaches. Every task of the lesson
+	// trains one of them as a primary skill.
+	Skills []SkillID `json:"skills"`
+	// The class of problems that the lesson teaches to recognize, from the module's class catalog,
+	// by local ID. Open: its signals are how the adult's card says to spot such a task, and what
+	// the stage that recognizes the class shows.
+	Class *ClassID `json:"class,omitzero"`
+	// The technique that the lesson gives, from the module's technique catalog, by local ID: the
+	// learner keeps it in the box of techniques once the lesson is passed. Open.
+	Technique *TechniqueID `json:"technique,omitzero"`
+	// The age categories that the lesson suits, when they are fewer than the module's: the platform
+	// gives the lesson only to a learner whom the lesson and each of its tasks suit.
+	AgeCategories []AgeCategory `json:"age_categories,omitzero"`
+	// The segments of the lesson, in the author's order: explanations, worked examples, tasks and
+	// interactive segments. No two are the same.
+	Segments []Segment `json:"segments"`
+	// The adult's card: how the adult beside the learner helps with the lesson, in fixed parts.
+	// Open.
+	ForAdult *ForAdult `json:"for_adult,omitzero"`
+}
+
+// Segment is the type of lesson.schema.json#/$defs/segment.
+//
+// A segment of a lesson: an explanation, a worked example, a task or an interactive segment, by its
+// one field.
+type Segment struct {
+	// An explanation: paragraphs, pictures and numbered lists that the learner reads, in order, in
+	// the module's explanation language.
+	Explanation []ExplanationPart `json:"explanation,omitzero"`
+	// A worked example: an example solved before the learner's eyes, on a handwriting sheet.
+	WorkedExample *WorkedExample `json:"worked_example,omitzero"`
+	// A task of the module, by its local ID. The next segment begins when the task ends.
+	Task *TaskID `json:"task,omitzero"`
+	// An interactive segment: a widget on the handwriting sheet and the walkthrough over it, whose
+	// steps the learner's device judges, with no evidence.
+	Interactive *Interactive `json:"interactive,omitzero"`
 }
 
 // WorkedExample is the type of lesson.schema.json#/$defs/worked_example.
@@ -482,3 +492,45 @@ const (
 	ForkPickOne ForkPick = "one"
 	ForkPickAll ForkPick = "all"
 )
+
+// ForAdult is the type of lesson.schema.json#/$defs/for_adult.
+//
+// The adult's card of a lesson, in the module's explanation language, its parts fixed so that an
+// app lays them out alike for every lesson. How to spot such a task is no part of it: it is the
+// signals of the lesson's class.
+type ForAdult struct {
+	// Today's idea: what the lesson teaches, in a few sentences for the adult.
+	Idea Text `json:"idea"`
+	// How to draw the idea on paper, as the learner draws it in the lesson.
+	Drawing AdultDrawing `json:"drawing"`
+	// Ask, don't tell: the questions that lead the learner through the idea, in order.
+	Ask []Text `json:"ask"`
+	// Frequent mistakes, each with what to say to it.
+	Mistakes []AdultMistake `json:"mistakes"`
+	// What not to do: what the adult should not say or do, as pointing at the answer.
+	Avoid []Text `json:"avoid"`
+	// A game of a few minutes with no screen that practises the idea.
+	Game Text `json:"game"`
+	// How to praise: words that praise the way of solving, not the learner.
+	Praise Text `json:"praise"`
+}
+
+// AdultDrawing is the type of lesson.schema.json#/$defs/adult_drawing.
+//
+// How to draw a lesson's idea on paper: words, and a picture of it when given.
+type AdultDrawing struct {
+	// How to draw it, in words.
+	Text Text `json:"text"`
+	// The drawing, when the card shows one.
+	Picture *Picture `json:"picture,omitzero"`
+}
+
+// AdultMistake is the type of lesson.schema.json#/$defs/adult_mistake.
+//
+// A frequent mistake of a lesson's idea and what the adult says to it.
+type AdultMistake struct {
+	// The mistake, as the adult sees it.
+	Mistake Text `json:"mistake"`
+	// What to say to it: a question, not the answer.
+	Say Text `json:"say"`
+}

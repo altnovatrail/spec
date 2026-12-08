@@ -1,0 +1,8 @@
+# A class, and the module has no class catalog.
+id: times-tables
+title: Times tables
+skills: [times-tables]
+class: one-fact
+segments:
+  - explanation:
+      - text: Count up in steps to reach a product.

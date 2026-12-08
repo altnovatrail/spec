@@ -1,0 +1,7 @@
+classes:
+  add-on:
+    title: Adding on
+    signals: [some more are given, it asks how many in all]
+  take-away:
+    title: Taking away
+    signals: [some are taken, it asks how many are left]

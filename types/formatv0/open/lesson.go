@@ -7,41 +7,6 @@ import (
 	"github.com/altnovatrail/spec/types/formatv0"
 )
 
-// Lesson is the open view of formatv0.Lesson, the type of lesson.schema.json: its fields marked
-// x-open.
-//
-// A lesson of a module: a sequence that its author made — explanations, worked examples, tasks and
-// walkthroughs over a widget, in order — and the skills of the module that it teaches. The skill
-// graph orders the lessons.
-type Lesson struct {
-	// The lesson's local ID: the name of its file, without .yaml.
-	ID formatv0.LessonID `json:"id"`
-	// What the lesson is called, in the module's explanation language. The learner sees it before
-	// every task of the lesson, and the leak check searches it for their keys.
-	Title formatv0.Text `json:"title"`
-	// The segments of the lesson, in the author's order: explanations, worked examples, tasks and
-	// interactive segments. No two are the same.
-	Segments []Segment `json:"segments"`
-}
-
-// Segment is the open view of formatv0.Segment, the type of lesson.schema.json#/$defs/segment: its
-// fields marked x-open.
-//
-// A segment of a lesson: an explanation, a worked example, a task or an interactive segment, by its
-// one field.
-type Segment struct {
-	// An explanation: paragraphs, pictures and numbered lists that the learner reads, in order, in
-	// the module's explanation language.
-	Explanation []ExplanationPart `json:"explanation,omitzero"`
-	// A worked example: an example solved before the learner's eyes, on a handwriting sheet.
-	WorkedExample *WorkedExample `json:"worked_example,omitzero"`
-	// A task of the module, by its local ID. The next segment begins when the task ends.
-	Task *formatv0.TaskID `json:"task,omitzero"`
-	// An interactive segment: a widget on the handwriting sheet and the walkthrough over it, whose
-	// steps the learner's device judges, with no evidence.
-	Interactive *Interactive `json:"interactive,omitzero"`
-}
-
 // ExplanationPart is the open view of formatv0.ExplanationPart, the type of
 // lesson.schema.json#/$defs/explanation_part: its fields marked x-open.
 //
@@ -65,6 +30,51 @@ type ExplanationPart struct {
 	// numbers, so the leak check reads none of them; it searches the texts as it searches the
 	// paragraphs.
 	NumberedList []formatv0.Text `json:"numbered_list,omitzero"`
+}
+
+// Lesson is the open view of formatv0.Lesson, the type of lesson.schema.json: its fields marked
+// x-open.
+//
+// A lesson of a module: a sequence that its author made — explanations, worked examples, tasks and
+// walkthroughs over a widget, in order — and the skills of the module that it teaches. The skill
+// graph orders the lessons.
+type Lesson struct {
+	// The lesson's local ID: the name of its file, without .yaml.
+	ID formatv0.LessonID `json:"id"`
+	// What the lesson is called, in the module's explanation language. The learner sees it before
+	// every task of the lesson, and the leak check searches it for their keys.
+	Title formatv0.Text `json:"title"`
+	// The class of problems that the lesson teaches to recognize, from the module's class catalog,
+	// by local ID. Open: its signals are how the adult's card says to spot such a task, and what
+	// the stage that recognizes the class shows.
+	Class *formatv0.ClassID `json:"class,omitzero"`
+	// The technique that the lesson gives, from the module's technique catalog, by local ID: the
+	// learner keeps it in the box of techniques once the lesson is passed. Open.
+	Technique *formatv0.TechniqueID `json:"technique,omitzero"`
+	// The segments of the lesson, in the author's order: explanations, worked examples, tasks and
+	// interactive segments. No two are the same.
+	Segments []Segment `json:"segments"`
+	// The adult's card: how the adult beside the learner helps with the lesson, in fixed parts.
+	// Open.
+	ForAdult *ForAdult `json:"for_adult,omitzero"`
+}
+
+// Segment is the open view of formatv0.Segment, the type of lesson.schema.json#/$defs/segment: its
+// fields marked x-open.
+//
+// A segment of a lesson: an explanation, a worked example, a task or an interactive segment, by its
+// one field.
+type Segment struct {
+	// An explanation: paragraphs, pictures and numbered lists that the learner reads, in order, in
+	// the module's explanation language.
+	Explanation []ExplanationPart `json:"explanation,omitzero"`
+	// A worked example: an example solved before the learner's eyes, on a handwriting sheet.
+	WorkedExample *WorkedExample `json:"worked_example,omitzero"`
+	// A task of the module, by its local ID. The next segment begins when the task ends.
+	Task *formatv0.TaskID `json:"task,omitzero"`
+	// An interactive segment: a widget on the handwriting sheet and the walkthrough over it, whose
+	// steps the learner's device judges, with no evidence.
+	Interactive *Interactive `json:"interactive,omitzero"`
 }
 
 // WorkedExample is the open view of formatv0.WorkedExample, the type of
@@ -382,4 +392,49 @@ type ForkOption struct {
 	Right *bool `json:"right,omitzero"`
 	// What the buddy says when the option is picked.
 	Feedback *formatv0.Text `json:"feedback,omitzero"`
+}
+
+// ForAdult is the open view of formatv0.ForAdult, the type of lesson.schema.json#/$defs/for_adult:
+// its fields marked x-open.
+//
+// The adult's card of a lesson, in the module's explanation language, its parts fixed so that an
+// app lays them out alike for every lesson. How to spot such a task is no part of it: it is the
+// signals of the lesson's class.
+type ForAdult struct {
+	// Today's idea: what the lesson teaches, in a few sentences for the adult.
+	Idea formatv0.Text `json:"idea"`
+	// How to draw the idea on paper, as the learner draws it in the lesson.
+	Drawing AdultDrawing `json:"drawing"`
+	// Ask, don't tell: the questions that lead the learner through the idea, in order.
+	Ask []formatv0.Text `json:"ask"`
+	// Frequent mistakes, each with what to say to it.
+	Mistakes []AdultMistake `json:"mistakes"`
+	// What not to do: what the adult should not say or do, as pointing at the answer.
+	Avoid []formatv0.Text `json:"avoid"`
+	// A game of a few minutes with no screen that practises the idea.
+	Game formatv0.Text `json:"game"`
+	// How to praise: words that praise the way of solving, not the learner.
+	Praise formatv0.Text `json:"praise"`
+}
+
+// AdultDrawing is the open view of formatv0.AdultDrawing, the type of
+// lesson.schema.json#/$defs/adult_drawing: its fields marked x-open.
+//
+// How to draw a lesson's idea on paper: words, and a picture of it when given.
+type AdultDrawing struct {
+	// How to draw it, in words.
+	Text formatv0.Text `json:"text"`
+	// The drawing, when the card shows one.
+	Picture *Picture `json:"picture,omitzero"`
+}
+
+// AdultMistake is the open view of formatv0.AdultMistake, the type of
+// lesson.schema.json#/$defs/adult_mistake: its fields marked x-open.
+//
+// A frequent mistake of a lesson's idea and what the adult says to it.
+type AdultMistake struct {
+	// The mistake, as the adult sees it.
+	Mistake formatv0.Text `json:"mistake"`
+	// What to say to it: a question, not the answer.
+	Say formatv0.Text `json:"say"`
 }

@@ -1,0 +1,22 @@
+# A module with a class catalog and a memo: a task of the class, and a lesson that teaches to
+# recognize the class, gives its tool and holds the adult's card, which links to the memo.
+module_format_version: "0.7"
+id: example/with-classes
+version: "0.1.0"
+title: A module with classes
+subject: mathematics
+audience:
+  age_categories: [under_13]
+  grades: [1]
+bands:
+  - id: grade-1
+    title: Grade 1
+    grades: [1]
+languages:
+  explanation: en
+authors:
+  - name: The NovaTrail authors
+license: Apache-2.0
+rung_templates:
+  - Which sign did you check first?
+  - Read the question again. Does your card have every sign it names?

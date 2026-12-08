@@ -1,0 +1,7 @@
+# The example of the technique the lesson gives, which the task does not name, gives the task's key.
+id: times-tables
+title: Times tables
+skills: [times-tables]
+technique: count-up
+segments:
+  - task: seven-times-eight

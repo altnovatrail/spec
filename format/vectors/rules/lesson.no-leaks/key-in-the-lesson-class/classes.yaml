@@ -1,0 +1,6 @@
+classes:
+  one-fact:
+    title: One fact of the times table
+    description: A product of two numbers of the times table, such as 56.
+    signals:
+      - it asks for the product of two small numbers

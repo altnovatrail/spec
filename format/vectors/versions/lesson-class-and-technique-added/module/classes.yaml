@@ -1,0 +1,4 @@
+classes:
+  add-on:
+    title: Adding on
+    signals: [some more are given, it asks how many in all]

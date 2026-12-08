@@ -1,0 +1,7 @@
+# media/ holds pictures/jumps.png, and the memo names pictures/steps.png.
+parts:
+  - text: Ask a question rather than tell the answer.
+  - picture: pictures/steps.png
+    alt: A child counting up along a line.
+    width: 300
+    height: 100

@@ -195,6 +195,56 @@ export type TrapID = LocalID;
 export type TechniqueID = LocalID;
 
 /**
+ * Picture is the type of common.schema.json#/$defs/picture.
+ *
+ * A picture alone, beside a text: its path from media/, what it shows and its size, as a picture of
+ * a statement has them.
+ */
+export interface Picture {
+  /**
+   * The picture, by its path from media/.
+   */
+  readonly picture: PicturePath;
+  /**
+   * What the picture shows, in words: a screen reader reads it, and it stands in the picture's
+   * place until the picture comes. Empty for a picture that only decorates.
+   */
+  readonly alt: string;
+  /**
+   * The width the picture is shown at, in CSS px; narrower when the text it stands in is.
+   */
+  readonly width: number;
+  /**
+   * The height the picture is shown at, in CSS px, in proportion to its width.
+   */
+  readonly height: number;
+}
+
+/**
+ * PicturePath is the type of common.schema.json#/$defs/picture_path.
+ *
+ * The path of a picture from the module's media/ folder: a media path whose extension is .png, .jpg
+ * or .webp.
+ */
+export type PicturePath = MediaPath;
+
+/**
+ * MediaPath is the type of common.schema.json#/$defs/media_path.
+ *
+ * The path of a media file from the module's media/ folder: names in kebab-case that begin with a
+ * letter, joined by /, and the extension of the file's format — .png, .jpg, .webp or .mp3. No name
+ * is one that Windows reserves for a device. pictures/ladder.png.
+ */
+export type MediaPath = string;
+
+/**
+ * ClassID is the type of common.schema.json#/$defs/class_id.
+ *
+ * The local ID of a class of problems.
+ */
+export type ClassID = LocalID;
+
+/**
  * StatementPart is the type of common.schema.json#/$defs/statement_part.
  *
  * A part of a text that the learner reads — a statement, a solution, the statement of a worked
@@ -306,23 +356,6 @@ export interface SheetRectangle {
  */
 export type LessonID = LocalID;
 
-/**
- * PicturePath is the type of common.schema.json#/$defs/picture_path.
- *
- * The path of a picture from the module's media/ folder: a media path whose extension is .png, .jpg
- * or .webp.
- */
-export type PicturePath = MediaPath;
-
-/**
- * MediaPath is the type of common.schema.json#/$defs/media_path.
- *
- * The path of a media file from the module's media/ folder: names in kebab-case that begin with a
- * letter, joined by /, and the extension of the file's format — .png, .jpg, .webp or .mp3. No name
- * is one that Windows reserves for a device. pictures/ladder.png.
- */
-export type MediaPath = string;
-
 // The types of canonical-view.schema.json.
 
 /**
@@ -365,6 +398,10 @@ export interface CanonicalView {
    */
   readonly techniques?: Techniques;
   /**
+   * The class catalog, classes.yaml, when the module has one.
+   */
+  readonly classes?: Classes;
+  /**
    * The solving steps, solving-steps.yaml, when the module has them.
    */
   readonly solving_steps?: SolvingSteps;
@@ -372,6 +409,10 @@ export interface CanonicalView {
    * The reading list, reading-list.yaml, when the module has one.
    */
   readonly reading_list?: ReadingList;
+  /**
+   * The memo, memo.yaml, when the module has one.
+   */
+  readonly memo?: Memo;
   /**
    * The tasks of the module, when it has any, each under its local ID.
    */
@@ -763,9 +804,10 @@ export interface Trap {
  * Techniques is the type of techniques.schema.json.
  *
  * The technique catalog of a module, techniques.yaml at the root of its folder: the ways of solving
- * that the module names and teaches, each under its local ID, with its title and what it is. A task
- * names the techniques that help in it, and which those are is closed, in the task. Every field of
- * the catalog is open, as the skills of the skill graph are.
+ * that the module names and teaches, each under its local ID, with its title, what it is, and an
+ * example and a picture of it at work. A task names the techniques that help in it, and which those
+ * are is closed, in the task; a lesson names the technique it gives openly. Every field of the
+ * catalog is open, as the skills of the skill graph are.
  */
 export interface Techniques {
   /**
@@ -789,6 +831,67 @@ export interface Technique {
    * What the technique is and when it helps, in the module's explanation language.
    */
   readonly description?: Text;
+  /**
+   * An example of the technique at work, in the module's explanation language, which the
+   * technique's card shows: a problem in a line and how the technique solves it.
+   */
+  readonly example?: Text;
+  /**
+   * A picture of the technique at work, which the technique's card shows, such as a table of ticks
+   * and crosses drawn by hand.
+   */
+  readonly picture?: Picture;
+}
+
+// The types of classes.schema.json.
+
+/**
+ * Classes is the type of classes.schema.json.
+ *
+ * The class catalog of a module, classes.yaml at the root of its folder: the classes of problems
+ * that the module teaches to recognize, each under its local ID, with its title, its signals in a
+ * statement, its tools — techniques of the module — and its traps. A task names its class, and
+ * which class that is is closed, in the task; a lesson names the class it teaches openly. The
+ * title, description and signals of a class are open; its tools and traps are closed.
+ */
+export interface Classes {
+  /**
+   * The module's classes of problems, each under its local ID. Their order carries no meaning.
+   */
+  readonly classes: Readonly<Record<ClassID, Class>>;
+}
+
+/**
+ * Class is the type of classes.schema.json#/properties/classes/additionalProperties.
+ *
+ * A class of problems of the module, under its local ID.
+ */
+export interface Class {
+  /**
+   * What the class is called, in the module's explanation language.
+   */
+  readonly title: Text;
+  /**
+   * What problems of the class have in common, in the module's explanation language.
+   */
+  readonly description?: Text;
+  /**
+   * The signals of the class in a statement, each a short text in the module's explanation
+   * language, by which a learner tells a problem of the class among others: "several signs at
+   * once", "a no among them".
+   */
+  readonly signals: readonly Text[];
+  /**
+   * The tools of the class: the techniques of the module's technique catalog that solve its
+   * problems, by local ID. Closed: the class of a lesson is open, and its tools would tell how to
+   * solve the lesson's tasks.
+   */
+  readonly techniques?: readonly TechniqueID[];
+  /**
+   * The typical mistakes on problems of the class: traps of the module's trap catalog, by local ID.
+   * Closed, as the trap catalog is.
+   */
+  readonly traps?: readonly TrapID[];
 }
 
 // The types of solving-steps.schema.json.
@@ -911,512 +1014,24 @@ export interface Book {
  */
 export type BookLine = string;
 
-// The types of task.schema.json.
+// The types of memo.schema.json.
 
 /**
- * Task is the type of task.schema.json.
+ * Memo is the type of memo.schema.json.
  *
- * A task of a module, tasks/<id>.yaml in its folder: its statement, its canvas, its items with
- * their answer slots, each with the check that says what is right in it, the skills it trains, its
- * band and difficulty, and, when they are fewer than the module's, the age categories it is for;
- * and what helps the learner on the way: what the statement gives and asks, the techniques that
- * help, the traps that AI may suggest, a simpler case for each item, the solution and the phrases
- * that give the answer away. The ID, the statement, the canvas, the items, the givens and the
- * unknown are open, since the learner's app shows them, but for the skills and the simpler case of
- * an item and the check of each answer slot; those, the skills, the band, the difficulty, the age
- * categories, the techniques, the traps, the solution, the leak phrases and the template are
- * closed, since the server reads them. A task with a template is a template of tasks: each attempt
- * gets one instance of it, with numbers in the place of its placeholders.
+ * The memo of a module, memo.yaml at the root of its folder: how an adult helps a learner with any
+ * task of the module, in parts as a lesson's explanation is, in the module's explanation language.
+ * The adult's card of each lesson links to it. Every field is open.
  */
-export interface Task {
+export interface Memo {
   /**
-   * The task's local ID: the name of its file, without .yaml.
+   * The parts of the memo in order: paragraphs, pictures and numbered lists, as a lesson's
+   * explanation has them.
    */
-  readonly id: TaskID;
-  /**
-   * The statement of the task, what the learner reads: paragraphs and pictures in order, in the
-   * module's explanation language. Whether it stands above the canvas or on it is the canvas kind's
-   * to decide.
-   */
-  readonly statement: readonly StatementPart[];
-  /**
-   * The canvas of the task, one for all its items: its kind and the kind's settings.
-   */
-  readonly canvas: Canvas;
-  /**
-   * The items of the task, each named by its place, from 1. On a handwriting sheet an item has
-   * answer slots; on a workbook it is a line of text and boxes.
-   */
-  readonly items: readonly Item[];
-  /**
-   * What the statement gives, each a short text in the module's explanation language: the chips
-   * that the learner ticks at a solving step that gives them, and what a hint asked for gives
-   * before the first answer.
-   */
-  readonly givens?: readonly Text[];
-  /**
-   * What the task asks to find, in the module's explanation language: the chip that the learner
-   * ticks beside the givens.
-   */
-  readonly unknown?: Text;
-  /**
-   * The author's question that breaks the task down, in the module's explanation language: what a
-   * hint asked for gives before the first wrong answer, with the techniques. Closed, since it hints
-   * at how to solve the task more than a technique does; the leak check searches it for the task's
-   * keys.
-   */
-  readonly leading_question?: Text;
-  /**
-   * The skills that the task trains and needs, for each item that names none of its own.
-   */
-  readonly skills: Skills;
-  /**
-   * The band of the module's difficulty scale that the task is in, by its ID in the manifest.
-   */
-  readonly band: BandID;
-  /**
-   * How hard the task is within its band, from 1 to 5.
-   */
-  readonly difficulty: number;
-  /**
-   * The age categories that the task suits, when they are fewer than the module's: the platform
-   * gives the task only to learners in one of them. Without it, the task suits the module's
-   * audience.
-   */
-  readonly age_categories?: readonly AgeCategory[];
-  /**
-   * The techniques of the module's technique catalog that help in the task, by local ID. The server
-   * gives them at a solving step that gives them or on request: a technique's title tells how to
-   * solve the task.
-   */
-  readonly techniques?: readonly TechniqueID[];
-  /**
-   * The traps of the module's trap catalog that AI may suggest from the kind of mistake in the
-   * learner's work, by local ID. A trap that a wrong value shows is named in the check instead,
-   * among its trap values.
-   */
-  readonly traps?: readonly TrapID[];
-  /**
-   * How the task is solved, in parts as the statement is: paragraphs and pictures. The learner sees
-   * it once the task is solved, and AI reads it to find the first mistake in the learner's work. A
-   * task with an item with a verdict has one.
-   */
-  readonly solution?: readonly StatementPart[];
-  /**
-   * Phrases that give the answer away beyond the keys themselves, which the leak check searches for
-   * in every text that the learner sees before the task is solved: an answer in words, a key that
-   * its item shows already, the answer to a predicate.
-   */
-  readonly leak_phrases?: readonly Text[];
-  /**
-   * What makes the task a template: its parameters, the numbers derived from them, the constraint
-   * on their combinations and its solver. Each attempt gets one instance of the template, picked by
-   * the seed of the attempt, and the learner's app never gets the template itself.
-   */
-  readonly template?: Template;
-}
-
-/**
- * Item is the type of task.schema.json#/$defs/item.
- *
- * An item of the task: on a handwriting sheet, its answer slots and what it asks; on a workbook, a
- * line of text and boxes.
- */
-export interface Item {
-  /**
-   * What the item asks, on a handwriting sheet, beside its answer slots: a) or a question.
-   */
-  readonly text?: Text;
-  /**
-   * The answer slots of an item on a handwriting sheet, each named by its place in the item, from
-   * 1.
-   */
-  readonly answer_slots?: readonly AnswerSlot[];
-  /**
-   * An item of a workbook: pieces of text and boxes in order, as 7 × [ ] = 56, and at least one
-   * box. Its boxes are its answer slots, each named by its place among them, from 1.
-   */
-  readonly line?: readonly LinePart[];
-  /**
-   * The skills that this item trains and needs, in place of the task's.
-   */
-  readonly skills?: Skills;
-  /**
-   * A similar case, simpler than the item, that the learner reads at the third rung of the hint
-   * ladder when the tutor's words do not come.
-   */
-  readonly simpler_case?: Text;
-}
-
-/**
- * AnswerSlot is the type of task.schema.json#/$defs/answer_slot.
- *
- * An answer slot of an item on a handwriting sheet: its binding, the zone or the options that the
- * binding needs, and its check.
- */
-export interface AnswerSlot {
-  /**
-   * Where and how the learner gives the answer on a handwriting sheet: anywhere on it, where AI
-   * finds the final answer; the whole sheet, a work as a whole, such as an essay; in a zone of it;
-   * or by choosing one of the options.
-   */
-  readonly binding: AnswerSlotBinding;
-  /**
-   * The check of the answer slot: what is right in it, and how the platform tells. Closed, the kind
-   * too: the learner's app does not get it.
-   */
-  readonly check: Check;
-  /**
-   * The zone of the sheet where the learner writes the answer.
-   */
-  readonly zone?: SheetRectangle;
-  /**
-   * The options the learner chooses from, in the order they are shown.
-   */
-  readonly options?: readonly Text[];
-}
-
-/**
- * AnswerSlotBinding is the type of task.schema.json#/$defs/answer_slot/properties/binding.
- *
- * Where and how the learner gives the answer on a handwriting sheet: anywhere on it, where AI finds
- * the final answer; the whole sheet, a work as a whole, such as an essay; in a zone of it; or by
- * choosing one of the options.
- */
-export type AnswerSlotBinding = "anywhere" | "sheet" | "zone" | "choice";
-
-/**
- * Check is the type of task.schema.json#/$defs/check.
- *
- * The check of an answer slot: its kind and the kind's parameters. The format's rules of checks say
- * how each kind reads the value and gives its verdict.
- */
-export interface Check {
-  /**
-   * The check kind: a number, a fraction, a choice, a time of day in hours and minutes, a predicate
-   * on a whole number, or a rubric, which gives feedback and no verdict.
-   */
-  readonly kind: CheckKind;
-  /**
-   * The right answer, as a string: a number for number, a simple fraction for fraction, one of the
-   * options for choice, a time H:MM for time.
-   */
-  readonly key?: string;
-  /**
-   * Of a number: the words that may follow it in the answer, as rungs in 7 rungs.
-   */
-  readonly units?: readonly Text[];
-  /**
-   * Of a fraction: any fraction of the key's value is right, or only one in lowest terms; any
-   * unless given.
-   *
-   * @defaultValue "any"
-   */
-  readonly form?: CheckForm;
-  /**
-   * Of a choice written by hand: the options the learner writes one of, such as the signs <, > and
-   * =.
-   */
-  readonly options?: readonly Text[];
-  /**
-   * Of a choice written by hand: what is in notation. options, unless given: the options alone.
-   * word: the options, and any other value that is one word of letters, which gets not_yet; the key
-   * is one such word, and the other options may be phrases.
-   *
-   * @defaultValue "options"
-   */
-  readonly notation?: CheckNotation;
-  /**
-   * Of a number, a fraction, a choice or a time: the wrong values that the author knows, each with
-   * the trap it shows, compared with the value read as the key is.
-   */
-  readonly trap_values?: readonly TrapValue[];
-  /**
-   * Of a predicate: a Starlark expression on value, the whole number read, that is True for every
-   * right answer.
-   */
-  readonly predicate?: string;
-  /**
-   * Of a rubric: what the work is given feedback by.
-   */
-  readonly criteria?: readonly Criterion[];
-}
-
-/**
- * CheckKind is the type of task.schema.json#/$defs/check/properties/kind.
- *
- * The check kind: a number, a fraction, a choice, a time of day in hours and minutes, a predicate
- * on a whole number, or a rubric, which gives feedback and no verdict.
- */
-export type CheckKind = "number" | "fraction" | "choice" | "time" | "predicate" | "rubric";
-
-/**
- * CheckForm is the type of task.schema.json#/$defs/check/properties/form.
- *
- * Of a fraction: any fraction of the key's value is right, or only one in lowest terms; any unless
- * given.
- */
-export type CheckForm = "any" | "reduced";
-
-/**
- * CheckNotation is the type of task.schema.json#/$defs/check/properties/notation.
- *
- * Of a choice written by hand: what is in notation. options, unless given: the options alone. word:
- * the options, and any other value that is one word of letters, which gets not_yet; the key is one
- * such word, and the other options may be phrases.
- */
-export type CheckNotation = "options" | "word";
-
-/**
- * TrapValue is the type of task.schema.json#/$defs/trap_value.
- *
- * A wrong value that the author knows, with the trap it shows.
- */
-export interface TrapValue {
-  /**
-   * The wrong value, as the key is written: for a choice, one of its options other than the key;
-   * for a time, in the notation of a time read, so that 5:60 can show a trap.
-   */
-  readonly value: string;
-  /**
-   * The trap that this wrong value shows, by its local ID in the module's trap catalog.
-   */
-  readonly trap: TrapID;
-  /**
-   * What the learner reads after this wrong value: it names the mistake rather than retelling the
-   * solution. Without it, the trap's advice stands in.
-   */
-  readonly text?: Text;
-}
-
-/**
- * Criterion is the type of task.schema.json#/$defs/criterion.
- *
- * A criterion of a rubric: one thing the work is given feedback by.
- */
-export interface Criterion {
-  /**
-   * The criterion, in the module's explanation language.
-   */
-  readonly text: Text;
-}
-
-/**
- * WrittenCheck is the type of task.schema.json#/$defs/written_check.
- *
- * The check of an answer written by hand, in a box, in a zone or anywhere on the sheet: a choice
- * among them holds its own options.
- */
-export type WrittenCheck = Check;
-
-/**
- * SheetCheck is the type of task.schema.json#/$defs/sheet_check.
- *
- * The check of the whole sheet: a rubric.
- */
-export type SheetCheck = Check;
-
-/**
- * ChosenCheck is the type of task.schema.json#/$defs/chosen_check.
- *
- * The check of a choice by tapping: its options are the answer slot's, and the check holds none,
- * nor a notation.
- */
-export type ChosenCheck = Check;
-
-/**
- * LinePart is the type of task.schema.json#/$defs/line_part.
- *
- * A piece of a line: a piece of text, or a box with its check.
- */
-export interface LinePart {
-  /**
-   * A piece of the line's text.
-   */
-  readonly text?: Text;
-  /**
-   * A box of the line, an answer slot where the learner writes the answer.
-   */
-  readonly binding?: LinePartBinding;
-  /**
-   * The check of the box: what is right in it, and how the platform tells, the answer being written
-   * by hand. Closed, the kind too: the learner's app does not get it.
-   */
-  readonly check?: WrittenCheck;
-}
-
-/**
- * LinePartBinding is the type of task.schema.json#/$defs/line_part/properties/binding.
- *
- * A box of the line, an answer slot where the learner writes the answer.
- */
-export type LinePartBinding = "box";
-
-/**
- * Skills is the type of task.schema.json#/$defs/skills.
- *
- * The primary and supporting skills of a task or an item.
- */
-export interface Skills {
-  /**
-   * The skills of the module, by local ID, that are trained: a wrong answer is evidence against
-   * them.
-   */
-  readonly primary: readonly SkillID[];
-  /**
-   * The skills that the answer needs and that a wrong answer does not count against: skills of the
-   * module by local ID, or anchor skills of the shared taxonomy by their IDs.
-   */
-  readonly supporting?: readonly string[];
-}
-
-/**
- * Template is the type of task.schema.json#/$defs/template.
- *
- * A template of tasks: parameters with their domains, the numbers derived from them, the constraint
- * that picks the combinations that are its instances, and the solver that finds what no expression
- * gives.
- */
-export interface Template {
-  /**
-   * The parameters of the template, each by its name with its domain. Their combinations are
-   * counted through in the order of their names, the first changing slowest.
-   */
-  readonly parameters: Readonly<Record<TemplateName, Domain>>;
-  /**
-   * The derived numbers of the template, each by its name with the expression that computes it from
-   * the parameters, such as legs: "2 * chickens + 4 * rabbits".
-   */
-  readonly derived?: Readonly<Record<TemplateName, TemplateExpression>>;
-  /**
-   * A bool expression of the parameters and the derived numbers that holds for the combinations
-   * that give an instance. Without it, every combination gives one.
-   */
-  readonly constraint?: TemplateExpression;
-  /**
-   * The solver of the template: a program of Starlark that finds, by search, numbers of each
-   * instance that no expression gives, such as its key. Its results are named as the parameters and
-   * the derived numbers are, and stand in placeholders too.
-   */
-  readonly solver?: Solver;
-}
-
-/**
- * TemplateName is the type of task.schema.json#/$defs/template_name.
- *
- * The name of a parameter or a derived number: lowercase letters, digits and _, beginning with a
- * letter, at most 14 characters long so that {name} fits a key, and no keyword or reserved word of
- * Starlark.
- */
-export type TemplateName = string;
-
-/**
- * Domain is the type of task.schema.json#/$defs/domain.
- *
- * The integers that a parameter takes, from from to to, both included.
- */
-export interface Domain {
-  /**
-   * The least integer that the parameter takes.
-   */
-  readonly from: number;
-  /**
-   * The greatest integer that the parameter takes. A domain whose to is below its from is empty,
-   * and its template has no instance.
-   */
-  readonly to: number;
-}
-
-/**
- * TemplateExpression is the type of task.schema.json#/$defs/template_expression.
- *
- * An expression of the narrow subset of Starlark of the format's templates: integers and names, + -
- * * // %, comparisons, and, or and not.
- */
-export type TemplateExpression = string;
-
-/**
- * Solver is the type of task.schema.json#/$defs/solver.
- *
- * A program of Starlark that finds numbers of each instance of a template by search, as the solvers
- * of mathtrail-standalone do, and the names of the numbers that it finds.
- */
-export interface Solver {
-  /**
-   * The program of Starlark, at most 8192 characters long, that defines solve(numbers): given the
-   * numbers that the open fields of an instance show, it returns a dict of the results, each a name
-   * with its int.
-   */
-  readonly program: string;
-  /**
-   * The names of the results that solve returns for every instance, exactly these. A result stands
-   * only in a key or a trap value of a number or a fraction, in the solution and in a leak phrase.
-   */
-  readonly results: readonly TemplateName[];
+  readonly parts: readonly ExplanationPart[];
 }
 
 // The types of lesson.schema.json.
-
-/**
- * Lesson is the type of lesson.schema.json.
- *
- * A lesson of a module: a sequence that its author made — explanations, worked examples, tasks and
- * walkthroughs over a widget, in order — and the skills of the module that it teaches. The skill
- * graph orders the lessons.
- */
-export interface Lesson {
-  /**
-   * The lesson's local ID: the name of its file, without .yaml.
-   */
-  readonly id: LessonID;
-  /**
-   * What the lesson is called, in the module's explanation language. The learner sees it before
-   * every task of the lesson, and the leak check searches it for their keys.
-   */
-  readonly title: Text;
-  /**
-   * The skills of the module, by local ID, that the lesson teaches. Every task of the lesson trains
-   * one of them as a primary skill.
-   */
-  readonly skills: readonly SkillID[];
-  /**
-   * The age categories that the lesson suits, when they are fewer than the module's: the platform
-   * gives the lesson only to a learner whom the lesson and each of its tasks suit.
-   */
-  readonly age_categories?: readonly AgeCategory[];
-  /**
-   * The segments of the lesson, in the author's order: explanations, worked examples, tasks and
-   * interactive segments. No two are the same.
-   */
-  readonly segments: readonly Segment[];
-}
-
-/**
- * Segment is the type of lesson.schema.json#/$defs/segment.
- *
- * A segment of a lesson: an explanation, a worked example, a task or an interactive segment, by its
- * one field.
- */
-export interface Segment {
-  /**
-   * An explanation: paragraphs, pictures and numbered lists that the learner reads, in order, in
-   * the module's explanation language.
-   */
-  readonly explanation?: readonly ExplanationPart[];
-  /**
-   * A worked example: an example solved before the learner's eyes, on a handwriting sheet.
-   */
-  readonly worked_example?: WorkedExample;
-  /**
-   * A task of the module, by its local ID. The next segment begins when the task ends.
-   */
-  readonly task?: TaskID;
-  /**
-   * An interactive segment: a widget on the handwriting sheet and the walkthrough over it, whose
-   * steps the learner's device judges, with no evidence.
-   */
-  readonly interactive?: Interactive;
-}
 
 /**
  * ExplanationPart is the type of lesson.schema.json#/$defs/explanation_part.
@@ -1452,6 +1067,82 @@ export interface ExplanationPart {
    * the leak check reads none of them; it searches the texts as it searches the paragraphs.
    */
   readonly numbered_list?: readonly Text[];
+}
+
+/**
+ * Lesson is the type of lesson.schema.json.
+ *
+ * A lesson of a module: a sequence that its author made — explanations, worked examples, tasks and
+ * walkthroughs over a widget, in order — and the skills of the module that it teaches. The skill
+ * graph orders the lessons.
+ */
+export interface Lesson {
+  /**
+   * The lesson's local ID: the name of its file, without .yaml.
+   */
+  readonly id: LessonID;
+  /**
+   * What the lesson is called, in the module's explanation language. The learner sees it before
+   * every task of the lesson, and the leak check searches it for their keys.
+   */
+  readonly title: Text;
+  /**
+   * The skills of the module, by local ID, that the lesson teaches. Every task of the lesson trains
+   * one of them as a primary skill.
+   */
+  readonly skills: readonly SkillID[];
+  /**
+   * The class of problems that the lesson teaches to recognize, from the module's class catalog, by
+   * local ID. Open: its signals are how the adult's card says to spot such a task, and what the
+   * stage that recognizes the class shows.
+   */
+  readonly class?: ClassID;
+  /**
+   * The technique that the lesson gives, from the module's technique catalog, by local ID: the
+   * learner keeps it in the box of techniques once the lesson is passed. Open.
+   */
+  readonly technique?: TechniqueID;
+  /**
+   * The age categories that the lesson suits, when they are fewer than the module's: the platform
+   * gives the lesson only to a learner whom the lesson and each of its tasks suit.
+   */
+  readonly age_categories?: readonly AgeCategory[];
+  /**
+   * The segments of the lesson, in the author's order: explanations, worked examples, tasks and
+   * interactive segments. No two are the same.
+   */
+  readonly segments: readonly Segment[];
+  /**
+   * The adult's card: how the adult beside the learner helps with the lesson, in fixed parts. Open.
+   */
+  readonly for_adult?: ForAdult;
+}
+
+/**
+ * Segment is the type of lesson.schema.json#/$defs/segment.
+ *
+ * A segment of a lesson: an explanation, a worked example, a task or an interactive segment, by its
+ * one field.
+ */
+export interface Segment {
+  /**
+   * An explanation: paragraphs, pictures and numbered lists that the learner reads, in order, in
+   * the module's explanation language.
+   */
+  readonly explanation?: readonly ExplanationPart[];
+  /**
+   * A worked example: an example solved before the learner's eyes, on a handwriting sheet.
+   */
+  readonly worked_example?: WorkedExample;
+  /**
+   * A task of the module, by its local ID. The next segment begins when the task ends.
+   */
+  readonly task?: TaskID;
+  /**
+   * An interactive segment: a widget on the handwriting sheet and the walkthrough over it, whose
+   * steps the learner's device judges, with no evidence.
+   */
+  readonly interactive?: Interactive;
 }
 
 /**
@@ -2004,6 +1695,525 @@ export interface ForkOption {
  * that is not right shows its feedback and leaves the step open.
  */
 export type ForkPick = "one" | "all";
+
+/**
+ * ForAdult is the type of lesson.schema.json#/$defs/for_adult.
+ *
+ * The adult's card of a lesson, in the module's explanation language, its parts fixed so that an
+ * app lays them out alike for every lesson. How to spot such a task is no part of it: it is the
+ * signals of the lesson's class.
+ */
+export interface ForAdult {
+  /**
+   * Today's idea: what the lesson teaches, in a few sentences for the adult.
+   */
+  readonly idea: Text;
+  /**
+   * How to draw the idea on paper, as the learner draws it in the lesson.
+   */
+  readonly drawing: AdultDrawing;
+  /**
+   * Ask, don't tell: the questions that lead the learner through the idea, in order.
+   */
+  readonly ask: readonly Text[];
+  /**
+   * Frequent mistakes, each with what to say to it.
+   */
+  readonly mistakes: readonly AdultMistake[];
+  /**
+   * What not to do: what the adult should not say or do, as pointing at the answer.
+   */
+  readonly avoid: readonly Text[];
+  /**
+   * A game of a few minutes with no screen that practises the idea.
+   */
+  readonly game: Text;
+  /**
+   * How to praise: words that praise the way of solving, not the learner.
+   */
+  readonly praise: Text;
+}
+
+/**
+ * AdultDrawing is the type of lesson.schema.json#/$defs/adult_drawing.
+ *
+ * How to draw a lesson's idea on paper: words, and a picture of it when given.
+ */
+export interface AdultDrawing {
+  /**
+   * How to draw it, in words.
+   */
+  readonly text: Text;
+  /**
+   * The drawing, when the card shows one.
+   */
+  readonly picture?: Picture;
+}
+
+/**
+ * AdultMistake is the type of lesson.schema.json#/$defs/adult_mistake.
+ *
+ * A frequent mistake of a lesson's idea and what the adult says to it.
+ */
+export interface AdultMistake {
+  /**
+   * The mistake, as the adult sees it.
+   */
+  readonly mistake: Text;
+  /**
+   * What to say to it: a question, not the answer.
+   */
+  readonly say: Text;
+}
+
+// The types of task.schema.json.
+
+/**
+ * Task is the type of task.schema.json.
+ *
+ * A task of a module, tasks/<id>.yaml in its folder: its statement, its canvas, its items with
+ * their answer slots, each with the check that says what is right in it, the skills it trains, its
+ * band and difficulty, and, when they are fewer than the module's, the age categories it is for;
+ * and what helps the learner on the way: what the statement gives and asks, the techniques that
+ * help, the traps that AI may suggest, a simpler case for each item, the solution and the phrases
+ * that give the answer away. The ID, the statement, the canvas, the items, the givens and the
+ * unknown are open, since the learner's app shows them, but for the skills and the simpler case of
+ * an item and the check of each answer slot; those, the skills, the band, the difficulty, the age
+ * categories, the techniques, the traps, the solution, the leak phrases and the template are
+ * closed, since the server reads them. A task with a template is a template of tasks: each attempt
+ * gets one instance of it, with numbers in the place of its placeholders.
+ */
+export interface Task {
+  /**
+   * The task's local ID: the name of its file, without .yaml.
+   */
+  readonly id: TaskID;
+  /**
+   * The statement of the task, what the learner reads: paragraphs and pictures in order, in the
+   * module's explanation language. Whether it stands above the canvas or on it is the canvas kind's
+   * to decide.
+   */
+  readonly statement: readonly StatementPart[];
+  /**
+   * The canvas of the task, one for all its items: its kind and the kind's settings.
+   */
+  readonly canvas: Canvas;
+  /**
+   * The items of the task, each named by its place, from 1. On a handwriting sheet an item has
+   * answer slots; on a workbook it is a line of text and boxes.
+   */
+  readonly items: readonly Item[];
+  /**
+   * What the statement gives, each a short text in the module's explanation language: the chips
+   * that the learner ticks at a solving step that gives them, and what a hint asked for gives
+   * before the first answer.
+   */
+  readonly givens?: readonly Text[];
+  /**
+   * What the task asks to find, in the module's explanation language: the chip that the learner
+   * ticks beside the givens.
+   */
+  readonly unknown?: Text;
+  /**
+   * The author's question that breaks the task down, in the module's explanation language: what a
+   * hint asked for gives before the first wrong answer, with the techniques. Closed, since it hints
+   * at how to solve the task more than a technique does; the leak check searches it for the task's
+   * keys.
+   */
+  readonly leading_question?: Text;
+  /**
+   * The skills that the task trains and needs, for each item that names none of its own.
+   */
+  readonly skills: Skills;
+  /**
+   * The band of the module's difficulty scale that the task is in, by its ID in the manifest.
+   */
+  readonly band: BandID;
+  /**
+   * How hard the task is within its band, from 1 to 5.
+   */
+  readonly difficulty: number;
+  /**
+   * The age categories that the task suits, when they are fewer than the module's: the platform
+   * gives the task only to learners in one of them. Without it, the task suits the module's
+   * audience.
+   */
+  readonly age_categories?: readonly AgeCategory[];
+  /**
+   * The techniques of the module's technique catalog that help in the task, by local ID. The server
+   * gives them at a solving step that gives them or on request: a technique's title tells how to
+   * solve the task.
+   */
+  readonly techniques?: readonly TechniqueID[];
+  /**
+   * The traps of the module's trap catalog that AI may suggest from the kind of mistake in the
+   * learner's work, by local ID. A trap that a wrong value shows is named in the check instead,
+   * among its trap values.
+   */
+  readonly traps?: readonly TrapID[];
+  /**
+   * The class of problems that the task is of, from the module's class catalog, by local ID.
+   * Closed: the class tells which tools solve the task, as a technique's title does.
+   */
+  readonly class?: ClassID;
+  /**
+   * How the task is solved, in parts as the statement is: paragraphs and pictures. The learner sees
+   * it once the task is solved, and AI reads it to find the first mistake in the learner's work. A
+   * task with an item with a verdict has one.
+   */
+  readonly solution?: readonly StatementPart[];
+  /**
+   * Phrases that give the answer away beyond the keys themselves, which the leak check searches for
+   * in every text that the learner sees before the task is solved: an answer in words, a key that
+   * its item shows already, the answer to a predicate.
+   */
+  readonly leak_phrases?: readonly Text[];
+  /**
+   * What makes the task a template: its parameters, the numbers derived from them, the constraint
+   * on their combinations and its solver. Each attempt gets one instance of the template, picked by
+   * the seed of the attempt, and the learner's app never gets the template itself.
+   */
+  readonly template?: Template;
+}
+
+/**
+ * Item is the type of task.schema.json#/$defs/item.
+ *
+ * An item of the task: on a handwriting sheet, its answer slots and what it asks; on a workbook, a
+ * line of text and boxes.
+ */
+export interface Item {
+  /**
+   * What the item asks, on a handwriting sheet, beside its answer slots: a) or a question.
+   */
+  readonly text?: Text;
+  /**
+   * The answer slots of an item on a handwriting sheet, each named by its place in the item, from
+   * 1.
+   */
+  readonly answer_slots?: readonly AnswerSlot[];
+  /**
+   * An item of a workbook: pieces of text and boxes in order, as 7 × [ ] = 56, and at least one
+   * box. Its boxes are its answer slots, each named by its place among them, from 1.
+   */
+  readonly line?: readonly LinePart[];
+  /**
+   * The skills that this item trains and needs, in place of the task's.
+   */
+  readonly skills?: Skills;
+  /**
+   * A similar case, simpler than the item, that the learner reads at the third rung of the hint
+   * ladder when the tutor's words do not come.
+   */
+  readonly simpler_case?: Text;
+}
+
+/**
+ * AnswerSlot is the type of task.schema.json#/$defs/answer_slot.
+ *
+ * An answer slot of an item on a handwriting sheet: its binding, the zone or the options that the
+ * binding needs, and its check.
+ */
+export interface AnswerSlot {
+  /**
+   * Where and how the learner gives the answer on a handwriting sheet: anywhere on it, where AI
+   * finds the final answer; the whole sheet, a work as a whole, such as an essay; in a zone of it;
+   * or by choosing one of the options.
+   */
+  readonly binding: AnswerSlotBinding;
+  /**
+   * The check of the answer slot: what is right in it, and how the platform tells. Closed, the kind
+   * too: the learner's app does not get it.
+   */
+  readonly check: Check;
+  /**
+   * The zone of the sheet where the learner writes the answer.
+   */
+  readonly zone?: SheetRectangle;
+  /**
+   * The options the learner chooses from, in the order they are shown.
+   */
+  readonly options?: readonly Text[];
+}
+
+/**
+ * AnswerSlotBinding is the type of task.schema.json#/$defs/answer_slot/properties/binding.
+ *
+ * Where and how the learner gives the answer on a handwriting sheet: anywhere on it, where AI finds
+ * the final answer; the whole sheet, a work as a whole, such as an essay; in a zone of it; or by
+ * choosing one of the options.
+ */
+export type AnswerSlotBinding = "anywhere" | "sheet" | "zone" | "choice";
+
+/**
+ * Check is the type of task.schema.json#/$defs/check.
+ *
+ * The check of an answer slot: its kind and the kind's parameters. The format's rules of checks say
+ * how each kind reads the value and gives its verdict.
+ */
+export interface Check {
+  /**
+   * The check kind: a number, a fraction, a choice, a time of day in hours and minutes, a predicate
+   * on a whole number, or a rubric, which gives feedback and no verdict.
+   */
+  readonly kind: CheckKind;
+  /**
+   * The right answer, as a string: a number for number, a simple fraction for fraction, one of the
+   * options for choice, a time H:MM for time.
+   */
+  readonly key?: string;
+  /**
+   * Of a number: the words that may follow it in the answer, as rungs in 7 rungs.
+   */
+  readonly units?: readonly Text[];
+  /**
+   * Of a fraction: any fraction of the key's value is right, or only one in lowest terms; any
+   * unless given.
+   *
+   * @defaultValue "any"
+   */
+  readonly form?: CheckForm;
+  /**
+   * Of a choice written by hand: the options the learner writes one of, such as the signs <, > and
+   * =.
+   */
+  readonly options?: readonly Text[];
+  /**
+   * Of a choice written by hand: what is in notation. options, unless given: the options alone.
+   * word: the options, and any other value that is one word of letters, which gets not_yet; the key
+   * is one such word, and the other options may be phrases.
+   *
+   * @defaultValue "options"
+   */
+  readonly notation?: CheckNotation;
+  /**
+   * Of a number, a fraction, a choice or a time: the wrong values that the author knows, each with
+   * the trap it shows, compared with the value read as the key is.
+   */
+  readonly trap_values?: readonly TrapValue[];
+  /**
+   * Of a predicate: a Starlark expression on value, the whole number read, that is True for every
+   * right answer.
+   */
+  readonly predicate?: string;
+  /**
+   * Of a rubric: what the work is given feedback by.
+   */
+  readonly criteria?: readonly Criterion[];
+}
+
+/**
+ * CheckKind is the type of task.schema.json#/$defs/check/properties/kind.
+ *
+ * The check kind: a number, a fraction, a choice, a time of day in hours and minutes, a predicate
+ * on a whole number, or a rubric, which gives feedback and no verdict.
+ */
+export type CheckKind = "number" | "fraction" | "choice" | "time" | "predicate" | "rubric";
+
+/**
+ * CheckForm is the type of task.schema.json#/$defs/check/properties/form.
+ *
+ * Of a fraction: any fraction of the key's value is right, or only one in lowest terms; any unless
+ * given.
+ */
+export type CheckForm = "any" | "reduced";
+
+/**
+ * CheckNotation is the type of task.schema.json#/$defs/check/properties/notation.
+ *
+ * Of a choice written by hand: what is in notation. options, unless given: the options alone. word:
+ * the options, and any other value that is one word of letters, which gets not_yet; the key is one
+ * such word, and the other options may be phrases.
+ */
+export type CheckNotation = "options" | "word";
+
+/**
+ * TrapValue is the type of task.schema.json#/$defs/trap_value.
+ *
+ * A wrong value that the author knows, with the trap it shows.
+ */
+export interface TrapValue {
+  /**
+   * The wrong value, as the key is written: for a choice, one of its options other than the key;
+   * for a time, in the notation of a time read, so that 5:60 can show a trap.
+   */
+  readonly value: string;
+  /**
+   * The trap that this wrong value shows, by its local ID in the module's trap catalog.
+   */
+  readonly trap: TrapID;
+  /**
+   * What the learner reads after this wrong value: it names the mistake rather than retelling the
+   * solution. Without it, the trap's advice stands in.
+   */
+  readonly text?: Text;
+}
+
+/**
+ * Criterion is the type of task.schema.json#/$defs/criterion.
+ *
+ * A criterion of a rubric: one thing the work is given feedback by.
+ */
+export interface Criterion {
+  /**
+   * The criterion, in the module's explanation language.
+   */
+  readonly text: Text;
+}
+
+/**
+ * WrittenCheck is the type of task.schema.json#/$defs/written_check.
+ *
+ * The check of an answer written by hand, in a box, in a zone or anywhere on the sheet: a choice
+ * among them holds its own options.
+ */
+export type WrittenCheck = Check;
+
+/**
+ * SheetCheck is the type of task.schema.json#/$defs/sheet_check.
+ *
+ * The check of the whole sheet: a rubric.
+ */
+export type SheetCheck = Check;
+
+/**
+ * ChosenCheck is the type of task.schema.json#/$defs/chosen_check.
+ *
+ * The check of a choice by tapping: its options are the answer slot's, and the check holds none,
+ * nor a notation.
+ */
+export type ChosenCheck = Check;
+
+/**
+ * LinePart is the type of task.schema.json#/$defs/line_part.
+ *
+ * A piece of a line: a piece of text, or a box with its check.
+ */
+export interface LinePart {
+  /**
+   * A piece of the line's text.
+   */
+  readonly text?: Text;
+  /**
+   * A box of the line, an answer slot where the learner writes the answer.
+   */
+  readonly binding?: LinePartBinding;
+  /**
+   * The check of the box: what is right in it, and how the platform tells, the answer being written
+   * by hand. Closed, the kind too: the learner's app does not get it.
+   */
+  readonly check?: WrittenCheck;
+}
+
+/**
+ * LinePartBinding is the type of task.schema.json#/$defs/line_part/properties/binding.
+ *
+ * A box of the line, an answer slot where the learner writes the answer.
+ */
+export type LinePartBinding = "box";
+
+/**
+ * Skills is the type of task.schema.json#/$defs/skills.
+ *
+ * The primary and supporting skills of a task or an item.
+ */
+export interface Skills {
+  /**
+   * The skills of the module, by local ID, that are trained: a wrong answer is evidence against
+   * them.
+   */
+  readonly primary: readonly SkillID[];
+  /**
+   * The skills that the answer needs and that a wrong answer does not count against: skills of the
+   * module by local ID, or anchor skills of the shared taxonomy by their IDs.
+   */
+  readonly supporting?: readonly string[];
+}
+
+/**
+ * Template is the type of task.schema.json#/$defs/template.
+ *
+ * A template of tasks: parameters with their domains, the numbers derived from them, the constraint
+ * that picks the combinations that are its instances, and the solver that finds what no expression
+ * gives.
+ */
+export interface Template {
+  /**
+   * The parameters of the template, each by its name with its domain. Their combinations are
+   * counted through in the order of their names, the first changing slowest.
+   */
+  readonly parameters: Readonly<Record<TemplateName, Domain>>;
+  /**
+   * The derived numbers of the template, each by its name with the expression that computes it from
+   * the parameters, such as legs: "2 * chickens + 4 * rabbits".
+   */
+  readonly derived?: Readonly<Record<TemplateName, TemplateExpression>>;
+  /**
+   * A bool expression of the parameters and the derived numbers that holds for the combinations
+   * that give an instance. Without it, every combination gives one.
+   */
+  readonly constraint?: TemplateExpression;
+  /**
+   * The solver of the template: a program of Starlark that finds, by search, numbers of each
+   * instance that no expression gives, such as its key. Its results are named as the parameters and
+   * the derived numbers are, and stand in placeholders too.
+   */
+  readonly solver?: Solver;
+}
+
+/**
+ * TemplateName is the type of task.schema.json#/$defs/template_name.
+ *
+ * The name of a parameter or a derived number: lowercase letters, digits and _, beginning with a
+ * letter, at most 14 characters long so that {name} fits a key, and no keyword or reserved word of
+ * Starlark.
+ */
+export type TemplateName = string;
+
+/**
+ * Domain is the type of task.schema.json#/$defs/domain.
+ *
+ * The integers that a parameter takes, from from to to, both included.
+ */
+export interface Domain {
+  /**
+   * The least integer that the parameter takes.
+   */
+  readonly from: number;
+  /**
+   * The greatest integer that the parameter takes. A domain whose to is below its from is empty,
+   * and its template has no instance.
+   */
+  readonly to: number;
+}
+
+/**
+ * TemplateExpression is the type of task.schema.json#/$defs/template_expression.
+ *
+ * An expression of the narrow subset of Starlark of the format's templates: integers and names, + -
+ * * // %, comparisons, and, or and not.
+ */
+export type TemplateExpression = string;
+
+/**
+ * Solver is the type of task.schema.json#/$defs/solver.
+ *
+ * A program of Starlark that finds numbers of each instance of a template by search, as the solvers
+ * of mathtrail-standalone do, and the names of the numbers that it finds.
+ */
+export interface Solver {
+  /**
+   * The program of Starlark, at most 8192 characters long, that defines solve(numbers): given the
+   * numbers that the open fields of an instance show, it returns a dict of the results, each a name
+   * with its int.
+   */
+  readonly program: string;
+  /**
+   * The names of the results that solve returns for every instance, exactly these. A result stands
+   * only in a key or a trap value of a number or a fraction, in the solution and in a leak phrase.
+   */
+  readonly results: readonly TemplateName[];
+}
 
 // The types of course.schema.json.
 

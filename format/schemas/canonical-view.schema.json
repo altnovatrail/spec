@@ -33,6 +33,11 @@
       "unevaluatedProperties": false,
       "description": "The technique catalog, techniques.yaml, when the module has one."
     },
+    "classes": {
+      "$ref": "classes.schema.json",
+      "unevaluatedProperties": false,
+      "description": "The class catalog, classes.yaml, when the module has one."
+    },
     "solving_steps": {
       "$ref": "solving-steps.schema.json",
       "unevaluatedProperties": false,
@@ -42,6 +47,11 @@
       "$ref": "reading-list.schema.json",
       "unevaluatedProperties": false,
       "description": "The reading list, reading-list.yaml, when the module has one."
+    },
+    "memo": {
+      "$ref": "memo.schema.json",
+      "unevaluatedProperties": false,
+      "description": "The memo, memo.yaml, when the module has one."
     },
     "tasks": {
       "type": "object",

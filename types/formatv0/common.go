@@ -120,6 +120,40 @@ type TrapID LocalID
 // The local ID of a technique.
 type TechniqueID LocalID
 
+// Picture is the type of common.schema.json#/$defs/picture.
+//
+// A picture alone, beside a text: its path from media/, what it shows and its size, as a picture of
+// a statement has them.
+type Picture struct {
+	// The picture, by its path from media/.
+	Picture PicturePath `json:"picture"`
+	// What the picture shows, in words: a screen reader reads it, and it stands in the picture's
+	// place until the picture comes. Empty for a picture that only decorates.
+	Alt string `json:"alt"`
+	// The width the picture is shown at, in CSS px; narrower when the text it stands in is.
+	Width int64 `json:"width"`
+	// The height the picture is shown at, in CSS px, in proportion to its width.
+	Height int64 `json:"height"`
+}
+
+// PicturePath is the type of common.schema.json#/$defs/picture_path.
+//
+// The path of a picture from the module's media/ folder: a media path whose extension is .png, .jpg
+// or .webp.
+type PicturePath MediaPath
+
+// MediaPath is the type of common.schema.json#/$defs/media_path.
+//
+// The path of a media file from the module's media/ folder: names in kebab-case that begin with a
+// letter, joined by /, and the extension of the file's format — .png, .jpg, .webp or .mp3. No name
+// is one that Windows reserves for a device. pictures/ladder.png.
+type MediaPath string
+
+// ClassID is the type of common.schema.json#/$defs/class_id.
+//
+// The local ID of a class of problems.
+type ClassID LocalID
+
 // StatementPart is the type of common.schema.json#/$defs/statement_part.
 //
 // A part of a text that the learner reads — a statement, a solution, the statement of a worked
@@ -206,16 +240,3 @@ type SheetRectangle struct {
 //
 // The local ID of a lesson.
 type LessonID LocalID
-
-// PicturePath is the type of common.schema.json#/$defs/picture_path.
-//
-// The path of a picture from the module's media/ folder: a media path whose extension is .png, .jpg
-// or .webp.
-type PicturePath MediaPath
-
-// MediaPath is the type of common.schema.json#/$defs/media_path.
-//
-// The path of a media file from the module's media/ folder: names in kebab-case that begin with a
-// letter, joined by /, and the extension of the file's format — .png, .jpg, .webp or .mp3. No name
-// is one that Windows reserves for a device. pictures/ladder.png.
-type MediaPath string

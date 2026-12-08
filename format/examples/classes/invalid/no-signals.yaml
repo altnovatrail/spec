@@ -1,0 +1,5 @@
+# error: required at #/classes/find-by-signs
+# A class has its signals in a statement: by them a learner tells it.
+classes:
+  find-by-signs:
+    title: Find it by its signs

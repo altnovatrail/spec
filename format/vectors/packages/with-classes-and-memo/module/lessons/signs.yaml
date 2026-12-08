@@ -1,0 +1,32 @@
+id: signs
+title: Find it by its signs
+skills: [attributes]
+class: find-by-signs
+technique: mark-off
+for_adult:
+  idea: To find the right card, check every sign on every card, one sign at a time. Check a “no” sign as carefully as a “yes” sign.
+  drawing:
+    text: Cards down the side, signs on top, a tick or a cross in each square. The row with every tick is the one.
+    picture:
+      picture: pictures/mark-off-table.png
+      alt: A table drawn by hand, its rows the cards and its columns the signs.
+      width: 240
+      height: 120
+  ask:
+    - Which words are the signs? Underline them.
+    - Cross out every card without the first sign. Which did you cross out?
+    - Now the second sign. Who is left?
+  mistakes:
+    - mistake: One sign checked.
+      say: Horns, yes. And the hat?
+    - mistake: A card skipped.
+      say: Point at each one.
+  avoid:
+    - point at the right card
+    - hold the pen for the child
+  game: "Guess who I'm thinking of: the child asks only yes-or-no questions about signs and puts away the toys that do not fit."
+  praise: You checked every sign in turn, just like a detective.
+segments:
+  - explanation:
+      - text: A question may name several signs at once. Check every sign on every card, one at a time.
+  - task: horns-no-hat

@@ -1,0 +1,5 @@
+techniques:
+  count-on:
+    title: Count on
+    description: Start from the bigger number and count on by the smaller.
+    example: Start from the apples Ann has, and count on by those Ben gives.

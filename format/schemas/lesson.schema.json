@@ -24,6 +24,16 @@
       "uniqueItems": true,
       "description": "The skills of the module, by local ID, that the lesson teaches. Every task of the lesson trains one of them as a primary skill."
     },
+    "class": {
+      "$ref": "common.schema.json#/$defs/class_id",
+      "description": "The class of problems that the lesson teaches to recognize, from the module's class catalog, by local ID. Open: its signals are how the adult's card says to spot such a task, and what the stage that recognizes the class shows.",
+      "x-open": true
+    },
+    "technique": {
+      "$ref": "common.schema.json#/$defs/technique_id",
+      "description": "The technique that the lesson gives, from the module's technique catalog, by local ID: the learner keeps it in the box of techniques once the lesson is passed. Open.",
+      "x-open": true
+    },
     "age_categories": {
       "type": "array",
       "items": {
@@ -42,6 +52,12 @@
       "minItems": 1,
       "uniqueItems": true,
       "description": "The segments of the lesson, in the author's order: explanations, worked examples, tasks and interactive segments. No two are the same.",
+      "x-open": true
+    },
+    "for_adult": {
+      "$ref": "#/$defs/for_adult",
+      "unevaluatedProperties": false,
+      "description": "The adult's card: how the adult beside the learner helps with the lesson, in fixed parts. Open.",
       "x-open": true
     }
   },
@@ -1079,6 +1095,115 @@
         "text"
       ],
       "description": "An option of a fork."
+    },
+    "for_adult": {
+      "type": "object",
+      "properties": {
+        "idea": {
+          "$ref": "common.schema.json#/$defs/text",
+          "description": "Today's idea: what the lesson teaches, in a few sentences for the adult.",
+          "x-open": true
+        },
+        "drawing": {
+          "$ref": "#/$defs/adult_drawing",
+          "unevaluatedProperties": false,
+          "description": "How to draw the idea on paper, as the learner draws it in the lesson.",
+          "x-open": true
+        },
+        "ask": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/text"
+          },
+          "minItems": 1,
+          "description": "Ask, don't tell: the questions that lead the learner through the idea, in order.",
+          "x-open": true
+        },
+        "mistakes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/adult_mistake",
+            "unevaluatedProperties": false
+          },
+          "minItems": 1,
+          "description": "Frequent mistakes, each with what to say to it.",
+          "x-open": true
+        },
+        "avoid": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/text"
+          },
+          "minItems": 1,
+          "description": "What not to do: what the adult should not say or do, as pointing at the answer.",
+          "x-open": true
+        },
+        "game": {
+          "$ref": "common.schema.json#/$defs/text",
+          "description": "A game of a few minutes with no screen that practises the idea.",
+          "x-open": true
+        },
+        "praise": {
+          "$ref": "common.schema.json#/$defs/text",
+          "description": "How to praise: words that praise the way of solving, not the learner.",
+          "x-open": true
+        }
+      },
+      "required": [
+        "idea",
+        "drawing",
+        "ask",
+        "mistakes",
+        "avoid",
+        "game",
+        "praise"
+      ],
+      "description": "The adult's card of a lesson, in the module's explanation language, its parts fixed so that an app lays them out alike for every lesson. How to spot such a task is no part of it: it is the signals of the lesson's class."
+    },
+    "adult_drawing": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "$ref": "common.schema.json#/$defs/text",
+          "description": "How to draw it, in words.",
+          "x-open": true
+        },
+        "picture": {
+          "$ref": "common.schema.json#/$defs/picture",
+          "unevaluatedProperties": false,
+          "description": "The drawing, when the card shows one.",
+          "x-open": true
+        }
+      },
+      "required": [
+        "text"
+      ],
+      "description": "How to draw a lesson's idea on paper: words, and a picture of it when given."
+    },
+    "adult_mistake": {
+      "type": "object",
+      "properties": {
+        "mistake": {
+          "$ref": "common.schema.json#/$defs/text",
+          "description": "The mistake, as the adult sees it.",
+          "x-open": true
+        },
+        "say": {
+          "$ref": "common.schema.json#/$defs/text",
+          "description": "What to say to it: a question, not the answer.",
+          "x-open": true
+        }
+      },
+      "required": [
+        "mistake",
+        "say"
+      ],
+      "description": "A frequent mistake of a lesson's idea and what the adult says to it."
     }
+  },
+  "dependentRequired": {
+    "for_adult": [
+      "class"
+    ]
   }
 }

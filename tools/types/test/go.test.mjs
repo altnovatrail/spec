@@ -101,7 +101,7 @@ test("spec's own format gives its types, which are the files in the repository",
   for (const file of files.keys()) assert.ok(fs.existsSync(path.join(spec, file)), `${file} is not in the repository: run just types`);
   const { parts, version } = readFormat(spec);
   assert.equal(version, fs.readFileSync(path.join(spec, "format/VERSION"), "utf8").trim());
-  assert.deepEqual([...parts].sort(), ["lesson", "manifest", "reading-list", "skill-graph", "solving-steps", "task", "techniques", "traps"]);
+  assert.deepEqual([...parts].sort(), ["classes", "lesson", "manifest", "memo", "reading-list", "skill-graph", "solving-steps", "task", "techniques", "traps"]);
 });
 
 test("the generator writes its files into a new folder, and refuses to write over one", () => {

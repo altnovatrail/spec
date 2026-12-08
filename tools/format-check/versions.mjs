@@ -88,7 +88,7 @@ const keysOf = (value) => (isObject(value) ? Object.keys(value) : []);
 // from its inventory, the format version, the module's ID and version and the digest
 // form of its server part; from its canonical view, the manifest's languages, the IDs of its bands in
 // order, the keys of the skills of its skill graph and its retired skills with what replaced each,
-// and the keys of its tasks, its lessons, its traps and its techniques. { places }, or { problem }
+// and the keys of its tasks, its lessons, its traps, its techniques and its classes. { places }, or { problem }
 // when a package does not hold them where the format keeps them.
 export function placesOf(inventory, view) {
   const at = (what) => ({ problem: `holds no ${what} where the format keeps it in every version` });
@@ -106,7 +106,7 @@ export function placesOf(inventory, view) {
   if (!isObject(graph) || !isObject(graph.skills ?? {}) || !isObject(retired) || !Object.values(retired).every((entry) => isObject(entry) && isStrings(entry.replaced_by))) {
     return at("skill_graph, with its skills and its retired_skills, each with its replaced_by");
   }
-  for (const [member, inner] of [["tasks"], ["lessons"], ["traps", "traps"], ["techniques", "techniques"]]) {
+  for (const [member, inner] of [["tasks"], ["lessons"], ["traps", "traps"], ["techniques", "techniques"], ["classes", "classes"]]) {
     const value = inner ? view[member]?.[inner] : view[member];
     if (value !== undefined && !isObject(value)) return at(inner ? `${member}.${inner}` : member);
   }
@@ -123,6 +123,7 @@ export function placesOf(inventory, view) {
       lessons: keysOf(view.lessons),
       traps: keysOf(view.traps?.traps),
       techniques: keysOf(view.techniques?.techniques),
+      classes: keysOf(view.classes?.classes),
     },
   };
 }
@@ -273,6 +274,12 @@ function compareCatalogs(before, after, change) {
     if (!sameSet(setOf(before.traps.traps[id].skills), setOf(after.traps.traps[id].skills))) change(`#/traps/traps/${id}/skills`, "minor", `the skills of the trap ${id} change`);
   }
   compareKeys("#/techniques/techniques", before.techniques?.techniques, after.techniques?.techniques, "technique", change);
+  // A class's tools and traps lead the tutor otherwise; its title and signals are words.
+  for (const id of compareKeys("#/classes/classes", before.classes?.classes, after.classes?.classes, "class", change)) {
+    for (const field of ["techniques", "traps"]) {
+      if (!sameSet(setOf(before.classes.classes[id][field]), setOf(after.classes.classes[id][field]))) change(`#/classes/classes/${id}/${field}`, "minor", `the ${field} of the class ${id} change`);
+    }
+  }
 }
 
 function compareSolvingSteps(before, after, change) {
@@ -305,7 +312,7 @@ function compareItems(at, before, after, change, withChecks = true) {
 }
 
 // What a task gives the learner model and the engine beside its checks: its skills and those of its
-// items, its band, its difficulty, its techniques and its traps.
+// items, its band, its difficulty, its class, its techniques and its traps.
 function compareGuidance(at, before, after, change) {
   // The skills of each role as a set: their order in a list carries no meaning.
   const roles = (skills) => (skills ? { primary: [...setOf(skills.primary)].sort(byCodeUnits), supporting: [...setOf(skills.supporting)].sort(byCodeUnits) } : null);
@@ -313,7 +320,7 @@ function compareGuidance(at, before, after, change) {
   const shared = Math.min(before.items.length, after.items.length);
   const items = (task) => task.items.slice(0, shared).map((item) => roles(item.skills));
   if (differ(roles(before.skills), roles(after.skills)) || differ(items(before), items(after))) change(`${at}/skills`, "minor", "the skills change");
-  for (const field of ["band", "difficulty"]) if (before[field] !== after[field]) change(`${at}/${field}`, "minor", `the ${field} changes`);
+  for (const field of ["band", "difficulty", "class"]) if (before[field] !== after[field]) change(`${at}/${field}`, "minor", `the ${field} changes`);
   for (const field of ["techniques", "traps"]) if (!sameSet(setOf(before[field]), setOf(after[field]))) change(`${at}/${field}`, "minor", `the ${field} change`);
 }
 
@@ -385,6 +392,7 @@ function compareLessons(before, after, change) {
       }
     });
     if (!sameSet(setOf(was.skills), setOf(is.skills))) change(`${here}/skills`, "minor", "the skills change");
+    for (const field of ["class", "technique"]) if (was[field] !== is[field]) change(`${here}/${field}`, "minor", `the ${field} changes`);
     compareSuited(`${here}/age_categories`, suited(was, before.manifest), suited(is, after.manifest), change);
   }
 }
@@ -467,7 +475,7 @@ function placeBreaches(versions, next) {
   for (const id of Object.keys(retired)) {
     if (!Object.hasOwn(newest.retired, id) && !everSkills.has(id)) breach(RETIRED_KNOWN, `the new entry ${id} of retired_skills names no skill of a published version`);
   }
-  for (const kind of ["skills", "tasks", "lessons", "traps", "techniques"]) {
+  for (const kind of ["skills", "tasks", "lessons", "traps", "techniques", "classes"]) {
     const kept = new Set(newest[kind]);
     const gone = new Set(versions.flatMap(({ places }) => places[kind]).filter((id) => !kept.has(id)));
     for (const id of next[kind]) if (gone.has(id)) breach(IDS_KEPT, `${id} names one of the ${kind} again, which the newest published version, ${newest.version}, does not have: a published ID never names another entry`);

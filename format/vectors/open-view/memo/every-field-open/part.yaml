@@ -1,0 +1,10 @@
+# Every field of the memo is open: its open view is the memo whole.
+parts:
+  - text: Ask, rather than tell.
+  - numbered_list:
+      - Ask what the task says.
+      - Ask what the child will try first.
+  - picture: pictures/beside-the-child.png
+    alt: An adult sits beside a child, who holds the pen.
+    width: 320
+    height: 200

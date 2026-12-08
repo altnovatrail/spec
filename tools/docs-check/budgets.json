@@ -48,11 +48,12 @@
       "R162": 18,
       "R166": 15,
       "R182": 19,
-      "R184": 13
+      "R184": 13,
+      "R189": 14
     },
     "section": 24,
     "sections": {
-      "concepts 15": 91,
+      "concepts 15": 93,
       "architecture 3.1": 25,
       "architecture 3.5": 28,
       "measurements 1.9": 26,

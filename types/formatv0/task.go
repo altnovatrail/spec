@@ -57,6 +57,9 @@ type Task struct {
 	// learner's work, by local ID. A trap that a wrong value shows is named in the check instead,
 	// among its trap values.
 	Traps []TrapID `json:"traps,omitzero"`
+	// The class of problems that the task is of, from the module's class catalog, by local ID.
+	// Closed: the class tells which tools solve the task, as a technique's title does.
+	Class *ClassID `json:"class,omitzero"`
 	// How the task is solved, in parts as the statement is: paragraphs and pictures. The learner
 	// sees it once the task is solved, and AI reads it to find the first mistake in the learner's
 	// work. A task with an item with a verdict has one.

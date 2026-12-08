@@ -199,20 +199,44 @@ export const trapsNamed = (task) => [...(task.traps ?? []), ...trapValuesOf(task
 // simpler case of each item; of an instance of a template, the path of each picture of its
 // statement and its solution, whose names its numbers fill — not a task's that is no template,
 // whose names the author wrote, often with the numbers of its ID; and, of the module's other
-// parts when they are given, the title and description of each technique the task names, the advice
-// of each trap it names, the description and title of each solving step, the manifest's tagline and
-// description, which the page of the module shows, and, for a task with an item with a verdict, the
-// manifest's rung templates.
-export function textsShownBefore(task, { manifest, traps, techniques, solvingSteps } = {}, instance = false) {
+// parts when they are given, the title, description, example and picture's alt of each technique the task names,
+// the title, description and signals of its class, the advice of each trap it names, the description
+// and title of each solving step, the manifest's tagline and description, which the page of the
+// module shows, the texts of the memo, and, for a task with an item with a verdict, the manifest's
+// rung templates.
+export function textsShownBefore(task, { manifest, traps, techniques, solvingSteps, classes, memo } = {}, instance = false) {
   const texts = [...(task.givens ?? []), task.unknown, task.leading_question, ...(task.items ?? []).map((item) => item.simpler_case), ...trapValuesOf(task).map((trapValue) => trapValue.text)];
   if (instance) texts.push(...[...(task.statement ?? []), ...(task.solution ?? [])].map((part) => part.picture));
-  for (const id of task.techniques ?? []) texts.push(techniques?.techniques?.[id]?.title, techniques?.techniques?.[id]?.description);
+  for (const id of task.techniques ?? []) texts.push(...techniqueTexts(techniques, id));
+  texts.push(...classTexts(classes, task.class));
   for (const id of trapsNamed(task)) texts.push(traps?.traps?.[id]?.trap_advice);
   for (const step of solvingSteps?.steps ?? []) texts.push(step.title, step.description);
-  texts.push(manifest?.tagline, ...(manifest?.description ?? []));
+  texts.push(manifest?.tagline, ...(manifest?.description ?? []), ...explanationTexts(memo?.parts));
   if (hasVerdict(task)) texts.push(...(manifest?.rung_templates ?? []));
   return texts.filter(isText);
 }
+
+// The texts of a technique of the catalog that the learner's app shows on its card: its title,
+// description and example, and the alt of its picture.
+const techniqueTexts = (techniques, id) => {
+  const technique = id === undefined ? undefined : techniques?.techniques?.[id];
+  return [technique?.title, technique?.description, technique?.example, technique?.picture?.alt].filter(isText);
+};
+
+// The texts of a class of the catalog that the learner's app may show: its title, description and
+// signals.
+const classTexts = (classes, id) => {
+  const found = id === undefined ? undefined : classes?.classes?.[id];
+  return [found?.title, found?.description, ...(found?.signals ?? [])].filter(isText);
+};
+
+// The texts of parts as an explanation has them: the paragraphs, the alt of the pictures and the
+// texts of the numbered lists.
+const explanationTexts = (parts) => [...partTexts(parts), ...(parts ?? []).flatMap((part) => part.numbered_list ?? [])].filter(isText);
+
+// The texts of a lesson's adult's card: every text of each part and the alt of its drawing.
+const adultTexts = (card) =>
+  card ? [card.idea, card.drawing?.text, card.drawing?.picture?.alt, ...(card.ask ?? []), ...(card.mistakes ?? []).flatMap((entry) => [entry.mistake, entry.say]), ...(card.avoid ?? []), card.game, card.praise].filter(isText) : [];
 
 // Whether a task breaks task.no-leaks: a text that it shows before it is solved holds a key or a leak
 // phrase of it. instance is true of an instance of a template.
@@ -224,15 +248,17 @@ export function leaksBefore(task, parts, instance = false) {
 // The texts of a lesson, which lesson.no-leaks searches: its title; the paragraphs, the
 // alt of the pictures and the texts of the numbered lists of each explanation, whose numbers the app
 // draws; the paragraphs and the alt of the pictures of each worked example's statement and
-// demo; and the texts of each step of an interactive segment and the strings of its scenes. The open view of a lesson reaches the
-// learner's app whole, so a text after a task is seen before the task is solved too.
-export const lessonTexts = (lesson) => [...textsBesideSteps(lesson), ...walkthroughSteps(lesson).flatMap(({ texts }) => texts)];
+// demo; the texts of each step of an interactive segment and the strings of its scenes; the texts
+// of its adult's card; and, of the catalogs when they are given, the title, description and signals
+// of its class and the title, description, example and picture's alt of its technique. The open view of a lesson
+// reaches the learner's app whole, so a text after a task is seen before the task is solved too.
+export const lessonTexts = (lesson, catalogs = {}) => [...textsBesideSteps(lesson, catalogs), ...walkthroughSteps(lesson).flatMap(({ texts }) => texts)];
 
-function textsBesideSteps(lesson) {
+function textsBesideSteps(lesson, { techniques, classes } = {}) {
   const segments = lesson.segments ?? [];
   const parts = segments.flatMap((segment) => [...(segment.explanation ?? []), ...(segment.worked_example?.statement ?? []), ...(segment.worked_example?.demo ?? [])]);
   const lists = segments.flatMap((segment) => (segment.explanation ?? []).flatMap((part) => part.numbered_list ?? []));
-  return [lesson.title, ...partTexts(parts), ...lists].filter(isText);
+  return [lesson.title, ...partTexts(parts), ...lists, ...adultTexts(lesson.for_adult), ...classTexts(classes, lesson.class), ...techniqueTexts(techniques, lesson.technique)].filter(isText);
 }
 
 // The texts of a step of a walkthrough: its statement, its pieces joined as the learner reads
@@ -266,10 +292,11 @@ const stringsOf = (value) => (typeof value === "string" ? [value] : Array.isArra
 // Whether a lesson breaks lesson.no-leaks: one of its texts holds a key or a leak phrase of a task
 // that it names, but a number of a step's own key in that step's texts. tasks maps the local ID of
 // each task of the module to the tasks that it is: the task itself, or the instances of a template;
-// a task that the module does not hold is lesson.known-tasks', not this rule's. Each text is
+// a task that the module does not hold is lesson.known-tasks', not this rule's. catalogs holds the
+// module's techniques and classes, whose texts of the lesson's own are searched too. Each text is
 // normalized once.
-export function lessonLeaks(lesson, tasks) {
-  const texts = textsBesideSteps(lesson).map(searched);
+export function lessonLeaks(lesson, tasks, catalogs = {}) {
+  const texts = textsBesideSteps(lesson, catalogs).map(searched);
   const steps = walkthroughSteps(lesson).map((step) => ({ texts: step.texts.map(searched), own: step.own }));
   // A number of a step's own key is no task's key in that step's texts.
   const ownKey = (needle, own) => needle.magnitude !== undefined && own.some((key) => equal(key, needle.magnitude));

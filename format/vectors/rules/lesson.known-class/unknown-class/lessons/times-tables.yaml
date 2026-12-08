@@ -1,0 +1,8 @@
+# A class that the class catalog does not have.
+id: times-tables
+title: Times tables
+skills: [times-tables]
+class: two-facts
+segments:
+  - explanation:
+      - text: Count up in steps to reach a product.
