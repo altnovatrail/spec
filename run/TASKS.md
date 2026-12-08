@@ -113,14 +113,6 @@ Open tasks outside the current epic, each as its body, in Russian (R154, R155).
 - **Не делать:** собственный выпуск — задача уходит с ближайшим минорным тегом `spec`; в выпуске E36 и E37 с ветки `e36` её нет.
 - **Разделы:** `.claude/rules/types.md`; `tools/types/main.mjs`, `tools/types/npm.mjs`, `tools/types/npm/README.md`; `format/vectors/random/`, `format/schemas/random-vector.schema.json`; В11 `widgets`.
 
-#### T504. `api`: ярус урока в `ListLessons`
-
-- **Цель:** ответ `ListLessons` несёт ярус каждого урока.
-- **Основа:** раздел «Home: lesson progress on a module's card» в [docs/plan/E34.md](../docs/plan/E34.md) — результат, решения автора и сделанные T502, T503, T505; задача выходит с общей доставкой ветки `e32` после E37.
-- **Сделать:** `internal/learning/lessons.go` — `tier` по правилу T503; тесты `lessons_test.go`.
-- **Как проверить:** `xrepo test api`.
-- **Не делать:** до поставки: `api` на `e32` закреплён на теге `spec` без поля `tier` и не соберётся с ним; `spec` не подключается к стенду через go.work (решение записано в `.epics/e32/notes.md`, «Home lessons»). Сначала выходит тег `spec`, закрепление `api` переходит на него, затем T504.
-
 #### T506. `app`: режим «Уроки» — клетки уроков по ярусам, кольцо, легенда уроков
 
 - **Цель:** когда уроки откроются, карточка показывает прогресс уроков, как `home-lessons`, `home-lessons-skills` и `home-lessons-dots` макета.

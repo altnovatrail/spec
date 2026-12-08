@@ -367,6 +367,17 @@ export declare type AttemptStart = Message<"novatrail.api.v1.AttemptStart"> & {
    * @generated from field: repeated string skill_ids = 6;
    */
   skillIds: string[];
+
+  /**
+   * The seed of the widget the task stands on, an unsigned 64-bit integer in decimal digits, by
+   * which the widget lays its scene: its own, not the seed of the attempt, which never goes to the
+   * device. `api` draws it from a cryptographically secure source when the attempt begins and
+   * keeps it with the attempt, so every read of the attempt gives the same. Empty for a task on no
+   * widget.
+   *
+   * @generated from field: string widget_seed = 7;
+   */
+  widgetSeed: string;
 };
 
 /**
@@ -708,10 +719,10 @@ export declare type ModuleLesson = Message<"novatrail.api.v1.ModuleLesson"> & {
   endedSegments: number[];
 
   /**
-   * The tier of the lesson in its module's skill graph, from 0: the least of the tiers of its
+   * The tier of the lesson in its module's skill graph, from 1: the least of the tiers of its
    * skills, as `skill_tiers` of `GetSkillGraph` numbers them, so that the cells of the lessons
    * stand by the tiers of the skill map; on the package of its open run when the current version
-   * does not list it.
+   * does not list it; 0 when no skill of the lesson has a tier.
    *
    * @generated from field: int32 tier = 7;
    */
@@ -796,8 +807,9 @@ export declare type LessonRun = Message<"novatrail.api.v1.LessonRun"> & {
   lessonRunId: string;
 
   /**
-   * The open view of the lesson, whole: its title and its segments, without its skills and age
-   * categories.
+   * The open view of the lesson, whole: its title, class, technique, adult's card and segments, an
+   * interactive segment with its scenes and walkthrough among them, without its skills and age
+   * categories, and without the key of a scene and of a step's own goal.
    *
    * @generated from field: novatrail.api.v1.OpenView lesson = 2;
    */

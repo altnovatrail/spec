@@ -3,10 +3,10 @@
 /* eslint-disable */
 
 // What a package of a module gives by its digest, in the contract between `app` and `api`: the
-// open views of its manifest, skill graph, technique catalog, example tasks and examples of each
-// skill, which go without a token, and whether the image of `api` still gives a package. The
-// files of a package's device part are no method of the contract: they go by HTTP GET, as
-// contracts/README.md has it, with the rules of the whole contract.
+// open views of its manifest, skill graph, technique catalog, class catalog, memo, example tasks
+// and examples of each skill, which go without a token, and whether the image of `api` still
+// gives a package. The files of a package's device part are no method of the contract: they go by
+// HTTP GET, as contracts/README.md has it, with the rules of the whole contract.
 
 import type { GenEnum, GenFile, GenMessage, GenService } from "@bufbuild/protobuf/codegenv2";
 import type { Message } from "@bufbuild/protobuf";
@@ -211,6 +211,86 @@ export declare type GetTechniquesResponse = Message<"novatrail.api.v1.GetTechniq
  * Use `create(GetTechniquesResponseSchema)` to create a new message.
  */
 export declare const GetTechniquesResponseSchema: GenMessage<GetTechniquesResponse>;
+
+/**
+ * A request for the open view of a class catalog.
+ *
+ * @generated from message novatrail.api.v1.GetClassesRequest
+ */
+export declare type GetClassesRequest = Message<"novatrail.api.v1.GetClassesRequest"> & {
+  /**
+   * The package digest.
+   *
+   * @generated from field: string package_digest = 1;
+   */
+  packageDigest: string;
+};
+
+/**
+ * Describes the message novatrail.api.v1.GetClassesRequest.
+ * Use `create(GetClassesRequestSchema)` to create a new message.
+ */
+export declare const GetClassesRequestSchema: GenMessage<GetClassesRequest>;
+
+/**
+ * The open view of a class catalog.
+ *
+ * @generated from message novatrail.api.v1.GetClassesResponse
+ */
+export declare type GetClassesResponse = Message<"novatrail.api.v1.GetClassesResponse"> & {
+  /**
+   * The open view of the package's class catalog: absent when the module has none.
+   *
+   * @generated from field: novatrail.api.v1.OpenView classes = 1;
+   */
+  classes?: OpenView | undefined;
+};
+
+/**
+ * Describes the message novatrail.api.v1.GetClassesResponse.
+ * Use `create(GetClassesResponseSchema)` to create a new message.
+ */
+export declare const GetClassesResponseSchema: GenMessage<GetClassesResponse>;
+
+/**
+ * A request for the open view of a memo.
+ *
+ * @generated from message novatrail.api.v1.GetMemoRequest
+ */
+export declare type GetMemoRequest = Message<"novatrail.api.v1.GetMemoRequest"> & {
+  /**
+   * The package digest.
+   *
+   * @generated from field: string package_digest = 1;
+   */
+  packageDigest: string;
+};
+
+/**
+ * Describes the message novatrail.api.v1.GetMemoRequest.
+ * Use `create(GetMemoRequestSchema)` to create a new message.
+ */
+export declare const GetMemoRequestSchema: GenMessage<GetMemoRequest>;
+
+/**
+ * The open view of a memo.
+ *
+ * @generated from message novatrail.api.v1.GetMemoResponse
+ */
+export declare type GetMemoResponse = Message<"novatrail.api.v1.GetMemoResponse"> & {
+  /**
+   * The open view of the package's memo: absent when the module has none.
+   *
+   * @generated from field: novatrail.api.v1.OpenView memo = 1;
+   */
+  memo?: OpenView | undefined;
+};
+
+/**
+ * Describes the message novatrail.api.v1.GetMemoResponse.
+ * Use `create(GetMemoResponseSchema)` to create a new message.
+ */
+export declare const GetMemoResponseSchema: GenMessage<GetMemoResponse>;
 
 /**
  * A request for the example tasks of a package.
@@ -561,6 +641,28 @@ export declare const PackageService: GenService<{
     methodKind: "unary";
     input: typeof GetTechniquesRequestSchema;
     output: typeof GetTechniquesResponseSchema;
+  },
+  /**
+   * The open view of the class catalog of a package: the title, description and signals of each
+   * class, by which a lesson shows the class it teaches.
+   *
+   * @generated from rpc novatrail.api.v1.PackageService.GetClasses
+   */
+  getClasses: {
+    methodKind: "unary";
+    input: typeof GetClassesRequestSchema;
+    output: typeof GetClassesResponseSchema;
+  },
+  /**
+   * The open view of the memo of a package, whole: how an adult helps a learner with any task of
+   * the module, which the adult's card of a lesson links to.
+   *
+   * @generated from rpc novatrail.api.v1.PackageService.GetMemo
+   */
+  getMemo: {
+    methodKind: "unary";
+    input: typeof GetMemoRequestSchema;
+    output: typeof GetMemoResponseSchema;
   },
   /**
    * The example tasks of a package, which its manifest names in `examples`, as the page of the

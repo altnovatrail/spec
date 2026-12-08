@@ -666,7 +666,13 @@ type AttemptStart struct {
 	// for an item that names none —, in the order of the items and of their lists, each once, as an
 	// example's: by them `app` goes on with the open attempt of a module only for the skill the
 	// learner chose. Empty for a task from paper.
-	SkillIds      []string `protobuf:"bytes,6,rep,name=skill_ids,json=skillIds,proto3" json:"skill_ids,omitempty"`
+	SkillIds []string `protobuf:"bytes,6,rep,name=skill_ids,json=skillIds,proto3" json:"skill_ids,omitempty"`
+	// The seed of the widget the task stands on, an unsigned 64-bit integer in decimal digits, by
+	// which the widget lays its scene: its own, not the seed of the attempt, which never goes to the
+	// device. `api` draws it from a cryptographically secure source when the attempt begins and
+	// keeps it with the attempt, so every read of the attempt gives the same. Empty for a task on no
+	// widget.
+	WidgetSeed    string `protobuf:"bytes,7,opt,name=widget_seed,json=widgetSeed,proto3" json:"widget_seed,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -741,6 +747,13 @@ func (x *AttemptStart) GetSkillIds() []string {
 		return x.SkillIds
 	}
 	return nil
+}
+
+func (x *AttemptStart) GetWidgetSeed() string {
+	if x != nil {
+		return x.WidgetSeed
+	}
+	return ""
 }
 
 // A request for the open attempt.
@@ -1280,10 +1293,10 @@ type ModuleLesson struct {
 	// The places of the task segments of its open run that have ended, in order: beside
 	// `LESSON_STATE_OPEN` alone.
 	EndedSegments []int32 `protobuf:"varint,6,rep,packed,name=ended_segments,json=endedSegments,proto3" json:"ended_segments,omitempty"`
-	// The tier of the lesson in its module's skill graph, from 0: the least of the tiers of its
+	// The tier of the lesson in its module's skill graph, from 1: the least of the tiers of its
 	// skills, as `skill_tiers` of `GetSkillGraph` numbers them, so that the cells of the lessons
 	// stand by the tiers of the skill map; on the package of its open run when the current version
-	// does not list it.
+	// does not list it; 0 when no skill of the lesson has a tier.
 	Tier          int32 `protobuf:"varint,7,opt,name=tier,proto3" json:"tier,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -1487,8 +1500,9 @@ type LessonRun struct {
 	// The ID of the run, which every answer about the lesson, an attempt of its segment, and "lesson
 	// done" name.
 	LessonRunId string `protobuf:"bytes,1,opt,name=lesson_run_id,json=lessonRunId,proto3" json:"lesson_run_id,omitempty"`
-	// The open view of the lesson, whole: its title and its segments, without its skills and age
-	// categories.
+	// The open view of the lesson, whole: its title, class, technique, adult's card and segments, an
+	// interactive segment with its scenes and walkthrough among them, without its skills and age
+	// categories, and without the key of a scene and of a step's own goal.
 	Lesson *OpenView `protobuf:"bytes,2,opt,name=lesson,proto3" json:"lesson,omitempty"`
 	// The digest of the package the run goes on.
 	PackageDigest string `protobuf:"bytes,3,opt,name=package_digest,json=packageDigest,proto3" json:"package_digest,omitempty"`
@@ -1837,7 +1851,7 @@ const file_novatrail_api_v1_learning_proto_rawDesc = "" +
 	"\aattempt\x18\x01 \x01(\v2\x1e.novatrail.api.v1.AttemptStartR\aattempt\"L\n" +
 	"\fSegmentPlace\x12\"\n" +
 	"\rlesson_run_id\x18\x01 \x01(\tR\vlessonRunId\x12\x18\n" +
-	"\asegment\x18\x02 \x01(\x05R\asegment\"\x82\x02\n" +
+	"\asegment\x18\x02 \x01(\x05R\asegment\"\xa3\x02\n" +
 	"\fAttemptStart\x12\x1d\n" +
 	"\n" +
 	"attempt_id\x18\x01 \x01(\tR\tattemptId\x12.\n" +
@@ -1845,7 +1859,9 @@ const file_novatrail_api_v1_learning_proto_rawDesc = "" +
 	"\x0epackage_digest\x18\x03 \x01(\tR\rpackageDigest\x128\n" +
 	"\asegment\x18\x04 \x01(\v2\x1e.novatrail.api.v1.SegmentPlaceR\asegment\x12%\n" +
 	"\x0eanswer_options\x18\x05 \x03(\tR\ranswerOptions\x12\x1b\n" +
-	"\tskill_ids\x18\x06 \x03(\tR\bskillIds\"U\n" +
+	"\tskill_ids\x18\x06 \x03(\tR\bskillIds\x12\x1f\n" +
+	"\vwidget_seed\x18\a \x01(\tR\n" +
+	"widgetSeed\"U\n" +
 	"\x15GetOpenAttemptRequest\x12\x1d\n" +
 	"\n" +
 	"profile_id\x18\x01 \x01(\tR\tprofileId\x12\x1d\n" +
