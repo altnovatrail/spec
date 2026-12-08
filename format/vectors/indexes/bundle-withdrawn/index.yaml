@@ -1,0 +1,71 @@
+# A release of widgets has withdrawn two bundles, the earlier ones of cells and of cards, and the
+# build carries each withdrawal to the versions that pin it. 0.1.0 of the module with widgets pins
+# both, and is withdrawn for the reason of the first of them in the list's order, cells's
+# dangerous_bundle. 0.0.9 pins the withdrawn bundle of cards, and keeps its own reason, answer_leak.
+# The new 0.2.0 pins the bundles of this release of widgets, which the list does not name, and the
+# smallest module pins none: neither is withdrawn.
+previous:
+  module_format_version: "0.7"
+  modules:
+    example/smallest:
+      "0.1.0":
+        module_format_version: "0.7"
+        package_digest: "sha256:3508e12f30a7e653c8f7ce6a9a935be2beee95fa8e14fb46b74cb626621e1c9a"
+        release: "v0.1.0"
+    example/with-a-widget:
+      "0.0.9":
+        module_format_version: "0.7"
+        package_digest: "sha256:39a437bab8995a46407a7ddd819be7fe5eaeeb062e7e407f2b5f20535940f414"
+        release: "v0.1.0"
+        bundles:
+          - "sha256:d536061ebd88c3db7aec74eb9fbb115ac2895b48d22814d4de1dcc4fdd784cd0"
+        withdrawn: "answer_leak"
+      "0.1.0":
+        module_format_version: "0.7"
+        package_digest: "sha256:3ce302bce4cb84d3410d1fddc9f34d0a2031e097b33211afd6976a64b509eb7d"
+        release: "v0.2.0"
+        bundles:
+          - "sha256:8ac1652cf09db09f3293c291ae35df4017875a5f38ed8a4eb178251ed0464f13"
+          - "sha256:d536061ebd88c3db7aec74eb9fbb115ac2895b48d22814d4de1dcc4fdd784cd0"
+release: "v0.3.0"
+withdrawn_bundles:
+  withdrawn:
+    - kind: "cells"
+      kind_version: "1.0"
+      digest: "sha256:8ac1652cf09db09f3293c291ae35df4017875a5f38ed8a4eb178251ed0464f13"
+      reason: "dangerous_bundle"
+    - kind: "cards"
+      kind_version: "1.0"
+      digest: "sha256:d536061ebd88c3db7aec74eb9fbb115ac2895b48d22814d4de1dcc4fdd784cd0"
+      reason: "wrong_key"
+index:
+  module_format_version: "0.7"
+  modules:
+    example/smallest:
+      "0.1.0":
+        module_format_version: "0.7"
+        package_digest: "sha256:3508e12f30a7e653c8f7ce6a9a935be2beee95fa8e14fb46b74cb626621e1c9a"
+        release: "v0.1.0"
+    example/with-a-widget:
+      "0.0.9":
+        module_format_version: "0.7"
+        package_digest: "sha256:39a437bab8995a46407a7ddd819be7fe5eaeeb062e7e407f2b5f20535940f414"
+        release: "v0.1.0"
+        bundles:
+          - "sha256:d536061ebd88c3db7aec74eb9fbb115ac2895b48d22814d4de1dcc4fdd784cd0"
+        withdrawn: "answer_leak"
+      "0.1.0":
+        module_format_version: "0.7"
+        package_digest: "sha256:3ce302bce4cb84d3410d1fddc9f34d0a2031e097b33211afd6976a64b509eb7d"
+        release: "v0.2.0"
+        bundles:
+          - "sha256:8ac1652cf09db09f3293c291ae35df4017875a5f38ed8a4eb178251ed0464f13"
+          - "sha256:d536061ebd88c3db7aec74eb9fbb115ac2895b48d22814d4de1dcc4fdd784cd0"
+        withdrawn: "dangerous_bundle"
+      "0.2.0":
+        module_format_version: "0.7"
+        package_digest: "sha256:202af4185797ebd8dfa2a4c0616c2699cc39cf1e72031a333c9c875a3918aea1"
+        release: "v0.3.0"
+        bundles:
+          - "sha256:727d1970e78bca8682561d871bba0a621ca6fe2df201816a05ff4cffba5272a9"
+          - "sha256:ca19e7b895be97d05bf11da4adb77f0edfdf6a1db8a33c7ef101b8e2ba0cec2f"

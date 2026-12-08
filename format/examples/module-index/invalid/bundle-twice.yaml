@@ -1,0 +1,12 @@
+# error: uniqueItems at #/modules/example~1with-a-widget/0.1.0/bundles
+# A package pins each bundle once, so an entry names each bundle's digest once.
+module_format_version: "0.7"
+modules:
+  example/with-a-widget:
+    "0.1.0":
+      module_format_version: "0.7"
+      package_digest: sha256:3ce302bce4cb84d3410d1fddc9f34d0a2031e097b33211afd6976a64b509eb7d
+      release: v0.2.0
+      bundles:
+        - sha256:727d1970e78bca8682561d871bba0a621ca6fe2df201816a05ff4cffba5272a9
+        - sha256:727d1970e78bca8682561d871bba0a621ca6fe2df201816a05ff4cffba5272a9

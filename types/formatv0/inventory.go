@@ -49,4 +49,20 @@ type DeviceListing struct {
 	Notice *Descriptor `json:"notice,omitzero"`
 	// The files of media/, when the module has any, each by its path from media/.
 	Media map[MediaPath]Descriptor `json:"media,omitzero"`
+	// The files of widgets/, when the module's lessons or tasks stand on a widget kind: for each
+	// kind, by its name, its bundle, its bundle's file and its handles file.
+	Widgets map[WidgetName]WidgetFiles `json:"widgets,omitzero"`
+}
+
+// WidgetFiles is the type of inventory.schema.json#/$defs/widget_files.
+//
+// The three files of a widget kind that a package pins, each by its digest and size.
+type WidgetFiles struct {
+	// widgets/<kind>.html, the kind's bundle, by which the package pins it.
+	Bundle Descriptor `json:"bundle"`
+	// widgets/<kind>.bundle.json, the bundle's file: the protocol version the bundle speaks and the
+	// digests of its Content Security Policy.
+	BundleFile Descriptor `json:"bundle_file"`
+	// widgets/<kind>.handles.json, the kind's handles file, which the server reads.
+	Handles Descriptor `json:"handles"`
 }

@@ -35,6 +35,24 @@ function view(value, refs, ctx) {
   return open;
 }
 
+// Every value in value, a part valid against the schema of schemaName, open or closed, whose every
+// subschema holds a description alone: JSON by a schema the format does not hold, as a widget kind's
+// scene. Each { at, value }, at its path of keys and indexes. ctx is as openViewOf takes it.
+export function describedOnlyValues(value, schemaName, ctx) {
+  const schema = ctx.byName.get(schemaName);
+  const found = [];
+  const walk = (field, refs, at) => {
+    if (refs.length > 0 && refs.every(isDescribedOnly)) {
+      found.push({ at, value: field });
+      return;
+    }
+    if (Array.isArray(field)) for (const [index, element] of field.entries()) walk(element, elementRefs(refs, index, element, ctx), [...at, index]);
+    else if (isObject(field)) for (const [key, member] of Object.entries(field)) walk(member, fieldRefs(refs, key).flatMap((ref) => applicable(ref, member, ctx)), [...at, key]);
+  };
+  walk(value, applicable({ node: schema.json, schema, at: [] }, value, ctx), []);
+  return found;
+}
+
 const isDescribedOnly = (ref) => isObject(ref.node) && Object.keys(ref.node).every((key) => key === "description" || key === "x-open");
 
 // The subschemas of a field that the subschemas of its object give: properties, every matching

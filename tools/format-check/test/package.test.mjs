@@ -135,3 +135,27 @@ test("the device part lists LICENSE, NOTICE and the media files, and the invento
     fs.rmSync(folder, { recursive: true, force: true });
   }
 });
+
+test("the device part lists the bundle, the bundle's file and the handles file of each widget kind by its name", () => {
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), "package-"));
+  try {
+    const write = (file, text) => {
+      fs.mkdirSync(path.dirname(path.join(folder, file)), { recursive: true });
+      fs.writeFileSync(path.join(folder, file), text);
+    };
+    write("LICENSE", "A license.\n");
+    for (const kind of ["line", "cards"]) for (const end of [".html", ".bundle.json", ".handles.json"]) write(`widgets/${kind}${end}`, `${kind}${end}`);
+    const files = ["LICENSE", ...["line", "cards"].flatMap((kind) => [".html", ".bundle.json", ".handles.json"].map((end) => `widgets/${kind}${end}`))];
+    const listing = deviceListingOf(folder, files);
+    assert.deepEqual(Object.keys(listing), ["license", "widgets"]);
+    assert.deepEqual(Object.keys(listing.widgets).sort(), ["cards", "line"]);
+    assert.deepEqual(listing.widgets.cards, {
+      bundle: { digest: digestOf(Buffer.from("cards.html")), size: 10 },
+      bundle_file: { digest: digestOf(Buffer.from("cards.bundle.json")), size: 17 },
+      handles: { digest: digestOf(Buffer.from("cards.handles.json")), size: 18 },
+    });
+    assert.equal(deviceListingOf(folder, ["LICENSE"]).widgets, undefined);
+  } finally {
+    fs.rmSync(folder, { recursive: true, force: true });
+  }
+});

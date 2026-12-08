@@ -4,11 +4,12 @@
 import fs from "node:fs";
 import path from "node:path";
 import { byCodeUnits } from "../shared.mjs";
+import { digestOf } from "./canonical.mjs";
 import { isKebabCase } from "./schemas.mjs";
 import { firstInvalidByte } from "./yaml.mjs";
 
 // In the order of the format text.
-export const MODULE_RULES = ["module.manifest", "module.layout", "module.file-ids", "module.media", "module.license", "module.plain-text", "module.fixed-set", "module.examples"];
+export const MODULE_RULES = ["module.manifest", "module.layout", "module.file-ids", "module.media", "module.license", "module.plain-text", "module.fixed-set", "module.examples", "module.widgets", "module.widget-numbers"];
 
 // The field that names the format version stands at the same place in every version of the format.
 // The rule that refuses a version the reader does not read is a rule of the part manifest, and its
@@ -32,6 +33,9 @@ const NO_PART = "—";
 // A name in a path of the layout: what a file name of a module may be, with no "." first.
 const NAME = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
 const MEDIA = "media";
+// The folder of the widget kinds' files, and the three files of a kind, by the end of their names.
+export const WIDGETS = "widgets";
+export const WIDGET_FILES = { bundle: ".html", bundle_file: ".bundle.json", handles: ".handles.json" };
 
 // In the order of the names' code units, the same on every machine.
 export function listFolder(dir) {
@@ -253,6 +257,108 @@ export function exampleBreaches(manifest, tasks) {
     else if (task.task.age_categories !== undefined) breaches.push({ rule, file: task.file, message: "names age categories of its own, and the page of a module shows every viewer the same examples" });
   }
   return breaches;
+}
+
+// The widget kinds that a module's lessons and tasks stand on: a Map from each kind's name to the
+// scene_schema each use names, with the file of each use, [{ file, major }]. lessons and tasks are
+// { file, lesson } and { file, task }, each read from a file that passed its schema.
+export function kindsOf(lessons, tasks) {
+  const kinds = new Map();
+  const use = (kind, major, file) => {
+    if (!kinds.has(kind)) kinds.set(kind, []);
+    kinds.get(kind).push({ file, major });
+  };
+  for (const { file, lesson } of lessons) {
+    for (const segment of lesson.segments ?? []) if (segment.interactive) use(segment.interactive.kind, segment.interactive.scene_schema, file);
+  }
+  for (const { file, task } of tasks) if (task.widget) use(task.widget.kind, task.widget.scene_schema, file);
+  return kinds;
+}
+
+// What breaks module.widgets in a module's folder: a kind that its lessons or tasks stand on without
+// its bundle, its bundle's file or its handles file in widgets/; a file of widgets/ of no such kind,
+// or of no such name; a bundle's file or a handles file that is no JSON or does not pass the widget
+// protocol's schema, by validateBundleFile and validateHandles; and a bundle's file that names
+// another kind, a digest other than its bundle's, or a version of the scene schema whose major
+// version is not a use's scene_schema. files are the module's files by their paths from its folder.
+// Each breach { rule, file, message }.
+export function widgetBreaches(folder, files, kinds, { validateBundleFile, validateHandles }) {
+  const rule = "module.widgets";
+  const breaches = [];
+  const held = new Set(files.filter((file) => file.startsWith(`${WIDGETS}/`)));
+  for (const file of held) {
+    const name = file.slice(WIDGETS.length + 1);
+    const ending = Object.values(WIDGET_FILES).find((end) => name.endsWith(end));
+    const kind = ending ? name.slice(0, -ending.length) : null;
+    if (!kinds.has(kind)) breaches.push({ rule, file, message: kind === null ? "is no file of a widget kind: widgets/ holds <kind>.html, <kind>.bundle.json and <kind>.handles.json" : `is a file of the widget kind ${kind}, which no lesson or task of the module stands on` });
+  }
+  for (const [kind, uses] of [...kinds].sort(([a], [b]) => byCodeUnits(a, b))) {
+    const at = Object.fromEntries(Object.entries(WIDGET_FILES).map(([key, end]) => [key, `${WIDGETS}/${kind}${end}`]));
+    const missing = Object.values(at).filter((file) => !held.has(file));
+    if (missing.length) {
+      breaches.push({ rule, file: uses[0].file, message: `stands on the widget kind ${kind}, and the module holds no ${missing.join(", ")}` });
+      continue;
+    }
+    const read = (file, validate, what) => {
+      let value;
+      try {
+        value = JSON.parse(fs.readFileSync(path.join(folder, file), "utf8"));
+      } catch (error) {
+        breaches.push({ rule, file, message: `is no JSON: ${error.message}` });
+        return null;
+      }
+      if (validate(value)) return value;
+      breaches.push({ rule, file, message: `is not valid against ${what} of the widget protocol: ${validate.errors.map((error) => `${error.instancePath || "/"} ${error.message}`).join("; ")}` });
+      return null;
+    };
+    read(at.handles, validateHandles, "handles.schema.json");
+    const bundleFile = read(at.bundle_file, validateBundleFile, "bundle.schema.json");
+    if (!bundleFile) continue;
+    const digest = digestOf(fs.readFileSync(path.join(folder, at.bundle)));
+    if (bundleFile.kind !== kind) breaches.push({ rule, file: at.bundle_file, message: `names the kind ${bundleFile.kind}: it is the file of the kind ${kind}` });
+    if (bundleFile.digest !== digest) breaches.push({ rule, file: at.bundle_file, message: `names the digest ${bundleFile.digest}, and ${at.bundle} has ${digest}` });
+    const major = Number(bundleFile.kind_version.split(".")[0]);
+    for (const use of uses) {
+      if (use.major !== major) breaches.push({ rule, file: use.file, message: `names the scene_schema ${use.major} of ${kind}, and its bundle's file the version ${bundleFile.kind_version} of its scene schema` });
+    }
+  }
+  return breaches;
+}
+
+// The part of the files that no package holds, whose numbers module.widget-numbers does not read.
+const OUTSIDE_THE_PACKAGE = "scene-vectors";
+
+// What breaks module.widget-numbers in the files of a module's parts, each { file, part, value }, but
+// the scene vectors, which no package holds: a number of JSON by a schema the format does not hold, which describedOnly(value, term) finds as
+// [{ at, value }] — in this version a widget kind's, in a lesson or a task —, that is no integer
+// within ±(2^53 − 1), which the canonical text cannot write. Each breach { rule, file, message }.
+export function widgetNumberBreaches(parts, describedOnly) {
+  const breaches = [];
+  for (const { file, part, value } of parts) {
+    if (part === OUTSIDE_THE_PACKAGE) continue;
+    for (const found of describedOnly(value, part)) {
+      const number = firstUnwritable(found.value, found.at);
+      if (number) breaches.push({ rule: "module.widget-numbers", file, message: `holds ${number.value} at /${number.at.join("/")}, in JSON by a schema the format does not hold: a number there is an integer within ±(2^53 − 1), which the canonical text writes` });
+    }
+  }
+  return breaches;
+}
+
+// The first number in value that is no safe integer, { at, value }, or null.
+function firstUnwritable(value, at) {
+  if (typeof value === "number") return Number.isSafeInteger(value) ? null : { at, value };
+  if (Array.isArray(value)) {
+    for (const [index, item] of value.entries()) {
+      const found = firstUnwritable(item, [...at, index]);
+      if (found) return found;
+    }
+  } else if (value !== null && typeof value === "object") {
+    for (const key of Object.keys(value)) {
+      const found = firstUnwritable(value[key], [...at, key]);
+      if (found) return found;
+    }
+  }
+  return null;
 }
 
 // What is wrong with the format version a manifest names, or null. version is format/VERSION's. A

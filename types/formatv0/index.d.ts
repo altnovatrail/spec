@@ -2374,10 +2374,10 @@ export interface CourseGrade {
  * IndexVector is the type of index-vector.schema.json.
  *
  * A release of modules that a test vector of the module index gives, index.yaml beside the modules/
- * it releases: the index of the release before it, the release's tag, its withdrawals and its
- * course files, and either the index that the release builds or the rule of the index by which the
- * build is refused. An implementation builds the package of each module and the index, and gets
- * exactly these, whatever the order of keys.
+ * it releases: the index of the release before it, the release's tag, its withdrawals, the
+ * withdrawn bundles of widgets and its course files, and either the index that the release builds
+ * or the rule of the index by which the build is refused. An implementation builds the package of
+ * each module and the index, and gets exactly these, whatever the order of keys.
  */
 export interface IndexVector {
   /**
@@ -2394,6 +2394,13 @@ export interface IndexVector {
    * that withdraws none leaves this field out.
    */
   readonly withdrawals?: Withdrawals;
+  /**
+   * The list of withdrawn bundles, withdrawn-bundles.json, of the release of widgets whose bundles
+   * the modules pin, valid against withdrawn-bundles.schema.json of the widget protocol: JSON by a
+   * schema that the format does not hold. A release whose new index pins no bundle MAY leave it
+   * out.
+   */
+  readonly withdrawn_bundles?: unknown;
   /**
    * The course files of the release, each as its value, in any order. A release with no course file
    * leaves this field out.
@@ -2416,7 +2423,7 @@ export interface IndexVector {
  * The rule of the index by which the build is refused, when it is: the case breaks that rule and no
  * other.
  */
-export type IndexVectorRefusal = "module-index.entries-kept" | "module-index.one-package" | "module-index.known-withdrawals" | "module-index.version-above" | "module-index.one-course" | "module-index.course-version-above" | "module-index.course-modules" | "module-index.course-id";
+export type IndexVectorRefusal = "module-index.entries-kept" | "module-index.one-package" | "module-index.known-withdrawals" | "module-index.version-above" | "module-index.one-course" | "module-index.course-version-above" | "module-index.course-modules" | "module-index.course-id" | "module-index.bundles-not-withdrawn";
 
 // The types of module-index.schema.json.
 
@@ -2425,12 +2432,12 @@ export type IndexVectorRefusal = "module-index.entries-kept" | "module-index.one
  *
  * The module index, module-index.json, a file of each release of modules: every published version
  * of every module, each by the digest of its package, with the release whose files hold it, the
- * anchor skills it teaches and, when it has been withdrawn from publication, why; and every
- * published version of every course, with its value. A release builds it from the index of the
- * release before it, and the release workflow of .github signs it. Its members and those of an
- * entry keep their places and meanings in every version of the format, so that the index carries
- * the entries of every version; a reader of another version reads them by their places, not by this
- * schema.
+ * anchor skills it teaches, the widget bundles its package pins and, when it has been withdrawn
+ * from publication, why; and every published version of every course, with its value. A release
+ * builds it from the index of the release before it, and the release workflow of .github signs it.
+ * Its members and those of an entry keep their places and meanings in every version of the format,
+ * so that the index carries the entries of every version; a reader of another version reads them by
+ * their places, not by this schema.
  */
 export interface ModuleIndex {
   /**
@@ -2477,8 +2484,14 @@ export interface Entry {
    */
   readonly teaches?: readonly AnchorSkillID[];
   /**
-   * When a release has withdrawn the version from publication, the reason of the withdrawal. It
-   * stays in every later index, with the same reason.
+   * The digests of the widget bundles that the version's package pins, each once, in the order of
+   * code units. A version whose package pins none leaves this field out. A withdrawal of a bundle
+   * reaches every version that names it here.
+   */
+  readonly bundles?: readonly Digest[];
+  /**
+   * When a release has withdrawn the version from publication, the reason of the withdrawal: its
+   * own, or that of a bundle it pins. It stays in every later index, with the same reason.
    */
   readonly withdrawn?: WithdrawalReason;
 }
@@ -2504,10 +2517,11 @@ export type AnchorSkillID = string;
  *
  * Why a version was withdrawn: wrong_key, a key or a predicate of it gives wrong verdicts;
  * answer_leak, a text that the learner sees gives an answer away; unsuitable_content, it holds
- * content that does not suit the learners it may reach. A reader takes a version as withdrawn
- * whatever the reason, also one that a later version of the format adds.
+ * content that does not suit the learners it may reach; dangerous_bundle, a widget bundle it pins
+ * harms the device or the learner while the verdicts beside it stand. A reader takes a version as
+ * withdrawn whatever the reason, also one that a later version of the format adds.
  */
-export type WithdrawalReason = "wrong_key" | "answer_leak" | "unsuitable_content";
+export type WithdrawalReason = "wrong_key" | "answer_leak" | "unsuitable_content" | "dangerous_bundle";
 
 /**
  * CourseEntry is the type of module-index.schema.json#/$defs/course_entry.
@@ -2618,6 +2632,32 @@ export interface DeviceListing {
    * The files of media/, when the module has any, each by its path from media/.
    */
   readonly media?: Readonly<Record<MediaPath, Descriptor>>;
+  /**
+   * The files of widgets/, when the module's lessons or tasks stand on a widget kind: for each
+   * kind, by its name, its bundle, its bundle's file and its handles file.
+   */
+  readonly widgets?: Readonly<Record<WidgetName, WidgetFiles>>;
+}
+
+/**
+ * WidgetFiles is the type of inventory.schema.json#/$defs/widget_files.
+ *
+ * The three files of a widget kind that a package pins, each by its digest and size.
+ */
+export interface WidgetFiles {
+  /**
+   * widgets/<kind>.html, the kind's bundle, by which the package pins it.
+   */
+  readonly bundle: Descriptor;
+  /**
+   * widgets/<kind>.bundle.json, the bundle's file: the protocol version the bundle speaks and the
+   * digests of its Content Security Policy.
+   */
+  readonly bundle_file: Descriptor;
+  /**
+   * widgets/<kind>.handles.json, the kind's handles file, which the server reads.
+   */
+  readonly handles: Descriptor;
 }
 
 // The types of leak-vector.schema.json.

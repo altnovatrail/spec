@@ -15,6 +15,10 @@
       "description": "What the sample is called.",
       "x-open": true
     },
+    "scene": {
+      "description": "JSON by a schema the trial format does not hold, as a widget kind's scene.",
+      "x-open": true
+    },
     "count": {
       "type": "integer",
       "minimum": 0,

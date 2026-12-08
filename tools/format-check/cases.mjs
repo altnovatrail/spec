@@ -5,11 +5,11 @@ import fs from "node:fs";
 import path from "node:path";
 import { markdownTree } from "../docs-check/markdown.mjs";
 import { byCodeUnits } from "../shared.mjs";
-import { COURSE_INDEX_RULES, INDEX_PART, INDEX_RULES, indexFormProblems, indexOf } from "./index.mjs";
+import { BUNDLE_INDEX_RULES, COURSE_INDEX_RULES, INDEX_PART, INDEX_RULES, indexFormProblems, indexOf } from "./index.mjs";
 import { COURSE_PART, COURSE_RULES, courseBreaches } from "./course.mjs";
 import { READING_LIST_FILE_RULES, READING_LIST_PART, READING_LIST_RULES, readingListBreaches } from "./readinglist.mjs";
-import { MANIFEST_PART, MODULE_RULES, VERSION_FIELD, VERSION_RULE, exampleBreaches, fixedSetBreaches, idOf, listFolder, listModule, mediaBreaches, placeFiles, textBreaches, versionProblem } from "./module.mjs";
-import { canonicalBytes, digestOf } from "./canonical.mjs";
+import { MANIFEST_PART, MODULE_RULES, VERSION_FIELD, VERSION_RULE, exampleBreaches, fixedSetBreaches, idOf, kindsOf, widgetBreaches, widgetNumberBreaches, listFolder, listModule, mediaBreaches, placeFiles, textBreaches, versionProblem } from "./module.mjs";
+import { canonicalBytes, canonicalTextOrNull, digestOf } from "./canonical.mjs";
 import { differenceOf, openViewOf } from "./openview.mjs";
 import { canonicalViewOf, memberOf, packageOf, tiersOf } from "./package.mjs";
 import { fragmentOf, isKebabCase } from "./schemas.mjs";
@@ -99,16 +99,17 @@ export function partOf(rule) {
 }
 
 // The rules format-check checks against those the text lists, both ways: the YAML rules, the
-// whole-module rules, the index rules when hasIndex — those of its courses too when hasCourses —,
+// whole-module rules, the index rules when hasIndex — those of its courses too when hasCourses, and
+// of its bundles when hasBundles —,
 // the rules of a course when hasCourses and the version rules when hasVersions; and
 // manifest.format-version, whose cases it tells apart by the version they name. Problems at the
 // rules' lines in README.md, or at line 0.
-export function compareOwnRules(rules, hasIndex = false, hasVersions = false, hasCourses = false) {
+export function compareOwnRules(rules, hasIndex = false, hasVersions = false, hasCourses = false, hasBundles = false) {
   const problems = [];
   for (const [part, own, file] of [
     ["yaml", YAML_RULES, "yaml.mjs"],
     ["module", MODULE_RULES, "module.mjs"],
-    [INDEX_PART, hasCourses ? [...INDEX_RULES, ...COURSE_INDEX_RULES] : INDEX_RULES, "index.mjs"],
+    [INDEX_PART, [...INDEX_RULES, ...(hasCourses ? COURSE_INDEX_RULES : []), ...(hasBundles ? BUNDLE_INDEX_RULES : [])], "index.mjs"],
     [COURSE_PART, COURSE_RULES, "course.mjs"],
     [VERSION_PART, VERSION_RULES, "versions.mjs"],
   ]) {
@@ -127,7 +128,8 @@ export function compareOwnRules(rules, hasIndex = false, hasVersions = false, ha
 
 // An example in a file: a valid one passes its schema, an invalid one gives the error its first line
 // names, and both follow the YAML rules; a manifest example names format/VERSION's version, and a
-// valid module index example names it at its root and lists each entry's teaches in code-unit order.
+// valid module index example names it at its root and lists each entry's teaches and bundles in
+// code-unit order.
 // validate is its term's validator, or undefined; version is format/VERSION's, or null. Returns
 // problems, each { line, message }.
 export function checkExample(bytes, { kind, term, validate, version }) {
@@ -213,7 +215,7 @@ function readModuleCase(folder, { rule, layout, validatorOf, version, forms }) {
   const parts = new Set();
   const members = {};
   // A task is known by the name of its file, as module.file-ids has it.
-  const values = { tasks: [], lessons: [], sceneVectors: [], partsOk: true };
+  const values = { tasks: [], lessons: [], sceneVectors: [], parts: [], partsOk: true };
   // Whole-module rules that could not be checked on this case: a vector of one is then not told
   // that it breaks no such rule.
   const unchecked = new Set(forms.isMediaPath ? [] : ["module.media"]);
@@ -226,6 +228,7 @@ function readModuleCase(folder, { rule, layout, validatorOf, version, forms }) {
     for (const problem of fileProblems) problems.push({ file, ...problem });
     if (!validate || fileProblems.length) values.partsOk = false;
     else {
+      values.parts.push({ file, part: row.part, value: read.value });
       if (row.id === null) members[memberOf(row)] = read.value;
       else (members[memberOf(row)] ??= {})[idOf(file, row)] = read.value;
       if (row.part === TASK_PART) values.tasks.push({ file, id: idOf(file, row), task: read.value });
@@ -248,6 +251,12 @@ function readModuleCase(folder, { rule, layout, validatorOf, version, forms }) {
   // So are its examples.
   if (values.partsOk) breaches.push(...fixedSetBreaches(values.manifest, values.tasks), ...exampleBreaches(values.manifest, values.tasks));
   else for (const rule of ["module.fixed-set", "module.examples"]) unchecked.add(rule);
+  // The widget kinds' files and the numbers of their JSON are read from the lessons and the tasks
+  // that passed their schemas, by the widget protocol's schemas and the format's.
+  if (values.partsOk && forms.validateBundleFile && forms.validateHandles) breaches.push(...widgetBreaches(folder, files, kindsOf(values.lessons, values.tasks), forms));
+  else unchecked.add("module.widgets");
+  if (values.partsOk && forms.describedOnly) breaches.push(...widgetNumberBreaches(values.parts, forms.describedOnly));
+  else unchecked.add("module.widget-numbers");
   problems.push(...wholeModuleProblems(breaches, rule, unchecked));
   if (values.partsOk) problems.push(...moduleRuleProblems(values, rule, values.tasks.length ? validatorOf(TASK_PART) : undefined));
   const part = rule === null ? null : partOf(rule);
@@ -294,7 +303,7 @@ export const PACKAGE_FILE = "package.yaml";
 // no rule format-check checks, as a whole-module example does, and whose templates have no solver,
 // since spec runs none; index.yaml follows the YAML rules and passes the schema of index vectors, by
 // validate, and each index in it names the format version in VERSION — the previous one, it or an
-// earlier one — and lists teaches in order; and the release's packages build the index index.yaml
+// earlier one — and lists teaches and bundles in order; and the release's packages build the index index.yaml
 // gives, whatever the order of keys, or the build is refused by its refusal and by no other rule.
 // { problems, refusal }: problems, each { file, line, message }, where file is index.yaml, modules/
 // or a path in it; and the rule that the case says refuses the build, if it says one.
@@ -332,7 +341,15 @@ export function checkIndexVector(folder, { layout, validatorOf, version, forms, 
   if (problems.length || !built) return { problems, refusal: value.refusal };
   // The form check above holds the previous index to what the build reads: valid against the index
   // schema and of no later format version. So no vector fails a release.
-  const { index, breaches } = indexOf({ version, previous: value.previous, packages, courses: value.courses, release: value.release, withdrawals: value.withdrawals });
+  if (value.withdrawn_bundles !== undefined) {
+    if (!forms.validateWithdrawnBundles) return { problems, refusal: value.refusal };
+    if (!forms.validateWithdrawnBundles(value.withdrawn_bundles)) {
+      for (const error of forms.validateWithdrawnBundles.errors) problems.push({ file: INDEX_FILE, line: 0, message: `withdrawn_bundles does not pass withdrawn-bundles.schema.json of the widget protocol: ${describe(error)}` });
+      return { problems, refusal: value.refusal };
+    }
+  }
+  const { index, breaches, failure } = indexOf({ version, previous: value.previous, packages, courses: value.courses, release: value.release, withdrawals: value.withdrawals, withdrawnBundles: value.withdrawn_bundles });
+  if (failure) return { problems: [{ file: INDEX_FILE, line: 0, message: `the release fails, as no vector does: ${failure}` }], refusal: value.refusal };
   problems.push(...refusalProblems(breaches, value.refusal, INDEX_FILE, "the build"));
   const at = breaches.length || value.refusal !== undefined ? null : differenceOf(index, value.index);
   if (at) problems.push({ file: INDEX_FILE, line: 0, message: `index is not the index that the release builds: they differ at ${fragmentOf(["index", ...at])}` });
@@ -650,6 +667,10 @@ export function checkOpenView(partBytes, viewBytes, { term, validate, version, o
     // The digest is of the open view the part gives, whether or not open-view.yaml is it.
     const given = digest.value;
     const keys = given && typeof given === "object" && !Array.isArray(given) ? Object.keys(given) : null;
+    if (canonicalTextOrNull(view) === null) {
+      problems.push({ file: "part.yaml", line: 0, message: "its open view holds what the canonical text cannot write, a number that is no integer within ±(2^53 − 1): it has no digest" });
+      return problems;
+    }
     const computed = openViewDigestOf(view);
     if (!keys || keys.length !== 1 || keys[0] !== DIGEST_KEY) problems.push({ file: DIGEST_FILE, line: 0, message: `holds ${DIGEST_KEY} alone, the digest of the open view: ${computed}` });
     else if (given[DIGEST_KEY] !== computed) problems.push({ file: DIGEST_FILE, line: 0, message: `${DIGEST_KEY} is ${JSON.stringify(given[DIGEST_KEY])}, and the digest of the open view is ${computed}` });

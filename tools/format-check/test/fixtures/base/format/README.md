@@ -32,6 +32,7 @@ A small format for the tests of format-check. It lists its rules in tables, as t
 | `sample.yaml` | `sample` | A sample. |
 | `samples/<id>.yaml` | `sample` | Samples, a file for each, named by its id. |
 | `media/<path>` | — | Pictures and sound. |
+| `widgets/<path>` | — | The files of widget kinds. |
 | `LICENSE` | — | The text of the license. |
 | `NOTICE` | — | The notices of the licenses. |
 
@@ -45,6 +46,8 @@ A small format for the tests of format-check. It lists its rules in tables, as t
 | `module.plain-text` | LICENSE and NOTICE MUST be UTF-8 with no byte order mark and no carriage return. |
 | `module.fixed-set` | A module whose manifest names the selection fixed MUST hold a task and no template. |
 | `module.examples` | Every example the manifest names MUST be a task of the module, no template, with no age categories of its own. |
+| `module.widgets` | Each widget kind a lesson or a task stands on MUST have its bundle, its bundle's file and its handles file in widgets/, and nothing else MAY stand there. |
+| `module.widget-numbers` | Every number of a widget kind's JSON MUST be an integer that the canonical text writes. |
 
 ## 11. The manifest
 

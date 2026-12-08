@@ -3,12 +3,14 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { COURSE_ID, COURSE_MODULES, COURSE_VERSION_ABOVE, ENTRIES_KEPT, KNOWN_WITHDRAWALS, ONE_COURSE, ONE_PACKAGE, VERSION_ABOVE, entryOf, indexFormProblems, indexOf, teachesOf, unreadablePrevious } from "../index.mjs";
+import { BUNDLES_NOT_WITHDRAWN, COURSE_ID, COURSE_MODULES, COURSE_VERSION_ABOVE, ENTRIES_KEPT, KNOWN_WITHDRAWALS, ONE_COURSE, ONE_PACKAGE, VERSION_ABOVE, bundlesOf, entryOf, indexFormProblems, indexOf, teachesOf, unreadablePrevious } from "../index.mjs";
 import { COURSE_GRADES, courseBreaches } from "../course.mjs";
 
 const skill = (teaches) => (teaches ? { title: "A skill", assessability: "verdict", teaches } : { title: "A skill", assessability: "verdict" });
 // A package as packageOf builds it, as far as the index reads it.
-const built = (id, version, digest, server = {}) => ({ server, inventory: { module_format_version: "0.1", id, version }, digest });
+const built = (id, version, digest, server = {}, device = {}) => ({ server, device, inventory: { module_format_version: "0.1", id, version }, digest });
+// A package that pins the bundles given, one widget kind for each.
+const pinning = (id, version, digest, bundles) => built(id, version, digest, {}, { widgets: Object.fromEntries(bundles.map((bundle, at) => [`kind_${at}`, { bundle: { digest: bundle, size: 1 } }])) });
 const A = "sha256:" + "a".repeat(64);
 const B = "sha256:" + "b".repeat(64);
 const C = "sha256:" + "c".repeat(64);
@@ -195,4 +197,43 @@ test("a course names its grades in ascending order, each once, and each module a
   assert.match(courseBreaches(course("0.1.0", [["example/a", 2], ["example/b", 2]])).get(COURSE_GRADES), /^#\/grades\/1: grade 2 stands after grade 2/);
   assert.match(courseBreaches(course("0.1.0", [["example/a", 1], ["example/a", 2]])).get(COURSE_GRADES), /^#\/grades\/1: example\/a stands at grade 1 already/);
   assert.deepEqual([...courseBreaches({})], []);
+});
+
+test("an entry names the bundles its package pins, each once, in the order of code units", () => {
+  assert.deepEqual(bundlesOf({}), []);
+  assert.deepEqual(bundlesOf({ widgets: { cards: { handles: { digest: A, size: 1 } } } }), [], "a kind without its bundle, which module.widgets refuses, pins none");
+  assert.deepEqual(bundlesOf(pinning("example/a", "0.1.0", A, [C, B, C]).device), [B, C]);
+  assert.deepEqual(entryOf(pinning("example/a", "0.1.0", A, [C, B]), "v0.1.0").bundles, [B, C]);
+  assert.equal(entryOf(built("example/a", "0.1.0", A), "v0.1.0").bundles, undefined);
+});
+
+test("a withdrawn bundle withdraws every version that pins it and is not withdrawn, for the reason of the first it pins in the list", () => {
+  const D = "sha256:" + "d".repeat(64);
+  const E = "sha256:" + "e".repeat(64);
+  const first = indexOf({ version: "0.1", packages: [pinning("example/a", "0.1.0", A, [B, C]), pinning("example/a", "0.2.0", D, [B]), built("example/b", "0.1.0", E)], release: "v0.1.0", withdrawals: { "example/a": { "0.2.0": "answer_leak" } }, withdrawnBundles: { withdrawn: [] } }).index;
+  const list = { withdrawn: [{ digest: C, reason: "dangerous_bundle" }, { digest: B, reason: "wrong_key" }] };
+  const { index, breaches } = indexOf({ version: "0.1", previous: first, packages: [], release: "v0.2.0", withdrawnBundles: list });
+  assert.deepEqual(breaches, []);
+  assert.equal(index.modules["example/a"]["0.1.0"].withdrawn, "dangerous_bundle");
+  assert.equal(index.modules["example/a"]["0.2.0"].withdrawn, "answer_leak");
+  assert.equal(index.modules["example/b"]["0.1.0"].withdrawn, undefined);
+});
+
+test("a new version that pins a withdrawn bundle is refused, and an index that pins bundles needs the list", () => {
+  const list = { withdrawn: [{ digest: B, reason: "dangerous_bundle" }] };
+  const { breaches } = indexOf({ version: "0.1", packages: [pinning("example/a", "0.1.0", A, [B])], release: "v0.1.0", withdrawnBundles: list });
+  assert.deepEqual(breaches.map((breach) => breach.rule), [BUNDLES_NOT_WITHDRAWN]);
+  assert.match(breaches[0].message, /example\/a 0\.1\.0 is new in the release, and pins the withdrawn bundle sha256:b+/);
+  // A version already in the index keeps its entry, and is withdrawn by the list rather than refused.
+  const first = indexOf({ version: "0.1", packages: [pinning("example/a", "0.1.0", A, [B])], release: "v0.1.0", withdrawnBundles: { withdrawn: [] } }).index;
+  const again = indexOf({ version: "0.1", previous: first, packages: [pinning("example/a", "0.1.0", A, [B])], release: "v0.2.0", withdrawnBundles: list });
+  assert.deepEqual(again.breaches, []);
+  assert.equal(again.index.modules["example/a"]["0.1.0"].withdrawn, "dangerous_bundle");
+  assert.match(indexOf({ version: "0.1", packages: [pinning("example/a", "0.1.0", A, [B])], release: "v0.1.0" }).failure, /pins a widget bundle, and the build is given no list of withdrawn bundles/);
+  assert.equal(indexOf({ version: "0.1", packages: [built("example/a", "0.1.0", A)], release: "v0.1.0" }).failure, undefined);
+});
+
+test("an index lists the bundles of an entry in the order of code units", () => {
+  const index = { module_format_version: "0.1", modules: { "example/a": { "0.1.0": { module_format_version: "0.1", package_digest: A, release: "v0.1.0", bundles: [C, B] } } } };
+  assert.deepEqual(indexFormProblems(index, "0.1"), [`the bundles of example/a 0.1.0 are not in the order of code units: ${B}, ${C}`]);
 });

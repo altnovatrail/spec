@@ -8,7 +8,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { byCodeUnits } from "../shared.mjs";
 import { canonicalBytes, descriptorOf, digestOf } from "./canonical.mjs";
-import { LICENSE, MANIFEST_PART, NOTICE, VERSION_FIELD } from "./module.mjs";
+import { LICENSE, MANIFEST_PART, NOTICE, VERSION_FIELD, WIDGETS, WIDGET_FILES } from "./module.mjs";
 import { resultsOf, templateOf } from "./templates.mjs";
 
 // The members of a canonical view that no part of the layout gives: the tier and the area of each
@@ -121,15 +121,23 @@ export function canonicalViewOf(members, results = {}) {
   return { view };
 }
 
-// The listing of a module's device part: LICENSE, NOTICE when the module has one, and
-// each file of media/ by its path from media/, each named by its digest and size. files are the
-// module's files by their paths from its folder.
+// The listing of a module's device part: LICENSE, NOTICE when the module has one, each file of
+// media/ by its path from media/, and the bundle, the bundle's file and the handles file of each
+// widget kind in widgets/, by the kind's name, each named by its digest and size. files are the
+// module's files by their paths from its folder, which module.widgets holds to whole kinds.
 export function deviceListingOf(folder, files) {
   const read = (file) => descriptorOf(fs.readFileSync(path.join(folder, file)));
   const listing = { license: read(LICENSE) };
   if (files.includes(NOTICE)) listing.notice = read(NOTICE);
   const media = files.filter((file) => file.startsWith(`${MEDIA}/`)).sort(byCodeUnits);
   if (media.length) listing.media = Object.fromEntries(media.map((file) => [file.slice(MEDIA.length + 1), read(file)]));
+  const widgets = {};
+  for (const file of files.filter((name) => name.startsWith(`${WIDGETS}/`)).sort(byCodeUnits)) {
+    const name = file.slice(WIDGETS.length + 1);
+    const [key, end] = Object.entries(WIDGET_FILES).find(([, ending]) => name.endsWith(ending)) ?? [];
+    if (key) (widgets[name.slice(0, -end.length)] ??= {})[key] = read(file);
+  }
+  if (Object.keys(widgets).length) listing.widgets = widgets;
   return listing;
 }
 

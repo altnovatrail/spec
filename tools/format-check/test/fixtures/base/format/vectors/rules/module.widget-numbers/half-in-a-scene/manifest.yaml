@@ -1,0 +1,3 @@
+# A number of JSON by a schema the format does not hold that is no integer.
+module_format_version: "0.1"
+title: A trial module

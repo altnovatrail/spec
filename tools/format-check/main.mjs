@@ -20,6 +20,7 @@ import { INDEX_PART } from "./index.mjs";
 import { COURSE_PART } from "./course.mjs";
 import { listFolder, readLayout } from "./module.mjs";
 import { checkConventions, compileSchemas, fragmentOf, isKebabCase, isSchemaName, readSchema } from "./schemas.mjs";
+import { describedOnlyValues } from "./openview.mjs";
 import { FEEDBACK_KINDS, VERDICT_KINDS } from "./verdicts.mjs";
 import { VERSION_PART } from "./versions.mjs";
 
@@ -152,10 +153,12 @@ function readVersion(root, report) {
 }
 
 // The schemas, checked and compiled: { has(term), validatorOf(term), forms, openView, checkKinds,
-// enums }. A term whose schema did not compile has no validator, and its files go unchecked, as is
-// said once. forms holds isLocalId(name) and isMediaPath(path), the forms of common's local_id and media_path, by which the
-// layout's <id> and module.media read names, or null when common has no such definition that
-// compiled: then they go unchecked. openView holds byName and schemaAt, what the open view is built
+// enums, indexPinsBundles }. A term whose schema did not compile has no validator, and its files go
+// unchecked, as is said once. forms holds isLocalId(name) and isMediaPath(path), the forms of
+// common's local_id and media_path, by which the layout's <id> and module.media read names, or null
+// when common has no such definition that compiled: then they go unchecked; describedOnly(value,
+// term), the values of a part that JSON by a schema the format does not hold fills, which
+// module.widget-numbers reads; and the widget protocol's validators of widgetValidators. openView holds byName and schemaAt, what the open view is built
 // from. checkKinds is the enum of the task's $defs/check/properties/kind, or null when it has none;
 // enums the enums area and subject of common, each null when it has none.
 function readSchemas(root, names, version, report) {
@@ -181,8 +184,15 @@ function readSchemas(root, names, version, report) {
   };
   return {
     checkKinds: Array.isArray(kinds) ? kinds : null,
+    // An index whose entries name the bundles they pin has the rule that refuses a withdrawn one.
+    indexPinsBundles: Boolean(byTerm.get(INDEX_PART)?.json?.$defs?.entry?.properties?.bundles),
     enums: { area: enumOf("area"), subject: enumOf("subject") },
-    forms: { isLocalId: localId ? (name) => localId(name) : null, isMediaPath: mediaPath ? (media) => mediaPath(media) : null },
+    forms: {
+      isLocalId: localId ? (name) => localId(name) : null,
+      isMediaPath: mediaPath ? (media) => mediaPath(media) : null,
+      describedOnly: (value, term) => describedOnlyValues(value, `${term}.schema.json`, { byName: new Map(schemas.map((schema) => [schema.name, schema])), schemaAt }),
+      ...widgetValidators(root, report),
+    },
     openView: { byName: new Map(schemas.map((schema) => [schema.name, schema])), schemaAt },
     has: (term) => byTerm.has(term),
     validatorOf: (term) => {
@@ -196,6 +206,27 @@ function readSchemas(root, names, version, report) {
   };
 }
 
+// The widget protocol's schemas that the format reads a module's and an index's widget files by, from
+// widget-protocol/ beside format/: { validateBundleFile, validateHandles, validateWithdrawnBundles },
+// each undefined, and reported, when its schema is not there or does not compile, so that what it
+// checks goes unchecked; widget-protocol-check says what is wrong with the schema.
+const WIDGET_PROTOCOL = { folder: "widget-protocol", prefix: "https://altnovatrail.github.io/spec/widget-protocol/", open: false, camelCase: ["handles.schema.json"] };
+const WIDGET_SCHEMAS = { validateBundleFile: "bundle", validateHandles: "handles", validateWithdrawnBundles: "withdrawn-bundles" };
+
+function widgetValidators(root, report) {
+  const folder = path.join(root, WIDGET_PROTOCOL.folder, "schemas");
+  if (!fs.existsSync(folder)) {
+    report(WIDGET_PROTOCOL.folder, 0, "the widget protocol's schemas are not there: module.widgets and the withdrawn bundles of the index vectors go unchecked");
+    return {};
+  }
+  const names = fs.readdirSync(folder).filter((name) => name.endsWith(".schema.json")).sort(byCodeUnits);
+  const { validators } = compileSchemas(names.map((name) => readSchema(root, name, WIDGET_PROTOCOL)));
+  for (const term of Object.values(WIDGET_SCHEMAS)) {
+    if (!validators.has(term)) report(`${WIDGET_PROTOCOL.folder}/schemas/${term}.schema.json`, 0, "is not there or does not compile: what format-check reads by it goes unchecked, and widget-protocol-check says why");
+  }
+  return Object.fromEntries(Object.entries(WIDGET_SCHEMAS).map(([key, term]) => [key, validators.get(term)]));
+}
+
 // The rules and the layout of a module that the text lists: rules null when there is no text to
 // list them, and layout null when the text has none or it has errors.
 function readFormatText(root, schemas, report) {
@@ -204,7 +235,7 @@ function readFormatText(root, schemas, report) {
     return { rules: null, layout: null };
   }
   const text = readText(fs.readFileSync(path.join(root, README), "utf8"));
-  for (const { line, message } of [...text.problems, ...compareOwnRules(text.rules, schemas.has(INDEX_PART), schemas.has(VERSION_VECTOR), schemas.has(COURSE_PART))]) report(README, line, message);
+  for (const { line, message } of [...text.problems, ...compareOwnRules(text.rules, schemas.has(INDEX_PART), schemas.has(VERSION_VECTOR), schemas.has(COURSE_PART), schemas.indexPinsBundles)]) report(README, line, message);
   if (!text.layoutRows) return { rules: text.rules, layout: null };
   const { layout, problems } = readLayout(text.layoutRows);
   for (const { line, message } of problems) report(README, line, message);

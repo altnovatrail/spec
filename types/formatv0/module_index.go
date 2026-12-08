@@ -6,12 +6,12 @@ package formatv0
 //
 // The module index, module-index.json, a file of each release of modules: every published version
 // of every module, each by the digest of its package, with the release whose files hold it, the
-// anchor skills it teaches and, when it has been withdrawn from publication, why; and every
-// published version of every course, with its value. A release builds it from the index of the
-// release before it, and the release workflow of .github signs it. Its members and those of an
-// entry keep their places and meanings in every version of the format, so that the index carries
-// the entries of every version; a reader of another version reads them by their places, not by this
-// schema.
+// anchor skills it teaches, the widget bundles its package pins and, when it has been withdrawn
+// from publication, why; and every published version of every course, with its value. A release
+// builds it from the index of the release before it, and the release workflow of .github signs it.
+// Its members and those of an entry keep their places and meanings in every version of the format,
+// so that the index carries the entries of every version; a reader of another version reads them by
+// their places, not by this schema.
 type ModuleIndex struct {
 	// The format version by which the index was built. It stands at the root of the index in every
 	// version of the format, as it does in a manifest and an inventory.
@@ -40,8 +40,12 @@ type Entry struct {
 	// The anchor skills that the skills of the version's skill graph teach, each once, in the order
 	// of the code units of their IDs. A version whose skills teach none leaves this field out.
 	Teaches []AnchorSkillID `json:"teaches,omitzero"`
-	// When a release has withdrawn the version from publication, the reason of the withdrawal. It
-	// stays in every later index, with the same reason.
+	// The digests of the widget bundles that the version's package pins, each once, in the order of
+	// code units. A version whose package pins none leaves this field out. A withdrawal of a bundle
+	// reaches every version that names it here.
+	Bundles []Digest `json:"bundles,omitzero"`
+	// When a release has withdrawn the version from publication, the reason of the withdrawal: its
+	// own, or that of a bundle it pins. It stays in every later index, with the same reason.
 	Withdrawn *WithdrawalReason `json:"withdrawn,omitzero"`
 }
 
@@ -61,8 +65,9 @@ type AnchorSkillID string
 //
 // Why a version was withdrawn: wrong_key, a key or a predicate of it gives wrong verdicts;
 // answer_leak, a text that the learner sees gives an answer away; unsuitable_content, it holds
-// content that does not suit the learners it may reach. A reader takes a version as withdrawn
-// whatever the reason, also one that a later version of the format adds.
+// content that does not suit the learners it may reach; dangerous_bundle, a widget bundle it pins
+// harms the device or the learner while the verdicts beside it stand. A reader takes a version as
+// withdrawn whatever the reason, also one that a later version of the format adds.
 type WithdrawalReason string
 
 // The values of WithdrawalReason.
@@ -70,6 +75,7 @@ const (
 	WithdrawalReasonWrongKey          WithdrawalReason = "wrong_key"
 	WithdrawalReasonAnswerLeak        WithdrawalReason = "answer_leak"
 	WithdrawalReasonUnsuitableContent WithdrawalReason = "unsuitable_content"
+	WithdrawalReasonDangerousBundle   WithdrawalReason = "dangerous_bundle"
 )
 
 // CourseEntry is the type of module-index.schema.json#/$defs/course_entry.

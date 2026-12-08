@@ -102,7 +102,7 @@ test("the base fixture is green, and its invalid examples pin how ajv names an e
   try {
     const { errors, stats } = checkFormat(root);
     assert.deepEqual(errors, []);
-    assert.deepEqual(stats, { schemas: 8, examples: 15, vectors: 22, rules: 21, openViews: 1, verdicts: 1, leaks: 1, sceneKeys: 0, random: 1, templates: 1, tiers: 0, pages: 0, packages: 0, indexes: 0, versions: 0 });
+    assert.deepEqual(stats, { schemas: 8, examples: 15, vectors: 24, rules: 23, openViews: 1, verdicts: 1, leaks: 1, sceneKeys: 0, random: 1, templates: 1, tiers: 0, pages: 0, packages: 0, indexes: 0, versions: 0 });
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
@@ -1175,6 +1175,7 @@ function realErrorsWith(change) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "format-check-real-"));
   try {
     fs.cpSync(path.join(spec, "format"), path.join(root, "format"), { recursive: true });
+    fs.cpSync(path.join(spec, "widget-protocol", "schemas"), path.join(root, "widget-protocol", "schemas"), { recursive: true });
     change(root);
     return checkFormat(root).errors.map((e) => `${e.file}:${e.line}: ${e.message}`);
   } finally {
@@ -1293,7 +1294,7 @@ test("the fixture of the module index is green: its example holds, and its vecto
   try {
     const { errors, stats } = checkFormat(root);
     assert.deepEqual(errors, []);
-    assert.deepEqual([stats.schemas, stats.rules, stats.indexes], [14, 21, 5]);
+    assert.deepEqual([stats.schemas, stats.rules, stats.indexes], [14, 23, 5]);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }

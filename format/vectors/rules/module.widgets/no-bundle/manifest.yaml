@@ -1,0 +1,22 @@
+# The module stands on the kind cells, and its widgets/ holds the kind's bundle's file and handles
+# file but no bundle.
+module_format_version: "0.7"
+id: example/with-a-widget
+version: "0.1.0"
+title: A module with widgets
+tagline: Fold and paint, pick by signs
+description:
+  - Tasks on a sheet of cells and on cards.
+subject: mathematics
+audience:
+  age_categories: [under_13]
+  grades: [1]
+bands:
+  - id: grade-1
+    title: Grade 1
+    grades: [1]
+languages:
+  explanation: en
+authors:
+  - name: The NovaTrail authors
+license: Apache-2.0
