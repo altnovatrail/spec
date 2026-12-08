@@ -45,6 +45,15 @@ declare class Sheet extends HTMLElement implements canvas.CanvasElement {
   exportPicture(): Promise<Blob>;
   readonly paintStats: canvas.PaintStats;
   paintFlash: boolean;
+  widget: canvas.Widget | undefined;
+  readonly widgetStatus: canvas.WidgetStatus | undefined;
+  get widgetMode(): "child" | "grown_up";
+  set widgetMode(mode: "child" | "grown_up");
+  get widgetView(): canvas.WidgetView | undefined;
+  set widgetView(view: canvas.WidgetView | undefined);
+  widgetActive: boolean;
+  callWidget(calls: readonly canvas.WidgetCall[]): Promise<readonly canvas.WidgetCallOutcome[]>;
+  closeWidget(): void;
   undo(): boolean;
   clear(): boolean;
 }
@@ -398,3 +407,45 @@ export const cell: canvas.CellPlace = { item: 1, slot: "a" };
 export const undigested: canvas.WorkbookSubmission = { boxes: [] };
 // @ts-expect-error An erasing names the strokes it took off, not a stroke.
 export const erased: canvas.HistoryEvent = { kind: "erase", t: 0, stroke: { id: 1, kind: "pen", points: [] } };
+
+/** A widget on a task of a module's tracing paper: a lesson's segment, its steps, a hint's call. */
+export const cards: canvas.WidgetBundle = {
+  kind: "cards",
+  kind_version: "1.0",
+  protocol: "1.2",
+  digest: "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+  script: "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+  style: "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+};
+sheet.paper = { statement, source: "module" };
+sheet.widget = { src: "https://widgets.example/cards.html", bundle: cards, segment: { scenes: { key: {} }, steps: [{ scene: "key", moves: [] }] }, seed: "42" };
+sheet.widgetMode = "grown_up";
+sheet.widgetView = { step: 1 };
+sheet.widgetView = { step: 2, option: 0 };
+sheet.widgetActive = true;
+export const status: canvas.WidgetStatus | undefined = sheet.widgetStatus;
+export const outcomes: Promise<readonly canvas.WidgetCallOutcome[]> = sheet.callWidget([{ handle: "highlight", arguments: { parts: ["A"] } }]);
+sheet.closeWidget();
+document.addEventListener("widgetstate", (change) => {
+  const version: number = change.detail.version;
+  sheet.widget = { src: "https://widgets.example/cards.html", bundle: cards, scene: {}, seed: "42", resume: { state: change.detail.state, version } };
+  // @ts-expect-error The state told is the widget's, to read.
+  change.detail.version = 0;
+});
+document.addEventListener("widgetfail", (failed) => {
+  const code: string = failed.detail.code;
+  // @ts-expect-error The code told is the widget's or the element's, to read.
+  failed.detail.code = code;
+});
+// @ts-expect-error A widget is its bundle's address with the bundle's file: no file, no widget.
+sheet.widget = { src: "https://widgets.example/cards.html", scene: {}, seed: "42" };
+// @ts-expect-error A seed is the decimal digits of a whole number, as a string.
+sheet.widget = { src: "https://widgets.example/cards.html", bundle: cards, scene: {}, seed: 42 };
+// @ts-expect-error The modes are the protocol's: the child's and the grown-up's.
+sheet.widgetMode = "teacher";
+// @ts-expect-error A view names its step.
+sheet.widgetView = { option: 1 };
+// @ts-expect-error The status is the element's to tell, not the consumer's to set.
+sheet.widgetStatus = "ready";
+// @ts-expect-error A call names its handle and gives its arguments as an object.
+sheet.callWidget([{ handle: "highlight" }]);

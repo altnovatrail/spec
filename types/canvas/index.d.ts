@@ -10,7 +10,9 @@
  * property and an event too. In place of either it may show a task from the learner's paper: the
  * task's crop over a sheet as tracing paper, which the learner moves, hides and writes on, and where
  * the tracing paper lies and the grid the learner chose for the sheet are properties and events as
- * well. The types of the
+ * well. On the tracing paper of a task of a module it may host a module's widget, by the widget
+ * protocol: in one panel under the paper's picture, its state told by an event, its handles called
+ * by a method. The types of the
  * task, of the worked example and of the manifest are the module format's open views,
  * formatv0/open.
  *
@@ -803,6 +805,133 @@ export interface PaintStats {
   readonly buffers: readonly { readonly width: number; readonly height: number }[];
 }
 
+/**
+ * The file of a widget kind's bundle, `<kind>.bundle.json` of the widget protocol, as the module
+ * package pins it beside the bundle: the kind, the version of its scene schema, the protocol
+ * version the bundle speaks, the bundle's digest and the two hash sources of its policy. The element
+ * reads the protocol version, and keeps the rest for the consumer, who serves the bundle by it.
+ */
+export interface WidgetBundle {
+  readonly kind: string;
+  /** The version of the kind's scene schema, MAJOR.MINOR: "2.0". */
+  readonly kind_version: string;
+  /** The protocol version the bundle speaks, MAJOR.MINOR: "1.0", "1.1" or "1.2" for this element. */
+  readonly protocol: string;
+  readonly digest: string;
+  readonly script: string;
+  readonly style: string;
+}
+
+/**
+ * The step of a lesson's walkthrough that the widget lays, by its index from 0 in the segment's
+ * `steps`, and at a fork of moves the option the learner picked, by its index from 0: the params of
+ * the protocol's `view`.
+ */
+export interface WidgetView {
+  readonly step: number;
+  readonly option?: number;
+}
+
+/**
+ * The state to go on from, as a `widgetstate` told it and the consumer kept it: the whole state, its
+ * version and, in a lesson's segment, the step's view it stands on — the protocol's `resume`.
+ */
+export interface WidgetResume {
+  readonly state: unknown;
+  readonly version: number;
+  readonly view?: WidgetView;
+}
+
+/**
+ * A module's widget, which the element hosts in one panel of the tracing paper of a task of a module,
+ * under the paper's picture and above its options: its bundle, what it lays and the seed. The element
+ * reads neither the scene nor the segment, which are the kind's: it passes them on in `init`.
+ */
+export interface Widget {
+  /**
+   * The address of the bundle on the widgets' domain, a registrable domain of its own, which the
+   * consumer's Content Security Policy names alone in `frame-src`: the element sets it as the
+   * iframe's `src`, sandboxed by `allow-scripts` alone. An address that is no absolute http or
+   * https URL is a TypeError.
+   */
+  readonly src: string;
+  /** The bundle's file, which the module package pins beside it. */
+  readonly bundle: WidgetBundle;
+  /** A task's scene, an example's or an explanation's, by the kind's schema; or `segment`. */
+  readonly scene?: unknown;
+  /**
+   * A lesson's segment `interactive` as the widget lays it: its scenes by their names and the view of
+   * each step of its walkthrough, in order, with no text of the lesson; or `scene`.
+   */
+  readonly segment?: {
+    readonly scenes: { readonly [name: string]: unknown };
+    readonly steps: readonly unknown[];
+  };
+  /** The seed, the decimal digits of a whole number from 0 to 2^64 − 1. */
+  readonly seed: string;
+  /** The state to go on from, which a reset lays again no further back than. */
+  readonly resume?: WidgetResume;
+}
+
+/**
+ * Where the widget the element hosts stands: "loading", its panel a skeleton until the widget has
+ * drawn its first frame; "ready"; "failed", by its own word, a load of its iframe after the first, a
+ * message the protocol refuses, or no answer to `init` within 10 s; "closed", by `closeWidget()`.
+ */
+export type WidgetStatus = "loading" | "ready" | "failed" | "closed";
+
+/**
+ * What a `widgetstate` tells: the state's new version, the whole state and the one event that made
+ * it — a move, an undo or a reset, the learner's or the tutor's, or a walkthrough's view laid — as
+ * the widget sent them in the protocol's `state`.
+ */
+export interface WidgetStateChange {
+  readonly version: number;
+  readonly state: unknown;
+  readonly event: { readonly [member: string]: unknown };
+}
+
+/**
+ * The event the element sends from its host, bubbling and composed, at each change of the widget's
+ * state — the learner's move, a call's change, a view laid —, in the order of the versions. Its detail
+ * is frozen.
+ */
+export type WidgetStateEvent = CustomEvent<WidgetStateChange>;
+
+/**
+ * What a `widgetfail` tells: the widget's own code where it sent `failed`; else the element's —
+ * "navigated", a load of its iframe after the first; "refused", a message the protocol refuses, or one
+ * out of its order; "silent", no answer to `init` within 10 s; "rpc:" and the error's code, as
+ * "rpc:-32602", an error in answer to `init`.
+ */
+export interface WidgetFail {
+  readonly code: string;
+}
+
+/**
+ * The event the element sends from its host, bubbling and composed, once, when the widget fails: its
+ * panel shows it failed, never a blank, and the widget is sent nothing more. Its detail is frozen.
+ */
+export type WidgetFailEvent = CustomEvent<WidgetFail>;
+
+/** A call of one of the kind's handles: its name and its arguments, by the kind's handles file. */
+export interface WidgetCall {
+  readonly handle: string;
+  readonly arguments: { readonly [name: string]: unknown };
+}
+
+/**
+ * What a call came to, as the widget answered it: "done", with the version it left and what the
+ * handle gave back; "refused", with the unchanged version and the reason's code; "stale", with the
+ * version now; or "unsent", a call after one that was not done, any call while no widget is ready,
+ * or a call the widget had not answered as it failed or was closed.
+ */
+export type WidgetCallOutcome =
+  | { readonly outcome: "done"; readonly version: number; readonly value?: unknown }
+  | { readonly outcome: "refused"; readonly version: number; readonly reason: string }
+  | { readonly outcome: "stale"; readonly version: number }
+  | { readonly outcome: "unsent" };
+
 /** The events of the element, by their names, for a consumer's map of events. */
 export interface CanvasEventMap {
   historychange: HistoryChangeEvent;
@@ -813,6 +942,8 @@ export interface CanvasEventMap {
   gridchange: GridChangeEvent;
   optiontap: OptionTapEvent;
   penchange: PenChangeEvent;
+  widgetstate: WidgetStateEvent;
+  widgetfail: WidgetFailEvent;
 }
 
 /**
@@ -1049,4 +1180,69 @@ export interface CanvasElement extends HTMLElement {
    * export holds: for app's debug view. False as an element comes.
    */
   paintFlash: boolean;
+  /**
+   * A module's widget, which the element hosts in one panel of the tracing paper of a task of a
+   * module (`paper` of `source` "module"), by the widget protocol: under the paper's picture and above
+   * its options, as wide as the paper, as high as the widget asks by `size`, moving, scaling and
+   * hiding with the paper, under the paper's strokes. The iframe goes into the page sandboxed by
+   * `allow-scripts` alone, its panel a skeleton until the widget has drawn its first frame; it lays
+   * out once, at the width in CSS pixels that the paper has on the screen as the widget comes, and is
+   * scaled with the paper from then on, so that a part stands under the same strokes at any zoom. A
+   * new `paper` of a module keeps the widget, its panel under the new picture; a `paper` of a photo,
+   * or `paper` taken away, takes the widget away, sending it nothing, and so does `undefined`. The
+   * same bundle at the same `src`, with the same scene or segment and seed, given in a new object
+   * keeps the widget running, whatever its `resume`, which is read as a widget loads alone; an
+   * element taken off the page and put back loads its widget again from the state it last told, on
+   * the step that state stands on. A widget given without a paper of a
+   * module, or whose bundle speaks a protocol version other than 1.0 to 1.2, or with both or neither of
+   * `scene` and `segment`, is a TypeError.
+   */
+  widget: Widget | undefined;
+  /**
+   * Where the widget stands, `undefined` without one: it tells no event but `widgetfail`.
+   */
+  readonly widgetStatus: WidgetStatus | undefined;
+  /**
+   * The mode the widget runs in: "child", as an element comes, or "grown_up" while the grown-ups'
+   * PIN is open. It goes in `init`, and to a widget that runs as the protocol's `mode`. Another
+   * value is a TypeError.
+   */
+  get widgetMode(): "child" | "grown_up";
+  set widgetMode(mode: "child" | "grown_up");
+  /**
+   * The step of a lesson's segment that the widget lays, sent as the protocol's `view` once set and
+   * once the widget is ready; `init` lays the first step, and a resumed state its own view. The
+   * same step again, in a new object too, sends nothing. Set
+   * without a widget of a segment, or with a step or an option out of the protocol's bounds, it is a
+   * TypeError.
+   */
+  get widgetView(): WidgetView | undefined;
+  set widgetView(view: WidgetView | undefined);
+  /**
+   * Who takes the pointers while the step waits: `false`, as an element comes, for a step that
+   * waits on the learner's marks — every pointer, the pen's and a finger's, is the sheet's, and the
+   * panel takes none, so a stroke over the widget is never a move —; `true` for a step that waits on
+   * a tap or on a state of the widget — every pointer over the panel, the pen's too, is the
+   * widget's, and the sheet takes none, as on a worked example's sheet. A browser sends a press to
+   * the frame on top before it tells the pointer's type, so the element cannot give a finger to a
+   * widget of another origin and keep the pen. While no widget stands on the paper it changes
+   * nothing. What is not a boolean is a TypeError.
+   */
+  widgetActive: boolean;
+  /**
+   * One batch of calls of the widget's handles, from a lesson's hint or the tutor's reply, sent in
+   * order on the state's version now, each as the protocol's `call` with a batch number the element
+   * never gives twice to one widget: it stops at the first that is not done, and resolves with an
+   * outcome for every call given, "unsent" for those after it, or for all while no widget is ready.
+   * Which handle a mode allows is the consumer's to hold. A call whose handle is no name, or whose
+   * arguments are no object, is a TypeError, thrown before anything is sent.
+   */
+  callWidget(calls: readonly WidgetCall[]): Promise<readonly WidgetCallOutcome[]>;
+  /**
+   * Closes the widget at once, as for a bundle withdrawn while it runs: the port closed, the iframe
+   * taken out of the page, nothing sent to the widget and nothing taken from it, and in its panel a
+   * neutral phrase in the element's language. Its status is then "closed". Without a widget it does
+   * nothing.
+   */
+  closeWidget(): void;
 }
