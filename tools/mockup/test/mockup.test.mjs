@@ -647,14 +647,18 @@ test("a step reaches a component inside an import by the values of its renderVal
 
 // The cognitive map's tab Skills, drawn: an ability's row, its words by the parts app compares.
 const abRows = (frame) => [...frame.querySelectorAll(".cm-prof button.cm-ab")].map((r) => ({
-  name: r.querySelector(".cm-ab-n").textContent, tag: r.querySelector(".cm-ab-tag").textContent, word: r.querySelector(".cm-ab-lw").textContent.replace(/\s+/g, " ").trim(),
-  delta: r.querySelector(".cm-ab-delta").textContent, tick: !!r.querySelector(".cm-tick"), cls: r.className,
+  name: r.querySelector(".cm-ab-n").textContent, tag: r.querySelector(".cm-ab-tag").textContent, step: r.querySelector(".cm-step").textContent,
+  trend: r.querySelector(".cm-trend").textContent, tone: r.querySelector(".cm-trend").className.replace("cm-trend cm-trend-", ""),
+  // Each segment's blue share and its end's, as "blue+end" in %, and the end's colour.
+  bar: [...r.querySelectorAll(".cm-seg")].map((g) => [...g.children].map((c) => parseFloat(c.style.width).toFixed(1).replace(/\.0$/, "")).join("+")),
+  end: r.querySelector(".cm-seg > span:not(.cm-seg-b)").style.background,
+  tip: r.querySelector(".cm-lt").textContent.replace(/\s+/g, " ").trim(), cls: r.className,
   parts: [...r.querySelectorAll(".cm-stack > span")].map((s) => s.getAttribute("style")) }));
 // An ability's row of the values of CognitiveMap.dc.html, by its name.
 const abRow = (vals, name) => vals.rows.find((r) => r.name === name);
 const click = (w, el) => el.dispatchEvent(new w.doc.defaultView.MouseEvent("click", { bubbles: true }));
 
-test("the cognitive map's Skills: Main.dc.html opens it from its place, with the device; a row per ability, the highest level first, with its word, band, tick, change, parts by module and one tag; no mosaic; its shapes while it is read", async () => {
+test("the cognitive map's Skills: Main.dc.html opens it from its place, with the device; a row per ability, the highest level first, with its step, bar of four steps, end and chip of the month, tooltip, parts by module and one tag; no mosaic; its shapes while it is read", async () => {
   const flat = (el) => el.textContent.replace(/\s+/g, " ").trim();
   for (const device of ["ipad", "phone"]) {
     const cog = await drawState("cog", device);
@@ -666,9 +670,24 @@ test("the cognitive map's Skills: Main.dc.html opens it from its place, with the
     const rows = abRows(cog.frame);
     assert.deepEqual(rows.map((r) => r.name), ["Numbers and counting", "Logic and reasoning", "Space and shapes", "Strategy"], "the highest level first");
     assert.deepEqual(rows.map((r) => r.tag), ["strength", "", "room to grow", "★ the tutor’s goal"], "one tag at most, the goal's first");
-    assert.deepEqual(rows.map((r) => r.word), ["confident82 of 100", "good75 of 100", "developing64 of 100", "developing58 of 100"]);
-    assert.deepEqual(rows.map((r) => r.delta), ["+6", "+11", "+8", "first time"]);
-    assert.deepEqual(rows.map((r) => r.tick), [true, true, true, false], "no tick with no level a month ago");
+    assert.deepEqual(rows.map((r) => r.step), ["Mastery", "Good", "Foundation", "Foundation"], "the step by the level as rounded, 82, 75, 64 and 58");
+    assert.deepEqual(rows.map((r) => r.trend + " " + r.tone), ["↑ new step up", "↑ new step up", "↑ higher than a month ago up", "first month flat"]);
+    // Numbers and counting, 76 to 82: blue to 76, green from 76 to 82, across the third step and into the fourth.
+    assert.deepEqual(rows[0].bar, ["100+0", "100+0", "73.3+26.7", "0+10"]);
+    assert.deepEqual(rows[2].bar, ["100+0", "53.3+40", "0+0", "0+0"], "Space and shapes, 58 to 64, inside one step");
+    assert.deepEqual(rows[3].bar, ["100+0", "53.3+0", "0+0", "0+0"], "a new ability: blue to its level, no end");
+    assert.deepEqual(rows.map((r) => r.end), ["rgb(36, 138, 61)", "rgb(36, 138, 61)", "rgb(36, 138, 61)", ""]);
+    assert.deepEqual(rows.map((r) => r.tip), ["Step “Mastery”, 82 of 100 The level grows with each task solved. This month the level rose by 6",
+      "Step “Good”, 75 of 100 To “Mastery” — 5 points of 100. The level grows with each task solved. This month the level rose by 11",
+      "Step “Foundation”, 64 of 100 To “Good” — 1 point of 100. The level grows with each task solved. This month the level rose by 6",
+      "Step “Foundation”, 58 of 100 To “Good” — 7 points of 100. The level grows with each task solved. No level a month ago yet"], "the tooltip: the step, the next, the month");
+    const first = cog.frame.querySelector(".cm-prof button.cm-ab");
+    const tip = cog.doc.getElementById(first.getAttribute("aria-describedby"));
+    assert.equal(tip.getAttribute("role"), "tooltip", "the row is described by its tooltip");
+    assert.equal(tip.getAttribute("aria-hidden"), "true", "and named by its own words alone, the tooltip shown or not");
+    assert.deepEqual([...cog.frame.querySelectorAll(".cm-ab-head .cm-h-steps > span")].map((e) => e.textContent), ["Beginning", "Foundation", "Good", "Mastery"], "the steps once, in the head");
+    assert.deepEqual([...cog.frame.querySelectorAll(".cm-ab-head .cm-h:not(.cm-h-steps)")].map(flat), ["Ability", "Tasks from modules"], "no column of the month");
+    assert.equal(cog.frame.querySelector(".cm-tick, .cm-band, .cm-ab-delta"), null, "no tick, band or column of the month");
     assert.equal(rows[3].cls, "cm-ab cm-ab-goal");
     assert.match(rows[0].parts[1], /background: #eda100; opacity: .45/, "Mental arithmetic's 9 tasks pale");
     assert.match(rows[2].parts[0], /flex: 14 1 0; background: #2a78d6; opacity: .45/, "and Olympiad maths' 14 in Space");
@@ -716,8 +735,8 @@ test("an ability's window: its level by module, the shares, its strongest and ha
     const w = await drawState("cog-ability", device);
     const pop = () => w.frame.querySelector(".cm-abpop[role=dialog]");
     assert.equal(w.doc.getElementById(pop().getAttribute("aria-labelledby")).textContent, "Logic and reasoning");
-    assert.equal(flat(pop().querySelector(".cm-ap-line")), "good · 75 of 100 · a month ago 64 · over 88 tasks");
-    assert.deepEqual([...pop().querySelectorAll(".cm-ap-mod")].map(flat), ["Olympiad maths good · 70", "Algorithmics confident · 18"]);
+    assert.equal(flat(pop().querySelector(".cm-ap-line")), "Good · 75 of 100 · a month ago 64 · over 88 tasks");
+    assert.deepEqual([...pop().querySelectorAll(".cm-ap-mod")].map(flat), ["Olympiad maths Good · 70", "Algorithmics Mastery · 18"]);
     assert.match(flat(pop()), /Right at the first try ?79% Needed a hint ?11% Strongest: If — then Hardest: Truth and lies — believes the first statement without checking it against the others/);
     assert.deepEqual([...pop().querySelectorAll(".cm-ap-acts button")].map(flat), ["★ Make it the goal instead", "Skills: 8 of 19"]);
     assert.equal(w.frame.querySelector(".cm-prof button.cm-ab[aria-expanded=true] .cm-ab-n").textContent, "Logic and reasoning");
@@ -733,11 +752,11 @@ test("an ability's window: its level by module, the shares, its strongest and ha
 
     const own = await drawState("cog-ability-goal", device);
     assert.deepEqual([...own.frame.querySelectorAll(".cm-abpop .cm-ap-acts button")].map(flat), ["Remove the goal", "Skills: 2 of 7"], "the goal's own area: Remove the goal");
-    assert.equal(flat(own.frame.querySelector(".cm-abpop .cm-ap-line")), "developing · 58 of 100 · over 22 tasks", "a new ability: no level a month ago");
+    assert.equal(flat(own.frame.querySelector(".cm-abpop .cm-ap-line")), "Foundation · 58 of 100 · over 22 tasks", "a new ability: no level a month ago");
     own.doc.defaultView.close();
     const sure = await drawState("cog-ability-confident", device);
-    assert.deepEqual([...sure.frame.querySelectorAll(".cm-abpop .cm-ap-acts button")].map(flat), ["Skills: 9 of 24"], "confident with enough tasks: a goal would end at once");
-    assert.match(flat(sure.frame.querySelector(".cm-abpop")), /Mental arithmetic few tasks · 9 .*Confident already: a goal here would be reached at once\.$/);
+    assert.deepEqual([...sure.frame.querySelectorAll(".cm-abpop .cm-ap-acts button")].map(flat), ["Skills: 9 of 24"], "at Mastery with enough tasks: a goal would end at once");
+    assert.match(flat(sure.frame.querySelector(".cm-abpop")), /Mental arithmetic few tasks · 9 .*At “Mastery” already: a goal here would be reached at once\.$/);
     sure.doc.defaultView.close();
 
     const sk = await drawState("cog-skills", device);
@@ -771,7 +790,8 @@ test("the filter of modules: every number and tag of the modules chosen alone, a
     assert.equal(flat(two.frame.querySelector(".cm-sum")), "3 abilities across 2 modules of 4 · 80 tasks · 10 of 23 skills mastered");
     const rows = abRows(two.frame);
     assert.deepEqual(rows.map((r) => r.name + ": " + r.tag), ["Logic and reasoning: few data — 18 tasks", "Space and shapes: ", "Strategy: ★ the tutor’s goal"], "a strength needs two abilities with enough tasks shown");
-    assert.equal(flat(two.frame.querySelector(".cm-gone")), "No tasks in the chosen modules: Numbers and counting.");
+    assert.equal(two.frame.querySelector(".cm-gone"), null, "an ability with no task is named nowhere");
+    assert.doesNotMatch(flat(two.frame.querySelector(".cm-prof")), /Numbers and counting/);
     assert.deepEqual(main.state.cogKept, ["geo", "alg"], "kept on the device");
     assert.equal(main.state.cogOpening || null, null, "no cover: the filter asks for nothing");
     assert.equal(two.app.clock.pending.size, 0, "and waits for nothing");
@@ -791,6 +811,10 @@ test("the filter of modules: every number and tag of the modules chosen alone, a
     assert.equal(flat(one.frame.querySelector(".cm-filter")), "Olympiad maths");
     assert.equal(one.frame.querySelector(".cm-flist"), null, "the list closed");
     assert.deepEqual(abRows(one.frame).map((r) => r.tag), ["strength", "room to grow", "few data — 14 tasks"]);
+    const fell = abRows(one.frame)[2];
+    assert.deepEqual([fell.step, fell.trend, fell.tone, fell.end], ["Foundation", "↓ lower than a month ago", "down", "rgb(215, 0, 21)"], "Space and shapes by the olympiad module alone, 58 to 52");
+    assert.deepEqual(fell.bar, ["100+0", "13.3+40", "0+0", "0+0"], "blue to the level now, red up to the level then");
+    assert.match(fell.tip, /This month the level fell by 6$/);
     const f = one.app.vals("CognitiveMap").f;
     f.toggle();
     one.app.flush();
@@ -1128,8 +1152,8 @@ test("the cognitive map's legend by its tab, a skill not assessed on Progress, a
   for (const device of ["ipad", "phone"]) {
     const plain = await drawState("cog-legend", device);
     const rows = [...plain.frame.querySelectorAll(".cm-legend .cm-leg-row")].map(flat);
-    assert.match(rows[0], /^The level, 0 to 100, and how sure it is: the light band ?confident from 80 · good from 65 · developing from 50 · taking shape below$/);
-    assert.deepEqual(rows.slice(1), ["The level a month ago", "A pale part: a module with fewer than 15 tasks yet", "★ the tutor’s goal — the area the tutor leads to for a month",
+    assert.match(rows[0], /^The level, one of four steps ?Beginning below 50 · Foundation from 50 · Good from 65 · Mastery from 80$/);
+    assert.deepEqual(rows.slice(1), ["The green end: higher than a month ago", "The red end: lower than a month ago", "A pale part: a module with fewer than 15 tasks yet", "★ the tutor’s goal — the area the tutor leads to for a month",
       "few data — fewer than 20 tasks: the level may still move", "new ability — no level a month ago yet", "strength — the highest of the abilities with enough tasks", "room to grow — the lowest of them"], "what the tab draws, and its tags");
     const q = plain.frame.querySelector(".cm-q");
     assert.equal(q.getAttribute("aria-label"), "What do the colours and marks mean?", "its name ends in the ? it shows");
@@ -1291,8 +1315,8 @@ test("the cognitive map's Progress: the week bar, the chart and the week's map f
 
     const fresh = await drawState("cog-fresh", device);
     const fmap = fresh.app.vals("CognitiveMap");
-    assert.deepEqual(abRows(fresh.frame).map((r) => r.name + ": " + r.tag + ", " + r.delta), ["Numbers and counting: few data — 9 tasks, first time", "Logic and reasoning: few data — 6 tasks, first time",
-      "Space and shapes: few data — 3 tasks, first time"], "Open Skills: its first module alone, a few tasks each, nothing a month ago");
+    assert.deepEqual(abRows(fresh.frame).map((r) => r.name + ": " + r.tag + ", " + r.step + ", " + r.trend), ["Numbers and counting: few data — 9 tasks, Good, first month",
+      "Logic and reasoning: few data — 6 tasks, Foundation, first month", "Space and shapes: few data — 3 tasks, Foundation, first month"], "Open Skills: its first module alone, a few tasks each, nothing a month ago");
     assert.deepEqual([...fresh.frame.querySelectorAll("button.cm-ab .cm-src-l")].map(flat), ["1 of 16 skills mastered", "0 of 13 skills mastered", "1 of 7 skills mastered"], "its skills by the first week's map, the replay of Progress");
     assert.deepEqual(fmap.queue, [], "no goal: Next says so, with Start");
     assert.equal(fmap.hasGoal, false);
@@ -1385,12 +1409,16 @@ test("the cognitive map's Progress: a week with nothing new, the history not rea
     await closed(play);
   }
 
-  // Under reduced motion the cells of a week change with no transition: the one transition of Progress.
+  // Under reduced motion the cells of a week, the one transition of Progress, and the tooltip of a level on Skills change with no transition.
   const text = await readSource("CognitiveMap");
   const css = /<style>([\s\S]*?)<\/style>/.exec(text)[1].replace(/\/\*[\s\S]*?\*\//g, "");
   const moving = [...css.matchAll(/(^|\})([^{}@]+)\{[^}]*transition:(?!none)/g)].map((m) => m[2].trim());
-  assert.deepEqual(moving, [".cm-hc"]);
-  assert.match(css, /@media \(prefers-reduced-motion: reduce\)\{[^@]*\.cm-hc\{transition:none\}\}/);
+  assert.deepEqual(moving, [".cm-lt", ".cm-hc"]);
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\)\{[^@]*\.cm-hc,\.cm-lt\{transition:none\}\}/);
+  // Narrower than the level and the tasks side by side, the row has no tasks, nor the head their head; the row under the pointer or
+  // with the focus stands over the next, its tooltip with it.
+  assert.match(css, /\.cm-ab-rest\{[^}]*container-type:inline-size\} @container \(width < 560px\)\{\.cm-ab-rest>\.cm-ab-src\{display:none\}\}/);
+  assert.match(css, /\.cm-ab:hover,\.cm-ab:focus-visible\{z-index:1\}/);
 
   // A skill not assessed in the week's map: white in its frame, as skill-map frames it.
   for (const device of ["ipad", "phone"]) {
@@ -1541,7 +1569,7 @@ test("the cognitive map's Portrait without the letter: five indicators and nothi
     assert.doesNotMatch(flat(young.frame), LETTER);
     young.app.vals("CognitiveMap").tabs[0].go();
     young.app.flush();
-    assert.ok(abRows(young.frame).every((r) => r.delta === "first time" && !r.tick && /^(new ability|★ the tutor’s goal)$/.test(r.tag)), "nor on an ability: no level a month ago");
+    assert.ok(abRows(young.frame).every((r) => r.trend === "first month" && !r.end && /^(new ability|★ the tutor’s goal)$/.test(r.tag)), "nor on an ability: no level a month ago");
     await closed(young);
 
     // The indicators not read: one card as large as their rows, the head, the goal and Next standing; Try again reads them again.
