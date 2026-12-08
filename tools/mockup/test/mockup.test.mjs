@@ -682,7 +682,9 @@ test("the cognitive map's Skills: Main.dc.html opens it from its place, with the
       "Step “Foundation”, 64 of 100 To “Good” — 1 point of 100. The level grows with each task solved. This month the level rose by 6",
       "Step “Foundation”, 58 of 100 To “Good” — 7 points of 100. The level grows with each task solved. No level a month ago yet"], "the tooltip: the step, the next, the month");
     const first = cog.frame.querySelector(".cm-prof button.cm-ab");
-    assert.equal(cog.doc.getElementById(first.getAttribute("aria-describedby")).getAttribute("role"), "tooltip", "the row is described by its tooltip");
+    const tip = cog.doc.getElementById(first.getAttribute("aria-describedby"));
+    assert.equal(tip.getAttribute("role"), "tooltip", "the row is described by its tooltip");
+    assert.equal(tip.getAttribute("aria-hidden"), "true", "and named by its own words alone, the tooltip shown or not");
     assert.deepEqual([...cog.frame.querySelectorAll(".cm-ab-head .cm-h-steps > span")].map((e) => e.textContent), ["Beginning", "Foundation", "Good", "Mastery"], "the steps once, in the head");
     assert.deepEqual([...cog.frame.querySelectorAll(".cm-ab-head .cm-h:not(.cm-h-steps)")].map(flat), ["Ability", "Tasks from modules"], "no column of the month");
     assert.equal(cog.frame.querySelector(".cm-tick, .cm-band, .cm-ab-delta"), null, "no tick, band or column of the month");
@@ -788,7 +790,8 @@ test("the filter of modules: every number and tag of the modules chosen alone, a
     assert.equal(flat(two.frame.querySelector(".cm-sum")), "3 abilities across 2 modules of 4 · 80 tasks · 10 of 23 skills mastered");
     const rows = abRows(two.frame);
     assert.deepEqual(rows.map((r) => r.name + ": " + r.tag), ["Logic and reasoning: few data — 18 tasks", "Space and shapes: ", "Strategy: ★ the tutor’s goal"], "a strength needs two abilities with enough tasks shown");
-    assert.equal(flat(two.frame.querySelector(".cm-gone")), "No tasks in the chosen modules: Numbers and counting.");
+    assert.equal(two.frame.querySelector(".cm-gone"), null, "an ability with no task is named nowhere");
+    assert.doesNotMatch(flat(two.frame.querySelector(".cm-prof")), /Numbers and counting/);
     assert.deepEqual(main.state.cogKept, ["geo", "alg"], "kept on the device");
     assert.equal(main.state.cogOpening || null, null, "no cover: the filter asks for nothing");
     assert.equal(two.app.clock.pending.size, 0, "and waits for nothing");
@@ -1412,6 +1415,10 @@ test("the cognitive map's Progress: a week with nothing new, the history not rea
   const moving = [...css.matchAll(/(^|\})([^{}@]+)\{[^}]*transition:(?!none)/g)].map((m) => m[2].trim());
   assert.deepEqual(moving, [".cm-lt", ".cm-hc"]);
   assert.match(css, /@media \(prefers-reduced-motion: reduce\)\{[^@]*\.cm-hc,\.cm-lt\{transition:none\}\}/);
+  // Narrower than the level and the tasks side by side, the row has no tasks, nor the head their head; the row under the pointer or
+  // with the focus stands over the next, its tooltip with it.
+  assert.match(css, /\.cm-ab-rest\{[^}]*container-type:inline-size\} @container \(width < 560px\)\{\.cm-ab-rest>\.cm-ab-src\{display:none\}\}/);
+  assert.match(css, /\.cm-ab:hover,\.cm-ab:focus-visible\{z-index:1\}/);
 
   // A skill not assessed in the week's map: white in its frame, as skill-map frames it.
   for (const device of ["ipad", "phone"]) {

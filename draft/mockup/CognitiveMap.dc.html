@@ -64,9 +64,9 @@
 .cm-lockb{display:inline-flex;align-items:center;justify-content:center;gap:6px}
 .cm-lock{flex:none;width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
 
-/* Skills: the profile of abilities, one card, a row per area — its name and tag, its step and the change of the month, and the tasks from
-   its modules. The three stand side by side on the iPad; where they do not fit, the tasks go under the level, and narrower the level under
-   the name: each part wraps by the width it has, its sizes the same at every width. On the phone the heads go, the steps' names with them. */
+/* Skills: the profile of abilities, one card, a row per area with tasks — its name and tag, its step and the change of the month, and the
+   tasks from its modules. The three stand side by side on the iPad; below 560 of the rest, 300 + 20 + 240, and on the phone, the row has no
+   tasks — the window has them — nor the head their head; narrower the level goes under the name. On the phone the heads go. */
 .cm-prof{position:relative;margin-top:12px;box-sizing:border-box;background:#FFFFFF;border-radius:20px;padding:10px 10px 12px;display:flex;flex-direction:column}
 .cm-prof-top{display:flex;justify-content:flex-end;padding:0 6px 2px}
 .cm-filter{min-height:44px;padding:0 14px;border-radius:22px;background:#F2F2F7;color:#1D1D1F;font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
@@ -80,7 +80,7 @@
 .cm-ab-name{flex:0 1 230px;min-width:0;display:flex;flex-direction:column;gap:4px}
 .cm-ab-n{font-size:16px;line-height:20px;font-weight:600}
 .cm-ab-tag{min-height:17px;font-size:13px;line-height:17px;font-weight:600}
-.cm-ab-rest{flex:1 1 260px;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px}
+.cm-ab-rest{flex:1 1 260px;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;container-type:inline-size} @container (width < 560px){.cm-ab-rest>.cm-ab-src{display:none}}
 /* The level: its step's name and the chip of the month over the bar of four steps, one segment a step, each filled by its own share of
    the step; at 300 wide or more, each step's name fits over its segment in the head. */
 .cm-ab-lvl{position:relative;flex:3 1 300px;min-width:0;display:flex;flex-direction:column;gap:8px}
@@ -116,12 +116,11 @@
 .cm-src-l>span{display:inline-block;margin-right:10px;white-space:nowrap}
 /* A module's dot, its colour beside its name: a class of its own, apart from the chart's dots of Progress, placed absolute. */
 .cm-mdot{display:inline-block;flex:none;width:8px;height:8px;border-radius:4px;margin-right:5px;vertical-align:1px}
-.cm-gone{margin:8px 16px 0;font-size:14px;line-height:20px;color:#6E6E73}
+/* The query of each row's rest paints it on a layer of its own: the row under the pointer or with the focus is lifted, its tooltip over the next rows. */ .cm-ab:hover,.cm-ab:focus-visible{z-index:1}
 .cm-phone .cm-prof{margin-top:10px;border-radius:16px;padding:6px}
 .cm-phone .cm-ab{min-height:0;border-radius:14px;padding:12px 36px 12px 12px}
 .cm-phone .cm-ab-head{display:none}
 .cm-phone .cm-ab-chev{right:10px}
-.cm-phone .cm-gone{margin:8px 12px 4px}
 
 /* An area's pop-over: over the right of the card on the iPad, a sheet from the bottom on the phone. */
 .cm-pad .cm-abpop{position:absolute;right:18px;top:18px;width:min(400px,calc(100% - 36px));padding:20px 22px;gap:14px;transform-origin:top right}
@@ -426,7 +425,6 @@
 .cm.cm-win .cm-prof{margin-top:clamp(10px, calc(10px + 0.00248756 * (100vw - 390px)), 12px);border-top-left-radius:clamp(16px, calc(16px + 0.00497512 * (100vw - 390px)), 20px);border-top-right-radius:clamp(16px, calc(16px + 0.00497512 * (100vw - 390px)), 20px);border-bottom-right-radius:clamp(16px, calc(16px + 0.00497512 * (100vw - 390px)), 20px);border-bottom-left-radius:clamp(16px, calc(16px + 0.00497512 * (100vw - 390px)), 20px);padding-top:clamp(6px, calc(6px + 0.00497512 * (100vw - 390px)), 10px);padding-right:clamp(6px, calc(6px + 0.00497512 * (100vw - 390px)), 10px);padding-bottom:clamp(6px, calc(6px + 0.00746269 * (100vw - 390px)), 12px);padding-left:clamp(6px, calc(6px + 0.00497512 * (100vw - 390px)), 10px)}
 .cm.cm-win .cm-ab{min-height:clamp(0px, calc(0px + 0.09701493 * (100vw - 390px)), 78px);border-top-left-radius:clamp(14px, calc(14px + 0.00248756 * (100vw - 390px)), 16px);border-top-right-radius:clamp(14px, calc(14px + 0.00248756 * (100vw - 390px)), 16px);border-bottom-right-radius:clamp(14px, calc(14px + 0.00248756 * (100vw - 390px)), 16px);border-bottom-left-radius:clamp(14px, calc(14px + 0.00248756 * (100vw - 390px)), 16px);padding-right:clamp(36px, calc(36px + 0.00497512 * (100vw - 390px)), 40px);padding-left:clamp(12px, calc(12px + 0.00497512 * (100vw - 390px)), 16px)}
 .cm.cm-win .cm-ab-chev{right:clamp(10px, calc(10px + 0.00248756 * (100vw - 390px)), 12px)}
-.cm.cm-win .cm-gone{margin-right:clamp(12px, calc(12px + 0.00497512 * (100vw - 390px)), 16px);margin-bottom:clamp(0px, calc(4px + -0.00497512 * (100vw - 390px)), 4px);margin-left:clamp(12px, calc(12px + 0.00497512 * (100vw - 390px)), 16px)}
 .cm.cm-win .cm-gain{height:clamp(22px, calc(22px + 0.00248756 * (100vw - 390px)), 24px);padding-right:clamp(7px, calc(7px + 0.00248756 * (100vw - 390px)), 9px);padding-left:clamp(7px, calc(7px + 0.00248756 * (100vw - 390px)), 9px);border-top-left-radius:clamp(11px, calc(11px + 0.00124378 * (100vw - 390px)), 12px);border-top-right-radius:clamp(11px, calc(11px + 0.00124378 * (100vw - 390px)), 12px);border-bottom-right-radius:clamp(11px, calc(11px + 0.00124378 * (100vw - 390px)), 12px);border-bottom-left-radius:clamp(11px, calc(11px + 0.00124378 * (100vw - 390px)), 12px)}
 .cm.cm-win .cm-go{height:clamp(44px, calc(48px + -0.00497512 * (100vw - 390px)), 48px);font-size:clamp(15px, calc(16px + -0.00124378 * (100vw - 390px)), 16px)}
 .cm.cm-win .cm-qi{min-height:clamp(48px, calc(48px + 0.00497512 * (100vw - 390px)), 52px);row-gap:clamp(10px, calc(10px + 0.00248756 * (100vw - 390px)), 12px);column-gap:clamp(10px, calc(10px + 0.00248756 * (100vw - 390px)), 12px);padding-top:clamp(5px, calc(5px + 0.00124378 * (100vw - 390px)), 6px);padding-bottom:clamp(5px, calc(5px + 0.00124378 * (100vw - 390px)), 6px)}
@@ -647,7 +645,7 @@
         <span class="cm-ab-lvl">
           <span class="cm-ab-lw"><span class="cm-step">{{r.step}}</span><span class="{{r.trendCls}}">{{r.trend}}</span></span>
           <span class="cm-steps" aria-hidden="true"><sc-for list="{{r.bar}}" as="b" hint-placeholder-count="4"><span class="cm-seg"><span class="cm-seg-b" style="width: {{b.w}}"></span><span style="left: {{b.w}}; width: {{b.ew}}; background: {{r.endC}}"></span></span></sc-for></span>
-          <span class="cm-lt" role="tooltip" id="{{r.tipId}}"><span class="cm-lt-t">{{r.tipT}}</span> <span>{{r.tipN}}</span> <span class="cm-lt-c"><sc-if value="{{r.endC}}" hint-placeholder-val="{{ true }}"><i style="background: {{r.endC}}"></i></sc-if>{{r.tipC}}</span></span>
+          <span class="cm-lt" role="tooltip" id="{{r.tipId}}" aria-hidden="true"><span class="cm-lt-t">{{r.tipT}}</span> <span>{{r.tipN}}</span> <span class="cm-lt-c"><sc-if value="{{r.endC}}" hint-placeholder-val="{{ true }}"><i style="background: {{r.endC}}"></i></sc-if>{{r.tipC}}</span></span>
         </span>
           <sc-if value="{{many}}" hint-placeholder-val="{{ true }}">
             <span class="cm-ab-src">
@@ -665,7 +663,6 @@
       <svg class="cm-ab-chev" viewBox="0 0 20 20" aria-hidden="true"><path d="M8 5l5 5-5 5" fill="none" stroke="#8E8E93" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
     </button>
   </sc-for>
-  <sc-if value="{{gone}}" hint-placeholder-val="{{ false }}"><p class="cm-gone">{{gone}}</p></sc-if>
   <!-- ============ An ability's window: its level by module, the shares at the first try and with a hint, its strongest and hardest skill, the goal's button and its skills ============ -->
   <sc-if value="{{hasAp}}" hint-placeholder-val="{{ false }}">
     <div class="cm-pop cm-abpop" role="dialog" aria-labelledby="cm-ap-title">
@@ -1413,7 +1410,7 @@ class Component extends DCLogic {
         known: src.reduce((s, x) => s + x.known, 0), total: src.reduce((s, x) => s + x.total, 0) };
     }).filter(Boolean);
     const modTasks = (k) => pairs.reduce((s, a) => s + a.src.filter((x) => x.k === k).reduce((n, x) => n + x.t, 0), 0);
-    return { avail, act, isAll: act.length === avail.length, A, modTasks, hidden: pairs.filter((a) => !A.some((x) => x.name === a.name)).map((a) => a.name) };
+    return { avail, act, isAll: act.length === avail.length, A, modTasks };
   }
   // The filter's modules, kept on the device by Main.dc.html — its prop kept, which keep sets — or by the map drawn alone; null for all.
   kept() { const k = typeof this.props.keep === 'function' ? this.props.kept : this.state.fsel; return Array.isArray(k) ? k : null; }
@@ -1722,7 +1719,6 @@ class Component extends DCLogic {
       startNote: (G ? 'Start chooses across all modules and may begin with another skill. ' : 'Start chooses across all modules. ') + 'Reviews and probes come in their own time.',
       skillsOn: onSkills && !loading, skillsBusy: onSkills && loading, onSkills, offSkills: !onSkills, h, p,
       rows, many, one, srcHead: many ? 'Tasks from modules' : 'Skills', f, hasAp: !!P, ap, steps: STEPS,
-      gone: F.hidden.length ? 'No tasks in the chosen modules: ' + F.hidden.join(', ') + '.' : '',
       sheetOn, sh, closeSheet: () => this.setState({ sheet: null }),
       legendOn, legendStr: String(legendOn), toggleLegend: () => loading || this.setState({ pop: S.pop === 'legend' ? null : 'legend', ab: null }),
       legendPos: PH ? '' : 'position: absolute; right: 0; top: calc(100% + 8px); width: 300px; transform-origin: top right',

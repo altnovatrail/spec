@@ -217,9 +217,9 @@ export const STATES = [
   { name: "cog-filter", desktop: true, title: "The cognitive map, the filter of modules open: All modules, then each module with its tasks", from: "cog", shows: "All modules", run: (t) => t.vals("CognitiveMap").f.toggle() },
   {
     name: "cog-filter-two", desktop: true,
-    title: "The cognitive map, two modules chosen, Visual geometry and Algorithmics, the list open: the numbers of those alone, and the ability with no task in them named under the rows",
+    title: "The cognitive map, two modules chosen, Visual geometry and Algorithmics, the list open: the numbers of those alone, the ability with no task in them gone and named nowhere",
     from: "cog-filter",
-    shows: "No tasks in the chosen modules: Numbers and counting.",
+    shows: "Modules: 2 of 4",
     run: (t) => {
       t.vals("CognitiveMap").f.mods[1].toggle();
       t.settle();
