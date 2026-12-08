@@ -11,4 +11,4 @@ paths:
 
 Beside them, `types/canvas/` holds the types of the element `<novatrail-canvas>`, the contract of `canvas` and `app`, which are written by hand and which `just types` leaves as they are. `tsc` takes them by `tools/types/canvas.check.ts`, with the DOM, from the same package, and holds the element's marks to the message `Mark` of the contract between `app` and `api`, `novatrail.api.v1`, from the npm package of the contracts' code built of the working tree.
 
-`just types` also writes the page of the workbook as JSON, `format/page.json` and its vectors, under `types/page/`, and the closed list of areas, `format/areas.json`, under `types/areas/`, which the npm package carries. The Go code of the types is checked by the Go recipes too: `.claude/rules/go.md`.
+`just types` also writes the page of the workbook as JSON, `format/page.json` and its vectors, under `types/page/`, the closed list of areas, `format/areas.json`, under `types/areas/`, and the vectors of the reading of marks, `format/vectors/marks/`, under `types/marks/`, which the npm package carries. The Go code of the types is checked by the Go recipes too: `.claude/rules/go.md`.

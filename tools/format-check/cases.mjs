@@ -21,6 +21,7 @@ import { answerSlotsOf, itemVerdict, slotBreaches, slotVerdict, trapOf } from ".
 import { PACKAGE_FILES, VERSION_PART, VERSION_RULES, compareVersions, formatVersionCompare, isPackageFolder, packageFromFiles, placesOf, semverOf, shownAt } from "./versions.mjs";
 import { YAML_RULES, readModuleFile } from "./yaml.mjs";
 import { proofMaps } from "./scenekeys.mjs";
+import { THRESHOLDS, middlesOnLoops, readMarks, signedArea, squaredToSegment, within } from "./marks.mjs";
 
 // What an invalid example never names: it names the keyword that failed inside them instead.
 const NEVER_NAMED = new Set(["$ref", "allOf", "properties", "items", "if", "then", "else"]);
@@ -771,6 +772,81 @@ export function checkSceneKeyVector(bytes, { validate }) {
     if (mapped !== maps) problems.push({ line: 0, message: `proof ${at + 1}: ${JSON.stringify(proof)} ${mapped ? "maps" : "maps to nothing"}, not as the vector says` });
   });
   return problems;
+}
+
+// A vector of the reading of marks: the YAML rules, the schema of such vectors, its places each
+// named once, each polygon of an outline of an area above 0, within its box, its sides crossing none
+// of the others and overlapping no other polygon of the outline, every place a mark names one of
+// them, every place's middle clear of each loop's sides, and the marks that its strokes make on its places, each once and in any order,
+// and the place or group that the last loop circles, as the format text reads them — the same with
+// each threshold 1 percent higher or lower, so that no rounding decides the case.
+export function checkMarkVector(bytes, { validate }) {
+  const { problems, value } = vectorStart(bytes, validate, "mark vectors");
+  if (!value) return problems;
+  const seen = new Set();
+  value.places.forEach((place, at) => {
+    if (seen.has(place.id)) problems.push({ line: 0, message: `place ${at + 1}: ${place.id} is named twice` });
+    seen.add(place.id);
+    const { x, y, width, height } = place.box;
+    (place.outline ?? []).forEach((polygon, p) => {
+      if (!(Math.abs(signedArea(polygon)) > 0)) problems.push({ line: 0, message: `place ${place.id}: polygon ${p + 1} of its outline has no area` });
+      if (polygon.some(([px, py]) => px < x || px > x + width || py < y || py > y + height)) problems.push({ line: 0, message: `place ${place.id}: polygon ${p + 1} of its outline runs out of its box` });
+      if (!isSimple(polygon)) problems.push({ line: 0, message: `place ${place.id}: polygon ${p + 1} of its outline has sides that cross` });
+      (place.outline ?? []).slice(p + 1).forEach((other, q) => {
+        if (overlap(polygon, other)) problems.push({ line: 0, message: `place ${place.id}: polygons ${p + 1} and ${p + q + 2} of its outline overlap` });
+      });
+    });
+  });
+  for (const entry of [...value.marks, ...(value.last_loop ? [value.last_loop] : [])]) {
+    for (const id of entry.group ?? [entry.place]) if (!seen.has(id)) problems.push({ line: 0, message: `a mark names ${id}, which is no place of the vector` });
+  }
+  if (problems.length) return problems;
+  for (const { stroke, place } of middlesOnLoops(value.places, value.strokes)) problems.push({ line: 0, message: `the middle of ${place} lies within 1 of a side of stroke ${stroke}, a loop: a case keeps every middle clear of each loop` });
+  const keyOf = (entry) => JSON.stringify(entry.group ? ["loop", ...[...entry.group].sort(byCodeUnits)] : [entry.mark, entry.place]);
+  const describe = (entry) => (entry.group ? `a loop round ${entry.group.join(", ")}` : `${entry.mark} on ${entry.place}`);
+  const { marks, lastLoop } = readMarks(value.places, value.strokes);
+  const read = new Set(marks.map(keyOf));
+  const given = new Set(value.marks.map(keyOf));
+  if (given.size !== value.marks.length) problems.push({ line: 0, message: "a mark stands twice among marks" });
+  for (const entry of marks) if (!given.has(keyOf(entry))) problems.push({ line: 0, message: `the strokes make ${describe(entry)}, which marks does not hold` });
+  for (const entry of value.marks) if (!read.has(keyOf(entry))) problems.push({ line: 0, message: `marks holds ${describe(entry)}, which the strokes do not make` });
+  const loopOf = (entry) => (entry ? keyOf({ ...entry, mark: "loop" }) : null);
+  if (loopOf(lastLoop) !== loopOf(value.last_loop)) problems.push({ line: 0, message: `the last loop circles ${lastLoop ? (lastLoop.group ?? [lastLoop.place]).join(", ") : "nothing"}, not as last_loop says` });
+  if (problems.length) return problems;
+  const readingOf = (reading) => JSON.stringify([[...new Set(reading.marks.map(keyOf))].sort(byCodeUnits), loopOf(reading.lastLoop)]);
+  const reading = readingOf({ marks, lastLoop });
+  for (const [name, threshold] of Object.entries(THRESHOLDS)) {
+    for (const factor of [0.99, 1.01]) {
+      if (readingOf(readMarks(value.places, value.strokes, { ...THRESHOLDS, [name]: threshold * factor })) !== reading) {
+        problems.push({ line: 0, message: `the marks change with ${name} at ${threshold * factor}, 1 percent off ${threshold}: a case stands clear of each threshold` });
+      }
+    }
+  }
+  return problems;
+}
+
+// The sides of a polygon of points [x, y], its last point joined to its first.
+const sidesOf = (polygon) => polygon.map((corner, i) => [corner, polygon[(i + 1) % polygon.length]]);
+// On which side of the line from a to b the point c lies: above 0 on the left, below on the right.
+const turn = ([ax, ay], [bx, by], [cx, cy]) => (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
+// Whether two segments cross, each passing strictly through the other.
+const cross = ([a, b], [c, d]) => turn(a, b, c) * turn(a, b, d) < 0 && turn(c, d, a) * turn(c, d, b) < 0;
+// Whether two segments meet at all: they cross, or an end of one lies on the other.
+const meet = (s, t) => cross(s, t) || [s[0], s[1]].some((point) => squaredToSegment(point, ...t) === 0) || [t[0], t[1]].some((point) => squaredToSegment(point, ...s) === 0);
+
+// Whether a polygon's sides meet only where two neighbours share a corner.
+function isSimple(polygon) {
+  const sides = sidesOf(polygon);
+  return sides.every((side, i) => sides.every((other, j) => j <= i + 1 || (i === 0 && j === sides.length - 1) || !meet(side, other)));
+}
+
+// Whether two polygons overlap: a side of one crosses a side of the other, or a corner of one lies
+// within the other off its sides. Polygons that share a side or a corner, as two faces of a cube do,
+// do not overlap.
+function overlap(a, b) {
+  if (sidesOf(a).some((side) => sidesOf(b).some((other) => cross(side, other)))) return true;
+  const inside = (point, polygon) => within(point, polygon) && sidesOf(polygon).every((side) => squaredToSegment(point, ...side) > 0);
+  return a.some((point) => inside(point, b)) || b.some((point) => inside(point, a));
 }
 
 // A vector of the generator: the YAML rules, the schema of such vectors, the state that

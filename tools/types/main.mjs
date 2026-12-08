@@ -134,6 +134,17 @@ export function pageFiles(root) {
   return [[`${PAGE_DIR}/page.json`, json("format/page.yaml")], ...cases.map((name) => [`${PAGE_DIR}/vectors/${name.replace(/\.yaml$/, ".json")}`, json(`format/vectors/pages/${name}`)])];
 }
 
+// The vectors of the reading of marks as JSON, for code that reads no YAML: each case,
+// format/vectors/marks/<case>.yaml, as types/marks/<case>.json, which the npm package carries. None
+// when the format has no such vectors.
+export const MARKS_DIR = "types/marks";
+export function marksFiles(root) {
+  const vectors = path.join(root, "format", "vectors", "marks");
+  if (!fs.existsSync(vectors)) return [];
+  const cases = fs.readdirSync(vectors).filter((name) => name.endsWith(".yaml")).sort(byCodeUnits);
+  return cases.map((name) => [`${MARKS_DIR}/${name.replace(/\.yaml$/, ".json")}`, jsonOf(root, `format/vectors/marks/${name}`)]);
+}
+
 // The closed list of areas as JSON, for code that reads no YAML: format/areas.yaml as
 // types/areas/areas.json, which the npm package carries. None when the format has no such list.
 export const AREAS_DIR = "types/areas";
@@ -161,7 +172,7 @@ export function generate(root) {
   const consentAge = { model: buildModel(ages.schemas, [], ages.options), version: ages.version };
   const exportPart = readExport(root);
   const exported = { model: buildModel(exportPart.schemas, [], exportPart.options), version: exportPart.version };
-  const files = new Map([...goFiles(model, version, admission, deployment, legal, consentAge, exported), ...tsFiles(model, version, admission, deployment, legal, consentAge, exported), ...pageFiles(root), ...areasFiles(root)]);
+  const files = new Map([...goFiles(model, version, admission, deployment, legal, consentAge, exported), ...tsFiles(model, version, admission, deployment, legal, consentAge, exported), ...pageFiles(root), ...areasFiles(root), ...marksFiles(root)]);
   return { model, admission: admission.model, deployment: deployment.model, legal: legal.model, consentAge: consentAge.model, exported: exported.model, files };
 }
 

@@ -38,6 +38,7 @@ var typesByName = map[string]func() any{
 	"formatv0.LeakVector":         func() any { return new(formatv0.LeakVector) },
 	"formatv0.Lesson":             func() any { return new(formatv0.Lesson) },
 	"formatv0.Manifest":           func() any { return new(formatv0.Manifest) },
+	"formatv0.MarkVector":         func() any { return new(formatv0.MarkVector) },
 	"formatv0.Memo":               func() any { return new(formatv0.Memo) },
 	"formatv0.ModuleIndex":        func() any { return new(formatv0.ModuleIndex) },
 	"formatv0.PackageVector":      func() any { return new(formatv0.PackageVector) },

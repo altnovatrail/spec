@@ -102,7 +102,7 @@ test("the base fixture is green, and its invalid examples pin how ajv names an e
   try {
     const { errors, stats } = checkFormat(root);
     assert.deepEqual(errors, []);
-    assert.deepEqual(stats, { schemas: 8, examples: 15, vectors: 24, rules: 23, openViews: 1, verdicts: 1, leaks: 1, sceneKeys: 0, random: 1, templates: 1, tiers: 0, pages: 0, packages: 0, indexes: 0, versions: 0 });
+    assert.deepEqual(stats, { schemas: 8, examples: 15, vectors: 24, rules: 23, openViews: 1, verdicts: 1, leaks: 1, sceneKeys: 0, marks: 0, random: 1, templates: 1, tiers: 0, pages: 0, packages: 0, indexes: 0, versions: 0 });
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }

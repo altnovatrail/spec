@@ -59,7 +59,7 @@ import { buildModel } from "./model.mjs";
 const FORMAT = "format";
 // The vectors whose folders hold a file of a schema's for each case, by folder; those of verdicts in
 // a folder for each check kind.
-const VECTOR_FILES = { leaks: "leak-vector", random: "random-vector", templates: "template-vector", tiers: "tier-vector", pages: "page-vector", "scene-keys": "scene-key-vector" };
+const VECTOR_FILES = { leaks: "leak-vector", random: "random-vector", templates: "template-vector", tiers: "tier-vector", pages: "page-vector", "scene-keys": "scene-key-vector", marks: "mark-vector" };
 const VERDICTS = "verdicts";
 const VERDICT_VECTOR = "verdict-vector";
 // The vectors whose cases are folders: a module and its package, a release and its index.

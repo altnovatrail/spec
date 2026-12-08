@@ -1553,8 +1553,9 @@ export interface ExpectedMark {
  * Mark is the type of lesson.schema.json#/$defs/mark.
  *
  * A learner's mark, as canvas reads it: loop, a loop round a place or a group; cross_out, an open
- * stroke across a place; underline, a flat stroke under a word; bar, a stroke in a gap; tick, one
- * stroke in a cell, ✓; cross, two or more strokes in a cell, ✗.
+ * stroke across a place; underline, a flat stroke under a word; bar, a stroke in a gap; tick, ✓ in
+ * a cell, one stroke or two that join end to end; cross, ✗ in a cell, any other two strokes or
+ * more.
  */
 export type Mark = "loop" | "cross_out" | "underline" | "bar" | "tick" | "cross";
 
@@ -2696,6 +2697,128 @@ export interface SearchedText {
    * them, in any order: empty when it finds none.
    */
   readonly leaks: readonly string[];
+}
+
+// The types of mark-vector.schema.json.
+
+/**
+ * MarkVector is the type of mark-vector.schema.json.
+ *
+ * A test vector of the reading of marks, vectors/marks/<case>.yaml: the places of a step and the
+ * learner's strokes, in the paper's units, and the marks that the reading gives. It describes no
+ * part of a module.
+ */
+export interface MarkVector {
+  /**
+   * The places that the strokes are read against, each ID once; where two hold the same share of a
+   * stroke, the first of them takes it.
+   */
+  readonly places: readonly ReadPlace[];
+  /**
+   * The learner's strokes, in the order they were drawn.
+   */
+  readonly strokes: readonly (readonly Point[])[];
+  /**
+   * Every mark that the reading gives, each once, in any order: on one place, or a loop round a
+   * group of places, its places in any order.
+   */
+  readonly marks: readonly ExpectedMark[];
+  /**
+   * The place, or the group of places, that the last loop drawn circles; left out when no loop
+   * circles one.
+   */
+  readonly last_loop?: LastLoop;
+}
+
+/**
+ * ReadPlace is the type of mark-vector.schema.json#/$defs/read_place.
+ *
+ * A place as the reading takes it: its ID, how it is read, its box and its outline.
+ */
+export interface ReadPlace {
+  /**
+   * The place's ID.
+   */
+  readonly id: PlaceID;
+  /**
+   * How the place is read, left out for a part read as any part: word, a word of the step's
+   * statement; cell, a part the step expects a tick or a cross on; gap, a part the step expects a
+   * bar in.
+   */
+  readonly as?: ReadPlaceAs;
+  /**
+   * Its box.
+   */
+  readonly box: Box;
+  /**
+   * Of a part whose widget reports one, its outline: one polygon or more, within the box, each of
+   * an area above 0, which the place is read against in place of its box.
+   */
+  readonly outline?: readonly Polygon[];
+}
+
+/**
+ * ReadPlaceAs is the type of mark-vector.schema.json#/$defs/read_place/properties/as.
+ *
+ * How the place is read, left out for a part read as any part: word, a word of the step's
+ * statement; cell, a part the step expects a tick or a cross on; gap, a part the step expects a bar
+ * in.
+ */
+export type ReadPlaceAs = "word" | "cell" | "gap";
+
+/**
+ * Box is the type of mark-vector.schema.json#/$defs/box.
+ *
+ * A rectangle in the paper's units, from its top left corner.
+ */
+export interface Box {
+  /**
+   * Its left edge.
+   */
+  readonly x: number;
+  /**
+   * Its top edge.
+   */
+  readonly y: number;
+  /**
+   * Its width.
+   */
+  readonly width: number;
+  /**
+   * Its height.
+   */
+  readonly height: number;
+}
+
+/**
+ * Polygon is the type of mark-vector.schema.json#/$defs/polygon.
+ *
+ * A polygon: its corners in order round it, the last joined to the first, its sides crossing none
+ * of the others.
+ */
+export type Polygon = readonly Point[];
+
+/**
+ * Point is the type of mark-vector.schema.json#/$defs/point.
+ *
+ * A point in the paper's units, [x, y]: its distance from the left edge, then from the top edge.
+ */
+export type Point = readonly number[];
+
+/**
+ * LastLoop is the type of mark-vector.schema.json#/$defs/last_loop.
+ *
+ * What a loop circles: one place, or a group of places.
+ */
+export interface LastLoop {
+  /**
+   * The one place it circles.
+   */
+  readonly place?: PlaceID;
+  /**
+   * The places it circles together, in any order.
+   */
+  readonly group?: readonly PlaceID[];
 }
 
 // The types of package-vector.schema.json.

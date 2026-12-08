@@ -9,7 +9,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { TAR } from "../../shared.mjs";
-import { EXPORT_V2_LINE, EXPORT_V3_LINE, EXPORT_V4_LINE, EXPORT_V5_LINE, EXPORT_V6_LINE, EXPORT_V7_LINE, EXPORT_V8_LINE, EXPORT_V9_LINE, EXPORT_V10_LINE, EXPORT_V11_LINE, FIRST_ADMISSION_LINE, FIRST_CANVAS_LINE, FIRST_CONSENT_AGE_LINE, FIRST_DEPLOYMENT_LINE, FIRST_EXPORT_LINE, FIRST_LEGAL_LINE, LEGAL_V2_LINE, LEGAL_V3_LINE, FIRST_PAGE_LINE, FIRST_AREAS_LINE, FIRST_WIDGET_PROTOCOL_LINE, NAME, archiveOf, checkArchive, filesOf, manifestOf, packOf, writePackage } from "../npm.mjs";
+import { EXPORT_V2_LINE, EXPORT_V3_LINE, EXPORT_V4_LINE, EXPORT_V5_LINE, EXPORT_V6_LINE, EXPORT_V7_LINE, EXPORT_V8_LINE, EXPORT_V9_LINE, EXPORT_V10_LINE, EXPORT_V11_LINE, FIRST_ADMISSION_LINE, FIRST_CANVAS_LINE, FIRST_CONSENT_AGE_LINE, FIRST_DEPLOYMENT_LINE, FIRST_EXPORT_LINE, FIRST_LEGAL_LINE, LEGAL_V2_LINE, LEGAL_V3_LINE, FIRST_PAGE_LINE, FIRST_AREAS_LINE, FIRST_WIDGET_PROTOCOL_LINE, FIRST_MARKS_LINE, NAME, archiveOf, checkArchive, filesOf, manifestOf, packOf, writePackage } from "../npm.mjs";
 import { treeOf } from "../../npm-package.mjs";
 import { compareLines } from "../../release/version.mjs";
 import { scratchRepository, writeFile } from "../../release/test/repository.mjs";
@@ -125,7 +125,7 @@ test("from the line 0.24 on, the package holds the closed list of areas, as JSON
   const tree = treeOf(spec);
   for (const version of ["0.24.0", "1.0.0"]) {
     const files = filesOf(version, tree);
-    const format = files.filter(({ file }) => file.startsWith("format/"));
+    const format = files.filter(({ file }) => file.startsWith("format/") && !file.startsWith("format/vectors/marks/"));
     assert.deepEqual(format.at(-1), { file: "format/areas.json", from: "types/areas/areas.json" }, version);
     assert.equal(format.length, 2 + fs.readdirSync(path.join(spec, "format", "vectors", "pages")).length, version);
     assert.equal(JSON.parse(fs.readFileSync(path.join(spec, "types", "areas", "areas.json"), "utf8")).subjects.mathematics, "numbers");
@@ -412,6 +412,27 @@ test("the script packs spec's own package and prints the archive's path, or says
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
+});
+
+// canvas reads a learner's strokes as marks by the vectors of this package.
+test("from the line 0.31 on, the package holds the vectors of the reading of marks, as JSON, after the areas", () => {
+  assert.equal(FIRST_MARKS_LINE, "0.31");
+  const tree = treeOf(spec);
+  const cases = fs.readdirSync(path.join(spec, "format", "vectors", "marks")).filter((name) => name.endsWith(".yaml")).sort();
+  assert.ok(cases.includes("a-tick-in-two-strokes.yaml"));
+  for (const version of ["0.31.0", "1.0.0"]) {
+    const format = filesOf(version, tree).filter(({ file }) => file.startsWith("format/"));
+    const at = format.findIndex(({ file }) => file === "format/areas.json");
+    assert.deepEqual(format.slice(at + 1), cases.map((name) => ({ file: `format/vectors/marks/${name.replace(/\.yaml$/, ".json")}`, from: `types/marks/${name.replace(/\.yaml$/, ".json")}` })), version);
+    const manifest = manifestOf(version);
+    assert.equal(manifest.exports["./format/vectors/marks/*.json"], "./format/vectors/marks/*.json");
+    assert.match(manifest.description, /And the test vectors of the reading of marks, as JSON/);
+  }
+  const vector = JSON.parse(fs.readFileSync(path.join(spec, "types", "marks", "a-tick-in-two-strokes.json"), "utf8"));
+  assert.deepEqual(vector.marks, [{ place: "B-no-hat", mark: "tick" }, { place: "C-horns", mark: "cross" }]);
+  assert.equal(filesOf("0.30.9", tree).some(({ file }) => file.startsWith("format/vectors/marks/")), false);
+  assert.equal(manifestOf("0.30.9").exports["./format/vectors/marks/*.json"], undefined);
+  assert.doesNotMatch(manifestOf("0.30.9").description, /reading of marks/);
 });
 
 test("from the line 0.26 on, the package holds the widget protocol's schemas, cases and documents, at their paths in the tree", () => {

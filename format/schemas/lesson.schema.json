@@ -929,7 +929,7 @@
         "tick",
         "cross"
       ],
-      "description": "A learner's mark, as canvas reads it: loop, a loop round a place or a group; cross_out, an open stroke across a place; underline, a flat stroke under a word; bar, a stroke in a gap; tick, one stroke in a cell, ✓; cross, two or more strokes in a cell, ✗."
+      "description": "A learner's mark, as canvas reads it: loop, a loop round a place or a group; cross_out, an open stroke across a place; underline, a flat stroke under a word; bar, a stroke in a gap; tick, ✓ in a cell, one stroke or two that join end to end; cross, ✗ in a cell, any other two strokes or more."
     },
     "wrong_mark": {
       "type": "object",
