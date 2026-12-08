@@ -467,8 +467,8 @@ function readMarks(places, strokes) {
 
 // The check marks of a step, as the format gives it: each place named holds its mark and no other,
 // and unless others are ignored no other place holds one; where the step expects one loop, the last
-// loop drawn is the answer. The first entry of wrong that matches a wrong place gives the words, and
-// every wrong place gets a ring.
+// loop drawn is the answer. The first entry of wrong that matches a wrong place gives the words; a
+// ring goes round a place or group that holds a wrong mark, none round one that only lacks its own.
 function judgeMarks(check, read) {
   const key = (e) => (e.group ? 'g:' + [...e.group].sort().join(',') : e.place);
   const oneLoop = check.places.filter((e) => e.mark === 'loop').length === 1;
@@ -478,14 +478,17 @@ function judgeMarks(check, read) {
   for (const m of got) held.set(key(m), (held.get(key(m)) || []).concat([m.mark]));
   const named = new Set(check.places.map(key)), wrong = [];
   for (const e of check.places) {
-    const marks = held.get(key(e)) || [], at = e.group ? e.group[0] : e.place;
-    if (!marks.includes(e.mark)) wrong.push({ place: at, mark: 'none' });
-    for (const m of marks) if (m !== e.mark) wrong.push({ place: at, mark: m });
+    const marks = held.get(key(e)) || [], at = e.group || [e.place];
+    if (!marks.includes(e.mark)) wrong.push({ at, mark: 'none' });
+    for (const m of marks) if (m !== e.mark) wrong.push({ at, mark: m });
   }
-  if (check.others !== 'ignored') for (const m of got) if (!named.has(key(m))) wrong.push({ place: m.group ? m.group[0] : m.place, mark: m.mark });
+  if (check.others !== 'ignored') for (const m of got) if (!named.has(key(m))) wrong.push({ at: m.group || [m.place], mark: m.mark });
   if (!wrong.length) return { right: true };
-  const entry = (check.wrong || []).find((e) => wrong.some((w) => w.place === e.place && (e.mark === undefined || e.mark === w.mark)));
-  return { right: false, text: entry ? entry.text : check.otherwise, trap: !!(entry && entry.trap), rings: [...new Set(wrong.map((w) => w.place))] };
+  const entry = (check.wrong || []).find((e) => wrong.some((w) => w.at.includes(e.place) && (e.mark === undefined || e.mark === w.mark)));
+  // A ring goes round a place that holds a wrong mark, and round a group as one; none round a place
+  // that only lacks its mark, as it would show the answer.
+  const rings = [...new Map(wrong.filter((w) => w.mark !== 'none').map((w) => [w.at.join(','), w.at])).values()];
+  return { right: false, text: entry ? entry.text : check.otherwise, trap: !!(entry && entry.trap), rings };
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -864,7 +867,12 @@ class Component extends DCLogic {
     const marksStep = !!step.marks, drawStage = !!step.marks || !!solo;
     const why = at === 'box' && s.ok ? STEPS.why : null, whyOpt = why && s.why != null ? why.fork.options[s.why] : null;
     const shownIds = s.hint && !ok && step.hint ? step.hint.arguments.parts : [];
-    const box = (id, pad) => { const b = (this.places().find((p) => p.id === id) || {}).box; return b ? { x: Math.round(b.x - pad), y: Math.round(b.y - pad), w: Math.round(b.width + 2 * pad), h: Math.round(b.height + 2 * pad) } : null; };
+    const box = (ids, pad) => {
+      const bs = [].concat(ids).map((id) => (this.places().find((p) => p.id === id) || {}).box).filter(Boolean);
+      if (!bs.length) return null;
+      const x0 = Math.min(...bs.map((b) => b.x)), y0 = Math.min(...bs.map((b) => b.y)), x1 = Math.max(...bs.map((b) => b.x + b.width)), y1 = Math.max(...bs.map((b) => b.y + b.height));
+      return { x: Math.round(x0 - pad), y: Math.round(y0 - pad), w: Math.round(x1 - x0 + 2 * pad), h: Math.round(y1 - y0 + 2 * pad) };
+    };
     const ringIds = solo ? (last && !soloOk ? [last] : []) : at === 'recognize' ? [] : s.rings;
 
     const card = ({ c, sz, group }) => {

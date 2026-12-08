@@ -239,7 +239,7 @@ Each state is reached the way a person reaches it in Play, from the state before
 | `signs-key-1-right` | Key, step 1 of 4, Notice: both signs underlined in the question, Correct, and Next step | Epic E40, for the author's approval |
 | `signs-key-2-not-yet` | Key, step 2, Try: a card with horns crossed out — Not yet, its words, a ring round each place to look at again | Epic E40, for the author's approval |
 | `signs-key-2-hint` | Key, step 2, Hint before a verdict: the leading question, and the tutor shows card A on the widget by show | Epic E40, for the author's approval |
-| `signs-key-3-trap` | Key, step 3, Conclude: a card with a hat circled — the trap on the step's chip, its words, the rings | Epic E40, for the author's approval |
+| `signs-key-3-trap` | Key, step 3, Conclude: a card with a hat circled — the trap on the step's chip, its words, a ring round that card alone: a card that only lacks its mark gets none | Epic E40, for the author's approval |
 | `signs-key-3-right` | Key, step 3: the cards with a hat crossed out, the one left circled, Correct | Epic E40, for the author's approval |
 | `signs-key-4-not-yet` | Key, step 4, Record: the table of signs under the cards, a cell wrong — its row's question and its ring | Epic E40, for the author's approval |
 | `signs-key-4-right` | Key, step 4: every cell ✓ or ✗, a ✓ in two strokes among them read as ✓, Correct | Epic E40, for the author's approval |

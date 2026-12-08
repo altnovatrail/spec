@@ -89,21 +89,24 @@ test("the lesson reads the marks of every vector of format/vectors/marks/ as the
 
 // The lesson judges a step by the format's check marks: the marks expected, the last loop alone where
 // one loop is expected, the marks on other places unless they are ignored, a group whatever its order,
-// and the first entry of wrong that matches, its words and its trap, a ring round every wrong place.
+// and the first entry of wrong that matches, its words and its trap, a ring round each place or group that holds a wrong
+// mark, and none round a place that only lacks its mark.
 test("the lesson judges a step's marks by the format's check marks", async () => {
   const { app } = await mountOwn({ Lesson: await readSource("Lesson") }, "Lesson", { device: "ipad" });
   const judge = (check, marks, lastLoop = null) => app.find("Lesson")[0].comp.judgeMarks(check, { marks, lastLoop });
   const loopOnB = { places: [{ place: "B", mark: "loop" }], otherwise: "Circle it.", wrong: [{ place: "A", mark: "loop", trap: true, text: "A has a hat." }] };
   const loops = [{ place: "A", mark: "loop" }, { place: "B", mark: "loop" }];
   assert.deepEqual(judge(loopOnB, loops, { place: "B" }), { right: true }, "one loop expected: an earlier loop is not the answer");
-  assert.deepEqual(judge(loopOnB, loops, { place: "A" }), { right: false, text: "A has a hat.", trap: true, rings: ["B", "A"] }, "the last loop is");
-  assert.deepEqual(judge(loopOnB, [], null), { right: false, text: "Circle it.", trap: false, rings: ["B"] }, "nothing drawn: otherwise");
+  assert.deepEqual(judge(loopOnB, loops, { place: "A" }), { right: false, text: "A has a hat.", trap: true, rings: [["A"]] }, "the last loop is, and B, which only lacks its loop, has no ring");
+  assert.deepEqual(judge(loopOnB, [], null), { right: false, text: "Circle it.", trap: false, rings: [] }, "nothing drawn: otherwise, and no ring to show the answer");
   const crossed = { places: [{ place: "A", mark: "cross_out" }], otherwise: "Cross out A." };
   const extra = [{ place: "A", mark: "cross_out" }, { place: "C", mark: "underline" }];
-  assert.deepEqual(judge(crossed, extra), { right: false, text: "Cross out A.", trap: false, rings: ["C"] }, "a mark on another place is wrong");
+  assert.deepEqual(judge(crossed, extra), { right: false, text: "Cross out A.", trap: false, rings: [["C"]] }, "a mark on another place is wrong");
   assert.deepEqual(judge({ ...crossed, others: "ignored" }, extra), { right: true }, "unless the others are ignored");
   const group = { places: [{ group: ["A", "B"], mark: "loop" }], otherwise: "Circle both." };
   assert.deepEqual(judge(group, [{ group: ["B", "A"], mark: "loop" }], { group: ["B", "A"] }), { right: true }, "a group whatever its order");
+  const hats = { ...group, wrong: [{ place: "B", mark: "loop", text: "B has a hat." }] };
+  assert.deepEqual(judge(hats, [{ group: ["A", "B", "C"], mark: "loop" }], { group: ["A", "B", "C"] }), { right: false, text: "B has a hat.", trap: false, rings: [["A", "B", "C"]] }, "a wrong group: one ring, an entry of any of its places");
 });
 
 test("ink changed after Correct takes the verdict away, and the step is checked again", async () => {

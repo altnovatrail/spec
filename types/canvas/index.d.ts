@@ -10,9 +10,11 @@
  * property and an event too. In place of either it may show a task from the learner's paper: the
  * task's crop over a sheet as tracing paper, which the learner moves, hides and writes on, and where
  * the tracing paper lies and the grid the learner chose for the sheet are properties and events as
- * well. On the tracing paper of a task of a module it may host a module's widget, by the widget
- * protocol: in one panel under the paper's picture, its state told by an event, its handles called
- * by a method. The types of the
+ * well. On the tracing paper of a task of a module, or of a step of a lesson, it may host a module's
+ * widget, by the widget protocol: in one panel under the paper's picture, its state told by an
+ * event, its handles called by a method. On a step of a lesson it reads the learner's strokes as
+ * marks on the places — the words of the step's statement and the widget's parts — and judges them
+ * by the step's check marks, at once and on the device. The types of the
  * task, of the worked example and of the manifest are the module format's open views,
  * formatv0/open.
  *
@@ -79,17 +81,33 @@ export type DemoChangeEvent = CustomEvent<DemoState>;
 export interface PaperTask {
   /**
    * The task's picture, a JPEG or a PNG, without the learner's strokes: the crop app cut of the
-   * photo, or, for a task of a module, the module's statement that app drew as text on white, with
-   * the task's picture under it.
+   * photo; for a task of a module, the module's statement that app drew as text on white, with
+   * the task's picture under it; or, for a step of a lesson, the step's statement and its
+   * instruction that app drew so, its words where `words` says, a picture of the same size for
+   * every step of a stage, so that the widget's panel under it does not move from step to step.
    */
   readonly statement: Blob;
   /**
-   * Where the picture comes from: "photo", as it is when absent, or "module". A task of a module
-   * shows the sign "Task of the module" above the paper and offers no "Recognise", whatever
-   * `reading` holds: its statement is the module's text already. Its tracing paper is opaque, white
-   * over the sheet's grid; a photo's lets the grid show through. Any other value is a TypeError.
+   * Where the picture comes from: "photo", as it is when absent; "module"; or "lesson", a step of an
+   * interactive segment of a lesson. A task of a module shows the sign "Task of the module" above
+   * the paper; a step of a lesson shows no sign. Neither offers "Recognise", whatever `reading`
+   * holds: its statement is the module's text already. Their tracing paper is opaque, white over the
+   * sheet's grid; a photo's lets the grid show through. A step's new picture, of another step of the
+   * lesson, keeps the paper where it lies, at its scale, with the strokes on it, as a stage keeps the
+   * learner's marks from step to step; another task's picture lays it at the start again. A new
+   * stage or lesson is a step too: the consumer that would not carry the marks over gives a history
+   * without them. Any other value is a TypeError.
    */
-  readonly source?: "photo" | "module";
+  readonly source?: "photo" | "module" | "lesson";
+  /**
+   * Of a step of a lesson: the words of its statement that are places, each its ID and its box in
+   * the picture's pixels, as app drew them — a word or a phrase that the learner may underline,
+   * read as the module format reads a word. Each ID once, by the format's pattern of a place's ID,
+   * each box at x and y of 0 or more, of a width and a height above 0, within the picture as app
+   * drew it. Absent is none. Words on another paper, an ID twice or not by the pattern, or a box
+   * that is not such a one, are a TypeError.
+   */
+  readonly words?: readonly StatementWord[];
   /**
    * The options of the answer of a task of a module, their texts in the order the consumer gives;
    * absent for a task with none. The element keeps them behind one round button with an icon
@@ -116,6 +134,31 @@ export interface PaperTask {
    */
   readonly goal?: string;
 }
+
+/** A rectangle in a picture's pixels, from its top left corner. */
+export interface PictureBox {
+  readonly x: number;
+  readonly y: number;
+  readonly width: number;
+  readonly height: number;
+}
+
+/** A word of a step's statement on its picture: its place's ID and its box. */
+export interface StatementWord {
+  readonly id: string;
+  readonly box: PictureBox;
+}
+
+/**
+ * What `checkMarks` gives: "empty", no stroke on the tracing paper, so nothing to judge; "right",
+ * every place named holds its mark and no other; or "not_yet", with the words of the step's first
+ * entry of `wrong` that matches a wrong place, or its `otherwise`, and whether that entry is the
+ * step's trap. Frozen.
+ */
+export type MarksVerdict =
+  | { readonly verdict: "empty" }
+  | { readonly verdict: "right" }
+  | { readonly verdict: "not_yet"; readonly text: string; readonly trap: boolean };
 
 /** What an option of `PaperTask.options` came to: the program's verdict on it as the answer. */
 export type OptionVerdict = "correct" | "not_yet";
@@ -1182,19 +1225,19 @@ export interface CanvasElement extends HTMLElement {
   paintFlash: boolean;
   /**
    * A module's widget, which the element hosts in one panel of the tracing paper of a task of a
-   * module (`paper` of `source` "module"), by the widget protocol: under the paper's picture and above
+   * module or of a step of a lesson (`paper` of `source` "module" or "lesson"), by the widget protocol: under the paper's picture and above
    * its options, as wide as the paper, as high as the widget asks by `size`, moving, scaling and
    * hiding with the paper, under the paper's strokes. The iframe goes into the page sandboxed by
    * `allow-scripts` alone, its panel a skeleton until the widget has drawn its first frame; it lays
    * out once, at the width in CSS pixels that the paper has on the screen as the widget comes, and is
    * scaled with the paper from then on, so that a part stands under the same strokes at any zoom. A
-   * new `paper` of a module keeps the widget, its panel under the new picture; a `paper` of a photo,
+   * new `paper` of a module or a lesson keeps the widget, its panel under the new picture; a `paper` of a photo,
    * or `paper` taken away, takes the widget away, sending it nothing, and so does `undefined`. The
    * same bundle at the same `src`, with the same scene or segment and seed, given in a new object
    * keeps the widget running, whatever its `resume`, which is read as a widget loads alone; an
    * element taken off the page and put back loads its widget again from the state it last told, on
    * the step that state stands on. A widget given without a paper of a
-   * module, or whose bundle speaks a protocol version other than 1.0 to 1.2, or with both or neither of
+   * module or a lesson, or whose bundle speaks a protocol version other than 1.0 to 1.2, or with both or neither of
    * `scene` and `segment`, is a TypeError.
    */
   widget: Widget | undefined;
@@ -1245,4 +1288,33 @@ export interface CanvasElement extends HTMLElement {
    * nothing.
    */
   closeWidget(): void;
+  /**
+   * Judges the learner's marks on a step of a lesson by its check marks, `marks` of the step, at
+   * once and on the device: the element reads every stroke on the tracing paper, by the module
+   * format's reading of marks, against the places — the paper's `words`, and the widget's parts as
+   * it last reported them, with their outlines — and a part takes the role of a cell where the step
+   * expects ✓ or ✗ on it, of a gap where it expects a bar. With no stroke on the paper it gives
+   * "empty". A "not_yet" draws a ring round each place that holds a wrong mark, and one round a group
+   * that a wrong loop holds, over the widget and under the strokes; a place that only lacks its mark
+   * gets none, as a ring there would show the answer. The learner's marks are never corrected. The
+   * rings go at the pen's next touch of the sheet, an erasing, an undo or a redo, a new picture or
+   * view, or once their parts change; "right" takes away the outline of `showHint` too. Without a
+   * paper of a lesson it is a TypeError, and so is a check that is not one by the module format's
+   * schema, or one that names a place the element does not hold at the moment: a part of a widget
+   * that is not ready or whose parts move, or any place while the step's picture is still being
+   * read. The consumer offers the check once the widget is ready and still.
+   */
+  checkMarks(check: open.ExpectedMarks): MarksVerdict;
+  /**
+   * Sends a step's hint, one call of a handle of the class `show` from the step's `hint`, as a batch
+   * of its own, as `callWidget` does, and once it is done outlines the parts its `arguments.parts`
+   * names among the widget's parts — a dashed outline round each, over the widget, labelled "Pip
+   * shows" in the element's language —, as the shell's handles of the class `show` name them; a call
+   * that names none outlines nothing. The outline holds while the part has not changed since the
+   * call, and goes with a new view, a new picture or words, a new widget, a "right" of `checkMarks`
+   * or another hint; one that comes back after any of them outlines nothing. That the handle is of
+   * the class `show` the consumer holds, from the module's handles file. A call that `callWidget`
+   * refuses is a TypeError too, thrown at once as `callWidget` throws it.
+   */
+  showHint(call: WidgetCall): Promise<WidgetCallOutcome>;
 }

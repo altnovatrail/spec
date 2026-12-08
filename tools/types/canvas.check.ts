@@ -54,6 +54,8 @@ declare class Sheet extends HTMLElement implements canvas.CanvasElement {
   widgetActive: boolean;
   callWidget(calls: readonly canvas.WidgetCall[]): Promise<readonly canvas.WidgetCallOutcome[]>;
   closeWidget(): void;
+  checkMarks(check: open.ExpectedMarks): canvas.MarksVerdict;
+  showHint(call: canvas.WidgetCall): Promise<canvas.WidgetCallOutcome>;
   undo(): boolean;
   clear(): boolean;
 }
@@ -449,3 +451,16 @@ sheet.widgetView = { option: 1 };
 sheet.widgetStatus = "ready";
 // @ts-expect-error A call names its handle and gives its arguments as an object.
 sheet.callWidget([{ handle: "highlight" }]);
+
+/** A step of a lesson: its picture with its words, its marks judged, its hint shown. */
+sheet.paper = { statement, source: "lesson", words: [{ id: "horns", box: { x: 178, y: 24, width: 52, height: 22 } }] };
+const verdict = sheet.checkMarks({ places: [{ place: "B", mark: "loop" }], others: "wrong", wrong: [{ place: "A", mark: "loop", text: "A has a hat.", trap: true }], otherwise: "Circle it." });
+export const said: string | undefined = verdict.verdict === "not_yet" ? verdict.text : undefined;
+export const trap: boolean = verdict.verdict === "not_yet" && verdict.trap;
+export const hinted: Promise<canvas.WidgetCallOutcome> = sheet.showHint({ handle: "highlight", arguments: { parts: ["A"] } });
+// @ts-expect-error A word of the statement has its box.
+sheet.paper = { statement, source: "lesson", words: [{ id: "horns" }] };
+// @ts-expect-error A not_yet has words to say.
+export const silent: canvas.MarksVerdict = { verdict: "not_yet", trap: false };
+// @ts-expect-error A check names the marks it expects.
+sheet.checkMarks({ otherwise: "Circle it." });

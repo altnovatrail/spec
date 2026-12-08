@@ -317,8 +317,8 @@ type ExpectedMark struct {
 // WrongMark is the open view of formatv0.WrongMark, the type of
 // lesson.schema.json#/$defs/wrong_mark: its fields marked x-open.
 //
-// The words for a wrong mark on a place. A ring goes round every wrong place, whichever words are
-// shown.
+// The words for a wrong mark on a place. A ring goes round each place that holds a wrong mark,
+// whichever words are shown, and none round a place that only lacks its mark.
 type WrongMark struct {
 	// The place.
 	Place formatv0.PlaceID `json:"place"`
