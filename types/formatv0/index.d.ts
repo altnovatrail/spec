@@ -326,6 +326,22 @@ export type CanvasKind = "handwriting_sheet" | "workbook";
 export type CanvasGrid = "squares" | "lines" | "dots";
 
 /**
+ * WidgetName is the type of common.schema.json#/$defs/widget_name.
+ *
+ * A name in snake_case, as the widget protocol names it: a widget kind's, a handle's, a scene's in
+ * an interactive segment.
+ */
+export type WidgetName = string;
+
+/**
+ * SceneSchema is the type of common.schema.json#/$defs/scene_schema.
+ *
+ * The major version of a widget kind's scene schema: the major part of the kind_version of its
+ * bundle.
+ */
+export type SceneSchema = number;
+
+/**
  * SheetRectangle is the type of common.schema.json#/$defs/sheet_rectangle.
  *
  * A rectangle of the handwriting sheet, in its units of 1000 × 1400 from the top left corner.
@@ -1278,7 +1294,7 @@ export interface Interactive {
    * The major version of the kind's scene schema that the segment's scenes, states, moves and goals
    * are written by: the major part of its kind_version.
    */
-  readonly scene_schema: number;
+  readonly scene_schema: SceneSchema;
   /**
    * The segment's scenes by their names, local to the segment, in snake_case.
    */
@@ -1288,14 +1304,6 @@ export interface Interactive {
    */
   readonly walkthrough: Walkthrough;
 }
-
-/**
- * WidgetName is the type of lesson.schema.json#/$defs/widget_name.
- *
- * A name in snake_case, as the widget protocol names it: a widget kind's, a handle's, a scene's in
- * an interactive segment.
- */
-export type WidgetName = string;
 
 /**
  * InteractiveScene is the type of lesson.schema.json#/$defs/interactive_scene.
@@ -1776,12 +1784,12 @@ export interface AdultMistake {
  * band and difficulty, and, when they are fewer than the module's, the age categories it is for;
  * and what helps the learner on the way: what the statement gives and asks, the techniques that
  * help, the traps that AI may suggest, a simpler case for each item, the solution and the phrases
- * that give the answer away. The ID, the statement, the canvas, the items, the givens and the
- * unknown are open, since the learner's app shows them, but for the skills and the simpler case of
- * an item and the check of each answer slot; those, the skills, the band, the difficulty, the age
- * categories, the techniques, the traps, the solution, the leak phrases and the template are
- * closed, since the server reads them. A task with a template is a template of tasks: each attempt
- * gets one instance of it, with numbers in the place of its placeholders.
+ * that give the answer away. The ID, the statement, the canvas, the widget it stands on, the items,
+ * the givens and the unknown are open, since the learner's app shows them, but for the skills and
+ * the simpler case of an item and the check of each answer slot; those, the skills, the band, the
+ * difficulty, the age categories, the techniques, the traps, the solution, the leak phrases and the
+ * template are closed, since the server reads them. A task with a template is a template of tasks:
+ * each attempt gets one instance of it, with numbers in the place of its placeholders.
  */
 export interface Task {
   /**
@@ -1799,8 +1807,13 @@ export interface Task {
    */
   readonly canvas: Canvas;
   /**
-   * The items of the task, each named by its place, from 1. On a handwriting sheet an item has
-   * answer slots; on a workbook it is a line of text and boxes.
+   * The widget that the task stands on, for a task on a widget: its kind and its scene, which the
+   * widget lays in one panel on the handwriting sheet.
+   */
+  readonly widget?: Widget;
+  /**
+   * The items of the task, each named by its place, from 1, at most 99. On a handwriting sheet an
+   * item has answer slots; on a workbook it is a line of text and boxes.
    */
   readonly items: readonly Item[];
   /**
@@ -1877,6 +1890,29 @@ export interface Task {
 }
 
 /**
+ * Widget is the type of task.schema.json#/$defs/widget.
+ *
+ * The widget that a task stands on: a kind of widgets and its scene with a goal.
+ */
+export interface Widget {
+  /**
+   * The widget kind, by its name in widgets: the program that draws the scene, takes the learner's
+   * moves and proves its key.
+   */
+  readonly kind: WidgetName;
+  /**
+   * The major version of the kind's scene schema that the scene, its goal and the states of the
+   * task are written by.
+   */
+  readonly scene_schema: SceneSchema;
+  /**
+   * The task's scene, by the kind's scene schema: what the widget draws and what the learner may
+   * change, with its goal.
+   */
+  readonly scene: unknown;
+}
+
+/**
  * Item is the type of task.schema.json#/$defs/item.
  *
  * An item of the task: on a handwriting sheet, its answer slots and what it asks; on a workbook, a
@@ -1918,7 +1954,7 @@ export interface AnswerSlot {
   /**
    * Where and how the learner gives the answer on a handwriting sheet: anywhere on it, where AI
    * finds the final answer; the whole sheet, a work as a whole, such as an essay; in a zone of it;
-   * or by choosing one of the options.
+   * by choosing one of the options; or, in a task on a widget, by the widget's state.
    */
   readonly binding: AnswerSlotBinding;
   /**
@@ -1940,10 +1976,10 @@ export interface AnswerSlot {
  * AnswerSlotBinding is the type of task.schema.json#/$defs/answer_slot/properties/binding.
  *
  * Where and how the learner gives the answer on a handwriting sheet: anywhere on it, where AI finds
- * the final answer; the whole sheet, a work as a whole, such as an essay; in a zone of it; or by
- * choosing one of the options.
+ * the final answer; the whole sheet, a work as a whole, such as an essay; in a zone of it; by
+ * choosing one of the options; or, in a task on a widget, by the widget's state.
  */
-export type AnswerSlotBinding = "anywhere" | "sheet" | "zone" | "choice";
+export type AnswerSlotBinding = "anywhere" | "sheet" | "zone" | "choice" | "widget";
 
 /**
  * Check is the type of task.schema.json#/$defs/check.
@@ -1954,7 +1990,8 @@ export type AnswerSlotBinding = "anywhere" | "sheet" | "zone" | "choice";
 export interface Check {
   /**
    * The check kind: a number, a fraction, a choice, a time of day in hours and minutes, a predicate
-   * on a whole number, or a rubric, which gives feedback and no verdict.
+   * on a whole number, a rubric, which gives feedback and no verdict, or a state of a widget, which
+   * a predicate on the scene and the state checks.
    */
   readonly kind: CheckKind;
   /**
@@ -1992,8 +2029,15 @@ export interface Check {
    */
   readonly trap_values?: readonly TrapValue[];
   /**
+   * Of a choice in a task on a widget: what each option of the choice stands for, in the form of
+   * the kind solver's proof, by which modules' gate maps the proof of the task's scene to the
+   * option that is the key.
+   */
+  readonly option_keys?: readonly OptionKey[];
+  /**
    * Of a predicate: a Starlark expression on value, the whole number read, that is True for every
-   * right answer.
+   * right answer. Of a state: one on scene and state, the task's scene and the widget's state, that
+   * is True for every state that meets the goal.
    */
   readonly predicate?: string;
   /**
@@ -2006,9 +2050,10 @@ export interface Check {
  * CheckKind is the type of task.schema.json#/$defs/check/properties/kind.
  *
  * The check kind: a number, a fraction, a choice, a time of day in hours and minutes, a predicate
- * on a whole number, or a rubric, which gives feedback and no verdict.
+ * on a whole number, a rubric, which gives feedback and no verdict, or a state of a widget, which a
+ * predicate on the scene and the state checks.
  */
-export type CheckKind = "number" | "fraction" | "choice" | "time" | "predicate" | "rubric";
+export type CheckKind = "number" | "fraction" | "choice" | "time" | "predicate" | "rubric" | "state";
 
 /**
  * CheckForm is the type of task.schema.json#/$defs/check/properties/form.
@@ -2050,6 +2095,24 @@ export interface TrapValue {
 }
 
 /**
+ * OptionKey is the type of task.schema.json#/$defs/option_key.
+ *
+ * An option of a choice in a task on a widget, with the proof it stands for.
+ */
+export interface OptionKey {
+  /**
+   * An option of the choice, as written.
+   */
+  readonly option: Text;
+  /**
+   * What the option stands for, in the form of the kind solver's proof that the kind's scene schema
+   * declares: a whole number, a list of them, an hour and minutes, the sorted IDs of parts,
+   * "unreachable" or "untold".
+   */
+  readonly key: unknown;
+}
+
+/**
  * Criterion is the type of task.schema.json#/$defs/criterion.
  *
  * A criterion of a rubric: one thing the work is given feedback by.
@@ -2083,6 +2146,14 @@ export type SheetCheck = Check;
  * nor a notation.
  */
 export type ChosenCheck = Check;
+
+/**
+ * StateCheck is the type of task.schema.json#/$defs/state_check.
+ *
+ * The check of an answer slot bound widget: a predicate on the task's scene and the state the
+ * widget reports.
+ */
+export type StateCheck = Check;
 
 /**
  * LinePart is the type of task.schema.json#/$defs/line_part.
@@ -3127,6 +3198,86 @@ export interface PermutationDraw {
   readonly value: readonly number[];
 }
 
+// The types of scene-key-vector.schema.json.
+
+/**
+ * SceneKeyVector is the type of scene-key-vector.schema.json.
+ *
+ * A test vector of the mapping of a scene's key, vectors/scene-keys/<case>.yaml: the item of a task
+ * on a widget, and proofs that the kind solver might give of the task's scene, each with whether it
+ * maps to the keys of the item's answer slots, as modules' gate maps it. It describes no part of a
+ * module.
+ */
+export interface SceneKeyVector {
+  /**
+   * The item of a task on a widget: its answer slots, each with its check.
+   */
+  readonly item: Item;
+  /**
+   * The proofs, each a case of the vector.
+   */
+  readonly proofs: readonly ProofMapping[];
+}
+
+/**
+ * ProofMapping is the type of scene-key-vector.schema.json#/$defs/proof_mapping.
+ *
+ * A proof, and whether it maps to the item's keys.
+ */
+export interface ProofMapping {
+  /**
+   * What the kind solver proves of the task's scene, in the form its scene schema declares: a whole
+   * number, a list of them, an hour and minutes, the sorted IDs of parts, "unreachable" or
+   * "untold".
+   */
+  readonly proof: unknown;
+  /**
+   * Whether the proof maps to the keys of the item's answer slots; when it does not, the gate
+   * refuses the module.
+   */
+  readonly maps: boolean;
+}
+
+// The types of scene-vectors.schema.json.
+
+/**
+ * SceneVectors is the type of scene-vectors.schema.json.
+ *
+ * The scene vectors of a task on a widget whose answer slot is bound widget,
+ * scene-vectors/<id>.yaml in its module's folder, named by the task's local ID: states of the
+ * task's scene, each marked whether it meets the scene's goal, which modules' gate writes by the
+ * kind solver and module-kit runs the task's predicate on. No field is open: the learner's app
+ * never gets them, and the package holds none.
+ */
+export interface SceneVectors {
+  /**
+   * The local ID of the task whose scene the states are of, as the name of the file holds it.
+   */
+  readonly id: TaskID;
+  /**
+   * The states, in the order the gate writes them: at least one that meets the goal and one that
+   * does not.
+   */
+  readonly states: readonly SceneVector[];
+}
+
+/**
+ * SceneVector is the type of scene-vectors.schema.json#/$defs/scene_vector.
+ *
+ * A state of the task's scene, and whether it meets the goal.
+ */
+export interface SceneVector {
+  /**
+   * A state of the widget on the task's scene, by the kind's state schema.
+   */
+  readonly state: unknown;
+  /**
+   * Whether the state meets the scene's goal, as the kind solver tells: the predicate gives True on
+   * it exactly when it does.
+   */
+  readonly meets: boolean;
+}
+
 // The types of template-vector.schema.json.
 
 /**
@@ -3216,9 +3367,9 @@ export interface TierVector {
  * VerdictVector is the type of verdict-vector.schema.json.
  *
  * A test vector of a check kind's verdicts, vectors/verdicts/<kind>/<case>.yaml: an item of a task
- * whose answer slots are checked by that kind, and readings of it, each the value read in every
- * answer slot, with the verdict and the trap that each answer slot gets and the verdict that the
- * item gets. It describes no part of a module.
+ * whose answer slots are checked by that kind, with the task's scene for a state, and readings of
+ * it, each the value read in every answer slot, with the verdict and the trap that each answer slot
+ * gets and the verdict that the item gets. It describes no part of a module.
  */
 export interface VerdictVector {
   /**
@@ -3226,6 +3377,11 @@ export interface VerdictVector {
    * slot with its check.
    */
   readonly item: Item;
+  /**
+   * Of a vector of state: the scene of the task on a widget, by its kind's scene schema, which the
+   * predicate reads beside each state.
+   */
+  readonly scene?: unknown;
   /**
    * The readings of the item, each a case of the vector.
    */
@@ -3257,9 +3413,10 @@ export interface Reading {
  */
 export interface SlotReading {
   /**
-   * The value read in the answer slot, as it is written, or null when nothing was read.
+   * The value read in the answer slot, as it is written, a string, or null when nothing was read;
+   * of a state, the state that the widget reports, a JSON value, or null when it reports none.
    */
-  readonly value: string | null;
+  readonly value: unknown;
   /**
    * The verdict that the answer slot gets.
    */

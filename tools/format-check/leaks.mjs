@@ -10,7 +10,7 @@ const isWordCharacter = (char) => char !== undefined && WORD_CHARACTER.test(char
 const isDigit = (char) => char !== undefined && char >= "0" && char <= "9";
 // The check kinds whose keys the leak check searches for: a predicate has no key, a rubric neither.
 const VERDICT_KINDS = new Set(KINDS_WITH_VERDICTS);
-const KEYED_KINDS = new Set(KINDS_WITH_VERDICTS.filter((kind) => kind !== "predicate"));
+const KEYED_KINDS = new Set(KINDS_WITH_VERDICTS.filter((kind) => kind !== "predicate" && kind !== "state"));
 
 // The normal form of a text, of a key of a choice and of a leak phrase: script digits replaced, NFKC,
 // the dashes and slashes, the white space, and each character to its simple lowercase mapping. An
@@ -148,12 +148,12 @@ const isText = (text) => typeof text === "string";
 const partTexts = (parts) => (parts ?? []).flatMap((part) => [part.text, part.alt]).filter(isText);
 
 // The texts that the learner sees with an item: the paragraphs of the statement and the alt of its
-// pictures, the item's text, the text pieces of its line and the options of its answer slots bound
-// choice.
+// pictures, the item's text, the text pieces of its line, the options of its answer slots bound
+// choice, and every string of the scene of the task's widget, which the widget may draw.
 function ownTextsOf(task, item) {
   const line = (item.line ?? []).map((part) => part.text);
   const options = (item.answer_slots ?? []).flatMap((slot) => (slot.binding === "choice" ? slot.options : []));
-  return [...partTexts(task.statement), item.text, ...line, ...options].filter(isText);
+  return [...partTexts(task.statement), item.text, ...line, ...options, ...stringsOf(task.widget?.scene)].filter(isText);
 }
 
 // A key of a number or a fraction is searched for only when it is in notation: a key that holds a

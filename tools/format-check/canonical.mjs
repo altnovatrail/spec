@@ -28,6 +28,17 @@ export function canonicalText(value) {
   throw new TypeError(`${String(value)}: no JSON value`);
 }
 
+// The canonical text of a JSON value, or null when the value holds what a canonical text cannot
+// write: a number that is no integer within ±(2^53 − 1), or a lone surrogate. A widget kind's JSON
+// reaches the checks before any rule has bounded it.
+export function canonicalTextOrNull(value) {
+  try {
+    return canonicalText(value);
+  } catch {
+    return null;
+  }
+}
+
 // No byte order mark and no trailing newline.
 export const canonicalBytes = (value) => Buffer.from(canonicalText(value), "utf8");
 

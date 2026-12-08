@@ -263,3 +263,13 @@ test("lesson.no-leaks searches no number in the lines of a worked example on a w
   assert.equal(lessonLeaks(lessonOf([{ text: "with three left over:" }, { binding: "box", value: "5" }]), phrased), true);
   assert.equal(lessonLeaks(lessonOf([{ text: "17 ÷ 5 = 3 r 2, and 23 ÷ 4 =" }, { binding: "box", value: "5" }]), tasks), false, "a number in a piece is no leak by the rule: the text says SHOULD NOT");
 });
+
+test("a task on a widget: the strings of its scene free a key they show, and a state has no key", () => {
+  const onWidget = (scene, extra = {}) => task([anywhere({ kind: "number", key: "3" })], { widget: { kind: "line", scene_schema: 1, scene }, ...extra });
+  assert.deepEqual(written(onWidget({ places: ["stone 1", "stone 3"] })), [], "the widget may draw stone 3 beside the task");
+  assert.deepEqual(written(onWidget({ places: 3, hops: [3] })), ["3"], "a number of the scene is no text");
+  assert.deepEqual(written(onWidget({ names: { three: "three" } })), ["3"], "a key of the scene is no string the widget draws");
+  assert.deepEqual(written(onWidget({ places: ["stone 3"] }, { leak_phrases: ["the third"] })), ["the third"]);
+  const state = task([{ answer_slots: [{ binding: "widget", check: { kind: "state", predicate: "state == scene" } }] }], { widget: { kind: "cells", scene_schema: 1, scene: {} } });
+  assert.deepEqual(written(state), []);
+});

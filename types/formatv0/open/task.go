@@ -2,7 +2,10 @@
 
 package open
 
-import "github.com/altnovatrail/spec/types/formatv0"
+import (
+	"encoding/json"
+	"github.com/altnovatrail/spec/types/formatv0"
+)
 
 // Task is the open view of formatv0.Task, the type of task.schema.json: its fields marked x-open.
 //
@@ -11,12 +14,12 @@ import "github.com/altnovatrail/spec/types/formatv0"
 // band and difficulty, and, when they are fewer than the module's, the age categories it is for;
 // and what helps the learner on the way: what the statement gives and asks, the techniques that
 // help, the traps that AI may suggest, a simpler case for each item, the solution and the phrases
-// that give the answer away. The ID, the statement, the canvas, the items, the givens and the
-// unknown are open, since the learner's app shows them, but for the skills and the simpler case of
-// an item and the check of each answer slot; those, the skills, the band, the difficulty, the age
-// categories, the techniques, the traps, the solution, the leak phrases and the template are
-// closed, since the server reads them. A task with a template is a template of tasks: each attempt
-// gets one instance of it, with numbers in the place of its placeholders.
+// that give the answer away. The ID, the statement, the canvas, the widget it stands on, the items,
+// the givens and the unknown are open, since the learner's app shows them, but for the skills and
+// the simpler case of an item and the check of each answer slot; those, the skills, the band, the
+// difficulty, the age categories, the techniques, the traps, the solution, the leak phrases and the
+// template are closed, since the server reads them. A task with a template is a template of tasks:
+// each attempt gets one instance of it, with numbers in the place of its placeholders.
 type Task struct {
 	// The task's local ID: the name of its file, without .yaml.
 	ID formatv0.TaskID `json:"id"`
@@ -26,8 +29,11 @@ type Task struct {
 	Statement []StatementPart `json:"statement"`
 	// The canvas of the task, one for all its items: its kind and the kind's settings.
 	Canvas Canvas `json:"canvas"`
-	// The items of the task, each named by its place, from 1. On a handwriting sheet an item has
-	// answer slots; on a workbook it is a line of text and boxes.
+	// The widget that the task stands on, for a task on a widget: its kind and its scene, which the
+	// widget lays in one panel on the handwriting sheet.
+	Widget *Widget `json:"widget,omitzero"`
+	// The items of the task, each named by its place, from 1, at most 99. On a handwriting sheet an
+	// item has answer slots; on a workbook it is a line of text and boxes.
 	Items []Item `json:"items"`
 	// What the statement gives, each a short text in the module's explanation language: the chips
 	// that the learner ticks at a solving step that gives them, and what a hint asked for gives
@@ -36,6 +42,22 @@ type Task struct {
 	// What the task asks to find, in the module's explanation language: the chip that the learner
 	// ticks beside the givens.
 	Unknown *formatv0.Text `json:"unknown,omitzero"`
+}
+
+// Widget is the open view of formatv0.Widget, the type of task.schema.json#/$defs/widget: its
+// fields marked x-open.
+//
+// The widget that a task stands on: a kind of widgets and its scene with a goal.
+type Widget struct {
+	// The widget kind, by its name in widgets: the program that draws the scene, takes the
+	// learner's moves and proves its key.
+	Kind formatv0.WidgetName `json:"kind"`
+	// The major version of the kind's scene schema that the scene, its goal and the states of the
+	// task are written by.
+	SceneSchema formatv0.SceneSchema `json:"scene_schema"`
+	// The task's scene, by the kind's scene schema: what the widget draws and what the learner may
+	// change, with its goal.
+	Scene json.RawMessage `json:"scene"`
 }
 
 // Item is the open view of formatv0.Item, the type of task.schema.json#/$defs/item: its fields
@@ -62,7 +84,7 @@ type Item struct {
 type AnswerSlot struct {
 	// Where and how the learner gives the answer on a handwriting sheet: anywhere on it, where AI
 	// finds the final answer; the whole sheet, a work as a whole, such as an essay; in a zone of
-	// it; or by choosing one of the options.
+	// it; by choosing one of the options; or, in a task on a widget, by the widget's state.
 	Binding formatv0.AnswerSlotBinding `json:"binding"`
 	// The zone of the sheet where the learner writes the answer.
 	Zone *SheetRectangle `json:"zone,omitzero"`

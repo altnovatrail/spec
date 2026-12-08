@@ -848,7 +848,7 @@ export interface Interactive {
    * The major version of the kind's scene schema that the segment's scenes, states, moves and goals
    * are written by: the major part of its kind_version.
    */
-  readonly scene_schema: number;
+  readonly scene_schema: formatv0.SceneSchema;
   /**
    * The segment's scenes by their names, local to the segment, in snake_case.
    */
@@ -1279,12 +1279,12 @@ export interface AdultMistake {
  * band and difficulty, and, when they are fewer than the module's, the age categories it is for;
  * and what helps the learner on the way: what the statement gives and asks, the techniques that
  * help, the traps that AI may suggest, a simpler case for each item, the solution and the phrases
- * that give the answer away. The ID, the statement, the canvas, the items, the givens and the
- * unknown are open, since the learner's app shows them, but for the skills and the simpler case of
- * an item and the check of each answer slot; those, the skills, the band, the difficulty, the age
- * categories, the techniques, the traps, the solution, the leak phrases and the template are
- * closed, since the server reads them. A task with a template is a template of tasks: each attempt
- * gets one instance of it, with numbers in the place of its placeholders.
+ * that give the answer away. The ID, the statement, the canvas, the widget it stands on, the items,
+ * the givens and the unknown are open, since the learner's app shows them, but for the skills and
+ * the simpler case of an item and the check of each answer slot; those, the skills, the band, the
+ * difficulty, the age categories, the techniques, the traps, the solution, the leak phrases and the
+ * template are closed, since the server reads them. A task with a template is a template of tasks:
+ * each attempt gets one instance of it, with numbers in the place of its placeholders.
  */
 export interface Task {
   /**
@@ -1302,8 +1302,13 @@ export interface Task {
    */
   readonly canvas: Canvas;
   /**
-   * The items of the task, each named by its place, from 1. On a handwriting sheet an item has
-   * answer slots; on a workbook it is a line of text and boxes.
+   * The widget that the task stands on, for a task on a widget: its kind and its scene, which the
+   * widget lays in one panel on the handwriting sheet.
+   */
+  readonly widget?: Widget;
+  /**
+   * The items of the task, each named by its place, from 1, at most 99. On a handwriting sheet an
+   * item has answer slots; on a workbook it is a line of text and boxes.
    */
   readonly items: readonly Item[];
   /**
@@ -1317,6 +1322,30 @@ export interface Task {
    * ticks beside the givens.
    */
   readonly unknown?: formatv0.Text;
+}
+
+/**
+ * Widget is the open view of formatv0.Widget, the type of task.schema.json#/$defs/widget: its
+ * fields marked x-open.
+ *
+ * The widget that a task stands on: a kind of widgets and its scene with a goal.
+ */
+export interface Widget {
+  /**
+   * The widget kind, by its name in widgets: the program that draws the scene, takes the learner's
+   * moves and proves its key.
+   */
+  readonly kind: formatv0.WidgetName;
+  /**
+   * The major version of the kind's scene schema that the scene, its goal and the states of the
+   * task are written by.
+   */
+  readonly scene_schema: formatv0.SceneSchema;
+  /**
+   * The task's scene, by the kind's scene schema: what the widget draws and what the learner may
+   * change, with its goal.
+   */
+  readonly scene: unknown;
 }
 
 /**
@@ -1354,7 +1383,7 @@ export interface AnswerSlot {
   /**
    * Where and how the learner gives the answer on a handwriting sheet: anywhere on it, where AI
    * finds the final answer; the whole sheet, a work as a whole, such as an essay; in a zone of it;
-   * or by choosing one of the options.
+   * by choosing one of the options; or, in a task on a widget, by the widget's state.
    */
   readonly binding: formatv0.AnswerSlotBinding;
   /**
@@ -1383,3 +1412,17 @@ export interface LinePart {
    */
   readonly binding?: formatv0.LinePartBinding;
 }
+
+// The open views of the types of scene-vectors.schema.json.
+
+/**
+ * SceneVectors is the open view of formatv0.SceneVectors, the type of scene-vectors.schema.json:
+ * its fields marked x-open.
+ *
+ * The scene vectors of a task on a widget whose answer slot is bound widget,
+ * scene-vectors/<id>.yaml in its module's folder, named by the task's local ID: states of the
+ * task's scene, each marked whether it meets the scene's goal, which modules' gate writes by the
+ * kind solver and module-kit runs the task's predicate on. No field is open: the learner's app
+ * never gets them, and the package holds none.
+ */
+export type SceneVectors = { readonly [field: string]: never };

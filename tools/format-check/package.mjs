@@ -17,6 +17,8 @@ const SKILL_GRAPH = "skill_graph";
 const SKILL_TIERS = "skill_tiers";
 const SKILL_AREAS = "skill_areas";
 const TASKS = "tasks";
+// The member that the files of scene-vectors/ would stand under.
+const OUTSIDE_THE_PACKAGE = "scene-vectors";
 const INSTANCES = "instances";
 const MEDIA = "media";
 // An anchor skill of the shared taxonomy, core.<name>, counts for no tier.
@@ -88,6 +90,8 @@ export function tiersOf(skillGraph) {
 // inResults is true when the problem is with the results given rather than with the module.
 export function canonicalViewOf(members, results = {}) {
   const view = { ...members };
+  // The scene vectors are evidence of the build, which no reader of the package needs.
+  delete view[OUTSIDE_THE_PACKAGE];
   if (members[SKILL_GRAPH]) {
     const { tiers, problem } = tiersOf(members[SKILL_GRAPH]);
     if (problem) return { problem };

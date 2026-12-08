@@ -20,6 +20,7 @@ import { holdsPlaceholder, instanceMaker, instanceShown, numbersShown, pickOf, r
 import { answerSlotsOf, itemVerdict, slotBreaches, slotVerdict, trapOf } from "./verdicts.mjs";
 import { PACKAGE_FILES, VERSION_PART, VERSION_RULES, compareVersions, formatVersionCompare, isPackageFolder, packageFromFiles, placesOf, semverOf, shownAt } from "./versions.mjs";
 import { YAML_RULES, readModuleFile } from "./yaml.mjs";
+import { proofMaps } from "./scenekeys.mjs";
 
 // What an invalid example never names: it names the keyword that failed inside them instead.
 const NEVER_NAMED = new Set(["$ref", "allOf", "properties", "items", "if", "then", "else"]);
@@ -28,14 +29,20 @@ const TASK_PART = "task";
 // Checked on every task read and on every instance of a template: the rules an answer slot's check
 // shows by itself, task.no-leaks and the template rules. Not task.template-solver: only module-kit
 // runs a solver.
-const TASK_RULES = ["task.choice-key", "task.choice-options", "task.fraction-key", "task.trap-values", "task.workbook-page", "task.no-leaks", "task.template-names", "task.template-expressions", "task.placeholders", "task.template-instances", "task.instances"];
+const TASK_RULES = ["task.choice-key", "task.choice-options", "task.option-keys", "task.fraction-key", "task.trap-values", "task.workbook-page", "task.no-leaks", "task.template-names", "task.template-expressions", "task.placeholders", "task.template-instances", "task.instances"];
 const LESSON_PART = "lesson";
 // Spans a lesson and its tasks, so its cases are laid out as modules.
 export const LESSON_LEAKS = "lesson.no-leaks";
 // Checked on a lesson's file alone.
 const LESSON_RULES = ["lesson.example-fills", "lesson.workbook-page", "lesson.scene-names", "lesson.step-places", "lesson.fork-right"];
+// The scene vectors of the tasks on a widget whose answer is the widget's state, a part of a file for
+// each, and the rule that ties each to its task, which spans files, so its cases are laid out as modules.
+export const SCENE_VECTORS_PART = "scene-vectors";
+const SCENE_VECTORS_RULE = "task.scene-vectors";
+// The rules whose cases hold a task and its scene vectors, and so are laid out as modules.
+export const SCENE_VECTORS_RULES = [SCENE_VECTORS_RULE, "task.state-predicate"];
 // A case of one of these breaks it, and a case of any other rule breaks none of them.
-const IMPLEMENTED_RULES = [...TASK_RULES, ...LESSON_RULES, LESSON_LEAKS, ...READING_LIST_RULES];
+const IMPLEMENTED_RULES = [...TASK_RULES, ...LESSON_RULES, LESSON_LEAKS, SCENE_VECTORS_RULE, ...READING_LIST_RULES];
 
 // The rules, from the rows of each table whose first column is headed ID, and the module layout, from
 // the one table headed Path; other tables are neither, whatever their first cells look like.
@@ -206,7 +213,7 @@ function readModuleCase(folder, { rule, layout, validatorOf, version, forms }) {
   const parts = new Set();
   const members = {};
   // A task is known by the name of its file, as module.file-ids has it.
-  const values = { tasks: [], lessons: [], partsOk: true };
+  const values = { tasks: [], lessons: [], sceneVectors: [], partsOk: true };
   // Whole-module rules that could not be checked on this case: a vector of one is then not told
   // that it breaks no such rule.
   const unchecked = new Set(forms.isMediaPath ? [] : ["module.media"]);
@@ -223,6 +230,7 @@ function readModuleCase(folder, { rule, layout, validatorOf, version, forms }) {
       else (members[memberOf(row)] ??= {})[idOf(file, row)] = read.value;
       if (row.part === TASK_PART) values.tasks.push({ file, id: idOf(file, row), task: read.value });
       else if (row.part === LESSON_PART) values.lessons.push({ file, lesson: read.value });
+      else if (row.part === SCENE_VECTORS_PART) values.sceneVectors.push({ file, id: idOf(file, row) });
       else values[row.part] = read.value;
     }
     // module.file-ids is read only from a file that passed its schema, so that a file the schema
@@ -654,13 +662,17 @@ export function checkOpenView(partBytes, viewBytes, { term, validate, version, o
 // of the rules of a task that its check shows by itself; each reading names every answer slot; and
 // each verdict is the format's — the item's made of its answer slots', and an answer slot's computed
 // from its check and the value read.
-// A predicate's value in notation gets no verdict here: only module-kit runs Starlark. Returns
-// problems, each { line, message }.
+// A predicate's value in notation gets no verdict here: only module-kit runs Starlark. A vector of
+// state holds the scene of its task, which no other kind's does, and its values are states, any JSON,
+// where every other kind reads a string or null; a state the predicate can read gets no verdict here
+// either. Returns problems, each { line, message }.
 export function checkVerdictVector(bytes, { kind, validate }) {
   const { problems, value } = vectorStart(bytes, validate, "verdict vectors");
   if (!value) return problems;
-  const { item, readings } = value;
+  const { item, readings, scene } = value;
   const slots = answerSlotsOf(item);
+  if (kind === "state" && scene === undefined) problems.push({ line: 0, message: "a vector of state holds the task's scene, which the predicate reads" });
+  if (kind !== "state" && scene !== undefined) problems.push({ line: 0, message: `a vector of ${kind} holds no scene: only a predicate of state reads one` });
   slots.forEach((slot, at) => {
     if (slot.check.kind !== kind) problems.push({ line: 0, message: `answer slot ${at + 1} is checked by ${slot.check.kind}: a vector of ${kind} checks every answer slot by ${kind}` });
     else for (const rule of slotBreaches(slot)) problems.push({ line: 0, message: `answer slot ${at + 1} breaks ${rule}: the item of a vector is one that a task may hold` });
@@ -673,10 +685,15 @@ export function checkVerdictVector(bytes, { kind, validate }) {
       return;
     }
     reading.answer_slots.forEach((given, slot) => {
-      const computed = slotVerdict(slots[slot], given.value);
       const value = JSON.stringify(given.value);
+      if (kind !== "state" && given.value !== null && typeof given.value !== "string") {
+        problems.push({ line: 0, message: `${which}, answer slot ${slot + 1}: ${value} is no value read: a value of ${kind} is a string or null` });
+        return;
+      }
+      const computed = slotVerdict(slots[slot], given.value);
       if (computed === null) {
-        if (given.verdict === "unreadable") problems.push({ line: 0, message: `${which}, answer slot ${slot + 1}: ${value} is in the notation of a predicate, which gives correct, not_yet or unchecked` });
+        const read = kind === "state" ? "a state that the predicate reads" : "in the notation of a predicate";
+        if (given.verdict === "unreadable") problems.push({ line: 0, message: `${which}, answer slot ${slot + 1}: ${value} is ${read}, which gives correct, not_yet or unchecked` });
       } else if (computed.verdict !== given.verdict || computed.reason !== given.reason) {
         problems.push({ line: 0, message: `${which}, answer slot ${slot + 1}: ${value} gets ${shown(computed)}, not ${shown(given)}` });
         return;
@@ -710,6 +727,27 @@ export function checkLeakVector(bytes, { validate }) {
     const found = leaksIn(text, needles);
     const same = found.length === leaks.length && found.every((leak) => leaks.includes(leak));
     if (!same) problems.push({ line: 0, message: `text ${at + 1}: the leak check finds ${leaksShown(found)} in ${JSON.stringify(text)}, not ${leaksShown(leaks)}` });
+  });
+  return problems;
+}
+
+// A test vector of the mapping of a scene's key: the YAML rules, the schema of such vectors, an item
+// of a task on a widget — its answer slots answered anywhere or by a choice, breaking no rule that a
+// check shows by itself —, and whether each proof maps to its keys.
+export function checkSceneKeyVector(bytes, { validate }) {
+  const { problems, value } = vectorStart(bytes, validate, "scene key vectors");
+  if (!value) return problems;
+  const slots = answerSlotsOf(value.item);
+  slots.forEach((slot, at) => {
+    if (slot.binding !== "anywhere" && slot.binding !== "choice") problems.push({ line: 0, message: `answer slot ${at + 1} is bound ${slot.binding}: a proof maps to a slot answered anywhere or by a choice` });
+    for (const rule of slotBreaches(slot)) problems.push({ line: 0, message: `answer slot ${at + 1} breaks ${rule}: the item of a vector is one that a task may hold` });
+    if (slot.binding === "anywhere" && slots.length > 1) problems.push({ line: 0, message: `answer slot ${at + 1} is bound anywhere beside other slots: a task on a widget holds it alone` });
+    if (slot.check.kind === "choice" && !slot.check.option_keys) problems.push({ line: 0, message: `answer slot ${at + 1} is a choice with no option_keys, which a task on a widget gives each choice` });
+  });
+  if (problems.length) return problems;
+  value.proofs.forEach(({ proof, maps }, at) => {
+    const mapped = proofMaps(value.item, proof);
+    if (mapped !== maps) problems.push({ line: 0, message: `proof ${at + 1}: ${JSON.stringify(proof)} ${mapped ? "maps" : "maps to nothing"}, not as the vector says` });
   });
   return problems;
 }
@@ -929,15 +967,22 @@ const READING_LIST_FILE = `${READING_LIST_PART}.yaml`;
 // The same for the tasks, the lessons and the reading list of a case laid out as a module, with its
 // manifest, its trap catalog, its technique catalog, its class catalog, its solving steps, its memo
 // and its skill graph: one of them breaks the rule of the case.
-function moduleRuleProblems({ tasks, lessons, manifest, traps, techniques, classes, memo, "solving-steps": solvingSteps, "skill-graph": skillGraph, [READING_LIST_PART]: readingList }, rule, validateTask) {
+function moduleRuleProblems({ tasks, lessons, sceneVectors, manifest, traps, techniques, classes, memo, "solving-steps": solvingSteps, "skill-graph": skillGraph, [READING_LIST_PART]: readingList }, rule, validateTask) {
   const own = IMPLEMENTED_RULES.includes(rule) ? rule : null;
   const parts = leakPartsOf(manifest, traps, techniques, solvingSteps, classes, memo);
   const expanded = tasks.map(({ file, id, task }) => ({ file, id, ...expandedOf(task, parts, validateTask) }));
+  const onState = new Set(tasks.filter(({ task }) => answeredByState(task)).map(({ id }) => id));
+  const withVectors = new Set(sceneVectors.map(({ id }) => id));
+  for (const { id, breaches } of expanded) {
+    if (onState.has(id) && !withVectors.has(id)) breaches.set(SCENE_VECTORS_RULE, `has an answer slot bound widget and no ${SCENE_VECTORS_PART}/${id}.yaml`);
+  }
+  const orphans = sceneVectors.filter(({ id }) => !onState.has(id)).map(({ file, id }) => ({ file, breaches: new Map([[SCENE_VECTORS_RULE, `no task ${id} of the module has an answer slot bound widget`]]) }));
   const byId = new Map(expanded.map(({ id, tasks: theirs }) => [id, theirs]));
   const files = [
     ...expanded.map(({ file, breaches }) => ({ file, breaches })),
     ...lessons.map(({ file, lesson }) => ({ file, breaches: new Map([...lessonRuleBreaches(lesson), ...(lessonLeaks(lesson, byId, { techniques, classes }) ? [[LESSON_LEAKS, null]] : [])]) })),
     ...(readingList ? [{ file: READING_LIST_FILE, breaches: readingListBreaches(readingList, skillGraph ?? null) }] : []),
+    ...orphans,
   ];
   const problems = [];
   let ownBroken = false;
@@ -948,6 +993,9 @@ function moduleRuleProblems({ tasks, lessons, manifest, traps, techniques, class
   if (own && !ownBroken) problems.push({ file: "", line: 0, message: `breaks no ${own}` });
   return problems;
 }
+
+// Whether a task's answer is the state of its widget: an answer slot of it is bound widget.
+const answeredByState = (task) => (task.items ?? []).some((item) => answerSlotsOf(item).some((slot) => slot.binding === "widget"));
 
 const leaksShown = (leaks) => (leaks.length ? leaks.map((leak) => JSON.stringify(leak)).join(", ") : "nothing");
 

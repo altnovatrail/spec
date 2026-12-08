@@ -535,14 +535,12 @@
       "type": "object",
       "properties": {
         "kind": {
-          "$ref": "#/$defs/widget_name",
+          "$ref": "common.schema.json#/$defs/widget_name",
           "description": "The widget kind, by its name in widgets: the program that draws the segment's scenes, takes the learner's moves and proves their keys.",
           "x-open": true
         },
         "scene_schema": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 9999,
+          "$ref": "common.schema.json#/$defs/scene_schema",
           "description": "The major version of the kind's scene schema that the segment's scenes, states, moves and goals are written by: the major part of its kind_version.",
           "x-open": true
         },
@@ -555,7 +553,7 @@
             "x-open": true
           },
           "propertyNames": {
-            "$ref": "#/$defs/widget_name"
+            "$ref": "common.schema.json#/$defs/widget_name"
           },
           "minProperties": 1,
           "description": "The segment's scenes by their names, local to the segment, in snake_case.",
@@ -575,11 +573,6 @@
         "walkthrough"
       ],
       "description": "An interactive segment of a lesson: one widget kind, its scenes and the walkthrough over them. It stands on the handwriting sheet, the widget in one panel under the tracing paper; the learner draws marks over it with the pen and taps. A step is judged on the device by the lesson's data, gives no evidence and has no hint ladder."
-    },
-    "widget_name": {
-      "type": "string",
-      "pattern": "^[a-z][a-z0-9_]{0,63}$",
-      "description": "A name in snake_case, as the widget protocol names it: a widget kind's, a handle's, a scene's in an interactive segment."
     },
     "place_id": {
       "type": "string",
@@ -763,7 +756,7 @@
       "type": "object",
       "properties": {
         "scene": {
-          "$ref": "#/$defs/widget_name",
+          "$ref": "common.schema.json#/$defs/widget_name",
           "description": "The scene, by its name in the segment.",
           "x-open": true
         },
@@ -817,7 +810,7 @@
       "type": "object",
       "properties": {
         "handle": {
-          "$ref": "#/$defs/widget_name",
+          "$ref": "common.schema.json#/$defs/widget_name",
           "description": "The handle, by its name in the kind's handles file: one of the class show.",
           "x-open": true
         },

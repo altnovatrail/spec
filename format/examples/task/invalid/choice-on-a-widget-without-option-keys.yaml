@@ -1,0 +1,23 @@
+# error: not at #
+# A choice in a task on a widget says what each option stands for: without it, modules' gate could
+# not map the proof of the scene to the option that is the key.
+id: choice-on-a-widget-without-option-keys
+statement:
+  - text: Which card is it?
+canvas:
+  kind: handwriting_sheet
+widget:
+  kind: cards
+  scene_schema: 1
+  scene: {cards: [A, B], goal: {pick: A}}
+items:
+  - answer_slots:
+      - binding: choice
+        options: [A, B]
+        check: {kind: choice, key: A}
+solution:
+  - text: A is the one.
+skills:
+  primary: [attributes]
+band: first-steps
+difficulty: 1

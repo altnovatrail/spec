@@ -345,6 +345,17 @@
         "height"
       ],
       "description": "A rectangle of the handwriting sheet, in its units of 1000 × 1400 from the top left corner."
+    },
+    "widget_name": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{0,63}$",
+      "description": "A name in snake_case, as the widget protocol names it: a widget kind's, a handle's, a scene's in an interactive segment."
+    },
+    "scene_schema": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9999,
+      "description": "The major version of a widget kind's scene schema: the major part of the kind_version of its bundle."
     }
   }
 }

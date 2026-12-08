@@ -1,0 +1,26 @@
+# error: not at #
+# A box of the workbook maps no proof: option keys stand only in a task on a widget.
+id: option-keys-on-a-box
+statement:
+  - text: Write the sign <, > or = between the two numbers.
+canvas:
+  kind: workbook
+items:
+  - line:
+      - text: "56"
+      - binding: box
+        check:
+          kind: choice
+          options: ["<", ">", "="]
+          key: "<"
+          option_keys:
+            - {option: "<", key: -1}
+            - {option: ">", key: 1}
+            - {option: "=", key: 0}
+      - text: "65"
+solution:
+  - text: "56 has fewer tens than 65, so 56 < 65."
+skills:
+  primary: [compare-numbers]
+band: grade-3
+difficulty: 1

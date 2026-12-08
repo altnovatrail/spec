@@ -1,0 +1,13 @@
+# An hour and minutes map to a time's key by their hours and minutes, the minutes in two digits in the
+# key: [8, 5] to "8:05". Minutes of 60 are no time, and nor are three numbers.
+item:
+  answer_slots:
+    - binding: anywhere
+      check: {kind: time, key: "8:05"}
+proofs:
+  - {proof: [8, 5], maps: true}
+  - {proof: [20, 5], maps: false}
+  - {proof: [8, 50], maps: false}
+  - {proof: [7, 65], maps: false}
+  - {proof: [8, 5, 0], maps: false}
+  - {proof: 485, maps: false}

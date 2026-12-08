@@ -1,0 +1,16 @@
+# "unreachable" maps to the option that says never, by its option key: the goal cannot be reached.
+item:
+  answer_slots:
+    - binding: choice
+      options: ["2", "3", Never]
+      check:
+        kind: choice
+        key: Never
+        option_keys:
+          - {option: "2", key: 2}
+          - {option: "3", key: 3}
+          - {option: Never, key: unreachable}
+proofs:
+  - {proof: unreachable, maps: true}
+  - {proof: untold, maps: false}
+  - {proof: 3, maps: false}

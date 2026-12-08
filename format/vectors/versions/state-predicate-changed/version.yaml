@@ -1,0 +1,4 @@
+# The predicate of paint-two-cells is written otherwise, though it holds for the same states: whether
+# two programs of Starlark agree cannot be told in general, so the check changes.
+# The new version is 2.0.0, and the published one is 1.0.0.
+version_part: major

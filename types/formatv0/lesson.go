@@ -161,18 +161,12 @@ type Interactive struct {
 	Kind WidgetName `json:"kind"`
 	// The major version of the kind's scene schema that the segment's scenes, states, moves and
 	// goals are written by: the major part of its kind_version.
-	SceneSchema int64 `json:"scene_schema"`
+	SceneSchema SceneSchema `json:"scene_schema"`
 	// The segment's scenes by their names, local to the segment, in snake_case.
 	Scenes map[WidgetName]InteractiveScene `json:"scenes"`
 	// The walkthrough: the steps the learner takes over the widget, in order.
 	Walkthrough Walkthrough `json:"walkthrough"`
 }
-
-// WidgetName is the type of lesson.schema.json#/$defs/widget_name.
-//
-// A name in snake_case, as the widget protocol names it: a widget kind's, a handle's, a scene's in
-// an interactive segment.
-type WidgetName string
 
 // InteractiveScene is the type of lesson.schema.json#/$defs/interactive_scene.
 //

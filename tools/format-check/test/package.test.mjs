@@ -68,6 +68,13 @@ test("the canonical view adds the tiers and the numbers of every instance, in th
   assert.deepEqual(Object.keys(canonicalViewOf({ manifest: MANIFEST }).view), ["manifest"]);
 });
 
+test("the scene vectors stay out of the canonical view", () => {
+  const vectors = { paint: { id: "paint", states: [{ state: {}, meets: true }, { state: { a: 1 }, meets: false }] } };
+  const { view } = canonicalViewOf({ manifest: MANIFEST, "scene-vectors": vectors });
+  assert.deepEqual(Object.keys(view), ["manifest"]);
+  assert.equal(memberOf({ part: "scene-vectors", id: ".yaml", names: ["scene-vectors"] }), "scene-vectors");
+});
+
 test("the results of a solver come from the vector, and must be given for every instance", () => {
   const solved = { ...TEMPLATE, template: { ...TEMPLATE.template, solver: { program: "def solve(n):\n    return {}\n", results: ["twice"] } } };
   const given = { pair: [1, 2, 3, 4].map((twice) => ({ twice })) };

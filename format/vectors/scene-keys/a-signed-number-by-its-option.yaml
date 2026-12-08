@@ -1,0 +1,19 @@
+# A whole number signed where the goal asks a sign maps to the option that writes it with its sign,
+# by its option key: 6 to "+6". The option that is no key, "-6", stands for -6, so the proof -6 maps
+# to a wrong option, and 0 to none.
+item:
+  answer_slots:
+    - binding: choice
+      options: ["+6", "-6", "It stays the same"]
+      check:
+        kind: choice
+        key: "+6"
+        option_keys:
+          - {option: "+6", key: 6}
+          - {option: "-6", key: -6}
+          - {option: It stays the same, key: 0}
+proofs:
+  - {proof: 6, maps: true}
+  - {proof: -6, maps: false}
+  - {proof: 0, maps: false}
+  - {proof: 7, maps: false}

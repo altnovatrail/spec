@@ -401,7 +401,8 @@ export function checkVectors(root, image, files) {
   if (errors.length === 0) {
     const lack = (text) => errors.push({ file: FOLDER, line: 0, message: `no vector ${text}: the vectors hold every rule of ${TEXT}` });
     for (const reason of REASONS.keys()) if (!seen.reasons.has(reason)) lack(`joins into ${reason}`);
-    for (const kind of [...VERDICT_KINDS, ...FEEDBACK_KINDS]) if (!seen.kinds.has(kind)) lack(`has an answer slot checked by ${kind}`);
+    // A widget's state comes from the device and AI reads none of it, so no observation holds it.
+    for (const kind of [...VERDICT_KINDS, ...FEEDBACK_KINDS]) if (kind !== "state" && !seen.kinds.has(kind)) lack(`has an answer slot checked by ${kind}`);
     if (!seen.invalid) lack("has an observation that is not valid");
     if (!seen.tapped) lack("taps an option of an answer slot bound choice");
   }

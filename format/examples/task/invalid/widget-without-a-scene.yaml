@@ -1,0 +1,24 @@
+# error: required at #/widget
+# A task on a widget gives the kind its scene: without one, the widget draws nothing.
+id: widget-without-a-scene
+statement:
+  - text: Which card is it?
+canvas:
+  kind: handwriting_sheet
+widget:
+  kind: cards
+  scene_schema: 1
+items:
+  - answer_slots:
+      - binding: choice
+        options: [A, B]
+        check:
+          kind: choice
+          key: A
+          option_keys: [{option: A, key: [A]}, {option: B, key: [B]}]
+solution:
+  - text: A is the one.
+skills:
+  primary: [attributes]
+band: first-steps
+difficulty: 1

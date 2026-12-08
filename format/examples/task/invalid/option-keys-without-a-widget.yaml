@@ -1,0 +1,21 @@
+# error: not at #
+# Only a choice in a task on a widget has option keys: with no scene, no proof maps through them.
+id: option-keys-without-a-widget
+statement:
+  - text: Which card is it?
+canvas:
+  kind: handwriting_sheet
+items:
+  - answer_slots:
+      - binding: choice
+        options: [A, B]
+        check:
+          kind: choice
+          key: A
+          option_keys: [{option: A, key: [A]}, {option: B, key: [B]}]
+solution:
+  - text: A is the one.
+skills:
+  primary: [attributes]
+band: first-steps
+difficulty: 1

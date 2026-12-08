@@ -1,0 +1,9 @@
+# error: contains at #/states
+# A predicate that is always True passes states that all meet the goal: the vectors hold one that
+# does not.
+id: paint-two-cells
+states:
+  - state: {painted: [a1, b2], folds: 0}
+    meets: true
+  - state: {painted: [b2, a1], folds: 1}
+    meets: true

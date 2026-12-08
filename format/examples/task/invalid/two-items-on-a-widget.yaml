@@ -1,0 +1,32 @@
+# error: maxItems at #/items
+# A task on a widget has one item: the proof of its one scene maps to the answer slots of one item.
+id: two-items-on-a-widget
+statement:
+  - text: Which card is it? And which is it not?
+canvas:
+  kind: handwriting_sheet
+widget:
+  kind: cards
+  scene_schema: 1
+  scene: {cards: [A, B], goal: {pick: A}}
+items:
+  - answer_slots:
+      - binding: choice
+        options: [A, B]
+        check:
+          kind: choice
+          key: A
+          option_keys: [{option: A, key: [A]}, {option: B, key: [B]}]
+  - answer_slots:
+      - binding: choice
+        options: [A, B]
+        check:
+          kind: choice
+          key: A
+          option_keys: [{option: A, key: [A]}, {option: B, key: [B]}]
+solution:
+  - text: A is the one.
+skills:
+  primary: [attributes]
+band: first-steps
+difficulty: 1

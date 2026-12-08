@@ -1,0 +1,11 @@
+# Vectors that no predicate of their task runs on.
+id: card-by-signs
+states:
+  - state: {painted: [a1, b2], folds: 0}
+    meets: true
+  - state: {painted: [b2, a1], folds: 1}
+    meets: true
+  - state: {painted: [a1], folds: 0}
+    meets: false
+  - state: {painted: [a1, b2], folds: 2}
+    meets: false

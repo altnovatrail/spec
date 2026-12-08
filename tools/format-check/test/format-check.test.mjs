@@ -102,7 +102,7 @@ test("the base fixture is green, and its invalid examples pin how ajv names an e
   try {
     const { errors, stats } = checkFormat(root);
     assert.deepEqual(errors, []);
-    assert.deepEqual(stats, { schemas: 8, examples: 15, vectors: 22, rules: 21, openViews: 1, verdicts: 1, leaks: 1, random: 1, templates: 1, tiers: 0, pages: 0, packages: 0, indexes: 0, versions: 0 });
+    assert.deepEqual(stats, { schemas: 8, examples: 15, vectors: 22, rules: 21, openViews: 1, verdicts: 1, leaks: 1, sceneKeys: 0, random: 1, templates: 1, tiers: 0, pages: 0, packages: 0, indexes: 0, versions: 0 });
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
@@ -1639,4 +1639,45 @@ test("the steps of an interactive segment name its scenes, their places once eac
   });
   assert.deepEqual(breaches(lessonOf([step({ fork: { options: [{ text: "One", right: false }, { text: "Two" }] } })])), { "lesson.fork-right": "#/segments/1/interactive/walkthrough/steps/0/fork: no option is right" });
   assert.deepEqual(breaches(lessonOf([step({ fork: { options: [{ text: "One" }, { text: "Two", right: true }] } })])), {});
+});
+
+// task.scene-vectors, which spans a task and its scene vectors: a trial schema of scene vectors, a
+// layout with them, and a binding widget in the trial task.
+const SCENE_VECTORS_SCHEMA = JSON.stringify({
+  $schema: "https://json-schema.org/draft/2020-12/schema",
+  $id: "https://altnovatrail.github.io/spec/format/0.1/scene-vectors.schema.json",
+  title: "Scene vectors",
+  description: "Trial scene vectors: a task's ID and its states.",
+  type: "object",
+  properties: {
+    id: { type: "string", description: "The task's ID." },
+    states: { type: "array", items: { type: "object", properties: { meets: { type: "boolean", description: "Whether it meets the goal." } }, unevaluatedProperties: false }, description: "The states." },
+  },
+  unevaluatedProperties: false,
+});
+
+test("a task answered by its widget's state has its scene vectors, and only such a task, in a case laid out as a module", () => {
+  const layout = ["format/README.md", "| `media/<path>` | — | Pictures and sound. |", "| `tasks/<id>.yaml` | `task` | Tasks. |\n| `scene-vectors/<id>.yaml` | `scene-vectors` | Scene vectors. |\n| `media/<path>` | — | Pictures and sound. |"];
+  const listed = (rule) => ["format/README.md", "| `sample.known-tag` |", `| \`${rule}\` | A rule of a task. |\n| \`sample.known-tag\` |`];
+  const schema = ["format/schemas/scene-vectors.schema.json", null, SCENE_VECTORS_SCHEMA];
+  const widget = ["format/schemas/task.schema.json", '"enum": [\n            "anywhere"\n          ]', '"enum": [\n            "anywhere",\n            "widget"\n          ]'];
+  const task = (binding) => `items:\n  - answer_slots:\n      - binding: ${binding}\n        check: {kind: number, key: "7"}\n`;
+  const folder = (at, binding, vectors) => [
+    [`${at}/manifest.yaml`, null, MANIFEST],
+    [`${at}/LICENSE`, null, LICENSE],
+    [`${at}/tasks/seven.yaml`, null, task(binding)],
+    ...(vectors ? [[`${at}/scene-vectors/seven.yaml`, null, "id: seven\nstates:\n  - {meets: true}\n  - {meets: false}\n"]] : []),
+  ];
+  const trial = [layout, schema, widget];
+  const vectorAt = "format/vectors/rules/task.scene-vectors/in-a-module";
+  assert.deepEqual(errorsOf([...trial, listed("task.scene-vectors"), ...folder(vectorAt, "widget", false)]), []);
+  assert.deepEqual(errorsOf([...trial, listed("task.scene-vectors"), ...folder(vectorAt, "anywhere", true)]), [], "vectors of a task with no state");
+  expectOnly([...trial, listed("task.scene-vectors"), ...folder(vectorAt, "widget", true)], /task\.scene-vectors\/in-a-module:0: breaks no task\.scene-vectors$/);
+  assert.deepEqual(errorsOf([...trial, ...folder("format/examples/module/valid/on-a-widget", "widget", true)]), []);
+  expectOnly([...trial, ...folder("format/examples/module/valid/on-a-widget", "widget", false)], /on-a-widget\/tasks\/seven\.yaml:0: breaks task\.scene-vectors, has an answer slot bound widget and no scene-vectors\/seven\.yaml$/);
+  expectOnly([...trial, ...folder("format/examples/module/valid/on-a-widget", "anywhere", true)], /on-a-widget\/scene-vectors\/seven\.yaml:0: breaks task\.scene-vectors, no task seven of the module has an answer slot bound widget$/);
+  expectEach(
+    [...trial, listed("task.scene-vectors"), ["format/vectors/rules/task.scene-vectors/a-case.yaml", null, task("widget")]],
+    [/task\.scene-vectors\/a-case\.yaml:0: a case of task\.scene-vectors is a folder laid out as a module, <case>\/: the rule spans a task and its scene vectors$/, /README\.md:\d+: task\.scene-vectors has no test vectors/],
+  );
 });

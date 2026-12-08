@@ -155,6 +155,10 @@ test("a check is compared by what decides its verdict and its trap", () => {
   same(slot({ kind: "choice", key: "a" }, { binding: "choice", options: ["a", "b"] }), slot({ kind: "choice", key: "A" }, { binding: "choice", options: ["B", "A"] }));
   other(slot({ kind: "choice", key: "a" }, { binding: "choice", options: ["a", "b"] }), slot({ kind: "choice", key: "a" }, { binding: "choice", options: ["a", "b", "c"] }));
   other(slot({ kind: "predicate", predicate: "value > 1" }), slot({ kind: "predicate", predicate: "value>1" }));
+  // A state, by its predicate as written; the option keys of a choice are the gate's, and no verdict reads them.
+  other(slot({ kind: "state", predicate: "state == scene" }, { binding: "widget" }), slot({ kind: "state", predicate: "scene == state" }, { binding: "widget" }));
+  other(slot({ kind: "state", predicate: "value > 1" }, { binding: "widget" }), slot({ kind: "predicate", predicate: "value > 1" }));
+  same(slot({ kind: "choice", key: "a", option_keys: [{ option: "a", key: 1 }, { option: "b", key: 2 }] }, { binding: "choice", options: ["a", "b"] }), slot({ kind: "choice", key: "a" }, { binding: "choice", options: ["a", "b"] }));
   same(slot({ kind: "rubric", criteria: [{ text: "One." }] }), slot({ kind: "rubric", criteria: [{ text: "Two." }] }));
   other(slot({ kind: "rubric", criteria: [] }), slot({ kind: "number", key: "1" }));
   assert.throws(() => checkMeaningOf(slot({ kind: "text", key: "a" })), /compares no check of the kind text/);
@@ -232,6 +236,14 @@ test("the part found is the highest that a change raises, and the version alone 
   assert.equal(foundPartOf(lessoned({}), lessoned({ class: "c" })).part, "minor");
   assert.equal(foundPartOf(lessoned({}), lessoned({ technique: "x" })).part, "minor");
   assert.equal(foundPartOf(lessoned({ for_adult: { idea: "A." } }), lessoned({ for_adult: { idea: "B." } })).part, "patch");
+  // The widget of a task: added, or its scene changed, the learner solves another task.
+  const WIDGET = { kind: "cards", scene_schema: 1, scene: { cards: ["A", "B"] } };
+  const onWidget = (widget) => ({ view: { ...VIEW, tasks: { t: { ...TASK, widget } } }, device: DEVICE });
+  assert.equal(partOf((view) => (view.tasks.t = { ...TASK, widget: WIDGET })), "major");
+  assert.equal(foundPartOf(onWidget(WIDGET), onWidget({ ...WIDGET, scene: { cards: ["A", "B", "C"] } })).part, "major");
+  assert.equal(foundPartOf(onWidget(WIDGET), onWidget({ ...WIDGET, scene_schema: 2 })).part, "major");
+  assert.equal(foundPartOf(onWidget(WIDGET), onWidget({ scene: WIDGET.scene, scene_schema: 1, kind: "cards" })).part, "none", "the order of keys is no change");
+  assert.equal(foundPartOf(onWidget({ ...WIDGET, scene: { x: 1.5 } }), onWidget({ ...WIDGET, scene: { x: 2.5 } })).part, "major", "a number no canonical text writes still compares");
 });
 
 test("instances of a template match by the numbers of their parameters", () => {

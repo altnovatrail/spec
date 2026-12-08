@@ -304,3 +304,60 @@ test("the trap values of a check are all not yet right, a choice's are options a
   const tapped = slotBreaches(slot({ kind: "choice", key: "B", trap_values: [{ value: "A", trap: "a" }] }, ["A", "B"]));
   assert.deepEqual(tapped, [], "the options of a choice by tapping");
 });
+
+test("a state is blank when none is reported, unchecked with a number that is no whole number, and Starlark's otherwise", () => {
+  const state = { binding: "widget", check: { kind: "state", predicate: 'state["at"] == scene["goal"]' } };
+  assert.deepEqual(slotVerdict(state, null), BLANK);
+  assert.equal(slotVerdict(state, { at: 5 }), null);
+  assert.equal(slotVerdict(state, { at: 5.0, path: [[1, 2], { by: 3 }] }), null, "a whole number written 5.0 is an int");
+  assert.equal(slotVerdict(state, "a string"), null, "Starlark gives a state of a string unchecked, by an error");
+  assert.deepEqual(slotVerdict(state, { at: 2.5 }), { verdict: "unchecked" });
+  assert.deepEqual(slotVerdict(state, { path: [[1, { by: 0.5 }]] }), { verdict: "unchecked" }, "however deep the number stands");
+  assert.deepEqual(slotBreaches(state), [], "a state shows no rule of a task by itself");
+});
+
+test("the option keys of a choice name each option once and give no two one key", () => {
+  const tapped = (optionKeys) => ({ binding: "choice", options: ["A", "C", "D"], check: { kind: "choice", key: "D", option_keys: optionKeys } });
+  const keys = (pairs) => pairs.map(([option, key]) => ({ option, key }));
+  assert.deepEqual(slotBreaches(tapped(keys([["A", ["A"]], ["C", ["C"]], ["D", ["D"]]]))), []);
+  assert.deepEqual(slotBreaches(tapped(keys([["A", ["A"]], ["D", ["D"]]]))), ["task.option-keys"], "C stands for nothing");
+  assert.deepEqual(slotBreaches(tapped(keys([["A", ["A"]], ["C", ["C"]], ["D", ["D"]], ["B", ["B"]]]))), ["task.option-keys"], "B is no option");
+  assert.deepEqual(slotBreaches(tapped(keys([["A", ["A"]], ["A", ["C"]], ["D", ["D"]]]))), ["task.option-keys"], "A twice");
+  assert.deepEqual(slotBreaches(tapped(keys([["A", { x: 1, y: 2 }], ["C", { y: 2, x: 1 }], ["D", ["D"]]]))), ["task.option-keys"], "keys compare as JSON values");
+  assert.deepEqual(slotBreaches(tapped(keys([["A", ["A"]], ["C", 0.5], ["D", ["D"]]]))), ["task.option-keys"], "no proof is a number that is not whole");
+  const written = { binding: "anywhere", check: { kind: "choice", options: ["+6", "-6"], key: "+6", option_keys: keys([["+6", 6], ["-6", -6]]) } };
+  assert.deepEqual(slotBreaches(written), [], "a choice written by hand maps its own options");
+});
+
+test("a vector of state holds the scene, and checks blank and the numbers a predicate cannot read", () => {
+  const validate = () => true;
+  const vector = (value, verdict, { scene = true, reason } = {}) =>
+    new TextEncoder().encode(
+      [
+        "item:",
+        "  answer_slots:",
+        "    - binding: widget",
+        `      check: {kind: state, predicate: "state['at'] == scene['goal']"}`,
+        ...(scene ? ["scene: {goal: 5}"] : []),
+        "readings:",
+        "  - answer_slots:",
+        `      - {value: ${JSON.stringify(value)}, verdict: ${verdict}${reason ? `, reason: ${reason}` : ""}}`,
+        `    verdict: ${verdict}`,
+        "",
+      ].join("\n"),
+    );
+  const check = (bytes, kind = "state") => checkVerdictVector(bytes, { kind, validate }).map((problem) => problem.message);
+  for (const verdict of ["correct", "not_yet", "unchecked"]) assert.deepEqual(check(vector({ at: 5 }, verdict)), []);
+  assert.match(check(vector({ at: 5 }, "unreadable", { reason: "notation" }))[0], /is a state that the predicate reads, which gives correct, not_yet or unchecked$/);
+  assert.match(check(vector({ at: 0.5 }, "correct"))[0], /gets unchecked, not correct$/);
+  assert.deepEqual(check(vector(null, "unreadable", { reason: "blank" })), []);
+  assert.match(check(vector({ at: 5 }, "correct", { scene: false }))[0], /^a vector of state holds the task's scene/);
+});
+
+test("a vector of another kind holds no scene, and reads strings or null", () => {
+  const bytes = (lines) => new TextEncoder().encode([...lines, ""].join("\n"));
+  const item = ["item:", "  answer_slots:", "    - binding: anywhere", '      check: {kind: number, key: "7"}'];
+  const messages = (lines) => checkVerdictVector(bytes(lines), { kind: "number", validate: () => true }).map((problem) => problem.message);
+  assert.match(messages([...item, "scene: {goal: 7}", "readings:", "  - answer_slots:", '      - {value: "7", verdict: correct}', "    verdict: correct"])[0], /holds no scene/);
+  assert.match(messages([...item, "readings:", "  - answer_slots:", "      - {value: 7, verdict: correct}", "    verdict: correct"])[0], /7 is no value read: a value of number is a string or null$/);
+});

@@ -1,0 +1,12 @@
+# A whole number maps to the key of a number written anywhere: the fewest hops, 3, to "3", whatever
+# the units. Another number, a list or a word maps to nothing.
+item:
+  answer_slots:
+    - binding: anywhere
+      check: {kind: number, key: "3", units: [jumps, jump]}
+proofs:
+  - {proof: 3, maps: true}
+  - {proof: 4, maps: false}
+  - {proof: -3, maps: false}
+  - {proof: [3], maps: false}
+  - {proof: unreachable, maps: false}

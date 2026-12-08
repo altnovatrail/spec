@@ -1,0 +1,20 @@
+# error: not at #
+# A task on a widget stands on a handwriting sheet: a workbook has no room for its panel.
+id: widget-on-the-workbook
+statement:
+  - text: Which card is it?
+canvas:
+  kind: workbook
+widget:
+  kind: cards
+  scene_schema: 1
+  scene: {cards: [A, B], goal: {pick: A}}
+items:
+  - line:
+      - {binding: box, check: {kind: number, key: "1"}}
+solution:
+  - text: A is the one.
+skills:
+  primary: [attributes]
+band: first-steps
+difficulty: 1

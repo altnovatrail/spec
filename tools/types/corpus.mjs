@@ -15,8 +15,8 @@
 //   as a module in the vectors of versions; and the canonical view of each example of a whole module;
 // - each case of a part's rule that is a file, vectors/rules/<rule>/<case>.yaml: it passes the
 //   part's schema;
-// - each vector of verdicts, of the leak check, of the generator, of templates, of tiers, of
-//   packages, of the module index and of versions;
+// - each vector of verdicts, of the leak check, of the mapping of a scene's key, of the generator,
+//   of templates, of tiers, of packages, of the module index and of versions;
 // - each vector of the open view: its part, read by the part's type; its open view, read by the
 //   type of open; and its part read by the type of open too, which a closed field of the part fails
 //   when the part holds one;
@@ -59,7 +59,7 @@ import { buildModel } from "./model.mjs";
 const FORMAT = "format";
 // The vectors whose folders hold a file of a schema's for each case, by folder; those of verdicts in
 // a folder for each check kind.
-const VECTOR_FILES = { leaks: "leak-vector", random: "random-vector", templates: "template-vector", tiers: "tier-vector", pages: "page-vector" };
+const VECTOR_FILES = { leaks: "leak-vector", random: "random-vector", templates: "template-vector", tiers: "tier-vector", pages: "page-vector", "scene-keys": "scene-key-vector" };
 const VERDICTS = "verdicts";
 const VERDICT_VECTOR = "verdict-vector";
 // The vectors whose cases are folders: a module and its package, a release and its index.

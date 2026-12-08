@@ -2,6 +2,8 @@
 
 package formatv0
 
+import "encoding/json"
+
 // Task is the type of task.schema.json.
 //
 // A task of a module, tasks/<id>.yaml in its folder: its statement, its canvas, its items with
@@ -9,12 +11,12 @@ package formatv0
 // band and difficulty, and, when they are fewer than the module's, the age categories it is for;
 // and what helps the learner on the way: what the statement gives and asks, the techniques that
 // help, the traps that AI may suggest, a simpler case for each item, the solution and the phrases
-// that give the answer away. The ID, the statement, the canvas, the items, the givens and the
-// unknown are open, since the learner's app shows them, but for the skills and the simpler case of
-// an item and the check of each answer slot; those, the skills, the band, the difficulty, the age
-// categories, the techniques, the traps, the solution, the leak phrases and the template are
-// closed, since the server reads them. A task with a template is a template of tasks: each attempt
-// gets one instance of it, with numbers in the place of its placeholders.
+// that give the answer away. The ID, the statement, the canvas, the widget it stands on, the items,
+// the givens and the unknown are open, since the learner's app shows them, but for the skills and
+// the simpler case of an item and the check of each answer slot; those, the skills, the band, the
+// difficulty, the age categories, the techniques, the traps, the solution, the leak phrases and the
+// template are closed, since the server reads them. A task with a template is a template of tasks:
+// each attempt gets one instance of it, with numbers in the place of its placeholders.
 type Task struct {
 	// The task's local ID: the name of its file, without .yaml.
 	ID TaskID `json:"id"`
@@ -24,8 +26,11 @@ type Task struct {
 	Statement []StatementPart `json:"statement"`
 	// The canvas of the task, one for all its items: its kind and the kind's settings.
 	Canvas Canvas `json:"canvas"`
-	// The items of the task, each named by its place, from 1. On a handwriting sheet an item has
-	// answer slots; on a workbook it is a line of text and boxes.
+	// The widget that the task stands on, for a task on a widget: its kind and its scene, which the
+	// widget lays in one panel on the handwriting sheet.
+	Widget *Widget `json:"widget,omitzero"`
+	// The items of the task, each named by its place, from 1, at most 99. On a handwriting sheet an
+	// item has answer slots; on a workbook it is a line of text and boxes.
 	Items []Item `json:"items"`
 	// What the statement gives, each a short text in the module's explanation language: the chips
 	// that the learner ticks at a solving step that gives them, and what a hint asked for gives
@@ -74,6 +79,21 @@ type Task struct {
 	Template *Template `json:"template,omitzero"`
 }
 
+// Widget is the type of task.schema.json#/$defs/widget.
+//
+// The widget that a task stands on: a kind of widgets and its scene with a goal.
+type Widget struct {
+	// The widget kind, by its name in widgets: the program that draws the scene, takes the
+	// learner's moves and proves its key.
+	Kind WidgetName `json:"kind"`
+	// The major version of the kind's scene schema that the scene, its goal and the states of the
+	// task are written by.
+	SceneSchema SceneSchema `json:"scene_schema"`
+	// The task's scene, by the kind's scene schema: what the widget draws and what the learner may
+	// change, with its goal.
+	Scene json.RawMessage `json:"scene"`
+}
+
 // Item is the type of task.schema.json#/$defs/item.
 //
 // An item of the task: on a handwriting sheet, its answer slots and what it asks; on a workbook, a
@@ -101,7 +121,7 @@ type Item struct {
 type AnswerSlot struct {
 	// Where and how the learner gives the answer on a handwriting sheet: anywhere on it, where AI
 	// finds the final answer; the whole sheet, a work as a whole, such as an essay; in a zone of
-	// it; or by choosing one of the options.
+	// it; by choosing one of the options; or, in a task on a widget, by the widget's state.
 	Binding AnswerSlotBinding `json:"binding"`
 	// The check of the answer slot: what is right in it, and how the platform tells. Closed, the
 	// kind too: the learner's app does not get it.
@@ -115,8 +135,8 @@ type AnswerSlot struct {
 // AnswerSlotBinding is the type of task.schema.json#/$defs/answer_slot/properties/binding.
 //
 // Where and how the learner gives the answer on a handwriting sheet: anywhere on it, where AI finds
-// the final answer; the whole sheet, a work as a whole, such as an essay; in a zone of it; or by
-// choosing one of the options.
+// the final answer; the whole sheet, a work as a whole, such as an essay; in a zone of it; by
+// choosing one of the options; or, in a task on a widget, by the widget's state.
 type AnswerSlotBinding string
 
 // The values of AnswerSlotBinding.
@@ -125,6 +145,7 @@ const (
 	AnswerSlotBindingSheet    AnswerSlotBinding = "sheet"
 	AnswerSlotBindingZone     AnswerSlotBinding = "zone"
 	AnswerSlotBindingChoice   AnswerSlotBinding = "choice"
+	AnswerSlotBindingWidget   AnswerSlotBinding = "widget"
 )
 
 // Check is the type of task.schema.json#/$defs/check.
@@ -133,7 +154,8 @@ const (
 // how each kind reads the value and gives its verdict.
 type Check struct {
 	// The check kind: a number, a fraction, a choice, a time of day in hours and minutes, a
-	// predicate on a whole number, or a rubric, which gives feedback and no verdict.
+	// predicate on a whole number, a rubric, which gives feedback and no verdict, or a state of a
+	// widget, which a predicate on the scene and the state checks.
 	Kind CheckKind `json:"kind"`
 	// The right answer, as a string: a number for number, a simple fraction for fraction, one of
 	// the options for choice, a time H:MM for time.
@@ -157,8 +179,13 @@ type Check struct {
 	// Of a number, a fraction, a choice or a time: the wrong values that the author knows, each
 	// with the trap it shows, compared with the value read as the key is.
 	TrapValues []TrapValue `json:"trap_values,omitzero"`
+	// Of a choice in a task on a widget: what each option of the choice stands for, in the form of
+	// the kind solver's proof, by which modules' gate maps the proof of the task's scene to the
+	// option that is the key.
+	OptionKeys []OptionKey `json:"option_keys,omitzero"`
 	// Of a predicate: a Starlark expression on value, the whole number read, that is True for every
-	// right answer.
+	// right answer. Of a state: one on scene and state, the task's scene and the widget's state,
+	// that is True for every state that meets the goal.
 	Predicate *string `json:"predicate,omitzero"`
 	// Of a rubric: what the work is given feedback by.
 	Criteria []Criterion `json:"criteria,omitzero"`
@@ -167,7 +194,8 @@ type Check struct {
 // CheckKind is the type of task.schema.json#/$defs/check/properties/kind.
 //
 // The check kind: a number, a fraction, a choice, a time of day in hours and minutes, a predicate
-// on a whole number, or a rubric, which gives feedback and no verdict.
+// on a whole number, a rubric, which gives feedback and no verdict, or a state of a widget, which a
+// predicate on the scene and the state checks.
 type CheckKind string
 
 // The values of CheckKind.
@@ -178,6 +206,7 @@ const (
 	CheckKindTime      CheckKind = "time"
 	CheckKindPredicate CheckKind = "predicate"
 	CheckKindRubric    CheckKind = "rubric"
+	CheckKindState     CheckKind = "state"
 )
 
 // CheckForm is the type of task.schema.json#/$defs/check/properties/form.
@@ -219,6 +248,18 @@ type TrapValue struct {
 	Text *Text `json:"text,omitzero"`
 }
 
+// OptionKey is the type of task.schema.json#/$defs/option_key.
+//
+// An option of a choice in a task on a widget, with the proof it stands for.
+type OptionKey struct {
+	// An option of the choice, as written.
+	Option Text `json:"option"`
+	// What the option stands for, in the form of the kind solver's proof that the kind's scene
+	// schema declares: a whole number, a list of them, an hour and minutes, the sorted IDs of
+	// parts, "unreachable" or "untold".
+	Key json.RawMessage `json:"key"`
+}
+
 // Criterion is the type of task.schema.json#/$defs/criterion.
 //
 // A criterion of a rubric: one thing the work is given feedback by.
@@ -243,6 +284,12 @@ type SheetCheck = Check
 // The check of a choice by tapping: its options are the answer slot's, and the check holds none,
 // nor a notation.
 type ChosenCheck = Check
+
+// StateCheck is the type of task.schema.json#/$defs/state_check.
+//
+// The check of an answer slot bound widget: a predicate on the task's scene and the state the
+// widget reports.
+type StateCheck = Check
 
 // LinePart is the type of task.schema.json#/$defs/line_part.
 //

@@ -96,12 +96,12 @@ test("spec's own format gives its types, which are the files in the repository",
   assert.equal(model.roots.get("task"), "Task");
   assert.deepEqual(
     model.open.get("Task").fields.map((field) => field.json),
-    ["id", "statement", "canvas", "items", "givens", "unknown"],
+    ["id", "statement", "canvas", "widget", "items", "givens", "unknown"],
   );
   for (const file of files.keys()) assert.ok(fs.existsSync(path.join(spec, file)), `${file} is not in the repository: run just types`);
   const { parts, version } = readFormat(spec);
   assert.equal(version, fs.readFileSync(path.join(spec, "format/VERSION"), "utf8").trim());
-  assert.deepEqual([...parts].sort(), ["classes", "lesson", "manifest", "memo", "reading-list", "skill-graph", "solving-steps", "task", "techniques", "traps"]);
+  assert.deepEqual([...parts].sort(), ["classes", "lesson", "manifest", "memo", "reading-list", "scene-vectors", "skill-graph", "solving-steps", "task", "techniques", "traps"]);
 });
 
 test("the generator writes its files into a new folder, and refuses to write over one", () => {

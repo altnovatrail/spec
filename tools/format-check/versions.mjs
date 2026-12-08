@@ -6,7 +6,7 @@
 // Starlark: the results of a solver stand among the numbers of the instances.
 
 import { byCodeUnits } from "../shared.mjs";
-import { DIGEST_PREFIX, canonicalText, descriptorOf, digestOf } from "./canonical.mjs";
+import { DIGEST_PREFIX, canonicalText, canonicalTextOrNull, descriptorOf, digestOf } from "./canonical.mjs";
 import { VERSION_FIELD } from "./module.mjs";
 import { instanceMaker } from "./templates.mjs";
 import { answerSlotsOf, choiceForm, comparableOf, unitForm } from "./verdicts.mjs";
@@ -157,8 +157,8 @@ export function packageFromFiles(files) {
 // fraction, the key as a rational and the form, any unless given; for choice, the notation, options
 // unless given, and the key and the set of options — the check's own, or the slot's when it is bound
 // choice — as a choice of that notation compares them; for time, the key by its hours and minutes;
-// for predicate, the predicate as written; and the set of trap values, each the value as the check
-// compares it with its trap. A rubric gives no verdict: its criteria are compared apart. A canonical
+// for predicate and state, the predicate as written; and the set of trap values, each the value as
+// the check compares it with its trap. A rubric gives no verdict: its criteria are compared apart. A canonical
 // text, so that two checks of one meaning give the same one.
 export function checkMeaningOf(slot) {
   const { check } = slot;
@@ -173,12 +173,14 @@ export function checkMeaningOf(slot) {
     Object.assign(meaning, { notation, key: form(check.key), options: set((check.options ?? slot.options ?? []).map(form)), traps: set(traps) });
   }
   else if (check.kind === "time") Object.assign(meaning, { key: comparableOf(slot, check.key), traps: set(traps) });
-  else if (check.kind === "predicate") meaning.predicate = check.predicate;
+  else if (check.kind === "predicate" || check.kind === "state") meaning.predicate = check.predicate;
   else if (check.kind !== "rubric") throw new Error(`format-check compares no check of the kind ${check.kind}: tools/format-check/versions.mjs has to`);
   return canonicalText(meaning);
 }
 
-const differ = (a, b) => canonicalText(a ?? null) !== canonicalText(b ?? null);
+// A widget kind's JSON that no canonical text writes is compared as JavaScript writes it.
+const textOf = (value) => canonicalTextOrNull(value ?? null) ?? JSON.stringify(value);
+const differ = (a, b) => textOf(a) !== textOf(b);
 const setOf = (items) => new Set(items ?? []);
 const sameSet = (a, b) => a.size === b.size && [...a].every((item) => b.has(item));
 const without = (a, b) => [...a].filter((item) => !b.has(item));
@@ -337,6 +339,10 @@ function compareTasks(before, after, change) {
     }
     if (was.canvas.kind !== is.canvas.kind) {
       change(`${here}/canvas/kind`, "major", "the canvas kind changes");
+      continue;
+    }
+    if (differ(was.widget, is.widget)) {
+      change(`${here}/widget`, "major", "the widget or its scene changes: the learner solves another task");
       continue;
     }
     if (was.template === undefined) {

@@ -1,0 +1,38 @@
+# A choice tapped among the cards: the proof ["D"] maps to the option D by its option key.
+id: card-by-signs
+statement:
+  - text: Which creature has no horns and no hat? Tap its letter.
+canvas:
+  kind: handwriting_sheet
+widget:
+  kind: cards
+  scene_schema: 1
+  scene:
+    signs:
+      - {id: horns, label: horns, values: [{id: "no", label: no horns}, {id: "yes", label: horns}]}
+      - {id: hat, label: hat, values: [{id: "no", label: no hat}, {id: "yes", label: a hat}]}
+    groups:
+      - id: cards
+        cards:
+          - {id: A, signs: {horns: "yes", hat: "yes"}}
+          - {id: B, signs: {horns: "yes", hat: "no"}}
+          - {id: C, signs: {horns: "no", hat: "yes"}}
+          - {id: D, signs: {horns: "no", hat: "no"}}
+    goal: {signs: {horns: "no", hat: "no"}}
+items:
+  - answer_slots:
+      - binding: choice
+        options: [A, C, D]
+        check:
+          kind: choice
+          key: D
+          option_keys:
+            - {option: A, key: [A]}
+            - {option: C, key: [C]}
+            - {option: D, key: [D]}
+solution:
+  - text: "A has horns, and C has a hat. Only D has neither."
+skills:
+  primary: [attributes]
+band: grade-1
+difficulty: 1

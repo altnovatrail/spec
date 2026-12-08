@@ -1,0 +1,15 @@
+# The scene vectors of a task whose answer is the widget's state: modules' gate writes them by the
+# kind solver from the task's scene — here every state that meets its goal, and states on the way to
+# it that do not —, and module-kit runs the task's predicate on each.
+id: paint-two-cells
+states:
+  - state: {painted: [a1, b2], folds: 0}
+    meets: true
+  - state: {painted: [b2, a1], folds: 1}
+    meets: true
+  - state: {painted: [a1], folds: 0}
+    meets: false
+  - state: {painted: [a1, b2], folds: 2}
+    meets: false
+  - state: {painted: [], folds: 0}
+    meets: false

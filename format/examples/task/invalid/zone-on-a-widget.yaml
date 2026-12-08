@@ -1,0 +1,22 @@
+# error: not at #
+# A task on a widget has no zone: where the widget's panel stands on the sheet is the canvas's to say.
+id: zone-on-a-widget
+statement:
+  - text: How many cards are there? Write it in the box.
+canvas:
+  kind: handwriting_sheet
+widget:
+  kind: cards
+  scene_schema: 1
+  scene: {cards: [A, B], goal: {pick: A}}
+items:
+  - answer_slots:
+      - binding: zone
+        zone: {left: 100, top: 1100, width: 200, height: 150}
+        check: {kind: number, key: "2"}
+solution:
+  - text: A is the one.
+skills:
+  primary: [attributes]
+band: first-steps
+difficulty: 1

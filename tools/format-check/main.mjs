@@ -12,7 +12,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { byCodeUnits, isMain } from "../shared.mjs";
-import { INDEX_FILE, INDEX_MODULES, LESSON_LEAKS, PACKAGE_FILE, PACKAGE_MODULE, VERSION_FILE, VERSION_MODULE, VERSION_PUBLISHED, checkExample, checkIndexVector, checkVersionVector, checkLeakVector, checkModuleCase, checkOpenView, checkPackageVector, checkRandomVector, checkTemplateVector, checkTierVector, checkPageFile, checkPageVector, checkAreasFile, DIGEST_FILE, checkVector, checkVerdictVector, compareOwnRules, isRuleId, partOf, readText } from "./cases.mjs";
+import { INDEX_FILE, INDEX_MODULES, LESSON_LEAKS, PACKAGE_FILE, PACKAGE_MODULE, VERSION_FILE, VERSION_MODULE, VERSION_PUBLISHED, checkExample, checkIndexVector, checkVersionVector, checkLeakVector, checkSceneKeyVector, SCENE_VECTORS_RULES, checkModuleCase, checkOpenView, checkPackageVector, checkRandomVector, checkTemplateVector, checkTierVector, checkPageFile, checkPageVector, checkAreasFile, DIGEST_FILE, checkVector, checkVerdictVector, compareOwnRules, isRuleId, partOf, readText } from "./cases.mjs";
 import { hasPage, usePage } from "./page.mjs";
 import { useAreas } from "./package.mjs";
 import { KNOWN_SKILLS } from "./readinglist.mjs";
@@ -37,6 +37,9 @@ const VERDICT_VECTOR = "verdict-vector";
 const TASK = "task";
 // The vectors of the leak check, and their schema.
 const LEAKS = "leaks";
+// The vectors of the mapping of a scene's key, and their schema.
+const SCENE_KEYS = "scene-keys";
+const SCENE_KEY_VECTOR = "scene-key-vector";
 const LEAK_VECTOR = "leak-vector";
 // The vectors of the generator, and their schema.
 const RANDOM = "random";
@@ -90,7 +93,7 @@ export function checkFormat(root) {
   errors.sort((a, b) => byCodeUnits(a.file, b.file) || a.line - b.line || byCodeUnits(a.message, b.message));
   // The rules whose vectors are in vectors/rules/: all but those of the module index and of versions.
   const ruled = rules?.filter((rule) => !OWN_VECTORS.includes(partOf(rule.id))).length ?? 0;
-  const stats = { schemas: files.schemas.length, examples: files.examples.length, vectors: files.vectors.length, rules: ruled, openViews: files.openViews.length, verdicts: files.verdicts.length, leaks: files.leaks.length, random: files.random.length, templates: files.templates.length, tiers: files.tiers.length, pages: files.pages.length, packages: files.packages.length, indexes: files.indexes.length, versions: files.versions.length };
+  const stats = { schemas: files.schemas.length, examples: files.examples.length, vectors: files.vectors.length, rules: ruled, openViews: files.openViews.length, verdicts: files.verdicts.length, leaks: files.leaks.length, sceneKeys: files.sceneKeys.length, random: files.random.length, templates: files.templates.length, tiers: files.tiers.length, pages: files.pages.length, packages: files.packages.length, indexes: files.indexes.length, versions: files.versions.length };
   return { errors, stats };
 }
 
@@ -267,6 +270,7 @@ function checkCases(root, files, { rules, layout, version, schemas }, report) {
   }
   checkVerdicts(root, files, schemas, report);
   checkLeaks(root, files, schemas, report);
+  checkSceneKeys(root, files, schemas, report);
   checkRandom(root, files, schemas, report);
   checkTemplates(root, files, schemas, report);
   checkTiers(root, files, schemas, report);
@@ -364,6 +368,18 @@ function checkLeaks(root, files, schemas, report) {
   }
 }
 
+function checkSceneKeys(root, files, schemas, report) {
+  if (!files.sceneKeys.length) return;
+  if (!schemas.has(SCENE_KEY_VECTOR)) {
+    report(`format/vectors/${SCENE_KEYS}`, 0, `no schema ${SCENE_KEY_VECTOR}.schema.json for the vectors of the mapping of a scene's key`);
+    return;
+  }
+  const validate = schemas.validatorOf(SCENE_KEY_VECTOR);
+  for (const { file } of files.sceneKeys) {
+    for (const { line, message } of checkSceneKeyVector(fs.readFileSync(path.join(root, file)), { validate })) report(file, line, message);
+  }
+}
+
 function checkRandom(root, files, schemas, report) {
   if (!files.random.length) return;
   if (!schemas.has(RANDOM_VECTOR)) {
@@ -442,7 +458,7 @@ function checkRuleFolders(files, rules, report) {
 // case is a file, <case>.yaml, or a folder laid out as a module, <case>/: an example of a whole
 // module is a folder, a case of a YAML rule a file, and a case of a rule of a whole module a folder.
 function readFiles(root, report) {
-  const files = { schemas: [], examples: [], vectors: [], ruleFolders: [], openViews: [], verdicts: [], verdictFolders: [], leaks: [], random: [], templates: [], tiers: [], pages: [], packages: [], indexes: [], versions: [] };
+  const files = { schemas: [], examples: [], vectors: [], ruleFolders: [], openViews: [], verdicts: [], verdictFolders: [], leaks: [], sceneKeys: [], random: [], templates: [], tiers: [], pages: [], packages: [], indexes: [], versions: [] };
   if (!fs.existsSync(path.join(root, "format"))) {
     report("format", 0, "there is no format/");
     return files;
@@ -502,6 +518,10 @@ function readVectorFiles(at, dir) {
       readCases(at, kind.file, { onlyFile: "a vector of the leak check is a file, <case>.yaml" }, (file) => at.files.leaks.push({ file }));
       continue;
     }
+    if (kind.isFolder && kind.name === SCENE_KEYS) {
+      readCases(at, kind.file, { onlyFile: "a vector of the mapping of a scene's key is a file, <case>.yaml" }, (file) => at.files.sceneKeys.push({ file }));
+      continue;
+    }
     if (kind.isFolder && kind.name === RANDOM) {
       readCases(at, kind.file, { onlyFile: "a vector of the generator is a file, <case>.yaml" }, (file) => at.files.random.push({ file }));
       continue;
@@ -553,6 +573,7 @@ function readVectorFiles(at, dir) {
       const only = { yaml: { onlyFile: "a case of a YAML rule is a file, <case>.yaml: the rule is a file's" }, [MODULE]: { onlyFolder: "a case of a rule of a whole module is a folder laid out as a module, <case>/" } };
       const onlyFolders = {
         [LESSON_LEAKS]: { onlyFolder: `a case of ${LESSON_LEAKS} is a folder laid out as a module, <case>/: the rule spans a lesson and its tasks` },
+        ...Object.fromEntries(SCENE_VECTORS_RULES.map((rule) => [rule, { onlyFolder: `a case of ${rule} is a folder laid out as a module, <case>/: the rule spans a task and its scene vectors` }])),
         [KNOWN_SKILLS]: { onlyFolder: `a case of ${KNOWN_SKILLS} is a folder laid out as a module, <case>/: the rule spans a reading list and the skill graph` },
       };
       readCases(at, folder.file, onlyFolders[folder.name] ?? only[part] ?? {}, add);
@@ -648,6 +669,6 @@ if (isMain(import.meta.url)) {
     console.log(`format-check: ${errors.length} error${errors.length === 1 ? "" : "s"}`);
     process.exitCode = 1;
   } else {
-    console.log(`format-check: ok — ${stats.schemas} schemas, ${stats.examples} examples, ${stats.vectors} vectors of ${stats.rules} rules, ${stats.openViews} vectors of the open view, ${stats.verdicts} vectors of verdicts, ${stats.leaks} vectors of the leak check, ${stats.random} vectors of the generator, ${stats.templates} vectors of templates, ${stats.tiers} vectors of tiers, ${stats.pages} vectors of the page, ${stats.packages} vectors of packages, ${stats.indexes} vectors of the module index, ${stats.versions} vectors of versions of a module`);
+    console.log(`format-check: ok — ${stats.schemas} schemas, ${stats.examples} examples, ${stats.vectors} vectors of ${stats.rules} rules, ${stats.openViews} vectors of the open view, ${stats.verdicts} vectors of verdicts, ${stats.leaks} vectors of the leak check, ${stats.sceneKeys} vectors of the mapping of a scene's key, ${stats.random} vectors of the generator, ${stats.templates} vectors of templates, ${stats.tiers} vectors of tiers, ${stats.pages} vectors of the page, ${stats.packages} vectors of packages, ${stats.indexes} vectors of the module index, ${stats.versions} vectors of versions of a module`);
   }
 }

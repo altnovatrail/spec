@@ -2,16 +2,21 @@
 
 package formatv0
 
+import "encoding/json"
+
 // VerdictVector is the type of verdict-vector.schema.json.
 //
 // A test vector of a check kind's verdicts, vectors/verdicts/<kind>/<case>.yaml: an item of a task
-// whose answer slots are checked by that kind, and readings of it, each the value read in every
-// answer slot, with the verdict and the trap that each answer slot gets and the verdict that the
-// item gets. It describes no part of a module.
+// whose answer slots are checked by that kind, with the task's scene for a state, and readings of
+// it, each the value read in every answer slot, with the verdict and the trap that each answer slot
+// gets and the verdict that the item gets. It describes no part of a module.
 type VerdictVector struct {
 	// The item: on a handwriting sheet its answer slots, on a workbook its line, and every answer
 	// slot with its check.
 	Item Item `json:"item"`
+	// Of a vector of state: the scene of the task on a widget, by its kind's scene schema, which
+	// the predicate reads beside each state.
+	Scene *json.RawMessage `json:"scene,omitzero"`
 	// The readings of the item, each a case of the vector.
 	Readings []Reading `json:"readings"`
 }
@@ -32,8 +37,9 @@ type Reading struct {
 // The value read in an answer slot, and its verdict: with the reason, when it is unreadable, and
 // with the trap, when it matches one.
 type SlotReading struct {
-	// The value read in the answer slot, as it is written, or null when nothing was read.
-	Value *string `json:"value"`
+	// The value read in the answer slot, as it is written, a string, or null when nothing was read;
+	// of a state, the state that the widget reports, a JSON value, or null when it reports none.
+	Value json.RawMessage `json:"value"`
 	// The verdict that the answer slot gets.
 	Verdict Verdict `json:"verdict"`
 	// Why the answer slot is unreadable: nothing was read, or the value is not in the notation of

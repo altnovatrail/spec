@@ -1,0 +1,38 @@
+# A predicate on the scene and the state that a widget reports: whether it holds, Starlark decides.
+# spec's CI checks blank and a state with a number that is no whole number, which no predicate reads;
+# module-kit's every verdict. A JSON object is a Starlark dict, so the order of its keys counts for
+# nothing, and a whole number written 2.0 is the int 2.
+item:
+  answer_slots:
+    - binding: widget
+      check:
+        kind: state
+        predicate: "sorted(state[\"painted\"]) == sorted(scene[\"goal\"][\"painted\"]) and state[\"folds\"] <= scene[\"goal\"][\"folds\"]"
+scene:
+  cells: [a1, a2, b1, b2]
+  goal: {painted: [a1, b2], folds: 1}
+readings:
+  - answer_slots:
+      - {value: {painted: [b2, a1], folds: 1}, verdict: correct}
+    verdict: correct
+  - answer_slots:
+      - {value: {folds: 0, painted: [a1, b2]}, verdict: correct}
+    verdict: correct
+  - answer_slots:
+      - {value: {painted: [a1, b2], folds: 2.0}, verdict: not_yet}
+    verdict: not_yet
+  - answer_slots:
+      - {value: {painted: [a1], folds: 1}, verdict: not_yet}
+    verdict: not_yet
+  - answer_slots:
+      - {value: {painted: [a1, b2]}, verdict: unchecked}
+    verdict: unchecked
+  - answer_slots:
+      - {value: {painted: [a1, b2], folds: 0.5}, verdict: unchecked}
+    verdict: unchecked
+  - answer_slots:
+      - {value: "a1 b2", verdict: unchecked}
+    verdict: unchecked
+  - answer_slots:
+      - {value: null, verdict: unreadable, reason: blank}
+    verdict: unreadable

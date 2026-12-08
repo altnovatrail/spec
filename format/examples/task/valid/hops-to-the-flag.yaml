@@ -1,0 +1,29 @@
+# A task on a widget whose answer the learner writes anywhere on the sheet: the kind solver proves
+# the fewest hops, a whole number, and modules' gate maps it to the key of the check number. The
+# learner may play the hops on the widget first, and the widget's state is not the answer.
+id: hops-to-the-flag
+statement:
+  - text: The frog jumps 3 places forward or 1 place back. How few jumps take it from the stone to the flag?
+canvas:
+  kind: handwriting_sheet
+widget:
+  kind: line
+  scene_schema: 1
+  scene:
+    places: 8
+    start: 0
+    hops: [3, -1]
+    goal: {at: 5, fewest: true}
+items:
+  - answer_slots:
+      - binding: anywhere
+        check:
+          kind: number
+          key: "3"
+          units: [jumps, jump]
+solution:
+  - text: "Forward 3, forward 3 and back 1: the frog stands on place 5 after 3 jumps. Two jumps reach only 6 or 2."
+skills:
+  primary: [counting-gaps]
+band: first-steps
+difficulty: 2

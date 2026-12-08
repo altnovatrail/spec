@@ -127,7 +127,7 @@ The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "S
 - Where the task has answer slots bound `choice`, `tapped` lists each, in order, as `{ answer_slot, value }`: the text of the option tapped, as written, or `null` when the learner tapped none.
 - A case of an essay has `submission`: `assessment`, when the submission goes on to the assessment by the rubric, `unreadable` or `unchecked`. Every other case has `joined`, the joined observation, or `null` when either observation is not valid, and `verdicts`, each item's in order: its answer slots' verdicts, each `{ verdict, reason, trap }` as the test vectors of verdicts of the module format write them, and its own.
 - The verdict of a predicate on a value in its notation is Starlark's, which `spec`'s checks do not run: they take the vector's, and only `module-kit`'s CI computes it. The join of two such values, which compares the integers read, they compute.
-- Together, the vectors give every reason of the table above in a joined observation, every check kind of the module format, an observation that is not valid and an option tapped. The check refuses a reason added to the package until the table above names it and a vector gives it.
+- Together, the vectors give every reason of the table above in a joined observation, every check kind of the module format but `state`, whose widget's state the device sends and no reader sees, an observation that is not valid and an option tapped. The check refuses a reason added to the package until the table above names it and a vector gives it.
 
 ## 11. The sample file
 

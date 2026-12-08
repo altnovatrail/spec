@@ -222,6 +222,18 @@ const (
 	CanvasGridDots    CanvasGrid = "dots"
 )
 
+// WidgetName is the type of common.schema.json#/$defs/widget_name.
+//
+// A name in snake_case, as the widget protocol names it: a widget kind's, a handle's, a scene's in
+// an interactive segment.
+type WidgetName string
+
+// SceneSchema is the type of common.schema.json#/$defs/scene_schema.
+//
+// The major version of a widget kind's scene schema: the major part of the kind_version of its
+// bundle.
+type SceneSchema int64
+
 // SheetRectangle is the type of common.schema.json#/$defs/sheet_rectangle.
 //
 // A rectangle of the handwriting sheet, in its units of 1000 × 1400 from the top left corner.
