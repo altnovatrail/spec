@@ -8,7 +8,7 @@ Table 4 of [RUN.md](../RUN.md): what was put off on purpose, its risk, when to r
 
 ## Table 4. Technical debt
 
-Numbers are not reused: next — Д347.
+Numbers are not reused: next — Д348.
 
 | ID | Debt | From | Risk while open | When to return |
 |---|---|---|---|---|
@@ -115,3 +115,4 @@ Numbers are not reused: next — Д347.
 | Д343 | `sim` lacks «every task solved — mastered», yet the DPIA judges fairness by it | T596 | Fairness of a rule not kept | Next `sim` criteria task; before the first child |
 | Д344 | `api`: `TestAnAdultSetsReplacesAndRemovesTheGoal` failed once at a second's edge under load | T596 | A red gate, nothing broken | Next `api` task on the goal |
 | Д345 | `contracts/`: the profile's `level_low` and `level_high`, read by no one since the level is a step without a band | T606 | Dead fields read as live | The next change of the profile's contract |
+| Д347 | `format-check` holds the format's examples and the modules of vectors to no rule between parts it does not implement, such as `manifest.rung-templates`: 24 modules with a widget went in without `rung_templates`, and only `module-kit` found it | T553 | A broken example or vector passes `spec`'s CI and fails `module-kit` when it moves to the tag | The next format task that adds a rule between parts |

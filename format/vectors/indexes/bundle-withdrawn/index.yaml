@@ -64,7 +64,7 @@ index:
         withdrawn: "dangerous_bundle"
       "0.2.0":
         module_format_version: "0.7"
-        package_digest: "sha256:202af4185797ebd8dfa2a4c0616c2699cc39cf1e72031a333c9c875a3918aea1"
+        package_digest: "sha256:a67d08393a2a503baacfd11df7f01c8e40839cb777e01175032efdbfc289008d"
         release: "v0.3.0"
         bundles:
           - "sha256:727d1970e78bca8682561d871bba0a621ca6fe2df201816a05ff4cffba5272a9"

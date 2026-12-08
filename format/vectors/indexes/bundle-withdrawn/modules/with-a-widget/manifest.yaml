@@ -21,3 +21,6 @@ languages:
 authors:
   - name: The NovaTrail authors
 license: Apache-2.0
+rung_templates:
+  - Read the task again. What does it ask you to do?
+  - Look at your answer once more. Does it fit every word of the task?

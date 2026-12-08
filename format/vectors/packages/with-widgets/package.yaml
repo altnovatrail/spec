@@ -25,6 +25,9 @@ server_part:
     authors:
       - name: "The NovaTrail authors"
     license: "Apache-2.0"
+    rung_templates:
+      - "Read the task again. What does it ask you to do?"
+      - "Look at your answer once more. Does it fit every word of the task?"
   skill_graph:
     skills:
       attributes:
@@ -174,9 +177,9 @@ inventory:
   id: "example/with-a-widget"
   version: "0.1.0"
   server_part:
-    digest: "sha256:243c4f18b5ce22754fea5f038265558e02e1be919e9e5a77d35936d3e33e99b3"
-    size: 2396
+    digest: "sha256:d3b233287bb81d9b74c271ad5e96c454e0d6816da465dc29b594381eb0ff9955"
+    size: 2535
   device_part:
     digest: "sha256:d3637e3306cfb8c56b45c503b422ead7c680fb7852eb4fa9b8d751b6a3a3cd17"
     size: 785
-digest: "sha256:56fd4f427f4831e3ebe5e5133f95f190190325a0c68052b8ff58afebc38d7a73"
+digest: "sha256:de3912d360867c00076a85013f4143b28cd5edb8f1d6c7a4fdb7cd79ac319f25"
