@@ -1182,13 +1182,6 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
     </div>
   </div>
   </sc-if>
-
-  <!-- The solving mode, at the task: the adult's default, and the learner's choice holds to the end of the attempt (product 4; concepts 10). -->
-  <sc-if value="{{les.modeShow}}" hint-placeholder-val="{{ false }}">
-  <div class="glass ph-mode" style="position: absolute; right: 16px; top: 14px; height: 48px; border-radius: 24px; padding: 2px; box-sizing: border-box; display: flex; align-items: center">
-    <button onClick="{{les.toggleMode}}" aria-expanded="{{les.modeOpen}}" aria-label="Mode: {{les.modeName}}" style="height: 44px; padding: 0 12px 0 14px; border-radius: 22px; display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600">{{les.modeName}}<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#6E6E73" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button>
-  </div>
-  </sc-if>
 </sc-if>
 
 <!-- ============ More canvas kinds ============ -->
@@ -1592,21 +1585,8 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
   </div>
 </sc-if>
 
-<!-- ============ A lesson: the row, the step, the pop-overs (RUN.md, T155) ============ -->
+<!-- ============ A lesson: the row and the segments ============ -->
 <sc-if value="{{les.any}}" hint-placeholder-val="{{ false }}">
-  <!-- The step while the tutor's panel is closed: a small pill above the row; a tap opens the panel. -->
-  <sc-if value="{{les.pillShow}}" hint-placeholder-val="{{ false }}">
-    <div class="glass nt-up ph-verdict" style="position: absolute; left: {{les.rowX}}px; bottom: {{les.above}}px; transform: translateX(-50%); border-radius: 26px; padding: 4px; box-sizing: border-box; display: flex; align-items: center; gap: 4px; background: rgba(255,255,255,0.92); white-space: nowrap">
-      <button onClick="{{openChat}}" aria-label="{{les.stepOf}}: {{les.step.t}}. Open the tutor" style="flex: 1 1 auto; min-width: 0; min-height: 44px; padding: 0 12px; border-radius: 22px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; text-align: left; line-height: 1.2">
-        <span style="font-size: 11.5px; font-weight: 600; color: #6E6E73">{{les.stepOf}}</span>
-        <span style="max-width: 100%; font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis">{{les.step.t}}</span>
-      </button>
-      <sc-if value="{{les.stepDoneShow}}" hint-placeholder-val="{{ false }}">
-        <button onClick="{{les.stepDone}}" aria-disabled="{{les.stepDoneOff}}" style="flex: none; height: 44px; padding: 0 16px; border-radius: 22px; background: {{les.sdBtn.bg2}}; color: {{les.sdBtn.fg2}}; font-size: 14px; font-weight: 600">Step done</button>
-      </sc-if>
-    </div>
-  </sc-if>
-
   <div class="glass ph-row {{barCls}}" style="position: absolute; left: {{les.rowX}}px; bottom: 16px; transform: translateX(-50%); height: 56px; border-radius: 28px; padding: 6px; box-sizing: border-box; display: flex; align-items: center; gap: 4px; white-space: nowrap">
     <!-- The tutor's Ask opens the panel from the row, as on a task from paper; it leaves the row while the panel is open. -->
     <sc-if value="{{rowAsk}}" hint-placeholder-val="{{ true }}">
@@ -1621,73 +1601,7 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
       <div class="ph-rowsep" style="width: 1px; height: 24px; background: rgba(0,0,0,0.1); margin: 0 4px"></div>
       <button onClick="{{les.cont}}" style="height: 44px; padding: 0 18px 0 22px; border-radius: 22px; background: #0071E3; color: #FFFFFF; display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600">Continue<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M8 12h8M13 8.5l3.5 3.5-3.5 3.5"></path></svg></button>
     </sc-if>
-    <sc-if value="{{les.rowTask}}" hint-placeholder-val="{{ false }}">
-      <!-- Hint always stands beside Check (R22 app). The options of a choice are behind a button, a pop-over (RUN.md, T155). -->
-      <sc-if value="{{les.hasChoice}}" hint-placeholder-val="{{ false }}">
-        <button class="ph-rowfull" onClick="{{les.toggleChoice}}" aria-expanded="{{les.choiceOpen}}" aria-label="{{les.choiceAria}}" style="height: 44px; max-width: 250px; padding: 0 12px 0 14px; border-radius: 22px; background: rgba(118,118,128,0.10); display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 500">
-          <sc-if value="{{les.choiceOk}}" hint-placeholder-val="{{ false }}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#248A3D" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></sc-if>
-          <sc-if value="{{les.choiceNo}}" hint-placeholder-val="{{ false }}"><span style="flex: none; width: 7px; height: 7px; border-radius: 4px; background: #C93400"></span></sc-if>
-          <span style="min-width: 0; overflow: hidden; text-overflow: ellipsis">{{les.choiceLabel}}</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#6E6E73" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
-        </button>
-      </sc-if>
-      <button onClick="{{askHint}}" style="height: 44px; padding: 0 14px 0 12px; border-radius: 22px; display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 500"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"></path><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"></path></svg>Hint</button>
-      <sc-if value="{{les.solBtn}}" hint-placeholder-val="{{ false }}">
-        <button onClick="{{les.askSol}}" aria-expanded="{{les.solAsk}}" style="height: 44px; padding: 0 12px; border-radius: 22px; font-size: 14px; font-weight: 500; color: #0066CC">Show the solution</button>
-      </sc-if>
-      <!-- An essay with a rubric ends by the learner's "Done", after at least one submission; it has no solution to show (R87; concepts 5). -->
-      <sc-if value="{{les.doneBtn}}" hint-placeholder-val="{{ false }}">
-        <button onClick="{{les.essayDone}}" aria-disabled="{{les.doneOff}}" style="height: 44px; padding: 0 16px; border-radius: 22px; font-size: 14px; font-weight: 600; color: {{les.doneFg}}">Done</button>
-      </sc-if>
-      <div class="ph-rowsep" style="width: 1px; height: 24px; background: rgba(0,0,0,0.1); margin: 0 4px"></div>
-      <button onClick="{{les.check}}" aria-disabled="{{les.checkOff}}" style="height: 44px; padding: 0 22px; border-radius: 22px; background: {{les.checkBg}}; color: {{les.checkFg}}; font-size: 14px; font-weight: 600">Check</button>
-    </sc-if>
-    <sc-if value="{{les.rowCont}}" hint-placeholder-val="{{ false }}"><button onClick="{{les.cont}}" style="height: 44px; padding: 0 18px 0 22px; border-radius: 22px; background: #0071E3; color: #FFFFFF; display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600">Continue<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M8 12h8M13 8.5l3.5 3.5-3.5 3.5"></path></svg></button></sc-if>
   </div>
-
-  <sc-if value="{{les.choiceOpen}}" hint-placeholder-val="{{ false }}">
-    <button class="ph-scrim" aria-label="Close" onClick="{{les.toggleChoice}}" style="position: absolute; inset: 0; cursor: default"></button>
-    <div class="glass nt-pop ph-sheet ph-sheetx" role="radiogroup" aria-label="Choose an answer" style="position: absolute; left: {{les.popL}}px; bottom: {{les.above}}px; width: 400px; border-radius: 20px; padding: 12px; box-sizing: border-box; background: rgba(255,255,255,0.96); display: flex; flex-direction: column; gap: 4px">
-      <button class="ib tip tip-bl ph-only ph-x" aria-label="Close" data-tip="Close" onClick="{{les.toggleChoice}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
-      <span style="padding: 2px 6px 6px; font-size: 13px; font-weight: 600">Choose an answer</span>
-      <sc-for list="{{les.options}}" as="o" hint-placeholder-count="4">
-        <button class="row" role="radio" aria-checked="{{o.on}}" onClick="{{o.pick}}" style="width: 100%; min-height: 48px; padding: 8px 10px; border-radius: 12px; box-sizing: border-box; display: flex; align-items: center; gap: 12px; text-align: left; background: {{o.bg}}">
-          <span style="flex: none; width: 22px; height: 22px; border-radius: 11px; box-shadow: {{o.ring}}; background: {{o.dot}}; display: flex; align-items: center; justify-content: center"><sc-if value="{{o.on}}" hint-placeholder-val="{{ false }}"><span style="width: 8px; height: 8px; border-radius: 4px; background: #FFFFFF"></span></sc-if></span>
-          <span style="flex: 1; font-size: 15px; line-height: 1.35">{{o.t}}</span>
-          <sc-if value="{{o.ok}}" hint-placeholder-val="{{ false }}"><span style="flex: none; display: flex; align-items: center; gap: 4px; font-size: 12.5px; font-weight: 600; color: #1E7A35"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#248A3D" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>Correct</span></sc-if>
-          <sc-if value="{{o.no}}" hint-placeholder-val="{{ false }}"><span style="flex: none; display: flex; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 600; color: #C93400"><span style="width: 7px; height: 7px; border-radius: 4px; background: #C93400"></span>Not yet</span></sc-if>
-        </button>
-      </sc-for>
-    </div>
-  </sc-if>
-
-  <!-- "Show the solution" asks first: once shown, the task is over (R82; R22 app). -->
-  <sc-if value="{{les.solAsk}}" hint-placeholder-val="{{ false }}">
-    <button class="ph-scrim" aria-label="Close" onClick="{{les.solCancel}}" style="position: absolute; inset: 0; cursor: default"></button>
-    <div class="glass nt-pop ph-sheet ph-sheetx" role="dialog" aria-label="Show the solution" style="position: absolute; left: {{les.popL2}}px; bottom: {{les.above}}px; width: 340px; border-radius: 20px; padding: 16px; box-sizing: border-box; background: rgba(255,255,255,0.96); display: flex; flex-direction: column; gap: 12px">
-      <button class="ib tip tip-bl ph-only ph-x" aria-label="Close" data-tip="Close" onClick="{{les.solCancel}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
-      <span style="font-size: 15px; font-weight: 600; line-height: 1.3">Once the solution is shown, the task is over</span>
-      <div style="display: flex; gap: 8px; justify-content: flex-end">
-        <button onClick="{{les.solCancel}}" style="height: 44px; padding: 0 16px; border-radius: 22px; font-size: 14px; font-weight: 600; color: #0071E3">Cancel</button>
-        <button onClick="{{les.showSol}}" style="height: 44px; padding: 0 18px; border-radius: 22px; background: #0071E3; color: #FFFFFF; font-size: 14px; font-weight: 600">Show it</button>
-      </div>
-    </div>
-  </sc-if>
-
-  <sc-if value="{{les.modeOpen}}" hint-placeholder-val="{{ false }}">
-    <button class="ph-scrim" aria-label="Close" onClick="{{les.toggleMode}}" style="position: absolute; inset: 0; cursor: default"></button>
-    <div class="glass nt-pop ph-sheet ph-sheetx" style="position: absolute; right: 16px; top: 68px; width: 300px; border-radius: 20px; padding: 12px; box-sizing: border-box; background: rgba(255,255,255,0.96); display: flex; flex-direction: column; gap: 6px">
-      <button class="ib tip tip-bl ph-only ph-x" aria-label="Close" data-tip="Close" onClick="{{les.toggleMode}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
-      <button onClick="{{les.modeSteps}}" aria-pressed="{{les.mSteps.on}}" style="display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 14px; text-align: left; background: {{les.mSteps.bg}}; box-shadow: {{les.mSteps.sh}}">
-        <span style="font-size: 14px; font-weight: 600">Step by step</span>
-        <span style="font-size: 12px; line-height: 1.3; color: #6E6E73">The task’s steps, one at a time, in the tutor’s panel</span>
-      </button>
-      <button onClick="{{les.modeOwn}}" aria-pressed="{{les.mOwn.on}}" style="display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 14px; text-align: left; background: {{les.mOwn.bg}}; box-shadow: {{les.mOwn.sh}}">
-        <span style="font-size: 14px; font-weight: 600">On my own</span>
-        <span style="font-size: 12px; line-height: 1.3; color: #6E6E73">The tutor waits until called</span>
-      </button>
-      <span style="padding: 2px 4px 0; font-size: 11.5px; line-height: 1.35; color: #6E6E73">For this task. A grown-up sets which one a task starts with.</span>
-    </div>
-  </sc-if>
 
   <sc-if value="{{les.segsOpen}}" hint-placeholder-val="{{ false }}">
     <button class="ph-scrim" aria-label="Close" onClick="{{les.toggleSegs}}" style="position: absolute; inset: 0; cursor: default"></button>
@@ -3467,6 +3381,14 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
 </div>
 </sc-if>
 
+<!-- ============ The interactive lesson: Lesson.dc.html over the screen ============ -->
+<!-- Grade 1's lesson of the course, on the handwriting sheet: a file of its own, laid out by the device; Pip leads it on a child's profile, the neutral tutor on a grown-up's. -->
+<sc-if value="{{isSigns}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; z-index: 40; background: #F2F2F7">
+<dc-import name="Lesson" device="{{signsDevice}}" pip="{{signsPip}}" back="{{signsBack}}" hint-size="100%,100%"></dc-import>
+</div>
+</sc-if>
+
 <!-- ============ Waiting: while the next screen is read, its ground and the spark, never a white page ============ -->
 <sc-if value="{{isWait}}" hint-placeholder-val="{{ false }}">
 <div class="ph-wait" role="status" style="position: absolute; inset: 0; overflow: hidden; {{waitBg}}">
@@ -3668,7 +3590,7 @@ const BOARD_MOD = { name: 'Introductory block', meta: 'NovaTrail · for grown-up
 const COURSE = { id: 'novatrail/olympiad-tasks', ver: '1.0.0', name: 'Olympiad tasks', glyph: 'O', tone: 1, color: 'linear-gradient(135deg, #64D2FF 0%, #0A84FF 100%)', base: 'Olympiad maths 1–6',
   desc: 'Olympiad tasks by grade. Each grade is a module of its own, and the higher grades build on the skills of the lower ones. AI writes the tasks, and the course improves as learners work.',
   grades: [
-    { n: 1, ver: '1.2.0', skills: 14, sk: [14, 0, 0, 0, 0], lesson: 'Counting in order', tagline: 'Counting, patterns and the first logic puzzles' },
+    { n: 1, ver: '1.2.0', skills: 14, sk: [14, 0, 0, 0, 0], lesson: 'Find it by its signs', tagline: 'Counting, patterns and the first logic puzzles' },
     { n: 2, ver: '1.4.0', skills: 16, sk: [8, 1, 3, 2, 2], lesson: 'Even and odd', tagline: 'Even and odd, simple logic and the first enumeration' },
     { n: 3, ver: '1.1.0', skills: 18, sk: [2, 1, 4, 5, 6], lesson: 'Enumeration: first steps', tagline: 'Enumeration, clocks and calendars, figures on a grid' },
     { n: 4, ver: '1.0.0', skills: 18, sk: [0, 0, 0, 4, 14], lesson: 'Working backwards', tagline: 'Working backwards, weighings and the first invariants' },
@@ -4061,8 +3983,8 @@ class Component extends DCLogic {
     // The phone's own: the tutor's sheet over the whole screen.
     pagesOpen: false, tutorFull: false,
     // A lesson (RUN.md, T155): the segment shown and the place reached, the demo, the solving mode and step, and each task's attempt.
-    seg: 0, at: 0, lesEnd: false, demoN: 0, demoHide: false, mode: 'steps', modeOpen: false, stepI: 0, stepsOpen: false, ticks: {},
-    picks: {}, tries: {}, wrongs: {}, tstat: {}, altAt: {}, choiceOpen: false, solAsk: false, segsOpen: false, fold: false,
+    seg: 0, at: 0, lesEnd: false, demoN: 0, demoHide: false, mode: 'steps', stepI: 0, stepsOpen: false, ticks: {},
+    picks: {}, tries: {}, wrongs: {}, tstat: {}, altAt: {}, segsOpen: false, fold: false,
     report: null, reportWords: '', cogLetter: 0, reportKind: null, reportErr: false, reported: {}, grown: null, grownPad: null, grownPin: '', grownMiss: false, awaited: null, stopped: false, quotaOut: false, inkN: {},
     // The learner's request about the page (R165): the tasks the finding gave on it, by page, and the frames before it, for Undo.
     asked: {}, askUndo: null,
@@ -4958,17 +4880,19 @@ class Component extends DCLogic {
   openSheet = (captured) => this.setState({ screen: 'canvas', surface: 'paper', stage: 'solve', back: 'home', captured, goalFor: null, fromCog: false, cogOpen: false, frames: { [captured]: [] }, selected: this.pageTasks(captured).map((t) => t.id), current: 1, chosen: {}, optWait: null, skillOpen: false, grid: captured === 'essay' ? 'lines' : 'dots',
     grownOpen: false, bellOpen: false, modsOpen: false, ptries: {}, status: {}, verdict: null, cardOpen: true, tasksOpen: false, more: false, chatOpen: false, helpOpen: false, switchOpen: false, pagesOpen: false,
     view: { z: 1, x: 0, y: 0 }, tSel: false, tMode: 'orig', tScale: 1, tOpaque: {}, clipPos: null });
+  // The interactive lesson of grade 1 of the course, Lesson.dc.html, over the whole screen; Back and Home of it come back to Home.
+  openSigns = () => this.setState({ screen: 'signs', grownOpen: false, bellOpen: false, modsOpen: false, helpOpen: false, switchOpen: false, pagesOpen: false, quotaOpen: false, tasksPick: null, chatOpen: false, gradesOpen: false });
   openLesson(name) {
     this.setState({ grownOpen: false, bellOpen: false, modsOpen: false, screen: 'canvas', surface: 'sheet', lesson: name, more: false, verdict: null, chatOpen: false, helpOpen: false, switchOpen: false, view: { z: 1, x: 0, y: 0 },
-      seg: 0, at: 0, lesEnd: false, demoN: 0, demoHide: false, mode: 'steps', modeOpen: false, stepI: 0, stepsOpen: false, ticks: {}, picks: {}, tries: {}, wrongs: {}, tstat: {}, altAt: {}, inkN: {}, strokes: without(this.state.strokes, 'lesson:' + name + ':'),
-      choiceOpen: false, solAsk: false, segsOpen: false, fold: false, report: null, reportKind: null, chat: [], typing: false });
+      seg: 0, at: 0, lesEnd: false, demoN: 0, demoHide: false, mode: 'steps', stepI: 0, stepsOpen: false, ticks: {}, picks: {}, tries: {}, wrongs: {}, tstat: {}, altAt: {}, inkN: {}, strokes: without(this.state.strokes, 'lesson:' + name + ':'),
+      segsOpen: false, fold: false, report: null, reportKind: null, chat: [], typing: false });
   }
 
   // A segment opens with its demo hidden and, for a task, a new attempt: the solving mode is the adult's default, "Step by step"
   // for a new profile (product 4), and in it the tutor's panel opens with the first step.
   goSeg(i, extra) {
     const L = this.lesNow(), g = L.segs[i], k = this.lesKey(null, i), over = g.k === 'task' && this.ended(i);
-    this.setState({ ...(extra || {}), seg: i, demoN: 0, demoHide: false, stepI: 0, stepsOpen: false, mode: 'steps', modeOpen: false, verdict: null, choiceOpen: false, solAsk: false, segsOpen: false, fold: false,
+    this.setState({ ...(extra || {}), seg: i, demoN: 0, demoHide: false, stepI: 0, stepsOpen: false, mode: 'steps', verdict: null, segsOpen: false, fold: false,
       view: { z: 1, x: 0, y: 0 }, chatOpen: g.k === 'task' && !over, tutorFull: false, unread: false, ticks: without(this.state.ticks, k + ':') });
   }
 
@@ -5015,7 +4939,7 @@ class Component extends DCLogic {
 
   // Hint: before the first wrong answer the givens, the techniques and the leading question; after it, the rung's words again (concepts 10).
   lesHint() {
-    const s = this.state, g = this.segNow(), k = this.lesKey(), w = s.wrongs[k] || 0, base = { chatOpen: true, unread: false, verdict: null, choiceOpen: false };
+    const s = this.state, g = this.segNow(), k = this.lesKey(), w = s.wrongs[k] || 0, base = { chatOpen: true, unread: false, verdict: null };
     if (w && g.rungs) return this.say([{ who: 'pip', kind: 'hint', label: 'Hint', text: g.rungs[Math.min(w, 3) - 1] }], base);
     const rows = [];
     if (g.givens) rows.push({ who: 'pip', kind: 'hint', label: 'What we know', text: g.givens.join(' ') }, { who: 'pip', kind: 'hint', label: 'What to find', text: g.unknown });
@@ -5031,64 +4955,6 @@ class Component extends DCLogic {
     this.aiSay(g.alts[Math.min(w, 3) - 1], { kind: 'hint', label: 'In other words' });
   }
 
-  // Check: a choice is checked by the program at once, without AI; handwriting is read by the AI first (product 4).
-  lesCheck = () => {
-    const s = this.state, g = this.segNow(), k = this.lesKey();
-    if (this.ended()) return;
-    if (!this.lesWork()) return this.setState({ verdict: { kind: 'info', title: g.options ? 'Choose an answer in each item' : 'Write an answer on the sheet', line: g.options ? 'Choose one of the answers, then Check.' : 'Write it with the pen, then Check.' }, choiceOpen: false });
-    const n = s.tries[k] || 0, up = { tries: { ...s.tries, [k]: n + 1 }, inkN: { ...s.inkN, [k]: (s.strokes[this.inkKey()] || []).length }, choiceOpen: false };
-    if (g.options) { const p = s.picks[k]; return this.lesVerdict(p === g.key, 'You chose: ' + g.options[p], up); }
-    if (s.quotaOut) return this.setState({ verdict: { kind: 'info', title: 'Not checked', line: QUOTA_READ } });
-    this.setState({ ...up, verdict: this.reading(1) });
-    const finish = () => {
-      if (this.ctx().key !== k) return;
-      if (g.rubric) {
-        if (n === 0) {
-          this.settle({ kind: 'fb', title: 'Feedback', line: 'The feedback is in the tutor’s panel. Write again, or tap Done.' }, '', { tstat: { ...this.state.tstat, [k]: 'fed' } });
-          return this.aiSay(g.feedback, { kind: 'fb' });
-        }
-        return this.settle({ kind: 'info', title: 'No feedback this time', line: 'The work was read. Write again, or tap Done.' }, '', null);
-      }
-      if (g.lines) return this.lesVerdict(n >= 1, n >= 1 ? 'Every line fits' : 'Not right yet: 2 items of 6', {});
-      this.lesVerdict(n >= 1, 'Read: ' + (n >= 1 ? g.right : g.wrong), {});
-    };
-    // The demo's first Check of handwriting goes on to the next model before its verdict.
-    this.later(() => {
-      if (this.ctx().key !== k) return;
-      if (n > 0 || g.rubric) return finish();
-      this.setState({ verdict: this.reading(2) });
-      this.later(finish, 1600);
-    }, 1300);
-  };
-
-  // The program's verdict, then the AI's words: praise and the solution, or the rung (R21, R22 app).
-  lesVerdict(ok, brief, up) {
-    const s = this.state, g = this.segNow(), k = this.lesKey();
-    if (ok) {
-      this.settle({ kind: 'ok', title: 'Correct', line: brief }, brief, { ...up, tstat: { ...s.tstat, [k]: 'done' } });
-      return this.aiSay(g.praise, {}, [{ who: 'sol', lines: g.solution }], [{ who: 'sol', lines: g.solution }]);
-    }
-    const w = (s.wrongs[k] || 0) + 1;
-    this.settle({ kind: 'no', title: 'Not yet', line: brief }, brief, { ...up, wrongs: { ...s.wrongs, [k]: w }, tstat: { ...s.tstat, [k]: 'wrong' } });
-    if (w >= 4) return this.say([{ who: 'pip', kind: 'hint', label: 'Hint', text: 'This task has nothing more to hint' }].concat(this.isPip()
-      ? [{ who: 'res', res: 'info', title: 'A grown-up can show the solution', text: 'Call a grown-up, or try again' }] : []));
-    const r = g.rungs[w - 1];
-    this.aiSay(r, { kind: 'hint', label: 'Hint' }, [], [{ who: 'pip', kind: 'hint', label: 'From the task', text: r }]);
-  }
-
-  lesShow = () => {
-    const s = this.state, g = this.segNow(), k = this.lesKey();
-    this.say([{ who: 'res', res: 'shown', title: 'Solution shown' }, { who: 'sol', lines: g.solution }],
-      { solAsk: false, tstat: { ...s.tstat, [k]: 'shown' }, verdict: { kind: 'shown', title: 'Solution shown', line: 'The solution is in the tutor’s panel.' } });
-  };
-  // "Done" ends an essay's attempt after a submission; the marks by the criteria come to an adult with it (R87).
-  lesDone = () => {
-    const s = this.state, g = this.segNow(), k = this.lesKey();
-    if (!s.tries[k] || this.ended()) return;
-    const rows = [{ who: 'res', res: 'done', title: 'It was finished with Done' }];
-    if (!this.isPip()) rows.push({ who: 'crit', crit: g.criteria });
-    this.say(rows, { tstat: { ...s.tstat, [k]: 'ended' }, verdict: null, chatOpen: true });
-  };
   stepDone = () => {
     const s = this.state, L = this.lesNow();
     if (s.stepI >= this.stepsOf().length - 1 || !this.stepOk()) return;
@@ -5957,21 +5823,18 @@ class Component extends DCLogic {
   }
 
   lesVals(s, L, g, inLes, isTask, PH) {
-    const off = { sheetParts: [], wbParts: false, any: false, on: false, end: false, sq: false, lined: false, wb: false, isExpl: false, stmtShow: false, modeShow: false, stepShow: false, rowX: 597, above: 86, parts: [], marks: [], lines: [], seg: { title: '', paras: [], list: [], pic: {} }, sPic: {}, step: { t: '', d: '' }, wbBox: {}, sdBtn: {}, qsw: {}, mSteps: {}, mOwn: {}, sendBtn: {} };
+    const off = { sheetParts: [], wbParts: false, any: false, on: false, end: false, sq: false, lined: false, wb: false, isExpl: false, stmtShow: false, stepShow: false, rowX: 597, above: 86, parts: [], marks: [], lines: [], seg: { title: '', paras: [], list: [], pic: {} }, sPic: {}, step: { t: '', d: '' }, wbBox: {}, sdBtn: {}, qsw: {}, mSteps: {}, mOwn: {}, sendBtn: {} };
     if (!L) return off;
     const k = this.lesKey(s), tstat = s.tstat[k], over = isTask && this.ended(), choice = isTask && !!g.options;
-    const steps = this.stepsOf(s), st = steps[s.stepI] || steps[0], last = s.stepI >= steps.length - 1, pip = this.isPip(s);
+    const steps = this.stepsOf(s), st = steps[s.stepI] || steps[0], last = s.stepI >= steps.length - 1;
     const rowX = !PH && s.chatOpen && isTask ? 423 : 597;
     const rowH = PH && choice && !over ? 108 : 56;
     const above = 16 + rowH + 14;
-    const work = isTask && this.lesWork(), stepOk = isTask && this.stepOk();
-    const wrongs = s.wrongs[k] || 0, tries = s.tries[k] || 0;
-    const showMode = isTask && !over && !!steps;
+    const stepOk = isTask && this.stepOk();
     const stepShow = isTask && !over && s.mode === 'steps';
     const pic = (id) => ({ stairs: id === 'stairs', dots: id === 'dots', share: id === 'share' });
     const dot = (on) => ({ ring: on ? 'none' : 'inset 0 0 0 1.5px #C7C7CC', dot: on ? '#0071E3' : '#FFFFFF' });
     const chip = (key, t) => { const on = !!s.ticks[key]; return { t, on, ...dot(on), bg: on ? 'rgba(0,113,227,0.08)' : 'rgba(118,118,128,0.08)', sh: on ? 'inset 0 0 0 1.5px rgba(0,113,227,0.5)' : 'none', tick: () => this.setState({ ticks: { ...this.state.ticks, [key]: !this.state.ticks[key] } }) }; };
-    const lay = (on) => ({ on, bg: on ? 'rgba(0,113,227,0.06)' : '#FFFFFF', sh: on ? 'inset 0 0 0 2px #0071E3' : 'inset 0 0 0 1px rgba(0,0,0,0.10)' });
     // The demo: the parts opened so far, on the sheet under the statement, or under the workbook page.
     const isEx = inLes && g.k === 'example', wb = (isEx || isTask) && g.canvas === 'workbook';
     // The page stands under the statement, at its left edge and as wide; on the iPad it stays clear of the tutor's panel (400 at the right).
@@ -6014,15 +5877,11 @@ class Component extends DCLogic {
         bg: cur ? 'rgba(0,113,227,0.10)' : 'transparent', nb: cur ? '#0071E3' : passed ? '#248A3D' : 'rgba(118,118,128,0.14)', nf: cur || passed ? '#FFFFFF' : '#3A3A3C',
         go: () => (open && !cur ? this.goSeg(i) : this.setState({ segsOpen: false })) };
     });
-    const pickN = s.picks[k], judged = choice && tries > 0 && tstat !== 'shown';
-    const okPick = judged && (tstat === 'done') , noPick = judged && tstat === 'wrong';
-    const canShow = isTask && !over && !g.rubric && !!g.solution && !pip;
-    const doneOff = !tries;
     const mod = MODS.find((m) => m.name === s.lesson) || MODS[0];
     return {
-      any: true, on: inLes, end: !!L && s.lesEnd, rowX, above, popL: rowX - 200, popL2: rowX - 170, modName: s.lesson, modGlyph: mod.glyph, modColor: mod.color,
+      any: true, on: inLes, end: !!L && s.lesEnd, rowX, above, modName: s.lesson, modGlyph: mod.glyph, modColor: mod.color,
       segsAria: L.title + ', ' + KINDS[g.k] + ' ' + (s.seg + 1) + ' of ' + L.segs.length + '. The segments of the lesson',
-      segsOpen: s.segsOpen && inLes, toggleSegs: () => this.setState({ segsOpen: !this.state.segsOpen, modeOpen: false, choiceOpen: false }), segRows,
+      segsOpen: s.segsOpen && inLes, toggleSegs: () => this.setState({ segsOpen: !this.state.segsOpen }), segRows,
       isExpl: inLes && g.k === 'explanation',
       seg: { title: g.title, paras: (g.paras || []).map((t) => ({ t })), list: (g.list || []).map((t) => ({ t })), hasList: !!g.list, hasPic: !!g.pic && g.k === 'explanation', pic: pic(g.pic), alt: g.alt || '' },
       readSeg: () => this.speak({ id: 'ra', force: true, text: [g.title].concat(g.paras || [], g.list || []).join(' ') }),
@@ -6032,22 +5891,10 @@ class Component extends DCLogic {
       stmtFull: !(PH && s.fold), stmtFold: PH && s.fold, foldLabel: s.fold ? 'Show all' : 'Show less', toggleFold: () => this.setState({ fold: !this.state.fold }),
       stmtPic: !!g.pic && g.k !== 'explanation', sPic: pic(g.pic), stmtAlt: g.alt || '', stmtNote: g.note || '',
       readStmt: () => this.speak({ id: 'ra', force: true, text: stmt }),
-      rowExpl: inLes && g.k === 'explanation', rowEx: isEx, rowTask: isTask && !over, rowCont: isTask && over,
+      rowExpl: inLes && g.k === 'explanation', rowEx: isEx,
       cont: this.lesCont,
       demoNext: () => this.setState({ demoN: Math.min(g.parts.length, this.state.demoN + 1), demoHide: false }), demoNextOff: isEx && s.demoN >= g.parts.length, demoNextOp: isEx && s.demoN >= g.parts.length ? 0.4 : 1,
       demoOpen: isEx && !s.demoHide, demoShut: isEx && s.demoHide, demoToggle: () => this.setState({ demoHide: !this.state.demoHide }),
-      hasChoice: choice, choiceOpen: s.choiceOpen && choice, toggleChoice: () => this.setState({ choiceOpen: !this.state.choiceOpen, solAsk: false }),
-      choiceLabel: pickN != null ? g.options[pickN] : 'Choose an answer', choiceAria: pickN != null ? 'Your answer: ' + g.options[pickN] + '. Change it' : 'Choose an answer',
-      choiceOk: okPick, choiceNo: noPick,
-      options: choice ? g.options.map((t, i) => { const on = pickN === i; return { t, on, ...dot(on), bg: on ? 'rgba(0,113,227,0.08)' : 'transparent', ok: on && okPick, no: on && noPick,
-        pick: () => (over ? null : this.setState({ picks: { ...this.state.picks, [k]: i }, tstat: this.state.tstat[k] === 'wrong' ? { ...this.state.tstat, [k]: 'trying' } : this.state.tstat, verdict: null })) }; }) : [],
-      solBtn: canShow, solAsk: s.solAsk && canShow, askSol: () => this.setState({ solAsk: true, choiceOpen: false }), solCancel: () => this.setState({ solAsk: false }), showSol: this.lesShow,
-      doneBtn: isTask && !!g.rubric && !over, doneOff, doneFg: doneOff ? '#6E6E73' : '#0071E3', essayDone: this.lesDone,
-      check: this.lesCheck, checkOff: !work, checkBg: work ? '#0071E3' : 'rgba(118,118,128,0.16)', checkFg: work ? '#FFFFFF' : '#6E6E73',
-      modeShow: showMode, modeName: s.mode === 'steps' ? 'Step by step' : 'On my own', modeOpen: s.modeOpen && showMode,
-      toggleMode: () => this.setState({ modeOpen: !this.state.modeOpen, segsOpen: false, choiceOpen: false }),
-      mSteps: lay(s.mode === 'steps'), mOwn: lay(s.mode === 'own'),
-      modeSteps: () => this.setState({ mode: 'steps', modeOpen: false, chatOpen: true }), modeOwn: () => this.setState({ mode: 'own', modeOpen: false, chatOpen: false }),
       stepShow, step: { t: st.t, d: st.d }, readStep: () => this.speak({ id: 'ra', force: true, text: st.t + '. ' + st.d }), stepOf: 'Step ' + (s.stepI + 1) + ' of ' + steps.length,
       stepsOpen: s.stepsOpen && stepShow, toggleSteps: () => this.setState({ stepsOpen: !this.state.stepsOpen }),
       stepList: steps.map((x, i) => ({ n: i + 1, t: x.t, cur: i === s.stepI ? 'step' : 'false', off: i > s.stepI, cap: i < s.stepI ? 'done' : i === s.stepI ? 'now' : 'later',
@@ -6058,7 +5905,6 @@ class Component extends DCLogic {
       exitLine: !stepShow || last ? '' : st.exit === 'givens' ? 'Mark what we know and what to find' : st.exit === 'slots' ? (g.options ? 'Choose an answer in each item' : wb ? 'Write an answer in each slot' : 'Write an answer on the sheet') : '',
       stepDoneShow: stepShow && !last, stepDone: this.stepDone, stepDoneOff: !stepOk,
       sdBtn: { bg: stepOk ? '#0071E3' : 'rgba(118,118,128,0.16)', fg: stepOk ? '#FFFFFF' : '#6E6E73', bg2: stepOk ? 'rgba(0,113,227,0.10)' : 'rgba(118,118,128,0.12)', fg2: stepOk ? '#0071E3' : '#6E6E73' },
-      pillShow: stepShow && !s.chatOpen && !s.verdict && !s.choiceOpen && !s.solAsk,
       quotaOut: s.quotaOut, toggleQuota: () => this.setState({ quotaOut: !this.state.quotaOut }), qsw: { bg: s.quotaOut ? '#34C759' : 'rgba(120,120,128,0.24)', x: s.quotaOut ? 20 : 2 },
       nextLesson: () => { const i = MODS.findIndex((m) => m.name === this.state.lesson); this.openLesson(MODS[(i + 1) % MODS.length].name); },
       // Solve: the module's tasks, from its first task, as Solve of its tile on Home.
@@ -6931,7 +6777,8 @@ class Component extends DCLogic {
       send: this.send, micStart: this.micStart, micStop: this.micStop,
       openChat: this.openChat, closeChat: this.closeChat, askHint: this.askHint,
 
-      isSignin: s.screen === 'signin', isOwner: s.screen === 'owner', isWho: s.screen === 'who', isWait: s.screen === 'wait', isHome: s.screen === 'home', openingShow: (!!s.taskOpening && s.screen === 'home') || (!!s.cogOpening && s.screen === 'cog'),
+      isSignin: s.screen === 'signin', isOwner: s.screen === 'owner', isWho: s.screen === 'who', isWait: s.screen === 'wait', isHome: s.screen === 'home',
+      isSigns: s.screen === 'signs', signsDevice: this.phone() ? 'phone' : 'ipad', signsPip: this.isPip(), signsBack: () => this.setState({ screen: 'home' }), openingShow: (!!s.taskOpening && s.screen === 'home') || (!!s.cogOpening && s.screen === 'cog'),
       // The map's goal: before 0.3 s a clear cover alone, then the window, saying what is being done.
       openingCard: !(s.screen === 'cog' && s.cogOpening === 'cover'), openingBg: s.screen === 'cog' && s.cogOpening === 'cover' ? 'transparent' : 'rgba(15,18,40,0.28)',
       openingWords: s.screen === 'cog' ? 'Saving the goal…' : 'Getting the task ready…',
@@ -7189,6 +7036,8 @@ class Component extends DCLogic {
     return { ...v, course: true, artStyle: 'position: relative', kindPos: P.courseKind,
       done: masteredOf(g) + ' of ' + g.skills + ' mastered' + (more > 0 ? ' · ' + more + ' more grade' + (more > 1 ? 's' : '') : ''),
       lesson: g.lesson, lessonsAria: g.lesson + ': every lesson of grade ' + g.n, openAria: 'Continue the lesson ' + g.lesson,
+      // Grade 1's lesson is the first remade, the interactive lesson on the sheet: open once the demo's switch lessonsOpen is on.
+      ...(s.lessonsOpen && g.n === 1 ? { lessonOff: false, lessonOffStr: 'false', lessonEyebrow: 'Lesson · New', openAria: 'Start the lesson ' + g.lesson, open: this.openSigns } : {}),
       aria: 'Skills of grade ' + g.n + ': ' + STATES.map((x, i) => x[1] + ': ' + g.sk[i]).join(', '),
       gradeName: 'Grade ' + g.n, gradeAria: 'Grade ' + g.n + ': choose the grade', gradesOn, gradesStr: String(gradesOn), gradesPos: P.grades,
       gradesToggle: () => this.setState({ ...shut, gradesOpen: !gradesOn }),

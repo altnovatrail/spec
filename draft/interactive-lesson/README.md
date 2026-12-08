@@ -4,6 +4,8 @@ A mockup of 2026-12-03 of a lesson the platform does not have yet. It is the fir
 
 The author asked for it after reading the research «Урок олимпиадных задач», [course/lesson-research.html](../course/lesson-research.html). The research, the author's eight answers that follow it, and the rule "the reasoning is drawn, a single choice is tapped" are what this lesson is built on. The rule came from the author's two reviews of the mockup, on the same day.
 
+The lesson as `app` draws it is now in the interface mockup, [draft/mockup/](../mockup/README.md) — `Lesson.dc.html` and its states `signs-*` —, in English, read and judged by the module format; this brief stays what it was built on.
+
 This README is the brief for the planning of epic E40 of [run/EPICS.md](../../run/EPICS.md):
 - what the mockup shows, and how its mechanics work;
 - what the documents already hold for it;

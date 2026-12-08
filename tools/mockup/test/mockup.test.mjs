@@ -9,6 +9,8 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { JSDOM } from "jsdom";
+import YAML from "yaml";
+import { readMarks } from "../../format-check/marks.mjs";
 import { App, Clock, compileTemplate, parseSource } from "../runtime.mjs";
 import { STATES, chain, reach } from "../states.mjs";
 import { BOARDS, devicesOf, start, sourceLoader } from "../page.mjs";
@@ -62,12 +64,55 @@ test("the lines of the sources the README cites open the parts it names", () => 
   const cited = [...text.matchAll(/`([A-Z][A-Za-z0-9]*)\.dc\.html:(\d+)` — ([^|\n]+?) \|/g)];
   assert.ok(cited.filter((m) => m[1] === "Main").length > 10, "the README cites the parts of Main.dc.html by line");
   assert.ok(cited.some((m) => m[1] === "CognitiveMap"), "and those of CognitiveMap.dc.html");
+  assert.ok(cited.some((m) => m[1] === "Lesson"), "and those of Lesson.dc.html");
   for (const [, file, n, words] of cited) {
     const line = fs.readFileSync(path.join(SOURCES, `${file}.dc.html`), "utf8").split("\n")[Number(n) - 1] || "";
     assert.match(line, /<!-- =+ /, `${file}:${n} opens a part of the template`);
     const head = line.replace(/^\s*<!-- =+ /, "").replace(/ =+ -->\s*$/, "");
     assert.ok(head.startsWith(words.trim()), `${file}:${n} opens «${words.trim()}»: ${head}`);
   }
+});
+
+// The lesson's script cannot import the format's reader, so it keeps a copy: the copy reads every
+// vector of the reading of marks as the reader does, and format-check holds the reader to the vectors.
+test("the lesson reads the marks of every vector of format/vectors/marks/ as the format's reader", async () => {
+  const folder = path.join(ROOT, "format", "vectors", "marks");
+  const files = fs.readdirSync(folder).filter((name) => name.endsWith(".yaml"));
+  assert.ok(files.length > 10, "the vectors of the reading of marks are there");
+  const { app } = await mountOwn({ Lesson: await readSource("Lesson") }, "Lesson", { device: "ipad" });
+  const lesson = app.find("Lesson")[0].comp;
+  for (const name of files) {
+    const vector = YAML.parse(fs.readFileSync(path.join(folder, name), "utf8"));
+    assert.deepEqual(lesson.readMarks(vector.places, vector.strokes), readMarks(vector.places, vector.strokes), name);
+  }
+});
+
+// The lesson judges a step by the format's check marks: the marks expected, the last loop alone where
+// one loop is expected, the marks on other places unless they are ignored, a group whatever its order,
+// and the first entry of wrong that matches, its words and its trap, a ring round every wrong place.
+test("the lesson judges a step's marks by the format's check marks", async () => {
+  const { app } = await mountOwn({ Lesson: await readSource("Lesson") }, "Lesson", { device: "ipad" });
+  const judge = (check, marks, lastLoop = null) => app.find("Lesson")[0].comp.judgeMarks(check, { marks, lastLoop });
+  const loopOnB = { places: [{ place: "B", mark: "loop" }], otherwise: "Circle it.", wrong: [{ place: "A", mark: "loop", trap: true, text: "A has a hat." }] };
+  const loops = [{ place: "A", mark: "loop" }, { place: "B", mark: "loop" }];
+  assert.deepEqual(judge(loopOnB, loops, { place: "B" }), { right: true }, "one loop expected: an earlier loop is not the answer");
+  assert.deepEqual(judge(loopOnB, loops, { place: "A" }), { right: false, text: "A has a hat.", trap: true, rings: ["B", "A"] }, "the last loop is");
+  assert.deepEqual(judge(loopOnB, [], null), { right: false, text: "Circle it.", trap: false, rings: ["B"] }, "nothing drawn: otherwise");
+  const crossed = { places: [{ place: "A", mark: "cross_out" }], otherwise: "Cross out A." };
+  const extra = [{ place: "A", mark: "cross_out" }, { place: "C", mark: "underline" }];
+  assert.deepEqual(judge(crossed, extra), { right: false, text: "Cross out A.", trap: false, rings: ["C"] }, "a mark on another place is wrong");
+  assert.deepEqual(judge({ ...crossed, others: "ignored" }, extra), { right: true }, "unless the others are ignored");
+  const group = { places: [{ group: ["A", "B"], mark: "loop" }], otherwise: "Circle both." };
+  assert.deepEqual(judge(group, [{ group: ["B", "A"], mark: "loop" }], { group: ["B", "A"] }), { right: true }, "a group whatever its order");
+});
+
+test("ink changed after Correct takes the verdict away, and the step is checked again", async () => {
+  const { app } = await drawState("signs-key-3-right", "ipad");
+  const lesson = () => app.find("Lesson")[0].comp;
+  assert.equal(lesson().state.ok, true, "Correct");
+  app.vals("Lesson").v.undo();
+  app.settle();
+  assert.deepEqual([lesson().state.ok, lesson().state.verdict, app.vals("Lesson").v.primaryLabel], [false, null, "Check"]);
 });
 
 for (const device of Object.keys(BOARDS)) {
