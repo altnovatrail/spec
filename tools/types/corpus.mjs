@@ -290,8 +290,8 @@ if (isMain(import.meta.url)) {
     process.exit(2);
   }
   const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-  const { schemas, parts } = readFormat(root);
-  const format = corpusOf(root, buildModel(schemas, parts));
+  const { schemas, parts, options } = readFormat(root);
+  const format = corpusOf(root, buildModel(schemas, parts, options));
   const admission = admissionCorpusOf(root, buildModel(readAdmission(root).schemas, []));
   const configuration = readDeployment(root);
   const deployment = deploymentCorpusOf(root, buildModel(configuration.schemas, [], configuration.options));

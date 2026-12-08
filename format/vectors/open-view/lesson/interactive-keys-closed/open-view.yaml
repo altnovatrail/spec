@@ -1,0 +1,54 @@
+# The lesson without its skills, and the segment without the keys of its scene and of a step's goal.
+id: signs
+title: Signs
+segments:
+  - interactive:
+      kind: cards
+      scene_schema: 1
+      scenes:
+        horns:
+          scene:
+            signs:
+              - id: horns
+                label: horns
+                values: [{id: "no", label: no horns}, {id: "yes", label: horns}]
+            groups:
+              - id: cards
+                cards:
+                  - {id: A, signs: {horns: "yes"}}
+                  - {id: B, signs: {horns: "no"}}
+            choose: {from: [cards]}
+            goal:
+              signs: {sign: horns, is: "yes"}
+      walkthrough:
+        steps:
+          - stage: key
+            role: try
+            statement:
+              - text: "Who has "
+              - {word: horns, text: horns}
+              - text: "?"
+            lines: [Circle the creature with horns.]
+            view: {scene: horns, moves: [], parts: [A]}
+            hint: {handle: highlight, arguments: {parts: [A]}}
+            marks:
+              places: [{place: A, mark: loop}]
+              wrong:
+                - {place: B, mark: loop, text: B has no horns., trap: true}
+              otherwise: Look again.
+          - stage: recognize
+            lines: [Tap the one with no horns.]
+            view: {scene: horns, moves: []}
+            state:
+              state: {chosen: [B]}
+              goal:
+                signs: {sign: horns, not: "yes"}
+              otherwise: Look at the horns.
+          - stage: fork
+            lines: [Which way?]
+            view: {scene: horns, moves: []}
+            fork:
+              options:
+                - {text: Look at the horns, right: true, feedback: Yes.}
+                - {text: Guess}
+              pick: one

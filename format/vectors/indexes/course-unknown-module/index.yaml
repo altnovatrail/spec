@@ -2,7 +2,7 @@
 # one that the index names.
 release: v0.1.0
 courses:
-  - module_format_version: "0.6"
+  - module_format_version: "0.7"
     id: example/times-course
     version: "0.1.0"
     title: Times tables, step by step

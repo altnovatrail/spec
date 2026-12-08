@@ -3,7 +3,7 @@
 /**
  * The open view of each part of a module, as format/README.md defines it: the type of each struct
  * the open view of a part reaches, by the name it has in formatv0, with the fields marked x-open
- * alone, of version 0.6. An open view has no check, no template and no solver; a task's has its
+ * alone, of version 0.7. An open view has no check, no template and no solver; a task's has its
  * givens and its unknown. Strings, integers and enumerations are formatv0's.
  *
  * @packageDocumentation
@@ -626,8 +626,9 @@ export interface SheetRectangle {
  * Lesson is the open view of formatv0.Lesson, the type of lesson.schema.json: its fields marked
  * x-open.
  *
- * A lesson of a module: a sequence that its author made — explanations, worked examples and tasks,
- * in order — and the skills of the module that it teaches. The skill graph orders the lessons.
+ * A lesson of a module: a sequence that its author made — explanations, worked examples, tasks and
+ * walkthroughs over a widget, in order — and the skills of the module that it teaches. The skill
+ * graph orders the lessons.
  */
 export interface Lesson {
   /**
@@ -640,8 +641,8 @@ export interface Lesson {
    */
   readonly title: formatv0.Text;
   /**
-   * The segments of the lesson, in the author's order: explanations, worked examples and tasks. No
-   * two are the same.
+   * The segments of the lesson, in the author's order: explanations, worked examples, tasks and
+   * interactive segments. No two are the same.
    */
   readonly segments: readonly Segment[];
 }
@@ -650,7 +651,8 @@ export interface Lesson {
  * Segment is the open view of formatv0.Segment, the type of lesson.schema.json#/$defs/segment: its
  * fields marked x-open.
  *
- * A segment of a lesson: an explanation, a worked example or a task, by its one field.
+ * A segment of a lesson: an explanation, a worked example, a task or an interactive segment, by its
+ * one field.
  */
 export interface Segment {
   /**
@@ -666,6 +668,11 @@ export interface Segment {
    * A task of the module, by its local ID. The next segment begins when the task ends.
    */
   readonly task?: formatv0.TaskID;
+  /**
+   * An interactive segment: a widget on the handwriting sheet and the walkthrough over it, whose
+   * steps the learner's device judges, with no evidence.
+   */
+  readonly interactive?: Interactive;
 }
 
 /**
@@ -823,4 +830,371 @@ export interface DemoFill {
    * The box, by its place among the boxes of the line, from 1.
    */
   readonly box: number;
+}
+
+/**
+ * Interactive is the open view of formatv0.Interactive, the type of
+ * lesson.schema.json#/$defs/interactive: its fields marked x-open.
+ *
+ * An interactive segment of a lesson: one widget kind, its scenes and the walkthrough over them. It
+ * stands on the handwriting sheet, the widget in one panel under the tracing paper; the learner
+ * draws marks over it with the pen and taps. A step is judged on the device by the lesson's data,
+ * gives no evidence and has no hint ladder.
+ */
+export interface Interactive {
+  /**
+   * The widget kind, by its name in widgets: the program that draws the segment's scenes, takes the
+   * learner's moves and proves their keys.
+   */
+  readonly kind: formatv0.WidgetName;
+  /**
+   * The major version of the kind's scene schema that the segment's scenes, states, moves and goals
+   * are written by: the major part of its kind_version.
+   */
+  readonly scene_schema: number;
+  /**
+   * The segment's scenes by their names, local to the segment, in snake_case.
+   */
+  readonly scenes: Readonly<Record<formatv0.WidgetName, InteractiveScene>>;
+  /**
+   * The walkthrough: the steps the learner takes over the widget, in order.
+   */
+  readonly walkthrough: Walkthrough;
+}
+
+/**
+ * InteractiveScene is the open view of formatv0.InteractiveScene, the type of
+ * lesson.schema.json#/$defs/interactive_scene: its fields marked x-open.
+ *
+ * A scene of an interactive segment, with its key.
+ */
+export interface InteractiveScene {
+  /**
+   * The scene, by the kind's scene schema: what the widget draws and what the learner may change,
+   * with its goal where it has one.
+   */
+  readonly scene: unknown;
+}
+
+/**
+ * Walkthrough is the open view of formatv0.Walkthrough, the type of
+ * lesson.schema.json#/$defs/walkthrough: its fields marked x-open.
+ *
+ * The walkthrough of a solution over the widget: its steps in order.
+ */
+export interface Walkthrough {
+  /**
+   * The steps of the walkthrough, in order, each named by its place, from 1.
+   */
+  readonly steps: readonly WalkthroughStep[];
+}
+
+/**
+ * WalkthroughStep is the open view of formatv0.WalkthroughStep, the type of
+ * lesson.schema.json#/$defs/walkthrough_step: its fields marked x-open.
+ *
+ * A step of a walkthrough: its texts, its view of the widget, its hint and what it expects — marks,
+ * a state of the widget or a pick of its fork's options, or nothing, as a guess with no score. Its
+ * verdict is given on the device at once and goes nowhere.
+ */
+export interface WalkthroughStep {
+  /**
+   * The lesson stage the step stands in, which the learner's app names in the interface's language:
+   * riddle, a guess with no score; key, the way of solving taken step by step; fork, the way
+   * chosen; recognize, the class of a problem told among others; box, the technique kept. The stage
+   * of practice is the lesson's task segments.
+   */
+  readonly stage: formatv0.WalkthroughStepStage;
+  /**
+   * What the step does in its stage, which the learner's app shows as its chip: notice what the
+   * statement gives, try a sign, conclude, record it as in a notebook.
+   */
+  readonly role?: formatv0.WalkthroughStepRole;
+  /**
+   * What the step asks, on the tracing paper, in pieces of text in order: a piece that is a place
+   * has its ID, so that a mark is read against it.
+   */
+  readonly statement?: readonly StepStatementPart[];
+  /**
+   * What the learner does with the pen or by a tap, beside the statement: "Cross out every creature
+   * without horns."
+   */
+  readonly instruction?: formatv0.Text;
+  /**
+   * The buddy's lines that lead the step, in order.
+   */
+  readonly lines: readonly formatv0.Text[];
+  /**
+   * The step's leading question, which Hint gives once, before or after a wrong mark.
+   */
+  readonly leading_question?: formatv0.Text;
+  /**
+   * What the buddy says when the step is right.
+   */
+  readonly praise?: formatv0.Text;
+  /**
+   * What the step lays on the widget.
+   */
+  readonly view: StepView;
+  /**
+   * What Hint shows on the widget: one call of a handle of the class show.
+   */
+  readonly hint?: HintCall;
+  /**
+   * The learner's marks the step expects, read at Check, with words for each wrong mark.
+   */
+  readonly marks?: ExpectedMarks;
+  /**
+   * The widget's state the step expects, with words for each wrong state.
+   */
+  readonly state?: ExpectedState;
+  /**
+   * The step's fork: options the learner picks one of, or all the right ones of, each with its
+   * words.
+   */
+  readonly fork?: Fork;
+}
+
+/**
+ * StepStatementPart is the open view of formatv0.StepStatementPart, the type of
+ * lesson.schema.json#/$defs/step_statement_part: its fields marked x-open.
+ *
+ * A piece of a step's statement: a text, and the ID of a word or phrase that a mark is read
+ * against.
+ */
+export interface StepStatementPart {
+  /**
+   * A piece of the statement, as plain text, its spaces kept.
+   */
+  readonly text: formatv0.Text;
+  /**
+   * Of a piece that is a place: its ID, by which an expected mark and the words for a wrong one
+   * name it.
+   */
+  readonly word?: formatv0.PlaceID;
+}
+
+/**
+ * StepView is the open view of formatv0.StepView, the type of lesson.schema.json#/$defs/step_view:
+ * its fields marked x-open.
+ *
+ * What a step lays on the widget, as the widget protocol's view of a step: the scene, the position,
+ * what to show and the parts highlighted.
+ */
+export interface StepView {
+  /**
+   * The scene, by its name in the segment.
+   */
+  readonly scene: formatv0.WidgetName;
+  /**
+   * The position: the moves, by the kind's schema, played from the scene in order.
+   */
+  readonly moves: readonly unknown[];
+  /**
+   * The author's moves, which the kind's drawing may show played in turn from the position — a
+   * greedy path the author warns of —: they change no state.
+   */
+  readonly path?: readonly unknown[];
+  /**
+   * What the widget shows of the kind solver's state graph, on a scene with a goal only: best_path,
+   * the best path from the current state; graph, the graph by layers; distance, the current state's
+   * distance to the goal.
+   */
+  readonly solver?: readonly formatv0.StepViewSolver[];
+  /**
+   * The parts highlighted, by their IDs.
+   */
+  readonly parts?: readonly formatv0.PlaceID[];
+}
+
+/**
+ * HintCall is the open view of formatv0.HintCall, the type of lesson.schema.json#/$defs/hint_call:
+ * its fields marked x-open.
+ *
+ * A call of a widget's handle that a step's Hint sends, as a batch of its own.
+ */
+export interface HintCall {
+  /**
+   * The handle, by its name in the kind's handles file: one of the class show.
+   */
+  readonly handle: formatv0.WidgetName;
+  /**
+   * The handle's arguments, by the JSON Schema of its handles file.
+   */
+  readonly arguments: unknown;
+}
+
+/**
+ * ExpectedMarks is the open view of formatv0.ExpectedMarks, the type of
+ * lesson.schema.json#/$defs/expected_marks: its fields marked x-open.
+ *
+ * The check marks: the marks a step expects on its places, open data of the lesson, and the words
+ * for each wrong mark. The step is right when each place named holds its mark and no other, and,
+ * unless others are ignored, no other place holds a mark. Where the step expects one loop, the last
+ * loop drawn is the answer.
+ */
+export interface ExpectedMarks {
+  /**
+   * Each place, or group of places, the step expects a mark on, with the mark. A place stands once.
+   */
+  readonly places: readonly ExpectedMark[];
+  /**
+   * A mark on a place that places does not name: wrong, so that the step is not yet right; or
+   * ignored, as a path drawn through cells it does not judge.
+   *
+   * @defaultValue "wrong"
+   */
+  readonly others?: formatv0.ExpectedMarksOthers;
+  /**
+   * The words for a wrong mark, in order: the first that matches a wrong place gives the step's
+   * words.
+   */
+  readonly wrong?: readonly WrongMark[];
+  /**
+   * The words when no entry of wrong matches: "Some cells are still empty."
+   */
+  readonly otherwise: formatv0.Text;
+}
+
+/**
+ * ExpectedMark is the open view of formatv0.ExpectedMark, the type of
+ * lesson.schema.json#/$defs/expected_mark: its fields marked x-open.
+ *
+ * A mark a step expects: on one place, or a loop round a group of places.
+ */
+export interface ExpectedMark {
+  /**
+   * The place, by its ID.
+   */
+  readonly place?: formatv0.PlaceID;
+  /**
+   * Of a loop round a group: the places one loop holds, and no other.
+   */
+  readonly group?: readonly formatv0.PlaceID[];
+  /**
+   * The mark expected.
+   */
+  readonly mark: formatv0.Mark;
+}
+
+/**
+ * WrongMark is the open view of formatv0.WrongMark, the type of
+ * lesson.schema.json#/$defs/wrong_mark: its fields marked x-open.
+ *
+ * The words for a wrong mark on a place. A ring goes round every wrong place, whichever words are
+ * shown.
+ */
+export interface WrongMark {
+  /**
+   * The place.
+   */
+  readonly place: formatv0.PlaceID;
+  /**
+   * The mark the learner drew on it, or none for the mark expected there and missing. Left out, any
+   * wrong mark on the place matches.
+   */
+  readonly mark?: formatv0.WrongMarkMark;
+  /**
+   * What the buddy says: it names the mistake rather than the answer.
+   */
+  readonly text: formatv0.Text;
+  /**
+   * Whether the mistake is the trap of the step, which the app shows on the step's chip.
+   */
+  readonly trap?: boolean;
+}
+
+/**
+ * ExpectedState is the open view of formatv0.ExpectedState, the type of
+ * lesson.schema.json#/$defs/expected_state: its fields marked x-open.
+ *
+ * A state of the widget that a step expects.
+ */
+export interface ExpectedState {
+  /**
+   * The state the step expects, by the kind's state schema, compared with the state the widget
+   * reports as JSON.
+   */
+  readonly state: unknown;
+  /**
+   * The step's own goal, by the kind's scene schema, where the state it expects meets no goal of
+   * its scene or breaks its scene's rule.
+   */
+  readonly goal?: unknown;
+  /**
+   * The words for a wrong state, in order: the first equal to the state reported gives the step's
+   * words.
+   */
+  readonly wrong?: readonly WrongState[];
+  /**
+   * The words for any other state that is not the one expected.
+   */
+  readonly otherwise: formatv0.Text;
+}
+
+/**
+ * WrongState is the open view of formatv0.WrongState, the type of
+ * lesson.schema.json#/$defs/wrong_state: its fields marked x-open.
+ *
+ * The words for a wrong state.
+ */
+export interface WrongState {
+  /**
+   * A wrong state, by the kind's state schema.
+   */
+  readonly state: unknown;
+  /**
+   * What the buddy says on it.
+   */
+  readonly text: formatv0.Text;
+}
+
+/**
+ * Fork is the open view of formatv0.Fork, the type of lesson.schema.json#/$defs/fork: its fields
+ * marked x-open.
+ *
+ * A fork of a step: options the learner picks, each a text and, of a fork of moves, the move the
+ * widget plays from the step's position.
+ */
+export interface Fork {
+  /**
+   * The options, in the order shown: one is right at least.
+   */
+  readonly options: readonly ForkOption[];
+  /**
+   * one: the learner picks one option, and the step is right on a right one; all: the learner picks
+   * options until every right one is picked, as options that are right together. A pick of an
+   * option that is not right shows its feedback and leaves the step open.
+   *
+   * @defaultValue "one"
+   */
+  readonly pick?: formatv0.ForkPick;
+}
+
+/**
+ * ForkOption is the open view of formatv0.ForkOption, the type of
+ * lesson.schema.json#/$defs/fork_option: its fields marked x-open.
+ *
+ * An option of a fork.
+ */
+export interface ForkOption {
+  /**
+   * What the option says.
+   */
+  readonly text: formatv0.Text;
+  /**
+   * Of a fork of moves: the move, by the kind's schema, that the widget plays from the step's
+   * position when the option is picked.
+   */
+  readonly move?: unknown;
+  /**
+   * Whether the option is right.
+   *
+   * @defaultValue false
+   */
+  readonly right?: boolean;
+  /**
+   * What the buddy says when the option is picked.
+   */
+  readonly feedback?: formatv0.Text;
 }

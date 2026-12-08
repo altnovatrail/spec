@@ -67,8 +67,8 @@ const PRIMITIVES = new Set(["string", "integer", "number", "boolean"]);
 // that has one, by term; open, the open view of each struct the open view of a part reaches, by
 // name. Throws a ModelError at the first form it does not know. anyValue lets a field whose every
 // subschema holds a description alone hold any JSON value, as a vector's file or passport does;
-// anywhere else such a field has no shape. Only the deployment configuration and the legal texts
-// set it.
+// anywhere else such a field has no shape; and so may the items of an array. The module format, the
+// deployment configuration, the legal texts, the table of the age of consent and the export set it.
 export function buildModel(schemas, parts, { anyValue = false } = {}) {
   const byName = new Map(schemas.map((schema) => [schema.name, schema.json]));
   const types = new Map();
@@ -161,6 +161,7 @@ export function buildModel(schemas, parts, { anyValue = false } = {}) {
     }
     if (isStruct(node)) return { named: typeAt(schema, pointer) };
     if (node.type === "array") {
+      if (anyValue && isDescribedOnly(node.items)) return { list: { any: true } };
       const items = isObject(node.items) ? refOf(node.items, schema, `${pointer}/items`, name) : null;
       if (items === null) throw new ModelError(at(schema, pointer), "is an array of no shape the model knows");
       return { list: items };
@@ -264,7 +265,7 @@ export function buildModel(schemas, parts, { anyValue = false } = {}) {
       const defining = strongest === 0 ? [] : list.filter(({ subschema }) => strengthOf(subschema) === strongest);
       // A field whose every subschema holds a description alone holds any JSON value where
       // anyValue lets it: a vector's file, as JSON reads it, for a reader to check.
-      const any = anyValue && list.every(({ subschema }) => isObject(subschema) && Object.keys(subschema).every((key) => key === "description"));
+      const any = anyValue && list.every(({ subschema }) => isDescribedOnly(subschema));
       if (defining.length === 0 && !any) throw new ModelError(at(list[0].schema, list[0].place), `gives the field ${field} no shape anywhere`);
       const [first, ...others] = defining;
       const name = `${(first ?? list[0]).owner}${pascalOf(field)}`;
@@ -454,6 +455,10 @@ function enumOf(node) {
 function docOf(node) {
   return typeof node.description === "string" ? node.description : "";
 }
+
+// Whether a subschema holds a description alone, and the mark of an open field: with anyValue, any
+// JSON value stands there.
+const isDescribedOnly = (node) => isObject(node) && Object.keys(node).every((key) => key === "description" || key === "x-open");
 
 function isObject(value) {
   return typeof value === "object" && value !== null && !Array.isArray(value);

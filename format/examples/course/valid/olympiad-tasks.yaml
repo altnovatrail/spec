@@ -1,6 +1,6 @@
 # A course of six grades, a module for each, which evolves: AI writes its tasks from the idea of
 # each class of tasks, and its authors improve it between versions.
-module_format_version: "0.6"
+module_format_version: "0.7"
 id: novatrail/olympiad-tasks
 version: "1.0.0"
 title: Olympiad tasks

@@ -1,0 +1,22 @@
+# A step's view names a scene that the segment has not.
+id: signs
+title: Signs
+skills: [attributes]
+segments:
+  - interactive:
+      kind: cards
+      scene_schema: 1
+      scenes:
+        horns:
+          scene:
+            groups:
+              - id: cards
+                cards: [{id: A}, {id: B}]
+      walkthrough:
+        steps:
+          - stage: key
+            lines: [Look at the cards.]
+            view: {scene: horns, moves: []}
+          - stage: key
+            lines: [Look again.]
+            view: {scene: hats, moves: []}

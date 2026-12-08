@@ -50,7 +50,8 @@ export function goFiles(model, version, admission = null, deployment = null, leg
   for (const [schema, list] of groupBy(views, ({ type }) => type.schema)) {
     const uses = { base: false };
     const body = list.map(({ view, type }) => openDeclarationOf(view, type, model, uses)).join("\n");
-    const imports = uses.base ? `import "${MODULE}/${TYPES_DIR}"\n\n` : "";
+    const paths = [...(list.some(({ view }) => view.fields.some((field) => holdsAny(field.type))) ? ["encoding/json"] : []), ...(uses.base ? [`${MODULE}/${TYPES_DIR}`] : [])];
+    const imports = importsOf(paths);
     files.set(`${OPEN_DIR}/${fileOf(schema)}`, `${HEADER}\n\npackage ${OPEN}\n\n${imports}${body}`);
   }
   if (admission) {
@@ -89,6 +90,13 @@ function bodiesOf(model) {
     const imports = types.some((type) => type.kind === "struct" && type.fields.some((field) => holdsAny(field.type))) ? 'import "encoding/json"\n\n' : "";
     return [fileOf(schema), `${imports}${types.map((type) => declarationOf(type, model)).join("\n")}`];
   });
+}
+
+// An import declaration of the paths, in gofmt's form, or nothing for none.
+function importsOf(paths) {
+  if (paths.length === 0) return "";
+  if (paths.length === 1) return `import "${paths[0]}"\n\n`;
+  return `import (\n${paths.map((p) => `\t"${p}"\n`).join("")})\n\n`;
 }
 
 function holdsAny(ref) {

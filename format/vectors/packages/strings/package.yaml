@@ -5,7 +5,7 @@
 # &, U+2028, the letter outside the Basic Multilingual Plane and the combining accent as they are.
 server_part:
   manifest:
-    module_format_version: "0.6"
+    module_format_version: "0.7"
     id: "example/strings"
     version: "0.1.0"
     title: "A module of strings"
@@ -85,13 +85,13 @@ device_part:
       digest: "sha256:064b66188821584121784c30ca28eadbc5f265e025c6dd9eeed64cf1ef8e1f46"
       size: 67
 inventory:
-  module_format_version: "0.6"
+  module_format_version: "0.7"
   id: "example/strings"
   version: "0.1.0"
   server_part:
-    digest: "sha256:7413846b8b7a84e63b458d32cc18ce34012c4fe91d2c3aae4f746441dd201613"
+    digest: "sha256:1d6b8435038c691cedf530489e092ea54f4cde21c4d19d247d20888b4f641dd0"
     size: 1492
   device_part:
     digest: "sha256:b991f3e0d4e8365fb7d2483395a6ae199be388e9029ee8b70d3b9f6d4ea5cf4e"
     size: 233
-digest: "sha256:8cd06dfdd4bda46861c77a26c942b6abdcfa8dfbc7f9af3015e7ac334137545a"
+digest: "sha256:b79ca07f5f0607780654ed6262b172ef08bfc4db0fdab855b5fbf0e58b7bfa62"

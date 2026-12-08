@@ -299,3 +299,19 @@ test("a const number is an integer or a number, and a field described alone hold
     ],
   );
 });
+
+test("with anyValue, a field described alone and marked open holds any JSON value, and so does each item of a list described alone", () => {
+  const part = schema("part.schema.json", {
+    type: "object",
+    properties: {
+      scene: { description: "A scene.", "x-open": true },
+      arguments: { type: "array", items: { description: "An argument." }, description: "The arguments." },
+    },
+    required: ["scene"],
+  });
+  assert.throws(() => model(part), /gives the field scene no shape anywhere/);
+  const built = buildModel([common, part], ["part"], { anyValue: true });
+  assert.deepEqual(field(built, "Part", "scene").type, { any: true });
+  assert.equal(field(built, "Part", "scene").open, true);
+  assert.deepEqual(field(built, "Part", "arguments").type, { list: { any: true } });
+});

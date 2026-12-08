@@ -4,8 +4,8 @@
 // pass: the walk follows $ref beside its sibling keywords, every branch of allOf, the branches of
 // anyOf and oneOf that pass, then or else by if, and dependentSchemas whose key is present. A field
 // is open when a subschema that applies to it — under properties, a matching patternProperties, or
-// else additionalProperties — carries the mark; an element of an open array is open; and the root of
-// a part is open. format-check builds the open view of each vector in vectors/open-view/ and compares
+// else additionalProperties — carries the mark; an element of an open array is open; the root of a
+// part is open; and an open value whose subschemas hold a description alone is open whole. format-check builds the open view of each vector in vectors/open-view/ and compares
 // it with the one the vector gives, as module-kit does.
 
 import { fragmentOf } from "./schemas.mjs";
@@ -19,8 +19,11 @@ export function openViewOf(value, schemaName, ctx) {
   return view(value, applicable({ node: schema.json, schema, at: [] }, value, ctx), ctx);
 }
 
-// The open view of value, given the subschemas that apply to its place and pass.
+// The open view of value, given the subschemas that apply to its place and pass. A value whose every
+// subschema holds a description alone is JSON by a schema the format does not hold, as a widget
+// kind's scene: at an open place it is open whole.
 function view(value, refs, ctx) {
+  if (refs.length > 0 && refs.every(isDescribedOnly)) return value;
   if (Array.isArray(value)) return value.map((element, index) => view(element, elementRefs(refs, index, element, ctx), ctx));
   if (!isObject(value)) return value;
   const open = {};
@@ -31,6 +34,8 @@ function view(value, refs, ctx) {
   }
   return open;
 }
+
+const isDescribedOnly = (ref) => isObject(ref.node) && Object.keys(ref.node).every((key) => key === "description" || key === "x-open");
 
 // The subschemas of a field that the subschemas of its object give: properties, every matching
 // patternProperties, and additionalProperties where neither of them matched in the same subschema.

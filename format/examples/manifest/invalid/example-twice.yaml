@@ -1,6 +1,6 @@
 # error: uniqueItems at #/examples
 # The page of a module shows each example once.
-module_format_version: "0.6"
+module_format_version: "0.7"
 id: novatrail/olympiad-math
 version: "0.1.0"
 title: Olympiad mathematics, grades 1–6

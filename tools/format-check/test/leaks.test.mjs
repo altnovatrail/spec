@@ -167,6 +167,39 @@ test("lesson.no-leaks searches every text of a lesson for the keys of each task 
   assert.deepEqual(lessonTexts({ segments: [{ task: "ladder" }] }), [], "a lesson with no title and no texts");
 });
 
+test("lesson.no-leaks searches the texts of a walkthrough's steps and the strings of its scenes, but a number of their own key", () => {
+  const step = (scene, texts, extra = {}) => ({ stage: "key", view: { scene, moves: [] }, lines: texts, ...extra });
+  const lesson = (steps, scenes = { posts: { scene: {}, key: 7 }, cards: { scene: {}, key: ["B", 3] } }) => ({ title: "Posts", segments: [{ interactive: { kind: "cards", scene_schema: 1, scenes, walkthrough: { steps } } }, { task: "ladder" }] });
+  const keyed = (key, extra) => task([anywhere({ kind: "number", key })], extra);
+  const full = step("posts", ["Count the posts."], {
+    statement: [{ text: "How many " }, { word: "posts", text: "posts" }, { text: "?" }],
+    instruction: "Circle every post.",
+    leading_question: "Where does the fence begin?",
+    praise: "Well counted.",
+    marks: { places: [{ place: "A", mark: "loop" }], wrong: [{ place: "B", text: "B is a gap." }], otherwise: "Look again." },
+    fork: { options: [{ text: "One by one", right: true, feedback: "Yes." }, { text: "At a glance" }] },
+  });
+  assert.deepEqual(lessonTexts(lesson([full])), ["Posts", "How many posts?", "Circle every post.", "Count the posts.", "Where does the fence begin?", "Well counted.", "B is a gap.", "Look again.", "One by one", "Yes.", "At a glance"]);
+  const state = step("posts", ["Tap it."], { state: { state: {}, goal: {}, key: 4, wrong: [{ state: {}, text: "Not that one." }], otherwise: "Try another." } });
+  assert.deepEqual(lessonTexts(lesson([state])), ["Posts", "Tap it.", "Not that one.", "Try another."]);
+  const tasks = (key, extra) => new Map([["ladder", [keyed(key, extra)]]]);
+  assert.equal(lessonLeaks(lesson([step("posts", ["7 posts stand on the fence."])]), tasks("7")), false, "the step's own scene's key");
+  assert.equal(lessonLeaks(lesson([step("cards", ["3 cards, and B among them."])]), tasks("3")), false, "a whole number of its own scene's list key");
+  assert.equal(lessonLeaks(lesson([step("posts", ["Tap 4."], { state: { state: {}, goal: {}, key: 4, otherwise: "No." } })]), tasks("4")), false, "the key of the step's own goal");
+  assert.equal(lessonLeaks(lesson([step("cards", ["7 posts stand on the fence."])]), tasks("7")), true, "another scene's key is the task's key in this step");
+  assert.equal(lessonLeaks(lesson([step("posts", ["Count them."]), step("cards", ["There were 7."])]), tasks("7")), true, "a step whose own key is not 7");
+  assert.equal(lessonLeaks({ ...lesson([step("posts", ["Count them."])]), title: "7 posts" }, tasks("7")), true, "the lesson's title is no step's text");
+  assert.equal(lessonLeaks(lesson([step("posts", ["Seven posts stand here, 7 of them."])]), tasks("7", { leak_phrases: ["seven posts"] })), true, "a leak phrase is still searched");
+  // The statement is searched as the learner reads it, its pieces joined.
+  const split = step("cards", ["Count."], { statement: [{ text: "There are 1" }, { word: "five", text: "5" }, { text: " rungs." }] });
+  assert.equal(lessonLeaks(lesson([split]), tasks("15")), true, "a number across two pieces of the statement");
+  // A scene's strings are searched too, but a number of its own key.
+  const labelled = (label, key) => lesson([step("posts", ["Count them."])], { posts: { scene: { groups: [{ id: "a", label }] }, key } });
+  assert.equal(lessonLeaks(labelled("7 rungs", 5), tasks("7")), true, "a scene's label holds the task's key");
+  assert.equal(lessonLeaks(labelled("7 rungs", 7), tasks("7")), false, "a scene's label holds its own key");
+  assert.equal(lessonLeaks(labelled("rungs", 5), tasks("7")), false, "no number in the scene");
+});
+
 // A worked example on a workbook leaks where one of its lines solves a task's (В19 modules).
 test("lesson.no-leaks searches no number in the lines of a worked example on a workbook, and finds a line that solves a task's", () => {
   const box = (key) => ({ binding: "box", check: { kind: "number", key } });

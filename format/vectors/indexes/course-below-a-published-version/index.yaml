@@ -1,26 +1,26 @@
 # A new version of a course below one that the previous index names: 0.1.1 after 0.2.0. A new
 # version of a course stands above every published one.
 previous:
-  module_format_version: "0.6"
+  module_format_version: "0.7"
   modules:
     example/smallest:
       "0.1.0":
-        module_format_version: "0.6"
-        package_digest: sha256:81e062cfbd97596110c4416f1fe6169176cb33a21c7d95b37124e196cacaead2
+        module_format_version: "0.7"
+        package_digest: sha256:3508e12f30a7e653c8f7ce6a9a935be2beee95fa8e14fb46b74cb626621e1c9a
         release: v0.1.0
     example/times-tables:
       "0.1.0":
-        module_format_version: "0.6"
-        package_digest: sha256:059e18367e776acad8c6401ea56a321e085341eaf6e618899aadf23a82d209e8
+        module_format_version: "0.7"
+        package_digest: sha256:a7533d2539cedb0f8de39daed980f848f66ce409aec19eb8d139c595a4d1e5f5
         release: v0.1.0
         teaches: [core.division-with-remainder, core.multiplication-table]
   courses:
     example/times-course:
       "0.1.0":
-        module_format_version: "0.6"
+        module_format_version: "0.7"
         release: v0.1.0
         course:
-          module_format_version: "0.6"
+          module_format_version: "0.7"
           id: example/times-course
           version: "0.1.0"
           title: Times tables, step by step
@@ -34,10 +34,10 @@ previous:
             - grade: 2
               module: example/times-tables
       "0.2.0":
-        module_format_version: "0.6"
+        module_format_version: "0.7"
         release: v0.2.0
         course:
-          module_format_version: "0.6"
+          module_format_version: "0.7"
           id: example/times-course
           version: "0.2.0"
           title: Times tables, step by step
@@ -53,7 +53,7 @@ previous:
               module: example/times-tables
 release: v0.3.0
 courses:
-  - module_format_version: "0.6"
+  - module_format_version: "0.7"
     id: example/times-course
     version: "0.1.1"
     title: Times tables, step by step

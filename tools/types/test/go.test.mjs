@@ -42,6 +42,16 @@ test("a struct's field is a value when the object always holds it, and a pointer
   assert.match(files.get(`${TYPES_DIR}/doc.go`), /version 0\.1 in format\/schemas[^]*\npackage formatv0\n$/);
 });
 
+test("an open view that holds any JSON value imports encoding/json beside formatv0", () => {
+  const model = smallModel();
+  const scene = fieldOf("scene", { any: true }, { open: true });
+  model.types.get("Part").fields.push(scene);
+  model.open.get("Part").fields.push(scene);
+  const part = goFiles(model, "0.1").get(`${OPEN_DIR}/part.go`);
+  assert.match(part, /\npackage open\n\nimport \(\n\t"encoding\/json"\n\t"github\.com\/altnovatrail\/spec\/types\/formatv0"\n\)\n/);
+  assert.match(part, /\tScene \*json\.RawMessage `json:"scene,omitzero"`\n/);
+});
+
 test("an open view holds its open fields, by the open views of structs and formatv0's other types", () => {
   const files = goFiles(smallModel(), "0.1");
   const part = files.get(`${OPEN_DIR}/part.go`);
@@ -112,8 +122,8 @@ test("the generator writes its files into a new folder, and refuses to write ove
 });
 
 test("the corpus holds every value of format/ that passes a schema, and its open views", () => {
-  const { schemas, parts } = readFormat(spec);
-  const { cases, problems } = corpusOf(spec, buildModel(schemas, parts));
+  const { schemas, parts, options } = readFormat(spec);
+  const { cases, problems } = corpusOf(spec, buildModel(schemas, parts, options));
   assert.deepEqual(problems, []);
   const types = new Set(cases.map((each) => each.type));
   for (const name of ["Manifest", "SkillGraph", "Traps", "Techniques", "SolvingSteps", "Task", "Lesson", "CanonicalView", "Inventory", "ModuleIndex", "VerdictVector", "LeakVector", "RandomVector", "TemplateVector", "TierVector", "PackageVector", "IndexVector", "VersionVector"]) {
@@ -365,8 +375,8 @@ test("the format of the export gives its types beside them, a value of protobuf 
 test("the corpus names what it cannot take", () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "types-corpus-"));
   fs.cpSync(path.join(spec, "format"), path.join(root, "format"), { recursive: true });
-  const { schemas, parts } = readFormat(root);
-  const model = buildModel(schemas, parts);
+  const { schemas, parts, options } = readFormat(root);
+  const model = buildModel(schemas, parts, options);
   fs.mkdirSync(path.join(root, "format/vectors/unknown"));
   const task = fs.readdirSync(path.join(root, "format/examples/task/valid"))[0];
   fs.writeFileSync(path.join(root, "format/examples/task/valid", task), "id: [\n");

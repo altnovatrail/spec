@@ -34,8 +34,11 @@ const CONSENT_AGE = "consent-age";
 const EXPORT = "export";
 const SUFFIX = ".schema.json";
 
-// What the model is built of: { schemas, version, parts }, each schema { name, json }; version is
-// format/VERSION's; parts the terms of the parts of a module, by the layout of the format text.
+// What the model is built of: { schemas, version, parts, options }, each schema { name, json }; version
+// is format/VERSION's; parts the terms of the parts of a module, by the layout of the format text; and
+// the options of buildModel: a widget kind's scene, state and moves, and the arguments of a handle,
+// are JSON by the kind's own schemas in widgets, which the format does not hold, so they hold any
+// JSON value.
 // Throws when one of them cannot be read: format-check names what is wrong with it.
 export function readFormat(root) {
   const schemas = schemasIn(root, SCHEMAS);
@@ -45,7 +48,7 @@ export function readFormat(root) {
   const { layout, problems } = readLayout(text.layoutRows);
   if (problems.length) throw new Error("format/README.md has errors in the layout of a module: run just format-check");
   const parts = [...new Set(layout.map((row) => row.part).filter((part) => part !== null))];
-  return { schemas, version, parts };
+  return { schemas, version, parts, options: { anyValue: true } };
 }
 
 // What the admission table's model is built of: { schemas, version }, as readFormat gives them, of
@@ -146,8 +149,8 @@ export function areasFiles(root) {
 // configuration's, legal the legal texts', consentAge the table of the age of digital consent's
 // and exported the format of the export's.
 export function generate(root) {
-  const { schemas, version, parts } = readFormat(root);
-  const model = buildModel(schemas, parts);
+  const { schemas, version, parts, options } = readFormat(root);
+  const model = buildModel(schemas, parts, options);
   const table = readAdmission(root);
   const admission = { model: buildModel(table.schemas, []), version: table.version };
   const configuration = readDeployment(root);

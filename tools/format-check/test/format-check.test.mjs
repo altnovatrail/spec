@@ -642,6 +642,13 @@ test("the open view follows anyOf and prefixItems, and a reference to a whole sc
   expectOnly(files(part, view.replace("pair: [first, {left: 1}, 3, 4]", "pair: {first: 1}")), /they differ at #\/pair/);
 });
 
+test("an open value whose subschemas hold a description alone is open whole, and a closed one is left out", () => {
+  const json = { $id: "https://x.test/0.1/x.schema.json", properties: { scene: { description: "Any JSON.", "x-open": true }, moves: { type: "array", items: { description: "Any JSON." }, "x-open": true }, key: { description: "Any JSON, closed." } } };
+  const ctx = { byName: new Map([["x.schema.json", { name: "x.schema.json", json }]]), schemaAt: () => () => true };
+  const scene = { groups: [{ id: "cards", cards: [{ id: "A" }] }], choose: { from: ["cards"] } };
+  assert.deepEqual(openViewOf({ scene, moves: [{ choose: "A" }, "B"], key: ["A"] }, "x.schema.json", ctx), { scene, moves: [{ choose: "A" }, "B"] });
+});
+
 // dependentSchemas beside unevaluatedProperties trips ajv 8.20.0 (the next test), so its walk is
 // tested on its own, with every subschema passing.
 test("the open view follows dependentSchemas when its key is present, and a reference to a whole schema", () => {
@@ -1201,7 +1208,7 @@ test("a vector of packages gives the results of a solver on every instance, and 
   assert.deepEqual(realErrorsOf([[solver, first, ""]]), ["format/vectors/packages/with-solver/package.yaml:0: the results of the solver of number-thought-of are given for 34 instances, and it has 35"]);
   assert.deepEqual(realErrorsOf([[solver, first, first.replace("        sweets: 10\n", "")]]), ["format/vectors/packages/with-solver/package.yaml:0: the results of the solver of number-thought-of are not all given on instance 0: each of sweets is"]);
   // A wrong result is the vector's: spec cannot tell it, but the digests that pin the server part can.
-  const digests = [/with-solver\/package\.yaml:0: inventory is not the inventory of the module: they differ at #\/inventory\/server_part\/digest/, /with-solver\/package\.yaml:0: the digest of the package is sha256:[0-9a-f]{64}, not sha256:fe4bb65c/];
+  const digests = [/with-solver\/package\.yaml:0: inventory is not the inventory of the module: they differ at #\/inventory\/server_part\/digest/, /with-solver\/package\.yaml:0: the digest of the package is sha256:[0-9a-f]{64}, not sha256:2b55de0f/];
   expectEachOf(realErrorsOf([[solver, first, first.replace("sweets: 10", "sweets: 11")]]), digests);
   // A result that makes its instance break a rule of a task: a key of 5 is the trap value before_ben.
   expectEachOf(realErrorsOf([[solver, first, first.replace("sweets: 10", "sweets: 5")]]), [...digests, /with-solver\/package\.yaml:0: the instance left = 2, to_ben = 3 of number-thought-of, with the results of its solver that the vector gives, breaks task\.trap-values/]);
@@ -1597,7 +1604,7 @@ test("an example is a task of the module, no template and with no age categories
 test("a course: its examples pass its schema and its rule, its vectors break the rule, and it names the version in VERSION", () => {
   const example = "format/examples/course/valid/olympiad-tasks.yaml";
   assert.deepEqual(realErrorsOf([[example, "  - grade: 2\n", "  - grade: 1\n"]]), [`${example}:0: breaks course.grades, #/grades/1: grade 1 stands after grade 1, and the grades stand in ascending order, each once`]);
-  assert.deepEqual(realErrorsOf([[example, 'module_format_version: "0.6"', 'module_format_version: "0.4"']]), [`${example}:0: names the format version 0.4: it names 0.6, as format/VERSION has it, or it breaks manifest.format-version`]);
+  assert.deepEqual(realErrorsOf([[example, 'module_format_version: "0.7"', 'module_format_version: "0.4"']]), [`${example}:0: names the format version 0.4: it names 0.7, as format/VERSION has it, or it breaks manifest.format-version`]);
   const vector = "format/vectors/rules/course.grades/module-twice.yaml";
   assert.deepEqual(realErrorsOf([[vector, "module: example/early-grades\n  - grade: 2\n    module: example/early-grades", "module: example/early-grades\n  - grade: 2\n    module: example/later-grades"]]), [`${vector}:0: breaks no course.grades`]);
   assert.deepEqual(realErrorsOf([[vector, "title: A course\n", ""]]), [`${vector}:0: does not pass the schema of course: required at #: must have required property 'title'`]);
@@ -1613,4 +1620,23 @@ test("the course files of a vector of the index break no rule of a course, and t
   assert.deepEqual(realErrorsOf([[vector, "          title: Times tables, step by step", "          title: Times tables"]]), [`${vector}:0: index is not the index that the release builds: they differ at #/index/courses/example~1times-course/0.1.0/course/title`]);
   const refused = "format/vectors/indexes/course-module-id/index.yaml";
   assert.deepEqual(realErrorsOf([[refused, "id: example/times-tables", "id: example/times-course"]]), [`${refused}:0: the build breaks no module-index.course-id`]);
+});
+
+test("the steps of an interactive segment name its scenes, their places once each, and a right option of a fork", () => {
+  const step = (extra = {}) => ({ stage: "key", lines: ["Look."], view: { scene: "cards", moves: [] }, ...extra });
+  const lessonOf = (steps, scenes = { cards: { scene: {} } }) => ({ segments: [{ explanation: [{ text: "Signs." }] }, { interactive: { kind: "cards", scene_schema: 1, scenes, walkthrough: { steps } } }] });
+  const breaches = (lesson) => Object.fromEntries(lessonRuleBreaches(lesson));
+  const marks = (places, extra = {}) => ({ marks: { places, otherwise: "Look again.", ...extra } });
+  assert.deepEqual(breaches(lessonOf([step(), step({ statement: [{ word: "horns", text: "horns" }, { text: " and " }, { word: "hat", text: "a hat" }], ...marks([{ group: ["A", "B"], mark: "loop" }, { place: "C", mark: "cross_out" }], { wrong: [{ place: "D", text: "D?" }] }) })])), {});
+  assert.deepEqual(breaches(lessonOf([step({ view: { scene: "hats", moves: [] } })])), {
+    "lesson.scene-names": '#/segments/1/interactive/walkthrough/steps/0/view/scene: "hats" is no scene of the segment',
+  });
+  assert.deepEqual(breaches(lessonOf([step()], { cards: { scene: {} }, hats: { scene: {} } })), { "lesson.scene-names": '#/segments/1/interactive/scenes: "hats" is the scene of no step\'s view' });
+  assert.deepEqual(breaches(lessonOf([step({ statement: [{ word: "sign", text: "horns" }, { word: "sign", text: "hat" }] })])), { "lesson.step-places": '#/segments/1/interactive/walkthrough/steps/0/statement: the word "sign" has its ID twice' });
+  assert.deepEqual(breaches(lessonOf([step(marks([{ group: ["A", "B"], mark: "loop" }, { place: "B", mark: "cross_out" }]))])), { "lesson.step-places": '#/segments/1/interactive/walkthrough/steps/0/marks/places: the place "B" stands twice, and a place has one mark expected' });
+  assert.deepEqual(breaches(lessonOf([step(marks([{ place: "A", mark: "loop" }], { others: "ignored", wrong: [{ place: "A", mark: "none", text: "A?" }, { place: "B", text: "B?" }] }))])), {
+    "lesson.step-places": '#/segments/1/interactive/walkthrough/steps/0/marks/wrong: "B" is no place the step expects a mark on, and marks on other places are ignored',
+  });
+  assert.deepEqual(breaches(lessonOf([step({ fork: { options: [{ text: "One", right: false }, { text: "Two" }] } })])), { "lesson.fork-right": "#/segments/1/interactive/walkthrough/steps/0/fork: no option is right" });
+  assert.deepEqual(breaches(lessonOf([step({ fork: { options: [{ text: "One" }, { text: "Two", right: true }] } })])), {});
 });

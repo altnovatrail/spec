@@ -366,7 +366,9 @@ function compareInstances(id, before, after, change) {
 }
 
 // Segments of a lesson, by their places: what each is, and for a task the task. A
-// segment added after the last is a minor change; any other change of the segments a major one.
+// segment added after the last is a minor change; any other change of the segments a major one. An
+// interactive segment at the same place that shows or expects anything else, beside its words, is a
+// minor change: its verdicts are the device's and give no evidence.
 function compareLessons(before, after, change) {
   const at = "#/lessons";
   for (const id of compareKeys(at, before.lessons, after.lessons, "lesson", change)) {
@@ -376,9 +378,29 @@ function compareLessons(before, after, change) {
     const [old, now] = [was.segments.map(kindOf), is.segments.map(kindOf)];
     if (now.length < old.length || old.some((segment, place) => now[place] !== segment)) change(`${here}/segments`, "major", "a segment is removed, put before another, moved or replaced");
     else if (now.length > old.length) change(`${here}/segments`, "minor", "a segment comes after the last");
+    was.segments.forEach((segment, place) => {
+      const other = is.segments[place];
+      if (segment.interactive !== undefined && other?.interactive !== undefined && canonicalText(beyondWords(segment.interactive)) !== canonicalText(beyondWords(other.interactive))) {
+        change(`${here}/segments/${place}/interactive`, "minor", "the interactive segment shows or expects something else");
+      }
+    });
     if (!sameSet(setOf(was.skills), setOf(is.skills))) change(`${here}/skills`, "minor", "the skills change");
     compareSuited(`${here}/age_categories`, suited(was, before.manifest), suited(is, after.manifest), change);
   }
+}
+
+// An interactive segment without its words: the texts of its steps, which a change of alone is a
+// patch, as the words of an explanation are.
+function beyondWords({ walkthrough, ...segment }) {
+  const words = (expected) => expected && { ...expected, wrong: (expected.wrong ?? []).map(({ text, ...entry }) => entry), otherwise: undefined };
+  const steps = (walkthrough?.steps ?? []).map(({ instruction, lines, leading_question, praise, ...step }) => ({
+    ...step,
+    statement: step.statement?.map(({ text, ...part }) => part),
+    marks: words(step.marks),
+    state: words(step.state),
+    fork: step.fork && { ...step.fork, options: step.fork.options.map(({ text, feedback, ...option }) => option) },
+  }));
+  return JSON.parse(JSON.stringify({ ...segment, steps }));
 }
 
 // A new version, next, against the published versions of its module, published, each { digest,

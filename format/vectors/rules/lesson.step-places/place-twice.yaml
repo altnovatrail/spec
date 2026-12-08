@@ -1,0 +1,24 @@
+# A place stands twice among the marks expected: alone, and in a group.
+id: signs
+title: Signs
+skills: [attributes]
+segments:
+  - interactive:
+      kind: cards
+      scene_schema: 1
+      scenes:
+        horns:
+          scene:
+            groups:
+              - id: cards
+                cards: [{id: A}, {id: B}]
+      walkthrough:
+        steps:
+          - stage: key
+            lines: [Circle both cards, and cross out A.]
+            view: {scene: horns, moves: []}
+            marks:
+              places:
+                - {group: [A, B], mark: loop}
+                - {place: A, mark: cross_out}
+              otherwise: Look again.

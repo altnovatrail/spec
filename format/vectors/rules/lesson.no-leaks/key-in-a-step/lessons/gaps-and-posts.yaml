@@ -1,0 +1,37 @@
+# The buddy's line in a step says 7, the ladder's key, while the step's own scene has a key of 5:
+# only a number of a step's own key is let through.
+id: gaps-and-posts
+title: Gaps and posts
+skills: [counting-gaps]
+segments:
+  - interactive:
+      kind: cards
+      scene_schema: 1
+      scenes:
+        posts:
+          scene:
+            signs:
+              - id: kind
+                label: kind
+                values: [{id: post, label: a post}, {id: gap, label: a gap}]
+            groups:
+              - id: fence
+                cards:
+                  - {id: A, signs: {kind: post}}
+                  - {id: B, signs: {kind: gap}}
+                  - {id: C, signs: {kind: post}}
+                  - {id: D, signs: {kind: gap}}
+                  - {id: E, signs: {kind: post}}
+                  - {id: F, signs: {kind: gap}}
+                  - {id: G, signs: {kind: post}}
+                  - {id: H, signs: {kind: gap}}
+                  - {id: I, signs: {kind: post}}
+            goal:
+              count: {sign: kind, is: post}
+          key: 5
+      walkthrough:
+        steps:
+          - stage: key
+            lines: [A ladder of 7 rungs has one rung more than gaps. Count the posts.]
+            view: {scene: posts, moves: []}
+  - task: gaps-ladder-1

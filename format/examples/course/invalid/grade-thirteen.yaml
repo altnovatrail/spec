@@ -1,6 +1,6 @@
 # error: maximum at #/grades/0/grade
 # A grade is from 1 to 12.
-module_format_version: "0.6"
+module_format_version: "0.7"
 id: example/course
 version: "0.1.0"
 title: A course

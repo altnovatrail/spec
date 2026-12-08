@@ -33,7 +33,7 @@ const LESSON_PART = "lesson";
 // Spans a lesson and its tasks, so its cases are laid out as modules.
 export const LESSON_LEAKS = "lesson.no-leaks";
 // Checked on a lesson's file alone.
-const LESSON_RULES = ["lesson.example-fills", "lesson.workbook-page"];
+const LESSON_RULES = ["lesson.example-fills", "lesson.workbook-page", "lesson.scene-names", "lesson.step-places", "lesson.fork-right"];
 // A case of one of these breaks it, and a case of any other rule breaks none of them.
 const IMPLEMENTED_RULES = [...TASK_RULES, ...LESSON_RULES, LESSON_LEAKS, ...READING_LIST_RULES];
 
@@ -534,10 +534,12 @@ export function checkPageVector(bytes, { validate }) {
 // The rules of a lesson that format-check implements on its file alone, a Map from each
 // that it breaks to a detail: on a worked example on a workbook, every fill of its demo names a box
 // of its lines, and fills each box once (lesson.example-fills); and its lines fit the page as a
-// task's do (lesson.workbook-page).
+// task's do (lesson.workbook-page); and in an interactive segment, the rules of its walkthrough
+// (interactiveBreaches).
 export function lessonRuleBreaches(lesson) {
   const breaches = new Map();
   for (const [at, segment] of (lesson.segments ?? []).entries()) {
+    if (segment.interactive) interactiveBreaches(segment.interactive, `#/segments/${at}/interactive`, breaches);
     const example = segment.worked_example;
     if (example?.canvas?.kind !== "workbook" || !Array.isArray(example.lines)) continue;
     const set = (rule, detail) => breaches.has(rule) || breaches.set(rule, `#/segments/${at}: ${detail}`);
@@ -560,6 +562,39 @@ export function lessonRuleBreaches(lesson) {
     if (wide) set("lesson.workbook-page", `the value ${JSON.stringify(wide.value)} is wider than its box`);
   }
   return breaches;
+}
+
+// The rules of an interactive segment at where, each breach set once into breaches: every step's view
+// names a scene of the segment, and a view names every scene (lesson.scene-names); a step's words
+// each have their own ID, its expected marks name each place once, and with others ignored the words
+// for a wrong mark name only a place it expects (lesson.step-places); and a fork has a right option
+// (lesson.fork-right). What only the kind knows — its parts, moves and states — is the gate's.
+function interactiveBreaches(segment, where, breaches) {
+  const set = (rule, detail) => breaches.has(rule) || breaches.set(rule, detail);
+  const scenes = Object.keys(segment.scenes ?? {});
+  const steps = segment.walkthrough?.steps ?? [];
+  const viewed = new Set();
+  for (const [n, step] of steps.entries()) {
+    const at = `${where}/walkthrough/steps/${n}`;
+    const scene = step.view?.scene;
+    if (!scenes.includes(scene)) set("lesson.scene-names", `${at}/view/scene: ${JSON.stringify(scene)} is no scene of the segment`);
+    viewed.add(scene);
+    const words = (step.statement ?? []).map((part) => part.word).filter((word) => word !== undefined);
+    const twice = words.find((word, i) => words.indexOf(word) !== i);
+    if (twice !== undefined) set("lesson.step-places", `${at}/statement: the word ${JSON.stringify(twice)} has its ID twice`);
+    if (step.marks) {
+      const expected = step.marks.places.flatMap((entry) => entry.group ?? [entry.place]);
+      const again = expected.find((place, i) => expected.indexOf(place) !== i);
+      if (again !== undefined) set("lesson.step-places", `${at}/marks/places: the place ${JSON.stringify(again)} stands twice, and a place has one mark expected`);
+      if (step.marks.others === "ignored") {
+        const unread = (step.marks.wrong ?? []).find((entry) => !expected.includes(entry.place));
+        if (unread) set("lesson.step-places", `${at}/marks/wrong: ${JSON.stringify(unread.place)} is no place the step expects a mark on, and marks on other places are ignored`);
+      }
+    }
+    if (step.fork && !step.fork.options.some((option) => option.right === true)) set("lesson.fork-right", `${at}/fork: no option is right`);
+  }
+  const unseen = scenes.find((name) => !viewed.has(name));
+  if (unseen !== undefined) set("lesson.scene-names", `${where}/scenes: ${JSON.stringify(unseen)} is the scene of no step's view`);
 }
 
 // The breach of task.workbook-page by a task on a workbook, a detail, or null: its lines do not fit

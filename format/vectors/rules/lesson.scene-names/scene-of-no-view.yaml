@@ -1,0 +1,24 @@
+# The segment has a scene that no step's view lays.
+id: signs
+title: Signs
+skills: [attributes]
+segments:
+  - interactive:
+      kind: cards
+      scene_schema: 1
+      scenes:
+        horns:
+          scene:
+            groups:
+              - id: cards
+                cards: [{id: A}, {id: B}]
+        hats:
+          scene:
+            groups:
+              - id: cards
+                cards: [{id: C}]
+      walkthrough:
+        steps:
+          - stage: key
+            lines: [Look at the cards.]
+            view: {scene: horns, moves: []}
