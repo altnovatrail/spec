@@ -69,3 +69,4 @@ The last done epic is E40, [docs/plan/E40.md](docs/plan/E40.md).
 | Status | ID | Task | Who | Plan | Depends on |
 |---|---|---|---|---|---|
 | [x] | T615 | `canvas`: ручка по умолчанию — четвёртая толщина из пяти | Claude | — | — |
+| [x] | T616 | `tutor`: наставник в режиме взрослого пишет решение под картинкой задачи, а не внизу экрана | Claude | — | — |
