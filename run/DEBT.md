@@ -8,7 +8,7 @@ Table 4 of [RUN.md](../RUN.md): what was put off on purpose, its risk, when to r
 
 ## Table 4. Technical debt
 
-Numbers are not reused: next — Д350.
+Numbers are not reused: next — Д351.
 
 | ID | Debt | From | Risk while open | When to return |
 |---|---|---|---|---|
@@ -117,3 +117,4 @@ Numbers are not reused: next — Д350.
 | Д347 | `format-check` holds the format's examples and the modules of vectors to no rule between parts it does not implement, such as `manifest.rung-templates`: 24 modules with a widget went in without `rung_templates`, and only `module-kit` found it | T553 | A broken example or vector passes `spec`'s CI and fails `module-kit` when it moves to the tag | The next format task that adds a rule between parts |
 | Д348 | `widgets` exports no kind's `parts()` by its package's `exports`: `modules`' gate of widget kinds (`tools/widgets/gate.ts`) imports `lib/kinds/<kind>/parts.js` by its path in the package, and with no such file checks no part | T555 | A release that moves the file leaves the parts of lessons and tasks unchecked, with no finding | Row of table 3 `widgets` at its next epic; `modules` raises the import with the pin |
 | Д349 | `xrepo gate` runs `modules`' recipes with its container's `module-kit` and `canvas` generator, the pins of its Dockerfile; the stand builds `module-kit` from the epic's clone, the gate does not, and `canvas`' generator comes from no clone | T555 | An epic that moves the format fails `modules-check`, `eval-match` and the tests of synthetic samples in the gate until both pins rise; T555 ran them by hand with both from clones | T559's gate: the clones' builds on the PATH and `CANVAS_LIB`, or the pins raised after T613 |
+| Д350 | Where the widgets' domain of a release comes from and when: [deployment/](../deployment/README.md) names the domain of widgets a new field of `app` at stage 4, while the overall diagram of [architecture](../docs/architecture.md) and the card of `widgets` bring the widgets' domain at stage 3, with the lessons of the official modules; `app` reads it from `NOVATRAIL_WIDGETS` of its build alone (Д66 `app`) | T558 | A release whose lessons by stages stay shut past the stage that brings them, or a field of the deployment `app` never reads | The task that opens the lessons by stages in a release: a new version of `deployment/` with the widgets' domain, `infra` serving it (Т-17), one stage in all three texts |

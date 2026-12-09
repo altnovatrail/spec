@@ -727,6 +727,15 @@ export declare type ModuleLesson = Message<"novatrail.api.v1.ModuleLesson"> & {
    * @generated from field: int32 tier = 7;
    */
   tier: number;
+
+  /**
+   * The local ID of the technique the lesson gives, its open field `technique`, by which `app`
+   * fills the box of techniques from the lessons passed; on the package of its open run when the
+   * current version does not list it; empty when the lesson names none.
+   *
+   * @generated from field: string technique = 8;
+   */
+  technique: string;
 };
 
 /**

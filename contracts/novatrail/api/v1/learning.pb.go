@@ -1297,7 +1297,11 @@ type ModuleLesson struct {
 	// skills, as `skill_tiers` of `GetSkillGraph` numbers them, so that the cells of the lessons
 	// stand by the tiers of the skill map; on the package of its open run when the current version
 	// does not list it; 0 when no skill of the lesson has a tier.
-	Tier          int32 `protobuf:"varint,7,opt,name=tier,proto3" json:"tier,omitempty"`
+	Tier int32 `protobuf:"varint,7,opt,name=tier,proto3" json:"tier,omitempty"`
+	// The local ID of the technique the lesson gives, its open field `technique`, by which `app`
+	// fills the box of techniques from the lessons passed; on the package of its open run when the
+	// current version does not list it; empty when the lesson names none.
+	Technique     string `protobuf:"bytes,8,opt,name=technique,proto3" json:"technique,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1379,6 +1383,13 @@ func (x *ModuleLesson) GetTier() int32 {
 		return x.Tier
 	}
 	return 0
+}
+
+func (x *ModuleLesson) GetTechnique() string {
+	if x != nil {
+		return x.Technique
+	}
+	return ""
 }
 
 // A request for an open lesson run.
@@ -1897,7 +1908,7 @@ const file_novatrail_api_v1_learning_proto_rawDesc = "" +
 	"\x13ListLessonsResponse\x128\n" +
 	"\alessons\x18\x01 \x03(\v2\x1e.novatrail.api.v1.ModuleLessonR\alessons\x12\x1f\n" +
 	"\vtile_lesson\x18\x02 \x01(\tR\n" +
-	"tileLesson\"\xde\x01\n" +
+	"tileLesson\"\xfc\x01\n" +
 	"\fModuleLesson\x12\x16\n" +
 	"\x06lesson\x18\x01 \x01(\tR\x06lesson\x12\x14\n" +
 	"\x05title\x18\x02 \x01(\tR\x05title\x12\x1a\n" +
@@ -1905,7 +1916,8 @@ const file_novatrail_api_v1_learning_proto_rawDesc = "" +
 	"\x05group\x18\x04 \x01(\x05R\x05group\x123\n" +
 	"\x05state\x18\x05 \x01(\x0e2\x1d.novatrail.api.v1.LessonStateR\x05state\x12%\n" +
 	"\x0eended_segments\x18\x06 \x03(\x05R\rendedSegments\x12\x12\n" +
-	"\x04tier\x18\a \x01(\x05R\x04tier\"\x82\x01\n" +
+	"\x04tier\x18\a \x01(\x05R\x04tier\x12\x1c\n" +
+	"\ttechnique\x18\b \x01(\tR\ttechnique\"\x82\x01\n" +
 	"\x13GetLessonRunRequest\x12\x1d\n" +
 	"\n" +
 	"profile_id\x18\x01 \x01(\tR\tprofileId\x12\"\n" +

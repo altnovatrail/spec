@@ -236,6 +236,9 @@ test("the part found is the highest that a change raises, and the version alone 
   assert.equal(foundPartOf(lessoned({}), lessoned({ class: "c" })).part, "minor");
   assert.equal(foundPartOf(lessoned({}), lessoned({ technique: "x" })).part, "minor");
   assert.equal(foundPartOf(lessoned({ for_adult: { idea: "A." } }), lessoned({ for_adult: { idea: "B." } })).part, "patch");
+  const walk = (x) => lessoned({ segments: [{ interactive: { kind: "cards", scenes: { s: { scene: { x } } }, steps: [] } }] });
+  assert.equal(foundPartOf(walk(1.5), walk(2.5)).part, "minor", "a number no canonical text writes in a walkthrough still compares");
+  assert.equal(foundPartOf(walk(1.5), walk(1.5)).part, "none");
   // The widget of a task: added, or its scene changed, the learner solves another task.
   const WIDGET = { kind: "cards", scene_schema: 1, scene: { cards: ["A", "B"] } };
   const onWidget = (widget) => ({ view: { ...VIEW, tasks: { t: { ...TASK, widget } } }, device: DEVICE });

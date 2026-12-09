@@ -33,7 +33,7 @@
 |---|---|---|---|---|---|---|
 | spec | the vocabulary, formats, contracts, the platform's documents | specification | — | — | 0 | exists |
 | .github | the organization's profile; the shared CONTRIBUTING, SECURITY and code of conduct; the shared CI workflows | meta | — | — | 0 | now |
-| modules | the official modules: the course Olympiad tasks, a module for each grade 1–6, short essays in English, the check board | content | — (in CI: module-kit and sim; from stage 2, tutor; picture-kit; with the first interactive lesson, widgets) | — | 1 | now |
+| modules | the official modules: the course Olympiad tasks, a module for each grade 1–6, short essays in English, the check board | content | — (in CI: module-kit and sim; from stage 2, tutor; picture-kit; widgets) | — | 1 | now |
 | module-kit | the module format in code: validation, package and index, templates with a seed, the open view, the check kinds; the author's CLI | library, CLI | — | — | 1 | now |
 | learner-model | the learner model: an estimate of skill mastery from evidence | library | — | — | 1 | now |
 | engine | the choice of the next lesson or task | library | learner-model | — | 1 | now |

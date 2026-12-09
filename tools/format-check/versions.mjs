@@ -393,7 +393,7 @@ function compareLessons(before, after, change) {
     else if (now.length > old.length) change(`${here}/segments`, "minor", "a segment comes after the last");
     was.segments.forEach((segment, place) => {
       const other = is.segments[place];
-      if (segment.interactive !== undefined && other?.interactive !== undefined && canonicalText(beyondWords(segment.interactive)) !== canonicalText(beyondWords(other.interactive))) {
+      if (segment.interactive !== undefined && other?.interactive !== undefined && textOf(beyondWords(segment.interactive)) !== textOf(beyondWords(other.interactive))) {
         change(`${here}/segments/${place}/interactive`, "minor", "the interactive segment shows or expects something else");
       }
     });
