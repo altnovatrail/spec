@@ -51,6 +51,20 @@ A task starts with «Выполни задачу T01 из RUN.md» in a new sess
 - **DPIA** ([docs/dpia.md](docs/dpia.md), R129): a task that changes what it rests on — a kind of data or retention, a provider or processor, an AI capability or route, opening an age, a country or a feature to children — reviews it; its «Сделано» names the review, the DPIA's log the version. Also before the beta, before the public launch and at least yearly.
 - **Token savings** (R145): the limits of `docs-check` — [tools/docs-check/budgets.json](tools/docs-check/budgets.json), a raise shows in review; measure at an epic's archive and monthly (`just inbox` reminds, rule 13); a task of analysis goes to `run/TASKS.md` by the threshold of R145, and its planning decides whether it needs an epic; baselines, dates, last analysis — measurements 1.9.
 
-## Table 1. Current epic — none
+## Table 1. Current epic — E45. Assorted fixes
 
-The last done epic is E40, [docs/plan/E40.md](docs/plan/E40.md). The next is not chosen yet.
+The last done epic is E40, [docs/plan/E40.md](docs/plan/E40.md).
+
+**Эпик E45.** Исправление разных несвязанных ошибок. Задачи автор добавляет по одной, по ходу эпика: новая — следующей строкой таблицы и своим телом ниже.
+
+**Общее для задач:**
+- E40 ещё не выпущен, и ошибки находятся на его стенде, поэтому E45 идёт на ветке `e40` в клонах `.epics/e40/<repo>`, а выпускается одним `xrepo ship` вместе с E40; репозиторий, которого там нет, добавляет `xrepo up e40 <repo>`; план и учёт эпика ведутся только в клоне `.epics/e40/spec`;
+- тело задачи говорит, где и как ошибка видна (экран, шаги, что ожидалось); до правки ошибка воспроизводится — на стенде или тестом, который без правки падает;
+- одна задача — одна сессия и один коммит в `e40` каждого тронутого репозитория, с `-s`; в `spec` в тот же коммит входит учёт задачи: `[x]`, «Сделано», архив `docs/plan/E45.md` (первая сделанная задача заводит его по образцу `E44.md`); коммитятся пути задачи, без `add -A`, `stash`, `reset` и force push; push в `e40` — сразу после коммита;
+- правка дизайна — сначала состояние `draft/mockup`, которое одобрил автор, затем код;
+- задача с кодом кончается быстрыми проверками (`xrepo test <repo> --epic e40`), `docs-check` (`docs-check-repo`) и `/code-review high` по диффу, в один раунд; полные наборы и браузеры проверяет гейт `xrepo gate --epic e40` при закрытии эпика; выпуск и деплой — только по слову автора;
+- в интерфейсе каждая загрузка показывает скелетон, каждое нажатие, которое ждёт сервер, сразу показывает крышку (R168), и ничего не прыгает при изменении ширины;
+- отчёт задачи кончается промптом следующей сессии: что прочитать, ветка и клоны, что сделано и что дальше.
+
+| Status | ID | Task | Who | Plan | Depends on |
+|---|---|---|---|---|---|
