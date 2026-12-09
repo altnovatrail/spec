@@ -1798,7 +1798,6 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
           <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 5px">
             <sc-for list="{{vTrack}}" as="m" hint-placeholder-count="5">
               <sc-if value="{{m.sep}}" hint-placeholder-val="{{ false }}"><svg class="nt-stepin" style="animation-delay: {{m.delay}}" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#AEAEB2" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></sc-if>
-              <sc-if value="{{m.dot}}" hint-placeholder-val="{{ false }}"><span class="nt-stepin" style="animation-delay: {{m.delay}}; display: inline-flex"><span class="{{m.cls}}" style="width: 9px; height: 9px; border-radius: 5px; background: {{m.dotBg}}; box-shadow: inset 0 0 0 1.5px {{m.edge}}"></span></span></sc-if>
               <sc-if value="{{m.pill}}" hint-placeholder-val="{{ false }}"><span class="nt-stepin" style="animation-delay: {{m.delay}}; display: inline-flex"><span class="{{m.cls}}" style="height: 22px; padding: 0 9px; border-radius: 11px; display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; white-space: nowrap; background: {{m.bg}}; color: {{m.fg}}; box-shadow: inset 0 0 0 1px {{m.edge}}"><sc-if value="{{m.done}}" hint-placeholder-val="{{ false }}"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></sc-if>{{m.name}}</span></span></sc-if>
             </sc-for>
           </div>
@@ -4040,19 +4039,19 @@ class Component extends DCLogic {
       : { kind: 'reading', title: 'Looking more closely…', line: 'The first look wasn’t sure — now a closer one.', step: 2 };
   }
 
-  // The models of the card's track, in the order they are asked: the first done, the second reading, the third
-  // still to come. Their names only for an account with the right of the debug mode, on a task from paper; dots
-  // for everyone else.
-  trackOf(named) {
-    const ph = this.phone(), models = ph ? ['Haiku', 'Sonnet', 'Opus'] : ['Haiku 5.5', 'Sonnet 5.5', 'Opus 5.5'];
-    return models.flatMap((name, i) => {
+  // The steps of the card's track, a model each in the order they are asked: the first done, the second reading,
+  // the third still to come. Each is named by its place, the same for every account, and no model by its name: the
+  // first a quick look, the last the closest one, any between a closer one.
+  trackOf() {
+    const steps = ['Quick look', 'Closer look', 'Closest look'];
+    return steps.flatMap((name, i) => {
       const done = i === 0, now = i === 1;
-      const m = { sep: false, dot: !named, pill: named, done, name, key: 'm' + i,
+      const m = { sep: false, pill: true, done, name, key: 'm' + i,
         cls: now ? 'nt-ring' : '', delay: done ? '0s' : now ? '.12s' : '.24s',
         bg: done ? 'rgba(118,118,128,0.16)' : now ? 'rgba(0,113,227,0.12)' : 'transparent',
-        fg: done ? '#6E6E73' : now ? '#0071E3' : '#8E8E93',
-        dotBg: done ? '#8E8E93' : now ? '#0071E3' : 'transparent', edge: done || now ? 'transparent' : '#AEAEB2' };
-      return i === 0 ? [m] : [{ sep: true, dot: false, pill: false, key: 's' + i, delay: m.delay }, m];
+        fg: done ? '#636366' : now ? '#0066CC' : '#6E6E73',
+        edge: done || now ? 'transparent' : '#AEAEB2' };
+      return i === 0 ? [m] : [{ sep: true, pill: false, key: 's' + i, delay: m.delay }, m];
     });
   }
 
@@ -6699,7 +6698,7 @@ class Component extends DCLogic {
         rectBg: s.areaMode === 'rect' ? 'rgba(0,113,227,0.12)' : 'transparent', rectFg: s.areaMode === 'rect' ? '#0071E3' : '#1D1D1F',
         lasso: () => this.setState({ areaMode: 'lasso', selMenu: false }), rect: () => this.setState({ areaMode: 'rect', selMenu: false }) },
       taskRows,
-      vShow: !!v && !s.chatOpen && (isSolve || isTask), vOk: !!v && v.kind === 'ok', vNo: !!v && v.kind === 'no', vInfo: !!v && v.kind === 'info', vReading: reading && !closer, vCloser: closer, vTrack: closer ? this.trackOf(isSolve && this.dbgOn()) : [], vDone: !!v && v.kind === 'done',
+      vShow: !!v && !s.chatOpen && (isSolve || isTask), vOk: !!v && v.kind === 'ok', vNo: !!v && v.kind === 'no', vInfo: !!v && v.kind === 'info', vReading: reading && !closer, vCloser: closer, vTrack: closer ? this.trackOf() : [], vDone: !!v && v.kind === 'done',
       vTitle: v ? v.title : '', vLine: v ? v.line : '',
       doneGo: this.isBoard(s) ? this.back : this.retake, doneWords: this.isBoard(s) ? (s.fromCog ? 'Back to the map' : 'Back to Home') : 'New photo',
       cardOpen: s.cardOpen, cardChevron: s.cardOpen ? 0 : -90, cardToggleLabel: s.cardOpen ? 'Hide the task' : 'Show the task',

@@ -599,21 +599,13 @@ export const STATES = [
   { name: "solve-tasks", title: "The list of the picked tasks", from: "solve", shows: "Framed by you", run: (t) => t.v().toggleTasks() },
   { name: "solve-empty", title: "Check without work", from: "solve", shows: "Write your solution first", run: (t) => t.v().check() },
   { name: "solve-reading", title: "The work being read", from: "solve", shows: "Reading your work", settle: false, run: (t) => (t.ink(), t.v().check()) },
-  // The first model was not sure: the card says the work went on to the next one. A profile without the right of the
-  // debug mode sees dots; one with it, the models' names.
+  // The first model was not sure: the card says the work went on to the next one, its steps in words, the same for
+  // every account.
   {
     name: "solve-reading-closer",
-    title: "The work gone on to the next model, for a learner: Looking more closely, the dots of the models",
+    title: "The work gone on to the next model: Looking more closely, the steps Quick look, Closer look and Closest look",
     from: "solve",
     shows: "Looking more closely",
-    settle: false,
-    run: (t) => (t.c.setState({ dbgFlag: false }), t.ink(), t.v().check(), t.c.setState({ verdict: t.c.reading(2) })),
-  },
-  {
-    name: "solve-debug-reading-closer",
-    title: "The work gone on to the next model, for an account with the right of the debug mode: the models by name",
-    from: "solve",
-    shows: "Sonnet",
     settle: false,
     run: (t) => (t.ink(), t.v().check(), t.c.setState({ verdict: t.c.reading(2) })),
   },
