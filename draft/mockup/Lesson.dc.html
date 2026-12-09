@@ -533,14 +533,14 @@ const STEPS = {
   'key-1': { stage: 'key', role: 'notice', statement: KEY_Q, instruction: 'Underline the two signs in the question.', scene: 'key',
     lines: ['First find the signs. Underline them in the question.'], leading_question: 'What must the creature have? And what must it not have?',
     praise: 'Yes: horns — yes, hat — no. Two signs to check on every card.',
-    marks: { places: UNDERLINED, wrong: [{ place: 'no-hat', mark: 'none', text: 'You underlined horns. What does the question say about the hat?' }, { place: 'horns', mark: 'none', text: 'You underlined no hat. What else must the creature have?' }],
+    marks: { places: UNDERLINED, wrong: [{ place: 'horns', text: 'What must the creature have? Underline that word in the question.' }, { place: 'no-hat', text: 'Horns, yes. And what does the question say about the hat? Underline that too.' }],
       otherwise: 'Underline the words that tell what the creature must have — and must not have.' } },
   'key-2': { stage: 'key', role: 'try', statement: KEY_Q, instruction: 'Cross out every creature without horns.', scene: 'key',
     lines: ['First sign: horns. Cross out every creature that has no horns.'], leading_question: 'Point at each card and ask: horns?', hint: { handle: 'highlight', arguments: { parts: ['A'] } },
     praise: 'Yes: C and D have no horns. Out they go.',
     marks: { places: UNDERLINED.concat(out('C', 'D')), otherwise: 'Look at the question again: horns, and no hat.',
       wrong: ['A', 'B', 'E'].map((id) => ({ place: id, mark: 'cross_out', text: id + ' has horns. Cross out only the ones without horns.' }))
-        .concat(['C', 'D'].map((id) => ({ place: id, mark: 'none', text: 'One more has no horns. Point at each card and ask: horns?' }))) } },
+        .concat(['C', 'D'].map((id) => ({ place: id, mark: 'none', text: 'A creature without horns is still there. Point at each card and ask: horns?' }))) } },
   'key-3': { stage: 'key', role: 'conclude', statement: KEY_Q, instruction: 'Cross out every creature with a hat. Circle the one that is left.', scene: 'key',
     lines: ['Second sign: no hat. Cross out every creature with a hat. Who is left? Circle it.'], leading_question: 'Point at each card that is left and ask: a hat?', hint: { handle: 'highlight', arguments: { parts: ['A'] } },
     praise: 'Only B: horns, and no hat.',
@@ -561,7 +561,7 @@ const STEPS = {
     marks: { places: [{ place: 'A', mark: 'loop' }, { place: 'B', mark: 'loop' }], otherwise: 'Circle every creature with spots and two eyes.',
       wrong: [{ place: 'C', mark: 'loop', trap: true, text: 'C has spots — but does it have two eyes? One sign is not enough.' }]
         .concat(['D', 'E', 'F'].map((id) => ({ place: id, mark: 'loop', text: id + ' has stripes, not spots.' })))
-        .concat(['A', 'B'].map((id) => ({ place: id, mark: 'none', text: 'One more has spots and two eyes. Check every card.' }))) } },
+        .concat(['A', 'B'].map((id) => ({ place: id, mark: 'none', text: 'A creature with spots and two eyes is not circled yet. Check every card.' }))) } },
   // On your own is the lesson's tasks, not a step of its walkthrough: the format holds them as task segments, and this
   // entry stands in for one, so that the sheet, the options and the hint ladder are drawn by the same code.
   solo: { stage: 'practice', statement: [{ text: 'Which creature is the odd one out?' }], instruction: 'Mark the cards in pairs that are alike. Then choose the answer.', scene: 'solo',
