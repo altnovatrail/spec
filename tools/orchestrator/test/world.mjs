@@ -270,8 +270,8 @@ export async function world(t) {
     }
   });
   fs.writeFileSync(path.join(work("app"), "deployment.local.json"), "{}\n");
-  const [api, app, relay, mockup, mockupRelay] = await freePorts(5);
-  const ports = { api, app, relay, mockup, mockup_relay: mockupRelay };
+  const [api, app, relay, mockup, mockupRelay, widgets] = await freePorts(6);
+  const ports = { api, app, relay, widgets, mockup, mockup_relay: mockupRelay };
   const deps = {
     ...h.deps,
     epics,

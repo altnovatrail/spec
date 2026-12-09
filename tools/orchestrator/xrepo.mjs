@@ -124,11 +124,12 @@ export const PACK_LIBRARY = [
 
 // Unpacks the archive $2 as the package folder $1 and marks it with the fingerprint $3. The
 // folder's own node_modules is set aside and put back: the archive holds none, and what is there
-// is what the consumer's npm nested under the package by its lock file — a version of spec the
-// library pins and the consumer does not —, which nothing would install again. It drops the
+// is what the consumer's npm nested under the package by its lock file, which nothing would
+// install again; a nested copy of a package of spec the consumer takes from spec's clone is laid
+// over by the wiring too. It drops the
 // consumer's prebundle of Vite, node_modules/.vite/deps, too: a stand's dev server takes it again
 // at its start while the lock file is the same, and would serve the package it replaced.
-export const UNPACK = 'k="$1.xrepo-keep" && { [ ! -d "$1/node_modules" ] || { rm -rf "$k" && mv "$1/node_modules" "$k"; }; } && rm -rf "$1" && mkdir -p "$1" && tar -xzf "$2" --strip-components=1 -C "$1" && { [ ! -d "$k" ] || mv "$k" "$1/node_modules"; } && printf "%s\\n" "$3" > "$1/.xrepo" && rm -rf "${1%/@altnovatrail/*}/.vite/deps"';
+export const UNPACK = 'k="$1.xrepo-keep" && { [ ! -d "$1/node_modules" ] || { rm -rf "$k" && mv "$1/node_modules" "$k"; }; } && rm -rf "$1" && mkdir -p "$1" && tar -xzf "$2" --strip-components=1 -C "$1" && { [ ! -d "$k" ] || mv "$k" "$1/node_modules"; } && printf "%s\\n" "$3" > "$1/.xrepo" && rm -rf "${1%%/node_modules/@altnovatrail/*}/node_modules/.vite/deps"';
 
 // Pulls the host's clone in its own container, only on a clean main.
 export const PULL = [
@@ -317,6 +318,17 @@ function sourcesOf(dir) {
 // The packages a clone takes from the sources, but its own.
 const takenOf = (dir, repo, sources) => packagesOf(path.join(dir, repo), Object.entries(sources).filter(([r]) => r !== repo).flatMap(([, names]) => names));
 
+// The copies of spec's packages the consumer's npm nested under a library it takes from a clone,
+// at the versions the library's release pins, each with the package of spec it is: resolved from
+// the library first, they would hide the packages laid from spec's clone, which the library's
+// clone was built against. They are laid over from spec's clone, not removed, as the consumer's
+// lock file still names them and its check of NOTICE reads them.
+export const nestedOf = (clone, names) =>
+  names
+    .filter((library) => SOURCE_OF[library] !== "spec")
+    .flatMap((library) => names.filter((n) => SOURCE_OF[n] === "spec").map((name) => ({ name, folder: path.join(library, "node_modules", name) })))
+    .filter(({ folder }) => fs.existsSync(path.join(clone, "node_modules", folder)));
+
 // Installs a consumer by its own recipe, which runs npm ci only when package.json or the lock
 // file changed, then lays the packages it takes over node_modules where their mark is not their
 // clone's fingerprint now. A library a consumer takes is wired first, since its build takes spec's
@@ -343,16 +355,18 @@ export function wireNpm(dir, repos, deps, { install = true } = {}) {
       }
     }
     const prints = {};
-    for (const name of names) {
+    const lay = (name, at) => {
       const source = SOURCE_OF[name];
       packs[source] ??= packOf(dir, source, deps);
       const { print, folder } = packs[source];
       prints[source] = print;
-      if (markOf(clone, name) === print) continue;
+      if (markOf(clone, at) === print) return;
       const archive = fs.readdirSync(folder).find((f) => f.startsWith(`altnovatrail-${name.split("/")[1]}-`) && f.endsWith(".tgz"));
       if (!archive) throw new Error(`${source}'s packing made no archive of ${name}`);
-      docker(deps, ["exec", "--user", "vscode", "--workdir", clone, id, "bash", "-c", UNPACK, "bash", path.join(clone, "node_modules", name), path.join(folder, archive), print]);
-    }
+      docker(deps, ["exec", "--user", "vscode", "--workdir", clone, id, "bash", "-c", UNPACK, "bash", path.join(clone, "node_modules", at), path.join(folder, archive), print]);
+    };
+    for (const name of names) lay(name, name);
+    for (const { name, folder } of nestedOf(clone, names)) lay(name, folder);
     wired[repo] = { packages: names, ...prints };
   }
   return wired;

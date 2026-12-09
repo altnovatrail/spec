@@ -114,6 +114,21 @@ test("up clones each repository and spec on the epic's branch, wires Go and npm 
   await run(w, ["xrepo", "up", "e1"]);
   assert.equal(read(path.join(app, "canvas", "lib", "tree.txt")), "canvas second\n");
   assert.equal(unpacks(w).length, before + 4);
+  // A copy of spec's package that app's npm nested under canvas, the registry's, is laid over from
+  // spec's clone even where nothing else is laid again, so canvas resolves spec's clone, and laid
+  // once; another nested package stays.
+  write(path.join(app, "canvas", "node_modules"), { "@altnovatrail/spec/package.json": "{}\n", "other/package.json": "{}\n" });
+  // app's prebundle goes with it, not a folder under canvas.
+  write(path.dirname(app), { ".vite/deps/canvas.js": "stale\n" });
+  assert.equal((await run(w, ["xrepo", "up", "e1"])).status, 0);
+  assert.equal(unpacks(w).length, before + 5);
+  assert.ok(!fs.existsSync(path.join(path.dirname(app), ".vite", "deps")));
+  const nested = path.join(app, "canvas", "node_modules", "@altnovatrail", "spec");
+  assert.deepEqual(JSON.parse(read(path.join(nested, "package.json"))), JSON.parse(read(path.join(app, "spec", "package.json"))));
+  assert.equal(read(path.join(nested, ".xrepo")), read(path.join(app, "spec", ".xrepo")));
+  assert.ok(fs.existsSync(path.join(app, "canvas", "node_modules", "other", "package.json")));
+  assert.equal((await run(w, ["xrepo", "up", "e1"])).status, 0);
+  assert.equal(unpacks(w).length, before + 5);
 });
 
 test("skill-map's package is laid in app from its clone, by its build and npm pack, as canvas's is", async (t) => {
