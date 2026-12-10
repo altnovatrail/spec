@@ -96,7 +96,7 @@ The technique the lesson gives is `mark-off`, "Tick them off", of the module's t
   - «Подсказка», before a verdict, gives the step's leading question once — on Ключ step 2: "Point at each card and ask: horns?" —, and Pip shows its part on the widget.
   - In Сам a wrong answer gives the rung of the ladder by the number of wrong answers: 1 "Is there another card like the one you chose?", 2 "Look for a sign that every card has but one.", 3 "Take just two cards. How are they alike?".
   - After the third wrong answer the panel adds «Позови взрослого — решите эту задачу вместе.». The documents win: from the fourth wrong answer the program offers a child to call an adult or to show the solution.
-- **Stages.** The line under the lesson's title, «Загадка · 1 из 6», opens a pop-over of the six stages, each with what the child does and its minutes. Any stage can be opened from it; it starts afresh.
+- **Stages.** The line under the lesson's title, «Загадка · 1 из 6», opens a pop-over of the six stages, each with what the child does and its minutes. A stage passed and the current one can be opened from it, afresh; a stage after the current one is shut, a lock in place of its number.
 - **Шкатулка.**
   - The creature the child chose at the start keeps a grey tag «в начале».
   - After «Верно» the child picks why C is a Bip, of three, or presses «Я рассказал(а) взрослому». Either opens «Положить приём в шкатулку».

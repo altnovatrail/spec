@@ -275,10 +275,10 @@ body{margin:0}
 <sc-if value="{{v.popIsStages}}" hint-placeholder-val="{{ false }}">
 <div style="display: flex; flex-direction: column; gap: 4px">
 <sc-for list="{{v.stageItems}}" as="si" hint-placeholder-count="6">
-<button type="button" onClick="{{si.jump}}" aria-current="{{si.current}}" style="display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 6px 10px; border: 0; border-radius: 12px; background: {{si.bg}}; font-family: inherit; text-align: left; cursor: pointer; color: #1D1D1F">
-<span style="flex: none; width: 28px; height: 28px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; background: {{si.dotBg}}; color: {{si.dotFg}}; box-shadow: {{si.dotRing}}">{{si.mark}}</span>
+<button type="button" onClick="{{si.jump}}" aria-current="{{si.current}}" aria-disabled="{{si.shut}}" style="display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 6px 10px; border: 0; border-radius: 12px; background: {{si.bg}}; font-family: inherit; text-align: left; cursor: {{si.cursor}}; color: #1D1D1F">
+<span style="flex: none; width: 28px; height: 28px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; background: {{si.dotBg}}; color: {{si.dotFg}}; box-shadow: {{si.dotRing}}"><sc-if value="{{si.isShut}}" hint-placeholder-val="{{ false }}"><svg viewBox="0 0 24 24" aria-hidden="true" style="width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg></sc-if><sc-if value="{{si.notShut}}" hint-placeholder-val="{{ true }}">{{si.mark}}</sc-if></span>
 <span style="flex: 1; min-width: 0; display: flex; flex-direction: column">
-<span style="font-size: 15px; font-weight: 600; line-height: 19px">{{si.name}}</span>
+<span style="font-size: 15px; font-weight: 600; line-height: 19px; color: {{si.nameFg}}">{{si.name}}</span>
 <span style="font-size: 12.5px; line-height: 16px; color: #6E6E73">{{si.desc}}</span>
 </span>
 <span style="flex: none; font-size: 12.5px; color: #6E6E73">{{si.mins}}</span>
@@ -1001,16 +1001,16 @@ class Component extends DCLogic {
     v.popOpen = !!s.pop;
     v.popIsStages = s.pop === 'stages'; v.popIsTricks = s.pop === 'tricks'; v.popIsAdult = s.pop === 'adult';
     v.popTitle = s.pop === 'stages' ? 'The stages of the lesson' : s.pop === 'tricks' ? 'Techniques' : 'For the grown-up';
-    v.popSub = s.pop === 'stages' ? 'about 15 minutes · open any of them' : s.pop === 'tricks' ? 'Olympiad Maths, grade 1 · ' + BOX.length + ' techniques' : 'Find it by its signs · a 2-minute read';
+    v.popSub = s.pop === 'stages' ? 'about 15 minutes · go back to any passed' : s.pop === 'tricks' ? 'Olympiad Maths, grade 1 · ' + BOX.length + ' techniques' : 'Find it by its signs · a 2-minute read';
     if (phone) v.popStyle = 'position: absolute; left: 0; bottom: 0; width: 390px; max-height: 640px; border-radius: 28px 28px 0 0;';
     else if (s.pop === 'stages') v.popStyle = 'position: absolute; left: 16px; top: 68px; width: 400px; max-height: 560px; border-radius: 18px;';
     else if (s.pop === 'tricks') v.popStyle = 'position: absolute; left: 116px; top: 326px; width: 400px; max-height: 480px; border-radius: 18px;';
     else v.popStyle = 'position: absolute; left: 260px; top: 200px; width: 460px; max-height: 618px; border-radius: 18px;';
     v.stageItems = STAGES.map((x, j) => {
-      const st = j < stageIdx ? 'done' : j === stageIdx ? 'now' : 'todo';
-      return { name: j + 1 + ' · ' + x.name, desc: x.desc, mins: x.mins, current: st === 'now' ? 'step' : 'false', bg: st === 'now' ? '#E5F0FF' : 'transparent', mark: st === 'done' ? '✓' : String(j + 1),
+      const st = j < stageIdx ? 'done' : j === stageIdx ? 'now' : 'todo'; const shut = st === 'todo' && !isEnd;
+      return { name: j + 1 + ' · ' + x.name, desc: x.desc, mins: x.mins, current: st === 'now' ? 'step' : 'false', bg: st === 'now' ? '#E5F0FF' : 'transparent', mark: st === 'done' ? '✓' : String(j + 1), shut: String(shut), isShut: shut, notShut: !shut, cursor: shut ? 'default' : 'pointer', nameFg: shut ? '#6E6E73' : '#1D1D1F',
         dotBg: st === 'done' ? '#34C759' : st === 'now' ? '#0071E3' : '#FFFFFF', dotFg: st === 'todo' ? '#6E6E73' : '#FFFFFF', dotRing: st === 'todo' ? 'inset 0 0 0 1.5px #C7C7CC' : 'none',
-        jump: () => this.setState({ ...this.fresh({ at: x.first }), ink: { ...s.ink, [inkOf(x.first)]: [] }, tried: x.key === 'practice' ? [] : tried, recog: x.key === 'recognize' ? null : s.recog, pick1: x.key === 'riddle' ? null : s.pick1, why: null }) };
+        jump: () => shut ? set({ pop: null }) : this.setState({ ...this.fresh({ at: x.first }), ink: { ...s.ink, [inkOf(x.first)]: [] }, tried: x.key === 'practice' ? [] : tried, recog: x.key === 'recognize' ? null : s.recog, pick1: x.key === 'riddle' ? null : s.pick1, why: null }) };
     });
     v.tricks = BOX.map((t) => ({ ...t, bg: t.isNew ? '#F7F2FE' : '#F5F5F7', ring: t.isNew ? 'inset 0 0 0 1px #D9C8F5' : 'none' }));
     const sec = (title, o) => ({ title, hasText: !!o.text, text: o.text || '', hasItems: !!o.items, items: (o.items || []).map((text) => ({ text })), hasTable: !!o.table, alt: o.alt || '' });

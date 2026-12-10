@@ -226,7 +226,7 @@ Each state is reached the way a person reaches it in Play, from the state before
 | `home-course-signs` | Home, the course's card on grade 1 once the lessons are remade: its lesson Find it by its signs, open | Epic E40, for the author's approval |
 | `signs-riddle` | The lesson on the sheet, Riddle: the Bips, the not-Bips and five cards to guess among, in one panel of the widget | Epic E40, for the author's approval |
 | `signs-riddle-picked` | Riddle, a card tapped: my pick, kept with no score, and Next | Epic E40, for the author's approval |
-| `signs-stages` | The lesson's stages from the line under its title: what each asks and its minutes, any of them opened afresh | Epic E40, for the author's approval |
+| `signs-stages` | The lesson's stages from the line under its title: what each asks and its minutes, a stage passed and the current one opened afresh, one after it shut | Epic E40, for the author's approval |
 | `signs-empty` | Key, step 1, Check on an empty sheet: what to mark, and nothing checked | Epic E40, for the author's approval |
 | `signs-key-1-right` | Key, step 1 of 4, Notice: both signs underlined in the question, Correct, and Next step | Epic E40, for the author's approval |
 | `signs-key-2-not-yet` | Key, step 2, Try: a card with horns crossed out — Not yet, its words, a ring round each place to look at again | Epic E40, for the author's approval |
