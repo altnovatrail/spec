@@ -1172,7 +1172,7 @@ class Component extends DCLogic {
     v.popOpen = !!s.pop;
     v.popIsStages = s.pop === 'stages'; v.popIsTricks = s.pop === 'tricks'; v.popIsAdult = s.pop === 'adult';
     v.popTitle = s.pop === 'stages' ? 'Этапы урока' : (s.pop === 'tricks' ? 'Мои приёмы' : 'Для взрослого');
-    v.popSub = s.pop === 'stages' ? 'около 15 минут · можно перейти на любой' : (s.pop === 'tricks' ? 'Olympiad tasks, grade 1 · 2 приёма' : 'What comes next · прочитать за 2 минуты');
+    v.popSub = s.pop === 'stages' ? 'около 15 минут · можно перейти на любой' : (s.pop === 'tricks' ? 'Olympiad Maths, grade 1 · 2 приёма' : 'What comes next · прочитать за 2 минуты');
     var sheet = 'position: absolute; left: 0; bottom: 0; width: 390px; max-height: 640px; border-radius: 28px 28px 0 0;';
     if (phone) { v.popStyle = sheet; }
     else if (s.pop === 'stages') { v.popStyle = 'position: absolute; left: 16px; top: 68px; width: 400px; max-height: 560px; border-radius: 18px;'; }

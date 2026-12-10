@@ -15,7 +15,7 @@ body{margin:0}
 </style>
 </helmet>
 <!-- ============ The lesson's screen ============ -->
-<!-- The interactive lesson of the course "Olympiad tasks", grade 1, topic attributes, on the handwriting sheet: the stages Riddle, Key, Fork, On your own, Recognize and Box. Every place on the sheet — a word of the statement, a part of the widget — is laid by the script in the sheet's units, as the widget reports its parts, so that the marks read the same under jsdom and in a browser. -->
+<!-- The interactive lesson of the course "Olympiad Maths", grade 1, topic attributes, on the handwriting sheet: the stages Riddle, Key, Fork, On your own, Recognize and Box. Every place on the sheet — a word of the statement, a part of the widget — is laid by the script in the sheet's units, as the widget reports its parts, so that the marks read the same under jsdom and in a browser. -->
 <div style="position: relative; width: {{L.w}}px; height: {{L.h}}px; overflow: hidden; background: #F2F2F7; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif; color: #1D1D1F; font-size: 14px; line-height: 1.4">
 
 <!-- ============ Top bar ============ -->
@@ -1001,7 +1001,7 @@ class Component extends DCLogic {
     v.popOpen = !!s.pop;
     v.popIsStages = s.pop === 'stages'; v.popIsTricks = s.pop === 'tricks'; v.popIsAdult = s.pop === 'adult';
     v.popTitle = s.pop === 'stages' ? 'The stages of the lesson' : s.pop === 'tricks' ? 'Techniques' : 'For the grown-up';
-    v.popSub = s.pop === 'stages' ? 'about 15 minutes · open any of them' : s.pop === 'tricks' ? 'Olympiad tasks, grade 1 · ' + BOX.length + ' techniques' : 'Find it by its signs · a 2-minute read';
+    v.popSub = s.pop === 'stages' ? 'about 15 minutes · open any of them' : s.pop === 'tricks' ? 'Olympiad Maths, grade 1 · ' + BOX.length + ' techniques' : 'Find it by its signs · a 2-minute read';
     if (phone) v.popStyle = 'position: absolute; left: 0; bottom: 0; width: 390px; max-height: 640px; border-radius: 28px 28px 0 0;';
     else if (s.pop === 'stages') v.popStyle = 'position: absolute; left: 16px; top: 68px; width: 400px; max-height: 560px; border-radius: 18px;';
     else if (s.pop === 'tricks') v.popStyle = 'position: absolute; left: 116px; top: 326px; width: 400px; max-height: 480px; border-radius: 18px;';

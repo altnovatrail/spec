@@ -33,7 +33,7 @@
 |---|---|---|---|---|---|---|
 | spec | the vocabulary, formats, contracts, the platform's documents | specification | — | — | 0 | exists |
 | .github | the organization's profile; the shared CONTRIBUTING, SECURITY and code of conduct; the shared CI workflows | meta | — | — | 0 | now |
-| modules | the official modules: the course Olympiad tasks, a module for each grade 1–6, short essays in English, the check board | content | — (in CI: module-kit and sim; from stage 2, tutor; picture-kit; widgets) | — | 1 | now |
+| modules | the official modules: the course Olympiad Maths, a module for each grade 1–6, short essays in English, the check board | content | — (in CI: module-kit and sim; from stage 2, tutor; picture-kit; widgets) | — | 1 | now |
 | module-kit | the module format in code: validation, package and index, templates with a seed, the open view, the check kinds; the author's CLI | library, CLI | — | — | 1 | now |
 | learner-model | the learner model: an estimate of skill mastery from evidence | library | — | — | 1 | now |
 | engine | the choice of the next lesson or task | library | learner-model | — | 1 | now |
@@ -237,7 +237,7 @@ What is not in `spec`: the code of the platform's services and libraries, the co
 1. **spec** — the vocabulary, decisions, privacy, architecture; then the module format v0, the package, the observation and the eval protocol.
 2. **.github** — the shared checks, before the first repository with code. The shared workflows for code come with the code they are checked on: the Go wrapper and the release with the first code of `module-kit`, the TypeScript wrapper with the first TypeScript code, that of `canvas`.
 3. **modules and module-kit:**
-   - the course Olympiad tasks, a module for each grade 1–6, grade 1 first, its tasks written by AI from the ideas of its topics, and a small set of short essays in English;
+   - the course Olympiad Maths, a module for each grade 1–6, grade 1 first, its tasks written by AI from the ideas of its topics, and a small set of short essays in English;
    - the CLI of `module-kit` checks the modules and builds the packages and the index, and the shared release workflow signs them.
 
    So the format v0 is checked at once on two subjects.
@@ -267,8 +267,8 @@ By this order, the cross-repository plan [COORDINATION.md](../COORDINATION.md) l
 | The learner simulator and the criterion written in advance | standalone: `tools/learners`, `docs/learners.md` | sim |
 | The derivation of the simulator's seeds: FNV-1a 64 of "main seed, experiment, unit, assignment" and PCG from Go's `math/rand/v2`, the function `seeded` | standalone: `tools/learners/child.go`, `docs/learners.md` | spec — the generator and the places of randomness of the whole platform, where `seeded` is a special case, as [the format text](../format/README.md) says in its rule on randomness; sim |
 | The task choice rule and the success corridor | standalone: SPEC 3 | engine |
-| 19 topics and the links `builds_on`, 20 traps, 11 techniques, 753 reference tasks and 39 templates with solvers | standalone at commit 42b4408, the first batch at 89986bc: `content/`, `site/` | modules — ideas only: the course Olympiad tasks writes its own tasks, and the duplicates gate of its writer compares them with MathTrail's; the traps and techniques as format examples, `traps.yaml` and `techniques.yaml` |
-| The site's topic pages: the gist of a topic, the steps of a technique and examples worked through to the answer — a solver proves the answer of each | standalone: `site/content/en/topics/`, `site/solvers/`, SPEC 8.12.2 | modules — ideas for the lessons of the course Olympiad tasks, never their words |
+| 19 topics and the links `builds_on`, 20 traps, 11 techniques, 753 reference tasks and 39 templates with solvers | standalone at commit 42b4408, the first batch at 89986bc: `content/`, `site/` | modules — ideas only: the course Olympiad Maths writes its own tasks, and the duplicates gate of its writer compares them with MathTrail's; the traps and techniques as format examples, `traps.yaml` and `techniques.yaml` |
+| The site's topic pages: the gist of a topic, the steps of a technique and examples worked through to the answer — a solver proves the answer of each | standalone: `site/content/en/topics/`, `site/solvers/`, SPEC 8.12.2 | modules — ideas for the lessons of the course Olympiad Maths, never their words |
 | The check of a task by a solver in Starlark | standalone: SPEC 6 | module-kit — the template's solver, which computes the key by search: the dialect and the step budget of the solvers of standalone are in the format, and the format example `number-thought-of-template` is the solver `content/solvers/arithmetic.tricks/number-thought-of.star`. And the check kind "predicate": a Starlark expression of the integer `value` in the slot check itself, with a step limit in the format |
 | The service skeleton: configuration, logs, errors, version | canvas-api: `internal/`, in its turn from standalone | api, the pattern of a repository |
 | The devcontainer, justfile, CI, signed releases, infrastructure code in HCL with the tool OpenTofu, self-hosting | canvas-api | all repositories; the shared part in .github and infra |

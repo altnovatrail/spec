@@ -171,7 +171,7 @@ export const STATES = [
   { name: "home-lessons-skills", title: "Home once the lessons are remade: Skills shown, the lesson's tile with the ring of the lessons passed", from: "home", shows: "3 of 8 lessons passed", run: (t) => t.c.setState({ lessonsOpen: true }) },
   { name: "home-lessons", title: "Home once the lessons are remade: Lessons shown, a square for each lesson by tier, the next one ringed", from: "home-lessons-skills", shows: "All lessons", run: (t) => t.v().mods[0].showLessons() },
   { name: "home-lessons-dots", title: "Home once the lessons are remade, the legend of a module's squares of lessons, the next one named", from: "home-lessons", shows: "Each square is one lesson, 8 in all", run: (t) => t.v().mods[0].dotsOpen() },
-  // The course "Olympiad tasks", connected grades 1 to 5: the demo's switch courseOn puts its card first on Home and in Subjects.
+  // The course "Olympiad Maths", connected grades 1 to 5: the demo's switch courseOn puts its card first on Home and in Subjects.
   { name: "home-course", title: "Home, the course's card showing grade 3, its list of grades open", from: "home", shows: "Connect grades in Subjects", run: (t) => (t.c.setState({ courseOn: true }), t.v().mods[0].gradesToggle()) },
   { name: "home-evolving", title: "Home, what the course's label Evolving means, opened from it", from: "home", shows: "AI runs this course, and it changes over time", run: (t) => (t.c.setState({ courseOn: true }), t.v().mods[0].evoToggle()) },
   { name: "lessons", title: "The module's lessons, from the row of its lesson on Home", from: "home", shows: "IN ANY ORDER", run: (t) => t.v().mods[0].lessons() },
@@ -185,8 +185,8 @@ export const STATES = [
   { name: "module-page-connect", title: "The module page of the check board, not connected: Connect, no techniques, no bands, no lessons", from: "subjects", shows: "Ready-made tasks to try the sheet and the tutor on.", run: (t) => t.v().hs.catOff[0].page() },
   { name: "module-page-board", title: "The module page of the check board once connected on it: Continue, its tasks solved, and Disconnect", from: "module-page-connect", shows: "Solved 0 of 11", run: (t) => t.v().hs.page.connect() },
   { name: "course-page", title: "The course's page, from About the course: its facts, what it is, its grades as tiles and Information", from: "subjects-course", shows: "5 of 6 grades connected", run: (t) => t.v().hs.course.about() },
-  { name: "course-page-grade", title: "The module page of grade 6 from the course's page: its way back names the course", from: "course-page", shows: "Olympiad tasks, grade 6", run: (t) => t.v().hs.course.tiles[5].page() },
-  { name: "module-page-grade", title: "The module page of grade 6 of the course, from its About the module: Connect", from: "subjects-course", shows: "Olympiad tasks, grade 6", run: (t) => t.v().hs.course.tiles[5].page() },
+  { name: "course-page-grade", title: "The module page of grade 6 from the course's page: its way back names the course", from: "course-page", shows: "Olympiad Maths, grade 6", run: (t) => t.v().hs.course.tiles[5].page() },
+  { name: "module-page-grade", title: "The module page of grade 6 of the course, from its About the module: Connect", from: "subjects-course", shows: "Olympiad Maths, grade 6", run: (t) => t.v().hs.course.tiles[5].page() },
   // The check board connected, and its tasks on the sheet of a task from paper: a proposal to the author, the statement the module's text.
   { name: "board-home", title: "Home with the check board connected: its card", from: "subjects", shows: "Solved 0 of 11 · next, task 1", run: (t) => (t.v().hs.catOff[0].connect(), t.v().hs.nav[0].go()) },
   { name: "board", title: "A task of the check board on the sheet of a task from paper", from: "board-home", shows: "Task of the module", run: (t) => t.v().mods[2].open() },
@@ -453,7 +453,7 @@ export const STATES = [
     run: (t) => cont(t),
   },
 
-  // The interactive lesson on the sheet, grade 1 of the course "Olympiad tasks": six stages, Pip's panel neutral to a grown-up.
+  // The interactive lesson on the sheet, grade 1 of the course "Olympiad Maths": six stages, Pip's panel neutral to a grown-up.
   { name: "home-course-signs", title: "Home, the course's card on grade 1 once the lessons are remade: its lesson Find it by its signs, open", from: "home", shows: "Find it by its signs", run: toSigns },
   { name: "signs-riddle", title: "The lesson on the sheet, Riddle: the Bips, the not-Bips and five cards to guess among, in one panel of the widget", from: "home-course-signs", shows: "Which of the five is a Bip?", run: (t) => t.v().mods[0].open() },
   { name: "signs-riddle-picked", title: "Riddle, a card tapped: my pick, kept with no score, and Next", from: "signs-riddle", shows: "You chose E.", run: (t) => sg(t).W.cards.find((c) => c.id === "E").pick() },

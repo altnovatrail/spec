@@ -3584,12 +3584,12 @@ const MODS = [
 // The check board "Introductory block" once connected in Subjects: a card on home, whose tasks are solved on the sheet of a task
 // from paper, the statement as tracing paper — text from the module where a task from paper has its photo. A proposal to the author.
 const BOARD_MOD = { name: 'Introductory block', meta: 'NovaTrail · for grown-ups', glyph: '✓', tone: 0, sk: [0, 0, 0, 3, 0], sheet: true, tasks: 11, skills: ['Arithmetic', 'Word problems', 'Equations'] };
-// The course "Olympiad tasks", evolving: a module a grade, joined into one card on Home, one grade at a time, and in Subjects, a tile a
+// The course "Olympiad Maths", evolving: a module a grade, joined into one card on Home, one grade at a time, and in Subjects, a tile a
 // grade, with the tagline of its module. Its versions, skills, lessons and progress are examples, as the course's canvas draws them; sk counts the squares of each
 // state, as a module's, and "mastered" counts those to review too. The demo has no tasks, lessons or map of its own: its grade opens
 // those of the olympiad module.
-const COURSE = { id: 'novatrail/olympiad-tasks', ver: '1.0.0', name: 'Olympiad tasks', glyph: 'O', tone: 1, color: 'linear-gradient(135deg, #64D2FF 0%, #0A84FF 100%)', base: 'Olympiad maths 1–6',
-  desc: 'Olympiad tasks by grade. Each grade is a module of its own, and the higher grades build on the skills of the lower ones. AI writes the tasks, and the course improves as learners work.',
+const COURSE = { id: 'novatrail/olympiad-tasks', ver: '1.0.0', name: 'Olympiad Maths', glyph: 'O', tone: 1, color: 'linear-gradient(135deg, #64D2FF 0%, #0A84FF 100%)', base: 'Olympiad maths 1–6',
+  desc: 'Olympiad problems by grade. Each grade is a module of its own, and the higher grades build on the skills of the lower ones. AI writes the tasks, and the course improves as learners work.',
   grades: [
     { n: 1, ver: '1.2.0', skills: 14, sk: [14, 0, 0, 0, 0], lesson: 'Find it by its signs', tagline: 'Counting, patterns and the first logic puzzles' },
     { n: 2, ver: '1.4.0', skills: 16, sk: [8, 1, 3, 2, 2], lesson: 'Even and odd', tagline: 'Even and odd, simple logic and the first enumeration' },
@@ -6030,9 +6030,9 @@ class Component extends DCLogic {
     const open = base === OLY ? this.openModule : base === ESS ? this.openEssays : this.openBoard;
     const rest = grade ? conn.filter((n) => n !== grade.n) : [];
     const cols = (n, most) => 'repeat(' + Math.min(n, most) + ', minmax(0, 1fr))';
-    return { on: true, loading: !!s.pageLoading, ready: !s.pageLoading, name: grade ? 'Olympiad tasks, grade ' + grade.n : key,
+    return { on: true, loading: !!s.pageLoading, ready: !s.pageLoading, name: grade ? 'Olympiad Maths, grade ' + grade.n : key,
       color: grade ? COURSE.color : card.color, glyph: grade ? String(grade.n) : card.glyph,
-      tagline: grade ? 'Olympiad tasks for grade ' + grade.n + ', which AI writes from the idea of each topic.' : d.tagline,
+      tagline: grade ? 'Olympiad problems for grade ' + grade.n + ', which AI writes from the idea of each topic.' : d.tagline,
       line: grade ? 'Mathematics · Grade ' + grade.n + ' · Adaptive · English' : d.line, isOn: on, isOff: !on, progress,
       // The skill map of a connected module; the check board has none of its own.
       hasMap: on && base !== BOARD_MOD.name,
