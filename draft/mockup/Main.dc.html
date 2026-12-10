@@ -308,7 +308,7 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
 :where(.ph-home) .nt-key-hint { margin: 0; color: #6e6e73; font-size: 13px; }
 :where(.ph-home) .nt-key-acts { display: flex; gap: 8px; }
 :where(.ph-home) .nt-kind-ok { align-self: flex-start; min-block-size: 36px; padding: 0 16px; border: 0; border-radius: 18px; background: #e5f0ff; color: #0066cc; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
-:where(.ph-home) .nt-kind-ok.nt-key-quiet { background: transparent; } :where(.ph-home) .nt-skill-hint { display: flex; flex-direction: column; gap: 10px; box-sizing: border-box; background: rgba(255,255,255,0.98); color: #1d1d1f; } :where(.ph-home) .nt-hint-head { display: flex; align-items: center; gap: 10px; } :where(.ph-home) .nt-hint-head > div { display: flex; flex-direction: column; min-inline-size: 0; } :where(.ph-home) .nt-hint-head b { font-size: 15px; font-weight: 600; line-height: 1.25; } :where(.ph-home) .nt-hint-head b + span { color: #636366; font-size: 13px; } :where(.ph-home) .nt-hint-line { margin: 0; color: #6e6e73; font-size: 13px; line-height: 1.35; } :where(.ph-home) .nt-hint-count { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; font-size: 13px; } :where(.ph-home) .nt-hint-count span { color: #6e6e73; } :where(.ph-home) .nt-hint-count b { font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; } :where(.ph-home) .nt-hint-bar { block-size: 6px; border-radius: 3px; background: #e5e5ea; overflow: hidden; } :where(.ph-home) .nt-hint-bar i { display: block; block-size: 100%; border-radius: 3px; background: #30a14e; }
+:where(.ph-home) .nt-kind-ok.nt-key-quiet { background: transparent; } :where(.ph-home) .nt-skill-hint { display: flex; flex-direction: column; gap: 10px; box-sizing: border-box; background: rgba(255,255,255,0.98); color: #1d1d1f; } :where(.ph-home) .nt-hint-head { display: flex; align-items: center; gap: 10px; } :where(.ph-home) .nt-hint-head > div { display: flex; flex-direction: column; min-inline-size: 0; } :where(.ph-home) .nt-hint-head b { font-size: 15px; font-weight: 600; line-height: 1.25; } :where(.ph-home) .nt-hint-head b + span { color: #636366; font-size: 13px; } :where(.ph-home) .nt-hint-line { margin: 0; color: #6e6e73; font-size: 13px; line-height: 1.35; } :where(.ph-home) .nt-hint-count { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; font-size: 13px; } :where(.ph-home) .nt-hint-count span { color: #6e6e73; } :where(.ph-home) .nt-hint-count b { font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; } :where(.ph-home) .nt-hint-bar { block-size: 6px; border-radius: 3px; background: #e5e5ea; overflow: hidden; } :where(.ph-home) .nt-hint-bar i { display: block; block-size: 100%; border-radius: 3px; background: #30a14e; } :where(.ph-home) .nt-hint-bar.nt-hint-steps { display: flex; gap: 3px; background: transparent; } :where(.ph-home) .nt-hint-steps .nt-hint-step { flex: 1; background: #e5e5ea; } :where(.ph-home) .nt-hint-steps .nt-hint-step[data-done] { background: #3a3a3c; } :where(.ph-home) .nt-hint-steps .nt-hint-step[data-here] { box-shadow: inset 0 0 0 1.5px #3a3a3c; }
 /* The course: its label Evolving, purple beside the blue Adaptive, its sparkle the gradient #nt-evo; on Home the grade behind its pill and the list of its grades, and every kind's button as tall as that pill; in a tight row the icons on the row's gap, each fill a circle as wide as it is tall — a corner's radius the circle's and the edge beside it, or the fill is flat where its edge is deep —: a margin before a mark gives back its edge in front, which stands in the gap; a mark after another, whatever stands between them, keeps no edge in front and both at its end, so that no target covers its neighbour's. */
 :where(.ph-home) .nt-subject-kind[data-kind="evolving"], :where(.ph-home) .nt-kind-badge[data-kind="evolving"] { background: #f1ebfd; color: #5b2fb0; }
 :where(.ph-home) .nt-kind-marks { display: inline-flex; align-items: center; column-gap: inherit; } :where(.ph-home) [data-tight="true"] .nt-kind-marks > .nt-subject-kind:has(svg) { padding-inline: 7px; } :where(.ph-home) [data-tight="true"] .nt-kind-marks > button.nt-subject-kind:has(svg) { --nt-kind-round: calc(22px - var(--nt-kind-edge)); box-sizing: border-box; justify-content: center; block-size: 44px; inline-size: calc(2 * var(--nt-kind-round) + 18px); padding-inline: 0; border-inline: 9px solid transparent; border-radius: calc(var(--nt-kind-round) + 9px) / 22px; margin-inline-start: -9px; } :where(.ph-home) [data-tight="true"] .nt-kind-marks > button.nt-subject-kind:has(svg) ~ button.nt-subject-kind:has(svg) { border-inline-width: 0 18px; border-start-start-radius: var(--nt-kind-round) 22px; border-end-start-radius: var(--nt-kind-round) 22px; border-start-end-radius: calc(var(--nt-kind-round) + 18px) 22px; border-end-end-radius: calc(var(--nt-kind-round) + 18px) 22px; } :where(.ph-home) [data-tight="true"] .nt-kind-marks > .nt-subject-kind:has(svg) .nt-kind-word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -2561,7 +2561,7 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
                 <p class="nt-key-hint">{{m.dotsHint}}</p><div class="nt-key-acts"><button class="nt-kind-ok" onClick="{{m.dotsGo}}">{{m.dotsGoName}}</button><button class="nt-kind-ok nt-key-quiet" onClick="{{hs.closePop}}">Got it</button></div>
               </div>
               </sc-if>
-              <sc-if value="{{m.hintOn}}" hint-placeholder-val="{{ false }}"><div class="nt-pop nt-skill-hint" role="dialog" aria-label="{{m.hint.aria}}" style="z-index: 6; {{m.hintPos}}"><sc-if value="{{hs.isPhone}}" hint-placeholder-val="{{ false }}"><button class="nt-icon-only" onClick="{{hs.closePop}}" aria-label="Close" style="position: absolute; top: 8px; right: 8px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></sc-if><div class="nt-hint-head"><span class="nt-cell-sw" aria-hidden="true"><i class="nt-cell" data-state="{{m.hint.cell.st}}"><sc-if value="{{m.hint.cell.ic}}" hint-placeholder-val="{{ true }}"><svg class="nt-cell-icon" viewBox="0 0 12 12" aria-hidden="true"><path d="{{m.hint.cell.id}}" fill="none" stroke="currentColor" stroke-width="{{m.hint.cell.isw}}" stroke-linecap="round" stroke-linejoin="round"></path><path d="{{m.hint.cell.ifd}}" fill="currentColor"></path></svg></sc-if></i></span><div><b>{{m.hint.name}}</b><span>{{m.hint.word}}</span></div></div><sc-if value="{{m.hint.line}}" hint-placeholder-val="{{ true }}"><p class="nt-hint-line">{{m.hint.line}}</p></sc-if><sc-if value="{{m.hint.counted}}" hint-placeholder-val="{{ true }}"><div class="nt-hint-count"><span>Tasks done</span><b>{{m.hint.count}}</b></div><div class="nt-hint-bar" aria-hidden="true"><i style="inline-size: {{m.hint.part}}"></i></div></sc-if></div></sc-if>
+              <sc-if value="{{m.hintOn}}" hint-placeholder-val="{{ false }}"><div class="nt-pop nt-skill-hint" role="dialog" aria-label="{{m.hint.aria}}" style="z-index: 6; {{m.hintPos}}"><sc-if value="{{hs.isPhone}}" hint-placeholder-val="{{ false }}"><button class="nt-icon-only" onClick="{{hs.closePop}}" aria-label="Close" style="position: absolute; top: 8px; right: 8px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></sc-if><div class="nt-hint-head"><span class="nt-cell-sw" aria-hidden="true"><i class="nt-cell" data-state="{{m.hint.cell.st}}" data-next="{{m.hint.cell.next}}"><sc-if value="{{m.hint.cell.ic}}" hint-placeholder-val="{{ true }}"><svg class="nt-cell-icon" viewBox="0 0 12 12" aria-hidden="true"><path d="{{m.hint.cell.id}}" fill="none" stroke="currentColor" stroke-width="{{m.hint.cell.isw}}" stroke-linecap="round" stroke-linejoin="round"></path><path d="{{m.hint.cell.ifd}}" fill="currentColor"></path></svg></sc-if></i></span><div><b>{{m.hint.name}}</b><span>{{m.hint.word}}</span></div></div><sc-if value="{{m.hint.line}}" hint-placeholder-val="{{ true }}"><p class="nt-hint-line">{{m.hint.line}}</p></sc-if><sc-if value="{{m.hint.counted}}" hint-placeholder-val="{{ true }}"><div class="nt-hint-count"><span>{{m.hint.countName}}</span><b>{{m.hint.count}}</b></div><sc-if value="{{m.hint.filled}}" hint-placeholder-val="{{ true }}"><div class="nt-hint-bar" aria-hidden="true"><i style="inline-size: {{m.hint.part}}"></i></div></sc-if><sc-if value="{{m.hint.stepped}}" hint-placeholder-val="{{ false }}"><div class="nt-hint-bar nt-hint-steps" aria-hidden="true"><sc-for list="{{m.hint.steps}}" as="p" hint-placeholder-count="6"><i class="nt-hint-step" data-done="{{p.done}}" data-here="{{p.here}}"></i></sc-for></div></sc-if></sc-if></div></sc-if>
               <!-- The module's two ways in, the lesson's shut while the lessons are remade. Its lesson: the row leads to the page of the module's lessons — lessons may run side by side, so no number of them —, and under it the steps of this one and Continue. Its tasks: the row opens which skill they train — the tutor's choice, or one skill of the learner's own, the tasks on it alone —, and Solve. A module of tasks alone has the second. -->
               <div class="nt-modes">
                 <sc-if value="{{m.hasLesson}}" hint-placeholder-val="{{ true }}">
@@ -6805,7 +6805,7 @@ class Component extends DCLogic {
         ] };
       const dotsOn = s.dotsMod === m.name, under = dotsOn ? s.dotsAt : null;
       const others = { helpOpen: false, switchOpen: false, pagesOpen: false, bellOpen: false, quotaOpen: false, tasksPick: null, kindMod: null };
-      // The legend of a fixed set's tasks and of a module's lessons, which a click or a tap on their cells opens.
+      // The legend of a fixed set's tasks, which a click or a tap on their cells opens.
       const legend = (title, sub, keys, hint, goName, go2) => ({ dotsOn, hintOn: false, dotsLift: '', dotsLeave: () => {}, dotsStr: String(dotsOn), dotsTitle: title, dotsSub: sub, keys, dotsHint: hint, dotsGoName: goName,
         dotsGo: () => (this.setState({ ...HOME_SHUT }), go2()),
         dotsOpen: () => this.setState({ ...others, dotsMod: dotsOn ? null : m.name, dotsAt: dotsOn ? null : this.state.dotsAt, dotsHover: false }) });
@@ -6869,14 +6869,16 @@ class Component extends DCLogic {
       const first = (x) => cells.dots.findIndex((d) => d.st === x), tally = (x) => cells.dots.filter((d) => d.st === x).length;
       const hereAt = under != null && cells.dots[under] ? under : Math.max(0, first('in-progress') >= 0 ? first('in-progress') : first('ready-to-start'));
       const one = cells.dots[hereAt], had = tasksOf(one.name, one.st), box = s.dotsBox;
-      if (dotsOn) one.here = true;
-      // From 600 px it hangs where placeHint has measured its cell, and until then under the card's head; the row of cells stands over the tap
-      // outside while the hint is kept, so that a click on another cell reaches it and moves the hint there.
-      const skillHint = { dotsOn: false, hintOn: dotsOn, dotsStr: String(dotsOn), dotsOpen: hintOpen, dotsLeave: hintLeave, dotsLift: dotsOn && !s.dotsHover && !this.phone() ? 'position: relative; z-index: 6' : '',
-        hintPos: this.phone() ? P.dots : 'position: absolute; left: ' + (box ? box.x : 76) + 'px; top: ' + (box ? box.y : 104) + 'px; width: min(' + HINT_W + 'px, 100% - ' + 2 * HINT_EDGE + 'px); transform-origin: ' + (box ? box.from : 'top left') + '; ' + HOME_POP + '; padding: 14px',
-        hint: { cell: cellOf(one.st), name: one.name, word: HINT_WORD[one.st], aria: one.name + ', ' + HINT_WORD[one.st], line: HINT_LINE[one.st] || '',
-          counted: st.includes(one.st), count: had.done + ' of ' + had.all, part: Math.round(had.done / had.all * 100) + '%' }, ...cells };
-      const lp = this.lessonsPart(s, m, key, go, legend, laid, under);
+      // The hint of one cell, a skill's or a lesson's, the cell it tells marked here. From 600 px it hangs where placeHint has measured its cell,
+      // and until then under the card's head; the row of cells stands over the tap outside while the hint is kept, so that a click on another
+      // cell reaches it and moves the hint there.
+      const hinted = (laidOut, here, hint) => { if (dotsOn) here.here = true;
+        return { dotsOn: false, hintOn: dotsOn, dotsStr: String(dotsOn), dotsOpen: hintOpen, dotsLeave: hintLeave, dotsLift: dotsOn && !s.dotsHover && !this.phone() ? 'position: relative; z-index: 6' : '',
+          hintPos: this.phone() ? P.dots : 'position: absolute; left: ' + (box ? box.x : 76) + 'px; top: ' + (box ? box.y : 104) + 'px; width: min(' + HINT_W + 'px, 100% - ' + 2 * HINT_EDGE + 'px); transform-origin: ' + (box ? box.from : 'top left') + '; ' + HOME_POP + '; padding: 14px',
+          hint, ...laidOut }; };
+      const skillHint = hinted(cells, one, { cell: cellOf(one.st), name: one.name, word: HINT_WORD[one.st], aria: one.name + ', ' + HINT_WORD[one.st], line: HINT_LINE[one.st] || '',
+        counted: st.includes(one.st), countName: 'Tasks done', count: had.done + ' of ' + had.all, filled: true, stepped: false, steps: [], part: Math.round(had.done / had.all * 100) + '%' });
+      const lp = this.lessonsPart(s, m, key, hinted, laid, under, point);
       return { ...go, ...look, ...skillHint, kind: 'adaptive', kindName: 'Adaptive', adaptive: true, done: masteredOf(m) + ' of ' + all + ' mastered',
         aria: 'All the skills: ' + st.concat(tally('no-tasks') ? ['no-tasks'] : []).map((x) => HINT_WORD[x] + ': ' + tally(x)).join(', '), ...lp };
   }
@@ -6899,9 +6901,9 @@ class Component extends DCLogic {
   // in the demo, the choice stands with Lessons shut under its lock. The card's choice of what its cells show, Skills or Lessons, before the
   // skill map, skills at first; the lesson's tile open, with
   // the ring of the lessons passed, the step of its own and All lessons; in Lessons, the cells of the lessons by the tiers ListLessons gives,
-  // each passed, begun or not begun, the lesson of the tile ringed as next, the line under the title counting the lessons passed, and the legend
-  // of the lessons, the next one named until the pointer is on another.
-  lessonsPart(s, m, key, go, legend, laid, under) {
+  // each passed, begun or not begun, the lesson of the tile ringed as next, the line under the title counting the lessons passed, and the hint
+  // of one lesson as a skill's: the one under the pointer, the next one until the pointer is on a cell.
+  lessonsPart(s, m, key, hinted, laid, under, point) {
     if (m.sheet) return { modes: false, ring: false };
     const groups = s.lessonsOpen && !m.tiers && MAPS[key] ? LESSON_LIST[key] : null;
     if (!groups) return { modes: true, lessonsShut: true, lessonsLive: false, skillsStr: 'true', showSkills: () => {}, ring: false };
@@ -6916,22 +6918,23 @@ class Component extends DCLogic {
       ringSub: tst === 'begun' ? 'This lesson: step ' + at + ' of ' + steps : 'This lesson: ' + steps + ' steps' };
     if (!lessonsOn) return base;
     const WORD = { passed: 'Passed', begun: 'Begun', new: 'Not begun' };
-    const wordOf = (x, i) => (x[1] === 'begun' ? 'Begun · step ' + at + ' of ' + x[2] : WORD[x[1]]) + (i === next ? ' · next' : '');
+    const wordOf = (x, i) => WORD[x[1]] + (i === next ? ' · next' : '');
     const cells = laid(MAPS[key].tiers.map((name, t) => {
       const mine = list.map((x, i) => ({ x, i })).filter((e) => tierOf[e.i] === t);
       return { named: true, name: name.split(' · ')[1], done: mine.filter((e) => e.x[1] === 'passed').length, judged: mine.length,
-        cells: mine.map((e) => cellOf(e.x[1], { name: e.x[0], word: wordOf(e.x, e.i), next: e.i === next })) };
-    }).filter((t) => t.cells.length));
-    const one = cells.dots[under != null ? under : cells.dots.findIndex((d) => d.next)];
-    const keys = [
-      { st: 'passed', word: 'Passed', count: passed, line: 'Every step of the lesson is behind; the tasks of its skill keep it' },
-      { st: 'begun', word: 'Begun', count: begun, line: 'It opens at the step where the learner stopped. The ringed lesson is next: Continue opens it' },
-      { st: 'new', word: 'Not begun', count: n - passed - begun, line: 'Not opened yet' }
-    ].map((x) => cellOf(x.st, x));
-    return { ...base, ...legend('The module’s lessons', 'Each square is one lesson, ' + n + ' in all', keys,
-      'The squares go in the order of the lessons: by the tiers of the skill map, the first one first.', 'All lessons', go.lessons),
-      here: !!one, hereCell: cellOf(one ? one.st : 'new', { next: !!(one && one.next) }), hereName: one ? one.name : '', hereWord: one ? one.word : '', ...cells,
-      done: passed + ' of ' + n + ' lessons passed', aria: 'All the lessons: ' + keys.map((k) => k.word + ': ' + k.count).join(', ') };
+        cells: mine.map((e) => cellOf(e.x[1], { name: e.x[0], word: wordOf(e.x, e.i), next: e.i === next, steps: e.x[2] })) };
+    }).filter((t) => t.cells.length), point);
+    // The lesson it tells: its state, what that means — "next" on the tile's, which Continue opens — and its steps passed, those before the
+    // step a begun one goes on with, a segment a step, that step framed.
+    const one = cells.dots[under != null && cells.dots[under] ? under : Math.max(0, cells.dots.findIndex((d) => d.next))];
+    const done = one.st === 'passed' ? one.steps : one.st === 'begun' ? at - 1 : 0, then = one.next ? '. Continue opens it' : '';
+    const line = one.st === 'passed' ? (one.next ? 'Every step of the lesson is behind. Continue opens it again' : 'Every step of the lesson is behind; the tasks of its skill keep it')
+      : one.st === 'begun' ? 'It opens at step ' + at + ', where it stopped' + then : 'Not opened yet' + then;
+    const hint = { cell: cellOf(one.st, { next: one.next }), name: one.name, word: one.word, aria: one.name + ', ' + one.word, line, counted: true, countName: 'Steps passed',
+      count: done + ' of ' + one.steps, filled: false, stepped: true, part: '0%',
+      steps: Array.from({ length: one.steps }, (_, i) => ({ done: i < done, here: one.st === 'begun' && i === done })) };
+    return { ...base, ...hinted(cells, one, hint), done: passed + ' of ' + n + ' lessons passed',
+      aria: 'All the lessons: ' + [['Passed', passed], ['Begun', begun], ['Not begun', n - passed - begun]].map(([w, c]) => w + ': ' + c).join(', ') };
   }
 
   // The course's card on Home: the module of the grade it shows, the grade behind its pill and the other grades in its list,
