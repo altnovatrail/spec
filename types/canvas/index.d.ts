@@ -103,7 +103,8 @@ export interface PaperTask {
    * Of a step of a lesson: the words of its statement that are places, each its ID and its box in
    * the picture's pixels, as app drew them — a word or a phrase that the learner may mark with any
    * stroke, read as the module format reads a word; canvas lays the marker under a word as soon as a
-   * stroke marks it, before the step is checked. Each ID once, by the format's pattern of a place's ID,
+   * stroke marks it, before the step is checked, and keeps it there for a word a `keep` of the
+   * history holds. Each ID once, by the format's pattern of a place's ID,
    * each box at x and y of 0 or more, of a width and a height above 0, within the picture as app
    * drew it. Absent is none. Words on another paper, an ID twice or not by the pattern, or a box
    * that is not such a one, are a TypeError.
@@ -479,6 +480,20 @@ export type HistoryEvent =
       readonly factor: number;
       readonly at: readonly [number, number];
       readonly on?: "tracing";
+    }
+  /**
+   * A step of a lesson moved on, one action: the strokes on the tracing paper that lay on the
+   * statement's words, as the reading gives them to words, marking one or not, which it took off,
+   * in the sheet's order, and the words that stay marked under the marker from then on, their IDs of the paper's `words`, each once — either may be empty, not
+   * both. Undo takes it back no more than it takes back anything before it: moving on is not undone.
+   * It stands only on a task from paper, and a sample file of the eval protocol never holds one: a
+   * lesson's strokes leave no device.
+   */
+  | {
+      readonly kind: "keep";
+      readonly t: number;
+      readonly ids: readonly number[];
+      readonly words: readonly string[];
     }
   /**
    * The last action still in force taken back: the stroke it took off, if it was a writing, or the
@@ -1295,10 +1310,11 @@ export interface CanvasElement extends HTMLElement {
    * once and on the device: the element reads every stroke on the tracing paper, by the module
    * format's reading of marks, against the places — the paper's `words`, and the widget's parts as
    * it last reported them, with their outlines — and a part takes the role of a cell where the step
-   * expects ✓ or ✗ on it, of a gap where it expects a bar. With no stroke on the paper it gives
-   * "empty". A "not_yet" draws a ring round each place that holds a wrong mark, and one round a group
-   * that a wrong loop holds, over the widget and under the strokes; a place that only lacks its mark
-   * gets none, as a ring there would show the answer. The learner's marks are never corrected. The
+   * expects ✓ or ✗ on it, of a gap where it expects a bar; a word a `keep` of the history holds
+   * reads marked. With no stroke on the paper and no word kept it gives "empty". A "not_yet" draws
+   * a ring round each place that holds a wrong mark, and one round a group that a wrong loop holds,
+   * over the widget and under the strokes; a place that only lacks its mark gets none, as a ring
+   * there would show the answer. The learner's marks are never corrected. The
    * rings go at the pen's next touch of the sheet, an erasing, an undo or a redo, a new picture or
    * view, or once their parts change; "right" takes away the outline of `showHint` too. Without a
    * paper of a lesson it is a TypeError, and so is a check that is not one by the module format's
@@ -1307,6 +1323,20 @@ export interface CanvasElement extends HTMLElement {
    * read. The consumer offers the check once the widget is ready and still.
    */
   checkMarks(check: open.ExpectedMarks): MarksVerdict;
+  /**
+   * A step of a lesson moves on: of these words of the paper's `words`, those the strokes on the
+   * tracing paper mark now stay under the marker, and every stroke that lies on a word of the
+   * statement — one the module format's reading gives to words, on however many, this list's or
+   * not — leaves the paper, one action of the history, a `keep`, with a `historychange`. Undo takes
+   * back neither it nor anything before it: a step moved on is not undone, and the Undo button
+   * stands unavailable until the next action. A word kept stays lit by the history alone, which the
+   * consumer keeps for the stage, so a stage opened again shows it, and `checkMarks` reads it
+   * marked, as the marker shows it, with no stroke on it. It says whether there was anything to
+   * keep or to take off; with nothing, or while the step's picture is still being read, it does
+   * nothing and gives `false`. Without a paper of a
+   * lesson, or with words that are not strings, it is a TypeError.
+   */
+  keepWords(words: readonly string[]): boolean;
   /**
    * Sends a step's hint, one call of a handle of the class `show` from the step's `hint`, as a batch
    * of its own, as `callWidget` does, and once it is done outlines the parts its `arguments.parts`

@@ -118,6 +118,21 @@ test("ink changed after Correct takes the verdict away, and the step is checked 
   assert.deepEqual([lesson().state.ok, lesson().state.verdict, app.vals("Lesson").v.primaryLabel], [false, null, "Check"]);
 });
 
+// A step moved on takes its strokes on the question's words off the sheet and keeps the words it
+// expects marked under the marker to the stage's end; the crossings on the cards stay.
+test("the next step of Key opens with the question clean and its signs under the marker", async () => {
+  const { app } = await drawState("signs-key-2-not-yet", "ipad");
+  const lesson = () => app.find("Lesson")[0].comp;
+  const { kept, ink } = lesson().state;
+  assert.deepEqual(kept.key, ["horns", "no-hat"], "both signs kept");
+  const words = lesson().layout().P.words;
+  const marked = lesson().readMarks(words, ink.key.map((st) => st.pts)).marks;
+  assert.deepEqual(marked, [], "no stroke left on the question");
+  assert.ok(ink.key.length > 0, "the crossing of step 2 stays");
+  const lit = app.vals("Lesson").P.tokens.filter((tk) => tk.litOp === 1).map((tk) => tk.word);
+  assert.deepEqual([...new Set(lit)].sort(), ["horns", "no-hat"], "both under the marker");
+});
+
 for (const device of Object.keys(BOARDS)) {
   test(`every state draws on the ${device}: what it shows, and nothing left of the template`, async (t) => {
     for (const state of STATES.filter((s) => devicesOf(s).includes(device))) {

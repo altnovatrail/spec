@@ -230,8 +230,8 @@ Each state is reached the way a person reaches it in Play, from the state before
 | `signs-empty` | Key, step 1, Check on an empty sheet: what to mark, and nothing checked | Epic E40, for the author's approval |
 | `signs-key-1-lit` | Key, step 1 of 4, Notice: the five cards with no table of signs yet, which steps 1–3 hide; a wave over horns, and the word under the marker as soon as the stroke lands, before Check | Epic E46, for the author's approval |
 | `signs-key-1-right` | Key, step 1 of 4: a ring round no hat that takes in its question mark too, both signs under the marker — any mark on a word marks it —, Correct, and Next step | Epic E46, for the author's approval |
-| `signs-key-2-not-yet` | Key, step 2, Try: a card with horns crossed out — Not yet, its words, a ring round each place to look at again | Epic E40, for the author's approval |
-| `signs-key-2-hint` | Key, step 2, Hint before a verdict: the leading question, and the tutor shows card A on the widget by show | Epic E40, for the author's approval |
+| `signs-key-2-not-yet` | Key, step 2, Try: step 1's strokes on the question gone with the step, horns and no hat under the marker; a card with horns crossed out — Not yet, its words, a ring round each place to look at again | Epic E46, for the author's approval |
+| `signs-key-2-hint` | Key, step 2, Hint before a verdict: the question clean, its signs under the marker; the leading question, and the tutor shows card A on the widget by show | Epic E46, for the author's approval |
 | `signs-key-3-trap` | Key, step 3, Conclude: a card with a hat circled — the trap on the step's chip, its words, a ring round that card alone: a card that only lacks its mark gets none | Epic E40, for the author's approval |
 | `signs-key-3-right` | Key, step 3: the cards with a hat crossed out, the one left circled, Correct | Epic E40, for the author's approval |
 | `signs-key-4-not-yet` | Key, step 4, Record: the table of signs under the cards, a cell wrong — its row's question and its ring | Epic E40, for the author's approval |

@@ -809,7 +809,7 @@ const sameJSON = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { at: 'riddle', tool: 'pen', ink: {}, live: null, verdict: null, rings: [], ok: false, hint: false, trap: false, pick1: null, tried: [], opts: false, recog: null, why: null, pop: null };
+    this.state = { at: 'riddle', tool: 'pen', ink: {}, kept: {}, live: null, verdict: null, rings: [], ok: false, hint: false, trap: false, pick1: null, tried: [], opts: false, recog: null, why: null, pop: null };
   }
   phone() { return this.props.device === 'phone'; }
   dev() { return DEV[this.phone() ? 'phone' : 'ipad']; }
@@ -836,12 +836,12 @@ class Component extends DCLogic {
   // Ink changed on a step judged by its marks: its verdict no longer holds, and the step is checked again.
   inkChanged() { const step = this.step(); return step && step.marks ? { rings: [], ok: false, verdict: null, trap: false } : { rings: [] }; }
   fresh(extra) { return { verdict: null, rings: [], ok: false, hint: false, trap: false, opts: false, pop: null, ...extra }; }
-  go(at) { this.setState(this.fresh({ at, why: at === 'box' ? null : this.state.why })); }
-  next() { const i = ORDER.indexOf(this.state.at); this.go(ORDER[Math.min(i + 1, ORDER.length - 1)]); }
+  go(at, extra) { this.setState({ ...this.fresh({ at, why: at === 'box' ? null : this.state.why }), ...extra }); }
+  next() { const s = this.state, i = ORDER.indexOf(s.at), key = inkOf(s.at), list = s.ink[key] || [], words = this.layout().P.words, on = (st) => st.pts.length > 0 && onWords(strokeOf(st.pts), words.map(placeOf)).length > 0, marked = new Set(readMarks(words, list.map((st) => st.pts)).marks.map((m) => m.place)), keep = ((this.step().marks || {}).places || []).filter((e) => e.mark === 'mark' && marked.has(e.place)).map((e) => e.place); this.go(ORDER[Math.min(i + 1, ORDER.length - 1)], words.length ? { ink: { ...s.ink, [key]: list.filter((st) => !on(st)) }, kept: { ...s.kept, [key]: [...new Set([...(s.kept[key] || []), ...keep])] } } : {}); }
   check() {
     const s = this.state, step = this.step(), strokes = (s.ink[inkOf(s.at)] || []).map((st) => st.pts);
     if (!strokes.length) return this.setState({ verdict: { kind: 'info', title: 'The sheet is empty', text: 'First mark the sheet: circle, cross out or underline.' }, rings: [] });
-    const res = judgeMarks(step.marks, readMarks(this.places(), strokes));
+    const read = readMarks(this.places(), strokes), kept = (s.kept[inkOf(s.at)] || []).filter((w) => !read.marks.some((m) => m.place === w && m.mark === 'mark')), res = judgeMarks(step.marks, { ...read, marks: read.marks.concat(kept.map((w) => ({ place: w, mark: 'mark' }))) });
     if (res.right) return this.setState({ verdict: { kind: 'ok', title: 'Correct', text: step.praise }, rings: [], ok: true, trap: false });
     this.setState({ verdict: { kind: 'no', title: 'Not yet', text: res.text }, rings: res.rings, ok: false, trap: res.trap });
   }
@@ -1031,7 +1031,7 @@ class Component extends DCLogic {
       const st = j < stageIdx ? 'done' : j === stageIdx ? 'now' : 'todo'; const shut = st === 'todo' && !isEnd;
       return { name: j + 1 + ' · ' + x.name, desc: x.desc, mins: x.mins, current: st === 'now' ? 'step' : 'false', bg: st === 'now' ? '#E5F0FF' : 'transparent', mark: st === 'done' ? '✓' : String(j + 1), shut: String(shut), isShut: shut, notShut: !shut, cursor: shut ? 'default' : 'pointer', nameFg: shut ? '#6E6E73' : '#1D1D1F',
         dotBg: st === 'done' ? '#34C759' : st === 'now' ? '#0071E3' : '#FFFFFF', dotFg: st === 'todo' ? '#6E6E73' : '#FFFFFF', dotRing: st === 'todo' ? 'inset 0 0 0 1.5px #C7C7CC' : 'none',
-        jump: () => shut ? set({ pop: null }) : this.setState({ ...this.fresh({ at: x.first }), ink: { ...s.ink, [inkOf(x.first)]: [] }, tried: x.key === 'practice' ? [] : tried, recog: x.key === 'recognize' ? null : s.recog, pick1: x.key === 'riddle' ? null : s.pick1, why: null }) };
+        jump: () => shut ? set({ pop: null }) : this.setState({ ...this.fresh({ at: x.first }), ink: { ...s.ink, [inkOf(x.first)]: [] }, kept: { ...s.kept, [inkOf(x.first)]: [] }, tried: x.key === 'practice' ? [] : tried, recog: x.key === 'recognize' ? null : s.recog, pick1: x.key === 'riddle' ? null : s.pick1, why: null }) };
     });
     v.tricks = BOX.map((t) => ({ ...t, bg: t.isNew ? '#F7F2FE' : '#F5F5F7', ring: t.isNew ? 'inset 0 0 0 1px #D9C8F5' : 'none' }));
     const sec = (title, o) => ({ title, hasText: !!o.text, text: o.text || '', hasItems: !!o.items, items: (o.items || []).map((text) => ({ text })), hasTable: !!o.table, alt: o.alt || '' });
@@ -1046,8 +1046,8 @@ class Component extends DCLogic {
       sec('How to praise', { text: FOR_ADULT.praise })
     ];
     const T2 = isTrick ? { x: Math.round((L.sheetW - L.trickW) / 2), y: phone ? 16 : 60, w: L.trickW } : { x: 0, y: 0, w: 0 };
-    // The words the strokes of the paper mark, read as at Check: each under the marker at once.
-    const lit = new Set(readMarks(P.words, drawStage ? (s.ink[inkOf(at)] || []).map((st) => st.pts) : []).marks.filter((m) => m.mark === 'mark').map((m) => m.place));
+    // The words the strokes of the paper mark, read as at Check, each under the marker at once, and those a step moved on keeps.
+    const lit = new Set(readMarks(P.words, drawStage ? (s.ink[inkOf(at)] || []).map((st) => st.pts) : []).marks.filter((m) => m.mark === 'mark').map((m) => m.place).concat(drawStage ? s.kept[inkOf(at)] || [] : []));
     const Pv = { ...P, tokens: P.tokens.map((tk) => ({ ...tk, litW: tk.w + 6, litOp: tk.word && lit.has(tk.word) ? 1 : 0 })) };
     return { L, P: Pv, W: Wv, T: T2, v, inkDown: this.inkDown, inkMove: this.inkMove, inkUp: this.inkUp };
   }

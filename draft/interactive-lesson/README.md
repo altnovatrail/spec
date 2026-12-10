@@ -32,7 +32,7 @@ About 15 minutes, in six stages. An adult sits beside the child, but the child c
 | Stage | What the child does | How | What is checked | Evidence for the learner model |
 |---|---|---|---|---|
 | 1 Загадка | guesses which of five creatures is a Bip, from three Bips and two not-Bips | a tap on a creature, or «Пока не знаю» | nothing: no score | none |
-| 2 Ключ | four steps on one sheet, the marks staying from step to step | pen | each step's marks, on «Проверить» | none |
+| 2 Ключ | four steps on one sheet, the marks staying from step to step but the strokes on the question, which go as the step moves on, its signs staying under the marker | pen | each step's marks, on «Проверить» | none |
 | 3 Развилка | circles every creature with spots and two eyes; the trap, a spotted one with one eye, shows on the child's own strokes | pen | the circles, on «Проверить» | none |
 | 4 Сам | three or four tasks of the module, on the sheet; the mockup shows the third: the odd one out of five | pen for the work, a tap for the answer | the answer, by the task's key | the tasks' attempts, as any task |
 | 5 Узнай | finds which of three tasks is of today's class, without solving it | a tap on a task | the tap | none |
