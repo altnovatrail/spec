@@ -2687,8 +2687,8 @@ export interface SearchedText {
  */
 export interface MarkVector {
   /**
-   * The places that the strokes are read against, each ID once; where two hold the same share of a
-   * stroke, the first of them takes it.
+   * The places that the strokes are read against, each ID once; where two that hold half a stroke
+   * lie neither within the other and hold the same share of it, the first of them takes it.
    */
   readonly places: readonly ReadPlace[];
   /**

@@ -157,15 +157,39 @@ function strokeOf(points, { loopSpan, loopEnds, loopFill }) {
 // The share of a stroke's points that lie on a place.
 const shareOn = (stroke, place) => stroke.points.filter((point) => place.holds(point)).length / stroke.points.length;
 
-// Of the places that pass, the one that holds the largest share of the stroke's points, at least
-// on; the first in the places' order of those that hold the same share. Null when none does.
+// Whether place a lies within place b: neither is read against an outline, whose polygons may lie
+// apart though one's box holds the other's, and a's frame has no side outside b's, the two frames
+// not the same.
+const lies = ({ frame: a, outline: p }, { frame: b, outline: q }) =>
+  !p &&
+  !q &&
+  a.left >= b.left &&
+  a.right <= b.right &&
+  a.top >= b.top &&
+  a.bottom <= b.bottom &&
+  (a.left !== b.left || a.right !== b.right || a.top !== b.top || a.bottom !== b.bottom);
+
+// The places that no other of them lies within: of nested places, the innermost.
+const innermost = (places) => places.filter((outer) => !places.some((inner) => lies(inner, outer)));
+
+// The places that lie within no other of them: of nested places, the outermost.
+const outermost = (places) => places.filter((inner) => !places.some((outer) => lies(inner, outer)));
+
+// Of the places that pass and hold at least on of the stroke's points, the innermost, so that a
+// stroke on a card is the card's, not its group's; of those, the one that holds the largest share,
+// and the first in the places' order of those that hold the same share. Null when none does.
 function placeUnder(stroke, places, passes, { on }) {
-  let best = null;
-  let most = 0;
+  const shares = new Map();
   for (const place of places) {
     if (!passes(place)) continue;
     const share = shareOn(stroke, place);
-    if (share >= on && share > most) {
+    if (share >= on) shares.set(place, share);
+  }
+  let best = null;
+  let most = 0;
+  for (const place of innermost([...shares.keys()])) {
+    const share = shares.get(place);
+    if (share > most) {
       best = place;
       most = share;
     }
@@ -178,15 +202,17 @@ const acrossBoth = (a, b) => Math.max(0, Math.min(a.right, b.right) - Math.max(a
 const downBoth = (a, b) => Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
 
 // The places a loop circles: each part and word whose middle lies within the polygon of its points
-// and whose frame its box covers at least loopCover of, when its box is at most loopArea times
+// and whose frame its box covers at least loopCover of, but one that lies within another it holds,
+// so that a loop round a group of cards circles the group; when its box is at most loopArea times
 // their areas together. None when it holds none, or its box is larger.
 function circled(stroke, places, { loopCover, loopArea }) {
-  const held = places.filter(
+  const all = places.filter(
     (place) =>
       isPartOrWord(place) &&
       within(place.middle, stroke.points) &&
       acrossBoth(stroke.box, place.frame) * downBoth(stroke.box, place.frame) >= loopCover * place.frame.width * place.frame.height,
   );
+  const held = outermost(all);
   const areas = held.reduce((sum, place) => sum + place.area, 0);
   return held.length && stroke.box.width * stroke.box.height <= loopArea * areas ? held : [];
 }
