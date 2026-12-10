@@ -58,6 +58,20 @@ test("an open stroke with half its points on a place crosses it out, the place o
   assert.deepEqual(marksOf([card, other], [line([103, 10], [105, 90])]), [{ place: "A", mark: "cross_out" }], "within 6 of A");
 });
 
+test("of nested places, a stroke goes to the inner and a loop to the outer", () => {
+  const group = place("cards", -20, -20, 340, 140);
+  assert.deepEqual(marksOf([group, card, other], [line([10, 10], [90, 90])]), [{ place: "A", mark: "cross_out" }], "as much on each: the inner");
+  assert.deepEqual(marksOf([group, card, other], [line([-15, -15], [115, 115])]), [{ place: "A", mark: "cross_out" }], "more on the group: the inner still");
+  assert.deepEqual(marksOf([group, card, other], [line([-10, 50], [310, 50])]), [{ place: "cards", mark: "cross_out" }], "no card holding half of it: the group");
+  const twin = place("twin", 0, 0, 100, 100);
+  assert.deepEqual(marksOf([twin, card], [line([10, 10], [90, 90])]), [{ place: "twin", mark: "cross_out" }], "the same frame: the first");
+  assert.deepEqual(readMarks([group, card, other], [ring(150, 50, 180, 85)]), { marks: [{ place: "cards", mark: "loop" }], lastLoop: { place: "cards" } }, "round the group and its cards: the group");
+  assert.deepEqual(marksOf([group, card, other], [ring(50, 50, 60, 60)]), [{ place: "A", mark: "loop" }], "round a card: the card");
+  const big = place("big", 0, 0, 200, 200, { outline: [[[0, 0], [200, 0], [0, 200]]] });
+  const small = place("small", 130, 130, 70, 70, { outline: [[[200, 130], [200, 200], [130, 200]]] });
+  assert.deepEqual(marksOf([big, small], [ring(100, 100, 150, 150)]), [{ group: ["big", "small"], mark: "loop" }], "pieces with outlines, one's box within the other's: no nesting");
+});
+
 test("a flat open stroke under a word underlines it, and under two words both", () => {
   const word = place("w", 0, 0, 40, 20, { as: "word" });
   const next = place("v", 46, 0, 40, 20, { as: "word" });

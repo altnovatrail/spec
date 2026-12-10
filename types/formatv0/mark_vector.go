@@ -8,8 +8,8 @@ package formatv0
 // learner's strokes, in the paper's units, and the marks that the reading gives. It describes no
 // part of a module.
 type MarkVector struct {
-	// The places that the strokes are read against, each ID once; where two hold the same share of
-	// a stroke, the first of them takes it.
+	// The places that the strokes are read against, each ID once; where two that hold half a stroke
+	// lie neither within the other and hold the same share of it, the first of them takes it.
 	Places []ReadPlace `json:"places"`
 	// The learner's strokes, in the order they were drawn.
 	Strokes [][]Point `json:"strokes"`
