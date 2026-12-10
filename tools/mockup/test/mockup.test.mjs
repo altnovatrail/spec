@@ -100,7 +100,7 @@ test("the lesson judges a step's marks by the format's check marks", async () =>
   assert.deepEqual(judge(loopOnB, loops, { place: "A" }), { right: false, text: "A has a hat.", trap: true, rings: [["A"]] }, "the last loop is, and B, which only lacks its loop, has no ring");
   assert.deepEqual(judge(loopOnB, [], null), { right: false, text: "Circle it.", trap: false, rings: [] }, "nothing drawn: otherwise, and no ring to show the answer");
   const crossed = { places: [{ place: "A", mark: "cross_out" }], otherwise: "Cross out A." };
-  const extra = [{ place: "A", mark: "cross_out" }, { place: "C", mark: "underline" }];
+  const extra = [{ place: "A", mark: "cross_out" }, { place: "C", mark: "mark" }];
   assert.deepEqual(judge(crossed, extra), { right: false, text: "Cross out A.", trap: false, rings: [["C"]] }, "a mark on another place is wrong");
   assert.deepEqual(judge({ ...crossed, others: "ignored" }, extra), { right: true }, "unless the others are ignored");
   const group = { places: [{ group: ["A", "B"], mark: "loop" }], otherwise: "Circle both." };

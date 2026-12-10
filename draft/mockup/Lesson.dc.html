@@ -44,7 +44,7 @@ body{margin:0}
 <div data-sheet="1" style="position: absolute; left: {{L.sheetX}}px; top: {{L.sheetY}}px; width: {{L.sheetW}}px; height: {{L.sheetH}}px; box-sizing: border-box; border-radius: 18px; background-color: #FFFFFF; background-image: radial-gradient(circle, #C5CEDB 1px, transparent 1.4px); background-size: {{L.dot}}; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.06), 0 1px 3px rgba(0,0,0,0.05); overflow: hidden">
 
 <!-- ============ The tracing paper: the stage, the statement and its words, the instruction ============ -->
-<!-- Each piece of the statement is drawn to the width the script gives it, so that a word's box is the place a mark is read against, whatever the font. -->
+<!-- Each piece of the statement is drawn to the width the script gives it, so that a word's box is the place a mark is read against, whatever the font. A word that a stroke marks lies under the marker as soon as the stroke lands, before Check. -->
 <sc-if value="{{v.showPaper}}" hint-placeholder-val="{{ true }}">
 <div style="position: absolute; left: {{P.x}}px; top: {{P.y}}px; width: {{P.w}}px; height: {{P.h}}px; border-radius: 14px; background: #FFFFFF; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.08), 0 2px 10px rgba(0,0,0,0.06)">
 <span style="position: absolute; left: {{P.padX}}px; top: {{P.padT}}px; height: 24px; box-sizing: border-box; font-size: 12px; font-weight: 700; line-height: 16px; padding: 4px 10px; border-radius: 999px; background: {{v.chip.bg}}; color: {{v.chip.fg}}; white-space: nowrap">{{v.chip.text}}</span>
@@ -53,7 +53,7 @@ body{margin:0}
 </sc-if>
 <span class="ls-sr">{{P.text}}</span>
 <sc-for list="{{P.tokens}}" as="tk" hint-placeholder-count="5">
-<svg aria-hidden="true" width="{{tk.w}}" height="{{P.lh}}" style="position: absolute; left: {{tk.x}}px; top: {{tk.y}}px; overflow: visible"><text x="0" y="{{P.base}}" textLength="{{tk.w}}" lengthAdjust="spacingAndGlyphs" style="font-size: {{P.font}}px; font-weight: 700; letter-spacing: -0.3px; fill: #1D1D1F">{{tk.t}}</text></svg>
+<svg aria-hidden="true" width="{{tk.w}}" height="{{P.lh}}" style="position: absolute; left: {{tk.x}}px; top: {{tk.y}}px; overflow: visible"><rect x="-3" y="{{P.litY}}" width="{{tk.litW}}" height="{{P.litH}}" rx="6" fill="#FFEB99" style="opacity: {{tk.litOp}}"></rect><text x="0" y="{{P.base}}" textLength="{{tk.w}}" lengthAdjust="spacingAndGlyphs" style="font-size: {{P.font}}px; font-weight: 700; letter-spacing: -0.3px; fill: #1D1D1F">{{tk.t}}</text></svg>
 </sc-for>
 <sc-if value="{{P.hasInstr}}" hint-placeholder-val="{{ true }}">
 <div style="position: absolute; left: {{P.padX}}px; top: {{P.instrY}}px; width: {{P.innerW}}px; display: flex; gap: 7px; align-items: flex-start; font-size: {{L.instr}}px; line-height: 1.35; font-weight: 600; color: #0066CC"><svg style="flex: none; margin-top: 2px" width="{{L.instrIcon}}" height="{{L.instrIcon}}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l4.5-1 10.5-10.5-3.5-3.5-10.5 10.5z"></path></svg><span>{{P.instr}}</span></div>
@@ -335,11 +335,12 @@ body{margin:0}
 // tools/format-check/marks.mjs, as a script of the canvas cannot import a module; the mockup's
 // tests hold it to the format's vectors. Only + − × ÷ and comparisons: a distance compared squared.
 // ---------------------------------------------------------------------------------------------
-const T = { slack: 6, on: 0.5, loopSpan: 10, loopEnds: 0.45, loopFill: 0.3, loopCover: 0.55, loopArea: 5, flat: 0.5, under: 0.5, below: 22, joined: 0.25 };
+const T = { slack: 6, on: 0.5, loopSpan: 10, loopEnds: 0.45, loopFill: 0.3, loopCover: 0.55, loopArea: 5, wordCover: 0.35, above: 0.7, beneath: 0.9, joined: 0.25 };
+const MOST_WORDS = 3;
 const isWord = (p) => p.as === 'word';
 const isCell = (p) => p.as === 'cell';
 const isGap = (p) => p.as === 'gap';
-const isPartOrWord = (p) => !isCell(p) && !isGap(p);
+const isPart = (p) => !isWord(p) && !isCell(p) && !isGap(p);
 function boxOf(points) {
   let left = Infinity, top = Infinity, right = -Infinity, bottom = -Infinity;
   for (const [x, y] of points) {
@@ -408,26 +409,46 @@ function strokeOf(points) {
   return { points, box, span, loop };
 }
 const shareOn = (stroke, place) => stroke.points.filter((p) => place.holds(p)).length / stroke.points.length;
+const lies = ({ frame: a, outline: p }, { frame: b, outline: q }) =>
+  !p && !q && a.left >= b.left && a.right <= b.right && a.top >= b.top && a.bottom <= b.bottom &&
+  (a.left !== b.left || a.right !== b.right || a.top !== b.top || a.bottom !== b.bottom);
+const innermost = (places) => places.filter((outer) => !places.some((inner) => lies(inner, outer)));
+const outermost = (places) => places.filter((inner) => !places.some((outer) => lies(inner, outer)));
 function placeUnder(stroke, places, passes) {
-  let best = null, most = 0;
+  const shares = new Map();
   for (const place of places) {
     if (!passes(place)) continue;
     const share = shareOn(stroke, place);
-    if (share >= T.on && share > most) { best = place; most = share; }
+    if (share >= T.on) shares.set(place, share);
+  }
+  let best = null, most = 0;
+  for (const place of innermost([...shares.keys()])) {
+    const share = shares.get(place);
+    if (share > most) { best = place; most = share; }
   }
   return best;
 }
 const acrossBoth = (a, b) => Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left));
 const downBoth = (a, b) => Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
 function circled(stroke, places) {
-  const held = places.filter((p) => isPartOrWord(p) && within(p.middle, stroke.points) && acrossBoth(stroke.box, p.frame) * downBoth(stroke.box, p.frame) >= T.loopCover * p.frame.width * p.frame.height);
+  const held = outermost(places.filter((p) => isPart(p) && within(p.middle, stroke.points) && acrossBoth(stroke.box, p.frame) * downBoth(stroke.box, p.frame) >= T.loopCover * p.frame.width * p.frame.height));
   const areas = held.reduce((sum, p) => sum + p.area, 0);
   return held.length && stroke.box.width * stroke.box.height <= T.loopArea * areas ? held : [];
 }
-function underlined(stroke, places) {
-  if (stroke.loop || !(stroke.box.height < T.flat * stroke.box.width)) return [];
+function onWords(stroke, places) {
+  if (!(stroke.span > T.loopSpan)) return [];
   const middle = (stroke.box.top + stroke.box.bottom) / 2;
-  return places.filter((p) => isWord(p) && acrossBoth(stroke.box, p.frame) >= T.under * p.frame.width && middle >= p.frame.top + p.frame.height / 2 && middle <= p.frame.bottom + T.below);
+  const on = places.filter((p) => {
+    if (!isWord(p)) return false;
+    const across = acrossBoth(stroke.box, p.frame);
+    return across > 0 && across >= T.wordCover * Math.min(stroke.box.width, p.frame.width) &&
+      middle >= p.frame.top - T.above * p.frame.height && middle <= p.frame.bottom + T.beneath * p.frame.height;
+  });
+  if (on.length < 2) return on;
+  const half = (p) => (p.frame.top + p.frame.bottom) / 2;
+  const nearest = on.reduce((best, p) => (Math.abs(half(p) - middle) < Math.abs(half(best) - middle) ? p : best));
+  const line = half(nearest);
+  return on.filter((p) => p.frame.top <= line && line <= p.frame.bottom);
 }
 function cellMark(strokes) {
   if (strokes.length === 1) return 'tick';
@@ -446,6 +467,8 @@ function readMarks(places, strokes) {
     const stroke = strokeOf(points);
     const cell = placeUnder(stroke, read, isCell);
     if (cell) { inCells.set(cell.id, [...(inCells.get(cell.id) || []), stroke]); continue; }
+    const words = onWords(stroke, read);
+    if (words.length) { if (words.length <= MOST_WORDS) for (const w of words) mark({ place: w.id, mark: 'mark' }); continue; }
     if (stroke.loop) {
       const ring = circled(stroke, read);
       if (ring.length) {
@@ -456,9 +479,7 @@ function readMarks(places, strokes) {
     }
     const gap = placeUnder(stroke, read, isGap);
     if (gap) { mark({ place: gap.id, mark: 'bar' }); continue; }
-    const words = underlined(stroke, read);
-    if (words.length) { for (const w of words) mark({ place: w.id, mark: 'underline' }); continue; }
-    const crossed = placeUnder(stroke, read, isPartOrWord);
+    const crossed = placeUnder(stroke, read, isPart);
     if (crossed) mark({ place: crossed.id, mark: 'cross_out' });
   }
   for (const [id, list] of inCells) mark({ place: id, mark: cellMark(list) });
@@ -522,7 +543,7 @@ const SCENES = {
   recognize: { tasks: [{ id: 'q1', pic: 'tree', text: 'How many apples are on the tree?' }, { id: 'q2', pic: 'baskets', text: 'Which basket holds three apples and no pears?' }, { id: 'q3', pic: 'balance', text: 'Which is heavier: the cat or the rabbit?' }] }
 };
 const KEY_Q = [{ text: 'Which creature has ' }, { word: 'horns', text: 'horns' }, { text: ' but ' }, { word: 'no-hat', text: 'no hat' }, { text: '?' }];
-const UNDERLINED = [{ place: 'horns', mark: 'underline' }, { place: 'no-hat', mark: 'underline' }];
+const SIGNS_MARKED = [{ place: 'horns', mark: 'mark' }, { place: 'no-hat', mark: 'mark' }];
 const out = (...ids) => ids.map((place) => ({ place, mark: 'cross_out' }));
 const cells = () => SCENES.key.cards.flatMap((c) => SCENES.key.signs.map((g) => ({ place: c.id + '-' + g.id, mark: g.has(c) ? 'tick' : 'cross', row: c.id, sign: g.id })));
 // The steps in the order the learner takes them; the task of On your own stands between Fork and Recognize, as its segment does.
@@ -530,21 +551,21 @@ const STEPS = {
   riddle: { stage: 'riddle', statement: [{ text: 'These are Bips. These are not Bips. Which one is a Bip?' }], instruction: 'Tap the one you think is a Bip.', scene: 'bips',
     lines: ['These are Bips, and these are not. Which of the five is a Bip? Just try — there is no score for this one.'],
     leading_question: 'Look at the three Bips. What do all of them have?', hint: { handle: 'highlight', arguments: { parts: ['bips'] } } },
-  'key-1': { stage: 'key', role: 'notice', statement: KEY_Q, instruction: 'Underline the two signs in the question.', scene: 'key',
-    lines: ['First find the signs. Underline them in the question.'], leading_question: 'What must the creature have? And what must it not have?',
+  'key-1': { stage: 'key', role: 'notice', statement: KEY_Q, instruction: 'Underline or circle the two signs in the question.', scene: 'key',
+    lines: ['Find the two signs in the question and mark them with the pen, any way: underline or circle.'], leading_question: 'What must the creature have? And what must it not have?',
     praise: 'Yes: horns — yes, hat — no. Two signs to check on every card.',
-    marks: { places: UNDERLINED, wrong: [{ place: 'horns', text: 'What must the creature have? Underline that word in the question.' }, { place: 'no-hat', text: 'Horns, yes. And what does the question say about the hat? Underline that too.' }],
-      otherwise: 'Underline the words that tell what the creature must have — and must not have.' } },
+    marks: { places: SIGNS_MARKED, wrong: [{ place: 'horns', text: 'What must the creature have? Mark that word in the question.' }, { place: 'no-hat', text: 'Horns, yes. And what does the question say about the hat? Mark that too.' }],
+      otherwise: 'Mark the words that tell what the creature must have — and must not have.' } },
   'key-2': { stage: 'key', role: 'try', statement: KEY_Q, instruction: 'Cross out every creature without horns.', scene: 'key',
     lines: ['First sign: horns. Cross out every creature that has no horns.'], leading_question: 'Point at each card and ask: horns?', hint: { handle: 'highlight', arguments: { parts: ['A'] } },
     praise: 'Yes: C and D have no horns. Out they go.',
-    marks: { places: UNDERLINED.concat(out('C', 'D')), otherwise: 'Look at the question again: horns, and no hat.',
+    marks: { places: SIGNS_MARKED.concat(out('C', 'D')), otherwise: 'Look at the question again: horns, and no hat.',
       wrong: ['A', 'B', 'E'].map((id) => ({ place: id, mark: 'cross_out', text: id + ' has horns. Cross out only the ones without horns.' }))
         .concat(['C', 'D'].map((id) => ({ place: id, mark: 'none', text: 'A creature without horns is still there. Point at each card and ask: horns?' }))) } },
   'key-3': { stage: 'key', role: 'conclude', statement: KEY_Q, instruction: 'Cross out every creature with a hat. Circle the one that is left.', scene: 'key',
     lines: ['Second sign: no hat. Cross out every creature with a hat. Who is left? Circle it.'], leading_question: 'Point at each card that is left and ask: a hat?', hint: { handle: 'highlight', arguments: { parts: ['A'] } },
     praise: 'Only B: horns, and no hat.',
-    marks: { places: UNDERLINED.concat(out('C', 'D', 'A', 'E'), [{ place: 'B', mark: 'loop' }]), otherwise: 'Look at each card again: horns, and no hat.',
+    marks: { places: SIGNS_MARKED.concat(out('C', 'D', 'A', 'E'), [{ place: 'B', mark: 'loop' }]), otherwise: 'Look at each card again: horns, and no hat.',
       wrong: [{ place: 'A', mark: 'loop', trap: true, text: 'A has horns — and a hat as well. One sign is not enough.' }, { place: 'E', mark: 'loop', trap: true, text: 'E has horns — and a hat as well. One sign is not enough.' },
         { place: 'B', mark: 'cross_out', text: 'B has no hat. Cross out only the ones with a hat.' },
         { place: 'A', mark: 'none', text: 'A creature with a hat is still there. Check every card that is left.' }, { place: 'E', mark: 'none', text: 'A creature with a hat is still there. Check every card that is left.' },
@@ -552,7 +573,7 @@ const STEPS = {
   'key-4': { stage: 'key', role: 'record', statement: KEY_Q, instruction: 'Put ✓ or ✗ in every cell of the table.', scene: 'key', table: true,
     lines: ['Now the same as a table, as in your notebook: ✓ if the card fits the sign, ✗ if not.'], leading_question: 'Row A: horns? Then: no hat?', hint: { handle: 'highlight', arguments: { parts: ['A-horns', 'A-no-hat'] } },
     praise: 'Only B’s row has two ticks. A table keeps the second sign from slipping away.',
-    marks: { places: UNDERLINED.concat(out('C', 'D', 'A', 'E'), [{ place: 'B', mark: 'loop' }], cells().map(({ place, mark }) => ({ place, mark }))),
+    marks: { places: SIGNS_MARKED.concat(out('C', 'D', 'A', 'E'), [{ place: 'B', mark: 'loop' }], cells().map(({ place, mark }) => ({ place, mark }))),
       wrong: cells().map((c) => ({ place: c.place, mark: c.mark === 'tick' ? 'cross' : 'tick', text: c.sign === 'horns' ? 'Row ' + c.row + ': does ' + c.row + ' have horns?' : 'Row ' + c.row + ': is ' + c.row + ' without a hat?' })),
       otherwise: 'Some cells are still empty. A tick or a cross in every cell.' } },
   fork: { stage: 'fork', statement: [{ text: 'How many creatures have spots and two eyes?' }], instruction: 'Circle every creature with spots and two eyes.', scene: 'fork',
@@ -608,7 +629,7 @@ const BOX = [
 const FOR_ADULT = {
   idea: 'To find the right card, check every sign on every card, one sign at a time. Check a “no” sign — “no hat” — as carefully as a “yes” sign.',
   drawing: { text: 'Cards down the side, signs on top, a tick or a cross in each square. The row with every tick is the one.', alt: 'The table: horns and no hat on top, A, B and C down the side; only B has two ticks' },
-  ask: ['Which words are the signs? Underline them.', 'Cross out every card without the first sign. Which did you cross out?', 'Now the second sign. Who is left?', 'Does it have every sign?'],
+  ask: ['Which words are the signs? Mark them.', 'Cross out every card without the first sign. Which did you cross out?', 'Now the second sign. Who is left?', 'Does it have every sign?'],
   mistakes: [{ mistake: 'One sign checked', say: '“Horns, yes. And the hat?”' }, { mistake: '“No hat” read as “a hat”', say: '“Read again what it says about the hat.”' },
     { mistake: 'The brightest card chosen', say: '“Does the task name a colour?”' }, { mistake: 'A card skipped', say: '“Point at each one.”' }],
   avoid: ['point at the right card', 'hold the pen or stylus for the child', 'say “it’s easy”'],
@@ -686,7 +707,7 @@ function paperOf(L, step, same) {
   const instrY = top + lines.length * lh + L.paperGap, nI = Math.max(nOf(step.instruction), ...(same || []).map((t) => nOf(t.instruction)));
   const h = instrY + (nI ? Math.ceil(nI * L.instr * 1.35) : -L.paperGap) + L.padT;
   const words = tokens.filter((tk) => tk.word).map((tk) => ({ id: tk.word, as: 'word', box: { x: x + tk.x, y: y + tk.y, width: tk.w, height: lh } }));
-  return { x, y, w, h, innerW, padX: L.padX, padT: L.padT, lh, base: Math.round(lh * 0.78), font: L.stmt, tokens, words, instrY, hasInstr: !!step.instruction, instr: step.instruction || '',
+  return { x, y, w, h, innerW, padX: L.padX, padT: L.padT, lh, base: Math.round(lh * 0.78), litY: Math.round(lh * 0.06), litH: Math.round(lh * 0.9), font: L.stmt, tokens, words, instrY, hasInstr: !!step.instruction, instr: step.instruction || '',
     text: (step.statement || []).map((p) => p.text).join(''), ladderX: L.padX + 128 };
 }
 
@@ -1025,7 +1046,10 @@ class Component extends DCLogic {
       sec('How to praise', { text: FOR_ADULT.praise })
     ];
     const T2 = isTrick ? { x: Math.round((L.sheetW - L.trickW) / 2), y: phone ? 16 : 60, w: L.trickW } : { x: 0, y: 0, w: 0 };
-    return { L, P, W: Wv, T: T2, v, inkDown: this.inkDown, inkMove: this.inkMove, inkUp: this.inkUp };
+    // The words the strokes of the paper mark, read as at Check: each under the marker at once.
+    const lit = new Set(readMarks(P.words, drawStage ? (s.ink[inkOf(at)] || []).map((st) => st.pts) : []).marks.filter((m) => m.mark === 'mark').map((m) => m.place));
+    const Pv = { ...P, tokens: P.tokens.map((tk) => ({ ...tk, litW: tk.w + 6, litOp: tk.word && lit.has(tk.word) ? 1 : 0 })) };
+    return { L, P: Pv, W: Wv, T: T2, v, inkDown: this.inkDown, inkMove: this.inkMove, inkUp: this.inkUp };
   }
 }
 </script>

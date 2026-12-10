@@ -592,8 +592,9 @@ export function lessonRuleBreaches(lesson) {
 
 // The rules of an interactive segment at where, each breach set once into breaches: every step's view
 // names a scene of the segment, and a view names every scene (lesson.scene-names); a step's words
-// each have their own ID, its expected marks name each place once, and with others ignored the words
-// for a wrong mark name only a place it expects (lesson.step-places); and a fork has a right option
+// each have their own ID, its expected marks name each place once, a word takes mark and no other
+// mark and mark stands only on a word, and with others ignored the words for a wrong mark name only
+// a place it expects (lesson.step-places); and a fork has a right option
 // (lesson.fork-right). What only the kind knows — its parts, moves and states — is the gate's.
 function interactiveBreaches(segment, where, breaches) {
   const set = (rule, detail) => breaches.has(rule) || breaches.set(rule, detail);
@@ -612,6 +613,11 @@ function interactiveBreaches(segment, where, breaches) {
       const expected = step.marks.places.flatMap((entry) => entry.group ?? [entry.place]);
       const again = expected.find((place, i) => expected.indexOf(place) !== i);
       if (again !== undefined) set("lesson.step-places", `${at}/marks/places: the place ${JSON.stringify(again)} stands twice, and a place has one mark expected`);
+      const isWord = (place) => words.includes(place);
+      const misread = step.marks.places.find((entry) => (entry.group ? entry.group.some(isWord) : isWord(entry.place) !== (entry.mark === "mark")));
+      if (misread) set("lesson.step-places", `${at}/marks/places: ${JSON.stringify(misread.group ?? misread.place)} expects ${misread.mark}, but a word takes mark and no other mark, and mark stands only on a word`);
+      const wrongly = (step.marks.wrong ?? []).find((entry) => entry.mark !== undefined && entry.mark !== "none" && isWord(entry.place) !== (entry.mark === "mark"));
+      if (wrongly) set("lesson.step-places", `${at}/marks/wrong: ${JSON.stringify(wrongly.place)} with ${wrongly.mark}, but a word takes mark and no other mark, and mark stands only on a word`);
       if (step.marks.others === "ignored") {
         const unread = (step.marks.wrong ?? []).find((entry) => !expected.includes(entry.place));
         if (unread) set("lesson.step-places", `${at}/marks/wrong: ${JSON.stringify(unread.place)} is no place the step expects a mark on, and marks on other places are ignored`);

@@ -96,11 +96,11 @@
   "marks": [
     {
       "place": "no",
-      "mark": "underline"
+      "mark": "mark"
     },
     {
       "place": "hat",
-      "mark": "underline"
+      "mark": "mark"
     }
   ]
 }

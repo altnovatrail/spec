@@ -72,15 +72,25 @@ test("of nested places, a stroke goes to the inner and a loop to the outer", () 
   assert.deepEqual(marksOf([big, small], [ring(100, 100, 150, 150)]), [{ group: ["big", "small"], mark: "loop" }], "pieces with outlines, one's box within the other's: no nesting");
 });
 
-test("a flat open stroke under a word underlines it, and under two words both", () => {
+test("any stroke on a word marks it — under, over, round or across it —, and a stroke on more than three words none", () => {
   const word = place("w", 0, 0, 40, 20, { as: "word" });
   const next = place("v", 46, 0, 40, 20, { as: "word" });
-  assert.deepEqual(marksOf([word, next], [line([-2, 24], [42, 25])]), [{ place: "w", mark: "underline" }]);
-  assert.deepEqual(marksOf([word, next], [line([-2, 24], [88, 25])]), [{ place: "w", mark: "underline" }, { place: "v", mark: "underline" }]);
-  assert.deepEqual(marksOf([word], [line([-2, 50], [42, 51])]), [], "more than 22 below it");
-  assert.deepEqual(marksOf([word], [line([-2, 6], [42, 6])]), [{ place: "w", mark: "cross_out" }], "through its upper half");
-  assert.deepEqual(marksOf([word], [line([25, 30], [45, 31])]), [], "under less than half of it");
-  assert.deepEqual(marksOf([word], [[...line([0, 22], [20, 46]), ...line([20, 46], [40, 22]).slice(1)]]), [], "too tall for a line");
+  const marked = (...ids) => ids.map((id) => ({ place: id, mark: "mark" }));
+  assert.deepEqual(marksOf([word, next], [line([-2, 24], [42, 25])]), marked("w"), "under it");
+  assert.deepEqual(marksOf([word, next], [line([-2, 24], [88, 25])]), marked("w", "v"), "under two words");
+  assert.deepEqual(marksOf([word], [line([-2, 6], [42, 6])]), marked("w"), "through its upper half");
+  assert.deepEqual(marksOf([word], [line([-2, -8], [42, -6])]), marked("w"), "over it");
+  assert.deepEqual(marksOf([word], [line([20, -4], [22, 24])]), marked("w"), "down across it");
+  assert.deepEqual(marksOf([word], [[...line([0, 22], [20, 46]), ...line([20, 46], [40, 22]).slice(1)]]), marked("w"), "a zigzag under it");
+  assert.deepEqual(readMarks([word, next], [ring(20, 10, 30, 16)]), { marks: marked("w"), lastLoop: null }, "a ring round it is no loop");
+  assert.deepEqual(marksOf([word], [line([-2, 50], [42, 51])]), [], "its middle more than 0.9 of its height under it");
+  assert.deepEqual(marksOf([word], [line([-2, -20], [42, -19])]), [], "its middle more than 0.7 of its height over it");
+  assert.deepEqual(marksOf([word], [line([39, 24], [60, 25])]), [], "under less than 0.35 of the narrower");
+  assert.deepEqual(marksOf([word], [line([18, 10], [22, 12])]), [], "a speck");
+  const four = ["a", "b", "c", "d"].map((id, i) => place(id, i * 46, 0, 40, 20, { as: "word" }));
+  assert.deepEqual(marksOf(four, [line([-2, 24], [180, 25])]), [], "under four words");
+  const card = place("A", 0, 100, 80, 80);
+  assert.deepEqual(marksOf([word, card], [[...line([10, 10], [30, 110], 3), ...line([30, 120], [60, 170], 12)]]), [{ place: "A", mark: "cross_out" }], "from a word down onto a card: the card's");
 });
 
 test("in a cell one stroke is ✓, two that join end to end are ✓, and any other two or more are ✗", () => {
@@ -134,8 +144,8 @@ test("a vector says the marks its strokes make, in any order, and the last loop"
   assert.deepEqual(check(shapes([[[0, 0], [50, 0], [50, 50], [0, 50]], [[50, 0], [100, 0], [100, 50], [50, 50]]])), [], "two faces that share a side");
   const onTheLine = ["places:", '  - {id: A, box: {x: 0, "y": 0, width: 100, height: 100}}', "strokes:", stroke(ring(50, 110, 60, 60.5)), "marks: []"];
   assert.deepEqual(check(onTheLine), ["the middle of A lies within 1 of a side of stroke 1, a loop: a case keeps every middle clear of each loop"]);
-  const near = ["places:", '  - {id: w, as: word, box: {x: 0, "y": 0, width: 40, height: 20}}', "strokes:", stroke(line([-2, 42.1], [42, 42.1])), "marks: []"];
+  const near = ["places:", '  - {id: w, as: word, box: {x: 0, "y": 0, width: 40, height: 20}}', "strokes:", stroke(line([-2, 38.1], [42, 38.1])), "marks: []"];
   const [message, ...rest] = check(near);
-  assert.match(message, /^the marks change with below at 22\.2[0-9]*, 1 percent off 22: a case stands clear of each threshold$/, "22.1 under the word, a tenth past 22");
+  assert.match(message, /^the marks change with beneath at 0\.909[0-9]*, 1 percent off 0\.9: a case stands clear of each threshold$/, "18.1 under the word, a tenth past 0.9 of its height");
   assert.deepEqual(rest, []);
 });

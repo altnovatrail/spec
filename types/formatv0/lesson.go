@@ -357,19 +357,19 @@ type ExpectedMark struct {
 // Mark is the type of lesson.schema.json#/$defs/mark.
 //
 // A learner's mark, as canvas reads it: loop, a loop round a place or a group; cross_out, an open
-// stroke across a place; underline, a flat stroke under a word; bar, a stroke in a gap; tick, ✓ in
-// a cell, one stroke or two that join end to end; cross, ✗ in a cell, any other two strokes or
-// more.
+// stroke across a place; mark, any stroke on a word — under it, over it, round it or across it —,
+// the one mark a word takes; bar, a stroke in a gap; tick, ✓ in a cell, one stroke or two that join
+// end to end; cross, ✗ in a cell, any other two strokes or more.
 type Mark string
 
 // The values of Mark.
 const (
-	MarkLoop      Mark = "loop"
-	MarkCrossOut  Mark = "cross_out"
-	MarkUnderline Mark = "underline"
-	MarkBar       Mark = "bar"
-	MarkTick      Mark = "tick"
-	MarkCross     Mark = "cross"
+	MarkLoop     Mark = "loop"
+	MarkCrossOut Mark = "cross_out"
+	MarkMark     Mark = "mark"
+	MarkBar      Mark = "bar"
+	MarkTick     Mark = "tick"
+	MarkCross    Mark = "cross"
 )
 
 // ExpectedMarksOthers is the type of lesson.schema.json#/$defs/expected_marks/properties/others.
@@ -408,13 +408,13 @@ type WrongMarkMark string
 
 // The values of WrongMarkMark.
 const (
-	WrongMarkMarkLoop      WrongMarkMark = "loop"
-	WrongMarkMarkCrossOut  WrongMarkMark = "cross_out"
-	WrongMarkMarkUnderline WrongMarkMark = "underline"
-	WrongMarkMarkBar       WrongMarkMark = "bar"
-	WrongMarkMarkTick      WrongMarkMark = "tick"
-	WrongMarkMarkCross     WrongMarkMark = "cross"
-	WrongMarkMarkNone      WrongMarkMark = "none"
+	WrongMarkMarkLoop     WrongMarkMark = "loop"
+	WrongMarkMarkCrossOut WrongMarkMark = "cross_out"
+	WrongMarkMarkMark     WrongMarkMark = "mark"
+	WrongMarkMarkBar      WrongMarkMark = "bar"
+	WrongMarkMarkTick     WrongMarkMark = "tick"
+	WrongMarkMarkCross    WrongMarkMark = "cross"
+	WrongMarkMarkNone     WrongMarkMark = "none"
 )
 
 // ExpectedState is the type of lesson.schema.json#/$defs/expected_state.
