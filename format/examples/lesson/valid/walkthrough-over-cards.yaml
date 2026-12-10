@@ -19,7 +19,7 @@ for_adult:
       width: 240
       height: 120
   ask:
-    - Which words are the signs? Underline them.
+    - Which words are the signs? Mark them.
     - Cross out every card without the first sign. Which did you cross out?
     - Now the second sign. Who is left?
   mistakes:
@@ -72,18 +72,18 @@ segments:
               - text: " but "
               - {word: no-hat, text: no hat}
               - text: "?"
-            instruction: Underline the two signs in the question.
-            lines: [First find the signs. Underline them in the question.]
+            instruction: Underline or circle the two signs in the question.
+            lines: ["Find the two signs in the question and mark them with the pen, any way: underline or circle."]
             leading_question: What does the creature need to have? And what must it not have?
             view: {scene: horns_no_hat, moves: [], hidden: ["col:horns", "col:no-hat"]}
             marks:
               places:
-                - {place: horns, mark: underline}
-                - {place: no-hat, mark: underline}
+                - {place: horns, mark: mark}
+                - {place: no-hat, mark: mark}
               wrong:
-                - {place: horns, text: What must the creature have? Underline that word in the question.}
-                - {place: no-hat, text: "Horns, yes. And what does the question say about the hat? Underline that too."}
-              otherwise: Underline only the two signs.
+                - {place: horns, text: What must the creature have? Mark that word in the question.}
+                - {place: no-hat, text: "Horns, yes. And what does the question say about the hat? Mark that too."}
+              otherwise: Mark only the two signs.
           - stage: key
             role: try
             statement:

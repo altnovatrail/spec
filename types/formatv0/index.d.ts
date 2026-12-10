@@ -1556,11 +1556,11 @@ export interface ExpectedMark {
  * Mark is the type of lesson.schema.json#/$defs/mark.
  *
  * A learner's mark, as canvas reads it: loop, a loop round a place or a group; cross_out, an open
- * stroke across a place; underline, a flat stroke under a word; bar, a stroke in a gap; tick, ✓ in
- * a cell, one stroke or two that join end to end; cross, ✗ in a cell, any other two strokes or
- * more.
+ * stroke across a place; mark, any stroke on a word — under it, over it, round it or across it —,
+ * the one mark a word takes; bar, a stroke in a gap; tick, ✓ in a cell, one stroke or two that join
+ * end to end; cross, ✗ in a cell, any other two strokes or more.
  */
-export type Mark = "loop" | "cross_out" | "underline" | "bar" | "tick" | "cross";
+export type Mark = "loop" | "cross_out" | "mark" | "bar" | "tick" | "cross";
 
 /**
  * ExpectedMarksOthers is the type of lesson.schema.json#/$defs/expected_marks/properties/others.
@@ -1602,7 +1602,7 @@ export interface WrongMark {
  * The mark the learner drew on it, or none for the mark expected there and missing. Left out, any
  * wrong mark on the place matches.
  */
-export type WrongMarkMark = "loop" | "cross_out" | "underline" | "bar" | "tick" | "cross" | "none";
+export type WrongMarkMark = "loop" | "cross_out" | "mark" | "bar" | "tick" | "cross" | "none";
 
 /**
  * ExpectedState is the type of lesson.schema.json#/$defs/expected_state.

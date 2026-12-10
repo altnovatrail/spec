@@ -228,7 +228,8 @@ Each state is reached the way a person reaches it in Play, from the state before
 | `signs-riddle-picked` | Riddle, a card tapped: my pick, kept with no score, and Next | Epic E40, for the author's approval |
 | `signs-stages` | The lesson's stages from the line under its title: what each asks and its minutes, a stage passed and the current one opened afresh, one after it shut | Epic E40, for the author's approval |
 | `signs-empty` | Key, step 1, Check on an empty sheet: what to mark, and nothing checked | Epic E40, for the author's approval |
-| `signs-key-1-right` | Key, step 1 of 4, Notice: the five cards with no table of signs yet, which steps 1–3 hide, both signs underlined in the question, Correct, and Next step | Epic E40, for the author's approval |
+| `signs-key-1-lit` | Key, step 1 of 4, Notice: the five cards with no table of signs yet, which steps 1–3 hide; a wave over horns, and the word under the marker as soon as the stroke lands, before Check | Epic E46, for the author's approval |
+| `signs-key-1-right` | Key, step 1 of 4: a ring round no hat that takes in its question mark too, both signs under the marker — any mark on a word marks it —, Correct, and Next step | Epic E46, for the author's approval |
 | `signs-key-2-not-yet` | Key, step 2, Try: a card with horns crossed out — Not yet, its words, a ring round each place to look at again | Epic E40, for the author's approval |
 | `signs-key-2-hint` | Key, step 2, Hint before a verdict: the leading question, and the tutor shows card A on the widget by show | Epic E40, for the author's approval |
 | `signs-key-3-trap` | Key, step 3, Conclude: a card with a hat circled — the trap on the step's chip, its words, a ring round that card alone: a card that only lacks its mark gets none | Epic E40, for the author's approval |
@@ -396,7 +397,7 @@ Each part of a template opens with a comment `<!-- ============ … ============
 | `Lesson.dc.html:17` — The lesson's screen | The ground, and the sheet: dotted, its tracing paper and the widget's panel under it, the tool bar at its left; on the phone the sheet above and the tutor's panel below |
 | `Lesson.dc.html:21` — Top bar | Back, the lesson's title and under it the stage and its number, which open the stages, and the six segments: passed green, now blue |
 | `Lesson.dc.html:34` — Tool bar | Pen, Eraser and Undo of the sheet, round |
-| `Lesson.dc.html:46` — The tracing paper | The stage's chip, on a task of On your own its number and dots, the statement — its words of a sign laid out one by one, each a place to underline —, and the instruction with the pen |
+| `Lesson.dc.html:46` — The tracing paper | The stage's chip, on a task of On your own its number and dots, the statement — its words of a sign laid out one by one, each a place to mark, under the marker once a stroke marks it —, and the instruction with the pen |
 | `Lesson.dc.html:64` — The widget «Cards» | One panel, its parts split by hairlines: the cards with their pictures, their titles, the table of signs with its heads and cells, the cards of tasks of Recognize, the signals of the class; a card tapped framed blue, a card given its verdict green or orange |
 | `Lesson.dc.html:116` — The technique's card | After Box, on the sheet: "New technique", its title, what it does, a drawing of it, when it helps and an example |
 | `Lesson.dc.html:144` — The lesson's end | "Lesson complete", the six stages ticked, the new technique, Techniques and For the grown-up |
@@ -452,6 +453,7 @@ The mockup is drawn in absolute CSS px for its two sizes, and the sign-in for a 
 | "Correct", done | `#248A3D` |
 | "Not yet", a mistake | `#C93400` |
 | A hint | a fill `rgba(255,204,0,0.20)`, its caption `#9A5B00` |
+| A word of the statement a stroke marks | `#FFEB99` under the word, the yellow of `canvas`'s marker at 0.4 over white, as soon as the stroke lands |
 | The tutor's words on the sheet | `#23308C` |
 | The tutor's wavy mark of "Show where" | `#E8590C`, 2.4 px, under the place of the mistake |
 | A frame the learner drew on the page | the accent's fill and ring of a found task, and a dashed white line inside |
@@ -489,6 +491,7 @@ The pairs of the mockup's colours by WCAG 2.2: 1.4.3 for text, 4.5:1, or 3:1 for
 | Pair | Where | Ratio | Holds | Instead |
 |---|---|---|---|---|
 | `#1D1D1F` on `#FFFFFF`, on `#F2F2F7` | text | 16.8, 15.1 | 1.4.3 | — |
+| `#1D1D1F` on `#FFEB99`; `#FFEB99` on `#FFFFFF` | a word of the statement under the marker | 14.10; 1.19 | 1.4.3; the mark is told by the learner's own stroke on the word, and the marker adds to it | — |
 | `#6E6E73` on `#FFFFFF`, on `#F2F2F7`, on glass | secondary text | 5.07, 4.54, 4.95 | 1.4.3 | — |
 | `#6E6E73` on a grey fill of 0.12, on `#E5E5EA` | secondary text on a chip or a locked node | 4.41, 4.04 | no | `#636366` |
 | `#3A3A3C` on `#FFFFFF` | a segmented control | 11.4 | 1.4.3 | — |

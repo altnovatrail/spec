@@ -1,5 +1,5 @@
-# A flat stroke through the upper half of a word is no underline, its middle above the word's
-# middle: it crosses the word out.
+# A flat stroke through the upper half of a word marks it, as a stroke under it does: a word is
+# marked, not crossed out.
 places:
   - {id: "horns", as: word, box: {x: 178, "y": 24, width: 52, height: 22}}
   - {id: "no-hat", as: word, box: {x: 268, "y": 24, width: 58, height: 22}}
@@ -9,4 +9,4 @@ strokes:
      [201.3, 32.1], [204.9, 32.6], [207.6, 32.5], [212, 33], [215.6, 33.1], [219.3, 33.5],
      [223.8, 33.7], [227.2, 33.6], [232.1, 33.2]]
 marks:
-  - {place: "horns", mark: cross_out}
+  - {place: "horns", mark: mark}

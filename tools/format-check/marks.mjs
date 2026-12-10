@@ -21,22 +21,27 @@ export const THRESHOLDS = Object.freeze({
   // of, when its box is at most loopArea times their areas together.
   loopCover: 0.55,
   loopArea: 5,
-  // An underline: less high than flat of its width, under at least under of a word's width, its
-  // middle from half the word's height down to below under the word.
-  flat: 0.5,
-  under: 0.5,
-  below: 22,
+  // A mark on a word: a stroke whose span is above loopSpan, whose box shares across with the word's
+  // frame at least wordCover of the narrower of the two, and whose middle, half-way down its box,
+  // lies from above times the word's height over the word to beneath times it under the word.
+  wordCover: 0.35,
+  above: 0.7,
+  beneath: 0.9,
   // Two strokes in a cell are ✓ when an end of one lies nearer than joined of the larger span of the
   // two to an end of the other.
   joined: 0.25,
 });
 
+// A stroke on more words than this marks none of them: it sweeps the statement rather than marks a
+// word. A count, not a measure, so no vector reads it 1 percent higher or lower.
+export const MOST_WORDS = 3;
+
 const isWord = (place) => place.as === "word";
 const isCell = (place) => place.as === "cell";
 const isGap = (place) => place.as === "gap";
-// A loop circles a part or a word, and a stroke crosses one out; a cell and a gap take only their
-// own marks.
-const isPartOrWord = (place) => !isCell(place) && !isGap(place);
+// A loop circles a part, and a stroke crosses one out; a word, a cell and a gap take only their own
+// marks.
+const isPart = (place) => !isWord(place) && !isCell(place) && !isGap(place);
 
 // The box of points [x, y]: its left, top, right and bottom.
 function boxOf(points) {
@@ -201,14 +206,14 @@ function placeUnder(stroke, places, passes, { on }) {
 const acrossBoth = (a, b) => Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left));
 const downBoth = (a, b) => Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
 
-// The places a loop circles: each part and word whose middle lies within the polygon of its points
+// The places a loop circles: each part whose middle lies within the polygon of its points
 // and whose frame its box covers at least loopCover of, but one that lies within another it holds,
 // so that a loop round a group of cards circles the group; when its box is at most loopArea times
 // their areas together. None when it holds none, or its box is larger.
 function circled(stroke, places, { loopCover, loopArea }) {
   const all = places.filter(
     (place) =>
-      isPartOrWord(place) &&
+      isPart(place) &&
       within(place.middle, stroke.points) &&
       acrossBoth(stroke.box, place.frame) * downBoth(stroke.box, place.frame) >= loopCover * place.frame.width * place.frame.height,
   );
@@ -217,18 +222,30 @@ function circled(stroke, places, { loopCover, loopArea }) {
   return held.length && stroke.box.width * stroke.box.height <= loopArea * areas ? held : [];
 }
 
-// The words a flat open stroke underlines: each it runs under for at least under of its width, its
-// middle from the word's middle down to below under the word's bottom.
-function underlined(stroke, places, { flat, under, below }) {
-  if (stroke.loop || !(stroke.box.height < flat * stroke.box.width)) return [];
+// The words a stroke of any shape, open or a loop, lies on: under a word, over it, round it or
+// across it — each whose frame its box shares across at least wordCover of the narrower of the two,
+// its middle from above the word's height over the word to beneath it under the word. None for a
+// speck, a stroke whose span is not above loopSpan. Of a statement on two lines, only the line
+// nearest the stroke: the word whose middle is nearest the middle of its box, and the words whose
+// height takes in that word's middle — a line under a word touches the word beneath it.
+function onWords(stroke, places, { loopSpan, wordCover, above, beneath }) {
+  if (!(stroke.span > loopSpan)) return [];
   const middle = (stroke.box.top + stroke.box.bottom) / 2;
-  return places.filter(
-    (place) =>
-      isWord(place) &&
-      acrossBoth(stroke.box, place.frame) >= under * place.frame.width &&
-      middle >= place.frame.top + place.frame.height / 2 &&
-      middle <= place.frame.bottom + below,
-  );
+  const on = places.filter((place) => {
+    if (!isWord(place)) return false;
+    const across = acrossBoth(stroke.box, place.frame);
+    return (
+      across > 0 &&
+      across >= wordCover * Math.min(stroke.box.width, place.frame.width) &&
+      middle >= place.frame.top - above * place.frame.height &&
+      middle <= place.frame.bottom + beneath * place.frame.height
+    );
+  });
+  if (on.length < 2) return on;
+  const half = (place) => (place.frame.top + place.frame.bottom) / 2;
+  const nearest = on.reduce((best, place) => (Math.abs(half(place) - middle) < Math.abs(half(best) - middle) ? place : best));
+  const line = half(nearest);
+  return on.filter((place) => place.frame.top <= line && line <= place.frame.bottom);
 }
 
 // The mark of the strokes in a cell: one stroke is ✓; two that join end to end, as a ✓ drawn in
@@ -276,6 +293,14 @@ export function readMarks(places, strokes, thresholds = THRESHOLDS) {
       inCells.set(cell.id, [...(inCells.get(cell.id) ?? []), stroke]);
       continue;
     }
+    // On a word, any stroke marks it, before a loop's rule and crossing out: a loop round a word, a
+    // wave over it or a stroke across it marks it as an underline does. A stroke on more than
+    // MOST_WORDS words marks none, and a stroke on a word reads nothing more.
+    const words = onWords(stroke, read, thresholds);
+    if (words.length) {
+      if (words.length <= MOST_WORDS) for (const word of words) mark({ place: word.id, mark: "mark" });
+      continue;
+    }
     if (stroke.loop) {
       const ring = circled(stroke, read, thresholds);
       if (ring.length) {
@@ -284,18 +309,13 @@ export function readMarks(places, strokes, thresholds = THRESHOLDS) {
       }
       continue;
     }
-    // In a gap, the rule of the bar comes before underlining and crossing out.
+    // In a gap, the rule of the bar comes before crossing out.
     const gap = placeUnder(stroke, read, isGap, thresholds);
     if (gap) {
       mark({ place: gap.id, mark: "bar" });
       continue;
     }
-    const words = underlined(stroke, read, thresholds);
-    if (words.length) {
-      for (const word of words) mark({ place: word.id, mark: "underline" });
-      continue;
-    }
-    const crossed = placeUnder(stroke, read, isPartOrWord, thresholds);
+    const crossed = placeUnder(stroke, read, isPart, thresholds);
     if (crossed) mark({ place: crossed.id, mark: "cross_out" });
   }
   for (const [id, strokesIn] of inCells) mark({ place: id, mark: cellMark(strokesIn, thresholds) });

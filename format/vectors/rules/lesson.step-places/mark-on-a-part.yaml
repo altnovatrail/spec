@@ -1,0 +1,22 @@
+# A part of the widget is expected to take mark, which the reading gives only a word.
+id: signs
+title: Signs
+skills: [attributes]
+segments:
+  - interactive:
+      kind: cards
+      scene_schema: 1
+      scenes:
+        horns:
+          scene:
+            groups:
+              - id: cards
+                cards: [{id: A}, {id: B}]
+      walkthrough:
+        steps:
+          - stage: key
+            lines: [Mark A.]
+            view: {scene: horns, moves: []}
+            marks:
+              places: [{place: A, mark: mark}]
+              otherwise: Look again.

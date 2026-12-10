@@ -77,6 +77,13 @@ const HAND = {
     return [Array.from({ length: 35 }, (_, i) => { const a = -1.9 + ((2 * Math.PI + 0.35) * i) / 34; return [cx + Math.cos(a) * (rx + wob(i, 3)), cy + Math.sin(a) * (ry + wob(i, 5))]; })];
   },
   underline: (b) => [stroke(b.x - 3, b.y + b.height + 3, b.x + b.width + 3, b.y + b.height + 6, 2)],
+  // A wave along the top of a word, as a child marks it on the author's sheet.
+  wave: (b) => [Array.from({ length: 17 }, (_, i) => [b.x - 2 + ((b.width + 4) * i) / 16, b.y + 0.1 * b.height + Math.sin((i * Math.PI) / 2.6) * 0.12 * b.height + wob(i, 6) * 0.4])],
+  // A ring round a word that takes in the sign after it too, the "?" of the question.
+  ring: (b) => {
+    const cx = b.x + b.width / 2 + 7, cy = b.y + b.height / 2, rx = 0.56 * b.width + 14, ry = 0.62 * b.height + 3;
+    return [Array.from({ length: 35 }, (_, i) => { const a = 2.6 + ((2 * Math.PI + 0.3) * i) / 34; return [cx + Math.cos(a) * (rx + wob(i, 7)), cy + Math.sin(a) * (ry + wob(i, 8))]; })];
+  },
   tick: (b) => {
     const a = [b.x + 0.3 * b.width, b.y + 0.5 * b.height], m = [b.x + 0.44 * b.width, b.y + 0.74 * b.height], c = [b.x + 0.7 * b.width, b.y + 0.24 * b.height];
     return [[...Array.from({ length: 6 }, (_, i) => [a[0] + ((m[0] - a[0]) * i) / 5, a[1] + ((m[1] - a[1]) * i) / 5]), ...Array.from({ length: 8 }, (_, j) => [m[0] + ((c[0] - m[0]) * (j + 1)) / 8, m[1] + ((c[1] - m[1]) * (j + 1)) / 8])]];
@@ -450,7 +457,8 @@ export const STATES = [
   { name: "signs-riddle-picked", title: "Riddle, a card tapped: my pick, kept with no score, and Next", from: "signs-riddle", shows: "You chose E.", run: (t) => sg(t).W.cards.find((c) => c.id === "E").pick() },
   { name: "signs-stages", title: "The lesson's stages from the line under its title: what each asks and its minutes, a stage passed and the current one opened afresh, one after it shut", from: "signs-riddle-picked", shows: "The stages of the lesson", run: (t) => (next(t), sg(t).v.toggleStages()) },
   { name: "signs-empty", title: "Key, step 1, Check on an empty sheet: what to mark, and nothing checked", from: "signs-riddle-picked", shows: "First mark the sheet", run: (t) => (next(t), check(t)) },
-  { name: "signs-key-1-right", title: "Key, step 1 of 4, Notice: both signs underlined in the question, Correct, and Next step", from: "signs-riddle-picked", shows: "Two signs to check on every card.", run: (t) => (next(t), draw(t, [["underline", "horns"], ["underline", "no-hat"]]), check(t)) },
+  { name: "signs-key-1-lit", title: "Key, step 1 of 4, Notice: a wave over horns — the word under the marker as soon as the stroke lands, no verdict yet", from: "signs-riddle-picked", shows: "Underline or circle the two signs in the question.", run: (t) => (next(t), draw(t, [["wave", "horns"]])) },
+  { name: "signs-key-1-right", title: "Key, step 1 of 4, Notice: a wave over horns and a ring round no hat with its question mark, both under the marker, Correct, and Next step", from: "signs-key-1-lit", shows: "Two signs to check on every card.", run: (t) => (draw(t, [["ring", "no-hat"]]), check(t)) },
   { name: "signs-key-2-not-yet", title: "Key, step 2, Try: a card with horns crossed out — Not yet, its words, a ring round each place to look at again", from: "signs-key-1-right", shows: "A has horns. Cross out only the ones without horns.", run: (t) => (next(t), draw(t, out("A", "C")), check(t)) },
   { name: "signs-key-2-hint", title: "Key, step 2, Hint before a verdict: the leading question, and the tutor shows card A on the widget by show", from: "signs-key-1-right", shows: "Point at each card and ask: horns?", run: (t) => (next(t), sg(t).v.askHint()) },
   {

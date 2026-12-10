@@ -101,8 +101,9 @@ export interface PaperTask {
   readonly source?: "photo" | "module" | "lesson";
   /**
    * Of a step of a lesson: the words of its statement that are places, each its ID and its box in
-   * the picture's pixels, as app drew them — a word or a phrase that the learner may underline,
-   * read as the module format reads a word. Each ID once, by the format's pattern of a place's ID,
+   * the picture's pixels, as app drew them — a word or a phrase that the learner may mark with any
+   * stroke, read as the module format reads a word; canvas lays the marker under a word as soon as a
+   * stroke marks it, before the step is checked. Each ID once, by the format's pattern of a place's ID,
    * each box at x and y of 0 or more, of a width and a height above 0, within the picture as app
    * drew it. Absent is none. Words on another paper, an ID twice or not by the pattern, or a box
    * that is not such a one, are a TypeError.

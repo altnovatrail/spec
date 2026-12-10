@@ -1,6 +1,6 @@
 # The interactive lesson on the sheet
 
-A mockup of 2026-12-03 of a lesson the platform does not have yet. It is the first interactive lesson of the course "Olympiad Maths", grade 1, on the topic `attributes` — "Find it by its signs". The child does the lesson with a pen on the sheet, the same sheet a task is solved on. They underline the signs in a question, cross out the creatures that fail a sign, circle the one that is left, and fill a table of ✓ and ✗. When the child presses «Проверить», a program on the device reads the marks at once, with no AI, and Pip says «Верно» or «Пока нет», with a ring where to look again. The reasoning is drawn. A single choice among options — a guess, the class of a task, the final answer — is a tap. Every component the child works with on the sheet — the cards to choose or to mark, the table of signs, the cards of tasks — is one standard widget, «Карточки», in one panel, with handles over MCP, so that the AI can act on it as the child does.
+A mockup of 2026-12-03 of a lesson the platform does not have yet. It is the first interactive lesson of the course "Olympiad Maths", grade 1, on the topic `attributes` — "Find it by its signs". The child does the lesson with a pen on the sheet, the same sheet a task is solved on. They mark the signs in a question — underline or circle them, any mark —, cross out the creatures that fail a sign, circle the one that is left, and fill a table of ✓ and ✗. When the child presses «Проверить», a program on the device reads the marks at once, with no AI, and Pip says «Верно» or «Пока нет», with a ring where to look again. The reasoning is drawn. A single choice among options — a guess, the class of a task, the final answer — is a tap. Every component the child works with on the sheet — the cards to choose or to mark, the table of signs, the cards of tasks — is one standard widget, «Карточки», in one panel, with handles over MCP, so that the AI can act on it as the child does.
 
 The author asked for it after reading the research «Урок олимпиадных задач», [course/lesson-research.html](../course/lesson-research.html). The research, the author's eight answers that follow it, and the rule "the reasoning is drawn, a single choice is tapped" are what this lesson is built on. The rule came from the author's two reviews of the mockup, on the same day.
 
@@ -42,7 +42,7 @@ About 15 minutes, in six stages. An adult sits beside the child, but the child c
 
 | Step | Role | The child | Right | A wrong mark and Pip's answer |
 |---|---|---|---|---|
-| 1 | Заметь | underlines the two signs in the question | both `horns` and `no hat` underlined | one of them: "You underlined horns. What does the question say about the hat?" |
+| 1 | Заметь | marks the two signs in the question, any way — underline, circle, a wave over the word; a word lights up under the marker as soon as the stroke lands | both `horns` and `no hat` marked | one of them: "Horns, yes. And what does the question say about the hat? Mark that too." |
 | 2 | Попробуй | crosses out every creature without horns | C and D crossed, no other | a horned one crossed, ringed: "A has horns. Cross out only the ones without horns." |
 | 3 | Вывод | crosses out every creature with a hat and circles the one left | A, C, D, E crossed, B circled | A or E circled — the trap, its role chip turning to «Ловушка»: "A has horns — and a hat as well. One sign is not enough." |
 | 4 | В тетради | puts ✓ or ✗ in every cell of the widget's table, rows A–E, columns `horns` and `no hat` | the table of the signs | a wrong cell ringed: "Row A: is A without a hat?"; an empty one: "Some cells are still empty." |
@@ -76,11 +76,11 @@ The technique the lesson gives is `mark-off`, "Tick them off", of the module's t
   - It is the primary button of Pip's panel on a stage drawn with the pen. On an empty sheet it says «Сначала отметь на листе: обведи, зачеркни или подчеркни.» and checks nothing.
   - Otherwise the device reads the marks and the verdict comes at once: no wait, no sweep and no call to a server.
   - «Верно» is green; then the primary button becomes «Дальше», «Следующий шаг» in Ключ. «Пока нет» is orange, with Pip's words, and an orange ring round each place to look at again. The mark on the sheet is never corrected.
-- **How the sheet is read.** By a program on the device, as the author decided; its rules below are the mockup's, in `readSheet` of `Main.dc.html`, and the platform's are held by test vectors. Each mark is read against the places — the widget's parts and the statement's words —, each a box in the sheet's units:
+- **How the sheet is read.** By a program on the device, as the author decided; its rules below are the mockup's, in the reader of `Lesson.dc.html`, the platform's in the format and its test vectors. Each mark is read against the places — the widget's parts and the statement's words —, each a box in the sheet's units:
+  - any stroke on a word — under it, over it, round it or across it: its box shares at least 0.35 of the narrower width with the word, its middle from 0.7 of the word's height over it to 0.9 under it — marks the word, and the word lights up at once; a stroke on more than three words marks none;
   - a stroke closes into a loop when its ends are nearer than 0.45 of its larger side;
   - a loop circles a place when it holds the place's middle, covers at least 0.55 of it, and is at most five times its area;
   - an open stroke with at least half its points inside a place, 6 px of slack, crosses that place out;
-  - an open stroke flatter than half its width, under at least half of a word, its middle between half the word's height and 22 px below it, underlines the word;
   - in a cell of the table, one stroke is ✓ and two or more are ✗;
   - the last loop is the answer where one place is asked for.
 - **Taps.** Загадка, Узнай and the answer of Сам take a tap and give their verdict at once, with no «Проверить» and no reading.
@@ -173,7 +173,7 @@ Each is decided at the epic's planning, in plan mode, with the author.
    - (b) E5 first, whole, then E40.
 
    *Recommendation: (a).* The lesson needs a narrow part, and a protocol made for one real kind is tested by it. E5's row is rewritten at E40's planning.
-3. **The check of marks.** A new check kind, `marks`, whose key is the mark expected on each part of the widget and each word of the statement — circled, crossed, underlined, ✓, ✗ or none —, with a text for each wrong mark, as a check's trap values have. Inside a walkthrough it is evidence of nothing.
+3. **The check of marks.** A new check kind, `marks`, whose key is the mark expected on each part of the widget and each word of the statement — circled, crossed, a word marked, ✓, ✗ or none —, with a text for each wrong mark, as a check's trap values have. Inside a walkthrough it is evidence of nothing.
 
    *Recommendation: so, in the same minor version as the segments.* A mark checked on a task with evidence waits for a module that asks.
 4. **Сам's tasks.** Their pen marks are not checked; their answer is.

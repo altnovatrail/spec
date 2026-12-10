@@ -1,5 +1,5 @@
-# A flat stroke under a word underlines it. One too far below the word underlines nothing and lies
-# on no place, and so does a zigzag under a word too tall for a line; a loop round a word circles it.
+# A stroke under a word marks it, and so does a loop round a word: a word takes one mark, whatever
+# the stroke's shape. One too far below the word marks nothing and lies on no place.
 places:
   - {id: "horns", as: word, box: {x: 178, "y": 24, width: 52, height: 22}}
   - {id: "no-hat", as: word, box: {x: 268, "y": 24, width: 58, height: 22}}
@@ -12,14 +12,6 @@ strokes:
   - [[266.3, 77], [269.5, 77.4], [274.2, 78.1], [277.6, 77.5], [281.2, 78], [284.8, 77.1],
      [287.7, 76.3], [291.3, 75.8], [294.6, 75], [298.5, 74.9], [303.7, 74.2], [308, 74.7],
      [313.6, 75.5], [318, 75.5], [321.7, 76.8], [325.9, 76.9], [329.4, 77.1]]
-  # a zigzag under no hat, half as tall as it is wide
-  - [[265.6, 50.6], [267.5, 53.3], [269.8, 55], [271.7, 57.6], [273.3, 60.5], [275.3, 62.7],
-     [278.1, 64.9], [279.3, 67.2], [281.7, 68.5], [282.7, 70.6], [284.2, 73.5], [285.6, 74.8],
-     [287.4, 77], [288.4, 74.9], [290.1, 71.7], [291.7, 69], [293.7, 66.5], [294.5, 64.7],
-     [296.3, 62], [298.6, 59], [300.2, 57.2], [301.7, 54.7], [303.2, 52.2], [304.9, 50.1],
-     [306.4, 47.5], [308.5, 49.5], [310.1, 52.5], [311.2, 54.6], [312.9, 57], [314.2, 59.1],
-     [315.5, 62.1], [315.9, 63.8], [317.2, 66.7], [319.4, 69.5], [320.7, 71.6], [321.8, 74.2],
-     [323.1, 76.8]]
   # a loop round no hat
   - [[283.7, 16.3], [288.5, 15.5], [294.1, 15.6], [298.9, 15.6], [304, 16.1], [309.7, 16.8],
      [314.3, 17.4], [318.2, 19.1], [323, 20.8], [326.4, 23.2], [329.1, 25.5], [331.5, 27.9],
@@ -30,6 +22,5 @@ strokes:
      [262.4, 35.8], [263.8, 33.2], [264.8, 30], [266.9, 27.6], [270.1, 25.5], [273.4, 23],
      [277.7, 20.6], [281.4, 19.5], [285.6, 18.3]]
 marks:
-  - {place: "horns", mark: underline}
-  - {place: "no-hat", mark: loop}
-last_loop: {place: "no-hat"}
+  - {place: "horns", mark: mark}
+  - {place: "no-hat", mark: mark}

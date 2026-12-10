@@ -1,0 +1,27 @@
+# A word of the statement is expected to take a loop, which the reading never gives a word: any
+# stroke on a word is its mark.
+id: signs
+title: Signs
+skills: [attributes]
+segments:
+  - interactive:
+      kind: cards
+      scene_schema: 1
+      scenes:
+        horns:
+          scene:
+            groups:
+              - id: cards
+                cards: [{id: A}, {id: B}]
+      walkthrough:
+        steps:
+          - stage: key
+            statement:
+              - text: "Which has "
+              - {word: horns, text: horns}
+              - text: "?"
+            lines: [Circle the sign.]
+            view: {scene: horns, moves: []}
+            marks:
+              places: [{place: horns, mark: loop}]
+              otherwise: Look again.
