@@ -44,11 +44,11 @@ cases:
         attempts:
           - attempt_id: "attempt-1"
             package_digest: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
-            module_id: "olympiad-math"
+            module_id: "example/number-puzzles"
             module_version: "0.2.0"
             module_format_version: "0.4"
             module_kit_version: "0.3.0"
-            task: "olympiad-math/sum-of-two"
+            task: "example/number-puzzles/sum-of-two"
             begun_at: "2026-11-10T09:30:00Z"
             last_action_at: "2026-11-10T09:30:00Z"
             wrong_answers: 0
@@ -85,7 +85,7 @@ cases:
           - seq: 1
             attempt_id: "attempt-1"
             package_digest: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
-            module_id: "olympiad-math"
+            module_id: "example/number-puzzles"
             recorded_at: "2026-11-10T09:30:00Z"
             evidence:
               kind: 1
@@ -99,7 +99,7 @@ cases:
           state:
             kind: 1
             modules:
-              - module_id: "olympiad-math"
+              - module_id: "example/number-puzzles"
                 level: 0.4
                 skills:
                   - skill_id: "addition"
@@ -109,7 +109,7 @@ cases:
           format_window: "0.4"
           last_seq: 1
           modules:
-            - module_id: "olympiad-math"
+            - module_id: "example/number-puzzles"
               module_version: "0.2.0"
         works: []
         work_storage: true
@@ -232,11 +232,11 @@ cases:
         attempts:
           - attempt_id: "attempt-1"
             package_digest: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
-            module_id: "olympiad-math"
+            module_id: "example/number-puzzles"
             module_version: "0.2.0"
             module_format_version: "0.4"
             module_kit_version: "0.3.0"
-            task: "olympiad-math/sum-of-two"
+            task: "example/number-puzzles/sum-of-two"
             begun_at: "2026-11-10T09:30:00Z"
             last_action_at: "2026-11-10T09:30:00Z"
             wrong_answers: 0
@@ -273,7 +273,7 @@ cases:
           - seq: 1
             attempt_id: "attempt-1"
             package_digest: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
-            module_id: "olympiad-math"
+            module_id: "example/number-puzzles"
             recorded_at: "2026-11-10T09:30:00Z"
             evidence:
               kind: 1
@@ -287,7 +287,7 @@ cases:
           state:
             kind: 1
             modules:
-              - module_id: "olympiad-math"
+              - module_id: "example/number-puzzles"
                 level: 0.4
                 skills:
                   - skill_id: "addition"
@@ -297,7 +297,7 @@ cases:
           format_window: "0.4"
           last_seq: 1
           modules:
-            - module_id: "olympiad-math"
+            - module_id: "example/number-puzzles"
               module_version: "0.2.0"
         works: []
         work_storage: true
@@ -421,11 +421,11 @@ cases:
         attempts:
           - attempt_id: "attempt-1"
             package_digest: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
-            module_id: "olympiad-math"
+            module_id: "example/number-puzzles"
             module_version: "0.2.0"
             module_format_version: "0.4"
             module_kit_version: "0.3.0"
-            task: "olympiad-math/sum-of-two"
+            task: "example/number-puzzles/sum-of-two"
             begun_at: "2026-11-10T09:30:00Z"
             last_action_at: "2026-11-10T09:30:00Z"
             wrong_answers: 0
@@ -462,7 +462,7 @@ cases:
           - seq: 1
             attempt_id: "attempt-1"
             package_digest: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
-            module_id: "olympiad-math"
+            module_id: "example/number-puzzles"
             recorded_at: "2026-11-10T09:30:00Z"
             evidence:
               kind: 1
@@ -476,7 +476,7 @@ cases:
           state:
             kind: 1
             modules:
-              - module_id: "olympiad-math"
+              - module_id: "example/number-puzzles"
                 level: 0.4
                 skills:
                   - skill_id: "addition"
@@ -486,7 +486,7 @@ cases:
           format_window: "0.4"
           last_seq: 1
           modules:
-            - module_id: "olympiad-math"
+            - module_id: "example/number-puzzles"
               module_version: "0.2.0"
         works: []
         work_storage: true
@@ -630,11 +630,11 @@ cases:
         attempts:
           - attempt_id: "attempt-1"
             package_digest: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
-            module_id: "olympiad-math"
+            module_id: "example/number-puzzles"
             module_version: "0.2.0"
             module_format_version: "0.4"
             module_kit_version: "0.3.0"
-            task: "olympiad-math/sum-of-two"
+            task: "example/number-puzzles/sum-of-two"
             begun_at: "2026-11-10T09:30:00Z"
             last_action_at: "2026-11-10T09:30:00Z"
             wrong_answers: 0
@@ -671,7 +671,7 @@ cases:
           - seq: 1
             attempt_id: "attempt-1"
             package_digest: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
-            module_id: "olympiad-math"
+            module_id: "example/number-puzzles"
             recorded_at: "2026-11-10T09:30:00Z"
             evidence:
               kind: 1
@@ -685,7 +685,7 @@ cases:
           state:
             kind: 1
             modules:
-              - module_id: "olympiad-math"
+              - module_id: "example/number-puzzles"
                 level: 0.4
                 skills:
                   - skill_id: "addition"
@@ -695,7 +695,7 @@ cases:
           format_window: "0.4"
           last_seq: 1
           modules:
-            - module_id: "olympiad-math"
+            - module_id: "example/number-puzzles"
               module_version: "0.2.0"
         works: []
         work_storage: true

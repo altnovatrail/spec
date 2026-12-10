@@ -134,8 +134,8 @@ test("who ran the report, what it measured, its models, its verdicts and its eva
     delete r.capability_set;
     r.module = set;
   });
-  expectOnly(module({ module: "novatrail/olympiad-math", commit: "0".repeat(40) }));
-  expectOnly(module({ module: "olympiad-math", commit: "ABC" }), /^"olympiad-math" is not the ID of a module/, /^the commit "ABC" is not 40 lowercase hexadecimal digits$/);
+  expectOnly(module({ module: "example/number-puzzles", commit: "0".repeat(40) }));
+  expectOnly(module({ module: "number-puzzles", commit: "ABC" }), /^"number-puzzles" is not the ID of a module/, /^the commit "ABC" is not 40 lowercase hexadecimal digits$/);
   expectOnly(changed(reading(), (r) => (r.capability_set.name = "")), /^the eval set of the capability is not named$/);
   expectOnly(changed(reading(), (r) => delete r.capability_set), /^the report names no eval set/);
   expectOnly(changed(reading(), (r) => (r.repeats = 0)), /^repeats is 0: each sample is read once at least$/, /readings, and the run 0 repeats/);
@@ -201,7 +201,7 @@ test("a report of the examples is of the samples beside it", () => {
   assert.deepEqual(ofSamples(changed(reading(), (r) => r.samples.splice(1, 1))), ['the report names the samples ["synthetic-1103","synthetic-1105","synthetic-1106","synthetic-1108"], and the examples its capability measures are ["synthetic-1103","synthetic-1104","synthetic-1105","synthetic-1106","synthetic-1108"]']);
   const moduleSet = () => changed(reading(), (r) => {
     delete r.capability_set;
-    r.module = { module: "novatrail/olympiad-math", commit: "0".repeat(40) };
+    r.module = { module: "example/number-puzzles", commit: "0".repeat(40) };
     r.samples.splice(1, 1);
   });
   assert.deepEqual(ofSamples(moduleSet()), []);

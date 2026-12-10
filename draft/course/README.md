@@ -20,7 +20,7 @@ The canvases are files of a design canvas of claude.ai, as published on 2026-11-
 ## The goal
 
 - A course "Олимпиадные задачи": new modules from scratch, one per grade — "Олимпиадные задачи 1 класс", "… 2 класс" and on, starting with grade 1.
-- The module `novatrail/olympiad-math` ("Olympiad mathematics, grades 1–6") is **not touched**: the course does not grow out of it.
+- The course does not grow out of MathTrail's ported olympiad maths, which has left the platform.
 - The course is run by AI and evolves: tasks written by AI from the idea of each class of tasks, and a pipeline that improves the course from how learners solve it. `discussion.html` is the proposal; nothing of it is decided yet but what the next section says.
 
 ## What the author decided

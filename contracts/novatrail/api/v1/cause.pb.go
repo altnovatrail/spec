@@ -1365,7 +1365,7 @@ type GoalItem_Skill struct {
 	// No longer used: a goal is one area, and no skill. `SetGoal` refuses a skill
 	// `invalid_argument`, and `api` gives none in a goal; a past choice toward a goal of a skill,
 	// `EngineChoice.goal_item`, keeps it in `api` and in the export alone. The full ID of a skill,
-	// "novatrail/olympiad-math/skill/counting-gaps".
+	// "example/number-puzzles/skill/counting-gaps".
 	Skill string `protobuf:"bytes,2,opt,name=skill,proto3,oneof"`
 }
 

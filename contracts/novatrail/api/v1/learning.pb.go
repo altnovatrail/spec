@@ -271,7 +271,7 @@ type ChooseNextRequest struct {
 	ProfileId string `protobuf:"bytes,1,opt,name=profile_id,json=profileId,proto3" json:"profile_id,omitempty"`
 	// The idempotency key of this action of the learner.
 	IdempotencyKey string `protobuf:"bytes,2,opt,name=idempotency_key,json=idempotencyKey,proto3" json:"idempotency_key,omitempty"`
-	// The full ID of a skill, "novatrail/olympiad-math/skill/counting-gaps", for a choice among all
+	// The full ID of a skill, "example/number-puzzles/skill/counting-gaps", for a choice among all
 	// the modules on it: empty when the engine leads. `app` sends none: the skill the learner chose
 	// is the task skill of its module, `ModuleService.SetTaskSkill`, which a choice with the module
 	// reads.
@@ -1049,7 +1049,7 @@ type OpenLessonRequest struct {
 	// that a refusal `CAUSE_RUN_ENDED` gives goes by that route, though the request calls no AI.
 	// Empty on platform AI.
 	OwnKeyProvider string `protobuf:"bytes,3,opt,name=own_key_provider,json=ownKeyProvider,proto3" json:"own_key_provider,omitempty"`
-	// The full ID of the lesson the learner chose, "novatrail/olympiad-math/lesson/counting-gaps-1":
+	// The full ID of the lesson the learner chose, "example/number-puzzles/lesson/counting-gaps-1":
 	// empty beside `choice_id`.
 	Lesson        string `protobuf:"bytes,4,opt,name=lesson,proto3" json:"lesson,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -1765,7 +1765,7 @@ type LessonRunRef struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The lesson run, which `GetLessonRun` gives.
 	LessonRunId string `protobuf:"bytes,1,opt,name=lesson_run_id,json=lessonRunId,proto3" json:"lesson_run_id,omitempty"`
-	// The full ID of the lesson, "novatrail/olympiad-math/lesson/counting-gaps-1".
+	// The full ID of the lesson, "example/number-puzzles/lesson/counting-gaps-1".
 	Lesson string `protobuf:"bytes,2,opt,name=lesson,proto3" json:"lesson,omitempty"`
 	// The digest of the package the run goes on.
 	PackageDigest string `protobuf:"bytes,3,opt,name=package_digest,json=packageDigest,proto3" json:"package_digest,omitempty"`

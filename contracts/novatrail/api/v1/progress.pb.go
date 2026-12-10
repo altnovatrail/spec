@@ -1338,7 +1338,7 @@ func (x *ModuleAbility) GetHardestTrap() *AbilityTrap {
 // The trap of an ability's hardest skill.
 type AbilityTrap struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The full ID of the trap, "novatrail/olympiad-math/trap/off-by-one".
+	// The full ID of the trap, "example/number-puzzles/trap/off-by-one".
 	Trap string `protobuf:"bytes,1,opt,name=trap,proto3" json:"trap,omitempty"`
 	// The trap's `description`, what the mistake is, from the trap catalog of the module's current
 	// version, in its explanation language.
@@ -2383,7 +2383,7 @@ type isLetterPiece_Name interface {
 
 type LetterPiece_Skill struct {
 	// The full ID of a skill of a module of the profile,
-	// "novatrail/olympiad-math/skill/counting-gaps".
+	// "example/number-puzzles/skill/counting-gaps".
 	Skill string `protobuf:"bytes,2,opt,name=skill,proto3,oneof"`
 }
 
@@ -2913,7 +2913,7 @@ func (x *SetModuleLevelResponse) GetLevelSetAt() *timestamppb.Timestamp {
 // wrong answers: correct with none is correct at the first submission.
 type AttemptRecord struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The full ID of the task, "novatrail/olympiad-math/task/counting-gaps-3".
+	// The full ID of the task, "example/number-puzzles/task/counting-gaps-3".
 	Task string `protobuf:"bytes,1,opt,name=task,proto3" json:"task,omitempty"`
 	// The version of the module the attempt went on, X.Y.Z.
 	ModuleVersion string `protobuf:"bytes,2,opt,name=module_version,json=moduleVersion,proto3" json:"module_version,omitempty"`
@@ -3138,7 +3138,7 @@ func (x *EssayRecord) GetCriterionMarks() []CriterionMark {
 // verdicts are wrong.
 type RepeatingTrap struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The full ID of the trap, "novatrail/olympiad-math/trap/off-by-one".
+	// The full ID of the trap, "example/number-puzzles/trap/off-by-one".
 	Trap string `protobuf:"bytes,1,opt,name=trap,proto3" json:"trap,omitempty"`
 	// The trap's `description`, from the trap catalog of the version of the last attempt that found
 	// it.

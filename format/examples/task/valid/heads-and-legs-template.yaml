@@ -1,4 +1,4 @@
-# The task heads-and-legs.yaml as a template of the module of olympiad mathematics: each attempt gets
+# The task heads-and-legs.yaml as a template of the module of number puzzles: each attempt gets
 # one of its 72 instances, the chickens and the rabbits from 1 to 9 and never as many of each, so that
 # the trap value of the chickens is never the key. The heads and the legs are derived numbers, which
 # the statement and the givens show; the givens hold no number that the statement does not, so the

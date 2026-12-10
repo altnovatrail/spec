@@ -39,7 +39,7 @@ type ModuleFormatVersion string
 // ModuleID is the type of common.schema.json#/$defs/module_id.
 //
 // The ID of a module, <publisher>/<name>, each a name in kebab-case that begins with a letter:
-// novatrail/olympiad-math. The publisher owns the namespace its modules' names are in. Neither name
+// example/number-puzzles. The publisher owns the namespace its modules' names are in. Neither name
 // is one that Windows reserves for a device, such as con or lpt1, since an ID may name a folder.
 type ModuleID string
 

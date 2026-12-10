@@ -122,7 +122,7 @@ func (x *ListCatalogResponse) GetModules() []*CatalogModule {
 // A module of the catalog.
 type CatalogModule struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The module's ID, as its manifest writes it: "novatrail/olympiad-math".
+	// The module's ID, as its manifest writes it: "example/number-puzzles".
 	ModuleId string `protobuf:"bytes,1,opt,name=module_id,json=moduleId,proto3" json:"module_id,omitempty"`
 	// The digest of the package of its current version.
 	PackageDigest string `protobuf:"bytes,2,opt,name=package_digest,json=packageDigest,proto3" json:"package_digest,omitempty"`
@@ -475,7 +475,7 @@ type SetTaskSkillRequest struct {
 	ProfileId string `protobuf:"bytes,1,opt,name=profile_id,json=profileId,proto3" json:"profile_id,omitempty"`
 	// The module's ID.
 	ModuleId string `protobuf:"bytes,2,opt,name=module_id,json=moduleId,proto3" json:"module_id,omitempty"`
-	// The full ID of the skill, "novatrail/olympiad-math/skill/counting-gaps": empty gives the
+	// The full ID of the skill, "example/number-puzzles/skill/counting-gaps": empty gives the
 	// choice back to the tutor.
 	Skill         string `protobuf:"bytes,3,opt,name=skill,proto3" json:"skill,omitempty"`
 	unknownFields protoimpl.UnknownFields

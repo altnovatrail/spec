@@ -32,7 +32,7 @@ export interface Manifest {
    */
   readonly module_format_version: formatv0.ModuleFormatVersion;
   /**
-   * The module's ID: novatrail/olympiad-math.
+   * The module's ID: example/number-puzzles.
    */
   readonly id: formatv0.ModuleID;
   /**

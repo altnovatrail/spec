@@ -1,5 +1,5 @@
 # The task of the glossary's illustration of olympiad maths, a child writing by hand, from the
-# module of olympiad mathematics: the learner writes the answer anywhere on a handwriting sheet, and
+# module of number puzzles: the learner writes the answer anywhere on a handwriting sheet, and
 # AI finds it. 180 cm hold six gaps of 30 cm, so there are seven rungs, and "7 rungs" is right too.
 # The check knows two wrong values: 6, the gaps counted for the rungs, with a text of its own, and
 # 8, a rung too many, after which the learner reads the trap's advice. AI may suggest from the work

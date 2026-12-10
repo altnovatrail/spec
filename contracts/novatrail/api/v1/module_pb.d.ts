@@ -63,7 +63,7 @@ export declare const ListCatalogResponseSchema: GenMessage<ListCatalogResponse>;
  */
 export declare type CatalogModule = Message<"novatrail.api.v1.CatalogModule"> & {
   /**
-   * The module's ID, as its manifest writes it: "novatrail/olympiad-math".
+   * The module's ID, as its manifest writes it: "example/number-puzzles".
    *
    * @generated from field: string module_id = 1;
    */
@@ -238,7 +238,7 @@ export declare type SetTaskSkillRequest = Message<"novatrail.api.v1.SetTaskSkill
   moduleId: string;
 
   /**
-   * The full ID of the skill, "novatrail/olympiad-math/skill/counting-gaps": empty gives the
+   * The full ID of the skill, "example/number-puzzles/skill/counting-gaps": empty gives the
    * choice back to the tutor.
    *
    * @generated from field: string skill = 3;

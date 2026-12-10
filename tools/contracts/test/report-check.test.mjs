@@ -87,7 +87,7 @@ test("report-check holds a report to the samples the call names, and only once t
   assert.equal(both.stdout, `eval/report-unnamed.json:${lineOf(unnamed, "capability_set") + 1}: the eval set of the capability is not named\nreport-check: 1 error\n`);
   // A report on a module's eval set is not held to name every sample given, only to name samples given.
   const { capability_set: _, ...rest } = example("report-assessment.json");
-  const ofModule = textOf({ ...rest, module: { module: "novatrail/olympiad-math", commit: "0".repeat(40) } });
+  const ofModule = textOf({ ...rest, module: { module: "example/number-puzzles", commit: "0".repeat(40) } });
   const module = recipe({ ...good, "eval/report-module.json": ofModule }, ["eval/report-module.json", "--samples", ...samples]);
   assert.equal(module.status, 0, module.stdout + module.stderr);
   const missing = recipe({ ...good, "eval/report-module.json": ofModule }, ["eval/report-module.json", "--samples", "eval/sheet-eval-set.json"]);
@@ -143,7 +143,7 @@ test("report-check holds a report to a large set of samples, one file at a time"
   const essay = example("sheet-essay.json");
   const files = Object.fromEntries(Array.from({ length: 60 }, (_, i) => [`eval/essay-${i}.json`, textOf({ ...essay, id: `synthetic-${5000 + i}` })]));
   const { capability_set: _, ...rest } = example("report-assessment.json");
-  files["eval/report.json"] = textOf({ ...rest, module: { module: "novatrail/olympiad-math", commit: "0".repeat(40) } });
+  files["eval/report.json"] = textOf({ ...rest, module: { module: "example/number-puzzles", commit: "0".repeat(40) } });
   files["eval/sheet-essay.json"] = textOf(essay);
   const samples = Object.keys(files).filter((file) => file !== "eval/report.json");
   const run = withRepository(files, (dir) => spawnSync(process.execPath, ["--max-old-space-size=64", main, "--reports", "eval/report.json", "--samples", ...samples], { cwd: dir, encoding: "utf8" }));

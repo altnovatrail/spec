@@ -51,7 +51,7 @@ test("a withdrawal marks a version with its reason, the release's own among them
   const first = indexOf({ version: "0.1", packages: [built("example/a", "0.1.0", A)], release: "v0.1.0", withdrawals: { "example/a": { "0.1.0": "wrong_key" } } });
   assert.deepEqual(first.breaches, []);
   assert.deepEqual(first.index.modules["example/a"]["0.1.0"].withdrawn, "wrong_key");
-  const again = indexOf({ version: "0.1", previous: first.index, packages: [], release: "v0.2.0", withdrawals: { "example/a": { "0.1.0": "wrong_key" } } });
+  const again = indexOf({ version: "0.1", previous: first.index, packages: [built("example/a", "0.1.0", A)], release: "v0.2.0", withdrawals: { "example/a": { "0.1.0": "wrong_key" } } });
   assert.deepEqual(again, { index: first.index, breaches: [] });
 });
 
@@ -64,11 +64,25 @@ test("each rule of the index refuses the build that breaks it, and names the ver
   const twice = indexOf({ version: "0.1", packages: [built("example/b", "0.1.0", B), built("example/b", "0.1.0", C), built("example/b", "0.1.0", B)], release: "v0.1.0" }).breaches;
   assert.deepEqual(rulesOf(twice), [ONE_PACKAGE]);
   assert.match(twice[0].message, /two packages of example\/b 0\.1\.0/);
-  const unknown = indexOf({ version: "0.1", previous: first, packages: [], release: "v0.2.0", withdrawals: { "example/a": { "0.2.0": "answer_leak" }, "example/b": { "0.1.0": "answer_leak" } } }).breaches;
+  const unknown = indexOf({ version: "0.1", previous: first, packages: [built("example/a", "0.1.0", A)], release: "v0.2.0", withdrawals: { "example/a": { "0.2.0": "answer_leak" }, "example/b": { "0.1.0": "answer_leak" } } }).breaches;
   assert.deepEqual(rulesOf(unknown), [KNOWN_WITHDRAWALS, KNOWN_WITHDRAWALS]);
-  const reason = indexOf({ version: "0.1", previous: first, packages: [], release: "v0.2.0", withdrawals: { "example/a": { "0.1.0": "answer_leak" } } }).breaches;
+  const reason = indexOf({ version: "0.1", previous: first, packages: [built("example/a", "0.1.0", A)], release: "v0.2.0", withdrawals: { "example/a": { "0.1.0": "answer_leak" } } }).breaches;
   assert.deepEqual(rulesOf(reason), [ENTRIES_KEPT]);
   assert.match(reason[0].message, /withdrawn for wrong_key, and the release withdraws it for answer_leak/);
+  // A version of a module that left, which the new index no longer names, is withdrawn by no release.
+  assert.deepEqual(rulesOf(indexOf({ version: "0.1", previous: first, packages: [built("example/b", "0.1.0", B)], release: "v0.2.0", withdrawals: { "example/a": { "0.1.0": "wrong_key" } } }).breaches), [KNOWN_WITHDRAWALS]);
+});
+
+test("a module of which the release builds no package leaves the index with every version, and a course with no file does too", () => {
+  const first = indexOf({ version: "0.1", packages: [built("example/a", "0.1.0", A), built("example/a", "0.2.0", B), built("example/b", "0.1.0", C)], courses: [course("0.1.0", [["example/b", 1]])], release: "v0.1.0" }).index;
+  const before = structuredClone(first);
+  const { index, breaches } = indexOf({ version: "0.1", previous: first, packages: [built("example/b", "0.1.0", C)], release: "v0.2.0" });
+  assert.deepEqual(breaches, []);
+  assert.deepEqual(index, { module_format_version: "0.1", modules: { "example/b": first.modules["example/b"] } });
+  assert.deepEqual(first, before);
+  // A course that names a module that left, and stays, breaks the rule of its modules.
+  const kept = indexOf({ version: "0.1", previous: first, packages: [built("example/a", "0.2.0", B)], courses: [course("0.1.0", [["example/b", 1]])], release: "v0.2.0" });
+  assert.deepEqual(kept.breaches.map((breach) => breach.rule), [COURSE_MODULES]);
 });
 
 test("an index names the format version in VERSION, its previous one no later, and lists teaches in the order of code units", () => {
@@ -120,7 +134,7 @@ test("a version new in the release stands above every version of its module in t
   // A version that the previous index names is no new one, and another module is no matter.
   assert.deepEqual(indexOf({ version: "0.1", previous, packages: [built("example/a", "0.9.0", A), built("example/b", "0.1.0", C)], release: "v0.2.0" }).breaches, []);
   // A withdrawn version is published too.
-  const withdrawn = indexOf({ version: "0.1", previous, packages: [], release: "v0.2.0", withdrawals: { "example/a": { "1.10.0": "wrong_key" } } }).index;
+  const withdrawn = indexOf({ version: "0.1", previous, packages: [built("example/a", "0.9.0", A)], release: "v0.2.0", withdrawals: { "example/a": { "1.10.0": "wrong_key" } } }).index;
   const fix = indexOf({ version: "0.1", previous: withdrawn, packages: [built("example/a", "1.9.1", C)], release: "v0.3.0" });
   assert.match(fix.breaches[0].message, /names 1\.10\.0 above it/);
 });
@@ -145,21 +159,21 @@ test("a course file gets an entry that holds it whole and names the release, and
   // No course, no member: an index of a release without courses is as before.
   assert.equal(Object.hasOwn(indexOf({ version: "0.1", packages: [built("example/a", "0.1.0", A)], release: "v0.1.0" }).index, "courses"), false);
   const before = structuredClone(first.index);
-  const next = indexOf({ version: "0.1", previous: first.index, packages: [], courses: [course("0.1.0"), course("0.2.0", [["example/a", 1]], { evolving: true })], release: "v0.2.0" });
+  const next = indexOf({ version: "0.1", previous: first.index, packages: [built("example/a", "0.1.0", A)], courses: [course("0.1.0"), course("0.2.0", [["example/a", 1]], { evolving: true })], release: "v0.2.0" });
   assert.deepEqual(next.breaches, []);
   assert.equal(next.index.courses["example/course"]["0.1.0"].release, "v0.1.0");
   assert.equal(next.index.courses["example/course"]["0.2.0"].release, "v0.2.0");
   assert.equal(next.index.courses["example/course"]["0.2.0"].course.evolving, true);
   assert.deepEqual(first.index, before);
-  // A release with no course file keeps the courses of the previous index.
-  assert.deepEqual(indexOf({ version: "0.1", previous: next.index, packages: [], release: "v0.3.0" }).index.courses, next.index.courses);
+  // A release with no course file holds no course, and the courses of the previous index leave with it.
+  assert.equal(Object.hasOwn(indexOf({ version: "0.1", previous: next.index, packages: [built("example/a", "0.1.0", A)], release: "v0.3.0" }).index, "courses"), false);
 });
 
 test("each rule of the courses of the index refuses the build that breaks it", () => {
   const rulesOf = (result) => result.breaches.map((breach) => breach.rule);
   const packages = [built("example/a", "0.1.0", A), built("example/b", "0.1.0", B)];
   const first = indexOf({ version: "0.1", packages, courses: [course("0.2.0")], release: "v0.1.0" }).index;
-  const changed = indexOf({ version: "0.1", previous: first, packages: [], courses: [course("0.2.0", [["example/b", 1]])], release: "v0.2.0" });
+  const changed = indexOf({ version: "0.1", previous: first, packages, courses: [course("0.2.0", [["example/b", 1]])], release: "v0.2.0" });
   assert.deepEqual(rulesOf(changed), [ONE_COURSE]);
   assert.match(changed.breaches[0].message, /the previous index names example\/course 0\.2\.0, and the release's course file of it differs/);
   const twice = indexOf({ version: "0.1", packages, courses: [course("0.1.0"), course("0.1.0", [["example/b", 1]]), course("0.1.0")], release: "v0.1.0" });
@@ -168,19 +182,19 @@ test("each rule of the courses of the index refuses the build that breaks it", (
   // The order of keys is no difference: a course compares by its canonical text.
   const reordered = Object.fromEntries(Object.entries(course("0.1.0")).reverse());
   assert.deepEqual(rulesOf(indexOf({ version: "0.1", packages, courses: [course("0.1.0"), reordered], release: "v0.1.0" })), []);
-  const below = indexOf({ version: "0.1", previous: first, packages: [], courses: [course("0.1.9")], release: "v0.2.0" });
+  const below = indexOf({ version: "0.1", previous: first, packages, courses: [course("0.1.9")], release: "v0.2.0" });
   assert.deepEqual(rulesOf(below), [COURSE_VERSION_ABOVE]);
   assert.match(below.breaches[0].message, /example\/course 0\.1\.9 is new in the release, and the previous index names 0\.2\.0 above it/);
   const unknown = indexOf({ version: "0.1", packages, courses: [course("0.1.0", [["example/a", 1], ["example/c", 2]])], release: "v0.1.0" });
   assert.deepEqual(rulesOf(unknown), [COURSE_MODULES]);
   assert.match(unknown.breaches[0].message, /example\/course 0\.1\.0 names the module example\/c, which the index does not name/);
-  // A module of the previous index is one that the new index names.
-  assert.deepEqual(rulesOf(indexOf({ version: "0.1", previous: first, packages: [], courses: [course("0.3.0", [["example/b", 1]])], release: "v0.2.0" })), []);
+  // A module of the previous index that the release builds again is one that the new index names.
+  assert.deepEqual(rulesOf(indexOf({ version: "0.1", previous: first, packages, courses: [course("0.3.0", [["example/b", 1]])], release: "v0.2.0" })), []);
   const sameId = indexOf({ version: "0.1", packages, courses: [{ ...course("0.1.0"), id: "example/b" }], release: "v0.1.0" });
   assert.deepEqual(rulesOf(sameId), [COURSE_ID]);
   assert.match(sameId.breaches[0].message, /example\/b is the ID of a course and of a module/);
   // A module released after the course under the course's ID breaks the rule as well.
-  assert.deepEqual(rulesOf(indexOf({ version: "0.1", previous: first, packages: [built("example/course", "0.1.0", C)], release: "v0.2.0" })), [COURSE_ID]);
+  assert.deepEqual(rulesOf(indexOf({ version: "0.1", previous: first, packages: [...packages, built("example/course", "0.1.0", C)], courses: [course("0.2.0")], release: "v0.2.0" })), [COURSE_ID]);
 });
 
 test("a course entry stands under the ID and the version of its course and names its format version", () => {
@@ -212,7 +226,7 @@ test("a withdrawn bundle withdraws every version that pins it and is not withdra
   const E = "sha256:" + "e".repeat(64);
   const first = indexOf({ version: "0.1", packages: [pinning("example/a", "0.1.0", A, [B, C]), pinning("example/a", "0.2.0", D, [B]), built("example/b", "0.1.0", E)], release: "v0.1.0", withdrawals: { "example/a": { "0.2.0": "answer_leak" } }, withdrawnBundles: { withdrawn: [] } }).index;
   const list = { withdrawn: [{ digest: C, reason: "dangerous_bundle" }, { digest: B, reason: "wrong_key" }] };
-  const { index, breaches } = indexOf({ version: "0.1", previous: first, packages: [], release: "v0.2.0", withdrawnBundles: list });
+  const { index, breaches } = indexOf({ version: "0.1", previous: first, packages: [pinning("example/a", "0.1.0", A, [B, C]), pinning("example/a", "0.2.0", D, [B]), built("example/b", "0.1.0", E)], release: "v0.2.0", withdrawnBundles: list });
   assert.deepEqual(breaches, []);
   assert.equal(index.modules["example/a"]["0.1.0"].withdrawn, "dangerous_bundle");
   assert.equal(index.modules["example/a"]["0.2.0"].withdrawn, "answer_leak");

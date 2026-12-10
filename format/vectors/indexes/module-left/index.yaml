@@ -1,0 +1,32 @@
+# A module that left: the release builds no package of the smallest module, which has left modules,
+# and its entries leave the index with it. The times tables keep their entry of 0.1.0, and their
+# new version gets an entry that names this release.
+previous:
+  module_format_version: "0.7"
+  modules:
+    example/smallest:
+      "0.1.0":
+        module_format_version: "0.7"
+        package_digest: sha256:3508e12f30a7e653c8f7ce6a9a935be2beee95fa8e14fb46b74cb626621e1c9a
+        release: v0.1.0
+    example/times-tables:
+      "0.1.0":
+        module_format_version: "0.7"
+        package_digest: sha256:860ba9ff55af668cb068de2cb8b6e99d86f8739ed40e00d3c40bba34d71f7555
+        release: v0.1.0
+        teaches: [core.division-with-remainder, core.multiplication-table]
+release: v0.2.0
+index:
+  module_format_version: "0.7"
+  modules:
+    example/times-tables:
+      "0.1.0":
+        module_format_version: "0.7"
+        package_digest: sha256:860ba9ff55af668cb068de2cb8b6e99d86f8739ed40e00d3c40bba34d71f7555
+        release: v0.1.0
+        teaches: [core.division-with-remainder, core.multiplication-table]
+      "0.2.0":
+        module_format_version: "0.7"
+        package_digest: sha256:12f4d4766b831d77fb2a9a9a69cb0096a9a6bf39066ddcfe4fd42ed1a38968d2
+        release: v0.2.0
+        teaches: [core.division-with-remainder, core.multiplication-table]

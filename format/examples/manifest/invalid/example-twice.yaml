@@ -1,9 +1,9 @@
 # error: uniqueItems at #/examples
 # The page of a module shows each example once.
 module_format_version: "0.7"
-id: novatrail/olympiad-math
+id: example/number-puzzles
 version: "0.1.0"
-title: Olympiad mathematics, grades 1–6
+title: Number puzzles
 tagline: Puzzles that teach a child to think before they count
 description:
   - Tasks of mathematical olympiads for the first grades of school, from the easiest to the hardest, one at a time.

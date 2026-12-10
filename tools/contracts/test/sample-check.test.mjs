@@ -106,7 +106,7 @@ test("checkSampleFiles reads spec's examples by the same code, and throws on a p
 
 // A sample of a module's eval set, as modules holds one: spec's example of an eval set, of a task of
 // that module.
-const MODULE = "novatrail/olympiad-math";
+const MODULE = "example/number-puzzles";
 const ofModule = (sample, module = MODULE) => {
   const { tutor: _, ...task } = sample.task;
   return { ...sample, task: { modules: { tag: "v0.1.0", module, version: "0.1.0", package_digest: `sha256:${"0".repeat(64)}` }, ...task } };
@@ -167,9 +167,9 @@ test("--eval-set comes first, with the ID of a module, and then the files of its
     assert.equal(run.status, 2, `${id}: ${run.stdout}${run.stderr}`);
   }
   // A sample names its module by an ID of the module format, with or without --eval-set.
-  const unnamed = recipe({ "eval/a.json": textOf(ofModule(example("sheet-eval-set"), "Novatrail/Olympiad Math")) }, ["eval/a.json"]);
+  const unnamed = recipe({ "eval/a.json": textOf(ofModule(example("sheet-eval-set"), "Example/Number Puzzles")) }, ["eval/a.json"]);
   assert.equal(unnamed.status, 1, unnamed.stdout + unnamed.stderr);
-  assert.match(unnamed.stdout, /: the module's ID "Novatrail\/Olympiad Math" is not the ID of a module, <publisher>\/<name>, as the module format has it$/m);
+  assert.match(unnamed.stdout, /: the module's ID "Example\/Number Puzzles" is not the ID of a module, <publisher>\/<name>, as the module format has it$/m);
   assert.deepEqual(checkSampleFiles(root, [`${FOLDER}/sheet-eval-set.json`], MODULE).errors.map((error) => error.message), [`a sample of the eval set of ${MODULE} is of a task of that module: its source is modules (the rules of eval sets in contracts/README.md)`]);
 });
 

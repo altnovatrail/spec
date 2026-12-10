@@ -1,8 +1,8 @@
 # error: pattern at #/version
 module_format_version: "0.7"
-id: novatrail/olympiad-math
+id: example/number-puzzles
 version: "1.0.0-beta.1"
-title: Olympiad mathematics, grades 1–6
+title: Number puzzles
 subject: mathematics
 audience:
   age_categories: [under_13]

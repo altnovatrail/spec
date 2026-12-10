@@ -714,7 +714,7 @@ export declare const ModuleAbilitySchema: GenMessage<ModuleAbility>;
  */
 export declare type AbilityTrap = Message<"novatrail.api.v1.AbilityTrap"> & {
   /**
-   * The full ID of the trap, "novatrail/olympiad-math/trap/off-by-one".
+   * The full ID of the trap, "example/number-puzzles/trap/off-by-one".
    *
    * @generated from field: string trap = 1;
    */
@@ -1288,7 +1288,7 @@ export declare type LetterPiece = Message<"novatrail.api.v1.LetterPiece"> & {
   name: {
     /**
      * The full ID of a skill of a module of the profile,
-     * "novatrail/olympiad-math/skill/counting-gaps".
+     * "example/number-puzzles/skill/counting-gaps".
      *
      * @generated from field: string skill = 2;
      */
@@ -1614,7 +1614,7 @@ export declare const SetModuleLevelResponseSchema: GenMessage<SetModuleLevelResp
  */
 export declare type AttemptRecord = Message<"novatrail.api.v1.AttemptRecord"> & {
   /**
-   * The full ID of the task, "novatrail/olympiad-math/task/counting-gaps-3".
+   * The full ID of the task, "example/number-puzzles/task/counting-gaps-3".
    *
    * @generated from field: string task = 1;
    */
@@ -1761,7 +1761,7 @@ export declare const EssayRecordSchema: GenMessage<EssayRecord>;
  */
 export declare type RepeatingTrap = Message<"novatrail.api.v1.RepeatingTrap"> & {
   /**
-   * The full ID of the trap, "novatrail/olympiad-math/trap/off-by-one".
+   * The full ID of the trap, "example/number-puzzles/trap/off-by-one".
    *
    * @generated from field: string trap = 1;
    */

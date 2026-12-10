@@ -30,18 +30,18 @@ consent:
   confirmed_at: "2026-11-10T10:00:00Z"
 goal_ends: []
 connected_modules:
-  - module_id: "olympiad-math"
+  - module_id: "example/number-puzzles"
     connected_at: "2026-11-10T09:00:00Z"
-    task_skill: "olympiad-math/skill/addition"
+    task_skill: "example/number-puzzles/skill/addition"
 lesson_runs: []
 attempts:
   - attempt_id: "attempt-1"
     package_digest: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
-    module_id: "olympiad-math"
+    module_id: "example/number-puzzles"
     module_version: "0.2.0"
     module_format_version: "0.4"
     module_kit_version: "0.3.0"
-    task: "olympiad-math/sum-of-two"
+    task: "example/number-puzzles/sum-of-two"
     begun_at: "2026-11-10T09:30:00Z"
     last_action_at: "2026-11-10T09:30:00Z"
     wrong_answers: 0
@@ -77,7 +77,7 @@ choices:
   - choice_id: "choice-1"
     kind: "task"
     chosen_at: "2026-11-10T09:29:00Z"
-    task: "olympiad-math/sum-of-two"
+    task: "example/number-puzzles/sum-of-two"
     reason_code: "skill_chosen"
     engine_version: "0.1.8"
     learner_model_version: "0.1.4"
@@ -87,13 +87,13 @@ choices:
     modules_release: "0.2.0"
     last_evidence_seq: 0
     pool_without_ai: false
-    skill: "olympiad-math/skill/addition"
-    module_id: "olympiad-math"
+    skill: "example/number-puzzles/skill/addition"
+    module_id: "example/number-puzzles"
     age_category: "under_13"
   - choice_id: "choice-2"
     kind: "lesson"
     chosen_at: "2026-11-10T09:40:00Z"
-    lesson: "olympiad-math/lesson/addition-1"
+    lesson: "example/number-puzzles/lesson/addition-1"
     reason_code: "lesson_chosen"
     engine_version: "0.1.8"
     learner_model_version: "0.1.4"
@@ -103,13 +103,13 @@ choices:
     modules_release: "0.2.0"
     last_evidence_seq: 1
     pool_without_ai: false
-    module_id: "olympiad-math"
+    module_id: "example/number-puzzles"
     age_category: "under_13"
 evidence:
   - seq: 1
     attempt_id: "attempt-1"
     package_digest: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
-    module_id: "olympiad-math"
+    module_id: "example/number-puzzles"
     recorded_at: "2026-11-10T09:30:00Z"
     evidence:
       kind: 1
@@ -123,7 +123,7 @@ state:
   state:
     kind: 1
     modules:
-      - module_id: "olympiad-math"
+      - module_id: "example/number-puzzles"
         level: 0.4
         skills:
           - skill_id: "addition"
@@ -133,7 +133,7 @@ state:
   format_window: "0.4"
   last_seq: 1
   modules:
-    - module_id: "olympiad-math"
+    - module_id: "example/number-puzzles"
       module_version: "0.2.0"
 works: []
 work_storage: false

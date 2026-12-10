@@ -370,7 +370,7 @@ contracts-check: _tools
 # status. A file that breaks a rule gives file:line: message and the exit status 1; a path, buf,
 # or a call that names no file, since a check of nothing passes nothing, stops it with 2. In spec
 # itself it reads spec's files the same way. With --eval-set and a module's ID first, as `…
-# sample-check --eval-set novatrail/olympiad-math eval/a.json …`, the files are the module's eval
+# sample-check --eval-set example/number-puzzles eval/a.json …`, the files are the module's eval
 # set and are held together to the rules of an eval set that need neither its package nor a key —
 # each of the purpose PURPOSE_EVAL_SET, with its markup, of a task of that module, and no two of
 # one ID; an ID that is no module's stops it with 2.

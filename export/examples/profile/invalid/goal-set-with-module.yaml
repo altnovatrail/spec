@@ -33,7 +33,7 @@ goal:
   until: "2026-12-20T09:00:00Z"
 goal_ends: []
 connected_modules:
-  - module_id: "olympiad-math"
+  - module_id: "example/number-puzzles"
     connected_at: "2026-11-10T10:00:00Z"
 lesson_runs: []
 attempts: []
@@ -43,10 +43,10 @@ choices:
   - choice_id: "choice-1"
     kind: "task"
     chosen_at: "2026-11-20T09:29:00Z"
-    task: "olympiad-math/sum-of-two"
+    task: "example/number-puzzles/sum-of-two"
     reason_code: "to_goal"
     goal_item:
-      skill: "olympiad-math/skill/addition"
+      skill: "example/number-puzzles/skill/addition"
     engine_version: "0.1.8"
     learner_model_version: "0.1.4"
     package_digests:
@@ -59,7 +59,7 @@ choices:
 evidence:
   - seq: 1
     goal_set_id: "goal-set-1"
-    module_id: "olympiad-math"
+    module_id: "example/number-puzzles"
     recorded_at: "2026-11-20T09:00:00Z"
     evidence: {}
 state:

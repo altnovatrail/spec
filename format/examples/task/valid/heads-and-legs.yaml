@@ -1,4 +1,4 @@
-# A task of the module of olympiad mathematics whose key stands in its statement: a chicken has 2
+# A task of the module of number puzzles whose key stands in its statement: a chicken has 2
 # legs, and there are 2 rabbits. The leak check does not search for the key 2, which any word on the
 # legs would hold, and the task's leak phrases give the answer away instead, as the leak check of
 # the format's text says. The way in is to suppose that the animals are all the same; 4 is the

@@ -267,7 +267,7 @@ A repository's detailing may name items beyond its card or skip one of them; the
     - the triage of problem reports;
     - admission to the closed slice;
     - the list of countries: a learner from the EU or the UK, and an adult too, only after the signing of the DPIA and of the conditions that concern them;
-    - the job after a deployment;
+    - the job after a deployment: it deletes the learners' data of a module that left `modules`, which the image's index no longer names, and closes "unchecked" what is open on packages the image no longer gives;
     - the change of tariff by code and opening the platform AI after "platform limit";
     - the cleanup of the tuples and `changelog` of OpenFGA;
     - finishing deletions and deleting users of the sign-in service without an account of `api`;
@@ -449,7 +449,7 @@ A repository's detailing may name items beyond its card or skip one of them; the
   - the package inventory names the module and both parts by digests, and the package digest is the digest of the inventory;
   - the eval set is not part of the package: the eval runner takes the samples from the module's folder in CI of `modules`.
 - **The module index** ([format text](../format/README.md)):
-  - the file `module-index.json` in each release of `modules`, one for all modules. It is cumulative: it names each published version of each module by its package digest, with the tag of the release in whose files the package lies, with the anchor skills that the version teaches, and with the widget bundles its package pins;
+  - the file `module-index.json` in each release of `modules`, one for all modules. It is cumulative: it names each published version of each module the release holds by its package digest, with the tag of the release in whose files the package lies, with the anchor skills that the version teaches, and with the widget bundles its package pins. A module of which a release builds no package has left `modules`, and its versions leave the index with it;
   - a release builds it from the previous release's index and its own packages, inside the shared release: after the number and before publication. Entries are neither removed nor changed;
   - a version is withdrawn by the next release: its index marks its entry `withdrawn` with a reason — `wrong_key`, `answer_leak` or `unsuitable_content`. A withdrawn version stays only for a repeat of a verdict;
   - the withdrawals `modules` keeps as the file `withdrawals.yaml` at the root — an object by `$defs/withdrawals` of the index's schema: the module's ID, the version, the reason. While nothing is withdrawn, there is no file, and with the first withdrawal it only grows: a repeat of a withdrawal with the same reason changes nothing ([format text](../format/README.md));

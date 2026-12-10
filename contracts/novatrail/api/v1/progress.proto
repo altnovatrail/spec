@@ -440,7 +440,7 @@ message ModuleAbility {
 
 // The trap of an ability's hardest skill.
 message AbilityTrap {
-  // The full ID of the trap, "novatrail/olympiad-math/trap/off-by-one".
+  // The full ID of the trap, "example/number-puzzles/trap/off-by-one".
   string trap = 1;
   // The trap's `description`, what the mistake is, from the trap catalog of the module's current
   // version, in its explanation language.
@@ -670,7 +670,7 @@ message LetterPiece {
   // What the words name: absent from plain words.
   oneof name {
     // The full ID of a skill of a module of the profile,
-    // "novatrail/olympiad-math/skill/counting-gaps".
+    // "example/number-puzzles/skill/counting-gaps".
     string skill = 2;
     // The code of an area of the closed list of the module format, "logic".
     string area = 3;
@@ -787,7 +787,7 @@ message SetModuleLevelResponse {
 // An attempt in the progress of a profile. How it came out follows from its close reason and its
 // wrong answers: correct with none is correct at the first submission.
 message AttemptRecord {
-  // The full ID of the task, "novatrail/olympiad-math/task/counting-gaps-3".
+  // The full ID of the task, "example/number-puzzles/task/counting-gaps-3".
   string task = 1;
   // The version of the module the attempt went on, X.Y.Z.
   string module_version = 2;
@@ -854,7 +854,7 @@ enum CriterionMark {
 // counted by its full ID. An attempt on a version withdrawn `wrong_key` counts no trap: its
 // verdicts are wrong.
 message RepeatingTrap {
-  // The full ID of the trap, "novatrail/olympiad-math/trap/off-by-one".
+  // The full ID of the trap, "example/number-puzzles/trap/off-by-one".
   string trap = 1;
   // The trap's `description`, from the trap catalog of the version of the last attempt that found
   // it.

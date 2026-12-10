@@ -307,7 +307,7 @@ export declare type GoalItem = Message<"novatrail.api.v1.GoalItem"> & {
      * No longer used: a goal is one area, and no skill. `SetGoal` refuses a skill
      * `invalid_argument`, and `api` gives none in a goal; a past choice toward a goal of a skill,
      * `EngineChoice.goal_item`, keeps it in `api` and in the export alone. The full ID of a skill,
-     * "novatrail/olympiad-math/skill/counting-gaps".
+     * "example/number-puzzles/skill/counting-gaps".
      *
      * @generated from field: string skill = 2;
      */

@@ -74,7 +74,7 @@ evidence:
   - seq: 1
     correction_id: "correction-1"
     package_digest: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
-    module_id: "olympiad-math"
+    module_id: "example/number-puzzles"
     recorded_at: "2026-11-18T15:00:00Z"
     evidence:
       kind: 1

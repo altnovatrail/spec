@@ -15,7 +15,7 @@ type Manifest struct {
 	// built and run by it. It stands at the root of the manifest in every version of the format, so
 	// that a reader finds it before it knows which schemas to read the module by.
 	ModuleFormatVersion ModuleFormatVersion `json:"module_format_version"`
-	// The module's ID: novatrail/olympiad-math.
+	// The module's ID: example/number-puzzles.
 	ID ModuleID `json:"id"`
 	// The module's version, X.Y.Z.
 	Version ModuleVersion `json:"version"`

@@ -157,7 +157,7 @@ message ChooseNextRequest {
   string profile_id = 1;
   // The idempotency key of this action of the learner.
   string idempotency_key = 2;
-  // The full ID of a skill, "novatrail/olympiad-math/skill/counting-gaps", for a choice among all
+  // The full ID of a skill, "example/number-puzzles/skill/counting-gaps", for a choice among all
   // the modules on it: empty when the engine leads. `app` sends none: the skill the learner chose
   // is the task skill of its module, `ModuleService.SetTaskSkill`, which a choice with the module
   // reads.
@@ -316,7 +316,7 @@ message OpenLessonRequest {
   // that a refusal `CAUSE_RUN_ENDED` gives goes by that route, though the request calls no AI.
   // Empty on platform AI.
   string own_key_provider = 3;
-  // The full ID of the lesson the learner chose, "novatrail/olympiad-math/lesson/counting-gaps-1":
+  // The full ID of the lesson the learner chose, "example/number-puzzles/lesson/counting-gaps-1":
   // empty beside `choice_id`.
   string lesson = 4;
 }
@@ -458,7 +458,7 @@ message OpenAttemptRef {
 message LessonRunRef {
   // The lesson run, which `GetLessonRun` gives.
   string lesson_run_id = 1;
-  // The full ID of the lesson, "novatrail/olympiad-math/lesson/counting-gaps-1".
+  // The full ID of the lesson, "example/number-puzzles/lesson/counting-gaps-1".
   string lesson = 2;
   // The digest of the package the run goes on.
   string package_digest = 3;

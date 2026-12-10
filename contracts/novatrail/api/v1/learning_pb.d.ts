@@ -133,7 +133,7 @@ export declare type ChooseNextRequest = Message<"novatrail.api.v1.ChooseNextRequ
   idempotencyKey: string;
 
   /**
-   * The full ID of a skill, "novatrail/olympiad-math/skill/counting-gaps", for a choice among all
+   * The full ID of a skill, "example/number-puzzles/skill/counting-gaps", for a choice among all
    * the modules on it: empty when the engine leads. `app` sends none: the skill the learner chose
    * is the task skill of its module, `ModuleService.SetTaskSkill`, which a choice with the module
    * reads.
@@ -574,7 +574,7 @@ export declare type OpenLessonRequest = Message<"novatrail.api.v1.OpenLessonRequ
   ownKeyProvider: string;
 
   /**
-   * The full ID of the lesson the learner chose, "novatrail/olympiad-math/lesson/counting-gaps-1":
+   * The full ID of the lesson the learner chose, "example/number-puzzles/lesson/counting-gaps-1":
    * empty beside `choice_id`.
    *
    * @generated from field: string lesson = 4;
@@ -952,7 +952,7 @@ export declare type LessonRunRef = Message<"novatrail.api.v1.LessonRunRef"> & {
   lessonRunId: string;
 
   /**
-   * The full ID of the lesson, "novatrail/olympiad-math/lesson/counting-gaps-1".
+   * The full ID of the lesson, "example/number-puzzles/lesson/counting-gaps-1".
    *
    * @generated from field: string lesson = 2;
    */

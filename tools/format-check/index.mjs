@@ -87,7 +87,9 @@ export function indexOf({ version, previous, packages, courses = [], release, wi
     if (failure) return { failure, breaches: [] };
   }
   const before = previous?.modules ?? {};
-  const modules = structuredClone(before);
+  // A module of which the release builds no package has left modules, and its entries leave the
+  // index with it.
+  const modules = held(before, new Set(packages.map((pkg) => pkg.inventory.id)));
   const breaches = [];
   // The digest of each version that a package of this release gives, by its ID and version.
   const built = new Map();
@@ -160,11 +162,16 @@ function carryBundles(modules, packages, built, before, withdrawnBundles, breach
   return undefined;
 }
 
-// The courses of the new index: every entry of before, the courses of the previous index, as it was,
-// and an entry for each version of courses, the release's course files, that before does not name,
+// The entries of before, by ID, of the IDs that held names, each as it was.
+function held(before, ids) {
+  return Object.fromEntries(Object.keys(before).filter((id) => ids.has(id)).map((id) => [id, structuredClone(before[id])]));
+}
+
+// The courses of the new index: every entry of before, the courses of the previous index, of a course
+// that the release holds a file of, as it was, and an entry for each version of courses, the release's course files, that before does not name,
 // which names release. Each breach of a rule goes to breaches.
 function coursesOf(before, courses, release, breaches) {
-  const published = structuredClone(before);
+  const published = held(before, new Set(courses.map((course) => course.id)));
   // The canonical text of each course version that a file of this release gives, by its ID and version.
   const given = new Map();
   for (const course of courses) {
