@@ -65,7 +65,7 @@ The technique the lesson gives is `mark-off`, "Tick them off", of the module's t
 - **The widget.**
   - Under the tracing paper, a stage with a component holds one panel, the widget «Карточки», `cards`, a standard kind of `widgets`. The panel holds every part of the component, split by hairlines, with no box of its own for any part:
     - in Загадка, the group of Bips, the group of not-Bips and the five options;
-    - in Ключ, the five cards and, at step 4, the table of signs;
+    - in Ключ, the five cards and, at step 4, the table of signs: its four steps stand on one scene, the first three hiding the table's columns, and so the table, by their view's `hidden`, the cards staying where they are when it comes;
     - in Развилка, six cards; in Сам, the task's five cards; in Шкатулка, the Bips again;
     - in Узнай, the three cards of tasks and, after the right tap, the signs of the class.
   - A tap on a card is the widget's move: the choice of Загадка and of Узнай.

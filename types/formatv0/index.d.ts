@@ -1447,7 +1447,7 @@ export type PlaceID = string;
  * StepView is the type of lesson.schema.json#/$defs/step_view.
  *
  * What a step lays on the widget, as the widget protocol's view of a step: the scene, the position,
- * what to show and the parts highlighted.
+ * what to show, the parts highlighted and the parts hidden.
  */
 export interface StepView {
   /**
@@ -1473,6 +1473,11 @@ export interface StepView {
    * The parts highlighted, by their IDs.
    */
   readonly parts?: readonly PlaceID[];
+  /**
+   * The parts the step does not lay, by their IDs: which of its parts a kind can hide, and what
+   * else goes with one, the kind says.
+   */
+  readonly hidden?: readonly PlaceID[];
 }
 
 /**

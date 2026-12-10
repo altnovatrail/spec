@@ -39,6 +39,10 @@ test("modules, which holds no Go, is gated by the recipes of its own CI", () => 
   for (const recipe of ["test", "modules-check", "eval-match", "tasks-test", "widgets-verify"]) assert.ok(MODULES_GATE.includes(recipe), recipe);
 });
 
+test("the TypeScript libraries are gated by their just ci, which runs the browsers", () => {
+  for (const repo of ["canvas", "app", "skill-map", "widgets"]) assert.deepEqual(GATES[repo], ["ci"], repo);
+});
+
 test("SPEC_GATE is spec's ci.yml: each step toolchain.sh spec <recipe> but the release's, and coverage for the tests' parts", () => {
   const ci = read(path.join(HERE, "..", "..", "..", ".github", "workflows", "ci.yml"));
   const steps = [...ci.matchAll(/toolchain\.sh spec ([\w-]+)/g)].map((m) => m[1]).filter((r) => !["release-version", "release-files", "coverage-part"].includes(r));
