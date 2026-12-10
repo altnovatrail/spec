@@ -349,7 +349,16 @@ type GetSkillMapResponse struct {
 	LevelBand string `protobuf:"bytes,4,opt,name=level_band,json=levelBand,proto3" json:"level_band,omitempty"`
 	// When an adult last set the module's level by `SetModuleLevel`: absent when no adult has. The
 	// learner sees it, whoever gave the consent.
-	LevelSetAt    *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=level_set_at,json=levelSetAt,proto3" json:"level_set_at,omitempty"`
+	LevelSetAt *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=level_set_at,json=levelSetAt,proto3" json:"level_set_at,omitempty"`
+	// How many tasks the pools of the module's skills hold together, each task once: the tasks of
+	// the module's current version where a skill of `skills` is primary that the deployment can give
+	// the profile's age category, a template being one task whatever its instance. A task primary to
+	// two skills is in both their `SkillState.pool_tasks` and counts here once, so their sum is no
+	// count of the module's tasks. 0 when every pool is empty.
+	PoolTasks int32 `protobuf:"varint,6,opt,name=pool_tasks,json=poolTasks,proto3" json:"pool_tasks,omitempty"`
+	// How many tasks of `pool_tasks` the learner has solved, each once: a task solved, by the rule
+	// of `SkillState.solved_tasks`, on any of its skills of `skills`. It is from 0 to `pool_tasks`.
+	SolvedTasks   int32 `protobuf:"varint,7,opt,name=solved_tasks,json=solvedTasks,proto3" json:"solved_tasks,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -417,6 +426,20 @@ func (x *GetSkillMapResponse) GetLevelSetAt() *timestamppb.Timestamp {
 		return x.LevelSetAt
 	}
 	return nil
+}
+
+func (x *GetSkillMapResponse) GetPoolTasks() int32 {
+	if x != nil {
+		return x.PoolTasks
+	}
+	return 0
+}
+
+func (x *GetSkillMapResponse) GetSolvedTasks() int32 {
+	if x != nil {
+		return x.SolvedTasks
+	}
+	return 0
 }
 
 // The state of a skill of a module, as `learner-model` reads it, and what `api` counts of the
@@ -3204,7 +3227,7 @@ const file_novatrail_api_v1_progress_proto_rawDesc = "" +
 	"\n" +
 	"profile_id\x18\x01 \x01(\tR\tprofileId\x12\x1b\n" +
 	"\tmodule_id\x18\x02 \x01(\tR\bmoduleId\x120\n" +
-	"\x06action\x18\x03 \x01(\x0e2\x18.novatrail.api.v1.ActionR\x06action\"\x98\x02\n" +
+	"\x06action\x18\x03 \x01(\x0e2\x18.novatrail.api.v1.ActionR\x06action\"\xda\x02\n" +
 	"\x13GetSkillMapResponse\x12%\n" +
 	"\x0epackage_digest\x18\x01 \x01(\tR\rpackageDigest\x124\n" +
 	"\x06skills\x18\x02 \x03(\v2\x1c.novatrail.api.v1.SkillStateR\x06skills\x12G\n" +
@@ -3212,7 +3235,10 @@ const file_novatrail_api_v1_progress_proto_rawDesc = "" +
 	"\n" +
 	"level_band\x18\x04 \x01(\tR\tlevelBand\x12<\n" +
 	"\flevel_set_at\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
-	"levelSetAt\"\xf7\x04\n" +
+	"levelSetAt\x12\x1d\n" +
+	"\n" +
+	"pool_tasks\x18\x06 \x01(\x05R\tpoolTasks\x12!\n" +
+	"\fsolved_tasks\x18\a \x01(\x05R\vsolvedTasks\"\xf7\x04\n" +
 	"\n" +
 	"SkillState\x12\x14\n" +
 	"\x05skill\x18\x01 \x01(\tR\x05skill\x12%\n" +

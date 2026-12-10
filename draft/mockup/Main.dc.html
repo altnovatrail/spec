@@ -452,7 +452,7 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
 /* The lesson's tile once the lessons are remade: the ring of the lessons passed, how many in words, and the step of this one. */
 :where(.ph-home) .nt-mode-prog { display: flex; flex: 1 1 auto; align-items: center; gap: 0.75rem; min-inline-size: 0px; }
 :where(.ph-home) .nt-lesson-ring { position: relative; flex: none; inline-size: 2.75rem; block-size: 2.75rem; } :where(.ph-home) .nt-lesson-ring svg { display: block; inline-size: 100%; block-size: 100%; }
-:where(.ph-home) .nt-lesson-ring b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #1d1d1f; font-size: 0.6875rem; font-variant-numeric: tabular-nums; font-weight: 600; }
+:where(.ph-home) .nt-lesson-ring b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #1d1d1f; font-size: 0.6875rem; font-variant-numeric: tabular-nums; font-weight: 600; } :where(.ph-home) .nt-lesson-ring[data-small="true"] b { font-size: 0.5625rem; }
 :where(.ph-home) .nt-mode-prog-words { display: flex; flex-direction: column; gap: 0.125rem; min-inline-size: 0px; } :where(.ph-home) .nt-mode-prog-words strong { color: #1d1d1f; font-size: 0.8125rem; font-weight: 600; } :where(.ph-home) .nt-mode-prog-words span { color: #6e6e73; font-size: 0.75rem; }
 :where(.ph-home) .nt-mode-all { margin-inline-end: 0.25rem; font-size: 0.75rem; vertical-align: middle; }
 :where(.ph-home) .nt-subject-acts button.nt-icon-only.nt-subject-map { inline-size: 2.75rem; padding: 0px; border-color: transparent; border-radius: 50%; background: rgb(242, 242, 247); color: #1d1d1f; }
@@ -2595,7 +2595,7 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
                   </button>
                   <div class="nt-mode-foot">
                     <!-- Once the lessons are remade: the ring of the lessons passed, how many, and the step of this one. -->
-                    <sc-if value="{{m.ring}}" hint-placeholder-val="{{ false }}"><div class="nt-mode-prog"><span class="nt-lesson-ring" role="img" aria-label="{{m.ringLine}}"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" fill="none" stroke="#dbe4f0" stroke-width="4"></circle><sc-if value="{{m.ringArc}}" hint-placeholder-val="{{ true }}"><circle cx="18" cy="18" r="15" fill="none" stroke="#2c2c2e" stroke-width="4" stroke-linecap="round" stroke-dasharray="{{m.ringDash}}" transform="rotate(-90 18 18)"></circle></sc-if></svg><b aria-hidden="true">{{m.ringText}}</b></span><span class="nt-mode-prog-words"><strong>{{m.ringLine}}</strong><span>{{m.ringSub}}</span></span></div></sc-if>
+                    <sc-if value="{{m.ring}}" hint-placeholder-val="{{ false }}"><div class="nt-mode-prog"><span class="nt-lesson-ring" data-small="{{m.ringSmall}}" role="img" aria-label="{{m.ringLine}}"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" fill="none" stroke="#dbe4f0" stroke-width="4"></circle><sc-if value="{{m.ringArc}}" hint-placeholder-val="{{ true }}"><circle cx="18" cy="18" r="15" fill="none" stroke="#2c2c2e" stroke-width="4" stroke-linecap="round" stroke-dasharray="{{m.ringDash}}" transform="rotate(-90 18 18)"></circle></sc-if></svg><b aria-hidden="true">{{m.ringText}}</b></span><span class="nt-mode-prog-words"><strong>{{m.ringLine}}</strong><span>{{m.ringSub}}</span></span></div></sc-if>
                     <sc-if value="{{m.lessonOff}}" hint-placeholder-val="{{ true }}"><div class="nt-mode-note"><sc-if value="{{m.lessonOn}}" hint-placeholder-val="{{ true }}"><span class="nt-mode-bar" aria-hidden="true"><i style="inline-size: {{m.lessonPct}}"></i></span></sc-if>{{m.lessonStep}}</div></sc-if>
                     <button class="nt-mode-go" onClick="{{m.open}}" disabled="{{m.lessonOff}}" aria-label="{{m.openAria}}"><span class="nt-go-sign" aria-hidden="true"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="{{hs.ai.play}}"></path></svg></span>Continue</button>
                   </div>
@@ -2616,7 +2616,9 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
                   </button>
                   </sc-if>
                   <div class="nt-mode-foot">
-                    <div class="nt-mode-note">{{m.tasksSub}}</div>
+                    <!-- The ring of the tasks solved, as the lesson's: of the learner's own skill's pool, or of the module's tasks, each once, while the tutor picks the skill; with no pool to count, the line alone. -->
+                    <sc-if value="{{m.tRing}}" hint-placeholder-val="{{ false }}"><div class="nt-mode-prog"><span class="nt-lesson-ring" data-small="{{m.tRingSmall}}" role="img" aria-label="{{m.tRingLine}}"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" fill="none" stroke="#cfe5d6" stroke-width="4"></circle><sc-if value="{{m.tRingArc}}" hint-placeholder-val="{{ true }}"><circle cx="18" cy="18" r="15" fill="none" stroke="#2c2c2e" stroke-width="4" stroke-linecap="round" stroke-dasharray="{{m.tRingDash}}" transform="rotate(-90 18 18)"></circle></sc-if></svg><b aria-hidden="true">{{m.tRingText}}</b></span><span class="nt-mode-prog-words"><strong>{{m.tRingLine}}</strong><span>{{m.tRingSub}}</span></span></div></sc-if>
+                    <sc-if value="{{m.tNote}}" hint-placeholder-val="{{ true }}"><div class="nt-mode-note">{{m.tasksSub}}</div></sc-if>
                     <button class="nt-mode-go" onClick="{{m.solve}}" aria-label="{{m.solveAria}}"><span class="nt-go-sign" aria-hidden="true"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="{{hs.ai.play}}"></path></svg></span>Solve</button>
                   </div>
                   <!-- Which tasks to solve: the tutor's choice first, then the skills the tutor suggests, then every skill by its tier, a locked one shut. A skill chosen closes it. -->
@@ -6877,7 +6879,7 @@ class Component extends DCLogic {
         lessonStep: 'The lessons are being remade', lessonWas: L ? 'Step ' + at + ' of ' + L.segs.length + ' · in the author’s order' : '', lessonPct: L ? Math.round(at / L.segs.length * 100) + '%' : '0%',
         own: !!own, ownStr: String(!!own), ai: !own, aiStr: String(!own), pickOn, pickStr: String(pickOn),
         tasksEyebrow: own ? 'Tasks · your skill' : 'Tasks', tasksTitle: own || 'The tutor picks the skill',
-        tasksSub: own ? 'Tasks on this skill alone' : 'As the work goes, by your progress',
+        tasksSub: own ? 'Tasks on this skill alone' : 'As the work goes, by your progress', ...(m.sheet ? { tRing: false, tNote: true } : this.tasksRing(skills, own)),
         pickAria: own ? 'Tasks on ' + own + ': choose which tasks to solve' : 'Tasks, the tutor picks the skill: choose which tasks to solve',
         pickOpen: () => this.setState({ tasksPick: pickOn ? null : m.name, helpOpen: false, switchOpen: false, pagesOpen: false, bellOpen: false, quotaOpen: false }),
         reset: () => this.setState({ tasksPick: null, skillOpen: false, taskSkill: { ...(this.state.taskSkill || {}), [m.name]: '' } }),
@@ -6981,6 +6983,20 @@ class Component extends DCLogic {
         aria: 'All the skills: ' + st.concat(tally('no-tasks') ? ['no-tasks'] : []).map((x) => HINT_WORD[x] + ': ' + tally(x)).join(', '), ...lp };
   }
 
+  // The ring of a card's tasks solved: of the pool of the learner's own skill, or, while the tutor picks the skill, of the module's tasks, each
+  // once — the demo's skills share no task, so it adds their pools. A skill with a rubric or with no tasks has no pool, and the tile its line alone.
+  tasksRing(skills, own) {
+    const DOT = { mastered: 'mastered', review: 'time-to-review', progress: 'in-progress', ready: 'ready-to-start', locked: 'locked' };
+    const counted = skills.filter((k) => DOT[k.st] && !k.noTasks).map((k) => ({ name: k.name, ...tasksOf(k.name, DOT[k.st]) }));
+    const one = own ? counted.find((k) => k.name === own) : null;
+    const done = own ? (one ? one.done : 0) : counted.reduce((a, k) => a + k.done, 0), all = own ? (one ? one.all : 0) : counted.reduce((a, k) => a + k.all, 0);
+    if (!all) return { tRing: false, tNote: true };
+    const text = done + '/' + all;
+    return { tRing: true, tNote: false, tRingArc: done > 0, tRingDash: (done / all * 94.2).toFixed(1) + ' 100', tRingText: text, tRingSmall: String(text.length > 4),
+      tRingLine: done + ' of ' + all + ' tasks solved',
+      tRingSub: done === all ? 'Every task of the ' + (own ? 'skill' : 'module') + ' solved' : own ? all - done + ' left · on this skill alone' : 'In the whole module · as the work goes' };
+  }
+
   // A card's lessons once they are remade — the demo's switch lessonsOpen; while they are remade, and on a course's grade, which has no lessons
   // in the demo, the choice stands with Lessons shut under its lock. The card's choice of what its cells show, Skills or Lessons, before the
   // skill map, skills at first; the lesson's tile open, with
@@ -6998,7 +7014,7 @@ class Component extends DCLogic {
     const setMode = (v) => this.setState({ cellsMode: { ...(this.state.cellsMode || {}), [m.name]: v }, dotsAt: null });
     const base = { modes: true, lessonsShut: false, lessonsLive: true, skillsStr: String(!lessonsOn), lessonsStr: String(lessonsOn), showSkills: () => setMode('skills'), showLessons: () => setMode('lessons'),
       lessonOff: false, lessonOffStr: 'false', lessonEyebrow: 'Lesson · Next', lesson: title, lessonsAria: title + ': every lesson of ' + m.name, openAria: 'Continue the lesson ' + title,
-      ring: true, ringArc: passed > 0, ringDash: (passed / n * 94.2).toFixed(1) + ' 100', ringText: passed + '/' + n, ringLine: passed + ' of ' + n + ' lessons passed',
+      ring: true, ringArc: passed > 0, ringDash: (passed / n * 94.2).toFixed(1) + ' 100', ringText: passed + '/' + n, ringSmall: String((passed + '/' + n).length > 4), ringLine: passed + ' of ' + n + ' lessons passed',
       ringSub: tst === 'begun' ? 'This lesson: step ' + at + ' of ' + steps : 'This lesson: ' + steps + ' steps' };
     if (!lessonsOn) return base;
     const WORD = { passed: 'Passed', begun: 'Begun', new: 'Not begun' };

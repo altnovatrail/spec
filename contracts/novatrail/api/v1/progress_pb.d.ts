@@ -103,6 +103,25 @@ export declare type GetSkillMapResponse = Message<"novatrail.api.v1.GetSkillMapR
    * @generated from field: google.protobuf.Timestamp level_set_at = 5;
    */
   levelSetAt?: Timestamp | undefined;
+
+  /**
+   * How many tasks the pools of the module's skills hold together, each task once: the tasks of
+   * the module's current version where a skill of `skills` is primary that the deployment can give
+   * the profile's age category, a template being one task whatever its instance. A task primary to
+   * two skills is in both their `SkillState.pool_tasks` and counts here once, so their sum is no
+   * count of the module's tasks. 0 when every pool is empty.
+   *
+   * @generated from field: int32 pool_tasks = 6;
+   */
+  poolTasks: number;
+
+  /**
+   * How many tasks of `pool_tasks` the learner has solved, each once: a task solved, by the rule
+   * of `SkillState.solved_tasks`, on any of its skills of `skills`. It is from 0 to `pool_tasks`.
+   *
+   * @generated from field: int32 solved_tasks = 7;
+   */
+  solvedTasks: number;
 };
 
 /**
