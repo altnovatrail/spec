@@ -109,17 +109,54 @@ test("the lesson judges a step's marks by the format's check marks", async () =>
   assert.deepEqual(judge(hats, [{ group: ["A", "B", "C"], mark: "loop" }], { group: ["A", "B", "C"] }), { right: false, text: "B has a hat.", trap: false, rings: [["A", "B", "C"]] }, "a wrong group: one ring, an entry of any of its places");
 });
 
-test("ink changed after Correct takes the verdict away, and the step is checked again", async () => {
+test("a change after Correct takes the verdict away, and the ring it laid, and the step is checked again", async () => {
   const { app } = await drawState("signs-key-3-right", "ipad");
   const lesson = () => app.find("Lesson")[0].comp;
-  assert.equal(lesson().state.ok, true, "Correct");
-  app.vals("Lesson").v.undo();
+  const card = (id) => app.vals("Lesson").W.cards.find((c) => c.id === id);
+  assert.deepEqual([lesson().state.ok, card("B").hasRing], [true, true], "Correct, and B ringed");
+  card("E").pick();
   app.settle();
-  assert.deepEqual([lesson().state.ok, lesson().state.verdict, app.vals("Lesson").v.primaryLabel], [false, null, "Check"]);
+  assert.deepEqual([lesson().state.ok, lesson().state.verdict, app.vals("Lesson").v.primaryLabel, card("E").hasCross, card("B").hasRing], [false, null, "Check", false, false]);
+  card("E").pick();
+  app.vals("Lesson").v.primary();
+  app.settle();
+  assert.deepEqual([lesson().state.ok, card("B").hasRing], [true, true], "checked again: Correct, and B ringed again");
+});
+
+// On a step whose marks have tap, a press on a card that does not move toggles the program's mark,
+// a card fixed by an earlier step takes no tap, and a press that moves draws scratch Check does not read.
+test("Key's steps 2 and 3 take taps on the cards, and the pen on the cards is scratch", async () => {
+  const { app } = await drawState("signs-key-1-right", "ipad");
+  const lesson = () => app.find("Lesson")[0].comp;
+  const card = (id) => app.vals("Lesson").W.cards.find((c) => c.id === id);
+  const press = (pts) => {
+    lesson().pen = { pts };
+    lesson().inkUp();
+    app.settle();
+  };
+  app.vals("Lesson").v.primary();
+  app.settle();
+  const b = lesson().boxes();
+  const mid = (id, dx = 0) => [b[id].x + b[id].width / 2 + dx, b[id].y + b[id].height / 2];
+  press([mid("C"), mid("C", 6)]);
+  assert.deepEqual([card("C").hasCross, card("C").fade, lesson().state.ink.key.length], [true, 0.32, 0], "a press that stays within 10 is a tap");
+  press([mid("C")]);
+  assert.equal(card("C").hasCross, false, "a second tap takes the mark off");
+  press([mid("C"), mid("C", 20)]);
+  assert.deepEqual([card("C").hasCross, lesson().state.ink.key.length], [false, 1], "a press that moves draws");
+  press([mid("D")]);
+  press([mid("C")]);
+  app.vals("Lesson").v.primary();
+  app.settle();
+  assert.equal(lesson().state.verdict.title, "Correct", "the stroke on C is scratch: C and D tapped are right");
+  app.vals("Lesson").v.primary();
+  app.settle();
+  press([mid("C")]);
+  assert.deepEqual([card("C").hasCross, card("C").crossOp, card("D").hasCross, card("D").tab, card("D").pick], [true, 0.45, true, "-1", null], "fixed by step 2: fainter, and no tap takes it off");
 });
 
 // A step moved on takes its strokes on the question's words off the sheet and keeps the words it
-// expects marked under the marker to the stage's end; the crossings on the cards stay.
+// expects marked under the marker to the stage's end.
 test("the next step of Key opens with the question clean and its signs under the marker", async () => {
   const { app } = await drawState("signs-key-2-not-yet", "ipad");
   const lesson = () => app.find("Lesson")[0].comp;
@@ -128,7 +165,7 @@ test("the next step of Key opens with the question clean and its signs under the
   const words = lesson().layout().P.words;
   const marked = lesson().readMarks(words, ink.key.map((st) => st.pts)).marks;
   assert.deepEqual(marked, [], "no stroke left on the question");
-  assert.ok(ink.key.length > 0, "the crossing of step 2 stays");
+  assert.deepEqual(lesson().state.prog.key.map((m) => m.place), ["A", "C"], "the taps of step 2 stay");
   const lit = app.vals("Lesson").P.tokens.filter((tk) => tk.litOp === 1).map((tk) => tk.word);
   assert.deepEqual([...new Set(lit)].sort(), ["horns", "no-hat"], "both under the marker");
 });

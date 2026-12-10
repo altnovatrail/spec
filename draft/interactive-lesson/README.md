@@ -32,7 +32,7 @@ About 15 minutes, in six stages. An adult sits beside the child, but the child c
 | Stage | What the child does | How | What is checked | Evidence for the learner model |
 |---|---|---|---|---|
 | 1 Загадка | guesses which of five creatures is a Bip, from three Bips and two not-Bips | a tap on a creature, or «Пока не знаю» | nothing: no score | none |
-| 2 Ключ | four steps on one sheet, the marks staying from step to step but the strokes on the question, which go as the step moves on, its signs staying under the marker | pen | each step's marks, on «Проверить» | none |
+| 2 Ключ | four steps on one sheet, the marks staying from step to step but the strokes on the question, which go as the step moves on, its signs staying under the marker | pen on the question, taps on the cards at steps 2 and 3, pen in the table | each step's marks, on «Проверить» | none |
 | 3 Развилка | circles every creature with spots and two eyes; the trap, a spotted one with one eye, shows on the child's own strokes | pen | the circles, on «Проверить» | none |
 | 4 Сам | three or four tasks of the module, on the sheet; the mockup shows the third: the odd one out of five | pen for the work, a tap for the answer | the answer, by the task's key | the tasks' attempts, as any task |
 | 5 Узнай | finds which of three tasks is of today's class, without solving it | a tap on a task | the tap | none |
@@ -43,8 +43,8 @@ About 15 minutes, in six stages. An adult sits beside the child, but the child c
 | Step | Role | The child | Right | A wrong mark and Pip's answer |
 |---|---|---|---|---|
 | 1 | Заметь | marks the two signs in the question, any way — underline, circle, a wave over the word; a word lights up under the marker as soon as the stroke lands | both `horns` and `no hat` marked | one of them: "Horns, yes. And what does the question say about the hat? Mark that too." |
-| 2 | Попробуй | crosses out every creature without horns | C and D crossed, no other | a horned one crossed, ringed: "A has horns. Cross out only the ones without horns." |
-| 3 | Вывод | crosses out every creature with a hat and circles the one left | A, C, D, E crossed, B circled | A or E circled — the trap, its role chip turning to «Ловушка»: "A has horns — and a hat as well. One sign is not enough." |
+| 2 | Попробуй | taps every creature without horns: it fades under an even cross, and a second tap brings it back; the pen is scratch | C and D tapped, no other | a horned one tapped, ringed: "A has horns. Tap only the ones without horns." |
+| 3 | Вывод | taps every creature with a hat, C and D still out and not tappable; once right, the program rings the one left | A and E tapped, B left and ringed | A or E left — the trap, its role chip turning to «Ловушка»: "A has horns — and a hat as well. One sign is not enough."; B tapped, ringed: "B has no hat. Tap only the ones with a hat." |
 | 4 | В тетради | puts ✓ or ✗ in every cell of the widget's table, rows A–E, columns `horns` and `no hat` | the table of the signs | a wrong cell ringed: "Row A: is A without a hat?"; an empty one: "Some cells are still empty." |
 
 The other scenes, all in the script of `Main.dc.html` by colour and parts:
@@ -76,6 +76,7 @@ The technique the lesson gives is `mark-off`, "Tick them off", of the module's t
   - It is the primary button of Pip's panel on a stage drawn with the pen. On an empty sheet it says «Сначала отметь на листе: обведи, зачеркни или подчеркни.» and checks nothing.
   - Otherwise the device reads the marks and the verdict comes at once: no wait, no sweep and no call to a server.
   - «Верно» is green; then the primary button becomes «Дальше», «Следующий шаг» in Ключ. «Пока нет» is orange, with Pip's words, and an orange ring round each place to look at again. The mark on the sheet is never corrected.
+- **Taps on the cards.** At steps 2 and 3 of Ключ a card is a button: a tap that does not move puts the program's crossing on it — the card faded under an even cross —, a second tap takes it off; a card out at step 2 stays out at step 3 and takes no tap. The pen still draws there, as scratch, and no stroke on a card is read. Once step 3 is right, the program rings B, the card left, and step 4 reads that ring as B's.
 - **How the sheet is read.** By a program on the device, as the author decided; its rules below are the mockup's, in the reader of `Lesson.dc.html`, the platform's in the format and its test vectors. Each mark is read against the places — the widget's parts and the statement's words —, each a box in the sheet's units:
   - any stroke on a word — under it, over it, round it or across it: its box shares at least 0.35 of the narrower width with the word, its middle from 0.7 of the word's height over it to 0.9 under it — marks the word, and the word lights up at once; a stroke on more than three words marks none;
   - a stroke closes into a loop when its ends are nearer than 0.45 of its larger side;
@@ -135,7 +136,7 @@ The technique the lesson gives is `mark-off`, "Tick them off", of the module's t
 
 ## What the author decided
 
-**Who reads the marks.** The author decided it at the mockup:
+**Who reads the marks.** The author decided it at the mockup, and on the stand: a step is deterministic or checked by AI alone. A choice among given parts is a tap, and a word of the question is marked with the pen, the marker showing at once what was chosen; a drawing is read by AI alone. The program reads no drawing on a part: on the stand a child crossed A out, circled B and struck C, D and E with one line, and the program read A as out. Of the prototypes of the sifting (https://claude.ai/artifact/S2pGVYxLxQLeWNMPMJN42f) the author chose the tap; Pip asking card by card, a tray and the pen read by AI were rejected. Until the table, the fork and the box go to taps too, the reading below still serves them:
 - A program on the device, in `canvas`, reads the marks made on the places — the widget's parts, a card, a cell, a group, and the statement's words — at «Проверить», as the mockup does.
   - At once and free; the same on every device; held by test vectors.
   - The strokes of a walkthrough need not leave the device.

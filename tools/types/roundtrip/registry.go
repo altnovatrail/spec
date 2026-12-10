@@ -86,6 +86,7 @@ var typesByName = map[string]func() any{
 	"open.Interactive":            func() any { return new(open.Interactive) },
 	"open.InteractiveScene":       func() any { return new(open.InteractiveScene) },
 	"open.Item":                   func() any { return new(open.Item) },
+	"open.LaidMark":               func() any { return new(open.LaidMark) },
 	"open.Languages":              func() any { return new(open.Languages) },
 	"open.Lesson":                 func() any { return new(open.Lesson) },
 	"open.LinePart":               func() any { return new(open.LinePart) },
