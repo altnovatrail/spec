@@ -76,16 +76,6 @@ The last done epic is E40, [docs/plan/E40.md](docs/plan/E40.md).
 | [x] | T620 | `modules`, `spec`, `app` и др.: курс «Olympiad tasks» называется «Olympiad Maths», модули — «Olympiad Maths, grade N»; ID не меняются | Claude | — | T619 |
 | [x] | T621 | `spec`: модуль `novatrail/english-essays` и механизм эссе уходят из текстов платформы — формат, контракты, допуск, выгрузка, правовые тексты, документы, макет; первый срез — курс Olympiad Maths | Claude | — | — |
 | [x] | T622 | `modules`, `module-kit`, `tutor`, `canvas`, `infra`: модуль `english-essays`, проверка по рубрике и оценка эссе уходят из кода | Claude | — | T621 |
-| [ ] | T623 | `api`, `app`: отправка эссе, «Готово», отзыв по рубрике, лист эссе и их данные уходят из кода и БД | Claude | — | T622 |
+| [x] | T623 | `api`, `app`: отправка эссе, «Готово», отзыв по рубрике, лист эссе и их данные уходят из кода и БД | Claude | — | T622 |
 | [x] | T624 | `app`: уроки на карточке модуля на Home стоят по ярусам, как навыки — в одну линию с подписью яруса под квадратами, пока помещается, иначе строка на ярус | Claude | — | — |
 | [x] | T625 | `spec`, `app`: квадрат урока на карточке модуля на Home показывает подсказку этого урока, как квадрат навыка, — название, состояние, что оно значит, пройденные шаги; легенды «Уроки модуля» больше нет | Claude | — | — |
-
-#### T623. Эссе уходят из кода: `api`, `app`
-
-- **Цель:** см. T621; эта задача убирает отправку эссе, «Готово», отзыв по рубрике, лист эссе и хранение отметок критериев из сервиса и приложения.
-- **Сделать:**
-  - `api`: `SubmitEssay`, `Done`, отзыв и отметки критериев (`internal/learning`, `internal/store` и новая миграция, удаляющая таблицы и столбцы рубрики вместе с данными), `internal/quota`, `internal/admission` (`rubric_assessment`), `internal/tutorstub`, `internal/debug`, `internal/sweep`, `internal/rpc`, `internal/model`, тестовый пакет `internal/packages/packagestest`; `scripts/dev.sh` (`essays=`, `dev_modules` — как список прода `infra`), `scripts/dev_test.go`, `internal/learning/release_test.go`; `docs/`, журнал, `run/DEBT.md`;
-  - `app`: лист эссе, «Готово», отзыв по критериям, строка помощи при работе по рубрике (`src/subjects`, `src/paper`, `src/cognitive`, `src/storage`, `src/works`, `src/i18n`, `src/theme`, `src/solving`, `src/debug`, `src/voice`, `src/tutor`, `src/a11y`), `mockup/`, тесты; `docs/`, журнал.
-  - выяснилось в T621: выгрузка — версия 12, типы `exportv12`, `export_format_version` "12"; `SubmitEssay` и `Done` отвечают `unimplemented`, поля эссе не отдаются (`essay_count` — 0), `ReportProblem` с `TUTOR_REPLY_ESSAY_FEEDBACK` — `invalid_argument`; таблица допуска 0.9 без `rubric_assessment`; из макета ушли состояния `home-dots-rubric`, `module-page-essays`, `essay-sheet`, `essay-sheet-feedback`, `essay-sheet-panel`, `essay-sheet-done`, `essay-sheet-next`, `map-essays`, а `board*` берут карточку доски как `mods[1]`;
-- **Не делать:** как в T621.
-- **Как проверить:** `git grep -niE 'essay|rubric'` вне истории — пусто в обоих; `xrepo test api --epic e40`, `xrepo test app --epic e40`, `docs-check-repo`; на стенде `xrepo stop/up/serve --ai` с индексом клона — на Home и в «Предметах» нет «Short essays in English», в БД нет строк модуля (шаг `after`), курс Olympiad Maths и проверочная доска работают.
