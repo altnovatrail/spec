@@ -40,9 +40,12 @@ const kindFiles = (kind, bundleFile = {}) => ({
   [`widgets/${kind}.handles.json`]: JSON.stringify({ handles: [] }),
 });
 
-test("the kinds of a module are those its interactive segments and its tasks on a widget name, with each use's major version", () => {
+test("the kinds of a module are those its interactive segments and its tasks on a widget name, with each use's major version and whether a step of it hides a part", () => {
   const kinds = kindsOf([{ file: "lessons/a.yaml", lesson: interactive("cards", 1) }, { file: "lessons/b.yaml", lesson: { segments: [{ task: "t" }] } }], [{ file: "tasks/t.yaml", task: { widget: { kind: "cards", scene_schema: 2 } } }, { file: "tasks/u.yaml", task: {} }]);
-  assert.deepEqual([...kinds], [["cards", [{ file: "lessons/a.yaml", major: 1 }, { file: "tasks/t.yaml", major: 2 }]]]);
+  assert.deepEqual([...kinds], [["cards", [{ file: "lessons/a.yaml", major: 1, hides: false }, { file: "tasks/t.yaml", major: 2, hides: false }]]]);
+  const steps = [{ view: { scene: "s", moves: [] } }, { view: { scene: "s", moves: [], hidden: ["col:a"] } }];
+  const hiding = { segments: [{ interactive: { kind: "cards", scene_schema: 1, walkthrough: { steps } } }] };
+  assert.deepEqual([...kindsOf([{ file: "lessons/h.yaml", lesson: hiding }], [])], [["cards", [{ file: "lessons/h.yaml", major: 1, hides: true }]]]);
 });
 
 test("each kind a module stands on has its three files, a bundle's file that names it, its bundle's digest and the major version", () => {
@@ -54,6 +57,11 @@ test("each kind a module stands on has its three files, a bundle's file that nam
   assert.deepEqual(breaches(noHandles, cards), ["lessons/a.yaml: stands on the widget kind cards, and the module holds no widgets/cards.handles.json"]);
   assert.match(breaches(kindFiles("cards", { kind: "line" }), cards)[0], /names the kind line: it is the file of the kind cards/);
   assert.match(breaches(kindFiles("cards", { digest: "sha256:" + "0".repeat(64) }), cards)[0], /names the digest sha256:0+, and widgets\/cards\.html has sha256:/);
+  const hides = new Map([["cards", [{ file: "lessons/h.yaml", major: 1, hides: true }]]]);
+  assert.deepEqual(breaches(kindFiles("cards", { protocol: "1.3" }), hides), []);
+  assert.deepEqual(breaches(kindFiles("cards", { protocol: "1.10" }), hides), []);
+  assert.deepEqual(breaches(kindFiles("cards", { protocol: "1.2" }), hides), ["lessons/h.yaml: hides a part of a scene of cards in a step's view, and its bundle speaks the widget protocol 1.2, which has no hidden: 1.3 or later has it"]);
+  assert.deepEqual(breaches(kindFiles("cards", { protocol: "1.2" }), cards), []);
   assert.deepEqual(breaches(kindFiles("cards", { kind_version: "2.0" }), cards), ["lessons/a.yaml: names the scene_schema 1 of cards, and its bundle's file the version 2.0 of its scene schema"]);
   assert.match(breaches({ ...kindFiles("cards"), "widgets/cards.handles.json": "{" }, cards)[0], /cards\.handles\.json: is no JSON/);
   assert.match(breaches({ ...kindFiles("cards"), "widgets/cards.bundle.json": "{}" }, cards)[0], /cards\.bundle\.json: is not valid against bundle\.schema\.json of the widget protocol: \/ is refused/);

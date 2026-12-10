@@ -250,7 +250,7 @@ type StepStatementPart struct {
 // its fields marked x-open.
 //
 // What a step lays on the widget, as the widget protocol's view of a step: the scene, the position,
-// what to show and the parts highlighted.
+// what to show, the parts highlighted and the parts hidden.
 type StepView struct {
 	// The scene, by its name in the segment.
 	Scene formatv0.WidgetName `json:"scene"`
@@ -265,6 +265,9 @@ type StepView struct {
 	Solver []formatv0.StepViewSolver `json:"solver,omitzero"`
 	// The parts highlighted, by their IDs.
 	Parts []formatv0.PlaceID `json:"parts,omitzero"`
+	// The parts the step does not lay, by their IDs: which of its parts a kind can hide, and what
+	// else goes with one, the kind says.
+	Hidden []formatv0.PlaceID `json:"hidden,omitzero"`
 }
 
 // HintCall is the open view of formatv0.HintCall, the type of lesson.schema.json#/$defs/hint_call:

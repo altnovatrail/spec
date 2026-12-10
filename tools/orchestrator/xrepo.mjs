@@ -32,9 +32,12 @@ const MODULE = "github.com/altnovatrail/";
 // spec's npm packages, by the folder of node_modules/@altnovatrail/ they take.
 export const PACKAGES = { "@altnovatrail/spec": "spec", "@altnovatrail/contracts": "contracts" };
 // The npm packages of NovaTrail's other libraries, by the repository whose clone packs them, laid
-// as spec's are, so that a consumer's tests meet the library's change before its release: canvas
-// and skill-map, each packed by its build and npm pack.
-export const LIBRARIES = { canvas: ["@altnovatrail/canvas"], "skill-map": ["@altnovatrail/skill-map"] };
+// as spec's are, so that a consumer's tests meet the library's change before its release: canvas,
+// skill-map and widgets, each packed by its build and npm pack.
+export const LIBRARIES = { canvas: ["@altnovatrail/canvas"], "skill-map": ["@altnovatrail/skill-map"], widgets: ["@altnovatrail/widgets"] };
+// The recipe that installs a consumer's packages, where it is not _install: modules' package.json
+// is the tools' alone, installed by _tasks-install.
+export const INSTALL = { modules: "_tasks-install" };
 // Every package the wiring lays, by the repository that packs it.
 const SOURCES = { spec: Object.keys(PACKAGES), ...LIBRARIES };
 const SOURCE_OF = Object.fromEntries(Object.entries(SOURCES).flatMap(([repo, names]) => names.map((n) => [n, repo])));
@@ -346,12 +349,13 @@ export function wireNpm(dir, repos, deps, { install = true } = {}) {
     const clone = path.join(dir, repo);
     const id = containerId(repo, deps);
     if (install) {
+      const recipe = INSTALL[repo] ?? "_install";
       const log = path.join(dir, STAND, `${repo}-install-${stamp(deps.now())}.log`);
       try {
-        docker(deps, ["exec", "--user", "vscode", "--workdir", clone, id, "bash", "-lc", 'just _install >> "$1" 2>&1', "bash", log], { timeout: INSTALL_MS });
+        docker(deps, ["exec", "--user", "vscode", "--workdir", clone, id, "bash", "-lc", 'just "$2" >> "$1" 2>&1', "bash", log, recipe], { timeout: INSTALL_MS });
       } catch (error) {
         // docker's time-out ends the client here, not npm in the container.
-        throw new Error(`${repo}: just _install ${/no end in/.test(error.message) ? `ran past ${INSTALL_MS / 60_000} minutes and may still run in its container: wait for it before another up` : "failed"}; its log is ${log}`);
+        throw new Error(`${repo}: just ${recipe} ${/no end in/.test(error.message) ? `ran past ${INSTALL_MS / 60_000} minutes and may still run in its container: wait for it before another up` : "failed"}; its log is ${log}`);
       }
     }
     const prints = {};
@@ -401,7 +405,7 @@ export function readmeOf(epic, rows) {
     "|---|---|---|---|",
     ...rows.map((r) => `| ${r.repo} | ${r.from} | ${r.go ? r.go.map((g) => `\`${g}\``).join("<br>") : "—"} | ${r.npm ? r.npm.packages.map((p) => `\`${p}\``).join(", ") : "—"} |`),
     "",
-    "The wiring is out of git: `go.work` and `go.work.sum` by `.git/info/exclude`, the packages — spec's, and canvas's and skill-map's in app — inside `node_modules`. `package.json`, the lock files and the `spec` submodules are unchanged, and the gate aligns the submodules.",
+    "The wiring is out of git: `go.work` and `go.work.sum` by `.git/info/exclude`, the packages — spec's, canvas's and skill-map's in app, and widgets' in modules — inside `node_modules`. `package.json`, the lock files and the `spec` submodules are unchanged, and the gate aligns the submodules.",
     "",
     "## Guards of pins that fail under the wiring",
     "",

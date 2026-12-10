@@ -37,6 +37,7 @@ export const GATES = {
   canvas: TS,
   app: TS,
   "skill-map": TS,
+  widgets: TS,
 };
 // How long one recipe may run: spec's coverage and app's browsers take the longest.
 export const RECIPE_MS = 90 * 60_000;

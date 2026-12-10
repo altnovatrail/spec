@@ -260,16 +260,20 @@ export function exampleBreaches(manifest, tasks) {
 }
 
 // The widget kinds that a module's lessons and tasks stand on: a Map from each kind's name to the
-// scene_schema each use names, with the file of each use, [{ file, major }]. lessons and tasks are
-// { file, lesson } and { file, task }, each read from a file that passed its schema.
+// scene_schema each use names, with the file of each use and whether a step of it hides a part,
+// [{ file, major, hides }]. lessons and tasks are { file, lesson } and { file, task }, each read
+// from a file that passed its schema.
 export function kindsOf(lessons, tasks) {
   const kinds = new Map();
-  const use = (kind, major, file) => {
+  const use = (kind, major, file, hides = false) => {
     if (!kinds.has(kind)) kinds.set(kind, []);
-    kinds.get(kind).push({ file, major });
+    kinds.get(kind).push({ file, major, hides });
   };
   for (const { file, lesson } of lessons) {
-    for (const segment of lesson.segments ?? []) if (segment.interactive) use(segment.interactive.kind, segment.interactive.scene_schema, file);
+    for (const segment of lesson.segments ?? []) {
+      const interactive = segment.interactive;
+      if (interactive) use(interactive.kind, interactive.scene_schema, file, (interactive.walkthrough?.steps ?? []).some((step) => step.view?.hidden !== undefined));
+    }
   }
   for (const { file, task } of tasks) if (task.widget) use(task.widget.kind, task.widget.scene_schema, file);
   return kinds;
@@ -279,8 +283,9 @@ export function kindsOf(lessons, tasks) {
 // its bundle, its bundle's file or its handles file in widgets/; a file of widgets/ of no such kind,
 // or of no such name; a bundle's file or a handles file that is no JSON or does not pass the widget
 // protocol's schema, by validateBundleFile and validateHandles; and a bundle's file that names
-// another kind, a digest other than its bundle's, or a version of the scene schema whose major
-// version is not a use's scene_schema. files are the module's files by their paths from its folder.
+// another kind, a digest other than its bundle's, a version of the scene schema whose major
+// version is not a use's scene_schema, or a protocol before 1.3 where a use's step hides a part,
+// which only 1.3 says. files are the module's files by their paths from its folder.
 // Each breach { rule, file, message }.
 export function widgetBreaches(folder, files, kinds, { validateBundleFile, validateHandles }) {
   const rule = "module.widgets";
@@ -320,9 +325,17 @@ export function widgetBreaches(folder, files, kinds, { validateBundleFile, valid
     const major = Number(bundleFile.kind_version.split(".")[0]);
     for (const use of uses) {
       if (use.major !== major) breaches.push({ rule, file: use.file, message: `names the scene_schema ${use.major} of ${kind}, and its bundle's file the version ${bundleFile.kind_version} of its scene schema` });
+      if (use.hides && !speaksHidden(bundleFile.protocol)) breaches.push({ rule, file: use.file, message: `hides a part of a scene of ${kind} in a step's view, and its bundle speaks the widget protocol ${bundleFile.protocol}, which has no hidden: 1.3 or later has it` });
     }
   }
   return breaches;
+}
+
+// Whether a bundle of the protocol version given, MAJOR.MINOR, takes a step's hidden: 1.3 or a later
+// minor version of 1.
+function speaksHidden(protocol) {
+  const [major, minor] = String(protocol).split(".").map(Number);
+  return major === 1 && minor >= 3;
 }
 
 // The part of the files that no package holds, whose numbers module.widget-numbers does not read.

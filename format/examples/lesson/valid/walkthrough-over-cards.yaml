@@ -1,5 +1,6 @@
 # An interactive segment over the widget kind cards: the stage key of a lesson on signs, four steps
-# on one scene, the marks staying from step to step, then a fork of ways and a tap that the widget's
+# on one scene, the first three hiding the table of signs — its two columns — and the fourth showing
+# it, the marks staying from step to step, then a fork of ways and a tap that the widget's
 # state shows. The scenes are written by the kind's scene schema in widgets, which the format does
 # not hold: modules' gate checks them and proves the key ["B"] by the kind solver. The lesson names the class
 # it teaches to recognize and the technique it gives, and its adult's card.
@@ -74,7 +75,7 @@ segments:
             instruction: Underline the two signs in the question.
             lines: [First find the signs. Underline them in the question.]
             leading_question: What does the creature need to have? And what must it not have?
-            view: {scene: horns_no_hat, moves: []}
+            view: {scene: horns_no_hat, moves: [], hidden: ["col:horns", "col:no-hat"]}
             marks:
               places:
                 - {place: horns, mark: underline}
@@ -94,7 +95,7 @@ segments:
             instruction: Cross out every creature without horns.
             lines: ["First sign: horns. Cross out every creature that has no horns."]
             leading_question: "Point at each card and ask: horns?"
-            view: {scene: horns_no_hat, moves: []}
+            view: {scene: horns_no_hat, moves: [], hidden: ["col:horns", "col:no-hat"]}
             hint: {handle: highlight, arguments: {parts: [A]}}
             marks:
               places:
@@ -117,7 +118,7 @@ segments:
             lines: ["Second sign: no hat. Cross out every creature with a hat. Who is left? Circle it."]
             leading_question: "Point at each card that is left and ask: a hat?"
             praise: Two signs, checked one at a time — that is the safe way.
-            view: {scene: horns_no_hat, moves: []}
+            view: {scene: horns_no_hat, moves: [], hidden: ["col:horns", "col:no-hat"]}
             hint: {handle: highlight, arguments: {parts: [A]}}
             marks:
               places:
