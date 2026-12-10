@@ -300,6 +300,14 @@ type ExpectedMarks struct {
 	// The words for a wrong mark, in order: the first that matches a wrong place gives the step's
 	// words.
 	Wrong []WrongMark `json:"wrong,omitzero"`
+	// The mark a tap puts on a part of the widget on this step: a tap on a part that holds no other
+	// place puts it on, a second takes it off. The pen draws on such a step, but its strokes on the
+	// parts are not read, as scratch; a stroke on a word marks it still. The marks a tap put or the
+	// program laid on an earlier step of the stage stay, and take no tap.
+	Tap *formatv0.ExpectedMarksTap `json:"tap,omitzero"`
+	// Of a step with tap: the marks the program lays on parts once the step is right, as a ring
+	// round the one card left, which stay for the stage as the tapped marks do.
+	Lays []LaidMark `json:"lays,omitzero"`
 	// The words when no entry of wrong matches: "Some cells are still empty."
 	Otherwise formatv0.Text `json:"otherwise"`
 }
@@ -332,6 +340,17 @@ type WrongMark struct {
 	Text formatv0.Text `json:"text"`
 	// Whether the mistake is the trap of the step, which the app shows on the step's chip.
 	Trap *bool `json:"trap,omitzero"`
+}
+
+// LaidMark is the open view of formatv0.LaidMark, the type of lesson.schema.json#/$defs/laid_mark:
+// its fields marked x-open.
+//
+// A mark the program lays on a part once its step is right.
+type LaidMark struct {
+	// The part, by its ID.
+	Place formatv0.PlaceID `json:"place"`
+	// The mark laid: a ring round the part.
+	Mark string `json:"mark"`
 }
 
 // ExpectedState is the open view of formatv0.ExpectedState, the type of

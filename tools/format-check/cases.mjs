@@ -594,7 +594,9 @@ export function lessonRuleBreaches(lesson) {
 // names a scene of the segment, and a view names every scene (lesson.scene-names); a step's words
 // each have their own ID, its expected marks name each place once, a word takes mark and no other
 // mark and mark stands only on a word, and with others ignored the words for a wrong mark name only
-// a place it expects (lesson.step-places); and a fork has a right option
+// a place it expects; on a step of tap a part takes the tap's mark alone, in places and in wrong, and
+// the marks the program lays stand only there, each on a part no entry of places names, once
+// (lesson.step-places); and a fork has a right option
 // (lesson.fork-right). What only the kind knows — its parts, moves and states — is the gate's.
 function interactiveBreaches(segment, where, breaches) {
   const set = (rule, detail) => breaches.has(rule) || breaches.set(rule, detail);
@@ -618,6 +620,16 @@ function interactiveBreaches(segment, where, breaches) {
       if (misread) set("lesson.step-places", `${at}/marks/places: ${JSON.stringify(misread.group ?? misread.place)} expects ${misread.mark}, but a word takes mark and no other mark, and mark stands only on a word`);
       const wrongly = (step.marks.wrong ?? []).find((entry) => entry.mark !== undefined && entry.mark !== "none" && isWord(entry.place) !== (entry.mark === "mark"));
       if (wrongly) set("lesson.step-places", `${at}/marks/wrong: ${JSON.stringify(wrongly.place)} with ${wrongly.mark}, but a word takes mark and no other mark, and mark stands only on a word`);
+      const tap = step.marks.tap;
+      const isPart = (entry) => entry.group !== undefined || !isWord(entry.place);
+      const untappable = tap === undefined ? undefined : step.marks.places.find((entry) => isPart(entry) && (entry.group !== undefined || entry.mark !== tap));
+      if (untappable) set("lesson.step-places", `${at}/marks/places: ${JSON.stringify(untappable.group ?? untappable.place)} expects ${untappable.mark}${untappable.group ? " round a group" : ""}, but on a step of tap ${tap} a part takes that mark alone`);
+      const untapped = tap === undefined ? undefined : (step.marks.wrong ?? []).find((entry) => !isWord(entry.place) && entry.mark !== undefined && entry.mark !== "none" && entry.mark !== tap);
+      if (untapped) set("lesson.step-places", `${at}/marks/wrong: ${JSON.stringify(untapped.place)} with ${untapped.mark}, but on a step of tap ${tap} a part takes that mark alone`);
+      const laid = step.marks.lays ?? [];
+      if (laid.length > 0 && tap === undefined) set("lesson.step-places", `${at}/marks/lays: the program lays marks only on a step of tap`);
+      const misplaced = laid.map((entry) => entry.place).find((place, i, all) => isWord(place) || expected.includes(place) || all.indexOf(place) !== i);
+      if (misplaced !== undefined) set("lesson.step-places", `${at}/marks/lays: ${JSON.stringify(misplaced)} is a word, a place the step expects a mark on, or laid twice`);
       if (step.marks.others === "ignored") {
         const unread = (step.marks.wrong ?? []).find((entry) => !expected.includes(entry.place));
         if (unread) set("lesson.step-places", `${at}/marks/wrong: ${JSON.stringify(unread.place)} is no place the step expects a mark on, and marks on other places are ignored`);

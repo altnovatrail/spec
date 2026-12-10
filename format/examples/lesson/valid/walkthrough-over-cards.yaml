@@ -92,20 +92,21 @@ segments:
               - text: " but "
               - {word: no-hat, text: no hat}
               - text: "?"
-            instruction: Cross out every creature without horns.
-            lines: ["First sign: horns. Cross out every creature that has no horns."]
+            instruction: Tap every creature without horns.
+            lines: ["First sign: horns. Tap every creature that has no horns, and it goes. Tap it again to bring it back."]
             leading_question: "Point at each card and ask: horns?"
             view: {scene: horns_no_hat, moves: [], hidden: ["col:horns", "col:no-hat"]}
             hint: {handle: highlight, arguments: {parts: [A]}}
             marks:
+              tap: cross_out
               places:
                 - {place: C, mark: cross_out}
                 - {place: D, mark: cross_out}
               others: ignored
               wrong:
-                - {place: C, mark: none, text: C has no horns. Cross it out too.}
-                - {place: D, mark: none, text: D has no horns. Cross it out too.}
-              otherwise: Cross out only the creatures with no horns.
+                - {place: C, mark: none, text: C has no horns. Tap it too.}
+                - {place: D, mark: none, text: D has no horns. Tap it too.}
+              otherwise: Tap only the creatures with no horns.
           - stage: key
             role: conclude
             statement:
@@ -114,22 +115,25 @@ segments:
               - text: " but "
               - {word: no-hat, text: no hat}
               - text: "?"
-            instruction: Cross out every creature with a hat. Circle the one that is left.
-            lines: ["Second sign: no hat. Cross out every creature with a hat. Who is left? Circle it."]
+            instruction: Tap every creature with a hat. The one that is left is the answer.
+            lines: ["Second sign: no hat. Tap every creature with a hat. Who is left?"]
             leading_question: "Point at each card that is left and ask: a hat?"
             praise: Two signs, checked one at a time — that is the safe way.
             view: {scene: horns_no_hat, moves: [], hidden: ["col:horns", "col:no-hat"]}
             hint: {handle: highlight, arguments: {parts: [A]}}
             marks:
+              tap: cross_out
               places:
                 - {place: A, mark: cross_out}
-                - {place: B, mark: loop}
                 - {place: C, mark: cross_out}
                 - {place: D, mark: cross_out}
                 - {place: E, mark: cross_out}
+              lays:
+                - {place: B, mark: loop}
               wrong:
-                - {place: A, mark: loop, text: A has horns — and a hat as well. One sign is not enough., trap: true}
-                - {place: E, mark: loop, text: E has horns — and a hat as well. One sign is not enough., trap: true}
+                - {place: B, mark: cross_out, text: B has no hat. Tap only the ones with a hat.}
+                - {place: A, mark: none, text: A has horns — and a hat as well. One sign is not enough., trap: true}
+                - {place: E, mark: none, text: E has horns — and a hat as well. One sign is not enough., trap: true}
               otherwise: Look at each card that is left. Does it have a hat?
           - stage: key
             role: record

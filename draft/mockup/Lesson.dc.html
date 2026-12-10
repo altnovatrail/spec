@@ -62,14 +62,14 @@ body{margin:0}
 </sc-if>
 
 <!-- ============ The widget «Cards»: one panel, its parts split by hairlines ============ -->
-<!-- The kind cards of widgets under the tracing paper: its groups, cards, table of signs and cards of tasks, each a part at the box the script lays it in. A tap on a card is the widget's move; the pen draws over it. -->
+<!-- The kind cards of widgets under the tracing paper: its groups, cards, table of signs and cards of tasks, each a part at the box the script lays it in. A tap on a card is the widget's move; the pen draws over it. On a step whose marks have tap, a press on a card that does not move puts the step's mark on it, or takes it off: a card crossed out fades under an even red cross, fainter once an earlier step fixed it, and the one a step lays a ring round is ringed green; the pen on the cards is scratch. -->
 <sc-if value="{{W.on}}" hint-placeholder-val="{{ true }}">
 <div data-widget="cards" role="group" aria-label="The widget Cards" style="position: absolute; left: {{W.x}}px; top: {{W.y}}px; width: {{W.w}}px; height: {{W.h}}px; border-radius: 16px; background: #FFFFFF; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.08), 0 2px 10px rgba(0,0,0,0.06)"></div>
 <sc-for list="{{W.rules}}" as="r" hint-placeholder-count="1"><div aria-hidden="true" style="position: absolute; left: {{r.x}}px; top: {{r.y}}px; width: {{r.w}}px; height: {{r.h}}px; background: #E5E5EA"></div></sc-for>
 <sc-for list="{{W.titles}}" as="ti" hint-placeholder-count="2"><span style="position: absolute; left: {{ti.x}}px; top: {{ti.y}}px; font-size: {{ti.size}}px; font-weight: {{ti.weight}}; line-height: {{ti.lh}}px; color: {{ti.fg}}; white-space: nowrap">{{ti.text}}</span></sc-for>
 <sc-for list="{{W.cards}}" as="c" hint-placeholder-count="5">
 <button type="button" onClick="{{c.pick}}" tabindex="{{c.tab}}" aria-pressed="{{c.pressed}}" aria-label="{{c.aria}}" style="position: absolute; left: {{c.x}}px; top: {{c.y}}px; width: {{c.w}}px; height: {{c.h}}px; box-sizing: border-box; padding: 5px 0 0; border: 0; border-radius: 14px; background: {{c.bg}}; box-shadow: {{c.ring}}; display: flex; flex-direction: column; align-items: center; gap: 2px; font-family: inherit; color: #1D1D1F; cursor: {{c.cursor}}">
-<svg viewBox="0 0 100 100" width="{{c.size}}" height="{{c.size}}" aria-hidden="true">
+<svg viewBox="0 0 100 100" width="{{c.size}}" height="{{c.size}}" aria-hidden="true" style="opacity: {{c.fade}}">
 <rect x="{{c.k.l0x}}" y="78" width="9" height="15" rx="4" fill="{{c.k.shade}}"></rect>
 <rect x="{{c.k.l1x}}" y="78" width="9" height="15" rx="4" fill="{{c.k.shade}}"></rect>
 <rect x="{{c.k.l2x}}" y="78" width="9" height="15" rx="4" fill="{{c.k.shade}}" opacity="{{c.k.l2o}}"></rect>
@@ -88,6 +88,12 @@ body{margin:0}
 </sc-if>
 <sc-if value="{{c.hasTag}}" hint-placeholder-val="{{ false }}">
 <span style="position: absolute; top: -10px; left: 50%; transform: translateX(-50%); white-space: nowrap; font-size: 11.5px; font-weight: 700; line-height: 14px; padding: 3px 8px; border-radius: 999px; background: {{c.tagBg}}; color: #FFFFFF">{{c.tag}}</span>
+</sc-if>
+<sc-if value="{{c.hasCross}}" hint-placeholder-val="{{ false }}">
+<svg viewBox="0 0 100 100" aria-hidden="true" style="position: absolute; left: 14%; top: 10%; width: 72%; height: 68%; opacity: {{c.crossOp}}; pointer-events: none"><path d="M14 14 L86 86 M86 14 L14 86" fill="none" stroke="#C2402A" stroke-width="9" stroke-linecap="round"></path></svg>
+</sc-if>
+<sc-if value="{{c.hasRing}}" hint-placeholder-val="{{ false }}">
+<span aria-hidden="true" style="position: absolute; left: -7px; top: -7px; right: -7px; bottom: -7px; border: 3.5px solid #1D8F4E; border-radius: 50%; pointer-events: none"></span>
 </sc-if>
 </button>
 </sc-for>
@@ -488,13 +494,16 @@ function readMarks(places, strokes) {
 
 // The check marks of a step, as the format gives it: each place named holds its mark and no other,
 // and unless others are ignored no other place holds one; where the step expects one loop, the last
-// loop drawn is the answer. The first entry of wrong that matches a wrong place gives the words; a
-// ring goes round a place or group that holds a wrong mark, none round one that only lacks its own.
+// loop drawn is the answer. The program's marks, read.program, a tap's or a step's laid, count after
+// that rule, so a loop the program laid is never dropped for the last one drawn. The first entry of
+// wrong that matches a wrong place gives the words; a ring goes round a place or group that holds a
+// wrong mark, none round one that only lacks its own.
 function judgeMarks(check, read) {
   const key = (e) => (e.group ? 'g:' + [...e.group].sort().join(',') : e.place);
   const oneLoop = check.places.filter((e) => e.mark === 'loop').length === 1;
   let got = read.marks;
   if (oneLoop) got = got.filter((m) => m.mark !== 'loop').concat(read.lastLoop ? [{ ...read.lastLoop, mark: 'loop' }] : []);
+  got = got.concat(read.program || []);
   const held = new Map();
   for (const m of got) held.set(key(m), (held.get(key(m)) || []).concat([m.mark]));
   const named = new Set(check.places.map(key)), wrong = [];
@@ -556,20 +565,18 @@ const STEPS = {
     praise: 'Yes: horns — yes, hat — no. Two signs to check on every card.',
     marks: { places: SIGNS_MARKED, wrong: [{ place: 'horns', text: 'What must the creature have? Mark that word in the question.' }, { place: 'no-hat', text: 'Horns, yes. And what does the question say about the hat? Mark that too.' }],
       otherwise: 'Mark the words that tell what the creature must have — and must not have.' } },
-  'key-2': { stage: 'key', role: 'try', statement: KEY_Q, instruction: 'Cross out every creature without horns.', scene: 'key',
-    lines: ['First sign: horns. Cross out every creature that has no horns.'], leading_question: 'Point at each card and ask: horns?', hint: { handle: 'highlight', arguments: { parts: ['A'] } },
+  'key-2': { stage: 'key', role: 'try', statement: KEY_Q, instruction: 'Tap every creature without horns.', scene: 'key',
+    lines: ['First sign: horns. Tap every creature that has no horns, and it goes. Tap it again to bring it back.'], leading_question: 'Point at each card and ask: horns?', hint: { handle: 'highlight', arguments: { parts: ['A'] } },
     praise: 'Yes: C and D have no horns. Out they go.',
-    marks: { places: SIGNS_MARKED.concat(out('C', 'D')), otherwise: 'Look at the question again: horns, and no hat.',
-      wrong: ['A', 'B', 'E'].map((id) => ({ place: id, mark: 'cross_out', text: id + ' has horns. Cross out only the ones without horns.' }))
+    marks: { tap: 'cross_out', places: SIGNS_MARKED.concat(out('C', 'D')), otherwise: 'Look at the question again: horns, and no hat.',
+      wrong: ['A', 'B', 'E'].map((id) => ({ place: id, mark: 'cross_out', text: id + ' has horns. Tap only the ones without horns.' }))
         .concat(['C', 'D'].map((id) => ({ place: id, mark: 'none', text: 'A creature without horns is still there. Point at each card and ask: horns?' }))) } },
-  'key-3': { stage: 'key', role: 'conclude', statement: KEY_Q, instruction: 'Cross out every creature with a hat. Circle the one that is left.', scene: 'key',
-    lines: ['Second sign: no hat. Cross out every creature with a hat. Who is left? Circle it.'], leading_question: 'Point at each card that is left and ask: a hat?', hint: { handle: 'highlight', arguments: { parts: ['A'] } },
+  'key-3': { stage: 'key', role: 'conclude', statement: KEY_Q, instruction: 'Tap every creature with a hat. The one that is left is the answer.', scene: 'key',
+    lines: ['Second sign: no hat. Tap every creature with a hat. Who is left?'], leading_question: 'Point at each card that is left and ask: a hat?', hint: { handle: 'highlight', arguments: { parts: ['A'] } },
     praise: 'Only B: horns, and no hat.',
-    marks: { places: SIGNS_MARKED.concat(out('C', 'D', 'A', 'E'), [{ place: 'B', mark: 'loop' }]), otherwise: 'Look at each card again: horns, and no hat.',
-      wrong: [{ place: 'A', mark: 'loop', trap: true, text: 'A has horns — and a hat as well. One sign is not enough.' }, { place: 'E', mark: 'loop', trap: true, text: 'E has horns — and a hat as well. One sign is not enough.' },
-        { place: 'B', mark: 'cross_out', text: 'B has no hat. Cross out only the ones with a hat.' },
-        { place: 'A', mark: 'none', text: 'A creature with a hat is still there. Check every card that is left.' }, { place: 'E', mark: 'none', text: 'A creature with a hat is still there. Check every card that is left.' },
-        { place: 'B', mark: 'none', text: 'Who is left? Circle it.' }] } },
+    marks: { tap: 'cross_out', places: SIGNS_MARKED.concat(out('C', 'D', 'A', 'E')), lays: [{ place: 'B', mark: 'loop' }], otherwise: 'Look at each card again: horns, and no hat.',
+      wrong: [{ place: 'B', mark: 'cross_out', text: 'B has no hat. Tap only the ones with a hat.' },
+        { place: 'A', mark: 'none', trap: true, text: 'A has horns — and a hat as well. One sign is not enough.' }, { place: 'E', mark: 'none', trap: true, text: 'E has horns — and a hat as well. One sign is not enough.' }] } },
   'key-4': { stage: 'key', role: 'record', statement: KEY_Q, instruction: 'Put ✓ or ✗ in every cell of the table.', scene: 'key', table: true,
     lines: ['Now the same as a table, as in your notebook: ✓ if the card fits the sign, ✗ if not.'], leading_question: 'Row A: horns? Then: no hat?', hint: { handle: 'highlight', arguments: { parts: ['A-horns', 'A-no-hat'] } },
     praise: 'Only B’s row has two ticks. A table keeps the second sign from slipping away.',
@@ -804,12 +811,14 @@ function toD(pts) {
   return d + ' L' + f(l[0]) + ' ' + f(l[1]);
 }
 const inkOf = (at) => (at.startsWith('key-') ? 'key' : at);
+// How far a press may move, in the sheet's units, and still be a tap.
+const TAP_REACH = 10;
 const sameJSON = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { at: 'riddle', tool: 'pen', ink: {}, kept: {}, live: null, verdict: null, rings: [], ok: false, hint: false, trap: false, pick1: null, tried: [], opts: false, recog: null, why: null, pop: null };
+    this.state = { at: 'riddle', tool: 'pen', ink: {}, kept: {}, prog: {}, live: null, verdict: null, rings: [], ok: false, hint: false, trap: false, pick1: null, tried: [], opts: false, recog: null, why: null, pop: null };
   }
   phone() { return this.props.device === 'phone'; }
   dev() { return DEV[this.phone() ? 'phone' : 'ipad']; }
@@ -833,16 +842,51 @@ class Component extends DCLogic {
     const s = this.state, key = inkOf(s.at);
     this.setState({ ink: { ...s.ink, [key]: (s.ink[key] || []).concat(list.map((pts) => ({ pts, d: toD(pts) }))) }, ...this.inkChanged() });
   }
-  // Ink changed on a step judged by its marks: its verdict no longer holds, and the step is checked again.
-  inkChanged() { const step = this.step(); return step && step.marks ? { rings: [], ok: false, verdict: null, trap: false } : { rings: [] }; }
+  // Ink changed on a step judged by its marks: its verdict no longer holds, the marks its Correct laid
+  // go with it, and the step is checked again. list is the stage's program marks as they are to be.
+  inkChanged(list) {
+    const s = this.state, step = this.step(), key = inkOf(s.at);
+    if (!step || !step.marks) return { rings: [] };
+    return { rings: [], ok: false, verdict: null, trap: false, prog: { ...s.prog, [key]: (list || s.prog[key] || []).filter((m) => m.fixed || !m.laid) } };
+  }
+  // The program's marks of the stage open now, each { place, mark, fixed, laid }: put by a tap on a
+  // part, or laid by a step once it is right; fixed when the step moves on, and drawn on every step of the stage.
+  progOf() { return this.state.prog[inkOf(this.state.at)] || []; }
+  // A tap on a part, on a step whose marks have tap: the step's mark put on it, or the program's mark
+  // it holds taken off; a part whose mark an earlier step fixed takes no tap.
+  tapPart(id) {
+    const tap = (this.step().marks || {}).tap, list = this.progOf(), held = list.find((m) => m.place === id);
+    if (!tap || (held && held.fixed)) return;
+    this.setState(this.inkChanged(held ? list.filter((m) => m !== held) : list.concat([{ place: id, mark: tap, fixed: false, laid: false }])));
+  }
+  // The innermost part of the widget under a point of the sheet, by its box.
+  partAt(p) {
+    const { W } = this.layout(), area = (b) => b.width * b.height;
+    const under = (W ? W.parts : []).filter((pt) => p[0] >= pt.box.x && p[0] <= pt.box.x + pt.box.width && p[1] >= pt.box.y && p[1] <= pt.box.y + pt.box.height);
+    return under.length ? under.reduce((a, b) => (area(b.box) < area(a.box) ? b : a)).id : null;
+  }
   fresh(extra) { return { verdict: null, rings: [], ok: false, hint: false, trap: false, opts: false, pop: null, ...extra }; }
   go(at, extra) { this.setState({ ...this.fresh({ at, why: at === 'box' ? null : this.state.why }), ...extra }); }
-  next() { const s = this.state, i = ORDER.indexOf(s.at), key = inkOf(s.at), list = s.ink[key] || [], words = this.layout().P.words, on = (st) => st.pts.length > 0 && onWords(strokeOf(st.pts), words.map(placeOf)).length > 0, marked = new Set(readMarks(words, list.map((st) => st.pts)).marks.map((m) => m.place)), keep = ((this.step().marks || {}).places || []).filter((e) => e.mark === 'mark' && marked.has(e.place)).map((e) => e.place); this.go(ORDER[Math.min(i + 1, ORDER.length - 1)], words.length ? { ink: { ...s.ink, [key]: list.filter((st) => !on(st)) }, kept: { ...s.kept, [key]: [...new Set([...(s.kept[key] || []), ...keep])] } } : {}); }
+  // The next step: the strokes on the question's words go, the words the step expects marked stay
+  // under the marker, and the program's marks are fixed, to the stage's end.
+  next() {
+    const s = this.state, i = ORDER.indexOf(s.at), key = inkOf(s.at), list = s.ink[key] || [], words = this.layout().P.words;
+    const on = (st) => st.pts.length > 0 && onWords(strokeOf(st.pts), words.map(placeOf)).length > 0, marked = new Set(readMarks(words, list.map((st) => st.pts)).marks.map((m) => m.place));
+    const keep = ((this.step().marks || {}).places || []).filter((e) => e.mark === 'mark' && marked.has(e.place)).map((e) => e.place);
+    const prog = { ...s.prog, [key]: (s.prog[key] || []).map((m) => ({ ...m, fixed: true })) };
+    this.go(ORDER[Math.min(i + 1, ORDER.length - 1)], words.length ? { ink: { ...s.ink, [key]: list.filter((st) => !on(st)) }, kept: { ...s.kept, [key]: [...new Set([...(s.kept[key] || []), ...keep])] }, prog } : { prog });
+  }
+  // Check: on a step of taps the strokes are read on the question's words alone, the pen on the parts
+  // being scratch; the words kept read marked, and the program's marks count as they are.
   check() {
-    const s = this.state, step = this.step(), strokes = (s.ink[inkOf(s.at)] || []).map((st) => st.pts);
-    if (!strokes.length) return this.setState({ verdict: { kind: 'info', title: 'The sheet is empty', text: 'First mark the sheet: circle, cross out or underline.' }, rings: [] });
-    const read = readMarks(this.places(), strokes), kept = (s.kept[inkOf(s.at)] || []).filter((w) => !read.marks.some((m) => m.place === w && m.mark === 'mark')), res = judgeMarks(step.marks, { ...read, marks: read.marks.concat(kept.map((w) => ({ place: w, mark: 'mark' }))) });
-    if (res.right) return this.setState({ verdict: { kind: 'ok', title: 'Correct', text: step.praise }, rings: [], ok: true, trap: false });
+    const s = this.state, step = this.step(), key = inkOf(s.at), strokes = (s.ink[key] || []).map((st) => st.pts), prog = s.prog[key] || [];
+    if (!strokes.length && !(s.kept[key] || []).length && !prog.length) return this.setState({ verdict: { kind: 'info', title: 'The sheet is empty', text: 'First mark the sheet: circle, cross out or underline.' }, rings: [] });
+    const read = readMarks(this.places().filter((p) => !step.marks.tap || p.as === 'word'), strokes), kept = (s.kept[key] || []).filter((w) => !read.marks.some((m) => m.place === w && m.mark === 'mark'));
+    const res = judgeMarks(step.marks, { ...read, marks: read.marks.concat(kept.map((w) => ({ place: w, mark: 'mark' }))), program: prog.map(({ place, mark }) => ({ place, mark })) });
+    if (res.right) {
+      const lays = (step.marks.lays || []).filter((e) => !prog.some((m) => m.place === e.place && m.mark === e.mark)).map((e) => ({ place: e.place, mark: e.mark, fixed: false, laid: true }));
+      return this.setState({ verdict: { kind: 'ok', title: 'Correct', text: step.praise }, rings: [], ok: true, trap: false, prog: { ...s.prog, [key]: prog.concat(lays) } });
+    }
     this.setState({ verdict: { kind: 'no', title: 'Not yet', text: res.text }, rings: res.rings, ok: false, trap: res.trap });
   }
   inkDown = (e) => {
@@ -862,12 +906,16 @@ class Component extends DCLogic {
     pen.pts.push(p);
     this.setState({ live: toD(pen.pts) });
   };
+  // A press that does not move, on a part, on a step whose marks have tap, is a tap on the part, not a
+  // stroke; any other press draws, on the parts as scratch.
   inkUp = () => {
     if (this.erasing) { this.erasing = null; return; }
     const pen = this.pen;
     if (!pen) return;
     this.pen = null;
     this.setState({ live: null });
+    const p0 = pen.pts[0], still = pen.pts.every((q) => squared(q, p0) <= TAP_REACH * TAP_REACH), part = (this.step().marks || {}).tap && still ? this.partAt(p0) : null;
+    if (part) return this.tapPart(part);
     this.addStrokes([pen.pts]);
   };
   eraseAt(p) {
@@ -885,7 +933,7 @@ class Component extends DCLogic {
     const solo = step.task, tried = s.tried || [], wrongs = solo ? tried.filter((x) => x !== solo.key) : [];
     const soloOk = !!solo && tried.includes(solo.key), last = tried[tried.length - 1];
     const ok = at === 'riddle' ? !!s.pick1 : at === 'recognize' ? s.recog === 'q2' : solo ? soloOk : s.ok;
-    const marksStep = !!step.marks, drawStage = !!step.marks || !!solo;
+    const marksStep = !!step.marks, drawStage = !!step.marks || !!solo, tapStep = !!(step.marks && step.marks.tap);
     const why = at === 'box' && s.ok ? STEPS.why : null, whyOpt = why && s.why != null ? why.fork.options[s.why] : null;
     const shownIds = s.hint && !ok && step.hint ? step.hint.arguments.parts : [];
     const box = (ids, pad) => {
@@ -899,7 +947,12 @@ class Component extends DCLogic {
     const card = ({ c, sz, group }) => {
       const label = group ? '' : c.id, o = { id: c.id, k: look(c), label, hasLabel: !!label, labelSize: sz.lab || 12, size: sz.svg,
         bg: group === 'bips' ? '#E8F1FD' : solo ? 'rgba(245,245,247,0.92)' : '#F5F5F7', ring: 'none', hasTag: false, tag: '', tagBg: '#636366',
-        aria: describe(c, label), pick: null, tab: '-1', pressed: 'false', cursor: 'default' };
+        aria: describe(c, label), pick: null, tab: '-1', pressed: 'false', cursor: 'default', fade: 1, hasCross: false, crossOp: 1, hasRing: false };
+      // The program's marks on the card: crossed out, faded under a red cross, fainter once an earlier step fixed it; the one left ringed green.
+      const held = group ? [] : (s.prog[inkOf(at)] || []).filter((m) => m.place === c.id), cross = held.find((m) => m.mark === 'cross_out');
+      if (cross) Object.assign(o, { fade: 0.32, hasCross: true, crossOp: cross.fixed ? 0.45 : 1, aria: o.aria + ' — crossed out' });
+      if (held.some((m) => m.mark === 'loop')) Object.assign(o, { hasRing: true, aria: o.aria + ' — ringed' });
+      if (tapStep && !group && !(cross && cross.fixed)) Object.assign(o, { pick: () => this.tapPart(c.id), tab: '0', pressed: String(!!cross), cursor: 'pointer' });
       if (at === 'riddle' && !group) {
         const on = s.pick1 === c.id;
         Object.assign(o, { pick: () => set({ pick1: c.id }), tab: '0', cursor: 'pointer', pressed: String(on), ring: on ? '0 0 0 3px #0071E3' : 'none', hasTag: on, tag: 'my pick', tagBg: '#0071E3' });
@@ -933,7 +986,7 @@ class Component extends DCLogic {
       canDraw: drawStage, cursor: s.tool === 'eraser' ? 'cell' : 'crosshair',
       pen: () => set({ tool: 'pen' }), eraser: () => set({ tool: 'eraser' }), penOn: String(s.tool === 'pen'), eraserOn: String(s.tool === 'eraser'),
       penBg: s.tool === 'pen' ? '#0071E3' : 'transparent', penFg: s.tool === 'pen' ? '#FFFFFF' : '#1D1D1F', eraserBg: s.tool === 'eraser' ? '#0071E3' : 'transparent', eraserFg: s.tool === 'eraser' ? '#FFFFFF' : '#1D1D1F',
-      undo: () => { const key = inkOf(at); set({ ink: { ...s.ink, [key]: (s.ink[key] || []).slice(0, -1) }, ...this.inkChanged() }); },
+      undo: () => { const key = inkOf(at), list = s.ink[key] || []; if (list.length) set({ ink: { ...s.ink, [key]: list.slice(0, -1) }, ...this.inkChanged() }); },
       paths: drawStage ? (s.ink[inkOf(at)] || []).map((st) => ({ d: st.d })) : [], hasLive: !!s.live, live: s.live || '',
       rings: ringIds.map((id) => box(id, 5)).filter(Boolean),
       shown: shownIds.map((id) => box(id, 6)).filter(Boolean),
@@ -1031,7 +1084,7 @@ class Component extends DCLogic {
       const st = j < stageIdx ? 'done' : j === stageIdx ? 'now' : 'todo'; const shut = st === 'todo' && !isEnd;
       return { name: j + 1 + ' · ' + x.name, desc: x.desc, mins: x.mins, current: st === 'now' ? 'step' : 'false', bg: st === 'now' ? '#E5F0FF' : 'transparent', mark: st === 'done' ? '✓' : String(j + 1), shut: String(shut), isShut: shut, notShut: !shut, cursor: shut ? 'default' : 'pointer', nameFg: shut ? '#6E6E73' : '#1D1D1F',
         dotBg: st === 'done' ? '#34C759' : st === 'now' ? '#0071E3' : '#FFFFFF', dotFg: st === 'todo' ? '#6E6E73' : '#FFFFFF', dotRing: st === 'todo' ? 'inset 0 0 0 1.5px #C7C7CC' : 'none',
-        jump: () => shut ? set({ pop: null }) : this.setState({ ...this.fresh({ at: x.first }), ink: { ...s.ink, [inkOf(x.first)]: [] }, kept: { ...s.kept, [inkOf(x.first)]: [] }, tried: x.key === 'practice' ? [] : tried, recog: x.key === 'recognize' ? null : s.recog, pick1: x.key === 'riddle' ? null : s.pick1, why: null }) };
+        jump: () => shut ? set({ pop: null }) : this.setState({ ...this.fresh({ at: x.first }), ink: { ...s.ink, [inkOf(x.first)]: [] }, kept: { ...s.kept, [inkOf(x.first)]: [] }, prog: { ...s.prog, [inkOf(x.first)]: [] }, tried: x.key === 'practice' ? [] : tried, recog: x.key === 'recognize' ? null : s.recog, pick1: x.key === 'riddle' ? null : s.pick1, why: null }) };
     });
     v.tricks = BOX.map((t) => ({ ...t, bg: t.isNew ? '#F7F2FE' : '#F5F5F7', ring: t.isNew ? 'inset 0 0 0 1px #D9C8F5' : 'none' }));
     const sec = (title, o) => ({ title, hasText: !!o.text, text: o.text || '', hasItems: !!o.items, items: (o.items || []).map((text) => ({ text })), hasTable: !!o.table, alt: o.alt || '' });

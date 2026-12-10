@@ -101,6 +101,8 @@ const draw = (t, list) => {
   sgC(t).addStrokes(list.flatMap(([mark, id]) => HAND[mark](boxes[id])));
 };
 const out = (...ids) => ids.map((id) => ["cross_out", id]);
+// Taps on the cards of a step whose marks have tap, each putting the step's mark on its card or taking it off.
+const tap = (t, ...ids) => { for (const id of ids) sg(t).W.cards.find((c) => c.id === id).pick(); };
 // The table of signs filled in, row by row: ✓ where the card has the sign — B's second in two strokes —, ✗ where it has not; wrong, the cells to fill the other way.
 const TABLE = { A: ["tick", "cross"], B: ["tick", "tick"], C: ["cross", "cross"], D: ["cross", "tick"], E: ["tick", "cross"] };
 const table = (wrong = []) =>
@@ -459,33 +461,33 @@ export const STATES = [
   { name: "signs-empty", title: "Key, step 1, Check on an empty sheet: what to mark, and nothing checked", from: "signs-riddle-picked", shows: "First mark the sheet", run: (t) => (next(t), check(t)) },
   { name: "signs-key-1-lit", title: "Key, step 1 of 4, Notice: a wave over horns — the word under the marker as soon as the stroke lands, no verdict yet", from: "signs-riddle-picked", shows: "Underline or circle the two signs in the question.", run: (t) => (next(t), draw(t, [["wave", "horns"]])) },
   { name: "signs-key-1-right", title: "Key, step 1 of 4, Notice: a wave over horns and a ring round no hat with its question mark, both under the marker, Correct, and Next step", from: "signs-key-1-lit", shows: "Two signs to check on every card.", run: (t) => (draw(t, [["ring", "no-hat"]]), check(t)) },
-  { name: "signs-key-2-not-yet", title: "Key, step 2, Try: the question clean, horns and no hat under the marker; a card with horns crossed out — Not yet, its words, a ring round each place to look at again", from: "signs-key-1-right", shows: "A has horns. Cross out only the ones without horns.", run: (t) => (next(t), draw(t, out("A", "C")), check(t)) },
+  { name: "signs-key-2-not-yet", title: "Key, step 2, Try: the question clean, horns and no hat under the marker; A, with horns, and C tapped, each faded under a red cross — Not yet, its words, a ring round A alone", from: "signs-key-1-right", shows: "A has horns. Tap only the ones without horns.", run: (t) => (next(t), tap(t, "A", "C"), check(t)) },
   { name: "signs-key-2-hint", title: "Key, step 2, Hint before a verdict: the question clean, its signs under the marker; the leading question, and the tutor shows card A on the widget by show", from: "signs-key-1-right", shows: "Point at each card and ask: horns?", run: (t) => (next(t), sg(t).v.askHint()) },
   {
     name: "signs-key-3-trap",
-    title: "Key, step 3, Conclude: a card with a hat circled — the trap on the step's chip, its words, the rings",
+    title: "Key, step 3, Conclude: C and D fixed by step 2, E tapped, A with its hat left — the trap on the step's chip, its words, and no ring",
     from: "signs-key-1-right",
-    shows: "One sign is not enough.",
+    shows: "A has horns — and a hat as well.",
     run: (t) => {
       next(t);
-      draw(t, out("C", "D"));
+      tap(t, "C", "D");
       check(t);
       next(t);
-      draw(t, [["loop", "A"]]);
+      tap(t, "E");
       check(t);
     },
   },
   {
     name: "signs-key-3-right",
-    title: "Key, step 3: the cards with a hat crossed out, the one left circled, Correct",
+    title: "Key, step 3: C and D fixed by step 2, A and E tapped, Correct, and the program's green ring round B, the one left",
     from: "signs-key-1-right",
     shows: "Only B: horns, and no hat.",
     run: (t) => {
       next(t);
-      draw(t, out("C", "D"));
+      tap(t, "C", "D");
       check(t);
       next(t);
-      draw(t, [...out("A", "E"), ["loop", "B"]]);
+      tap(t, "A", "E");
       check(t);
     },
   },
