@@ -71,7 +71,7 @@ export declare type GetSkillMapResponse = Message<"novatrail.api.v1.GetSkillMapR
 
   /**
    * The state of each skill of the graph whose assessability is `verdict`, by its local ID. A skill
-   * of `rubric` or `none` has none, and so no pool and no count of its tasks.
+   * of `none` has none, and so no pool and no count of its tasks.
    *
    * @generated from field: repeated novatrail.api.v1.SkillState skills = 2;
    */
@@ -462,7 +462,7 @@ export declare type ModuleSkills = Message<"novatrail.api.v1.ModuleSkills"> & {
   /**
    * The state of each skill of the graph whose assessability is `verdict`, by its local ID, as
    * `GetSkillMapResponse.skills` gives it, `pool_tasks` and `solved_tasks` among its fields. A
-   * skill of `rubric` or `none` has none.
+   * skill of `none` has none.
    *
    * @generated from field: repeated novatrail.api.v1.SkillState skills = 3;
    */
@@ -1222,8 +1222,7 @@ export declare type PortraitLetter = Message<"novatrail.api.v1.PortraitLetter"> 
   taskCount: number;
 
   /**
-   * The essays it rests on: the attempts of a task with a rubric begun in that window with a
-   * submission that ended with a feedback.
+   * No longer used: no task is an essay, and `api` gives 0.
    *
    * @generated from field: int32 essay_count = 6;
    */
@@ -1363,8 +1362,8 @@ export declare type IndicatorCounts = Message<"novatrail.api.v1.IndicatorCounts"
   /**
    * The skills of the cognitive map mastered at the period's end — of the window and of the current
    * week the request —, by the modules' current versions, as the history replays them, by the
-   * model or by their tasks then (`SkillState.mastery_band`). A skill with a rubric or without
-   * assessment is never mastered.
+   * model or by their tasks then (`SkillState.mastery_band`). A skill without assessment is
+   * never mastered.
    *
    * @generated from field: int32 mastered = 1;
    */
@@ -1382,8 +1381,8 @@ export declare type IndicatorCounts = Message<"novatrail.api.v1.IndicatorCounts"
   /**
    * The attempts that count for the answers: those of tasks of a module, of any module, begun in
    * the period by the time zone and closed, whose evidence the learner model reads, but not one
-   * whose outcome is "unchecked". An attempt of a task with a rubric gives no evidence and is not
-   * among them, nor is one left with no wrong answer, one grown-up mode acted on, or one of a task
+   * whose outcome is "unchecked". Not among them is one
+   * left with no wrong answer, one grown-up mode acted on, or one of a task
    * from paper or of a module on the sheet.
    *
    * @generated from field: int32 answered_attempts = 3;
@@ -1409,7 +1408,7 @@ export declare type IndicatorCounts = Message<"novatrail.api.v1.IndicatorCounts"
 
   /**
    * The days of the period, by the time zone, on which an attempt of a task of a module began, of
-   * any module and of a task with a rubric too. An attempt of a task from paper or of a module on
+   * any module. An attempt of a task from paper or of a module on
    * the sheet counts none: `api` keeps no time of it once it ends. Neither do the worked examples
    * and demos of a lesson: they are no attempt, and `api` does not know them.
    *
@@ -1672,7 +1671,7 @@ export declare type AttemptRecord = Message<"novatrail.api.v1.AttemptRecord"> & 
   chosenAt?: Timestamp | undefined;
 
   /**
-   * On a task with a rubric: each submission, in order, with how it ended and its feedback's marks.
+   * No longer used: no task is an essay, and `api` gives none.
    *
    * @generated from field: repeated novatrail.api.v1.EssayRecord essay_submissions = 9;
    */
@@ -1698,7 +1697,7 @@ export declare type AttemptRecord = Message<"novatrail.api.v1.AttemptRecord"> & 
 
   /**
    * The `title` of each skill that the task trains, of a solved attempt alone, one closed
-   * `CLOSE_REASON_CORRECT`, `CLOSE_REASON_SOLUTION_SHOWN` or `CLOSE_REASON_DONE`: the primary
+   * `CLOSE_REASON_CORRECT` or `CLOSE_REASON_SOLUTION_SHOWN`: the primary
    * skills of its items, each item's own or else the task's, each once, in the order of the items
    * and of their lists, in the module's explanation language, from the skill graph of the package
    * of the version the attempt went on. Empty at any other attempt: the skills of a task are
@@ -1718,7 +1717,8 @@ export declare type AttemptRecord = Message<"novatrail.api.v1.AttemptRecord"> & 
 export declare const AttemptRecordSchema: GenMessage<AttemptRecord>;
 
 /**
- * A submission of an essay in the progress of a profile.
+ * A submission of an essay in the progress of a profile: no longer used, as
+ * `AttemptRecord.essay_submissions`.
  *
  * @generated from message novatrail.api.v1.EssayRecord
  */
@@ -1738,8 +1738,7 @@ export declare type EssayRecord = Message<"novatrail.api.v1.EssayRecord"> & {
   end: SubmissionEnd;
 
   /**
-   * Beside `SUBMISSION_END_FEEDBACK`: the mark of each criterion of the rubric, in the order of
-   * the criteria.
+   * Beside `SUBMISSION_END_FEEDBACK`: the mark of each criterion, in their order.
    *
    * @generated from field: repeated novatrail.api.v1.CriterionMark criterion_marks = 3;
    */
@@ -1881,7 +1880,7 @@ export enum AnchorSkillReason {
   NOBODY_TEACHES = 3,
 
   /**
-   * Unknown: only skills that cannot be mastered, of `rubric` or `none`, or with no band they are
+   * Unknown: only skills that cannot be mastered, of `none`, or with no band they are
    * taught at, teach it.
    *
    * @generated from enum value: ANCHOR_SKILL_REASON_ONLY_UNASSESSABLE = 4;
@@ -1930,8 +1929,7 @@ export enum LetterOccasion {
 export declare const LetterOccasionSchema: GenEnum<LetterOccasion>;
 
 /**
- * The mark of a criterion in a feedback. A mark its build does not know `app` reads as
- * `CRITERION_MARK_NOT_ASSESSED`.
+ * The mark of a criterion in a feedback: no longer used, as `EssayRecord`.
  *
  * @generated from enum novatrail.api.v1.CriterionMark
  */
@@ -2009,8 +2007,8 @@ export declare const ProgressService: GenService<{
    * start of the window of the indicators, by the time zone the request names. The graphs, their
    * tiers and the areas of the skills `app` takes by the digest of each module. It leaves out a
    * module with no current version for the learner and a module on the sheet, whose tasks give no
-   * evidence, and gives no state of a skill with a rubric or without assessment, as `GetSkillMap`
-   * gives none. A learning action needs the right `can_learn`, and an action of an adult
+   * evidence, and gives no state of a skill without assessment, as `GetSkillMap` gives
+   * none. A learning action needs the right `can_learn`, and an action of an adult
    * `can_view`; a time zone that `api` does not know gets `invalid_argument`. It has no refusal of
    * its own: a profile with no module to show gets no module.
    *
@@ -2067,8 +2065,8 @@ export declare const ProgressService: GenService<{
    * over the window of the 28 days that end with the day of the request, by the time zone the
    * request names; over the 28 days before them, for the change; and week by week over the weeks
    * of the history, for the sparklines. Each count's comment says what it leaves out: an attempt
-   * of a task with a rubric is in no count of answers, an attempt of a task from paper or of a
-   * module on the sheet and the demos of a lesson in no count at all. The learner sees them, a
+   * of a task from paper or of a module on the sheet and the demos of a lesson are in no count at
+   * all. The learner sees them, a
    * child too: a learning action needs the right `can_learn`, and an action of an adult
    * `can_view`; a time zone that `api` does not know gets `invalid_argument`.
    *

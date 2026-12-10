@@ -366,14 +366,14 @@ export enum WorkKind {
   HANDWRITING = 1,
 
   /**
-   * An essay: a task with a rubric.
+   * An essay: no longer used, since no task is an essay, and `api` gives no work of it.
    *
    * @generated from enum value: WORK_KIND_ESSAY = 2;
    */
   ESSAY = 2,
 
   /**
-   * A drawing: a task with no item checked and no rubric.
+   * A drawing: a task with no item checked.
    *
    * @generated from enum value: WORK_KIND_DRAWING = 3;
    */

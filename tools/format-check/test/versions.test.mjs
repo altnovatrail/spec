@@ -159,8 +159,6 @@ test("a check is compared by what decides its verdict and its trap", () => {
   other(slot({ kind: "state", predicate: "state == scene" }, { binding: "widget" }), slot({ kind: "state", predicate: "scene == state" }, { binding: "widget" }));
   other(slot({ kind: "state", predicate: "value > 1" }, { binding: "widget" }), slot({ kind: "predicate", predicate: "value > 1" }));
   same(slot({ kind: "choice", key: "a", option_keys: [{ option: "a", key: 1 }, { option: "b", key: 2 }] }, { binding: "choice", options: ["a", "b"] }), slot({ kind: "choice", key: "a" }, { binding: "choice", options: ["a", "b"] }));
-  same(slot({ kind: "rubric", criteria: [{ text: "One." }] }), slot({ kind: "rubric", criteria: [{ text: "Two." }] }));
-  other(slot({ kind: "rubric", criteria: [] }), slot({ kind: "number", key: "1" }));
   assert.throws(() => checkMeaningOf(slot({ kind: "text", key: "a" })), /compares no check of the kind text/);
 });
 

@@ -158,8 +158,8 @@ export function packageFromFiles(files) {
 // unless given, and the key and the set of options — the check's own, or the slot's when it is bound
 // choice — as a choice of that notation compares them; for time, the key by its hours and minutes;
 // for predicate and state, the predicate as written; and the set of trap values, each the value as
-// the check compares it with its trap. A rubric gives no verdict: its criteria are compared apart. A canonical
-// text, so that two checks of one meaning give the same one.
+// the check compares it with its trap. A canonical text, so that two checks of one meaning give the
+// same one.
 export function checkMeaningOf(slot) {
   const { check } = slot;
   const set = (items) => [...new Set(items)].sort(byCodeUnits);
@@ -174,7 +174,7 @@ export function checkMeaningOf(slot) {
   }
   else if (check.kind === "time") Object.assign(meaning, { key: comparableOf(slot, check.key), traps: set(traps) });
   else if (check.kind === "predicate" || check.kind === "state") meaning.predicate = check.predicate;
-  else if (check.kind !== "rubric") throw new Error(`format-check compares no check of the kind ${check.kind}: tools/format-check/versions.mjs has to`);
+  else throw new Error(`format-check compares no check of the kind ${check.kind}: tools/format-check/versions.mjs has to`);
   return canonicalText(meaning);
 }
 
@@ -295,7 +295,7 @@ function compareSolvingSteps(before, after, change) {
 }
 
 // The items and answer slots of two tasks, by their places: their number, the binding of each slot,
-// what decides its verdict and trap, and the criteria of a rubric. withChecks is false
+// and what decides its verdict and trap. withChecks is false
 // for a template as written, whose checks are compared through its instances.
 function compareItems(at, before, after, change, withChecks = true) {
   if (before.items.length !== after.items.length) return change(`${at}/items`, "major", "the number of items changes");
@@ -308,7 +308,6 @@ function compareItems(at, before, after, change, withChecks = true) {
       if (slot.binding !== is[number].binding) return change(here, "major", "the binding changes");
       if (!withChecks) return;
       if (checkMeaningOf(slot) !== checkMeaningOf(is[number])) change(here, "major", "what decides the verdict or the trap changes");
-      else if (slot.check.kind === "rubric" && differ(slot.check.criteria, is[number].check.criteria)) change(here, "minor", "the criteria of the rubric change");
     });
   });
 }

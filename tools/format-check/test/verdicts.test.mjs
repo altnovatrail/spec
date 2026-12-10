@@ -169,7 +169,7 @@ test("a predicate reads an integer, and leaves the rest to Starlark", () => {
 });
 
 test("a kind with no verdict is an error of the caller", () => {
-  assert.throws(() => verdictOf({ kind: "rubric", criteria: [{ text: "Paragraphs." }] }, "An essay."), /no verdict of the check kind rubric/);
+  assert.throws(() => verdictOf({ kind: "text", key: "a" }, "a"), /no verdict of the check kind text/);
 });
 
 test("an answer slot's check breaks the rules of a task that it shows by itself", () => {

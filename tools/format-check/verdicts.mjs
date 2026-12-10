@@ -7,7 +7,6 @@ import { canonicalTextOrNull } from "./canonical.mjs";
 import { holdsPlaceholder } from "./templates.mjs";
 
 export const VERDICT_KINDS = ["number", "fraction", "choice", "time", "predicate", "state"];
-export const FEEDBACK_KINDS = ["rubric"];
 
 // A superscript or a subscript digit becomes U+FFFD, which no notation takes, so that NFKC does not
 // make 7² into 72 (step 1); a unit such as cm² goes through the same step, and still matches. So

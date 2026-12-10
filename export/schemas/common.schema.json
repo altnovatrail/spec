@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/spec/export/11/common.schema.json",
+  "$id": "https://altnovatrail.github.io/spec/export/12/common.schema.json",
   "title": "Common definitions",
   "description": "What the files of an export share: IDs, times, days, the age categories, consents, counters of quota, what a stored work is, and an image and a frame of a page from paper.",
   "$defs": {
@@ -24,10 +24,9 @@
     "work_kind": {
       "enum": [
         "handwriting",
-        "essay",
         "drawing"
       ],
-      "description": "What a stored work is, by its task: handwriting on an item with a verdict, an essay by a rubric, or a drawing."
+      "description": "What a stored work is, by its task: handwriting on an item with a verdict, or a drawing."
     },
     "id": {
       "type": "string",

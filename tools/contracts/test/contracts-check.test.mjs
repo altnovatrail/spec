@@ -338,8 +338,8 @@ test("the observation is checked by its vectors, and has some", () => {
   assert.deepEqual(errors, []);
   assert.ok(stats.vectors > 0 && stats.cases > stats.vectors, JSON.stringify(stats));
   assert.match(summary(stats), new RegExp(`, ${stats.vectors} files of test vectors with ${stats.cases} cases, `));
-  edit(dir, "contracts/vectors/observation/v1/essay.json", '"submission": "unreadable"', '"submission": "assessment"');
-  expectEach(dir, /^contracts\/vectors\/observation\/v1\/essay\.json:\d+: case \d+: the submission ends unreadable, not assessment$/);
+  edit(dir, "contracts/vectors/observation/v1/times.json", '"canvas": {"kind": "workbook"}', '"canvas": {"kind": "slate"}');
+  expectEach(dir, /^contracts\/vectors\/observation\/v1\/times\.json:\d+: canvas is not a canvas of the module format: /);
 });
 
 test("an example is of a package that contracts/ has and whose examples the check reads", () => {

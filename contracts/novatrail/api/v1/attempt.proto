@@ -1,8 +1,8 @@
 syntax = "proto3";
 
 // The checking of an attempt in the contract between `app` and `api`: the submission of the work
-// and the verdict, the tutor's words and marks, hints, grown-up mode, and "Done" on a task with a
-// rubric — of a task of a module, and of a task from the learner's paper, whose attempts
+// and the verdict, the tutor's words and marks, hints and grown-up mode — of a task of a module,
+// and of a task from the learner's paper, whose attempts
 // `PaperService` begins. What each message means, what never reaches the device, and what a repeat
 // with the same idempotency key answers are the rules of contracts/README.md for
 // the contract between `app` and `api`.
@@ -21,7 +21,7 @@ import "novatrail/observation/v1/observation.proto";
 // sign-in service and may get the refusals of every request with a token, which the comment of
 // `AccountService` names with what `app` does on each; a request of a profile whose consent is not
 // confirmed gets `CAUSE_NO_CONSENT`, and one of a profile whose age is to be given again
-// `CAUSE_AGE_NEEDED`. An answer that closes the attempt by a correct answer or by "Done"
+// `CAUSE_AGE_NEEDED`. An answer that closes the attempt by a correct answer
 // says what comes next, `next`: an attempt begins by
 // `LearningService`. The engine's choice in `next` goes by the route to AI that the request
 // names, the own key's by the provider of its `own_key` or by its `own_key_provider`, or platform
@@ -50,17 +50,10 @@ service AttemptService {
   // of the reading can say when the work went on to the next model. It names no model and calls
   // no AI; a Check not going, or done, is `going` false.
   rpc GetCheckProgress(GetCheckProgressRequest) returns (GetCheckProgressResponse);
-  // Sends the sheet of a task with a rubric, an essay, for its feedback: one request, reading and
-  // assessment both. Refusals: `CAUSE_ATTEMPT_CLOSED`, before any call of AI,
-  // `CAUSE_KEY_NOT_FOR_PROFILE`, `CAUSE_KEY_ALREADY_USED` and `CAUSE_STILL_GOING`. A repeat with
-  // the same idempotency key gets how the submission ended, without the text read and the words of
-  // the feedback: they are nowhere on the server.
+  // No longer used: no task is an essay. `app` sends none, and `api` answers `unimplemented`.
   rpc SubmitEssay(SubmitEssayRequest) returns (SubmitEssayResponse);
-  // "Done" on a task with a rubric: the learner ends the attempt, which is closed
-  // `CLOSE_REASON_DONE`, and the task is solved. Refusals: `CAUSE_NO_SUBMISSION`,
-  // `CAUSE_ATTEMPT_CLOSED` with another close reason, and `CAUSE_KEY_NOT_FOR_PROFILE`; a repeat on
-  // an attempt closed by "Done" gets the same answer. It carries no idempotency key: it repeats by
-  // the attempt's state.
+  // No longer used, as `SubmitEssay`: no task ends by "Done". `app` sends none, and `api` answers
+  // `unimplemented`.
   rpc Done(DoneRequest) returns (DoneResponse);
   // Asks for the words of the rung that a wrong answer gave, sending the work again: the server
   // keeps no crop. On a task from paper it gives the rung of the ladder the attempt keeps, with no
@@ -93,7 +86,7 @@ service AttemptService {
   // the words the attempt keeps, with no AI.
   rpc ExplainDifferently(ExplainDifferentlyRequest) returns (ExplainDifferentlyResponse);
   // "Hint", a hint the learner asks for, without the work and with no AI: before the first wrong
-  // answer, and on a task with a rubric, the IDs of the task's techniques and its leading question,
+  // answer, the IDs of the task's techniques and its leading question,
   // when it has one, both empty on a task from paper, which has neither and asks
   // `GetOpeningWords` instead; after it, the words of the current rung. On a task from paper,
   // once a Check gave the attempt its ladder, it gives the current rung's words from that ladder,
@@ -124,7 +117,7 @@ service AttemptService {
   // as `GetOpeningWords` does, and the attempt keeps it with no verdict shown and no wrong answer
   // counted; a task of a module has no Check and its work is not read. Refusals:
   // `CAUSE_ATTEMPT_CLOSED`, `CAUSE_KEY_NOT_FOR_PROFILE`, `CAUSE_KEY_ALREADY_USED` and
-  // `CAUSE_STILL_GOING`; an essay, a question empty or too long, gets `invalid_argument`. A call of AI that gives no words, the quota, the limit of
+  // `CAUSE_STILL_GOING`; a question empty or too long gets `invalid_argument`. A call of AI that gives no words, the quota, the limit of
   // platform AI and no admission are no refusal: the answer holds the opening question's fallback
   // text and names the outcome, as do words that fail the leak check or the form check, with no
   // outcome. A repeat with the same idempotency key gets no words and `repeated`: the server keeps
@@ -239,7 +232,7 @@ message SubmitWorkResponse {
   string tutor_words = 6;
 }
 
-// The submission of an essay.
+// The submission of an essay: no longer used, as `SubmitEssay`.
 message SubmitEssayRequest {
   // The profile whose attempt it is.
   string profile_id = 1;
@@ -255,7 +248,7 @@ message SubmitEssayRequest {
   optional int32 clock_offset_minutes = 6;
 }
 
-// How a submission of an essay ended. No verdict: an item with a rubric has none.
+// How a submission of an essay ended: no longer used, as `SubmitEssay`.
 message SubmitEssayResponse {
   // How the submission ended.
   SubmissionEnd end = 1;
@@ -280,11 +273,11 @@ message SubmitEssayResponse {
   bool repeated = 7;
 }
 
-// How a submission of an essay ended.
+// How a submission of an essay ended: no longer used, as `SubmitEssay`.
 enum SubmissionEnd {
   // Not named: never sent.
   SUBMISSION_END_UNSPECIFIED = 0;
-  // The essay was read and assessed by its rubric: the learner gets feedback.
+  // The essay was read and assessed: the learner gets feedback.
   SUBMISSION_END_FEEDBACK = 1;
   // The sheet is blank, or the essay cannot be read as a whole: it does not reach the assessment.
   SUBMISSION_END_UNREADABLE = 2;
@@ -311,7 +304,7 @@ message GetCheckProgressResponse {
   int32 models = 3;
 }
 
-// "Done" on a task with a rubric.
+// "Done": no longer used, as `Done`.
 message DoneRequest {
   // The profile whose attempt it is.
   string profile_id = 1;
@@ -323,9 +316,9 @@ message DoneRequest {
   string own_key_provider = 3;
 }
 
-// What "Done" gives: the task solved.
+// What "Done" gives: no longer used, as `Done`.
 message DoneResponse {
-  // The criteria of the rubric and the solution, if the task has one.
+  // The task solved.
   SolvedTask solved = 1;
   // What comes next.
   Next next = 2;
@@ -489,7 +482,7 @@ message GetOpeningWordsResponse {
 message AskTutorRequest {
   // The profile whose attempt it is.
   string profile_id = 1;
-  // The attempt, of a task from paper or of a module but an essay.
+  // The attempt, of a task from paper or of a module.
   string attempt_id = 2;
   // The idempotency key of this question: `app` makes one for it, and sends it again with every
   // repeat of it.
@@ -663,8 +656,7 @@ message ReadStatementResponse {
 // What a hint asked for gives. "What is known and what to find" `app` shows from the open view of
 // the task: they are open, and the server records nothing of them.
 message GetHintResponse {
-  // Before the first wrong answer, and on a task with a rubric, the task's techniques; after it,
-  // the current rung's words.
+  // Before the first wrong answer, the task's techniques; after it, the current rung's words.
   oneof hint {
     // The task's techniques.
     Techniques techniques = 1;
@@ -748,9 +740,9 @@ message ReportProblemRequest {
   // Beside the words of a rung and "explain differently": the rung, from 1 to 3.
   int32 rung = 5;
   // The tutor's words as `app` showed them, from 1 to 4000 Unicode code points: `api` keeps none of
-  // the words of a correct answer and of the feedback of an essay, and the operator reads what
-  // was said. Of the portrait's letter, from 1 to 8000: its paragraphs and its books, as `app`
-  // showed them, since a new letter replaces the one reported.
+  // the words of a correct answer, and the operator reads what was said. Of the portrait's letter,
+  // from 1 to 8000: its paragraphs and its books, as `app` showed them, since a new letter replaces
+  // the one reported.
   string words = 6;
   // What is wrong with them, by a word of the closed set.
   ProblemKind kind = 7;
@@ -781,7 +773,8 @@ enum TutorReply {
   TUTOR_REPLY_EXPLAINED_DIFFERENTLY = 2;
   // The words after a correct answer, `GetCorrectAnswerWords`.
   TUTOR_REPLY_CORRECT_ANSWER = 3;
-  // The feedback of an essay, `SubmitEssay`.
+  // No longer used: no essay gets feedback. `app` sends none, and `api` answers it
+  // `invalid_argument`.
   TUTOR_REPLY_ESSAY_FEEDBACK = 4;
   // The opening question of a task from paper, `GetOpeningWords`.
   TUTOR_REPLY_OPENING = 5;
@@ -924,24 +917,22 @@ message AnswerSlotVerdict {
   novatrail.observation.v1.CropBox crop_box = 5;
 }
 
-// What reaches the device once the task is solved: its attempt closed by a correct answer or by
-// "Done".
+// What reaches the device once the task is solved: its attempt closed by a correct answer.
 message SolvedTask {
   // The key of each answer slot that has one, in the task's order: a slot whose check is a
-  // predicate or a rubric has none.
+  // predicate has none.
   repeated AnswerSlotKey keys = 1;
   // The task's solution, the value of its field `solution` as JSON of the module format, of the
   // instance when the task is a template: empty when the task has none.
   bytes solution = 2;
   // The version of the module format the solution is written in, MAJOR.MINOR.
   string module_format_version = 3;
-  // The criteria of a rubric, each its text, in order: on a task with a rubric alone, without the
-  // marks of the assessment.
+  // No longer used: no task has a rubric, and `api` gives none.
   repeated string criteria = 4;
 }
 
-// What comes next once an attempt is closed by a correct answer or by "Done". A repeat gets the
-// same: of `SubmitWork` with the same idempotency key, and of `Done` by the state of the attempt.
+// What comes next once an attempt is closed by a correct answer. A repeat of `SubmitWork` with the
+// same idempotency key gets the same.
 message Next {
   // In a lesson, the segment that comes next; outside a lesson, the engine's choice.
   oneof next {

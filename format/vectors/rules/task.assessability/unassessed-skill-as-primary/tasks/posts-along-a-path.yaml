@@ -1,0 +1,18 @@
+# A number with a key whose primary skill is not assessed at all: such a skill is only ever a
+# supporting one.
+id: posts-along-a-path
+statement:
+  - text: Posts stand along a path, 2 m apart. The path is 10 m long, with a post at each end. How many posts are there?
+canvas:
+  kind: handwriting_sheet
+items:
+  - answer_slots:
+      - binding: anywhere
+        check: {kind: number, key: "6"}
+solution:
+  - text: "10 m holds 5 gaps of 2 m, and 5 gaps have a post at each side: 6 posts."
+skills:
+  primary: [drawing-the-task]
+  supporting: [counting-gaps]
+band: grade-3
+difficulty: 1

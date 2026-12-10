@@ -52,8 +52,7 @@ export const UnreadableSchema = /*@__PURE__*/
 /**
  * Why a reading gives an answer slot no value. In a slot whose check gives a verdict, each makes
  * the verdict `unreadable`, with the reason named as the value is, in lower case and without its
- * prefix; an essay that is blank or illegible does not reach the assessment by its rubric
- * (contracts/README.md).
+ * prefix (contracts/README.md).
  *
  * @generated from enum novatrail.observation.v1.Unreadable
  */

@@ -4,7 +4,7 @@
 
 // The runner's report of the eval protocol: what the eval runner of `tutor` measured in one run of
 // an eval set, sample by sample — the verdict on each answer slot's truth and on what the models
-// read, an essay's marks by people and by AI, or why a sample was refused —, with no value, text,
+// read, or why a sample was refused —, with no value, text,
 // stroke or crop of any work. What it holds, and how the measures are counted from it, are the
 // rules of contracts/README.md for the runner's report.
 
@@ -47,15 +47,14 @@ export declare type Report = Message<"novatrail.eval.v1.Report"> & {
   capability: Capability;
 
   /**
-   * The models that read the work, in the order of the pair: two or one in a run of reading, one in
-   * a run of assessment.
+   * The models that read the work, in the order of the pair: two, or one.
    *
    * @generated from field: repeated novatrail.eval.v1.Model readers = 4;
    */
   readers: Model[];
 
   /**
-   * The model that assessed the essays by their rubric: only in a run of assessment.
+   * No longer used: no run assesses essays, and spec's checks refuse a report that names it.
    *
    * @generated from field: novatrail.eval.v1.Model assessor = 5;
    */
@@ -258,21 +257,21 @@ export declare type SampleResult = Message<"novatrail.eval.v1.SampleResult"> & {
 export declare const SampleResultSchema: GenMessage<SampleResult>;
 
 /**
- * What a run measured on one sample: its answer slots, or its essay.
+ * What a run measured on one sample: its answer slots.
  *
  * @generated from message novatrail.eval.v1.Measurement
  */
 export declare type Measurement = Message<"novatrail.eval.v1.Measurement"> & {
   /**
    * Every answer slot that a model reads and whose check gives a verdict, in the task's order: on
-   * a workbook, the filled boxes. None on an essay.
+   * a workbook, the filled boxes.
    *
    * @generated from field: repeated novatrail.eval.v1.AnswerSlotResult answer_slots = 1;
    */
   answerSlots: AnswerSlotResult[];
 
   /**
-   * The essay: only on a sample of an essay.
+   * No longer used: no task is an essay, and spec's checks refuse a report that holds it.
    *
    * @generated from field: novatrail.eval.v1.EssayResult essay = 2;
    */
@@ -396,7 +395,8 @@ export declare type Reading = Message<"novatrail.eval.v1.Reading"> & {
 export declare const ReadingSchema: GenMessage<Reading>;
 
 /**
- * An essay: its truth, the people's marks, and what each repeat gave.
+ * An essay: its truth, the people's marks, and what each repeat gave. No longer used, as
+ * `Measurement.essay`.
  *
  * @generated from message novatrail.eval.v1.EssayResult
  */
@@ -430,7 +430,7 @@ export declare type EssayResult = Message<"novatrail.eval.v1.EssayResult"> & {
 export declare const EssayResultSchema: GenMessage<EssayResult>;
 
 /**
- * What one repeat gave an essay.
+ * What one repeat gave an essay: no longer used, as `Measurement.essay`.
  *
  * @generated from message novatrail.eval.v1.EssayReading
  */
@@ -474,7 +474,7 @@ export declare type EssayReading = Message<"novatrail.eval.v1.EssayReading"> & {
 export declare const EssayReadingSchema: GenMessage<EssayReading>;
 
 /**
- * The assessment of an essay by AI.
+ * The assessment of an essay by AI: no longer used, as `Measurement.essay`.
  *
  * @generated from message novatrail.eval.v1.AssessedEssay
  */
@@ -494,13 +494,13 @@ export declare type AssessedEssay = Message<"novatrail.eval.v1.AssessedEssay"> &
 export declare const AssessedEssaySchema: GenMessage<AssessedEssay>;
 
 /**
- * The mark that AI gave one criterion.
+ * The mark that AI gave one criterion: no longer used, as `Measurement.essay`.
  *
  * @generated from message novatrail.eval.v1.AssessedCriterion
  */
 export declare type AssessedCriterion = Message<"novatrail.eval.v1.AssessedCriterion"> & {
   /**
-   * The criterion's place in the rubric, from 1.
+   * The criterion's place, from 1.
    *
    * @generated from field: int32 criterion = 1;
    */
@@ -542,7 +542,8 @@ export enum Capability {
   HANDWRITING_READING = 1,
 
   /**
-   * Assessing an essay by its rubric, the whole path: the essay read, and what was read assessed.
+   * Assessing an essay: no longer used, since no task is an essay, and spec's checks refuse a
+   * report of it.
    *
    * @generated from enum value: CAPABILITY_RUBRIC_ASSESSMENT = 2;
    */
@@ -672,7 +673,7 @@ export enum UncheckedCause {
   INVALID = 3,
 
   /**
-   * The assessment of an essay marked no criterion.
+   * No longer used, as `Measurement.essay`: spec's checks refuse a report that names it.
    *
    * @generated from enum value: UNCHECKED_CAUSE_NO_MARK = 4;
    */
@@ -681,8 +682,7 @@ export enum UncheckedCause {
   /**
    * The check of the answer slot gave no verdict on a valid observation: its predicate gave an
    * error or a result that is not a bool, or ran to its bound of steps or to the clock of the code
-   * that gives the verdicts, as the module format's checks set them. The task's, not the model's;
-   * never an essay's, whose rubric has no predicate.
+   * that gives the verdicts, as the module format's checks set them. The task's, not the model's.
    *
    * @generated from enum value: UNCHECKED_CAUSE_CHECK = 5;
    */
@@ -695,7 +695,7 @@ export enum UncheckedCause {
 export declare const UncheckedCauseSchema: GenEnum<UncheckedCause>;
 
 /**
- * The mark that AI gave a criterion.
+ * The mark that AI gave a criterion: no longer used, as `Measurement.essay`.
  *
  * @generated from enum novatrail.eval.v1.CriterionAssessment
  */

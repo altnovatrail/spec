@@ -733,7 +733,7 @@ export interface ExportedPaper {
   /**
    * On a task whose `source` is "module", the PNG of the crop of the visible strokes alone, without
    * the tracing paper's picture or its options: the work of a module that a program checks by its key,
-   * `SheetWork.crop`, and the crop of an essay. Absent on a task from a photo.
+   * `SheetWork.crop`. Absent on a task from a photo.
    */
   readonly strokes?: Blob;
   /** The free sheet beyond the crop: given by `exportForDrawing()` alone. */

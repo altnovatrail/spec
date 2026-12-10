@@ -1,6 +1,6 @@
 # error: not at #/problem_reports/0
 # A report of the portrait's letter names no attempt.
-format: 11
+format: 12
 profile_id: "p-2"
 owner: false
 pseudonym: "Orbit"
@@ -74,7 +74,6 @@ portrait_letter:
   hard_skill: "example/number-puzzles/skill/division-with-remainder"
   written_at: "2026-11-30T18:00:00Z"
   task_count: 46
-  essay_count: 3
   language: "en"
 problem_reports:
   - report_id: "report-1"

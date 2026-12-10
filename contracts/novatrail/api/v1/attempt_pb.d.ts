@@ -3,8 +3,8 @@
 /* eslint-disable */
 
 // The checking of an attempt in the contract between `app` and `api`: the submission of the work
-// and the verdict, the tutor's words and marks, hints, grown-up mode, and "Done" on a task with a
-// rubric — of a task of a module, and of a task from the learner's paper, whose attempts
+// and the verdict, the tutor's words and marks, hints and grown-up mode — of a task of a module,
+// and of a task from the learner's paper, whose attempts
 // `PaperService` begins. What each message means, what never reaches the device, and what a repeat
 // with the same idempotency key answers are the rules of contracts/README.md for
 // the contract between `app` and `api`.
@@ -172,7 +172,7 @@ export declare type SubmitWorkResponse = Message<"novatrail.api.v1.SubmitWorkRes
 export declare const SubmitWorkResponseSchema: GenMessage<SubmitWorkResponse>;
 
 /**
- * The submission of an essay.
+ * The submission of an essay: no longer used, as `SubmitEssay`.
  *
  * @generated from message novatrail.api.v1.SubmitEssayRequest
  */
@@ -227,7 +227,7 @@ export declare type SubmitEssayRequest = Message<"novatrail.api.v1.SubmitEssayRe
 export declare const SubmitEssayRequestSchema: GenMessage<SubmitEssayRequest>;
 
 /**
- * How a submission of an essay ended. No verdict: an item with a rubric has none.
+ * How a submission of an essay ended: no longer used, as `SubmitEssay`.
  *
  * @generated from message novatrail.api.v1.SubmitEssayResponse
  */
@@ -358,7 +358,7 @@ export declare type GetCheckProgressResponse = Message<"novatrail.api.v1.GetChec
 export declare const GetCheckProgressResponseSchema: GenMessage<GetCheckProgressResponse>;
 
 /**
- * "Done" on a task with a rubric.
+ * "Done": no longer used, as `Done`.
  *
  * @generated from message novatrail.api.v1.DoneRequest
  */
@@ -394,13 +394,13 @@ export declare type DoneRequest = Message<"novatrail.api.v1.DoneRequest"> & {
 export declare const DoneRequestSchema: GenMessage<DoneRequest>;
 
 /**
- * What "Done" gives: the task solved.
+ * What "Done" gives: no longer used, as `Done`.
  *
  * @generated from message novatrail.api.v1.DoneResponse
  */
 export declare type DoneResponse = Message<"novatrail.api.v1.DoneResponse"> & {
   /**
-   * The criteria of the rubric and the solution, if the task has one.
+   * The task solved.
    *
    * @generated from field: novatrail.api.v1.SolvedTask solved = 1;
    */
@@ -894,7 +894,7 @@ export declare type AskTutorRequest = Message<"novatrail.api.v1.AskTutorRequest"
   profileId: string;
 
   /**
-   * The attempt, of a task from paper or of a module but an essay.
+   * The attempt, of a task from paper or of a module.
    *
    * @generated from field: string attempt_id = 2;
    */
@@ -1393,8 +1393,7 @@ export declare const ReadStatementResponseSchema: GenMessage<ReadStatementRespon
  */
 export declare type GetHintResponse = Message<"novatrail.api.v1.GetHintResponse"> & {
   /**
-   * Before the first wrong answer, and on a task with a rubric, the task's techniques; after it,
-   * the current rung's words.
+   * Before the first wrong answer, the task's techniques; after it, the current rung's words.
    *
    * @generated from oneof novatrail.api.v1.GetHintResponse.hint
    */
@@ -1657,9 +1656,9 @@ export declare type ReportProblemRequest = Message<"novatrail.api.v1.ReportProbl
 
   /**
    * The tutor's words as `app` showed them, from 1 to 4000 Unicode code points: `api` keeps none of
-   * the words of a correct answer and of the feedback of an essay, and the operator reads what
-   * was said. Of the portrait's letter, from 1 to 8000: its paragraphs and its books, as `app`
-   * showed them, since a new letter replaces the one reported.
+   * the words of a correct answer, and the operator reads what was said. Of the portrait's letter,
+   * from 1 to 8000: its paragraphs and its books, as `app` showed them, since a new letter replaces
+   * the one reported.
    *
    * @generated from field: string words = 6;
    */
@@ -2022,15 +2021,14 @@ export declare type AnswerSlotVerdict = Message<"novatrail.api.v1.AnswerSlotVerd
 export declare const AnswerSlotVerdictSchema: GenMessage<AnswerSlotVerdict>;
 
 /**
- * What reaches the device once the task is solved: its attempt closed by a correct answer or by
- * "Done".
+ * What reaches the device once the task is solved: its attempt closed by a correct answer.
  *
  * @generated from message novatrail.api.v1.SolvedTask
  */
 export declare type SolvedTask = Message<"novatrail.api.v1.SolvedTask"> & {
   /**
    * The key of each answer slot that has one, in the task's order: a slot whose check is a
-   * predicate or a rubric has none.
+   * predicate has none.
    *
    * @generated from field: repeated novatrail.api.v1.AnswerSlotKey keys = 1;
    */
@@ -2052,8 +2050,7 @@ export declare type SolvedTask = Message<"novatrail.api.v1.SolvedTask"> & {
   moduleFormatVersion: string;
 
   /**
-   * The criteria of a rubric, each its text, in order: on a task with a rubric alone, without the
-   * marks of the assessment.
+   * No longer used: no task has a rubric, and `api` gives none.
    *
    * @generated from field: repeated string criteria = 4;
    */
@@ -2067,8 +2064,8 @@ export declare type SolvedTask = Message<"novatrail.api.v1.SolvedTask"> & {
 export declare const SolvedTaskSchema: GenMessage<SolvedTask>;
 
 /**
- * What comes next once an attempt is closed by a correct answer or by "Done". A repeat gets the
- * same: of `SubmitWork` with the same idempotency key, and of `Done` by the state of the attempt.
+ * What comes next once an attempt is closed by a correct answer. A repeat of `SubmitWork` with the
+ * same idempotency key gets the same.
  *
  * @generated from message novatrail.api.v1.Next
  */
@@ -2186,7 +2183,7 @@ export declare type Mark = Message<"novatrail.api.v1.Mark"> & {
 export declare const MarkSchema: GenMessage<Mark>;
 
 /**
- * How a submission of an essay ended.
+ * How a submission of an essay ended: no longer used, as `SubmitEssay`.
  *
  * @generated from enum novatrail.api.v1.SubmissionEnd
  */
@@ -2199,7 +2196,7 @@ export enum SubmissionEnd {
   UNSPECIFIED = 0,
 
   /**
-   * The essay was read and assessed by its rubric: the learner gets feedback.
+   * The essay was read and assessed: the learner gets feedback.
    *
    * @generated from enum value: SUBMISSION_END_FEEDBACK = 1;
    */
@@ -2260,7 +2257,8 @@ export enum TutorReply {
   CORRECT_ANSWER = 3,
 
   /**
-   * The feedback of an essay, `SubmitEssay`.
+   * No longer used: no essay gets feedback. `app` sends none, and `api` answers it
+   * `invalid_argument`.
    *
    * @generated from enum value: TUTOR_REPLY_ESSAY_FEEDBACK = 4;
    */
@@ -2432,7 +2430,7 @@ export declare const MarkKindSchema: GenEnum<MarkKind>;
  * sign-in service and may get the refusals of every request with a token, which the comment of
  * `AccountService` names with what `app` does on each; a request of a profile whose consent is not
  * confirmed gets `CAUSE_NO_CONSENT`, and one of a profile whose age is to be given again
- * `CAUSE_AGE_NEEDED`. An answer that closes the attempt by a correct answer or by "Done"
+ * `CAUSE_AGE_NEEDED`. An answer that closes the attempt by a correct answer
  * says what comes next, `next`: an attempt begins by
  * `LearningService`. The engine's choice in `next` goes by the route to AI that the request
  * names, the own key's by the provider of its `own_key` or by its `own_key_provider`, or platform
@@ -2481,11 +2479,7 @@ export declare const AttemptService: GenService<{
     output: typeof GetCheckProgressResponseSchema;
   },
   /**
-   * Sends the sheet of a task with a rubric, an essay, for its feedback: one request, reading and
-   * assessment both. Refusals: `CAUSE_ATTEMPT_CLOSED`, before any call of AI,
-   * `CAUSE_KEY_NOT_FOR_PROFILE`, `CAUSE_KEY_ALREADY_USED` and `CAUSE_STILL_GOING`. A repeat with
-   * the same idempotency key gets how the submission ended, without the text read and the words of
-   * the feedback: they are nowhere on the server.
+   * No longer used: no task is an essay. `app` sends none, and `api` answers `unimplemented`.
    *
    * @generated from rpc novatrail.api.v1.AttemptService.SubmitEssay
    */
@@ -2495,11 +2489,8 @@ export declare const AttemptService: GenService<{
     output: typeof SubmitEssayResponseSchema;
   },
   /**
-   * "Done" on a task with a rubric: the learner ends the attempt, which is closed
-   * `CLOSE_REASON_DONE`, and the task is solved. Refusals: `CAUSE_NO_SUBMISSION`,
-   * `CAUSE_ATTEMPT_CLOSED` with another close reason, and `CAUSE_KEY_NOT_FOR_PROFILE`; a repeat on
-   * an attempt closed by "Done" gets the same answer. It carries no idempotency key: it repeats by
-   * the attempt's state.
+   * No longer used, as `SubmitEssay`: no task ends by "Done". `app` sends none, and `api` answers
+   * `unimplemented`.
    *
    * @generated from rpc novatrail.api.v1.AttemptService.Done
    */
@@ -2564,7 +2555,7 @@ export declare const AttemptService: GenService<{
   },
   /**
    * "Hint", a hint the learner asks for, without the work and with no AI: before the first wrong
-   * answer, and on a task with a rubric, the IDs of the task's techniques and its leading question,
+   * answer, the IDs of the task's techniques and its leading question,
    * when it has one, both empty on a task from paper, which has neither and asks
    * `GetOpeningWords` instead; after it, the words of the current rung. On a task from paper,
    * once a Check gave the attempt its ladder, it gives the current rung's words from that ladder,
@@ -2611,7 +2602,7 @@ export declare const AttemptService: GenService<{
    * as `GetOpeningWords` does, and the attempt keeps it with no verdict shown and no wrong answer
    * counted; a task of a module has no Check and its work is not read. Refusals:
    * `CAUSE_ATTEMPT_CLOSED`, `CAUSE_KEY_NOT_FOR_PROFILE`, `CAUSE_KEY_ALREADY_USED` and
-   * `CAUSE_STILL_GOING`; an essay, a question empty or too long, gets `invalid_argument`. A call of AI that gives no words, the quota, the limit of
+   * `CAUSE_STILL_GOING`; a question empty or too long gets `invalid_argument`. A call of AI that gives no words, the quota, the limit of
    * platform AI and no admission are no refusal: the answer holds the opening question's fallback
    * text and names the outcome, as do words that fail the leak check or the form check, with no
    * outcome. A repeat with the same idempotency key gets no words and `repeated`: the server keeps

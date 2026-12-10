@@ -86,7 +86,7 @@ test("a file the layout does not know is an error", () => {
 
 test("VERSION is an integer, and the field format of each file's schema names it", () => {
   expectSome([["export/VERSION", null, "01\n"]], /^export\/VERSION:1: the part's version is an integer from 1/);
-  expectSome([[MANIFEST_SCHEMA, '"const": 11,', '"const": 10,']], /^export\/schemas\/manifest\.schema\.json:\d+: the field format is the const 11, the version in export\/VERSION$/);
+  expectSome([[MANIFEST_SCHEMA, '"const": 12,', '"const": 11,']], /^export\/schemas\/manifest\.schema\.json:\d+: the field format is the const 12, the version in export\/VERSION$/);
   expectSome([["export/schemas/work.schema.json", null, null]], /^export\/schemas:0: no work\.schema\.json, which the text names$/);
   expectSome([["export/schemas/device.schema.json", null, null]], /^export\/schemas:0: no device\.schema\.json, which the text names$/);
   expectSome([["export/schemas/paper.schema.json", null, null]], /^export\/schemas:0: no paper\.schema\.json, which the text names$/);
@@ -98,7 +98,7 @@ test("the rules of the text are the rules reading.mjs knows, in its order", () =
 });
 
 test("an example passes its schema or names the error it gives, and needs its schema", () => {
-  expectSome([["export/examples/manifest/invalid/format-twelve.yaml", "# error: const at #/format", "# error: enum at #/scope"]], /format-twelve\.yaml/);
+  expectSome([["export/examples/manifest/invalid/format-thirteen.yaml", "# error: const at #/format", "# error: enum at #/scope"]], /format-thirteen\.yaml/);
   expectOnly([["export/examples/other/valid/case.yaml", null, "a: 1\n"]], /^export\/examples\/other\/valid\/case\.yaml:0: an example of other, which has no schema in export\/schemas$/);
 });
 

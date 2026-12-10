@@ -112,10 +112,9 @@ const ofModule = (sample, module = MODULE) => {
   return { ...sample, task: { modules: { tag: "v0.1.0", module, version: "0.1.0", package_digest: `sha256:${"0".repeat(64)}` }, ...task } };
 };
 const setSample = ofModule(example("sheet-eval-set"));
-const essay = ofModule(example("sheet-essay"));
 
 test("with --eval-set, sample-check holds the files of a module's eval set together to the rules of eval sets", () => {
-  const set = { "eval/a.json": textOf(setSample), "eval/essay.json": textOf(essay) };
+  const set = { "eval/a.json": textOf(setSample), "eval/b.json": textOf({ ...setSample, id: "synthetic-9000" }) };
   const run = recipe(set, ["--eval-set", MODULE, ...Object.keys(set)]);
   assert.equal(run.status, 0, run.stdout + run.stderr);
   assert.equal(run.stdout, `sample-check: ok — 2 samples of the eval set of ${MODULE}\n`);
@@ -173,13 +172,13 @@ test("--eval-set comes first, with the ID of a module, and then the files of its
   assert.deepEqual(checkSampleFiles(root, [`${FOLDER}/sheet-eval-set.json`], MODULE).errors.map((error) => error.message), [`a sample of the eval set of ${MODULE} is of a task of that module: its source is modules (the rules of eval sets in contracts/README.md)`]);
 });
 
-// A large set, as modules has, of 631 files of some 600 KB each, in a model: 60 essays of some
-// 260 KB each, whose sheet holds its crops as PNG, under a heap of 64 MB. Code that holds every
+// A large set, as modules has, of 631 files of some 600 KB each, in a model: 500 samples of some
+// 31 KB each, whose sheet holds its crops as PNG, 16 MB in all, under a heap of 64 MB. Code that holds every
 // sample read until the set's rule runs runs out of it on this model: each file has to go once it
 // is read, and the set's rule keeps its IDs alone.
 test("--eval-set reads a large set one file at a time, its rule kept by the IDs", () => {
-  const files = Object.fromEntries(Array.from({ length: 60 }, (_, i) => [`eval/essay-${i}.json`, textOf({ ...essay, id: `synthetic-${5000 + i}` })]));
+  const files = Object.fromEntries(Array.from({ length: 500 }, (_, i) => [`eval/sample-${i}.json`, textOf({ ...setSample, id: `synthetic-${5000 + i}` })]));
   const run = withRepository(files, (dir) => spawnSync(process.execPath, ["--max-old-space-size=64", main, "--samples", "--eval-set", MODULE, ...Object.keys(files)], { cwd: dir, encoding: "utf8" }));
   assert.equal(run.status, 0, run.stdout + run.stderr);
-  assert.equal(run.stdout, `sample-check: ok — 60 samples of the eval set of ${MODULE}\n`);
+  assert.equal(run.stdout, `sample-check: ok — 500 samples of the eval set of ${MODULE}\n`);
 });

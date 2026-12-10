@@ -273,7 +273,7 @@ message OpenAttempt {
   // The attempt, as it began.
   AttemptStart start = 1;
   // The verdict of every item at the last submission with a verdict, in the task's order, and what
-  // was read: empty before the first one, and on a task with a rubric.
+  // was read: empty before the first one.
   repeated ItemVerdict items = 2;
   // How many wrong answers the attempt has.
   int32 wrong_answers = 3;
@@ -287,17 +287,16 @@ message OpenAttempt {
   repeated string step_technique_ids = 6;
   // The IDs of the techniques given on request.
   repeated string requested_technique_ids = 7;
-  // On a task with a rubric: each submission, in order, with how it ended and when, without the
-  // text read and the words of the feedback, which are nowhere on the server.
+  // No longer used: no task is an essay, and `api` gives none.
   repeated EssaySubmission essay_submissions = 8;
   // The task's leading question as a hint asked for gave it, with the techniques, before the first
-  // wrong answer or on a task with a rubric: empty when none was given, and when the task has none.
+  // wrong answer: empty when none was given, and when the task has none.
   // It is a closed field of the module format, so the open view of the task does not hold it, and
   // a device that goes on with the attempt shows it from here.
   string requested_leading_question = 9;
 }
 
-// A submission of an essay as the server keeps it.
+// A submission of an essay: no longer used, as `OpenAttempt.essay_submissions`.
 message EssaySubmission {
   // When it came.
   google.protobuf.Timestamp submitted_at = 1;

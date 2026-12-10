@@ -316,8 +316,7 @@ export const CriterionMarkSchema = /*@__PURE__*/
   enumDesc(file_novatrail_api_v1_progress, 3);
 
 /**
- * The mark of a criterion in a feedback. A mark its build does not know `app` reads as
- * `CRITERION_MARK_NOT_ASSESSED`.
+ * The mark of a criterion in a feedback: no longer used, as `EssayRecord`.
  *
  * @generated from enum novatrail.api.v1.CriterionMark
  */

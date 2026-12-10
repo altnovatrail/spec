@@ -4,7 +4,7 @@
 
 // The runner's report of the eval protocol: what the eval runner of `tutor` measured in one run of
 // an eval set, sample by sample — the verdict on each answer slot's truth and on what the models
-// read, an essay's marks by people and by AI, or why a sample was refused —, with no value, text,
+// read, or why a sample was refused —, with no value, text,
 // stroke or crop of any work. What it holds, and how the measures are counted from it, are the
 // rules of contracts/README.md for the runner's report.
 
@@ -179,7 +179,7 @@ export const CriterionAssessmentSchema = /*@__PURE__*/
   enumDesc(file_novatrail_eval_v1_report, 4);
 
 /**
- * The mark that AI gave a criterion.
+ * The mark that AI gave a criterion: no longer used, as `Measurement.essay`.
  *
  * @generated from enum novatrail.eval.v1.CriterionAssessment
  */

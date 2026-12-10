@@ -67,8 +67,8 @@ type Task struct {
 	Class *ClassID `json:"class,omitzero"`
 	// How the task is solved, in parts as the statement is: paragraphs and pictures. The learner
 	// sees it once the task is solved, and AI reads it to find the first mistake in the learner's
-	// work. A task with an item with a verdict has one.
-	Solution []StatementPart `json:"solution,omitzero"`
+	// work.
+	Solution []StatementPart `json:"solution"`
 	// Phrases that give the answer away beyond the keys themselves, which the leak check searches
 	// for in every text that the learner sees before the task is solved: an answer in words, a key
 	// that its item shows already, the answer to a predicate.
@@ -120,8 +120,8 @@ type Item struct {
 // binding needs, and its check.
 type AnswerSlot struct {
 	// Where and how the learner gives the answer on a handwriting sheet: anywhere on it, where AI
-	// finds the final answer; the whole sheet, a work as a whole, such as an essay; in a zone of
-	// it; by choosing one of the options; or, in a task on a widget, by the widget's state.
+	// finds the final answer; in a zone of it; by choosing one of the options; or, in a task on a
+	// widget, by the widget's state.
 	Binding AnswerSlotBinding `json:"binding"`
 	// The check of the answer slot: what is right in it, and how the platform tells. Closed, the
 	// kind too: the learner's app does not get it.
@@ -135,14 +135,13 @@ type AnswerSlot struct {
 // AnswerSlotBinding is the type of task.schema.json#/$defs/answer_slot/properties/binding.
 //
 // Where and how the learner gives the answer on a handwriting sheet: anywhere on it, where AI finds
-// the final answer; the whole sheet, a work as a whole, such as an essay; in a zone of it; by
-// choosing one of the options; or, in a task on a widget, by the widget's state.
+// the final answer; in a zone of it; by choosing one of the options; or, in a task on a widget, by
+// the widget's state.
 type AnswerSlotBinding string
 
 // The values of AnswerSlotBinding.
 const (
 	AnswerSlotBindingAnywhere AnswerSlotBinding = "anywhere"
-	AnswerSlotBindingSheet    AnswerSlotBinding = "sheet"
 	AnswerSlotBindingZone     AnswerSlotBinding = "zone"
 	AnswerSlotBindingChoice   AnswerSlotBinding = "choice"
 	AnswerSlotBindingWidget   AnswerSlotBinding = "widget"
@@ -154,8 +153,8 @@ const (
 // how each kind reads the value and gives its verdict.
 type Check struct {
 	// The check kind: a number, a fraction, a choice, a time of day in hours and minutes, a
-	// predicate on a whole number, a rubric, which gives feedback and no verdict, or a state of a
-	// widget, which a predicate on the scene and the state checks.
+	// predicate on a whole number, or a state of a widget, which a predicate on the scene and the
+	// state checks.
 	Kind CheckKind `json:"kind"`
 	// The right answer, as a string: a number for number, a simple fraction for fraction, one of
 	// the options for choice, a time H:MM for time.
@@ -187,15 +186,12 @@ type Check struct {
 	// right answer. Of a state: one on scene and state, the task's scene and the widget's state,
 	// that is True for every state that meets the goal.
 	Predicate *string `json:"predicate,omitzero"`
-	// Of a rubric: what the work is given feedback by.
-	Criteria []Criterion `json:"criteria,omitzero"`
 }
 
 // CheckKind is the type of task.schema.json#/$defs/check/properties/kind.
 //
 // The check kind: a number, a fraction, a choice, a time of day in hours and minutes, a predicate
-// on a whole number, a rubric, which gives feedback and no verdict, or a state of a widget, which a
-// predicate on the scene and the state checks.
+// on a whole number, or a state of a widget, which a predicate on the scene and the state checks.
 type CheckKind string
 
 // The values of CheckKind.
@@ -205,7 +201,6 @@ const (
 	CheckKindChoice    CheckKind = "choice"
 	CheckKindTime      CheckKind = "time"
 	CheckKindPredicate CheckKind = "predicate"
-	CheckKindRubric    CheckKind = "rubric"
 	CheckKindState     CheckKind = "state"
 )
 
@@ -260,24 +255,11 @@ type OptionKey struct {
 	Key json.RawMessage `json:"key"`
 }
 
-// Criterion is the type of task.schema.json#/$defs/criterion.
-//
-// A criterion of a rubric: one thing the work is given feedback by.
-type Criterion struct {
-	// The criterion, in the module's explanation language.
-	Text Text `json:"text"`
-}
-
 // WrittenCheck is the type of task.schema.json#/$defs/written_check.
 //
 // The check of an answer written by hand, in a box, in a zone or anywhere on the sheet: a choice
 // among them holds its own options.
 type WrittenCheck = Check
-
-// SheetCheck is the type of task.schema.json#/$defs/sheet_check.
-//
-// The check of the whole sheet: a rubric.
-type SheetCheck = Check
 
 // ChosenCheck is the type of task.schema.json#/$defs/chosen_check.
 //

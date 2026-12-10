@@ -63,7 +63,6 @@ Each skill is a cell with an icon and a colour. The states are the shared words 
 | В работе | blue `#0A84FF` | in progress |
 | Можно начинать | light blue `#B9D7FF` | ready to start |
 | Ещё закрыт | grey `#E5E5EA` | locked |
-| Отзыв по критериям | lilac `#F7F0FC`, framed | a skill with a rubric: a mark, not a state |
 
 A cell can carry three more marks:
 - a blue badge with ★ — the skill is in the goal;
@@ -162,7 +161,7 @@ A loading state is a skeleton, and nothing steps in size at a breakpoint. The mo
 
 ## What the documents hold
 
-- **The skill map** is the package `skill-map`, which `app` uses. It draws one module's graph: its tiers, its anchor skills, the five shared states and the rubric mark. The data comes from `GetSkillMap` of `api`'s progress service. The cognitive map spans every connected module at once.
+- **The skill map** is the package `skill-map`, which `app` uses. It draws one module's graph: its tiers, its anchor skills and the five shared states. The data comes from `GetSkillMap` of `api`'s progress service. The cognitive map spans every connected module at once.
 - **The engine's inputs** include the **task skill**: one skill of one module, which the learner chooses on the tile of its tasks or on the skill map. It is kept with the connected module, with the reason code `REASON_CODE_SKILL_CHOSEN`, until the learner gives the choice back to the tutor.
 
   The glossary says there is no daily goal among the inputs, and that one comes when the product says what it means and where it is kept. The engine's mode that leads across modules is kept in the contract, but `app` no longer asks for it.
@@ -176,13 +175,12 @@ A loading state is a skeleton, and nothing steps in size at a breakpoint. The mo
   - whether the skill is mastered.
 
   The trap in the portrait's letter, the remainder greater than the divisor, is such a trap.
-- **Progress** is what an adult sees about a profile: its attempts with close reasons and time, the marks of the criteria of tasks with a rubric, and the repeating traps.
+- **Progress** is what an adult sees about a profile: its attempts with close reasons and time, and the repeating traps.
 - **The learner model** on the server is the evidence log — the outcomes and facts of finished attempts, without the learner's work — with the cache of the skills' state and the records of the engine's choices. The table of what is stored is in [privacy.md](../../docs/privacy.md).
 - **The capabilities of AI** in the [admission table](../../admission/README.md) are:
   - `handwriting_reading`;
   - `text_reading`;
   - `solution_analysis`;
-  - `rubric_assessment`;
   - `hint`;
   - `correct_answer_words`;
   - `voice`;

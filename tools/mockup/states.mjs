@@ -166,7 +166,6 @@ export const STATES = [
   { name: "home-tasks-own", title: "Home, a skill of the learner's own chosen for a module's tasks", from: "home-tasks", shows: "tasks solved", run: (t) => t.v().mods[0].rec[1].pick() },
   { name: "home-adaptive", title: "Home, what the kind Adaptive means, opened from its mark", from: "home", shows: "The module adapts to the learner", run: (t) => t.v().mods[0].kindOpen() },
   { name: "home-dots", title: "Home, the hint of a skill in progress, from its square on a module's card: its state, what it means and how many of its tasks are done", from: "home", shows: "The tutor gives tasks on this skill now", run: (t) => (t.v().mods[0].dotsOpen(), t.v().mods[0].dots[30].at()) },
-  { name: "home-dots-rubric", title: "Home, the hint of a skill with a rubric: its mark alone, no count of tasks", from: "home", shows: "Topic sentence", run: (t) => (t.v().mods[1].dotsOpen(), t.v().mods[1].dots[2].at()) },
   // The lessons remade and open, by the demo's switch lessonsOpen: each card's choice of Skills or Lessons, and its lesson's tile with the ring.
   { name: "home-lessons-skills", title: "Home once the lessons are remade: Skills shown, the lesson's tile with the ring of the lessons passed", from: "home", shows: "3 of 8 lessons passed", run: (t) => t.c.setState({ lessonsOpen: true }) },
   { name: "home-lessons", title: "Home once the lessons are remade: Lessons shown, a square for each lesson by tier, the next one ringed", from: "home-lessons-skills", shows: "All lessons", run: (t) => t.v().mods[0].showLessons() },
@@ -181,7 +180,6 @@ export const STATES = [
   // The module page, from "About the module" of a card or ⓘ of a grade: over Subjects, a block only where the module has data for it.
   { name: "module-page", title: "The module page of the olympiad module, connected: every block", from: "subjects", shows: "What it teaches · 45 skills", run: (t) => t.v().hs.catOn[0].page() },
   { name: "module-page-loading", title: "The module page while the module is read: its shapes", from: "subjects", shows: "Reading the module", run: (t) => (t.v().hs.catOn[0].page(), t.c.setState({ pageLoading: true })) },
-  { name: "module-page-essays", title: "The module page of short essays: no grades, its skills feedback by criteria", from: "subjects", shows: "Write short essays, and see how each one meets its criteria.", run: (t) => t.v().hs.catOn[1].page() },
   { name: "module-page-connect", title: "The module page of the check board, not connected: Connect, no techniques, no bands, no lessons", from: "subjects", shows: "Ready-made tasks to try the sheet and the tutor on.", run: (t) => t.v().hs.catOff[0].page() },
   { name: "module-page-board", title: "The module page of the check board once connected on it: Continue, its tasks solved, and Disconnect", from: "module-page-connect", shows: "Solved 0 of 11", run: (t) => t.v().hs.page.connect() },
   { name: "course-page", title: "The course's page, from About the course: its facts, what it is, its grades as tiles and Information", from: "subjects-course", shows: "5 of 6 grades connected", run: (t) => t.v().hs.course.about() },
@@ -189,7 +187,7 @@ export const STATES = [
   { name: "module-page-grade", title: "The module page of grade 6 of the course, from its About the module: Connect", from: "subjects-course", shows: "Olympiad Maths, grade 6", run: (t) => t.v().hs.course.tiles[5].page() },
   // The check board connected, and its tasks on the sheet of a task from paper: a proposal to the author, the statement the module's text.
   { name: "board-home", title: "Home with the check board connected: its card", from: "subjects", shows: "Solved 0 of 11 · next, task 1", run: (t) => (t.v().hs.catOff[0].connect(), t.v().hs.nav[0].go()) },
-  { name: "board", title: "A task of the check board on the sheet of a task from paper", from: "board-home", shows: "Task of the module", run: (t) => t.v().mods[2].open() },
+  { name: "board", title: "A task of the check board on the sheet of a task from paper", from: "board-home", shows: "Task of the module", run: (t) => t.v().mods[1].open() },
   { name: "board-tasks", title: "The check board's tasks, from the counter", from: "board", shows: "Houses in a row", run: (t) => t.v().toggleTasks() },
   { name: "board-long", title: "A task of the check board whose statement is three lines", from: "board", shows: "2 albums and 5 notebooks", run: (t) => t.c.pickTask(2) },
   { name: "board-scale", title: "The statement chosen: its bar of scale, with no Recognise", from: "board-long", shows: "90%", run: (t) => t.c.setState({ tSel: true, tScale: 0.9 }) },
@@ -197,8 +195,8 @@ export const STATES = [
   { name: "board-not-yet", title: "Not yet on a task of the check board, and the wavy mark", from: "board", shows: "Not yet", run: (t) => (t.ink(), t.v().check()) },
   { name: "board-correct", title: "Correct on a task of the check board, and Next task", from: "board-not-yet", shows: "Correct", run: (t) => t.v().check() },
   { name: "board-home-solved", title: "Home after a task of the check board was solved: its square green, the next task named", from: "board-correct", shows: "Solved 1 of 11 · next, task 2", run: (t) => t.c.back() },
-  { name: "board-fixed", title: "Home, what the fixed set of the check board means, opened from its mark", from: "board-home", shows: "never change", run: (t) => t.v().mods[2].kindOpen() },
-  { name: "board-dots", title: "Home, the legend of the check board's squares of tasks, the next task named", from: "board-home-solved", shows: "Task 2 · next", run: (t) => t.v().mods[2].dotsOpen() },
+  { name: "board-fixed", title: "Home, what the fixed set of the check board means, opened from its mark", from: "board-home", shows: "never change", run: (t) => t.v().mods[1].kindOpen() },
+  { name: "board-dots", title: "Home, the legend of the check board's squares of tasks, the next task named", from: "board-home-solved", shows: "Task 2 · next", run: (t) => t.v().mods[1].dotsOpen() },
   // A task of the olympiad module on the same sheet, from Solve on its card: one at a time, as the engine picks it, the skill at the right. A proposal to the author.
   { name: "task-opening", title: "Solve pressed on Home, the task not there yet: the window of a task on its way", from: "home", shows: "Getting the task ready…", run: (t) => t.c.setState({ taskOpening: true }) },
   { name: "module-task", title: "A task of the olympiad module on the sheet of a task from paper", from: "home", shows: "Each line in the picture is a match", run: (t) => t.v().mods[0].solve() },
@@ -237,12 +235,6 @@ export const STATES = [
   { name: "module-choice-wrong", title: "A wrong option: Not yet", from: "module-choice", shows: "You chose December", run: (t) => (t.v().tr.open(), t.v().tr.opts[0].pick()) },
   { name: "module-choice-correct", title: "The right option: Correct", from: "module-choice-wrong", shows: "You chose January", run: (t) => t.v().tr.opts[1].pick() },
   { name: "module-long", title: "A task whose statement is three lines, with its picture", from: "module-choice-correct", shows: "How many dots are there in row 10", run: (t) => t.v().next() },
-  // A short essay on the same sheet, lined, from Solve on its card: the topic on the tracing paper, feedback by the rubric, Done. A proposal to the author.
-  { name: "essay-sheet", title: "A short essay on the sheet of a task from paper", from: "home", shows: "umbrella that can talk", run: (t) => t.v().mods[1].solve() },
-  { name: "essay-sheet-feedback", title: "An essay on the sheet: Check, the feedback by the rubric", from: "essay-sheet", shows: "The feedback is in the tutor", run: (t) => (t.ink(), t.v().check()) },
-  { name: "essay-sheet-panel", title: "An essay on the sheet: the feedback in the tutor's panel", from: "essay-sheet-feedback", shows: "cleared its throat", run: (t) => t.c.openChat() },
-  { name: "essay-sheet-done", title: "An essay on the sheet: Done, the marks by the criteria", from: "essay-sheet-feedback", shows: "Not assessed", run: (t) => t.v().essayDone() },
-  { name: "essay-sheet-next", title: "An essay on the sheet: the next essay", from: "essay-sheet-done", shows: "a day of your life", run: (t) => (t.c.closeChat(), t.v().next()) },
   { name: "solve-kept", title: "A page from the solving history, its work kept", from: "home-pages", shows: "1 / ", run: (t) => t.v().pages[0].open() },
   { name: "legal-access", title: "The page Accessibility", from: "home-help", shows: "WCAG 2.2", run: (t) => t.v().openAccess() },
   { name: "map", title: "The skill map of a module", from: "subjects", shows: "Enumeration", run: (t) => t.v().hs.catOn[0].map() },
@@ -250,7 +242,6 @@ export const STATES = [
   { name: "map-skill-locked", title: "The skill map, a locked skill chosen: what it waits for", from: "map", shows: "Nine coins look the same", run: (t) => t.v().hs.map.nodes.find((n) => n.name === "Weighing and pouring").pick() },
   { name: "map-skill-examples-loading", title: "The skill map, a skill chosen while its examples' pictures load", from: "map-skill", shows: "Loading the example", run: (t) => t.c.setState({ mapExLoading: true }) },
   { name: "map-modules", title: "The skill map, the module chosen", from: "map", shows: "Connected modules", run: (t) => t.v().hs.toggleMods() },
-  { name: "map-essays", title: "The skill map of a module with a rubric", from: "subjects", shows: "Feedback by criteria", run: (t) => t.v().hs.catOn[1].map() },
 
   // The cognitive map, a profile across its modules by areas: the place of its own in the row of places, CognitiveMap.dc.html drawn
   // inside Main.dc.html. Its tab Skills is the brief of draft/cognitive-map-skills/ — four modules of exact sciences, stage 4 by the
@@ -348,7 +339,7 @@ export const STATES = [
   { name: "cog-fresh", desktop: true, title: "The cognitive map of a profile younger than a week, Open Skills from Progress: its first module's abilities, few data each, a new ability, no goal", from: "cog-progress-empty", shows: "few data — 6 tasks", run: (t) => t.vals("CognitiveMap").h.toSkills() },
   // A skill not assessed, whose tasks give no verdict, by the board's switch: a new skill of Drawing, so that no count of the map changes.
   { name: "cog-not-assessed", desktop: true, title: "The cognitive map, Progress with a skill not assessed: its cell white in its frame, counted in no heading and no line", from: "cog-progress", shows: "23 of 63 mastered · +4 this month · 5 due for review", run: (t) => t.c.setState({ cogUnassessed: true }) },
-  { name: "cog-not-assessed-legend", desktop: true, title: "The cognitive map, Progress with a skill not assessed, the legend from ?: Not assessed after the rubric's mark", from: "cog-not-assessed", shows: "Not assessed", run: (t) => t.vals("CognitiveMap").toggleLegend() },
+  { name: "cog-not-assessed-legend", desktop: true, title: "The cognitive map, Progress with a skill not assessed, the legend from ?: Not assessed after the states", from: "cog-not-assessed", shows: "Not assessed", run: (t) => t.vals("CognitiveMap").toggleLegend() },
   // Portrait as app builds it first: the five indicators, with no letter and nothing in its place.
   { name: "cog-portrait", desktop: true, title: "The cognitive map, Portrait: the five indicators, each its value, sparkline and change over the month", from: "cog", shows: "about 25 minutes a day", run: (t) => t.vals("CognitiveMap").tabs[2].go() },
   // Portrait opened, being read: the timer that ends it waits, so that a snapshot shows the shapes.
@@ -363,7 +354,7 @@ export const STATES = [
     name: "cog-portrait-letter", desktop: true,
     title: "The cognitive map, Portrait with the tutor's letter: the indicators, December's letter, written on 1 December, with its actions, and the books to read",
     from: "cog",
-    shows: "Written by AI on 1 December, from 46 tasks and 3 essays · may be wrong — something is wrong here",
+    shows: "Written by AI on 1 December, from 46 tasks · may be wrong — something is wrong here",
     run: (t) => (t.c.setState({ cogLetters: true }), t.vals("CognitiveMap").tabs[2].go()),
   },
   // The letter's portrait opened, being read, and its letter being written on Refresh: the timer that ends each waits, so that a snapshot shows the shapes.

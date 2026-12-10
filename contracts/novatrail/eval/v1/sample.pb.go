@@ -541,7 +541,7 @@ func (*Sample_Sheet) isSample_Surface() {}
 func (*Sample_Workbook) isSample_Surface() {}
 
 // The markup of a sample: the truth of the answer slots that AI reads, notes on some of them, and on
-// a sheet the parts of its writing or, on an essay, the people's marks of its rubric's criteria.
+// a sheet the parts of its writing.
 type Markup struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// What a reader that reads right gives: every answer slot that AI reads, in the task's order, with
@@ -549,8 +549,8 @@ type Markup struct {
 	Truth *v1.Observation `protobuf:"bytes,1,opt,name=truth,proto3" json:"truth,omitempty"`
 	// What sets some answer slots apart, ascending by place: only those it sets apart.
 	Notes []*AnswerSlotNote `protobuf:"bytes,2,rep,name=notes,proto3" json:"notes,omitempty"`
-	// What the markup says of the writing beyond its answer slots: on a sheet one of the two, and on
-	// a workbook neither.
+	// What the markup says of the writing beyond its answer slots: on a sheet its parts, and on a
+	// workbook none.
 	//
 	// Types that are valid to be assigned to Writing:
 	//
@@ -640,7 +640,7 @@ type Markup_Parts struct {
 }
 
 type Markup_Marks struct {
-	// The people's marks of an essay's criteria.
+	// No longer used: no task is an essay, and spec's checks refuse a sample that holds it.
 	Marks *CriterionMarks `protobuf:"bytes,4,opt,name=marks,proto3,oneof"`
 }
 
@@ -860,7 +860,7 @@ func (x *WritingPart) GetFinalAnswer() bool {
 	return false
 }
 
-// The marks that people gave an essay's criteria.
+// The marks that people gave an essay's criteria: no longer used, as `Markup.marks`.
 type CriterionMarks struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The marks, ascending by criterion: a criterion the people did not agree on has none.
@@ -906,10 +906,11 @@ func (x *CriterionMarks) GetMarks() []*CriterionMark {
 	return nil
 }
 
-// One criterion's mark, as the people who marked the essay agreed on it.
+// One criterion's mark, as the people who marked the essay agreed on it: no longer used, as
+// `Markup.marks`.
 type CriterionMark struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The criterion's place in the rubric, from 1.
+	// The criterion's place, from 1.
 	Criterion int32 `protobuf:"varint,1,opt,name=criterion,proto3" json:"criterion,omitempty"`
 	// Whether the essay meets it.
 	Met           bool `protobuf:"varint,2,opt,name=met,proto3" json:"met,omitempty"`

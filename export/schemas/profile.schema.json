@@ -1,12 +1,12 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/spec/export/11/profile.schema.json",
+  "$id": "https://altnovatrail.github.io/spec/export/12/profile.schema.json",
   "title": "Profile",
   "description": "A profile and every record of it, api/profiles/<id>.json.",
   "type": "object",
   "properties": {
     "format": {
-      "const": 11,
+      "const": 12,
       "description": "The version of the part, the integer in export/VERSION."
     },
     "profile_id": {
@@ -365,11 +365,6 @@
           "minimum": 0,
           "description": "The tasks it rests on: the attempts the indicators count as answered over the 28 days that ended with the day it was written."
         },
-        "essay_count": {
-          "type": "integer",
-          "minimum": 0,
-          "description": "The essays it rests on: the attempts of a task with a rubric begun in those 28 days with a submission that ended with a feedback."
-        },
         "language": {
           "type": "string",
           "minLength": 1,
@@ -382,7 +377,6 @@
         "books",
         "written_at",
         "task_count",
-        "essay_count",
         "language"
       ]
     },
@@ -787,15 +781,6 @@
             "description": "Each submission with a verdict, in order: one of them."
           },
           "description": "Each submission with a verdict, in order."
-        },
-        "essay_submissions": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/rubric_submission",
-            "unevaluatedProperties": false,
-            "description": "On a task with a rubric, each submission in order; such an attempt has no ladder fields: one of them."
-          },
-          "description": "On a task with a rubric, each submission in order; such an attempt has no ladder fields."
         }
       },
       "required": [
@@ -1093,46 +1078,6 @@
         "rung",
         "source",
         "explained_differently"
-      ]
-    },
-    "rubric_submission": {
-      "type": "object",
-      "properties": {
-        "submitted_at": {
-          "$ref": "common.schema.json#/$defs/time",
-          "description": "When the submission came."
-        },
-        "end": {
-          "enum": [
-            "feedback",
-            "unreadable",
-            "unchecked"
-          ],
-          "description": "How it ended."
-        },
-        "criterion_marks": {
-          "type": "array",
-          "items": {
-            "enum": [
-              "met",
-              "not_met",
-              "not_assessed"
-            ],
-            "description": "Beside feedback, the mark of each criterion, by its number in the rubric (its index, from 1): one of them."
-          },
-          "description": "Beside feedback, the mark of each criterion, by its number in the rubric (its index, from 1)."
-        },
-        "feedback_source": {
-          "enum": [
-            "model",
-            "no_feedback"
-          ],
-          "description": "Beside feedback, whether the words were the model's or the phrase 'no feedback this time'."
-        }
-      },
-      "required": [
-        "submitted_at",
-        "end"
       ]
     },
     "choice_package_digest": {
@@ -1573,12 +1518,11 @@
             "rung",
             "explained_differently",
             "correct_answer",
-            "essay_feedback",
             "opening",
             "answer",
             "portrait_letter"
           ],
-          "description": "The answer that brought the words: a rung's, explain differently, after a correct answer, the feedback of an essay, the opening question of a task from paper, the tutor's answer to the learner's question, or the portrait's letter."
+          "description": "The answer that brought the words: a rung's, explain differently, after a correct answer, the opening question of a task from paper, the tutor's answer to the learner's question, or the portrait's letter."
         },
         "rung": {
           "type": "integer",

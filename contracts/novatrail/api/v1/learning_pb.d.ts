@@ -448,7 +448,7 @@ export declare type OpenAttempt = Message<"novatrail.api.v1.OpenAttempt"> & {
 
   /**
    * The verdict of every item at the last submission with a verdict, in the task's order, and what
-   * was read: empty before the first one, and on a task with a rubric.
+   * was read: empty before the first one.
    *
    * @generated from field: repeated novatrail.api.v1.ItemVerdict items = 2;
    */
@@ -492,8 +492,7 @@ export declare type OpenAttempt = Message<"novatrail.api.v1.OpenAttempt"> & {
   requestedTechniqueIds: string[];
 
   /**
-   * On a task with a rubric: each submission, in order, with how it ended and when, without the
-   * text read and the words of the feedback, which are nowhere on the server.
+   * No longer used: no task is an essay, and `api` gives none.
    *
    * @generated from field: repeated novatrail.api.v1.EssaySubmission essay_submissions = 8;
    */
@@ -501,7 +500,7 @@ export declare type OpenAttempt = Message<"novatrail.api.v1.OpenAttempt"> & {
 
   /**
    * The task's leading question as a hint asked for gave it, with the techniques, before the first
-   * wrong answer or on a task with a rubric: empty when none was given, and when the task has none.
+   * wrong answer: empty when none was given, and when the task has none.
    * It is a closed field of the module format, so the open view of the task does not hold it, and
    * a device that goes on with the attempt shows it from here.
    *
@@ -517,7 +516,7 @@ export declare type OpenAttempt = Message<"novatrail.api.v1.OpenAttempt"> & {
 export declare const OpenAttemptSchema: GenMessage<OpenAttempt>;
 
 /**
- * A submission of an essay as the server keeps it.
+ * A submission of an essay: no longer used, as `OpenAttempt.essay_submissions`.
  *
  * @generated from message novatrail.api.v1.EssaySubmission
  */

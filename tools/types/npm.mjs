@@ -93,6 +93,10 @@ const EXPORT_V9 = "exportv9";
 // exportv11, in place of exportv10, which the lines 0.28 and 0.29 hold: an end with nothing left.
 export const EXPORT_V11_LINE = "0.30";
 const EXPORT_V10 = "exportv10";
+// spec's first line whose package holds the types of the format of the export's version 12,
+// exportv12, in place of exportv11, which the line 0.30 holds: no essay and no rubric.
+export const EXPORT_V12_LINE = "0.31";
+const EXPORT_V11 = "exportv11";
 // The package's folder of the page, as format/ holds it, and the repository's, which tools/types
 // writes.
 const PAGE = "format";
@@ -166,7 +170,7 @@ const holdsAreas = (version) => fromLine(version, FIRST_AREAS_LINE);
 const holdsMarks = (version) => fromLine(version, FIRST_MARKS_LINE);
 const holdsWidgetProtocol = (version) => fromLine(version, FIRST_WIDGET_PROTOCOL_LINE);
 const exportPackageOf = (version) =>
-  fromLine(version, EXPORT_V11_LINE) ? EXPORT_PACKAGE : fromLine(version, EXPORT_V10_LINE) ? EXPORT_V10 : fromLine(version, EXPORT_V9_LINE) ? EXPORT_V9 : fromLine(version, EXPORT_V8_LINE) ? EXPORT_V8 : fromLine(version, EXPORT_V7_LINE) ? EXPORT_V7 : fromLine(version, EXPORT_V6_LINE) ? EXPORT_V6 : fromLine(version, EXPORT_V5_LINE) ? EXPORT_V5 : fromLine(version, EXPORT_V4_LINE) ? EXPORT_V4 : fromLine(version, EXPORT_V3_LINE) ? EXPORT_V3 : fromLine(version, EXPORT_V2_LINE) ? EXPORT_V2 : EXPORT_V1;
+  fromLine(version, EXPORT_V12_LINE) ? EXPORT_PACKAGE : fromLine(version, EXPORT_V11_LINE) ? EXPORT_V11 : fromLine(version, EXPORT_V10_LINE) ? EXPORT_V10 : fromLine(version, EXPORT_V9_LINE) ? EXPORT_V9 : fromLine(version, EXPORT_V8_LINE) ? EXPORT_V8 : fromLine(version, EXPORT_V7_LINE) ? EXPORT_V7 : fromLine(version, EXPORT_V6_LINE) ? EXPORT_V6 : fromLine(version, EXPORT_V5_LINE) ? EXPORT_V5 : fromLine(version, EXPORT_V4_LINE) ? EXPORT_V4 : fromLine(version, EXPORT_V3_LINE) ? EXPORT_V3 : fromLine(version, EXPORT_V2_LINE) ? EXPORT_V2 : EXPORT_V1;
 
 // The name npm pack gives the package's archive of version: the scope's @ dropped, its / a dash.
 export function archiveOf(version) {
