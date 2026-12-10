@@ -1,6 +1,6 @@
 # error: enum at #/age_category
 # An age category is one of the four codes.
-format: 11
+format: 12
 profile_id: "p-1"
 owner: false
 pseudonym: "Comet"

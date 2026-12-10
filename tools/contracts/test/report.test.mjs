@@ -26,7 +26,6 @@ const reports = all.filter(isReport);
 const samples = all.filter((file) => !isReport(file));
 const example = (name) => JSON.parse(fs.readFileSync(path.join(root, FOLDER, `${name}.json`), "utf8"));
 const reading = () => example("report-reading");
-const assessment = () => example("report-assessment");
 const sampleMap = () => new Map(samples.map((file) => JSON.parse(fs.readFileSync(path.join(root, file), "utf8"))).map((sample) => [sample.id, sample]));
 
 const bytesOf = (value) => Buffer.from(typeof value === "string" ? value : JSON.stringify(value, null, 2));
@@ -56,14 +55,21 @@ test("spec's own reports pass, are of the samples beside them, and together show
   assert.deepEqual(checkReportExamples(root, image, reports, sampleMap()), { errors: [] });
   for (const file of reports) assert.deepEqual(checkReport(fs.readFileSync(path.join(root, file)), message).problems, [], file);
   assert.equal(isReport(`${FOLDER}/report-reading.json`), true);
-  assert.equal(isReport(`${FOLDER}/sheet-essay.json`), false);
+  assert.equal(isReport(`${FOLDER}/sheet-drawing.json`), false);
 });
 
-test("the reports together show every capability, refused and measured, every verdict of a reading and every mark", () => {
-  const { errors } = checkReportExamples(root, image, [`${FOLDER}/report-assessment.json`], sampleMap());
-  const lacking = errors.map((error) => error.message.match(/^no report among the examples shows (\S+):/)?.[1]);
-  assert.deepEqual(lacking.sort(), ["CAPABILITY_HANDWRITING_READING", "correct", "not_yet", "refused", "unchecked", "unreadable"]);
-  assert.ok(errors.every((error) => error.file === FOLDER && error.line === 0));
+test("the reports together show the capability, refused and measured, and every verdict of a reading", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "reports-"));
+  try {
+    fs.mkdirSync(path.join(dir, FOLDER), { recursive: true });
+    fs.writeFileSync(path.join(dir, FOLDER, "report-refused.json"), bytesOf(changed(reading(), (r) => (r.samples = [r.samples[2]]))));
+    const { errors } = checkReportExamples(dir, image, [`${FOLDER}/report-refused.json`], null);
+    const lacking = errors.map((error) => error.message.match(/^no report among the examples shows (\S+):/)?.[1]);
+    assert.deepEqual(lacking.sort(), ["correct", "measured", "not_yet", "unchecked", "unreadable"]);
+    assert.ok(errors.every((error) => error.file === FOLDER && error.line === 0));
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 test("a report that breaks a rule fails, and the coverage is not looked at", () => {
@@ -76,13 +82,13 @@ test("a report that breaks a rule fails, and the coverage is not looked at", () 
     assert.deepEqual(errors.map((error) => error.file), Array(4).fill(`${FOLDER}/report-one.json`));
     assert.ok(errors.every((error) => /readings, and the run 3 repeats$/.test(error.message)));
     // A report that holds its rules is held to the samples beside it that hold: here, none.
-    fs.writeFileSync(path.join(folder, "report-two.json"), bytesOf(assessment()));
+    fs.writeFileSync(path.join(folder, "report-two.json"), bytesOf(changed(reading(), (r) => (r.samples = [r.samples[2]]))));
     // While a sample beside it breaks its rules, a report is held to its own alone.
     assert.deepEqual(checkReportExamples(dir, image, [`${FOLDER}/report-two.json`], null).errors.filter((error) => error.file !== FOLDER), []);
     const alone = checkReportExamples(dir, image, [`${FOLDER}/report-two.json`], new Map());
     assert.deepEqual(alone.errors.map((error) => [error.file, error.message]), [
-      [`${FOLDER}/report-two.json`, 'the report names the samples ["synthetic-1107"], and the examples its capability measures are []'],
-      [`${FOLDER}/report-two.json`, "no example that holds its rules is the sample synthetic-1107"],
+      [`${FOLDER}/report-two.json`, 'the report names the samples ["synthetic-1105"], and the examples its capability measures are []'],
+      [`${FOLDER}/report-two.json`, "no example that holds its rules is the sample synthetic-1105"],
     ]);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
@@ -110,23 +116,19 @@ test("a report is read as JSON, strictly, as a writer writes it", () => {
 test("who ran the report, what it measured, its models, its verdicts and its eval set", () => {
   expectOnly(changed(reading(), (r) => (r.protocol = "novatrail.eval.v2")), /^protocol is "novatrail\.eval\.v2", and the file is read as "novatrail\.eval\.v1" alone$/);
   expectOnly(changed(reading(), (r) => (r.runner = "0.0.0")), /^the runner "0\.0\.0" is not the tag of a release of tutor/);
-  expectOnly(changed(reading(), (r) => (r.capability = "CAPABILITY_UNSPECIFIED")), /^the capability is "CAPABILITY_UNSPECIFIED", and a run measures CAPABILITY_HANDWRITING_READING or CAPABILITY_RUBRIC_ASSESSMENT$/);
-  // A capability that breaks its rule leaves each measurement to its form, slots or an essay.
+  expectOnly(changed(reading(), (r) => (r.capability = "CAPABILITY_UNSPECIFIED")), /^the capability is "CAPABILITY_UNSPECIFIED", and a run measures CAPABILITY_HANDWRITING_READING$/);
+  // The assessment of essays is no longer used: a report of it, or with an assessor, is not valid.
+  expectOnly(changed(reading(), (r) => (r.capability = "CAPABILITY_RUBRIC_ASSESSMENT")), /^the capability is CAPABILITY_RUBRIC_ASSESSMENT: no task is an essay, and the assessment of essays is no longer used$/);
+  expectOnly(changed(reading(), (r) => (r.assessor = { provider: "example", model: "example-assessor" })), /^a report names no assessor: no task is an essay/);
+  // A capability that breaks its rule leaves each measurement checked.
   expectOnly(changed(reading(), (r) => {
     r.capability = "CAPABILITY_UNSPECIFIED";
     r.samples[0].measured.answer_slots[0].readings.pop();
   }), /^the capability is "CAPABILITY_UNSPECIFIED"/, /^the answer slot has 1 readings, and the run 2 repeats$/);
-  expectOnly(changed(assessment(), (r) => {
-    r.capability = "CAPABILITY_UNSPECIFIED";
-    delete r.assessor;
-    r.samples[0].measured.essay.readings.pop();
-  }), /^the capability is "CAPABILITY_UNSPECIFIED"/, /^the essay has 2 readings, and the run 3 repeats$/);
-  expectOnly(changed(reading(), (r) => r.readers.push(r.readers[0])), /^a run of reading has one reader or the two of a pair, and this one 3$/);
+  expectOnly(changed(reading(), (r) => r.readers.push(r.readers[0])), /^a run has one reader or the two of a pair, and this one 3$/);
+  expectOnly(changed(reading(), (r) => (r.readers = [])), /^a run has one reader or the two of a pair, and this one 0$/);
   expectOnly(changed(reading(), (r) => r.readers.pop()));
   expectOnly(changed(reading(), (r) => (r.readers[1].model = " ")), /^the model of the model is not named$/);
-  expectOnly(changed(reading(), (r) => (r.assessor = { provider: "example", model: "example-assessor" })), /^only a run of assessment has an assessor$/);
-  expectOnly(changed(assessment(), (r) => delete r.assessor), /^a run of assessment names its assessor$/);
-  expectOnly(changed(assessment(), (r) => r.readers.push(r.readers[0])), /^a run of assessment has one reader, and this one 2$/);
   expectOnly(changed(reading(), (r) => delete r.verdicts), /^the report names no code of its verdicts$/);
   expectOnly(changed(reading(), (r) => (r.verdicts = { code: "VERDICT_CODE_UNSPECIFIED", version: "0.2" })), /^the code of the verdicts is "VERDICT_CODE_UNSPECIFIED"/, /^the version "0\.2" is not the tag of a release/);
   expectOnly(changed(reading(), (r) => (r.verdicts.code = "VERDICT_CODE_MODULE_KIT")));
@@ -149,9 +151,9 @@ test("the samples, ascending by ID, each refused with its reason or measured", (
   expectOnly(changed(reading(), (r) => delete r.samples[2].refused), /^the sample synthetic-1105 was neither refused nor measured$/);
 });
 
-test("a run of reading: answer slots, a truth with its verdict, and a reading for each repeat", () => {
+test("a measurement: answer slots, a truth with its verdict, and a reading for each repeat", () => {
   const slot = (edit) => changed(reading(), (r) => edit(r.samples[0].measured.answer_slots[0], r.samples[0].measured));
-  expectOnly(slot((s, m) => (m.essay = { people: [], readings: [] })), /^a run of reading measures answer slots, not essays/);
+  expectOnly(slot((s, m) => (m.essay = { people: [], readings: [] })), /^a measurement holds no essay: no task is an essay, and the assessment of essays is no longer used$/);
   expectOnly(slot((s) => (s.answer_slot.item = 0)), /^the answer slot is at \{"item":0,"slot":1\}: an item and a slot, each from 1$/);
   expectOnly(slot((s, m) => m.answer_slots.push(structuredClone(s))), /^the answer slot 1\.1 comes after 1\.1: they go in the task's order, each once$/);
   expectOnly(slot((s) => delete s.truth), /^the verdict on the truth is missing$/);
@@ -166,36 +168,16 @@ test("a run of reading: answer slots, a truth with its verdict, and a reading fo
   expectOnly(slot((s) => s.readings.pop()), /^the answer slot has 1 readings, and the run 2 repeats$/);
   expectOnly(slot((s) => (s.readings[0].verdict = { verdict: "unchecked", reason: "", trap: "" })), /^the verdict is unchecked, and its cause is "UNCHECKED_CAUSE_UNSPECIFIED": UNCHECKED_CAUSE_FAILURE, UNCHECKED_CAUSE_LIMIT, UNCHECKED_CAUSE_INVALID, UNCHECKED_CAUSE_CHECK$/);
   expectOnly(slot((s) => (s.readings[0].unchecked = "UNCHECKED_CAUSE_LIMIT")), /^the reading gave a verdict, and it names the cause "UNCHECKED_CAUSE_LIMIT"/);
-  expectOnly(slot((s) => (s.readings[0] = { verdict: { verdict: "unchecked", reason: "", trap: "" }, unchecked: "UNCHECKED_CAUSE_NO_MARK" })), /^UNCHECKED_CAUSE_NO_MARK is an essay's/);
+  expectOnly(slot((s) => (s.readings[0] = { verdict: { verdict: "unchecked", reason: "", trap: "" }, unchecked: "UNCHECKED_CAUSE_NO_MARK" })), /^the verdict is unchecked, and its cause is "UNCHECKED_CAUSE_NO_MARK": UNCHECKED_CAUSE_FAILURE, UNCHECKED_CAUSE_LIMIT, UNCHECKED_CAUSE_INVALID, UNCHECKED_CAUSE_CHECK$/);
   expectOnly(slot((s) => (s.readings[0] = { verdict: { verdict: "unchecked", reason: "", trap: "" }, unchecked: "UNCHECKED_CAUSE_INVALID" })));
   // The check's own cause: a predicate that gave no verdict on a valid observation.
   expectOnly(slot((s) => (s.readings[0] = { verdict: { verdict: "unchecked", reason: "", trap: "" }, unchecked: "UNCHECKED_CAUSE_CHECK" })));
   expectOnly(slot((s) => (s.readings[0].unchecked = "UNCHECKED_CAUSE_CHECK")), /^the reading gave a verdict, and it names the cause "UNCHECKED_CAUSE_CHECK"/);
 });
 
-test("a run of assessment: the essay, the people's marks, and an outcome for each repeat", () => {
-  const essay = (edit) => changed(assessment(), (r) => edit(r.samples[0].measured.essay, r.samples[0].measured));
-  expectOnly(essay((e, m) => m.answer_slots.push({ answer_slot: { item: 1, slot: 1 }, truth: { verdict: "correct", reason: "", trap: "" }, mirrored: false, crossed_out: false, readings: [] })), /^a run of assessment measures essays, whose answer slot gets no verdict$/);
-  expectOnly(essay((e, m) => delete m.essay), /^a run of assessment measures the sample's essay, and the result has none$/);
-  expectOnly(essay((e) => (e.truth = "UNREADABLE_AMBIGUOUS")), /^the truth of an essay is its text, or UNREADABLE_BLANK or UNREADABLE_ILLEGIBLE, not "UNREADABLE_AMBIGUOUS"$/, /^an essay that cannot be read reaches no assessment, so the people marked no criterion$/);
-  expectOnly(essay((e) => (e.people[0].criterion = 0)), /^the criterion 0 is no place in a rubric, from 1$/, /^the assessment marks the criteria .*, and the people's are /);
-  expectOnly(essay((e) => {
-    e.people.reverse();
-    for (const one of e.readings) one.assessment?.criteria.reverse();
-  }), /^the criterion \d comes after \d: the marks go ascending, each once$/);
-  expectOnly(essay((e) => e.readings.pop()), /^the essay has 2 readings, and the run 3 repeats$/);
-  expectOnly(essay((e) => e.readings[0].assessment.criteria.pop()), /^the assessment marks the criteria \[1,2,3,5\], and the people's are \[1,2,3,5,6\]/);
-  expectOnly(essay((e) => (e.readings[0].assessment.criteria[0].assessment = "CRITERION_ASSESSMENT_UNSPECIFIED")), /^the mark "CRITERION_ASSESSMENT_UNSPECIFIED" is none of /);
-  expectOnly(essay((e) => (e.readings[2] = { unreadable: "UNREADABLE_AMBIGUOUS" })), /^an essay is read as UNREADABLE_BLANK or UNREADABLE_ILLEGIBLE, not "UNREADABLE_AMBIGUOUS"$/);
-  expectOnly(essay((e) => (e.readings[2] = { unchecked: "UNCHECKED_CAUSE_NO_MARK" })));
-  expectOnly(essay((e) => (e.readings[2] = { unchecked: "UNCHECKED_CAUSE_UNSPECIFIED" })), /^the cause "UNCHECKED_CAUSE_UNSPECIFIED" is none of UNCHECKED_CAUSE_FAILURE, UNCHECKED_CAUSE_LIMIT, UNCHECKED_CAUSE_INVALID, UNCHECKED_CAUSE_NO_MARK$/);
-  expectOnly(essay((e) => (e.readings[2] = { unchecked: "UNCHECKED_CAUSE_CHECK" })), /^UNCHECKED_CAUSE_CHECK is a predicate's, and the rubric of an essay has none$/);
-  expectOnly(essay((e) => (e.readings[2] = {})), /^the reading says neither assessment, unreadable nor unchecked$/);
-});
 
 test("a report of the examples is of the samples beside it", () => {
   assert.deepEqual(ofSamples(reading()), []);
-  assert.deepEqual(ofSamples(assessment()), []);
   assert.deepEqual(ofSamples(changed(reading(), (r) => (r.samples[0].sample = "synthetic-1"))), ['the report names the samples ["synthetic-1","synthetic-1104","synthetic-1105","synthetic-1106","synthetic-1108"], and the examples its capability measures are ["synthetic-1103","synthetic-1104","synthetic-1105","synthetic-1106","synthetic-1108"]', "no example that holds its rules is the sample synthetic-1"]);
   // A report on the capability set of the examples names each that its capability measures.
   assert.deepEqual(ofSamples(changed(reading(), (r) => r.samples.splice(1, 1))), ['the report names the samples ["synthetic-1103","synthetic-1105","synthetic-1106","synthetic-1108"], and the examples its capability measures are ["synthetic-1103","synthetic-1104","synthetic-1105","synthetic-1106","synthetic-1108"]']);
@@ -205,9 +187,6 @@ test("a report of the examples is of the samples beside it", () => {
     r.samples.splice(1, 1);
   });
   assert.deepEqual(ofSamples(moduleSet()), []);
-  // A run of reading measures no essay.
-  const withEssay = changed(moduleSet(), (r) => r.samples.push({ sample: "synthetic-1107", measured: { answer_slots: [] } }));
-  assert.deepEqual(ofSamples(withEssay), ["the sample synthetic-1107 is an essay, which a run of reading does not measure"]);
   // A child's sample is refused, and one without markup too; any other is measured.
   const child = changed(moduleSet(), (r) => (r.samples[1] = { sample: "synthetic-1105", measured: structuredClone(r.samples[0].measured) }));
   assert.deepEqual(ofSamples(child), ["the sample synthetic-1105 is refused as REFUSAL_CHILD"]);
@@ -233,11 +212,6 @@ test("a report of the examples is of the samples beside it", () => {
   assert.deepEqual(ofSamples(reading(), empty), ['the answer slots are ["1.1"], and those of the truth that a model reads []']);
   assert.deepEqual(ofSamples(changed(reading(), (r) => (r.samples[0].measured.answer_slots = [])), empty), []);
   assert.deepEqual(ofSamples(changed(reading(), (r) => (r.samples[0].measured.answer_slots = []))), ['the answer slots are [], and those of the truth that a model reads ["1.1"]']);
-  // An essay's people and truth are those of its markup.
-  assert.deepEqual(ofSamples(changed(assessment(), (r) => r.samples[0].measured.essay.people.pop())), [`the people's marks are ${JSON.stringify(assessment().samples[0].measured.essay.people.slice(0, -1))}, and the markup's ${JSON.stringify(assessment().samples[0].measured.essay.people)}`]);
-  assert.deepEqual(ofSamples(changed(assessment(), (r) => (r.samples[0].measured.essay.truth = "UNREADABLE_ILLEGIBLE"))), ['the truth of the essay is "UNREADABLE_ILLEGIBLE", and the markup\'s "its text"']);
-  assert.deepEqual(ofSamples(changed(assessment(), (r) => (r.samples[0].sample = "synthetic-1104"))), ['the report names the samples ["synthetic-1104"], and the examples its capability measures are ["synthetic-1107"]', "the sample synthetic-1104 is no essay, and the result has one"]);
-  assert.deepEqual(ofSamples(changed(assessment(), (r) => delete r.samples[0].measured.essay)), ["the sample synthetic-1107 is an essay, and the result has none"]);
 });
 
 test("the breaches of a report name where they are", () => {

@@ -21,7 +21,7 @@ import { COURSE_PART } from "./course.mjs";
 import { listFolder, readLayout } from "./module.mjs";
 import { checkConventions, compileSchemas, fragmentOf, isKebabCase, isSchemaName, readSchema } from "./schemas.mjs";
 import { describedOnlyValues } from "./openview.mjs";
-import { FEEDBACK_KINDS, VERDICT_KINDS } from "./verdicts.mjs";
+import { VERDICT_KINDS } from "./verdicts.mjs";
 import { VERSION_PART } from "./versions.mjs";
 
 const UNKNOWN = "format-check does not know it: the task that brings it to format/ extends the check";
@@ -465,11 +465,8 @@ function checkVerdicts(root, files, schemas, report) {
   const folderOf = (kind) => kind.replaceAll("_", "-");
   const withCases = new Set(files.verdicts.map((vector) => vector.kind));
   for (const kind of kinds) {
-    if (VERDICT_KINDS.includes(kind)) {
-      if (!withCases.has(folderOf(kind))) report(schemaFile, 0, `the check kind ${kind} has no vectors of verdicts in format/vectors/${VERDICTS}/${folderOf(kind)}/`);
-    } else if (!FEEDBACK_KINDS.includes(kind)) {
-      report(schemaFile, 0, `format-check computes no verdict of the check kind ${kind}: tools/format-check/verdicts.mjs has to`);
-    }
+    if (!VERDICT_KINDS.includes(kind)) report(schemaFile, 0, `format-check computes no verdict of the check kind ${kind}: tools/format-check/verdicts.mjs has to`);
+    else if (!withCases.has(folderOf(kind))) report(schemaFile, 0, `the check kind ${kind} has no vectors of verdicts in format/vectors/${VERDICTS}/${folderOf(kind)}/`);
   }
   const verdictKinds = new Map(kinds.filter((kind) => VERDICT_KINDS.includes(kind)).map((kind) => [folderOf(kind), kind]));
   for (const folder of files.verdictFolders) {

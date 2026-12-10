@@ -1,10 +1,7 @@
 skills:
-  reading-model-essays:
-    title: Reading model essays
+  counting-gaps:
+    title: Counting gaps between posts
+    assessability: verdict
+  drawing-the-task:
+    title: Drawing the task before solving it
     assessability: none
-  choosing-a-first-sentence:
-    title: Choosing a first sentence
-    assessability: verdict
-  endings:
-    title: Endings
-    assessability: verdict

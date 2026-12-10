@@ -723,10 +723,8 @@ test("the vectors of verdicts are files in a folder for each check kind of the t
   expectOnly([[VERDICT, null, null]], /task\.schema\.json:0: the check kind number has no vectors of verdicts in format\/vectors\/verdicts\/number\/$/);
 });
 
-test("format-check computes the verdicts of every check kind of the task's schema, and a rubric gives none", () => {
+test("format-check computes the verdicts of every check kind of the task's schema", () => {
   expectOnly([taskSchema((s) => s.$defs.check.properties.kind.enum.push("colour"))], /task\.schema\.json:0: format-check computes no verdict of the check kind colour: tools\/format-check\/verdicts\.mjs has to$/);
-  assert.deepEqual(errorsOf([taskSchema((s) => s.$defs.check.properties.kind.enum.push("rubric"))]), []);
-  expectOnly([taskSchema((s) => s.$defs.check.properties.kind.enum.push("rubric")), ["format/vectors/verdicts/rubric/essay.yaml", null, "item: {}\n"]], /verdicts\/rubric:0: no check kind of .* that gives verdicts is rubric$/);
 });
 
 test("a vector of verdicts names the trap that each wrong value matches, and none for another value", () => {

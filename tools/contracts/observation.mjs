@@ -9,14 +9,13 @@
 // - description, what the file is about; canvas, the task's canvas as the module format writes it;
 //   and items, the task's items, each an item of the module format with the checks of its answer
 //   slots, on a workbook all lines and on a handwriting sheet all with answer slots;
-// - cases, each with its description, the observations of the readers in the order of the pair —
-//   one for an essay, two otherwise —, as JSON with the protobuf names and every field written, and
-//   valid, whether each is a valid observation;
+// - cases, each with its description, the observations of the two readers in the order of the
+//   pair, as JSON with the protobuf names and every field written, and valid, whether each is a
+//   valid observation;
 // - tapped, when the task has answer slots bound choice: the text of the option tapped in each, in
 //   order, or null where the learner tapped none;
-// - for an essay, submission: assessment, unreadable or unchecked; otherwise joined, the joined
-//   observation, null when either is not valid, and verdicts, each item's: its answer slots' and its
-//   own, as a vector of verdicts of the module format writes them.
+// - joined, the joined observation, null when either is not valid, and verdicts, each item's: its
+//   answer slots' and its own, as a vector of verdicts of the module format writes them.
 // The observations are read by @bufbuild/protobuf with the descriptors of the image buf builds of
 // contracts/: the generated JavaScript beside the .proto files imports the runtime by a bare name,
 // which resolves only where the npm package is installed.
@@ -29,7 +28,7 @@ import * as wkt from "@bufbuild/protobuf/wkt";
 import { parseDocument, LineCounter } from "yaml";
 import { byCodeUnits } from "../shared.mjs";
 import { compileSchemas, readSchema } from "../format-check/schemas.mjs";
-import { FEEDBACK_KINDS, VERDICT_KINDS, answerSlotsOf, itemVerdict, readingOf, slotBreaches, slotVerdict, trapOf } from "../format-check/verdicts.mjs";
+import { VERDICT_KINDS, answerSlotsOf, itemVerdict, readingOf, slotBreaches, slotVerdict, trapOf } from "../format-check/verdicts.mjs";
 import { isObject } from "./rules.mjs";
 
 export const PACKAGE = "novatrail.observation.v1";
@@ -50,11 +49,9 @@ export const REASONS = new Map([
   ["UNREADABLE_NO_FINAL_ANSWER", "no_final_answer"],
   ["UNREADABLE_SEVERAL_FINAL_ANSWERS", "several_final_answers"],
 ]);
-// The reasons that only an answer slot bound anywhere gives, and the ones an essay gives.
+// The reasons that only an answer slot bound anywhere gives.
 const FINAL_ANSWER = new Set(["UNREADABLE_NO_FINAL_ANSWER", "UNREADABLE_SEVERAL_FINAL_ANSWERS"]);
-export const ESSAY_REASONS = new Set([BLANK, "UNREADABLE_ILLEGIBLE"]);
 export const VERDICTS = ["correct", "not_yet", "unreadable", "unchecked"];
-const SUBMISSIONS = ["assessment", "unreadable", "unchecked"];
 // The form of the items on each canvas kind.
 const ITEM_FORM = { workbook: "line", handwriting_sheet: "answer_slots" };
 // Writing an observation as a vector holds it: the protobuf names, and every field with its zero
@@ -171,17 +168,15 @@ export function breaches(observation, places, reasons) {
     const binding = byPlace.get(at)?.binding;
     if ("value" in slot) {
       if (WHITE_SPACE.test(slot.value)) found.push(`${at}: its value ${show(slot.value)} is empty or only white space`);
-      if (binding === "sheet" && slot.crop_box) found.push(`${at}: a slot bound sheet has no crop_box`);
     } else if ("unreadable" in slot) {
       const reason = slot.unreadable;
       if (reason === UNSPECIFIED) found.push(`${at}: its reason is ${UNSPECIFIED}`);
       else if (!reasons.has(reason)) found.push(`${at}: its reason ${show(reason)} is none that the package knows`);
       else if (FINAL_ANSWER.has(reason) && binding !== "anywhere" && binding) found.push(`${at}: ${reason} only in a slot bound anywhere, and this one is bound ${binding}`);
-      else if (binding === "sheet" && !ESSAY_REASONS.has(reason)) found.push(`${at}: a slot bound sheet gives a value, ${BLANK} or UNREADABLE_ILLEGIBLE, not ${reason}`);
       if (slot.crop_box) found.push(`${at}: a crop_box stands only beside a value`);
     } else found.push(`${at}: it gives neither a value nor a reason`);
     const box = slot.crop_box;
-    if (box && "value" in slot && binding !== "sheet") {
+    if (box && "value" in slot) {
       if (binding !== "anywhere" && binding) found.push(`${at}: a crop_box only in a slot bound anywhere, and this one is bound ${binding}`);
       else if (![box.ymin, box.xmin, box.ymax, box.xmax].every((n) => n >= 0 && n <= 1000) || box.ymin >= box.ymax || box.xmin >= box.xmax) found.push(`${at}: the crop_box ${show(box)} is not whole thousandths from 0 to 1000 with ymin < ymax and xmin < xmax`);
     }
@@ -257,7 +252,7 @@ export function checkVector(bytes, { message, reasons, canvas, item }) {
   if (problems.length) return { problems, seen };
 
   // The task: its items are those of the module format, of the form of its canvas, and break no rule
-  // of a task that their checks show; an answer slot bound anywhere or sheet is its only one.
+  // of a task that their checks show; an answer slot bound anywhere is its only one.
   const form = ITEM_FORM[value.canvas.kind];
   value.items.forEach((one, i) => {
     if (!item(one)) problem(["items", i], `item ${i + 1} is not an item of the module format: ${item.errors.map((error) => `${error.instancePath || "it"} ${error.message}`).join("; ")}`);
@@ -266,13 +261,12 @@ export function checkVector(bytes, { message, reasons, canvas, item }) {
   });
   if (problems.length) return { problems, seen };
   const all = value.items.flatMap((one, i) => answerSlotsOf(one).map((slot, j) => ({ item: i + 1, slot: j + 1, at: slot })));
-  const alone = all.find((place) => place.at.binding === "anywhere" || place.at.binding === "sheet");
+  const alone = all.find((place) => place.at.binding === "anywhere");
   if (alone && all.length > 1) return { problems: [{ line: lineOf(["items"]), message: `answer slot ${placeOf(alone)} is bound ${alone.at.binding}, so it is the only answer slot of its task (format/README.md)` }], seen };
   const places = all.filter((place) => place.at.binding !== "choice");
   const choices = all.filter((place) => place.at.binding === "choice");
   if (places.length === 0) return { problems: [{ line: lineOf(["items"]), message: "no answer slot of the task is read by AI: every one is bound choice, so there is no observation" }], seen };
   for (const place of all) seen.kinds.add(place.at.check.kind);
-  const essay = all.length === 1 && all[0].at.binding === "sheet";
   seen.cases = value.cases.length;
 
   value.cases.forEach((one, k) => {
@@ -280,13 +274,12 @@ export function checkVector(bytes, { message, reasons, canvas, item }) {
     const which = `case ${k + 1}`;
     const here = (text, more = []) => problem([...at, ...more], `${which}: ${text}`);
     if (!isObject(one)) return here("a case is an object");
-    const keys = essay ? ["description", "observations", "valid", "submission"] : ["description", "observations", "valid", "joined", "verdicts", ...(choices.length ? ["tapped"] : [])];
+    const keys = ["description", "observations", "valid", "joined", "verdicts", ...(choices.length ? ["tapped"] : [])];
     const wrong = keysOf(one, keys);
     if (wrong.length) return wrong.forEach((text) => here(text));
     if (typeof one.description !== "string" || one.description.trim() === "") return here("description is a text that says what the case shows", ["description"]);
-    const readers = essay ? 1 : 2;
-    if (!Array.isArray(one.observations) || one.observations.length !== readers) return here(`observations lists ${plural(readers, "observation")}: ${essay ? "an essay has one reader" : "two readers of one provider read the work"}`, ["observations"]);
-    if (!Array.isArray(one.valid) || one.valid.length !== readers || !one.valid.every((flag) => typeof flag === "boolean")) return here(`valid is ${readers === 1 ? "true or false" : "two of true and false"}, one for each observation`, ["valid"]);
+    if (!Array.isArray(one.observations) || one.observations.length !== 2) return here("observations lists 2 observations: two readers of one provider read the work", ["observations"]);
+    if (!Array.isArray(one.valid) || one.valid.length !== 2 || !one.valid.every((flag) => typeof flag === "boolean")) return here("valid is two of true and false, one for each observation", ["valid"]);
 
     const observations = [];
     for (const [n, json] of one.observations.entries()) {
@@ -301,13 +294,6 @@ export function checkVector(bytes, { message, reasons, canvas, item }) {
       return found.length === 0;
     });
     if (valid.includes(false)) seen.invalid = true;
-
-    if (essay) {
-      if (!SUBMISSIONS.includes(one.submission)) return here(`submission is one of ${SUBMISSIONS.join(", ")}`, ["submission"]);
-      const ends = !valid[0] ? "unchecked" : "value" in observations[0].answer_slots[0] ? "assessment" : "unreadable";
-      if (ends !== one.submission) here(`the submission ends ${ends}, not ${one.submission}`, ["submission"]);
-      return;
-    }
 
     // The options tapped, one for each answer slot bound choice, in order: the text of an option as
     // written, or null.
@@ -402,7 +388,7 @@ export function checkVectors(root, image, files) {
     const lack = (text) => errors.push({ file: FOLDER, line: 0, message: `no vector ${text}: the vectors hold every rule of ${TEXT}` });
     for (const reason of REASONS.keys()) if (!seen.reasons.has(reason)) lack(`joins into ${reason}`);
     // A widget's state comes from the device and AI reads none of it, so no observation holds it.
-    for (const kind of [...VERDICT_KINDS, ...FEEDBACK_KINDS]) if (kind !== "state" && !seen.kinds.has(kind)) lack(`has an answer slot checked by ${kind}`);
+    for (const kind of VERDICT_KINDS) if (kind !== "state" && !seen.kinds.has(kind)) lack(`has an answer slot checked by ${kind}`);
     if (!seen.invalid) lack("has an observation that is not valid");
     if (!seen.tapped) lack("taps an option of an answer slot bound choice");
   }

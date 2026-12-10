@@ -81,7 +81,7 @@ test("spec's own examples pass, and together show every purpose, writer, ink, su
 test("the examples together show every purpose, writer, ink, surface and event, and what a markup holds", () => {
   const { errors } = checkExamples(root, image, [`${FOLDER}/sheet-measurement.json`]);
   const lacking = errors.map((error) => error.message.match(/^no example shows (.+?): together/)?.[1]);
-  assert.deepEqual(lacking.sort(), ["PART_KIND_DRAWING", "PURPOSE_EVAL_SET", "WRITER_ADULT_AS_CHILD", "WRITER_CHILD", "a stroke with a style", "a workbook's truth", "cut", "geometry", "marks", "workbook"]);
+  assert.deepEqual(lacking.sort(), ["PART_KIND_DRAWING", "PURPOSE_EVAL_SET", "WRITER_ADULT_AS_CHILD", "WRITER_CHILD", "a stroke with a style", "a workbook's truth", "cut", "geometry", "workbook"]);
   assert.ok(errors.every((error) => error.file === FOLDER && error.line === 0));
 });
 
@@ -417,9 +417,8 @@ test("the rules the device and the runner share: a history's boxes on a workbook
   }), /^the filled boxes are .*, and the rule of boxes gives the strokes the page shows \[\{"answer_slot":\{"item":1,"slot":1\},"stroke_ids":\[3,4,5\]\},/, /^ink_box\.\w+ of the crops is/, /^\w+(?:\.\w+)* of the crops is/);
 });
 
-// The examples with their markup: a solution with a drawing on a history, an essay, a workbook.
+// The examples with their markup: a solution with a drawing on a history, a workbook.
 const drawing = () => marked("sheet-drawing");
-const essay = () => marked("sheet-essay");
 const book = () => marked("workbook-child");
 const markup = (sample, edit) => changed(sample, (s) => edit(s.markup, s));
 const value = (text) => ({ answer_slot: { item: 1, slot: 1 }, value: text });
@@ -465,8 +464,8 @@ test("the notes set answer slots apart: a mirrored digit, something crossed out"
 test("a workbook's truth names every box, an empty box blank, and nothing else", () => {
   expectOnly(markup(book(), (m) => m.truth.answer_slots.pop()), /^the truth names the boxes .*, and on a workbook it names every box of the page, in order: /);
   expectOnly(markup(book(), (m) => (m.truth.answer_slots[6] = { answer_slot: { item: 6, slot: 1 }, value: "7" })), /^the box 6\.1 holds no stroke, so its truth is UNREADABLE_BLANK$/);
-  expectOnly(markup(book(), (m) => (m.parts = { parts: [] })), /^a workbook's markup has neither parts nor marks: its places are its boxes$/);
-  expectOnly(markup(drawing(), (m) => delete m.parts), /^a sheet's markup gives the parts of its solution, or the people's marks of its essay$/);
+  expectOnly(markup(book(), (m) => (m.parts = { parts: [] })), /^a workbook's markup has no parts: its places are its boxes$/);
+  expectOnly(markup(drawing(), (m) => delete m.parts), /^a sheet's markup gives the parts of its solution$/);
 });
 
 test("the parts of a solution: each stroke in one, the first error, the final answer", () => {
@@ -510,17 +509,13 @@ test("the parts of a solution: each stroke in one, the first error, the final an
   }));
 });
 
-test("the people's marks of an essay: of its text, ascending by criterion", () => {
-  const marks = (edit) => markup(essay(), (m) => edit(m.marks.marks, m));
-  expectOnly(marks((list, m) => m.truth.answer_slots.push({ answer_slot: { item: 2, slot: 1 }, value: "x" })), /^an essay's truth is its one answer slot, bound sheet, and the truth names 2$/);
-  expectOnly(marks((list, m) => (m.truth.answer_slots[0] = reason("UNREADABLE_AMBIGUOUS"))), /^an essay is its text, blank or illegible, not "UNREADABLE_AMBIGUOUS"$/);
-  expectOnly(marks((list, m) => (m.truth.answer_slots[0] = reason("UNREADABLE_ILLEGIBLE"))), /^an essay that cannot be read reaches no assessment, so no criterion has a mark$/);
-  expectOnly(marks((list, m) => {
-    m.truth.answer_slots[0] = reason("UNREADABLE_ILLEGIBLE");
-    list.splice(0);
-  }));
-  expectOnly(marks((list) => (list[0].criterion = 0)), /^the criterion 0 is no place in a rubric, from 1$/);
-  expectOnly(marks((list) => list.reverse()), /^the criterion \d comes after \d: the marks go ascending, each once$/);
+test("no task is an essay: a markup with the people's marks of its criteria is not valid", () => {
+  const refused = /^a markup holds no marks: no task is an essay, and the people's marks of its criteria are no longer used$/;
+  expectOnly(markup(drawing(), (m) => {
+    delete m.parts;
+    m.marks = { marks: [{ criterion: 1, met: true }] };
+  }), refused);
+  expectOnly(markup(book(), (m) => (m.marks = { marks: [{ criterion: 1, met: true }] })), refused);
 });
 
 test("the image names only the kinds of part the rules know", () => {

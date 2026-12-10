@@ -256,8 +256,7 @@ export interface Skill {
   readonly teaches?: readonly formatv0.SharedTaxonomy[];
   /**
    * How the platform can know a learner's command of the skill: verdict, when its tasks are checked
-   * against a key or a predicate; rubric, when work on it gets feedback by the author's rubric and
-   * no verdict; none, when it is practised and not assessed.
+   * against a key or a predicate; none, when it is practised and not assessed.
    */
   readonly assessability: formatv0.SkillAssessability;
   /**
@@ -1382,8 +1381,8 @@ export interface Item {
 export interface AnswerSlot {
   /**
    * Where and how the learner gives the answer on a handwriting sheet: anywhere on it, where AI
-   * finds the final answer; the whole sheet, a work as a whole, such as an essay; in a zone of it;
-   * by choosing one of the options; or, in a task on a widget, by the widget's state.
+   * finds the final answer; in a zone of it; by choosing one of the options; or, in a task on a
+   * widget, by the widget's state.
    */
   readonly binding: formatv0.AnswerSlotBinding;
   /**

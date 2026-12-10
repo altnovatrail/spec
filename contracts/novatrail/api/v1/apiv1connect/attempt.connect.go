@@ -3,8 +3,8 @@
 // Source: novatrail/api/v1/attempt.proto
 
 // The checking of an attempt in the contract between `app` and `api`: the submission of the work
-// and the verdict, the tutor's words and marks, hints, grown-up mode, and "Done" on a task with a
-// rubric — of a task of a module, and of a task from the learner's paper, whose attempts
+// and the verdict, the tutor's words and marks, hints and grown-up mode — of a task of a module,
+// and of a task from the learner's paper, whose attempts
 // `PaperService` begins. What each message means, what never reaches the device, and what a repeat
 // with the same idempotency key answers are the rules of contracts/README.md for
 // the contract between `app` and `api`.
@@ -199,17 +199,10 @@ type AttemptServiceClient interface {
 	// of the reading can say when the work went on to the next model. It names no model and calls
 	// no AI; a Check not going, or done, is `going` false.
 	GetCheckProgress(context.Context, *v1.GetCheckProgressRequest) (*v1.GetCheckProgressResponse, error)
-	// Sends the sheet of a task with a rubric, an essay, for its feedback: one request, reading and
-	// assessment both. Refusals: `CAUSE_ATTEMPT_CLOSED`, before any call of AI,
-	// `CAUSE_KEY_NOT_FOR_PROFILE`, `CAUSE_KEY_ALREADY_USED` and `CAUSE_STILL_GOING`. A repeat with
-	// the same idempotency key gets how the submission ended, without the text read and the words of
-	// the feedback: they are nowhere on the server.
+	// No longer used: no task is an essay. `app` sends none, and `api` answers `unimplemented`.
 	SubmitEssay(context.Context, *v1.SubmitEssayRequest) (*v1.SubmitEssayResponse, error)
-	// "Done" on a task with a rubric: the learner ends the attempt, which is closed
-	// `CLOSE_REASON_DONE`, and the task is solved. Refusals: `CAUSE_NO_SUBMISSION`,
-	// `CAUSE_ATTEMPT_CLOSED` with another close reason, and `CAUSE_KEY_NOT_FOR_PROFILE`; a repeat on
-	// an attempt closed by "Done" gets the same answer. It carries no idempotency key: it repeats by
-	// the attempt's state.
+	// No longer used, as `SubmitEssay`: no task ends by "Done". `app` sends none, and `api` answers
+	// `unimplemented`.
 	Done(context.Context, *v1.DoneRequest) (*v1.DoneResponse, error)
 	// Asks for the words of the rung that a wrong answer gave, sending the work again: the server
 	// keeps no crop. On a task from paper it gives the rung of the ladder the attempt keeps, with no
@@ -242,7 +235,7 @@ type AttemptServiceClient interface {
 	// the words the attempt keeps, with no AI.
 	ExplainDifferently(context.Context, *v1.ExplainDifferentlyRequest) (*v1.ExplainDifferentlyResponse, error)
 	// "Hint", a hint the learner asks for, without the work and with no AI: before the first wrong
-	// answer, and on a task with a rubric, the IDs of the task's techniques and its leading question,
+	// answer, the IDs of the task's techniques and its leading question,
 	// when it has one, both empty on a task from paper, which has neither and asks
 	// `GetOpeningWords` instead; after it, the words of the current rung. On a task from paper,
 	// once a Check gave the attempt its ladder, it gives the current rung's words from that ladder,
@@ -273,7 +266,7 @@ type AttemptServiceClient interface {
 	// as `GetOpeningWords` does, and the attempt keeps it with no verdict shown and no wrong answer
 	// counted; a task of a module has no Check and its work is not read. Refusals:
 	// `CAUSE_ATTEMPT_CLOSED`, `CAUSE_KEY_NOT_FOR_PROFILE`, `CAUSE_KEY_ALREADY_USED` and
-	// `CAUSE_STILL_GOING`; an essay, a question empty or too long, gets `invalid_argument`. A call of AI that gives no words, the quota, the limit of
+	// `CAUSE_STILL_GOING`; a question empty or too long gets `invalid_argument`. A call of AI that gives no words, the quota, the limit of
 	// platform AI and no admission are no refusal: the answer holds the opening question's fallback
 	// text and names the outcome, as do words that fail the leak check or the form check, with no
 	// outcome. A repeat with the same idempotency key gets no words and `repeated`: the server keeps
@@ -357,17 +350,10 @@ type AttemptServiceHandler interface {
 	// of the reading can say when the work went on to the next model. It names no model and calls
 	// no AI; a Check not going, or done, is `going` false.
 	GetCheckProgress(context.Context, *v1.GetCheckProgressRequest) (*v1.GetCheckProgressResponse, error)
-	// Sends the sheet of a task with a rubric, an essay, for its feedback: one request, reading and
-	// assessment both. Refusals: `CAUSE_ATTEMPT_CLOSED`, before any call of AI,
-	// `CAUSE_KEY_NOT_FOR_PROFILE`, `CAUSE_KEY_ALREADY_USED` and `CAUSE_STILL_GOING`. A repeat with
-	// the same idempotency key gets how the submission ended, without the text read and the words of
-	// the feedback: they are nowhere on the server.
+	// No longer used: no task is an essay. `app` sends none, and `api` answers `unimplemented`.
 	SubmitEssay(context.Context, *v1.SubmitEssayRequest) (*v1.SubmitEssayResponse, error)
-	// "Done" on a task with a rubric: the learner ends the attempt, which is closed
-	// `CLOSE_REASON_DONE`, and the task is solved. Refusals: `CAUSE_NO_SUBMISSION`,
-	// `CAUSE_ATTEMPT_CLOSED` with another close reason, and `CAUSE_KEY_NOT_FOR_PROFILE`; a repeat on
-	// an attempt closed by "Done" gets the same answer. It carries no idempotency key: it repeats by
-	// the attempt's state.
+	// No longer used, as `SubmitEssay`: no task ends by "Done". `app` sends none, and `api` answers
+	// `unimplemented`.
 	Done(context.Context, *v1.DoneRequest) (*v1.DoneResponse, error)
 	// Asks for the words of the rung that a wrong answer gave, sending the work again: the server
 	// keeps no crop. On a task from paper it gives the rung of the ladder the attempt keeps, with no
@@ -400,7 +386,7 @@ type AttemptServiceHandler interface {
 	// the words the attempt keeps, with no AI.
 	ExplainDifferently(context.Context, *v1.ExplainDifferentlyRequest) (*v1.ExplainDifferentlyResponse, error)
 	// "Hint", a hint the learner asks for, without the work and with no AI: before the first wrong
-	// answer, and on a task with a rubric, the IDs of the task's techniques and its leading question,
+	// answer, the IDs of the task's techniques and its leading question,
 	// when it has one, both empty on a task from paper, which has neither and asks
 	// `GetOpeningWords` instead; after it, the words of the current rung. On a task from paper,
 	// once a Check gave the attempt its ladder, it gives the current rung's words from that ladder,
@@ -431,7 +417,7 @@ type AttemptServiceHandler interface {
 	// as `GetOpeningWords` does, and the attempt keeps it with no verdict shown and no wrong answer
 	// counted; a task of a module has no Check and its work is not read. Refusals:
 	// `CAUSE_ATTEMPT_CLOSED`, `CAUSE_KEY_NOT_FOR_PROFILE`, `CAUSE_KEY_ALREADY_USED` and
-	// `CAUSE_STILL_GOING`; an essay, a question empty or too long, gets `invalid_argument`. A call of AI that gives no words, the quota, the limit of
+	// `CAUSE_STILL_GOING`; a question empty or too long gets `invalid_argument`. A call of AI that gives no words, the quota, the limit of
 	// platform AI and no admission are no refusal: the answer holds the opening question's fallback
 	// text and names the outcome, as do words that fail the leak check or the form check, with no
 	// outcome. A repeat with the same idempotency key gets no words and `repeated`: the server keeps

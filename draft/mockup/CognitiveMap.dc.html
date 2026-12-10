@@ -558,7 +558,7 @@
   <span class="cm-anchor">
     <button class="cm-q tip tip-bl" onClick="{{toggleLegend}}" aria-haspopup="dialog" aria-expanded="{{legendStr}}" aria-label="What do the colours and marks mean?" data-tip="What do the colours and marks mean?">?</button>
     <!-- The legend of the tab open. On Skills: the four steps, the green and the red end of the month, a pale part and the tags. On Progress and
-         Portrait: the five states, a skill with no tasks where the map has one, the rubric's mark, a skill not assessed where the map has one, and the
+         Portrait: the five states, a skill with no tasks where the map has one, a skill not assessed where the map has one, and the
          goal's mark. Its button's name ends in the "?" it shows. -->
     <sc-if value="{{legendOn}}" hint-placeholder-val="{{ false }}">
       <div class="cm-pop cm-legend" role="dialog" aria-label="What the colours and marks mean" style="{{legendPos}}">
@@ -1028,11 +1028,11 @@ const RAW = [
   ['Logic and reasoning', 'Lo', 'Ordering:M:om|Patterns:M:om|Odd one out:M:om|Grouping:R:om|If — then:M:om::Ordering;Grouping|Euler circles:O:om::Grouping|Truth and lies:P:om::Odd one out;If — then|Trying every case:O:om ch::If — then;Patterns|Working backwards:O:om::If — then|Parity:L:om::Truth and lies;Even and odd|Invariants:L:om::Parity|Weighings:L:om::Trying every case;Division with remainder|Pigeonhole principle:L:om::Trying every case;Division with remainder'],
   ['Numbers and counting', 'N', 'Counting to 1000:M:om|Place value:M:om::Counting to 1000|Addition:M:om::Counting to 1000|Even and odd:M:om::Counting to 1000|Subtraction:M:om::Addition|Times tables:R:om:A:Addition|Rounding:O:om::Place value|Mental arithmetic:R:om::Addition|Division:P:om::Times tables|Two-step problems:P:om::Subtraction;Times tables|Parts of a whole:O:om::Times tables|Fractions:O:om:A:Times tables;Place value|Negative numbers:L:om::Subtraction;Rounding|Division with remainder:P:om:A:Division|Order of operations:L:om::Two-step problems|Divisors:L:om::Division with remainder'],
   ['Space and shapes', 'Sp', 'Shapes:M:om art|Symmetry:M:om art::Shapes|Grids and coordinates:P:om ch::Shapes|Mirror images:R:art::Symmetry|Perimeter:P:om::Shapes;Addition|Angles:L:om::Grids and coordinates|Area of a shape:O:om::Times tables;Shapes|Cube nets:L:om::Area of a shape|Scale:L:art::Times tables;Proportions;Fractions'],
-  ['Language and speech', 'La', 'Full sentences:M:ess:A|New words:M:es|Main idea:M:ess::Full sentences|Questions in Spanish:P:es::New words|Listening:O:es::New words|Describing a picture:O:es::New words;Full sentences|Spelling:R:ess::Main idea|Linking words:P:ess::Main idea|Beginning, middle, end:C:ess::Main idea|Ser and estar:L:es::Questions in Spanish|Opinion essay:C:ess::Linking words|Past tense:L:es::Ser and estar'],
+  ['Language and speech', 'La', 'Full sentences:M:ws:A|New words:M:es|Main idea:M:ws::Full sentences|Questions in Spanish:P:es::New words|Listening:O:es::New words|Describing a picture:O:es::New words;Full sentences|Spelling:R:ws::Main idea|Linking words:P:ws::Main idea|Ser and estar:L:es::Questions in Spanish|Past tense:L:es::Ser and estar'],
   ['Strategy', 'St', 'One move ahead:M:ch|Routes:M:ch om|Captures:P:ch::One move ahead|Forks:P:ch::One move ahead|Two moves ahead:O:ch::One move ahead;Routes|The game of Nim:O:om::Even and odd|Exchanges:L:ch::Captures|Pins:L:ch::Forks|Endgame:L:ch::Exchanges;Two moves ahead'],
-  ['Creativity', 'C', 'Mixing colours:P:art|Shapes into objects:M:art::Shapes|Proportions:M:art::Shapes|Vivid details:C:ess::Main idea|Light and shade:O:art::Shapes into objects|Hatching:O:art::Shapes into objects|Perspective:L:art::Light and shade;Fractions']
+  ['Creativity', 'C', 'Mixing colours:P:art|Shapes into objects:M:art::Shapes|Proportions:M:art::Shapes|Light and shade:O:art::Shapes into objects|Hatching:O:art::Shapes into objects|Perspective:L:art::Light and shade;Fractions']
 ];
-const MODS = { om: 'Olympiad maths', ch: 'Chess', es: 'Spanish A1', ess: 'Short essays', art: 'Drawing' };
+const MODS = { om: 'Olympiad maths', ch: 'Chess', es: 'Spanish A1', ws: 'Words and sentences', art: 'Drawing' };
 // A skill not assessed, whose tasks give no verdict: the board's switch unassessed adds it to Drawing, in Creativity, a skill of its
 // own, so that no count of the map changes — it is counted in no heading and no line, and its cell, white and framed, says so.
 const UNASSESSED = { n: 'Sketching from life', ai: 5, mods: ['art'], pre: ['Shapes into objects'] };
@@ -1048,7 +1048,6 @@ const ST = {
   O: { w: 'Ready to start', bg: '#B9D7FF', fg: '#0A4FA8', bd: 'none' },
   L: { w: 'Locked', bg: '#E5E5EA', fg: '#636366', bd: 'none' },
   N: { w: 'Needs the tutor', bg: '#E5E5EA', fg: '#636366', bd: '1.5px solid #AEAEB2', why: 'Its tasks need the tutor, not open for this profile yet' },
-  C: { w: 'Feedback by criteria', bg: '#F7F0FC', fg: '#7A2EA8', bd: '1.5px solid #7A2EA8' },
   // A frame alone, which skill-map and app are to draw alike (Д317): 3.26 on the card, past the 3:1 the README's contrast table asks of it.
   U: { w: 'Not assessed', bg: '#FFFFFF', fg: '#636366', bd: '1px solid #8E8E93' }
 };
@@ -1061,11 +1060,10 @@ const ICON = {
   O: { d: LOCK + 'M4.5 5.6V4.1a1.5 1.5 0 0 1 2.9-.6', fd: 'M0 0', sw: 1.3 },
   L: { d: LOCK + 'M4.5 5.6V4.1a1.5 1.5 0 0 1 3 0v1.5', fd: 'M0 0', sw: 1.3 },
   N: { d: 'M3.25 1.75h5.5M3.25 10.25h5.5M4 1.75v1.5a2 2 0 0 0 4 0v-1.5M4 10.25v-1.5a2 2 0 0 1 4 0v1.5', fd: 'M0 0', sw: 1.3 },
-  C: { d: 'M2.4 2.8h7.2v5H5.4L3.4 9.4V7.8h-1z', fd: 'M0 0', sw: 1.3 },
   U: { d: 'M0 0', fd: 'M0 0', sw: 1 }
 };
-// A skill with a verdict, counted mastered of n: not one with a rubric, nor one not assessed.
-const judged = (k) => k.st !== 'C' && k.st !== 'U';
+// A skill with a verdict, counted mastered of n: not one not assessed.
+const judged = (k) => k.st !== 'U';
 // A child's profile, whose age category the deployment admits no AI for: the skills whose tasks the tutor alone reads have none
 // for it. Unless mastered, such a skill is grey as a locked one, by the hourglass, and is not chosen for tasks nor made the goal;
 // the skills after it open as by one mastered. An adult's map has none.
@@ -1095,14 +1093,14 @@ const LETTER = [
   [['Logic', 'area'], ' is going best now: three skills mastered this month, and tasks on ', ['If — then'], ' are solved right at the first try in 9 cases of 10. ', ['Symmetry'], ' holds well too, and helps in maths and in drawing alike.'],
   ['While “Logic” has the attention, most other areas stand still: “Numbers”, “Space”, “Language” and “Strategy” have no new skill this month. The hardest place is ', ['Division with remainder', 'hard'],
     ': in 4 tasks of 11 the remainder came out greater than the divisor. It is the same trap each time, and ', ['Weighings'], ' and ', ['Pigeonhole principle'], ', the next steps in logic, rest on this skill.'],
-  ['A piece of advice: once a week take a task on ', ['Division with remainder', 'hard'], ', and one from “Language and speech”, so that ', ['Linking words'], ' in essays are not forgotten.']
+  ['A piece of advice: once a week take a task on ', ['Division with remainder', 'hard'], ', and one from “Language and speech”, so that ', ['Linking words'], ' are not forgotten.']
 ];
 const HARD = 'Division with remainder';
 // The letters as GetPortraitLetter gives them on Thursday 3 December, their words LETTER's: the month's, written on the first
 // opening in December, on 1 December, tasks done since, so Refresh is open; the last of November, before which the first opening
 // in December writes the month's; and the one written today, on that opening or on Refresh. A profile that has none has no lt.
-const LETTERS = { dec: { month: 'December', on: '1 December', tasks: 46, essays: 3 }, nov: { month: 'November', on: '2 November', tasks: 41, essays: 2 },
-  now: { month: 'December', on: '3 December', tasks: 48, essays: 3 } };
+const LETTERS = { dec: { month: 'December', on: '1 December', tasks: 46 }, nov: { month: 'November', on: '2 November', tasks: 41 },
+  now: { month: 'December', on: '3 December', tasks: 48 } };
 const MONTH_NOW = 'December';
 // Why Refresh is shut under a letter, by the cause of closed, the first that holds: fewer than 10 tasks in the window, CAUSE_NO_PORTRAIT,
 // with a letter written before; the AI closed to the profile — the quota till the next family day, the platform's limit, or no
@@ -1340,7 +1338,6 @@ class Component extends DCLogic {
     return this._d;
   }
   // A new profile's map is the brief's history at the end of its first week, by the same replay as Progress: one logic for both.
-  // A skill with a rubric keeps its mark, which is no state.
   build(fresh, child, unassessed) {
     let gi = 0;
     const D = RAW.map(([name, ini, list], ai) => ({ name, ini, ai, sk: list.split('|').map((t) => {
@@ -1377,7 +1374,6 @@ class Component extends DCLogic {
     if (k.mw) { if (w >= k.mw) return k.st === 'R' && w >= Math.max(11, k.mw + 3) ? 'R' : 'M'; return !ok ? 'L' : w >= k.mw - 2 ? 'P' : 'O'; }
     if (k.st === 'P') return w >= k.sw ? 'P' : ok ? 'O' : 'L';
     if (k.st === 'O') return ok ? 'O' : 'L';
-    if (k.st === 'C') return w >= 4 ? 'C' : 'L';
     return 'L';
   }
   // The Monday that begins week w: «9 November», or «9 Nov».
@@ -1399,7 +1395,7 @@ class Component extends DCLogic {
       const skills = k === 'om' ? D[ri].sk.filter((s) => s.mods.includes('om') && s.st !== 'U').map((s) => ({ n: s.n, st: s.st }))
         : list.split('|').map((x) => { const [n, st] = x.split(':'); return { n, st }; });
       const p = own ? { lvl: own[0], t: own[1], prev: null, ft: own[3], hint: own[4] } : { lvl, t, prev: young ? null : prev, ft, hint };
-      return { k, ...p, top, hard, skills, known: skills.filter((s) => s.st === 'M' || s.st === 'R').length, total: skills.filter((s) => s.st !== 'C').length };
+      return { k, ...p, top, hard, skills, known: skills.filter((s) => s.st === 'M' || s.st === 'R').length, total: skills.length };
     }) })).filter((a) => a.src.length);
     const A = pairs.map((a) => {
       const src = a.src.filter((s) => act.includes(s.k));
@@ -1579,7 +1575,7 @@ class Component extends DCLogic {
       review: { text: 'Review ' + plural(c.review, 'skill', 'skills'), go: () => textBusy || this.review(due) },
       // While read or written, three books' shapes: how many the letter has comes with it.
       booksOn: textBusy || S.books > 0, books: BOOKS.slice(0, textBusy ? 3 : S.books).map((b, i) => ({ ...b, skT: ['70%', '82%', '92%'][i], skW: ['86%', '74%', '58%'][i] })),
-      byLine: L ? 'Written by AI on ' + L.on + ', from ' + plural(L.tasks, 'task', 'tasks') + ' and ' + plural(L.essays, 'essay', 'essays') + ' · may be wrong — ' + (lock && !reported ? 'if it seems wrong, tell a grown-up: ' : '') : '',
+      byLine: L ? 'Written by AI on ' + L.on + ', from ' + plural(L.tasks, 'task', 'tasks') + ' · may be wrong — ' + (lock && !reported ? 'if it seems wrong, tell a grown-up: ' : '') : '',
       // Main.dc.html's form "Report a problem" takes the letter's words; a letter reported says so in place of the link.
       // A report is a grown-up's to send: in a child's profile the link bears a lock and asks for the PIN first.
       canReport: !reported, reported, lock, reportLabel: lock ? 'Something is wrong here, behind the PIN' : undefined,
@@ -1723,13 +1719,13 @@ class Component extends DCLogic {
       legendOn, legendStr: String(legendOn), toggleLegend: () => loading || this.setState({ pop: S.pop === 'legend' ? null : 'legend', ab: null }),
       legendPos: PH ? '' : 'position: absolute; right: 0; top: calc(100% + 8px); width: 300px; transform-origin: top right',
       // Skills: the steps by their thresholds, the two ends of the month and the tags, each its words; the other tabs: the five states,
-      // "Needs the tutor" only where the map has one, the rubric's mark, then "Not assessed" only where the map has one.
+      // "Needs the tutor" only where the map has one, then "Not assessed" only where the map has one.
       stepsLine: STEPS.map((st, i) => st.n + (i ? ' from ' + st.from : ' below ' + STEPS[1].from)).join(' · '),
       endKey: [{ c: END.up, w: 'The green end: higher than a month ago' }, { c: END.down, w: 'The red end: lower than a month ago' }],
       tagKey: [['★ the tutor’s goal', TAG.goal, 'the area the tutor leads to for a month'], ['few data', TAG.few, 'fewer than 20 tasks: the level may still move'],
         ['new ability', TAG.fresh, 'no level a month ago yet'], ['strength', TAG.strength, 'the highest of the abilities with enough tasks'],
         ['room to grow', TAG.room, 'the lowest of them']].map(([t, c, w]) => ({ t, c, w })),
-      legend: ['M', 'R', 'P', 'O', 'L'].concat(anyN ? ['N'] : [], ['C'], anyU ? ['U'] : []).map((c) => ({ why: '', ...look(c) })),
+      legend: ['M', 'R', 'P', 'O', 'L'].concat(anyN ? ['N'] : [], anyU ? ['U'] : []).map((c) => ({ why: '', ...look(c) })),
       said: onSkills && !loading ? S.said : '',
       anyPop: !none && (!!P || legendOn || nextOn || fOn), scrim: PH ? 'rgba(0,0,0,0.22)' : 'transparent', closePop: () => this.setState({ ab: null, pop: null }),
       // The shapes while the map is read: as large as what they stand for on each device.

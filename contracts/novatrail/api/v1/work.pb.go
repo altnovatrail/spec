@@ -36,9 +36,9 @@ const (
 	WorkKind_WORK_KIND_UNSPECIFIED WorkKind = 0
 	// The handwriting on a task with a verdict: an item checked by a key or a predicate.
 	WorkKind_WORK_KIND_HANDWRITING WorkKind = 1
-	// An essay: a task with a rubric.
+	// An essay: no longer used, since no task is an essay, and `api` gives no work of it.
 	WorkKind_WORK_KIND_ESSAY WorkKind = 2
-	// A drawing: a task with no item checked and no rubric.
+	// A drawing: a task with no item checked.
 	WorkKind_WORK_KIND_DRAWING WorkKind = 3
 )
 

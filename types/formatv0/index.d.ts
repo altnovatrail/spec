@@ -736,8 +736,7 @@ export interface Skill {
   readonly teaches?: readonly SharedTaxonomy[];
   /**
    * How the platform can know a learner's command of the skill: verdict, when its tasks are checked
-   * against a key or a predicate; rubric, when work on it gets feedback by the author's rubric and
-   * no verdict; none, when it is practised and not assessed.
+   * against a key or a predicate; none, when it is practised and not assessed.
    */
   readonly assessability: SkillAssessability;
   /**
@@ -752,10 +751,9 @@ export interface Skill {
  * skill-graph.schema.json#/properties/skills/additionalProperties/properties/assessability.
  *
  * How the platform can know a learner's command of the skill: verdict, when its tasks are checked
- * against a key or a predicate; rubric, when work on it gets feedback by the author's rubric and no
- * verdict; none, when it is practised and not assessed.
+ * against a key or a predicate; none, when it is practised and not assessed.
  */
-export type SkillAssessability = "verdict" | "rubric" | "none";
+export type SkillAssessability = "verdict" | "none";
 
 /**
  * RetiredSkill is the type of
@@ -1872,10 +1870,9 @@ export interface Task {
   readonly class?: ClassID;
   /**
    * How the task is solved, in parts as the statement is: paragraphs and pictures. The learner sees
-   * it once the task is solved, and AI reads it to find the first mistake in the learner's work. A
-   * task with an item with a verdict has one.
+   * it once the task is solved, and AI reads it to find the first mistake in the learner's work.
    */
-  readonly solution?: readonly StatementPart[];
+  readonly solution: readonly StatementPart[];
   /**
    * Phrases that give the answer away beyond the keys themselves, which the leak check searches for
    * in every text that the learner sees before the task is solved: an answer in words, a key that
@@ -1954,8 +1951,8 @@ export interface Item {
 export interface AnswerSlot {
   /**
    * Where and how the learner gives the answer on a handwriting sheet: anywhere on it, where AI
-   * finds the final answer; the whole sheet, a work as a whole, such as an essay; in a zone of it;
-   * by choosing one of the options; or, in a task on a widget, by the widget's state.
+   * finds the final answer; in a zone of it; by choosing one of the options; or, in a task on a
+   * widget, by the widget's state.
    */
   readonly binding: AnswerSlotBinding;
   /**
@@ -1977,10 +1974,10 @@ export interface AnswerSlot {
  * AnswerSlotBinding is the type of task.schema.json#/$defs/answer_slot/properties/binding.
  *
  * Where and how the learner gives the answer on a handwriting sheet: anywhere on it, where AI finds
- * the final answer; the whole sheet, a work as a whole, such as an essay; in a zone of it; by
- * choosing one of the options; or, in a task on a widget, by the widget's state.
+ * the final answer; in a zone of it; by choosing one of the options; or, in a task on a widget, by
+ * the widget's state.
  */
-export type AnswerSlotBinding = "anywhere" | "sheet" | "zone" | "choice" | "widget";
+export type AnswerSlotBinding = "anywhere" | "zone" | "choice" | "widget";
 
 /**
  * Check is the type of task.schema.json#/$defs/check.
@@ -1991,8 +1988,7 @@ export type AnswerSlotBinding = "anywhere" | "sheet" | "zone" | "choice" | "widg
 export interface Check {
   /**
    * The check kind: a number, a fraction, a choice, a time of day in hours and minutes, a predicate
-   * on a whole number, a rubric, which gives feedback and no verdict, or a state of a widget, which
-   * a predicate on the scene and the state checks.
+   * on a whole number, or a state of a widget, which a predicate on the scene and the state checks.
    */
   readonly kind: CheckKind;
   /**
@@ -2041,20 +2037,15 @@ export interface Check {
    * is True for every state that meets the goal.
    */
   readonly predicate?: string;
-  /**
-   * Of a rubric: what the work is given feedback by.
-   */
-  readonly criteria?: readonly Criterion[];
 }
 
 /**
  * CheckKind is the type of task.schema.json#/$defs/check/properties/kind.
  *
  * The check kind: a number, a fraction, a choice, a time of day in hours and minutes, a predicate
- * on a whole number, a rubric, which gives feedback and no verdict, or a state of a widget, which a
- * predicate on the scene and the state checks.
+ * on a whole number, or a state of a widget, which a predicate on the scene and the state checks.
  */
-export type CheckKind = "number" | "fraction" | "choice" | "time" | "predicate" | "rubric" | "state";
+export type CheckKind = "number" | "fraction" | "choice" | "time" | "predicate" | "state";
 
 /**
  * CheckForm is the type of task.schema.json#/$defs/check/properties/form.
@@ -2114,31 +2105,12 @@ export interface OptionKey {
 }
 
 /**
- * Criterion is the type of task.schema.json#/$defs/criterion.
- *
- * A criterion of a rubric: one thing the work is given feedback by.
- */
-export interface Criterion {
-  /**
-   * The criterion, in the module's explanation language.
-   */
-  readonly text: Text;
-}
-
-/**
  * WrittenCheck is the type of task.schema.json#/$defs/written_check.
  *
  * The check of an answer written by hand, in a box, in a zone or anywhere on the sheet: a choice
  * among them holds its own options.
  */
 export type WrittenCheck = Check;
-
-/**
- * SheetCheck is the type of task.schema.json#/$defs/sheet_check.
- *
- * The check of the whole sheet: a rubric.
- */
-export type SheetCheck = Check;
 
 /**
  * ChosenCheck is the type of task.schema.json#/$defs/chosen_check.

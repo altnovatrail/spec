@@ -68,19 +68,19 @@ message Sample {
 }
 
 // The markup of a sample: the truth of the answer slots that AI reads, notes on some of them, and on
-// a sheet the parts of its writing or, on an essay, the people's marks of its rubric's criteria.
+// a sheet the parts of its writing.
 message Markup {
   // What a reader that reads right gives: every answer slot that AI reads, in the task's order, with
   // its value as written or the reason it gives none, and no box on a crop.
   novatrail.observation.v1.Observation truth = 1;
   // What sets some answer slots apart, ascending by place: only those it sets apart.
   repeated AnswerSlotNote notes = 2;
-  // What the markup says of the writing beyond its answer slots: on a sheet one of the two, and on
-  // a workbook neither.
+  // What the markup says of the writing beyond its answer slots: on a sheet its parts, and on a
+  // workbook none.
   oneof writing {
     // The parts of a solution, in the order it reads.
     WritingParts parts = 3;
-    // The people's marks of an essay's criteria.
+    // No longer used: no task is an essay, and spec's checks refuse a sample that holds it.
     CriterionMarks marks = 4;
   }
 }
@@ -131,15 +131,16 @@ enum PartKind {
   PART_KIND_DRAWING = 2;
 }
 
-// The marks that people gave an essay's criteria.
+// The marks that people gave an essay's criteria: no longer used, as `Markup.marks`.
 message CriterionMarks {
   // The marks, ascending by criterion: a criterion the people did not agree on has none.
   repeated CriterionMark marks = 1;
 }
 
-// One criterion's mark, as the people who marked the essay agreed on it.
+// One criterion's mark, as the people who marked the essay agreed on it: no longer used, as
+// `Markup.marks`.
 message CriterionMark {
-  // The criterion's place in the rubric, from 1.
+  // The criterion's place, from 1.
   int32 criterion = 1;
   // Whether the essay meets it.
   bool met = 2;

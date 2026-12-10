@@ -5,8 +5,8 @@
 // source: novatrail/api/v1/attempt.proto
 
 // The checking of an attempt in the contract between `app` and `api`: the submission of the work
-// and the verdict, the tutor's words and marks, hints, grown-up mode, and "Done" on a task with a
-// rubric — of a task of a module, and of a task from the learner's paper, whose attempts
+// and the verdict, the tutor's words and marks, hints and grown-up mode — of a task of a module,
+// and of a task from the learner's paper, whose attempts
 // `PaperService` begins. What each message means, what never reaches the device, and what a repeat
 // with the same idempotency key answers are the rules of contracts/README.md for
 // the contract between `app` and `api`.
@@ -30,13 +30,13 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-// How a submission of an essay ended.
+// How a submission of an essay ended: no longer used, as `SubmitEssay`.
 type SubmissionEnd int32
 
 const (
 	// Not named: never sent.
 	SubmissionEnd_SUBMISSION_END_UNSPECIFIED SubmissionEnd = 0
-	// The essay was read and assessed by its rubric: the learner gets feedback.
+	// The essay was read and assessed: the learner gets feedback.
 	SubmissionEnd_SUBMISSION_END_FEEDBACK SubmissionEnd = 1
 	// The sheet is blank, or the essay cannot be read as a whole: it does not reach the assessment.
 	SubmissionEnd_SUBMISSION_END_UNREADABLE SubmissionEnd = 2
@@ -99,7 +99,8 @@ const (
 	TutorReply_TUTOR_REPLY_EXPLAINED_DIFFERENTLY TutorReply = 2
 	// The words after a correct answer, `GetCorrectAnswerWords`.
 	TutorReply_TUTOR_REPLY_CORRECT_ANSWER TutorReply = 3
-	// The feedback of an essay, `SubmitEssay`.
+	// No longer used: no essay gets feedback. `app` sends none, and `api` answers it
+	// `invalid_argument`.
 	TutorReply_TUTOR_REPLY_ESSAY_FEEDBACK TutorReply = 4
 	// The opening question of a task from paper, `GetOpeningWords`.
 	TutorReply_TUTOR_REPLY_OPENING TutorReply = 5
@@ -566,7 +567,7 @@ func (x *SubmitWorkResponse) GetTutorWords() string {
 	return ""
 }
 
-// The submission of an essay.
+// The submission of an essay: no longer used, as `SubmitEssay`.
 type SubmitEssayRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The profile whose attempt it is.
@@ -657,7 +658,7 @@ func (x *SubmitEssayRequest) GetClockOffsetMinutes() int32 {
 	return 0
 }
 
-// How a submission of an essay ended. No verdict: an item with a rubric has none.
+// How a submission of an essay ended: no longer used, as `SubmitEssay`.
 type SubmitEssayResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// How the submission ended.
@@ -884,7 +885,7 @@ func (x *GetCheckProgressResponse) GetModels() int32 {
 	return 0
 }
 
-// "Done" on a task with a rubric.
+// "Done": no longer used, as `Done`.
 type DoneRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The profile whose attempt it is.
@@ -950,10 +951,10 @@ func (x *DoneRequest) GetOwnKeyProvider() string {
 	return ""
 }
 
-// What "Done" gives: the task solved.
+// What "Done" gives: no longer used, as `Done`.
 type DoneResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The criteria of the rubric and the solution, if the task has one.
+	// The task solved.
 	Solved *SolvedTask `protobuf:"bytes,1,opt,name=solved,proto3" json:"solved,omitempty"`
 	// What comes next.
 	Next          *Next `protobuf:"bytes,2,opt,name=next,proto3" json:"next,omitempty"`
@@ -1776,7 +1777,7 @@ type AskTutorRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The profile whose attempt it is.
 	ProfileId string `protobuf:"bytes,1,opt,name=profile_id,json=profileId,proto3" json:"profile_id,omitempty"`
-	// The attempt, of a task from paper or of a module but an essay.
+	// The attempt, of a task from paper or of a module.
 	AttemptId string `protobuf:"bytes,2,opt,name=attempt_id,json=attemptId,proto3" json:"attempt_id,omitempty"`
 	// The idempotency key of this question: `app` makes one for it, and sends it again with every
 	// repeat of it.
@@ -2616,8 +2617,7 @@ func (x *ReadStatementResponse) GetRepeated() bool {
 // the task: they are open, and the server records nothing of them.
 type GetHintResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Before the first wrong answer, and on a task with a rubric, the task's techniques; after it,
-	// the current rung's words.
+	// Before the first wrong answer, the task's techniques; after it, the current rung's words.
 	//
 	// Types that are valid to be assigned to Hint:
 	//
@@ -3080,9 +3080,9 @@ type ReportProblemRequest struct {
 	// Beside the words of a rung and "explain differently": the rung, from 1 to 3.
 	Rung int32 `protobuf:"varint,5,opt,name=rung,proto3" json:"rung,omitempty"`
 	// The tutor's words as `app` showed them, from 1 to 4000 Unicode code points: `api` keeps none of
-	// the words of a correct answer and of the feedback of an essay, and the operator reads what
-	// was said. Of the portrait's letter, from 1 to 8000: its paragraphs and its books, as `app`
-	// showed them, since a new letter replaces the one reported.
+	// the words of a correct answer, and the operator reads what was said. Of the portrait's letter,
+	// from 1 to 8000: its paragraphs and its books, as `app` showed them, since a new letter replaces
+	// the one reported.
 	Words string `protobuf:"bytes,6,opt,name=words,proto3" json:"words,omitempty"`
 	// What is wrong with them, by a word of the closed set.
 	Kind ProblemKind `protobuf:"varint,7,opt,name=kind,proto3,enum=novatrail.api.v1.ProblemKind" json:"kind,omitempty"`
@@ -3831,20 +3831,18 @@ func (x *AnswerSlotVerdict) GetCropBox() *v1.CropBox {
 	return nil
 }
 
-// What reaches the device once the task is solved: its attempt closed by a correct answer or by
-// "Done".
+// What reaches the device once the task is solved: its attempt closed by a correct answer.
 type SolvedTask struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The key of each answer slot that has one, in the task's order: a slot whose check is a
-	// predicate or a rubric has none.
+	// predicate has none.
 	Keys []*AnswerSlotKey `protobuf:"bytes,1,rep,name=keys,proto3" json:"keys,omitempty"`
 	// The task's solution, the value of its field `solution` as JSON of the module format, of the
 	// instance when the task is a template: empty when the task has none.
 	Solution []byte `protobuf:"bytes,2,opt,name=solution,proto3" json:"solution,omitempty"`
 	// The version of the module format the solution is written in, MAJOR.MINOR.
 	ModuleFormatVersion string `protobuf:"bytes,3,opt,name=module_format_version,json=moduleFormatVersion,proto3" json:"module_format_version,omitempty"`
-	// The criteria of a rubric, each its text, in order: on a task with a rubric alone, without the
-	// marks of the assessment.
+	// No longer used: no task has a rubric, and `api` gives none.
 	Criteria      []string `protobuf:"bytes,4,rep,name=criteria,proto3" json:"criteria,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -3908,8 +3906,8 @@ func (x *SolvedTask) GetCriteria() []string {
 	return nil
 }
 
-// What comes next once an attempt is closed by a correct answer or by "Done". A repeat gets the
-// same: of `SubmitWork` with the same idempotency key, and of `Done` by the state of the attempt.
+// What comes next once an attempt is closed by a correct answer. A repeat of `SubmitWork` with the
+// same idempotency key gets the same.
 type Next struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// In a lesson, the segment that comes next; outside a lesson, the engine's choice.

@@ -74,4 +74,31 @@ The last done epic is E40, [docs/plan/E40.md](docs/plan/E40.md).
 | [x] | T618 | `spec`, `api`, `app`: плитка задач на Home считает задачи — «Решено N задач из M» с кольцом, как у уроков: по навыку ученика или по всему модулю | Claude | — | — |
 | [x] | T619 | все репозитории: модуль `novatrail/olympiad-math` уходит отовсюду — из индекса `modules` и образа `api`, из данных профилей в БД, из исходников и примеров | Claude | — | T618 |
 | [x] | T620 | `modules`, `spec`, `app` и др.: курс «Olympiad tasks» называется «Olympiad Maths», модули — «Olympiad Maths, grade N»; ID не меняются | Claude | — | T619 |
+| [x] | T621 | `spec`: модуль `novatrail/english-essays` и механизм эссе уходят из текстов платформы — формат, контракты, допуск, выгрузка, правовые тексты, документы, макет; первый срез — курс Olympiad Maths | Claude | — | — |
+| [ ] | T622 | `modules`, `module-kit`, `tutor`, `canvas`, `infra`: модуль `english-essays`, проверка по рубрике и оценка эссе уходят из кода | Claude | — | T621 |
+| [ ] | T623 | `api`, `app`: отправка эссе, «Готово», отзыв по рубрике, лист эссе и их данные уходят из кода и БД | Claude | — | T622 |
 | [x] | T624 | `app`: уроки на карточке модуля на Home стоят по ярусам, как навыки — в одну линию с подписью яруса под квадратами, пока помещается, иначе строка на ярус | Claude | — | — |
+
+#### T622. Эссе уходят из кода: `modules`, `module-kit`, `tutor`, `canvas`, `infra`
+
+- **Цель:** см. T621; эта задача убирает модуль и механизм эссе из библиотек и модулей по текстам, которые T621 оставил в силе.
+- **Сделать:**
+  - `modules`: `modules/english-essays/` целиком, тесты (`test/reading-list.test.mjs`, `test/module-page.test.mjs`, `tools/widgets/gate.test.ts`), `README.md`, `CLAUDE.md`, `.claude/rules/modules.md`, `docs/architecture.md`, журнал по тексту в силе — записи только об эссе в «No longer holds»; индекс без модуля — со следующим релизом, по правилу индекса;
+  - `module-kit`: наблюдение и вердикт вида `rubric` (`verdict/`, `observation/`, `module/`, `leak/`, `openview/`, `moduleversion/`, `internal/schema`, `internal/vectors`, `internal/normal`, `internal/formattree`), тесты;
+  - `tutor`: `internal/essay`, синтетические эссе (`internal/synth`, `internal/sample/essays.go`, `internal/gen/essays.go`), правило отзыва (`internal/wordsjudge`, `internal/report`), eval эссе (`cmd/tutor-eval`, `internal/evalsample`, `eval/`), `internal/letter/testdata`, документы и журнал;
+  - `canvas`: фикстуры и тесты с `english-essays` (`src/eval`, `src/core/manifest.test.ts`), линованный лист — если T621 решил, что он служит только эссе, `page/`, `scripts/`, `examples/`, `justfile`, `docs/`; подписанная копия `tasks/modules-v0.2.23` уходит при переходе `canvas` на новый релиз `modules`, как в T619;
+  - `infra`: список модулей прода `tofu/production.auto.tfvars`, `docs/`, `run/EPICS.md`.
+  - выяснилось в T621: `skill-map` (отметка «по критериям» в `skillStates`, `icons.ts`, счёт мозаики и недели) и `engine` (закрытые попытки задач с рубрикой на входе) — карточки `spec` уже без них; клоны — `xrepo up e40 skill-map engine`; `learner-model` и `sim` проверить `git grep -niE 'essay|rubric'`;
+  - что остаётся в контракте как «No longer used» и что код должен делать — `notes.md` эпика, раздел T621–T623;
+- **Не делать:** как в T621.
+- **Как проверить:** `git grep -niE 'essay|rubric'` вне истории — пусто во всех пяти; `xrepo test <repo> --epic e40` по каждому, проверка модулей `module-kit`, `docs-check-repo`.
+
+#### T623. Эссе уходят из кода: `api`, `app`
+
+- **Цель:** см. T621; эта задача убирает отправку эссе, «Готово», отзыв по рубрике, лист эссе и хранение отметок критериев из сервиса и приложения.
+- **Сделать:**
+  - `api`: `SubmitEssay`, `Done`, отзыв и отметки критериев (`internal/learning`, `internal/store` и новая миграция, удаляющая таблицы и столбцы рубрики вместе с данными), `internal/quota`, `internal/admission` (`rubric_assessment`), `internal/tutorstub`, `internal/debug`, `internal/sweep`, `internal/rpc`, `internal/model`, тестовый пакет `internal/packages/packagestest`; `scripts/dev.sh` (`essays=`, `dev_modules` — как список прода `infra`), `scripts/dev_test.go`, `internal/learning/release_test.go`; `docs/`, журнал, `run/DEBT.md`;
+  - `app`: лист эссе, «Готово», отзыв по критериям, строка помощи при работе по рубрике (`src/subjects`, `src/paper`, `src/cognitive`, `src/storage`, `src/works`, `src/i18n`, `src/theme`, `src/solving`, `src/debug`, `src/voice`, `src/tutor`, `src/a11y`), `mockup/`, тесты; `docs/`, журнал.
+  - выяснилось в T621: выгрузка — версия 12, типы `exportv12`, `export_format_version` "12"; `SubmitEssay` и `Done` отвечают `unimplemented`, поля эссе не отдаются (`essay_count` — 0), `ReportProblem` с `TUTOR_REPLY_ESSAY_FEEDBACK` — `invalid_argument`; таблица допуска 0.9 без `rubric_assessment`; из макета ушли состояния `home-dots-rubric`, `module-page-essays`, `essay-sheet`, `essay-sheet-feedback`, `essay-sheet-panel`, `essay-sheet-done`, `essay-sheet-next`, `map-essays`, а `board*` берут карточку доски как `mods[1]`;
+- **Не делать:** как в T621.
+- **Как проверить:** `git grep -niE 'essay|rubric'` вне истории — пусто в обоих; `xrepo test api --epic e40`, `xrepo test app --epic e40`, `docs-check-repo`; на стенде `xrepo stop/up/serve --ai` с индексом клона — на Home и в «Предметах» нет «Short essays in English», в БД нет строк модуля (шаг `after`), курс Olympiad Maths и проверочная доска работают.

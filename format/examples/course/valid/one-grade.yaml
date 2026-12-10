@@ -9,4 +9,4 @@ languages:
   explanation: pt-BR
 grades:
   - grade: 7
-    module: example/essays-7
+    module: example/stories-7

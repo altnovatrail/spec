@@ -41,8 +41,7 @@ type Skill struct {
 	// this field out.
 	Teaches []SharedTaxonomy `json:"teaches,omitzero"`
 	// How the platform can know a learner's command of the skill: verdict, when its tasks are
-	// checked against a key or a predicate; rubric, when work on it gets feedback by the author's
-	// rubric and no verdict; none, when it is practised and not assessed.
+	// checked against a key or a predicate; none, when it is practised and not assessed.
 	Assessability SkillAssessability `json:"assessability"`
 	// The area of the cognitive map that the skill stands in, by its code. A skill that names none
 	// stands in the fallback area of its module's subject, which format/areas.yaml gives.
@@ -53,14 +52,12 @@ type Skill struct {
 // skill-graph.schema.json#/properties/skills/additionalProperties/properties/assessability.
 //
 // How the platform can know a learner's command of the skill: verdict, when its tasks are checked
-// against a key or a predicate; rubric, when work on it gets feedback by the author's rubric and no
-// verdict; none, when it is practised and not assessed.
+// against a key or a predicate; none, when it is practised and not assessed.
 type SkillAssessability string
 
 // The values of SkillAssessability.
 const (
 	SkillAssessabilityVerdict SkillAssessability = "verdict"
-	SkillAssessabilityRubric  SkillAssessability = "rubric"
 	SkillAssessabilityNone    SkillAssessability = "none"
 )
 

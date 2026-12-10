@@ -83,8 +83,8 @@ type Item struct {
 // binding needs, and its check.
 type AnswerSlot struct {
 	// Where and how the learner gives the answer on a handwriting sheet: anywhere on it, where AI
-	// finds the final answer; the whole sheet, a work as a whole, such as an essay; in a zone of
-	// it; by choosing one of the options; or, in a task on a widget, by the widget's state.
+	// finds the final answer; in a zone of it; by choosing one of the options; or, in a task on a
+	// widget, by the widget's state.
 	Binding formatv0.AnswerSlotBinding `json:"binding"`
 	// The zone of the sheet where the learner writes the answer.
 	Zone *SheetRectangle `json:"zone,omitzero"`

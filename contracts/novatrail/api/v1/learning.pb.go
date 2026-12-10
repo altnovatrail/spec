@@ -863,7 +863,7 @@ type OpenAttempt struct {
 	// The attempt, as it began.
 	Start *AttemptStart `protobuf:"bytes,1,opt,name=start,proto3" json:"start,omitempty"`
 	// The verdict of every item at the last submission with a verdict, in the task's order, and what
-	// was read: empty before the first one, and on a task with a rubric.
+	// was read: empty before the first one.
 	Items []*ItemVerdict `protobuf:"bytes,2,rep,name=items,proto3" json:"items,omitempty"`
 	// How many wrong answers the attempt has.
 	WrongAnswers int32 `protobuf:"varint,3,opt,name=wrong_answers,json=wrongAnswers,proto3" json:"wrong_answers,omitempty"`
@@ -877,11 +877,10 @@ type OpenAttempt struct {
 	StepTechniqueIds []string `protobuf:"bytes,6,rep,name=step_technique_ids,json=stepTechniqueIds,proto3" json:"step_technique_ids,omitempty"`
 	// The IDs of the techniques given on request.
 	RequestedTechniqueIds []string `protobuf:"bytes,7,rep,name=requested_technique_ids,json=requestedTechniqueIds,proto3" json:"requested_technique_ids,omitempty"`
-	// On a task with a rubric: each submission, in order, with how it ended and when, without the
-	// text read and the words of the feedback, which are nowhere on the server.
+	// No longer used: no task is an essay, and `api` gives none.
 	EssaySubmissions []*EssaySubmission `protobuf:"bytes,8,rep,name=essay_submissions,json=essaySubmissions,proto3" json:"essay_submissions,omitempty"`
 	// The task's leading question as a hint asked for gave it, with the techniques, before the first
-	// wrong answer or on a task with a rubric: empty when none was given, and when the task has none.
+	// wrong answer: empty when none was given, and when the task has none.
 	// It is a closed field of the module format, so the open view of the task does not hold it, and
 	// a device that goes on with the attempt shows it from here.
 	RequestedLeadingQuestion string `protobuf:"bytes,9,opt,name=requested_leading_question,json=requestedLeadingQuestion,proto3" json:"requested_leading_question,omitempty"`
@@ -982,7 +981,7 @@ func (x *OpenAttempt) GetRequestedLeadingQuestion() string {
 	return ""
 }
 
-// A submission of an essay as the server keeps it.
+// A submission of an essay: no longer used, as `OpenAttempt.essay_submissions`.
 type EssaySubmission struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// When it came.

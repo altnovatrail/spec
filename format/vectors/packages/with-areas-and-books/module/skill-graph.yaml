@@ -3,8 +3,8 @@
 skills:
   plot:
     title: Building a plot
-    assessability: rubric
+    assessability: none
     area: logic
   sentence:
     title: Writing a sentence
-    assessability: rubric
+    assessability: none

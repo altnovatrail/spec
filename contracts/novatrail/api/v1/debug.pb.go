@@ -6,8 +6,8 @@
 
 // The debug mode in the contract between `app` and `api`: which models serve the calls of
 // AI of a task from paper, past the admission list, and what each call of a model made for the
-// account returned and cost, wherever it was made — a task from paper, a task of a module, an
-// essay, the tutor's words, grown-up mode —, for an account with the right of the mode. A method from an account without the right answers
+// account returned and cost, wherever it was made — a task from paper, a task of a module, the
+// tutor's words, grown-up mode —, for an account with the right of the mode. A method from an account without the right answers
 // `permission_denied` with no `Refusal`, and on a run with the stub of `tutor` `unimplemented`;
 // `app` then shows no debug button. Its rules are those of contracts/README.md for
 // the contract between `app` and `api`.
@@ -106,8 +106,7 @@ const (
 	DebugActionKind_DEBUG_ACTION_KIND_FIND_TASKS DebugActionKind = 1
 	// A request that reads or judges the work: `SubmitWork` of an attempt of a task from paper,
 	// its one call of the Check, or of a task of a module, the reading of its sheet by each reader;
-	// `SubmitEssay`, the essay read and assessed by its rubric; `ReadStatement`, the statement
-	// read by "Recognise".
+	// `ReadStatement`, the statement read by "Recognise".
 	DebugActionKind_DEBUG_ACTION_KIND_CHECK DebugActionKind = 2
 	// A request for the tutor's words that calls AI, or for grown-up mode: on an attempt of a task
 	// from paper `GetOpeningWords`, whose call is a Check, `ExplainDifferently`, or `AskTutor`, a
@@ -180,8 +179,7 @@ const (
 	// The AI's solution for a key: no longer recorded, since the Check judges the work in one call.
 	DebugCallKind_DEBUG_CALL_KIND_TASK_SOLVING DebugCallKind = 4
 	// The work read, `handwriting_reading`: the sheet of a task of a module, by each reader, whose
-	// place `DebugCall.reader` gives, and the handwriting of an essay, by its one reader. A task from
-	// paper has none: its Check reads the work itself.
+	// place `DebugCall.reader` gives. A task from paper has none: its Check reads the work itself.
 	DebugCallKind_DEBUG_CALL_KIND_WORK_READING DebugCallKind = 5
 	// The tutor's words: on a task from paper those of "explain differently", a rung in other words,
 	// or of an answer to the learner's question, `AskTutor`, `hint` without the work — its opening
@@ -193,7 +191,7 @@ const (
 	DebugCallKind_DEBUG_CALL_KIND_TASK_CHECKING DebugCallKind = 7
 	// The drawing of grown-up mode, `drawing`: the tutor's act on the sheet as a grown-up asks.
 	DebugCallKind_DEBUG_CALL_KIND_DRAWING DebugCallKind = 8
-	// The text of an essay assessed by the criteria of its rubric, `rubric_assessment`.
+	// The assessment of an essay: no longer recorded, since no task is an essay.
 	DebugCallKind_DEBUG_CALL_KIND_ESSAY_ASSESSMENT DebugCallKind = 9
 	// The portrait's letter, `learner_summary`, from the aggregates of the evidence log.
 	DebugCallKind_DEBUG_CALL_KIND_LEARNER_SUMMARY DebugCallKind = 10
@@ -966,7 +964,7 @@ type DebugCall struct {
 	Kind DebugCallKind `protobuf:"varint,1,opt,name=kind,proto3,enum=novatrail.api.v1.DebugCallKind" json:"kind,omitempty"`
 	// Of the reading of a sheet of a task of a module, `DEBUG_CALL_KIND_WORK_READING`, the
 	// reader's place among the models that read it: 1 the first, 2 the second of a pair. 0 for any
-	// other call, the one reader of an essay among them.
+	// other call.
 	Reader int32 `protobuf:"varint,2,opt,name=reader,proto3" json:"reader,omitempty"`
 	// The model's ID as the provider gave it back.
 	Model string `protobuf:"bytes,3,opt,name=model,proto3" json:"model,omitempty"`

@@ -6,7 +6,7 @@
 
 // The runner's report of the eval protocol: what the eval runner of `tutor` measured in one run of
 // an eval set, sample by sample — the verdict on each answer slot's truth and on what the models
-// read, an essay's marks by people and by AI, or why a sample was refused —, with no value, text,
+// read, or why a sample was refused —, with no value, text,
 // stroke or crop of any work. What it holds, and how the measures are counted from it, are the
 // rules of contracts/README.md for the runner's report.
 
@@ -37,7 +37,8 @@ const (
 	// Reading handwriting: the values of the answer slots on a sheet or a workbook, which get a
 	// verdict.
 	Capability_CAPABILITY_HANDWRITING_READING Capability = 1
-	// Assessing an essay by its rubric, the whole path: the essay read, and what was read assessed.
+	// Assessing an essay: no longer used, since no task is an essay, and spec's checks refuse a
+	// report of it.
 	Capability_CAPABILITY_RUBRIC_ASSESSMENT Capability = 2
 )
 
@@ -211,12 +212,11 @@ const (
 	UncheckedCause_UNCHECKED_CAUSE_LIMIT UncheckedCause = 2
 	// An observation is not valid by the rules of the observation in contracts/README.md.
 	UncheckedCause_UNCHECKED_CAUSE_INVALID UncheckedCause = 3
-	// The assessment of an essay marked no criterion.
+	// No longer used, as `Measurement.essay`: spec's checks refuse a report that names it.
 	UncheckedCause_UNCHECKED_CAUSE_NO_MARK UncheckedCause = 4
 	// The check of the answer slot gave no verdict on a valid observation: its predicate gave an
 	// error or a result that is not a bool, or ran to its bound of steps or to the clock of the code
-	// that gives the verdicts, as the module format's checks set them. The task's, not the model's;
-	// never an essay's, whose rubric has no predicate.
+	// that gives the verdicts, as the module format's checks set them. The task's, not the model's.
 	UncheckedCause_UNCHECKED_CAUSE_CHECK UncheckedCause = 5
 )
 
@@ -267,7 +267,7 @@ func (UncheckedCause) EnumDescriptor() ([]byte, []int) {
 	return file_novatrail_eval_v1_report_proto_rawDescGZIP(), []int{3}
 }
 
-// The mark that AI gave a criterion.
+// The mark that AI gave a criterion: no longer used, as `Measurement.essay`.
 type CriterionAssessment int32
 
 const (
@@ -334,10 +334,9 @@ type Report struct {
 	Runner string `protobuf:"bytes,2,opt,name=runner,proto3" json:"runner,omitempty"`
 	// The capability of AI that the run measured.
 	Capability Capability `protobuf:"varint,3,opt,name=capability,proto3,enum=novatrail.eval.v1.Capability" json:"capability,omitempty"`
-	// The models that read the work, in the order of the pair: two or one in a run of reading, one in
-	// a run of assessment.
+	// The models that read the work, in the order of the pair: two, or one.
 	Readers []*Model `protobuf:"bytes,4,rep,name=readers,proto3" json:"readers,omitempty"`
-	// The model that assessed the essays by their rubric: only in a run of assessment.
+	// No longer used: no run assesses essays, and spec's checks refuse a report that names it.
 	Assessor *Model `protobuf:"bytes,5,opt,name=assessor,proto3" json:"assessor,omitempty"`
 	// The code that gave the verdicts.
 	Verdicts *VerdictSource `protobuf:"bytes,6,opt,name=verdicts,proto3" json:"verdicts,omitempty"`
@@ -793,13 +792,13 @@ func (*SampleResult_Refused) isSampleResult_Result() {}
 
 func (*SampleResult_Measured) isSampleResult_Result() {}
 
-// What a run measured on one sample: its answer slots, or its essay.
+// What a run measured on one sample: its answer slots.
 type Measurement struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Every answer slot that a model reads and whose check gives a verdict, in the task's order: on
-	// a workbook, the filled boxes. None on an essay.
+	// a workbook, the filled boxes.
 	AnswerSlots []*AnswerSlotResult `protobuf:"bytes,1,rep,name=answer_slots,json=answerSlots,proto3" json:"answer_slots,omitempty"`
-	// The essay: only on a sample of an essay.
+	// No longer used: no task is an essay, and spec's checks refuse a report that holds it.
 	Essay         *EssayResult `protobuf:"bytes,2,opt,name=essay,proto3" json:"essay,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -1051,7 +1050,8 @@ func (x *Reading) GetUnchecked() UncheckedCause {
 	return UncheckedCause_UNCHECKED_CAUSE_UNSPECIFIED
 }
 
-// An essay: its truth, the people's marks, and what each repeat gave.
+// An essay: its truth, the people's marks, and what each repeat gave. No longer used, as
+// `Measurement.essay`.
 type EssayResult struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Why the truth holds no text: blank or illegible. None when it holds the essay's text.
@@ -1115,7 +1115,7 @@ func (x *EssayResult) GetReadings() []*EssayReading {
 	return nil
 }
 
-// What one repeat gave an essay.
+// What one repeat gave an essay: no longer used, as `Measurement.essay`.
 type EssayReading struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// How its submission ended.
@@ -1219,7 +1219,7 @@ func (*EssayReading_Unreadable) isEssayReading_Outcome() {}
 
 func (*EssayReading_Unchecked) isEssayReading_Outcome() {}
 
-// The assessment of an essay by AI.
+// The assessment of an essay by AI: no longer used, as `Measurement.essay`.
 type AssessedEssay struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The mark that AI gave each criterion the people marked, in their order.
@@ -1265,10 +1265,10 @@ func (x *AssessedEssay) GetCriteria() []*AssessedCriterion {
 	return nil
 }
 
-// The mark that AI gave one criterion.
+// The mark that AI gave one criterion: no longer used, as `Measurement.essay`.
 type AssessedCriterion struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The criterion's place in the rubric, from 1.
+	// The criterion's place, from 1.
 	Criterion int32 `protobuf:"varint,1,opt,name=criterion,proto3" json:"criterion,omitempty"`
 	// The mark.
 	Assessment    CriterionAssessment `protobuf:"varint,2,opt,name=assessment,proto3,enum=novatrail.eval.v1.CriterionAssessment" json:"assessment,omitempty"`

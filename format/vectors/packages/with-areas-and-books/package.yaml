@@ -20,11 +20,11 @@ server_part:
     skills:
       plot:
         title: "Building a plot"
-        assessability: "rubric"
+        assessability: "none"
         area: "logic"
       sentence:
         title: "Writing a sentence"
-        assessability: "rubric"
+        assessability: "none"
   skill_tiers:
     plot: 1
     sentence: 1
@@ -53,9 +53,9 @@ inventory:
   id: "example/with-areas-and-books"
   version: "0.1.0"
   server_part:
-    digest: "sha256:047c3afe7a0b452f9e89edd3735a01958ed8c7d21b62f1149f7551e1ab2b7dc0"
-    size: 901
+    digest: "sha256:61ccf4e852d3bb89e158c1be3c4176ed07eb3ae4a9a4ae161ef7bc6319be672a"
+    size: 897
   device_part:
     digest: "sha256:7866e51fff6d6b0cdab46531f4097231479159ab0667ad71f5ab4a8c88d33e74"
     size: 109
-digest: "sha256:e581f7ef5811b6fee5babf59b870c135b20e26aeebc1c2e6b87cdebf4a0f5799"
+digest: "sha256:a596c0f6c812e2ae91ff43386e260ae060827fccdb70f8fcc11de8bb9a7b73c0"

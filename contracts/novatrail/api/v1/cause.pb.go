@@ -50,8 +50,7 @@ const (
 	// or to report. Another profile's, or another account's, is the same. Code `not_found`.
 	Cause_CAUSE_NOT_FOUND Cause = 2
 	// The attempt is closed, and the request acts on an open one. The refusal holds the close reason
-	// of the attempt. Code `failed_precondition`. An essay whose attempt was closed while its
-	// submission went is no refusal: its answer says so by a field of its own.
+	// of the attempt. Code `failed_precondition`.
 	Cause_CAUSE_ATTEMPT_CLOSED Cause = 3
 	// The idempotency key was sent with another method, another attempt or another request. Code
 	// `invalid_argument`.
@@ -91,7 +90,7 @@ const (
 	// Not given: no task has a solution to show, and `ShowSolution` answers `unimplemented`. Code
 	// `failed_precondition`.
 	Cause_CAUSE_NO_SHOWING Cause = 15
-	// The attempt has no rung: no wrong answer yet, or a task with a rubric. Code
+	// The attempt has no rung: no wrong answer yet. Code
 	// `failed_precondition`.
 	Cause_CAUSE_NO_RUNG Cause = 16
 	// "Explain differently" was asked for once on this rung already. Code `failed_precondition`.
@@ -104,7 +103,8 @@ const (
 	// attempt; the words of a rung from the fourth wrong answer on, where no rung is new. Code
 	// `failed_precondition`.
 	Cause_CAUSE_NO_MORE_WORDS Cause = 19
-	// "Done" before the attempt's first submission. Code `failed_precondition`.
+	// Not given: no task ends by "Done", and `Done` answers `unimplemented`. Code
+	// `failed_precondition`.
 	Cause_CAUSE_NO_SUBMISSION Cause = 20
 	// The words of a rung, or "explain differently", asked for a wrong answer that is not the
 	// attempt's last: another submission came meanwhile. The refusal holds how many wrong answers the attempt has. Code
@@ -443,7 +443,8 @@ const (
 	CloseReason_CLOSE_REASON_UNCHECKED CloseReason = 5
 	// The run of the lesson the attempt was in ended as not suitable while the attempt was open.
 	CloseReason_CLOSE_REASON_NOT_SUITABLE CloseReason = 6
-	// The learner pressed "Done" on a task with a rubric.
+	// The learner pressed "Done": no longer used, since no request closes an attempt so, and `api`
+	// keeps no attempt closed so.
 	CloseReason_CLOSE_REASON_DONE CloseReason = 7
 )
 
@@ -649,7 +650,7 @@ const (
 	// The learner chose the skill — the task skill of its module, on the tile of its tasks or on the
 	// skill map —, and the engine the lesson or the task on it, whatever else the skill would fit.
 	ReasonCode_REASON_CODE_SKILL_CHOSEN ReasonCode = 6
-	// The author's order: a skill with a rubric or without assessment comes next by the skill graph,
+	// The author's order: a skill without assessment comes next by the skill graph,
 	// without the learner model.
 	ReasonCode_REASON_CODE_AUTHOR_ORDER ReasonCode = 7
 	// The lesson of a run that is open, which the learner goes on with, whatever else its skills

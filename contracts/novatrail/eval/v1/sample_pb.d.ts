@@ -184,7 +184,7 @@ export declare const SampleSchema: GenMessage<Sample>;
 
 /**
  * The markup of a sample: the truth of the answer slots that AI reads, notes on some of them, and on
- * a sheet the parts of its writing or, on an essay, the people's marks of its rubric's criteria.
+ * a sheet the parts of its writing.
  *
  * @generated from message novatrail.eval.v1.Markup
  */
@@ -205,8 +205,8 @@ export declare type Markup = Message<"novatrail.eval.v1.Markup"> & {
   notes: AnswerSlotNote[];
 
   /**
-   * What the markup says of the writing beyond its answer slots: on a sheet one of the two, and on
-   * a workbook neither.
+   * What the markup says of the writing beyond its answer slots: on a sheet its parts, and on a
+   * workbook none.
    *
    * @generated from oneof novatrail.eval.v1.Markup.writing
    */
@@ -220,7 +220,7 @@ export declare type Markup = Message<"novatrail.eval.v1.Markup"> & {
     case: "parts";
   } | {
     /**
-     * The people's marks of an essay's criteria.
+     * No longer used: no task is an essay, and spec's checks refuse a sample that holds it.
      *
      * @generated from field: novatrail.eval.v1.CriterionMarks marks = 4;
      */
@@ -354,7 +354,7 @@ export declare type WritingPart = Message<"novatrail.eval.v1.WritingPart"> & {
 export declare const WritingPartSchema: GenMessage<WritingPart>;
 
 /**
- * The marks that people gave an essay's criteria.
+ * The marks that people gave an essay's criteria: no longer used, as `Markup.marks`.
  *
  * @generated from message novatrail.eval.v1.CriterionMarks
  */
@@ -374,13 +374,14 @@ export declare type CriterionMarks = Message<"novatrail.eval.v1.CriterionMarks">
 export declare const CriterionMarksSchema: GenMessage<CriterionMarks>;
 
 /**
- * One criterion's mark, as the people who marked the essay agreed on it.
+ * One criterion's mark, as the people who marked the essay agreed on it: no longer used, as
+ * `Markup.marks`.
  *
  * @generated from message novatrail.eval.v1.CriterionMark
  */
 export declare type CriterionMark = Message<"novatrail.eval.v1.CriterionMark"> & {
   /**
-   * The criterion's place in the rubric, from 1.
+   * The criterion's place, from 1.
    *
    * @generated from field: int32 criterion = 1;
    */

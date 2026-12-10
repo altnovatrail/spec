@@ -454,8 +454,7 @@ export enum Cause {
 
   /**
    * The attempt is closed, and the request acts on an open one. The refusal holds the close reason
-   * of the attempt. Code `failed_precondition`. An essay whose attempt was closed while its
-   * submission went is no refusal: its answer says so by a field of its own.
+   * of the attempt. Code `failed_precondition`.
    *
    * @generated from enum value: CAUSE_ATTEMPT_CLOSED = 3;
    */
@@ -560,7 +559,7 @@ export enum Cause {
   NO_SHOWING = 15,
 
   /**
-   * The attempt has no rung: no wrong answer yet, or a task with a rubric. Code
+   * The attempt has no rung: no wrong answer yet. Code
    * `failed_precondition`.
    *
    * @generated from enum value: CAUSE_NO_RUNG = 16;
@@ -593,7 +592,8 @@ export enum Cause {
   NO_MORE_WORDS = 19,
 
   /**
-   * "Done" before the attempt's first submission. Code `failed_precondition`.
+   * Not given: no task ends by "Done", and `Done` answers `unimplemented`. Code
+   * `failed_precondition`.
    *
    * @generated from enum value: CAUSE_NO_SUBMISSION = 20;
    */
@@ -977,7 +977,8 @@ export enum CloseReason {
   NOT_SUITABLE = 6,
 
   /**
-   * The learner pressed "Done" on a task with a rubric.
+   * The learner pressed "Done": no longer used, since no request closes an attempt so, and `api`
+   * keeps no attempt closed so.
    *
    * @generated from enum value: CLOSE_REASON_DONE = 7;
    */
@@ -1147,7 +1148,7 @@ export enum ReasonCode {
   SKILL_CHOSEN = 6,
 
   /**
-   * The author's order: a skill with a rubric or without assessment comes next by the skill graph,
+   * The author's order: a skill without assessment comes next by the skill graph,
    * without the learner model.
    *
    * @generated from enum value: REASON_CODE_AUTHOR_ORDER = 7;

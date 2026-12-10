@@ -2,15 +2,14 @@
 // the test vectors of the leak check and checks task.no-leaks and lesson.no-leaks. The
 // scans are loops over the characters: a regular expression over a text of any length could backtrack.
 
-import { VERDICT_KINDS as KINDS_WITH_VERDICTS, absolute, answerSlotsOf, comparableOf, equal, lowercase, normalized, rationalOf, scriptsReplaced, timeOf } from "./verdicts.mjs";
+import { VERDICT_KINDS, absolute, answerSlotsOf, comparableOf, equal, lowercase, normalized, rationalOf, scriptsReplaced, timeOf } from "./verdicts.mjs";
 
 // A character of a word: a letter, a mark or a number, the general categories L, M and N.
 const WORD_CHARACTER = /[\p{L}\p{M}\p{N}]/u;
 const isWordCharacter = (char) => char !== undefined && WORD_CHARACTER.test(char);
 const isDigit = (char) => char !== undefined && char >= "0" && char <= "9";
-// The check kinds whose keys the leak check searches for: a predicate has no key, a rubric neither.
-const VERDICT_KINDS = new Set(KINDS_WITH_VERDICTS);
-const KEYED_KINDS = new Set(KINDS_WITH_VERDICTS.filter((kind) => kind !== "predicate" && kind !== "state"));
+// The check kinds whose keys the leak check searches for: a predicate has no key, a state neither.
+const KEYED_KINDS = new Set(VERDICT_KINDS.filter((kind) => kind !== "predicate" && kind !== "state"));
 
 // The normal form of a text, of a key of a choice and of a leak phrase: script digits replaced, NFKC,
 // the dashes and slashes, the white space, and each character to its simple lowercase mapping. An
@@ -188,7 +187,6 @@ export function leaksIn(text, needles) {
 
 export const leaksOf = (text, task) => leaksIn(text, needlesOf(task));
 
-const hasVerdict = (task) => (task.items ?? []).some((item) => answerSlotsOf(item).some((slot) => VERDICT_KINDS.has(slot.check.kind)));
 const trapValuesOf = (task) => (task.items ?? []).flatMap((item) => answerSlotsOf(item).flatMap((slot) => slot.check.trap_values ?? []));
 
 // The traps that a task names: in its traps, and in the trap values of its checks.
@@ -202,8 +200,7 @@ export const trapsNamed = (task) => [...(task.traps ?? []), ...trapValuesOf(task
 // parts when they are given, the title, description, example and picture's alt of each technique the task names,
 // the title, description and signals of its class, the advice of each trap it names, the description
 // and title of each solving step, the manifest's tagline and description, which the page of the
-// module shows, the texts of the memo, and, for a task with an item with a verdict, the manifest's
-// rung templates.
+// module shows, the texts of the memo, and the manifest's rung templates.
 export function textsShownBefore(task, { manifest, traps, techniques, solvingSteps, classes, memo } = {}, instance = false) {
   const texts = [...(task.givens ?? []), task.unknown, task.leading_question, ...(task.items ?? []).map((item) => item.simpler_case), ...trapValuesOf(task).map((trapValue) => trapValue.text)];
   if (instance) texts.push(...[...(task.statement ?? []), ...(task.solution ?? [])].map((part) => part.picture));
@@ -212,7 +209,7 @@ export function textsShownBefore(task, { manifest, traps, techniques, solvingSte
   for (const id of trapsNamed(task)) texts.push(traps?.traps?.[id]?.trap_advice);
   for (const step of solvingSteps?.steps ?? []) texts.push(step.title, step.description);
   texts.push(manifest?.tagline, ...(manifest?.description ?? []), ...explanationTexts(memo?.parts));
-  if (hasVerdict(task)) texts.push(...(manifest?.rung_templates ?? []));
+  texts.push(...(manifest?.rung_templates ?? []));
   return texts.filter(isText);
 }
 

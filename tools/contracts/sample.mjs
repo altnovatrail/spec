@@ -19,7 +19,7 @@ import { isDeepStrictEqual } from "node:util";
 import zlib from "node:zlib";
 import { createFileRegistry, fromJson, toJson } from "@bufbuild/protobuf";
 import * as wkt from "@bufbuild/protobuf/wkt";
-import { ESSAY_REASONS, REASONS, WHITE_SPACE, differenceOf, readVector } from "./observation.mjs";
+import { REASONS, WHITE_SPACE, differenceOf, readVector } from "./observation.mjs";
 import { isObject } from "./rules.mjs";
 import { CROP_RULE, EVENT_KINDS, PEN_KINDS, cropSetOf, fold, groupsOf, heightsOf, historyBreaches, labelOf, numbersOf, ruleDifference, styleBreaches, tableOf } from "./strokes.mjs";
 
@@ -44,7 +44,7 @@ const EVENTS = EVENT_KINDS;
 // Each kind of a part of the writing the rules name; MARKUP, what a markup shows of the examples'
 // coverage beside them.
 export const PART_KINDS = ["PART_KIND_TEXT", "PART_KIND_DRAWING"];
-const MARKUP = ["parts", "marks", "first_error", "final_answer", "a workbook's truth"];
+const MARKUP = ["parts", "first_error", "final_answer", "a workbook's truth"];
 // What the examples show of the strokes' styles: a stroke with one, and one without.
 const STYLES = ["a stroke with a style", "a stroke without a style"];
 const BLANK = "UNREADABLE_BLANK";
@@ -278,12 +278,13 @@ function rulesBreaches(sample, kind) {
 }
 
 // What a sample's markup breaks of the rules that the file alone holds: its truth, its notes, and
-// its parts or marks by the surface, with the strokes the surface shows. What only the task holds —
-// that the truth is a valid observation of it, a final answer only beside a slot bound anywhere,
-// the marks of criteria its rubric has — is the runner's.
+// its parts by the surface, with the strokes the surface shows; and the people's marks of an essay,
+// which no sample holds, since no task is an essay. What only the task holds — that the truth is a
+// valid observation of it, a final answer only beside a slot bound anywhere — is the runner's.
 function markupBreaches(sample, kind, visible, breach) {
   const { markup } = sample;
   const at = (...rest) => ["markup", ...rest];
+  if ("marks" in markup) breach(at("marks"), "a markup holds no marks: no task is an essay, and the people's marks of its criteria are no longer used");
   if (!markup.truth) {
     breach(at(), "the markup has no truth: every answer slot that AI reads, as a reader that reads right gives it");
     return;
@@ -327,12 +328,11 @@ function markupBreaches(sample, kind, visible, breach) {
     truth.forEach((slot, i) => {
       if (slot.answer_slot && !filled.has(placeOf(slot.answer_slot)) && slot.unreadable !== BLANK) breach(at("truth", "answer_slots", i), `the box ${placeOf(slot.answer_slot)} holds no stroke, so its truth is ${BLANK}`);
     });
-    if ("parts" in markup || "marks" in markup) breach(at(), "a workbook's markup has neither parts nor marks: its places are its boxes");
+    if ("parts" in markup) breach(at("parts"), "a workbook's markup has no parts: its places are its boxes");
     return;
   }
   if ("parts" in markup) partsBreaches(markup, truth, visible, at, breach);
-  else if ("marks" in markup) marksBreaches(markup, truth, at, breach);
-  else breach(at(), "a sheet's markup gives the parts of its solution, or the people's marks of its essay");
+  else if (!("marks" in markup)) breach(at(), "a sheet's markup gives the parts of its solution");
 }
 
 // What the parts of a solution break: their kinds and texts, every stroke the sheet shows in one
@@ -367,19 +367,6 @@ function partsBreaches(markup, truth, visible, at, breach) {
     else if (finals === 1 && truth.length === 1 && "unreadable" in slot && !ONE_ANSWER.has(slot.unreadable)) breach(where, `one part holds the final answer, so its truth is a value, UNREADABLE_ILLEGIBLE or UNREADABLE_AMBIGUOUS, not ${show(slot.unreadable)}`);
     else if (finals > 1 && slot.unreadable !== SEVERAL) breach(where, `${finals} parts hold a final answer, so the truth is ${SEVERAL}`);
   }
-}
-
-// What the people's marks of an essay break: the truth of its one answer slot, its text or why
-// there is none, and the criteria, ascending and each once, marked only when there is text.
-function marksBreaches(markup, truth, at, breach) {
-  const { marks } = markup.marks;
-  if (truth.length !== 1) breach(at("truth", "answer_slots"), `an essay's truth is its one answer slot, bound sheet, and the truth names ${truth.length}`);
-  else if (!("value" in truth[0]) && !ESSAY_REASONS.has(truth[0].unreadable)) breach(at("truth", "answer_slots", 0), `an essay is its text, blank or illegible, not ${show(truth[0].unreadable)}`);
-  else if (marks.length && !("value" in truth[0])) breach(at("marks", "marks"), "an essay that cannot be read reaches no assessment, so no criterion has a mark");
-  marks.forEach((mark, i) => {
-    if (mark.criterion < 1) breach(at("marks", "marks", i, "criterion"), `the criterion ${mark.criterion} is no place in a rubric, from 1`);
-    else if (i > 0 && mark.criterion <= marks[i - 1].criterion) breach(at("marks", "marks", i, "criterion"), `the criterion ${mark.criterion} comes after ${marks[i - 1].criterion}: the marks go ascending, each once`);
-  });
 }
 
 // What a sample, as JSON with the protobuf names, breaks of the rules of the sample file: each
@@ -508,7 +495,7 @@ export function breaches(sample) {
 
 // A sample, its bytes, against the message: { problems, seen, value }, with seen what it shows of the
 // package for the examples' coverage — its purpose, writer, ink, surface, events and styles, and what its
-// markup shows: its kinds of part, parts or marks, a first error, a final answer, a workbook's truth;
+// markup shows: its kinds of part, parts, a first error, a final answer, a workbook's truth;
 // and value the sample read.
 export function checkSample(bytes, message) {
   const seen = new Set();
@@ -529,7 +516,6 @@ export function checkSample(bytes, message) {
     }
     if ("first_error" in markup.parts) seen.add("first_error");
   }
-  if (markup?.marks) seen.add("marks");
   if (markup?.truth && "workbook" in value) seen.add("a workbook's truth");
   return { problems, seen, value, lineOf };
 }
@@ -601,8 +587,8 @@ export function evalSetBreaches(held) {
 // The examples of the sample file at root, files of contracts/, by the image buf builds: the errors,
 // { file, line, message } — each example's, and, when every one holds, what they lack together:
 // every purpose, writer, ink, surface and event of the history of writing, a stroke with a style and
-// one without, and of a markup every kind of part, parts and marks, a first error, a final answer
-// and a workbook's truth, and two of one ID; and samples, what keep gives of those that hold — the sample itself by default —, by
+// one without, and of a markup every kind of part, parts, a first error, a final answer and a
+// workbook's truth, and two of one ID; and samples, what keep gives of those that hold — the sample itself by default —, by
 // their IDs, which the examples of the runner's report are of.
 export function checkExamples(root, image, files, keep = (sample) => sample) {
   const known = sampleOf(image);
@@ -611,7 +597,7 @@ export function checkExamples(root, image, files, keep = (sample) => sample) {
   errors.push(...sameIds(held));
   if (errors.length === 0) {
     for (const each of [...PURPOSES, ...WRITERS, "history", "geometry", "sheet", "workbook", ...EVENTS, ...STYLES, ...PART_KINDS, ...MARKUP]) {
-      if (!seen.has(each)) errors.push({ file: FOLDER, line: 0, message: `no example shows ${each}: together the examples show every purpose, writer, ink, surface and event of ${TEXT}, a stroke with a style and one without, and of a markup every kind of part, parts and marks, a first error, a final answer and a workbook's truth` });
+      if (!seen.has(each)) errors.push({ file: FOLDER, line: 0, message: `no example shows ${each}: together the examples show every purpose, writer, ink, surface and event of ${TEXT}, a stroke with a style and one without, and of a markup every kind of part, parts, a first error, a final answer and a workbook's truth` });
     }
   }
   return { errors, samples };

@@ -101,7 +101,7 @@ const (
 	AnchorSkillReason_ANCHOR_SKILL_REASON_NO_EVIDENCE AnchorSkillReason = 2
 	// Unknown: no module of the engine teaches it.
 	AnchorSkillReason_ANCHOR_SKILL_REASON_NOBODY_TEACHES AnchorSkillReason = 3
-	// Unknown: only skills that cannot be mastered, of `rubric` or `none`, or with no band they are
+	// Unknown: only skills that cannot be mastered, of `none`, or with no band they are
 	// taught at, teach it.
 	AnchorSkillReason_ANCHOR_SKILL_REASON_ONLY_UNASSESSABLE AnchorSkillReason = 4
 )
@@ -206,8 +206,7 @@ func (LetterOccasion) EnumDescriptor() ([]byte, []int) {
 	return file_novatrail_api_v1_progress_proto_rawDescGZIP(), []int{2}
 }
 
-// The mark of a criterion in a feedback. A mark its build does not know `app` reads as
-// `CRITERION_MARK_NOT_ASSESSED`.
+// The mark of a criterion in a feedback: no longer used, as `EssayRecord`.
 type CriterionMark int32
 
 const (
@@ -336,7 +335,7 @@ type GetSkillMapResponse struct {
 	// of its skill graph and its tiers.
 	PackageDigest string `protobuf:"bytes,1,opt,name=package_digest,json=packageDigest,proto3" json:"package_digest,omitempty"`
 	// The state of each skill of the graph whose assessability is `verdict`, by its local ID. A skill
-	// of `rubric` or `none` has none, and so no pool and no count of its tasks.
+	// of `none` has none, and so no pool and no count of its tasks.
 	Skills []*SkillState `protobuf:"bytes,2,rep,name=skills,proto3" json:"skills,omitempty"`
 	// The state of each anchor skill that the graph names as a prerequisite or in `teaches`.
 	AnchorSkills []*AnchorSkillState `protobuf:"bytes,3,rep,name=anchor_skills,json=anchorSkills,proto3" json:"anchor_skills,omitempty"`
@@ -930,7 +929,7 @@ type ModuleSkills struct {
 	PackageDigest string `protobuf:"bytes,2,opt,name=package_digest,json=packageDigest,proto3" json:"package_digest,omitempty"`
 	// The state of each skill of the graph whose assessability is `verdict`, by its local ID, as
 	// `GetSkillMapResponse.skills` gives it, `pool_tasks` and `solved_tasks` among its fields. A
-	// skill of `rubric` or `none` has none.
+	// skill of `none` has none.
 	Skills        []*SkillState `protobuf:"bytes,3,rep,name=skills,proto3" json:"skills,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -2161,8 +2160,7 @@ type PortraitLetter struct {
 	// The tasks it rests on: the attempts that `IndicatorCounts.answered_attempts` counts over the
 	// window of the 28 days that ended with the day it was written, by the time zone of its request.
 	TaskCount int32 `protobuf:"varint,5,opt,name=task_count,json=taskCount,proto3" json:"task_count,omitempty"`
-	// The essays it rests on: the attempts of a task with a rubric begun in that window with a
-	// submission that ended with a feedback.
+	// No longer used: no task is an essay, and `api` gives 0.
 	EssayCount int32 `protobuf:"varint,6,opt,name=essay_count,json=essayCount,proto3" json:"essay_count,omitempty"`
 	// The language it is written in, a tag of BCP 47.
 	Language      string `protobuf:"bytes,7,opt,name=language,proto3" json:"language,omitempty"`
@@ -2476,8 +2474,8 @@ type IndicatorCounts struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The skills of the cognitive map mastered at the period's end — of the window and of the current
 	// week the request —, by the modules' current versions, as the history replays them, by the
-	// model or by their tasks then (`SkillState.mastery_band`). A skill with a rubric or without
-	// assessment is never mastered.
+	// model or by their tasks then (`SkillState.mastery_band`). A skill without assessment is
+	// never mastered.
 	Mastered int32 `protobuf:"varint,1,opt,name=mastered,proto3" json:"mastered,omitempty"`
 	// The skills of the cognitive map due for review at the period's end, as `mastered` takes it:
 	// mastered, with the review date come or the review due already. A skill mastered by its tasks
@@ -2485,8 +2483,8 @@ type IndicatorCounts struct {
 	DueForReview int32 `protobuf:"varint,2,opt,name=due_for_review,json=dueForReview,proto3" json:"due_for_review,omitempty"`
 	// The attempts that count for the answers: those of tasks of a module, of any module, begun in
 	// the period by the time zone and closed, whose evidence the learner model reads, but not one
-	// whose outcome is "unchecked". An attempt of a task with a rubric gives no evidence and is not
-	// among them, nor is one left with no wrong answer, one grown-up mode acted on, or one of a task
+	// whose outcome is "unchecked". Not among them is one
+	// left with no wrong answer, one grown-up mode acted on, or one of a task
 	// from paper or of a module on the sheet.
 	AnsweredAttempts int32 `protobuf:"varint,3,opt,name=answered_attempts,json=answeredAttempts,proto3" json:"answered_attempts,omitempty"`
 	// Of `answered_attempts`, those right at the first try: closed `CLOSE_REASON_CORRECT` with no
@@ -2497,7 +2495,7 @@ type IndicatorCounts struct {
 	// technique or the leading question on request.
 	HintedAttempts int32 `protobuf:"varint,5,opt,name=hinted_attempts,json=hintedAttempts,proto3" json:"hinted_attempts,omitempty"`
 	// The days of the period, by the time zone, on which an attempt of a task of a module began, of
-	// any module and of a task with a rubric too. An attempt of a task from paper or of a module on
+	// any module. An attempt of a task from paper or of a module on
 	// the sheet counts none: `api` keeps no time of it once it ends. Neither do the worked examples
 	// and demos of a lesson: they are no attempt, and `api` does not know them.
 	PracticeDays int32 `protobuf:"varint,6,opt,name=practice_days,json=practiceDays,proto3" json:"practice_days,omitempty"`
@@ -2931,7 +2929,7 @@ type AttemptRecord struct {
 	// When the engine chose the task, or the lesson of the run by the choice that began the run:
 	// absent for an attempt begun again by the learner.
 	ChosenAt *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=chosen_at,json=chosenAt,proto3" json:"chosen_at,omitempty"`
-	// On a task with a rubric: each submission, in order, with how it ended and its feedback's marks.
+	// No longer used: no task is an essay, and `api` gives none.
 	EssaySubmissions []*EssayRecord `protobuf:"bytes,9,rep,name=essay_submissions,json=essaySubmissions,proto3" json:"essay_submissions,omitempty"`
 	// The reason code of the choice that `chosen_at` names, which the adult sees and a child is not
 	// told: `REASON_CODE_UNSPECIFIED` where `chosen_at` is absent.
@@ -2942,7 +2940,7 @@ type AttemptRecord struct {
 	// lesson by its ID.
 	LessonTitle string `protobuf:"bytes,11,opt,name=lesson_title,json=lessonTitle,proto3" json:"lesson_title,omitempty"`
 	// The `title` of each skill that the task trains, of a solved attempt alone, one closed
-	// `CLOSE_REASON_CORRECT`, `CLOSE_REASON_SOLUTION_SHOWN` or `CLOSE_REASON_DONE`: the primary
+	// `CLOSE_REASON_CORRECT` or `CLOSE_REASON_SOLUTION_SHOWN`: the primary
 	// skills of its items, each item's own or else the task's, each once, in the order of the items
 	// and of their lists, in the module's explanation language, from the skill graph of the package
 	// of the version the attempt went on. Empty at any other attempt: the skills of a task are
@@ -3068,15 +3066,15 @@ func (x *AttemptRecord) GetSkillTitles() []string {
 	return nil
 }
 
-// A submission of an essay in the progress of a profile.
+// A submission of an essay in the progress of a profile: no longer used, as
+// `AttemptRecord.essay_submissions`.
 type EssayRecord struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// When it came.
 	SubmittedAt *timestamppb.Timestamp `protobuf:"bytes,1,opt,name=submitted_at,json=submittedAt,proto3" json:"submitted_at,omitempty"`
 	// How it ended.
 	End SubmissionEnd `protobuf:"varint,2,opt,name=end,proto3,enum=novatrail.api.v1.SubmissionEnd" json:"end,omitempty"`
-	// Beside `SUBMISSION_END_FEEDBACK`: the mark of each criterion of the rubric, in the order of
-	// the criteria.
+	// Beside `SUBMISSION_END_FEEDBACK`: the mark of each criterion, in their order.
 	CriterionMarks []CriterionMark `protobuf:"varint,3,rep,packed,name=criterion_marks,json=criterionMarks,proto3,enum=novatrail.api.v1.CriterionMark" json:"criterion_marks,omitempty"`
 	unknownFields  protoimpl.UnknownFields
 	sizeCache      protoimpl.SizeCache

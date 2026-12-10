@@ -4,8 +4,8 @@
 
 // The debug mode in the contract between `app` and `api`: which models serve the calls of
 // AI of a task from paper, past the admission list, and what each call of a model made for the
-// account returned and cost, wherever it was made — a task from paper, a task of a module, an
-// essay, the tutor's words, grown-up mode —, for an account with the right of the mode. A method from an account without the right answers
+// account returned and cost, wherever it was made — a task from paper, a task of a module, the
+// tutor's words, grown-up mode —, for an account with the right of the mode. A method from an account without the right answers
 // `permission_denied` with no `Refusal`, and on a run with the stub of `tutor` `unimplemented`;
 // `app` then shows no debug button. Its rules are those of contracts/README.md for
 // the contract between `app` and `api`.
@@ -364,7 +364,7 @@ export declare type DebugCall = Message<"novatrail.api.v1.DebugCall"> & {
   /**
    * Of the reading of a sheet of a task of a module, `DEBUG_CALL_KIND_WORK_READING`, the
    * reader's place among the models that read it: 1 the first, 2 the second of a pair. 0 for any
-   * other call, the one reader of an essay among them.
+   * other call.
    *
    * @generated from field: int32 reader = 2;
    */
@@ -682,8 +682,7 @@ export enum DebugActionKind {
   /**
    * A request that reads or judges the work: `SubmitWork` of an attempt of a task from paper,
    * its one call of the Check, or of a task of a module, the reading of its sheet by each reader;
-   * `SubmitEssay`, the essay read and assessed by its rubric; `ReadStatement`, the statement
-   * read by "Recognise".
+   * `ReadStatement`, the statement read by "Recognise".
    *
    * @generated from enum value: DEBUG_ACTION_KIND_CHECK = 2;
    */
@@ -757,8 +756,7 @@ export enum DebugCallKind {
 
   /**
    * The work read, `handwriting_reading`: the sheet of a task of a module, by each reader, whose
-   * place `DebugCall.reader` gives, and the handwriting of an essay, by its one reader. A task from
-   * paper has none: its Check reads the work itself.
+   * place `DebugCall.reader` gives. A task from paper has none: its Check reads the work itself.
    *
    * @generated from enum value: DEBUG_CALL_KIND_WORK_READING = 5;
    */
@@ -790,7 +788,7 @@ export enum DebugCallKind {
   DRAWING = 8,
 
   /**
-   * The text of an essay assessed by the criteria of its rubric, `rubric_assessment`.
+   * The assessment of an essay: no longer recorded, since no task is an essay.
    *
    * @generated from enum value: DEBUG_CALL_KIND_ESSAY_ASSESSMENT = 9;
    */

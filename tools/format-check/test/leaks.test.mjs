@@ -86,7 +86,7 @@ test("a key is searched for unless the texts of its own item show it, and a leak
   assert.deepEqual(written(byHand), ["odd"], "the options of a choice by hand are closed and free nothing");
   const predicate = task([anywhere({ kind: "predicate", predicate: "value > 0" })]);
   assert.deepEqual(written(predicate), []);
-  assert.deepEqual(written({ items: [{ text: "a)", answer_slots: [{ binding: "sheet", check: { kind: "rubric", criteria: [{ text: "A criterion." }] } }] }] }), []);
+  assert.deepEqual(written(task([{ answer_slots: [{ binding: "widget", check: { kind: "state", predicate: "state == scene" } }] }])), [], "a state has no key");
   const placeholder = task([{ line: [{ binding: "box", check: { kind: "number", key: "{x}" } }, { text: "and" }, { binding: "box", check: { kind: "number", key: "42" } }] }]);
   assert.deepEqual(written(placeholder), ["42"], "a key that holds a placeholder outside a template is task.placeholders', and the other keys are searched for");
 });
@@ -117,11 +117,11 @@ test("task.no-leaks searches the texts that the learner sees before the task is 
   fixed.items[0].answer_slots[0].check.trap_values[0].text = "Count the rungs, not the gaps.";
   assert.equal(leaksBefore(fixed), false);
   assert.equal(leaksBefore(fixed, parts), true, "a rung template holds the leak phrase");
-  const essay = { items: [{ answer_slots: [{ binding: "sheet", check: { kind: "rubric", criteria: [{ text: "A criterion." }] } }] }] };
-  assert.deepEqual(textsShownBefore(essay, parts), [], "a task with no verdict shows no rung template");
-  // The tagline and the description of the module page, before every task, an essay too.
+  const onWidget = task([{ answer_slots: [{ binding: "widget", check: { kind: "state", predicate: "state == scene" } }] }]);
+  assert.deepEqual(textsShownBefore(onWidget, parts), ["Which step gave seven rungs?", "Read the task again."], "a task with no key shows the rung templates too");
+  // The tagline and the description of the module page, before every task, one with no key too.
   const page = { manifest: { tagline: "Count every rung.", description: ["Ladders of 7 rungs.", "And stairs."] } };
-  assert.deepEqual(textsShownBefore(essay, page), ["Count every rung.", "Ladders of 7 rungs.", "And stairs."]);
+  assert.deepEqual(textsShownBefore(onWidget, page), ["Count every rung.", "Ladders of 7 rungs.", "And stairs."]);
   assert.equal(leaksBefore(fixed, page), true, "the description holds the key");
   // The leading question of the task, and the description of every solving step (app В13).
   const asked = { ...fixed, leading_question: "Is it 7?" };
