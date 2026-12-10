@@ -55,6 +55,7 @@ declare class Sheet extends HTMLElement implements canvas.CanvasElement {
   callWidget(calls: readonly canvas.WidgetCall[]): Promise<readonly canvas.WidgetCallOutcome[]>;
   closeWidget(): void;
   checkMarks(check: open.ExpectedMarks): canvas.MarksVerdict;
+  keepWords(words: readonly string[]): boolean;
   showHint(call: canvas.WidgetCall): Promise<canvas.WidgetCallOutcome>;
   undo(): boolean;
   clear(): boolean;
@@ -86,6 +87,7 @@ export const history: readonly canvas.HistoryEvent[] = [
   { kind: "move", t: 2600, ids: [1], strokes: [{ id: 4, kind: "pen", points: [{ x: 160, y: 340, t: 0, p: 0.5 }, { x: 160, y: 640, t: 400, p: 0.5 }] }] },
   { kind: "copy", t: 3000, ids: [4], strokes: [{ id: 5, kind: "pen", points: [{ x: 160, y: 680, t: 0, p: 0.5 }, { x: 160, y: 980, t: 400, p: 0.5 }] }] },
   { kind: "scale", t: 3400, ids: [5], factor: 0.5, at: [160, 680], strokes: [{ id: 6, kind: "pen", points: [{ x: 160, y: 680, t: 0, p: 0.5 }, { x: 160, y: 830, t: 400, p: 0.5 }] }] },
+  { kind: "keep", t: 3800, ids: [6], words: ["horns"] },
 ];
 
 /** A style of each kind of pen, a stroke with one, and a cut that leaves two pieces of it. */
@@ -121,6 +123,8 @@ export const unpieced: canvas.HistoryEvent = { kind: "cut", t: 0, ids: [1], piec
 export const brushed: canvas.PenSettings = { ...pens, eraser: "pixel" };
 // @ts-expect-error Select draws a lasso or a rectangle: no other shape.
 export const circled: canvas.PenSettings = { ...pens, select: "ellipse" };
+// @ts-expect-error A step moved on names the words it keeps.
+export const wordless: canvas.HistoryEvent = { kind: "keep", t: 0, ids: [1] };
 // @ts-expect-error A move names the strokes it took off.
 export const unnamed: canvas.HistoryEvent = { kind: "move", t: 0, strokes: [] };
 // @ts-expect-error A scale says by how much, and from which point.
