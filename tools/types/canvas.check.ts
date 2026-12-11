@@ -26,6 +26,8 @@ declare class Sheet extends HTMLElement implements canvas.CanvasElement {
   set optionVerdicts(verdicts: readonly (canvas.OptionVerdict | null)[]);
   get optionChecking(): boolean;
   set optionChecking(checking: boolean);
+  get optionTries(): canvas.OptionTries | undefined;
+  set optionTries(tries: canvas.OptionTries | undefined);
   get pens(): canvas.PenSettings;
   set pens(settings: canvas.PenSettings | undefined);
   workedExample: open.WorkedExample | undefined;
@@ -307,6 +309,19 @@ sheet.optionChecking = true;
 export const checking: boolean = sheet.optionChecking;
 // @ts-expect-error: a verdict not of OptionVerdict
 sheet.optionVerdicts = ["wrong", null, null];
+// The last answer: the options left, the band blue under its pips and app's words; then spent.
+sheet.paper = { statement, source: "module", options: ["18", "12"] };
+sheet.optionTries = { state: "last", tries: 2, line: "One more try — the last one" };
+sheet.optionVerdicts = ["not_yet", null];
+sheet.optionTries = { state: "spent", tries: 2, line: "No tries left" };
+export const tries: canvas.OptionTries | undefined = sheet.optionTries;
+sheet.optionTries = undefined;
+// @ts-expect-error: a state not of OptionTries
+sheet.optionTries = { state: "used_up", tries: 2, line: "No tries left" };
+// @ts-expect-error: a task has one answer or two
+sheet.optionTries = { state: "last", tries: 3, line: "One more try — the last one" };
+// @ts-expect-error: the words are app's, never left out
+sheet.optionTries = { state: "spent", tries: 1 };
 // @ts-expect-error: options are their texts, not numbers
 sheet.paper = { statement, source: "module", options: [12, 15] };
 // A task the engine chose toward the goal: its area, as app words it, on the sign.
