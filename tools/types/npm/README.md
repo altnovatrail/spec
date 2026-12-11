@@ -85,7 +85,7 @@ function show(task: open.Task, manifest: open.Manifest) {
   - a task from the learner's paper, `PaperTask`, and where its tracing paper lies, `TracingState`;
   - the history of writing;
   - the work for checking, with the context of its submission;
-  - the tutor's marks of a submission, `Marks`, `Mark` — a frame, `FrameMark`, or a wavy line, `WavyLineMark` — and `Anchor`: their kind and place come from the contract between the app and the platform's API, the message `Mark` of `novatrail.api.v1` in the npm package `@altnovatrail/contracts`, and their name from the app.
+  - the tutor's marks of a submission, `Marks`, `Mark` — a frame, `FrameMark`, the line marker of the first mistake, `LineMarkerMark`, whose press is the event `markpress`, or a verdict, `VerdictMark` — and `Anchor`: their kind and place come from the contract between the app and the platform's API, the message `Mark` of `novatrail.api.v1` in the npm package `@altnovatrail/contracts`, and their name from the app.
 
   Its unions are exact: an event of the history is told by its `kind`, and the work of a sheet, of a workbook or of a task from paper by its keys: `cells` a workbook, `statement` a task from paper, `png` without it a sheet. The declarations need the DOM's types, so the consumer's `lib` must include `dom`. The package registers nothing. The canvas's own package puts the element in `HTMLElementTagNameMap` and its events in `GlobalEventHandlersEventMap`.
 

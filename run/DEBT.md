@@ -8,7 +8,7 @@ Table 4 of [RUN.md](../RUN.md): what was put off on purpose, its risk, when to r
 
 ## Table 4. Technical debt
 
-Numbers are not reused: next — Д356.
+Numbers are not reused: next — Д358.
 
 | ID | Debt | From | Risk while open | When to return |
 |---|---|---|---|---|
@@ -122,3 +122,5 @@ Numbers are not reused: next — Д356.
 | Д353 | `app`: since stages open in order, three tests of `src/lesson/interactive/Walk.browser.test.tsx` (practice, Box, widgets) and 36 of `mockup-compare` (`signs-*`) click a stage still locked | T631 | The player's later stages go untested in the browser, and the gate fails `app` | Before `xrepo gate` of the epic: the helpers walk to the stage, or the fixture's run starts there |
 | Д354 | `canvas` `keepStep()` keeps no word and takes off no stroke while the step's picture is still read: Next pressed at once on a step of a tap or a state leaves the strokes on the question a step longer | T631 | Rare; on a stage's last step they stay in its history | If seen on the stand: queue the keep till the picture is read, or `app` waits |
 | Д355 | A lesson's step whose answer is a drawing is checked by AI alone (R189), but the format has no such step: no lesson needs one yet | T632 | A lesson that needs a drawing cannot be written | With the first such lesson: a kind of step, read as a task from paper is |
+| Д356 | `app` does not know a paper task's ladder length: the pop-over says «of 3» and offers More hint on the last rung of a ladder of 2, until `CAUSE_NO_MORE_WORDS` | T638 | A press for nothing | Next change of `attempt.proto`: the last rung in the answers of `GetRungWords` and `RaiseRung` |
+| Д357 | The marker's pop-over in `app` has no arrow and no flag icon (a text «Report a problem»), buttons 44 px, not 40; its new states are not yet in `mockup-compare` | T638 | The look departs from the mockup | `xrepo gate --epic e40`; the flag — the author's word on the icon set |

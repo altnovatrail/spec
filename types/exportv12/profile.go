@@ -31,8 +31,8 @@ type Profile struct {
 	PresentationStyle ProfilePresentationStyle `json:"presentation_style"`
 	// The default mode of the screen of a task.
 	DefaultMode ProfileDefaultMode `json:"default_mode"`
-	// The hint mode: whether a task from paper gets the wavy line with the words of a rung,
-	// "show_where", or the words alone, "questions_only".
+	// The hint mode: whether a task gets the line marker under the line of the first mistake with
+	// the words of a rung, "show_where", or the words alone, "questions_only".
 	HintMode ProfileHintMode `json:"hint_mode"`
 	// The interface language, a BCP 47 tag; absent when none is set.
 	InterfaceLanguage *string `json:"interface_language,omitzero"`
@@ -132,8 +132,8 @@ const (
 
 // ProfileHintMode is the type of profile.schema.json#/properties/hint_mode.
 //
-// The hint mode: whether a task from paper gets the wavy line with the words of a rung,
-// "show_where", or the words alone, "questions_only".
+// The hint mode: whether a task gets the line marker under the line of the first mistake with the
+// words of a rung, "show_where", or the words alone, "questions_only".
 type ProfileHintMode string
 
 // The values of ProfileHintMode.

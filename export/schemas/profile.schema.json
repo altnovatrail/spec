@@ -63,7 +63,7 @@
         "questions_only",
         "show_where"
       ],
-      "description": "The hint mode: whether a task from paper gets the wavy line with the words of a rung, \"show_where\", or the words alone, \"questions_only\"."
+      "description": "The hint mode: whether a task gets the line marker under the line of the first mistake with the words of a rung, \"show_where\", or the words alone, \"questions_only\"."
     },
     "interface_language": {
       "type": "string",
