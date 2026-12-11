@@ -536,7 +536,8 @@ export type HistoryEvent =
    * A mark the program put on a part of the widget on a step of a lesson, or took off: `on` true
    * puts `mark` on `place`, a part's ID by the module format's pattern of a place's ID, which holds
    * no mark of the program then; false takes off the one it holds, which no `keep` has fixed. A
-   * tap puts it on or takes it off, and Check that finds the step right lays the step's `lays`.
+   * tap puts it on or takes it off — a tap of "tick" that turns ✓ to ✗ takes off "tick" and puts
+   * on "cross", two events —, and Check that finds the step right lays the step's `lays`.
    * It is no action of undo or redo: a second tap takes a tap back. It stands only on a task from
    * paper, and a sample file of the eval protocol never holds one.
    */
@@ -544,7 +545,7 @@ export type HistoryEvent =
       readonly kind: "mark";
       readonly t: number;
       readonly place: string;
-      readonly mark: "cross_out" | "loop";
+      readonly mark: "cross_out" | "loop" | "tick" | "cross";
       readonly on: boolean;
     }
   /**
@@ -1405,18 +1406,22 @@ export interface CanvasElement extends HTMLElement {
   closeWidget(): void;
   /**
    * The mark a tap puts on a part of the widget on the step of a lesson shown, as its check's
-   * `tap` says: "cross_out" or "loop", or `undefined`, as an element comes, for a step of no tap.
+   * `tap` says: "cross_out" or "loop", or "tick", or `undefined`, as an element comes, for a step
+   * of no tap.
    * While it is set on a paper of a lesson, a press of the pen on the tracing paper that lifts
    * within 10 CSS px of where it came down, over a part that holds no other place — a card, not
-   * its group — and that no `keep` fixed, writes no stroke: it puts the mark on the part, or
-   * takes off the one the program put there, a `mark` of the history with a `historychange`; a
-   * press over a part a `keep` fixed does nothing, and one elsewhere is a stroke, as any. The
-   * element draws the program's marks over the widget and under the strokes, a crossed-out part
-   * faded under an even cross and a loop as a ring round the part, wherever the step and the tap.
+   * its group, a cell, not its row — and that no `keep` fixed, writes no stroke: it puts the mark
+   * on the part, or takes off the one the program put there; with "tick" it puts ✓, "tick", on a
+   * part that holds none, turns it to ✗, "cross", and takes ✗ off, as a cell is filled in —, a
+   * `mark` of the history with a `historychange`; a press over a part a `keep` fixed, or over any
+   * part after a "right" till the next Check, step moved on, paper or history, does nothing, and
+   * one elsewhere is a stroke, as any. The element draws the program's marks over the widget and
+   * under the strokes, a crossed-out part faded under an even cross, a loop as a ring round the
+   * part, and ✓ and ✗ in the part's middle, wherever the step and the tap.
    * The consumer sets it for each step, before the learner can press. Any other value is a
    * TypeError.
    */
-  tapMark: "cross_out" | "loop" | undefined;
+  tapMark: "cross_out" | "loop" | "tick" | undefined;
   /**
    * Judges the learner's marks on a step of a lesson by its check marks, `marks` of the step, at
    * once and on the device: the element reads the strokes on the tracing paper, by the module

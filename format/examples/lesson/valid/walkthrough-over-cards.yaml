@@ -1,6 +1,6 @@
 # An interactive segment over the widget kind cards: the stage key of a lesson on signs, four steps
 # on one scene, the first three hiding the table of signs — its two columns — and the fourth showing
-# it, the marks staying from step to step, then a fork of ways and a tap that the widget's
+# it, the marks staying from step to step and the table filled in by taps, then a fork of ways and a tap that the widget's
 # state shows. The scenes are written by the kind's scene schema in widgets, which the format does
 # not hold: modules' gate checks them and proves the key ["B"] by the kind solver. The lesson names the class
 # it teaches to recognize and the technique it gives, and its adult's card.
@@ -124,6 +124,8 @@ segments:
             marks:
               tap: cross_out
               places:
+                - {place: horns, mark: mark}
+                - {place: no-hat, mark: mark}
                 - {place: A, mark: cross_out}
                 - {place: C, mark: cross_out}
                 - {place: D, mark: cross_out}
@@ -143,6 +145,8 @@ segments:
             view: {scene: horns_no_hat, moves: []}
             hint: {handle: highlight, arguments: {parts: ["row:A"]}}
             marks:
+              tap: tick
+              others: ignored
               places:
                 - {place: "cell:A:horns", mark: tick}
                 - {place: "cell:A:no-hat", mark: cross}

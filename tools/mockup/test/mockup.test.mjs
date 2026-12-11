@@ -109,18 +109,34 @@ test("the lesson judges a step's marks by the format's check marks", async () =>
   assert.deepEqual(judge(hats, [{ group: ["A", "B", "C"], mark: "loop" }], { group: ["A", "B", "C"] }), { right: false, text: "B has a hat.", trap: false, rings: [["A", "B", "C"]] }, "a wrong group: one ring, an entry of any of its places");
 });
 
-test("a change after Correct takes the verdict away, and the ring it laid, and the step is checked again", async () => {
+test("after Correct the step is done: no card or cell takes a tap, and Next fixes its marks as judged", async () => {
   const { app } = await drawState("signs-key-3-right", "ipad");
   const lesson = () => app.find("Lesson")[0].comp;
   const card = (id) => app.vals("Lesson").W.cards.find((c) => c.id === id);
-  assert.deepEqual([lesson().state.ok, card("B").hasRing], [true, true], "Correct, and B ringed");
-  card("E").pick();
+  assert.deepEqual([lesson().state.ok, card("B").hasRing, card("E").pick], [true, true, null], "Correct, B ringed, and E no button");
+  lesson().tapPart("E");
   app.settle();
-  assert.deepEqual([lesson().state.ok, lesson().state.verdict, app.vals("Lesson").v.primaryLabel, card("E").hasCross, card("B").hasRing], [false, null, "Check", false, false]);
-  card("E").pick();
-  app.vals("Lesson").v.primary();
+  assert.deepEqual([lesson().state.ok, card("E").hasCross, card("B").hasRing], [true, true, true], "a tap changes nothing");
+  const { app: table } = await drawState("signs-key-4-right", "ipad");
+  const cell = (id) => table.vals("Lesson").W.cells.find((c) => c.id === id);
+  assert.deepEqual([cell("A-horns").text, cell("A-horns").pick, cell("A-horns").tab], ["✓", null, "-1"], "a cell of a right table takes no tap");
+});
+
+// On Key's step 4 a tap goes round in a cell: ✓, then ✗, then empty; a fixed card takes none.
+test("Key's step 4 fills a cell by taps: ✓, ✗, empty, and the cards fixed before take none", async () => {
+  const { app } = await drawState("signs-key-3-right", "ipad");
+  const lesson = () => app.find("Lesson")[0].comp;
+  lesson().next();
   app.settle();
-  assert.deepEqual([lesson().state.ok, card("B").hasRing], [true, true], "checked again: Correct, and B ringed again");
+  const cell = () => app.vals("Lesson").W.cells.find((c) => c.id === "A-horns");
+  const seen = [cell().text];
+  for (let n = 0; n < 3; n++) {
+    cell().pick();
+    app.settle();
+    seen.push(cell().text);
+  }
+  assert.deepEqual(seen, ["", "✓", "✗", ""]);
+  assert.equal(app.vals("Lesson").W.cards.find((c) => c.id === "B").pick, null, "B, ringed by step 3, takes no tap");
 });
 
 // On a step whose marks have tap, a press on a card that does not move toggles the program's mark,
