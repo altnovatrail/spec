@@ -102,16 +102,6 @@ const HAND = {
     const cx = b.x + b.width / 2 + 7, cy = b.y + b.height / 2, rx = 0.56 * b.width + 14, ry = 0.62 * b.height + 3;
     return [Array.from({ length: 35 }, (_, i) => { const a = 2.6 + ((2 * Math.PI + 0.3) * i) / 34; return [cx + Math.cos(a) * (rx + wob(i, 7)), cy + Math.sin(a) * (ry + wob(i, 8))]; })];
   },
-  tick: (b) => {
-    const a = [b.x + 0.3 * b.width, b.y + 0.5 * b.height], m = [b.x + 0.44 * b.width, b.y + 0.74 * b.height], c = [b.x + 0.7 * b.width, b.y + 0.24 * b.height];
-    return [[...Array.from({ length: 6 }, (_, i) => [a[0] + ((m[0] - a[0]) * i) / 5, a[1] + ((m[1] - a[1]) * i) / 5]), ...Array.from({ length: 8 }, (_, j) => [m[0] + ((c[0] - m[0]) * (j + 1)) / 8, m[1] + ((c[1] - m[1]) * (j + 1)) / 8])]];
-  },
-  // A ✓ in two strokes, the second from where the first ended, as a child draws it.
-  tick2: (b) => {
-    const a = [b.x + 0.3 * b.width, b.y + 0.5 * b.height], m = [b.x + 0.44 * b.width, b.y + 0.74 * b.height], c = [b.x + 0.7 * b.width, b.y + 0.24 * b.height];
-    return [Array.from({ length: 6 }, (_, i) => [a[0] + ((m[0] - a[0]) * i) / 5, a[1] + ((m[1] - a[1]) * i) / 5]), Array.from({ length: 9 }, (_, j) => [m[0] + 1 + ((c[0] - m[0]) * j) / 8, m[1] - 1 + ((c[1] - m[1]) * j) / 8])];
-  },
-  cross: (b) => [stroke(b.x + 0.36 * b.width, b.y + 0.25 * b.height, b.x + 0.64 * b.width, b.y + 0.75 * b.height, 1), stroke(b.x + 0.64 * b.width, b.y + 0.25 * b.height, b.x + 0.36 * b.width, b.y + 0.75 * b.height, 3)],
 };
 // Marks on the sheet of the step open now, each [mark, place]: the strokes a hand would draw for them.
 const draw = (t, list) => {
@@ -128,14 +118,21 @@ const legs = (t) => {
 const sopt = (t, id) => sg(t).v.opts.find((o) => o.label === id);
 // Taps on the cards of a step whose marks have tap, each putting the step's mark on its card or taking it off.
 const tap = (t, ...ids) => { for (const id of ids) sg(t).W.cards.find((c) => c.id === id).pick(); };
-// The table of signs filled in, row by row: ✓ where the card has the sign — B's second in two strokes —, ✗ where it has not; wrong, the cells to fill the other way.
+// The table of signs filled in by taps, row by row: ✓ where the card has the sign, one tap, ✗ where it has not, two; wrong, the cells
+// to fill the other way; empty, the cells left untapped.
 const TABLE = { A: ["tick", "cross"], B: ["tick", "tick"], C: ["cross", "cross"], D: ["cross", "tick"], E: ["tick", "cross"] };
-const table = (wrong = []) =>
-  Object.entries(TABLE).flatMap(([row, m]) => ["horns", "no-hat"].map((sign, i) => {
-    const id = row + "-" + sign;
-    const mark = wrong.includes(id) ? (m[i] === "tick" ? "cross" : "tick") : m[i];
-    return [mark === "tick" && id === "B-no-hat" ? "tick2" : mark, id];
-  }));
+const table = (t, { wrong = [], empty = [] } = {}) => {
+  for (const [row, m] of Object.entries(TABLE)) {
+    ["horns", "no-hat"].forEach((sign, i) => {
+      const id = row + "-" + sign, mark = wrong.includes(id) ? (m[i] === "tick" ? "cross" : "tick") : m[i];
+      if (empty.includes(id)) return;
+      for (let n = mark === "tick" ? 1 : 2; n > 0; n--) {
+        sg(t).W.cells.find((c) => c.id === id).pick();
+        t.settle();
+      }
+    });
+  }
+};
 // The lesson opened from the course's card on Home, grade 1, once the lessons are remade.
 const toSigns = (t) => {
   t.c.setState({ courseOn: true, lessonsOpen: true });
@@ -521,8 +518,9 @@ export const STATES = [
       check(t);
     },
   },
-  { name: "signs-key-4-not-yet", title: "Key, step 4, Record: the table of signs under the cards, a cell wrong — its row's question and its ring", from: "signs-key-3-right", shows: "Row A: is A without a hat?", run: (t) => (next(t), draw(t, table(["A-no-hat"])), check(t)) },
-  { name: "signs-key-4-right", title: "Key, step 4: every cell ✓ or ✗, a ✓ in two strokes among them read as ✓, Correct", from: "signs-key-3-right", shows: "A table keeps the second sign from slipping away.", run: (t) => (next(t), draw(t, table()), check(t)) },
+  { name: "signs-key-4-not-yet", title: "Key, step 4, Record: the table of signs under the cards filled in by taps, ✓ green and ✗ red, a cell wrong — its row's question and its ring", from: "signs-key-3-right", shows: "Row A: is A without a hat?", run: (t) => (next(t), table(t, { wrong: ["A-no-hat"] }), check(t)) },
+  { name: "signs-key-4-empty", title: "Key, step 4: a cell left untapped — Not yet, Some cells are still empty, and no ring", from: "signs-key-3-right", shows: "Some cells are still empty.", run: (t) => (next(t), table(t, { empty: ["D-no-hat"] }), check(t)) },
+  { name: "signs-key-4-right", title: "Key, step 4: every cell tapped to ✓ or ✗, Correct", from: "signs-key-3-right", shows: "A table keeps the second sign from slipping away.", run: (t) => (next(t), table(t), check(t)) },
   { name: "signs-fork-trap", title: "Fork: the spotted card with one eye circled too — the trap, shown on the learner's own strokes", from: "signs-key-4-right", shows: "C has spots — but does it have two eyes?", run: (t) => (next(t), draw(t, [["loop", "A"], ["loop", "B"], ["loop", "C"]]), check(t)) },
   { name: "signs-fork-right", title: "Fork: both cards with spots and two eyes circled, Correct", from: "signs-key-4-right", shows: "Each has both signs.", run: (t) => (next(t), draw(t, [["loop", "A"], ["loop", "B"]]), check(t)) },
   { name: "signs-solo", title: "On your own, task 3 of 4: the task's cards on the sheet, the pen for the work, the round blue button for the answer", from: "signs-fork-right", shows: "The answer goes in the blue button.", run: next },

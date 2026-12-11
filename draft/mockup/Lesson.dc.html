@@ -62,7 +62,7 @@ body{margin:0}
 </sc-if>
 
 <!-- ============ The widget «Cards»: one panel, its parts split by hairlines ============ -->
-<!-- The kind cards of widgets under the tracing paper: its groups, cards, table of signs and cards of tasks, each a part at the box the script lays it in. A tap on a card is the widget's move; the pen draws over it. On a step whose marks have tap, a press on a card that does not move puts the step's mark on it, or takes it off: a card crossed out fades under an even red cross, fainter once an earlier step fixed it, and the one a step lays a ring round is ringed green; the pen on the cards is scratch. -->
+<!-- The kind cards of widgets under the tracing paper: its groups, cards, table of signs and cards of tasks, each a part at the box the script lays it in. A tap on a card is the widget's move; the pen draws over it. On a step whose marks have tap, a press on a card that does not move puts the step's mark on it, or takes it off: a card crossed out fades under an even red cross, fainter once an earlier step fixed it, and the one a step lays a ring round is ringed green; on a step whose tap is tick, a press on a cell of the table puts ✓ in it, a second turns it to ✗ and a third empties it; the pen on the parts is scratch. -->
 <sc-if value="{{W.on}}" hint-placeholder-val="{{ true }}">
 <div data-widget="cards" role="group" aria-label="The widget Cards" style="position: absolute; left: {{W.x}}px; top: {{W.y}}px; width: {{W.w}}px; height: {{W.h}}px; border-radius: 16px; background: #FFFFFF; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.08), 0 2px 10px rgba(0,0,0,0.06)"></div>
 <sc-for list="{{W.rules}}" as="r" hint-placeholder-count="1"><div aria-hidden="true" style="position: absolute; left: {{r.x}}px; top: {{r.y}}px; width: {{r.w}}px; height: {{r.h}}px; background: #E5E5EA"></div></sc-for>
@@ -98,7 +98,8 @@ body{margin:0}
 </sc-if>
 </button>
 </sc-for>
-<sc-for list="{{W.cells}}" as="cell" hint-placeholder-count="18"><div style="position: absolute; left: {{cell.x}}px; top: {{cell.y}}px; width: {{cell.w}}px; height: {{cell.h}}px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; font-size: {{cell.size}}px; font-weight: {{cell.weight}}; color: {{cell.fg}}; background: {{cell.bg}}; border-right: 1px solid #D3DAE5; border-bottom: 1px solid #D3DAE5">{{cell.text}}</div></sc-for>
+<sc-for list="{{W.heads}}" as="cell" hint-placeholder-count="8"><div style="position: absolute; left: {{cell.x}}px; top: {{cell.y}}px; width: {{cell.w}}px; height: {{cell.h}}px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; font-size: {{cell.size}}px; font-weight: {{cell.weight}}; color: {{cell.fg}}; background: {{cell.bg}}; border-right: 1px solid #D3DAE5; border-bottom: 1px solid #D3DAE5">{{cell.text}}</div></sc-for>
+<sc-for list="{{W.cells}}" as="cell" hint-placeholder-count="10"><button type="button" data-cell="{{cell.id}}" onClick="{{cell.pick}}" tabindex="{{cell.tab}}" aria-label="{{cell.aria}}" style="position: absolute; left: {{cell.x}}px; top: {{cell.y}}px; width: {{cell.w}}px; height: {{cell.h}}px; box-sizing: border-box; margin: 0; padding: 0; border: 0; border-radius: 0; display: flex; align-items: center; justify-content: center; font-family: inherit; font-size: {{cell.size}}px; font-weight: 700; line-height: 1; color: {{cell.fg}}; background: {{cell.bg}}; border-right: 1px solid #D3DAE5; border-bottom: 1px solid #D3DAE5; cursor: {{cell.cursor}}">{{cell.text}}</button></sc-for>
 <sc-if value="{{W.hasTable}}" hint-placeholder-val="{{ false }}"><div aria-label="The table of signs" style="position: absolute; left: {{W.table.x}}px; top: {{W.table.y}}px; width: {{W.table.w}}px; height: {{W.table.h}}px; box-sizing: border-box; border-radius: 10px; box-shadow: inset 0 0 0 1.5px #B8C2D1; pointer-events: none"></div></sc-if>
 <sc-for list="{{W.tasks}}" as="t" hint-placeholder-count="3">
 <button type="button" onClick="{{t.pick}}" aria-pressed="{{t.pressed}}" style="position: absolute; left: {{t.x}}px; top: {{t.y}}px; width: {{t.w}}px; height: {{t.h}}px; box-sizing: border-box; display: flex; flex-direction: column; align-items: stretch; gap: 8px; padding: {{L.thumbPad}}px; border: 0; border-radius: 16px; background: #F5F5F7; box-shadow: {{t.ring}}; font-family: inherit; color: #1D1D1F; text-align: left; cursor: pointer">
@@ -630,10 +631,10 @@ const STEPS = {
     marks: { tap: 'cross_out', places: SIGNS_MARKED.concat(out('C', 'D', 'A', 'E')), lays: [{ place: 'B', mark: 'loop' }], otherwise: 'Look at each card again: horns, and no hat.',
       wrong: [{ place: 'B', mark: 'cross_out', text: 'B has no hat. Tap only the ones with a hat.' },
         { place: 'A', mark: 'none', trap: true, text: 'A has horns — and a hat as well. One sign is not enough.' }, { place: 'E', mark: 'none', trap: true, text: 'E has horns — and a hat as well. One sign is not enough.' }] } },
-  'key-4': { stage: 'key', role: 'record', statement: KEY_Q, instruction: 'Put ✓ or ✗ in every cell of the table.', scene: 'key', table: true,
-    lines: ['Now the same as a table, as in your notebook: ✓ if the card fits the sign, ✗ if not.'], leading_question: 'Row A: horns? Then: no hat?', hint: { handle: 'highlight', arguments: { parts: ['A-horns', 'A-no-hat'] } },
+  'key-4': { stage: 'key', role: 'record', statement: KEY_Q, instruction: 'Tap every cell of the table: once for ✓, twice for ✗.', scene: 'key', table: true,
+    lines: ['Now the same as a table, as in your notebook: ✓ if the card fits the sign, ✗ if not. Tap a cell once for ✓, again for ✗, and once more to empty it.'], leading_question: 'Row A: horns? Then: no hat?', hint: { handle: 'highlight', arguments: { parts: ['A-horns', 'A-no-hat'] } },
     praise: 'Only B’s row has two ticks. A table keeps the second sign from slipping away.',
-    marks: { places: SIGNS_MARKED.concat(out('C', 'D', 'A', 'E'), [{ place: 'B', mark: 'loop' }], cells().map(({ place, mark }) => ({ place, mark }))),
+    marks: { tap: 'tick', others: 'ignored', places: cells().map(({ place, mark }) => ({ place, mark })),
       wrong: cells().map((c) => ({ place: c.place, mark: c.mark === 'tick' ? 'cross' : 'tick', text: c.sign === 'horns' ? 'Row ' + c.row + ': does ' + c.row + ' have horns?' : 'Row ' + c.row + ': is ' + c.row + ' without a hat?' })),
       otherwise: 'Some cells are still empty. A tick or a cross in every cell.' } },
   fork: { stage: 'fork', statement: [{ text: 'How many creatures have spots and two eyes?' }], instruction: 'Circle every creature with spots and two eyes.', scene: 'fork',
@@ -930,11 +931,12 @@ class Component extends DCLogic {
   // part, or laid by a step once it is right; fixed when the step moves on, and drawn on every step of the stage.
   progOf() { return this.state.prog[inkOf(this.state.at)] || []; }
   // A tap on a part, on a step whose marks have tap: the step's mark put on it, or the program's mark
-  // it holds taken off; a part whose mark an earlier step fixed takes no tap.
+  // it holds taken off; a tap of tick goes round, ✓, then ✗, then none. A part whose mark an earlier step fixed takes no tap, and none takes one once the step is right.
   tapPart(id) {
     const tap = (this.step().marks || {}).tap, list = this.progOf(), held = list.find((m) => m.place === id);
-    if (!tap || (held && held.fixed)) return;
-    this.setState(this.inkChanged(held ? list.filter((m) => m !== held) : list.concat([{ place: id, mark: tap, fixed: false, laid: false }])));
+    if (!tap || this.state.ok || (held && held.fixed)) return;
+    const mark = !held ? tap : tap === 'tick' && held.mark === 'tick' ? 'cross' : null, rest = list.filter((m) => m !== held);
+    this.setState(this.inkChanged(mark ? rest.concat([{ place: id, mark, fixed: false, laid: false }]) : rest));
   }
   // The innermost part of the widget under a point of the sheet, by its box.
   partAt(p) {
@@ -1065,7 +1067,7 @@ class Component extends DCLogic {
       const held = group ? [] : (s.prog[inkOf(at)] || []).filter((m) => m.place === c.id), cross = held.find((m) => m.mark === 'cross_out');
       if (cross) Object.assign(o, { fade: 0.32, hasCross: true, crossOp: cross.fixed ? 0.45 : 1, aria: o.aria + ' — crossed out' });
       if (held.some((m) => m.mark === 'loop')) Object.assign(o, { hasRing: true, aria: o.aria + ' — ringed' });
-      if (tapStep && !group && !(cross && cross.fixed)) Object.assign(o, { pick: () => this.tapPart(c.id), tab: '0', pressed: String(!!cross), cursor: 'pointer' });
+      if (tapStep && !s.ok && !group && !held.some((m) => m.fixed)) Object.assign(o, { pick: () => this.tapPart(c.id), tab: '0', pressed: String(!!cross), cursor: 'pointer' });
       if (at === 'riddle' && !group) {
         const on = s.pick1 === c.id;
         Object.assign(o, { pick: () => set({ pick1: c.id }), tab: '0', cursor: 'pointer', pressed: String(on), ring: on ? '0 0 0 3px #0071E3' : 'none', hasTag: on, tag: 'my pick', tagBg: '#0071E3' });
@@ -1077,14 +1079,20 @@ class Component extends DCLogic {
     const Wv = W ? {
       on: true, x: W.x, y: W.y, w: W.w, h: W.h, rules: W.rules, titles: W.titles,
       cards: W.cards.map((e) => ({ ...card(e), x: e.box.x, y: e.box.y, w: e.box.width, h: e.box.height })),
-      cells: W.cells.map((c) => ({ ...c, bg: c.id && shownIds.includes(c.id) ? '#D6E7FC' : c.bg })), hasTable: !!W.table, table: W.table || { x: 0, y: 0, w: 0, h: 0 },
+      heads: W.cells.filter((c) => !c.id),
+      cells: W.cells.filter((c) => c.id).map((c) => {
+        const held = (s.prog[inkOf(at)] || []).find((m) => m.place === c.id), sign = c.id.slice(c.id.indexOf('-') + 1), text = held ? (held.mark === 'tick' ? '✓' : '✗') : '';
+        return { ...c, text, size: Math.round(c.h * 0.6), fg: held && held.mark === 'tick' ? '#1D8F4E' : '#C2402A', bg: shownIds.includes(c.id) ? '#D6E7FC' : c.bg,
+          aria: 'Row ' + c.id.split('-')[0] + ', ' + sign.replace('-', ' ') + ': ' + (held ? (held.mark === 'tick' ? 'tick' : 'cross') : 'empty'),
+          ...(tapStep && !s.ok && !(held && held.fixed) ? { pick: () => this.tapPart(c.id), tab: '0', cursor: 'pointer' } : { pick: null, tab: '-1', cursor: 'default' }) };
+      }), hasTable: !!W.table, table: W.table || { x: 0, y: 0, w: 0, h: 0 },
       tasks: W.tasks.map(({ t, box: b }) => {
         const on = s.recog === t.id;
         return { x: b.x, y: b.y, w: b.width, h: b.height, text: t.text, isTree: t.pic === 'tree', isBaskets: t.pic === 'baskets', isBalance: t.pic === 'balance', pressed: String(on),
           ring: on ? (t.id === 'q2' ? '0 0 0 3px #34C759' : '0 0 0 3px #FF9F0A') : '0 0 0 0.5px rgba(0,0,0,0.06)', pick: () => set({ recog: t.id }) };
       }),
       hasSigns: at === 'recognize' && ok, signs: W.signs || { x: 0, y: 0, w: 0 }, signsTitle: 'Signs of the class — how to spot a task on signs', signsList: CLASS.signals.map((text) => ({ text }))
-    } : { on: false, x: 0, y: 0, w: 0, h: 0, rules: [], titles: [], cards: [], cells: [], hasTable: false, table: { x: 0, y: 0, w: 0, h: 0 }, tasks: [], hasSigns: false, signs: { x: 0, y: 0, w: 0 }, signsTitle: '', signsList: [] };
+    } : { on: false, x: 0, y: 0, w: 0, h: 0, rules: [], titles: [], cards: [], heads: [], cells: [], hasTable: false, table: { x: 0, y: 0, w: 0, h: 0 }, tasks: [], hasSigns: false, signs: { x: 0, y: 0, w: 0 }, signsTitle: '', signsList: [] };
 
     const leader = pip ? 'Pip' : 'Tutor';
     const v = {

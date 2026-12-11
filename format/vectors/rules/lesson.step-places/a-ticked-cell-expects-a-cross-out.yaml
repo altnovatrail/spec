@@ -1,0 +1,25 @@
+# A cell of a step of tap tick is expected to take cross_out, which a tap of tick never puts: it
+# puts ✓, turns it to ✗ and takes it off.
+id: signs
+title: Signs
+skills: [attributes]
+segments:
+  - interactive:
+      kind: cards
+      scene_schema: 1
+      scenes:
+        horns:
+          scene:
+            groups:
+              - id: cards
+                cards: [{id: A}, {id: B}]
+      walkthrough:
+        steps:
+          - stage: key
+            lines: [Fill in the table.]
+            view: {scene: horns, moves: []}
+            marks:
+              tap: tick
+              others: ignored
+              places: [{place: "cell:A:horns", mark: tick}, {place: "cell:B:horns", mark: cross_out}]
+              otherwise: Some cells are still empty.

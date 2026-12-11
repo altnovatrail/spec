@@ -594,15 +594,18 @@ export function lessonRuleBreaches(lesson) {
 // names a scene of the segment, and a view names every scene (lesson.scene-names); a step's words
 // each have their own ID, its expected marks name each place once, a word takes mark and no other
 // mark and mark stands only on a word, and with others ignored the words for a wrong mark name only
-// a place it expects; on a step of tap a part takes the tap's mark alone, in places and in wrong, and
-// the marks the program lays stand only there, each on a part no entry of places names, once
-// (lesson.step-places); and a fork has a right option
+// a place it expects; on a step of tap a part takes the tap's marks alone — a cross, or ✓ and ✗ for tick —, in places and
+// in wrong, and the marks the program lays stand only there, each on a part no entry of places names, once;
+// and a step that does not ignore others expects every mark an earlier step of its stage expects or
+// lays, as those marks stay for the stage (lesson.step-places); and a fork has a right option
 // (lesson.fork-right). What only the kind knows — its parts, moves and states — is the gate's.
 function interactiveBreaches(segment, where, breaches) {
   const set = (rule, detail) => breaches.has(rule) || breaches.set(rule, detail);
   const scenes = Object.keys(segment.scenes ?? {});
   const steps = segment.walkthrough?.steps ?? [];
   const viewed = new Set();
+  // The marks the earlier steps of each stage expect or lay, by place or group, which stay for it.
+  const stays = new Map();
   for (const [n, step] of steps.entries()) {
     const at = `${where}/walkthrough/steps/${n}`;
     const scene = step.view?.scene;
@@ -621,10 +624,12 @@ function interactiveBreaches(segment, where, breaches) {
       const wrongly = (step.marks.wrong ?? []).find((entry) => entry.mark !== undefined && entry.mark !== "none" && isWord(entry.place) !== (entry.mark === "mark"));
       if (wrongly) set("lesson.step-places", `${at}/marks/wrong: ${JSON.stringify(wrongly.place)} with ${wrongly.mark}, but a word takes mark and no other mark, and mark stands only on a word`);
       const tap = step.marks.tap;
+      // A tap of tick puts ✓ and turns it to ✗: a part takes either.
+      const tapped = tap === "tick" ? ["tick", "cross"] : [tap];
       const isPart = (entry) => entry.group !== undefined || !isWord(entry.place);
-      const untappable = tap === undefined ? undefined : step.marks.places.find((entry) => isPart(entry) && (entry.group !== undefined || entry.mark !== tap));
+      const untappable = tap === undefined ? undefined : step.marks.places.find((entry) => isPart(entry) && (entry.group !== undefined || !tapped.includes(entry.mark)));
       if (untappable) set("lesson.step-places", `${at}/marks/places: ${JSON.stringify(untappable.group ?? untappable.place)} expects ${untappable.mark}${untappable.group ? " round a group" : ""}, but on a step of tap ${tap} a part takes that mark alone`);
-      const untapped = tap === undefined ? undefined : (step.marks.wrong ?? []).find((entry) => !isWord(entry.place) && entry.mark !== undefined && entry.mark !== "none" && entry.mark !== tap);
+      const untapped = tap === undefined ? undefined : (step.marks.wrong ?? []).find((entry) => !isWord(entry.place) && entry.mark !== undefined && entry.mark !== "none" && !tapped.includes(entry.mark));
       if (untapped) set("lesson.step-places", `${at}/marks/wrong: ${JSON.stringify(untapped.place)} with ${untapped.mark}, but on a step of tap ${tap} a part takes that mark alone`);
       const laid = step.marks.lays ?? [];
       if (laid.length > 0 && tap === undefined) set("lesson.step-places", `${at}/marks/lays: the program lays marks only on a step of tap`);
@@ -634,6 +639,15 @@ function interactiveBreaches(segment, where, breaches) {
         const unread = (step.marks.wrong ?? []).find((entry) => !expected.includes(entry.place));
         if (unread) set("lesson.step-places", `${at}/marks/wrong: ${JSON.stringify(unread.place)} is no place the step expects a mark on, and marks on other places are ignored`);
       }
+      const keyOf = (entry) => (entry.group ? [...entry.group].sort().join(" ") : entry.place);
+      const earlier = stays.get(step.stage) ?? new Map();
+      if (step.marks.others !== "ignored") {
+        const own = new Map(step.marks.places.map((entry) => [keyOf(entry), entry.mark]));
+        const dropped = [...earlier].find(([key, mark]) => own.get(key) !== mark);
+        if (dropped) set("lesson.step-places", `${at}/marks/places: an earlier step of the stage ${step.stage} expects or lays ${dropped[1]} on ${JSON.stringify(dropped[0])}, which stays for the stage, and the step neither expects it nor ignores others`);
+      }
+      for (const entry of [...step.marks.places, ...laid]) earlier.set(keyOf(entry), entry.mark);
+      stays.set(step.stage, earlier);
     }
     if (step.fork && !step.fork.options.some((option) => option.right === true)) set("lesson.fork-right", `${at}/fork: no option is right`);
   }

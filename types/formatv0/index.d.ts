@@ -1528,9 +1528,10 @@ export interface ExpectedMarks {
   readonly wrong?: readonly WrongMark[];
   /**
    * The mark a tap puts on a part of the widget on this step: a tap on a part that holds no other
-   * place puts it on, a second takes it off. The pen draws on such a step, but its strokes on the
-   * parts are not read, as scratch; a stroke on a word marks it still. The marks a tap put or the
-   * program laid on an earlier step of the stage stay, and take no tap.
+   * place puts it on, a second takes it off; with tick, a tap puts ✓, a second turns it to ✗,
+   * cross, and a third takes it off, as a cell of a table is filled in. The pen draws on such a
+   * step, but its strokes on the parts are not read, as scratch; a stroke on a word marks it still.
+   * The marks a tap put or the program laid on an earlier step of the stage stay, and take no tap.
    */
   readonly tap?: ExpectedMarksTap;
   /**
@@ -1620,11 +1621,12 @@ export type WrongMarkMark = "loop" | "cross_out" | "mark" | "bar" | "tick" | "cr
  * ExpectedMarksTap is the type of lesson.schema.json#/$defs/expected_marks/properties/tap.
  *
  * The mark a tap puts on a part of the widget on this step: a tap on a part that holds no other
- * place puts it on, a second takes it off. The pen draws on such a step, but its strokes on the
- * parts are not read, as scratch; a stroke on a word marks it still. The marks a tap put or the
- * program laid on an earlier step of the stage stay, and take no tap.
+ * place puts it on, a second takes it off; with tick, a tap puts ✓, a second turns it to ✗, cross,
+ * and a third takes it off, as a cell of a table is filled in. The pen draws on such a step, but
+ * its strokes on the parts are not read, as scratch; a stroke on a word marks it still. The marks a
+ * tap put or the program laid on an earlier step of the stage stay, and take no tap.
  */
-export type ExpectedMarksTap = "cross_out";
+export type ExpectedMarksTap = "cross_out" | "tick";
 
 /**
  * LaidMark is the type of lesson.schema.json#/$defs/laid_mark.

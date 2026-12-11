@@ -56,7 +56,7 @@ declare class Sheet extends HTMLElement implements canvas.CanvasElement {
   widgetActive: boolean;
   callWidget(calls: readonly canvas.WidgetCall[]): Promise<readonly canvas.WidgetCallOutcome[]>;
   closeWidget(): void;
-  tapMark: "cross_out" | "loop" | undefined;
+  tapMark: "cross_out" | "loop" | "tick" | undefined;
   checkMarks(check: open.ExpectedMarks): canvas.MarksVerdict;
   keepStep(words: readonly string[]): boolean;
   showHint(call: canvas.WidgetCall): Promise<canvas.WidgetCallOutcome>;
