@@ -205,13 +205,12 @@ export function markOf(mark: api.Mark, name: string): canvas.Mark | undefined {
   switch (mark.kind) {
     case MarkKind.FRAME:
       return { kind: "frame", at, name };
-    case MarkKind.WAVY_LINE:
-      // A wavy line stands at a box alone: api sends it at no other place.
-      return "box" in at ? { kind: "wavy_line", at, name } : undefined;
     case MarkKind.LINE_MARKER:
-      // So does a line marker.
+      // A line marker stands at a box alone: api sends it at no other place.
       return "box" in at ? { kind: "line_marker", at, name } : undefined;
+    case MarkKind.WAVY_LINE:
     case MarkKind.UNSPECIFIED:
+      // api sends no wavy line: the element draws none.
       return undefined;
     default:
       return unknown(mark.kind);
@@ -228,7 +227,7 @@ export const given: canvas.Marks = {
 sheet.marks = given;
 sheet.marks = { submission: workbookSubmission, marks: [{ kind: "frame", at: { cell: { item: 1, slot: 2 } }, name: "Tutor's mark 1 of 1: line 1, box 2" }] };
 sheet.marks = { submission: sheetSubmission, marks: [{ kind: "frame", at: { group: "A" }, name: "Tutor's mark 1 of 1" }] };
-sheet.marks = { submission: paperSubmission, marks: [{ kind: "wavy_line", at: { box: [400, 100, 480, 600] }, name: "Tutor's mark: where the mistake is" }] };
+sheet.marks = { submission: paperSubmission, marks: [{ kind: "line_marker", at: { box: [400, 100, 480, 600] }, name: "Tutor's mark: where the mistake is. Open the hint" }] };
 sheet.marks = { submission: sheetSubmission, marks: [{ kind: "line_marker", at: { box: [400, 100, 480, 600] }, name: "Tutor's mark: where the mistake is. Open the hint" }] };
 sheet.addEventListener("markpress", (event) => {
   const pressed: number = event.detail.mark;
@@ -373,7 +372,7 @@ sheet.marks = null;
 sheet.marks = { marks: [] };
 // @ts-expect-error A mark has a name, which app writes: the element words nothing.
 export const unnamed: canvas.Mark = { kind: "frame", at: { cell: { item: 1, slot: 1 } } };
-// @ts-expect-error A frame, a wavy line, a line marker and a verdict are the kinds of a mark.
+// @ts-expect-error A frame, a line marker and a verdict are the kinds of a mark.
 export const arrow: canvas.Mark = { kind: "arrow", at: { group: "A" }, name: "Tutor's mark 1 of 1" };
 // @ts-expect-error A verdict says whether the answer is right.
 export const verdictBare: canvas.Mark = { kind: "verdict", at: { box: [100, 600, 180, 700] }, name: "Task 2" };
@@ -381,10 +380,10 @@ export const verdictBare: canvas.Mark = { kind: "verdict", at: { box: [100, 600,
 export const verdictCell: canvas.Mark = { kind: "verdict", at: { cell: { item: 1, slot: 1 } }, correct: true, name: "Task 1: correct" };
 // @ts-expect-error A line marker stands at a box on the crop alone, never at a cell.
 export const markerCell: canvas.Mark = { kind: "line_marker", at: { cell: { item: 1, slot: 1 } }, name: "Tutor's mark" };
-// @ts-expect-error A wavy line stands at a box on the crop alone, never at a cell.
-export const wavyCell: canvas.Mark = { kind: "wavy_line", at: { cell: { item: 1, slot: 1 } }, name: "Tutor's mark: where the mistake is" };
 // @ts-expect-error Nor at a group.
-export const wavyGroup: canvas.Mark = { kind: "wavy_line", at: { group: "A" }, name: "Tutor's mark: where the mistake is" };
+export const markerGroup: canvas.Mark = { kind: "line_marker", at: { group: "A" }, name: "Tutor's mark" };
+// @ts-expect-error The wavy line is no kind of a mark: api sends none.
+export const wavy: canvas.Mark = { kind: "wavy_line", at: { box: [400, 100, 480, 600] }, name: "Tutor's mark: where the mistake is" };
 // @ts-expect-error A task from paper is its crop, not the address of one.
 sheet.paper = { statement: "page-1.jpg" };
 // @ts-expect-error The tracing paper's place is two numbers, [x, y].
@@ -398,6 +397,17 @@ export const asSheet: canvas.SheetSubmission = paperSubmission;
 declare const paperWork: canvas.ExportedPaper;
 // @ts-expect-error Nor is its work a sheet's, though both have a PNG.
 export const asSheetWork: canvas.ExportedSheet = paperWork;
+/** A box the model gave on the crop of the strokes, laid on the crop of the work by `strokesBox`. */
+export function onWork(box: readonly [number, number, number, number]): readonly [number, number, number, number] | undefined {
+  const at = paperWork.strokesBox;
+  if (at === undefined) return undefined;
+  const [top, left, bottom, right] = at;
+  const y = (v: number) => Math.round(top + (v * (bottom - top)) / 1000);
+  const x = (v: number) => Math.round(left + (v * (right - left)) / 1000);
+  return [y(box[0]), x(box[1]), y(box[2]), x(box[3])];
+}
+// @ts-expect-error The place of the crop of the strokes is four numbers, as a box.
+export const strokesAt: canvas.ExportedPaper["strokesBox"] = [0, 0];
 // @ts-expect-error A box on the crop is four numbers, [ymin, xmin, ymax, xmax].
 export const corner: canvas.Anchor = { box: [0, 0] };
 document.addEventListener("historychange", (change) => {

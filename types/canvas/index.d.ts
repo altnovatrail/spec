@@ -184,10 +184,10 @@ export interface MarkPress {
 
 /**
  * The event the element sends from its host, bubbling and composed, when the learner presses a
- * line marker — a tap that stays within 10 CSS px, or Enter or Space on it. The element opens
- * nothing and writes no stroke: app opens the pop-over at `rect`, or closes it when open, and keeps
- * it by the marker as the sheet scrolls on its own, by the sheet's scroll; the element sends the
- * event only for a press. Its detail is frozen.
+ * line marker — a tap of the pen that stays within 10 CSS px, or Enter or Space on it under any
+ * tool. The element opens nothing and writes no stroke: app opens the pop-over at `rect`, or closes
+ * it when open, and keeps it by the marker as the sheet scrolls on its own, by the sheet's scroll;
+ * the element sends the event only for a press. Its detail is frozen.
  */
 export type MarkPressEvent = CustomEvent<MarkPress>;
 
@@ -791,6 +791,13 @@ export interface ExportedPaper {
    * `SheetWork.crop`. Absent on a task from a photo.
    */
   readonly strokes?: Blob;
+  /**
+   * Beside `strokes`, where its crop lies on the crop of the work, `submission.crop`: [ymin, xmin,
+   * ymax, xmax] in whole thousandths of the crop of the work's height and width, within 0 to 1000;
+   * min < max. A box the model gives on the crop of the strokes, as the first mistake's with the
+   * words of a rung, app lays on the crop of the work by it, for a mark of that submission.
+   */
+  readonly strokesBox?: readonly [number, number, number, number];
   /** The free sheet beyond the crop: given by `exportForDrawing()` alone. */
   readonly free?: DrawingRoom;
 }
@@ -814,10 +821,9 @@ export type Anchor =
   | { readonly box: readonly [number, number, number, number] };
 
 /**
- * A mark of the tutor's layer: a frame, a wavy line, a line marker or a verdict, with where it is
- * and its name.
+ * A mark of the tutor's layer: a frame, a line marker or a verdict, with where it is and its name.
  */
-export type Mark = FrameMark | WavyLineMark | LineMarkerMark | VerdictMark;
+export type Mark = FrameMark | LineMarkerMark | VerdictMark;
 
 /** A frame round the place: on a sheet, on a workbook and on a task from paper. */
 export interface FrameMark {
@@ -831,24 +837,6 @@ export interface FrameMark {
 }
 
 /**
- * A wavy line under the place of the first mistake, on a task from paper alone, at a box on the
- * crop of its work. api sends it no longer: the place of the first mistake is a line marker's.
- * The element draws it under the strokes the box takes, on the sheet or on the
- * tracing paper, over a light halo, so that it holds the contrast of 3:1 over the sheet and over the
- * photo of any page, and puts it in the accessibility tree as it puts a frame, by its name.
- */
-export interface WavyLineMark {
-  readonly kind: "wavy_line";
-  /** [ymin, xmin, ymax, xmax] in whole thousandths of the crop's height and width; min < max. */
-  readonly at: { readonly box: readonly [number, number, number, number] };
-  /**
-   * What a screen reader names it, in app's words, in the language of its screen: "Tutor's mark:
-   * where the mistake is". A name empty or of white space alone is a TypeError.
-   */
-  readonly name: string;
-}
-
-/**
  * A marker under the whole line of the first mistake, at a box on the crop of the work, on a sheet
  * and on a task from paper, which the profile's hint mode "Show where" brings with the words of a
  * rung. The element widens the box to the line: the strokes the box takes by the rule of snapping
@@ -857,8 +845,9 @@ export interface WavyLineMark {
  * the line, from its leftmost stroke to its rightmost, in the yellow of its marker with an edge that
  * holds the contrast of 3:1 over the sheet and over the photo of any page, under the strokes, and
  * the marker does not narrow. It is a button in the accessibility tree, by its name, which Enter
- * and Space press; a press on it that stays within the tap's 10 CSS px writes no stroke and sends
- * `markpress`, and one that moves farther writes as the tool does, over the marker.
+ * and Space press under any tool; a press of the pen on it that stays within the tap's 10 CSS px
+ * writes no stroke and sends `markpress`, and one that moves farther writes over the marker, as
+ * the pen does. Under another tool a press on it does what that tool does.
  */
 export interface LineMarkerMark {
   readonly kind: "line_marker";
@@ -1239,7 +1228,7 @@ export interface CanvasElement extends HTMLElement {
    * TypeError, and so are marks given before the task and the history, a mark of another kind, a
    * name empty or of white space alone, a group's label the submission has not, a box that is not
    * whole thousandths with min < max, on a workbook any place but a cell, a line marker at a cell
-   * or on a workbook, and a wavy line anywhere but on a task from paper. A new history puts the
+   * or on a workbook. A new history puts the
    * marks back on their strokes, or takes them off. `undefined` takes the marks off. A worked
    * example's sheet has nothing to mark: marks are a TypeError there.
    */

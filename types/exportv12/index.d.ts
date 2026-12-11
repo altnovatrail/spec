@@ -591,8 +591,8 @@ export interface Profile {
    */
   readonly default_mode: ProfileDefaultMode;
   /**
-   * The hint mode: whether a task from paper gets the wavy line with the words of a rung,
-   * "show_where", or the words alone, "questions_only".
+   * The hint mode: whether a task gets the line marker under the line of the first mistake with the
+   * words of a rung, "show_where", or the words alone, "questions_only".
    */
   readonly hint_mode: ProfileHintMode;
   /**
@@ -738,8 +738,8 @@ export type ProfileDefaultMode = "by_steps" | "self";
 /**
  * ProfileHintMode is the type of profile.schema.json#/properties/hint_mode.
  *
- * The hint mode: whether a task from paper gets the wavy line with the words of a rung,
- * "show_where", or the words alone, "questions_only".
+ * The hint mode: whether a task gets the line marker under the line of the first mistake with the
+ * words of a rung, "show_where", or the words alone, "questions_only".
  */
 export type ProfileHintMode = "questions_only" | "show_where";
 
