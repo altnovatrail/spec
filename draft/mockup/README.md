@@ -242,8 +242,8 @@ Each state is reached the way a person reaches it in Play, from the state before
 | `signs-key-4-not-yet` | Key, step 4, Record: the table of signs under the cards, filled in by taps — a tap puts ✓, `#1D8F4E`, a second turns it to ✗, `#C2402A`, a third empties the cell, each 0.6 of the cell's height, 700; the cards as steps 2 and 3 left them, taking no tap — a cell wrong: its row's question and its ring | Epic E46 |
 | `signs-key-4-empty` | Key, step 4: a cell left untapped — Not yet, "Some cells are still empty.", and no ring, as a ring would show the answer | Epic E46 |
 | `signs-key-4-right` | Key, step 4: every cell tapped to ✓ or ✗, Correct | Epic E46 |
-| `signs-fork-trap` | Fork: the spotted card with one eye circled too — the trap, shown on the learner's own strokes | Epic E40, for the author's approval |
-| `signs-fork-right` | Fork: both cards with spots and two eyes circled, Correct | Epic E40, for the author's approval |
+| `signs-fork-trap` | Fork, the cards taking a tap: a tap puts the program's ring, `#1D8F4E`, 3.5 px, round a card, a second takes it off, and any number of cards may hold one; the pen draws too, as scratch. A, B and the spotted card with one eye, C, tapped — Not yet, the trap on the step's chip, "C has spots — but does it have two eyes?", and a ring round C | Epic E46 |
+| `signs-fork-right` | Fork: A and B, both with spots and two eyes, in the program's rings — C tapped and tapped off on the way —, Correct | Epic E46 |
 | `signs-solo` | On your own, task 3 of 4: the task's cards on the sheet, the pen for the work, the round blue button for the answer | Epic E40, for the author's approval |
 | `signs-solo-options` | On your own: the pairs crossed out, the options A–E opened from the blue button | Epic E40, for the author's approval |
 | `signs-solo-wrong` | On your own, a wrong option tapped, the first: Not yet by the key and the trap's words, and the next answer the last. The option leaves the row, which stays open: the four left in a new order, the second half first, each white in a ring of `#0071E3`, inset 1.5 px, its letter `#0058B8`, on a band `#EEF4FF` ringed by `#CFE0FA`, under two pips of 9 px — `#FF9500` used, a ring of `#0071E3` left — and "One more try — the last one", 14 px, 600, `#0058B8`; in the panel, under the trap's words, "Answer removed" and the option as a chip struck out, its text `#A04100` in a ring of the orange; Hint and the rung as before. The strokes sent, the marker under the row of cards, its pop-over with the first rung, More hint in it still | Epic E46, for the author's approval |
@@ -258,8 +258,9 @@ Each state is reached the way a person reaches it in Play, from the state before
 | `signs-solo-4-check` | Task 4, the way of writing: Check reads the answer the work ends with — Not yet, and the marker under the same line | Epic E46, for the author's approval |
 | `signs-recognize-wrong` | Recognize: three cards of tasks, the wrong one tapped — Not yet, what class it is | Epic E40, for the author's approval |
 | `signs-recognize-right` | Recognize: the task of today's class tapped — Correct, and the signals of the class under the cards | Epic E40, for the author's approval |
-| `signs-box` | Box: the Bips again, the card tapped in Riddle tagged at the start | Epic E40, for the author's approval |
-| `signs-box-right` | Box: the not-Bips crossed out, the Bip circled, Correct; why it is a Bip chosen, or the grown-up told | Epic E40, for the author's approval |
+| `signs-box` | Box: the Bips again, the card tapped in Riddle tagged at the start; the five cards take a tap, as in Key, steps 2 and 3 | Epic E46 |
+| `signs-box-not-yet` | Box: A, B and the Bip, C, tapped, each faded under an even red cross — Not yet, "C has stripes and two eyes — like every Bip. Is it out?", and a ring round C; D and E, which only lack their crosses, get none | Epic E46 |
+| `signs-box-right` | Box: A, B, D and E tapped out, Correct, and the program's green ring round C, the one left; why it is a Bip chosen, or the grown-up told | Epic E46 |
 | `signs-box-card` | Box: the technique's card — its title, what it does, a drawing of it, when it helps and an example | Epic E40, for the author's approval |
 | `signs-end` | The lesson complete: the six stages ticked, the new technique in the box, Techniques and For the grown-up | Epic E40, for the author's approval |
 | `signs-end-techniques` | The lesson complete, Techniques: the box of the lessons passed, the new one marked | Epic E40, for the author's approval |

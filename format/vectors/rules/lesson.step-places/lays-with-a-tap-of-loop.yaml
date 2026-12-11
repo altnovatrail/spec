@@ -1,0 +1,25 @@
+# A step of tap loop has the program lay a ring, which would be one mark with a ring the learner taps
+# on the same card.
+id: signs
+title: Signs
+skills: [attributes]
+segments:
+  - interactive:
+      kind: cards
+      scene_schema: 1
+      scenes:
+        spots:
+          scene:
+            groups:
+              - id: cards
+                cards: [{id: A}, {id: B}, {id: C}]
+      walkthrough:
+        steps:
+          - stage: fork
+            lines: [Tap every creature with spots.]
+            view: {scene: spots, moves: []}
+            marks:
+              tap: loop
+              places: [{place: A, mark: loop}, {place: B, mark: loop}]
+              lays: [{place: C, mark: loop}]
+              otherwise: Tap every creature with spots.

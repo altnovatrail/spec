@@ -637,13 +637,13 @@ const STEPS = {
     marks: { tap: 'tick', others: 'ignored', places: cells().map(({ place, mark }) => ({ place, mark })),
       wrong: cells().map((c) => ({ place: c.place, mark: c.mark === 'tick' ? 'cross' : 'tick', text: c.sign === 'horns' ? 'Row ' + c.row + ': does ' + c.row + ' have horns?' : 'Row ' + c.row + ': is ' + c.row + ' without a hat?' })),
       otherwise: 'Some cells are still empty. A tick or a cross in every cell.' } },
-  fork: { stage: 'fork', statement: [{ text: 'How many creatures have spots and two eyes?' }], instruction: 'Circle every creature with spots and two eyes.', scene: 'fork',
-    lines: ['How many creatures have spots and two eyes? Choose your own way — and circle each of them.'], leading_question: 'Which two signs does the question name? Check both on every card.', hint: { handle: 'highlight', arguments: { parts: ['A'] } },
+  fork: { stage: 'fork', statement: [{ text: 'How many creatures have spots and two eyes?' }], instruction: 'Tap every creature with spots and two eyes.', scene: 'fork',
+    lines: ['How many creatures have spots and two eyes? Work it out your own way — the pen is yours — then tap each of them, and it gets a ring. Tap it again to take the ring off.'], leading_question: 'Which two signs does the question name? Check both on every card.', hint: { handle: 'highlight', arguments: { parts: ['A'] } },
     praise: 'Yes — two of them: A and B. Each has both signs.',
-    marks: { places: [{ place: 'A', mark: 'loop' }, { place: 'B', mark: 'loop' }], otherwise: 'Circle every creature with spots and two eyes.',
+    marks: { tap: 'loop', places: [{ place: 'A', mark: 'loop' }, { place: 'B', mark: 'loop' }], otherwise: 'Tap every creature with spots and two eyes.',
       wrong: [{ place: 'C', mark: 'loop', trap: true, text: 'C has spots — but does it have two eyes? One sign is not enough.' }]
         .concat(['D', 'E', 'F'].map((id) => ({ place: id, mark: 'loop', text: id + ' has stripes, not spots.' })))
-        .concat(['A', 'B'].map((id) => ({ place: id, mark: 'none', text: 'A creature with spots and two eyes is not circled yet. Check every card.' }))) } },
+        .concat(['A', 'B'].map((id) => ({ place: id, mark: 'none', text: 'A creature with spots and two eyes has no ring yet. Check every card.' }))) } },
   // On your own is the lesson's tasks, not a step of its walkthrough: the format holds them as task segments, and this
   // entry stands in for one, so that the sheet, the options and the hint ladder are drawn by the same code.
   solo: { stage: 'practice', statement: [{ text: 'Which creature is the odd one out?' }], instruction: 'Mark the cards in pairs that are alike. Then choose the answer.', scene: 'solo',
@@ -663,14 +663,13 @@ const STEPS = {
     lines: ['Which task is like today’s? No need to solve it — just tap it.'], leading_question: 'Look for a task that names several signs at once.',
     praise: 'Yes! Several signs at once — three apples, and no pears.',
     state: { state: { picked: 'q2' }, wrong: [{ state: { picked: 'q1' }, text: 'That one counts one kind of thing — it is Counting in a picture.' }, { state: { picked: 'q3' }, text: 'That one compares weights — it is Which is heavier.' }], otherwise: 'Look again: which one names several signs?' } },
-  box: { stage: 'box', statement: [{ text: 'These are Bips. These are not Bips. Which one is a Bip?' }], instruction: 'Cross out every one that is not a Bip. Circle the Bip.', scene: 'bips',
-    lines: ['Bips again! Now check every sign: cross out the ones that are not Bips, and circle the Bip.'], leading_question: 'What do all three Bips have? Check those signs on A, then on B…', hint: { handle: 'highlight', arguments: { parts: ['bips'] } },
+  box: { stage: 'box', statement: [{ text: 'These are Bips. These are not Bips. Which one is a Bip?' }], instruction: 'Tap every one that is not a Bip. The one that is left is the Bip.', scene: 'bips',
+    lines: ['Bips again! Now check every sign: tap the ones that are not Bips, and they go. Who is left?'], leading_question: 'What do all three Bips have? Check those signs on A, then on B…', hint: { handle: 'highlight', arguments: { parts: ['bips'] } },
     praise: 'Yes! C has stripes and two eyes — like every Bip.',
-    marks: { places: out('A', 'B', 'D', 'E').concat([{ place: 'C', mark: 'loop' }]), otherwise: 'Cross out every one that is not a Bip. Check each sign on each card.',
-      wrong: [{ place: 'A', mark: 'loop', text: 'A has stripes — but three eyes. What do all three Bips have?' }, { place: 'B', mark: 'loop', text: 'B has spots, not stripes. What do all three Bips have?' },
-        { place: 'D', mark: 'loop', text: 'D has no stripes. What do all three Bips have?' }, { place: 'E', mark: 'loop', text: 'E has three eyes — and a hat. What do all three Bips have?' },
-        { place: 'C', mark: 'cross_out', text: 'C has stripes and two eyes — like every Bip. Is it out?' }]
-        .concat(['A', 'B', 'D', 'E'].map((id) => ({ place: id, mark: 'none', text: 'Cross out every one that is not a Bip. Check each sign on each card.' })), [{ place: 'C', mark: 'none', text: 'Now circle the Bip.' }]) } },
+    marks: { tap: 'cross_out', places: out('A', 'B', 'D', 'E'), lays: [{ place: 'C', mark: 'loop' }], otherwise: 'Tap every one that is not a Bip. Check each sign on each card.',
+      wrong: [{ place: 'C', mark: 'cross_out', text: 'C has stripes and two eyes — like every Bip. Is it out?' },
+        ...['bip-1', 'bip-2', 'bip-3', 'not-bip-1', 'not-bip-2'].map((id) => ({ place: id, mark: 'cross_out', text: 'The Bips and the not-Bips up top are the clue. Tap only the cards below.' })),
+        ...['A', 'B', 'D', 'E'].map((id) => ({ place: id, mark: 'none', text: 'One that is not a Bip is still there. What do all three Bips have? Check each sign on each card.' }))] } },
   // The second step of Box, a fork: why C is a Bip, or the grown-up told.
   why: { stage: 'box', lines: ['Why is C a Bip? Tell your grown-up — or choose the reason.'],
     fork: { pick: 'one', options: [{ text: 'It’s green, like a Bip', feedback: 'Bips come in every colour. What do all three have?' },
@@ -994,7 +993,7 @@ class Component extends DCLogic {
   // being scratch; the words kept read marked, and the program's marks count as they are.
   check() {
     const s = this.state, step = this.step(), key = inkOf(s.at), strokes = (s.ink[key] || []).map((st) => st.pts), prog = s.prog[key] || [];
-    if (!strokes.length && !(s.kept[key] || []).length && !prog.length) return this.setState({ verdict: { kind: 'info', title: 'The sheet is empty', text: 'First mark the sheet: circle, cross out or underline.' }, rings: [] });
+    if (!strokes.length && !(s.kept[key] || []).length && !prog.length) return this.setState({ verdict: { kind: 'info', title: 'The sheet is empty', text: step.marks.tap ? 'First tap the picture: a tap puts a mark on a part, and a second takes it off.' : 'First mark the sheet: circle, cross out or underline.' }, rings: [] });
     const read = readMarks(this.places().filter((p) => !step.marks.tap || p.as === 'word'), strokes), kept = (s.kept[key] || []).filter((w) => !read.marks.some((m) => m.place === w && m.mark === 'mark'));
     const res = judgeMarks(step.marks, { ...read, marks: read.marks.concat(kept.map((w) => ({ place: w, mark: 'mark' }))), program: prog.map(({ place, mark }) => ({ place, mark })) });
     if (res.right) {
@@ -1064,10 +1063,11 @@ class Component extends DCLogic {
         bg: group === 'bips' ? '#E8F1FD' : solo ? 'rgba(245,245,247,0.92)' : '#F5F5F7', ring: 'none', hasTag: false, tag: '', tagBg: '#636366',
         aria: describe(c, label), pick: null, tab: '-1', pressed: 'false', cursor: 'default', fade: 1, hasCross: false, crossOp: 1, hasRing: false };
       // The program's marks on the card: crossed out, faded under a red cross, fainter once an earlier step fixed it; the one left ringed green.
-      const held = group ? [] : (s.prog[inkOf(at)] || []).filter((m) => m.place === c.id), cross = held.find((m) => m.mark === 'cross_out');
+      // On a step of tap every card takes a tap, a card of a group of clues too, as canvas has it: a part that holds no other.
+      const held = (s.prog[inkOf(at)] || []).filter((m) => m.place === c.id), cross = held.find((m) => m.mark === 'cross_out');
       if (cross) Object.assign(o, { fade: 0.32, hasCross: true, crossOp: cross.fixed ? 0.45 : 1, aria: o.aria + ' — crossed out' });
       if (held.some((m) => m.mark === 'loop')) Object.assign(o, { hasRing: true, aria: o.aria + ' — ringed' });
-      if (tapStep && !s.ok && !group && !held.some((m) => m.fixed)) Object.assign(o, { pick: () => this.tapPart(c.id), tab: '0', pressed: String(!!cross), cursor: 'pointer' });
+      if (tapStep && !s.ok && !held.some((m) => m.fixed)) Object.assign(o, { pick: () => this.tapPart(c.id), tab: '0', pressed: String(held.length > 0), cursor: 'pointer' });
       if (at === 'riddle' && !group) {
         const on = s.pick1 === c.id;
         Object.assign(o, { pick: () => set({ pick1: c.id }), tab: '0', cursor: 'pointer', pressed: String(on), ring: on ? '0 0 0 3px #0071E3' : 'none', hasTag: on, tag: 'my pick', tagBg: '#0071E3' });

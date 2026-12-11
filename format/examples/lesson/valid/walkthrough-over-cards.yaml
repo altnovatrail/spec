@@ -1,7 +1,7 @@
 # An interactive segment over the widget kind cards: the stage key of a lesson on signs, four steps
 # on one scene, the first three hiding the table of signs — its two columns — and the fourth showing
-# it, the marks staying from step to step and the table filled in by taps, then a fork of ways and a tap that the widget's
-# state shows. The scenes are written by the kind's scene schema in widgets, which the format does
+# it, the marks staying from step to step and the table filled in by taps, then a fork of ways, rings put on
+# cards by taps, and a tap that the widget's state shows. The scenes are written by the kind's scene schema in widgets, which the format does
 # not hold: modules' gate checks them and proves the key ["B"] by the kind solver. The lesson names the class
 # it teaches to recognize and the technique it gives, and its adult's card.
 id: signs-and-creatures
@@ -174,6 +174,22 @@ segments:
                   feedback: One sign at a time — nothing slips past.
                 - text: Both signs at a glance
                   feedback: At a glance, a hat is easy to miss.
+          - stage: fork
+            statement:
+              - text: Which creatures have horns?
+            instruction: Tap every creature with horns.
+            lines: [Tap each creature with horns, and it gets a ring. Tap it again to take the ring off.]
+            view: {scene: horns_no_hat, moves: []}
+            marks:
+              tap: loop
+              places:
+                - {place: A, mark: loop}
+                - {place: B, mark: loop}
+                - {place: E, mark: loop}
+              wrong:
+                - {place: C, mark: loop, text: C has a hat — but horns?}
+                - {place: D, mark: loop, text: D has no horns.}
+              otherwise: Tap every creature with horns.
           - stage: recognize
             instruction: Tap the creature that has horns but no hat.
             lines: [Which one is it? Tap it.]

@@ -595,7 +595,7 @@ export function lessonRuleBreaches(lesson) {
 // each have their own ID, its expected marks name each place once, a word takes mark and no other
 // mark and mark stands only on a word, and with others ignored the words for a wrong mark name only
 // a place it expects; on a step of tap a part takes the tap's marks alone — a cross, or ✓ and ✗ for tick —, in places and
-// in wrong, and the marks the program lays stand only there, each on a part no entry of places names, once;
+// in wrong, and the marks the program lays stand only there, but for a tap of loop, each on a part no entry of places names, once;
 // and a step that does not ignore others expects every mark an earlier step of its stage expects or
 // lays, as those marks stay for the stage (lesson.step-places); and a fork has a right option
 // (lesson.fork-right). What only the kind knows — its parts, moves and states — is the gate's.
@@ -632,7 +632,7 @@ function interactiveBreaches(segment, where, breaches) {
       const untapped = tap === undefined ? undefined : (step.marks.wrong ?? []).find((entry) => !isWord(entry.place) && entry.mark !== undefined && entry.mark !== "none" && !tapped.includes(entry.mark));
       if (untapped) set("lesson.step-places", `${at}/marks/wrong: ${JSON.stringify(untapped.place)} with ${untapped.mark}, but on a step of tap ${tap} a part takes that mark alone`);
       const laid = step.marks.lays ?? [];
-      if (laid.length > 0 && tap === undefined) set("lesson.step-places", `${at}/marks/lays: the program lays marks only on a step of tap`);
+      if (laid.length > 0 && (tap === undefined || tap === "loop")) set("lesson.step-places", `${at}/marks/lays: the program lays marks only on a step of tap of cross_out or tick, as a ring it laid and a ring tapped would be one mark`);
       const misplaced = laid.map((entry) => entry.place).find((place, i, all) => isWord(place) || expected.includes(place) || all.indexOf(place) !== i);
       if (misplaced !== undefined) set("lesson.step-places", `${at}/marks/lays: ${JSON.stringify(misplaced)} is a word, a place the step expects a mark on, or laid twice`);
       if (step.marks.others === "ignored") {
