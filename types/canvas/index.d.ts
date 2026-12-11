@@ -117,10 +117,13 @@ export interface PaperTask {
    * chips on a band across the paper's bottom, each no smaller than 44 × 44 CSS px on the screen as
    * they open, at the sheet's own zoom, within the band's width, a part of it that moves, scales and
    * hides with it, and the learner still writes on the
-   * tracing paper and the sheet beside them. Each new `paper` shuts them behind the button again. A
-   * tap tells an `optiontap`; which option is chosen is the consumer's, `chosen`, and what each
-   * came to, `optionVerdicts`. Options on a task whose `source` is not "module", or a list of
-   * fewer than two, or a text empty or of white space alone, are a TypeError.
+   * tracing paper and the sheet beside them. Each new `paper` of another `statement` shuts them
+   * behind the button again; one of the same `statement` with other options — the options left of
+   * the last answer, in the order the consumer gives — keeps them open, with no option chosen and
+   * none judged. A tap tells an `optiontap`; which option is chosen is the consumer's, `chosen`,
+   * what each came to, `optionVerdicts`, and how the band stands on the last answer,
+   * `optionTries`. Options on a task whose `source` is not "module", or a list of fewer than two,
+   * or a text empty or of white space alone, are a TypeError.
    */
   readonly options?: readonly string[];
   /**
@@ -165,6 +168,33 @@ export type MarksVerdict =
 
 /** What an option of `PaperTask.options` came to: the program's verdict on it as the answer. */
 export type OptionVerdict = "correct" | "not_yet";
+
+/**
+ * How the band of a task's options stands on its last answer, as the consumer gives it from the
+ * answer of its check. Frozen.
+ */
+export interface OptionTries {
+  /**
+   * "last": one answer is left — the band `#EEF4FF` under its top edge `#CFE0FA`, each option not
+   * judged white in a ring of the accent, inset 1.5 px, its text `#0058B8`, every one taking a tap;
+   * "spent": none is left — the band grey `#F5F5F7`, every option faded to 0.4, the one judged
+   * "not_yet" orange and struck out, and none takes a tap.
+   */
+  readonly state: "last" | "spent";
+  /**
+   * How many answers the task had, a pip for each above the chips: 2, or 1 where the first wrong
+   * option ended a choice of two. On "last" the pip used is orange `#FF9500` and the one left a
+   * ring of the accent; on "spent" every pip is `#C7C7CC`.
+   */
+  readonly tries: 1 | 2;
+  /**
+   * The words beside the pips, as the consumer words them in its language: "One more try — the
+   * last one" on "last", "No tries left" on "spent". `#0058B8` on "last" and `#636366` on
+   * "spent", 600, at 14/17 of the chips' letters; the paper grows by their line, and a screen
+   * reader reads them, not the pips.
+   */
+  readonly line: string;
+}
 
 /** What an `optiontap` tells: the option the learner tapped, by its index in `PaperTask.options`. */
 export interface OptionTap {
@@ -1146,10 +1176,11 @@ export interface CanvasElement extends HTMLElement {
   /**
    * What each option of the task from paper's `options` came to, by its index: "correct" draws it
    * green with a tick, "not_yet" orange and struck out, and `null` as it is. Once one is "correct",
-   * the others are drawn faded. An option judged tells no `optiontap` any more, nor does any once
-   * one is "correct". Empty as a task from paper comes; the consumer sets it as each verdict comes
-   * and gives it back to open the task as it was. A list not of the options' length, or with
-   * another value, is a TypeError.
+   * or once `optionTries` is "spent", the others are drawn faded. An option judged tells no
+   * `optiontap` any more, nor does any once one is "correct" or the tries are spent. Empty as a task
+   * from paper comes, and as other options come; the consumer sets it as each verdict comes and
+   * gives it back to open the task as it was. A list not of the options' length, or with another
+   * value, is a TypeError.
    */
   get optionVerdicts(): readonly (OptionVerdict | null)[];
   set optionVerdicts(verdicts: readonly (OptionVerdict | null)[]);
@@ -1164,6 +1195,18 @@ export interface CanvasElement extends HTMLElement {
    */
   get optionChecking(): boolean;
   set optionChecking(checking: boolean);
+  /**
+   * How the band of the task from paper's `options` stands on the last answer: `undefined` before
+   * it — the band as it always is —, as a task from paper comes and as options of another
+   * `statement` come. The consumer sets it from the answer of its check — "last" once the first
+   * wrong option gave the last answer, with the options left as the paper's `options`; "spent"
+   * once the answers are used up — and gives it back to open the task as it was; the element keeps
+   * none of its own and sends no event. A value given without options, or not an `OptionTries` — a
+   * state or a number of tries of another value, or words empty or of white space alone —, is a
+   * TypeError.
+   */
+  get optionTries(): OptionTries | undefined;
+  set optionTries(tries: OptionTries | undefined);
   /**
    * The settings of the pen and the eraser, frozen: canvas's as an element comes. The learner
    * changes them in the popovers of the pen and the eraser, which a `penchange` tells; the consumer
