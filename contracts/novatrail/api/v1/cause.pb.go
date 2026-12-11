@@ -100,15 +100,16 @@ const (
 	Cause_CAUSE_NO_OTHER_WORDS Cause = 18
 	// The words asked for are not given: the words after a correct answer on an attempt that no
 	// correct answer closed, once `api` gave the words, or once the profile began another
-	// attempt; the words of a rung from the fourth wrong answer on, where no rung is new. Code
-	// `failed_precondition`.
+	// attempt; the words of a rung for a wrong answer that raises no rung, the last one given
+	// already, and "More hint" on the last rung. Code `failed_precondition`.
 	Cause_CAUSE_NO_MORE_WORDS Cause = 19
 	// Not given: no task ends by "Done", and `Done` answers `unimplemented`. Code
 	// `failed_precondition`.
 	Cause_CAUSE_NO_SUBMISSION Cause = 20
 	// The words of a rung, or "explain differently", asked for a wrong answer that is not the
-	// attempt's last: another submission came meanwhile. The refusal holds how many wrong answers the attempt has. Code
-	// `failed_precondition`.
+	// attempt's last, or "More hint" for a rung that is not the attempt's: another submission or
+	// another "More hint" came meanwhile. The refusal holds how many wrong answers the attempt has,
+	// or, when the request named a rung, the attempt's rung. Code `failed_precondition`.
 	Cause_CAUSE_NOT_CURRENT Cause = 21
 	// The user of the sign-in service has no account: no invite code was redeemed, and the account
 	// was not created. Such a user may only create the account. Code `permission_denied`.
@@ -810,6 +811,7 @@ type Refusal struct {
 	//	*Refusal_RunEnd
 	//	*Refusal_EndedSegments
 	//	*Refusal_NextKeyCheck
+	//	*Refusal_CurrentRung
 	Data          isRefusal_Data `protobuf_oneof:"data"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -931,6 +933,15 @@ func (x *Refusal) GetNextKeyCheck() *timestamppb.Timestamp {
 	return nil
 }
 
+func (x *Refusal) GetCurrentRung() int32 {
+	if x != nil {
+		if x, ok := x.Data.(*Refusal_CurrentRung); ok {
+			return x.CurrentRung
+		}
+	}
+	return 0
+}
+
 type isRefusal_Data interface {
 	isRefusal_Data()
 }
@@ -977,6 +988,12 @@ type Refusal_NextKeyCheck struct {
 	NextKeyCheck *timestamppb.Timestamp `protobuf:"bytes,9,opt,name=next_key_check,json=nextKeyCheck,proto3,oneof"`
 }
 
+type Refusal_CurrentRung struct {
+	// Beside `CAUSE_NOT_CURRENT` of a request that named a rung, "More hint" or "explain
+	// differently" of a raised rung: the rung the attempt has.
+	CurrentRung int32 `protobuf:"varint,10,opt,name=current_rung,json=currentRung,proto3,oneof"`
+}
+
 func (*Refusal_CloseReason) isRefusal_Data() {}
 
 func (*Refusal_NextFamilyDay) isRefusal_Data() {}
@@ -993,6 +1010,8 @@ func (*Refusal_EndedSegments) isRefusal_Data() {}
 
 func (*Refusal_NextKeyCheck) isRefusal_Data() {}
 
+func (*Refusal_CurrentRung) isRefusal_Data() {}
+
 // An outcome: what a call of AI came to when the answer holds no reading, or no words, of AI; and
 // why the engine's choice gives nothing, when the AI that checks the tasks is closed to the learner.
 type Outcome struct {
@@ -1000,8 +1019,9 @@ type Outcome struct {
 	// The outcome: `CAUSE_AI_FAILURE`, `CAUSE_QUOTA`, `CAUSE_PLATFORM_LIMIT`,
 	// `CAUSE_NOT_ADMITTED`, `CAUSE_LIMIT_REACHED`, `CAUSE_KEY_REFUSED`, `CAUSE_NO_OTHER_WORDS` or,
 	// on a task from paper, `CAUSE_NO_KEY`.
-	// "Explain differently" makes no call without the reserve of the quota: there the quota, the limit
-	// of platform AI and no admission are refusals, and the right to it on the rung stays. Beside an
+	// "Explain differently", and "More hint" on a task of a module, make no call without the reserve
+	// of the quota: there the quota, the limit of platform AI and no admission are refusals, and the
+	// right to it on the rung, or the rung, stays. Beside an
 	// engine's choice that gives nothing: `CAUSE_QUOTA`, `CAUSE_PLATFORM_LIMIT` or
 	// `CAUSE_NOT_ADMITTED`.
 	Cause Cause `protobuf:"varint,1,opt,name=cause,proto3,enum=novatrail.api.v1.Cause" json:"cause,omitempty"`
@@ -1556,7 +1576,7 @@ var File_novatrail_api_v1_cause_proto protoreflect.FileDescriptor
 
 const file_novatrail_api_v1_cause_proto_rawDesc = "" +
 	"\n" +
-	"\x1cnovatrail/api/v1/cause.proto\x12\x10novatrail.api.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\xa8\x04\n" +
+	"\x1cnovatrail/api/v1/cause.proto\x12\x10novatrail.api.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\xcd\x04\n" +
 	"\aRefusal\x12-\n" +
 	"\x05cause\x18\x01 \x01(\x0e2\x17.novatrail.api.v1.CauseR\x05cause\x12B\n" +
 	"\fclose_reason\x18\x02 \x01(\x0e2\x1d.novatrail.api.v1.CloseReasonH\x00R\vcloseReason\x12D\n" +
@@ -1566,7 +1586,9 @@ const file_novatrail_api_v1_cause_proto_rawDesc = "" +
 	"\x14max_auth_age_seconds\x18\x06 \x01(\x05H\x00R\x11maxAuthAgeSeconds\x123\n" +
 	"\arun_end\x18\a \x01(\v2\x18.novatrail.api.v1.RunEndH\x00R\x06runEnd\x12H\n" +
 	"\x0eended_segments\x18\b \x01(\v2\x1f.novatrail.api.v1.EndedSegmentsH\x00R\rendedSegments\x12B\n" +
-	"\x0enext_key_check\x18\t \x01(\v2\x1a.google.protobuf.TimestampH\x00R\fnextKeyCheckB\x06\n" +
+	"\x0enext_key_check\x18\t \x01(\v2\x1a.google.protobuf.TimestampH\x00R\fnextKeyCheck\x12#\n" +
+	"\fcurrent_rung\x18\n" +
+	" \x01(\x05H\x00R\vcurrentRungB\x06\n" +
 	"\x04data\"\xbf\x01\n" +
 	"\aOutcome\x12-\n" +
 	"\x05cause\x18\x01 \x01(\x0e2\x17.novatrail.api.v1.CauseR\x05cause\x12B\n" +
@@ -1780,6 +1802,7 @@ func file_novatrail_api_v1_cause_proto_init() {
 		(*Refusal_RunEnd)(nil),
 		(*Refusal_EndedSegments)(nil),
 		(*Refusal_NextKeyCheck)(nil),
+		(*Refusal_CurrentRung)(nil),
 	}
 	file_novatrail_api_v1_cause_proto_msgTypes[5].OneofWrappers = []any{
 		(*GoalItem_Area)(nil),

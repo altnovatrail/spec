@@ -73,6 +73,7 @@ body{margin:0}
 <rect x="{{c.k.l0x}}" y="78" width="9" height="15" rx="4" fill="{{c.k.shade}}"></rect>
 <rect x="{{c.k.l1x}}" y="78" width="9" height="15" rx="4" fill="{{c.k.shade}}"></rect>
 <rect x="{{c.k.l2x}}" y="78" width="9" height="15" rx="4" fill="{{c.k.shade}}" opacity="{{c.k.l2o}}"></rect>
+<rect x="{{c.k.l3x}}" y="78" width="9" height="15" rx="4" fill="{{c.k.shade}}" opacity="{{c.k.l3o}}"></rect>
 <g opacity="{{c.k.hornsOp}}"><path d="M34 39 L24 15 L44 33 Z" fill="#8B6B4A"></path><path d="M66 39 L76 15 L56 33 Z" fill="#8B6B4A"></path></g>
 <ellipse cx="50" cy="58" rx="30" ry="26" fill="{{c.k.fill}}"></ellipse>
 <g opacity="{{c.k.stripesOp}}" fill="rgba(0,0,0,0.2)"><rect x="24" y="60" width="52" height="5" rx="2.5"></rect><rect x="28" y="69" width="44" height="5" rx="2.5"></rect><rect x="38" y="77" width="24" height="4.5" rx="2.25"></rect></g>
@@ -188,6 +189,35 @@ body{margin:0}
 <sc-if value="{{v.canDraw}}" hint-placeholder-val="{{ true }}">
 <div data-ink="1" data-w="{{L.sheetW}}" onPointerDown="{{inkDown}}" onPointerMove="{{inkMove}}" onPointerUp="{{inkUp}}" onPointerCancel="{{inkUp}}" aria-label="The sheet: draw here" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; touch-action: none; cursor: {{v.cursor}}"></div>
 </sc-if>
+<!-- The line marker of "Show where" under the line of the first mistake, or under the row of cards, and its pop-over: the rung's words,
+     the ladder's dots, Explain differently and More hint; while words come, the tutor's own sign of writing, no skeleton. -->
+<sc-for list="{{v.marks}}" as="k" hint-placeholder-count="0">
+<button type="button" aria-label="{{k.label}}" aria-expanded="{{k.open}}" onClick="{{k.press}}" style="position: absolute; left: {{k.x}}px; top: {{k.y}}px; width: {{k.w}}px; height: {{k.h}}px; padding: 0; border: 0; border-radius: 7px; background: {{k.bg}}; box-shadow: inset 0 -2.5px 0 #A86B00; mix-blend-mode: multiply; cursor: pointer; transition: background 0.15s"></button>
+</sc-for>
+<sc-if value="{{v.pop.on}}" hint-placeholder-val="{{ false }}">
+<div role="dialog" aria-label="{{v.pop.aria}}" style="position: absolute; left: {{v.pop.x}}px; top: {{v.pop.y}}px; width: {{v.pop.w}}px; z-index: 7; box-sizing: border-box; padding: 6px 6px 10px 14px; border-radius: 18px; background: #FFFFFF; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.08), 0 14px 36px rgba(0,0,0,0.16)">
+<span aria-hidden="true" style="position: absolute; left: {{v.pop.ax}}px; {{v.pop.side}}: -6px; width: 12px; height: 12px; background: #FFFFFF; transform: rotate(45deg); box-shadow: {{v.pop.edge}}"></span>
+<div style="display: flex; align-items: center; gap: 8px; height: 44px">
+<span style="font-size: 13px; font-weight: 600; color: #9A5B00">{{v.pop.who}}</span>
+<span role="img" aria-label="{{v.pop.step}}" style="display: flex; gap: 4px"><sc-for list="{{v.pop.dots}}" as="d" hint-placeholder-count="3"><span style="width: 7px; height: 7px; border-radius: 4px; background: {{d.bg}}; box-shadow: {{d.ring}}"></span></sc-for></span>
+<span aria-hidden="true" style="font-size: 12px; color: #6E6E73">{{v.pop.step}}</span>
+<span style="flex: 1"></span>
+<button type="button" aria-label="Close the hint" onClick="{{v.pop.close}}" style="width: 44px; height: 44px; border: 0; background: none; display: flex; align-items: center; justify-content: center; border-radius: 22px; color: #6E6E73; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+</div>
+<sc-if value="{{v.pop.busy}}" hint-placeholder-val="{{ false }}">
+<div aria-live="polite" style="display: flex; align-items: center; gap: 8px; min-height: 44px; padding-right: 8px"><span style="display: flex; gap: 4px"><span class="nt-dot" style="width: 6px; height: 6px; border-radius: 3px; background: #8E8E93"></span><span class="nt-dot" style="width: 6px; height: 6px; border-radius: 3px; background: #8E8E93; animation-delay: 0.15s"></span><span class="nt-dot" style="width: 6px; height: 6px; border-radius: 3px; background: #8E8E93; animation-delay: 0.3s"></span></span><span style="font-size: 13px; color: #6E6E73">{{v.pop.writing}}</span></div>
+</sc-if>
+<sc-if value="{{v.pop.idle}}" hint-placeholder-val="{{ true }}">
+<p aria-live="polite" style="margin: 0; padding-right: 8px; font-size: 15px; line-height: 1.4; color: #1D1D1F"><sc-if value="{{v.pop.altOn}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; font-weight: 600; color: #9A5B00">In other words · </span></sc-if>{{v.pop.words}}</p>
+</sc-if>
+<div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px">
+<button type="button" onClick="{{v.pop.alt}}" aria-disabled="{{v.pop.off}}" style="height: 40px; padding: 0 14px; border: 0; border-radius: 20px; background: #FFFFFF; box-shadow: inset 0 0 0 0.5px rgba(0,0,0,0.16); font-family: inherit; font-size: 14px; font-weight: 600; color: {{v.pop.fg}}; cursor: pointer">Explain differently</button>
+<sc-if value="{{v.pop.moreOn}}" hint-placeholder-val="{{ true }}">
+<button type="button" onClick="{{v.pop.more}}" aria-disabled="{{v.pop.off}}" style="height: 40px; padding: 0 14px 0 12px; border: 0; border-radius: 20px; display: flex; align-items: center; gap: 6px; background: rgba(255,204,0,0.20); font-family: inherit; font-size: 14px; font-weight: 600; color: {{v.pop.moreFg}}; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"></path><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"></path></svg>More hint</button>
+</sc-if>
+</div>
+</div>
+</sc-if>
 
 <!-- ============ The options of a task's answer ============ -->
 <!-- On a task of On your own: the round blue button at the sheet's bottom right, as on a task of a module, opens the options A–E; the key checks the one tapped, and a wrong one stays orange and struck out. -->
@@ -237,6 +267,9 @@ body{margin:0}
 <div role="status" style="display: flex; flex-direction: column; gap: 6px; padding: 11px 14px; border-radius: 14px; background: {{v.verdict.bg}}">
 <span style="display: flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 700; color: {{v.verdict.fg}}"><span style="width: 7px; height: 7px; border-radius: 4px; background: {{v.verdict.fg}}"></span>{{v.verdict.title}}</span>
 <span style="font-size: 15px; line-height: 1.4; color: #1D1D1F">{{v.verdict.text}}</span>
+<sc-if value="{{v.verdict.hasNote}}" hint-placeholder-val="{{ false }}">
+<span style="display: flex; align-items: center; gap: 7px; font-size: 14px; line-height: 1.35; color: #6E6E73"><sc-if value="{{v.verdict.noteBusy}}" hint-placeholder-val="{{ false }}"><span style="display: flex; gap: 4px" aria-hidden="true"><span class="nt-dot" style="width: 6px; height: 6px; border-radius: 3px; background: #8E8E93"></span><span class="nt-dot" style="width: 6px; height: 6px; border-radius: 3px; background: #8E8E93; animation-delay: 0.15s"></span><span class="nt-dot" style="width: 6px; height: 6px; border-radius: 3px; background: #8E8E93; animation-delay: 0.3s"></span></span></sc-if>{{v.verdict.note}}</span>
+</sc-if>
 <sc-if value="{{v.verdict.hasRung}}" hint-placeholder-val="{{ false }}">
 <span style="display: flex; gap: 8px; align-items: flex-start; font-size: 15px; line-height: 1.4; color: #1D1D1F"><span style="flex: none; margin-top: 1px; font-size: 11.5px; font-weight: 700; line-height: 16px; padding: 1px 7px; border-radius: 999px; background: rgba(255,204,0,0.20); color: #9A5B00">{{v.verdict.rungLabel}}</span>{{v.verdict.rung}}</span>
 </sc-if>
@@ -529,9 +562,9 @@ function judgeMarks(check, read) {
 const PAL = { green: ['#6CC47F', '#4E9F61'], blue: ['#69A9F2', '#4A88D1'], pink: ['#F290B5', '#D06E93'], yellow: ['#F4C95D', '#D3A63D'], purple: ['#A98CF2', '#8669D1'], orange: ['#F5A35B', '#D3813D'] };
 const cr = (id, color, o) => ({ id, color, eyes: 2, horns: false, hat: false, pat: 'none', legs: 2, ...(o || {}) });
 const look = (c) => {
-  const ex = c.eyes === 1 ? [50] : c.eyes === 3 ? [35, 50, 65] : [41, 59], lx = c.legs === 3 ? [31, 45.5, 60] : [36, 55];
+  const ex = c.eyes === 1 ? [50] : c.eyes === 3 ? [35, 50, 65] : [41, 59], lx = c.legs === 4 ? [27, 39, 51, 63] : c.legs === 3 ? [31, 45.5, 60] : [36, 55];
   return { fill: PAL[c.color][0], shade: PAL[c.color][1], e0x: ex[0], e1x: ex[1] || 50, e1o: ex.length > 1 ? 1 : 0, e2x: ex[2] || 50, e2o: ex.length > 2 ? 1 : 0,
-    l0x: lx[0], l1x: lx[1], l2x: lx[2] || 45, l2o: lx.length > 2 ? 1 : 0, hornsOp: c.horns ? 1 : 0, hatOp: c.hat ? 1 : 0, spotsOp: c.pat === 'spots' ? 1 : 0, stripesOp: c.pat === 'stripes' ? 1 : 0 };
+    l0x: lx[0], l1x: lx[1], l2x: lx[2] || 45, l2o: lx.length > 2 ? 1 : 0, l3x: lx[3] || 45, l3o: lx.length > 3 ? 1 : 0, hornsOp: c.horns ? 1 : 0, hatOp: c.hat ? 1 : 0, spotsOp: c.pat === 'spots' ? 1 : 0, stripesOp: c.pat === 'stripes' ? 1 : 0 };
 };
 const describe = (c, label) => {
   const p = [c.color, c.eyes === 1 ? 'one eye' : c.eyes === 3 ? 'three eyes' : 'two eyes'];
@@ -539,6 +572,7 @@ const describe = (c, label) => {
   if (c.horns) p.push('horns');
   if (c.hat) p.push('a hat');
   if (c.legs === 3) p.push('three legs');
+  if (c.legs === 4) p.push('four legs');
   return (label ? label + ': ' : '') + p.join(', ');
 };
 const SCENES = {
@@ -549,6 +583,7 @@ const SCENES = {
     signs: [{ id: 'horns', title: 'horns', has: (c) => c.horns }, { id: 'no-hat', title: 'no hat', has: (c) => !c.hat }] },
   fork: { cards: [cr('A', 'orange', { pat: 'spots' }), cr('B', 'blue', { pat: 'spots' }), cr('C', 'pink', { pat: 'spots', eyes: 1 }), cr('D', 'green', { pat: 'stripes' }), cr('E', 'yellow', { pat: 'stripes' }), cr('F', 'purple', { pat: 'stripes', eyes: 3 })] },
   solo: { cards: [cr('A', 'green', { hat: true }), cr('B', 'blue', { pat: 'spots' }), cr('C', 'pink', { pat: 'spots' }), cr('D', 'yellow', { legs: 3 }), cr('E', 'purple', { hat: true })] },
+  solo4: { cards: [cr('A', 'green', { legs: 4 }), cr('B', 'blue', { legs: 4 }), cr('C', 'orange', { legs: 4 }), cr('D', 'pink', { legs: 3 }), cr('E', 'yellow', { legs: 3 })] },
   recognize: { tasks: [{ id: 'q1', pic: 'tree', text: 'How many apples are on the tree?' }, { id: 'q2', pic: 'baskets', text: 'Which basket holds three apples and no pears?' }, { id: 'q3', pic: 'balance', text: 'Which is heavier: the cat or the rabbit?' }] }
 };
 const KEY_Q = [{ text: 'Which creature has ' }, { word: 'horns', text: 'horns' }, { text: ' but ' }, { word: 'no-hat', text: 'no hat' }, { text: '?' }];
@@ -595,7 +630,16 @@ const STEPS = {
   solo: { stage: 'practice', statement: [{ text: 'Which creature is the odd one out?' }], instruction: 'Mark the cards in pairs that are alike. Then choose the answer.', scene: 'solo',
     lines: ['Your turn. Cross out the cards that go in pairs — one sign at a time. The answer goes in the blue button.'], leading_question: 'Cross out two cards that share a sign. Which one is left without a pair?',
     task: { key: 'D', right: 'D has three legs — every other card has two.', traps: { A: 'E wears a hat too.', E: 'A wears a hat too.', B: 'C has spots too.', C: 'B has spots too.' },
-      rungs: ['Is there another card like the one you chose?', 'Look for a sign that every card has but one.', 'Take just two cards. How are they alike?'] } },
+      rungs: ['Is there another card like the one you chose?', 'Look for a sign that every card has but one.', 'Take just two cards. How are they alike?'],
+      alts: ['Find the twin of the card you chose. Is there one?', 'Every card but one shares a sign with another. Which sign is missing a twin?', 'Pick two cards. Say one thing they share.'] } },
+  // The fourth task of On your own, its answer written on the sheet and then chosen: the work line by line, the key's verdict on
+  // the option, the marker under the line of the first mistake, which the tutor finds in the strokes.
+  solo4: { stage: 'practice', statement: [{ text: 'Three creatures have 4 legs each, two have 3 legs each. How many legs in all?' }], instruction: 'Write how you count. Then choose the answer.', scene: 'solo4',
+    lines: ['Last one on your own. Write how you count, line by line. The answer goes in the blue button.'], leading_question: 'Count the legs of one kind first, then of the other.',
+    task: { key: '18', options: ['17', '18', '20', '14', '15'], no: 4, written: '17', mistakeLine: 1, right: '18 legs: 4 + 4 + 4 = 12, 3 + 3 = 6, 12 + 6 = 18.',
+      traps: { '17': 'Every leg counted? Check each line of your work.', '20': 'Two of them have 3 legs, not 4.', '14': 'Each of the three has 4 legs.', '15': 'Each of the three has 4 legs, each of the two 3.' },
+      rungs: ['Look at this line again. How many legs do two creatures with 3 legs have?', 'Count the legs on D and E one by one: 3, and 3 more.', 'Try a smaller one: 3 + 1 is 4. What is 3 + 3?'],
+      alts: ['Check this line: is 3 + 3 really 5?', 'Hold up 3 fingers, then 3 more. How many fingers?', 'What is 3 + 2? 3 + 3 is one more than that.'] } },
   recognize: { stage: 'recognize', statement: [{ text: 'Which task is like today’s?' }], instruction: 'Tap it. Don’t solve it — just find it.', scene: 'recognize',
     lines: ['Which task is like today’s? No need to solve it — just tap it.'], leading_question: 'Look for a task that names several signs at once.',
     praise: 'Yes! Several signs at once — three apples, and no pears.',
@@ -615,7 +659,7 @@ const STEPS = {
       { text: 'It has stripes, so it’s a Bip', feedback: 'The purple not-Bip has stripes too. What else do Bips have?' },
       { text: 'I told my grown-up', right: true, feedback: 'That’s it — say the signs, one at a time.' }] } }
 };
-const ORDER = ['riddle', 'key-1', 'key-2', 'key-3', 'key-4', 'fork', 'solo', 'recognize', 'box', 'trick', 'end'];
+const ORDER = ['riddle', 'key-1', 'key-2', 'key-3', 'key-4', 'fork', 'solo', 'solo4', 'recognize', 'box', 'trick', 'end'];
 const STAGES = [
   { key: 'riddle', name: 'Riddle', desc: 'guess which one — no score', mins: '2 min', chip: ['#FFF0E0', '#A14700'], first: 'riddle' },
   { key: 'key', name: 'Key', desc: 'underline, cross out, circle, fill the table', mins: '4 min', chip: ['#E5F0FF', '#0058B8'], first: 'key-1' },
@@ -753,7 +797,7 @@ function widgetOf(L, step, top) {
     y += L.titleH + 2;
     row(SCENES.bips.cards, L.sz.opt);
     y += cardH(L.sz.opt);
-  } else if (scene === 'key' || scene === 'solo') {
+  } else if (scene === 'key' || scene === 'solo' || scene === 'solo4') {
     row(SCENES[scene].cards, L.sz.opt);
     y += cardH(L.sz.opt);
     if (step.table) {
@@ -813,6 +857,19 @@ function toD(pts) {
 const inkOf = (at) => (at.startsWith('key-') ? 'key' : at);
 // How far a press may move, in the sheet's units, and still be a tap.
 const TAP_REACH = 10;
+// How long the demo's tutor takes to find the place of the mistake, and to word a rung.
+const FIND_MS = 1100, WORD_MS = 1400;
+// The lines of a work, top to bottom, each the box of its strokes: a line's band of height is its topmost stroke's, and every
+// stroke whose own height lies at least half within the band joins it, as canvas builds the line of the marker.
+function markLines(list) {
+  const left = list.map((pts) => [Math.min(...pts.map((p) => p[0])), Math.min(...pts.map((p) => p[1])), Math.max(...pts.map((p) => p[0])), Math.max(...pts.map((p) => p[1]))]).sort((a, b) => a[1] - b[1]), out = [];
+  while (left.length) {
+    const band = left[0], line = left.filter((b) => Math.min(b[3], band[3]) - Math.max(b[1], band[1]) >= (b[3] - b[1]) / 2);
+    out.push([Math.min(...line.map((b) => b[0])), Math.min(...line.map((b) => b[1])), Math.max(...line.map((b) => b[2])), Math.max(...line.map((b) => b[3]))]);
+    for (const b of line) left.splice(left.indexOf(b), 1);
+  }
+  return out;
+}
 const sameJSON = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 class Component extends DCLogic {
@@ -865,8 +922,36 @@ class Component extends DCLogic {
     const under = (W ? W.parts : []).filter((pt) => p[0] >= pt.box.x && p[0] <= pt.box.x + pt.box.width && p[1] >= pt.box.y && p[1] <= pt.box.y + pt.box.height);
     return under.length ? under.reduce((a, b) => (area(b.box) < area(a.box) ? b : a)).id : null;
   }
-  fresh(extra) { return { verdict: null, rings: [], ok: false, hint: false, trap: false, opts: false, pop: null, ...extra }; }
-  go(at, extra) { this.setState({ ...this.fresh({ at, why: at === 'box' ? null : this.state.why }), ...extra }); }
+  fresh(extra) { return { verdict: null, rings: [], ok: false, hint: false, trap: false, opts: false, pop: null, mark: null, finding: null, rung: null, raised: 0, read: false, ...extra }; }
+  go(at, extra) { this.setState({ ...this.fresh({ at, why: at === 'box' ? null : this.state.why }), ...(STEPS[at] && STEPS[at].task ? { tried: [] } : {}), ...extra }); }
+  // An option of a task of On your own tapped. A wrong one, under "Show where" and with strokes on the sheet, sends them for the
+  // rung's words: the tutor finds the line of the first mistake, and the marker goes under it; with no strokes the rung is the panel's.
+  // Check on such a task reads the answer the work ends with, the demo's written one, and judges it as the option of that value.
+  pickOpt(id, read) {
+    const s = this.state, task = this.step().task, n = (s.ink[inkOf(s.at)] || []).length, wrong = id !== task.key, find = wrong && this.props.mode !== 'questions' && n > 0;
+    this.setState({ tried: (s.tried || []).filter((x) => x !== id).concat([id]), read: !!read, hint: false, opts: false, mark: null, rung: null, finding: find ? { n } : null });
+    if (find) setTimeout(() => this.found(n), FIND_MS);
+  }
+  // The place found, if the work is still the work sent: the line the task names in the strokes, or else the row of its cards.
+  found(n) {
+    const s = this.state, step = this.step(), task = step.task, list = (s.ink[inkOf(s.at)] || []).map((st) => st.pts);
+    if (!task || !s.finding || list.length !== n) return this.setState({ finding: null });
+    const { W } = this.layout(), lines = task.mistakeLine != null ? markLines(list) : [];
+    const bb = lines.length ? lines[Math.min(task.mistakeLine, lines.length - 1)]
+      : [Math.min(...W.cards.map((c) => c.box.x)), Math.min(...W.cards.map((c) => c.box.y)), Math.max(...W.cards.map((c) => c.box.x + c.box.width)), Math.max(...W.cards.map((c) => c.box.y + c.box.height))];
+    this.setState({ finding: null, mark: { n, bb }, rung: { open: false, alt: false, busy: null } });
+  }
+  // The pop-over's buttons: Explain differently words the same rung anew; More hint raises it by one with no new wrong answer.
+  rungAsk(kind) {
+    const r = this.state.rung;
+    if (!r || r.busy) return;
+    this.setState({ rung: { ...r, busy: kind } });
+    setTimeout(() => {
+      const q = this.state.rung;
+      if (!q || q.busy !== kind) return;
+      this.setState(kind === 'more' ? { rung: { ...q, busy: null, alt: false }, raised: this.state.raised + 1 } : { rung: { ...q, busy: null, alt: true } });
+    }, WORD_MS);
+  }
   // The next step: the strokes on the question's words go, the words the step expects marked stay
   // under the marker, and the program's marks are fixed, to the stage's end.
   next() {
@@ -991,7 +1076,7 @@ class Component extends DCLogic {
       rings: ringIds.map((id) => box(id, 5)).filter(Boolean),
       shown: shownIds.map((id) => box(id, 6)).filter(Boolean),
       showPaper: !isEnd && !isTrick, chip: { text: stage.name, bg: stage.chip[0], fg: stage.chip[1] },
-      showLadder: !!solo, ladderText: 'Task 3 of 4', ladder: [0, 1, 2, 3].map((j) => ({ bg: j < 2 ? '#34C759' : j === 2 ? '#0071E3' : '#FFFFFF', ring: j > 2 ? 'inset 0 0 0 1.5px #C7C7CC' : 'none' })),
+      showLadder: !!solo, ladderText: 'Task ' + ((solo && solo.no) || 3) + ' of 4', ladder: [0, 1, 2, 3].map((j) => { const no = ((solo && solo.no) || 3) - 1; return { bg: j < no ? '#34C759' : j === no ? '#0071E3' : '#FFFFFF', ring: j > no ? 'inset 0 0 0 1.5px #C7C7CC' : 'none' }; }),
       showTrick: isTrick, tech: { ...TECHNIQUE, when: CLASS.signals.join(' · ') }, boxCount: BOX.length + ' in your box now',
       isEnd, doneChips: STAGES.map((x) => ({ text: x.name })),
       isPip: pip, isNeutral: !pip, leader, leaderSub: isEnd ? 'the lesson is passed' : 'leads the lesson · ' + stage.name,
@@ -999,7 +1084,7 @@ class Component extends DCLogic {
       stepBars: [1, 2, 3, 4].map((j) => ({ bg: j <= (Number(at.split('-')[1]) || 0) ? '#0071E3' : 'rgba(118,118,128,0.24)' })),
       role: s.trap ? 'Trap' : ROLES[step.role] || '', roleBg: s.trap ? '#FFF1EB' : '#E5F0FF', roleFg: s.trap ? '#C93400' : '#0058B8',
       bubbles: [], callAdult: false, hasChoices: false, choicesCaption: '', choices: [],
-      showOpts: !!solo, optsOpen: !!s.opts, optsOpenAttr: String(!!s.opts), toggleOpts: () => set({ opts: !s.opts }), opts: []
+      showOpts: !!solo, optsOpen: !!s.opts, optsOpenAttr: String(!!s.opts), toggleOpts: () => set({ opts: !s.opts }), opts: [], marks: [], pop: { on: false }
     };
     const show = shownIds.length ? box(shownIds[0], 6) : null;
     v.hasShowTag = !!show;
@@ -1027,18 +1112,35 @@ class Component extends DCLogic {
       nextOff = !ok;
     }
     if (solo) {
-      const n = Math.min(wrongs.length, 3);
+      // The rung: one up for each wrong answer and each More hint, to the last. With the marker its words stand in the pop-over alone.
+      const n = Math.min(wrongs.length + (s.raised || 0), 3), inkN = (s.ink[inkOf(at)] || []).length, wrongNow = !!last && !soloOk;
+      const mk = wrongNow && s.mark && s.mark.n === inkN ? s.mark : null, finding = wrongNow && s.finding && s.finding.n === inkN, r = mk ? s.rung : null;
       verdict = !last ? null : soloOk ? { kind: 'ok', title: 'Correct', text: solo.right }
-        : { kind: 'no', title: 'Not yet', text: 'You chose ' + last + '. ' + solo.traps[last], rung: { label: 'Hint ' + n, text: solo.rungs[n - 1] } };
+        : mk || finding ? { kind: 'no', title: 'Not yet', text: (s.read ? 'Read: ' : 'You chose ') + last + '. ' + solo.traps[last], note: finding ? (pip ? 'Pip' : 'The tutor') + ' is finding the place of the mistake…' : 'Tap the yellow marker for a hint', noteBusy: finding }
+        : { kind: 'no', title: 'Not yet', text: (s.read ? 'Read: ' : 'You chose ') + last + '. ' + solo.traps[last], rung: { label: 'Hint ' + n, text: solo.rungs[n - 1] } };
       v.callAdult = pip && !soloOk && wrongs.length >= 4;
-      v.opts = SCENES.solo.cards.map((c) => {
-        const was = tried.includes(c.id), right = was && c.id === solo.key, bad = was && !right, off = soloOk || bad;
-        return { label: c.id, pressed: String(was), off: String(off), cursor: off ? 'default' : 'pointer', bg: right ? '#248A3D' : bad ? '#FFF1E6' : '#FFFFFF', fg: right ? '#FFFFFF' : bad ? '#A04100' : '#1D1D1F',
+      v.opts = (solo.options || SCENES.solo.cards.map((c) => c.id)).map((id) => {
+        const was = tried.includes(id), right = was && id === solo.key, bad = was && !right, off = soloOk || bad;
+        return { label: id, pressed: String(was), off: String(off), cursor: off ? 'default' : 'pointer', bg: right ? '#248A3D' : bad ? '#FFF1E6' : '#FFFFFF', fg: right ? '#FFFFFF' : bad ? '#A04100' : '#1D1D1F',
           ring: right ? 'none' : bad ? 'inset 0 0 0 2px #FF9500' : '0 0 0 0.5px rgba(0,0,0,0.08), 0 1px 3px rgba(0,0,0,0.08)', strike: bad ? 'line-through' : 'none',
-          pick: () => { if (!off) set({ tried: tried.concat([c.id]), hint: false }); } };
+          pick: () => { if (!off) this.pickOpt(id); } };
       });
+      if (mk) {
+        const [x0, y0, x1, y1] = mk.bb, h = Math.max(y1 - y0 + 12, 44), open = !!(r && r.open), busy = r && r.busy;
+        const m = { x: Math.round(x0 - 8), y: Math.round((y0 + y1) / 2 - h / 2), w: Math.round(x1 - x0 + 16), h: Math.round(h) };
+        v.marks = [{ ...m, open: String(open), bg: open ? '#FFE066' : '#FFEB99', label: (pip ? 'Pip' : 'Tutor') + '’s mark: where the mistake is. Open the hint', press: () => set({ rung: { ...r, open: !open } }) }];
+        if (open) {
+          const PW = Math.min(300, L.sheetW - 32), px = Math.max(16, Math.min(m.x, L.sheetW - PW - 16)), below = m.y + m.h + 10 + 190 <= L.sheetH;
+          v.pop = { on: true, x: px, y: below ? m.y + m.h + 10 : Math.max(8, m.y - 200), w: PW, side: below ? 'top' : 'bottom', edge: below ? '-1px -1px 0 0 rgba(0,0,0,0.05)' : '1px 1px 0 0 rgba(0,0,0,0.05)', ax: Math.max(14, Math.min(m.x + 24 - px, PW - 26)), who: pip ? 'Pip' : 'Tutor',
+            aria: 'Hint ' + n + ' of 3', step: 'Hint ' + n + ' of 3', dots: [1, 2, 3].map((j) => ({ bg: j <= n ? '#9A5B00' : '#FFFFFF', ring: j <= n ? 'none' : 'inset 0 0 0 1.5px #C7C7CC' })),
+            busy: !!busy, idle: !busy, writing: (pip ? 'Pip' : 'The tutor') + ' is writing…', altOn: !!r.alt, words: r.alt ? solo.alts[n - 1] : solo.rungs[n - 1],
+            close: () => set({ rung: { ...r, open: false } }), alt: () => this.rungAsk('alt'), more: () => this.rungAsk('more'),
+            moreOn: n < 3, off: String(!!busy), fg: busy ? '#8E8E93' : '#0071E3', moreFg: busy ? '#8E8E93' : '#9A5B00' };
+        }
+      }
       nextOff = !ok;
     }
+    const checkSolo = !!(solo && solo.written && !soloOk && (s.ink[inkOf(at)] || []).length);
     if (why) {
       lines = why.lines.slice();
       v.hasChoices = true; v.choicesCaption = 'Why is C a Bip?';
@@ -1051,14 +1153,18 @@ class Component extends DCLogic {
     v.bubbles = lines.map((text) => ({ text }));
 
     const VC = { ok: ['#E3F5E8', '#1F7A35'], no: ['#FFF1EB', '#C93400'], info: ['#F2F2F7', '#6E6E73'], keep: ['#E5F0FF', '#0058B8'] };
-    v.verdict = verdict ? { show: true, title: verdict.title, text: verdict.text, bg: VC[verdict.kind][0], fg: VC[verdict.kind][1], hasRung: !!verdict.rung, rungLabel: verdict.rung ? verdict.rung.label : '', rung: verdict.rung ? verdict.rung.text : '' }
-      : { show: false, title: '', text: '', bg: '', fg: '', hasRung: false, rungLabel: '', rung: '' };
+    v.verdict = verdict ? { show: true, title: verdict.title, text: verdict.text, bg: VC[verdict.kind][0], fg: VC[verdict.kind][1], hasRung: !!verdict.rung, rungLabel: verdict.rung ? verdict.rung.label : '', rung: verdict.rung ? verdict.rung.text : '',
+      hasNote: !!verdict.note, note: verdict.note || '', noteBusy: !!verdict.noteBusy }
+      : { show: false, title: '', text: '', bg: '', fg: '', hasRung: false, rungLabel: '', rung: '', hasNote: false, note: '', noteBusy: false };
 
     v.showHint = !isEnd && !isTrick && !ok && !s.hint && !!step.leading_question;
     v.askHint = () => set({ hint: true });
     if (marksStep && !s.ok) {
       v.primaryLabel = 'Check';
       v.primary = () => this.check();
+    } else if (checkSolo) {
+      v.primaryLabel = 'Check';
+      v.primary = () => this.pickOpt(solo.written, true);
     } else if (isEnd) {
       v.primaryLabel = 'Back to Home';
       v.primary = () => this.props.back && this.props.back();
@@ -1067,7 +1173,7 @@ class Component extends DCLogic {
       v.primaryLabel = nextLabel;
       v.primary = () => { if (!nextOff) this.next(); };
     }
-    v.primaryOff = String(nextOff && !(marksStep && !s.ok));
+    v.primaryOff = String(nextOff && !(marksStep && !s.ok) && !checkSolo);
     v.primaryBg = v.primaryOff === 'true' ? 'rgba(118,118,128,0.12)' : '#0071E3';
     v.primaryFg = v.primaryOff === 'true' ? '#8E8E93' : '#FFFFFF';
     v.primaryCursor = v.primaryOff === 'true' ? 'default' : 'pointer';

@@ -208,6 +208,9 @@ export function markOf(mark: api.Mark, name: string): canvas.Mark | undefined {
     case MarkKind.WAVY_LINE:
       // A wavy line stands at a box alone: api sends it at no other place.
       return "box" in at ? { kind: "wavy_line", at, name } : undefined;
+    case MarkKind.LINE_MARKER:
+      // So does a line marker.
+      return "box" in at ? { kind: "line_marker", at, name } : undefined;
     case MarkKind.UNSPECIFIED:
       return undefined;
     default:
@@ -226,6 +229,12 @@ sheet.marks = given;
 sheet.marks = { submission: workbookSubmission, marks: [{ kind: "frame", at: { cell: { item: 1, slot: 2 } }, name: "Tutor's mark 1 of 1: line 1, box 2" }] };
 sheet.marks = { submission: sheetSubmission, marks: [{ kind: "frame", at: { group: "A" }, name: "Tutor's mark 1 of 1" }] };
 sheet.marks = { submission: paperSubmission, marks: [{ kind: "wavy_line", at: { box: [400, 100, 480, 600] }, name: "Tutor's mark: where the mistake is" }] };
+sheet.marks = { submission: sheetSubmission, marks: [{ kind: "line_marker", at: { box: [400, 100, 480, 600] }, name: "Tutor's mark: where the mistake is. Open the hint" }] };
+sheet.addEventListener("markpress", (event) => {
+  const pressed: number = event.detail.mark;
+  const at: canvas.PictureBox = event.detail.rect;
+  void [pressed, at];
+});
 sheet.marks = { submission: paperSubmission, marks: [{ kind: "verdict", at: { box: [100, 600, 180, 700] }, correct: false, name: "Task 2: not yet" }] };
 sheet.marks = undefined;
 export const shown: canvas.Marks | undefined = sheet.marks;
@@ -364,12 +373,14 @@ sheet.marks = null;
 sheet.marks = { marks: [] };
 // @ts-expect-error A mark has a name, which app writes: the element words nothing.
 export const unnamed: canvas.Mark = { kind: "frame", at: { cell: { item: 1, slot: 1 } } };
-// @ts-expect-error A frame, a wavy line and a verdict are the kinds of a mark.
+// @ts-expect-error A frame, a wavy line, a line marker and a verdict are the kinds of a mark.
 export const arrow: canvas.Mark = { kind: "arrow", at: { group: "A" }, name: "Tutor's mark 1 of 1" };
 // @ts-expect-error A verdict says whether the answer is right.
 export const verdictBare: canvas.Mark = { kind: "verdict", at: { box: [100, 600, 180, 700] }, name: "Task 2" };
 // @ts-expect-error A verdict stands at a box on the crop alone.
 export const verdictCell: canvas.Mark = { kind: "verdict", at: { cell: { item: 1, slot: 1 } }, correct: true, name: "Task 1: correct" };
+// @ts-expect-error A line marker stands at a box on the crop alone, never at a cell.
+export const markerCell: canvas.Mark = { kind: "line_marker", at: { cell: { item: 1, slot: 1 } }, name: "Tutor's mark" };
 // @ts-expect-error A wavy line stands at a box on the crop alone, never at a cell.
 export const wavyCell: canvas.Mark = { kind: "wavy_line", at: { cell: { item: 1, slot: 1 } }, name: "Tutor's mark: where the mistake is" };
 // @ts-expect-error Nor at a group.

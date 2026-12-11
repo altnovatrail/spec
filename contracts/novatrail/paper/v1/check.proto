@@ -56,8 +56,8 @@ message SlotCheck {
 
 // One mistake in the work of a task.
 message CheckError {
-  // Where the mistake is, in whole thousandths of the crop of the work: the wavy line of the first
-  // mistake goes under this box.
+  // Where the mistake is, in whole thousandths of the crop of the work: the line marker of the
+  // first mistake goes under the line of this box.
   novatrail.observation.v1.CropBox box = 1;
   // The place in words, as "the second row, the middle cell".
   string where = 2;

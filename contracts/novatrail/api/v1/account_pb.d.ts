@@ -289,8 +289,8 @@ export declare type Profile = Message<"novatrail.api.v1.Profile"> & {
   workStorage: boolean;
 
   /**
-   * The hint mode: whether a task from paper gets the wavy line with the words of a rung. It goes
-   * to no AI.
+   * The hint mode: whether a task gets the line marker with the words of a rung, and an option
+   * tapped sends the work for them. The mode itself goes to no AI.
    *
    * @generated from field: novatrail.api.v1.HintMode hint_mode = 17;
    */
@@ -1976,22 +1976,25 @@ export declare const ModeSchema: GenEnum<Mode>;
  */
 export enum HintMode {
   /**
-   * Not named: in a request, the mode stays as it is, and a new profile's is "Show where".
+   * Not named: in a request, the mode stays as it is, and every new profile's, a child's and an
+   * adult's, is "Show where".
    *
    * @generated from enum value: HINT_MODE_UNSPECIFIED = 0;
    */
   UNSPECIFIED = 0,
 
   /**
-   * "Questions only": after "not yet" a task from paper gets the words of the rung alone.
+   * "Questions only": after "not yet" every task gets the words of the rung alone, with no mark, and
+   * an option tapped sends no work.
    *
    * @generated from enum value: HINT_MODE_QUESTIONS_ONLY = 1;
    */
   QUESTIONS_ONLY = 1,
 
   /**
-   * "Show where": after "not yet" a task from paper gets, with the words of the rung, the wavy line
-   * under the place of the first mistake. A task of a module keeps its frame in either mode.
+   * "Show where": after "not yet" every task — from paper, of a module, of a lesson — gets, with the
+   * words of the rung, the line marker under the line of the first mistake, and an option tapped
+   * sends the strokes on the sheet for the words of its rung.
    *
    * @generated from enum value: HINT_MODE_SHOW_WHERE = 2;
    */

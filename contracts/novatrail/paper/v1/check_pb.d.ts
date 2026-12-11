@@ -147,8 +147,8 @@ export declare const SlotCheckSchema: GenMessage<SlotCheck>;
  */
 export declare type CheckError = Message<"novatrail.paper.v1.CheckError"> & {
   /**
-   * Where the mistake is, in whole thousandths of the crop of the work: the wavy line of the first
-   * mistake goes under this box.
+   * Where the mistake is, in whole thousandths of the crop of the work: the line marker of the
+   * first mistake goes under the line of this box.
    *
    * @generated from field: novatrail.observation.v1.CropBox box = 1;
    */

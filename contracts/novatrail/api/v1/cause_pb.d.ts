@@ -103,6 +103,15 @@ export declare type Refusal = Message<"novatrail.api.v1.Refusal"> & {
      */
     value: Timestamp;
     case: "nextKeyCheck";
+  } | {
+    /**
+     * Beside `CAUSE_NOT_CURRENT` of a request that named a rung, "More hint" or "explain
+     * differently" of a raised rung: the rung the attempt has.
+     *
+     * @generated from field: int32 current_rung = 10;
+     */
+    value: number;
+    case: "currentRung";
   } | { case: undefined; value?: undefined };
 };
 
@@ -123,8 +132,9 @@ export declare type Outcome = Message<"novatrail.api.v1.Outcome"> & {
    * The outcome: `CAUSE_AI_FAILURE`, `CAUSE_QUOTA`, `CAUSE_PLATFORM_LIMIT`,
    * `CAUSE_NOT_ADMITTED`, `CAUSE_LIMIT_REACHED`, `CAUSE_KEY_REFUSED`, `CAUSE_NO_OTHER_WORDS` or,
    * on a task from paper, `CAUSE_NO_KEY`.
-   * "Explain differently" makes no call without the reserve of the quota: there the quota, the limit
-   * of platform AI and no admission are refusals, and the right to it on the rung stays. Beside an
+   * "Explain differently", and "More hint" on a task of a module, make no call without the reserve
+   * of the quota: there the quota, the limit of platform AI and no admission are refusals, and the
+   * right to it on the rung, or the rung, stays. Beside an
    * engine's choice that gives nothing: `CAUSE_QUOTA`, `CAUSE_PLATFORM_LIMIT` or
    * `CAUSE_NOT_ADMITTED`.
    *
@@ -584,8 +594,8 @@ export enum Cause {
   /**
    * The words asked for are not given: the words after a correct answer on an attempt that no
    * correct answer closed, once `api` gave the words, or once the profile began another
-   * attempt; the words of a rung from the fourth wrong answer on, where no rung is new. Code
-   * `failed_precondition`.
+   * attempt; the words of a rung for a wrong answer that raises no rung, the last one given
+   * already, and "More hint" on the last rung. Code `failed_precondition`.
    *
    * @generated from enum value: CAUSE_NO_MORE_WORDS = 19;
    */
@@ -601,8 +611,9 @@ export enum Cause {
 
   /**
    * The words of a rung, or "explain differently", asked for a wrong answer that is not the
-   * attempt's last: another submission came meanwhile. The refusal holds how many wrong answers the attempt has. Code
-   * `failed_precondition`.
+   * attempt's last, or "More hint" for a rung that is not the attempt's: another submission or
+   * another "More hint" came meanwhile. The refusal holds how many wrong answers the attempt has,
+   * or, when the request named a rung, the attempt's rung. Code `failed_precondition`.
    *
    * @generated from enum value: CAUSE_NOT_CURRENT = 21;
    */

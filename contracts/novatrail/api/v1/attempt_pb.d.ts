@@ -456,9 +456,11 @@ export declare type GetRungWordsRequest = Message<"novatrail.api.v1.GetRungWords
   wrongAnswers?: number | undefined;
 
   /**
-   * The work of that submission again: absent when the task's answer slots are bound `choice`
-   * alone, when that submission was an option tapped, and on a task from paper, whose rung comes
-   * from the ladder the attempt keeps.
+   * The work of that submission again, the strokes on the sheet, also when that submission was an
+   * option tapped, while the profile's hint mode is "Show where": the model places the first
+   * mistake by it. Absent when the sheet holds no stroke, when that submission was an option
+   * tapped under "Questions only", and on a task from paper, whose rung comes from the ladder the
+   * attempt keeps.
    *
    * @generated from field: novatrail.api.v1.Work work = 5;
    */
@@ -545,6 +547,133 @@ export declare type GetRungWordsResponse = Message<"novatrail.api.v1.GetRungWord
  * Use `create(GetRungWordsResponseSchema)` to create a new message.
  */
 export declare const GetRungWordsResponseSchema: GenMessage<GetRungWordsResponse>;
+
+/**
+ * "More hint": the next rung with no new wrong answer.
+ *
+ * @generated from message novatrail.api.v1.RaiseRungRequest
+ */
+export declare type RaiseRungRequest = Message<"novatrail.api.v1.RaiseRungRequest"> & {
+  /**
+   * The profile whose attempt it is.
+   *
+   * @generated from field: string profile_id = 1;
+   */
+  profileId: string;
+
+  /**
+   * The attempt.
+   *
+   * @generated from field: string attempt_id = 2;
+   */
+  attemptId: string;
+
+  /**
+   * The idempotency key of this action of the learner.
+   *
+   * @generated from field: string idempotency_key = 3;
+   */
+  idempotencyKey: string;
+
+  /**
+   * The rung whose words the learner reads, which the request raises by one.
+   *
+   * @generated from field: int32 rung = 4;
+   */
+  rung: number;
+
+  /**
+   * On a task of a module, the work of the attempt's last submission again, the strokes on the
+   * sheet, while the sheet has not changed since it: the model places the first mistake by it.
+   * Absent once the sheet has changed, when it holds no stroke, under "Questions only", and on a
+   * task from paper, whose rung comes from the ladder the attempt keeps.
+   *
+   * @generated from field: novatrail.api.v1.Work work = 5;
+   */
+  work?: Work | undefined;
+
+  /**
+   * The learner's own key and its provider: with a profile of its owner.
+   *
+   * @generated from field: novatrail.api.v1.OwnKey own_key = 6;
+   */
+  ownKey?: OwnKey | undefined;
+
+  /**
+   * The offset of the device's clock from UTC, in minutes: with a request on platform AI alone.
+   *
+   * @generated from field: optional int32 clock_offset_minutes = 7;
+   */
+  clockOffsetMinutes?: number | undefined;
+
+  /**
+   * On a task from paper, the language of the screens `app` shows the learner, a tag of BCP 47: the
+   * fallback text of a rung the Check gave no words for is in it, and `app` voices it by it. Empty:
+   * the profile's `interface_language`, else English. A tag that is not well-formed gets the code
+   * `invalid_argument`. Not read on a task of a module.
+   *
+   * @generated from field: string words_language = 8;
+   */
+  wordsLanguage: string;
+};
+
+/**
+ * Describes the message novatrail.api.v1.RaiseRungRequest.
+ * Use `create(RaiseRungRequestSchema)` to create a new message.
+ */
+export declare const RaiseRungRequestSchema: GenMessage<RaiseRungRequest>;
+
+/**
+ * The words of the rung "More hint" raised.
+ *
+ * @generated from message novatrail.api.v1.RaiseRungResponse
+ */
+export declare type RaiseRungResponse = Message<"novatrail.api.v1.RaiseRungResponse"> & {
+  /**
+   * The rung, from 2 to 3.
+   *
+   * @generated from field: int32 rung = 1;
+   */
+  rung: number;
+
+  /**
+   * The tutor's words, whole, once they passed the leak check and the form check, or the rung's
+   * fallback text.
+   *
+   * @generated from field: string words = 2;
+   */
+  words: string;
+
+  /**
+   * The tutor's marks that the words come with, on the tutor's layer of the work sent or of the
+   * Check's crop.
+   *
+   * @generated from field: repeated novatrail.api.v1.Mark marks = 3;
+   */
+  marks: Mark[];
+
+  /**
+   * Why the words are the fallback text, when a call of AI came to an outcome. Absent when the
+   * model's words came, or when they failed a check.
+   *
+   * @generated from field: novatrail.api.v1.Outcome outcome = 4;
+   */
+  outcome?: Outcome | undefined;
+
+  /**
+   * The answer of a repeat: the words the attempt keeps, without marks, which the server does not
+   * keep.
+   *
+   * @generated from field: bool repeated = 5;
+   */
+  repeated: boolean;
+};
+
+/**
+ * Describes the message novatrail.api.v1.RaiseRungResponse.
+ * Use `create(RaiseRungResponseSchema)` to create a new message.
+ */
+export declare const RaiseRungResponseSchema: GenMessage<RaiseRungResponse>;
 
 /**
  * A request for the words after a correct answer.
@@ -681,7 +810,7 @@ export declare type ExplainDifferentlyRequest = Message<"novatrail.api.v1.Explai
 
   /**
    * How many wrong answers the attempt had when the words that the learner reads came: the
-   * `wrong_answers` of the submission whose rung they are.
+   * `wrong_answers` of the submission whose rung they are, or of the last before "More hint".
    *
    * @generated from field: optional int32 wrong_answers = 6;
    */
@@ -696,6 +825,14 @@ export declare type ExplainDifferentlyRequest = Message<"novatrail.api.v1.Explai
    * @generated from field: string words_language = 7;
    */
   wordsLanguage: string;
+
+  /**
+   * The rung whose words the learner reads, when "More hint", `RaiseRung`, raised it: absent, the
+   * rung the submission of `wrong_answers` gave.
+   *
+   * @generated from field: optional int32 rung = 8;
+   */
+  rung?: number | undefined;
 };
 
 /**
@@ -2399,20 +2536,30 @@ export enum MarkKind {
   UNSPECIFIED = 0,
 
   /**
-   * A frame round the place.
+   * A frame round the place. No longer sent: the place of the first mistake is the line marker's.
    *
    * @generated from enum value: MARK_KIND_FRAME = 1;
    */
   FRAME = 1,
 
   /**
-   * A wavy line under the place of the first mistake: on a task from paper alone, at the box of the
-   * first mistake the Check gave, on the crop, and only while the profile's hint mode is
-   * `HINT_MODE_SHOW_WHERE`.
+   * A wavy line under the place of the first mistake. No longer sent, as `MARK_KIND_FRAME`.
    *
    * @generated from enum value: MARK_KIND_WAVY_LINE = 2;
    */
   WAVY_LINE = 2,
+
+  /**
+   * A marker under the whole line of the first mistake, on a task from paper and on a task of a
+   * module, a lesson's too, only while the profile's hint mode is `HINT_MODE_SHOW_WHERE`. Its place
+   * is the box of the first mistake on the crop — the Check's on a task from paper, the model's
+   * with the words of the rung on a task of a module —, which the device widens to the line: every
+   * stroke of the work that shares the box's band of height. A tap on it opens the words of the
+   * rung.
+   *
+   * @generated from enum value: MARK_KIND_LINE_MARKER = 3;
+   */
+  LINE_MARKER = 3,
 }
 
 /**
@@ -2501,10 +2648,15 @@ export declare const AttemptService: GenService<{
   },
   /**
    * Asks for the words of the rung that a wrong answer gave, sending the work again: the server
-   * keeps no crop. On a task from paper it gives the rung of the ladder the attempt keeps, with no
-   * call of AI and no work, and its marks: with "Show where", the wavy line under the box of the
-   * first mistake the Check gave. Refusals: `CAUSE_NOT_CURRENT`, `CAUSE_NO_RUNG`,
-   * `CAUSE_NO_MORE_WORDS`, `CAUSE_ATTEMPT_CLOSED`, `CAUSE_KEY_NOT_FOR_PROFILE`,
+   * keeps no crop. A wrong answer raises the rung by one from the rung the attempt has, whether a
+   * wrong answer or `RaiseRung` gave it, up to the last. On a task from paper it gives that rung
+   * of the ladder the attempt keeps, with no call of AI and no work, and its marks: with "Show
+   * where", the line marker under the box of the first mistake the Check gave. On a task of a
+   * module its words come by one call of AI with the work, and with "Show where" with the line
+   * marker under the box of the first mistake the model gave: `app` asks them as soon as the
+   * submission is "not yet", whether the tutor's panel is open or not. Refusals:
+   * `CAUSE_NOT_CURRENT`, `CAUSE_NO_RUNG`, `CAUSE_NO_MORE_WORDS` for a wrong answer that raises
+   * no rung, the last one given already, `CAUSE_ATTEMPT_CLOSED`, `CAUSE_KEY_NOT_FOR_PROFILE`,
    * `CAUSE_KEY_ALREADY_USED` and `CAUSE_STILL_GOING`. A call of AI that gives no words is no
    * refusal: the answer holds the rung's fallback text and names the outcome. A repeat with the
    * same idempotency key, or a request for the same wrong answer, gets the words the attempt
@@ -2516,6 +2668,31 @@ export declare const AttemptService: GenService<{
     methodKind: "unary";
     input: typeof GetRungWordsRequestSchema;
     output: typeof GetRungWordsResponseSchema;
+  },
+  /**
+   * "More hint": the words of the next rung with no new wrong answer, one rung a request, from the
+   * pop-over of the line marker or from the tutor's panel. It raises the rung the learner reads,
+   * `rung`, by one, up to the last: 3, or on a task from paper the last of the ladder the latest
+   * Check gave. On a task from paper the rung comes from that ladder, with no call of AI and no
+   * work; on a task of a module by one call of AI, with the work of the attempt's last submission
+   * sent again while the sheet has not changed since it, and without work once it has. Its marks
+   * are those of `GetRungWords`: with "Show where", the line marker, when the words came from the
+   * Check's ladder or by a call with the work. The wrong answers and the outcome do not change;
+   * the attempt counts the rungs raised so, for the evidence. Refusals: `CAUSE_NOT_CURRENT` when
+   * `rung` is not the attempt's rung, with the attempt's rung, `CAUSE_NO_RUNG` before the first wrong answer,
+   * `CAUSE_NO_MORE_WORDS` on the last rung, `CAUSE_ATTEMPT_CLOSED`, `CAUSE_KEY_NOT_FOR_PROFILE`,
+   * `CAUSE_KEY_ALREADY_USED` and `CAUSE_STILL_GOING`; on platform AI, on a task of a module,
+   * `CAUSE_QUOTA`, `CAUSE_PLATFORM_LIMIT` and `CAUSE_NOT_ADMITTED` too, and the rung stays as
+   * it was. A call of AI that gives no words is no refusal: the rung is raised, and the answer
+   * holds its fallback text and names the outcome. A repeat with the same idempotency key gets the
+   * words the attempt keeps, with no AI and no marks.
+   *
+   * @generated from rpc novatrail.api.v1.AttemptService.RaiseRung
+   */
+  raiseRung: {
+    methodKind: "unary";
+    input: typeof RaiseRungRequestSchema;
+    output: typeof RaiseRungResponseSchema;
   },
   /**
    * Asks for the tutor's words after a correct answer, sending the work again, on the attempt that
@@ -2539,7 +2716,8 @@ export declare const AttemptService: GenService<{
   },
   /**
    * "Explain differently": the words of the same rung in other words, one call of AI on a rung,
-   * without the work, for the wrong answer it names. Refusals: `CAUSE_NOT_CURRENT`,
+   * without the work, for the wrong answer it names, and for `rung` when "More hint" raised it.
+   * Refusals: `CAUSE_NOT_CURRENT` when either is not the attempt's,
    * `CAUSE_ALREADY_ASKED`, `CAUSE_NO_RUNG`, `CAUSE_ATTEMPT_CLOSED`, `CAUSE_KEY_NOT_FOR_PROFILE`,
    * `CAUSE_KEY_ALREADY_USED` and `CAUSE_STILL_GOING`; on platform AI, `CAUSE_QUOTA`,
    * `CAUSE_PLATFORM_LIMIT` and `CAUSE_NOT_ADMITTED` too: it makes no call without the reserve of
@@ -2557,7 +2735,8 @@ export declare const AttemptService: GenService<{
    * "Hint", a hint the learner asks for, without the work and with no AI: before the first wrong
    * answer, the IDs of the task's techniques and its leading question,
    * when it has one, both empty on a task from paper, which has neither and asks
-   * `GetOpeningWords` instead; after it, the words of the current rung. On a task from paper,
+   * `GetOpeningWords` instead; after it, the words of the current rung, as the wrong answers and
+   * `RaiseRung` raised it. On a task from paper,
    * once a Check gave the attempt its ladder, it gives the current rung's words from that ladder,
    * the first rung while the attempt has no wrong answer. Refusals:
    * `CAUSE_ATTEMPT_CLOSED`. It carries no idempotency key: it repeats by the attempt's state.

@@ -907,9 +907,10 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
   <sc-for list="{{les.marks}}" as="k" hint-placeholder-count="0">
     <div role="img" aria-label="{{k.label}}" style="position: absolute; left: {{k.x}}px; top: {{k.y}}px; width: {{k.w}}px; height: {{k.h}}px; border-radius: 12px; box-shadow: 0 0 0 2.5px #FF9F0A; pointer-events: none"></div>
   </sc-for>
-  <!-- "Show where": after "Not yet", a wavy line under the place of the mistake in the learner's own strokes; nothing is corrected (concepts 8, 10). -->
-  <sc-for list="{{wavy}}" as="k" hint-placeholder-count="0">
-    <svg role="img" aria-label="{{k.label}}" width="{{dim.SW}}" height="{{dim.H}}" style="position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible"><path d="{{k.d}}" style="fill: none; stroke: #E8590C; stroke-width: 2.4px; stroke-linecap: round; stroke-linejoin: round"></path></svg>
+  <!-- "Show where": after "Not yet", the line marker under the whole line of the first mistake in the learner's own strokes,
+       over them by multiply, so that the ink stays as it is; nothing is corrected. Its tap opens the hint's pop-over. -->
+  <sc-for list="{{lineMark}}" as="k" hint-placeholder-count="0">
+    <button aria-label="{{k.label}}" aria-expanded="{{k.open}}" onClick="{{k.press}}" style="position: absolute; left: {{k.x}}px; top: {{k.y}}px; width: {{k.w}}px; height: {{k.h}}px; padding: 0; border-radius: 7px; background: {{k.bg}}; box-shadow: inset 0 -2.5px 0 #A86B00; mix-blend-mode: multiply; pointer-events: auto; cursor: pointer; transition: background 0.15s"></button>
   </sc-for>
   <sc-if value="{{eraseScreen}}" hint-placeholder-val="{{ false }}">
     <sc-for list="{{screenPaths}}" as="p" hint-placeholder-count="0">
@@ -956,8 +957,8 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
           </button>
         </sc-for>
       </sc-if>
-      <sc-for list="{{clipWavy}}" as="k" hint-placeholder-count="0">
-        <svg role="img" aria-label="{{k.label}}" width="{{clip.w}}" height="{{clip.h}}" style="position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none"><path d="{{k.d}}" style="fill: none; stroke: #E8590C; stroke-width: 2.4px; stroke-linecap: round; stroke-linejoin: round"></path></svg>
+      <sc-for list="{{clipMark}}" as="k" hint-placeholder-count="0">
+        <button aria-label="{{k.label}}" aria-expanded="{{k.open}}" onClick="{{k.press}}" style="position: absolute; left: {{k.x}}px; top: {{k.y}}px; width: {{k.w}}px; height: {{k.h}}px; padding: 0; border-radius: 7px; background: {{k.bg}}; box-shadow: inset 0 -2.5px 0 #A86B00; mix-blend-mode: multiply; pointer-events: auto; cursor: pointer; transition: background 0.15s"></button>
       </sc-for>
       <!-- A frame of several tasks: a tick or a cross on a white halo by each answer, where its reading found it (R162). -->
       <sc-for list="{{clipVerdicts}}" as="k" hint-placeholder-count="0">
@@ -1004,6 +1005,42 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
       <span class="ph-tbreak"></span>
       <sc-if value="{{tr.modeOn}}" hint-placeholder-val="{{ true }}"><button class="ph-topq" onClick="{{tr.opaque}}" aria-pressed="{{tr.opq}}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="4.5" width="15" height="15" rx="3"></rect><path d="M19.5 7.5v9a3 3 0 0 1-3 3h-9z" fill="currentColor" stroke="none"></path></svg>Opaque</button></sc-if>
       <sc-if value="{{tr.modeOn}}" hint-placeholder-val="{{ true }}"><button class="ph-tmode {{tr.modeCls}}" onClick="{{tr.mode}}" aria-disabled="{{tr.busy}}"><sc-if value="{{tr.busy}}" hint-placeholder-val="{{ false }}"><span class="ph-tspin" style="width: 15px; height: 15px"></span></sc-if><sc-if value="{{tr.still}}" hint-placeholder-val="{{ true }}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{tr.modeIcon}}"></path></svg></sc-if>{{tr.modeWords}}</button></sc-if>
+    </div>
+  </sc-if>
+  <!-- The hint's pop-over at the line marker: the tutor, the ladder's dots, the rung's words, Explain differently and More hint.
+       While words come it keeps the tutor's own sign of writing, no skeleton; the close, a tap outside or Esc shut it. -->
+  <sc-if value="{{pop.on}}" hint-placeholder-val="{{ false }}">
+    <div class="nt-in" role="dialog" aria-label="{{pop.aria}}" style="position: absolute; left: {{pop.x}}px; top: {{pop.y}}px; width: {{pop.w}}px; z-index: 7; box-sizing: border-box; padding: 6px 6px 10px 14px; border-radius: 18px; background: #FFFFFF; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.08), 0 14px 36px rgba(0,0,0,0.16); pointer-events: auto">
+      <span aria-hidden="true" style="position: absolute; left: {{pop.ax}}px; top: -6px; width: 12px; height: 12px; background: #FFFFFF; transform: rotate(45deg); box-shadow: -1px -1px 0 0 rgba(0,0,0,0.05)"></span>
+      <div style="display: flex; align-items: center; gap: 8px; height: 44px">
+        <span style="font-size: 13px; font-weight: 600; color: #9A5B00">Tutor</span>
+        <span role="img" aria-label="{{pop.step}}" style="display: flex; gap: 4px">
+          <sc-for list="{{pop.dots}}" as="d" hint-placeholder-count="3"><span style="width: 7px; height: 7px; border-radius: 4px; background: {{d.bg}}; box-shadow: {{d.ring}}"></span></sc-for>
+        </span>
+        <span aria-hidden="true" style="font-size: 12px; color: #6E6E73">{{pop.step}}</span>
+        <span style="flex: 1"></span>
+        <button aria-label="Report a problem with these words" onClick="{{pop.report}}" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 22px; color: #6E6E73"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"></path></svg></button>
+        <button aria-label="Close the hint" onClick="{{pop.close}}" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 22px; color: #6E6E73"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+      </div>
+      <sc-if value="{{pop.busy}}" hint-placeholder-val="{{ false }}">
+        <div aria-live="polite" style="display: flex; align-items: center; gap: 8px; min-height: 44px; padding-right: 8px">
+          <span style="display: flex; gap: 4px">
+            <span class="nt-dot" style="width: 6px; height: 6px; border-radius: 3px; background: #8E8E93"></span>
+            <span class="nt-dot" style="width: 6px; height: 6px; border-radius: 3px; background: #8E8E93; animation-delay: 0.15s"></span>
+            <span class="nt-dot" style="width: 6px; height: 6px; border-radius: 3px; background: #8E8E93; animation-delay: 0.3s"></span>
+          </span>
+          <span style="font-size: 13px; color: #6E6E73">The tutor is writing…</span>
+        </div>
+      </sc-if>
+      <sc-if value="{{pop.idle}}" hint-placeholder-val="{{ true }}">
+        <p aria-live="polite" style="margin: 0; padding-right: 8px; font-size: 15px; line-height: 1.4; color: #1D1D1F"><sc-if value="{{pop.altOn}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; font-weight: 600; color: #9A5B00">In other words · </span></sc-if>{{pop.words}}</p>
+      </sc-if>
+      <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px">
+        <button onClick="{{pop.alt}}" disabled="{{pop.altOff}}" style="height: 40px; padding: 0 14px; border-radius: 20px; background: {{pop.altBg}}; box-shadow: inset 0 0 0 0.5px rgba(0,0,0,0.16); font-size: 14px; font-weight: 600; color: {{pop.altFg}}">Explain differently</button>
+        <sc-if value="{{pop.moreOn}}" hint-placeholder-val="{{ true }}">
+          <button onClick="{{pop.more}}" disabled="{{pop.moreOff}}" style="height: 40px; padding: 0 14px 0 12px; border-radius: 20px; display: flex; align-items: center; gap: 6px; background: {{pop.moreBg}}; font-size: 14px; font-weight: 600; color: {{pop.moreFg}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"></path><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"></path></svg>More hint</button>
+        </sc-if>
+      </div>
     </div>
   </sc-if>
 </sc-if>
@@ -3364,7 +3401,7 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
 <!-- Grade 1's lesson of the course, on the handwriting sheet: a file of its own, laid out by the device; Pip leads it on a child's profile, the neutral tutor on a grown-up's. -->
 <sc-if value="{{isSigns}}" hint-placeholder-val="{{ false }}">
 <div style="position: absolute; inset: 0; z-index: 40; background: #F2F2F7">
-<dc-import name="Lesson" device="{{signsDevice}}" pip="{{signsPip}}" back="{{signsBack}}" hint-size="100%,100%"></dc-import>
+<dc-import name="Lesson" device="{{signsDevice}}" pip="{{signsPip}}" mode="{{signsHintMode}}" back="{{signsBack}}" hint-size="100%,100%"></dc-import>
 </div>
 </sc-if>
 
@@ -3455,7 +3492,9 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
 // "Correct" (the convention of draft/mockup/README.md): wrong is what the first reading of the work gives.
 // found: false — a task the AI missed on the page, which the learner frames by hand (equation (6)).
 const WS = [
-  { id: 1, x: 24, y: 150, w: 272, h: 216, ch: 54, label: '3x + 5 = 20', ans: 'x = 5', wrong: 'x = 4', hint: 'What can you do to both sides so that only 3x is left on the left?', alt: 'Picture a balance with 3x and 5 on one pan and 20 on the other. What can you take off both pans?' },
+  { id: 1, x: 24, y: 150, w: 272, h: 216, ch: 54, label: '3x + 5 = 20', ans: 'x = 5', wrong: 'x = 4', hint: 'What can you do to both sides so that only 3x is left on the left?', mistakeLine: 1,
+    rungs: ['Look at your second line again. What is 20 − 5?', 'Taking 5 away from 20: count down by 5 from 20. Where do you land?', 'Try a smaller one first: what is 10 − 5? And 20 − 5?'],
+    alts: ['You had 20 and took 5 away. How many are left?', 'Twenty sweets, five eaten. How many sweets are left?', 'Ten fingers, fold five. How many stand? Now do it twice.'], alt: 'Picture a balance with 3x and 5 on one pan and 20 on the other. What can you take off both pans?' },
   { id: 2, x: 304, y: 150, w: 272, h: 216, ch: 54, label: '2(x − 4) = 10', ans: 'x = 9', wrong: 'x = 7', hint: 'Open the brackets carefully: what is 2 times −4?', alt: 'The 2 multiplies everything inside the brackets. What do you get when it multiplies the −4?' },
   { id: 3, x: 24, y: 372, w: 272, h: 216, ch: 54, label: 'x/3 + 2 = 6', tex: '\\frac{x}{3} + 2 = 6', ans: 'x = 12', wrong: 'x = 24', hint: 'What do you get if you take 2 from both sides?', alt: 'Work backwards: a number was divided by 3, then 2 was added, and you got 6. What was there before the 2?' },
   { id: 4, x: 304, y: 372, w: 272, h: 216, ch: 54, label: '5x − 7 = 3x + 9', ans: 'x = 8', wrong: 'x = 1', hint: 'When −7 moves to the other side, what happens to its sign?', alt: 'Instead of moving −7, add 7 to both sides. What do you get on the right?' },
@@ -3662,7 +3701,9 @@ const layOf = (t, phone) => {
   return { w, lay, ch: Math.round(ch + (t.options ? 37 * o : 0)), ...(t.options ? { chOpen: Math.round(ch + 20.4 * o + rows * chipH + (rows - 1) * 5.4 * o) } : {}) };
 };
 const OM = [
-  { id: 1, label: 'Matches in squares', skill: 'Matchstick puzzles', text: 'Each line in the picture is a match. How many matches are in the picture?', pic: 'matches', ans: '10', wrong: '12',
+  { id: 1, label: 'Matches in squares', skill: 'Matchstick puzzles', text: 'Each line in the picture is a match. How many matches are in the picture?', pic: 'matches', ans: '10', wrong: '12', mistakeLine: 0,
+    rungs: ['Look at your first line. Does each square really need 4 matches of its own?', 'Squares side by side share a side. Is any match counted twice here?', 'Try two squares side by side first. How many matches do they need?'],
+    alts: ['Point at each match once as you count. Did you count any twice?', 'Where two squares touch, how many matches stand there: one or two?', 'Build one square, then add the next. How many new matches did it take?'],
     options: ['12', '9', '10', '13', '11'], key: '10', traps: { 12: 'Each square shares a side with the next one: is any match counted twice?' },
     hint: 'Count the matches of the first square. How many new ones does each next square need?', alt: 'The squares share their sides. Count the matches standing up, then those lying down.' },
   { id: 2, label: 'Two months on', skill: 'Calendar and age', text: 'It is November now. Which month will it be in 2 months?', ans: 'January', wrong: 'December',
@@ -3904,7 +3945,7 @@ class Component extends DCLogic {
   // The paper flow: the page photographed, the tasks picked, the learner's own frames on each page, the sheet chosen, each task's tries and status.
   // hintMode is the profile's setting, 'questions' or 'where'; the demo's profile has "Show where" on.
   state = { finding: false, pageSays: null, surface: 'sheet', back: 'sheet', paperBack: 'home', stage: 'camera', demo: 'worksheet', captured: null, selected: [], frames: {}, boxes: {}, current: 1, tool: 'pen', strokes: {}, live: null, liveBox: null, answers: {}, status: {}, ptries: {}, pmark: null, vmarks: null, verdict: null, more: false, cardOpen: true, flash: false, tasksOpen: false, hintMode: 'where', clipPos: null, clipDrag: false,
-    chatOpen: false, chat: [], typing: false, listening: false, speaking: null, voiceOn: true, micOn: true, unread: false, draft: '', dictated: null, said: {}, hinted: {},
+    chatOpen: false, chat: [], typing: false, listening: false, speaking: null, voiceOn: true, micOn: true, unread: false, draft: '', dictated: null, said: {}, hinted: {}, prung: null, pfind: null, qrung: {},
     screen: 'signin', waitOn: 'sky', auth: 'welcome', code: false, ok18: false, okTerms: false, legal: null, pinOpen: false, pin: '', learner: 'owner', addOpen: false, switchOpen: false, helpOpen: false, lesson: null, mapMod: 'Olympiad maths 1–6',
     // slice: the demo's switch — 'first', the first slice with adults, or 'later', with what epics E4 of app and E11 bring.
     courseOn: false, courseGrade: 3, courseConn: [1, 2, 3, 4, 5],
@@ -4694,7 +4735,9 @@ class Component extends DCLogic {
   }
 
   // Text as strokes of a hand, glyph by glyph, H high from its top at y: how the tutor writes on the sheet in the demo.
-  hand(text, x, y, H, extra) {
+  hand(text, x, y, H, extra) { return this.handPts(text, x, y, H).map((pts) => ({ ...this.strokeOf(pts), ...(extra || {}) })); }
+  // The same text as the points of its strokes, for a sheet that keeps points, as the lesson's does.
+  handPts(text, x, y, H) {
     const out = [];
     let at = x, k = 0;
     for (const ch of text) {
@@ -4703,7 +4746,7 @@ class Component extends DCLogic {
       for (const line of g.s) {
         k++;
         const pts = line.map(([u, v], i) => [at + u * H + Math.sin(k * 1.7 + i) * H * 0.012, y + v * H + Math.cos(k * 2.3 + i) * H * 0.012]);
-        out.push({ ...this.strokeOf(pts), ...(extra || {}) });
+        out.push(pts);
       }
       at += g.w * H;
     }
@@ -5605,7 +5648,7 @@ class Component extends DCLogic {
     if (s.quotaOut) return this.setState({ verdict: { kind: 'info', title: 'Not checked', line: QUOTA_READ } });
     const got = ol ? this.circled(t) : [];
     const inner = this.within(t), n = s.ptries[k] || 0, tried = !t.nokey && (!ol || got.length === 1);
-    this.setState({ dbgBusy: this.dbgOn(), verdict: this.reading(1), ptries: tried ? { ...s.ptries, [k]: n + 1 } : s.ptries, pmark: null, vmarks: null });
+    this.setState({ dbgBusy: this.dbgOn(), verdict: this.reading(1), ptries: tried ? { ...s.ptries, [k]: n + 1 } : s.ptries, pmark: null, prung: null, pfind: null, vmarks: null });
     // As the Log of the demo, the first Check of a task with the models as admitted goes on from Haiku to Sonnet.
     const further = tried && n === 0 && s.dbgFirst.model === 'admitted' && !s.dbgSecond.on;
     const finish = () => {
@@ -5638,9 +5681,14 @@ class Component extends DCLogic {
         this.settle({ kind: 'ok', title: 'Correct', line: brief }, brief, { status: { ...this.state.status, [k]: 'done' }, answers: ol ? { ...this.state.answers, [k]: got[0] } : this.state.answers }, null, k);
         return this.aiSay('That’s it — well done. What helped you most here?');
       }
-      // "Show where": the place of the first mistake, by the box the tutor returns — in the demo the learner's latest stroke.
-      this.settle({ kind: 'no', title: 'Not yet', line: brief }, brief, { status: { ...this.state.status, [k]: 'wrong' }, pmark: this.markAt(t) }, null, k);
-      this.aiSay(t.manual ? GEN.hint : t.hint, { kind: 'hint', label: 'Hint' });
+      // "Show where": the line marker under the line of the first mistake, by the box the tutor returns — in the demo the line
+      // the task names, else the latest stroke's —, and the rung's words in its pop-over, not in the panel. A task from paper has
+      // the box from its Check; a task of a module from the call of the rung's words, which comes after the verdict.
+      const pm = this.state.hintMode === 'where' ? this.markAt(t) : null, pr = pm && { key: k, rung: 1, alt: false, busy: null, open: false };
+      const after = !!pm && this.isAdaptive(this.state);
+      this.settle({ kind: 'no', title: 'Not yet', line: brief }, brief, { status: { ...this.state.status, [k]: 'wrong' }, pmark: after ? null : pm, prung: after ? null : pr, pfind: after ? k : null }, null, k);
+      if (after) return this.later(() => { if (this.ctx().key === k && this.state.pfind === k) this.setState({ pmark: pm, prung: pr, pfind: null }); }, 1100);
+      if (!pm) this.aiSay(this.rungsOf(t)[0], { kind: 'hint', label: 'Hint' });
     };
     this.later(() => {
       if (this.ctx().key !== k) return;
@@ -5682,22 +5730,61 @@ class Component extends DCLogic {
 
   strokesOf(t) { const s = this.state; return (s.strokes[this.tkey(t.id)] || []).length + (s.strokes[this.clipKey()] || []).length; }
 
-  // The latest stroke of the work, on the sheet or on the tracing paper, and how many strokes there are: the mark goes once the work changes.
+  // The line of the first mistake, on the sheet or on the tracing paper, whichever the latest stroke is on, and how many strokes
+  // there are: the marker goes once the work changes. The demo's box of the first mistake is the line the task names, from the
+  // top, or the latest stroke's; canvas widens the box to its line as markLines does.
   markAt(t) {
     const s = this.state, main = s.strokes[this.tkey(t.id)] || [], clip = s.strokes[this.clipKey()] || [];
     const lm = main.length ? main[main.length - 1] : null, lc = clip.length ? clip[clip.length - 1] : null;
     const onClip = lc && (!lm || (lc.ts || 0) > (lm.ts || 0));
     const st = onClip ? lc : lm;
     if (!st || !st.bb) return null;
-    return { key: this.tkey(t.id), layer: onClip ? 'clip' : 'main', bb: st.bb, n: main.length + clip.length };
+    const lines = this.markLines((onClip ? clip : main).filter((x) => x.bb));
+    const mid = (st.bb[1] + st.bb[3]) / 2, own = lines.findIndex((l) => mid >= l[1] && mid <= l[3]);
+    const bb = t.mistakeLine != null ? lines[Math.min(t.mistakeLine, lines.length - 1)] : lines[own < 0 ? lines.length - 1 : own];
+    return { key: this.tkey(t.id), layer: onClip ? 'clip' : 'main', bb, n: main.length + clip.length };
   }
-  // A wavy line under a box: half a square of the sheet in wavelength.
-  wavyD(bb) {
-    const y = bb[3] + 7, x0 = bb[0] - 6, x1 = bb[2] + 6;
-    let d = 'M' + x0.toFixed(1) + ' ' + y.toFixed(1);
-    for (let x = x0, up = true; x < x1; x += 7, up = !up) d += ' Q' + (x + 3.5).toFixed(1) + ' ' + (up ? y - 4 : y + 4) + ' ' + Math.min(x + 7, x1).toFixed(1) + ' ' + y;
-    return d;
+  // The lines of a work, top to bottom, each the box of its strokes: a line's band of height is its topmost stroke's left, and
+  // every stroke whose own height lies at least half within the band joins it.
+  markLines(list) {
+    const left = list.slice().sort((a, b) => a.bb[1] - b.bb[1]), out = [];
+    while (left.length) {
+      const band = left[0].bb, inLine = (b) => Math.min(b[3], band[3]) - Math.max(b[1], band[1]) >= (b[3] - b[1]) / 2;
+      const line = left.filter((x) => inLine(x.bb));
+      out.push([Math.min(...line.map((x) => x.bb[0])), Math.min(...line.map((x) => x.bb[1])), Math.max(...line.map((x) => x.bb[2])), Math.max(...line.map((x) => x.bb[3]))]);
+      for (const x of line) left.splice(left.indexOf(x), 1);
+    }
+    return out;
   }
+  // The ladder of a task as the demo has it: three rungs and their words in other words where the task gives them.
+  rungsOf(t) { return t.rungs || [t.manual ? GEN.hint : t.hint]; }
+  altsOf(t) { return t.alts || [t.manual ? GEN.alt : t.alt]; }
+  // The line marker's pop-over: a tap opens or shuts it. More hint raises the rung with no new wrong answer — on a task from
+  // paper from the Check's ladder at once, on a task of a module by the call of the rung's words —, and Explain differently,
+  // once a rung, is a call too; while a call goes the pop-over keeps the tutor's sign of writing (R168: no skeleton).
+  popSet(up) { const p = this.state.prung; if (p) this.setState({ prung: { ...p, ...up } }); }
+  popPress = () => { const p = this.state.prung; if (p) this.popSet({ open: !p.open }); };
+  popClose = () => this.popSet({ open: false });
+  popMore = () => {
+    const p = this.state.prung;
+    if (!p || p.busy || p.rung >= this.rungsOf(this.task()).length) return;
+    if (!this.isAdaptive(this.state)) return this.popSet({ rung: p.rung + 1, alt: false });
+    this.popSet({ busy: 'more' });
+    this.later(() => this.popSet({ busy: null, rung: p.rung + 1, alt: false }), 1100);
+  };
+  // More hint in the tutor's panel, where no marker holds the rung: the next rung's words come into the conversation.
+  panelMore = () => {
+    const s = this.state, k = this.ctx().key, r = (s.qrung[k] || 1) + 1, rungs = this.rungsOf(this.task());
+    if (r > rungs.length) return;
+    this.setState({ qrung: { ...s.qrung, [k]: r } });
+    this.aiSay(rungs[r - 1], { kind: 'hint', label: 'Hint ' + r });
+  };
+  popAlt = () => {
+    const p = this.state.prung;
+    if (!p || p.busy || p.alt) return;
+    this.popSet({ busy: 'alt' });
+    this.later(() => this.popSet({ busy: null, alt: true }), 1100);
+  };
 
   next = () => {
     const s = this.state;
@@ -6481,10 +6568,25 @@ class Component extends DCLogic {
       const cur = id === s.current;
       return { num: r.manual ? 'F' : id, label: r.label, cap: this.tname(r), done: st === 'done', wrong: st === 'wrong', over: st === 'nokey', todo: !st, bg: cur ? 'rgba(0,113,227,0.10)' : 'transparent', numBg: cur ? '#0071E3' : 'rgba(118,118,128,0.14)', numFg: cur ? '#FFFFFF' : '#1D1D1F', pick: () => this.pickTask(id) };
     });
-    // The wavy mark of "Show where": while the mode is on, the task is "Not yet" and the work has not changed since.
+    // The line marker of "Show where": while the mode is on, the task is "Not yet" and the work has not changed since.
     const pm = s.pmark, markOn = isSolve && s.hintMode === 'where' && pm && pm.key === this.tkey(t.id) && s.status[pm.key] === 'wrong'
       && (s.strokes[pm.key] || []).length + (s.strokes[this.clipKey()] || []).length === pm.n;
-    const mark = markOn ? [{ d: this.wavyD(pm.bb), label: 'Tutor’s mark: where the mistake is' }] : [];
+    const pr = markOn && s.prung && s.prung.key === pm.key ? s.prung : null, popOpen = !!(pr && pr.open);
+    const mark = markOn ? [{ x: pm.bb[0] - 8, y: (pm.bb[1] + pm.bb[3]) / 2 - Math.max(pm.bb[3] - pm.bb[1] + 12, 44) / 2, w: pm.bb[2] - pm.bb[0] + 16, h: Math.max(pm.bb[3] - pm.bb[1] + 12, 44),
+      open: String(popOpen), bg: popOpen ? '#FFE066' : '#FFEB99', label: 'Tutor’s mark: where the mistake is. Open the hint', press: this.popPress }] : [];
+    let pop = { on: false };
+    if (popOpen) {
+      const m = mark[0], z = s.view.z, PW = PH ? Math.min(300, dim.W - 32) : 300, cxy = this.clipXY();
+      const sx = pm.layer === 'clip' ? cxy.x + m.x : (m.x - s.view.x) * z, sy = pm.layer === 'clip' ? cxy.y + 26 + m.y + m.h : (m.y + m.h - s.view.y) * z;
+      const x = Math.max(16, Math.min(sx, dim.W - PW - 16)), rungs = this.rungsOf(t), alts = this.altsOf(t), of = rungs.length;
+      const words = pr.alt ? alts[Math.min(pr.rung, alts.length) - 1] : rungs[pr.rung - 1], busy = !!pr.busy, step = 'Hint ' + pr.rung + ' of ' + of;
+      pop = { on: true, x: Math.round(x), y: Math.round(sy + 10), w: PW, ax: Math.round(Math.max(16, Math.min(sx + 28 - x, PW - 28))), aria: 'Tutor’s hint, ' + step, step, busy, idle: !busy, words, altOn: pr.alt && !busy,
+        dots: rungs.map((_, i) => i < pr.rung ? { bg: '#9A5B00', ring: 'none' } : { bg: '#FFFFFF', ring: 'inset 0 0 0 1.5px #C7C7CC' }),
+        alt: this.popAlt, altOff: pr.alt || busy, altBg: pr.alt || busy ? 'rgba(118,118,128,0.08)' : 'rgba(255,255,255,0.9)', altFg: pr.alt || busy ? '#6E6E73' : '#0071E3',
+        moreOn: pr.rung < of, more: this.popMore, moreOff: busy, moreBg: busy ? 'rgba(118,118,128,0.08)' : 'rgba(255,204,0,0.20)', moreFg: busy ? '#6E6E73' : '#9A5B00',
+        report: () => this.setState({ report: 'pop-' + pm.key + '-' + pr.rung, reportWords: words, reportKind: null, reportErr: false }), close: this.popClose };
+    }
+    const finding = isSolve && s.pfind === this.tkey(t.id);
     // The ticks and crosses of a frame of several tasks: while its verdict stands and the work has not changed since.
     const vm = s.vmarks, vmOn = isSolve && vm && vm.key === this.tkey(t.id) && s.status[vm.key] && this.strokesOf(t) === vm.n;
 
@@ -6525,7 +6627,9 @@ class Component extends DCLogic {
       : isPick ? (s.askUndo && s.askUndo.d === s.captured ? [act('Undo', this.undoAsk, false, false)] : [])
       : isTask ? (this.ended() ? [] : [...(rowHint ? [] : [act('Hint', this.askHint, false, true)]), act('Explain differently', () => this.lesAlt(), !hinted, false)])
       : pOver ? [act('Next task', () => this.next(), false, false)]
-      : [...(rowHint ? [] : [act('Hint', this.askHint, false, true)]), act('Explain differently', () => this.reply('alt'), !hinted, false)];
+      : [...(rowHint ? [] : [act('Hint', this.askHint, false, true)]), ...(markOn ? [] : [act('Explain differently', () => this.reply('alt'), !hinted, false)]),
+        // With the marker the rung and its two buttons are in its pop-over; under "Questions only" More hint stands here instead.
+        ...(isSolve && st === 'wrong' && s.hintMode !== 'where' && (s.qrung[c.key] || 1) < this.rungsOf(this.task()).length ? [act('More hint', this.panelMore, false, true)] : [])];
     const pip = this.isPip(s), later = s.slice === 'later';
     const status = s.listening ? { text: 'Listening…', fg: '#0071E3', bars: true }
       : s.drawing || (s.typing && s.grown != null && s.grown === kit.ctx.key) ? { text: 'Writing on the sheet…', fg: '#0071E3', bars: true }
@@ -6566,7 +6670,7 @@ class Component extends DCLogic {
       noteWrap: !PH && s.chatOpen ? { ws: 'normal', w: '456px' } : { ws: 'nowrap', w: 'auto' },
       pickNote: 'The AI looked at the whole page to find the tasks. The photo stays on this ' + this.devName() + '. Drag a frame round a task it missed.',
       frames, frameDown: this.frameDown, frameMove: this.frameMove, frameUp: this.frameUp, liveFrame: !!s.liveBox && s.liveLayer === 'frame', liveBox: s.liveBox || { x: 0, y: 0, w: 0, h: 0 },
-      wavy: markOn && pm.layer === 'main' ? mark : [], clipWavy: markOn && pm.layer === 'clip' ? mark : [],
+      lineMark: markOn && pm.layer === 'main' ? mark : [], clipMark: markOn && pm.layer === 'clip' ? mark : [], pop,
       clipVerdicts: vmOn ? vm.marks.map(({ r, ok }, i) => ({ x: Math.round((r.x + r.w - 44 - t.x) * cf), y: Math.round((r.y + 22 - t.y) * cf),
         d: ok ? 'M7 12.5l3.5 3.5L17 8.5' : 'M8 8l8 8M16 8l-8 8', color: ok ? '#15803D' : '#B45309', label: 'Task ' + (i + 1) + ': ' + (ok ? 'correct' : 'not yet') })) : [],
       pbar: isSolve, pover: pOver, pHint: !pOver,
@@ -6601,7 +6705,7 @@ class Component extends DCLogic {
         lasso: () => this.setState({ areaMode: 'lasso', selMenu: false }), rect: () => this.setState({ areaMode: 'rect', selMenu: false }) },
       taskRows,
       vShow: !!v && !s.chatOpen && (isSolve || isTask), vOk: !!v && v.kind === 'ok', vNo: !!v && v.kind === 'no', vInfo: !!v && v.kind === 'info', vReading: reading && !closer, vCloser: closer, vTrack: closer ? this.trackOf() : [], vDone: !!v && v.kind === 'done',
-      vTitle: v ? v.title : '', vLine: v ? v.line : '',
+      vTitle: v ? v.title : '', vLine: v ? (v.kind === 'no' && finding ? v.line + ' · The tutor is finding the place of the mistake…' : v.kind === 'no' && markOn ? v.line + ' · Tap the yellow marker for a hint' : v.line) : '',
       doneGo: this.isBoard(s) ? this.back : this.retake, doneWords: this.isBoard(s) ? (s.fromCog ? 'Back to the map' : 'Back to Home') : 'New photo',
       cardOpen: s.cardOpen, cardChevron: s.cardOpen ? 0 : -90, cardToggleLabel: s.cardOpen ? 'Hide the task' : 'Show the task',
       clipDown: this.clipDown, clipMove: this.clipMove, clipUp: this.clipUp,
@@ -6679,7 +6783,7 @@ class Component extends DCLogic {
       openChat: this.openChat, closeChat: this.closeChat, askHint: this.askHint,
 
       isSignin: s.screen === 'signin', isOwner: s.screen === 'owner', isWho: s.screen === 'who', isWait: s.screen === 'wait', isHome: s.screen === 'home',
-      isSigns: s.screen === 'signs', signsDevice: this.phone() ? 'phone' : 'ipad', signsPip: this.isPip(), signsBack: () => this.setState({ screen: 'home' }), openingShow: (!!s.taskOpening && s.screen === 'home') || (!!s.cogOpening && s.screen === 'cog'),
+      isSigns: s.screen === 'signs', signsDevice: this.phone() ? 'phone' : 'ipad', signsPip: this.isPip(), signsHintMode: s.hintMode, signsBack: () => this.setState({ screen: 'home' }), openingShow: (!!s.taskOpening && s.screen === 'home') || (!!s.cogOpening && s.screen === 'cog'),
       // The map's goal: before 0.3 s a clear cover alone, then the window, saying what is being done.
       openingCard: !(s.screen === 'cog' && s.cogOpening === 'cover'), openingBg: s.screen === 'cog' && s.cogOpening === 'cover' ? 'transparent' : 'rgba(15,18,40,0.28)',
       openingWords: s.screen === 'cog' ? 'Saving the goal…' : 'Getting the task ready…',
