@@ -61,6 +61,8 @@ export declare type SubmitWorkRequest = Message<"novatrail.api.v1.SubmitWorkRequ
    * The options tapped on the tracing paper, one for each answer slot bound `choice` that the
    * learner tapped one of, in the task's order; or the one option of `AttemptStart.answer_options`
    * tapped, which the program judges by the key as the value of the slot, with no work and no AI.
+   * On the last answer, one of `LastAnswer.answer_options`: another, the option taken out too,
+   * gets the code `invalid_argument`.
    *
    * @generated from field: repeated novatrail.api.v1.TappedChoice tapped_choices = 5;
    */
@@ -149,7 +151,8 @@ export declare type SubmitWorkResponse = Message<"novatrail.api.v1.SubmitWorkRes
   solved?: SolvedTask | undefined;
 
   /**
-   * What comes next, beside `solved`: absent on a task from paper.
+   * What comes next, beside `solved` and beside `closed` `CLOSE_REASON_ANSWERS_USED_UP`: absent on
+   * a task from paper.
    *
    * @generated from field: novatrail.api.v1.Next next = 5;
    */
@@ -163,6 +166,24 @@ export declare type SubmitWorkResponse = Message<"novatrail.api.v1.SubmitWorkRes
    * @generated from field: string tutor_words = 6;
    */
   tutorWords: string;
+
+  /**
+   * Why this submission closed the attempt: `CLOSE_REASON_CORRECT` beside `solved`,
+   * `CLOSE_REASON_ANSWERS_USED_UP` when it was a wrong answer on the last answer, or the first
+   * wrong option tapped that would leave a single option; `CLOSE_REASON_UNSPECIFIED` while the
+   * attempt stays open.
+   *
+   * @generated from field: novatrail.api.v1.CloseReason closed = 7;
+   */
+  closed: CloseReason;
+
+  /**
+   * The last answer, when this submission was the first wrong option tapped and the attempt stays
+   * open: absent otherwise, a repeat with the same idempotency key aside.
+   *
+   * @generated from field: novatrail.api.v1.LastAnswer last_answer = 8;
+   */
+  lastAnswer?: LastAnswer | undefined;
 };
 
 /**
@@ -170,6 +191,37 @@ export declare type SubmitWorkResponse = Message<"novatrail.api.v1.SubmitWorkRes
  * Use `create(SubmitWorkResponseSchema)` to create a new message.
  */
 export declare const SubmitWorkResponseSchema: GenMessage<SubmitWorkResponse>;
+
+/**
+ * The last answer of a task with answer options: the first wrong option tapped leaves the attempt
+ * one more answer, by a tap or by Check, and a wrong one closes it `CLOSE_REASON_ANSWERS_USED_UP`.
+ * Wrong answers written before it, and their rungs, count as before.
+ *
+ * @generated from message novatrail.api.v1.LastAnswer
+ */
+export declare type LastAnswer = Message<"novatrail.api.v1.LastAnswer"> & {
+  /**
+   * The options left, the wrong option tapped taken out, in a new order the attempt's seed
+   * shuffles, the same at every read: `app` shows these in place of `AttemptStart.answer_options`.
+   *
+   * @generated from field: repeated string answer_options = 1;
+   */
+  answerOptions: string[];
+
+  /**
+   * The wrong option tapped that gave the last answer, as `AttemptStart.answer_options` writes it:
+   * `app` names it struck out with the rung's words, not among the options.
+   *
+   * @generated from field: string removed_option = 2;
+   */
+  removedOption: string;
+};
+
+/**
+ * Describes the message novatrail.api.v1.LastAnswer.
+ * Use `create(LastAnswerSchema)` to create a new message.
+ */
+export declare const LastAnswerSchema: GenMessage<LastAnswer>;
 
 /**
  * The submission of an essay: no longer used, as `SubmitEssay`.
@@ -2201,8 +2253,9 @@ export declare type SolvedTask = Message<"novatrail.api.v1.SolvedTask"> & {
 export declare const SolvedTaskSchema: GenMessage<SolvedTask>;
 
 /**
- * What comes next once an attempt is closed by a correct answer. A repeat of `SubmitWork` with the
- * same idempotency key gets the same.
+ * What comes next once an attempt is closed by a correct answer, or with its answers used up: in a
+ * lesson, either ends the task's segment. A repeat of `SubmitWork` with the same idempotency key
+ * gets the same.
  *
  * @generated from message novatrail.api.v1.Next
  */

@@ -214,6 +214,8 @@ message SubmitWorkRequest {
   // The options tapped on the tracing paper, one for each answer slot bound `choice` that the
   // learner tapped one of, in the task's order; or the one option of `AttemptStart.answer_options`
   // tapped, which the program judges by the key as the value of the slot, with no work and no AI.
+  // On the last answer, one of `LastAnswer.answer_options`: another, the option taken out too,
+  // gets the code `invalid_argument`.
   repeated TappedChoice tapped_choices = 5;
   // The learner's own key and its provider: with a profile of its owner, when AI reads the work.
   // Its provider names the route of the engine's choice in `next` too.
@@ -248,12 +250,33 @@ message SubmitWorkResponse {
   // The solved task, when every item is correct and the attempt is closed `CLOSE_REASON_CORRECT`:
   // empty on a task from paper, which has no key and shows no solution.
   SolvedTask solved = 4;
-  // What comes next, beside `solved`: absent on a task from paper.
+  // What comes next, beside `solved` and beside `closed` `CLOSE_REASON_ANSWERS_USED_UP`: absent on
+  // a task from paper.
   Next next = 5;
   // On a task from paper, the tutor's words of the Check, once they passed the leak check, in the
   // language of the interface: after every verdict, a correct one too. Empty on a task of a
   // module, and when the Check gave none or came to an outcome.
   string tutor_words = 6;
+  // Why this submission closed the attempt: `CLOSE_REASON_CORRECT` beside `solved`,
+  // `CLOSE_REASON_ANSWERS_USED_UP` when it was a wrong answer on the last answer, or the first
+  // wrong option tapped that would leave a single option; `CLOSE_REASON_UNSPECIFIED` while the
+  // attempt stays open.
+  CloseReason closed = 7;
+  // The last answer, when this submission was the first wrong option tapped and the attempt stays
+  // open: absent otherwise, a repeat with the same idempotency key aside.
+  LastAnswer last_answer = 8;
+}
+
+// The last answer of a task with answer options: the first wrong option tapped leaves the attempt
+// one more answer, by a tap or by Check, and a wrong one closes it `CLOSE_REASON_ANSWERS_USED_UP`.
+// Wrong answers written before it, and their rungs, count as before.
+message LastAnswer {
+  // The options left, the wrong option tapped taken out, in a new order the attempt's seed
+  // shuffles, the same at every read: `app` shows these in place of `AttemptStart.answer_options`.
+  repeated string answer_options = 1;
+  // The wrong option tapped that gave the last answer, as `AttemptStart.answer_options` writes it:
+  // `app` names it struck out with the rung's words, not among the options.
+  string removed_option = 2;
 }
 
 // The submission of an essay: no longer used, as `SubmitEssay`.
@@ -1004,8 +1027,9 @@ message SolvedTask {
   repeated string criteria = 4;
 }
 
-// What comes next once an attempt is closed by a correct answer. A repeat of `SubmitWork` with the
-// same idempotency key gets the same.
+// What comes next once an attempt is closed by a correct answer, or with its answers used up: in a
+// lesson, either ends the task's segment. A repeat of `SubmitWork` with the same idempotency key
+// gets the same.
 message Next {
   // In a lesson, the segment that comes next; outside a lesson, the engine's choice.
   oneof next {

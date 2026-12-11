@@ -699,7 +699,8 @@
             "abandoned",
             "unchecked",
             "not_suitable",
-            "done"
+            "done",
+            "answers_used_up"
           ],
           "description": "Why the attempt was closed; absent while it is open."
         },

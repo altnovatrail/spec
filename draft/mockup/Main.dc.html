@@ -639,6 +639,14 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
 .ph-topt.right{background:#248A3D;box-shadow:none;color:#FFFFFF;font-weight:600}
 .ph-topt.wrong{background:#FFF1E6;box-shadow:inset 0 0 0 1.5px #FF9500;color:#A04100;text-decoration:line-through}
 .ph-topt.off{opacity:.4;cursor:default}
+/* The last answer: after the first wrong option tapped, the options left, reshuffled, each white in a ring of the accent, on a blue band
+   under two pips and its line; once the answers are used up, the band grey again and every option faded. */
+.ph-topts.last{background:#EEF4FF;border-top-color:#CFE0FA}
+.ph-topt.last{background:#FFFFFF;box-shadow:inset 0 0 0 1.5px #0071E3;color:#0058B8}
+.ph-thead{flex-basis:100%;display:flex;align-items:center;justify-content:center;font-weight:600;line-height:1.2;white-space:nowrap}
+.ph-tpips{display:flex}
+.ph-tpip{flex:none;border-radius:50%}
+.ph-vgone{display:inline-flex;align-items:center;height:22px;margin-left:6px;padding:0 8px;border-radius:999px;background:#FFF1E6;color:#A04100;font-weight:500;text-decoration:line-through;vertical-align:middle}
 /* The option tapped while its answer is checked by the key: chosen, in a ring of the accent — canvas's 3 px wide and 3 px off its edge
    at its 15 px letters, so .2em and .4em, inside the gap between the chips —, whose opacity goes 0 → 1 → 0 every 1.2 s, begun at its
    peak so that a snapshot shows it, and stands whole and still under reduced motion. */
@@ -938,7 +946,7 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
       <sc-if value="{{tr.busy}}" hint-placeholder-val="{{ false }}"><div class="ph-tscan"><i></i></div></sc-if>
       <div data-w="{{clip.w}}" data-layer="clip" onPointerDown="{{inkDown}}" onPointerMove="{{inkMove}}" onPointerUp="{{inkUp}}" onPointerCancel="{{inkUp}}" style="position: absolute; inset: 0; touch-action: none"></div>
       <sc-if value="{{tr.reveal}}" hint-placeholder-val="{{ false }}"><button class="ph-treveal" aria-label="Answer options" aria-expanded="false" onClick="{{tr.open}}" style="right: {{tr.btnIn}}px; bottom: {{tr.btnIn}}px; width: {{tr.btnS}}px; height: {{tr.btnS}}px"><svg width="{{tr.iconS}}" height="{{tr.iconS}}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"></path><circle cx="4.5" cy="6" r="1.2" fill="currentColor"></circle><circle cx="4.5" cy="12" r="1.2" fill="currentColor"></circle><circle cx="4.5" cy="18" r="1.2" fill="currentColor"></circle></svg></button></sc-if>
-      <sc-if value="{{tr.choice}}" hint-placeholder-val="{{ false }}"><div class="ph-topts" role="group" aria-label="Answer options" style="top: {{tr.optsY}}px; gap: {{tr.optsGap}}px; padding: {{tr.bandPad}}; font-size: {{tr.optsFs}}px"><sc-for list="{{tr.opts}}" as="o" hint-placeholder-count="0"><button class="ph-topt {{o.cls}}" aria-pressed="{{o.on}}" aria-disabled="{{o.shut}}" aria-busy="{{o.busy}}" onClick="{{o.pick}}" style="height: {{tr.optsH}}px; padding: 0 {{tr.optsPx}}px"><sc-if value="{{o.right}}" hint-placeholder-val="{{ false }}"><svg width="{{tr.tickS}}" height="{{tr.tickS}}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></sc-if>{{o.s}}</button></sc-for><span role="status" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap">{{tr.told}}</span></div></sc-if>
+      <sc-if value="{{tr.choice}}" hint-placeholder-val="{{ false }}"><div class="ph-topts {{tr.bandCls}}" role="group" aria-label="Answer options" style="top: {{tr.optsY}}px; gap: {{tr.optsGap}}px; padding: {{tr.bandPad}}; font-size: {{tr.optsFs}}px"><sc-if value="{{tr.head.on}}" hint-placeholder-val="{{ false }}"><div class="ph-thead" style="gap: {{tr.head.gap}}px; font-size: {{tr.head.fs}}px; color: {{tr.head.fg}}"><span class="ph-tpips" role="img" aria-label="{{tr.head.aria}}" style="gap: {{tr.head.gap}}px"><sc-for list="{{tr.head.pips}}" as="p" hint-placeholder-count="2"><span class="ph-tpip" style="width: {{tr.head.pip}}px; height: {{tr.head.pip}}px; background: {{p.bg}}; box-shadow: {{p.ring}}"></span></sc-for></span><span>{{tr.head.text}}</span></div></sc-if><sc-for list="{{tr.opts}}" as="o" hint-placeholder-count="0"><button class="ph-topt {{o.cls}}" aria-pressed="{{o.on}}" aria-disabled="{{o.shut}}" aria-busy="{{o.busy}}" onClick="{{o.pick}}" style="height: {{tr.optsH}}px; padding: 0 {{tr.optsPx}}px"><sc-if value="{{o.right}}" hint-placeholder-val="{{ false }}"><svg width="{{tr.tickS}}" height="{{tr.tickS}}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></sc-if>{{o.s}}</button></sc-for><span role="status" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap">{{tr.told}}</span></div></sc-if>
       <sc-for list="{{clipPaths}}" as="p" hint-placeholder-count="0">
         <svg width="{{clip.w}}" height="{{clip.h}}" style="position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none" aria-hidden="true"><path d="{{p.d}}" transform="{{p.tf}}" style="fill: none; stroke: {{p.color}}; stroke-width: {{p.w}}px; opacity: {{p.op}}; stroke-linecap: round; stroke-linejoin: round"></path></svg>
       </sc-for>
@@ -1518,6 +1526,7 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
               <span style="flex: none; width: 22px; height: 22px; border-radius: 11px; background: {{m.dotBg}}; color: {{m.dotFg}}; display: flex; align-items: center; justify-content: center">
                 <sc-if value="{{m.rOk}}" hint-placeholder-val="{{ false }}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></sc-if>
                 <sc-if value="{{m.rNo}}" hint-placeholder-val="{{ false }}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" aria-hidden="true"><path d="M12 6v8M12 18v.5"></path></svg></sc-if>
+                <sc-if value="{{m.rSpent}}" hint-placeholder-val="{{ false }}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"></path><path d="M3 4v5h5"></path></svg></sc-if>
                 <sc-if value="{{m.rShown}}" hint-placeholder-val="{{ false }}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M7 8h10M7 12h10M7 16h6"></path></svg></sc-if>
                 <sc-if value="{{m.rInfo}}" hint-placeholder-val="{{ false }}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16l-1 4z"></path></svg></sc-if>
                 <sc-if value="{{m.rKey}}" hint-placeholder-val="{{ false }}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15.5" r="4"></circle><path d="M10.9 12.6L20 3.5M16.5 7l3 3"></path></svg></sc-if>
@@ -1806,10 +1815,12 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
       <sc-if value="{{vCloser}}" hint-placeholder-val="{{ false }}"><span class="nt-ring" style="flex: none; width: 36px; height: 36px; border-radius: 18px; background: rgba(0,113,227,0.10); display: flex; align-items: center; justify-content: center"><span class="nt-spin" style="width: 22px; height: 22px; border-radius: 11px; border: 2.5px solid rgba(0,113,227,0.18); border-top-color: #0071E3; box-sizing: border-box"></span></span></sc-if>
       <sc-if value="{{vShown}}" hint-placeholder-val="{{ false }}"><span style="flex: none; width: 36px; height: 36px; border-radius: 18px; background: rgba(118,118,128,0.14); color: #3A3A3C; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3.5h7l4 4V19a1.5 1.5 0 0 1-1.5 1.5h-9.5A1.5 1.5 0 0 1 5.5 19V5A1.5 1.5 0 0 1 7 3.5z"></path><path d="M8.5 12h7M8.5 15.5h5"></path></svg></span></sc-if>
       <sc-if value="{{vDone}}" hint-placeholder-val="{{ false }}"><span style="flex: none; width: 36px; height: 36px; border-radius: 18px; background: #248A3D; color: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"></path></svg></span></sc-if>
+      <!-- The answers used up: a calm sign of a task that comes back, not the red one of Not yet; the key is not shown. -->
+      <sc-if value="{{vSpent}}" hint-placeholder-val="{{ false }}"><span style="flex: none; width: 36px; height: 36px; border-radius: 18px; background: #E5F0FF; color: #0058B8; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"></path><path d="M3 4v5h5"></path></svg></span></sc-if>
       <sc-if value="{{vNoKey}}" hint-placeholder-val="{{ false }}"><span style="flex: none; width: 36px; height: 36px; border-radius: 18px; background: rgba(118,118,128,0.14); color: #3A3A3C; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 9.3a2.5 2.5 0 0 1 4.9.7c0 1.7-2.4 2.1-2.4 3.8M12 17v.2"></path><circle cx="12" cy="12" r="9"></circle></svg></span></sc-if>
       <div class="ph-vtext" style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
         <span style="font-size: 15px; font-weight: 600">{{vTitle}}</span>
-        <span style="font-size: 13px; line-height: 1.35; color: #6E6E73">{{vLine}}</span>
+        <span style="font-size: 13px; line-height: 1.35; color: #6E6E73">{{vLine}}<sc-if value="{{vGone}}" hint-placeholder-val="{{ false }}"> <span class="ph-vgone">{{vGoneText}}</span></sc-if>{{vTail}}</span>
         <sc-if value="{{vCloser}}" hint-placeholder-val="{{ false }}">
           <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 5px">
             <sc-for list="{{vTrack}}" as="m" hint-placeholder-count="5">
@@ -1823,6 +1834,7 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
       <sc-if value="{{vNo}}" hint-placeholder-val="{{ false }}"><button onClick="{{askHint}}" style="height: 44px; padding: 0 14px; border-radius: 22px; color: #0071E3; font-size: 14px; font-weight: 600">Hint</button><button onClick="{{dismiss}}" style="height: 44px; padding: 0 16px; border-radius: 22px; background: rgba(0,113,227,0.10); color: #0071E3; font-size: 14px; font-weight: 600">Try again</button></sc-if>
       <sc-if value="{{vInfo}}" hint-placeholder-val="{{ false }}"><button onClick="{{dismiss}}" style="height: 44px; padding: 0 16px; border-radius: 22px; background: rgba(0,113,227,0.10); color: #0071E3; font-size: 14px; font-weight: 600">OK</button></sc-if>
       <sc-if value="{{vNoKey}}" hint-placeholder-val="{{ false }}"><button onClick="{{askHint}}" style="height: 44px; padding: 0 14px; border-radius: 22px; color: #0071E3; font-size: 14px; font-weight: 600">Hint</button><button onClick="{{next}}" style="height: 44px; padding: 0 16px; border-radius: 22px; background: rgba(0,113,227,0.10); color: #0071E3; font-size: 14px; font-weight: 600">Next</button></sc-if>
+      <sc-if value="{{vSpent}}" hint-placeholder-val="{{ false }}"><button onClick="{{next}}" style="flex: none; height: 44px; padding: 0 18px; border-radius: 22px; background: #0071E3; color: #FFFFFF; font-size: 14px; font-weight: 600; white-space: nowrap">Next task</button></sc-if>
       <sc-if value="{{vDone}}" hint-placeholder-val="{{ false }}"><button onClick="{{doneGo}}" style="height: 44px; padding: 0 16px; border-radius: 22px; background: #0071E3; color: #FFFFFF; font-size: 14px; font-weight: 600">{{doneWords}}</button></sc-if>
       <sc-if value="{{vCont}}" hint-placeholder-val="{{ false }}"><button onClick="{{les.cont}}" style="height: 44px; padding: 0 18px 0 22px; border-radius: 22px; background: #0071E3; color: #FFFFFF; display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600">Continue<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M8 12h8M13 8.5l3.5 3.5-3.5 3.5"></path></svg></button></sc-if>
     </div>
@@ -3685,6 +3697,8 @@ const SH = [
 const OLY = 'Olympiad maths 1–6';
 // The phone's screen width, the scale of a task's paper there, the room of the tool bar at its left and where the bar ends, px.
 const PHONE = { W: 390, k: 1.12, rail: 76, bar: 68 };
+// The options left on the last answer in a new order, the same each time: the second half first.
+const reshuffled = (a) => { const h = Math.ceil(a.length / 2); return a.slice(h).concat(a.slice(0, h)); };
 // How many rows of chips the options take in a band `room` wide, in the chips' units.
 const optRows = (opts, room) => { let rows = 1, x = 0; for (const o of opts) { const w = 22 + o.length * 5.6; if (x && x + 5.4 + w > room) { rows++; x = w; } else x += (x ? 5.4 : 0) + w; } return rows; };
 // A module's task laid on its paper, in the page's units: on the iPad 40 characters a line at 13, a chip's letters 10.2; on the phone
@@ -3698,7 +3712,9 @@ const layOf = (t, phone) => {
   const y0 = q * (11 + (phone ? wrappedLines(t.text, 30) : Math.ceil(t.text.length / 40)) * 18.2), pic = t.pic ? 34 * q : 0, chipH = phone ? 44 / PHONE.k : 27.2;
   const lay = { phone, q, o, y0, chipH, padX: phone ? 16 : 8, optsY: y0 + (t.pic ? pic : 2 * q) };
   const ch = y0 + 7 * q + pic, rows = t.options ? optRows(t.options, (w - 19 * o) / o) : 0;
-  return { w, lay, ch: Math.round(ch + (t.options ? 37 * o : 0)), ...(t.options ? { chOpen: Math.round(ch + 20.4 * o + rows * chipH + (rows - 1) * 5.4 * o) } : {}) };
+  const chOpen = Math.round(ch + 20.4 * o + rows * chipH + (rows - 1) * 5.4 * o);
+  // The band of the last answer holds the line of its tries above the chips, one gap above them.
+  return { w, lay, ch: Math.round(ch + (t.options ? 37 * o : 0)), ...(t.options ? { chOpen, chLast: chOpen + Math.round(15.5 * o) } : {}) };
 };
 const OM = [
   { id: 1, label: 'Matches in squares', skill: 'Matchstick puzzles', text: 'Each line in the picture is a match. How many matches are in the picture?', pic: 'matches', ans: '10', wrong: '12', mistakeLine: 0,
@@ -4851,7 +4867,7 @@ class Component extends DCLogic {
   // A module solved on the sheet, from its card on home: the check board, its tasks as the picked tasks of a page, and the olympiad module, a task at a time.
   openBoard = () => this.openSheet('sheet');
   openModule = () => this.openSheet('module');
-  openSheet = (captured) => this.setState({ screen: 'canvas', surface: 'paper', stage: 'solve', back: 'home', captured, goalFor: null, fromCog: false, cogOpen: false, frames: { [captured]: [] }, selected: this.pageTasks(captured).map((t) => t.id), current: 1, chosen: {}, optWait: null, skillOpen: false, grid: 'dots',
+  openSheet = (captured) => this.setState({ screen: 'canvas', surface: 'paper', stage: 'solve', back: 'home', captured, goalFor: null, fromCog: false, cogOpen: false, frames: { [captured]: [] }, selected: this.pageTasks(captured).map((t) => t.id), current: 1, chosen: {}, cut: {}, optWait: null, skillOpen: false, grid: 'dots',
     grownOpen: false, bellOpen: false, modsOpen: false, ptries: {}, status: {}, verdict: null, cardOpen: true, tasksOpen: false, more: false, chatOpen: false, helpOpen: false, switchOpen: false, pagesOpen: false,
     view: { z: 1, x: 0, y: 0 }, tSel: false, tMode: 'orig', tScale: 1, tOpaque: {}, clipPos: null });
   // The interactive lesson of grade 1 of the course, Lesson.dc.html, over the whole screen; Back and Home of it come back to Home.
@@ -4994,7 +5010,10 @@ class Component extends DCLogic {
   found(st) {
     st = st || this.state;
     const all = this.pageTasks(st.captured), ids = st.asked[st.captured];
-    const moved = (t) => ({ ...t, ...(t.chOpen && (st.optsOpen || {})[st.captured + '-' + t.id] ? { ch: t.chOpen } : {}), ...(st.boxes || {})[st.captured + '-' + t.id] });
+    const moved = (t) => {
+      const k = st.captured + '-' + t.id;
+      return { ...t, ...(t.chOpen && (st.optsOpen || {})[k] ? { ch: this.lastTry(st, t, k).head ? t.chLast : t.chOpen } : {}), ...(st.boxes || {})[k] };
+    };
     return (ids ? all.filter((t) => ids.includes(t.id)) : all.filter((t) => t.found !== false)).map(moved);
   }
   framesOf(st) { st = st || this.state; return st.frames[st.captured] || []; }
@@ -5016,8 +5035,8 @@ class Component extends DCLogic {
   isAdaptive(st) { st = st || this.state; return st.captured === 'module'; }
   tname(t, st) { st = st || this.state; return t.manual ? 'Your frame ' + (this.framesOf(st).findIndex((f) => f.id === t.id) + 1) : this.isBoard(st) ? 'Task ' + t.id : st.captured === 'olympiad' ? 'Problem ' + t.id : 'Equation (' + t.id + ')'; }
   tkey(id) { return this.state.captured + '-' + id; }
-  // A task from paper is over once it is correct or has no key: its solution is never shown.
-  over(id) { const st = this.state.status[this.tkey(id)]; return st === 'done' || st === 'nokey'; }
+  // A task is over once it is correct, has no key, or has used its answers up: its solution is never shown.
+  over(id) { const st = this.state.status[this.tkey(id)]; return st === 'done' || st === 'nokey' || st === 'spent'; }
   inkKey() {
     const s = this.state;
     if (s.surface === 'sheet' && s.lesson) return this.lesKey(s);
@@ -5224,7 +5243,8 @@ class Component extends DCLogic {
 
   // What a module's task adds to its tracing paper under the statement, in the page's units: its picture, and the options of its
   // answer behind their button. An option judged, and every one once one is correct or while one is checked, takes no tap; once one
-  // is correct, the others fade.
+  // is correct, the others fade. After the first wrong option tapped the next answer is the last: that option leaves the band, the
+  // others stand in a new order on a blue band under two pips; once the answers are used up, every option fades and takes no tap.
   tracingMore(t, k, mod) {
     const s = this.state, r = (n) => Math.round(n * k * 10) / 10;
     const key = this.tkey(t.id), open = !!(s.optsOpen || {})[key], has = mod && !!t.options, L = t.lay || layOf({ text: t.text || '' }, false), q = L.q, os = L.o;
@@ -5234,12 +5254,17 @@ class Component extends DCLogic {
       Object.assign(out, { picX: r(L.padX), picY: r(L.y0), picW: r(96 * q), picH: r(30 * q), picVb: '0 0 96 30', picLines: pic.lines, picDots: pic.dots, picLabel: pic.label });
     }
     if (has) {
-      const tried = (s.chosen || {})[key] || [], solved = tried.includes(t.key), wait = this.optWaitOn(key);
-      Object.assign(out, { optsY: r(L.optsY), optsGap: r(5.4 * os), bandPad: r(9.5 * os) + 'px ' + r(9.5 * os) + 'px ' + r(10.9 * os) + 'px', optsFs: r(10.2 * os), optsH: r(L.chipH), optsPx: r(10.9 * os), btnS: r(24.5 * os), btnIn: r(8.2 * os), iconS: r(13.6 * os), tickS: r(11 * os),
+      const tried = (s.chosen || {})[key] || [], solved = tried.includes(t.key), wait = this.optWaitOn(key), lt = this.lastTry(s, t, key), spent = lt.spent, last = lt.head && !spent, reading = !!s.verdict && s.verdict.kind === 'reading';
+      const list = lt.cut ? reshuffled(t.options.filter((o) => o !== lt.cut)) : t.options;
+      Object.assign(out, { bandCls: last ? 'last' : '',
+        head: { on: lt.head, gap: r(4.8 * os), fs: r(8.4 * os), pip: r(5.4 * os), fg: spent ? '#636366' : '#0058B8',
+          text: spent ? 'No tries left' : 'One more try — the last one', aria: spent ? 'No tries left' : 'One try used, one left',
+          pips: (lt.cut ? [0, 1] : [0]).map((i) => spent ? { bg: '#C7C7CC', ring: 'none' } : i === 0 ? { bg: '#FF9500', ring: 'none' } : { bg: 'transparent', ring: 'inset 0 0 0 ' + r(1.2 * os) + 'px #0071E3' }) }, optsY: r(L.optsY), optsGap: r(5.4 * os), bandPad: r(9.5 * os) + 'px ' + r(9.5 * os) + 'px ' + r(10.9 * os) + 'px', optsFs: r(10.2 * os), optsH: r(L.chipH), optsPx: r(10.9 * os), btnS: r(24.5 * os), btnIn: r(8.2 * os), iconS: r(13.6 * os), tickS: r(11 * os),
         open: () => this.setState({ optsOpen: { ...(this.state.optsOpen || {}), [key]: true } }), told: wait ? 'Checking your answer…' : '',
-        opts: t.options.map((o) => {
-          const was = tried.includes(o), shut = was || solved, now = !!wait && wait.o === o;
-          return { s: o, cls: now ? 'checking' : (was ? (o === t.key ? 'right' : 'wrong') : '') + (solved && o !== t.key ? ' off' : ''), right: was && o === t.key, on: String(was || now), shut: String(shut), busy: String(now),
+        opts: list.map((o) => {
+          // While a Check reads the work, no option takes a tap: the answer is the one being read.
+          const was = tried.includes(o), shut = was || solved || spent || reading, now = !!wait && wait.o === o;
+          return { s: o, cls: now ? 'checking' : (was ? (o === t.key ? 'right' : 'wrong') : last ? 'last' : '') + ((solved && o !== t.key) || spent ? ' off' : ''), right: was && o === t.key, on: String(was || now), shut: String(shut), busy: String(now),
             pick: () => { if (!shut && !this.optWaitOn(key)) this.tapOption(t, key, o); } };
         }) });
     }
@@ -5638,7 +5663,7 @@ class Component extends DCLogic {
   // and the second "Correct". A circled option is read like handwriting, from the crop with the strokes on it (R68).
   check = () => {
     const s = this.state, t = this.task(), k = this.tkey(t.id), ol = s.captured === 'olympiad' && !t.manual;
-    if (this.optWaitOn(k)) return;
+    if (this.optWaitOn(k) || s.status[k] === 'spent') return;
     if (this.isAdaptive(s) && t.bound) return this.checkChoice(t, k);
     if (!this.hasInk(t)) {
       const v = ol ? { kind: 'info', title: 'Circle an answer first', line: 'Circle one option on the task with the pen, then Check.' } : { kind: 'info', title: 'Write your solution first', line: 'Write it here with the pen, then Check.' };
@@ -5647,12 +5672,13 @@ class Component extends DCLogic {
     // With the tutor's time used up, no model reads the work on the sheet (R98).
     if (s.quotaOut) return this.setState({ verdict: { kind: 'info', title: 'Not checked', line: QUOTA_READ } });
     const got = ol ? this.circled(t) : [];
-    const inner = this.within(t), n = s.ptries[k] || 0, tried = !t.nokey && (!ol || got.length === 1);
+    // On the last answer the demo's Check reads a wrong answer, so that it uses the answers up as a wrong option does.
+    const inner = this.within(t), n = s.ptries[k] || 0, tried = !t.nokey && (!ol || got.length === 1), lastWrong = !!(s.cut || {})[k];
     this.setState({ dbgBusy: this.dbgOn(), verdict: this.reading(1), ptries: tried ? { ...s.ptries, [k]: n + 1 } : s.ptries, pmark: null, prung: null, pfind: null, vmarks: null });
     // As the Log of the demo, the first Check of a task with the models as admitted goes on from Haiku to Sonnet.
     const further = tried && n === 0 && s.dbgFirst.model === 'admitted' && !s.dbgSecond.on;
     const finish = () => {
-      if (this.ctx().key !== k) return;
+      if (this.ctx().key !== k || this.state.status[k] === 'spent') return;
       if (this.dbgOn()) this.dbgAdd(this.dbgCheck(this.state, t, n, ol, got));
       // A frame of several tasks: each answer by its own task's key, the count on the card, a tick or a cross by each answer.
       // The demo's first Check finds the last task wrong, and the second all of them right.
@@ -5676,11 +5702,13 @@ class Component extends DCLogic {
         const v = got.length ? { kind: 'info', title: 'Two answers are circled', line: 'Leave one circled — erase the other — then Check.' } : { kind: 'info', title: 'No circled answer found', line: 'Circle one option on the task, then Check.' };
         return this.settle(v, '', null, v.line, k);
       }
-      const ok = n >= 1, brief = ol ? 'You circled (' + got[0] + ')' : t.manual ? 'Your work was read' : 'Read: ' + (ok ? t.ans : t.wrong);
+      const ok = n >= 1 && !lastWrong, brief = ol ? 'You circled (' + got[0] + ')' : t.manual ? 'Your work was read' : 'Read: ' + (ok ? t.ans : t.wrong);
       if (ok) {
         this.settle({ kind: 'ok', title: 'Correct', line: brief }, brief, { status: { ...this.state.status, [k]: 'done' }, answers: ol ? { ...this.state.answers, [k]: got[0] } : this.state.answers }, null, k);
         return this.aiSay('That’s it — well done. What helped you most here?');
       }
+      // A written answer wrong on the last answer uses the answers up, as a wrong option does.
+      if ((this.state.cut || {})[k]) return this.spend(k, brief);
       // "Show where": the line marker under the line of the first mistake, by the box the tutor returns — in the demo the line
       // the task names, else the latest stroke's —, and the rung's words in its pop-over, not in the panel. A task from paper has
       // the box from its Check; a task of a module from the call of the rung's words, which comes after the verdict.
@@ -5704,6 +5732,13 @@ class Component extends DCLogic {
     return this.settle(v, '', null, v.line, k);
   }
 
+  // The last answer of the task t, its key k: the first wrong option tapped, cut, which leaves the band; whether the answers are used
+  // up; and whether the band shows its line of tries — on the last answer and once they are used up, not once it is correct.
+  lastTry(st, t, k) {
+    const cut = (st.cut || {})[k] || null, spent = st.status[k] === 'spent', solved = ((st.chosen || {})[k] || []).includes(t.key);
+    return { cut, spent, head: !!t.options && (spent || (!!cut && !solved)) };
+  }
+
   // The option of the task k tapped and checked now, if one is.
   optWaitOn(k) { const w = this.state.optWait; return w && w.k === k ? w : null; }
 
@@ -5724,8 +5759,16 @@ class Component extends DCLogic {
       this.settle({ kind: 'ok', title: 'Correct', line: brief }, brief, { status: { ...this.state.status, [k]: 'done' } }, null, k);
       return this.aiSay('That’s it — well done. What helped you most here?');
     }
-    this.settle({ kind: 'no', title: 'Not yet', line: brief }, brief, { status: { ...this.state.status, [k]: 'wrong' } }, null, k);
+    // A wrong option on the last answer, or the first where a single option would be left, uses the answers up; the first else
+    // makes the next answer, a tap or a Check, the last, and its option leaves the band.
+    if ((this.state.cut || {})[k] || t.options.length <= 2) return this.spend(k, brief);
+    this.settle({ kind: 'no', title: 'Not yet', line: 'Answer removed', gone: got }, brief, { status: { ...this.state.status, [k]: 'wrong' }, cut: { ...(this.state.cut || {}), [k]: got } }, null, k);
     this.aiSay(t.traps[got] || t.hint, { kind: 'hint', label: 'Hint' });
+  }
+  // The answers used up: the attempt closed, calmly, the key not shown; the task comes back later.
+  spend(k, brief) {
+    const v = { kind: 'spent', title: 'Not this time', line: 'This task will come back later — you’ll get it then' };
+    this.settle(v, brief, { status: { ...this.state.status, [k]: 'spent' }, pmark: null, prung: null, pfind: null }, null, k);
   }
 
   strokesOf(t) { const s = this.state; return (s.strokes[this.tkey(t.id)] || []).length + (s.strokes[this.clipKey()] || []).length; }
@@ -5791,7 +5834,7 @@ class Component extends DCLogic {
     // The engine picks the next task within the task skill; the demo takes the module's next one.
     if (this.isAdaptive(s)) {
       const ids = this.pageTasks(s.captured).map((t) => t.id), n = ids[(ids.indexOf(s.current) + 1) % ids.length], nk = this.tkey(n);
-      return this.setState({ current: n, verdict: null, cardOpen: true, clipPos: null, tSel: false, status: { ...s.status, [nk]: undefined }, ptries: { ...s.ptries, [nk]: 0 }, chosen: { ...s.chosen, [nk]: undefined }, optsOpen: { ...s.optsOpen, [nk]: false } });
+      return this.setState({ current: n, verdict: null, cardOpen: true, clipPos: null, tSel: false, status: { ...s.status, [nk]: undefined }, ptries: { ...s.ptries, [nk]: 0 }, chosen: { ...s.chosen, [nk]: undefined }, cut: { ...s.cut, [nk]: undefined }, optsOpen: { ...s.optsOpen, [nk]: false } });
     }
     const sel = s.selected.slice().sort((a, b) => a - b);
     const i = sel.indexOf(s.current);
@@ -6602,13 +6645,13 @@ class Component extends DCLogic {
     // Pip: the conversation, its state line and the quick replies.
     const tutorHere = this.tutorHere(s);
     const reading = !!v && v.kind === 'reading', closer = reading && v.step === 2;
-    const resDot = { ok: ['#248A3D', '#FFFFFF'], no: ['#C93400', '#FFFFFF'], info: ['rgba(0,113,227,0.14)', '#0071E3'], done: ['#248A3D', '#FFFFFF'], shown: ['rgba(118,118,128,0.16)', '#3A3A3C'], key: ['rgba(255,149,0,0.18)', '#8A3B00'] };
+    const resDot = { ok: ['#248A3D', '#FFFFFF'], no: ['#C93400', '#FFFFFF'], info: ['rgba(0,113,227,0.14)', '#0071E3'], done: ['#248A3D', '#FFFFFF'], shown: ['rgba(118,118,128,0.16)', '#3A3A3C'], spent: ['#E5F0FF', '#0058B8'], key: ['rgba(255,149,0,0.18)', '#8A3B00'] };
     const msgs = s.chat.map((m) => ({
       isDiv: m.who === 'div', isPip: m.who === 'pip', isMe: m.who === 'me', isRes: m.who === 'res',
       text: m.text || '', hasText: !!m.text, title: m.title || '', isHint: m.kind === 'hint', label: m.label || '',
       bg: m.kind === 'hint' ? 'rgba(255,204,0,0.20)' : m.kind === 'grown' ? 'rgba(255,149,0,0.16)' : 'rgba(118,118,128,0.12)',
       talking: s.speaking === m.id, voice: !!m.voice, dur: m.dur || '',
-      rOk: m.res === 'ok', rNo: m.res === 'no', rInfo: m.res === 'info', rDone: m.res === 'done', rKey: m.res === 'key', rShown: m.res === 'shown',
+      rOk: m.res === 'ok', rNo: m.res === 'no', rInfo: m.res === 'info', rDone: m.res === 'done', rKey: m.res === 'key', rShown: m.res === 'shown', rSpent: m.res === 'spent',
       dotBg: (resDot[m.res] || resDot.info)[0], dotFg: (resDot[m.res] || resDot.info)[1],
       isGrown: m.kind === 'grown',
       isSol: m.who === 'sol', lines: (m.lines || []).map((t) => ({ t })),
@@ -6673,7 +6716,8 @@ class Component extends DCLogic {
       lineMark: markOn && pm.layer === 'main' ? mark : [], clipMark: markOn && pm.layer === 'clip' ? mark : [], pop,
       clipVerdicts: vmOn ? vm.marks.map(({ r, ok }, i) => ({ x: Math.round((r.x + r.w - 44 - t.x) * cf), y: Math.round((r.y + 22 - t.y) * cf),
         d: ok ? 'M7 12.5l3.5 3.5L17 8.5' : 'M8 8l8 8M16 8l-8 8', color: ok ? '#15803D' : '#B45309', label: 'Task ' + (i + 1) + ': ' + (ok ? 'correct' : 'not yet') })) : [],
-      pbar: isSolve, pover: pOver, pHint: !pOver,
+      // The answers used up: Next task on the verdict's card alone while the card stands.
+      pbar: isSolve, pover: pOver && !(v && v.kind === 'spent' && !s.chatOpen), pHint: !pOver,
       pchk: pOver ? { bg: 'transparent', fg: '#1D1D1F', off: 'false' } : this.optWaitOn(this.tkey(t.id)) ? { bg: 'rgba(118,118,128,0.16)', fg: '#6E6E73', off: 'true' } : { bg: '#0071E3', fg: '#FFFFFF', off: 'false' },
       viewTf: 'translate(' + (-s.view.x * s.view.z) + 'px, ' + (-s.view.y * s.view.z) + 'px) scale(' + s.view.z + ')',
       viewTr: s.panning ? 'none' : 'transform 0.25s cubic-bezier(.2,.8,.2,1)', wheel: this.wheel,
@@ -6705,7 +6749,8 @@ class Component extends DCLogic {
         lasso: () => this.setState({ areaMode: 'lasso', selMenu: false }), rect: () => this.setState({ areaMode: 'rect', selMenu: false }) },
       taskRows,
       vShow: !!v && !s.chatOpen && (isSolve || isTask), vOk: !!v && v.kind === 'ok', vNo: !!v && v.kind === 'no', vInfo: !!v && v.kind === 'info', vReading: reading && !closer, vCloser: closer, vTrack: closer ? this.trackOf() : [], vDone: !!v && v.kind === 'done',
-      vTitle: v ? v.title : '', vLine: v ? (v.kind === 'no' && finding ? v.line + ' · The tutor is finding the place of the mistake…' : v.kind === 'no' && markOn ? v.line + ' · Tap the yellow marker for a hint' : v.line) : '',
+      vSpent: !!v && v.kind === 'spent', vGone: !!v && !!v.gone, vGoneText: v && v.gone ? v.gone : '',
+      vTitle: v ? v.title : '', vLine: v ? v.line : '', vTail: v && v.kind === 'no' && finding ? ' · The tutor is finding the place of the mistake…' : v && v.kind === 'no' && markOn ? ' · Tap the yellow marker for a hint' : '',
       doneGo: this.isBoard(s) ? this.back : this.retake, doneWords: this.isBoard(s) ? (s.fromCog ? 'Back to the map' : 'Back to Home') : 'New photo',
       cardOpen: s.cardOpen, cardChevron: s.cardOpen ? 0 : -90, cardToggleLabel: s.cardOpen ? 'Hide the task' : 'Show the task',
       clipDown: this.clipDown, clipMove: this.clipMove, clipUp: this.clipUp,

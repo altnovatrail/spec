@@ -294,6 +294,8 @@ message OpenAttempt {
   // It is a closed field of the module format, so the open view of the task does not hold it, and
   // a device that goes on with the attempt shows it from here.
   string requested_leading_question = 9;
+  // The last answer, while the attempt is on it: absent before the first wrong option tapped.
+  LastAnswer last_answer = 10;
 }
 
 // A submission of an essay: no longer used, as `OpenAttempt.essay_submissions`.
