@@ -1528,15 +1528,16 @@ export interface ExpectedMarks {
   readonly wrong?: readonly WrongMark[];
   /**
    * The mark a tap puts on a part of the widget on this step: a tap on a part that holds no other
-   * place puts it on, a second takes it off; with tick, a tap puts ✓, a second turns it to ✗,
-   * cross, and a third takes it off, as a cell of a table is filled in. The pen draws on such a
-   * step, but its strokes on the parts are not read, as scratch; a stroke on a word marks it still.
-   * The marks a tap put or the program laid on an earlier step of the stage stay, and take no tap.
+   * place puts it on — a cross, or a ring round it —, a second takes it off, and any number of
+   * parts may hold it; with tick, a tap puts ✓, a second turns it to ✗, cross, and a third takes it
+   * off, as a cell of a table is filled in. The pen draws on such a step, but its strokes on the
+   * parts are not read, as scratch; a stroke on a word marks it still. The marks a tap put or the
+   * program laid on an earlier step of the stage stay, and take no tap.
    */
   readonly tap?: ExpectedMarksTap;
   /**
-   * Of a step with tap: the marks the program lays on parts once the step is right, as a ring round
-   * the one card left, which stay for the stage as the tapped marks do.
+   * Of a step with tap of cross_out or tick: the marks the program lays on parts once the step is
+   * right, as a ring round the one card left, which stay for the stage as the tapped marks do.
    */
   readonly lays?: readonly LaidMark[];
   /**
@@ -1621,12 +1622,13 @@ export type WrongMarkMark = "loop" | "cross_out" | "mark" | "bar" | "tick" | "cr
  * ExpectedMarksTap is the type of lesson.schema.json#/$defs/expected_marks/properties/tap.
  *
  * The mark a tap puts on a part of the widget on this step: a tap on a part that holds no other
- * place puts it on, a second takes it off; with tick, a tap puts ✓, a second turns it to ✗, cross,
- * and a third takes it off, as a cell of a table is filled in. The pen draws on such a step, but
- * its strokes on the parts are not read, as scratch; a stroke on a word marks it still. The marks a
- * tap put or the program laid on an earlier step of the stage stay, and take no tap.
+ * place puts it on — a cross, or a ring round it —, a second takes it off, and any number of parts
+ * may hold it; with tick, a tap puts ✓, a second turns it to ✗, cross, and a third takes it off, as
+ * a cell of a table is filled in. The pen draws on such a step, but its strokes on the parts are
+ * not read, as scratch; a stroke on a word marks it still. The marks a tap put or the program laid
+ * on an earlier step of the stage stay, and take no tap.
  */
-export type ExpectedMarksTap = "cross_out" | "tick";
+export type ExpectedMarksTap = "cross_out" | "loop" | "tick";
 
 /**
  * LaidMark is the type of lesson.schema.json#/$defs/laid_mark.
