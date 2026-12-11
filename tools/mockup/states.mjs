@@ -46,6 +46,8 @@ const MODULE_WORK = ["4 + 4 + 4 = 12", "12"];
 // A module's task card is taller than a crop of the page: its work starts under the card.
 const MODULE_BELOW = 100;
 const pop = (t) => t.v().pop;
+// An option of a module's task by its words: on the last answer the band has them in a new order.
+const opt = (t, s) => t.v().tr.opts.find((o) => o.s === s);
 // The timers of a Check one at a time, until the verdict has come and the marker not yet.
 function untilFinding(t) {
   for (let i = 0; i < 6 && !t.c.state.pfind; i++) t.tick();
@@ -122,6 +124,8 @@ const legs = (t) => {
   const { W } = sgC(t).layout(), H = t.c.phone() ? 22 : 28, x = W.x + 14, y = W.y + W.h + 22;
   sgC(t).addStrokes(["4 + 4 + 4 = 12", "3 + 3 = 5", "12 + 5 = 17"].flatMap((r, i) => t.c.handPts(r, x, y + i * H * 1.6, H)));
 };
+// An option of a task of On your own by its letter or number: on the last answer the row has them in a new order.
+const sopt = (t, id) => sg(t).v.opts.find((o) => o.label === id);
 // Taps on the cards of a step whose marks have tap, each putting the step's mark on its card or taking it off.
 const tap = (t, ...ids) => { for (const id of ids) sg(t).W.cards.find((c) => c.id === id).pick(); };
 // The table of signs filled in, row by row: ✓ where the card has the sign — B's second in two strokes —, ✗ where it has not; wrong, the cells to fill the other way.
@@ -232,8 +236,9 @@ export const STATES = [
   { name: "module-task", title: "A task of the olympiad module on the sheet of a task from paper", from: "home", shows: "Each line in the picture is a match", run: (t) => t.v().mods[0].solve() },
   { name: "module-task-options", title: "A task of the olympiad module, its answer options opened on the tracing paper", from: "module-task", shows: "13", run: (t) => t.v().tr.open() },
   { name: "module-task-option-checking", title: "An option tapped, checked by the key: chosen in a pulsing ring, no card of reading, the others taking no tap", from: "module-task-options", shows: "Checking your answer…", settle: false, run: (t) => t.v().tr.opts[0].pick() },
-  { name: "module-task-option-wrong", title: "A wrong option tapped and checked: Not yet, the option orange and struck out", from: "module-task-options", shows: "You chose 12", run: (t) => t.v().tr.opts[0].pick() },
-  { name: "module-task-option-correct", title: "The right option tapped: Correct, the option green with a tick, the others faded", from: "module-task-option-wrong", shows: "You chose 10", run: (t) => t.v().tr.opts[2].pick() },
+  { name: "module-task-option-wrong", title: "A wrong option tapped and checked: Not yet, the last answer — the option out of the band, the others reshuffled on a blue band under two pips", from: "module-task-options", shows: "One more try — the last one", run: (t) => t.v().tr.opts[0].pick() },
+  { name: "module-task-option-correct", title: "The right option tapped on the last answer: Correct, the option green with a tick, the others faded", from: "module-task-option-wrong", shows: "You chose 10", run: (t) => opt(t, "10").pick() },
+  { name: "module-task-option-used-up", title: "A second wrong option tapped: the answers used up, every option faded, Not this time and Next task, the key not shown", from: "module-task-option-wrong", shows: "This task will come back later", run: (t) => opt(t, "13").pick() },
   { name: "module-task-skill", title: "The skill pill: which tasks to solve", from: "module-task", shows: "Which tasks to solve?", run: (t) => t.v().skill.toggle() },
   { name: "module-task-own", title: "A skill of the learner's own chosen at the task", from: "module-task-skill", shows: "Matchstick puzzles", run: (t) => t.v().skill.m.groups[1].chips.find((c) => c.name === "Matchstick puzzles").pick() },
   { name: "module-task-hint", title: "Hint on a task of the olympiad module", from: "module-task", shows: "How many new ones", run: (t) => t.c.askHint() },
@@ -266,8 +271,8 @@ export const STATES = [
   { name: "module-task-quota", title: "A task of the olympiad module, the tutor's time used up: Check reads no work", from: "module-task", shows: "the platform’s AI checks no work", run: (t) => (t.c.setState({ quotaOut: true }), t.ink(), t.v().check()) },
   { name: "module-choice", title: "A task with a choice: its options behind their button on the tracing paper", from: "module-task-correct", shows: "Which month will it be in 2 months?", run: (t) => t.v().next() },
   { name: "module-choice-empty", title: "Check with no option chosen", from: "module-choice", shows: "Choose an answer first", run: (t) => t.v().check() },
-  { name: "module-choice-wrong", title: "A wrong option: Not yet", from: "module-choice", shows: "You chose December", run: (t) => (t.v().tr.open(), t.v().tr.opts[0].pick()) },
-  { name: "module-choice-correct", title: "The right option: Correct", from: "module-choice-wrong", shows: "You chose January", run: (t) => t.v().tr.opts[1].pick() },
+  { name: "module-choice-wrong", title: "A wrong option: Not yet, the last answer", from: "module-choice", shows: "Answer removed December", run: (t) => (t.v().tr.open(), t.v().tr.opts[0].pick()) },
+  { name: "module-choice-correct", title: "The right option on the last answer: Correct", from: "module-choice-wrong", shows: "You chose January", run: (t) => opt(t, "January").pick() },
   { name: "module-long", title: "A task whose statement is three lines, with its picture", from: "module-choice-correct", shows: "How many dots are there in row 10", run: (t) => t.v().next() },
   { name: "solve-kept", title: "A page from the solving history, its work kept", from: "home-pages", shows: "1 / ", run: (t) => t.v().pages[0].open() },
   { name: "legal-access", title: "The page Accessibility", from: "home-help", shows: "WCAG 2.2", run: (t) => t.v().openAccess() },
@@ -522,8 +527,9 @@ export const STATES = [
   { name: "signs-fork-right", title: "Fork: both cards with spots and two eyes circled, Correct", from: "signs-key-4-right", shows: "Each has both signs.", run: (t) => (next(t), draw(t, [["loop", "A"], ["loop", "B"]]), check(t)) },
   { name: "signs-solo", title: "On your own, task 3 of 4: the task's cards on the sheet, the pen for the work, the round blue button for the answer", from: "signs-fork-right", shows: "The answer goes in the blue button.", run: next },
   { name: "signs-solo-options", title: "On your own: the pairs crossed out, the options A–E opened from the blue button", from: "signs-solo", shows: "Task 3 of 4", run: (t) => (draw(t, out("A", "E", "B", "C")), sg(t).v.toggleOpts()) },
-  { name: "signs-solo-wrong", title: "On your own, a wrong option tapped: Not yet by the key and the trap's words, the option struck out; the strokes sent, the marker under the row of cards, its pop-over with the first rung", from: "signs-solo-options", shows: "Is there another card like the one you chose?", run: (t) => { sg(t).v.opts[0].pick(); t.settle(); sg(t).v.marks[0].press(); } },
-  { name: "signs-solo-right", title: "On your own, the right option tapped: Correct, the option green", from: "signs-solo-wrong", shows: "D has three legs", run: (t) => (sg(t).v.toggleOpts(), sg(t).v.opts[3].pick()) },
+  { name: "signs-solo-wrong", title: "On your own, a wrong option tapped: Not yet by the key and the trap's words, the last answer — the option out of the row, named struck out in the panel, the others reshuffled on a blue band under two pips; the strokes sent, the marker under the row of cards, its pop-over with the first rung", from: "signs-solo-options", shows: "One more try — the last one", run: (t) => { sg(t).v.opts[0].pick(); t.settle(); sg(t).v.marks[0].press(); } },
+  { name: "signs-solo-used-up", title: "On your own, a second wrong option tapped: the answers used up, every option faded, Not this time, and the lesson goes on as after a correct answer", from: "signs-solo-wrong", shows: "This task will come back later", run: (t) => sopt(t, "B").pick() },
+  { name: "signs-solo-right", title: "On your own, the right option tapped on the last answer: Correct, the option green", from: "signs-solo-wrong", shows: "D has three legs", run: (t) => sopt(t, "D").pick() },
   { name: "signs-solo-4", title: "On your own, task 4 of 4: the legs of five creatures, the work written line by line, the first mistake in its second line", from: "signs-solo-right", shows: "Task 4 of 4", run: (t) => (next(t), legs(t)) },
   { name: "signs-solo-4-finding", title: "Task 4, the option 17 tapped: Not yet by the key at once, the strokes sent, the tutor finding the place of the mistake", from: "signs-solo-4", shows: "is finding the place of the mistake", settle: false, run: (t) => (sg(t).v.toggleOpts(), sg(t).v.opts[0].pick()) },
   { name: "signs-solo-4-marker", title: "Task 4: the marker under the whole line of the first mistake, 3 + 3 = 5", from: "signs-solo-4-finding", shows: "Tap the yellow marker for a hint", run: (t) => t.settle() },
@@ -531,7 +537,7 @@ export const STATES = [
   { name: "signs-solo-4-more-writing", title: "Task 4, More hint awaited: the tutor's sign of writing in the pop-over, its buttons off, the marker in place", from: "signs-solo-4-pop", shows: "The tutor is writing…", settle: false, run: (t) => sg(t).v.pop.more() },
   { name: "signs-solo-4-more", title: "Task 4, More hint: the second rung with no new wrong answer, two dots of three", from: "signs-solo-4-more-writing", shows: "3, and 3 more", run: (t) => t.settle() },
   { name: "signs-solo-4-check", title: "Task 4, the way of writing: Check reads the answer the work ends with — Not yet, and the marker under the same line", from: "signs-solo-4", shows: "Read: 17", run: (t) => sg(t).v.primary() },
-  { name: "signs-recognize-wrong", title: "Recognize: three cards of tasks, the wrong one tapped — Not yet, what class it is", from: "signs-solo-4-more", shows: "Counting in a picture", run: (t) => (sg(t).v.toggleOpts(), sg(t).v.opts[1].pick(), next(t), sg(t).W.tasks[0].pick()) },
+  { name: "signs-recognize-wrong", title: "Recognize: three cards of tasks, the wrong one tapped — Not yet, what class it is", from: "signs-solo-4-more", shows: "Counting in a picture", run: (t) => (sopt(t, "18").pick(), next(t), sg(t).W.tasks[0].pick()) },
   { name: "signs-recognize-right", title: "Recognize: the task of today's class tapped — Correct, and the signals of the class under the cards", from: "signs-recognize-wrong", shows: "Signs of the class", run: (t) => sg(t).W.tasks[1].pick() },
   { name: "signs-box", title: "Box: the Bips again, the card tapped in Riddle tagged at the start", from: "signs-recognize-right", shows: "Bips again!", run: next },
   { name: "signs-box-right", title: "Box: the not-Bips crossed out, the Bip circled, Correct; why it is a Bip chosen, or the grown-up told", from: "signs-box", shows: "stripes and two eyes, checked one at a time", run: (t) => (draw(t, [...out("A", "B", "D", "E"), ["loop", "C"]]), check(t), sg(t).v.choices[1].pick()) },

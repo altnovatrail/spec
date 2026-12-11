@@ -447,6 +447,10 @@ const (
 	// The learner pressed "Done": no longer used, since no request closes an attempt so, and `api`
 	// keeps no attempt closed so.
 	CloseReason_CLOSE_REASON_DONE CloseReason = 7
+	// The answers of a task with answer options were used up: a wrong answer on the last answer,
+	// which the first wrong option tapped gave, or that first wrong option itself when it would
+	// leave a single option. No key goes to the device.
+	CloseReason_CLOSE_REASON_ANSWERS_USED_UP CloseReason = 8
 )
 
 // Enum value maps for CloseReason.
@@ -460,16 +464,18 @@ var (
 		5: "CLOSE_REASON_UNCHECKED",
 		6: "CLOSE_REASON_NOT_SUITABLE",
 		7: "CLOSE_REASON_DONE",
+		8: "CLOSE_REASON_ANSWERS_USED_UP",
 	}
 	CloseReason_value = map[string]int32{
-		"CLOSE_REASON_UNSPECIFIED":    0,
-		"CLOSE_REASON_CORRECT":        1,
-		"CLOSE_REASON_SOLUTION_SHOWN": 2,
-		"CLOSE_REASON_LEFT":           3,
-		"CLOSE_REASON_ABANDONED":      4,
-		"CLOSE_REASON_UNCHECKED":      5,
-		"CLOSE_REASON_NOT_SUITABLE":   6,
-		"CLOSE_REASON_DONE":           7,
+		"CLOSE_REASON_UNSPECIFIED":     0,
+		"CLOSE_REASON_CORRECT":         1,
+		"CLOSE_REASON_SOLUTION_SHOWN":  2,
+		"CLOSE_REASON_LEFT":            3,
+		"CLOSE_REASON_ABANDONED":       4,
+		"CLOSE_REASON_UNCHECKED":       5,
+		"CLOSE_REASON_NOT_SUITABLE":    6,
+		"CLOSE_REASON_DONE":            7,
+		"CLOSE_REASON_ANSWERS_USED_UP": 8,
 	}
 )
 
@@ -1679,7 +1685,7 @@ const file_novatrail_api_v1_cause_proto_rawDesc = "" +
 	"\x11LIMIT_CAUSE_LIMIT\x10\x01\x12\x14\n" +
 	"\x10LIMIT_CAUSE_TIER\x10\x02\x12\x17\n" +
 	"\x13LIMIT_CAUSE_BALANCE\x10\x03\x12\x17\n" +
-	"\x13LIMIT_CAUSE_PAYMENT\x10\x04*\xeb\x01\n" +
+	"\x13LIMIT_CAUSE_PAYMENT\x10\x04*\x8d\x02\n" +
 	"\vCloseReason\x12\x1c\n" +
 	"\x18CLOSE_REASON_UNSPECIFIED\x10\x00\x12\x18\n" +
 	"\x14CLOSE_REASON_CORRECT\x10\x01\x12\x1f\n" +
@@ -1688,7 +1694,8 @@ const file_novatrail_api_v1_cause_proto_rawDesc = "" +
 	"\x16CLOSE_REASON_ABANDONED\x10\x04\x12\x1a\n" +
 	"\x16CLOSE_REASON_UNCHECKED\x10\x05\x12\x1d\n" +
 	"\x19CLOSE_REASON_NOT_SUITABLE\x10\x06\x12\x15\n" +
-	"\x11CLOSE_REASON_DONE\x10\a*\xac\x01\n" +
+	"\x11CLOSE_REASON_DONE\x10\a\x12 \n" +
+	"\x1cCLOSE_REASON_ANSWERS_USED_UP\x10\b*\xac\x01\n" +
 	"\rGoalEndReason\x12\x1f\n" +
 	"\x1bGOAL_END_REASON_UNSPECIFIED\x10\x00\x12\x1b\n" +
 	"\x17GOAL_END_REASON_REACHED\x10\x01\x12\x1e\n" +

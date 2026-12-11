@@ -10,7 +10,7 @@
 
 import type { GenEnum, GenFile, GenMessage, GenService } from "@bufbuild/protobuf/codegenv2";
 import type { Message } from "@bufbuild/protobuf";
-import type { Action, ItemVerdict, RungHint, SubmissionEnd } from "./attempt_pb.js";
+import type { Action, ItemVerdict, LastAnswer, RungHint, SubmissionEnd } from "./attempt_pb.js";
 import type { EngineChoice, Goal, RunEnd } from "./cause_pb.js";
 import type { OpenView } from "./package_pb.js";
 import type { Timestamp } from "@bufbuild/protobuf/wkt";
@@ -507,6 +507,13 @@ export declare type OpenAttempt = Message<"novatrail.api.v1.OpenAttempt"> & {
    * @generated from field: string requested_leading_question = 9;
    */
   requestedLeadingQuestion: string;
+
+  /**
+   * The last answer, while the attempt is on it: absent before the first wrong option tapped.
+   *
+   * @generated from field: novatrail.api.v1.LastAnswer last_answer = 10;
+   */
+  lastAnswer?: LastAnswer | undefined;
 };
 
 /**

@@ -309,6 +309,7 @@ const (
 	AttemptCloseReasonUnchecked     AttemptCloseReason = "unchecked"
 	AttemptCloseReasonNotSuitable   AttemptCloseReason = "not_suitable"
 	AttemptCloseReasonDone          AttemptCloseReason = "done"
+	AttemptCloseReasonAnswersUsedUp AttemptCloseReason = "answers_used_up"
 )
 
 // Rung is the type of profile.schema.json#/$defs/rung.

@@ -994,7 +994,7 @@ export interface AttemptSegment {
  *
  * Why the attempt was closed; absent while it is open.
  */
-export type AttemptCloseReason = "correct" | "solution_shown" | "left" | "abandoned" | "unchecked" | "not_suitable" | "done";
+export type AttemptCloseReason = "correct" | "solution_shown" | "left" | "abandoned" | "unchecked" | "not_suitable" | "done" | "answers_used_up";
 
 /**
  * Rung is the type of profile.schema.json#/$defs/rung.

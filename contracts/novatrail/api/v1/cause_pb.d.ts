@@ -994,6 +994,15 @@ export enum CloseReason {
    * @generated from enum value: CLOSE_REASON_DONE = 7;
    */
   DONE = 7,
+
+  /**
+   * The answers of a task with answer options were used up: a wrong answer on the last answer,
+   * which the first wrong option tapped gave, or that first wrong option itself when it would
+   * leave a single option. No key goes to the device.
+   *
+   * @generated from enum value: CLOSE_REASON_ANSWERS_USED_UP = 8;
+   */
+  ANSWERS_USED_UP = 8,
 }
 
 /**

@@ -180,7 +180,7 @@ In detail — in [privacy.md](privacy.md).
 **The course — olympiad maths 1–6**, the course Olympiad Maths, `novatrail/olympiad-tasks`: a module for each grade, `novatrail/olympiad-tasks-1` to `-6`, its tasks written by AI from the ideas of its topics and kept only where the author found them good:
 - the learner is a child, the work is handwriting on a sheet. The manifest names adults too in the audience, `adult`: adults learn on the first slice;
 - one task at a time, chosen by the engine in the module's task skill, on the sheet of a task from paper; its verdict the program's by its key, and its attempt evidence;
-- the answer is a number by hand, or one of five options behind "Answer options" on the tracing paper — the key and the module's trap values, filled by the program —, tapped and checked by the program at once, with no AI;
+- the answer is a number by hand, or one of five options behind "Answer options" on the tracing paper — the key and the module's trap values, filled by the program —, tapped and checked by the program at once, with no AI; a wrong option tapped leaves one last answer, the others in a new order, and a wrong last answer closes the task until it comes back later, so tapping every option in turn solves nothing;
 - techniques and traps; Pólya's steps stay the module's solving steps, data that the platform does not run;
 - the explanations are in English, as the format examples are; the same module in Russian is another module, with its own name;
 - MathTrail's tasks and the olympiads' problems give ideas, never words: no task repeats one of MathTrail's, by the duplicates gate of the writer of tasks.

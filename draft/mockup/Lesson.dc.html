@@ -220,13 +220,20 @@ body{margin:0}
 </sc-if>
 
 <!-- ============ The options of a task's answer ============ -->
-<!-- On a task of On your own: the round blue button at the sheet's bottom right, as on a task of a module, opens the options A–E; the key checks the one tapped, and a wrong one stays orange and struck out. -->
+<!-- On a task of On your own: the round blue button at the sheet's bottom right, as on a task of a module, opens the options A–E; the key checks the one tapped.
+     The first wrong one tapped makes the next answer the last: it leaves the row, the others stand in a new order, each in a ring of the accent, on a blue
+     band under two pips and its line; a second wrong answer uses the answers up: every option faded, the second struck out orange, the pips grey. -->
 <sc-if value="{{v.showOpts}}" hint-placeholder-val="{{ false }}">
 <sc-if value="{{v.optsOpen}}" hint-placeholder-val="{{ false }}">
-<div role="group" aria-label="The options of the answer" style="position: absolute; right: {{L.optsRight}}px; bottom: 14px; display: flex; gap: {{L.optGap}}px; padding: 6px; border-radius: 20px; background: rgba(255,255,255,0.86); backdrop-filter: blur(22px) saturate(180%); -webkit-backdrop-filter: blur(22px) saturate(180%); box-shadow: 0 0 0 0.5px rgba(0,0,0,0.08), 0 8px 28px rgba(0,0,0,0.10); z-index: 2">
+<div role="group" aria-label="The options of the answer" style="position: absolute; right: {{L.optsRight}}px; bottom: 14px; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 6px; border-radius: 20px; background: {{v.band.bg}}; backdrop-filter: blur(22px) saturate(180%); -webkit-backdrop-filter: blur(22px) saturate(180%); box-shadow: {{v.band.ring}}, 0 8px 28px rgba(0,0,0,0.10); z-index: 2">
+<sc-if value="{{v.band.head}}" hint-placeholder-val="{{ false }}">
+<div style="box-sizing: border-box; max-width: {{L.optHeadMax}}px; display: flex; align-items: center; gap: 8px; padding: 4px 6px 0; font-size: 14px; font-weight: 600; line-height: 18px; color: {{v.band.fg}}"><span role="img" aria-label="{{v.band.aria}}" style="flex: none; display: flex; gap: 4px"><sc-for list="{{v.band.pips}}" as="p" hint-placeholder-count="2"><span style="width: 9px; height: 9px; border-radius: 50%; background: {{p.bg}}; box-shadow: {{p.ring}}"></span></sc-for></span>{{v.band.text}}</div>
+</sc-if>
+<div style="display: flex; gap: {{L.optGap}}px">
 <sc-for list="{{v.opts}}" as="o" hint-placeholder-count="5">
-<button type="button" onClick="{{o.pick}}" aria-pressed="{{o.pressed}}" aria-disabled="{{o.off}}" style="width: {{L.optSize}}px; height: {{L.optSize}}px; border: 0; border-radius: 14px; background: {{o.bg}}; color: {{o.fg}}; box-shadow: {{o.ring}}; font-family: inherit; font-size: 18px; font-weight: 700; text-decoration: {{o.strike}}; cursor: {{o.cursor}}">{{o.label}}</button>
+<button type="button" onClick="{{o.pick}}" aria-pressed="{{o.pressed}}" aria-disabled="{{o.off}}" style="width: {{L.optSize}}px; height: {{L.optSize}}px; border: 0; border-radius: 14px; background: {{o.bg}}; color: {{o.fg}}; box-shadow: {{o.ring}}; font-family: inherit; font-size: 18px; font-weight: 700; text-decoration: {{o.strike}}; opacity: {{o.op}}; cursor: {{o.cursor}}">{{o.label}}</button>
 </sc-for>
+</div>
 </div>
 </sc-if>
 <button type="button" onClick="{{v.toggleOpts}}" aria-label="The options of the answer" aria-expanded="{{v.optsOpenAttr}}" style="position: absolute; right: 14px; bottom: 14px; width: 52px; height: 52px; border: 0; border-radius: 26px; background: #0071E3; color: #FFFFFF; display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 18px rgba(0,113,227,0.35); cursor: pointer; z-index: 2"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"></path><circle cx="4.5" cy="6" r="1.2" fill="currentColor"></circle><circle cx="4.5" cy="12" r="1.2" fill="currentColor"></circle><circle cx="4.5" cy="18" r="1.2" fill="currentColor"></circle></svg></button>
@@ -267,12 +274,23 @@ body{margin:0}
 <div role="status" style="display: flex; flex-direction: column; gap: 6px; padding: 11px 14px; border-radius: 14px; background: {{v.verdict.bg}}">
 <span style="display: flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 700; color: {{v.verdict.fg}}"><span style="width: 7px; height: 7px; border-radius: 4px; background: {{v.verdict.fg}}"></span>{{v.verdict.title}}</span>
 <span style="font-size: 15px; line-height: 1.4; color: #1D1D1F">{{v.verdict.text}}</span>
+<sc-if value="{{v.verdict.hasGone}}" hint-placeholder-val="{{ false }}">
+<span style="display: flex; align-items: center; gap: 8px; font-size: 14px; line-height: 1.35; color: #6E6E73">Answer removed<span style="display: inline-flex; align-items: center; height: 28px; padding: 0 10px; border-radius: 999px; background: #FFFFFF; box-shadow: inset 0 0 0 1px rgba(255,149,0,0.45); color: #A04100; font-weight: 600; text-decoration: line-through">{{v.verdict.gone}}</span></span>
+</sc-if>
 <sc-if value="{{v.verdict.hasNote}}" hint-placeholder-val="{{ false }}">
 <span style="display: flex; align-items: center; gap: 7px; font-size: 14px; line-height: 1.35; color: #6E6E73"><sc-if value="{{v.verdict.noteBusy}}" hint-placeholder-val="{{ false }}"><span style="display: flex; gap: 4px" aria-hidden="true"><span class="nt-dot" style="width: 6px; height: 6px; border-radius: 3px; background: #8E8E93"></span><span class="nt-dot" style="width: 6px; height: 6px; border-radius: 3px; background: #8E8E93; animation-delay: 0.15s"></span><span class="nt-dot" style="width: 6px; height: 6px; border-radius: 3px; background: #8E8E93; animation-delay: 0.3s"></span></span></sc-if>{{v.verdict.note}}</span>
 </sc-if>
 <sc-if value="{{v.verdict.hasRung}}" hint-placeholder-val="{{ false }}">
 <span style="display: flex; gap: 8px; align-items: flex-start; font-size: 15px; line-height: 1.4; color: #1D1D1F"><span style="flex: none; margin-top: 1px; font-size: 11.5px; font-weight: 700; line-height: 16px; padding: 1px 7px; border-radius: 999px; background: rgba(255,204,0,0.20); color: #9A5B00">{{v.verdict.rungLabel}}</span>{{v.verdict.rung}}</span>
 </sc-if>
+</div>
+</sc-if>
+
+<!-- The answers used up: the segment ends as a correct answer ends it, with a calm sign of a task that comes back, not the red one of Not yet; the key is not shown. -->
+<sc-if value="{{v.over.show}}" hint-placeholder-val="{{ false }}">
+<div role="status" style="display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; background: #FFFFFF; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.08)">
+<span aria-hidden="true" style="flex: none; width: 36px; height: 36px; border-radius: 50%; background: #E5F0FF; color: #0058B8; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"></path><path d="M3 4v5h5"></path></svg></span>
+<span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px; font-weight: 600; line-height: 1.3; color: #1D1D1F">{{v.over.title}}</span><span style="font-size: 14px; line-height: 1.35; color: #6E6E73">{{v.over.text}}</span></span>
 </div>
 </sc-if>
 
@@ -731,7 +749,7 @@ const DEV = {
   ipad: { w: 1194, h: 834, barW: 700, sheetX: 84, sheetY: 78, sheetW: 678, sheetH: 740, pad: 24, gap: 18, dot: '24px 24px',
     padX: 18, padT: 14, paperGap: 8, stmt: 24, instr: 16, instrIcon: 17,
     panelX: 778, panelY: 78, panelW: 400, panelH: 740, panelPad: 20, panelRadius: '28px',
-    toolX: 16, toolY: 318, wPadT: 18, wPadX: 16, wPadB: 16, rowGap: 14, optsRight: 76, optGap: 8, optSize: 48, table: [60, 124, 124], cellH: 42, inkW: 3,
+    toolX: 16, toolY: 318, wPadT: 18, wPadX: 16, wPadB: 16, rowGap: 14, optsRight: 76, optGap: 8, optSize: 48, optHeadMax: 400, table: [60, 124, 124], cellH: 42, inkW: 3,
     sz: { opt: { w: 104, svg: 84, lab: 15, gap: 18 }, grp: { w: 86, svg: 70, gap: 8 }, six: { w: 92, svg: 76, lab: 15, gap: 8 } }, groupSep: 24, titleH: 22, titleF: 15, capF: 15,
     thumbGap: 14, thumbPad: 12, thumbPic: 104, picW: 110, picH: 84, thumbFont: 15, thumbLines: 3, signFont: 14, signTitle: 14, signsH: 96,
     trickW: 470, trickPad: 22, trickTitle: 28, trickText: 15, trickSmall: 14.5, avatar: 44, bubbleFont: 16.5,
@@ -739,7 +757,7 @@ const DEV = {
   phone: { w: 390, h: 844, barW: 358, sheetX: 68, sheetY: 72, sheetW: 306, sheetH: 430, pad: 12, gap: 10, dot: '16px 16px',
     padX: 12, padT: 10, paperGap: 6, stmt: 16, instr: 13.5, instrIcon: 14,
     panelX: 0, panelY: 514, panelW: 390, panelH: 330, panelPad: 16, panelRadius: '28px 28px 0 0',
-    toolX: 8, toolY: 170, wPadT: 10, wPadX: 6, wPadB: 8, rowGap: 8, optsRight: 72, optGap: 4, optSize: 36, table: [30, 76, 76], cellH: 26, inkW: 2.4,
+    toolX: 8, toolY: 170, wPadT: 10, wPadX: 6, wPadB: 8, rowGap: 8, optsRight: 72, optGap: 4, optSize: 36, optHeadMax: 210, table: [30, 76, 76], cellH: 26, inkW: 2.4,
     sz: { opt: { w: 50, svg: 44, lab: 12, gap: 4 }, grp: { w: 42, svg: 38, gap: 4 }, six: { w: 42, svg: 38, lab: 12, gap: 3 } }, groupSep: 8, titleH: 18, titleF: 12.5, capF: 12.5,
     thumbGap: 6, thumbPad: 6, thumbPic: 52, picW: 62, picH: 48, thumbFont: 11.5, thumbLines: 5, signFont: 12, signTitle: 12.5, signsH: 112,
     trickW: 282, trickPad: 14, trickTitle: 22, trickText: 14, trickSmall: 13.5, avatar: 36, bubbleFont: 15,
@@ -870,12 +888,14 @@ function markLines(list) {
   }
   return out;
 }
+// The options left on the last answer in a new order, the same each time: the second half first.
+const reshuffled = (a) => { const h = Math.ceil(a.length / 2); return a.slice(h).concat(a.slice(0, h)); };
 const sameJSON = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { at: 'riddle', tool: 'pen', ink: {}, kept: {}, prog: {}, live: null, verdict: null, rings: [], ok: false, hint: false, trap: false, pick1: null, tried: [], opts: false, recog: null, why: null, pop: null };
+    this.state = { at: 'riddle', tool: 'pen', ink: {}, kept: {}, prog: {}, live: null, verdict: null, rings: [], ok: false, hint: false, trap: false, pick1: null, tried: [], cut: null, spent: false, opts: false, recog: null, why: null, pop: null };
   }
   phone() { return this.props.device === 'phone'; }
   dev() { return DEV[this.phone() ? 'phone' : 'ipad']; }
@@ -923,13 +943,20 @@ class Component extends DCLogic {
     return under.length ? under.reduce((a, b) => (area(b.box) < area(a.box) ? b : a)).id : null;
   }
   fresh(extra) { return { verdict: null, rings: [], ok: false, hint: false, trap: false, opts: false, pop: null, mark: null, finding: null, rung: null, raised: 0, read: false, ...extra }; }
-  go(at, extra) { this.setState({ ...this.fresh({ at, why: at === 'box' ? null : this.state.why }), ...(STEPS[at] && STEPS[at].task ? { tried: [] } : {}), ...extra }); }
+  go(at, extra) { this.setState({ ...this.fresh({ at, why: at === 'box' ? null : this.state.why }), ...(STEPS[at] && STEPS[at].task ? { tried: [], cut: null, spent: false } : {}), ...extra }); }
   // An option of a task of On your own tapped. A wrong one, under "Show where" and with strokes on the sheet, sends them for the
   // rung's words: the tutor finds the line of the first mistake, and the marker goes under it; with no strokes the rung is the panel's.
   // Check on such a task reads the answer the work ends with, the demo's written one, and judges it as the option of that value.
+  // A written answer wrong goes by the hint ladder; the first wrong option tapped makes the next answer, a tap or a Check, the last,
+  // and leaves the row, the row kept open in its new order; a wrong last answer, or a first wrong tap that would leave one option
+  // alone, uses the answers up, which ends the task as a correct answer does.
   pickOpt(id, read) {
-    const s = this.state, task = this.step().task, n = (s.ink[inkOf(s.at)] || []).length, wrong = id !== task.key, find = wrong && this.props.mode !== 'questions' && n > 0;
-    this.setState({ tried: (s.tried || []).filter((x) => x !== id).concat([id]), read: !!read, hint: false, opts: false, mark: null, rung: null, finding: find ? { n } : null });
+    const s = this.state, task = this.step().task;
+    if (s.spent || (s.tried || []).includes(task.key)) return;
+    const n = (s.ink[inkOf(s.at)] || []).length, wrong = id !== task.key, all = task.options || SCENES.solo.cards.map((c) => c.id);
+    const spent = wrong && (!!s.cut || (!read && all.length <= 2)), cut = s.cut || (wrong && !read && !spent ? id : null);
+    const find = wrong && !spent && this.props.mode !== 'questions' && n > 0;
+    this.setState({ tried: (s.tried || []).filter((x) => x !== id).concat([id]), cut, spent, read: !!read, hint: false, opts: wrong && !read ? s.opts : false, mark: null, rung: null, finding: find ? { n } : null });
     if (find) setTimeout(() => this.found(n), FIND_MS);
   }
   // The place found, if the work is still the work sent: the line the task names in the strokes, or else the row of its cards.
@@ -1017,7 +1044,8 @@ class Component extends DCLogic {
     const stage = STAGES[stageIdx] || STAGES[5];
     const solo = step.task, tried = s.tried || [], wrongs = solo ? tried.filter((x) => x !== solo.key) : [];
     const soloOk = !!solo && tried.includes(solo.key), last = tried[tried.length - 1];
-    const ok = at === 'riddle' ? !!s.pick1 : at === 'recognize' ? s.recog === 'q2' : solo ? soloOk : s.ok;
+    const spent = !!solo && !!s.spent, cut = solo && !spent && !soloOk ? s.cut : null;
+    const ok = at === 'riddle' ? !!s.pick1 : at === 'recognize' ? s.recog === 'q2' : solo ? soloOk || spent : s.ok;
     const marksStep = !!step.marks, drawStage = !!step.marks || !!solo, tapStep = !!(step.marks && step.marks.tap);
     const why = at === 'box' && s.ok ? STEPS.why : null, whyOpt = why && s.why != null ? why.fork.options[s.why] : null;
     const shownIds = s.hint && !ok && step.hint ? step.hint.arguments.parts : [];
@@ -1084,7 +1112,8 @@ class Component extends DCLogic {
       stepBars: [1, 2, 3, 4].map((j) => ({ bg: j <= (Number(at.split('-')[1]) || 0) ? '#0071E3' : 'rgba(118,118,128,0.24)' })),
       role: s.trap ? 'Trap' : ROLES[step.role] || '', roleBg: s.trap ? '#FFF1EB' : '#E5F0FF', roleFg: s.trap ? '#C93400' : '#0058B8',
       bubbles: [], callAdult: false, hasChoices: false, choicesCaption: '', choices: [],
-      showOpts: !!solo, optsOpen: !!s.opts, optsOpenAttr: String(!!s.opts), toggleOpts: () => set({ opts: !s.opts }), opts: [], marks: [], pop: { on: false }
+      showOpts: !!solo, optsOpen: !!s.opts, optsOpenAttr: String(!!s.opts), toggleOpts: () => set({ opts: !s.opts }), opts: [], marks: [], pop: { on: false }, over: { show: false, title: '', text: '' },
+      band: { bg: 'rgba(255,255,255,0.86)', ring: '0 0 0 0.5px rgba(0,0,0,0.08)', head: false, fg: '#0058B8', text: '', aria: '', pips: [] }
     };
     const show = shownIds.length ? box(shownIds[0], 6) : null;
     v.hasShowTag = !!show;
@@ -1113,16 +1142,22 @@ class Component extends DCLogic {
     }
     if (solo) {
       // The rung: one up for each wrong answer and each More hint, to the last. With the marker its words stand in the pop-over alone.
-      const n = Math.min(wrongs.length + (s.raised || 0), 3), inkN = (s.ink[inkOf(at)] || []).length, wrongNow = !!last && !soloOk;
+      const n = Math.min(wrongs.length + (s.raised || 0), 3), inkN = (s.ink[inkOf(at)] || []).length, wrongNow = !!last && !soloOk && !spent;
       const mk = wrongNow && s.mark && s.mark.n === inkN ? s.mark : null, finding = wrongNow && s.finding && s.finding.n === inkN, r = mk ? s.rung : null;
-      verdict = !last ? null : soloOk ? { kind: 'ok', title: 'Correct', text: solo.right }
-        : mk || finding ? { kind: 'no', title: 'Not yet', text: (s.read ? 'Read: ' : 'You chose ') + last + '. ' + solo.traps[last], note: finding ? (pip ? 'Pip' : 'The tutor') + ' is finding the place of the mistake…' : 'Tap the yellow marker for a hint', noteBusy: finding }
-        : { kind: 'no', title: 'Not yet', text: (s.read ? 'Read: ' : 'You chose ') + last + '. ' + solo.traps[last], rung: { label: 'Hint ' + n, text: solo.rungs[n - 1] } };
+      verdict = !last ? null : soloOk ? { kind: 'ok', title: 'Correct', text: solo.right } : spent ? null
+        : mk || finding ? { kind: 'no', title: 'Not yet', text: (s.read ? 'Read: ' : 'You chose ') + last + '. ' + solo.traps[last], gone: cut, note: finding ? (pip ? 'Pip' : 'The tutor') + ' is finding the place of the mistake…' : 'Tap the yellow marker for a hint', noteBusy: finding }
+        : { kind: 'no', title: 'Not yet', text: (s.read ? 'Read: ' : 'You chose ') + last + '. ' + solo.traps[last], gone: cut, rung: { label: 'Hint ' + n, text: solo.rungs[n - 1] } };
       v.callAdult = pip && !soloOk && wrongs.length >= 4;
-      v.opts = (solo.options || SCENES.solo.cards.map((c) => c.id)).map((id) => {
-        const was = tried.includes(id), right = was && id === solo.key, bad = was && !right, off = soloOk || bad;
-        return { label: id, pressed: String(was), off: String(off), cursor: off ? 'default' : 'pointer', bg: right ? '#248A3D' : bad ? '#FFF1E6' : '#FFFFFF', fg: right ? '#FFFFFF' : bad ? '#A04100' : '#1D1D1F',
-          ring: right ? 'none' : bad ? 'inset 0 0 0 2px #FF9500' : '0 0 0 0.5px rgba(0,0,0,0.08), 0 1px 3px rgba(0,0,0,0.08)', strike: bad ? 'line-through' : 'none',
+      // The answers used up: the segment ends as a correct answer ends it, calmly, and the key is not shown.
+      if (spent) v.over = { show: true, title: 'Not this time', text: 'This task will come back later — you’ll get it then' };
+      const all = solo.options || SCENES.solo.cards.map((c) => c.id), left = s.cut ? reshuffled(all.filter((id) => id !== s.cut)) : all, head = !!s.cut && !soloOk || spent;
+      if (head) v.band = spent ? { bg: 'rgba(245,245,247,0.94)', ring: '0 0 0 0.5px rgba(0,0,0,0.08)', head: true, fg: '#636366', text: 'No tries left', aria: 'No tries left', pips: (s.cut ? [0, 1] : [0]).map(() => ({ bg: '#C7C7CC', ring: 'none' })) }
+        : { bg: '#EEF4FF', ring: '0 0 0 1px #CFE0FA', head: true, fg: '#0058B8', text: 'One more try — the last one', aria: 'One try used, one left', pips: [{ bg: '#FF9500', ring: 'none' }, { bg: 'transparent', ring: 'inset 0 0 0 2px #0071E3' }] };
+      v.opts = left.map((id) => {
+        const was = tried.includes(id), right = was && id === solo.key, bad = was && !right, off = soloOk || bad || spent, lastOne = !!cut && !was;
+        return { label: id, pressed: String(was), off: String(off), cursor: off ? 'default' : 'pointer', op: spent ? 0.4 : 1,
+          bg: right ? '#248A3D' : bad ? '#FFF1E6' : '#FFFFFF', fg: right ? '#FFFFFF' : bad ? '#A04100' : lastOne ? '#0058B8' : '#1D1D1F',
+          ring: right ? 'none' : bad ? 'inset 0 0 0 2px #FF9500' : lastOne ? 'inset 0 0 0 1.5px #0071E3' : '0 0 0 0.5px rgba(0,0,0,0.08), 0 1px 3px rgba(0,0,0,0.08)', strike: bad ? 'line-through' : 'none',
           pick: () => { if (!off) this.pickOpt(id); } };
       });
       if (mk) {
@@ -1140,7 +1175,7 @@ class Component extends DCLogic {
       }
       nextOff = !ok;
     }
-    const checkSolo = !!(solo && solo.written && !soloOk && (s.ink[inkOf(at)] || []).length);
+    const checkSolo = !!(solo && solo.written && !soloOk && !spent && (s.ink[inkOf(at)] || []).length);
     if (why) {
       lines = why.lines.slice();
       v.hasChoices = true; v.choicesCaption = 'Why is C a Bip?';
@@ -1154,8 +1189,8 @@ class Component extends DCLogic {
 
     const VC = { ok: ['#E3F5E8', '#1F7A35'], no: ['#FFF1EB', '#C93400'], info: ['#F2F2F7', '#6E6E73'], keep: ['#E5F0FF', '#0058B8'] };
     v.verdict = verdict ? { show: true, title: verdict.title, text: verdict.text, bg: VC[verdict.kind][0], fg: VC[verdict.kind][1], hasRung: !!verdict.rung, rungLabel: verdict.rung ? verdict.rung.label : '', rung: verdict.rung ? verdict.rung.text : '',
-      hasNote: !!verdict.note, note: verdict.note || '', noteBusy: !!verdict.noteBusy }
-      : { show: false, title: '', text: '', bg: '', fg: '', hasRung: false, rungLabel: '', rung: '', hasNote: false, note: '', noteBusy: false };
+      hasNote: !!verdict.note, note: verdict.note || '', noteBusy: !!verdict.noteBusy, hasGone: !!verdict.gone, gone: verdict.gone || '' }
+      : { show: false, title: '', text: '', bg: '', fg: '', hasRung: false, rungLabel: '', rung: '', hasNote: false, note: '', noteBusy: false, hasGone: false, gone: '' };
 
     v.showHint = !isEnd && !isTrick && !ok && !s.hint && !!step.leading_question;
     v.askHint = () => set({ hint: true });
@@ -1190,7 +1225,7 @@ class Component extends DCLogic {
       const st = j < stageIdx ? 'done' : j === stageIdx ? 'now' : 'todo'; const shut = st === 'todo' && !isEnd;
       return { name: j + 1 + ' · ' + x.name, desc: x.desc, mins: x.mins, current: st === 'now' ? 'step' : 'false', bg: st === 'now' ? '#E5F0FF' : 'transparent', mark: st === 'done' ? '✓' : String(j + 1), shut: String(shut), isShut: shut, notShut: !shut, cursor: shut ? 'default' : 'pointer', nameFg: shut ? '#6E6E73' : '#1D1D1F',
         dotBg: st === 'done' ? '#34C759' : st === 'now' ? '#0071E3' : '#FFFFFF', dotFg: st === 'todo' ? '#6E6E73' : '#FFFFFF', dotRing: st === 'todo' ? 'inset 0 0 0 1.5px #C7C7CC' : 'none',
-        jump: () => shut ? set({ pop: null }) : this.setState({ ...this.fresh({ at: x.first }), ink: { ...s.ink, [inkOf(x.first)]: [] }, kept: { ...s.kept, [inkOf(x.first)]: [] }, prog: { ...s.prog, [inkOf(x.first)]: [] }, tried: x.key === 'practice' ? [] : tried, recog: x.key === 'recognize' ? null : s.recog, pick1: x.key === 'riddle' ? null : s.pick1, why: null }) };
+        jump: () => shut ? set({ pop: null }) : this.setState({ ...this.fresh({ at: x.first }), ink: { ...s.ink, [inkOf(x.first)]: [] }, kept: { ...s.kept, [inkOf(x.first)]: [] }, prog: { ...s.prog, [inkOf(x.first)]: [] }, tried: x.key === 'practice' ? [] : tried, cut: x.key === 'practice' ? null : s.cut, spent: x.key === 'practice' ? false : s.spent, recog: x.key === 'recognize' ? null : s.recog, pick1: x.key === 'riddle' ? null : s.pick1, why: null }) };
     });
     v.tricks = BOX.map((t) => ({ ...t, bg: t.isNew ? '#F7F2FE' : '#F5F5F7', ring: t.isNew ? 'inset 0 0 0 1px #D9C8F5' : 'none' }));
     const sec = (title, o) => ({ title, hasText: !!o.text, text: o.text || '', hasItems: !!o.items, items: (o.items || []).map((text) => ({ text })), hasTable: !!o.table, alt: o.alt || '' });

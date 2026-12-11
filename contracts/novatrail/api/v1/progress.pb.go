@@ -512,8 +512,9 @@ type SkillState struct {
 	// How many tasks of the pool the learner has solved. A task is solved once an attempt of it was
 	// closed `CLOSE_REASON_CORRECT` — at the first submission, or after wrong answers and hints —
 	// with no act of grown-up mode on it. No other attempt solves it: not one closed with the
-	// solution shown, left, abandoned, unchecked or ended with its lesson run as not suitable, and
-	// not one still open; so a task opened and left, or answered wrong and no more, is not solved.
+	// solution shown, left, abandoned, with its answers used up, unchecked or ended with its lesson
+	// run as not suitable, and not one still open; so a task opened and left, or answered wrong and
+	// no more, is not solved.
 	// A task counts once, however many of its attempts solved it, a template being one task whatever
 	// its instance. It is from 0 to `pool_tasks`; 0 when the pool is empty. `api` counts it from
 	// its closed attempts, on the pool that `tasks_passed` counts and by a rule of its own:
