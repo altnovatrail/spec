@@ -323,8 +323,8 @@ message Profile {
   bool age_check_due = 15;
   // Whether the storage of the profile's works on the server is on.
   bool work_storage = 16;
-  // The hint mode: whether a task from paper gets the wavy line with the words of a rung. It goes
-  // to no AI.
+  // The hint mode: whether a task gets the line marker with the words of a rung, and an option
+  // tapped sends the work for them. The mode itself goes to no AI.
   HintMode hint_mode = 17;
   // The goal for the tutor, as an adult set it by `SetGoal`, one area with its month: absent, or
   // with no item, while the profile has none and the tutor leads the modules evenly. `api` gives it
@@ -444,12 +444,15 @@ message ProfileSettings {
 
 // The hint mode of a profile.
 enum HintMode {
-  // Not named: in a request, the mode stays as it is, and a new profile's is "Show where".
+  // Not named: in a request, the mode stays as it is, and every new profile's, a child's and an
+  // adult's, is "Show where".
   HINT_MODE_UNSPECIFIED = 0;
-  // "Questions only": after "not yet" a task from paper gets the words of the rung alone.
+  // "Questions only": after "not yet" every task gets the words of the rung alone, with no mark, and
+  // an option tapped sends no work.
   HINT_MODE_QUESTIONS_ONLY = 1;
-  // "Show where": after "not yet" a task from paper gets, with the words of the rung, the wavy line
-  // under the place of the first mistake. A task of a module keeps its frame in either mode.
+  // "Show where": after "not yet" every task — from paper, of a module, of a lesson — gets, with the
+  // words of the rung, the line marker under the line of the first mistake, and an option tapped
+  // sends the strokes on the sheet for the words of its rung.
   HINT_MODE_SHOW_WHERE = 2;
 }
 

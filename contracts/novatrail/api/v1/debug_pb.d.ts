@@ -692,7 +692,7 @@ export enum DebugActionKind {
    * A request for the tutor's words that calls AI, or for grown-up mode: on an attempt of a task
    * from paper `GetOpeningWords`, whose call is a Check, `ExplainDifferently`, or `AskTutor`, a
    * Check first while the attempt keeps none and then the words, `GetRungWords` calling none; on
-   * an attempt of a task of a module `GetRungWords`, `ExplainDifferently` and
+   * an attempt of a task of a module `GetRungWords`, `RaiseRung`, `ExplainDifferently` and
    * `GetCorrectAnswerWords`; on either `AskGrownUp`, the drawing.
    *
    * @generated from enum value: DEBUG_ACTION_KIND_WORDS = 3;

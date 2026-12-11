@@ -35,6 +35,22 @@ export function helpers(c, app) {
   };
 }
 
+// Lines of a solution on the sheet, one under another, written by the demo's hand: synthetic, no learner's work.
+function lines(t, rows, below) {
+  const ph = t.c.phone(), x = ph ? 96 : 370, y = (ph ? 230 : 250) + (below || 0), H = ph ? 30 : 44;
+  const out = rows.flatMap((r, i) => t.c.hand(r, x, y + i * H * 1.6, H));
+  t.c.setState({ strokes: { ...t.c.state.strokes, [t.c.inkKey()]: out } });
+}
+const PAPER_WORK = ["3x = 20 − 5", "3x = 12", "x = 4"];
+const MODULE_WORK = ["4 + 4 + 4 = 12", "12"];
+// A module's task card is taller than a crop of the page: its work starts under the card.
+const MODULE_BELOW = 100;
+const pop = (t) => t.v().pop;
+// The timers of a Check one at a time, until the verdict has come and the marker not yet.
+function untilFinding(t) {
+  for (let i = 0; i < 6 && !t.c.state.pfind; i++) t.tick();
+}
+
 // Two lines of a solution on the sheet, written by the demo's hand: synthetic, no learner's work.
 function written(t) {
   const ph = t.c.phone(), x = ph ? 96 : 370, y = ph ? 230 : 250, H = ph ? 30 : 44;
@@ -101,6 +117,11 @@ const draw = (t, list) => {
   sgC(t).addStrokes(list.flatMap(([mark, id]) => HAND[mark](boxes[id])));
 };
 const out = (...ids) => ids.map((id) => ["cross_out", id]);
+// The work of task 4 of On your own, written under its cards in a hand, its second line wrong.
+const legs = (t) => {
+  const { W } = sgC(t).layout(), H = t.c.phone() ? 22 : 28, x = W.x + 14, y = W.y + W.h + 22;
+  sgC(t).addStrokes(["4 + 4 + 4 = 12", "3 + 3 = 5", "12 + 5 = 17"].flatMap((r, i) => t.c.handPts(r, x, y + i * H * 1.6, H)));
+};
 // Taps on the cards of a step whose marks have tap, each putting the step's mark on its card or taking it off.
 const tap = (t, ...ids) => { for (const id of ids) sg(t).W.cards.find((c) => c.id === id).pick(); };
 // The table of signs filled in, row by row: ✓ where the card has the sign — B's second in two strokes —, ✗ where it has not; wrong, the cells to fill the other way.
@@ -201,7 +222,7 @@ export const STATES = [
   { name: "board-long", title: "A task of the check board whose statement is three lines", from: "board", shows: "2 albums and 5 notebooks", run: (t) => t.c.pickTask(2) },
   { name: "board-scale", title: "The statement chosen: its bar of scale, with no Recognise", from: "board-long", shows: "90%", run: (t) => t.c.setState({ tSel: true, tScale: 0.9 }) },
   { name: "board-ask", title: "The tutor's panel on a task of the check board", from: "board", shows: "by text or voice", run: (t) => t.v().openChat() },
-  { name: "board-not-yet", title: "Not yet on a task of the check board, and the wavy mark", from: "board", shows: "Not yet", run: (t) => (t.ink(), t.v().check()) },
+  { name: "board-not-yet", title: "Not yet on a task of the check board, and the line marker", from: "board", shows: "Not yet", run: (t) => (t.ink(), t.v().check()) },
   { name: "board-correct", title: "Correct on a task of the check board, and Next task", from: "board-not-yet", shows: "Correct", run: (t) => t.v().check() },
   { name: "board-home-solved", title: "Home after a task of the check board was solved: its square green, the next task named", from: "board-correct", shows: "Solved 1 of 11 · next, task 2", run: (t) => t.c.back() },
   { name: "board-fixed", title: "Home, what the fixed set of the check board means, opened from its mark", from: "board-home", shows: "never change", run: (t) => t.v().mods[1].kindOpen() },
@@ -216,7 +237,7 @@ export const STATES = [
   { name: "module-task-skill", title: "The skill pill: which tasks to solve", from: "module-task", shows: "Which tasks to solve?", run: (t) => t.v().skill.toggle() },
   { name: "module-task-own", title: "A skill of the learner's own chosen at the task", from: "module-task-skill", shows: "Matchstick puzzles", run: (t) => t.v().skill.m.groups[1].chips.find((c) => c.name === "Matchstick puzzles").pick() },
   { name: "module-task-hint", title: "Hint on a task of the olympiad module", from: "module-task", shows: "How many new ones", run: (t) => t.c.askHint() },
-  { name: "module-task-not-yet", title: "Not yet on a task of the olympiad module", from: "module-task", shows: "Not yet", run: (t) => (t.ink(), t.v().check()) },
+  { name: "module-task-not-yet", title: "Not yet on a task of the olympiad module: the line marker under its first line, once the rung's words came", from: "module-task", shows: "Tap the yellow marker for a hint", run: (t) => (lines(t, MODULE_WORK, MODULE_BELOW), t.v().check()) },
   { name: "module-task-correct", title: "Correct on a task of the olympiad module, and Next task", from: "module-task-not-yet", shows: "Correct", run: (t) => t.v().check() },
   {
     name: "module-task-reading",
@@ -234,10 +255,14 @@ export const STATES = [
     settle: false,
     run: (t) => (t.ink(), t.v().check(), t.c.setState({ verdict: t.c.reading(2) })),
   },
-  { name: "module-task-rung", title: "A task of the olympiad module, Not yet, the hint in the panel", from: "module-task-not-yet", shows: "Report a problem", run: (t) => t.c.openChat() },
-  { name: "module-task-alt", title: "A task of the olympiad module, Explain differently", from: "module-task-rung", shows: "In other words", run: (t) => t.v().acts.find((a) => a.label === "Explain differently").go() },
-  { name: "module-task-report", title: "A task of the olympiad module, Report a problem", from: "module-task-rung", shows: "Send", run: (t) => t.v().msgs.find((m) => m.report).doReport() },
-  { name: "module-task-full", title: "A task of the olympiad module, the tutor's sheet over the whole screen", from: "module-task-rung", shows: "Report a problem", run: (t) => t.v().toggleTutorFull() },
+  { name: "module-task-finding", title: "A task of the olympiad module, Not yet, the words and the box of the first mistake on their way", from: "module-task", shows: "The tutor is finding the place of the mistake", settle: false, run: (t) => (lines(t, MODULE_WORK, MODULE_BELOW), t.v().check(), untilFinding(t)) },
+  { name: "module-task-marker", title: "A task of the olympiad module, the marker tapped: the pop-over, rung 1", from: "module-task-not-yet", shows: "Does each square really need 4 matches", run: (t) => t.v().lineMark[0].press() },
+  { name: "module-task-more-writing", title: "A task of the olympiad module, More hint waiting for the rung's words", from: "module-task-marker", shows: "The tutor is writing", settle: false, run: (t) => pop(t).more() },
+  { name: "module-task-marker-2", title: "A task of the olympiad module, More hint: rung 2", from: "module-task-marker", shows: "Is any match counted twice here?", run: (t) => pop(t).more() },
+  { name: "module-task-rung", title: "A task of the olympiad module, Not yet, the tutor's panel opened: the rung's words and Explain differently in the marker's pop-over alone", from: "module-task-not-yet", shows: "Not yet Read: 12", run: (t) => t.c.openChat() },
+  { name: "module-task-alt", title: "A task of the olympiad module, Explain differently in the pop-over", from: "module-task-marker", shows: "In other words", run: (t) => pop(t).alt() },
+  { name: "module-task-report", title: "A task of the olympiad module, Report a problem from the pop-over's flag", from: "module-task-marker", shows: "Send", run: (t) => pop(t).report() },
+  { name: "module-task-full", title: "A task of the olympiad module, the tutor's sheet over the whole screen", from: "module-task-rung", shows: "Not yet Read: 12", run: (t) => t.v().toggleTutorFull() },
   { name: "module-task-quota", title: "A task of the olympiad module, the tutor's time used up: Check reads no work", from: "module-task", shows: "the platform’s AI checks no work", run: (t) => (t.c.setState({ quotaOut: true }), t.ink(), t.v().check()) },
   { name: "module-choice", title: "A task with a choice: its options behind their button on the tracing paper", from: "module-task-correct", shows: "Which month will it be in 2 months?", run: (t) => t.v().next() },
   { name: "module-choice-empty", title: "Check with no option chosen", from: "module-choice", shows: "Choose an answer first", run: (t) => t.v().check() },
@@ -497,9 +522,16 @@ export const STATES = [
   { name: "signs-fork-right", title: "Fork: both cards with spots and two eyes circled, Correct", from: "signs-key-4-right", shows: "Each has both signs.", run: (t) => (next(t), draw(t, [["loop", "A"], ["loop", "B"]]), check(t)) },
   { name: "signs-solo", title: "On your own, task 3 of 4: the task's cards on the sheet, the pen for the work, the round blue button for the answer", from: "signs-fork-right", shows: "The answer goes in the blue button.", run: next },
   { name: "signs-solo-options", title: "On your own: the pairs crossed out, the options A–E opened from the blue button", from: "signs-solo", shows: "Task 3 of 4", run: (t) => (draw(t, out("A", "E", "B", "C")), sg(t).v.toggleOpts()) },
-  { name: "signs-solo-wrong", title: "On your own, a wrong option tapped: Not yet by the key, the trap's words and the hint ladder's first rung, the option struck out", from: "signs-solo-options", shows: "E wears a hat too.", run: (t) => sg(t).v.opts[0].pick() },
-  { name: "signs-solo-right", title: "On your own, the right option tapped: Correct, the option green", from: "signs-solo-wrong", shows: "D has three legs", run: (t) => sg(t).v.opts[3].pick() },
-  { name: "signs-recognize-wrong", title: "Recognize: three cards of tasks, the wrong one tapped — Not yet, what class it is", from: "signs-solo-right", shows: "Counting in a picture", run: (t) => (next(t), sg(t).W.tasks[0].pick()) },
+  { name: "signs-solo-wrong", title: "On your own, a wrong option tapped: Not yet by the key and the trap's words, the option struck out; the strokes sent, the marker under the row of cards, its pop-over with the first rung", from: "signs-solo-options", shows: "Is there another card like the one you chose?", run: (t) => { sg(t).v.opts[0].pick(); t.settle(); sg(t).v.marks[0].press(); } },
+  { name: "signs-solo-right", title: "On your own, the right option tapped: Correct, the option green", from: "signs-solo-wrong", shows: "D has three legs", run: (t) => (sg(t).v.toggleOpts(), sg(t).v.opts[3].pick()) },
+  { name: "signs-solo-4", title: "On your own, task 4 of 4: the legs of five creatures, the work written line by line, the first mistake in its second line", from: "signs-solo-right", shows: "Task 4 of 4", run: (t) => (next(t), legs(t)) },
+  { name: "signs-solo-4-finding", title: "Task 4, the option 17 tapped: Not yet by the key at once, the strokes sent, the tutor finding the place of the mistake", from: "signs-solo-4", shows: "is finding the place of the mistake", settle: false, run: (t) => (sg(t).v.toggleOpts(), sg(t).v.opts[0].pick()) },
+  { name: "signs-solo-4-marker", title: "Task 4: the marker under the whole line of the first mistake, 3 + 3 = 5", from: "signs-solo-4-finding", shows: "Tap the yellow marker for a hint", run: (t) => t.settle() },
+  { name: "signs-solo-4-pop", title: "Task 4, the marker tapped: its pop-over, the first rung, the ladder's dots, Explain differently and More hint", from: "signs-solo-4-marker", shows: "How many legs do two creatures with 3 legs have?", run: (t) => sg(t).v.marks[0].press() },
+  { name: "signs-solo-4-more-writing", title: "Task 4, More hint awaited: the tutor's sign of writing in the pop-over, its buttons off, the marker in place", from: "signs-solo-4-pop", shows: "The tutor is writing…", settle: false, run: (t) => sg(t).v.pop.more() },
+  { name: "signs-solo-4-more", title: "Task 4, More hint: the second rung with no new wrong answer, two dots of three", from: "signs-solo-4-more-writing", shows: "3, and 3 more", run: (t) => t.settle() },
+  { name: "signs-solo-4-check", title: "Task 4, the way of writing: Check reads the answer the work ends with — Not yet, and the marker under the same line", from: "signs-solo-4", shows: "Read: 17", run: (t) => sg(t).v.primary() },
+  { name: "signs-recognize-wrong", title: "Recognize: three cards of tasks, the wrong one tapped — Not yet, what class it is", from: "signs-solo-4-more", shows: "Counting in a picture", run: (t) => (sg(t).v.toggleOpts(), sg(t).v.opts[1].pick(), next(t), sg(t).W.tasks[0].pick()) },
   { name: "signs-recognize-right", title: "Recognize: the task of today's class tapped — Correct, and the signals of the class under the cards", from: "signs-recognize-wrong", shows: "Signs of the class", run: (t) => sg(t).W.tasks[1].pick() },
   { name: "signs-box", title: "Box: the Bips again, the card tapped in Riddle tagged at the start", from: "signs-recognize-right", shows: "Bips again!", run: next },
   { name: "signs-box-right", title: "Box: the not-Bips crossed out, the Bip circled, Correct; why it is a Bip chosen, or the grown-up told", from: "signs-box", shows: "stripes and two eyes, checked one at a time", run: (t) => (draw(t, [...out("A", "B", "D", "E"), ["loop", "C"]]), check(t), sg(t).v.choices[1].pick()) },
@@ -610,7 +642,12 @@ export const STATES = [
     settle: false,
     run: (t) => (t.ink(), t.v().check(), t.c.setState({ verdict: t.c.reading(2) })),
   },
-  { name: "solve-not-yet", title: "Not yet, and the tutor's wavy mark where the mistake is", from: "solve", shows: "Not yet", run: (t) => (t.ink(), t.v().check()) },
+  { name: "solve-not-yet", title: "Not yet, and the line marker under the line of the first mistake", from: "solve", shows: "Tap the yellow marker for a hint", run: (t) => (lines(t, PAPER_WORK), t.v().check()) },
+  { name: "solve-marker", title: "The marker tapped: the pop-over under the line, rung 1 of 3", from: "solve-not-yet", shows: "What is 20 − 5?", run: (t) => t.v().lineMark[0].press() },
+  { name: "solve-marker-2", title: "More hint: rung 2, from the Check's ladder at once", from: "solve-marker", shows: "count down by 5", run: (t) => pop(t).more() },
+  { name: "solve-marker-3", title: "More hint again: rung 3, the last, and no More hint", from: "solve-marker-2", shows: "Try a smaller one first", run: (t) => pop(t).more() },
+  { name: "solve-marker-writing", title: "Explain differently waiting for the words: the tutor's sign of writing in the pop-over", from: "solve-marker", shows: "The tutor is writing", settle: false, run: (t) => pop(t).alt() },
+  { name: "solve-questions-only", title: "Questions only: no marker, the rung's words in the tutor's panel, More hint beside Explain differently", from: "solve", shows: "More hint", run: (t) => (t.c.setState({ hintMode: "questions" }), lines(t, PAPER_WORK), t.v().check(), t.settle(), t.c.openChat()) },
   { name: "solve-correct", title: "Correct", from: "solve-not-yet", shows: "Correct", run: (t) => t.v().check() },
   {
     name: "solve-all",
