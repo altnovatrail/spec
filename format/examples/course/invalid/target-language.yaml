@@ -1,6 +1,6 @@
 # error: unevaluatedProperties at #/languages
 # A course names its explanation language alone.
-module_format_version: "0.6"
+module_format_version: "0.7"
 id: example/course
 version: "0.1.0"
 title: A course

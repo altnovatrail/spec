@@ -1,0 +1,4 @@
+classes:
+  add-on:
+    title: Counting on
+    signals: [more are given, it asks how many there are now]

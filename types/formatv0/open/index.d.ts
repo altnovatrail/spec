@@ -3,7 +3,7 @@
 /**
  * The open view of each part of a module, as format/README.md defines it: the type of each struct
  * the open view of a part reaches, by the name it has in formatv0, with the fields marked x-open
- * alone, of version 0.6. An open view has no check, no template and no solver; a task's has its
+ * alone, of version 0.7. An open view has no check, no template and no solver; a task's has its
  * givens and its unknown. Strings, integers and enumerations are formatv0's.
  *
  * @packageDocumentation
@@ -32,7 +32,7 @@ export interface Manifest {
    */
   readonly module_format_version: formatv0.ModuleFormatVersion;
   /**
-   * The module's ID: novatrail/olympiad-math.
+   * The module's ID: example/number-puzzles.
    */
   readonly id: formatv0.ModuleID;
   /**
@@ -53,6 +53,11 @@ export interface Manifest {
    * characters each, in its explanation language: what the page of the module shows.
    */
   readonly description?: readonly formatv0.Text[];
+  /**
+   * The module's icon: a glyph on a colour, which the learner's app draws on the module's tile, on
+   * its card and on its page. A module without one is drawn by the first letter of its title.
+   */
+  readonly icon?: Icon;
   /**
    * What the module teaches.
    */
@@ -201,6 +206,137 @@ export interface Author {
   readonly name: formatv0.Text;
 }
 
+// The open views of the types of common.schema.json.
+
+/**
+ * Icon is the open view of formatv0.Icon, the type of common.schema.json#/$defs/icon: its fields
+ * marked x-open.
+ *
+ * The icon of a module or of a course: a glyph of the closed list on a colour of it, which the
+ * learner's app draws on its tile in place of the first letter of its title.
+ */
+export interface Icon {
+  /**
+   * The glyph the icon shows, white on its colour.
+   */
+  readonly glyph: formatv0.Glyph;
+  /**
+   * The icon colour the glyph stands on.
+   */
+  readonly colour: formatv0.Colour;
+}
+
+/**
+ * Picture is the open view of formatv0.Picture, the type of common.schema.json#/$defs/picture: its
+ * fields marked x-open.
+ *
+ * A picture alone, beside a text: its path from media/, what it shows and its size, as a picture of
+ * a statement has them.
+ */
+export interface Picture {
+  /**
+   * The picture, by its path from media/.
+   */
+  readonly picture: formatv0.PicturePath;
+  /**
+   * What the picture shows, in words: a screen reader reads it, and it stands in the picture's
+   * place until the picture comes. Empty for a picture that only decorates.
+   */
+  readonly alt: string;
+  /**
+   * The width the picture is shown at, in CSS px; narrower when the text it stands in is.
+   */
+  readonly width: number;
+  /**
+   * The height the picture is shown at, in CSS px, in proportion to its width.
+   */
+  readonly height: number;
+}
+
+/**
+ * StatementPart is the open view of formatv0.StatementPart, the type of
+ * common.schema.json#/$defs/statement_part: its fields marked x-open.
+ *
+ * A part of a text that the learner reads — a statement, a solution, the statement of a worked
+ * example, or a paragraph or a picture of an explanation, which the lesson's own explanation_part
+ * repeats: a paragraph, or a picture with what it shows and its size.
+ */
+export interface StatementPart {
+  /**
+   * A paragraph, as plain text.
+   */
+  readonly text?: formatv0.Text;
+  /**
+   * A picture, by its path from media/; in a task, a template's may hold placeholders, and a
+   * lesson's holds none.
+   */
+  readonly picture?: formatv0.TaskPicturePath;
+  /**
+   * What the picture shows, in words: a screen reader reads it, and it stands in the picture's
+   * place until the picture comes. Empty for a picture that only decorates.
+   */
+  readonly alt?: string;
+  /**
+   * The width the picture is shown at, in CSS px; narrower when the text it stands in is.
+   */
+  readonly width?: number;
+  /**
+   * The height the picture is shown at, in CSS px, in proportion to its width.
+   */
+  readonly height?: number;
+}
+
+/**
+ * Canvas is the open view of formatv0.Canvas, the type of common.schema.json#/$defs/canvas: its
+ * fields marked x-open.
+ *
+ * A canvas: its kind, and the grid of a handwriting sheet.
+ */
+export interface Canvas {
+  /**
+   * The canvas kind: a handwriting sheet, a free sheet of 1000 × 1400 units; or a workbook, lines
+   * of items with boxes for the answers.
+   */
+  readonly kind: formatv0.CanvasKind;
+  /**
+   * The grid of a handwriting sheet: squares, lines or dots; squares unless given.
+   *
+   * @defaultValue "squares"
+   */
+  readonly grid?: formatv0.CanvasGrid;
+  /**
+   * The step of the grid of a handwriting sheet, in its units: 50 unless given.
+   *
+   * @defaultValue 50
+   */
+  readonly grid_step?: number;
+}
+
+/**
+ * SheetRectangle is the open view of formatv0.SheetRectangle, the type of
+ * common.schema.json#/$defs/sheet_rectangle: its fields marked x-open.
+ *
+ * A rectangle of the handwriting sheet, in its units of 1000 × 1400 from the top left corner.
+ */
+export interface SheetRectangle {
+  /**
+   * How far the rectangle begins from the left edge of the sheet, in its units.
+   */
+  readonly left: number;
+  /**
+   * How far the rectangle begins from the top edge of the sheet, in its units.
+   */
+  readonly top: number;
+  /**
+   * The width of the rectangle, in units of the sheet.
+   */
+  readonly width: number;
+  /**
+   * The height of the rectangle, in units of the sheet.
+   */
+  readonly height: number;
+}
+
 // The open views of the types of skill-graph.schema.json.
 
 /**
@@ -256,8 +392,7 @@ export interface Skill {
   readonly teaches?: readonly formatv0.SharedTaxonomy[];
   /**
    * How the platform can know a learner's command of the skill: verdict, when its tasks are checked
-   * against a key or a predicate; rubric, when work on it gets feedback by the author's rubric and
-   * no verdict; none, when it is practised and not assessed.
+   * against a key or a predicate; none, when it is practised and not assessed.
    */
   readonly assessability: formatv0.SkillAssessability;
   /**
@@ -288,9 +423,10 @@ export type Traps = { readonly [field: string]: never };
  * fields marked x-open.
  *
  * The technique catalog of a module, techniques.yaml at the root of its folder: the ways of solving
- * that the module names and teaches, each under its local ID, with its title and what it is. A task
- * names the techniques that help in it, and which those are is closed, in the task. Every field of
- * the catalog is open, as the skills of the skill graph are.
+ * that the module names and teaches, each under its local ID, with its title, a picture of it at
+ * work, and what it is and an example of it if it has them. A task names the techniques that help
+ * in it, and which those are is closed, in the task; a lesson names the technique it gives openly.
+ * Every field of the catalog is open, as the skills of the skill graph are.
  */
 export interface Techniques {
   /**
@@ -315,6 +451,59 @@ export interface Technique {
    * What the technique is and when it helps, in the module's explanation language.
    */
   readonly description?: formatv0.Text;
+  /**
+   * An example of the technique at work, in the module's explanation language, which the
+   * technique's card shows: a problem in a line and how the technique solves it.
+   */
+  readonly example?: formatv0.Text;
+  /**
+   * A picture of the technique at work, which every card of the technique shows: the things of a
+   * problem and the marks a pen makes on them, such as apples with a tick over each one counted.
+   * Every technique has one.
+   */
+  readonly picture: Picture;
+}
+
+// The open views of the types of classes.schema.json.
+
+/**
+ * Classes is the open view of formatv0.Classes, the type of classes.schema.json: its fields marked
+ * x-open.
+ *
+ * The class catalog of a module, classes.yaml at the root of its folder: the classes of problems
+ * that the module teaches to recognize, each under its local ID, with its title, its signals in a
+ * statement, its tools — techniques of the module — and its traps. A task names its class, and
+ * which class that is is closed, in the task; a lesson names the class it teaches openly. The
+ * title, description and signals of a class are open; its tools and traps are closed.
+ */
+export interface Classes {
+  /**
+   * The module's classes of problems, each under its local ID. Their order carries no meaning.
+   */
+  readonly classes: Readonly<Record<formatv0.ClassID, Class>>;
+}
+
+/**
+ * Class is the open view of formatv0.Class, the type of
+ * classes.schema.json#/properties/classes/additionalProperties: its fields marked x-open.
+ *
+ * A class of problems of the module, under its local ID.
+ */
+export interface Class {
+  /**
+   * What the class is called, in the module's explanation language.
+   */
+  readonly title: formatv0.Text;
+  /**
+   * What problems of the class have in common, in the module's explanation language.
+   */
+  readonly description?: formatv0.Text;
+  /**
+   * The signals of the class in a statement, each a short text in the module's explanation
+   * language, by which a learner tells a problem of the class among others: "several signs at
+   * once", "a no among them".
+   */
+  readonly signals: readonly formatv0.Text[];
 }
 
 // The open views of the types of solving-steps.schema.json.
@@ -419,254 +608,24 @@ export interface Book {
   readonly areas?: readonly formatv0.Area[];
 }
 
-// The open views of the types of task.schema.json.
+// The open views of the types of memo.schema.json.
 
 /**
- * Task is the open view of formatv0.Task, the type of task.schema.json: its fields marked x-open.
+ * Memo is the open view of formatv0.Memo, the type of memo.schema.json: its fields marked x-open.
  *
- * A task of a module, tasks/<id>.yaml in its folder: its statement, its canvas, its items with
- * their answer slots, each with the check that says what is right in it, the skills it trains, its
- * band and difficulty, and, when they are fewer than the module's, the age categories it is for;
- * and what helps the learner on the way: what the statement gives and asks, the techniques that
- * help, the traps that AI may suggest, a simpler case for each item, the solution and the phrases
- * that give the answer away. The ID, the statement, the canvas, the items, the givens and the
- * unknown are open, since the learner's app shows them, but for the skills and the simpler case of
- * an item and the check of each answer slot; those, the skills, the band, the difficulty, the age
- * categories, the techniques, the traps, the solution, the leak phrases and the template are
- * closed, since the server reads them. A task with a template is a template of tasks: each attempt
- * gets one instance of it, with numbers in the place of its placeholders.
+ * The memo of a module, memo.yaml at the root of its folder: how an adult helps a learner with any
+ * task of the module, in parts as a lesson's explanation is, in the module's explanation language.
+ * The adult's card of each lesson links to it. Every field is open.
  */
-export interface Task {
+export interface Memo {
   /**
-   * The task's local ID: the name of its file, without .yaml.
+   * The parts of the memo in order: paragraphs, pictures and numbered lists, as a lesson's
+   * explanation has them.
    */
-  readonly id: formatv0.TaskID;
-  /**
-   * The statement of the task, what the learner reads: paragraphs and pictures in order, in the
-   * module's explanation language. Whether it stands above the canvas or on it is the canvas kind's
-   * to decide.
-   */
-  readonly statement: readonly StatementPart[];
-  /**
-   * The canvas of the task, one for all its items: its kind and the kind's settings.
-   */
-  readonly canvas: Canvas;
-  /**
-   * The items of the task, each named by its place, from 1. On a handwriting sheet an item has
-   * answer slots; on a workbook it is a line of text and boxes.
-   */
-  readonly items: readonly Item[];
-  /**
-   * What the statement gives, each a short text in the module's explanation language: the chips
-   * that the learner ticks at a solving step that gives them, and what a hint asked for gives
-   * before the first answer.
-   */
-  readonly givens?: readonly formatv0.Text[];
-  /**
-   * What the task asks to find, in the module's explanation language: the chip that the learner
-   * ticks beside the givens.
-   */
-  readonly unknown?: formatv0.Text;
-}
-
-/**
- * Item is the open view of formatv0.Item, the type of task.schema.json#/$defs/item: its fields
- * marked x-open.
- *
- * An item of the task: on a handwriting sheet, its answer slots and what it asks; on a workbook, a
- * line of text and boxes.
- */
-export interface Item {
-  /**
-   * What the item asks, on a handwriting sheet, beside its answer slots: a) or a question.
-   */
-  readonly text?: formatv0.Text;
-  /**
-   * The answer slots of an item on a handwriting sheet, each named by its place in the item, from
-   * 1.
-   */
-  readonly answer_slots?: readonly AnswerSlot[];
-  /**
-   * An item of a workbook: pieces of text and boxes in order, as 7 × [ ] = 56, and at least one
-   * box. Its boxes are its answer slots, each named by its place among them, from 1.
-   */
-  readonly line?: readonly LinePart[];
-}
-
-/**
- * AnswerSlot is the open view of formatv0.AnswerSlot, the type of
- * task.schema.json#/$defs/answer_slot: its fields marked x-open.
- *
- * An answer slot of an item on a handwriting sheet: its binding, the zone or the options that the
- * binding needs, and its check.
- */
-export interface AnswerSlot {
-  /**
-   * Where and how the learner gives the answer on a handwriting sheet: anywhere on it, where AI
-   * finds the final answer; the whole sheet, a work as a whole, such as an essay; in a zone of it;
-   * or by choosing one of the options.
-   */
-  readonly binding: formatv0.AnswerSlotBinding;
-  /**
-   * The zone of the sheet where the learner writes the answer.
-   */
-  readonly zone?: SheetRectangle;
-  /**
-   * The options the learner chooses from, in the order they are shown.
-   */
-  readonly options?: readonly formatv0.Text[];
-}
-
-/**
- * LinePart is the open view of formatv0.LinePart, the type of task.schema.json#/$defs/line_part:
- * its fields marked x-open.
- *
- * A piece of a line: a piece of text, or a box with its check.
- */
-export interface LinePart {
-  /**
-   * A piece of the line's text.
-   */
-  readonly text?: formatv0.Text;
-  /**
-   * A box of the line, an answer slot where the learner writes the answer.
-   */
-  readonly binding?: formatv0.LinePartBinding;
-}
-
-// The open views of the types of common.schema.json.
-
-/**
- * StatementPart is the open view of formatv0.StatementPart, the type of
- * common.schema.json#/$defs/statement_part: its fields marked x-open.
- *
- * A part of a text that the learner reads — a statement, a solution, the statement of a worked
- * example, or a paragraph or a picture of an explanation, which the lesson's own explanation_part
- * repeats: a paragraph, or a picture with what it shows and its size.
- */
-export interface StatementPart {
-  /**
-   * A paragraph, as plain text.
-   */
-  readonly text?: formatv0.Text;
-  /**
-   * A picture, by its path from media/; in a task, a template's may hold placeholders, and a
-   * lesson's holds none.
-   */
-  readonly picture?: formatv0.TaskPicturePath;
-  /**
-   * What the picture shows, in words: a screen reader reads it, and it stands in the picture's
-   * place until the picture comes. Empty for a picture that only decorates.
-   */
-  readonly alt?: string;
-  /**
-   * The width the picture is shown at, in CSS px; narrower when the text it stands in is.
-   */
-  readonly width?: number;
-  /**
-   * The height the picture is shown at, in CSS px, in proportion to its width.
-   */
-  readonly height?: number;
-}
-
-/**
- * Canvas is the open view of formatv0.Canvas, the type of common.schema.json#/$defs/canvas: its
- * fields marked x-open.
- *
- * A canvas: its kind, and the grid of a handwriting sheet.
- */
-export interface Canvas {
-  /**
-   * The canvas kind: a handwriting sheet, a free sheet of 1000 × 1400 units; or a workbook, lines
-   * of items with boxes for the answers.
-   */
-  readonly kind: formatv0.CanvasKind;
-  /**
-   * The grid of a handwriting sheet: squares, lines or dots; squares unless given.
-   *
-   * @defaultValue "squares"
-   */
-  readonly grid?: formatv0.CanvasGrid;
-  /**
-   * The step of the grid of a handwriting sheet, in its units: 50 unless given.
-   *
-   * @defaultValue 50
-   */
-  readonly grid_step?: number;
-}
-
-/**
- * SheetRectangle is the open view of formatv0.SheetRectangle, the type of
- * common.schema.json#/$defs/sheet_rectangle: its fields marked x-open.
- *
- * A rectangle of the handwriting sheet, in its units of 1000 × 1400 from the top left corner.
- */
-export interface SheetRectangle {
-  /**
-   * How far the rectangle begins from the left edge of the sheet, in its units.
-   */
-  readonly left: number;
-  /**
-   * How far the rectangle begins from the top edge of the sheet, in its units.
-   */
-  readonly top: number;
-  /**
-   * The width of the rectangle, in units of the sheet.
-   */
-  readonly width: number;
-  /**
-   * The height of the rectangle, in units of the sheet.
-   */
-  readonly height: number;
+  readonly parts: readonly ExplanationPart[];
 }
 
 // The open views of the types of lesson.schema.json.
-
-/**
- * Lesson is the open view of formatv0.Lesson, the type of lesson.schema.json: its fields marked
- * x-open.
- *
- * A lesson of a module: a sequence that its author made — explanations, worked examples and tasks,
- * in order — and the skills of the module that it teaches. The skill graph orders the lessons.
- */
-export interface Lesson {
-  /**
-   * The lesson's local ID: the name of its file, without .yaml.
-   */
-  readonly id: formatv0.LessonID;
-  /**
-   * What the lesson is called, in the module's explanation language. The learner sees it before
-   * every task of the lesson, and the leak check searches it for their keys.
-   */
-  readonly title: formatv0.Text;
-  /**
-   * The segments of the lesson, in the author's order: explanations, worked examples and tasks. No
-   * two are the same.
-   */
-  readonly segments: readonly Segment[];
-}
-
-/**
- * Segment is the open view of formatv0.Segment, the type of lesson.schema.json#/$defs/segment: its
- * fields marked x-open.
- *
- * A segment of a lesson: an explanation, a worked example or a task, by its one field.
- */
-export interface Segment {
-  /**
-   * An explanation: paragraphs, pictures and numbered lists that the learner reads, in order, in
-   * the module's explanation language.
-   */
-  readonly explanation?: readonly ExplanationPart[];
-  /**
-   * A worked example: an example solved before the learner's eyes, on a handwriting sheet.
-   */
-  readonly worked_example?: WorkedExample;
-  /**
-   * A task of the module, by its local ID. The next segment begins when the task ends.
-   */
-  readonly task?: formatv0.TaskID;
-}
 
 /**
  * ExplanationPart is the open view of formatv0.ExplanationPart, the type of
@@ -703,6 +662,74 @@ export interface ExplanationPart {
    * the leak check reads none of them; it searches the texts as it searches the paragraphs.
    */
   readonly numbered_list?: readonly formatv0.Text[];
+}
+
+/**
+ * Lesson is the open view of formatv0.Lesson, the type of lesson.schema.json: its fields marked
+ * x-open.
+ *
+ * A lesson of a module: a sequence that its author made — explanations, worked examples, tasks and
+ * walkthroughs over a widget, in order — and the skills of the module that it teaches. The skill
+ * graph orders the lessons.
+ */
+export interface Lesson {
+  /**
+   * The lesson's local ID: the name of its file, without .yaml.
+   */
+  readonly id: formatv0.LessonID;
+  /**
+   * What the lesson is called, in the module's explanation language. The learner sees it before
+   * every task of the lesson, and the leak check searches it for their keys.
+   */
+  readonly title: formatv0.Text;
+  /**
+   * The class of problems that the lesson teaches to recognize, from the module's class catalog, by
+   * local ID. Open: its signals are how the adult's card says to spot such a task, and what the
+   * stage that recognizes the class shows.
+   */
+  readonly class?: formatv0.ClassID;
+  /**
+   * The technique that the lesson gives, from the module's technique catalog, by local ID: the
+   * learner keeps it in the box of techniques once the lesson is passed. Open.
+   */
+  readonly technique?: formatv0.TechniqueID;
+  /**
+   * The segments of the lesson, in the author's order: explanations, worked examples, tasks and
+   * interactive segments. No two are the same.
+   */
+  readonly segments: readonly Segment[];
+  /**
+   * The adult's card: how the adult beside the learner helps with the lesson, in fixed parts. Open.
+   */
+  readonly for_adult?: ForAdult;
+}
+
+/**
+ * Segment is the open view of formatv0.Segment, the type of lesson.schema.json#/$defs/segment: its
+ * fields marked x-open.
+ *
+ * A segment of a lesson: an explanation, a worked example, a task or an interactive segment, by its
+ * one field.
+ */
+export interface Segment {
+  /**
+   * An explanation: paragraphs, pictures and numbered lists that the learner reads, in order, in
+   * the module's explanation language.
+   */
+  readonly explanation?: readonly ExplanationPart[];
+  /**
+   * A worked example: an example solved before the learner's eyes, on a handwriting sheet.
+   */
+  readonly worked_example?: WorkedExample;
+  /**
+   * A task of the module, by its local ID. The next segment begins when the task ends.
+   */
+  readonly task?: formatv0.TaskID;
+  /**
+   * An interactive segment: a widget on the handwriting sheet and the walkthrough over it, whose
+   * steps the learner's device judges, with no evidence.
+   */
+  readonly interactive?: Interactive;
 }
 
 /**
@@ -824,3 +851,640 @@ export interface DemoFill {
    */
   readonly box: number;
 }
+
+/**
+ * Interactive is the open view of formatv0.Interactive, the type of
+ * lesson.schema.json#/$defs/interactive: its fields marked x-open.
+ *
+ * An interactive segment of a lesson: one widget kind, its scenes and the walkthrough over them. It
+ * stands on the handwriting sheet, the widget in one panel under the tracing paper; the learner
+ * draws marks over it with the pen and taps. A step is judged on the device by the lesson's data,
+ * gives no evidence and has no hint ladder.
+ */
+export interface Interactive {
+  /**
+   * The widget kind, by its name in widgets: the program that draws the segment's scenes, takes the
+   * learner's moves and proves their keys.
+   */
+  readonly kind: formatv0.WidgetName;
+  /**
+   * The major version of the kind's scene schema that the segment's scenes, states, moves and goals
+   * are written by: the major part of its kind_version.
+   */
+  readonly scene_schema: formatv0.SceneSchema;
+  /**
+   * The segment's scenes by their names, local to the segment, in snake_case.
+   */
+  readonly scenes: Readonly<Record<formatv0.WidgetName, InteractiveScene>>;
+  /**
+   * The walkthrough: the steps the learner takes over the widget, in order.
+   */
+  readonly walkthrough: Walkthrough;
+}
+
+/**
+ * InteractiveScene is the open view of formatv0.InteractiveScene, the type of
+ * lesson.schema.json#/$defs/interactive_scene: its fields marked x-open.
+ *
+ * A scene of an interactive segment, with its key.
+ */
+export interface InteractiveScene {
+  /**
+   * The scene, by the kind's scene schema: what the widget draws and what the learner may change,
+   * with its goal where it has one.
+   */
+  readonly scene: unknown;
+}
+
+/**
+ * Walkthrough is the open view of formatv0.Walkthrough, the type of
+ * lesson.schema.json#/$defs/walkthrough: its fields marked x-open.
+ *
+ * The walkthrough of a solution over the widget: its steps in order.
+ */
+export interface Walkthrough {
+  /**
+   * The steps of the walkthrough, in order, each named by its place, from 1.
+   */
+  readonly steps: readonly WalkthroughStep[];
+}
+
+/**
+ * WalkthroughStep is the open view of formatv0.WalkthroughStep, the type of
+ * lesson.schema.json#/$defs/walkthrough_step: its fields marked x-open.
+ *
+ * A step of a walkthrough: its texts, its view of the widget, its hint and what it expects — marks,
+ * a state of the widget or a pick of its fork's options, or nothing, as a guess with no score. Its
+ * verdict is given on the device at once and goes nowhere.
+ */
+export interface WalkthroughStep {
+  /**
+   * The lesson stage the step stands in, which the learner's app names in the interface's language:
+   * riddle, a guess with no score; key, the way of solving taken step by step; fork, the way
+   * chosen; recognize, the class of a problem told among others; box, the technique kept. The stage
+   * of practice is the lesson's task segments.
+   */
+  readonly stage: formatv0.WalkthroughStepStage;
+  /**
+   * What the step does in its stage, which the learner's app shows as its chip: notice what the
+   * statement gives, try a sign, conclude, record it as in a notebook.
+   */
+  readonly role?: formatv0.WalkthroughStepRole;
+  /**
+   * What the step asks, on the tracing paper, in pieces of text in order: a piece that is a place
+   * has its ID, so that a mark is read against it.
+   */
+  readonly statement?: readonly StepStatementPart[];
+  /**
+   * What the learner does with the pen or by a tap, beside the statement: "Cross out every creature
+   * without horns."
+   */
+  readonly instruction?: formatv0.Text;
+  /**
+   * The buddy's lines that lead the step, in order.
+   */
+  readonly lines: readonly formatv0.Text[];
+  /**
+   * The step's leading question, which Hint gives once, before or after a wrong mark.
+   */
+  readonly leading_question?: formatv0.Text;
+  /**
+   * What the buddy says when the step is right.
+   */
+  readonly praise?: formatv0.Text;
+  /**
+   * What the step lays on the widget.
+   */
+  readonly view: StepView;
+  /**
+   * What Hint shows on the widget: one call of a handle of the class show.
+   */
+  readonly hint?: HintCall;
+  /**
+   * The learner's marks the step expects, read at Check, with words for each wrong mark.
+   */
+  readonly marks?: ExpectedMarks;
+  /**
+   * The widget's state the step expects, with words for each wrong state.
+   */
+  readonly state?: ExpectedState;
+  /**
+   * The step's fork: options the learner picks one of, or all the right ones of, each with its
+   * words.
+   */
+  readonly fork?: Fork;
+}
+
+/**
+ * StepStatementPart is the open view of formatv0.StepStatementPart, the type of
+ * lesson.schema.json#/$defs/step_statement_part: its fields marked x-open.
+ *
+ * A piece of a step's statement: a text, and the ID of a word or phrase that a mark is read
+ * against.
+ */
+export interface StepStatementPart {
+  /**
+   * A piece of the statement, as plain text, its spaces kept.
+   */
+  readonly text: formatv0.Text;
+  /**
+   * Of a piece that is a place: its ID, by which an expected mark and the words for a wrong one
+   * name it.
+   */
+  readonly word?: formatv0.PlaceID;
+}
+
+/**
+ * StepView is the open view of formatv0.StepView, the type of lesson.schema.json#/$defs/step_view:
+ * its fields marked x-open.
+ *
+ * What a step lays on the widget, as the widget protocol's view of a step: the scene, the position,
+ * what to show, the parts highlighted and the parts hidden.
+ */
+export interface StepView {
+  /**
+   * The scene, by its name in the segment.
+   */
+  readonly scene: formatv0.WidgetName;
+  /**
+   * The position: the moves, by the kind's schema, played from the scene in order.
+   */
+  readonly moves: readonly unknown[];
+  /**
+   * The author's moves, which the kind's drawing may show played in turn from the position — a
+   * greedy path the author warns of —: they change no state.
+   */
+  readonly path?: readonly unknown[];
+  /**
+   * What the widget shows of the kind solver's state graph, on a scene with a goal only: best_path,
+   * the best path from the current state; graph, the graph by layers; distance, the current state's
+   * distance to the goal.
+   */
+  readonly solver?: readonly formatv0.StepViewSolver[];
+  /**
+   * The parts highlighted, by their IDs.
+   */
+  readonly parts?: readonly formatv0.PlaceID[];
+  /**
+   * The parts the step does not lay, by their IDs: which of its parts a kind can hide, and what
+   * else goes with one, the kind says.
+   */
+  readonly hidden?: readonly formatv0.PlaceID[];
+}
+
+/**
+ * HintCall is the open view of formatv0.HintCall, the type of lesson.schema.json#/$defs/hint_call:
+ * its fields marked x-open.
+ *
+ * A call of a widget's handle that a step's Hint sends, as a batch of its own.
+ */
+export interface HintCall {
+  /**
+   * The handle, by its name in the kind's handles file: one of the class show.
+   */
+  readonly handle: formatv0.WidgetName;
+  /**
+   * The handle's arguments, by the JSON Schema of its handles file.
+   */
+  readonly arguments: unknown;
+}
+
+/**
+ * ExpectedMarks is the open view of formatv0.ExpectedMarks, the type of
+ * lesson.schema.json#/$defs/expected_marks: its fields marked x-open.
+ *
+ * The check marks: the marks a step expects on its places, open data of the lesson, and the words
+ * for each wrong mark. The step is right when each place named holds its mark and no other, and,
+ * unless others are ignored, no other place holds a mark.
+ */
+export interface ExpectedMarks {
+  /**
+   * Each place the step expects a mark on, with the mark: a word, by the pen; a part, by a tap. A
+   * place stands once.
+   */
+  readonly places: readonly ExpectedMark[];
+  /**
+   * A mark on a place that places does not name: wrong, so that the step is not yet right; or
+   * ignored, as the cells of a table that it does not judge.
+   *
+   * @defaultValue "wrong"
+   */
+  readonly others?: formatv0.ExpectedMarksOthers;
+  /**
+   * The words for a wrong mark, in order: the first that matches a wrong place gives the step's
+   * words.
+   */
+  readonly wrong?: readonly WrongMark[];
+  /**
+   * The mark a tap puts on a part of the widget on this step, which a step that expects a new mark
+   * on a part has, with tap_on: a tap on a part of tap_on that holds no other place puts it on — a
+   * cross, or a ring round it —, a second takes it off, and any number of parts may hold it; with
+   * tick, a tap puts ✓, a second turns it to ✗, cross, and a third takes it off, as a cell of a
+   * table is filled in. No stroke on a part is read, on this step or any, as scratch; a stroke on a
+   * word marks it. The marks a tap put or the program laid on an earlier step of the stage stay,
+   * and take no tap.
+   */
+  readonly tap?: formatv0.ExpectedMarksTap;
+  /**
+   * Of a step with tap: the parts of the widget that take a tap, by their IDs — each part named,
+   * and each part whose middle it holds, as a group its cards or a column its cells. A tap on any
+   * other part does nothing, so a card shown as a clue is never crossed out.
+   */
+  readonly tap_on?: readonly formatv0.PlaceID[];
+  /**
+   * Of a step with tap of cross_out or tick: the marks the program lays on parts once the step is
+   * right, as a ring round the one card left, which stay for the stage as the tapped marks do.
+   */
+  readonly lays?: readonly LaidMark[];
+  /**
+   * The words when no entry of wrong matches: "Some cells are still empty."
+   */
+  readonly otherwise: formatv0.Text;
+}
+
+/**
+ * ExpectedMark is the open view of formatv0.ExpectedMark, the type of
+ * lesson.schema.json#/$defs/expected_mark: its fields marked x-open.
+ *
+ * A mark a step expects on one place.
+ */
+export interface ExpectedMark {
+  /**
+   * The place, by its ID.
+   */
+  readonly place: formatv0.PlaceID;
+  /**
+   * The mark expected.
+   */
+  readonly mark: formatv0.Mark;
+}
+
+/**
+ * WrongMark is the open view of formatv0.WrongMark, the type of
+ * lesson.schema.json#/$defs/wrong_mark: its fields marked x-open.
+ *
+ * The words for a wrong mark on a place. A ring goes round each place that holds a wrong mark,
+ * whichever words are shown, and none round a place that only lacks its mark.
+ */
+export interface WrongMark {
+  /**
+   * The place.
+   */
+  readonly place: formatv0.PlaceID;
+  /**
+   * The mark the learner put on it, or none for the mark expected there and missing. Left out, any
+   * wrong mark on the place matches.
+   */
+  readonly mark?: formatv0.WrongMarkMark;
+  /**
+   * What the buddy says: it names the mistake rather than the answer.
+   */
+  readonly text: formatv0.Text;
+  /**
+   * Whether the mistake is the trap of the step, which the app shows on the step's chip.
+   */
+  readonly trap?: boolean;
+}
+
+/**
+ * LaidMark is the open view of formatv0.LaidMark, the type of lesson.schema.json#/$defs/laid_mark:
+ * its fields marked x-open.
+ *
+ * A mark the program lays on a part once its step is right.
+ */
+export interface LaidMark {
+  /**
+   * The part, by its ID.
+   */
+  readonly place: formatv0.PlaceID;
+  /**
+   * The mark laid: a ring round the part.
+   */
+  readonly mark: string;
+}
+
+/**
+ * ExpectedState is the open view of formatv0.ExpectedState, the type of
+ * lesson.schema.json#/$defs/expected_state: its fields marked x-open.
+ *
+ * A state of the widget that a step expects.
+ */
+export interface ExpectedState {
+  /**
+   * The state the step expects, by the kind's state schema, compared with the state the widget
+   * reports as JSON.
+   */
+  readonly state: unknown;
+  /**
+   * The step's own goal, by the kind's scene schema, where the state it expects meets no goal of
+   * its scene or breaks its scene's rule.
+   */
+  readonly goal?: unknown;
+  /**
+   * The words for a wrong state, in order: the first equal to the state reported gives the step's
+   * words.
+   */
+  readonly wrong?: readonly WrongState[];
+  /**
+   * The words for any other state that is not the one expected.
+   */
+  readonly otherwise: formatv0.Text;
+}
+
+/**
+ * WrongState is the open view of formatv0.WrongState, the type of
+ * lesson.schema.json#/$defs/wrong_state: its fields marked x-open.
+ *
+ * The words for a wrong state.
+ */
+export interface WrongState {
+  /**
+   * A wrong state, by the kind's state schema.
+   */
+  readonly state: unknown;
+  /**
+   * What the buddy says on it.
+   */
+  readonly text: formatv0.Text;
+}
+
+/**
+ * Fork is the open view of formatv0.Fork, the type of lesson.schema.json#/$defs/fork: its fields
+ * marked x-open.
+ *
+ * A fork of a step: options the learner picks, each a text and, of a fork of moves, the move the
+ * widget plays from the step's position.
+ */
+export interface Fork {
+  /**
+   * The options, in the order shown: one is right at least.
+   */
+  readonly options: readonly ForkOption[];
+  /**
+   * one: the learner picks one option, and the step is right on a right one; all: the learner picks
+   * options until every right one is picked, as options that are right together. A pick of an
+   * option that is not right shows its feedback and leaves the step open.
+   *
+   * @defaultValue "one"
+   */
+  readonly pick?: formatv0.ForkPick;
+}
+
+/**
+ * ForkOption is the open view of formatv0.ForkOption, the type of
+ * lesson.schema.json#/$defs/fork_option: its fields marked x-open.
+ *
+ * An option of a fork.
+ */
+export interface ForkOption {
+  /**
+   * What the option says.
+   */
+  readonly text: formatv0.Text;
+  /**
+   * Of a fork of moves: the move, by the kind's schema, that the widget plays from the step's
+   * position when the option is picked.
+   */
+  readonly move?: unknown;
+  /**
+   * Whether the option is right.
+   *
+   * @defaultValue false
+   */
+  readonly right?: boolean;
+  /**
+   * What the buddy says when the option is picked.
+   */
+  readonly feedback?: formatv0.Text;
+}
+
+/**
+ * ForAdult is the open view of formatv0.ForAdult, the type of lesson.schema.json#/$defs/for_adult:
+ * its fields marked x-open.
+ *
+ * The adult's card of a lesson, in the module's explanation language, its parts fixed so that an
+ * app lays them out alike for every lesson. How to spot such a task is no part of it: it is the
+ * signals of the lesson's class.
+ */
+export interface ForAdult {
+  /**
+   * Today's idea: what the lesson teaches, in a few sentences for the adult.
+   */
+  readonly idea: formatv0.Text;
+  /**
+   * How to draw the idea on paper, as the learner draws it in the lesson.
+   */
+  readonly drawing: AdultDrawing;
+  /**
+   * Ask, don't tell: the questions that lead the learner through the idea, in order.
+   */
+  readonly ask: readonly formatv0.Text[];
+  /**
+   * Frequent mistakes, each with what to say to it.
+   */
+  readonly mistakes: readonly AdultMistake[];
+  /**
+   * What not to do: what the adult should not say or do, as pointing at the answer.
+   */
+  readonly avoid: readonly formatv0.Text[];
+  /**
+   * A game of a few minutes with no screen that practises the idea.
+   */
+  readonly game: formatv0.Text;
+  /**
+   * How to praise: words that praise the way of solving, not the learner.
+   */
+  readonly praise: formatv0.Text;
+}
+
+/**
+ * AdultDrawing is the open view of formatv0.AdultDrawing, the type of
+ * lesson.schema.json#/$defs/adult_drawing: its fields marked x-open.
+ *
+ * How to draw a lesson's idea on paper: words, and a picture of it when given.
+ */
+export interface AdultDrawing {
+  /**
+   * How to draw it, in words.
+   */
+  readonly text: formatv0.Text;
+  /**
+   * The drawing, when the card shows one.
+   */
+  readonly picture?: Picture;
+}
+
+/**
+ * AdultMistake is the open view of formatv0.AdultMistake, the type of
+ * lesson.schema.json#/$defs/adult_mistake: its fields marked x-open.
+ *
+ * A frequent mistake of a lesson's idea and what the adult says to it.
+ */
+export interface AdultMistake {
+  /**
+   * The mistake, as the adult sees it.
+   */
+  readonly mistake: formatv0.Text;
+  /**
+   * What to say to it: a question, not the answer.
+   */
+  readonly say: formatv0.Text;
+}
+
+// The open views of the types of task.schema.json.
+
+/**
+ * Task is the open view of formatv0.Task, the type of task.schema.json: its fields marked x-open.
+ *
+ * A task of a module, tasks/<id>.yaml in its folder: its statement, its canvas, its items with
+ * their answer slots, each with the check that says what is right in it, the skills it trains, its
+ * band and difficulty, and, when they are fewer than the module's, the age categories it is for;
+ * and what helps the learner on the way: what the statement gives and asks, the techniques that
+ * help, the traps that AI may suggest, a simpler case for each item, the solution and the phrases
+ * that give the answer away. The ID, the statement, the canvas, the widget it stands on, the items,
+ * the givens and the unknown are open, since the learner's app shows them, but for the skills and
+ * the simpler case of an item and the check of each answer slot; those, the skills, the band, the
+ * difficulty, the age categories, the techniques, the traps, the solution, the leak phrases and the
+ * template are closed, since the server reads them. A task with a template is a template of tasks:
+ * each attempt gets one instance of it, with numbers in the place of its placeholders.
+ */
+export interface Task {
+  /**
+   * The task's local ID: the name of its file, without .yaml.
+   */
+  readonly id: formatv0.TaskID;
+  /**
+   * The statement of the task, what the learner reads: paragraphs and pictures in order, in the
+   * module's explanation language. Whether it stands above the canvas or on it is the canvas kind's
+   * to decide.
+   */
+  readonly statement: readonly StatementPart[];
+  /**
+   * The canvas of the task, one for all its items: its kind and the kind's settings.
+   */
+  readonly canvas: Canvas;
+  /**
+   * The widget that the task stands on, for a task on a widget: its kind and its scene, which the
+   * widget lays in one panel on the handwriting sheet.
+   */
+  readonly widget?: Widget;
+  /**
+   * The items of the task, each named by its place, from 1, at most 99. On a handwriting sheet an
+   * item has answer slots; on a workbook it is a line of text and boxes.
+   */
+  readonly items: readonly Item[];
+  /**
+   * What the statement gives, each a short text in the module's explanation language: the chips
+   * that the learner ticks at a solving step that gives them, and what a hint asked for gives
+   * before the first answer.
+   */
+  readonly givens?: readonly formatv0.Text[];
+  /**
+   * What the task asks to find, in the module's explanation language: the chip that the learner
+   * ticks beside the givens.
+   */
+  readonly unknown?: formatv0.Text;
+}
+
+/**
+ * Widget is the open view of formatv0.Widget, the type of task.schema.json#/$defs/widget: its
+ * fields marked x-open.
+ *
+ * The widget that a task stands on: a kind of widgets and its scene with a goal.
+ */
+export interface Widget {
+  /**
+   * The widget kind, by its name in widgets: the program that draws the scene, takes the learner's
+   * moves and proves its key.
+   */
+  readonly kind: formatv0.WidgetName;
+  /**
+   * The major version of the kind's scene schema that the scene, its goal and the states of the
+   * task are written by.
+   */
+  readonly scene_schema: formatv0.SceneSchema;
+  /**
+   * The task's scene, by the kind's scene schema: what the widget draws and what the learner may
+   * change, with its goal.
+   */
+  readonly scene: unknown;
+}
+
+/**
+ * Item is the open view of formatv0.Item, the type of task.schema.json#/$defs/item: its fields
+ * marked x-open.
+ *
+ * An item of the task: on a handwriting sheet, its answer slots and what it asks; on a workbook, a
+ * line of text and boxes.
+ */
+export interface Item {
+  /**
+   * What the item asks, on a handwriting sheet, beside its answer slots: a) or a question.
+   */
+  readonly text?: formatv0.Text;
+  /**
+   * The answer slots of an item on a handwriting sheet, each named by its place in the item, from
+   * 1.
+   */
+  readonly answer_slots?: readonly AnswerSlot[];
+  /**
+   * An item of a workbook: pieces of text and boxes in order, as 7 × [ ] = 56, and at least one
+   * box. Its boxes are its answer slots, each named by its place among them, from 1.
+   */
+  readonly line?: readonly LinePart[];
+}
+
+/**
+ * AnswerSlot is the open view of formatv0.AnswerSlot, the type of
+ * task.schema.json#/$defs/answer_slot: its fields marked x-open.
+ *
+ * An answer slot of an item on a handwriting sheet: its binding, the zone or the options that the
+ * binding needs, and its check.
+ */
+export interface AnswerSlot {
+  /**
+   * Where and how the learner gives the answer on a handwriting sheet: anywhere on it, where AI
+   * finds the final answer; in a zone of it; by choosing one of the options; or, in a task on a
+   * widget, by the widget's state.
+   */
+  readonly binding: formatv0.AnswerSlotBinding;
+  /**
+   * The zone of the sheet where the learner writes the answer.
+   */
+  readonly zone?: SheetRectangle;
+  /**
+   * The options the learner chooses from, in the order they are shown.
+   */
+  readonly options?: readonly formatv0.Text[];
+}
+
+/**
+ * LinePart is the open view of formatv0.LinePart, the type of task.schema.json#/$defs/line_part:
+ * its fields marked x-open.
+ *
+ * A piece of a line: a piece of text, or a box with its check.
+ */
+export interface LinePart {
+  /**
+   * A piece of the line's text.
+   */
+  readonly text?: formatv0.Text;
+  /**
+   * A box of the line, an answer slot where the learner writes the answer.
+   */
+  readonly binding?: formatv0.LinePartBinding;
+}
+
+// The open views of the types of scene-vectors.schema.json.
+
+/**
+ * SceneVectors is the open view of formatv0.SceneVectors, the type of scene-vectors.schema.json:
+ * its fields marked x-open.
+ *
+ * The scene vectors of a task on a widget whose answer slot is bound widget,
+ * scene-vectors/<id>.yaml in its module's folder, named by the task's local ID: states of the
+ * task's scene, each marked whether it meets the scene's goal, which modules' gate writes by the
+ * kind solver and module-kit runs the task's predicate on. No field is open: the learner's app
+ * never gets them, and the package holds none.
+ */
+export type SceneVectors = { readonly [field: string]: never };

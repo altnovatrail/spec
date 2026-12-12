@@ -68,6 +68,13 @@ test("the canonical view adds the tiers and the numbers of every instance, in th
   assert.deepEqual(Object.keys(canonicalViewOf({ manifest: MANIFEST }).view), ["manifest"]);
 });
 
+test("the scene vectors stay out of the canonical view", () => {
+  const vectors = { paint: { id: "paint", states: [{ state: {}, meets: true }, { state: { a: 1 }, meets: false }] } };
+  const { view } = canonicalViewOf({ manifest: MANIFEST, "scene-vectors": vectors });
+  assert.deepEqual(Object.keys(view), ["manifest"]);
+  assert.equal(memberOf({ part: "scene-vectors", id: ".yaml", names: ["scene-vectors"] }), "scene-vectors");
+});
+
 test("the results of a solver come from the vector, and must be given for every instance", () => {
   const solved = { ...TEMPLATE, template: { ...TEMPLATE.template, solver: { program: "def solve(n):\n    return {}\n", results: ["twice"] } } };
   const given = { pair: [1, 2, 3, 4].map((twice) => ({ twice })) };
@@ -124,6 +131,30 @@ test("the device part lists LICENSE, NOTICE and the media files, and the invento
     assert.equal(built.digest, digestOf(canonicalBytes(built.inventory)));
     assert.match(packageOf(folder, files, { manifest: { module_format_version: "0.1", title: "No ID" } }).problem, /names no id, version/);
     assert.match(packageOf(folder, files, { manifest: MANIFEST, skill_graph: { skills: { a: skill(["a"]) } } }).problem, /cycle/);
+  } finally {
+    fs.rmSync(folder, { recursive: true, force: true });
+  }
+});
+
+test("the device part lists the bundle, the bundle's file and the handles file of each widget kind by its name", () => {
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), "package-"));
+  try {
+    const write = (file, text) => {
+      fs.mkdirSync(path.dirname(path.join(folder, file)), { recursive: true });
+      fs.writeFileSync(path.join(folder, file), text);
+    };
+    write("LICENSE", "A license.\n");
+    for (const kind of ["line", "cards"]) for (const end of [".html", ".bundle.json", ".handles.json"]) write(`widgets/${kind}${end}`, `${kind}${end}`);
+    const files = ["LICENSE", ...["line", "cards"].flatMap((kind) => [".html", ".bundle.json", ".handles.json"].map((end) => `widgets/${kind}${end}`))];
+    const listing = deviceListingOf(folder, files);
+    assert.deepEqual(Object.keys(listing), ["license", "widgets"]);
+    assert.deepEqual(Object.keys(listing.widgets).sort(), ["cards", "line"]);
+    assert.deepEqual(listing.widgets.cards, {
+      bundle: { digest: digestOf(Buffer.from("cards.html")), size: 10 },
+      bundle_file: { digest: digestOf(Buffer.from("cards.bundle.json")), size: 17 },
+      handles: { digest: digestOf(Buffer.from("cards.handles.json")), size: 18 },
+    });
+    assert.equal(deviceListingOf(folder, ["LICENSE"]).widgets, undefined);
   } finally {
     fs.rmSync(folder, { recursive: true, force: true });
   }

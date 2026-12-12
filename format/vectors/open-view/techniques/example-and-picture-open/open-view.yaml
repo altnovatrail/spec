@@ -1,0 +1,10 @@
+techniques:
+  mark-off:
+    title: Tick them off
+    description: Tick or cross out each thing once it is checked.
+    example: "Horns, but no hat: cross out the cards without horns, then the cards with a hat."
+    picture:
+      picture: pictures/mark-off-table.png
+      alt: A table drawn by hand, with a tick or a cross in each cell.
+      width: 240
+      height: 120

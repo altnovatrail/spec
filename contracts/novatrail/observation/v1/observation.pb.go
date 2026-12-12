@@ -28,8 +28,7 @@ const (
 
 // Why a reading gives an answer slot no value. In a slot whose check gives a verdict, each makes
 // the verdict `unreadable`, with the reason named as the value is, in lower case and without its
-// prefix; an essay that is blank or illegible does not reach the assessment by its rubric
-// (contracts/README.md).
+// prefix (contracts/README.md).
 type Unreadable int32
 
 const (
@@ -101,7 +100,7 @@ type Observation struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Every answer slot whose answer AI reads, each once, in the task's order: items by their place,
 	// and answer slots by their place in the item. On a handwriting sheet these are the slots bound
-	// `anywhere`, `zone` and `sheet`; on a workbook, every box. A slot bound `choice` is tapped, not
+	// `anywhere` and `zone`; on a workbook, every box. A slot bound `choice` is tapped, not
 	// read, and is not here.
 	AnswerSlots   []*AnswerSlotObservation `protobuf:"bytes,1,rep,name=answer_slots,json=answerSlots,proto3" json:"answer_slots,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -240,7 +239,7 @@ type isAnswerSlotObservation_Read interface {
 
 type AnswerSlotObservation_Value struct {
 	// The value as it is written, never empty: the reader does not normalize it
-	// (contracts/README.md). In a slot bound `sheet`, the text of the essay.
+	// (contracts/README.md).
 	Value string `protobuf:"bytes,2,opt,name=value,proto3,oneof"`
 }
 

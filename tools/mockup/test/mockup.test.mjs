@@ -9,6 +9,8 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { JSDOM } from "jsdom";
+import YAML from "yaml";
+import { readMarks } from "../../format-check/marks.mjs";
 import { App, Clock, compileTemplate, parseSource } from "../runtime.mjs";
 import { STATES, chain, reach } from "../states.mjs";
 import { BOARDS, devicesOf, start, sourceLoader } from "../page.mjs";
@@ -62,12 +64,162 @@ test("the lines of the sources the README cites open the parts it names", () => 
   const cited = [...text.matchAll(/`([A-Z][A-Za-z0-9]*)\.dc\.html:(\d+)` — ([^|\n]+?) \|/g)];
   assert.ok(cited.filter((m) => m[1] === "Main").length > 10, "the README cites the parts of Main.dc.html by line");
   assert.ok(cited.some((m) => m[1] === "CognitiveMap"), "and those of CognitiveMap.dc.html");
+  assert.ok(cited.some((m) => m[1] === "Lesson"), "and those of Lesson.dc.html");
   for (const [, file, n, words] of cited) {
     const line = fs.readFileSync(path.join(SOURCES, `${file}.dc.html`), "utf8").split("\n")[Number(n) - 1] || "";
     assert.match(line, /<!-- =+ /, `${file}:${n} opens a part of the template`);
     const head = line.replace(/^\s*<!-- =+ /, "").replace(/ =+ -->\s*$/, "");
     assert.ok(head.startsWith(words.trim()), `${file}:${n} opens «${words.trim()}»: ${head}`);
   }
+});
+
+// The lesson's script cannot import the format's reader, so it keeps a copy: the copy reads every
+// vector of the reading of marks as the reader does, and format-check holds the reader to the vectors.
+test("the lesson reads the marks of every vector of format/vectors/marks/ as the format's reader", async () => {
+  const folder = path.join(ROOT, "format", "vectors", "marks");
+  const files = fs.readdirSync(folder).filter((name) => name.endsWith(".yaml"));
+  assert.ok(files.length >= 6, "the vectors of the reading of marks are there");
+  const { app } = await mountOwn({ Lesson: await readSource("Lesson") }, "Lesson", { device: "ipad" });
+  const lesson = app.find("Lesson")[0].comp;
+  for (const name of files) {
+    const vector = YAML.parse(fs.readFileSync(path.join(folder, name), "utf8"));
+    assert.deepEqual(lesson.readMarks(vector.words, vector.strokes), readMarks(vector.words, vector.strokes), name);
+  }
+});
+
+// The lesson judges a step by the format's check marks: the marks expected, the marks on other places
+// unless they are ignored, and the first entry of wrong that matches, its words and its trap, a ring
+// round each place that holds a wrong mark, and none round a place that only lacks its mark.
+test("the lesson judges a step's marks by the format's check marks", async () => {
+  const { app } = await mountOwn({ Lesson: await readSource("Lesson") }, "Lesson", { device: "ipad" });
+  const judge = (check, marks) => app.find("Lesson")[0].comp.judgeMarks(check, marks);
+  const loopOnB = { tap: "loop", places: [{ place: "B", mark: "loop" }], otherwise: "Tap it.", wrong: [{ place: "A", mark: "loop", trap: true, text: "A has a hat." }] };
+  assert.deepEqual(judge(loopOnB, [{ place: "B", mark: "loop" }]), { right: true });
+  assert.deepEqual(judge(loopOnB, [{ place: "A", mark: "loop" }, { place: "B", mark: "loop" }]), { right: false, text: "A has a hat.", trap: true, rings: ["A"] }, "a ring on A too");
+  assert.deepEqual(judge(loopOnB, [{ place: "A", mark: "loop" }]), { right: false, text: "A has a hat.", trap: true, rings: ["A"] }, "B, which only lacks its ring, has no ring of a verdict");
+  assert.deepEqual(judge(loopOnB, []), { right: false, text: "Tap it.", trap: false, rings: [] }, "nothing put: otherwise, and no ring to show the answer");
+  const crossed = { tap: "cross_out", places: [{ place: "A", mark: "cross_out" }], otherwise: "Cross out A." };
+  const extra = [{ place: "A", mark: "cross_out" }, { place: "C", mark: "mark" }];
+  assert.deepEqual(judge(crossed, extra), { right: false, text: "Cross out A.", trap: false, rings: ["C"] }, "a mark on another place is wrong");
+  assert.deepEqual(judge({ ...crossed, others: "ignored" }, extra), { right: true }, "unless the others are ignored");
+});
+
+// No stroke on a part is read: on Key's step 1, which expects the question's words, a ring drawn
+// round a card leaves the sheet empty for Check.
+test("a stroke on a card is scratch on a step of the pen too", async () => {
+  const { app } = await drawState("signs-key-1-lit", "ipad");
+  const lesson = () => app.find("Lesson")[0].comp;
+  lesson().setState({ ink: {} });
+  app.settle();
+  const b = lesson().boxes();
+  const { x, y, width, height } = b.A;
+  const ring = Array.from({ length: 41 }, (_, i) => [x + width / 2 + Math.cos((i / 40) * 2 * Math.PI) * width * 0.6, y + height / 2 + Math.sin((i / 40) * 2 * Math.PI) * height * 0.6]);
+  lesson().addStrokes([ring]);
+  app.settle();
+  lesson().check();
+  app.settle();
+  assert.equal(lesson().state.verdict.title, "The sheet is empty");
+});
+
+test("after Correct the step is done: no card or cell takes a tap, and Next fixes its marks as judged", async () => {
+  const { app } = await drawState("signs-key-3-right", "ipad");
+  const lesson = () => app.find("Lesson")[0].comp;
+  const card = (id) => app.vals("Lesson").W.cards.find((c) => c.id === id);
+  assert.deepEqual([lesson().state.ok, card("B").hasRing, card("E").pick], [true, true, null], "Correct, B ringed, and E no button");
+  lesson().tapPart("E");
+  app.settle();
+  assert.deepEqual([lesson().state.ok, card("E").hasCross, card("B").hasRing], [true, true, true], "a tap changes nothing");
+  const { app: table } = await drawState("signs-key-4-right", "ipad");
+  const cell = (id) => table.vals("Lesson").W.cells.find((c) => c.id === id);
+  assert.deepEqual([cell("A-horns").text, cell("A-horns").pick, cell("A-horns").tab], ["✓", null, "-1"], "a cell of a right table takes no tap");
+});
+
+// On Key's step 4 a tap goes round in a cell: ✓, then ✗, then empty; a fixed card takes none.
+test("Key's step 4 fills a cell by taps: ✓, ✗, empty, and the cards fixed before take none", async () => {
+  const { app } = await drawState("signs-key-3-right", "ipad");
+  const lesson = () => app.find("Lesson")[0].comp;
+  lesson().next();
+  app.settle();
+  const cell = () => app.vals("Lesson").W.cells.find((c) => c.id === "A-horns");
+  const seen = [cell().text];
+  for (let n = 0; n < 3; n++) {
+    cell().pick();
+    app.settle();
+    seen.push(cell().text);
+  }
+  assert.deepEqual(seen, ["", "✓", "✗", ""]);
+  assert.equal(app.vals("Lesson").W.cards.find((c) => c.id === "B").pick, null, "B, ringed by step 3, takes no tap");
+});
+
+// On a step whose marks have tap, a press on a card that does not move toggles the program's mark,
+// a card fixed by an earlier step takes no tap, and a press that moves draws scratch Check does not read.
+test("Key's steps 2 and 3 take taps on the cards, and the pen on the cards is scratch", async () => {
+  const { app } = await drawState("signs-key-1-right", "ipad");
+  const lesson = () => app.find("Lesson")[0].comp;
+  const card = (id) => app.vals("Lesson").W.cards.find((c) => c.id === id);
+  const press = (pts) => {
+    lesson().pen = { pts };
+    lesson().inkUp();
+    app.settle();
+  };
+  app.vals("Lesson").v.primary();
+  app.settle();
+  const b = lesson().boxes();
+  const mid = (id, dx = 0) => [b[id].x + b[id].width / 2 + dx, b[id].y + b[id].height / 2];
+  press([mid("C"), mid("C", 6)]);
+  assert.deepEqual([card("C").hasCross, card("C").fade, lesson().state.ink.key.length], [true, 0.32, 0], "a press that stays within 10 is a tap");
+  press([mid("C")]);
+  assert.equal(card("C").hasCross, false, "a second tap takes the mark off");
+  press([mid("C"), mid("C", 20)]);
+  assert.deepEqual([card("C").hasCross, lesson().state.ink.key.length], [false, 1], "a press that moves draws");
+  press([mid("D")]);
+  press([mid("C")]);
+  app.vals("Lesson").v.primary();
+  app.settle();
+  assert.equal(lesson().state.verdict.title, "Correct", "the stroke on C is scratch: C and D tapped are right");
+  app.vals("Lesson").v.primary();
+  app.settle();
+  press([mid("C")]);
+  assert.deepEqual([card("C").hasCross, card("C").crossOp, card("D").hasCross, card("D").tab, card("D").pick], [true, 0.45, true, "-1", null], "fixed by step 2: fainter, and no tap takes it off");
+});
+
+test("On your own: a written answer wrong goes by the ladder; the first wrong option makes the last answer; a second wrong one ends the task as Correct does", async () => {
+  const { app } = await drawState("signs-solo-4-check", "ipad");
+  const lesson = () => app.find("Lesson")[0].comp;
+  const v = () => app.vals("Lesson").v;
+  assert.deepEqual([lesson().state.cut, lesson().state.spent, v().band.head], [null, false, false], "Check read 17: no last answer, no line of tries");
+  v().toggleOpts();
+  v().opts.find((o) => o.label === "20").pick();
+  app.settle();
+  assert.equal(lesson().state.cut, "20");
+  assert.deepEqual(v().opts.map((o) => o.label), ["14", "15", "17", "18"], "20 out of the row, the rest in a new order");
+  assert.ok(v().optsOpen && v().band.head && v().band.text === "One more try — the last one", "the row stays open under its line");
+  assert.deepEqual([v().verdict.hasGone, v().verdict.gone], [true, "20"]);
+  assert.equal(v().opts.find((o) => o.label === "18").ring, "inset 0 0 0 1.5px #0071E3");
+  // A Check on the last answer is the last answer: the written 17 wrong uses the answers up.
+  lesson().pickOpt("17", true);
+  app.settle();
+  assert.equal(lesson().state.spent, true);
+  assert.deepEqual([v().over.show, v().verdict.show, v().band.text, v().primaryLabel, v().primaryOff, v().showHint], [true, false, "No tries left", "Next", "false", false]);
+  assert.ok(v().opts.every((o) => o.off === "true" && o.op === 0.4), "every option faded, none taking a tap");
+  assert.ok(!v().opts.some((o) => o.bg === "#248A3D"), "the key not shown");
+  v().opts.find((o) => o.label === "18").pick();
+  assert.equal(lesson().state.tried.includes("18"), false, "a tap after the answers are used up is no answer");
+});
+
+// A step moved on takes its strokes on the question's words off the sheet and keeps the words it
+// expects marked under the marker to the stage's end.
+test("the next step of Key opens with the question clean and its signs under the marker", async () => {
+  const { app } = await drawState("signs-key-2-not-yet", "ipad");
+  const lesson = () => app.find("Lesson")[0].comp;
+  const { kept, ink } = lesson().state;
+  assert.deepEqual(kept.key, ["horns", "no-hat"], "both signs kept");
+  const words = lesson().layout().P.words;
+  const marked = lesson().readMarks(words, ink.key.map((st) => st.pts));
+  assert.deepEqual(marked, [], "no stroke left on the question");
+  assert.deepEqual(lesson().state.prog.key.map((m) => m.place), ["A", "C"], "the taps of step 2 stay");
+  const lit = app.vals("Lesson").P.tokens.filter((tk) => tk.litOp === 1).map((tk) => tk.word);
+  assert.deepEqual([...new Set(lit)].sort(), ["horns", "no-hat"], "both under the marker");
 });
 
 for (const device of Object.keys(BOARDS)) {
@@ -121,7 +273,7 @@ test("a chain of states starts at the first screen, and a state that is not ther
 test("a card of Subjects opens its module page by About the module alone, and the page draws a block only where the module has data", async () => {
   const subjects = await drawState("subjects", "phone");
   const cards = [...subjects.frame.querySelectorAll("[data-card]")];
-  assert.equal(cards.length, 3);
+  assert.equal(cards.length, 2);
   for (const card of cards) {
     const names = [...card.querySelectorAll("button")].map((b) => b.textContent.trim());
     assert.ok(names.includes("About the module"), `${card.dataset.card}: About the module`);
@@ -206,7 +358,7 @@ test("a skill with no tasks for the profile: grey with why on its map and its ca
   }
 });
 
-test("a skill's hint on a module's card: the one skill, its state's line and its tasks done, a mark alone, a skill with no tasks with why; no legend of the states", async () => {
+test("a skill's hint on a module's card: the one skill, its state's line and its tasks done, a skill with no tasks with why; no legend of the states", async () => {
   const flat = (el) => el.textContent.replace(/\s+/g, " ").trim();
   const closed = async (w) => (w.doc.defaultView.close(), new Promise((resolve) => setImmediate(resolve)));
   const hint = (w) => w.frame.querySelector(".nt-skill-hint");
@@ -298,14 +450,7 @@ test("a skill's hint on a module's card: the one skill, its state's line and its
     assert.equal(hint(w), null, `${device}: a tap on its own cell closes it`);
     await closed(w);
 
-    // A mark is its word alone; a skill with no tasks for the profile has why, and neither a count of tasks.
-    const rubric = await drawState("home-dots-rubric", device);
-    assert.deepEqual(parts(rubric), ["Topic sentence", "Feedback by criteria", null, null, null], device);
-    assert.equal(rubric.frame.querySelector(".nt-hint-bar"), null, `${device}: no bar`);
-    const essays = rubric.app.find("Main")[0].comp.renderVals().mods[1];
-    assert.equal(new Set(essays.dots.map((d) => d.name)).size, 18, `${device}: each of the 18 skills its own name`);
-    await closed(rubric);
-
+    // A skill with no tasks for the profile has why, and no count of tasks.
     const child = await drawState("later-home-dots-no-tasks", device);
     assert.deepEqual(parts(child), ["Enumeration", "Needs the tutor", "Its tasks need the tutor, not open for this profile yet", null, null], device);
     assert.equal(child.frame.querySelector(".nt-hint-bar"), null, `${device}: no bar`);
@@ -423,7 +568,7 @@ test("an option tapped waits for its verdict in a ring: no card of reading, the 
   assert.equal(main.state.verdict, null, "no card, of reading or of a verdict");
   const check = [...frame.querySelectorAll("button")].find((b) => b.textContent === "Check");
   assert.equal(check.getAttribute("aria-disabled"), "true", "Check grey");
-  main.renderVals().tr.opts[2].pick();
+  main.renderVals().tr.opts.find((o) => o.s === "10").pick();
   main.renderVals().check();
   app.flush();
   assert.equal(main.state.optWait.o, "12", "another option takes no tap meanwhile");
@@ -431,14 +576,14 @@ test("an option tapped waits for its verdict in a ring: no card of reading, the 
   app.settle();
   assert.equal(main.state.verdict.title, "Not yet");
   assert.equal(main.state.optWait, null);
-  assert.ok(chips()[0].classList.contains("wrong") && !chips()[0].classList.contains("checking"), "the verdict ends the ring");
+  assert.ok(chips().every((c) => !c.classList.contains("checking")), "the verdict ends the ring");
   assert.equal(frame.querySelector(".ph-topts [role=status]").textContent, "");
   const [key] = Object.keys(main.state.chosen);
   assert.deepEqual(main.state.chosen[key], ["12"], "the option tapped meanwhile was not taken");
   // Stop of a question to the tutor sent before the tap leaves the check of the answer going.
   main.setState({ chatOpen: true, draft: "Why?" });
   main.renderVals().send();
-  main.renderVals().tr.opts[2].pick();
+  main.renderVals().tr.opts.find((o) => o.s === "10").pick();
   main.renderVals().stop();
   assert.equal(main.state.stopped, true, "Stop called the question off");
   app.settle();
@@ -451,12 +596,65 @@ test("an option tapped waits for its verdict in a ring: no card of reading, the 
   assert.deepEqual(main.state.chosen[key], ["12", "10"]);
 });
 
+test("the first wrong option tapped makes the next answer the last: the option out of the band, the others reshuffled; a second wrong one uses the answers up", async () => {
+  const { app, frame } = await drawState("module-task-option-wrong", "ipad");
+  const main = app.find("Main")[0].comp;
+  const chips = () => [...frame.querySelectorAll(".ph-topt")];
+  const flat = (el) => el.textContent.replace(/\s+/g, " ").trim();
+  assert.deepEqual(chips().map((c) => c.textContent), ["13", "11", "9", "10"], "12 out of the band, the rest in a new order");
+  assert.ok(chips().every((c) => c.classList.contains("last") && c.getAttribute("aria-disabled") === "false"), "each in the accent's ring, each taking a tap");
+  assert.ok(frame.querySelector(".ph-topts").classList.contains("last"), "the band blue");
+  assert.equal(flat(frame.querySelector(".ph-thead")), "One more try — the last one");
+  const pips = [...frame.querySelectorAll(".ph-tpip")];
+  assert.equal(pips.length, 2);
+  assert.equal(pips[0].style.background, "rgb(255, 149, 0)", "one pip used, orange");
+  assert.match(pips[1].style.boxShadow, /rgb\(0, 113, 227\) 0px 0px 0px [\d.]+px inset/, "one left, a ring of the accent");
+  assert.equal(flat(frame.querySelector(".ph-vgone")), "12", "the card names the option removed, struck out");
+  const [key] = Object.keys(main.state.chosen);
+  const t = main.task();
+  assert.equal(main.found().find((x) => x.id === t.id).ch, t.chLast, "the paper grows by the line of tries");
+  // A second wrong option: the answers used up, the key not shown, nothing takes a tap, Check none.
+  main.renderVals().tr.opts.find((o) => o.s === "13").pick();
+  app.settle();
+  assert.equal(main.state.status[key], "spent");
+  assert.equal(main.state.verdict.title, "Not this time");
+  assert.ok(!frame.querySelector(".ph-topts").classList.contains("last"), "the band grey again");
+  assert.equal(flat(frame.querySelector(".ph-thead")), "No tries left");
+  assert.ok(chips().every((c) => c.classList.contains("off") && c.getAttribute("aria-disabled") === "true"), "every option faded, none taking a tap");
+  assert.deepEqual(chips().filter((c) => c.classList.contains("wrong")).map((c) => c.textContent), ["13"], "the second wrong one struck out");
+  assert.ok(!chips().some((c) => c.classList.contains("right")), "the key not shown");
+  const v = main.renderVals();
+  assert.ok(v.vSpent && !v.vNo && v.pover === false, "Next task on the card, not in the row too; no Hint, no Try again");
+  main.renderVals().check();
+  app.settle();
+  assert.equal(main.state.verdict.title, "Not this time", "Check reads nothing more");
+  // A Check on the last answer: the options shut while it reads, and the demo reads a wrong answer, which uses the answers up.
+  main.setState({ status: { ...main.state.status, [key]: "wrong" }, chosen: { [key]: ["12"] }, cut: { [key]: "12" }, verdict: null,
+    strokes: { ...main.state.strokes, [key]: [{ d: "M10 10 L40 10", tool: "pen", x: 10, y: 10, ts: 0, bb: [10, 8, 40, 12], closed: false }] } });
+  main.renderVals().check();
+  app.flush();
+  assert.equal(main.state.verdict.kind, "reading");
+  assert.ok(main.renderVals().tr.opts.every((o) => o.shut === "true"), "no option takes a tap while the Check reads");
+  main.renderVals().tr.opts.find((o) => o.s === "13").pick();
+  app.settle();
+  assert.deepEqual([main.state.status[key], main.state.verdict.title, main.state.chosen[key]], ["spent", "Not this time", ["12"]], "the Check used the answers up; the tap was not taken");
+  // A Check that finishes after the answers were used up settles nothing over them.
+  main.setState({ verdict: { kind: "reading", step: 1, title: "Reading" } });
+  main.check.call(main);
+  assert.equal(main.state.verdict.kind, "reading", "Check on a task used up reads nothing");
+  // A choice of two: the first wrong option leaves one alone, so it uses the answers up at once.
+  main.setState({ status: { ...main.state.status, [key]: "wrong" }, chosen: { [key]: [] }, cut: {} });
+  main.optionChecked({ key: "10", options: ["9", "10"], traps: {} }, key, (main.setState({ optWait: { k: key, o: "9" } }), "9"));
+  assert.equal(main.state.status[key], "spent");
+  assert.equal(main.state.cut[key], undefined, "no last answer");
+});
+
 test("a module's task on the phone reads at 16 px: its paper across the screen beside the tool bar, its chips as large, clear of the card and the row", async () => {
   const px = (v) => Number.parseFloat(v);
   // The phone's screen, and the room the verdict's card takes there at its tallest, an estimate: jsdom lays nothing out. The card
   // is its title, three lines of the tutor's words and a row of buttons under them, 16 px of gap above it.
   const W = 390, VH = 844, CARD = 180;
-  const states = ["module-task", "module-task-options", "module-task-option-checking", "module-task-option-wrong", "module-task-option-correct"];
+  const states = ["module-task", "module-task-options", "module-task-option-checking", "module-task-option-wrong", "module-task-option-correct", "module-task-option-used-up"];
   for (const name of [...states, "module-choice-wrong", "module-choice-correct", "module-long"]) {
     const { app, frame } = await drawState(name, "phone");
     const v = app.find("Main")[0].comp.renderVals();
@@ -484,10 +682,10 @@ test("a module's task on the phone reads at 16 px: its paper across the screen b
   assert.deepEqual([open.optsFs, open.optsH, open.h], [16.3, 43.5, 218]);
 });
 
-test("an essay and a task of the check board on the phone read at 16 px too, on the paper of a module's task; the iPad's stay", async () => {
+test("a task of the check board on the phone reads at 16 px too, on the paper of a module's task; the iPad's stays", async () => {
   const W = 390;
   const lines = (text) => { let n = 1, x = 0; for (const w of text.split(/\s+/)) { if (x && x + 1 + w.length > 30) { n++; x = w.length; } else x += (x ? 1 : 0) + w.length; } return n; };
-  for (const name of ["board", "board-long", "essay-sheet", "essay-sheet-next"]) {
+  for (const name of ["board", "board-long"]) {
     const { app, frame } = await drawState(name, "phone");
     const v = app.find("Main")[0].comp.renderVals();
     assert.deepEqual([v.clip.left, v.clip.left + v.clip.w], [84, W - 16], `${name}: the paper 16 px off the tool bar and off the edge`);
@@ -495,7 +693,7 @@ test("an essay and a task of the check board on the phone read at 16 px too, on 
     assert.equal(prose.style.fontSize, "16px", `${name}: the statement's letters`);
     assert.ok(v.clip.h >= lines(v.tr.proseText) * 16 * 1.4, `${name}: the paper holds the statement's lines`);
   }
-  for (const [name, clip] of [["board", [435, 58]], ["board-long", [435, 117]], ["essay-sheet", [435, 174]]]) {
+  for (const [name, clip] of [["board", [435, 58]], ["board-long", [435, 117]]]) {
     const v = (await drawState(name, "ipad")).app.find("Main")[0].comp.renderVals();
     assert.deepEqual([v.clip.w, v.clip.h, v.clip.left, v.tr.pfs], [...clip, 366, 20.8], `${name}: the iPad's paper as it was`);
   }
@@ -1169,7 +1367,7 @@ test("the cognitive map's legend by its tab, a skill not assessed on Progress, a
     const lrows = [...leg.frame.querySelectorAll(".cm-legend .cm-leg-row")].map(flat);
     const legU = [...leg.frame.querySelectorAll(".cm-legend .cm-leg-row")].find((r) => flat(r) === "Not assessed");
     assert.match(legU.querySelector(".cm-leg-sq").getAttribute("style"), /border: 1px solid #8E8E93/, "the legend's cell framed alike");
-    assert.deepEqual(lrows, ["Mastered", "Time to review", "In progress", "Ready to start", "Locked", "Feedback by criteria", "Not assessed", "The area in the goal"], "the states, then the marks, as app's legend");
+    assert.deepEqual(lrows, ["Mastered", "Time to review", "In progress", "Ready to start", "Locked", "Not assessed", "The area in the goal"], "the states, then the marks, as app's legend");
     leg.doc.defaultView.close();
 
     const none = await drawState("cog-none", device);
@@ -1213,7 +1411,7 @@ test("the cognitive map's Progress: the week bar, the chart and the week's map f
     assert.equal(flat(q(".cm-chart-sum")), "By this week, 23 of 63 skills mastered; in “Logic and reasoning”, 5.");
     assert.equal(flat(q(".cm-effect")), "“Strategy” is the goal from this week.");
     assert.equal(qa(".cm-row").length, 6);
-    assert.equal(qa(".cm-row .cm-hc").length, 66, "every skill a cell of its week");
+    assert.equal(qa(".cm-row .cm-hc").length, 63, "every skill a cell of its week");
     assert.deepEqual(qa(".cm-row[aria-pressed=true]").map((r) => flat(r.querySelector(".cm-row-n"))), ["Logic and reasoning"]);
     assert.equal(q(".cm-row .cm-ini-goal").textContent, "★", "the goal's area by its star");
     assert.equal(flat(q(".cm-row .cm-ini-goal").closest(".cm-row").querySelector(".cm-row-n")), "Strategy");
@@ -1289,7 +1487,7 @@ test("the cognitive map's Progress: the week bar, the chart and the week's map f
     const lq = (sel) => loading.frame.querySelector(sel);
     assert.equal(lq(".cm-prog").getAttribute("aria-busy"), "true");
     assert.equal(lq(".cm-prog [role=status]").textContent, "Working out the history");
-    assert.equal(loading.frame.querySelectorAll(".cm-row .cm-hc.cm-sk").length, 66, "as many cells as the week's map draws, as shapes");
+    assert.equal(loading.frame.querySelectorAll(".cm-row .cm-hc.cm-sk").length, 63, "as many cells as the week's map draws, as shapes");
     assert.equal(lq(".cm-range, .cm-lines, .cm-effect, .cm-row-c:not([aria-hidden])"), null, "nothing of the history stands");
     assert.match(flat(lq(".cm-chart")), /Skills mastered All Logic and reasoning Other areas A goal set/, "the chart's title and key stand");
     assert.equal(lq(".cm-play").getAttribute("aria-disabled"), "true");
@@ -1349,7 +1547,7 @@ test("the cognitive map's Progress: a week with nothing new, the history not rea
     assert.equal(qq(".cm-weekbar .cm-gain").className, "cm-gain cm-gain-none");
     assert.equal(qq(".cm-wb-names"), null, "no line of names");
     assert.equal([...quiet.frame.querySelectorAll(".cm-row .cm-hc")].filter((c) => c.style.boxShadow !== "none").length, 0, "no cell ringed");
-    assert.equal(quiet.frame.querySelectorAll(".cm-row .cm-hc").length, 66, "the week's map stands");
+    assert.equal(quiet.frame.querySelectorAll(".cm-row .cm-hc").length, 63, "the week's map stands");
     quiet.app.vals("CognitiveMap").h.prev();
     quiet.app.flush();
     assert.equal(qq(".cm-weekbar .cm-gain").className, "cm-gain", "a week with something mastered: its count again");
@@ -1634,7 +1832,7 @@ test("the cognitive map's Portrait with the tutor's letter: the indicators, the 
     assert.deepEqual(qa(".cm-lc").map((c) => c.style.color).slice(0, 4), ["rgb(10, 61, 122)", "rgb(30, 107, 51)", "rgb(30, 107, 51)", "rgb(138, 75, 0)"], "an area, two skills mastered, the hardest place");
     assert.deepEqual(qa(".cm-act").map(flat), ["Review 5 skills"], "the goal is set in an ability's window alone");
     assert.deepEqual(qa(".cm-book .cm-book-w").map((b) => flat(b.firstChild)), ["Figures for Fun", "Chess for the Very Young", "Mathematical Puzzles and Diversions"]);
-    assert.equal(flat(q(".cm-l-foot")), "Written by AI on 1 December, from 46 tasks and 3 essays · may be wrong — something is wrong here");
+    assert.equal(flat(q(".cm-l-foot")), "Written by AI on 1 December, from 46 tasks · may be wrong — something is wrong here");
 
     // A chip opens Skills, with the window of its area where the tab lists it.
     tap(() => map().p.paras[0].segs.find((g) => g.t === "If — then").pick());
@@ -1672,13 +1870,13 @@ test("the cognitive map's Portrait with the tutor's letter: the indicators, the 
     tap(() => map().p.report());
     const main = port.app.find("Main")[0].comp;
     const form = () => port.frame.querySelector("[aria-label='Report a problem with these words']");
-    assert.match(flat(form()), /^Report a problem with these words Logic is going best now: .* in essays are not forgotten\. The tutor’s words above go with the report/);
+    assert.match(flat(form()), /^Report a problem with these words Logic is going best now: .* are not forgotten\. The tutor’s words above go with the report/);
     tap(() => main.renderVals().rep.send());
     assert.ok(form(), "it waits for what is wrong");
     tap(() => main.renderVals().rep.kinds[0].pick());
     tap(() => main.renderVals().rep.send());
     assert.equal(form(), null);
-    assert.equal(flat(q(".cm-l-foot")), "Written by AI on 3 December, from 48 tasks and 3 essays · may be wrong — thank you: the report is sent.");
+    assert.equal(flat(q(".cm-l-foot")), "Written by AI on 3 December, from 48 tasks · may be wrong — thank you: the report is sent.");
     assert.equal(flat(q(".cm-l-foot [role=status]")), "thank you: the report is sent.", "said where it is heard");
     assert.equal(main.state.chat.length, 0, "the conversation stays as it is");
     // Main keeps which letter was reported: the map drawn again knows it, and a letter written anew can be reported again.
@@ -1760,7 +1958,7 @@ test("the portrait's letter by what its reading gives: the month's letter writte
     assert.equal(month.frame.querySelectorAll(".cm-book .cm-sk.cm-cover").length, 3);
     assert.equal(month.q(".ph-opening"), null, "no cover: the tutor's words keep their own sign");
     month.app.settle();
-    assert.equal(flat(month.q(".cm-l-foot")), "Written by AI on 3 December, from 48 tasks and 3 essays · may be wrong — something is wrong here");
+    assert.equal(flat(month.q(".cm-l-foot")), "Written by AI on 3 December, from 48 tasks · may be wrong — something is wrong here");
     assert.equal(flat(why(month)), "No new tasks since this letter: Refresh opens once a new task is done.");
     assert.equal(said(month), "", "the status stands, with nothing to say");
     await closed(month);
@@ -1858,7 +2056,7 @@ test("the portrait's letter by what its reading gives: the month's letter writte
     const kept = await draw("cog-portrait-letter-thin-kept");
     assert.equal(kept.q("#cm-port-empty-title"), null, "No portrait yet only where no letter was written");
     assert.equal(flat(kept.q("#cm-letter-title")), "The tutor’s letter · November");
-    assert.match(flat(kept.q(".cm-l-foot")), /^Written by AI on 2 November, from 41 tasks and 2 essays/);
+    assert.match(flat(kept.q(".cm-l-foot")), /^Written by AI on 2 November, from 41 tasks · /);
     assert.equal(kept.q(".cm-refresh").getAttribute("aria-disabled"), "true");
     assert.equal(flat(why(kept)), "Refresh needs 10 tasks in the last 4 weeks.");
     assert.deepEqual([...kept.frame.querySelectorAll(".cm-kpi-v")].map(flat), ["23 of 63", "71%", "1 in 7 tasks", "1 day a week", "5 skills"], "its own indicators");
@@ -1983,7 +2181,7 @@ test("a child's cognitive map under Later: the same tabs and numbers; the goal s
     assert.equal(q(".cm-refresh").getAttribute("aria-disabled"), null, "Refresh is the child's too");
     assert.doesNotMatch(flat(kid.frame), /for a grown-up|Open with the PIN/);
     // A report is a grown-up's to send: the child reads to tell one, and the link, with its lock, asks for the PIN first.
-    assert.equal(flat(q(".cm-l-foot")), "Written by AI on 1 December, from 46 tasks and 3 essays · may be wrong — if it seems wrong, tell a grown-up: something is wrong here");
+    assert.equal(flat(q(".cm-l-foot")), "Written by AI on 1 December, from 46 tasks · may be wrong — if it seems wrong, tell a grown-up: something is wrong here");
     assert.ok(q(".cm-wrong .cm-lock"));
     assert.equal(q(".cm-wrong").getAttribute("aria-label"), "Something is wrong here, behind the PIN");
     const form = () => kid.frame.querySelector("[aria-label='Report a problem with these words']");
@@ -1998,7 +2196,7 @@ test("a child's cognitive map under Later: the same tabs and numbers; the goal s
     tap(() => main.renderVals().rep.kinds[0].pick());
     tap(() => main.renderVals().rep.send());
     assert.equal(form(), null);
-    assert.equal(flat(q(".cm-l-foot")), "Written by AI on 1 December, from 46 tasks and 3 essays · may be wrong — thank you: the report is sent.");
+    assert.equal(flat(q(".cm-l-foot")), "Written by AI on 1 December, from 46 tasks · may be wrong — thank you: the report is sent.");
     tap(() => map().tabs[0].go());
     tap(() => map().tabs[2].go());
     assert.equal(flat(q("#cm-letter-title")), "The tutor’s letter · December");
@@ -2053,7 +2251,7 @@ test("a child's cognitive map: a skill with no tasks for the profile grey by the
     tap(() => map().tabs[1].go());
     kid.app.settle();
     tap(() => map().toggleLegend());
-    assert.deepEqual(map().legend.map((l) => l.w), ["Mastered", "Time to review", "In progress", "Ready to start", "Locked", "Needs the tutor", "Feedback by criteria"]);
+    assert.deepEqual(map().legend.map((l) => l.w), ["Mastered", "Time to review", "In progress", "Ready to start", "Locked", "Needs the tutor"]);
     assert.ok([...kid.frame.querySelectorAll(".cm-legend .cm-leg-row")].map(flat).includes("Needs the tutor" + WHY), `${device}: the legend's row`);
     tap(() => map().closePop());
     const at = (n) => map().h.rows.find((r) => r.name === "Numbers and counting").cells.find((c) => c.n === n);
@@ -2446,3 +2644,19 @@ test("the port is 8156, or --port", async () => {
   assert.match(said[0], /^The interface mockup: http:\/\/127\.0\.0\.1:\d+\/ /);
 });
 
+
+// The mockup draws the icons of its modules and its course from a copy of the format's closed list of
+// icons: each glyph and each icon colour it copies is the one format/icons.yaml gives.
+test("the icons the mockup draws are those of format/icons.yaml", () => {
+  const source = fs.readFileSync(path.join(ROOT, "draft", "mockup", "Main.dc.html"), "utf8");
+  const icons = YAML.parse(fs.readFileSync(path.join(ROOT, "format", "icons.yaml"), "utf8"));
+  const constant = (name) => {
+    const found = source.match(new RegExp(`^const ${name} = (\\{[\\s\\S]*?\\n?\\});$`, "m"));
+    assert.ok(found, `Main.dc.html has no const ${name}`);
+    return Function(`"use strict"; return (${found[1]});`)();
+  };
+  const glyphs = constant("GLYPHS"), colours = constant("COLOURS");
+  assert.ok(Object.keys(glyphs).length > 0 && Object.keys(colours).length > 0);
+  for (const [code, [stroke, fill]] of Object.entries(glyphs)) assert.deepEqual({ stroke, fill }, { stroke: icons.glyphs[code]?.stroke, fill: icons.glyphs[code]?.fill }, code);
+  for (const [code, [from, to, ink]] of Object.entries(colours)) assert.deepEqual({ from, to, ink }, icons.colours[code], code);
+});

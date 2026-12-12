@@ -2,6 +2,16 @@ techniques:
   draw:
     title: Draw it
     description: Lines and dots are enough to see what the words of the task say.
+    picture:
+      picture: pictures/technique.png
+      alt: A picture of the technique at work.
+      width: 240
+      height: 120
   small-numbers:
     title: Start small
     description: Solve the task with small numbers first, spot the rule, then use it on the big ones.
+    picture:
+      picture: pictures/technique.png
+      alt: A picture of the technique at work.
+      width: 240
+      height: 120

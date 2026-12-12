@@ -22,6 +22,10 @@ export const COURSE_VERSION_ABOVE = "module-index.course-version-above";
 export const COURSE_MODULES = "module-index.course-modules";
 export const COURSE_ID = "module-index.course-id";
 export const COURSE_INDEX_RULES = [ONE_COURSE, COURSE_VERSION_ABOVE, COURSE_MODULES, COURSE_ID];
+// The rule of the index that the widget bundles of its entries break, which a format whose index
+// names no bundles has not.
+export const BUNDLES_NOT_WITHDRAWN = "module-index.bundles-not-withdrawn";
+export const BUNDLE_INDEX_RULES = [BUNDLES_NOT_WITHDRAWN];
 // The part of their IDs, <part>.<name>.
 export const INDEX_PART = "module-index";
 
@@ -36,13 +40,22 @@ export function teachesOf(view) {
   return [...new Set(skills.flatMap((skill) => skill.teaches ?? []))].sort(byCodeUnits);
 }
 
-// The entry of a package that packageOf built, { server, inventory, digest }, published by the
-// release whose tag is release: its format version, the digest of its package, the release, and the
-// anchor skills it teaches, when it teaches any.
+// The digests of the widget bundles that the listing of a device part pins: each once, in the order
+// of code units.
+export function bundlesOf(device) {
+  const bundles = Object.values(device?.widgets ?? {}).flatMap((files) => (files.bundle ? [files.bundle.digest] : []));
+  return [...new Set(bundles)].sort(byCodeUnits);
+}
+
+// The entry of a package that packageOf built, { server, device, inventory, digest }, published by
+// the release whose tag is release: its format version, the digest of its package, the release, the
+// anchor skills it teaches, when it teaches any, and the bundles it pins, when it pins any.
 export function entryOf(built, release) {
   const entry = { [VERSION_FIELD]: built.inventory[VERSION_FIELD], package_digest: built.digest, release };
   const teaches = teachesOf(built.server);
   if (teaches.length) entry.teaches = teaches;
+  const bundles = bundlesOf(built.device);
+  if (bundles.length) entry.bundles = bundles;
   return entry;
 }
 
@@ -62,17 +75,21 @@ export function unreadablePrevious(previous, version, validate) {
 // previous the index of the release before, or undefined for the first release; packages the
 // release's packages as packageOf builds them; courses the values of its course files; release its
 // tag; withdrawals an object from a module's ID to each version that the release withdraws to the
-// reason; validate the schema of the module index of version, which previous must pass. { index, breaches }: breaches lists each rule that the
+// reason; withdrawnBundles the list of withdrawn bundles of widgets, { withdrawn: [{ digest, reason }] },
+// or undefined when the build is given none; validate the schema of the module index of version, which previous must pass. { index, breaches }: breaches lists each rule that the
 // build breaks, { rule, message }, and a build that breaks one is refused. The index is what the
 // build gives without what breaks a rule. A previous index that the build cannot read gives
-// { failure }, why, instead: the release fails, and no rule of the index refuses it.
-export function indexOf({ version, previous, packages, courses = [], release, withdrawals = {}, validate }) {
+// { failure }, why, instead: the release fails, and no rule of the index refuses it; so does a new
+// index with a version that pins a bundle, built with no list of withdrawn bundles.
+export function indexOf({ version, previous, packages, courses = [], release, withdrawals = {}, withdrawnBundles, validate }) {
   if (previous !== undefined) {
     const failure = unreadablePrevious(previous, version, validate);
     if (failure) return { failure, breaches: [] };
   }
   const before = previous?.modules ?? {};
-  const modules = structuredClone(before);
+  // A module of which the release builds no package has left modules, and its entries leave the
+  // index with it.
+  const modules = held(before, new Set(packages.map((pkg) => pkg.inventory.id)));
   const breaches = [];
   // The digest of each version that a package of this release gives, by its ID and version.
   const built = new Map();
@@ -109,6 +126,8 @@ export function indexOf({ version, previous, packages, courses = [], release, wi
       }
     }
   }
+  const failure = carryBundles(modules, packages, built, before, withdrawnBundles, breaches);
+  if (failure) return { failure, breaches: [] };
   const index = { [VERSION_FIELD]: version, modules };
   const published = coursesOf(previous?.courses ?? {}, courses, release, breaches);
   if (Object.keys(published).length) index.courses = published;
@@ -116,11 +135,43 @@ export function indexOf({ version, previous, packages, courses = [], release, wi
   return { index, breaches };
 }
 
-// The courses of the new index: every entry of before, the courses of the previous index, as it was,
-// and an entry for each version of courses, the release's course files, that before does not name,
+// The withdrawn bundles carried to the entries of modules: no package new in the release pins one
+// (module-index.bundles-not-withdrawn), and every entry not withdrawn that pins one is withdrawn for
+// the reason of the first in the list's order that it pins; one withdrawn already keeps its reason.
+// built holds the digest of each package of the release by "<id> <version>", and before the entries
+// of the previous index. Each breach goes to breaches. Why the build fails, or undefined.
+function carryBundles(modules, packages, built, before, withdrawnBundles, breaches) {
+  const pinning = Object.keys(modules).some((id) => Object.values(modules[id]).some((entry) => entry.bundles?.length));
+  if (withdrawnBundles === undefined) return pinning ? "a version of the new index pins a widget bundle, and the build is given no list of withdrawn bundles" : undefined;
+  const reasons = new Map();
+  for (const { digest, reason } of withdrawnBundles.withdrawn) if (!reasons.has(digest)) reasons.set(digest, reason);
+  for (const pkg of packages) {
+    const { id, version } = pkg.inventory;
+    if (entryAt(before, id, version) !== undefined || built.get(`${id} ${version}`) !== pkg.digest) continue;
+    const withdrawn = bundlesOf(pkg.device).filter((digest) => reasons.has(digest));
+    if (withdrawn.length) breaches.push({ rule: BUNDLES_NOT_WITHDRAWN, message: `${id} ${version} is new in the release, and pins the withdrawn bundle ${withdrawn.join(", ")}` });
+  }
+  const order = [...reasons.keys()];
+  for (const id of Object.keys(modules)) {
+    for (const entry of Object.values(modules[id])) {
+      if (entry.withdrawn !== undefined) continue;
+      const first = order.find((digest) => entry.bundles?.includes(digest));
+      if (first !== undefined) entry.withdrawn = reasons.get(first);
+    }
+  }
+  return undefined;
+}
+
+// The entries of before, by ID, of the IDs that held names, each as it was.
+function held(before, ids) {
+  return Object.fromEntries(Object.keys(before).filter((id) => ids.has(id)).map((id) => [id, structuredClone(before[id])]));
+}
+
+// The courses of the new index: every entry of before, the courses of the previous index, of a course
+// that the release holds a file of, as it was, and an entry for each version of courses, the release's course files, that before does not name,
 // which names release. Each breach of a rule goes to breaches.
 function coursesOf(before, courses, release, breaches) {
-  const published = structuredClone(before);
+  const published = held(before, new Set(courses.map((course) => course.id)));
   // The canonical text of each course version that a file of this release gives, by its ID and version.
   const given = new Map();
   for (const course of courses) {
@@ -169,8 +220,8 @@ function laterVersionOf(index, version) {
 
 // What an index of an example or a vector breaks that its schema cannot see: its
 // root names a format version other than version, the one in format/VERSION — or, for an index
-// built before, with earlier true, one newer than version —, or an entry lists teaches out of the
-// order of code units. Messages, each a sentence.
+// built before, with earlier true, one newer than version —, or an entry lists teaches or bundles
+// out of the order of code units. Messages, each a sentence.
 export function indexFormProblems(index, version, earlier = false) {
   const problems = [];
   // A version other than the one in format/VERSION, in a form that the schema lets through.
@@ -180,9 +231,11 @@ export function indexFormProblems(index, version, earlier = false) {
   else if (other && laterVersionOf(index, version)) problems.push(`the index names the format version ${named}, newer than ${version}, which format/VERSION has`);
   for (const [id, versions] of Object.entries(index.modules ?? {})) {
     for (const [moduleVersion, entry] of Object.entries(versions)) {
-      const teaches = entry.teaches ?? [];
-      if (teaches.some((skill, at) => at > 0 && byCodeUnits(teaches[at - 1], skill) > 0)) {
-        problems.push(`the teaches of ${id} ${moduleVersion} are not in the order of code units: ${[...teaches].sort(byCodeUnits).join(", ")}`);
+      for (const field of ["teaches", "bundles"]) {
+        const items = entry[field] ?? [];
+        if (items.some((item, at) => at > 0 && byCodeUnits(items[at - 1], item) > 0)) {
+          problems.push(`the ${field} of ${id} ${moduleVersion} are not in the order of code units: ${[...items].sort(byCodeUnits).join(", ")}`);
+        }
       }
     }
   }

@@ -1,0 +1,16 @@
+# A class's title, description and signals are open: the learner's app shows the class of a lesson.
+# Its tools are closed, since they would tell how to solve the lesson's tasks, and its traps, as the
+# trap catalog is.
+classes:
+  find-by-signs:
+    title: Find it by its signs
+    description: Several signs name the thing to find, and each thing is checked against every sign.
+    signals:
+      - several signs at once
+      - a “no” among them
+    techniques: [mark-off]
+    traps: [one-sign-only]
+  odd-one-out:
+    title: The odd one out
+    signals: [several things, one of which differs]
+    traps: [judged-by-look]

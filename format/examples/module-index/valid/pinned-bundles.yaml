@@ -1,0 +1,27 @@
+# An index whose module pins widget bundles, as the vector of the module index bundle-withdrawn gives
+# it: 0.1.0 is withdrawn for a bundle it pins, which a release of widgets withdrew, and 0.0.9 keeps
+# its own reason, though it pins a withdrawn bundle too.
+module_format_version: "0.7"
+modules:
+  example/with-a-widget:
+    "0.0.9":
+      module_format_version: "0.7"
+      package_digest: sha256:39a437bab8995a46407a7ddd819be7fe5eaeeb062e7e407f2b5f20535940f414
+      release: v0.1.0
+      bundles: [sha256:d536061ebd88c3db7aec74eb9fbb115ac2895b48d22814d4de1dcc4fdd784cd0]
+      withdrawn: answer_leak
+    "0.1.0":
+      module_format_version: "0.7"
+      package_digest: sha256:3ce302bce4cb84d3410d1fddc9f34d0a2031e097b33211afd6976a64b509eb7d
+      release: v0.2.0
+      bundles:
+        - sha256:8ac1652cf09db09f3293c291ae35df4017875a5f38ed8a4eb178251ed0464f13
+        - sha256:d536061ebd88c3db7aec74eb9fbb115ac2895b48d22814d4de1dcc4fdd784cd0
+      withdrawn: dangerous_bundle
+    "0.2.0":
+      module_format_version: "0.7"
+      package_digest: sha256:a67d08393a2a503baacfd11df7f01c8e40839cb777e01175032efdbfc289008d
+      release: v0.3.0
+      bundles:
+        - sha256:727d1970e78bca8682561d871bba0a621ca6fe2df201816a05ff4cffba5272a9
+        - sha256:ca19e7b895be97d05bf11da4adb77f0edfdf6a1db8a33c7ef101b8e2ba0cec2f

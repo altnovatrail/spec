@@ -226,8 +226,8 @@ func (x *SlotCheck) GetAnswer() string {
 // One mistake in the work of a task.
 type CheckError struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Where the mistake is, in whole thousandths of the crop of the work: the wavy line of the first
-	// mistake goes under this box.
+	// Where the mistake is, in whole thousandths of the crop of the work: the line marker of the
+	// first mistake goes under the line of this box.
 	Box *v1.CropBox `protobuf:"bytes,1,opt,name=box,proto3" json:"box,omitempty"`
 	// The place in words, as "the second row, the middle cell".
 	Where string `protobuf:"bytes,2,opt,name=where,proto3" json:"where,omitempty"`

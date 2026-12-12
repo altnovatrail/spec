@@ -1,0 +1,10 @@
+# The first release publishes a module that pins the bundle of cards, which the list of withdrawn
+# bundles names: the version would be withdrawn as it is published.
+release: "v0.1.0"
+withdrawn_bundles:
+  withdrawn:
+    - kind: "cards"
+      kind_version: "1.0"
+      digest: "sha256:727d1970e78bca8682561d871bba0a621ca6fe2df201816a05ff4cffba5272a9"
+      reason: "dangerous_bundle"
+refusal: "module-index.bundles-not-withdrawn"

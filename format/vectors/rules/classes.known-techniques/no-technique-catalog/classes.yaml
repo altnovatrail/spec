@@ -1,0 +1,8 @@
+# A tool of the class, and the module has no technique catalog.
+classes:
+  one-fact:
+    title: One fact of the times table
+    signals:
+      - a product of two numbers of the times table
+      - it asks for the product
+    techniques: [count-up]

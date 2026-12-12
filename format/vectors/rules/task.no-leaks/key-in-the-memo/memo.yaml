@@ -1,0 +1,6 @@
+# The memo, which every task can show, gives a key.
+parts:
+  - text: Ask a question rather than tell the answer.
+  - numbered_list:
+      - Read the task together.
+      - Let the child say 56 out loud.

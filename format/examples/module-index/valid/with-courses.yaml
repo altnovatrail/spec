@@ -1,26 +1,26 @@
 # The index of a release with a course, as the vector of the module index courses-first-release
 # gives it: beside the entries of the modules, the entry of each version of the course, which holds
 # the course whole.
-module_format_version: "0.6"
+module_format_version: "0.7"
 modules:
   example/smallest:
     "0.1.0":
-      module_format_version: "0.6"
+      module_format_version: "0.7"
       package_digest: sha256:81e062cfbd97596110c4416f1fe6169176cb33a21c7d95b37124e196cacaead2
       release: v0.1.0
   example/times-tables:
     "0.1.0":
-      module_format_version: "0.6"
+      module_format_version: "0.7"
       package_digest: sha256:059e18367e776acad8c6401ea56a321e085341eaf6e618899aadf23a82d209e8
       release: v0.1.0
       teaches: [core.division-with-remainder, core.multiplication-table]
 courses:
   example/times-course:
     "0.1.0":
-      module_format_version: "0.6"
+      module_format_version: "0.7"
       release: v0.1.0
       course:
-        module_format_version: "0.6"
+        module_format_version: "0.7"
         id: example/times-course
         version: "0.1.0"
         title: Times tables, step by step

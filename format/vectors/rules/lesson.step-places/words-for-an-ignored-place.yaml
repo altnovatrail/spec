@@ -1,0 +1,27 @@
+# Marks on other places are ignored, and the words for a wrong mark name such a place.
+id: signs
+title: Signs
+skills: [attributes]
+segments:
+  - interactive:
+      kind: cards
+      scene_schema: 1
+      scenes:
+        horns:
+          scene:
+            groups:
+              - id: cards
+                cards: [{id: A}, {id: B}]
+      walkthrough:
+        steps:
+          - stage: key
+            lines: [Tap A to ring it.]
+            view: {scene: horns, moves: []}
+            marks:
+              tap: loop
+              tap_on: [cards]
+              places: [{place: A, mark: loop}]
+              others: ignored
+              wrong:
+                - {place: B, mark: loop, text: B has no horns.}
+              otherwise: Look again.

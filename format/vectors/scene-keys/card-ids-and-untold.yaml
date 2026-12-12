@@ -1,0 +1,21 @@
+# The sorted IDs of the parts that meet the goal map to the option that names them, and "untold" to
+# the option that says it cannot be told, each by its option key, compared as JSON values. A list of
+# IDs in another order is another value.
+item:
+  answer_slots:
+    - binding: choice
+      options: [A, D, A and D, It cannot be told]
+      check:
+        kind: choice
+        key: A and D
+        option_keys:
+          - {option: A, key: [A]}
+          - {option: D, key: [D]}
+          - {option: A and D, key: [A, D]}
+          - {option: It cannot be told, key: untold}
+proofs:
+  - {proof: [A, D], maps: true}
+  - {proof: [D, A], maps: false}
+  - {proof: [D], maps: false}
+  - {proof: untold, maps: false}
+  - {proof: [A, B], maps: false}

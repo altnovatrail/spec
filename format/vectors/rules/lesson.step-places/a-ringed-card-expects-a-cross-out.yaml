@@ -1,0 +1,25 @@
+# A card of a step of tap loop is expected to take cross_out, which a tap of loop never puts: it
+# puts a ring round the card and takes it off.
+id: signs
+title: Signs
+skills: [attributes]
+segments:
+  - interactive:
+      kind: cards
+      scene_schema: 1
+      scenes:
+        spots:
+          scene:
+            groups:
+              - id: cards
+                cards: [{id: A}, {id: B}]
+      walkthrough:
+        steps:
+          - stage: fork
+            lines: [Tap every creature with spots.]
+            view: {scene: spots, moves: []}
+            marks:
+              tap: loop
+              tap_on: [cards]
+              places: [{place: A, mark: loop}, {place: B, mark: cross_out}]
+              otherwise: Tap every creature with spots.

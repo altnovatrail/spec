@@ -1,6 +1,6 @@
-# The course "Olympiad tasks": the super-epic
+# The course "Olympiad Maths": the super-epic
 
-This folder holds everything gathered so far for the course "Олимпиадные задачи" ("Olympiad tasks"): an evolving course of olympiad maths that AI runs, grade by grade. It is the starting point of a super-epic: several epics of spec and the other repositories, of which E28 is the first. It is a draft, like the rest of `draft/`: where it differs from the documents in [docs/](../../docs/), the documents win, and what the epics decide goes into those documents and the decision log, not here.
+This folder holds everything gathered so far for the course "Olympiad Maths" — "Олимпиадные задачи" on the author's canvases —: an evolving course of olympiad maths that AI runs, grade by grade. It is the starting point of a super-epic: several epics of spec and the other repositories, of which E28 is the first. It is a draft, like the rest of `draft/`: where it differs from the documents in [docs/](../../docs/), the documents win, and what the epics decide goes into those documents and the decision log, not here.
 
 The texts on the screens are in Russian, as the author drew and chose them; they are quoted as they are.
 
@@ -20,7 +20,7 @@ The canvases are files of a design canvas of claude.ai, as published on 2026-11-
 ## The goal
 
 - A course "Олимпиадные задачи": new modules from scratch, one per grade — "Олимпиадные задачи 1 класс", "… 2 класс" and on, starting with grade 1.
-- The module `novatrail/olympiad-math` ("Olympiad mathematics, grades 1–6") is **not touched**: the course does not grow out of it.
+- The course does not grow out of MathTrail's ported olympiad maths, which has left the platform.
 - The course is run by AI and evolves: tasks written by AI from the idea of each class of tasks, and a pipeline that improves the course from how learners solve it. `discussion.html` is the proposal; nothing of it is decided yet but what the next section says.
 
 ## What the author decided
@@ -40,7 +40,7 @@ The canvases are files of a design canvas of claude.ai, as published on 2026-11-
   - of the check board: «Задачи блока», «Каждый квадратик — одна задача, N по порядку»; the square under the pointer — «Задача M · следующая» and its state; two states with counts; the squares go in the order of the sheet, and solved tasks mark no skill mastered; buttons **«Решать»** (which opens the sheet, not «Решать задачу 5» as the frame shows: the sheet opens all tasks at once) and «Понятно».
 - **Which tasks of the check board are solved is kept by `api`**, not by the device (see "What the work found").
 
-- **The architecture.** A course is data of the module format, version 0.5: a file of its own with its grades, each a grade and its module, published in the module index, given by `ModuleService.ListCourses`. A fixed set, «Готовый набор», is the manifest's `selection: fixed`, not a list in `api`'s code. The decision log holds it, with what it rejected. The first course, "Olympiad tasks", is six modules, `novatrail/olympiad-tasks-1` to `-6`, in English, with a stub task each.
+- **The architecture.** A course is data of the module format, version 0.5: a file of its own with its grades, each a grade and its module, published in the module index, given by `ModuleService.ListCourses`. A fixed set, «Готовый набор», is the manifest's `selection: fixed`, not a list in `api`'s code. The decision log holds it, with what it rejected. The first course, "Olympiad Maths", is six modules, `novatrail/olympiad-tasks-1` to `-6`, in English, with a stub task each.
 - **The first step** is D1, D2 and D5: Home's card of the course with its grades behind the button, Subjects' card of the course with a row for each grade and the pop-over that connects one, and the label «✦ Эволюционирует» with its pop-over, which names no «Что нового» while there is none. D3 and D4 come later.
 - **The interactive lesson**, from `lesson-research.html`: one idea per lesson, on its class of tasks, in six stages of about 15 minutes for grade 1 — «Загадка», a try with no verdict and no evidence; «Ключ», the idea step by step on the widget and the same drawing on the squared sheet; «Развилка», a worked example with a choice whose trap the widget plays out; «Сам», three or four tasks up the ladder; «Узнай», telling the task of today's class among others without solving it; «Шкатулка», back to the first try, the right explanation chosen of three and the technique's card kept. Its mockup, the next step, is decided:
   - the topic `attributes`, "Find it by its signs", its widget, the table of signs, drawn in the mockup, since no such widget kind is built;

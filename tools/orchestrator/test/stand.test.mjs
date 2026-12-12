@@ -4,6 +4,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import net from "node:net";
 import path from "node:path";
 import { main } from "../main.mjs";
 import { commandsOf, groupOf, isReady, LIMIT_USD, pinnedKit, PORTS, readConfig, readPid, readStatus, restarts, runStand, spentOf, watchedOf } from "../stand.mjs";
@@ -66,7 +67,7 @@ test("a server's pid file, what restarts api, what it watches, what the models s
 
   fs.mkdirSync(path.join(dir, "s"));
   fs.writeFileSync(path.join(dir, "s", "stand.json"), JSON.stringify({ ai: "yes", limit_usd: -1, ports: { app: 80, api: 9000, relay: "x" } }));
-  assert.deepEqual(readConfig(path.join(dir, "s")), { ai: false, mockup: false, limit_usd: LIMIT_USD, ports: { app: PORTS.app, api: 9000, mockup: PORTS.mockup, relay: PORTS.app, mockup_relay: PORTS.mockup } });
+  assert.deepEqual(readConfig(path.join(dir, "s")), { ai: false, mockup: false, limit_usd: LIMIT_USD, ports: { app: PORTS.app, api: 9000, widgets: PORTS.widgets, mockup: PORTS.mockup, relay: PORTS.app, mockup_relay: PORTS.mockup } });
 
   assert.deepEqual(commandsOf({ ai: true }).api, ["env", "API_DEV_APP_AI=1", "just", "dev-app"]);
   assert.deepEqual(commandsOf({ ai: true, modules: "/m" }).api, ["env", "API_DEV_APP_AI=1", "API_DEV_MODULES_DIR=/m", "just", "dev-app"]);
@@ -87,6 +88,14 @@ test("serve starts the stand, ready once its probe passes through the relay; a c
   assert.equal(ready.phase, "ready");
   assert.deepEqual(ready.probe, { root: 200, deployment: 200, rpc: 401 });
   assert.equal(ready.url, `http://127.0.0.1:${w.ports.relay}`);
+  // The widgets' domain has a relay of its own, at the number the page names, toward app's container.
+  await new Promise((resolve, reject) => {
+    const socket = net.connect(w.ports.widgets, "127.0.0.1", () => {
+      socket.destroy();
+      resolve();
+    });
+    socket.on("error", reject);
+  });
   assert.deepEqual(Object.keys(ready.servers).sort(), ["api", "app", "canvas"]);
   // canvas built for its package in app by the wiring, then by the stand, and app on that canvas.
   assert.deepEqual(w.calls("just").map((c) => [path.basename(c.cwd), c.recipe]).filter(([, r]) => r !== "_install"), [["canvas", "build"], ["canvas", "build"], ["api", "dev-app"], ["app", "dev-canvas"]]);
@@ -118,7 +127,6 @@ test("serve starts the stand, ready once its probe passes through the relay; a c
   assert.notEqual(again.out[0].pid, ready.pid);
 
   // A connection the browser keeps open, as Vite's websocket, does not hold the stand's end.
-  const net = await import("node:net");
   const kept = net.connect(w.ports.relay, "127.0.0.1");
   await new Promise((r) => kept.once("connect", r));
   kept.on("error", () => {});
@@ -141,7 +149,6 @@ test("serve refuses a stand without app's deployment configuration, a port taken
   assert.match((await run(w, ["xrepo", "serve"])).err, /app has no deployment\.local\.json/);
   fs.writeFileSync(path.join(w.epics, "e1", "app", "deployment.local.json"), "{}\n");
   // Something else listens on api's port.
-  const net = await import("node:net");
   const other = net.createServer().listen(w.ports.api, "127.0.0.1");
   await new Promise((r) => other.once("listening", r));
   const r = await run(w, ["xrepo", "serve"]);

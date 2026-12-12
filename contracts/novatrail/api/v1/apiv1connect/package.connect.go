@@ -3,10 +3,10 @@
 // Source: novatrail/api/v1/package.proto
 
 // What a package of a module gives by its digest, in the contract between `app` and `api`: the
-// open views of its manifest, skill graph, technique catalog, example tasks and examples of each
-// skill, which go without a token, and whether the image of `api` still gives a package. The
-// files of a package's device part are no method of the contract: they go by HTTP GET, as
-// contracts/README.md has it, with the rules of the whole contract.
+// open views of its manifest, skill graph, technique catalog, class catalog, memo, example tasks
+// and examples of each skill, which go without a token, and whether the image of `api` still
+// gives a package. The files of a package's device part are no method of the contract: they go by
+// HTTP GET, as contracts/README.md has it, with the rules of the whole contract.
 package apiv1connect
 
 import (
@@ -37,6 +37,10 @@ const (
 	// PackageServiceGetTechniquesProcedure is the procedure name of the PackageService's GetTechniques
 	// RPC.
 	PackageServiceGetTechniquesProcedure = "/novatrail.api.v1.PackageService/GetTechniques"
+	// PackageServiceGetClassesProcedure is the procedure name of the PackageService's GetClasses RPC.
+	PackageServiceGetClassesProcedure = "/novatrail.api.v1.PackageService/GetClasses"
+	// PackageServiceGetMemoProcedure is the procedure name of the PackageService's GetMemo RPC.
+	PackageServiceGetMemoProcedure = "/novatrail.api.v1.PackageService/GetMemo"
 	// PackageServiceGetExamplesProcedure is the procedure name of the PackageService's GetExamples RPC.
 	PackageServiceGetExamplesProcedure = "/novatrail.api.v1.PackageService/GetExamples"
 	// PackageServiceGetSkillExamplesProcedure is the procedure name of the PackageService's
@@ -72,6 +76,22 @@ var (
 			StreamType:       connect.StreamTypeUnary,
 			Schema:           v1.File_novatrail_api_v1_package_proto.Services().ByName("PackageService").Methods().ByName("GetTechniques"),
 			Procedure:        PackageServiceGetTechniquesProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	packageServiceGetClassesSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_novatrail_api_v1_package_proto.Services().ByName("PackageService").Methods().ByName("GetClasses"),
+			Procedure:        PackageServiceGetClassesProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	packageServiceGetMemoSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_novatrail_api_v1_package_proto.Services().ByName("PackageService").Methods().ByName("GetMemo"),
+			Procedure:        PackageServiceGetMemoProcedure,
 			IdempotencyLevel: connect.IdempotencyNoSideEffects,
 		}
 	})
@@ -120,6 +140,12 @@ type PackageServiceClient interface {
 	GetSkillGraph(context.Context, *v1.GetSkillGraphRequest) (*v1.GetSkillGraphResponse, error)
 	// The open view of the technique catalog of a package: the techniques whose IDs a hint gives.
 	GetTechniques(context.Context, *v1.GetTechniquesRequest) (*v1.GetTechniquesResponse, error)
+	// The open view of the class catalog of a package: the title, description and signals of each
+	// class, by which a lesson shows the class it teaches.
+	GetClasses(context.Context, *v1.GetClassesRequest) (*v1.GetClassesResponse, error)
+	// The open view of the memo of a package, whole: how an adult helps a learner with any task of
+	// the module, which the adult's card of a lesson links to.
+	GetMemo(context.Context, *v1.GetMemoRequest) (*v1.GetMemoResponse, error)
 	// The example tasks of a package, which its manifest names in `examples`, as the page of the
 	// module shows them: each by its open view, with its band, its difficulty and its primary skills,
 	// which the manifest opens for an example alone. An example is no attempt: `api` records nothing,
@@ -159,6 +185,12 @@ type PackageServiceHandler interface {
 	GetSkillGraph(context.Context, *v1.GetSkillGraphRequest) (*v1.GetSkillGraphResponse, error)
 	// The open view of the technique catalog of a package: the techniques whose IDs a hint gives.
 	GetTechniques(context.Context, *v1.GetTechniquesRequest) (*v1.GetTechniquesResponse, error)
+	// The open view of the class catalog of a package: the title, description and signals of each
+	// class, by which a lesson shows the class it teaches.
+	GetClasses(context.Context, *v1.GetClassesRequest) (*v1.GetClassesResponse, error)
+	// The open view of the memo of a package, whole: how an adult helps a learner with any task of
+	// the module, which the adult's card of a lesson links to.
+	GetMemo(context.Context, *v1.GetMemoRequest) (*v1.GetMemoResponse, error)
 	// The example tasks of a package, which its manifest names in `examples`, as the page of the
 	// module shows them: each by its open view, with its band, its difficulty and its primary skills,
 	// which the manifest opens for an example alone. An example is no attempt: `api` records nothing,
@@ -188,6 +220,8 @@ func RegisterPackageServiceHandler(server *connect.Server, svc PackageServiceHan
 		connect.Method{Spec: packageServiceGetManifestSpec(), Handler: adapter.getManifest},
 		connect.Method{Spec: packageServiceGetSkillGraphSpec(), Handler: adapter.getSkillGraph},
 		connect.Method{Spec: packageServiceGetTechniquesSpec(), Handler: adapter.getTechniques},
+		connect.Method{Spec: packageServiceGetClassesSpec(), Handler: adapter.getClasses},
+		connect.Method{Spec: packageServiceGetMemoSpec(), Handler: adapter.getMemo},
 		connect.Method{Spec: packageServiceGetExamplesSpec(), Handler: adapter.getExamples},
 		connect.Method{Spec: packageServiceGetSkillExamplesSpec(), Handler: adapter.getSkillExamples},
 		connect.Method{Spec: packageServiceGetSolvingStepsSpec(), Handler: adapter.getSolvingSteps},
@@ -208,6 +242,14 @@ func (UnimplementedPackageServiceHandler) GetSkillGraph(context.Context, *v1.Get
 
 func (UnimplementedPackageServiceHandler) GetTechniques(context.Context, *v1.GetTechniquesRequest) (*v1.GetTechniquesResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, "novatrail.api.v1.PackageService.GetTechniques is not implemented")
+}
+
+func (UnimplementedPackageServiceHandler) GetClasses(context.Context, *v1.GetClassesRequest) (*v1.GetClassesResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "novatrail.api.v1.PackageService.GetClasses is not implemented")
+}
+
+func (UnimplementedPackageServiceHandler) GetMemo(context.Context, *v1.GetMemoRequest) (*v1.GetMemoResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "novatrail.api.v1.PackageService.GetMemo is not implemented")
 }
 
 func (UnimplementedPackageServiceHandler) GetExamples(context.Context, *v1.GetExamplesRequest) (*v1.GetExamplesResponse, error) {
@@ -249,6 +291,22 @@ func (c *packageServiceClient) GetSkillGraph(ctx context.Context, req *v1.GetSki
 func (c *packageServiceClient) GetTechniques(ctx context.Context, req *v1.GetTechniquesRequest) (*v1.GetTechniquesResponse, error) {
 	var res v1.GetTechniquesResponse
 	if err := c.client.CallUnary(ctx, packageServiceGetTechniquesSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *packageServiceClient) GetClasses(ctx context.Context, req *v1.GetClassesRequest) (*v1.GetClassesResponse, error) {
+	var res v1.GetClassesResponse
+	if err := c.client.CallUnary(ctx, packageServiceGetClassesSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *packageServiceClient) GetMemo(ctx context.Context, req *v1.GetMemoRequest) (*v1.GetMemoResponse, error) {
+	var res v1.GetMemoResponse
+	if err := c.client.CallUnary(ctx, packageServiceGetMemoSpec(), req, &res); err != nil {
 		return nil, err
 	}
 	return &res, nil
@@ -318,6 +376,30 @@ func (h packageServiceHandler) getTechniques(ctx context.Context, _ connect.Spec
 		return err
 	}
 	res, err := h.svc.GetTechniques(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h packageServiceHandler) getClasses(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetClassesRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetClasses(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h packageServiceHandler) getMemo(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetMemoRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetMemo(ctx, &req)
 	if err != nil {
 		return err
 	}

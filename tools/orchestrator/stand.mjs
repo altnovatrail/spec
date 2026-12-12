@@ -2,8 +2,8 @@
 // on the models; canvas built, then rebuilt by tsc on each change; app by `just dev-canvas
 // ../canvas`; spec's mockup when asked; each in its own repository's container, on the epic's
 // clones, so that no code of a clone runs in the orchestrator's container, which holds the socket.
-// A relay listens on app's port, and the mockup's, in the orchestrator's container, whose window
-// of VS Code forwards them to the author's browser: each server listens on 127.0.0.1 in its
+// A relay listens on app's port, its widgets' domain's and the mockup's, in the orchestrator's
+// container, whose window of VS Code forwards them to the author's browser: each server listens on 127.0.0.1 in its
 // container, which publishes no port and shares no network with the orchestrator's. api is restarted on a change of what its build reads, and the models' spend is
 // held to the stand's limit. With a clone of modules in the epic, api reads that clone's modules,
 // built as a release builds them before api starts, and again on a change of that clone or of
@@ -33,8 +33,11 @@ export const STAND = ".stand";
 export const EPICS = "/workspaces/.epics";
 export const EPIC = /^[a-z0-9][a-z0-9-]*$/;
 // The ports: Vite's of app, which strictPort keeps; api's of dev-app, which app's Vite proxies to;
-// spec's mockup. The relays listen on app's and the mockup's in the orchestrator's container.
-export const PORTS = { app: 5173, api: 8080, mockup: 8156 };
+// the widgets' domain that app's development server starts beside it, which serves a module's
+// widget at another origin than the page's, and whose number the page names; spec's mockup. The
+// relays listen on app's, the widgets' domain's, at the same number, and the mockup's in the
+// orchestrator's container.
+export const PORTS = { app: 5173, api: 8080, widgets: 5174, mockup: 8156 };
 // The models on the stand run on the developer key, up to $2 a session of the stand; above it, a
 // question to the author.
 export const LIMIT_USD = 2;
@@ -277,7 +280,7 @@ export function readConfig(dir) {
     ai: raw.ai === true,
     mockup: raw.mockup === true,
     limit_usd: typeof raw.limit_usd === "number" && raw.limit_usd > 0 ? raw.limit_usd : LIMIT_USD,
-    ports: { app: port(ports.app, PORTS.app), api: port(ports.api, PORTS.api), mockup: port(ports.mockup, PORTS.mockup), relay: port(ports.relay, port(ports.app, PORTS.app)), mockup_relay: port(ports.mockup_relay, port(ports.mockup, PORTS.mockup)) },
+    ports: { app: port(ports.app, PORTS.app), api: port(ports.api, PORTS.api), widgets: port(ports.widgets, PORTS.widgets), mockup: port(ports.mockup, PORTS.mockup), relay: port(ports.relay, port(ports.app, PORTS.app)), mockup_relay: port(ports.mockup_relay, port(ports.mockup, PORTS.mockup)) },
   };
 }
 
@@ -506,7 +509,7 @@ export function runStand(epicDir, { program = DOCKER, env = process.env, hostnam
   const ready = (async () => {
     save();
     if (!has("api") || !has("app")) throw new Error("the stand needs the clones of api and app in the epic");
-    for (const [name, port] of [["api", config.ports.api], ["app", config.ports.app]]) {
+    for (const [name, port] of [["api", config.ports.api], ["app", config.ports.app], ["app", config.ports.widgets]]) {
       const id = containerOf(name);
       if (portBusy(docker, id, port)) throw new Error(`port ${port} is taken in ${name}'s container: a server outside the stand runs there; end it first`);
     }
@@ -526,6 +529,7 @@ export function runStand(epicDir, { program = DOCKER, env = process.env, hostnam
     await start("app");
     const node = (repo) => docker(["exec", "--user", "vscode", ids[repo === "spec" ? "mockup" : repo], "bash", "-lc", "command -v node"]).trim();
     relays.push(await relay({ listen: config.ports.relay, port: config.ports.app, container: cached("app"), program, env, node: node("app") }));
+    relays.push(await relay({ listen: config.ports.widgets, port: config.ports.widgets, container: cached("app"), program, env, node: node("app") }));
     if (config.mockup && has("spec")) {
       await start("mockup");
       relays.push(await relay({ listen: config.ports.mockup_relay, port: config.ports.mockup, container: cached("spec"), program, env, node: node("spec") }));

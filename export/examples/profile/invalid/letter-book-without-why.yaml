@@ -1,6 +1,6 @@
 # error: required at #/portrait_letter/books/0
 # A book the letter offers says why.
-format: 11
+format: 12
 profile_id: "p-2"
 owner: false
 pseudonym: "Orbit"
@@ -29,7 +29,7 @@ consent:
       version: 1
 goal_ends: []
 connected_modules:
-  - module_id: "olympiad-math"
+  - module_id: "example/number-puzzles"
     connected_at: "2026-10-01T10:00:00Z"
 lesson_runs: []
 attempts: []
@@ -54,26 +54,25 @@ portrait_letter:
           area: "logic"
         - text: " goes best: tasks on "
         - text: "If — then"
-          skill: "olympiad-math/skill/if-then"
+          skill: "example/number-puzzles/skill/if-then"
         - text: " were right at the first try in 9 of 10."
     - pieces:
         - text: "The hardest place is "
         - text: "Division with remainder"
-          skill: "olympiad-math/skill/division-with-remainder"
+          skill: "example/number-puzzles/skill/division-with-remainder"
         - text: ": in 4 tasks of 11 the remainder came out greater than the divisor."
     - pieces:
         - text: "A piece of advice: add "
         - text: "Division with remainder"
-          skill: "olympiad-math/skill/division-with-remainder"
+          skill: "example/number-puzzles/skill/division-with-remainder"
         - text: " to the goal."
   books:
-    - module_id: "olympiad-math"
+    - module_id: "example/number-puzzles"
       title: "Figures for Fun"
       author: "Yakov Perelman"
-  hard_skill: "olympiad-math/skill/division-with-remainder"
+  hard_skill: "example/number-puzzles/skill/division-with-remainder"
   written_at: "2026-11-30T18:00:00Z"
   task_count: 46
-  essay_count: 3
   language: "en"
 problem_reports:
   - report_id: "report-1"

@@ -81,7 +81,7 @@ test("up clones each repository and spec on the epic's branch, wires Go and npm 
   assert.ok(execs.some((c) => c.includes(PACK) && c.includes("bbbb2222spec")));
   assert.ok(execs.some((c) => c.includes(PACK_LIBRARY) && c.includes("20xcanvas")));
   // canvas is wired with spec's packages before its clone is packed for app.
-  const canvasInstall = execs.findIndex((c) => c.includes("20xcanvas") && c.some((a) => a.includes("just _install")));
+  const canvasInstall = execs.findIndex((c) => c.includes("20xcanvas") && c.at(-1) === "_install");
   assert.ok(canvasInstall >= 0 && canvasInstall < execs.findIndex((c) => c.includes(PACK_LIBRARY)));
   assert.ok(unpacks(w).every((c) => c.includes("10xapp") || c.includes("20xcanvas")));
   assert.deepEqual(w.calls("just").filter((c) => c.recipe === "_install").map((c) => path.basename(c.cwd)), ["canvas", "app"]);
@@ -114,6 +114,21 @@ test("up clones each repository and spec on the epic's branch, wires Go and npm 
   await run(w, ["xrepo", "up", "e1"]);
   assert.equal(read(path.join(app, "canvas", "lib", "tree.txt")), "canvas second\n");
   assert.equal(unpacks(w).length, before + 4);
+  // A copy of spec's package that app's npm nested under canvas, the registry's, is laid over from
+  // spec's clone even where nothing else is laid again, so canvas resolves spec's clone, and laid
+  // once; another nested package stays.
+  write(path.join(app, "canvas", "node_modules"), { "@altnovatrail/spec/package.json": "{}\n", "other/package.json": "{}\n" });
+  // app's prebundle goes with it, not a folder under canvas.
+  write(path.dirname(app), { ".vite/deps/canvas.js": "stale\n" });
+  assert.equal((await run(w, ["xrepo", "up", "e1"])).status, 0);
+  assert.equal(unpacks(w).length, before + 5);
+  assert.ok(!fs.existsSync(path.join(path.dirname(app), ".vite", "deps")));
+  const nested = path.join(app, "canvas", "node_modules", "@altnovatrail", "spec");
+  assert.deepEqual(JSON.parse(read(path.join(nested, "package.json"))), JSON.parse(read(path.join(app, "spec", "package.json"))));
+  assert.equal(read(path.join(nested, ".xrepo")), read(path.join(app, "spec", ".xrepo")));
+  assert.ok(fs.existsSync(path.join(app, "canvas", "node_modules", "other", "package.json")));
+  assert.equal((await run(w, ["xrepo", "up", "e1"])).status, 0);
+  assert.equal(unpacks(w).length, before + 5);
 });
 
 test("skill-map's package is laid in app from its clone, by its build and npm pack, as canvas's is", async (t) => {
@@ -138,6 +153,21 @@ test("skill-map's package is laid in app from its clone, by its build and npm pa
   fs.writeFileSync(path.join(w.epics, "e1", "skill-map", "changed.txt"), "a change\n");
   assert.equal((await run(w, ["xrepo", "up", "e1", "app", "skill-map"])).status, 0);
   assert.ok(!fs.existsSync(deps));
+});
+
+test("widgets' package is laid in modules from its clone, installed there by modules' own recipe", async (t) => {
+  const w = await world(t);
+  const up = await run(w, ["xrepo", "up", "e1", "widgets", "modules"]);
+  assert.equal(up.status, 0, up.err);
+  const laid = path.join(w.epics, "e1", "modules", "node_modules", "@altnovatrail", "widgets");
+  const modules = up.out.find((r) => r.repo === "modules");
+  assert.deepEqual(modules.npm.packages, ["@altnovatrail/widgets"]);
+  assert.equal(read(path.join(laid, "lib", "tree.txt")), "widgets first\n");
+  assert.equal(read(path.join(laid, ".xrepo")).trim(), modules.npm.widgets);
+  // modules has no _install: its package.json is its tools', installed by _tasks-install.
+  assert.deepEqual(w.calls("just").filter((c) => /install$/.test(c.recipe)).map((c) => [path.basename(c.cwd), c.recipe]), [["modules", "_tasks-install"]]);
+  assert.ok(w.calls("just").some((c) => c.recipe === "build" && path.basename(c.cwd) === "widgets"));
+  assert.match(read(path.join(w.epics, "e1", "README.md")), /widgets' in modules/);
 });
 
 test("up refuses names that are not an epic's or a repository's, and the other commands need the epic named once there are two", async (t) => {

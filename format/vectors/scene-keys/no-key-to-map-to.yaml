@@ -1,0 +1,8 @@
+# A predicate has no key that a proof maps to: the gate refuses a task on a widget answered so.
+item:
+  answer_slots:
+    - binding: anywhere
+      check: {kind: predicate, predicate: "value % 3 == 0"}
+proofs:
+  - {proof: 3, maps: false}
+  - {proof: 6, maps: false}

@@ -1,0 +1,26 @@
+# Two pieces of the statement have the same word's ID.
+id: signs
+title: Signs
+skills: [attributes]
+segments:
+  - interactive:
+      kind: cards
+      scene_schema: 1
+      scenes:
+        horns:
+          scene:
+            groups:
+              - id: cards
+                cards: [{id: A}, {id: B}]
+      walkthrough:
+        steps:
+          - stage: key
+            statement:
+              - {word: sign, text: horns}
+              - text: " and "
+              - {word: sign, text: a hat}
+            lines: [Mark the signs.]
+            view: {scene: horns, moves: []}
+            marks:
+              places: [{place: sign, mark: mark}]
+              otherwise: Mark the signs.

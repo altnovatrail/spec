@@ -1,0 +1,10 @@
+classes:
+  find-by-signs:
+    title: Find it by its signs
+    description: Several signs name the thing to find, and each thing is checked against every sign.
+    signals:
+      - several signs at once
+      - a “no” among them
+  odd-one-out:
+    title: The odd one out
+    signals: [several things, one of which differs]

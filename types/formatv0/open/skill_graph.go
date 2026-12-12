@@ -41,8 +41,7 @@ type Skill struct {
 	// this field out.
 	Teaches []formatv0.SharedTaxonomy `json:"teaches,omitzero"`
 	// How the platform can know a learner's command of the skill: verdict, when its tasks are
-	// checked against a key or a predicate; rubric, when work on it gets feedback by the author's
-	// rubric and no verdict; none, when it is practised and not assessed.
+	// checked against a key or a predicate; none, when it is practised and not assessed.
 	Assessability formatv0.SkillAssessability `json:"assessability"`
 	// The area of the cognitive map that the skill stands in, by its code. A skill that names none
 	// stands in the fallback area of its module's subject, which format/areas.yaml gives.

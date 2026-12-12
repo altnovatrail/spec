@@ -29,8 +29,7 @@ enum Cause {
   // or to report. Another profile's, or another account's, is the same. Code `not_found`.
   CAUSE_NOT_FOUND = 2;
   // The attempt is closed, and the request acts on an open one. The refusal holds the close reason
-  // of the attempt. Code `failed_precondition`. An essay whose attempt was closed while its
-  // submission went is no refusal: its answer says so by a field of its own.
+  // of the attempt. Code `failed_precondition`.
   CAUSE_ATTEMPT_CLOSED = 3;
   // The idempotency key was sent with another method, another attempt or another request. Code
   // `invalid_argument`.
@@ -70,7 +69,7 @@ enum Cause {
   // Not given: no task has a solution to show, and `ShowSolution` answers `unimplemented`. Code
   // `failed_precondition`.
   CAUSE_NO_SHOWING = 15;
-  // The attempt has no rung: no wrong answer yet, or a task with a rubric. Code
+  // The attempt has no rung: no wrong answer yet. Code
   // `failed_precondition`.
   CAUSE_NO_RUNG = 16;
   // "Explain differently" was asked for once on this rung already. Code `failed_precondition`.
@@ -80,14 +79,16 @@ enum Cause {
   CAUSE_NO_OTHER_WORDS = 18;
   // The words asked for are not given: the words after a correct answer on an attempt that no
   // correct answer closed, once `api` gave the words, or once the profile began another
-  // attempt; the words of a rung from the fourth wrong answer on, where no rung is new. Code
-  // `failed_precondition`.
+  // attempt; the words of a rung for a wrong answer that raises no rung, the last one given
+  // already, and "More hint" on the last rung. Code `failed_precondition`.
   CAUSE_NO_MORE_WORDS = 19;
-  // "Done" before the attempt's first submission. Code `failed_precondition`.
+  // Not given: no task ends by "Done", and `Done` answers `unimplemented`. Code
+  // `failed_precondition`.
   CAUSE_NO_SUBMISSION = 20;
   // The words of a rung, or "explain differently", asked for a wrong answer that is not the
-  // attempt's last: another submission came meanwhile. The refusal holds how many wrong answers the attempt has. Code
-  // `failed_precondition`.
+  // attempt's last, or "More hint" for a rung that is not the attempt's: another submission or
+  // another "More hint" came meanwhile. The refusal holds how many wrong answers the attempt has,
+  // or, when the request named a rung, the attempt's rung. Code `failed_precondition`.
   CAUSE_NOT_CURRENT = 21;
   // The user of the sign-in service has no account: no invite code was redeemed, and the account
   // was not created. Such a user may only create the account. Code `permission_denied`.
@@ -227,6 +228,9 @@ message Refusal {
     EndedSegments ended_segments = 8;
     // Beside `CAUSE_KEY_CHECKS_EXHAUSTED`: when the next check of an own key opens.
     google.protobuf.Timestamp next_key_check = 9;
+    // Beside `CAUSE_NOT_CURRENT` of a request that named a rung, "More hint" or "explain
+    // differently" of a raised rung: the rung the attempt has.
+    int32 current_rung = 10;
   }
 }
 
@@ -236,8 +240,9 @@ message Outcome {
   // The outcome: `CAUSE_AI_FAILURE`, `CAUSE_QUOTA`, `CAUSE_PLATFORM_LIMIT`,
   // `CAUSE_NOT_ADMITTED`, `CAUSE_LIMIT_REACHED`, `CAUSE_KEY_REFUSED`, `CAUSE_NO_OTHER_WORDS` or,
   // on a task from paper, `CAUSE_NO_KEY`.
-  // "Explain differently" makes no call without the reserve of the quota: there the quota, the limit
-  // of platform AI and no admission are refusals, and the right to it on the rung stays. Beside an
+  // "Explain differently", and "More hint" on a task of a module, make no call without the reserve
+  // of the quota: there the quota, the limit of platform AI and no admission are refusals, and the
+  // right to it on the rung, or the rung, stays. Beside an
   // engine's choice that gives nothing: `CAUSE_QUOTA`, `CAUSE_PLATFORM_LIMIT` or
   // `CAUSE_NOT_ADMITTED`.
   Cause cause = 1;
@@ -288,8 +293,13 @@ enum CloseReason {
   CLOSE_REASON_UNCHECKED = 5;
   // The run of the lesson the attempt was in ended as not suitable while the attempt was open.
   CLOSE_REASON_NOT_SUITABLE = 6;
-  // The learner pressed "Done" on a task with a rubric.
+  // The learner pressed "Done": no longer used, since no request closes an attempt so, and `api`
+  // keeps no attempt closed so.
   CLOSE_REASON_DONE = 7;
+  // The answers of a task with answer options were used up: a wrong answer on the last answer,
+  // which the first wrong option tapped gave, or that first wrong option itself when it would
+  // leave a single option. No key goes to the device.
+  CLOSE_REASON_ANSWERS_USED_UP = 8;
 }
 
 // The engine's choice: what the learner is given next — a lesson, or a task outside a lesson — or
@@ -351,7 +361,7 @@ message GoalItem {
     // No longer used: a goal is one area, and no skill. `SetGoal` refuses a skill
     // `invalid_argument`, and `api` gives none in a goal; a past choice toward a goal of a skill,
     // `EngineChoice.goal_item`, keeps it in `api` and in the export alone. The full ID of a skill,
-    // "novatrail/olympiad-math/skill/counting-gaps".
+    // "example/number-puzzles/skill/counting-gaps".
     string skill = 2;
   }
 }
@@ -430,7 +440,7 @@ enum ReasonCode {
   // The learner chose the skill — the task skill of its module, on the tile of its tasks or on the
   // skill map —, and the engine the lesson or the task on it, whatever else the skill would fit.
   REASON_CODE_SKILL_CHOSEN = 6;
-  // The author's order: a skill with a rubric or without assessment comes next by the skill graph,
+  // The author's order: a skill without assessment comes next by the skill graph,
   // without the learner model.
   REASON_CODE_AUTHOR_ORDER = 7;
   // The lesson of a run that is open, which the learner goes on with, whatever else its skills

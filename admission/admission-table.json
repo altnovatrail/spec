@@ -122,38 +122,6 @@
       ]
     },
     {
-      "capability": "rubric_assessment",
-      "age_category": "under_13",
-      "admission": "open",
-      "basis": [
-        "privacy 3.2"
-      ]
-    },
-    {
-      "capability": "rubric_assessment",
-      "age_category": "from_13_to_consent",
-      "admission": "open",
-      "basis": [
-        "privacy 3.2"
-      ]
-    },
-    {
-      "capability": "rubric_assessment",
-      "age_category": "from_consent_to_18",
-      "admission": "open",
-      "basis": [
-        "privacy 3.2"
-      ]
-    },
-    {
-      "capability": "rubric_assessment",
-      "age_category": "adult",
-      "admission": "open",
-      "basis": [
-        "privacy 3.2"
-      ]
-    },
-    {
       "capability": "hint",
       "age_category": "under_13",
       "admission": "open",

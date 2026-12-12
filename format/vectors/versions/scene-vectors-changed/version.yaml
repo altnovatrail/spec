@@ -1,0 +1,4 @@
+# The new version names 1.0.0 again, with one more state among the scene vectors of paint-two-cells:
+# the scene vectors are no part of the package, so the package is the same, and nothing is compared.
+# The new version is 1.0.0, and the published one is 1.0.0.
+version_part: none

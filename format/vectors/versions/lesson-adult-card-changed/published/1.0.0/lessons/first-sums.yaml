@@ -1,0 +1,19 @@
+id: first-sums
+title: First sums
+skills: [adding]
+class: add-on
+for_adult:
+  idea: Adding is counting on from the first number.
+  drawing:
+    text: Draw the first apples, then the new ones, and count on.
+  ask: [Which number do you start from?]
+  mistakes:
+    - mistake: Counted every apple from the start.
+      say: Where can you start counting?
+  avoid: [count for the child]
+  game: Count on with toys on a shelf.
+  praise: You counted on from the first number.
+segments:
+  - explanation:
+      - text: To add two numbers, start from the first and count on by the second.
+  - task: apples

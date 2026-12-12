@@ -1,0 +1,48 @@
+# A task on a widget: the cards of the kind cards, and a choice tapped among them. The task writes
+# no key of the scene: modules' gate proves the scene by the kind solver, ["D"], and maps the proof
+# to the option whose option key it is, which must be the check's key. The other options say what
+# each wrong answer means too.
+id: card-by-signs
+statement:
+  - text: Which creature has no horns and no hat? Tap its letter.
+canvas:
+  kind: handwriting_sheet
+widget:
+  kind: cards
+  scene_schema: 1
+  scene:
+    signs:
+      - id: horns
+        label: horns
+        values: [{id: "no", label: no horns}, {id: "yes", label: horns}]
+      - id: hat
+        label: hat
+        values: [{id: "no", label: no hat}, {id: "yes", label: a hat}]
+    groups:
+      - id: cards
+        cards:
+          - {id: A, signs: {horns: "yes", hat: "yes"}}
+          - {id: B, signs: {horns: "yes", hat: "no"}}
+          - {id: C, signs: {horns: "no", hat: "yes"}}
+          - {id: D, signs: {horns: "no", hat: "no"}}
+    goal: {signs: {horns: "no", hat: "no"}}
+items:
+  - answer_slots:
+      - binding: choice
+        options: [A, B, C, D]
+        check:
+          kind: choice
+          key: D
+          option_keys:
+            - {option: A, key: [A]}
+            - {option: B, key: [B]}
+            - {option: C, key: [C]}
+            - {option: D, key: [D]}
+          trap_values:
+            - {value: B, trap: one-sign-checked}
+solution:
+  - text: "A, B and C each have horns or a hat. Only D has neither."
+skills:
+  primary: [attributes]
+band: first-steps
+difficulty: 1

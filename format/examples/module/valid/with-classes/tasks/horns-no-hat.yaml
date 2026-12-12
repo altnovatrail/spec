@@ -1,0 +1,24 @@
+id: horns-no-hat
+statement:
+  - text: "Five creatures: A has horns and a hat, B has horns, C has a hat, D has neither, and E has horns and a hat. Which creature has horns but no hat?"
+canvas:
+  kind: handwriting_sheet
+items:
+  - answer_slots:
+      - binding: choice
+        options: [A, B, C, D, E]
+        check:
+          kind: choice
+          key: B
+          trap_values:
+            - value: A
+              trap: one-sign-only
+              text: A has horns, and a hat as well. One sign is not enough.
+solution:
+  - text: Cross out the creatures without horns, C and D, then those with a hat, A and E. B is left.
+techniques: [mark-off]
+class: find-by-signs
+skills:
+  primary: [attributes]
+band: grade-1
+difficulty: 1

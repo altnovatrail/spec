@@ -1,0 +1,60 @@
+# An interactive segment before a task. Its step says 7, the key of its own scene, which is the
+# ladder's key too: a number of a step's own key is no leak in that step's texts, as the gate keeps
+# the ladder out of the fence's reach. The same 7 in the lesson's title, or in another step, would be.
+id: posts-on-a-fence
+title: Posts on a fence
+skills: [counting-gaps]
+segments:
+  - interactive:
+      kind: cards
+      scene_schema: 1
+      scenes:
+        fence:
+          scene:
+            signs:
+              - id: kind
+                label: kind
+                values: [{id: post, label: a post}, {id: gap, label: a gap}]
+            groups:
+              - id: fence
+                cards:
+                  - {id: A, signs: {kind: post}}
+                  - {id: B, signs: {kind: gap}}
+                  - {id: C, signs: {kind: post}}
+                  - {id: D, signs: {kind: gap}}
+                  - {id: E, signs: {kind: post}}
+                  - {id: F, signs: {kind: gap}}
+                  - {id: G, signs: {kind: post}}
+                  - {id: H, signs: {kind: gap}}
+                  - {id: I, signs: {kind: post}}
+                  - {id: J, signs: {kind: gap}}
+                  - {id: K, signs: {kind: post}}
+                  - {id: L, signs: {kind: gap}}
+                  - {id: M, signs: {kind: post}}
+            goal:
+              count: {sign: kind, is: post}
+          key: 7
+      walkthrough:
+        steps:
+          - stage: key
+            role: try
+            instruction: Tap every post.
+            lines: [Ring every post of the fence with a tap, and count them.]
+            praise: "7 posts, and one gap fewer between them."
+            view: {scene: fence, moves: [], hidden: [M]}
+            marks:
+              tap: loop
+              tap_on: [fence]
+              places:
+                - {place: A, mark: loop}
+                - {place: C, mark: loop}
+                - {place: E, mark: loop}
+                - {place: G, mark: loop}
+                - {place: I, mark: loop}
+                - {place: K, mark: loop}
+                - {place: M, mark: loop}
+              wrong:
+                - {place: A, mark: none, text: The fence begins with a post.}
+                - {place: M, mark: none, text: The fence ends with a post.}
+              otherwise: Ring the posts alone, not the gaps.
+  - task: gaps-ladder-1

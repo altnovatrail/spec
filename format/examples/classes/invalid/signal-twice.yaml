@@ -1,0 +1,7 @@
+# error: uniqueItems at #/classes/find-by-signs/signals
+classes:
+  find-by-signs:
+    title: Find it by its signs
+    signals:
+      - several signs at once
+      - several signs at once

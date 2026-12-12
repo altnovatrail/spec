@@ -1,0 +1,7 @@
+# A signal of the task's class gives its key.
+classes:
+  one-fact:
+    title: One fact of the times table
+    signals:
+      - a product such as 56
+      - it asks for the product

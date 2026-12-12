@@ -66,7 +66,7 @@ message ListCatalogResponse {
 
 // A module of the catalog.
 message CatalogModule {
-  // The module's ID, as its manifest writes it: "novatrail/olympiad-math".
+  // The module's ID, as its manifest writes it: "example/number-puzzles".
   string module_id = 1;
   // The digest of the package of its current version.
   string package_digest = 2;
@@ -118,7 +118,7 @@ message SetTaskSkillRequest {
   string profile_id = 1;
   // The module's ID.
   string module_id = 2;
-  // The full ID of the skill, "novatrail/olympiad-math/skill/counting-gaps": empty gives the
+  // The full ID of the skill, "example/number-puzzles/skill/counting-gaps": empty gives the
   // choice back to the tutor.
   string skill = 3;
 }
@@ -192,6 +192,20 @@ message Course {
   bool evolving = 7;
   // The grades of the course whose module is in the catalog of the profile, from the lowest.
   repeated CourseGrade grades = 8;
+  // The course's icon, as its file writes it: `app` draws its tile by it, the glyph white on the
+  // colour's gradient, and by the first letter of the title when the course has none or names a
+  // glyph or a colour that its `@altnovatrail/spec` does not hold. A module's icon comes in the open
+  // view of its manifest, which `GetManifest` gives.
+  Icon icon = 9;
+}
+
+// The icon of a course or of a module: a glyph and a colour of the module format's closed list of
+// icons, which `@altnovatrail/spec` gives as `format/icons.json`, by its codes.
+message Icon {
+  // The glyph's code: "star".
+  string glyph = 1;
+  // The colour's code: "blue".
+  string colour = 2;
 }
 
 // A grade of a course and its module.

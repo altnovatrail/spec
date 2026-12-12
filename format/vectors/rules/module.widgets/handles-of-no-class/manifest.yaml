@@ -1,0 +1,25 @@
+# The handles file of cards gives the handle highlight no class: it is not valid against the widget
+# protocol's schema of a handles file.
+module_format_version: "0.7"
+id: example/with-a-widget
+version: "0.1.0"
+title: A module with widgets
+tagline: Fold and paint, pick by signs
+description:
+  - Tasks on a sheet of cells and on cards.
+subject: mathematics
+audience:
+  age_categories: [under_13]
+  grades: [1]
+bands:
+  - id: grade-1
+    title: Grade 1
+    grades: [1]
+languages:
+  explanation: en
+authors:
+  - name: The NovaTrail authors
+license: Apache-2.0
+rung_templates:
+  - Read the task again. What does it ask you to do?
+  - Look at your answer once more. Does it fit every word of the task?

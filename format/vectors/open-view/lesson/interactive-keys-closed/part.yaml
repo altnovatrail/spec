@@ -1,0 +1,61 @@
+# An interactive segment is open, every field of its steps with it — the marks a step expects and the
+# words for each wrong one, the state it expects, its fork with the right options —, but the key of a
+# scene and of a step's own goal: the learner's app judges a step by the lesson's data and needs no key.
+id: signs
+title: Signs
+skills: [attributes]
+segments:
+  - interactive:
+      kind: cards
+      scene_schema: 1
+      scenes:
+        horns:
+          scene:
+            signs:
+              - id: horns
+                label: horns
+                values: [{id: "no", label: no horns}, {id: "yes", label: horns}]
+            groups:
+              - id: cards
+                cards:
+                  - {id: A, signs: {horns: "yes"}}
+                  - {id: B, signs: {horns: "no"}}
+            choose: {from: [cards]}
+            goal:
+              signs: {sign: horns, is: "yes"}
+          key: [A]
+      walkthrough:
+        steps:
+          - stage: key
+            role: try
+            statement:
+              - text: "Who has "
+              - {word: horns, text: horns}
+              - text: "?"
+            lines: [Tap the creature with horns to ring it.]
+            view: {scene: horns, moves: [], parts: [A]}
+            hint: {handle: highlight, arguments: {parts: [A]}}
+            marks:
+              tap: loop
+              tap_on: [cards]
+              places: [{place: A, mark: loop}]
+              wrong:
+                - {place: B, mark: loop, text: B has no horns., trap: true}
+              otherwise: Look again.
+          - stage: recognize
+            lines: [Tap the one with no horns.]
+            view: {scene: horns, moves: []}
+            state:
+              state: {chosen: [B]}
+              goal:
+                signs: {sign: horns, not: "yes"}
+              key: [B]
+              otherwise: Look at the horns.
+          - stage: fork
+            lines: [Which way?]
+            view: {scene: horns, moves: []}
+            fork:
+              options:
+                - {text: Look at the horns, right: true, feedback: Yes.}
+                - {text: Guess}
+              pick: one

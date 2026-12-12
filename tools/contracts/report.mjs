@@ -1,10 +1,10 @@
 // The runner's report of the eval protocol, novatrail.eval.v1.Report: whether a file is a report as
 // a writer writes it and as its rules let it be — who ran it, the capability it measured, its
 // models, the code of its verdicts, its eval set, and each sample's result: refused with its reason,
-// or its answer slots or its essay, with what each repeat gave. The reports among the examples
-// of contracts/examples/eval/v1/, report-<case>.json, pass it, are of the samples beside them, and
-// together show every capability, a refused and a measured sample, every verdict a reading gives
-// and every mark AI gives a criterion.
+// or its answer slots, with what each repeat gave. The reports among the examples of
+// contracts/examples/eval/v1/, report-<case>.json, pass it, are of the samples beside them, and
+// together show the capability of reading, a refused and a measured sample and every verdict a
+// reading gives.
 //
 // A report is read as a sample is: UTF-8 JSON with no key twice, read strictly by the descriptors of
 // the image buf builds of contracts/, whose text is the one written back with the protobuf names and
@@ -16,31 +16,28 @@ import fs from "node:fs";
 import path from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import { byCodeUnits } from "../shared.mjs";
-import { ESSAY_REASONS, REASONS, VERDICTS, WHITE_SPACE } from "./observation.mjs";
+import { REASONS, VERDICTS, WHITE_SPACE } from "./observation.mjs";
 import { FOLDER, ID, PACKAGE, TAG, byPlace, isLocalId, isModuleId, messageOf, placeOf, readMessage, show } from "./sample.mjs";
 
 const TEXT = "the runner's report in contracts/README.md";
 
 // The values of each enum of the report the rules name: a value the package adds is named here too,
-// or reportOf refuses the image.
+// or reportOf refuses the image. The assessment of essays — its capability, its cause and the marks
+// AI gives a criterion — stays in the package and is no longer used: no task is an essay, and a
+// report that holds it is not valid.
 const HANDWRITING = "CAPABILITY_HANDWRITING_READING";
 const RUBRIC = "CAPABILITY_RUBRIC_ASSESSMENT";
-export const CAPABILITIES = [HANDWRITING, RUBRIC];
+const NO_MARK = "UNCHECKED_CAUSE_NO_MARK";
+export const CAPABILITIES = [HANDWRITING];
 export const CODES = ["VERDICT_CODE_MODULE_KIT", "VERDICT_CODE_RUNNER"];
 export const REFUSALS = ["REFUSAL_INVALID", "REFUSAL_NO_MARKUP", "REFUSAL_OTHER_TASK", "REFUSAL_CHILD"];
-export const CAUSES = ["UNCHECKED_CAUSE_FAILURE", "UNCHECKED_CAUSE_LIMIT", "UNCHECKED_CAUSE_INVALID", "UNCHECKED_CAUSE_NO_MARK", "UNCHECKED_CAUSE_CHECK"];
-export const ASSESSMENTS = ["CRITERION_ASSESSMENT_MET", "CRITERION_ASSESSMENT_NOT_MET", "CRITERION_ASSESSMENT_NONE"];
-const ENUMS = [["Capability", CAPABILITIES], ["VerdictCode", CODES], ["Refusal", REFUSALS], ["UncheckedCause", CAUSES], ["CriterionAssessment", ASSESSMENTS]];
+export const CAUSES = ["UNCHECKED_CAUSE_FAILURE", "UNCHECKED_CAUSE_LIMIT", "UNCHECKED_CAUSE_INVALID", "UNCHECKED_CAUSE_CHECK"];
+const ASSESSMENTS = ["CRITERION_ASSESSMENT_MET", "CRITERION_ASSESSMENT_NOT_MET", "CRITERION_ASSESSMENT_NONE"];
+const ENUMS = [["Capability", [...CAPABILITIES, RUBRIC]], ["VerdictCode", CODES], ["Refusal", REFUSALS], ["UncheckedCause", [...CAUSES, NO_MARK]], ["CriterionAssessment", ASSESSMENTS]];
+const NO_ESSAY = "no task is an essay, and the assessment of essays is no longer used";
 // The reasons of the verdict "unreadable": the module format's, blank and notation, and the
-// observation's; and what an essay is read as when it holds no text.
+// observation's.
 const VERDICT_REASONS = new Set(["blank", "notation", ...REASONS.values()]);
-const ESSAY_READ = [...ESSAY_REASONS].join(" or ");
-const NO_MARK = "UNCHECKED_CAUSE_NO_MARK";
-// The check's own cause: a predicate that gave no verdict on a valid observation. An essay's
-// rubric has no predicate, so its readings never name it.
-const CHECK = "UNCHECKED_CAUSE_CHECK";
-const SLOT_CAUSES = CAUSES.filter((cause) => cause !== NO_MARK);
-const ESSAY_CAUSES = CAUSES.filter((cause) => cause !== CHECK);
 
 const COMMIT = /^[0-9a-f]{40}$/;
 
@@ -73,19 +70,18 @@ function modelBreaches(model, at, breach) {
 }
 
 // What one repeat's reading of an answer slot breaks: its verdict, and a cause beside "unchecked"
-// alone, which is never the essay's NO_MARK.
+// alone.
 function readingBreaches(reading, at, breach) {
   verdictBreaches(reading.verdict, [...at, "verdict"], "the verdict on the reading", breach);
   const unchecked = reading.verdict?.verdict === "unchecked";
-  if (unchecked && !CAUSES.includes(reading.unchecked)) breach([...at, "unchecked"], `the verdict is unchecked, and its cause is ${show(reading.unchecked)}: ${SLOT_CAUSES.join(", ")}`);
+  if (unchecked && !CAUSES.includes(reading.unchecked)) breach([...at, "unchecked"], `the verdict is unchecked, and its cause is ${show(reading.unchecked)}: ${CAUSES.join(", ")}`);
   else if (!unchecked && reading.unchecked !== "UNCHECKED_CAUSE_UNSPECIFIED") breach([...at, "unchecked"], `the reading gave a verdict, and it names the cause ${show(reading.unchecked)}: a cause stands beside "unchecked" alone`);
-  else if (reading.unchecked === NO_MARK) breach([...at, "unchecked"], `${NO_MARK} is an essay's, whose assessment marked no criterion`);
 }
 
 // What a measurement of answer slots breaks: the slots by place, a truth that got a verdict, and a
-// reading for each repeat.
+// reading for each repeat; and an essay, which none holds.
 function slotsBreaches(measured, repeats, at, breach) {
-  if ("essay" in measured) breach([...at, "essay"], "a run of reading measures answer slots, not essays: an essay is measured on the whole path, in a run of assessment");
+  if ("essay" in measured) breach([...at, "essay"], `a measurement holds no essay: ${NO_ESSAY}`);
   measured.answer_slots.forEach((result, i) => {
     const where = [...at, "answer_slots", i];
     const place = result.answer_slot;
@@ -98,40 +94,6 @@ function slotsBreaches(measured, repeats, at, breach) {
   });
 }
 
-// What a measurement of an essay breaks: its truth, the people's marks, and for each repeat its
-// assessment of the same criteria, a reason it could not be read, or why it gave nothing.
-function essayBreaches(measured, repeats, at, breach) {
-  if (measured.answer_slots.length) breach([...at, "answer_slots"], "a run of assessment measures essays, whose answer slot gets no verdict");
-  const { essay } = measured;
-  if (!essay) {
-    breach(at, "a run of assessment measures the sample's essay, and the result has none");
-    return;
-  }
-  const where = [...at, "essay"];
-  if ("truth" in essay && !ESSAY_REASONS.has(essay.truth)) breach([...where, "truth"], `the truth of an essay is its text, or ${ESSAY_READ}, not ${show(essay.truth)}`);
-  if ("truth" in essay && essay.people.length) breach([...where, "people"], "an essay that cannot be read reaches no assessment, so the people marked no criterion");
-  essay.people.forEach((mark, i) => {
-    if (mark.criterion < 1) breach([...where, "people", i, "criterion"], `the criterion ${mark.criterion} is no place in a rubric, from 1`);
-    else if (i > 0 && mark.criterion <= essay.people[i - 1].criterion) breach([...where, "people", i, "criterion"], `the criterion ${mark.criterion} comes after ${essay.people[i - 1].criterion}: the marks go ascending, each once`);
-  });
-  if (essay.readings.length !== repeats) breach([...where, "readings"], `the essay has ${essay.readings.length} readings, and the run ${repeats} repeats`);
-  const criteria = essay.people.map((mark) => mark.criterion);
-  essay.readings.forEach((reading, j) => {
-    const at = [...where, "readings", j];
-    if ("assessment" in reading) {
-      const given = reading.assessment.criteria.map((one) => one.criterion);
-      if (!isDeepStrictEqual(given, criteria)) breach([...at, "assessment", "criteria"], `the assessment marks the criteria ${show(given)}, and the people's are ${show(criteria)}: AI's mark stands beside each of theirs`);
-      reading.assessment.criteria.forEach((one, k) => {
-        if (!ASSESSMENTS.includes(one.assessment)) breach([...at, "assessment", "criteria", k, "assessment"], `the mark ${show(one.assessment)} is none of ${ASSESSMENTS.join(", ")}`);
-      });
-    } else if ("unreadable" in reading) {
-      if (!ESSAY_REASONS.has(reading.unreadable)) breach([...at, "unreadable"], `an essay is read as ${ESSAY_READ}, not ${show(reading.unreadable)}`);
-    } else if ("unchecked" in reading) {
-      if (reading.unchecked === CHECK) breach([...at, "unchecked"], `${CHECK} is a predicate's, and the rubric of an essay has none`);
-      else if (!ESSAY_CAUSES.includes(reading.unchecked)) breach([...at, "unchecked"], `the cause ${show(reading.unchecked)} is none of ${ESSAY_CAUSES.join(", ")}`);
-    } else breach(at, "the reading says neither assessment, unreadable nor unchecked");
-  });
-}
 
 // What a report, as JSON with the protobuf names, breaks of the rules of the report: each
 // { at, message }, with at its path in the file; none when it is valid.
@@ -141,17 +103,12 @@ export function breaches(report) {
   if (report.protocol !== PACKAGE) breach(["protocol"], `protocol is ${show(report.protocol)}, and the file is read as ${show(PACKAGE)} alone`);
   if (!TAG.test(report.runner)) breach(["runner"], `the runner ${show(report.runner)} is not the tag of a release of tutor, vMAJOR.MINOR.PATCH`);
   const { capability } = report;
-  if (!CAPABILITIES.includes(capability)) breach(["capability"], `the capability is ${show(capability)}, and a run measures ${CAPABILITIES.join(" or ")}`);
-  const reading = capability === HANDWRITING;
-  const assessing = capability === RUBRIC;
+  if (capability === RUBRIC) breach(["capability"], `the capability is ${RUBRIC}: ${NO_ESSAY}`);
+  else if (!CAPABILITIES.includes(capability)) breach(["capability"], `the capability is ${show(capability)}, and a run measures ${CAPABILITIES.join(" or ")}`);
   const readers = report.readers.length;
-  if (reading && (readers < 1 || readers > 2)) breach(["readers"], `a run of reading has one reader or the two of a pair, and this one ${readers}`);
-  if (assessing && readers !== 1) breach(["readers"], `a run of assessment has one reader, and this one ${readers}`);
+  if (readers < 1 || readers > 2) breach(["readers"], `a run has one reader or the two of a pair, and this one ${readers}`);
   report.readers.forEach((model, i) => modelBreaches(model, ["readers", i], breach));
-  if ("assessor" in report) {
-    if (!assessing) breach(["assessor"], "only a run of assessment has an assessor");
-    modelBreaches(report.assessor, ["assessor"], breach);
-  } else if (assessing) breach([], "a run of assessment names its assessor");
+  if ("assessor" in report) breach(["assessor"], `a report names no assessor: ${NO_ESSAY}`);
   if (!report.verdicts) breach([], "the report names no code of its verdicts");
   else {
     if (!CODES.includes(report.verdicts.code)) breach(["verdicts", "code"], `the code of the verdicts is ${show(report.verdicts.code)}, and it is ${CODES.join(" or ")}`);
@@ -171,18 +128,15 @@ export function breaches(report) {
     else if (i > 0 && byCodeUnits(report.samples[i - 1].sample, result.sample) >= 0) breach([...at, "sample"], `the sample ${result.sample} comes after ${report.samples[i - 1].sample}: the samples go ascending by ID, each once`);
     if ("refused" in result) {
       if (!REFUSALS.includes(result.refused)) breach([...at, "refused"], `the refusal ${show(result.refused)} is none of ${REFUSALS.join(", ")}`);
-    } else if ("measured" in result) {
-      // A capability that breaks its rule leaves the measurement to its form: an essay or slots.
-      if (assessing || (!reading && "essay" in result.measured)) essayBreaches(result.measured, repeats, [...at, "measured"], breach);
-      else slotsBreaches(result.measured, repeats, [...at, "measured"], breach);
-    } else breach(at, `the sample ${result.sample} was neither refused nor measured`);
+    } else if ("measured" in result) slotsBreaches(result.measured, repeats, [...at, "measured"], breach);
+    else breach(at, `the sample ${result.sample} was neither refused nor measured`);
   });
   return found;
 }
 
 // A report, its bytes, against the message: { problems, seen, value }, with seen what it shows of
 // the package for the examples' coverage — its capability, a refused or measured sample, the
-// verdicts of its readings, the marks of its assessments — and value the report read.
+// verdicts of its readings — and value the report read.
 export function checkReport(bytes, message) {
   const seen = new Set();
   const read = readMessage(bytes, message, { what: "a report", text: TEXT });
@@ -193,14 +147,9 @@ export function checkReport(bytes, message) {
   for (const result of value.samples) {
     seen.add("refused" in result ? "refused" : "measured");
     for (const slot of result.measured?.answer_slots ?? []) for (const one of slot.readings) seen.add(one.verdict?.verdict);
-    for (const one of result.measured?.essay?.readings ?? []) for (const criterion of one.assessment?.criteria ?? []) seen.add(criterion.assessment);
   }
   return { problems, seen, value, lineOf };
 }
-
-// Whether a run of the capability measures the sample: a run of assessment the essays, whose
-// markup has the people's marks, and a run of reading every other sample.
-const measures = (capability, sample) => (capability === RUBRIC) === Boolean(sample.markup?.marks);
 
 // What sampleBreaches calls spec's examples beside a report, in its messages.
 export const EXAMPLES = { measured: "the examples its capability measures", none: "no example that holds its rules" };
@@ -220,16 +169,15 @@ export function summaryOf(sample) {
 // What a report breaks of its samples, the ones that hold, by their IDs, whole or as summaryOf gives
 // them — spec's examples beside the report, or the samples a call of report-check names, which of
 // names in the messages: a report on a capability set names every one of them that its capability
-// measures; each sample it names is one of them; a child's is refused as REFUSAL_CHILD, one without
-// markup as REFUSAL_NO_MARKUP, and any other is measured; a measured sample's answer slots are the
-// truth's that a model reads — on a workbook, its filled boxes, and on a sheet that shows no
-// stroke, which has no crops, none — with the markup's notes, and its essay the truth's and the
-// marks of its markup.
+// measures, every one; each sample it names is one of them; a child's is refused as REFUSAL_CHILD,
+// one without markup as REFUSAL_NO_MARKUP, and any other is measured; a measured sample's answer
+// slots are the truth's that a model reads — on a workbook, its filled boxes, and on a sheet that
+// shows no stroke, which has no crops, none — with the markup's notes.
 export function sampleBreaches(report, samples, of = EXAMPLES) {
   const found = [];
   const breach = (at, message) => found.push({ at, message });
   if ("capability_set" in report) {
-    const set = [...samples.values()].filter((sample) => measures(report.capability, sample)).map((sample) => sample.id).sort(byCodeUnits);
+    const set = [...samples.values()].map((sample) => sample.id).sort(byCodeUnits);
     const named = report.samples.map((result) => result.sample);
     if (!isDeepStrictEqual(named, set)) breach(["samples"], `the report names the samples ${show(named)}, and ${of.measured} are ${show(set)}`);
   }
@@ -246,22 +194,6 @@ export function sampleBreaches(report, samples, of = EXAMPLES) {
     if (!expected && !("measured" in result)) breach(at, `the sample ${result.sample} has its markup and goes to AI, so it is measured`);
     if (!("measured" in result) || expected) return;
     const truth = sample.markup.truth?.answer_slots ?? [];
-    const marks = sample.markup.marks?.marks;
-    if (report.capability === RUBRIC) {
-      const { essay } = result.measured;
-      if (!essay || !marks) {
-        breach([...at, "measured"], `the sample ${result.sample} is ${marks ? "an" : "no"} essay, and the result has ${essay ? "one" : "none"}`);
-        return;
-      }
-      if (!isDeepStrictEqual(essay.people, marks)) breach([...at, "measured", "essay", "people"], `the people's marks are ${show(essay.people)}, and the markup's ${show(marks)}`);
-      const reason = truth[0]?.unreadable;
-      if (essay.truth !== reason) breach([...at, "measured", "essay"], `the truth of the essay is ${show(essay.truth ?? "its text")}, and the markup's ${show(reason ?? "its text")}`);
-      return;
-    }
-    if (marks) {
-      breach([...at, "measured"], `the sample ${result.sample} is an essay, which a run of reading does not measure`);
-      return;
-    }
     // A sheet that shows no stroke has no crops: like an empty box, it goes to no model.
     const blank = sample.sheet && !sample.sheet.crops;
     const filled = sample.workbook && new Set(sample.workbook.filled_boxes.map((box) => placeOf(box.answer_slot ?? {})));
@@ -281,8 +213,7 @@ export function sampleBreaches(report, samples, of = EXAMPLES) {
 // samples beside them, by their IDs as checkExamples gives them, or null while one of them breaks
 // its rules, whose error is its own: the errors, { file, line, message } — each report's, of itself
 // and, unless null, of the samples it names, and, when every one holds, what they lack together:
-// every capability, a refused and a measured sample, every verdict a reading gives and every mark
-// AI gives a criterion.
+// the capability of reading, a refused and a measured sample and every verdict a reading gives.
 export function checkReportExamples(root, image, files, samples) {
   const known = reportOf(image);
   if (known.error) return { errors: [{ file: FOLDER, line: 0, message: known.error }] };
@@ -295,8 +226,8 @@ export function checkReportExamples(root, image, files, samples) {
     for (const each of found) seen.add(each);
   }
   if (errors.length === 0) {
-    for (const each of [...CAPABILITIES, "refused", "measured", ...VERDICTS, ...ASSESSMENTS]) {
-      if (!seen.has(each)) errors.push({ file: FOLDER, line: 0, message: `no report among the examples shows ${each}: together they show every capability, a refused and a measured sample, every verdict a reading gives and every mark AI gives a criterion (${TEXT})` });
+    for (const each of [...CAPABILITIES, "refused", "measured", ...VERDICTS]) {
+      if (!seen.has(each)) errors.push({ file: FOLDER, line: 0, message: `no report among the examples shows ${each}: together they show the capability of reading, a refused and a measured sample and every verdict a reading gives (${TEXT})` });
     }
   }
   return { errors };

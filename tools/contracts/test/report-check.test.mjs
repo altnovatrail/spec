@@ -47,12 +47,12 @@ const samples = Object.keys(good).filter((file) => !isReport(file));
 test("report-check passes the reports a repository names, alone and held to their samples", () => {
   const alone = recipe(good, reports);
   assert.equal(alone.status, 0, alone.stdout + alone.stderr);
-  assert.equal(alone.stdout, "report-check: ok — 2 reports\n");
+  assert.equal(alone.stdout, "report-check: ok — 1 report\n");
   const held = recipe(good, [...reports, "--samples", ...samples]);
   assert.equal(held.status, 0, held.stdout + held.stderr);
-  assert.equal(held.stdout, `report-check: ok — 2 reports, held to ${samples.length} samples\n`);
+  assert.equal(held.stdout, `report-check: ok — 1 report, held to ${samples.length} samples\n`);
   // A link that stays in the repository is read where it leads, and a file named twice once.
-  const linked = recipe({ ...good, "runs/report.json": { link: "../eval/report-assessment.json" } }, ["runs/report.json", "eval/report-assessment.json", "./eval//report-assessment.json"]);
+  const linked = recipe({ ...good, "runs/report.json": { link: "../eval/report-reading.json" } }, ["runs/report.json", "eval/report-reading.json", "./eval//report-reading.json"]);
   assert.equal(linked.status, 0, linked.stdout + linked.stderr);
   assert.equal(linked.stdout, "report-check: ok — 1 report\n");
 });
@@ -86,13 +86,13 @@ test("report-check holds a report to the samples the call names, and only once t
   assert.equal(both.status, 1, both.stdout + both.stderr);
   assert.equal(both.stdout, `eval/report-unnamed.json:${lineOf(unnamed, "capability_set") + 1}: the eval set of the capability is not named\nreport-check: 1 error\n`);
   // A report on a module's eval set is not held to name every sample given, only to name samples given.
-  const { capability_set: _, ...rest } = example("report-assessment.json");
-  const ofModule = textOf({ ...rest, module: { module: "novatrail/olympiad-math", commit: "0".repeat(40) } });
+  const { capability_set: _, ...rest } = example("report-reading.json");
+  const ofModule = textOf({ ...rest, module: { module: "example/number-puzzles", commit: "0".repeat(40) }, samples: rest.samples.slice(0, 2) });
   const module = recipe({ ...good, "eval/report-module.json": ofModule }, ["eval/report-module.json", "--samples", ...samples]);
   assert.equal(module.status, 0, module.stdout + module.stderr);
   const missing = recipe({ ...good, "eval/report-module.json": ofModule }, ["eval/report-module.json", "--samples", "eval/sheet-eval-set.json"]);
   assert.equal(missing.status, 1, missing.stdout + missing.stderr);
-  assert.match(missing.stdout, /^eval\/report-module\.json:\d+: no sample given with --samples is the sample synthetic-1107\nreport-check: 1 error\n$/m);
+  assert.match(missing.stdout, /^eval\/report-module\.json:\d+: no sample given with --samples is the sample synthetic-1103\nreport-check: 1 error\n$/m);
   // Two samples with one ID: a report names a sample by its ID.
   const copy = good["eval/sheet-eval-set.json"];
   const twice = recipe({ ...good, "eval/copy.json": copy }, [...reports, "--samples", ...samples, "eval/copy.json"]);
@@ -131,22 +131,22 @@ test("the command takes --reports, and every argument after it but the first --s
 
 test("checkReportFiles reads spec's examples by the same code, and throws on a path outside root", () => {
   const files = names.map((name) => `${FOLDER}/${name}`);
-  assert.deepEqual(checkReportFiles(root, files.filter(isReport)), { errors: [], reports: 2, samples: 0 });
-  assert.deepEqual(checkReportFiles(root, files.filter(isReport), files.filter((file) => !isReport(file))), { errors: [], reports: 2, samples: samples.length });
+  assert.deepEqual(checkReportFiles(root, files.filter(isReport)), { errors: [], reports: 1, samples: 0 });
+  assert.deepEqual(checkReportFiles(root, files.filter(isReport), files.filter((file) => !isReport(file))), { errors: [], reports: 1, samples: samples.length });
   assert.throws(() => checkReportFiles(path.join(root, FOLDER), ["../../../../justfile"]), /not a file of the repository the check runs in/);
 });
 
-// Its samples, as many and as large as sample-check's of a large set: 60 essays of some 260 KB
+// Its samples, as many and as large as sample-check's of a large set: 500 samples of some 31 KB
 // each, under a heap of 64 MB. A report is held to what it needs of each sample alone, so no file
 // stays in memory once it is read.
 test("report-check holds a report to a large set of samples, one file at a time", () => {
-  const essay = example("sheet-essay.json");
-  const files = Object.fromEntries(Array.from({ length: 60 }, (_, i) => [`eval/essay-${i}.json`, textOf({ ...essay, id: `synthetic-${5000 + i}` })]));
-  const { capability_set: _, ...rest } = example("report-assessment.json");
-  files["eval/report.json"] = textOf({ ...rest, module: { module: "novatrail/olympiad-math", commit: "0".repeat(40) } });
-  files["eval/sheet-essay.json"] = textOf(essay);
+  const sample = example("sheet-eval-set.json");
+  const files = Object.fromEntries(Array.from({ length: 500 }, (_, i) => [`eval/sample-${i}.json`, textOf({ ...sample, id: `synthetic-${5000 + i}` })]));
+  const { capability_set: _, ...rest } = example("report-reading.json");
+  files["eval/report.json"] = textOf({ ...rest, module: { module: "example/number-puzzles", commit: "0".repeat(40) }, samples: rest.samples.filter((one) => one.sample === sample.id) });
+  files["eval/sheet-eval-set.json"] = textOf(sample);
   const samples = Object.keys(files).filter((file) => file !== "eval/report.json");
   const run = withRepository(files, (dir) => spawnSync(process.execPath, ["--max-old-space-size=64", main, "--reports", "eval/report.json", "--samples", ...samples], { cwd: dir, encoding: "utf8" }));
   assert.equal(run.status, 0, run.stdout + run.stderr);
-  assert.equal(run.stdout, "report-check: ok — 1 report, held to 61 samples\n");
+  assert.equal(run.stdout, "report-check: ok — 1 report, held to 501 samples\n");
 });

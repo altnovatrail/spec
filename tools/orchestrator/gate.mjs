@@ -19,6 +19,9 @@ const TS = ["ci"];
 // its tests, the check that each module is in a report, and ci-test, Go's profile —, and the rest
 // of Go's workflow. A test holds it to ci.yml.
 export const SPEC_GATE = ["docs-check", "format-check", "admission-check", "deployment-check", "legal-check", "consent-age-check", "export-check", "widget-protocol-check", "types-check", "contracts-check", "go-check", "licenses-check", "coverage", "ci-lint", "ci-vuln", "ci-licenses"];
+// modules' own, with no Go: the steps `toolchain.sh run just <recipe>` of its ci.yml but the gate
+// of sim's inputs.
+export const MODULES_GATE = ["module-kit-verify", "canvas-verify", "tasks-lint", "tasks-test", "tasks-vuln", "tasks-licenses", "tasks-sources", "widgets-verify", "test", "modules-check", "eval-check", "eval-match"];
 // The recipes of each repository's gate: its kind's, and the jobs of its ci.yml that run one recipe
 // of its own. The jobs that build on several platforms, an image or a gate of sim stay with CI.
 export const GATES = {
@@ -30,10 +33,11 @@ export const GATES = {
   tutor: [...GO, "ci-sample-check", "ci-canvas-check"],
   api: [...GO, "ci-modules"],
   sim: GO,
-  modules: GO,
+  modules: MODULES_GATE,
   canvas: TS,
   app: TS,
   "skill-map": TS,
+  widgets: TS,
 };
 // How long one recipe may run: spec's coverage and app's browsers take the longest.
 export const RECIPE_MS = 90 * 60_000;

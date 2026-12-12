@@ -35,6 +35,24 @@ export function helpers(c, app) {
   };
 }
 
+// Lines of a solution on the sheet, one under another, written by the demo's hand: synthetic, no learner's work.
+function lines(t, rows, below) {
+  const ph = t.c.phone(), x = ph ? 96 : 370, y = (ph ? 230 : 250) + (below || 0), H = ph ? 30 : 44;
+  const out = rows.flatMap((r, i) => t.c.hand(r, x, y + i * H * 1.6, H));
+  t.c.setState({ strokes: { ...t.c.state.strokes, [t.c.inkKey()]: out } });
+}
+const PAPER_WORK = ["3x = 20 − 5", "3x = 12", "x = 4"];
+const MODULE_WORK = ["4 + 4 + 4 = 12", "12"];
+// A module's task card is taller than a crop of the page: its work starts under the card.
+const MODULE_BELOW = 100;
+const pop = (t) => t.v().pop;
+// An option of a module's task by its words: on the last answer the band has them in a new order.
+const opt = (t, s) => t.v().tr.opts.find((o) => o.s === s);
+// The timers of a Check one at a time, until the verdict has come and the marker not yet.
+function untilFinding(t) {
+  for (let i = 0; i < 6 && !t.c.state.pfind; i++) t.tick();
+}
+
 // Two lines of a solution on the sheet, written by the demo's hand: synthetic, no learner's work.
 function written(t) {
   const ph = t.c.phone(), x = ph ? 96 : 370, y = ph ? 230 : 250, H = ph ? 30 : 44;
@@ -62,6 +80,67 @@ const abRow = (t, name) => t.vals("CognitiveMap").rows.find((r) => r.name === na
 const pinIn = (t) => { for (const k of "1234") t.v().hs.pinKeys.find((x) => x.label === k).go(); };
 const lesson = (name) => (t) => t.c.openLesson(name);
 const cont = (t) => t.les().cont();
+
+// The interactive lesson of the course's grade 1, Lesson.dc.html: its values and its component.
+const sg = (t) => t.vals("Lesson");
+const sgC = (t) => t.comp("Lesson");
+// Synthetic strokes on the lesson's places, as a hand draws them — a little uneven, the same each time: no learner's work.
+const wob = (i, a) => Math.sin(i * 1.7 + a) * 1.2;
+const stroke = (x1, y1, x2, y2, seed) => Array.from({ length: 13 }, (_, i) => [x1 + ((x2 - x1) * i) / 12 + wob(i, seed), y1 + ((y2 - y1) * i) / 12 + wob(i, seed + 2)]);
+const HAND = {
+  cross_out: (b) => [stroke(b.x + 0.2 * b.width, b.y + 0.2 * b.height, b.x + 0.8 * b.width, b.y + 0.8 * b.height, 1), stroke(b.x + 0.8 * b.width, b.y + 0.22 * b.height, b.x + 0.22 * b.width, b.y + 0.8 * b.height, 4)],
+  // A loop that runs a little past its start.
+  loop: (b) => {
+    const cx = b.x + b.width / 2, cy = b.y + b.height / 2, rx = 0.6 * b.width + 5, ry = 0.58 * b.height + 5;
+    return [Array.from({ length: 35 }, (_, i) => { const a = -1.9 + ((2 * Math.PI + 0.35) * i) / 34; return [cx + Math.cos(a) * (rx + wob(i, 3)), cy + Math.sin(a) * (ry + wob(i, 5))]; })];
+  },
+  underline: (b) => [stroke(b.x - 3, b.y + b.height + 3, b.x + b.width + 3, b.y + b.height + 6, 2)],
+  // A wave along the top of a word, as a child marks it on the author's sheet.
+  wave: (b) => [Array.from({ length: 17 }, (_, i) => [b.x - 2 + ((b.width + 4) * i) / 16, b.y + 0.1 * b.height + Math.sin((i * Math.PI) / 2.6) * 0.12 * b.height + wob(i, 6) * 0.4])],
+  // A ring round a word that takes in the sign after it too, the "?" of the question.
+  ring: (b) => {
+    const cx = b.x + b.width / 2 + 7, cy = b.y + b.height / 2, rx = 0.56 * b.width + 14, ry = 0.62 * b.height + 3;
+    return [Array.from({ length: 35 }, (_, i) => { const a = 2.6 + ((2 * Math.PI + 0.3) * i) / 34; return [cx + Math.cos(a) * (rx + wob(i, 7)), cy + Math.sin(a) * (ry + wob(i, 8))]; })];
+  },
+};
+// Marks on the sheet of the step open now, each [mark, place]: the strokes a hand would draw for them.
+const draw = (t, list) => {
+  const boxes = sgC(t).boxes();
+  sgC(t).addStrokes(list.flatMap(([mark, id]) => HAND[mark](boxes[id])));
+};
+const out = (...ids) => ids.map((id) => ["cross_out", id]);
+// The work of task 4 of On your own, written under its cards in a hand, its second line wrong.
+const legs = (t) => {
+  const { W } = sgC(t).layout(), H = t.c.phone() ? 22 : 28, x = W.x + 14, y = W.y + W.h + 22;
+  sgC(t).addStrokes(["4 + 4 + 4 = 12", "3 + 3 = 5", "12 + 5 = 17"].flatMap((r, i) => t.c.handPts(r, x, y + i * H * 1.6, H)));
+};
+// An option of a task of On your own by its letter or number: on the last answer the row has them in a new order.
+const sopt = (t, id) => sg(t).v.opts.find((o) => o.label === id);
+// Taps on the cards of a step whose marks have tap, each putting the step's mark on its card or taking it off.
+const tap = (t, ...ids) => { for (const id of ids) sg(t).W.cards.find((c) => c.id === id).pick(); };
+// The table of signs filled in by taps, row by row: ✓ where the card has the sign, one tap, ✗ where it has not, two; wrong, the cells
+// to fill the other way; empty, the cells left untapped.
+const TABLE = { A: ["tick", "cross"], B: ["tick", "tick"], C: ["cross", "cross"], D: ["cross", "tick"], E: ["tick", "cross"] };
+const table = (t, { wrong = [], empty = [] } = {}) => {
+  for (const [row, m] of Object.entries(TABLE)) {
+    ["horns", "no-hat"].forEach((sign, i) => {
+      const id = row + "-" + sign, mark = wrong.includes(id) ? (m[i] === "tick" ? "cross" : "tick") : m[i];
+      if (empty.includes(id)) return;
+      for (let n = mark === "tick" ? 1 : 2; n > 0; n--) {
+        sg(t).W.cells.find((c) => c.id === id).pick();
+        t.settle();
+      }
+    });
+  }
+};
+// The lesson opened from the course's card on Home, grade 1, once the lessons are remade.
+const toSigns = (t) => {
+  t.c.setState({ courseOn: true, lessonsOpen: true });
+  t.v().mods[0].gradesToggle();
+  t.v().mods[0].gradesList[0].pick();
+};
+const next = (t) => sg(t).v.primary();
+const check = next;
 
 export const STATES = [
   // Sign-in, by invitation, of a grown-up alone.
@@ -115,15 +194,14 @@ export const STATES = [
   { name: "home-quota-out", title: "Home, tutor time used up: the full red ring's sign, and when it comes back", from: "home", shows: "Used up for today", run: (t) => (t.c.setState({ quotaPct: 100, quotaOut: true }), t.v().hs.toggleQuota()) },
   { name: "home-pages", title: "Home, the pages from paper on this device", from: "home", shows: "on this device", run: (t) => t.v().hs.togglePages() },
   { name: "home-tasks", title: "Home, which tasks to solve: the tutor's choice or a skill of the learner's own", from: "home", shows: "Which tasks to solve?", run: (t) => t.v().mods[0].pickOpen() },
-  { name: "home-tasks-own", title: "Home, a skill of the learner's own chosen for a module's tasks", from: "home-tasks", shows: "Tasks on this skill alone", run: (t) => t.v().mods[0].rec[1].pick() },
+  { name: "home-tasks-own", title: "Home, a skill of the learner's own chosen for a module's tasks", from: "home-tasks", shows: "tasks solved", run: (t) => t.v().mods[0].rec[1].pick() },
   { name: "home-adaptive", title: "Home, what the kind Adaptive means, opened from its mark", from: "home", shows: "The module adapts to the learner", run: (t) => t.v().mods[0].kindOpen() },
   { name: "home-dots", title: "Home, the hint of a skill in progress, from its square on a module's card: its state, what it means and how many of its tasks are done", from: "home", shows: "The tutor gives tasks on this skill now", run: (t) => (t.v().mods[0].dotsOpen(), t.v().mods[0].dots[30].at()) },
-  { name: "home-dots-rubric", title: "Home, the hint of a skill with a rubric: its mark alone, no count of tasks", from: "home", shows: "Topic sentence", run: (t) => (t.v().mods[1].dotsOpen(), t.v().mods[1].dots[2].at()) },
   // The lessons remade and open, by the demo's switch lessonsOpen: each card's choice of Skills or Lessons, and its lesson's tile with the ring.
   { name: "home-lessons-skills", title: "Home once the lessons are remade: Skills shown, the lesson's tile with the ring of the lessons passed", from: "home", shows: "3 of 8 lessons passed", run: (t) => t.c.setState({ lessonsOpen: true }) },
   { name: "home-lessons", title: "Home once the lessons are remade: Lessons shown, a square for each lesson by tier, the next one ringed", from: "home-lessons-skills", shows: "All lessons", run: (t) => t.v().mods[0].showLessons() },
-  { name: "home-lessons-dots", title: "Home once the lessons are remade, the legend of a module's squares of lessons, the next one named", from: "home-lessons", shows: "Each square is one lesson, 8 in all", run: (t) => t.v().mods[0].dotsOpen() },
-  // The course "Olympiad tasks", connected grades 1 to 5: the demo's switch courseOn puts its card first on Home and in Subjects.
+  { name: "home-lessons-dots", title: "Home once the lessons are remade, the hint of a module's lesson, the next one until the pointer is on a square", from: "home-lessons", shows: "Steps passed", run: (t) => t.v().mods[0].dotsOpen() },
+  // The course "Olympiad Maths", connected grades 1 to 5: the demo's switch courseOn puts its card first on Home and in Subjects.
   { name: "home-course", title: "Home, the course's card showing grade 3, its list of grades open", from: "home", shows: "Connect grades in Subjects", run: (t) => (t.c.setState({ courseOn: true }), t.v().mods[0].gradesToggle()) },
   { name: "home-evolving", title: "Home, what the course's label Evolving means, opened from it", from: "home", shows: "AI runs this course, and it changes over time", run: (t) => (t.c.setState({ courseOn: true }), t.v().mods[0].evoToggle()) },
   { name: "lessons", title: "The module's lessons, from the row of its lesson on Home", from: "home", shows: "IN ANY ORDER", run: (t) => t.v().mods[0].lessons() },
@@ -133,35 +211,35 @@ export const STATES = [
   // The module page, from "About the module" of a card or ⓘ of a grade: over Subjects, a block only where the module has data for it.
   { name: "module-page", title: "The module page of the olympiad module, connected: every block", from: "subjects", shows: "What it teaches · 45 skills", run: (t) => t.v().hs.catOn[0].page() },
   { name: "module-page-loading", title: "The module page while the module is read: its shapes", from: "subjects", shows: "Reading the module", run: (t) => (t.v().hs.catOn[0].page(), t.c.setState({ pageLoading: true })) },
-  { name: "module-page-essays", title: "The module page of short essays: no grades, its skills feedback by criteria", from: "subjects", shows: "Write short essays, and see how each one meets its criteria.", run: (t) => t.v().hs.catOn[1].page() },
   { name: "module-page-connect", title: "The module page of the check board, not connected: Connect, no techniques, no bands, no lessons", from: "subjects", shows: "Ready-made tasks to try the sheet and the tutor on.", run: (t) => t.v().hs.catOff[0].page() },
   { name: "module-page-board", title: "The module page of the check board once connected on it: Continue, its tasks solved, and Disconnect", from: "module-page-connect", shows: "Solved 0 of 11", run: (t) => t.v().hs.page.connect() },
   { name: "course-page", title: "The course's page, from About the course: its facts, what it is, its grades as tiles and Information", from: "subjects-course", shows: "5 of 6 grades connected", run: (t) => t.v().hs.course.about() },
-  { name: "course-page-grade", title: "The module page of grade 6 from the course's page: its way back names the course", from: "course-page", shows: "Olympiad tasks, grade 6", run: (t) => t.v().hs.course.tiles[5].page() },
-  { name: "module-page-grade", title: "The module page of grade 6 of the course, from its About the module: Connect", from: "subjects-course", shows: "Olympiad tasks, grade 6", run: (t) => t.v().hs.course.tiles[5].page() },
+  { name: "course-page-grade", title: "The module page of grade 6 from the course's page: its way back names the course", from: "course-page", shows: "Olympiad Maths, grade 6", run: (t) => t.v().hs.course.tiles[5].page() },
+  { name: "module-page-grade", title: "The module page of grade 6 of the course, from its About the module: Connect", from: "subjects-course", shows: "Olympiad Maths, grade 6", run: (t) => t.v().hs.course.tiles[5].page() },
   // The check board connected, and its tasks on the sheet of a task from paper: a proposal to the author, the statement the module's text.
   { name: "board-home", title: "Home with the check board connected: its card", from: "subjects", shows: "Solved 0 of 11 · next, task 1", run: (t) => (t.v().hs.catOff[0].connect(), t.v().hs.nav[0].go()) },
-  { name: "board", title: "A task of the check board on the sheet of a task from paper", from: "board-home", shows: "Task of the module", run: (t) => t.v().mods[2].open() },
+  { name: "board", title: "A task of the check board on the sheet of a task from paper", from: "board-home", shows: "Task of the module", run: (t) => t.v().mods[1].open() },
   { name: "board-tasks", title: "The check board's tasks, from the counter", from: "board", shows: "Houses in a row", run: (t) => t.v().toggleTasks() },
   { name: "board-long", title: "A task of the check board whose statement is three lines", from: "board", shows: "2 albums and 5 notebooks", run: (t) => t.c.pickTask(2) },
   { name: "board-scale", title: "The statement chosen: its bar of scale, with no Recognise", from: "board-long", shows: "90%", run: (t) => t.c.setState({ tSel: true, tScale: 0.9 }) },
   { name: "board-ask", title: "The tutor's panel on a task of the check board", from: "board", shows: "by text or voice", run: (t) => t.v().openChat() },
-  { name: "board-not-yet", title: "Not yet on a task of the check board, and the wavy mark", from: "board", shows: "Not yet", run: (t) => (t.ink(), t.v().check()) },
+  { name: "board-not-yet", title: "Not yet on a task of the check board, and the line marker", from: "board", shows: "Not yet", run: (t) => (t.ink(), t.v().check()) },
   { name: "board-correct", title: "Correct on a task of the check board, and Next task", from: "board-not-yet", shows: "Correct", run: (t) => t.v().check() },
   { name: "board-home-solved", title: "Home after a task of the check board was solved: its square green, the next task named", from: "board-correct", shows: "Solved 1 of 11 · next, task 2", run: (t) => t.c.back() },
-  { name: "board-fixed", title: "Home, what the fixed set of the check board means, opened from its mark", from: "board-home", shows: "never change", run: (t) => t.v().mods[2].kindOpen() },
-  { name: "board-dots", title: "Home, the legend of the check board's squares of tasks, the next task named", from: "board-home-solved", shows: "Task 2 · next", run: (t) => t.v().mods[2].dotsOpen() },
+  { name: "board-fixed", title: "Home, what the fixed set of the check board means, opened from its mark", from: "board-home", shows: "never change", run: (t) => t.v().mods[1].kindOpen() },
+  { name: "board-dots", title: "Home, the legend of the check board's squares of tasks, the next task named", from: "board-home-solved", shows: "Task 2 · next", run: (t) => t.v().mods[1].dotsOpen() },
   // A task of the olympiad module on the same sheet, from Solve on its card: one at a time, as the engine picks it, the skill at the right. A proposal to the author.
   { name: "task-opening", title: "Solve pressed on Home, the task not there yet: the window of a task on its way", from: "home", shows: "Getting the task ready…", run: (t) => t.c.setState({ taskOpening: true }) },
   { name: "module-task", title: "A task of the olympiad module on the sheet of a task from paper", from: "home", shows: "Each line in the picture is a match", run: (t) => t.v().mods[0].solve() },
   { name: "module-task-options", title: "A task of the olympiad module, its answer options opened on the tracing paper", from: "module-task", shows: "13", run: (t) => t.v().tr.open() },
   { name: "module-task-option-checking", title: "An option tapped, checked by the key: chosen in a pulsing ring, no card of reading, the others taking no tap", from: "module-task-options", shows: "Checking your answer…", settle: false, run: (t) => t.v().tr.opts[0].pick() },
-  { name: "module-task-option-wrong", title: "A wrong option tapped and checked: Not yet, the option orange and struck out", from: "module-task-options", shows: "You chose 12", run: (t) => t.v().tr.opts[0].pick() },
-  { name: "module-task-option-correct", title: "The right option tapped: Correct, the option green with a tick, the others faded", from: "module-task-option-wrong", shows: "You chose 10", run: (t) => t.v().tr.opts[2].pick() },
+  { name: "module-task-option-wrong", title: "A wrong option tapped and checked: Not yet, the last answer — the option out of the band, the others reshuffled on a blue band under two pips", from: "module-task-options", shows: "One more try — the last one", run: (t) => t.v().tr.opts[0].pick() },
+  { name: "module-task-option-correct", title: "The right option tapped on the last answer: Correct, the option green with a tick, the others faded", from: "module-task-option-wrong", shows: "You chose 10", run: (t) => opt(t, "10").pick() },
+  { name: "module-task-option-used-up", title: "A second wrong option tapped: the answers used up, every option faded, Not this time and Next task, the key not shown", from: "module-task-option-wrong", shows: "This task will come back later", run: (t) => opt(t, "13").pick() },
   { name: "module-task-skill", title: "The skill pill: which tasks to solve", from: "module-task", shows: "Which tasks to solve?", run: (t) => t.v().skill.toggle() },
   { name: "module-task-own", title: "A skill of the learner's own chosen at the task", from: "module-task-skill", shows: "Matchstick puzzles", run: (t) => t.v().skill.m.groups[1].chips.find((c) => c.name === "Matchstick puzzles").pick() },
   { name: "module-task-hint", title: "Hint on a task of the olympiad module", from: "module-task", shows: "How many new ones", run: (t) => t.c.askHint() },
-  { name: "module-task-not-yet", title: "Not yet on a task of the olympiad module", from: "module-task", shows: "Not yet", run: (t) => (t.ink(), t.v().check()) },
+  { name: "module-task-not-yet", title: "Not yet on a task of the olympiad module: the line marker under its first line, once the rung's words came", from: "module-task", shows: "Tap the yellow marker for a hint", run: (t) => (lines(t, MODULE_WORK, MODULE_BELOW), t.v().check()) },
   { name: "module-task-correct", title: "Correct on a task of the olympiad module, and Next task", from: "module-task-not-yet", shows: "Correct", run: (t) => t.v().check() },
   {
     name: "module-task-reading",
@@ -179,22 +257,20 @@ export const STATES = [
     settle: false,
     run: (t) => (t.ink(), t.v().check(), t.c.setState({ verdict: t.c.reading(2) })),
   },
-  { name: "module-task-rung", title: "A task of the olympiad module, Not yet, the hint in the panel", from: "module-task-not-yet", shows: "Report a problem", run: (t) => t.c.openChat() },
-  { name: "module-task-alt", title: "A task of the olympiad module, Explain differently", from: "module-task-rung", shows: "In other words", run: (t) => t.v().acts.find((a) => a.label === "Explain differently").go() },
-  { name: "module-task-report", title: "A task of the olympiad module, Report a problem", from: "module-task-rung", shows: "Send", run: (t) => t.v().msgs.find((m) => m.report).doReport() },
-  { name: "module-task-full", title: "A task of the olympiad module, the tutor's sheet over the whole screen", from: "module-task-rung", shows: "Report a problem", run: (t) => t.v().toggleTutorFull() },
+  { name: "module-task-finding", title: "A task of the olympiad module, Not yet, the words and the box of the first mistake on their way", from: "module-task", shows: "The tutor is finding the place of the mistake", settle: false, run: (t) => (lines(t, MODULE_WORK, MODULE_BELOW), t.v().check(), untilFinding(t)) },
+  { name: "module-task-marker", title: "A task of the olympiad module, the marker tapped: the pop-over, rung 1", from: "module-task-not-yet", shows: "Does each square really need 4 matches", run: (t) => t.v().lineMark[0].press() },
+  { name: "module-task-more-writing", title: "A task of the olympiad module, More hint waiting for the rung's words", from: "module-task-marker", shows: "The tutor is writing", settle: false, run: (t) => pop(t).more() },
+  { name: "module-task-marker-2", title: "A task of the olympiad module, More hint: rung 2", from: "module-task-marker", shows: "Is any match counted twice here?", run: (t) => pop(t).more() },
+  { name: "module-task-rung", title: "A task of the olympiad module, Not yet, the tutor's panel opened: the rung's words and Explain differently in the marker's pop-over alone", from: "module-task-not-yet", shows: "Not yet Read: 12", run: (t) => t.c.openChat() },
+  { name: "module-task-alt", title: "A task of the olympiad module, Explain differently in the pop-over", from: "module-task-marker", shows: "In other words", run: (t) => pop(t).alt() },
+  { name: "module-task-report", title: "A task of the olympiad module, Report a problem from the pop-over's flag", from: "module-task-marker", shows: "Send", run: (t) => pop(t).report() },
+  { name: "module-task-full", title: "A task of the olympiad module, the tutor's sheet over the whole screen", from: "module-task-rung", shows: "Not yet Read: 12", run: (t) => t.v().toggleTutorFull() },
   { name: "module-task-quota", title: "A task of the olympiad module, the tutor's time used up: Check reads no work", from: "module-task", shows: "the platform’s AI checks no work", run: (t) => (t.c.setState({ quotaOut: true }), t.ink(), t.v().check()) },
   { name: "module-choice", title: "A task with a choice: its options behind their button on the tracing paper", from: "module-task-correct", shows: "Which month will it be in 2 months?", run: (t) => t.v().next() },
   { name: "module-choice-empty", title: "Check with no option chosen", from: "module-choice", shows: "Choose an answer first", run: (t) => t.v().check() },
-  { name: "module-choice-wrong", title: "A wrong option: Not yet", from: "module-choice", shows: "You chose December", run: (t) => (t.v().tr.open(), t.v().tr.opts[0].pick()) },
-  { name: "module-choice-correct", title: "The right option: Correct", from: "module-choice-wrong", shows: "You chose January", run: (t) => t.v().tr.opts[1].pick() },
+  { name: "module-choice-wrong", title: "A wrong option: Not yet, the last answer", from: "module-choice", shows: "Answer removed December", run: (t) => (t.v().tr.open(), t.v().tr.opts[0].pick()) },
+  { name: "module-choice-correct", title: "The right option on the last answer: Correct", from: "module-choice-wrong", shows: "You chose January", run: (t) => opt(t, "January").pick() },
   { name: "module-long", title: "A task whose statement is three lines, with its picture", from: "module-choice-correct", shows: "How many dots are there in row 10", run: (t) => t.v().next() },
-  // A short essay on the same sheet, lined, from Solve on its card: the topic on the tracing paper, feedback by the rubric, Done. A proposal to the author.
-  { name: "essay-sheet", title: "A short essay on the sheet of a task from paper", from: "home", shows: "umbrella that can talk", run: (t) => t.v().mods[1].solve() },
-  { name: "essay-sheet-feedback", title: "An essay on the sheet: Check, the feedback by the rubric", from: "essay-sheet", shows: "The feedback is in the tutor", run: (t) => (t.ink(), t.v().check()) },
-  { name: "essay-sheet-panel", title: "An essay on the sheet: the feedback in the tutor's panel", from: "essay-sheet-feedback", shows: "cleared its throat", run: (t) => t.c.openChat() },
-  { name: "essay-sheet-done", title: "An essay on the sheet: Done, the marks by the criteria", from: "essay-sheet-feedback", shows: "Not assessed", run: (t) => t.v().essayDone() },
-  { name: "essay-sheet-next", title: "An essay on the sheet: the next essay", from: "essay-sheet-done", shows: "a day of your life", run: (t) => (t.c.closeChat(), t.v().next()) },
   { name: "solve-kept", title: "A page from the solving history, its work kept", from: "home-pages", shows: "1 / ", run: (t) => t.v().pages[0].open() },
   { name: "legal-access", title: "The page Accessibility", from: "home-help", shows: "WCAG 2.2", run: (t) => t.v().openAccess() },
   { name: "map", title: "The skill map of a module", from: "subjects", shows: "Enumeration", run: (t) => t.v().hs.catOn[0].map() },
@@ -202,7 +278,6 @@ export const STATES = [
   { name: "map-skill-locked", title: "The skill map, a locked skill chosen: what it waits for", from: "map", shows: "Nine coins look the same", run: (t) => t.v().hs.map.nodes.find((n) => n.name === "Weighing and pouring").pick() },
   { name: "map-skill-examples-loading", title: "The skill map, a skill chosen while its examples' pictures load", from: "map-skill", shows: "Loading the example", run: (t) => t.c.setState({ mapExLoading: true }) },
   { name: "map-modules", title: "The skill map, the module chosen", from: "map", shows: "Connected modules", run: (t) => t.v().hs.toggleMods() },
-  { name: "map-essays", title: "The skill map of a module with a rubric", from: "subjects", shows: "Feedback by criteria", run: (t) => t.v().hs.catOn[1].map() },
 
   // The cognitive map, a profile across its modules by areas: the place of its own in the row of places, CognitiveMap.dc.html drawn
   // inside Main.dc.html. Its tab Skills is the brief of draft/cognitive-map-skills/ — four modules of exact sciences, stage 4 by the
@@ -300,7 +375,7 @@ export const STATES = [
   { name: "cog-fresh", desktop: true, title: "The cognitive map of a profile younger than a week, Open Skills from Progress: its first module's abilities, few data each, a new ability, no goal", from: "cog-progress-empty", shows: "few data — 6 tasks", run: (t) => t.vals("CognitiveMap").h.toSkills() },
   // A skill not assessed, whose tasks give no verdict, by the board's switch: a new skill of Drawing, so that no count of the map changes.
   { name: "cog-not-assessed", desktop: true, title: "The cognitive map, Progress with a skill not assessed: its cell white in its frame, counted in no heading and no line", from: "cog-progress", shows: "23 of 63 mastered · +4 this month · 5 due for review", run: (t) => t.c.setState({ cogUnassessed: true }) },
-  { name: "cog-not-assessed-legend", desktop: true, title: "The cognitive map, Progress with a skill not assessed, the legend from ?: Not assessed after the rubric's mark", from: "cog-not-assessed", shows: "Not assessed", run: (t) => t.vals("CognitiveMap").toggleLegend() },
+  { name: "cog-not-assessed-legend", desktop: true, title: "The cognitive map, Progress with a skill not assessed, the legend from ?: Not assessed after the states", from: "cog-not-assessed", shows: "Not assessed", run: (t) => t.vals("CognitiveMap").toggleLegend() },
   // Portrait as app builds it first: the five indicators, with no letter and nothing in its place.
   { name: "cog-portrait", desktop: true, title: "The cognitive map, Portrait: the five indicators, each its value, sparkline and change over the month", from: "cog", shows: "about 25 minutes a day", run: (t) => t.vals("CognitiveMap").tabs[2].go() },
   // Portrait opened, being read: the timer that ends it waits, so that a snapshot shows the shapes.
@@ -315,7 +390,7 @@ export const STATES = [
     name: "cog-portrait-letter", desktop: true,
     title: "The cognitive map, Portrait with the tutor's letter: the indicators, December's letter, written on 1 December, with its actions, and the books to read",
     from: "cog",
-    shows: "Written by AI on 1 December, from 46 tasks and 3 essays · may be wrong — something is wrong here",
+    shows: "Written by AI on 1 December, from 46 tasks · may be wrong — something is wrong here",
     run: (t) => (t.c.setState({ cogLetters: true }), t.vals("CognitiveMap").tabs[2].go()),
   },
   // The letter's portrait opened, being read, and its letter being written on Refresh: the timer that ends each waits, so that a snapshot shows the shapes.
@@ -404,6 +479,71 @@ export const STATES = [
     shows: "Lesson complete",
     run: (t) => cont(t),
   },
+
+  // The interactive lesson on the sheet, grade 1 of the course "Olympiad Maths": six stages, Pip's panel neutral to a grown-up.
+  { name: "home-course-signs", title: "Home, the course's card on grade 1 once the lessons are remade: its lesson Find it by its signs, open", from: "home", shows: "Find it by its signs", run: toSigns },
+  { name: "signs-riddle", title: "The lesson on the sheet, Riddle: the Bips, the not-Bips and five cards to guess among, in one panel of the widget", from: "home-course-signs", shows: "Which of the five is a Bip?", run: (t) => t.v().mods[0].open() },
+  { name: "signs-riddle-picked", title: "Riddle, a card tapped: my pick, kept with no score, and Next", from: "signs-riddle", shows: "You chose E.", run: (t) => sg(t).W.cards.find((c) => c.id === "E").pick() },
+  { name: "signs-stages", title: "The lesson's stages from the line under its title: what each asks and its minutes, a stage passed and the current one opened afresh, one after it shut", from: "signs-riddle-picked", shows: "The stages of the lesson", run: (t) => (next(t), sg(t).v.toggleStages()) },
+  { name: "signs-empty", title: "Key, step 1, Check on an empty sheet: what to mark, and nothing checked", from: "signs-riddle-picked", shows: "First mark the words of the question", run: (t) => (next(t), check(t)) },
+  { name: "signs-key-1-lit", title: "Key, step 1 of 4, Notice: a wave over horns — the word under the marker as soon as the stroke lands, no verdict yet", from: "signs-riddle-picked", shows: "Underline or circle the two signs in the question.", run: (t) => (next(t), draw(t, [["wave", "horns"]])) },
+  { name: "signs-key-1-right", title: "Key, step 1 of 4, Notice: a wave over horns and a ring round no hat with its question mark, both under the marker, Correct, and Next step", from: "signs-key-1-lit", shows: "Two signs to check on every card.", run: (t) => (draw(t, [["ring", "no-hat"]]), check(t)) },
+  { name: "signs-key-2-not-yet", title: "Key, step 2, Try: the question clean, horns and no hat under the marker; A, with horns, and C tapped, each faded under a red cross — Not yet, its words, a ring round A alone", from: "signs-key-1-right", shows: "A has horns. Tap only the ones without horns.", run: (t) => (next(t), tap(t, "A", "C"), check(t)) },
+  { name: "signs-key-2-hint", title: "Key, step 2, Hint before a verdict: the question clean, its signs under the marker; the leading question, and the tutor shows card A on the widget by show", from: "signs-key-1-right", shows: "Point at each card and ask: horns?", run: (t) => (next(t), sg(t).v.askHint()) },
+  {
+    name: "signs-key-3-trap",
+    title: "Key, step 3, Conclude: C and D fixed by step 2, E tapped, A with its hat left — the trap on the step's chip, its words, and no ring",
+    from: "signs-key-1-right",
+    shows: "A has horns — and a hat as well.",
+    run: (t) => {
+      next(t);
+      tap(t, "C", "D");
+      check(t);
+      next(t);
+      tap(t, "E");
+      check(t);
+    },
+  },
+  {
+    name: "signs-key-3-right",
+    title: "Key, step 3: C and D fixed by step 2, A and E tapped, Correct, and the program's green ring round B, the one left",
+    from: "signs-key-1-right",
+    shows: "Only B: horns, and no hat.",
+    run: (t) => {
+      next(t);
+      tap(t, "C", "D");
+      check(t);
+      next(t);
+      tap(t, "A", "E");
+      check(t);
+    },
+  },
+  { name: "signs-key-4-not-yet", title: "Key, step 4, Record: the table of signs under the cards filled in by taps, ✓ green and ✗ red, a cell wrong — its row's question and its ring", from: "signs-key-3-right", shows: "Row A: is A without a hat?", run: (t) => (next(t), table(t, { wrong: ["A-no-hat"] }), check(t)) },
+  { name: "signs-key-4-empty", title: "Key, step 4: a cell left untapped — Not yet, Some cells are still empty, and no ring", from: "signs-key-3-right", shows: "Some cells are still empty.", run: (t) => (next(t), table(t, { empty: ["D-no-hat"] }), check(t)) },
+  { name: "signs-key-4-right", title: "Key, step 4: every cell tapped to ✓ or ✗, Correct", from: "signs-key-3-right", shows: "A table keeps the second sign from slipping away.", run: (t) => (next(t), table(t), check(t)) },
+  { name: "signs-fork-trap", title: "Fork: A, B and the spotted card with one eye, C, tapped, each in the program's green ring — Not yet, the trap on the step's chip, its words, and a ring round C", from: "signs-key-4-right", shows: "C has spots — but does it have two eyes?", run: (t) => (next(t), tap(t, "A", "B", "C"), check(t)) },
+  { name: "signs-fork-right", title: "Fork: A and B, both with spots and two eyes, tapped into the program's green rings, Correct", from: "signs-key-4-right", shows: "Each has both signs.", run: (t) => (next(t), tap(t, "A", "C", "B", "C"), check(t)) },
+  { name: "signs-solo", title: "On your own, task 3 of 4: the task's cards on the sheet, the pen for the work, the round blue button for the answer", from: "signs-fork-right", shows: "The answer goes in the blue button.", run: next },
+  { name: "signs-solo-options", title: "On your own: the pairs crossed out, the options A–E opened from the blue button", from: "signs-solo", shows: "Task 3 of 4", run: (t) => (draw(t, out("A", "E", "B", "C")), sg(t).v.toggleOpts()) },
+  { name: "signs-solo-wrong", title: "On your own, a wrong option tapped: Not yet by the key and the trap's words, the last answer — the option out of the row, named struck out in the panel, the others reshuffled on a blue band under two pips; the strokes sent, the marker under the row of cards, its pop-over with the first rung", from: "signs-solo-options", shows: "One more try — the last one", run: (t) => { sg(t).v.opts[0].pick(); t.settle(); sg(t).v.marks[0].press(); } },
+  { name: "signs-solo-used-up", title: "On your own, a second wrong option tapped: the answers used up, every option faded, Not this time, and the lesson goes on as after a correct answer", from: "signs-solo-wrong", shows: "This task will come back later", run: (t) => sopt(t, "B").pick() },
+  { name: "signs-solo-right", title: "On your own, the right option tapped on the last answer: Correct, the option green", from: "signs-solo-wrong", shows: "D has three legs", run: (t) => sopt(t, "D").pick() },
+  { name: "signs-solo-4", title: "On your own, task 4 of 4: the legs of five creatures, the work written line by line, the first mistake in its second line", from: "signs-solo-right", shows: "Task 4 of 4", run: (t) => (next(t), legs(t)) },
+  { name: "signs-solo-4-finding", title: "Task 4, the option 17 tapped: Not yet by the key at once, the strokes sent, the tutor finding the place of the mistake", from: "signs-solo-4", shows: "is finding the place of the mistake", settle: false, run: (t) => (sg(t).v.toggleOpts(), sg(t).v.opts[0].pick()) },
+  { name: "signs-solo-4-marker", title: "Task 4: the marker under the whole line of the first mistake, 3 + 3 = 5", from: "signs-solo-4-finding", shows: "Tap the yellow marker for a hint", run: (t) => t.settle() },
+  { name: "signs-solo-4-pop", title: "Task 4, the marker tapped: its pop-over, the first rung, the ladder's dots, Explain differently and More hint", from: "signs-solo-4-marker", shows: "How many legs do two creatures with 3 legs have?", run: (t) => sg(t).v.marks[0].press() },
+  { name: "signs-solo-4-more-writing", title: "Task 4, More hint awaited: the tutor's sign of writing in the pop-over, its buttons off, the marker in place", from: "signs-solo-4-pop", shows: "The tutor is writing…", settle: false, run: (t) => sg(t).v.pop.more() },
+  { name: "signs-solo-4-more", title: "Task 4, More hint: the second rung with no new wrong answer, two dots of three", from: "signs-solo-4-more-writing", shows: "3, and 3 more", run: (t) => t.settle() },
+  { name: "signs-solo-4-check", title: "Task 4, the way of writing: Check reads the answer the work ends with — Not yet, and the marker under the same line", from: "signs-solo-4", shows: "Read: 17", run: (t) => sg(t).v.primary() },
+  { name: "signs-recognize-wrong", title: "Recognize: three cards of tasks, the wrong one tapped — Not yet, what class it is", from: "signs-solo-4-more", shows: "Counting in a picture", run: (t) => (sopt(t, "18").pick(), next(t), sg(t).W.tasks[0].pick()) },
+  { name: "signs-recognize-right", title: "Recognize: the task of today's class tapped — Correct, and the signals of the class under the cards", from: "signs-recognize-wrong", shows: "Signs of the class", run: (t) => sg(t).W.tasks[1].pick() },
+  { name: "signs-box", title: "Box: the Bips again, the card tapped in Riddle tagged at the start, the five cards under A to E taking a tap and the clue none", from: "signs-recognize-right", shows: "Bips again!", run: next },
+  { name: "signs-box-not-yet", title: "Box: A, B and the Bip, C, tapped, each faded under a red cross — Not yet, C's words, and a ring round C", from: "signs-box", shows: "C has stripes and two eyes — like every Bip. Is it out?", run: (t) => (tap(t, "A", "B", "C"), check(t)) },
+  { name: "signs-box-right", title: "Box: the not-Bips tapped out, Correct, and the program's green ring round C, the one left; why it is a Bip chosen, or the grown-up told", from: "signs-box", shows: "stripes and two eyes, checked one at a time", run: (t) => (tap(t, "A", "B", "D", "E"), check(t), sg(t).v.choices[1].pick()) },
+  { name: "signs-box-card", title: "Box: the technique's card — its title, what it does, a drawing of it, when it helps and an example", from: "signs-box-right", shows: "New technique", run: next },
+  { name: "signs-end", title: "The lesson complete over the whole screen: the sky with the six stages ticked, the technique rising out of the box, what it does on the box's front, and Back to Home", from: "signs-box-card", shows: "In your box of techniques", run: next },
+  { name: "signs-end-techniques", title: "Techniques: the box of the lessons passed, the new one marked — over the end, which opens it no longer, until its new place", from: "signs-end", shows: "Point and say", run: (t) => sgC(t).setState({ pop: "tricks" }) },
+  { name: "signs-end-adult", title: "For the grown-up: the adult's card by its parts, the class's signals, the link to the memo — over the end, which opens it no longer, until its new place", from: "signs-end", shows: "How to spot such a task", run: (t) => sgC(t).setState({ pop: "adult" }) },
 
   // Take from my paper, the main feature of the app, open to every profile: the camera, the tasks the AI
   // found on the page and one framed by hand, each picked task on a clean sheet under its crop, Check by the key.
@@ -497,25 +637,22 @@ export const STATES = [
   { name: "solve-tasks", title: "The list of the picked tasks", from: "solve", shows: "Framed by you", run: (t) => t.v().toggleTasks() },
   { name: "solve-empty", title: "Check without work", from: "solve", shows: "Write your solution first", run: (t) => t.v().check() },
   { name: "solve-reading", title: "The work being read", from: "solve", shows: "Reading your work", settle: false, run: (t) => (t.ink(), t.v().check()) },
-  // The first model was not sure: the card says the work went on to the next one. A profile without the right of the
-  // debug mode sees dots; one with it, the models' names.
+  // The first model was not sure: the card says the work went on to the next one, its steps in words, the same for
+  // every account.
   {
     name: "solve-reading-closer",
-    title: "The work gone on to the next model, for a learner: Looking more closely, the dots of the models",
+    title: "The work gone on to the next model: Looking more closely, the steps Quick look, Closer look and Closest look",
     from: "solve",
     shows: "Looking more closely",
     settle: false,
-    run: (t) => (t.c.setState({ dbgFlag: false }), t.ink(), t.v().check(), t.c.setState({ verdict: t.c.reading(2) })),
-  },
-  {
-    name: "solve-debug-reading-closer",
-    title: "The work gone on to the next model, for an account with the right of the debug mode: the models by name",
-    from: "solve",
-    shows: "Sonnet",
-    settle: false,
     run: (t) => (t.ink(), t.v().check(), t.c.setState({ verdict: t.c.reading(2) })),
   },
-  { name: "solve-not-yet", title: "Not yet, and the tutor's wavy mark where the mistake is", from: "solve", shows: "Not yet", run: (t) => (t.ink(), t.v().check()) },
+  { name: "solve-not-yet", title: "Not yet, and the line marker under the line of the first mistake", from: "solve", shows: "Tap the yellow marker for a hint", run: (t) => (lines(t, PAPER_WORK), t.v().check()) },
+  { name: "solve-marker", title: "The marker tapped: the pop-over under the line, rung 1 of 3", from: "solve-not-yet", shows: "What is 20 − 5?", run: (t) => t.v().lineMark[0].press() },
+  { name: "solve-marker-2", title: "More hint: rung 2, from the Check's ladder at once", from: "solve-marker", shows: "count down by 5", run: (t) => pop(t).more() },
+  { name: "solve-marker-3", title: "More hint again: rung 3, the last, and no More hint", from: "solve-marker-2", shows: "Try a smaller one first", run: (t) => pop(t).more() },
+  { name: "solve-marker-writing", title: "Explain differently waiting for the words: the tutor's sign of writing in the pop-over", from: "solve-marker", shows: "The tutor is writing", settle: false, run: (t) => pop(t).alt() },
+  { name: "solve-questions-only", title: "Questions only: no marker, the rung's words in the tutor's panel, More hint beside Explain differently", from: "solve", shows: "More hint", run: (t) => (t.c.setState({ hintMode: "questions" }), lines(t, PAPER_WORK), t.v().check(), t.settle(), t.c.openChat()) },
   { name: "solve-correct", title: "Correct", from: "solve-not-yet", shows: "Correct", run: (t) => t.v().check() },
   {
     name: "solve-all",
@@ -687,6 +824,25 @@ export const STATES = [
       const card = t.v().mods[0];
       card.dotsOpen();
       card.dots.find((d) => d.name === "Enumeration").at();
+    },
+  },
+  // The interactive lesson on a child's profile: Pip leads it.
+  {
+    name: "later-signs-key-2-hint",
+    title: "Later: the lesson on a child's profile, Key step 2 with Hint — Pip leads it, and Pip shows card A",
+    slice: "later",
+    from: "later-home",
+    shows: "Pip shows",
+    run: (t) => {
+      toSigns(t);
+      t.v().mods[0].open();
+      t.settle();
+      sg(t).W.cards.find((c) => c.id === "E").pick();
+      next(t);
+      draw(t, [["underline", "horns"], ["underline", "no-hat"]]);
+      check(t);
+      next(t);
+      sg(t).v.askHint();
     },
   },
   // A child's cognitive map: the same tabs, numbers and letter, which the child reads with no PIN; the goal set and removed by a grown-up and a report of the letter sent by one, each behind the PIN of the profile's menu.

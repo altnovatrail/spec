@@ -1,9 +1,12 @@
 # The manifest of the official module of school mathematics for grade 3, on a workbook. Its skills
 # teach anchor skills of the shared taxonomy and need none, so it has no dependencies.
-module_format_version: "0.6"
+module_format_version: "0.7"
 id: novatrail/school-math-grade-3
 version: "0.1.0"
 title: School mathematics, grade 3
+icon:
+  glyph: clock
+  colour: green
 subject: mathematics
 audience:
   age_categories: [under_13]

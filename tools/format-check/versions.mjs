@@ -6,7 +6,7 @@
 // Starlark: the results of a solver stand among the numbers of the instances.
 
 import { byCodeUnits } from "../shared.mjs";
-import { DIGEST_PREFIX, canonicalText, descriptorOf, digestOf } from "./canonical.mjs";
+import { DIGEST_PREFIX, canonicalText, canonicalTextOrNull, descriptorOf, digestOf } from "./canonical.mjs";
 import { VERSION_FIELD } from "./module.mjs";
 import { instanceMaker } from "./templates.mjs";
 import { answerSlotsOf, choiceForm, comparableOf, unitForm } from "./verdicts.mjs";
@@ -88,7 +88,7 @@ const keysOf = (value) => (isObject(value) ? Object.keys(value) : []);
 // from its inventory, the format version, the module's ID and version and the digest
 // form of its server part; from its canonical view, the manifest's languages, the IDs of its bands in
 // order, the keys of the skills of its skill graph and its retired skills with what replaced each,
-// and the keys of its tasks, its lessons, its traps and its techniques. { places }, or { problem }
+// and the keys of its tasks, its lessons, its traps, its techniques and its classes. { places }, or { problem }
 // when a package does not hold them where the format keeps them.
 export function placesOf(inventory, view) {
   const at = (what) => ({ problem: `holds no ${what} where the format keeps it in every version` });
@@ -106,7 +106,7 @@ export function placesOf(inventory, view) {
   if (!isObject(graph) || !isObject(graph.skills ?? {}) || !isObject(retired) || !Object.values(retired).every((entry) => isObject(entry) && isStrings(entry.replaced_by))) {
     return at("skill_graph, with its skills and its retired_skills, each with its replaced_by");
   }
-  for (const [member, inner] of [["tasks"], ["lessons"], ["traps", "traps"], ["techniques", "techniques"]]) {
+  for (const [member, inner] of [["tasks"], ["lessons"], ["traps", "traps"], ["techniques", "techniques"], ["classes", "classes"]]) {
     const value = inner ? view[member]?.[inner] : view[member];
     if (value !== undefined && !isObject(value)) return at(inner ? `${member}.${inner}` : member);
   }
@@ -123,6 +123,7 @@ export function placesOf(inventory, view) {
       lessons: keysOf(view.lessons),
       traps: keysOf(view.traps?.traps),
       techniques: keysOf(view.techniques?.techniques),
+      classes: keysOf(view.classes?.classes),
     },
   };
 }
@@ -156,9 +157,9 @@ export function packageFromFiles(files) {
 // fraction, the key as a rational and the form, any unless given; for choice, the notation, options
 // unless given, and the key and the set of options — the check's own, or the slot's when it is bound
 // choice — as a choice of that notation compares them; for time, the key by its hours and minutes;
-// for predicate, the predicate as written; and the set of trap values, each the value as the check
-// compares it with its trap. A rubric gives no verdict: its criteria are compared apart. A canonical
-// text, so that two checks of one meaning give the same one.
+// for predicate and state, the predicate as written; and the set of trap values, each the value as
+// the check compares it with its trap. A canonical text, so that two checks of one meaning give the
+// same one.
 export function checkMeaningOf(slot) {
   const { check } = slot;
   const set = (items) => [...new Set(items)].sort(byCodeUnits);
@@ -172,12 +173,14 @@ export function checkMeaningOf(slot) {
     Object.assign(meaning, { notation, key: form(check.key), options: set((check.options ?? slot.options ?? []).map(form)), traps: set(traps) });
   }
   else if (check.kind === "time") Object.assign(meaning, { key: comparableOf(slot, check.key), traps: set(traps) });
-  else if (check.kind === "predicate") meaning.predicate = check.predicate;
-  else if (check.kind !== "rubric") throw new Error(`format-check compares no check of the kind ${check.kind}: tools/format-check/versions.mjs has to`);
+  else if (check.kind === "predicate" || check.kind === "state") meaning.predicate = check.predicate;
+  else throw new Error(`format-check compares no check of the kind ${check.kind}: tools/format-check/versions.mjs has to`);
   return canonicalText(meaning);
 }
 
-const differ = (a, b) => canonicalText(a ?? null) !== canonicalText(b ?? null);
+// A widget kind's JSON that no canonical text writes is compared as JavaScript writes it.
+const textOf = (value) => canonicalTextOrNull(value ?? null) ?? JSON.stringify(value);
+const differ = (a, b) => textOf(a) !== textOf(b);
 const setOf = (items) => new Set(items ?? []);
 const sameSet = (a, b) => a.size === b.size && [...a].every((item) => b.has(item));
 const without = (a, b) => [...a].filter((item) => !b.has(item));
@@ -273,6 +276,12 @@ function compareCatalogs(before, after, change) {
     if (!sameSet(setOf(before.traps.traps[id].skills), setOf(after.traps.traps[id].skills))) change(`#/traps/traps/${id}/skills`, "minor", `the skills of the trap ${id} change`);
   }
   compareKeys("#/techniques/techniques", before.techniques?.techniques, after.techniques?.techniques, "technique", change);
+  // A class's tools and traps lead the tutor otherwise; its title and signals are words.
+  for (const id of compareKeys("#/classes/classes", before.classes?.classes, after.classes?.classes, "class", change)) {
+    for (const field of ["techniques", "traps"]) {
+      if (!sameSet(setOf(before.classes.classes[id][field]), setOf(after.classes.classes[id][field]))) change(`#/classes/classes/${id}/${field}`, "minor", `the ${field} of the class ${id} change`);
+    }
+  }
 }
 
 function compareSolvingSteps(before, after, change) {
@@ -286,7 +295,7 @@ function compareSolvingSteps(before, after, change) {
 }
 
 // The items and answer slots of two tasks, by their places: their number, the binding of each slot,
-// what decides its verdict and trap, and the criteria of a rubric. withChecks is false
+// and what decides its verdict and trap. withChecks is false
 // for a template as written, whose checks are compared through its instances.
 function compareItems(at, before, after, change, withChecks = true) {
   if (before.items.length !== after.items.length) return change(`${at}/items`, "major", "the number of items changes");
@@ -299,13 +308,12 @@ function compareItems(at, before, after, change, withChecks = true) {
       if (slot.binding !== is[number].binding) return change(here, "major", "the binding changes");
       if (!withChecks) return;
       if (checkMeaningOf(slot) !== checkMeaningOf(is[number])) change(here, "major", "what decides the verdict or the trap changes");
-      else if (slot.check.kind === "rubric" && differ(slot.check.criteria, is[number].check.criteria)) change(here, "minor", "the criteria of the rubric change");
     });
   });
 }
 
 // What a task gives the learner model and the engine beside its checks: its skills and those of its
-// items, its band, its difficulty, its techniques and its traps.
+// items, its band, its difficulty, its class, its techniques and its traps.
 function compareGuidance(at, before, after, change) {
   // The skills of each role as a set: their order in a list carries no meaning.
   const roles = (skills) => (skills ? { primary: [...setOf(skills.primary)].sort(byCodeUnits), supporting: [...setOf(skills.supporting)].sort(byCodeUnits) } : null);
@@ -313,7 +321,7 @@ function compareGuidance(at, before, after, change) {
   const shared = Math.min(before.items.length, after.items.length);
   const items = (task) => task.items.slice(0, shared).map((item) => roles(item.skills));
   if (differ(roles(before.skills), roles(after.skills)) || differ(items(before), items(after))) change(`${at}/skills`, "minor", "the skills change");
-  for (const field of ["band", "difficulty"]) if (before[field] !== after[field]) change(`${at}/${field}`, "minor", `the ${field} changes`);
+  for (const field of ["band", "difficulty", "class"]) if (before[field] !== after[field]) change(`${at}/${field}`, "minor", `the ${field} changes`);
   for (const field of ["techniques", "traps"]) if (!sameSet(setOf(before[field]), setOf(after[field]))) change(`${at}/${field}`, "minor", `the ${field} change`);
 }
 
@@ -330,6 +338,10 @@ function compareTasks(before, after, change) {
     }
     if (was.canvas.kind !== is.canvas.kind) {
       change(`${here}/canvas/kind`, "major", "the canvas kind changes");
+      continue;
+    }
+    if (differ(was.widget, is.widget)) {
+      change(`${here}/widget`, "major", "the widget or its scene changes: the learner solves another task");
       continue;
     }
     if (was.template === undefined) {
@@ -366,7 +378,9 @@ function compareInstances(id, before, after, change) {
 }
 
 // Segments of a lesson, by their places: what each is, and for a task the task. A
-// segment added after the last is a minor change; any other change of the segments a major one.
+// segment added after the last is a minor change; any other change of the segments a major one. An
+// interactive segment at the same place that shows or expects anything else, beside its words, is a
+// minor change: its verdicts are the device's and give no evidence.
 function compareLessons(before, after, change) {
   const at = "#/lessons";
   for (const id of compareKeys(at, before.lessons, after.lessons, "lesson", change)) {
@@ -376,9 +390,30 @@ function compareLessons(before, after, change) {
     const [old, now] = [was.segments.map(kindOf), is.segments.map(kindOf)];
     if (now.length < old.length || old.some((segment, place) => now[place] !== segment)) change(`${here}/segments`, "major", "a segment is removed, put before another, moved or replaced");
     else if (now.length > old.length) change(`${here}/segments`, "minor", "a segment comes after the last");
+    was.segments.forEach((segment, place) => {
+      const other = is.segments[place];
+      if (segment.interactive !== undefined && other?.interactive !== undefined && textOf(beyondWords(segment.interactive)) !== textOf(beyondWords(other.interactive))) {
+        change(`${here}/segments/${place}/interactive`, "minor", "the interactive segment shows or expects something else");
+      }
+    });
     if (!sameSet(setOf(was.skills), setOf(is.skills))) change(`${here}/skills`, "minor", "the skills change");
+    for (const field of ["class", "technique"]) if (was[field] !== is[field]) change(`${here}/${field}`, "minor", `the ${field} changes`);
     compareSuited(`${here}/age_categories`, suited(was, before.manifest), suited(is, after.manifest), change);
   }
+}
+
+// An interactive segment without its words: the texts of its steps, which a change of alone is a
+// patch, as the words of an explanation are.
+function beyondWords({ walkthrough, ...segment }) {
+  const words = (expected) => expected && { ...expected, wrong: (expected.wrong ?? []).map(({ text, ...entry }) => entry), otherwise: undefined };
+  const steps = (walkthrough?.steps ?? []).map(({ instruction, lines, leading_question, praise, ...step }) => ({
+    ...step,
+    statement: step.statement?.map(({ text, ...part }) => part),
+    marks: words(step.marks),
+    state: words(step.state),
+    fork: step.fork && { ...step.fork, options: step.fork.options.map(({ text, feedback, ...option }) => option) },
+  }));
+  return JSON.parse(JSON.stringify({ ...segment, steps }));
 }
 
 // A new version, next, against the published versions of its module, published, each { digest,
@@ -445,7 +480,7 @@ function placeBreaches(versions, next) {
   for (const id of Object.keys(retired)) {
     if (!Object.hasOwn(newest.retired, id) && !everSkills.has(id)) breach(RETIRED_KNOWN, `the new entry ${id} of retired_skills names no skill of a published version`);
   }
-  for (const kind of ["skills", "tasks", "lessons", "traps", "techniques"]) {
+  for (const kind of ["skills", "tasks", "lessons", "traps", "techniques", "classes"]) {
     const kept = new Set(newest[kind]);
     const gone = new Set(versions.flatMap(({ places }) => places[kind]).filter((id) => !kept.has(id)));
     for (const id of next[kind]) if (gone.has(id)) breach(IDS_KEPT, `${id} names one of the ${kind} again, which the newest published version, ${newest.version}, does not have: a published ID never names another entry`);

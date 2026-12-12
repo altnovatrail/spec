@@ -1,0 +1,13 @@
+# The memo of a module of olympiad tasks for grade 1: how an adult helps with any of its tasks.
+parts:
+  - text: Sit beside the child, and let the child hold the pen.
+  - numbered_list:
+      - Ask what the task says, in the child's own words.
+      - Ask what the child will try first.
+      - Ask how the child knows it is right.
+  - text: Ask, rather than tell. A question that points at a place on the sheet helps more than the answer.
+  - picture: pictures/beside-the-child.png
+    alt: An adult sits beside a child, who holds the pen.
+    width: 320
+    height: 200
+  - text: Praise the way the child took, not the child.

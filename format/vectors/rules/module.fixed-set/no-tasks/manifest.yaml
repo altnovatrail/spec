@@ -1,5 +1,5 @@
 # A fixed set with no task: a fixed set holds at least one.
-module_format_version: "0.6"
+module_format_version: "0.7"
 id: example/fixed-set
 version: "0.1.0"
 title: The smallest module

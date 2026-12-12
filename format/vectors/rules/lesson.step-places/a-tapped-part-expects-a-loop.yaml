@@ -1,0 +1,24 @@
+# A part of a step of tap cross_out is expected to take a loop, which no tap puts there.
+id: signs
+title: Signs
+skills: [attributes]
+segments:
+  - interactive:
+      kind: cards
+      scene_schema: 1
+      scenes:
+        horns:
+          scene:
+            groups:
+              - id: cards
+                cards: [{id: A}, {id: B}]
+      walkthrough:
+        steps:
+          - stage: key
+            lines: [Mark A.]
+            view: {scene: horns, moves: []}
+            marks:
+              tap: cross_out
+              tap_on: [cards]
+              places: [{place: A, mark: loop}]
+              otherwise: Look again.

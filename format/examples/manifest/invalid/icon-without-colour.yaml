@@ -1,0 +1,16 @@
+# error: required at #/icon
+# An icon names its glyph and its colour.
+module_format_version: "0.7"
+id: example/number-puzzles
+version: "0.1.0"
+title: Number puzzles
+icon:
+  glyph: puzzle
+subject: mathematics
+audience:
+  age_categories: [under_13]
+languages:
+  explanation: en
+authors:
+  - name: The NovaTrail authors
+license: Apache-2.0

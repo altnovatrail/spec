@@ -10,7 +10,7 @@
 
 import type { GenEnum, GenFile, GenMessage, GenService } from "@bufbuild/protobuf/codegenv2";
 import type { Message } from "@bufbuild/protobuf";
-import type { Action, ItemVerdict, RungHint, SubmissionEnd } from "./attempt_pb.js";
+import type { Action, ItemVerdict, LastAnswer, RungHint, SubmissionEnd } from "./attempt_pb.js";
 import type { EngineChoice, Goal, RunEnd } from "./cause_pb.js";
 import type { OpenView } from "./package_pb.js";
 import type { Timestamp } from "@bufbuild/protobuf/wkt";
@@ -133,7 +133,7 @@ export declare type ChooseNextRequest = Message<"novatrail.api.v1.ChooseNextRequ
   idempotencyKey: string;
 
   /**
-   * The full ID of a skill, "novatrail/olympiad-math/skill/counting-gaps", for a choice among all
+   * The full ID of a skill, "example/number-puzzles/skill/counting-gaps", for a choice among all
    * the modules on it: empty when the engine leads. `app` sends none: the skill the learner chose
    * is the task skill of its module, `ModuleService.SetTaskSkill`, which a choice with the module
    * reads.
@@ -367,6 +367,17 @@ export declare type AttemptStart = Message<"novatrail.api.v1.AttemptStart"> & {
    * @generated from field: repeated string skill_ids = 6;
    */
   skillIds: string[];
+
+  /**
+   * The seed of the widget the task stands on, an unsigned 64-bit integer in decimal digits, by
+   * which the widget lays its scene: its own, not the seed of the attempt, which never goes to the
+   * device. `api` draws it from a cryptographically secure source when the attempt begins and
+   * keeps it with the attempt, so every read of the attempt gives the same. Empty for a task on no
+   * widget.
+   *
+   * @generated from field: string widget_seed = 7;
+   */
+  widgetSeed: string;
 };
 
 /**
@@ -437,7 +448,7 @@ export declare type OpenAttempt = Message<"novatrail.api.v1.OpenAttempt"> & {
 
   /**
    * The verdict of every item at the last submission with a verdict, in the task's order, and what
-   * was read: empty before the first one, and on a task with a rubric.
+   * was read: empty before the first one.
    *
    * @generated from field: repeated novatrail.api.v1.ItemVerdict items = 2;
    */
@@ -481,8 +492,7 @@ export declare type OpenAttempt = Message<"novatrail.api.v1.OpenAttempt"> & {
   requestedTechniqueIds: string[];
 
   /**
-   * On a task with a rubric: each submission, in order, with how it ended and when, without the
-   * text read and the words of the feedback, which are nowhere on the server.
+   * No longer used: no task is an essay, and `api` gives none.
    *
    * @generated from field: repeated novatrail.api.v1.EssaySubmission essay_submissions = 8;
    */
@@ -490,13 +500,20 @@ export declare type OpenAttempt = Message<"novatrail.api.v1.OpenAttempt"> & {
 
   /**
    * The task's leading question as a hint asked for gave it, with the techniques, before the first
-   * wrong answer or on a task with a rubric: empty when none was given, and when the task has none.
+   * wrong answer: empty when none was given, and when the task has none.
    * It is a closed field of the module format, so the open view of the task does not hold it, and
    * a device that goes on with the attempt shows it from here.
    *
    * @generated from field: string requested_leading_question = 9;
    */
   requestedLeadingQuestion: string;
+
+  /**
+   * The last answer, while the attempt is on it: absent before the first wrong option tapped.
+   *
+   * @generated from field: novatrail.api.v1.LastAnswer last_answer = 10;
+   */
+  lastAnswer?: LastAnswer | undefined;
 };
 
 /**
@@ -506,7 +523,7 @@ export declare type OpenAttempt = Message<"novatrail.api.v1.OpenAttempt"> & {
 export declare const OpenAttemptSchema: GenMessage<OpenAttempt>;
 
 /**
- * A submission of an essay as the server keeps it.
+ * A submission of an essay: no longer used, as `OpenAttempt.essay_submissions`.
  *
  * @generated from message novatrail.api.v1.EssaySubmission
  */
@@ -563,7 +580,7 @@ export declare type OpenLessonRequest = Message<"novatrail.api.v1.OpenLessonRequ
   ownKeyProvider: string;
 
   /**
-   * The full ID of the lesson the learner chose, "novatrail/olympiad-math/lesson/counting-gaps-1":
+   * The full ID of the lesson the learner chose, "example/number-puzzles/lesson/counting-gaps-1":
    * empty beside `choice_id`.
    *
    * @generated from field: string lesson = 4;
@@ -708,14 +725,23 @@ export declare type ModuleLesson = Message<"novatrail.api.v1.ModuleLesson"> & {
   endedSegments: number[];
 
   /**
-   * The tier of the lesson in its module's skill graph, from 0: the least of the tiers of its
+   * The tier of the lesson in its module's skill graph, from 1: the least of the tiers of its
    * skills, as `skill_tiers` of `GetSkillGraph` numbers them, so that the cells of the lessons
    * stand by the tiers of the skill map; on the package of its open run when the current version
-   * does not list it.
+   * does not list it; 0 when no skill of the lesson has a tier.
    *
    * @generated from field: int32 tier = 7;
    */
   tier: number;
+
+  /**
+   * The local ID of the technique the lesson gives, its open field `technique`, by which `app`
+   * fills the box of techniques from the lessons passed; on the package of its open run when the
+   * current version does not list it; empty when the lesson names none.
+   *
+   * @generated from field: string technique = 8;
+   */
+  technique: string;
 };
 
 /**
@@ -796,8 +822,9 @@ export declare type LessonRun = Message<"novatrail.api.v1.LessonRun"> & {
   lessonRunId: string;
 
   /**
-   * The open view of the lesson, whole: its title and its segments, without its skills and age
-   * categories.
+   * The open view of the lesson, whole: its title, class, technique, adult's card and segments, an
+   * interactive segment with its scenes and walkthrough among them, without its skills and age
+   * categories, and without the key of a scene and of a step's own goal.
    *
    * @generated from field: novatrail.api.v1.OpenView lesson = 2;
    */
@@ -931,7 +958,7 @@ export declare type LessonRunRef = Message<"novatrail.api.v1.LessonRunRef"> & {
   lessonRunId: string;
 
   /**
-   * The full ID of the lesson, "novatrail/olympiad-math/lesson/counting-gaps-1".
+   * The full ID of the lesson, "example/number-puzzles/lesson/counting-gaps-1".
    *
    * @generated from field: string lesson = 2;
    */

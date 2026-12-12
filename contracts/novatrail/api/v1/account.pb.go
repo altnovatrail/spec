@@ -262,12 +262,15 @@ func (Mode) EnumDescriptor() ([]byte, []int) {
 type HintMode int32
 
 const (
-	// Not named: in a request, the mode stays as it is, and a new profile's is "Show where".
+	// Not named: in a request, the mode stays as it is, and every new profile's, a child's and an
+	// adult's, is "Show where".
 	HintMode_HINT_MODE_UNSPECIFIED HintMode = 0
-	// "Questions only": after "not yet" a task from paper gets the words of the rung alone.
+	// "Questions only": after "not yet" every task gets the words of the rung alone, with no mark, and
+	// an option tapped sends no work.
 	HintMode_HINT_MODE_QUESTIONS_ONLY HintMode = 1
-	// "Show where": after "not yet" a task from paper gets, with the words of the rung, the wavy line
-	// under the place of the first mistake. A task of a module keeps its frame in either mode.
+	// "Show where": after "not yet" every task — from paper, of a module, of a lesson — gets, with the
+	// words of the rung, the line marker under the line of the first mistake, and an option tapped
+	// sends the strokes on the sheet for the words of its rung.
 	HintMode_HINT_MODE_SHOW_WHERE HintMode = 2
 )
 
@@ -805,8 +808,8 @@ type Profile struct {
 	AgeCheckDue bool `protobuf:"varint,15,opt,name=age_check_due,json=ageCheckDue,proto3" json:"age_check_due,omitempty"`
 	// Whether the storage of the profile's works on the server is on.
 	WorkStorage bool `protobuf:"varint,16,opt,name=work_storage,json=workStorage,proto3" json:"work_storage,omitempty"`
-	// The hint mode: whether a task from paper gets the wavy line with the words of a rung. It goes
-	// to no AI.
+	// The hint mode: whether a task gets the line marker with the words of a rung, and an option
+	// tapped sends the work for them. The mode itself goes to no AI.
 	HintMode HintMode `protobuf:"varint,17,opt,name=hint_mode,json=hintMode,proto3,enum=novatrail.api.v1.HintMode" json:"hint_mode,omitempty"`
 	// The goal for the tutor, as an adult set it by `SetGoal`, one area with its month: absent, or
 	// with no item, while the profile has none and the tutor leads the modules evenly. `api` gives it

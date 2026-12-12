@@ -1,0 +1,16 @@
+# error: enum at #/icon/colour
+# A colour is a code of the closed list of icons: a colour of its own is none.
+module_format_version: "0.7"
+id: example/course
+version: "0.1.0"
+title: A course
+description: A course of an example.
+icon:
+  glyph: star
+  colour: "#FF0000"
+subject: mathematics
+languages:
+  explanation: en
+grades:
+  - grade: 1
+    module: example/grade-1

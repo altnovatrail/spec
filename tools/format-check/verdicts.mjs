@@ -1,11 +1,12 @@
 // The verdicts of the format's check kinds and the traps that wrong values match: a second
 // implementation beside module-kit's, by which spec's CI computes the test vectors of verdicts. spec
-// has no Starlark, so a predicate whose value is in notation gets null.
+// has no Starlark, so a predicate whose value is in notation, and a state that the predicate can
+// read, get null.
 
+import { canonicalTextOrNull } from "./canonical.mjs";
 import { holdsPlaceholder } from "./templates.mjs";
 
-export const VERDICT_KINDS = ["number", "fraction", "choice", "time", "predicate"];
-export const FEEDBACK_KINDS = ["rubric"];
+export const VERDICT_KINDS = ["number", "fraction", "choice", "time", "predicate", "state"];
 
 // A superscript or a subscript digit becomes U+FFFD, which no notation takes, so that NFKC does not
 // make 7² into 72 (step 1); a unit such as cm² goes through the same step, and still matches. So
@@ -37,6 +38,7 @@ const FRACTION = /^-?(0|[1-9][0-9]*) ?\/ ?[1-9][0-9]*$/;
 const SIMPLE_LOWER = new Map([["\u0130", "i"]]);
 
 const BLANK = { verdict: "unreadable", reason: "blank" };
+const UNCHECKED = { verdict: "unchecked" };
 const NOTATION = { verdict: "unreadable", reason: "notation" };
 const CORRECT = { verdict: "correct" };
 const NOT_YET = { verdict: "not_yet" };
@@ -152,11 +154,13 @@ function numberOf(check, value) {
 }
 
 // The verdict of an answer slot, an answer slot of a handwriting sheet or a box of a line, on the
-// value read, a string or null: { verdict } or { verdict: "unreadable", reason }. null for a
-// predicate whose value is in notation: Starlark decides it.
+// value read, a string or null — of a state, the JSON value the widget reports: { verdict } or
+// { verdict: "unreadable", reason }. null for a predicate whose value is in notation, and for a
+// state that Starlark can read: Starlark decides it.
 export function slotVerdict(slot, value) {
   const { check } = slot;
   if (value === null) return BLANK;
+  if (check.kind === "state") return readableState(value) ? null : UNCHECKED;
   if (check.kind === "choice") return choiceVerdict(value, check, check.options ?? slot.options);
   if (check.kind === "time") {
     const { time, reason } = timeOfValue(value);
@@ -170,6 +174,15 @@ export function slotVerdict(slot, value) {
   if (!equal(number, rationalOf(check.key, check.kind))) return NOT_YET;
   if (check.kind === "fraction" && check.form === "reduced" && gcd(absolute(number.numerator), number.denominator) !== 1n) return NOT_YET;
   return CORRECT;
+}
+
+// Whether a predicate can read a state: every number in it is a whole number, which Starlark takes as
+// an int. A number with a fraction has no value in Starlark that every reader gives alike.
+function readableState(value) {
+  if (typeof value === "number") return Number.isInteger(value);
+  if (Array.isArray(value)) return value.every(readableState);
+  if (value !== null && typeof value === "object") return Object.values(value).every(readableState);
+  return true;
 }
 
 // What a choice compares: the text normalized and in lowercase, and with notation word, without
@@ -244,7 +257,8 @@ export function trapOf(slot, value) {
 // none of the options as written, or with notation word no word of letters as written, normalized
 // but with its end kept; task.choice-options, two options alike once normalized with the notation,
 // or with notation word an option with nothing left; task.fraction-key, a key not in lowest terms
-// when the form is reduced; task.trap-values, a trap value that is not yet right, for a choice not
+// when the form is reduced; task.option-keys, option keys of a choice that do not name each option
+// once, or give two of them one key; task.trap-values, a trap value that is not yet right, for a choice not
 // an option as written, or two trap values that the check compares equal. A key or a trap value of
 // a number or a fraction that holds a placeholder, outside a template, breaks task.placeholders,
 // and nothing else is read: a template is checked through its instances, which hold numbers in its
@@ -263,6 +277,7 @@ export function slotBreaches(slot, unsolved = false) {
     if (!options.includes(check.key) || (check.notation === "word" && !isWord(choiceForm(check.key)))) breaches.push("task.choice-key");
     const forms = options.map((option) => choiceForm(option, check.notation));
     if (new Set(forms).size !== forms.length || forms.includes("")) breaches.push("task.choice-options");
+    if (check.option_keys && optionKeysBroken(check.option_keys, options)) breaches.push("task.option-keys");
   }
   if (check.kind === "fraction" && check.form === "reduced") {
     const key = rationalOf(check.key, "fraction");
@@ -273,6 +288,15 @@ export function slotBreaches(slot, unsolved = false) {
   const compared = trapValues.map((trapValue) => comparableOf(slot, trapValue.value));
   if ((keyKnown && !trapValues.every(notYet)) || new Set(compared).size !== compared.length) breaches.push("task.trap-values");
   return breaches;
+}
+
+// Whether the option keys of a choice in a task on a widget fail to name each of its options once, as
+// written, and nothing else, give two options the same key, as JSON values, or give one a key with
+// a number that is no integer, which no proof holds.
+function optionKeysBroken(optionKeys, options) {
+  const named = optionKeys.map((entry) => entry.option);
+  const keys = optionKeys.map((entry) => canonicalTextOrNull(entry.key));
+  return keys.includes(null) || named.length !== options.length || new Set(named).size !== named.length || !options.every((option) => named.includes(option)) || new Set(keys).size !== keys.length;
 }
 
 export function itemVerdict(verdicts) {

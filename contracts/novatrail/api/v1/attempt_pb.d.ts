@@ -3,8 +3,8 @@
 /* eslint-disable */
 
 // The checking of an attempt in the contract between `app` and `api`: the submission of the work
-// and the verdict, the tutor's words and marks, hints, grown-up mode, and "Done" on a task with a
-// rubric — of a task of a module, and of a task from the learner's paper, whose attempts
+// and the verdict, the tutor's words and marks, hints and grown-up mode — of a task of a module,
+// and of a task from the learner's paper, whose attempts
 // `PaperService` begins. What each message means, what never reaches the device, and what a repeat
 // with the same idempotency key answers are the rules of contracts/README.md for
 // the contract between `app` and `api`.
@@ -61,6 +61,8 @@ export declare type SubmitWorkRequest = Message<"novatrail.api.v1.SubmitWorkRequ
    * The options tapped on the tracing paper, one for each answer slot bound `choice` that the
    * learner tapped one of, in the task's order; or the one option of `AttemptStart.answer_options`
    * tapped, which the program judges by the key as the value of the slot, with no work and no AI.
+   * On the last answer, one of `LastAnswer.answer_options`: another, the option taken out too,
+   * gets the code `invalid_argument`.
    *
    * @generated from field: repeated novatrail.api.v1.TappedChoice tapped_choices = 5;
    */
@@ -149,7 +151,8 @@ export declare type SubmitWorkResponse = Message<"novatrail.api.v1.SubmitWorkRes
   solved?: SolvedTask | undefined;
 
   /**
-   * What comes next, beside `solved`: absent on a task from paper.
+   * What comes next, beside `solved` and beside `closed` `CLOSE_REASON_ANSWERS_USED_UP`: absent on
+   * a task from paper.
    *
    * @generated from field: novatrail.api.v1.Next next = 5;
    */
@@ -163,6 +166,24 @@ export declare type SubmitWorkResponse = Message<"novatrail.api.v1.SubmitWorkRes
    * @generated from field: string tutor_words = 6;
    */
   tutorWords: string;
+
+  /**
+   * Why this submission closed the attempt: `CLOSE_REASON_CORRECT` beside `solved`,
+   * `CLOSE_REASON_ANSWERS_USED_UP` when it was a wrong answer on the last answer, or the first
+   * wrong option tapped that would leave a single option; `CLOSE_REASON_UNSPECIFIED` while the
+   * attempt stays open.
+   *
+   * @generated from field: novatrail.api.v1.CloseReason closed = 7;
+   */
+  closed: CloseReason;
+
+  /**
+   * The last answer, when this submission was the first wrong option tapped and the attempt stays
+   * open: absent otherwise, a repeat with the same idempotency key aside.
+   *
+   * @generated from field: novatrail.api.v1.LastAnswer last_answer = 8;
+   */
+  lastAnswer?: LastAnswer | undefined;
 };
 
 /**
@@ -172,7 +193,38 @@ export declare type SubmitWorkResponse = Message<"novatrail.api.v1.SubmitWorkRes
 export declare const SubmitWorkResponseSchema: GenMessage<SubmitWorkResponse>;
 
 /**
- * The submission of an essay.
+ * The last answer of a task with answer options: the first wrong option tapped leaves the attempt
+ * one more answer, by a tap or by Check, and a wrong one closes it `CLOSE_REASON_ANSWERS_USED_UP`.
+ * Wrong answers written before it, and their rungs, count as before.
+ *
+ * @generated from message novatrail.api.v1.LastAnswer
+ */
+export declare type LastAnswer = Message<"novatrail.api.v1.LastAnswer"> & {
+  /**
+   * The options left, the wrong option tapped taken out, in a new order the attempt's seed
+   * shuffles, the same at every read: `app` shows these in place of `AttemptStart.answer_options`.
+   *
+   * @generated from field: repeated string answer_options = 1;
+   */
+  answerOptions: string[];
+
+  /**
+   * The wrong option tapped that gave the last answer, as `AttemptStart.answer_options` writes it:
+   * `app` names it struck out with the rung's words, not among the options.
+   *
+   * @generated from field: string removed_option = 2;
+   */
+  removedOption: string;
+};
+
+/**
+ * Describes the message novatrail.api.v1.LastAnswer.
+ * Use `create(LastAnswerSchema)` to create a new message.
+ */
+export declare const LastAnswerSchema: GenMessage<LastAnswer>;
+
+/**
+ * The submission of an essay: no longer used, as `SubmitEssay`.
  *
  * @generated from message novatrail.api.v1.SubmitEssayRequest
  */
@@ -227,7 +279,7 @@ export declare type SubmitEssayRequest = Message<"novatrail.api.v1.SubmitEssayRe
 export declare const SubmitEssayRequestSchema: GenMessage<SubmitEssayRequest>;
 
 /**
- * How a submission of an essay ended. No verdict: an item with a rubric has none.
+ * How a submission of an essay ended: no longer used, as `SubmitEssay`.
  *
  * @generated from message novatrail.api.v1.SubmitEssayResponse
  */
@@ -358,7 +410,7 @@ export declare type GetCheckProgressResponse = Message<"novatrail.api.v1.GetChec
 export declare const GetCheckProgressResponseSchema: GenMessage<GetCheckProgressResponse>;
 
 /**
- * "Done" on a task with a rubric.
+ * "Done": no longer used, as `Done`.
  *
  * @generated from message novatrail.api.v1.DoneRequest
  */
@@ -394,13 +446,13 @@ export declare type DoneRequest = Message<"novatrail.api.v1.DoneRequest"> & {
 export declare const DoneRequestSchema: GenMessage<DoneRequest>;
 
 /**
- * What "Done" gives: the task solved.
+ * What "Done" gives: no longer used, as `Done`.
  *
  * @generated from message novatrail.api.v1.DoneResponse
  */
 export declare type DoneResponse = Message<"novatrail.api.v1.DoneResponse"> & {
   /**
-   * The criteria of the rubric and the solution, if the task has one.
+   * The task solved.
    *
    * @generated from field: novatrail.api.v1.SolvedTask solved = 1;
    */
@@ -456,9 +508,11 @@ export declare type GetRungWordsRequest = Message<"novatrail.api.v1.GetRungWords
   wrongAnswers?: number | undefined;
 
   /**
-   * The work of that submission again: absent when the task's answer slots are bound `choice`
-   * alone, when that submission was an option tapped, and on a task from paper, whose rung comes
-   * from the ladder the attempt keeps.
+   * The work of that submission again, the strokes on the sheet, also when that submission was an
+   * option tapped, while the profile's hint mode is "Show where": the model places the first
+   * mistake by it. Absent when the sheet holds no stroke, when that submission was an option
+   * tapped under "Questions only", and on a task from paper, whose rung comes from the ladder the
+   * attempt keeps.
    *
    * @generated from field: novatrail.api.v1.Work work = 5;
    */
@@ -545,6 +599,133 @@ export declare type GetRungWordsResponse = Message<"novatrail.api.v1.GetRungWord
  * Use `create(GetRungWordsResponseSchema)` to create a new message.
  */
 export declare const GetRungWordsResponseSchema: GenMessage<GetRungWordsResponse>;
+
+/**
+ * "More hint": the next rung with no new wrong answer.
+ *
+ * @generated from message novatrail.api.v1.RaiseRungRequest
+ */
+export declare type RaiseRungRequest = Message<"novatrail.api.v1.RaiseRungRequest"> & {
+  /**
+   * The profile whose attempt it is.
+   *
+   * @generated from field: string profile_id = 1;
+   */
+  profileId: string;
+
+  /**
+   * The attempt.
+   *
+   * @generated from field: string attempt_id = 2;
+   */
+  attemptId: string;
+
+  /**
+   * The idempotency key of this action of the learner.
+   *
+   * @generated from field: string idempotency_key = 3;
+   */
+  idempotencyKey: string;
+
+  /**
+   * The rung whose words the learner reads, which the request raises by one.
+   *
+   * @generated from field: int32 rung = 4;
+   */
+  rung: number;
+
+  /**
+   * On a task of a module, the work of the attempt's last submission again, the strokes on the
+   * sheet, while the sheet has not changed since it: the model places the first mistake by it.
+   * Absent once the sheet has changed, when it holds no stroke, under "Questions only", and on a
+   * task from paper, whose rung comes from the ladder the attempt keeps.
+   *
+   * @generated from field: novatrail.api.v1.Work work = 5;
+   */
+  work?: Work | undefined;
+
+  /**
+   * The learner's own key and its provider: with a profile of its owner.
+   *
+   * @generated from field: novatrail.api.v1.OwnKey own_key = 6;
+   */
+  ownKey?: OwnKey | undefined;
+
+  /**
+   * The offset of the device's clock from UTC, in minutes: with a request on platform AI alone.
+   *
+   * @generated from field: optional int32 clock_offset_minutes = 7;
+   */
+  clockOffsetMinutes?: number | undefined;
+
+  /**
+   * On a task from paper, the language of the screens `app` shows the learner, a tag of BCP 47: the
+   * fallback text of a rung the Check gave no words for is in it, and `app` voices it by it. Empty:
+   * the profile's `interface_language`, else English. A tag that is not well-formed gets the code
+   * `invalid_argument`. Not read on a task of a module.
+   *
+   * @generated from field: string words_language = 8;
+   */
+  wordsLanguage: string;
+};
+
+/**
+ * Describes the message novatrail.api.v1.RaiseRungRequest.
+ * Use `create(RaiseRungRequestSchema)` to create a new message.
+ */
+export declare const RaiseRungRequestSchema: GenMessage<RaiseRungRequest>;
+
+/**
+ * The words of the rung "More hint" raised.
+ *
+ * @generated from message novatrail.api.v1.RaiseRungResponse
+ */
+export declare type RaiseRungResponse = Message<"novatrail.api.v1.RaiseRungResponse"> & {
+  /**
+   * The rung, from 2 to 3.
+   *
+   * @generated from field: int32 rung = 1;
+   */
+  rung: number;
+
+  /**
+   * The tutor's words, whole, once they passed the leak check and the form check, or the rung's
+   * fallback text.
+   *
+   * @generated from field: string words = 2;
+   */
+  words: string;
+
+  /**
+   * The tutor's marks that the words come with, on the tutor's layer of the work sent or of the
+   * Check's crop.
+   *
+   * @generated from field: repeated novatrail.api.v1.Mark marks = 3;
+   */
+  marks: Mark[];
+
+  /**
+   * Why the words are the fallback text, when a call of AI came to an outcome. Absent when the
+   * model's words came, or when they failed a check.
+   *
+   * @generated from field: novatrail.api.v1.Outcome outcome = 4;
+   */
+  outcome?: Outcome | undefined;
+
+  /**
+   * The answer of a repeat: the words the attempt keeps, without marks, which the server does not
+   * keep.
+   *
+   * @generated from field: bool repeated = 5;
+   */
+  repeated: boolean;
+};
+
+/**
+ * Describes the message novatrail.api.v1.RaiseRungResponse.
+ * Use `create(RaiseRungResponseSchema)` to create a new message.
+ */
+export declare const RaiseRungResponseSchema: GenMessage<RaiseRungResponse>;
 
 /**
  * A request for the words after a correct answer.
@@ -681,7 +862,7 @@ export declare type ExplainDifferentlyRequest = Message<"novatrail.api.v1.Explai
 
   /**
    * How many wrong answers the attempt had when the words that the learner reads came: the
-   * `wrong_answers` of the submission whose rung they are.
+   * `wrong_answers` of the submission whose rung they are, or of the last before "More hint".
    *
    * @generated from field: optional int32 wrong_answers = 6;
    */
@@ -696,6 +877,14 @@ export declare type ExplainDifferentlyRequest = Message<"novatrail.api.v1.Explai
    * @generated from field: string words_language = 7;
    */
   wordsLanguage: string;
+
+  /**
+   * The rung whose words the learner reads, when "More hint", `RaiseRung`, raised it: absent, the
+   * rung the submission of `wrong_answers` gave.
+   *
+   * @generated from field: optional int32 rung = 8;
+   */
+  rung?: number | undefined;
 };
 
 /**
@@ -894,7 +1083,7 @@ export declare type AskTutorRequest = Message<"novatrail.api.v1.AskTutorRequest"
   profileId: string;
 
   /**
-   * The attempt, of a task from paper or of a module but an essay.
+   * The attempt, of a task from paper or of a module.
    *
    * @generated from field: string attempt_id = 2;
    */
@@ -1393,8 +1582,7 @@ export declare const ReadStatementResponseSchema: GenMessage<ReadStatementRespon
  */
 export declare type GetHintResponse = Message<"novatrail.api.v1.GetHintResponse"> & {
   /**
-   * Before the first wrong answer, and on a task with a rubric, the task's techniques; after it,
-   * the current rung's words.
+   * Before the first wrong answer, the task's techniques; after it, the current rung's words.
    *
    * @generated from oneof novatrail.api.v1.GetHintResponse.hint
    */
@@ -1657,9 +1845,9 @@ export declare type ReportProblemRequest = Message<"novatrail.api.v1.ReportProbl
 
   /**
    * The tutor's words as `app` showed them, from 1 to 4000 Unicode code points: `api` keeps none of
-   * the words of a correct answer and of the feedback of an essay, and the operator reads what
-   * was said. Of the portrait's letter, from 1 to 8000: its paragraphs and its books, as `app`
-   * showed them, since a new letter replaces the one reported.
+   * the words of a correct answer, and the operator reads what was said. Of the portrait's letter,
+   * from 1 to 8000: its paragraphs and its books, as `app` showed them, since a new letter replaces
+   * the one reported.
    *
    * @generated from field: string words = 6;
    */
@@ -2022,15 +2210,14 @@ export declare type AnswerSlotVerdict = Message<"novatrail.api.v1.AnswerSlotVerd
 export declare const AnswerSlotVerdictSchema: GenMessage<AnswerSlotVerdict>;
 
 /**
- * What reaches the device once the task is solved: its attempt closed by a correct answer or by
- * "Done".
+ * What reaches the device once the task is solved: its attempt closed by a correct answer.
  *
  * @generated from message novatrail.api.v1.SolvedTask
  */
 export declare type SolvedTask = Message<"novatrail.api.v1.SolvedTask"> & {
   /**
    * The key of each answer slot that has one, in the task's order: a slot whose check is a
-   * predicate or a rubric has none.
+   * predicate has none.
    *
    * @generated from field: repeated novatrail.api.v1.AnswerSlotKey keys = 1;
    */
@@ -2052,8 +2239,7 @@ export declare type SolvedTask = Message<"novatrail.api.v1.SolvedTask"> & {
   moduleFormatVersion: string;
 
   /**
-   * The criteria of a rubric, each its text, in order: on a task with a rubric alone, without the
-   * marks of the assessment.
+   * No longer used: no task has a rubric, and `api` gives none.
    *
    * @generated from field: repeated string criteria = 4;
    */
@@ -2067,8 +2253,9 @@ export declare type SolvedTask = Message<"novatrail.api.v1.SolvedTask"> & {
 export declare const SolvedTaskSchema: GenMessage<SolvedTask>;
 
 /**
- * What comes next once an attempt is closed by a correct answer or by "Done". A repeat gets the
- * same: of `SubmitWork` with the same idempotency key, and of `Done` by the state of the attempt.
+ * What comes next once an attempt is closed by a correct answer, or with its answers used up: in a
+ * lesson, either ends the task's segment. A repeat of `SubmitWork` with the same idempotency key
+ * gets the same.
  *
  * @generated from message novatrail.api.v1.Next
  */
@@ -2186,7 +2373,7 @@ export declare type Mark = Message<"novatrail.api.v1.Mark"> & {
 export declare const MarkSchema: GenMessage<Mark>;
 
 /**
- * How a submission of an essay ended.
+ * How a submission of an essay ended: no longer used, as `SubmitEssay`.
  *
  * @generated from enum novatrail.api.v1.SubmissionEnd
  */
@@ -2199,7 +2386,7 @@ export enum SubmissionEnd {
   UNSPECIFIED = 0,
 
   /**
-   * The essay was read and assessed by its rubric: the learner gets feedback.
+   * The essay was read and assessed: the learner gets feedback.
    *
    * @generated from enum value: SUBMISSION_END_FEEDBACK = 1;
    */
@@ -2260,7 +2447,8 @@ export enum TutorReply {
   CORRECT_ANSWER = 3,
 
   /**
-   * The feedback of an essay, `SubmitEssay`.
+   * No longer used: no essay gets feedback. `app` sends none, and `api` answers it
+   * `invalid_argument`.
    *
    * @generated from enum value: TUTOR_REPLY_ESSAY_FEEDBACK = 4;
    */
@@ -2401,20 +2589,30 @@ export enum MarkKind {
   UNSPECIFIED = 0,
 
   /**
-   * A frame round the place.
+   * A frame round the place. No longer sent: the place of the first mistake is the line marker's.
    *
    * @generated from enum value: MARK_KIND_FRAME = 1;
    */
   FRAME = 1,
 
   /**
-   * A wavy line under the place of the first mistake: on a task from paper alone, at the box of the
-   * first mistake the Check gave, on the crop, and only while the profile's hint mode is
-   * `HINT_MODE_SHOW_WHERE`.
+   * A wavy line under the place of the first mistake. No longer sent, as `MARK_KIND_FRAME`.
    *
    * @generated from enum value: MARK_KIND_WAVY_LINE = 2;
    */
   WAVY_LINE = 2,
+
+  /**
+   * A marker under the whole line of the first mistake, on a task from paper and on a task of a
+   * module, a lesson's too, only while the profile's hint mode is `HINT_MODE_SHOW_WHERE`. Its place
+   * is the box of the first mistake on the crop — the Check's on a task from paper, the model's
+   * with the words of the rung on a task of a module —, which the device widens to the line: every
+   * stroke of the work that shares the box's band of height. A tap on it opens the words of the
+   * rung.
+   *
+   * @generated from enum value: MARK_KIND_LINE_MARKER = 3;
+   */
+  LINE_MARKER = 3,
 }
 
 /**
@@ -2432,7 +2630,7 @@ export declare const MarkKindSchema: GenEnum<MarkKind>;
  * sign-in service and may get the refusals of every request with a token, which the comment of
  * `AccountService` names with what `app` does on each; a request of a profile whose consent is not
  * confirmed gets `CAUSE_NO_CONSENT`, and one of a profile whose age is to be given again
- * `CAUSE_AGE_NEEDED`. An answer that closes the attempt by a correct answer or by "Done"
+ * `CAUSE_AGE_NEEDED`. An answer that closes the attempt by a correct answer
  * says what comes next, `next`: an attempt begins by
  * `LearningService`. The engine's choice in `next` goes by the route to AI that the request
  * names, the own key's by the provider of its `own_key` or by its `own_key_provider`, or platform
@@ -2481,11 +2679,7 @@ export declare const AttemptService: GenService<{
     output: typeof GetCheckProgressResponseSchema;
   },
   /**
-   * Sends the sheet of a task with a rubric, an essay, for its feedback: one request, reading and
-   * assessment both. Refusals: `CAUSE_ATTEMPT_CLOSED`, before any call of AI,
-   * `CAUSE_KEY_NOT_FOR_PROFILE`, `CAUSE_KEY_ALREADY_USED` and `CAUSE_STILL_GOING`. A repeat with
-   * the same idempotency key gets how the submission ended, without the text read and the words of
-   * the feedback: they are nowhere on the server.
+   * No longer used: no task is an essay. `app` sends none, and `api` answers `unimplemented`.
    *
    * @generated from rpc novatrail.api.v1.AttemptService.SubmitEssay
    */
@@ -2495,11 +2689,8 @@ export declare const AttemptService: GenService<{
     output: typeof SubmitEssayResponseSchema;
   },
   /**
-   * "Done" on a task with a rubric: the learner ends the attempt, which is closed
-   * `CLOSE_REASON_DONE`, and the task is solved. Refusals: `CAUSE_NO_SUBMISSION`,
-   * `CAUSE_ATTEMPT_CLOSED` with another close reason, and `CAUSE_KEY_NOT_FOR_PROFILE`; a repeat on
-   * an attempt closed by "Done" gets the same answer. It carries no idempotency key: it repeats by
-   * the attempt's state.
+   * No longer used, as `SubmitEssay`: no task ends by "Done". `app` sends none, and `api` answers
+   * `unimplemented`.
    *
    * @generated from rpc novatrail.api.v1.AttemptService.Done
    */
@@ -2510,10 +2701,15 @@ export declare const AttemptService: GenService<{
   },
   /**
    * Asks for the words of the rung that a wrong answer gave, sending the work again: the server
-   * keeps no crop. On a task from paper it gives the rung of the ladder the attempt keeps, with no
-   * call of AI and no work, and its marks: with "Show where", the wavy line under the box of the
-   * first mistake the Check gave. Refusals: `CAUSE_NOT_CURRENT`, `CAUSE_NO_RUNG`,
-   * `CAUSE_NO_MORE_WORDS`, `CAUSE_ATTEMPT_CLOSED`, `CAUSE_KEY_NOT_FOR_PROFILE`,
+   * keeps no crop. A wrong answer raises the rung by one from the rung the attempt has, whether a
+   * wrong answer or `RaiseRung` gave it, up to the last. On a task from paper it gives that rung
+   * of the ladder the attempt keeps, with no call of AI and no work, and its marks: with "Show
+   * where", the line marker under the box of the first mistake the Check gave. On a task of a
+   * module its words come by one call of AI with the work, and with "Show where" with the line
+   * marker under the box of the first mistake the model gave: `app` asks them as soon as the
+   * submission is "not yet", whether the tutor's panel is open or not. Refusals:
+   * `CAUSE_NOT_CURRENT`, `CAUSE_NO_RUNG`, `CAUSE_NO_MORE_WORDS` for a wrong answer that raises
+   * no rung, the last one given already, `CAUSE_ATTEMPT_CLOSED`, `CAUSE_KEY_NOT_FOR_PROFILE`,
    * `CAUSE_KEY_ALREADY_USED` and `CAUSE_STILL_GOING`. A call of AI that gives no words is no
    * refusal: the answer holds the rung's fallback text and names the outcome. A repeat with the
    * same idempotency key, or a request for the same wrong answer, gets the words the attempt
@@ -2525,6 +2721,31 @@ export declare const AttemptService: GenService<{
     methodKind: "unary";
     input: typeof GetRungWordsRequestSchema;
     output: typeof GetRungWordsResponseSchema;
+  },
+  /**
+   * "More hint": the words of the next rung with no new wrong answer, one rung a request, from the
+   * pop-over of the line marker or from the tutor's panel. It raises the rung the learner reads,
+   * `rung`, by one, up to the last: 3, or on a task from paper the last of the ladder the latest
+   * Check gave. On a task from paper the rung comes from that ladder, with no call of AI and no
+   * work; on a task of a module by one call of AI, with the work of the attempt's last submission
+   * sent again while the sheet has not changed since it, and without work once it has. Its marks
+   * are those of `GetRungWords`: with "Show where", the line marker, when the words came from the
+   * Check's ladder or by a call with the work. The wrong answers and the outcome do not change;
+   * the attempt counts the rungs raised so, for the evidence. Refusals: `CAUSE_NOT_CURRENT` when
+   * `rung` is not the attempt's rung, with the attempt's rung, `CAUSE_NO_RUNG` before the first wrong answer,
+   * `CAUSE_NO_MORE_WORDS` on the last rung, `CAUSE_ATTEMPT_CLOSED`, `CAUSE_KEY_NOT_FOR_PROFILE`,
+   * `CAUSE_KEY_ALREADY_USED` and `CAUSE_STILL_GOING`; on platform AI, on a task of a module,
+   * `CAUSE_QUOTA`, `CAUSE_PLATFORM_LIMIT` and `CAUSE_NOT_ADMITTED` too, and the rung stays as
+   * it was. A call of AI that gives no words is no refusal: the rung is raised, and the answer
+   * holds its fallback text and names the outcome. A repeat with the same idempotency key gets the
+   * words the attempt keeps, with no AI and no marks.
+   *
+   * @generated from rpc novatrail.api.v1.AttemptService.RaiseRung
+   */
+  raiseRung: {
+    methodKind: "unary";
+    input: typeof RaiseRungRequestSchema;
+    output: typeof RaiseRungResponseSchema;
   },
   /**
    * Asks for the tutor's words after a correct answer, sending the work again, on the attempt that
@@ -2548,7 +2769,8 @@ export declare const AttemptService: GenService<{
   },
   /**
    * "Explain differently": the words of the same rung in other words, one call of AI on a rung,
-   * without the work, for the wrong answer it names. Refusals: `CAUSE_NOT_CURRENT`,
+   * without the work, for the wrong answer it names, and for `rung` when "More hint" raised it.
+   * Refusals: `CAUSE_NOT_CURRENT` when either is not the attempt's,
    * `CAUSE_ALREADY_ASKED`, `CAUSE_NO_RUNG`, `CAUSE_ATTEMPT_CLOSED`, `CAUSE_KEY_NOT_FOR_PROFILE`,
    * `CAUSE_KEY_ALREADY_USED` and `CAUSE_STILL_GOING`; on platform AI, `CAUSE_QUOTA`,
    * `CAUSE_PLATFORM_LIMIT` and `CAUSE_NOT_ADMITTED` too: it makes no call without the reserve of
@@ -2564,9 +2786,10 @@ export declare const AttemptService: GenService<{
   },
   /**
    * "Hint", a hint the learner asks for, without the work and with no AI: before the first wrong
-   * answer, and on a task with a rubric, the IDs of the task's techniques and its leading question,
+   * answer, the IDs of the task's techniques and its leading question,
    * when it has one, both empty on a task from paper, which has neither and asks
-   * `GetOpeningWords` instead; after it, the words of the current rung. On a task from paper,
+   * `GetOpeningWords` instead; after it, the words of the current rung, as the wrong answers and
+   * `RaiseRung` raised it. On a task from paper,
    * once a Check gave the attempt its ladder, it gives the current rung's words from that ladder,
    * the first rung while the attempt has no wrong answer. Refusals:
    * `CAUSE_ATTEMPT_CLOSED`. It carries no idempotency key: it repeats by the attempt's state.
@@ -2611,7 +2834,7 @@ export declare const AttemptService: GenService<{
    * as `GetOpeningWords` does, and the attempt keeps it with no verdict shown and no wrong answer
    * counted; a task of a module has no Check and its work is not read. Refusals:
    * `CAUSE_ATTEMPT_CLOSED`, `CAUSE_KEY_NOT_FOR_PROFILE`, `CAUSE_KEY_ALREADY_USED` and
-   * `CAUSE_STILL_GOING`; an essay, a question empty or too long, gets `invalid_argument`. A call of AI that gives no words, the quota, the limit of
+   * `CAUSE_STILL_GOING`; a question empty or too long gets `invalid_argument`. A call of AI that gives no words, the quota, the limit of
    * platform AI and no admission are no refusal: the answer holds the opening question's fallback
    * text and names the outcome, as do words that fail the leak check or the form check, with no
    * outcome. A repeat with the same idempotency key gets no words and `repeated`: the server keeps

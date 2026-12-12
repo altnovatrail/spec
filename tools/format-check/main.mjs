@@ -12,7 +12,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { byCodeUnits, isMain } from "../shared.mjs";
-import { INDEX_FILE, INDEX_MODULES, LESSON_LEAKS, PACKAGE_FILE, PACKAGE_MODULE, VERSION_FILE, VERSION_MODULE, VERSION_PUBLISHED, checkExample, checkIndexVector, checkVersionVector, checkLeakVector, checkModuleCase, checkOpenView, checkPackageVector, checkRandomVector, checkTemplateVector, checkTierVector, checkPageFile, checkPageVector, checkAreasFile, DIGEST_FILE, checkVector, checkVerdictVector, compareOwnRules, isRuleId, partOf, readText } from "./cases.mjs";
+import { INDEX_FILE, INDEX_MODULES, LESSON_LEAKS, PACKAGE_FILE, PACKAGE_MODULE, VERSION_FILE, VERSION_MODULE, VERSION_PUBLISHED, checkExample, checkIndexVector, checkVersionVector, checkLeakVector, checkSceneKeyVector, checkMarkVector, SCENE_VECTORS_RULES, checkModuleCase, checkOpenView, checkPackageVector, checkRandomVector, checkTemplateVector, checkTierVector, checkPageFile, checkPageVector, checkAreasFile, checkIconsFile, DIGEST_FILE, checkVector, checkVerdictVector, compareOwnRules, isRuleId, partOf, readText } from "./cases.mjs";
 import { hasPage, usePage } from "./page.mjs";
 import { useAreas } from "./package.mjs";
 import { KNOWN_SKILLS } from "./readinglist.mjs";
@@ -20,7 +20,8 @@ import { INDEX_PART } from "./index.mjs";
 import { COURSE_PART } from "./course.mjs";
 import { listFolder, readLayout } from "./module.mjs";
 import { checkConventions, compileSchemas, fragmentOf, isKebabCase, isSchemaName, readSchema } from "./schemas.mjs";
-import { FEEDBACK_KINDS, VERDICT_KINDS } from "./verdicts.mjs";
+import { describedOnlyValues } from "./openview.mjs";
+import { VERDICT_KINDS } from "./verdicts.mjs";
 import { VERSION_PART } from "./versions.mjs";
 
 const UNKNOWN = "format-check does not know it: the task that brings it to format/ extends the check";
@@ -37,6 +38,12 @@ const VERDICT_VECTOR = "verdict-vector";
 const TASK = "task";
 // The vectors of the leak check, and their schema.
 const LEAKS = "leaks";
+// The vectors of the mapping of a scene's key, and their schema.
+const SCENE_KEYS = "scene-keys";
+const SCENE_KEY_VECTOR = "scene-key-vector";
+// The vectors of the reading of marks, and their schema.
+const MARKS = "marks";
+const MARK_VECTOR = "mark-vector";
 const LEAK_VECTOR = "leak-vector";
 // The vectors of the generator, and their schema.
 const RANDOM = "random";
@@ -56,6 +63,9 @@ const PAGE_VECTOR = "page-vector";
 // The closed list of areas, format/areas.yaml, and its schema.
 const AREAS_FILE = "format/areas.yaml";
 const AREAS = "areas";
+// The closed list of icons, format/icons.yaml, and its schema.
+const ICONS_FILE = "format/icons.yaml";
+const ICONS = "icons";
 // The vectors of packages, and their schema, and the schema of the canonical view, by
 // which the canonical view of each example of a whole module is checked.
 const PACKAGES = "packages";
@@ -84,13 +94,14 @@ export function checkFormat(root) {
   const schemas = readSchemas(root, files.schemas, version, report);
   readPage(root, schemas, report);
   readAreas(root, schemas, report);
+  readIcons(root, schemas, report);
   const { rules, layout } = readFormatText(root, schemas, report);
   checkCases(root, files, { rules, layout, version, schemas }, report);
 
   errors.sort((a, b) => byCodeUnits(a.file, b.file) || a.line - b.line || byCodeUnits(a.message, b.message));
   // The rules whose vectors are in vectors/rules/: all but those of the module index and of versions.
   const ruled = rules?.filter((rule) => !OWN_VECTORS.includes(partOf(rule.id))).length ?? 0;
-  const stats = { schemas: files.schemas.length, examples: files.examples.length, vectors: files.vectors.length, rules: ruled, openViews: files.openViews.length, verdicts: files.verdicts.length, leaks: files.leaks.length, random: files.random.length, templates: files.templates.length, tiers: files.tiers.length, pages: files.pages.length, packages: files.packages.length, indexes: files.indexes.length, versions: files.versions.length };
+  const stats = { schemas: files.schemas.length, examples: files.examples.length, vectors: files.vectors.length, rules: ruled, openViews: files.openViews.length, verdicts: files.verdicts.length, leaks: files.leaks.length, sceneKeys: files.sceneKeys.length, marks: files.marks.length, random: files.random.length, templates: files.templates.length, tiers: files.tiers.length, pages: files.pages.length, packages: files.packages.length, indexes: files.indexes.length, versions: files.versions.length };
   return { errors, stats };
 }
 
@@ -131,6 +142,22 @@ function readAreas(root, schemas, report) {
   useAreas(value);
 }
 
+// format/icons.yaml, against its schema and the enums glyph and colour of common; none, when the format
+// has neither the file nor its schema.
+function readIcons(root, schemas, report) {
+  if (!fs.existsSync(path.join(root, ICONS_FILE))) {
+    if (schemas.has(ICONS)) report(ICONS_FILE, 0, "the closed list of icons is missing");
+    return;
+  }
+  if (!schemas.has(ICONS)) {
+    report(ICONS_FILE, 0, `no schema ${ICONS}.schema.json for the closed list of icons`);
+    return;
+  }
+  const { glyph, colour } = schemas.enums;
+  const { problems } = checkIconsFile(fs.readFileSync(path.join(root, ICONS_FILE)), { validate: schemas.validatorOf(ICONS), glyphs: glyph, colours: colour });
+  for (const { line, message } of problems) report(ICONS_FILE, line, message);
+}
+
 // format/VERSION, MAJOR.MINOR and a newline, or null.
 function readVersion(root, report) {
   const file = "format/VERSION";
@@ -149,12 +176,14 @@ function readVersion(root, report) {
 }
 
 // The schemas, checked and compiled: { has(term), validatorOf(term), forms, openView, checkKinds,
-// enums }. A term whose schema did not compile has no validator, and its files go unchecked, as is
-// said once. forms holds isLocalId(name) and isMediaPath(path), the forms of common's local_id and media_path, by which the
-// layout's <id> and module.media read names, or null when common has no such definition that
-// compiled: then they go unchecked. openView holds byName and schemaAt, what the open view is built
+// enums, indexPinsBundles }. A term whose schema did not compile has no validator, and its files go
+// unchecked, as is said once. forms holds isLocalId(name) and isMediaPath(path), the forms of
+// common's local_id and media_path, by which the layout's <id> and module.media read names, or null
+// when common has no such definition that compiled: then they go unchecked; describedOnly(value,
+// term), the values of a part that JSON by a schema the format does not hold fills, which
+// module.widget-numbers reads; and the widget protocol's validators of widgetValidators. openView holds byName and schemaAt, what the open view is built
 // from. checkKinds is the enum of the task's $defs/check/properties/kind, or null when it has none;
-// enums the enums area and subject of common, each null when it has none.
+// enums the enums area, subject, glyph and colour of common, each null when it has none.
 function readSchemas(root, names, version, report) {
   const schemas = names.map((name) => readSchema(root, name));
   checkConventions(schemas, version);
@@ -178,8 +207,15 @@ function readSchemas(root, names, version, report) {
   };
   return {
     checkKinds: Array.isArray(kinds) ? kinds : null,
-    enums: { area: enumOf("area"), subject: enumOf("subject") },
-    forms: { isLocalId: localId ? (name) => localId(name) : null, isMediaPath: mediaPath ? (media) => mediaPath(media) : null },
+    // An index whose entries name the bundles they pin has the rule that refuses a withdrawn one.
+    indexPinsBundles: Boolean(byTerm.get(INDEX_PART)?.json?.$defs?.entry?.properties?.bundles),
+    enums: { area: enumOf("area"), subject: enumOf("subject"), glyph: enumOf("glyph"), colour: enumOf("colour") },
+    forms: {
+      isLocalId: localId ? (name) => localId(name) : null,
+      isMediaPath: mediaPath ? (media) => mediaPath(media) : null,
+      describedOnly: (value, term) => describedOnlyValues(value, `${term}.schema.json`, { byName: new Map(schemas.map((schema) => [schema.name, schema])), schemaAt }),
+      ...widgetValidators(root, report),
+    },
     openView: { byName: new Map(schemas.map((schema) => [schema.name, schema])), schemaAt },
     has: (term) => byTerm.has(term),
     validatorOf: (term) => {
@@ -193,6 +229,27 @@ function readSchemas(root, names, version, report) {
   };
 }
 
+// The widget protocol's schemas that the format reads a module's and an index's widget files by, from
+// widget-protocol/ beside format/: { validateBundleFile, validateHandles, validateWithdrawnBundles },
+// each undefined, and reported, when its schema is not there or does not compile, so that what it
+// checks goes unchecked; widget-protocol-check says what is wrong with the schema.
+const WIDGET_PROTOCOL = { folder: "widget-protocol", prefix: "https://altnovatrail.github.io/spec/widget-protocol/", open: false, camelCase: ["handles.schema.json"] };
+const WIDGET_SCHEMAS = { validateBundleFile: "bundle", validateHandles: "handles", validateWithdrawnBundles: "withdrawn-bundles" };
+
+function widgetValidators(root, report) {
+  const folder = path.join(root, WIDGET_PROTOCOL.folder, "schemas");
+  if (!fs.existsSync(folder)) {
+    report(WIDGET_PROTOCOL.folder, 0, "the widget protocol's schemas are not there: module.widgets and the withdrawn bundles of the index vectors go unchecked");
+    return {};
+  }
+  const names = fs.readdirSync(folder).filter((name) => name.endsWith(".schema.json")).sort(byCodeUnits);
+  const { validators } = compileSchemas(names.map((name) => readSchema(root, name, WIDGET_PROTOCOL)));
+  for (const term of Object.values(WIDGET_SCHEMAS)) {
+    if (!validators.has(term)) report(`${WIDGET_PROTOCOL.folder}/schemas/${term}.schema.json`, 0, "is not there or does not compile: what format-check reads by it goes unchecked, and widget-protocol-check says why");
+  }
+  return Object.fromEntries(Object.entries(WIDGET_SCHEMAS).map(([key, term]) => [key, validators.get(term)]));
+}
+
 // The rules and the layout of a module that the text lists: rules null when there is no text to
 // list them, and layout null when the text has none or it has errors.
 function readFormatText(root, schemas, report) {
@@ -201,7 +258,7 @@ function readFormatText(root, schemas, report) {
     return { rules: null, layout: null };
   }
   const text = readText(fs.readFileSync(path.join(root, README), "utf8"));
-  for (const { line, message } of [...text.problems, ...compareOwnRules(text.rules, schemas.has(INDEX_PART), schemas.has(VERSION_VECTOR), schemas.has(COURSE_PART))]) report(README, line, message);
+  for (const { line, message } of [...text.problems, ...compareOwnRules(text.rules, schemas.has(INDEX_PART), schemas.has(VERSION_VECTOR), schemas.has(COURSE_PART), schemas.indexPinsBundles)]) report(README, line, message);
   if (!text.layoutRows) return { rules: text.rules, layout: null };
   const { layout, problems } = readLayout(text.layoutRows);
   for (const { line, message } of problems) report(README, line, message);
@@ -267,6 +324,8 @@ function checkCases(root, files, { rules, layout, version, schemas }, report) {
   }
   checkVerdicts(root, files, schemas, report);
   checkLeaks(root, files, schemas, report);
+  checkSceneKeys(root, files, schemas, report);
+  checkMarks(root, files, schemas, report);
   checkRandom(root, files, schemas, report);
   checkTemplates(root, files, schemas, report);
   checkTiers(root, files, schemas, report);
@@ -364,6 +423,30 @@ function checkLeaks(root, files, schemas, report) {
   }
 }
 
+function checkSceneKeys(root, files, schemas, report) {
+  if (!files.sceneKeys.length) return;
+  if (!schemas.has(SCENE_KEY_VECTOR)) {
+    report(`format/vectors/${SCENE_KEYS}`, 0, `no schema ${SCENE_KEY_VECTOR}.schema.json for the vectors of the mapping of a scene's key`);
+    return;
+  }
+  const validate = schemas.validatorOf(SCENE_KEY_VECTOR);
+  for (const { file } of files.sceneKeys) {
+    for (const { line, message } of checkSceneKeyVector(fs.readFileSync(path.join(root, file)), { validate })) report(file, line, message);
+  }
+}
+
+function checkMarks(root, files, schemas, report) {
+  if (!files.marks.length) return;
+  if (!schemas.has(MARK_VECTOR)) {
+    report(`format/vectors/${MARKS}`, 0, `no schema ${MARK_VECTOR}.schema.json for the vectors of the reading of marks`);
+    return;
+  }
+  const validate = schemas.validatorOf(MARK_VECTOR);
+  for (const { file } of files.marks) {
+    for (const { line, message } of checkMarkVector(fs.readFileSync(path.join(root, file)), { validate })) report(file, line, message);
+  }
+}
+
 function checkRandom(root, files, schemas, report) {
   if (!files.random.length) return;
   if (!schemas.has(RANDOM_VECTOR)) {
@@ -402,11 +485,8 @@ function checkVerdicts(root, files, schemas, report) {
   const folderOf = (kind) => kind.replaceAll("_", "-");
   const withCases = new Set(files.verdicts.map((vector) => vector.kind));
   for (const kind of kinds) {
-    if (VERDICT_KINDS.includes(kind)) {
-      if (!withCases.has(folderOf(kind))) report(schemaFile, 0, `the check kind ${kind} has no vectors of verdicts in format/vectors/${VERDICTS}/${folderOf(kind)}/`);
-    } else if (!FEEDBACK_KINDS.includes(kind)) {
-      report(schemaFile, 0, `format-check computes no verdict of the check kind ${kind}: tools/format-check/verdicts.mjs has to`);
-    }
+    if (!VERDICT_KINDS.includes(kind)) report(schemaFile, 0, `format-check computes no verdict of the check kind ${kind}: tools/format-check/verdicts.mjs has to`);
+    else if (!withCases.has(folderOf(kind))) report(schemaFile, 0, `the check kind ${kind} has no vectors of verdicts in format/vectors/${VERDICTS}/${folderOf(kind)}/`);
   }
   const verdictKinds = new Map(kinds.filter((kind) => VERDICT_KINDS.includes(kind)).map((kind) => [folderOf(kind), kind]));
   for (const folder of files.verdictFolders) {
@@ -442,14 +522,14 @@ function checkRuleFolders(files, rules, report) {
 // case is a file, <case>.yaml, or a folder laid out as a module, <case>/: an example of a whole
 // module is a folder, a case of a YAML rule a file, and a case of a rule of a whole module a folder.
 function readFiles(root, report) {
-  const files = { schemas: [], examples: [], vectors: [], ruleFolders: [], openViews: [], verdicts: [], verdictFolders: [], leaks: [], random: [], templates: [], tiers: [], pages: [], packages: [], indexes: [], versions: [] };
+  const files = { schemas: [], examples: [], vectors: [], ruleFolders: [], openViews: [], verdicts: [], verdictFolders: [], leaks: [], sceneKeys: [], marks: [], random: [], templates: [], tiers: [], pages: [], packages: [], indexes: [], versions: [] };
   if (!fs.existsSync(path.join(root, "format"))) {
     report("format", 0, "there is no format/");
     return files;
   }
   const at = { root, report, files };
   for (const entry of entriesOf(root, "format")) {
-    if (entry.isFile && (entry.name === "README.md" || entry.name === "VERSION" || entry.file === PAGE_FILE || entry.file === AREAS_FILE)) continue;
+    if (entry.isFile && (entry.name === "README.md" || entry.name === "VERSION" || entry.file === PAGE_FILE || entry.file === AREAS_FILE || entry.file === ICONS_FILE)) continue;
     if (!entry.isFolder) report(entry.file, 0, UNKNOWN);
     else if (entry.name === "schemas") readSchemaFiles(at, entry.file);
     else if (entry.name === "examples") readExampleFiles(at, entry.file);
@@ -500,6 +580,14 @@ function readVectorFiles(at, dir) {
     }
     if (kind.isFolder && kind.name === LEAKS) {
       readCases(at, kind.file, { onlyFile: "a vector of the leak check is a file, <case>.yaml" }, (file) => at.files.leaks.push({ file }));
+      continue;
+    }
+    if (kind.isFolder && kind.name === SCENE_KEYS) {
+      readCases(at, kind.file, { onlyFile: "a vector of the mapping of a scene's key is a file, <case>.yaml" }, (file) => at.files.sceneKeys.push({ file }));
+      continue;
+    }
+    if (kind.isFolder && kind.name === MARKS) {
+      readCases(at, kind.file, { onlyFile: "a vector of the reading of marks is a file, <case>.yaml" }, (file) => at.files.marks.push({ file }));
       continue;
     }
     if (kind.isFolder && kind.name === RANDOM) {
@@ -553,6 +641,7 @@ function readVectorFiles(at, dir) {
       const only = { yaml: { onlyFile: "a case of a YAML rule is a file, <case>.yaml: the rule is a file's" }, [MODULE]: { onlyFolder: "a case of a rule of a whole module is a folder laid out as a module, <case>/" } };
       const onlyFolders = {
         [LESSON_LEAKS]: { onlyFolder: `a case of ${LESSON_LEAKS} is a folder laid out as a module, <case>/: the rule spans a lesson and its tasks` },
+        ...Object.fromEntries(SCENE_VECTORS_RULES.map((rule) => [rule, { onlyFolder: `a case of ${rule} is a folder laid out as a module, <case>/: the rule spans a task and its scene vectors` }])),
         [KNOWN_SKILLS]: { onlyFolder: `a case of ${KNOWN_SKILLS} is a folder laid out as a module, <case>/: the rule spans a reading list and the skill graph` },
       };
       readCases(at, folder.file, onlyFolders[folder.name] ?? only[part] ?? {}, add);
@@ -648,6 +737,6 @@ if (isMain(import.meta.url)) {
     console.log(`format-check: ${errors.length} error${errors.length === 1 ? "" : "s"}`);
     process.exitCode = 1;
   } else {
-    console.log(`format-check: ok — ${stats.schemas} schemas, ${stats.examples} examples, ${stats.vectors} vectors of ${stats.rules} rules, ${stats.openViews} vectors of the open view, ${stats.verdicts} vectors of verdicts, ${stats.leaks} vectors of the leak check, ${stats.random} vectors of the generator, ${stats.templates} vectors of templates, ${stats.tiers} vectors of tiers, ${stats.pages} vectors of the page, ${stats.packages} vectors of packages, ${stats.indexes} vectors of the module index, ${stats.versions} vectors of versions of a module`);
+    console.log(`format-check: ok — ${stats.schemas} schemas, ${stats.examples} examples, ${stats.vectors} vectors of ${stats.rules} rules, ${stats.openViews} vectors of the open view, ${stats.verdicts} vectors of verdicts, ${stats.leaks} vectors of the leak check, ${stats.sceneKeys} vectors of the mapping of a scene's key, ${stats.marks} vectors of the reading of marks, ${stats.random} vectors of the generator, ${stats.templates} vectors of templates, ${stats.tiers} vectors of tiers, ${stats.pages} vectors of the page, ${stats.packages} vectors of packages, ${stats.indexes} vectors of the module index, ${stats.versions} vectors of versions of a module`);
   }
 }

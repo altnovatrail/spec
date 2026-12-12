@@ -3,13 +3,13 @@
 cases:
   - files:
       manifest.json:
-        format: 11
+        format: 12
         scope: "profile"
         built_at: "2026-11-10T09:30:00Z"
         app_version: "0.1.0"
-        api_format: "11"
+        api_format: "12"
       api/profiles/p-1.json:
-        format: 11
+        format: 12
         profile_id: "p-1"
         owner: false
         pseudonym: "Comet"
@@ -44,11 +44,11 @@ cases:
         attempts:
           - attempt_id: "attempt-1"
             package_digest: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
-            module_id: "olympiad-math"
+            module_id: "example/number-puzzles"
             module_version: "0.2.0"
             module_format_version: "0.4"
             module_kit_version: "0.3.0"
-            task: "olympiad-math/sum-of-two"
+            task: "example/number-puzzles/sum-of-two"
             begun_at: "2026-11-10T09:30:00Z"
             last_action_at: "2026-11-10T09:30:00Z"
             wrong_answers: 0
@@ -85,7 +85,7 @@ cases:
           - seq: 1
             attempt_id: "attempt-1"
             package_digest: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
-            module_id: "olympiad-math"
+            module_id: "example/number-puzzles"
             recorded_at: "2026-11-10T09:30:00Z"
             evidence:
               kind: 1
@@ -99,7 +99,7 @@ cases:
           state:
             kind: 1
             modules:
-              - module_id: "olympiad-math"
+              - module_id: "example/number-puzzles"
                 level: 0.4
                 skills:
                   - skill_id: "addition"
@@ -109,7 +109,7 @@ cases:
           format_window: "0.4"
           last_seq: 1
           modules:
-            - module_id: "olympiad-math"
+            - module_id: "example/number-puzzles"
               module_version: "0.2.0"
         works: []
         work_storage: true
@@ -136,7 +136,7 @@ cases:
 
         syntax = \"proto3\";\n"
       device/p-1.json:
-        format: 11
+        format: 12
         profile_id: "p-1"
         attempts:
           - attempt_id: "attempt-2"
@@ -154,7 +154,7 @@ cases:
             submissions: []
         lessons: []
       paper/p-9/page-1.json:
-        format: 11
+        format: 12
         profile_id: "p-9"
         page_id: "page-1"
         taken_at: "2026-11-10T09:20:00Z"
@@ -191,13 +191,13 @@ cases:
       - "paper/p-9/page-1.json"
   - files:
       manifest.json:
-        format: 11
+        format: 12
         scope: "profile"
         built_at: "2026-11-10T09:30:00Z"
         app_version: "0.1.0"
-        api_format: "11"
+        api_format: "12"
       api/profiles/p-1.json:
-        format: 11
+        format: 12
         profile_id: "p-1"
         owner: false
         pseudonym: "Comet"
@@ -232,11 +232,11 @@ cases:
         attempts:
           - attempt_id: "attempt-1"
             package_digest: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
-            module_id: "olympiad-math"
+            module_id: "example/number-puzzles"
             module_version: "0.2.0"
             module_format_version: "0.4"
             module_kit_version: "0.3.0"
-            task: "olympiad-math/sum-of-two"
+            task: "example/number-puzzles/sum-of-two"
             begun_at: "2026-11-10T09:30:00Z"
             last_action_at: "2026-11-10T09:30:00Z"
             wrong_answers: 0
@@ -273,7 +273,7 @@ cases:
           - seq: 1
             attempt_id: "attempt-1"
             package_digest: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
-            module_id: "olympiad-math"
+            module_id: "example/number-puzzles"
             recorded_at: "2026-11-10T09:30:00Z"
             evidence:
               kind: 1
@@ -287,7 +287,7 @@ cases:
           state:
             kind: 1
             modules:
-              - module_id: "olympiad-math"
+              - module_id: "example/number-puzzles"
                 level: 0.4
                 skills:
                   - skill_id: "addition"
@@ -297,7 +297,7 @@ cases:
           format_window: "0.4"
           last_seq: 1
           modules:
-            - module_id: "olympiad-math"
+            - module_id: "example/number-puzzles"
               module_version: "0.2.0"
         works: []
         work_storage: true
@@ -324,7 +324,7 @@ cases:
 
         syntax = \"proto3\";\n"
       device/p-1.json:
-        format: 11
+        format: 12
         profile_id: "p-1"
         attempts:
           - attempt_id: "attempt-2"
@@ -342,7 +342,7 @@ cases:
             submissions: []
         lessons: []
       paper/p-1/page-1.json:
-        format: 11
+        format: 12
         profile_id: "p-2"
         page_id: "page-2"
         taken_at: "2026-11-10T09:20:00Z"
@@ -380,13 +380,13 @@ cases:
       - "paper/p-1/page-1.json#profile_id"
   - files:
       manifest.json:
-        format: 11
+        format: 12
         scope: "profile"
         built_at: "2026-11-10T09:30:00Z"
         app_version: "0.1.0"
-        api_format: "11"
+        api_format: "12"
       api/profiles/p-1.json:
-        format: 11
+        format: 12
         profile_id: "p-1"
         owner: false
         pseudonym: "Comet"
@@ -421,11 +421,11 @@ cases:
         attempts:
           - attempt_id: "attempt-1"
             package_digest: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
-            module_id: "olympiad-math"
+            module_id: "example/number-puzzles"
             module_version: "0.2.0"
             module_format_version: "0.4"
             module_kit_version: "0.3.0"
-            task: "olympiad-math/sum-of-two"
+            task: "example/number-puzzles/sum-of-two"
             begun_at: "2026-11-10T09:30:00Z"
             last_action_at: "2026-11-10T09:30:00Z"
             wrong_answers: 0
@@ -462,7 +462,7 @@ cases:
           - seq: 1
             attempt_id: "attempt-1"
             package_digest: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
-            module_id: "olympiad-math"
+            module_id: "example/number-puzzles"
             recorded_at: "2026-11-10T09:30:00Z"
             evidence:
               kind: 1
@@ -476,7 +476,7 @@ cases:
           state:
             kind: 1
             modules:
-              - module_id: "olympiad-math"
+              - module_id: "example/number-puzzles"
                 level: 0.4
                 skills:
                   - skill_id: "addition"
@@ -486,7 +486,7 @@ cases:
           format_window: "0.4"
           last_seq: 1
           modules:
-            - module_id: "olympiad-math"
+            - module_id: "example/number-puzzles"
               module_version: "0.2.0"
         works: []
         work_storage: true
@@ -513,7 +513,7 @@ cases:
 
         syntax = \"proto3\";\n"
       device/p-1.json:
-        format: 11
+        format: 12
         profile_id: "p-1"
         attempts:
           - attempt_id: "attempt-2"
@@ -531,7 +531,7 @@ cases:
             submissions: []
         lessons: []
       paper/p-1/page-1.json:
-        format: 11
+        format: 12
         profile_id: "p-1"
         page_id: "page-1"
         taken_at: "2026-11-10T09:20:00Z"
@@ -589,13 +589,13 @@ cases:
       - "paper/p-1/page-1.json#tasks.1.frame"
   - files:
       manifest.json:
-        format: 11
+        format: 12
         scope: "profile"
         built_at: "2026-11-10T09:30:00Z"
         app_version: "0.1.0"
-        api_format: "11"
+        api_format: "12"
       api/profiles/p-1.json:
-        format: 11
+        format: 12
         profile_id: "p-1"
         owner: false
         pseudonym: "Comet"
@@ -630,11 +630,11 @@ cases:
         attempts:
           - attempt_id: "attempt-1"
             package_digest: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
-            module_id: "olympiad-math"
+            module_id: "example/number-puzzles"
             module_version: "0.2.0"
             module_format_version: "0.4"
             module_kit_version: "0.3.0"
-            task: "olympiad-math/sum-of-two"
+            task: "example/number-puzzles/sum-of-two"
             begun_at: "2026-11-10T09:30:00Z"
             last_action_at: "2026-11-10T09:30:00Z"
             wrong_answers: 0
@@ -671,7 +671,7 @@ cases:
           - seq: 1
             attempt_id: "attempt-1"
             package_digest: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
-            module_id: "olympiad-math"
+            module_id: "example/number-puzzles"
             recorded_at: "2026-11-10T09:30:00Z"
             evidence:
               kind: 1
@@ -685,7 +685,7 @@ cases:
           state:
             kind: 1
             modules:
-              - module_id: "olympiad-math"
+              - module_id: "example/number-puzzles"
                 level: 0.4
                 skills:
                   - skill_id: "addition"
@@ -695,7 +695,7 @@ cases:
           format_window: "0.4"
           last_seq: 1
           modules:
-            - module_id: "olympiad-math"
+            - module_id: "example/number-puzzles"
               module_version: "0.2.0"
         works: []
         work_storage: true
@@ -722,7 +722,7 @@ cases:
 
         syntax = \"proto3\";\n"
       device/p-1.json:
-        format: 11
+        format: 12
         profile_id: "p-1"
         attempts:
           - attempt_id: "attempt-2"
@@ -740,7 +740,7 @@ cases:
             submissions: []
         lessons: []
       paper/p-1/page-1.json:
-        format: 11
+        format: 12
         profile_id: "p-1"
         page_id: "page-1"
         taken_at: "2026-11-10T09:20:00Z"
@@ -773,7 +773,7 @@ cases:
               hidden: false
             submissions: []
       paper/p-1/page-2.json:
-        format: 11
+        format: 12
         profile_id: "p-1"
         page_id: "page-2"
         taken_at: "2026-11-10T09:20:00Z"

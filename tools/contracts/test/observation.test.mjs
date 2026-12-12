@@ -62,15 +62,23 @@ test("spec's own vectors pass, and together hold every rule", () => {
 });
 
 test("what the vectors lack together is found, once each holds", () => {
-  const { errors } = checkVectors(root, image, [`${FOLDER}/essay.json`]);
-  const messages = errors.map((error) => error.message);
-  for (const name of ["UNREADABLE_BLANK", "UNREADABLE_ILLEGIBLE", "UNREADABLE_AMBIGUOUS", "UNREADABLE_NO_FINAL_ANSWER", "UNREADABLE_SEVERAL_FINAL_ANSWERS"]) assert.ok(messages.some((message) => message.includes(`joins into ${name}`)), name);
-  for (const kind of ["number", "fraction", "choice", "time", "predicate"]) assert.ok(messages.some((message) => message.includes(`checked by ${kind}`)), kind);
-  assert.ok(!messages.some((message) => message.includes("checked by rubric")));
-  assert.ok(!messages.some((message) => message.includes("not valid")), "the essay has an observation that is not valid");
-  assert.ok(messages.some((message) => message.includes("taps an option")));
-  const fixed = errors.find((error) => error.message.includes("UNREADABLE_BLANK"));
-  assert.deepEqual([fixed.file, fixed.line], [FOLDER, 0]);
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), "observation-"));
+  try {
+    fs.cpSync(path.join(root, "format"), path.join(folder, "format"), { recursive: true });
+    fs.mkdirSync(path.join(folder, FOLDER), { recursive: true });
+    fs.writeFileSync(path.join(folder, FOLDER, "one.json"), bytesOf(vector()));
+    const { errors } = checkVectors(folder, image, [`${FOLDER}/one.json`]);
+    const messages = errors.map((error) => error.message);
+    for (const name of ["UNREADABLE_BLANK", "UNREADABLE_ILLEGIBLE", "UNREADABLE_AMBIGUOUS", "UNREADABLE_NO_FINAL_ANSWER", "UNREADABLE_SEVERAL_FINAL_ANSWERS"]) assert.ok(messages.some((message) => message.includes(`joins into ${name}`)), name);
+    for (const kind of ["fraction", "choice", "time", "predicate"]) assert.ok(messages.some((message) => message.includes(`checked by ${kind}`)), kind);
+    assert.ok(!messages.some((message) => message.includes("checked by number")));
+    assert.ok(messages.some((message) => message.includes("has an observation that is not valid")));
+    assert.ok(messages.some((message) => message.includes("taps an option")));
+    const fixed = errors.find((error) => error.message.includes("UNREADABLE_BLANK"));
+    assert.deepEqual([fixed.file, fixed.line], [FOLDER, 0]);
+  } finally {
+    fs.rmSync(folder, { recursive: true, force: true });
+  }
 });
 
 test("a vector with a problem leaves the coverage unsaid, and names its file", () => {
@@ -176,7 +184,6 @@ test("whether an observation is valid is computed, and one that is not breaks on
 test("the conditions of validity, one by one", () => {
   const anywhere = [{ item: 1, slot: 1, at: { binding: "anywhere" } }];
   const zone = [{ item: 1, slot: 1, at: { binding: "zone" } }];
-  const sheet = [{ item: 1, slot: 1, at: { binding: "sheet" } }];
   const reasons = known.reasons;
   const only = (found, pattern) => {
     assert.equal(found.length, 1, found.join("\n"));
@@ -191,8 +198,6 @@ test("the conditions of validity, one by one", () => {
   only(breaches(observation({ answer_slot: at(1, 1), unreadable: 1000 }), anywhere, reasons), /its reason 1000 is none that the package knows/);
   only(breaches(observation({ ...reason(1, 1, "BLANK"), crop_box: box(0, 0, 10, 10) }), anywhere, reasons), /a crop_box stands only beside a value/);
   only(breaches(observation(reason(1, 1, "SEVERAL_FINAL_ANSWERS")), zone, reasons), /only in a slot bound anywhere, and this one is bound zone/);
-  only(breaches(observation(reason(1, 1, "AMBIGUOUS")), sheet, reasons), /a slot bound sheet gives a value, UNREADABLE_BLANK or UNREADABLE_ILLEGIBLE, not UNREADABLE_AMBIGUOUS/);
-  only(breaches(observation(value(1, 1, "text", box(0, 0, 10, 10))), sheet, reasons), /a slot bound sheet has no crop_box/);
   only(breaches(observation({ answer_slot: at(1, 1) }), anywhere, reasons), /neither a value nor a reason/);
   // A slot in no place of the task is found by its place alone: its binding is not known.
   only(breaches(observation(value(1, 1, "7"), reason(2, 1, "NO_FINAL_ANSWER")), anywhere, reasons), /holds the answer slots 1\.1, 2\.1/);
@@ -234,22 +239,12 @@ test("a predicate's verdict on a value in notation is the vector's, among those 
   expectOnly(predicate({ verdict: "unreadable", reason: "notation" }), /^case 1: answer slot 1\.1: "8" is in the notation of a predicate, which Starlark gives correct, not_yet or unchecked, with no reason and no trap/);
 });
 
-test("an essay has one reader, and its submission ends as its observation gives", () => {
-  const essay = (read, submission, valid = [true]) => vector((v) => {
+test("an essay is no task: an answer slot bound sheet and checked by a rubric is no item of the format", () => {
+  const essay = vector((v) => {
     v.canvas = { kind: "handwriting_sheet" };
     v.items = [{ answer_slots: [{ binding: "sheet", check: { kind: "rubric", criteria: [{ text: "It tells a story." }] } }] }];
-    v.cases = [{ description: "An essay.", observations: [observation(read)], valid, submission }];
   });
-  assert.deepEqual(problemsOf(essay(value(1, 1, "A story."), "assessment")), []);
-  assert.deepEqual(problemsOf(essay(reason(1, 1, "ILLEGIBLE"), "unreadable")), []);
-  assert.deepEqual(problemsOf(essay(reason(1, 1, "AMBIGUOUS"), "unchecked", [false])), []);
-  expectOnly(essay(reason(1, 1, "BLANK"), "assessment"), /^case 1: the submission ends unreadable, not assessment/);
-  expectOnly(essay(value(1, 1, "A story."), "feedback"), /^case 1: submission is one of assessment, unreadable, unchecked/);
-  const two = essay(value(1, 1, "A story."), "assessment");
-  two.cases[0].observations.push(observation(value(1, 1, "A story.")));
-  expectOnly(two, /^case 1: observations lists 1 observation: an essay has one reader/);
-  const flags = essay(value(1, 1, "A story."), "assessment", [true, true]);
-  expectOnly(flags, /^case 1: valid is true or false, one for each observation/);
+  expectOnly(essay, /^item 1 is not an item of the module format:/);
 });
 
 test("the options tapped: one for each answer slot bound choice, an option as written or null", () => {

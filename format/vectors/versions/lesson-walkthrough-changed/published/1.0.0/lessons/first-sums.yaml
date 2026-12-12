@@ -1,0 +1,30 @@
+id: first-sums
+title: First sums
+skills: [adding]
+segments:
+  - interactive:
+      kind: cards
+      scene_schema: 1
+      scenes:
+        baskets:
+          scene:
+            groups:
+              - id: baskets
+                cards: [{id: A}, {id: B}]
+          key: [B]
+      walkthrough:
+        steps:
+          - stage: fork
+            statement:
+              - text: Which basket do you count on from?
+            lines: [Choose where to start.]
+            view: {scene: baskets, moves: []}
+            fork:
+              options:
+                - text: The bigger one
+                  right: true
+                  feedback: Yes, fewer to count.
+                - text: The smaller one
+                  right: false
+                  feedback: That is more to count.
+  - task: apples

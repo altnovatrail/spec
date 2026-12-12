@@ -22,6 +22,9 @@ import { container, host, HOST } from "./fakes.mjs";
 // hit, or missed where "<repo>:cover" is "miss". release-files writes dist/module-index.json, which
 // names its arguments, the modules of modules/ and what `module-kit --version` of the PATH says,
 // or fails when XREPO_TEST_MODULES_FAIL is set, or runs until SIGINT when XREPO_TEST_MODULES_SLOW is.
+// widget-protocol and random-vectors, widgets' copies from spec's release at the tag spec/ is on,
+// write widget-protocol/VERSION and format/vectors.yaml as spec/tree.txt there, and protocol-types
+// shell/messages.ts.
 const JUST = `#!/usr/bin/env node
 const fs = require("node:fs");
 const http = require("node:http");
@@ -45,7 +48,7 @@ const report = () => {
 };
 const program = (file, body) => { fs.writeFileSync(file, "#!/usr/bin/env node\\n" + body); fs.chmodSync(file, 0o755); };
 const serve = (port, handle) => { http.createServer(handle).listen(port, "127.0.0.1", () => console.log("listening on " + port)); process.on("SIGINT", () => process.exit(0)); };
-if (recipe === "_install") {
+if (recipe === "_install" || recipe === "_tasks-install") {
   fs.mkdirSync("node_modules/.bin", { recursive: true });
   program("node_modules/.bin/vitest", "console.log('vitest ' + JSON.stringify(process.argv.slice(2)));");
   program("node_modules/.bin/tsc", "console.log('tsc watching'); setInterval(() => {}, 1000); process.on('SIGINT', () => process.exit(0));");
@@ -53,6 +56,10 @@ if (recipe === "_install") {
 } else if (recipe === "build") {
   fs.mkdirSync("lib", { recursive: true });
   if (fs.existsSync("tree.txt")) fs.copyFileSync("tree.txt", "lib/tree.txt");
+} else if (recipe === "widget-protocol" || recipe === "random-vectors" || recipe === "protocol-types") {
+  const file = { "widget-protocol": "widget-protocol/VERSION", "random-vectors": "format/vectors.yaml", "protocol-types": "shell/messages.ts" }[recipe];
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.copyFileSync("spec/tree.txt", file);
 } else if (recipe === "dev-app") {
   // A run on the models logs the cost of each call, as api does.
   if (process.env.API_DEV_APP_AI === "1") for (let i = 0; i < 2; i += 1) console.log(JSON.stringify({ msg: "ai call", cost_micro_usd: 1500, billed: true }));
@@ -178,7 +185,8 @@ const PATCHCOV = Object.fromEntries(["patchcov/main.mjs", "patchcov/patchcov.mjs
 
 const requires = (list) => `require (\n${list.map((m) => `\tgithub.com/altnovatrail/${m}`).join("\n")}\n)\n`;
 
-// The origins' files: Go modules that require each other, and the packages of app and canvas.
+// The origins' files: Go modules that require each other, and the packages of app, canvas and
+// widgets; modules keeps files of a release of widgets, which its package.json pins.
 const ORIGINS = {
   spec: {
     "go.mod": "module github.com/altnovatrail/spec\n\ngo 1.27.4\n",
@@ -195,7 +203,13 @@ const ORIGINS = {
   "module-kit": { "go.mod": `module github.com/altnovatrail/module-kit\n\ngo 1.27.0\n\n${requires(["spec v0.19.4", "spec/contracts v0.19.4"])}`, "CLAUDE.md": "# module-kit\n\n- `spec/` — spec at `v0.19.4`.\n- An example: `v0.19.4`.\n" },
   tutor: { "go.mod": `module github.com/altnovatrail/tutor\n\ngo 1.27.0\n\n${requires(["module-kit v0.3.16", "spec v0.19.4", "spec/contracts v0.19.4"])}` },
   infra: { "README.md": "# infra\n" },
-  modules: { ".gitignore": "/dist/\n", ".devcontainer/Dockerfile": "FROM x\nARG MODULE_KIT_VERSION=v0.3.0\n", "modules/olympiad-tasks-1/module.yaml": "id: x\n", "courses/olympiad-tasks.yaml": "title: x\n" },
+  modules: {
+    ".gitignore": "/dist/\n/node_modules/\n",
+    "package.json": JSON.stringify({ devDependencies: { "@altnovatrail/widgets": "0.3.0" } }),
+    "widgets/SHA256SUMS": "widgets v0.3.0\n",
+    "widgets/withdrawn-bundles.json": "widgets v0.3.0\n",
+    "modules/olympiad-tasks-1/widgets/cards.html": "widgets v0.3.0\n",
+    ".devcontainer/Dockerfile": "FROM x\nARG MODULE_KIT_VERSION=v0.3.0\n", "modules/olympiad-tasks-1/module.yaml": "id: x\n", "courses/olympiad-tasks.yaml": "title: x\n" },
   api: {
     "go.mod": `module github.com/altnovatrail/api\n\ngo 1.27.4\n\n${requires(["engine v0.1.8", "module-kit v0.3.16 // indirect", "spec v0.19.4", "spec/contracts v0.19.4"])}\nrequire github.com/altnovatrail/tutor v0.1.59\n`,
     "main.go": "package main\n",
@@ -213,6 +227,7 @@ const ORIGINS = {
     "package.json": JSON.stringify({ dependencies: { "@altnovatrail/canvas": "0.3.36", "@altnovatrail/contracts": "0.19.4", "@altnovatrail/skill-map": "0.1.20" }, devDependencies: { "@altnovatrail/spec": "0.19.4" } }),
   },
   "skill-map": { ".gitignore": "/node_modules/\n/lib/\n/coverage/\n", "tree.txt": "map first\n", "package.json": JSON.stringify({ name: "@altnovatrail/skill-map", version: "0.0.0", dependencies: { "@altnovatrail/spec": "0.19.4" } }) },
+  widgets: { ".gitignore": "/node_modules/\n/lib/\n/coverage/\n", "tree.txt": "widgets first\n", "CLAUDE.md": "# widgets\n\n- `spec/` — spec at `v0.19.4`.\n", "package.json": JSON.stringify({ name: "@altnovatrail/widgets", version: "0.0.0" }) },
   canvas: { ".gitignore": "/node_modules/\n/lib/\n/coverage/\n", "tree.txt": "canvas first\n", "package.json": JSON.stringify({ name: "@altnovatrail/canvas", version: "0.0.0", dependencies: { "@altnovatrail/spec": "0.19.4" } }) },
 };
 
@@ -260,7 +275,7 @@ export async function world(t) {
   fs.writeFileSync(path.join(h.bin, "module-kit"), "#!/bin/sh\necho 'module-kit v0.2.9'\n", { mode: 0o755 });
   const work = (repo) => path.join(h.root, "workspaces", repo);
   h.edit((cs) => {
-    for (const [i, repo] of ["api", "app", "canvas", "tutor", "module-kit", "skill-map", "modules"].entries()) {
+    for (const [i, repo] of ["api", "app", "canvas", "tutor", "module-kit", "skill-map", "modules", "widgets"].entries()) {
       fs.mkdirSync(work(repo), { recursive: true });
       const mounts = [
         { Type: "bind", Source: `${HOST}/${repo}`, Destination: work(repo) },
@@ -270,8 +285,8 @@ export async function world(t) {
     }
   });
   fs.writeFileSync(path.join(work("app"), "deployment.local.json"), "{}\n");
-  const [api, app, relay, mockup, mockupRelay] = await freePorts(5);
-  const ports = { api, app, relay, mockup, mockup_relay: mockupRelay };
+  const [api, app, relay, mockup, mockupRelay, widgets] = await freePorts(6);
+  const ports = { api, app, relay, widgets, mockup, mockup_relay: mockupRelay };
   const deps = {
     ...h.deps,
     epics,

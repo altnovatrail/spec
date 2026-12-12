@@ -38,8 +38,8 @@ service ProgressService {
   // start of the window of the indicators, by the time zone the request names. The graphs, their
   // tiers and the areas of the skills `app` takes by the digest of each module. It leaves out a
   // module with no current version for the learner and a module on the sheet, whose tasks give no
-  // evidence, and gives no state of a skill with a rubric or without assessment, as `GetSkillMap`
-  // gives none. A learning action needs the right `can_learn`, and an action of an adult
+  // evidence, and gives no state of a skill without assessment, as `GetSkillMap` gives
+  // none. A learning action needs the right `can_learn`, and an action of an adult
   // `can_view`; a time zone that `api` does not know gets `invalid_argument`. It has no refusal of
   // its own: a profile with no module to show gets no module.
   rpc GetCognitiveMap(GetCognitiveMapRequest) returns (GetCognitiveMapResponse);
@@ -72,8 +72,8 @@ service ProgressService {
   // over the window of the 28 days that end with the day of the request, by the time zone the
   // request names; over the 28 days before them, for the change; and week by week over the weeks
   // of the history, for the sparklines. Each count's comment says what it leaves out: an attempt
-  // of a task with a rubric is in no count of answers, an attempt of a task from paper or of a
-  // module on the sheet and the demos of a lesson in no count at all. The learner sees them, a
+  // of a task from paper or of a module on the sheet and the demos of a lesson are in no count at
+  // all. The learner sees them, a
   // child too: a learning action needs the right `can_learn`, and an action of an adult
   // `can_view`; a time zone that `api` does not know gets `invalid_argument`.
   rpc GetIndicators(GetIndicatorsRequest) returns (GetIndicatorsResponse);
@@ -137,7 +137,7 @@ message GetSkillMapResponse {
   // of its skill graph and its tiers.
   string package_digest = 1;
   // The state of each skill of the graph whose assessability is `verdict`, by its local ID. A skill
-  // of `rubric` or `none` has none, and so no pool and no count of its tasks.
+  // of `none` has none, and so no pool and no count of its tasks.
   repeated SkillState skills = 2;
   // The state of each anchor skill that the graph names as a prerequisite or in `teaches`.
   repeated AnchorSkillState anchor_skills = 3;
@@ -151,6 +151,15 @@ message GetSkillMapResponse {
   // When an adult last set the module's level by `SetModuleLevel`: absent when no adult has. The
   // learner sees it, whoever gave the consent.
   google.protobuf.Timestamp level_set_at = 5;
+  // How many tasks the pools of the module's skills hold together, each task once: the tasks of
+  // the module's current version where a skill of `skills` is primary that the deployment can give
+  // the profile's age category, a template being one task whatever its instance. A task primary to
+  // two skills is in both their `SkillState.pool_tasks` and counts here once, so their sum is no
+  // count of the module's tasks. 0 when every pool is empty.
+  int32 pool_tasks = 6;
+  // How many tasks of `pool_tasks` the learner has solved, each once: a task solved, by the rule
+  // of `SkillState.solved_tasks`, on any of its skills of `skills`. It is from 0 to `pool_tasks`.
+  int32 solved_tasks = 7;
 }
 
 // The state of a skill of a module, as `learner-model` reads it, and what `api` counts of the
@@ -223,8 +232,9 @@ message SkillState {
   // How many tasks of the pool the learner has solved. A task is solved once an attempt of it was
   // closed `CLOSE_REASON_CORRECT` — at the first submission, or after wrong answers and hints —
   // with no act of grown-up mode on it. No other attempt solves it: not one closed with the
-  // solution shown, left, abandoned, unchecked or ended with its lesson run as not suitable, and
-  // not one still open; so a task opened and left, or answered wrong and no more, is not solved.
+  // solution shown, left, abandoned, with its answers used up, unchecked or ended with its lesson
+  // run as not suitable, and not one still open; so a task opened and left, or answered wrong and
+  // no more, is not solved.
   // A task counts once, however many of its attempts solved it, a template being one task whatever
   // its instance. It is from 0 to `pool_tasks`; 0 when the pool is empty. `api` counts it from
   // its closed attempts, on the pool that `tasks_passed` counts and by a rule of its own:
@@ -279,7 +289,7 @@ enum AnchorSkillReason {
   ANCHOR_SKILL_REASON_NO_EVIDENCE = 2;
   // Unknown: no module of the engine teaches it.
   ANCHOR_SKILL_REASON_NOBODY_TEACHES = 3;
-  // Unknown: only skills that cannot be mastered, of `rubric` or `none`, or with no band they are
+  // Unknown: only skills that cannot be mastered, of `none`, or with no band they are
   // taught at, teach it.
   ANCHOR_SKILL_REASON_ONLY_UNASSESSABLE = 4;
 }
@@ -330,7 +340,7 @@ message ModuleSkills {
   string package_digest = 2;
   // The state of each skill of the graph whose assessability is `verdict`, by its local ID, as
   // `GetSkillMapResponse.skills` gives it, `pool_tasks` and `solved_tasks` among its fields. A
-  // skill of `rubric` or `none` has none.
+  // skill of `none` has none.
   repeated SkillState skills = 3;
 }
 
@@ -431,7 +441,7 @@ message ModuleAbility {
 
 // The trap of an ability's hardest skill.
 message AbilityTrap {
-  // The full ID of the trap, "novatrail/olympiad-math/trap/off-by-one".
+  // The full ID of the trap, "example/number-puzzles/trap/off-by-one".
   string trap = 1;
   // The trap's `description`, what the mistake is, from the trap catalog of the module's current
   // version, in its explanation language.
@@ -637,8 +647,7 @@ message PortraitLetter {
   // The tasks it rests on: the attempts that `IndicatorCounts.answered_attempts` counts over the
   // window of the 28 days that ended with the day it was written, by the time zone of its request.
   int32 task_count = 5;
-  // The essays it rests on: the attempts of a task with a rubric begun in that window with a
-  // submission that ended with a feedback.
+  // No longer used: no task is an essay, and `api` gives 0.
   int32 essay_count = 6;
   // The language it is written in, a tag of BCP 47.
   string language = 7;
@@ -661,7 +670,7 @@ message LetterPiece {
   // What the words name: absent from plain words.
   oneof name {
     // The full ID of a skill of a module of the profile,
-    // "novatrail/olympiad-math/skill/counting-gaps".
+    // "example/number-puzzles/skill/counting-gaps".
     string skill = 2;
     // The code of an area of the closed list of the module format, "logic".
     string area = 3;
@@ -686,8 +695,8 @@ message LetterBook {
 message IndicatorCounts {
   // The skills of the cognitive map mastered at the period's end — of the window and of the current
   // week the request —, by the modules' current versions, as the history replays them, by the
-  // model or by their tasks then (`SkillState.mastery_band`). A skill with a rubric or without
-  // assessment is never mastered.
+  // model or by their tasks then (`SkillState.mastery_band`). A skill without assessment is
+  // never mastered.
   int32 mastered = 1;
   // The skills of the cognitive map due for review at the period's end, as `mastered` takes it:
   // mastered, with the review date come or the review due already. A skill mastered by its tasks
@@ -695,8 +704,8 @@ message IndicatorCounts {
   int32 due_for_review = 2;
   // The attempts that count for the answers: those of tasks of a module, of any module, begun in
   // the period by the time zone and closed, whose evidence the learner model reads, but not one
-  // whose outcome is "unchecked". An attempt of a task with a rubric gives no evidence and is not
-  // among them, nor is one left with no wrong answer, one grown-up mode acted on, or one of a task
+  // whose outcome is "unchecked". Not among them is one
+  // left with no wrong answer, one grown-up mode acted on, or one of a task
   // from paper or of a module on the sheet.
   int32 answered_attempts = 3;
   // Of `answered_attempts`, those right at the first try: closed `CLOSE_REASON_CORRECT` with no
@@ -707,7 +716,7 @@ message IndicatorCounts {
   // technique or the leading question on request.
   int32 hinted_attempts = 5;
   // The days of the period, by the time zone, on which an attempt of a task of a module began, of
-  // any module and of a task with a rubric too. An attempt of a task from paper or of a module on
+  // any module. An attempt of a task from paper or of a module on
   // the sheet counts none: `api` keeps no time of it once it ends. Neither do the worked examples
   // and demos of a lesson: they are no attempt, and `api` does not know them.
   int32 practice_days = 6;
@@ -778,7 +787,7 @@ message SetModuleLevelResponse {
 // An attempt in the progress of a profile. How it came out follows from its close reason and its
 // wrong answers: correct with none is correct at the first submission.
 message AttemptRecord {
-  // The full ID of the task, "novatrail/olympiad-math/task/counting-gaps-3".
+  // The full ID of the task, "example/number-puzzles/task/counting-gaps-3".
   string task = 1;
   // The version of the module the attempt went on, X.Y.Z.
   string module_version = 2;
@@ -796,7 +805,7 @@ message AttemptRecord {
   // When the engine chose the task, or the lesson of the run by the choice that began the run:
   // absent for an attempt begun again by the learner.
   google.protobuf.Timestamp chosen_at = 8;
-  // On a task with a rubric: each submission, in order, with how it ended and its feedback's marks.
+  // No longer used: no task is an essay, and `api` gives none.
   repeated EssayRecord essay_submissions = 9;
   // The reason code of the choice that `chosen_at` names, which the adult sees and a child is not
   // told: `REASON_CODE_UNSPECIFIED` where `chosen_at` is absent.
@@ -807,7 +816,7 @@ message AttemptRecord {
   // lesson by its ID.
   string lesson_title = 11;
   // The `title` of each skill that the task trains, of a solved attempt alone, one closed
-  // `CLOSE_REASON_CORRECT`, `CLOSE_REASON_SOLUTION_SHOWN` or `CLOSE_REASON_DONE`: the primary
+  // `CLOSE_REASON_CORRECT` or `CLOSE_REASON_SOLUTION_SHOWN`: the primary
   // skills of its items, each item's own or else the task's, each once, in the order of the items
   // and of their lists, in the module's explanation language, from the skill graph of the package
   // of the version the attempt went on. Empty at any other attempt: the skills of a task are
@@ -817,19 +826,18 @@ message AttemptRecord {
   repeated string skill_titles = 12;
 }
 
-// A submission of an essay in the progress of a profile.
+// A submission of an essay in the progress of a profile: no longer used, as
+// `AttemptRecord.essay_submissions`.
 message EssayRecord {
   // When it came.
   google.protobuf.Timestamp submitted_at = 1;
   // How it ended.
   SubmissionEnd end = 2;
-  // Beside `SUBMISSION_END_FEEDBACK`: the mark of each criterion of the rubric, in the order of
-  // the criteria.
+  // Beside `SUBMISSION_END_FEEDBACK`: the mark of each criterion, in their order.
   repeated CriterionMark criterion_marks = 3;
 }
 
-// The mark of a criterion in a feedback. A mark its build does not know `app` reads as
-// `CRITERION_MARK_NOT_ASSESSED`.
+// The mark of a criterion in a feedback: no longer used, as `EssayRecord`.
 enum CriterionMark {
   // Not named: never sent.
   CRITERION_MARK_UNSPECIFIED = 0;
@@ -845,7 +853,7 @@ enum CriterionMark {
 // counted by its full ID. An attempt on a version withdrawn `wrong_key` counts no trap: its
 // verdicts are wrong.
 message RepeatingTrap {
-  // The full ID of the trap, "novatrail/olympiad-math/trap/off-by-one".
+  // The full ID of the trap, "example/number-puzzles/trap/off-by-one".
   string trap = 1;
   // The trap's `description`, from the trap catalog of the version of the last attempt that found
   // it.

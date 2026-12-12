@@ -1,4 +1,4 @@
-# The template of the module of olympiad mathematics, as the example heads-and-legs-template.yaml has
+# The template of the module of number puzzles, as the example heads-and-legs-template.yaml has
 # it: 72 instances, so below multiplies, as Lemire's method does, and the constraint leaves out the 9
 # combinations with as many chickens as rabbits. Placeholders stand in the statement, the givens, the
 # trap values, the solution and the leak phrases.

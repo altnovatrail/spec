@@ -5,6 +5,7 @@
 // pull request, then gated again without the wiring. Its state is .stand/ship.json, so that a ship
 // stopped — by a red check, a conflict, the clock — goes on from where it stopped.
 
+import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { byCodeUnits } from "../shared.mjs";
@@ -16,8 +17,21 @@ import { checkRepo, clonesOf, containerId, docker, epicOf, git, laidOf, pinnedOf
 const OWNER = "altnovatrail";
 const MODULE = "github.com/altnovatrail/";
 // The npm packages each repository releases, and the repository each package comes from.
-export const NPM_OF = { spec: ["@altnovatrail/spec", "@altnovatrail/contracts"], canvas: ["@altnovatrail/canvas"], "skill-map": ["@altnovatrail/skill-map"] };
+export const NPM_OF = { spec: ["@altnovatrail/spec", "@altnovatrail/contracts"], canvas: ["@altnovatrail/canvas"], "skill-map": ["@altnovatrail/skill-map"], widgets: ["@altnovatrail/widgets"] };
 const REPO_OF = Object.fromEntries(Object.entries(NPM_OF).flatMap(([repo, names]) => names.map((n) => [n, repo])));
+// What a dependent writes anew by its own recipes once pinned to a release, by the dependent and the
+// repository released: the recipes, run in its container after the rest of the pin, and the paths
+// they write, committed with it. widgets copies spec's widget protocol and the format's vectors of
+// the generator from spec's release at the tag its submodule is on, and writes the types of the
+// protocol's messages from its schemas.
+export const AFTER_PIN = { widgets: { spec: { recipes: ["widget-protocol", "random-vectors", "protocol-types"], paths: ["widget-protocol", "format", "shell/messages.ts"] } } };
+// The files of a release a dependent keeps in git, by the dependent and the repository released:
+// where its copy of the release's SHA256SUMS goes, and the pathspecs of the files it tracks, each
+// the asset of its own basename. modules keeps widgets' withdrawn bundles and each kind's files a
+// module uses, which its gate holds to that copy.
+export const KEPT = { modules: { widgets: { sums: "widgets/SHA256SUMS", files: [":(glob)widgets/withdrawn-bundles.json", ":(glob)modules/*/widgets/*"] } } };
+// A release's asset as a dependent names it: a file's basename, which goes into gh as a pattern.
+const ASSET = /^\w[\w.-]*$/;
 // A release's tag in its one form: no leading zero, no number past what JavaScript holds exactly.
 const TAG = /^v(0|[1-9]\d{0,14})\.(0|[1-9]\d{0,14})\.(0|[1-9]\d{0,14})$/;
 // The repositories whose releases ship waits for: each that has a gate, and infra.
@@ -179,14 +193,19 @@ export function unwireNpm(dir, repo, names) {
   return laid.length > 0;
 }
 
-// The tag of spec a clone is on before the pin: its go.mod's, its package.json's, or its justfile's
-// spec_tag.
-function specTagOf(clone, mod, named) {
+// The tag of spec a clone is on before the pin: its go.mod's, its package.json's, its justfile's
+// spec_tag, or the tag of the commit its submodule's link names — not the submodule's working tree,
+// which the gate moved to the clone of spec.
+function specTagOf(deps, clone, mod, named) {
   const go = mod ? /^[ \t]*(?:require[ \t]+)?github\.com\/altnovatrail\/spec[ \t]+(v\S+)/m.exec(mod)?.[1] : null;
   if (go) return go;
   if (named["@altnovatrail/spec"]) return `v${named["@altnovatrail/spec"]}`;
+  const just = /^spec_tag\s*:=\s*"(v[^"]+)"/m.exec(readText(path.join(clone, "justfile")) ?? "")?.[1];
+  if (just) return just;
   try {
-    return /^spec_tag\s*:=\s*"(v[^"]+)"/m.exec(fs.readFileSync(path.join(clone, "justfile"), "utf8"))?.[1] ?? null;
+    const link = git(deps, clone, ["ls-files", "--stage", "--", "spec"]);
+    if (!link.startsWith("160000 ") || !fs.existsSync(path.join(clone, "spec", ".git"))) return null;
+    return git(deps, path.join(clone, "spec"), ["tag", "--points-at", link.split(/\s+/)[1], "--list", "v*"]).split("\n").find((t) => TAG.test(t)) ?? null;
   } catch {
     return null;
   }
@@ -260,10 +279,48 @@ function partsOf(deps, dir, clone, dependent, tag) {
   return files.map((name) => ({ from: path.join(staged, name), to: `parts/${name}` }));
 }
 
+const sha256Of = (file) => {
+  try {
+    return createHash("sha256").update(fs.readFileSync(file)).digest("hex");
+  } catch {
+    return null;
+  }
+};
+
+// The files of a release the dependent keeps, by KEPT: the release's SHA256SUMS and its signature
+// downloaded into the epic's .stand/ and verified by release-verify in the dependent's container,
+// then each file the dependent tracks downloaded beside them and held to its sum there, before the
+// pin writes anything in the clone. A file the sums do not list, or list with another sum, is
+// refused. What to lay into the clone.
+function keptOf(deps, dir, clone, dependent, repo, tag) {
+  const kept = KEPT[dependent]?.[repo];
+  if (!kept) return [];
+  const tracked = git(deps, clone, ["ls-files", "--", ...kept.files]).split("\n").filter((f) => f && f !== kept.sums);
+  const names = [...new Set(tracked.map((f) => path.posix.basename(f)))];
+  const odd = names.filter((n) => !ASSET.test(n));
+  if (odd.length) throw new Error(`${dependent}: ${odd.join(", ")} is not the name of an asset of a release`);
+  const staged = path.join(dir, STAND, `release-${dependent}-${repo}`);
+  const files = path.join(staged, "files");
+  fs.rmSync(staged, { recursive: true, force: true });
+  fs.mkdirSync(files, { recursive: true });
+  const download = (into, wanted) => gh(deps, ["release", "download", tag, "-R", `${OWNER}/${repo}`, "--dir", into, ...wanted.flatMap((name) => ["--pattern", name])]);
+  download(staged, ["SHA256SUMS", "SHA256SUMS.sigstore.json"]);
+  const sums = path.join(staged, "SHA256SUMS");
+  inContainer(deps, dependent, clone, {}, 'just -f spec/justfile release-verify "$1" "$2" "$3"', [repo, tag, sums]);
+  const listed = new Map((readText(sums) ?? "").split("\n").map((l) => /^([0-9a-f]{64}) [ *](\S+)$/.exec(l)).filter(Boolean).map((m) => [m[2], m[1]]));
+  const missing = names.filter((n) => !listed.has(n));
+  if (missing.length) throw new Error(`${dependent}: the SHA256SUMS of ${repo} ${tag} lists no ${missing.join(", ")}, which ${dependent} keeps`);
+  if (names.length) download(files, names);
+  const wrong = names.filter((n) => sha256Of(path.join(files, n)) !== listed.get(n));
+  if (wrong.length) throw new Error(`${dependent}: ${wrong.join(", ")} of ${repo} ${tag} is not the file its SHA256SUMS lists`);
+  return [...tracked.map((f) => ({ from: path.join(files, path.posix.basename(f)), to: f })), { from: sums, to: kept.sums }];
+}
+
 // One dependent pinned to a release of repo: the submodule spec, go.mod by go get without the
 // workspace, package.json and its lock file by npm and release-verify-npm, NOTICE's lines of
 // those packages; for spec, the lines that name its tag and the files of parts/ from its release;
-// the go.work without the repository; a commit, signed off. Nothing when it pins nothing.
+// the files of the release it keeps, by KEPT, and what its recipes write anew, by AFTER_PIN; the
+// go.work without the repository; a commit, signed off. Nothing when it pins nothing.
 function pinOne(dir, dependent, repo, tag, deps) {
   const clone = path.join(dir, dependent);
   if (git(deps, clone, ["status", "--porcelain", "--ignore-submodules=all"]).trim()) throw new Error(`${dependent} has changes not committed: commit them before the pin`);
@@ -271,7 +328,7 @@ function pinOne(dir, dependent, repo, tag, deps) {
   const mod = goMod(clone);
   const manifest = readJson(path.join(clone, "package.json")) ?? {};
   const named = { ...manifest.dependencies, ...manifest.devDependencies };
-  const before = repo === "spec" ? specTagOf(clone, mod, named) : null;
+  const before = repo === "spec" ? specTagOf(deps, clone, mod, named) : null;
   if (repo === "spec" && git(deps, clone, ["ls-files", "--stage", "--", "spec"]).startsWith("160000 ")) {
     const sub = path.join(clone, "spec");
     if (!fs.existsSync(path.join(sub, ".git"))) git(deps, clone, ["submodule", "update", "--init", "--quiet", "--", "spec"]);
@@ -281,6 +338,10 @@ function pinOne(dir, dependent, repo, tag, deps) {
   }
   // Verified by the submodule at the tag; laid only once the rest of the pin is written.
   const parts = repo === "spec" && before !== tag ? partsOf(deps, dir, clone, dependent, tag) : [];
+  // A dependent already at the release — a ship run again after a stop — fetches and writes nothing
+  // more of it: its kept files and what its recipes wrote are those of the release.
+  const pinned = repo === "spec" ? before === tag : (NPM_OF[repo] ?? []).some((name) => named[name] === tag.slice(1));
+  const kept = pinned ? [] : keptOf(deps, dir, clone, dependent, repo, tag);
   const modules = mod ? [...mod.matchAll(REQUIRED)].map((m) => m[1]).filter((m) => m.slice(MODULE.length).split("/")[0] === repo) : [];
   if (modules.length) {
     inContainer(deps, dependent, clone, { GOWORK: "off", GOFLAGS: "-mod=mod" }, 'go get "$@" && go mod tidy', [...new Set(modules)].map((m) => `${m}@${tag}`));
@@ -293,8 +354,13 @@ function pinOne(dir, dependent, repo, tag, deps) {
     done.push("package.json");
   }
   const moved = names.filter((name) => named[name] !== tag.slice(1)).map((name) => ({ name, from: named[name], to: tag.slice(1) }));
-  for (const part of parts) fs.copyFileSync(part.from, path.join(clone, part.to));
-  const retagged = [...(before && before !== tag ? retag(clone, before, tag) : []), ...renotice(clone, moved), ...parts.map((p) => p.to)];
+  for (const part of [...parts, ...kept]) {
+    fs.mkdirSync(path.dirname(path.join(clone, part.to)), { recursive: true });
+    fs.copyFileSync(part.from, path.join(clone, part.to));
+  }
+  const after = (!pinned && AFTER_PIN[dependent]?.[repo]) || { recipes: [], paths: [] };
+  for (const recipe of after.recipes) inContainer(deps, dependent, clone, {}, 'just "$1"', [recipe]);
+  const retagged = [...(before && before !== tag ? retag(clone, before, tag) : []), ...renotice(clone, moved), ...[...parts, ...kept].map((p) => p.to), ...after.paths];
   done.push(...retagged);
   wireGo(dir, dependent);
   if (!done.length) return null;

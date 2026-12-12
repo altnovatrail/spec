@@ -11,7 +11,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import Ajv2020 from "ajv/dist/2020.js";
 import { canonicalText } from "../canonical.mjs";
-import { checkAreasFile, lessonRuleBreaches } from "../cases.mjs";
+import { checkAreasFile, checkIconsFile, contrastWithWhite, lessonRuleBreaches } from "../cases.mjs";
 import { checkFormat } from "../main.mjs";
 import { hasPage, pageOf, usePage } from "../page.mjs";
 import { readModuleFile } from "../yaml.mjs";
@@ -102,7 +102,7 @@ test("the base fixture is green, and its invalid examples pin how ajv names an e
   try {
     const { errors, stats } = checkFormat(root);
     assert.deepEqual(errors, []);
-    assert.deepEqual(stats, { schemas: 8, examples: 15, vectors: 22, rules: 21, openViews: 1, verdicts: 1, leaks: 1, random: 1, templates: 1, tiers: 0, pages: 0, packages: 0, indexes: 0, versions: 0 });
+    assert.deepEqual(stats, { schemas: 8, examples: 15, vectors: 24, rules: 23, openViews: 1, verdicts: 1, leaks: 1, sceneKeys: 0, marks: 0, random: 1, templates: 1, tiers: 0, pages: 0, packages: 0, indexes: 0, versions: 0 });
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
@@ -642,6 +642,13 @@ test("the open view follows anyOf and prefixItems, and a reference to a whole sc
   expectOnly(files(part, view.replace("pair: [first, {left: 1}, 3, 4]", "pair: {first: 1}")), /they differ at #\/pair/);
 });
 
+test("an open value whose subschemas hold a description alone is open whole, and a closed one is left out", () => {
+  const json = { $id: "https://x.test/0.1/x.schema.json", properties: { scene: { description: "Any JSON.", "x-open": true }, moves: { type: "array", items: { description: "Any JSON." }, "x-open": true }, key: { description: "Any JSON, closed." } } };
+  const ctx = { byName: new Map([["x.schema.json", { name: "x.schema.json", json }]]), schemaAt: () => () => true };
+  const scene = { groups: [{ id: "cards", cards: [{ id: "A" }] }], choose: { from: ["cards"] } };
+  assert.deepEqual(openViewOf({ scene, moves: [{ choose: "A" }, "B"], key: ["A"] }, "x.schema.json", ctx), { scene, moves: [{ choose: "A" }, "B"] });
+});
+
 // dependentSchemas beside unevaluatedProperties trips ajv 8.20.0 (the next test), so its walk is
 // tested on its own, with every subschema passing.
 test("the open view follows dependentSchemas when its key is present, and a reference to a whole schema", () => {
@@ -716,10 +723,8 @@ test("the vectors of verdicts are files in a folder for each check kind of the t
   expectOnly([[VERDICT, null, null]], /task\.schema\.json:0: the check kind number has no vectors of verdicts in format\/vectors\/verdicts\/number\/$/);
 });
 
-test("format-check computes the verdicts of every check kind of the task's schema, and a rubric gives none", () => {
+test("format-check computes the verdicts of every check kind of the task's schema", () => {
   expectOnly([taskSchema((s) => s.$defs.check.properties.kind.enum.push("colour"))], /task\.schema\.json:0: format-check computes no verdict of the check kind colour: tools\/format-check\/verdicts\.mjs has to$/);
-  assert.deepEqual(errorsOf([taskSchema((s) => s.$defs.check.properties.kind.enum.push("rubric"))]), []);
-  expectOnly([taskSchema((s) => s.$defs.check.properties.kind.enum.push("rubric")), ["format/vectors/verdicts/rubric/essay.yaml", null, "item: {}\n"]], /verdicts\/rubric:0: no check kind of .* that gives verdicts is rubric$/);
 });
 
 test("a vector of verdicts names the trap that each wrong value matches, and none for another value", () => {
@@ -1168,6 +1173,7 @@ function realErrorsWith(change) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "format-check-real-"));
   try {
     fs.cpSync(path.join(spec, "format"), path.join(root, "format"), { recursive: true });
+    fs.cpSync(path.join(spec, "widget-protocol", "schemas"), path.join(root, "widget-protocol", "schemas"), { recursive: true });
     change(root);
     return checkFormat(root).errors.map((e) => `${e.file}:${e.line}: ${e.message}`);
   } finally {
@@ -1201,7 +1207,7 @@ test("a vector of packages gives the results of a solver on every instance, and 
   assert.deepEqual(realErrorsOf([[solver, first, ""]]), ["format/vectors/packages/with-solver/package.yaml:0: the results of the solver of number-thought-of are given for 34 instances, and it has 35"]);
   assert.deepEqual(realErrorsOf([[solver, first, first.replace("        sweets: 10\n", "")]]), ["format/vectors/packages/with-solver/package.yaml:0: the results of the solver of number-thought-of are not all given on instance 0: each of sweets is"]);
   // A wrong result is the vector's: spec cannot tell it, but the digests that pin the server part can.
-  const digests = [/with-solver\/package\.yaml:0: inventory is not the inventory of the module: they differ at #\/inventory\/server_part\/digest/, /with-solver\/package\.yaml:0: the digest of the package is sha256:[0-9a-f]{64}, not sha256:fe4bb65c/];
+  const digests = [/with-solver\/package\.yaml:0: inventory is not the inventory of the module: they differ at #\/inventory\/server_part\/digest/, /with-solver\/package\.yaml:0: the digest of the package is sha256:[0-9a-f]{64}, not sha256:2b55de0f/];
   expectEachOf(realErrorsOf([[solver, first, first.replace("sweets: 10", "sweets: 11")]]), digests);
   // A result that makes its instance break a rule of a task: a key of 5 is the trap value before_ben.
   expectEachOf(realErrorsOf([[solver, first, first.replace("sweets: 10", "sweets: 5")]]), [...digests, /with-solver\/package\.yaml:0: the instance left = 2, to_ben = 3 of number-thought-of, with the results of its solver that the vector gives, breaks task\.trap-values/]);
@@ -1286,7 +1292,7 @@ test("the fixture of the module index is green: its example holds, and its vecto
   try {
     const { errors, stats } = checkFormat(root);
     assert.deepEqual(errors, []);
-    assert.deepEqual([stats.schemas, stats.rules, stats.indexes], [14, 21, 5]);
+    assert.deepEqual([stats.schemas, stats.rules, stats.indexes], [14, 23, 5]);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
@@ -1518,6 +1524,47 @@ test("the areas: areas.yaml, its schema, and every area and subject of common in
   assert.deepEqual(checkAreasFile(bytes, { validate: () => true, areas: ["logic", "numbers"], subjects: ["writing"] }).problems.map(({ message }) => message.split(":")[0]), ["the area numbers has no title", "the subject writing has no fallback area"]);
 });
 
+// The closed list of icons: the fixture takes spec's own icons.yaml and its schema, and the enums
+// glyph and colour of spec's own common.
+const ICONS_FILE = "format/icons.yaml";
+const ICONS_SCHEMA = "format/schemas/icons.schema.json";
+const iconsFixture = () => [
+  commonSchema((schema) => Object.assign(schema.$defs, { glyph: SPEC_COMMON.$defs.glyph, colour: SPEC_COMMON.$defs.colour })),
+  [ICONS_SCHEMA, null, PAGE_FROM("schemas/icons.schema.json").replace(/\/format\/[0-9]+\.[0-9]+\//, "/format/0.1/")],
+  [ICONS_FILE, null, PAGE_FROM("icons.yaml")],
+];
+
+test("the icons: icons.yaml, its schema, and every glyph and colour of common in it", () => {
+  const root = trialCopy(iconsFixture());
+  try {
+    const { errors, stats } = checkFormat(root);
+    assert.deepEqual(errors, []);
+    assert.equal(stats.schemas, 9);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+  expectOnly([...iconsFixture(), [ICONS_FILE, '    ink: "#8E35BD"\n', ""]], /^format\/icons\.yaml:0: does not pass the schema of the icons: required at #\/colours\/purple/);
+  expectOnly([...iconsFixture(), [ICONS_FILE, '  purple:\n    from: "#DA8FFF"\n    to: "#AF52DE"\n    ink: "#8E35BD"\n', ""]], /^format\/icons\.yaml:0: the icon colour purple is not given: the file gives every colour of common\.schema\.json its gradient and ink$/);
+  expectOnly([...iconsFixture(), [ICONS_FILE, '  entrance:\n    # A door with an arrow going in: a first step.\n    stroke: "M14 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4 M4 12h10 M10 8l4 4-4 4"\n', ""]], /^format\/icons\.yaml:0: the glyph entrance is not drawn: the file draws every glyph of common\.schema\.json$/);
+  expectEach([...iconsFixture(), [ICONS_FILE, "colours:\n", "colours:\n  red:\n    from: \"#FF0000\"\n    to: \"#AA0000\"\n    ink: \"#AA0000\"\n"]], [/^format\/icons\.yaml:0: does not pass the schema of the icons: propertyNames at #\/colours/, /^format\/icons\.yaml:0: does not pass the schema of the icons: enum at #\/colours/]);
+  // An ink too light to read on white.
+  expectOnly([...iconsFixture(), [ICONS_FILE, 'ink: "#B35F00"', 'ink: "#FF9F0A"']], /^format\/icons\.yaml:0: the ink of the icon colour orange, #FF9F0A, has a contrast of 2\.[0-9]{2}:1 with white: at least 4\.5:1$/);
+  expectOnly([...iconsFixture(), [ICONS_FILE, 'from: "#64D2FF"', 'from: "#64d2ff"']], /^format\/icons\.yaml:0: does not pass the schema of the icons: pattern at #\/colours\/blue\/from/);
+  // A glyph holds path data alone: no markup can stand in it.
+  expectOnly([...iconsFixture(), [ICONS_FILE, 'stroke: "M3 12a9 9', 'stroke: "M3 12\\"/><script/>a9 9']], /^format\/icons\.yaml:0: does not pass the schema of the icons: pattern at #\/glyphs\/clock\/stroke/);
+  expectOnly([...iconsFixture(), [ICONS_FILE, "", null]], /^format\/icons\.yaml:0: the closed list of icons is missing$/);
+  expectOnly([...iconsFixture(), [ICONS_SCHEMA, "", null]], /^format\/icons\.yaml:0: no schema icons\.schema\.json for the closed list of icons$/);
+  // Without an enum of common, the list goes unchecked by it.
+  const value = { glyphs: { star: { stroke: "M1 1" } }, colours: {} };
+  const bytes = Buffer.from(JSON.stringify(value));
+  assert.deepEqual(checkIconsFile(bytes, { validate: () => true, glyphs: null, colours: null }).problems, []);
+  assert.deepEqual(checkIconsFile(bytes, { validate: () => true, glyphs: ["star", "die"], colours: ["blue"] }).problems.map(({ message }) => message.split(":")[0]), ["the glyph die is not drawn", "the icon colour blue is not given"]);
+  assert.equal(checkIconsFile(Buffer.from("glyphs: [\n"), { validate: () => true, glyphs: null, colours: null }).value, null);
+  assert.equal(contrastWithWhite("#FFFFFF").toFixed(2), "1.00");
+  assert.equal(contrastWithWhite("#000000").toFixed(2), "21.00");
+  assert.equal(contrastWithWhite("#767676").toFixed(2), "4.54");
+});
+
 test("pageOf lays out no page without a table, and the table reads code points and ranges", () => {
   usePage(null);
   assert.equal(hasPage(), false);
@@ -1597,7 +1644,7 @@ test("an example is a task of the module, no template and with no age categories
 test("a course: its examples pass its schema and its rule, its vectors break the rule, and it names the version in VERSION", () => {
   const example = "format/examples/course/valid/olympiad-tasks.yaml";
   assert.deepEqual(realErrorsOf([[example, "  - grade: 2\n", "  - grade: 1\n"]]), [`${example}:0: breaks course.grades, #/grades/1: grade 1 stands after grade 1, and the grades stand in ascending order, each once`]);
-  assert.deepEqual(realErrorsOf([[example, 'module_format_version: "0.6"', 'module_format_version: "0.4"']]), [`${example}:0: names the format version 0.4: it names 0.6, as format/VERSION has it, or it breaks manifest.format-version`]);
+  assert.deepEqual(realErrorsOf([[example, 'module_format_version: "0.7"', 'module_format_version: "0.4"']]), [`${example}:0: names the format version 0.4: it names 0.7, as format/VERSION has it, or it breaks manifest.format-version`]);
   const vector = "format/vectors/rules/course.grades/module-twice.yaml";
   assert.deepEqual(realErrorsOf([[vector, "module: example/early-grades\n  - grade: 2\n    module: example/early-grades", "module: example/early-grades\n  - grade: 2\n    module: example/later-grades"]]), [`${vector}:0: breaks no course.grades`]);
   assert.deepEqual(realErrorsOf([[vector, "title: A course\n", ""]]), [`${vector}:0: does not pass the schema of course: required at #: must have required property 'title'`]);
@@ -1613,4 +1660,73 @@ test("the course files of a vector of the index break no rule of a course, and t
   assert.deepEqual(realErrorsOf([[vector, "          title: Times tables, step by step", "          title: Times tables"]]), [`${vector}:0: index is not the index that the release builds: they differ at #/index/courses/example~1times-course/0.1.0/course/title`]);
   const refused = "format/vectors/indexes/course-module-id/index.yaml";
   assert.deepEqual(realErrorsOf([[refused, "id: example/times-tables", "id: example/times-course"]]), [`${refused}:0: the build breaks no module-index.course-id`]);
+});
+
+test("the steps of an interactive segment name its scenes, their places once each, and a right option of a fork", () => {
+  const step = (extra = {}) => ({ stage: "key", lines: ["Look."], view: { scene: "cards", moves: [] }, ...extra });
+  const lessonOf = (steps, scenes = { cards: { scene: {} } }) => ({ segments: [{ explanation: [{ text: "Signs." }] }, { interactive: { kind: "cards", scene_schema: 1, scenes, walkthrough: { steps } } }] });
+  const breaches = (lesson) => Object.fromEntries(lessonRuleBreaches(lesson));
+  const marks = (places, extra = {}) => ({ marks: { places, otherwise: "Look again.", ...extra } });
+  assert.deepEqual(breaches(lessonOf([step(), step({ statement: [{ word: "horns", text: "horns" }, { text: " and " }, { word: "hat", text: "a hat" }], ...marks([{ place: "horns", mark: "mark" }, { place: "C", mark: "cross_out" }], { tap: "cross_out", wrong: [{ place: "D", text: "D?" }] }) })])), {});
+  assert.deepEqual(breaches(lessonOf([step({ statement: [{ word: "horns", text: "horns" }], ...marks([{ place: "horns", mark: "mark" }], { wrong: [{ place: "A", text: "A?" }] }) })])), {
+    "lesson.step-places": '#/segments/1/interactive/walkthrough/steps/0/marks: "A" is a part of the widget whose mark stays from no earlier step of the stage, and a step of no tap reads no mark on a part: it expects marks on words alone',
+  });
+  assert.deepEqual(breaches(lessonOf([step({ view: { scene: "hats", moves: [] } })])), {
+    "lesson.scene-names": '#/segments/1/interactive/walkthrough/steps/0/view/scene: "hats" is no scene of the segment',
+  });
+  assert.deepEqual(breaches(lessonOf([step()], { cards: { scene: {} }, hats: { scene: {} } })), { "lesson.scene-names": '#/segments/1/interactive/scenes: "hats" is the scene of no step\'s view' });
+  assert.deepEqual(breaches(lessonOf([step({ statement: [{ word: "sign", text: "horns" }, { word: "sign", text: "hat" }] })])), { "lesson.step-places": '#/segments/1/interactive/walkthrough/steps/0/statement: the word "sign" has its ID twice' });
+  assert.deepEqual(breaches(lessonOf([step(marks([{ place: "B", mark: "loop" }, { place: "B", mark: "cross_out" }], { tap: "loop" }))])), { "lesson.step-places": '#/segments/1/interactive/walkthrough/steps/0/marks/places: the place "B" stands twice, and a place has one mark expected' });
+  assert.deepEqual(breaches(lessonOf([step(marks([{ place: "A", mark: "loop" }], { tap: "loop", others: "ignored", wrong: [{ place: "A", mark: "none", text: "A?" }, { place: "B", text: "B?" }] }))])), {
+    "lesson.step-places": '#/segments/1/interactive/walkthrough/steps/0/marks/wrong: "B" is no place the step expects a mark on, and marks on other places are ignored',
+  });
+  const words = { statement: [{ word: "horns", text: "horns" }] };
+  const tapped = step(marks([{ place: "C", mark: "cross_out" }], { tap: "cross_out" }));
+  assert.deepEqual(breaches(lessonOf([tapped, step({ ...words, ...marks([{ place: "horns", mark: "mark" }, { place: "C", mark: "cross_out" }], { wrong: [{ place: "C", text: "C?" }] }) })])), {}, "a step of no tap names the mark that stays on a part");
+  assert.deepEqual(breaches(lessonOf([tapped, step({ ...words, ...marks([{ place: "horns", mark: "mark" }, { place: "C", mark: "cross_out" }, { place: "D", mark: "cross_out" }]) })])), {
+    "lesson.step-places": '#/segments/1/interactive/walkthrough/steps/1/marks: "D" is a part of the widget whose mark stays from no earlier step of the stage, and a step of no tap reads no mark on a part: it expects marks on words alone',
+  });
+  assert.deepEqual(breaches(lessonOf([step({ fork: { options: [{ text: "One", right: false }, { text: "Two" }] } })])), { "lesson.fork-right": "#/segments/1/interactive/walkthrough/steps/0/fork: no option is right" });
+  assert.deepEqual(breaches(lessonOf([step({ fork: { options: [{ text: "One" }, { text: "Two", right: true }] } })])), {});
+});
+
+// task.scene-vectors, which spans a task and its scene vectors: a trial schema of scene vectors, a
+// layout with them, and a binding widget in the trial task.
+const SCENE_VECTORS_SCHEMA = JSON.stringify({
+  $schema: "https://json-schema.org/draft/2020-12/schema",
+  $id: "https://altnovatrail.github.io/spec/format/0.1/scene-vectors.schema.json",
+  title: "Scene vectors",
+  description: "Trial scene vectors: a task's ID and its states.",
+  type: "object",
+  properties: {
+    id: { type: "string", description: "The task's ID." },
+    states: { type: "array", items: { type: "object", properties: { meets: { type: "boolean", description: "Whether it meets the goal." } }, unevaluatedProperties: false }, description: "The states." },
+  },
+  unevaluatedProperties: false,
+});
+
+test("a task answered by its widget's state has its scene vectors, and only such a task, in a case laid out as a module", () => {
+  const layout = ["format/README.md", "| `media/<path>` | — | Pictures and sound. |", "| `tasks/<id>.yaml` | `task` | Tasks. |\n| `scene-vectors/<id>.yaml` | `scene-vectors` | Scene vectors. |\n| `media/<path>` | — | Pictures and sound. |"];
+  const listed = (rule) => ["format/README.md", "| `sample.known-tag` |", `| \`${rule}\` | A rule of a task. |\n| \`sample.known-tag\` |`];
+  const schema = ["format/schemas/scene-vectors.schema.json", null, SCENE_VECTORS_SCHEMA];
+  const widget = ["format/schemas/task.schema.json", '"enum": [\n            "anywhere"\n          ]', '"enum": [\n            "anywhere",\n            "widget"\n          ]'];
+  const task = (binding) => `items:\n  - answer_slots:\n      - binding: ${binding}\n        check: {kind: number, key: "7"}\n`;
+  const folder = (at, binding, vectors) => [
+    [`${at}/manifest.yaml`, null, MANIFEST],
+    [`${at}/LICENSE`, null, LICENSE],
+    [`${at}/tasks/seven.yaml`, null, task(binding)],
+    ...(vectors ? [[`${at}/scene-vectors/seven.yaml`, null, "id: seven\nstates:\n  - {meets: true}\n  - {meets: false}\n"]] : []),
+  ];
+  const trial = [layout, schema, widget];
+  const vectorAt = "format/vectors/rules/task.scene-vectors/in-a-module";
+  assert.deepEqual(errorsOf([...trial, listed("task.scene-vectors"), ...folder(vectorAt, "widget", false)]), []);
+  assert.deepEqual(errorsOf([...trial, listed("task.scene-vectors"), ...folder(vectorAt, "anywhere", true)]), [], "vectors of a task with no state");
+  expectOnly([...trial, listed("task.scene-vectors"), ...folder(vectorAt, "widget", true)], /task\.scene-vectors\/in-a-module:0: breaks no task\.scene-vectors$/);
+  assert.deepEqual(errorsOf([...trial, ...folder("format/examples/module/valid/on-a-widget", "widget", true)]), []);
+  expectOnly([...trial, ...folder("format/examples/module/valid/on-a-widget", "widget", false)], /on-a-widget\/tasks\/seven\.yaml:0: breaks task\.scene-vectors, has an answer slot bound widget and no scene-vectors\/seven\.yaml$/);
+  expectOnly([...trial, ...folder("format/examples/module/valid/on-a-widget", "anywhere", true)], /on-a-widget\/scene-vectors\/seven\.yaml:0: breaks task\.scene-vectors, no task seven of the module has an answer slot bound widget$/);
+  expectEach(
+    [...trial, listed("task.scene-vectors"), ["format/vectors/rules/task.scene-vectors/a-case.yaml", null, task("widget")]],
+    [/task\.scene-vectors\/a-case\.yaml:0: a case of task\.scene-vectors is a folder laid out as a module, <case>\/: the rule spans a task and its scene vectors$/, /README\.md:\d+: task\.scene-vectors has no test vectors/],
+  );
 });

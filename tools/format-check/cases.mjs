@@ -5,11 +5,11 @@ import fs from "node:fs";
 import path from "node:path";
 import { markdownTree } from "../docs-check/markdown.mjs";
 import { byCodeUnits } from "../shared.mjs";
-import { COURSE_INDEX_RULES, INDEX_PART, INDEX_RULES, indexFormProblems, indexOf } from "./index.mjs";
+import { BUNDLE_INDEX_RULES, COURSE_INDEX_RULES, INDEX_PART, INDEX_RULES, indexFormProblems, indexOf } from "./index.mjs";
 import { COURSE_PART, COURSE_RULES, courseBreaches } from "./course.mjs";
 import { READING_LIST_FILE_RULES, READING_LIST_PART, READING_LIST_RULES, readingListBreaches } from "./readinglist.mjs";
-import { MANIFEST_PART, MODULE_RULES, VERSION_FIELD, VERSION_RULE, exampleBreaches, fixedSetBreaches, idOf, listFolder, listModule, mediaBreaches, placeFiles, textBreaches, versionProblem } from "./module.mjs";
-import { canonicalBytes, digestOf } from "./canonical.mjs";
+import { MANIFEST_PART, MODULE_RULES, VERSION_FIELD, VERSION_RULE, exampleBreaches, fixedSetBreaches, idOf, kindsOf, widgetBreaches, widgetNumberBreaches, listFolder, listModule, mediaBreaches, placeFiles, textBreaches, versionProblem } from "./module.mjs";
+import { canonicalBytes, canonicalTextOrNull, digestOf } from "./canonical.mjs";
 import { differenceOf, openViewOf } from "./openview.mjs";
 import { canonicalViewOf, memberOf, packageOf, tiersOf } from "./package.mjs";
 import { fragmentOf, isKebabCase } from "./schemas.mjs";
@@ -20,6 +20,8 @@ import { holdsPlaceholder, instanceMaker, instanceShown, numbersShown, pickOf, r
 import { answerSlotsOf, itemVerdict, slotBreaches, slotVerdict, trapOf } from "./verdicts.mjs";
 import { PACKAGE_FILES, VERSION_PART, VERSION_RULES, compareVersions, formatVersionCompare, isPackageFolder, packageFromFiles, placesOf, semverOf, shownAt } from "./versions.mjs";
 import { YAML_RULES, readModuleFile } from "./yaml.mjs";
+import { proofMaps } from "./scenekeys.mjs";
+import { THRESHOLDS, readMarks } from "./marks.mjs";
 
 // What an invalid example never names: it names the keyword that failed inside them instead.
 const NEVER_NAMED = new Set(["$ref", "allOf", "properties", "items", "if", "then", "else"]);
@@ -28,14 +30,20 @@ const TASK_PART = "task";
 // Checked on every task read and on every instance of a template: the rules an answer slot's check
 // shows by itself, task.no-leaks and the template rules. Not task.template-solver: only module-kit
 // runs a solver.
-const TASK_RULES = ["task.choice-key", "task.choice-options", "task.fraction-key", "task.trap-values", "task.workbook-page", "task.no-leaks", "task.template-names", "task.template-expressions", "task.placeholders", "task.template-instances", "task.instances"];
+const TASK_RULES = ["task.choice-key", "task.choice-options", "task.option-keys", "task.fraction-key", "task.trap-values", "task.workbook-page", "task.no-leaks", "task.template-names", "task.template-expressions", "task.placeholders", "task.template-instances", "task.instances"];
 const LESSON_PART = "lesson";
 // Spans a lesson and its tasks, so its cases are laid out as modules.
 export const LESSON_LEAKS = "lesson.no-leaks";
 // Checked on a lesson's file alone.
-const LESSON_RULES = ["lesson.example-fills", "lesson.workbook-page"];
+const LESSON_RULES = ["lesson.example-fills", "lesson.workbook-page", "lesson.scene-names", "lesson.step-places", "lesson.fork-right"];
+// The scene vectors of the tasks on a widget whose answer is the widget's state, a part of a file for
+// each, and the rule that ties each to its task, which spans files, so its cases are laid out as modules.
+export const SCENE_VECTORS_PART = "scene-vectors";
+const SCENE_VECTORS_RULE = "task.scene-vectors";
+// The rules whose cases hold a task and its scene vectors, and so are laid out as modules.
+export const SCENE_VECTORS_RULES = [SCENE_VECTORS_RULE, "task.state-predicate"];
 // A case of one of these breaks it, and a case of any other rule breaks none of them.
-const IMPLEMENTED_RULES = [...TASK_RULES, ...LESSON_RULES, LESSON_LEAKS, ...READING_LIST_RULES];
+const IMPLEMENTED_RULES = [...TASK_RULES, ...LESSON_RULES, LESSON_LEAKS, SCENE_VECTORS_RULE, ...READING_LIST_RULES];
 
 // The rules, from the rows of each table whose first column is headed ID, and the module layout, from
 // the one table headed Path; other tables are neither, whatever their first cells look like.
@@ -92,16 +100,17 @@ export function partOf(rule) {
 }
 
 // The rules format-check checks against those the text lists, both ways: the YAML rules, the
-// whole-module rules, the index rules when hasIndex — those of its courses too when hasCourses —,
+// whole-module rules, the index rules when hasIndex — those of its courses too when hasCourses, and
+// of its bundles when hasBundles —,
 // the rules of a course when hasCourses and the version rules when hasVersions; and
 // manifest.format-version, whose cases it tells apart by the version they name. Problems at the
 // rules' lines in README.md, or at line 0.
-export function compareOwnRules(rules, hasIndex = false, hasVersions = false, hasCourses = false) {
+export function compareOwnRules(rules, hasIndex = false, hasVersions = false, hasCourses = false, hasBundles = false) {
   const problems = [];
   for (const [part, own, file] of [
     ["yaml", YAML_RULES, "yaml.mjs"],
     ["module", MODULE_RULES, "module.mjs"],
-    [INDEX_PART, hasCourses ? [...INDEX_RULES, ...COURSE_INDEX_RULES] : INDEX_RULES, "index.mjs"],
+    [INDEX_PART, [...INDEX_RULES, ...(hasCourses ? COURSE_INDEX_RULES : []), ...(hasBundles ? BUNDLE_INDEX_RULES : [])], "index.mjs"],
     [COURSE_PART, COURSE_RULES, "course.mjs"],
     [VERSION_PART, VERSION_RULES, "versions.mjs"],
   ]) {
@@ -120,7 +129,8 @@ export function compareOwnRules(rules, hasIndex = false, hasVersions = false, ha
 
 // An example in a file: a valid one passes its schema, an invalid one gives the error its first line
 // names, and both follow the YAML rules; a manifest example names format/VERSION's version, and a
-// valid module index example names it at its root and lists each entry's teaches in code-unit order.
+// valid module index example names it at its root and lists each entry's teaches and bundles in
+// code-unit order.
 // validate is its term's validator, or undefined; version is format/VERSION's, or null. Returns
 // problems, each { line, message }.
 export function checkExample(bytes, { kind, term, validate, version }) {
@@ -206,7 +216,7 @@ function readModuleCase(folder, { rule, layout, validatorOf, version, forms }) {
   const parts = new Set();
   const members = {};
   // A task is known by the name of its file, as module.file-ids has it.
-  const values = { tasks: [], lessons: [], partsOk: true };
+  const values = { tasks: [], lessons: [], sceneVectors: [], parts: [], partsOk: true };
   // Whole-module rules that could not be checked on this case: a vector of one is then not told
   // that it breaks no such rule.
   const unchecked = new Set(forms.isMediaPath ? [] : ["module.media"]);
@@ -219,10 +229,12 @@ function readModuleCase(folder, { rule, layout, validatorOf, version, forms }) {
     for (const problem of fileProblems) problems.push({ file, ...problem });
     if (!validate || fileProblems.length) values.partsOk = false;
     else {
+      values.parts.push({ file, part: row.part, value: read.value });
       if (row.id === null) members[memberOf(row)] = read.value;
       else (members[memberOf(row)] ??= {})[idOf(file, row)] = read.value;
       if (row.part === TASK_PART) values.tasks.push({ file, id: idOf(file, row), task: read.value });
       else if (row.part === LESSON_PART) values.lessons.push({ file, lesson: read.value });
+      else if (row.part === SCENE_VECTORS_PART) values.sceneVectors.push({ file, id: idOf(file, row) });
       else values[row.part] = read.value;
     }
     // module.file-ids is read only from a file that passed its schema, so that a file the schema
@@ -240,6 +252,12 @@ function readModuleCase(folder, { rule, layout, validatorOf, version, forms }) {
   // So are its examples.
   if (values.partsOk) breaches.push(...fixedSetBreaches(values.manifest, values.tasks), ...exampleBreaches(values.manifest, values.tasks));
   else for (const rule of ["module.fixed-set", "module.examples"]) unchecked.add(rule);
+  // The widget kinds' files and the numbers of their JSON are read from the lessons and the tasks
+  // that passed their schemas, by the widget protocol's schemas and the format's.
+  if (values.partsOk && forms.validateBundleFile && forms.validateHandles) breaches.push(...widgetBreaches(folder, files, kindsOf(values.lessons, values.tasks), forms));
+  else unchecked.add("module.widgets");
+  if (values.partsOk && forms.describedOnly) breaches.push(...widgetNumberBreaches(values.parts, forms.describedOnly));
+  else unchecked.add("module.widget-numbers");
   problems.push(...wholeModuleProblems(breaches, rule, unchecked));
   if (values.partsOk) problems.push(...moduleRuleProblems(values, rule, values.tasks.length ? validatorOf(TASK_PART) : undefined));
   const part = rule === null ? null : partOf(rule);
@@ -286,7 +304,7 @@ export const PACKAGE_FILE = "package.yaml";
 // no rule format-check checks, as a whole-module example does, and whose templates have no solver,
 // since spec runs none; index.yaml follows the YAML rules and passes the schema of index vectors, by
 // validate, and each index in it names the format version in VERSION — the previous one, it or an
-// earlier one — and lists teaches in order; and the release's packages build the index index.yaml
+// earlier one — and lists teaches and bundles in order; and the release's packages build the index index.yaml
 // gives, whatever the order of keys, or the build is refused by its refusal and by no other rule.
 // { problems, refusal }: problems, each { file, line, message }, where file is index.yaml, modules/
 // or a path in it; and the rule that the case says refuses the build, if it says one.
@@ -324,7 +342,15 @@ export function checkIndexVector(folder, { layout, validatorOf, version, forms, 
   if (problems.length || !built) return { problems, refusal: value.refusal };
   // The form check above holds the previous index to what the build reads: valid against the index
   // schema and of no later format version. So no vector fails a release.
-  const { index, breaches } = indexOf({ version, previous: value.previous, packages, courses: value.courses, release: value.release, withdrawals: value.withdrawals });
+  if (value.withdrawn_bundles !== undefined) {
+    if (!forms.validateWithdrawnBundles) return { problems, refusal: value.refusal };
+    if (!forms.validateWithdrawnBundles(value.withdrawn_bundles)) {
+      for (const error of forms.validateWithdrawnBundles.errors) problems.push({ file: INDEX_FILE, line: 0, message: `withdrawn_bundles does not pass withdrawn-bundles.schema.json of the widget protocol: ${describe(error)}` });
+      return { problems, refusal: value.refusal };
+    }
+  }
+  const { index, breaches, failure } = indexOf({ version, previous: value.previous, packages, courses: value.courses, release: value.release, withdrawals: value.withdrawals, withdrawnBundles: value.withdrawn_bundles });
+  if (failure) return { problems: [{ file: INDEX_FILE, line: 0, message: `the release fails, as no vector does: ${failure}` }], refusal: value.refusal };
   problems.push(...refusalProblems(breaches, value.refusal, INDEX_FILE, "the build"));
   const at = breaches.length || value.refusal !== undefined ? null : differenceOf(index, value.index);
   if (at) problems.push({ file: INDEX_FILE, line: 0, message: `index is not the index that the release builds: they differ at ${fragmentOf(["index", ...at])}` });
@@ -465,14 +491,14 @@ function resultsGiven(members, view) {
 
 // The parts of a module beside its tasks whose texts task.no-leaks searches, in one place so that
 // both callers pass the same.
-const leakPartsOf = (manifest, traps, techniques, solvingSteps) => ({ manifest, traps, techniques, solvingSteps });
+const leakPartsOf = (manifest, traps, techniques, solvingSteps, classes, memo) => ({ manifest, traps, techniques, solvingSteps, classes, memo });
 
 // The implemented task rules on every instance of each template with a solver, filled with the
 // results a vector of packages gives: they make the instances module-kit checks, as an attempt's
 // results do in a vector of templates.
 function solvedProblems(members, instances = {}) {
   const problems = [];
-  const parts = leakPartsOf(members.manifest, members.traps, members.techniques, members.solving_steps);
+  const parts = leakPartsOf(members.manifest, members.traps, members.techniques, members.solving_steps, members.classes, members.memo);
   for (const [id, task] of Object.entries(members.tasks ?? {})) {
     if (!resultsOf(task).length) continue;
     const make = instanceMaker(task);
@@ -516,6 +542,35 @@ export function checkAreasFile(bytes, { validate, areas, subjects }) {
   return { problems, value };
 }
 
+// format/icons.yaml: the YAML rules, its schema, by validate, and the closed list it gives: each code
+// of the enums glyphs and colours drawn, and each ink with its contrast. A key names none twice, by the YAML rules, nor anything else, by
+// the schema. An enum that is null goes unchecked. { problems, value }.
+export function checkIconsFile(bytes, { validate, glyphs, colours }) {
+  const { problems, value } = vectorStart(bytes, validate, "the icons");
+  if (!value) return { problems, value: null };
+  for (const glyph of glyphs ?? []) if (!Object.hasOwn(value.glyphs, glyph)) problems.push({ line: 0, message: `the glyph ${glyph} is not drawn: the file draws every glyph of common.schema.json` });
+  for (const colour of colours ?? []) if (!Object.hasOwn(value.colours, colour)) problems.push({ line: 0, message: `the icon colour ${colour} is not given: the file gives every colour of common.schema.json its gradient and ink` });
+  for (const [colour, { ink }] of Object.entries(value.colours)) {
+    const contrast = contrastWithWhite(ink);
+    if (contrast < MIN_INK_CONTRAST) problems.push({ line: 0, message: `the ink of the icon colour ${colour}, ${ink}, has a contrast of ${contrast.toFixed(2)}:1 with white: at least ${MIN_INK_CONTRAST}:1` });
+  }
+  return { problems, value };
+}
+
+// The least contrast of a colour's ink with white: a glyph and a dashed edge drawn in it on a white
+// tile read as text does.
+const MIN_INK_CONTRAST = 4.5;
+
+// The contrast of a colour #RRGGBB with white, by the relative luminance of WCAG 2.2.
+export function contrastWithWhite(colour) {
+  const channel = (at) => {
+    const value = Number.parseInt(colour.slice(at, at + 2), 16) / 255;
+    return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+  };
+  const luminance = 0.2126 * channel(1) + 0.7152 * channel(3) + 0.0722 * channel(5);
+  return 1.05 / (luminance + 0.05);
+}
+
 // A vector of the page: the YAML rules, the schema of such vectors, by validate, and the page laid out
 // of its items, or the item at whose row it has no room.
 export function checkPageVector(bytes, { validate }) {
@@ -534,10 +589,12 @@ export function checkPageVector(bytes, { validate }) {
 // The rules of a lesson that format-check implements on its file alone, a Map from each
 // that it breaks to a detail: on a worked example on a workbook, every fill of its demo names a box
 // of its lines, and fills each box once (lesson.example-fills); and its lines fit the page as a
-// task's do (lesson.workbook-page).
+// task's do (lesson.workbook-page); and in an interactive segment, the rules of its walkthrough
+// (interactiveBreaches).
 export function lessonRuleBreaches(lesson) {
   const breaches = new Map();
   for (const [at, segment] of (lesson.segments ?? []).entries()) {
+    if (segment.interactive) interactiveBreaches(segment.interactive, `#/segments/${at}/interactive`, breaches);
     const example = segment.worked_example;
     if (example?.canvas?.kind !== "workbook" || !Array.isArray(example.lines)) continue;
     const set = (rule, detail) => breaches.has(rule) || breaches.set(rule, `#/segments/${at}: ${detail}`);
@@ -560,6 +617,77 @@ export function lessonRuleBreaches(lesson) {
     if (wide) set("lesson.workbook-page", `the value ${JSON.stringify(wide.value)} is wider than its box`);
   }
   return breaches;
+}
+
+// The rules of an interactive segment at where, each breach set once into breaches: every step's view
+// names a scene of the segment, and a view names every scene (lesson.scene-names); a step's words
+// each have their own ID, its expected marks name each place once, a word takes mark and no other
+// mark and mark stands only on a word, and with others ignored the words for a wrong mark name only
+// a place it expects; on a step of no tap every place is a word or a part whose mark stays from an
+// earlier step of its stage, as no stroke on a part is read; on a
+// step of tap no word stands among the parts that take a tap, and a part takes the tap's marks alone — a cross, a ring, or ✓ and ✗ for tick —, in places and
+// in wrong, and the marks the program lays stand only there, but for a tap of loop, each on a part no entry of places names, once;
+// and a step that does not ignore others expects every mark an earlier step of its stage expects or
+// lays, as those marks stay for the stage (lesson.step-places); and a fork has a right option
+// (lesson.fork-right). What only the kind knows — its parts, moves and states — is the gate's.
+function interactiveBreaches(segment, where, breaches) {
+  const set = (rule, detail) => breaches.has(rule) || breaches.set(rule, detail);
+  const scenes = Object.keys(segment.scenes ?? {});
+  const steps = segment.walkthrough?.steps ?? [];
+  const viewed = new Set();
+  // The marks the earlier steps of each stage expect or lay, by place, which stay for it.
+  const stays = new Map();
+  for (const [n, step] of steps.entries()) {
+    const at = `${where}/walkthrough/steps/${n}`;
+    const scene = step.view?.scene;
+    if (!scenes.includes(scene)) set("lesson.scene-names", `${at}/view/scene: ${JSON.stringify(scene)} is no scene of the segment`);
+    viewed.add(scene);
+    const words = (step.statement ?? []).map((part) => part.word).filter((word) => word !== undefined);
+    const twice = words.find((word, i) => words.indexOf(word) !== i);
+    if (twice !== undefined) set("lesson.step-places", `${at}/statement: the word ${JSON.stringify(twice)} has its ID twice`);
+    if (step.marks) {
+      const expected = step.marks.places.map((entry) => entry.place);
+      const again = expected.find((place, i) => expected.indexOf(place) !== i);
+      if (again !== undefined) set("lesson.step-places", `${at}/marks/places: the place ${JSON.stringify(again)} stands twice, and a place has one mark expected`);
+      const isWord = (place) => words.includes(place);
+      const misread = step.marks.places.find((entry) => isWord(entry.place) !== (entry.mark === "mark"));
+      if (misread) set("lesson.step-places", `${at}/marks/places: ${JSON.stringify(misread.place)} expects ${misread.mark}, but a word takes mark and no other mark, and mark stands only on a word`);
+      const wrongly = (step.marks.wrong ?? []).find((entry) => entry.mark !== undefined && entry.mark !== "none" && isWord(entry.place) !== (entry.mark === "mark"));
+      if (wrongly) set("lesson.step-places", `${at}/marks/wrong: ${JSON.stringify(wrongly.place)} with ${wrongly.mark}, but a word takes mark and no other mark, and mark stands only on a word`);
+      const tap = step.marks.tap;
+      // A tap of tick puts ✓ and turns it to ✗: a part takes either.
+      const tapped = tap === "tick" ? ["tick", "cross"] : [tap];
+      const earlier = stays.get(step.stage) ?? new Map();
+      // A mark that stays from an earlier step of the stage is no mark read on this step.
+      const stayed = (entry, inPlaces) => earlier.has(entry.place) && (!inPlaces || earlier.get(entry.place) === entry.mark);
+      const part = tap !== undefined ? undefined : [...step.marks.places.map((entry) => [entry, true]), ...(step.marks.wrong ?? []).map((entry) => [entry, false])].find(([entry, inPlaces]) => !isWord(entry.place) && !stayed(entry, inPlaces))?.[0];
+      if (part) set("lesson.step-places", `${at}/marks: ${JSON.stringify(part.place)} is a part of the widget whose mark stays from no earlier step of the stage, and a step of no tap reads no mark on a part: it expects marks on words alone`);
+      const tappedWord = (step.marks.tap_on ?? []).find(isWord);
+      if (tappedWord !== undefined) set("lesson.step-places", `${at}/marks/tap_on: ${JSON.stringify(tappedWord)} is a word of the statement, and a word takes no tap`);
+      const untappable = tap === undefined ? undefined : step.marks.places.find((entry) => !isWord(entry.place) && !tapped.includes(entry.mark));
+      if (untappable) set("lesson.step-places", `${at}/marks/places: ${JSON.stringify(untappable.place)} expects ${untappable.mark}, but on a step of tap ${tap} a part takes that mark alone`);
+      const untapped = tap === undefined ? undefined : (step.marks.wrong ?? []).find((entry) => !isWord(entry.place) && entry.mark !== undefined && entry.mark !== "none" && !tapped.includes(entry.mark));
+      if (untapped) set("lesson.step-places", `${at}/marks/wrong: ${JSON.stringify(untapped.place)} with ${untapped.mark}, but on a step of tap ${tap} a part takes that mark alone`);
+      const laid = step.marks.lays ?? [];
+      if (laid.length > 0 && (tap === undefined || tap === "loop")) set("lesson.step-places", `${at}/marks/lays: the program lays marks only on a step of tap of cross_out or tick, as a ring it laid and a ring tapped would be one mark`);
+      const misplaced = laid.map((entry) => entry.place).find((place, i, all) => isWord(place) || expected.includes(place) || all.indexOf(place) !== i);
+      if (misplaced !== undefined) set("lesson.step-places", `${at}/marks/lays: ${JSON.stringify(misplaced)} is a word, a place the step expects a mark on, or laid twice`);
+      if (step.marks.others === "ignored") {
+        const unread = (step.marks.wrong ?? []).find((entry) => !expected.includes(entry.place));
+        if (unread) set("lesson.step-places", `${at}/marks/wrong: ${JSON.stringify(unread.place)} is no place the step expects a mark on, and marks on other places are ignored`);
+      }
+      if (step.marks.others !== "ignored") {
+        const own = new Map(step.marks.places.map((entry) => [entry.place, entry.mark]));
+        const dropped = [...earlier].find(([key, mark]) => own.get(key) !== mark);
+        if (dropped) set("lesson.step-places", `${at}/marks/places: an earlier step of the stage ${step.stage} expects or lays ${dropped[1]} on ${JSON.stringify(dropped[0])}, which stays for the stage, and the step neither expects it nor ignores others`);
+      }
+      for (const entry of [...step.marks.places, ...laid]) earlier.set(entry.place, entry.mark);
+      stays.set(step.stage, earlier);
+    }
+    if (step.fork && !step.fork.options.some((option) => option.right === true)) set("lesson.fork-right", `${at}/fork: no option is right`);
+  }
+  const unseen = scenes.find((name) => !viewed.has(name));
+  if (unseen !== undefined) set("lesson.scene-names", `${where}/scenes: ${JSON.stringify(unseen)} is the scene of no step's view`);
 }
 
 // The breach of task.workbook-page by a task on a workbook, a detail, or null: its lines do not fit
@@ -607,6 +735,10 @@ export function checkOpenView(partBytes, viewBytes, { term, validate, version, o
     // The digest is of the open view the part gives, whether or not open-view.yaml is it.
     const given = digest.value;
     const keys = given && typeof given === "object" && !Array.isArray(given) ? Object.keys(given) : null;
+    if (canonicalTextOrNull(view) === null) {
+      problems.push({ file: "part.yaml", line: 0, message: "its open view holds what the canonical text cannot write, a number that is no integer within ±(2^53 − 1): it has no digest" });
+      return problems;
+    }
     const computed = openViewDigestOf(view);
     if (!keys || keys.length !== 1 || keys[0] !== DIGEST_KEY) problems.push({ file: DIGEST_FILE, line: 0, message: `holds ${DIGEST_KEY} alone, the digest of the open view: ${computed}` });
     else if (given[DIGEST_KEY] !== computed) problems.push({ file: DIGEST_FILE, line: 0, message: `${DIGEST_KEY} is ${JSON.stringify(given[DIGEST_KEY])}, and the digest of the open view is ${computed}` });
@@ -619,13 +751,17 @@ export function checkOpenView(partBytes, viewBytes, { term, validate, version, o
 // of the rules of a task that its check shows by itself; each reading names every answer slot; and
 // each verdict is the format's — the item's made of its answer slots', and an answer slot's computed
 // from its check and the value read.
-// A predicate's value in notation gets no verdict here: only module-kit runs Starlark. Returns
-// problems, each { line, message }.
+// A predicate's value in notation gets no verdict here: only module-kit runs Starlark. A vector of
+// state holds the scene of its task, which no other kind's does, and its values are states, any JSON,
+// where every other kind reads a string or null; a state the predicate can read gets no verdict here
+// either. Returns problems, each { line, message }.
 export function checkVerdictVector(bytes, { kind, validate }) {
   const { problems, value } = vectorStart(bytes, validate, "verdict vectors");
   if (!value) return problems;
-  const { item, readings } = value;
+  const { item, readings, scene } = value;
   const slots = answerSlotsOf(item);
+  if (kind === "state" && scene === undefined) problems.push({ line: 0, message: "a vector of state holds the task's scene, which the predicate reads" });
+  if (kind !== "state" && scene !== undefined) problems.push({ line: 0, message: `a vector of ${kind} holds no scene: only a predicate of state reads one` });
   slots.forEach((slot, at) => {
     if (slot.check.kind !== kind) problems.push({ line: 0, message: `answer slot ${at + 1} is checked by ${slot.check.kind}: a vector of ${kind} checks every answer slot by ${kind}` });
     else for (const rule of slotBreaches(slot)) problems.push({ line: 0, message: `answer slot ${at + 1} breaks ${rule}: the item of a vector is one that a task may hold` });
@@ -638,10 +774,15 @@ export function checkVerdictVector(bytes, { kind, validate }) {
       return;
     }
     reading.answer_slots.forEach((given, slot) => {
-      const computed = slotVerdict(slots[slot], given.value);
       const value = JSON.stringify(given.value);
+      if (kind !== "state" && given.value !== null && typeof given.value !== "string") {
+        problems.push({ line: 0, message: `${which}, answer slot ${slot + 1}: ${value} is no value read: a value of ${kind} is a string or null` });
+        return;
+      }
+      const computed = slotVerdict(slots[slot], given.value);
       if (computed === null) {
-        if (given.verdict === "unreadable") problems.push({ line: 0, message: `${which}, answer slot ${slot + 1}: ${value} is in the notation of a predicate, which gives correct, not_yet or unchecked` });
+        const read = kind === "state" ? "a state that the predicate reads" : "in the notation of a predicate";
+        if (given.verdict === "unreadable") problems.push({ line: 0, message: `${which}, answer slot ${slot + 1}: ${value} is ${read}, which gives correct, not_yet or unchecked` });
       } else if (computed.verdict !== given.verdict || computed.reason !== given.reason) {
         problems.push({ line: 0, message: `${which}, answer slot ${slot + 1}: ${value} gets ${shown(computed)}, not ${shown(given)}` });
         return;
@@ -676,6 +817,57 @@ export function checkLeakVector(bytes, { validate }) {
     const same = found.length === leaks.length && found.every((leak) => leaks.includes(leak));
     if (!same) problems.push({ line: 0, message: `text ${at + 1}: the leak check finds ${leaksShown(found)} in ${JSON.stringify(text)}, not ${leaksShown(leaks)}` });
   });
+  return problems;
+}
+
+// A test vector of the mapping of a scene's key: the YAML rules, the schema of such vectors, an item
+// of a task on a widget — its answer slots answered anywhere or by a choice, breaking no rule that a
+// check shows by itself —, and whether each proof maps to its keys.
+export function checkSceneKeyVector(bytes, { validate }) {
+  const { problems, value } = vectorStart(bytes, validate, "scene key vectors");
+  if (!value) return problems;
+  const slots = answerSlotsOf(value.item);
+  slots.forEach((slot, at) => {
+    if (slot.binding !== "anywhere" && slot.binding !== "choice") problems.push({ line: 0, message: `answer slot ${at + 1} is bound ${slot.binding}: a proof maps to a slot answered anywhere or by a choice` });
+    for (const rule of slotBreaches(slot)) problems.push({ line: 0, message: `answer slot ${at + 1} breaks ${rule}: the item of a vector is one that a task may hold` });
+    if (slot.binding === "anywhere" && slots.length > 1) problems.push({ line: 0, message: `answer slot ${at + 1} is bound anywhere beside other slots: a task on a widget holds it alone` });
+    if (slot.check.kind === "choice" && !slot.check.option_keys) problems.push({ line: 0, message: `answer slot ${at + 1} is a choice with no option_keys, which a task on a widget gives each choice` });
+  });
+  if (problems.length) return problems;
+  value.proofs.forEach(({ proof, maps }, at) => {
+    const mapped = proofMaps(value.item, proof);
+    if (mapped !== maps) problems.push({ line: 0, message: `proof ${at + 1}: ${JSON.stringify(proof)} ${mapped ? "maps" : "maps to nothing"}, not as the vector says` });
+  });
+  return problems;
+}
+
+// A vector of the reading of marks: the YAML rules, the schema of such vectors, its words each named
+// once, every word it says marked one of them, and the words that its strokes mark, each once and in
+// any order, as the format text reads them — the same with each threshold 1 percent higher or lower,
+// so that no rounding decides the case.
+export function checkMarkVector(bytes, { validate }) {
+  const { problems, value } = vectorStart(bytes, validate, "mark vectors");
+  if (!value) return problems;
+  const seen = new Set();
+  value.words.forEach((word, at) => {
+    if (seen.has(word.id)) problems.push({ line: 0, message: `word ${at + 1}: ${word.id} is named twice` });
+    seen.add(word.id);
+  });
+  for (const id of value.marked) if (!seen.has(id)) problems.push({ line: 0, message: `marked names ${id}, which is no word of the vector` });
+  if (problems.length) return problems;
+  const marked = readMarks(value.words, value.strokes);
+  const given = new Set(value.marked);
+  for (const id of marked) if (!given.has(id)) problems.push({ line: 0, message: `the strokes mark ${id}, which marked does not hold` });
+  for (const id of value.marked) if (!marked.includes(id)) problems.push({ line: 0, message: `marked holds ${id}, which the strokes do not mark` });
+  if (problems.length) return problems;
+  const reading = JSON.stringify([...marked].sort(byCodeUnits));
+  for (const [name, threshold] of Object.entries(THRESHOLDS)) {
+    for (const factor of [0.99, 1.01]) {
+      if (JSON.stringify(readMarks(value.words, value.strokes, { ...THRESHOLDS, [name]: threshold * factor }).sort(byCodeUnits)) !== reading) {
+        problems.push({ line: 0, message: `the marks change with ${name} at ${threshold * factor}, 1 percent off ${threshold}: a case stands clear of each threshold` });
+      }
+    }
+  }
   return problems;
 }
 
@@ -892,17 +1084,24 @@ function taskRuleProblems(breaches, rule, rules = TASK_RULES) {
 const READING_LIST_FILE = `${READING_LIST_PART}.yaml`;
 
 // The same for the tasks, the lessons and the reading list of a case laid out as a module, with its
-// manifest, its trap catalog, its technique catalog, its solving steps and its skill graph: one of
-// them breaks the rule of the case.
-function moduleRuleProblems({ tasks, lessons, manifest, traps, techniques, "solving-steps": solvingSteps, "skill-graph": skillGraph, [READING_LIST_PART]: readingList }, rule, validateTask) {
+// manifest, its trap catalog, its technique catalog, its class catalog, its solving steps, its memo
+// and its skill graph: one of them breaks the rule of the case.
+function moduleRuleProblems({ tasks, lessons, sceneVectors, manifest, traps, techniques, classes, memo, "solving-steps": solvingSteps, "skill-graph": skillGraph, [READING_LIST_PART]: readingList }, rule, validateTask) {
   const own = IMPLEMENTED_RULES.includes(rule) ? rule : null;
-  const parts = leakPartsOf(manifest, traps, techniques, solvingSteps);
+  const parts = leakPartsOf(manifest, traps, techniques, solvingSteps, classes, memo);
   const expanded = tasks.map(({ file, id, task }) => ({ file, id, ...expandedOf(task, parts, validateTask) }));
+  const onState = new Set(tasks.filter(({ task }) => answeredByState(task)).map(({ id }) => id));
+  const withVectors = new Set(sceneVectors.map(({ id }) => id));
+  for (const { id, breaches } of expanded) {
+    if (onState.has(id) && !withVectors.has(id)) breaches.set(SCENE_VECTORS_RULE, `has an answer slot bound widget and no ${SCENE_VECTORS_PART}/${id}.yaml`);
+  }
+  const orphans = sceneVectors.filter(({ id }) => !onState.has(id)).map(({ file, id }) => ({ file, breaches: new Map([[SCENE_VECTORS_RULE, `no task ${id} of the module has an answer slot bound widget`]]) }));
   const byId = new Map(expanded.map(({ id, tasks: theirs }) => [id, theirs]));
   const files = [
     ...expanded.map(({ file, breaches }) => ({ file, breaches })),
-    ...lessons.map(({ file, lesson }) => ({ file, breaches: new Map([...lessonRuleBreaches(lesson), ...(lessonLeaks(lesson, byId) ? [[LESSON_LEAKS, null]] : [])]) })),
+    ...lessons.map(({ file, lesson }) => ({ file, breaches: new Map([...lessonRuleBreaches(lesson), ...(lessonLeaks(lesson, byId, { techniques, classes }) ? [[LESSON_LEAKS, null]] : [])]) })),
     ...(readingList ? [{ file: READING_LIST_FILE, breaches: readingListBreaches(readingList, skillGraph ?? null) }] : []),
+    ...orphans,
   ];
   const problems = [];
   let ownBroken = false;
@@ -913,6 +1112,9 @@ function moduleRuleProblems({ tasks, lessons, manifest, traps, techniques, "solv
   if (own && !ownBroken) problems.push({ file: "", line: 0, message: `breaks no ${own}` });
   return problems;
 }
+
+// Whether a task's answer is the state of its widget: an answer slot of it is bound widget.
+const answeredByState = (task) => (task.items ?? []).some((item) => answerSlotsOf(item).some((slot) => slot.binding === "widget"));
 
 const leaksShown = (leaks) => (leaks.length ? leaks.map((leak) => JSON.stringify(leak)).join(", ") : "nothing");
 

@@ -18,7 +18,7 @@ type Manifest struct {
 	// built and run by it. It stands at the root of the manifest in every version of the format, so
 	// that a reader finds it before it knows which schemas to read the module by.
 	ModuleFormatVersion formatv0.ModuleFormatVersion `json:"module_format_version"`
-	// The module's ID: novatrail/olympiad-math.
+	// The module's ID: example/number-puzzles.
 	ID formatv0.ModuleID `json:"id"`
 	// The module's version, X.Y.Z.
 	Version formatv0.ModuleVersion `json:"version"`
@@ -30,6 +30,9 @@ type Manifest struct {
 	// What the module is, whom it suits and how it teaches, in at most 8 paragraphs of at most 1000
 	// characters each, in its explanation language: what the page of the module shows.
 	Description []formatv0.Text `json:"description,omitzero"`
+	// The module's icon: a glyph on a colour, which the learner's app draws on the module's tile,
+	// on its card and on its page. A module without one is drawn by the first letter of its title.
+	Icon *Icon `json:"icon,omitzero"`
 	// What the module teaches.
 	Subject formatv0.Subject `json:"subject"`
 	// How the platform gives the module's tasks. adaptive, unless given: the engine chooses the

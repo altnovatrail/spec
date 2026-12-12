@@ -3,8 +3,8 @@
 // Source: novatrail/api/v1/attempt.proto
 
 // The checking of an attempt in the contract between `app` and `api`: the submission of the work
-// and the verdict, the tutor's words and marks, hints, grown-up mode, and "Done" on a task with a
-// rubric — of a task of a module, and of a task from the learner's paper, whose attempts
+// and the verdict, the tutor's words and marks, hints and grown-up mode — of a task of a module,
+// and of a task from the learner's paper, whose attempts
 // `PaperService` begins. What each message means, what never reaches the device, and what a repeat
 // with the same idempotency key answers are the rules of contracts/README.md for
 // the contract between `app` and `api`.
@@ -42,6 +42,8 @@ const (
 	// AttemptServiceGetRungWordsProcedure is the procedure name of the AttemptService's GetRungWords
 	// RPC.
 	AttemptServiceGetRungWordsProcedure = "/novatrail.api.v1.AttemptService/GetRungWords"
+	// AttemptServiceRaiseRungProcedure is the procedure name of the AttemptService's RaiseRung RPC.
+	AttemptServiceRaiseRungProcedure = "/novatrail.api.v1.AttemptService/RaiseRung"
 	// AttemptServiceGetCorrectAnswerWordsProcedure is the procedure name of the AttemptService's
 	// GetCorrectAnswerWords RPC.
 	AttemptServiceGetCorrectAnswerWordsProcedure = "/novatrail.api.v1.AttemptService/GetCorrectAnswerWords"
@@ -104,6 +106,13 @@ var (
 			StreamType: connect.StreamTypeUnary,
 			Schema:     v1.File_novatrail_api_v1_attempt_proto.Services().ByName("AttemptService").Methods().ByName("GetRungWords"),
 			Procedure:  AttemptServiceGetRungWordsProcedure,
+		}
+	})
+	attemptServiceRaiseRungSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_novatrail_api_v1_attempt_proto.Services().ByName("AttemptService").Methods().ByName("RaiseRung"),
+			Procedure:  AttemptServiceRaiseRungProcedure,
 		}
 	})
 	attemptServiceGetCorrectAnswerWordsSpec = sync.OnceValue(func() connect.Spec {
@@ -199,28 +208,43 @@ type AttemptServiceClient interface {
 	// of the reading can say when the work went on to the next model. It names no model and calls
 	// no AI; a Check not going, or done, is `going` false.
 	GetCheckProgress(context.Context, *v1.GetCheckProgressRequest) (*v1.GetCheckProgressResponse, error)
-	// Sends the sheet of a task with a rubric, an essay, for its feedback: one request, reading and
-	// assessment both. Refusals: `CAUSE_ATTEMPT_CLOSED`, before any call of AI,
-	// `CAUSE_KEY_NOT_FOR_PROFILE`, `CAUSE_KEY_ALREADY_USED` and `CAUSE_STILL_GOING`. A repeat with
-	// the same idempotency key gets how the submission ended, without the text read and the words of
-	// the feedback: they are nowhere on the server.
+	// No longer used: no task is an essay. `app` sends none, and `api` answers `unimplemented`.
 	SubmitEssay(context.Context, *v1.SubmitEssayRequest) (*v1.SubmitEssayResponse, error)
-	// "Done" on a task with a rubric: the learner ends the attempt, which is closed
-	// `CLOSE_REASON_DONE`, and the task is solved. Refusals: `CAUSE_NO_SUBMISSION`,
-	// `CAUSE_ATTEMPT_CLOSED` with another close reason, and `CAUSE_KEY_NOT_FOR_PROFILE`; a repeat on
-	// an attempt closed by "Done" gets the same answer. It carries no idempotency key: it repeats by
-	// the attempt's state.
+	// No longer used, as `SubmitEssay`: no task ends by "Done". `app` sends none, and `api` answers
+	// `unimplemented`.
 	Done(context.Context, *v1.DoneRequest) (*v1.DoneResponse, error)
 	// Asks for the words of the rung that a wrong answer gave, sending the work again: the server
-	// keeps no crop. On a task from paper it gives the rung of the ladder the attempt keeps, with no
-	// call of AI and no work, and its marks: with "Show where", the wavy line under the box of the
-	// first mistake the Check gave. Refusals: `CAUSE_NOT_CURRENT`, `CAUSE_NO_RUNG`,
-	// `CAUSE_NO_MORE_WORDS`, `CAUSE_ATTEMPT_CLOSED`, `CAUSE_KEY_NOT_FOR_PROFILE`,
+	// keeps no crop. A wrong answer raises the rung by one from the rung the attempt has, whether a
+	// wrong answer or `RaiseRung` gave it, up to the last. On a task from paper it gives that rung
+	// of the ladder the attempt keeps, with no call of AI and no work, and its marks: with "Show
+	// where", the line marker under the box of the first mistake the Check gave. On a task of a
+	// module its words come by one call of AI with the work, and with "Show where" with the line
+	// marker under the box of the first mistake the model gave: `app` asks them as soon as the
+	// submission is "not yet", whether the tutor's panel is open or not. Refusals:
+	// `CAUSE_NOT_CURRENT`, `CAUSE_NO_RUNG`, `CAUSE_NO_MORE_WORDS` for a wrong answer that raises
+	// no rung, the last one given already, `CAUSE_ATTEMPT_CLOSED`, `CAUSE_KEY_NOT_FOR_PROFILE`,
 	// `CAUSE_KEY_ALREADY_USED` and `CAUSE_STILL_GOING`. A call of AI that gives no words is no
 	// refusal: the answer holds the rung's fallback text and names the outcome. A repeat with the
 	// same idempotency key, or a request for the same wrong answer, gets the words the attempt
 	// keeps, with no AI and no marks.
 	GetRungWords(context.Context, *v1.GetRungWordsRequest) (*v1.GetRungWordsResponse, error)
+	// "More hint": the words of the next rung with no new wrong answer, one rung a request, from the
+	// pop-over of the line marker or from the tutor's panel. It raises the rung the learner reads,
+	// `rung`, by one, up to the last: 3, or on a task from paper the last of the ladder the latest
+	// Check gave. On a task from paper the rung comes from that ladder, with no call of AI and no
+	// work; on a task of a module by one call of AI, with the work of the attempt's last submission
+	// sent again while the sheet has not changed since it, and without work once it has. Its marks
+	// are those of `GetRungWords`: with "Show where", the line marker, when the words came from the
+	// Check's ladder or by a call with the work. The wrong answers and the outcome do not change;
+	// the attempt counts the rungs raised so, for the evidence. Refusals: `CAUSE_NOT_CURRENT` when
+	// `rung` is not the attempt's rung, with the attempt's rung, `CAUSE_NO_RUNG` before the first wrong answer,
+	// `CAUSE_NO_MORE_WORDS` on the last rung, `CAUSE_ATTEMPT_CLOSED`, `CAUSE_KEY_NOT_FOR_PROFILE`,
+	// `CAUSE_KEY_ALREADY_USED` and `CAUSE_STILL_GOING`; on platform AI, on a task of a module,
+	// `CAUSE_QUOTA`, `CAUSE_PLATFORM_LIMIT` and `CAUSE_NOT_ADMITTED` too, and the rung stays as
+	// it was. A call of AI that gives no words is no refusal: the rung is raised, and the answer
+	// holds its fallback text and names the outcome. A repeat with the same idempotency key gets the
+	// words the attempt keeps, with no AI and no marks.
+	RaiseRung(context.Context, *v1.RaiseRungRequest) (*v1.RaiseRungResponse, error)
 	// Asks for the tutor's words after a correct answer, sending the work again, on the attempt that
 	// the answer has just closed. The right is one answer with words: `api` spends it when it gives
 	// the words, and only then. An answer without words — a call of AI that gave none, or words that
@@ -234,7 +258,8 @@ type AttemptServiceClient interface {
 	// `CAUSE_STILL_GOING`.
 	GetCorrectAnswerWords(context.Context, *v1.GetCorrectAnswerWordsRequest) (*v1.GetCorrectAnswerWordsResponse, error)
 	// "Explain differently": the words of the same rung in other words, one call of AI on a rung,
-	// without the work, for the wrong answer it names. Refusals: `CAUSE_NOT_CURRENT`,
+	// without the work, for the wrong answer it names, and for `rung` when "More hint" raised it.
+	// Refusals: `CAUSE_NOT_CURRENT` when either is not the attempt's,
 	// `CAUSE_ALREADY_ASKED`, `CAUSE_NO_RUNG`, `CAUSE_ATTEMPT_CLOSED`, `CAUSE_KEY_NOT_FOR_PROFILE`,
 	// `CAUSE_KEY_ALREADY_USED` and `CAUSE_STILL_GOING`; on platform AI, `CAUSE_QUOTA`,
 	// `CAUSE_PLATFORM_LIMIT` and `CAUSE_NOT_ADMITTED` too: it makes no call without the reserve of
@@ -242,9 +267,10 @@ type AttemptServiceClient interface {
 	// the words the attempt keeps, with no AI.
 	ExplainDifferently(context.Context, *v1.ExplainDifferentlyRequest) (*v1.ExplainDifferentlyResponse, error)
 	// "Hint", a hint the learner asks for, without the work and with no AI: before the first wrong
-	// answer, and on a task with a rubric, the IDs of the task's techniques and its leading question,
+	// answer, the IDs of the task's techniques and its leading question,
 	// when it has one, both empty on a task from paper, which has neither and asks
-	// `GetOpeningWords` instead; after it, the words of the current rung. On a task from paper,
+	// `GetOpeningWords` instead; after it, the words of the current rung, as the wrong answers and
+	// `RaiseRung` raised it. On a task from paper,
 	// once a Check gave the attempt its ladder, it gives the current rung's words from that ladder,
 	// the first rung while the attempt has no wrong answer. Refusals:
 	// `CAUSE_ATTEMPT_CLOSED`. It carries no idempotency key: it repeats by the attempt's state.
@@ -273,7 +299,7 @@ type AttemptServiceClient interface {
 	// as `GetOpeningWords` does, and the attempt keeps it with no verdict shown and no wrong answer
 	// counted; a task of a module has no Check and its work is not read. Refusals:
 	// `CAUSE_ATTEMPT_CLOSED`, `CAUSE_KEY_NOT_FOR_PROFILE`, `CAUSE_KEY_ALREADY_USED` and
-	// `CAUSE_STILL_GOING`; an essay, a question empty or too long, gets `invalid_argument`. A call of AI that gives no words, the quota, the limit of
+	// `CAUSE_STILL_GOING`; a question empty or too long gets `invalid_argument`. A call of AI that gives no words, the quota, the limit of
 	// platform AI and no admission are no refusal: the answer holds the opening question's fallback
 	// text and names the outcome, as do words that fail the leak check or the form check, with no
 	// outcome. A repeat with the same idempotency key gets no words and `repeated`: the server keeps
@@ -357,28 +383,43 @@ type AttemptServiceHandler interface {
 	// of the reading can say when the work went on to the next model. It names no model and calls
 	// no AI; a Check not going, or done, is `going` false.
 	GetCheckProgress(context.Context, *v1.GetCheckProgressRequest) (*v1.GetCheckProgressResponse, error)
-	// Sends the sheet of a task with a rubric, an essay, for its feedback: one request, reading and
-	// assessment both. Refusals: `CAUSE_ATTEMPT_CLOSED`, before any call of AI,
-	// `CAUSE_KEY_NOT_FOR_PROFILE`, `CAUSE_KEY_ALREADY_USED` and `CAUSE_STILL_GOING`. A repeat with
-	// the same idempotency key gets how the submission ended, without the text read and the words of
-	// the feedback: they are nowhere on the server.
+	// No longer used: no task is an essay. `app` sends none, and `api` answers `unimplemented`.
 	SubmitEssay(context.Context, *v1.SubmitEssayRequest) (*v1.SubmitEssayResponse, error)
-	// "Done" on a task with a rubric: the learner ends the attempt, which is closed
-	// `CLOSE_REASON_DONE`, and the task is solved. Refusals: `CAUSE_NO_SUBMISSION`,
-	// `CAUSE_ATTEMPT_CLOSED` with another close reason, and `CAUSE_KEY_NOT_FOR_PROFILE`; a repeat on
-	// an attempt closed by "Done" gets the same answer. It carries no idempotency key: it repeats by
-	// the attempt's state.
+	// No longer used, as `SubmitEssay`: no task ends by "Done". `app` sends none, and `api` answers
+	// `unimplemented`.
 	Done(context.Context, *v1.DoneRequest) (*v1.DoneResponse, error)
 	// Asks for the words of the rung that a wrong answer gave, sending the work again: the server
-	// keeps no crop. On a task from paper it gives the rung of the ladder the attempt keeps, with no
-	// call of AI and no work, and its marks: with "Show where", the wavy line under the box of the
-	// first mistake the Check gave. Refusals: `CAUSE_NOT_CURRENT`, `CAUSE_NO_RUNG`,
-	// `CAUSE_NO_MORE_WORDS`, `CAUSE_ATTEMPT_CLOSED`, `CAUSE_KEY_NOT_FOR_PROFILE`,
+	// keeps no crop. A wrong answer raises the rung by one from the rung the attempt has, whether a
+	// wrong answer or `RaiseRung` gave it, up to the last. On a task from paper it gives that rung
+	// of the ladder the attempt keeps, with no call of AI and no work, and its marks: with "Show
+	// where", the line marker under the box of the first mistake the Check gave. On a task of a
+	// module its words come by one call of AI with the work, and with "Show where" with the line
+	// marker under the box of the first mistake the model gave: `app` asks them as soon as the
+	// submission is "not yet", whether the tutor's panel is open or not. Refusals:
+	// `CAUSE_NOT_CURRENT`, `CAUSE_NO_RUNG`, `CAUSE_NO_MORE_WORDS` for a wrong answer that raises
+	// no rung, the last one given already, `CAUSE_ATTEMPT_CLOSED`, `CAUSE_KEY_NOT_FOR_PROFILE`,
 	// `CAUSE_KEY_ALREADY_USED` and `CAUSE_STILL_GOING`. A call of AI that gives no words is no
 	// refusal: the answer holds the rung's fallback text and names the outcome. A repeat with the
 	// same idempotency key, or a request for the same wrong answer, gets the words the attempt
 	// keeps, with no AI and no marks.
 	GetRungWords(context.Context, *v1.GetRungWordsRequest) (*v1.GetRungWordsResponse, error)
+	// "More hint": the words of the next rung with no new wrong answer, one rung a request, from the
+	// pop-over of the line marker or from the tutor's panel. It raises the rung the learner reads,
+	// `rung`, by one, up to the last: 3, or on a task from paper the last of the ladder the latest
+	// Check gave. On a task from paper the rung comes from that ladder, with no call of AI and no
+	// work; on a task of a module by one call of AI, with the work of the attempt's last submission
+	// sent again while the sheet has not changed since it, and without work once it has. Its marks
+	// are those of `GetRungWords`: with "Show where", the line marker, when the words came from the
+	// Check's ladder or by a call with the work. The wrong answers and the outcome do not change;
+	// the attempt counts the rungs raised so, for the evidence. Refusals: `CAUSE_NOT_CURRENT` when
+	// `rung` is not the attempt's rung, with the attempt's rung, `CAUSE_NO_RUNG` before the first wrong answer,
+	// `CAUSE_NO_MORE_WORDS` on the last rung, `CAUSE_ATTEMPT_CLOSED`, `CAUSE_KEY_NOT_FOR_PROFILE`,
+	// `CAUSE_KEY_ALREADY_USED` and `CAUSE_STILL_GOING`; on platform AI, on a task of a module,
+	// `CAUSE_QUOTA`, `CAUSE_PLATFORM_LIMIT` and `CAUSE_NOT_ADMITTED` too, and the rung stays as
+	// it was. A call of AI that gives no words is no refusal: the rung is raised, and the answer
+	// holds its fallback text and names the outcome. A repeat with the same idempotency key gets the
+	// words the attempt keeps, with no AI and no marks.
+	RaiseRung(context.Context, *v1.RaiseRungRequest) (*v1.RaiseRungResponse, error)
 	// Asks for the tutor's words after a correct answer, sending the work again, on the attempt that
 	// the answer has just closed. The right is one answer with words: `api` spends it when it gives
 	// the words, and only then. An answer without words — a call of AI that gave none, or words that
@@ -392,7 +433,8 @@ type AttemptServiceHandler interface {
 	// `CAUSE_STILL_GOING`.
 	GetCorrectAnswerWords(context.Context, *v1.GetCorrectAnswerWordsRequest) (*v1.GetCorrectAnswerWordsResponse, error)
 	// "Explain differently": the words of the same rung in other words, one call of AI on a rung,
-	// without the work, for the wrong answer it names. Refusals: `CAUSE_NOT_CURRENT`,
+	// without the work, for the wrong answer it names, and for `rung` when "More hint" raised it.
+	// Refusals: `CAUSE_NOT_CURRENT` when either is not the attempt's,
 	// `CAUSE_ALREADY_ASKED`, `CAUSE_NO_RUNG`, `CAUSE_ATTEMPT_CLOSED`, `CAUSE_KEY_NOT_FOR_PROFILE`,
 	// `CAUSE_KEY_ALREADY_USED` and `CAUSE_STILL_GOING`; on platform AI, `CAUSE_QUOTA`,
 	// `CAUSE_PLATFORM_LIMIT` and `CAUSE_NOT_ADMITTED` too: it makes no call without the reserve of
@@ -400,9 +442,10 @@ type AttemptServiceHandler interface {
 	// the words the attempt keeps, with no AI.
 	ExplainDifferently(context.Context, *v1.ExplainDifferentlyRequest) (*v1.ExplainDifferentlyResponse, error)
 	// "Hint", a hint the learner asks for, without the work and with no AI: before the first wrong
-	// answer, and on a task with a rubric, the IDs of the task's techniques and its leading question,
+	// answer, the IDs of the task's techniques and its leading question,
 	// when it has one, both empty on a task from paper, which has neither and asks
-	// `GetOpeningWords` instead; after it, the words of the current rung. On a task from paper,
+	// `GetOpeningWords` instead; after it, the words of the current rung, as the wrong answers and
+	// `RaiseRung` raised it. On a task from paper,
 	// once a Check gave the attempt its ladder, it gives the current rung's words from that ladder,
 	// the first rung while the attempt has no wrong answer. Refusals:
 	// `CAUSE_ATTEMPT_CLOSED`. It carries no idempotency key: it repeats by the attempt's state.
@@ -431,7 +474,7 @@ type AttemptServiceHandler interface {
 	// as `GetOpeningWords` does, and the attempt keeps it with no verdict shown and no wrong answer
 	// counted; a task of a module has no Check and its work is not read. Refusals:
 	// `CAUSE_ATTEMPT_CLOSED`, `CAUSE_KEY_NOT_FOR_PROFILE`, `CAUSE_KEY_ALREADY_USED` and
-	// `CAUSE_STILL_GOING`; an essay, a question empty or too long, gets `invalid_argument`. A call of AI that gives no words, the quota, the limit of
+	// `CAUSE_STILL_GOING`; a question empty or too long gets `invalid_argument`. A call of AI that gives no words, the quota, the limit of
 	// platform AI and no admission are no refusal: the answer holds the opening question's fallback
 	// text and names the outcome, as do words that fail the leak check or the form check, with no
 	// outcome. A repeat with the same idempotency key gets no words and `repeated`: the server keeps
@@ -498,6 +541,7 @@ func RegisterAttemptServiceHandler(server *connect.Server, svc AttemptServiceHan
 		connect.Method{Spec: attemptServiceSubmitEssaySpec(), Handler: adapter.submitEssay},
 		connect.Method{Spec: attemptServiceDoneSpec(), Handler: adapter.done},
 		connect.Method{Spec: attemptServiceGetRungWordsSpec(), Handler: adapter.getRungWords},
+		connect.Method{Spec: attemptServiceRaiseRungSpec(), Handler: adapter.raiseRung},
 		connect.Method{Spec: attemptServiceGetCorrectAnswerWordsSpec(), Handler: adapter.getCorrectAnswerWords},
 		connect.Method{Spec: attemptServiceExplainDifferentlySpec(), Handler: adapter.explainDifferently},
 		connect.Method{Spec: attemptServiceGetHintSpec(), Handler: adapter.getHint},
@@ -532,6 +576,10 @@ func (UnimplementedAttemptServiceHandler) Done(context.Context, *v1.DoneRequest)
 
 func (UnimplementedAttemptServiceHandler) GetRungWords(context.Context, *v1.GetRungWordsRequest) (*v1.GetRungWordsResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, "novatrail.api.v1.AttemptService.GetRungWords is not implemented")
+}
+
+func (UnimplementedAttemptServiceHandler) RaiseRung(context.Context, *v1.RaiseRungRequest) (*v1.RaiseRungResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "novatrail.api.v1.AttemptService.RaiseRung is not implemented")
 }
 
 func (UnimplementedAttemptServiceHandler) GetCorrectAnswerWords(context.Context, *v1.GetCorrectAnswerWordsRequest) (*v1.GetCorrectAnswerWordsResponse, error) {
@@ -613,6 +661,14 @@ func (c *attemptServiceClient) Done(ctx context.Context, req *v1.DoneRequest) (*
 func (c *attemptServiceClient) GetRungWords(ctx context.Context, req *v1.GetRungWordsRequest) (*v1.GetRungWordsResponse, error) {
 	var res v1.GetRungWordsResponse
 	if err := c.client.CallUnary(ctx, attemptServiceGetRungWordsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *attemptServiceClient) RaiseRung(ctx context.Context, req *v1.RaiseRungRequest) (*v1.RaiseRungResponse, error) {
+	var res v1.RaiseRungResponse
+	if err := c.client.CallUnary(ctx, attemptServiceRaiseRungSpec(), req, &res); err != nil {
 		return nil, err
 	}
 	return &res, nil
@@ -754,6 +810,18 @@ func (h attemptServiceHandler) getRungWords(ctx context.Context, _ connect.Spec,
 		return err
 	}
 	res, err := h.svc.GetRungWords(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h attemptServiceHandler) raiseRung(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.RaiseRungRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.RaiseRung(ctx, &req)
 	if err != nil {
 		return err
 	}

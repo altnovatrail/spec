@@ -1,0 +1,7 @@
+# error: unevaluatedProperties at #/classes/find-by-signs
+# A class's tools are the techniques of the catalog, in techniques.
+classes:
+  find-by-signs:
+    title: Find it by its signs
+    signals: [several signs at once]
+    tools: [mark-off]

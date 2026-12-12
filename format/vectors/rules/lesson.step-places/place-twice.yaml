@@ -1,0 +1,26 @@
+# A place stands twice among the marks expected: a card crossed out, and crossed out again.
+id: signs
+title: Signs
+skills: [attributes]
+segments:
+  - interactive:
+      kind: cards
+      scene_schema: 1
+      scenes:
+        horns:
+          scene:
+            groups:
+              - id: cards
+                cards: [{id: A}, {id: B}]
+      walkthrough:
+        steps:
+          - stage: key
+            lines: [Cross out A.]
+            view: {scene: horns, moves: []}
+            marks:
+              tap: cross_out
+              tap_on: [cards]
+              places:
+                - {place: A, mark: cross_out}
+                - {place: A, mark: cross_out}
+              otherwise: Look again.

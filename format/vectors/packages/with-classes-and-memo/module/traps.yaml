@@ -1,0 +1,5 @@
+traps:
+  one-sign-only:
+    description: Checked one sign of several and took the first card that had it.
+    skills: [attributes]
+    trap_advice: Check every sign the question names, one at a time, on each card.

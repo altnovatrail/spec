@@ -4,6 +4,35 @@ package open
 
 import "github.com/altnovatrail/spec/types/formatv0"
 
+// Icon is the open view of formatv0.Icon, the type of common.schema.json#/$defs/icon: its fields
+// marked x-open.
+//
+// The icon of a module or of a course: a glyph of the closed list on a colour of it, which the
+// learner's app draws on its tile in place of the first letter of its title.
+type Icon struct {
+	// The glyph the icon shows, white on its colour.
+	Glyph formatv0.Glyph `json:"glyph"`
+	// The icon colour the glyph stands on.
+	Colour formatv0.Colour `json:"colour"`
+}
+
+// Picture is the open view of formatv0.Picture, the type of common.schema.json#/$defs/picture: its
+// fields marked x-open.
+//
+// A picture alone, beside a text: its path from media/, what it shows and its size, as a picture of
+// a statement has them.
+type Picture struct {
+	// The picture, by its path from media/.
+	Picture formatv0.PicturePath `json:"picture"`
+	// What the picture shows, in words: a screen reader reads it, and it stands in the picture's
+	// place until the picture comes. Empty for a picture that only decorates.
+	Alt string `json:"alt"`
+	// The width the picture is shown at, in CSS px; narrower when the text it stands in is.
+	Width int64 `json:"width"`
+	// The height the picture is shown at, in CSS px, in proportion to its width.
+	Height int64 `json:"height"`
+}
+
 // StatementPart is the open view of formatv0.StatementPart, the type of
 // common.schema.json#/$defs/statement_part: its fields marked x-open.
 //

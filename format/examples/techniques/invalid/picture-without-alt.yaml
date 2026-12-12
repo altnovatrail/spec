@@ -1,0 +1,9 @@
+# error: required at #/techniques/mark-off/picture
+# A technique's picture says what it shows, as a picture of a statement does.
+techniques:
+  mark-off:
+    title: Tick them off
+    picture:
+      picture: pictures/mark-off-table.png
+      width: 240
+      height: 120

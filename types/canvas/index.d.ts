@@ -10,7 +10,11 @@
  * property and an event too. In place of either it may show a task from the learner's paper: the
  * task's crop over a sheet as tracing paper, which the learner moves, hides and writes on, and where
  * the tracing paper lies and the grid the learner chose for the sheet are properties and events as
- * well. The types of the
+ * well. On the tracing paper of a task of a module, or of a step of a lesson, it may host a module's
+ * widget, by the widget protocol: in one panel under the paper's picture, its state told by an
+ * event, its handles called by a method. On a step of a lesson it reads the learner's strokes as
+ * marks on the places — the words of the step's statement and the widget's parts — and judges them
+ * by the step's check marks, at once and on the device. The types of the
  * task, of the worked example and of the manifest are the module format's open views,
  * formatv0/open.
  *
@@ -77,17 +81,35 @@ export type DemoChangeEvent = CustomEvent<DemoState>;
 export interface PaperTask {
   /**
    * The task's picture, a JPEG or a PNG, without the learner's strokes: the crop app cut of the
-   * photo, or, for a task of a module, the module's statement that app drew as text on white, with
-   * the task's picture under it.
+   * photo; for a task of a module, the module's statement that app drew as text on white, with
+   * the task's picture under it; or, for a step of a lesson, the step's statement and its
+   * instruction that app drew so, its words where `words` says, a picture of the same size for
+   * every step of a stage, so that the widget's panel under it does not move from step to step.
    */
   readonly statement: Blob;
   /**
-   * Where the picture comes from: "photo", as it is when absent, or "module". A task of a module
-   * shows the sign "Task of the module" above the paper and offers no "Recognise", whatever
-   * `reading` holds: its statement is the module's text already. Its tracing paper is opaque, white
-   * over the sheet's grid; a photo's lets the grid show through. Any other value is a TypeError.
+   * Where the picture comes from: "photo", as it is when absent; "module"; or "lesson", a step of an
+   * interactive segment of a lesson. A task of a module shows the sign "Task of the module" above
+   * the paper; a step of a lesson shows no sign. Neither offers "Recognise", whatever `reading`
+   * holds: its statement is the module's text already. Their tracing paper is opaque, white over the
+   * sheet's grid; a photo's lets the grid show through. A step's new picture, of another step of the
+   * lesson, keeps the paper where it lies, at its scale, with the strokes on it, as a stage keeps the
+   * learner's marks from step to step; another task's picture lays it at the start again. A new
+   * stage or lesson is a step too: the consumer that would not carry the marks over gives a history
+   * without them. Any other value is a TypeError.
    */
-  readonly source?: "photo" | "module";
+  readonly source?: "photo" | "module" | "lesson";
+  /**
+   * Of a step of a lesson: the words of its statement that are places, each its ID and its box in
+   * the picture's pixels, as app drew them — a word or a phrase that the learner may mark with any
+   * stroke, read as the module format reads a word; canvas lays the marker under a word as soon as a
+   * stroke marks it, before the step is checked, and keeps it there for a word a `keep` of the
+   * history holds. Each ID once, by the format's pattern of a place's ID,
+   * each box at x and y of 0 or more, of a width and a height above 0, within the picture as app
+   * drew it. Absent is none. Words on another paper, an ID twice or not by the pattern, or a box
+   * that is not such a one, are a TypeError.
+   */
+  readonly words?: readonly StatementWord[];
   /**
    * The options of the answer of a task of a module, their texts in the order the consumer gives;
    * absent for a task with none. The element keeps them behind one round button with an icon
@@ -95,10 +117,13 @@ export interface PaperTask {
    * chips on a band across the paper's bottom, each no smaller than 44 × 44 CSS px on the screen as
    * they open, at the sheet's own zoom, within the band's width, a part of it that moves, scales and
    * hides with it, and the learner still writes on the
-   * tracing paper and the sheet beside them. Each new `paper` shuts them behind the button again. A
-   * tap tells an `optiontap`; which option is chosen is the consumer's, `chosen`, and what each
-   * came to, `optionVerdicts`. Options on a task whose `source` is not "module", or a list of
-   * fewer than two, or a text empty or of white space alone, are a TypeError.
+   * tracing paper and the sheet beside them. Each new `paper` of another `statement` shuts them
+   * behind the button again; one of the same `statement` with other options — the options left of
+   * the last answer, in the order the consumer gives — keeps them open, with no option chosen and
+   * none judged. A tap tells an `optiontap`; which option is chosen is the consumer's, `chosen`,
+   * what each came to, `optionVerdicts`, and how the band stands on the last answer,
+   * `optionTries`. Options on a task whose `source` is not "module", or a list of fewer than two,
+   * or a text empty or of white space alone, are a TypeError.
    */
   readonly options?: readonly string[];
   /**
@@ -115,13 +140,86 @@ export interface PaperTask {
   readonly goal?: string;
 }
 
+/** A rectangle in a picture's pixels, from its top left corner. */
+export interface PictureBox {
+  readonly x: number;
+  readonly y: number;
+  readonly width: number;
+  readonly height: number;
+}
+
+/** A word of a step's statement on its picture: its place's ID and its box. */
+export interface StatementWord {
+  readonly id: string;
+  readonly box: PictureBox;
+}
+
+/**
+ * What `checkMarks` gives: "empty", no stroke on the tracing paper, no word kept and no mark of the
+ * program, so nothing to judge; "right",
+ * every place named holds its mark and no other; or "not_yet", with the words of the step's first
+ * entry of `wrong` that matches a wrong place, or its `otherwise`, and whether that entry is the
+ * step's trap. Frozen.
+ */
+export type MarksVerdict =
+  | { readonly verdict: "empty" }
+  | { readonly verdict: "right" }
+  | { readonly verdict: "not_yet"; readonly text: string; readonly trap: boolean };
+
 /** What an option of `PaperTask.options` came to: the program's verdict on it as the answer. */
 export type OptionVerdict = "correct" | "not_yet";
+
+/**
+ * How the band of a task's options stands on its last answer, as the consumer gives it from the
+ * answer of its check. Frozen.
+ */
+export interface OptionTries {
+  /**
+   * "last": one answer is left — the band `#EEF4FF` under its top edge `#CFE0FA`, each option not
+   * judged white in a ring of the accent, inset 1.5 px, its text `#0058B8`, every one taking a tap;
+   * "spent": none is left — the band grey `#F5F5F7`, every option faded to 0.4, the one judged
+   * "not_yet" orange and struck out, and none takes a tap.
+   */
+  readonly state: "last" | "spent";
+  /**
+   * How many answers the task had, a pip for each above the chips: 2, or 1 where the first wrong
+   * option ended a choice of two. On "last" the pip used is orange `#FF9500` and the one left a
+   * ring of the accent; on "spent" every pip is `#C7C7CC`.
+   */
+  readonly tries: 1 | 2;
+  /**
+   * The words beside the pips, as the consumer words them in its language: "One more try — the
+   * last one" on "last", "No tries left" on "spent". `#0058B8` on "last" and `#636366` on
+   * "spent", 600, at 14/17 of the chips' letters; the paper grows by their line, and a screen
+   * reader reads them, not the pips.
+   */
+  readonly line: string;
+}
 
 /** What an `optiontap` tells: the option the learner tapped, by its index in `PaperTask.options`. */
 export interface OptionTap {
   readonly option: number;
 }
+
+/** What a `markpress` tells: the line marker pressed and where it stands on the screen. */
+export interface MarkPress {
+  /** The marker's index in the `marks` of the `Marks` given. */
+  readonly mark: number;
+  /**
+   * The marker's rectangle in CSS pixels of the viewport, from its top left corner, as it stands
+   * when pressed: app places the pop-over of the rung's words at it.
+   */
+  readonly rect: PictureBox;
+}
+
+/**
+ * The event the element sends from its host, bubbling and composed, when the learner presses a
+ * line marker — a tap of the pen that stays within 10 CSS px, or Enter or Space on it under any
+ * tool. The element opens nothing and writes no stroke: app opens the pop-over at `rect`, or closes
+ * it when open, and keeps it by the marker as the sheet scrolls on its own, by the sheet's scroll;
+ * the element sends the event only for a press. Its detail is frozen.
+ */
+export type MarkPressEvent = CustomEvent<MarkPress>;
 
 /**
  * The event the element sends from its host, bubbling and composed, when the learner taps an
@@ -435,6 +533,39 @@ export type HistoryEvent =
       readonly on?: "tracing";
     }
   /**
+   * A mark the program put on a part of the widget on a step of a lesson, or took off: `on` true
+   * puts `mark` on `place`, a part's ID by the module format's pattern of a place's ID, which holds
+   * no mark of the program then; false takes off the one it holds, which no `keep` has fixed. A
+   * tap puts it on or takes it off — a tap of "tick" that turns ✓ to ✗ takes off "tick" and puts
+   * on "cross", two events —, and Check that finds the step right lays the step's `lays`.
+   * It is no action of undo or redo: a second tap takes a tap back. It stands only on a task from
+   * paper, and a sample file of the eval protocol never holds one.
+   */
+  | {
+      readonly kind: "mark";
+      readonly t: number;
+      readonly place: string;
+      readonly mark: "cross_out" | "loop" | "tick" | "cross";
+      readonly on: boolean;
+    }
+  /**
+   * A step of a lesson moved on, one action: the strokes on the tracing paper that lay on the
+   * statement's words, as the reading gives them to words, marking one or not, which it took off,
+   * in the sheet's order; the words that stay marked under the marker from then on, their IDs of
+   * the paper's `words`, each once; and `places`, the parts whose marks of the program it fixes,
+   * those put since the last `keep` and still on, each once, which then take no tap, absent where it
+   * fixes none — none of the three may be empty for all. Undo takes it back no more than it takes back anything before it: moving on
+   * is not undone. It stands only on a task from paper, and a sample file of the eval protocol never
+   * holds one: a lesson's strokes leave no device.
+   */
+  | {
+      readonly kind: "keep";
+      readonly t: number;
+      readonly ids: readonly number[];
+      readonly words: readonly string[];
+      readonly places?: readonly string[];
+    }
+  /**
    * The last action still in force taken back: the stroke it took off, if it was a writing, or the
    * strokes it brought back, if it was an erasing or a clearing — and of a cut, the pieces it took
    * off too; of a move or a scale, the new strokes it took off and those it brought back, and of a
@@ -688,9 +819,16 @@ export interface ExportedPaper {
   /**
    * On a task whose `source` is "module", the PNG of the crop of the visible strokes alone, without
    * the tracing paper's picture or its options: the work of a module that a program checks by its key,
-   * `SheetWork.crop`, and the crop of an essay. Absent on a task from a photo.
+   * `SheetWork.crop`. Absent on a task from a photo.
    */
   readonly strokes?: Blob;
+  /**
+   * Beside `strokes`, where its crop lies on the crop of the work, `submission.crop`: [ymin, xmin,
+   * ymax, xmax] in whole thousandths of the crop of the work's height and width, within 0 to 1000;
+   * min < max. A box the model gives on the crop of the strokes, as the first mistake's with the
+   * words of a rung, app lays on the crop of the work by it, for a mark of that submission.
+   */
+  readonly strokesBox?: readonly [number, number, number, number];
   /** The free sheet beyond the crop: given by `exportForDrawing()` alone. */
   readonly free?: DrawingRoom;
 }
@@ -713,8 +851,10 @@ export type Anchor =
   /** [ymin, xmin, ymax, xmax] in whole thousandths of the crop's height and width; min < max. */
   | { readonly box: readonly [number, number, number, number] };
 
-/** A mark of the tutor's layer: a frame, a wavy line or a verdict, with where it is and its name. */
-export type Mark = FrameMark | WavyLineMark | VerdictMark;
+/**
+ * A mark of the tutor's layer: a frame, a line marker or a verdict, with where it is and its name.
+ */
+export type Mark = FrameMark | LineMarkerMark | VerdictMark;
 
 /** A frame round the place: on a sheet, on a workbook and on a task from paper. */
 export interface FrameMark {
@@ -728,19 +868,25 @@ export interface FrameMark {
 }
 
 /**
- * A wavy line under the place of the first mistake, on a task from paper alone, at a box on the
- * crop of its work, which the profile's hint mode "Show where" brings with the words of a rung.
- * The element draws it under the strokes the box takes, on the sheet or on the
- * tracing paper, over a light halo, so that it holds the contrast of 3:1 over the sheet and over the
- * photo of any page, and puts it in the accessibility tree as it puts a frame, by its name.
+ * A marker under the whole line of the first mistake, at a box on the crop of the work, on a sheet
+ * and on a task from paper, which the profile's hint mode "Show where" brings with the words of a
+ * rung. The element widens the box to the line: the strokes the box takes by the rule of snapping
+ * give the line's band of height, and every stroke the crop shows whose own height lies at least
+ * half within that band joins them; with none taken, the box is the band. It lays the marker under
+ * the line, from its leftmost stroke to its rightmost, in the yellow of its marker with an edge that
+ * holds the contrast of 3:1 over the sheet and over the photo of any page, under the strokes, and
+ * the marker does not narrow. It is a button in the accessibility tree, by its name, which Enter
+ * and Space press under any tool; a press of the pen on it that stays within the tap's 10 CSS px
+ * writes no stroke and sends `markpress`, and one that moves farther writes over the marker, as
+ * the pen does. Under another tool a press on it does what that tool does.
  */
-export interface WavyLineMark {
-  readonly kind: "wavy_line";
+export interface LineMarkerMark {
+  readonly kind: "line_marker";
   /** [ymin, xmin, ymax, xmax] in whole thousandths of the crop's height and width; min < max. */
   readonly at: { readonly box: readonly [number, number, number, number] };
   /**
    * What a screen reader names it, in app's words, in the language of its screen: "Tutor's mark:
-   * where the mistake is". A name empty or of white space alone is a TypeError.
+   * where the mistake is. Open the hint". A name empty or of white space alone is a TypeError.
    */
   readonly name: string;
 }
@@ -803,6 +949,133 @@ export interface PaintStats {
   readonly buffers: readonly { readonly width: number; readonly height: number }[];
 }
 
+/**
+ * The file of a widget kind's bundle, `<kind>.bundle.json` of the widget protocol, as the module
+ * package pins it beside the bundle: the kind, the version of its scene schema, the protocol
+ * version the bundle speaks, the bundle's digest and the two hash sources of its policy. The element
+ * reads the protocol version, and keeps the rest for the consumer, who serves the bundle by it.
+ */
+export interface WidgetBundle {
+  readonly kind: string;
+  /** The version of the kind's scene schema, MAJOR.MINOR: "2.0". */
+  readonly kind_version: string;
+  /** The protocol version the bundle speaks, MAJOR.MINOR: "1.0" to "1.3" for this element. */
+  readonly protocol: string;
+  readonly digest: string;
+  readonly script: string;
+  readonly style: string;
+}
+
+/**
+ * The step of a lesson's walkthrough that the widget lays, by its index from 0 in the segment's
+ * `steps`, and at a fork of moves the option the learner picked, by its index from 0: the params of
+ * the protocol's `view`.
+ */
+export interface WidgetView {
+  readonly step: number;
+  readonly option?: number;
+}
+
+/**
+ * The state to go on from, as a `widgetstate` told it and the consumer kept it: the whole state, its
+ * version and, in a lesson's segment, the step's view it stands on — the protocol's `resume`.
+ */
+export interface WidgetResume {
+  readonly state: unknown;
+  readonly version: number;
+  readonly view?: WidgetView;
+}
+
+/**
+ * A module's widget, which the element hosts in one panel of the tracing paper of a task of a module,
+ * under the paper's picture and above its options: its bundle, what it lays and the seed. The element
+ * reads neither the scene nor the segment, which are the kind's: it passes them on in `init`.
+ */
+export interface Widget {
+  /**
+   * The address of the bundle on the widgets' domain, a registrable domain of its own, which the
+   * consumer's Content Security Policy names alone in `frame-src`: the element sets it as the
+   * iframe's `src`, sandboxed by `allow-scripts` alone. An address that is no absolute http or
+   * https URL is a TypeError.
+   */
+  readonly src: string;
+  /** The bundle's file, which the module package pins beside it. */
+  readonly bundle: WidgetBundle;
+  /** A task's scene, an example's or an explanation's, by the kind's schema; or `segment`. */
+  readonly scene?: unknown;
+  /**
+   * A lesson's segment `interactive` as the widget lays it: its scenes by their names and the view of
+   * each step of its walkthrough, in order, with no text of the lesson; or `scene`.
+   */
+  readonly segment?: {
+    readonly scenes: { readonly [name: string]: unknown };
+    readonly steps: readonly unknown[];
+  };
+  /** The seed, the decimal digits of a whole number from 0 to 2^64 − 1. */
+  readonly seed: string;
+  /** The state to go on from, which a reset lays again no further back than. */
+  readonly resume?: WidgetResume;
+}
+
+/**
+ * Where the widget the element hosts stands: "loading", its panel a skeleton until the widget has
+ * drawn its first frame; "ready"; "failed", by its own word, a load of its iframe after the first, a
+ * message the protocol refuses, or no answer to `init` within 10 s; "closed", by `closeWidget()`.
+ */
+export type WidgetStatus = "loading" | "ready" | "failed" | "closed";
+
+/**
+ * What a `widgetstate` tells: the state's new version, the whole state and the one event that made
+ * it — a move, an undo or a reset, the learner's or the tutor's, or a walkthrough's view laid — as
+ * the widget sent them in the protocol's `state`.
+ */
+export interface WidgetStateChange {
+  readonly version: number;
+  readonly state: unknown;
+  readonly event: { readonly [member: string]: unknown };
+}
+
+/**
+ * The event the element sends from its host, bubbling and composed, at each change of the widget's
+ * state — the learner's move, a call's change, a view laid —, in the order of the versions. Its detail
+ * is frozen.
+ */
+export type WidgetStateEvent = CustomEvent<WidgetStateChange>;
+
+/**
+ * What a `widgetfail` tells: the widget's own code where it sent `failed`; else the element's —
+ * "navigated", a load of its iframe after the first; "refused", a message the protocol refuses, or one
+ * out of its order; "silent", no answer to `init` within 10 s; "rpc:" and the error's code, as
+ * "rpc:-32602", an error in answer to `init`.
+ */
+export interface WidgetFail {
+  readonly code: string;
+}
+
+/**
+ * The event the element sends from its host, bubbling and composed, once, when the widget fails: its
+ * panel shows it failed, never a blank, and the widget is sent nothing more. Its detail is frozen.
+ */
+export type WidgetFailEvent = CustomEvent<WidgetFail>;
+
+/** A call of one of the kind's handles: its name and its arguments, by the kind's handles file. */
+export interface WidgetCall {
+  readonly handle: string;
+  readonly arguments: { readonly [name: string]: unknown };
+}
+
+/**
+ * What a call came to, as the widget answered it: "done", with the version it left and what the
+ * handle gave back; "refused", with the unchanged version and the reason's code; "stale", with the
+ * version now; or "unsent", a call after one that was not done, any call while no widget is ready,
+ * or a call the widget had not answered as it failed or was closed.
+ */
+export type WidgetCallOutcome =
+  | { readonly outcome: "done"; readonly version: number; readonly value?: unknown }
+  | { readonly outcome: "refused"; readonly version: number; readonly reason: string }
+  | { readonly outcome: "stale"; readonly version: number }
+  | { readonly outcome: "unsent" };
+
 /** The events of the element, by their names, for a consumer's map of events. */
 export interface CanvasEventMap {
   historychange: HistoryChangeEvent;
@@ -812,7 +1085,10 @@ export interface CanvasEventMap {
   tracingread: TracingReadEvent;
   gridchange: GridChangeEvent;
   optiontap: OptionTapEvent;
+  markpress: MarkPressEvent;
   penchange: PenChangeEvent;
+  widgetstate: WidgetStateEvent;
+  widgetfail: WidgetFailEvent;
 }
 
 /**
@@ -901,10 +1177,11 @@ export interface CanvasElement extends HTMLElement {
   /**
    * What each option of the task from paper's `options` came to, by its index: "correct" draws it
    * green with a tick, "not_yet" orange and struck out, and `null` as it is. Once one is "correct",
-   * the others are drawn faded. An option judged tells no `optiontap` any more, nor does any once
-   * one is "correct". Empty as a task from paper comes; the consumer sets it as each verdict comes
-   * and gives it back to open the task as it was. A list not of the options' length, or with
-   * another value, is a TypeError.
+   * or once `optionTries` is "spent", the others are drawn faded. An option judged tells no
+   * `optiontap` any more, nor does any once one is "correct" or the tries are spent. Empty as a task
+   * from paper comes, and as other options come; the consumer sets it as each verdict comes and
+   * gives it back to open the task as it was. A list not of the options' length, or with another
+   * value, is a TypeError.
    */
   get optionVerdicts(): readonly (OptionVerdict | null)[];
   set optionVerdicts(verdicts: readonly (OptionVerdict | null)[]);
@@ -919,6 +1196,18 @@ export interface CanvasElement extends HTMLElement {
    */
   get optionChecking(): boolean;
   set optionChecking(checking: boolean);
+  /**
+   * How the band of the task from paper's `options` stands on the last answer: `undefined` before
+   * it — the band as it always is —, as a task from paper comes and as options of another
+   * `statement` come. The consumer sets it from the answer of its check — "last" once the first
+   * wrong option gave the last answer, with the options left as the paper's `options`; "spent"
+   * once the answers are used up — and gives it back to open the task as it was; the element keeps
+   * none of its own and sends no event. A value given without options, or not an `OptionTries` — a
+   * state or a number of tries of another value, or words empty or of white space alone —, is a
+   * TypeError.
+   */
+  get optionTries(): OptionTries | undefined;
+  set optionTries(tries: OptionTries | undefined);
   /**
    * The settings of the pen and the eraser, frozen: canvas's as an element comes. The learner
    * changes them in the popovers of the pen and the eraser, which a `penchange` tells; the consumer
@@ -982,8 +1271,8 @@ export interface CanvasElement extends HTMLElement {
    * sheet or the page it was made on, as its digest tells: one of other strokes or other boxes is a
    * TypeError, and so are marks given before the task and the history, a mark of another kind, a
    * name empty or of white space alone, a group's label the submission has not, a box that is not
-   * whole thousandths with min < max, on a workbook any place but a cell, and a wavy line anywhere
-   * but on a task from paper. A new history puts the
+   * whole thousandths with min < max, on a workbook any place but a cell, a line marker at a cell
+   * or on a workbook. A new history puts the
    * marks back on their strokes, or takes them off. `undefined` takes the marks off. A worked
    * example's sheet has nothing to mark: marks are a TypeError there.
    */
@@ -1049,4 +1338,144 @@ export interface CanvasElement extends HTMLElement {
    * export holds: for app's debug view. False as an element comes.
    */
   paintFlash: boolean;
+  /**
+   * A module's widget, which the element hosts in one panel of the tracing paper of a task of a
+   * module or of a step of a lesson (`paper` of `source` "module" or "lesson"), by the widget protocol: under the paper's picture and above
+   * its options, as wide as the paper, as high as the widget asks by `size`, moving, scaling and
+   * hiding with the paper, under the paper's strokes. The iframe goes into the page sandboxed by
+   * `allow-scripts` alone, its panel a skeleton until the widget has drawn its first frame; it lays
+   * out once, at the width in CSS pixels that the paper has on the screen as the widget comes, and is
+   * scaled with the paper from then on, so that a part stands under the same strokes at any zoom. A
+   * new `paper` of a module or a lesson keeps the widget, its panel under the new picture; a `paper` of a photo,
+   * or `paper` taken away, takes the widget away, sending it nothing, and so does `undefined`. The
+   * same bundle at the same `src`, with the same scene or segment and seed, given in a new object
+   * keeps the widget running, whatever its `resume`, which is read as a widget loads alone; an
+   * element taken off the page and put back loads its widget again from the state it last told, on
+   * the step that state stands on. A widget given without a paper of a
+   * module or a lesson, or whose bundle speaks a protocol version other than 1.0 to 1.3, or with both or neither of
+   * `scene` and `segment`, or with a segment whose step hides a part, `hidden`, for a bundle before
+   * 1.3, which has no such member, is a TypeError.
+   */
+  widget: Widget | undefined;
+  /**
+   * Where the widget stands, `undefined` without one: it tells no event but `widgetfail`.
+   */
+  readonly widgetStatus: WidgetStatus | undefined;
+  /**
+   * The mode the widget runs in: "child", as an element comes, or "grown_up" while the grown-ups'
+   * PIN is open. It goes in `init`, and to a widget that runs as the protocol's `mode`. Another
+   * value is a TypeError.
+   */
+  get widgetMode(): "child" | "grown_up";
+  set widgetMode(mode: "child" | "grown_up");
+  /**
+   * The step of a lesson's segment that the widget lays, sent as the protocol's `view` once set and
+   * once the widget is ready; `init` lays the first step, and a resumed state its own view. The
+   * same step again, in a new object too, sends nothing. Set
+   * without a widget of a segment, or with a step or an option out of the protocol's bounds, it is a
+   * TypeError.
+   */
+  get widgetView(): WidgetView | undefined;
+  set widgetView(view: WidgetView | undefined);
+  /**
+   * Who takes the pointers while the step waits: `false`, as an element comes, for a step that
+   * waits on the learner's marks — every pointer, the pen's and a finger's, is the sheet's, and the
+   * panel takes none, so a stroke over the widget is never a move —; `true` for a step that waits on
+   * a tap or on a state of the widget — every pointer over the panel, the pen's too, is the
+   * widget's, and the sheet takes none, as on a worked example's sheet. A browser sends a press to
+   * the frame on top before it tells the pointer's type, so the element cannot give a finger to a
+   * widget of another origin and keep the pen. While no widget stands on the paper it changes
+   * nothing. What is not a boolean is a TypeError.
+   */
+  widgetActive: boolean;
+  /**
+   * One batch of calls of the widget's handles, from a lesson's hint or the tutor's reply, sent in
+   * order on the state's version now, each as the protocol's `call` with a batch number the element
+   * never gives twice to one widget: it stops at the first that is not done, and resolves with an
+   * outcome for every call given, "unsent" for those after it, or for all while no widget is ready.
+   * Which handle a mode allows is the consumer's to hold. A call whose handle is no name, or whose
+   * arguments are no object, is a TypeError, thrown before anything is sent.
+   */
+  callWidget(calls: readonly WidgetCall[]): Promise<readonly WidgetCallOutcome[]>;
+  /**
+   * Closes the widget at once, as for a bundle withdrawn while it runs: the port closed, the iframe
+   * taken out of the page, nothing sent to the widget and nothing taken from it, and in its panel a
+   * neutral phrase in the element's language. Its status is then "closed". Without a widget it does
+   * nothing.
+   */
+  closeWidget(): void;
+  /**
+   * The mark a tap puts on a part of the widget on the step of a lesson shown, as its check's
+   * `tap` says: "cross_out" or "loop", or "tick", or `undefined`, as an element comes, for a step
+   * of no tap.
+   * While it is set on a paper of a lesson, a press of the pen on the tracing paper that lifts
+   * within 10 CSS px of where it came down, over a part that holds no other place — a card, not
+   * its group, a cell, not its row —, that `tapOn` admits and that no `keep` fixed, writes no
+   * stroke: it puts the mark
+   * on the part, or takes off the one the program put there; with "tick" it puts ✓, "tick", on a
+   * part that holds none, turns it to ✗, "cross", and takes ✗ off, as a cell is filled in —, a
+   * `mark` of the history with a `historychange`; a press over a part `tapOn` does not admit, or
+   * one a `keep` fixed, or over any part after a "right" till the next Check, step moved on, paper or history, does nothing, and
+   * one elsewhere is a stroke, as any. The element draws the program's marks over the widget and
+   * under the strokes, a crossed-out part faded under an even cross, a loop as a ring round the
+   * part, and ✓ and ✗ in the part's middle, wherever the step and the tap.
+   * The consumer sets it for each step, before the learner can press. Any other value is a
+   * TypeError.
+   */
+  tapMark: "cross_out" | "loop" | "tick" | undefined;
+  /**
+   * The parts a tap takes on the step of a lesson shown, as its check's `tap_on` says, by their
+   * IDs: each part named, and each part whose middle a part named holds, by its outline if it has
+   * one, else its box — a group's cards, a column's cells. A tap over a part it does not admit does
+   * nothing, and writes no stroke. `undefined`, as an element comes, admits every part. The
+   * consumer sets it with `tapMark`, for each step. A value that is no array of strings is a
+   * TypeError.
+   */
+  tapOn: readonly string[] | undefined;
+  /**
+   * Judges the learner's marks on a step of a lesson by its check marks, `marks` of the step, at
+   * once and on the device: the element reads the strokes on the tracing paper, by the module
+   * format's reading of marks, against the paper's `words` alone — no stroke on a part of the widget
+   * is read, as scratch —, and takes the marks of the parts from the history: each mark of the
+   * program, put by a tap or laid, is on its part, as the widget last reported its parts. A word a
+   * `keep` of the history holds reads marked. With no word marked or kept and no mark of the
+   * program it gives "empty". A "right" of a step with `lays` lays each of them that its part does
+   * not hold yet, a `mark` of the history each, with a `historychange`. A "not_yet" draws a ring
+   * round each place that holds a wrong mark, over the widget and under the strokes; a place that
+   * only lacks its mark gets none, as a ring there would show the answer. The learner's marks are
+   * never corrected. The rings go at the pen's next touch of the sheet, an erasing, an undo or a redo, a new picture or
+   * view, or once their parts change; "right" takes away the outline of `showHint` too. Without a
+   * paper of a lesson it is a TypeError, and so is a check that is not one by the module format's
+   * schema, or one that names a place the element does not hold at the moment: a part of a widget
+   * that is not ready or whose parts move, or any place while the step's picture is still being
+   * read. The consumer offers the check once the widget is ready and still.
+   */
+  checkMarks(check: open.ExpectedMarks): MarksVerdict;
+  /**
+   * A step of a lesson moves on: of these words of the paper's `words`, those the strokes on the
+   * tracing paper mark now stay under the marker, every stroke that lies on a word of the
+   * statement — one the module format's reading gives to words, on however many, this list's or
+   * not — leaves the paper, and the marks of the program put since the last `keep` are fixed,
+   * one action of the history, a `keep`, with a `historychange`. Undo takes back neither it nor
+   * anything before it: a step moved on is not undone, and the Undo button stands unavailable until
+   * the next action. A word kept stays lit by the history alone, which the consumer keeps for the
+   * stage, so a stage opened again shows it, and `checkMarks` reads it marked, as the marker shows
+   * it, with no stroke on it; a fixed mark stays on its part and takes no tap. It says whether there
+   * was anything to keep, take off or fix; with nothing it does nothing and gives `false`, and while
+   * the step's picture is still being read it keeps no word and takes off no stroke. Without a
+   * paper of a lesson, or with words that are not strings, it is a TypeError.
+   */
+  keepStep(words: readonly string[]): boolean;
+  /**
+   * Sends a step's hint, one call of a handle of the class `show` from the step's `hint`, as a batch
+   * of its own, as `callWidget` does, and once it is done outlines the parts its `arguments.parts`
+   * names among the widget's parts — a dashed outline round each, over the widget, labelled "Pip
+   * shows" in the element's language —, as the shell's handles of the class `show` name them; a call
+   * that names none outlines nothing. The outline holds while the part has not changed since the
+   * call, and goes with a new view, a new picture or words, a new widget, a "right" of `checkMarks`
+   * or another hint; one that comes back after any of them outlines nothing. That the handle is of
+   * the class `show` the consumer holds, from the module's handles file. A call that `callWidget`
+   * refuses is a TypeError too, thrown at once as `callWidget` throws it.
+   */
+  showHint(call: WidgetCall): Promise<WidgetCallOutcome>;
 }

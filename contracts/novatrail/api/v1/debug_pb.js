@@ -4,8 +4,8 @@
 
 // The debug mode in the contract between `app` and `api`: which models serve the calls of
 // AI of a task from paper, past the admission list, and what each call of a model made for the
-// account returned and cost, wherever it was made — a task from paper, a task of a module, an
-// essay, the tutor's words, grown-up mode —, for an account with the right of the mode. A method from an account without the right answers
+// account returned and cost, wherever it was made — a task from paper, a task of a module, the
+// tutor's words, grown-up mode —, for an account with the right of the mode. A method from an account without the right answers
 // `permission_denied` with no `Refusal`, and on a run with the stub of `tutor` `unimplemented`;
 // `app` then shows no debug button. Its rules are those of contracts/README.md for
 // the contract between `app` and `api`.

@@ -9,7 +9,7 @@
 // a module that the layout of the format text names; and admission/, deployment/, legal/,
 // consent-age/ and export/, the schemas and the version of each. Writes the Go of the models — the
 // packages formatv0 and formatv0/open under types/, admissionv0, deploymentv1, legalv3,
-// consentagev1 and exportv11 beside them, and the registry of tools/types/roundtrip — as gofmt
+// consentagev1 and exportv12 beside them, and the registry of tools/types/roundtrip — as gofmt
 // leaves it but for the alignment of a struct's fields, and the TypeScript of the same packages
 // beside it, index.d.ts in each: `just types` runs gofmt on them, and `just types-check` compares
 // them, so run, with the files in the repository. A form of a schema the model does not know
@@ -34,8 +34,11 @@ const CONSENT_AGE = "consent-age";
 const EXPORT = "export";
 const SUFFIX = ".schema.json";
 
-// What the model is built of: { schemas, version, parts }, each schema { name, json }; version is
-// format/VERSION's; parts the terms of the parts of a module, by the layout of the format text.
+// What the model is built of: { schemas, version, parts, options }, each schema { name, json }; version
+// is format/VERSION's; parts the terms of the parts of a module, by the layout of the format text; and
+// the options of buildModel: a widget kind's scene, state and moves, and the arguments of a handle,
+// are JSON by the kind's own schemas in widgets, which the format does not hold, so they hold any
+// JSON value.
 // Throws when one of them cannot be read: format-check names what is wrong with it.
 export function readFormat(root) {
   const schemas = schemasIn(root, SCHEMAS);
@@ -45,7 +48,7 @@ export function readFormat(root) {
   const { layout, problems } = readLayout(text.layoutRows);
   if (problems.length) throw new Error("format/README.md has errors in the layout of a module: run just format-check");
   const parts = [...new Set(layout.map((row) => row.part).filter((part) => part !== null))];
-  return { schemas, version, parts };
+  return { schemas, version, parts, options: { anyValue: true } };
 }
 
 // What the admission table's model is built of: { schemas, version }, as readFormat gives them, of
@@ -95,11 +98,11 @@ export function readConsentAge(root) {
 // What the model of the format of the export is built of: { schemas, version, options }, of
 // export/schemas and export/VERSION, and the options of buildModel: a field of the JSON of a
 // message of protobuf, or of a value of <novatrail-canvas>, and a vector's file, hold any JSON value.
-// It has no open view. Its types are the package exportv11, which holds the part's version 11 alone:
+// It has no open view. Its types are the package exportv12, which holds the part's version 12 alone:
 // another version would need a package of its own, so another one stops the generator.
 export function readExport(root) {
   const version = fs.readFileSync(path.join(root, EXPORT, "VERSION"), "utf8").trim();
-  if (version !== "11") throw new Error(`export/VERSION is ${version}: the types of the format of the export are the package exportv11, of the part's version 11, and another version needs a package of its own`);
+  if (version !== "12") throw new Error(`export/VERSION is ${version}: the types of the format of the export are the package exportv12, of the part's version 12, and another version needs a package of its own`);
   return { schemas: schemasIn(root, `${EXPORT}/schemas`), version, options: { anyValue: true } };
 }
 
@@ -131,12 +134,31 @@ export function pageFiles(root) {
   return [[`${PAGE_DIR}/page.json`, json("format/page.yaml")], ...cases.map((name) => [`${PAGE_DIR}/vectors/${name.replace(/\.yaml$/, ".json")}`, json(`format/vectors/pages/${name}`)])];
 }
 
+// The vectors of the reading of marks as JSON, for code that reads no YAML: each case,
+// format/vectors/marks/<case>.yaml, as types/marks/<case>.json, which the npm package carries. None
+// when the format has no such vectors.
+export const MARKS_DIR = "types/marks";
+export function marksFiles(root) {
+  const vectors = path.join(root, "format", "vectors", "marks");
+  if (!fs.existsSync(vectors)) return [];
+  const cases = fs.readdirSync(vectors).filter((name) => name.endsWith(".yaml")).sort(byCodeUnits);
+  return cases.map((name) => [`${MARKS_DIR}/${name.replace(/\.yaml$/, ".json")}`, jsonOf(root, `format/vectors/marks/${name}`)]);
+}
+
 // The closed list of areas as JSON, for code that reads no YAML: format/areas.yaml as
 // types/areas/areas.json, which the npm package carries. None when the format has no such list.
 export const AREAS_DIR = "types/areas";
 export function areasFiles(root) {
   if (!fs.existsSync(path.join(root, "format", "areas.yaml"))) return [];
   return [[`${AREAS_DIR}/areas.json`, jsonOf(root, "format/areas.yaml")]];
+}
+
+// The closed list of icons as JSON, for code that reads no YAML: format/icons.yaml as
+// types/icons/icons.json, which the npm package carries. None when the format has no such list.
+export const ICONS_DIR = "types/icons";
+export function iconsFiles(root) {
+  if (!fs.existsSync(path.join(root, "format", "icons.yaml"))) return [];
+  return [[`${ICONS_DIR}/icons.json`, jsonOf(root, "format/icons.yaml")]];
 }
 
 // The models and the files of the format, of the admission table, of the deployment configuration,
@@ -146,8 +168,8 @@ export function areasFiles(root) {
 // configuration's, legal the legal texts', consentAge the table of the age of digital consent's
 // and exported the format of the export's.
 export function generate(root) {
-  const { schemas, version, parts } = readFormat(root);
-  const model = buildModel(schemas, parts);
+  const { schemas, version, parts, options } = readFormat(root);
+  const model = buildModel(schemas, parts, options);
   const table = readAdmission(root);
   const admission = { model: buildModel(table.schemas, []), version: table.version };
   const configuration = readDeployment(root);
@@ -158,7 +180,7 @@ export function generate(root) {
   const consentAge = { model: buildModel(ages.schemas, [], ages.options), version: ages.version };
   const exportPart = readExport(root);
   const exported = { model: buildModel(exportPart.schemas, [], exportPart.options), version: exportPart.version };
-  const files = new Map([...goFiles(model, version, admission, deployment, legal, consentAge, exported), ...tsFiles(model, version, admission, deployment, legal, consentAge, exported), ...pageFiles(root), ...areasFiles(root)]);
+  const files = new Map([...goFiles(model, version, admission, deployment, legal, consentAge, exported), ...tsFiles(model, version, admission, deployment, legal, consentAge, exported), ...pageFiles(root), ...areasFiles(root), ...marksFiles(root), ...iconsFiles(root)]);
   return { model, admission: admission.model, deployment: deployment.model, legal: legal.model, consentAge: consentAge.model, exported: exported.model, files };
 }
 

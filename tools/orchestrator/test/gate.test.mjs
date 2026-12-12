@@ -9,7 +9,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { git } from "../../shared.mjs";
 import { main } from "../main.mjs";
-import { GATES, gatedAt, SPEC_GATE } from "../gate.mjs";
+import { GATES, gatedAt, MODULES_GATE, SPEC_GATE } from "../gate.mjs";
 import { commit, world, write } from "./world.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -32,6 +32,16 @@ async function epic(t, repos) {
   assert.equal(up.status, 0, up.err);
   return { w, dir: path.join(w.epics, "e1") };
 }
+
+test("modules, which holds no Go, is gated by the recipes of its own CI", () => {
+  assert.equal(GATES.modules, MODULES_GATE);
+  assert.ok(!MODULES_GATE.some((r) => r.startsWith("ci-")));
+  for (const recipe of ["test", "modules-check", "eval-match", "tasks-test", "widgets-verify"]) assert.ok(MODULES_GATE.includes(recipe), recipe);
+});
+
+test("the TypeScript libraries are gated by their just ci, which runs the browsers", () => {
+  for (const repo of ["canvas", "app", "skill-map", "widgets"]) assert.deepEqual(GATES[repo], ["ci"], repo);
+});
 
 test("SPEC_GATE is spec's ci.yml: each step toolchain.sh spec <recipe> but the release's, and coverage for the tests' parts", () => {
   const ci = read(path.join(HERE, "..", "..", "..", ".github", "workflows", "ci.yml"));

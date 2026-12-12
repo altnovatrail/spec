@@ -1,0 +1,17 @@
+# error: not at #
+# An answer slot bound widget reads the state of the task's widget: a task with none has no state.
+id: state-without-a-widget
+statement:
+  - text: Pick the right card.
+canvas:
+  kind: handwriting_sheet
+items:
+  - answer_slots:
+      - binding: widget
+        check: {kind: state, predicate: "state[\"picked\"] == scene[\"goal\"][\"pick\"]"}
+solution:
+  - text: A is the one.
+skills:
+  primary: [attributes]
+band: first-steps
+difficulty: 1

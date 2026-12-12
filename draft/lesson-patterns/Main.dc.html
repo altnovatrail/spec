@@ -68,7 +68,7 @@ body{margin:0}
 </sc-if>
 </sc-for>
 <sc-for list="{{G.gaps}}" as="g" hint-placeholder-count="0">
-<div data-hit="{{g.id}}" aria-hidden="true" style="position: absolute; left: {{g.x}}px; top: {{g.y}}px; width: {{g.w}}px; height: {{g.h}}px; pointer-events: none"></div>
+<button type="button" data-hit="{{g.id}}" onClick="{{g.tap}}" aria-label="{{g.aria}}" aria-pressed="{{g.pressed}}" aria-hidden="{{g.hidden}}" tabindex="{{g.tab}}" style="position: absolute; left: {{g.x}}px; top: {{g.y}}px; width: {{g.w}}px; height: {{g.h}}px; margin: 0; padding: 0; border: 0; background: transparent; pointer-events: {{g.pe}}; cursor: {{g.cursor}}"></button>
 </sc-for>
 <sc-for list="{{G.letters}}" as="lt" hint-placeholder-count="0">
 <span aria-hidden="true" style="position: absolute; left: {{lt.x}}px; top: {{G.lettersY}}px; width: {{lt.w}}px; font-family: 'Caveat', 'Comic Sans MS', cursive; font-size: {{G.letterFont}}px; font-weight: 700; line-height: {{G.lettersH}}px; text-align: center; color: #23308C; pointer-events: none">{{lt.t}}</span>
@@ -76,6 +76,9 @@ body{margin:0}
 <div aria-hidden="true" style="position: absolute; left: 12px; right: 12px; top: {{G.sepY}}px; height: 1px; background: #E5E5EA"></div>
 <div data-hit="box" aria-hidden="true" style="position: absolute; left: {{G.box.x}}px; top: {{G.box.y}}px; width: {{G.box.w}}px; height: {{G.box.h}}px; pointer-events: none"></div>
 <span style="position: absolute; left: {{G.capX}}px; top: {{G.capY}}px; width: {{G.capW}}px; font-size: {{G.capFont}}px; font-weight: 600; line-height: 16px; color: #3A3A3C">Pip’s box</span>
+<sc-for list="{{G.rings}}" as="rg" hint-placeholder-count="0"><span aria-hidden="true" style="position: absolute; left: {{rg.x}}px; top: {{rg.y}}px; width: {{rg.w}}px; height: {{rg.h}}px; box-sizing: border-box; border: {{rg.bw}}px solid #1D8F4E; border-radius: {{rg.r}}px; pointer-events: none"></span></sc-for>
+<sc-for list="{{G.bars}}" as="br" hint-placeholder-count="0"><span aria-hidden="true" style="position: absolute; left: {{br.x}}px; top: {{br.y}}px; width: {{br.w}}px; height: {{br.h}}px; border-radius: 2px; background: #1D8F4E; pointer-events: none"></span></sc-for>
+<sc-for list="{{G.wrong}}" as="wr" hint-placeholder-count="0"><span aria-hidden="true" style="position: absolute; left: {{wr.x}}px; top: {{wr.y}}px; width: {{wr.w}}px; height: {{wr.h}}px; border-radius: {{wr.r}}; box-shadow: 0 0 0 3px #FF9F0A; pointer-events: none"></span></sc-for>
 <sc-for list="{{G.boxBeads}}" as="b" hint-placeholder-count="3">
 <sc-if value="{{b.hasSep}}" hint-placeholder-val="{{ true }}">
 <div aria-hidden="true" style="position: absolute; left: {{b.sepX}}px; top: {{b.sepY}}px; width: 1px; height: {{b.sepH}}px; background: #E5E5EA"></div>
@@ -168,10 +171,6 @@ body{margin:0}
 </div>
 </sc-if>
 
-<sc-for list="{{v.marks}}" as="m" hint-placeholder-count="0">
-<div style="position: absolute; left: {{m.x}}px; top: {{m.y}}px; width: {{m.w}}px; height: {{m.h}}px; border-radius: {{m.r}}; box-shadow: 0 0 0 2.5px {{m.color}}; pointer-events: none"></div>
-</sc-for>
-
 <sc-for list="{{v.paths}}" as="p" hint-placeholder-count="0">
 <svg width="{{L.sheetW}}" height="{{L.sheetH}}" style="position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible" aria-hidden="true"><path d="{{p.d}}" style="fill: none; stroke: #1D1D1F; stroke-width: {{L.inkW}}px; stroke-linecap: round; stroke-linejoin: round"></path></svg>
 </sc-for>
@@ -251,7 +250,7 @@ body{margin:0}
 </sc-if>
 <sc-if value="{{v.showDemo}}" hint-placeholder-val="{{ true }}">
 <div style="display: flex; align-items: center; gap: 4px; align-self: flex-start; padding: 3px; border-radius: 16px; background: rgba(118,118,128,0.10)">
-<span style="font-size: 11.5px; font-weight: 600; color: #8E8E93; padding: 0 4px 0 8px">макет · нарисовать за ребёнка</span>
+<span style="font-size: 11.5px; font-weight: 600; color: #8E8E93; padding: 0 4px 0 8px">макет · нажать за ребёнка</span>
 <button type="button" onClick="{{v.demoWrong}}" style="height: 28px; padding: 0 10px; border: 0; border-radius: 14px; background: #FFFFFF; color: #C93400; font-family: inherit; font-size: 12px; font-weight: 600; cursor: pointer">с ошибкой</button>
 <button type="button" onClick="{{v.demoRight}}" style="height: 28px; padding: 0 10px; border: 0; border-radius: 14px; background: #FFFFFF; color: #1F7A35; font-family: inherit; font-size: 12px; font-weight: 600; cursor: pointer">верно</button>
 </div>
@@ -329,7 +328,7 @@ body{margin:0}
 
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"device":{"editor":"enum","options":["ipad","phone"],"default":"ipad"},"at":{"editor":"enum","options":["riddle","riddle-picked","stages","key-1","key-1-wrong","key-2-hint","key-2-wrong","key-3-trap","key-4","key-4-right","fork","fork-trap","solo","solo-wrong","recog","recog-right","box","box-right","box-card","end","end-adult"],"default":"riddle"},"$preview":{"width":1194,"height":834}}'>
+<script type="text/x-dc" data-dc-script data-props='{"device":{"editor":"enum","options":["ipad","phone"],"default":"ipad"},"at":{"editor":"enum","options":["riddle","riddle-picked","stages","key-1","key-1-wrong","key-2-hint","key-2-wrong","key-3-trap","key-4","key-4-right","fork","fork-trap","fork-right","solo","solo-wrong","recog","recog-right","box","box-bead-wrong","box-right","box-card","end","end-adult"],"default":"riddle"},"$preview":{"width":1194,"height":834}}'>
 // The pen's stroke as a smooth path: quadratic curves through the midpoints of the points.
 function toD(pts) {
   var f = function (n) { return Math.round(n * 10) / 10; };
@@ -353,68 +352,101 @@ function mk(pts) {
   return { d: toD(pts), pts: pts, bb: bb, closed: closed };
 }
 
-// Whether a point lies inside a loop, the loop's points taken as a closed polygon.
-function inPoly(q, pts) {
-  var c = false;
-  for (var i = 0, j = pts.length - 1; i < pts.length; j = i++) {
-    var a = pts[i], b = pts[j];
-    if ((a[1] > q[1]) !== (b[1] > q[1]) && q[0] < (b[0] - a[0]) * (q[1] - a[1]) / (b[1] - a[1]) + a[0]) { c = !c; }
-  }
-  return c;
-}
-
 var isPlace = function (id) { return /^\d+$/.test(id); };
 var isGap = function (id) { return /^\d+-\d+$/.test(id); };
 var isBead = function (id) { return /^box-/.test(id); };
-var byNum = function (a, b) { return Number(a) - Number(b); };
+var upTo = function (n) { var a = []; for (var i = 1; i <= n; i++) { a.push(String(i)); } return a; };
+var gapsTo = function (n) { var a = []; for (var i = 1; i < n; i++) { a.push(i + '-' + (i + 1)); } return a; };
+var each = function (ids, mark) { return ids.map(function (id) { return { place: id, mark: mark }; }); };
 
-// What the sheet holds, read against the parts of `line`: places "1"…"12", gaps "3-4", the box and its beads.
-// The first lesson's rules, and two more:
-//   a loop holds a group of places when it holds the middle of each, covers at least 0.55 of each,
-//   and holds the middle of no other place — a loop that holds a middle it does not cover reads as nothing;
-//   an open stroke with at least half its points inside a gap's box, 6 px of slack, is a bar in that gap —
-//   the box at least 12 px wide, centred between its places over the beads' edges, as high as the beads;
-//   the bar is tried before the crossing out.
-// A loop round one bead of the box circles it, by the first lesson's rule (at most five times its area).
-function readSheet(strokes, T) {
-  var ids = Object.keys(T);
-  var out = { groups: [], loose: false, bars: {}, circled: {}, crossed: {}, lastBox: null };
-  var inR = function (p, r, pad) { return p[0] >= r.x - pad && p[0] <= r.x + r.w + pad && p[1] >= r.y - pad && p[1] <= r.y + r.h + pad; };
-  var cover = function (bb, r) {
-    var ox = Math.max(0, Math.min(bb[2], r.x + r.w) - Math.max(bb[0], r.x)), oy = Math.max(0, Math.min(bb[3], r.y + r.h) - Math.max(bb[1], r.y));
-    return ox * oy / (r.w * r.h);
-  };
-  var frac = function (st, r) { return st.pts.filter(function (p) { return inR(p, r, 6); }).length / st.pts.length; };
-  strokes.forEach(function (st) {
-    var bb = st.bb, w = bb[2] - bb[0], h = bb[3] - bb[1];
-    if (st.closed) {
-      var held = ids.filter(function (id) {
-        if (!isPlace(id) && !isBead(id)) { return false; }
-        var r = T[id];
-        return inPoly([r.x + r.w / 2, r.y + r.h / 2], st.pts);
-      });
-      if (!held.length) { return; }
-      var places = held.filter(isPlace), beads = held.filter(isBead);
-      if (places.length && !beads.length) {
-        if (places.every(function (id) { return cover(bb, T[id]) >= 0.55; })) { out.groups.push(places.sort(byNum)); } else { out.loose = true; }
-        return;
-      }
-      if (beads.length === 1 && !places.length) {
-        var rb = T[beads[0]];
-        if (cover(bb, rb) >= 0.55 && w * h <= 5 * rb.w * rb.h) { out.circled[beads[0]] = 1; out.lastBox = beads[0]; } else { out.loose = true; }
-        return;
-      }
-      out.loose = true;
-      return;
-    }
-    var best = null, bf = 0;
-    ids.filter(isGap).forEach(function (id) { var n = frac(st, T[id]); if (n > bf) { bf = n; best = id; } });
-    if (best && bf >= 0.5) { out.bars[best] = 1; return; }
-    best = null; bf = 0;
-    ids.filter(function (id) { return isPlace(id) || isBead(id); }).forEach(function (id) { var n = frac(st, T[id]); if (n > bf) { bf = n; best = id; } });
-    if (best && bf >= 0.5) { out.crossed[best] = 1; }
+// What each step of tap expects, as the module would write its check marks: `tap`, the mark a tap
+// puts; `parts`, the parts the tap takes, in their order on the row; `joined`, neighbours of the list
+// tapped drawn as one ring; `one`, a single choice judged at the tap, a tap on another moving the ring.
+// The marks a tap put stay for the stage, so a later step expects them again. The pen reads nothing here:
+// no step of this lesson expects a word, and a stroke on a part is scratch.
+var PART = upTo(3);
+var CHECK = {
+  'key-1': {
+    tap: 'loop', parts: upTo(9), joined: true, places: each(PART, 'loop'),
+    praise: 'Yes: red, red, blue — then it starts again.',
+    wrong: [
+      { place: '1', mark: 'none', text: 'Start at the first bead: tap the part from there.' },
+      { place: '6', mark: 'loop', text: 'That is the part twice. Tap it just once.' },
+      { place: '4', mark: 'loop', text: 'Red, red, blue — and red again: the part has started over. Where does it end?' },
+      { place: '3', mark: 'none', text: 'Red, red — and then? The part ends where it starts again.' }
+    ],
+    otherwise: 'Say the beads aloud from place 1: red, red, blue… Tap them up to where it starts again.'
+  },
+  'key-2': {
+    tap: 'bar', parts: gapsTo(9), places: each(PART, 'loop').concat(each(['3-4', '6-7'], 'bar')),
+    praise: 'Yes: a new copy starts after each blue.',
+    wrong: [
+      { place: '2-3', mark: 'bar', text: 'After red, red the part goes on: blue is in it too.' },
+      { place: '3-4', mark: 'none', text: 'Where does the second copy start? Say the part aloud and tap the gap before it.' },
+      { place: '6-7', mark: 'none', text: 'Is there one more copy? Look after place 6.' }
+    ],
+    otherwise: 'Does a new copy start there? Each copy is red, red, blue.'
+  },
+  'key-3': {
+    tap: 'loop', parts: ['box-red', 'box-blue', 'box-yellow'], one: true,
+    places: each(PART, 'loop').concat(each(['3-4', '6-7'], 'bar'), each(['box-blue'], 'loop')),
+    praise: 'Blue! The last copy started at place 7: red, red, blue.',
+    wrong: [
+      { place: 'box-red', mark: 'loop', trap: true, text: 'Red was just before the ?. Where did the last copy start? Red, red, …' },
+      { place: 'box-yellow', mark: 'loop', text: 'Is yellow anywhere on the string?' }
+    ],
+    otherwise: 'Say the last copy aloud from place 7.'
+  },
+  'fork': {
+    tap: 'loop', parts: ['box-red', 'box-blue', 'box-yellow'], one: true, places: each(['box-yellow'], 'loop'),
+    praise: 'Yellow: red, blue, yellow, yellow — the second copy ends under the ?.',
+    wrong: [],
+    otherwise: 'Go round from the top: red, blue, yellow, …'
+  },
+  'box-1': {
+    tap: 'loop', parts: upTo(8), joined: true, places: each(PART, 'loop'),
+    praise: 'Yes: blue, yellow, yellow — then it starts again.',
+    wrong: [
+      { place: '1', mark: 'none', text: 'Start at the first bead: tap the part from there.' },
+      { place: '6', mark: 'loop', text: 'That is the part twice. Tap it just once.' },
+      { place: '4', mark: 'loop', text: 'Blue, yellow, yellow — and blue again: the part has started over. Where does it end?' },
+      { place: '3', mark: 'none', text: 'Blue, yellow — and then? The part ends where it starts again.' }
+    ],
+    otherwise: 'Say it aloud from place 1: blue, yellow, yellow… Tap it up to where it starts again.'
+  },
+  'box-2': {
+    tap: 'loop', parts: ['box-blue', 'box-yellow', 'box-red'], one: true, places: each(PART, 'loop').concat(each(['box-yellow'], 'loop')),
+    praise: 'Yes! The last copy started at place 7 with blue — so yellow comes next.',
+    wrong: [
+      { place: 'box-blue', mark: 'loop', text: 'Blue starts each copy — and place 7 is that blue. What comes after it?' },
+      { place: 'box-red', mark: 'loop', text: 'Is red anywhere on the string?' }
+    ],
+    otherwise: 'Say the last copy aloud from place 7.'
+  }
+};
+
+// The check marks of a step, as the format gives it and the first lesson's mockup judges it: each place
+// named holds its mark and no other, and no other place holds one. The first entry of wrong that matches
+// a wrong place gives the words; a ring goes round a place that holds a wrong mark, none round one that
+// only lacks its own, as it would show the answer.
+function judgeMarks(check, got) {
+  var held = {};
+  got.forEach(function (m) { (held[m.place] = held[m.place] || []).push(m.mark); });
+  var named = {}, wrong = [];
+  check.places.forEach(function (e) {
+    named[e.place] = true;
+    var marks = held[e.place] || [];
+    if (marks.indexOf(e.mark) < 0) { wrong.push({ at: e.place, mark: 'none' }); }
+    marks.forEach(function (m) { if (m !== e.mark) { wrong.push({ at: e.place, mark: m }); } });
   });
-  return out;
+  got.forEach(function (m) { if (!named[m.place]) { wrong.push({ at: m.place, mark: m.mark }); } });
+  if (!wrong.length) { return { right: true }; }
+  var entry = (check.wrong || []).filter(function (e) {
+    return wrong.some(function (w) { return w.at === e.place && (e.mark === undefined || e.mark === w.mark); });
+  })[0];
+  var rings = [];
+  wrong.forEach(function (w) { if (w.mark !== 'none' && rings.indexOf(w.at) < 0) { rings.push(w.at); } });
+  return { right: false, text: entry ? entry.text : check.otherwise, trap: !!(entry && entry.trap), rings: rings };
 }
 
 // Strokes as a hand would draw them, for the demo buttons and the boards that show a drawn sheet.
@@ -429,7 +461,6 @@ function ellipse(cx, cy, rx, ry) {
   for (var i = 0; i <= 34; i++) { var a = -1.9 + (2 * Math.PI + 0.35) * i / 34; pts.push([cx + Math.cos(a) * (rx + wob(i, 3)), cy + Math.sin(a) * (ry + wob(i, 5))]); }
   return mk(pts);
 }
-function ringAround(r) { return ellipse(r.x + r.w / 2, r.y + r.h / 2, 0.6 * r.w + 5, 0.58 * r.h + 5); }
 function ringGroup(rs) {
   var x0 = Math.min.apply(null, rs.map(function (r) { return r.x; })), y0 = Math.min.apply(null, rs.map(function (r) { return r.y; }));
   var x1 = Math.max.apply(null, rs.map(function (r) { return r.x + r.w; })), y1 = Math.max.apply(null, rs.map(function (r) { return r.y + r.h; }));
@@ -519,25 +550,28 @@ class Component extends DCLogic {
       'key-4-right': { stage: 'key', step: 4, pick1: 'blue' },
       'fork': { stage: 'fork', pick1: 'blue' },
       'fork-trap': { stage: 'fork', pick1: 'blue', forkPick: 0 },
+      'fork-right': { stage: 'fork', pick1: 'blue' },
       'solo': { stage: 'solo', pick1: 'blue' },
       'solo-wrong': { stage: 'solo', pick1: 'blue', tried: [2], opts: true },
       'recog': { stage: 'recog', pick1: 'blue' },
       'recog-right': { stage: 'recog', pick1: 'blue', recog: 0 },
-      'box': { stage: 'box', pick1: 'blue' },
-      'box-right': { stage: 'box', pick1: 'blue' },
-      'box-card': { stage: 'box', pick1: 'blue', ok: true, explain: 0, boxed: true },
+      'box': { stage: 'box', step: 1, pick1: 'blue' },
+      'box-bead-wrong': { stage: 'box', step: 2, pick1: 'blue' },
+      'box-right': { stage: 'box', step: 2, pick1: 'blue' },
+      'box-card': { stage: 'box', step: 2, pick1: 'blue', ok: true, explain: 0, boxed: true },
       'end': { stage: 'end', pick1: 'blue' },
       'end-adult': { stage: 'end', pick1: 'blue', pop: 'adult' }
     };
     return A[at] || A.riddle;
   }
-  // The places that open on a drawn sheet: the demo's hand, then a check or not. 'prior' draws the earlier steps' right marks.
+  // The places that open with taps made: the demo's taps, then a check or not; a single choice is judged at its tap.
+  // 'prior' puts the earlier steps' right marks, fixed, as moving on left them.
   demoOf(at) {
-    var D = { 'stages': ['prior', false], 'key-1-wrong': ['wrong', true], 'key-2-hint': ['prior', false], 'key-2-wrong': ['wrong', true], 'key-3-trap': ['wrong', true], 'key-4': ['prior', false], 'key-4-right': ['right', true], 'solo-wrong': ['wrong', false], 'box-right': ['right', true] };
+    var D = { 'stages': ['prior', false], 'key-1-wrong': ['wrong', true], 'key-2-hint': ['prior', false], 'key-2-wrong': ['wrong', true], 'key-3-trap': ['wrong', true], 'key-4': ['prior', false], 'key-4-right': ['right', true], 'fork-right': ['right', true], 'solo-wrong': ['wrong', false], 'box-bead-wrong': ['wrong', true], 'box-right': ['right', true] };
     return D[at] || null;
   }
   defaults() {
-    return { stage: 'riddle', step: 1, tool: 'pen', ink: {}, fills: {}, hist: {}, sel: null, live: null, verdict: null, marks: [], ok: false, wrongN: 0, pick1: null, tried: [], recog: null, opts: false, hint: false, explain: null, told: false, boxed: false, tech: null, pop: null, role: null, forkPick: null };
+    return { stage: 'riddle', step: 1, tool: 'pen', ink: {}, fills: {}, hist: {}, prog: {}, sel: null, live: null, verdict: null, rings: [], good: [], ok: false, wrongN: 0, pick1: null, tried: [], recog: null, opts: false, hint: false, explain: null, told: false, boxed: false, tech: null, pop: null, role: null, forkPick: null };
   }
   cur() { return Object.assign(this.defaults(), this.fromAt(this.props.at || 'riddle'), this.state || {}); }
   put(patch) { this.setState(Object.assign({}, this.cur(), patch)); }
@@ -567,7 +601,7 @@ class Component extends DCLogic {
     };
     try { return deep(globalThis.document); } catch (e) { return null; }
   }
-  // The places on the sheet, in the sheet's own units, whatever the canvas's zoom.
+  // The parts on the sheet, in the sheet's own units, whatever the canvas's zoom.
   measure(el) {
     var R = el.getBoundingClientRect();
     if (!R.width) { return null; }
@@ -583,11 +617,28 @@ class Component extends DCLogic {
     return T;
   }
 
-  // A move of the widget: a tap on a place or a bead of the box. The pen never makes one.
+  // The step open now, by the name of its check, or null where it waits on no tap of a mark.
+  stepKey(s) {
+    if (s.stage === 'key' && s.step < 4) { return 'key-' + s.step; }
+    if (s.stage === 'fork' && s.forkPick === 2) { return 'fork'; }
+    if (s.stage === 'box' && !s.boxed) { return 'box-' + s.step; }
+    return null;
+  }
+  checkOf(s) { return CHECK[this.stepKey(s)] || null; }
+  progOf(s) { return (s.prog || {})[s.stage] || []; }
+  // Whether a tap on a part puts the step's mark now: a part of the step's tap, not fixed by an earlier step, until the step is right.
+  takesTap(s, id) {
+    var c = this.checkOf(s);
+    if (!c || s.ok || c.parts.indexOf(id) < 0) { return false; }
+    return !this.progOf(s).some(function (m) { return m.place === id && m.fixed; });
+  }
+
+  // A move of the widget — the riddle's guess, a place then a bead of the box to fill it —, or on a step of tap the step's mark.
   canFill(s) { return (s.stage === 'key' && s.step === 4 && !s.ok) || (s.stage === 'solo' && !s.ok); }
   tapPart(id) {
     var s = this.cur(), st = s.stage;
     if (st === 'riddle') { if (isBead(id)) { this.put({ pick1: id.slice(4) }); } return; }
+    if (this.checkOf(s)) { this.tapMark(id); return; }
     if (!this.canFill(s)) { return; }
     var sc = sceneOf(s), f = (s.fills || {})[st] || {};
     if (isPlace(id)) {
@@ -598,8 +649,25 @@ class Component extends DCLogic {
       var nf = Object.assign({}, f); nf[s.sel] = id.slice(4);
       var fills = Object.assign({}, s.fills); fills[st] = nf;
       var hist = Object.assign({}, s.hist); hist[st] = (hist[st] || []).concat(['f:' + s.sel + ':' + (f[s.sel] || '')]);
-      this.put({ fills: fills, hist: hist, sel: null, marks: [] });
+      this.put({ fills: fills, hist: hist, sel: null, rings: [], good: [] });
     }
+  }
+  // A tap of the step's mark: a second tap on the part takes it off; a single choice moves its ring, and is judged at once.
+  // The verdict of a step judged at Check no longer holds once a tap changes its marks. Undo takes back no tap.
+  tapMark(id) {
+    var s = this.cur(), key = this.stepKey(s), c = CHECK[key];
+    if (!this.takesTap(s, id)) { return; }
+    var list = this.progOf(s), held = list.filter(function (m) { return m.place === id; })[0], next;
+    if (c.one) {
+      if (held) { return; }
+      next = list.filter(function (m) { return m.of !== key; }).concat([{ place: id, mark: c.tap, of: key, fixed: false }]);
+    } else {
+      next = held ? list.filter(function (m) { return m !== held; }) : list.concat([{ place: id, mark: c.tap, of: key, fixed: false }]);
+    }
+    var prog = Object.assign({}, s.prog); prog[s.stage] = next;
+    var patch = { prog: prog, verdict: null, rings: [], good: [], role: null };
+    if (c.one) { Object.assign(patch, this.judgeStep(Object.assign({}, s, patch))); }
+    this.put(patch);
   }
   undo() {
     var s = this.cur(), st = s.stage, h = (s.hist[st] || []).slice(), last = h.pop();
@@ -608,143 +676,87 @@ class Component extends DCLogic {
       var f = Object.assign({}, (s.fills || {})[st] || {}), was = last.split(':');
       if (was[2]) { f[was[1]] = was[2]; } else { delete f[was[1]]; }
       var fills = Object.assign({}, s.fills); fills[st] = f;
-      this.put({ fills: fills, hist: hist, marks: [], sel: null });
+      this.put({ fills: fills, hist: hist, rings: [], good: [], sel: null });
       return;
     }
     var all = Object.assign({}, s.ink); all[st] = (s.ink[st] || []).slice(0, -1);
-    this.put({ ink: all, hist: hist, marks: [] });
+    this.put({ ink: all, hist: hist });
   }
 
   runDemo(kind, check, from, n) {
     var self = this;
     var s = this.cur();
-    if (s.stage === 'fork' && s.forkPick !== 2 && kind === 'wrong') { this.put({ forkPick: 0, verdict: null, marks: [] }); return; }
-    var el = this.findInk(from);
-    var T = el && this.measure(el);
-    if (!T || !Object.keys(T).length) {
-      if (n < 15) { this.later(function () { self.runDemo(kind, check, from, n + 1); }, 120); }
-      return;
+    if (s.stage === 'fork' && s.forkPick !== 2 && kind === 'wrong') { this.put({ forkPick: 0, verdict: null, rings: [], ok: false, role: null }); return; }
+    var strokes = [];
+    // On a task of Сам the demo's hand draws scratch on the sheet, which nothing reads.
+    if (s.stage === 'solo') {
+      var el = this.findInk(from);
+      var T = el && this.measure(el);
+      if (!T || !T['1'] || !T['3-4']) {
+        if (n < 15) { this.later(function () { self.runDemo(kind, check, from, n + 1); }, 120); }
+        return;
+      }
+      this.inkEl = el;
+      strokes = [ringGroup([T['1'], T['2'], T['3']]), bar(T['3-4'])];
     }
-    this.inkEl = el;
-    var plan = this.demoPlan(s, kind, T);
-    var ink = Object.assign({}, s.ink); ink[s.stage] = plan.strokes;
-    var hist = Object.assign({}, s.hist); hist[s.stage] = plan.strokes.map(function () { return 'i'; });
-    var patch = { ink: ink, hist: hist, verdict: null, marks: [], ok: false, wrongN: 0, role: null, sel: null };
+    var plan = this.demoPlan(s, kind);
+    var prog = Object.assign({}, s.prog); prog[s.stage] = plan.prog;
+    var ink = Object.assign({}, s.ink); ink[s.stage] = strokes;
+    var hist = Object.assign({}, s.hist); hist[s.stage] = strokes.map(function () { return 'i'; });
+    var patch = { prog: prog, ink: ink, hist: hist, verdict: null, rings: [], good: [], ok: false, wrongN: 0, role: null, sel: null };
     if (plan.fills) { var fills = Object.assign({}, s.fills); fills[s.stage] = plan.fills; patch.fills = fills; hist[s.stage] = hist[s.stage].concat(Object.keys(plan.fills).map(function (id) { return 'f:' + id + ':'; })); }
     if (plan.forkPick !== undefined) { patch.forkPick = plan.forkPick; }
-    if (check) { Object.assign(patch, this.judge(Object.assign({}, s, patch), T, plan.strokes)); }
+    var then = Object.assign({}, s, patch), c = this.checkOf(then);
+    if (check || (c && c.one && plan.prog.length)) { Object.assign(patch, this.judgeStep(then)); }
     if (s.stage === 'solo' && from) { patch.tried = (s.tried || []).concat([kind === 'right' ? 4 : 2]); patch.opts = true; }
     this.put(patch);
   }
 
-  demoPlan(s, kind, T) {
-    var out = [];
-    var add = function (x) { if (x) { out.push(x); } };
-    var rs = function (ids) { return ids.map(function (id) { return T[id]; }).filter(Boolean); };
-    var G = function (ids) { var r = rs(ids); if (r.length === ids.length) { add(ringGroup(r)); } };
-    var O = function (id) { if (T[id]) { add(ringAround(T[id])); } };
-    var B = function (id) { if (T[id]) { add(bar(T[id])); } };
-    var wrong = kind === 'wrong', plan = { strokes: out, fills: null };
+  // The demo's taps, by the parts' IDs: the marks of the stage so far, those of earlier steps fixed.
+  demoPlan(s, kind) {
+    var wrong = kind === 'wrong', plan = { prog: [], fills: null };
+    var put = function (key, ids, mark, fixed) { ids.forEach(function (id) { plan.prog.push({ place: id, mark: mark, of: key, fixed: fixed }); }); };
     if (s.stage === 'key') {
-      var st = s.step, now = function (k) { return kind !== 'prior' && st === k; };
-      if (now(1) && wrong) { G(['1', '2']); } else { G(['1', '2', '3']); }
-      if (st >= 2 && !(kind === 'prior' && st === 2)) { if (now(2) && wrong) { B('2-3'); B('6-7'); } else { B('3-4'); B('6-7'); } }
-      if (st >= 3 && !(kind === 'prior' && st === 3)) { O(now(3) && wrong ? 'box-red' : 'box-blue'); }
+      var st = s.step, now = function (k) { return kind !== 'prior' && st === k; }, upto = function (k) { return st > k || (st === k && kind !== 'prior'); };
+      put('key-1', now(1) && wrong ? ['1', '2'] : PART, 'loop', st > 1);
+      if (upto(2)) { put('key-2', now(2) && wrong ? ['2-3', '6-7'] : ['3-4', '6-7'], 'bar', st > 2); }
+      if (upto(3)) { put('key-3', [now(3) && wrong ? 'box-red' : 'box-blue'], 'loop', st > 3); }
       if (st === 4 && kind !== 'prior') { plan.fills = wrong ? { 9: 'blue', 10: 'red', 11: 'blue', 12: 'blue' } : Object.assign({}, KEY4); }
     }
-    if (s.stage === 'fork') { plan.forkPick = 2; O(wrong ? 'box-blue' : 'box-yellow'); }
-    if (s.stage === 'solo') {
-      G(['1', '2', '3']); B('3-4');
-      if (!wrong) { B('6-7'); B('9-10'); plan.fills = Object.assign({}, SOLO_FULL); }
+    if (s.stage === 'fork') { plan.forkPick = 2; put('fork', [wrong ? 'box-blue' : 'box-yellow'], 'loop', false); }
+    if (s.stage === 'box') {
+      var two = s.step === 2;
+      put('box-1', two || !wrong ? PART : ['1', '2'], 'loop', two);
+      if (two) { put('box-2', [wrong ? 'box-blue' : 'box-yellow'], 'loop', false); }
     }
-    if (s.stage === 'box') { G(['1', '2', '3']); O(wrong ? 'box-blue' : 'box-yellow'); }
+    if (s.stage === 'solo' && !wrong) { plan.fills = Object.assign({}, SOLO_FULL); }
     return plan;
   }
 
-  // The verdict on the sheet, or on the widget's state at step 4, and where its rings go; nothing on the sheet is corrected.
-  judge(s, T, strokes) {
-    var r = readSheet(strokes, T);
-    var res = { kind: 'no', text: '', ring: [], good: [], role: null };
-    var lastG = r.groups.length ? r.groups[r.groups.length - 1] : null, gk = lastG ? lastG.join(',') : '';
-    var copy = gk === '1,2,3' || gk === '4,5,6';
-    var info = function (t) { return { kind: 'info', title: 'Ещё не видно', text: t, ring: [], good: [] }; };
-    if (s.stage === 'key' && s.step === 1) {
-      if (!lastG) { res = info(r.loose ? 'Draw the loop round whole beads.' : 'Loop the part that repeats: draw once round its beads.'); }
-      else if (r.groups.length > 1 || gk === '1,2,3,4,5,6') { res.text = 'That is the part twice. Loop it just once.'; res.ring = ['4', '5', '6']; }
-      else if (copy) { res = { kind: 'ok', text: 'Yes: red, red, blue — then it starts again.', ring: [], good: lastG }; }
-      else if (gk === '1,2') { res.text = 'Red, red — and then? The part ends where it starts again.'; res.ring = ['3']; }
-      else { res.text = 'Say the beads aloud from place 1: red, red, blue… Loop them up to where it starts again.'; res.ring = lastG; }
-    }
-    if (s.stage === 'key' && s.step === 2) {
-      var bars = Object.keys(r.bars), RIGHT = ['3-4', '6-7'];
-      var bad = bars.filter(function (g) { return RIGHT.indexOf(g) < 0; }), miss = RIGHT.filter(function (g) { return bars.indexOf(g) < 0; });
-      if (bad.length) { res.text = bad[0] === '2-3' ? 'After red, red the part goes on: blue is in it too.' : 'Does a new copy start at place ' + bad[0].split('-')[1] + '? Each copy is red, red, blue.'; res.ring = bad; }
-      else if (miss.length === 2) { res = info('Draw a short bar between two beads where a new copy starts.'); }
-      else if (miss.length) { res.text = 'Is there one more copy? Look after place ' + (miss[0] === '6-7' ? 6 : 3) + '.'; }
-      else { res = { kind: 'ok', text: 'Yes: a new copy starts after each blue.', ring: [], good: RIGHT }; }
-    }
-    if (s.stage === 'key' && s.step === 3) {
-      var lb = r.lastBox;
-      if (!lb) { res = info('Circle one bead of Pip’s box — the one for the ?.'); }
-      else if (lb === 'box-red') { res.text = 'Red was just before the ?. Where did the last copy start? Red, red, …'; res.ring = [lb]; res.role = 'trap'; }
-      else if (lb === 'box-yellow') { res.text = 'Is yellow anywhere on the string?'; res.ring = [lb]; }
-      else { res = { kind: 'ok', text: 'Blue! The last copy started at place 7: red, red, blue.', ring: [], good: ['box-blue', '9'] }; }
-    }
-    if (s.stage === 'key' && s.step === 4) {
+  // The verdict: on a step of tap by its check marks, on the program's marks alone; at step 4 on the widget's state.
+  // Where its rings go, by the parts' IDs; nothing the child put is corrected.
+  judgeStep(s) {
+    var c = this.checkOf(s), res;
+    if (c) {
+      // Check before any tap of the step says what to do, and counts no mistake, though the earlier steps' marks stand.
+      var list = this.progOf(s), key = this.stepKey(s);
+      if (!list.some(function (m) { return m.of === key; })) { return { verdict: { kind: 'info', title: 'Лист пуст', text: 'Сначала нажми на бусы: нажатие ставит метку, второе снимает.' }, rings: [], good: [] }; }
+      var r = judgeMarks(c, list);
+      res = r.right ? { kind: 'ok', text: c.praise, ring: [], good: [] } : { kind: 'no', text: r.text, ring: r.rings, good: [], role: r.trap ? 'trap' : null };
+    } else {
       var f = (s.fills || {}).key || {}, wrongP = [], empty = [];
       Object.keys(KEY4).forEach(function (id) { if (!f[id]) { empty.push(id); } else if (f[id] !== KEY4[id]) { wrongP.push(id); } });
-      if (wrongP.length) { res.text = 'Place ' + wrongP[0] + ': which place of its copy is it?'; res.ring = wrongP; }
-      else if (empty.length) { res.text = 'Some places are still empty.'; res.ring = empty; }
+      if (wrongP.length) { res = { kind: 'no', text: 'Place ' + wrongP[0] + ': which place of its copy is it?', ring: wrongP, good: [] }; }
+      else if (empty.length) { res = { kind: 'no', text: 'Some places are still empty.', ring: empty, good: [] }; }
       else { res = { kind: 'ok', text: 'R R B | R R B | R R B | R R B — four copies, each the same.', ring: [], good: ['9', '10', '11', '12'] }; }
     }
-    if (s.stage === 'fork') {
-      var lf = r.lastBox;
-      if (!lf) { res = info('Circle one bead of Pip’s box — the one under the ?.'); }
-      else if (lf !== 'box-yellow') { res.text = 'Go round from the top: red, blue, yellow, …'; res.ring = [lf]; }
-      else { res = { kind: 'ok', text: 'Yellow: red, blue, yellow, yellow — the second copy ends under the ?.', ring: [], good: ['box-yellow', '8'] }; }
-    }
-    if (s.stage === 'box') {
-      var lx = r.lastBox;
-      if (!lastG) { res = info(r.loose ? 'Draw the loop round whole beads.' : 'Loop the part that repeats first: where does it start again?'); }
-      else if (r.groups.length > 1 || gk === '1,2,3,4,5,6') { res.text = 'That is the part twice. Loop it just once.'; res.ring = ['4', '5', '6']; }
-      else if (gk === '1,2') { res.text = 'Blue, yellow — and then? The part ends where it starts again.'; res.ring = ['3']; }
-      else if (!copy) { res.text = 'Say it aloud from place 1: blue, yellow, yellow… Loop it up to where it starts again.'; res.ring = lastG; }
-      else if (!lx) { res = info('Now circle the bead of Pip’s box that goes at the ?.'); }
-      else if (lx === 'box-blue') { res.text = 'Blue starts each copy — and place 7 is that blue. What comes after it?'; res.ring = ['box-blue', '7']; }
-      else if (lx === 'box-red') { res.text = 'Is red anywhere on the string?'; res.ring = [lx]; }
-      else { res = { kind: 'ok', text: 'Yes! The last copy started at place 7 with blue — so yellow comes next.', ring: [], good: lastG.concat(['box-yellow']) }; }
-    }
-
-    var rect = function (id, color) {
-      var t = T[id];
-      if (!t) { return null; }
-      var round = !isGap(id) && id !== 'box';
-      return { x: Math.round(t.x - 5), y: Math.round(t.y - 5), w: Math.round(t.w + 10), h: Math.round(t.h + 10), color: color, r: round ? '50%' : '8px' };
-    };
-    var marks = (res.ring || []).map(function (id) { return rect(id, '#FF9F0A'); })
-      .concat((res.good || []).map(function (id) { return rect(id, '#34C759'); }))
-      .filter(Boolean);
-    var V;
-    if (res.kind === 'ok') { V = { kind: 'ok', title: 'Верно', text: res.text }; }
-    else if (res.kind === 'info') { V = { kind: 'info', title: res.title, text: res.text }; }
-    else { V = { kind: 'no', title: 'Пока нет', text: res.text }; }
-    var patch = { verdict: V, marks: marks, ok: res.kind === 'ok', role: res.role || null };
+    var V = res.kind === 'ok' ? { kind: 'ok', title: 'Верно', text: res.text } : { kind: 'no', title: 'Пока нет', text: res.text };
+    var patch = { verdict: V, rings: res.ring, good: res.good, ok: res.kind === 'ok', role: res.role || null };
     if (res.kind === 'no') { patch.wrongN = (s.wrongN || 0) + 1; }
     return patch;
   }
 
-  check(from) {
-    var s = this.cur();
-    var strokes = s.ink[s.stage] || [];
-    var onState = s.stage === 'key' && s.step === 4;
-    if (!strokes.length && !onState) {
-      this.put({ verdict: { kind: 'info', title: 'Лист пуст', text: 'Сначала отметь на листе: обведи часть или бусину, поставь черту.' }, marks: [] });
-      return;
-    }
-    var el = this.findInk(from);
-    var T = el && this.measure(el);
-    this.put(T ? Object.assign(this.judge(s, T, strokes), { sel: null }) : { verdict: { kind: 'info', title: 'Не вышло', text: 'Лист не прочитан. Попробуй ещё раз.' }, marks: [] });
-  }
+  check() { this.put(Object.assign(this.judgeStep(this.cur()), { sel: null })); }
 
 
   inkDown = (e) => {
@@ -757,7 +769,7 @@ class Component extends DCLogic {
     var s = this.cur();
     if (s.tool === 'eraser') { this.erasing = { r: r, k: k }; this.eraseAt(p); return; }
     this.ink = { r: r, k: k, pts: [p] };
-    this.setState(Object.assign({}, s, { live: toD(this.ink.pts), marks: [] }));
+    this.setState(Object.assign({}, s, { live: toD(this.ink.pts) }));
   };
   inkMove = (e) => {
     if (this.erasing) { var er = this.erasing; this.eraseAt([(e.clientX - er.r.left) * er.k, (e.clientY - er.r.top) * er.k]); return; }
@@ -769,22 +781,28 @@ class Component extends DCLogic {
     ink.pts.push(p);
     this.setState(Object.assign({}, this.cur(), { live: toD(ink.pts) }));
   };
-  // A tap with no stroke on a place or a bead of the box is the finger's move, not the pen's: in the mockup a mouse is both.
+  // A press released within 10 px over a part that takes a tap now is a tap, with no stroke: the step's mark,
+  // or the widget's fill. Anything else is a stroke, scratch on every step. In the mockup a mouse is both pen and finger.
+  // Of the parts a tap may take, the one whose box, grown to 24 by 24 where it is smaller, holds the press and whose middle is nearest.
   inkUp = () => {
     if (this.erasing) { this.erasing = null; return; }
     var ink = this.ink;
     if (!ink) { return; }
     this.ink = null;
-    var s = this.cur();
+    var s = this.cur(), self = this;
     var st = mk(ink.pts);
-    if (this.canFill(s) && Math.max(st.bb[2] - st.bb[0], st.bb[3] - st.bb[1]) < 6) {
+    var c = this.checkOf(s);
+    if ((c || this.canFill(s)) && Math.max(st.bb[2] - st.bb[0], st.bb[3] - st.bb[1]) < 10) {
       var T = this.inkEl && this.measure(this.inkEl), q = ink.pts[0];
-      var hit = T && Object.keys(T).filter(function (id) {
-        if (!isPlace(id) && !isBead(id)) { return false; }
-        var r = T[id], pad = Math.max(3, (24 - r.w) / 2 + 1);
-        return q[0] >= r.x - pad && q[0] <= r.x + r.w + pad && q[1] >= r.y - pad && q[1] <= r.y + r.h + pad;
-      })[0];
-      if (hit) { this.setState(Object.assign({}, s, { live: null })); this.tapPart(hit); return; }
+      var takes = function (id) { return c ? self.takesTap(s, id) : (isPlace(id) || isBead(id)); };
+      var best = null, bd = Infinity;
+      Object.keys(T || {}).filter(takes).forEach(function (id) {
+        var r = T[id], px = Math.max(3, (24 - r.w) / 2 + 1), py = Math.max(3, (24 - r.h) / 2 + 1);
+        if (q[0] < r.x - px || q[0] > r.x + r.w + px || q[1] < r.y - py || q[1] > r.y + r.h + py) { return; }
+        var dd = Math.hypot(q[0] - (r.x + r.w / 2), q[1] - (r.y + r.h / 2));
+        if (dd < bd) { bd = dd; best = id; }
+      });
+      if (best) { this.setState(Object.assign({}, s, { live: null })); this.tapPart(best); return; }
     }
     var all = Object.assign({}, s.ink); all[s.stage] = (all[s.stage] || []).concat([st]);
     var hist = Object.assign({}, s.hist); hist[s.stage] = (hist[s.stage] || []).concat(['i']);
@@ -794,7 +812,7 @@ class Component extends DCLogic {
     var s = this.cur();
     var list = s.ink[s.stage] || [];
     var keep = list.filter(function (st) { return !st.pts.some(function (q) { return Math.hypot(q[0] - p[0], q[1] - p[1]) < 12; }); });
-    if (keep.length !== list.length) { var all = Object.assign({}, s.ink); all[s.stage] = keep; this.setState(Object.assign({}, s, { ink: all, marks: [] })); }
+    if (keep.length !== list.length) { var all = Object.assign({}, s.ink); all[s.stage] = keep; this.setState(Object.assign({}, s, { ink: all })); }
   }
 
   renderVals() {
@@ -852,21 +870,22 @@ class Component extends DCLogic {
 
     var ST = [
       { key: 'riddle', name: 'Загадка', desc: 'нажми бусину, как думаешь — без оценки', mins: '2 мин', chip: { bg: '#FFF0E0', fg: '#A14700' } },
-      { key: 'key', name: 'Ключ', desc: 'обведи часть, поставь черты, обведи бусину, заполни бусы', mins: '5 мин', chip: { bg: '#E5F0FF', fg: '#0058B8' } },
+      { key: 'key', name: 'Ключ', desc: 'нажми бусины части, промежутки между копиями, бусину коробки; заполни бусы', mins: '5 мин', chip: { bg: '#E5F0FF', fg: '#0058B8' } },
       { key: 'fork', name: 'Развилка', desc: 'выбери, что повторяется, — ожерелье покажет', mins: '2 мин', chip: { bg: '#E5F0FF', fg: '#0058B8' } },
       { key: 'solo', name: 'Сам', desc: 'задачи на листе, лесенка подсказок', mins: '4 мин', chip: { bg: '#E3F5E8', fg: '#1F7A35' } },
       { key: 'recog', name: 'Узнай', desc: 'найди похожую задачу, не решая', mins: '1 мин', chip: { bg: '#E3F5E8', fg: '#1F7A35' } },
-      { key: 'box', name: 'Шкатулка', desc: 'обведи часть и бусину, объясни, сохрани приём', mins: '1 мин', chip: { bg: '#F1EBFD', fg: '#5B2FB0' } }
+      { key: 'box', name: 'Шкатулка', desc: 'нажми часть и бусину, объясни, сохрани приём', mins: '1 мин', chip: { bg: '#F1EBFD', fg: '#5B2FB0' } }
     ];
     var idx = 6;
     for (var i = 0; i < ST.length; i++) { if (ST[i].key === s.stage) { idx = i; } }
     var isEnd = s.stage === 'end';
     var cur = isEnd ? null : ST[idx];
 
-    var POINT = { 'key-1': ['1'], 'key-2': ['3-4'], 'key-3': ['7'], 'key-4': ['9', '10', '11', '12'], fork: ['1'], box: ['1'] };
-    var pointAt = s.hint && !s.ok ? (POINT[s.stage === 'key' ? 'key-' + s.step : s.stage] || []) : [];
+    var POINT = { 'key-1': ['1'], 'key-2': ['3-4'], 'key-3': ['7'], 'key-4': ['9', '10', '11', '12'], fork: ['1'], 'box-1': ['1'], 'box-2': ['7'] };
+    var pointAt = s.hint && !s.ok ? (POINT[s.stage === 'key' || s.stage === 'box' ? s.stage + '-' + s.step : s.stage] || []) : [];
     var plain = function (t) { return [{ t: t, hit: '' }]; };
 
+    var tapNow = this.checkOf(s);
     var drawStage = !isEnd && s.stage !== 'riddle' && s.stage !== 'recog' && !(s.stage === 'box' && s.boxed);
     var v = {
       stageLine: isEnd ? 'Урок пройден · 6 из 6' : (cur.name + ' · ' + (idx + 1) + ' из 6'),
@@ -880,7 +899,8 @@ class Component extends DCLogic {
       tricksBtnBg: s.pop === 'tricks' ? '#E9DFFB' : 'rgba(118,118,128,0.12)',
       adultBtnBg: s.pop === 'adult' ? '#FBE5EC' : 'rgba(118,118,128,0.12)',
       canDraw: drawStage, cursor: s.tool === 'eraser' ? 'cell' : 'crosshair',
-      inkAria: this.canFill(s) ? 'Лист: рисуй здесь; нажми на пустое место, потом на бусину коробки' : 'Лист: рисуй здесь',
+      inkAria: tapNow ? (tapNow.one ? 'Лист: перо — черновик; нажми бусину коробки' : (tapNow.tap === 'bar' ? 'Лист: перо — черновик; нажми между бусинами — черта, ещё раз — снять' : 'Лист: перо — черновик; нажми бусину — кольцо, ещё раз — снять'))
+        : (this.canFill(s) ? 'Лист: перо — черновик; нажми на пустое место, потом на бусину коробки' : 'Лист: перо — черновик'),
       pen: function () { set({ tool: 'pen' }); }, eraser: function () { set({ tool: 'eraser' }); },
       penOn: s.tool === 'pen' ? 'true' : 'false', eraserOn: s.tool === 'eraser' ? 'true' : 'false',
       penBg: s.tool === 'pen' ? '#0071E3' : 'transparent', penFg: s.tool === 'pen' ? '#FFFFFF' : '#1D1D1F',
@@ -890,7 +910,6 @@ class Component extends DCLogic {
       demoRight: function (e) { self.runDemo('right', false, e && e.currentTarget, 0); },
       paths: (s.ink[s.stage] || []).map(function (st) { return { d: st.d }; }),
       hasLive: !!s.live, live: s.live || '',
-      marks: s.marks || [],
       showPaper: !isEnd, chip: cur ? { text: cur.name, bg: cur.chip.bg, fg: cur.chip.fg } : { text: '', bg: '', fg: '' },
       showLadder: false, ladderText: '', ladder: [], segs: [], hasInstr: true, instr: '',
       showLine: false, showThumbs: false, thumbs: [], showSigns: false, signs: [],
@@ -933,9 +952,9 @@ class Component extends DCLogic {
       var stp = s.step;
       v.segs = plain('Pip threads a string: red, red, blue, red, red, blue, red, red, ? Which bead comes next?');
       var KS = [
-        { role: 'Заметь', instr: 'Loop the part that repeats — just once.', pip: 'Say the string aloud with me: red, red, blue… Which part comes back? Loop it once.', hint: 'Say the beads aloud from here. When do you hear the start again?' },
-        { role: 'Попробуй', instr: 'Draw a bar in each gap where a new copy begins.', pip: 'Now mark where each new copy starts: a short bar between two beads.', hint: 'Does a copy end here? Say the part aloud.' },
-        { role: 'Вывод', instr: 'Circle the bead of Pip’s box that goes at the ?.', pip: 'Which bead goes at the ? Find it in Pip’s box and circle it.', hint: 'Say the last copy aloud from here.' },
+        { role: 'Заметь', instr: 'Tap each bead of the part that repeats, from the first bead.', pip: 'Say the string aloud with me: red, red, blue… Which part comes back? Tap its beads, and I’ll loop them.', hint: 'Say the beads aloud from here. When do you hear the start again?' },
+        { role: 'Попробуй', instr: 'Tap the gap between two beads where a new copy begins.', pip: 'Now show where each new copy starts: tap between two beads, and I’ll put a bar there.', hint: 'Does a copy end here? Say the part aloud.' },
+        { role: 'Вывод', instr: 'Tap the bead of Pip’s box that goes at the ?.', pip: 'Which bead goes at the ? Find it in Pip’s box and tap it.', hint: 'Say the last copy aloud from here.' },
         { role: 'В тетради', instr: 'Tap a place, then a bead of the box. Fill places 9 to 12.', pip: 'The string is longer now — like in your notebook. Fill the empty places; I’ll write the letters under them.', hint: 'Say the part aloud along the empty places.' }
       ];
       var ks = KS[stp - 1];
@@ -951,11 +970,11 @@ class Component extends DCLogic {
     if (s.stage === 'fork') {
       var picked = s.forkPick;
       v.segs = plain('Read from the top. Which bead is under the ?');
-      v.instr = picked === 2 ? 'Circle the bead of Pip’s box that goes under the ?.' : 'Which part repeats? Tap your choice in Pip’s panel.';
+      v.instr = picked === 2 ? 'Tap the bead of Pip’s box that goes under the ?.' : 'Which part repeats? Tap your choice in Pip’s panel.';
       pip = ['Read the necklace from the top, the way a clock goes. Which part repeats? Try one — the necklace will show you.'];
       hintText = 'Go round from the top and say each bead.';
       v.hasChoices = true; v.choicesCaption = 'Что повторяется?';
-      v.choices = FORKS.map(function (f, j) { return choice(f.text, picked === j, j === 2 ? 'right' : 'wrong', function () { set({ forkPick: j, verdict: null, marks: [], ok: false, role: null }); }); });
+      v.choices = FORKS.map(function (f, j) { return choice(f.text, picked === j, j === 2 ? 'right' : 'wrong', function () { set({ forkPick: j, verdict: null, rings: [], good: [], ok: false, role: null, prog: Object.assign({}, s.prog, { fork: [] }) }); }); });
       if (picked !== null) {
         var fpk = FORKS[picked], upto = fpk.brk ? Number(fpk.brk) : 7;
         for (var q = 1; q <= upto; q++) { deco.ghosts[String(q)] = fpk.part[(q - 1) % fpk.part.length]; }
@@ -968,7 +987,7 @@ class Component extends DCLogic {
       v.showLadder = true; v.ladderText = 'Задача 3 из 4';
       v.ladder = [0, 1, 2, 3].map(function (j) { return { bg: j < 2 ? '#34C759' : (j === 2 ? '#0071E3' : '#FFFFFF'), ring: j > 2 ? 'inset 0 0 0 1.5px #C7C7CC' : 'none' }; });
       v.segs = plain('The beads go on the same way to the end. How many blue beads will the string have?');
-      v.instr = 'Loop, put bars, fill places if it helps. Then choose the answer.';
+      v.instr = 'Fill places if it helps: tap a place, then a bead. The pen is for your own notes. Then choose the answer.';
       pip = ['Your turn. Twelve places, six of them empty. The answer goes in the blue button.'];
       nextOff = !s.ok;
       if (!s.ok && lastTry === 2) { deco.orange = ['7', '8', '9', '10', '11', '12']; }
@@ -1021,11 +1040,12 @@ class Component extends DCLogic {
       var first = s.pick1 && s.pick1 !== 'none' && s.pick1 !== 'yellow' ? s.pick1 : null;
       if (!s.boxed) {
         v.segs = plain('Pip threads a string: blue, yellow, yellow, blue, yellow, yellow, blue, ? Which bead comes next?');
-        v.instr = 'Loop the part that repeats. Circle the bead that goes at the ?.';
+        var b1 = s.step === 1;
+        v.instr = b1 ? 'Tap each bead of the part that repeats, from the first bead.' : 'Tap the bead of Pip’s box that goes at the ?.';
         deco.boxTag = first;
-        pip = [first ? ('Pom’s string again! At the start you chose ' + first + '. Now loop the part that repeats, and circle the bead for the ?.') : 'Pom’s string again! Now loop the part that repeats, and circle the bead for the ?.'];
-        hintText = 'Say the beads aloud from here. When does it start again?';
-        if (s.ok) {
+        pip = [b1 ? (first ? ('Pom’s string again! At the start you chose ' + first + '. Tap the part that repeats first.') : 'Pom’s string again! Tap the part that repeats first.') : 'Now the bead for the ? — tap it in Pip’s box.'];
+        hintText = b1 ? 'Say the beads aloud from here. When does it start again?' : 'Say the last copy aloud from here.';
+        if (s.ok && !b1) {
           pip = ['Why yellow? Tell your grown-up — or choose the reason.'];
           v.hasChoices = true; v.choicesCaption = 'Почему жёлтая?';
           var EX = [['Yellow: blue, yellow, yellow starts again at the last blue.', 'right'], ['Yellow: there are more yellow beads.', 'wrong'], ['Blue: blue came first.', 'wrong']];
@@ -1051,13 +1071,14 @@ class Component extends DCLogic {
 
     // The panel itself.
     var G = { W: 0, H: 0, isRing: false, isRow: false, cx: 0, cy: 0, R: 0, hairX: 0, hairY: 0, hairW: 0, numFont: 10, ghost: 12, places: [], gaps: [], letters: [], lettersY: 0, lettersH: 0, letterFont: 0,
-      sepY: 0, box: { x: 0, y: 0, w: 0, h: 0 }, capX: 0, capY: 0, capW: 0, capFont: 12, boxBeads: [], shown: [], showWay: false, wayD: '', wayHead: '' };
+      sepY: 0, box: { x: 0, y: 0, w: 0, h: 0 }, capX: 0, capY: 0, capW: 0, capFont: 12, boxBeads: [], shown: [], showWay: false, wayD: '', wayHead: '', rings: [], bars: [], wrong: [] };
     if (sc) {
       var g = geom(sc, phone);
       v.showLine = true;
       v.widgetAria = 'Виджет «Линия»: ' + (sc.ring ? 'ожерелье из ' : 'ряд из ') + g.n + ' мест и коробка Пипа';
       var thingAt = function (id) { var b = sc.beads[Number(id) - 1]; return b || fillsNow[id] || ''; };
-      var good = s.stage === 'key' && s.step === 4 && s.ok ? ['9', '10', '11', '12'] : [];
+      var good = s.good || [], progNow = self.progOf(s);
+      var holds = function (id, mark) { return progNow.some(function (m) { return m.place === id && m.mark === mark; }); };
       var r2 = function (x) { return Math.round(x * 10) / 10; };
       G = Object.assign(G, {
         W: g.W, H: g.H, isRing: g.isRing, isRow: g.isRow, cx: g.cx, cy: g.cy, R: g.R, hairX: g.hairX, hairY: g.hairY, hairW: g.hairW, numFont: g.numFont, ghost: g.ghost,
@@ -1071,18 +1092,23 @@ class Component extends DCLogic {
         else { bw = 1.5; o = { bg: '#FFFFFF', fg: '#1D1D1F', letter: '', border: '1.5px dashed #AEAEB2', ring: 'none', aria: 'empty' }; }
         if (deco.orange.indexOf(p.id) >= 0) { o.ring = '0 0 0 3px #FFFFFF, 0 0 0 5.5px #FF9F0A'; }
         if (good.indexOf(p.id) >= 0) { o.ring = '0 0 0 3px #FFFFFF, 0 0 0 5.5px #34C759'; }
-        var tappable = canFill && sc.beads[Number(p.id) - 1] === '';
+        if (holds(p.id, 'loop')) { o.aria += ' — ringed'; }
+        var tappable = (canFill && sc.beads[Number(p.id) - 1] === '') || self.takesTap(s, p.id);
         var gh = deco.ghosts[p.id];
         return {
           id: p.id, tx: r2(p.tx), ty: r2(p.ty), tw: p.tw, th: p.th, d: p.d, bx: r2((p.tw - p.d) / 2), by: r2((p.th - p.d) / 2),
           bg: o.bg, fg: o.fg, letter: o.letter, border: o.border, ring: o.ring, font: Math.round(p.d * 0.42), lh: p.d - 2 * bw,
-          aria: 'Place ' + p.id + ': ' + o.aria, pressed: s.sel === p.id ? 'true' : 'false', tab: tappable ? '0' : '-1', cursor: tappable ? 'pointer' : 'default',
+          aria: 'Place ' + p.id + ': ' + o.aria, pressed: s.sel === p.id || holds(p.id, 'loop') ? 'true' : 'false', tab: tappable ? '0' : '-1', cursor: tappable ? 'pointer' : 'default',
           tap: tappable ? function () { self.tapPart(p.id); } : null,
           num: p.id, nx: r2(p.nx), ny: r2(p.ny), nw: p.nw,
           hasGhost: !!gh, ghostBg: gh ? BEAD[gh].fill : 'transparent', gx: r2(p.cx + p.d * 0.5 - g.ghost * 0.6), gy: r2(p.cy - p.d * 0.5 - g.ghost * 0.4)
         };
       });
-      G.gaps = g.gaps.map(function (x) { return { id: x.id, x: r2(x.x), y: r2(x.y), w: r2(x.w), h: r2(x.h) }; });
+      G.gaps = g.gaps.map(function (x) {
+        var on = self.takesTap(s, x.id), bar = holds(x.id, 'bar');
+        return { id: x.id, x: r2(x.x), y: r2(x.y), w: r2(x.w), h: r2(x.h), hidden: on ? 'false' : 'true', tab: on ? '0' : '-1', pe: on ? 'auto' : 'none', cursor: on ? 'pointer' : 'default',
+          aria: 'Gap ' + x.id.replace('-', '–') + (bar ? ' — bar' : ''), pressed: bar ? 'true' : 'false', tap: on ? function () { self.tapPart(x.id); } : null };
+      });
       if (s.stage === 'key' && s.step === 4) {
         g.places.forEach(function (p, j) {
           var t = thingAt(p.id);
@@ -1094,18 +1120,58 @@ class Component extends DCLogic {
       }
       var boxTappable = s.stage === 'riddle' || (canFill && !!s.sel);
       G.boxBeads = g.boxBeads.map(function (b, j) {
-        var bd = BEAD[b.color], id = 'box-' + b.color, mine = deco.boxPick === b.color, then = deco.boxTag === b.color;
+        var bd = BEAD[b.color], id = 'box-' + b.color, mine = deco.boxPick === b.color, then = deco.boxTag === b.color, ringed = holds(id, 'loop');
+        var bt = boxTappable || self.takesTap(s, id);
         var tw = b.cell, th = b.d + 8;
         return {
           id: id, hasSep: j > 0, sepX: b.cellX, sepY: g.box.y + 4, sepH: b.d,
           tx: b.cellX, ty: g.box.y, tw: tw, th: th, bx: (tw - b.d) / 2, by: 4, d: b.d,
           bg: bd.fill, fg: bd.fg, letter: bd.letter, font: Math.round(b.d * 0.42),
           ring: mine ? '0 0 0 3px #FFFFFF, 0 0 0 5.5px #0071E3' : 'inset 0 0 0 1px rgba(0,0,0,0.18)',
-          aria: 'Pip’s box: ' + b.color, pressed: mine ? 'true' : 'false', tab: boxTappable ? '0' : '-1', cursor: boxTappable ? 'pointer' : 'default',
-          tap: boxTappable ? function () { self.tapPart(id); } : null,
-          hasTag: mine || then, tag: mine ? 'мой выбор' : 'в начале', tagBg: mine ? '#0071E3' : '#8E8E93', tagX: r2(b.cx), tagY: r2(g.box.y - 14)
+          aria: 'Pip’s box: ' + b.color + (ringed ? ' — ringed' : ''), pressed: mine || ringed ? 'true' : 'false', tab: bt ? '0' : '-1', cursor: bt ? 'pointer' : 'default',
+          tap: bt ? function () { self.tapPart(id); } : null,
+          hasTag: mine || then, tag: mine ? 'мой выбор' : 'в начале', tagBg: mine ? '#0071E3' : '#8E8E93', tagX: r2(b.cx), tagY: r2(g.box.y - 14 - (ringed || (s.rings || []).indexOf(id) >= 0 ? 8 : 0))
         };
       });
+      // The program's marks of the stage, laid over the panel as canvas lays them: a green ring round a part tapped,
+      // one ring round neighbours of the step's list where the step joins them, an even bar across a gap,
+      // and an orange ring round each place that holds a wrong mark.
+      var RING = g.isRow ? Math.max(3, Math.min(7, (g.pitch - g.d) / 2 + 2)) : 7, RW = phone ? 2.5 : 3.5;
+      var spot = function (id) {
+        if (isPlace(id)) { var p = g.places[Number(id) - 1]; return p && { cx: p.cx, cy: p.cy, d: p.d }; }
+        var b = g.boxBeads.filter(function (x) { return 'box-' + x.color === id; })[0];
+        return b && { cx: b.cx, cy: b.cy, d: b.d };
+      };
+      var gapOf = function (id) { return g.gaps.filter(function (x) { return x.id === id; })[0]; };
+      var loops = progNow.filter(function (m) { return m.mark === 'loop'; }), ringed = {};
+      loops.forEach(function (m) {
+        if (ringed[m.place]) { return; }
+        var c = CHECK[m.of], run = [m.place];
+        if (c && c.joined) {
+          var order = c.parts, lo = order.indexOf(m.place), hi = lo;
+          var mine = function (id) { return loops.some(function (x) { return x.place === id && x.of === m.of; }); };
+          while (lo > 0 && mine(order[lo - 1])) { lo--; }
+          while (hi < order.length - 1 && mine(order[hi + 1])) { hi++; }
+          run = order.slice(lo, hi + 1);
+        }
+        run.forEach(function (id) { ringed[id] = true; });
+        var a = spot(run[0]), z = spot(run[run.length - 1]);
+        if (!a || !z) { return; }
+        var h = a.d + 2 * RING;
+        G.rings.push({ x: r2(a.cx - h / 2), y: r2(a.cy - h / 2), w: r2(z.cx - a.cx + h), h: r2(h), r: r2(h / 2), bw: RW });
+      });
+      progNow.forEach(function (m) {
+        var gp = m.mark === 'bar' && gapOf(m.place);
+        if (gp) { G.bars.push({ x: r2(gp.x + gp.w / 2 - RW / 2), y: r2(gp.y - 6), w: RW, h: r2(gp.h + 12) }); }
+      });
+      G.wrong = (s.rings || []).map(function (id) {
+        var gp = isGap(id) && gapOf(id);
+        if (gp) { return { x: r2(gp.x - 4), y: r2(gp.y - 9), w: r2(gp.w + 8), h: r2(gp.h + 18), r: '8px' }; }
+        var a = spot(id);
+        if (!a) { return null; }
+        var w = a.d + 2 * RING + 8;
+        return { x: r2(a.cx - w / 2), y: r2(a.cy - w / 2), w: r2(w), h: r2(w), r: '50%' };
+      }).filter(Boolean);
       var tagged = false, clampX = function (x) { return Math.max(54, Math.min(g.W - 54, x)); };
       G.shown = pointAt.map(function (id) {
         var box;
@@ -1137,31 +1203,40 @@ class Component extends DCLogic {
     v.callAdult = !s.ok && (s.wrongN || 0) >= 3;
     if (s.stage === 'fork' && s.role === 'trap') { v.showSteps = false; }
 
-    var canCheck = drawStage && !s.ok && s.stage !== 'solo' && !(s.stage === 'fork' && s.forkPick !== 2);
+    // Check judges a step of taps that is no single choice, and step 4's state; a single choice is judged at its tap.
+    var canCheck = drawStage && !s.ok && s.stage !== 'solo' && (tapNow ? !tapNow.one : (s.stage === 'key' && s.step === 4));
     v.showHint = !isEnd && !s.ok && !s.hint && !!hintText;
     v.showDemo = drawStage && !s.ok;
     v.askHint = function () { set({ hint: true }); };
     if (canCheck) {
       v.primaryLabel = 'Проверить';
-      v.primary = function (e) { self.check(e && e.currentTarget); };
+      v.primary = function () { self.check(); };
       nextOff = false;
     } else if (isEnd) {
       v.primaryLabel = 'Следующий урок'; v.primary = v.restart; nextOff = false;
     } else {
-      if (s.stage === 'fork' && !s.ok) { nextLabel = 'Проверить'; nextOff = true; }
+      if ((s.stage === 'fork' || tapNow) && !s.ok) { nextOff = true; }
       v.primaryLabel = nextLabel;
       v.primary = function (e) {
         if (nextOff) { return; }
-        var fresh = { verdict: null, marks: [], ok: false, wrongN: 0, hint: false, role: null, pop: null, sel: null };
-        if (s.stage === 'riddle') { set(Object.assign(fresh, { stage: 'key', step: 1 })); }
+        var fresh = { verdict: null, rings: [], good: [], ok: false, wrongN: 0, hint: false, role: null, pop: null, sel: null };
+        // A stage entered afresh opens at its first step, with none of its marks from an earlier pass.
+        var enter = function (stage) { var prog = Object.assign({}, s.prog); prog[stage] = []; return Object.assign(fresh, { stage: stage, step: 1, prog: prog }); };
+        // Moving on fixes the stage's marks: they stay drawn, read on every later step of the stage, and take no tap.
+        var fixed = function () { var prog = Object.assign({}, s.prog); prog[s.stage] = self.progOf(s).map(function (m) { return Object.assign({}, m, { fixed: true }); }); return prog; };
+        if (s.stage === 'riddle') { set(enter('key')); }
         else if (s.stage === 'key') {
-          if (s.step < 4) { set(Object.assign(fresh, { step: s.step + 1 })); }
-          else { set(Object.assign(fresh, { stage: 'fork' })); }
+          if (s.step < 4) { set(Object.assign(fresh, { step: s.step + 1, prog: fixed() })); }
+          else { set(Object.assign(enter('fork'), { forkPick: null })); }
         }
-        else if (s.stage === 'fork') { set(Object.assign(fresh, { stage: 'solo' })); }
-        else if (s.stage === 'solo') { set(Object.assign(fresh, { stage: 'recog' })); }
-        else if (s.stage === 'recog') { set(Object.assign(fresh, { stage: 'box' })); }
-        else if (s.stage === 'box') { if (!s.boxed) { set({ boxed: true, verdict: null, marks: [] }); } else { set(Object.assign(fresh, { stage: 'end' })); } }
+        else if (s.stage === 'fork') { set(enter('solo')); }
+        else if (s.stage === 'solo') { set(enter('recog')); }
+        else if (s.stage === 'recog') { set(Object.assign(enter('box'), { boxed: false, explain: null, told: false })); }
+        else if (s.stage === 'box') {
+          if (!s.boxed && s.step === 1) { set(Object.assign(fresh, { step: 2, prog: fixed() })); }
+          else if (!s.boxed) { set({ boxed: true, verdict: null, rings: [] }); }
+          else { set(enter('end')); }
+        }
       };
     }
     v.primaryOff = nextOff ? 'true' : 'false';
@@ -1172,7 +1247,7 @@ class Component extends DCLogic {
     v.popOpen = !!s.pop;
     v.popIsStages = s.pop === 'stages'; v.popIsTricks = s.pop === 'tricks'; v.popIsAdult = s.pop === 'adult';
     v.popTitle = s.pop === 'stages' ? 'Этапы урока' : (s.pop === 'tricks' ? 'Мои приёмы' : 'Для взрослого');
-    v.popSub = s.pop === 'stages' ? 'около 15 минут · можно перейти на любой' : (s.pop === 'tricks' ? 'Olympiad tasks, grade 1 · 2 приёма' : 'What comes next · прочитать за 2 минуты');
+    v.popSub = s.pop === 'stages' ? 'около 15 минут · можно перейти на любой' : (s.pop === 'tricks' ? 'Olympiad Maths, grade 1 · 2 приёма' : 'What comes next · прочитать за 2 минуты');
     var sheet = 'position: absolute; left: 0; bottom: 0; width: 390px; max-height: 640px; border-radius: 28px 28px 0 0;';
     if (phone) { v.popStyle = sheet; }
     else if (s.pop === 'stages') { v.popStyle = 'position: absolute; left: 16px; top: 68px; width: 400px; max-height: 560px; border-radius: 18px;'; }
@@ -1188,7 +1263,7 @@ class Component extends DCLogic {
         dotBg: state === 'done' ? '#34C759' : (state === 'now' ? '#0071E3' : '#FFFFFF'),
         dotFg: state === 'todo' ? '#6E6E73' : '#FFFFFF',
         dotRing: state === 'todo' ? 'inset 0 0 0 1.5px #C7C7CC' : 'none',
-        jump: function () { set({ stage: x.key, step: 1, pop: null, hint: false, verdict: null, marks: [], ok: false, wrongN: 0, role: null, tech: null, explain: null, told: false, boxed: false, tried: [], recog: null, opts: false, forkPick: null, sel: null }); }
+        jump: function () { var prog = Object.assign({}, s.prog); prog[x.key] = []; set({ stage: x.key, step: 1, prog: prog, pop: null, hint: false, verdict: null, rings: [], good: [], ok: false, wrongN: 0, role: null, tech: null, explain: null, told: false, boxed: false, tried: [], recog: null, opts: false, forkPick: null, sel: null }); }
       };
     });
     v.tricks = [

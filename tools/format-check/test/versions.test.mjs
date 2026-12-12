@@ -82,7 +82,7 @@ const MANIFEST = {
 };
 
 test("the places of a package are read where every version of the format keeps them", () => {
-  const view = { manifest: MANIFEST, skill_graph: { skills: { a: {} }, retired_skills: { b: { replaced_by: ["a"] } } }, tasks: { t: {} }, traps: { traps: { x: {} } } };
+  const view = { manifest: MANIFEST, skill_graph: { skills: { a: {} }, retired_skills: { b: { replaced_by: ["a"] } } }, tasks: { t: {} }, traps: { traps: { x: {} } }, classes: { classes: { c: {} } } };
   assert.deepEqual(placesOf(inventoryOf("1.0.0"), view).places, {
     formatVersion: "0.3",
     id: "example/a",
@@ -95,6 +95,7 @@ test("the places of a package are read where every version of the format keeps t
     lessons: [],
     traps: ["x"],
     techniques: [],
+    classes: ["c"],
   });
   const problem = (inventory, view) => placesOf(inventory, view).problem;
   assert.match(problem(null, view), /holds no inventory/);
@@ -108,6 +109,7 @@ test("the places of a package are read where every version of the format keeps t
   assert.match(problem(inventoryOf("1.0.0"), { manifest: MANIFEST, skill_graph: { skills: {}, retired_skills: { b: ["a"] } } }), /retired_skills/);
   assert.match(problem(inventoryOf("1.0.0"), { manifest: MANIFEST, techniques: { techniques: [] } }), /techniques\.techniques/);
   assert.match(problem(inventoryOf("1.0.0"), { manifest: MANIFEST, tasks: [] }), /holds no tasks/);
+  assert.match(problem(inventoryOf("1.0.0"), { manifest: MANIFEST, classes: { classes: [] } }), /classes\.classes/);
 });
 
 test("a package as files of an earlier version is read by the places that every version keeps", () => {
@@ -153,8 +155,10 @@ test("a check is compared by what decides its verdict and its trap", () => {
   same(slot({ kind: "choice", key: "a" }, { binding: "choice", options: ["a", "b"] }), slot({ kind: "choice", key: "A" }, { binding: "choice", options: ["B", "A"] }));
   other(slot({ kind: "choice", key: "a" }, { binding: "choice", options: ["a", "b"] }), slot({ kind: "choice", key: "a" }, { binding: "choice", options: ["a", "b", "c"] }));
   other(slot({ kind: "predicate", predicate: "value > 1" }), slot({ kind: "predicate", predicate: "value>1" }));
-  same(slot({ kind: "rubric", criteria: [{ text: "One." }] }), slot({ kind: "rubric", criteria: [{ text: "Two." }] }));
-  other(slot({ kind: "rubric", criteria: [] }), slot({ kind: "number", key: "1" }));
+  // A state, by its predicate as written; the option keys of a choice are the gate's, and no verdict reads them.
+  other(slot({ kind: "state", predicate: "state == scene" }, { binding: "widget" }), slot({ kind: "state", predicate: "scene == state" }, { binding: "widget" }));
+  other(slot({ kind: "state", predicate: "value > 1" }, { binding: "widget" }), slot({ kind: "predicate", predicate: "value > 1" }));
+  same(slot({ kind: "choice", key: "a", option_keys: [{ option: "a", key: 1 }, { option: "b", key: 2 }] }, { binding: "choice", options: ["a", "b"] }), slot({ kind: "choice", key: "a" }, { binding: "choice", options: ["a", "b"] }));
   assert.throws(() => checkMeaningOf(slot({ kind: "text", key: "a" })), /compares no check of the kind text/);
 });
 
@@ -215,6 +219,32 @@ test("the part found is the highest that a change raises, and the version alone 
   const retiredBy = (by) => ({ view: { ...VIEW, skill_graph: { ...VIEW.skill_graph, retired_skills: { c: { replaced_by: by } } } }, device: DEVICE });
   assert.equal(foundPartOf(retiredBy(["a", "b"]), retiredBy(["b", "a"])).part, "patch");
   assert.equal(partOf((view) => (view.traps = { traps: { x: { description: "X.", trap_advice: "Y." } } })), "minor");
+  // A class: added or removed as an entry, its tools and traps lead otherwise, and its words and a
+  // memo are words. The class of a task, and the class and the technique of a lesson, are minor.
+  const classy = (entry) => ({ view: { ...VIEW, classes: { classes: { c: { title: "C", signals: ["one"], ...entry } } } }, device: DEVICE });
+  assert.equal(partOf((view) => (view.classes = { classes: { c: { title: "C", signals: ["one"] } } })), "minor");
+  assert.equal(foundPartOf(classy({}), { view: VIEW, device: DEVICE }).part, "major");
+  assert.equal(foundPartOf(classy({}), classy({ title: "D", signals: ["two"], description: "D." })).part, "patch");
+  assert.equal(foundPartOf(classy({}), classy({ techniques: ["x"] })).part, "minor");
+  assert.equal(foundPartOf(classy({ traps: ["x", "y"] }), classy({ traps: ["y", "x"] })).part, "patch");
+  assert.equal(partOf((view) => (view.tasks.t = { ...TASK, class: "c" })), "minor");
+  assert.equal(partOf((view) => (view.memo = { parts: [{ text: "Ask." }] })), "patch");
+  const LESSON = { id: "l", title: "L", skills: ["a"], segments: [{ task: "t" }] };
+  const lessoned = (extra) => ({ view: { ...VIEW, lessons: { l: { ...LESSON, ...extra } } }, device: DEVICE });
+  assert.equal(foundPartOf(lessoned({}), lessoned({ class: "c" })).part, "minor");
+  assert.equal(foundPartOf(lessoned({}), lessoned({ technique: "x" })).part, "minor");
+  assert.equal(foundPartOf(lessoned({ for_adult: { idea: "A." } }), lessoned({ for_adult: { idea: "B." } })).part, "patch");
+  const walk = (x) => lessoned({ segments: [{ interactive: { kind: "cards", scenes: { s: { scene: { x } } }, steps: [] } }] });
+  assert.equal(foundPartOf(walk(1.5), walk(2.5)).part, "minor", "a number no canonical text writes in a walkthrough still compares");
+  assert.equal(foundPartOf(walk(1.5), walk(1.5)).part, "none");
+  // The widget of a task: added, or its scene changed, the learner solves another task.
+  const WIDGET = { kind: "cards", scene_schema: 1, scene: { cards: ["A", "B"] } };
+  const onWidget = (widget) => ({ view: { ...VIEW, tasks: { t: { ...TASK, widget } } }, device: DEVICE });
+  assert.equal(partOf((view) => (view.tasks.t = { ...TASK, widget: WIDGET })), "major");
+  assert.equal(foundPartOf(onWidget(WIDGET), onWidget({ ...WIDGET, scene: { cards: ["A", "B", "C"] } })).part, "major");
+  assert.equal(foundPartOf(onWidget(WIDGET), onWidget({ ...WIDGET, scene_schema: 2 })).part, "major");
+  assert.equal(foundPartOf(onWidget(WIDGET), onWidget({ scene: WIDGET.scene, scene_schema: 1, kind: "cards" })).part, "none", "the order of keys is no change");
+  assert.equal(foundPartOf(onWidget({ ...WIDGET, scene: { x: 1.5 } }), onWidget({ ...WIDGET, scene: { x: 2.5 } })).part, "major", "a number no canonical text writes still compares");
 });
 
 test("instances of a template match by the numbers of their parameters", () => {

@@ -1,0 +1,205 @@
+# An interactive segment over the widget kind cards: the stage key of a lesson on signs, four steps
+# on one scene, the first three hiding the table of signs — its two columns — and the fourth showing
+# it, the marks staying from step to step and the table filled in by taps, then a fork of ways, rings put on
+# cards by taps, and a tap that the widget's state shows. The scenes are written by the kind's scene schema in widgets, which the format does
+# not hold: modules' gate checks them and proves the key ["B"] by the kind solver. The lesson names the class
+# it teaches to recognize and the technique it gives, and its adult's card.
+id: signs-and-creatures
+title: Who has which signs
+skills: [attributes]
+class: find-by-signs
+technique: mark-off
+for_adult:
+  idea: To find the right card, check every sign on every card, one sign at a time. Check a “no” sign as carefully as a “yes” sign.
+  drawing:
+    text: Cards down the side, signs on top, a tick or a cross in each square. The row with every tick is the one.
+    picture:
+      picture: pictures/mark-off-table.png
+      alt: A table drawn by hand, its rows the cards and its columns the signs.
+      width: 240
+      height: 120
+  ask:
+    - Which words are the signs? Mark them.
+    - Cross out every card without the first sign. Which did you cross out?
+    - Now the second sign. Who is left?
+  mistakes:
+    - mistake: One sign checked.
+      say: Horns, yes. And the hat?
+    - mistake: A card skipped.
+      say: Point at each one.
+  avoid:
+    - point at the right card
+    - hold the pen for the child
+  game: "Guess who I'm thinking of: the child asks only yes-or-no questions about signs and puts away the toys that do not fit."
+  praise: You checked every sign in turn, just like a detective.
+segments:
+  - interactive:
+      kind: cards
+      scene_schema: 1
+      scenes:
+        horns_no_hat:
+          scene:
+            signs:
+              - id: horns
+                label: horns
+                values: [{id: "no", label: no horns}, {id: "yes", label: horns}]
+              - id: hat
+                label: hat
+                values: [{id: "no", label: no hat}, {id: "yes", label: a hat}]
+            groups:
+              - id: cards
+                cards:
+                  - {id: A, signs: {horns: "yes", hat: "yes"}}
+                  - {id: B, signs: {horns: "yes", hat: "no"}}
+                  - {id: C, signs: {horns: "no", hat: "yes"}}
+                  - {id: D, signs: {horns: "no", hat: "no"}}
+                  - {id: E, signs: {horns: "yes", hat: "yes"}}
+            choose: {from: [cards]}
+            table:
+              columns:
+                - {id: horns, label: horns, sign: horns, is: "yes"}
+                - {id: no-hat, label: no hat, sign: hat, not: "yes"}
+            goal:
+              signs: {all: [{sign: horns, is: "yes"}, {sign: hat, not: "yes"}]}
+          key: [B]
+      walkthrough:
+        steps:
+          - stage: key
+            role: notice
+            statement:
+              - text: "Which creature has "
+              - {word: horns, text: horns}
+              - text: " but "
+              - {word: no-hat, text: no hat}
+              - text: "?"
+            instruction: Underline or circle the two signs in the question.
+            lines: ["Find the two signs in the question and mark them with the pen, any way: underline or circle."]
+            leading_question: What does the creature need to have? And what must it not have?
+            view: {scene: horns_no_hat, moves: [], hidden: ["col:horns", "col:no-hat"]}
+            marks:
+              places:
+                - {place: horns, mark: mark}
+                - {place: no-hat, mark: mark}
+              wrong:
+                - {place: horns, text: What must the creature have? Mark that word in the question.}
+                - {place: no-hat, text: "Horns, yes. And what does the question say about the hat? Mark that too."}
+              otherwise: Mark only the two signs.
+          - stage: key
+            role: try
+            statement:
+              - text: "Which creature has "
+              - {word: horns, text: horns}
+              - text: " but "
+              - {word: no-hat, text: no hat}
+              - text: "?"
+            instruction: Tap every creature without horns.
+            lines: ["First sign: horns. Tap every creature that has no horns, and it goes. Tap it again to bring it back."]
+            leading_question: "Point at each card and ask: horns?"
+            view: {scene: horns_no_hat, moves: [], hidden: ["col:horns", "col:no-hat"]}
+            hint: {handle: highlight, arguments: {parts: [A]}}
+            marks:
+              tap: cross_out
+              tap_on: [cards]
+              places:
+                - {place: C, mark: cross_out}
+                - {place: D, mark: cross_out}
+              others: ignored
+              wrong:
+                - {place: C, mark: none, text: C has no horns. Tap it too.}
+                - {place: D, mark: none, text: D has no horns. Tap it too.}
+              otherwise: Tap only the creatures with no horns.
+          - stage: key
+            role: conclude
+            statement:
+              - text: "Which creature has "
+              - {word: horns, text: horns}
+              - text: " but "
+              - {word: no-hat, text: no hat}
+              - text: "?"
+            instruction: Tap every creature with a hat. The one that is left is the answer.
+            lines: ["Second sign: no hat. Tap every creature with a hat. Who is left?"]
+            leading_question: "Point at each card that is left and ask: a hat?"
+            praise: Two signs, checked one at a time — that is the safe way.
+            view: {scene: horns_no_hat, moves: [], hidden: ["col:horns", "col:no-hat"]}
+            hint: {handle: highlight, arguments: {parts: [A]}}
+            marks:
+              tap: cross_out
+              tap_on: [cards]
+              places:
+                - {place: horns, mark: mark}
+                - {place: no-hat, mark: mark}
+                - {place: A, mark: cross_out}
+                - {place: C, mark: cross_out}
+                - {place: D, mark: cross_out}
+                - {place: E, mark: cross_out}
+              lays:
+                - {place: B, mark: loop}
+              wrong:
+                - {place: B, mark: cross_out, text: B has no hat. Tap only the ones with a hat.}
+                - {place: A, mark: none, text: A has horns — and a hat as well. One sign is not enough., trap: true}
+                - {place: E, mark: none, text: E has horns — and a hat as well. One sign is not enough., trap: true}
+              otherwise: Look at each card that is left. Does it have a hat?
+          - stage: key
+            role: record
+            instruction: Put ✓ or ✗ in every cell of the table.
+            lines: ["Now the same as a table, like in your notebook: ✓ if the card fits the sign, ✗ if not."]
+            leading_question: "Row A: horns? Then: no hat?"
+            view: {scene: horns_no_hat, moves: []}
+            hint: {handle: highlight, arguments: {parts: ["row:A"]}}
+            marks:
+              tap: tick
+              tap_on: ["col:horns", "col:no-hat"]
+              others: ignored
+              places:
+                - {place: "cell:A:horns", mark: tick}
+                - {place: "cell:A:no-hat", mark: cross}
+                - {place: "cell:B:horns", mark: tick}
+                - {place: "cell:B:no-hat", mark: tick}
+                - {place: "cell:C:horns", mark: cross}
+                - {place: "cell:C:no-hat", mark: cross}
+                - {place: "cell:D:horns", mark: cross}
+                - {place: "cell:D:no-hat", mark: tick}
+                - {place: "cell:E:horns", mark: tick}
+                - {place: "cell:E:no-hat", mark: cross}
+              wrong:
+                - {place: "cell:A:no-hat", mark: tick, text: "Row A: is A without a hat?"}
+                - {place: "cell:E:no-hat", mark: tick, text: "Row E: is E without a hat?"}
+              otherwise: Some cells are still empty.
+          - stage: fork
+            statement:
+              - text: Which way do you check the cards?
+            lines: [Choose your own way.]
+            view: {scene: horns_no_hat, moves: []}
+            fork:
+              options:
+                - text: One sign at a time
+                  right: true
+                  feedback: One sign at a time — nothing slips past.
+                - text: Both signs at a glance
+                  feedback: At a glance, a hat is easy to miss.
+          - stage: fork
+            statement:
+              - text: Which creatures have horns?
+            instruction: Tap every creature with horns.
+            lines: [Tap each creature with horns, and it gets a ring. Tap it again to take the ring off.]
+            view: {scene: horns_no_hat, moves: []}
+            marks:
+              tap: loop
+              tap_on: [cards]
+              places:
+                - {place: A, mark: loop}
+                - {place: B, mark: loop}
+                - {place: E, mark: loop}
+              wrong:
+                - {place: C, mark: loop, text: C has a hat — but horns?}
+                - {place: D, mark: loop, text: D has no horns.}
+              otherwise: Tap every creature with horns.
+          - stage: recognize
+            instruction: Tap the creature that has horns but no hat.
+            lines: [Which one is it? Tap it.]
+            view: {scene: horns_no_hat, moves: []}
+            state:
+              state: {chosen: [B]}
+              wrong:
+                - {state: {chosen: [A]}, text: A has a hat.}
+              otherwise: Check both signs on the card you tapped.

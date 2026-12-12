@@ -1,0 +1,50 @@
+# A course that left: the release holds no file of the times course, and its entries leave the index
+# with it. The modules, built again from the same files, keep their entries.
+previous:
+  module_format_version: "0.7"
+  modules:
+    example/smallest:
+      "0.1.0":
+        module_format_version: "0.7"
+        package_digest: sha256:3508e12f30a7e653c8f7ce6a9a935be2beee95fa8e14fb46b74cb626621e1c9a
+        release: v0.1.0
+    example/times-tables:
+      "0.1.0":
+        module_format_version: "0.7"
+        package_digest: sha256:a7533d2539cedb0f8de39daed980f848f66ce409aec19eb8d139c595a4d1e5f5
+        release: v0.1.0
+        teaches: [core.division-with-remainder, core.multiplication-table]
+  courses:
+    example/times-course:
+      "0.1.0":
+        module_format_version: "0.7"
+        release: v0.1.0
+        course:
+          module_format_version: "0.7"
+          id: example/times-course
+          version: "0.1.0"
+          title: Times tables, step by step
+          description: The smallest module first, then the times tables.
+          subject: mathematics
+          languages:
+            explanation: en
+          grades:
+            - grade: 1
+              module: example/smallest
+            - grade: 2
+              module: example/times-tables
+release: v0.2.0
+index:
+  module_format_version: "0.7"
+  modules:
+    example/smallest:
+      "0.1.0":
+        module_format_version: "0.7"
+        package_digest: sha256:3508e12f30a7e653c8f7ce6a9a935be2beee95fa8e14fb46b74cb626621e1c9a
+        release: v0.1.0
+    example/times-tables:
+      "0.1.0":
+        module_format_version: "0.7"
+        package_digest: sha256:a7533d2539cedb0f8de39daed980f848f66ce409aec19eb8d139c595a4d1e5f5
+        release: v0.1.0
+        teaches: [core.division-with-remainder, core.multiplication-table]

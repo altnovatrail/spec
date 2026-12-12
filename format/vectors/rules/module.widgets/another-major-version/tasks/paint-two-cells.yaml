@@ -1,0 +1,25 @@
+# The widget's state is the answer: a predicate on the scene and the state checks it, and the scene
+# vectors of scene-vectors/paint-two-cells.yaml hold the predicate to the kind solver.
+id: paint-two-cells
+statement:
+  - text: Fold the sheet at most once and paint the two cells of the star.
+canvas:
+  kind: handwriting_sheet
+widget:
+  kind: cells
+  scene_schema: 1
+  scene:
+    cells: [a1, a2, b1, b2]
+    goal: {painted: [a1, b2], folds: 1}
+items:
+  - answer_slots:
+      - binding: widget
+        check:
+          kind: state
+          predicate: "sorted(state[\"painted\"]) == sorted(scene[\"goal\"][\"painted\"]) and state[\"folds\"] <= scene[\"goal\"][\"folds\"]"
+solution:
+  - text: Fold along the diagonal, so that a1 lies on b2, and paint once through both.
+skills:
+  primary: [folding]
+band: grade-1
+difficulty: 2

@@ -2,39 +2,7 @@
 
 package formatv0
 
-// Lesson is the type of lesson.schema.json.
-//
-// A lesson of a module: a sequence that its author made — explanations, worked examples and tasks,
-// in order — and the skills of the module that it teaches. The skill graph orders the lessons.
-type Lesson struct {
-	// The lesson's local ID: the name of its file, without .yaml.
-	ID LessonID `json:"id"`
-	// What the lesson is called, in the module's explanation language. The learner sees it before
-	// every task of the lesson, and the leak check searches it for their keys.
-	Title Text `json:"title"`
-	// The skills of the module, by local ID, that the lesson teaches. Every task of the lesson
-	// trains one of them as a primary skill.
-	Skills []SkillID `json:"skills"`
-	// The age categories that the lesson suits, when they are fewer than the module's: the platform
-	// gives the lesson only to a learner whom the lesson and each of its tasks suit.
-	AgeCategories []AgeCategory `json:"age_categories,omitzero"`
-	// The segments of the lesson, in the author's order: explanations, worked examples and tasks.
-	// No two are the same.
-	Segments []Segment `json:"segments"`
-}
-
-// Segment is the type of lesson.schema.json#/$defs/segment.
-//
-// A segment of a lesson: an explanation, a worked example or a task, by its one field.
-type Segment struct {
-	// An explanation: paragraphs, pictures and numbered lists that the learner reads, in order, in
-	// the module's explanation language.
-	Explanation []ExplanationPart `json:"explanation,omitzero"`
-	// A worked example: an example solved before the learner's eyes, on a handwriting sheet.
-	WorkedExample *WorkedExample `json:"worked_example,omitzero"`
-	// A task of the module, by its local ID. The next segment begins when the task ends.
-	Task *TaskID `json:"task,omitzero"`
-}
+import "encoding/json"
 
 // ExplanationPart is the type of lesson.schema.json#/$defs/explanation_part.
 //
@@ -58,6 +26,55 @@ type ExplanationPart struct {
 	// numbers, so the leak check reads none of them; it searches the texts as it searches the
 	// paragraphs.
 	NumberedList []Text `json:"numbered_list,omitzero"`
+}
+
+// Lesson is the type of lesson.schema.json.
+//
+// A lesson of a module: a sequence that its author made — explanations, worked examples, tasks and
+// walkthroughs over a widget, in order — and the skills of the module that it teaches. The skill
+// graph orders the lessons.
+type Lesson struct {
+	// The lesson's local ID: the name of its file, without .yaml.
+	ID LessonID `json:"id"`
+	// What the lesson is called, in the module's explanation language. The learner sees it before
+	// every task of the lesson, and the leak check searches it for their keys.
+	Title Text `json:"title"`
+	// The skills of the module, by local ID, that the lesson teaches. Every task of the lesson
+	// trains one of them as a primary skill.
+	Skills []SkillID `json:"skills"`
+	// The class of problems that the lesson teaches to recognize, from the module's class catalog,
+	// by local ID. Open: its signals are how the adult's card says to spot such a task, and what
+	// the stage that recognizes the class shows.
+	Class *ClassID `json:"class,omitzero"`
+	// The technique that the lesson gives, from the module's technique catalog, by local ID: the
+	// learner keeps it in the box of techniques once the lesson is passed. Open.
+	Technique *TechniqueID `json:"technique,omitzero"`
+	// The age categories that the lesson suits, when they are fewer than the module's: the platform
+	// gives the lesson only to a learner whom the lesson and each of its tasks suit.
+	AgeCategories []AgeCategory `json:"age_categories,omitzero"`
+	// The segments of the lesson, in the author's order: explanations, worked examples, tasks and
+	// interactive segments. No two are the same.
+	Segments []Segment `json:"segments"`
+	// The adult's card: how the adult beside the learner helps with the lesson, in fixed parts.
+	// Open.
+	ForAdult *ForAdult `json:"for_adult,omitzero"`
+}
+
+// Segment is the type of lesson.schema.json#/$defs/segment.
+//
+// A segment of a lesson: an explanation, a worked example, a task or an interactive segment, by its
+// one field.
+type Segment struct {
+	// An explanation: paragraphs, pictures and numbered lists that the learner reads, in order, in
+	// the module's explanation language.
+	Explanation []ExplanationPart `json:"explanation,omitzero"`
+	// A worked example: an example solved before the learner's eyes, on a handwriting sheet.
+	WorkedExample *WorkedExample `json:"worked_example,omitzero"`
+	// A task of the module, by its local ID. The next segment begins when the task ends.
+	Task *TaskID `json:"task,omitzero"`
+	// An interactive segment: a widget on the handwriting sheet and the walkthrough over it, whose
+	// steps the learner's device judges, with no evidence.
+	Interactive *Interactive `json:"interactive,omitzero"`
 }
 
 // WorkedExample is the type of lesson.schema.json#/$defs/worked_example.
@@ -130,4 +147,426 @@ type DemoFill struct {
 	Line int64 `json:"line"`
 	// The box, by its place among the boxes of the line, from 1.
 	Box int64 `json:"box"`
+}
+
+// Interactive is the type of lesson.schema.json#/$defs/interactive.
+//
+// An interactive segment of a lesson: one widget kind, its scenes and the walkthrough over them. It
+// stands on the handwriting sheet, the widget in one panel under the tracing paper; the learner
+// draws marks over it with the pen and taps. A step is judged on the device by the lesson's data,
+// gives no evidence and has no hint ladder.
+type Interactive struct {
+	// The widget kind, by its name in widgets: the program that draws the segment's scenes, takes
+	// the learner's moves and proves their keys.
+	Kind WidgetName `json:"kind"`
+	// The major version of the kind's scene schema that the segment's scenes, states, moves and
+	// goals are written by: the major part of its kind_version.
+	SceneSchema SceneSchema `json:"scene_schema"`
+	// The segment's scenes by their names, local to the segment, in snake_case.
+	Scenes map[WidgetName]InteractiveScene `json:"scenes"`
+	// The walkthrough: the steps the learner takes over the widget, in order.
+	Walkthrough Walkthrough `json:"walkthrough"`
+}
+
+// InteractiveScene is the type of lesson.schema.json#/$defs/interactive_scene.
+//
+// A scene of an interactive segment, with its key.
+type InteractiveScene struct {
+	// The scene, by the kind's scene schema: what the widget draws and what the learner may change,
+	// with its goal where it has one.
+	Scene json.RawMessage `json:"scene"`
+	// The scene's key, where it has a goal: the proof of the kind solver, in the form the kind's
+	// scene schema declares — a whole number, a list of them, the sorted IDs of the parts that meet
+	// the goal, "unreachable" or "untold". modules' gate compares it with the proof as it is.
+	Key *json.RawMessage `json:"key,omitzero"`
+}
+
+// Walkthrough is the type of lesson.schema.json#/$defs/walkthrough.
+//
+// The walkthrough of a solution over the widget: its steps in order.
+type Walkthrough struct {
+	// The steps of the walkthrough, in order, each named by its place, from 1.
+	Steps []WalkthroughStep `json:"steps"`
+}
+
+// WalkthroughStep is the type of lesson.schema.json#/$defs/walkthrough_step.
+//
+// A step of a walkthrough: its texts, its view of the widget, its hint and what it expects — marks,
+// a state of the widget or a pick of its fork's options, or nothing, as a guess with no score. Its
+// verdict is given on the device at once and goes nowhere.
+type WalkthroughStep struct {
+	// The lesson stage the step stands in, which the learner's app names in the interface's
+	// language: riddle, a guess with no score; key, the way of solving taken step by step; fork,
+	// the way chosen; recognize, the class of a problem told among others; box, the technique kept.
+	// The stage of practice is the lesson's task segments.
+	Stage WalkthroughStepStage `json:"stage"`
+	// What the step does in its stage, which the learner's app shows as its chip: notice what the
+	// statement gives, try a sign, conclude, record it as in a notebook.
+	Role *WalkthroughStepRole `json:"role,omitzero"`
+	// What the step asks, on the tracing paper, in pieces of text in order: a piece that is a place
+	// has its ID, so that a mark is read against it.
+	Statement []StepStatementPart `json:"statement,omitzero"`
+	// What the learner does with the pen or by a tap, beside the statement: "Cross out every
+	// creature without horns."
+	Instruction *Text `json:"instruction,omitzero"`
+	// The buddy's lines that lead the step, in order.
+	Lines []Text `json:"lines"`
+	// The step's leading question, which Hint gives once, before or after a wrong mark.
+	LeadingQuestion *Text `json:"leading_question,omitzero"`
+	// What the buddy says when the step is right.
+	Praise *Text `json:"praise,omitzero"`
+	// What the step lays on the widget.
+	View StepView `json:"view"`
+	// What Hint shows on the widget: one call of a handle of the class show.
+	Hint *HintCall `json:"hint,omitzero"`
+	// The learner's marks the step expects, read at Check, with words for each wrong mark.
+	Marks *ExpectedMarks `json:"marks,omitzero"`
+	// The widget's state the step expects, with words for each wrong state.
+	State *ExpectedState `json:"state,omitzero"`
+	// The step's fork: options the learner picks one of, or all the right ones of, each with its
+	// words.
+	Fork *Fork `json:"fork,omitzero"`
+}
+
+// WalkthroughStepStage is the type of lesson.schema.json#/$defs/walkthrough_step/properties/stage.
+//
+// The lesson stage the step stands in, which the learner's app names in the interface's language:
+// riddle, a guess with no score; key, the way of solving taken step by step; fork, the way chosen;
+// recognize, the class of a problem told among others; box, the technique kept. The stage of
+// practice is the lesson's task segments.
+type WalkthroughStepStage string
+
+// The values of WalkthroughStepStage.
+const (
+	WalkthroughStepStageRiddle    WalkthroughStepStage = "riddle"
+	WalkthroughStepStageKey       WalkthroughStepStage = "key"
+	WalkthroughStepStageFork      WalkthroughStepStage = "fork"
+	WalkthroughStepStageRecognize WalkthroughStepStage = "recognize"
+	WalkthroughStepStageBox       WalkthroughStepStage = "box"
+)
+
+// WalkthroughStepRole is the type of lesson.schema.json#/$defs/walkthrough_step/properties/role.
+//
+// What the step does in its stage, which the learner's app shows as its chip: notice what the
+// statement gives, try a sign, conclude, record it as in a notebook.
+type WalkthroughStepRole string
+
+// The values of WalkthroughStepRole.
+const (
+	WalkthroughStepRoleNotice   WalkthroughStepRole = "notice"
+	WalkthroughStepRoleTry      WalkthroughStepRole = "try"
+	WalkthroughStepRoleConclude WalkthroughStepRole = "conclude"
+	WalkthroughStepRoleRecord   WalkthroughStepRole = "record"
+)
+
+// StepStatementPart is the type of lesson.schema.json#/$defs/step_statement_part.
+//
+// A piece of a step's statement: a text, and the ID of a word or phrase that a mark is read
+// against.
+type StepStatementPart struct {
+	// A piece of the statement, as plain text, its spaces kept.
+	Text Text `json:"text"`
+	// Of a piece that is a place: its ID, by which an expected mark and the words for a wrong one
+	// name it.
+	Word *PlaceID `json:"word,omitzero"`
+}
+
+// PlaceID is the type of lesson.schema.json#/$defs/place_id.
+//
+// A place's ID: a part of the widget, by the ID its kind derives from the scene and the state, or a
+// word of the step's statement, by the ID the statement gives it.
+type PlaceID string
+
+// StepView is the type of lesson.schema.json#/$defs/step_view.
+//
+// What a step lays on the widget, as the widget protocol's view of a step: the scene, the position,
+// what to show, the parts highlighted and the parts hidden.
+type StepView struct {
+	// The scene, by its name in the segment.
+	Scene WidgetName `json:"scene"`
+	// The position: the moves, by the kind's schema, played from the scene in order.
+	Moves []json.RawMessage `json:"moves"`
+	// The author's moves, which the kind's drawing may show played in turn from the position — a
+	// greedy path the author warns of —: they change no state.
+	Path []json.RawMessage `json:"path,omitzero"`
+	// What the widget shows of the kind solver's state graph, on a scene with a goal only:
+	// best_path, the best path from the current state; graph, the graph by layers; distance, the
+	// current state's distance to the goal.
+	Solver []StepViewSolver `json:"solver,omitzero"`
+	// The parts highlighted, by their IDs.
+	Parts []PlaceID `json:"parts,omitzero"`
+	// The parts the step does not lay, by their IDs: which of its parts a kind can hide, and what
+	// else goes with one, the kind says.
+	Hidden []PlaceID `json:"hidden,omitzero"`
+}
+
+// StepViewSolver is the type of lesson.schema.json#/$defs/step_view/properties/solver/items.
+type StepViewSolver string
+
+// The values of StepViewSolver.
+const (
+	StepViewSolverBestPath StepViewSolver = "best_path"
+	StepViewSolverGraph    StepViewSolver = "graph"
+	StepViewSolverDistance StepViewSolver = "distance"
+)
+
+// HintCall is the type of lesson.schema.json#/$defs/hint_call.
+//
+// A call of a widget's handle that a step's Hint sends, as a batch of its own.
+type HintCall struct {
+	// The handle, by its name in the kind's handles file: one of the class show.
+	Handle WidgetName `json:"handle"`
+	// The handle's arguments, by the JSON Schema of its handles file.
+	Arguments json.RawMessage `json:"arguments"`
+}
+
+// ExpectedMarks is the type of lesson.schema.json#/$defs/expected_marks.
+//
+// The check marks: the marks a step expects on its places, open data of the lesson, and the words
+// for each wrong mark. The step is right when each place named holds its mark and no other, and,
+// unless others are ignored, no other place holds a mark.
+type ExpectedMarks struct {
+	// Each place the step expects a mark on, with the mark: a word, by the pen; a part, by a tap. A
+	// place stands once.
+	Places []ExpectedMark `json:"places"`
+	// A mark on a place that places does not name: wrong, so that the step is not yet right; or
+	// ignored, as the cells of a table that it does not judge.
+	//
+	// Default: "wrong".
+	Others *ExpectedMarksOthers `json:"others,omitzero"`
+	// The words for a wrong mark, in order: the first that matches a wrong place gives the step's
+	// words.
+	Wrong []WrongMark `json:"wrong,omitzero"`
+	// The mark a tap puts on a part of the widget on this step, which a step that expects a new
+	// mark on a part has, with tap_on: a tap on a part of tap_on that holds no other place puts it
+	// on — a cross, or a ring round it —, a second takes it off, and any number of parts may hold
+	// it; with tick, a tap puts ✓, a second turns it to ✗, cross, and a third takes it off, as a
+	// cell of a table is filled in. No stroke on a part is read, on this step or any, as scratch; a
+	// stroke on a word marks it. The marks a tap put or the program laid on an earlier step of the
+	// stage stay, and take no tap.
+	Tap *ExpectedMarksTap `json:"tap,omitzero"`
+	// Of a step with tap: the parts of the widget that take a tap, by their IDs — each part named,
+	// and each part whose middle it holds, as a group its cards or a column its cells. A tap on any
+	// other part does nothing, so a card shown as a clue is never crossed out.
+	TapOn []PlaceID `json:"tap_on,omitzero"`
+	// Of a step with tap of cross_out or tick: the marks the program lays on parts once the step is
+	// right, as a ring round the one card left, which stay for the stage as the tapped marks do.
+	Lays []LaidMark `json:"lays,omitzero"`
+	// The words when no entry of wrong matches: "Some cells are still empty."
+	Otherwise Text `json:"otherwise"`
+}
+
+// ExpectedMark is the type of lesson.schema.json#/$defs/expected_mark.
+//
+// A mark a step expects on one place.
+type ExpectedMark struct {
+	// The place, by its ID.
+	Place PlaceID `json:"place"`
+	// The mark expected.
+	Mark Mark `json:"mark"`
+}
+
+// Mark is the type of lesson.schema.json#/$defs/mark.
+//
+// A mark on a place: mark, any stroke of the pen on a word — under it, over it, round it or across
+// it —, the one mark a word takes, as canvas reads it; and the marks a tap puts on a part, which
+// the program draws: cross_out, the part faded under a cross; loop, a ring round it; tick, ✓, and
+// cross, ✗, in a cell.
+type Mark string
+
+// The values of Mark.
+const (
+	MarkLoop     Mark = "loop"
+	MarkCrossOut Mark = "cross_out"
+	MarkMark     Mark = "mark"
+	MarkTick     Mark = "tick"
+	MarkCross    Mark = "cross"
+)
+
+// ExpectedMarksOthers is the type of lesson.schema.json#/$defs/expected_marks/properties/others.
+//
+// A mark on a place that places does not name: wrong, so that the step is not yet right; or
+// ignored, as the cells of a table that it does not judge.
+type ExpectedMarksOthers string
+
+// The values of ExpectedMarksOthers.
+const (
+	ExpectedMarksOthersWrong   ExpectedMarksOthers = "wrong"
+	ExpectedMarksOthersIgnored ExpectedMarksOthers = "ignored"
+)
+
+// WrongMark is the type of lesson.schema.json#/$defs/wrong_mark.
+//
+// The words for a wrong mark on a place. A ring goes round each place that holds a wrong mark,
+// whichever words are shown, and none round a place that only lacks its mark.
+type WrongMark struct {
+	// The place.
+	Place PlaceID `json:"place"`
+	// The mark the learner put on it, or none for the mark expected there and missing. Left out,
+	// any wrong mark on the place matches.
+	Mark *WrongMarkMark `json:"mark,omitzero"`
+	// What the buddy says: it names the mistake rather than the answer.
+	Text Text `json:"text"`
+	// Whether the mistake is the trap of the step, which the app shows on the step's chip.
+	Trap *bool `json:"trap,omitzero"`
+}
+
+// WrongMarkMark is the type of lesson.schema.json#/$defs/wrong_mark/properties/mark.
+//
+// The mark the learner put on it, or none for the mark expected there and missing. Left out, any
+// wrong mark on the place matches.
+type WrongMarkMark string
+
+// The values of WrongMarkMark.
+const (
+	WrongMarkMarkLoop     WrongMarkMark = "loop"
+	WrongMarkMarkCrossOut WrongMarkMark = "cross_out"
+	WrongMarkMarkMark     WrongMarkMark = "mark"
+	WrongMarkMarkTick     WrongMarkMark = "tick"
+	WrongMarkMarkCross    WrongMarkMark = "cross"
+	WrongMarkMarkNone     WrongMarkMark = "none"
+)
+
+// ExpectedMarksTap is the type of lesson.schema.json#/$defs/expected_marks/properties/tap.
+//
+// The mark a tap puts on a part of the widget on this step, which a step that expects a new mark on
+// a part has, with tap_on: a tap on a part of tap_on that holds no other place puts it on — a
+// cross, or a ring round it —, a second takes it off, and any number of parts may hold it; with
+// tick, a tap puts ✓, a second turns it to ✗, cross, and a third takes it off, as a cell of a table
+// is filled in. No stroke on a part is read, on this step or any, as scratch; a stroke on a word
+// marks it. The marks a tap put or the program laid on an earlier step of the stage stay, and take
+// no tap.
+type ExpectedMarksTap string
+
+// The values of ExpectedMarksTap.
+const (
+	ExpectedMarksTapCrossOut ExpectedMarksTap = "cross_out"
+	ExpectedMarksTapLoop     ExpectedMarksTap = "loop"
+	ExpectedMarksTapTick     ExpectedMarksTap = "tick"
+)
+
+// LaidMark is the type of lesson.schema.json#/$defs/laid_mark.
+//
+// A mark the program lays on a part once its step is right.
+type LaidMark struct {
+	// The part, by its ID.
+	Place PlaceID `json:"place"`
+	// The mark laid: a ring round the part.
+	Mark string `json:"mark"`
+}
+
+// ExpectedState is the type of lesson.schema.json#/$defs/expected_state.
+//
+// A state of the widget that a step expects.
+type ExpectedState struct {
+	// The state the step expects, by the kind's state schema, compared with the state the widget
+	// reports as JSON.
+	State json.RawMessage `json:"state"`
+	// The step's own goal, by the kind's scene schema, where the state it expects meets no goal of
+	// its scene or breaks its scene's rule.
+	Goal *json.RawMessage `json:"goal,omitzero"`
+	// The key of the step's goal, in the form the kind's scene schema declares, as a scene's.
+	Key *json.RawMessage `json:"key,omitzero"`
+	// The words for a wrong state, in order: the first equal to the state reported gives the step's
+	// words.
+	Wrong []WrongState `json:"wrong,omitzero"`
+	// The words for any other state that is not the one expected.
+	Otherwise Text `json:"otherwise"`
+}
+
+// WrongState is the type of lesson.schema.json#/$defs/wrong_state.
+//
+// The words for a wrong state.
+type WrongState struct {
+	// A wrong state, by the kind's state schema.
+	State json.RawMessage `json:"state"`
+	// What the buddy says on it.
+	Text Text `json:"text"`
+}
+
+// Fork is the type of lesson.schema.json#/$defs/fork.
+//
+// A fork of a step: options the learner picks, each a text and, of a fork of moves, the move the
+// widget plays from the step's position.
+type Fork struct {
+	// The options, in the order shown: one is right at least.
+	Options []ForkOption `json:"options"`
+	// one: the learner picks one option, and the step is right on a right one; all: the learner
+	// picks options until every right one is picked, as options that are right together. A pick of
+	// an option that is not right shows its feedback and leaves the step open.
+	//
+	// Default: "one".
+	Pick *ForkPick `json:"pick,omitzero"`
+}
+
+// ForkOption is the type of lesson.schema.json#/$defs/fork_option.
+//
+// An option of a fork.
+type ForkOption struct {
+	// What the option says.
+	Text Text `json:"text"`
+	// Of a fork of moves: the move, by the kind's schema, that the widget plays from the step's
+	// position when the option is picked.
+	Move *json.RawMessage `json:"move,omitzero"`
+	// Whether the option is right.
+	//
+	// Default: false.
+	Right *bool `json:"right,omitzero"`
+	// What the buddy says when the option is picked.
+	Feedback *Text `json:"feedback,omitzero"`
+}
+
+// ForkPick is the type of lesson.schema.json#/$defs/fork/properties/pick.
+//
+// one: the learner picks one option, and the step is right on a right one; all: the learner picks
+// options until every right one is picked, as options that are right together. A pick of an option
+// that is not right shows its feedback and leaves the step open.
+type ForkPick string
+
+// The values of ForkPick.
+const (
+	ForkPickOne ForkPick = "one"
+	ForkPickAll ForkPick = "all"
+)
+
+// ForAdult is the type of lesson.schema.json#/$defs/for_adult.
+//
+// The adult's card of a lesson, in the module's explanation language, its parts fixed so that an
+// app lays them out alike for every lesson. How to spot such a task is no part of it: it is the
+// signals of the lesson's class.
+type ForAdult struct {
+	// Today's idea: what the lesson teaches, in a few sentences for the adult.
+	Idea Text `json:"idea"`
+	// How to draw the idea on paper, as the learner draws it in the lesson.
+	Drawing AdultDrawing `json:"drawing"`
+	// Ask, don't tell: the questions that lead the learner through the idea, in order.
+	Ask []Text `json:"ask"`
+	// Frequent mistakes, each with what to say to it.
+	Mistakes []AdultMistake `json:"mistakes"`
+	// What not to do: what the adult should not say or do, as pointing at the answer.
+	Avoid []Text `json:"avoid"`
+	// A game of a few minutes with no screen that practises the idea.
+	Game Text `json:"game"`
+	// How to praise: words that praise the way of solving, not the learner.
+	Praise Text `json:"praise"`
+}
+
+// AdultDrawing is the type of lesson.schema.json#/$defs/adult_drawing.
+//
+// How to draw a lesson's idea on paper: words, and a picture of it when given.
+type AdultDrawing struct {
+	// How to draw it, in words.
+	Text Text `json:"text"`
+	// The drawing, when the card shows one.
+	Picture *Picture `json:"picture,omitzero"`
+}
+
+// AdultMistake is the type of lesson.schema.json#/$defs/adult_mistake.
+//
+// A frequent mistake of a lesson's idea and what the adult says to it.
+type AdultMistake struct {
+	// The mistake, as the adult sees it.
+	Mistake Text `json:"mistake"`
+	// What to say to it: a question, not the answer.
+	Say Text `json:"say"`
 }

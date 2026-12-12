@@ -13,8 +13,9 @@ const ID = ["-c", "user.name=t", "-c", "user.email=t@example.com"];
 
 // The service: `releases` names the tag a merge into each repository releases, none for a
 // repository that releases nothing; `on` lets a test change a pull request as gh views it — its
-// `stale`, a head GitHub names in place of the branch's.
-export function github(w, { releases = {}, on = {} } = {}) {
+// `stale`, a head GitHub names in place of the branch's; `assets` the files of a repository's
+// releases, by name, which a download writes as they are and leaves out where none is named.
+export function github(w, { releases = {}, on = {}, assets = {} } = {}) {
   const prs = [];
   const runs = new Map();
   const tags = new Map();
@@ -103,7 +104,8 @@ export function github(w, { releases = {}, on = {} } = {}) {
     if (what === "release" && verb === "view") return JSON.stringify({ assets: ["deployment-1.tar.gz", "deployment-1.tar.gz.sigstore.json", "SHA256SUMS"].map((name) => ({ name })) });
     if (what === "release" && verb === "download") {
       const into = args[args.indexOf("--dir") + 1];
-      args.forEach((a, i) => args[i - 1] === "--pattern" && fs.writeFileSync(path.join(into, a), `${repoOf(args)} ${args[2]}: ${a}\n`));
+      const own = assets[repoOf(args)];
+      args.forEach((a, i) => args[i - 1] === "--pattern" && (!own || Object.hasOwn(own, a)) && fs.writeFileSync(path.join(into, a), own ? own[a] : `${repoOf(args)} ${args[2]}: ${a}\n`));
       return "";
     }
     if (what === "run" && verb === "list") return JSON.stringify(runs.get(args[args.indexOf("--commit") + 1]) ?? []);

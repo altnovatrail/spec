@@ -103,6 +103,15 @@ export declare type Refusal = Message<"novatrail.api.v1.Refusal"> & {
      */
     value: Timestamp;
     case: "nextKeyCheck";
+  } | {
+    /**
+     * Beside `CAUSE_NOT_CURRENT` of a request that named a rung, "More hint" or "explain
+     * differently" of a raised rung: the rung the attempt has.
+     *
+     * @generated from field: int32 current_rung = 10;
+     */
+    value: number;
+    case: "currentRung";
   } | { case: undefined; value?: undefined };
 };
 
@@ -123,8 +132,9 @@ export declare type Outcome = Message<"novatrail.api.v1.Outcome"> & {
    * The outcome: `CAUSE_AI_FAILURE`, `CAUSE_QUOTA`, `CAUSE_PLATFORM_LIMIT`,
    * `CAUSE_NOT_ADMITTED`, `CAUSE_LIMIT_REACHED`, `CAUSE_KEY_REFUSED`, `CAUSE_NO_OTHER_WORDS` or,
    * on a task from paper, `CAUSE_NO_KEY`.
-   * "Explain differently" makes no call without the reserve of the quota: there the quota, the limit
-   * of platform AI and no admission are refusals, and the right to it on the rung stays. Beside an
+   * "Explain differently", and "More hint" on a task of a module, make no call without the reserve
+   * of the quota: there the quota, the limit of platform AI and no admission are refusals, and the
+   * right to it on the rung, or the rung, stays. Beside an
    * engine's choice that gives nothing: `CAUSE_QUOTA`, `CAUSE_PLATFORM_LIMIT` or
    * `CAUSE_NOT_ADMITTED`.
    *
@@ -307,7 +317,7 @@ export declare type GoalItem = Message<"novatrail.api.v1.GoalItem"> & {
      * No longer used: a goal is one area, and no skill. `SetGoal` refuses a skill
      * `invalid_argument`, and `api` gives none in a goal; a past choice toward a goal of a skill,
      * `EngineChoice.goal_item`, keeps it in `api` and in the export alone. The full ID of a skill,
-     * "novatrail/olympiad-math/skill/counting-gaps".
+     * "example/number-puzzles/skill/counting-gaps".
      *
      * @generated from field: string skill = 2;
      */
@@ -454,8 +464,7 @@ export enum Cause {
 
   /**
    * The attempt is closed, and the request acts on an open one. The refusal holds the close reason
-   * of the attempt. Code `failed_precondition`. An essay whose attempt was closed while its
-   * submission went is no refusal: its answer says so by a field of its own.
+   * of the attempt. Code `failed_precondition`.
    *
    * @generated from enum value: CAUSE_ATTEMPT_CLOSED = 3;
    */
@@ -560,7 +569,7 @@ export enum Cause {
   NO_SHOWING = 15,
 
   /**
-   * The attempt has no rung: no wrong answer yet, or a task with a rubric. Code
+   * The attempt has no rung: no wrong answer yet. Code
    * `failed_precondition`.
    *
    * @generated from enum value: CAUSE_NO_RUNG = 16;
@@ -585,15 +594,16 @@ export enum Cause {
   /**
    * The words asked for are not given: the words after a correct answer on an attempt that no
    * correct answer closed, once `api` gave the words, or once the profile began another
-   * attempt; the words of a rung from the fourth wrong answer on, where no rung is new. Code
-   * `failed_precondition`.
+   * attempt; the words of a rung for a wrong answer that raises no rung, the last one given
+   * already, and "More hint" on the last rung. Code `failed_precondition`.
    *
    * @generated from enum value: CAUSE_NO_MORE_WORDS = 19;
    */
   NO_MORE_WORDS = 19,
 
   /**
-   * "Done" before the attempt's first submission. Code `failed_precondition`.
+   * Not given: no task ends by "Done", and `Done` answers `unimplemented`. Code
+   * `failed_precondition`.
    *
    * @generated from enum value: CAUSE_NO_SUBMISSION = 20;
    */
@@ -601,8 +611,9 @@ export enum Cause {
 
   /**
    * The words of a rung, or "explain differently", asked for a wrong answer that is not the
-   * attempt's last: another submission came meanwhile. The refusal holds how many wrong answers the attempt has. Code
-   * `failed_precondition`.
+   * attempt's last, or "More hint" for a rung that is not the attempt's: another submission or
+   * another "More hint" came meanwhile. The refusal holds how many wrong answers the attempt has,
+   * or, when the request named a rung, the attempt's rung. Code `failed_precondition`.
    *
    * @generated from enum value: CAUSE_NOT_CURRENT = 21;
    */
@@ -977,11 +988,21 @@ export enum CloseReason {
   NOT_SUITABLE = 6,
 
   /**
-   * The learner pressed "Done" on a task with a rubric.
+   * The learner pressed "Done": no longer used, since no request closes an attempt so, and `api`
+   * keeps no attempt closed so.
    *
    * @generated from enum value: CLOSE_REASON_DONE = 7;
    */
   DONE = 7,
+
+  /**
+   * The answers of a task with answer options were used up: a wrong answer on the last answer,
+   * which the first wrong option tapped gave, or that first wrong option itself when it would
+   * leave a single option. No key goes to the device.
+   *
+   * @generated from enum value: CLOSE_REASON_ANSWERS_USED_UP = 8;
+   */
+  ANSWERS_USED_UP = 8,
 }
 
 /**
@@ -1147,7 +1168,7 @@ export enum ReasonCode {
   SKILL_CHOSEN = 6,
 
   /**
-   * The author's order: a skill with a rubric or without assessment comes next by the skill graph,
+   * The author's order: a skill without assessment comes next by the skill graph,
    * without the learner model.
    *
    * @generated from enum value: REASON_CODE_AUTHOR_ORDER = 7;

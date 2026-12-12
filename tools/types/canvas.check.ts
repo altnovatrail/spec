@@ -26,6 +26,8 @@ declare class Sheet extends HTMLElement implements canvas.CanvasElement {
   set optionVerdicts(verdicts: readonly (canvas.OptionVerdict | null)[]);
   get optionChecking(): boolean;
   set optionChecking(checking: boolean);
+  get optionTries(): canvas.OptionTries | undefined;
+  set optionTries(tries: canvas.OptionTries | undefined);
   get pens(): canvas.PenSettings;
   set pens(settings: canvas.PenSettings | undefined);
   workedExample: open.WorkedExample | undefined;
@@ -45,6 +47,20 @@ declare class Sheet extends HTMLElement implements canvas.CanvasElement {
   exportPicture(): Promise<Blob>;
   readonly paintStats: canvas.PaintStats;
   paintFlash: boolean;
+  widget: canvas.Widget | undefined;
+  readonly widgetStatus: canvas.WidgetStatus | undefined;
+  get widgetMode(): "child" | "grown_up";
+  set widgetMode(mode: "child" | "grown_up");
+  get widgetView(): canvas.WidgetView | undefined;
+  set widgetView(view: canvas.WidgetView | undefined);
+  widgetActive: boolean;
+  callWidget(calls: readonly canvas.WidgetCall[]): Promise<readonly canvas.WidgetCallOutcome[]>;
+  closeWidget(): void;
+  tapMark: "cross_out" | "loop" | "tick" | undefined;
+  tapOn: readonly string[] | undefined;
+  checkMarks(check: open.ExpectedMarks): canvas.MarksVerdict;
+  keepStep(words: readonly string[]): boolean;
+  showHint(call: canvas.WidgetCall): Promise<canvas.WidgetCallOutcome>;
   undo(): boolean;
   clear(): boolean;
 }
@@ -75,6 +91,8 @@ export const history: readonly canvas.HistoryEvent[] = [
   { kind: "move", t: 2600, ids: [1], strokes: [{ id: 4, kind: "pen", points: [{ x: 160, y: 340, t: 0, p: 0.5 }, { x: 160, y: 640, t: 400, p: 0.5 }] }] },
   { kind: "copy", t: 3000, ids: [4], strokes: [{ id: 5, kind: "pen", points: [{ x: 160, y: 680, t: 0, p: 0.5 }, { x: 160, y: 980, t: 400, p: 0.5 }] }] },
   { kind: "scale", t: 3400, ids: [5], factor: 0.5, at: [160, 680], strokes: [{ id: 6, kind: "pen", points: [{ x: 160, y: 680, t: 0, p: 0.5 }, { x: 160, y: 830, t: 400, p: 0.5 }] }] },
+  { kind: "mark", t: 3600, place: "C", mark: "cross_out", on: true },
+  { kind: "keep", t: 3800, ids: [6], words: ["horns"], places: ["C"] },
 ];
 
 /** A style of each kind of pen, a stroke with one, and a cut that leaves two pieces of it. */
@@ -110,6 +128,10 @@ export const unpieced: canvas.HistoryEvent = { kind: "cut", t: 0, ids: [1], piec
 export const brushed: canvas.PenSettings = { ...pens, eraser: "pixel" };
 // @ts-expect-error Select draws a lasso or a rectangle: no other shape.
 export const circled: canvas.PenSettings = { ...pens, select: "ellipse" };
+// @ts-expect-error A step moved on names the words it keeps.
+export const wordless: canvas.HistoryEvent = { kind: "keep", t: 0, ids: [1] };
+// @ts-expect-error A mark of the program is put on or taken off, and says which.
+export const unsaid: canvas.HistoryEvent = { kind: "mark", t: 0, place: "C", mark: "cross_out" };
 // @ts-expect-error A move names the strokes it took off.
 export const unnamed: canvas.HistoryEvent = { kind: "move", t: 0, strokes: [] };
 // @ts-expect-error A scale says by how much, and from which point.
@@ -186,10 +208,12 @@ export function markOf(mark: api.Mark, name: string): canvas.Mark | undefined {
   switch (mark.kind) {
     case MarkKind.FRAME:
       return { kind: "frame", at, name };
+    case MarkKind.LINE_MARKER:
+      // A line marker stands at a box alone: api sends it at no other place.
+      return "box" in at ? { kind: "line_marker", at, name } : undefined;
     case MarkKind.WAVY_LINE:
-      // A wavy line stands at a box alone: api sends it at no other place.
-      return "box" in at ? { kind: "wavy_line", at, name } : undefined;
     case MarkKind.UNSPECIFIED:
+      // api sends no wavy line: the element draws none.
       return undefined;
     default:
       return unknown(mark.kind);
@@ -206,7 +230,13 @@ export const given: canvas.Marks = {
 sheet.marks = given;
 sheet.marks = { submission: workbookSubmission, marks: [{ kind: "frame", at: { cell: { item: 1, slot: 2 } }, name: "Tutor's mark 1 of 1: line 1, box 2" }] };
 sheet.marks = { submission: sheetSubmission, marks: [{ kind: "frame", at: { group: "A" }, name: "Tutor's mark 1 of 1" }] };
-sheet.marks = { submission: paperSubmission, marks: [{ kind: "wavy_line", at: { box: [400, 100, 480, 600] }, name: "Tutor's mark: where the mistake is" }] };
+sheet.marks = { submission: paperSubmission, marks: [{ kind: "line_marker", at: { box: [400, 100, 480, 600] }, name: "Tutor's mark: where the mistake is. Open the hint" }] };
+sheet.marks = { submission: sheetSubmission, marks: [{ kind: "line_marker", at: { box: [400, 100, 480, 600] }, name: "Tutor's mark: where the mistake is. Open the hint" }] };
+sheet.addEventListener("markpress", (event) => {
+  const pressed: number = event.detail.mark;
+  const at: canvas.PictureBox = event.detail.rect;
+  void [pressed, at];
+});
 sheet.marks = { submission: paperSubmission, marks: [{ kind: "verdict", at: { box: [100, 600, 180, 700] }, correct: false, name: "Task 2: not yet" }] };
 sheet.marks = undefined;
 export const shown: canvas.Marks | undefined = sheet.marks;
@@ -280,6 +310,19 @@ sheet.optionChecking = true;
 export const checking: boolean = sheet.optionChecking;
 // @ts-expect-error: a verdict not of OptionVerdict
 sheet.optionVerdicts = ["wrong", null, null];
+// The last answer: the options left, the band blue under its pips and app's words; then spent.
+sheet.paper = { statement, source: "module", options: ["18", "12"] };
+sheet.optionTries = { state: "last", tries: 2, line: "One more try — the last one" };
+sheet.optionVerdicts = ["not_yet", null];
+sheet.optionTries = { state: "spent", tries: 2, line: "No tries left" };
+export const tries: canvas.OptionTries | undefined = sheet.optionTries;
+sheet.optionTries = undefined;
+// @ts-expect-error: a state not of OptionTries
+sheet.optionTries = { state: "used_up", tries: 2, line: "No tries left" };
+// @ts-expect-error: a task has one answer or two
+sheet.optionTries = { state: "last", tries: 3, line: "One more try — the last one" };
+// @ts-expect-error: the words are app's, never left out
+sheet.optionTries = { state: "spent", tries: 1 };
 // @ts-expect-error: options are their texts, not numbers
 sheet.paper = { statement, source: "module", options: [12, 15] };
 // A task the engine chose toward the goal: its area, as app words it, on the sign.
@@ -345,16 +388,18 @@ sheet.marks = null;
 sheet.marks = { marks: [] };
 // @ts-expect-error A mark has a name, which app writes: the element words nothing.
 export const unnamed: canvas.Mark = { kind: "frame", at: { cell: { item: 1, slot: 1 } } };
-// @ts-expect-error A frame, a wavy line and a verdict are the kinds of a mark.
+// @ts-expect-error A frame, a line marker and a verdict are the kinds of a mark.
 export const arrow: canvas.Mark = { kind: "arrow", at: { group: "A" }, name: "Tutor's mark 1 of 1" };
 // @ts-expect-error A verdict says whether the answer is right.
 export const verdictBare: canvas.Mark = { kind: "verdict", at: { box: [100, 600, 180, 700] }, name: "Task 2" };
 // @ts-expect-error A verdict stands at a box on the crop alone.
 export const verdictCell: canvas.Mark = { kind: "verdict", at: { cell: { item: 1, slot: 1 } }, correct: true, name: "Task 1: correct" };
-// @ts-expect-error A wavy line stands at a box on the crop alone, never at a cell.
-export const wavyCell: canvas.Mark = { kind: "wavy_line", at: { cell: { item: 1, slot: 1 } }, name: "Tutor's mark: where the mistake is" };
+// @ts-expect-error A line marker stands at a box on the crop alone, never at a cell.
+export const markerCell: canvas.Mark = { kind: "line_marker", at: { cell: { item: 1, slot: 1 } }, name: "Tutor's mark" };
 // @ts-expect-error Nor at a group.
-export const wavyGroup: canvas.Mark = { kind: "wavy_line", at: { group: "A" }, name: "Tutor's mark: where the mistake is" };
+export const markerGroup: canvas.Mark = { kind: "line_marker", at: { group: "A" }, name: "Tutor's mark" };
+// @ts-expect-error The wavy line is no kind of a mark: api sends none.
+export const wavy: canvas.Mark = { kind: "wavy_line", at: { box: [400, 100, 480, 600] }, name: "Tutor's mark: where the mistake is" };
 // @ts-expect-error A task from paper is its crop, not the address of one.
 sheet.paper = { statement: "page-1.jpg" };
 // @ts-expect-error The tracing paper's place is two numbers, [x, y].
@@ -368,6 +413,17 @@ export const asSheet: canvas.SheetSubmission = paperSubmission;
 declare const paperWork: canvas.ExportedPaper;
 // @ts-expect-error Nor is its work a sheet's, though both have a PNG.
 export const asSheetWork: canvas.ExportedSheet = paperWork;
+/** A box the model gave on the crop of the strokes, laid on the crop of the work by `strokesBox`. */
+export function onWork(box: readonly [number, number, number, number]): readonly [number, number, number, number] | undefined {
+  const at = paperWork.strokesBox;
+  if (at === undefined) return undefined;
+  const [top, left, bottom, right] = at;
+  const y = (v: number) => Math.round(top + (v * (bottom - top)) / 1000);
+  const x = (v: number) => Math.round(left + (v * (right - left)) / 1000);
+  return [y(box[0]), x(box[1]), y(box[2]), x(box[3])];
+}
+// @ts-expect-error The place of the crop of the strokes is four numbers, as a box.
+export const strokesAt: canvas.ExportedPaper["strokesBox"] = [0, 0];
 // @ts-expect-error A box on the crop is four numbers, [ymin, xmin, ymax, xmax].
 export const corner: canvas.Anchor = { box: [0, 0] };
 document.addEventListener("historychange", (change) => {
@@ -398,3 +454,58 @@ export const cell: canvas.CellPlace = { item: 1, slot: "a" };
 export const undigested: canvas.WorkbookSubmission = { boxes: [] };
 // @ts-expect-error An erasing names the strokes it took off, not a stroke.
 export const erased: canvas.HistoryEvent = { kind: "erase", t: 0, stroke: { id: 1, kind: "pen", points: [] } };
+
+/** A widget on a task of a module's tracing paper: a lesson's segment, its steps, a hint's call. */
+export const cards: canvas.WidgetBundle = {
+  kind: "cards",
+  kind_version: "1.0",
+  protocol: "1.2",
+  digest: "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+  script: "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+  style: "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+};
+sheet.paper = { statement, source: "module" };
+sheet.widget = { src: "https://widgets.example/cards.html", bundle: cards, segment: { scenes: { key: {} }, steps: [{ scene: "key", moves: [] }] }, seed: "42" };
+sheet.widgetMode = "grown_up";
+sheet.widgetView = { step: 1 };
+sheet.widgetView = { step: 2, option: 0 };
+sheet.widgetActive = true;
+export const status: canvas.WidgetStatus | undefined = sheet.widgetStatus;
+export const outcomes: Promise<readonly canvas.WidgetCallOutcome[]> = sheet.callWidget([{ handle: "highlight", arguments: { parts: ["A"] } }]);
+sheet.closeWidget();
+document.addEventListener("widgetstate", (change) => {
+  const version: number = change.detail.version;
+  sheet.widget = { src: "https://widgets.example/cards.html", bundle: cards, scene: {}, seed: "42", resume: { state: change.detail.state, version } };
+  // @ts-expect-error The state told is the widget's, to read.
+  change.detail.version = 0;
+});
+document.addEventListener("widgetfail", (failed) => {
+  const code: string = failed.detail.code;
+  // @ts-expect-error The code told is the widget's or the element's, to read.
+  failed.detail.code = code;
+});
+// @ts-expect-error A widget is its bundle's address with the bundle's file: no file, no widget.
+sheet.widget = { src: "https://widgets.example/cards.html", scene: {}, seed: "42" };
+// @ts-expect-error A seed is the decimal digits of a whole number, as a string.
+sheet.widget = { src: "https://widgets.example/cards.html", bundle: cards, scene: {}, seed: 42 };
+// @ts-expect-error The modes are the protocol's: the child's and the grown-up's.
+sheet.widgetMode = "teacher";
+// @ts-expect-error A view names its step.
+sheet.widgetView = { option: 1 };
+// @ts-expect-error The status is the element's to tell, not the consumer's to set.
+sheet.widgetStatus = "ready";
+// @ts-expect-error A call names its handle and gives its arguments as an object.
+sheet.callWidget([{ handle: "highlight" }]);
+
+/** A step of a lesson: its picture with its words, its marks judged, its hint shown. */
+sheet.paper = { statement, source: "lesson", words: [{ id: "horns", box: { x: 178, y: 24, width: 52, height: 22 } }] };
+const verdict = sheet.checkMarks({ places: [{ place: "B", mark: "loop" }], others: "wrong", wrong: [{ place: "A", mark: "loop", text: "A has a hat.", trap: true }], otherwise: "Circle it." });
+export const said: string | undefined = verdict.verdict === "not_yet" ? verdict.text : undefined;
+export const trap: boolean = verdict.verdict === "not_yet" && verdict.trap;
+export const hinted: Promise<canvas.WidgetCallOutcome> = sheet.showHint({ handle: "highlight", arguments: { parts: ["A"] } });
+// @ts-expect-error A word of the statement has its box.
+sheet.paper = { statement, source: "lesson", words: [{ id: "horns" }] };
+// @ts-expect-error A not_yet has words to say.
+export const silent: canvas.MarksVerdict = { verdict: "not_yet", trap: false };
+// @ts-expect-error A check names the marks it expects.
+sheet.checkMarks({ otherwise: "Circle it." });

@@ -2,7 +2,7 @@ syntax = "proto3";
 
 // The runner's report of the eval protocol: what the eval runner of `tutor` measured in one run of
 // an eval set, sample by sample — the verdict on each answer slot's truth and on what the models
-// read, an essay's marks by people and by AI, or why a sample was refused —, with no value, text,
+// read, or why a sample was refused —, with no value, text,
 // stroke or crop of any work. What it holds, and how the measures are counted from it, are the
 // rules of contracts/README.md for the runner's report.
 package novatrail.eval.v1;
@@ -19,10 +19,9 @@ message Report {
   string runner = 2;
   // The capability of AI that the run measured.
   Capability capability = 3;
-  // The models that read the work, in the order of the pair: two or one in a run of reading, one in
-  // a run of assessment.
+  // The models that read the work, in the order of the pair: two, or one.
   repeated Model readers = 4;
-  // The model that assessed the essays by their rubric: only in a run of assessment.
+  // No longer used: no run assesses essays, and spec's checks refuse a report that names it.
   Model assessor = 5;
   // The code that gave the verdicts.
   VerdictSource verdicts = 6;
@@ -46,7 +45,8 @@ enum Capability {
   // Reading handwriting: the values of the answer slots on a sheet or a workbook, which get a
   // verdict.
   CAPABILITY_HANDWRITING_READING = 1;
-  // Assessing an essay by its rubric, the whole path: the essay read, and what was read assessed.
+  // Assessing an essay: no longer used, since no task is an essay, and spec's checks refuse a
+  // report of it.
   CAPABILITY_RUBRIC_ASSESSMENT = 2;
 }
 
@@ -121,12 +121,12 @@ enum Refusal {
   REFUSAL_CHILD = 4;
 }
 
-// What a run measured on one sample: its answer slots, or its essay.
+// What a run measured on one sample: its answer slots.
 message Measurement {
   // Every answer slot that a model reads and whose check gives a verdict, in the task's order: on
-  // a workbook, the filled boxes. None on an essay.
+  // a workbook, the filled boxes.
   repeated AnswerSlotResult answer_slots = 1;
-  // The essay: only on a sample of an essay.
+  // No longer used: no task is an essay, and spec's checks refuse a report that holds it.
   EssayResult essay = 2;
 }
 
@@ -173,16 +173,16 @@ enum UncheckedCause {
   UNCHECKED_CAUSE_LIMIT = 2;
   // An observation is not valid by the rules of the observation in contracts/README.md.
   UNCHECKED_CAUSE_INVALID = 3;
-  // The assessment of an essay marked no criterion.
+  // No longer used, as `Measurement.essay`: spec's checks refuse a report that names it.
   UNCHECKED_CAUSE_NO_MARK = 4;
   // The check of the answer slot gave no verdict on a valid observation: its predicate gave an
   // error or a result that is not a bool, or ran to its bound of steps or to the clock of the code
-  // that gives the verdicts, as the module format's checks set them. The task's, not the model's;
-  // never an essay's, whose rubric has no predicate.
+  // that gives the verdicts, as the module format's checks set them. The task's, not the model's.
   UNCHECKED_CAUSE_CHECK = 5;
 }
 
-// An essay: its truth, the people's marks, and what each repeat gave.
+// An essay: its truth, the people's marks, and what each repeat gave. No longer used, as
+// `Measurement.essay`.
 message EssayResult {
   // Why the truth holds no text: blank or illegible. None when it holds the essay's text.
   optional novatrail.observation.v1.Unreadable truth = 1;
@@ -192,7 +192,7 @@ message EssayResult {
   repeated EssayReading readings = 3;
 }
 
-// What one repeat gave an essay.
+// What one repeat gave an essay: no longer used, as `Measurement.essay`.
 message EssayReading {
   // How its submission ended.
   oneof outcome {
@@ -205,21 +205,21 @@ message EssayReading {
   }
 }
 
-// The assessment of an essay by AI.
+// The assessment of an essay by AI: no longer used, as `Measurement.essay`.
 message AssessedEssay {
   // The mark that AI gave each criterion the people marked, in their order.
   repeated AssessedCriterion criteria = 1;
 }
 
-// The mark that AI gave one criterion.
+// The mark that AI gave one criterion: no longer used, as `Measurement.essay`.
 message AssessedCriterion {
-  // The criterion's place in the rubric, from 1.
+  // The criterion's place, from 1.
   int32 criterion = 1;
   // The mark.
   CriterionAssessment assessment = 2;
 }
 
-// The mark that AI gave a criterion.
+// The mark that AI gave a criterion: no longer used, as `Measurement.essay`.
 enum CriterionAssessment {
   // No mark: never written. A report that holds it is not valid.
   CRITERION_ASSESSMENT_UNSPECIFIED = 0;

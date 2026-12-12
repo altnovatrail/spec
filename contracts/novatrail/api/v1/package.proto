@@ -1,10 +1,10 @@
 syntax = "proto3";
 
 // What a package of a module gives by its digest, in the contract between `app` and `api`: the
-// open views of its manifest, skill graph, technique catalog, example tasks and examples of each
-// skill, which go without a token, and whether the image of `api` still gives a package. The
-// files of a package's device part are no method of the contract: they go by HTTP GET, as
-// contracts/README.md has it, with the rules of the whole contract.
+// open views of its manifest, skill graph, technique catalog, class catalog, memo, example tasks
+// and examples of each skill, which go without a token, and whether the image of `api` still
+// gives a package. The files of a package's device part are no method of the contract: they go by
+// HTTP GET, as contracts/README.md has it, with the rules of the whole contract.
 package novatrail.api.v1;
 
 // What a package of a module gives by its digest. The open views go without a token and
@@ -31,6 +31,16 @@ service PackageService {
   }
   // The open view of the technique catalog of a package: the techniques whose IDs a hint gives.
   rpc GetTechniques(GetTechniquesRequest) returns (GetTechniquesResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+  // The open view of the class catalog of a package: the title, description and signals of each
+  // class, by which a lesson shows the class it teaches.
+  rpc GetClasses(GetClassesRequest) returns (GetClassesResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+  // The open view of the memo of a package, whole: how an adult helps a learner with any task of
+  // the module, which the adult's card of a lesson links to.
+  rpc GetMemo(GetMemoRequest) returns (GetMemoResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
   }
   // The example tasks of a package, which its manifest names in `examples`, as the page of the
@@ -126,6 +136,30 @@ message GetTechniquesRequest {
 message GetTechniquesResponse {
   // The open view of the package's technique catalog: absent when the module has none.
   OpenView techniques = 1;
+}
+
+// A request for the open view of a class catalog.
+message GetClassesRequest {
+  // The package digest.
+  string package_digest = 1;
+}
+
+// The open view of a class catalog.
+message GetClassesResponse {
+  // The open view of the package's class catalog: absent when the module has none.
+  OpenView classes = 1;
+}
+
+// A request for the open view of a memo.
+message GetMemoRequest {
+  // The package digest.
+  string package_digest = 1;
+}
+
+// The open view of a memo.
+message GetMemoResponse {
+  // The open view of the package's memo: absent when the module has none.
+  OpenView memo = 1;
 }
 
 // A request for the example tasks of a package.

@@ -27,10 +27,14 @@ type CanonicalView struct {
 	Traps *Traps `json:"traps,omitzero"`
 	// The technique catalog, techniques.yaml, when the module has one.
 	Techniques *Techniques `json:"techniques,omitzero"`
+	// The class catalog, classes.yaml, when the module has one.
+	Classes *Classes `json:"classes,omitzero"`
 	// The solving steps, solving-steps.yaml, when the module has them.
 	SolvingSteps *SolvingSteps `json:"solving_steps,omitzero"`
 	// The reading list, reading-list.yaml, when the module has one.
 	ReadingList *ReadingList `json:"reading_list,omitzero"`
+	// The memo, memo.yaml, when the module has one.
+	Memo *Memo `json:"memo,omitzero"`
 	// The tasks of the module, when it has any, each under its local ID.
 	Tasks map[TaskID]Task `json:"tasks,omitzero"`
 	// The lessons of the module, when it has any, each under its local ID.

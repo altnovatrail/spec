@@ -1,9 +1,9 @@
 # error: minItems at #/description
 # A module with nothing to say of itself leaves description out rather than writing an empty list.
-module_format_version: "0.6"
-id: novatrail/olympiad-math
+module_format_version: "0.7"
+id: example/number-puzzles
 version: "0.1.0"
-title: Olympiad mathematics, grades 1–6
+title: Number puzzles
 tagline: Puzzles that teach a child to think before they count
 description: []
 subject: mathematics

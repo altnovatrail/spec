@@ -1,5 +1,5 @@
 # The task's skill has verdicts, but the second line names skills of its own, and its primary skill
-# is given feedback by a rubric, while its boxes have keys.
+# is not assessed, while its boxes have keys.
 id: tables-page
 statement:
   - text: Write the missing numbers.

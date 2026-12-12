@@ -1,0 +1,7 @@
+# The description of the class the lesson teaches gives the key of the lesson's task.
+id: times-tables
+title: Times tables
+skills: [times-tables]
+class: one-fact
+segments:
+  - task: seven-times-eight

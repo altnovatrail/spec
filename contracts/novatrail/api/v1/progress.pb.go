@@ -101,7 +101,7 @@ const (
 	AnchorSkillReason_ANCHOR_SKILL_REASON_NO_EVIDENCE AnchorSkillReason = 2
 	// Unknown: no module of the engine teaches it.
 	AnchorSkillReason_ANCHOR_SKILL_REASON_NOBODY_TEACHES AnchorSkillReason = 3
-	// Unknown: only skills that cannot be mastered, of `rubric` or `none`, or with no band they are
+	// Unknown: only skills that cannot be mastered, of `none`, or with no band they are
 	// taught at, teach it.
 	AnchorSkillReason_ANCHOR_SKILL_REASON_ONLY_UNASSESSABLE AnchorSkillReason = 4
 )
@@ -206,8 +206,7 @@ func (LetterOccasion) EnumDescriptor() ([]byte, []int) {
 	return file_novatrail_api_v1_progress_proto_rawDescGZIP(), []int{2}
 }
 
-// The mark of a criterion in a feedback. A mark its build does not know `app` reads as
-// `CRITERION_MARK_NOT_ASSESSED`.
+// The mark of a criterion in a feedback: no longer used, as `EssayRecord`.
 type CriterionMark int32
 
 const (
@@ -336,7 +335,7 @@ type GetSkillMapResponse struct {
 	// of its skill graph and its tiers.
 	PackageDigest string `protobuf:"bytes,1,opt,name=package_digest,json=packageDigest,proto3" json:"package_digest,omitempty"`
 	// The state of each skill of the graph whose assessability is `verdict`, by its local ID. A skill
-	// of `rubric` or `none` has none, and so no pool and no count of its tasks.
+	// of `none` has none, and so no pool and no count of its tasks.
 	Skills []*SkillState `protobuf:"bytes,2,rep,name=skills,proto3" json:"skills,omitempty"`
 	// The state of each anchor skill that the graph names as a prerequisite or in `teaches`.
 	AnchorSkills []*AnchorSkillState `protobuf:"bytes,3,rep,name=anchor_skills,json=anchorSkills,proto3" json:"anchor_skills,omitempty"`
@@ -349,7 +348,16 @@ type GetSkillMapResponse struct {
 	LevelBand string `protobuf:"bytes,4,opt,name=level_band,json=levelBand,proto3" json:"level_band,omitempty"`
 	// When an adult last set the module's level by `SetModuleLevel`: absent when no adult has. The
 	// learner sees it, whoever gave the consent.
-	LevelSetAt    *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=level_set_at,json=levelSetAt,proto3" json:"level_set_at,omitempty"`
+	LevelSetAt *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=level_set_at,json=levelSetAt,proto3" json:"level_set_at,omitempty"`
+	// How many tasks the pools of the module's skills hold together, each task once: the tasks of
+	// the module's current version where a skill of `skills` is primary that the deployment can give
+	// the profile's age category, a template being one task whatever its instance. A task primary to
+	// two skills is in both their `SkillState.pool_tasks` and counts here once, so their sum is no
+	// count of the module's tasks. 0 when every pool is empty.
+	PoolTasks int32 `protobuf:"varint,6,opt,name=pool_tasks,json=poolTasks,proto3" json:"pool_tasks,omitempty"`
+	// How many tasks of `pool_tasks` the learner has solved, each once: a task solved, by the rule
+	// of `SkillState.solved_tasks`, on any of its skills of `skills`. It is from 0 to `pool_tasks`.
+	SolvedTasks   int32 `protobuf:"varint,7,opt,name=solved_tasks,json=solvedTasks,proto3" json:"solved_tasks,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -417,6 +425,20 @@ func (x *GetSkillMapResponse) GetLevelSetAt() *timestamppb.Timestamp {
 		return x.LevelSetAt
 	}
 	return nil
+}
+
+func (x *GetSkillMapResponse) GetPoolTasks() int32 {
+	if x != nil {
+		return x.PoolTasks
+	}
+	return 0
+}
+
+func (x *GetSkillMapResponse) GetSolvedTasks() int32 {
+	if x != nil {
+		return x.SolvedTasks
+	}
+	return 0
 }
 
 // The state of a skill of a module, as `learner-model` reads it, and what `api` counts of the
@@ -490,8 +512,9 @@ type SkillState struct {
 	// How many tasks of the pool the learner has solved. A task is solved once an attempt of it was
 	// closed `CLOSE_REASON_CORRECT` — at the first submission, or after wrong answers and hints —
 	// with no act of grown-up mode on it. No other attempt solves it: not one closed with the
-	// solution shown, left, abandoned, unchecked or ended with its lesson run as not suitable, and
-	// not one still open; so a task opened and left, or answered wrong and no more, is not solved.
+	// solution shown, left, abandoned, with its answers used up, unchecked or ended with its lesson
+	// run as not suitable, and not one still open; so a task opened and left, or answered wrong and
+	// no more, is not solved.
 	// A task counts once, however many of its attempts solved it, a template being one task whatever
 	// its instance. It is from 0 to `pool_tasks`; 0 when the pool is empty. `api` counts it from
 	// its closed attempts, on the pool that `tasks_passed` counts and by a rule of its own:
@@ -907,7 +930,7 @@ type ModuleSkills struct {
 	PackageDigest string `protobuf:"bytes,2,opt,name=package_digest,json=packageDigest,proto3" json:"package_digest,omitempty"`
 	// The state of each skill of the graph whose assessability is `verdict`, by its local ID, as
 	// `GetSkillMapResponse.skills` gives it, `pool_tasks` and `solved_tasks` among its fields. A
-	// skill of `rubric` or `none` has none.
+	// skill of `none` has none.
 	Skills        []*SkillState `protobuf:"bytes,3,rep,name=skills,proto3" json:"skills,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -1315,7 +1338,7 @@ func (x *ModuleAbility) GetHardestTrap() *AbilityTrap {
 // The trap of an ability's hardest skill.
 type AbilityTrap struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The full ID of the trap, "novatrail/olympiad-math/trap/off-by-one".
+	// The full ID of the trap, "example/number-puzzles/trap/off-by-one".
 	Trap string `protobuf:"bytes,1,opt,name=trap,proto3" json:"trap,omitempty"`
 	// The trap's `description`, what the mistake is, from the trap catalog of the module's current
 	// version, in its explanation language.
@@ -2138,8 +2161,7 @@ type PortraitLetter struct {
 	// The tasks it rests on: the attempts that `IndicatorCounts.answered_attempts` counts over the
 	// window of the 28 days that ended with the day it was written, by the time zone of its request.
 	TaskCount int32 `protobuf:"varint,5,opt,name=task_count,json=taskCount,proto3" json:"task_count,omitempty"`
-	// The essays it rests on: the attempts of a task with a rubric begun in that window with a
-	// submission that ended with a feedback.
+	// No longer used: no task is an essay, and `api` gives 0.
 	EssayCount int32 `protobuf:"varint,6,opt,name=essay_count,json=essayCount,proto3" json:"essay_count,omitempty"`
 	// The language it is written in, a tag of BCP 47.
 	Language      string `protobuf:"bytes,7,opt,name=language,proto3" json:"language,omitempty"`
@@ -2360,7 +2382,7 @@ type isLetterPiece_Name interface {
 
 type LetterPiece_Skill struct {
 	// The full ID of a skill of a module of the profile,
-	// "novatrail/olympiad-math/skill/counting-gaps".
+	// "example/number-puzzles/skill/counting-gaps".
 	Skill string `protobuf:"bytes,2,opt,name=skill,proto3,oneof"`
 }
 
@@ -2453,8 +2475,8 @@ type IndicatorCounts struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The skills of the cognitive map mastered at the period's end — of the window and of the current
 	// week the request —, by the modules' current versions, as the history replays them, by the
-	// model or by their tasks then (`SkillState.mastery_band`). A skill with a rubric or without
-	// assessment is never mastered.
+	// model or by their tasks then (`SkillState.mastery_band`). A skill without assessment is
+	// never mastered.
 	Mastered int32 `protobuf:"varint,1,opt,name=mastered,proto3" json:"mastered,omitempty"`
 	// The skills of the cognitive map due for review at the period's end, as `mastered` takes it:
 	// mastered, with the review date come or the review due already. A skill mastered by its tasks
@@ -2462,8 +2484,8 @@ type IndicatorCounts struct {
 	DueForReview int32 `protobuf:"varint,2,opt,name=due_for_review,json=dueForReview,proto3" json:"due_for_review,omitempty"`
 	// The attempts that count for the answers: those of tasks of a module, of any module, begun in
 	// the period by the time zone and closed, whose evidence the learner model reads, but not one
-	// whose outcome is "unchecked". An attempt of a task with a rubric gives no evidence and is not
-	// among them, nor is one left with no wrong answer, one grown-up mode acted on, or one of a task
+	// whose outcome is "unchecked". Not among them is one
+	// left with no wrong answer, one grown-up mode acted on, or one of a task
 	// from paper or of a module on the sheet.
 	AnsweredAttempts int32 `protobuf:"varint,3,opt,name=answered_attempts,json=answeredAttempts,proto3" json:"answered_attempts,omitempty"`
 	// Of `answered_attempts`, those right at the first try: closed `CLOSE_REASON_CORRECT` with no
@@ -2474,7 +2496,7 @@ type IndicatorCounts struct {
 	// technique or the leading question on request.
 	HintedAttempts int32 `protobuf:"varint,5,opt,name=hinted_attempts,json=hintedAttempts,proto3" json:"hinted_attempts,omitempty"`
 	// The days of the period, by the time zone, on which an attempt of a task of a module began, of
-	// any module and of a task with a rubric too. An attempt of a task from paper or of a module on
+	// any module. An attempt of a task from paper or of a module on
 	// the sheet counts none: `api` keeps no time of it once it ends. Neither do the worked examples
 	// and demos of a lesson: they are no attempt, and `api` does not know them.
 	PracticeDays int32 `protobuf:"varint,6,opt,name=practice_days,json=practiceDays,proto3" json:"practice_days,omitempty"`
@@ -2890,7 +2912,7 @@ func (x *SetModuleLevelResponse) GetLevelSetAt() *timestamppb.Timestamp {
 // wrong answers: correct with none is correct at the first submission.
 type AttemptRecord struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The full ID of the task, "novatrail/olympiad-math/task/counting-gaps-3".
+	// The full ID of the task, "example/number-puzzles/task/counting-gaps-3".
 	Task string `protobuf:"bytes,1,opt,name=task,proto3" json:"task,omitempty"`
 	// The version of the module the attempt went on, X.Y.Z.
 	ModuleVersion string `protobuf:"bytes,2,opt,name=module_version,json=moduleVersion,proto3" json:"module_version,omitempty"`
@@ -2908,7 +2930,7 @@ type AttemptRecord struct {
 	// When the engine chose the task, or the lesson of the run by the choice that began the run:
 	// absent for an attempt begun again by the learner.
 	ChosenAt *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=chosen_at,json=chosenAt,proto3" json:"chosen_at,omitempty"`
-	// On a task with a rubric: each submission, in order, with how it ended and its feedback's marks.
+	// No longer used: no task is an essay, and `api` gives none.
 	EssaySubmissions []*EssayRecord `protobuf:"bytes,9,rep,name=essay_submissions,json=essaySubmissions,proto3" json:"essay_submissions,omitempty"`
 	// The reason code of the choice that `chosen_at` names, which the adult sees and a child is not
 	// told: `REASON_CODE_UNSPECIFIED` where `chosen_at` is absent.
@@ -2919,7 +2941,7 @@ type AttemptRecord struct {
 	// lesson by its ID.
 	LessonTitle string `protobuf:"bytes,11,opt,name=lesson_title,json=lessonTitle,proto3" json:"lesson_title,omitempty"`
 	// The `title` of each skill that the task trains, of a solved attempt alone, one closed
-	// `CLOSE_REASON_CORRECT`, `CLOSE_REASON_SOLUTION_SHOWN` or `CLOSE_REASON_DONE`: the primary
+	// `CLOSE_REASON_CORRECT` or `CLOSE_REASON_SOLUTION_SHOWN`: the primary
 	// skills of its items, each item's own or else the task's, each once, in the order of the items
 	// and of their lists, in the module's explanation language, from the skill graph of the package
 	// of the version the attempt went on. Empty at any other attempt: the skills of a task are
@@ -3045,15 +3067,15 @@ func (x *AttemptRecord) GetSkillTitles() []string {
 	return nil
 }
 
-// A submission of an essay in the progress of a profile.
+// A submission of an essay in the progress of a profile: no longer used, as
+// `AttemptRecord.essay_submissions`.
 type EssayRecord struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// When it came.
 	SubmittedAt *timestamppb.Timestamp `protobuf:"bytes,1,opt,name=submitted_at,json=submittedAt,proto3" json:"submitted_at,omitempty"`
 	// How it ended.
 	End SubmissionEnd `protobuf:"varint,2,opt,name=end,proto3,enum=novatrail.api.v1.SubmissionEnd" json:"end,omitempty"`
-	// Beside `SUBMISSION_END_FEEDBACK`: the mark of each criterion of the rubric, in the order of
-	// the criteria.
+	// Beside `SUBMISSION_END_FEEDBACK`: the mark of each criterion, in their order.
 	CriterionMarks []CriterionMark `protobuf:"varint,3,rep,packed,name=criterion_marks,json=criterionMarks,proto3,enum=novatrail.api.v1.CriterionMark" json:"criterion_marks,omitempty"`
 	unknownFields  protoimpl.UnknownFields
 	sizeCache      protoimpl.SizeCache
@@ -3115,7 +3137,7 @@ func (x *EssayRecord) GetCriterionMarks() []CriterionMark {
 // verdicts are wrong.
 type RepeatingTrap struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The full ID of the trap, "novatrail/olympiad-math/trap/off-by-one".
+	// The full ID of the trap, "example/number-puzzles/trap/off-by-one".
 	Trap string `protobuf:"bytes,1,opt,name=trap,proto3" json:"trap,omitempty"`
 	// The trap's `description`, from the trap catalog of the version of the last attempt that found
 	// it.
@@ -3204,7 +3226,7 @@ const file_novatrail_api_v1_progress_proto_rawDesc = "" +
 	"\n" +
 	"profile_id\x18\x01 \x01(\tR\tprofileId\x12\x1b\n" +
 	"\tmodule_id\x18\x02 \x01(\tR\bmoduleId\x120\n" +
-	"\x06action\x18\x03 \x01(\x0e2\x18.novatrail.api.v1.ActionR\x06action\"\x98\x02\n" +
+	"\x06action\x18\x03 \x01(\x0e2\x18.novatrail.api.v1.ActionR\x06action\"\xda\x02\n" +
 	"\x13GetSkillMapResponse\x12%\n" +
 	"\x0epackage_digest\x18\x01 \x01(\tR\rpackageDigest\x124\n" +
 	"\x06skills\x18\x02 \x03(\v2\x1c.novatrail.api.v1.SkillStateR\x06skills\x12G\n" +
@@ -3212,7 +3234,10 @@ const file_novatrail_api_v1_progress_proto_rawDesc = "" +
 	"\n" +
 	"level_band\x18\x04 \x01(\tR\tlevelBand\x12<\n" +
 	"\flevel_set_at\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
-	"levelSetAt\"\xf7\x04\n" +
+	"levelSetAt\x12\x1d\n" +
+	"\n" +
+	"pool_tasks\x18\x06 \x01(\x05R\tpoolTasks\x12!\n" +
+	"\fsolved_tasks\x18\a \x01(\x05R\vsolvedTasks\"\xf7\x04\n" +
 	"\n" +
 	"SkillState\x12\x14\n" +
 	"\x05skill\x18\x01 \x01(\tR\x05skill\x12%\n" +

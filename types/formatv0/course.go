@@ -20,6 +20,9 @@ type Course struct {
 	Title Text `json:"title"`
 	// What the course is, in one paragraph in its explanation language, as the catalog shows it.
 	Description Text `json:"description"`
+	// The course's icon: a glyph on a colour, which the learner's app draws on the course's tile,
+	// on its card and on its page. A course without one is drawn by the first letter of its title.
+	Icon *Icon `json:"icon,omitzero"`
 	// What the course teaches.
 	Subject Subject `json:"subject"`
 	// The languages of the course.

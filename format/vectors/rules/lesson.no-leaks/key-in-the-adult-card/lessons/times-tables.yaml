@@ -1,0 +1,21 @@
+# What the adult's card says to a mistake gives the key of the lesson's task.
+id: times-tables
+title: Times tables
+skills: [times-tables]
+class: one-fact
+for_adult:
+  idea: A product of the times table can be counted up to, one step at a time.
+  drawing:
+    text: Draw the steps as jumps along a line, one jump for each step.
+  ask:
+    - What do you count up in?
+    - How many steps have you made?
+  mistakes:
+    - mistake: A step skipped.
+      say: Count up with me in sevens to 56.
+  avoid:
+    - say the product
+  game: Count up in twos while you climb the stairs, one step at a time.
+  praise: You counted every step in turn.
+segments:
+  - task: seven-times-eight

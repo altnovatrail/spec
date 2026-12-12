@@ -140,8 +140,8 @@ type ProgressServiceClient interface {
 	// start of the window of the indicators, by the time zone the request names. The graphs, their
 	// tiers and the areas of the skills `app` takes by the digest of each module. It leaves out a
 	// module with no current version for the learner and a module on the sheet, whose tasks give no
-	// evidence, and gives no state of a skill with a rubric or without assessment, as `GetSkillMap`
-	// gives none. A learning action needs the right `can_learn`, and an action of an adult
+	// evidence, and gives no state of a skill without assessment, as `GetSkillMap` gives
+	// none. A learning action needs the right `can_learn`, and an action of an adult
 	// `can_view`; a time zone that `api` does not know gets `invalid_argument`. It has no refusal of
 	// its own: a profile with no module to show gets no module.
 	GetCognitiveMap(context.Context, *v1.GetCognitiveMapRequest) (*v1.GetCognitiveMapResponse, error)
@@ -174,8 +174,8 @@ type ProgressServiceClient interface {
 	// over the window of the 28 days that end with the day of the request, by the time zone the
 	// request names; over the 28 days before them, for the change; and week by week over the weeks
 	// of the history, for the sparklines. Each count's comment says what it leaves out: an attempt
-	// of a task with a rubric is in no count of answers, an attempt of a task from paper or of a
-	// module on the sheet and the demos of a lesson in no count at all. The learner sees them, a
+	// of a task from paper or of a module on the sheet and the demos of a lesson are in no count at
+	// all. The learner sees them, a
 	// child too: a learning action needs the right `can_learn`, and an action of an adult
 	// `can_view`; a time zone that `api` does not know gets `invalid_argument`.
 	GetIndicators(context.Context, *v1.GetIndicatorsRequest) (*v1.GetIndicatorsResponse, error)
@@ -243,8 +243,8 @@ type ProgressServiceHandler interface {
 	// start of the window of the indicators, by the time zone the request names. The graphs, their
 	// tiers and the areas of the skills `app` takes by the digest of each module. It leaves out a
 	// module with no current version for the learner and a module on the sheet, whose tasks give no
-	// evidence, and gives no state of a skill with a rubric or without assessment, as `GetSkillMap`
-	// gives none. A learning action needs the right `can_learn`, and an action of an adult
+	// evidence, and gives no state of a skill without assessment, as `GetSkillMap` gives
+	// none. A learning action needs the right `can_learn`, and an action of an adult
 	// `can_view`; a time zone that `api` does not know gets `invalid_argument`. It has no refusal of
 	// its own: a profile with no module to show gets no module.
 	GetCognitiveMap(context.Context, *v1.GetCognitiveMapRequest) (*v1.GetCognitiveMapResponse, error)
@@ -277,8 +277,8 @@ type ProgressServiceHandler interface {
 	// over the window of the 28 days that end with the day of the request, by the time zone the
 	// request names; over the 28 days before them, for the change; and week by week over the weeks
 	// of the history, for the sparklines. Each count's comment says what it leaves out: an attempt
-	// of a task with a rubric is in no count of answers, an attempt of a task from paper or of a
-	// module on the sheet and the demos of a lesson in no count at all. The learner sees them, a
+	// of a task from paper or of a module on the sheet and the demos of a lesson are in no count at
+	// all. The learner sees them, a
 	// child too: a learning action needs the right `can_learn`, and an action of an adult
 	// `can_view`; a time zone that `api` does not know gets `invalid_argument`.
 	GetIndicators(context.Context, *v1.GetIndicatorsRequest) (*v1.GetIndicatorsResponse, error)

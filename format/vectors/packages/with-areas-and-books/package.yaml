@@ -3,7 +3,7 @@
 # skill graph does not write. The reading list stands in the canonical view as its file gives it.
 server_part:
   manifest:
-    module_format_version: "0.6"
+    module_format_version: "0.7"
     id: "example/with-areas-and-books"
     version: "0.1.0"
     title: "Short stories"
@@ -20,11 +20,11 @@ server_part:
     skills:
       plot:
         title: "Building a plot"
-        assessability: "rubric"
+        assessability: "none"
         area: "logic"
       sentence:
         title: "Writing a sentence"
-        assessability: "rubric"
+        assessability: "none"
   skill_tiers:
     plot: 1
     sentence: 1
@@ -49,13 +49,13 @@ device_part:
     digest: "sha256:c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
     size: 11357
 inventory:
-  module_format_version: "0.6"
+  module_format_version: "0.7"
   id: "example/with-areas-and-books"
   version: "0.1.0"
   server_part:
-    digest: "sha256:7e5f554cee424d6972587f426f345d2bf0cfc3a9e7d7209434a600e518adfe22"
-    size: 901
+    digest: "sha256:61ccf4e852d3bb89e158c1be3c4176ed07eb3ae4a9a4ae161ef7bc6319be672a"
+    size: 897
   device_part:
     digest: "sha256:7866e51fff6d6b0cdab46531f4097231479159ab0667ad71f5ab4a8c88d33e74"
     size: 109
-digest: "sha256:eecaa4d9f1c62b32ec15c9bc01a6a1742f9faad26cd4f0cb3f5469e0d4edd417"
+digest: "sha256:a596c0f6c812e2ae91ff43386e260ae060827fccdb70f8fcc11de8bb9a7b73c0"

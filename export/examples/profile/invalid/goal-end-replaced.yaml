@@ -1,6 +1,6 @@
 # error: enum at #/goal_ends/0/reason
 # A goal ends reached, with nothing left, by its month or removed, and by no other reason.
-format: 11
+format: 12
 profile_id: "p-2"
 owner: false
 pseudonym: "Orbit"
@@ -36,7 +36,7 @@ goal_ends:
     reason: "replaced"
     ended_at: "2027-01-30T18:00:00Z"
 connected_modules:
-  - module_id: "olympiad-math"
+  - module_id: "example/number-puzzles"
     connected_at: "2026-11-10T10:00:00Z"
 lesson_runs: []
 attempts: []
@@ -46,10 +46,10 @@ choices:
   - choice_id: "choice-1"
     kind: "task"
     chosen_at: "2026-11-20T09:29:00Z"
-    task: "olympiad-math/sum-of-two"
+    task: "example/number-puzzles/sum-of-two"
     reason_code: "to_goal"
     goal_item:
-      skill: "olympiad-math/skill/addition"
+      skill: "example/number-puzzles/skill/addition"
     engine_version: "0.1.8"
     learner_model_version: "0.1.4"
     package_digests:
@@ -62,7 +62,7 @@ choices:
   - choice_id: "choice-2"
     kind: "task"
     chosen_at: "2027-01-31T09:05:00Z"
-    task: "olympiad-math/sum-of-two"
+    task: "example/number-puzzles/sum-of-two"
     reason_code: "to_goal"
     goal_item:
       area: "logic"

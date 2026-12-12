@@ -248,7 +248,7 @@ test("a shallow clone is refused: it has no tags to find the previous release by
 function withCommands(dir) {
   const tools = ["tools/shared.mjs", "tools/npm-package.mjs", "tools/release/version.mjs", "tools/release/previous.mjs"];
   const contracts = ["main", "buf", "rules", "generate", "npm", "typescript", "contracts.check", "observation", "paper", "sample", "report", "strokes"].map((name) => `tools/contracts/${name}.mjs`);
-  const format = ["verdicts", "templates", "expressions", "random", "schemas", "patterns"].map((name) => `tools/format-check/${name}.mjs`);
+  const format = ["verdicts", "canonical", "templates", "expressions", "random", "schemas", "patterns"].map((name) => `tools/format-check/${name}.mjs`);
   // sample.mjs reads the IDs of the module format from its schemas.
   for (const file of [...tools, ...contracts, ...format, "format/schemas/common.schema.json"]) {
     fs.mkdirSync(path.dirname(path.join(dir, file)), { recursive: true });
@@ -338,8 +338,8 @@ test("the observation is checked by its vectors, and has some", () => {
   assert.deepEqual(errors, []);
   assert.ok(stats.vectors > 0 && stats.cases > stats.vectors, JSON.stringify(stats));
   assert.match(summary(stats), new RegExp(`, ${stats.vectors} files of test vectors with ${stats.cases} cases, `));
-  edit(dir, "contracts/vectors/observation/v1/essay.json", '"submission": "unreadable"', '"submission": "assessment"');
-  expectEach(dir, /^contracts\/vectors\/observation\/v1\/essay\.json:\d+: case \d+: the submission ends unreadable, not assessment$/);
+  edit(dir, "contracts/vectors/observation/v1/times.json", '"canvas": {"kind": "workbook"}', '"canvas": {"kind": "slate"}');
+  expectEach(dir, /^contracts\/vectors\/observation\/v1\/times\.json:\d+: canvas is not a canvas of the module format: /);
 });
 
 test("an example is of a package that contracts/ has and whose examples the check reads", () => {

@@ -39,7 +39,7 @@ type ModuleFormatVersion string
 // ModuleID is the type of common.schema.json#/$defs/module_id.
 //
 // The ID of a module, <publisher>/<name>, each a name in kebab-case that begins with a letter:
-// novatrail/olympiad-math. The publisher owns the namespace its modules' names are in. Neither name
+// example/number-puzzles. The publisher owns the namespace its modules' names are in. Neither name
 // is one that Windows reserves for a device, such as con or lpt1, since an ID may name a folder.
 type ModuleID string
 
@@ -53,6 +53,62 @@ type ModuleVersion string
 //
 // A text of the module for people to read, in its explanation language. Not empty.
 type Text string
+
+// Icon is the type of common.schema.json#/$defs/icon.
+//
+// The icon of a module or of a course: a glyph of the closed list on a colour of it, which the
+// learner's app draws on its tile in place of the first letter of its title.
+type Icon struct {
+	// The glyph the icon shows, white on its colour.
+	Glyph Glyph `json:"glyph"`
+	// The icon colour the glyph stands on.
+	Colour Colour `json:"colour"`
+}
+
+// Glyph is the type of common.schema.json#/$defs/glyph.
+//
+// The code of a glyph: a line drawing of the closed list that format/icons.yaml draws, which an
+// icon shows.
+type Glyph string
+
+// The values of Glyph.
+const (
+	GlyphStar         Glyph = "star"
+	GlyphChecklist    Glyph = "checklist"
+	GlyphScales       Glyph = "scales"
+	GlyphDie          Glyph = "die"
+	GlyphClock        Glyph = "clock"
+	GlyphBackArrow    Glyph = "back-arrow"
+	GlyphPigeonholes  Glyph = "pigeonholes"
+	GlyphCheckerboard Glyph = "checkerboard"
+	GlyphTrophy       Glyph = "trophy"
+	GlyphMedal        Glyph = "medal"
+	GlyphPuzzle       Glyph = "puzzle"
+	GlyphBulb         Glyph = "bulb"
+	GlyphSummit       Glyph = "summit"
+	GlyphClipboard    Glyph = "clipboard"
+	GlyphCompass      Glyph = "compass"
+	GlyphSignpost     Glyph = "signpost"
+	GlyphEntrance     Glyph = "entrance"
+)
+
+// Colour is the type of common.schema.json#/$defs/colour.
+//
+// The code of an icon colour of the closed list that format/icons.yaml gives: the gradient an icon
+// stands on, and its ink on white.
+type Colour string
+
+// The values of Colour.
+const (
+	ColourBlue   Colour = "blue"
+	ColourGrey   Colour = "grey"
+	ColourPink   Colour = "pink"
+	ColourOrange Colour = "orange"
+	ColourGreen  Colour = "green"
+	ColourTeal   Colour = "teal"
+	ColourIndigo Colour = "indigo"
+	ColourPurple Colour = "purple"
+)
 
 // AgeCategory is the type of common.schema.json#/$defs/age_category.
 //
@@ -119,6 +175,40 @@ type TrapID LocalID
 //
 // The local ID of a technique.
 type TechniqueID LocalID
+
+// Picture is the type of common.schema.json#/$defs/picture.
+//
+// A picture alone, beside a text: its path from media/, what it shows and its size, as a picture of
+// a statement has them.
+type Picture struct {
+	// The picture, by its path from media/.
+	Picture PicturePath `json:"picture"`
+	// What the picture shows, in words: a screen reader reads it, and it stands in the picture's
+	// place until the picture comes. Empty for a picture that only decorates.
+	Alt string `json:"alt"`
+	// The width the picture is shown at, in CSS px; narrower when the text it stands in is.
+	Width int64 `json:"width"`
+	// The height the picture is shown at, in CSS px, in proportion to its width.
+	Height int64 `json:"height"`
+}
+
+// PicturePath is the type of common.schema.json#/$defs/picture_path.
+//
+// The path of a picture from the module's media/ folder: a media path whose extension is .png, .jpg
+// or .webp.
+type PicturePath MediaPath
+
+// MediaPath is the type of common.schema.json#/$defs/media_path.
+//
+// The path of a media file from the module's media/ folder: names in kebab-case that begin with a
+// letter, joined by /, and the extension of the file's format — .png, .jpg, .webp or .mp3. No name
+// is one that Windows reserves for a device. pictures/ladder.png.
+type MediaPath string
+
+// ClassID is the type of common.schema.json#/$defs/class_id.
+//
+// The local ID of a class of problems.
+type ClassID LocalID
 
 // StatementPart is the type of common.schema.json#/$defs/statement_part.
 //
@@ -188,6 +278,18 @@ const (
 	CanvasGridDots    CanvasGrid = "dots"
 )
 
+// WidgetName is the type of common.schema.json#/$defs/widget_name.
+//
+// A name in snake_case, as the widget protocol names it: a widget kind's, a handle's, a scene's in
+// an interactive segment.
+type WidgetName string
+
+// SceneSchema is the type of common.schema.json#/$defs/scene_schema.
+//
+// The major version of a widget kind's scene schema: the major part of the kind_version of its
+// bundle.
+type SceneSchema int64
+
 // SheetRectangle is the type of common.schema.json#/$defs/sheet_rectangle.
 //
 // A rectangle of the handwriting sheet, in its units of 1000 × 1400 from the top left corner.
@@ -206,16 +308,3 @@ type SheetRectangle struct {
 //
 // The local ID of a lesson.
 type LessonID LocalID
-
-// PicturePath is the type of common.schema.json#/$defs/picture_path.
-//
-// The path of a picture from the module's media/ folder: a media path whose extension is .png, .jpg
-// or .webp.
-type PicturePath MediaPath
-
-// MediaPath is the type of common.schema.json#/$defs/media_path.
-//
-// The path of a media file from the module's media/ folder: names in kebab-case that begin with a
-// letter, joined by /, and the extension of the file's format — .png, .jpg, .webp or .mp3. No name
-// is one that Windows reserves for a device. pictures/ladder.png.
-type MediaPath string

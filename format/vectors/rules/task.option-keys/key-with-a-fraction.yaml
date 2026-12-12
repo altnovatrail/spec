@@ -1,0 +1,34 @@
+# An option stands for a number that is not whole, which no proof is.
+id: key-with-a-fraction
+statement:
+  - text: Which creature has no horns and no hat? Tap its letter.
+canvas:
+  kind: handwriting_sheet
+widget:
+  kind: cards
+  scene_schema: 1
+  scene:
+    groups:
+      - id: cards
+        cards:
+          - {id: A, signs: {horns: "yes", hat: "yes"}}
+          - {id: C, signs: {horns: "no", hat: "yes"}}
+          - {id: D, signs: {horns: "no", hat: "no"}}
+    goal: {signs: {horns: "no", hat: "no"}}
+items:
+  - answer_slots:
+      - binding: choice
+        options: [A, C, D]
+        check:
+          kind: choice
+          key: D
+          option_keys:
+            - {option: A, key: [A]}
+            - {option: C, key: 0.5}
+            - {option: D, key: [D]}
+solution:
+  - text: "A has horns, and C has a hat. Only D has neither."
+skills:
+  primary: [attributes]
+band: grade-1
+difficulty: 1

@@ -1,0 +1,26 @@
+# A module with tasks on widgets: one answered by a choice among cards, whose key modules' gate maps
+# from the proof of its scene, and one answered by the widget's state, with its scene vectors, which
+# stay out of the package.
+module_format_version: "0.7"
+id: example/with-widgets
+version: "2.0.0"
+title: A module with widgets
+tagline: Fold and paint, pick by signs
+description:
+  - Tasks on a sheet of cells and on cards.
+subject: mathematics
+audience:
+  age_categories: [under_13]
+  grades: [1]
+bands:
+  - id: grade-1
+    title: Grade 1
+    grades: [1]
+languages:
+  explanation: en
+authors:
+  - name: The NovaTrail authors
+license: Apache-2.0
+rung_templates:
+  - Read the task again. What does it ask you to do?
+  - Look at your answer once more. Does it fit every word of the task?
