@@ -616,6 +616,7 @@ Next check of Claude Code's changelog: by 2027-02-12.
 | `-workspaces-learner-model` — monthly, 2026-12-12 | 2026-11-13T21:03 … 2026-12-12T16:12 | 55 | 3,873 / 1,601 | 139.8 / 93.6 | 1 | $312.92 | 118.3 |
 | `-workspaces-widgets` — monthly, 2026-12-12 | 2026-12-01T21:53 … 2026-12-12T16:12 | 33 | 5,165 / 43,197 | 184.6 / 179.9 | 49 | $2,692.84 | 132.3 |
 | `-workspaces-picture-kit` — monthly, 2026-12-12 | 2026-12-02T18:43 … 2026-12-12T16:12 | 2 | 110 / 270 | 124.3 / 151.8 | 0 | $21.78 | 121.3 |
+| `-workspaces-spec` — epic E47, at its archive | 2026-12-12T00:00 … 2026-12-12T19:31 | 19 | 3,005 / 760 | 200.9 / 124.5 | 6 | $245.15 | 145.9 |
 
 #### 1.9.2. What the rows say
 
@@ -654,6 +655,7 @@ Next check of Claude Code's changelog: by 2027-02-12.
 - E45: from E40's archive to its own; 14% below the reference.
 - E46: from its first day, overlapping E45's archive, to its own; 4% above the reference; three raises, after the analysis set in `run/TASKS.md`.
 - Monthly, 2026-12-12: each repository from its last row, `widgets` and `picture-kit` from their first transcript. A main call is 7% above the reference in `spec`, 7% below in `tutor`, 10% in `api`, 30% in `infra`; `canvas` and `skill-map` take this row as their reference, the others had one already in their own measurements, and `picture-kit`, 110 main calls, has none yet. `widgets` ran an epic in subagents, 43,197 calls, which the first condition does not see (a task in `run/TASKS.md`); its cost leaves out 6,691 calls of Fable 5.2, which `tools/tokens/prices.mjs` has no price for — Claude Code's estimate is $3,505.85. Budget raises since 2026-11-18, by `git log` of each `docs-budgets.json`: `app` 18, `canvas` 12, `widgets` 7, `tutor` 5, `.github` 4, the others 2 or fewer; the second condition is met in those five, and their analysis is section 1.20. The changelog is not a quarter old.
+- E47: from its first day, overlapping E46's archive and the monthly row, to its archive; the window also holds that monthly measurement and the analysis of budget raises; 6% above the reference; no raise.
 - The monthly row of `module-kit` needs the fix of 2026-11-12: a path the user may not look at is not a file for the recipe, and the report is printed (`tools/tokens/report.mjs`, `fileCheck`).
 
 ### 1.10. After E10: what each change gave
