@@ -541,9 +541,9 @@ export const STATES = [
   { name: "signs-box-not-yet", title: "Box: A, B and the Bip, C, tapped, each faded under a red cross — Not yet, C's words, and a ring round C", from: "signs-box", shows: "C has stripes and two eyes — like every Bip. Is it out?", run: (t) => (tap(t, "A", "B", "C"), check(t)) },
   { name: "signs-box-right", title: "Box: the not-Bips tapped out, Correct, and the program's green ring round C, the one left; why it is a Bip chosen, or the grown-up told", from: "signs-box", shows: "stripes and two eyes, checked one at a time", run: (t) => (tap(t, "A", "B", "D", "E"), check(t), sg(t).v.choices[1].pick()) },
   { name: "signs-box-card", title: "Box: the technique's card — its title, what it does, a drawing of it, when it helps and an example", from: "signs-box-right", shows: "New technique", run: next },
-  { name: "signs-end", title: "The lesson complete: the six stages ticked, the new technique in the box, Techniques and For the grown-up", from: "signs-box-card", shows: "Lesson complete", run: next },
-  { name: "signs-end-techniques", title: "The lesson complete, Techniques: the box of the lessons passed, the new one marked", from: "signs-end", shows: "Point and say", run: (t) => sg(t).v.openTricks() },
-  { name: "signs-end-adult", title: "The lesson complete, For the grown-up: the adult's card by its parts, the class's signals, the link to the memo", from: "signs-end", shows: "How to spot such a task", run: (t) => sg(t).v.openAdult() },
+  { name: "signs-end", title: "The lesson complete over the whole screen: the sky with the six stages ticked, the technique rising out of the box, what it does on the box's front, and Back to Home", from: "signs-box-card", shows: "In your box of techniques", run: next },
+  { name: "signs-end-techniques", title: "Techniques: the box of the lessons passed, the new one marked — over the end, which opens it no longer, until its new place", from: "signs-end", shows: "Point and say", run: (t) => sgC(t).setState({ pop: "tricks" }) },
+  { name: "signs-end-adult", title: "For the grown-up: the adult's card by its parts, the class's signals, the link to the memo — over the end, which opens it no longer, until its new place", from: "signs-end", shows: "How to spot such a task", run: (t) => sgC(t).setState({ pop: "adult" }) },
 
   // Take from my paper, the main feature of the app, open to every profile: the camera, the tasks the AI
   // found on the page and one framed by hand, each picked task on a clean sheet under its crop, Check by the key.
