@@ -739,7 +739,7 @@ The fields, periods and places of storage are set in [privacy.md](privacy.md) an
   | task scale | Task scale | «Масштаб задачи» | `canvas` |
   | smaller | Smaller | «Уменьшить» | `canvas` |
   | larger | Larger | «Увеличить» | `canvas` |
-  | back to 100% | {percent}: back to 100% | «{percent}: вернуть 100 %» | `canvas` |
+  | back to 100% | {percent}: back to 100% | «{percent}: вернуть 100%» | `canvas` |
   | fit | Fit | «Вписать» | `canvas` |
   | opaque | Opaque | «Непрозрачная» | `canvas` |
   | selected strokes | Selected strokes | «Выделенные штрихи» | `canvas` |
