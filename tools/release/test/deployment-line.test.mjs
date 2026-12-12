@@ -68,7 +68,7 @@ test("the shape of a schema is the schema without its annotations, at every leve
   // A field, a value allowed or refused, a required field, a definition or a closing is shape.
   const changes = [
     (s) => (s.properties.api.pattern = "^https://.+$"),
-    (s) => (s.properties.format.const = 2),
+    (s) => (s.properties.format.const = 3),
     (s) => s.required.pop(),
     (s) => (s.$defs.sign_in.properties.measurementId = { type: "string", description: "Analytics." }),
     (s) => (s.$defs.parameter.minLength = 2),
@@ -84,7 +84,7 @@ test("the shape of a schema is the schema without its annotations, at every leve
 test("what changed of the shape: the file's schema, the IDs of the rules, both, or neither", () => {
   const text = JSON.stringify(schema);
   const same = { schemaNow: text, schemaThen: text, readmeNow: readme, readmeThen: readme };
-  assert.deepEqual(ruleIdsOf(readme), ["deployment.api-origin", "deployment.loopback"]);
+  assert.deepEqual(ruleIdsOf(readme), ["deployment.api-origin", "deployment.widgets-origin", "deployment.loopback", "deployment.widgets-loopback", "deployment.widgets-apart"]);
   assert.equal(shapeChange(same), null);
   // A description, or a rule's wording under its ID, is no change of the shape.
   assert.equal(shapeChange({ ...same, schemaNow: JSON.stringify(edited((s) => (s.description = "Other."))), readmeNow: readme.replace("in clear text.", "in the clear.") }), null);
