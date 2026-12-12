@@ -1,0 +1,28 @@
+# widgets passes the schema, but is not written as its origin is.
+cases:
+  - origin: https://app.example.org
+    file:
+      format: 2
+      api: https://api.example.org
+      widgets: https://widgets.example.net:443
+      signIn:
+        service: firebase
+        apiKey: synthetic-web-api-key
+        authDomain: example-project.firebaseapp.com
+        projectId: example-project
+        appId: synthetic-web-app-id
+    refused_by: deployment.widgets-origin
+    fields: [widgets]
+  - origin: http://127.0.0.1:5173
+    file:
+      format: 2
+      api: http://127.0.0.1:5173
+      widgets: http://127.0.0.1:80
+      signIn:
+        service: firebase
+        apiKey: synthetic-web-api-key
+        authDomain: example-project.firebaseapp.com
+        projectId: example-project
+        appId: synthetic-web-app-id
+    refused_by: deployment.widgets-origin
+    fields: [widgets]

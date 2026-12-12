@@ -2,8 +2,9 @@
 cases:
   - origin: https://app.example.org
     file:
-      format: 1
+      format: 2
       api: https://api.example.org
+      widgets: https://widgets.example.net
       signIn:
         service: firebase
         apiKey: synthetic-web-api-key
@@ -12,8 +13,9 @@ cases:
         appId: synthetic-web-app-id
   - origin: http://localhost:5173
     file:
-      format: 1
+      format: 2
       api: http://localhost:8080
+      widgets: http://localhost:5174
       signIn:
         service: firebase
         apiKey: synthetic-web-api-key
@@ -22,8 +24,9 @@ cases:
         appId: synthetic-web-app-id
   - origin: http://[::1]:5173
     file:
-      format: 1
+      format: 2
       api: http://[::1]:8080
+      widgets: http://[::1]:5174
       signIn:
         service: firebase
         apiKey: synthetic-web-api-key
@@ -32,8 +35,33 @@ cases:
         appId: synthetic-web-app-id
   - origin: http://127.0.0.1:4173
     file:
-      format: 1
+      format: 2
       api: https://api.example.org:8443
+      widgets: https://widgets.example.net
+      signIn:
+        service: firebase
+        apiKey: synthetic-web-api-key
+        authDomain: example-project.firebaseapp.com
+        projectId: example-project
+        appId: synthetic-web-app-id
+  # The stand: api through the proxy of app's server, its own origin; the widgets' domain beside it.
+  - origin: http://127.0.0.1:5173
+    file:
+      format: 2
+      api: http://127.0.0.1:5173
+      widgets: http://127.0.0.1:5174
+      signIn:
+        service: firebase
+        apiKey: synthetic-web-api-key
+        authDomain: example-project.firebaseapp.com
+        projectId: example-project
+        appId: synthetic-web-app-id
+  # Two sites of one Firebase project: web.app is a public suffix, so each is a registrable domain.
+  - origin: https://example-project.web.app
+    file:
+      format: 2
+      api: https://api-synthetic-ue.a.run.app
+      widgets: https://example-project-widgets.web.app
       signIn:
         service: firebase
         apiKey: synthetic-web-api-key

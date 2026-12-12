@@ -5,7 +5,7 @@
 // the object. Every field and list is readonly: a value is data read from a module. A string, an
 // integer or an ID under a name of its own is an alias, since a brand would take a cast on every
 // value read from JSON. The declarations hold no code, no constants, so a consumer imports them
-// with import type. The other parts follow the same rules: admissionv0, deploymentv1, whose fields
+// with import type. The other parts follow the same rules: admissionv0, deploymentv2, whose fields
 // keep the file's camelCase, legalv3, consentagev1 and exportv12.
 
 import { ADMISSION_DIR, ADMISSION_PACKAGE, CONSENT_AGE_DIR, CONSENT_AGE_PACKAGE, DEPLOYMENT_DIR, EXPORT_DIR, EXPORT_PACKAGE, DEPLOYMENT_PACKAGE, LEGAL_DIR, LEGAL_PACKAGE, OPEN, OPEN_DIR, PACKAGE, TYPES_DIR, groupBy, linesOf } from "./go.mjs";

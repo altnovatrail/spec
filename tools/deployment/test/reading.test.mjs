@@ -12,21 +12,24 @@ import { LOOPBACK, RULES, fieldsOf, originOf, readingOf } from "../reading.mjs";
 const spec = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
 const validate = compileSchemas([readSchema(spec, "deployment.schema.json", DEPLOYMENT_PART)]).validators.get("deployment");
 const signIn = { service: "firebase", apiKey: "synthetic-key", authDomain: "example.firebaseapp.com", projectId: "example", appId: "synthetic-app" };
-const file = (fields) => ({ format: 1, api: "https://api.example.org", signIn, ...fields });
+const file = (fields) => ({ format: 2, api: "https://api.example.org", widgets: "https://widgets.example.net", signIn, ...fields });
+const local = (fields) => file({ api: "http://127.0.0.1:5173", widgets: "http://127.0.0.1:5174", ...fields });
 
 test("the rules are the text's, in its order", () => {
-  assert.deepEqual(RULES, ["deployment.api-origin", "deployment.loopback"]);
+  assert.deepEqual(RULES, ["deployment.api-origin", "deployment.widgets-origin", "deployment.loopback", "deployment.widgets-loopback", "deployment.widgets-apart"]);
 });
 
 test("a file that passes the schema and breaks no rule is accepted, by nothing", () => {
   assert.deepEqual(readingOf(validate, "https://app.example.org", file()), {});
   assert.deepEqual(readingOf(validate, "http://localhost:5173", file({ api: "http://127.0.0.1:8080" })), {});
-  assert.deepEqual(readingOf(validate, "http://[::1]", file({ api: "http://[::1]:8080" })), {});
+  assert.deepEqual(readingOf(validate, "http://[::1]", file({ api: "http://[::1]:8080", widgets: "http://[::1]:5174" })), {});
+  assert.deepEqual(readingOf(validate, "http://127.0.0.1:5173", local()), {});
 });
 
 test("the schema comes first, and names every field it refuses, once, in the order of code units", () => {
-  assert.deepEqual(readingOf(validate, "https://app.example.org", file({ api: "https://api.example.org:443", format: 2 })), { refused_by: "schema", fields: ["format"] });
-  assert.deepEqual(readingOf(validate, "https://app.example.org", { api: "http://api.example.org", extra: true }), { refused_by: "schema", fields: ["api", "extra", "format", "signIn"] });
+  assert.deepEqual(readingOf(validate, "https://app.example.org", file({ api: "https://api.example.org:443", format: 1 })), { refused_by: "schema", fields: ["format"] });
+  assert.deepEqual(readingOf(validate, "https://app.example.org", { api: "http://api.example.org", extra: true }), { refused_by: "schema", fields: ["api", "extra", "format", "signIn", "widgets"] });
+  assert.deepEqual(readingOf(validate, "https://app.example.org", file({ widgets: "https://widgets.example.net/" })), { refused_by: "schema", fields: ["widgets"] });
   assert.deepEqual(readingOf(validate, "https://app.example.org", null), { refused_by: "schema", fields: [""] });
 });
 
@@ -34,6 +37,24 @@ test("api must be written as its origin is", () => {
   for (const api of ["https://api.example.org:443", "http://localhost:80"]) {
     assert.deepEqual(readingOf(validate, "http://localhost:5173", file({ api })), { refused_by: "deployment.api-origin", fields: ["api"] }, api);
   }
+});
+
+test("widgets must be written as its origin is, after api", () => {
+  assert.deepEqual(readingOf(validate, "https://app.example.org", file({ widgets: "https://widgets.example.net:443" })), { refused_by: "deployment.widgets-origin", fields: ["widgets"] });
+  assert.deepEqual(readingOf(validate, "https://app.example.org", file({ api: "https://api.example.org:443", widgets: "https://widgets.example.net:443" })), { refused_by: "deployment.api-origin", fields: ["api"] });
+});
+
+test("http for widgets needs app itself on a loopback host, after the rule of api", () => {
+  assert.deepEqual(readingOf(validate, "https://app.example.org", file({ widgets: "http://127.0.0.1:5174" })), { refused_by: "deployment.widgets-loopback", fields: ["widgets"] });
+  assert.deepEqual(readingOf(validate, "https://app.example.org", file({ api: "http://127.0.0.1:8080", widgets: "http://127.0.0.1:5174" })), { refused_by: "deployment.loopback", fields: ["api"] });
+  assert.deepEqual(readingOf(validate, "https://app.example.org", file({ widgets: "http://127.0.0.1:80" })), { refused_by: "deployment.widgets-origin", fields: ["widgets"] });
+});
+
+test("widgets is neither the origin of app nor that of api, whatever the port and the scheme", () => {
+  assert.deepEqual(readingOf(validate, "https://app.example.org", file({ widgets: "https://app.example.org" })), { refused_by: "deployment.widgets-apart", fields: ["widgets"] });
+  assert.deepEqual(readingOf(validate, "https://app.example.org", file({ widgets: "https://api.example.org" })), { refused_by: "deployment.widgets-apart", fields: ["widgets"] });
+  assert.deepEqual(readingOf(validate, "http://127.0.0.1:5173", local({ widgets: "http://127.0.0.1:5173" })), { refused_by: "deployment.widgets-apart", fields: ["widgets"] });
+  assert.deepEqual(readingOf(validate, "https://app.example.org", file({ widgets: "https://app.example.org:8443" })), {});
 });
 
 test("http needs app itself on a loopback host, and the origin's rule comes before it", () => {
@@ -60,6 +81,7 @@ test("the origin of app is an origin as the URL Standard serializes it, or no ca
 test("an api that is no URL is refused by its origin's rule, whatever schema let it pass", () => {
   const passing = () => true;
   assert.deepEqual(readingOf(passing, "https://app.example.org", { api: "no URL" }), { refused_by: "deployment.api-origin", fields: ["api"] });
+  assert.deepEqual(readingOf(passing, "https://app.example.org", { api: "https://api.example.org" }), { refused_by: "deployment.widgets-origin", fields: ["widgets"] });
 });
 
 test("the paths of ajv's errors undo the escapes of a JSON Pointer and name a missing or unknown field", () => {

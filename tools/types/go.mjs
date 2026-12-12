@@ -5,7 +5,7 @@
 // integer, a list or a map under a name of its own is a type of its own, so a skill's ID is no
 // task's; a $ref that narrows a struct is an alias of it. The types hold no code: what is valid,
 // the schema decides. The other parts' packages follow the same rules: admissionv0, with no open
-// view; deploymentv1, whose JSON tags keep the file's camelCase; legalv3; consentagev1; exportv12.
+// view; deploymentv2, whose JSON tags keep the file's camelCase; legalv3; consentagev1; exportv12.
 
 import { byCodeUnits } from "../shared.mjs";
 import { openRefOf, pascalOf, placeOf } from "./model.mjs";
@@ -19,7 +19,7 @@ export const OPEN_DIR = `${TYPES_DIR}/${OPEN}`;
 export const REGISTRY = "tools/types/roundtrip/registry.go";
 export const ADMISSION_PACKAGE = "admissionv0";
 export const ADMISSION_DIR = `types/${ADMISSION_PACKAGE}`;
-export const DEPLOYMENT_PACKAGE = "deploymentv1";
+export const DEPLOYMENT_PACKAGE = "deploymentv2";
 export const DEPLOYMENT_DIR = `types/${DEPLOYMENT_PACKAGE}`;
 export const LEGAL_PACKAGE = "legalv3";
 export const LEGAL_DIR = `types/${LEGAL_PACKAGE}`;

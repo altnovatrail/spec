@@ -2,8 +2,9 @@
 cases:
   - origin: https://app.example.org
     file:
-      format: 1
+      format: 2
       api: http://127.0.0.1:8080
+      widgets: http://127.0.0.1:5174
       signIn:
         service: firebase
         apiKey: synthetic-web-api-key
@@ -14,8 +15,9 @@ cases:
     fields: [api]
   - origin: http://app.example.org
     file:
-      format: 1
+      format: 2
       api: http://localhost:8080
+      widgets: http://localhost:5174
       signIn:
         service: firebase
         apiKey: synthetic-web-api-key
@@ -28,8 +30,9 @@ cases:
   # nor a name under localhost.
   - origin: http://127.0.0.2:5173
     file:
-      format: 1
+      format: 2
       api: http://localhost:8080
+      widgets: http://localhost:5174
       signIn:
         service: firebase
         apiKey: synthetic-web-api-key
@@ -40,8 +43,9 @@ cases:
     fields: [api]
   - origin: http://dev.localhost:5173
     file:
-      format: 1
+      format: 2
       api: http://localhost:8080
+      widgets: http://localhost:5174
       signIn:
         service: firebase
         apiKey: synthetic-web-api-key

@@ -1,6 +1,7 @@
 # A local run: api over http on a loopback host, with its port.
-format: 1
+format: 2
 api: http://localhost:8080
+widgets: http://localhost:5174
 signIn:
   service: firebase
   apiKey: synthetic-web-api-key

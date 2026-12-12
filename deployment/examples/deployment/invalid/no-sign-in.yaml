@@ -1,4 +1,5 @@
 # error: required at #
 # No signIn: there is no default.
-format: 1
+format: 2
 api: https://api.example.org
+widgets: https://widgets.example.net

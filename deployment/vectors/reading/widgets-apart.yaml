@@ -1,0 +1,43 @@
+# widgets is the origin of app or of api: a widget there would share the storage, or the requests,
+# that the widgets' domain is apart from.
+cases:
+  - origin: https://app.example.org
+    file:
+      format: 2
+      api: https://api.example.org
+      widgets: https://app.example.org
+      signIn:
+        service: firebase
+        apiKey: synthetic-web-api-key
+        authDomain: example-project.firebaseapp.com
+        projectId: example-project
+        appId: synthetic-web-app-id
+    refused_by: deployment.widgets-apart
+    fields: [widgets]
+  - origin: https://app.example.org
+    file:
+      format: 2
+      api: https://api.example.org
+      widgets: https://api.example.org
+      signIn:
+        service: firebase
+        apiKey: synthetic-web-api-key
+        authDomain: example-project.firebaseapp.com
+        projectId: example-project
+        appId: synthetic-web-app-id
+    refused_by: deployment.widgets-apart
+    fields: [widgets]
+  # On a loopback host, api is the origin of app itself, and the widgets' domain is another port.
+  - origin: http://127.0.0.1:5173
+    file:
+      format: 2
+      api: http://127.0.0.1:5173
+      widgets: http://127.0.0.1:5173
+      signIn:
+        service: firebase
+        apiKey: synthetic-web-api-key
+        authDomain: example-project.firebaseapp.com
+        projectId: example-project
+        appId: synthetic-web-app-id
+    refused_by: deployment.widgets-apart
+    fields: [widgets]

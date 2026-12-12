@@ -2,8 +2,9 @@
 cases:
   - origin: https://app.example.org
     file:
-      format: 1
+      format: 2
       api: https://api.example.org:443
+      widgets: https://widgets.example.net
       signIn:
         service: firebase
         apiKey: synthetic-web-api-key
@@ -14,8 +15,9 @@ cases:
     fields: [api]
   - origin: http://localhost:5173
     file:
-      format: 1
+      format: 2
       api: http://localhost:80
+      widgets: http://localhost:5174
       signIn:
         service: firebase
         apiKey: synthetic-web-api-key

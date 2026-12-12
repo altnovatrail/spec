@@ -442,12 +442,11 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
 :where(.nt-phone .ph-home) .nt-mp-facts li + li { border-inline-start: 0; }
 :where(.ph-home) p.nt-subject-stat { margin: 0px; color: #6e6e73; font-size: 0.8125rem; }
 :where(.ph-home) .nt-subject-acts { display: flex; flex: 0 0 auto; align-items: center; gap: 0.625rem; }
-/* What the cells show, Skills or Lessons, once the lessons are remade: two segments on a grey track, the one shown white; each 44 high. */
+/* What the cells show, Skills or Lessons: two segments on a grey track, the one shown white; each 44 high. */
 :where(.ph-home) .nt-seg { display: inline-flex; flex: none; align-self: flex-start; border-radius: 1.375rem; background: rgb(242, 242, 247); }
 :where(.ph-home .ph-homemain) .nt-seg > button { display: inline-flex; padding: 0.1875rem; border: 0; border-radius: 1.375rem; background: transparent; color: #3a3a3c; font-size: 0.875rem; font-weight: 500; } :where(.ph-home) .nt-seg-face { display: inline-flex; flex: 1; align-items: center; gap: 0.3125rem; padding: 0 0.8125rem; border-radius: 1.1875rem; }
-:where(.ph-home .ph-homemain) .nt-seg > button[aria-disabled="true"] { border-color: transparent; background: transparent; color: #8e8e93; cursor: default; } :where(.ph-home) .nt-seg-face > svg { font-size: 0.8125rem; }
 :where(.ph-home .ph-homemain) .nt-seg > button[aria-pressed="true"] { color: #1d1d1f; } :where(.ph-home) .nt-seg > button[aria-pressed="true"] > .nt-seg-face { background: #ffffff; box-shadow: rgba(0, 0, 0, 0.14) 0px 1px 3px; }
-/* The lesson's tile once the lessons are remade: the ring of the lessons passed, how many in words, and the step of this one. */
+/* The lesson's tile: the ring of the lessons passed, how many in words, and the step of this one. */
 :where(.ph-home) .nt-mode-prog { display: flex; flex: 1 1 auto; align-items: center; gap: 0.75rem; min-inline-size: 0px; }
 :where(.ph-home) .nt-lesson-ring { position: relative; flex: none; inline-size: 2.75rem; block-size: 2.75rem; } :where(.ph-home) .nt-lesson-ring svg { display: block; inline-size: 100%; block-size: 100%; }
 :where(.ph-home) .nt-lesson-ring b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #1d1d1f; font-size: 0.6875rem; font-variant-numeric: tabular-nums; font-weight: 600; } :where(.ph-home) .nt-lesson-ring[data-small="true"] b { font-size: 0.5625rem; }
@@ -478,18 +477,9 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
 :where(.ph-home) .nt-mode[data-mode="tasks"] .nt-mode-eyebrow { color: #1d6b30; }
 :where(.ph-home) .nt-mode-title { font-size: 0.9375rem; font-weight: 600; }
 :where(.ph-home) .nt-mode-chev { flex: 0 0 auto; color: #6e6e73; font-size: 1.25rem; }
-/* The lesson's tile shut while the lessons are remade: grey, its row and Continue shut. */
-:where(.ph-home) .nt-mode[data-locked="true"] { background: rgb(245, 245, 247); }
-:where(.ph-home) .nt-mode[data-locked="true"] .nt-mode-sign { box-shadow: none; color: #6e6e73; }
-:where(.ph-home) .nt-mode[data-locked="true"] .nt-mode-eyebrow { color: #6e6e73; }
-:where(.ph-home) .nt-mode[data-locked="true"] .nt-mode-chev { visibility: hidden; }
-:where(.ph-home .ph-homemain) .nt-mode[data-locked="true"] button.nt-mode-row:hover { background: transparent; cursor: default; }
-:where(.ph-home .ph-homemain) .nt-mode[data-locked="true"] .nt-mode-foot > button.nt-mode-go { background: rgb(229, 229, 234); color: #6e6e73; cursor: default; }
 :where(.ph-home) .nt-modes > .nt-mode:only-child { grid-column: 1 / -1; }
 :where(.ph-home) .nt-mode-foot { display: flex; align-items: center; gap: 0.75rem; margin-block-start: auto; }
 :where(.ph-home) .nt-mode-note { display: flex; flex: 1 1 auto; flex-direction: column; align-items: flex-start; gap: 0.375rem; min-inline-size: 0px; color: #6e6e73; font-size: 0.75rem; }
-:where(.ph-home) .nt-mode-bar { align-self: stretch; block-size: 0.25rem; border-radius: 0.125rem; background: rgb(219, 232, 247); }
-:where(.ph-home) .nt-mode-bar > i { display: block; block-size: 100%; border-radius: inherit; background: #0071e3; }
 :where(.ph-home .ph-homemain) .nt-mode-foot > button.nt-mode-go { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 0.5rem; padding-inline: 0.6875rem 1.125rem; border-color: transparent; background: #0071e3; color: #ffffff; font-size: 0.9375rem; font-weight: 500; }
 :where(.ph-home .ph-homemain) .nt-mode[data-mode="tasks"] .nt-mode-foot > button.nt-mode-go { background: #1e7e34; }
 /* Which tasks to solve: under its tile on the iPad, so that Solve stays in sight; a sheet from the bottom on the phone. */
@@ -2566,8 +2556,8 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
                   <p class="nt-subject-stat">{{m.done}}</p>
                 </div>
                 <div class="nt-subject-acts">
-                  <!-- What the cells show, the skills or the lessons, before the skill map; Lessons shut under its lock while the lessons are remade. -->
-                  <sc-if value="{{m.modes}}" hint-placeholder-val="{{ false }}"><div class="nt-seg" role="group" aria-label="What the squares show"><button aria-pressed="{{m.skillsStr}}" onClick="{{m.showSkills}}"><span class="nt-seg-face">Skills</span></button><sc-if value="{{m.lessonsShut}}" hint-placeholder-val="{{ true }}"><button aria-pressed="false" aria-disabled="true" aria-description="The lessons are being remade" class="tip tip-b" data-tip="The lessons are being remade"><span class="nt-seg-face"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5z"></path></svg>Lessons</span></button></sc-if><sc-if value="{{m.lessonsLive}}" hint-placeholder-val="{{ false }}"><button aria-pressed="{{m.lessonsStr}}" onClick="{{m.showLessons}}"><span class="nt-seg-face">Lessons</span></button></sc-if></div></sc-if>
+                  <!-- What the cells show, the skills or the lessons, before the skill map, on a card with lessons to show. -->
+                  <sc-if value="{{m.modes}}" hint-placeholder-val="{{ false }}"><div class="nt-seg" role="group" aria-label="What the squares show"><button aria-pressed="{{m.skillsStr}}" onClick="{{m.showSkills}}"><span class="nt-seg-face">Skills</span></button><button aria-pressed="{{m.lessonsStr}}" onClick="{{m.showLessons}}"><span class="nt-seg-face">Lessons</span></button></div></sc-if>
                   <button class="nt-icon-only nt-subject-map tip tip-b" onClick="{{m.map}}" aria-label="Skill map" data-tip="Skill map"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="{{hs.ai.skillMap}}"></path></svg></button>
                 </div>
               </div>
@@ -2610,20 +2600,19 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
               </div>
               </sc-if>
               <sc-if value="{{m.hintOn}}" hint-placeholder-val="{{ false }}"><div class="nt-pop nt-skill-hint" role="dialog" aria-label="{{m.hint.aria}}" style="z-index: 6; {{m.hintPos}}"><sc-if value="{{hs.isPhone}}" hint-placeholder-val="{{ false }}"><button class="nt-icon-only" onClick="{{hs.closePop}}" aria-label="Close" style="position: absolute; top: 8px; right: 8px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></sc-if><div class="nt-hint-head"><span class="nt-cell-sw" aria-hidden="true"><i class="nt-cell" data-state="{{m.hint.cell.st}}" data-next="{{m.hint.cell.next}}"><sc-if value="{{m.hint.cell.ic}}" hint-placeholder-val="{{ true }}"><svg class="nt-cell-icon" viewBox="0 0 12 12" aria-hidden="true"><path d="{{m.hint.cell.id}}" fill="none" stroke="currentColor" stroke-width="{{m.hint.cell.isw}}" stroke-linecap="round" stroke-linejoin="round"></path><path d="{{m.hint.cell.ifd}}" fill="currentColor"></path></svg></sc-if></i></span><div><b>{{m.hint.name}}</b><span>{{m.hint.word}}</span></div></div><sc-if value="{{m.hint.line}}" hint-placeholder-val="{{ true }}"><p class="nt-hint-line">{{m.hint.line}}</p></sc-if><sc-if value="{{m.hint.counted}}" hint-placeholder-val="{{ true }}"><div class="nt-hint-count"><span>{{m.hint.countName}}</span><b>{{m.hint.count}}</b></div><sc-if value="{{m.hint.filled}}" hint-placeholder-val="{{ true }}"><div class="nt-hint-bar" aria-hidden="true"><i style="inline-size: {{m.hint.part}}"></i></div></sc-if><sc-if value="{{m.hint.stepped}}" hint-placeholder-val="{{ false }}"><div class="nt-hint-bar nt-hint-steps" aria-hidden="true"><sc-for list="{{m.hint.steps}}" as="p" hint-placeholder-count="6"><i class="nt-hint-step" data-done="{{p.done}}" data-here="{{p.here}}"></i></sc-for></div></sc-if></sc-if></div></sc-if>
-              <!-- The module's two ways in, the lesson's shut while the lessons are remade. Its lesson: the row leads to the page of the module's lessons — lessons may run side by side, so no number of them —, and under it the steps of this one and Continue. Its tasks: the row opens which skill they train — the tutor's choice, or one skill of the learner's own, the tasks on it alone —, and Solve. A module of tasks alone has the second. -->
+              <!-- The module's two ways in. Its lesson: the row leads to the page of the module's lessons — lessons may run side by side, so no number of them —, and under it the steps of this one and Continue. Its tasks: the row opens which skill they train — the tutor's choice, or one skill of the learner's own, the tasks on it alone —, and Solve. A module of tasks alone has the second. -->
               <div class="nt-modes">
                 <sc-if value="{{m.hasLesson}}" hint-placeholder-val="{{ true }}">
-                <section class="nt-mode" data-mode="lesson" data-locked="{{m.lessonOffStr}}" aria-label="Lesson">
-                  <button class="nt-mode-row" onClick="{{m.lessons}}" disabled="{{m.lessonOff}}" aria-label="{{m.lessonsAria}}">
+                <section class="nt-mode" data-mode="lesson" aria-label="Lesson">
+                  <button class="nt-mode-row" onClick="{{m.lessons}}" aria-label="{{m.lessonsAria}}">
                     <span class="nt-mode-sign" aria-hidden="true"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5c2.6-1 5.4-1 8 .6 2.6-1.6 5.4-1.6 8-.6V19c-2.6-1-5.4-1-8 .6-2.6-1.6-5.4-1.6-8-.6z"></path><path d="M12 6.1v13.5"></path></svg></span>
                     <span class="nt-mode-words"><span class="nt-mode-eyebrow">{{m.lessonEyebrow}}</span><span class="nt-mode-title">{{m.lesson}}</span></span>
                     <span class="nt-mode-chev" aria-hidden="true"><sc-if value="{{m.ring}}" hint-placeholder-val="{{ false }}"><span class="nt-mode-all">All lessons</span></sc-if><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg></span>
                   </button>
                   <div class="nt-mode-foot">
-                    <!-- Once the lessons are remade: the ring of the lessons passed, how many, and the step of this one. -->
+                    <!-- The ring of the lessons passed, how many, and the step of this one; a course's grade has no ring. -->
                     <sc-if value="{{m.ring}}" hint-placeholder-val="{{ false }}"><div class="nt-mode-prog"><span class="nt-lesson-ring" data-small="{{m.ringSmall}}" role="img" aria-label="{{m.ringLine}}"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" fill="none" stroke="#dbe4f0" stroke-width="4"></circle><sc-if value="{{m.ringArc}}" hint-placeholder-val="{{ true }}"><circle cx="18" cy="18" r="15" fill="none" stroke="#2c2c2e" stroke-width="4" stroke-linecap="round" stroke-dasharray="{{m.ringDash}}" transform="rotate(-90 18 18)"></circle></sc-if></svg><b aria-hidden="true">{{m.ringText}}</b></span><span class="nt-mode-prog-words"><strong>{{m.ringLine}}</strong><span>{{m.ringSub}}</span></span></div></sc-if>
-                    <sc-if value="{{m.lessonOff}}" hint-placeholder-val="{{ true }}"><div class="nt-mode-note"><sc-if value="{{m.lessonOn}}" hint-placeholder-val="{{ true }}"><span class="nt-mode-bar" aria-hidden="true"><i style="inline-size: {{m.lessonPct}}"></i></span></sc-if>{{m.lessonStep}}</div></sc-if>
-                    <button class="nt-mode-go" onClick="{{m.open}}" disabled="{{m.lessonOff}}" aria-label="{{m.openAria}}"><span class="nt-go-sign" aria-hidden="true"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="{{hs.ai.play}}"></path></svg></span>Continue</button>
+                    <button class="nt-mode-go" onClick="{{m.open}}" aria-label="{{m.openAria}}"><span class="nt-go-sign" aria-hidden="true"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="{{hs.ai.play}}"></path></svg></span>Continue</button>
                   </div>
                 </section>
                 </sc-if>
@@ -3639,11 +3628,11 @@ const COURSE = { id: 'novatrail/olympiad-tasks', ver: '1.0.0', name: 'Olympiad M
   desc: 'Olympiad problems by grade. Each grade is a module of its own, and the higher grades build on the skills of the lower ones. AI writes the tasks, and the course improves as learners work.',
   grades: [
     { n: 1, ver: '1.2.0', skills: 14, sk: [14, 0, 0, 0, 0], lesson: 'Find it by its signs', tagline: 'Counting, patterns and the first logic puzzles' },
-    { n: 2, ver: '1.4.0', skills: 16, sk: [8, 1, 3, 2, 2], lesson: 'Even and odd', tagline: 'Even and odd, simple logic and the first enumeration' },
-    { n: 3, ver: '1.1.0', skills: 18, sk: [2, 1, 4, 5, 6], lesson: 'Enumeration: first steps', tagline: 'Enumeration, clocks and calendars, figures on a grid' },
-    { n: 4, ver: '1.0.0', skills: 18, sk: [0, 0, 0, 4, 14], lesson: 'Working backwards', tagline: 'Working backwards, weighings and the first invariants' },
-    { n: 5, ver: '1.0.0', skills: 19, sk: [0, 0, 0, 3, 16], lesson: 'Pigeonholes', tagline: 'Pigeonholes, divisibility and logic tables' },
-    { n: 6, ver: '1.0.0', skills: 20, sk: [0, 0, 0, 3, 17], lesson: 'Invariants', tagline: 'Invariants, colourings and the first proofs' }] };
+    { n: 2, ver: '1.4.0', skills: 16, sk: [8, 1, 3, 2, 2], tagline: 'Even and odd, simple logic and the first enumeration' },
+    { n: 3, ver: '1.1.0', skills: 18, sk: [2, 1, 4, 5, 6], tagline: 'Enumeration, clocks and calendars, figures on a grid' },
+    { n: 4, ver: '1.0.0', skills: 18, sk: [0, 0, 0, 4, 14], tagline: 'Working backwards, weighings and the first invariants' },
+    { n: 5, ver: '1.0.0', skills: 19, sk: [0, 0, 0, 3, 16], tagline: 'Pigeonholes, divisibility and logic tables' },
+    { n: 6, ver: '1.0.0', skills: 20, sk: [0, 0, 0, 3, 17], tagline: 'Invariants, colourings and the first proofs' }] };
 // Each grade's icon, the glyph of its topic on an icon colour of its own, and the same on white for a grade not connected.
 [['scales', 'pink'], ['die', 'orange'], ['clock', 'green'], ['back-arrow', 'teal'], ['pigeonholes', 'indigo'], ['checkerboard', 'purple']].forEach(([glyph, colour], i) => {
   Object.assign(COURSE.grades[i], { ic: iconOf({ glyph, colour }), icOff: iconOf({ glyph, colour }, '', '', true) });
@@ -3919,7 +3908,7 @@ const LESSON_LIST = {
 };
 const LESSON_AT = { 'Olympiad maths 1–6': 2 };
 // The tier of each lesson of LESSON_LIST, in its order, as ListLessons gives it: the place of the tier in the module's map, by which the
-// card lays out the cells of its lessons once the lessons are remade.
+// card lays out the cells of its lessons.
 const LESSON_TIER = { 'Olympiad maths 1–6': [0, 0, 0, 1, 1, 1, 2, 3] };
 // The kinds of a report on the tutor's words (R136; AttemptService.ReportProblem).
 const REPORT_KINDS = ['Wrong', 'Unclear', 'Not right for the learner’s age', 'Harmful, dangerous or upsetting', 'Asks about something personal, or talks of it', 'Something else'];
@@ -3989,8 +3978,8 @@ class Component extends DCLogic {
     screen: 'signin', waitOn: 'sky', auth: 'welcome', code: false, ok18: false, okTerms: false, legal: null, pinOpen: false, pin: '', learner: 'owner', addOpen: false, switchOpen: false, helpOpen: false, lesson: null, mapMod: 'Olympiad maths 1–6',
     // slice: the demo's switch — 'first', the first slice with adults, or 'later', with what epics E4 of app and E11 bring.
     courseOn: false, courseGrade: 3, courseConn: [1, 2, 3, 4, 5],
-    // lessonsOpen: the demo's switch — the lessons remade and open, with each card's choice of what its cells show, skills or lessons, by module.
-    lessonsOpen: false, cellsMode: {},
+    // cellsMode: each card's choice of what its cells show, skills or lessons, by module.
+    cellsMode: {},
     slice: 'first', ownerName: '', ownerAvatar: null, ownerCountry: null, avatarOpen: false, countryOpen: false,
     view: { z: 1, x: 0, y: 0 }, panning: false, grid: 'dots',
     // Select: its shape, its menu of shapes, the strokes taken, the shape as it is drawn, a drag of them, and the sheet before each action, for Undo.
@@ -6931,12 +6920,12 @@ class Component extends DCLogic {
     };
   }
 
-  // A card's two ways in: its lesson, shut while the lessons are remade, and its tasks with the skill they train — the tutor's choice, or one
+  // A card's two ways in: its lesson, and its tasks with the skill they train — the tutor's choice, or one
   // the learner chose, kept for the module. The skill pill of a task of the module opens the same choice.
   modVals(s, m) {
       // A course's grade has no lessons, tasks or map of its own in the demo: base names the module whose it opens.
       const key = m.base || m.name, P = this.homePops(this.phone());
-      const L = LESSONS[key], at = LESSON_AT[key] || 1, own = (s.taskSkill || {})[m.name] || '', pickOn = s.tasksPick === m.name;
+      const L = LESSONS[key], own = (s.taskSkill || {})[m.name] || '', pickOn = s.tasksPick === m.name;
       const firstTask = L ? L.segs.findIndex((g) => g.k === 'task') : -1;
       const choose = (name) => this.setState({ tasksPick: null, skillOpen: false, taskSkill: { ...(this.state.taskSkill || {}), [m.name]: name } });
       const skills = MAPS[key] ? mapOf(s, key).skills : BOARD_MOD.skills.map((name) => ({ t: 0, name, st: 'ready' }));
@@ -6947,9 +6936,8 @@ class Component extends DCLogic {
       const rec = ['review', 'progress', 'ready'].flatMap((st) => skills.filter((k) => k.st === st && !k.noTasks)).slice(0, 3);
       const go = { open: m.sheet ? this.openBoard : () => this.openLesson(key), openAria: 'Continue the lesson ' + (L ? L.title : ''), mapAria: 'Skill map of ' + m.name,
         map: () => this.setState({ screen: 'map', mapMod: key, helpOpen: false, switchOpen: false, tasksPick: null }),
-        modes: false, lessonsShut: false, lessonsLive: false, ring: false, hasLesson: !!L && !m.sheet, lesson: L ? L.title : '', lessonOff: true, lessonOffStr: 'true', lessonOn: false, lessonEyebrow: 'Lesson · Soon', lessonsAria: (L ? L.title : '') + ': every lesson of ' + m.name,
+        modes: false, ring: false, hasLesson: !!L && !m.sheet, lesson: L ? L.title : '', lessonsAria: (L ? L.title : '') + ': every lesson of ' + m.name,
         lessons: () => this.setState({ screen: 'lessons', lessonsMod: key, helpOpen: false, switchOpen: false, tasksPick: null }),
-        lessonStep: 'The lessons are being remade', lessonWas: L ? 'Step ' + at + ' of ' + L.segs.length + ' · in the author’s order' : '', lessonPct: L ? Math.round(at / L.segs.length * 100) + '%' : '0%',
         own: !!own, ownStr: String(!!own), ai: !own, aiStr: String(!own), pickOn, pickStr: String(pickOn),
         tasksEyebrow: own ? 'Tasks · your skill' : 'Tasks', tasksTitle: own || 'The tutor picks the skill',
         tasksSub: own ? 'Tasks on this skill alone' : 'As the work goes, by your progress', ...(m.sheet ? { tRing: false, tNote: true } : this.tasksRing(skills, own)),
@@ -7070,31 +7058,31 @@ class Component extends DCLogic {
       tRingSub: done === all ? 'Every task of the ' + (own ? 'skill' : 'module') + ' solved' : own ? all - done + ' left · on this skill alone' : 'In the whole module · as the work goes' };
   }
 
-  // A card's lessons once they are remade — the demo's switch lessonsOpen; while they are remade, and on a course's grade, which has no lessons
-  // in the demo, the choice stands with Lessons shut under its lock. The card's choice of what its cells show, Skills or Lessons, before the
-  // skill map, skills at first; the lesson's tile open, with
+  // A card's lessons: the card's choice of what its cells show, Skills or Lessons, before the skill map, skills at first; the lesson's tile, with
   // the ring of the lessons passed, the step of its own and All lessons; in Lessons, the cells of the lessons by the tiers ListLessons gives,
   // each passed, begun or not begun, the lesson of the tile ringed as next, the line under the title counting the lessons passed, and the hint
   // of one lesson as a skill's: the one under the pointer, the next one until the pointer is on a cell.
+  // A card with no lessons — a fixed set's, a course's grade with none — has neither the choice nor the lesson's tile. A course's grade brings
+  // its lessons as m.lessonList, by the tiers of its own cells.
   lessonsPart(s, m, key, hinted, laid, under, point) {
-    if (m.sheet) return { modes: false, ring: false };
-    const groups = s.lessonsOpen && !m.tiers && MAPS[key] ? LESSON_LIST[key] : null;
-    if (!groups) return { modes: true, lessonsShut: true, lessonsLive: false, skillsStr: 'true', showSkills: () => {}, ring: false };
-    const list = groups.flat(), tierOf = LESSON_TIER[key], at = LESSON_AT[key] || 1, n = list.length;
+    const src = m.lessonList || (!m.sheet && !m.tiers && MAPS[key] && LESSON_LIST[key]
+      ? { groups: LESSON_LIST[key], tierOf: LESSON_TIER[key], tiers: MAPS[key].tiers.map((name) => name.split(' · ')[1]), at: LESSON_AT[key] || 1 } : null);
+    if (!src) return { modes: false, ring: false, hasLesson: false };
+    const list = src.groups.flat(), tierOf = src.tierOf, at = src.at, n = list.length;
     const passed = list.filter((x) => x[1] === 'passed').length, begun = list.filter((x) => x[1] === 'begun').length;
     const next = list.findIndex((x) => x[1] === 'begun') >= 0 ? list.findIndex((x) => x[1] === 'begun') : Math.max(0, list.findIndex((x) => x[1] === 'new'));
     const [title, tst, steps] = list[next], lessonsOn = (s.cellsMode || {})[m.name] === 'lessons';
     const setMode = (v) => this.setState({ cellsMode: { ...(this.state.cellsMode || {}), [m.name]: v }, dotsAt: null });
-    const base = { modes: true, lessonsShut: false, lessonsLive: true, skillsStr: String(!lessonsOn), lessonsStr: String(lessonsOn), showSkills: () => setMode('skills'), showLessons: () => setMode('lessons'),
-      lessonOff: false, lessonOffStr: 'false', lessonEyebrow: 'Lesson · Next', lesson: title, lessonsAria: title + ': every lesson of ' + m.name, openAria: 'Continue the lesson ' + title,
+    const base = { modes: true, skillsStr: String(!lessonsOn), lessonsStr: String(lessonsOn), showSkills: () => setMode('skills'), showLessons: () => setMode('lessons'),
+      lessonEyebrow: 'Lesson · Next', lesson: title, lessonsAria: title + ': every lesson of ' + m.name, openAria: 'Continue the lesson ' + title,
       ring: true, ringArc: passed > 0, ringDash: (passed / n * 94.2).toFixed(1) + ' 100', ringText: passed + '/' + n, ringSmall: String((passed + '/' + n).length > 4), ringLine: passed + ' of ' + n + ' lessons passed',
       ringSub: tst === 'begun' ? 'This lesson: step ' + at + ' of ' + steps : 'This lesson: ' + steps + ' steps' };
     if (!lessonsOn) return base;
     const WORD = { passed: 'Passed', begun: 'Begun', new: 'Not begun' };
     const wordOf = (x, i) => WORD[x[1]] + (i === next ? ' · next' : '');
-    const cells = laid(MAPS[key].tiers.map((name, t) => {
+    const cells = laid(src.tiers.map((name, t) => {
       const mine = list.map((x, i) => ({ x, i })).filter((e) => tierOf[e.i] === t);
-      return { named: true, name: name.split(' · ')[1], done: mine.filter((e) => e.x[1] === 'passed').length, judged: mine.length,
+      return { named: true, name, done: mine.filter((e) => e.x[1] === 'passed').length, judged: mine.length,
         cells: mine.map((e) => cellOf(e.x[1], { name: e.x[0], word: wordOf(e.x, e.i), next: e.i === next, steps: e.x[2] })) };
     }).filter((t) => t.cells.length), point);
     // The lesson it tells: its state, what that means — "next" on the tile's, which Continue opens — and its steps passed, those before the
@@ -7119,15 +7107,16 @@ class Component extends DCLogic {
     // The grade's skills fall in the three tiers of its map, a third each, in the order of the states: the demo's, as the course has no map of its own.
     const sts = g.sk.flatMap((n, i) => Array.from({ length: n }, () => ['mastered', 'time-to-review', 'in-progress', 'ready-to-start', 'locked'][i])), third = Math.ceil(sts.length / 3);
     const tiers = ['Foundations', 'Rules', 'Hard problems'].map((name, t) => ({ name, sts: sts.slice(t * third, (t + 1) * third) })).filter((t) => t.sts.length);
-    const v = this.modVals(s, { name: COURSE.name, base: COURSE.base, meta: 'NovaTrail · evolving', glyph: COURSE.glyph, ic: g.ic, sk: g.sk, tiers });
+    // Grade 1's lesson is the interactive lesson on the sheet, of six stages, not begun, in the first tier; the other grades have none in the demo.
+    const lessonList = g.lesson ? { groups: [[[g.lesson, 'new', 6]]], tierOf: [0], tiers: tiers.map((t) => t.name), at: 1 } : null;
+    const v = this.modVals(s, { name: COURSE.name, base: COURSE.base, meta: 'NovaTrail · evolving', glyph: COURSE.glyph, ic: g.ic, sk: g.sk, tiers, lessonList });
+    const skillsOn = v.lessonsStr !== 'true';
     const gradesOn = !!s.gradesOpen, evoOn = !!s.evoOpen && s.screen === 'home';
     const shut = { ...HOME_SHUT };
     return { ...v, course: true, artStyle: 'position: relative', kindPos: P.courseKind,
-      done: masteredOf(g) + ' of ' + g.skills + ' mastered' + (more > 0 ? ' · ' + more + ' more grade' + (more > 1 ? 's' : '') : ''),
-      lesson: g.lesson, lessonsAria: g.lesson + ': every lesson of grade ' + g.n, openAria: 'Continue the lesson ' + g.lesson,
-      // Grade 1's lesson is the first remade, the interactive lesson on the sheet: open once the demo's switch lessonsOpen is on.
-      ...(s.lessonsOpen && g.n === 1 ? { lessonOff: false, lessonOffStr: 'false', lessonEyebrow: 'Lesson · New', openAria: 'Start the lesson ' + g.lesson, open: this.openSigns } : {}),
-      aria: 'Skills of grade ' + g.n + ': ' + STATES.map((x, i) => x[1] + ': ' + g.sk[i]).join(', '),
+      ...(skillsOn ? { done: masteredOf(g) + ' of ' + g.skills + ' mastered' + (more > 0 ? ' · ' + more + ' more grade' + (more > 1 ? 's' : '') : ''),
+        aria: 'Skills of grade ' + g.n + ': ' + STATES.map((x, i) => x[1] + ': ' + g.sk[i]).join(', ') } : {}),
+      ...(g.lesson ? { lessonsAria: g.lesson + ': every lesson of grade ' + g.n, lessonEyebrow: 'Lesson · New', openAria: 'Start the lesson ' + g.lesson, open: this.openSigns } : {}),
       gradeName: 'Grade ' + g.n, gradeAria: 'Grade ' + g.n + ': choose the grade', gradesOn, gradesStr: String(gradesOn), gradesPos: P.grades,
       gradesToggle: () => this.setState({ ...shut, gradesOpen: !gradesOn }),
       gradesList: conn.map((x) => ({ n: x.n, ic: x.ic, name: 'Grade ' + x.n, sub: masteredOf(x) + ' of ' + x.skills + ' mastered', on: x === g, sel: String(x === g),

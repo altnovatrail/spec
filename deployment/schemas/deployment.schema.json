@@ -1,18 +1,23 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/spec/deployment/1/deployment.schema.json",
+  "$id": "https://altnovatrail.github.io/spec/deployment/2/deployment.schema.json",
   "title": "Deployment configuration",
   "description": "The file /deployment.json, which app reads at every start from the root of its origin, beside its signed build. It holds no secret: every browser that opens app gets it.",
   "type": "object",
   "properties": {
     "format": {
-      "const": 1,
+      "const": 2,
       "description": "The version of the format, the integer in deployment/VERSION."
     },
     "api": {
       "type": "string",
       "pattern": "^(https://[a-z0-9]([a-z0-9.-]*[a-z0-9])?(:[1-9][0-9]{0,4})?|http://(127\\.0\\.0\\.1|localhost|\\[::1\\])(:[1-9][0-9]{0,4})?)$",
       "description": "The origin of api: a scheme, a host in lower case and perhaps a port, with no path, query, fragment or credentials; https, or http on a loopback host. That it is equal to its own origin, and that http needs app itself on a loopback host, are rules of reading the file."
+    },
+    "widgets": {
+      "type": "string",
+      "pattern": "^(https://[a-z0-9]([a-z0-9.-]*[a-z0-9])?(:[1-9][0-9]{0,4})?|http://(127\\.0\\.0\\.1|localhost|\\[::1\\])(:[1-9][0-9]{0,4})?)$",
+      "description": "The origin of the widgets' domain, a registrable domain apart from those of app and api, from which app loads a module's widget into its iframe sandbox: a scheme, a host in lower case and perhaps a port, with no path, query, fragment or credentials; https, or http on a loopback host. That it is equal to its own origin, that http needs app itself on a loopback host, and that it is neither the origin of app nor that of api, are rules of reading the file."
     },
     "signIn": {
       "$ref": "#/$defs/sign_in",
@@ -23,6 +28,7 @@
   "required": [
     "format",
     "api",
+    "widgets",
     "signIn"
   ],
   "unevaluatedProperties": false,

@@ -1,7 +1,8 @@
 # error: const at #/format
-# A version this format is not.
-format: 2
+# A version this format is not: 1, the version before it.
+format: 1
 api: https://api.example.org
+widgets: https://widgets.example.net
 signIn:
   service: firebase
   apiKey: synthetic-web-api-key

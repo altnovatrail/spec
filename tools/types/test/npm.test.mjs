@@ -9,7 +9,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { TAR } from "../../shared.mjs";
-import { EXPORT_V2_LINE, EXPORT_V3_LINE, EXPORT_V4_LINE, EXPORT_V5_LINE, EXPORT_V6_LINE, EXPORT_V7_LINE, EXPORT_V8_LINE, EXPORT_V9_LINE, EXPORT_V10_LINE, EXPORT_V11_LINE, EXPORT_V12_LINE, FIRST_ADMISSION_LINE, FIRST_CANVAS_LINE, FIRST_CONSENT_AGE_LINE, FIRST_DEPLOYMENT_LINE, FIRST_EXPORT_LINE, FIRST_LEGAL_LINE, LEGAL_V2_LINE, LEGAL_V3_LINE, FIRST_PAGE_LINE, FIRST_AREAS_LINE, FIRST_WIDGET_PROTOCOL_LINE, FIRST_MARKS_LINE, FIRST_ICONS_LINE, NAME, archiveOf, checkArchive, filesOf, manifestOf, packOf, writePackage } from "../npm.mjs";
+import { EXPORT_V2_LINE, EXPORT_V3_LINE, EXPORT_V4_LINE, EXPORT_V5_LINE, EXPORT_V6_LINE, EXPORT_V7_LINE, EXPORT_V8_LINE, EXPORT_V9_LINE, EXPORT_V10_LINE, EXPORT_V11_LINE, EXPORT_V12_LINE, DEPLOYMENT_V2_LINE, FIRST_ADMISSION_LINE, FIRST_CANVAS_LINE, FIRST_CONSENT_AGE_LINE, FIRST_DEPLOYMENT_LINE, FIRST_EXPORT_LINE, FIRST_LEGAL_LINE, LEGAL_V2_LINE, LEGAL_V3_LINE, FIRST_PAGE_LINE, FIRST_AREAS_LINE, FIRST_WIDGET_PROTOCOL_LINE, FIRST_MARKS_LINE, FIRST_ICONS_LINE, NAME, archiveOf, checkArchive, filesOf, manifestOf, packOf, writePackage } from "../npm.mjs";
 import { treeOf } from "../../npm-package.mjs";
 import { compareLines } from "../../release/version.mjs";
 import { scratchRepository, writeFile } from "../../release/test/repository.mjs";
@@ -34,6 +34,8 @@ function tree() {
 }
 
 const listing = (archive) => spawnSync(TAR, ["-tzf", archive], { encoding: "utf8" }).stdout.split("\n").filter(Boolean).sort();
+
+const deploymentOfLine = (version) => (compareLines(version.split(".").slice(0, 2).join("."), DEPLOYMENT_V2_LINE) >= 0 ? "deploymentv2" : "deploymentv1");
 
 const exportOfLine = (version) => {
   const line = version.split(".").slice(0, 2).join(".");
@@ -158,6 +160,21 @@ test("from the line 0.11 on, the package holds and exports the types of the depl
     assert.match(manifest.description, /And the types of the deployment configuration, the file \/deployment\.json that the app reads at its start\.$/);
   }
   assert.ok(!filesOf("0.10.7", tree).some(({ file }) => file.startsWith("deploymentv1/")));
+});
+
+test("from the line 0.32 on, the package holds and exports the types of the deployment configuration's version 2, deploymentv2, in place of deploymentv1", () => {
+  assert.equal(DEPLOYMENT_V2_LINE, "0.32");
+  const tree = treeOf(spec);
+  for (const version of ["0.32.0", "1.0.0"]) {
+    const files = filesOf(version, tree);
+    assert.ok(files.some(({ file, from }) => file === "deploymentv2/index.d.ts" && from === "types/deploymentv2/index.d.ts"), version);
+    assert.ok(!files.some(({ file }) => file.startsWith("deploymentv1/")), version);
+    const manifest = manifestOf(version);
+    assert.deepEqual(manifest.exports["./deploymentv2"], { types: "./deploymentv2/index.d.ts" }, version);
+    assert.equal(manifest.exports["./deploymentv1"], undefined, version);
+  }
+  // A release of the line 0.31 built again must get the same package: deploymentv1.
+  assert.ok(filesOf("0.31.1", tree).some(({ file }) => file === "deploymentv1/index.d.ts"));
   assert.doesNotMatch(manifestOf("0.10.7").description, /deployment/);
 });
 
@@ -219,7 +236,7 @@ test("from the line 0.17 on, the package holds and exports the types of the lega
     assert.ok(files.some(({ file, from }) => file === "legalv3/index.d.ts" && from === "types/legalv3/index.d.ts"), version);
     assert.ok(!files.some(({ file }) => file.startsWith("legalv2/") || file.startsWith("legalv1/")), version);
     const manifest = manifestOf(version);
-    assert.deepEqual(manifest.files, ["formatv0", "canvas", "admissionv0", "format", "deploymentv1", "legalv3", "consentagev1", exportOfLine(version), ...(compareLines(version.split(".").slice(0, 2).join("."), FIRST_WIDGET_PROTOCOL_LINE) >= 0 ? ["widget-protocol"] : [])]);
+    assert.deepEqual(manifest.files, ["formatv0", "canvas", "admissionv0", "format", deploymentOfLine(version), "legalv3", "consentagev1", exportOfLine(version), ...(compareLines(version.split(".").slice(0, 2).join("."), FIRST_WIDGET_PROTOCOL_LINE) >= 0 ? ["widget-protocol"] : [])]);
     assert.deepEqual(manifest.exports["./legalv3"], { types: "./legalv3/index.d.ts" });
     assert.equal(manifest.exports["./legalv2"], undefined);
   }

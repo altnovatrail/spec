@@ -8,7 +8,7 @@
 // Reads spec's own format/, two levels above this file: the schemas, the version, and the parts of
 // a module that the layout of the format text names; and admission/, deployment/, legal/,
 // consent-age/ and export/, the schemas and the version of each. Writes the Go of the models — the
-// packages formatv0 and formatv0/open under types/, admissionv0, deploymentv1, legalv3,
+// packages formatv0 and formatv0/open under types/, admissionv0, deploymentv2, legalv3,
 // consentagev1 and exportv12 beside them, and the registry of tools/types/roundtrip — as gofmt
 // leaves it but for the alignment of a struct's fields, and the TypeScript of the same packages
 // beside it, index.d.ts in each: `just types` runs gofmt on them, and `just types-check` compares
@@ -63,12 +63,12 @@ export function readAdmission(root) {
 
 // What the deployment configuration's model is built of: { schemas, version, options }, of
 // deployment/schemas and deployment/VERSION, and the options of buildModel: a vector's file holds
-// any JSON value. It has no open view. Its types are the package deploymentv1, which holds the
-// version 1 alone: every change of the configuration is a new version, which would need a package
+// any JSON value. It has no open view. Its types are the package deploymentv2, which holds the
+// version 2 alone: every change of the configuration is a new version, which would need a package
 // of its own, so another one stops the generator.
 export function readDeployment(root) {
   const version = fs.readFileSync(path.join(root, DEPLOYMENT, "VERSION"), "utf8").trim();
-  if (version !== "1") throw new Error(`deployment/VERSION is ${version}: the types of the deployment configuration are the package deploymentv1, of its version 1, and another version needs a package of its own`);
+  if (version !== "2") throw new Error(`deployment/VERSION is ${version}: the types of the deployment configuration are the package deploymentv2, of its version 2, and another version needs a package of its own`);
   return { schemas: schemasIn(root, `${DEPLOYMENT}/schemas`), version, options: { anyValue: true } };
 }
 
