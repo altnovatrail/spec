@@ -1,7 +1,8 @@
 # error: pattern at #/api
 # http only on a loopback host.
-format: 1
+format: 2
 api: http://api.example.org
+widgets: https://widgets.example.net
 signIn:
   service: firebase
   apiKey: synthetic-web-api-key

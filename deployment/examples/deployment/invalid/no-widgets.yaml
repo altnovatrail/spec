@@ -1,0 +1,10 @@
+# error: required at #
+# No widgets: a build of this format opens the lessons by stages, so a deployment names its widgets' domain.
+format: 2
+api: https://api.example.org
+signIn:
+  service: firebase
+  apiKey: synthetic-web-api-key
+  authDomain: example-project.firebaseapp.com
+  projectId: example-project
+  appId: synthetic-web-app-id

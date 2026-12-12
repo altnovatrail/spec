@@ -218,6 +218,14 @@ For the sign-in of the mockup. Google, [Sign in with Google branding guidelines]
 
 - **The file of the "G"**, read 2026-11-21 on the same page. "Use of Google brands in ways not expressly covered by this document is not allowed without prior written consent from Google". Of a button of one's own: "If you, however, need to adapt the button to match your app design, adhere to the following guidelines.", and "The button must always include the standard color for the Google "G"." The assets: "you can download our pre-approved Sign in with Google buttons provided in PNG and SVG formats for all platforms", the archive [signin-assets.zip](https://developers.google.com/static/identity/images/signin-assets.zip). What the archive holds and how the engines draw its "G" is measurements 4.2.
 
+### 4.9. Firebase Hosting: a second site, and `web.app` in the Public Suffix List, 2026-12-12
+
+For the widgets' domain of the first slice, read 2026-12-12.
+- Mozilla, the [Public Suffix List](https://publicsuffix.org/list/public_suffix_list.dat) — "VERSION: 2026-12-11_12-59-20_UTC", "COMMIT: c8a571a2926a4f3c2d414b901c65e97a4fa4ad15" —, in its private domains, under "// Google, Inc.": the lines `*.run.app` and `web.app`; elsewhere in the same part, `firebaseapp.com`. So `<site>.web.app` is a registrable domain of its own, and two sites of one project are two sites of the web, as an address of Cloud Run is a third.
+- Firebase, [Share project resources across multiple sites](https://firebase.google.com/docs/hosting/multisites) — "Last updated 2026-12-09 UTC": "The multisite feature supports a maximum of 36 sites per Firebase project."; a site is made by "the Hosting REST API: projects.sites.create", and its ID gives "SITE_ID.web.app" and "SITE_ID.firebaseapp.com"; the ID "Must be 30 characters or fewer" and "Must be globally unique within Firebase"; "You cannot transfer a Hosting site to another Firebase project."
+- Firebase, [Pricing](https://firebase.google.com/pricing), no date of the page read: "Multiple sites per project" is ticked in both plans, Spark and Blaze.
+- `https://novatrail-widgets.web.app/` answered Hosting's page "Site Not Found" on 2026-12-12: the ID was free.
+
 ## 5. The web platform and voicing
 
 ### 5.4. Voicing: Microsoft Edge's "Read aloud"

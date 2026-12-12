@@ -133,9 +133,9 @@ const table = (t, { wrong = [], empty = [] } = {}) => {
     });
   }
 };
-// The lesson opened from the course's card on Home, grade 1, once the lessons are remade.
+// The lesson opened from the course's card on Home, grade 1.
 const toSigns = (t) => {
-  t.c.setState({ courseOn: true, lessonsOpen: true });
+  t.c.setState({ courseOn: true });
   t.v().mods[0].gradesToggle();
   t.v().mods[0].gradesList[0].pick();
 };
@@ -197,10 +197,9 @@ export const STATES = [
   { name: "home-tasks-own", title: "Home, a skill of the learner's own chosen for a module's tasks", from: "home-tasks", shows: "tasks solved", run: (t) => t.v().mods[0].rec[1].pick() },
   { name: "home-adaptive", title: "Home, what the kind Adaptive means, opened from its mark", from: "home", shows: "The module adapts to the learner", run: (t) => t.v().mods[0].kindOpen() },
   { name: "home-dots", title: "Home, the hint of a skill in progress, from its square on a module's card: its state, what it means and how many of its tasks are done", from: "home", shows: "The tutor gives tasks on this skill now", run: (t) => (t.v().mods[0].dotsOpen(), t.v().mods[0].dots[30].at()) },
-  // The lessons remade and open, by the demo's switch lessonsOpen: each card's choice of Skills or Lessons, and its lesson's tile with the ring.
-  { name: "home-lessons-skills", title: "Home once the lessons are remade: Skills shown, the lesson's tile with the ring of the lessons passed", from: "home", shows: "3 of 8 lessons passed", run: (t) => t.c.setState({ lessonsOpen: true }) },
-  { name: "home-lessons", title: "Home once the lessons are remade: Lessons shown, a square for each lesson by tier, the next one ringed", from: "home-lessons-skills", shows: "All lessons", run: (t) => t.v().mods[0].showLessons() },
-  { name: "home-lessons-dots", title: "Home once the lessons are remade, the hint of a module's lesson, the next one until the pointer is on a square", from: "home-lessons", shows: "Steps passed", run: (t) => t.v().mods[0].dotsOpen() },
+  // Each card's choice of Skills or Lessons, and its lesson's tile with the ring of the lessons passed.
+  { name: "home-lessons", title: "Home, Lessons shown: a square for each lesson by tier, the next one ringed", from: "home", shows: "All lessons", run: (t) => t.v().mods[0].showLessons() },
+  { name: "home-lessons-dots", title: "Home, the hint of a module's lesson, the next one until the pointer is on a square", from: "home-lessons", shows: "Steps passed", run: (t) => t.v().mods[0].dotsOpen() },
   // The course "Olympiad Maths", connected grades 1 to 5: the demo's switch courseOn puts its card first on Home and in Subjects.
   { name: "home-course", title: "Home, the course's card showing grade 3, its list of grades open", from: "home", shows: "Connect grades in Subjects", run: (t) => (t.c.setState({ courseOn: true }), t.v().mods[0].gradesToggle()) },
   { name: "home-evolving", title: "Home, what the course's label Evolving means, opened from it", from: "home", shows: "AI runs this course, and it changes over time", run: (t) => (t.c.setState({ courseOn: true }), t.v().mods[0].evoToggle()) },
@@ -459,7 +458,7 @@ export const STATES = [
     },
   },
 
-  // A lesson of olympiad maths: the explanation and the worked example. Lessons are shut on Home while they are remade.
+  // A lesson of olympiad maths: the explanation and the worked example.
   { name: "lesson", title: "A lesson, the explanation", from: "home", shows: "Patterns that grow", run: lesson(OLYMPIAD) },
   { name: "lesson-segments", title: "A lesson, its segments", from: "lesson", shows: "Not open yet", run: (t) => t.les().toggleSegs() },
   { name: "example", title: "A worked example", from: "lesson", shows: "Squares of matches", run: cont },
@@ -481,7 +480,7 @@ export const STATES = [
   },
 
   // The interactive lesson on the sheet, grade 1 of the course "Olympiad Maths": six stages, Pip's panel neutral to a grown-up.
-  { name: "home-course-signs", title: "Home, the course's card on grade 1 once the lessons are remade: its lesson Find it by its signs, open", from: "home", shows: "Find it by its signs", run: toSigns },
+  { name: "home-course-signs", title: "Home, the course's card on grade 1: its lesson Find it by its signs, open", from: "home", shows: "Find it by its signs", run: toSigns },
   { name: "signs-riddle", title: "The lesson on the sheet, Riddle: the Bips, the not-Bips and five cards to guess among, in one panel of the widget", from: "home-course-signs", shows: "Which of the five is a Bip?", run: (t) => t.v().mods[0].open() },
   { name: "signs-riddle-picked", title: "Riddle, a card tapped: my pick, kept with no score, and Next", from: "signs-riddle", shows: "You chose E.", run: (t) => sg(t).W.cards.find((c) => c.id === "E").pick() },
   { name: "signs-stages", title: "The lesson's stages from the line under its title: what each asks and its minutes, a stage passed and the current one opened afresh, one after it shut", from: "signs-riddle-picked", shows: "The stages of the lesson", run: (t) => (next(t), sg(t).v.toggleStages()) },

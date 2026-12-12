@@ -9,6 +9,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { DEPLOYMENT_PART, checkDeployment, deploymentCheck } from "../main.mjs";
+import { RULES } from "../reading.mjs";
 import { ADMISSION_PART } from "../../admission/main.mjs";
 import { FORMAT_PART } from "../../format-check/schemas.mjs";
 
@@ -71,7 +72,7 @@ test("spec's own deployment/ passes, and the stats count what it holds", () => {
     const { errors, stats } = checkDeployment(root);
     assert.deepEqual(errors, []);
     assert.equal(stats.schemas, 2);
-    assert.equal(stats.rules, 2);
+    assert.equal(stats.rules, 5);
     assert.ok(stats.examples >= 2 && stats.vectors >= 4 && stats.cases >= 4);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
@@ -95,15 +96,15 @@ test("a file the layout does not know is an error, and so is a case not in kebab
 });
 
 test("VERSION is an integer and a newline, and the $id of each schema and the field format name it", () => {
-  const zero = errorsOf([["deployment/VERSION", "1\n", "01\n"]]);
+  const zero = errorsOf([["deployment/VERSION", "2\n", "02\n"]]);
   assert.ok(zero.includes("deployment/VERSION:1: the format's version is an integer from 1 and a newline, with no leading zero"), zero.join("\n"));
-  const decimal = errorsOf([["deployment/VERSION", "1\n", "1.0\n"]]);
+  const decimal = errorsOf([["deployment/VERSION", "2\n", "2.0\n"]]);
   assert.ok(decimal.includes("deployment/VERSION:1: the format's version is an integer from 1 and a newline, with no leading zero"), decimal.join("\n"));
-  const two = errorsOf([["deployment/VERSION", "1\n", "2\n"]]);
-  assert.deepEqual(two, [
-    `${FILE_SCHEMA}:3: $id is https://altnovatrail.github.io/spec/deployment/2/deployment.schema.json: the prefix, the version in deployment/VERSION and the file's name`,
-    `${FILE_SCHEMA}:9: the field format is the const 2, the version in deployment/VERSION`,
-    `${VECTOR_SCHEMA}:3: $id is https://altnovatrail.github.io/spec/deployment/2/reading-vector.schema.json: the prefix, the version in deployment/VERSION and the file's name`,
+  const three = errorsOf([["deployment/VERSION", "2\n", "3\n"]]);
+  assert.deepEqual(three, [
+    `${FILE_SCHEMA}:3: $id is https://altnovatrail.github.io/spec/deployment/3/deployment.schema.json: the prefix, the version in deployment/VERSION and the file's name`,
+    `${FILE_SCHEMA}:9: the field format is the const 3, the version in deployment/VERSION`,
+    `${VECTOR_SCHEMA}:3: $id is https://altnovatrail.github.io/spec/deployment/3/reading-vector.schema.json: the prefix, the version in deployment/VERSION and the file's name`,
   ]);
   const missing = errorsOf([["deployment/VERSION", "", null]]);
   assert.ok(missing.includes("deployment/VERSION:0: no VERSION: the format's version, an integer and a newline"), missing.join("\n"));
@@ -129,19 +130,20 @@ test("the fields of the file are in camelCase, and the fields of a vector and ev
 test("the rules of the text are the rules reading.mjs knows, in its order", () => {
   const apiOrigin = "| `deployment.api-origin` |";
   const loopback = "| `deployment.loopback` |";
+  const widgetsOrigin = "| `deployment.widgets-origin` |";
   const errors = errorsOf([[README, loopback, "| `deployment.known-host` |"]]);
   assert.deepEqual(errors, [`${README}:0: deployment.loopback: a rule deployment-check knows, and the text lists it not`, `${README}:${ruleLine("deployment.loopback")}: deployment.known-host: no rule deployment-check knows`]);
   const text = fs.readFileSync(path.join(spec, README), "utf8");
-  const rows = text.split("\n").filter((line) => line.startsWith(apiOrigin) || line.startsWith(loopback));
+  const rows = text.split("\n").filter((line) => line.startsWith(apiOrigin) || line.startsWith(widgetsOrigin));
   const swapped = errorsOf([[README, `${rows[0]}\n${rows[1]}`, `${rows[1]}\n${rows[0]}`]]);
-  assert.deepEqual(swapped, [`${README}:${ruleLine("deployment.api-origin")}: the rules stand in the order reading.mjs reads them, deployment.api-origin, deployment.loopback`]);
+  assert.deepEqual(swapped, [`${README}:${ruleLine("deployment.api-origin")}: the rules stand in the order reading.mjs reads them, ${RULES.join(", ")}`]);
   const at = ruleLine("deployment.loopback");
   assert.deepEqual(errorsOf([[README, loopback, `${loopback} A rule. |\n| \`Loopback\` | A row. |\n${loopback}`]]), [`${README}:${at + 1}: "Loopback": a rule's ID is <part>.<name>, each in kebab-case`, `${README}:${at + 2}: the rule deployment.loopback again, after line ${at}`]);
   expectOnly([[README, "", null]], /^deployment\/README\.md:0: no text$/);
 });
 
 test("an example passes its schema or names the error it gives", () => {
-  expectOnly([["deployment/examples/deployment/invalid/format-two.yaml", "# error: const at #/format", "# error: type at #/format"]], /format-two\.yaml:1: gives no type at #\/format; it gives const/);
+  expectOnly([["deployment/examples/deployment/invalid/format-one.yaml", "# error: const at #/format", "# error: type at #/format"]], /format-one\.yaml:1: gives no type at #\/format; it gives const/);
   expectOnly([["deployment/examples/deployment/valid/platform.yaml", "api: https://api.example.org", "api: https://api.example.org/"]], /platform\.yaml:0: does not pass its schema: pattern at #\/api/);
   expectOnly([["deployment/examples/rollout/valid/case.yaml", null, "a: b\n"]], /^deployment\/examples\/rollout\/valid\/case\.yaml:0: an example of rollout, which has no schema in deployment\/schemas$/);
   expectOnly([["deployment/examples/deployment/valid/platform.yaml", "signIn:", "signIn: &s"]], /platform\.yaml:\d+: yaml\.no-anchors/);
@@ -182,7 +184,7 @@ test("the command prints ok on spec's own deployment/, and the errors of a broke
   const main = path.join(spec, "tools/deployment/main.mjs");
   const ok = spawnSync(process.execPath, [main], { encoding: "utf8" });
   assert.equal(ok.status, 0, ok.stderr);
-  assert.match(ok.stdout, /^deployment-check: ok — 2 schemas, 2 rules, \d+ examples, \d+ vectors of reading with \d+ cases\n$/);
+  assert.match(ok.stdout, /^deployment-check: ok — 2 schemas, 5 rules, \d+ examples, \d+ vectors of reading with \d+ cases\n$/);
   const usage = spawnSync(process.execPath, [main, "extra"], { encoding: "utf8" });
   assert.equal(usage.status, 2);
   assert.match(usage.stderr, /^usage: node tools\/deployment\/main\.mjs/);

@@ -5,14 +5,14 @@ package main
 import (
 	"github.com/altnovatrail/spec/types/admissionv0"
 	"github.com/altnovatrail/spec/types/consentagev1"
-	"github.com/altnovatrail/spec/types/deploymentv1"
+	"github.com/altnovatrail/spec/types/deploymentv2"
 	"github.com/altnovatrail/spec/types/exportv12"
 	"github.com/altnovatrail/spec/types/formatv0"
 	"github.com/altnovatrail/spec/types/formatv0/open"
 	"github.com/altnovatrail/spec/types/legalv3"
 )
 
-// typesByName gives a new value of each type of formatv0, of open, of admissionv0, of deploymentv1,
+// typesByName gives a new value of each type of formatv0, of open, of admissionv0, of deploymentv2,
 // of legalv3, of consentagev1 and of exportv12, by its name in the corpus.
 var typesByName = map[string]func() any{
 	"admissionv0.AdmissionTable":  func() any { return new(admissionv0.AdmissionTable) },
@@ -20,8 +20,8 @@ var typesByName = map[string]func() any{
 	"consentagev1.CategoryVector": func() any { return new(consentagev1.CategoryVector) },
 	"consentagev1.ConsentAge":     func() any { return new(consentagev1.ConsentAge) },
 	"consentagev1.ReadingVector":  func() any { return new(consentagev1.ReadingVector) },
-	"deploymentv1.Deployment":     func() any { return new(deploymentv1.Deployment) },
-	"deploymentv1.ReadingVector":  func() any { return new(deploymentv1.ReadingVector) },
+	"deploymentv2.Deployment":     func() any { return new(deploymentv2.Deployment) },
+	"deploymentv2.ReadingVector":  func() any { return new(deploymentv2.ReadingVector) },
 	"exportv12.Account":           func() any { return new(exportv12.Account) },
 	"exportv12.Device":            func() any { return new(exportv12.Device) },
 	"exportv12.Manifest":          func() any { return new(exportv12.Manifest) },

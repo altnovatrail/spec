@@ -1,7 +1,8 @@
 # error: pattern at #/signIn/authDomain
 # authDomain is a host name, with no scheme.
-format: 1
+format: 2
 api: https://api.example.org
+widgets: https://widgets.example.net
 signIn:
   service: firebase
   apiKey: synthetic-web-api-key

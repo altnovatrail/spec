@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/spec/deployment/1/reading-vector.schema.json",
+  "$id": "https://altnovatrail.github.io/spec/deployment/2/reading-vector.schema.json",
   "title": "Reading vector",
   "description": "A test vector of reading: files of a deployment configuration, each with the origin where app is open and what the rules of reading the file give. A reader implements those rules and gets exactly this.",
   "type": "object",
@@ -35,7 +35,10 @@
           "enum": [
             "schema",
             "deployment.api-origin",
-            "deployment.loopback"
+            "deployment.widgets-origin",
+            "deployment.loopback",
+            "deployment.widgets-loopback",
+            "deployment.widgets-apart"
           ],
           "description": "The step that refuses the file: the schema, or the ID of the rule. Left out when the reader accepts the file."
         },

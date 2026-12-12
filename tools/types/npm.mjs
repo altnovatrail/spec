@@ -17,7 +17,7 @@ import path from "node:path";
 import { isMain } from "../shared.mjs";
 import { archiveName, checkPackageArchive, checkedVersion, packPackage, treeOf, writePackageOf } from "../npm-package.mjs";
 import { compareLines } from "../release/version.mjs";
-import { ADMISSION_DIR, ADMISSION_PACKAGE, CONSENT_AGE_DIR, CONSENT_AGE_PACKAGE, DEPLOYMENT_DIR, EXPORT_PACKAGE, DEPLOYMENT_PACKAGE, LEGAL_PACKAGE, OPEN_DIR, TYPES_DIR } from "./go.mjs";
+import { ADMISSION_DIR, ADMISSION_PACKAGE, CONSENT_AGE_DIR, CONSENT_AGE_PACKAGE, EXPORT_PACKAGE, DEPLOYMENT_PACKAGE, LEGAL_PACKAGE, OPEN_DIR, TYPES_DIR } from "./go.mjs";
 
 export const NAME = "@altnovatrail/spec";
 const DECLARATIONS = "index.d.ts";
@@ -36,6 +36,10 @@ export const FIRST_PAGE_LINE = "0.10";
 // spec's first line whose package holds the types of the deployment configuration, as the release
 // holds the configuration's format, in tools/release/files.mjs.
 export const FIRST_DEPLOYMENT_LINE = "0.11";
+// spec's first line whose package holds the types of the deployment configuration's version 2,
+// deploymentv2, in place of deploymentv1, which the lines 0.11 to 0.31 hold: the widgets' domain.
+export const DEPLOYMENT_V2_LINE = "0.32";
+const DEPLOYMENT_V1 = "deploymentv1";
 // spec's first line whose package holds the types of the legal texts, as the release holds the
 // part, in tools/release/files.mjs.
 export const FIRST_LEGAL_LINE = "0.13";
@@ -146,7 +150,7 @@ export function filesOf(version, tree) {
     }
     if (holdsIcons(version)) files.push({ file: `${PAGE}/icons.json`, from: `${ICONS_DIR}/icons.json` });
   }
-  if (holdsDeployment(version)) files.push({ file: `${DEPLOYMENT_PACKAGE}/${DECLARATIONS}`, from: `${DEPLOYMENT_DIR}/${DECLARATIONS}` });
+  if (holdsDeployment(version)) files.push({ file: `${deploymentPackageOf(version)}/${DECLARATIONS}`, from: `types/${deploymentPackageOf(version)}/${DECLARATIONS}` });
   if (holdsLegal(version)) files.push({ file: `${legalPackageOf(version)}/${DECLARATIONS}`, from: `types/${legalPackageOf(version)}/${DECLARATIONS}` });
   if (holdsConsentAge(version)) files.push({ file: `${CONSENT_AGE_PACKAGE}/${DECLARATIONS}`, from: `${CONSENT_AGE_DIR}/${DECLARATIONS}` });
   if (holdsExport(version)) files.push({ file: `${exportPackageOf(version)}/${DECLARATIONS}`, from: `types/${exportPackageOf(version)}/${DECLARATIONS}` });
@@ -168,6 +172,7 @@ const holdsCanvas = (version) => fromLine(version, FIRST_CANVAS_LINE);
 const holdsAdmission = (version) => fromLine(version, FIRST_ADMISSION_LINE);
 const holdsPage = (version) => fromLine(version, FIRST_PAGE_LINE);
 const holdsDeployment = (version) => fromLine(version, FIRST_DEPLOYMENT_LINE);
+const deploymentPackageOf = (version) => (fromLine(version, DEPLOYMENT_V2_LINE) ? DEPLOYMENT_PACKAGE : DEPLOYMENT_V1);
 const holdsLegal = (version) => fromLine(version, FIRST_LEGAL_LINE);
 const legalPackageOf = (version) => (fromLine(version, LEGAL_V3_LINE) ? LEGAL_PACKAGE : fromLine(version, LEGAL_V2_LINE) ? LEGAL_V2 : LEGAL_V1);
 const holdsConsentAge = (version) => fromLine(version, FIRST_CONSENT_AGE_LINE);
@@ -213,7 +218,7 @@ export function manifestOf(version) {
       ...(canvas ? { [`./${CANVAS}`]: { types: `./${CANVAS}/${DECLARATIONS}` } } : {}),
       ...(admission ? { [`./${ADMISSION_PACKAGE}`]: { types: `./${ADMISSION_PACKAGE}/${DECLARATIONS}` } } : {}),
       ...(page ? { "./format/page.json": "./format/page.json", "./format/vectors/pages/*.json": "./format/vectors/pages/*.json" } : {}),
-      ...(deployment ? { [`./${DEPLOYMENT_PACKAGE}`]: { types: `./${DEPLOYMENT_PACKAGE}/${DECLARATIONS}` } } : {}),
+      ...(deployment ? { [`./${deploymentPackageOf(version)}`]: { types: `./${deploymentPackageOf(version)}/${DECLARATIONS}` } } : {}),
       ...(legal ? { [`./${legalPackageOf(version)}`]: { types: `./${legalPackageOf(version)}/${DECLARATIONS}` } } : {}),
       ...(consentAge ? { [`./${CONSENT_AGE_PACKAGE}`]: { types: `./${CONSENT_AGE_PACKAGE}/${DECLARATIONS}` } } : {}),
       ...(exported ? { [`./${exportPackageOf(version)}`]: { types: `./${exportPackageOf(version)}/${DECLARATIONS}` } } : {}),
@@ -223,7 +228,7 @@ export function manifestOf(version) {
       ...(widgetProtocol ? { [`./${WIDGET_PROTOCOL}/schemas/*.json`]: `./${WIDGET_PROTOCOL}/schemas/*.json`, [`./${WIDGET_PROTOCOL}/conformance/*`]: `./${WIDGET_PROTOCOL}/conformance/*` } : {}),
       "./package.json": "./package.json",
     },
-    files: [TYPES, ...(canvas ? [CANVAS] : []), ...(admission ? [ADMISSION_PACKAGE] : []), ...(page ? [PAGE] : []), ...(deployment ? [DEPLOYMENT_PACKAGE] : []), ...(legal ? [legalPackageOf(version)] : []), ...(consentAge ? [CONSENT_AGE_PACKAGE] : []), ...(exported ? [exportPackageOf(version)] : []), ...(widgetProtocol ? [WIDGET_PROTOCOL] : [])],
+    files: [TYPES, ...(canvas ? [CANVAS] : []), ...(admission ? [ADMISSION_PACKAGE] : []), ...(page ? [PAGE] : []), ...(deployment ? [deploymentPackageOf(version)] : []), ...(legal ? [legalPackageOf(version)] : []), ...(consentAge ? [CONSENT_AGE_PACKAGE] : []), ...(exported ? [exportPackageOf(version)] : []), ...(widgetProtocol ? [WIDGET_PROTOCOL] : [])],
     sideEffects: false,
   };
 }

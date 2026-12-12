@@ -1,7 +1,8 @@
 # error: const at #/signIn/service
 # Only firebase is a sign-in service of this format.
-format: 1
+format: 2
 api: https://api.example.org
+widgets: https://widgets.example.net
 signIn:
   service: another
   apiKey: synthetic-web-api-key
