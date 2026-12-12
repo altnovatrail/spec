@@ -4,6 +4,18 @@ package open
 
 import "github.com/altnovatrail/spec/types/formatv0"
 
+// Icon is the open view of formatv0.Icon, the type of common.schema.json#/$defs/icon: its fields
+// marked x-open.
+//
+// The icon of a module or of a course: a glyph of the closed list on a colour of it, which the
+// learner's app draws on its tile in place of the first letter of its title.
+type Icon struct {
+	// The glyph the icon shows, white on its colour.
+	Glyph formatv0.Glyph `json:"glyph"`
+	// The icon colour the glyph stands on.
+	Colour formatv0.Colour `json:"colour"`
+}
+
 // Picture is the open view of formatv0.Picture, the type of common.schema.json#/$defs/picture: its
 // fields marked x-open.
 //

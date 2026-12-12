@@ -445,6 +445,16 @@ export declare type Course = Message<"novatrail.api.v1.Course"> & {
    * @generated from field: repeated novatrail.api.v1.CourseGrade grades = 8;
    */
   grades: CourseGrade[];
+
+  /**
+   * The course's icon, as its file writes it: `app` draws its tile by it, the glyph white on the
+   * colour's gradient, and by the first letter of the title when the course has none or names a
+   * glyph or a colour that its `@altnovatrail/spec` does not hold. A module's icon comes in the open
+   * view of its manifest, which `GetManifest` gives.
+   *
+   * @generated from field: novatrail.api.v1.Icon icon = 9;
+   */
+  icon?: Icon | undefined;
 };
 
 /**
@@ -452,6 +462,34 @@ export declare type Course = Message<"novatrail.api.v1.Course"> & {
  * Use `create(CourseSchema)` to create a new message.
  */
 export declare const CourseSchema: GenMessage<Course>;
+
+/**
+ * The icon of a course or of a module: a glyph and a colour of the module format's closed list of
+ * icons, which `@altnovatrail/spec` gives as `format/icons.json`, by its codes.
+ *
+ * @generated from message novatrail.api.v1.Icon
+ */
+export declare type Icon = Message<"novatrail.api.v1.Icon"> & {
+  /**
+   * The glyph's code: "star".
+   *
+   * @generated from field: string glyph = 1;
+   */
+  glyph: string;
+
+  /**
+   * The colour's code: "blue".
+   *
+   * @generated from field: string colour = 2;
+   */
+  colour: string;
+};
+
+/**
+ * Describes the message novatrail.api.v1.Icon.
+ * Use `create(IconSchema)` to create a new message.
+ */
+export declare const IconSchema: GenMessage<Icon>;
 
 /**
  * A grade of a course and its module.

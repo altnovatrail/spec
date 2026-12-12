@@ -121,6 +121,8 @@ export function corpusOf(root, model) {
     add(`${FORMAT}/areas.yaml`, "areas", areas);
     useAreas(areas);
   }
+  // The closed list of icons, the one value of icons.schema.json.
+  if (fs.existsSync(path.join(root, FORMAT, "icons.yaml"))) add(`${FORMAT}/icons.yaml`, "icons", read(`${FORMAT}/icons.yaml`));
 
   for (const term of list(`${FORMAT}/examples`).map((entry) => entry.name)) {
     const dir = `${FORMAT}/examples/${term}/valid`;

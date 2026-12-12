@@ -1,0 +1,17 @@
+# error: enum at #/icon/glyph
+# A glyph is a code of the closed list of icons: a drawing of its own is none.
+module_format_version: "0.7"
+id: example/number-puzzles
+version: "0.1.0"
+title: Number puzzles
+icon:
+  glyph: rocket
+  colour: blue
+subject: mathematics
+audience:
+  age_categories: [under_13]
+languages:
+  explanation: en
+authors:
+  - name: The NovaTrail authors
+license: Apache-2.0

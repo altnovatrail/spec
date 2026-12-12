@@ -153,6 +153,14 @@ export function areasFiles(root) {
   return [[`${AREAS_DIR}/areas.json`, jsonOf(root, "format/areas.yaml")]];
 }
 
+// The closed list of icons as JSON, for code that reads no YAML: format/icons.yaml as
+// types/icons/icons.json, which the npm package carries. None when the format has no such list.
+export const ICONS_DIR = "types/icons";
+export function iconsFiles(root) {
+  if (!fs.existsSync(path.join(root, "format", "icons.yaml"))) return [];
+  return [[`${ICONS_DIR}/icons.json`, jsonOf(root, "format/icons.yaml")]];
+}
+
 // The models and the files of the format, of the admission table, of the deployment configuration,
 // of the legal texts, of the table of the age of digital consent and of the format of the export at
 // root, by their paths from the root of the repository: { model, admission, deployment, legal,
@@ -172,7 +180,7 @@ export function generate(root) {
   const consentAge = { model: buildModel(ages.schemas, [], ages.options), version: ages.version };
   const exportPart = readExport(root);
   const exported = { model: buildModel(exportPart.schemas, [], exportPart.options), version: exportPart.version };
-  const files = new Map([...goFiles(model, version, admission, deployment, legal, consentAge, exported), ...tsFiles(model, version, admission, deployment, legal, consentAge, exported), ...pageFiles(root), ...areasFiles(root), ...marksFiles(root)]);
+  const files = new Map([...goFiles(model, version, admission, deployment, legal, consentAge, exported), ...tsFiles(model, version, admission, deployment, legal, consentAge, exported), ...pageFiles(root), ...areasFiles(root), ...marksFiles(root), ...iconsFiles(root)]);
   return { model, admission: admission.model, deployment: deployment.model, legal: legal.model, consentAge: consentAge.model, exported: exported.model, files };
 }
 

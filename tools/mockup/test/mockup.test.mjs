@@ -2644,3 +2644,19 @@ test("the port is 8156, or --port", async () => {
   assert.match(said[0], /^The interface mockup: http:\/\/127\.0\.0\.1:\d+\/ /);
 });
 
+
+// The mockup draws the icons of its modules and its course from a copy of the format's closed list of
+// icons: each glyph and each icon colour it copies is the one format/icons.yaml gives.
+test("the icons the mockup draws are those of format/icons.yaml", () => {
+  const source = fs.readFileSync(path.join(ROOT, "draft", "mockup", "Main.dc.html"), "utf8");
+  const icons = YAML.parse(fs.readFileSync(path.join(ROOT, "format", "icons.yaml"), "utf8"));
+  const constant = (name) => {
+    const found = source.match(new RegExp(`^const ${name} = (\\{[\\s\\S]*?\\n?\\});$`, "m"));
+    assert.ok(found, `Main.dc.html has no const ${name}`);
+    return Function(`"use strict"; return (${found[1]});`)();
+  };
+  const glyphs = constant("GLYPHS"), colours = constant("COLOURS");
+  assert.ok(Object.keys(glyphs).length > 0 && Object.keys(colours).length > 0);
+  for (const [code, [stroke, fill]] of Object.entries(glyphs)) assert.deepEqual({ stroke, fill }, { stroke: icons.glyphs[code]?.stroke, fill: icons.glyphs[code]?.fill }, code);
+  for (const [code, [from, to, ink]] of Object.entries(colours)) assert.deepEqual({ from, to, ink }, icons.colours[code], code);
+});

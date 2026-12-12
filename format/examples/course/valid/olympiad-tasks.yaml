@@ -5,6 +5,9 @@ id: novatrail/olympiad-tasks
 version: "1.0.0"
 title: Olympiad Maths
 description: Tasks of mathematical olympiads for grades 1 to 6, a module for each grade, from counting and patterns to the first proofs.
+icon:
+  glyph: star
+  colour: blue
 subject: mathematics
 languages:
   explanation: en

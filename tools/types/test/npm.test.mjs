@@ -9,7 +9,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { TAR } from "../../shared.mjs";
-import { EXPORT_V2_LINE, EXPORT_V3_LINE, EXPORT_V4_LINE, EXPORT_V5_LINE, EXPORT_V6_LINE, EXPORT_V7_LINE, EXPORT_V8_LINE, EXPORT_V9_LINE, EXPORT_V10_LINE, EXPORT_V11_LINE, EXPORT_V12_LINE, FIRST_ADMISSION_LINE, FIRST_CANVAS_LINE, FIRST_CONSENT_AGE_LINE, FIRST_DEPLOYMENT_LINE, FIRST_EXPORT_LINE, FIRST_LEGAL_LINE, LEGAL_V2_LINE, LEGAL_V3_LINE, FIRST_PAGE_LINE, FIRST_AREAS_LINE, FIRST_WIDGET_PROTOCOL_LINE, FIRST_MARKS_LINE, NAME, archiveOf, checkArchive, filesOf, manifestOf, packOf, writePackage } from "../npm.mjs";
+import { EXPORT_V2_LINE, EXPORT_V3_LINE, EXPORT_V4_LINE, EXPORT_V5_LINE, EXPORT_V6_LINE, EXPORT_V7_LINE, EXPORT_V8_LINE, EXPORT_V9_LINE, EXPORT_V10_LINE, EXPORT_V11_LINE, EXPORT_V12_LINE, FIRST_ADMISSION_LINE, FIRST_CANVAS_LINE, FIRST_CONSENT_AGE_LINE, FIRST_DEPLOYMENT_LINE, FIRST_EXPORT_LINE, FIRST_LEGAL_LINE, LEGAL_V2_LINE, LEGAL_V3_LINE, FIRST_PAGE_LINE, FIRST_AREAS_LINE, FIRST_WIDGET_PROTOCOL_LINE, FIRST_MARKS_LINE, FIRST_ICONS_LINE, NAME, archiveOf, checkArchive, filesOf, manifestOf, packOf, writePackage } from "../npm.mjs";
 import { treeOf } from "../../npm-package.mjs";
 import { compareLines } from "../../release/version.mjs";
 import { scratchRepository, writeFile } from "../../release/test/repository.mjs";
@@ -126,7 +126,7 @@ test("from the line 0.24 on, the package holds the closed list of areas, as JSON
   const tree = treeOf(spec);
   for (const version of ["0.24.0", "1.0.0"]) {
     const files = filesOf(version, tree);
-    const format = files.filter(({ file }) => file.startsWith("format/") && !file.startsWith("format/vectors/marks/"));
+    const format = files.filter(({ file }) => file.startsWith("format/") && !file.startsWith("format/vectors/marks/") && file !== "format/icons.json");
     assert.deepEqual(format.at(-1), { file: "format/areas.json", from: "types/areas/areas.json" }, version);
     assert.equal(format.length, 2 + fs.readdirSync(path.join(spec, "format", "vectors", "pages")).length, version);
     assert.equal(JSON.parse(fs.readFileSync(path.join(spec, "types", "areas", "areas.json"), "utf8")).subjects.mathematics, "numbers");
@@ -425,7 +425,7 @@ test("from the line 0.31 on, the package holds the vectors of the reading of mar
   for (const version of ["0.31.0", "1.0.0"]) {
     const format = filesOf(version, tree).filter(({ file }) => file.startsWith("format/"));
     const at = format.findIndex(({ file }) => file === "format/areas.json");
-    assert.deepEqual(format.slice(at + 1), cases.map((name) => ({ file: `format/vectors/marks/${name.replace(/\.yaml$/, ".json")}`, from: `types/marks/${name.replace(/\.yaml$/, ".json")}` })), version);
+    assert.deepEqual(format.slice(at + 1).filter(({ file }) => file.startsWith("format/vectors/marks/")), cases.map((name) => ({ file: `format/vectors/marks/${name.replace(/\.yaml$/, ".json")}`, from: `types/marks/${name.replace(/\.yaml$/, ".json")}` })), version);
     const manifest = manifestOf(version);
     assert.equal(manifest.exports["./format/vectors/marks/*.json"], "./format/vectors/marks/*.json");
     assert.match(manifest.description, /And the test vectors of the reading of marks, as JSON/);
@@ -435,6 +435,27 @@ test("from the line 0.31 on, the package holds the vectors of the reading of mar
   assert.equal(filesOf("0.30.9", tree).some(({ file }) => file.startsWith("format/vectors/marks/")), false);
   assert.equal(manifestOf("0.30.9").exports["./format/vectors/marks/*.json"], undefined);
   assert.doesNotMatch(manifestOf("0.30.9").description, /reading of marks/);
+});
+
+// An interface draws a module's or a course's icon by this package.
+test("from the line 0.31 on, the package holds the closed list of icons, as JSON, after the vectors of the reading of marks", () => {
+  assert.equal(FIRST_ICONS_LINE, "0.31");
+  const tree = treeOf(spec);
+  for (const version of ["0.31.0", "1.0.0"]) {
+    const format = filesOf(version, tree).filter(({ file }) => file.startsWith("format/"));
+    assert.deepEqual(format.at(-1), { file: "format/icons.json", from: "types/icons/icons.json" }, version);
+    assert.ok(format.at(-2).file.startsWith("format/vectors/marks/"), version);
+    const manifest = manifestOf(version);
+    assert.equal(manifest.exports["./format/icons.json"], "./format/icons.json");
+    assert.equal(Object.keys(manifest.exports).at(-1), "./package.json");
+    assert.match(manifest.description, /And the closed list of icons, as JSON/);
+  }
+  const icons = JSON.parse(fs.readFileSync(path.join(spec, "types", "icons", "icons.json"), "utf8"));
+  assert.match(icons.glyphs.star.stroke, /^M/);
+  assert.equal(icons.colours.blue.to, "#0A84FF");
+  assert.equal(filesOf("0.30.9", tree).some(({ file }) => file === "format/icons.json"), false);
+  assert.equal(manifestOf("0.30.9").exports["./format/icons.json"], undefined);
+  assert.doesNotMatch(manifestOf("0.30.9").description, /icons/);
 });
 
 test("from the line 0.26 on, the package holds the widget protocol's schemas, cases and documents, at their paths in the tree", () => {
