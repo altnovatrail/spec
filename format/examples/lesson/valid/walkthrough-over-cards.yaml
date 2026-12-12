@@ -99,6 +99,7 @@ segments:
             hint: {handle: highlight, arguments: {parts: [A]}}
             marks:
               tap: cross_out
+              tap_on: [cards]
               places:
                 - {place: C, mark: cross_out}
                 - {place: D, mark: cross_out}
@@ -123,6 +124,7 @@ segments:
             hint: {handle: highlight, arguments: {parts: [A]}}
             marks:
               tap: cross_out
+              tap_on: [cards]
               places:
                 - {place: horns, mark: mark}
                 - {place: no-hat, mark: mark}
@@ -146,6 +148,7 @@ segments:
             hint: {handle: highlight, arguments: {parts: ["row:A"]}}
             marks:
               tap: tick
+              tap_on: ["col:horns", "col:no-hat"]
               others: ignored
               places:
                 - {place: "cell:A:horns", mark: tick}
@@ -182,6 +185,7 @@ segments:
             view: {scene: horns_no_hat, moves: []}
             marks:
               tap: loop
+              tap_on: [cards]
               places:
                 - {place: A, mark: loop}
                 - {place: B, mark: loop}

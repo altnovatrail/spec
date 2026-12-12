@@ -20,6 +20,7 @@ segments:
             view: {scene: horns, moves: []}
             marks:
               tap: tick
+              tap_on: ["col:horns"]
               others: ignored
               places: [{place: "cell:A:horns", mark: tick}, {place: "cell:B:horns", mark: cross_out}]
               otherwise: Some cells are still empty.
