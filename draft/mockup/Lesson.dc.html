@@ -173,7 +173,7 @@ body{margin:0}
 <!-- ============ Over the sheet: the rings of a verdict, the outline of show, the strokes ============ -->
 <!-- An orange ring round each place to look at again, never a correction of the mark; the dashed outline of the parts that Hint's call of show names, with who shows them; the learner's strokes, kept per stage. -->
 <sc-for list="{{v.rings}}" as="m" hint-placeholder-count="0">
-<div aria-hidden="true" style="position: absolute; left: {{m.x}}px; top: {{m.y}}px; width: {{m.w}}px; height: {{m.h}}px; border-radius: 14px; box-shadow: 0 0 0 2.5px #FF9F0A; pointer-events: none"></div>
+<div aria-hidden="true" style="position: absolute; left: {{m.x}}px; top: {{m.y}}px; width: {{m.w}}px; height: {{m.h}}px; border-radius: {{m.r}}px; box-shadow: 0 0 0 2.5px #FF9F0A; pointer-events: none"></div>
 </sc-for>
 <sc-for list="{{v.shown}}" as="m" hint-placeholder-count="0">
 <div aria-hidden="true" style="position: absolute; left: {{m.x}}px; top: {{m.y}}px; width: {{m.w}}px; height: {{m.h}}px; box-sizing: border-box; border-radius: 14px; border: 2.5px dashed #0071E3; pointer-events: none"></div>
@@ -939,6 +939,23 @@ class Component extends DCLogic {
       const x0 = Math.min(...bs.map((b) => b.x)), y0 = Math.min(...bs.map((b) => b.y)), x1 = Math.max(...bs.map((b) => b.x + b.width)), y1 = Math.max(...bs.map((b) => b.y + b.height));
       return { x: Math.round(x0 - pad), y: Math.round(y0 - pad), w: Math.round(x1 - x0 + 2 * pad), h: Math.round(y1 - y0 + 2 * pad) };
     };
+    // A ring «Not yet» stands 5 px out of its place, or less: its outer edge within half the room to the nearest place
+    // beside it — one that neither holds it nor it holds, nor overlaps it — less half a pixel of air, as canvas draws it,
+    // so that round cells of a table that touch it goes inside the cell and two rings never meet.
+    const ringOf = (id) => {
+      const all = this.places().map((p) => p.box), b = box(id, 0);
+      if (!b) return null;
+      const holds = (p, q) => p.x <= q.x && p.y <= q.y && p.x + p.width >= q.x + q.width && p.y + p.height >= q.y + q.height;
+      const me = { x: b.x, y: b.y, width: b.w, height: b.h };
+      let room = Infinity;
+      all.forEach((o) => {
+        if (holds(o, me) || holds(me, o)) return;
+        const gap = Math.max(o.x - (me.x + me.width), me.x - (o.x + o.width), o.y - (me.y + me.height), me.y - (o.y + o.height));
+        if (gap >= 0) room = Math.min(room, gap / 2);
+      });
+      const pad = Math.min(5, room - 3), r = box(id, pad);
+      return { ...r, r: Math.max(4, Math.round(14 + pad - 5)) };
+    };
     const ringIds = solo ? (last && !soloOk ? [last] : []) : at === 'recognize' ? [] : s.rings;
 
     const card = ({ c, sz, group }) => {
@@ -992,7 +1009,7 @@ class Component extends DCLogic {
       penBg: s.tool === 'pen' ? '#0071E3' : 'transparent', penFg: s.tool === 'pen' ? '#FFFFFF' : '#1D1D1F', eraserBg: s.tool === 'eraser' ? '#0071E3' : 'transparent', eraserFg: s.tool === 'eraser' ? '#FFFFFF' : '#1D1D1F',
       undo: () => { const key = inkOf(at), list = s.ink[key] || []; if (list.length) set({ ink: { ...s.ink, [key]: list.slice(0, -1) }, ...this.inkChanged() }); },
       paths: drawStage ? (s.ink[inkOf(at)] || []).map((st) => ({ d: st.d })) : [], hasLive: !!s.live, live: s.live || '',
-      rings: ringIds.map((id) => box(id, 5)).filter(Boolean),
+      rings: ringIds.map(ringOf).filter(Boolean),
       shown: shownIds.map((id) => box(id, 6)).filter(Boolean),
       showPaper: !isEnd && !isTrick, chip: { text: stage.name, bg: stage.chip[0], fg: stage.chip[1] },
       showLadder: !!solo, ladderText: 'Task ' + ((solo && solo.no) || 3) + ' of 4', ladder: [0, 1, 2, 3].map((j) => { const no = ((solo && solo.no) || 3) - 1; return { bg: j < no ? '#34C759' : j === no ? '#0071E3' : '#FFFFFF', ring: j > no ? 'inset 0 0 0 1.5px #C7C7CC' : 'none' }; }),
