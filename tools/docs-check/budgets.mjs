@@ -103,7 +103,7 @@ export function checkBudgets(root, files, limits, profile, report) {
   const over = (file, line, what, measured, limit) => {
     count++;
     if (measured > limit.kb * KB) {
-      report(file, line, `${what}${bytes(measured)} bytes, over its budget of ${limit.kb} KB (${bytes(limit.kb * KB)} bytes) — ${limit.from}`);
+      report(file, line, `${what}${bytes(measured)} bytes, over its budget of ${limit.kb} KB (${bytes(limit.kb * KB)} bytes) — ${limit.from}: first split it or move out what it retells or has done with; raise the limit only for one topic all in force`);
     }
   };
 

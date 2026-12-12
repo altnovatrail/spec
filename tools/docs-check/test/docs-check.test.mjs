@@ -855,7 +855,7 @@ test("a repository's rules are checked as spec's are", async () => {
 const filler = (n) => `\n\n${"z".repeat(n)}\n`;
 
 test("a file over its budget names its size and its limit, and where the limit is", async () => {
-  await expectOnly([["RUN.md", "# План\n", `# План${filler(4200)}`]], /^RUN\.md:1: 4,\d{3} bytes, over its budget of 4 KB \(4,096 bytes\) — tools\/docs-check\/budgets\.json$/);
+  await expectOnly([["RUN.md", "# План\n", `# План${filler(4200)}`]], /^RUN\.md:1: 4,\d{3} bytes, over its budget of 4 KB \(4,096 bytes\) — tools\/docs-check\/budgets\.json: first split it or move out what it retells or has done with; raise the limit only for one topic all in force$/);
   assert.deepEqual(await errorsOf([["RUN.md", "# План\n", `# План${filler(3000)}`]]), []);
 });
 
@@ -870,7 +870,7 @@ test("an entry with a limit of its own, by its number, and the others with their
   assert.deepEqual(await errorsOf([budgets, grow(1500)]), []);
   // By its number: `R2` is `R02`.
   assert.deepEqual(await errorsOf([[budgets[0], budgets[1], budgets[2].replace('"R02"', '"R2"')], grow(1500)]), []);
-  await expectOnly([budgets, grow(2100)], /^docs\/decisions\.md:11: R02: 2,\d{3} bytes, over its budget of 2 KB \(2,048 bytes\) — tools\/docs-check\/budgets\.json$/);
+  await expectOnly([budgets, grow(2100)], /^docs\/decisions\.md:11: R02: 2,\d{3} bytes, over its budget of 2 KB \(2,048 bytes\) — tools\/docs-check\/budgets\.json: first split it or move out what it retells or has done with; raise the limit only for one topic all in force$/);
   await expectOnly([budgets, ["docs/decisions.md", "так проще (раздел 3 лицензии).", `так проще (раздел 3 лицензии).${filler(1100)}`]], /^docs\/decisions\.md:9: R01: 1,\d{3} bytes, over its budget of 1 KB/);
   // A repository's docs-budgets.json names its own; a number not in the log is an error.
   await componentOnly([["docs-budgets.json", null, '{ "entries": { "R01": 3 } }\n']], /^docs-budgets\.json:0: budgets: entries "R01" names no entry of the decision log$/);
@@ -922,9 +922,9 @@ test("budgets that are wrong are errors, not a check turned off", async () => {
 test("a repository is checked only once it has docs-budgets.json, by spec's block and its own", async () => {
   const big = ["RUN.md", "# План компонента\n", `# План компонента${filler(4200)}`];
   assert.deepEqual(await componentErrors([big]), []);
-  await componentOnly([big, ["docs-budgets.json", null, "{}\n"]], /^RUN\.md:1: 4,\d{3} bytes, over its budget of 4 KB \(4,096 bytes\) — spec\/tools\/docs-check\/budgets\.json$/);
+  await componentOnly([big, ["docs-budgets.json", null, "{}\n"]], /^RUN\.md:1: 4,\d{3} bytes, over its budget of 4 KB \(4,096 bytes\) — spec\/tools\/docs-check\/budgets\.json: first split it or move out what it retells or has done with; raise the limit only for one topic all in force$/);
   assert.deepEqual(await componentErrors([big, ["docs-budgets.json", null, '{ "files": { "RUN.md": 8 } }\n']]), []);
-  await componentOnly([big, ["docs-budgets.json", null, '{ "files": { "RUN.md": 3 } }\n']], /over its budget of 3 KB \(3,072 bytes\) — docs-budgets\.json$/);
+  await componentOnly([big, ["docs-budgets.json", null, '{ "files": { "RUN.md": 3 } }\n']], /over its budget of 3 KB \(3,072 bytes\) — docs-budgets\.json: first split it or move out what it retells or has done with; raise the limit only for one topic all in force$/);
   await componentOnly([["docs-budgets.json", null, "[]\n"]], /^docs-budgets\.json:0: budgets: not a JSON object$/);
   // spec's block names the tables of run/: run/TASKS.md, which a repository with no
   // task outside an epic does not have, holds nothing there and is no error, and its own file naming
@@ -932,7 +932,7 @@ test("a repository is checked only once it has docs-budgets.json, by spec's bloc
   assert.deepEqual(await componentErrors([["docs-budgets.json", null, "{}\n"]]), []);
   await componentOnly([["docs-budgets.json", null, '{ "files": { "run/TASKS.md": 4 } }\n']], /^docs-budgets\.json:0: budgets: files "run\/TASKS\.md" names no file of the repository$/);
   await componentOnly([["docs-budgets.json", null, '{ "rows": { "run/TASKS.md": 4 } }\n']], /^docs-budgets\.json:0: budgets: rows "run\/TASKS\.md" names no Markdown file of the repository$/);
-  await componentOnly([["run/DEBT.md", "next — Д1.\n\n| ID | Debt |\n|---|---|\n", `next — Д3.\n\n| ID | Debt |\n|---|---|\n| Д2 | ${"z".repeat(1100)} |\n`], ["docs-budgets.json", null, "{}\n"]], /^run\/DEBT\.md:\d+: a row «Д2» — 1,\d{3} bytes, over its budget of 1 KB \(1,024 bytes\) — spec\/tools\/docs-check\/budgets\.json$/);
+  await componentOnly([["run/DEBT.md", "next — Д1.\n\n| ID | Debt |\n|---|---|\n", `next — Д3.\n\n| ID | Debt |\n|---|---|\n| Д2 | ${"z".repeat(1100)} |\n`], ["docs-budgets.json", null, "{}\n"]], /^run\/DEBT\.md:\d+: a row «Д2» — 1,\d{3} bytes, over its budget of 1 KB \(1,024 bytes\) — spec\/tools\/docs-check\/budgets\.json: first split it or move out what it retells or has done with; raise the limit only for one topic all in force$/);
   await componentOnly([["docs-budgets.json", null, "{}\n"], ["spec/tools/docs-check/budgets.json", '"files": { "RUN.md": 4, "run/TASKS.md": 4 },', '"files": { "RUN.md": 4, "run/EPICS.md": 4, "run/TASKS.md": 4 },']], /^spec\/tools\/docs-check\/budgets\.json:0: budgets: files "run\/EPICS\.md" names no file of the repository$/);
   // DEBT.md at the root is no table of the plan: spec's block naming it is an error.
   await componentOnly([["docs-budgets.json", null, "{}\n"], ["spec/tools/docs-check/budgets.json", '"rows": { "run/DEBT.md": 1,', '"rows": { "DEBT.md": 1, "run/DEBT.md": 1,']], /^spec\/tools\/docs-check\/budgets\.json:0: budgets: rows "DEBT\.md" names no Markdown file of the repository$/);
