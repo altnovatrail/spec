@@ -117,6 +117,39 @@ export type ModuleVersion = string;
 export type Text = string;
 
 /**
+ * Icon is the type of common.schema.json#/$defs/icon.
+ *
+ * The icon of a module or of a course: a glyph of the closed list on a colour of it, which the
+ * learner's app draws on its tile in place of the first letter of its title.
+ */
+export interface Icon {
+  /**
+   * The glyph the icon shows, white on its colour.
+   */
+  readonly glyph: Glyph;
+  /**
+   * The icon colour the glyph stands on.
+   */
+  readonly colour: Colour;
+}
+
+/**
+ * Glyph is the type of common.schema.json#/$defs/glyph.
+ *
+ * The code of a glyph: a line drawing of the closed list that format/icons.yaml draws, which an
+ * icon shows.
+ */
+export type Glyph = "star" | "checklist" | "scales" | "die" | "clock" | "back-arrow" | "pigeonholes" | "checkerboard" | "trophy" | "medal" | "puzzle" | "bulb" | "summit" | "clipboard" | "compass" | "signpost" | "entrance";
+
+/**
+ * Colour is the type of common.schema.json#/$defs/colour.
+ *
+ * The code of an icon colour of the closed list that format/icons.yaml gives: the gradient an icon
+ * stands on, and its ink on white.
+ */
+export type Colour = "blue" | "grey" | "pink" | "orange" | "green" | "teal" | "indigo" | "purple";
+
+/**
  * AgeCategory is the type of common.schema.json#/$defs/age_category.
  *
  * An age category: under 13; from 13 to the age of digital consent in the learner's country; from
@@ -509,6 +542,11 @@ export interface Manifest {
    * characters each, in its explanation language: what the page of the module shows.
    */
   readonly description?: readonly Text[];
+  /**
+   * The module's icon: a glyph on a colour, which the learner's app draws on the module's tile, on
+   * its card and on its page. A module without one is drawn by the first letter of its title.
+   */
+  readonly icon?: Icon;
   /**
    * What the module teaches.
    */
@@ -2336,6 +2374,11 @@ export interface Course {
    */
   readonly description: Text;
   /**
+   * The course's icon: a glyph on a colour, which the learner's app draws on the course's tile, on
+   * its card and on its page. A course without one is drawn by the first letter of its title.
+   */
+  readonly icon?: Icon;
+  /**
    * What the course teaches.
    */
   readonly subject: Subject;
@@ -2384,6 +2427,80 @@ export interface CourseGrade {
    */
   readonly module: ModuleID;
 }
+
+// The types of icons.schema.json.
+
+/**
+ * Icons is the type of icons.schema.json.
+ *
+ * The closed list of icons, format/icons.yaml: how each glyph is drawn, and the gradient and the
+ * ink of each icon colour. Its codes are the glyph and the colour of common.schema.json, and the
+ * file names each of them once.
+ */
+export interface Icons {
+  /**
+   * Each glyph by its code.
+   */
+  readonly glyphs: Readonly<Partial<Record<Glyph, GlyphEntry>>>;
+  /**
+   * Each icon colour by its code.
+   */
+  readonly colours: Readonly<Partial<Record<Colour, ColourEntry>>>;
+}
+
+/**
+ * GlyphEntry is the type of icons.schema.json#/$defs/glyph_entry.
+ *
+ * How a glyph is drawn: its lines, and the parts it fills.
+ */
+export interface GlyphEntry {
+  /**
+   * The lines of the glyph: SVG path data in a box of 24 by 24, drawn with no fill, a stroke of 2
+   * in the glyph's colour, round caps and round joins.
+   */
+  readonly stroke: PathData;
+  /**
+   * The parts of the glyph that are filled: SVG path data in the same box, filled with the glyph's
+   * colour and drawn with no stroke. A glyph of lines alone has none.
+   */
+  readonly fill?: PathData;
+}
+
+/**
+ * PathData is the type of icons.schema.json#/$defs/path_data.
+ *
+ * SVG path data in a box of 24 by 24: an absolute move, M, first, then commands and numbers alone,
+ * so that it holds nothing but a path.
+ */
+export type PathData = string;
+
+/**
+ * ColourEntry is the type of icons.schema.json#/$defs/colour_entry.
+ *
+ * An icon colour: the gradient a glyph stands on, white, and the ink it is drawn in on white.
+ */
+export interface ColourEntry {
+  /**
+   * The colour at the top left of the tile: the gradient runs from it at 135 degrees.
+   */
+  readonly from: Rgb;
+  /**
+   * The colour at the bottom right of the tile, where the gradient ends.
+   */
+  readonly to: Rgb;
+  /**
+   * The icon colour's own colour on white, where the tile has no gradient: the glyph and the dashed
+   * edge of a tile of what is not connected. Its contrast with white is at least 4.5:1.
+   */
+  readonly ink: Rgb;
+}
+
+/**
+ * Rgb is the type of icons.schema.json#/$defs/rgb.
+ *
+ * A colour of sRGB, # and six uppercase hexadecimal digits.
+ */
+export type Rgb = string;
 
 // The types of index-vector.schema.json.
 

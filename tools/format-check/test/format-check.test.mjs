@@ -11,7 +11,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import Ajv2020 from "ajv/dist/2020.js";
 import { canonicalText } from "../canonical.mjs";
-import { checkAreasFile, lessonRuleBreaches } from "../cases.mjs";
+import { checkAreasFile, checkIconsFile, contrastWithWhite, lessonRuleBreaches } from "../cases.mjs";
 import { checkFormat } from "../main.mjs";
 import { hasPage, pageOf, usePage } from "../page.mjs";
 import { readModuleFile } from "../yaml.mjs";
@@ -1522,6 +1522,47 @@ test("the areas: areas.yaml, its schema, and every area and subject of common in
   const bytes = Buffer.from(JSON.stringify(value));
   assert.deepEqual(checkAreasFile(bytes, { validate: () => true, areas: null, subjects: null }).problems, []);
   assert.deepEqual(checkAreasFile(bytes, { validate: () => true, areas: ["logic", "numbers"], subjects: ["writing"] }).problems.map(({ message }) => message.split(":")[0]), ["the area numbers has no title", "the subject writing has no fallback area"]);
+});
+
+// The closed list of icons: the fixture takes spec's own icons.yaml and its schema, and the enums
+// glyph and colour of spec's own common.
+const ICONS_FILE = "format/icons.yaml";
+const ICONS_SCHEMA = "format/schemas/icons.schema.json";
+const iconsFixture = () => [
+  commonSchema((schema) => Object.assign(schema.$defs, { glyph: SPEC_COMMON.$defs.glyph, colour: SPEC_COMMON.$defs.colour })),
+  [ICONS_SCHEMA, null, PAGE_FROM("schemas/icons.schema.json").replace(/\/format\/[0-9]+\.[0-9]+\//, "/format/0.1/")],
+  [ICONS_FILE, null, PAGE_FROM("icons.yaml")],
+];
+
+test("the icons: icons.yaml, its schema, and every glyph and colour of common in it", () => {
+  const root = trialCopy(iconsFixture());
+  try {
+    const { errors, stats } = checkFormat(root);
+    assert.deepEqual(errors, []);
+    assert.equal(stats.schemas, 9);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+  expectOnly([...iconsFixture(), [ICONS_FILE, '    ink: "#8E35BD"\n', ""]], /^format\/icons\.yaml:0: does not pass the schema of the icons: required at #\/colours\/purple/);
+  expectOnly([...iconsFixture(), [ICONS_FILE, '  purple:\n    from: "#DA8FFF"\n    to: "#AF52DE"\n    ink: "#8E35BD"\n', ""]], /^format\/icons\.yaml:0: the icon colour purple is not given: the file gives every colour of common\.schema\.json its gradient and ink$/);
+  expectOnly([...iconsFixture(), [ICONS_FILE, '  entrance:\n    # A door with an arrow going in: a first step.\n    stroke: "M14 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4 M4 12h10 M10 8l4 4-4 4"\n', ""]], /^format\/icons\.yaml:0: the glyph entrance is not drawn: the file draws every glyph of common\.schema\.json$/);
+  expectEach([...iconsFixture(), [ICONS_FILE, "colours:\n", "colours:\n  red:\n    from: \"#FF0000\"\n    to: \"#AA0000\"\n    ink: \"#AA0000\"\n"]], [/^format\/icons\.yaml:0: does not pass the schema of the icons: propertyNames at #\/colours/, /^format\/icons\.yaml:0: does not pass the schema of the icons: enum at #\/colours/]);
+  // An ink too light to read on white.
+  expectOnly([...iconsFixture(), [ICONS_FILE, 'ink: "#B35F00"', 'ink: "#FF9F0A"']], /^format\/icons\.yaml:0: the ink of the icon colour orange, #FF9F0A, has a contrast of 2\.[0-9]{2}:1 with white: at least 4\.5:1$/);
+  expectOnly([...iconsFixture(), [ICONS_FILE, 'from: "#64D2FF"', 'from: "#64d2ff"']], /^format\/icons\.yaml:0: does not pass the schema of the icons: pattern at #\/colours\/blue\/from/);
+  // A glyph holds path data alone: no markup can stand in it.
+  expectOnly([...iconsFixture(), [ICONS_FILE, 'stroke: "M3 12a9 9', 'stroke: "M3 12\\"/><script/>a9 9']], /^format\/icons\.yaml:0: does not pass the schema of the icons: pattern at #\/glyphs\/clock\/stroke/);
+  expectOnly([...iconsFixture(), [ICONS_FILE, "", null]], /^format\/icons\.yaml:0: the closed list of icons is missing$/);
+  expectOnly([...iconsFixture(), [ICONS_SCHEMA, "", null]], /^format\/icons\.yaml:0: no schema icons\.schema\.json for the closed list of icons$/);
+  // Without an enum of common, the list goes unchecked by it.
+  const value = { glyphs: { star: { stroke: "M1 1" } }, colours: {} };
+  const bytes = Buffer.from(JSON.stringify(value));
+  assert.deepEqual(checkIconsFile(bytes, { validate: () => true, glyphs: null, colours: null }).problems, []);
+  assert.deepEqual(checkIconsFile(bytes, { validate: () => true, glyphs: ["star", "die"], colours: ["blue"] }).problems.map(({ message }) => message.split(":")[0]), ["the glyph die is not drawn", "the icon colour blue is not given"]);
+  assert.equal(checkIconsFile(Buffer.from("glyphs: [\n"), { validate: () => true, glyphs: null, colours: null }).value, null);
+  assert.equal(contrastWithWhite("#FFFFFF").toFixed(2), "1.00");
+  assert.equal(contrastWithWhite("#000000").toFixed(2), "21.00");
+  assert.equal(contrastWithWhite("#767676").toFixed(2), "4.54");
 });
 
 test("pageOf lays out no page without a table, and the table reads code points and ranges", () => {

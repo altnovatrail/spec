@@ -4,6 +4,9 @@ module_format_version: "0.7"
 id: novatrail/school-math-grade-3
 version: "0.1.0"
 title: School mathematics, grade 3
+icon:
+  glyph: clock
+  colour: green
 subject: mathematics
 audience:
   age_categories: [under_13]

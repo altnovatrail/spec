@@ -542,6 +542,35 @@ export function checkAreasFile(bytes, { validate, areas, subjects }) {
   return { problems, value };
 }
 
+// format/icons.yaml: the YAML rules, its schema, by validate, and the closed list it gives: each code
+// of the enums glyphs and colours drawn, and each ink with its contrast. A key names none twice, by the YAML rules, nor anything else, by
+// the schema. An enum that is null goes unchecked. { problems, value }.
+export function checkIconsFile(bytes, { validate, glyphs, colours }) {
+  const { problems, value } = vectorStart(bytes, validate, "the icons");
+  if (!value) return { problems, value: null };
+  for (const glyph of glyphs ?? []) if (!Object.hasOwn(value.glyphs, glyph)) problems.push({ line: 0, message: `the glyph ${glyph} is not drawn: the file draws every glyph of common.schema.json` });
+  for (const colour of colours ?? []) if (!Object.hasOwn(value.colours, colour)) problems.push({ line: 0, message: `the icon colour ${colour} is not given: the file gives every colour of common.schema.json its gradient and ink` });
+  for (const [colour, { ink }] of Object.entries(value.colours)) {
+    const contrast = contrastWithWhite(ink);
+    if (contrast < MIN_INK_CONTRAST) problems.push({ line: 0, message: `the ink of the icon colour ${colour}, ${ink}, has a contrast of ${contrast.toFixed(2)}:1 with white: at least ${MIN_INK_CONTRAST}:1` });
+  }
+  return { problems, value };
+}
+
+// The least contrast of a colour's ink with white: a glyph and a dashed edge drawn in it on a white
+// tile read as text does.
+const MIN_INK_CONTRAST = 4.5;
+
+// The contrast of a colour #RRGGBB with white, by the relative luminance of WCAG 2.2.
+export function contrastWithWhite(colour) {
+  const channel = (at) => {
+    const value = Number.parseInt(colour.slice(at, at + 2), 16) / 255;
+    return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+  };
+  const luminance = 0.2126 * channel(1) + 0.7152 * channel(3) + 0.0722 * channel(5);
+  return 1.05 / (luminance + 0.05);
+}
+
 // A vector of the page: the YAML rules, the schema of such vectors, by validate, and the page laid out
 // of its items, or the item at whose row it has no room.
 export function checkPageVector(bytes, { validate }) {

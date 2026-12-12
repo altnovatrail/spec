@@ -54,6 +54,11 @@ export interface Manifest {
    */
   readonly description?: readonly formatv0.Text[];
   /**
+   * The module's icon: a glyph on a colour, which the learner's app draws on the module's tile, on
+   * its card and on its page. A module without one is drawn by the first letter of its title.
+   */
+  readonly icon?: Icon;
+  /**
    * What the module teaches.
    */
   readonly subject: formatv0.Subject;
@@ -201,6 +206,137 @@ export interface Author {
   readonly name: formatv0.Text;
 }
 
+// The open views of the types of common.schema.json.
+
+/**
+ * Icon is the open view of formatv0.Icon, the type of common.schema.json#/$defs/icon: its fields
+ * marked x-open.
+ *
+ * The icon of a module or of a course: a glyph of the closed list on a colour of it, which the
+ * learner's app draws on its tile in place of the first letter of its title.
+ */
+export interface Icon {
+  /**
+   * The glyph the icon shows, white on its colour.
+   */
+  readonly glyph: formatv0.Glyph;
+  /**
+   * The icon colour the glyph stands on.
+   */
+  readonly colour: formatv0.Colour;
+}
+
+/**
+ * Picture is the open view of formatv0.Picture, the type of common.schema.json#/$defs/picture: its
+ * fields marked x-open.
+ *
+ * A picture alone, beside a text: its path from media/, what it shows and its size, as a picture of
+ * a statement has them.
+ */
+export interface Picture {
+  /**
+   * The picture, by its path from media/.
+   */
+  readonly picture: formatv0.PicturePath;
+  /**
+   * What the picture shows, in words: a screen reader reads it, and it stands in the picture's
+   * place until the picture comes. Empty for a picture that only decorates.
+   */
+  readonly alt: string;
+  /**
+   * The width the picture is shown at, in CSS px; narrower when the text it stands in is.
+   */
+  readonly width: number;
+  /**
+   * The height the picture is shown at, in CSS px, in proportion to its width.
+   */
+  readonly height: number;
+}
+
+/**
+ * StatementPart is the open view of formatv0.StatementPart, the type of
+ * common.schema.json#/$defs/statement_part: its fields marked x-open.
+ *
+ * A part of a text that the learner reads — a statement, a solution, the statement of a worked
+ * example, or a paragraph or a picture of an explanation, which the lesson's own explanation_part
+ * repeats: a paragraph, or a picture with what it shows and its size.
+ */
+export interface StatementPart {
+  /**
+   * A paragraph, as plain text.
+   */
+  readonly text?: formatv0.Text;
+  /**
+   * A picture, by its path from media/; in a task, a template's may hold placeholders, and a
+   * lesson's holds none.
+   */
+  readonly picture?: formatv0.TaskPicturePath;
+  /**
+   * What the picture shows, in words: a screen reader reads it, and it stands in the picture's
+   * place until the picture comes. Empty for a picture that only decorates.
+   */
+  readonly alt?: string;
+  /**
+   * The width the picture is shown at, in CSS px; narrower when the text it stands in is.
+   */
+  readonly width?: number;
+  /**
+   * The height the picture is shown at, in CSS px, in proportion to its width.
+   */
+  readonly height?: number;
+}
+
+/**
+ * Canvas is the open view of formatv0.Canvas, the type of common.schema.json#/$defs/canvas: its
+ * fields marked x-open.
+ *
+ * A canvas: its kind, and the grid of a handwriting sheet.
+ */
+export interface Canvas {
+  /**
+   * The canvas kind: a handwriting sheet, a free sheet of 1000 × 1400 units; or a workbook, lines
+   * of items with boxes for the answers.
+   */
+  readonly kind: formatv0.CanvasKind;
+  /**
+   * The grid of a handwriting sheet: squares, lines or dots; squares unless given.
+   *
+   * @defaultValue "squares"
+   */
+  readonly grid?: formatv0.CanvasGrid;
+  /**
+   * The step of the grid of a handwriting sheet, in its units: 50 unless given.
+   *
+   * @defaultValue 50
+   */
+  readonly grid_step?: number;
+}
+
+/**
+ * SheetRectangle is the open view of formatv0.SheetRectangle, the type of
+ * common.schema.json#/$defs/sheet_rectangle: its fields marked x-open.
+ *
+ * A rectangle of the handwriting sheet, in its units of 1000 × 1400 from the top left corner.
+ */
+export interface SheetRectangle {
+  /**
+   * How far the rectangle begins from the left edge of the sheet, in its units.
+   */
+  readonly left: number;
+  /**
+   * How far the rectangle begins from the top edge of the sheet, in its units.
+   */
+  readonly top: number;
+  /**
+   * The width of the rectangle, in units of the sheet.
+   */
+  readonly width: number;
+  /**
+   * The height of the rectangle, in units of the sheet.
+   */
+  readonly height: number;
+}
+
 // The open views of the types of skill-graph.schema.json.
 
 /**
@@ -326,119 +462,6 @@ export interface Technique {
    * Every technique has one.
    */
   readonly picture: Picture;
-}
-
-// The open views of the types of common.schema.json.
-
-/**
- * Picture is the open view of formatv0.Picture, the type of common.schema.json#/$defs/picture: its
- * fields marked x-open.
- *
- * A picture alone, beside a text: its path from media/, what it shows and its size, as a picture of
- * a statement has them.
- */
-export interface Picture {
-  /**
-   * The picture, by its path from media/.
-   */
-  readonly picture: formatv0.PicturePath;
-  /**
-   * What the picture shows, in words: a screen reader reads it, and it stands in the picture's
-   * place until the picture comes. Empty for a picture that only decorates.
-   */
-  readonly alt: string;
-  /**
-   * The width the picture is shown at, in CSS px; narrower when the text it stands in is.
-   */
-  readonly width: number;
-  /**
-   * The height the picture is shown at, in CSS px, in proportion to its width.
-   */
-  readonly height: number;
-}
-
-/**
- * StatementPart is the open view of formatv0.StatementPart, the type of
- * common.schema.json#/$defs/statement_part: its fields marked x-open.
- *
- * A part of a text that the learner reads — a statement, a solution, the statement of a worked
- * example, or a paragraph or a picture of an explanation, which the lesson's own explanation_part
- * repeats: a paragraph, or a picture with what it shows and its size.
- */
-export interface StatementPart {
-  /**
-   * A paragraph, as plain text.
-   */
-  readonly text?: formatv0.Text;
-  /**
-   * A picture, by its path from media/; in a task, a template's may hold placeholders, and a
-   * lesson's holds none.
-   */
-  readonly picture?: formatv0.TaskPicturePath;
-  /**
-   * What the picture shows, in words: a screen reader reads it, and it stands in the picture's
-   * place until the picture comes. Empty for a picture that only decorates.
-   */
-  readonly alt?: string;
-  /**
-   * The width the picture is shown at, in CSS px; narrower when the text it stands in is.
-   */
-  readonly width?: number;
-  /**
-   * The height the picture is shown at, in CSS px, in proportion to its width.
-   */
-  readonly height?: number;
-}
-
-/**
- * Canvas is the open view of formatv0.Canvas, the type of common.schema.json#/$defs/canvas: its
- * fields marked x-open.
- *
- * A canvas: its kind, and the grid of a handwriting sheet.
- */
-export interface Canvas {
-  /**
-   * The canvas kind: a handwriting sheet, a free sheet of 1000 × 1400 units; or a workbook, lines
-   * of items with boxes for the answers.
-   */
-  readonly kind: formatv0.CanvasKind;
-  /**
-   * The grid of a handwriting sheet: squares, lines or dots; squares unless given.
-   *
-   * @defaultValue "squares"
-   */
-  readonly grid?: formatv0.CanvasGrid;
-  /**
-   * The step of the grid of a handwriting sheet, in its units: 50 unless given.
-   *
-   * @defaultValue 50
-   */
-  readonly grid_step?: number;
-}
-
-/**
- * SheetRectangle is the open view of formatv0.SheetRectangle, the type of
- * common.schema.json#/$defs/sheet_rectangle: its fields marked x-open.
- *
- * A rectangle of the handwriting sheet, in its units of 1000 × 1400 from the top left corner.
- */
-export interface SheetRectangle {
-  /**
-   * How far the rectangle begins from the left edge of the sheet, in its units.
-   */
-  readonly left: number;
-  /**
-   * How far the rectangle begins from the top edge of the sheet, in its units.
-   */
-  readonly top: number;
-  /**
-   * The width of the rectangle, in units of the sheet.
-   */
-  readonly width: number;
-  /**
-   * The height of the rectangle, in units of the sheet.
-   */
-  readonly height: number;
 }
 
 // The open views of the types of classes.schema.json.

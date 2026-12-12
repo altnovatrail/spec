@@ -12,7 +12,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { byCodeUnits, isMain } from "../shared.mjs";
-import { INDEX_FILE, INDEX_MODULES, LESSON_LEAKS, PACKAGE_FILE, PACKAGE_MODULE, VERSION_FILE, VERSION_MODULE, VERSION_PUBLISHED, checkExample, checkIndexVector, checkVersionVector, checkLeakVector, checkSceneKeyVector, checkMarkVector, SCENE_VECTORS_RULES, checkModuleCase, checkOpenView, checkPackageVector, checkRandomVector, checkTemplateVector, checkTierVector, checkPageFile, checkPageVector, checkAreasFile, DIGEST_FILE, checkVector, checkVerdictVector, compareOwnRules, isRuleId, partOf, readText } from "./cases.mjs";
+import { INDEX_FILE, INDEX_MODULES, LESSON_LEAKS, PACKAGE_FILE, PACKAGE_MODULE, VERSION_FILE, VERSION_MODULE, VERSION_PUBLISHED, checkExample, checkIndexVector, checkVersionVector, checkLeakVector, checkSceneKeyVector, checkMarkVector, SCENE_VECTORS_RULES, checkModuleCase, checkOpenView, checkPackageVector, checkRandomVector, checkTemplateVector, checkTierVector, checkPageFile, checkPageVector, checkAreasFile, checkIconsFile, DIGEST_FILE, checkVector, checkVerdictVector, compareOwnRules, isRuleId, partOf, readText } from "./cases.mjs";
 import { hasPage, usePage } from "./page.mjs";
 import { useAreas } from "./package.mjs";
 import { KNOWN_SKILLS } from "./readinglist.mjs";
@@ -63,6 +63,9 @@ const PAGE_VECTOR = "page-vector";
 // The closed list of areas, format/areas.yaml, and its schema.
 const AREAS_FILE = "format/areas.yaml";
 const AREAS = "areas";
+// The closed list of icons, format/icons.yaml, and its schema.
+const ICONS_FILE = "format/icons.yaml";
+const ICONS = "icons";
 // The vectors of packages, and their schema, and the schema of the canonical view, by
 // which the canonical view of each example of a whole module is checked.
 const PACKAGES = "packages";
@@ -91,6 +94,7 @@ export function checkFormat(root) {
   const schemas = readSchemas(root, files.schemas, version, report);
   readPage(root, schemas, report);
   readAreas(root, schemas, report);
+  readIcons(root, schemas, report);
   const { rules, layout } = readFormatText(root, schemas, report);
   checkCases(root, files, { rules, layout, version, schemas }, report);
 
@@ -138,6 +142,22 @@ function readAreas(root, schemas, report) {
   useAreas(value);
 }
 
+// format/icons.yaml, against its schema and the enums glyph and colour of common; none, when the format
+// has neither the file nor its schema.
+function readIcons(root, schemas, report) {
+  if (!fs.existsSync(path.join(root, ICONS_FILE))) {
+    if (schemas.has(ICONS)) report(ICONS_FILE, 0, "the closed list of icons is missing");
+    return;
+  }
+  if (!schemas.has(ICONS)) {
+    report(ICONS_FILE, 0, `no schema ${ICONS}.schema.json for the closed list of icons`);
+    return;
+  }
+  const { glyph, colour } = schemas.enums;
+  const { problems } = checkIconsFile(fs.readFileSync(path.join(root, ICONS_FILE)), { validate: schemas.validatorOf(ICONS), glyphs: glyph, colours: colour });
+  for (const { line, message } of problems) report(ICONS_FILE, line, message);
+}
+
 // format/VERSION, MAJOR.MINOR and a newline, or null.
 function readVersion(root, report) {
   const file = "format/VERSION";
@@ -163,7 +183,7 @@ function readVersion(root, report) {
 // term), the values of a part that JSON by a schema the format does not hold fills, which
 // module.widget-numbers reads; and the widget protocol's validators of widgetValidators. openView holds byName and schemaAt, what the open view is built
 // from. checkKinds is the enum of the task's $defs/check/properties/kind, or null when it has none;
-// enums the enums area and subject of common, each null when it has none.
+// enums the enums area, subject, glyph and colour of common, each null when it has none.
 function readSchemas(root, names, version, report) {
   const schemas = names.map((name) => readSchema(root, name));
   checkConventions(schemas, version);
@@ -189,7 +209,7 @@ function readSchemas(root, names, version, report) {
     checkKinds: Array.isArray(kinds) ? kinds : null,
     // An index whose entries name the bundles they pin has the rule that refuses a withdrawn one.
     indexPinsBundles: Boolean(byTerm.get(INDEX_PART)?.json?.$defs?.entry?.properties?.bundles),
-    enums: { area: enumOf("area"), subject: enumOf("subject") },
+    enums: { area: enumOf("area"), subject: enumOf("subject"), glyph: enumOf("glyph"), colour: enumOf("colour") },
     forms: {
       isLocalId: localId ? (name) => localId(name) : null,
       isMediaPath: mediaPath ? (media) => mediaPath(media) : null,
@@ -509,7 +529,7 @@ function readFiles(root, report) {
   }
   const at = { root, report, files };
   for (const entry of entriesOf(root, "format")) {
-    if (entry.isFile && (entry.name === "README.md" || entry.name === "VERSION" || entry.file === PAGE_FILE || entry.file === AREAS_FILE)) continue;
+    if (entry.isFile && (entry.name === "README.md" || entry.name === "VERSION" || entry.file === PAGE_FILE || entry.file === AREAS_FILE || entry.file === ICONS_FILE)) continue;
     if (!entry.isFolder) report(entry.file, 0, UNKNOWN);
     else if (entry.name === "schemas") readSchemaFiles(at, entry.file);
     else if (entry.name === "examples") readExampleFiles(at, entry.file);

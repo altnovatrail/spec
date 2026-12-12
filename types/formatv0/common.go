@@ -54,6 +54,62 @@ type ModuleVersion string
 // A text of the module for people to read, in its explanation language. Not empty.
 type Text string
 
+// Icon is the type of common.schema.json#/$defs/icon.
+//
+// The icon of a module or of a course: a glyph of the closed list on a colour of it, which the
+// learner's app draws on its tile in place of the first letter of its title.
+type Icon struct {
+	// The glyph the icon shows, white on its colour.
+	Glyph Glyph `json:"glyph"`
+	// The icon colour the glyph stands on.
+	Colour Colour `json:"colour"`
+}
+
+// Glyph is the type of common.schema.json#/$defs/glyph.
+//
+// The code of a glyph: a line drawing of the closed list that format/icons.yaml draws, which an
+// icon shows.
+type Glyph string
+
+// The values of Glyph.
+const (
+	GlyphStar         Glyph = "star"
+	GlyphChecklist    Glyph = "checklist"
+	GlyphScales       Glyph = "scales"
+	GlyphDie          Glyph = "die"
+	GlyphClock        Glyph = "clock"
+	GlyphBackArrow    Glyph = "back-arrow"
+	GlyphPigeonholes  Glyph = "pigeonholes"
+	GlyphCheckerboard Glyph = "checkerboard"
+	GlyphTrophy       Glyph = "trophy"
+	GlyphMedal        Glyph = "medal"
+	GlyphPuzzle       Glyph = "puzzle"
+	GlyphBulb         Glyph = "bulb"
+	GlyphSummit       Glyph = "summit"
+	GlyphClipboard    Glyph = "clipboard"
+	GlyphCompass      Glyph = "compass"
+	GlyphSignpost     Glyph = "signpost"
+	GlyphEntrance     Glyph = "entrance"
+)
+
+// Colour is the type of common.schema.json#/$defs/colour.
+//
+// The code of an icon colour of the closed list that format/icons.yaml gives: the gradient an icon
+// stands on, and its ink on white.
+type Colour string
+
+// The values of Colour.
+const (
+	ColourBlue   Colour = "blue"
+	ColourGrey   Colour = "grey"
+	ColourPink   Colour = "pink"
+	ColourOrange Colour = "orange"
+	ColourGreen  Colour = "green"
+	ColourTeal   Colour = "teal"
+	ColourIndigo Colour = "indigo"
+	ColourPurple Colour = "purple"
+)
+
 // AgeCategory is the type of common.schema.json#/$defs/age_category.
 //
 // An age category: under 13; from 13 to the age of digital consent in the learner's country; from

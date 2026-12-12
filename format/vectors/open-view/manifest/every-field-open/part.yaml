@@ -6,6 +6,9 @@ title: A test vector
 tagline: What the module teaches, in one line
 description:
   - What the module is, in a paragraph.
+icon:
+  glyph: checkerboard
+  colour: purple
 subject: mathematics
 selection: fixed
 audience:
