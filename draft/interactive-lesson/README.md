@@ -101,9 +101,8 @@ The technique the lesson gives is `mark-off`, "Tick them off", of the module's t
   - After «Верно» the child picks why C is a Bip, of three, or presses «Я рассказал(а) взрослому». Either opens «Положить приём в шкатулку».
   - The card of the technique follows: its title, what it does, a drawing of a table in the child's hand, when it helps and an example.
 - **The end.**
-  - «Урок пройден», the six stages ticked, and the new technique in the box.
-  - «Приёмы» opens the box, the techniques of the lessons passed, the new one marked.
-  - «Для взрослого» opens the adult's card: today's idea, what the child marks in the lesson, how to draw it on paper, how to spot such a task, ask don't tell, frequent mistakes and what to say, please don't, a game of five minutes with no screen, how to praise, and a link to the module's memo.
+  - Over the whole screen, with no sheet and no Pip's panel: the sky of the way in with «Урок пройден» and the six stages ticked, the new technique rising out of the box — its title, «новый» and its picture — with what it does on the box's front under «Приём в шкатулке», and «На главную».
+  - The box, the techniques of the lessons passed, the new one marked, and the adult's card no longer open from the end; their new place is open. The adult's card holds today's idea, what the child marks in the lesson, how to draw it on paper, how to spot such a task, ask don't tell, frequent mistakes and what to say, please don't, a game of five minutes with no screen, how to praise, and a link to the module's memo.
 - **The phone.** It is 390 × 844: the sheet at 68, 72, 306 × 430 beside the tool bar, with smaller cards, a table of 30 + 76 + 76 by 28, and the pop-overs as sheets from the bottom.
 - **Only in the mockup.** The buttons «макет · нарисовать за ребёнка», «с ошибкой» and «верно», under Pip's lines, draw a typical mistake or the right marks on the sheet. In Сам they also choose an answer. The boards use them to show a drawn sheet. So are the grey tag «макет · виджет «Карточки» · MCP» on the panel's edge and the grey line «макет · Пип вызвал у виджета show(A)» in Pip's panel. The app has none of them.
 
@@ -235,7 +234,7 @@ A task across repositories, one branch `e40` in each, by `xrepo`. Its order and 
   - The rings of a verdict, and the outline of `show`.
 - **`app`.**
   - The lesson's screen: the stages and their pop-over, Pip's panel with steps and roles, the verdicts, the hints that show a part, and the options of Сам as on a task.
-  - Шкатулка and the technique's card, and the end with «Приёмы» and «Для взрослого».
+  - Шкатулка and the technique's card, and the end over the whole screen; the box of techniques and the adult's card in a place of their own.
   - Home's lessons open for a module that has such a lesson.
 - **`api`.** It gives the lesson's open view and its tasks' attempts as now, and the lesson progress of branch `e32`. It gives no new data, unless open question 7 or 8 decides otherwise.
 - **`tutor`.** The rungs of Сам's tasks as every task's, and the handles of `cards` among its tools in a lesson, by the rights of child mode.

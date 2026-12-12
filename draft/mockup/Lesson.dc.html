@@ -20,11 +20,11 @@ body{margin:0}
 
 <!-- ============ Top bar ============ -->
 <!-- Back to Home, the lesson's title and its stage, which opens the stages; a bar for each stage. -->
-<div style="position: absolute; left: 16px; top: 14px; height: 48px; max-width: {{L.barW}}px; box-sizing: border-box; display: flex; align-items: center; gap: 2px; padding: 0 14px 0 2px; border-radius: 24px; background: rgba(255,255,255,0.76); backdrop-filter: blur(22px) saturate(180%); -webkit-backdrop-filter: blur(22px) saturate(180%); box-shadow: 0 0 0 0.5px rgba(0,0,0,0.08), 0 8px 28px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04); z-index: 5">
-<button type="button" onClick="{{v.back}}" aria-label="Back" style="flex: none; width: 44px; height: 44px; border: 0; border-radius: 22px; background: transparent; display: flex; align-items: center; justify-content: center; color: #1D1D1F; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button>
+<div style="position: absolute; left: 16px; top: 14px; z-index: 5; height: 48px; max-width: {{L.barW}}px; box-sizing: border-box; display: flex; align-items: center; gap: 2px; padding: 0 14px 0 2px; border-radius: 24px; background: {{v.barBg}}; backdrop-filter: blur(22px) saturate(180%); -webkit-backdrop-filter: blur(22px) saturate(180%); box-shadow: 0 0 0 0.5px rgba(0,0,0,0.08), 0 8px 28px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04); z-index: 5">
+<button type="button" onClick="{{v.back}}" aria-label="Back" style="flex: none; width: 44px; height: 44px; border: 0; border-radius: 22px; background: transparent; display: flex; align-items: center; justify-content: center; color: {{v.barFg}}; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button>
 <button type="button" onClick="{{v.toggleStages}}" aria-haspopup="dialog" aria-expanded="{{v.stagesOpen}}" aria-label="{{v.stagesAria}}" style="min-width: 0; height: 44px; border: 0; background: transparent; padding: 0 4px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 1px; cursor: pointer; font-family: inherit; text-align: left">
-<span style="font-size: 14px; font-weight: 600; line-height: 17px; color: #1D1D1F; white-space: nowrap">Find it by its signs</span>
-<span style="display: flex; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 600; line-height: 16px; color: #0066CC; white-space: nowrap">{{v.stageLine}}<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></span>
+<span style="font-size: 14px; font-weight: 600; line-height: 17px; color: {{v.barFg}}; white-space: nowrap">Find it by its signs</span>
+<span style="display: flex; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 600; line-height: 16px; color: {{v.barLink}}; white-space: nowrap">{{v.stageLine}}<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></span>
 </button>
 <div style="display: flex; gap: 4px; margin-left: 8px" aria-hidden="true">
 <sc-for list="{{v.dots}}" as="d" hint-placeholder-count="6"><span style="width: {{d.w}}px; height: 6px; border-radius: 3px; background: {{d.bg}}"></span></sc-for>
@@ -143,27 +143,6 @@ body{margin:0}
 </div>
 </sc-if>
 
-<!-- ============ The lesson's end ============ -->
-<!-- Lesson complete: the six stages ticked, the new technique in the box, Techniques and For the grown-up, Home and the next lesson. -->
-<sc-if value="{{v.isEnd}}" hint-placeholder-val="{{ false }}">
-<div style="position: absolute; left: {{L.endPad}}px; top: {{L.endPad}}px; right: {{L.endPad}}px; bottom: {{L.endPad}}px; display: flex; flex-direction: column">
-<div style="width: {{L.endCircle}}px; height: {{L.endCircle}}px; border-radius: 50%; background: #E3F5E8; color: #248A3D; display: flex; align-items: center; justify-content: center"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></div>
-<h1 style="margin: {{L.endTitleMt}}px 0 0; font-size: {{L.endTitleF}}px; line-height: {{L.endTitleH}}px; font-weight: 700; letter-spacing: -0.6px">Lesson complete</h1>
-<div style="margin-top: 4px; font-size: 15px; line-height: 20px; color: #6E6E73">Find it by its signs · all 6 stages</div>
-<div style="margin-top: 18px; display: flex; flex-wrap: wrap; gap: 10px">
-<button type="button" onClick="{{v.openTricks}}" aria-haspopup="dialog" aria-expanded="{{v.tricksOpen}}" style="flex: none; height: 40px; padding: 0 16px; border: 0; border-radius: 20px; background: {{v.tricksBtnBg}}; color: #1D1D1F; display: flex; align-items: center; justify-content: center; gap: 6px; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5B2FB0" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="8" width="17" height="12" rx="2.5"></rect><path d="M3.5 12h17M9 8V5.5h6V8"></path></svg>Techniques</button>
-<button type="button" onClick="{{v.openAdult}}" aria-haspopup="dialog" aria-expanded="{{v.adultOpen}}" style="flex: none; height: 40px; padding: 0 16px; border: 0; border-radius: 20px; background: {{v.adultBtnBg}}; color: #1D1D1F; display: flex; align-items: center; justify-content: center; gap: 6px; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B3305A" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7.5" r="3"></circle><path d="M3.5 20c0-3.3 2.5-6 5.5-6s5.5 2.7 5.5 6"></path><circle cx="17" cy="10" r="2.2"></circle><path d="M15 20c0-2.4 1-4.2 2.5-4.9 2.1.4 3.5 2.4 3.5 4.9"></path></svg>For the grown-up</button>
-</div>
-<div style="margin-top: {{L.endGap}}px; display: flex; flex-wrap: wrap; gap: 6px">
-<sc-for list="{{v.doneChips}}" as="dc" hint-placeholder-count="6"><span style="display: flex; align-items: center; gap: 5px; height: 28px; padding: 0 10px; border-radius: 14px; font-size: 13px; font-weight: 600; background: #F5F5F7; color: #3A3A3C"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#248A3D" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>{{dc.text}}</span></sc-for>
-</div>
-<div style="margin-top: 16px; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; background: #F7F2FE">
-<span style="flex: none; width: 36px; height: 36px; border-radius: 10px; background: #5B2FB0; color: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>
-<span style="font-size: 14.5px; line-height: 1.35">A new technique in the box: <b>{{v.tech.title}}</b></span>
-</div>
-</div>
-</sc-if>
-
 <!-- ============ Over the sheet: the rings of a verdict, the outline of show, the strokes ============ -->
 <!-- An orange ring round each place to look at again, never a correction of the mark; the dashed outline of the parts that Hint's call of show names, with who shows them; the learner's strokes, kept per stage. -->
 <sc-for list="{{v.rings}}" as="m" hint-placeholder-count="0">
@@ -237,6 +216,7 @@ body{margin:0}
 
 <!-- ============ The tutor's panel ============ -->
 <!-- Who leads the lesson — the tutor, neutral to a grown-up, or Pip on a child's profile —, the step and its role, the lesson's lines, the verdict, the choices, Hint and the primary button. On the phone a sheet from the bottom. -->
+<sc-if value="{{v.notEnd}}" hint-placeholder-val="{{ true }}">
 <div style="position: absolute; left: {{L.panelX}}px; top: {{L.panelY}}px; width: {{L.panelW}}px; height: {{L.panelH}}px; box-sizing: border-box; padding: {{L.panelPad}}px; border-radius: {{L.panelRadius}}; background: rgba(255,255,255,0.86); backdrop-filter: blur(22px) saturate(180%); -webkit-backdrop-filter: blur(22px) saturate(180%); box-shadow: 0 0 0 0.5px rgba(0,0,0,0.08), 0 8px 28px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04); display: flex; flex-direction: column; gap: 12px; z-index: 3">
 <div style="display: flex; align-items: center; gap: 10px">
 <sc-if value="{{v.isPip}}" hint-placeholder-val="{{ false }}">
@@ -310,9 +290,37 @@ body{margin:0}
 <button type="button" onClick="{{v.primary}}" aria-disabled="{{v.primaryOff}}" style="flex: 1; height: 52px; border: 0; border-radius: 14px; background: {{v.primaryBg}}; color: {{v.primaryFg}}; font-family: inherit; font-size: 16px; font-weight: 600; cursor: {{v.primaryCursor}}">{{v.primaryLabel}}</button>
 </div>
 </div>
+</sc-if>
+
+<!-- ============ The lesson's end ============ -->
+<!-- Lesson complete, over the whole screen, with no sheet, tool bar or tutor's panel: the sky of the way in with the title and the six stages ticked, the lesson's technique rising out of the box — its title, "new" and its picture —, what it does on the box's front, and Back to Home. The top bar stays over it, its glass dark on the sky. -->
+<sc-if value="{{v.isEnd}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 4; background-color: #FFFFFF; background-image: radial-gradient(circle, #C7C7CC 1.1px, rgba(199,199,204,0) 1.4px); background-size: 26px 26px">
+<div aria-hidden="true" style="position: absolute; left: -40px; right: -40px; top: 0; height: {{L.endSkyH}}px; overflow: hidden; border-radius: 0 0 50% 50% / 0 0 {{L.endCurve}}px {{L.endCurve}}px; background-color: #0B0D2E; background-image: radial-gradient(circle at 20% 30%, #5B5FE0 0, rgba(91,95,224,0) 40%), radial-gradient(circle at 85% 40%, #0A6BD6 0, rgba(10,107,214,0) 36%), radial-gradient(circle at 6% 110%, #B8325A 0, rgba(184,50,90,0) 40%), radial-gradient(circle at 60% 120%, #E0901E 0, rgba(224,144,30,0) 46%)">
+<svg width="100%" height="100%" style="display: block; fill: #FFFFFF"><circle cx="13%" cy="23%" r="1.6" opacity="0.8"></circle><circle cx="19%" cy="63%" r="1.2" opacity="0.6"></circle><circle cx="26%" cy="40%" r="1" opacity="0.5"></circle><circle cx="9%" cy="77%" r="1.4" opacity="0.7"></circle><circle cx="77%" cy="19%" r="1.6" opacity="0.75"></circle><circle cx="86%" cy="46%" r="1.1" opacity="0.6"></circle><circle cx="90%" cy="71%" r="1.4" opacity="0.7"></circle><circle cx="71%" cy="63%" r="1" opacity="0.5"></circle><circle cx="33%" cy="17%" r="0.9" opacity="0.6"></circle><circle cx="66%" cy="33%" r="1.2" opacity="0.55"></circle><circle cx="95%" cy="29%" r="1" opacity="0.5"></circle><circle cx="5%" cy="44%" r="1.1" opacity="0.6"></circle></svg>
+</div>
+<h1 style="position: absolute; left: 16px; right: 16px; top: {{L.endTitleY}}px; margin: 0; text-align: center; color: #FFFFFF; font-size: {{L.endTitleF}}px; line-height: {{L.endTitleH}}px; font-weight: 700; letter-spacing: -0.6px">Lesson complete</h1>
+<ul aria-label="The stages, all passed" style="position: absolute; left: 16px; right: 16px; top: {{L.endChipsY}}px; margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px">
+<sc-for list="{{v.doneChips}}" as="dc" hint-placeholder-count="6"><li style="display: flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border-radius: 15px; background: rgba(255,255,255,0.12); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.25); color: #FFFFFF; font-size: 14px"><svg width="14" height="14" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="#30D158" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path></svg>{{dc.text}}</li></sc-for>
+</ul>
+<div aria-hidden="true" style="position: absolute; left: 50%; top: {{L.endGlowY}}px; width: {{L.endGlowW}}px; height: {{L.endGlowH}}px; margin-left: {{L.endGlowMl}}px; border-radius: 50%; background: radial-gradient(closest-side, rgba(255,214,120,0.55), rgba(255,214,120,0))"></div>
+<div aria-hidden="true" style="position: absolute; left: 50%; top: {{L.endLidY}}px; width: {{L.endBoxW}}px; height: {{L.endLidH}}px; margin-left: {{L.endBoxMl}}px; border-radius: 14px; background: linear-gradient(180deg, #6D44C9, #4B2596); transform: rotate(-7deg); transform-origin: 100% 100%; box-shadow: 0 8px 20px rgba(30,10,80,0.35)"></div>
+<div style="position: absolute; left: 50%; top: {{L.endCardY}}px; width: {{L.endCardW}}px; margin-left: {{L.endCardMl}}px; box-sizing: border-box; padding: {{L.endCardPad}}; border-radius: 18px; background: #FFFFFF; box-shadow: 0 18px 40px rgba(20,10,60,0.35); transform: rotate(-2deg)">
+<div style="display: flex; align-items: center; gap: 8px"><span style="font-size: {{L.endCardF}}px; line-height: 24px; font-weight: 600">{{v.tech.title}}</span><span style="padding: 2px 8px; border-radius: 10px; background: #F1EBFD; color: #5B2FB0; font-size: 12px; line-height: 16px; font-weight: 600">new</span></div>
+<div role="img" aria-label="{{v.tech.pictureAlt}}" style="margin-top: 10px"><svg viewBox="0 0 350 112" width="100%" style="display: block" aria-hidden="true"><path d="M30 65.3 C38.8 59.5 49.4 65.7 48 78 C46.8 92.1 37.1 96.5 30 93.9 C22.9 96.5 13.2 92.1 12 78 C10.6 65.7 21.2 59.5 30 65.3Z" fill="#E5483A"></path><path d="M30 65.7 q1 -7.9 4 -10.6" stroke="#7A4A26" stroke-width="2.6" stroke-linecap="round" fill="none"></path><path d="M32 59.5 q8.8 -7.1 14.1 0 q-7.1 6.2 -14.1 0z" fill="#3FA34D"></path><path d="M78 58.6 C84.7 58.6 85.4 69.2 86.8 74.5 C93.9 80.6 93.9 94.8 78 94.8 C62.1 94.8 62.1 80.6 69.2 74.5 C70.6 69.2 71.3 58.6 78 58.6Z" fill="#B7CF4A"></path><path d="M78 58.9 q1 -5.3 3 -7.9" stroke="#7A4A26" stroke-width="2.6" stroke-linecap="round" fill="none"></path><path d="M126 65.3 C134.8 59.5 145.4 65.7 144 78 C142.8 92.1 133.1 96.5 126 93.9 C118.9 96.5 109.2 92.1 108 78 C106.6 65.7 117.2 59.5 126 65.3Z" fill="#E5483A"></path><path d="M126 65.7 q1 -7.9 4 -10.6" stroke="#7A4A26" stroke-width="2.6" stroke-linecap="round" fill="none"></path><path d="M128 59.5 q8.8 -7.1 14.1 0 q-7.1 6.2 -14.1 0z" fill="#3FA34D"></path><path d="M174 65.3 C182.8 59.5 193.4 65.7 192 78 C190.8 92.1 181.1 96.5 174 93.9 C166.9 96.5 157.2 92.1 156 78 C154.6 65.7 165.2 59.5 174 65.3Z" fill="#E5483A"></path><path d="M174 65.7 q1 -7.9 4 -10.6" stroke="#7A4A26" stroke-width="2.6" stroke-linecap="round" fill="none"></path><path d="M176 59.5 q8.8 -7.1 14.1 0 q-7.1 6.2 -14.1 0z" fill="#3FA34D"></path><path d="M222 58.6 C228.7 58.6 229.4 69.2 230.8 74.5 C237.9 80.6 237.9 94.8 222 94.8 C206.1 94.8 206.1 80.6 213.2 74.5 C214.6 69.2 215.3 58.6 222 58.6Z" fill="#B7CF4A"></path><path d="M222 58.9 q1 -5.3 3 -7.9" stroke="#7A4A26" stroke-width="2.6" stroke-linecap="round" fill="none"></path><path d="M270 65.3 C278.8 59.5 289.4 65.7 288 78 C286.8 92.1 277.1 96.5 270 93.9 C262.9 96.5 253.2 92.1 252 78 C250.6 65.7 261.2 59.5 270 65.3Z" fill="#E5483A"></path><path d="M270 65.7 q1 -7.9 4 -10.6" stroke="#7A4A26" stroke-width="2.6" stroke-linecap="round" fill="none"></path><path d="M272 59.5 q8.8 -7.1 14.1 0 q-7.1 6.2 -14.1 0z" fill="#3FA34D"></path><path d="M318 58.6 C324.7 58.6 325.4 69.2 326.8 74.5 C333.9 80.6 333.9 94.8 318 94.8 C302.1 94.8 302.1 80.6 309.2 74.5 C310.6 69.2 311.3 58.6 318 58.6Z" fill="#B7CF4A"></path><path d="M318 58.9 q1 -5.3 3 -7.9" stroke="#7A4A26" stroke-width="2.6" stroke-linecap="round" fill="none"></path><path d="M19 28.9 Q23.4 33.3 27.8 39.2 Q33.3 25.6 43.2 16.8" fill="none" stroke="#23308C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path><path d="M115 28.9 Q119.4 33.3 123.8 39.2 Q129.3 25.6 139.2 16.8" fill="none" stroke="#23308C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path><path d="M163 28.9 Q167.4 33.3 171.8 39.2 Q177.3 25.6 187.2 16.8" fill="none" stroke="#23308C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path></svg></div>
+</div>
+<div style="position: absolute; left: 50%; top: {{L.endBoxY}}px; width: {{L.endBoxW}}px; min-height: {{L.endBoxH}}px; margin-left: {{L.endBoxMl}}px; box-sizing: border-box; padding: {{L.endBoxPad}}; border-radius: 10px 10px 28px 28px; background: linear-gradient(180deg, #7C4DDF, #5B2FB0); box-shadow: inset 0 2px 0 rgba(255,255,255,0.35), 0 20px 40px rgba(60,20,140,0.35); color: #FFFFFF; display: flex; flex-direction: column; gap: 6px; text-align: center">
+<span style="font-size: {{L.endBoxTitleF}}px; line-height: 24px; font-weight: 700">In your box of techniques</span>
+<span style="font-size: {{L.endBoxF}}px; line-height: 1.35">{{v.tech.description}}</span>
+</div>
+<div style="position: absolute; left: 16px; right: 16px; bottom: {{L.endHomeB}}px; display: flex; justify-content: center">
+<button type="button" onClick="{{v.primary}}" style="width: {{L.endHomeW}}px; height: 52px; border: 0; border-radius: 26px; background: #0071E3; color: #FFFFFF; font-family: inherit; font-size: 17px; font-weight: 600; box-shadow: 0 10px 24px rgba(0,113,227,0.28); cursor: pointer">Back to Home</button>
+</div>
+</div>
+</sc-if>
 
 <!-- ============ Pop-overs: the stages, the techniques, for the grown-up ============ -->
-<!-- The stages of the lesson, any of them opened afresh; the box of techniques of the lessons passed, the new one marked; the adult's card, its fixed parts and the class's signals, and the link to the module's memo. On the phone each is a sheet from the bottom. -->
+<!-- The stages of the lesson, any of them opened afresh; the box of techniques of the lessons passed, the new one marked; the adult's card, its fixed parts and the class's signals, and the link to the module's memo — the two the end opens no longer, in the middle of the iPad until their new place. On the phone each is a sheet from the bottom. -->
 <sc-if value="{{v.popOpen}}" hint-placeholder-val="{{ false }}">
 <button type="button" aria-label="Close" onClick="{{v.closePop}}" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; border: 0; padding: 0; background: {{L.scrim}}; z-index: 20; cursor: default"></button>
 <div role="dialog" aria-label="{{v.popTitle}}" style="{{v.popStyle}} box-sizing: border-box; overflow-y: auto; background: #FFFFFF; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.08), 0 18px 48px rgba(0,0,0,0.18); z-index: 21; display: flex; flex-direction: column; gap: 12px; padding: 18px">
@@ -640,7 +648,9 @@ const DEV = {
     sz: { opt: { w: 104, svg: 84, lab: 15, gap: 18 }, grp: { w: 86, svg: 70, gap: 8 }, six: { w: 92, svg: 76, lab: 15, gap: 8 } }, groupSep: 24, titleH: 22, titleF: 15, capF: 15,
     thumbGap: 14, thumbPad: 12, thumbPic: 104, picW: 110, picH: 84, thumbFont: 15, thumbLines: 3, signFont: 14, signTitle: 14, signsH: 96,
     trickW: 470, trickPad: 22, trickTitle: 28, trickText: 15, trickSmall: 14.5, avatar: 44, bubbleFont: 16.5,
-    endPad: 32, endCircle: 56, endTitleMt: 14, endTitleH: 36, endTitleF: 30, endGap: 28, scrim: 'transparent', tableFont: 15 },
+    endSkyH: 520, endCurve: 90, endTitleY: 130, endTitleF: 44, endTitleH: 52, endChipsY: 198, endGlowY: 282, endGlowW: 400, endGlowH: 260, endGlowMl: -200,
+    endLidY: 446, endLidH: 44, endCardY: 320, endCardW: 380, endCardMl: -190, endCardPad: '14px 15px', endCardF: 19, endBoxY: 482, endBoxW: 460, endBoxH: 158, endBoxMl: -230,
+    endBoxPad: '22px 28px', endBoxTitleF: 20, endBoxF: 15, endHomeB: 82, endHomeW: 280, scrim: 'transparent', tableFont: 15 },
   phone: { w: 390, h: 844, barW: 358, sheetX: 68, sheetY: 72, sheetW: 306, sheetH: 430, pad: 12, gap: 10, dot: '16px 16px',
     padX: 12, padT: 10, paperGap: 6, stmt: 16, instr: 13.5, instrIcon: 14,
     panelX: 0, panelY: 514, panelW: 390, panelH: 330, panelPad: 16, panelRadius: '28px 28px 0 0',
@@ -648,7 +658,9 @@ const DEV = {
     sz: { opt: { w: 50, svg: 44, lab: 12, gap: 4 }, grp: { w: 42, svg: 38, gap: 4 }, six: { w: 42, svg: 38, lab: 12, gap: 3 } }, groupSep: 8, titleH: 18, titleF: 12.5, capF: 12.5,
     thumbGap: 6, thumbPad: 6, thumbPic: 52, picW: 62, picH: 48, thumbFont: 11.5, thumbLines: 5, signFont: 12, signTitle: 12.5, signsH: 112,
     trickW: 282, trickPad: 14, trickTitle: 22, trickText: 14, trickSmall: 13.5, avatar: 36, bubbleFont: 15,
-    endPad: 16, endCircle: 48, endTitleMt: 12, endTitleH: 32, endTitleF: 26, endGap: 18, scrim: 'rgba(0,0,0,0.25)', tableFont: 12.5 }
+    endSkyH: 480, endCurve: 60, endTitleY: 84, endTitleF: 32, endTitleH: 40, endChipsY: 136, endGlowY: 302, endGlowW: 320, endGlowH: 220, endGlowMl: -160,
+    endLidY: 422, endLidH: 36, endCardY: 330, endCardW: 300, endCardMl: -150, endCardPad: '12px 13px', endCardF: 17, endBoxY: 458, endBoxW: 340, endBoxH: 150, endBoxMl: -170,
+    endBoxPad: '18px 20px', endBoxTitleF: 18, endBoxF: 14, endHomeB: 96, endHomeW: 358, scrim: 'rgba(0,0,0,0.25)', tableFont: 12.5 }
 };
 const cardH = (sz) => 5 + sz.svg + (sz.lab ? 2 + Math.round(sz.lab * 1.2) : 0) + (sz.lab ? 7 : 5);
 
@@ -1018,10 +1030,9 @@ class Component extends DCLogic {
       stageLine: isEnd ? 'Lesson complete · 6 of 6' : stage.name + ' · ' + (stageIdx + 1) + ' of 6',
       stagesAria: 'The stages of the lesson: now ' + (isEnd ? 'its end' : stage.name),
       dots: STAGES.map((x, j) => ({ w: j === stageIdx ? 22 : 14, bg: j < stageIdx ? '#34C759' : j === stageIdx ? '#0071E3' : 'rgba(118,118,128,0.24)' })),
-      stagesOpen: String(s.pop === 'stages'), tricksOpen: String(s.pop === 'tricks'), adultOpen: String(s.pop === 'adult'),
+      stagesOpen: String(s.pop === 'stages'),
       toggleStages: () => set({ pop: s.pop === 'stages' ? null : 'stages' }),
-      openTricks: () => set({ pop: s.pop === 'tricks' ? null : 'tricks' }), openAdult: () => set({ pop: s.pop === 'adult' ? null : 'adult' }), closePop: () => set({ pop: null }),
-      tricksBtnBg: s.pop === 'tricks' ? '#E9DFFB' : 'rgba(118,118,128,0.12)', adultBtnBg: s.pop === 'adult' ? '#FBE5EC' : 'rgba(118,118,128,0.12)',
+      closePop: () => set({ pop: null }),
       canDraw: drawStage, cursor: s.tool === 'eraser' ? 'cell' : 'crosshair',
       pen: () => set({ tool: 'pen' }), eraser: () => set({ tool: 'eraser' }), penOn: String(s.tool === 'pen'), eraserOn: String(s.tool === 'eraser'),
       penBg: s.tool === 'pen' ? '#0071E3' : 'transparent', penFg: s.tool === 'pen' ? '#FFFFFF' : '#1D1D1F', eraserBg: s.tool === 'eraser' ? '#0071E3' : 'transparent', eraserFg: s.tool === 'eraser' ? '#FFFFFF' : '#1D1D1F',
@@ -1032,7 +1043,8 @@ class Component extends DCLogic {
       showPaper: !isEnd && !isTrick, chip: { text: stage.name, bg: stage.chip[0], fg: stage.chip[1] },
       showLadder: !!solo, ladderText: 'Task ' + ((solo && solo.no) || 3) + ' of 4', ladder: [0, 1, 2, 3].map((j) => { const no = ((solo && solo.no) || 3) - 1; return { bg: j < no ? '#34C759' : j === no ? '#0071E3' : '#FFFFFF', ring: j > no ? 'inset 0 0 0 1.5px #C7C7CC' : 'none' }; }),
       showTrick: isTrick, tech: { ...TECHNIQUE, when: CLASS.signals.join(' · ') }, boxCount: BOX.length + ' in your box now',
-      isEnd, doneChips: STAGES.map((x) => ({ text: x.name })),
+      isEnd, notEnd: !isEnd, barBg: isEnd ? 'rgba(22,26,61,0.4)' : 'rgba(255,255,255,0.76)', barFg: isEnd ? '#FFFFFF' : '#1D1D1F', barLink: isEnd ? '#64A8FF' : '#0066CC',
+      doneChips: STAGES.map((x) => ({ text: x.name })),
       isPip: pip, isNeutral: !pip, leader, leaderSub: isEnd ? 'the lesson is passed' : 'leads the lesson · ' + stage.name,
       showSteps: step.stage === 'key', stepText: 'Step ' + (Number(at.split('-')[1]) || 1) + ' of 4',
       stepBars: [1, 2, 3, 4].map((j) => ({ bg: j <= (Number(at.split('-')[1]) || 0) ? '#0071E3' : 'rgba(118,118,128,0.24)' })),
@@ -1145,8 +1157,8 @@ class Component extends DCLogic {
     v.popSub = s.pop === 'stages' ? 'about 15 minutes · go back to any passed' : s.pop === 'tricks' ? 'Olympiad Maths, grade 1 · ' + BOX.length + ' techniques' : 'Find it by its signs · a 2-minute read';
     if (phone) v.popStyle = 'position: absolute; left: 0; bottom: 0; width: 390px; max-height: 640px; border-radius: 28px 28px 0 0;';
     else if (s.pop === 'stages') v.popStyle = 'position: absolute; left: 16px; top: 68px; width: 400px; max-height: 560px; border-radius: 18px;';
-    else if (s.pop === 'tricks') v.popStyle = 'position: absolute; left: 116px; top: 326px; width: 400px; max-height: 480px; border-radius: 18px;';
-    else v.popStyle = 'position: absolute; left: 260px; top: 200px; width: 460px; max-height: 618px; border-radius: 18px;';
+    else if (s.pop === 'tricks') v.popStyle = 'position: absolute; left: 397px; top: 177px; width: 400px; max-height: 480px; border-radius: 18px;';
+    else v.popStyle = 'position: absolute; left: 367px; top: 108px; width: 460px; max-height: 618px; border-radius: 18px;';
     v.stageItems = STAGES.map((x, j) => {
       const st = j < stageIdx ? 'done' : j === stageIdx ? 'now' : 'todo'; const shut = st === 'todo' && !isEnd;
       return { name: j + 1 + ' · ' + x.name, desc: x.desc, mins: x.mins, current: st === 'now' ? 'step' : 'false', bg: st === 'now' ? '#E5F0FF' : 'transparent', mark: st === 'done' ? '✓' : String(j + 1), shut: String(shut), isShut: shut, notShut: !shut, cursor: shut ? 'default' : 'pointer', nameFg: shut ? '#6E6E73' : '#1D1D1F',
