@@ -51,6 +51,20 @@ A task starts with «Выполни задачу T01 из RUN.md» in a new sess
 - **DPIA** ([docs/dpia.md](docs/dpia.md), R129): a task that changes what it rests on — a kind of data or retention, a provider or processor, an AI capability or route, opening an age, a country or a feature to children — reviews it; its «Сделано» names the review, the DPIA's log the version. Also before the beta, before the public launch and at least yearly.
 - **Token savings** (R145): the limits of `docs-check` — [tools/docs-check/budgets.json](tools/docs-check/budgets.json), a raise shows in review, and only for one topic all in force: a section or entry over its limit is first split by topic and loses what it retells; measure at an epic's archive and monthly (`just inbox` reminds, rule 13); a task of analysis goes to `run/TASKS.md` by the threshold of R145, and its planning decides whether it needs an epic; baselines, dates, last analysis — measurements 1.9.
 
-## Table 1. Current epic — none
+## Table 1. Current epic — E47. Small UI bugs
 
 The last done epic is E46, [docs/plan/E46.md](docs/plan/E46.md).
+
+**Эпик E47.** Мелкие ошибки интерфейса. Задачи автор добавляет по одной, по ходу эпика: новая — следующей строкой таблицы и своим телом ниже.
+
+**Общее для задач:**
+- ветка `e47` в каждом репозитории, который задача трогает; клоны `.epics/e47/<repo>` по `xrepo up e47 <repos…>`, репозиторий добавляется, когда до него доходит задача; план и учёт эпика — в клоне `.epics/e47/spec`, `/workspaces/spec` на `e47` догоняет его `pull --ff-only` после каждого push;
+- тело задачи говорит, где ошибка (экран, состояние, ширина, устройство), что видно и что ожидалось; до правки ошибка воспроизводится — на стенде или тестом, который без правки падает;
+- одна задача — одна сессия и один коммит в `e47` каждого репозитория, который она тронула, с `-s`; в `spec` учёт задачи — `[x]`, «Сделано», архив `docs/plan/E47.md` (первая сделанная задача заводит его по образцу `E46.md`) — входит в тот же коммит; коммит путей задачи, без `add -A`, `stash`, `reset` и force push; push в `e47` сразу после коммита;
+- правка, которая меняет вид, — сначала состояние `draft/mockup`, которое одобрил автор, затем код; где документ или макет расходится с кодом, побеждает документ;
+- конец задачи с кодом — тест, который без правки падает, быстрые проверки (`xrepo test <repo> --epic e47`), `docs-check` (`docs-check-repo`), `/code-review high` по диффу, один раунд; полные наборы и браузеры, `mockup-compare` `app` — гейтом при закрытии эпика; выпуск и деплой — по слову автора;
+- интерфейс: каждая загрузка — скелетон; каждое нажатие, что ждёт сервер, — крышка сразу (R168); ничего не прыгает при изменении ширины;
+- отчёт задачи кончается промптом следующей сессии: что прочитать, ветка и клоны, что сделано и что дальше.
+
+| Status | ID | Task | Who | Plan | Depends on |
+|---|---|---|---|---|---|
