@@ -32,10 +32,11 @@ segments:
               - text: "Who has "
               - {word: horns, text: horns}
               - text: "?"
-            lines: [Circle the creature with horns.]
+            lines: [Tap the creature with horns to ring it.]
             view: {scene: horns, moves: [], parts: [A]}
             hint: {handle: highlight, arguments: {parts: [A]}}
             marks:
+              tap: loop
               places: [{place: A, mark: loop}]
               wrong:
                 - {place: B, mark: loop, text: B has no horns., trap: true}

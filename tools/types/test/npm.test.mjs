@@ -416,12 +416,12 @@ test("the script packs spec's own package and prints the archive's path, or says
   }
 });
 
-// canvas reads a learner's strokes as marks by the vectors of this package.
+// canvas reads a learner's strokes as marks on words by the vectors of this package.
 test("from the line 0.31 on, the package holds the vectors of the reading of marks, as JSON, after the areas", () => {
   assert.equal(FIRST_MARKS_LINE, "0.31");
   const tree = treeOf(spec);
   const cases = fs.readdirSync(path.join(spec, "format", "vectors", "marks")).filter((name) => name.endsWith(".yaml")).sort();
-  assert.ok(cases.includes("a-tick-in-two-strokes.yaml"));
+  assert.ok(cases.includes("marking-a-phrase.yaml"));
   for (const version of ["0.31.0", "1.0.0"]) {
     const format = filesOf(version, tree).filter(({ file }) => file.startsWith("format/"));
     const at = format.findIndex(({ file }) => file === "format/areas.json");
@@ -430,8 +430,8 @@ test("from the line 0.31 on, the package holds the vectors of the reading of mar
     assert.equal(manifest.exports["./format/vectors/marks/*.json"], "./format/vectors/marks/*.json");
     assert.match(manifest.description, /And the test vectors of the reading of marks, as JSON/);
   }
-  const vector = JSON.parse(fs.readFileSync(path.join(spec, "types", "marks", "a-tick-in-two-strokes.json"), "utf8"));
-  assert.deepEqual(vector.marks, [{ place: "B-no-hat", mark: "tick" }, { place: "C-horns", mark: "cross" }]);
+  const vector = JSON.parse(fs.readFileSync(path.join(spec, "types", "marks", "marking-a-phrase.json"), "utf8"));
+  assert.deepEqual(vector.marked, ["no", "hat"]);
   assert.equal(filesOf("0.30.9", tree).some(({ file }) => file.startsWith("format/vectors/marks/")), false);
   assert.equal(manifestOf("0.30.9").exports["./format/vectors/marks/*.json"], undefined);
   assert.doesNotMatch(manifestOf("0.30.9").description, /reading of marks/);

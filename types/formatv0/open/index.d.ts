@@ -1031,17 +1031,17 @@ export interface HintCall {
  *
  * The check marks: the marks a step expects on its places, open data of the lesson, and the words
  * for each wrong mark. The step is right when each place named holds its mark and no other, and,
- * unless others are ignored, no other place holds a mark. Where the step expects one loop, the last
- * loop drawn is the answer.
+ * unless others are ignored, no other place holds a mark.
  */
 export interface ExpectedMarks {
   /**
-   * Each place, or group of places, the step expects a mark on, with the mark. A place stands once.
+   * Each place the step expects a mark on, with the mark: a word, by the pen; a part, by a tap. A
+   * place stands once.
    */
   readonly places: readonly ExpectedMark[];
   /**
    * A mark on a place that places does not name: wrong, so that the step is not yet right; or
-   * ignored, as a path drawn through cells it does not judge.
+   * ignored, as the cells of a table that it does not judge.
    *
    * @defaultValue "wrong"
    */
@@ -1052,12 +1052,12 @@ export interface ExpectedMarks {
    */
   readonly wrong?: readonly WrongMark[];
   /**
-   * The mark a tap puts on a part of the widget on this step: a tap on a part that holds no other
-   * place puts it on — a cross, or a ring round it —, a second takes it off, and any number of
-   * parts may hold it; with tick, a tap puts ✓, a second turns it to ✗, cross, and a third takes it
-   * off, as a cell of a table is filled in. The pen draws on such a step, but its strokes on the
-   * parts are not read, as scratch; a stroke on a word marks it still. The marks a tap put or the
-   * program laid on an earlier step of the stage stay, and take no tap.
+   * The mark a tap puts on a part of the widget on this step, which a step that expects a new mark
+   * on a part has: a tap on a part that holds no other place puts it on — a cross, or a ring round
+   * it —, a second takes it off, and any number of parts may hold it; with tick, a tap puts ✓, a
+   * second turns it to ✗, cross, and a third takes it off, as a cell of a table is filled in. No
+   * stroke on a part is read, on this step or any, as scratch; a stroke on a word marks it. The
+   * marks a tap put or the program laid on an earlier step of the stage stay, and take no tap.
    */
   readonly tap?: formatv0.ExpectedMarksTap;
   /**
@@ -1075,17 +1075,13 @@ export interface ExpectedMarks {
  * ExpectedMark is the open view of formatv0.ExpectedMark, the type of
  * lesson.schema.json#/$defs/expected_mark: its fields marked x-open.
  *
- * A mark a step expects: on one place, or a loop round a group of places.
+ * A mark a step expects on one place.
  */
 export interface ExpectedMark {
   /**
    * The place, by its ID.
    */
-  readonly place?: formatv0.PlaceID;
-  /**
-   * Of a loop round a group: the places one loop holds, and no other.
-   */
-  readonly group?: readonly formatv0.PlaceID[];
+  readonly place: formatv0.PlaceID;
   /**
    * The mark expected.
    */
@@ -1105,7 +1101,7 @@ export interface WrongMark {
    */
   readonly place: formatv0.PlaceID;
   /**
-   * The mark the learner drew on it, or none for the mark expected there and missing. Left out, any
+   * The mark the learner put on it, or none for the mark expected there and missing. Left out, any
    * wrong mark on the place matches.
    */
   readonly mark?: formatv0.WrongMarkMark;

@@ -1,8 +1,7 @@
 {
-  "places": [
+  "words": [
     {
       "id": "no",
-      "as": "word",
       "box": {
         "x": 268,
         "y": 24,
@@ -12,7 +11,6 @@
     },
     {
       "id": "hat",
-      "as": "word",
       "box": {
         "x": 296,
         "y": 24,
@@ -93,14 +91,8 @@
       ]
     ]
   ],
-  "marks": [
-    {
-      "place": "no",
-      "mark": "mark"
-    },
-    {
-      "place": "hat",
-      "mark": "mark"
-    }
+  "marked": [
+    "no",
+    "hat"
   ]
 }

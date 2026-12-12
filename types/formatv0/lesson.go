@@ -324,26 +324,26 @@ type HintCall struct {
 //
 // The check marks: the marks a step expects on its places, open data of the lesson, and the words
 // for each wrong mark. The step is right when each place named holds its mark and no other, and,
-// unless others are ignored, no other place holds a mark. Where the step expects one loop, the last
-// loop drawn is the answer.
+// unless others are ignored, no other place holds a mark.
 type ExpectedMarks struct {
-	// Each place, or group of places, the step expects a mark on, with the mark. A place stands
-	// once.
+	// Each place the step expects a mark on, with the mark: a word, by the pen; a part, by a tap. A
+	// place stands once.
 	Places []ExpectedMark `json:"places"`
 	// A mark on a place that places does not name: wrong, so that the step is not yet right; or
-	// ignored, as a path drawn through cells it does not judge.
+	// ignored, as the cells of a table that it does not judge.
 	//
 	// Default: "wrong".
 	Others *ExpectedMarksOthers `json:"others,omitzero"`
 	// The words for a wrong mark, in order: the first that matches a wrong place gives the step's
 	// words.
 	Wrong []WrongMark `json:"wrong,omitzero"`
-	// The mark a tap puts on a part of the widget on this step: a tap on a part that holds no other
-	// place puts it on — a cross, or a ring round it —, a second takes it off, and any number of
-	// parts may hold it; with tick, a tap puts ✓, a second turns it to ✗, cross, and a third takes
-	// it off, as a cell of a table is filled in. The pen draws on such a step, but its strokes on
-	// the parts are not read, as scratch; a stroke on a word marks it still. The marks a tap put or
-	// the program laid on an earlier step of the stage stay, and take no tap.
+	// The mark a tap puts on a part of the widget on this step, which a step that expects a new
+	// mark on a part has: a tap on a part that holds no other place puts it on — a cross, or a ring
+	// round it —, a second takes it off, and any number of parts may hold it; with tick, a tap puts
+	// ✓, a second turns it to ✗, cross, and a third takes it off, as a cell of a table is filled
+	// in. No stroke on a part is read, on this step or any, as scratch; a stroke on a word marks
+	// it. The marks a tap put or the program laid on an earlier step of the stage stay, and take no
+	// tap.
 	Tap *ExpectedMarksTap `json:"tap,omitzero"`
 	// Of a step with tap of cross_out or tick: the marks the program lays on parts once the step is
 	// right, as a ring round the one card left, which stay for the stage as the tapped marks do.
@@ -354,22 +354,20 @@ type ExpectedMarks struct {
 
 // ExpectedMark is the type of lesson.schema.json#/$defs/expected_mark.
 //
-// A mark a step expects: on one place, or a loop round a group of places.
+// A mark a step expects on one place.
 type ExpectedMark struct {
 	// The place, by its ID.
-	Place *PlaceID `json:"place,omitzero"`
-	// Of a loop round a group: the places one loop holds, and no other.
-	Group []PlaceID `json:"group,omitzero"`
+	Place PlaceID `json:"place"`
 	// The mark expected.
 	Mark Mark `json:"mark"`
 }
 
 // Mark is the type of lesson.schema.json#/$defs/mark.
 //
-// A learner's mark, as canvas reads it: loop, a loop round a place or a group; cross_out, an open
-// stroke across a place; mark, any stroke on a word — under it, over it, round it or across it —,
-// the one mark a word takes; bar, a stroke in a gap; tick, ✓ in a cell, one stroke or two that join
-// end to end; cross, ✗ in a cell, any other two strokes or more.
+// A mark on a place: mark, any stroke of the pen on a word — under it, over it, round it or across
+// it —, the one mark a word takes, as canvas reads it; and the marks a tap puts on a part, which
+// the program draws: cross_out, the part faded under a cross; loop, a ring round it; tick, ✓, and
+// cross, ✗, in a cell.
 type Mark string
 
 // The values of Mark.
@@ -377,7 +375,6 @@ const (
 	MarkLoop     Mark = "loop"
 	MarkCrossOut Mark = "cross_out"
 	MarkMark     Mark = "mark"
-	MarkBar      Mark = "bar"
 	MarkTick     Mark = "tick"
 	MarkCross    Mark = "cross"
 )
@@ -385,7 +382,7 @@ const (
 // ExpectedMarksOthers is the type of lesson.schema.json#/$defs/expected_marks/properties/others.
 //
 // A mark on a place that places does not name: wrong, so that the step is not yet right; or
-// ignored, as a path drawn through cells it does not judge.
+// ignored, as the cells of a table that it does not judge.
 type ExpectedMarksOthers string
 
 // The values of ExpectedMarksOthers.
@@ -401,7 +398,7 @@ const (
 type WrongMark struct {
 	// The place.
 	Place PlaceID `json:"place"`
-	// The mark the learner drew on it, or none for the mark expected there and missing. Left out,
+	// The mark the learner put on it, or none for the mark expected there and missing. Left out,
 	// any wrong mark on the place matches.
 	Mark *WrongMarkMark `json:"mark,omitzero"`
 	// What the buddy says: it names the mistake rather than the answer.
@@ -412,7 +409,7 @@ type WrongMark struct {
 
 // WrongMarkMark is the type of lesson.schema.json#/$defs/wrong_mark/properties/mark.
 //
-// The mark the learner drew on it, or none for the mark expected there and missing. Left out, any
+// The mark the learner put on it, or none for the mark expected there and missing. Left out, any
 // wrong mark on the place matches.
 type WrongMarkMark string
 
@@ -421,7 +418,6 @@ const (
 	WrongMarkMarkLoop     WrongMarkMark = "loop"
 	WrongMarkMarkCrossOut WrongMarkMark = "cross_out"
 	WrongMarkMarkMark     WrongMarkMark = "mark"
-	WrongMarkMarkBar      WrongMarkMark = "bar"
 	WrongMarkMarkTick     WrongMarkMark = "tick"
 	WrongMarkMarkCross    WrongMarkMark = "cross"
 	WrongMarkMarkNone     WrongMarkMark = "none"
@@ -429,12 +425,12 @@ const (
 
 // ExpectedMarksTap is the type of lesson.schema.json#/$defs/expected_marks/properties/tap.
 //
-// The mark a tap puts on a part of the widget on this step: a tap on a part that holds no other
-// place puts it on — a cross, or a ring round it —, a second takes it off, and any number of parts
-// may hold it; with tick, a tap puts ✓, a second turns it to ✗, cross, and a third takes it off, as
-// a cell of a table is filled in. The pen draws on such a step, but its strokes on the parts are
-// not read, as scratch; a stroke on a word marks it still. The marks a tap put or the program laid
-// on an earlier step of the stage stay, and take no tap.
+// The mark a tap puts on a part of the widget on this step, which a step that expects a new mark on
+// a part has: a tap on a part that holds no other place puts it on — a cross, or a ring round it —,
+// a second takes it off, and any number of parts may hold it; with tick, a tap puts ✓, a second
+// turns it to ✗, cross, and a third takes it off, as a cell of a table is filled in. No stroke on a
+// part is read, on this step or any, as scratch; a stroke on a word marks it. The marks a tap put
+// or the program laid on an earlier step of the stage stay, and take no tap.
 type ExpectedMarksTap string
 
 // The values of ExpectedMarksTap.

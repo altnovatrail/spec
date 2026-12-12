@@ -1626,15 +1626,24 @@ test("the steps of an interactive segment name its scenes, their places once eac
   const lessonOf = (steps, scenes = { cards: { scene: {} } }) => ({ segments: [{ explanation: [{ text: "Signs." }] }, { interactive: { kind: "cards", scene_schema: 1, scenes, walkthrough: { steps } } }] });
   const breaches = (lesson) => Object.fromEntries(lessonRuleBreaches(lesson));
   const marks = (places, extra = {}) => ({ marks: { places, otherwise: "Look again.", ...extra } });
-  assert.deepEqual(breaches(lessonOf([step(), step({ statement: [{ word: "horns", text: "horns" }, { text: " and " }, { word: "hat", text: "a hat" }], ...marks([{ group: ["A", "B"], mark: "loop" }, { place: "C", mark: "cross_out" }], { wrong: [{ place: "D", text: "D?" }] }) })])), {});
+  assert.deepEqual(breaches(lessonOf([step(), step({ statement: [{ word: "horns", text: "horns" }, { text: " and " }, { word: "hat", text: "a hat" }], ...marks([{ place: "horns", mark: "mark" }, { place: "C", mark: "cross_out" }], { tap: "cross_out", wrong: [{ place: "D", text: "D?" }] }) })])), {});
+  assert.deepEqual(breaches(lessonOf([step({ statement: [{ word: "horns", text: "horns" }], ...marks([{ place: "horns", mark: "mark" }], { wrong: [{ place: "A", text: "A?" }] }) })])), {
+    "lesson.step-places": '#/segments/1/interactive/walkthrough/steps/0/marks: "A" is a part of the widget whose mark stays from no earlier step of the stage, and a step of no tap reads no mark on a part: it expects marks on words alone',
+  });
   assert.deepEqual(breaches(lessonOf([step({ view: { scene: "hats", moves: [] } })])), {
     "lesson.scene-names": '#/segments/1/interactive/walkthrough/steps/0/view/scene: "hats" is no scene of the segment',
   });
   assert.deepEqual(breaches(lessonOf([step()], { cards: { scene: {} }, hats: { scene: {} } })), { "lesson.scene-names": '#/segments/1/interactive/scenes: "hats" is the scene of no step\'s view' });
   assert.deepEqual(breaches(lessonOf([step({ statement: [{ word: "sign", text: "horns" }, { word: "sign", text: "hat" }] })])), { "lesson.step-places": '#/segments/1/interactive/walkthrough/steps/0/statement: the word "sign" has its ID twice' });
-  assert.deepEqual(breaches(lessonOf([step(marks([{ group: ["A", "B"], mark: "loop" }, { place: "B", mark: "cross_out" }]))])), { "lesson.step-places": '#/segments/1/interactive/walkthrough/steps/0/marks/places: the place "B" stands twice, and a place has one mark expected' });
-  assert.deepEqual(breaches(lessonOf([step(marks([{ place: "A", mark: "loop" }], { others: "ignored", wrong: [{ place: "A", mark: "none", text: "A?" }, { place: "B", text: "B?" }] }))])), {
+  assert.deepEqual(breaches(lessonOf([step(marks([{ place: "B", mark: "loop" }, { place: "B", mark: "cross_out" }], { tap: "loop" }))])), { "lesson.step-places": '#/segments/1/interactive/walkthrough/steps/0/marks/places: the place "B" stands twice, and a place has one mark expected' });
+  assert.deepEqual(breaches(lessonOf([step(marks([{ place: "A", mark: "loop" }], { tap: "loop", others: "ignored", wrong: [{ place: "A", mark: "none", text: "A?" }, { place: "B", text: "B?" }] }))])), {
     "lesson.step-places": '#/segments/1/interactive/walkthrough/steps/0/marks/wrong: "B" is no place the step expects a mark on, and marks on other places are ignored',
+  });
+  const words = { statement: [{ word: "horns", text: "horns" }] };
+  const tapped = step(marks([{ place: "C", mark: "cross_out" }], { tap: "cross_out" }));
+  assert.deepEqual(breaches(lessonOf([tapped, step({ ...words, ...marks([{ place: "horns", mark: "mark" }, { place: "C", mark: "cross_out" }], { wrong: [{ place: "C", text: "C?" }] }) })])), {}, "a step of no tap names the mark that stays on a part");
+  assert.deepEqual(breaches(lessonOf([tapped, step({ ...words, ...marks([{ place: "horns", mark: "mark" }, { place: "C", mark: "cross_out" }, { place: "D", mark: "cross_out" }]) })])), {
+    "lesson.step-places": '#/segments/1/interactive/walkthrough/steps/1/marks: "D" is a part of the widget whose mark stays from no earlier step of the stage, and a step of no tap reads no mark on a part: it expects marks on words alone',
   });
   assert.deepEqual(breaches(lessonOf([step({ fork: { options: [{ text: "One", right: false }, { text: "Two" }] } })])), { "lesson.fork-right": "#/segments/1/interactive/walkthrough/steps/0/fork: no option is right" });
   assert.deepEqual(breaches(lessonOf([step({ fork: { options: [{ text: "One" }, { text: "Two", right: true }] } })])), {});

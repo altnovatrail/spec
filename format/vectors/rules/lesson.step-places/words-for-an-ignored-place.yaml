@@ -15,9 +15,10 @@ segments:
       walkthrough:
         steps:
           - stage: key
-            lines: [Circle A.]
+            lines: [Tap A to ring it.]
             view: {scene: horns, moves: []}
             marks:
+              tap: loop
               places: [{place: A, mark: loop}]
               others: ignored
               wrong:

@@ -4,53 +4,27 @@ package formatv0
 
 // MarkVector is the type of mark-vector.schema.json.
 //
-// A test vector of the reading of marks, vectors/marks/<case>.yaml: the places of a step and the
-// learner's strokes, in the paper's units, and the marks that the reading gives. It describes no
-// part of a module.
+// A test vector of the reading of marks, vectors/marks/<case>.yaml: the words of a step's statement
+// and the learner's strokes, in the paper's units, and the words that the strokes mark. It
+// describes no part of a module.
 type MarkVector struct {
-	// The places that the strokes are read against, each ID once; where two that hold half a stroke
-	// lie neither within the other and hold the same share of it, the first of them takes it.
-	Places []ReadPlace `json:"places"`
+	// The words of the statement that the strokes are read against, each ID once.
+	Words []Word `json:"words"`
 	// The learner's strokes, in the order they were drawn.
 	Strokes [][]Point `json:"strokes"`
-	// Every mark that the reading gives, each once, in any order: on one place, or a loop round a
-	// group of places, its places in any order.
-	Marks []ExpectedMark `json:"marks"`
-	// The place, or the group of places, that the last loop drawn circles; left out when no loop
-	// circles one.
-	LastLoop *LastLoop `json:"last_loop,omitzero"`
+	// Every word that the strokes mark, each once, in any order.
+	Marked []PlaceID `json:"marked"`
 }
 
-// ReadPlace is the type of mark-vector.schema.json#/$defs/read_place.
+// Word is the type of mark-vector.schema.json#/$defs/word.
 //
-// A place as the reading takes it: its ID, how it is read, its box and its outline.
-type ReadPlace struct {
-	// The place's ID.
+// A word of the step's statement as the reading takes it: its ID and its box.
+type Word struct {
+	// The word's ID.
 	ID PlaceID `json:"id"`
-	// How the place is read, left out for a part read as any part: word, a word of the step's
-	// statement; cell, a part the step expects a tick or a cross on; gap, a part the step expects a
-	// bar in.
-	As *ReadPlaceAs `json:"as,omitzero"`
 	// Its box.
 	Box Box `json:"box"`
-	// Of a part whose widget reports one, its outline: one polygon or more, within the box, each of
-	// an area above 0, which the place is read against in place of its box.
-	Outline []Polygon `json:"outline,omitzero"`
 }
-
-// ReadPlaceAs is the type of mark-vector.schema.json#/$defs/read_place/properties/as.
-//
-// How the place is read, left out for a part read as any part: word, a word of the step's
-// statement; cell, a part the step expects a tick or a cross on; gap, a part the step expects a bar
-// in.
-type ReadPlaceAs string
-
-// The values of ReadPlaceAs.
-const (
-	ReadPlaceAsWord ReadPlaceAs = "word"
-	ReadPlaceAsCell ReadPlaceAs = "cell"
-	ReadPlaceAsGap  ReadPlaceAs = "gap"
-)
 
 // Box is the type of mark-vector.schema.json#/$defs/box.
 //
@@ -66,23 +40,7 @@ type Box struct {
 	Height float64 `json:"height"`
 }
 
-// Polygon is the type of mark-vector.schema.json#/$defs/polygon.
-//
-// A polygon: its corners in order round it, the last joined to the first, its sides crossing none
-// of the others.
-type Polygon []Point
-
 // Point is the type of mark-vector.schema.json#/$defs/point.
 //
 // A point in the paper's units, [x, y]: its distance from the left edge, then from the top edge.
 type Point []float64
-
-// LastLoop is the type of mark-vector.schema.json#/$defs/last_loop.
-//
-// What a loop circles: one place, or a group of places.
-type LastLoop struct {
-	// The one place it circles.
-	Place *PlaceID `json:"place,omitzero"`
-	// The places it circles together, in any order.
-	Group []PlaceID `json:"group,omitzero"`
-}

@@ -78,35 +78,47 @@ test("the lines of the sources the README cites open the parts it names", () => 
 test("the lesson reads the marks of every vector of format/vectors/marks/ as the format's reader", async () => {
   const folder = path.join(ROOT, "format", "vectors", "marks");
   const files = fs.readdirSync(folder).filter((name) => name.endsWith(".yaml"));
-  assert.ok(files.length > 10, "the vectors of the reading of marks are there");
+  assert.ok(files.length >= 6, "the vectors of the reading of marks are there");
   const { app } = await mountOwn({ Lesson: await readSource("Lesson") }, "Lesson", { device: "ipad" });
   const lesson = app.find("Lesson")[0].comp;
   for (const name of files) {
     const vector = YAML.parse(fs.readFileSync(path.join(folder, name), "utf8"));
-    assert.deepEqual(lesson.readMarks(vector.places, vector.strokes), readMarks(vector.places, vector.strokes), name);
+    assert.deepEqual(lesson.readMarks(vector.words, vector.strokes), readMarks(vector.words, vector.strokes), name);
   }
 });
 
-// The lesson judges a step by the format's check marks: the marks expected, the last loop alone where
-// one loop is expected, the marks on other places unless they are ignored, a group whatever its order,
-// and the first entry of wrong that matches, its words and its trap, a ring round each place or group that holds a wrong
-// mark, and none round a place that only lacks its mark.
+// The lesson judges a step by the format's check marks: the marks expected, the marks on other places
+// unless they are ignored, and the first entry of wrong that matches, its words and its trap, a ring
+// round each place that holds a wrong mark, and none round a place that only lacks its mark.
 test("the lesson judges a step's marks by the format's check marks", async () => {
   const { app } = await mountOwn({ Lesson: await readSource("Lesson") }, "Lesson", { device: "ipad" });
-  const judge = (check, marks, lastLoop = null) => app.find("Lesson")[0].comp.judgeMarks(check, { marks, lastLoop });
-  const loopOnB = { places: [{ place: "B", mark: "loop" }], otherwise: "Circle it.", wrong: [{ place: "A", mark: "loop", trap: true, text: "A has a hat." }] };
-  const loops = [{ place: "A", mark: "loop" }, { place: "B", mark: "loop" }];
-  assert.deepEqual(judge(loopOnB, loops, { place: "B" }), { right: true }, "one loop expected: an earlier loop is not the answer");
-  assert.deepEqual(judge(loopOnB, loops, { place: "A" }), { right: false, text: "A has a hat.", trap: true, rings: [["A"]] }, "the last loop is, and B, which only lacks its loop, has no ring");
-  assert.deepEqual(judge(loopOnB, [], null), { right: false, text: "Circle it.", trap: false, rings: [] }, "nothing drawn: otherwise, and no ring to show the answer");
-  const crossed = { places: [{ place: "A", mark: "cross_out" }], otherwise: "Cross out A." };
+  const judge = (check, marks) => app.find("Lesson")[0].comp.judgeMarks(check, marks);
+  const loopOnB = { tap: "loop", places: [{ place: "B", mark: "loop" }], otherwise: "Tap it.", wrong: [{ place: "A", mark: "loop", trap: true, text: "A has a hat." }] };
+  assert.deepEqual(judge(loopOnB, [{ place: "B", mark: "loop" }]), { right: true });
+  assert.deepEqual(judge(loopOnB, [{ place: "A", mark: "loop" }, { place: "B", mark: "loop" }]), { right: false, text: "A has a hat.", trap: true, rings: ["A"] }, "a ring on A too");
+  assert.deepEqual(judge(loopOnB, [{ place: "A", mark: "loop" }]), { right: false, text: "A has a hat.", trap: true, rings: ["A"] }, "B, which only lacks its ring, has no ring of a verdict");
+  assert.deepEqual(judge(loopOnB, []), { right: false, text: "Tap it.", trap: false, rings: [] }, "nothing put: otherwise, and no ring to show the answer");
+  const crossed = { tap: "cross_out", places: [{ place: "A", mark: "cross_out" }], otherwise: "Cross out A." };
   const extra = [{ place: "A", mark: "cross_out" }, { place: "C", mark: "mark" }];
-  assert.deepEqual(judge(crossed, extra), { right: false, text: "Cross out A.", trap: false, rings: [["C"]] }, "a mark on another place is wrong");
+  assert.deepEqual(judge(crossed, extra), { right: false, text: "Cross out A.", trap: false, rings: ["C"] }, "a mark on another place is wrong");
   assert.deepEqual(judge({ ...crossed, others: "ignored" }, extra), { right: true }, "unless the others are ignored");
-  const group = { places: [{ group: ["A", "B"], mark: "loop" }], otherwise: "Circle both." };
-  assert.deepEqual(judge(group, [{ group: ["B", "A"], mark: "loop" }], { group: ["B", "A"] }), { right: true }, "a group whatever its order");
-  const hats = { ...group, wrong: [{ place: "B", mark: "loop", text: "B has a hat." }] };
-  assert.deepEqual(judge(hats, [{ group: ["A", "B", "C"], mark: "loop" }], { group: ["A", "B", "C"] }), { right: false, text: "B has a hat.", trap: false, rings: [["A", "B", "C"]] }, "a wrong group: one ring, an entry of any of its places");
+});
+
+// No stroke on a part is read: on Key's step 1, which expects the question's words, a ring drawn
+// round a card leaves the sheet empty for Check.
+test("a stroke on a card is scratch on a step of the pen too", async () => {
+  const { app } = await drawState("signs-key-1-lit", "ipad");
+  const lesson = () => app.find("Lesson")[0].comp;
+  lesson().setState({ ink: {} });
+  app.settle();
+  const b = lesson().boxes();
+  const { x, y, width, height } = b.A;
+  const ring = Array.from({ length: 41 }, (_, i) => [x + width / 2 + Math.cos((i / 40) * 2 * Math.PI) * width * 0.6, y + height / 2 + Math.sin((i / 40) * 2 * Math.PI) * height * 0.6]);
+  lesson().addStrokes([ring]);
+  app.settle();
+  lesson().check();
+  app.settle();
+  assert.equal(lesson().state.verdict.title, "The sheet is empty");
 });
 
 test("after Correct the step is done: no card or cell takes a tap, and Next fixes its marks as judged", async () => {
@@ -203,7 +215,7 @@ test("the next step of Key opens with the question clean and its signs under the
   const { kept, ink } = lesson().state;
   assert.deepEqual(kept.key, ["horns", "no-hat"], "both signs kept");
   const words = lesson().layout().P.words;
-  const marked = lesson().readMarks(words, ink.key.map((st) => st.pts)).marks;
+  const marked = lesson().readMarks(words, ink.key.map((st) => st.pts));
   assert.deepEqual(marked, [], "no stroke left on the question");
   assert.deepEqual(lesson().state.prog.key.map((m) => m.place), ["A", "C"], "the taps of step 2 stay");
   const lit = app.vals("Lesson").P.tokens.filter((tk) => tk.litOp === 1).map((tk) => tk.word);

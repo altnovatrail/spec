@@ -38,11 +38,12 @@ segments:
         steps:
           - stage: key
             role: try
-            instruction: Circle every post.
-            lines: [Circle every post of the fence, and count them.]
+            instruction: Tap every post.
+            lines: [Ring every post of the fence with a tap, and count them.]
             praise: "7 posts, and one gap fewer between them."
             view: {scene: fence, moves: [], hidden: [M]}
             marks:
+              tap: loop
               places:
                 - {place: A, mark: loop}
                 - {place: C, mark: loop}
@@ -54,5 +55,5 @@ segments:
               wrong:
                 - {place: A, mark: none, text: The fence begins with a post.}
                 - {place: M, mark: none, text: The fence ends with a post.}
-              otherwise: Circle the posts alone, not the gaps.
+              otherwise: Ring the posts alone, not the gaps.
   - task: gaps-ladder-1
