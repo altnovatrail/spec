@@ -1410,11 +1410,12 @@ export interface CanvasElement extends HTMLElement {
    * of no tap.
    * While it is set on a paper of a lesson, a press of the pen on the tracing paper that lifts
    * within 10 CSS px of where it came down, over a part that holds no other place — a card, not
-   * its group, a cell, not its row — and that no `keep` fixed, writes no stroke: it puts the mark
+   * its group, a cell, not its row —, that `tapOn` admits and that no `keep` fixed, writes no
+   * stroke: it puts the mark
    * on the part, or takes off the one the program put there; with "tick" it puts ✓, "tick", on a
    * part that holds none, turns it to ✗, "cross", and takes ✗ off, as a cell is filled in —, a
-   * `mark` of the history with a `historychange`; a press over a part a `keep` fixed, or over any
-   * part after a "right" till the next Check, step moved on, paper or history, does nothing, and
+   * `mark` of the history with a `historychange`; a press over a part `tapOn` does not admit, or
+   * one a `keep` fixed, or over any part after a "right" till the next Check, step moved on, paper or history, does nothing, and
    * one elsewhere is a stroke, as any. The element draws the program's marks over the widget and
    * under the strokes, a crossed-out part faded under an even cross, a loop as a ring round the
    * part, and ✓ and ✗ in the part's middle, wherever the step and the tap.
@@ -1422,6 +1423,15 @@ export interface CanvasElement extends HTMLElement {
    * TypeError.
    */
   tapMark: "cross_out" | "loop" | "tick" | undefined;
+  /**
+   * The parts a tap takes on the step of a lesson shown, as its check's `tap_on` says, by their
+   * IDs: each part named, and each part whose middle a part named holds, by its outline if it has
+   * one, else its box — a group's cards, a column's cells. A tap over a part it does not admit does
+   * nothing, and writes no stroke. `undefined`, as an element comes, admits every part. The
+   * consumer sets it with `tapMark`, for each step. A value that is no array of strings is a
+   * TypeError.
+   */
+  tapOn: readonly string[] | undefined;
   /**
    * Judges the learner's marks on a step of a lesson by its check marks, `marks` of the step, at
    * once and on the device: the element reads the strokes on the tracing paper, by the module

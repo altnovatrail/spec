@@ -507,25 +507,25 @@ const STEPS = {
   'key-2': { stage: 'key', role: 'try', statement: KEY_Q, instruction: 'Tap every creature without horns.', scene: 'key',
     lines: ['First sign: horns. Tap every creature that has no horns, and it goes. Tap it again to bring it back.'], leading_question: 'Point at each card and ask: horns?', hint: { handle: 'highlight', arguments: { parts: ['A'] } },
     praise: 'Yes: C and D have no horns. Out they go.',
-    marks: { tap: 'cross_out', places: SIGNS_MARKED.concat(out('C', 'D')), otherwise: 'Look at the question again: horns, and no hat.',
+    marks: { tap: 'cross_out', tap_on: ['cards'], places: SIGNS_MARKED.concat(out('C', 'D')), otherwise: 'Look at the question again: horns, and no hat.',
       wrong: ['A', 'B', 'E'].map((id) => ({ place: id, mark: 'cross_out', text: id + ' has horns. Tap only the ones without horns.' }))
         .concat(['C', 'D'].map((id) => ({ place: id, mark: 'none', text: 'A creature without horns is still there. Point at each card and ask: horns?' }))) } },
   'key-3': { stage: 'key', role: 'conclude', statement: KEY_Q, instruction: 'Tap every creature with a hat. The one that is left is the answer.', scene: 'key',
     lines: ['Second sign: no hat. Tap every creature with a hat. Who is left?'], leading_question: 'Point at each card that is left and ask: a hat?', hint: { handle: 'highlight', arguments: { parts: ['A'] } },
     praise: 'Only B: horns, and no hat.',
-    marks: { tap: 'cross_out', places: SIGNS_MARKED.concat(out('C', 'D', 'A', 'E')), lays: [{ place: 'B', mark: 'loop' }], otherwise: 'Look at each card again: horns, and no hat.',
+    marks: { tap: 'cross_out', tap_on: ['cards'], places: SIGNS_MARKED.concat(out('C', 'D', 'A', 'E')), lays: [{ place: 'B', mark: 'loop' }], otherwise: 'Look at each card again: horns, and no hat.',
       wrong: [{ place: 'B', mark: 'cross_out', text: 'B has no hat. Tap only the ones with a hat.' },
         { place: 'A', mark: 'none', trap: true, text: 'A has horns — and a hat as well. One sign is not enough.' }, { place: 'E', mark: 'none', trap: true, text: 'E has horns — and a hat as well. One sign is not enough.' }] } },
   'key-4': { stage: 'key', role: 'record', statement: KEY_Q, instruction: 'Tap every cell of the table: once for ✓, twice for ✗.', scene: 'key', table: true,
     lines: ['Now the same as a table, as in your notebook: ✓ if the card fits the sign, ✗ if not. Tap a cell once for ✓, again for ✗, and once more to empty it.'], leading_question: 'Row A: horns? Then: no hat?', hint: { handle: 'highlight', arguments: { parts: ['A-horns', 'A-no-hat'] } },
     praise: 'Only B’s row has two ticks. A table keeps the second sign from slipping away.',
-    marks: { tap: 'tick', others: 'ignored', places: cells().map(({ place, mark }) => ({ place, mark })),
+    marks: { tap: 'tick', tap_on: ['col-horns', 'col-no-hat'], others: 'ignored', places: cells().map(({ place, mark }) => ({ place, mark })),
       wrong: cells().map((c) => ({ place: c.place, mark: c.mark === 'tick' ? 'cross' : 'tick', text: c.sign === 'horns' ? 'Row ' + c.row + ': does ' + c.row + ' have horns?' : 'Row ' + c.row + ': is ' + c.row + ' without a hat?' })),
       otherwise: 'Some cells are still empty. A tick or a cross in every cell.' } },
   fork: { stage: 'fork', statement: [{ text: 'How many creatures have spots and two eyes?' }], instruction: 'Tap every creature with spots and two eyes.', scene: 'fork',
     lines: ['How many creatures have spots and two eyes? Work it out your own way — the pen is yours — then tap each of them, and it gets a ring. Tap it again to take the ring off.'], leading_question: 'Which two signs does the question name? Check both on every card.', hint: { handle: 'highlight', arguments: { parts: ['A'] } },
     praise: 'Yes — two of them: A and B. Each has both signs.',
-    marks: { tap: 'loop', places: [{ place: 'A', mark: 'loop' }, { place: 'B', mark: 'loop' }], otherwise: 'Tap every creature with spots and two eyes.',
+    marks: { tap: 'loop', tap_on: ['cards'], places: [{ place: 'A', mark: 'loop' }, { place: 'B', mark: 'loop' }], otherwise: 'Tap every creature with spots and two eyes.',
       wrong: [{ place: 'C', mark: 'loop', trap: true, text: 'C has spots — but does it have two eyes? One sign is not enough.' }]
         .concat(['D', 'E', 'F'].map((id) => ({ place: id, mark: 'loop', text: id + ' has stripes, not spots.' })))
         .concat(['A', 'B'].map((id) => ({ place: id, mark: 'none', text: 'A creature with spots and two eyes has no ring yet. Check every card.' }))) } },
@@ -548,12 +548,11 @@ const STEPS = {
     lines: ['Which task is like today’s? No need to solve it — just tap it.'], leading_question: 'Look for a task that names several signs at once.',
     praise: 'Yes! Several signs at once — three apples, and no pears.',
     state: { state: { picked: 'q2' }, wrong: [{ state: { picked: 'q1' }, text: 'That one counts one kind of thing — it is Counting in a picture.' }, { state: { picked: 'q3' }, text: 'That one compares weights — it is Which is heavier.' }], otherwise: 'Look again: which one names several signs?' } },
-  box: { stage: 'box', statement: [{ text: 'These are Bips. These are not Bips. Which one is a Bip?' }], instruction: 'Tap every one that is not a Bip. The one that is left is the Bip.', scene: 'bips',
-    lines: ['Bips again! Now check every sign: tap the ones that are not Bips, and they go. Who is left?'], leading_question: 'What do all three Bips have? Check those signs on A, then on B…', hint: { handle: 'highlight', arguments: { parts: ['bips'] } },
+  box: { stage: 'box', statement: [{ text: 'These are Bips. These are not Bips. Which one is a Bip?' }], instruction: 'Find the Bip: tap away the others, one by one.', scene: 'bips',
+    lines: ['Bips again! Find the Bip: check every sign, and tap away the others, one by one. Who is left?'], leading_question: 'What do all three Bips have? Check those signs on A, then on B…', hint: { handle: 'highlight', arguments: { parts: ['bips'] } },
     praise: 'Yes! C has stripes and two eyes — like every Bip.',
-    marks: { tap: 'cross_out', places: out('A', 'B', 'D', 'E'), lays: [{ place: 'C', mark: 'loop' }], otherwise: 'Tap every one that is not a Bip. Check each sign on each card.',
+    marks: { tap: 'cross_out', tap_on: ['choices'], places: out('A', 'B', 'D', 'E'), lays: [{ place: 'C', mark: 'loop' }], otherwise: 'Find the Bip: tap away the others. Check each sign on each card.',
       wrong: [{ place: 'C', mark: 'cross_out', text: 'C has stripes and two eyes — like every Bip. Is it out?' },
-        ...['bip-1', 'bip-2', 'bip-3', 'not-bip-1', 'not-bip-2'].map((id) => ({ place: id, mark: 'cross_out', text: 'The Bips and the not-Bips up top are the clue. Tap only the cards below.' })),
         ...['A', 'B', 'D', 'E'].map((id) => ({ place: id, mark: 'none', text: 'One that is not a Bip is still there. What do all three Bips have? Check each sign on each card.' }))] } },
   // The second step of Box, a fork: why C is a Bip, or the grown-up told.
   why: { stage: 'box', lines: ['Why is C a Bip? Tell your grown-up — or choose the reason.'],
@@ -699,11 +698,13 @@ function widgetOf(L, step, top) {
     y += gh + L.rowGap;
     rules.push({ x: x + 1, y: Math.round(y), w: w - 2, h: 1 });
     y += L.rowGap;
-    titles.push({ text: 'Which one is a Bip?', x: left, y: Math.round(y), size: L.capF, weight: 600, lh: L.titleH - 4, fg: '#3A3A3C' });
+    titles.push({ text: 'A to E', x: left, y: Math.round(y), size: L.capF, weight: 600, lh: L.titleH - 4, fg: '#3A3A3C' });
+    parts.push({ id: 'choices', box: { x: left, y: Math.round(y), width: innerW, height: L.titleH + 2 + cardH(L.sz.opt) } });
     y += L.titleH + 2;
     row(SCENES.bips.cards, L.sz.opt);
     y += cardH(L.sz.opt);
   } else if (scene === 'key' || scene === 'solo' || scene === 'solo4') {
+    parts.push({ id: 'cards', box: { x: left, y: Math.round(y), width: innerW, height: cardH(L.sz.opt) } });
     row(SCENES[scene].cards, L.sz.opt);
     y += cardH(L.sz.opt);
     if (step.table) {
@@ -730,6 +731,7 @@ function widgetOf(L, step, top) {
       y += th;
     }
   } else if (scene === 'fork') {
+    parts.push({ id: 'cards', box: { x: left, y: Math.round(y), width: innerW, height: cardH(L.sz.six) } });
     row(SCENES.fork.cards, L.sz.six);
     y += cardH(L.sz.six);
   } else if (scene === 'recognize') {
@@ -820,14 +822,26 @@ class Component extends DCLogic {
   // it holds taken off; a tap of tick goes round, ✓, then ✗, then none. A part whose mark an earlier step fixed takes no tap, and none takes one once the step is right.
   tapPart(id) {
     const tap = (this.step().marks || {}).tap, list = this.progOf(), held = list.find((m) => m.place === id);
-    if (!tap || this.state.ok || (held && held.fixed)) return;
+    if (!tap || this.state.ok || (held && held.fixed) || !this.takesTap(id)) return;
     const mark = !held ? tap : tap === 'tick' && held.mark === 'tick' ? 'cross' : null, rest = list.filter((m) => m !== held);
     this.setState(this.inkChanged(mark ? rest.concat([{ place: id, mark, fixed: false, laid: false }]) : rest));
   }
-  // The innermost part of the widget under a point of the sheet, by its box.
+  // Whether a part takes a tap on the step shown, as canvas has it: it holds the middle of no smaller part — a card, not its
+  // group —, and the step's tap_on names it or a part that holds its middle — a group its cards, a column its cells.
+  takesTap(id) {
+    const { W } = this.layout(), parts = W ? W.parts : [], on = (this.step().marks || {}).tap_on || [], part = parts.find((pt) => pt.id === id);
+    if (!part) return false;
+    const mid = (b) => [b.x + b.width / 2, b.y + b.height / 2], area = (b) => b.width * b.height;
+    const holds = (b, [px, py]) => px >= b.x && px <= b.x + b.width && py >= b.y && py <= b.y + b.height;
+    if (parts.some((o) => area(o.box) < area(part.box) && holds(part.box, mid(o.box)))) return false;
+    return parts.some((o) => on.includes(o.id) && (o.id === id || holds(o.box, mid(part.box))));
+  }
+  // The innermost part of the widget under a point of the sheet, by its box, of those that hold the middle of no smaller part, as
+  // canvas has it: a press on a group's room between its cards is a stroke.
   partAt(p) {
-    const { W } = this.layout(), area = (b) => b.width * b.height;
-    const under = (W ? W.parts : []).filter((pt) => p[0] >= pt.box.x && p[0] <= pt.box.x + pt.box.width && p[1] >= pt.box.y && p[1] <= pt.box.y + pt.box.height);
+    const { W } = this.layout(), area = (b) => b.width * b.height, parts = W ? W.parts : [];
+    const holds = (b, [px, py]) => px >= b.x && px <= b.x + b.width && py >= b.y && py <= b.y + b.height, mid = (b) => [b.x + b.width / 2, b.y + b.height / 2];
+    const under = parts.filter((pt) => holds(pt.box, p) && !parts.some((o) => area(o.box) < area(pt.box) && holds(pt.box, mid(o.box))));
     return under.length ? under.reduce((a, b) => (area(b.box) < area(a.box) ? b : a)).id : null;
   }
   fresh(extra) { return { verdict: null, rings: [], ok: false, hint: false, trap: false, opts: false, pop: null, mark: null, finding: null, rung: null, raised: 0, read: false, ...extra }; }
@@ -967,11 +981,11 @@ class Component extends DCLogic {
         bg: group === 'bips' ? '#E8F1FD' : solo ? 'rgba(245,245,247,0.92)' : '#F5F5F7', ring: 'none', hasTag: false, tag: '', tagBg: '#636366',
         aria: describe(c, label), pick: null, tab: '-1', pressed: 'false', cursor: 'default', fade: 1, hasCross: false, crossOp: 1, hasRing: false };
       // The program's marks on the card: crossed out, faded under a red cross, fainter once an earlier step fixed it; the one left ringed green.
-      // On a step of tap every card takes a tap, a card of a group of clues too, as canvas has it: a part that holds no other.
+      // On a step of tap only the cards its tap_on admits take a tap: the cards to sift, never a group of clues.
       const held = (s.prog[inkOf(at)] || []).filter((m) => m.place === c.id), cross = held.find((m) => m.mark === 'cross_out');
       if (cross) Object.assign(o, { fade: 0.32, hasCross: true, crossOp: cross.fixed ? 0.45 : 1, aria: o.aria + ' — crossed out' });
       if (held.some((m) => m.mark === 'loop')) Object.assign(o, { hasRing: true, aria: o.aria + ' — ringed' });
-      if (tapStep && !s.ok && !held.some((m) => m.fixed)) Object.assign(o, { pick: () => this.tapPart(c.id), tab: '0', pressed: String(held.length > 0), cursor: 'pointer' });
+      if (tapStep && !s.ok && !held.some((m) => m.fixed) && this.takesTap(c.id)) Object.assign(o, { pick: () => this.tapPart(c.id), tab: '0', pressed: String(held.length > 0), cursor: 'pointer' });
       if (at === 'riddle' && !group) {
         const on = s.pick1 === c.id;
         Object.assign(o, { pick: () => set({ pick1: c.id }), tab: '0', cursor: 'pointer', pressed: String(on), ring: on ? '0 0 0 3px #0071E3' : 'none', hasTag: on, tag: 'my pick', tagBg: '#0071E3' });
@@ -988,7 +1002,7 @@ class Component extends DCLogic {
         const held = (s.prog[inkOf(at)] || []).find((m) => m.place === c.id), sign = c.id.slice(c.id.indexOf('-') + 1), text = held ? (held.mark === 'tick' ? '✓' : '✗') : '';
         return { ...c, text, size: Math.round(c.h * 0.6), fg: held && held.mark === 'tick' ? '#1D8F4E' : '#C2402A', bg: shownIds.includes(c.id) ? '#D6E7FC' : c.bg,
           aria: 'Row ' + c.id.split('-')[0] + ', ' + sign.replace('-', ' ') + ': ' + (held ? (held.mark === 'tick' ? 'tick' : 'cross') : 'empty'),
-          ...(tapStep && !s.ok && !(held && held.fixed) ? { pick: () => this.tapPart(c.id), tab: '0', cursor: 'pointer' } : { pick: null, tab: '-1', cursor: 'default' }) };
+          ...(tapStep && !s.ok && !(held && held.fixed) && this.takesTap(c.id) ? { pick: () => this.tapPart(c.id), tab: '0', cursor: 'pointer' } : { pick: null, tab: '-1', cursor: 'default' }) };
       }), hasTable: !!W.table, table: W.table || { x: 0, y: 0, w: 0, h: 0 },
       tasks: W.tasks.map(({ t, box: b }) => {
         const on = s.recog === t.id;

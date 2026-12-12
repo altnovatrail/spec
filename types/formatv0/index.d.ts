@@ -1567,13 +1567,20 @@ export interface ExpectedMarks {
   readonly wrong?: readonly WrongMark[];
   /**
    * The mark a tap puts on a part of the widget on this step, which a step that expects a new mark
-   * on a part has: a tap on a part that holds no other place puts it on — a cross, or a ring round
-   * it —, a second takes it off, and any number of parts may hold it; with tick, a tap puts ✓, a
-   * second turns it to ✗, cross, and a third takes it off, as a cell of a table is filled in. No
-   * stroke on a part is read, on this step or any, as scratch; a stroke on a word marks it. The
-   * marks a tap put or the program laid on an earlier step of the stage stay, and take no tap.
+   * on a part has, with tap_on: a tap on a part of tap_on that holds no other place puts it on — a
+   * cross, or a ring round it —, a second takes it off, and any number of parts may hold it; with
+   * tick, a tap puts ✓, a second turns it to ✗, cross, and a third takes it off, as a cell of a
+   * table is filled in. No stroke on a part is read, on this step or any, as scratch; a stroke on a
+   * word marks it. The marks a tap put or the program laid on an earlier step of the stage stay,
+   * and take no tap.
    */
   readonly tap?: ExpectedMarksTap;
+  /**
+   * Of a step with tap: the parts of the widget that take a tap, by their IDs — each part named,
+   * and each part whose middle it holds, as a group its cards or a column its cells. A tap on any
+   * other part does nothing, so a card shown as a clue is never crossed out.
+   */
+  readonly tap_on?: readonly PlaceID[];
   /**
    * Of a step with tap of cross_out or tick: the marks the program lays on parts once the step is
    * right, as a ring round the one card left, which stay for the stage as the tapped marks do.
@@ -1657,11 +1664,12 @@ export type WrongMarkMark = "loop" | "cross_out" | "mark" | "tick" | "cross" | "
  * ExpectedMarksTap is the type of lesson.schema.json#/$defs/expected_marks/properties/tap.
  *
  * The mark a tap puts on a part of the widget on this step, which a step that expects a new mark on
- * a part has: a tap on a part that holds no other place puts it on — a cross, or a ring round it —,
- * a second takes it off, and any number of parts may hold it; with tick, a tap puts ✓, a second
- * turns it to ✗, cross, and a third takes it off, as a cell of a table is filled in. No stroke on a
- * part is read, on this step or any, as scratch; a stroke on a word marks it. The marks a tap put
- * or the program laid on an earlier step of the stage stay, and take no tap.
+ * a part has, with tap_on: a tap on a part of tap_on that holds no other place puts it on — a
+ * cross, or a ring round it —, a second takes it off, and any number of parts may hold it; with
+ * tick, a tap puts ✓, a second turns it to ✗, cross, and a third takes it off, as a cell of a table
+ * is filled in. No stroke on a part is read, on this step or any, as scratch; a stroke on a word
+ * marks it. The marks a tap put or the program laid on an earlier step of the stage stay, and take
+ * no tap.
  */
 export type ExpectedMarksTap = "cross_out" | "loop" | "tick";
 

@@ -625,7 +625,7 @@ export function lessonRuleBreaches(lesson) {
 // mark and mark stands only on a word, and with others ignored the words for a wrong mark name only
 // a place it expects; on a step of no tap every place is a word or a part whose mark stays from an
 // earlier step of its stage, as no stroke on a part is read; on a
-// step of tap a part takes the tap's marks alone — a cross, a ring, or ✓ and ✗ for tick —, in places and
+// step of tap no word stands among the parts that take a tap, and a part takes the tap's marks alone — a cross, a ring, or ✓ and ✗ for tick —, in places and
 // in wrong, and the marks the program lays stand only there, but for a tap of loop, each on a part no entry of places names, once;
 // and a step that does not ignore others expects every mark an earlier step of its stage expects or
 // lays, as those marks stay for the stage (lesson.step-places); and a fork has a right option
@@ -662,6 +662,8 @@ function interactiveBreaches(segment, where, breaches) {
       const stayed = (entry, inPlaces) => earlier.has(entry.place) && (!inPlaces || earlier.get(entry.place) === entry.mark);
       const part = tap !== undefined ? undefined : [...step.marks.places.map((entry) => [entry, true]), ...(step.marks.wrong ?? []).map((entry) => [entry, false])].find(([entry, inPlaces]) => !isWord(entry.place) && !stayed(entry, inPlaces))?.[0];
       if (part) set("lesson.step-places", `${at}/marks: ${JSON.stringify(part.place)} is a part of the widget whose mark stays from no earlier step of the stage, and a step of no tap reads no mark on a part: it expects marks on words alone`);
+      const tappedWord = (step.marks.tap_on ?? []).find(isWord);
+      if (tappedWord !== undefined) set("lesson.step-places", `${at}/marks/tap_on: ${JSON.stringify(tappedWord)} is a word of the statement, and a word takes no tap`);
       const untappable = tap === undefined ? undefined : step.marks.places.find((entry) => !isWord(entry.place) && !tapped.includes(entry.mark));
       if (untappable) set("lesson.step-places", `${at}/marks/places: ${JSON.stringify(untappable.place)} expects ${untappable.mark}, but on a step of tap ${tap} a part takes that mark alone`);
       const untapped = tap === undefined ? undefined : (step.marks.wrong ?? []).find((entry) => !isWord(entry.place) && entry.mark !== undefined && entry.mark !== "none" && !tapped.includes(entry.mark));

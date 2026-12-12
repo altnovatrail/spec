@@ -1,0 +1,24 @@
+# error: dependentRequired at #/segments/0/interactive/walkthrough/steps/0/marks
+# A step of tap names the parts that take a tap, so that a card shown as a clue takes no mark.
+id: signs
+title: Signs
+skills: [attributes]
+segments:
+  - interactive:
+      kind: cards
+      scene_schema: 1
+      scenes:
+        horns:
+          scene:
+            groups:
+              - id: cards
+                cards: [{id: A}, {id: B}]
+      walkthrough:
+        steps:
+          - stage: key
+            lines: [Tap the one without horns.]
+            view: {scene: horns, moves: []}
+            marks:
+              tap: cross_out
+              places: [{place: B, mark: cross_out}]
+              otherwise: Look again.

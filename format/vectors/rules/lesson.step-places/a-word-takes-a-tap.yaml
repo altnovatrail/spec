@@ -1,0 +1,29 @@
+# A word of the statement stands among the parts that take a tap: a word takes its mark by the pen,
+# and a tap puts nothing on it.
+id: signs
+title: Signs
+skills: [attributes]
+segments:
+  - interactive:
+      kind: cards
+      scene_schema: 1
+      scenes:
+        horns:
+          scene:
+            groups:
+              - id: cards
+                cards: [{id: A}, {id: B}]
+      walkthrough:
+        steps:
+          - stage: key
+            statement:
+              - text: "Which has "
+              - {word: horns, text: horns}
+              - text: "?"
+            lines: [Tap the one without horns.]
+            view: {scene: horns, moves: []}
+            marks:
+              tap: cross_out
+              tap_on: [cards, horns]
+              places: [{place: horns, mark: mark}, {place: B, mark: cross_out}]
+              otherwise: Look again.

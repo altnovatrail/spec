@@ -37,6 +37,7 @@ segments:
             hint: {handle: highlight, arguments: {parts: [A]}}
             marks:
               tap: loop
+              tap_on: [cards]
               places: [{place: A, mark: loop}]
               wrong:
                 - {place: B, mark: loop, text: B has no horns., trap: true}
