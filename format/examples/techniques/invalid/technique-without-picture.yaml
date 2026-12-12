@@ -1,0 +1,6 @@
+# error: required at #/techniques/count-up
+# A technique with a title and a description but no picture: every technique has one.
+techniques:
+  count-up:
+    title: Count up in steps
+    description: Say the times table of the number out loud until you reach the product you need.

@@ -4,5 +4,15 @@ techniques:
   draw:
     title: Draw it
     description: Lines and dots are enough to see what the words of the task say.
+    picture:
+      picture: pictures/draw.png
+      alt: Dots drawn in a row, one for each thing of the task.
+      width: 240
+      height: 80
   small-numbers:
     title: Start small
+    picture:
+      picture: pictures/start-small.png
+      alt: A short row of dots beside a long one.
+      width: 240
+      height: 80

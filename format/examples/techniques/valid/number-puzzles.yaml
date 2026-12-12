@@ -1,6 +1,7 @@
 # The technique catalog of the module of number puzzles for grades 1–6: the eleven
 # techniques of mathtrail-standalone's site, in site/content/en/techniques.yaml at commit abf3b61,
-# each with its ID, its name as the title and what it is as the description. The site numbers them
+# each with its ID, its name as the title and what it is as the description, and a picture, which
+# the site has not, and here stands in for one. The site numbers them
 # 1 to 11 in three groups, and this version of the format gives them no numbers. They carry this
 # notice:
 #
@@ -29,33 +30,88 @@ techniques:
   draw:
     title: Draw the problem
     description: A picture or a diagram turns words into something you can look at. Lines, dots and arrows are enough; it does not have to be pretty.
+    picture:
+      picture: pictures/technique.png
+      alt: A picture of the technique at work.
+      width: 240
+      height: 120
   table:
     title: Make a table
     description: "When there are many clues, they are hard to keep in your head. A table keeps them for you: every clue is a cross, and where a row has one free cell left, that is the answer."
+    picture:
+      picture: pictures/technique.png
+      alt: A picture of the technique at work.
+      width: 240
+      height: 120
   small-numbers:
     title: Start with small numbers
     description: When the numbers are big and you cannot see where to start, solve the same problem with small numbers. Spot the rule, then apply it to the big ones.
+    picture:
+      picture: pictures/technique.png
+      alt: A picture of the technique at work.
+      width: 240
+      height: 120
   systematic:
     title: List systematically
     description: "Listing at random is bound to miss something or count it twice. Listing systematically goes in order: first by one feature, then by the next. A tree is handy for it."
+    picture:
+      picture: pictures/technique.png
+      alt: A picture of the technique at work.
+      width: 240
+      height: 120
   backwards:
     title: Work from the end
     description: "When you know how the story ends and are asked how it began, go backwards. Turn every action into its opposite: “ate” into “gave back”, “multiplied” into “divided”."
+    picture:
+      picture: pictures/technique.png
+      alt: A picture of the technique at work.
+      width: 240
+      height: 120
   all-the-same:
     title: Suppose they are all the same
     description: When a problem has things of two kinds, imagine they are all of one kind. Count how far the answer is off, and you will see how many have to be swapped.
+    picture:
+      picture: pictures/technique.png
+      alt: A picture of the technique at work.
+      width: 240
+      height: 120
   pattern:
     title: Look for a pattern
     description: Look at the first few steps and find what repeats. The repeating piece lets you jump far ahead without drawing everything in between.
+    picture:
+      picture: pictures/technique.png
+      alt: A picture of the technique at work.
+      width: 240
+      height: 120
   opposite:
     title: Suppose the opposite
     description: To prove that something cannot be, suppose it can, and follow the reasoning until you run into a contradiction. Almost every knights-and-liars problem is solved this way.
+    picture:
+      picture: pictures/technique.png
+      alt: A picture of the technique at work.
+      width: 240
+      height: 120
   parity:
     title: Watch the parity
     description: "Sometimes you need not know everything: it is enough to know whether a number is even or odd. If something switches between even and odd at every step, the number of steps tells you at once where you can end up and where you cannot."
+    picture:
+      picture: pictures/technique.png
+      alt: A picture of the technique at work.
+      width: 240
+      height: 120
   pigeonhole:
     title: Pigeons and pigeonholes
     description: If there are more pigeons than holes, some hole holds at least two pigeons. It sounds obvious, yet it proves things that seem impossible to check.
+    picture:
+      picture: pictures/technique.png
+      alt: A picture of the technique at work.
+      width: 240
+      height: 120
   mirror:
     title: Mirror the moves
     description: In two-player games the winner is often the one who can mirror the other's moves. Then you always have a reply, as long as your opponent has a move.
+    picture:
+      picture: pictures/technique.png
+      alt: A picture of the technique at work.
+      width: 240
+      height: 120

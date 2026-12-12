@@ -2,3 +2,8 @@ techniques:
   count-up:
     title: Count up in steps
     description: Say the times table of the number out loud until you reach the product you need.
+    picture:
+      picture: pictures/technique.png
+      alt: A picture of the technique at work.
+      width: 240
+      height: 120
