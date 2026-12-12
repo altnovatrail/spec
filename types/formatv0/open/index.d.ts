@@ -287,10 +287,10 @@ export type Traps = { readonly [field: string]: never };
  * fields marked x-open.
  *
  * The technique catalog of a module, techniques.yaml at the root of its folder: the ways of solving
- * that the module names and teaches, each under its local ID, with its title, what it is, and an
- * example and a picture of it at work. A task names the techniques that help in it, and which those
- * are is closed, in the task; a lesson names the technique it gives openly. Every field of the
- * catalog is open, as the skills of the skill graph are.
+ * that the module names and teaches, each under its local ID, with its title, a picture of it at
+ * work, and what it is and an example of it if it has them. A task names the techniques that help
+ * in it, and which those are is closed, in the task; a lesson names the technique it gives openly.
+ * Every field of the catalog is open, as the skills of the skill graph are.
  */
 export interface Techniques {
   /**
@@ -321,10 +321,11 @@ export interface Technique {
    */
   readonly example?: formatv0.Text;
   /**
-   * A picture of the technique at work, which the technique's card shows, such as a table of ticks
-   * and crosses drawn by hand.
+   * A picture of the technique at work, which every card of the technique shows: the things of a
+   * problem and the marks a pen makes on them, such as apples with a tick over each one counted.
+   * Every technique has one.
    */
-  readonly picture?: Picture;
+  readonly picture: Picture;
 }
 
 // The open views of the types of common.schema.json.

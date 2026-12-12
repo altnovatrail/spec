@@ -5,10 +5,10 @@ package formatv0
 // Techniques is the type of techniques.schema.json.
 //
 // The technique catalog of a module, techniques.yaml at the root of its folder: the ways of solving
-// that the module names and teaches, each under its local ID, with its title, what it is, and an
-// example and a picture of it at work. A task names the techniques that help in it, and which those
-// are is closed, in the task; a lesson names the technique it gives openly. Every field of the
-// catalog is open, as the skills of the skill graph are.
+// that the module names and teaches, each under its local ID, with its title, a picture of it at
+// work, and what it is and an example of it if it has them. A task names the techniques that help
+// in it, and which those are is closed, in the task; a lesson names the technique it gives openly.
+// Every field of the catalog is open, as the skills of the skill graph are.
 type Techniques struct {
 	// The module's techniques, each under its local ID. Their order carries no meaning, and this
 	// version gives them no numbers.
@@ -26,7 +26,8 @@ type Technique struct {
 	// An example of the technique at work, in the module's explanation language, which the
 	// technique's card shows: a problem in a line and how the technique solves it.
 	Example *Text `json:"example,omitzero"`
-	// A picture of the technique at work, which the technique's card shows, such as a table of
-	// ticks and crosses drawn by hand.
-	Picture *Picture `json:"picture,omitzero"`
+	// A picture of the technique at work, which every card of the technique shows: the things of a
+	// problem and the marks a pen makes on them, such as apples with a tick over each one counted.
+	// Every technique has one.
+	Picture Picture `json:"picture"`
 }

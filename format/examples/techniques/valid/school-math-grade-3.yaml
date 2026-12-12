@@ -4,8 +4,23 @@ techniques:
   count-up:
     title: Count up in steps
     description: Say the times table of the number out loud until you reach the product you need.
+    picture:
+      picture: pictures/technique.png
+      alt: A picture of the technique at work.
+      width: 240
+      height: 120
   undo-it:
     title: Undo it
     description: "To check a division, multiply back: the groups times the size of a group, plus what is left, is where you began."
+    picture:
+      picture: pictures/technique.png
+      alt: A picture of the technique at work.
+      width: 240
+      height: 120
   say-it-in-words:
     title: Say it in words
+    picture:
+      picture: pictures/technique.png
+      alt: A picture of the technique at work.
+      width: 240
+      height: 120

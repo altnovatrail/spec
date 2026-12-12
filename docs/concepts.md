@@ -189,7 +189,7 @@ A task without a deterministic check — a drawing, pronunciation, an essay — 
 - **A technique** is a strategy of solving that can be named and that can be taught. Examples: "start with small numbers", "find the verb", "draw the forces".
   - The technique catalog is the module's, the file `techniques.yaml`: the title and description of each technique. It is open, like the skills in the skill map, and which techniques help in a task is closed. In MathTrail's maths there are 11 of them, with numbers; there are no numbers in the catalog of format v0.
   - After a correct answer the tutor may ask which technique helped.
-  - From format 0.7 a technique may have an example and a picture of it at work, which its card in the box of techniques shows.
+  - From format 0.7 a technique has a picture of it at work, which every card of it shows, and may have an example.
 - **A class of problems** is a kind of problem that a learner learns to recognize by its signals in a statement and to solve with its tools, such as "find it by several signs at once". A technique is a tool, not a class. From format 0.7 the class catalog is the module's, the file `classes.yaml`: the title, the signals, the tools — techniques of the catalog — and the traps of each class. A task names its class, closed, and a lesson the class it teaches, open; the tools and the traps of a class are closed.
 - **The memo** is the module's, from format 0.7, the file `memo.yaml`: how an adult helps a learner with any of its tasks, in parts as an explanation is. Open.
 - **The solving steps** are the module's frame of solving one task, data of the format that the platform does not run: every task is solved on the sheet of a task from paper, with no steps. The module sets them:
