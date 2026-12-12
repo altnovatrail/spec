@@ -1,13 +1,12 @@
 # Any stroke on a word marks it, as a first-grader marks it on the sheet: a wave over the word, a
 # ring round it that takes in the question mark after it, a stroke down across it. A speck marks
 # nothing; nor does a stroke that runs from a word down onto a card, its middle far under the word:
-# it crosses the card out.
-places:
-  - {id: "which", as: word, box: {x: 10, "y": 24, width: 54, height: 22}}
-  - {id: "creature", as: word, box: {x: 72, "y": 24, width: 84, height: 22}}
-  - {id: "horns", as: word, box: {x: 178, "y": 24, width: 52, height: 22}}
-  - {id: "no-hat", as: word, box: {x: 268, "y": 24, width: 58, height: 22}}
-  - {id: "A", box: {x: 60, "y": 120, width: 80, height: 90}}
+# it lies on no word, and no stroke on a part of the widget is read.
+words:
+  - {id: "which", box: {x: 10, "y": 24, width: 54, height: 22}}
+  - {id: "creature", box: {x: 72, "y": 24, width: 84, height: 22}}
+  - {id: "horns", box: {x: 178, "y": 24, width: 52, height: 22}}
+  - {id: "no-hat", box: {x: 268, "y": 24, width: 58, height: 22}}
 strokes:
   # a wave over horns
   - [[176, 19.9], [179.5, 23.3], [183, 22.1], [186.5, 18.2], [190, 16.9], [193.5, 19.6],
@@ -30,8 +29,7 @@ strokes:
      [82.9, 136], [87.6, 140.2], [90.4, 144.3], [92.7, 150.5], [96.9, 156.2], [101.2, 160],
      [103.5, 164.8], [106.2, 171.2], [110.9, 176.3], [114.6, 180], [116.6, 185.5], [120, 191.8],
      [124.7, 196.2]]
-marks:
-  - {place: "horns", mark: mark}
-  - {place: "no-hat", mark: mark}
-  - {place: "creature", mark: mark}
-  - {place: "A", mark: cross_out}
+marked:
+  - "horns"
+  - "no-hat"
+  - "creature"

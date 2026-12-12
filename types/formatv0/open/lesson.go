@@ -286,26 +286,26 @@ type HintCall struct {
 //
 // The check marks: the marks a step expects on its places, open data of the lesson, and the words
 // for each wrong mark. The step is right when each place named holds its mark and no other, and,
-// unless others are ignored, no other place holds a mark. Where the step expects one loop, the last
-// loop drawn is the answer.
+// unless others are ignored, no other place holds a mark.
 type ExpectedMarks struct {
-	// Each place, or group of places, the step expects a mark on, with the mark. A place stands
-	// once.
+	// Each place the step expects a mark on, with the mark: a word, by the pen; a part, by a tap. A
+	// place stands once.
 	Places []ExpectedMark `json:"places"`
 	// A mark on a place that places does not name: wrong, so that the step is not yet right; or
-	// ignored, as a path drawn through cells it does not judge.
+	// ignored, as the cells of a table that it does not judge.
 	//
 	// Default: "wrong".
 	Others *formatv0.ExpectedMarksOthers `json:"others,omitzero"`
 	// The words for a wrong mark, in order: the first that matches a wrong place gives the step's
 	// words.
 	Wrong []WrongMark `json:"wrong,omitzero"`
-	// The mark a tap puts on a part of the widget on this step: a tap on a part that holds no other
-	// place puts it on — a cross, or a ring round it —, a second takes it off, and any number of
-	// parts may hold it; with tick, a tap puts ✓, a second turns it to ✗, cross, and a third takes
-	// it off, as a cell of a table is filled in. The pen draws on such a step, but its strokes on
-	// the parts are not read, as scratch; a stroke on a word marks it still. The marks a tap put or
-	// the program laid on an earlier step of the stage stay, and take no tap.
+	// The mark a tap puts on a part of the widget on this step, which a step that expects a new
+	// mark on a part has: a tap on a part that holds no other place puts it on — a cross, or a ring
+	// round it —, a second takes it off, and any number of parts may hold it; with tick, a tap puts
+	// ✓, a second turns it to ✗, cross, and a third takes it off, as a cell of a table is filled
+	// in. No stroke on a part is read, on this step or any, as scratch; a stroke on a word marks
+	// it. The marks a tap put or the program laid on an earlier step of the stage stay, and take no
+	// tap.
 	Tap *formatv0.ExpectedMarksTap `json:"tap,omitzero"`
 	// Of a step with tap of cross_out or tick: the marks the program lays on parts once the step is
 	// right, as a ring round the one card left, which stay for the stage as the tapped marks do.
@@ -317,12 +317,10 @@ type ExpectedMarks struct {
 // ExpectedMark is the open view of formatv0.ExpectedMark, the type of
 // lesson.schema.json#/$defs/expected_mark: its fields marked x-open.
 //
-// A mark a step expects: on one place, or a loop round a group of places.
+// A mark a step expects on one place.
 type ExpectedMark struct {
 	// The place, by its ID.
-	Place *formatv0.PlaceID `json:"place,omitzero"`
-	// Of a loop round a group: the places one loop holds, and no other.
-	Group []formatv0.PlaceID `json:"group,omitzero"`
+	Place formatv0.PlaceID `json:"place"`
 	// The mark expected.
 	Mark formatv0.Mark `json:"mark"`
 }
@@ -335,7 +333,7 @@ type ExpectedMark struct {
 type WrongMark struct {
 	// The place.
 	Place formatv0.PlaceID `json:"place"`
-	// The mark the learner drew on it, or none for the mark expected there and missing. Left out,
+	// The mark the learner put on it, or none for the mark expected there and missing. Left out,
 	// any wrong mark on the place matches.
 	Mark *formatv0.WrongMarkMark `json:"mark,omitzero"`
 	// What the buddy says: it names the mistake rather than the answer.

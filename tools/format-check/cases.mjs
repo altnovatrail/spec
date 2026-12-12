@@ -21,7 +21,7 @@ import { answerSlotsOf, itemVerdict, slotBreaches, slotVerdict, trapOf } from ".
 import { PACKAGE_FILES, VERSION_PART, VERSION_RULES, compareVersions, formatVersionCompare, isPackageFolder, packageFromFiles, placesOf, semverOf, shownAt } from "./versions.mjs";
 import { YAML_RULES, readModuleFile } from "./yaml.mjs";
 import { proofMaps } from "./scenekeys.mjs";
-import { THRESHOLDS, middlesOnLoops, readMarks, signedArea, squaredToSegment, within } from "./marks.mjs";
+import { THRESHOLDS, readMarks } from "./marks.mjs";
 
 // What an invalid example never names: it names the keyword that failed inside them instead.
 const NEVER_NAMED = new Set(["$ref", "allOf", "properties", "items", "if", "then", "else"]);
@@ -594,7 +594,9 @@ export function lessonRuleBreaches(lesson) {
 // names a scene of the segment, and a view names every scene (lesson.scene-names); a step's words
 // each have their own ID, its expected marks name each place once, a word takes mark and no other
 // mark and mark stands only on a word, and with others ignored the words for a wrong mark name only
-// a place it expects; on a step of tap a part takes the tap's marks alone — a cross, or ✓ and ✗ for tick —, in places and
+// a place it expects; on a step of no tap every place is a word or a part whose mark stays from an
+// earlier step of its stage, as no stroke on a part is read; on a
+// step of tap a part takes the tap's marks alone — a cross, a ring, or ✓ and ✗ for tick —, in places and
 // in wrong, and the marks the program lays stand only there, but for a tap of loop, each on a part no entry of places names, once;
 // and a step that does not ignore others expects every mark an earlier step of its stage expects or
 // lays, as those marks stay for the stage (lesson.step-places); and a fork has a right option
@@ -604,7 +606,7 @@ function interactiveBreaches(segment, where, breaches) {
   const scenes = Object.keys(segment.scenes ?? {});
   const steps = segment.walkthrough?.steps ?? [];
   const viewed = new Set();
-  // The marks the earlier steps of each stage expect or lay, by place or group, which stay for it.
+  // The marks the earlier steps of each stage expect or lay, by place, which stay for it.
   const stays = new Map();
   for (const [n, step] of steps.entries()) {
     const at = `${where}/walkthrough/steps/${n}`;
@@ -615,20 +617,24 @@ function interactiveBreaches(segment, where, breaches) {
     const twice = words.find((word, i) => words.indexOf(word) !== i);
     if (twice !== undefined) set("lesson.step-places", `${at}/statement: the word ${JSON.stringify(twice)} has its ID twice`);
     if (step.marks) {
-      const expected = step.marks.places.flatMap((entry) => entry.group ?? [entry.place]);
+      const expected = step.marks.places.map((entry) => entry.place);
       const again = expected.find((place, i) => expected.indexOf(place) !== i);
       if (again !== undefined) set("lesson.step-places", `${at}/marks/places: the place ${JSON.stringify(again)} stands twice, and a place has one mark expected`);
       const isWord = (place) => words.includes(place);
-      const misread = step.marks.places.find((entry) => (entry.group ? entry.group.some(isWord) : isWord(entry.place) !== (entry.mark === "mark")));
-      if (misread) set("lesson.step-places", `${at}/marks/places: ${JSON.stringify(misread.group ?? misread.place)} expects ${misread.mark}, but a word takes mark and no other mark, and mark stands only on a word`);
+      const misread = step.marks.places.find((entry) => isWord(entry.place) !== (entry.mark === "mark"));
+      if (misread) set("lesson.step-places", `${at}/marks/places: ${JSON.stringify(misread.place)} expects ${misread.mark}, but a word takes mark and no other mark, and mark stands only on a word`);
       const wrongly = (step.marks.wrong ?? []).find((entry) => entry.mark !== undefined && entry.mark !== "none" && isWord(entry.place) !== (entry.mark === "mark"));
       if (wrongly) set("lesson.step-places", `${at}/marks/wrong: ${JSON.stringify(wrongly.place)} with ${wrongly.mark}, but a word takes mark and no other mark, and mark stands only on a word`);
       const tap = step.marks.tap;
       // A tap of tick puts ✓ and turns it to ✗: a part takes either.
       const tapped = tap === "tick" ? ["tick", "cross"] : [tap];
-      const isPart = (entry) => entry.group !== undefined || !isWord(entry.place);
-      const untappable = tap === undefined ? undefined : step.marks.places.find((entry) => isPart(entry) && (entry.group !== undefined || !tapped.includes(entry.mark)));
-      if (untappable) set("lesson.step-places", `${at}/marks/places: ${JSON.stringify(untappable.group ?? untappable.place)} expects ${untappable.mark}${untappable.group ? " round a group" : ""}, but on a step of tap ${tap} a part takes that mark alone`);
+      const earlier = stays.get(step.stage) ?? new Map();
+      // A mark that stays from an earlier step of the stage is no mark read on this step.
+      const stayed = (entry, inPlaces) => earlier.has(entry.place) && (!inPlaces || earlier.get(entry.place) === entry.mark);
+      const part = tap !== undefined ? undefined : [...step.marks.places.map((entry) => [entry, true]), ...(step.marks.wrong ?? []).map((entry) => [entry, false])].find(([entry, inPlaces]) => !isWord(entry.place) && !stayed(entry, inPlaces))?.[0];
+      if (part) set("lesson.step-places", `${at}/marks: ${JSON.stringify(part.place)} is a part of the widget whose mark stays from no earlier step of the stage, and a step of no tap reads no mark on a part: it expects marks on words alone`);
+      const untappable = tap === undefined ? undefined : step.marks.places.find((entry) => !isWord(entry.place) && !tapped.includes(entry.mark));
+      if (untappable) set("lesson.step-places", `${at}/marks/places: ${JSON.stringify(untappable.place)} expects ${untappable.mark}, but on a step of tap ${tap} a part takes that mark alone`);
       const untapped = tap === undefined ? undefined : (step.marks.wrong ?? []).find((entry) => !isWord(entry.place) && entry.mark !== undefined && entry.mark !== "none" && !tapped.includes(entry.mark));
       if (untapped) set("lesson.step-places", `${at}/marks/wrong: ${JSON.stringify(untapped.place)} with ${untapped.mark}, but on a step of tap ${tap} a part takes that mark alone`);
       const laid = step.marks.lays ?? [];
@@ -639,14 +645,12 @@ function interactiveBreaches(segment, where, breaches) {
         const unread = (step.marks.wrong ?? []).find((entry) => !expected.includes(entry.place));
         if (unread) set("lesson.step-places", `${at}/marks/wrong: ${JSON.stringify(unread.place)} is no place the step expects a mark on, and marks on other places are ignored`);
       }
-      const keyOf = (entry) => (entry.group ? [...entry.group].sort().join(" ") : entry.place);
-      const earlier = stays.get(step.stage) ?? new Map();
       if (step.marks.others !== "ignored") {
-        const own = new Map(step.marks.places.map((entry) => [keyOf(entry), entry.mark]));
+        const own = new Map(step.marks.places.map((entry) => [entry.place, entry.mark]));
         const dropped = [...earlier].find(([key, mark]) => own.get(key) !== mark);
         if (dropped) set("lesson.step-places", `${at}/marks/places: an earlier step of the stage ${step.stage} expects or lays ${dropped[1]} on ${JSON.stringify(dropped[0])}, which stays for the stage, and the step neither expects it nor ignores others`);
       }
-      for (const entry of [...step.marks.places, ...laid]) earlier.set(keyOf(entry), entry.mark);
+      for (const entry of [...step.marks.places, ...laid]) earlier.set(entry.place, entry.mark);
       stays.set(step.stage, earlier);
     }
     if (step.fork && !step.fork.options.some((option) => option.right === true)) set("lesson.fork-right", `${at}/fork: no option is right`);
@@ -806,79 +810,34 @@ export function checkSceneKeyVector(bytes, { validate }) {
   return problems;
 }
 
-// A vector of the reading of marks: the YAML rules, the schema of such vectors, its places each
-// named once, each polygon of an outline of an area above 0, within its box, its sides crossing none
-// of the others and overlapping no other polygon of the outline, every place a mark names one of
-// them, every place's middle clear of each loop's sides, and the marks that its strokes make on its places, each once and in any order,
-// and the place or group that the last loop circles, as the format text reads them — the same with
-// each threshold 1 percent higher or lower, so that no rounding decides the case.
+// A vector of the reading of marks: the YAML rules, the schema of such vectors, its words each named
+// once, every word it says marked one of them, and the words that its strokes mark, each once and in
+// any order, as the format text reads them — the same with each threshold 1 percent higher or lower,
+// so that no rounding decides the case.
 export function checkMarkVector(bytes, { validate }) {
   const { problems, value } = vectorStart(bytes, validate, "mark vectors");
   if (!value) return problems;
   const seen = new Set();
-  value.places.forEach((place, at) => {
-    if (seen.has(place.id)) problems.push({ line: 0, message: `place ${at + 1}: ${place.id} is named twice` });
-    seen.add(place.id);
-    const { x, y, width, height } = place.box;
-    (place.outline ?? []).forEach((polygon, p) => {
-      if (!(Math.abs(signedArea(polygon)) > 0)) problems.push({ line: 0, message: `place ${place.id}: polygon ${p + 1} of its outline has no area` });
-      if (polygon.some(([px, py]) => px < x || px > x + width || py < y || py > y + height)) problems.push({ line: 0, message: `place ${place.id}: polygon ${p + 1} of its outline runs out of its box` });
-      if (!isSimple(polygon)) problems.push({ line: 0, message: `place ${place.id}: polygon ${p + 1} of its outline has sides that cross` });
-      (place.outline ?? []).slice(p + 1).forEach((other, q) => {
-        if (overlap(polygon, other)) problems.push({ line: 0, message: `place ${place.id}: polygons ${p + 1} and ${p + q + 2} of its outline overlap` });
-      });
-    });
+  value.words.forEach((word, at) => {
+    if (seen.has(word.id)) problems.push({ line: 0, message: `word ${at + 1}: ${word.id} is named twice` });
+    seen.add(word.id);
   });
-  for (const entry of [...value.marks, ...(value.last_loop ? [value.last_loop] : [])]) {
-    for (const id of entry.group ?? [entry.place]) if (!seen.has(id)) problems.push({ line: 0, message: `a mark names ${id}, which is no place of the vector` });
-  }
+  for (const id of value.marked) if (!seen.has(id)) problems.push({ line: 0, message: `marked names ${id}, which is no word of the vector` });
   if (problems.length) return problems;
-  for (const { stroke, place } of middlesOnLoops(value.places, value.strokes)) problems.push({ line: 0, message: `the middle of ${place} lies within 1 of a side of stroke ${stroke}, a loop: a case keeps every middle clear of each loop` });
-  const keyOf = (entry) => JSON.stringify(entry.group ? ["loop", ...[...entry.group].sort(byCodeUnits)] : [entry.mark, entry.place]);
-  const describe = (entry) => (entry.group ? `a loop round ${entry.group.join(", ")}` : `${entry.mark} on ${entry.place}`);
-  const { marks, lastLoop } = readMarks(value.places, value.strokes);
-  const read = new Set(marks.map(keyOf));
-  const given = new Set(value.marks.map(keyOf));
-  if (given.size !== value.marks.length) problems.push({ line: 0, message: "a mark stands twice among marks" });
-  for (const entry of marks) if (!given.has(keyOf(entry))) problems.push({ line: 0, message: `the strokes make ${describe(entry)}, which marks does not hold` });
-  for (const entry of value.marks) if (!read.has(keyOf(entry))) problems.push({ line: 0, message: `marks holds ${describe(entry)}, which the strokes do not make` });
-  const loopOf = (entry) => (entry ? keyOf({ ...entry, mark: "loop" }) : null);
-  if (loopOf(lastLoop) !== loopOf(value.last_loop)) problems.push({ line: 0, message: `the last loop circles ${lastLoop ? (lastLoop.group ?? [lastLoop.place]).join(", ") : "nothing"}, not as last_loop says` });
+  const marked = readMarks(value.words, value.strokes);
+  const given = new Set(value.marked);
+  for (const id of marked) if (!given.has(id)) problems.push({ line: 0, message: `the strokes mark ${id}, which marked does not hold` });
+  for (const id of value.marked) if (!marked.includes(id)) problems.push({ line: 0, message: `marked holds ${id}, which the strokes do not mark` });
   if (problems.length) return problems;
-  const readingOf = (reading) => JSON.stringify([[...new Set(reading.marks.map(keyOf))].sort(byCodeUnits), loopOf(reading.lastLoop)]);
-  const reading = readingOf({ marks, lastLoop });
+  const reading = JSON.stringify([...marked].sort(byCodeUnits));
   for (const [name, threshold] of Object.entries(THRESHOLDS)) {
     for (const factor of [0.99, 1.01]) {
-      if (readingOf(readMarks(value.places, value.strokes, { ...THRESHOLDS, [name]: threshold * factor })) !== reading) {
+      if (JSON.stringify(readMarks(value.words, value.strokes, { ...THRESHOLDS, [name]: threshold * factor }).sort(byCodeUnits)) !== reading) {
         problems.push({ line: 0, message: `the marks change with ${name} at ${threshold * factor}, 1 percent off ${threshold}: a case stands clear of each threshold` });
       }
     }
   }
   return problems;
-}
-
-// The sides of a polygon of points [x, y], its last point joined to its first.
-const sidesOf = (polygon) => polygon.map((corner, i) => [corner, polygon[(i + 1) % polygon.length]]);
-// On which side of the line from a to b the point c lies: above 0 on the left, below on the right.
-const turn = ([ax, ay], [bx, by], [cx, cy]) => (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
-// Whether two segments cross, each passing strictly through the other.
-const cross = ([a, b], [c, d]) => turn(a, b, c) * turn(a, b, d) < 0 && turn(c, d, a) * turn(c, d, b) < 0;
-// Whether two segments meet at all: they cross, or an end of one lies on the other.
-const meet = (s, t) => cross(s, t) || [s[0], s[1]].some((point) => squaredToSegment(point, ...t) === 0) || [t[0], t[1]].some((point) => squaredToSegment(point, ...s) === 0);
-
-// Whether a polygon's sides meet only where two neighbours share a corner.
-function isSimple(polygon) {
-  const sides = sidesOf(polygon);
-  return sides.every((side, i) => sides.every((other, j) => j <= i + 1 || (i === 0 && j === sides.length - 1) || !meet(side, other)));
-}
-
-// Whether two polygons overlap: a side of one crosses a side of the other, or a corner of one lies
-// within the other off its sides. Polygons that share a side or a corner, as two faces of a cube do,
-// do not overlap.
-function overlap(a, b) {
-  if (sidesOf(a).some((side) => sidesOf(b).some((other) => cross(side, other)))) return true;
-  const inside = (point, polygon) => within(point, polygon) && sidesOf(polygon).every((side) => squaredToSegment(point, ...side) > 0);
-  return a.some((point) => inside(point, b)) || b.some((point) => inside(point, a));
 }
 
 // A vector of the generator: the YAML rules, the schema of such vectors, the state that

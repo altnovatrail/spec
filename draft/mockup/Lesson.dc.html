@@ -389,16 +389,12 @@ body{margin:0}
 <script type="text/x-dc" data-dc-script data-props='{"device":{"editor":"enum","options":["ipad","phone"],"default":"ipad"},"pip":{"editor":"boolean","default":false},"$preview":{"width":1194,"height":834}}'>
 // ---------------------------------------------------------------------------------------------
 // The reading of marks, as the format's text on the reading of marks gives it: the learner's strokes
-// read against the places of a step, the same on every device. A copy of the reader of spec's
-// tools/format-check/marks.mjs, as a script of the canvas cannot import a module; the mockup's
-// tests hold it to the format's vectors. Only + − × ÷ and comparisons: a distance compared squared.
+// read against the words of a step's statement, the same on every device; no stroke on a part is
+// read. A copy of the reader of spec's tools/format-check/marks.mjs, as a script of the canvas
+// cannot import a module; the mockup's tests hold it to the format's vectors.
 // ---------------------------------------------------------------------------------------------
-const T = { slack: 6, on: 0.5, loopSpan: 10, loopEnds: 0.45, loopFill: 0.3, loopCover: 0.55, loopArea: 5, wordCover: 0.35, above: 0.7, beneath: 0.9, joined: 0.25 };
+const T = { speck: 10, wordCover: 0.35, above: 0.7, beneath: 0.9 };
 const MOST_WORDS = 3;
-const isWord = (p) => p.as === 'word';
-const isCell = (p) => p.as === 'cell';
-const isGap = (p) => p.as === 'gap';
-const isPart = (p) => !isWord(p) && !isCell(p) && !isGap(p);
 function boxOf(points) {
   let left = Infinity, top = Infinity, right = -Infinity, bottom = -Infinity;
   for (const [x, y] of points) {
@@ -409,167 +405,55 @@ function boxOf(points) {
   }
   return { left, top, right, bottom, width: right - left, height: bottom - top };
 }
-function signedArea(points) {
-  let twice = 0;
-  for (let i = 0; i < points.length; i++) {
-    const [x1, y1] = points[i], [x2, y2] = points[(i + 1) % points.length];
-    twice += x1 * y2 - x2 * y1;
-  }
-  return twice / 2;
-}
-function within([px, py], polygon) {
-  let inside = false;
-  for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
-    const [xi, yi] = polygon[i], [xj, yj] = polygon[j];
-    if (yi > py !== yj > py && px < ((xj - xi) * (py - yi)) / (yj - yi) + xi) inside = !inside;
-  }
-  return inside;
-}
-function squaredToSegment([px, py], [ax, ay], [bx, by]) {
-  const dx = bx - ax, dy = by - ay, length = dx * dx + dy * dy;
-  let t = length === 0 ? 0 : ((px - ax) * dx + (py - ay) * dy) / length;
-  if (t < 0) t = 0;
-  if (t > 1) t = 1;
-  const x = ax + t * dx - px, y = ay + t * dy - py;
-  return x * x + y * y;
-}
+// The square of the distance of two points: a tap is a press that stays within its reach.
 const squared = ([ax, ay], [bx, by]) => (ax - bx) * (ax - bx) + (ay - by) * (ay - by);
-function placeOf(place) {
-  if (!place.outline) {
-    const { x, y, width, height } = place.box;
-    return { ...place, frame: { left: x, top: y, right: x + width, bottom: y + height, width, height }, middle: [x + width / 2, y + height / 2], area: width * height,
-      holds: ([px, py]) => px >= x - T.slack && px <= x + width + T.slack && py >= y - T.slack && py <= y + height + T.slack };
-  }
-  const polygons = place.outline;
-  let area = 0, sx = 0, sy = 0;
-  for (const polygon of polygons) {
-    const signed = signedArea(polygon);
-    let cx = 0, cy = 0;
-    for (let i = 0; i < polygon.length; i++) {
-      const [x1, y1] = polygon[i], [x2, y2] = polygon[(i + 1) % polygon.length];
-      const cross = x1 * y2 - x2 * y1;
-      cx += (x1 + x2) * cross;
-      cy += (y1 + y2) * cross;
-    }
-    const weight = Math.abs(signed);
-    area += weight;
-    sx += (cx / (6 * signed)) * weight;
-    sy += (cy / (6 * signed)) * weight;
-  }
-  const near = T.slack * T.slack;
-  return { ...place, frame: boxOf(polygons.flat()), middle: [sx / area, sy / area], area,
-    holds: (point) => polygons.some((polygon) => within(point, polygon) || polygon.some((corner, i) => squaredToSegment(point, corner, polygon[(i + 1) % polygon.length]) <= near)) };
-}
-function strokeOf(points) {
-  const box = boxOf(points), span = Math.max(box.width, box.height), end = points[points.length - 1];
-  const first = points.slice(0, Math.ceil(points.length / 3)), reach = T.loopEnds * span;
-  const loop = span > T.loopSpan && first.some((p) => squared(p, end) < reach * reach) && Math.abs(signedArea(points)) >= T.loopFill * box.width * box.height;
-  return { points, box, span, loop };
-}
-const shareOn = (stroke, place) => stroke.points.filter((p) => place.holds(p)).length / stroke.points.length;
-const lies = ({ frame: a, outline: p }, { frame: b, outline: q }) =>
-  !p && !q && a.left >= b.left && a.right <= b.right && a.top >= b.top && a.bottom <= b.bottom &&
-  (a.left !== b.left || a.right !== b.right || a.top !== b.top || a.bottom !== b.bottom);
-const innermost = (places) => places.filter((outer) => !places.some((inner) => lies(inner, outer)));
-const outermost = (places) => places.filter((inner) => !places.some((outer) => lies(inner, outer)));
-function placeUnder(stroke, places, passes) {
-  const shares = new Map();
-  for (const place of places) {
-    if (!passes(place)) continue;
-    const share = shareOn(stroke, place);
-    if (share >= T.on) shares.set(place, share);
-  }
-  let best = null, most = 0;
-  for (const place of innermost([...shares.keys()])) {
-    const share = shares.get(place);
-    if (share > most) { best = place; most = share; }
-  }
-  return best;
-}
-const acrossBoth = (a, b) => Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left));
-const downBoth = (a, b) => Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
-function circled(stroke, places) {
-  const held = outermost(places.filter((p) => isPart(p) && within(p.middle, stroke.points) && acrossBoth(stroke.box, p.frame) * downBoth(stroke.box, p.frame) >= T.loopCover * p.frame.width * p.frame.height));
-  const areas = held.reduce((sum, p) => sum + p.area, 0);
-  return held.length && stroke.box.width * stroke.box.height <= T.loopArea * areas ? held : [];
-}
-function onWords(stroke, places) {
-  if (!(stroke.span > T.loopSpan)) return [];
-  const middle = (stroke.box.top + stroke.box.bottom) / 2;
-  const on = places.filter((p) => {
-    if (!isWord(p)) return false;
-    const across = acrossBoth(stroke.box, p.frame);
-    return across > 0 && across >= T.wordCover * Math.min(stroke.box.width, p.frame.width) &&
-      middle >= p.frame.top - T.above * p.frame.height && middle <= p.frame.bottom + T.beneath * p.frame.height;
+const frameOf = ({ x, y, width, height }) => ({ left: x, top: y, right: x + width, bottom: y + height, width, height });
+function onWords(points, words) {
+  const box = boxOf(points);
+  if (!(Math.max(box.width, box.height) > T.speck)) return [];
+  const middle = (box.top + box.bottom) / 2;
+  const on = words.filter(({ frame }) => {
+    const across = Math.max(0, Math.min(box.right, frame.right) - Math.max(box.left, frame.left));
+    return across > 0 && across >= T.wordCover * Math.min(box.width, frame.width) &&
+      middle >= frame.top - T.above * frame.height && middle <= frame.bottom + T.beneath * frame.height;
   });
   if (on.length < 2) return on;
-  const half = (p) => (p.frame.top + p.frame.bottom) / 2;
-  const nearest = on.reduce((best, p) => (Math.abs(half(p) - middle) < Math.abs(half(best) - middle) ? p : best));
+  const half = ({ frame }) => (frame.top + frame.bottom) / 2;
+  const nearest = on.reduce((best, w) => (Math.abs(half(w) - middle) < Math.abs(half(best) - middle) ? w : best));
   const line = half(nearest);
-  return on.filter((p) => p.frame.top <= line && line <= p.frame.bottom);
+  return on.filter(({ frame }) => frame.top <= line && line <= frame.bottom);
 }
-function cellMark(strokes) {
-  if (strokes.length === 1) return 'tick';
-  if (strokes.length !== 2) return 'cross';
-  const [a, b] = strokes, reach = T.joined * Math.max(a.span, b.span);
-  const endsOf = (s) => [s.points[0], s.points[s.points.length - 1]];
-  return endsOf(a).some((e) => endsOf(b).some((o) => squared(e, o) < reach * reach)) ? 'tick' : 'cross';
-}
-// The marks that strokes, each a list of points [x, y] in the order drawn, make on places, each
-// { id, as, box, outline }: { marks, lastLoop }, as the reader of spec's tools gives them.
-function readMarks(places, strokes) {
-  const read = places.map(placeOf), marks = new Map(), inCells = new Map();
-  const mark = (entry) => marks.set(JSON.stringify(entry), entry);
-  let lastLoop = null;
+// Whether a stroke lies on a word, on however many, as the reading takes it.
+const onStatement = (points, words) => points.length > 0 && onWords(points, words.map((w) => ({ id: w.id, frame: frameOf(w.box) }))).length > 0;
+// The words that strokes, each a list of points [x, y] in the order drawn, mark among words, each
+// { id, box }: their IDs, each once, as the reader of spec's tools gives them.
+function readMarks(words, strokes) {
+  const read = words.map((w) => ({ id: w.id, frame: frameOf(w.box) })), marked = new Set();
   for (const points of strokes) {
-    const stroke = strokeOf(points);
-    const cell = placeUnder(stroke, read, isCell);
-    if (cell) { inCells.set(cell.id, [...(inCells.get(cell.id) || []), stroke]); continue; }
-    const words = onWords(stroke, read);
-    if (words.length) { if (words.length <= MOST_WORDS) for (const w of words) mark({ place: w.id, mark: 'mark' }); continue; }
-    if (stroke.loop) {
-      const ring = circled(stroke, read);
-      if (ring.length) {
-        lastLoop = ring.length === 1 ? { place: ring[0].id } : { group: ring.map((p) => p.id) };
-        mark({ ...lastLoop, mark: 'loop' });
-      }
-      continue;
-    }
-    const gap = placeUnder(stroke, read, isGap);
-    if (gap) { mark({ place: gap.id, mark: 'bar' }); continue; }
-    const crossed = placeUnder(stroke, read, isPart);
-    if (crossed) mark({ place: crossed.id, mark: 'cross_out' });
+    const on = onWords(points, read);
+    if (on.length <= MOST_WORDS) for (const w of on) marked.add(w.id);
   }
-  for (const [id, list] of inCells) mark({ place: id, mark: cellMark(list) });
-  return { marks: [...marks.values()], lastLoop };
+  return [...marked];
 }
 
 // The check marks of a step, as the format gives it: each place named holds its mark and no other,
-// and unless others are ignored no other place holds one; where the step expects one loop, the last
-// loop drawn is the answer. The program's marks, read.program, a tap's or a step's laid, count after
-// that rule, so a loop the program laid is never dropped for the last one drawn. The first entry of
-// wrong that matches a wrong place gives the words; a ring goes round a place or group that holds a
-// wrong mark, none round one that only lacks its own.
-function judgeMarks(check, read) {
-  const key = (e) => (e.group ? 'g:' + [...e.group].sort().join(',') : e.place);
-  const oneLoop = check.places.filter((e) => e.mark === 'loop').length === 1;
-  let got = read.marks;
-  if (oneLoop) got = got.filter((m) => m.mark !== 'loop').concat(read.lastLoop ? [{ ...read.lastLoop, mark: 'loop' }] : []);
-  got = got.concat(read.program || []);
+// and unless others are ignored no other place holds one. The marks are the words marked and the
+// program's, put by a tap or laid. The first entry of wrong that matches a wrong place gives the
+// words; a ring goes round a place that holds a wrong mark, none round one that only lacks its own,
+// as it would show the answer.
+function judgeMarks(check, got) {
   const held = new Map();
-  for (const m of got) held.set(key(m), (held.get(key(m)) || []).concat([m.mark]));
-  const named = new Set(check.places.map(key)), wrong = [];
+  for (const m of got) held.set(m.place, (held.get(m.place) || []).concat([m.mark]));
+  const named = new Set(check.places.map((e) => e.place)), wrong = [];
   for (const e of check.places) {
-    const marks = held.get(key(e)) || [], at = e.group || [e.place];
-    if (!marks.includes(e.mark)) wrong.push({ at, mark: 'none' });
-    for (const m of marks) if (m !== e.mark) wrong.push({ at, mark: m });
+    const marks = held.get(e.place) || [];
+    if (!marks.includes(e.mark)) wrong.push({ at: e.place, mark: 'none' });
+    for (const m of marks) if (m !== e.mark) wrong.push({ at: e.place, mark: m });
   }
-  if (check.others !== 'ignored') for (const m of got) if (!named.has(key(m))) wrong.push({ at: m.group || [m.place], mark: m.mark });
+  if (check.others !== 'ignored') for (const m of got) if (!named.has(m.place)) wrong.push({ at: m.place, mark: m.mark });
   if (!wrong.length) return { right: true };
-  const entry = (check.wrong || []).find((e) => wrong.some((w) => w.at.includes(e.place) && (e.mark === undefined || e.mark === w.mark)));
-  // A ring goes round a place that holds a wrong mark, and round a group as one; none round a place
-  // that only lacks its mark, as it would show the answer.
-  const rings = [...new Map(wrong.filter((w) => w.mark !== 'none').map((w) => [w.at.join(','), w.at])).values()];
+  const entry = (check.wrong || []).find((e) => wrong.some((w) => w.at === e.place && (e.mark === undefined || e.mark === w.mark)));
+  const rings = [...new Set(wrong.filter((w) => w.mark !== 'none').map((w) => w.at))];
   return { right: false, text: entry ? entry.text : check.otherwise, trap: !!(entry && entry.trap), rings };
 }
 
@@ -904,16 +788,15 @@ class Component extends DCLogic {
     const L = this.dev(), step = this.step(at), P = paperOf(L, step, step.stage === 'key' ? ORDER.filter((k) => k.startsWith('key-')).map((k) => STEPS[k]) : null), W = step.scene ? widgetOf(L, step, P.y + P.h + L.gap) : null;
     return { L, step, P, W };
   }
-  // The places of the step open now, each { id, as, box } in the sheet's units: the words of its
-  // statement and the parts of the widget; a part takes its role, cell or gap, from the mark the step expects on it.
+  // The places of the step open now, each { id, box } in the sheet's units: the words of its
+  // statement and the parts of the widget.
   places(at) {
-    const { step, P, W } = this.layout(at), expected = new Map(((step.marks && step.marks.places) || []).filter((e) => e.place).map((e) => [e.place, e.mark]));
-    const as = (id) => (['tick', 'cross'].includes(expected.get(id)) ? 'cell' : expected.get(id) === 'bar' ? 'gap' : undefined);
-    return P.words.concat(W ? W.parts.map((p) => ({ id: p.id, box: p.box, ...(as(p.id) ? { as: as(p.id) } : {}) })) : []);
+    const { P, W } = this.layout(at);
+    return P.words.concat(W ? W.parts.map((p) => ({ id: p.id, box: p.box })) : []);
   }
   boxes(at) { return Object.fromEntries(this.places(at).map((p) => [p.id, p.box])); }
-  readMarks(places, strokes) { return readMarks(places, strokes); }
-  judgeMarks(check, read) { return judgeMarks(check, read); }
+  readMarks(words, strokes) { return readMarks(words, strokes); }
+  judgeMarks(check, got) { return judgeMarks(check, got); }
   // Strokes drawn on the sheet of the step open now, each a list of points in the sheet's units.
   addStrokes(list) {
     const s = this.state, key = inkOf(s.at);
@@ -984,18 +867,18 @@ class Component extends DCLogic {
   // under the marker, and the program's marks are fixed, to the stage's end.
   next() {
     const s = this.state, i = ORDER.indexOf(s.at), key = inkOf(s.at), list = s.ink[key] || [], words = this.layout().P.words;
-    const on = (st) => st.pts.length > 0 && onWords(strokeOf(st.pts), words.map(placeOf)).length > 0, marked = new Set(readMarks(words, list.map((st) => st.pts)).marks.map((m) => m.place));
+    const on = (st) => onStatement(st.pts, words), marked = new Set(readMarks(words, list.map((st) => st.pts)));
     const keep = ((this.step().marks || {}).places || []).filter((e) => e.mark === 'mark' && marked.has(e.place)).map((e) => e.place);
     const prog = { ...s.prog, [key]: (s.prog[key] || []).map((m) => ({ ...m, fixed: true })) };
     this.go(ORDER[Math.min(i + 1, ORDER.length - 1)], words.length ? { ink: { ...s.ink, [key]: list.filter((st) => !on(st)) }, kept: { ...s.kept, [key]: [...new Set([...(s.kept[key] || []), ...keep])] }, prog } : { prog });
   }
-  // Check: on a step of taps the strokes are read on the question's words alone, the pen on the parts
-  // being scratch; the words kept read marked, and the program's marks count as they are.
+  // Check: the strokes are read on the question's words alone, the pen on the parts being scratch;
+  // the words kept read marked, and the program's marks count as they are.
   check() {
     const s = this.state, step = this.step(), key = inkOf(s.at), strokes = (s.ink[key] || []).map((st) => st.pts), prog = s.prog[key] || [];
-    if (!strokes.length && !(s.kept[key] || []).length && !prog.length) return this.setState({ verdict: { kind: 'info', title: 'The sheet is empty', text: step.marks.tap ? 'First tap the picture: a tap puts a mark on a part, and a second takes it off.' : 'First mark the sheet: circle, cross out or underline.' }, rings: [] });
-    const read = readMarks(this.places().filter((p) => !step.marks.tap || p.as === 'word'), strokes), kept = (s.kept[key] || []).filter((w) => !read.marks.some((m) => m.place === w && m.mark === 'mark'));
-    const res = judgeMarks(step.marks, { ...read, marks: read.marks.concat(kept.map((w) => ({ place: w, mark: 'mark' }))), program: prog.map(({ place, mark }) => ({ place, mark })) });
+    const marked = readMarks(this.layout().P.words, strokes), words = [...new Set(marked.concat(s.kept[key] || []))];
+    if (!words.length && !prog.length) return this.setState({ verdict: { kind: 'info', title: 'The sheet is empty', text: step.marks.tap ? 'First tap the picture: a tap puts a mark on a part, and a second takes it off.' : 'First mark the words of the question: underline or circle them.' }, rings: [] });
+    const res = judgeMarks(step.marks, words.map((w) => ({ place: w, mark: 'mark' })).concat(prog.map(({ place, mark }) => ({ place, mark }))));
     if (res.right) {
       const lays = (step.marks.lays || []).filter((e) => !prog.some((m) => m.place === e.place && m.mark === e.mark)).map((e) => ({ place: e.place, mark: e.mark, fixed: false, laid: true }));
       return this.setState({ verdict: { kind: 'ok', title: 'Correct', text: step.praise }, rings: [], ok: true, trap: false, prog: { ...s.prog, [key]: prog.concat(lays) } });
@@ -1249,7 +1132,7 @@ class Component extends DCLogic {
     ];
     const T2 = isTrick ? { x: Math.round((L.sheetW - L.trickW) / 2), y: phone ? 16 : 60, w: L.trickW } : { x: 0, y: 0, w: 0 };
     // The words the strokes of the paper mark, read as at Check, each under the marker at once, and those a step moved on keeps.
-    const lit = new Set(readMarks(P.words, drawStage ? (s.ink[inkOf(at)] || []).map((st) => st.pts) : []).marks.filter((m) => m.mark === 'mark').map((m) => m.place).concat(drawStage ? s.kept[inkOf(at)] || [] : []));
+    const lit = new Set(readMarks(P.words, drawStage ? (s.ink[inkOf(at)] || []).map((st) => st.pts) : []).concat(drawStage ? s.kept[inkOf(at)] || [] : []));
     const Pv = { ...P, tokens: P.tokens.map((tk) => ({ ...tk, litW: tk.w + 6, litOp: tk.word && lit.has(tk.word) ? 1 : 0 })) };
     return { L, P: Pv, W: Wv, T: T2, v, inkDown: this.inkDown, inkMove: this.inkMove, inkUp: this.inkUp };
   }

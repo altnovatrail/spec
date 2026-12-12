@@ -18,5 +18,6 @@ segments:
             lines: [Mark A.]
             view: {scene: horns, moves: []}
             marks:
+              tap: cross_out
               places: [{place: A, mark: mark}]
               otherwise: Look again.

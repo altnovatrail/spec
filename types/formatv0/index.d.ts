@@ -1506,17 +1506,17 @@ export interface HintCall {
  *
  * The check marks: the marks a step expects on its places, open data of the lesson, and the words
  * for each wrong mark. The step is right when each place named holds its mark and no other, and,
- * unless others are ignored, no other place holds a mark. Where the step expects one loop, the last
- * loop drawn is the answer.
+ * unless others are ignored, no other place holds a mark.
  */
 export interface ExpectedMarks {
   /**
-   * Each place, or group of places, the step expects a mark on, with the mark. A place stands once.
+   * Each place the step expects a mark on, with the mark: a word, by the pen; a part, by a tap. A
+   * place stands once.
    */
   readonly places: readonly ExpectedMark[];
   /**
    * A mark on a place that places does not name: wrong, so that the step is not yet right; or
-   * ignored, as a path drawn through cells it does not judge.
+   * ignored, as the cells of a table that it does not judge.
    *
    * @defaultValue "wrong"
    */
@@ -1527,12 +1527,12 @@ export interface ExpectedMarks {
    */
   readonly wrong?: readonly WrongMark[];
   /**
-   * The mark a tap puts on a part of the widget on this step: a tap on a part that holds no other
-   * place puts it on — a cross, or a ring round it —, a second takes it off, and any number of
-   * parts may hold it; with tick, a tap puts ✓, a second turns it to ✗, cross, and a third takes it
-   * off, as a cell of a table is filled in. The pen draws on such a step, but its strokes on the
-   * parts are not read, as scratch; a stroke on a word marks it still. The marks a tap put or the
-   * program laid on an earlier step of the stage stay, and take no tap.
+   * The mark a tap puts on a part of the widget on this step, which a step that expects a new mark
+   * on a part has: a tap on a part that holds no other place puts it on — a cross, or a ring round
+   * it —, a second takes it off, and any number of parts may hold it; with tick, a tap puts ✓, a
+   * second turns it to ✗, cross, and a third takes it off, as a cell of a table is filled in. No
+   * stroke on a part is read, on this step or any, as scratch; a stroke on a word marks it. The
+   * marks a tap put or the program laid on an earlier step of the stage stay, and take no tap.
    */
   readonly tap?: ExpectedMarksTap;
   /**
@@ -1549,17 +1549,13 @@ export interface ExpectedMarks {
 /**
  * ExpectedMark is the type of lesson.schema.json#/$defs/expected_mark.
  *
- * A mark a step expects: on one place, or a loop round a group of places.
+ * A mark a step expects on one place.
  */
 export interface ExpectedMark {
   /**
    * The place, by its ID.
    */
-  readonly place?: PlaceID;
-  /**
-   * Of a loop round a group: the places one loop holds, and no other.
-   */
-  readonly group?: readonly PlaceID[];
+  readonly place: PlaceID;
   /**
    * The mark expected.
    */
@@ -1569,18 +1565,18 @@ export interface ExpectedMark {
 /**
  * Mark is the type of lesson.schema.json#/$defs/mark.
  *
- * A learner's mark, as canvas reads it: loop, a loop round a place or a group; cross_out, an open
- * stroke across a place; mark, any stroke on a word — under it, over it, round it or across it —,
- * the one mark a word takes; bar, a stroke in a gap; tick, ✓ in a cell, one stroke or two that join
- * end to end; cross, ✗ in a cell, any other two strokes or more.
+ * A mark on a place: mark, any stroke of the pen on a word — under it, over it, round it or across
+ * it —, the one mark a word takes, as canvas reads it; and the marks a tap puts on a part, which
+ * the program draws: cross_out, the part faded under a cross; loop, a ring round it; tick, ✓, and
+ * cross, ✗, in a cell.
  */
-export type Mark = "loop" | "cross_out" | "mark" | "bar" | "tick" | "cross";
+export type Mark = "loop" | "cross_out" | "mark" | "tick" | "cross";
 
 /**
  * ExpectedMarksOthers is the type of lesson.schema.json#/$defs/expected_marks/properties/others.
  *
  * A mark on a place that places does not name: wrong, so that the step is not yet right; or
- * ignored, as a path drawn through cells it does not judge.
+ * ignored, as the cells of a table that it does not judge.
  */
 export type ExpectedMarksOthers = "wrong" | "ignored";
 
@@ -1596,7 +1592,7 @@ export interface WrongMark {
    */
   readonly place: PlaceID;
   /**
-   * The mark the learner drew on it, or none for the mark expected there and missing. Left out, any
+   * The mark the learner put on it, or none for the mark expected there and missing. Left out, any
    * wrong mark on the place matches.
    */
   readonly mark?: WrongMarkMark;
@@ -1613,20 +1609,20 @@ export interface WrongMark {
 /**
  * WrongMarkMark is the type of lesson.schema.json#/$defs/wrong_mark/properties/mark.
  *
- * The mark the learner drew on it, or none for the mark expected there and missing. Left out, any
+ * The mark the learner put on it, or none for the mark expected there and missing. Left out, any
  * wrong mark on the place matches.
  */
-export type WrongMarkMark = "loop" | "cross_out" | "mark" | "bar" | "tick" | "cross" | "none";
+export type WrongMarkMark = "loop" | "cross_out" | "mark" | "tick" | "cross" | "none";
 
 /**
  * ExpectedMarksTap is the type of lesson.schema.json#/$defs/expected_marks/properties/tap.
  *
- * The mark a tap puts on a part of the widget on this step: a tap on a part that holds no other
- * place puts it on — a cross, or a ring round it —, a second takes it off, and any number of parts
- * may hold it; with tick, a tap puts ✓, a second turns it to ✗, cross, and a third takes it off, as
- * a cell of a table is filled in. The pen draws on such a step, but its strokes on the parts are
- * not read, as scratch; a stroke on a word marks it still. The marks a tap put or the program laid
- * on an earlier step of the stage stay, and take no tap.
+ * The mark a tap puts on a part of the widget on this step, which a step that expects a new mark on
+ * a part has: a tap on a part that holds no other place puts it on — a cross, or a ring round it —,
+ * a second takes it off, and any number of parts may hold it; with tick, a tap puts ✓, a second
+ * turns it to ✗, cross, and a third takes it off, as a cell of a table is filled in. No stroke on a
+ * part is read, on this step or any, as scratch; a stroke on a word marks it. The marks a tap put
+ * or the program laid on an earlier step of the stage stay, and take no tap.
  */
 export type ExpectedMarksTap = "cross_out" | "loop" | "tick";
 
@@ -2723,67 +2719,40 @@ export interface SearchedText {
 /**
  * MarkVector is the type of mark-vector.schema.json.
  *
- * A test vector of the reading of marks, vectors/marks/<case>.yaml: the places of a step and the
- * learner's strokes, in the paper's units, and the marks that the reading gives. It describes no
- * part of a module.
+ * A test vector of the reading of marks, vectors/marks/<case>.yaml: the words of a step's statement
+ * and the learner's strokes, in the paper's units, and the words that the strokes mark. It
+ * describes no part of a module.
  */
 export interface MarkVector {
   /**
-   * The places that the strokes are read against, each ID once; where two that hold half a stroke
-   * lie neither within the other and hold the same share of it, the first of them takes it.
+   * The words of the statement that the strokes are read against, each ID once.
    */
-  readonly places: readonly ReadPlace[];
+  readonly words: readonly Word[];
   /**
    * The learner's strokes, in the order they were drawn.
    */
   readonly strokes: readonly (readonly Point[])[];
   /**
-   * Every mark that the reading gives, each once, in any order: on one place, or a loop round a
-   * group of places, its places in any order.
+   * Every word that the strokes mark, each once, in any order.
    */
-  readonly marks: readonly ExpectedMark[];
-  /**
-   * The place, or the group of places, that the last loop drawn circles; left out when no loop
-   * circles one.
-   */
-  readonly last_loop?: LastLoop;
+  readonly marked: readonly PlaceID[];
 }
 
 /**
- * ReadPlace is the type of mark-vector.schema.json#/$defs/read_place.
+ * Word is the type of mark-vector.schema.json#/$defs/word.
  *
- * A place as the reading takes it: its ID, how it is read, its box and its outline.
+ * A word of the step's statement as the reading takes it: its ID and its box.
  */
-export interface ReadPlace {
+export interface Word {
   /**
-   * The place's ID.
+   * The word's ID.
    */
   readonly id: PlaceID;
-  /**
-   * How the place is read, left out for a part read as any part: word, a word of the step's
-   * statement; cell, a part the step expects a tick or a cross on; gap, a part the step expects a
-   * bar in.
-   */
-  readonly as?: ReadPlaceAs;
   /**
    * Its box.
    */
   readonly box: Box;
-  /**
-   * Of a part whose widget reports one, its outline: one polygon or more, within the box, each of
-   * an area above 0, which the place is read against in place of its box.
-   */
-  readonly outline?: readonly Polygon[];
 }
-
-/**
- * ReadPlaceAs is the type of mark-vector.schema.json#/$defs/read_place/properties/as.
- *
- * How the place is read, left out for a part read as any part: word, a word of the step's
- * statement; cell, a part the step expects a tick or a cross on; gap, a part the step expects a bar
- * in.
- */
-export type ReadPlaceAs = "word" | "cell" | "gap";
 
 /**
  * Box is the type of mark-vector.schema.json#/$defs/box.
@@ -2810,35 +2779,11 @@ export interface Box {
 }
 
 /**
- * Polygon is the type of mark-vector.schema.json#/$defs/polygon.
- *
- * A polygon: its corners in order round it, the last joined to the first, its sides crossing none
- * of the others.
- */
-export type Polygon = readonly Point[];
-
-/**
  * Point is the type of mark-vector.schema.json#/$defs/point.
  *
  * A point in the paper's units, [x, y]: its distance from the left edge, then from the top edge.
  */
 export type Point = readonly number[];
-
-/**
- * LastLoop is the type of mark-vector.schema.json#/$defs/last_loop.
- *
- * What a loop circles: one place, or a group of places.
- */
-export interface LastLoop {
-  /**
-   * The one place it circles.
-   */
-  readonly place?: PlaceID;
-  /**
-   * The places it circles together, in any order.
-   */
-  readonly group?: readonly PlaceID[];
-}
 
 // The types of package-vector.schema.json.
 

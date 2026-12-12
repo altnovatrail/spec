@@ -1,13 +1,13 @@
 # A stroke under more than three words sweeps the statement: it marks none of them.
-places:
-  - {id: "which", as: word, box: {x: 10, "y": 24, width: 54, height: 22}}
-  - {id: "creature", as: word, box: {x: 72, "y": 24, width: 84, height: 22}}
-  - {id: "horns", as: word, box: {x: 178, "y": 24, width: 52, height: 22}}
-  - {id: "no-hat", as: word, box: {x: 268, "y": 24, width: 58, height: 22}}
+words:
+  - {id: "which", box: {x: 10, "y": 24, width: 54, height: 22}}
+  - {id: "creature", box: {x: 72, "y": 24, width: 84, height: 22}}
+  - {id: "horns", box: {x: 178, "y": 24, width: 52, height: 22}}
+  - {id: "no-hat", box: {x: 268, "y": 24, width: 58, height: 22}}
 strokes:
   # a stroke under which creature has horns but no hat
   - [[8.8, 49.3], [21.5, 49.6], [35.3, 51.1], [50.7, 50.7], [64.5, 49.6], [77.2, 50.6],
      [91.7, 51.7], [106.9, 50.7], [120.1, 50.2], [133.1, 51.6], [148.1, 52.1], [162.9, 50.8],
      [175.6, 51], [189.2, 52.4], [204.6, 52.2], [218.6, 51.1], [231.3, 51.9], [245.6, 53.1],
      [260.8, 52.3], [274.2, 51.6], [287.1, 52.9], [302, 53.6], [316.9, 52.4], [329.8, 52.3]]
-marks: []
+marked: []

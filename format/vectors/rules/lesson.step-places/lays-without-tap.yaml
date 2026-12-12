@@ -15,9 +15,13 @@ segments:
       walkthrough:
         steps:
           - stage: key
-            lines: [Mark A.]
+            statement:
+              - text: "Which has "
+              - {word: horns, text: horns}
+              - text: "?"
+            lines: [Mark the sign.]
             view: {scene: horns, moves: []}
             marks:
-              places: [{place: A, mark: cross_out}]
+              places: [{place: horns, mark: mark}]
               lays: [{place: B, mark: loop}]
               otherwise: Look again.

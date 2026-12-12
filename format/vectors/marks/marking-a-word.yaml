@@ -1,8 +1,8 @@
 # A stroke under a word marks it, and so does a loop round a word: a word takes one mark, whatever
-# the stroke's shape. One too far below the word marks nothing and lies on no place.
-places:
-  - {id: "horns", as: word, box: {x: 178, "y": 24, width: 52, height: 22}}
-  - {id: "no-hat", as: word, box: {x: 268, "y": 24, width: 58, height: 22}}
+# the stroke's shape. One too far below the word marks nothing and lies on no word.
+words:
+  - {id: "horns", box: {x: 178, "y": 24, width: 52, height: 22}}
+  - {id: "no-hat", box: {x: 268, "y": 24, width: 58, height: 22}}
 strokes:
   # a stroke just under horns
   - [[171.8, 48.5], [175.7, 49.7], [181, 49.9], [185, 50.2], [189.5, 50], [193.6, 49.7],
@@ -21,6 +21,6 @@ strokes:
      [270.5, 49.3], [268.2, 47.9], [265.9, 44.9], [263.3, 42.6], [262.9, 40.9], [262.4, 38.2],
      [262.4, 35.8], [263.8, 33.2], [264.8, 30], [266.9, 27.6], [270.1, 25.5], [273.4, 23],
      [277.7, 20.6], [281.4, 19.5], [285.6, 18.3]]
-marks:
-  - {place: "horns", mark: mark}
-  - {place: "no-hat", mark: mark}
+marked:
+  - "horns"
+  - "no-hat"

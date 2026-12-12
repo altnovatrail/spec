@@ -1,4 +1,4 @@
-# A place stands twice among the marks expected: alone, and in a group.
+# A place stands twice among the marks expected: a card crossed out, and crossed out again.
 id: signs
 title: Signs
 skills: [attributes]
@@ -15,10 +15,11 @@ segments:
       walkthrough:
         steps:
           - stage: key
-            lines: [Circle both cards, and cross out A.]
+            lines: [Cross out A.]
             view: {scene: horns, moves: []}
             marks:
+              tap: cross_out
               places:
-                - {group: [A, B], mark: loop}
+                - {place: A, mark: cross_out}
                 - {place: A, mark: cross_out}
               otherwise: Look again.

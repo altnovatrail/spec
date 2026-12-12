@@ -1,0 +1,23 @@
+# A part of a step of no tap is expected to take a loop: no stroke on a part is read, and a part
+# takes its marks by taps alone.
+id: signs
+title: Signs
+skills: [attributes]
+segments:
+  - interactive:
+      kind: cards
+      scene_schema: 1
+      scenes:
+        horns:
+          scene:
+            groups:
+              - id: cards
+                cards: [{id: A}, {id: B}]
+      walkthrough:
+        steps:
+          - stage: key
+            lines: [Circle A.]
+            view: {scene: horns, moves: []}
+            marks:
+              places: [{place: A, mark: loop}]
+              otherwise: Look again.

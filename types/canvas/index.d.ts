@@ -1425,18 +1425,15 @@ export interface CanvasElement extends HTMLElement {
   /**
    * Judges the learner's marks on a step of a lesson by its check marks, `marks` of the step, at
    * once and on the device: the element reads the strokes on the tracing paper, by the module
-   * format's reading of marks, against the places — the paper's `words`, and the widget's parts as
-   * it last reported them, with their outlines — and a part takes the role of a cell where the step
-   * expects ✓ or ✗ on it, of a gap where it expects a bar; on a step of `tap` it reads them against
-   * the words alone, its strokes on the parts scratch. A word a `keep` of the history holds reads
-   * marked, and each mark of the program that the history holds is on its part, whatever the
-   * strokes and the last loop. With no stroke on the paper, no word kept and no mark of the program
-   * it gives "empty". A "right" of a step with `lays` lays each of them that its part does not
-   * hold yet, a `mark` of the history each, with a `historychange`. A "not_yet" draws
-   * a ring round each place that holds a wrong mark, and one round a group that a wrong loop holds,
-   * over the widget and under the strokes; a place that only lacks its mark gets none, as a ring
-   * there would show the answer. The learner's marks are never corrected. The
-   * rings go at the pen's next touch of the sheet, an erasing, an undo or a redo, a new picture or
+   * format's reading of marks, against the paper's `words` alone — no stroke on a part of the widget
+   * is read, as scratch —, and takes the marks of the parts from the history: each mark of the
+   * program, put by a tap or laid, is on its part, as the widget last reported its parts. A word a
+   * `keep` of the history holds reads marked. With no word marked or kept and no mark of the
+   * program it gives "empty". A "right" of a step with `lays` lays each of them that its part does
+   * not hold yet, a `mark` of the history each, with a `historychange`. A "not_yet" draws a ring
+   * round each place that holds a wrong mark, over the widget and under the strokes; a place that
+   * only lacks its mark gets none, as a ring there would show the answer. The learner's marks are
+   * never corrected. The rings go at the pen's next touch of the sheet, an erasing, an undo or a redo, a new picture or
    * view, or once their parts change; "right" takes away the outline of `showHint` too. Without a
    * paper of a lesson it is a TypeError, and so is a check that is not one by the module format's
    * schema, or one that names a place the element does not hold at the moment: a part of a widget
