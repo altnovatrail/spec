@@ -526,9 +526,19 @@ How what epic E10 saved is kept from growing back: budgets of size in `docs-chec
 - `format/` and `legal/` have none: they are texts for people. Nor do the archives of `docs/plan/`: they are not read whole.
 - On `spec` the check measures 579 things on 2026-11-12. A trial: CLAUDE.md with 2,500 bytes added gave «CLAUDE.md:1: 12,929 bytes, over its budget of 12 KB (12,288 bytes) — tools/docs-check/budgets.json».
 
-**The measurement.** `just tokens-report --since … --until … --row` prints one row of the table below, its last column, a session's first 80 main calls, since 2026-11-18, and "—" in the rows before; a table of seven columns that has not taken it drops the cell and keeps the others in place; `--project` measures another repository's transcripts on this machine. It runs:
+**The measurement.** `just tokens-report --since … --until … --row` prints one row of the table of section 1.9.1, its last column, a session's first 80 main calls, since 2026-11-18, and "—" in the rows before; a table of seven columns that has not taken it drops the cell and keeps the others in place; `--project` measures another repository's transcripts on this machine. It runs:
 - at the archive of an epic, for the epic's window, in the repository whose epic it is;
-- once a month, from `spec`, for each of the 13 repositories' folders of transcripts on this machine, from the window of the last row to the start of the session. `just inbox` prints the date when it has come, and it runs on the author's word or once every task of the current epic is done, so a monthly row may come later than its date.
+- once a month, from `spec`, for each NovaTrail repository's folder of transcripts on this machine, from the end of its last row — for a repository with none, from its first transcript — to the start of the session. `just inbox` prints the date when it has come, and it runs on the author's word or once every task of the current epic is done, so a monthly row may come later than its date.
+
+**The threshold** of a new analysis: the context of a main call more than 25% above the repository's reference, over at least 300 main calls; or three raises of a budget since the last analysis, by `git log` of the budgets file; or a quarter since the last check of Claude Code's changelog. The analysis then becomes a task outside an epic in `run/TASKS.md`. A raise is a commit of a file of budgets that raises one limit or more; a repository's first `docs-budgets.json`, a limit held only until a translation and a lowering are not raises. The threshold counts every main call; an analysis by its first condition begins with the context of a session's first 80: at the reference or below it, the excess is the length of tasks, which the rules of RUN.md split, not what the sessions read. In `spec`, the window of the reference holds 141.8 thousand for a call among the first 80, read 2026-11-18.
+
+Last analysis: in `spec`, E16, section 1.14, 2026-11-18, and its raises since are a task in `run/TASKS.md`; in `app`, `canvas`, `widgets`, `tutor` and `.github`, section 1.20, 2026-12-12.
+
+Next measurement: by 2027-01-12.
+
+Next check of Claude Code's changelog: by 2027-02-12.
+
+#### 1.9.1. The rows
 
 | Project | Window, UTC | Sessions | Calls, main / subagents | Context of a call, k, main / subagents | Compactions | Cost at API prices | Context of a main call among its session's first 80, k |
 |---|---|---|---|---|---|---|---|
@@ -591,12 +601,29 @@ How what epic E10 saved is kept from growing back: budgets of size in `docs-chec
 | `-workspaces-spec` — epic E40, at its archive | 2026-12-08T13:44 … 2026-12-09T02:33 | 17 | 3,235 / 1,395 | 206.9 / 99.1 | 12 | $302.73 | 167.6 |
 | `-workspaces-spec` — epic E45, at its archive | 2026-12-09T02:38 … 2026-12-10T03:50 | 11 | 1,102 / 2,790 | 163.6 / 157.0 | 6 | $228.25 | 127.7 |
 | `-workspaces-spec` — epic E46, at its archive | 2026-12-10T00:00 … 2026-12-12T05:21 | 37 | 5,077 / 5,114 | 196.5 / 149.1 | 16 | $641.31 | 146.6 |
+| `-workspaces-spec` — monthly, 2026-12-12 | 2026-12-12T05:21 … 2026-12-12T16:12 | 2 | 580 / 0 | 203.0 / — | 1 | $35.10 | 127.5 |
+| `-workspaces--github` — monthly, 2026-12-12 | 2026-11-13T21:07 … 2026-12-12T16:12 | 43 | 3,419 / 627 | 147.4 / 73.1 | 2 | $239.31 | 120.1 |
+| `-workspaces-api` — monthly, 2026-12-12 | 2026-11-13T21:07 … 2026-12-12T16:12 | 102 | 8,173 / 4,543 | 146.1 / 101.2 | 7 | $681.56 | 116.8 |
+| `-workspaces-app` — monthly, 2026-12-12 | 2026-11-13T21:07 … 2026-12-12T16:12 | 116 | 13,598 / 2,920 | 167.8 / 73.4 | 21 | $979.12 | 124.0 |
+| `-workspaces-canvas` — monthly, 2026-12-12: the reference | 2026-11-13T21:07 … 2026-12-12T16:12 | 54 | 4,943 / 3,169 | 144.1 / 82.9 | 4 | $443.50 | 113.9 |
+| `-workspaces-engine` — monthly, 2026-12-12 | 2026-11-13T21:07 … 2026-12-12T16:12 | 53 | 3,443 / 1,124 | 140.7 / 74.0 | 3 | $260.97 | 123.9 |
+| `-workspaces-infra` — monthly, 2026-12-12 | 2026-11-13T21:07 … 2026-12-12T16:12 | 63 | 3,957 / 1,502 | 125.7 / 69.0 | 0 | $282.57 | 111.9 |
+| `-workspaces-module-kit` — monthly, 2026-12-12 | 2026-11-13T21:07 … 2026-12-12T16:12 | 39 | 2,498 / 1,124 | 118.8 / 64.6 | 0 | $179.10 | 112.3 |
+| `-workspaces-modules` — monthly, 2026-12-12 | 2026-11-13T21:07 … 2026-12-12T16:12 | 52 | 3,274 / 2,786 | 125.3 / 70.7 | 1 | $323.43 | 115.5 |
+| `-workspaces-sim` — monthly, 2026-12-12 | 2026-11-13T21:07 … 2026-12-12T16:12 | 73 | 5,441 / 1,540 | 150.1 / 71.4 | 6 | $405.10 | 127.3 |
+| `-workspaces-skill-map` — monthly, 2026-12-12: the reference | 2026-11-13T21:07 … 2026-12-12T16:12 | 38 | 2,485 / 707 | 132.6 / 67.3 | 1 | $173.25 | 112.4 |
+| `-workspaces-tutor` — monthly, 2026-12-12 | 2026-11-13T21:07 … 2026-12-12T16:12 | 64 | 4,735 / 2,351 | 142.0 / 71.6 | 2 | $388.24 | 125.2 |
+| `-workspaces-learner-model` — monthly, 2026-12-12 | 2026-11-13T21:03 … 2026-12-12T16:12 | 55 | 3,873 / 1,601 | 139.8 / 93.6 | 1 | $312.92 | 118.3 |
+| `-workspaces-widgets` — monthly, 2026-12-12 | 2026-12-01T21:53 … 2026-12-12T16:12 | 33 | 5,165 / 43,197 | 184.6 / 179.9 | 49 | $2,692.84 | 132.3 |
+| `-workspaces-picture-kit` — monthly, 2026-12-12 | 2026-12-02T18:43 … 2026-12-12T16:12 | 2 | 110 / 270 | 124.3 / 151.8 | 0 | $21.78 | 121.3 |
+
+#### 1.9.2. What the rows say
 
 - In `spec`, part 2 of E10 lowered the context of a main call from 448.5 to 183.2 thousand, −59%, and of a subagent's from 109.2 to 90.4. The windows differ in work: E4 and E9 against the edits of E10.
 - The other 12 took E10's savings by the tasks of row 7 of [COORDINATION.md](../COORDINATION.md), all but `learner-model` by 2026-11-13. Their first rows are their "before", from 292.4 to 398.5 thousand for a main call.
 - The rows after E10 are the sessions after the release of E10's edits in `spec`, and in another repository the sessions that started after its task's last session, to the start of the session that measured them. A row after E10 is the reference when it holds at least 300 main calls, as the threshold of a new analysis counts them: in `spec`, `api`, `infra` and `tutor`. `spec`'s holds the session of six tasks, an exception by the author's word; its eight sessions of one task are 169.5 thousand.
-- The other eight have fewer: their reference is their first later row with at least 300 main calls, at the archive of an epic or a monthly measurement. A window with the task's own sessions is not a reference: the translation raises it — `canvas` 216.2 thousand with its task against 95.8 after it.
-- `learner-model` has no reference yet: on 2026-11-13 its two tasks of row 7.8 are not done. Its row after E10 ends before the first of them and stays a measurement without E10's files; its reference is its first row of at least 300 main calls after the second. What each change gave is section 1.10.
+- The other eight have fewer: their reference is their first later row with at least 300 main calls, at the archive of an epic or a monthly measurement: for `canvas` and `skill-map`, the monthly row of 2026-12-12; for the others, a row at an epic's archive in their own measurements. A window with the task's own sessions is not a reference: the translation raises it — `canvas` 216.2 thousand with its task against 95.8 after it.
+- `learner-model` has no reference yet: its row after E10 ends before the first of its two tasks of row 7.8 and stays a measurement without E10's files, and its monthly row of 2026-12-12 holds both; its reference is its next row of at least 300 main calls. What each change gave is section 1.10.
 - The row of epic E10 is its window from its first day to the start of the session that archived it, so that the triage at the archive is not in it. Its 210.9 thousand for a main call hold both the analysis of part 1 and the translation of part 2, and are 11% above `spec`'s reference, 189.7: under the threshold's 25%. The budgets file has had only its first commit, and the last check of the changelog is not a quarter old. No threshold is met, so no analysis is set.
 - The row of epic E12 is its window from its first day, 2026-11-14, to the start of the session that archived it, 2026-11-15T01:14. Its 201.4 thousand for a main call are 6% above `spec`'s reference, 189.7: under the threshold's 25%. The budgets file has had one raise since the last analysis, `DEBT.md` from 128 to 132 KB, of the three the threshold counts, and the last check of the changelog is not a quarter old. No threshold is met, so no analysis is set.
 - The row of epic E14 is its window from its first day, 2026-11-15, to the start of the session that archived it, 2026-11-16T18:54. Its first day holds the sessions of that day before the epic was planned too — the archive of E12, the move of RUN.md's tables into `run/` and the rewrite of the plan's files for the session —, and its first 74 minutes are also the end of E12's row, and the window holds a task on the speed of CI, run by the orchestrator in `spec`, and the orchestrator's own session of its pilot: 897 main calls at 198.9 thousand a call, $51.36 against $600.08 of the 106 runs it led (section 1.13; Д258). The executors' sessions in the other repositories are not in it. Its 187.8 thousand for a main call are 1% below `spec`'s reference, 189.7. The budgets file has had two raises since the last analysis, `DEBT.md` and COORDINATION.md from 24 to 25 KB, of the three the threshold counts. The files of `run/` got their first limits, which raise none, in the move and the rewrite. The last check of the changelog is not a quarter old. No threshold is met, so no analysis is set.
@@ -626,15 +653,8 @@ How what epic E10 saved is kept from growing back: budgets of size in `docs-chec
 - E40: from its return to table 1 to its archive; 9% above the reference; its budget raises came after the analysis set in `run/TASKS.md`.
 - E45: from E40's archive to its own; 14% below the reference.
 - E46: from its first day, overlapping E45's archive, to its own; 4% above the reference; three raises, after the analysis set in `run/TASKS.md`.
+- Monthly, 2026-12-12: each repository from its last row, `widgets` and `picture-kit` from their first transcript. A main call is 7% above the reference in `spec`, 7% below in `tutor`, 10% in `api`, 30% in `infra`; `canvas` and `skill-map` take this row as their reference, the others had one already in their own measurements, and `picture-kit`, 110 main calls, has none yet. `widgets` ran an epic in subagents, 43,197 calls, which the first condition does not see (a task in `run/TASKS.md`); its cost leaves out 6,691 calls of Fable 5.2, which `tools/tokens/prices.mjs` has no price for — Claude Code's estimate is $3,505.85. Budget raises since 2026-11-18, by `git log` of each `docs-budgets.json`: `app` 18, `canvas` 12, `widgets` 7, `tutor` 5, `.github` 4, the others 2 or fewer; the second condition is met in those five, and their analysis is section 1.20. The changelog is not a quarter old.
 - The monthly row of `module-kit` needs the fix of 2026-11-12: a path the user may not look at is not a file for the recipe, and the report is printed (`tools/tokens/report.mjs`, `fileCheck`).
-
-**The threshold** of a new analysis: the context of a main call more than 25% above the repository's reference, over at least 300 main calls; or three raises of a budget since the last analysis, by `git log` of the budgets file; or a quarter since the last check of Claude Code's changelog. The analysis then becomes a task outside an epic in `run/TASKS.md`. A raise is a commit of a file of budgets that raises one limit or more; a repository's first `docs-budgets.json`, a limit held only until a translation and a lowering are not raises. The threshold counts every main call; an analysis by its first condition begins with the context of a session's first 80: at the reference or below it, the excess is the length of tasks, which the rules of RUN.md split, not what the sessions read. In `spec`, the window of the reference holds 141.8 thousand for a call among the first 80, read 2026-11-18.
-
-Last analysis: E16, section 1.14, 2026-11-18.
-
-Next measurement: by 2026-12-12.
-
-Next check of Claude Code's changelog: by 2027-02-12.
 
 ### 1.10. After E10: what each change gave
 
@@ -2088,6 +2108,30 @@ Seen in Claude Code 2.1.280, in a scratch folder and by `docker exec` in `sim`'s
 - **The resume.** The `--resume` of that session printed `total_cost_usd` 0.2206944 against the first run's 0.209924, and in `modelUsage` 4 tokens of input and 326 of output against 2 and 163: the totals of the whole session.
 - **The limit in transcripts.** The transcripts of interactive sessions of `modules` on this machine record a limit as a message of the model with `"error":"rate_limit"`, `"apiErrorStatus":429`, the text "You've hit your session limit · resets 9:20am (UTC)" or "You've hit your weekly limit · resets 7am (UTC)", and `"quotaLimits":{"status":"rejected","resetsAt":1794129600,…}`. 1794129600 is 2026-11-08T09:20:00Z, the time the text names. A limit reached in a run of `-p` was not seen.
 - **The sign-in, 2026-11-23.** Claude Code 2.1.331 from npm, in a scratch folder of the orchestrator's container: `claude -p --model haiku --output-format stream-json --verbose --json-schema <status.schema.json> --session-id <uuid>` printed an `init` with `"apiKeySource":"none"` and `"claude_code_version":"2.1.331"` — the subscription's sign-in — and a `result` of subtype `success` with `structured_output` by the executor's schema.
+
+### 1.20. Raises of budgets in five repositories, 2026-12-12
+
+Why the limits of `docs-budgets.json` in `app`, `canvas`, `widgets`, `tutor` and `.github` were raised three times or more since the analysis of section 1.14, the second condition of the threshold of section 1.9. Read on `main` of each, from clones in a temporary folder, read-only; sizes are KB of 1,024, the own text of a section to the next heading or of an entry to the next, as `docs-check` measures it.
+
+**The count.** Every commit on `main` since 2026-11-18 that raises a limit of `docs-budgets.json`, those of merged branches too, by `git log -p docs-budgets.json`: `app` 18, `canvas` 12, `widgets` 7, `tutor` 5, `.github` 4. By the merges to `main` alone: 12, 7, 2, 4 and 2. A limit raised by one or two KB at a time passed review each time.
+
+**What grew.** Almost none of it is history or a forbidden citation: the rewrite of 2026-11-18 had taken those out. The growth is of three kinds:
+- *One section takes every new topic.* `app`'s section on what else and in what order went from 69.8 to 90.0 KB with the designs of its new screens — home, the task from paper, the cognitive map —, each 10–23 KB; `canvas`'s section on the docking with `app` from 45.5 to 55.9 with every new property, event and method of the element; `tutor`'s section on the kinds of request with each new kind.
+- *One fact in two or three places.* 78 of the 99 KB of `app`'s section on the languages of the interface are a glossary of 252 rows, of which 97 rows, 56 KB, are the full phrases of single screens, word for word those of `src/i18n/en.ts` and `ru.ts`; the glossary's own definition is the words every screen takes the same way. Decision entries retell the design that the architecture holds: `app`'s on the camera and on the section for adults, `canvas`'s on the tracing paper and the line marker. A table of `tutor` repeats the list above it. Colours, sizes and versions stand where the file that sets them should be named.
+- *A table that is not emptied.* `widgets`'s table 3 is 94.5 KB of 76 rows «В реестр spec», every one of them in spec's `run/INBOX.md` since 2026-12-08; they stayed to wait for spec's delivery, against the file's own rule that a row leaves once spec has recorded it.
+- `.github`'s four raises of 2026-11-24 are links to a program's code or documentation at its version in place of a record of `docs/sources.md`, as RULES.md asks: they made its sources 138 KB smaller. Its entries on the wrapper of Go, the release and the checks of TypeScript hold three or four decisions each.
+
+**What to do.** No place needs a new limit: each splits by topic and loses what it retells, and every new section and entry fits the defaults, 24 KB and 12 KB.
+
+| Repository | The places, keys of `docs-budgets.json` | The change | Saved, KB | Limits dropped |
+|---|---|---|---|---|
+| `app` | sections `architecture 3.7`–`3.10`; entries `R29`, `R71` | the glossary keeps only the shared words, in a section of its own, the phrases stay in the dictionaries; the section on what else splits by screen and drops the retelling of spec's card and contracts, of the mockup's look and of values; sign-in, the client of `api` and the debug mode leave the section on the deployment configuration; the table of colours gives way to `src/theme/theme.css`; the two entries keep the decision, its why and what it rejected | 88 | 6 |
+| `canvas` | sections `architecture 3.1`, `3.3`, `3.7`; entries `R18`, `R26`, `R87`, `R89` | the docking with `app` splits into properties, events and methods, the bar with its labels and theme, the labels by `src/element/labels.ts`; the widget host, the input and the task from paper leave the drawing engine, without retelling the widget protocol; code and tools split into code, tests, probes and recipes with CI; the line marker and the module's task on paper become entries of their own; the entry on marks loses its sweep table to `measurements.md`; `R87` is 11.8 KB already | 35 | 7 |
+| `widgets` | file `run/QUESTIONS.md` | the 76 recorded rows leave; what is still to do and no row of COORDINATION.md holds — the copy of `format/`, the guide, the handles of cards — becomes rows of `run/DEBT.md`; no row waits there for spec's delivery, by the table's own rule | 93 | 1 |
+| `tutor` | sections `architecture 3.2`, `3.10` | the kinds of request: an index for the closing table, the calls of a task from paper and the drawing of grown-up mode in sections of their own, constants and types named for values and fields; the code: the library, the eval runner, and checks with CI and the release, the commands of `tutor-eval` by its `usage` | 8 | 2 |
+| `.github` | section `architecture 3.3`; entries `R16`, `R18`, `R19`, `R41`, `R42` | the three long entries split by decision — the wrapper, coverage, `same-bits`; the release, npm, its retries, `previous-file`; the licenses and the browsers of the stage — and lose their releases, trials and retellings; the section keeps the templates and the caller's steps, in subsections | 21 | 5 |
+
+**So that it does not grow back.** By the decision on saving tokens, a limit is raised only for one topic all in force, and the error of a limit says to split by topic and drop what is retold first: in every repository, at the tag of spec it pins. The work is a row of «Порядок» of [COORDINATION.md](../COORDINATION.md) for each of the five.
 
 ## 2. The browsers of the kind `typescript`
 
