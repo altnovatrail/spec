@@ -1,0 +1,32 @@
+# The second step of the stage key lets a tap take the bead that the first step's tap ringed: that
+# ring stays fixed for the stage, and the bead takes no tap, though the step ignores other marks.
+id: beads
+title: Beads
+skills: [attributes]
+segments:
+  - interactive:
+      kind: line
+      scene_schema: 1
+      scenes:
+        row:
+          scene:
+            places: [{thing: red}, {thing: red}, {thing: blue}, {thing: red}, {thing: red}, {thing: blue}]
+      walkthrough:
+        steps:
+          - stage: key
+            lines: [Ring the part that repeats.]
+            view: {scene: row, moves: []}
+            marks:
+              tap: loop
+              tap_on: ["place:1", "place:2", "place:3"]
+              places: [{place: "place:1", mark: loop}, {place: "place:2", mark: loop}, {place: "place:3", mark: loop}]
+              otherwise: Look again.
+          - stage: key
+            lines: [Cross out the bead that breaks the row.]
+            view: {scene: row, moves: []}
+            marks:
+              tap: cross_out
+              tap_on: ["place:3", "place:4", "place:5", "place:6"]
+              others: ignored
+              places: [{place: "place:6", mark: cross_out}]
+              otherwise: Look again.

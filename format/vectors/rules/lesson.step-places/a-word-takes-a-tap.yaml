@@ -24,6 +24,6 @@ segments:
             view: {scene: horns, moves: []}
             marks:
               tap: cross_out
-              tap_on: [cards, horns]
+              tap_on: [A, B, horns]
               places: [{place: horns, mark: mark}, {place: B, mark: cross_out}]
               otherwise: Look again.

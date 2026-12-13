@@ -155,8 +155,9 @@ export interface StatementWord {
 }
 
 /**
- * What `checkMarks` gives: "empty", no stroke on the tracing paper, no word kept and no mark of the
- * program, so nothing to judge; "right",
+ * What `checkMarks` gives: "empty", no mark of the step's own — no word that a stroke on the tracing
+ * paper marks, and no mark its tap put since the last `keep` —, so nothing to judge, whatever marks
+ * of earlier steps stand; "right",
  * every place named holds its mark and no other; or "not_yet", with the words of the step's first
  * entry of `wrong` that matches a wrong place, or its `otherwise`, and whether that entry is the
  * step's trap. Frozen.
@@ -537,7 +538,8 @@ export type HistoryEvent =
    * puts `mark` on `place`, a part's ID by the module format's pattern of a place's ID, which holds
    * no mark of the program then; false takes off the one it holds, which no `keep` has fixed. A
    * tap puts it on or takes it off — a tap of "tick" that turns ✓ to ✗ takes off "tick" and puts
-   * on "cross", two events —, and Check that finds the step right lays the step's `lays`.
+   * on "cross", and a tap of a single choice on another part takes the ring off the one and puts it
+   * on the other, two events each —, and Check that finds the step right lays the step's `lays`.
    * It is no action of undo or redo: a second tap takes a tap back. It stands only on a task from
    * paper, and a sample file of the eval protocol never holds one.
    */
@@ -545,7 +547,7 @@ export type HistoryEvent =
       readonly kind: "mark";
       readonly t: number;
       readonly place: string;
-      readonly mark: "cross_out" | "loop" | "tick" | "cross";
+      readonly mark: "cross_out" | "loop" | "tick" | "cross" | "bar" | "hop";
       readonly on: boolean;
     }
   /**
@@ -1407,40 +1409,63 @@ export interface CanvasElement extends HTMLElement {
   closeWidget(): void;
   /**
    * The mark a tap puts on a part of the widget on the step of a lesson shown, as its check's
-   * `tap` says: "cross_out" or "loop", or "tick", or `undefined`, as an element comes, for a step
-   * of no tap.
+   * `tap` says: "cross_out", "loop", "tick", "bar" or "hop", or `undefined`, as an element comes,
+   * for a step of no tap.
    * While it is set on a paper of a lesson, a press of the pen on the tracing paper that lifts
-   * within 10 CSS px of where it came down, over a part that holds no other place — a card, not
-   * its group, a cell, not its row —, that `tapOn` admits and that no `keep` fixed, writes no
-   * stroke: it puts the mark
-   * on the part, or takes off the one the program put there; with "tick" it puts ✓, "tick", on a
-   * part that holds none, turns it to ✗, "cross", and takes ✗ off, as a cell is filled in —, a
-   * `mark` of the history with a `historychange`; a press over a part `tapOn` does not admit, or
-   * one a `keep` fixed, or over any part after a "right" till the next Check, step moved on, paper or history, does nothing, and
-   * one elsewhere is a stroke, as any. The element draws the program's marks over the widget and
-   * under the strokes, a crossed-out part faded under an even cross, a loop as a ring round the
-   * part, and ✓ and ✗ in the part's middle, wherever the step and the tap.
+   * within 10 CSS px of where it came down, and that lands on a part of `tapOn` that no `keep`
+   * fixed, writes no stroke: it puts the mark on the part, or takes off the one the program put
+   * there; with "tick" it puts ✓, "tick", on a part that holds none, turns it to ✗, "cross", and
+   * takes ✗ off, as a cell is filled in —, a `mark` of the history with a `historychange`; a press
+   * over a part of the widget that lands on no part of `tapOn`, or one that lands on a part a
+   * `keep` fixed, or on any part after a "right" till the next Check, step moved on, paper or
+   * history, does nothing, and one over no part and on no part's target is a stroke, as any. The element draws the program's marks over the widget and under the strokes, wherever the
+   * step and the tap: a crossed-out part faded under an even cross, a loop as a ring round the part,
+   * ✓ and ✗ in the part's middle, a bar as an even bar down the middle of a gap's box, as high as
+   * the box, and a hop as an arc over a gap's box from its left edge to its right.
    * The consumer sets it for each step, before the learner can press. Any other value is a
    * TypeError.
    */
-  tapMark: "cross_out" | "loop" | "tick" | undefined;
+  tapMark: "cross_out" | "loop" | "tick" | "bar" | "hop" | undefined;
   /**
    * The parts a tap takes on the step of a lesson shown, as its check's `tap_on` says, by their
-   * IDs: each part named, and each part whose middle a part named holds, by its outline if it has
-   * one, else its box — a group's cards, a column's cells. A tap over a part it does not admit does
-   * nothing, and writes no stroke. `undefined`, as an element comes, admits every part. The
-   * consumer sets it with `tapMark`, for each step. A value that is no array of strings is a
-   * TypeError.
+   * IDs, in its order: each part named alone, a part inside another only where it is named too. A
+   * tap lands on one of them at most, as the module format lands a tap: on the part whose target —
+   * its box, or its outline, grown where it is smaller to 24 by 24 CSS px at the paper's own size —
+   * holds the press, the nearest middle where several do, of those as near the smallest box, and
+   * of those the first named. A press over a part that lands on none does nothing, and writes no
+   * stroke. `undefined`, as an element comes, admits
+   * every part that holds no other place. The consumer sets it with `tapMark`, for each step. A
+   * value that is no array of strings is a TypeError.
    */
   tapOn: readonly string[] | undefined;
+  /**
+   * Whether the step of a lesson shown is a single choice, as its check's `pick: one` says: `true`
+   * with `tapMark` "loop" lets one part of `tapOn` hold a ring, so a tap on another moves the ring
+   * there and a tap on the part ringed does nothing; `false`, as an element comes, lets as many
+   * parts as the learner chooses hold one. The step is judged at each tap: the consumer calls
+   * `checkMarks` on the `historychange` of the tap, with no Check. The consumer sets it with
+   * `tapMark`, for each step. What is not a boolean is a TypeError.
+   */
+  tapPick: boolean;
+  /**
+   * Whether the rings of the step of a lesson shown are joined, as its check's `joined` says: `true`
+   * with `tapMark` "loop" draws the rings on parts that stand next to each other in `tapOn` as one
+   * ring round them all; each part still holds its own "loop", in the history and in
+   * `checkMarks`. `false`, as an element comes, draws a ring round each. The consumer sets it with
+   * `tapMark`, for each step. What is not a boolean is a TypeError.
+   */
+  tapJoined: boolean;
   /**
    * Judges the learner's marks on a step of a lesson by its check marks, `marks` of the step, at
    * once and on the device: the element reads the strokes on the tracing paper, by the module
    * format's reading of marks, against the paper's `words` alone — no stroke on a part of the widget
    * is read, as scratch —, and takes the marks of the parts from the history: each mark of the
    * program, put by a tap or laid, is on its part, as the widget last reported its parts. A word a
-   * `keep` of the history holds reads marked. With no word marked or kept and no mark of the
-   * program it gives "empty". A "right" of a step with `lays` lays each of them that its part does
+   * `keep` of the history holds reads marked. With no mark of the step's own — no word that a stroke
+   * marks, and no mark the step's tap put since the last `keep` — it gives "empty", whatever marks
+   * of earlier steps stand. A single choice, `pick: one`, is right when its ring stands on any part
+   * on which `places` expects "loop" and every other place named holds its mark, as the module
+   * format's vectors of checks hold. A "right" of a step with `lays` lays each of them that its part does
    * not hold yet, a `mark` of the history each, with a `historychange`. A "not_yet" draws a ring
    * round each place that holds a wrong mark, over the widget and under the strokes; a place that
    * only lacks its mark gets none, as a ring there would show the answer. The learner's marks are

@@ -1,0 +1,24 @@
+# error: not at #/segments/0/interactive/walkthrough/steps/0/marks
+id: beads
+title: Beads
+skills: [attributes]
+segments:
+  - interactive:
+      kind: line
+      scene_schema: 1
+      scenes:
+        row:
+          scene:
+            places: [{thing: red}, {thing: blue}]
+      walkthrough:
+        steps:
+          - stage: fork
+            lines: [Tap the red bead.]
+            view: {scene: row, moves: []}
+            marks:
+              tap: loop
+              pick: one
+              joined: true
+              tap_on: ["place:1", "place:2"]
+              places: [{place: "place:1", mark: loop}]
+              otherwise: Look again.

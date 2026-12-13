@@ -1,6 +1,6 @@
 // The npm package @altnovatrail/spec: the TypeScript of the module format's types, which
 // tools/types writes under types/, with spec's LICENSE and the package's README, tools/types/npm/.
-// It holds declarations, the page's JSON, the areas' and the icons', the widget protocol's files, no code, and exports each package of the types by its
+// It holds declarations, the page's JSON, the areas' and the icons', the test vectors of marks, checks and taps, the widget protocol's files, no code, and exports each package of the types by its
 // Go path. What a package holds is what the line of its version held, by the constants *_LINE
 // below, so that a release of an earlier line, run again, gets the package it got.
 //
@@ -123,6 +123,12 @@ const MARKS_DIR = "types/marks";
 // tools/types writes.
 export const FIRST_ICONS_LINE = "0.31";
 const ICONS_DIR = "types/icons";
+// spec's first line whose package holds the vectors of the check marks and of taps, as JSON, in the
+// package's folder of the page, after the closed list of icons, and the repository's folders of
+// them, which tools/types writes.
+export const FIRST_CHECKS_LINE = "0.33";
+const CHECKS_DIR = "types/checks";
+const TAPS_DIR = "types/taps";
 // What a file missing from the working tree asks for.
 const HINT = "run just types";
 
@@ -149,6 +155,13 @@ export function filesOf(version, tree) {
       }
     }
     if (holdsIcons(version)) files.push({ file: `${PAGE}/icons.json`, from: `${ICONS_DIR}/icons.json` });
+    if (holdsChecks(version)) {
+      for (const [dir, folder] of [[CHECKS_DIR, "checks"], [TAPS_DIR, "taps"]]) {
+        for (const from of (tree?.list(dir) ?? []).filter((name) => name.endsWith(".json"))) {
+          files.push({ file: `${PAGE}/vectors/${folder}/${path.posix.basename(from)}`, from });
+        }
+      }
+    }
   }
   if (holdsDeployment(version)) files.push({ file: `${deploymentPackageOf(version)}/${DECLARATIONS}`, from: `types/${deploymentPackageOf(version)}/${DECLARATIONS}` });
   if (holdsLegal(version)) files.push({ file: `${legalPackageOf(version)}/${DECLARATIONS}`, from: `types/${legalPackageOf(version)}/${DECLARATIONS}` });
@@ -180,6 +193,7 @@ const holdsExport = (version) => fromLine(version, FIRST_EXPORT_LINE);
 const holdsAreas = (version) => fromLine(version, FIRST_AREAS_LINE);
 const holdsMarks = (version) => fromLine(version, FIRST_MARKS_LINE);
 const holdsIcons = (version) => fromLine(version, FIRST_ICONS_LINE);
+const holdsChecks = (version) => fromLine(version, FIRST_CHECKS_LINE);
 const holdsWidgetProtocol = (version) => fromLine(version, FIRST_WIDGET_PROTOCOL_LINE);
 const exportPackageOf = (version) =>
   fromLine(version, EXPORT_V12_LINE) ? EXPORT_PACKAGE : fromLine(version, EXPORT_V11_LINE) ? EXPORT_V11 : fromLine(version, EXPORT_V10_LINE) ? EXPORT_V10 : fromLine(version, EXPORT_V9_LINE) ? EXPORT_V9 : fromLine(version, EXPORT_V8_LINE) ? EXPORT_V8 : fromLine(version, EXPORT_V7_LINE) ? EXPORT_V7 : fromLine(version, EXPORT_V6_LINE) ? EXPORT_V6 : fromLine(version, EXPORT_V5_LINE) ? EXPORT_V5 : fromLine(version, EXPORT_V4_LINE) ? EXPORT_V4 : fromLine(version, EXPORT_V3_LINE) ? EXPORT_V3 : fromLine(version, EXPORT_V2_LINE) ? EXPORT_V2 : EXPORT_V1;
@@ -203,8 +217,9 @@ export function manifestOf(version) {
   const areas = holdsAreas(version);
   const marks = holdsMarks(version);
   const icons = holdsIcons(version);
+  const checks = holdsChecks(version);
   const widgetProtocol = holdsWidgetProtocol(version);
-  const description = [format, canvas ? "And the types of the element <novatrail-canvas>, the contract of the canvas and the app." : "", admission ? "And the types of the admission table, which says which AI provider may serve which age category." : "", page ? "And the numbers and widths of the workbook's page and its test vectors, as JSON, by which a canvas lays the page out." : "", deployment ? "And the types of the deployment configuration, the file /deployment.json that the app reads at its start." : "", legal ? "And the types of the legal texts' passport, which names each text, its versions and the sets of texts of the samples page." : "", consentAge ? "And the types of the table of the age of digital consent, which gives each country's age with the law that sets it." : "", exported ? "And the types of the files of an export, the file the owner of an account gets of a profile or of the account." : "", areas ? "And the closed list of areas, as JSON: the title of each area in each language of the interface and the fallback area of each subject." : "", widgetProtocol ? "And the widget protocol: its schemas, and the cases of its conformance tests with the documents they open." : "", marks ? "And the test vectors of the reading of marks, as JSON, by which a canvas reads a learner's strokes as marks on places." : "", icons ? "And the closed list of icons, as JSON: how each glyph of a module's or a course's icon is drawn and the colours of each colour." : ""].filter(Boolean).join(" ");
+  const description = [format, canvas ? "And the types of the element <novatrail-canvas>, the contract of the canvas and the app." : "", admission ? "And the types of the admission table, which says which AI provider may serve which age category." : "", page ? "And the numbers and widths of the workbook's page and its test vectors, as JSON, by which a canvas lays the page out." : "", deployment ? "And the types of the deployment configuration, the file /deployment.json that the app reads at its start." : "", legal ? "And the types of the legal texts' passport, which names each text, its versions and the sets of texts of the samples page." : "", consentAge ? "And the types of the table of the age of digital consent, which gives each country's age with the law that sets it." : "", exported ? "And the types of the files of an export, the file the owner of an account gets of a profile or of the account." : "", areas ? "And the closed list of areas, as JSON: the title of each area in each language of the interface and the fallback area of each subject." : "", widgetProtocol ? "And the widget protocol: its schemas, and the cases of its conformance tests with the documents they open." : "", marks ? "And the test vectors of the reading of marks, as JSON, by which a canvas reads a learner's strokes as marks on places." : "", icons ? "And the closed list of icons, as JSON: how each glyph of a module's or a course's icon is drawn and the colours of each colour." : "", checks ? "And the test vectors of the check marks of a lesson's step and of where a tap lands, as JSON, by which a canvas judges a step and lands a tap." : ""].filter(Boolean).join(" ");
   return {
     name: NAME,
     version: checkedVersion(version),
@@ -225,6 +240,7 @@ export function manifestOf(version) {
       ...(areas ? { "./format/areas.json": "./format/areas.json" } : {}),
       ...(marks ? { "./format/vectors/marks/*.json": "./format/vectors/marks/*.json" } : {}),
       ...(icons ? { "./format/icons.json": "./format/icons.json" } : {}),
+      ...(checks ? { "./format/vectors/checks/*.json": "./format/vectors/checks/*.json", "./format/vectors/taps/*.json": "./format/vectors/taps/*.json" } : {}),
       ...(widgetProtocol ? { [`./${WIDGET_PROTOCOL}/schemas/*.json`]: `./${WIDGET_PROTOCOL}/schemas/*.json`, [`./${WIDGET_PROTOCOL}/conformance/*`]: `./${WIDGET_PROTOCOL}/conformance/*` } : {}),
       "./package.json": "./package.json",
     },

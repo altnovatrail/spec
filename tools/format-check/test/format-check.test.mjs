@@ -102,7 +102,7 @@ test("the base fixture is green, and its invalid examples pin how ajv names an e
   try {
     const { errors, stats } = checkFormat(root);
     assert.deepEqual(errors, []);
-    assert.deepEqual(stats, { schemas: 8, examples: 15, vectors: 24, rules: 23, openViews: 1, verdicts: 1, leaks: 1, sceneKeys: 0, marks: 0, random: 1, templates: 1, tiers: 0, pages: 0, packages: 0, indexes: 0, versions: 0 });
+    assert.deepEqual(stats, { schemas: 8, examples: 15, vectors: 24, rules: 23, openViews: 1, verdicts: 1, leaks: 1, sceneKeys: 0, marks: 0, checks: 0, taps: 0, random: 1, templates: 1, tiers: 0, pages: 0, packages: 0, indexes: 0, versions: 0 });
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
@@ -1207,7 +1207,7 @@ test("a vector of packages gives the results of a solver on every instance, and 
   assert.deepEqual(realErrorsOf([[solver, first, ""]]), ["format/vectors/packages/with-solver/package.yaml:0: the results of the solver of number-thought-of are given for 34 instances, and it has 35"]);
   assert.deepEqual(realErrorsOf([[solver, first, first.replace("        sweets: 10\n", "")]]), ["format/vectors/packages/with-solver/package.yaml:0: the results of the solver of number-thought-of are not all given on instance 0: each of sweets is"]);
   // A wrong result is the vector's: spec cannot tell it, but the digests that pin the server part can.
-  const digests = [/with-solver\/package\.yaml:0: inventory is not the inventory of the module: they differ at #\/inventory\/server_part\/digest/, /with-solver\/package\.yaml:0: the digest of the package is sha256:[0-9a-f]{64}, not sha256:2b55de0f/];
+  const digests = [/with-solver\/package\.yaml:0: inventory is not the inventory of the module: they differ at #\/inventory\/server_part\/digest/, /with-solver\/package\.yaml:0: the digest of the package is sha256:[0-9a-f]{64}, not sha256:32a9c943/];
   expectEachOf(realErrorsOf([[solver, first, first.replace("sweets: 10", "sweets: 11")]]), digests);
   // A result that makes its instance break a rule of a task: a key of 5 is the trap value before_ben.
   expectEachOf(realErrorsOf([[solver, first, first.replace("sweets: 10", "sweets: 5")]]), [...digests, /with-solver\/package\.yaml:0: the instance left = 2, to_ben = 3 of number-thought-of, with the results of its solver that the vector gives, breaks task\.trap-values/]);
@@ -1644,7 +1644,7 @@ test("an example is a task of the module, no template and with no age categories
 test("a course: its examples pass its schema and its rule, its vectors break the rule, and it names the version in VERSION", () => {
   const example = "format/examples/course/valid/olympiad-tasks.yaml";
   assert.deepEqual(realErrorsOf([[example, "  - grade: 2\n", "  - grade: 1\n"]]), [`${example}:0: breaks course.grades, #/grades/1: grade 1 stands after grade 1, and the grades stand in ascending order, each once`]);
-  assert.deepEqual(realErrorsOf([[example, 'module_format_version: "0.7"', 'module_format_version: "0.4"']]), [`${example}:0: names the format version 0.4: it names 0.7, as format/VERSION has it, or it breaks manifest.format-version`]);
+  assert.deepEqual(realErrorsOf([[example, 'module_format_version: "0.8"', 'module_format_version: "0.4"']]), [`${example}:0: names the format version 0.4: it names 0.8, as format/VERSION has it, or it breaks manifest.format-version`]);
   const vector = "format/vectors/rules/course.grades/module-twice.yaml";
   assert.deepEqual(realErrorsOf([[vector, "module: example/early-grades\n  - grade: 2\n    module: example/early-grades", "module: example/early-grades\n  - grade: 2\n    module: example/later-grades"]]), [`${vector}:0: breaks no course.grades`]);
   assert.deepEqual(realErrorsOf([[vector, "title: A course\n", ""]]), [`${vector}:0: does not pass the schema of course: required at #: must have required property 'title'`]);
@@ -1662,14 +1662,39 @@ test("the course files of a vector of the index break no rule of a course, and t
   assert.deepEqual(realErrorsOf([[refused, "id: example/times-tables", "id: example/times-course"]]), [`${refused}:0: the build breaks no module-index.course-id`]);
 });
 
+test("a vector of checks gives the outcome of its check, and one of taps where each tap lands", () => {
+  const checks = "format/vectors/checks";
+  const taps = "format/vectors/taps";
+  const errors = realErrorsOf([
+    [`${checks}/a-single-choice-right.yaml`, "verdict: right\nlaid: []", "verdict: empty"],
+    [`${checks}/a-bar-in-the-wrong-gap.yaml`, "stayed: []", "stayed:\n  - {place: gap-2-3, mark: bar}"],
+    [`${taps}/two-middles-as-near.yaml`, "tap_on: [dot-2, dot-1]", "tap_on: [dot-2, dot-1, dot-3]"],
+    [`${taps}/a-part-inside-a-named-one.yaml`, "  - {at: [120, 30]}", "  - {at: [120, 30], lands: apple}"],
+    [`${taps}/a-thing-inside-a-named-basket.yaml`, "  - {id: apple,", "  - {id: basket,"],
+    [`${taps}/a-narrow-gap-beside-its-beads.yaml`, "{at: [20, 15], lands: place-1}", "{at: [20, 15], lands: gap-1-2}"],
+    [`${taps}/only-the-gaps-take-a-bar.yaml`, "{at: [26, 15], lands: gap-1-2}", "{at: [21.1, 15], lands: gap-1-2}"],
+  ]);
+  assert.deepEqual(errors, [
+    `${checks}/a-bar-in-the-wrong-gap.yaml:0: gap-2-3 stands twice among stayed and marks, and a place holds one mark`,
+    `${checks}/a-single-choice-right.yaml:0: the check gives laid [], not undefined`,
+    `${checks}/a-single-choice-right.yaml:0: the check gives verdict "right", not "empty"`,
+    `${taps}/a-narrow-gap-beside-its-beads.yaml:0: a tap at [20,15] lands on place-1, not gap-1-2`,
+    `${taps}/a-part-inside-a-named-one.yaml:0: a tap at [120,30] lands on apple, which tap_on does not name`,
+    `${taps}/a-thing-inside-a-named-basket.yaml:0: tap_on names apple, which is no part of the vector`,
+    `${taps}/a-thing-inside-a-named-basket.yaml:0: the part basket is named twice`,
+    `${taps}/only-the-gaps-take-a-bar.yaml:0: a tap at [21.1,15] lands elsewhere with a target of 23.76, 1 percent off 24: a case stands clear of it`,
+    `${taps}/two-middles-as-near.yaml:0: tap_on names dot-3, which is no part of the vector`,
+  ]);
+});
+
 test("the steps of an interactive segment name its scenes, their places once each, and a right option of a fork", () => {
   const step = (extra = {}) => ({ stage: "key", lines: ["Look."], view: { scene: "cards", moves: [] }, ...extra });
   const lessonOf = (steps, scenes = { cards: { scene: {} } }) => ({ segments: [{ explanation: [{ text: "Signs." }] }, { interactive: { kind: "cards", scene_schema: 1, scenes, walkthrough: { steps } } }] });
   const breaches = (lesson) => Object.fromEntries(lessonRuleBreaches(lesson));
   const marks = (places, extra = {}) => ({ marks: { places, otherwise: "Look again.", ...extra } });
-  assert.deepEqual(breaches(lessonOf([step(), step({ statement: [{ word: "horns", text: "horns" }, { text: " and " }, { word: "hat", text: "a hat" }], ...marks([{ place: "horns", mark: "mark" }, { place: "C", mark: "cross_out" }], { tap: "cross_out", wrong: [{ place: "D", text: "D?" }] }) })])), {});
+  assert.deepEqual(breaches(lessonOf([step(), step({ statement: [{ word: "horns", text: "horns" }, { text: " and " }, { word: "hat", text: "a hat" }], ...marks([{ place: "horns", mark: "mark" }, { place: "C", mark: "cross_out" }], { tap: "cross_out", tap_on: ["C", "D"], wrong: [{ place: "D", text: "D?" }] }) })])), {});
   assert.deepEqual(breaches(lessonOf([step({ statement: [{ word: "horns", text: "horns" }], ...marks([{ place: "horns", mark: "mark" }], { wrong: [{ place: "A", text: "A?" }] }) })])), {
-    "lesson.step-places": '#/segments/1/interactive/walkthrough/steps/0/marks: "A" is a part of the widget whose mark stays from no earlier step of the stage, and a step of no tap reads no mark on a part: it expects marks on words alone',
+    "lesson.step-places": '#/segments/1/interactive/walkthrough/steps/0/marks: "A" is a part outside tap_on whose mark stays from no earlier step of the stage, and a part takes a tap only where its step names it',
   });
   assert.deepEqual(breaches(lessonOf([step({ view: { scene: "hats", moves: [] } })])), {
     "lesson.scene-names": '#/segments/1/interactive/walkthrough/steps/0/view/scene: "hats" is no scene of the segment',
@@ -1677,14 +1702,41 @@ test("the steps of an interactive segment name its scenes, their places once eac
   assert.deepEqual(breaches(lessonOf([step()], { cards: { scene: {} }, hats: { scene: {} } })), { "lesson.scene-names": '#/segments/1/interactive/scenes: "hats" is the scene of no step\'s view' });
   assert.deepEqual(breaches(lessonOf([step({ statement: [{ word: "sign", text: "horns" }, { word: "sign", text: "hat" }] })])), { "lesson.step-places": '#/segments/1/interactive/walkthrough/steps/0/statement: the word "sign" has its ID twice' });
   assert.deepEqual(breaches(lessonOf([step(marks([{ place: "B", mark: "loop" }, { place: "B", mark: "cross_out" }], { tap: "loop" }))])), { "lesson.step-places": '#/segments/1/interactive/walkthrough/steps/0/marks/places: the place "B" stands twice, and a place has one mark expected' });
-  assert.deepEqual(breaches(lessonOf([step(marks([{ place: "A", mark: "loop" }], { tap: "loop", others: "ignored", wrong: [{ place: "A", mark: "none", text: "A?" }, { place: "B", text: "B?" }] }))])), {
+  assert.deepEqual(breaches(lessonOf([step(marks([{ place: "A", mark: "loop" }], { tap: "loop", tap_on: ["A", "B"], others: "ignored", wrong: [{ place: "A", mark: "none", text: "A?" }, { place: "B", text: "B?" }] }))])), {
     "lesson.step-places": '#/segments/1/interactive/walkthrough/steps/0/marks/wrong: "B" is no place the step expects a mark on, and marks on other places are ignored',
   });
   const words = { statement: [{ word: "horns", text: "horns" }] };
-  const tapped = step(marks([{ place: "C", mark: "cross_out" }], { tap: "cross_out" }));
+  const tapped = step(marks([{ place: "C", mark: "cross_out" }], { tap: "cross_out", tap_on: ["C", "D"] }));
   assert.deepEqual(breaches(lessonOf([tapped, step({ ...words, ...marks([{ place: "horns", mark: "mark" }, { place: "C", mark: "cross_out" }], { wrong: [{ place: "C", text: "C?" }] }) })])), {}, "a step of no tap names the mark that stays on a part");
   assert.deepEqual(breaches(lessonOf([tapped, step({ ...words, ...marks([{ place: "horns", mark: "mark" }, { place: "C", mark: "cross_out" }, { place: "D", mark: "cross_out" }]) })])), {
-    "lesson.step-places": '#/segments/1/interactive/walkthrough/steps/1/marks: "D" is a part of the widget whose mark stays from no earlier step of the stage, and a step of no tap reads no mark on a part: it expects marks on words alone',
+    "lesson.step-places": '#/segments/1/interactive/walkthrough/steps/1/marks: "D" is a part outside tap_on whose mark stays from no earlier step of the stage, and a part takes a tap only where its step names it',
+  });
+  const ringed = step(marks([{ place: "A", mark: "loop" }, { place: "B", mark: "loop" }], { tap: "loop", joined: true, tap_on: ["A", "B", "C"] }));
+  const ringsAgain = [{ place: "A", mark: "loop" }, { place: "B", mark: "loop" }];
+  assert.deepEqual(breaches(lessonOf([ringed, step(marks([...ringsAgain, { place: "gap-2", mark: "bar" }], { tap: "bar", tap_on: ["gap-1", "gap-2"], wrong: [{ place: "A", mark: "none", text: "A?" }, { place: "gap-1", mark: "bar", text: "Here?" }] }))])), {}, "a step of bars expects the rings that stay again");
+  assert.deepEqual(breaches(lessonOf([ringed, step(marks([...ringsAgain, { place: "gap-2", mark: "loop" }], { tap: "bar", tap_on: ["gap-1", "gap-2"] }))])), {
+    "lesson.step-places": "#/segments/1/interactive/walkthrough/steps/1/marks/places: \"gap-2\" expects loop, but on a step of tap bar a part of tap_on takes that mark alone",
+  });
+  assert.deepEqual(breaches(lessonOf([ringed, step(marks([...ringsAgain, { place: "gap-2", mark: "hop" }], { tap: "hop", tap_on: ["gap-1"] }))])), {
+    "lesson.step-places": "#/segments/1/interactive/walkthrough/steps/1/marks: \"gap-2\" is a part outside tap_on whose mark stays from no earlier step of the stage, and a part takes a tap only where its step names it",
+  });
+  assert.deepEqual(breaches(lessonOf([ringed, step(marks([{ place: "C", mark: "cross_out" }], { tap: "cross_out", others: "ignored", tap_on: ["B", "C"] }))])), {
+    "lesson.step-places": "#/segments/1/interactive/walkthrough/steps/1/marks/tap_on: an earlier step of the stage key expects or lays loop on \"B\", which stays fixed and takes no tap",
+  });
+  assert.deepEqual(breaches(lessonOf([ringed, step(marks([{ place: "A", mark: "loop" }, { place: "B", mark: "cross_out" }], { tap: "cross_out", tap_on: ["C"] }))])), {
+    "lesson.step-places": "#/segments/1/interactive/walkthrough/steps/1/marks: \"B\" is a part outside tap_on whose mark stays from no earlier step of the stage, and a part takes a tap only where its step names it",
+  }, "a mark that stays is expected again with its own mark");
+  const choice = (places, extra = {}) => step(marks(places, { tap: "loop", pick: "one", tap_on: ["red", "blue"], ...extra }));
+  assert.deepEqual(breaches(lessonOf([choice([{ place: "red", mark: "loop" }, { place: "blue", mark: "loop" }], { wrong: [{ place: "red", mark: "loop", text: "Red?" }] })])), {});
+  assert.deepEqual(breaches(lessonOf([choice([{ place: "blue", mark: "loop" }], { others: "ignored", wrong: [{ place: "red", mark: "loop", trap: true, text: "Red?" }] })])), {}, "words for another option, others ignored");
+  assert.deepEqual(breaches(lessonOf([step(marks([{ place: "gap-1", mark: "bar" }], { tap: "bar", tap_on: ["gap-1"], lays: [{ place: "C", mark: "loop" }] }))])), {
+    "lesson.step-places": "#/segments/1/interactive/walkthrough/steps/0/marks/lays: the program lays marks only on a step of tap of cross_out or tick, as a ring it laid and a ring tapped would be one mark",
+  });
+  assert.deepEqual(breaches(lessonOf([step({ statement: [{ word: "next", text: "next" }], ...marks([{ place: "next", mark: "mark" }], { tap: "loop", pick: "one", tap_on: ["red", "blue"] }) })])), {
+    "lesson.step-places": "#/segments/1/interactive/walkthrough/steps/0/marks/places: a single choice expects loop on no part of tap_on, so no ring is right",
+  });
+  assert.deepEqual(breaches(lessonOf([choice([{ place: "red", mark: "loop" }, { place: "blue", mark: "loop" }], { wrong: [{ place: "blue", mark: "none", text: "Blue too." }] })])), {
+    "lesson.step-places": "#/segments/1/interactive/walkthrough/steps/0/marks/wrong: \"blue\" with none, but an option left unringed is no mistake of a single choice",
   });
   assert.deepEqual(breaches(lessonOf([step({ fork: { options: [{ text: "One", right: false }, { text: "Two" }] } })])), { "lesson.fork-right": "#/segments/1/interactive/walkthrough/steps/0/fork: no option is right" });
   assert.deepEqual(breaches(lessonOf([step({ fork: { options: [{ text: "One" }, { text: "Two", right: true }] } })])), {});

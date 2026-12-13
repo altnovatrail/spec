@@ -1,0 +1,23 @@
+# A step of tap bar expects a bar on a gap that its tap_on does not name: a tap there does nothing,
+# so the step could never be right.
+id: beads
+title: Beads
+skills: [attributes]
+segments:
+  - interactive:
+      kind: line
+      scene_schema: 1
+      scenes:
+        row:
+          scene:
+            places: [{thing: red}, {thing: red}, {thing: blue}, {thing: red}, {thing: red}, {thing: blue}]
+      walkthrough:
+        steps:
+          - stage: key
+            lines: [Tap the gaps where the part begins again.]
+            view: {scene: row, moves: []}
+            marks:
+              tap: bar
+              tap_on: ["gap:3"]
+              places: [{place: "gap:3", mark: bar}, {place: "gap:6", mark: bar}]
+              otherwise: Look again.

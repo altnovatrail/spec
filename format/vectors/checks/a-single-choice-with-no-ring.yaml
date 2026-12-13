@@ -1,0 +1,17 @@
+# A single choice whose step expects a word marked as well: the word marked and no bead ringed is no
+# right step, as the ring stands on no option; the options only lack it, so none is ringed.
+check:
+  tap: loop
+  pick: one
+  tap_on: [box-red, box-blue]
+  places:
+    - {place: next, mark: mark}
+    - {place: box-blue, mark: loop}
+  otherwise: Tap the bead that comes next.
+stayed: []
+marks:
+  - {place: next, mark: mark}
+verdict: not_yet
+text: Tap the bead that comes next.
+trap: false
+rings: []

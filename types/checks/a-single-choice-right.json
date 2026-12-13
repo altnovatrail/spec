@@ -1,0 +1,44 @@
+{
+  "check": {
+    "tap": "loop",
+    "pick": "one",
+    "tap_on": [
+      "box-red",
+      "box-blue",
+      "box-yellow"
+    ],
+    "places": [
+      {
+        "place": "gap-3-4",
+        "mark": "bar"
+      },
+      {
+        "place": "box-blue",
+        "mark": "loop"
+      }
+    ],
+    "wrong": [
+      {
+        "place": "box-red",
+        "mark": "loop",
+        "trap": true,
+        "text": "Red was just before the ?."
+      }
+    ],
+    "otherwise": "Look at the last copy."
+  },
+  "stayed": [
+    {
+      "place": "gap-3-4",
+      "mark": "bar"
+    }
+  ],
+  "marks": [
+    {
+      "place": "box-blue",
+      "mark": "loop"
+    }
+  ],
+  "verdict": "right",
+  "laid": []
+}

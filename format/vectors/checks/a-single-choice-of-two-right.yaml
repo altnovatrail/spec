@@ -1,0 +1,14 @@
+# Two coins of 5, either the answer: a ring on the second is right, though the first stays unringed.
+check:
+  tap: loop
+  pick: one
+  tap_on: [coin-2, coin-5a, coin-5b]
+  places:
+    - {place: coin-5a, mark: loop}
+    - {place: coin-5b, mark: loop}
+  otherwise: Which coin is worth 5?
+stayed: []
+marks:
+  - {place: coin-5b, mark: loop}
+verdict: right
+laid: []

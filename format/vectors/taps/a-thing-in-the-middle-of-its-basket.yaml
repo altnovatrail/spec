@@ -1,0 +1,9 @@
+# An apple in the middle of its basket, the step naming both: the two middles are one, so a tap on
+# the apple lands on the smaller box, the apple, and one on the basket off the apple lands on it.
+parts:
+  - {id: basket, box: {x: 0, "y": 0, width: 100, height: 60}}
+  - {id: apple, box: {x: 40, "y": 20, width: 20, height: 20}}
+tap_on: [basket, apple]
+taps:
+  - {at: [50, 30], lands: apple}
+  - {at: [10, 10], lands: basket}

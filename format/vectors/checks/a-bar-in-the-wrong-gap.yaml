@@ -1,0 +1,19 @@
+# A bar in a gap inside the part and none where the second copy begins: both gaps are wrong, the
+# words of the first entry that matches, the bar ringed and the empty gap not, as a ring there would
+# show the answer.
+check:
+  tap: bar
+  tap_on: [gap-1-2, gap-2-3, gap-3-4]
+  places:
+    - {place: gap-3-4, mark: bar}
+  wrong:
+    - {place: gap-3-4, mark: none, text: Where does the second copy start?}
+    - {place: gap-2-3, mark: bar, text: "After red, red the part goes on: blue is in it too."}
+  otherwise: A bar goes only where a copy begins.
+stayed: []
+marks:
+  - {place: gap-2-3, mark: bar}
+verdict: not_yet
+text: Where does the second copy start?
+trap: false
+rings: [gap-2-3]

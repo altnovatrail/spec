@@ -1,0 +1,62 @@
+{
+  "check": {
+    "tap": "bar",
+    "tap_on": [
+      "gap-1-2",
+      "gap-2-3",
+      "gap-3-4",
+      "gap-4-5",
+      "gap-5-6",
+      "gap-6-7"
+    ],
+    "places": [
+      {
+        "place": "place-1",
+        "mark": "loop"
+      },
+      {
+        "place": "place-2",
+        "mark": "loop"
+      },
+      {
+        "place": "place-3",
+        "mark": "loop"
+      },
+      {
+        "place": "gap-3-4",
+        "mark": "bar"
+      },
+      {
+        "place": "gap-6-7",
+        "mark": "bar"
+      }
+    ],
+    "otherwise": "A bar goes only where a copy begins."
+  },
+  "stayed": [
+    {
+      "place": "place-1",
+      "mark": "loop"
+    },
+    {
+      "place": "place-2",
+      "mark": "loop"
+    },
+    {
+      "place": "place-3",
+      "mark": "loop"
+    }
+  ],
+  "marks": [
+    {
+      "place": "gap-3-4",
+      "mark": "bar"
+    },
+    {
+      "place": "gap-6-7",
+      "mark": "bar"
+    }
+  ],
+  "verdict": "right",
+  "laid": []
+}

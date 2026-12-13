@@ -1,0 +1,9 @@
+# Two dots 10 apart, each with a target of 24 round it: a tap half-way between them is as near to
+# both middles, and lands on the first in tap_on.
+parts:
+  - {id: dot-1, box: {x: 0, "y": 0, width: 10, height: 10}}
+  - {id: dot-2, box: {x: 10, "y": 0, width: 10, height: 10}}
+tap_on: [dot-2, dot-1]
+taps:
+  - {at: [10, 5], lands: dot-2}
+  - {at: [4, 5], lands: dot-1}

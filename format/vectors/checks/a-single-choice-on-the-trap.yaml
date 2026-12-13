@@ -1,0 +1,19 @@
+# A single choice judged at the tap on red: the trap's words, the trap on the step's chip, and red
+# ringed; blue, left unringed, is no wrong place.
+check:
+  tap: loop
+  pick: one
+  tap_on: [box-red, box-blue, box-yellow]
+  places:
+    - {place: box-blue, mark: loop}
+  wrong:
+    - {place: box-red, mark: loop, trap: true, text: Red was just before the ?.}
+    - {place: box-yellow, mark: loop, text: Is yellow anywhere on the string?}
+  otherwise: Look at the last copy.
+stayed: []
+marks:
+  - {place: box-red, mark: loop}
+verdict: not_yet
+text: Red was just before the ?.
+trap: true
+rings: [box-red]

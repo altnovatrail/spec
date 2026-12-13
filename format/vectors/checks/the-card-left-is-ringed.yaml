@@ -1,0 +1,26 @@
+# The cards without the sign crossed out, C and D on the step before and A and E now, with the words
+# of the statement marked: the step is right, and the program rings B, the one card left.
+check:
+  tap: cross_out
+  tap_on: [A, B, E]
+  places:
+    - {place: horns, mark: mark}
+    - {place: no-hat, mark: mark}
+    - {place: A, mark: cross_out}
+    - {place: C, mark: cross_out}
+    - {place: D, mark: cross_out}
+    - {place: E, mark: cross_out}
+  lays:
+    - {place: B, mark: loop}
+  otherwise: Cross out every creature with a hat.
+stayed:
+  - {place: horns, mark: mark}
+  - {place: no-hat, mark: mark}
+  - {place: C, mark: cross_out}
+  - {place: D, mark: cross_out}
+marks:
+  - {place: A, mark: cross_out}
+  - {place: E, mark: cross_out}
+verdict: right
+laid:
+  - {place: B, mark: loop}

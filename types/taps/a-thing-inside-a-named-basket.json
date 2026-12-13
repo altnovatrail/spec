@@ -1,0 +1,42 @@
+{
+  "parts": [
+    {
+      "id": "basket",
+      "box": {
+        "x": 0,
+        "y": 0,
+        "width": 100,
+        "height": 60
+      }
+    },
+    {
+      "id": "apple",
+      "box": {
+        "x": 60,
+        "y": 20,
+        "width": 20,
+        "height": 20
+      }
+    }
+  ],
+  "tap_on": [
+    "basket",
+    "apple"
+  ],
+  "taps": [
+    {
+      "at": [
+        65,
+        25
+      ],
+      "lands": "apple"
+    },
+    {
+      "at": [
+        10,
+        10
+      ],
+      "lands": "basket"
+    }
+  ]
+}

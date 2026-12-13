@@ -3,7 +3,7 @@
 /**
  * The open view of each part of a module, as format/README.md defines it: the type of each struct
  * the open view of a part reaches, by the name it has in formatv0, with the fields marked x-open
- * alone, of version 0.7. An open view has no check, no template and no solver; a task's has its
+ * alone, of version 0.8. An open view has no check, no template and no solver; a task's has its
  * givens and its unknown. Strings, integers and enumerations are formatv0's.
  *
  * @packageDocumentation
@@ -1054,8 +1054,9 @@ export interface HintCall {
  * lesson.schema.json#/$defs/expected_marks: its fields marked x-open.
  *
  * The check marks: the marks a step expects on its places, open data of the lesson, and the words
- * for each wrong mark. The step is right when each place named holds its mark and no other, and,
- * unless others are ignored, no other place holds a mark.
+ * for each wrong mark. Its verdict is empty while the step has no mark of its own; right when each
+ * place named holds its mark and no other, and, unless others are ignored, no other place holds a
+ * mark; and not_yet otherwise. A single choice is judged at each tap.
  */
 export interface ExpectedMarks {
   /**
@@ -1076,21 +1077,34 @@ export interface ExpectedMarks {
    */
   readonly wrong?: readonly WrongMark[];
   /**
-   * The mark a tap puts on a part of the widget on this step, which a step that expects a new mark
-   * on a part has, with tap_on: a tap on a part of tap_on that holds no other place puts it on — a
-   * cross, or a ring round it —, a second takes it off, and any number of parts may hold it; with
-   * tick, a tap puts ✓, a second turns it to ✗, cross, and a third takes it off, as a cell of a
-   * table is filled in. No stroke on a part is read, on this step or any, as scratch; a stroke on a
-   * word marks it. The marks a tap put or the program laid on an earlier step of the stage stay,
-   * and take no tap.
+   * The mark a tap puts on a part of the widget on this step, the step's one tap, on the parts of
+   * tap_on: cross_out, the part faded under a cross; loop, a ring round it; bar, an even bar down
+   * the middle of a gap; hop, an arc over a gap — a tap puts it on, a second takes it off, and any
+   * number of parts may hold it —; with tick, a tap puts ✓, a second turns it to ✗, cross, and a
+   * third takes it off, as a cell of a table is filled in. No stroke on a part is read, on this
+   * step or any, as scratch; a stroke on a word marks it. The marks a tap put or the program laid
+   * on an earlier step of the stage stay, and take no tap.
    */
   readonly tap?: formatv0.ExpectedMarksTap;
   /**
-   * Of a step with tap: the parts of the widget that take a tap, by their IDs — each part named,
-   * and each part whose middle it holds, as a group its cards or a column its cells. A tap on any
-   * other part does nothing, so a card shown as a clue is never crossed out.
+   * Of a step with tap: the parts of the widget that take its tap, by their IDs, in their order on
+   * the panel. A part takes it only where it is named, a part inside another too. A tap lands on
+   * the part whose target — its box or outline, grown where it is smaller to 24 by 24 — holds it,
+   * the nearest middle where several do, and a tap on no part named does nothing, so a card shown
+   * as a clue is never crossed out.
    */
   readonly tap_on?: readonly formatv0.PlaceID[];
+  /**
+   * Of a step of tap loop: one, a single choice. A tap rings a part, a tap on another moves the
+   * ring there, and the step is judged at each tap, with no Check: right when the ring stands on
+   * any part on which places expects loop.
+   */
+  readonly pick?: formatv0.ExpectedMarksPick;
+  /**
+   * Of a step of tap loop with no pick: true draws the rings on parts next to each other in tap_on
+   * as one ring round them all. Each part still holds its own loop, and the check is the same.
+   */
+  readonly joined?: boolean;
   /**
    * Of a step with tap of cross_out or tick: the marks the program lays on parts once the step is
    * right, as a ring round the one card left, which stay for the stage as the tapped marks do.

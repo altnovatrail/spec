@@ -1,0 +1,26 @@
+# A step of tap bar has the program lay a ring: the program lays marks only on a step of tap
+# cross_out or tick, the one card left after crossing out, or the one row left after ticks.
+id: signs
+title: Signs
+skills: [attributes]
+segments:
+  - interactive:
+      kind: cards
+      scene_schema: 1
+      scenes:
+        spots:
+          scene:
+            groups:
+              - id: cards
+                cards: [{id: A}, {id: B}, {id: C}]
+      walkthrough:
+        steps:
+          - stage: fork
+            lines: [Tap the gap after each creature with spots.]
+            view: {scene: spots, moves: []}
+            marks:
+              tap: bar
+              tap_on: ["gap:A:B", "gap:B:C"]
+              places: [{place: "gap:A:B", mark: bar}]
+              lays: [{place: C, mark: loop}]
+              otherwise: Look at the gaps again.

@@ -81,7 +81,7 @@ Each is said here so that the epics that build it plan it; none is decided by th
 - **`spec`**: in the format, the tap of `bar` and the marks of another tap that stay, the parts a step's tap takes, the ring round neighbours and the single choice at the tap — the check `marks`, its schema, `lesson.step-places`, its vectors and the sample —, and the types of `canvas` for them; the lesson's states in `draft/mockup/` when it is built.
 - **`widgets`**, its epic of the next kinds, first part: `line` with things, Pip's box, `fill`, the topic's goals and showings, its parts named as above, each gap with its box, the panel on an iPad and at 390 CSS px; a release that `modules` pins.
 - **`modules`**: `lessons/patterns.yaml`, its scenes of `line` and `cards`, three or four tasks of Сам as scenes of `line`, `for_adult`; by hand to the first lesson's reference, or by `module-pipeline` if it is there by then.
-- **`canvas`**: the bar a tap puts, a tap taken only by the parts a step lists, one ring round neighbours, the verdict at the tap of a single choice, and the empty sheet judged by the step's own taps. **`app`**, **`api`**, **`tutor`**: nothing beyond the first lesson but `line`'s handles among the tutor's tools in a lesson.
+- **`canvas`**: the bar a tap puts, a tap taken only by the parts a step lists, one ring round neighbours, the verdict at the tap of a single choice, and the empty sheet judged by the step's own taps. **`app`**: a step's single choice and joined rings handed to `canvas` with its tap, and the single choice judged at the tap, with no «Проверить» on its step. **`api`**, **`tutor`**: nothing beyond the first lesson but `line`'s handles among the tutor's tools in a lesson.
 
 ## The adult's card
 

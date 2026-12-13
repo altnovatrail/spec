@@ -1,0 +1,19 @@
+# A table filled in by ticks, its cells not judged ignored: a ✓ where ✗ belongs is wrong and ringed,
+# a mark on a cell the step does not judge is not, and otherwise gives the words.
+check:
+  tap: tick
+  tap_on: ["cell:A:horns", "cell:A:no-hat", "cell:B:horns", "cell:B:no-hat"]
+  others: ignored
+  places:
+    - {place: "cell:A:horns", mark: tick}
+    - {place: "cell:A:no-hat", mark: cross}
+  otherwise: "Row A: horns? Then: no hat?"
+stayed: []
+marks:
+  - {place: "cell:A:horns", mark: tick}
+  - {place: "cell:A:no-hat", mark: tick}
+  - {place: "cell:B:horns", mark: tick}
+verdict: not_yet
+text: "Row A: horns? Then: no hat?"
+trap: false
+rings: ["cell:A:no-hat"]

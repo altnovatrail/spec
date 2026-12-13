@@ -1,0 +1,13 @@
+# Two beads 30 wide with a gap 6 wide between them, the gap's target 24 wide over the beads' edges: a
+# tap at a bead's edge lands on the gap, nearer its middle, and one further in on the bead.
+parts:
+  - {id: place-1, box: {x: 0, "y": 0, width: 30, height: 30}}
+  - {id: gap-1-2, box: {x: 30, "y": 0, width: 6, height: 30}}
+  - {id: place-2, box: {x: 36, "y": 0, width: 30, height: 30}}
+tap_on: [place-1, gap-1-2, place-2]
+taps:
+  - {at: [28, 15], lands: gap-1-2}
+  - {at: [33, 15], lands: gap-1-2}
+  - {at: [40, 15], lands: gap-1-2}
+  - {at: [20, 15], lands: place-1}
+  - {at: [50, 15], lands: place-2}

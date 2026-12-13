@@ -1,0 +1,107 @@
+# An interactive segment over the widget kind line: the stage key of a lesson on patterns, three
+# steps on one string of beads, the marks staying from step to step. The first rings the part that
+# repeats, its rings joined round the beads next to each other; the second puts bars in the gaps where
+# a copy begins and expects the rings of the first again; the third is a single choice of the bead for
+# the "?", judged at the tap, either step expecting what stays. The scene is written by the kind's
+# scene schema in widgets, which the format does not hold: modules' gate checks it, proves the key
+# ["box-blue"] by the kind solver, and holds each part of the second step's tap_on to a gap of line.
+id: beads-on-a-string
+title: What comes next on the string
+skills: [attributes]
+segments:
+  - interactive:
+      kind: line
+      scene_schema: 1
+      scenes:
+        string:
+          scene:
+            places:
+              - {thing: red}
+              - {thing: red}
+              - {thing: blue}
+              - {thing: red}
+              - {thing: red}
+              - {thing: blue}
+              - {thing: red}
+              - {thing: red}
+              - {ask: true}
+            box:
+              - {id: red, bead: red, letter: R}
+              - {id: blue, bead: blue, letter: B}
+              - {id: yellow, bead: yellow, letter: "Y"}
+            goal: {thing_at: 9}
+          key: [box-blue]
+      walkthrough:
+        steps:
+          - stage: key
+            role: notice
+            statement:
+              - text: "Red, red, blue, red, red, blue, red, red, ? Which bead comes next?"
+            instruction: Tap each bead of the part that repeats, from the first bead.
+            lines: [Something on this string comes back again and again. Tap each bead of it, from the first one.]
+            leading_question: Where does the part start over?
+            view: {scene: string, moves: []}
+            hint: {handle: highlight, arguments: {parts: [place-1]}}
+            marks:
+              tap: loop
+              joined: true
+              tap_on: [place-1, place-2, place-3, place-4, place-5, place-6, place-7, place-8]
+              places:
+                - {place: place-1, mark: loop}
+                - {place: place-2, mark: loop}
+                - {place: place-3, mark: loop}
+              wrong:
+                - {place: place-3, mark: none, text: "Red, red — and then? The part ends where it starts again."}
+                - {place: place-6, mark: loop, text: That is the part twice. Tap it just once.}
+                - {place: place-4, mark: loop, text: "Red, red, blue — and red again: the part has started over. Where does it end?"}
+                - {place: place-5, mark: loop, text: "Red, red, blue — and red again: the part has started over. Where does it end?"}
+              otherwise: "Start at the first bead: tap the part from there."
+            praise: Red, red, blue — that is the part.
+          - stage: key
+            role: try
+            statement:
+              - text: "Red, red, blue, red, red, blue, red, red, ? Which bead comes next?"
+            instruction: Tap each gap where a new copy begins.
+            lines: [Now show where each new copy begins. Tap the gap before it.]
+            leading_question: Say the part aloud. Where does it start again?
+            view: {scene: string, moves: []}
+            hint: {handle: highlight, arguments: {parts: [place-4]}}
+            marks:
+              tap: bar
+              tap_on: [gap-1-2, gap-2-3, gap-3-4, gap-4-5, gap-5-6, gap-6-7, gap-7-8, gap-8-9]
+              places:
+                - {place: place-1, mark: loop}
+                - {place: place-2, mark: loop}
+                - {place: place-3, mark: loop}
+                - {place: gap-3-4, mark: bar}
+                - {place: gap-6-7, mark: bar}
+              wrong:
+                - {place: gap-2-3, mark: bar, text: "After red, red the part goes on: blue is in it too."}
+                - {place: gap-3-4, mark: none, text: Where does the second copy start? Say the part aloud and tap the gap before it.}
+                - {place: gap-6-7, mark: none, text: Is there one more copy? Look after place 6.}
+              otherwise: A bar goes only where a copy begins.
+            praise: Three copies, one after another.
+          - stage: key
+            role: conclude
+            statement:
+              - text: "Red, red, blue, red, red, blue, red, red, ? Which bead comes next?"
+            instruction: Tap the bead of the box that goes at the "?".
+            lines: [The last copy has begun. Which bead of the box goes at the "?"? Tap it.]
+            leading_question: Where did the last copy start? Red, red, …
+            view: {scene: string, moves: []}
+            marks:
+              tap: loop
+              pick: one
+              tap_on: [box-red, box-blue, box-yellow]
+              places:
+                - {place: place-1, mark: loop}
+                - {place: place-2, mark: loop}
+                - {place: place-3, mark: loop}
+                - {place: gap-3-4, mark: bar}
+                - {place: gap-6-7, mark: bar}
+                - {place: box-blue, mark: loop}
+              wrong:
+                - {place: box-red, mark: loop, trap: true, text: "Red was just before the ?. Where did the last copy start? Red, red, …"}
+                - {place: box-yellow, mark: loop, text: Is yellow anywhere on the string?}
+              otherwise: Look at the last copy.
+            praise: Blue — the last copy ends with it.

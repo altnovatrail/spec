@@ -1,0 +1,16 @@
+# A step that expects marks on words alone: the word kept by the step before is no mark of its own,
+# and the one marked now is; a word missing gets its words and no ring.
+check:
+  places:
+    - {place: horns, mark: mark}
+    - {place: no-hat, mark: mark}
+  wrong:
+    - {place: no-hat, mark: none, text: And what does the question say about the hat?}
+  otherwise: Mark the signs in the question.
+stayed: []
+marks:
+  - {place: horns, mark: mark}
+verdict: not_yet
+text: And what does the question say about the hat?
+trap: false
+rings: []
