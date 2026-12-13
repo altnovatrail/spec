@@ -984,7 +984,7 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
   </div>
   <!-- The tracing paper's sign above it: the photo, the reading on its way, or the statement read. Its grip chooses it: a frame, four corners
        that scale it from the corner across, and under it the bar of scale — smaller, the percentage, which sets it back to 100%, larger, Fit,
-       Opaque, a toggle that lays the photo on white so the sheet's grid and strokes under it no longer show through, and Recognise, which reads
+       Opaque, a toggle pressed as the photo comes on white, which lets the sheet's grid and strokes under it show through, and Recognise, which reads
        the statement into text and offers the photo back as Original (R169; R89 canvas). On the phone the bar is two rows. A press on the sheet lets it go. -->
   <div class="ph-tsign" data-shows="{{tr.shows}}" style="left: {{tr.x}}px; top: {{tr.signY}}px; max-width: {{tr.w}}px; opacity: {{clip.op}}; visibility: {{clip.vis}}">
     <sc-if value="{{tr.busy}}" hint-placeholder-val="{{ false }}"><span class="ph-tspin"></span></sc-if>
@@ -5218,7 +5218,7 @@ class Component extends DCLogic {
   tracingVals(t, PH, dim) {
     const s = this.state, mod = this.isBoard(s), mode = mod ? 'orig' : s.tMode || 'orig', busy = mode === 'busy', text = mode === 'text', sc = s.tScale || 1;
     const k = this.cf(), w = Math.round(t.w * k), h = Math.round(t.ch * k), c = this.clipXY(), y = Math.round(c.y + 26), BW = mod ? 268 : PH ? 268 : 488;
-    const key = this.tkey(t.id), opq = !mod && !!(s.tOpaque || {})[key], q = t.lay ? t.lay.q : 1;
+    const key = this.tkey(t.id), opq = !mod && (s.tOpaque || {})[key] !== false, q = t.lay ? t.lay.q : 1;
     const BOOK = 'M12 6.5C10.5 5.3 8.3 4.8 4.5 5v13c3.8-.2 6 .3 7.5 1.5 1.5-1.2 3.7-1.7 7.5-1.5V5c-3.8-.2-6 .3-7.5 1.5zM12 6.5v13';
     const SPARK = 'M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z', PHOTO = 'M4 8.5A2.5 2.5 0 0 1 6.5 6h1.8l1.4-2h4.6l1.4 2h1.8A2.5 2.5 0 0 1 20 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 17.5zM12 16.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z';
     // A scale about the paper's centre, within 40% and 400%.
@@ -5239,7 +5239,7 @@ class Component extends DCLogic {
       pct: Math.round(sc * 100) + '%', shows: mod ? 'module' : busy ? 'busy' : text ? 'text' : 'photo', busy, still: !busy, text, photoVis: text || mod ? 'hidden' : 'visible',
       signWords: mod ? 'Task of the module' : busy ? 'Recognising…' : text ? 'Recognised by AI' : 'Photo of the task', signIcon: mod ? BOOK : text ? SPARK : PHOTO,
       prose: mod, proseText: t.text || '', pfs: Math.round(13 * q * k * 10) / 10, ppad: Math.round(9 * q * k) + 'px ' + Math.round((t.lay ? t.lay.padX : 8) * k) + 'px', modeOn: !mod, opq: String(opq),
-      // Opaque: the photo on white, the sheet's grid and the strokes under it out of sight; again, see-through. Each task keeps its own.
+      // Opaque, pressed as the photo comes on white: let go, the sheet's grid and the strokes under it show through; again, on white. Each task keeps its own.
       opaque: () => this.setState({ tOpaque: { ...(this.state.tOpaque || {}), [key]: !opq } }),
       ...this.tracingMore(t, k, mod),
       modeCls: busy ? 'busy' : text ? 'back' : '', modeWords: busy ? 'Recognising…' : text ? 'Original' : 'Recognise', modeIcon: text ? PHOTO : SPARK,
@@ -6776,10 +6776,10 @@ class Component extends DCLogic {
       clip: { w: Math.round(t.w * cf), h: Math.round(t.ch * cf), left: Math.round(this.clipXY().x), top: Math.round(this.clipXY().y),
         cursor: s.clipDrag ? 'grabbing' : 'grab', grip: s.clipDrag ? 'rgba(0,113,227,0.6)' : 'rgba(60,60,67,0.22)',
         rot: 0, lift: s.clipDrag ? 1.015 : 1,
-        // A photo's is transparent: the sheet and its strokes show through; the print stays over them. A hairline marks the crop.
-        // A module's is opaque: its statement is the module's text on white, which the sheet's grid would only cross.
-        // Opaque, the learner's choice by the bar of scale, lays a photo on white as well.
-        bg: this.isBoard(s) || (s.tOpaque || {})[this.tkey(t.id)] ? '#FFFFFF' : s.clipDrag ? 'rgba(255,255,255,0.35)' : 'transparent',
+        // A photo's comes opaque, on white, as a module's is, whose statement is the module's text the sheet's grid would only cross.
+        // Opaque let go by the bar of scale, the learner's choice, the photo is transparent: the sheet and its strokes show through.
+        // The print stays over them, and a hairline marks the crop.
+        bg: this.isBoard(s) || (s.tOpaque || {})[this.tkey(t.id)] !== false ? '#FFFFFF' : s.clipDrag ? 'rgba(255,255,255,0.35)' : 'transparent',
         shadow: s.clipDrag ? '0 0 0 1.5px rgba(0,113,227,0.45), 0 18px 44px rgba(0,0,0,0.12)' : '0 0 0 1px rgba(60,60,67,0.14)',
         tf: "translate(" + (-t.x * cf) + "px, " + (-t.y * cf) + "px) scale(" + cf + ")",
         op: s.cardOpen ? 1 : 0, dy: s.cardOpen ? 0 : -16, sc: s.cardOpen ? 1 : 0.97, vis: s.cardOpen ? 'visible' : 'hidden' },

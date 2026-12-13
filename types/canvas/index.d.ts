@@ -309,7 +309,7 @@ export type PenChangeEvent = CustomEvent<PenSettings>;
 
 /**
  * Where the tracing paper of a task from paper lies on the sheet, how large, whether it is hidden,
- * and whether it is opaque. A new task from paper starts shown and see-through at the top right of
+ * and whether it is opaque. A new task from paper starts shown and opaque at the top right of
  * the sheet in sight, below the consumer's band over the top and above its bars at the bottom, at its
  * own size on the screen, a CSS pixel a unit — past scale 1 where the sheet is shown smaller than its
  * units, as on a phone, and under it where the sheet is zoomed in —, or as much smaller as fits it
@@ -337,9 +337,9 @@ export interface TracingState {
   /**
    * Whether a photo's tracing paper is opaque: its crop drawn as it is, over white, so that the
    * sheet's grid and the strokes under it no longer show through. It changes only what the learner
-   * sees: the work for checking takes the strokes under it as before. Absent is false, see-through;
-   * the element gives it only while it is true. A task of a module's paper is opaque whatever it
-   * says.
+   * sees: the work for checking takes the strokes under it as before. A photo's paper starts
+   * opaque, and the learner lets the grid through by Opaque. Absent is false, see-through; the
+   * element gives it only while it is true. A task of a module's paper is opaque whatever it says.
    */
   readonly opaque?: boolean;
 }
