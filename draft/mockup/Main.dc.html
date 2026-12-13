@@ -1801,7 +1801,7 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
       <sc-if value="{{vNo}}" hint-placeholder-val="{{ false }}"><span style="flex: none; width: 36px; height: 36px; border-radius: 18px; background: #C93400; color: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M12 6v8M12 18v.5"></path></svg></span></sc-if>
       <sc-if value="{{vInfo}}" hint-placeholder-val="{{ false }}"><span style="flex: none; width: 36px; height: 36px; border-radius: 18px; background: rgba(0,113,227,0.12); color: #0071E3; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16l-1 4z"></path></svg></span></sc-if>
       <sc-if value="{{vReading}}" hint-placeholder-val="{{ false }}"><span style="flex: none; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center"><span class="nt-spin" style="width: 22px; height: 22px; border-radius: 11px; border: 2.5px solid rgba(0,113,227,0.18); border-top-color: #0071E3; box-sizing: border-box"></span></span></sc-if>
-      <!-- The work gone on to the next model: the same spinner in a tinted disc whose ring pulses, and the track of the models under the words. -->
+      <!-- The work gone on to the next model: the same spinner in a tinted disc whose ring pulses, and the track of the models in one row under the words: an icon a step, the one reading with its word. -->
       <sc-if value="{{vCloser}}" hint-placeholder-val="{{ false }}"><span class="nt-ring" style="flex: none; width: 36px; height: 36px; border-radius: 18px; background: rgba(0,113,227,0.10); display: flex; align-items: center; justify-content: center"><span class="nt-spin" style="width: 22px; height: 22px; border-radius: 11px; border: 2.5px solid rgba(0,113,227,0.18); border-top-color: #0071E3; box-sizing: border-box"></span></span></sc-if>
       <sc-if value="{{vShown}}" hint-placeholder-val="{{ false }}"><span style="flex: none; width: 36px; height: 36px; border-radius: 18px; background: rgba(118,118,128,0.14); color: #3A3A3C; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3.5h7l4 4V19a1.5 1.5 0 0 1-1.5 1.5h-9.5A1.5 1.5 0 0 1 5.5 19V5A1.5 1.5 0 0 1 7 3.5z"></path><path d="M8.5 12h7M8.5 15.5h5"></path></svg></span></sc-if>
       <sc-if value="{{vDone}}" hint-placeholder-val="{{ false }}"><span style="flex: none; width: 36px; height: 36px; border-radius: 18px; background: #248A3D; color: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"></path></svg></span></sc-if>
@@ -1812,10 +1812,10 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
         <span style="font-size: 15px; font-weight: 600">{{vTitle}}</span>
         <span style="font-size: 13px; line-height: 1.35; color: #6E6E73">{{vLine}}<sc-if value="{{vGone}}" hint-placeholder-val="{{ false }}"> <span class="ph-vgone">{{vGoneText}}</span></sc-if>{{vTail}}</span>
         <sc-if value="{{vCloser}}" hint-placeholder-val="{{ false }}">
-          <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 5px">
+          <div style="display: flex; align-items: center; flex-wrap: nowrap; gap: 6px; margin-top: 5px">
             <sc-for list="{{vTrack}}" as="m" hint-placeholder-count="5">
               <sc-if value="{{m.sep}}" hint-placeholder-val="{{ false }}"><svg class="nt-stepin" style="animation-delay: {{m.delay}}" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#AEAEB2" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></sc-if>
-              <sc-if value="{{m.pill}}" hint-placeholder-val="{{ false }}"><span class="nt-stepin" style="animation-delay: {{m.delay}}; display: inline-flex"><span class="{{m.cls}}" style="height: 22px; padding: 0 9px; border-radius: 11px; display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; white-space: nowrap; background: {{m.bg}}; color: {{m.fg}}; box-shadow: inset 0 0 0 1px {{m.edge}}"><sc-if value="{{m.done}}" hint-placeholder-val="{{ false }}"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></sc-if>{{m.name}}</span></span></sc-if>
+              <sc-if value="{{m.pill}}" hint-placeholder-val="{{ false }}"><span class="nt-stepin" style="animation-delay: {{m.delay}}; display: inline-flex"><span class="nt-ring" style="height: 22px; padding: 0 9px 0 7px; border-radius: 11px; display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; white-space: nowrap; background: rgba(0,113,227,0.12); color: #0066CC"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="{{m.icon}}"></path></svg>{{m.name}}</span></span></sc-if><sc-if value="{{m.round}}" hint-placeholder-val="{{ false }}"><span class="nt-stepin" style="animation-delay: {{m.delay}}; display: inline-flex"><span style="position: relative; flex: none; width: 22px; height: 22px; border-radius: 11px; display: inline-flex; align-items: center; justify-content: center; background: {{m.bg}}; color: {{m.fg}}; box-shadow: inset 0 0 0 1px {{m.edge}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="{{m.icon}}"></path></svg><sc-if value="{{m.done}}" hint-placeholder-val="{{ false }}"><span style="position: absolute; right: -3px; bottom: -3px; width: 11px; height: 11px; border-radius: 6px; background: #636366; color: #FFFFFF; box-shadow: 0 0 0 1.5px #FFFFFF; display: flex; align-items: center; justify-content: center"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span></sc-if></span></span></sc-if>
             </sc-for>
           </div>
         </sc-if>
@@ -3583,6 +3583,8 @@ const COUNTRIES = [['US', 'United States'], ['CA', 'Canada'], ['AU', 'Australia'
 const DOC_ICON = 'M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6';
 const GOAL_ICON = 'M12 3.5a8.5 8.5 0 1 0 0 17a8.5 8.5 0 1 0 0-17M12 7.5a4.5 4.5 0 1 0 0 9a4.5 4.5 0 1 0 0-9M12 11.2v1.6';
 const GOAL_TICK = 'M6.5 12.5l3.8 3.8l7.2-8';
+// The icons of the steps of the Check's track, Material Symbols Rounded as app draws them: an eye, a lens, a microscope.
+const TRACK_ICONS = { quick: 'M15.188 14.688Q16.5 13.375 16.5 11.5t-1.312-3.187T12 7T8.813 8.313T7.5 11.5t1.313 3.188T12 16t3.188-1.312m-5.1-1.276Q9.3 12.625 9.3 11.5t.788-1.912T12 8.8t1.913.788t.787 1.912t-.787 1.913T12 14.2t-1.912-.787m-4.2 3.787q-2.763-1.8-4.363-4.75q-.125-.225-.187-.462t-.063-.488t.063-.488t.187-.462q1.6-2.95 4.363-4.75T12 4t6.113 1.8t4.362 4.75q.125.225.188.463t.062.487t-.062.488t-.188.462q-1.6 2.95-4.362 4.75T12 19t-6.113-1.8m11.3-1.687Q19.55 14.025 20.8 11.5q-1.25-2.525-3.613-4.012T12 6T6.813 7.488T3.2 11.5q1.25 2.525 3.613 4.013T12 17t5.188-1.487', closer: 'M9.5 16q-2.725 0-4.612-1.888T3 9.5t1.888-4.612T9.5 3t4.613 1.888T16 9.5q0 1.1-.35 2.075T14.7 13.3l5.6 5.6q.275.275.275.7t-.275.7t-.7.275t-.7-.275l-5.6-5.6q-.75.6-1.725.95T9.5 16m0-2q1.875 0 3.188-1.312T14 9.5t-1.312-3.187T9.5 5T6.313 6.313T5 9.5t1.313 3.188T9.5 14', closest: 'M10 19v-2q-2.075 0-3.537-1.463T5 12q0-1.525.838-2.775T8.1 7.4q.2-.85.888-1.375T10.55 5.5l-.225-.625q-.125-.4.038-.763t.562-.512h.025q-.15-.375.025-.737t.6-.513q.375-.125.738.038t.487.562q.4-.15.775.025t.525.575l2.05 5.625q.15.4-.012.763t-.563.512h-.025q.15.4-.025.775t-.6.525q-.375.125-.737-.037t-.488-.563q-.4.15-.775-.025t-.525-.575l-.25-.7q-.375.35-.862.525t-.988.125q-.55-.05-1.025-.337T8.45 9.45q-.675.4-1.062 1.075T7 12q0 1.25.875 2.125T10 15h7q.425 0 .713.288T18 16t-.288.713T17 17h-4v2h5q.425 0 .713.288T19 20t-.288.713T18 21H6q-.425 0-.712-.288T5 20t.288-.712T6 19zm3.65-9.45l.9-.35l-1.7-4.7l-.95.35zm-2.437-.838Q11.5 8.425 11.5 8t-.288-.712T10.5 7t-.712.288T9.5 8t.288.713T10.5 9t.713-.288M10.5 8' };
 const GOAL_END = { reached: 'Reached', nothing: 'Removed: nothing is left to do', month: 'Removed: a month passed', removed: 'Removed' };
 // The board's ends of goals, newest first, the bell's by its switch cogEnds: Numbers reached; Creativity with nothing left, an area with
 // no row on Skills; Numbers set and removed three times in one evening, the ends its line folds; Logic removed; Space's month over —
@@ -4048,18 +4050,18 @@ class Component extends DCLogic {
   }
 
   // The steps of the card's track, a model each in the order they are asked: the first done, the second reading,
-  // the third still to come. Each is named by its place, the same for every account, and no model by its name: the
-  // first a quick look, the last the closest one, any between a closer one.
+  // the third still to come. Each is shown by the icon of its place, the same for every account, and no model by its
+  // name: the first a quick look, an eye; the last the closest one, a microscope; any between a closer one, a lens.
+  // Only the one reading says its word, so the track keeps to one row on the phone too.
   trackOf() {
-    const steps = ['Quick look', 'Closer look', 'Closest look'];
-    return steps.flatMap((name, i) => {
+    const steps = [['Quick look', TRACK_ICONS.quick], ['Closer look', TRACK_ICONS.closer], ['Closest look', TRACK_ICONS.closest]];
+    return steps.flatMap(([name, icon], i) => {
       const done = i === 0, now = i === 1;
-      const m = { sep: false, pill: true, done, name, key: 'm' + i,
-        cls: now ? 'nt-ring' : '', delay: done ? '0s' : now ? '.12s' : '.24s',
-        bg: done ? 'rgba(118,118,128,0.16)' : now ? 'rgba(0,113,227,0.12)' : 'transparent',
-        fg: done ? '#636366' : now ? '#0066CC' : '#6E6E73',
-        edge: done || now ? 'transparent' : '#AEAEB2' };
-      return i === 0 ? [m] : [{ sep: true, pill: false, key: 's' + i, delay: m.delay }, m];
+      const m = { sep: false, pill: now, round: !now, done, name, icon, key: 'm' + i,
+        delay: done ? '0s' : now ? '.12s' : '.24s',
+        bg: done ? 'rgba(118,118,128,0.16)' : 'transparent', fg: done ? '#636366' : '#6E6E73',
+        edge: done ? 'transparent' : '#AEAEB2' };
+      return i === 0 ? [m] : [{ sep: true, pill: false, round: false, key: 's' + i, delay: m.delay }, m];
     });
   }
 

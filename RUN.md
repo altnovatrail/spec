@@ -69,3 +69,4 @@ The last done epic is E47, [docs/plan/E47.md](docs/plan/E47.md).
 | Status | ID | Task | Who | Plan | Depends on |
 |---|---|---|---|---|---|
 | [x] | T655 | Проценты слитно с числом: кольца Home, калька, перо | Claude | — | — |
+| [x] | T656 | Шаги проверки в одну строку: значки и слово текущего шага | Claude | — | — |

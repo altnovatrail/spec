@@ -636,11 +636,11 @@ export const STATES = [
   { name: "solve-tasks", title: "The list of the picked tasks", from: "solve", shows: "Framed by you", run: (t) => t.v().toggleTasks() },
   { name: "solve-empty", title: "Check without work", from: "solve", shows: "Write your solution first", run: (t) => t.v().check() },
   { name: "solve-reading", title: "The work being read", from: "solve", shows: "Reading your work", settle: false, run: (t) => (t.ink(), t.v().check()) },
-  // The first model was not sure: the card says the work went on to the next one, its steps in words, the same for
-  // every account.
+  // The first model was not sure: the card says the work went on to the next one, its steps an icon each in one row,
+  // the one that reads with its word, the same for every account.
   {
     name: "solve-reading-closer",
-    title: "The work gone on to the next model: Looking more closely, the steps Quick look, Closer look and Closest look",
+    title: "The work gone on to the next model: Looking more closely, an eye done, Closer look reading and a microscope ahead",
     from: "solve",
     shows: "Looking more closely",
     settle: false,
