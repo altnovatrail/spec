@@ -75,7 +75,7 @@ The last done epic is E48, [docs/plan/E48.md](docs/plan/E48.md).
 | [ ] | T668 | `spec`: место шкатулки приёмов и карточки взрослого — варианты и макет | Claude, проверяю я | да | — |
 | [ ] | T669 | `app`: шкатулка и карточка взрослого на своём месте, Д359 | Claude | да | T668 |
 | [x] | T670 | `widgets`: `line` для урока `patterns` — скрытые места 10–12 | Claude | — | — |
-| [ ] | T671 | `modules`: урок `patterns` | я + Claude | да | T666, T667, T670 |
+| [x] | T671 | `modules`: урок `patterns` | я + Claude | да | T666, T667, T670 |
 | [ ] | T672 | `spec`: бриф и макет урока `count-objects` | Claude, проверяю я | да | T665 |
 | [ ] | T673 | `widgets` + `modules`: урок `count-objects` | я + Claude | да | T671, T672 |
 | [ ] | T674 | `spec`: бриф и макет урока `positions` | Claude, проверяю я | да | T665 |
@@ -109,15 +109,6 @@ The last done epic is E48, [docs/plan/E48.md](docs/plan/E48.md).
 - **Сделать:** в `app` — шкатулка и карточка взрослого на выбранном месте: `TechniquesPop` и `GrownUpPop` из `src/lesson/interactive/Done.tsx` (есть, покрыты тестами, не показаны), данные — `ListLessons`, каталоги приёмов и классов, `GetMemo`; кнопки этапов на конце урока — по T668 (Д359 закрывается); карточка `app` в `docs/architecture.md` `spec` и решение урока по этапам в `docs/decisions.md` `app` — по месту.
 - **Как проверить:** тесты; `xrepo test app --epic e38`; `mockup-compare` новых состояний; `docs-check`; стенд — автор; `/code-review high`.
 - **Разделы:** T668; карточка `app` в `docs/architecture.md`; Д359.
-
-#### T671. `modules`: урок `patterns`
-
-- **Цель:** второй интерактивный урок курса — «What comes next» на `line` и `cards` — в `olympiad-tasks-1`.
-- **Сделать:** `lessons/patterns.yaml` по брифу и макету `draft/lesson-patterns/` и формату 0.8: два сегмента `interactive` (`line`; Узнай — `cards`), сцены с ключами, шаги Ключа, Развилка с `suppose`, Сам — 3–4 задачи темы сценами `line` со слотом `choice`, Узнай, Шкатулка, подсказки, `class`, `technique` `look-for-pattern`, `for_adult` из брифа; перевод модуля на 0.8: `tap_on` урока `attributes` — точным списком частей (вместо группы — её карточки, вместо столбца — его клетки) и без частей, закреплённых прошлым шагом этапа; гейт `modules` `tools/widgets/gate.ts` по 0.8 — `checkTapOn` по точному `tap_on` вместо «внутри названной части», части `tap_on` шага `bar`/`hop` — промежутки, по тому, как `line` их сообщает (T670); гейт; стенд.
-- **Решить при планировании:** как рисуются картинки урока и как доказывается пример (вопрос T115 `modules`); манифест — формат 0.8, версия модуля — у T689.
-- **Как проверить:** `xrepo test modules --epic e38` (`module-kit check`, утечки, векторы сцен); стенд `xrepo serve --ai` — автор проходит урок; `/code-review high`.
-- **Разделы:** бриф и макет `draft/lesson-patterns/`; `lessons/attributes.yaml` — эталон; R185, R189; T115 `modules`.
-- **Из T670:** Ключ — одна сцена `line` из 12 мест (как вектор `patterns-key-notebook` `widgets`: «?» на месте 9, места 10–12 пустые, буквы у вещей, `fill`, цель `row`); шаги 1–3 — `hidden: ["10", "11", "12", "letters"]`, шаг 4 — без скрытых; место 9 на шаге 4 — «?», макет `key-4` поправить. Части `line` для гейта — `kinds/line/parts.ts` (`of`: `place`, `gap`, `letters`, `box`, `thing`…); промежутки шага `bar` — `of: "gap"`.
 
 #### T672. `spec`: бриф и макет урока `count-objects`
 
