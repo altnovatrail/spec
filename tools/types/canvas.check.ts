@@ -96,6 +96,7 @@ export const history: readonly canvas.HistoryEvent[] = [
   { kind: "mark", t: 3600, place: "C", mark: "cross_out", on: true },
   { kind: "mark", t: 3700, place: "gap-3-4", mark: "bar", on: true },
   { kind: "keep", t: 3800, ids: [6], words: ["horns"], places: ["C", "gap-3-4"] },
+  { kind: "keep", t: 3900, ids: [], words: [], places: ["place-1", "place-2", "place-3"], joined: [["place-1", "place-2", "place-3"]] },
 ];
 
 /** A style of each kind of pen, a stroke with one, and a cut that leaves two pieces of it. */

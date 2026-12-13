@@ -556,9 +556,12 @@ export type HistoryEvent =
    * in the sheet's order; the words that stay marked under the marker from then on, their IDs of
    * the paper's `words`, each once; and `places`, the parts whose marks of the program it fixes,
    * those put since the last `keep` and still on, each once, which then take no tap, absent where it
-   * fixes none — none of the three may be empty for all. Undo takes it back no more than it takes back anything before it: moving on
-   * is not undone. It stands only on a task from paper, and a sample file of the eval protocol never
-   * holds one: a lesson's strokes leave no device.
+   * fixes none — none of the three may be empty for all; and `joined`, the runs of those parts whose
+   * rings it fixes as one ring round each run, as its step drew them, each of two parts or more of
+   * `places` in the order of the step's `tapOn`, a part in one run at most, absent where there is
+   * none. Undo takes it back no more than it takes back anything before it: moving on is not undone.
+   * It stands only on a task from paper, and a sample file of the eval protocol never holds one: a
+   * lesson's strokes leave no device.
    */
   | {
       readonly kind: "keep";
@@ -566,6 +569,7 @@ export type HistoryEvent =
       readonly ids: readonly number[];
       readonly words: readonly string[];
       readonly places?: readonly string[];
+      readonly joined?: readonly (readonly string[])[];
     }
   /**
    * The last action still in force taken back: the stroke it took off, if it was a writing, or the
@@ -1451,8 +1455,10 @@ export interface CanvasElement extends HTMLElement {
    * Whether the rings of the step of a lesson shown are joined, as its check's `joined` says: `true`
    * with `tapMark` "loop" draws the rings on parts that stand next to each other in `tapOn` as one
    * ring round them all; each part still holds its own "loop", in the history and in
-   * `checkMarks`. `false`, as an element comes, draws a ring round each. The consumer sets it with
-   * `tapMark`, for each step. What is not a boolean is a TypeError.
+   * `checkMarks`. `false`, as an element comes, draws a ring round each. The rings a step moved on
+   * fixed stay as they were drawn, by `joined` of its `keep`, whatever a later step sets, and a
+   * history given again draws them so. The consumer sets it with `tapMark`, for each step. What is
+   * not a boolean is a TypeError.
    */
   tapJoined: boolean;
   /**
@@ -1482,10 +1488,12 @@ export interface CanvasElement extends HTMLElement {
    * tracing paper mark now stay under the marker, every stroke that lies on a word of the
    * statement — one the module format's reading gives to words, on however many, this list's or
    * not — leaves the paper, and the marks of the program put since the last `keep` are fixed,
-   * one action of the history, a `keep`, with a `historychange`. Undo takes back neither it nor
+   * one action of the history, a `keep`, with a `historychange`; with `tapJoined` and `tapMark`
+   * "loop", its `joined` holds the runs of the rings it fixes that stand next to each other in
+   * `tapOn`, as they were drawn. Undo takes back neither it nor
    * anything before it: a step moved on is not undone, and the Undo button stands unavailable until
-   * the next action. A word kept stays lit by the history alone, which the consumer keeps for the
-   * stage, so a stage opened again shows it, and `checkMarks` reads it marked, as the marker shows
+   * the next action. A word kept stays lit by the history alone, so a history given again shows it,
+   * and `checkMarks` reads it marked, as the marker shows
    * it, with no stroke on it; a fixed mark stays on its part and takes no tap. It says whether there
    * was anything to keep, take off or fix; with nothing it does nothing and gives `false`, and while
    * the step's picture is still being read it keeps no word and takes off no stroke. Without a
