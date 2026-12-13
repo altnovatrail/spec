@@ -1382,7 +1382,8 @@ export interface CanvasElement extends HTMLElement {
    * waits on the learner's marks — every pointer, the pen's and a finger's, is the sheet's, and the
    * panel takes none, so a stroke over the widget is never a move —; `true` for a step that waits on
    * a tap or on a state of the widget — every pointer over the panel, the pen's too, is the
-   * widget's, and the sheet takes none, as on a worked example's sheet. A browser sends a press to
+   * widget's, and every other the sheet's, so the pen writes beside it; the ink under the panel is
+   * out of sight while the step lasts. A browser sends a press to
    * the frame on top before it tells the pointer's type, so the element cannot give a finger to a
    * widget of another origin and keep the pen. While no widget stands on the paper it changes
    * nothing. What is not a boolean is a TypeError.
