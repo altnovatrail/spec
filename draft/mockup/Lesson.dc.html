@@ -121,28 +121,6 @@ body{margin:0}
 </sc-if>
 </sc-if>
 
-<!-- ============ The technique's card, after Box ============ -->
-<sc-if value="{{v.showTrick}}" hint-placeholder-val="{{ false }}">
-<div style="position: absolute; left: {{T.x}}px; top: {{T.y}}px; width: {{T.w}}px; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px; padding: {{L.trickPad}}px; border-radius: 22px; background: #F7F2FE; box-shadow: 0 0 0 1px #D9C8F5, 0 12px 32px rgba(103,61,201,0.14)">
-<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
-<span style="font-size: 12px; font-weight: 700; line-height: 16px; padding: 4px 10px; border-radius: 999px; background: #5B2FB0; color: #FFFFFF">New technique</span>
-<span style="font-size: 12.5px; font-weight: 600; color: #5B2FB0">{{v.boxCount}}</span>
-</div>
-<div style="font-size: {{L.trickTitle}}px; font-weight: 700; letter-spacing: -0.4px; line-height: 1.15">{{v.tech.title}}</div>
-<div style="font-size: {{L.trickText}}px; line-height: 1.4; color: #3A3A3C">{{v.tech.description}}</div>
-<!-- The technique's picture, as wide as the card: the things of a small problem and the marks of the pen on them, as the module draws it. -->
-<div style="border-radius: 14px; background: #FFFFFF; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.10); overflow: hidden" role="img" aria-label="{{v.tech.pictureAlt}}"><svg viewBox="0 0 350 112" width="100%" style="display: block" aria-hidden="true"><path d="M30 65.3 C38.8 59.5 49.4 65.7 48 78 C46.8 92.1 37.1 96.5 30 93.9 C22.9 96.5 13.2 92.1 12 78 C10.6 65.7 21.2 59.5 30 65.3Z" fill="#E5483A"></path><path d="M30 65.7 q1 -7.9 4 -10.6" stroke="#7A4A26" stroke-width="2.6" stroke-linecap="round" fill="none"></path><path d="M32 59.5 q8.8 -7.1 14.1 0 q-7.1 6.2 -14.1 0z" fill="#3FA34D"></path><path d="M78 58.6 C84.7 58.6 85.4 69.2 86.8 74.5 C93.9 80.6 93.9 94.8 78 94.8 C62.1 94.8 62.1 80.6 69.2 74.5 C70.6 69.2 71.3 58.6 78 58.6Z" fill="#B7CF4A"></path><path d="M78 58.9 q1 -5.3 3 -7.9" stroke="#7A4A26" stroke-width="2.6" stroke-linecap="round" fill="none"></path><path d="M126 65.3 C134.8 59.5 145.4 65.7 144 78 C142.8 92.1 133.1 96.5 126 93.9 C118.9 96.5 109.2 92.1 108 78 C106.6 65.7 117.2 59.5 126 65.3Z" fill="#E5483A"></path><path d="M126 65.7 q1 -7.9 4 -10.6" stroke="#7A4A26" stroke-width="2.6" stroke-linecap="round" fill="none"></path><path d="M128 59.5 q8.8 -7.1 14.1 0 q-7.1 6.2 -14.1 0z" fill="#3FA34D"></path><path d="M174 65.3 C182.8 59.5 193.4 65.7 192 78 C190.8 92.1 181.1 96.5 174 93.9 C166.9 96.5 157.2 92.1 156 78 C154.6 65.7 165.2 59.5 174 65.3Z" fill="#E5483A"></path><path d="M174 65.7 q1 -7.9 4 -10.6" stroke="#7A4A26" stroke-width="2.6" stroke-linecap="round" fill="none"></path><path d="M176 59.5 q8.8 -7.1 14.1 0 q-7.1 6.2 -14.1 0z" fill="#3FA34D"></path><path d="M222 58.6 C228.7 58.6 229.4 69.2 230.8 74.5 C237.9 80.6 237.9 94.8 222 94.8 C206.1 94.8 206.1 80.6 213.2 74.5 C214.6 69.2 215.3 58.6 222 58.6Z" fill="#B7CF4A"></path><path d="M222 58.9 q1 -5.3 3 -7.9" stroke="#7A4A26" stroke-width="2.6" stroke-linecap="round" fill="none"></path><path d="M270 65.3 C278.8 59.5 289.4 65.7 288 78 C286.8 92.1 277.1 96.5 270 93.9 C262.9 96.5 253.2 92.1 252 78 C250.6 65.7 261.2 59.5 270 65.3Z" fill="#E5483A"></path><path d="M270 65.7 q1 -7.9 4 -10.6" stroke="#7A4A26" stroke-width="2.6" stroke-linecap="round" fill="none"></path><path d="M272 59.5 q8.8 -7.1 14.1 0 q-7.1 6.2 -14.1 0z" fill="#3FA34D"></path><path d="M318 58.6 C324.7 58.6 325.4 69.2 326.8 74.5 C333.9 80.6 333.9 94.8 318 94.8 C302.1 94.8 302.1 80.6 309.2 74.5 C310.6 69.2 311.3 58.6 318 58.6Z" fill="#B7CF4A"></path><path d="M318 58.9 q1 -5.3 3 -7.9" stroke="#7A4A26" stroke-width="2.6" stroke-linecap="round" fill="none"></path><path d="M19 28.9 Q23.4 33.3 27.8 39.2 Q33.3 25.6 43.2 16.8" fill="none" stroke="#23308C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path><path d="M115 28.9 Q119.4 33.3 123.8 39.2 Q129.3 25.6 139.2 16.8" fill="none" stroke="#23308C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path><path d="M163 28.9 Q167.4 33.3 171.8 39.2 Q177.3 25.6 187.2 16.8" fill="none" stroke="#23308C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path></svg></div>
-<div style="display: flex; flex-direction: column; gap: 4px">
-<span style="font-size: 12.5px; font-weight: 700; color: #5B2FB0">When it helps</span>
-<span style="font-size: {{L.trickSmall}}px; line-height: 1.4">{{v.tech.when}}</span>
-</div>
-<div style="display: flex; flex-direction: column; gap: 4px">
-<span style="font-size: 12.5px; font-weight: 700; color: #5B2FB0">Example</span>
-<span style="font-size: {{L.trickSmall}}px; line-height: 1.4">{{v.tech.example}}</span>
-</div>
-</div>
-</sc-if>
-
 <!-- ============ Over the sheet: the rings of a verdict, the outline of show, the strokes ============ -->
 <!-- An orange ring round each place to look at again, never a correction of the mark; the dashed outline of the parts that Hint's call of show names, with who shows them; the learner's strokes, kept per stage. -->
 <sc-for list="{{v.rings}}" as="m" hint-placeholder-count="0">
@@ -565,7 +543,7 @@ const STEPS = {
       { text: 'It has stripes, so it’s a Bip', feedback: 'The purple not-Bip has stripes too. What else do Bips have?' },
       { text: 'I told my grown-up', right: true, feedback: 'That’s it — say the signs, one at a time.' }] } }
 };
-const ORDER = ['riddle', 'key-1', 'key-2', 'key-3', 'key-4', 'fork', 'solo', 'solo4', 'recognize', 'box', 'trick', 'end'];
+const ORDER = ['riddle', 'key-1', 'key-2', 'key-3', 'key-4', 'fork', 'solo', 'solo4', 'recognize', 'box', 'end'];
 const STAGES = [
   { key: 'riddle', name: 'Riddle', desc: 'guess which one — no score', mins: '2 min', chip: ['#FFF0E0', '#A14700'], first: 'riddle' },
   { key: 'key', name: 'Key', desc: 'underline, cross out, circle, fill the table', mins: '4 min', chip: ['#E5F0FF', '#0058B8'], first: 'key-1' },
@@ -643,7 +621,7 @@ const DEV = {
     toolX: 16, toolY: 318, wPadT: 18, wPadX: 16, wPadB: 16, rowGap: 14, optsRight: 76, optGap: 8, optSize: 48, optHeadMax: 400, table: [60, 124, 124], cellH: 42, inkW: 3,
     sz: { opt: { w: 104, svg: 84, lab: 15, gap: 18 }, grp: { w: 86, svg: 70, gap: 8 }, six: { w: 92, svg: 76, lab: 15, gap: 8 } }, groupSep: 24, titleH: 22, titleF: 15, capF: 15,
     thumbGap: 14, thumbPad: 12, thumbPic: 104, picW: 110, picH: 84, thumbFont: 15, thumbLines: 3, signFont: 14, signTitle: 14, signsH: 96,
-    trickW: 470, trickPad: 22, trickTitle: 28, trickText: 15, trickSmall: 14.5, avatar: 44, bubbleFont: 16.5,
+    avatar: 44, bubbleFont: 16.5,
     endSkyH: 520, endCurve: 90, endTitleY: 130, endTitleF: 44, endTitleH: 52, endChipsY: 198, endGlowY: 282, endGlowW: 400, endGlowH: 260, endGlowMl: -200,
     endLidY: 446, endLidH: 44, endCardY: 320, endCardW: 380, endCardMl: -190, endCardPad: '14px 15px', endCardF: 19, endBoxY: 482, endBoxW: 460, endBoxH: 158, endBoxMl: -230,
     endBoxPad: '22px 28px', endBoxTitleF: 20, endBoxF: 15, endHomeB: 82, endHomeW: 280, scrim: 'transparent', tableFont: 15 },
@@ -653,7 +631,7 @@ const DEV = {
     toolX: 8, toolY: 170, wPadT: 10, wPadX: 6, wPadB: 8, rowGap: 8, optsRight: 72, optGap: 4, optSize: 36, optHeadMax: 210, table: [30, 76, 76], cellH: 26, inkW: 2.4,
     sz: { opt: { w: 50, svg: 44, lab: 12, gap: 4 }, grp: { w: 42, svg: 38, gap: 4 }, six: { w: 42, svg: 38, lab: 12, gap: 3 } }, groupSep: 8, titleH: 18, titleF: 12.5, capF: 12.5,
     thumbGap: 6, thumbPad: 6, thumbPic: 52, picW: 62, picH: 48, thumbFont: 11.5, thumbLines: 5, signFont: 12, signTitle: 12.5, signsH: 112,
-    trickW: 282, trickPad: 14, trickTitle: 22, trickText: 14, trickSmall: 13.5, avatar: 36, bubbleFont: 15,
+    avatar: 36, bubbleFont: 15,
     endSkyH: 480, endCurve: 60, endTitleY: 84, endTitleF: 32, endTitleH: 40, endChipsY: 136, endGlowY: 302, endGlowW: 320, endGlowH: 220, endGlowMl: -160,
     endLidY: 422, endLidH: 36, endCardY: 330, endCardW: 300, endCardMl: -150, endCardPad: '12px 13px', endCardF: 17, endBoxY: 458, endBoxW: 340, endBoxH: 150, endBoxMl: -170,
     endBoxPad: '18px 20px', endBoxTitleF: 18, endBoxF: 14, endHomeB: 96, endHomeW: 358, scrim: 'rgba(0,0,0,0.25)', tableFont: 12.5 }
@@ -963,10 +941,10 @@ class Component extends DCLogic {
   }
 
   renderVals() {
-    const s = this.state, phone = this.phone(), pip = !!this.props.pip, at = s.at, isEnd = at === 'end', isTrick = at === 'trick';
+    const s = this.state, phone = this.phone(), pip = !!this.props.pip, at = s.at, isEnd = at === 'end';
     const { L, step, P, W } = this.layout();
     const set = (patch) => this.setState(patch);
-    const stageIdx = isEnd ? 6 : isTrick ? 5 : Math.max(0, STAGES.findIndex((x) => x.key === step.stage));
+    const stageIdx = isEnd ? 6 : Math.max(0, STAGES.findIndex((x) => x.key === step.stage));
     const stage = STAGES[stageIdx] || STAGES[5];
     const solo = step.task, tried = s.tried || [], wrongs = solo ? tried.filter((x) => x !== solo.key) : [];
     const soloOk = !!solo && tried.includes(solo.key), last = tried[tried.length - 1];
@@ -1052,9 +1030,9 @@ class Component extends DCLogic {
       paths: drawStage ? (s.ink[inkOf(at)] || []).map((st) => ({ d: st.d })) : [], hasLive: !!s.live, live: s.live || '',
       rings: ringIds.map(ringOf).filter(Boolean),
       shown: shownIds.map((id) => box(id, 6)).filter(Boolean),
-      showPaper: !isEnd && !isTrick, chip: { text: stage.name, bg: stage.chip[0], fg: stage.chip[1] },
+      showPaper: !isEnd, chip: { text: stage.name, bg: stage.chip[0], fg: stage.chip[1] },
       showLadder: !!solo, ladderText: 'Task ' + ((solo && solo.no) || 3) + ' of 4', ladder: [0, 1, 2, 3].map((j) => { const no = ((solo && solo.no) || 3) - 1; return { bg: j < no ? '#34C759' : j === no ? '#0071E3' : '#FFFFFF', ring: j > no ? 'inset 0 0 0 1.5px #C7C7CC' : 'none' }; }),
-      showTrick: isTrick, tech: { ...TECHNIQUE, when: CLASS.signals.join(' · ') }, boxCount: BOX.length + ' in your box now',
+      tech: TECHNIQUE,
       isEnd, notEnd: !isEnd, barBg: isEnd ? 'rgba(22,26,61,0.4)' : 'rgba(255,255,255,0.76)', barFg: isEnd ? '#FFFFFF' : '#1D1D1F', barLink: isEnd ? '#64A8FF' : '#0066CC',
       doneChips: STAGES.map((x) => ({ text: x.name })),
       isPip: pip, isNeutral: !pip, leader,
@@ -1075,8 +1053,7 @@ class Component extends DCLogic {
       return { text, pick, pressed: String(picked), bg: c[0], fg: c[1], ring: c[2] };
     };
 
-    let lines = isTrick ? ['A new technique for your box: ' + TECHNIQUE.title + '. It works whenever a task names several signs.']
-      : isEnd ? ['Well done! You checked every sign, one at a time — like a detective.'] : (step.lines || []).slice();
+    let lines = isEnd ? ['Well done! You checked every sign, one at a time — like a detective.'] : (step.lines || []).slice();
     let verdict = s.verdict, nextLabel = 'Next', nextOff = false;
     if (at === 'riddle') {
       verdict = s.pick1 === 'none' ? { kind: 'keep', title: 'Fine', text: 'Not sure yet? That’s fine — we’ll find out together.' }
@@ -1142,7 +1119,7 @@ class Component extends DCLogic {
       hasNote: !!verdict.note, note: verdict.note || '', noteBusy: !!verdict.noteBusy, hasGone: !!verdict.gone, gone: verdict.gone || '' }
       : { show: false, title: '', text: '', bg: '', fg: '', hasRung: false, rungLabel: '', rung: '', hasNote: false, note: '', noteBusy: false, hasGone: false, gone: '' };
 
-    v.showHint = !isEnd && !isTrick && !ok && !s.hint && !!step.leading_question;
+    v.showHint = !isEnd && !ok && !s.hint && !!step.leading_question;
     v.askHint = () => set({ hint: true });
     if (marksStep && !s.ok) {
       v.primaryLabel = 'Check';
@@ -1196,11 +1173,10 @@ class Component extends DCLogic {
     // the paper lies at the top right. On a task of On your own the work goes on under the widget, down to the options at the bottom right.
     const colBottom = solo ? L.h : L.sheetY + (W ? W.y + W.h : P.y + P.h), fits = colBottom + 12 <= L.h - L.dockB - dockHeight(L, v, L.dockMidW);
     v.dock = fits ? { x: L.dockMidX, w: L.dockMidW } : { x: L.dockSideX, w: L.dockSideW };
-    const T2 = isTrick ? { x: Math.round((L.sheetW - L.trickW) / 2), y: phone ? 16 : 60, w: L.trickW } : { x: 0, y: 0, w: 0 };
     // The words the strokes of the paper mark, read as at Check, each under the marker at once, and those a step moved on keeps.
     const lit = new Set(readMarks(P.words, drawStage ? (s.ink[inkOf(at)] || []).map((st) => st.pts) : []).concat(drawStage ? s.kept[inkOf(at)] || [] : []));
     const Pv = { ...P, tokens: P.tokens.map((tk) => ({ ...tk, litW: tk.w + 6, litOp: tk.word && lit.has(tk.word) ? 1 : 0 })) };
-    return { L, P: Pv, W: Wv, T: T2, v, inkDown: this.inkDown, inkMove: this.inkMove, inkUp: this.inkUp };
+    return { L, P: Pv, W: Wv, v, inkDown: this.inkDown, inkMove: this.inkMove, inkUp: this.inkUp };
   }
 }
 </script>
