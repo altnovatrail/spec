@@ -121,28 +121,6 @@ body{margin:0}
 </sc-if>
 </sc-if>
 
-<!-- ============ The technique's card, after Box ============ -->
-<sc-if value="{{v.showTrick}}" hint-placeholder-val="{{ false }}">
-<div style="position: absolute; left: {{T.x}}px; top: {{T.y}}px; width: {{T.w}}px; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px; padding: {{L.trickPad}}px; border-radius: 22px; background: #F7F2FE; box-shadow: 0 0 0 1px #D9C8F5, 0 12px 32px rgba(103,61,201,0.14)">
-<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
-<span style="font-size: 12px; font-weight: 700; line-height: 16px; padding: 4px 10px; border-radius: 999px; background: #5B2FB0; color: #FFFFFF">New technique</span>
-<span style="font-size: 12.5px; font-weight: 600; color: #5B2FB0">{{v.boxCount}}</span>
-</div>
-<div style="font-size: {{L.trickTitle}}px; font-weight: 700; letter-spacing: -0.4px; line-height: 1.15">{{v.tech.title}}</div>
-<div style="font-size: {{L.trickText}}px; line-height: 1.4; color: #3A3A3C">{{v.tech.description}}</div>
-<!-- The technique's picture, as wide as the card: the things of a small problem and the marks of the pen on them, as the module draws it. -->
-<div style="border-radius: 14px; background: #FFFFFF; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.10); overflow: hidden" role="img" aria-label="{{v.tech.pictureAlt}}"><svg viewBox="0 0 350 112" width="100%" style="display: block" aria-hidden="true"><path d="M30 65.3 C38.8 59.5 49.4 65.7 48 78 C46.8 92.1 37.1 96.5 30 93.9 C22.9 96.5 13.2 92.1 12 78 C10.6 65.7 21.2 59.5 30 65.3Z" fill="#E5483A"></path><path d="M30 65.7 q1 -7.9 4 -10.6" stroke="#7A4A26" stroke-width="2.6" stroke-linecap="round" fill="none"></path><path d="M32 59.5 q8.8 -7.1 14.1 0 q-7.1 6.2 -14.1 0z" fill="#3FA34D"></path><path d="M78 58.6 C84.7 58.6 85.4 69.2 86.8 74.5 C93.9 80.6 93.9 94.8 78 94.8 C62.1 94.8 62.1 80.6 69.2 74.5 C70.6 69.2 71.3 58.6 78 58.6Z" fill="#B7CF4A"></path><path d="M78 58.9 q1 -5.3 3 -7.9" stroke="#7A4A26" stroke-width="2.6" stroke-linecap="round" fill="none"></path><path d="M126 65.3 C134.8 59.5 145.4 65.7 144 78 C142.8 92.1 133.1 96.5 126 93.9 C118.9 96.5 109.2 92.1 108 78 C106.6 65.7 117.2 59.5 126 65.3Z" fill="#E5483A"></path><path d="M126 65.7 q1 -7.9 4 -10.6" stroke="#7A4A26" stroke-width="2.6" stroke-linecap="round" fill="none"></path><path d="M128 59.5 q8.8 -7.1 14.1 0 q-7.1 6.2 -14.1 0z" fill="#3FA34D"></path><path d="M174 65.3 C182.8 59.5 193.4 65.7 192 78 C190.8 92.1 181.1 96.5 174 93.9 C166.9 96.5 157.2 92.1 156 78 C154.6 65.7 165.2 59.5 174 65.3Z" fill="#E5483A"></path><path d="M174 65.7 q1 -7.9 4 -10.6" stroke="#7A4A26" stroke-width="2.6" stroke-linecap="round" fill="none"></path><path d="M176 59.5 q8.8 -7.1 14.1 0 q-7.1 6.2 -14.1 0z" fill="#3FA34D"></path><path d="M222 58.6 C228.7 58.6 229.4 69.2 230.8 74.5 C237.9 80.6 237.9 94.8 222 94.8 C206.1 94.8 206.1 80.6 213.2 74.5 C214.6 69.2 215.3 58.6 222 58.6Z" fill="#B7CF4A"></path><path d="M222 58.9 q1 -5.3 3 -7.9" stroke="#7A4A26" stroke-width="2.6" stroke-linecap="round" fill="none"></path><path d="M270 65.3 C278.8 59.5 289.4 65.7 288 78 C286.8 92.1 277.1 96.5 270 93.9 C262.9 96.5 253.2 92.1 252 78 C250.6 65.7 261.2 59.5 270 65.3Z" fill="#E5483A"></path><path d="M270 65.7 q1 -7.9 4 -10.6" stroke="#7A4A26" stroke-width="2.6" stroke-linecap="round" fill="none"></path><path d="M272 59.5 q8.8 -7.1 14.1 0 q-7.1 6.2 -14.1 0z" fill="#3FA34D"></path><path d="M318 58.6 C324.7 58.6 325.4 69.2 326.8 74.5 C333.9 80.6 333.9 94.8 318 94.8 C302.1 94.8 302.1 80.6 309.2 74.5 C310.6 69.2 311.3 58.6 318 58.6Z" fill="#B7CF4A"></path><path d="M318 58.9 q1 -5.3 3 -7.9" stroke="#7A4A26" stroke-width="2.6" stroke-linecap="round" fill="none"></path><path d="M19 28.9 Q23.4 33.3 27.8 39.2 Q33.3 25.6 43.2 16.8" fill="none" stroke="#23308C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path><path d="M115 28.9 Q119.4 33.3 123.8 39.2 Q129.3 25.6 139.2 16.8" fill="none" stroke="#23308C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path><path d="M163 28.9 Q167.4 33.3 171.8 39.2 Q177.3 25.6 187.2 16.8" fill="none" stroke="#23308C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path></svg></div>
-<div style="display: flex; flex-direction: column; gap: 4px">
-<span style="font-size: 12.5px; font-weight: 700; color: #5B2FB0">When it helps</span>
-<span style="font-size: {{L.trickSmall}}px; line-height: 1.4">{{v.tech.when}}</span>
-</div>
-<div style="display: flex; flex-direction: column; gap: 4px">
-<span style="font-size: 12.5px; font-weight: 700; color: #5B2FB0">Example</span>
-<span style="font-size: {{L.trickSmall}}px; line-height: 1.4">{{v.tech.example}}</span>
-</div>
-</div>
-</sc-if>
-
 <!-- ============ Over the sheet: the rings of a verdict, the outline of show, the strokes ============ -->
 <!-- An orange ring round each place to look at again, never a correction of the mark; the dashed outline of the parts that Hint's call of show names, with who shows them; the learner's strokes, kept per stage. -->
 <sc-for list="{{v.rings}}" as="m" hint-placeholder-count="0">
@@ -215,36 +193,11 @@ body{margin:0}
 </div>
 
 <!-- ============ The tutor's panel ============ -->
-<!-- Who leads the lesson — the tutor, neutral to a grown-up, or Pip on a child's profile —, the step and its role, the lesson's lines, the verdict, the choices, Hint and the primary button. On the phone a sheet from the bottom. -->
+<!-- A plaque of glass at the foot of the sheet, as tall as what it says: in the middle where it hides nothing of the paper and the widget, else at the left, in the room the sheet leaves beside their column, which stands at the top right. In its row who leads the lesson — the tutor, neutral to a grown-up, or Pip on a child's profile — by the avatar alone, the step and its role on Key over the lesson's lines, the speaker, Hint and the primary button; over the row the verdict, the calm card of answers used up, the call of a grown-up and the choices, which go with the step. Where the row has no room for the buttons beside the lines, they go under them, as on the phone. -->
 <sc-if value="{{v.notEnd}}" hint-placeholder-val="{{ true }}">
-<div style="position: absolute; left: {{L.panelX}}px; top: {{L.panelY}}px; width: {{L.panelW}}px; height: {{L.panelH}}px; box-sizing: border-box; padding: {{L.panelPad}}px; border-radius: {{L.panelRadius}}; background: rgba(255,255,255,0.86); backdrop-filter: blur(22px) saturate(180%); -webkit-backdrop-filter: blur(22px) saturate(180%); box-shadow: 0 0 0 0.5px rgba(0,0,0,0.08), 0 8px 28px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04); display: flex; flex-direction: column; gap: 12px; z-index: 3">
-<div style="display: flex; align-items: center; gap: 10px">
-<sc-if value="{{v.isPip}}" hint-placeholder-val="{{ false }}">
-<span style="flex: none; width: {{L.avatar}}px; height: {{L.avatar}}px; border-radius: 50%; overflow: hidden; display: flex"><svg width="{{L.avatar}}" height="{{L.avatar}}" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#FFE3C2"></circle><path d="M7.5 6.5L17 13l-7.5 6.5z" fill="#F76707"></path><path d="M32.5 6.5L23 13l7.5 6.5z" fill="#F76707"></path><path d="M9.4 9.7l5.1 3.6-4 3.5z" fill="#FFD8A8"></path><path d="M30.6 9.7l-5.1 3.6 4 3.5z" fill="#FFD8A8"></path><path d="M7 20.5C7 14.5 12.5 11.5 20 11.5s13 3 13 9c0 6.5-6 12-13 12s-13-5.5-13-12z" fill="#F76707"></path><path d="M7.6 22.5c3.9-.5 8.9 1.5 12.4 6 3.5-4.5 8.5-6.5 12.4-6-1.4 6-6.4 10-12.4 10s-11-4-12.4-10z" fill="#FFFFFF"></path><circle cx="15" cy="20.3" r="1.7" fill="#1D1D1F"></circle><circle cx="25" cy="20.3" r="1.7" fill="#1D1D1F"></circle><ellipse cx="20" cy="28.4" rx="1.9" ry="1.4" fill="#1D1D1F"></ellipse></svg></span>
-</sc-if>
-<sc-if value="{{v.isNeutral}}" hint-placeholder-val="{{ true }}">
-<span style="flex: none; width: {{L.avatar}}px; height: {{L.avatar}}px; border-radius: 50%; background: linear-gradient(135deg, #5E5CE6 0%, #0A84FF 100%); color: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5h14a2 2 0 0 1 2 2v8.5a2 2 0 0 1-2 2h-7.5L7 20.5V17H5a2 2 0 0 1-2-2V6.5a2 2 0 0 1 2-2z"></path><path d="M8 10.8h.01M12 10.8h.01M16 10.8h.01" stroke-width="2.8"></path></svg></span>
-</sc-if>
-<div style="flex: 1; min-width: 0; display: flex; flex-direction: column">
-<span style="font-size: 17px; font-weight: 700; line-height: 20px">{{v.leader}}</span>
-<span style="font-size: 12.5px; line-height: 16px; color: #6E6E73">{{v.leaderSub}}</span>
-</div>
-<button type="button" aria-label="Read aloud" style="flex: none; width: 44px; height: 44px; border: 0; border-radius: 22px; background: rgba(0,113,227,0.10); color: #0071E3; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"></path><path d="M15.5 9.2a4 4 0 0 1 0 5.6"></path><path d="M18.2 6.6a7.6 7.6 0 0 1 0 10.8"></path></svg></button>
-</div>
-
-<div style="flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 10px">
-<sc-if value="{{v.showSteps}}" hint-placeholder-val="{{ false }}">
-<div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
-<span style="font-size: 12.5px; font-weight: 600; color: #3A3A3C">{{v.stepText}}</span>
-<span style="display: flex; gap: 3px" aria-hidden="true"><sc-for list="{{v.stepBars}}" as="sb" hint-placeholder-count="4"><span style="width: 22px; height: 5px; border-radius: 3px; background: {{sb.bg}}"></span></sc-for></span>
-<span style="font-size: 12px; font-weight: 700; line-height: 16px; padding: 3px 9px; border-radius: 999px; background: {{v.roleBg}}; color: {{v.roleFg}}">{{v.role}}</span>
-</div>
-</sc-if>
-
-<sc-for list="{{v.bubbles}}" as="b" hint-placeholder-count="2">
-<div style="align-self: flex-start; max-width: 100%; box-sizing: border-box; padding: 11px 14px; border-radius: 4px 18px 18px 18px; background: #FFFFFF; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.06); font-size: {{L.bubbleFont}}px; line-height: 1.4; color: #1D1D1F">{{b.text}}</div>
-</sc-for>
-
+<div role="region" aria-label="{{v.leader}}" style="position: absolute; left: {{v.dock.x}}px; bottom: {{L.dockB}}px; width: {{v.dock.w}}px; max-height: {{L.dockMax}}px; box-sizing: border-box; padding: 12px; border-radius: 24px; background: rgba(255,255,255,0.86); backdrop-filter: blur(22px) saturate(180%); -webkit-backdrop-filter: blur(22px) saturate(180%); box-shadow: 0 0 0 0.5px rgba(0,0,0,0.08), 0 8px 28px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04); display: flex; flex-direction: column; gap: 10px; z-index: 3">
+<sc-if value="{{v.extras}}" hint-placeholder-val="{{ false }}">
+<div style="flex: 0 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 8px">
 <sc-if value="{{v.verdict.show}}" hint-placeholder-val="{{ false }}">
 <div role="status" style="display: flex; flex-direction: column; gap: 6px; padding: 11px 14px; border-radius: 14px; background: {{v.verdict.bg}}">
 <span style="display: flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 700; color: {{v.verdict.fg}}"><span style="width: 7px; height: 7px; border-radius: 4px; background: {{v.verdict.fg}}"></span>{{v.verdict.title}}</span>
@@ -282,12 +235,33 @@ body{margin:0}
 </div>
 </sc-if>
 </div>
-
-<div style="display: flex; gap: 10px">
+</sc-if>
+<div style="flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px">
+<sc-if value="{{v.isPip}}" hint-placeholder-val="{{ false }}">
+<span style="flex: none; width: {{L.avatar}}px; height: {{L.avatar}}px; border-radius: 50%; overflow: hidden; display: flex"><svg width="{{L.avatar}}" height="{{L.avatar}}" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#FFE3C2"></circle><path d="M7.5 6.5L17 13l-7.5 6.5z" fill="#F76707"></path><path d="M32.5 6.5L23 13l7.5 6.5z" fill="#F76707"></path><path d="M9.4 9.7l5.1 3.6-4 3.5z" fill="#FFD8A8"></path><path d="M30.6 9.7l-5.1 3.6 4 3.5z" fill="#FFD8A8"></path><path d="M7 20.5C7 14.5 12.5 11.5 20 11.5s13 3 13 9c0 6.5-6 12-13 12s-13-5.5-13-12z" fill="#F76707"></path><path d="M7.6 22.5c3.9-.5 8.9 1.5 12.4 6 3.5-4.5 8.5-6.5 12.4-6-1.4 6-6.4 10-12.4 10s-11-4-12.4-10z" fill="#FFFFFF"></path><circle cx="15" cy="20.3" r="1.7" fill="#1D1D1F"></circle><circle cx="25" cy="20.3" r="1.7" fill="#1D1D1F"></circle><ellipse cx="20" cy="28.4" rx="1.9" ry="1.4" fill="#1D1D1F"></ellipse></svg></span>
+</sc-if>
+<sc-if value="{{v.isNeutral}}" hint-placeholder-val="{{ true }}">
+<span style="flex: none; width: {{L.avatar}}px; height: {{L.avatar}}px; border-radius: 50%; background: linear-gradient(135deg, #5E5CE6 0%, #0A84FF 100%); color: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5h14a2 2 0 0 1 2 2v8.5a2 2 0 0 1-2 2h-7.5L7 20.5V17H5a2 2 0 0 1-2-2V6.5a2 2 0 0 1 2-2z"></path><path d="M8 10.8h.01M12 10.8h.01M16 10.8h.01" stroke-width="2.8"></path></svg></span>
+</sc-if>
+<div style="flex: 100 1 0; min-width: {{L.dockText}}px; display: flex; flex-direction: column; gap: 4px">
+<sc-if value="{{v.showSteps}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 2px">
+<span style="font-size: 12.5px; font-weight: 600; color: #3A3A3C">{{v.stepText}}</span>
+<span style="display: flex; gap: 3px" aria-hidden="true"><sc-for list="{{v.stepBars}}" as="sb" hint-placeholder-count="4"><span style="width: 22px; height: 5px; border-radius: 3px; background: {{sb.bg}}"></span></sc-for></span>
+<span style="font-size: 12px; font-weight: 700; line-height: 16px; padding: 3px 9px; border-radius: 999px; background: {{v.roleBg}}; color: {{v.roleFg}}">{{v.role}}</span>
+</div>
+</sc-if>
+<sc-for list="{{v.bubbles}}" as="b" hint-placeholder-count="1">
+<p style="margin: 0; font-size: {{L.bubbleFont}}px; line-height: 1.4; color: #1D1D1F">{{b.text}}</p>
+</sc-for>
+</div>
+<button type="button" aria-label="Read aloud" style="flex: none; width: 44px; height: 44px; border: 0; border-radius: 22px; background: rgba(0,113,227,0.10); color: #0071E3; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"></path><path d="M15.5 9.2a4 4 0 0 1 0 5.6"></path><path d="M18.2 6.6a7.6 7.6 0 0 1 0 10.8"></path></svg></button>
+<div style="flex: 1 1 auto; display: flex; gap: 10px">
 <sc-if value="{{v.showHint}}" hint-placeholder-val="{{ true }}">
 <button type="button" onClick="{{v.askHint}}" style="flex: none; height: 52px; padding: 0 16px; border: 0; border-radius: 14px; background: rgba(255,204,0,0.20); color: #9A5B00; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer">Hint</button>
 </sc-if>
-<button type="button" onClick="{{v.primary}}" aria-disabled="{{v.primaryOff}}" style="flex: 1; height: 52px; border: 0; border-radius: 14px; background: {{v.primaryBg}}; color: {{v.primaryFg}}; font-family: inherit; font-size: 16px; font-weight: 600; cursor: {{v.primaryCursor}}">{{v.primaryLabel}}</button>
+<button type="button" onClick="{{v.primary}}" aria-disabled="{{v.primaryOff}}" style="flex: 1 0 auto; min-width: {{L.dockGo}}px; height: 52px; padding: 0 18px; border: 0; border-radius: 14px; background: {{v.primaryBg}}; color: {{v.primaryFg}}; font-family: inherit; font-size: 16px; font-weight: 600; cursor: {{v.primaryCursor}}">{{v.primaryLabel}}</button>
+</div>
 </div>
 </div>
 </sc-if>
@@ -569,7 +543,7 @@ const STEPS = {
       { text: 'It has stripes, so it’s a Bip', feedback: 'The purple not-Bip has stripes too. What else do Bips have?' },
       { text: 'I told my grown-up', right: true, feedback: 'That’s it — say the signs, one at a time.' }] } }
 };
-const ORDER = ['riddle', 'key-1', 'key-2', 'key-3', 'key-4', 'fork', 'solo', 'solo4', 'recognize', 'box', 'trick', 'end'];
+const ORDER = ['riddle', 'key-1', 'key-2', 'key-3', 'key-4', 'fork', 'solo', 'solo4', 'recognize', 'box', 'end'];
 const STAGES = [
   { key: 'riddle', name: 'Riddle', desc: 'guess which one — no score', mins: '2 min', chip: ['#FFF0E0', '#A14700'], first: 'riddle' },
   { key: 'key', name: 'Key', desc: 'underline, cross out, circle, fill the table', mins: '4 min', chip: ['#E5F0FF', '#0058B8'], first: 'key-1' },
@@ -641,34 +615,50 @@ function tokensOf(pieces) {
 const linesOf = (text, size, width) => flow(text.split(' ').map((t) => ({ t, space: true })), size, width).length;
 
 const DEV = {
-  ipad: { w: 1194, h: 834, barW: 700, sheetX: 84, sheetY: 78, sheetW: 678, sheetH: 740, pad: 24, gap: 18, dot: '24px 24px',
+  ipad: { w: 1194, h: 834, barW: 700, sheetX: 84, sheetY: 78, sheetW: 1094, sheetH: 740, colX: 416, colW: 678, pad: 24, gap: 18, dot: '24px 24px',
     padX: 18, padT: 14, paperGap: 8, stmt: 24, instr: 16, instrIcon: 17,
-    panelX: 778, panelY: 78, panelW: 400, panelH: 740, panelPad: 20, panelRadius: '28px',
+    dockB: 28, dockMidX: 279, dockMidW: 704, dockSideX: 96, dockSideW: 416, dockMax: 600, dockText: 200, dockGo: 140,
     toolX: 16, toolY: 318, wPadT: 18, wPadX: 16, wPadB: 16, rowGap: 14, optsRight: 76, optGap: 8, optSize: 48, optHeadMax: 400, table: [60, 124, 124], cellH: 42, inkW: 3,
     sz: { opt: { w: 104, svg: 84, lab: 15, gap: 18 }, grp: { w: 86, svg: 70, gap: 8 }, six: { w: 92, svg: 76, lab: 15, gap: 8 } }, groupSep: 24, titleH: 22, titleF: 15, capF: 15,
     thumbGap: 14, thumbPad: 12, thumbPic: 104, picW: 110, picH: 84, thumbFont: 15, thumbLines: 3, signFont: 14, signTitle: 14, signsH: 96,
-    trickW: 470, trickPad: 22, trickTitle: 28, trickText: 15, trickSmall: 14.5, avatar: 44, bubbleFont: 16.5,
+    avatar: 44, bubbleFont: 16.5,
     endSkyH: 520, endCurve: 90, endTitleY: 130, endTitleF: 44, endTitleH: 52, endChipsY: 198, endGlowY: 282, endGlowW: 400, endGlowH: 260, endGlowMl: -200,
     endLidY: 446, endLidH: 44, endCardY: 320, endCardW: 380, endCardMl: -190, endCardPad: '14px 15px', endCardF: 19, endBoxY: 482, endBoxW: 460, endBoxH: 158, endBoxMl: -230,
     endBoxPad: '22px 28px', endBoxTitleF: 20, endBoxF: 15, endHomeB: 82, endHomeW: 280, scrim: 'transparent', tableFont: 15 },
-  phone: { w: 390, h: 844, barW: 358, sheetX: 68, sheetY: 72, sheetW: 306, sheetH: 430, pad: 12, gap: 10, dot: '16px 16px',
+  phone: { w: 390, h: 844, barW: 358, sheetX: 68, sheetY: 72, sheetW: 306, sheetH: 764, colX: 0, colW: 306, pad: 12, gap: 10, dot: '16px 16px',
     padX: 12, padT: 10, paperGap: 6, stmt: 16, instr: 13.5, instrIcon: 14,
-    panelX: 0, panelY: 514, panelW: 390, panelH: 330, panelPad: 16, panelRadius: '28px 28px 0 0',
+    dockB: 8, dockMidX: 8, dockMidW: 374, dockSideX: 8, dockSideW: 374, dockMax: 520, dockText: 180, dockGo: 120,
     toolX: 8, toolY: 170, wPadT: 10, wPadX: 6, wPadB: 8, rowGap: 8, optsRight: 72, optGap: 4, optSize: 36, optHeadMax: 210, table: [30, 76, 76], cellH: 26, inkW: 2.4,
     sz: { opt: { w: 50, svg: 44, lab: 12, gap: 4 }, grp: { w: 42, svg: 38, gap: 4 }, six: { w: 42, svg: 38, lab: 12, gap: 3 } }, groupSep: 8, titleH: 18, titleF: 12.5, capF: 12.5,
     thumbGap: 6, thumbPad: 6, thumbPic: 52, picW: 62, picH: 48, thumbFont: 11.5, thumbLines: 5, signFont: 12, signTitle: 12.5, signsH: 112,
-    trickW: 282, trickPad: 14, trickTitle: 22, trickText: 14, trickSmall: 13.5, avatar: 36, bubbleFont: 15,
+    avatar: 36, bubbleFont: 15,
     endSkyH: 480, endCurve: 60, endTitleY: 84, endTitleF: 32, endTitleH: 40, endChipsY: 136, endGlowY: 302, endGlowW: 320, endGlowH: 220, endGlowMl: -160,
     endLidY: 422, endLidH: 36, endCardY: 330, endCardW: 300, endCardMl: -150, endCardPad: '12px 13px', endCardF: 17, endBoxY: 458, endBoxW: 340, endBoxH: 150, endBoxMl: -170,
     endBoxPad: '18px 20px', endBoxTitleF: 18, endBoxF: 14, endHomeB: 96, endHomeW: 358, scrim: 'rgba(0,0,0,0.25)', tableFont: 12.5 }
 };
+// The tutor's plaque's height, reckoned from its words at a width, as the places are: laid out by the script, not measured.
+function dockHeight(L, v, w) {
+  const inner = w - 24, lh = Math.round(L.bubbleFont * 1.4), btns = (v.showHint ? 80 : 0) + L.dockGo, beside = L.avatar + 44 + 24;
+  const oneRow = inner - beside - 12 - btns >= L.dockText, textW = oneRow ? inner - beside - 12 - btns : inner - beside;
+  const text = v.bubbles.reduce((a, b) => a + linesOf(b.text, L.bubbleFont, textW) * lh + 4, v.showSteps ? 28 : 0);
+  let h = 24 + (oneRow ? Math.max(52, text) : Math.max(L.avatar, text) + 10 + 52);
+  if (v.extras) {
+    const xw = inner - 28, parts = [];
+    if (v.verdict.show) parts.push(46 + linesOf(v.verdict.text, 15, xw) * 21 + (v.verdict.hasRung ? 6 + linesOf(v.verdict.rung, 15, xw - 60) * 21 : 0) + (v.verdict.hasNote ? 25 : 0) + (v.verdict.hasGone ? 34 : 0));
+    if (v.over.show) parts.push(68);
+    if (v.callAdult) parts.push(64);
+    if (v.hasChoices) parts.push(19 + v.choices.length * 56);
+    h += 10 + parts.reduce((a, n) => a + n, 0) + 8 * (parts.length - 1);
+  }
+  return Math.min(h, L.dockMax);
+}
 const cardH = (sz) => 5 + sz.svg + (sz.lab ? 2 + Math.round(sz.lab * 1.2) : 0) + (sz.lab ? 7 : 5);
 
 // The tracing paper: its box, its tokens with the boxes of its words, its instruction. A stage whose
 // strokes stay from step to step keeps one height of paper, the tallest of its steps', so that the
 // widget under it does not move under the strokes.
 function paperOf(L, step, same) {
-  const x = L.pad, y = L.pad, w = L.sheetW - 2 * L.pad, innerW = w - 2 * L.padX, lh = Math.round(L.stmt * 1.25);
+  const x = L.colX + L.pad, y = L.pad, w = L.colW - 2 * L.pad, innerW = w - 2 * L.padX, lh = Math.round(L.stmt * 1.25);
   const lines = flow(tokensOf(step.statement || []), L.stmt, innerW), top = L.padT + 24 + L.paperGap;
   const tokens = lines.flatMap((ln, i) => ln.map((tk) => ({ ...tk, x: L.padX + tk.x, y: top + i * lh })));
   const nOf = (text) => (text ? linesOf(text, L.instr * 1.08, innerW - L.instrIcon - 7) : 0);
@@ -681,7 +671,7 @@ function paperOf(L, step, same) {
 
 // The widget's panel under the paper, its parts at their boxes in the sheet's units.
 function widgetOf(L, step, top) {
-  const x = L.pad, w = L.sheetW - 2 * L.pad, innerW = w - 2 * L.wPadX, left = x + L.wPadX;
+  const x = L.colX + L.pad, w = L.colW - 2 * L.pad, innerW = w - 2 * L.wPadX, left = x + L.wPadX;
   const parts = [], cards = [], titles = [], rules = [], cellsOut = [], tasks = [];
   let y = top + L.wPadT, table = null, signs = null;
   const row = (list, sz, at, extra) => {
@@ -951,10 +941,10 @@ class Component extends DCLogic {
   }
 
   renderVals() {
-    const s = this.state, phone = this.phone(), pip = !!this.props.pip, at = s.at, isEnd = at === 'end', isTrick = at === 'trick';
+    const s = this.state, phone = this.phone(), pip = !!this.props.pip, at = s.at, isEnd = at === 'end';
     const { L, step, P, W } = this.layout();
     const set = (patch) => this.setState(patch);
-    const stageIdx = isEnd ? 6 : isTrick ? 5 : Math.max(0, STAGES.findIndex((x) => x.key === step.stage));
+    const stageIdx = isEnd ? 6 : Math.max(0, STAGES.findIndex((x) => x.key === step.stage));
     const stage = STAGES[stageIdx] || STAGES[5];
     const solo = step.task, tried = s.tried || [], wrongs = solo ? tried.filter((x) => x !== solo.key) : [];
     const soloOk = !!solo && tried.includes(solo.key), last = tried[tried.length - 1];
@@ -1040,12 +1030,12 @@ class Component extends DCLogic {
       paths: drawStage ? (s.ink[inkOf(at)] || []).map((st) => ({ d: st.d })) : [], hasLive: !!s.live, live: s.live || '',
       rings: ringIds.map(ringOf).filter(Boolean),
       shown: shownIds.map((id) => box(id, 6)).filter(Boolean),
-      showPaper: !isEnd && !isTrick, chip: { text: stage.name, bg: stage.chip[0], fg: stage.chip[1] },
+      showPaper: !isEnd, chip: { text: stage.name, bg: stage.chip[0], fg: stage.chip[1] },
       showLadder: !!solo, ladderText: 'Task ' + ((solo && solo.no) || 3) + ' of 4', ladder: [0, 1, 2, 3].map((j) => { const no = ((solo && solo.no) || 3) - 1; return { bg: j < no ? '#34C759' : j === no ? '#0071E3' : '#FFFFFF', ring: j > no ? 'inset 0 0 0 1.5px #C7C7CC' : 'none' }; }),
-      showTrick: isTrick, tech: { ...TECHNIQUE, when: CLASS.signals.join(' · ') }, boxCount: BOX.length + ' in your box now',
+      tech: TECHNIQUE,
       isEnd, notEnd: !isEnd, barBg: isEnd ? 'rgba(22,26,61,0.4)' : 'rgba(255,255,255,0.76)', barFg: isEnd ? '#FFFFFF' : '#1D1D1F', barLink: isEnd ? '#64A8FF' : '#0066CC',
       doneChips: STAGES.map((x) => ({ text: x.name })),
-      isPip: pip, isNeutral: !pip, leader, leaderSub: isEnd ? 'the lesson is passed' : 'leads the lesson · ' + stage.name,
+      isPip: pip, isNeutral: !pip, leader,
       showSteps: step.stage === 'key', stepText: 'Step ' + (Number(at.split('-')[1]) || 1) + ' of 4',
       stepBars: [1, 2, 3, 4].map((j) => ({ bg: j <= (Number(at.split('-')[1]) || 0) ? '#0071E3' : 'rgba(118,118,128,0.24)' })),
       role: s.trap ? 'Trap' : ROLES[step.role] || '', roleBg: s.trap ? '#FFF1EB' : '#E5F0FF', roleFg: s.trap ? '#C93400' : '#0058B8',
@@ -1063,8 +1053,7 @@ class Component extends DCLogic {
       return { text, pick, pressed: String(picked), bg: c[0], fg: c[1], ring: c[2] };
     };
 
-    let lines = isTrick ? ['A new technique for your box: ' + TECHNIQUE.title + '. It works whenever a task names several signs.']
-      : isEnd ? ['Well done! You checked every sign, one at a time — like a detective.'] : (step.lines || []).slice();
+    let lines = isEnd ? ['Well done! You checked every sign, one at a time — like a detective.'] : (step.lines || []).slice();
     let verdict = s.verdict, nextLabel = 'Next', nextOff = false;
     if (at === 'riddle') {
       verdict = s.pick1 === 'none' ? { kind: 'keep', title: 'Fine', text: 'Not sure yet? That’s fine — we’ll find out together.' }
@@ -1130,7 +1119,7 @@ class Component extends DCLogic {
       hasNote: !!verdict.note, note: verdict.note || '', noteBusy: !!verdict.noteBusy, hasGone: !!verdict.gone, gone: verdict.gone || '' }
       : { show: false, title: '', text: '', bg: '', fg: '', hasRung: false, rungLabel: '', rung: '', hasNote: false, note: '', noteBusy: false, hasGone: false, gone: '' };
 
-    v.showHint = !isEnd && !isTrick && !ok && !s.hint && !!step.leading_question;
+    v.showHint = !isEnd && !ok && !s.hint && !!step.leading_question;
     v.askHint = () => set({ hint: true });
     if (marksStep && !s.ok) {
       v.primaryLabel = 'Check';
@@ -1178,11 +1167,16 @@ class Component extends DCLogic {
       sec('A game for 5 minutes, no screen', { text: FOR_ADULT.game }),
       sec('How to praise', { text: FOR_ADULT.praise })
     ];
-    const T2 = isTrick ? { x: Math.round((L.sheetW - L.trickW) / 2), y: phone ? 16 : 60, w: L.trickW } : { x: 0, y: 0, w: 0 };
+    // The row over the plaque's line stands only while it holds something.
+    v.extras = !!(v.verdict.show || v.over.show || v.callAdult || v.hasChoices);
+    // The plaque stands in the middle of the sheet's foot while it clears the paper and the widget, else beside their column, at the left, as
+    // the paper lies at the top right. On a task of On your own the work goes on under the widget, down to the options at the bottom right.
+    const colBottom = solo ? L.h : L.sheetY + (W ? W.y + W.h : P.y + P.h), fits = colBottom + 12 <= L.h - L.dockB - dockHeight(L, v, L.dockMidW);
+    v.dock = fits ? { x: L.dockMidX, w: L.dockMidW } : { x: L.dockSideX, w: L.dockSideW };
     // The words the strokes of the paper mark, read as at Check, each under the marker at once, and those a step moved on keeps.
     const lit = new Set(readMarks(P.words, drawStage ? (s.ink[inkOf(at)] || []).map((st) => st.pts) : []).concat(drawStage ? s.kept[inkOf(at)] || [] : []));
     const Pv = { ...P, tokens: P.tokens.map((tk) => ({ ...tk, litW: tk.w + 6, litOp: tk.word && lit.has(tk.word) ? 1 : 0 })) };
-    return { L, P: Pv, W: Wv, T: T2, v, inkDown: this.inkDown, inkMove: this.inkMove, inkUp: this.inkUp };
+    return { L, P: Pv, W: Wv, v, inkDown: this.inkDown, inkMove: this.inkMove, inkUp: this.inkUp };
   }
 }
 </script>

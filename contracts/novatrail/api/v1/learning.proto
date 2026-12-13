@@ -375,6 +375,10 @@ message ModuleLesson {
   // fills the box of techniques from the lessons passed; on the package of its open run when the
   // current version does not list it; empty when the lesson names none.
   string technique = 8;
+  // Whether a run of it ended `RUN_END_REASON_PASSED`, on any version: true beside
+  // `LESSON_STATE_PASSED`, and beside `LESSON_STATE_OPEN` when the open run repeats a lesson
+  // already passed, so that a repeat keeps the lesson among those passed.
+  bool passed = 9;
 }
 
 // The state of a lesson for a profile. A state its build does not know `app` reads as

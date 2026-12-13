@@ -200,6 +200,8 @@ export const STATES = [
   // Each card's choice of Skills or Lessons, and its lesson's tile with the ring of the lessons passed.
   { name: "home-lessons", title: "Home, Lessons shown: a square for each lesson by tier, the next one ringed", from: "home", shows: "All lessons", run: (t) => t.v().mods[0].showLessons() },
   { name: "home-lessons-dots", title: "Home, the hint of a module's lesson, the next one until the pointer is on a square", from: "home-lessons", shows: "Steps passed", run: (t) => t.v().mods[0].dotsOpen() },
+  { name: "home-lessons-done", title: "Home, every lesson of a module passed: All lessons passed, the full ring, no Continue and no square next", from: "home-lessons", shows: "All lessons passed", run: (t) => t.c.setState({ lessonsDone: true }) },
+  { name: "home-lessons-repeat", title: "Home, a lesson passed and opened again: Lesson · Repeat, counted passed, its square ticked", from: "home-lessons", shows: "Lesson · Repeat", run: (t) => t.c.setState({ lessonsRepeat: true }) },
   // The course "Olympiad Maths", connected grades 1 to 5: the demo's switch courseOn puts its card first on Home and in Subjects.
   { name: "home-course", title: "Home, the course's card showing grade 3, its list of grades open", from: "home", shows: "Connect grades in Subjects", run: (t) => (t.c.setState({ courseOn: true }), t.v().mods[0].gradesToggle()) },
   { name: "home-evolving", title: "Home, what the course's label Evolving means, opened from it", from: "home", shows: "AI runs this course, and it changes over time", run: (t) => (t.c.setState({ courseOn: true }), t.v().mods[0].evoToggle()) },
@@ -539,8 +541,7 @@ export const STATES = [
   { name: "signs-box", title: "Box: the Bips again, the card tapped in Riddle tagged at the start, the five cards under A to E taking a tap and the clue none", from: "signs-recognize-right", shows: "Bips again!", run: next },
   { name: "signs-box-not-yet", title: "Box: A, B and the Bip, C, tapped, each faded under a red cross — Not yet, C's words, and a ring round C", from: "signs-box", shows: "C has stripes and two eyes — like every Bip. Is it out?", run: (t) => (tap(t, "A", "B", "C"), check(t)) },
   { name: "signs-box-right", title: "Box: the not-Bips tapped out, Correct, and the program's green ring round C, the one left; why it is a Bip chosen, or the grown-up told", from: "signs-box", shows: "stripes and two eyes, checked one at a time", run: (t) => (tap(t, "A", "B", "D", "E"), check(t), sg(t).v.choices[1].pick()) },
-  { name: "signs-box-card", title: "Box: the technique's card — its title, what it does, a drawing of it, when it helps and an example", from: "signs-box-right", shows: "New technique", run: next },
-  { name: "signs-end", title: "The lesson complete over the whole screen: the sky with the six stages ticked, the technique rising out of the box, what it does on the box's front, and Back to Home", from: "signs-box-card", shows: "In your box of techniques", run: next },
+  { name: "signs-end", title: "The lesson complete over the whole screen: the sky with the six stages ticked, the technique rising out of the box, what it does on the box's front, and Back to Home", from: "signs-box-right", shows: "In your box of techniques", run: next },
   { name: "signs-end-techniques", title: "Techniques: the box of the lessons passed, the new one marked — over the end, which opens it no longer, until its new place", from: "signs-end", shows: "Point and say", run: (t) => sgC(t).setState({ pop: "tricks" }) },
   { name: "signs-end-adult", title: "For the grown-up: the adult's card by its parts, the class's signals, the link to the memo — over the end, which opens it no longer, until its new place", from: "signs-end", shows: "How to spot such a task", run: (t) => sgC(t).setState({ pop: "adult" }) },
 
@@ -604,7 +605,7 @@ export const STATES = [
   } },
   // The tracing paper chosen by its grip, at 90%: its frame, corners and bar of scale; Recognise waits, then the statement as text.
   { name: "solve-scale", title: "The tracing paper chosen: its frame, corners and bar of scale", from: "solve", shows: "90%", run: (t) => t.c.setState({ tSel: true, tScale: 0.9 }) },
-  { name: "solve-opaque", title: "Opaque pressed: the photo of the task on white, the sheet's dots not through it", from: "solve-scale", shows: "Opaque", run: (t) => t.c.setState({ tOpaque: { [t.c.tkey(t.c.state.current)]: true } }) },
+  { name: "solve-see-through", title: "Opaque let go: the photo of the task see-through, the sheet's dots through it", from: "solve-scale", shows: "Opaque", run: (t) => t.c.setState({ tOpaque: { [t.c.tkey(t.c.state.current)]: false } }) },
   { name: "solve-recognising", title: "Recognise pressed: the statement being read", from: "solve-scale", shows: "Recognising…", run: (t) => t.c.setState({ tMode: "busy" }) },
   { name: "solve-text", title: "The statement read, as text in place of the photo, and Original", from: "solve-scale", shows: "Recognised by AI", run: (t) => t.c.setState({ tMode: "text" }) },
   { name: "solve-text-fraction", title: "The statement read with a fraction: built up, as the page prints it", from: "solve-text", shows: "Recognised by AI", run: (t) => (t.c.pickTask(3), t.c.setState({ tSel: true, tScale: 0.9, tMode: "text" })) },
@@ -636,11 +637,11 @@ export const STATES = [
   { name: "solve-tasks", title: "The list of the picked tasks", from: "solve", shows: "Framed by you", run: (t) => t.v().toggleTasks() },
   { name: "solve-empty", title: "Check without work", from: "solve", shows: "Write your solution first", run: (t) => t.v().check() },
   { name: "solve-reading", title: "The work being read", from: "solve", shows: "Reading your work", settle: false, run: (t) => (t.ink(), t.v().check()) },
-  // The first model was not sure: the card says the work went on to the next one, its steps in words, the same for
-  // every account.
+  // The first model was not sure: the card says the work went on to the next one, its steps an icon each in one row,
+  // the one that reads with its word, the same for every account.
   {
     name: "solve-reading-closer",
-    title: "The work gone on to the next model: Looking more closely, the steps Quick look, Closer look and Closest look",
+    title: "The work gone on to the next model: Looking more closely, an eye done, Closer look reading and a microscope ahead",
     from: "solve",
     shows: "Looking more closely",
     settle: false,

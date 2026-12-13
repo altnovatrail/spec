@@ -221,7 +221,7 @@
     <div class="widths" id="widths" role="group" aria-label="Толщина"></div>
     <div class="opacity">
       <input type="range" id="opacity" min="10" max="100" step="5" value="100" aria-label="Непрозрачность">
-      <output id="opacityOut" for="opacity">100 %</output>
+      <output id="opacityOut" for="opacity">100%</output>
     </div>
   </section>
   <section>
@@ -683,7 +683,7 @@
   function renderOpacity() {
     const k = state.kinds[state.kind];
     $("opacity").value = k.alpha;
-    $("opacityOut").textContent = k.alpha + " %";
+    $("opacityOut").textContent = k.alpha + "%";
     $("opacity").style.setProperty("--swatch", k.color);
   }
   function renderSwatches() {
@@ -707,7 +707,7 @@
   });
   $("opacity").addEventListener("input", (e) => {
     state.kinds[state.kind].alpha = Number(e.target.value);
-    $("opacityOut").textContent = e.target.value + " %"; save();
+    $("opacityOut").textContent = e.target.value + "%"; save();
   });
   const pickColor = (e) => {
     if (e.target.id === "wheel") { $("moreColors").hidden = !$("moreColors").hidden; renderSwatches(); return; }

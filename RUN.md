@@ -53,4 +53,4 @@ A task starts with «Выполни задачу T01 из RUN.md» in a new sess
 
 ## Table 1. Current epic — none
 
-The last done epic is E47, [docs/plan/E47.md](docs/plan/E47.md).
+The last done epic is E48, [docs/plan/E48.md](docs/plan/E48.md).

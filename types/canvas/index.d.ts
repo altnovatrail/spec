@@ -309,7 +309,7 @@ export type PenChangeEvent = CustomEvent<PenSettings>;
 
 /**
  * Where the tracing paper of a task from paper lies on the sheet, how large, whether it is hidden,
- * and whether it is opaque. A new task from paper starts shown and see-through at the top right of
+ * and whether it is opaque. A new task from paper starts shown and opaque at the top right of
  * the sheet in sight, below the consumer's band over the top and above its bars at the bottom, at its
  * own size on the screen, a CSS pixel a unit — past scale 1 where the sheet is shown smaller than its
  * units, as on a phone, and under it where the sheet is zoomed in —, or as much smaller as fits it
@@ -337,9 +337,9 @@ export interface TracingState {
   /**
    * Whether a photo's tracing paper is opaque: its crop drawn as it is, over white, so that the
    * sheet's grid and the strokes under it no longer show through. It changes only what the learner
-   * sees: the work for checking takes the strokes under it as before. Absent is false, see-through;
-   * the element gives it only while it is true. A task of a module's paper is opaque whatever it
-   * says.
+   * sees: the work for checking takes the strokes under it as before. A photo's paper starts
+   * opaque, and the learner lets the grid through by Opaque. Absent is false, see-through; the
+   * element gives it only while it is true. A task of a module's paper is opaque whatever it says.
    */
   readonly opaque?: boolean;
 }
@@ -1382,7 +1382,8 @@ export interface CanvasElement extends HTMLElement {
    * waits on the learner's marks — every pointer, the pen's and a finger's, is the sheet's, and the
    * panel takes none, so a stroke over the widget is never a move —; `true` for a step that waits on
    * a tap or on a state of the widget — every pointer over the panel, the pen's too, is the
-   * widget's, and the sheet takes none, as on a worked example's sheet. A browser sends a press to
+   * widget's, and every other the sheet's, so the pen writes beside it; the ink under the panel is
+   * out of sight while the step lasts. A browser sends a press to
    * the frame on top before it tells the pointer's type, so the element cannot give a finger to a
    * widget of another origin and keep the pen. While no widget stands on the paper it changes
    * nothing. What is not a boolean is a TypeError.
