@@ -2613,7 +2613,7 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
                   <div class="nt-mode-foot">
                     <!-- The ring of the lessons passed, its share, hidden from assistive technology — the words beside it say how many —, and the step of this one; a course's grade has no ring. -->
                     <sc-if value="{{m.ring}}" hint-placeholder-val="{{ false }}"><div class="nt-mode-prog"><span class="nt-lesson-ring" aria-hidden="true"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" fill="none" stroke="#dbe4f0" stroke-width="4"></circle><sc-if value="{{m.ringArc}}" hint-placeholder-val="{{ true }}"><circle cx="18" cy="18" r="15" fill="none" stroke="#0071e3" stroke-width="4" stroke-linecap="round" stroke-dasharray="{{m.ringDash}}" transform="rotate(-90 18 18)"></circle></sc-if></svg><sc-if value="{{m.ringFull}}" hint-placeholder-val="{{ false }}"><i class="nt-ring-tick"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#0071e3" d="m9.55 15.15l8.475-8.475q.3-.3.7-.3t.7.3t.3.713t-.3.712l-9.175 9.2q-.3.3-.7.3t-.7-.3L4.55 13q-.3-.3-.288-.712t.313-.713t.713-.3t.712.3z"></path></svg></i></sc-if><sc-if value="{{m.ringPart}}" hint-placeholder-val="{{ true }}"><b>{{m.ringText}}</b></sc-if></span><span class="nt-mode-prog-words"><strong>{{m.ringLine}}</strong><span>{{m.ringSub}}</span></span></div></sc-if>
-                    <button class="nt-mode-go" onClick="{{m.open}}" aria-label="{{m.openAria}}"><span class="nt-go-sign" aria-hidden="true"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="{{hs.ai.play}}"></path></svg></span>Continue</button>
+                    <sc-if value="{{m.lessonGo}}" hint-placeholder-val="{{ true }}"><button class="nt-mode-go" onClick="{{m.open}}" aria-label="{{m.openAria}}"><span class="nt-go-sign" aria-hidden="true"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="{{hs.ai.play}}"></path></svg></span>Continue</button></sc-if>
                   </div>
                 </section>
                 </sc-if>
@@ -3983,8 +3983,8 @@ class Component extends DCLogic {
     screen: 'signin', waitOn: 'sky', auth: 'welcome', code: false, ok18: false, okTerms: false, legal: null, pinOpen: false, pin: '', learner: 'owner', addOpen: false, switchOpen: false, helpOpen: false, lesson: null, mapMod: 'Olympiad maths 1–6',
     // slice: the demo's switch — 'first', the first slice with adults, or 'later', with what epics E4 of app and E11 bring.
     courseOn: false, courseGrade: 3, courseConn: [1, 2, 3, 4, 5],
-    // cellsMode: each card's choice of what its cells show, skills or lessons, by module.
-    cellsMode: {},
+    // cellsMode: each card's choice of what its cells show, skills or lessons, by module; lessonsDone: the demo's every lesson passed; lessonsRepeat: its begun lesson a repeat of one passed.
+    cellsMode: {}, lessonsDone: false, lessonsRepeat: false,
     slice: 'first', ownerName: '', ownerAvatar: null, ownerCountry: null, avatarOpen: false, countryOpen: false,
     view: { z: 1, x: 0, y: 0 }, panning: false, grid: 'dots',
     // Select: its shape, its menu of shapes, the strokes taken, the shape as it is drawn, a drag of them, and the sheet before each action, for Undo.
@@ -7065,7 +7065,7 @@ class Component extends DCLogic {
 
   // A card's lessons: the card's choice of what its cells show, Skills or Lessons, before the skill map, skills at first; the lesson's tile, with
   // the ring of the lessons passed, the step of its own and All lessons; in Lessons, the cells of the lessons by the tiers ListLessons gives,
-  // each passed, begun or not begun, the lesson of the tile ringed as next, the line under the title counting the lessons passed, and the hint
+  // each passed, begun or not begun, the lesson of the tile ringed as next — none, and no Continue, once every lesson is passed —, the line under the title counting the lessons passed, and the hint
   // of one lesson as a skill's: the one under the pointer, the next one until the pointer is on a cell.
   // A card with no lessons — a fixed set's, a course's grade with none — has neither the choice nor the lesson's tile. A course's grade brings
   // its lessons as m.lessonList, by the tiers of its own cells.
@@ -7073,32 +7073,32 @@ class Component extends DCLogic {
     const src = m.lessonList || (!m.sheet && !m.tiers && MAPS[key] && LESSON_LIST[key]
       ? { groups: LESSON_LIST[key], tierOf: LESSON_TIER[key], tiers: MAPS[key].tiers.map((name) => name.split(' · ')[1]), at: LESSON_AT[key] || 1 } : null);
     if (!src) return { modes: false, ring: false, hasLesson: false };
-    const list = src.groups.flat(), tierOf = src.tierOf, at = src.at, n = list.length;
+    const done = !m.lessonList && s.lessonsDone, rep = !m.lessonList && !done && s.lessonsRepeat, list = src.groups.flat().map((x) => (done ? [x[0], 'passed', x[2]] : rep && x[1] === 'begun' ? [x[0], 'passed', x[2], true] : x)), tierOf = src.tierOf, at = src.at, n = list.length;
     const passed = list.filter((x) => x[1] === 'passed').length, begun = list.filter((x) => x[1] === 'begun').length, share = ringShare(passed, n);
-    const next = list.findIndex((x) => x[1] === 'begun') >= 0 ? list.findIndex((x) => x[1] === 'begun') : Math.max(0, list.findIndex((x) => x[1] === 'new'));
-    const [title, tst, steps] = list[next], lessonsOn = (s.cellsMode || {})[m.name] === 'lessons';
+    const next = done ? -1 : rep ? list.findIndex((x) => x[3]) : list.findIndex((x) => x[1] === 'begun') >= 0 ? list.findIndex((x) => x[1] === 'begun') : Math.max(0, list.findIndex((x) => x[1] === 'new'));
+    const [title, tst, steps] = list[Math.max(0, next)], lessonsOn = (s.cellsMode || {})[m.name] === 'lessons';
     const setMode = (v) => this.setState({ cellsMode: { ...(this.state.cellsMode || {}), [m.name]: v }, dotsAt: null });
     const base = { modes: true, skillsStr: String(!lessonsOn), lessonsStr: String(lessonsOn), showSkills: () => setMode('skills'), showLessons: () => setMode('lessons'),
-      lessonEyebrow: 'Lesson · Next', lesson: title, lessonsAria: title + ': every lesson of ' + m.name, openAria: 'Continue the lesson ' + title,
+      lessonEyebrow: done ? 'Lessons' : rep ? 'Lesson · Repeat' : 'Lesson · Next', lesson: done ? 'All lessons passed' : title, lessonsAria: (done ? 'All lessons passed' : title) + ': every lesson of ' + m.name, openAria: 'Continue the lesson ' + title, lessonGo: !done,
       ring: true, ringArc: share > 0, ringDash: (share / 100 * 94.2).toFixed(1) + ' 100', ringText: share + '%', ringFull: share === 100, ringPart: share < 100, ringLine: passed + ' of ' + n + ' lessons passed',
-      ringSub: tst === 'begun' ? 'This lesson: step ' + at + ' of ' + steps : 'This lesson: ' + steps + ' steps' };
+      ringSub: done ? 'Repeat a lesson from the list' : tst === 'begun' || rep ? 'This lesson: step ' + at + ' of ' + steps : 'This lesson: ' + steps + ' steps' };
     if (!lessonsOn) return base;
     const WORD = { passed: 'Passed', begun: 'Begun', new: 'Not begun' };
-    const wordOf = (x, i) => WORD[x[1]] + (i === next ? ' · next' : '');
+    const wordOf = (x, i) => (x[3] ? 'Passed · repeat' : WORD[x[1]]) + (i === next ? ' · next' : '');
     const cells = laid(src.tiers.map((name, t) => {
       const mine = list.map((x, i) => ({ x, i })).filter((e) => tierOf[e.i] === t);
       return { named: true, name, done: mine.filter((e) => e.x[1] === 'passed').length, judged: mine.length,
-        cells: mine.map((e) => cellOf(e.x[1], { name: e.x[0], word: wordOf(e.x, e.i), next: e.i === next, steps: e.x[2] })) };
+        cells: mine.map((e) => cellOf(e.x[1], { name: e.x[0], word: wordOf(e.x, e.i), next: e.i === next, steps: e.x[2], rep: !!e.x[3] })) };
     }).filter((t) => t.cells.length), point);
     // The lesson it tells: its state, what that means — "next" on the tile's, which Continue opens — and its steps passed, those before the
     // step a begun one goes on with, a segment a step, that step framed.
     const one = cells.dots[under != null && cells.dots[under] ? under : Math.max(0, cells.dots.findIndex((d) => d.next))];
-    const done = one.st === 'passed' ? one.steps : one.st === 'begun' ? at - 1 : 0, then = one.next ? '. Continue opens it' : '';
-    const line = one.st === 'passed' ? (one.next ? 'Every step of the lesson is behind. Continue opens it again' : 'Every step of the lesson is behind; the tasks of its skill keep it')
+    const stepsDone = one.rep || one.st === 'begun' ? at - 1 : one.st === 'passed' ? one.steps : 0, then = one.next ? '. Continue opens it' : '';
+    const line = one.rep ? 'Passed. The repeat opens at step ' + at + then : one.st === 'passed' ? 'Every step of the lesson is behind; the tasks of its skill keep it'
       : one.st === 'begun' ? 'It opens at step ' + at + ', where it stopped' + then : 'Not opened yet' + then;
     const hint = { cell: cellOf(one.st, { next: one.next }), name: one.name, word: one.word, aria: one.name + ', ' + one.word, line, counted: true, countName: 'Steps passed',
-      count: done + ' of ' + one.steps, filled: false, stepped: true, part: '0%',
-      steps: Array.from({ length: one.steps }, (_, i) => ({ done: i < done, here: one.st === 'begun' && i === done })) };
+      count: stepsDone + ' of ' + one.steps, filled: false, stepped: true, part: '0%',
+      steps: Array.from({ length: one.steps }, (_, i) => ({ done: i < stepsDone, here: (one.st === 'begun' || one.rep) && i === stepsDone })) };
     return { ...base, ...hinted(cells, one, hint), done: passed + ' of ' + n + ' lessons passed',
       aria: 'All the lessons: ' + [['Passed', passed], ['Begun', begun], ['Not begun', n - passed - begun]].map(([w, c]) => w + ': ' + c).join(', ') };
   }

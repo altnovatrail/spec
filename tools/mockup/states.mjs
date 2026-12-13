@@ -200,6 +200,8 @@ export const STATES = [
   // Each card's choice of Skills or Lessons, and its lesson's tile with the ring of the lessons passed.
   { name: "home-lessons", title: "Home, Lessons shown: a square for each lesson by tier, the next one ringed", from: "home", shows: "All lessons", run: (t) => t.v().mods[0].showLessons() },
   { name: "home-lessons-dots", title: "Home, the hint of a module's lesson, the next one until the pointer is on a square", from: "home-lessons", shows: "Steps passed", run: (t) => t.v().mods[0].dotsOpen() },
+  { name: "home-lessons-done", title: "Home, every lesson of a module passed: All lessons passed, the full ring, no Continue and no square next", from: "home-lessons", shows: "All lessons passed", run: (t) => t.c.setState({ lessonsDone: true }) },
+  { name: "home-lessons-repeat", title: "Home, a lesson passed and opened again: Lesson · Repeat, counted passed, its square ticked", from: "home-lessons", shows: "Lesson · Repeat", run: (t) => t.c.setState({ lessonsRepeat: true }) },
   // The course "Olympiad Maths", connected grades 1 to 5: the demo's switch courseOn puts its card first on Home and in Subjects.
   { name: "home-course", title: "Home, the course's card showing grade 3, its list of grades open", from: "home", shows: "Connect grades in Subjects", run: (t) => (t.c.setState({ courseOn: true }), t.v().mods[0].gradesToggle()) },
   { name: "home-evolving", title: "Home, what the course's label Evolving means, opened from it", from: "home", shows: "AI runs this course, and it changes over time", run: (t) => (t.c.setState({ courseOn: true }), t.v().mods[0].evoToggle()) },

@@ -742,6 +742,15 @@ export declare type ModuleLesson = Message<"novatrail.api.v1.ModuleLesson"> & {
    * @generated from field: string technique = 8;
    */
   technique: string;
+
+  /**
+   * Whether a run of it ended `RUN_END_REASON_PASSED`, on any version: true beside
+   * `LESSON_STATE_PASSED`, and beside `LESSON_STATE_OPEN` when the open run repeats a lesson
+   * already passed, so that a repeat keeps the lesson among those passed.
+   *
+   * @generated from field: bool passed = 9;
+   */
+  passed: boolean;
 };
 
 /**

@@ -1309,7 +1309,11 @@ type ModuleLesson struct {
 	// The local ID of the technique the lesson gives, its open field `technique`, by which `app`
 	// fills the box of techniques from the lessons passed; on the package of its open run when the
 	// current version does not list it; empty when the lesson names none.
-	Technique     string `protobuf:"bytes,8,opt,name=technique,proto3" json:"technique,omitempty"`
+	Technique string `protobuf:"bytes,8,opt,name=technique,proto3" json:"technique,omitempty"`
+	// Whether a run of it ended `RUN_END_REASON_PASSED`, on any version: true beside
+	// `LESSON_STATE_PASSED`, and beside `LESSON_STATE_OPEN` when the open run repeats a lesson
+	// already passed, so that a repeat keeps the lesson among those passed.
+	Passed        bool `protobuf:"varint,9,opt,name=passed,proto3" json:"passed,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1398,6 +1402,13 @@ func (x *ModuleLesson) GetTechnique() string {
 		return x.Technique
 	}
 	return ""
+}
+
+func (x *ModuleLesson) GetPassed() bool {
+	if x != nil {
+		return x.Passed
+	}
+	return false
 }
 
 // A request for an open lesson run.
@@ -1919,7 +1930,7 @@ const file_novatrail_api_v1_learning_proto_rawDesc = "" +
 	"\x13ListLessonsResponse\x128\n" +
 	"\alessons\x18\x01 \x03(\v2\x1e.novatrail.api.v1.ModuleLessonR\alessons\x12\x1f\n" +
 	"\vtile_lesson\x18\x02 \x01(\tR\n" +
-	"tileLesson\"\xfc\x01\n" +
+	"tileLesson\"\x94\x02\n" +
 	"\fModuleLesson\x12\x16\n" +
 	"\x06lesson\x18\x01 \x01(\tR\x06lesson\x12\x14\n" +
 	"\x05title\x18\x02 \x01(\tR\x05title\x12\x1a\n" +
@@ -1928,7 +1939,8 @@ const file_novatrail_api_v1_learning_proto_rawDesc = "" +
 	"\x05state\x18\x05 \x01(\x0e2\x1d.novatrail.api.v1.LessonStateR\x05state\x12%\n" +
 	"\x0eended_segments\x18\x06 \x03(\x05R\rendedSegments\x12\x12\n" +
 	"\x04tier\x18\a \x01(\x05R\x04tier\x12\x1c\n" +
-	"\ttechnique\x18\b \x01(\tR\ttechnique\"\x82\x01\n" +
+	"\ttechnique\x18\b \x01(\tR\ttechnique\x12\x16\n" +
+	"\x06passed\x18\t \x01(\bR\x06passed\"\x82\x01\n" +
 	"\x13GetLessonRunRequest\x12\x1d\n" +
 	"\n" +
 	"profile_id\x18\x01 \x01(\tR\tprofileId\x12\"\n" +
