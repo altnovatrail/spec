@@ -446,11 +446,11 @@ var STATE4 = {
   praise: 'The bar falls into two parts, just like B: six squares and a nut on each.',
   wrong: [
     { cut: [], text: 'Tap a side between two squares to cut it.' },
-    { cut: SCENES.bar.opts[0].sides, text: 'That is A’s line. Follow B’s thick line.' },
-    { cut: SCENES.bar.opts[2].sides, text: 'That is C’s line. Follow B’s thick line.' },
-    { cut: SCENES.bar.opts[3].sides, text: 'That is D’s line. Follow B’s thick line.' }
+    { cut: SCENES.bar.opts[0].sides, text: 'That is A’s line. Tap each of its cuts again to mend it, then follow B’s thick line.' },
+    { cut: SCENES.bar.opts[2].sides, text: 'That is C’s line. Tap each of its cuts again to mend it, then follow B’s thick line.' },
+    { cut: SCENES.bar.opts[3].sides, text: 'That is D’s line. Tap each of its cuts again to mend it, then follow B’s thick line.' }
   ],
-  otherwise: 'Lay your finger on B’s thick line and follow it: cut each side it runs along, and no other.'
+  otherwise: 'Lay your finger on B’s thick line and follow it: cut each side it runs along, and no other. A tap on a wrong cut mends it.'
 };
 
 // The check marks of a step, as the format gives it and the first lesson's mockup judges it: each place
@@ -619,7 +619,7 @@ class Component extends DCLogic {
   takes(s, id) {
     if (this.checkOf(s)) { return this.takesTap(s, id); }
     if (s.stage === 'riddle') { return isOption(id); }
-    if (this.canCut(s)) { return isSide(id) && this.cutsOf(s).indexOf(id) < 0; }
+    if (this.canCut(s)) { return isSide(id); }
     return false;
   }
 
@@ -630,14 +630,13 @@ class Component extends DCLogic {
     if (this.checkOf(s)) { this.tapMark(id); return; }
     if (!this.canCut(s) || !isSide(id)) { return; }
     var now = this.cutsOf(s);
-    // A side cut already is refused: the widget says so under its panel and nothing changes.
-    if (now.indexOf(id) >= 0) { return; }
-    var cuts = Object.assign({}, s.cuts); cuts[s.stage] = now.concat([id]);
-    var hist = Object.assign({}, s.hist); hist[s.stage] = (hist[s.stage] || []).concat(['c:' + id]);
-    this.put({ cuts: cuts, hist: hist, verdict: s.stage === 'solo' ? s.verdict : null, rings: [] });
+    // The cut is a sketch: a second tap on a side cut takes it back, as the panel has no undo of a widget's move.
+    var cuts = Object.assign({}, s.cuts);
+    cuts[s.stage] = now.indexOf(id) >= 0 ? now.filter(function (x) { return x !== id; }) : now.concat([id]);
+    this.put({ cuts: cuts, verdict: s.stage === 'solo' ? s.verdict : null, rings: [] });
   }
   // A tap of the step's mark: a second tap on the part takes it off; a single choice moves its ring, and is judged at once.
-  // The verdict of a step judged at Check no longer holds once a tap changes its marks. Undo takes back no tap.
+  // The verdict of a step judged at Check no longer holds once a tap changes its marks. Undo takes back no tap and no cut.
   tapMark(id) {
     var s = this.cur(), key = this.stepKey(s), c = CHECK[key];
     if (!this.takesTap(s, id)) { return; }
@@ -653,16 +652,10 @@ class Component extends DCLogic {
     if (c.one) { Object.assign(patch, this.judgeStep(Object.assign({}, s, patch))); }
     this.put(patch);
   }
+  // The sheet's Undo takes the last stroke back, never a widget's move.
   undo() {
     var s = this.cur(), st = s.stage, h = (s.hist[st] || []).slice(), last = h.pop();
-    // A step judged right keeps its cut: undo would leave the bar uncut behind a verdict that still holds.
-    if (last && last.indexOf('c:') === 0 && !this.canCut(s)) { return; }
     var hist = Object.assign({}, s.hist); hist[st] = h;
-    if (last && last.indexOf('c:') === 0) {
-      var cuts = Object.assign({}, s.cuts); cuts[st] = this.cutsOf(s).filter(function (x) { return x !== last.slice(2); });
-      this.put({ cuts: cuts, hist: hist, verdict: st === 'solo' ? s.verdict : null, rings: [] });
-      return;
-    }
     var all = Object.assign({}, s.ink); all[st] = (s.ink[st] || []).filter(function (x) { return 'i:' + x.id !== last; });
     this.put({ ink: all, hist: hist });
   }
@@ -675,7 +668,6 @@ class Component extends DCLogic {
     var patch = { prog: prog, verdict: null, rings: [], ok: false, wrongN: 0, role: null };
     if (plan.cuts) {
       var cuts = Object.assign({}, s.cuts); cuts[s.stage] = plan.cuts; patch.cuts = cuts;
-      var hist = Object.assign({}, s.hist); hist[s.stage] = plan.cuts.map(function (id) { return 'c:' + id; }); patch.hist = hist;
     }
     if (plan.forkPick !== undefined) { patch.forkPick = plan.forkPick; }
     var then = Object.assign({}, s, patch), c = this.checkOf(then);
@@ -715,13 +707,13 @@ class Component extends DCLogic {
       if (r.right) { var prog = Object.assign({}, s.prog); prog[s.stage] = list; res.prog = prog; }
     } else {
       var got = this.cutsOf(s), hit = STATE4.wrong.filter(function (w) { return sameCut(w.cut, got); })[0];
-      res = sameCut(STATE4.cut, got) ? { kind: 'ok', text: STATE4.praise, ring: [] } : { kind: 'no', text: hit ? hit.text : STATE4.otherwise, ring: [], untouched: got.length === 0 };
+      if (got.length === 0) { return { verdict: { kind: 'info', title: 'Лист пуст', text: hit.text }, rings: [] }; }
+      res = sameCut(STATE4.cut, got) ? { kind: 'ok', text: STATE4.praise, ring: [] } : { kind: 'no', text: hit ? hit.text : STATE4.otherwise, ring: [] };
     }
     var V = res.kind === 'ok' ? { kind: 'ok', title: 'Верно', text: res.text } : { kind: 'no', title: 'Пока нет', text: res.text };
     var patch = { verdict: V, rings: res.ring, ok: res.kind === 'ok', role: res.role || null };
     if (res.prog) { patch.prog = res.prog; }
-    // The bar as the step opened it is the child not started yet, as an empty sheet is: no mistake counts.
-    if (res.kind === 'no' && !res.untouched) { patch.wrongN = (s.wrongN || 0) + 1; }
+    if (res.kind === 'no') { patch.wrongN = (s.wrongN || 0) + 1; }
     return patch;
   }
 
@@ -802,13 +794,12 @@ class Component extends DCLogic {
     var tried = s.tried || [], lastTry = tried[tried.length - 1];
     if (s.stage === 'riddle') {
       s.ok = !!s.pick1;
-      s.verdict = s.pick1 === 'none' ? { kind: 'keep', title: 'Хорошо', text: 'Not sure yet? That’s fine — we’ll find out together.' }
-        : (s.pick1 ? { kind: 'keep', title: 'Запомнили', text: 'You chose ' + s.pick1.toUpperCase() + '. Let’s keep it, and come back to it at the end.' } : null);
+      s.verdict = s.pick1 ? { kind: 'keep', title: 'Запомнено', text: 'You chose ' + s.pick1.toUpperCase() + '. Let’s keep it, and come back to it at the end.' } : null;
     }
     if (s.stage === 'recog') {
-      var WHY = ['', 'That one fills a gap with a piece — it is the lesson of pieces.', 'That one asks what comes next in a row — it is What comes next.'];
+      var WHY = ['', 'That one fits a piece into a gap — it is Which piece fits.', 'That one asks what comes next in a row — it is What comes next.'];
       s.ok = s.recog === 0;
-      s.verdict = s.recog === null ? null : (s.ok ? { kind: 'ok', title: 'Верно', text: 'Yes! One shape, cut along its lines into parts of the same shape.' } : { kind: 'no', title: 'Пока нет', text: WHY[s.recog] });
+      s.verdict = s.recog === null ? null : (s.ok ? { kind: 'ok', title: 'Верно', text: 'Yes! One shape cut along the lines of its squares, and which cut is fair.' } : { kind: 'no', title: 'Пока нет', text: WHY[s.recog] });
     }
     if (s.stage === 'solo') {
       var wrongs = tried.filter(function (x) { return x !== 'E'; });
@@ -820,7 +811,6 @@ class Component extends DCLogic {
     if (s.stage === 'fork' && !s.verdict && s.forkPick !== null) {
       var fp = FORKS[s.forkPick];
       s.verdict = s.forkPick === 0 ? { kind: 'keep', title: 'Подходит', text: fp.say } : { kind: 'no', title: 'Пока нет', text: fp.say };
-      if (s.forkPick === 1) { s.role = 'trap'; }
     }
 
     var L = phone ? {
@@ -852,7 +842,7 @@ class Component extends DCLogic {
     var isEnd = s.stage === 'end';
     var cur = isEnd ? null : ST[idx];
 
-    var POINT = { 'key-1': ['option-a'], 'key-2': ['option-b'], 'key-3': ['A2', 'C2'], 'key-4': ['option-b'], fork: ['thing-a'], box: ['A1', 'A3'] };
+    var POINT = { riddle: ['A1', 'A3'], 'key-1': ['option-a'], 'key-2': ['option-b'], 'key-3': ['A2', 'C2'], 'key-4': ['option-b'], fork: s.forkPick === 0 ? ['thing-a', 'thing-b', 'thing-c'] : ['thing-a'], box: ['A1', 'A3'] };
     var pointAt = s.hint && !s.ok ? (POINT[s.stage === 'key' ? 'key-' + s.step : s.stage] || []) : [];
     var plain = function (t) { return [{ t: t, hit: '' }]; };
 
@@ -868,7 +858,7 @@ class Component extends DCLogic {
       restart: function () { self.setState(Object.assign(self.defaults(), { stage: 'riddle' })); },
       canDraw: drawStage, cursor: s.tool === 'eraser' ? 'cell' : 'crosshair',
       inkAria: tapNow ? (tapNow.one ? (s.stage === 'fork' ? 'Лист: перо — черновик; нажми букву части' : 'Лист: перо — черновик; нажми разрез') : 'Лист: перо — черновик; нажми разрез — он зачёркнут, ещё раз — снять')
-        : (canCut ? 'Лист: перо — черновик; нажми сторону между клетками — разрез' : 'Лист: перо — черновик'),
+        : (canCut ? 'Лист: перо — черновик; нажми сторону между клетками — разрез, ещё раз — снять' : 'Лист: перо — черновик'),
       pen: function () { set({ tool: 'pen' }); }, eraser: function () { set({ tool: 'eraser' }); },
       penOn: s.tool === 'pen' ? 'true' : 'false', eraserOn: s.tool === 'eraser' ? 'true' : 'false',
       penBg: s.tool === 'pen' ? '#0071E3' : 'transparent', penFg: s.tool === 'pen' ? '#FFFFFF' : '#1D1D1F',
@@ -898,7 +888,7 @@ class Component extends DCLogic {
     };
 
     var sc = sceneOf(s);
-    var pip = [], hintText = '', nextLabel = 'Дальше', nextOff = false, afterOk = [], chosenOpt = null, thenOpt = null;
+    var pip = [], hintText = '', nextLabel = 'Дальше', nextOff = false, afterOk = [], chosenOpt = null;
 
     if (s.stage === 'riddle') {
       v.segs = plain('Pip and Mo share the cake along the lines: two parts of one shape, a cherry on each. Which cut is right?');
@@ -906,9 +896,7 @@ class Component extends DCLogic {
       pip = ['I’m sharing my cake with my friend Mo. Which cut is fair? Just try — there is no score for this one.'];
       nextOff = !s.ok;
       hintText = 'Look at each part of a cut: how many squares, and a cherry?';
-      chosenOpt = s.pick1 && s.pick1 !== 'none' ? s.pick1 : null;
-      v.hasChoices = true; v.choicesCaption = 'Или';
-      v.choices = [choice('Пока не знаю', s.pick1 === 'none', 'neutral', function () { set({ pick1: 'none' }); })];
+      chosenOpt = s.pick1 || null;
     }
 
     if (s.stage === 'key') {
@@ -918,7 +906,7 @@ class Component extends DCLogic {
         { role: 'Заметь', instr: 'Tap each cut whose two parts have not as many squares.', pip: 'Count the squares of each part, row by row. Tap a cut whose parts are not six and six, and I’ll cross it out.', hint: 'Count A’s left part row by row: two, four, six. Now its right part, then each other cut.' },
         { role: 'Попробуй', instr: 'Of the cuts left, tap each whose parts are not one shape.', pip: 'Six and six is not enough: the parts must be one shape. A part may be turned. Tap a cut whose parts are not.', hint: 'Turn one part of B half round in your mind: does it lie on the other?' },
         { role: 'Вывод', instr: 'Tap the cut whose parts each have a nut.', pip: 'Two cuts are left. Which one gives Mo a nut too? Tap it.', hint: 'Where are the nuts? Is there one on each part?' },
-        { role: 'В тетради', instr: 'Cut the bar like B: tap each side B’s thick line runs along.', pip: 'Now cut the real bar, as in your notebook. Tap a side between two squares, and it splits.', hint: 'Follow B’s thick line on the bar, side by side.' }
+        { role: 'В тетради', instr: 'Cut the bar like B: tap each side B’s thick line runs along.', pip: 'Now cut the real bar, as in your notebook. Tap a side between two squares, and it splits; tap it again, and it mends.', hint: 'Follow B’s thick line on the bar, side by side.' }
       ];
       var ks = KS[stp - 1];
       v.instr = ks.instr; pip = [ks.pip]; hintText = ks.hint;
@@ -934,11 +922,11 @@ class Component extends DCLogic {
       var picked = s.forkPick;
       v.segs = plain(picked === 0 ? 'Which part is the same shape as part A?' : 'Pip’s mat is cut into three parts. Which part shall Pip lay on A?');
       v.instr = picked === 0 ? 'Tap the letter of the part that is the same shape as A.' : 'Choose a part in Pip’s panel: the mat lays it on A.';
-      pip = ['Lay a part on A and see whether it covers it. The mat turns it the best way for you.'];
-      hintText = 'Which part could lie on A with no square left over?';
-      v.hasChoices = true; v.choicesCaption = 'Какую часть положить на A?';
+      pip = [picked === 0 ? 'Lay one on the other, and turn it — that is how you see one shape.' : 'Lay a part on A and see whether it covers it. The mat turns it the best way for you.'];
+      hintText = picked === 0 ? 'Which part covered A with no square left over?' : 'Which part could lie on A with no square left over?';
+      // The letter is a step of its own: once B is laid, the fork's options are gone, as in the lesson.
+      v.hasChoices = picked !== 0; v.choicesCaption = 'Какую часть положить на A?';
       v.choices = FORKS.map(function (f, j) { return choice(f.text, picked === j, j === 0 ? 'right' : 'wrong', function () { set({ forkPick: j, verdict: null, rings: [], ok: false, role: null, prog: Object.assign({}, s.prog, { fork: [] }) }); }); });
-      if (s.ok) { pip = ['Lay one on the other, and turn it — that is how you see one shape.']; }
     }
 
     if (s.stage === 'solo') {
@@ -994,27 +982,22 @@ class Component extends DCLogic {
     }
 
     if (s.stage === 'box') {
-      var first = s.pick1 && s.pick1 !== 'none' && s.pick1 !== 'b' ? s.pick1 : null;
       if (!s.boxed) {
         v.segs = plain('Pip and Mo share the cake along the lines: two parts of one shape, a cherry on each. Which cut is right?');
         v.instr = 'Tap each cut that is not fair. The one left gets a ring.';
-        thenOpt = first;
-        pip = [first ? ('Pip’s cake again! At the start you chose ' + first.toUpperCase() + '. Tap away the cuts that are not fair.') : 'Pip’s cake again! Tap away the cuts that are not fair.'];
+        pip = ['Pip’s cake again! Tap away the cuts that are not fair.'];
         hintText = 'Where are the cherries?';
         if (s.ok) {
           pip = ['Why B? Tell your grown-up — or choose the reason.'];
           v.hasChoices = true; v.choicesCaption = 'Почему B?';
-          var EX = [['Same squares, same shape, a cherry each.', 'right'], ['The parts look the same.', 'wrong'], ['Each part has a cherry.', 'wrong']];
+          // The reasons are the step's fork, its last option the grown-up told, right as the first.
+          var EX = [['Same squares, same shape, a cherry each', 'right'], ['The parts look the same', 'wrong'], ['Each part has a cherry', 'wrong'], ['I told my grown-up', 'right']];
           v.choices = EX.map(function (e, j) { return choice(e[0], s.explain === j, e[1], function () { set({ explain: j }); }); });
           if (s.explain === 1) { afterOk.push('Looking is not enough. How many squares has each part?'); }
-          if (s.explain === 2) { afterOk.push('A has a cherry on each part too? Check the shape and the squares as well.'); }
-          if (s.explain === 0 || s.told) { afterOk.push('That’s it — count, then the shape, then what lies on each part.'); }
-          v.hasTold = true;
-          v.tell = function () { set({ told: !s.told }); };
-          v.toldText = s.told ? 'Рассказал(а) взрослому ✓' : 'Я рассказал(а) взрослому';
-          v.toldBg = s.told ? '#E3F5E8' : 'rgba(118,118,128,0.12)'; v.toldFg = s.told ? '#1F5F2C' : '#1D1D1F'; v.toldPressed = s.told ? 'true' : 'false';
+          if (s.explain === 2) { afterOk.push('C has a cherry on each part too. Check the shape and the squares as well.'); }
+          if (s.explain === 0 || s.explain === 3) { afterOk.push('That’s it — count, then the shape, then what lies on each part.'); }
           nextLabel = 'Положить приём в шкатулку';
-          nextOff = !(s.explain === 0 || s.told);
+          nextOff = !(s.explain === 0 || s.explain === 3);
         }
       } else {
         v.segs = plain('Your trick box');
@@ -1073,7 +1056,7 @@ class Component extends DCLogic {
           if (a[0] === b[0]) { cuts.push({ x: r2(pad + b[1] * oc - tw / 2), y: r2(pad + a[0] * oc - tw / 2), w: tw, h: r2(oc + tw) }); }
           else { cuts.push({ x: r2(pad + a[1] * oc - tw / 2), y: r2(pad + b[0] * oc - tw / 2), w: r2(oc + tw), h: tw }); }
         });
-        var letter = o.opt.id.toUpperCase(), crossed = holds(o.id, 'cross_out'), mine = chosenOpt === o.opt.id, then = thenOpt === o.opt.id;
+        var letter = o.opt.id.toUpperCase(), crossed = holds(o.id, 'cross_out'), mine = chosenOpt === o.opt.id;
         var tappable = (s.stage === 'riddle') || self.takesTap(s, o.id);
         return {
           id: o.id, x: o.x, y: o.y, w: o.w, h: o.h, cells: cells, dots: dots, cuts: cuts, letter: letter, ly: o.h - g.optLetterH - 2,
@@ -1082,7 +1065,7 @@ class Component extends DCLogic {
           aria: letter + ', ' + count + ' parts' + (crossed ? ' — crossed out' : '') + (holds(o.id, 'loop') ? ' — ringed' : '') + (mine ? ' — chosen' : ''),
           pressed: mine || crossed || holds(o.id, 'loop') ? 'true' : 'false', tab: tappable ? '0' : '-1', cursor: tappable ? 'pointer' : 'default',
           tap: tappable ? function () { self.tapPart(o.id); } : null,
-          hasTag: mine || then, tag: mine ? 'мой выбор' : 'в начале', tagBg: mine ? '#0071E3' : '#8E8E93'
+          hasTag: mine, tag: 'мой выбор', tagBg: '#0071E3'
         };
       });
       // The sides take a tap where the widget cuts: a band 24 across each, under the program's marks.

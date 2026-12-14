@@ -425,7 +425,7 @@ var CHECK = {
     otherwise: 'One arrow is not crossed out yet. Is its square on the trail?'
   },
   'fork': {
-    state: ['B1', 'A1', 'A2', 'A3', 'B3'], praise: 'Up, right, right, down: four steps — the fewest.',
+    state: ['B1', 'A1', 'A2', 'A3', 'B3'], praise: 'Up, right, right, down: four in all, the fewest. Trying both first steps is how you know.',
     wrong: [{ walk: ['B1', 'A1', 'A2', 'A3'], text: 'The apple is one more square: down.' }],
     otherwise: 'Go on round the rocks to the apple.'
   },
@@ -464,9 +464,6 @@ function judgeMarks(check, got) {
   return { right: false, text: entry ? entry.text : check.otherwise, trap: !!(entry && entry.trap), rings: rings };
 }
 var sameWalk = function (a, b) { return a.length === b.length && a.every(function (x, i) { return x === b[i]; }); };
-
-// The fewest steps left to the apple from where the fork's option leaves the hedgehog, numbered along the way.
-var BEST = { C1: ['B1', 'A1', 'A2', 'A3', 'B3'], A1: ['A2', 'A3', 'B3'] };
 
 // Where every part of the panel stands, in the panel's own units: what the widget reports to the host.
 function geom(sc, phone) {
@@ -636,18 +633,17 @@ class Component extends DCLogic {
   stepTo(id) {
     var s = this.cur(), sc = sceneOf(s), walk = this.walkOf(s), end = walk[walk.length - 1];
     if (id === end) { return; }
-    var say = null, nw = null, h;
-    if (!adjacent(rc(end), rc(id))) { say = 'Только на соседнюю клетку: вверх, вниз, влево или вправо.'; }
-    else if (sc.things[id] === 'rock') { say = 'Там камень — туда нельзя.'; }
+    var say = null, nw = null;
+    if (!adjacent(rc(end), rc(id))) { say = 'Фигура так не ходит.'; }
+    else if (sc.things[id] === 'rock') { say = 'На камень не ступить.'; }
     else if (walk.length > 1 && walk[walk.length - 2] === id) {
-      if (walk.length > this.walkFloor(s)) { nw = walk.slice(0, -1); h = 'w-:' + end; } else { say = 'Этот шаг уже сделан — иди дальше отсюда.'; }
+      if (walk.length > this.walkFloor(s)) { nw = walk.slice(0, -1); } else { say = 'Этот шаг сделан раньше: иди дальше отсюда.'; }
     }
-    else if (walk.indexOf(id) >= 0) { say = 'Тут уже прошёл след — вернись назад по следу.'; }
-    else { nw = walk.concat([id]); h = 'w+'; }
+    else if (walk.indexOf(id) >= 0) { say = 'След уже был на этой клетке: шагни назад по нему.'; }
+    else { nw = walk.concat([id]); }
     if (!nw) { this.put({ say: say }); return; }
     var all = Object.assign({}, s.walk); all[s.stage] = nw;
-    var hist = Object.assign({}, s.hist); hist[s.stage] = (hist[s.stage] || []).concat([h]);
-    this.put({ walk: all, hist: hist, say: null, verdict: null, rings: [] });
+    this.put({ walk: all, say: null, verdict: null, rings: [] });
   }
   // A tap of the step's mark: a second tap on the part takes it off; a single choice moves its ring, and is judged at once.
   tapMark(id) {
@@ -665,19 +661,12 @@ class Component extends DCLogic {
     if (c.one) { Object.assign(patch, this.judgeStep(Object.assign({}, s, patch))); }
     this.put(patch);
   }
-  // Undo takes back the last step of the walker or the last stroke; no tap of a mark.
+  // The sheet's Undo takes the last stroke alone: no step of the walker, which a tap on the square before the last
+  // takes back, and no tap of a mark.
   undo() {
-    var s = this.cur(), st = s.stage, h = (s.hist[st] || []).slice(), last = h.pop();
+    var s = this.cur(), st = s.stage, h = (s.hist[st] || []).slice();
+    h.pop();
     var hist = Object.assign({}, s.hist); hist[st] = h;
-    if (last && last.indexOf('w') === 0) {
-      // Once the step is right its walk stands, as its marks do.
-      if (!this.canWalk(s)) { return; }
-      var w = this.walkOf(s).slice();
-      if (last === 'w+') { w.pop(); } else { w.push(last.slice(3)); }
-      var all = Object.assign({}, s.walk); all[st] = w;
-      this.put({ walk: all, hist: hist, say: null, verdict: null, rings: [] });
-      return;
-    }
     var ink = Object.assign({}, s.ink); ink[st] = (s.ink[st] || []).slice(0, -1);
     this.put({ ink: ink, hist: hist });
   }
@@ -740,6 +729,9 @@ class Component extends DCLogic {
       res = r.right ? { kind: 'ok', text: c.praise, ring: [] } : { kind: 'no', text: r.text, ring: r.rings, role: r.trap ? 'trap' : null };
     } else if (sc) {
       var w = this.walkOf(s);
+      var e0 = sc.wrong.filter(function (x) { return sameWalk(x.walk, w); })[0];
+      // The walker not moved on from where the step's view left it: the sheet is empty, no mistake, the words of that state.
+      if (w.length <= this.walkFloor(s)) { return { verdict: { kind: 'info', title: 'Лист пуст', text: e0 ? e0.text : sc.otherwise }, rings: [] }; }
       if (sameWalk(w, sc.state)) { res = { kind: 'ok', text: sc.praise, ring: [] }; }
       else {
         var e = sc.wrong.filter(function (x) { return sameWalk(x.walk, w); })[0];
@@ -820,13 +812,12 @@ class Component extends DCLogic {
     var s = this.cur();
     var set = function (patch) { self.put(patch); };
     var ANS = [3, 4, 5, 6, 8];
-    var TRAP = { 3: 'Count each square the penguin steps onto: is that all of them?', 5: 'Did you count the start square? Standing still is no step.', 6: 'Is there a shorter way? Go straight up, then turn once.', 8: 'One step is one square. Count the squares of the trail.' };
+    var TRAP = { 3: 'Count each square the penguin steps onto: is that all of them?', 5: 'Did you count the start square? Standing still is no step.', 6: 'Is there a shorter way? Go straight up, then turn once.', 8: 'Not every square of the board — only the squares of one way to the fish.' };
     var RUNG = ['Walk the penguin to the fish: tap one square at a time.', 'Count the squares of the trail, not the start.', 'Up, up, then right, right: how many arrows is that?'];
     var tried = s.tried || [], lastTry = tried[tried.length - 1];
     if (s.stage === 'riddle') {
       s.ok = !!s.pick1;
-      s.verdict = s.pick1 === 'none' ? { kind: 'keep', title: 'Хорошо', text: 'Not sure yet? That’s fine — we’ll find out together.' }
-        : (s.pick1 ? { kind: 'keep', title: 'Запомнили', text: 'You chose ' + s.pick1.toUpperCase() + '. Let’s keep it, and come back to it at the end.' } : null);
+      s.verdict = s.pick1 ? { kind: 'keep', title: 'Запомнено', text: 'You chose ' + s.pick1.toUpperCase() + '. Let’s keep it, and come back to it at the end.' } : null;
     }
     if (s.stage === 'recog') {
       var WHY = ['', 'That one fits a piece into a hole — it is Which piece fits.', 'That one counts places in a row — it is Left, right, above, below.'];
@@ -864,7 +855,7 @@ class Component extends DCLogic {
     var ST = [
       { key: 'riddle', name: 'Загадка', desc: 'нажми полоску, как думаешь — без оценки', mins: '2 мин', chip: { bg: '#FFF0E0', fg: '#A14700' } },
       { key: 'key', name: 'Ключ', desc: 'проведи улитку по клеткам, нажми цветок, зачеркни стрелки', mins: '5 мин', chip: { bg: '#E5F0FF', fg: '#0058B8' } },
-      { key: 'fork', name: 'Развилка', desc: 'выбери первый шаг — доска покажет, сколько осталось', mins: '2 мин', chip: { bg: '#E5F0FF', fg: '#0058B8' } },
+      { key: 'fork', name: 'Развилка', desc: 'выбери первый шаг — Пип скажет, сколько осталось', mins: '2 мин', chip: { bg: '#E5F0FF', fg: '#0058B8' } },
       { key: 'solo', name: 'Сам', desc: 'задачи на листе, лесенка подсказок', mins: '4 мин', chip: { bg: '#E3F5E8', fg: '#1F7A35' } },
       { key: 'recog', name: 'Узнай', desc: 'найди похожую задачу, не решая', mins: '1 мин', chip: { bg: '#E3F5E8', fg: '#1F7A35' } },
       { key: 'box', name: 'Шкатулка', desc: 'зачеркни неверные полоски, объясни, сохрани приём', mins: '1 мин', chip: { bg: '#F1EBFD', fg: '#5B2FB0' } }
@@ -874,7 +865,7 @@ class Component extends DCLogic {
     var isEnd = s.stage === 'end';
     var cur = isEnd ? null : ST[idx];
 
-    var POINT = { 'key-1': ['arrow-1'], 'key-2': ['arrow-3'], 'key-3': ['arrow-5'], 'key-4': ['arrow-1'], fork: ['B2'], 'box-1': ['B2'] };
+    var POINT = { riddle: ['C1'], 'key-1': ['arrow-1'], 'key-2': ['arrow-3'], 'key-3': ['arrow-5'], 'key-4': ['arrow-1'], fork: ['B2'], 'box-1': ['B2'] };
     var pointAt = s.hint && !s.ok ? (POINT[s.stage === 'key' ? 'key-' + s.step : (s.stage === 'box' ? 'box-1' : s.stage)] || []) : [];
 
     var tapNow = this.checkOf(s), walkNow = this.canWalk(s);
@@ -918,7 +909,7 @@ class Component extends DCLogic {
       return { text: text, pick: pick, pressed: picked ? 'true' : 'false', bg: c.bg, fg: c.fg, ring: c.ring };
     };
 
-    var deco = { pick: null, tag: null, numbers: [] };
+    var deco = { pick: null };
     var sc = sceneOf(s);
     var pip = [], hintText = '', nextLabel = 'Дальше', nextOff = false, afterOk = [];
     var RIDDLE_Q = 'Which strip brings the robot to the gift without stepping on a rock?';
@@ -929,9 +920,7 @@ class Component extends DCLogic {
       pip = ['My robot follows a strip of arrows, one square for each. Which strip gets it to the gift without bumping a rock? Just try — there is no score for this one.'];
       nextOff = !s.ok;
       hintText = 'Put a finger on the robot and walk a strip, arrow by arrow.';
-      deco.pick = s.pick1 && s.pick1 !== 'none' ? 'option-' + s.pick1 : null;
-      v.hasChoices = true; v.choicesCaption = 'Или';
-      v.choices = [choice('Пока не знаю', s.pick1 === 'none', 'neutral', function () { set({ pick1: s.pick1 === 'none' ? null : 'none' }); })];
+      deco.pick = s.pick1 ? 'option-' + s.pick1 : null;
     }
 
     if (s.stage === 'key') {
@@ -956,19 +945,20 @@ class Component extends DCLogic {
     if (s.stage === 'fork') {
       var fp = s.forkPick, fw = this.walkOf(s);
       v.stmt = 'The hedgehog steps up, down, left or right, never onto a rock. What is the fewest steps to the apple?';
-      v.instr = fp === 'up' ? 'Tap the squares to walk the hedgehog on to the apple.' : 'Which way first? Choose in Pip’s panel — the board will show you.';
-      pip = ['My hedgehog wants the apple, but two rocks are in the way. Which way first? Try one — the board counts the steps left.'];
-      hintText = 'The rock is in the way. Which way round is shorter?';
-      v.hasChoices = true; v.choicesCaption = 'Куда сначала?';
-      v.choices = [['Down', 'down', 'wrong'], ['Up', 'up', 'right']].map(function (o) { return choice(o[0], fp === o[1], o[2], function () { set(self.forkTo(o[1])); }); });
-      if (fp && fw.length === 2) { deco.numbers = BEST[fw[1]]; }
-      if (s.ok) { pip = ['Four steps: up, right, right, down. Trying both first steps is how you know it is the fewest.']; }
+      // The fork's step, then the walk on from A1, a step of its own once Up is chosen and the child walks on.
+      var walking = fp === 'up' && (fw.length > 2 || s.ok || (!!s.verdict && s.verdict.kind !== 'keep'));
+      v.instr = fp === 'up' ? 'Tap the squares to walk the hedgehog on to the apple.' : 'Which way first? Tap your choice in Pip’s panel.';
+      pip = [walking ? 'Up it is. Now walk the hedgehog on to the apple, square by square.' : 'My hedgehog wants the apple, but two rocks are in the way. Which way first? Try one — I’ll count the steps left.'];
+      hintText = fp === 'up' ? 'The rocks stand in the middle. Which square next to the hedgehog is free?' : 'The rock is in the way. Which way round is shorter?';
+      // The walk is a step of its own: once it starts, the fork's options are gone, as in the lesson.
+      v.hasChoices = !walking; v.choicesCaption = 'Куда сначала?';
+      v.choices = [['Down', 'down', 'wrong'], ['Up', 'up', 'right']].map(function (o) { return choice(o[0], fp === o[1], o[2], function () { if (fp !== 'up') { set(self.forkTo(o[1])); } }); });
     }
 
     if (s.stage === 'solo') {
-      v.showLadder = true; v.ladderText = 'Задача 3 из 4';
-      v.ladder = [0, 1, 2, 3].map(function (j) { return { bg: j < 2 ? '#34C759' : (j === 2 ? '#0071E3' : '#FFFFFF'), ring: j > 2 ? 'inset 0 0 0 1.5px #C7C7CC' : 'none' }; });
-      v.stmt = 'What is the fewest steps of the penguin to the fish?';
+      v.showLadder = true; v.ladderText = 'Задача 1 из 4';
+      v.ladder = [0, 1, 2, 3].map(function (j) { return { bg: j === 0 ? '#0071E3' : '#FFFFFF', ring: j > 0 ? 'inset 0 0 0 1.5px #C7C7CC' : 'none' }; });
+      v.stmt = 'Each step moves the penguin one square up, down, left or right. What is the fewest steps to the fish?';
       v.instr = 'Walk the penguin if it helps: tap a square next to it. The pen is for your notes. Then choose the answer.';
       pip = ['Your turn. The answer goes in the blue button.'];
       nextOff = !s.ok;
@@ -987,7 +977,7 @@ class Component extends DCLogic {
       hintText = 'Trick: Draw it — walk the way square by square, then count the steps.';
       if (s.ok) {
         v.hasChoices = true; v.choicesCaption = 'Какой приём помог?';
-        var TECH = [['draw', 'Draw it'], ['point', 'Point and say'], ['look-for-pattern', 'Look for what repeats']];
+        var TECH = [['draw', 'Draw it'], ['point', 'Point and say'], ['count-in-order', 'Count in order']];
         v.choices = TECH.map(function (t) { return choice(t[1], s.tech === t[0], 'neutral', function () { set({ tech: t[0] }); }); });
         if (s.tech) { pip = ['Good. That trick goes with you to the next task.']; }
       }
@@ -1018,27 +1008,22 @@ class Component extends DCLogic {
     }
 
     if (s.stage === 'box') {
-      var first = s.pick1 && s.pick1 !== 'none' && s.pick1 !== 'a' ? s.pick1 : null;
       if (!s.boxed) {
         v.stmt = RIDDLE_Q;
         v.instr = 'Tap each strip that fails, to cross it out.';
-        deco.tag = first ? 'option-' + first : null;
-        pip = [first ? ('The robot’s strips again! At the start you chose ' + first.toUpperCase() + '. Walk each strip with your finger, and cross out the ones that fail.') : 'The robot’s strips again! Walk each strip with your finger, and cross out the ones that fail.'];
+        pip = ['The robot’s strips again! Walk each strip with your finger, and cross out the ones that fail.'];
         hintText = 'Where are the rocks? Does a way step on one?';
         if (s.ok) {
           pip = ['Why A? Tell your grown-up — or choose the reason.'];
           v.hasChoices = true; v.choicesCaption = 'Почему A?';
-          var EX = [['I walked every square and looked for rocks', 'right'], ['It ended at the gift', 'wrong'], ['It was the shortest', 'wrong']];
+          // The reasons are the step's fork, its last option the grown-up told, right as the first.
+          var EX = [['I walked every square and looked for rocks', 'right'], ['It ended at the gift', 'wrong'], ['It was the shortest', 'wrong'], ['I told my grown-up', 'right']];
           v.choices = EX.map(function (e, j) { return choice(e[0], s.explain === j, e[1], function () { set({ explain: j }); }); });
-          if (s.explain === 1) { afterOk.push('B ends at the gift too — but it steps on a rock on the way.'); }
+          if (s.explain === 1) { afterOk.push('B’s arrows end at the gift too — but they step on a rock on the way.'); }
           if (s.explain === 2) { afterOk.push('C is shorter, and stops short. A is the one with no rock on the way.'); }
-          if (s.explain === 0 || s.told) { afterOk.push('That’s it — walk every square, not only to the end.'); }
-          v.hasTold = true;
-          v.tell = function () { set({ told: !s.told }); };
-          v.toldText = s.told ? 'Рассказал(а) взрослому ✓' : 'Я рассказал(а) взрослому';
-          v.toldBg = s.told ? '#E3F5E8' : 'rgba(118,118,128,0.12)'; v.toldFg = s.told ? '#1F5F2C' : '#1D1D1F'; v.toldPressed = s.told ? 'true' : 'false';
+          if (s.explain === 0 || s.explain === 3) { afterOk.push('That’s it — walk every square, not only to the end.'); }
           nextLabel = 'Положить приём в шкатулку';
-          nextOff = !(s.explain === 0 || s.told);
+          nextOff = !(s.explain === 0 || s.explain === 3);
         }
       } else {
         v.stmt = 'Your trick box';
@@ -1096,11 +1081,6 @@ class Component extends DCLogic {
         G.texts.push({ t: o.letter, x: o.x + 4, y: o.y, w: o.lw, h: o.h, r: '0', bg: 'transparent', fg: '#3A3A3C', font: phone ? 15 : 18, op: op });
         if (out) { cross(o); }
       });
-      // The solver's showing after a fork's option: the fewest steps left, numbered along the way.
-      deco.numbers.forEach(function (id, j) {
-        var cl = g.cells[id], d = phone ? 18 : 24;
-        G.texts.push({ t: String(j + 1), x: cl.x + 3, y: cl.y + 3, w: d, h: d, r: '50%', bg: '#0071E3', fg: '#FFFFFF', font: phone ? 11 : 13, op: 1 });
-      });
       // The parts the widget reports, each with its box: what a tap lands on, and what the hint and the marks name.
       var partsNow = [];
       g.order.forEach(function (id) {
@@ -1123,7 +1103,6 @@ class Component extends DCLogic {
       G.wrong = (s.rings || []).map(function (id) { var b = partBox(g, id); return b && { x: r1(b.x - 7), y: r1(b.y - 7), w: r1(b.w + 14), h: r1(b.h + 14), r: Math.round(Math.min(b.w, b.h) / 4 + 7) }; }).filter(Boolean);
       var tagOf = function (id, t, bg) { var b = partBox(g, id); if (b) { G.tags.push({ t: t, x: r1(b.x + b.w - 4), y: r1(b.y - 3), bg: bg }); } };
       if (deco.pick) { tagOf(deco.pick, 'мой выбор', '#0071E3'); }
-      if (deco.tag) { tagOf(deco.tag, 'в начале', '#8E8E93'); }
       var tagged = false;
       G.shown = pointAt.map(function (id) {
         var b = partBox(g, id), hasTag = !tagged; tagged = true;

@@ -530,7 +530,7 @@ class Component extends DCLogic {
       'fork': { stage: 'fork', pick1: 'a' },
       'fork-same': { stage: 'fork', pick1: 'a', forkPick: 0 },
       'fork-odd': { stage: 'fork', pick1: 'a', forkPick: 2 },
-      'fork-right': { stage: 'fork', pick1: 'a' },
+      'fork-right': { stage: 'fork', pick1: 'a', forkPick: 2, forkStep: 2 },
       'solo': { stage: 'solo', pick1: 'a' },
       'solo-wrong': { stage: 'solo', pick1: 'a' },
       'recog': { stage: 'recog', pick1: 'a' },
@@ -552,7 +552,7 @@ class Component extends DCLogic {
     return D[at] || null;
   }
   defaults() {
-    return { stage: 'riddle', step: 1, tool: 'pen', ink: {}, lays: {}, turns: {}, held: null, said: null, hist: {}, prog: {}, live: null, verdict: null, rings: [], good: [], ok: false, wrongN: 0, pick1: null, tried: [], recog: null, opts: false, hint: false, explain: null, told: false, boxed: false, tech: null, pop: null, role: null, forkPick: null };
+    return { stage: 'riddle', step: 1, tool: 'pen', ink: {}, lays: {}, turns: {}, held: null, said: null, hist: {}, prog: {}, live: null, verdict: null, rings: [], good: [], ok: false, wrongN: 0, pick1: null, tried: [], recog: null, opts: false, hint: false, explain: null, told: false, boxed: false, tech: null, pop: null, role: null, forkPick: null, forkStep: 1 };
   }
   cur() { return Object.assign(this.defaults(), this.fromAt(this.props.at || 'riddle'), this.state || {}); }
   put(patch) { this.setState(Object.assign({}, this.cur(), patch)); }
@@ -585,7 +585,7 @@ class Component extends DCLogic {
   // The step open now, by the name of its check, or null where it waits on no tap of a mark.
   stepKey(s) {
     if (s.stage === 'key' && s.step < 4) { return 'key-' + s.step; }
-    if (s.stage === 'fork' && s.forkPick === 2) { return 'fork'; }
+    if (s.stage === 'fork' && s.forkStep === 2) { return 'fork'; }
     if (s.stage === 'box' && !s.boxed) { return 'box-' + s.step; }
     return null;
   }
@@ -648,24 +648,18 @@ class Component extends DCLogic {
     if (c.one) { Object.assign(patch, this.judgeStep(Object.assign({}, s, patch))); }
     this.put(patch);
   }
-  // Undo takes back the last lay or lift, then the last stroke; no tap of a mark.
+  // The sheet's Undo takes the last stroke alone: a lay is taken back by a tap on the figure, which lifts it, and a
+  // mark by a second tap on its part.
   undo() {
-    var s = this.cur(), st = s.stage, h = (s.hist[st] || []).slice(), last = h.pop();
-    var hist = Object.assign({}, s.hist); hist[st] = h;
-    if (last && last.indexOf('l:') === 0) {
-      // A lay is the widget's, so undo takes it back only while the widget takes the pointers.
-      if (!this.canLay(s)) { return; }
-      var lays = Object.assign({}, s.lays); lays[st] = JSON.parse(last.slice(2));
-      this.put({ lays: lays, hist: hist, rings: [], good: [], held: null, said: null, verdict: null });
-      return;
-    }
+    var s = this.cur(), st = s.stage;
     var all = Object.assign({}, s.ink); all[st] = (s.ink[st] || []).slice(0, -1);
-    this.put({ ink: all, hist: hist });
+    this.put({ ink: all });
   }
 
   runDemo(kind, check) {
     var s = this.cur();
-    if (s.stage === 'fork' && s.forkPick !== 2 && kind === 'wrong') { this.put({ forkPick: 0, verdict: null, rings: [], ok: false, role: null }); return; }
+    // The fork's own step: a wrong option is B, the right one D; the step of the odd piece is the next one.
+    if (s.stage === 'fork' && s.forkStep !== 2) { this.put({ forkPick: kind === 'wrong' ? 0 : 2, verdict: null, rings: [], ok: false, role: null }); return; }
     var plan = this.demoPlan(s, kind);
     var prog = Object.assign({}, s.prog); prog[s.stage] = plan.prog;
     var patch = { prog: prog, verdict: null, rings: [], good: [], ok: false, wrongN: 0, role: null, held: null, said: null };
@@ -693,7 +687,7 @@ class Component extends DCLogic {
       if (st === 4 && kind === 'right') { plan.lay = { piece: 'c', cells: HOLE.slice() }; plan.turns = { c: 1 }; }
       if (st === 4 && kind === 'tile') { plan.held = 'b'; plan.said = SAID.tile; }
     }
-    if (s.stage === 'fork') { plan.forkPick = 2; put('fork', [wrong ? 'option-b' : 'option-d'], 'loop', false); }
+    if (s.stage === 'fork') { put('fork', [wrong ? 'option-b' : 'option-d'], 'loop', false); }
     if (s.stage === 'box') {
       var two = s.step === 2;
       put('box-1', two || !wrong ? ['option-c', 'option-d'] : ['option-b', 'option-c', 'option-d'], 'cross_out', two);
@@ -714,6 +708,8 @@ class Component extends DCLogic {
       res = r.right ? { kind: 'ok', text: c.praise, ring: [], good: [] } : { kind: 'no', text: r.text, ring: r.rings, good: [], role: r.trap ? 'trap' : null };
     } else {
       var lay = (s.lays || {}).key || null, w = KEY4.wrong.filter(function (x) { return sameLay(x.state, lay); })[0];
+      // Nothing laid is the state the step opened on: «Лист пуст» in the words of its wrong state, and no mistake.
+      if (!lay) { return { verdict: { kind: 'info', title: 'Лист пуст', text: w.text }, rings: [], good: [] }; }
       res = sameLay(lay, KEY4.state) ? { kind: 'ok', text: KEY4.praise, ring: [], good: HOLE } : { kind: 'no', text: w ? w.text : KEY4.otherwise, ring: [], good: [] };
     }
     var V = res.kind === 'ok' ? { kind: 'ok', title: 'Верно', text: res.text } : { kind: 'no', title: 'Пока нет', text: res.text };
@@ -791,8 +787,7 @@ class Component extends DCLogic {
     var tried = s.tried || [], lastTry = tried[tried.length - 1];
     if (s.stage === 'riddle') {
       s.ok = !!s.pick1;
-      s.verdict = s.pick1 === 'none' ? { kind: 'keep', title: 'Хорошо', text: 'Not sure yet? That’s fine — we’ll find out together.' }
-        : (s.pick1 ? { kind: 'keep', title: 'Запомнили', text: 'You chose ' + s.pick1.toUpperCase() + '. Let’s keep it, and come back to it at the end.' } : null);
+      s.verdict = s.pick1 ? { kind: 'keep', title: 'Запомнено', text: 'You chose ' + s.pick1.toUpperCase() + '. Let’s keep it, and come back to it at the end.' } : null;
     }
     if (s.stage === 'recog') {
       var WHY = ['', 'That one asks where things sit — it is Left, right, above, below.', 'That one counts what is in a picture — it is Counting in a picture.'];
@@ -806,8 +801,9 @@ class Component extends DCLogic {
       s.verdict = lastTry === undefined ? null : (s.ok ? { kind: 'ok', title: 'Верно', text: 'C! Laid down, three in a line fill the hole.' }
         : { kind: 'no', title: 'Пока нет', text: 'You chose ' + lastTry.toUpperCase() + '. ' + TRAP[lastTry], rung: { label: 'Подсказка ' + Math.min(wrongs.length, 3), text: RUNG[Math.min(wrongs.length, 3) - 1] } });
     }
-    if (s.stage === 'fork' && !s.verdict && s.forkPick !== null) {
+    if (s.stage === 'fork' && s.forkStep !== 2 && !s.verdict && s.forkPick !== null) {
       var fp = FORKS[s.forkPick];
+      s.ok = s.forkPick === 2;
       s.verdict = s.forkPick === 2 ? { kind: 'keep', title: 'Подходит', text: fp.say } : { kind: 'no', title: 'Пока нет', text: fp.say };
     }
 
@@ -840,8 +836,8 @@ class Component extends DCLogic {
     var isEnd = s.stage === 'end';
     var cur = isEnd ? null : ST[idx];
 
-    var POINT = { 'key-1': ['B2'], 'key-2': ['figure-a'], 'key-3': ['figure-b', 'figure-c'], 'key-4': ['figure-c'], fork: ['option-a'], 'box-1': ['B2'], 'box-2': ['option-a', 'option-b'] };
-    var pointAt = s.hint && !s.ok ? (POINT[s.stage === 'key' || s.stage === 'box' ? s.stage + '-' + s.step : s.stage] || []) : [];
+    var POINT = { riddle: ['B2', 'B3', 'C3'], 'key-1': ['B2'], 'key-2': ['figure-a'], 'key-3': ['figure-b', 'figure-c'], 'key-4': ['figure-c'], 'fork-1': ['option-a'], 'fork-2': ['option-a', 'option-b', 'option-c', 'option-d'], 'box-1': ['B2'], 'box-2': ['option-a', 'option-b'] };
+    var pointAt = s.hint && !s.ok ? (POINT[s.stage === 'key' || s.stage === 'box' ? s.stage + '-' + s.step : (s.stage === 'fork' ? 'fork-' + s.forkStep : s.stage)] || []) : [];
     var plain = function (t) { return [{ t: t, hit: '' }]; };
 
     var tapNow = this.checkOf(s);
@@ -888,7 +884,7 @@ class Component extends DCLogic {
       return { text: text, pick: pick, pressed: picked ? 'true' : 'false', bg: c.bg, fg: c.fg, ring: c.ring };
     };
 
-    var deco = { pick: null, tag: null, forkLay: null };
+    var deco = { pick: null, forkLay: null };
     var sc = sceneOf(s);
     var pip = [], hintText = '', nextLabel = 'Дальше', nextOff = false, afterOk = [];
 
@@ -898,9 +894,7 @@ class Component extends DCLogic {
       pip = ['My mat has a hole! Which piece fills it? Just try — there is no score for this one.'];
       nextOff = !s.ok;
       hintText = 'Count the squares of the hole. Which pieces have as many?';
-      deco.pick = s.pick1 && s.pick1 !== 'none' ? s.pick1 : null;
-      v.hasChoices = true; v.choicesCaption = 'Или';
-      v.choices = [choice('Пока не знаю', s.pick1 === 'none', 'neutral', function () { set({ pick1: s.pick1 === 'none' ? null : 'none' }); })];
+      deco.pick = s.pick1 || null;
     }
 
     if (s.stage === 'key') {
@@ -925,18 +919,25 @@ class Component extends DCLogic {
     if (s.stage === 'fork') {
       var picked = s.forkPick;
       v.segs = plain('Three of these are one piece, only turned. Which one is not?');
-      v.instr = picked === 2 ? 'Tap the piece that is not like the others.' : 'Which piece shall Pip lay on A? Tap your choice in Pip’s panel.';
-      pip = ['Let’s lay a piece on A and see whether it covers A. Which one shall I try?'];
-      hintText = 'Which piece could lie on A with no square left over?';
-      v.hasChoices = true; v.choicesCaption = 'Какой положить на A?';
-      v.choices = FORKS.map(function (f, j) { return choice(f.text, picked === j, j === 2 ? 'right' : 'wrong', function () { set({ forkPick: j, verdict: null, rings: [], good: [], ok: false, role: null, prog: Object.assign({}, s.prog, { fork: [] }) }); }); });
-      if (picked !== null) { deco.forkLay = FORKS[picked]; }
-      if (s.ok) { pip = ['A turned piece covers its twin square for square. D never does — it is another piece.']; }
+      if (s.forkStep === 2) {
+        // The step after the fork: D lies over A as the fork laid it, and the child taps the odd piece.
+        v.instr = 'Tap the piece that is not like the others.';
+        pip = ['B and C covered A when they turned. D never did. Which piece is not like the others? Tap it.'];
+        hintText = 'Which piece never covered A, however it turned?';
+        deco.forkLay = FORKS[2];
+      } else {
+        v.instr = 'Which piece shall Pip lay on A? Tap your choice in Pip’s panel.';
+        pip = ['Let’s lay a piece on A and see whether it covers A. Which one shall I try?'];
+        hintText = 'Which piece could lie on A with no square left over?';
+        v.hasChoices = true; v.choicesCaption = 'Какой положить на A?';
+        v.choices = FORKS.map(function (f, j) { return choice(f.text, picked === j, j === 2 ? 'right' : 'wrong', function () { set({ forkPick: j, verdict: null, rings: [], good: [], ok: false, role: null }); }); });
+        if (picked !== null) { deco.forkLay = FORKS[picked]; }
+      }
     }
 
     if (s.stage === 'solo') {
-      v.showLadder = true; v.ladderText = 'Задача 3 из 4';
-      v.ladder = [0, 1, 2, 3].map(function (j) { return { bg: j < 2 ? '#34C759' : (j === 2 ? '#0071E3' : '#FFFFFF'), ring: j > 2 ? 'inset 0 0 0 1.5px #C7C7CC' : 'none' }; });
+      v.showLadder = true; v.ladderText = 'Задача 1 из 4';
+      v.ladder = [0, 1, 2, 3].map(function (j) { return { bg: j === 0 ? '#0071E3' : '#FFFFFF', ring: j > 0 ? 'inset 0 0 0 1.5px #C7C7CC' : 'none' }; });
       v.segs = plain('A garden path is made of square tiles. Some tiles are missing. A piece may be turned. Which piece fills the hole exactly?');
       v.instr = 'Lay pieces if it helps: tap a piece, tap it to turn, tap a cell. Then choose the answer.';
       pip = ['Your turn. The answer goes in the blue button.'];
@@ -987,28 +988,23 @@ class Component extends DCLogic {
     }
 
     if (s.stage === 'box') {
-      var first = s.pick1 && s.pick1 !== 'none' && s.pick1 !== 'b' ? s.pick1 : null;
       if (!s.boxed) {
         v.segs = plain('Which piece fills the hole in Pip’s mat?');
         var b1 = s.step === 1;
         v.instr = b1 ? 'Tap each piece that has not as many squares as the hole.' : 'Tap the piece that fills the hole.';
-        deco.tag = first;
-        pip = [b1 ? (first ? ('Pip’s mat again! At the start you chose ' + first.toUpperCase() + '. Count first: cross out the pieces that cannot fit.') : 'Pip’s mat again! Count first: cross out the pieces that cannot fit.') : 'Two are left. Which one fills the hole? Tap it.'];
+        pip = [b1 ? 'Pip’s mat again! Count first: cross out the pieces that cannot fit.' : 'Two are left. Which one fills the hole? Tap it.'];
         hintText = b1 ? 'How many squares has the hole? And each piece?' : 'Which of the two turns a corner, as the hole does?';
         if (s.ok && !b1) {
           pip = ['Why B? Tell your grown-up — or choose the reason.'];
           v.hasChoices = true; v.choicesCaption = 'Почему B?';
-          var EX = [['I counted the squares, then turned it in my mind.', 'right'], ['It looked like the hole.', 'wrong'], ['It was the same colour.', 'wrong']];
+          // The reasons are the step's fork, its last option the grown-up told, right as the first.
+          var EX = [['I counted the squares, then turned it in my mind', 'right'], ['It looked like the hole', 'wrong'], ['It was the same colour', 'wrong'], ['I told my grown-up', 'right']];
           v.choices = EX.map(function (e, j) { return choice(e[0], s.explain === j, e[1], function () { set({ explain: j }); }); });
           if (s.explain === 1) { afterOk.push('Looks can trick you. Did you count its squares and turn it?'); }
           if (s.explain === 2) { afterOk.push('Does the colour change the squares? Count them.'); }
-          if (s.explain === 0 || s.told) { afterOk.push('That’s it — count first, then try the ones left.'); }
-          v.hasTold = true;
-          v.tell = function () { set({ told: !s.told }); };
-          v.toldText = s.told ? 'Рассказал(а) взрослому ✓' : 'Я рассказал(а) взрослому';
-          v.toldBg = s.told ? '#E3F5E8' : 'rgba(118,118,128,0.12)'; v.toldFg = s.told ? '#1F5F2C' : '#1D1D1F'; v.toldPressed = s.told ? 'true' : 'false';
+          if (s.explain === 0 || s.explain === 3) { afterOk.push('That’s it — count first, then try the ones left.'); }
           nextLabel = 'Положить приём в шкатулку';
-          nextOff = !(s.explain === 0 || s.told);
+          nextOff = !(s.explain === 0 || s.explain === 3);
         }
       } else {
         sc = null;
@@ -1046,7 +1042,7 @@ class Component extends DCLogic {
       });
       var laidOut = lay ? lay.piece : null;
       G.slots = g.slots.map(function (sl) {
-        var p = sl.piece, b = box[p.part], chosen = canLay && s.held === p.id, mine = deco.pick === p.id, then = deco.tag === p.id;
+        var p = sl.piece, b = box[p.part], chosen = canLay && s.held === p.id, mine = deco.pick === p.id;
         var on = s.stage === 'riddle' || canLay || self.takesTap(s, p.part);
         var ring = mine || chosen ? '0 0 0 3px #FFFFFF, 0 0 0 5.5px #0071E3' : 'inset 0 0 0 1px #E1E4EA';
         var turned = ['', ', повёрнут на четверть', ', повёрнут на пол-оборота', ', повёрнут на три четверти'][sl.k];
@@ -1055,7 +1051,7 @@ class Component extends DCLogic {
           aria: p.letter + ', ' + p.sq.length + ' кл.' + turned + (chosen || mine ? ', выбран' : '') + (laidOut === p.id ? ', на доске' : '') + (holds(p.part, 'cross_out') ? ' — зачёркнут' : '') + (holds(p.part, 'loop') ? ' — в кольце' : ''),
           pressed: mine || chosen ? 'true' : 'false', tab: on ? '0' : '-1', cursor: on ? 'pointer' : 'default',
           tap: on ? function () { self.tapPart(p.part); } : null,
-          hasTag: mine || then, tag: mine ? 'мой выбор' : 'в начале', tagBg: mine ? '#0071E3' : '#8E8E93', tagX: r2(sl.x + sl.side / 2), tagY: r2(sl.y - 16)
+          hasTag: mine, tag: 'мой выбор', tagBg: '#0071E3', tagX: r2(sl.x + sl.side / 2), tagY: r2(sl.y - 16)
         };
       });
       // The pieces' squares in their slots, a laid piece's slot an outline of it; the figure laid on the board, with its letter.
@@ -1128,11 +1124,13 @@ class Component extends DCLogic {
     } else if (isEnd) {
       v.primaryLabel = 'Следующий урок'; v.primary = v.restart; nextOff = false;
     } else {
-      if ((s.stage === 'fork' || tapNow) && !s.ok) { nextOff = true; }
+      // The fork's own step goes on at its right option, D; the step after it, at its right tap.
+      if (s.stage === 'fork' && s.forkStep !== 2) { nextOff = s.forkPick !== 2; }
+      else if (tapNow && !s.ok) { nextOff = true; }
       v.primaryLabel = nextLabel;
       v.primary = function () {
         if (nextOff) { return; }
-        var fresh = { verdict: null, rings: [], good: [], ok: false, wrongN: 0, hint: false, role: null, pop: null, held: null, said: null };
+        var fresh = { verdict: null, rings: [], good: [], ok: false, wrongN: 0, hint: false, role: null, pop: null, held: null, said: null, forkStep: 1 };
         // A stage entered afresh opens at its first step, with none of its marks or lays from an earlier pass.
         var enter = function (stage) { var prog = Object.assign({}, s.prog), lays = Object.assign({}, s.lays), turns = Object.assign({}, s.turns); prog[stage] = []; lays[stage] = null; turns[stage] = {}; return Object.assign(fresh, { stage: stage, step: 1, prog: prog, lays: lays, turns: turns }); };
         // Moving on fixes the stage's marks: they stay drawn, read on every later step of the stage, and take no tap.
@@ -1142,6 +1140,7 @@ class Component extends DCLogic {
           if (s.step < 4) { set(Object.assign(fresh, { step: s.step + 1, prog: fixed() })); }
           else { set(Object.assign(enter('fork'), { forkPick: null })); }
         }
+        else if (s.stage === 'fork' && s.forkStep !== 2) { set(Object.assign(fresh, { forkStep: 2, prog: Object.assign({}, s.prog, { fork: [] }) })); }
         else if (s.stage === 'fork') { set(enter('solo')); }
         else if (s.stage === 'solo') { set(enter('recog')); }
         else if (s.stage === 'recog') { set(Object.assign(enter('box'), { boxed: false, explain: null, told: false })); }
@@ -1175,7 +1174,7 @@ class Component extends DCLogic {
         dotBg: state === 'done' ? '#34C759' : (state === 'now' ? '#0071E3' : '#FFFFFF'),
         dotFg: state === 'todo' ? '#6E6E73' : '#FFFFFF',
         dotRing: state === 'todo' ? 'inset 0 0 0 1.5px #C7C7CC' : 'none',
-        jump: function () { var prog = Object.assign({}, s.prog), lays = Object.assign({}, s.lays), turns = Object.assign({}, s.turns); prog[x.key] = []; lays[x.key] = null; turns[x.key] = {}; set({ stage: x.key, step: 1, prog: prog, lays: lays, turns: turns, held: null, said: null, pop: null, hint: false, verdict: null, rings: [], good: [], ok: false, wrongN: 0, role: null, tech: null, explain: null, told: false, boxed: false, tried: [], recog: null, opts: false, forkPick: null }); }
+        jump: function () { var prog = Object.assign({}, s.prog), lays = Object.assign({}, s.lays), turns = Object.assign({}, s.turns); prog[x.key] = []; lays[x.key] = null; turns[x.key] = {}; set({ stage: x.key, step: 1, prog: prog, lays: lays, turns: turns, held: null, said: null, pop: null, hint: false, verdict: null, rings: [], good: [], ok: false, wrongN: 0, role: null, tech: null, explain: null, told: false, boxed: false, tried: [], recog: null, opts: false, forkPick: null, forkStep: 1 }); }
       };
     });
     var sec = function (title, text, items, drawing) { return { title: title, hasText: !!text, text: text || '', hasItems: !!items, items: (items || []).map(function (t) { return { text: t }; }), hasDrawing: !!drawing }; };

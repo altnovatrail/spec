@@ -71,9 +71,6 @@ body{margin:0}
 <sc-if value="{{c.hasNum}}" hint-placeholder-val="{{ false }}">
 <span aria-hidden="true" style="position: absolute; right: 2px; top: 2px; min-width: {{G.pill}}px; height: {{G.pill}}px; box-sizing: border-box; padding: 0 3px; border-radius: 999px; background: #0071E3; color: #FFFFFF; font-size: {{G.numFont}}px; font-weight: 700; line-height: {{G.pill}}px; text-align: center; pointer-events: none">{{c.num}}</span>
 </sc-if>
-<sc-if value="{{c.hasTag}}" hint-placeholder-val="{{ false }}">
-<span style="position: absolute; left: 50%; top: -15px; transform: translateX(-50%); white-space: nowrap; font-size: 10.5px; font-weight: 700; line-height: 14px; padding: 1px 6px; border-radius: 999px; background: #8E8E93; color: #FFFFFF; pointer-events: none; z-index: 1">в начале</span>
-</sc-if>
 </button>
 </sc-for>
 <sc-for list="{{G.fingers}}" as="fg" hint-placeholder-count="0">
@@ -513,12 +510,12 @@ var STATE = {
     state: { marks: {}, path: ['A3', 'B3'] },
     praise: 'Yes: one square down from the drum — the boat.',
     wrong: [
-      { state: { marks: {}, path: ['A3'] }, text: 'Put your finger on the drum and tap the square under it.' },
+      { state: { marks: {}, path: ['A3'] }, empty: true, text: 'Put your finger on the drum and tap the square under it.' },
       { state: { marks: {}, path: ['A3', 'A2'] }, text: 'Down goes to the shelf below.' },
       { state: { marks: {}, path: ['A3', 'A4'] }, text: 'Down goes to the shelf below.' },
       { state: { marks: {}, path: ['A3', 'B3', 'C3'] }, text: 'One word, one square. Stop at the first shelf down.' },
-      { state: { marks: {}, path: ['A3', 'B3', 'B2'] }, text: 'That is the whole way. This step asks for down alone: undo the last square.' },
-      { state: { marks: {}, path: ['A3', 'B3', 'B4'] }, text: 'This step asks for down alone: undo the last square.' }
+      { state: { marks: {}, path: ['A3', 'B3', 'B2'] }, text: 'That is the whole way. This step asks for down alone: tap the boat to step back.' },
+      { state: { marks: {}, path: ['A3', 'B3', 'B4'] }, text: 'This step asks for down alone: tap the boat to step back.' }
     ],
     otherwise: 'Start at the drum and go one square down.'
   },
@@ -526,6 +523,7 @@ var STATE = {
     state: { marks: {}, strip_at: 2, strip_filled: { 1: 'down', 2: 'left' } },
     praise: 'Down, left — and the finger stops on the teddy bear. That is the way, written as in your notebook.',
     wrong: [
+      { state: { marks: {}, strip_at: 0, strip_filled: {} }, empty: true, text: 'Tap an empty arrow under the cupboard, then an arrow of my box.' },
       { state: { marks: {}, strip_at: 2, strip_filled: { 1: 'down', 2: 'right' } }, text: 'Arrow 2: which way did your finger go next?' },
       { state: { marks: {}, strip_at: 0, strip_filled: { 1: 'down', 2: 'left' } }, text: 'Tap ▶ to walk your way.' },
       { state: { marks: {}, strip_at: 1, strip_filled: { 1: 'down', 2: 'left' } }, text: 'Tap ▶ to walk your way.' }
@@ -580,9 +578,9 @@ class Component extends DCLogic {
       'key-3-trap': { stage: 'key', step: 3, pick1: 'A4' },
       'key-4': { stage: 'key', step: 4, pick1: 'A4' },
       'key-4-right': { stage: 'key', step: 4, pick1: 'A4' },
-      'fork': { stage: 'fork', pick1: 'A4' },
-      'fork-trap': { stage: 'fork', pick1: 'A4', forkPick: 0 },
-      'fork-right': { stage: 'fork', pick1: 'A4' },
+      'fork': { stage: 'fork', step: 1, pick1: 'A4' },
+      'fork-trap': { stage: 'fork', step: 1, pick1: 'A4', forkPick: 0 },
+      'fork-right': { stage: 'fork', step: 1, pick1: 'A4' },
       'solo': { stage: 'solo', pick1: 'A4' },
       'solo-wrong': { stage: 'solo', pick1: 'A4' },
       'recog': { stage: 'recog', pick1: 'A4' },
@@ -642,7 +640,7 @@ class Component extends DCLogic {
   // The step open now, by the name of its check or its expected state, or null where it waits on neither.
   stepKey(s) {
     if (s.stage === 'key') { return 'key-' + s.step; }
-    if (s.stage === 'fork' && s.forkPick === 1) { return 'fork'; }
+    if (s.stage === 'fork' && s.step === 2) { return 'fork'; }
     if (s.stage === 'box' && !s.boxed) { return 'box-' + s.step; }
     return null;
   }
@@ -694,11 +692,17 @@ class Component extends DCLogic {
     if (this.canWalk(s) && isCell(id)) { this.walk(id); return; }
     if (this.canStrip(s)) { this.stripTap(id); }
   }
-  // A tap on a cell beside the finger moves it there; the widget refuses a jump and a cell the way has passed.
+  // A tap on a cell beside the finger moves it there, and on the cell before the last takes the last step back; the
+  // widget refuses a jump and another cell the way has passed, in the interface's language.
   walk(id) {
     var s = this.cur(), way = this.wayOf(s), last = rc(way[way.length - 1]), to = rc(id);
-    if (way.indexOf(id) >= 0) { this.put({ say: id === way[way.length - 1] ? 'Pip’s finger is on this square.' : 'The way has passed this square: undo a step to go back.' }); return; }
-    if (Math.abs(last[0] - to[0]) + Math.abs(last[1] - to[1]) !== 1) { this.put({ say: 'One square at a time: up, down, left or right of the finger.' }); return; }
+    if (way.length > 1 && id === way[way.length - 2]) {
+      var back = Object.assign({}, s.ways); back[s.stage] = way.slice(0, -1);
+      this.put({ ways: back, say: null, verdict: null, rings: [], role: null });
+      return;
+    }
+    if (way.indexOf(id) >= 0) { this.put({ say: 'Путь уже был на этой клетке: шагни назад по нему.' }); return; }
+    if (Math.abs(last[0] - to[0]) + Math.abs(last[1] - to[1]) !== 1) { this.put({ say: 'Путь туда не шагает.' }); return; }
     var ways = Object.assign({}, s.ways); ways[s.stage] = way.concat([id]);
     var hist = Object.assign({}, s.hist); hist[s.stage] = (hist[s.stage] || []).concat(['w']);
     this.put({ ways: ways, hist: hist, say: null, verdict: null, rings: [], role: null });
@@ -740,25 +744,17 @@ class Component extends DCLogic {
     if (c.one) { Object.assign(patch, this.judgeStep(Object.assign({}, s, patch))); }
     this.put(patch);
   }
-  // Undo takes back a step of the way, a fill or an arrow played, or a stroke; never a tap of a mark.
+  // The sheet's Undo takes back a stroke alone: never a tap of a mark, and never a move of the widget, which app
+  // does not ask the widget to undo — a step back of the way is a tap, a strip is mended by a fill.
   undo() {
-    var s = this.cur(), st = s.stage, h = (s.hist[st] || []).slice(), last = h.pop();
-    var hist = Object.assign({}, s.hist); hist[st] = h;
-    if (last === 'w') { var ways = Object.assign({}, s.ways); ways[st] = this.wayOf(s).slice(0, -1); this.put({ ways: ways, hist: hist, say: null, verdict: null, rings: [], ok: false }); return; }
-    if (last === 'p') { var sp = this.stripOf(s); this.put({ strip: Object.assign({}, sp, { at: sp.at - 1 }), hist: hist, verdict: null, ok: false }); return; }
-    if (last && last.indexOf('f:') === 0) {
-      var was = last.split(':'), sf = this.stripOf(s), f = Object.assign({}, sf.f);
-      if (was[2]) { f[was[1]] = was[2]; } else { delete f[was[1]]; }
-      this.put({ strip: { f: f, at: Number(was[3]), sel: null }, hist: hist, verdict: null, ok: false });
-      return;
-    }
-    var all = Object.assign({}, s.ink); all[st] = (s.ink[st] || []).slice(0, -1);
-    this.put({ ink: all, hist: hist });
+    var s = this.cur(), st = s.stage, all = Object.assign({}, s.ink);
+    all[st] = (s.ink[st] || []).slice(0, -1);
+    this.put({ ink: all });
   }
 
   runDemo(kind, check) {
     var s = this.cur();
-    if (s.stage === 'fork' && s.forkPick !== 1 && kind === 'wrong') { this.put({ forkPick: 0, verdict: null, rings: [], ok: false, role: null }); return; }
+    if (s.stage === 'fork' && s.step !== 2 && kind === 'wrong') { this.put({ forkPick: 0, verdict: null, rings: [], ok: false, role: null }); return; }
     var plan = this.demoPlan(s, kind);
     var prog = Object.assign({}, s.prog); prog[s.stage] = plan.prog;
     var hist = Object.assign({}, s.hist); hist[s.stage] = [];
@@ -768,7 +764,7 @@ class Component extends DCLogic {
       patch.strip = plan.strip;
       hist[s.stage] = Object.keys(plan.strip.f).map(function (at) { return 'f:' + at + '::0'; }).concat(new Array(plan.strip.at).fill('p'));
     }
-    if (plan.forkPick !== undefined) { patch.forkPick = plan.forkPick; }
+    if (plan.forkPick !== undefined) { patch.forkPick = plan.forkPick; patch.step = 2; }
     var then = Object.assign({}, s, patch), c = this.checkOf(then);
     if (check || (c && c.one && plan.prog.some(function (m) { return !m.fixed; }))) { Object.assign(patch, this.judgeStep(then)); }
     if (s.stage === 'solo') {
@@ -812,6 +808,8 @@ class Component extends DCLogic {
       res = r.right ? { ok: true, text: c.praise, ring: [] } : { ok: false, text: r.text, ring: r.rings, role: r.trap ? 'trap' : null };
     } else if (x) {
       var got = this.widgetState(s), hit = x.wrong.filter(function (w) { return same(w.state, got); })[0];
+      // The state the step's view lays is the untouched one: «Лист пуст» with its words, and no mistake counted.
+      if (hit && hit.empty) { return { verdict: { kind: 'info', title: 'Лист пуст', text: hit.text }, rings: [] }; }
       res = same(x.state, got) ? { ok: true, text: x.praise, ring: [] } : { ok: false, text: hit ? hit.text : x.otherwise, ring: [] };
     } else { return {}; }
     var patch = { verdict: res.ok ? { kind: 'ok', title: 'Верно', text: res.text } : { kind: 'no', title: 'Пока нет', text: res.text }, rings: res.ring, ok: res.ok, role: res.role || null };
@@ -891,8 +889,8 @@ class Component extends DCLogic {
     var picked1 = s.pick1 && s.pick1 !== 'none' ? RIDDLE.holds[s.pick1] : null;
     if (s.stage === 'riddle') {
       s.ok = !!s.pick1;
-      s.verdict = s.pick1 === 'none' ? { kind: 'keep', title: 'Хорошо', text: 'Not sure yet? That’s fine — we’ll find out together.' }
-        : (picked1 ? { kind: 'keep', title: 'Запомнили', text: 'You chose the ' + nameOf(picked1) + '. Let’s keep it, and come back to it at the end.' } : null);
+      // app names the guess by its thing's name: «You chose hedgehog.»
+      s.verdict = picked1 ? { kind: 'keep', title: 'Запомнено', text: 'You chose ' + nameOf(picked1) + '. Let’s keep it, and come back to it at the end.' } : null;
     }
     if (s.stage === 'recog') {
       var WHY = ['', 'That one asks what comes next on a string — it is What comes next.', 'That one counts what is in a picture — it is Counting in a picture.'];
@@ -906,10 +904,9 @@ class Component extends DCLogic {
       s.verdict = lastTry === undefined ? null : (s.ok ? { kind: 'ok', title: 'Верно', text: 'The bell: up from the teddy bear to the football, then one square right.' }
         : { kind: 'no', title: 'Пока нет', text: 'You chose ' + lastTry + '. ' + TRAP[lastTry], rung: { label: 'Подсказка ' + Math.min(wrongs.length, 3), text: RUNG[Math.min(wrongs.length, 3) - 1] } });
     }
-    if (s.stage === 'fork' && !s.verdict && s.forkPick !== null) {
+    if (s.stage === 'fork' && s.step !== 2 && !s.verdict && s.forkPick !== null) {
       var fp = FORKS[s.forkPick];
       s.verdict = s.forkPick === 1 ? { kind: 'keep', title: 'Подходит', text: fp.say } : { kind: 'no', title: 'Пока нет', text: fp.say };
-      if (s.forkPick === 0) { s.role = 'trap'; }
     }
 
     var L = phone ? {
@@ -941,7 +938,7 @@ class Component extends DCLogic {
     var isEnd = s.stage === 'end';
     var cur = isEnd ? null : ST[idx];
 
-    var POINT = { 'key-1': ['A1', 'A2', 'A3', 'A4'], 'key-2': ['A3'], 'key-3': ['B3'], 'key-4': ['arrow-1'], fork: ['E1'], 'box-1': ['A6'], 'box-2': ['A4', 'A5', 'A6'] };
+    var POINT = { riddle: ['A6'], 'key-1': ['A1', 'A2', 'A3', 'A4'], 'key-2': ['A3'], 'key-3': ['B3'], 'key-4': ['arrow-1'], fork: ['E1'], 'box-1': ['A6'], 'box-2': ['A4', 'A5', 'A6'] };
     var pointAt = s.hint && !s.ok ? (POINT[s.stage === 'key' || s.stage === 'box' ? s.stage + '-' + s.step : s.stage] || []) : [];
     var plain = function (t) { return [{ t: t, hit: '' }]; };
 
@@ -996,8 +993,6 @@ class Component extends DCLogic {
       pip = ['My friends are waiting for the bus. Who stands fourth from the right? Just try — there is no score for this one.'];
       nextOff = !s.ok;
       hintText = 'Where is the right end of the row?';
-      v.hasChoices = true; v.choicesCaption = 'Или';
-      v.choices = [choice('Пока не знаю', s.pick1 === 'none', 'neutral', function () { set({ pick1: 'none' }); })];
     }
 
     if (s.stage === 'key') {
@@ -1020,14 +1015,17 @@ class Component extends DCLogic {
     }
 
     if (s.stage === 'fork') {
-      var fpick = s.forkPick;
+      // Two steps: the fork, its options under app's caption «Выбор»; then, after the right one, the toy tapped.
+      var fpick = s.forkPick, tapStep = s.step === 2;
       v.segs = plain('Pip stacks five toy boxes. Which toy is second from the bottom?');
-      v.instr = fpick === 1 ? 'Tap the toy second from the bottom.' : 'Where do you start counting? Tap your choice in Pip’s panel.';
-      pip = ['Before you count, choose the end to count from. Try one — the tower will show you.'];
+      v.instr = tapStep ? 'Tap the toy second from the bottom.' : 'Where do you start counting? Tap your choice in Pip’s panel.';
+      pip = [tapStep ? 'The tower counts from the bottom now. Which toy is second? Tap it.' : 'Before you count, choose the end to count from. Try one — the tower will show you.'];
       hintText = 'Which box is at the bottom? Count from there.';
-      v.hasChoices = true; v.choicesCaption = 'С какого конца считать?';
-      v.choices = FORKS.map(function (f, j) { return choice(f.text, fpick === j, j === 1 ? 'right' : 'wrong', function () { if (s.ok) { return; } set({ forkPick: j, verdict: null, rings: [], ok: false, role: null, prog: Object.assign({}, s.prog, { fork: [] }) }); }); });
-      if (s.ok) { pip = ['Choose the end first, then count. That is the safe way.']; }
+      if (!tapStep) {
+        v.hasChoices = true; v.choicesCaption = 'Выбор';
+        v.choices = FORKS.map(function (f, j) { return choice(f.text, fpick === j, j === 1 ? 'right' : 'wrong', function () { if (fpick === 1) { return; } set({ forkPick: j, verdict: null, rings: [], ok: false, role: null }); }); });
+        nextLabel = 'Следующий шаг';
+      }
     }
 
     if (s.stage === 'solo') {
@@ -1087,22 +1085,20 @@ class Component extends DCLogic {
         v.segs = plain('Pip’s friends wait for the bus. Who stands fourth from the right?');
         var b1 = s.step === 1;
         v.instr = b1 ? 'Count from the right: tap each animal you pass to cross it out, and stop before the fourth.' : 'Tap the fourth animal from the right.';
-        pip = [b1 ? (picked1 ? ('My friends again! At the start you chose the ' + nameOf(picked1) + '. Count from the right, and cross out each animal you pass.') : 'My friends again! Count from the right, and cross out each animal you pass.') : 'Now the fourth one — tap it.'];
+        pip = [b1 ? 'My friends again! Count from the right, and cross out each animal you pass.' : 'Now the fourth one — tap it.'];
         hintText = b1 ? 'Where is the right end? Start there.' : 'You crossed out three. Which animal comes next from the right?';
         if (s.ok && !b1) {
           pip = ['Why the owl? Tell your grown-up — or choose the reason.'];
-          v.hasChoices = true; v.choicesCaption = 'Почему сова?';
-          var EX = [['I started at the right end, as the question says.', 'right'], ['I started at the left end.', 'wrong'], ['I looked in the middle of the row.', 'wrong']];
-          v.choices = EX.map(function (e, j) { return choice(e[0], s.explain === j, e[1], function () { set({ explain: j }); }); });
+          // A fork of four options, the first and the last right: telling the grown-up is an option of the fork.
+          v.hasChoices = true; v.choicesCaption = 'Выбор';
+          var EX = [['I started at the right end, as the question says', 'right'], ['I started at the left end', 'wrong'], ['I looked in the middle of the row', 'wrong'], ['I told my grown-up', 'right']];
+          var rightWhy = s.explain === 0 || s.explain === 3;
+          v.choices = EX.map(function (e, j) { return choice(e[0], s.explain === j, e[1], function () { if (rightWhy) { return; } set({ explain: j }); }); });
           if (s.explain === 1) { afterOk.push('From the left end the owl is third, not fourth. Where does the question say to start?'); }
           if (s.explain === 2) { afterOk.push('The middle is no end. Which end does the question name?'); }
-          if (s.explain === 0 || s.told) { afterOk.push('That’s it — start where the question says, and count each one.'); }
-          v.hasTold = true;
-          v.tell = function () { set({ told: !s.told }); };
-          v.toldText = s.told ? 'Рассказал(а) взрослому ✓' : 'Я рассказал(а) взрослому';
-          v.toldBg = s.told ? '#E3F5E8' : 'rgba(118,118,128,0.12)'; v.toldFg = s.told ? '#1F5F2C' : '#1D1D1F'; v.toldPressed = s.told ? 'true' : 'false';
+          if (rightWhy) { afterOk.push('That’s it — start where the question says, and count each one.'); }
           nextLabel = 'Положить приём в шкатулку';
-          nextOff = !(s.explain === 0 || s.told);
+          nextOff = !rightWhy;
         }
       } else {
         v.segs = plain('Your trick box');
@@ -1127,7 +1123,6 @@ class Component extends DCLogic {
       G = Object.assign(G, { W: g.W, H: g.H, side: side, sx: g.sx, sy: g.sy, sw: g.sw, sh: g.sh, inR: phone ? 6 : 9, pill: phone ? 15 : 18, numFont: phone ? 10.5 : 12.5, sayY: g.sayY, sayFont: phone ? 11.5 : 12.5 });
       var ts = Math.min(48, side - 8), countOrder = [];
       if (counted) { countOrder = Object.keys(sheet.holds).sort(); if (counted === 'bottom') { countOrder.reverse(); } }
-      var tagged = s.stage === 'box' && !s.boxed && s.pick1 && s.pick1 !== 'none' ? s.pick1 : null;
       G.cells = g.cells.map(function (c) {
         var t = sheet.holds[c.id], tid = t ? 'thing-' + t : '';
         var chosen = s.stage === 'riddle' && s.pick1 === c.id;
@@ -1137,7 +1132,7 @@ class Component extends DCLogic {
         var aria = c.id + ': ' + (t ? nameOf(t) : 'empty') + (chosen ? ', chosen' : '') + (crossed ? ' — crossed out' : '') + (ringed ? ' — ringed' : '') + (num ? ', ' + num : '');
         return {
           id: c.id, thingHit: tid, x: c.x, y: c.y, s: c.s, has: !!t, ts: ts, to: r2((side - ts) / 2), fade: crossed ? 0.32 : 1,
-          shapes: t ? PIC[t] : [], chosen: chosen, hasNum: num > 0, num: String(num), hasTag: tagged === c.id,
+          shapes: t ? PIC[t] : [], chosen: chosen, hasNum: num > 0, num: String(num),
           aria: aria, pressed: chosen || ringed || crossed ? 'true' : 'false', tab: tappable ? '0' : '-1', cursor: tappable ? 'pointer' : 'default',
           tap: tappable ? function () { self.tapPart(walkNow || s.stage === 'riddle' ? c.id : tid); } : null
         };
@@ -1225,7 +1220,7 @@ class Component extends DCLogic {
     } else if (isEnd) {
       v.primaryLabel = 'Следующий урок'; v.primary = v.restart; nextOff = false;
     } else {
-      if ((s.stage === 'fork' || tapNow) && !s.ok) { nextOff = true; }
+      if ((s.stage === 'fork' || tapNow) && !s.ok) { nextOff = !(s.stage === 'fork' && s.step !== 2 && s.forkPick === 1); }
       v.primaryLabel = nextLabel;
       v.primary = function () {
         if (nextOff) { return; }
@@ -1241,7 +1236,7 @@ class Component extends DCLogic {
           if (s.step < 4) { set(stepOn()); }
           else { set(Object.assign(enter('fork'), { forkPick: null })); }
         }
-        else if (s.stage === 'fork') { set(enter('solo')); }
+        else if (s.stage === 'fork') { set(s.step !== 2 ? Object.assign(fresh, { step: 2 }) : enter('solo')); }
         else if (s.stage === 'solo') { set(enter('recog')); }
         else if (s.stage === 'recog') { set(Object.assign(enter('box'), { boxed: false, explain: null, told: false })); }
         else if (s.stage === 'box') {

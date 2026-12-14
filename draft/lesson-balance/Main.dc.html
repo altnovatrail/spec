@@ -390,7 +390,7 @@ var CHECK = {
   },
   'key-2': {
     tap: 'loop', parts: KEY_THINGS, places: KEY2,
-    praise: 'Yes: the teddy bear is on both balances — it joins them into one line.',
+    praise: 'Yes — the teddy bear is on both balances. It joins them into one line.',
     wrong: [
       { place: 'b1-left-drum', mark: 'loop', text: 'The drum stands on balance 1 only. Which toy do you see on both balances?' },
       { place: 'b2-left-bell', mark: 'loop', text: 'The bell stands on balance 2 only. Which toy do you see on both balances?' },
@@ -412,7 +412,7 @@ var CHECK = {
   },
   'fork-2': {
     tap: 'loop', parts: opts(SCENES.fork), one: true, places: each(['option-untold'], 'loop'),
-    praise: 'Yes: no balance puts the tractor and the helicopter together, so it cannot be told.',
+    praise: 'Yes: no balance puts the tractor and the helicopter together, so it cannot be told. Sometimes the balances do not tell — and saying so is the right answer.',
     wrong: [
       { place: 'option-tractor', mark: 'loop', trap: true, text: 'The tractor fits — and so does the helicopter. Is there a balance with both of them on it?' },
       { place: 'option-helicopter', mark: 'loop', trap: true, text: 'The helicopter fits — and so does the tractor. Is there a balance with both of them on it?' },
@@ -717,18 +717,18 @@ class Component extends DCLogic {
   canFill(s) { return (s.stage === 'key' && s.step === 4 && !s.ok) || (s.stage === 'solo' && !s.ok); }
   tapPart(id) {
     var s = this.cur(), st = s.stage;
-    if (st === 'riddle') { if (isOption(id)) { this.put({ pick1: id.slice(7) }); } return; }
+    if (st === 'riddle') { if (isOption(id)) { this.put({ pick1: s.pick1 === id.slice(7) ? null : id.slice(7) }); } return; }
     if (this.checkOf(s)) { this.tapMark(id); return; }
     if (!this.canFill(s)) { return; }
     var f = (s.fills || {})[st] || {};
     if (isPlace(id)) { this.put({ sel: s.sel === id ? null : id }); return; }
+    // A thing put on a place gives way to the next one put there: the sheet's Undo takes no move of the widget.
     if (isOption(id) && s.sel) {
       var thing = id.slice(7);
       if (WORDS[thing]) { return; }
       var at = s.sel.slice(6), nf = Object.assign({}, f); nf[at] = thing;
       var fills = Object.assign({}, s.fills); fills[st] = nf;
-      var hist = Object.assign({}, s.hist); hist[st] = (hist[st] || []).concat(['f:' + at + ':' + (f[at] || '')]);
-      this.put({ fills: fills, hist: hist, sel: null, rings: [], good: [], verdict: null });
+      this.put({ fills: fills, sel: null, rings: [], good: [], verdict: null });
       return;
     }
     // On Сам a tap on an option with no place chosen is the widget's choice: the child's own, checked by nothing.
@@ -756,16 +756,11 @@ class Component extends DCLogic {
     ['prog', 'fills', 'ink', 'hist'].forEach(function (k) { out[k] = Object.assign({}, s[k]); out[k][stage] = k === 'fills' ? {} : []; });
     return out;
   }
+  // The sheet's Undo takes the last stroke alone: no tap of a mark and no move of the widget.
   undo() {
-    var s = this.cur(), st = s.stage, h = (s.hist[st] || []).slice(), last = h.pop();
+    var s = this.cur(), st = s.stage, h = (s.hist[st] || []).slice();
+    h.pop();
     var hist = Object.assign({}, s.hist); hist[st] = h;
-    if (last && last.indexOf('f:') === 0) {
-      var f = Object.assign({}, (s.fills || {})[st] || {}), was = last.split(':');
-      if (was[2]) { f[was[1]] = was[2]; } else { delete f[was[1]]; }
-      var fills = Object.assign({}, s.fills); fills[st] = f;
-      this.put({ fills: fills, hist: hist, rings: [], good: [], sel: null, verdict: null, ok: false });
-      return;
-    }
     var all = Object.assign({}, s.ink); all[st] = (s.ink[st] || []).slice(0, -1);
     this.put({ ink: all, hist: hist });
   }
@@ -792,7 +787,7 @@ class Component extends DCLogic {
     var ink = Object.assign({}, s.ink); ink[s.stage] = strokes;
     var hist = Object.assign({}, s.hist); hist[s.stage] = strokes.map(function () { return 'i'; });
     var patch = { prog: prog, ink: ink, hist: hist, verdict: null, rings: [], good: [], ok: false, wrongN: 0, role: null, sel: null };
-    if (plan.fills) { var fills = Object.assign({}, s.fills); fills[s.stage] = plan.fills; patch.fills = fills; hist[s.stage] = hist[s.stage].concat(Object.keys(plan.fills).map(function (id) { return 'f:' + id + ':'; })); }
+    if (plan.fills) { var fills = Object.assign({}, s.fills); fills[s.stage] = plan.fills; patch.fills = fills; }
     var then = Object.assign({}, s, patch), c = this.checkOf(then);
     if (check || (c && c.one && plan.prog.some(function (m) { return m.of === self.stepKey(then); }))) { Object.assign(patch, this.judgeStep(then)); }
     if (s.stage === 'solo' && from) { var said = kind === 'right' ? 'Robot' : 'Basketball'; patch.tried = (s.tried || []).indexOf(said) >= 0 ? s.tried : (s.tried || []).concat([said]); patch.opts = true; }
@@ -833,6 +828,8 @@ class Component extends DCLogic {
       res = r.right ? { kind: 'ok', text: c.praise, ring: [], good: [] } : { kind: 'no', text: r.text, ring: r.rings, good: [], role: r.trap ? 'trap' : null };
     } else {
       var f = (s.fills || {}).key || {}, named = KEY_ROW_WRONG.filter(function (w) { return sameRow(f, w.row); })[0];
+      // The row untouched is the state the module names first: «Лист пуст» with its words, and no mistake counted.
+      if (sameRow(f, {})) { return { verdict: { kind: 'info', title: 'Лист пуст', text: 'Tap a place of the row, then a toy among the options.' }, rings: [], good: [] }; }
       if (sameRow(f, KEY_ROW)) { res = { kind: 'ok', text: 'Drum > teddy bear > bell — the line from the heaviest to the lightest.', ring: [], good: ['order-1', 'order-2', 'order-3'] }; }
       else if (named) { res = { kind: 'no', text: named.text, ring: [], good: [] }; }
       else { res = { kind: 'no', text: 'Some places are empty, or a toy is off. Say the line heaviest first, along your rings.', ring: [], good: [] }; }
@@ -914,16 +911,14 @@ class Component extends DCLogic {
       { text: 'the tractor', thing: 'tractor', right: true, say: 'Nothing breaks. The tractor could be the heaviest.' },
       { text: 'the helicopter', thing: 'helicopter', right: true, say: 'Nothing breaks here either! The helicopter could be the heaviest too.' }
     ];
-    var said = function (o) { return WORDS[o] ? "“" + WORDS[o] + "”" : "the " + NAME[o]; };
     var tried = s.tried || [], lastTry = tried[tried.length - 1];
     var picks = s.forkPicks || [];
     if (s.stage === 'riddle') {
       s.ok = !!s.pick1;
-      s.verdict = s.pick1 === 'none' ? { kind: 'keep', title: 'Хорошо', text: 'Not sure yet? That’s fine — we’ll find out together.' }
-        : (s.pick1 ? { kind: 'keep', title: 'Запомнили', text: 'You chose ' + said(s.pick1) + '. Let’s keep it, and come back to it at the end.' } : null);
+      s.verdict = s.pick1 ? { kind: 'keep', title: 'Запомнено', text: 'You chose ' + (WORDS[s.pick1] || NAME[s.pick1]) + '. Let’s keep it, and come back to it at the end.' } : null;
     }
     if (s.stage === 'recog') {
-      var WHY = ['', 'That one finds a number that makes a sum — it is another class.', 'That one counts what is in a picture — it is Counting in a picture.'];
+      var WHY = ['', 'That one finds what a shape stands for — it is Shapes stand for numbers.','That one counts what is in a picture — it is Counting in a picture.'];
       s.ok = s.recog === 0;
       s.verdict = s.recog === null ? null : (s.ok ? { kind: 'ok', title: 'Верно', text: 'Yes! Two balances, a pan that goes down, and “which is the lightest?”.' } : { kind: 'no', title: 'Пока нет', text: WHY[s.recog] });
     }
@@ -972,7 +967,7 @@ class Component extends DCLogic {
     var isEnd = s.stage === 'end';
     var cur = isEnd ? null : ST[idx];
 
-    var POINT = { 'key-1': ['b1'], 'key-2': ['b1-right-teddy-bear'], 'key-3': ['b2-right-teddy-bear'], 'key-4': ['order-1'], 'fork-1': ['b1'], 'fork-2': ['b1', 'b2'], 'box-1': ['b1'], 'box-2': ['b1-right-bus'], 'box-3': ['b2-left-bus'] };
+    var POINT = { 'riddle-1': ['b1', 'b2'], 'key-1': ['b1'], 'key-2': ['b1-right-teddy-bear'], 'key-3': ['b2-right-teddy-bear'], 'key-4': ['order-1'], 'fork-1': ['b1'], 'fork-2': ['b1', 'b2'], 'box-1': ['b1'], 'box-2': ['b1-right-bus'], 'box-3': ['b2-left-bus'] };
     var pointAt = s.hint && !s.ok ? (POINT[s.stage + '-' + s.step] || []) : [];
     var plain = function (t) { return [{ t: t, hit: '' }]; };
 
@@ -1017,7 +1012,7 @@ class Component extends DCLogic {
       return { text: text, pick: pick, pressed: picked ? 'true' : 'false', bg: c.bg, fg: c.fg, ring: c.ring };
     };
 
-    var deco = { pick: null, tag: null };
+    var deco = { pick: null };
     var sc = sceneOf(s);
     var fillsNow = (s.fills || {})[s.stage] || {};
     var canFill = this.canFill(s);
@@ -1031,9 +1026,7 @@ class Component extends DCLogic {
       pip = ['I put the heaviest toys on the bottom shelf, and I never weigh in grams — only the balances tell. Which toy is the heaviest? Just try — there is no score for this one.'];
       nextOff = !s.ok;
       hintText = 'Which pan went down on each balance?';
-      deco.pick = s.pick1 && s.pick1 !== 'none' ? s.pick1 : null;
-      v.hasChoices = true; v.choicesCaption = 'Или';
-      v.choices = [choice('Пока не знаю', s.pick1 === 'none', 'neutral', function () { set({ pick1: 'none' }); })];
+      deco.pick = s.pick1 || null;
     }
 
     if (s.stage === 'key') {
@@ -1066,18 +1059,18 @@ class Component extends DCLogic {
           var on = picks.indexOf(j) >= 0;
           return choice(f.text, on, f.right ? 'right' : 'wrong', function () { set({ forkPicks: picks.filter(function (x) { return x !== j; }).concat([j]), verdict: null }); });
         });
-        if (s.ok) { pip = ['Two toys fit. What can you say?']; nextLabel = 'Дальше'; }
+        if (s.ok) { nextLabel = 'Дальше'; }
       } else {
         v.instr = 'Two toys fit. Tap what you can say among Pip’s options.';
         pip = ['The tractor fits, and the helicopter fits too. What can you say about the heaviest?'];
         hintText = 'Is there a balance with both the tractor and the helicopter?';
-        if (s.ok) { pip = ['Sometimes the balances do not tell — and saying so is the right answer.']; }
       }
     }
 
     if (s.stage === 'solo') {
-      v.showLadder = true; v.ladderText = 'Задача 1 из 4';
-      v.ladder = [0, 1, 2, 3].map(function (j) { return { bg: j === 0 ? '#0071E3' : '#FFFFFF', ring: j > 0 ? 'inset 0 0 0 1.5px #C7C7CC' : 'none' }; });
+      // The robot's task is the third of the four, after the pear and the animals.
+      v.showLadder = true; v.ladderText = 'Задача 3 из 4';
+      v.ladder = [0, 1, 2, 3].map(function (j) { return { bg: j < 2 ? '#34C759' : (j === 2 ? '#0071E3' : '#FFFFFF'), ring: j > 2 ? 'inset 0 0 0 1.5px #C7C7CC' : 'none' }; });
       v.segs = plain('Which toy is the heaviest?');
       v.instr = 'Your rings and row are notes: the answer goes in the blue button.';
       pip = ['Your turn. Two balances, and on one of them two basketballs. The answer goes in the blue button.'];
@@ -1128,32 +1121,27 @@ class Component extends DCLogic {
     }
 
     if (s.stage === 'box') {
-      var first = s.pick1 && s.pick1 !== 'none' && s.pick1 !== 'ship' ? s.pick1 : null;
+      // The lesson's file cannot name the riddle's guess: Шкатулка neither recalls it nor tags its option.
       if (!s.boxed) {
         v.segs = plain('Pip sorts the toys of a toy shop with an old pan balance. Which toy is the heaviest?');
         var BS = [
-          { instr: 'On each balance, tap the pan that went down.', pip: first ? ('The riddle’s balances again! At the start you chose ' + said(first) + '. Tap the pans that went down first.') : 'The riddle’s balances again! Tap the pans that went down first.', hint: 'Which pan went down?' },
+          { instr: 'On each balance, tap the pan that went down.', pip: 'The riddle’s balances again! Tap the pans that went down first.', hint: 'Which pan went down?' },
           { instr: 'Tap the toy you see on both balances — on each of them.', pip: 'Now join the balances: tap the toy that stands on both.', hint: 'Where else do you see this toy?' },
           { instr: 'Tap the heaviest toy among Pip’s options.', pip: 'Read along your rings. Which toy is the heaviest?', hint: 'Say both balances as one line: the ship, then …?' }
         ];
         var bs = BS[s.step - 1];
         v.instr = bs.instr; pip = [bs.pip]; hintText = bs.hint;
-        deco.tag = first;
         if (s.ok && s.step < 3) { nextLabel = 'Следующий шаг'; }
         if (s.ok && s.step === 3) {
           pip = ['Why the ship? Tell your grown-up — or choose the reason.'];
           v.hasChoices = true; v.choicesCaption = 'Почему корабль?';
-          var EX = [['The ship: the bus is heavier than the kite, and the ship is heavier than the bus.', 'right'], ['The bus: it went down on balance 1.', 'wrong'], ['The ship: it looks the biggest.', 'wrong']];
+          var EX = [['The ship: the bus is heavier than the kite, and the ship is heavier than the bus', 'right'], ['The bus: it went down on balance 1', 'wrong'], ['The ship: it looks the biggest', 'wrong'], ['I told my grown-up', 'right']];
           v.choices = EX.map(function (e, j) { return choice(e[0], s.explain === j, e[1], function () { set({ explain: j }); }); });
           if (s.explain === 1) { afterOk.push('Balance 1 says the bus is heavier than the kite. What does balance 2 say about the bus?'); }
           if (s.explain === 2) { afterOk.push('The balance knows, not the eye. Which balances tell you?'); }
-          if (s.explain === 0 || s.told) { afterOk.push('That’s it — two balances joined through the bus make one line.'); }
-          v.hasTold = true;
-          v.tell = function () { set({ told: !s.told }); };
-          v.toldText = s.told ? 'Рассказал(а) взрослому ✓' : 'Я рассказал(а) взрослому';
-          v.toldBg = s.told ? '#E3F5E8' : 'rgba(118,118,128,0.12)'; v.toldFg = s.told ? '#1F5F2C' : '#1D1D1F'; v.toldPressed = s.told ? 'true' : 'false';
+          if (s.explain === 0 || s.explain === 3) { afterOk.push('That’s it — two balances joined through the bus make one line.'); }
           nextLabel = 'Положить приём в шкатулку';
-          nextOff = !(s.explain === 0 || s.told);
+          nextOff = !(s.explain === 0 || s.explain === 3);
         }
       } else {
         sc = null;
@@ -1189,14 +1177,14 @@ class Component extends DCLogic {
       });
       var optTaps = s.stage === 'riddle' || canFill;
       G.opts = g.opts.map(function (o) {
-        var on = optTaps || self.takesTap(s, o.id), word = WORDS[o.option], mine = deco.pick === o.option, then = deco.tag === o.option;
+        var on = optTaps || self.takesTap(s, o.id), word = WORDS[o.option], mine = deco.pick === o.option;
         var sup = supposed === o.option, solo = s.soloPick === o.id;
         var ring = mine || solo ? '0 0 0 3px #FFFFFF, 0 0 0 5.5px #0071E3' : (sup ? '0 0 0 3px #FFFFFF, 0 0 0 5.5px #8E4EC6' : 'inset 0 0 0 1px #D1D1D6');
         var lifted = holds(o.id) || (s.rings || []).indexOf(o.id) >= 0;
         return { id: o.id, x: r1(o.x), y: r1(o.y), w: o.w, text: word || NAME[o.option], hasPic: !word, pic: word ? [] : PIC[o.option], ring: ring,
           tab: on ? '0' : '-1', cursor: cursorOf(on), tap: on ? function () { self.tapPart(o.id); } : null,
           pressed: mine || holds(o.id) ? 'true' : 'false', aria: (word || NAME[o.option]) + (holds(o.id) ? ' — ringed' : '') + (sup ? ' — supposed the heaviest' : ''),
-          hasTag: mine || then || sup, tag: mine ? 'мой выбор' : (sup ? 'пробуем' : 'в начале'), tagBg: mine ? '#0071E3' : (sup ? '#7A3EB8' : '#6E6E73'),
+          hasTag: mine || sup, tag: mine ? 'мой выбор' : 'пробуем', tagBg: mine ? '#0071E3' : '#7A3EB8',
           tagX: r1(o.x + o.w / 2), tagY: r1(o.y - 13 - (lifted ? 6 : 0)) };
       });
       if (sc.places) {
