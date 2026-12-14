@@ -88,7 +88,7 @@ The last done epic is E38, [docs/plan/E38.md](docs/plan/E38.md).
 | [x] | T705 | `spec`: бриф и макет урока `figure-counting` | Claude, проверяю я | да | — |
 | [ ] | T706 | `widgets` + `modules`: урок `figure-counting` | я + Claude | да | T693, T705 |
 | [x] | T707 | `spec`: бриф и макет урока `clocks` | Claude, проверяю я | да | — |
-| [ ] | T708 | `spec`: бриф и макет урока `calendar` | Claude, проверяю я | да | — |
+| [x] | T708 | `spec`: бриф и макет урока `calendar` | Claude, проверяю я | да | — |
 | [ ] | T709 | `widgets` + `modules`: урок `clocks` | я + Claude | да | T693, T707 |
 | [ ] | T710 | `widgets` + `modules`: урок `calendar` | я + Claude | да | T708, T709 |
 | [ ] | T711 | `spec`: бриф и макет урока `compare-groups` | Claude, проверяю я | да | — |
@@ -147,13 +147,6 @@ The last done epic is E38, [docs/plan/E38.md](docs/plan/E38.md).
 - **Сделать:** в `widgets` — `kinds/dots/parts.ts` и что T705 записал `dots`, с векторами и тестами; `lessons/figure-counting.yaml`, как T693; гейт; стенд.
 - **Как проверить:** как T693.
 - **Разделы:** бриф и макет `figure-counting`; T704.
-
-#### T708. `spec`: бриф и макет урока `calendar`
-
-- **Цель:** бриф `calendar` по R193 (Д332: одиночный выбор при тапе; прыжок `hop` по колесу дней); урок на `cycle` и его макет.
-- **Сделать:** как T707, для `draft/lesson-calendar/README.md` на `cycle` в его других режимах; части вида — те же, что записал T707, если он сделан раньше.
-- **Как проверить:** как T691.
-- **Разделы:** бриф `calendar`; T707.
 
 #### T709. `widgets` + `modules`: урок `clocks`
 
