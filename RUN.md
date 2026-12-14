@@ -80,7 +80,7 @@ The last done epic is E48, [docs/plan/E48.md](docs/plan/E48.md).
 | [ ] | T673 | `widgets` + `modules`: урок `count-objects` | я + Claude | да | T671, T672 |
 | [ ] | T674 | `spec`: бриф и макет урока `positions` | Claude, проверяю я | да | T665 |
 | [x] | T675 | `spec`: бриф и макет урока `pieces` | Claude, проверяю я | да | T665 |
-| [ ] | T676 | `spec`: бриф и макет урока `paths` | Claude, проверяю я | да | T665 |
+| [x] | T676 | `spec`: бриф и макет урока `paths` | Claude, проверяю я | да | T665 |
 | [x] | T677 | `spec`: бриф и макет урока `cutting` | Claude, проверяю я | да | T665 |
 | [ ] | T678 | `widgets`: `cells` для уроков `positions`, `pieces`, `paths`, `cutting` | Claude | да | T674, T675, T676, T677 |
 | [ ] | T679 | `modules`: урок `positions` | я + Claude | да | T671, T678 |
@@ -115,13 +115,6 @@ The last done epic is E48, [docs/plan/E48.md](docs/plan/E48.md).
 - **Сделать:** как T672, для `draft/lesson-positions/README.md` на `cells`; что `cells` не хватает — разделом «What this lesson needs…» для T678.
 - **Как проверить:** как T672.
 - **Разделы:** бриф `positions`; T664; T672 — образец задачи; строка 7.75 COORDINATION.md.
-
-#### T676. `spec`: бриф и макет урока `paths`
-
-- **Цель:** бриф `paths` ведёт ребёнка путём — открытым штрихом по клеткам (Д332); урок по правилу уроков и его макет.
-- **Сделать:** как T674, для `draft/lesson-paths/README.md` на `cells`.
-- **Как проверить:** как T672.
-- **Разделы:** бриф `paths`; T664; T674.
 
 #### T678. `widgets`: `cells` для уроков `positions`, `pieces`, `paths`, `cutting`
 
