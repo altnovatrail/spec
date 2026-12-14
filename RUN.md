@@ -85,7 +85,7 @@ The last done epic is E38, [docs/plan/E38.md](docs/plan/E38.md).
 | [ ] | T702 | `widgets` + `modules`: урок `number-puzzles` | я + Claude | да | T693, T701 |
 | [x] | T703 | `spec`: бриф и макет урока `who-has-what` | Claude, проверяю я | да | — |
 | [ ] | T704 | `widgets` + `modules`: урок `who-has-what` | я + Claude | да | T693, T703 |
-| [ ] | T705 | `spec`: бриф и макет урока `figure-counting` | Claude, проверяю я | да | — |
+| [x] | T705 | `spec`: бриф и макет урока `figure-counting` | Claude, проверяю я | да | — |
 | [ ] | T706 | `widgets` + `modules`: урок `figure-counting` | я + Claude | да | T693, T705 |
 | [x] | T707 | `spec`: бриф и макет урока `clocks` | Claude, проверяю я | да | — |
 | [ ] | T708 | `spec`: бриф и макет урока `calendar` | Claude, проверяю я | да | — |
@@ -147,13 +147,6 @@ The last done epic is E38, [docs/plan/E38.md](docs/plan/E38.md).
 - **Сделать:** в `widgets` — `kinds/logic/parts.ts` и что T703 записал `logic`, с векторами и тестами; `lessons/who-has-what.yaml`, как T693; гейт; стенд.
 - **Как проверить:** как T693.
 - **Разделы:** бриф и макет `who-has-what`; `kinds/*/parts.ts` `widgets` — образец; T693.
-
-#### T705. `spec`: бриф и макет урока `figure-counting`
-
-- **Цель:** бриф `figure-counting` по R193 (Д332: одиночный выбор при тапе; группа, что держит ход вида); первый урок на `dots` и его макет.
-- **Сделать:** как T691, для `draft/lesson-figure-counting/README.md` на `dots`; что `dots` не хватает, и его части для гейта — разделом «What this lesson needs…»; `dots` нужен и `matchsticks` E50 — решения вида брифу записать так, чтобы E50 их взял.
-- **Как проверить:** как T691.
-- **Разделы:** бриф `figure-counting`; R189, R193; Д332; `kinds/dots/` `widgets`.
 
 #### T706. `widgets` + `modules`: урок `figure-counting`
 
