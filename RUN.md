@@ -78,7 +78,7 @@ The last done epic is E38, [docs/plan/E38.md](docs/plan/E38.md).
 | [x] | T695 | `spec`: бриф и макет урока `mirror-and-turn` | Claude, проверяю я | да | — |
 | [x] | T696 | `widgets` + `modules`: урок `mirror-and-turn` | я + Claude | да | T693, T695 |
 | [x] | T697 | `spec`: бриф и макет урока `shape-sums` | Claude, проверяю я | да | — |
-| [ ] | T698 | `widgets` + `modules`: урок `shape-sums` | я + Claude | да | T693, T697 |
+| [x] | T698 | `widgets` + `modules`: урок `shape-sums` | я + Claude | да | T693, T697 |
 | [x] | T699 | `spec`: бриф и макет урока `cubes-and-dice` | Claude, проверяю я | да | — |
 | [ ] | T700 | `widgets` + `modules`: урок `cubes-and-dice` | я + Claude | да | T693, T699 |
 | [x] | T701 | `spec`: бриф и макет урока `number-puzzles` | Claude, проверяю я | да | — |
@@ -98,13 +98,6 @@ The last done epic is E38, [docs/plan/E38.md](docs/plan/E38.md).
 | [x] | T715 | `spec`: бриф и макет урока `dominoes` | Claude, проверяю я | да | — |
 | [ ] | T716 | `widgets` + `modules`: урок `dominoes` | я + Claude | да | T693, T715 |
 | [ ] | T717 | Закрытие яруса правил: гейт, выпуск, деплой, строка E50 | я + Claude | — | T690–T716 |
-
-#### T698. `widgets` + `modules`: урок `shape-sums`
-
-- **Цель:** урок `shape-sums` в `olympiad-tasks-1`.
-- **Сделать:** в `widgets` — что T697 записал `balance`; `lessons/shape-sums.yaml`, как T693; гейт; стенд.
-- **Как проверить:** как T693.
-- **Разделы:** бриф и макет `shape-sums`; Д44 `widgets`; T684 (E38).
 
 #### T700. `widgets` + `modules`: урок `cubes-and-dice`
 
