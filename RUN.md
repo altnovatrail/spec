@@ -79,7 +79,7 @@ The last done epic is E38, [docs/plan/E38.md](docs/plan/E38.md).
 | [ ] | T696 | `widgets` + `modules`: урок `mirror-and-turn` | я + Claude | да | T693, T695 |
 | [ ] | T697 | `spec`: бриф и макет урока `shape-sums` | Claude, проверяю я | да | — |
 | [ ] | T698 | `widgets` + `modules`: урок `shape-sums` | я + Claude | да | T693, T697 |
-| [ ] | T699 | `spec`: бриф и макет урока `cubes-and-dice` | Claude, проверяю я | да | — |
+| [x] | T699 | `spec`: бриф и макет урока `cubes-and-dice` | Claude, проверяю я | да | — |
 | [ ] | T700 | `widgets` + `modules`: урок `cubes-and-dice` | я + Claude | да | T693, T699 |
 | [ ] | T701 | `spec`: бриф и макет урока `number-puzzles` | Claude, проверяю я | да | — |
 | [ ] | T702 | `widgets` + `modules`: урок `number-puzzles` | я + Claude | да | T693, T701 |
@@ -133,13 +133,6 @@ The last done epic is E38, [docs/plan/E38.md](docs/plan/E38.md).
 - **Сделать:** в `widgets` — что T697 записал `balance`; `lessons/shape-sums.yaml`, как T693; гейт; стенд.
 - **Как проверить:** как T693.
 - **Разделы:** бриф и макет `shape-sums`; Д44 `widgets`; T684 (E38).
-
-#### T699. `spec`: бриф и макет урока `cubes-and-dice`
-
-- **Цель:** бриф `cubes-and-dice` по R193 (Д332: одиночный выбор при тапе); второй урок на `solids` и его макет.
-- **Сделать:** как T691, для `draft/lesson-cubes-and-dice/README.md` на `solids`; кубики брифа и макета сверены с настоящим кубиком (строка 3.15 COORDINATION.md); что `solids` не хватает — разделом «What this lesson needs…».
-- **Как проверить:** как T691.
-- **Разделы:** бриф `cubes-and-dice`; R189, R193; Д332; строка 3.15 COORDINATION.md; T685 (E38) — урок на `solids`.
 
 #### T700. `widgets` + `modules`: урок `cubes-and-dice`
 
