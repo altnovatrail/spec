@@ -93,25 +93,11 @@ The last done epic is E38, [docs/plan/E38.md](docs/plan/E38.md).
 | [x] | T710 | `widgets` + `modules`: урок `calendar` | я + Claude | да | T708, T709 |
 | [x] | T711 | `spec`: бриф и макет урока `compare-groups` | Claude, проверяю я | да | — |
 | [x] | T712 | `spec`: бриф и макет урока `legs-and-ears` | Claude, проверяю я | да | — |
-| [ ] | T713 | `widgets` + `modules`: урок `compare-groups` | я + Claude | да | T693, T711 |
-| [ ] | T714 | `widgets` + `modules`: урок `legs-and-ears` | я + Claude | да | T712, T713 |
+| [x] | T713 | `widgets` + `modules`: урок `compare-groups` | я + Claude | да | T693, T711 |
+| [x] | T714 | `widgets` + `modules`: урок `legs-and-ears` | я + Claude | да | T712, T713 |
 | [x] | T715 | `spec`: бриф и макет урока `dominoes` | Claude, проверяю я | да | — |
 | [ ] | T716 | `widgets` + `modules`: урок `dominoes` | я + Claude | да | T693, T715 |
 | [ ] | T717 | Закрытие яруса правил: гейт, выпуск, деплой, строка E50 | я + Claude | — | T690–T716 |
-
-#### T713. `widgets` + `modules`: урок `compare-groups`
-
-- **Цель:** урок `compare-groups` в `olympiad-tasks-1`.
-- **Сделать:** в `widgets` — `kinds/bars/parts.ts` (для обоих уроков `bars`) и что T711 записал `bars`, с векторами и тестами; `lessons/compare-groups.yaml`, как T693; гейт; стенд.
-- **Как проверить:** как T693.
-- **Разделы:** бриф и макет `compare-groups`; бриф `legs-and-ears`; T704.
-
-#### T714. `widgets` + `modules`: урок `legs-and-ears`
-
-- **Цель:** урок `legs-and-ears` в `olympiad-tasks-1`.
-- **Сделать:** в `widgets` — что T712 записал `bars` сверх T713; `lessons/legs-and-ears.yaml`, как T693; гейт; стенд.
-- **Как проверить:** как T693.
-- **Разделы:** бриф и макет `legs-and-ears`; T713.
 
 #### T716. `widgets` + `modules`: урок `dominoes`
 
