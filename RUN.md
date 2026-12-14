@@ -90,7 +90,7 @@ The last done epic is E38, [docs/plan/E38.md](docs/plan/E38.md).
 | [x] | T707 | `spec`: бриф и макет урока `clocks` | Claude, проверяю я | да | — |
 | [x] | T708 | `spec`: бриф и макет урока `calendar` | Claude, проверяю я | да | — |
 | [x] | T709 | `widgets` + `modules`: урок `clocks` | я + Claude | да | T693, T707 |
-| [ ] | T710 | `widgets` + `modules`: урок `calendar` | я + Claude | да | T708, T709 |
+| [x] | T710 | `widgets` + `modules`: урок `calendar` | я + Claude | да | T708, T709 |
 | [x] | T711 | `spec`: бриф и макет урока `compare-groups` | Claude, проверяю я | да | — |
 | [x] | T712 | `spec`: бриф и макет урока `legs-and-ears` | Claude, проверяю я | да | — |
 | [ ] | T713 | `widgets` + `modules`: урок `compare-groups` | я + Claude | да | T693, T711 |
@@ -98,13 +98,6 @@ The last done epic is E38, [docs/plan/E38.md](docs/plan/E38.md).
 | [x] | T715 | `spec`: бриф и макет урока `dominoes` | Claude, проверяю я | да | — |
 | [ ] | T716 | `widgets` + `modules`: урок `dominoes` | я + Claude | да | T693, T715 |
 | [ ] | T717 | Закрытие яруса правил: гейт, выпуск, деплой, строка E50 | я + Claude | — | T690–T716 |
-
-#### T710. `widgets` + `modules`: урок `calendar`
-
-- **Цель:** урок `calendar` в `olympiad-tasks-1`.
-- **Сделать:** в `widgets` — что T708 записал `cycle` сверх T709; `lessons/calendar.yaml`, как T693; гейт; стенд.
-- **Как проверить:** как T693.
-- **Разделы:** бриф и макет `calendar`; T709.
 
 #### T713. `widgets` + `modules`: урок `compare-groups`
 
