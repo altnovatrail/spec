@@ -89,7 +89,7 @@ The last done epic is E48, [docs/plan/E48.md](docs/plan/E48.md).
 | [ ] | T682 | `modules`: урок `cutting` | я + Claude | да | T671, T678 |
 | [x] | T683 | `spec`: бриф и макет урока `balance` | Claude, проверяю я | да | T665 |
 | [ ] | T684 | `widgets` + `modules`: урок `balance` | я + Claude | да | T671, T683 |
-| [ ] | T685 | `spec`: бриф и макет урока `views` | Claude, проверяю я | да | T665 |
+| [x] | T685 | `spec`: бриф и макет урока `views` | Claude, проверяю я | да | T665 |
 | [ ] | T686 | `widgets` + `modules`: урок `views` | я + Claude | да | T671, T685 |
 | [x] | T687 | `spec`: бриф и макет урока `rules` | Claude, проверяю я | да | T665 |
 | [ ] | T688 | `widgets` + `module-kit` + `modules`: урок `rules` | я + Claude | да | T671, T687 |
@@ -145,13 +145,6 @@ The last done epic is E48, [docs/plan/E48.md](docs/plan/E48.md).
 - **Как проверить:** `xrepo test widgets --epic e38`, `xrepo test modules --epic e38`; стенд — автор; `/code-review high`.
 - **Разделы:** бриф и макет `balance`; Д44 `widgets`; T671.
 - **Из T683:** жест и ручки ходов (Д44 `widgets`) уроку не нужны; `balance` не хватает: скрыть строку цепочки целиком с сохранением её места (шаги 1–3), на шаге 4 тап по варианту без выбранного места ничего не делает (`chosen` не портит состояние), строка `docs/architecture.md` `widgets` о связи — двумя кольцами; на стенде — тап по части, окольцованной раньше, на шаге состояния уходит виджету (`canvas`); варианты задачи Сам видны дважды — проверить.
-
-#### T685. `spec`: бриф и макет урока `views`
-
-- **Цель:** урок `views` по правилу уроков и его макет.
-- **Сделать:** как T672, для `draft/lesson-views/README.md` на `solids`; постройка Ключа — задний ряд 1, 1, 0, передний 3, 0, 1 (строка 3.16 COORDINATION.md).
-- **Как проверить:** как T672.
-- **Разделы:** бриф `views`; T664; T672; строка 3.16 COORDINATION.md.
 
 #### T686. `widgets` + `modules`: урок `views`
 
