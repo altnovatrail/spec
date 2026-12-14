@@ -1,0 +1,30 @@
+{
+  "check": {
+    "tap": "cross_out",
+    "tap_on": [
+      "coin-2"
+    ],
+    "others": "ignored",
+    "places": [
+      {
+        "place": "coin-2",
+        "mark": "cross_out"
+      }
+    ],
+    "otherwise": "Which coin is not worth 5?"
+  },
+  "stayed": [
+    {
+      "place": "coin-5b",
+      "mark": "loop"
+    }
+  ],
+  "marks": [
+    {
+      "place": "coin-2",
+      "mark": "cross_out"
+    }
+  ],
+  "verdict": "right",
+  "laid": []
+}

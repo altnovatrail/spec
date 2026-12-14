@@ -630,8 +630,10 @@ export function lessonRuleBreaches(lesson) {
 // or a part whose mark stays from an earlier step of its stage, as no stroke on a part is read and a
 // part takes a tap only where its step names it; no part that takes a tap holds a mark that stays,
 // as that mark is fixed; a single choice expects a ring on a part that takes its tap, and has no
-// words for one left unringed; the marks the program lays stand only with a tap of cross_out or
-// tick, each on a part no entry of places names, once; and a step that does not ignore others
+// words for one left unringed, by none or by no mark on an option; after a single choice of more
+// than one option, which holds the ring is the learner's, so a later step of its stage names none
+// of them, a word of its own aside, and ignores others; the marks the program lays stand only with
+// a tap of cross_out or tick, each on a part no entry of places names, once; and a step that does not ignore others
 // expects every mark an earlier step of its stage expects or lays, as those marks stay for the
 // stage (lesson.step-places); and a fork has a right option
 // (lesson.fork-right). What only the kind knows — its parts, moves and states — is the gate's.
@@ -642,6 +644,9 @@ function interactiveBreaches(segment, where, breaches) {
   const viewed = new Set();
   // The marks the earlier steps of each stage expect or lay, by place, which stay for it.
   const stays = new Map();
+  // The options of the earlier single choices of each stage of more than one option: one holds the
+  // ring, which no step can say, and each is fixed.
+  const chosen = new Map();
   for (const [n, step] of steps.entries()) {
     const at = `${where}/walkthrough/steps/${n}`;
     const scene = step.view?.scene;
@@ -663,8 +668,12 @@ function interactiveBreaches(segment, where, breaches) {
       // A tap of tick puts ✓ and turns it to ✗: a part takes either.
       const tapped = tap === "tick" ? ["tick", "cross"] : [tap];
       const earlier = stays.get(step.stage) ?? new Map();
+      const among = chosen.get(step.stage) ?? new Set();
       const tapOn = step.marks.tap_on ?? [];
       const takes = (place) => !isWord(place) && tapOn.includes(place);
+      const option = [...step.marks.places, ...(step.marks.wrong ?? []), ...(step.marks.lays ?? []), ...tapOn.map((place) => ({ place }))].find((entry) => !isWord(entry.place) && among.has(entry.place));
+      if (option) set("lesson.step-places", `${at}/marks: ${JSON.stringify(option.place)} is an option of an earlier single choice of the stage ${step.stage}, which may hold its ring or none, so no later step names it`);
+      if (among.size > 0 && step.marks.others !== "ignored") set("lesson.step-places", `${at}/marks/others: an earlier single choice of the stage ${step.stage} takes its ring on any of ${JSON.stringify([...among])}, which no later step can expect, so the step ignores others`);
       // A part outside tap_on is read only for a mark that stays from an earlier step of the stage:
       // in places with that mark, in wrong only where places names it.
       const stayed = (entry, inPlaces) => earlier.has(entry.place) && (inPlaces ? earlier.get(entry.place) === entry.mark : expected.includes(entry.place));
@@ -678,10 +687,12 @@ function interactiveBreaches(segment, where, breaches) {
       if (untapped) set("lesson.step-places", `${at}/marks/wrong: ${JSON.stringify(untapped.place)} with ${untapped.mark}, but on a step of tap ${tap} a part of tap_on takes that mark alone`);
       const fixed = tapOn.find((place) => earlier.has(place));
       if (fixed !== undefined) set("lesson.step-places", `${at}/marks/tap_on: an earlier step of the stage ${step.stage} expects or lays ${earlier.get(fixed)} on ${JSON.stringify(fixed)}, which stays fixed and takes no tap`);
+      const options = step.marks.pick === "one" ? step.marks.places.filter((entry) => takes(entry.place) && entry.mark === "loop").map((entry) => entry.place) : [];
       if (step.marks.pick === "one") {
-        if (!step.marks.places.some((entry) => takes(entry.place) && entry.mark === "loop")) set("lesson.step-places", `${at}/marks/places: a single choice expects loop on no part of tap_on, so no ring is right`);
-        const unringed = (step.marks.wrong ?? []).find((entry) => takes(entry.place) && entry.mark === "none");
-        if (unringed) set("lesson.step-places", `${at}/marks/wrong: ${JSON.stringify(unringed.place)} with none, but an option left unringed is no mistake of a single choice`);
+        if (options.length === 0) set("lesson.step-places", `${at}/marks/places: a single choice expects loop on no part of tap_on, so no ring is right`);
+        // An entry with no mark on an option matches only while it lacks its ring, as none does.
+        const unringed = (step.marks.wrong ?? []).find((entry) => takes(entry.place) && (entry.mark === "none" || (entry.mark === undefined && options.includes(entry.place))));
+        if (unringed) set("lesson.step-places", `${at}/marks/wrong: ${JSON.stringify(unringed.place)} with ${unringed.mark ?? "no mark"}, but an option left unringed is no mistake of a single choice`);
       }
       const laid = step.marks.lays ?? [];
       if (laid.length > 0 && tap !== "cross_out" && tap !== "tick") set("lesson.step-places", `${at}/marks/lays: the program lays marks only on a step of tap of cross_out or tick, as a ring it laid and a ring tapped would be one mark`);
@@ -697,8 +708,10 @@ function interactiveBreaches(segment, where, breaches) {
         const dropped = [...earlier].find(([key, mark]) => own.get(key) !== mark);
         if (dropped) set("lesson.step-places", `${at}/marks/places: an earlier step of the stage ${step.stage} expects or lays ${dropped[1]} on ${JSON.stringify(dropped[0])}, which stays for the stage, and the step neither expects it nor ignores others`);
       }
-      for (const entry of [...step.marks.places, ...laid]) earlier.set(entry.place, entry.mark);
+      const unknown = options.length > 1 ? new Set(options) : new Set();
+      for (const entry of [...step.marks.places, ...laid]) if (!unknown.has(entry.place)) earlier.set(entry.place, entry.mark);
       stays.set(step.stage, earlier);
+      chosen.set(step.stage, new Set([...among, ...unknown]));
     }
     if (step.fork && !step.fork.options.some((option) => option.right === true)) set("lesson.fork-right", `${at}/fork: no option is right`);
   }

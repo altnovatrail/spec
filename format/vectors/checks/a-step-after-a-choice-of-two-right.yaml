@@ -1,0 +1,16 @@
+# After a single choice of two coins of 5, the learner's ring stays on the second, the first stays
+# unringed: the next step of the stage names neither and ignores others, and crossing out the coin
+# of 2 is right.
+check:
+  tap: cross_out
+  tap_on: [coin-2]
+  others: ignored
+  places:
+    - {place: coin-2, mark: cross_out}
+  otherwise: Which coin is not worth 5?
+stayed:
+  - {place: coin-5b, mark: loop}
+marks:
+  - {place: coin-2, mark: cross_out}
+verdict: right
+laid: []
