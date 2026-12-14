@@ -90,17 +90,10 @@ The last done epic is E48, [docs/plan/E48.md](docs/plan/E48.md).
 | [x] | T683 | `spec`: бриф и макет урока `balance` | Claude, проверяю я | да | T665 |
 | [x] | T684 | `widgets` + `modules`: урок `balance` | я + Claude | да | T671, T683 |
 | [x] | T685 | `spec`: бриф и макет урока `views` | Claude, проверяю я | да | T665 |
-| [ ] | T686 | `widgets` + `modules`: урок `views` | я + Claude | да | T671, T685 |
+| [x] | T686 | `widgets` + `modules`: урок `views` | я + Claude | да | T671, T685 |
 | [x] | T687 | `spec`: бриф и макет урока `rules` | Claude, проверяю я | да | T665 |
 | [ ] | T688 | `widgets` + `module-kit` + `modules`: урок `rules` | я + Claude | да | T671, T687 |
 | [ ] | T689 | Закрытие яруса основ: гейт, выпуск, деплой, строки E49 и E50 | я + Claude | — | T664–T688 |
-
-#### T686. `widgets` + `modules`: урок `views`
-
-- **Цель:** урок `views` в `olympiad-tasks-1`.
-- **Сделать:** в `widgets` — что T685 записал `solids`, с векторами и тестами; `lessons/views.yaml`, как T671 (строка 3.16 COORDINATION.md закрывается в части `views`); гейт; стенд.
-- **Как проверить:** `xrepo test widgets --epic e38`, `xrepo test modules --epic e38`; стенд — автор; `/code-review high`.
-- **Разделы:** бриф и макет `views`; T671; строка 3.16 COORDINATION.md.
 
 #### T688. `widgets` + `module-kit` + `modules`: урок `rules`
 
