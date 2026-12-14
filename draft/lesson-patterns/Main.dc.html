@@ -480,7 +480,9 @@ var BEAD = {
 // The scenes of `line`: the things on the places ('?' asked, '' empty), and Pip's box.
 var RIDDLE = ['blue', 'yellow', 'yellow', 'blue', 'yellow', 'yellow', 'blue', '?'];
 var KEY9 = ['red', 'red', 'blue', 'red', 'red', 'blue', 'red', 'red', '?'];
-var KEY12 = ['red', 'red', 'blue', 'red', 'red', 'blue', 'red', 'red', '', '', '', ''];
+var KEY12 = ['red', 'red', 'blue', 'red', 'red', 'blue', 'red', 'red', '?', '', '', ''];
+// A place the child fills from the box: an empty one, or the '?' the step asks, which stays a '?' until filled.
+var isOpen = function (b) { return b === '' || b === '?'; };
 var KEY4 = { 9: 'blue', 10: 'red', 11: 'red', 12: 'blue' };
 var FORK = ['red', 'blue', 'yellow', 'yellow', 'red', 'blue', 'yellow', '?'];
 var SOLO = ['red', 'red', 'blue', 'red', 'red', 'blue', '', '', '', '', '', ''];
@@ -642,7 +644,7 @@ class Component extends DCLogic {
     if (!this.canFill(s)) { return; }
     var sc = sceneOf(s), f = (s.fills || {})[st] || {};
     if (isPlace(id)) {
-      if (sc.beads[Number(id) - 1] === '') { this.put({ sel: s.sel === id ? null : id }); }
+      if (isOpen(sc.beads[Number(id) - 1])) { this.put({ sel: s.sel === id ? null : id }); }
       return;
     }
     if (isBead(id) && s.sel) {
@@ -900,7 +902,7 @@ class Component extends DCLogic {
       adultBtnBg: s.pop === 'adult' ? '#FBE5EC' : 'rgba(118,118,128,0.12)',
       canDraw: drawStage, cursor: s.tool === 'eraser' ? 'cell' : 'crosshair',
       inkAria: tapNow ? (tapNow.one ? 'Лист: перо — черновик; нажми бусину коробки' : (tapNow.tap === 'bar' ? 'Лист: перо — черновик; нажми между бусинами — черта, ещё раз — снять' : 'Лист: перо — черновик; нажми бусину — кольцо, ещё раз — снять'))
-        : (this.canFill(s) ? 'Лист: перо — черновик; нажми на пустое место, потом на бусину коробки' : 'Лист: перо — черновик'),
+        : (this.canFill(s) ? (s.stage === 'key' ? 'Лист: перо — черновик; нажми на «?» или пустое место, потом на бусину коробки' : 'Лист: перо — черновик; нажми на пустое место, потом на бусину коробки') : 'Лист: перо — черновик'),
       pen: function () { set({ tool: 'pen' }); }, eraser: function () { set({ tool: 'eraser' }); },
       penOn: s.tool === 'pen' ? 'true' : 'false', eraserOn: s.tool === 'eraser' ? 'true' : 'false',
       penBg: s.tool === 'pen' ? '#0071E3' : 'transparent', penFg: s.tool === 'pen' ? '#FFFFFF' : '#1D1D1F',
@@ -1076,7 +1078,7 @@ class Component extends DCLogic {
       var g = geom(sc, phone);
       v.showLine = true;
       v.widgetAria = 'Виджет «Линия»: ' + (sc.ring ? 'ожерелье из ' : 'ряд из ') + g.n + ' мест и коробка Пипа';
-      var thingAt = function (id) { var b = sc.beads[Number(id) - 1]; return b || fillsNow[id] || ''; };
+      var thingAt = function (id) { var b = sc.beads[Number(id) - 1]; return isOpen(b) ? (fillsNow[id] || b) : b; };
       var good = s.good || [], progNow = self.progOf(s);
       var holds = function (id, mark) { return progNow.some(function (m) { return m.place === id && m.mark === mark; }); };
       var r2 = function (x) { return Math.round(x * 10) / 10; };
@@ -1087,13 +1089,13 @@ class Component extends DCLogic {
       G.places = g.places.map(function (p) {
         var t = thingAt(p.id), bw = 0, o;
         if (t && t !== '?') { o = { bg: BEAD[t].fill, fg: BEAD[t].fg, letter: BEAD[t].letter, border: '0', ring: s.sel === p.id ? '0 0 0 3px #FFFFFF, 0 0 0 5.5px #0071E3' : 'inset 0 0 0 1px rgba(0,0,0,0.18)', aria: s.sel === p.id ? t + ', chosen' : t }; }
-        else if (t === '?') { bw = 1.5; o = { bg: '#F2F2F7', fg: '#3A3A3C', letter: '?', border: '1.5px solid #AEAEB2', ring: 'none', aria: '?' }; }
-        else if (s.sel === p.id) { bw = 2; o = { bg: '#E5F0FF', fg: '#0058B8', letter: '', border: '2px solid #0071E3', ring: 'none', aria: 'empty, chosen' }; }
+        else if (t === '?' && s.sel !== p.id) { bw = 1.5; o = { bg: '#F2F2F7', fg: '#3A3A3C', letter: '?', border: '1.5px solid #AEAEB2', ring: 'none', aria: '?' }; }
+        else if (s.sel === p.id) { bw = 2; o = { bg: '#E5F0FF', fg: '#0058B8', letter: t, border: '2px solid #0071E3', ring: 'none', aria: t === '?' ? '?, chosen' : 'empty, chosen' }; }
         else { bw = 1.5; o = { bg: '#FFFFFF', fg: '#1D1D1F', letter: '', border: '1.5px dashed #AEAEB2', ring: 'none', aria: 'empty' }; }
         if (deco.orange.indexOf(p.id) >= 0) { o.ring = '0 0 0 3px #FFFFFF, 0 0 0 5.5px #FF9F0A'; }
         if (good.indexOf(p.id) >= 0) { o.ring = '0 0 0 3px #FFFFFF, 0 0 0 5.5px #34C759'; }
         if (holds(p.id, 'loop')) { o.aria += ' — ringed'; }
-        var tappable = (canFill && sc.beads[Number(p.id) - 1] === '') || self.takesTap(s, p.id);
+        var tappable = (canFill && isOpen(sc.beads[Number(p.id) - 1])) || self.takesTap(s, p.id);
         var gh = deco.ghosts[p.id];
         return {
           id: p.id, tx: r2(p.tx), ty: r2(p.ty), tw: p.tw, th: p.th, d: p.d, bx: r2((p.tw - p.d) / 2), by: r2((p.th - p.d) / 2),

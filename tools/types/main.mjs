@@ -139,10 +139,24 @@ export function pageFiles(root) {
 // when the format has no such vectors.
 export const MARKS_DIR = "types/marks";
 export function marksFiles(root) {
-  const vectors = path.join(root, "format", "vectors", "marks");
+  return vectorJsonFiles(root, "marks", MARKS_DIR);
+}
+
+// The vectors of the check marks and of taps as JSON, as those of the reading of marks: each case,
+// format/vectors/checks/<case>.yaml and format/vectors/taps/<case>.yaml, as types/checks/<case>.json
+// and types/taps/<case>.json, which the npm package carries.
+export const CHECKS_DIR = "types/checks";
+export const TAPS_DIR = "types/taps";
+export function checksFiles(root) {
+  return [...vectorJsonFiles(root, "checks", CHECKS_DIR), ...vectorJsonFiles(root, "taps", TAPS_DIR)];
+}
+
+// Each case of format/vectors/<folder>/ as JSON under dir; none when the format has no such vectors.
+function vectorJsonFiles(root, folder, dir) {
+  const vectors = path.join(root, "format", "vectors", folder);
   if (!fs.existsSync(vectors)) return [];
   const cases = fs.readdirSync(vectors).filter((name) => name.endsWith(".yaml")).sort(byCodeUnits);
-  return cases.map((name) => [`${MARKS_DIR}/${name.replace(/\.yaml$/, ".json")}`, jsonOf(root, `format/vectors/marks/${name}`)]);
+  return cases.map((name) => [`${dir}/${name.replace(/\.yaml$/, ".json")}`, jsonOf(root, `format/vectors/${folder}/${name}`)]);
 }
 
 // The closed list of areas as JSON, for code that reads no YAML: format/areas.yaml as
@@ -180,7 +194,7 @@ export function generate(root) {
   const consentAge = { model: buildModel(ages.schemas, [], ages.options), version: ages.version };
   const exportPart = readExport(root);
   const exported = { model: buildModel(exportPart.schemas, [], exportPart.options), version: exportPart.version };
-  const files = new Map([...goFiles(model, version, admission, deployment, legal, consentAge, exported), ...tsFiles(model, version, admission, deployment, legal, consentAge, exported), ...pageFiles(root), ...areasFiles(root), ...marksFiles(root), ...iconsFiles(root)]);
+  const files = new Map([...goFiles(model, version, admission, deployment, legal, consentAge, exported), ...tsFiles(model, version, admission, deployment, legal, consentAge, exported), ...pageFiles(root), ...areasFiles(root), ...marksFiles(root), ...iconsFiles(root), ...checksFiles(root)]);
   return { model, admission: admission.model, deployment: deployment.model, legal: legal.model, consentAge: consentAge.model, exported: exported.model, files };
 }
 

@@ -1,6 +1,6 @@
 # error: minItems at #/description
 # A module with nothing to say of itself leaves description out rather than writing an empty list.
-module_format_version: "0.7"
+module_format_version: "0.8"
 id: example/number-puzzles
 version: "0.1.0"
 title: Number puzzles

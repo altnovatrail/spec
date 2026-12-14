@@ -1,6 +1,6 @@
 # The bundle's file of cells reads the version 2.0 of its scene schema, and the task paint-two-cells
 # writes its scene by the major version 1.
-module_format_version: "0.7"
+module_format_version: "0.8"
 id: example/with-a-widget
 version: "0.1.0"
 title: A module with widgets

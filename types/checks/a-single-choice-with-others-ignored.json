@@ -1,0 +1,36 @@
+{
+  "check": {
+    "tap": "loop",
+    "pick": "one",
+    "tap_on": [
+      "coin-2",
+      "coin-5a",
+      "coin-5b"
+    ],
+    "others": "ignored",
+    "places": [
+      {
+        "place": "coin-5a",
+        "mark": "loop"
+      },
+      {
+        "place": "coin-5b",
+        "mark": "loop"
+      }
+    ],
+    "otherwise": "Which coin is worth 5?"
+  },
+  "stayed": [],
+  "marks": [
+    {
+      "place": "coin-2",
+      "mark": "loop"
+    }
+  ],
+  "verdict": "not_yet",
+  "text": "Which coin is worth 5?",
+  "trap": false,
+  "rings": [
+    "coin-2"
+  ]
+}

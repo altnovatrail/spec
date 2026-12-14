@@ -99,12 +99,14 @@ segments:
             hint: {handle: highlight, arguments: {parts: [A]}}
             marks:
               tap: cross_out
-              tap_on: [cards]
+              tap_on: [A, B, C, D, E]
               places:
+                - {place: horns, mark: mark}
+                - {place: no-hat, mark: mark}
                 - {place: C, mark: cross_out}
                 - {place: D, mark: cross_out}
-              others: ignored
               wrong:
+                - {place: B, mark: cross_out, text: B has horns. Tap only the creatures with no horns.}
                 - {place: C, mark: none, text: C has no horns. Tap it too.}
                 - {place: D, mark: none, text: D has no horns. Tap it too.}
               otherwise: Tap only the creatures with no horns.
@@ -124,7 +126,7 @@ segments:
             hint: {handle: highlight, arguments: {parts: [A]}}
             marks:
               tap: cross_out
-              tap_on: [cards]
+              tap_on: [A, B, E]
               places:
                 - {place: horns, mark: mark}
                 - {place: no-hat, mark: mark}
@@ -148,7 +150,8 @@ segments:
             hint: {handle: highlight, arguments: {parts: ["row:A"]}}
             marks:
               tap: tick
-              tap_on: ["col:horns", "col:no-hat"]
+              tap_on: ["cell:A:horns", "cell:A:no-hat", "cell:B:horns", "cell:B:no-hat", "cell:C:horns", "cell:C:no-hat",
+                       "cell:D:horns", "cell:D:no-hat", "cell:E:horns", "cell:E:no-hat"]
               others: ignored
               places:
                 - {place: "cell:A:horns", mark: tick}
@@ -185,7 +188,7 @@ segments:
             view: {scene: horns_no_hat, moves: []}
             marks:
               tap: loop
-              tap_on: [cards]
+              tap_on: [A, B, C, D, E]
               places:
                 - {place: A, mark: loop}
                 - {place: B, mark: loop}

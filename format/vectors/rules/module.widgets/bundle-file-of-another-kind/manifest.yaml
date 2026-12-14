@@ -1,5 +1,5 @@
 # The bundle's file of cards names the kind cells: it is not the file of the bundle beside it.
-module_format_version: "0.7"
+module_format_version: "0.8"
 id: example/with-a-widget
 version: "0.1.0"
 title: A module with widgets

@@ -58,6 +58,8 @@ From 0.31.0 on, it holds the test vectors of the reading of marks too, `@altnova
 
 From 0.31.0 on, it holds the closed list of icons too, `@altnovatrail/spec/format/icons.json`: the JSON of the format's [`icons.yaml`](https://github.com/altnovatrail/spec/blob/main/format/icons.yaml), how each glyph of a module's or a course's icon is drawn — SVG path data in a box of 24 by 24 — and the colours of each colour ([the format's text](https://github.com/altnovatrail/spec/blob/main/format/README.md)). An interface draws an icon from it; its type is `Icons` of `formatv0`, and the codes are `Glyph` and `Colour`.
 
+From 0.33.0 on, it holds the test vectors of the check `marks` of a lesson's step and of taps too, `@altnovatrail/spec/format/vectors/checks/<case>.json` and `@altnovatrail/spec/format/vectors/taps/<case>.json`: the JSON of the format's vectors `format/vectors/checks/`, each a step's check, the marks that stay from earlier steps of its stage, the step's own marks and the outcome — the verdict, the words, the trap, the rings and the marks the program lays —, and `format/vectors/taps/`, each the parts of a step, its `tap_on` and where each tap lands ([the format's text](https://github.com/altnovatrail/spec/blob/main/format/README.md)). A canvas's tests check its judging of a step and its landing of a tap against them; their types are `CheckVector` and `TapVector` of `formatv0`.
+
 The types are declarations alone, with no code to run, so import them with `import type`; the JSON of the page, of the areas, of the icons and of the vectors is data, which a module imports with `with { type: "json" }` or reads as a file:
 
 ```ts

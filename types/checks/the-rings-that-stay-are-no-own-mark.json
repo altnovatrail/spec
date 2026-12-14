@@ -1,0 +1,29 @@
+{
+  "check": {
+    "tap": "bar",
+    "tap_on": [
+      "gap-1-2",
+      "gap-2-3",
+      "gap-3-4"
+    ],
+    "places": [
+      {
+        "place": "place-1",
+        "mark": "loop"
+      },
+      {
+        "place": "gap-3-4",
+        "mark": "bar"
+      }
+    ],
+    "otherwise": "A bar goes only where a copy begins."
+  },
+  "stayed": [
+    {
+      "place": "place-1",
+      "mark": "loop"
+    }
+  ],
+  "marks": [],
+  "verdict": "empty"
+}

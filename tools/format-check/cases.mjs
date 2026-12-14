@@ -22,6 +22,8 @@ import { PACKAGE_FILES, VERSION_PART, VERSION_RULES, compareVersions, formatVers
 import { YAML_RULES, readModuleFile } from "./yaml.mjs";
 import { proofMaps } from "./scenekeys.mjs";
 import { THRESHOLDS, readMarks } from "./marks.mjs";
+import { judgeMarks } from "./checks.mjs";
+import { TARGET, landTap } from "./taps.mjs";
 
 // What an invalid example never names: it names the keyword that failed inside them instead.
 const NEVER_NAMED = new Set(["$ref", "allOf", "properties", "items", "if", "then", "else"]);
@@ -623,12 +625,18 @@ export function lessonRuleBreaches(lesson) {
 // names a scene of the segment, and a view names every scene (lesson.scene-names); a step's words
 // each have their own ID, its expected marks name each place once, a word takes mark and no other
 // mark and mark stands only on a word, and with others ignored the words for a wrong mark name only
-// a place it expects; on a step of no tap every place is a word or a part whose mark stays from an
-// earlier step of its stage, as no stroke on a part is read; on a
-// step of tap no word stands among the parts that take a tap, and a part takes the tap's marks alone — a cross, a ring, or ✓ and ✗ for tick —, in places and
-// in wrong, and the marks the program lays stand only there, but for a tap of loop, each on a part no entry of places names, once;
-// and a step that does not ignore others expects every mark an earlier step of its stage expects or
-// lays, as those marks stay for the stage (lesson.step-places); and a fork has a right option
+// a place it expects, or, of a single choice, a part of tap_on; no word stands among the parts that take a tap, a part of them takes the
+// tap's marks alone — ✓ and ✗ for tick —, in places and in wrong, and every other place is a word
+// or a part whose mark stays from an earlier step of its stage, as no stroke on a part is read and a
+// part takes a tap only where its step names it; no part that takes a tap holds a mark that stays,
+// as that mark is fixed; a single choice expects a ring on a part that takes its tap, and has no
+// words for one left unringed, by none or by no mark on an option; after a single choice of more
+// than one option, which holds the ring is the learner's, and so is what a part of tap_on holds
+// that a step of a tap, no single choice, ignoring others, does not name, so a later step of its
+// stage names none of them, a word of its own aside, and ignores others; the marks the program lays stand only with
+// a tap of cross_out or tick, each on a part no entry of places names, once; and a step that does not ignore others
+// expects every mark an earlier step of its stage expects or lays, as those marks stay for the
+// stage (lesson.step-places); and a fork has a right option
 // (lesson.fork-right). What only the kind knows — its parts, moves and states — is the gate's.
 function interactiveBreaches(segment, where, breaches) {
   const set = (rule, detail) => breaches.has(rule) || breaches.set(rule, detail);
@@ -637,6 +645,10 @@ function interactiveBreaches(segment, where, breaches) {
   const viewed = new Set();
   // The marks the earlier steps of each stage expect or lay, by place, which stay for it.
   const stays = new Map();
+  // The parts of each stage whose fixed marks the learner chose, which no step can say: the options
+  // of an earlier single choice of more than one, one of which holds the ring, and the parts of
+  // tap_on that an earlier step of a tap ignoring others does not name.
+  const chosen = new Map();
   for (const [n, step] of steps.entries()) {
     const at = `${where}/walkthrough/steps/${n}`;
     const scene = step.view?.scene;
@@ -658,22 +670,39 @@ function interactiveBreaches(segment, where, breaches) {
       // A tap of tick puts ✓ and turns it to ✗: a part takes either.
       const tapped = tap === "tick" ? ["tick", "cross"] : [tap];
       const earlier = stays.get(step.stage) ?? new Map();
-      // A mark that stays from an earlier step of the stage is no mark read on this step.
-      const stayed = (entry, inPlaces) => earlier.has(entry.place) && (!inPlaces || earlier.get(entry.place) === entry.mark);
-      const part = tap !== undefined ? undefined : [...step.marks.places.map((entry) => [entry, true]), ...(step.marks.wrong ?? []).map((entry) => [entry, false])].find(([entry, inPlaces]) => !isWord(entry.place) && !stayed(entry, inPlaces))?.[0];
-      if (part) set("lesson.step-places", `${at}/marks: ${JSON.stringify(part.place)} is a part of the widget whose mark stays from no earlier step of the stage, and a step of no tap reads no mark on a part: it expects marks on words alone`);
-      const tappedWord = (step.marks.tap_on ?? []).find(isWord);
+      const among = chosen.get(step.stage) ?? new Set();
+      const tapOn = step.marks.tap_on ?? [];
+      const takes = (place) => !isWord(place) && tapOn.includes(place);
+      const option = [...step.marks.places, ...(step.marks.wrong ?? []), ...(step.marks.lays ?? []), ...tapOn.map((place) => ({ place }))].find((entry) => !isWord(entry.place) && among.has(entry.place));
+      if (option) set("lesson.step-places", `${at}/marks: ${JSON.stringify(option.place)} holds a mark that the learner chose on an earlier step of the stage ${step.stage}, an option of a single choice of more than one or a part of tap_on that a step ignoring others does not name, so no later step names it`);
+      if (among.size > 0 && step.marks.others !== "ignored") set("lesson.step-places", `${at}/marks/others: an earlier step of the stage ${step.stage} leaves the marks on ${JSON.stringify([...among])} to the learner, which no later step can expect, so the step ignores others`);
+      // A part outside tap_on is read only for a mark that stays from an earlier step of the stage:
+      // in places with that mark, in wrong only where places names it.
+      const stayed = (entry, inPlaces) => earlier.has(entry.place) && (inPlaces ? earlier.get(entry.place) === entry.mark : expected.includes(entry.place));
+      const part = [...step.marks.places.map((entry) => [entry, true]), ...(step.marks.wrong ?? []).map((entry) => [entry, false])].find(([entry, inPlaces]) => !isWord(entry.place) && !takes(entry.place) && !stayed(entry, inPlaces))?.[0];
+      if (part) set("lesson.step-places", `${at}/marks: ${JSON.stringify(part.place)} is a part outside tap_on whose mark stays from no earlier step of the stage, and a part takes a tap only where its step names it`);
+      const tappedWord = tapOn.find(isWord);
       if (tappedWord !== undefined) set("lesson.step-places", `${at}/marks/tap_on: ${JSON.stringify(tappedWord)} is a word of the statement, and a word takes no tap`);
-      const untappable = tap === undefined ? undefined : step.marks.places.find((entry) => !isWord(entry.place) && !tapped.includes(entry.mark));
-      if (untappable) set("lesson.step-places", `${at}/marks/places: ${JSON.stringify(untappable.place)} expects ${untappable.mark}, but on a step of tap ${tap} a part takes that mark alone`);
-      const untapped = tap === undefined ? undefined : (step.marks.wrong ?? []).find((entry) => !isWord(entry.place) && entry.mark !== undefined && entry.mark !== "none" && !tapped.includes(entry.mark));
-      if (untapped) set("lesson.step-places", `${at}/marks/wrong: ${JSON.stringify(untapped.place)} with ${untapped.mark}, but on a step of tap ${tap} a part takes that mark alone`);
+      const untappable = step.marks.places.find((entry) => takes(entry.place) && !tapped.includes(entry.mark));
+      if (untappable) set("lesson.step-places", `${at}/marks/places: ${JSON.stringify(untappable.place)} expects ${untappable.mark}, but on a step of tap ${tap} a part of tap_on takes that mark alone`);
+      const untapped = (step.marks.wrong ?? []).find((entry) => takes(entry.place) && entry.mark !== undefined && entry.mark !== "none" && !tapped.includes(entry.mark));
+      if (untapped) set("lesson.step-places", `${at}/marks/wrong: ${JSON.stringify(untapped.place)} with ${untapped.mark}, but on a step of tap ${tap} a part of tap_on takes that mark alone`);
+      const fixed = tapOn.find((place) => earlier.has(place));
+      if (fixed !== undefined) set("lesson.step-places", `${at}/marks/tap_on: an earlier step of the stage ${step.stage} expects or lays ${earlier.get(fixed)} on ${JSON.stringify(fixed)}, which stays fixed and takes no tap`);
+      const options = step.marks.pick === "one" ? step.marks.places.filter((entry) => takes(entry.place) && entry.mark === "loop").map((entry) => entry.place) : [];
+      if (step.marks.pick === "one") {
+        if (options.length === 0) set("lesson.step-places", `${at}/marks/places: a single choice expects loop on no part of tap_on, so no ring is right`);
+        // An entry with no mark on an option matches only while it lacks its ring, as none does.
+        const unringed = (step.marks.wrong ?? []).find((entry) => takes(entry.place) && (entry.mark === "none" || (entry.mark === undefined && options.includes(entry.place))));
+        if (unringed) set("lesson.step-places", `${at}/marks/wrong: ${JSON.stringify(unringed.place)} with ${unringed.mark ?? "no mark"}, but an option left unringed is no mistake of a single choice`);
+      }
       const laid = step.marks.lays ?? [];
-      if (laid.length > 0 && (tap === undefined || tap === "loop")) set("lesson.step-places", `${at}/marks/lays: the program lays marks only on a step of tap of cross_out or tick, as a ring it laid and a ring tapped would be one mark`);
+      if (laid.length > 0 && tap !== "cross_out" && tap !== "tick") set("lesson.step-places", `${at}/marks/lays: the program lays marks only on a step of tap of cross_out or tick, as a ring it laid and a ring tapped would be one mark`);
       const misplaced = laid.map((entry) => entry.place).find((place, i, all) => isWord(place) || expected.includes(place) || all.indexOf(place) !== i);
       if (misplaced !== undefined) set("lesson.step-places", `${at}/marks/lays: ${JSON.stringify(misplaced)} is a word, a place the step expects a mark on, or laid twice`);
       if (step.marks.others === "ignored") {
-        const unread = (step.marks.wrong ?? []).find((entry) => !expected.includes(entry.place));
+        // A ring on another option of a single choice is wrong whatever others says, so its words may stand.
+        const unread = (step.marks.wrong ?? []).find((entry) => !expected.includes(entry.place) && !(step.marks.pick === "one" && (step.marks.tap_on ?? []).includes(entry.place)));
         if (unread) set("lesson.step-places", `${at}/marks/wrong: ${JSON.stringify(unread.place)} is no place the step expects a mark on, and marks on other places are ignored`);
       }
       if (step.marks.others !== "ignored") {
@@ -681,8 +710,14 @@ function interactiveBreaches(segment, where, breaches) {
         const dropped = [...earlier].find(([key, mark]) => own.get(key) !== mark);
         if (dropped) set("lesson.step-places", `${at}/marks/places: an earlier step of the stage ${step.stage} expects or lays ${dropped[1]} on ${JSON.stringify(dropped[0])}, which stays for the stage, and the step neither expects it nor ignores others`);
       }
-      for (const entry of [...step.marks.places, ...laid]) earlier.set(entry.place, entry.mark);
+      const unknown = new Set(options.length > 1 ? options : []);
+      // With others ignored, a tap with no single choice leaves on a part of tap_on that places does
+      // not name whatever the learner put there, or the ring it lays; a single choice that is right
+      // holds no ring but on an option.
+      if (step.marks.others === "ignored" && step.marks.pick !== "one") for (const place of tapOn) if (!isWord(place) && !expected.includes(place)) unknown.add(place);
+      for (const entry of [...step.marks.places, ...laid]) if (!unknown.has(entry.place)) earlier.set(entry.place, entry.mark);
       stays.set(step.stage, earlier);
+      chosen.set(step.stage, new Set([...among, ...unknown]));
     }
     if (step.fork && !step.fork.options.some((option) => option.right === true)) set("lesson.fork-right", `${at}/fork: no option is right`);
   }
@@ -866,6 +901,47 @@ export function checkMarkVector(bytes, { validate }) {
       if (JSON.stringify(readMarks(value.words, value.strokes, { ...THRESHOLDS, [name]: threshold * factor }).sort(byCodeUnits)) !== reading) {
         problems.push({ line: 0, message: `the marks change with ${name} at ${threshold * factor}, 1 percent off ${threshold}: a case stands clear of each threshold` });
       }
+    }
+  }
+  return problems;
+}
+
+// A vector of the check marks: its places each once among the marks that stay and the step's own,
+// and the outcome it gives that of the check, its rings in any order.
+export function checkCheckVector(bytes, { validate }) {
+  const { problems, value } = vectorStart(bytes, validate, "check vectors");
+  if (!value) return problems;
+  const places = [...value.stayed, ...value.marks].map((entry) => entry.place);
+  const twice = places.find((place, i) => places.indexOf(place) !== i);
+  if (twice !== undefined) return [{ line: 0, message: `${twice} stands twice among stayed and marks, and a place holds one mark` }];
+  const outcome = judgeMarks(value.check, value.stayed, value.marks);
+  const given = { verdict: value.verdict, text: value.text, trap: value.trap, rings: value.rings && [...value.rings].sort(byCodeUnits), laid: value.laid?.map((entry) => ({ place: entry.place, mark: entry.mark })) };
+  const got = { verdict: outcome.verdict, text: outcome.text, trap: outcome.trap, rings: outcome.rings && [...outcome.rings].sort(byCodeUnits), laid: outcome.laid };
+  for (const key of Object.keys(got)) {
+    if (JSON.stringify(given[key]) !== JSON.stringify(got[key])) problems.push({ line: 0, message: `the check gives ${key} ${JSON.stringify(got[key])}, not ${JSON.stringify(given[key])}` });
+  }
+  return problems;
+}
+
+// A vector of taps: its parts each named once, tap_on and lands naming its parts and lands those of
+// tap_on, and each tap landing where it says, the same with the target 1 percent larger or smaller.
+export function checkTapVector(bytes, { validate }) {
+  const { problems, value } = vectorStart(bytes, validate, "tap vectors");
+  if (!value) return problems;
+  const ids = value.parts.map((part) => part.id);
+  const twice = ids.find((id, i) => ids.indexOf(id) !== i);
+  if (twice !== undefined) problems.push({ line: 0, message: `the part ${twice} is named twice` });
+  for (const id of value.tap_on) if (!ids.includes(id)) problems.push({ line: 0, message: `tap_on names ${id}, which is no part of the vector` });
+  for (const tap of value.taps) if (tap.lands !== undefined && !value.tap_on.includes(tap.lands)) problems.push({ line: 0, message: `a tap at ${JSON.stringify(tap.at)} lands on ${tap.lands}, which tap_on does not name` });
+  if (problems.length) return problems;
+  for (const tap of value.taps) {
+    const lands = landTap(value.parts, value.tap_on, tap.at);
+    if (lands !== tap.lands) {
+      problems.push({ line: 0, message: `a tap at ${JSON.stringify(tap.at)} lands on ${lands ?? "nothing"}, not ${tap.lands ?? "nothing"}` });
+      continue;
+    }
+    for (const factor of [0.99, 1.01]) {
+      if (landTap(value.parts, value.tap_on, tap.at, TARGET * factor) !== lands) problems.push({ line: 0, message: `a tap at ${JSON.stringify(tap.at)} lands elsewhere with a target of ${Number((TARGET * factor).toPrecision(12))}, 1 percent off ${TARGET}: a case stands clear of it` });
     }
   }
   return problems;

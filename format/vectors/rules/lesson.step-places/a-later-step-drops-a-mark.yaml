@@ -20,7 +20,7 @@ segments:
             view: {scene: horns, moves: []}
             marks:
               tap: cross_out
-              tap_on: [cards]
+              tap_on: [A, B]
               places: [{place: A, mark: cross_out}]
               otherwise: Look again.
           - stage: key
@@ -28,6 +28,6 @@ segments:
             view: {scene: horns, moves: []}
             marks:
               tap: cross_out
-              tap_on: [cards]
+              tap_on: [B]
               places: [{place: B, mark: cross_out}]
               otherwise: Look again.

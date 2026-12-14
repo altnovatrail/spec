@@ -323,32 +323,45 @@ type HintCall struct {
 // ExpectedMarks is the type of lesson.schema.json#/$defs/expected_marks.
 //
 // The check marks: the marks a step expects on its places, open data of the lesson, and the words
-// for each wrong mark. The step is right when each place named holds its mark and no other, and,
-// unless others are ignored, no other place holds a mark.
+// for each wrong mark. Its verdict is empty while the step has no mark of its own; right when each
+// place named holds its mark and no other, and, unless others are ignored, no other place holds a
+// mark; and not_yet otherwise. A single choice is judged at each tap.
 type ExpectedMarks struct {
 	// Each place the step expects a mark on, with the mark: a word, by the pen; a part, by a tap. A
 	// place stands once.
 	Places []ExpectedMark `json:"places"`
 	// A mark on a place that places does not name: wrong, so that the step is not yet right; or
-	// ignored, as the cells of a table that it does not judge.
+	// ignored, as the cells of a table that it does not judge. Ignored on a step of tap with no
+	// pick, a mark left on a part of tap_on that places does not name stays fixed as the learner
+	// chose it, and no later step of the stage names that part, and each ignores others.
 	//
 	// Default: "wrong".
 	Others *ExpectedMarksOthers `json:"others,omitzero"`
 	// The words for a wrong mark, in order: the first that matches a wrong place gives the step's
 	// words.
 	Wrong []WrongMark `json:"wrong,omitzero"`
-	// The mark a tap puts on a part of the widget on this step, which a step that expects a new
-	// mark on a part has, with tap_on: a tap on a part of tap_on that holds no other place puts it
-	// on — a cross, or a ring round it —, a second takes it off, and any number of parts may hold
-	// it; with tick, a tap puts ✓, a second turns it to ✗, cross, and a third takes it off, as a
-	// cell of a table is filled in. No stroke on a part is read, on this step or any, as scratch; a
-	// stroke on a word marks it. The marks a tap put or the program laid on an earlier step of the
-	// stage stay, and take no tap.
+	// The mark a tap puts on a part of the widget on this step, the step's one tap, on the parts of
+	// tap_on: cross_out, the part faded under a cross; loop, a ring round it; bar, an even bar down
+	// the middle of a gap; hop, an arc over a gap — a tap puts it on, a second takes it off, and
+	// any number of parts may hold it —; with tick, a tap puts ✓, a second turns it to ✗, cross,
+	// and a third takes it off, as a cell of a table is filled in. No stroke on a part is read, on
+	// this step or any, as scratch; a stroke on a word marks it. The marks a tap put or the program
+	// laid on an earlier step of the stage stay, and take no tap.
 	Tap *ExpectedMarksTap `json:"tap,omitzero"`
-	// Of a step with tap: the parts of the widget that take a tap, by their IDs — each part named,
-	// and each part whose middle it holds, as a group its cards or a column its cells. A tap on any
-	// other part does nothing, so a card shown as a clue is never crossed out.
+	// Of a step with tap: the parts of the widget that take its tap, by their IDs, in their order
+	// on the panel. A part takes it only where it is named, a part inside another too. A tap lands
+	// on the part whose target — its box or outline, grown where it is smaller to 24 by 24 — holds
+	// it, the nearest middle where several do, and a tap on no part named does nothing, so a card
+	// shown as a clue is never crossed out.
 	TapOn []PlaceID `json:"tap_on,omitzero"`
+	// Of a step of tap loop: one, a single choice. A tap rings a part, a tap on another moves the
+	// ring there, and the step is judged at each tap, with no Check: right when the ring stands on
+	// any part on which places expects loop.
+	Pick *ExpectedMarksPick `json:"pick,omitzero"`
+	// Of a step of tap loop with no pick: true draws the rings on parts next to each other in
+	// tap_on as one ring round them all. Each part still holds its own loop, and the check is the
+	// same.
+	Joined *bool `json:"joined,omitzero"`
 	// Of a step with tap of cross_out or tick: the marks the program lays on parts once the step is
 	// right, as a ring round the one card left, which stay for the stage as the tapped marks do.
 	Lays []LaidMark `json:"lays,omitzero"`
@@ -371,7 +384,7 @@ type ExpectedMark struct {
 // A mark on a place: mark, any stroke of the pen on a word — under it, over it, round it or across
 // it —, the one mark a word takes, as canvas reads it; and the marks a tap puts on a part, which
 // the program draws: cross_out, the part faded under a cross; loop, a ring round it; tick, ✓, and
-// cross, ✗, in a cell.
+// cross, ✗, in a cell; bar, an even bar down the middle of a gap; hop, an arc over a gap.
 type Mark string
 
 // The values of Mark.
@@ -381,12 +394,16 @@ const (
 	MarkMark     Mark = "mark"
 	MarkTick     Mark = "tick"
 	MarkCross    Mark = "cross"
+	MarkBar      Mark = "bar"
+	MarkHop      Mark = "hop"
 )
 
 // ExpectedMarksOthers is the type of lesson.schema.json#/$defs/expected_marks/properties/others.
 //
 // A mark on a place that places does not name: wrong, so that the step is not yet right; or
-// ignored, as the cells of a table that it does not judge.
+// ignored, as the cells of a table that it does not judge. Ignored on a step of tap with no pick, a
+// mark left on a part of tap_on that places does not name stays fixed as the learner chose it, and
+// no later step of the stage names that part, and each ignores others.
 type ExpectedMarksOthers string
 
 // The values of ExpectedMarksOthers.
@@ -424,18 +441,20 @@ const (
 	WrongMarkMarkMark     WrongMarkMark = "mark"
 	WrongMarkMarkTick     WrongMarkMark = "tick"
 	WrongMarkMarkCross    WrongMarkMark = "cross"
+	WrongMarkMarkBar      WrongMarkMark = "bar"
+	WrongMarkMarkHop      WrongMarkMark = "hop"
 	WrongMarkMarkNone     WrongMarkMark = "none"
 )
 
 // ExpectedMarksTap is the type of lesson.schema.json#/$defs/expected_marks/properties/tap.
 //
-// The mark a tap puts on a part of the widget on this step, which a step that expects a new mark on
-// a part has, with tap_on: a tap on a part of tap_on that holds no other place puts it on — a
-// cross, or a ring round it —, a second takes it off, and any number of parts may hold it; with
-// tick, a tap puts ✓, a second turns it to ✗, cross, and a third takes it off, as a cell of a table
-// is filled in. No stroke on a part is read, on this step or any, as scratch; a stroke on a word
-// marks it. The marks a tap put or the program laid on an earlier step of the stage stay, and take
-// no tap.
+// The mark a tap puts on a part of the widget on this step, the step's one tap, on the parts of
+// tap_on: cross_out, the part faded under a cross; loop, a ring round it; bar, an even bar down the
+// middle of a gap; hop, an arc over a gap — a tap puts it on, a second takes it off, and any number
+// of parts may hold it —; with tick, a tap puts ✓, a second turns it to ✗, cross, and a third takes
+// it off, as a cell of a table is filled in. No stroke on a part is read, on this step or any, as
+// scratch; a stroke on a word marks it. The marks a tap put or the program laid on an earlier step
+// of the stage stay, and take no tap.
 type ExpectedMarksTap string
 
 // The values of ExpectedMarksTap.
@@ -443,6 +462,20 @@ const (
 	ExpectedMarksTapCrossOut ExpectedMarksTap = "cross_out"
 	ExpectedMarksTapLoop     ExpectedMarksTap = "loop"
 	ExpectedMarksTapTick     ExpectedMarksTap = "tick"
+	ExpectedMarksTapBar      ExpectedMarksTap = "bar"
+	ExpectedMarksTapHop      ExpectedMarksTap = "hop"
+)
+
+// ExpectedMarksPick is the type of lesson.schema.json#/$defs/expected_marks/properties/pick.
+//
+// Of a step of tap loop: one, a single choice. A tap rings a part, a tap on another moves the ring
+// there, and the step is judged at each tap, with no Check: right when the ring stands on any part
+// on which places expects loop.
+type ExpectedMarksPick string
+
+// The values of ExpectedMarksPick.
+const (
+	ExpectedMarksPickOne ExpectedMarksPick = "one"
 )
 
 // LaidMark is the type of lesson.schema.json#/$defs/laid_mark.

@@ -20,7 +20,7 @@ segments:
             view: {scene: spots, moves: []}
             marks:
               tap: loop
-              tap_on: [cards]
+              tap_on: [A, B, C]
               places: [{place: A, mark: loop}, {place: B, mark: loop}]
               lays: [{place: C, mark: loop}]
               otherwise: Tap every creature with spots.

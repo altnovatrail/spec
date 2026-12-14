@@ -56,8 +56,10 @@ declare class Sheet extends HTMLElement implements canvas.CanvasElement {
   widgetActive: boolean;
   callWidget(calls: readonly canvas.WidgetCall[]): Promise<readonly canvas.WidgetCallOutcome[]>;
   closeWidget(): void;
-  tapMark: "cross_out" | "loop" | "tick" | undefined;
+  tapMark: "cross_out" | "loop" | "tick" | "bar" | "hop" | undefined;
   tapOn: readonly string[] | undefined;
+  tapPick: boolean;
+  tapJoined: boolean;
   checkMarks(check: open.ExpectedMarks): canvas.MarksVerdict;
   keepStep(words: readonly string[]): boolean;
   showHint(call: canvas.WidgetCall): Promise<canvas.WidgetCallOutcome>;
@@ -92,7 +94,9 @@ export const history: readonly canvas.HistoryEvent[] = [
   { kind: "copy", t: 3000, ids: [4], strokes: [{ id: 5, kind: "pen", points: [{ x: 160, y: 680, t: 0, p: 0.5 }, { x: 160, y: 980, t: 400, p: 0.5 }] }] },
   { kind: "scale", t: 3400, ids: [5], factor: 0.5, at: [160, 680], strokes: [{ id: 6, kind: "pen", points: [{ x: 160, y: 680, t: 0, p: 0.5 }, { x: 160, y: 830, t: 400, p: 0.5 }] }] },
   { kind: "mark", t: 3600, place: "C", mark: "cross_out", on: true },
-  { kind: "keep", t: 3800, ids: [6], words: ["horns"], places: ["C"] },
+  { kind: "mark", t: 3700, place: "gap-3-4", mark: "bar", on: true },
+  { kind: "keep", t: 3800, ids: [6], words: ["horns"], places: ["C", "gap-3-4"] },
+  { kind: "keep", t: 3900, ids: [], words: [], places: ["place-1", "place-2", "place-3"], joined: [["place-1", "place-2", "place-3"]] },
 ];
 
 /** A style of each kind of pen, a stroke with one, and a cut that leaves two pieces of it. */

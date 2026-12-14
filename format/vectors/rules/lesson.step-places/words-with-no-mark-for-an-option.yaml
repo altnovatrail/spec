@@ -1,0 +1,29 @@
+# A single choice has words for its option B with no mark, which match only while B lacks its ring:
+# words for an option left unringed, which is no mistake, and they would tell the answer.
+id: signs
+title: Signs
+skills: [attributes]
+segments:
+  - interactive:
+      kind: cards
+      scene_schema: 1
+      scenes:
+        horns:
+          scene:
+            groups:
+              - id: cards
+                cards: [{id: A}, {id: B}]
+      walkthrough:
+        steps:
+          - stage: key
+            lines: [Tap the card with horns.]
+            view: {scene: horns, moves: []}
+            marks:
+              tap: loop
+              pick: one
+              tap_on: [A, B]
+              places: [{place: B, mark: loop}]
+              wrong:
+                - {place: A, mark: loop, text: A has no horns.}
+                - {place: B, text: B has horns.}
+              otherwise: Look again.

@@ -1,0 +1,26 @@
+# A single choice has words for a bead left unringed: either of two right beads is the answer, so
+# one left unringed is no mistake.
+id: beads
+title: Beads
+skills: [attributes]
+segments:
+  - interactive:
+      kind: line
+      scene_schema: 1
+      scenes:
+        row:
+          scene:
+            places: [{thing: red}, {thing: red}, {thing: blue}, {thing: red}, {thing: red}, {thing: blue}]
+      walkthrough:
+        steps:
+          - stage: fork
+            lines: [Tap a red bead.]
+            view: {scene: row, moves: []}
+            marks:
+              tap: loop
+              pick: one
+              tap_on: ["place:1", "place:2", "place:3"]
+              places: [{place: "place:1", mark: loop}, {place: "place:2", mark: loop}]
+              wrong:
+                - {place: "place:2", mark: none, text: This one is red too.}
+              otherwise: Look again.

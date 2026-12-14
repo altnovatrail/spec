@@ -42,7 +42,14 @@ export const INSTALL = { modules: "_tasks-install" };
 const SOURCES = { spec: Object.keys(PACKAGES), ...LIBRARIES };
 const SOURCE_OF = Object.fromEntries(Object.entries(SOURCES).flatMap(([repo, names]) => names.map((n) => [n, repo])));
 // The tests that open browsers, which wait for the gate: the quick checks leave them out, but with --browser.
-export const BROWSER_TESTS = { app: ["scripts/site.test.ts", "scripts/page.test.ts"] };
+export const BROWSER_TESTS = { app: ["scripts/site.test.ts", "scripts/page.test.ts"], widgets: ["**/*engines.test.ts"] };
+// The repositories whose Vitest has no projects, so that no --project node matches: every test
+// runs in Node, and the quick checks leave out those of BROWSER_TESTS alone.
+const ONE_PROJECT = new Set(["widgets"]);
+// The repositories with no Vitest, whose tests run by node --test: the files of their recipes,
+// globs node --test expands itself, skipping one that matches nothing. modules' tests of the recipes
+// read the just that runs them.
+export const NODE_TESTS = { modules: ["test/*.test.mjs", "tools/tasks/**/*.test.ts", "tools/widgets/**/*.test.ts"] };
 const INSTALL_MS = 30 * 60_000;
 const TEST_MS = 60 * 60_000;
 // How long serve waits for the stand: canvas's build, the modules' and the probe, each up to
@@ -332,6 +339,18 @@ export const nestedOf = (clone, names) =>
     .flatMap((library) => names.filter((n) => SOURCE_OF[n] === "spec").map((name) => ({ name, folder: path.join(library, "node_modules", name) })))
     .filter(({ folder }) => fs.existsSync(path.join(clone, "node_modules", folder)));
 
+// A repository's packages, by its recipe of install, in its container, the log in the stand's folder.
+function installNpm(dir, repo, deps) {
+  const recipe = INSTALL[repo] ?? "_install";
+  const log = path.join(dir, STAND, `${repo}-install-${stamp(deps.now())}.log`);
+  try {
+    docker(deps, ["exec", "--user", "vscode", "--workdir", path.join(dir, repo), containerId(repo, deps), "bash", "-lc", 'just "$2" >> "$1" 2>&1', "bash", log, recipe], { timeout: INSTALL_MS });
+  } catch (error) {
+    // docker's time-out ends the client here, not npm in the container.
+    throw new Error(`${repo}: just ${recipe} ${/no end in/.test(error.message) ? `ran past ${INSTALL_MS / 60_000} minutes and may still run in its container: wait for it before another up` : "failed"}; its log is ${log}`);
+  }
+}
+
 // Installs a consumer by its own recipe, which runs npm ci only when package.json or the lock
 // file changed, then lays the packages it takes over node_modules where their mark is not their
 // clone's fingerprint now. A library a consumer takes is wired first, since its build takes spec's
@@ -348,16 +367,7 @@ export function wireNpm(dir, repos, deps, { install = true } = {}) {
     if (!names.length) continue;
     const clone = path.join(dir, repo);
     const id = containerId(repo, deps);
-    if (install) {
-      const recipe = INSTALL[repo] ?? "_install";
-      const log = path.join(dir, STAND, `${repo}-install-${stamp(deps.now())}.log`);
-      try {
-        docker(deps, ["exec", "--user", "vscode", "--workdir", clone, id, "bash", "-lc", 'just "$2" >> "$1" 2>&1', "bash", log, recipe], { timeout: INSTALL_MS });
-      } catch (error) {
-        // docker's time-out ends the client here, not npm in the container.
-        throw new Error(`${repo}: just ${recipe} ${/no end in/.test(error.message) ? `ran past ${INSTALL_MS / 60_000} minutes and may still run in its container: wait for it before another up` : "failed"}; its log is ${log}`);
-      }
-    }
+    if (install) installNpm(dir, repo, deps);
     const prints = {};
     const lay = (name, at) => {
       const source = SOURCE_OF[name];
@@ -508,19 +518,26 @@ const livesHere = (record) => Boolean(record) && startHere(record.pid) === recor
 // every project of Vitest on the targets, the browsers' too.
 export function quickCheckOf(dir, repo, targets, { browser = false } = {}) {
   const clone = path.join(dir, repo);
-  if (browser && (repo === "spec" || !fs.existsSync(path.join(clone, "package.json")))) throw new Error(`--browser: ${repo} has no Vitest of its own`);
+  const vitest = repo !== "spec" && !NODE_TESTS[repo] && fs.existsSync(path.join(clone, "package.json"));
+  if (browser && !vitest) throw new Error(`--browser: ${repo} has no Vitest of its own`);
   if (repo === "spec") return targets.length ? { script: 'just _tools && exec node --test "$@"', args: targets } : { script: "exec just docs-check", args: [] };
+  if (NODE_TESTS[repo]) {
+    // node --test runs a folder named as one file of tests, which fails: the tests in it, by glob.
+    const named = targets.flatMap((t) => (fs.statSync(path.join(clone, t), { throwIfNoEntry: false })?.isDirectory() ? [`${t}/**/*.test.mjs`, `${t}/**/*.test.ts`] : [t]));
+    return { script: 'JUST="$(command -v just)" exec node --test "$@"', args: targets.length ? named : NODE_TESTS[repo], npm: true };
+  }
   if (fs.existsSync(path.join(clone, "go.mod"))) return { script: 'exec go test -count=1 "$@"', args: targets.length ? targets : ["./..."] };
-  if (fs.existsSync(path.join(clone, "package.json"))) {
+  if (vitest) {
     const excluded = browser ? [] : (BROWSER_TESTS[repo] ?? []).flatMap((f) => ["--exclude", f]);
-    return { script: browser ? 'exec node_modules/.bin/vitest run "$@"' : 'exec node_modules/.bin/vitest run --project node "$@"', args: [...excluded, ...targets], npm: true };
+    const project = browser || ONE_PROJECT.has(repo) ? [] : ["--project", "node"];
+    return { script: 'exec node_modules/.bin/vitest run "$@"', args: [...project, ...excluded, ...targets], npm: true };
   }
   throw new Error(`${repo}: neither go.mod nor package.json, and no quick check is known`);
 }
 
 // The quick checks of a repository in its container, its output as it goes: Go's tests,
-// Vitest's project node without the browsers — with browser, its every project —, spec's
-// docs-check or tests. A target is a package,
+// Vitest's project node without the browsers — with browser, its every project —, the whole of a
+// Vitest with no projects but its tests of browsers, modules' node --test, spec's docs-check or tests. A target is a package,
 // a folder or a file of the clone, passed on from its root as ./<target>, so that none is ever an
 // option: a session of Claude Code writes the command line, and go test's -exec would run a program.
 export function test(asked, targets, named, deps, { browser = false } = {}) {
@@ -535,7 +552,8 @@ export function test(asked, targets, named, deps, { browser = false } = {}) {
   const repo = clonesOf(dir).find((r) => r === asked);
   if (repo === undefined) throw new Error(`${asked} has no clone in ${dir}`);
   const check = quickCheckOf(dir, repo, local, { browser });
-  if (check.npm) wireNpm(dir, [repo], deps);
+  // A repository that takes none of the wired packages, as widgets, is installed all the same.
+  if (check.npm && !wireNpm(dir, [repo], deps)[repo]) installNpm(dir, repo, deps);
   const program = deps.dockerProgram ?? DOCKER;
   const args = ["exec", "--user", "vscode", "--workdir", path.join(dir, repo), containerId(repo, deps), "bash", "-lc", check.script, "bash", ...check.args];
   const result = (deps.spawnSync ?? spawnSync)(program, args, { env: deps.env ?? process.env, stdio: deps.inherit === false ? "pipe" : ["ignore", "inherit", "inherit"], encoding: "utf8", timeout: TEST_MS, maxBuffer: 256 * 1024 * 1024 });

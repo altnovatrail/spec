@@ -1,6 +1,6 @@
 # error: required at #
 # A course has a description, which the catalog shows.
-module_format_version: "0.7"
+module_format_version: "0.8"
 id: example/course
 version: "0.1.0"
 title: A course

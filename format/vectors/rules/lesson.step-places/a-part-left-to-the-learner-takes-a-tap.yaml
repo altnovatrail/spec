@@ -1,0 +1,36 @@
+# The first step of the stage key crosses out C and ignores others, so A and B hold what the
+# learner left on them, a cross or none, and stay fixed; the second taps A again, which may hold a
+# cross that it cannot take off, and expects it: a later step names no such part.
+id: signs
+title: Signs
+skills: [attributes]
+segments:
+  - interactive:
+      kind: cards
+      scene_schema: 1
+      scenes:
+        horns:
+          scene:
+            groups:
+              - id: cards
+                cards: [{id: A}, {id: B}, {id: C}]
+      walkthrough:
+        steps:
+          - stage: key
+            lines: [Cross out the card with no horns.]
+            view: {scene: horns, moves: []}
+            marks:
+              tap: cross_out
+              tap_on: [A, B, C]
+              places: [{place: C, mark: cross_out}]
+              others: ignored
+              otherwise: Look again.
+          - stage: key
+            lines: [Cross out the card with a hat.]
+            view: {scene: horns, moves: []}
+            marks:
+              tap: cross_out
+              tap_on: [A, B]
+              places: [{place: A, mark: cross_out}]
+              others: ignored
+              otherwise: Look again.

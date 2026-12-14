@@ -44,7 +44,7 @@ segments:
             view: {scene: fence, moves: [], hidden: [M]}
             marks:
               tap: loop
-              tap_on: [fence]
+              tap_on: [A, B, C, D, E, F, G, H, I, J, K, L, M]
               places:
                 - {place: A, mark: loop}
                 - {place: C, mark: loop}

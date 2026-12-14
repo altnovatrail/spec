@@ -1,0 +1,40 @@
+# The first step of the stage key is a single choice of two options, A and B, either right; the
+# second expects the ring on both again, but the learner ringed one of them, and the other stays
+# unringed: no learner could pass it, and a later step names neither and ignores others.
+id: signs
+title: Signs
+skills: [attributes]
+segments:
+  - interactive:
+      kind: cards
+      scene_schema: 1
+      scenes:
+        horns:
+          scene:
+            groups:
+              - id: cards
+                cards: [{id: A}, {id: B}, {id: C}]
+      walkthrough:
+        steps:
+          - stage: key
+            lines: [Tap a card with horns.]
+            view: {scene: horns, moves: []}
+            marks:
+              tap: loop
+              pick: one
+              tap_on: [A, B, C]
+              places:
+                - {place: A, mark: loop}
+                - {place: B, mark: loop}
+              otherwise: Look again.
+          - stage: key
+            lines: [Cross out the card with no horns.]
+            view: {scene: horns, moves: []}
+            marks:
+              tap: cross_out
+              tap_on: [C]
+              places:
+                - {place: A, mark: loop}
+                - {place: B, mark: loop}
+                - {place: C, mark: cross_out}
+              otherwise: Look again.

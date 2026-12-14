@@ -1,0 +1,28 @@
+# A single choice expects a ring on no part that its tap takes: whichever bead the learner rings,
+# the step is never right.
+id: beads
+title: Beads
+skills: [attributes]
+segments:
+  - interactive:
+      kind: line
+      scene_schema: 1
+      scenes:
+        row:
+          scene:
+            places: [{thing: red}, {thing: red}, {thing: blue}, {thing: red}, {thing: red}, {thing: blue}]
+      walkthrough:
+        steps:
+          - stage: fork
+            statement:
+              - text: Which bead
+              - {text: comes next, word: next}
+              - text: "?"
+            lines: [Tap the bead that comes next.]
+            view: {scene: row, moves: []}
+            marks:
+              tap: loop
+              pick: one
+              tap_on: ["box:red", "box:blue"]
+              places: [{place: next, mark: mark}]
+              otherwise: Look again.

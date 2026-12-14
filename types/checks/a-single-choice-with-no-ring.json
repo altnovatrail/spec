@@ -1,0 +1,32 @@
+{
+  "check": {
+    "tap": "loop",
+    "pick": "one",
+    "tap_on": [
+      "box-red",
+      "box-blue"
+    ],
+    "places": [
+      {
+        "place": "next",
+        "mark": "mark"
+      },
+      {
+        "place": "box-blue",
+        "mark": "loop"
+      }
+    ],
+    "otherwise": "Tap the bead that comes next."
+  },
+  "stayed": [],
+  "marks": [
+    {
+      "place": "next",
+      "mark": "mark"
+    }
+  ],
+  "verdict": "not_yet",
+  "text": "Tap the bead that comes next.",
+  "trap": false,
+  "rings": []
+}

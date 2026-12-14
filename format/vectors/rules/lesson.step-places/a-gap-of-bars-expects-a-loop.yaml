@@ -1,0 +1,23 @@
+# A gap of a step of tap bar is expected to take a loop, which a tap of bar never puts: it puts an
+# even bar in the gap and takes it off.
+id: beads
+title: Beads
+skills: [attributes]
+segments:
+  - interactive:
+      kind: line
+      scene_schema: 1
+      scenes:
+        row:
+          scene:
+            places: [{thing: red}, {thing: red}, {thing: blue}, {thing: red}, {thing: red}, {thing: blue}]
+      walkthrough:
+        steps:
+          - stage: key
+            lines: [Tap the gap where the part begins again.]
+            view: {scene: row, moves: []}
+            marks:
+              tap: bar
+              tap_on: ["gap:3", "gap:4"]
+              places: [{place: "gap:3", mark: loop}]
+              otherwise: Look again.

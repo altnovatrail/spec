@@ -1,0 +1,13 @@
+# Check before any bar of the step's own: the rings of the step before stand on the string, but they
+# are none of the step's, so the sheet is empty.
+check:
+  tap: bar
+  tap_on: [gap-1-2, gap-2-3, gap-3-4]
+  places:
+    - {place: place-1, mark: loop}
+    - {place: gap-3-4, mark: bar}
+  otherwise: A bar goes only where a copy begins.
+stayed:
+  - {place: place-1, mark: loop}
+marks: []
+verdict: empty
