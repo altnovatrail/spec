@@ -73,7 +73,7 @@ The last done epic is E38, [docs/plan/E38.md](docs/plan/E38.md).
 | [x] | T690 | `sim`: формат 0.8, Д361 | Claude | да | — |
 | [x] | T691 | `spec`: бриф и макет урока `posts-and-gaps` | Claude, проверяю я | да | — |
 | [x] | T692 | `spec`: бриф и макет урока `ordering` | Claude, проверяю я | да | — |
-| [ ] | T693 | `widgets` + `modules`: урок `posts-and-gaps` | я + Claude | да | T690, T691 |
+| [x] | T693 | `widgets` + `modules`: урок `posts-and-gaps` | я + Claude | да | T690, T691 |
 | [ ] | T694 | `widgets` + `modules`: урок `ordering` | я + Claude | да | T692, T693 |
 | [x] | T695 | `spec`: бриф и макет урока `mirror-and-turn` | Claude, проверяю я | да | — |
 | [ ] | T696 | `widgets` + `modules`: урок `mirror-and-turn` | я + Claude | да | T693, T695 |
@@ -98,13 +98,6 @@ The last done epic is E38, [docs/plan/E38.md](docs/plan/E38.md).
 | [ ] | T715 | `spec`: бриф и макет урока `dominoes` | Claude, проверяю я | да | — |
 | [ ] | T716 | `widgets` + `modules`: урок `dominoes` | я + Claude | да | T693, T715 |
 | [ ] | T717 | Закрытие яруса правил: гейт, выпуск, деплой, строка E50 | я + Claude | — | T690–T716 |
-
-#### T693. `widgets` + `modules`: урок `posts-and-gaps`
-
-- **Цель:** первый урок яруса правил — `posts-and-gaps` — в `olympiad-tasks-1`.
-- **Сделать:** в `widgets` — что T691 записал `line`, с векторами и тестами; `lessons/posts-and-gaps.yaml`, как T671 (E38); гейт; стенд. Модуль — на сборке клона `sim` из T690, если гейт `modules` его зовёт.
-- **Как проверить:** `xrepo test widgets --epic e49`, `xrepo test modules --epic e49`; стенд — автор; `/code-review high`.
-- **Разделы:** бриф и макет `posts-and-gaps`; T671, T684 (E38) — образец.
 
 #### T694. `widgets` + `modules`: урок `ordering`
 
