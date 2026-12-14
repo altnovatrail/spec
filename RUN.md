@@ -80,7 +80,7 @@ The last done epic is E38, [docs/plan/E38.md](docs/plan/E38.md).
 | [x] | T697 | `spec`: бриф и макет урока `shape-sums` | Claude, проверяю я | да | — |
 | [x] | T698 | `widgets` + `modules`: урок `shape-sums` | я + Claude | да | T693, T697 |
 | [x] | T699 | `spec`: бриф и макет урока `cubes-and-dice` | Claude, проверяю я | да | — |
-| [ ] | T700 | `widgets` + `modules`: урок `cubes-and-dice` | я + Claude | да | T693, T699 |
+| [x] | T700 | `widgets` + `modules`: урок `cubes-and-dice` | я + Claude | да | T693, T699 |
 | [x] | T701 | `spec`: бриф и макет урока `number-puzzles` | Claude, проверяю я | да | — |
 | [ ] | T702 | `widgets` + `modules`: урок `number-puzzles` | я + Claude | да | T693, T701 |
 | [x] | T703 | `spec`: бриф и макет урока `who-has-what` | Claude, проверяю я | да | — |
@@ -98,13 +98,6 @@ The last done epic is E38, [docs/plan/E38.md](docs/plan/E38.md).
 | [x] | T715 | `spec`: бриф и макет урока `dominoes` | Claude, проверяю я | да | — |
 | [ ] | T716 | `widgets` + `modules`: урок `dominoes` | я + Claude | да | T693, T715 |
 | [ ] | T717 | Закрытие яруса правил: гейт, выпуск, деплой, строка E50 | я + Claude | — | T690–T716 |
-
-#### T700. `widgets` + `modules`: урок `cubes-and-dice`
-
-- **Цель:** урок `cubes-and-dice` в `olympiad-tasks-1` и верные кубики темы.
-- **Сделать:** в `widgets` — что T699 записал `solids`; `lessons/cubes-and-dice.yaml`, как T693; пять кубиков темы, нарисованных зеркально к настоящему (`die-bottom`, `hidden-faces`, B в `jun-dice-on-mat`, `pedro-adds-hidden`, `walk-to-left-side`), перерисованы и сверены с их alt (строка 3.15 COORDINATION.md закрывается; В34 `widgets`); гейт; стенд.
-- **Как проверить:** как T693.
-- **Разделы:** бриф и макет `cubes-and-dice`; строка 3.15 COORDINATION.md; T686 (E38).
 
 #### T702. `widgets` + `modules`: урок `number-puzzles`
 
