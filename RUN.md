@@ -95,7 +95,7 @@ The last done epic is E38, [docs/plan/E38.md](docs/plan/E38.md).
 | [ ] | T712 | `spec`: бриф и макет урока `legs-and-ears` | Claude, проверяю я | да | — |
 | [ ] | T713 | `widgets` + `modules`: урок `compare-groups` | я + Claude | да | T693, T711 |
 | [ ] | T714 | `widgets` + `modules`: урок `legs-and-ears` | я + Claude | да | T712, T713 |
-| [ ] | T715 | `spec`: бриф и макет урока `dominoes` | Claude, проверяю я | да | — |
+| [x] | T715 | `spec`: бриф и макет урока `dominoes` | Claude, проверяю я | да | — |
 | [ ] | T716 | `widgets` + `modules`: урок `dominoes` | я + Claude | да | T693, T715 |
 | [ ] | T717 | Закрытие яруса правил: гейт, выпуск, деплой, строка E50 | я + Claude | — | T690–T716 |
 
@@ -182,13 +182,6 @@ The last done epic is E38, [docs/plan/E38.md](docs/plan/E38.md).
 - **Сделать:** в `widgets` — что T712 записал `bars` сверх T713; `lessons/legs-and-ears.yaml`, как T693; гейт; стенд.
 - **Как проверить:** как T693.
 - **Разделы:** бриф и макет `legs-and-ears`; T713.
-
-#### T715. `spec`: бриф и макет урока `dominoes`
-
-- **Цель:** бриф `dominoes` по R193 (Д332: одиночный выбор при тапе; один тап на шаг, второе действие — своим шагом; вложенные части, что шаг называет); урок на `cards` в режиме домино и его макет.
-- **Сделать:** как T691, для `draft/lesson-dominoes/README.md` на `cards`; что `cards` не хватает — разделом «What this lesson needs…».
-- **Как проверить:** как T691.
-- **Разделы:** бриф `dominoes`; R189, R193; Д332; T672 (E38) — урок на `cards`.
 
 #### T716. `widgets` + `modules`: урок `dominoes`
 
