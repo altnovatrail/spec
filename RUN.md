@@ -82,7 +82,7 @@ The last done epic is E48, [docs/plan/E48.md](docs/plan/E48.md).
 | [x] | T675 | `spec`: бриф и макет урока `pieces` | Claude, проверяю я | да | T665 |
 | [x] | T676 | `spec`: бриф и макет урока `paths` | Claude, проверяю я | да | T665 |
 | [x] | T677 | `spec`: бриф и макет урока `cutting` | Claude, проверяю я | да | T665 |
-| [ ] | T678 | `widgets`: `cells` для уроков `positions`, `pieces`, `paths`, `cutting` | Claude | да | T674, T675, T676, T677 |
+| [x] | T678 | `widgets`: `cells` для уроков `positions`, `pieces`, `paths`, `cutting` | Claude | да | T674, T675, T676, T677 |
 | [ ] | T679 | `modules`: урок `positions` | я + Claude | да | T671, T678 |
 | [ ] | T680 | `modules`: урок `pieces` | я + Claude | да | T671, T678 |
 | [ ] | T681 | `modules`: урок `paths` | я + Claude | да | T671, T678 |
@@ -94,14 +94,6 @@ The last done epic is E48, [docs/plan/E48.md](docs/plan/E48.md).
 | [x] | T687 | `spec`: бриф и макет урока `rules` | Claude, проверяю я | да | T665 |
 | [ ] | T688 | `widgets` + `module-kit` + `modules`: урок `rules` | я + Claude | да | T671, T687 |
 | [ ] | T689 | Закрытие яруса основ: гейт, выпуск, деплой, строки E49 и E50 | я + Claude | — | T664–T688 |
-
-#### T678. `widgets`: `cells` для уроков `positions`, `pieces`, `paths`, `cutting`
-
-- **Цель:** `cells` собран, но часть режимов, нужных четырём урокам, не нарисована или без жеста.
-- **Сделать:** по разделам «What this lesson needs…» T674–T677 и долгу `widgets` — вещи и полосы на столе (Д37, Д54), набор на столе (Д39), четверти и танграм (Д46), карточка (Д47), прозрачные карточки и стопка (Д51) — то, что просят эти уроки; цели `cells` для состояний шага 4 ключей `positions` и `cutting` (строка 7.75 COORDINATION.md); векторы сцен; панель на iPad и 390 CSS px.
-- **Решить при планировании:** не больше ли это одного ревью — тогда разбить по урокам.
-- **Как проверить:** `xrepo test widgets --epic e38`; `docs-check-repo`; `/code-review high`.
-- **Разделы:** T674–T677; `run/DEBT.md` `widgets`; строка 7.75 COORDINATION.md.
 
 #### T679. `modules`: урок `positions`
 
