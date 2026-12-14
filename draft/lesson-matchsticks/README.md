@@ -2,7 +2,7 @@
 
 A brief of 2026-12-05 for the interactive lesson of the course "Olympiad Maths", grade 1, on the topic `matchsticks` of `olympiad-tasks-1`, "Matchstick shapes". It follows the lessons of [interactive-lesson/](../interactive-lesson/README.md) and [lesson-patterns/](../lesson-patterns/README.md) in their shape — six stages on the sheet, the reasoning drawn with the pen and read on «Проверить» by a program on the device, a single choice tapped, every complex component one panel of a standard widget kind —, on the kind `dots`: sticks on the sides of a square lattice, and digits laid with sticks as on a digital clock. The statement says "sticks", never matches, as the topic asks.
 
-What a lesson on the sheet is, in any kind, is the decision log's entry on the lesson on the sheet; what every widget kind must give a lesson is the entry on `widgets`. This brief says what this lesson needs beyond them; `dots`' first part — points, lines, pieces, Pip's box of numbers — is [lesson-figure-counting/](../lesson-figure-counting/README.md), and this brief adds the sticks.
+What a lesson on the sheet is, in any kind, is the decision log's entry on the lesson on the sheet; what every widget kind must give a lesson is the entry on `widgets`. This brief says what this lesson needs beyond them; `dots` itself — points, lines, pieces, Pip's box of numbers — is `widgets`' own architecture, what the lesson of figure counting decided of the kind for every lesson on it is [lesson-figure-counting/](../lesson-figure-counting/README.md), and this brief adds the sticks.
 
 ## The files
 
@@ -67,7 +67,7 @@ Each is said here so that the epics that build it plan it; none is decided by th
 3. **The moves** `lay`, `move` and `choose`, the state's members `laid`, `symbols` and `moves` — `widgets`; the fork's options written as moves by the lesson — `modules`.
 4. **The goals** `count` of sticks, of a row and of squares, `move-one` and `reach`, the showings `show_shared`, `show_squares`, `show_move` and `show_answer`, and the tally — `widgets`. The key's form needs nothing new: a whole number, and a part of the box for `move-one`, the form of `cards`.
 5. **The reading of marks**: a circle round a stick and a tick on an empty place read on a band, a cross in a cell read on its inset box, a loop round a group of cells — vectors in `format/` of a stick, a place and a big square, `spec`; the rules are the first lesson's and the lesson of patterns', on the boxes the kind reports — `canvas`.
-6. **The answer of Сам.** The topic's tasks bind a number written `anywhere` on the sheet, which is read as a task's work from paper is read now; the lesson keeps that binding, as the lesson of figure counting does.
+6. **The answer of Сам.** The topic's tasks bind a number written `anywhere` on the sheet, which is read as a task's work from paper is read now; the lesson keeps that binding, where the lesson of figure counting gives Сам twins of its topic's tasks with a slot `choice`.
 7. **The tasks of Сам as scenes of `dots`**, each proving its key by the kind — `modules`.
 8. **A step that expects a state, a lesson of two kinds, a finger without a pen** — step 4, the fork's second part, Узнай on `cards`, the phone —: as the lesson of patterns asks them, nothing more.
 
