@@ -101,10 +101,12 @@ segments:
               tap: cross_out
               tap_on: [A, B, C, D, E]
               places:
+                - {place: horns, mark: mark}
+                - {place: no-hat, mark: mark}
                 - {place: C, mark: cross_out}
                 - {place: D, mark: cross_out}
-              others: ignored
               wrong:
+                - {place: B, mark: cross_out, text: B has horns. Tap only the creatures with no horns.}
                 - {place: C, mark: none, text: C has no horns. Tap it too.}
                 - {place: D, mark: none, text: D has no horns. Tap it too.}
               otherwise: Tap only the creatures with no horns.

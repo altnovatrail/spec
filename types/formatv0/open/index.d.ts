@@ -1066,7 +1066,9 @@ export interface ExpectedMarks {
   readonly places: readonly ExpectedMark[];
   /**
    * A mark on a place that places does not name: wrong, so that the step is not yet right; or
-   * ignored, as the cells of a table that it does not judge.
+   * ignored, as the cells of a table that it does not judge. Ignored on a step of tap with no pick,
+   * a mark left on a part of tap_on that places does not name stays fixed as the learner chose it,
+   * and no later step of the stage names that part, and each ignores others.
    *
    * @defaultValue "wrong"
    */

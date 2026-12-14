@@ -1,0 +1,39 @@
+# The first step of the stage key crosses out C and ignores others, so A and B hold what the
+# learner left on them, a cross or none, and stay fixed; the second does not ignore others, and a
+# cross left on A or B would read as wrong for good: a later step ignores others.
+id: signs
+title: Signs
+skills: [attributes]
+segments:
+  - interactive:
+      kind: cards
+      scene_schema: 1
+      scenes:
+        horns:
+          scene:
+            groups:
+              - id: cards
+                cards: [{id: A}, {id: B}, {id: C}]
+      walkthrough:
+        steps:
+          - stage: key
+            lines: [Cross out the card with no horns.]
+            view: {scene: horns, moves: []}
+            marks:
+              tap: cross_out
+              tap_on: [A, B, C]
+              places: [{place: C, mark: cross_out}]
+              others: ignored
+              otherwise: Look again.
+          - stage: key
+            statement:
+              - text: "Which card has "
+              - {word: horns, text: horns}
+              - text: "?"
+            lines: [Mark the sign in the question.]
+            view: {scene: horns, moves: []}
+            marks:
+              places:
+                - {place: horns, mark: mark}
+                - {place: C, mark: cross_out}
+              otherwise: Look again.

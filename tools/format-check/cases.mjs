@@ -631,8 +631,9 @@ export function lessonRuleBreaches(lesson) {
 // part takes a tap only where its step names it; no part that takes a tap holds a mark that stays,
 // as that mark is fixed; a single choice expects a ring on a part that takes its tap, and has no
 // words for one left unringed, by none or by no mark on an option; after a single choice of more
-// than one option, which holds the ring is the learner's, so a later step of its stage names none
-// of them, a word of its own aside, and ignores others; the marks the program lays stand only with
+// than one option, which holds the ring is the learner's, and so is what a part of tap_on holds
+// that a step of a tap, no single choice, ignoring others, does not name, so a later step of its
+// stage names none of them, a word of its own aside, and ignores others; the marks the program lays stand only with
 // a tap of cross_out or tick, each on a part no entry of places names, once; and a step that does not ignore others
 // expects every mark an earlier step of its stage expects or lays, as those marks stay for the
 // stage (lesson.step-places); and a fork has a right option
@@ -644,8 +645,9 @@ function interactiveBreaches(segment, where, breaches) {
   const viewed = new Set();
   // The marks the earlier steps of each stage expect or lay, by place, which stay for it.
   const stays = new Map();
-  // The options of the earlier single choices of each stage of more than one option: one holds the
-  // ring, which no step can say, and each is fixed.
+  // The parts of each stage whose fixed marks the learner chose, which no step can say: the options
+  // of an earlier single choice of more than one, one of which holds the ring, and the parts of
+  // tap_on that an earlier step of a tap ignoring others does not name.
   const chosen = new Map();
   for (const [n, step] of steps.entries()) {
     const at = `${where}/walkthrough/steps/${n}`;
@@ -672,8 +674,8 @@ function interactiveBreaches(segment, where, breaches) {
       const tapOn = step.marks.tap_on ?? [];
       const takes = (place) => !isWord(place) && tapOn.includes(place);
       const option = [...step.marks.places, ...(step.marks.wrong ?? []), ...(step.marks.lays ?? []), ...tapOn.map((place) => ({ place }))].find((entry) => !isWord(entry.place) && among.has(entry.place));
-      if (option) set("lesson.step-places", `${at}/marks: ${JSON.stringify(option.place)} is an option of an earlier single choice of the stage ${step.stage}, which may hold its ring or none, so no later step names it`);
-      if (among.size > 0 && step.marks.others !== "ignored") set("lesson.step-places", `${at}/marks/others: an earlier single choice of the stage ${step.stage} takes its ring on any of ${JSON.stringify([...among])}, which no later step can expect, so the step ignores others`);
+      if (option) set("lesson.step-places", `${at}/marks: ${JSON.stringify(option.place)} holds a mark that the learner chose on an earlier step of the stage ${step.stage}, an option of a single choice of more than one or a part of tap_on that a step ignoring others does not name, so no later step names it`);
+      if (among.size > 0 && step.marks.others !== "ignored") set("lesson.step-places", `${at}/marks/others: an earlier step of the stage ${step.stage} leaves the marks on ${JSON.stringify([...among])} to the learner, which no later step can expect, so the step ignores others`);
       // A part outside tap_on is read only for a mark that stays from an earlier step of the stage:
       // in places with that mark, in wrong only where places names it.
       const stayed = (entry, inPlaces) => earlier.has(entry.place) && (inPlaces ? earlier.get(entry.place) === entry.mark : expected.includes(entry.place));
@@ -708,7 +710,11 @@ function interactiveBreaches(segment, where, breaches) {
         const dropped = [...earlier].find(([key, mark]) => own.get(key) !== mark);
         if (dropped) set("lesson.step-places", `${at}/marks/places: an earlier step of the stage ${step.stage} expects or lays ${dropped[1]} on ${JSON.stringify(dropped[0])}, which stays for the stage, and the step neither expects it nor ignores others`);
       }
-      const unknown = options.length > 1 ? new Set(options) : new Set();
+      const unknown = new Set(options.length > 1 ? options : []);
+      // With others ignored, a tap with no single choice leaves on a part of tap_on that places does
+      // not name whatever the learner put there, or the ring it lays; a single choice that is right
+      // holds no ring but on an option.
+      if (step.marks.others === "ignored" && step.marks.pick !== "one") for (const place of tapOn) if (!isWord(place) && !expected.includes(place)) unknown.add(place);
       for (const entry of [...step.marks.places, ...laid]) if (!unknown.has(entry.place)) earlier.set(entry.place, entry.mark);
       stays.set(step.stage, earlier);
       chosen.set(step.stage, new Set([...among, ...unknown]));

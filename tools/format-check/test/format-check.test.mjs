@@ -1746,21 +1746,36 @@ test("the steps of an interactive segment name its scenes, their places once eac
   const crossGreen = (places, extra = {}) => step(marks([...places, { place: "green", mark: "cross_out" }], { tap: "cross_out", tap_on: ["green"], ...extra }));
   assert.deepEqual(breaches(lessonOf([either, crossGreen([], { others: "ignored" })])), {}, "after a choice of two options, a step that names neither and ignores others");
   assert.deepEqual(breaches(lessonOf([either, crossGreen([])])), {
-    "lesson.step-places": '#/segments/1/interactive/walkthrough/steps/1/marks/others: an earlier single choice of the stage key takes its ring on any of ["red","blue"], which no later step can expect, so the step ignores others',
+    "lesson.step-places": '#/segments/1/interactive/walkthrough/steps/1/marks/others: an earlier step of the stage key leaves the marks on ["red","blue"] to the learner, which no later step can expect, so the step ignores others',
   });
   assert.deepEqual(breaches(lessonOf([either, crossGreen([{ place: "red", mark: "loop" }, { place: "blue", mark: "loop" }])])), {
-    "lesson.step-places": '#/segments/1/interactive/walkthrough/steps/1/marks: "red" is an option of an earlier single choice of the stage key, which may hold its ring or none, so no later step names it',
+    "lesson.step-places": '#/segments/1/interactive/walkthrough/steps/1/marks: "red" holds a mark that the learner chose on an earlier step of the stage key, an option of a single choice of more than one or a part of tap_on that a step ignoring others does not name, so no later step names it',
   });
   assert.deepEqual(breaches(lessonOf([either, step(marks([{ place: "blue", mark: "cross_out" }], { tap: "cross_out", tap_on: ["blue"], others: "ignored" }))])), {
-    "lesson.step-places": '#/segments/1/interactive/walkthrough/steps/1/marks: "blue" is an option of an earlier single choice of the stage key, which may hold its ring or none, so no later step names it',
+    "lesson.step-places": '#/segments/1/interactive/walkthrough/steps/1/marks: "blue" holds a mark that the learner chose on an earlier step of the stage key, an option of a single choice of more than one or a part of tap_on that a step ignoring others does not name, so no later step names it',
   });
   assert.deepEqual(breaches(lessonOf([either, { ...crossGreen([]), stage: "box" }])), {}, "another stage keeps no option");
   assert.deepEqual(breaches(lessonOf([either, crossGreen([], { others: "ignored", lays: [{ place: "red", mark: "loop" }] })])), {
-    "lesson.step-places": '#/segments/1/interactive/walkthrough/steps/1/marks: "red" is an option of an earlier single choice of the stage key, which may hold its ring or none, so no later step names it',
+    "lesson.step-places": '#/segments/1/interactive/walkthrough/steps/1/marks: "red" holds a mark that the learner chose on an earlier step of the stage key, an option of a single choice of more than one or a part of tap_on that a step ignoring others does not name, so no later step names it',
   });
   assert.deepEqual(breaches(lessonOf([either, step({ statement: [{ word: "red", text: "red" }], ...marks([{ place: "red", mark: "mark" }, { place: "green", mark: "cross_out" }], { tap: "cross_out", tap_on: ["green"], others: "ignored" }) })])), {}, "a word of the step named as an earlier option is no option");
   const only = choice([{ place: "blue", mark: "loop" }], { tap_on: ["red", "blue", "green"] });
   assert.deepEqual(breaches(lessonOf([only, crossGreen([{ place: "blue", mark: "loop" }])])), {}, "the one option of a choice holds its ring, which a later step expects again");
+  const crossSome = (extra = {}) => step(marks([{ place: "red", mark: "cross_out" }], { tap: "cross_out", tap_on: ["red", "blue", "green"], others: "ignored", ...extra }));
+  const crossLeft = (extra = {}) => step(marks([{ place: "red", mark: "cross_out" }, { place: "blue", mark: "cross_out" }], { tap: "cross_out", tap_on: ["blue"], ...extra }));
+  assert.deepEqual(breaches(lessonOf([crossSome(), crossLeft()])), {
+    "lesson.step-places": '#/segments/1/interactive/walkthrough/steps/1/marks: "blue" holds a mark that the learner chose on an earlier step of the stage key, an option of a single choice of more than one or a part of tap_on that a step ignoring others does not name, so no later step names it',
+  });
+  assert.deepEqual(breaches(lessonOf([crossSome(), step(marks([{ place: "red", mark: "cross_out" }], {}))])), {
+    "lesson.step-places": '#/segments/1/interactive/walkthrough/steps/1/marks/others: an earlier step of the stage key leaves the marks on ["blue","green"] to the learner, which no later step can expect, so the step ignores others',
+  });
+  assert.deepEqual(breaches(lessonOf([crossSome(), step(marks([{ place: "red", mark: "cross_out" }], { others: "ignored" }))])), {}, "after a tap ignoring others, a step that names none of the parts it left and ignores others");
+  assert.deepEqual(breaches(lessonOf([crossSome({ lays: [{ place: "green", mark: "loop" }] }), step(marks([{ place: "green", mark: "loop" }], { others: "ignored" }))])), {
+    "lesson.step-places": '#/segments/1/interactive/walkthrough/steps/1/marks: "green" holds a mark that the learner chose on an earlier step of the stage key, an option of a single choice of more than one or a part of tap_on that a step ignoring others does not name, so no later step names it',
+  }, "a ring laid on a part the learner may have crossed out");
+  assert.deepEqual(breaches(lessonOf([crossSome({ others: undefined }), crossLeft()])), {}, "a tap that does not ignore others leaves the parts it does not name with none");
+  assert.deepEqual(breaches(lessonOf([crossSome({ tap_on: ["red"] }), crossLeft({ tap_on: ["blue"] })])), {}, "a tap ignoring others that names every part of its tap_on leaves nothing to the learner");
+  assert.deepEqual(breaches(lessonOf([choice([{ place: "blue", mark: "loop" }], { tap_on: ["red", "blue", "green"], others: "ignored" }), crossGreen([{ place: "blue", mark: "loop" }])])), {}, "a single choice ignoring others leaves no ring on another part");
   assert.deepEqual(breaches(lessonOf([step({ fork: { options: [{ text: "One", right: false }, { text: "Two" }] } })])), { "lesson.fork-right": "#/segments/1/interactive/walkthrough/steps/0/fork: no option is right" });
   assert.deepEqual(breaches(lessonOf([step({ fork: { options: [{ text: "One" }, { text: "Two", right: true }] } })])), {});
 });
