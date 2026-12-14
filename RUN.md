@@ -86,7 +86,7 @@ The last done epic is E48, [docs/plan/E48.md](docs/plan/E48.md).
 | [x] | T679 | `modules`: урок `positions` | я + Claude | да | T671, T678 |
 | [x] | T680 | `modules`: урок `pieces` | я + Claude | да | T671, T678 |
 | [x] | T681 | `modules`: урок `paths` | я + Claude | да | T671, T678 |
-| [ ] | T682 | `modules`: урок `cutting` | я + Claude | да | T671, T678 |
+| [x] | T682 | `modules`: урок `cutting` | я + Claude | да | T671, T678 |
 | [x] | T683 | `spec`: бриф и макет урока `balance` | Claude, проверяю я | да | T665 |
 | [ ] | T684 | `widgets` + `modules`: урок `balance` | я + Claude | да | T671, T683 |
 | [x] | T685 | `spec`: бриф и макет урока `views` | Claude, проверяю я | да | T665 |
@@ -94,13 +94,6 @@ The last done epic is E48, [docs/plan/E48.md](docs/plan/E48.md).
 | [x] | T687 | `spec`: бриф и макет урока `rules` | Claude, проверяю я | да | T665 |
 | [ ] | T688 | `widgets` + `module-kit` + `modules`: урок `rules` | я + Claude | да | T671, T687 |
 | [ ] | T689 | Закрытие яруса основ: гейт, выпуск, деплой, строки E49 и E50 | я + Claude | — | T664–T688 |
-
-#### T682. `modules`: урок `cutting`
-
-- **Цель:** урок `cutting` в `olympiad-tasks-1`.
-- **Сделать:** как T679, `lessons/cutting.yaml`.
-- **Как проверить:** как T679.
-- **Разделы:** бриф и макет `cutting`; T671.
 
 #### T684. `widgets` + `modules`: урок `balance`
 
