@@ -77,7 +77,7 @@ The last done epic is E48, [docs/plan/E48.md](docs/plan/E48.md).
 | [x] | T670 | `widgets`: `line` для урока `patterns` — скрытые места 10–12 | Claude | — | — |
 | [x] | T671 | `modules`: урок `patterns` | я + Claude | да | T666, T667, T670 |
 | [x] | T672 | `spec`: бриф и макет урока `count-objects` | Claude, проверяю я | да | T665 |
-| [ ] | T673 | `widgets` + `modules`: урок `count-objects` | я + Claude | да | T671, T672 |
+| [x] | T673 | `widgets` + `modules`: урок `count-objects` | я + Claude | да | T671, T672 |
 | [x] | T674 | `spec`: бриф и макет урока `positions` | Claude, проверяю я | да | T665 |
 | [x] | T675 | `spec`: бриф и макет урока `pieces` | Claude, проверяю я | да | T665 |
 | [x] | T676 | `spec`: бриф и макет урока `paths` | Claude, проверяю я | да | T665 |
@@ -94,13 +94,6 @@ The last done epic is E48, [docs/plan/E48.md](docs/plan/E48.md).
 | [x] | T687 | `spec`: бриф и макет урока `rules` | Claude, проверяю я | да | T665 |
 | [ ] | T688 | `widgets` + `module-kit` + `modules`: урок `rules` | я + Claude | да | T671, T687 |
 | [ ] | T689 | Закрытие яруса основ: гейт, выпуск, деплой, строки E49 и E50 | я + Claude | — | T664–T688 |
-
-#### T673. `widgets` + `modules`: урок `count-objects`
-
-- **Цель:** урок `count-objects` в `olympiad-tasks-1`.
-- **Сделать:** что T672 записал `cards` в «What this lesson needs…» — в `widgets`, с векторами и тестами; `lessons/count-objects.yaml` по брифу и макету, как T671; гейт; стенд.
-- **Как проверить:** `xrepo test widgets --epic e38`, `xrepo test modules --epic e38`; стенд — автор; `/code-review high`.
-- **Разделы:** бриф и макет `count-objects`; T671 — образец.
 
 #### T678. `widgets`: `cells` для уроков `positions`, `pieces`, `paths`, `cutting`
 
