@@ -2674,10 +2674,13 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
     <!-- Subjects and the skill map stand in app's frame of a screen, under the same row. -->
     <sc-if value="{{hs.isOther}}" hint-placeholder-val="{{ false }}">
     <main class="nt-reference" style="display: flex; flex-direction: column; min-block-size: {{hs.otherH}}">
-    <!-- The module's lessons, from the row of its lesson on Home: a page of its own, "Home" back, the module at the title. Its lessons of the current version that suit the learner, in the author's order top to bottom; lessons the order puts side by side stand in one group, "In any order", and none bears a number. Each its state — passed, begun with its step, new —, the one Home's tile shows marked "Next"; a tap opens it. -->
+    <!-- The module's lessons, from the row of its lesson on Home: a page of its own, "Home" back, the module at the title. Its lessons of the current version that suit the learner, in the author's order top to bottom; lessons the order puts side by side stand in one group, "In any order", and none bears a number. Each its state — passed, begun with its step, new —, the one Home's tile shows marked "Next"; a tap opens it. At the right of "Home", Techniques and their count open the module's box of techniques. -->
     <sc-if value="{{hs.isLessons}}" hint-placeholder-val="{{ false }}">
       <div style="flex: none; display: flex; flex-direction: column; gap: 6px">
-        <button onClick="{{hs.goHome}}" style="align-self: flex-start; height: 44px; margin: -10px 0 -10px -8px; padding: 0 10px 0 4px; border-radius: 22px; display: flex; align-items: center; gap: 2px; font-size: 15px; font-weight: 600; color: #0066CC"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>Home</button>
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: -10px 0 -10px -8px">
+        <button onClick="{{hs.goHome}}" style="height: 44px; padding: 0 10px 0 4px; border-radius: 22px; display: flex; align-items: center; gap: 2px; font-size: 15px; font-weight: 600; color: #0066CC"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>Home</button>
+        <button onClick="{{hs.boxToggle}}" aria-haspopup="dialog" aria-expanded="{{hs.boxOpenStr}}" aria-label="{{hs.boxAria}}" style="flex: none; height: 36px; padding: 0 7px 0 12px; border-radius: 18px; background: #F1EBFD; color: #5B2FB0; display: flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 600"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5h17v3h-17z"></path><path d="M5 11.5V19a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-7.5"></path><path d="M10 15h4"></path></svg>Techniques<span aria-hidden="true" style="min-width: 22px; height: 22px; padding: 0 6px; box-sizing: border-box; border-radius: 11px; background: #5B2FB0; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 12.5px; font-weight: 700">{{hs.boxN}}</span></button>
+        </div>
         <h1 style="margin: 0; font-size: {{hs.L.h1}}px; font-weight: 700; line-height: 1.25">Lessons of the module</h1>
         <span style="display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 600"><span aria-hidden="true" style="flex: none; width: 32px; height: 32px; border-radius: 10px; background: {{hs.lessonsMod.ic.bg}}; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 700"><sc-if value="{{hs.lessonsMod.ic.on}}" hint-placeholder-val="{{ true }}"><svg class="nt-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{hs.lessonsMod.ic.stroke}}"></path><path d="{{hs.lessonsMod.ic.fill}}" fill="currentColor" stroke="none"></path></svg></sc-if><sc-if value="{{hs.lessonsMod.ic.off}}" hint-placeholder-val="{{ false }}">{{hs.lessonsMod.ic.letter}}</sc-if></span>{{hs.lessonsMod.name}}</span>
         <span style="font-size: 13px; color: #6E6E73">{{hs.lessonsLine}}</span>
@@ -2929,6 +2932,31 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
   <!-- Pop-overs: hung from their button on the iPad, a sheet from the bottom on the phone. -->
   <sc-if value="{{hs.anyPop}}" hint-placeholder-val="{{ false }}">
     <button aria-label="Close" onClick="{{hs.closePop}}" style="position: absolute; inset: 0; z-index: 5; cursor: default; background: {{hs.scrim}}"></button>
+  </sc-if>
+
+  <!-- The box of techniques of a module, from Techniques on the page of its lessons: the technique each lesson passed gives, in the order of the lessons, each with its picture at the left, what it does and the lesson it came from; under the button on the iPad, a sheet from the bottom on the phone. -->
+  <sc-if value="{{hs.boxOpen}}" hint-placeholder-val="{{ false }}">
+  <div class="nt-pop ph-hpop" role="dialog" aria-label="Techniques" style="position: absolute; z-index: 6; box-sizing: border-box; overflow-y: auto; background: rgba(255,255,255,0.98); display: flex; flex-direction: column; gap: 8px; {{hs.P.box}}">
+    <sc-if value="{{hs.isPhone}}" hint-placeholder-val="{{ false }}"><button class="ib" onClick="{{hs.closePop}}" aria-label="Close" style="position: absolute; top: 8px; right: 8px; color: #6E6E73"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></sc-if>
+    <div style="display: flex; flex-direction: column; padding: 0 4px 2px">
+      <span style="font-size: 17px; font-weight: 700; line-height: 22px">Techniques</span>
+      <span style="font-size: 12.5px; line-height: 16px; color: #6E6E73">{{hs.boxSub}}</span>
+    </div>
+    <sc-for list="{{hs.box}}" as="tr" hint-placeholder-count="3">
+    <div style="display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; border-radius: 14px; background: #F5F5F7">
+      <div role="img" aria-label="{{tr.pictureAlt}}" style="flex: none; width: 88px; border-radius: 8px; background: #FFFFFF; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.10); overflow: hidden">
+        <sc-if value="{{tr.isPoint}}" hint-placeholder-val="{{ false }}"><svg viewBox="0 0 380 124" width="100%" style="display: block" aria-hidden="true"><circle cx="28" cy="55.3" r="6" fill="#A0673A"></circle><circle cx="52" cy="55.3" r="6" fill="#A0673A"></circle><circle cx="40" cy="65" r="15" fill="#B9784A"></circle><ellipse cx="40" cy="84.5" rx="14.3" ry="12" fill="#B9784A"></ellipse><circle cx="110" cy="68" r="18.4" fill="#FFFFFF" stroke="#3A3A3C" stroke-width="2"></circle><path d="M110 62.5 l5.5 4.1 l-2.3 6.4 h-6.4 l-2.3 -6.4z" fill="#3A3A3C"></path><ellipse cx="180" cy="64" rx="15" ry="18" fill="#E5483A"></ellipse><path d="M180 82 q-4 8 2 11" stroke="#8E8E93" stroke-width="1.6" fill="none"></path><rect x="234" y="53" width="32" height="28" rx="6" fill="#9AA3AE"></rect><circle cx="243.5" cy="65" r="4" fill="#FFFFFF"></circle><circle cx="256.5" cy="65" r="4" fill="#FFFFFF"></circle><rect x="248.5" y="46" width="3" height="7" fill="#9AA3AE"></rect><path d="M320 47 L335 68 L320 83 L305 68Z" fill="#6E8BF0"></path><path d="M320 47 L320 83 M305 68 L335 68" stroke="#F5CF3A" stroke-width="2"></path><circle cx="40" cy="108" r="4" fill="#23308C"></circle><circle cx="110" cy="108" r="4" fill="#23308C"></circle><circle cx="180" cy="108" r="4" fill="#23308C"></circle><path d="M46 34 Q75 18 104 34 M95 34 L104 34 L99.2 26.4" fill="none" stroke="#23308C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path><path d="M116 34 Q145 18 174 34 M165 34 L174 34 L169.2 26.4" fill="none" stroke="#23308C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path></svg></sc-if>
+        <sc-if value="{{tr.isPairs}}" hint-placeholder-val="{{ false }}"><svg viewBox="0 0 350 112" width="100%" style="display: block" aria-hidden="true"><circle cx="35" cy="58" r="14" fill="#F5A35B"></circle><circle cx="78" cy="58" r="14" fill="#F5A35B"></circle><circle cx="128" cy="58" r="14" fill="#F5A35B"></circle><circle cx="171" cy="58" r="14" fill="#F5A35B"></circle><circle cx="221" cy="58" r="14" fill="#F5A35B"></circle><circle cx="264" cy="58" r="14" fill="#F5A35B"></circle><circle cx="314" cy="58" r="14" fill="#F5A35B"></circle><ellipse cx="56.5" cy="58" rx="40" ry="26" fill="none" stroke="#23308C" stroke-width="3"></ellipse><ellipse cx="149.5" cy="58" rx="40" ry="26" fill="none" stroke="#23308C" stroke-width="3"></ellipse><ellipse cx="242.5" cy="58" rx="40" ry="26" fill="none" stroke="#23308C" stroke-width="3"></ellipse><path d="M314 92 v8 M314 16 v8" stroke="#23308C" stroke-width="3" stroke-linecap="round"></path></svg></sc-if>
+        <sc-if value="{{tr.isHops}}" hint-placeholder-val="{{ false }}"><svg viewBox="0 0 350 112" width="100%" style="display: block" aria-hidden="true"><circle cx="62" cy="56" r="44" fill="#FFFFFF" stroke="#3A3A3C" stroke-width="2.5"></circle><path d="M62 16 v7 M62 89 v7 M22 56 h7 M95 56 h7 M82 21.4 l-3.5 6 M42 21.4 l3.5 6 M82 90.6 l-3.5 -6 M42 90.6 l3.5 -6 M96.6 36 l-6 3.5 M27.4 36 l6 3.5 M96.6 76 l-6 -3.5 M27.4 76 l6 -3.5" stroke="#3A3A3C" stroke-width="2.5" stroke-linecap="round"></path><path d="M62 56 L62 30 M62 56 L80 66" stroke="#3A3A3C" stroke-width="3.5" stroke-linecap="round"></path><circle cx="150" cy="84" r="5" fill="#3A3A3C"></circle><circle cx="210" cy="84" r="5" fill="#3A3A3C"></circle><circle cx="270" cy="84" r="5" fill="#3A3A3C"></circle><circle cx="330" cy="84" r="5" fill="#3A3A3C"></circle><path d="M154 74 Q180 40 206 74 M197 72 L206 74 L205 65" fill="none" stroke="#23308C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path><path d="M214 74 Q240 40 266 74 M257 72 L266 74 L265 65" fill="none" stroke="#23308C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path><path d="M274 74 Q300 40 326 74 M317 72 L326 74 L325 65" fill="none" stroke="#23308C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path></svg></sc-if>
+      </div>
+      <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+        <span style="font-size: 16px; font-weight: 700; line-height: 20px">{{tr.title}}</span>
+        <span style="font-size: 14px; line-height: 1.4; color: #3A3A3C">{{tr.desc}}</span>
+        <span style="font-size: 12.5px; line-height: 16px; color: #6E6E73">{{tr.from}}</span>
+      </div>
+    </div>
+    </sc-for>
+  </div>
   </sc-if>
 
   <!-- The profile's menu, everything that is not a place: who is learning and Switch learner; Settings, the way to the section for adults, behind the PIN on a child's profile (epic E4 of app); Help, open to every learner, outside the PIN (R127); Sign out last. Help and the PIN open inside the menu, with a way back. -->
@@ -3688,7 +3716,7 @@ const SKILL_EX = {
 };
 // The pop-overs of Home and Subjects close together: a place, another pop-over or the scrim shuts them all.
 const HOME_SHUT = { homeLoading: false, cogLoading: false, helpOpen: false, switchOpen: false, menuView: 'main', pinWhy: null, pinThen: null, pagesOpen: false, grownOpen: false, bellOpen: false, bellUndo: null, bellMore: [], quotaOpen: false, modsOpen: false, chatOpen: false, skillsMod: null, mapSel: null, mapEx: 0, mapExLoading: false, tasksPick: null, kindMod: null, dotsMod: null, dotsAt: null, dotsHover: false, dotsBox: null,
-  gradesOpen: false, evoOpen: false, modPage: null, pageFrom: null, pageLoading: false, techAll: false, taskOpening: false };
+  gradesOpen: false, evoOpen: false, boxOpen: false, modPage: null, pageFrom: null, pageLoading: false, techAll: false, taskOpening: false };
 const HOME_POP = 'border-radius: 20px; padding: 10px; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.08), 0 16px 48px rgba(17,24,39,0.16)';
 const HOME_SHEET = 'left: 0; right: 0; bottom: 0; border-radius: 28px 28px 0 0; padding: 56px 16px 28px; box-shadow: 0 -10px 40px rgba(0,0,0,0.16)';
 // A few of its eleven tasks, in English for the mockup. w and ch are in the page's units, as a crop's: on the iPad the text wraps at
@@ -3912,6 +3940,16 @@ const LESSON_LIST = {
     [['Days and cycles', 'new', 4], ['Areas of shapes', 'new', 3]], [['Sums of rows', 'new', 5]], [['Pigeonhole principle', 'new', 4]]]
 };
 const LESSON_AT = { 'Olympiad maths 1–6': 2 };
+// The technique each lesson of LESSON_LIST gives, by its title, for the box of techniques on the page of its lessons, synthetic:
+// the box holds those of the lessons passed, in the order of the lessons, each with its picture.
+const LESSON_TECH = {
+  'Counting on': { title: 'Point and say', desc: 'Touch each thing in turn with a finger and say it aloud. It helps with every first try.', pic: 'point',
+    pictureAlt: 'A row of toys; the pen hops from one toy to the next and puts a dot under each toy touched so far.' },
+  'Even and odd': { title: 'Pair them up', desc: 'Join the things two by two. If one is left alone, there is an odd number of them.', pic: 'pairs',
+    pictureAlt: 'Seven dots; the pen rings them two by two, and one dot is left alone.' },
+  'Clocks': { title: 'Count the hops', desc: 'Hop from one number to the next and count the hops, not the number you start on.', pic: 'hops',
+    pictureAlt: 'A clock face, and beside it four dots; the pen hops from each dot to the next three times.' }
+};
 // The tier of each lesson of LESSON_LIST, in its order, as ListLessons gives it: the place of the tier in the module's map, by which the
 // card lays out the cells of its lessons.
 const LESSON_TIER = { 'Olympiad maths 1–6': [0, 0, 0, 1, 1, 1, 2, 3] };
@@ -5974,7 +6012,15 @@ class Component extends DCLogic {
     const all = groups.flat(), passed = all.filter((x) => x[1] === 'passed').length;
     const next = (all.find((x) => x[1] === 'begun') || all.find((x) => x[1] === 'new') || [])[0];
     const LOOK = { passed: ['#EAF8EE', '#1E7A35'], begun: ['transparent', '#0071E3'], new: ['#F2F2F7', '#6E6E73'] };
+    // The box of techniques: the technique of each lesson passed, in the order of the lessons; none is new here, as the page does not know which came last.
+    const box = all.filter((x) => x[1] === 'passed' && LESSON_TECH[x[0]]).map(([title]) => {
+      const t = LESSON_TECH[title];
+      return { ...t, from: 'from the lesson ' + title, isPoint: t.pic === 'point', isPairs: t.pic === 'pairs', isHops: t.pic === 'hops' };
+    });
+    const open = !!s.boxOpen && s.screen === 'lessons';
     return {
+      box, boxN: String(box.length), boxOpen: open, boxOpenStr: String(open), boxSub: mod.name + ' · ' + box.length + ' techniques',
+      boxAria: 'Techniques: ' + box.length + ' in the box of ' + mod.name, boxToggle: () => this.setState({ ...HOME_SHUT, boxOpen: !open }),
       lessonsMod: mod, lessonsLine: 'In the author’s order, top to bottom · ' + passed + ' of ' + all.length + ' passed',
       lessonsGroups: groups.map((g, gi) => ({ any: g.length > 1, aria: g.length > 1 ? 'Lessons in any order' : 'Lesson',
         rows: g.map(([title, st, steps], i) => {
@@ -6003,11 +6049,13 @@ class Component extends DCLogic {
   // Where each pop-over of Home and Subjects hangs: from its button on the iPad, a sheet from the bottom on the phone.
   homePops(PH) {
     const POP = HOME_POP, SHEET = HOME_SHEET;
-    return PH ? { account: SHEET, bell: SHEET, quota: SHEET, pages: SHEET, mods: SHEET, skills: 'position: fixed; ' + SHEET, tasks: 'position: fixed; ' + SHEET, kind: 'position: fixed; ' + SHEET, dots: 'position: fixed; ' + SHEET,
+    return PH ? { box: 'position: fixed; max-height: 86%; ' + SHEET, account: SHEET, bell: SHEET, quota: SHEET, pages: SHEET, mods: SHEET, skills: 'position: fixed; ' + SHEET, tasks: 'position: fixed; ' + SHEET, kind: 'position: fixed; ' + SHEET, dots: 'position: fixed; ' + SHEET,
       courseKind: 'position: fixed; ' + SHEET, grades: 'position: fixed; ' + SHEET, evo: 'position: fixed; ' + SHEET, subjectsEvo: 'position: fixed; ' + SHEET, subjectsKind: 'position: fixed; ' + SHEET, connect: 'position: fixed; ' + SHEET + '; gap: 14px' } : {
       // Each hangs from its button in the row or the pills: under it, at its start or its end, as app's pop-overs.
       // The pills stand at the end of the row of places, 74rem at most and centred, and Home's places in 74.625rem at most: on a wider
       // window their pop-overs move in with them.
+      // The box of techniques hangs under Techniques, at the right of the page of lessons, at the button's end.
+      box: 'right: calc(max(0px, (100% - 74.625rem) / 2) + 37px); top: 152px; width: 400px; max-height: 640px; transform-origin: top right; ' + POP + '; padding: 14px',
       account: 'right: calc(max(0px, (100% - 74rem) / 2) + 36px); top: 86px; width: 320px; transform-origin: top right; ' + POP + '; padding: 8px',
       bell: 'right: calc(max(0px, (100% - 74rem) / 2) + 154px); top: 86px; width: 21.75rem; transform-origin: top right; ' + POP + '; padding: 8px',
       quota: 'right: calc(max(0px, (100% - 74rem) / 2) + 244px); top: 86px; width: 320px; transform-origin: top right; ' + POP + '; padding: 12px 8px 8px',
@@ -6340,7 +6388,7 @@ class Component extends DCLogic {
       mapLegend: ['mastered', 'review', 'progress', 'ready', 'locked'].concat(M.skills.some((k) => k.st === 'notasks') ? ['notasks'] : []).map((k) => ({ name: word(k), st: DOT[k], n: M.skills.filter((x) => x.st === k).length })),
       modPick: MODS.map((m) => ({ ...m, on: m.name === s.mapMod, bg: m.name === s.mapMod ? 'rgba(0,113,227,0.08)' : 'transparent', pick: () => this.setState({ ...SHUT, mapMod: m.name }) })),
 
-      anyPop: s.helpOpen || s.switchOpen || s.pagesOpen || s.grownOpen || s.bellOpen || s.quotaOpen || s.modsOpen || !!s.skillsMod || !!s.tasksPick || !!s.kindMod || (!!s.dotsMod && !s.dotsHover) || !!s.gradesOpen || !!s.evoOpen,
+      anyPop: s.helpOpen || (s.boxOpen && s.screen === 'lessons') || s.switchOpen || s.pagesOpen || s.grownOpen || s.bellOpen || s.quotaOpen || s.modsOpen || !!s.skillsMod || !!s.tasksPick || !!s.kindMod || (!!s.dotsMod && !s.dotsHover) || !!s.gradesOpen || !!s.evoOpen,
       scrim: PH ? 'rgba(0,0,0,0.22)' : 'transparent', closePop: () => this.setState({ ...SHUT }),
       // The bell's lines. What the learner removed, bellGone, the device keeps beside what the bell has shown, bellSeen: the keys of
       // the legal texts and of the goals' ends. A removal shows its bar, whose Undo gives back what it took, with no timer, till the next removal; the bell closed ends it.
