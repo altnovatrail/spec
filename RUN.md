@@ -91,7 +91,7 @@ The last done epic is E48, [docs/plan/E48.md](docs/plan/E48.md).
 | [ ] | T684 | `widgets` + `modules`: урок `balance` | я + Claude | да | T671, T683 |
 | [ ] | T685 | `spec`: бриф и макет урока `views` | Claude, проверяю я | да | T665 |
 | [ ] | T686 | `widgets` + `modules`: урок `views` | я + Claude | да | T671, T685 |
-| [ ] | T687 | `spec`: бриф и макет урока `rules` | Claude, проверяю я | да | T665 |
+| [x] | T687 | `spec`: бриф и макет урока `rules` | Claude, проверяю я | да | T665 |
 | [ ] | T688 | `widgets` + `module-kit` + `modules`: урок `rules` | я + Claude | да | T671, T687 |
 | [ ] | T689 | Закрытие яруса основ: гейт, выпуск, деплой, строки E49 и E50 | я + Claude | — | T664–T688 |
 
@@ -160,19 +160,13 @@ The last done epic is E48, [docs/plan/E48.md](docs/plan/E48.md).
 - **Как проверить:** `xrepo test widgets --epic e38`, `xrepo test modules --epic e38`; стенд — автор; `/code-review high`.
 - **Разделы:** бриф и макет `views`; T671; строка 3.16 COORDINATION.md.
 
-#### T687. `spec`: бриф и макет урока `rules`
-
-- **Цель:** урок `rules` по правилу уроков и его макет.
-- **Сделать:** как T672, для `draft/lesson-rules/README.md` на `expr`; что `expr` не хватает (карточки правил, ходы по стрелкам, Д49 `widgets`) — разделом «What this lesson needs…».
-- **Как проверить:** как T672.
-- **Разделы:** бриф `rules`; T664; T672.
-
 #### T688. `widgets` + `module-kit` + `modules`: урок `rules`
 
 - **Цель:** урок `rules` в `olympiad-tasks-1`.
 - **Сделать:** в `widgets` — что T687 записал `expr` (Д49), с векторами и тестами; в `module-kit` — доказательство `expr`, целое число, сопоставляется варианту со знаком: `6` → "+6" (строка 3.17 COORDINATION.md), если урок или его Сам это просят; `lessons/rules.yaml`, как T671; гейт; стенд.
 - **Как проверить:** `xrepo test` тронутых репозиториев `--epic e38`; стенд — автор; `/code-review high`.
 - **Разделы:** бриф и макет `rules`; Д49 `widgets`; строка 3.17 COORDINATION.md; T671.
+- **Из T687:** Д49 уроку не нужен, сопоставление целого числа варианту со знаком в `module-kit` — тоже (Сам спрашивает число в окошке), так что `module-kit` задача не трогает; `expr` не хватает: скрытых частей сцены (Д77 `widgets`), `kinds/expr/parts.ts` для гейта, Ключа одной сценой, хода `fill`, что отпускает выбранную карточку.
 
 #### T689. Закрытие яруса основ: гейт, выпуск, деплой, строки E49 и E50
 
