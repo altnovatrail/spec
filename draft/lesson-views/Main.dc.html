@@ -213,9 +213,6 @@ body{margin:0}
 </div>
 </sc-if>
 
-<sc-if value="{{v.hasTold}}" hint-placeholder-val="{{ false }}">
-<button type="button" onClick="{{v.tell}}" aria-pressed="{{v.toldPressed}}" style="align-self: flex-start; display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border: 0; border-radius: 22px; background: {{v.toldBg}}; color: {{v.toldFg}}; font-family: inherit; font-size: 14.5px; font-weight: 600; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18.5V6.5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H8z"></path></svg>{{v.toldText}}</button>
-</sc-if>
 </div>
 
 <sc-if value="{{v.pointing}}" hint-placeholder-val="{{ false }}">
@@ -509,7 +506,7 @@ var CHECK = {
   },
   'key-3': {
     tap: 'loop', one: true, parts: ['box-a', 'box-b', 'box-c'], places: ring(['back-1', 'box-a']),
-    praise: 'A! From behind, the tall tower is on Lia’s right, and it hides the little one.',
+    praise: 'A! From behind, the tall tower is on Lia’s right. The little one stands in front of it, and it is lower.',
     wrong: [
       { place: 'box-b', mark: 'loop', trap: true, text: 'That is Pip’s picture. Lia stands behind: what is on Pip’s left is on Lia’s right.' },
       { place: 'box-c', mark: 'loop', text: 'That is what a bird sees from above. Lia stands on the floor.' }
@@ -518,7 +515,7 @@ var CHECK = {
   },
   'fork-2': {
     tap: 'loop', one: true, parts: ['back-1', 'back-3', 'front-2', 'front-3'], places: ring(['back-3']),
-    praise: 'Yes! From behind, this end is on Ben’s left, and the tower of two is the tallest there.',
+    praise: 'Yes! From behind, this end is on Ben’s left, and the tower of two is the tallest there. From behind, left and right swap places — and each column is as high as its tallest tower.',
     wrong: [
       { place: 'back-1', mark: 'loop', text: 'Ben stands behind. His left is your right.' },
       { place: 'front-3', mark: 'loop', text: 'It stands on that side, but is it the tallest there?' },
@@ -552,7 +549,7 @@ var KEY_STATES = {
   'key-2': { grid: 'front', want: ['1-1', '1-2', '1-3', '2-1', '3-1'], praise: 'Columns of 3, 1 and 1: the tall tower makes the first column, the little one behind it does not show.',
     wrong: [
       { state: [], free: true, text: 'Tap the squares of the grid to draw what Pip sees from the front.' },
-      { state: ['1-1', '1-2', '1-3', '3-1'], trap: true, text: 'Look past the empty square. What stands behind it?' },
+      { state: ['1-1', '1-2', '1-3', '3-1'], text: 'Look past the empty square. What stands behind it?' },
       { state: ['1-1', '1-2', '2-1', '3-1'], text: 'Count the cubes of the tall tower again, from the top to the floor.' },
       { state: ['1-1', '2-1', '3-1', '3-2', '3-3'], text: 'That is the building seen from behind. Pip stands at the front, where the arrow is.' }
     ],
@@ -560,7 +557,7 @@ var KEY_STATES = {
   'key-4': { grid: 'top', want: ['1-1', '1-2', '2-2', '3-1'], praise: 'Four towers, four squares — the little one too: a bird sees every tower.',
     wrong: [
       { state: [], free: true, text: 'Tap a square of the grid for each tower a bird sees.' },
-      { state: ['1-1', '2-2', '3-1'], trap: true, text: 'The little tower hides from the front. Does it hide from a bird?' },
+      { state: ['1-1', '2-2', '3-1'], text: 'The little tower hides from the front. Does it hide from a bird?' },
       { state: ['1-1', '1-2', '2-1', '2-2', '3-1'], text: 'Is any cube on the front middle square?' },
       { state: ['1-1', '3-1'], text: 'And the back row? A bird sees it too.' }
     ],
@@ -652,7 +649,7 @@ class Component extends DCLogic {
     return D[at] || null;
   }
   defaults() {
-    return { stage: 'riddle', step: 1, tool: 'pen', ink: {}, paint: {}, chosen: {}, hist: {}, prog: {}, live: null, verdict: null, rings: [], ok: false, wrongN: 0, pick1: null, tried: [], recog: null, opts: false, hint: false, explain: null, told: false, boxed: false, tech: null, pop: null, role: null, forkPick: null };
+    return { stage: 'riddle', step: 1, tool: 'pen', ink: {}, paint: {}, chosen: {}, hist: {}, prog: {}, live: null, verdict: null, rings: [], ok: false, wrongN: 0, pick1: null, tried: [], recog: null, opts: false, hint: false, explain: null, boxed: false, tech: null, pop: null, role: null, forkPick: null };
   }
   cur() { return Object.assign(this.defaults(), this.fromAt(this.props.at || 'riddle'), this.state || {}); }
   put(patch) { this.setState(Object.assign({}, this.cur(), patch)); }
@@ -719,16 +716,15 @@ class Component extends DCLogic {
     if (grid && isSquareOf(grid)(id)) {
       var cl = id.slice(('view-' + grid + '-').length), now = (this.paintOf(s)[grid] || []).slice(), at = now.indexOf(cl);
       if (at >= 0) { now.splice(at, 1); } else { now.push(cl); }
-      this.setPaint(grid, now, 'p:' + grid + ':' + cl);
+      this.setPaint(grid, now);
       return;
     }
     if (this.choosesNow(s) && isThing(id)) { var ch = Object.assign({}, s.chosen); ch[s.stage] = ch[s.stage] === id ? null : id; this.put({ chosen: ch }); }
   }
-  setPaint(grid, list, why) {
-    var s = this.cur(), paint = Object.assign({}, s.paint), hist = Object.assign({}, s.hist);
+  setPaint(grid, list) {
+    var s = this.cur(), paint = Object.assign({}, s.paint);
     paint[s.stage] = Object.assign({}, paint[s.stage]); paint[s.stage][grid] = list;
-    hist[s.stage] = (hist[s.stage] || []).concat([why]);
-    this.put({ paint: paint, hist: hist, verdict: null, rings: [], role: null });
+    this.put({ paint: paint, verdict: null, rings: [], role: null });
   }
   // A tap of the step's mark: every step of this lesson is a single choice, which moves its ring and is judged at once.
   tapMark(id) {
@@ -742,23 +738,10 @@ class Component extends DCLogic {
     Object.assign(patch, this.judgeStep(Object.assign({}, s, patch)));
     this.put(patch);
   }
-  // Undo takes back the last paint of the grid the widget paints now, or the last stroke; a paint of a grid that is
-  // no longer painted is passed over, and no tap of a mark is undone.
+  // The sheet's Undo takes the last stroke alone: no paint of the widget, which a second tap empties, and no tap of a mark.
   undo() {
-    var s = this.cur(), st = s.stage, h = (s.hist[st] || []).slice(), grid = this.gridOf(s), last;
-    while (h.length) {
-      last = h.pop();
-      if (last.indexOf('p:') === 0 && last.split(':')[1] !== grid) { last = null; continue; }
-      break;
-    }
+    var s = this.cur(), st = s.stage, h = (s.hist[st] || []).slice(), last = h.pop();
     var hist = Object.assign({}, s.hist); hist[st] = h;
-    if (last && last.indexOf('p:') === 0) {
-      var cl = last.split(':')[2], now = (this.paintOf(s)[grid] || []).slice(), at = now.indexOf(cl);
-      if (at >= 0) { now.splice(at, 1); } else { now.push(cl); }
-      var paint = Object.assign({}, s.paint); paint[st] = Object.assign({}, paint[st]); paint[st][grid] = now;
-      this.put({ paint: paint, hist: hist, verdict: null, rings: [], role: null });
-      return;
-    }
     var id = last ? last.slice(2) : null;
     var all = Object.assign({}, s.ink); all[st] = (s.ink[st] || []).filter(function (k) { return k.id !== id; });
     this.put({ ink: all, hist: hist });
@@ -810,7 +793,8 @@ class Component extends DCLogic {
       // The empty grid gives its words and counts no mistake, as an empty sheet does.
       if (!got.length) { return { verdict: { kind: 'info', title: 'Лист пуст', text: ks.wrong[0].text }, rings: [] }; }
       var w = ks.wrong.filter(function (x) { return !x.free && same(x.state, got); })[0];
-      res = same(got, ks.want) ? { kind: 'ok', text: ks.praise, ring: [] } : { kind: 'no', text: w ? w.text : ks.otherwise, ring: [], role: w && w.trap ? 'trap' : null };
+      // A wrong state names its mistake in words alone: the format gives it no trap, so the role chip stays.
+      res = same(got, ks.want) ? { kind: 'ok', text: ks.praise, ring: [] } : { kind: 'no', text: w ? w.text : ks.otherwise, ring: [] };
     }
     var V = res.kind === 'ok' ? { kind: 'ok', title: 'Верно', text: res.text } : { kind: 'no', title: 'Пока нет', text: res.text };
     var patch = { verdict: V, rings: res.ring, ok: res.kind === 'ok', role: res.role || null };
@@ -885,8 +869,7 @@ class Component extends DCLogic {
     var tried = s.tried || [], lastTry = tried[tried.length - 1];
     if (s.stage === 'riddle') {
       s.ok = !!s.pick1;
-      s.verdict = s.pick1 === 'none' ? { kind: 'keep', title: 'Хорошо', text: 'Not sure yet? That’s fine — we’ll find out together.' }
-        : (s.pick1 ? { kind: 'keep', title: 'Запомнили', text: 'You chose ' + s.pick1.toUpperCase() + '. Let’s keep it, and come back to it at the end.' } : null);
+      s.verdict = s.pick1 ? { kind: 'keep', title: 'Запомнено', text: 'You chose ' + s.pick1.toUpperCase() + '. Let’s keep it, and come back to it at the end.' } : null;
     }
     if (s.stage === 'recog') {
       var WHY = ['', 'That one turns a flat card in a mirror — it is Mirrors, folds and turns.', 'That one counts cubes, not what someone sees — it is Cubes and dice.'];
@@ -935,7 +918,7 @@ class Component extends DCLogic {
     var isEnd = s.stage === 'end';
     var cur = isEnd ? null : ST[idx];
 
-    var POINT = { 'key-1': ['front-1'], 'key-2': ['view-front-2-1', 'view-front-2-2', 'view-front-2-3'], 'key-3': ['arrow'], 'key-4': ['back-1'], 'fork-1': ['view-ben'], 'fork-2': ['arrow'], 'box-1': ['arrow'], 'box-2': ['front-3'] };
+    var POINT = { 'riddle-1': ['arrow'], 'key-1': ['front-1'], 'key-2': ['view-front-2-1', 'view-front-2-2', 'view-front-2-3'], 'key-3': ['arrow'], 'key-4': ['back-1'], 'fork-1': ['view-ben'], 'fork-2': ['arrow'], 'box-1': ['arrow'], 'box-2': ['front-3'] };
     var pointAt = s.hint && !s.ok ? (POINT[s.stage + '-' + s.step] || []) : [];
     var plain = function (t) { return [{ t: t, hit: '' }]; };
 
@@ -972,7 +955,7 @@ class Component extends DCLogic {
       pipSub: isEnd ? 'урок пройден' : ('ведёт урок · ' + cur.name),
       showSteps: false, stepN: s.step, stepBars: [], role: '', roleBg: '#E5F0FF', roleFg: '#0058B8',
       bubbles: [], callAdult: false,
-      pointing: false, pointText: '', hasChoices: false, choicesCaption: '', choices: [], hasTold: false, tell: null, toldText: '', toldBg: '', toldFg: '', toldPressed: 'false'
+      pointing: false, pointText: '', hasChoices: false, choicesCaption: '', choices: []
     };
 
     var choice = function (text, picked, state, pick) {
@@ -983,7 +966,7 @@ class Component extends DCLogic {
       return { text: text, pick: pick, pressed: picked ? 'true' : 'false', bg: c.bg, fg: c.fg, ring: c.ring };
     };
 
-    var deco = { pick: null, tag: null };
+    var deco = { pick: null };
     var pip = [], hintText = '', nextLabel = 'Дальше', nextOff = false, afterOk = [];
     var RIDDLE = 'Pip built three towers in a row. Mo walks round to the back. Which picture does Mo see?';
 
@@ -993,9 +976,7 @@ class Component extends DCLogic {
       pip = ['Mo is walking round my towers to look from behind. Which picture will Mo see? Just try — there is no score for this one.'];
       nextOff = !s.ok;
       hintText = 'Which tower will be on Mo’s left?';
-      deco.pick = s.pick1 && s.pick1 !== 'none' ? s.pick1 : null;
-      v.hasChoices = true; v.choicesCaption = 'Или';
-      v.choices = [choice('Пока не знаю', s.pick1 === 'none', 'neutral', function () { set({ pick1: s.pick1 === 'none' ? null : 'none' }); })];
+      deco.pick = s.pick1 || null;
     }
 
     if (s.stage === 'key') {
@@ -1029,14 +1010,14 @@ class Component extends DCLogic {
         nextLabel = 'Следующий шаг';
       } else {
         v.instr = 'Tap the tower that makes Ben’s left column.';
-        pip = [s.ok ? 'From behind, left and right swap places — and each column is as high as its tallest tower.' : 'Ben stood behind. Which tower makes the left column of his picture? Tap it.'];
+        pip = ['Ben stood behind. Which tower makes the left column of his picture? Tap it.'];
         hintText = 'Ben stands behind. Walk round with your finger: which end is on his left?';
       }
     }
 
     if (s.stage === 'solo') {
-      v.showLadder = true; v.ladderText = 'Задача 2 из 4';
-      v.ladder = [0, 1, 2, 3].map(function (j) { return { bg: j < 1 ? '#34C759' : (j === 1 ? '#0071E3' : '#FFFFFF'), ring: j > 1 ? 'inset 0 0 0 1.5px #C7C7CC' : 'none' }; });
+      v.showLadder = true; v.ladderText = 'Задача 1 из 4';
+      v.ladder = [0, 1, 2, 3].map(function (j) { return { bg: j === 0 ? '#0071E3' : '#FFFFFF', ring: j > 0 ? 'inset 0 0 0 1.5px #C7C7CC' : 'none' }; });
       v.segs = plain('Tomas built two rows of towers. A tall tower stands at the back. Which picture shows the front?');
       v.instr = 'Paint the grid if it helps: tap a square. Then choose the answer.';
       pip = ['Your turn. The answer goes in the blue button.'];
@@ -1087,28 +1068,23 @@ class Component extends DCLogic {
     }
 
     if (s.stage === 'box') {
-      var first = s.pick1 && s.pick1 !== 'none' && s.pick1 !== 'b' ? s.pick1 : null;
+      // The lesson's file cannot name the riddle's guess: Шкатулка neither recalls it nor tags its picture.
       if (!s.boxed) {
         v.segs = plain(RIDDLE);
         var b1 = s.step === 1;
         v.instr = b1 ? 'Tap the tower Mo sees on his left.' : 'Tap the picture Mo sees.';
-        deco.tag = first;
-        pip = [b1 ? (first ? ('Mo again! At the start you chose ' + first.toUpperCase() + '. First: which tower is on Mo’s left? Tap it.') : 'Mo again! First: which tower is on Mo’s left? Tap it.') : 'Now which picture does Mo see? Tap it.'];
+        pip = [b1 ? 'Mo again! First: which tower is on Mo’s left? Tap it.' : 'Now which picture does Mo see? Tap it.'];
         hintText = b1 ? 'Walk round to the back with your finger. Which tower is on your left now?' : 'Mo’s left column is the tower you ringed. Which picture starts with a column that high?';
         if (s.ok && !b1) {
           pip = ['Why B? Tell your grown-up — or choose the reason.'];
           v.hasChoices = true; v.choicesCaption = 'Почему B?';
-          var EX = [['From behind, left and right swap places.', 'right'], ['The tallest tower is the biggest.', 'wrong'], ['I guessed.', 'wrong']];
+          var EX = [['From behind, left and right swap places', 'right'], ['The tallest tower is the biggest', 'wrong'], ['I guessed', 'wrong'], ['I told my grown-up', 'right']];
           v.choices = EX.map(function (e, j) { return choice(e[0], s.explain === j, e[1], function () { set({ explain: j }); }); });
           if (s.explain === 1) { afterOk.push('Is the tallest one on the same side from behind?'); }
           if (s.explain === 2) { afterOk.push('A guess is a start. Walk round it with your finger to be sure.'); }
-          if (s.explain === 0 || s.told) { afterOk.push('That’s it — put your eye where Mo stands, and left and right swap.'); }
-          v.hasTold = true;
-          v.tell = function () { set({ told: !s.told }); };
-          v.toldText = s.told ? 'Рассказал(а) взрослому ✓' : 'Я рассказал(а) взрослому';
-          v.toldBg = s.told ? '#E3F5E8' : 'rgba(118,118,128,0.12)'; v.toldFg = s.told ? '#1F5F2C' : '#1D1D1F'; v.toldPressed = s.told ? 'true' : 'false';
+          if (s.explain === 0 || s.explain === 3) { afterOk.push('That’s it — put your eye where Mo stands, and left and right swap.'); }
           nextLabel = 'Положить приём в шкатулку';
-          nextOff = !(s.explain === 0 || s.told);
+          nextOff = !(s.explain === 0 || s.explain === 3);
         }
       } else {
         v.segs = plain('Your trick box');
@@ -1157,8 +1133,8 @@ class Component extends DCLogic {
         var hasTag = id === top;
         return { x: r1(b.x - 4), y: r1(b.y - 4), w: r1(b.w + 8), h: r1(b.h + 8), hasTag: hasTag, tagX: r1(clampX(b.x + b.w / 2)), tagY: r1(Math.max(-8, b.y - 24)) };
       }).filter(Boolean);
-      var tagOf = s.stage === 'riddle' ? deco.pick : deco.tag;
-      if (tagOf && P.parts['box-' + tagOf]) { var tb = P.parts['box-' + tagOf]; G.tags = [{ x: r1(tb.x + tb.w / 2), y: r1(tb.y - 16), bg: s.stage === 'riddle' ? '#0071E3' : '#8E8E93', text: s.stage === 'riddle' ? 'мой выбор' : 'в начале' }]; }
+      var tagOf = s.stage === 'riddle' ? deco.pick : null;
+      if (tagOf && P.parts['box-' + tagOf]) { var tb = P.parts['box-' + tagOf]; G.tags = [{ x: r1(tb.x + tb.w / 2), y: r1(tb.y - 16), bg: '#0071E3', text: 'мой выбор' }]; }
     }
 
     // On the phone the panel may be taller than the room under the statement: the sheet scrolls, as it does, and the ink covers what it scrolls to.
@@ -1208,7 +1184,7 @@ class Component extends DCLogic {
           else { set(enter('solo')); }
         }
         else if (s.stage === 'solo') { set(enter('recog')); }
-        else if (s.stage === 'recog') { set(Object.assign(enter('box'), { boxed: false, explain: null, told: false })); }
+        else if (s.stage === 'recog') { set(Object.assign(enter('box'), { boxed: false, explain: null })); }
         else if (s.stage === 'box') {
           if (!s.boxed && s.step === 1) { set(Object.assign(fresh, { step: 2, prog: fixed() })); }
           else if (!s.boxed) { set({ boxed: true, verdict: null, rings: [] }); }
@@ -1239,7 +1215,7 @@ class Component extends DCLogic {
         dotBg: state === 'done' ? '#34C759' : (state === 'now' ? '#0071E3' : '#FFFFFF'),
         dotFg: state === 'todo' ? '#6E6E73' : '#FFFFFF',
         dotRing: state === 'todo' ? 'inset 0 0 0 1.5px #C7C7CC' : 'none',
-        jump: function () { var prog = Object.assign({}, s.prog), paint = Object.assign({}, s.paint), ch = Object.assign({}, s.chosen), ink = Object.assign({}, s.ink), hist = Object.assign({}, s.hist); prog[x.key] = []; paint[x.key] = {}; ch[x.key] = null; ink[x.key] = []; hist[x.key] = []; set({ stage: x.key, step: 1, prog: prog, paint: paint, chosen: ch, ink: ink, hist: hist, pop: null, hint: false, verdict: null, rings: [], ok: false, wrongN: 0, role: null, tech: null, explain: null, told: false, boxed: false, tried: [], recog: null, opts: false, forkPick: null }); }
+        jump: function () { var prog = Object.assign({}, s.prog), paint = Object.assign({}, s.paint), ch = Object.assign({}, s.chosen), ink = Object.assign({}, s.ink), hist = Object.assign({}, s.hist); prog[x.key] = []; paint[x.key] = {}; ch[x.key] = null; ink[x.key] = []; hist[x.key] = []; set({ stage: x.key, step: 1, prog: prog, paint: paint, chosen: ch, ink: ink, hist: hist, pop: null, hint: false, verdict: null, rings: [], ok: false, wrongN: 0, role: null, tech: null, explain: null, boxed: false, tried: [], recog: null, opts: false, forkPick: null }); }
       };
     });
     var sec = function (title, text, items, drawing) { return { title: title, hasText: !!text, text: text || '', hasItems: !!items, items: (items || []).map(function (t) { return { text: t }; }), hasDrawing: !!drawing }; };
