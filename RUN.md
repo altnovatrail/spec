@@ -91,7 +91,7 @@ The last done epic is E38, [docs/plan/E38.md](docs/plan/E38.md).
 | [x] | T708 | `spec`: бриф и макет урока `calendar` | Claude, проверяю я | да | — |
 | [ ] | T709 | `widgets` + `modules`: урок `clocks` | я + Claude | да | T693, T707 |
 | [ ] | T710 | `widgets` + `modules`: урок `calendar` | я + Claude | да | T708, T709 |
-| [ ] | T711 | `spec`: бриф и макет урока `compare-groups` | Claude, проверяю я | да | — |
+| [x] | T711 | `spec`: бриф и макет урока `compare-groups` | Claude, проверяю я | да | — |
 | [ ] | T712 | `spec`: бриф и макет урока `legs-and-ears` | Claude, проверяю я | да | — |
 | [ ] | T713 | `widgets` + `modules`: урок `compare-groups` | я + Claude | да | T693, T711 |
 | [ ] | T714 | `widgets` + `modules`: урок `legs-and-ears` | я + Claude | да | T712, T713 |
@@ -161,13 +161,6 @@ The last done epic is E38, [docs/plan/E38.md](docs/plan/E38.md).
 - **Сделать:** в `widgets` — что T708 записал `cycle` сверх T709; `lessons/calendar.yaml`, как T693; гейт; стенд.
 - **Как проверить:** как T693.
 - **Разделы:** бриф и макет `calendar`; T709.
-
-#### T711. `spec`: бриф и макет урока `compare-groups`
-
-- **Цель:** бриф `compare-groups` по R193 (Д332: одиночный выбор при тапе; одно кольцо вокруг соседей; пары — ходом `pair` вида `bars`); урок и его макет.
-- **Сделать:** как T691, для `draft/lesson-compare-groups/README.md` на `bars` в режиме рядов; что `bars` не хватает, и его части для гейта (общие с `legs-and-ears`, T712) — разделом «What this lesson needs…».
-- **Как проверить:** как T691.
-- **Разделы:** бриф `compare-groups`; R189, R193; Д332; `kinds/bars/` `widgets`.
 
 #### T712. `spec`: бриф и макет урока `legs-and-ears`
 
