@@ -72,7 +72,7 @@ The last done epic is E38, [docs/plan/E38.md](docs/plan/E38.md).
 |---|---|---|---|---|---|
 | [x] | T690 | `sim`: формат 0.8, Д361 | Claude | да | — |
 | [ ] | T691 | `spec`: бриф и макет урока `posts-and-gaps` | Claude, проверяю я | да | — |
-| [ ] | T692 | `spec`: бриф и макет урока `ordering` | Claude, проверяю я | да | — |
+| [x] | T692 | `spec`: бриф и макет урока `ordering` | Claude, проверяю я | да | — |
 | [ ] | T693 | `widgets` + `modules`: урок `posts-and-gaps` | я + Claude | да | T690, T691 |
 | [ ] | T694 | `widgets` + `modules`: урок `ordering` | я + Claude | да | T692, T693 |
 | [x] | T695 | `spec`: бриф и макет урока `mirror-and-turn` | Claude, проверяю я | да | — |
@@ -105,13 +105,6 @@ The last done epic is E38, [docs/plan/E38.md](docs/plan/E38.md).
 - **Сделать:** как T672 (E38), для `draft/lesson-posts-and-gaps/README.md` на `line` со столбиками; что `line` не хватает — разделом «What this lesson needs…».
 - **Как проверить:** `just mockup-test`; `just docs-check`; автор — состояния в браузере.
 - **Разделы:** бриф `posts-and-gaps`; R189, R193; Д332; T672 и T683 (E38) — образец; бриф и макет `patterns` — урок на `line`.
-
-#### T692. `spec`: бриф и макет урока `ordering`
-
-- **Цель:** бриф `ordering` ведёт ребёнка пером по частям `line` (Д332: одиночный выбор при тапе); урок по правилу уроков и его макет.
-- **Сделать:** как T691, для `draft/lesson-ordering/README.md` на `line`; Развилка — два шага на двух сценах: развилка без цели и обводка с целью `order` и ключом `untold` (строка 3.16 COORDINATION.md, В31 `widgets`).
-- **Как проверить:** как T691.
-- **Разделы:** бриф `ordering`; R189, R193; Д332; строка 3.16 COORDINATION.md; T672 (E38).
 
 #### T693. `widgets` + `modules`: урок `posts-and-gaps`
 
