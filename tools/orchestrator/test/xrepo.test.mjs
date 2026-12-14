@@ -7,7 +7,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { git } from "../../shared.mjs";
 import { argumentsOf, main } from "../main.mjs";
-import { goWorkOf, PACK, PACK_LIBRARY, quickCheckOf, readmeOf, UNPACK } from "../xrepo.mjs";
+import { goWorkOf, NODE_TESTS, PACK, PACK_LIBRARY, quickCheckOf, readmeOf, UNPACK } from "../xrepo.mjs";
 import { commit, world, write } from "./world.mjs";
 
 async function run(w, argv) {
@@ -248,6 +248,29 @@ test("test runs a repository's quick checks in its container, with its targets a
   assert.deepEqual(quickCheckOf(dir, "spec", ["tools/x/test/a.test.mjs"]), { script: 'just _tools && exec node --test "$@"', args: ["tools/x/test/a.test.mjs"] });
   fs.mkdirSync(path.join(dir, "bare", ".git"), { recursive: true });
   assert.throws(() => quickCheckOf(dir, "bare", []), /neither go\.mod nor package\.json/);
+});
+
+test("test runs widgets' one Vitest without --project and modules' node --test, which has no browsers", async (t) => {
+  const w = await world(t);
+  await run(w, ["xrepo", "up", "e1", "widgets", "modules"]);
+  const dir = path.join(w.epics, "e1");
+  // widgets' Vitest has no projects: the tests in the engines, which open browsers, wait for the gate.
+  let r = await run(w, ["xrepo", "test", "widgets"]);
+  assert.equal(r.status, 0, r.err);
+  assert.match(r.out[0].output, /vitest \["run","--exclude","\*\*\/\*engines.test.ts"\]/);
+  // It takes no wired package, and is installed all the same.
+  assert.ok(w.calls("just").some((c) => c.recipe === "_install" && c.cwd === path.join(dir, "widgets")));
+  r = await run(w, ["xrepo", "test", "widgets", "kinds/x.test.ts", "--browser"]);
+  assert.equal(r.status, 0, r.err);
+  assert.match(r.out[0].output, /vitest \["run",".\/kinds\/x.test.ts"\]/);
+  // modules has no Vitest: node --test of its recipes' files, or of the targets.
+  assert.deepEqual(quickCheckOf(dir, "modules", []), { script: 'JUST="$(command -v just)" exec node --test "$@"', args: NODE_TESTS.modules, npm: true });
+  fs.mkdirSync(path.join(dir, "modules", "tools", "tasks"), { recursive: true });
+  assert.deepEqual(quickCheckOf(dir, "modules", ["./test/a.test.mjs", "./tools/tasks"]).args, ["./test/a.test.mjs", "./tools/tasks/**/*.test.mjs", "./tools/tasks/**/*.test.ts"]);
+  r = await run(w, ["xrepo", "test", "modules", "test/a.test.mjs"]);
+  assert.ok(w.calls("just").some((c) => c.recipe === "_tasks-install" && c.cwd === path.join(dir, "modules")));
+  assert.ok(w.h.dockerCalls().at(-1).includes("./test/a.test.mjs"));
+  assert.match((await run(w, ["xrepo", "test", "modules", "--browser"])).err, /--browser: modules has no Vitest of its own/);
 });
 
 test("down keeps a clone with work not in main, removes the others, keeps the README and notes, and pulls the host's clones on a clean main", async (t) => {
