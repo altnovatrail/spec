@@ -70,7 +70,7 @@ The last done epic is E38, [docs/plan/E38.md](docs/plan/E38.md).
 
 | Status | ID | Task | Who | Plan | Depends on |
 |---|---|---|---|---|---|
-| [ ] | T690 | `sim`: формат 0.8, Д361 | Claude | да | — |
+| [x] | T690 | `sim`: формат 0.8, Д361 | Claude | да | — |
 | [ ] | T691 | `spec`: бриф и макет урока `posts-and-gaps` | Claude, проверяю я | да | — |
 | [ ] | T692 | `spec`: бриф и макет урока `ordering` | Claude, проверяю я | да | — |
 | [ ] | T693 | `widgets` + `modules`: урок `posts-and-gaps` | я + Claude | да | T690, T691 |
@@ -98,14 +98,6 @@ The last done epic is E38, [docs/plan/E38.md](docs/plan/E38.md).
 | [ ] | T715 | `spec`: бриф и макет урока `dominoes` | Claude, проверяю я | да | — |
 | [ ] | T716 | `widgets` + `modules`: урок `dominoes` | я + Claude | да | T693, T715 |
 | [ ] | T717 | Закрытие яруса правил: гейт, выпуск, деплой, строка E50 | я + Claude | — | T690–T716 |
-
-#### T690. `sim`: формат 0.8, Д361
-
-- **Цель:** `sim` читает модули формата 0.8, иначе гейт `sim` в CI `modules` откажет первому pull request `modules` после выпуска модулей на 0.8 (Д361).
-- **Сделать:** в `sim` — чтение формата 0.8 (`internal/pack/read.go` и что за ним: шаги урока с тапами R193, если `sim` их читает), с тестами на пакете 0.8; 0.7 — как решит планирование (читать дальше или нет); в `modules` — ничего: `SIM_TAG` и `SIM_COMMIT` CI `modules` двигает пин в T717, после выпуска `sim`.
-- **Решить при планировании:** что из формата 0.8 `sim` должен понимать, а что пропускать; держать ли 0.7.
-- **Как проверить:** `xrepo test sim --epic e49` (`go test`); прогон `sim` по модулям клона `modules` (формат 0.8) — как гейт CI `modules` его запускает; `/code-review high`.
-- **Разделы:** Д361; формат 0.8 — `format/README.md` о уроке и проверке `marks`; R193; CI `modules` — шаг гейта `sim`.
 
 #### T691. `spec`: бриф и макет урока `posts-and-gaps`
 
