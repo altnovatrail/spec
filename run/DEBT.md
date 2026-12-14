@@ -8,7 +8,7 @@ Table 4 of [RUN.md](../RUN.md): what was put off on purpose, its risk, when to r
 
 ## Table 4. Technical debt
 
-Numbers are not reused: next — Д360.
+Numbers are not reused: next — Д361.
 
 | ID | Debt | From | Risk while open | When to return |
 |---|---|---|---|---|
@@ -121,3 +121,4 @@ Numbers are not reused: next — Д360.
 | Д356 | `app` does not know a paper task's ladder length: the pop-over says «of 3» and offers More hint on the last rung of a ladder of 2, until `CAUSE_NO_MORE_WORDS` | T638 | A press for nothing | Next change of `attempt.proto`: the last rung in the answers of `GetRungWords` and `RaiseRung` |
 | Д357 | The marker's pop-over in `app` has no arrow and no flag icon (a text «Report a problem»), buttons 44 px, not 40; its new states are not yet in `mockup-compare` | T638 | The look departs from the mockup | `xrepo gate --epic e40`; the flag — the author's word on the icon set |
 | Д358 | `canvas` `#landed`: a pen press in a line marker's frame — the whole marked line, 44 px high at least — that lifts within 10 CSS px is the marker's: a dot written on that line writes no stroke and opens the pop-over | T633 | A correction there loses its dots | Next change of the marker in `canvas`: a press only on its strip, or with no ink under it |
+| Д360 | In a task of Сам whose answer is `choice` (`positions-cells-*` of `olympiad-tasks-1`), `app` gives a touch on the sheet to the pen, not to the widget: Pip's way of `cells` and its `choose` do not move; the answer is the task's buttons, the sheet a draft | T679 | The brief of `positions` wants the finger to walk Pip's way in Сам; a child who taps the widget sees a dot | When a lesson needs a move of the widget in a task with `choice`: `app` gives a finger's touch to the widget where the scene allows a move |
