@@ -71,7 +71,7 @@ The last done epic is E38, [docs/plan/E38.md](docs/plan/E38.md).
 | Status | ID | Task | Who | Plan | Depends on |
 |---|---|---|---|---|---|
 | [x] | T690 | `sim`: формат 0.8, Д361 | Claude | да | — |
-| [ ] | T691 | `spec`: бриф и макет урока `posts-and-gaps` | Claude, проверяю я | да | — |
+| [x] | T691 | `spec`: бриф и макет урока `posts-and-gaps` | Claude, проверяю я | да | — |
 | [x] | T692 | `spec`: бриф и макет урока `ordering` | Claude, проверяю я | да | — |
 | [ ] | T693 | `widgets` + `modules`: урок `posts-and-gaps` | я + Claude | да | T690, T691 |
 | [ ] | T694 | `widgets` + `modules`: урок `ordering` | я + Claude | да | T692, T693 |
@@ -98,13 +98,6 @@ The last done epic is E38, [docs/plan/E38.md](docs/plan/E38.md).
 | [ ] | T715 | `spec`: бриф и макет урока `dominoes` | Claude, проверяю я | да | — |
 | [ ] | T716 | `widgets` + `modules`: урок `dominoes` | я + Claude | да | T693, T715 |
 | [ ] | T717 | Закрытие яруса правил: гейт, выпуск, деплой, строка E50 | я + Claude | — | T690–T716 |
-
-#### T691. `spec`: бриф и макет урока `posts-and-gaps`
-
-- **Цель:** бриф `posts-and-gaps` ведёт ребёнка пером по частям `line` (Д332: одиночный выбор при тапе, черта в промежутке); урок по правилу уроков и его макет.
-- **Сделать:** как T672 (E38), для `draft/lesson-posts-and-gaps/README.md` на `line` со столбиками; что `line` не хватает — разделом «What this lesson needs…».
-- **Как проверить:** `just mockup-test`; `just docs-check`; автор — состояния в браузере.
-- **Разделы:** бриф `posts-and-gaps`; R189, R193; Д332; T672 и T683 (E38) — образец; бриф и макет `patterns` — урок на `line`.
 
 #### T693. `widgets` + `modules`: урок `posts-and-gaps`
 
