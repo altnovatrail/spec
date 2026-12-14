@@ -76,7 +76,7 @@ The last done epic is E48, [docs/plan/E48.md](docs/plan/E48.md).
 | [ ] | T669 | `app`: шкатулка и карточка взрослого на своём месте, Д359 | Claude | да | T668 |
 | [x] | T670 | `widgets`: `line` для урока `patterns` — скрытые места 10–12 | Claude | — | — |
 | [x] | T671 | `modules`: урок `patterns` | я + Claude | да | T666, T667, T670 |
-| [ ] | T672 | `spec`: бриф и макет урока `count-objects` | Claude, проверяю я | да | T665 |
+| [x] | T672 | `spec`: бриф и макет урока `count-objects` | Claude, проверяю я | да | T665 |
 | [ ] | T673 | `widgets` + `modules`: урок `count-objects` | я + Claude | да | T671, T672 |
 | [ ] | T674 | `spec`: бриф и макет урока `positions` | Claude, проверяю я | да | T665 |
 | [x] | T675 | `spec`: бриф и макет урока `pieces` | Claude, проверяю я | да | T665 |
@@ -101,13 +101,6 @@ The last done epic is E48, [docs/plan/E48.md](docs/plan/E48.md).
 - **Сделать:** в `app` — шкатулка и карточка взрослого на выбранном месте: `TechniquesPop` и `GrownUpPop` из `src/lesson/interactive/Done.tsx` (есть, покрыты тестами, не показаны), данные — `ListLessons`, каталоги приёмов и классов, `GetMemo`; кнопки этапов на конце урока — по T668 (Д359 закрывается); карточка `app` в `docs/architecture.md` `spec` и решение урока по этапам в `docs/decisions.md` `app` — по месту.
 - **Как проверить:** тесты; `xrepo test app --epic e38`; `mockup-compare` новых состояний; `docs-check`; стенд — автор; `/code-review high`.
 - **Разделы:** T668; карточка `app` в `docs/architecture.md`; Д359.
-
-#### T672. `spec`: бриф и макет урока `count-objects`
-
-- **Цель:** бриф `count-objects` ведёт ребёнка пером — подчеркнуть, зачеркнуть, обвести число (Д332); урок по правилу уроков и его макет.
-- **Сделать:** по механикам T664 и формату 0.8 — шаги брифа `draft/lesson-count-objects/README.md` тапами (или шаг рисунка — ИИ, если T664 так решил), слова Пипа на каждую неверную отметку, подсказки, раздел «What this lesson needs…»; макет `Main.dc.html` и доски состояний по образцу `draft/lesson-patterns/`, на iPad и 390 × 844; состояния — на одобрение автора.
-- **Как проверить:** `just mockup-test`; `just docs-check`; автор — состояния в браузере.
-- **Разделы:** бриф `count-objects`; бриф и макет `patterns` — образец; R189; T664; Д332.
 
 #### T673. `widgets` + `modules`: урок `count-objects`
 
