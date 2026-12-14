@@ -78,7 +78,7 @@ The last done epic is E48, [docs/plan/E48.md](docs/plan/E48.md).
 | [x] | T671 | `modules`: урок `patterns` | я + Claude | да | T666, T667, T670 |
 | [x] | T672 | `spec`: бриф и макет урока `count-objects` | Claude, проверяю я | да | T665 |
 | [ ] | T673 | `widgets` + `modules`: урок `count-objects` | я + Claude | да | T671, T672 |
-| [ ] | T674 | `spec`: бриф и макет урока `positions` | Claude, проверяю я | да | T665 |
+| [x] | T674 | `spec`: бриф и макет урока `positions` | Claude, проверяю я | да | T665 |
 | [x] | T675 | `spec`: бриф и макет урока `pieces` | Claude, проверяю я | да | T665 |
 | [x] | T676 | `spec`: бриф и макет урока `paths` | Claude, проверяю я | да | T665 |
 | [x] | T677 | `spec`: бриф и макет урока `cutting` | Claude, проверяю я | да | T665 |
@@ -108,13 +108,6 @@ The last done epic is E48, [docs/plan/E48.md](docs/plan/E48.md).
 - **Сделать:** что T672 записал `cards` в «What this lesson needs…» — в `widgets`, с векторами и тестами; `lessons/count-objects.yaml` по брифу и макету, как T671; гейт; стенд.
 - **Как проверить:** `xrepo test widgets --epic e38`, `xrepo test modules --epic e38`; стенд — автор; `/code-review high`.
 - **Разделы:** бриф и макет `count-objects`; T671 — образец.
-
-#### T674. `spec`: бриф и макет урока `positions`
-
-- **Цель:** бриф `positions` ведёт ребёнка открытым штрихом по клеткам (Д332); урок по правилу уроков и его макет.
-- **Сделать:** как T672, для `draft/lesson-positions/README.md` на `cells`; что `cells` не хватает — разделом «What this lesson needs…» для T678.
-- **Как проверить:** как T672.
-- **Разделы:** бриф `positions`; T664; T672 — образец задачи; строка 7.75 COORDINATION.md.
 
 #### T678. `widgets`: `cells` для уроков `positions`, `pieces`, `paths`, `cutting`
 
