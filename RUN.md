@@ -75,7 +75,7 @@ The last done epic is E38, [docs/plan/E38.md](docs/plan/E38.md).
 | [ ] | T692 | `spec`: бриф и макет урока `ordering` | Claude, проверяю я | да | — |
 | [ ] | T693 | `widgets` + `modules`: урок `posts-and-gaps` | я + Claude | да | T690, T691 |
 | [ ] | T694 | `widgets` + `modules`: урок `ordering` | я + Claude | да | T692, T693 |
-| [ ] | T695 | `spec`: бриф и макет урока `mirror-and-turn` | Claude, проверяю я | да | — |
+| [x] | T695 | `spec`: бриф и макет урока `mirror-and-turn` | Claude, проверяю я | да | — |
 | [ ] | T696 | `widgets` + `modules`: урок `mirror-and-turn` | я + Claude | да | T693, T695 |
 | [ ] | T697 | `spec`: бриф и макет урока `shape-sums` | Claude, проверяю я | да | — |
 | [ ] | T698 | `widgets` + `modules`: урок `shape-sums` | я + Claude | да | T693, T697 |
@@ -126,13 +126,6 @@ The last done epic is E38, [docs/plan/E38.md](docs/plan/E38.md).
 - **Сделать:** в `widgets` — что T692 записал `line`; `lessons/ordering.yaml`, как T693, с Развилкой по строке 3.16 COORDINATION.md (строка закрывается); гейт; стенд.
 - **Как проверить:** как T693.
 - **Разделы:** бриф и макет `ordering`; строка 3.16 COORDINATION.md; T693.
-
-#### T695. `spec`: бриф и макет урока `mirror-and-turn`
-
-- **Цель:** бриф `mirror-and-turn` по R193 (Д332: одиночный выбор при тапе; один тап на шаг, второе действие — своим шагом); урок и его макет.
-- **Сделать:** как T691, для `draft/lesson-mirror-and-turn/README.md` на плоской панели `cells` (как `positions`, `pieces`, `paths`, `cutting` E38); что `cells` не хватает — разделом «What this lesson needs…».
-- **Как проверить:** как T691.
-- **Разделы:** бриф `mirror-and-turn`; R189, R193; Д332; T674–T678 (E38) — уроки на `cells`.
 
 #### T696. `widgets` + `modules`: урок `mirror-and-turn`
 
