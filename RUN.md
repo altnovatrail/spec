@@ -84,7 +84,7 @@ The last done epic is E38, [docs/plan/E38.md](docs/plan/E38.md).
 | [x] | T701 | `spec`: бриф и макет урока `number-puzzles` | Claude, проверяю я | да | — |
 | [x] | T702 | `widgets` + `modules`: урок `number-puzzles` | я + Claude | да | T693, T701 |
 | [x] | T703 | `spec`: бриф и макет урока `who-has-what` | Claude, проверяю я | да | — |
-| [ ] | T704 | `widgets` + `modules`: урок `who-has-what` | я + Claude | да | T693, T703 |
+| [x] | T704 | `widgets` + `modules`: урок `who-has-what` | я + Claude | да | T693, T703 |
 | [x] | T705 | `spec`: бриф и макет урока `figure-counting` | Claude, проверяю я | да | — |
 | [ ] | T706 | `widgets` + `modules`: урок `figure-counting` | я + Claude | да | T693, T705 |
 | [x] | T707 | `spec`: бриф и макет урока `clocks` | Claude, проверяю я | да | — |
@@ -98,13 +98,6 @@ The last done epic is E38, [docs/plan/E38.md](docs/plan/E38.md).
 | [x] | T715 | `spec`: бриф и макет урока `dominoes` | Claude, проверяю я | да | — |
 | [ ] | T716 | `widgets` + `modules`: урок `dominoes` | я + Claude | да | T693, T715 |
 | [ ] | T717 | Закрытие яруса правил: гейт, выпуск, деплой, строка E50 | я + Claude | — | T690–T716 |
-
-#### T704. `widgets` + `modules`: урок `who-has-what`
-
-- **Цель:** урок `who-has-what` в `olympiad-tasks-1`.
-- **Сделать:** в `widgets` — `kinds/logic/parts.ts` и что T703 записал `logic`, с векторами и тестами; `lessons/who-has-what.yaml`, как T693; гейт; стенд.
-- **Как проверить:** как T693.
-- **Разделы:** бриф и макет `who-has-what`; `kinds/*/parts.ts` `widgets` — образец; T693.
 
 #### T706. `widgets` + `modules`: урок `figure-counting`
 
