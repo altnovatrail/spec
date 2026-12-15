@@ -84,7 +84,7 @@ body{margin:0}
 </sc-for>
 </div>
 <sc-if value="{{v.hasSaid}}" hint-placeholder-val="{{ false }}">
-<div role="status" style="flex: none; margin: {{L.saidMargin}}; font-size: 13px; font-weight: 600; line-height: 18px; color: #6E6E73">{{v.said}}</div>
+<div role="status" style="position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0">{{v.said}}</div>
 </sc-if>
 </sc-if>
 
@@ -105,7 +105,7 @@ body{margin:0}
 </div>
 <sc-if value="{{v.showSigns}}" hint-placeholder-val="{{ false }}">
 <div style="flex: none; display: flex; flex-direction: column; gap: 8px; padding-top: {{L.wGap}}px; border-top: 1px solid #E5E5EA">
-<span style="font-size: 13px; font-weight: 700; color: #1F7A35">Признаки класса «фигуры — числа»</span>
+<span style="font-size: 13px; font-weight: 700; color: #1F7A35">Как узнать: Tasks on shapes and numbers</span>
 <div style="display: flex; flex-wrap: wrap; gap: 6px">
 <sc-for list="{{v.signs}}" as="sg" hint-placeholder-count="4"><span style="font-size: {{L.signFont}}px; font-weight: 600; line-height: 18px; padding: 6px 10px; border-radius: 10px; background: #E3F5E8">{{sg.text}}</span></sc-for>
 </div>
@@ -447,7 +447,7 @@ var STATE = {
     wrong: [{ vals: { circle: 8 }, text: '8 is what two circles make together. Share 8 into two equal piles.' }].concat([3, 4, 7, 8, 11, 15].map(function (n) {
       return { vals: { circle: 4, star: n }, text: 'The circles are right. The star waits for later: tap a star, then its number again, to take it back.' };
     })),
-    otherwise: 'Two circles of that number: do they make 8?'
+    otherwise: 'Two circles make 8: which number is one circle? Write it into the circles.'
   },
   'key-4': {
     expect: { circle: 4, star: 7 }, start: { circle: 4 }, empty: 'A star still has no number. Tap a star, then its number.',
@@ -456,7 +456,7 @@ var STATE = {
       { vals: { circle: 4, star: 4 }, text: '4 is the circle’s number. Which number goes with 4 to make 11?' },
       { vals: { circle: 4, star: 11 }, text: '11 is row 1’s total. What goes with the 4 to make it?' }
     ],
-    otherwise: 'Row 1: do 4 and that number make 11?'
+    otherwise: 'Read each row with your numbers in it: does every row stay level?'
   }
 };
 var sameVals = function (a, b) {
@@ -921,7 +921,7 @@ class Component extends DCLogic {
       var asked = ((s.vals || {}).riddle || {})[SCENES.riddle.asked[0]];
       var guess = asked !== undefined ? asked : s.pick1;
       s.ok = guess !== null;
-      s.verdict = s.ok ? { kind: 'keep', title: 'Запомнено', text: 'You chose ' + guess + '. Let’s keep it, and come back to it at the end.' } : null;
+      s.verdict = s.ok ? { kind: 'keep', title: 'Запомнено', text: 'Выбор — ' + guess + '. Сохраним его и вернёмся к нему в конце.' } : null;
     }
     if (s.stage === 'recog') {
       var WHY = ['', 'That one weighs toys on balances — it is Follow the balances.', 'That one counts what is in a picture — it is Counting in a picture.'];
@@ -933,25 +933,25 @@ class Component extends DCLogic {
       s.ok = tried.indexOf('9') >= 0;
       s.wrongN = wrongs.length;
       s.verdict = lastTry === undefined ? null : (s.ok ? { kind: 'ok', title: 'Верно', text: 'The star is 9: the triangle is 4 by row 1, and 4 and 9 make 13.' }
-        : { kind: 'no', title: 'Пока нет', text: 'You chose ' + lastTry + '. ' + TRAP[lastTry], rung: { label: 'Подсказка ' + Math.min(wrongs.length, 3), text: RUNG[Math.min(wrongs.length, 3) - 1] } });
+        : { kind: 'no', title: 'Пока нет', text: 'Выбран ответ: ' + lastTry + '. ' + TRAP[lastTry], rung: { label: 'Подсказка ' + Math.min(wrongs.length, 3), text: RUNG[Math.min(wrongs.length, 3) - 1] } });
     }
     // The fork's first step, a pick of one: each pick plays its move from the step's position, and the step is right on the take.
+    // An option's words are Pip's line, with no verdict and no chip.
     if (s.stage === 'fork' && s.step === 1 && s.forkPick !== null) {
-      var fp = FORKS[s.forkPick];
-      s.ok = fp.right;
-      s.verdict = fp.right ? { kind: 'ok', title: 'Ровно', text: fp.say } : { kind: 'no', title: 'Не ровно', text: fp.say };
+      s.ok = FORKS[s.forkPick].right;
+      s.verdict = null;
     }
 
     var L = phone ? {
       w: 390, h: 844, barW: 358, sheetX: 68, sheetY: 72, sheetW: 306, sheetH: 430, pad: 12, gap: 10, dot: '16px 16px',
-      paperPad: '10px 12px', paperGap: 6, stmt: 16, instr: 13.5, instrIcon: 14, instrMin: 36, lineMargin: '0 -8px', saidMargin: '-2px 0 0',
+      paperPad: '10px 12px', paperGap: 6, stmt: 16, instr: 13.5, instrIcon: 14, instrMin: 36, lineMargin: '0 -8px',
       panelX: 0, panelY: 514, panelW: 390, panelH: 330, panelPad: 16, panelRadius: '28px 28px 0 0',
       toolX: 8, toolY: 170, wGap: 8, wPad: '10px 6px 8px', optsRight: 72, optsW: 210, optGap: 4, optSize: 40, inkW: 2.4,
       thumbGap: 6, thumbPad: 6, thumbPic: 52, picW: 62, picH: 48, thumbFont: 11.5, signFont: 12.5, trickW: 282, trickPad: 14, trickTitle: 22, trickHand: 19, avatar: 36, bubbleFont: 15,
       endCircle: 48, endTitleMt: 12, endTitleH: 32, endTitleF: 26, endGap: 18, scrim: 'rgba(0,0,0,0.25)'
     } : {
       w: 1194, h: 834, barW: 700, sheetX: 84, sheetY: 78, sheetW: 678, sheetH: 740, pad: 24, gap: 18, dot: '24px 24px',
-      paperPad: '14px 18px', paperGap: 8, stmt: 24, instr: 16, instrIcon: 17, instrMin: 22, lineMargin: '0', saidMargin: '-6px 4px 0',
+      paperPad: '14px 18px', paperGap: 8, stmt: 24, instr: 16, instrIcon: 17, instrMin: 22, lineMargin: '0',
       panelX: 778, panelY: 78, panelW: 400, panelH: 740, panelPad: 20, panelRadius: '28px',
       toolX: 16, toolY: 318, wGap: 16, wPad: '18px 16px 16px', optsRight: 76, optsW: 240, optGap: 6, optSize: 48, inkW: 3,
       thumbGap: 14, thumbPad: 12, thumbPic: 104, picW: 110, picH: 84, thumbFont: 15, signFont: 14, trickW: 470, trickPad: 22, trickTitle: 28, trickHand: 24, avatar: 44, bubbleFont: 16.5,
@@ -1052,12 +1052,13 @@ class Component extends DCLogic {
 
     if (s.stage === 'fork') {
       v.segs = plain('Which number is the square?');
-      steps(['Попробуй', 'Вывод']);
+      // Развилка's steps have no role, so `app` draws no step bar and no chip over them, a flagged trap too.
       if (s.step === 1) {
         v.instr = 'What do you take off? Try in Pip’s panel.';
         pip = ['A square stands on both sides of the row. Take something off — the balance shows whether the row stays level.'];
         hintText = 'Whatever you take off, does the row stay level?';
-        v.hasChoices = true; v.choicesCaption = 'Что снять?';
+        if (s.forkPick !== null) { afterOk.push(FORKS[s.forkPick].say); }
+        v.hasChoices = true; v.choicesCaption = 'Выбор';
         v.choices = FORKS.map(function (f, j) {
           return choice(f.text, s.forkPick === j, f.right ? 'right' : 'wrong', function () { if (s.ok) { return; } set({ forkPick: j, verdict: null }); });
         });
@@ -1131,11 +1132,10 @@ class Component extends DCLogic {
         ];
         var bs = BS[s.step - 1];
         v.instr = bs.instr; pip = [bs.pip]; hintText = bs.hint;
-        steps(['Заметь', 'Вывод']);
         if (s.ok && s.step < 2) { nextLabel = 'Следующий шаг'; }
         if (s.ok && s.step === 2) {
           pip = ['Why 4? Tell your grown-up — or choose the reason.'];
-          v.hasChoices = true; v.choicesCaption = 'Почему 4?';
+          v.hasChoices = true; v.choicesCaption = 'Выбор';
           var EX = [['Row 1 gives the star, 6; then row 2: 6 and the heart make 10, so the heart is 4', 'right'], ['The star is 6', 'wrong'], ['Row 2 makes 10', 'wrong'], ['I told my grown-up', 'right']];
           v.choices = EX.map(function (e, j) { return choice(e[0], s.explain === j, e[1], function () { set({ explain: j }); }); });
           if (s.explain === 1) { afterOk.push('6 is the star. The question asks the heart.'); }
@@ -1314,12 +1314,12 @@ class Component extends DCLogic {
     v.adult = [
       sec('Today’s idea', 'Each row is a level balance — what is before “=” weighs as much as what is after it. Start from the row with one kind of shape, then write its number into every copy and read the next row.'),
       sec('Draw it', 'Ring the row to start from, share its total into equal piles, and write the number inside every copy of that shape; cross out a shape that is on both sides.', null, true),
-      sec('Spot such a task', null, ['rows of shapes with + and =', '“the same shape stands for the same number”', '“which number is …?”, or a row ending “= ?”']),
+      sec('Spot such a task', null, ['rows of shapes with + and =', 'the same shape is the same number', 'which number is …? · a row that ends “= ?”']),
       sec('Ask, don’t tell', null, ['“Which row can you start from?”', '“If two make 8, what is one?”', '“What is left if you take the same off both sides?”']),
       sec('Mistakes, and what to say', null, ['Gives the total: “That is what they make together. What is one?”', 'Stops at the first shape found: “Which shape does the question ask?”', 'Adds where it should take away: “What goes with the 4 to make 11?”', 'Reads two shapes as 2: “Each shape is a number, not a 1.”']),
       sec('Please don’t', null, ['tell the number of a shape', 'do the sharing for the child', 'hurry past the row to start from']),
       sec('A game for five minutes, no screen', 'Hide the same number of beans under two cups and say how many in all — the child finds how many under one; then swap roles.'),
-      sec('How to praise', 'The way, not the answer: “You started from the row you could work out.”')
+      sec('How to praise', 'The way, not the answer — “You started from the row you could work out.”')
     ];
 
     return { L: L, v: v, G: G, inkDown: this.inkDown, inkMove: this.inkMove, inkUp: this.inkUp };

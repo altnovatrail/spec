@@ -94,7 +94,7 @@ body{margin:0}
 <span style="position: absolute; left: {{sh.tagX}}px; top: {{sh.tagY}}px; transform: translateX(-50%); white-space: nowrap; font-size: 11px; font-weight: 700; line-height: 14px; padding: 2px 7px; border-radius: 999px; background: #0071E3; color: #FFFFFF; pointer-events: none; z-index: 1">Пип показывает</span>
 </sc-if>
 </sc-for>
-<span role="status" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">{{G.say}}</span>
+<sc-if value="{{G.hasSay}}" hint-placeholder-val="{{ false }}"><span role="status" style="position: absolute; left: 12px; right: 12px; top: {{G.sayY}}px; font-size: 13px; font-weight: 600; line-height: 16px; text-align: center; color: #6E6E73">{{G.say}}</span></sc-if>
 </div>
 </sc-if>
 <sc-if value="{{v.showThumbs}}" hint-placeholder-val="{{ false }}">
@@ -114,7 +114,7 @@ body{margin:0}
 </div>
 <sc-if value="{{v.showSigns}}" hint-placeholder-val="{{ false }}">
 <div style="flex: none; display: flex; flex-direction: column; gap: 8px; padding-top: {{L.wGap}}px; border-top: 1px solid #E5E5EA">
-<span style="font-size: 13px; font-weight: 700; color: #1F7A35">Признаки класса «кто где стоит»</span>
+<span style="font-size: 13px; font-weight: 700; color: #1F7A35">Как узнать: Tasks on order</span>
 <div style="display: flex; flex-wrap: wrap; gap: 6px">
 <sc-for list="{{v.signs}}" as="sg" hint-placeholder-count="4"><span style="font-size: {{L.signFont}}px; font-weight: 600; line-height: 18px; padding: 6px 10px; border-radius: 10px; background: #E3F5E8">{{sg.text}}</span></sc-for>
 </div>
@@ -228,9 +228,11 @@ body{margin:0}
 <sc-if value="{{v.hasChoices}}" hint-placeholder-val="{{ false }}">
 <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 2px">
 <span style="font-size: 12.5px; font-weight: 600; color: #6E6E73">{{v.choicesCaption}}</span>
+<div style="display: flex; flex-direction: {{v.choicesDir}}; gap: 8px">
 <sc-for list="{{v.choices}}" as="ch" hint-placeholder-count="3">
-<button type="button" onClick="{{ch.pick}}" aria-pressed="{{ch.pressed}}" style="min-height: 48px; box-sizing: border-box; padding: 11px 14px; border: 0; border-radius: 14px; background: {{ch.bg}}; color: {{ch.fg}}; box-shadow: {{ch.ring}}; font-family: inherit; font-size: 15px; font-weight: 600; line-height: 1.35; text-align: left; cursor: pointer">{{ch.text}}</button>
+<button type="button" onClick="{{ch.pick}}" aria-pressed="{{ch.pressed}}" style="flex: {{v.choiceFlex}}; min-height: 48px; box-sizing: border-box; padding: 11px 14px; border: 0; border-radius: 14px; background: {{ch.bg}}; color: {{ch.fg}}; box-shadow: {{ch.ring}}; font-family: inherit; font-size: 15px; font-weight: 600; line-height: 1.35; text-align: {{v.choiceAlign}}; cursor: pointer">{{ch.text}}</button>
 </sc-for>
+</div>
 </div>
 </sc-if>
 
@@ -395,7 +397,7 @@ var SCENES = {
   race: { front: 'flag', holds: RACE, box: RACE },
   key: { front: 'bell', holds: ['?', '?', '?', 'lia'], box: ['nia', 'rio', 'ben', 'untold'] },
   fork: { front: null, holds: ['?', '?', '?'], box: ['ema', 'jon', 'kai', 'untold'] },
-  solo: { front: 'drum', holds: ['?', '?', 'tam', 'liv'], box: ['max', 'ida', 'tam', 'liv', 'untold'] }
+  solo: { front: 'drum', holds: ['?', '?', 'tam', 'liv'], box: ['ida', 'liv', 'max', 'tam', 'untold'] }
 };
 function sceneOf(s) {
   if (s.stage === 'riddle' || (s.stage === 'box' && !s.boxed)) { return SCENES.race; }
@@ -726,20 +728,20 @@ class Component extends DCLogic {
     if (!this.takesWidget(s, id)) { return; }
     if (this.canChange(s)) { this.tapChange(id); return; }
     var f = (s.fills || {})[st] || {};
-    if (isPlace(id)) { this.put({ sel: s.sel === id ? null : id, say: '' }); return; }
+    if (isPlace(id)) { this.put({ sel: s.sel === id ? null : id, say: s.sel === id ? '' : id + '. Теперь нажмите вещь в коробке Пипа.' }); return; }
     var thing = id.slice(4);
     if (s.sel) {
       // fill refuses "It cannot be told": no place holds it.
-      if (thing === 'untold') { this.put({ say: 'Это не имя: его не поставить на место.' }); return; }
+      if (thing === 'untold') { this.put({ say: 'Этот ответ не ставят на место.' }); return; }
       var nf = Object.assign({}, f); nf[s.sel] = thing;
       var fills = Object.assign({}, s.fills); fills[st] = nf;
       this.put({ fills: fills, sel: null, rings: [], good: [], verdict: null, say: '' });
       return;
     }
     // On Сам a tap on a thing with no place chosen is the widget's choice, the child's own, checked by nothing;
-    // Ключ's scene has no choice: the widget says a place comes first.
+    // Ключ's scene has no choice: the widget's line says a place comes first, in the interface's language.
     if (st === 'solo') { this.put({ soloPick: s.soloPick === id ? null : id }); return; }
-    this.put({ say: 'Сначала коснитесь места «?», потом имени.' });
+    this.put({ say: 'Сначала нажмите место, потом вещь в коробке Пипа.' });
   }
   // A pass: a name of the queue chosen, then the place just in front of it. A tap on the chosen name lets it go.
   tapChange(id) {
@@ -854,22 +856,22 @@ class Component extends DCLogic {
       // Check before any mark of the step's own says what to do, and counts no mistake, though the earlier steps' marks stand.
       var list = this.marksOf(s), key = this.stepKey(s);
       if (!list.some(function (m) { return m.of === key && !m.fixed; })) {
-        return { verdict: { kind: 'info', title: 'Лист пуст', text: c.words ? 'Mark a name in the clues with your pen.' : 'Сначала нажми: нажатие ставит кольцо.' }, rings: [], good: [] };
+        return { verdict: { kind: 'info', title: 'Лист пуст', text: c.words ? 'Сначала отметь слова вопроса: подчеркни или обведи их.' : 'Сначала нажми на картинку: нажатие ставит отметку на часть, второе её снимает.' }, rings: [], good: [] };
       }
       var r = judgeMarks(c, list);
       res = r.right ? { kind: 'ok', text: c.praise, ring: [], good: [] } : { kind: 'no', text: r.text, ring: r.rings, good: [], role: r.trap ? 'trap' : null };
     } else if (s.stage === 'box') {
       var q = s.queue || RACE, named = BOX_WRONG.filter(function (w) { return sameList(q, w.queue); })[0];
       if (sameList(q, RACE)) { return { verdict: { kind: 'info', title: 'Лист пуст', text: 'Tap the rabbit, then the animal just in front of it.' }, rings: [], good: [] }; }
-      if (sameList(q, RACE_AFTER)) { res = { kind: 'ok', text: 'Two passes: the rabbit passed the owl, then the frog. Each one it passed moved back one place.', ring: [], good: [] }; }
+      if (sameList(q, RACE_AFTER)) { res = { kind: 'ok', text: 'Fox, rabbit, frog, owl — two passes, and the rabbit took two places.', ring: [], good: [] }; }
       else { res = { kind: 'no', text: named ? named.text : 'Play the passes of the story, one at a time.', ring: [], good: [] }; }
     } else {
       var f = (s.fills || {}).key || {}, nm = KEY_ROW_WRONG.filter(function (w) { return sameRow(f, w.row); })[0];
       // The row untouched is the state the view laid: «Лист пуст» with its words, and no mistake counted.
       if (sameRow(f, {})) { return { verdict: { kind: 'info', title: 'Лист пуст', text: 'Tap a ?, then a name in Pip’s box.' }, rings: [], good: [] }; }
-      if (sameRow(f, KEY_ROW)) { res = { kind: 'ok', text: 'Ben > Nia > Rio — the line from the bell.', ring: [], good: ['1', '2', '3'] }; }
+      if (sameRow(f, KEY_ROW)) { res = { kind: 'ok', text: 'Ben, Nia, Rio — the chain laid into the queue, read from the bell.', ring: [], good: ['1', '2', '3'] }; }
       else if (nm) { res = { kind: 'no', text: nm.text, ring: [], good: [] }; }
-      else { res = { kind: 'no', text: 'Some places are empty, or a name is off. Say the line from the bell: Ben, then …?', ring: [], good: [] }; }
+      else { res = { kind: 'no', text: 'Some places are empty, or a name is off. Say the line from the bell — Ben, then …?', ring: [], good: [] }; }
     }
     var V = res.kind === 'ok' ? { kind: 'ok', title: 'Верно', text: res.text } : { kind: 'no', title: 'Пока нет', text: res.text };
     var patch = { verdict: V, rings: res.ring, good: res.good, ok: res.kind === 'ok', role: res.role || null };
@@ -945,17 +947,17 @@ class Component extends DCLogic {
     var phone = this.phone();
     var s = this.cur();
     var set = function (patch) { self.put(patch); };
-    var ANS = ['Max', 'Ida', 'Tam', 'Liv', 'It cannot be told'];
-    var TRAP = { Ida: 'Max is not first. Read the clue again.', Tam: 'The question marks come before Tam.', Liv: 'The drum is at the front.', 'It cannot be told': 'The clue leaves one place for Max.' };
+    var ANS = ['Ida', 'Liv', 'Max', 'Tam', 'It cannot be told'];
+    var TRAP = { Ida: 'Max is not first. Read the clue again.', Tam: 'The drum is at the front.', Liv: 'The question marks come first, then Tam and Liv.', 'It cannot be told': 'The clue leaves one place for Max.' };
     var RUNG = ['Which places do the question marks stand in?', 'Max is not first. Which question mark is left for him?', 'Max and Ida stand in a line. Ida is not first. Who is second?'];
     var tried = s.tried || [], lastTry = tried[tried.length - 1];
     var picks = s.forkPicks || [];
     if (s.stage === 'riddle') {
       s.ok = !!s.pick1;
-      s.verdict = s.pick1 ? { kind: 'keep', title: 'Запомнено', text: 'You chose ' + NAME[s.pick1] + '. Let’s keep it, and come back to it at the end.' } : null;
+      s.verdict = s.pick1 ? { kind: 'keep', title: 'Запомнено', text: 'Выбор — ' + NAME[s.pick1] + '. Сохраним его и вернёмся к нему в конце.' } : null;
     }
     if (s.stage === 'recog') {
-      var WHY = ['', 'That one is about a row that comes back — it is Tasks on patterns.', 'That one counts what is in a picture — it is Tasks on counting.'];
+      var WHY = ['', 'That one is about a row that comes back — it is What comes next.', 'That one counts what is in a picture — it is Counting in a picture.'];
       s.ok = s.recog === 0;
       s.verdict = s.recog === null ? null : (s.ok ? { kind: 'ok', title: 'Верно', text: 'Yes! Names in a line, clues about two of them, and “who is the youngest?”.' } : { kind: 'no', title: 'Пока нет', text: WHY[s.recog] });
     }
@@ -964,16 +966,17 @@ class Component extends DCLogic {
       s.ok = tried.indexOf('Max') >= 0;
       s.wrongN = wrongs.length;
       s.verdict = lastTry === undefined ? null : (s.ok ? { kind: 'ok', title: 'Верно', text: 'Max! The two question marks are first and second. Max is not first, so Ida is first and Max is second.' }
-        : { kind: 'no', title: 'Пока нет', text: 'You chose ' + lastTry + '. ' + TRAP[lastTry], rung: { label: 'Подсказка ' + Math.min(wrongs.length, 3), text: RUNG[Math.min(wrongs.length, 3) - 1] } });
+        : { kind: 'no', title: 'Пока нет', text: 'Выбран ответ: ' + lastTry + '. ' + TRAP[lastTry], rung: { label: 'Подсказка ' + Math.min(wrongs.length, 3), text: RUNG[Math.min(wrongs.length, 3) - 1] } });
     }
     // The fork's first step, a pick of all that are right: each pick supposes its queue, and the step is right once both that fit are picked.
-    var supposed = null;
+    // A fork option's words are a line of Pip's panel, with no verdict; the pick that ends a fork of all says the step's praise.
+    var supposed = null, forkSaid = '';
     if (s.stage === 'fork' && s.step === 1 && picks.length) {
       var lastP = FORKS[picks[picks.length - 1]];
       supposed = lastP;
       s.ok = picks.indexOf(0) >= 0 && picks.indexOf(1) >= 0;
-      s.verdict = !lastP.right ? { kind: 'no', title: 'Не подходит', text: lastP.say }
-        : (s.ok ? { kind: 'keep', title: 'Подходят обе', text: 'This one keeps both clues too! Two lines fit: Ema first, or Jon first.' } : { kind: 'keep', title: 'Подходит', text: 'This line keeps both clues. Try another one.' });
+      s.verdict = null;
+      forkSaid = !lastP.right ? lastP.say : (s.ok ? 'This one keeps both clues too! Two lines fit: Ema first, or Jon first.' : 'This line keeps both clues. Try another one.');
     }
 
     var L = phone ? {
@@ -1039,7 +1042,7 @@ class Component extends DCLogic {
       pipSub: isEnd ? 'урок пройден' : ('ведёт урок · ' + cur.name),
       showSteps: false, stepN: s.step, stepOf: 4, stepBars: [], role: '', roleBg: '#E5F0FF', roleFg: '#0058B8',
       bubbles: [], callAdult: false,
-      pointing: false, pointText: '', hasChoices: false, choicesCaption: '', choices: [], hasTold: false, tell: null, toldText: '', toldBg: '', toldFg: '', toldPressed: 'false'
+      pointing: false, pointText: '', hasChoices: false, choicesCaption: '', choicesDir: 'column', choiceFlex: 'none', choiceAlign: 'left', choices: [], hasTold: false, tell: null, toldText: '', toldBg: '', toldFg: '', toldPressed: 'false'
     };
 
     var choice = function (text, picked, state, pick) {
@@ -1092,10 +1095,12 @@ class Component extends DCLogic {
     if (s.stage === 'fork') {
       v.segs = plain('Ema is taller than Kai. Jon is taller than Kai. They stand in a line, the tallest first. Who is the tallest?');
       if (s.step === 1) {
-        v.instr = 'Try a line: who could stand first? Try each in Pip’s panel.';
+        v.instr = 'Try a line — who could stand first? Try each in Pip’s panel.';
         pip = ['Try a line for each one first. I’ll put it on the question marks and show where it breaks.'];
         hintText = 'Put a name here and read both clues.';
-        v.hasChoices = true; v.choicesCaption = 'Кто может стоять первым?';
+        v.hasChoices = true; v.choicesCaption = 'Выбор';
+        // Options of no more than 12 signs stand in one row, as app lays them.
+        v.choicesDir = 'row'; v.choiceFlex = '1'; v.choiceAlign = 'center';
         v.choices = FORKS.map(function (f, j) {
           var on = picks.indexOf(j) >= 0;
           // Once both lines that fit are picked, the step is right and its picks stay as they were judged.
@@ -1165,13 +1170,9 @@ class Component extends DCLogic {
       // The lesson's file cannot name the riddle's guess: Шкатулка neither recalls it nor tags its option.
       if (!s.boxed) {
         v.segs = plain(RACE_STMT);
-        v.showSteps = true; v.stepOf = 2;
-        v.stepBars = [0, 1].map(function (j) { return { bg: j < s.step ? '#0071E3' : 'rgba(118,118,128,0.24)' }; });
-        var trapBox = s.role === 'trap';
-        v.role = trapBox ? 'Ловушка' : (s.step === 1 ? 'Попробуй' : 'Вывод');
-        v.roleBg = trapBox ? '#FFF1EB' : '#E5F0FF'; v.roleFg = trapBox ? '#C93400' : '#0058B8';
+        // Шкатулка's steps have no role, so `app` draws no bar of steps over them, nor the chip of a trap.
         var BS = [
-          { instr: 'Play the two passes: tap the rabbit, then the animal just in front of it.', pip: 'The riddle’s race again! Play the two passes first.', hint: 'Move the rabbit past one animal at a time.' },
+          { instr: 'Play the two passes — tap the rabbit, then the animal just in front of it.', pip: 'The riddle’s race again! Play the two passes first.', hint: 'Move the rabbit past one animal at a time.' },
           { instr: 'Tap the animal that is third now.', pip: 'The race is over. Who is third? Count from the flag and tap it.', hint: 'Count from the flag: one, two, three.' }
         ];
         var bs = BS[s.step - 1];
@@ -1179,7 +1180,7 @@ class Component extends DCLogic {
         if (s.ok && s.step === 1) { nextLabel = 'Следующий шаг'; }
         if (s.ok && s.step === 2) {
           pip = ['Why the frog? Tell your grown-up — or choose the reason.'];
-          v.hasChoices = true; v.choicesCaption = 'Почему лягушка?';
+          v.hasChoices = true; v.choicesCaption = 'Выбор';
           var EX = [['The rabbit takes the place of each one it passes, and that one moves back.', 'right'], ['The rabbit is fast, so it goes to the front.', 'wrong'], ['The third animal in the picture is the owl.', 'wrong'], ['I told my grown-up', 'right']];
           v.choices = EX.map(function (e, j) { return choice(e[0], s.explain === j, e[1], function () { set({ explain: j }); }); });
           if (s.explain === 1) { afterOk.push('Passing takes one place: the place of the one passed.'); }
@@ -1198,7 +1199,7 @@ class Component extends DCLogic {
     }
 
     // The panel of `line`, laid from its geometry and what the lesson asks of it now.
-    var G = { W: 0, H: 0, thing: 48, qFont: 22, qLine: 45, hairX: 0, hairY: 0, hairW: 0, slots: [], sepY: 0, boxX: 0, boxY: 0, boxW: 0, boxH: 0, capX: 0, capY: 0, cells: [], breaks: [], rings: [], wrong: [], shown: [], say: '' };
+    var G = { W: 0, H: 0, thing: 48, qFont: 22, qLine: 45, hairX: 0, hairY: 0, hairW: 0, slots: [], sepY: 0, boxX: 0, boxY: 0, boxW: 0, boxH: 0, capX: 0, capY: 0, cells: [], breaks: [], rings: [], wrong: [], shown: [], say: '', hasSay: false, sayY: 0 };
     if (sc) {
       var g = geom(sc, phone), S = g.S;
       v.showLine = true;
@@ -1207,7 +1208,9 @@ class Component extends DCLogic {
       var queue = self.queueOf(s);
       var sup = supposed ? supposed.queue : null;
       v.widgetAria = 'Виджет «Линия»: очередь из ' + sc.holds.length + (sc.front ? ' мест за ' + (sc.front === 'flag' ? 'флажком' : (sc.front === 'bell' ? 'колокольчиком' : 'барабаном')) : ' мест') + ', коробка Пипа';
-      G = Object.assign(G, { W: g.W, H: r1(g.H), thing: S.thing, qFont: S.q, qLine: S.thing - 3, hairX: r1(g.hairX), hairY: r1(g.hairY), hairW: r1(g.hairW), sepY: r1(g.sepY), capX: g.capX, capY: g.capY,
+      // The widget's line: `line` writes it in its bar over the panel, beside its Undo and «Заново», which the mockup leaves out; here it takes a row under the panel while it says something.
+      var sayRow = s.say ? (phone ? 38 : 22) : 0;
+      G = Object.assign(G, { W: g.W, H: r1(g.H + sayRow), hasSay: !!s.say, sayY: r1(g.H - S.bottom + 8), thing: S.thing, qFont: S.q, qLine: S.thing - 3, hairX: r1(g.hairX), hairY: r1(g.hairY), hairW: r1(g.hairW), sepY: r1(g.sepY), capX: g.capX, capY: g.capY,
         boxX: r1(g.box.box.x), boxY: r1(g.box.box.y), boxW: r1(g.box.box.w), boxH: r1(g.box.box.h), say: s.say || '' });
       var cursorOf = function (on) { return on ? 'pointer' : 'default'; };
       var takesNow = function (id) { return tapNow ? self.takesTap(s, id) : self.takesWidget(s, id); };
@@ -1260,6 +1263,7 @@ class Component extends DCLogic {
 
     v.bubbles = pip.map(function (t) { return { text: t }; });
     if (s.hint && hintText && !s.ok) { v.bubbles.push({ text: hintText }); }
+    if (forkSaid) { v.bubbles.push({ text: forkSaid }); }
     v.pointing = pointAt.length > 0;
     v.pointText = 'макет · Пип вызвал у виджета highlight(' + pointAt.map(function (id) { return '"' + id + '"'; }).join(', ') + ')';
 
@@ -1345,13 +1349,13 @@ class Component extends DCLogic {
     var sec = function (title, text, items, drawing) { return { title: title, hasText: !!text, text: text || '', hasItems: !!items, items: (items || []).map(function (t) { return { text: t }; }), hasDrawing: !!drawing }; };
     v.adult = [
       sec('Today’s idea', 'Clues about pairs join into one line through the name they share; a change moves only the ones it names; and when two lines fit every clue, the answer is “we cannot tell”.'),
-      sec('Draw it', 'Draw the places as boxes and write a name only where it must go; write the chain and read it from the front; a “not” crosses a box out; for a pass, swap the two names; for a queue counted from both ends, draw it and count the one in the middle once.', null, true),
+      sec('Draw it', 'Draw the places as boxes and write a name only where it must go; write the chain, Ben > Nia > Rio, and read it from the front; a “not” crosses a box out; for a pass, swap the two names; for a queue counted from both ends, draw it and count the one in the middle once.', null, true),
       sec('Spot such a task', null, ['names in a queue, a race or heights', '“taller”, “behind”, “just in front of”, “not first”', 'someone passes, leaves or joins', '“who is first?”, “in which place?”']),
       sec('Ask, don’t tell', null, ['“Which name is in both clues?”', '“Who stands nearer the front?”', '“Is there another line that fits too?”']),
-      sec('Mistakes, and what to say', null, ['Reads behind as in front: “Which way is the front?”', 'Uses one clue: “Did you use every clue?”', 'Picks a name when two fit: “Does another line fit too?”', 'Drops a “not” or a change: “Read that clue again.”', 'A runner who passes jumps the whole line: “Passing takes one place: the place of the one passed.”']),
+      sec('Mistakes, and what to say', null, ['Reads behind as in front: “Which way is the front?”', 'Uses one clue only: “Did you use every clue?”', 'Picks a name when two lines fit: “Does another line fit too?”', 'Drops a “not” or a change: “Read that clue again.”', 'Lets one who passes jump the whole line: “Passing takes one place: the place of the one passed.”']),
       sec('Please don’t', null, ['put the names in for the child', 'say the answer', 'skip trying a second line when the child says “it cannot be told”']),
-      sec('A game for 5 minutes, no screen', 'Line up three toys by clues the child gives you, then swap roles. Act out a race with fingers — one passes, one leaves — and ask who is third.'),
-      sec('How to praise', 'The way, not the answer: “You joined the two clues through Nia.”')
+      sec('A game for 5 minutes, no screen', 'Line up three toys by clues the child gives you, then swap roles; act out a race with fingers — one passes, one leaves — and ask who is third.'),
+      sec('How to praise', 'The way, not the answer — “You joined the two clues through Nia.”')
     ];
 
     return { L: L, v: v, G: G, inkDown: this.inkDown, inkMove: this.inkMove, inkUp: this.inkUp };

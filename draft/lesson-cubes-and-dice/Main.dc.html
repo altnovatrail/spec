@@ -96,7 +96,7 @@ body{margin:0}
 </div>
 <sc-if value="{{v.showSigns}}" hint-placeholder-val="{{ false }}">
 <div style="flex: none; display: flex; flex-direction: column; gap: 8px; padding-top: {{L.wGap}}px; border-top: 1px solid #E5E5EA">
-<span style="font-size: 13px; font-weight: 700; color: #1F7A35">Признаки класса — так узнают задачу на кубики и кубик с точками</span>
+<span style="font-size: 13px; font-weight: 700; color: #1F7A35">Как узнать: Tasks on cubes and dice</span>
 <div style="display: flex; flex-wrap: wrap; gap: 6px">
 <sc-for list="{{v.signs}}" as="sg" hint-placeholder-count="4"><span style="font-size: {{L.signFont}}px; font-weight: 600; line-height: 18px; padding: 6px 10px; border-radius: 10px; background: #E3F5E8">{{sg.text}}</span></sc-for>
 </div>
@@ -209,9 +209,11 @@ body{margin:0}
 <sc-if value="{{v.hasChoices}}" hint-placeholder-val="{{ false }}">
 <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 2px">
 <span style="font-size: 12.5px; font-weight: 600; color: #6E6E73">{{v.choicesCaption}}</span>
+<div style="display: flex; flex-direction: {{v.choicesDir}}; gap: 8px">
 <sc-for list="{{v.choices}}" as="ch" hint-placeholder-count="3">
-<button type="button" onClick="{{ch.pick}}" aria-pressed="{{ch.pressed}}" style="min-height: 48px; box-sizing: border-box; padding: 11px 14px; border: 0; border-radius: 14px; background: {{ch.bg}}; color: {{ch.fg}}; box-shadow: {{ch.ring}}; font-family: inherit; font-size: 15px; font-weight: 600; line-height: 1.35; text-align: left; cursor: pointer">{{ch.text}}</button>
+<button type="button" onClick="{{ch.pick}}" aria-pressed="{{ch.pressed}}" style="flex: {{v.choiceFlex}}; min-height: 48px; box-sizing: border-box; padding: 11px 14px; border: 0; border-radius: 14px; background: {{ch.bg}}; color: {{ch.fg}}; box-shadow: {{ch.ring}}; font-family: inherit; font-size: 15px; font-weight: 600; line-height: 1.35; text-align: {{v.choiceAlign}}; cursor: pointer">{{ch.text}}</button>
 </sc-for>
+</div>
 </div>
 </sc-if>
 
@@ -371,7 +373,7 @@ function clearOf(pt, polys) {
   });
   return best;
 }
-// A part's middle and the room about it: for a part drawn in depth, the point of its outline farthest from its edges,
+// Where the program's cross stands on a part, and the room about it: for a part drawn in depth, the point of its outline farthest from its edges,
 // on a grid of 16 by 16 over its box, since a cube half hidden shows an L of two faces whose mean of corners lies on
 // its neighbour; else its box's middle and half its smaller side.
 function innerOf(q) {
@@ -387,32 +389,40 @@ function innerOf(q) {
   }
   return best;
 }
-function midOf(q) { var m = innerOf(q); return [m[0], m[1]]; }
-// A part's target: its outline where it has one, else its box; and, where its box is under 24 CSS px across or high,
-// a box of 24 by 24 about its middle, which takes only a press that lands on no part's outline or box.
-function targetHolds(pt, q, widened) {
-  if (widened) {
-    if (q.w >= 24 && q.h >= 24) { return false; }
-    var m = midOf(q);
-    return Math.abs(pt[0] - m[0]) <= Math.max(12, q.w / 2) && Math.abs(pt[1] - m[1]) <= Math.max(12, q.h / 2);
-  }
-  if (q.outline) { return q.outline.some(function (poly) { return inPoly(pt, poly); }); }
-  return pt[0] >= q.x && pt[0] <= q.x + q.w && pt[1] >= q.y && pt[1] <= q.y + q.h;
+// A part's middle, as the format weighs a tap between two targets: the centroid of its outline, the polygons'
+// areas taken together, where it has one, else its box's middle.
+function midOf(q) {
+  if (!q.outline) { return [q.x + q.w / 2, q.y + q.h / 2]; }
+  // Each polygon's own centroid, weighted by its area whichever way it winds.
+  var A = 0, X = 0, Y = 0;
+  q.outline.forEach(function (poly) {
+    var a = 0, x = 0, y = 0;
+    for (var i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+      var c = poly[j][0] * poly[i][1] - poly[i][0] * poly[j][1];
+      a += c; x += (poly[j][0] + poly[i][0]) * c; y += (poly[j][1] + poly[i][1]) * c;
+    }
+    if (a) { A += Math.abs(a); X += Math.abs(a) * x / (3 * a); Y += Math.abs(a) * y / (3 * a); }
+  });
+  return A ? [X / A, Y / A] : [q.x + q.w / 2, q.y + q.h / 2];
 }
-// The part a press lands on, of the IDs that take it: of those whose outline or box holds it, else of those whose
-// widened box does, the nearest middle, then the smaller box, then the first.
+// A part's target: its outline where it has one, else its box; and, where its box is under 24 CSS px across or high,
+// also its box widened about its middle to 24.
+function targetHolds(pt, q) {
+  var on = q.outline ? q.outline.some(function (poly) { return inPoly(pt, poly); }) : pt[0] >= q.x && pt[0] <= q.x + q.w && pt[1] >= q.y && pt[1] <= q.y + q.h;
+  if (on || (q.w >= 24 && q.h >= 24)) { return on; }
+  return Math.abs(pt[0] - q.x - q.w / 2) <= Math.max(12, q.w / 2) && Math.abs(pt[1] - q.y - q.h / 2) <= Math.max(12, q.h / 2);
+}
+// The part a press lands on, of the IDs that take it, in one pass: of those whose target holds it, the nearest middle,
+// then the smaller box, then the first.
 function landOn(pt, parts, ids) {
-  var pick = function (widened) {
-    var best = null, bd = Infinity, ba = Infinity;
-    ids.forEach(function (id) {
-      var q = parts[id];
-      if (!q || !targetHolds(pt, q, widened)) { return; }
-      var m = midOf(q), dd = Math.hypot(pt[0] - m[0], pt[1] - m[1]), area = q.w * q.h;
-      if (dd < bd - 1e-9 || (Math.abs(dd - bd) <= 1e-9 && area < ba)) { best = id; bd = dd; ba = area; }
-    });
-    return best;
-  };
-  return pick(false) || pick(true);
+  var best = null, bd = Infinity, ba = Infinity;
+  ids.forEach(function (id) {
+    var q = parts[id];
+    if (!q || !targetHolds(pt, q)) { return; }
+    var m = midOf(q), dd = Math.hypot(pt[0] - m[0], pt[1] - m[1]), area = q.w * q.h;
+    if (dd < bd - 1e-9 || (Math.abs(dd - bd) <= 1e-9 && area < ba)) { best = id; bd = dd; ba = area; }
+  });
+  return best;
 }
 var polyD = function (polys) { return polys.map(function (pts) { return 'M' + pts.map(function (p) { return r1(p[0]) + ' ' + r1(p[1]); }).join(' L') + ' Z'; }).join(' '); };
 var roundD = function (x, y, w, h, r) { return 'M' + r1(x + r) + ' ' + r1(y) + ' H' + r1(x + w - r) + ' Q' + r1(x + w) + ' ' + r1(y) + ' ' + r1(x + w) + ' ' + r1(y + r) + ' V' + r1(y + h - r) + ' Q' + r1(x + w) + ' ' + r1(y + h) + ' ' + r1(x + w - r) + ' ' + r1(y + h) + ' H' + r1(x + r) + ' Q' + r1(x) + ' ' + r1(y + h) + ' ' + r1(x) + ' ' + r1(y + h - r) + ' V' + r1(y + r) + ' Q' + r1(x) + ' ' + r1(y) + ' ' + r1(x + r) + ' ' + r1(y) + ' Z'; };
@@ -447,7 +457,7 @@ var CHECK = {
   'key-2': {
     tap: 'cross_out', parts: CROSSED, places: ring(['back-2-2']).concat(cross(CROSSED)),
     praise: 'Five crossed out and one ringed — every cube you can see is marked.',
-    empty: 'Tap each cube you can see to cross it out, tower by tower.',
+    empty: 'Сначала нажми на картинку: нажатие ставит отметку на часть, второе её снимает.',
     wrong: [{ place: 'back-1-1', mark: 'none', text: 'Count the tower at the back on the left down to the table. Is its bottom cube crossed out?' }],
     otherwise: 'Point at each tower and count down to the table. Is a cube you can see not crossed out yet?'
   },
@@ -814,7 +824,7 @@ class Component extends DCLogic {
     var tried = s.tried || [], lastTry = tried[tried.length - 1];
     if (s.stage === 'riddle') {
       s.ok = !!s.pick1;
-      s.verdict = s.pick1 ? { kind: 'keep', title: 'Запомнено', text: 'You chose ' + s.pick1 + '. Let’s keep it, and come back to it at the end.' } : null;
+      s.verdict = s.pick1 ? { kind: 'keep', title: 'Запомнено', text: 'Выбор — ' + s.pick1 + '. Сохраним его и вернёмся к нему в конце.' } : null;
     }
     if (s.stage === 'recog') {
       var WHY = ['', 'That one asks what the building looks like — it is Seen from above, from behind.', 'That one counts squares in a flat figure — it is How many triangles or squares.'];
@@ -826,12 +836,13 @@ class Component extends DCLogic {
       s.ok = tried.indexOf('6') >= 0;
       s.wrongN = wrongs.length;
       s.verdict = lastTry === undefined ? null : (s.ok ? { kind: 'ok', title: 'Верно', text: 'Yes! 4 behind and 2 in front, and no cube hides here.' }
-        : { kind: 'no', title: 'Пока нет', text: 'You chose ' + lastTry + '. ' + TRAP[lastTry], rung: { label: 'Подсказка ' + Math.min(wrongs.length, 3), text: RUNG[Math.min(wrongs.length, 3) - 1] } });
+        : { kind: 'no', title: 'Пока нет', text: 'Выбран ответ: ' + lastTry + '. ' + TRAP[lastTry], rung: { label: 'Подсказка ' + Math.min(wrongs.length, 3), text: RUNG[Math.min(wrongs.length, 3) - 1] } });
     }
     if (s.stage === 'fork' && s.step === 1 && s.forkPick !== null) {
       var fp = FORKS[s.forkPick];
       s.ok = !!fp.right;
-      s.verdict = fp.right ? { kind: 'keep', title: 'Подходит', text: fp.say } : { kind: 'no', title: 'Пока нет', text: fp.say };
+      // An option's words are a line of Pip's, with no verdict box: the option's button takes the right or wrong tone.
+      s.verdict = null;
     }
 
     var L = phone ? {
@@ -899,7 +910,7 @@ class Component extends DCLogic {
       pipSub: isEnd ? 'урок пройден' : ('ведёт урок · ' + cur.name),
       showSteps: false, stepN: s.step, stepBars: [], role: '', roleBg: '#E5F0FF', roleFg: '#0058B8',
       bubbles: [], callAdult: false,
-      pointing: false, pointText: '', hasChoices: false, choicesCaption: '', choices: []
+      pointing: false, pointText: '', hasChoices: false, choicesCaption: '', choicesDir: 'column', choiceFlex: 'none', choiceAlign: 'left', choices: []
     };
 
     var choice = function (text, picked, state, pick) {
@@ -949,6 +960,9 @@ class Component extends DCLogic {
         hintText = 'Hold up fingers: what makes 7 with the top?';
         v.hasChoices = true; v.choicesCaption = 'Выбор';
         v.choices = FORKS.map(function (f, j) { return choice(f.text, picked === j, f.right ? 'right' : 'wrong', function () { set({ forkPick: j, verdict: null, rings: [], ok: false, role: null }); }); });
+        // Options of a few signs stand in one row, as app lays them.
+        v.choicesDir = 'row'; v.choiceFlex = '1'; v.choiceAlign = 'center';
+        if (picked !== null) { afterOk.push(FORKS[picked].say); }
         nextLabel = 'Следующий шаг';
       } else {
         v.segs = plain('The front and the back add up to 7 too. How many dots are on the back?');
@@ -1006,7 +1020,7 @@ class Component extends DCLogic {
       hintText = 'Look for cubes to count, or a die.';
       if (s.ok) {
         v.showSigns = true;
-        v.signs = [{ text: 'a building of cubes on squares, or a die' }, { text: '“how many cubes?” · “how many dots can you not see?”' }, { text: '“the top and the bottom add up to 7”' }];
+        v.signs = [{ text: 'a building of cubes on squares, or a die' }, { text: 'how many cubes? · how many dots can you not see?' }, { text: 'the top and the bottom add up to seven' }];
       }
     }
 
@@ -1020,7 +1034,7 @@ class Component extends DCLogic {
         hintText = b1 ? 'This tower has 2 cubes, and you can see both. Which cube high up stands on a cube you cannot see?' : 'What holds this cube up?';
         if (s.ok && !b1) {
           pip = ['Why 6? Tell your grown-up — or choose the reason.'];
-          v.hasChoices = true; v.choicesCaption = 'Почему 6?';
+          v.hasChoices = true; v.choicesCaption = 'Выбор';
           var EX = [['A cube cannot float: one hides under it', 'right'], ['I counted the cubes I can see', 'wrong'], ['I counted the squares', 'wrong'], ['I told my grown-up', 'right']];
           v.choices = EX.map(function (e, j) { return choice(e[0], s.explain === j, e[1], function () { set({ explain: j }); }); });
           if (s.explain === 1) { afterOk.push('And the cube under the one you ringed? Nobody sees it, but it is there.'); }
@@ -1183,12 +1197,12 @@ class Component extends DCLogic {
     v.adult = [
       sec('Today’s idea', 'Count tower by tower, from the top cube down to the table — a cube high up must stand on something, so it tells of a cube you cannot see. On a die, the top and the bottom make 7, and so do the front and the back.'),
       sec('Draw it', 'Draw the floor’s squares from above and write in each how many cubes stand on it, then add them up.', null, true),
-      sec('Spot such a task', null, ['a building of cubes on squares the statement names, or a die', '“how many cubes?”, “how many dots can you not see?”', '“the top and the bottom add up to 7”']),
+      sec('Spot such a task', null, ['a building of cubes on squares, or a die', 'how many cubes? · how many dots can you not see?', 'the top and the bottom add up to seven']),
       sec('Ask, don’t tell', null, ['“Could this cube float in the air?”', '“How many cubes are in this tower, down to the table?”', '“What makes 7 with the top?”']),
       sec('Mistakes, and what to say', null, ['Counts only the cubes in sight: “What holds up this cube?”', 'Counts the towers or the squares: “Count the cubes, not the squares.”', 'Misses a cube: “Point and count again, tower by tower.”', 'Answers another face: “Which face is across from the one asked?”', 'Answers 7: “7 is the two faces together.”']),
       sec('Please don’t', null, ['count for the child', 'take the building apart before the child has counted', 'say the answer']),
       sec('A game for 5 minutes, no screen', 'Build with real cubes, hide one under others, and let the child count; turn a real die over and check that the top and the bottom make 7.'),
-      sec('How to praise', 'The way, not the answer: “You found the cube nobody can see.”')
+      sec('How to praise', 'The way, not the answer — “You found the cube nobody can see.”')
     ];
 
     return { L: L, v: v, G: G, inkDown: this.inkDown, inkMove: this.inkMove, inkUp: this.inkUp };

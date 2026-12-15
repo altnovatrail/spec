@@ -97,7 +97,7 @@ body{margin:0}
 </div>
 <sc-if value="{{v.showSigns}}" hint-placeholder-val="{{ false }}">
 <div style="flex: none; display: flex; flex-direction: column; gap: 8px; padding-top: {{L.wGap}}px; border-top: 1px solid #E5E5EA">
-<span style="font-size: 13px; font-weight: 700; color: #1F7A35">Признаки класса «числовые фигуры»</span>
+<span style="font-size: 13px; font-weight: 700; color: #1F7A35">Как узнать: Tasks on number figures</span>
 <div style="display: flex; flex-wrap: wrap; gap: 6px">
 <sc-for list="{{v.signs}}" as="sg" hint-placeholder-count="4"><span style="font-size: {{L.signFont}}px; font-weight: 600; line-height: 18px; padding: 6px 10px; border-radius: 10px; background: #E3F5E8">{{sg.text}}</span></sc-for>
 </div>
@@ -211,9 +211,11 @@ body{margin:0}
 <sc-if value="{{v.hasChoices}}" hint-placeholder-val="{{ false }}">
 <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 2px">
 <span style="font-size: 12.5px; font-weight: 600; color: #6E6E73">{{v.choicesCaption}}</span>
+<div style="display: flex; flex-direction: {{v.choicesDir}}; gap: 8px">
 <sc-for list="{{v.choices}}" as="ch" hint-placeholder-count="3">
-<button type="button" onClick="{{ch.pick}}" aria-pressed="{{ch.pressed}}" style="min-height: 48px; box-sizing: border-box; padding: 11px 14px; border: 0; border-radius: 14px; background: {{ch.bg}}; color: {{ch.fg}}; box-shadow: {{ch.ring}}; font-family: inherit; font-size: 15px; font-weight: 600; line-height: 1.35; text-align: left; cursor: pointer">{{ch.text}}</button>
+<button type="button" onClick="{{ch.pick}}" aria-pressed="{{ch.pressed}}" style="flex: {{v.choiceFlex}}; min-height: 48px; box-sizing: border-box; padding: 11px 14px; border: 0; border-radius: 14px; background: {{ch.bg}}; color: {{ch.fg}}; box-shadow: {{ch.ring}}; font-family: inherit; font-size: 15px; font-weight: 600; line-height: 1.35; text-align: {{v.choiceAlign}}; cursor: pointer">{{ch.text}}</button>
 </sc-for>
+</div>
 </div>
 </sc-if>
 
@@ -748,7 +750,7 @@ class Component extends DCLogic {
       // Check before any mark of the step's own says what to do, and counts no mistake, though the earlier steps' marks stand.
       var list = this.progOf(s), key = this.stepKey(s);
       if (!list.some(function (m) { return m.of === key && !m.fixed; })) {
-        return { verdict: { kind: 'info', title: 'Лист пуст', text: 'Сначала нажми: нажатие ставит кольцо, второе снимает его.' }, rings: [] };
+        return { verdict: { kind: 'info', title: 'Лист пуст', text: 'Сначала нажми на картинку: нажатие ставит отметку на часть, второе её снимает.' }, rings: [] };
       }
       var r = judgeMarks(c, list);
       res = r.right ? { kind: 'ok', text: c.praise, ring: [] } : { kind: 'no', text: r.text, ring: r.rings, role: r.trap ? 'trap' : null };
@@ -836,10 +838,10 @@ class Component extends DCLogic {
     var tried = s.tried || [], lastTry = tried[tried.length - 1];
     if (s.stage === 'riddle') {
       s.ok = s.pick1 !== null;
-      s.verdict = s.pick1 !== null ? { kind: 'keep', title: 'Запомнено', text: 'You chose ' + s.pick1 + '. Let’s keep it, and come back to it at the end.' } : null;
+      s.verdict = s.pick1 !== null ? { kind: 'keep', title: 'Запомнено', text: 'Выбор — ' + s.pick1 + '. Сохраним его и вернёмся к нему в конце.' } : null;
     }
     if (s.stage === 'recog') {
-      var WHY = ['', 'That one puts one number through a rule — it is Tasks on rules.', 'That one finds what a shape stands for — it is Shapes stand for numbers.'];
+      var WHY = ['', 'That one puts one number through a rule — it is Follow the rule.', 'That one finds what a shape stands for — it is Shapes stand for numbers.'];
       s.ok = s.recog === 0;
       s.verdict = s.recog === null ? null : (s.ok ? { kind: 'ok', title: 'Верно', text: 'Yes! Numbers in a figure, and each side adds up to the same.' } : { kind: 'no', title: 'Пока нет', text: WHY[s.recog] });
     }
@@ -848,14 +850,15 @@ class Component extends DCLogic {
       s.ok = tried.indexOf('17') >= 0;
       s.wrongN = wrongs.length;
       s.verdict = lastTry === undefined ? null : (s.ok ? { kind: 'ok', title: 'Верно', text: '17! The middle row is 8 and 9, and 8 and 9 make 17.' }
-        : { kind: 'no', title: 'Пока нет', text: 'You chose ' + lastTry + '. ' + TRAP[lastTry], rung: { label: 'Подсказка ' + Math.min(wrongs.length, 3), text: RUNG[Math.min(wrongs.length, 3) - 1] } });
+        : { kind: 'no', title: 'Пока нет', text: 'Выбран ответ: ' + lastTry + '. ' + TRAP[lastTry], rung: { label: 'Подсказка ' + Math.min(wrongs.length, 3), text: RUNG[Math.min(wrongs.length, 3) - 1] } });
     }
-    // The fork's first step: a pick plays its supposition; a pick that is not right shows its words and leaves the step open.
+    // The fork's first step: a pick plays its supposition, and app says the option's words as Pip's line, with no
+    // verdict box; a pick that is not right leaves the step open.
     var supposed = null;
     if (s.stage === 'fork' && s.step === 1 && s.forkPick !== null) {
       supposed = FORKS[s.forkPick];
       s.ok = supposed.right;
-      s.verdict = supposed.right ? { kind: 'ok', title: 'Подходит', text: supposed.say } : { kind: 'no', title: 'Не подходит', text: supposed.say };
+      s.verdict = null;
     }
 
     var L = phone ? {
@@ -922,7 +925,7 @@ class Component extends DCLogic {
       pipSub: isEnd ? 'урок пройден' : ('ведёт урок · ' + cur.name),
       showSteps: false, stepN: s.step, stepOf: 4, stepBars: [], role: '', roleBg: '#E5F0FF', roleFg: '#0058B8',
       bubbles: [], callAdult: false,
-      pointing: false, pointText: '', hasChoices: false, choicesCaption: '', choices: [], hasTold: false, tell: null, toldText: '', toldBg: '', toldFg: '', toldPressed: 'false'
+      pointing: false, pointText: '', hasChoices: false, choicesCaption: '', choicesDir: 'column', choiceFlex: 'none', choiceAlign: 'left', choices: [], hasTold: false, tell: null, toldText: '', toldBg: '', toldFg: '', toldPressed: 'false'
     };
 
     var choice = function (text, picked, state, pick) {
@@ -974,6 +977,8 @@ class Component extends DCLogic {
         pip = ['Pick a card for the question mark. I’ll put it in, fill what the sides force — and show where it breaks.'];
         hintText = 'Put a card here in your head. What must the corner under it be?';
         v.hasChoices = true; v.choicesCaption = 'Выбор';
+        // Options of a few signs stand in one row, as app lays them.
+        v.choicesDir = 'row'; v.choiceFlex = '1'; v.choiceAlign = 'center';
         v.choices = FORKS.map(function (f, j) {
           return choice(f.text, s.forkPick === j, f.right ? 'right' : 'wrong', function () { if (s.ok) { return; } set({ forkPick: j, verdict: null }); });
         });
@@ -1034,7 +1039,7 @@ class Component extends DCLogic {
       hintText = 'Look for numbers in a figure that must add up.';
       if (s.ok) {
         v.showSigns = true;
-        v.signs = [{ text: 'numbers in a figure: a wall of bricks, a triangle or a cross of circles, a target with darts' }, { text: 'adds up to · the two bricks under it · each side' }, { text: 'each dart scores' }, { text: 'which number goes in the ?' }];
+        v.signs = [{ text: 'numbers in a figure: a wall of bricks, a triangle or a cross of circles, a target with darts' }, { text: 'adds up to · the two bricks under it · each side' }, { text: 'each dart scores' }, { text: 'which number goes in the “?”' }];
       }
     }
 
@@ -1042,7 +1047,7 @@ class Component extends DCLogic {
       // The lesson's file cannot name the riddle's guess: Шкатулка neither recalls it nor tags its card.
       if (!s.boxed) {
         v.segs = plain(RIDDLE_STMT);
-        steps(2, ['Заметь', 'Вывод'], s.step);
+        // Шкатулка's steps have no role, so app draws no step bar over them, and no chip «Ловушка» either.
         var BS = [
           { instr: 'Tap the bricks the top brick sits on.', pip: 'The riddle’s wall again! First: which two bricks hold up the top?', hint: 'Which two bricks is this brick sitting on?' },
           { instr: 'Tap the card that is under the sticker.', pip: 'Now try the cards in your head, and tap the one that makes the top 18.', hint: 'Try a card here: do the bricks above it make 18?' }
@@ -1052,8 +1057,8 @@ class Component extends DCLogic {
         if (s.ok && s.step === 1) { nextLabel = 'Следующий шаг'; }
         if (s.ok && s.step === 2) {
           pip = ['Why 5? Tell your grown-up — or choose the reason.'];
-          v.hasChoices = true; v.choicesCaption = 'Почему 5?';
-          var EX = [['I tried a number and checked the bricks above it.', 'right'], ['I took the bottom bricks away from the top.', 'wrong'], ['I guessed.', 'wrong'], ['I told my grown-up', 'right']];
+          v.hasChoices = true; v.choicesCaption = 'Выбор';
+          var EX = [['I tried a number and checked the bricks above it', 'right'], ['I took the bottom bricks away from the top', 'wrong'], ['I guessed', 'wrong'], ['I told my grown-up', 'right']];
           v.choices = EX.map(function (e, j) { return choice(e[0], s.explain === j, e[1], function () { set({ explain: j }); }); });
           if (s.explain === 1) { afterOk.push('That skips the middle row. Try it: does the top come out 18?'); }
           if (s.explain === 2) { afterOk.push('A guess is a good start! Then check it: fill the bricks above it.'); }
@@ -1152,6 +1157,7 @@ class Component extends DCLogic {
     var V = s.verdict;
     var VC = { ok: ['#E3F5E8', '#1F7A35'], no: ['#FFF1EB', '#C93400'], info: ['#F2F2F7', '#6E6E73'], keep: ['#E5F0FF', '#0058B8'] };
     v.verdict = V ? { show: true, title: V.title, text: V.text, bg: VC[V.kind][0], fg: VC[V.kind][1], hasRung: !!V.rung, rungLabel: V.rung ? V.rung.label : '', rung: V.rung ? V.rung.text : '' } : { show: false, title: '', text: '', bg: '', fg: '', hasRung: false, rungLabel: '', rung: '' };
+    if (supposed) { afterOk.push(supposed.say); }
     afterOk.forEach(function (t) { v.bubbles.push({ text: t }); });
     v.callAdult = !s.ok && (s.wrongN || 0) >= 3;
 
@@ -1233,8 +1239,8 @@ class Component extends DCLogic {
       sec('Ask, don’t tell', null, ['“Which two bricks is it sitting on?”', '“Which side has only one empty circle?”', '“Try a number: what comes out on top?”']),
       sec('Mistakes, and what to say', null, ['Adds the whole bottom row for the top: “What is just under the top?”', 'Checks one brick above the tried number, not both: “The number holds up two bricks.”', 'Fills a line other than the asked one: “Which circle has the question mark?”', 'Stops at a part of the sum: “Is that the whole side?”', 'Counts the darts, not their points: “What does each dart score?”']),
       sec('Please don’t', null, ['fill the wall for the child', 'say whether a try is too big before the child checks it', 'say the answer']),
-      sec('A game for 5 minutes, no screen', 'Build a wall of three paper bricks — you write the bottom row, the child the rest —; then swap, and you hide one bottom number for the child to find.'),
-      sec('How to praise', 'The way, not the answer: “You tried it and checked both bricks.”')
+      sec('A game for 5 minutes, no screen', 'Build a wall of three paper bricks — you write the bottom row, the child the rest; then swap, and you hide one bottom number for the child to find.'),
+      sec('How to praise', 'The way, not the answer — “You tried it and checked both bricks.”')
     ];
 
     return { L: L, v: v, G: G, inkDown: this.inkDown, inkMove: this.inkMove, inkUp: this.inkUp };

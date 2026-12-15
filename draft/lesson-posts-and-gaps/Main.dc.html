@@ -55,6 +55,7 @@ body{margin:0}
 <!-- The kind line of widgets with posts: the line, a post on each place it holds — a bare post of a fence, or the scene's picture, a flag or a balloon —, the rails between neighbouring posts where the scene has them, the place numbers under the line, the first gap's length with its unit over it; on a ring the places go round from the top, clockwise. Under it, past a hairline, Pip's box of numbers. The program's marks — a green bar in a gap, a green ring round a number, an orange ring round a wrong place — lie over the panel, never drawn by the widget; the faded rails supposed and the solid red ring round the gap a supposition breaks at are the widget's. -->
 <sc-if value="{{v.showLine}}" hint-placeholder-val="{{ true }}">
 <div data-widget="line" role="group" aria-label="{{v.widgetAria}}" style="position: relative; flex: none; width: {{G.W}}px; height: {{G.H}}px; margin: {{L.lineMargin}}; border-radius: 16px; background: #FFFFFF; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.08), 0 2px 10px rgba(0,0,0,0.06)">
+<span role="status" style="position: absolute; left: 12px; right: 12px; top: 6px; font-size: 13px; font-weight: 600; line-height: 16px; text-align: center; color: #6E6E73; pointer-events: none">{{v.say}}</span>
 <span aria-hidden="true" style="position: absolute; bottom: -9px; right: 14px; height: 18px; padding: 0 8px; border-radius: 9px; background: #F2F2F7; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.1); font-size: 10.5px; font-weight: 600; line-height: 18px; color: #8E8E93; white-space: nowrap; z-index: 1">макет · виджет «Линия» · MCP</span>
 <svg aria-hidden="true" width="{{G.W}}" height="{{G.H}}" viewBox="0 0 {{G.W}} {{G.H}}" style="position: absolute; left: 0; top: 0; pointer-events: none"><sc-for list="{{G.ink}}" as="k" hint-placeholder-count="8"><path d="{{k.d}}" fill="{{k.f}}" stroke="{{k.s}}" stroke-width="{{k.w}}" stroke-linecap="round" stroke-linejoin="round" opacity="{{k.o}}"></path></sc-for></svg>
 <sc-for list="{{G.labels}}" as="lb" hint-placeholder-count="8"><span aria-hidden="true" style="position: absolute; left: {{lb.x}}px; top: {{lb.y}}px; width: {{lb.w}}px; font-size: {{lb.f}}px; font-weight: {{lb.fw}}; line-height: 14px; text-align: center; color: {{lb.c}}; white-space: nowrap; pointer-events: none">{{lb.t}}</span></sc-for>
@@ -98,7 +99,7 @@ body{margin:0}
 </div>
 <sc-if value="{{v.showSigns}}" hint-placeholder-val="{{ false }}">
 <div style="flex: none; display: flex; flex-direction: column; gap: 8px; padding-top: {{L.wGap}}px; border-top: 1px solid #E5E5EA">
-<span style="font-size: 13px; font-weight: 700; color: #1F7A35">Признаки класса — так узнают задачу на столбы и промежутки</span>
+<span style="font-size: 13px; font-weight: 700; color: #1F7A35">Как узнать: Tasks on posts and gaps</span>
 <div style="display: flex; flex-wrap: wrap; gap: 6px">
 <sc-for list="{{v.signs}}" as="sg" hint-placeholder-count="4"><span style="font-size: {{L.signFont}}px; font-weight: 600; line-height: 18px; padding: 6px 10px; border-radius: 10px; background: #E3F5E8">{{sg.text}}</span></sc-for>
 </div>
@@ -447,9 +448,9 @@ var STEP4 = {
 // The fork's options, each the move suppose {gaps} played from the step's position: that many rails laid
 // faded from post 1 forward, gap by gap; the widget rings the first gap left bare, or the first laid twice.
 var FORKS = [
-  { n: 4, short: '4', text: '4, one fewer than the posts', say: 'Posts 5 and 1 stand side by side too. What joins them?', at: '5-1' },
-  { n: 5, short: '5', text: '5, as many as the posts', say: 'Each post is joined to the next, all the way round: 5 rails.', right: true },
-  { n: 6, short: '6', text: '6, one more than the posts', say: 'This gap has a rail already. Each gap takes one.', at: '1-2' }
+  { n: 4, text: '4', say: 'Four is one fewer than the posts. But posts 5 and 1 stand side by side too. What joins them?', at: '5-1' },
+  { n: 5, text: '5', say: 'As many rails as posts: each post is joined to the next, all the way round.', right: true },
+  { n: 6, text: '6', say: 'Six is one more than the posts. This gap has a rail already. Each gap takes one.', at: '1-2' }
 ];
 
 // The check marks of a step, as the format gives it: each place named holds its mark and no other, and
@@ -702,7 +703,7 @@ class Component extends DCLogic {
     var sc = this.sceneOf(s);
     if (!sc || this.checkOf(s)) { return false; }
     if (s.stage === 'riddle') { return sc.box.map(cardPart).indexOf(id) >= 0; }
-    if (s.stage === 'key' && s.step === 4 && !s.ok) { return ['6', '7', '8'].indexOf(id) >= 0; }
+    if (s.stage === 'key' && s.step === 4 && !s.ok) { return ['1', '2', '3', '4', '5', '6', '7', '8'].indexOf(id) >= 0; }
     return false;
   }
   tapPart(id) {
@@ -711,8 +712,10 @@ class Component extends DCLogic {
     if (!this.takesWidget(s, id)) { return; }
     if (s.stage === 'riddle') { var n = Number(id.slice(5)); this.put({ pick1: n === s.pick1 ? null : n }); return; }
     var place = Number(id), flags = (s.flags || []).slice(), at = flags.indexOf(place);
+    // A flag the scene gives never comes down: the widget refuses the tap and says so on its bar.
+    if (place <= 5) { this.put({ say: 'Там уже стоит столб.' }); return; }
     if (at >= 0) { flags.splice(at, 1); } else { flags.push(place); }
-    this.put({ flags: flags.sort(function (a, b) { return a - b; }), verdict: null, rings: [] });
+    this.put({ flags: flags.sort(function (a, b) { return a - b; }), verdict: null, rings: [], say: '' });
   }
   // A tap of the step's mark: a bar goes in a gap and a second tap takes it off; a single choice rings the
   // part, moves its ring from another, and is judged at once.
@@ -749,7 +752,7 @@ class Component extends DCLogic {
     var plan = this.demoPlan(s, kind);
     var prog = Object.assign({}, s.prog); prog[s.stage] = plan.prog;
     var hist = Object.assign({}, s.hist); hist[s.stage] = [];
-    var patch = { prog: prog, hist: hist, flags: plan.flags, verdict: null, rings: [], ok: false, wrongN: 0, role: null };
+    var patch = { prog: prog, hist: hist, flags: plan.flags, verdict: null, rings: [], ok: false, wrongN: 0, role: null, say: '' };
     if (s.stage === 'solo') {
       // A child's scratch on Сам: a stroke between the first balloons with the pen; then 8 or 7 chosen as the answer.
       var ink = this.findInk(from), T = ink && this.measure(ink), ink2 = Object.assign({}, s.ink);
@@ -794,7 +797,7 @@ class Component extends DCLogic {
     if (c) {
       var list = this.progOf(s), key = this.stepKey(s);
       if (!list.some(function (m) { return m.of === key && !m.fixed; })) {
-        return { verdict: { kind: 'info', title: 'Лист пуст', text: 'Сначала нажми: нажатие ставит метку, второе нажатие её снимает.' }, rings: [] };
+        return { verdict: { kind: 'info', title: 'Лист пуст', text: 'Сначала нажми на картинку: нажатие ставит отметку на часть, второе её снимает.' }, rings: [] };
       }
       var r = judgeMarks(c, list);
       res = r.right ? { kind: 'ok', text: c.praise, ring: [] } : { kind: 'no', text: r.text, ring: r.rings, role: r.trap ? 'trap' : null };
@@ -880,16 +883,16 @@ class Component extends DCLogic {
     var phone = this.phone();
     var s = this.cur();
     var set = function (patch) { self.put(patch); };
-    var ANS = [7, 6, 5, 8, 15];
+    var ANS = [5, 6, 7, 8, 15];
     var TRAP = { 6: 'Put a ribbon between every two balloons.', 5: 'Each ribbon joins one balloon to the next.', 8: 'That is the balloons. Count the ribbons.', 15: 'Count only the ribbons, not the balloons.' };
     var RUNG = ['How many ribbons join 2 balloons?', 'Put a finger between every two balloons, and count.', 'The last balloon has no balloon after it. Count the gaps between the balloons.'];
     var tried = s.tried || [], lastTry = tried[tried.length - 1];
     if (s.stage === 'riddle') {
       s.ok = s.pick1 !== null;
-      s.verdict = s.pick1 !== null ? { kind: 'keep', title: 'Запомнено', text: 'You chose ' + s.pick1 + '. Let’s keep it, and come back to it at the end.' } : null;
+      s.verdict = s.pick1 !== null ? { kind: 'keep', title: 'Запомнено', text: 'Выбор — ' + s.pick1 + '. Сохраним его и вернёмся к нему в конце.' } : null;
     }
     if (s.stage === 'recog') {
-      var WHY = ['That one finds what comes next in a row — it is Tasks on patterns.', '', 'That one walks a machine back — it is Tasks on rules.'];
+      var WHY = ['That one finds what comes next in a row — it is What comes next.', '', 'That one walks a machine back — it is Follow the rule.'];
       s.ok = s.recog === 1;
       s.verdict = s.recog === null ? null : (s.ok ? { kind: 'ok', title: 'Верно', text: 'Yes! Lamps in a row, and the question asks the gaps between them.' } : { kind: 'no', title: 'Пока нет', text: WHY[s.recog] });
     }
@@ -898,12 +901,13 @@ class Component extends DCLogic {
       s.ok = tried.indexOf(7) >= 0;
       s.wrongN = wrongs.length;
       s.verdict = lastTry === undefined ? null : (s.ok ? { kind: 'ok', title: 'Верно', text: '7: eight balloons, seven gaps — a ribbon in each.' }
-        : { kind: 'no', title: 'Пока нет', text: 'You chose ' + lastTry + '. ' + TRAP[lastTry], rung: { label: 'Подсказка ' + Math.min(wrongs.length, 3), text: RUNG[Math.min(wrongs.length, 3) - 1] } });
+        : { kind: 'no', title: 'Пока нет', text: 'Выбран ответ: ' + lastTry + '. ' + TRAP[lastTry], rung: { label: 'Подсказка ' + Math.min(wrongs.length, 3), text: RUNG[Math.min(wrongs.length, 3) - 1] } });
     }
     if (s.stage === 'fork' && s.step === 1 && s.forkPick !== null) {
       var fp = FORKS[s.forkPick];
       s.ok = !!fp.right;
-      s.verdict = s.ok ? { kind: 'keep', title: 'Подходит', text: fp.say } : { kind: 'no', title: 'Пока нет', text: fp.say };
+      // An option's words are a line of Pip's panel, with no verdict box: its button takes the tone.
+      s.verdict = null;
     }
 
     var L = phone ? {
@@ -964,7 +968,7 @@ class Component extends DCLogic {
       hasLive: !!s.live, live: s.live || '',
       showPaper: !isEnd, chip: cur ? { text: cur.name, bg: cur.chip.bg, fg: cur.chip.fg } : { text: '', bg: '', fg: '' },
       showLadder: false, ladderText: '', ladder: [], segs: [], hasInstr: true, instr: '',
-      showLine: false, showThumbs: false, thumbs: [], showSigns: false, signs: [],
+      say: '', showLine: false, showThumbs: false, thumbs: [], showSigns: false, signs: [],
       showTrick: false, widgetAria: '', isEnd: isEnd, showOpts: false, optsOpen: false, optsOpenAttr: 'false', opts: [], toggleOpts: null,
       doneChips: ST.map(function (x) { return { text: x.name }; }),
       pipSub: isEnd ? 'урок пройден' : ('ведёт урок · ' + cur.name),
@@ -1000,12 +1004,13 @@ class Component extends DCLogic {
       var stp = s.step;
       v.segs = plain(stp === 4 ? 'Pip wants the row of flags to be 18 metres long. Put up flags at the end, 3 metres apart, until it is.' : KEY_STMT);
       var KS = [
-        { role: 'Заметь', instr: phone ? 'Tap each gap between two flags.' : 'Tap each gap between two flags: a bar goes in it.', pip: 'Five flags stand in a row. The metres live between them, in the gaps. Tap each gap between two flags.', hint: 'Put a finger between two flags. Is that a gap?' },
+        { role: 'Заметь', instr: 'Tap each gap between two flags: a bar goes in it.', pip: 'Five flags stand in a row. The metres live between them, in the gaps. Tap each gap between two flags.', hint: 'Put a finger between two flags. Is that a gap?' },
         { role: 'Попробуй', instr: 'Tap the number of gaps in Pip’s box.', pip: 'How many gaps are there? Count your bars, then tap the number in my box.', hint: 'Count your bars aloud, from here.' },
         { role: 'Вывод', instr: 'Tap how far it is, in metres.', pip: 'Each gap is 3 metres. How far is it from the first flag to the last? Tap it in my box.', hint: 'Say the metres along: 3 for this gap, then …' },
-        { role: 'В тетради', instr: phone ? 'Tap empty places to put up flags.' : 'Tap an empty place to put up a flag; tap your flag again to take it down.', pip: 'Now the other way round, as in your notebook: I want my row to be 18 metres long. Put up flags at the end, 3 metres apart.', hint: 'Count by threes along the gaps from flag 1. Where is 18?' }
+        { role: 'В тетради', instr: 'Tap an empty place to put up a flag; tap your flag again to take it down.', pip: 'Now the other way round, as in your notebook: I want my row to be 18 metres long. Put up flags at the end, 3 metres apart.', hint: 'Count by threes along the gaps from flag 1. Where is 18?' }
       ];
       var ks = KS[stp - 1];
+      if (stp === 4) { v.say = s.say || ''; }
       v.instr = ks.instr; pip = [ks.pip]; hintText = ks.hint;
       v.showSteps = true;
       var trapRole = s.role === 'trap';
@@ -1019,15 +1024,15 @@ class Component extends DCLogic {
       var picked = s.forkPick;
       v.segs = plain('Pip puts 5 posts round a round flowerbed, 3 metres apart, and a rail joins each post to the next, all the way round. How far is it once round the flowerbed?');
       if (s.step === 1) {
-        v.instr = phone ? 'How many rails go round? Tap one in Pip’s panel.' : 'How many rails go round? Tap one in Pip’s panel — the fence shows it.';
+        v.instr = 'How many rails go round? Tap one in Pip’s panel — the fence shows it.';
         pip = ['A round fence! Choose how many rails you think go round, and I lay them, one gap after another.'];
         hintText = 'Go round from post 1, one gap at a time.';
-        v.hasChoices = true; v.choicesCaption = 'Сколько перекладин?';
-        // A phone has no room for three rows of words: the counts stand in one row.
-        if (phone) { v.choicesDir = 'row'; v.choiceFlex = '1'; v.choiceAlign = 'center'; }
-        v.choices = FORKS.map(function (f, j) { return choice(phone ? f.short : f.text, picked === j, f.right ? 'right' : 'wrong', function () { set({ forkPick: j, verdict: null, rings: [], ok: false, role: null, hint: false }); }); });
+        v.hasChoices = true; v.choicesCaption = 'Выбор';
+        // Options of a few signs stand in one row, as app lays them.
+        v.choicesDir = 'row'; v.choiceFlex = '1'; v.choiceAlign = 'center';
+        v.choices = FORKS.map(function (f, j) { return choice(f.text, picked === j, f.right ? 'right' : 'wrong', function () { set({ forkPick: j, verdict: null, rings: [], ok: false, role: null, hint: false }); }); });
         nextLabel = 'Следующий шаг';
-        if (picked !== null) { sup = FORKS[picked].n; broke = FORKS[picked].at || null; }
+        if (picked !== null) { sup = FORKS[picked].n; broke = FORKS[picked].at || null; afterOk.push(FORKS[picked].say); }
       } else {
         // How far round is a step of its own: the fork's options are gone, the five rails supposed stay laid.
         v.instr = 'Tap how far it is once round, in metres.';
@@ -1094,12 +1099,12 @@ class Component extends DCLogic {
       if (!s.boxed) {
         v.segs = plain(RIDDLE_STMT);
         var b1 = s.step === 1;
-        v.instr = b1 ? (phone ? 'Tap each gap of the fence.' : 'Tap each gap of the fence: a bar goes in it.') : 'Tap how long the fence is.';
+        v.instr = b1 ? 'Tap each gap of the fence: a bar goes in it.' : 'Tap how long the fence is.';
         pip = [b1 ? 'My fence from the riddle! Where do the metres live? Put a bar in each gap.' : 'Each gap is 2 metres. How long is the fence? Tap it in my box.'];
         hintText = b1 ? 'Put a finger between two posts. Is that a gap?' : 'Say the metres along the gaps: 2, 4, …';
         if (s.ok && !b1) {
           pip = ['Why 10? Tell your grown-up — or choose the reason.'];
-          v.hasChoices = true; v.choicesCaption = 'Почему 10?';
+          v.hasChoices = true; v.choicesCaption = 'Выбор';
           var EX = [['5 gaps, 2 metres each: 2, 4, 6, 8, 10.', 'right'], ['6 posts, 2 metres each.', 'wrong'], ['I guessed.', 'wrong'], ['I told my grown-up', 'right']];
           v.choices = EX.map(function (e, j) { return choice(e[0], s.explain === j, e[1], function () { set({ explain: j }); }); });
           if (s.explain === 1) { afterOk.push('That gives a post its metres. The metres live in the gaps.'); }
@@ -1116,8 +1121,7 @@ class Component extends DCLogic {
       }
     }
 
-    // A trap outside Ключ shows on the stage's chip: the steps of Развилка and Шкатулка have no row of steps.
-    if (s.role === 'trap' && s.stage !== 'key' && cur) { v.chip = { text: cur.name + ' · Ловушка', bg: '#FFF1EB', fg: '#C93400' }; }
+    // A trap flagged on Развилка or Шкатулка shows no chip: their steps have no role, and app draws no step bar over them.
 
     // The panel itself.
     var G = { W: 0, H: 0, ink: [], labels: [], places: [], hasBox: false, hasCaption: false, sepY: 0, capX: 0, capY: 0, capW: 0, boxX: 0, boxY: 0, boxW: 0, boxH: 0, bars: [], rings: [], wrong: [], shown: [], broke: [] };
@@ -1211,7 +1215,7 @@ class Component extends DCLogic {
       v.primaryLabel = nextLabel;
       v.primary = function () {
         if (nextOff) { return; }
-        var fresh = { verdict: null, rings: [], ok: false, wrongN: 0, hint: false, role: null, pop: null };
+        var fresh = { verdict: null, rings: [], ok: false, wrongN: 0, hint: false, role: null, pop: null, say: '' };
         // A stage entered afresh opens at its first step, with none of its marks or flags from an earlier pass.
         var enter = function (stage) { var prog = Object.assign({}, s.prog); prog[stage] = []; var ink = Object.assign({}, s.ink); ink[stage] = []; var hist = Object.assign({}, s.hist); hist[stage] = []; return Object.assign(fresh, { stage: stage, step: 1, prog: prog, ink: ink, hist: hist, flags: [] }); };
         // Moving on fixes the stage's marks: they stay drawn, read on every later step of the stage, and take no tap.
@@ -1270,13 +1274,13 @@ class Component extends DCLogic {
     var sec = function (title, text, items, drawing) { return { title: title, hasText: !!text, text: text || '', hasItems: !!items, items: (items || []).map(function (t) { return { text: t }; }), hasDrawing: !!drawing }; };
     v.adult = [
       sec('Today’s idea', 'Before counting, ask what is counted — the posts or the spaces between them. In a row there is one space fewer than posts; round a ring, as many. Metres and minutes live in the spaces.'),
-      sec('Draw it', 'Draw the posts as dots and put a short bar in each space, then count the bars; write the metres over the bars.', null, true),
+      sec('Draw it', 'Draw the posts as dots and put a short bar in each space, then count the bars; write the metres over the bars, 3, 6, 9, …', null, true),
       sec('Spot such a task', null, ['posts, trees, flags or balloons in a row or round a ring; cuts across a log', '“how many gaps?”, “how far from the first to the last?”', '“how many minutes?”, “how many pieces?”']),
       sec('Ask, don’t tell', null, ['“Are you counting the posts or the spaces?”', '“Is there a space after the last one?”', '“Does the ring close?”']),
       sec('Mistakes, and what to say', null, ['Counts the posts for the spaces: “Put a finger in each space and count.”', 'One too many or too few: “Is there a space at the end?”', 'One space too few round a ring: “Does the last post touch the first?”', 'Stops at the spaces when metres are asked: “How many metres is that?”', 'Adds the count and one length: “Add the length once for each space.”']),
       sec('Please don’t', null, ['draw the bars for the child', 'say the answer', 'skip asking what is counted before counting']),
-      sec('A game for 5 minutes, no screen', 'Spread your fingers — five fingers, four spaces —, then touch thumb to little finger to close a ring: one more space. Hold hands in a ring with toys and count the hands held.'),
-      sec('How to praise', 'The way, not the answer: “You counted the spaces, not the posts.”')
+      sec('A game for 5 minutes, no screen', 'Spread your fingers — five fingers, four spaces —, then touch thumb to little finger to close a ring: one more space. Or hold hands in a ring with toys and count the hands held.'),
+      sec('How to praise', 'The way, not the answer — “You counted the spaces, not the posts.”')
     ];
 
     return { L: L, v: v, G: G, inkDown: this.inkDown, inkMove: this.inkMove, inkUp: this.inkUp };
