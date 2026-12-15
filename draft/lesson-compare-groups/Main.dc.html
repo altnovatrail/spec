@@ -52,7 +52,7 @@ body{margin:0}
 </div>
 </sc-if>
 
-<!-- The kind bars of widgets in its mode of rows: a row for each group, one under another, its holder's small figure and its label in a column at its left, its things side by side; a thing that came past what the scene gives its group in the tint of how it came, added or moved, and a place a thing has left as a faint ring; the widget's violet line between two things paired and the violet disc under a thing chosen for a pair; under the rows the buttons «+», each with its thing's picture, and under them the options as pills. The program's marks — a green ring round a thing or an option tapped, rings on neighbours joined into one, an orange ring round a wrong part — lie over the panel, never drawn by the widget. -->
+<!-- The kind bars of widgets in its mode of rows: a row for each group, one under another, its holder's small figure and its label in a column at its left, its things side by side; a thing that came past what the scene gives its group in the tint of how it came, added or moved, and a place a thing has left as a faint ring; the widget's violet line between two things paired and the violet disc under a thing chosen for a pair; under the rows the buttons «+», each with its thing's picture, and under them the options as pills; on a scene that plays pair or add, the widget's line under the panel, which says in the interface's language why it refused a tap. The program's marks — a green ring round a thing or an option tapped, rings on neighbours in the step's list and on one line of the panel joined into one, an orange ring round a wrong part — lie over the panel, never drawn by the widget. -->
 <sc-if value="{{v.showLine}}" hint-placeholder-val="{{ true }}">
 <div data-widget="bars" role="group" aria-label="{{v.widgetAria}}" style="position: relative; flex: none; width: {{G.W}}px; height: {{G.H}}px; margin: {{L.lineMargin}}; border-radius: 16px; background: #FFFFFF; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.08), 0 2px 10px rgba(0,0,0,0.06)">
 <span aria-hidden="true" style="position: absolute; bottom: -9px; right: 14px; height: 18px; padding: 0 8px; border-radius: 9px; background: #F2F2F7; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.1); font-size: 10.5px; font-weight: 600; line-height: 18px; color: #8E8E93; white-space: nowrap; z-index: 1">макет · виджет «Полоски» · MCP</span>
@@ -63,6 +63,8 @@ body{margin:0}
 <span data-hit="{{p.id}}" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; box-sizing: border-box; border-radius: {{p.rad}}; background: {{p.bg}}; border-left: {{p.hair}}; box-shadow: {{p.sel}}; display: flex; align-items: center; justify-content: center; font-size: {{p.font}}px; font-weight: 700; color: {{p.fg}}; white-space: nowrap">{{p.text}}</span>
 </button>
 </sc-for>
+<!-- The widget's line under the panel, on a scene that plays pair or add: why the rules refused a tap, in the interface's language, until the next state or step. -->
+<sc-if value="{{G.hasSay}}" hint-placeholder-val="{{ false }}"><span style="position: absolute; left: 12px; right: 12px; bottom: 6px; min-height: 18px; font-size: 13.5px; font-weight: 600; line-height: 18px; text-align: center; color: #D23F2A">{{G.say}}</span></sc-if>
 <sc-for list="{{G.rings}}" as="rg" hint-placeholder-count="0"><span aria-hidden="true" style="position: absolute; left: {{rg.x}}px; top: {{rg.y}}px; width: {{rg.w}}px; height: {{rg.h}}px; box-sizing: border-box; border: {{rg.bw}}px solid #1D8F4E; border-radius: {{rg.r}}px; pointer-events: none"></span></sc-for>
 <sc-for list="{{G.wrong}}" as="wr" hint-placeholder-count="0"><span aria-hidden="true" style="position: absolute; left: {{wr.x}}px; top: {{wr.y}}px; width: {{wr.w}}px; height: {{wr.h}}px; border-radius: {{wr.r}}px; box-shadow: 0 0 0 3px #FF9F0A; pointer-events: none"></span></sc-for>
 <sc-for list="{{G.shown}}" as="sh" hint-placeholder-count="0">
@@ -91,7 +93,7 @@ body{margin:0}
 </div>
 <sc-if value="{{v.showSigns}}" hint-placeholder-val="{{ false }}">
 <div style="flex: none; display: flex; flex-direction: column; gap: 8px; padding-top: {{L.wGap}}px; border-top: 1px solid #E5E5EA">
-<span style="font-size: 13px; font-weight: 700; color: #1F7A35">Признаки класса — так узнают задачу на «больше, меньше»</span>
+<span style="font-size: 13px; font-weight: 700; color: #1F7A35">Как узнать: Tasks on more and fewer</span>
 <div style="display: flex; flex-wrap: wrap; gap: 6px">
 <sc-for list="{{v.signs}}" as="sg" hint-placeholder-count="4"><span style="font-size: {{L.signFont}}px; font-weight: 600; line-height: 18px; padding: 6px 10px; border-radius: 10px; background: #E3F5E8">{{sg.text}}</span></sc-for>
 </div>
@@ -309,7 +311,7 @@ body{margin:0}
 
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"device":{"editor":"enum","options":["ipad","phone"],"default":"ipad"},"at":{"editor":"enum","options":["riddle","riddle-picked","stages","key-1","key-1-wrong","key-1-hint","key-1-right","key-2","key-2-trap","key-2-wrong","key-3","key-3-trap","key-4","key-4-wrong","key-4-right","fork","fork-trap","fork-back","fork-right","fork-2","fork-2-trap","fork-2-right","solo","solo-wrong","recog","recog-right","box","box-wrong","box-right","box-2-wrong","box-why","box-card","end","end-stages","end-adult"],"default":"riddle"},"$preview":{"width":1194,"height":834}}'>
+<script type="text/x-dc" data-dc-script data-props='{"device":{"editor":"enum","options":["ipad","phone"],"default":"ipad"},"at":{"editor":"enum","options":["riddle","riddle-picked","stages","key-1","key-1-wrong","key-1-hint","key-1-right","key-1-crossing","key-2","key-2-trap","key-2-wrong","key-3","key-3-trap","key-4","key-4-wrong","key-4-right","fork","fork-trap","fork-back","fork-right","fork-2","fork-2-trap","fork-2-right","solo","solo-wrong","recog","recog-right","box","box-wrong","box-right","box-2-wrong","box-why","box-card","end","end-stages","end-adult"],"default":"riddle"},"$preview":{"width":1194,"height":834}}'>
 // The pen's stroke as a smooth path: quadratic curves through the midpoints of the points.
 function toD(pts) {
   var f = function (n) { return Math.round(n * 10) / 10; };
@@ -369,7 +371,13 @@ var SCENES = {
     options: [], adds: [], pair: false }
 };
 SCENES.notebook = Object.assign({}, SCENES.key, { adds: [{ to: 'cupcakes', thing: 'cupcake' }], pair: false });
-SCENES.box = Object.assign({}, SCENES.riddle, { pair: true });
+// Шкатулка's own scene, the riddle's rows with pair and no options: with them its pairings, times the
+// options' choices, would pass the kind's limit of states.
+SCENES.box = Object.assign({}, SCENES.riddle, { options: [], pair: true });
+// What the widget says on its line under the panel, in the interface's language, when a new pair's line
+// would cross another's: the move pair is refused, and the thing chosen stays chosen.
+var CROSSING = 'Линии не должны пересекаться: соединяйте по порядку слева.';
+var placeOf = function (id) { return Number(id.slice(id.lastIndexOf('-') + 1)); };
 var NAMES = { rabbit: 'гость', cupcake: 'кекс', cup: 'чашка', saucer: 'блюдце', bird: 'птица', duck: 'утка' };
 
 var KEY_PAIRS = columnPairs('guests', 'cupcakes', 4);
@@ -437,12 +445,13 @@ var STATES = {
       ]).concat(['3', '4', '7', '11'].map(function (o) { return { state: { counts: { guests: { rabbit: 7 }, cupcakes: { cupcake: 7 } }, chosen: o }, text: 'Seven cupcakes, right — but here only bake. Tap your choice again to let it go.' }; })),
     otherwise: 'Bake one cupcake for each guest in your ring.'
   },
+  // Шкатулка's scene lays no options, so its state holds no choice. The step opens its segment: the widget
+  // has told no state yet, so «Проверить» untouched says the step's instruction, which these words are.
   'box-1': {
-    start: { pairs: {}, chosen: null }, right: { pairs: BOX_PAIRS, chosen: null },
+    start: { pairs: {} }, right: { pairs: BOX_PAIRS },
     praise: 'Six cups, six lines — and one saucer with none.',
     empty: 'Tap a cup, then a saucer: a line joins them. Go from the left.',
-    wrong: [{ state: { pairs: columnPairs('cups', 'saucers', 5), chosen: null }, text: 'One cup has no saucer yet.' }]
-      .concat(['cups', 'saucers', 'same'].map(function (o) { return { state: { pairs: BOX_PAIRS, chosen: o }, text: 'Here only join them. Tap your choice again to let it go.' }; })),
+    wrong: [{ state: { pairs: columnPairs('cups', 'saucers', 5) }, text: 'One cup has no saucer yet.' }],
     otherwise: 'Join the first cup to the first saucer, the next to the next.'
   }
 };
@@ -477,10 +486,11 @@ function judgeMarks(check, got) {
   return { right: false, text: entry ? entry.text : check.otherwise, trap: !!(entry && entry.trap), rings: rings };
 }
 
-// The sizes of the rows as the kind lays them, in CSS px: on an iPad at 630, on a phone at 298.
+// The sizes of the rows as the kind lays them, in CSS px: on an iPad at 630, on a phone at 298; `say`, the
+// room of the line under the panel.
 var SIZE = {
-  ipad: { W: 630, top: 12, column: 36, pitch: 29.5, thing: 27.5, per: 20, row: 48, pad: 4, holder: 20, label: 12, btnW: 56, btnH: 44, btnAbove: 8, optAbove: 14, optH: 44, optLeast: 56, optPad: 14, optSize: 18, optGap: 12 },
-  phone: { W: 298, top: 8, column: 36, pitch: 26, thing: 24, per: 10, row: 40, pad: 4, holder: 18, label: 10, btnW: 44, btnH: 36, btnAbove: 6, optAbove: 10, optH: 36, optLeast: 44, optPad: 10, optSize: 15, optGap: 8 }
+  ipad: { W: 630, top: 12, column: 36, pitch: 29.5, thing: 27.5, per: 20, row: 48, pad: 4, holder: 20, label: 12, btnW: 56, btnH: 44, btnAbove: 8, optAbove: 14, optH: 44, optLeast: 56, optPad: 14, optSize: 18, optGap: 12, say: 28 },
+  phone: { W: 298, top: 8, column: 36, pitch: 26, thing: 24, per: 10, row: 40, pad: 4, holder: 18, label: 10, btnW: 44, btnH: 36, btnAbove: 6, optAbove: 10, optH: 36, optLeast: 44, optPad: 10, optSize: 15, optGap: 8, say: 28 }
 };
 var VIOLET = '#6844D4';
 var circleD = function (cx, cy, r) { return 'M' + r2(cx - r) + ' ' + r2(cy) + 'a' + r2(r) + ' ' + r2(r) + ' 0 1 0 ' + r2(2 * r) + ' 0a' + r2(r) + ' ' + r2(r) + ' 0 1 0 ' + r2(-2 * r) + ' 0'; };
@@ -597,7 +607,9 @@ function geom(sc, phone, rows, pairs, picked) {
     });
   }
   g.ink = back.concat(lines, front);
-  g.H = y2 + S.top;
+  // A scene that plays pair or add keeps the room of the widget's line under the panel, empty or not.
+  g.says = !!sc.pair || sc.adds.length > 0;
+  g.H = y2 + S.top + (g.says ? S.say : 0);
   g.S = S;
   return g;
 }
@@ -612,6 +624,8 @@ class Component extends DCLogic {
       'key-1-wrong': { stage: 'key', step: 1, pick1: 'cups' },
       'key-1-hint': { stage: 'key', step: 1, pick1: 'cups', hint: true },
       'key-1-right': { stage: 'key', step: 1, pick1: 'cups' },
+      // Three pairs made, cupcake 4 chosen, then guest 2 tapped: the line would cross cupcake 3's, so the widget refuses it.
+      'key-1-crossing': { stage: 'key', step: 1, pick1: 'cups', pairs: columnPairs('guests', 'cupcakes', 3), pairPick: 'cupcakes-4', say: CROSSING },
       'key-2': { stage: 'key', step: 2, pick1: 'cups' },
       'key-2-trap': { stage: 'key', step: 2, pick1: 'cups' },
       'key-2-wrong': { stage: 'key', step: 2, pick1: 'cups' },
@@ -653,7 +667,7 @@ class Component extends DCLogic {
     return D[at] || null;
   }
   defaults() {
-    return { stage: 'riddle', step: 1, tool: 'pen', ink: {}, hist: {}, prog: {}, pairs: {}, pairPick: null, chosen: null, added: 0, live: null, verdict: null, rings: [], ok: false, wrongN: 0, pick1: null, tried: [], recog: null, opts: false, hint: false, explain: null, boxed: false, tech: null, pop: null, role: null, forkPick: null };
+    return { stage: 'riddle', step: 1, tool: 'pen', ink: {}, hist: {}, prog: {}, pairs: {}, pairPick: null, chosen: null, added: 0, boxMoved: false, live: null, verdict: null, rings: [], ok: false, wrongN: 0, pick1: null, tried: [], recog: null, opts: false, hint: false, explain: null, boxed: false, tech: null, pop: null, role: null, forkPick: null, say: '' };
   }
   cur() { return Object.assign(this.defaults(), this.fromAt(this.props.at || 'riddle'), this.state || {}); }
   put(patch) { this.setState(Object.assign({}, this.cur(), patch)); }
@@ -727,6 +741,8 @@ class Component extends DCLogic {
   // The widget's state on a step that expects one, as the kind writes it.
   widgetState(s) {
     if (this.stateKey(s) === 'key-4') { return { counts: { guests: { rabbit: 7 }, cupcakes: { cupcake: 4 + (s.added || 0) } }, chosen: s.chosen }; }
+    // Шкатулка's scene lays no options, so its state holds no choice.
+    if (this.stateKey(s) === 'box-1') { return { pairs: s.pairs || {} }; }
     return { pairs: s.pairs || {}, chosen: s.chosen };
   }
   progOf(s) { return (s.prog || {})[s.stage] || []; }
@@ -746,7 +762,7 @@ class Component extends DCLogic {
     if (!this.stateStep(s)) { return false; }
     if (P.kind === 'option') { return true; }
     if (P.kind === 'button') { return true; }
-    // A thing in the added tint takes back the last one added, the way back of add the brief proposes.
+    // A thing in the added tint takes back the last one added, the move take, the way back of add.
     return P.kind === 'thing' && (sc.pair || P.came === 'added');
   }
   panel(s) {
@@ -765,14 +781,17 @@ class Component extends DCLogic {
     if (!this.takesWidget(s, id)) { return; }
     var P = this.panel(s).byId[id];
     if (s.stage === 'riddle') { this.put({ pick1: P.option === s.pick1 ? null : P.option }); return; }
-    var patch = { verdict: null, rings: [], role: null };
+    // A move played is a new state, which takes the words of the line under the panel away.
+    var patch = { verdict: null, rings: [], role: null, say: '' };
     if (P.kind === 'option') { patch.chosen = s.chosen === P.option ? null : P.option; }
     else if (P.kind === 'button') { patch.added = Math.min(6, (s.added || 0) + 1); }
     else if (P.came === 'added') { patch.added = Math.max(0, (s.added || 0) - 1); }
     else {
       // The move pair: a first tap chooses a thing, a tap on another of its row moves the choice, on itself lets
       // it go; a tap on a thing of another row pairs the two — or, already paired with each other, parts them.
+      // A choice is no move, so the line under the panel keeps its words.
       var pick = s.pairPick, was = pick && this.panel(s).byId[pick];
+      delete patch.say;
       if (!was) { patch.pairPick = id; }
       else if (pick === id) { patch.pairPick = null; }
       else if (was.group === P.group) { patch.pairPick = id; }
@@ -782,8 +801,13 @@ class Component extends DCLogic {
         var pairs = {};
         var same = s.pairs[lower] === upper;
         Object.keys(s.pairs).forEach(function (k) { if (k !== lower && s.pairs[k] !== upper) { pairs[k] = s.pairs[k]; } });
+        // A new pair whose line would cross another's is refused, crossing: nothing changes, the thing chosen
+        // stays chosen, and the widget says why on its line under the panel.
+        var crosses = !same && Object.keys(pairs).some(function (k) { return (placeOf(pairs[k]) - placeOf(upper)) * (placeOf(k) - placeOf(lower)) < 0; });
+        if (crosses) { this.put({ say: CROSSING }); return; }
         if (!same) { pairs[lower] = upper; }
-        patch.pairs = pairs; patch.pairPick = null;
+        patch.pairs = pairs; patch.pairPick = null; patch.say = '';
+        if (s.stage === 'box') { patch.boxMoved = true; }
       }
     }
     this.put(patch);
@@ -823,7 +847,7 @@ class Component extends DCLogic {
     var plan = this.demoPlan(s, kind);
     var prog = Object.assign({}, s.prog); prog[s.stage] = plan.prog;
     var hist = Object.assign({}, s.hist); hist[s.stage] = [];
-    var patch = { prog: prog, hist: hist, pairs: plan.pairs, pairPick: null, chosen: null, added: plan.added, verdict: null, rings: [], ok: false, wrongN: 0, role: null };
+    var patch = { prog: prog, hist: hist, pairs: plan.pairs, pairPick: null, chosen: null, added: plan.added, boxMoved: s.stage === 'box' && Object.keys(plan.pairs).length > 0, verdict: null, rings: [], ok: false, wrongN: 0, role: null, say: '' };
     if (s.stage === 'solo') {
       // A child's scratch on Сам: a stroke down from each of pond A's ducks with the pen; then 6 or 2 chosen as the answer.
       var ink = this.findInk(from), T = ink && this.measure(ink), ink2 = Object.assign({}, s.ink);
@@ -873,7 +897,7 @@ class Component extends DCLogic {
     if (c) {
       var list = this.progOf(s), key = this.stepKey(s);
       if (!list.some(function (m) { return m.of === key && !m.fixed; })) {
-        return { verdict: { kind: 'info', title: 'Лист пуст', text: 'Сначала нажми: нажатие ставит метку, второе нажатие её снимает.' }, rings: [] };
+        return { verdict: { kind: 'info', title: 'Лист пуст', text: 'Сначала нажми на картинку: нажатие ставит отметку на часть, второе её снимает.' }, rings: [] };
       }
       var r = judgeMarks(c, list);
       res = r.right ? { kind: 'ok', text: c.praise, ring: [] } : { kind: 'no', text: r.text, ring: r.rings, role: r.trap ? 'trap' : null };
@@ -882,8 +906,10 @@ class Component extends DCLogic {
       if (!w) { return {}; }
       var got = this.widgetState(s);
       var named = w.wrong.filter(function (x) { return sameJson(got, x.state); })[0];
-      // A step that expects a state is empty while the state is its view's own.
-      if (sameJson(got, w.start)) { return { verdict: { kind: 'info', title: 'Лист пуст', text: w.empty }, rings: [] }; }
+      // A step that expects a state is empty while the state is its view's own. Шкатулка's first step opens its
+      // segment, and its widget has told no state yet: app takes it as untouched only before the first move, so pairs
+      // made and parted again are judged as any other state.
+      if (sameJson(got, w.start) && !(this.stateKey(s) === 'box-1' && s.boxMoved)) { return { verdict: { kind: 'info', title: 'Лист пуст', text: w.empty }, rings: [] }; }
       if (sameJson(got, w.right)) { res = { kind: 'ok', text: w.praise, ring: [] }; }
       else { res = { kind: 'no', text: named ? named.text : w.otherwise, ring: [] }; }
     }
@@ -964,10 +990,12 @@ class Component extends DCLogic {
     var LABEL = { cups: 'More cups', saucers: 'More saucers', same: 'The same' };
     if (s.stage === 'riddle') {
       s.ok = s.pick1 !== null;
-      s.verdict = s.pick1 !== null ? { kind: 'keep', title: 'Запомнено', text: 'You chose “' + LABEL[s.pick1] + '”. Let’s keep it, and come back to it at the end.' } : null;
+      // app names the guess by its pill's label, in the interface's language.
+      s.verdict = s.pick1 !== null ? { kind: 'keep', title: 'Запомнено', text: 'Выбор — ' + LABEL[s.pick1] + '. Сохраним его и вернёмся к нему в конце.' } : null;
     }
     if (s.stage === 'recog') {
-      var WHY = ['That one counts the gaps between things in a row — it is Tasks on posts and gaps.', '', 'That one counts hours on a clock — it is Tasks on clock times.'];
+      // Each card's class is named by its lesson's title in the module, as the scene's labels give it.
+      var WHY = ['That one counts the gaps between things in a row — it is Posts and gaps.', '', 'That one counts hours on a clock — it is Clock times.'];
       s.ok = s.recog === 1;
       s.verdict = s.recog === null ? null : (s.ok ? { kind: 'ok', title: 'Верно', text: 'Yes! Two groups, and the question asks how many more.' } : { kind: 'no', title: 'Пока нет', text: WHY[s.recog] });
     }
@@ -981,7 +1009,8 @@ class Component extends DCLogic {
     if (s.stage === 'fork' && s.step === 1 && s.forkPick !== null) {
       var fp = FORKS[s.forkPick];
       s.ok = !!fp.right;
-      s.verdict = s.ok ? { kind: 'keep', title: 'Подходит', text: fp.say } : { kind: 'no', title: 'Пока нет', text: fp.say };
+      // An option picked says its words as a line of Pip, under the step's lines, its button tinted: no verdict.
+      s.verdict = null;
     }
 
     var L = phone ? {
@@ -1076,10 +1105,10 @@ class Component extends DCLogic {
       var stp = s.step;
       v.segs = plain(KEY_STMT);
       var KS = [
-        { role: 'Заметь', instr: phone ? 'Tap a cupcake, then the guest above it.' : 'Tap a cupcake, then the guest just above it: a line joins them.', pip: 'One cupcake for one guest. Join each cupcake to the guest just above it.', hint: 'Put a finger on the first cupcake and the guest just above it.' },
+        { role: 'Заметь', instr: 'Tap a cupcake, then the guest just above it: a line joins them.', pip: 'One cupcake for one guest. Join each cupcake to the guest just above it.', hint: 'Put a finger on the first cupcake and the guest just above it.' },
         { role: 'Попробуй', instr: 'Tap each guest with no cupcake.', pip: 'Who has no cupcake yet? Tap each guest with no line.', hint: 'Look along the guests: who has no line?' },
         { role: 'Вывод', instr: 'Tap how many more cupcakes Pip must bake.', pip: 'How many more cupcakes must I bake? Tap the number under the plate.', hint: 'Each guest with no line needs one cupcake.' },
-        { role: 'В тетради', instr: phone ? 'Tap «+» once for each cupcake.' : 'Tap «+» under the plate once for each cupcake Pip bakes.', pip: 'Now as in your notebook: I bake the cupcakes. Tap «+» once for each, until the rows end level.', hint: 'Tap once for each guest who waits.' }
+        { role: 'В тетради', instr: 'Tap «+» under the plate once for each cupcake Pip bakes.', pip: 'Now as in your notebook: I bake the cupcakes. Tap «+» once for each, until the rows end level.', hint: 'Tap once for each guest who waits.' }
       ];
       var ks = KS[stp - 1];
       v.instr = ks.instr; pip = [ks.pip]; hintText = ks.hint;
@@ -1095,11 +1124,12 @@ class Component extends DCLogic {
       var picked = s.forkPick;
       v.segs = plain('Tree A has 6 birds and tree B has 4. Two birds fly from tree A to tree B. How many more birds are on tree B now?');
       if (s.step === 1) {
-        v.instr = phone ? 'What happens when they fly? Tap in Pip’s panel.' : 'What happens when they fly? Tap one in Pip’s panel — the rows show it.';
+        v.instr = 'What happens when they fly? Tap one in Pip’s panel — the rows show it.';
         pip = ['Two birds fly! Choose what you think happens, and the rows show it.'];
         hintText = 'When a bird flies, which tree loses it?';
         v.hasChoices = true; v.choicesCaption = 'Выбор';
         v.choices = FORKS.map(function (f, j) { return choice(f.text, picked === j, f.right ? 'right' : 'wrong', function () { set({ forkPick: j, verdict: null, rings: [], ok: false, role: null, hint: false }); }); });
+        if (picked !== null) { afterOk.push(FORKS[picked].say); }
         nextLabel = 'Следующий шаг';
       } else {
         // The birds left over are a step of their own: the fork's options are gone, the right move stays played.
@@ -1157,7 +1187,7 @@ class Component extends DCLogic {
       hintText = 'Look for two groups — and a question about how many more or fewer.';
       if (s.ok) {
         v.showSigns = true;
-        v.signs = [{ text: 'two to four groups side by side' }, { text: 'how many more? · how many fewer?' }, { text: 'which has the most? · how many to make them the same?' }, { text: 'something moves from one group to another' }];
+        v.signs = [{ text: 'two to four groups side by side' }, { text: 'how many more · how many fewer' }, { text: 'which has the most · how many to make them the same' }, { text: 'something moves from one group to another' }];
       }
     }
 
@@ -1166,7 +1196,7 @@ class Component extends DCLogic {
       if (!s.boxed) {
         v.segs = plain(RIDDLE_STMT);
         var b1 = s.step === 1;
-        v.instr = b1 ? (phone ? 'Tap a cup, then a saucer.' : 'Tap a cup, then a saucer: a line joins them. Go from the left.') : 'Tap the saucer with no cup.';
+        v.instr = b1 ? 'Tap a cup, then a saucer: a line joins them. Go from the left.' : 'Tap the saucer with no cup.';
         pip = [b1 ? 'The riddle’s cups and saucers again! Join each cup to a saucer, from the left.' : 'Which saucer has no cup? Tap it.'];
         hintText = b1 ? 'Join the first cup to the first saucer.' : 'Which saucer has no line?';
         if (s.ok && !b1) {
@@ -1188,11 +1218,10 @@ class Component extends DCLogic {
       }
     }
 
-    // A trap outside Ключ shows on the stage's chip: the steps of Развилка and Шкатулка have no row of steps.
-    if (s.role === 'trap' && s.stage !== 'key' && cur) { v.chip = { text: cur.name + ' · Ловушка', bg: '#FFF1EB', fg: '#C93400' }; }
+    // Only Ключ's steps have a role, so a trap elsewhere — a bird of A on Развилка — shows no chip: its words alone.
 
     // The panel itself.
-    var G = { W: 0, H: 0, ink: [], labels: [], places: [], rings: [], wrong: [], shown: [] };
+    var G = { W: 0, H: 0, ink: [], labels: [], places: [], rings: [], wrong: [], shown: [], hasSay: false, say: '' };
     if (sc) {
       var g = this.panel(s);
       v.showLine = true;
@@ -1202,7 +1231,7 @@ class Component extends DCLogic {
       var partner = {};
       Object.keys(pairsNow).forEach(function (k) { partner[k] = pairsNow[k]; partner[pairsNow[k]] = k; });
       v.widgetAria = 'Виджет «Полоски»: ряды — ' + sc.groups.map(function (gr) { return (gr.label ? gr.label + ', ' : '') + NAMES[gr.thing]; }).join('; ') + (sc.options.length ? ', и варианты' : '');
-      Object.assign(G, { W: g.W, H: r2(g.H), ink: g.ink, labels: g.labels });
+      Object.assign(G, { W: g.W, H: r2(g.H), ink: g.ink, labels: g.labels, hasSay: g.says && !!s.say, say: s.say || '' });
       var chosenNow = s.stage === 'riddle' ? s.pick1 : (stateNow ? s.chosen : null);
       G.places = g.parts.filter(function (P) { return P.kind !== 'row'; }).map(function (P) {
         var tappable = self.takesTap(s, P.id) || self.takesWidget(s, P.id);
@@ -1288,7 +1317,7 @@ class Component extends DCLogic {
       v.primaryLabel = nextLabel;
       v.primary = function () {
         if (nextOff) { return; }
-        var fresh = { verdict: null, rings: [], ok: false, wrongN: 0, hint: false, role: null, pop: null, pairPick: null, chosen: null };
+        var fresh = { verdict: null, rings: [], ok: false, wrongN: 0, hint: false, role: null, pop: null, pairPick: null, chosen: null, say: '', boxMoved: false };
         // A stage entered afresh opens at its first step, with none of its marks or pairs from an earlier pass.
         var enter = function (stage) { var prog = Object.assign({}, s.prog); prog[stage] = []; var ink = Object.assign({}, s.ink); ink[stage] = []; var hist = Object.assign({}, s.hist); hist[stage] = []; return Object.assign(fresh, { stage: stage, step: 1, prog: prog, ink: ink, hist: hist, pairs: {}, added: 0 }); };
         // Moving on fixes the stage's marks: they stay drawn, read on every later step of the stage, and take no tap.
@@ -1341,7 +1370,7 @@ class Component extends DCLogic {
         dotBg: state === 'done' ? '#34C759' : (state === 'now' ? '#0071E3' : '#FFFFFF'),
         dotFg: state === 'todo' ? '#6E6E73' : '#FFFFFF',
         dotRing: state === 'todo' ? 'inset 0 0 0 1.5px #C7C7CC' : 'none',
-        jump: function () { if (shut) { set({ pop: null }); return; } var prog = Object.assign({}, s.prog); prog[x.key] = []; var ink = Object.assign({}, s.ink); ink[x.key] = []; var hist = Object.assign({}, s.hist); hist[x.key] = []; set({ stage: x.key, step: 1, prog: prog, ink: ink, hist: hist, pairs: {}, pairPick: null, chosen: null, added: 0, pop: null, hint: false, verdict: null, rings: [], ok: false, wrongN: 0, role: null, tech: null, explain: null, boxed: false, tried: [], recog: null, opts: false, forkPick: null }); }
+        jump: function () { if (shut) { set({ pop: null }); return; } var prog = Object.assign({}, s.prog); prog[x.key] = []; var ink = Object.assign({}, s.ink); ink[x.key] = []; var hist = Object.assign({}, s.hist); hist[x.key] = []; set({ stage: x.key, step: 1, prog: prog, ink: ink, hist: hist, pairs: {}, pairPick: null, chosen: null, added: 0, pop: null, hint: false, verdict: null, rings: [], ok: false, wrongN: 0, role: null, tech: null, explain: null, boxed: false, tried: [], recog: null, opts: false, forkPick: null, say: '' }); }
       };
     });
     var sec = function (title, text, items, drawing) { return { title: title, hasText: !!text, text: text || '', hasItems: !!items, items: (items || []).map(function (t) { return { text: t }; }), hasDrawing: !!drawing }; };
@@ -1352,8 +1381,8 @@ class Component extends DCLogic {
       sec('Ask, don’t tell', null, ['“Can you give each one a partner?”', '“Who is left over?”', '“When it moves, which group loses it?”', '“Are they the same now?”']),
       sec('Mistakes, and what to say', null, ['Gives a group’s count: “Is that how many more?”', 'Adds the groups: “Are we putting them together or comparing them?”', 'Adds the moved things to one group only: “And the group they left?”', 'Goes by the longer row: “Join them up and see.”', 'Moves them the wrong way: “Where do they go from, and to?”']),
       sec('Please don’t', null, ['count for the child', 'line the things up for them', 'call the smaller group sad or left out']),
-      sec('A game for 5 minutes, no screen', 'Spoons and cups on the table: the child guesses which there are more of, then puts a spoon in each cup to check; then you move two cups to the other side and ask again.'),
-      sec('How to praise', 'The way, not the answer: “You paired them up instead of guessing.”')
+      sec('A game for 5 minutes, no screen', 'Spoons and cups on the table — the child guesses which there are more of, then puts a spoon in each cup to check; then the adult moves two cups to the other side and asks again.'),
+      sec('How to praise', 'The way, not the answer — “You paired them up instead of guessing.”')
     ];
 
     return { L: L, v: v, G: G, inkDown: this.inkDown, inkMove: this.inkMove, inkUp: this.inkUp };

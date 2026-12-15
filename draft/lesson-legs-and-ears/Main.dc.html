@@ -63,6 +63,7 @@ body{margin:0}
 <span data-hit="{{p.id}}" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; box-sizing: border-box; border-radius: {{p.rad}}; background: {{p.bg}}; border-left: {{p.hair}}; box-shadow: {{p.sel}}; display: flex; align-items: center; justify-content: center; font-size: {{p.font}}px; font-weight: 700; color: {{p.fg}}; white-space: nowrap">{{p.text}}</span>
 </button>
 </sc-for>
+<sc-if value="{{G.hasSaid}}" hint-placeholder-val="{{ false }}"><p data-said role="status" style="position: absolute; left: 12px; right: 12px; top: {{G.saidY}}px; height: {{G.saidH}}px; margin: 0; display: flex; align-items: center; justify-content: center; text-align: center; font-size: {{G.saidFont}}px; font-weight: 600; line-height: 1.3; color: #D23F2A">{{G.said}}</p></sc-if>
 <sc-for list="{{G.bars}}" as="br" hint-placeholder-count="0"><span aria-hidden="true" style="position: absolute; left: {{br.x}}px; top: {{br.y}}px; width: {{br.w}}px; height: {{br.h}}px; border-radius: 2px; background: #1D8F4E; pointer-events: none"></span></sc-for>
 <sc-for list="{{G.rings}}" as="rg" hint-placeholder-count="0"><span aria-hidden="true" style="position: absolute; left: {{rg.x}}px; top: {{rg.y}}px; width: {{rg.w}}px; height: {{rg.h}}px; box-sizing: border-box; border: {{rg.bw}}px solid #1D8F4E; border-radius: {{rg.r}}px; pointer-events: none"></span></sc-for>
 <sc-for list="{{G.wrong}}" as="wr" hint-placeholder-count="0"><span aria-hidden="true" style="position: absolute; left: {{wr.x}}px; top: {{wr.y}}px; width: {{wr.w}}px; height: {{wr.h}}px; border-radius: {{wr.r}}px; box-shadow: 0 0 0 3px #FF9F0A; pointer-events: none"></span></sc-for>
@@ -92,7 +93,7 @@ body{margin:0}
 </div>
 <sc-if value="{{v.showSigns}}" hint-placeholder-val="{{ false }}">
 <div style="flex: none; display: flex; flex-direction: column; gap: 8px; padding-top: {{L.wGap}}px; border-top: 1px solid #E5E5EA">
-<span style="font-size: 13px; font-weight: 700; color: #1F7A35">Признаки класса — так узнают задачу на ноги и колёса</span>
+<span style="font-size: 13px; font-weight: 700; color: #1F7A35">Как узнать: Tasks on legs, ears and wheels</span>
 <div style="display: flex; flex-wrap: wrap; gap: 6px">
 <sc-for list="{{v.signs}}" as="sg" hint-placeholder-count="4"><span style="font-size: {{L.signFont}}px; font-weight: 600; line-height: 18px; padding: 6px 10px; border-radius: 10px; background: #E3F5E8">{{sg.text}}</span></sc-for>
 </div>
@@ -310,7 +311,7 @@ body{margin:0}
 
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"device":{"editor":"enum","options":["ipad","phone"],"default":"ipad"},"at":{"editor":"enum","options":["riddle","riddle-picked","stages","key-1","key-1-trap","key-1-hint","key-1-right","key-2","key-2-wrong","key-2-missing","key-2-right","key-3","key-3-trap","key-4","key-4-wrong","key-4-right","fork","fork-short","fork-over","fork-right","fork-2","fork-2-wrong","fork-2-right","solo","solo-wrong","recog","recog-right","box","box-wrong","box-right","box-2-wrong","box-3-trap","box-why","box-card","end","end-stages","end-adult"],"default":"riddle"},"$preview":{"width":1194,"height":834}}'>
+<script type="text/x-dc" data-dc-script data-props='{"device":{"editor":"enum","options":["ipad","phone"],"default":"ipad"},"at":{"editor":"enum","options":["riddle","riddle-picked","stages","key-1","key-1-trap","key-1-hint","key-1-right","key-2","key-2-wrong","key-2-missing","key-2-right","key-3","key-3-trap","key-4","key-4-wrong","key-4-most","key-4-right","fork","fork-short","fork-over","fork-right","fork-2","fork-2-wrong","fork-2-right","solo","solo-wrong","recog","recog-right","box","box-wrong","box-right","box-2-wrong","box-3-trap","box-why","box-card","end","end-stages","end-adult"],"default":"riddle"},"$preview":{"width":1194,"height":834}}'>
 // The pen's stroke as a smooth path: quadratic curves through the midpoints of the points.
 function toD(pts) {
   var f = function (n) { return Math.round(n * 10) / 10; };
@@ -369,7 +370,7 @@ var SCENES = {
   solo: { groups: [{ id: 'pond', holder: 'pond', items: { duck: 3 } }, { id: 'fence', holder: 'fence', items: {} }],
     whole: 18, fill: false, options: [], adds: [{ to: 'fence', thing: 'cow' }], grow: false, goal: { reach: { thing: 'cow', to: 'fence' } } }
 };
-SCENES.notebook = Object.assign({}, SCENES.key, { fill: true, adds: [{ to: 'fence', thing: 'duck' }] });
+SCENES.notebook = Object.assign({}, SCENES.key, { fill: true, adds: [{ to: 'fence', thing: 'duck', most: DUCKS_MOST }] });
 SCENES.box = SCENES.riddle;
 
 var KEY_RINGS = each(cells(1, 4), 'loop');
@@ -404,7 +405,7 @@ var CHECK = {
     praise: '3! Three pairs of socks, three ducks behind the fence.',
     wrong: [
       { place: 'option-6', mark: 'loop', trap: true, text: '6 socks are the ducks’. How many ducks wear them?' },
-      { place: 'option-5', mark: 'loop', trap: true, text: 'Did the dog get 2 socks? It has 4 legs.' }
+      { place: 'option-5', mark: 'loop', trap: true, text: 'Did the dog get 4 socks? It has 4 legs.' }
     ],
     otherwise: 'Count the pairs you split off.'
   },
@@ -447,6 +448,10 @@ var CHECK = {
 // which counts as nothing done yet; a wrong state has words only where it is named whole.
 // The most ducks the button adds: the scene names it, so the bar of 10 never takes a second line on a phone.
 var DUCKS_MOST = 5;
+// The widget's words for a tap past the most, on its line under the panel, in the interface's language that app sends.
+var SAID_MOST = 'Эта кнопка добавляет не больше 5.';
+// The room of that line under the panel, kept on a scene that may refuse a tap — one that adds or grows —, so the panel never grows when it is said.
+var SAID_H = 28;
 var DUCKS = function (n, chosen) { return { counts: { yard: { dog: 1 }, fence: { duck: n } }, chosen: chosen || null }; };
 var STATES = {
   'key-4': {
@@ -454,7 +459,7 @@ var STATES = {
     praise: 'Three ducks wear the 6 socks left: 2, 4, 6 after the dog’s.',
     empty: 'Tap «+» under the fence once for each duck you found.',
     wrong: [1, 2].map(function (n) { return { state: DUCKS(n), text: 'Some socks are still empty. Who wears them?' }; })
-      .concat([4, 5].map(function (n) { return { state: DUCKS(n), text: 'That duck has no socks: Pip knitted 10. Tap it to take it back.' }; }))
+      .concat([{ state: DUCKS(4), text: 'That duck has no socks: Pip knitted 10. Tap it to take it back.' }, { state: DUCKS(5), text: 'Two ducks have no socks: Pip knitted 10. Tap each to take it back.' }])
       .concat(['3', '5', '6'].map(function (o) { return { state: DUCKS(3, o), text: 'Three ducks, right — but here only add them. Tap your choice again to let it go.' }; })),
     otherwise: 'Add one duck for each pair of socks you split off.'
   }
@@ -744,6 +749,8 @@ function geom(sc, phone, counts) {
   }
   g.ink = back.concat(front, btns, barInk);
   g.H = y2 + S.top;
+  g.saidY = g.H; g.saidH = sc.adds.length || sc.grow ? SAID_H : 0;
+  g.H += g.saidH;
   return g;
 }
 
@@ -765,6 +772,7 @@ class Component extends DCLogic {
       'key-3-trap': { stage: 'key', step: 3, pick1: '6' },
       'key-4': { stage: 'key', step: 4, pick1: '6' },
       'key-4-wrong': { stage: 'key', step: 4, pick1: '6' },
+      'key-4-most': { stage: 'key', step: 4, pick1: '6' },
       'key-4-right': { stage: 'key', step: 4, pick1: '6' },
       'fork': { stage: 'fork', pick1: '6' },
       'fork-short': { stage: 'fork', pick1: '6', forkPick: 0 },
@@ -795,12 +803,12 @@ class Component extends DCLogic {
   demoOf(at) {
     var D = { 'stages': ['prior', false], 'key-1-trap': ['wrong', true], 'key-1-right': ['right', true], 'key-2': ['prior', false], 'key-2-wrong': ['wrong', true],
       'key-2-missing': ['wrong2', true], 'key-2-right': ['right', true], 'key-3': ['prior', false], 'key-3-trap': ['wrong', false], 'key-4': ['prior', false],
-      'key-4-wrong': ['wrong', true], 'key-4-right': ['right', true], 'fork-2': ['prior', false], 'fork-2-wrong': ['wrong', true], 'fork-2-right': ['right', true],
+      'key-4-wrong': ['wrong', true], 'key-4-most': ['most', false], 'key-4-right': ['right', true], 'fork-2': ['prior', false], 'fork-2-wrong': ['wrong', true], 'fork-2-right': ['right', true],
       'solo-wrong': ['wrong', false], 'box-wrong': ['wrong', true], 'box-right': ['right', true], 'box-2-wrong': ['wrong', true], 'box-3-trap': ['wrong', false], 'box-why': ['right', false] };
     return D[at] || null;
   }
   defaults() {
-    return { stage: 'riddle', step: 1, tool: 'pen', ink: {}, hist: {}, prog: {}, chosen: null, added: 0, live: null, verdict: null, rings: [], ok: false, wrongN: 0, pick1: null, tried: [], recog: null, opts: false, hint: false, explain: null, boxed: false, tech: null, pop: null, role: null, forkPick: null };
+    return { stage: 'riddle', step: 1, tool: 'pen', ink: {}, hist: {}, prog: {}, chosen: null, added: 0, live: null, verdict: null, rings: [], ok: false, wrongN: 0, pick1: null, tried: [], recog: null, opts: false, hint: false, explain: null, boxed: false, tech: null, pop: null, role: null, forkPick: null, said: '' };
   }
   cur() { return Object.assign(this.defaults(), this.fromAt(this.props.at || 'riddle'), this.state || {}); }
   put(patch) { this.setState(Object.assign({}, this.cur(), patch)); }
@@ -897,9 +905,11 @@ class Component extends DCLogic {
     if (!this.takesWidget(s, id)) { return; }
     var P = this.panel(s).byId[id];
     if (s.stage === 'riddle') { this.put({ pick1: P.option === s.pick1 ? null : P.option }); return; }
-    var patch = { verdict: null, rings: [], role: null };
+    // A tap past the button's most is refused: nothing moves, and the widget says why under the panel.
+    if (P.kind === 'button' && (s.added || 0) >= DUCKS_MOST) { this.put({ said: SAID_MOST }); return; }
+    var patch = { verdict: null, rings: [], role: null, said: '' };
     if (P.kind === 'option') { patch.chosen = s.chosen === P.option ? null : P.option; }
-    else if (P.kind === 'button') { patch.added = Math.min(DUCKS_MOST, (s.added || 0) + 1); }
+    else if (P.kind === 'button') { patch.added = (s.added || 0) + 1; }
     else { patch.added = Math.max(0, (s.added || 0) - 1); }
     this.put(patch);
   }
@@ -938,7 +948,8 @@ class Component extends DCLogic {
     var plan = this.demoPlan(s, kind);
     var prog = Object.assign({}, s.prog); prog[s.stage] = plan.prog;
     var hist = Object.assign({}, s.hist); hist[s.stage] = [];
-    var patch = { prog: prog, hist: hist, chosen: null, added: plan.added, verdict: null, rings: [], ok: false, wrongN: 0, role: null };
+    // The demo 'most' taps «+» once past the five ducks: the refusal stands under the panel.
+    var patch = { prog: prog, hist: hist, chosen: null, added: plan.added, verdict: null, rings: [], ok: false, wrongN: 0, role: null, said: kind === 'most' ? SAID_MOST : '' };
     if (s.stage === 'solo') {
       // A child's scratch on Сам: a stroke down from each duck with the pen; then 12 or 3 chosen as the answer.
       var ink = this.findInk(from), T = ink && this.measure(ink), ink2 = Object.assign({}, s.ink);
@@ -969,7 +980,7 @@ class Component extends DCLogic {
       if (st > 1 || now(1)) { put(k + '-1', now(1) && wrong ? ['1', '2'] : cells(1, 4), 'loop', st > 1); }
       if (st > 2 || now(2)) { put(k + '-2', now(2) && wrong ? wrong2 : right2, 'bar', st > 2); }
       if (st > 3 || now(3)) { put(k + '-3', [now(3) && wrong ? (k === 'key' ? 'option-6' : 'option-8') : (k === 'key' ? 'option-3' : 'option-4')], 'loop', st > 3); }
-      if (k === 'key' && now(4)) { plan.added = wrong ? 4 : 3; }
+      if (k === 'key' && now(4)) { plan.added = kind === 'most' ? DUCKS_MOST : (wrong ? 4 : 3); }
     }
     if (s.stage === 'fork' && st === 2 && kind !== 'prior') { put('fork', wrong ? ['fence-3'] : ['fence-1', 'fence-2'], 'loop', false); }
     return plan;
@@ -982,7 +993,7 @@ class Component extends DCLogic {
     if (c) {
       var list = this.progOf(s), key = this.stepKey(s);
       if (!list.some(function (m) { return m.of === key && !m.fixed; })) {
-        return { verdict: { kind: 'info', title: 'Лист пуст', text: 'Сначала нажми: нажатие ставит метку, второе нажатие её снимает.' }, rings: [] };
+        return { verdict: { kind: 'info', title: 'Лист пуст', text: 'Сначала нажми на картинку: нажатие ставит отметку на часть, второе её снимает.' }, rings: [] };
       }
       var r = judgeMarks(c, list);
       res = r.right ? { kind: 'ok', text: c.praise, ring: [] } : { kind: 'no', text: r.text, ring: r.rings, role: r.trap ? 'trap' : null };
@@ -1067,15 +1078,15 @@ class Component extends DCLogic {
     var s = this.cur();
     var set = function (patch) { self.put(patch); };
     var ANS = [3, 4, 6, 12, 18];
-    var TRAP = { 4: 'Count on in fours until twelve.', 6: 'A cow has four legs, not two.', 12: 'Those are the cows’ legs. Count cows.', 18: 'That is all the legs.' };
+    var TRAP = { 4: 'Count on in fours until twelve.', 6: 'A cow has four legs, not two.', 12: "Those are the cows' legs. Count cows.", 18: 'That is all the legs.' };
     var RUNG = ['How many legs do the ducks have?', 'Take the ducks’ legs away from 18. How many are left for the cows?', 'Count the legs left in fours, a finger for each cow.'];
     var tried = s.tried || [], lastTry = tried[tried.length - 1];
     if (s.stage === 'riddle') {
       s.ok = s.pick1 !== null;
-      s.verdict = s.pick1 !== null ? { kind: 'keep', title: 'Запомнено', text: 'You chose ' + s.pick1 + '. Let’s keep it, and come back to it at the end.' } : null;
+      s.verdict = s.pick1 !== null ? { kind: 'keep', title: 'Запомнено', text: 'Выбор — ' + s.pick1 + '. Сохраним его и вернёмся к нему в конце.' } : null;
     }
     if (s.stage === 'recog') {
-      var WHY = ['That one counts the gaps between things in a row — it is Tasks on posts and gaps.', '', 'That one compares two groups — it is Tasks on more and fewer.'];
+      var WHY = ['That one counts the gaps between things in a row — it is Posts and gaps.', '', 'That one compares two groups — it is More, fewer, the same.'];
       s.ok = s.recog === 1;
       s.verdict = s.recog === null ? null : (s.ok ? { kind: 'ok', title: 'Верно', text: 'Yes! Animals with their legs, and the question asks how many legs.' } : { kind: 'no', title: 'Пока нет', text: WHY[s.recog] });
     }
@@ -1089,7 +1100,8 @@ class Component extends DCLogic {
     if (s.stage === 'fork' && s.step === 1 && s.forkPick !== null) {
       var fp = FORKS[s.forkPick];
       s.ok = !!fp.right;
-      s.verdict = s.ok ? { kind: 'keep', title: 'Подходит', text: fp.say } : { kind: 'no', title: 'Пока нет', text: fp.say };
+      // An option picked says its words as a line of Pip, under the step's lines, its button tinted: no verdict.
+      s.verdict = null;
     }
 
     var L = phone ? {
@@ -1185,9 +1197,9 @@ class Component extends DCLogic {
       v.segs = plain(KEY_STMT);
       var KS = [
         { role: 'Заметь', instr: 'Tap the socks Pip knits for the dog.', pip: 'Pip knits the dog’s socks first. Tap them on the bar, one tap for each sock.', hint: 'Touch the dog’s legs and count them.' },
-        { role: 'Попробуй', instr: phone ? 'Tap a gap after every 2 socks.' : 'Tap a gap after every 2 socks left: a bar splits off each duck’s pair.', pip: 'The socks left are the ducks’. Each duck wears 2: put a bar after every pair.', hint: 'Say two, four, … as you go along the socks left.' },
+        { role: 'Попробуй', instr: 'Tap a gap after every 2 socks left: a bar splits off each duck’s pair.', pip: 'The socks left are the ducks’. Each duck wears 2: put a bar after every pair.', hint: 'Say two, four, … as you go along the socks left.' },
         { role: 'Вывод', instr: 'Tap how many ducks are behind the fence.', pip: 'Each pair is one duck. How many ducks hide behind the fence?', hint: 'Each pair you split off is one duck. Count the pairs.' },
-        { role: 'В тетради', instr: phone ? 'Tap «+» once for each duck.' : 'Tap «+» under the fence once for each duck.', pip: 'Now as in your notebook: the fence opens. Tap «+» once for each duck, and watch the socks fill.', hint: 'Tap once for each pair of socks.' }
+        { role: 'В тетради', instr: 'Tap «+» under the fence once for each duck.', pip: 'Now as in your notebook: the fence opens. Tap «+» once for each duck, and watch the socks fill.', hint: 'Tap once for each pair of socks.' }
       ];
       var ks = KS[stp - 1];
       v.instr = ks.instr; pip = [ks.pip]; hintText = ks.hint;
@@ -1203,11 +1215,12 @@ class Component extends DCLogic {
       var picked = s.forkPick;
       v.segs = plain('A fence hides hens and cats. Pip counts 6 heads and knits 16 socks. A hen has 2 legs, a cat 4. How many cats are there?');
       if (s.step === 1) {
-        v.instr = phone ? 'How many cats? Tap a try in Pip’s panel.' : 'How many cats? Tap a try in Pip’s panel — the bar shows the socks.';
+        v.instr = 'How many cats? Tap a try in Pip’s panel — the bar shows the socks.';
         pip = ['Every head starts as a hen, with 2 legs. Try a number of cats, and the bar shows the socks.'];
         hintText = 'Give each head 2 legs first. How many socks are left?';
         v.hasChoices = true; v.choicesCaption = 'Выбор';
         v.choices = FORKS.map(function (f, j) { return choice(f.text, picked === j, f.right ? 'right' : 'wrong', function () { set({ forkPick: j, verdict: null, rings: [], ok: false, role: null, hint: false }); }); });
+        if (picked !== null) { afterOk.push(FORKS[picked].say); }
         nextLabel = 'Следующий шаг';
       } else {
         // The heads with 4 legs are a step of their own: the fork's tries are gone, the right one stays played.
@@ -1218,8 +1231,9 @@ class Component extends DCLogic {
     }
 
     if (s.stage === 'solo') {
-      v.showLadder = true; v.ladderText = 'Задача 1 из 4';
-      v.ladder = [0, 1, 2, 3].map(function (j) { return { bg: j === 0 ? '#0071E3' : '#FFFFFF', ring: j > 0 ? 'inset 0 0 0 1.5px #C7C7CC' : 'none' }; });
+      // The ducks and the cows behind the fence come last of the four, from the easiest to the hardest.
+      v.showLadder = true; v.ladderText = 'Задача 4 из 4';
+      v.ladder = [0, 1, 2, 3].map(function (j) { return { bg: j < 3 ? '#34C759' : '#0071E3', ring: 'none' }; });
       v.segs = plain('These ducks swim by the fence. Cows stand behind it. A duck has 2 legs, a cow 4. There are 18 legs in all. How many cows are there?');
       v.instr = 'Draw with the pen if it helps. Then choose the answer.';
       pip = ['Your turn. The answer goes in the blue button.'];
@@ -1265,7 +1279,7 @@ class Component extends DCLogic {
       hintText = 'Look for animals with their legs — and a question about legs or animals.';
       if (s.ok) {
         v.showSigns = true;
-        v.signs = [{ text: 'animals or vehicles, each with its legs, wheels or ears' }, { text: 'how many legs in all? · how many more come?' }, { text: 'how many behind the fence?' }, { text: 'heads and legs' }];
+        v.signs = [{ text: 'animals or vehicles, each with its legs, wheels or ears' }, { text: 'how many legs in all · how many more come' }, { text: 'how many behind the fence' }, { text: 'heads and legs' }];
       }
     }
 
@@ -1275,7 +1289,7 @@ class Component extends DCLogic {
         v.segs = plain(RIDDLE_STMT);
         var BS = [
           { instr: 'Tap the socks Pip knits for the cat.', pip: 'The riddle’s cat and hens again! Pip knits the cat’s socks first — tap them.', hint: 'Touch the cat’s legs and count them.' },
-          { instr: phone ? 'Tap a gap after every 2 socks.' : 'Tap a gap after every 2 socks left: one pair for each hen.', pip: 'Now split the rest into pairs, one for each hen.', hint: 'Two socks for each hen, from sock 5.' },
+          { instr: 'Tap a gap after every 2 socks left: one pair for each hen.', pip: 'Now split the rest into pairs, one for each hen.', hint: 'Two socks for each hen, from sock 5.' },
           { instr: 'Tap how many hens are behind the fence.', pip: 'How many hens are behind the fence?', hint: 'Count the pairs you split off.' }
         ];
         var bs = BS[s.step - 1];
@@ -1300,11 +1314,10 @@ class Component extends DCLogic {
       }
     }
 
-    // A trap outside Ключ shows on the stage's chip: the steps of Развилка and Шкатулка have no row of steps.
-    if (s.role === 'trap' && s.stage !== 'key' && cur) { v.chip = { text: cur.name + ' · Ловушка', bg: '#FFF1EB', fg: '#C93400' }; }
+    // Only Ключ's steps have a role: Развилка and Шкатулка show no row of steps and no «Ловушка», a trap there keeping its words alone.
 
     // The panel itself.
-    var G = { W: 0, H: 0, ink: [], labels: [], places: [], bars: [], rings: [], wrong: [], shown: [] };
+    var G = { W: 0, H: 0, ink: [], labels: [], places: [], bars: [], rings: [], wrong: [], shown: [], hasSaid: false, said: '', saidY: 0, saidH: 0, saidFont: 13 };
     if (sc) {
       var g = this.panel(s);
       v.showLine = true;
@@ -1318,7 +1331,7 @@ class Component extends DCLogic {
         var open = gr.holder === 'fence' && sc.adds.some(function (a) { return a.to === gr.id; });
         return ks.length ? ks.map(function (k) { return NAMES[k] + ' — ' + items[k]; }).join(', ') + ' ' + whereAria(gr) : whereAria(gr) + (open ? ' — пока никого' : ' — не видно');
       }).join('; ') + '; полоса из ' + sc.whole + ' носков' + (sc.options.length ? ', и варианты' : '');
-      Object.assign(G, { W: g.W, H: r2(g.H), ink: g.ink, labels: g.labels });
+      Object.assign(G, { W: g.W, H: r2(g.H), ink: g.ink, labels: g.labels, hasSaid: g.saidH > 0, said: s.said || '', saidY: r2(g.saidY), saidH: g.saidH, saidFont: phone ? 13 : 13.5 });
       var chosenNow = s.stage === 'riddle' ? s.pick1 : (stateNow ? s.chosen : null);
       G.places = g.parts.filter(function (P) { return P.kind !== 'group' && P.kind !== 'bar'; }).map(function (P) {
         var tappable = self.takesTap(s, P.id) || self.takesWidget(s, P.id);
@@ -1418,7 +1431,7 @@ class Component extends DCLogic {
       v.primaryLabel = nextLabel;
       v.primary = function () {
         if (nextOff) { return; }
-        var fresh = { verdict: null, rings: [], ok: false, wrongN: 0, hint: false, role: null, pop: null, chosen: null };
+        var fresh = { verdict: null, rings: [], ok: false, wrongN: 0, hint: false, role: null, pop: null, chosen: null, said: '' };
         // A stage entered afresh opens at its first step, with none of its marks from an earlier pass.
         var enter = function (stage) { var prog = Object.assign({}, s.prog); prog[stage] = []; var ink = Object.assign({}, s.ink); ink[stage] = []; var hist = Object.assign({}, s.hist); hist[stage] = []; return Object.assign(fresh, { stage: stage, step: 1, prog: prog, ink: ink, hist: hist, added: 0 }); };
         // Moving on fixes the stage's marks: they stay drawn, read on every later step of the stage, and take no tap.
@@ -1471,19 +1484,19 @@ class Component extends DCLogic {
         dotBg: state === 'done' ? '#34C759' : (state === 'now' ? '#0071E3' : '#FFFFFF'),
         dotFg: state === 'todo' ? '#6E6E73' : '#FFFFFF',
         dotRing: state === 'todo' ? 'inset 0 0 0 1.5px #C7C7CC' : 'none',
-        jump: function () { if (shut) { set({ pop: null }); return; } var prog = Object.assign({}, s.prog); prog[x.key] = []; var ink = Object.assign({}, s.ink); ink[x.key] = []; var hist = Object.assign({}, s.hist); hist[x.key] = []; set({ stage: x.key, step: 1, prog: prog, ink: ink, hist: hist, chosen: null, added: 0, pop: null, hint: false, verdict: null, rings: [], ok: false, wrongN: 0, role: null, tech: null, explain: null, boxed: false, tried: [], recog: null, opts: false, forkPick: null }); }
+        jump: function () { if (shut) { set({ pop: null }); return; } var prog = Object.assign({}, s.prog); prog[x.key] = []; var ink = Object.assign({}, s.ink); ink[x.key] = []; var hist = Object.assign({}, s.hist); hist[x.key] = []; set({ stage: x.key, step: 1, prog: prog, ink: ink, hist: hist, chosen: null, added: 0, said: '', pop: null, hint: false, verdict: null, rings: [], ok: false, wrongN: 0, role: null, tech: null, explain: null, boxed: false, tried: [], recog: null, opts: false, forkPick: null }); }
       };
     });
     var sec = function (title, text, items, drawing) { return { title: title, hasText: !!text, text: text || '', hasItems: !!items, items: (items || []).map(function (t) { return { text: t }; }), hasDrawing: !!drawing }; };
     v.adult = [
       sec('Today’s idea', 'Every animal of a kind has the same number of legs. Count them on in twos or fours, and go back from the legs to the animals by counting in steps until you reach the number.'),
-      sec('Draw it', 'A circle for each head and a stroke for each leg. For animals behind a fence, take away the legs you can see, then split the rest into twos or fours: each group is one animal.', null, true),
+      sec('Draw it', 'A circle for each head and a stroke for each leg. For animals behind a fence, take away the legs you can see, then split the rest into twos or fours — each group is one animal.', null, true),
       sec('Spot such a task', null, ['animals or vehicles, and “a hen has 2 legs”, “a car has 4 wheels”', '“how many legs in all”, “how many more come”, “how many behind the fence”', 'heads and legs']),
       sec('Ask, don’t tell', null, ['“How many legs does each one have?”', '“Whose legs come first?”', '“How many are left?”', '“How many twos is that?”']),
       sec('Mistakes, and what to say', null, ['Counts the animals, not the legs: “Does the question ask animals or legs?”', 'Gives every animal 2 legs: “How many legs does a dog have?”', 'Answers with the legs left: “Who wears those legs?”', 'Gives a number from the statement: “Is that what the question asks?”', 'Counts one step too many or too few: “Point at each and say two, four, …”']),
       sec('Please don’t', null, ['count the legs on the pictures — the statement tells them', 'use “times”', 'do the counting in steps for the child']),
-      sec('A game for 5 minutes, no screen', 'Socks or paper strips on the floor: lay 10 and say “these are hens’ socks” — the child pairs them up and says how many hens; then one dog’s four, and the rest for hens.'),
-      sec('How to praise', 'The way, not the answer: “You took the dog’s legs first and counted the rest in twos.”')
+      sec('A game for 5 minutes, no screen', 'Socks or paper strips on the floor — the adult lays 10 and says “these are hens’ socks”, and the child pairs them up and says how many hens; then one dog’s four, and the rest for hens.'),
+      sec('How to praise', 'The way, not the answer — “You took the dog’s legs first and counted the rest in twos.”')
     ];
 
     return { L: L, v: v, G: G, inkDown: this.inkDown, inkMove: this.inkMove, inkUp: this.inkUp };

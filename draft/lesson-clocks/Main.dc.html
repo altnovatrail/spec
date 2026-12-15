@@ -87,7 +87,7 @@ body{margin:0}
 </div>
 <sc-if value="{{v.showSigns}}" hint-placeholder-val="{{ false }}">
 <div style="flex: none; display: flex; flex-direction: column; gap: 8px; padding-top: {{L.wGap}}px; border-top: 1px solid #E5E5EA">
-<span style="font-size: 13px; font-weight: 700; color: #1F7A35">Признаки класса «время на часах»</span>
+<span style="font-size: 13px; font-weight: 700; color: #1F7A35">Как узнать: Tasks on clock times</span>
 <div style="display: flex; flex-wrap: wrap; gap: 6px">
 <sc-for list="{{v.signs}}" as="sg" hint-placeholder-count="4"><span style="font-size: {{L.signFont}}px; font-weight: 600; line-height: 18px; padding: 6px 10px; border-radius: 10px; background: #E3F5E8">{{sg.text}}</span></sc-for>
 </div>
@@ -445,7 +445,9 @@ var STATES = {
       { hops: 5, chosen: null, text: 'One hop too many: tap «◀ 1» once.' },
       { hops: -1, chosen: null, text: 'Ready is later: hop on with «1 ▶».' },
       { hops: -4, chosen: null, text: 'Ready is later: hop on with «1 ▶».' },
-      { hops: 4, chosen: 'y', text: 'That clock is right — but here only clock A turns. Tap it again to let it go.' }
+      { hops: 4, chosen: 'y', text: 'That clock is right — but here only clock A turns. Tap it again to let it go.' },
+      { hops: 4, chosen: 'x', text: 'Here only clock A turns. Tap the clock you chose again to let it go.' },
+      { hops: 4, chosen: 'z', text: 'Here only clock A turns. Tap the clock you chose again to let it go.' }
     ],
     otherwise: 'Count the hops on from the start: one tap of «1 ▶» for each hour.'
   }
@@ -476,8 +478,9 @@ function judgeMarks(check, got) {
 }
 
 // The sizes of `widgets`' drawing of the dial, in CSS px: on a phone a panel of 298, a clock alone 200 across,
-// two in a line 140, three 92; on an iPad at 630, a clock alone 220 — the brief's, in place of the kind's 280 —,
-// then 200, 150, 130 and 110. The shares of a clock's size its face is laid by, as the kind's layout has them.
+// two in a line 140, three 92; on an iPad at 630, a clock alone 220, then 200, 150, 130 and 110. The kind takes
+// every size along a line between the two panels, and holds it beyond; the mockup shows the two ends. The shares
+// of a clock's size its face is laid by, as the kind's layout has them.
 var SIZES = {
   phone: { W: 298, top: 8, between: 8, lines: 12, perLine: 3, across: [200, 140, 92], label: 14, under: 6 },
   ipad: { W: 630, top: 12, between: 16, lines: 16, perLine: 5, across: [220, 200, 150, 130, 110], label: 16, under: 8 }
@@ -509,10 +512,15 @@ function gapOf(c, from) {
   var mid = atAngle(c.centre, a, (inner + outer) / 2), u = { x: Math.cos(a), y: Math.sin(a) }, n = { x: -u.y, y: u.x };
   var at = function (s, t) { return { x: mid.x + u.x * s * along / 2 + n.x * t * across / 2, y: mid.y + u.y * s * along / 2 + n.y * t * across / 2 }; };
   var corners = [at(-1, -1), at(1, -1), at(1, 1), at(-1, 1)];
-  // The program's hop: from the middle of the last side to the middle of the second, its top an eighth of the
-  // depth out past the line between them — inside the frame, under the rim, clear of the widget's hop numbers.
-  var p0 = at(-1, 0), p1 = at(1, 0), ctrl = at(0, -0.5);
-  return { id: c.id + '-' + from + '-' + nextHour(from), from: from, corners: corners, mid: mid, hop: atAngle(c.centre, a, z / 2 + pastRim(z) / 2), arc: 'M' + r1(p0.x) + ' ' + r1(p0.y) + 'Q' + r1(ctrl.x) + ' ' + r1(ctrl.y) + ' ' + r1(p1.x) + ' ' + r1(p1.y) };
+  // The program's hop, as canvas draws it on a part whose outline is four corners: an arc of a circle from the
+  // middle of the last side to the middle of the second, bowing towards the first, the outer one, its top an
+  // eighth of the depth past the line between them — inside the frame, under the rim, clear of the widget's hop
+  // numbers.
+  var p0 = at(-1, 0), p1 = at(1, 0), top = at(0, -0.25);
+  var half = Math.hypot(p1.x - p0.x, p1.y - p0.y) / 2, rise = across / 8, radius = (half * half + rise * rise) / (2 * rise);
+  var sweep = (p1.x - p0.x) * (top.y - p0.y) - (p1.y - p0.y) * (top.x - p0.x) < 0 ? 1 : 0, large = rise > half ? 1 : 0;
+  return { id: c.id + '-' + from + '-' + nextHour(from), from: from, corners: corners, mid: mid, hop: atAngle(c.centre, a, z / 2 + pastRim(z) / 2),
+    arc: 'M' + r1(p0.x) + ' ' + r1(p0.y) + 'A' + r1(radius) + ' ' + r1(radius) + ' 0 ' + large + ' ' + sweep + ' ' + r1(p1.x) + ' ' + r1(p1.y) };
 }
 // The panel of a scene at a device: the rows top down, each clock a face of a size by how many stand in its
 // line; a clock that turns, and the clock a goal counts hours from, keep the room of the buttons under it.
@@ -786,14 +794,15 @@ class Component extends DCLogic {
       // Check before any mark of the step's own says what to do, and counts no mistake, though the earlier steps' marks stand.
       var list = this.progOf(s), key = this.stepKey(s);
       if (!list.some(function (m) { return m.of === key && !m.fixed; })) {
-        return { verdict: { kind: 'info', title: 'Лист пуст', text: c.tap === 'hop' ? 'Сначала нажми: нажатие ставит прыжок, второе снимает его.' : 'Сначала нажми: нажатие ставит кольцо, второе снимает его.' }, rings: [] };
+        return { verdict: { kind: 'info', title: 'Лист пуст', text: 'Сначала нажми на картинку: нажатие ставит отметку на часть, второе её снимает.' }, rings: [] };
       }
       var r = judgeMarks(c, list);
       res = r.right ? { kind: 'ok', text: c.praise, ring: [] } : { kind: 'no', text: r.text, ring: r.rings, role: r.trap ? 'trap' : null };
     } else {
       var sk = STATES[this.stateKey(s)], got = { hops: this.hopsOf(s).A || 0, chosen: this.chosenOf(s) };
       var nm = sk.wrong.filter(function (w) { return sameState(got, w); })[0];
-      // The state the view laid is «Лист пуст» with its words, and no mistake counted.
+      // The state the view laid is «Лист пуст» with its words, and no mistake counted: `app` knows that state, as
+      // the widget told it when the view laid the key's scene on step 1.
       if (sameState(got, sk.start)) { return { verdict: { kind: 'info', title: 'Лист пуст', text: sk.empty }, rings: [] }; }
       if (sameState(got, sk.want)) { res = { kind: 'ok', text: sk.praise, ring: [] }; }
       else { res = { kind: 'no', text: nm ? nm.text : sk.otherwise, ring: [] }; }
@@ -875,10 +884,12 @@ class Component extends DCLogic {
     var tried = s.tried || [], lastTry = tried[tried.length - 1];
     if (s.stage === 'riddle') {
       s.ok = s.pick1 !== null;
-      s.verdict = s.pick1 !== null ? { kind: 'keep', title: 'Запомнено', text: 'You chose a clock. Let’s keep it, and come back to it at the end.' } : null;
+      // `app` names the clock chosen by its label, or, where it has none, by the time the scene gives it.
+      var picked = s.pick1 !== null ? clockOf(SCENES.riddle, s.pick1) : null;
+      s.verdict = picked ? { kind: 'keep', title: 'Запомнено', text: 'Выбор — ' + (picked.label || timeText(picked.t)) + '. Сохраним его и вернёмся к нему в конце.' } : null;
     }
     if (s.stage === 'recog') {
-      var WHY = ['', 'That one counts the gaps between things in a row — it is Tasks on posts and gaps.', 'That one puts things in order by clues — it is Tasks on order.'];
+      var WHY = ['', 'That one counts the gaps between things in a row — it is Posts and gaps.', 'That one puts things in order by clues — it is Who is first.'];
       s.ok = s.recog === 0;
       s.verdict = s.recog === null ? null : (s.ok ? { kind: 'ok', title: 'Верно', text: 'Yes! A clock, and hours later or earlier.' } : { kind: 'no', title: 'Пока нет', text: WHY[s.recog] });
     }
@@ -893,7 +904,8 @@ class Component extends DCLogic {
     if (s.stage === 'fork' && s.step === 1 && s.forkPick !== null) {
       var fp = FORKS[s.forkPick];
       s.ok = fp.right;
-      s.verdict = fp.right ? { kind: 'ok', title: 'Подходит', text: fp.say } : { kind: 'no', title: 'Не подходит', text: fp.say };
+      // An option picked says its words as a line of Pip, under the step's lines, its button tinted: no verdict.
+      s.verdict = null;
     }
 
     var L = phone ? {
@@ -1015,6 +1027,7 @@ class Component extends DCLogic {
         v.choices = FORKS.map(function (f, j) {
           return choice(f.text, s.forkPick === j, f.right ? 'right' : 'wrong', function () { if (s.ok) { return; } set({ forkPick: j, verdict: null }); });
         });
+        if (s.forkPick !== null) { afterOk.push(FORKS[s.forkPick].say); }
       } else {
         v.instr = 'Tap the number the short hand landed on.';
         pip = ['Back 3 hours — clock T shows when the train set off. Which number is the short hand on now?'];
@@ -1077,9 +1090,9 @@ class Component extends DCLogic {
 
     if (s.stage === 'box') {
       // The lesson's file cannot name the riddle's guess: Шкатулка neither recalls it nor tags its clock.
+      // Шкатулка's steps have no role, so `app` shows them no step bar and no role chip, «Ловушка» neither.
       if (!s.boxed) {
         v.segs = plain(RIDDLE_STMT);
-        steps(2, ['Попробуй', 'Вывод'], s.step);
         var BS = [
           { instr: 'Tap the gap between two numbers for each hour the bread bakes, from 10 on.', pip: 'The riddle’s clocks again! First show the hops: the bread bakes for 3 hours.', hint: 'Put your finger on 10 and hop to the next number: that is one hour.' },
           { instr: 'Tap the clock that shows when the bread is ready.', pip: 'Now which clock shows where your last hop landed?', hint: 'After 12, where does the hop land?' }
@@ -1089,7 +1102,7 @@ class Component extends DCLogic {
         if (s.ok && s.step === 1) { nextLabel = 'Следующий шаг'; }
         if (s.ok && s.step === 2) {
           pip = ['Why that clock? Tell your grown-up — or choose the reason.'];
-          v.hasChoices = true; v.choicesCaption = 'Почему эти часы?';
+          v.hasChoices = true; v.choicesCaption = 'Выбор';
           var EX = [['I hopped on from 10 and counted 3 hops: 11, 12, 1.', 'right'], ['I counted 10, 11, 12.', 'wrong'], ['Later is back round the clock.', 'wrong'], ['I told my grown-up', 'right']];
           v.choices = EX.map(function (e, j) { return choice(e[0], s.explain === j, e[1], function () { set({ explain: j }); }); });
           if (s.explain === 1) { afterOk.push('That counts 10 too. Hop first, then count: 11, 12, 1.'); }
@@ -1164,9 +1177,9 @@ class Component extends DCLogic {
         }
       });
       G.paths = paths; G.texts = texts; G.hits = hits;
-      // The program's marks of the stage, laid over the panel as canvas lays them: a green ring round an hour or a
-      // clock tapped, a green hop along a gap's frame; an orange ring round each part that holds a wrong mark; the
-      // dashed outline of a hint.
+      // The program's marks of the stage, laid over the panel as canvas lays them: a green loop round an hour or a
+      // clock tapped, a green hop along a gap's frame; an orange ring round each part that holds a wrong mark; and
+      // the widget's dashed outline of a hint.
       var RW = phone ? 2.5 : 3.5;
       var shape = function (id, out) {
         var p = byId[id];
@@ -1177,14 +1190,48 @@ class Component extends DCLogic {
         if (p.kind === 'gap') { return poly(grow(p.gp.corners, out)); }
         return rrect(p.box.x - out, p.box.y - out, p.box.w + 2 * out, p.box.h + 2 * out, 10);
       };
+      // Each part's box as the kind reports it: a clock's the square round its rim, a gap's round its turned frame.
+      var boxOf = function (id) {
+        var p = byId[id];
+        if (hand[id]) { var hx = hand[id].map(function (q) { return q.x; }), hy = hand[id].map(function (q) { return q.y; }); return { x: Math.min.apply(null, hx), y: Math.min.apply(null, hy), w: Math.max.apply(null, hx) - Math.min.apply(null, hx), h: Math.max.apply(null, hy) - Math.min.apply(null, hy) }; }
+        if (!p) { return null; }
+        if (p.kind === 'clock') { return { x: p.c.centre.x - p.c.size / 2, y: p.c.centre.y - p.c.size / 2, w: p.c.size, h: p.c.size }; }
+        if (p.kind === 'hour') { return p.hr.box; }
+        if (p.kind === 'gap') { var gx = p.gp.corners.map(function (q) { return q.x; }), gy = p.gp.corners.map(function (q) { return q.y; }); return { x: Math.min.apply(null, gx), y: Math.min.apply(null, gy), w: Math.max.apply(null, gx) - Math.min.apply(null, gx), h: Math.max.apply(null, gy) - Math.min.apply(null, gy) }; }
+        return p.box;
+      };
+      var boxes = Object.keys(byId).concat(Object.keys(hand)).map(boxOf).filter(Boolean);
+      var holdsBox = function (a, b) { return a.x <= b.x && a.y <= b.y && a.x + a.w >= b.x + b.w && a.y + a.h >= b.y + b.h; };
+      // Half the free room between a box and the nearest box beside it, as canvas keeps a verdict's ring clear.
+      var roomBeside = function (b) {
+        var room = Infinity;
+        boxes.forEach(function (o) {
+          if (o === b || holdsBox(o, b) || holdsBox(b, o)) { return; }
+          var gap = Math.max(Math.max(o.x - (b.x + b.w), b.x - (o.x + o.w)), Math.max(o.y - (b.y + b.h), b.y - (o.y + o.h)));
+          if (gap >= 0) { room = Math.min(room, gap / 2); }
+        });
+        return room;
+      };
+      var framed = function (b, out, round) { return rrect(b.x - out, b.y - out, b.w + 2 * out, b.h + 2 * out, r1(Math.min(round, (Math.min(b.w, b.h) + 2 * out) / 2))); };
+      // canvas' loop: a rounded frame 2 out of the part's box, rounded by 16 — about a ring round an hour's number,
+      // a rounded square round a clock to choose; along a gap's frame where the part has an outline.
+      var loopShape = function (id) { var p = byId[id]; return p && p.kind === 'gap' ? poly(p.gp.corners) : framed(boxOf(id), 2, 16); };
+      // canvas' ring of a verdict: up to 5 out of the box and clear of the boxes beside it; along an outline.
+      var ringShape = function (id) {
+        var p = byId[id], b = boxOf(id);
+        if (!b) { return null; }
+        if (p && p.kind === 'gap') { return poly(p.gp.corners); }
+        var out = Math.min(5, roomBeside(b) - 1.75);
+        return framed(b, out, Math.max(4, 14 + out - 5));
+      };
       var marks = [];
       progNow.forEach(function (m) {
         var p = byId[m.place];
         if (!p) { return; }
         if (m.mark === 'hop') { marks.push({ d: p.gp.arc, stroke: '#1D8F4E', sw: RW, dash: 'none' }); return; }
-        marks.push({ d: shape(m.place, p.kind === 'clock' ? 5 : 1), stroke: '#1D8F4E', sw: RW, dash: 'none' });
+        marks.push({ d: loopShape(m.place), stroke: '#1D8F4E', sw: RW, dash: 'none' });
       });
-      (s.rings || []).forEach(function (id) { var p = byId[id]; var d = p ? shape(id, p.kind === 'clock' ? 10 : (p.kind === 'gap' ? 2 : 6)) : null; if (d) { marks.push({ d: d, stroke: '#FF9F0A', sw: 3, dash: 'none' }); } });
+      (s.rings || []).forEach(function (id) { var d = ringShape(id); if (d) { marks.push({ d: d, stroke: '#FF9F0A', sw: 3, dash: 'none' }); } });
       pointAt.forEach(function (id, j) {
         var d = shape(id, 4);
         if (d) { marks.push({ d: d, stroke: '#0071E3', sw: 2.5, dash: '7 5' }); }
@@ -1283,14 +1330,14 @@ class Component extends DCLogic {
     });
     var sec = function (title, text, items, drawing) { return { title: title, hasText: !!text, text: text || '', hasItems: !!items, items: (items || []).map(function (t) { return { text: t }; }), hasDrawing: !!drawing }; };
     v.adult = [
-      sec('Today’s idea', 'The short hand tells the hour, the long hand “o’clock” or “half past”. To go on some hours, hop round the face and count the hops, not the number you start on; after 12 the next hop lands on 1.'),
-      sec('Draw it', 'Circle the number the short hand has just passed, draw a little hop from number to number for each hour, and write the hop’s count beside it.', null, true),
+      sec('Today’s idea', 'The short hand tells the hour, the long hand “o’clock” or “half past”; to go on some hours, hop round the face and count the hops, not the number you start on; after 12 the next hop lands on 1.'),
+      sec('Draw it', 'Circle the number the short hand has just passed, draw a little hop from number to number for each hour, and write the hop’s count beside it — 9 → 10 → 11 → 12 → 1, four hops.', null, true),
       sec('Spot such a task', null, ['a clock face', '“o’clock”, “half past”', '“hours later”, “hours earlier”, “how long”, “which clock shows”']),
       sec('Ask, don’t tell', null, ['“Which hand is short?”', '“Which number has it just passed?”', '“Where does your first hop land?”', '“Is it later or earlier?”']),
       sec('Mistakes, and what to say', null, ['Reads the long hand as the hour: “Which hand is the slow one?”', 'Names the next hour at half past: “Has the short hand got there yet?”', 'Stops at 12 or says 13: “What comes after 12 on the clock?”', 'Counts the start number: “Hop first, then count.”', 'Counts on for “earlier”: “Did it happen before or after?”', 'Gives the time for “how long”: “How many hops was it?”']),
       sec('Please don’t', null, ['turn the hands for the child', 'say the time aloud before the child reads it', 'teach quarter past yet']),
-      sec('A game for 5 minutes, no screen', 'A paper plate clock with two paper hands: you say “3 o’clock and 2 hours on”, the child turns the short hand one hop an hour and says where it lands; then swap.'),
-      sec('How to praise', 'The way, not the answer: “You counted the hops, not the start.”')
+      sec('A game for 5 minutes, no screen', 'A paper plate clock with two paper hands — the adult says “3 o’clock and 2 hours on”, the child turns the short hand one hop an hour and says where it lands; then swap.'),
+      sec('How to praise', 'The way, not the answer — “You counted the hops, not the start.”')
     ];
 
     return { L: L, v: v, G: G, inkDown: this.inkDown, inkMove: this.inkMove, inkUp: this.inkUp };

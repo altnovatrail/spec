@@ -87,7 +87,7 @@ body{margin:0}
 </div>
 <sc-if value="{{v.showSigns}}" hint-placeholder-val="{{ false }}">
 <div style="flex: none; display: flex; flex-direction: column; gap: 8px; padding-top: {{L.wGap}}px; border-top: 1px solid #E5E5EA">
-<span style="font-size: 13px; font-weight: 700; color: #1F7A35">Признаки класса «календарь»</span>
+<span style="font-size: 13px; font-weight: 700; color: #1F7A35">Как узнать: Tasks on the calendar</span>
 <div style="display: flex; flex-wrap: wrap; gap: 6px">
 <sc-for list="{{v.signs}}" as="sg" hint-placeholder-count="4"><span style="font-size: {{L.signFont}}px; font-weight: 600; line-height: 18px; padding: 6px 10px; border-radius: 10px; background: #E3F5E8">{{sg.text}}</span></sc-for>
 </div>
@@ -347,10 +347,11 @@ var gapId = function (from) { return from + '-' + dayAfter(from, 1); };
 var DAY_IDS = DAYS.map(function (d) { return d.id; });
 var GAP_IDS = DAY_IDS.map(gapId);
 
-// The scenes of `cycle`, the wheel, as the module writes them — the kind's vectors cycle-wheel-riddle,
-// cycle-wheel-key with no `choose`, so a tap on a day on step 4 cannot change the state the step expects, and cycle-wheel-fork, and Сам's first
-// task, of calendar-play-twelve-days: today, the peg's start, the sheet beside a day, whether the peg hops
-// and a week at once, whether a tap on a day chooses it, and the days after today the goal asks.
+// The scenes of `cycle`, the wheel, as lessons/calendar.yaml writes them — the kind's vectors cycle-wheel-riddle,
+// cycle-wheel-key, which plays no `choose`, so a tap on a day on step 4 cannot change the state the step expects,
+// and cycle-wheel-fork, and Сам's first task, calendar-cycle-play-twelve-days: today, the peg's start, the sheet
+// beside a day, whether the peg hops and a week at once, whether a tap on a day chooses it, and the days after
+// today the goal asks.
 var SCENES = {
   riddle: { today: 'fri', start: 'fri', sheets: [{ at: 'fri', tag: 'today' }], hop: null, choose: true, after: 8 },
   key: { today: 'sat', start: 'sat', sheets: [{ at: 'sat', tag: 'today' }], hop: { week: true }, choose: false, after: 10 },
@@ -436,13 +437,16 @@ var CHECK = {
 };
 
 // Step 4 of Ключ expects the widget's state, the peg ten days on from its start, compared whole. A wrong state
-// the module names gets its words; the state the step's view laid is «Лист пуст», with its words.
+// the module names gets its words. Step 1 laid the key's scene in place of the riddle's, and the
+// widget told that state, so app knows the peg's start: «Проверить» while the peg stands there — untouched, or
+// hopped back — is «Лист пуст» with the words of the state {hops: 0}, no mistake counted.
 var STATES = {
   'key-4': {
-    start: { hops: 0 }, want: { hops: 10 },
-    empty: 'Tap «+7» once for the week, then «+1» once for each day more.',
+    want: { hops: 10 },
+    start: { hops: 0 },
     praise: 'Ten hops: a week and three days. The peg stands on Tuesday — the party day!',
     wrong: [
+      { hops: 0, text: 'Tap «+7» once for the week, then «+1» once for each day more.' },
       { hops: 3, text: 'Three days on is a week too soon. Tap «+7» for the week as well.' },
       { hops: 7, text: 'That is one week. Three days more: tap «+1».' },
       { hops: 9, text: 'The party is 10 days after today. Count your hops.' },
@@ -492,8 +496,9 @@ function reckon(t) {
 // The sizes of `widgets`' drawing of the wheel, in CSS px, the brief's on a phone: the days' pills 56 by 28 on
 // a ring of radius 85; a sheet 40 by 44, 4 out from its day's pill; the peg 16 across, 4 in from it; a gap's
 // frame 20 along the ring, across it from the pills' inner edge to 16 past their outer edge; the rings of the
-// hops' numbers from 13 past the pills, 19 apart, the numbers 11 high. On an iPad, at 630, all of it 300/220 as
-// large, where the panel holds it; on a phone, at 298, as large as the panel holds with the sheets and rings.
+// hops' numbers from 13 past the pills, the numbers 11 high and never under 10, the rings 19 apart for 11, by the
+// numbers' size and not the scale's share. On an iPad, at 630, all of it 300/220 as large, where the panel holds
+// it; on a phone, at 298, as large as the panel holds with the sheets and rings.
 var WH = { ring: 85, pill: { w: 56, h: 28 }, name: 13, sheet: { w: 40, h: 44, out: 4, tag: 9 }, peg: { across: 16, inset: 4 }, frame: { along: 20, past: 16 }, hops: { first: 13, apart: 19, size: 11, least: 10, rings: 3 } };
 var WS = {
   phone: { W: 298, scale: 1, top: 8, under: 8, cell: { w: 28, h: 32 }, perLine: 10 },
@@ -531,8 +536,8 @@ function wheelAt(sc, c, s) {
       arc: 'M' + r1(p0.x) + ' ' + r1(p0.y) + 'Q' + r1(ctrl.x) + ' ' + r1(ctrl.y) + ' ' + r1(p1.x) + ' ' + r1(p1.y) };
   });
   var rings = [];
-  for (var k = 0; k < WH.hops.rings; k++) { rings.push(r + pill.h / 2 + (WH.hops.first + k * WH.hops.apart) * s); }
-  var hopSize = Math.max(WH.hops.least, WH.hops.size * s);
+  var hopSize = Math.max(WH.hops.least, WH.hops.size * s), apart = WH.hops.apart * hopSize / WH.hops.size;
+  for (var k = 0; k < WH.hops.rings; k++) { rings.push(r + pill.h / 2 + WH.hops.first * s + k * apart); }
   var sheets = sc.sheets.map(function (sh) {
     // A sheet with no date writes its tag in its middle, never under 10 CSS px, and is as wide as its tag needs
     // so that its tag stays readable: the kind's sheet of 40 writes "yesterday" at 6 on a phone.
@@ -554,17 +559,24 @@ function extentOf(laid, c) {
   var x1 = Math.max.apply(null, boxes.map(function (b) { return b.x + b.w; })), y1 = Math.max.apply(null, boxes.map(function (b) { return b.y + b.h; }));
   return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
 }
-// The panel of a scene at a device: the wheel as large as the panel holds it, up to the brief's size; under it,
-// as every scene of this lesson asks a day, the room of the buttons and of the strip's twenty cells, the buttons
-// drawn where the scene plays the hop.
+// The panel of a scene at a device: the wheel as large as the panel holds it, up to the brief's size — by a
+// second fit, as the hops' numbers and a sheet's tag keep their least sizes, and by halving where a wide sheet
+// still passes the panel —, all it lays centred as a whole, so a sheet at a day's side takes the room the other
+// side leaves; under it, as every scene of this lesson asks a day, the room of the buttons and of the strip's
+// twenty cells, the buttons drawn where the scene plays the hop.
 function geom(sc, phone) {
   var S = phone ? WS.phone : WS.ipad, W = S.W, origin = { x: 0, y: 0 };
   var around = function (s) { return extentOf(wheelAt(sc, origin, s), origin); };
-  var half = function (b) { return Math.max(-b.x, b.x + b.w); };
-  var room = W / 2 - EDGE;
-  var scale = Math.min(S.scale, room / half(around(1)));
-  scale = Math.max(0.01, Math.min(scale, scale * room / half(around(scale))));
-  var whole = around(scale), centre = { x: W / 2, y: S.top - whole.y };
+  var across = function (s) { return around(s).w; };
+  var room = W - 2 * EDGE;
+  var scale = Math.min(S.scale, room / across(1));
+  scale = Math.max(0.01, Math.min(scale, scale * room / across(scale)));
+  if (across(scale) > room) {
+    var low = 0.01, high = scale;
+    for (var n = 0; n < 30; n++) { var mid = (low + high) / 2; if (across(mid) > room) { high = mid; } else { low = mid; } }
+    scale = low;
+  }
+  var whole = around(scale), centre = { x: W / 2 - (whole.x + whole.w / 2), y: S.top - whole.y };
   var laid = wheelAt(sc, centre, scale);
   var buttonsY = centre.y + whole.y + whole.h + S.under;
   var cell = { w: Math.min(S.cell.w, (W - 2 * EDGE) / S.perLine), h: S.cell.h };
@@ -809,15 +821,15 @@ class Component extends DCLogic {
       // Check before any mark of the step's own says what to do, and counts no mistake, though the earlier steps' marks stand.
       var list = this.progOf(s), key = this.stepKey(s);
       if (!list.some(function (m) { return m.of === key && !m.fixed; })) {
-        return { verdict: { kind: 'info', title: 'Лист пуст', text: c.tap === 'hop' ? 'Сначала нажми: нажатие ставит прыжок, второе снимает его.' : 'Сначала нажми: нажатие ставит кольцо, второе снимает его.' }, rings: [] };
+        return { verdict: { kind: 'info', title: 'Лист пуст', text: 'Сначала нажми на картинку: нажатие ставит отметку на часть, второе её снимает.' }, rings: [] };
       }
       var r = judgeMarks(c, list);
       res = r.right ? { kind: 'ok', text: c.praise, ring: [] } : { kind: 'no', text: r.text, ring: r.rings, role: r.trap ? 'trap' : null };
     } else {
       var sk = STATES[this.stateKey(s)], got = { hops: this.hopsOf(s) };
       var nm = sk.wrong.filter(function (w) { return sameState(got, w); })[0];
-      // The state the view laid is «Лист пуст» with its words, and no mistake counted.
-      if (sameState(got, sk.start)) { return { verdict: { kind: 'info', title: 'Лист пуст', text: sk.empty }, rings: [] }; }
+      // The peg at its start: «Лист пуст» with that state's words, and no mistake counted.
+      if (sameState(got, sk.start)) { return { verdict: { kind: 'info', title: 'Лист пуст', text: nm.text }, rings: [] }; }
       if (sameState(got, sk.want)) { res = { kind: 'ok', text: sk.praise, ring: [] }; }
       else { res = { kind: 'no', text: nm ? nm.text : sk.otherwise, ring: [] }; }
     }
@@ -898,10 +910,11 @@ class Component extends DCLogic {
     var tried = s.tried || [], lastTry = tried[tried.length - 1];
     if (s.stage === 'riddle') {
       s.ok = s.pick1 !== null;
-      s.verdict = s.pick1 !== null ? { kind: 'keep', title: 'Запомнено', text: 'You chose a day. Let’s keep it, and come back to it at the end.' } : null;
+      // app names the guess by the day's name in the scene, its label: «Выбор — Sunday.»
+      s.verdict = s.pick1 !== null ? { kind: 'keep', title: 'Запомнено', text: 'Выбор — ' + dayOf(s.pick1).label + '. Сохраним его и вернёмся к нему в конце.' } : null;
     }
     if (s.stage === 'recog') {
-      var WHY = ['', 'That one hops round a clock face — it is Tasks on clock times.', 'That one finds what repeats in a row — it is Tasks on patterns.'];
+      var WHY = ['', 'That one hops round a clock face — it is Clock times.', 'That one finds what repeats in a row — it is What comes next.'];
       s.ok = s.recog === 0;
       s.verdict = s.recog === null ? null : (s.ok ? { kind: 'ok', title: 'Верно', text: 'Yes! Days of the week, and days after today.' } : { kind: 'no', title: 'Пока нет', text: WHY[s.recog] });
     }
@@ -916,7 +929,8 @@ class Component extends DCLogic {
     if (s.stage === 'fork' && s.step === 1 && s.forkPick !== null) {
       var fp = FORKS[s.forkPick];
       s.ok = fp.right;
-      s.verdict = fp.right ? { kind: 'ok', title: 'Подходит', text: fp.say } : { kind: 'no', title: 'Не подходит', text: fp.say };
+      // An option picked says its words as a line of Pip, under the step's lines, its button tinted: no verdict.
+      s.verdict = null;
     }
 
     var L = phone ? {
@@ -1038,6 +1052,7 @@ class Component extends DCLogic {
         v.choices = FORKS.map(function (f, j) {
           return choice(f.text, s.forkPick === j, f.right ? 'right' : 'wrong', function () { if (s.ok) { return; } set({ forkPick: j, verdict: null }); });
         });
+        if (s.forkPick !== null) { afterOk.push(FORKS[s.forkPick].say); }
       } else {
         v.instr = 'Tap the day of the swim class.';
         pip = ['From today, 2 days on — the peg shows the swim class. Which day is it?'];
@@ -1102,7 +1117,7 @@ class Component extends DCLogic {
       // The lesson's file cannot name the riddle's guess: Шкатулка neither recalls it nor tags its day.
       if (!s.boxed) {
         v.segs = plain(RIDDLE_STMT);
-        steps(2, ['Попробуй', 'Вывод'], s.step);
+        // Шкатулка's steps have no role, so app draws no row of steps and no role chip, a trap's chip neither.
         var BS = [
           { instr: 'Tap a hop in every gap: walk a whole week, from Friday round to Friday.', pip: 'The riddle’s wheel again! First walk a whole week: that is 7 of the cake’s 8 days.', hint: 'Hop from Friday to the next day. Go on until you are on Friday again.' },
           { instr: 'Tap the day the cake is ready.', pip: 'A week is 7 days. The cake takes 8: which day is one more?', hint: 'A week on is Friday again. Where does one more hop land?' }
@@ -1112,7 +1127,7 @@ class Component extends DCLogic {
         if (s.ok && s.step === 1) { nextLabel = 'Следующий шаг'; }
         if (s.ok && s.step === 2) {
           pip = ['Why that day? Tell your grown-up — or choose the reason.'];
-          v.hasChoices = true; v.choicesCaption = 'Почему этот день?';
+          v.hasChoices = true; v.choicesCaption = 'Выбор';
           var EX = [['A week on is Friday again, then one more day.', 'right'], ['I count today too.', 'wrong'], ['8 days is one day on.', 'wrong'], ['I told my grown-up', 'right']];
           v.choices = EX.map(function (e, j) { return choice(e[0], s.explain === j, e[1], function () { set({ explain: j }); }); });
           if (s.explain === 1) { afterOk.push('Today is where you stand. Hop first, then count.'); }
@@ -1304,14 +1319,14 @@ class Component extends DCLogic {
     });
     var sec = function (title, text, items, drawing) { return { title: title, hasText: !!text, text: text || '', hasItems: !!items, items: (items || []).map(function (t) { return { text: t }; }), hasDrawing: !!drawing }; };
     v.adult = [
-      sec('Today’s idea', 'The week goes round: seven days on is the same day again. You stand on today, so your first hop lands on tomorrow.'),
-      sec('Draw it', 'Draw the seven days as a circle and circle today. Draw a hop for each day; for more than seven, walk once round — back on the same day — and hop on the days left.', null, true),
+      sec('Today’s idea', 'The week goes round — seven days on is the same day again; you stand on today, so your first hop lands on tomorrow.'),
+      sec('Draw it', 'Draw the seven days as a circle and circle today; draw a hop for each day; for more than seven, walk once round — back on the same day — and hop on the days left.', null, true),
       sec('Spot such a task', null, ['days of the week, a torn-off sheet, a month’s page', '“today”, “yesterday”, “tomorrow”', '“days after”, “days before”, “on which day”, “what date”']),
       sec('Ask, don’t tell', null, ['“Which day is today?”', '“Where does your first hop land?”', '“Once round — where are you?”', '“How many days are left?”']),
       sec('Mistakes, and what to say', null, ['Counts today as a day: “Where do you stand? Hop first.”', 'Starts from yesterday or tomorrow: “Which day is today?”', 'Stops after a week: “Is that all the days?”', 'Counts back for “after”: “After is later in the week.”', 'Reads the next column on a month’s page: “Slide your finger straight up.”']),
       sec('Please don’t', null, ['say the days for the child', 'count on your fingers for them', 'skip the circle for a long count']),
-      sec('A game for 5 minutes, no screen', 'Seven chairs in a ring, each a day. The child sits on today; you say “4 days after today”, and the child moves a chair a day, saying each day aloud. Then “9 days after”.'),
-      sec('How to praise', 'The way, not the answer: “You walked a whole week and knew you were back.”')
+      sec('A game for 5 minutes, no screen', 'Seven chairs in a ring, each a day — the child sits on today, the adult says “4 days after today”, and the child moves a chair a day, saying each day aloud; then “9 days after”.'),
+      sec('How to praise', 'The way, not the answer — “You walked a whole week and knew you were back.”')
     ];
 
     return { L: L, v: v, G: G, inkDown: this.inkDown, inkMove: this.inkMove, inkUp: this.inkUp };

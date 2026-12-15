@@ -54,7 +54,7 @@ body{margin:0}
 
 
 <sc-if value="{{v.showLogic}}" hint-placeholder-val="{{ true }}">
-<div data-widget="logic" role="group" aria-label="{{v.widgetAria}}" style="position: relative; flex: none; width: {{G.W}}px; height: {{G.H}}px; margin: {{L.lineMargin}}; border-radius: 16px; background: #FFFFFF; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.08), 0 2px 10px rgba(0,0,0,0.06)">
+<div data-widget="logic" role="group" aria-label="{{v.widgetAria}}" style="position: relative; flex: none; width: {{G.W}}px; height: {{G.HT}}px; margin: {{L.lineMargin}}; border-radius: 16px; background: #FFFFFF; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.08), 0 2px 10px rgba(0,0,0,0.06)">
 <span aria-hidden="true" style="position: absolute; bottom: -9px; right: 14px; height: 18px; padding: 0 8px; border-radius: 9px; background: #F2F2F7; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.1); font-size: 10.5px; font-weight: 600; line-height: 18px; color: #8E8E93; white-space: nowrap; z-index: 1">макет · виджет «Логика» · MCP</span>
 <svg width="{{G.W}}" height="{{G.H}}" style="position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible" aria-hidden="true">
 <sc-for list="{{G.figs}}" as="f" hint-placeholder-count="0"><path d="{{f.d}}" fill="{{f.f}}" stroke="{{f.s}}" stroke-width="{{f.w}}" stroke-dasharray="{{f.da}}" opacity="{{f.o}}"></path></sc-for>
@@ -78,10 +78,10 @@ body{margin:0}
 </sc-if>
 </sc-for>
 <span role="status" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">{{G.say}}</span>
-</div>
-<sc-if value="{{G.hasSay}}" hint-placeholder-val="{{ false }}">
-<div style="flex: none; margin-top: -4px; display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; line-height: 17px; color: #5D6862"><span style="flex: none; font-size: 10.5px; font-weight: 600; line-height: 16px; padding: 1px 7px; border-radius: 8px; background: #F2F2F7; color: #8E8E93">строка под панелью</span><span>{{G.say}}</span></div>
+<sc-if value="{{G.hasLine}}" hint-placeholder-val="{{ false }}">
+<p aria-hidden="true" style="position: absolute; left: 0; top: {{G.H}}px; width: {{G.W}}px; height: {{G.line}}px; box-sizing: border-box; margin: 0; padding: {{G.linePad}}px 4px 0; font-size: {{G.lineFont}}px; line-height: 16px; text-align: center; color: #5D6862">{{G.say}}</p>
 </sc-if>
+</div>
 </sc-if>
 <sc-if value="{{v.showThumbs}}" hint-placeholder-val="{{ false }}">
 <div data-widget="cards" role="group" aria-label="Виджет «Карточки»: карточки задач" style="position: relative; flex: none; display: flex; flex-direction: column; gap: {{L.wGap}}px; padding: {{L.wPad}}; border-radius: 16px; background: #FFFFFF; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.08), 0 2px 10px rgba(0,0,0,0.06)">
@@ -100,7 +100,7 @@ body{margin:0}
 </div>
 <sc-if value="{{v.showSigns}}" hint-placeholder-val="{{ false }}">
 <div style="flex: none; display: flex; flex-direction: column; gap: 8px; padding-top: {{L.wGap}}px; border-top: 1px solid #E5E5EA">
-<span style="font-size: 13px; font-weight: 700; color: #1F7A35">Признаки класса «у кого что»</span>
+<span style="font-size: 13px; font-weight: 700; color: #1F7A35">Как узнать: Tasks on who has what</span>
 <div style="display: flex; flex-wrap: wrap; gap: 6px">
 <sc-for list="{{v.signs}}" as="sg" hint-placeholder-count="4"><span style="font-size: {{L.signFont}}px; font-weight: 600; line-height: 18px; padding: 6px 10px; border-radius: 10px; background: #E3F5E8">{{sg.text}}</span></sc-for>
 </div>
@@ -760,7 +760,7 @@ class Component extends DCLogic {
       // Check before any mark of the step's own says what to do, and counts no mistake, though the earlier steps' marks stand.
       var list = this.progOf(s), key = this.stepKey(s);
       if (!list.some(function (m) { return m.of === key && !m.fixed; })) {
-        return { verdict: { kind: 'info', title: 'Лист пуст', text: c.tap === 'tick' ? 'Tap a cell: once for ✓, twice for ✗.' : 'Сначала нажми: нажатие ставит кольцо.' }, rings: [] };
+        return { verdict: { kind: 'info', title: 'Лист пуст', text: 'Сначала нажми на картинку: нажатие ставит отметку на часть, второе её снимает.' }, rings: [] };
       }
       var r = judgeMarks(c, list);
       res = r.right ? { kind: 'ok', text: c.praise, ring: [] } : { kind: 'no', text: r.text, ring: r.rings, role: r.trap ? 'trap' : null };
@@ -843,16 +843,16 @@ class Component extends DCLogic {
     var s = this.cur();
     var set = function (patch) { self.put(patch); };
     var ANS = ['Hat', 'Scarf', 'It cannot be told', 'Umbrella', 'Nothing'];
-    var TRAP = { Hat: 'Yuki does not pick the umbrella.', Scarf: 'The scarf is Oskar’s.', 'It cannot be told': 'Join the two clues.', Nothing: 'Each child picks one thing.' };
+    var TRAP = { Hat: 'Yuki does not pick the umbrella.', Scarf: 'The scarf is Oskar\'s.', 'It cannot be told': 'Join the two clues.', Nothing: 'Each child picks one thing.' };
     var RUNG = ['Which thing can Yuki still pick?', 'Oskar has the scarf, and Yuki has no umbrella. What is left for Yuki?', 'Yuki and Oskar each have a thing now. What is left for Priya?'];
     var tried = s.tried || [], lastTry = tried[tried.length - 1];
     var picks = s.forkPicks || [];
     if (s.stage === 'riddle') {
       s.ok = !!s.pick1;
-      s.verdict = s.pick1 ? { kind: 'keep', title: 'Запомнено', text: 'You chose ' + NAME[s.pick1] + '. Let’s keep it, and come back to it at the end.' } : null;
+      s.verdict = s.pick1 ? { kind: 'keep', title: 'Запомнено', text: 'Выбор — ' + NAME[s.pick1] + '. Сохраним его и вернёмся к нему в конце.' } : null;
     }
     if (s.stage === 'recog') {
-      var WHY = ['', 'That one puts names in one line — it is Tasks on order.', 'That one checks each creature’s signs — it is Tasks on signs.'];
+      var WHY = ['', 'That one puts names in one line — it is Who is first.', 'That one checks each creature’s signs — it is Find it by its signs.'];
       s.ok = s.recog === 0;
       s.verdict = s.recog === null ? null : (s.ok ? { kind: 'ok', title: 'Верно', text: 'Yes! Two groups — children and fruit —, one each, and clues of “brings” and “no”.' } : { kind: 'no', title: 'Пока нет', text: WHY[s.recog] });
     }
@@ -867,9 +867,9 @@ class Component extends DCLogic {
     var supposed = -1;
     if (s.stage === 'fork' && s.step === 1 && picks.length) {
       supposed = picks[picks.length - 1];
-      var lastP = FORKS[supposed];
       s.ok = picks.indexOf(2) >= 0;
-      s.verdict = lastP.right ? { kind: 'ok', title: 'Подходит', text: lastP.say } : { kind: 'no', title: 'Не подходит', text: lastP.say };
+      // A pick says its words as a line of Pip, under the step's lines, its button tinted: no verdict.
+      s.verdict = null;
     }
 
     var L = phone ? {
@@ -989,6 +989,7 @@ class Component extends DCLogic {
           // Once the house that fits is picked, the step is right and its picks stay as they were judged.
           return choice(f.text, on, f.right ? 'right' : 'wrong', function () { if (s.ok) { return; } set({ forkPicks: picks.filter(function (x) { return x !== j; }).concat([j]), verdict: null }); });
         });
+        if (picks.length) { afterOk.push(FORKS[picks[picks.length - 1]].say); }
       } else {
         v.instr = 'Tap the name in Pip’s box who lives in house 3.';
         pip = ['Mae in house 1 fits every clue. So who lives in house 3?'];
@@ -1052,11 +1053,8 @@ class Component extends DCLogic {
       // The lesson's file cannot name the riddle's guess: Шкатулка neither recalls it nor tags its option.
       if (!s.boxed) {
         v.segs = plain(RIDDLE_STMT);
-        v.showSteps = true; v.stepOf = 2;
-        v.stepBars = [0, 1].map(function (j) { return { bg: j < s.step ? '#0071E3' : 'rgba(118,118,128,0.24)' }; });
-        var trapBox = s.role === 'trap';
-        v.role = trapBox ? 'Ловушка' : (s.step === 1 ? 'Попробуй' : 'Вывод');
-        v.roleBg = trapBox ? '#FFF1EB' : '#E5F0FF'; v.roleFg = trapBox ? '#C93400' : '#0058B8';
+        // Шкатулка's steps have no role, and `app` shows a step's row — its count, its role and the chip «Ловушка» — only on a
+        // step with one: none here, though the first step flags a trap.
         var BS = [
           { instr: 'Fill the whole table: the clues, then the crosses, then the cell that is left.', pip: 'The riddle again! Now you have a trick for it: make the table.', hint: 'Otto has the frog: a tick. Then cross out the rest of his row and the frog’s column.' },
           { instr: 'Tap the name in Pip’s box who has the hen.', pip: 'The table is full. Who has the hen? Tap the name.', hint: 'Read the hen’s column: where is its tick?' }
@@ -1066,8 +1064,8 @@ class Component extends DCLogic {
         if (s.ok && s.step === 1) { nextLabel = 'Следующий шаг'; }
         if (s.ok && s.step === 2) {
           pip = ['Why Suri? Tell your grown-up — or choose the reason.'];
-          v.hasChoices = true; v.choicesCaption = 'Почему Сури?';
-          var EX = [['One tick in each row and each column: the hen’s column had one cell left.', 'right'], ['Nia has no hen, so it must be Otto.', 'wrong'], ['Suri is the last name in the list.', 'wrong'], ['I told my grown-up', 'right']];
+          v.hasChoices = true; v.choicesCaption = 'Выбор';
+          var EX = [['One tick in each row and each column: the hen’s column had one cell left', 'right'], ['Nia has no hen, so it must be Otto', 'wrong'], ['Suri is the last name in the list', 'wrong'], ['I told my grown-up', 'right']];
           v.choices = EX.map(function (e, j) { return choice(e[0], s.explain === j, e[1], function () { set({ explain: j }); }); });
           if (s.explain === 1) { afterOk.push('Otto has the frog — one pet each. Look at the cross in his row.'); }
           if (s.explain === 2) { afterOk.push('The order of the names tells nothing. Read the hen’s column.'); }
@@ -1086,7 +1084,7 @@ class Component extends DCLogic {
 
     // The panel of `logic`, as `widgets` lays it for the scene, with what the state lays over it — a fill's names, a supposition, the
     // item and the slot chosen —, then the program's marks of the stage as canvas lays them over the panel.
-    var G = { W: 0, H: 0, figs: [], stamps: [], texts: [], boxes: [], marks: [], hits: [], tags: [], rings: [], wrong: [], shown: [], say: '', hasSay: false };
+    var G = { W: 0, H: 0, HT: 0, figs: [], stamps: [], texts: [], boxes: [], marks: [], hits: [], tags: [], rings: [], wrong: [], shown: [], say: '', hasLine: false, line: 0, linePad: 0, lineFont: 0 };
     if (sk) {
       var wg = WG[sk][phone ? 'phone' : 'ipad'], P = wg.parts;
       v.showLogic = true;
@@ -1132,8 +1130,13 @@ class Component extends DCLogic {
         var hasTag = !tagged; tagged = true;
         return { x: a.x, y: a.y, w: a.w, h: a.h, r: a.r, hasTag: hasTag, tagX: r1(clampX(a.x + a.w / 2)), tagY: r1(Math.max(-8, a.y - 20)) };
       });
-      G.say = s.say || ''; G.hasSay = !!s.say;
+      // The line under Pip's box, where the scene plays fill or lays a row: what a tap that played no move says, in the interface's
+      // language; its room stands empty too, so the sheet under the panel never jumps.
+      G.say = s.say || '';
+      G.hasLine = sk === 'key' || sk === 'fork' || sk === 'forkAnswer' || sk === 'solo';
+      G.line = G.hasLine ? (phone ? 30 : 34) : 0; G.linePad = phone ? 2 : 6; G.lineFont = phone ? 11.5 : 13;
     }
+    G.HT = G.H + G.line;
 
     if (isEnd) { pip = ['Well done! You made a table: a tick for “has”, a cross for “has no” — and one tick crossed out a whole row and a whole column.']; }
 
@@ -1228,7 +1231,7 @@ class Component extends DCLogic {
       sec('Mistakes, and what to say', null, ['Answers from one clue: “Did you use every clue?”', 'Reads “has no” as “has”: “Read it again: is that a tick or a cross?”', 'Names the child of the first clue: “Whose thing does the question ask?”', 'Picks one child where two still fit: “Could the other one have it too? Then it cannot be told.”']),
       sec('Please don’t', null, ['fill the table for the child', 'say the answer', 'skip the crosses after a tick']),
       sec('A game for 5 minutes, no screen', 'Three cups and three small toys hidden under them; give one clue at a time — “the car is not under the red cup” — and the child lifts a cup only when the clues tell for sure.'),
-      sec('How to praise', 'The way, not the answer: “Your cross there told you the last one.”')
+      sec('How to praise', 'The way, not the answer — “Your cross there told you the last one.”')
     ];
 
     return { L: L, v: v, G: G, inkDown: this.inkDown, inkMove: this.inkMove, inkUp: this.inkUp };

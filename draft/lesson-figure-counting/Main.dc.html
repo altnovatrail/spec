@@ -99,7 +99,7 @@ body{margin:0}
 </div>
 <sc-if value="{{v.showSigns}}" hint-placeholder-val="{{ false }}">
 <div style="flex: none; display: flex; flex-direction: column; gap: 8px; padding-top: {{L.wGap}}px; border-top: 1px solid #E5E5EA">
-<span style="font-size: 13px; font-weight: 700; color: #1F7A35">Признаки класса — так узнают задачу на спрятанные фигуры</span>
+<span style="font-size: 13px; font-weight: 700; color: #1F7A35">Как узнать: Tasks on hidden figures</span>
 <div style="display: flex; flex-wrap: wrap; gap: 6px">
 <sc-for list="{{v.signs}}" as="sg" hint-placeholder-count="4"><span style="font-size: {{L.signFont}}px; font-weight: 600; line-height: 18px; padding: 6px 10px; border-radius: 10px; background: #E3F5E8">{{sg.text}}</span></sc-for>
 </div>
@@ -401,11 +401,14 @@ var HALVES = [[1, 2], [1, 3], [2, 4], [3, 4]];
 // from the state the step before it ended on.
 var VIEW = { 'key-1': S([]), 'key-2': S(SMALL), 'key-3': S(FIVE), 'key-4': S(FIVE), 'box-1': S([]), 'box-2': S(HALVES) };
 
-// The steps that expect a state of the widget, the pieces shaded and the copies kept, whole: `right`; each wrong
-// state named whole with its words, the view's own state among them — «Лист пуст», no mistake; `otherwise`.
+// The steps that expect a state of the widget, the pieces shaded and the copies kept, whole: `right`; a step that keeps
+// only some of the figures, its goal — the triangles of so many pieces — and its key, their number; each wrong state
+// named whole with its words; `otherwise`; `empty`, what «Лист пуст» says before a move — the words of the view's own
+// state, or on a segment's first step, whose laid state `app` does not know, the step's instruction.
 var STATES = {
   'key-1': {
-    right: S(SMALL), praise: 'Three small pieces, each a triangle, each on a copy of its own.',
+    right: S(SMALL), goal: { count: { of: 'triangle', sizes: [1] } }, key: 3,
+    praise: 'Three small pieces, each a triangle, each on a copy of its own.',
     wrong: [
       { st: S([[1], [2]]), text: 'Is there one more small piece? Point along the bottom.' },
       { st: S([[1], [3]]), text: 'Is there one more small piece? Point along the bottom.' },
@@ -415,7 +418,8 @@ var STATES = {
     empty: 'Tap a small piece to shade it, then tap the empty copy.'
   },
   'key-2': {
-    right: S(FIVE), praise: 'Two triangles of two pieces: 1 and 2, then 2 and 3.',
+    right: S(FIVE), goal: { count: { of: 'triangle', sizes: [1, 2] } }, key: 5,
+    praise: 'Two triangles of two pieces: 1 and 2, then 2 and 3.',
     wrong: [
       { st: S([[1], [1, 2], [2], [3]]), trap: 'missed-case', text: 'Two pieces side by side — is there another pair?' },
       { st: S([[1], [2], [2, 3], [3]]), trap: 'missed-case', text: 'Two pieces side by side — is there another pair?' },
@@ -438,7 +442,8 @@ var STATES = {
     empty: 'Is the whole drawing a triangle too? Shade all three pieces, then tap the empty copy.'
   },
   'box-1': {
-    right: S(HALVES), praise: 'Four halves: left and top, left and bottom, top and right, bottom and right.',
+    right: S(HALVES), goal: { count: { of: 'triangle', sizes: [2] } }, key: 4,
+    praise: 'Four halves: left and top, left and bottom, top and right, bottom and right.',
     wrong: [
       { st: S([[1, 3], [2, 4], [3, 4]]), trap: 'missed-case', text: 'There is one more half. Go round the flag.' },
       { st: S([[1, 2], [2, 4], [3, 4]]), trap: 'missed-case', text: 'There is one more half. Go round the flag.' },
@@ -448,7 +453,7 @@ var STATES = {
       { st: S([[1, 2], [1, 3], [1, 4], [2, 4], [3, 4]]), trap: 'wrong-shape', text: 'Left and right only touch in the middle. Is that one triangle?' }
     ],
     otherwise: 'Two pieces side by side make half of the flag. Find all four halves.',
-    empty: 'Shade two pieces side by side, then tap the empty copy.'
+    empty: 'Shade two pieces side by side, then tap the empty copy: keep each half of the flag.'
   }
 };
 
@@ -486,11 +491,12 @@ var CHECK = {
   }
 };
 // The fork's options, each the move check played from the step's position: the bands it names laid with each side's
-// steps and their square corners, and what breaks a square ringed.
+// steps and their square corners, and what breaks a square ringed. A fork's option carries no trap in the format: the
+// first is the topic's mistake turned-is-different, and no chip says so.
 var FORKS = [
-  { short: '1', text: '1 — only the red one', trap: true, check: ['a', 'c'], say: 'The green one has four equal sides and square corners. Standing on its corner, it is still a square.' },
-  { short: '2', text: '2 — the red and the green', check: ['a', 'c'], say: 'The red and the green: four equal sides and four square corners each.', right: true },
-  { short: '3', text: '3 — the red, the blue and the green', check: ['b'], say: 'The blue one’s sides are not all equal: it is long.' }
+  { text: '1 — only the red one', check: ['a', 'c'], say: 'The green one has four equal sides and square corners. Standing on its corner, it is still a square.' },
+  { text: '2 — the red and the green', check: ['a', 'c'], say: 'The red and the green: four equal sides and four square corners each.', right: true },
+  { text: '3 — the red, the blue and the green', check: ['b'], say: 'The blue one’s sides are not all equal: it is long.' }
 ];
 
 // The check marks of a step, as the format gives it: each place named holds its mark and no other, and no other place
@@ -659,15 +665,17 @@ function geom(sc, phone, st, checked) {
   g.copySepY = bottom;
   if (g.hasCopies) {
     // The line of copies: places 4 apart within the panel less 5 each side, spread no farther than 8 on a phone and 12
-    // on an iPad; a full line goes on under itself, 4 lower.
+    // on an iPad; a full line goes on under itself, 4 lower. Each place stands where a full line, centred, has it, so
+    // the line starts at the left and the empty copy, the target of every keep, never moves under the finger.
     var cw = phone ? 44 : 72, ch = phone ? 36 : 60, inner = W - 10, per = Math.floor((inner + 4) / (cw + 4));
     var places = [null].concat(kept.slice().sort(bySize));
     var gapC = Math.min(phone ? 8 : 12, per > 1 ? (inner - per * cw) / (per - 1) : 0);
     var cy0 = g.copySepY + (phone ? 8 : 12), rows = Math.ceil(places.length / per), CS = g.copyScale;
     var ck2 = Math.min((cw - 8) / CS.dw, (ch - 8) / CS.dh);
+    var fullW = per * cw + (per - 1) * gapC;
     places.forEach(function (c, i) {
-      var row = Math.floor(i / per), inRow = Math.min(per, places.length - row * per), lineW = inRow * cw + (inRow - 1) * gapC;
-      var x = (W - lineW) / 2 + (i % per) * (cw + gapC), y = cy0 + row * (ch + 4);
+      var row = Math.floor(i / per);
+      var x = (W - fullW) / 2 + (i % per) * (cw + gapC), y = cy0 + row * (ch + 4);
       var ox = x + (cw - CS.dw * ck2) / 2, oy = y + (ch - CS.dh * ck2) / 2;
       var M = function (n) { return [ox + (sc.draw.points[n][0] - CS.mx) * ck2, oy + (sc.draw.points[n][1] - CS.my) * ck2]; };
       g.ink.push({ d: roundRect(x, y, cw, ch, 8), f: c ? '#F5F5F7' : '#FFFFFF', s: c ? '#D1D1D6' : '#8E8E93', w: c ? 1 : 1.5, o: 1, dash: c ? 'none' : '4 3' });
@@ -1007,16 +1015,16 @@ class Component extends DCLogic {
     var phone = this.phone();
     var s = this.cur();
     var set = function (patch) { self.put(patch); };
-    var ANS = [3, 2, 1, 4, 5];
+    var ANS = [1, 2, 3, 4, 5];
     var TRAP = { 2: 'The roof is a triangle too.', 1: 'The wall holds triangles too.', 4: 'The wall has four corners, not three.', 5: 'Count only shapes with three corners.' };
     var RUNG = ['How many triangles does the line make in the wall?', 'Touch the corners of each shape: a triangle has three.', 'The roof is one shape. The line cuts the wall into two: how many corners has each?'];
     var tried = s.tried || [], lastTry = tried[tried.length - 1];
     if (s.stage === 'riddle') {
       s.ok = s.pick1 !== null;
-      s.verdict = s.pick1 !== null ? { kind: 'keep', title: 'Запомнено', text: 'You chose ' + s.pick1 + '. Let’s keep it, and come back to it at the end.' } : null;
+      s.verdict = s.pick1 !== null ? { kind: 'keep', title: 'Запомнено', text: 'Выбор — ' + s.pick1 + '. Сохраним его и вернёмся к нему в конце.' } : null;
     }
     if (s.stage === 'recog') {
-      var WHY = ['That one counts the gaps between lamps — it is Tasks on posts and gaps.', '', 'That one finds what comes next in a row — it is Tasks on patterns.'];
+      var WHY = ['That one counts the gaps between lamps — it is Posts and gaps.', '', 'That one finds what comes next in a row — it is What comes next.'];
       s.ok = s.recog === 1;
       s.verdict = s.recog === null ? null : (s.ok ? { kind: 'ok', title: 'Верно', text: 'Yes! A drawing of straight lines, and the question asks how many triangles hide in it.' } : { kind: 'no', title: 'Пока нет', text: WHY[s.recog] });
     }
@@ -1029,9 +1037,9 @@ class Component extends DCLogic {
     }
     if (s.stage === 'fork' && s.step === 1 && s.forkPick !== null) {
       var fp = FORKS[s.forkPick];
+      // An option picked says its words as a line of Pip, under the step's lines, its button tinted: no verdict.
       s.ok = !!fp.right;
-      s.role = fp.trap ? 'trap' : null;
-      s.verdict = s.ok ? { kind: 'keep', title: 'Подходит', text: fp.say } : { kind: 'no', title: 'Пока нет', text: fp.say };
+      s.verdict = null;
     }
 
     var L = phone ? {
@@ -1127,10 +1135,10 @@ class Component extends DCLogic {
       var stp = s.step;
       v.segs = plain(KEY_STMT);
       var KS = [
-        { role: 'Заметь', instr: phone ? 'Shade a piece, then tap the empty copy.' : 'Tap a piece to shade it, then tap the empty copy to keep it.', pip: 'My ruler cut the big triangle into small pieces. Keep each small piece on a copy of its own: tap a piece to shade it, then tap the empty copy.', hint: 'Touch its corners: one, two, three. How many pieces like it?' },
-        { role: 'Попробуй', instr: phone ? 'Shade two pieces side by side, then the empty copy.' : 'Shade two pieces side by side, then tap the empty copy. Find every such pair.', pip: 'Two pieces side by side can make a triangle too! Shade both and keep them on a copy. Find every such pair.', hint: 'Which two pieces lie on each side of this line?' },
+        { role: 'Заметь', instr: 'Tap a piece to shade it, then tap the empty copy to keep it.', pip: 'My ruler cut the big triangle into small pieces. Keep each small piece on a copy of its own: tap a piece to shade it, then tap the empty copy.', hint: 'Touch its corners: one, two, three. How many pieces like it?' },
+        { role: 'Попробуй', instr: 'Shade two pieces side by side, then tap the empty copy. Find every such pair.', pip: 'Two pieces side by side can make a triangle too! Shade both and keep them on a copy. Find every such pair.', hint: 'Which two pieces lie on each side of this line?' },
         { role: 'Вывод', instr: 'Tap how many triangles there are in all.', pip: 'Look at your copies and at the drawing. How many triangles are there in all? Tap the number in my box.', hint: 'Is the whole drawing a triangle too?' },
-        { role: 'В тетради', instr: phone ? 'Keep the triangle that has no copy yet.' : 'Keep the triangle that has no copy yet: shade its pieces, then tap the empty copy.', pip: 'In your notebook every triangle gets a drawing of its own, from the small ones to the whole. Which one has no copy yet?', hint: 'Which triangle has no copy yet? Look at the whole drawing.' }
+        { role: 'В тетради', instr: 'Keep the triangle that has no copy yet: shade its pieces, then tap the empty copy.', pip: 'In your notebook every triangle gets a drawing of its own, from the small ones to the whole. Which one has no copy yet?', hint: 'Which triangle has no copy yet? Look at the whole drawing.' }
       ];
       var ks = KS[stp - 1];
       v.instr = ks.instr; pip = [ks.pip]; hintText = ks.hint;
@@ -1146,13 +1154,13 @@ class Component extends DCLogic {
       var picked = s.forkPick;
       v.segs = plain('Pip stretched four rubber bands on the pegs. How many of them are squares?');
       if (s.step === 1) {
-        v.instr = phone ? 'How many are squares? Tap one in Pip’s panel.' : 'How many are squares? Tap one in Pip’s panel — Pip checks those bands.';
+        v.instr = 'How many are squares? Tap one in Pip’s panel — Pip checks those bands.';
         pip = ['Rubber bands on a peg board! Choose how many squares you see, and I check those bands: each side counted peg to peg, and a little square in each square corner.'];
         hintText = 'Count each side of the green one, peg to peg.';
-        v.hasChoices = true; v.choicesCaption = 'Сколько квадратов?';
-        // A phone has no room for three rows of words: the counts stand in one row.
-        if (phone) { v.choicesDir = 'row'; v.choiceFlex = '1'; v.choiceAlign = 'center'; }
-        v.choices = FORKS.map(function (f, j) { return choice(phone ? f.short : f.text, picked === j, f.right ? 'right' : 'wrong', function () { set({ forkPick: j, verdict: null, rings: [], ok: false, role: null, hint: false }); }); });
+        // Options as long as these stand a line each, on a phone too.
+        v.hasChoices = true; v.choicesCaption = 'Выбор';
+        v.choices = FORKS.map(function (f, j) { return choice(f.text, picked === j, f.right ? 'right' : 'wrong', function () { set({ forkPick: j, verdict: null, rings: [], ok: false, role: null, hint: false }); }); });
+        if (picked !== null) { afterOk.push(FORKS[picked].say); }
         nextLabel = 'Следующий шаг';
       } else {
         // A step of its own: the fork's options are gone, A and C stay checked.
@@ -1219,7 +1227,7 @@ class Component extends DCLogic {
       if (!s.boxed) {
         v.segs = plain(RIDDLE_STMT);
         var b1 = s.step === 1;
-        v.instr = b1 ? (phone ? 'Keep each half of the flag on a copy.' : 'Shade two pieces side by side, then tap the empty copy: keep each half of the flag.') : 'Tap how many triangles there are in all.';
+        v.instr = b1 ? 'Shade two pieces side by side, then tap the empty copy: keep each half of the flag.' : 'Tap how many triangles there are in all.';
         pip = [b1 ? 'My flag from the riddle! Two pieces side by side make half of the flag. Keep each half on a copy.' : 'Four small pieces, and your halves. How many triangles are there in all? Tap it in my box.'];
         hintText = b1 ? 'Which two pieces lie on each side of this line?' : 'Count the small pieces, then your copies.';
         if (s.ok && !b1) {
@@ -1241,8 +1249,7 @@ class Component extends DCLogic {
       }
     }
 
-    // A trap outside Ключ shows on the stage's chip: the steps of Развилка and Шкатулка have no row of steps.
-    if (s.role === 'trap' && s.stage !== 'key' && cur) { v.chip = { text: cur.name + ' · Ловушка', bg: '#FFF1EB', fg: '#C93400' }; }
+    // Only Ключ's steps have a role: Развилка and Шкатулка show no row of steps and no chip, a trap or not.
 
     // The panel itself.
     var G = { W: 0, H: 0, ink: [], labels: [], places: [], hasBox: false, hasCaption: false, sepY: 0, capX: 0, capY: 0, capW: 0, boxX: 0, boxY: 0, boxW: 0, boxH: 0, hasCopies: false, copySepY: 0, rings: [], wrong: [], shown: [], tags: [], hasSaid: false, saidY: 0, said: '' };
@@ -1392,13 +1399,13 @@ class Component extends DCLogic {
     var sec = function (title, text, items, drawing) { return { title: title, hasText: !!text, text: text || '', hasItems: !!items, items: (items || []).map(function (t) { return { text: t }; }), hasDrawing: !!drawing }; };
     v.adult = [
       sec('Today’s idea', 'Big figures hide in the drawing too. Count in order — the small pieces, then two together, then three, then the whole — so none is missed and none counted twice.'),
-      sec('Count in order', 'Number the small pieces; write each figure as its pieces, or draw the figure again for each one and shade it.', null, true),
+      sec('Count in order', 'Number the small pieces; write each figure as its pieces — 1, 2, 3, 1 + 2, 2 + 3, 1 + 2 + 3 —, or draw the figure again for each one and shade it.', null, true),
       sec('Spot such a task', null, ['a drawing of a few straight lines, or shapes on pegs or squared paper', '“how many triangles (squares) can you see?”', '“can you find …?”']),
       sec('Ask, don’t tell', null, ['“Touch its corners: how many?”', '“Do these two make a triangle together?”', '“Is the whole drawing one too?”', '“Turn the page: is it still a square?”']),
       sec('Mistakes, and what to say', null, ['Counts only the small pieces: “Do the big ones count too?”', 'Misses one that overlaps another: “Which ones use this piece?”', 'Counts one twice: “Is it on your list already?”', 'Takes a long shape for a square: “Are all its sides the same?”', 'Leaves out a square on its corner: “Turn the page round.”']),
       sec('Please don’t', null, ['point at the figures for the child', 'say the count', 'skip the order of sizes']),
       sec('A game for 5 minutes, no screen', 'Fold a paper square along both lines from corner to corner, open it, and hunt the triangles together, each one shaded on a new little drawing.'),
-      sec('How to praise', 'The way, not the answer: “You counted the small ones first, then the big ones.”')
+      sec('How to praise', 'The way, not the answer — “You counted the small ones first, then the big ones.”')
     ];
 
     return { L: L, v: v, G: G, inkDown: this.inkDown, inkMove: this.inkMove, inkUp: this.inkUp };
