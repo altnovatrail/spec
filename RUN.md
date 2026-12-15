@@ -71,7 +71,7 @@ The last done epic is E50, [docs/plan/E50.md](docs/plan/E50.md).
 | [x] | T741 | `spec`: `ship` сам перезапускает сбои инфраструктуры | Claude | да | — |
 | [x] | T742 | `spec` + `widgets` + `modules`: файл пинов репозитория и его исполнение в `ship` | Claude | да | — |
 | [ ] | T743 | `canvas` + `app` + `infra`: пины выпуска `spec` и деплоя — по файлу | Claude | да | T742 |
-| [ ] | T744 | `modules` + `api`: пины цепочки `module-kit` → `modules` → `api` — по файлу | Claude | да | T742 |
+| [x] | T744 | `modules` + `api`: пины цепочки `module-kit` → `modules` → `api` — по файлу | Claude | да | T742 |
 | [ ] | T745 | `spec`: `ship` ведёт независимые узлы рядом | Claude | да | T741, T742 |
 | [ ] | T746 | `spec`: `spec` в отгрузке первым — только при смене формата или протокола | Claude | да | T745 |
 | [x] | T747 | `module-kit`: бинарники macOS arm64 — вне проверок, которых ждёт слияние | я + Claude | да | — |
@@ -92,19 +92,6 @@ The last done epic is E50, [docs/plan/E50.md](docs/plan/E50.md).
   - `NOTICE` — рецепт `app` (`scripts/notice.ts`, что сейчас только проверяет, пишет) или правка `renotice` в `ship.mjs` — рекомендую рецепт `app`: правило `NOTICE` — его, и его тест его держит.
 - **Как проверить:** `xrepo test canvas --epic e51`, `xrepo test app --epic e51`; `just deploy-check` клона `infra`; `just orchestrator-test`; `/code-review high`.
 - **Разделы:** Д282, Д294, Д295; `undeployed` и `renotice` в `tools/orchestrator/ship.mjs`; README оркестратора, раздел о `xrepo`, `pin` и `ship`.
-
-#### T744. `modules` + `api`: пины цепочки `module-kit` → `modules` → `api` — по файлу
-
-- **Цель:** выпуски `module-kit`, `canvas`, `sim` и `modules` поднимают пины следующих в `ship` сами — окна W1–W4 отгрузки E50.
-- **Сделать:**
-  - `modules`: на выпуск `module-kit` — его версия и суммы архивов по архитектурам в `.devcontainer/Dockerfile`; на выпуск `canvas` — версия и сумма генератора `canvas`; на оба — их проверенные файлы в контейнере `modules`, чтобы повторный гейт `ship` шёл на них (Д349); на выпуск `sim` — `SIM_TAG` и `SIM_COMMIT` CI `modules`;
-  - `api`: на выпуск `modules` — `modules.json` (`release` и sha256 `module-index.json`), затем `just ci-modules`; решение `api`, что называет выпуск модулей (R92 `api`), переписать так, чтобы оно называло файл, а не значение, — тогда пин его не трогает;
-  - записи в файлах пинов T742; тесты рецептов в репозиториях; README оркестратора и R166.
-- **Решить при планировании:**
-  - файлы в контейнере `modules`: (a) рецепт кладёт проверенные файлы выпуска на место тех, что поставил `Dockerfile`, — рекомендую: секунды, без сокета; (b) пересборка контейнера `orchestrator rebuild modules` внутри `ship` — минуты и сокет Docker; (c) гейт `modules` на сборках клонов (`PATH`, `CANVAS_LIB`) — только до выпуска, после него `ship` гейтит без проводки;
-  - другие зависимые `module-kit` с версией в файлах (`tutor`: золотой `internal/report/testdata/reading-stub.jsonl`) — запись в их файле пинов в этой задаче или долг их репозитория; рекомендую долг: `tutor` не в эпике.
-- **Как проверить:** `xrepo test modules --epic e51`, `xrepo test api --epic e51`; `just orchestrator-test`; `docs-check-repo` в `modules` и `api`; `/code-review high`.
-- **Разделы:** Д349; «Сделано (отгрузка)» T740 — остановки `modules` и `api`; R92 `api`.
 
 #### T745. `spec`: `ship` ведёт независимые узлы рядом
 
