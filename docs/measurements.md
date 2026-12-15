@@ -620,6 +620,7 @@ Next check of Claude Code's changelog: by 2027-02-12.
 | `-workspaces-spec` — epic E48, at its archive | 2026-12-12T19:31 … 2026-12-13T16:08 | 12 | 1,058 / 205 | 170.8 / 90.5 | 1 | $76.13 | 133.4 |
 | `-workspaces-spec` — epic E38, before its gate and ship | 2026-12-13T16:08 … 2026-12-14T07:32 | 10 | 1,349 / 5,847 | 191.4 / 171.5 | 15 | $461.65 | 151.3 |
 | `-workspaces-spec` — epic E49, before its ship | 2026-12-14T07:32 … 2026-12-15T01:03 | 2 | 485 / 9,575 | 220.5 / 171.4 | 18 | $645.51 | 162.1 |
+| `-workspaces-spec` — epic E50, before its ship | 2026-12-15T01:03 … 2026-12-15T11:57 | 3 | 607 / 5,888 | 201.6 / 165.6 | 10 | $391.22 | 135.3 |
 
 #### 1.9.2. What the rows say
 
@@ -662,6 +663,7 @@ Next check of Claude Code's changelog: by 2027-02-12.
 - E48: from E47's archive to its own; 10% below the reference; no raise.
 - E38: from E48's archive to the measurement in its last task, before the end of `rules`' lesson and the gate, ship and archive, which the next row holds; by the word «автономно», the orchestrator with a subagent for each task, the other repositories' clones in its container; 1% above the reference, 7% above among the first 80; no raise.
 - E49: from E38's measurement, with E38's gate and ship, to the measurement in its last task, before its ship; by the word «автономно», the orchestrator with a subagent for each part of a task, the other repositories' clones in its container; 16% above the reference, 14% above among the first 80; no raise.
+- E50: from E49's measurement, with E49's ship, to the measurement in its last task, before its gate and ship; by the word «автономно», the orchestrator with a subagent for each part of a task, the other repositories' clones in its container; 6% above the reference, 5% below among the first 80; no raise.
 - The monthly row of `module-kit` needs the fix of 2026-11-12: a path the user may not look at is not a file for the recipe, and the report is printed (`tools/tokens/report.mjs`, `fileCheck`).
 
 ### 1.10. After E10: what each change gave

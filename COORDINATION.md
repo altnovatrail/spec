@@ -76,6 +76,6 @@ The coordinator — a session of `spec` started by «Что дальше по CO
 
 | Статус | № | Репозиторий | Задачи там | Что нужно | Зависит от |
 |---|---|---|---|---|---|
-| [ ] | 7.74 | `widgets` | задачи нет | свой job `browsers` в `.github/workflows/ci.yml` — убрать: `firefox` и `vectors` — входом `typescript.yml` с релиза `.github`; имена «TypeScript / firefox» и «TypeScript / vectors» те же, ruleset `main` уже их держит (В43 `widgets`) | 2.8 |
+| [ ] | 7.74 | `widgets` | задачи нет | свой job `browsers` в `.github/workflows/ci.yml` — убрать: его пять проверок (`ci-vectors`, `ci-vectors-even`, `ci-webkit-vectors`, `ci-firefox`, `ci-firefox-vectors`) — входом `typescript.yml` с релиза `.github`; имена «TypeScript / <проверка>» те же; в ruleset `main` их пока нет — их ставит автор (В43 `widgets`) | 2.8 |
 | [ ] | 7.75 | `widgets` | задачи нет | цели `cells` для состояний шага 4 ключей уроков `positions`, `cutting` и `mirror-and-turn` — полоса заполнена и пройдена, разрез нарисован, карточка повёрнута без выбранной картинки, — чтобы гейт `modules` доказал ожидаемое состояние шага его своей целью; векторы сцены; релиз | — |
 | [ ] | 7.76 | `widgets` | задачи нет | по анализу measurements 1.20 (R145): `run/QUESTIONS.md` — убрать 76 строк «В реестр spec», записанных в `run/INBOX.md` `spec`; что ещё делать и чего нет в строках здесь (копия `format/`, руководство, ручки карточек) — строками `run/DEBT.md`; ни одна строка не ждёт доставки `spec` — по правилу самой таблицы 3; снять лимит `run/QUESTIONS.md` | — |
