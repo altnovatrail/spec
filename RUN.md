@@ -69,7 +69,7 @@ The last done epic is E50, [docs/plan/E50.md](docs/plan/E50.md).
 | Status | ID | Task | Who | Plan | Depends on |
 |---|---|---|---|---|---|
 | [x] | T741 | `spec`: `ship` сам перезапускает сбои инфраструктуры | Claude | да | — |
-| [ ] | T742 | `spec` + `widgets` + `modules`: файл пинов репозитория и его исполнение в `ship` | Claude | да | — |
+| [x] | T742 | `spec` + `widgets` + `modules`: файл пинов репозитория и его исполнение в `ship` | Claude | да | — |
 | [ ] | T743 | `canvas` + `app` + `infra`: пины выпуска `spec` и деплоя — по файлу | Claude | да | T742 |
 | [ ] | T744 | `modules` + `api`: пины цепочки `module-kit` → `modules` → `api` — по файлу | Claude | да | T742 |
 | [ ] | T745 | `spec`: `ship` ведёт независимые узлы рядом | Claude | да | T741, T742 |
@@ -77,23 +77,6 @@ The last done epic is E50, [docs/plan/E50.md](docs/plan/E50.md).
 | [x] | T747 | `module-kit`: бинарники macOS arm64 — вне проверок, которых ждёт слияние | я + Claude | да | — |
 | [x] | T748 | `widgets`: свой предел времени у теста по всем векторам вида — проверкой до гейта | Claude | — | — |
 | [ ] | T749 | Закрытие эпика: гейт, отгрузка новым `ship`, замер | я + Claude | — | T741–T748 |
-
-#### T742. `spec` + `widgets` + `modules`: файл пинов репозитория и его исполнение в `ship`
-
-- **Цель:** что поднять на выпуск другого репозитория, говорит сам зависимый репозиторий, в своём файле; `ship` исполняет это по `SHA256SUMS` выпуска, принятому `release-verify`, и сам больше не знает частностей репозиториев.
-- **Сделать:**
-  - `spec`: контракт файла пинов — на каждый репозиторий-источник: какие файлы его выпуска нужны (имена в его `SHA256SUMS`), рецепт `just` зависимого, что их кладёт и пишет пины, и пути, которые рецепт пишет; схема файла в `tools/orchestrator/` и проверка его при `ship`;
-  - `ship.mjs`: после выпуска источника — `SHA256SUMS` и подпись в `.stand/release-<dependent>-<repo>/`, `release-verify` в контейнере зависимого, названные файлы скачаны и сверены с суммами (как `keptOf` сейчас), рецепт в контейнере зависимого с тегом и папкой, пути — в коммит `Pin <repo> <tag>`; рецепт упал или файл не в суммах — стоп до записи;
-  - `dependsOn` и `orderOf` читают и файл пинов: зависимость по пину считается, как по `go.mod`, `package.json` и подмодулю (`api` → `modules`, `modules` → `module-kit`, `canvas`, `sim`, `infra` → `api`, `app`);
-  - `KEPT` и `AFTER_PIN` уходят из `ship.mjs` в файлы пинов `modules` (копия `SHA256SUMS` `widgets` и его бандлы) и `widgets` (рецепты `widget-protocol`, `random-vectors`, `protocol-types` на выпуск `spec`) — поведение то же;
-  - тесты на выдуманном мире: рецепт пишет пины, файл не в суммах — стоп, рецепт упал — стоп, порядок по файлу; README оркестратора и R166.
-- **Решить при планировании:**
-  - где файл — рекомендую `.github/pins.json`, рядом с `.github/codecov.yml`, который гейт уже читает; отказ — только рецепты `justfile`: `ship` не узнает зависимость, не запустив `just`;
-  - рецепт зависимого или декларативная замена «файл, шаблон, значение» — рекомендую рецепт: зависимый знает свои файлы (`scripts/legal.ts`, `Dockerfile`, `modules.json`), их проверяют его тесты, и только рецепт умеет положить файлы в контейнер (T744); отказ — шаблоны: хрупки к форматированию и не умеют шагов;
-  - нужен ли файл в `repo-template/` — рекомендую нет: файл необязателен, репозиторий без пинов его не держит.
-- **Не делать:** пины `canvas`, `app`, `infra`, `modules`, `api` сверх того, что делали `KEPT` и `AFTER_PIN`, — T743, T744.
-- **Как проверить:** `just orchestrator-test`; `xrepo test widgets --epic e51`, `xrepo test modules --epic e51`; `just docs-check`, `docs-check-repo` в `widgets` и `modules`; `/code-review high`.
-- **Разделы:** `tools/orchestrator/README.md` — раздел о `xrepo`, `pin` и `ship`; `pinOne`, `keptOf`, `KEPT`, `AFTER_PIN`, `dependsOn`, `orderOf` в `tools/orchestrator/ship.mjs`; R166.
 
 #### T743. `canvas` + `app` + `infra`: пины выпуска `spec` и деплоя — по файлу
 

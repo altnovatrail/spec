@@ -1,0 +1,35 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "The pins of a repository",
+  "description": "A NovaTrail repository's .github/pins.json: what it raises once another repository of NovaTrail releases, by the repository released. xrepo's ship orders the repositories by it, as by go.mod, package.json and the submodule spec; once the release is out, it downloads the files named into the epic's .stand/release-<dependent>-<repository>/ and verifies them — a repository of the shared release by its SHA256SUMS, whose signature spec's release-verify accepts, which comes into the folder with its signature; spec by each file's own signature, which comes beside it —, then runs `just <recipe> <tag> <folder>` in the dependent's container, from its root, and commits the paths with the rest of the pin as `Pin <repository> <tag>`. A name that matches no file of the release, a file not as signed, a recipe that fails, or a change outside the paths stops the pin, which takes back what it wrote in the clone's tree. A repository with nothing to raise has no such file.",
+  "type": "object",
+  "propertyNames": {
+    "description": "The repository whose release the pin follows: one whose releases ship waits for, but infra, which ship takes last.",
+    "enum": [".github", "api", "app", "canvas", "engine", "learner-model", "module-kit", "modules", "sim", "skill-map", "spec", "tutor", "widgets"]
+  },
+  "additionalProperties": {
+    "type": "object",
+    "properties": {
+      "files": {
+        "description": "The files of the release the recipe needs, each a name in the release or a pattern of them, `*` any run of characters and `?` any one, each matching one file at least; none by default, and then nothing is downloaded and the folder is empty.",
+        "type": "array",
+        "uniqueItems": true,
+        "items": { "type": "string", "pattern": "^[\\w*?][\\w.*?-]*$" }
+      },
+      "recipe": {
+        "description": "The recipe of the repository's own justfile that lays the files and writes the pins: it takes the release's tag and the folder of its verified files, and fails, writing nothing, when it cannot pin.",
+        "type": "string",
+        "pattern": "^[A-Za-z_][\\w-]*$"
+      },
+      "paths": {
+        "description": "The files and folders of the clone the recipe writes, relative to its root, committed with the pin; nothing else may change.",
+        "type": "array",
+        "minItems": 1,
+        "uniqueItems": true,
+        "items": { "type": "string", "pattern": "^(?!\\.git(/|$))(?!(.*/)?\\.\\.?(/|$))[\\w.][\\w.@+-]*(/[\\w.][\\w.@+-]*)*$" }
+      }
+    },
+    "required": ["recipe", "paths"],
+    "additionalProperties": false
+  }
+}

@@ -22,9 +22,13 @@ import { container, host, HOST } from "./fakes.mjs";
 // hit, or missed where "<repo>:cover" is "miss". release-files writes dist/module-index.json, which
 // names its arguments, the modules of modules/ and what `module-kit --version` of the PATH says,
 // or fails when XREPO_TEST_MODULES_FAIL is set, or runs until SIGINT when XREPO_TEST_MODULES_SLOW is.
-// widget-protocol and random-vectors, widgets' copies from spec's release at the tag spec/ is on,
-// write widget-protocol/VERSION and format/vectors.yaml as spec/tree.txt there, and protocol-types
-// shell/messages.ts.
+// The recipes of the made-up .github/pins.json, which take the release's tag and the folder of its
+// files: widgets' pin-spec, its copies from spec's release at the tag spec/ is on, writes
+// widget-protocol/VERSION, format/vectors.yaml and shell/messages.ts as spec/tree.txt there;
+// modules' pin-widgets lays each file of widgets/withdrawn-bundles.json and modules/*/widgets/ it
+// tracks from the folder, and the folder's SHA256SUMS in widgets/, or fails, writing nothing, when
+// the folder lacks one. Either fails where XREPO_TEST_GATE says "fail" of it, and with "outside"
+// writes a file of no path of the pins too.
 const JUST = `#!/usr/bin/env node
 const fs = require("node:fs");
 const http = require("node:http");
@@ -34,7 +38,7 @@ let argv = process.argv.slice(2);
 if (argv[0] === "-f") argv = argv.slice(2);
 const [recipe] = argv;
 const repo = path.basename(process.cwd());
-fs.appendFileSync(process.env.FAKE_DOCKER + "/just.jsonl", JSON.stringify({ cwd: process.cwd(), recipe, ai: process.env.API_DEV_APP_AI ?? null, modules: process.env.API_DEV_MODULES_DIR ?? null, goflags: process.env.GOFLAGS ?? null, allowed: process.env.ALLOWED_LICENSES ?? null }) + "\\n");
+fs.appendFileSync(process.env.FAKE_DOCKER + "/just.jsonl", JSON.stringify({ cwd: process.cwd(), recipe, args: argv.slice(1), ai: process.env.API_DEV_APP_AI ?? null, modules: process.env.API_DEV_MODULES_DIR ?? null, goflags: process.env.GOFLAGS ?? null, allowed: process.env.ALLOWED_LICENSES ?? null }) + "\\n");
 const gate = JSON.parse(process.env.XREPO_TEST_GATE || "{}");
 const report = () => {
   const count = gate[repo + ":cover"] === "miss" ? 0 : 1;
@@ -56,10 +60,22 @@ if (recipe === "_install" || recipe === "_tasks-install") {
 } else if (recipe === "build") {
   fs.mkdirSync("lib", { recursive: true });
   if (fs.existsSync("tree.txt")) fs.copyFileSync("tree.txt", "lib/tree.txt");
-} else if (recipe === "widget-protocol" || recipe === "random-vectors" || recipe === "protocol-types") {
-  const file = { "widget-protocol": "widget-protocol/VERSION", "random-vectors": "format/vectors.yaml", "protocol-types": "shell/messages.ts" }[recipe];
-  fs.mkdirSync(path.dirname(file), { recursive: true });
-  fs.copyFileSync("spec/tree.txt", file);
+} else if (recipe === "pin-spec" || recipe === "pin-widgets") {
+  if (gate[repo + ":" + recipe] === "fail") { console.error(recipe + ": refused"); process.exit(1); }
+  if (gate[repo + ":" + recipe] === "outside") fs.writeFileSync("stray.txt", "stray\\n");
+  if (recipe === "pin-spec") {
+    for (const file of ["widget-protocol/VERSION", "format/vectors.yaml", "shell/messages.ts"]) {
+      fs.mkdirSync(path.dirname(file), { recursive: true });
+      fs.copyFileSync("spec/tree.txt", file);
+    }
+  } else {
+    const [, tag, folder] = argv;
+    const kept = execFileSync("git", ["ls-files", "--", "widgets/withdrawn-bundles.json", ":(glob)modules/*/widgets/*"], { encoding: "utf8" }).split("\\n").filter(Boolean);
+    const missing = kept.map((f) => path.basename(f)).filter((n) => !fs.existsSync(path.join(folder, n)));
+    if (missing.length) { console.error("pin-widgets: widgets " + tag + " holds no " + missing.join(", ") + ", which modules keeps"); process.exit(1); }
+    for (const f of kept) fs.copyFileSync(path.join(folder, path.basename(f)), f);
+    fs.copyFileSync(path.join(folder, "SHA256SUMS"), "widgets/SHA256SUMS");
+  }
 } else if (recipe === "dev-app") {
   // A run on the models logs the cost of each call, as api does.
   if (process.env.API_DEV_APP_AI === "1") for (let i = 0; i < 2; i += 1) console.log(JSON.stringify({ msg: "ai call", cost_micro_usd: 1500, billed: true }));
@@ -109,7 +125,8 @@ if (recipe === "_install" || recipe === "_tasks-install") {
 `;
 
 // The stand-in of go: writes down its arguments and where, and fails in a folder that holds FAIL;
-// go get raises go.mod's requirements to the versions named; go build -o <file> writes a program
+// go get raises go.mod's requirements to the versions named, and writes go.stray beside it in a
+// folder that holds STRAY; go build -o <file> writes a program
 // that says "module-kit <version>", the version of its -X main.version=.
 const GO = `#!/usr/bin/env node
 const fs = require("node:fs");
@@ -119,6 +136,7 @@ if (args[0] === "get") {
   let mod = fs.readFileSync("go.mod", "utf8");
   for (const a of args.slice(1)) { const [m, v] = a.split("@"); mod = mod.replace(new RegExp("(^|\\\\s)" + m.replace(/[.]/g, "\\\\.") + " v\\\\S+", "m"), "$1" + m + " " + v); }
   fs.writeFileSync("go.mod", mod);
+  if (fs.existsSync("STRAY")) fs.writeFileSync("go.stray", "stray\\n");
 }
 if (args[0] === "build" && args.includes("-o") && !fs.existsSync("FAIL")) {
   const version = /-X main\\.version=(\\S+)/.exec(args.join(" "))?.[1] ?? "dev";
@@ -186,7 +204,8 @@ const PATCHCOV = Object.fromEntries(["patchcov/main.mjs", "patchcov/patchcov.mjs
 const requires = (list) => `require (\n${list.map((m) => `\tgithub.com/altnovatrail/${m}`).join("\n")}\n)\n`;
 
 // The origins' files: Go modules that require each other, and the packages of app, canvas and
-// widgets; modules keeps files of a release of widgets, which its package.json pins.
+// widgets; modules keeps files of a release of widgets, which its package.json pins, by its
+// .github/pins.json, and widgets copies spec's by its own.
 const ORIGINS = {
   spec: {
     "go.mod": "module github.com/altnovatrail/spec\n\ngo 1.27.4\n",
@@ -209,6 +228,7 @@ const ORIGINS = {
     "widgets/SHA256SUMS": "widgets v0.3.0\n",
     "widgets/withdrawn-bundles.json": "widgets v0.3.0\n",
     "modules/olympiad-tasks-1/widgets/cards.html": "widgets v0.3.0\n",
+    ".github/pins.json": JSON.stringify({ widgets: { files: ["withdrawn-bundles.json", "*.html", "*.bundle.json", "*.handles.json"], recipe: "pin-widgets", paths: ["widgets", "modules"] } }),
     ".devcontainer/Dockerfile": "FROM x\nARG MODULE_KIT_VERSION=v0.3.0\n", "modules/olympiad-tasks-1/module.yaml": "id: x\n", "courses/olympiad-tasks.yaml": "title: x\n" },
   api: {
     "go.mod": `module github.com/altnovatrail/api\n\ngo 1.27.4\n\n${requires(["engine v0.1.8", "module-kit v0.3.16 // indirect", "spec v0.19.4", "spec/contracts v0.19.4"])}\nrequire github.com/altnovatrail/tutor v0.1.59\n`,
@@ -227,7 +247,7 @@ const ORIGINS = {
     "package.json": JSON.stringify({ dependencies: { "@altnovatrail/canvas": "0.3.36", "@altnovatrail/contracts": "0.19.4", "@altnovatrail/skill-map": "0.1.20" }, devDependencies: { "@altnovatrail/spec": "0.19.4" } }),
   },
   "skill-map": { ".gitignore": "/node_modules/\n/lib/\n/coverage/\n", "tree.txt": "map first\n", "package.json": JSON.stringify({ name: "@altnovatrail/skill-map", version: "0.0.0", dependencies: { "@altnovatrail/spec": "0.19.4" } }) },
-  widgets: { ".gitignore": "/node_modules/\n/lib/\n/coverage/\n", "tree.txt": "widgets first\n", "CLAUDE.md": "# widgets\n\n- `spec/` — spec at `v0.19.4`.\n", "package.json": JSON.stringify({ name: "@altnovatrail/widgets", version: "0.0.0" }) },
+  widgets: { ".gitignore": "/node_modules/\n/lib/\n/coverage/\n", "tree.txt": "widgets first\n", ".github/pins.json": JSON.stringify({ spec: { recipe: "pin-spec", paths: ["widget-protocol", "format", "shell/messages.ts"] } }), "CLAUDE.md": "# widgets\n\n- `spec/` — spec at `v0.19.4`.\n", "package.json": JSON.stringify({ name: "@altnovatrail/widgets", version: "0.0.0" }) },
   canvas: { ".gitignore": "/node_modules/\n/lib/\n/coverage/\n", "tree.txt": "canvas first\n", "package.json": JSON.stringify({ name: "@altnovatrail/canvas", version: "0.0.0", dependencies: { "@altnovatrail/spec": "0.19.4" } }) },
 };
 

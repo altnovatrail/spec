@@ -79,8 +79,8 @@ test("widgets ships after spec, its submodule, and before modules, which pins it
   assert.deepEqual(orderOf(dir, ["modules", "widgets", "spec"]), ["spec", "widgets", "modules"]);
 });
 
-test("widgets pinned to spec copies spec's widget protocol and the format's vectors and writes the protocol's types by its recipes, and commits them with the pin", async (t) => {
-  const { w, g, widgets } = await widgetsEpic(t);
+test("widgets pinned to spec runs the recipe its pins name, which copies spec's widget protocol and the format's vectors and writes the protocol's types, and commits its paths with the pin", async (t) => {
+  const { w, g, dir, widgets } = await widgetsEpic(t);
   write(w.origin("spec"), { "tree.txt": "second\n" });
   commit(w.origin("spec"), "spec: v0.20.1");
   git(w.origin("spec"), ["tag", "v0.20.1"]);
@@ -88,7 +88,10 @@ test("widgets pinned to spec copies spec's widget protocol and the format's vect
   const before = w.calls("just").length;
   const pin = await run(w, ["xrepo", "pin", "spec", "v0.20.1"]);
   assert.equal(pin.status, 0, pin.err);
-  assert.deepEqual(w.calls("just").slice(before).filter((c) => c.cwd === widgets).map((c) => c.recipe), ["widget-protocol", "random-vectors", "protocol-types"]);
+  // Its pins name no file of the release: nothing is downloaded, and the recipe gets an empty folder.
+  const folder = path.join(dir, ".stand", "release-widgets-spec");
+  assert.deepEqual(w.calls("just").slice(before).filter((c) => c.cwd === widgets).map((c) => [c.recipe, ...c.args]), [["pin-spec", "v0.20.1", folder]]);
+  assert.deepEqual(fs.readdirSync(folder), []);
   assert.equal(read(path.join(widgets, "widget-protocol", "VERSION")), "second\n");
   assert.equal(read(path.join(widgets, "format", "vectors.yaml")), "second\n");
   // The tag before is the one the submodule's link names: CLAUDE.md's line of spec moves with it.
@@ -105,8 +108,90 @@ test("widgets pinned to spec copies spec's widget protocol and the format's vect
 
 const sha256 = (text) => createHash("sha256").update(text).digest("hex");
 
-test("modules pinned to widgets takes the files of the release it keeps, verified by their SHA256SUMS, and refuses a file the sums do not hold", async (t) => {
-  const files = { "withdrawn-bundles.json": "withdrawn v0.4.0\n", "cards.html": "cards v0.4.0\n", "cards.bundle.json": "bundle v0.4.0\n" };
+test("a pin's recipe that writes outside its paths, or fails, stops the pin, and the clone is as it was; run again, the pin begins anew", async (t) => {
+  const { w, g, widgets } = await widgetsEpic(t);
+  write(w.origin("spec"), { "tree.txt": "second\n" });
+  commit(w.origin("spec"), "spec: v0.20.1");
+  git(w.origin("spec"), ["tag", "v0.20.1"]);
+  g.tags.set("spec", ["v0.20.1"]);
+  const head = git(widgets, ["rev-parse", "HEAD"]).trim();
+  for (const [how, why] of [["outside", /widgets: the pin of spec v0\.20\.1 wrote stray\.txt, outside what it commits and the paths its \.github\/pins\.json names/], ["fail", /widgets: just pin-spec v0\.20\.1 failed, and the pin wrote nothing: [^]*pin-spec: refused/]]) {
+    w.deps.env = { ...w.deps.env, XREPO_TEST_GATE: JSON.stringify({ "widgets:pin-spec": how }) };
+    const pin = await run(w, ["xrepo", "pin", "spec", "v0.20.1"]);
+    assert.equal(pin.status, 1);
+    assert.match(pin.err, why);
+    assert.equal(git(widgets, ["status", "--porcelain", "--ignore-submodules=all"]).trim(), "", how);
+    assert.equal(git(widgets, ["rev-parse", "HEAD"]).trim(), head);
+    assert.equal(read(path.join(widgets, "CLAUDE.md")), "# widgets\n\n- `spec/` — spec at `v0.19.4`.\n");
+    assert.ok(!fs.existsSync(path.join(widgets, "widget-protocol")));
+  }
+  w.deps.env = { ...w.deps.env, XREPO_TEST_GATE: "{}" };
+  const pin = await run(w, ["xrepo", "pin", "spec", "v0.20.1"]);
+  assert.equal(pin.status, 0, pin.err);
+  assert.match(git(widgets, ["log", "-1", "--format=%s", "HEAD"]).trim(), /^Pin spec v0\.20\.1$/);
+  assert.equal(read(path.join(widgets, "widget-protocol", "VERSION")), "second\n");
+});
+
+test("a pin with no file of pins that writes outside what it commits stops too, and says so without naming pins", async (t) => {
+  const w = await world(t);
+  const g = github(w);
+  Object.assign(w.deps, { identity: ID, gh: g.gh, fetch: g.fetch, pollMs: 1 });
+  await run(w, ["xrepo", "up", "e1", "tutor", "module-kit"]);
+  g.tags.set("module-kit", ["v0.3.18"]);
+  const tutor = path.join(w.epics, "e1", "tutor");
+  write(tutor, { STRAY: "go get writes go.stray here\n" });
+  const head = commit(tutor, "tutor: a folder where go get strays");
+  const pin = await run(w, ["xrepo", "pin", "module-kit", "v0.3.18"]);
+  assert.equal(pin.status, 1);
+  assert.match(pin.err, /tutor: the pin of module-kit v0\.3\.18 wrote go\.stray, outside what it commits$/m);
+  assert.equal(git(tutor, ["status", "--porcelain"]).trim(), "");
+  assert.equal(git(tutor, ["rev-parse", "HEAD"]).trim(), head);
+  assert.match(read(path.join(tutor, "go.mod")), /module-kit v0\.3\.16/);
+});
+
+test("a pin of spec's files gets each with its own signature beside it, verified by release-verify; a name with no file or no signature stops it", async (t) => {
+  const { w, g, dir, widgets } = await widgetsEpic(t);
+  git(w.origin("spec"), ["tag", "v0.20.1"]);
+  g.tags.set("spec", ["v0.20.1"]);
+  const pins = (files) => {
+    write(widgets, { ".github/pins.json": JSON.stringify({ spec: { files, recipe: "pin-spec", paths: ["widget-protocol", "format", "shell/messages.ts"] } }) });
+    commit(widgets, "widgets: its pins");
+  };
+  pins(["deployment-*.tar.gz", "legal-?.tar.gz"]);
+  assert.match((await run(w, ["xrepo", "pin", "spec", "v0.20.1"])).err, /widgets: the release spec v0\.20\.1 lists no file named legal-\?\.tar\.gz, which its \.github\/pins\.json names/);
+  pins(["SHA256SUMS"]);
+  assert.match((await run(w, ["xrepo", "pin", "spec", "v0.20.1"])).err, /widgets: SHA256SUMS of spec v0\.20\.1 has no signature beside it/);
+  pins(["deployment-*.tar.gz"]);
+  const pin = await run(w, ["xrepo", "pin", "spec", "v0.20.1"]);
+  assert.equal(pin.status, 0, pin.err);
+  const folder = path.join(dir, ".stand", "release-widgets-spec");
+  assert.deepEqual(fs.readdirSync(folder).sort(), ["deployment-1.tar.gz", "deployment-1.tar.gz.sigstore.json"]);
+  assert.equal(read(path.join(folder, "deployment-1.tar.gz")), "spec v0.20.1: deployment-1.tar.gz\n");
+  assert.ok(w.calls("just").some((c) => c.recipe === "release-verify" && c.cwd === widgets && c.args.join(" ") === `spec v0.20.1 ${folder}/deployment-1.tar.gz`));
+});
+
+test("a clone's pins are held to their schema wherever they are read: at the order of a ship and at a pin", async (t) => {
+  const { w, dir, modules } = await widgetsEpic(t);
+  write(modules, { ".github/pins.json": JSON.stringify({ widgets: { recipe: "pin-widgets", paths: ["../x"] } }) });
+  assert.throws(() => orderOf(dir, ["modules", "widgets"]), /modules: \.github\/pins\.json is not by pins\.schema\.json: widgets: paths: not a list of paths/);
+  write(modules, { ".github/pins.json": "{" });
+  assert.throws(() => dependsOn(dir, "modules"), /modules: \.github\/pins\.json is not JSON/);
+  commit(modules, "modules: pins not JSON");
+  assert.match((await run(w, ["xrepo", "pin", "widgets", "v0.4.0"])).err, /modules: \.github\/pins\.json is not JSON/);
+});
+
+test("a repository its pins name comes before it in the order, as one its go.mod requires", async (t) => {
+  const w = await world(t);
+  await run(w, ["xrepo", "up", "e1", "api", "modules"]);
+  const dir = path.join(w.epics, "e1");
+  assert.deepEqual(orderOf(dir, ["modules", "api"]), ["api", "modules"]);
+  write(path.join(dir, "api"), { ".github/pins.json": JSON.stringify({ modules: { files: ["module-index.json"], recipe: "pin-modules", paths: ["modules.json"] } }) });
+  assert.ok(dependsOn(dir, "api").has("modules"));
+  assert.deepEqual(orderOf(dir, ["modules", "api"]), ["modules", "api"]);
+});
+
+test("modules pinned to widgets gets the files its pins name, verified by their SHA256SUMS, and its recipe lays those it keeps; a name the sums lack, a file not as listed or a recipe that fails stops the pin, which writes nothing", async (t) => {
+  const files = { "withdrawn-bundles.json": "withdrawn v0.4.0\n", "cards.html": "cards v0.4.0\n", "cards.bundle.json": "bundle v0.4.0\n", "cards.handles.json": "handles v0.4.0\n" };
   const sums = (of) => Object.entries(of).map(([name, text]) => `${sha256(text)}  ${name}\n`).join("");
   const assets = { widgets: { ...files, "SHA256SUMS": sums(files), "SHA256SUMS.sigstore.json": "{}\n" } };
   const { w, g, dir, modules } = await widgetsEpic(t, assets);
@@ -117,17 +202,28 @@ test("modules pinned to widgets takes the files of the release it keeps, verifie
   let pin = await run(w, ["xrepo", "pin", "widgets", "v0.4.0"]);
   assert.equal(pin.status, 1);
   assert.match(pin.err, /modules: cards\.html of widgets v0\.4\.0 is not the file its SHA256SUMS lists/);
-  assets.widgets.SHA256SUMS = sums({ "withdrawn-bundles.json": files["withdrawn-bundles.json"] });
+  const { "withdrawn-bundles.json": _, ...rest } = files;
+  assets.widgets.SHA256SUMS = sums(rest);
   pin = await run(w, ["xrepo", "pin", "widgets", "v0.4.0"]);
-  assert.match(pin.err, /modules: the SHA256SUMS of widgets v0\.4\.0 lists no cards\.html, which modules keeps/);
+  assert.match(pin.err, /modules: the SHA256SUMS of widgets v0\.4\.0 lists no file named withdrawn-bundles\.json, which its \.github\/pins\.json names/);
   assert.equal(git(modules, ["status", "--porcelain"]).trim(), "");
   assert.equal(git(modules, ["rev-parse", "HEAD"]).trim(), head);
-  // A file whose name could be no asset's goes into gh as no pattern.
-  write(modules, { "modules/olympiad-tasks-1/widgets/-x": "x\n" });
-  commit(modules, "modules: a file of an odd name");
-  assert.match((await run(w, ["xrepo", "pin", "widgets", "v0.4.0"])).err, /modules: -x is not the name of an asset of a release/);
-  git(modules, ["rm", "--quiet", "--", "modules/olympiad-tasks-1/widgets/-x"]);
-  commit(modules, "modules: no file of an odd name");
+  // A file the sums list under a name that could be no asset's goes into gh as no pattern.
+  assets.widgets.SHA256SUMS = sums({ ...files, "-x.html": "x\n" });
+  assert.match((await run(w, ["xrepo", "pin", "widgets", "v0.4.0"])).err, /modules: -x\.html is not the name of an asset of a release/);
+  // The release holds no cards.html, which a module keeps: modules' recipe refuses, and what the pin
+  // wrote before it — package.json and the lock file — is taken back.
+  const { "cards.html": __, ...noCards } = files;
+  write(modules, { "node_modules/.installed-from": "the lock file before\n" });
+  Object.assign(assets.widgets, { "bars.html": "bars v0.4.0\n", SHA256SUMS: sums({ ...noCards, "bars.html": "bars v0.4.0\n" }) });
+  pin = await run(w, ["xrepo", "pin", "widgets", "v0.4.0"]);
+  assert.equal(pin.status, 1);
+  assert.match(pin.err, /modules: just pin-widgets v0\.4\.0 failed, and the pin wrote nothing: [^]*widgets v0\.4\.0 holds no cards\.html, which modules keeps/);
+  assert.equal(git(modules, ["status", "--porcelain"]).trim(), "");
+  assert.equal(git(modules, ["rev-parse", "HEAD"]).trim(), head);
+  assert.equal(JSON.parse(read(path.join(modules, "package.json"))).devDependencies["@altnovatrail/widgets"], "0.3.0");
+  // The packages npm installed are of the release, so the next install takes the lock file again.
+  assert.ok(!fs.existsSync(path.join(modules, "node_modules", ".installed-from")));
 
   Object.assign(assets.widgets, files, { SHA256SUMS: sums(files) });
   pin = await run(w, ["xrepo", "pin", "widgets", "v0.4.0"]);
@@ -138,8 +234,12 @@ test("modules pinned to widgets takes the files of the release it keeps, verifie
   assert.equal(read(path.join(modules, "modules", "olympiad-tasks-1", "widgets", "cards.html")), files["cards.html"]);
   // Only the files modules tracks: the release's other files stay out.
   assert.ok(!fs.existsSync(path.join(modules, "widgets", "cards.bundle.json")));
-  assert.ok(w.calls("just").some((c) => c.recipe === "release-verify" && c.cwd === modules));
-  assert.ok(fs.existsSync(path.join(dir, ".stand", "release-modules-widgets", "SHA256SUMS.sigstore.json")));
+  const folder = path.join(dir, ".stand", "release-modules-widgets");
+  assert.ok(w.calls("just").some((c) => c.recipe === "release-verify" && c.cwd === modules && c.args.join(" ") === `widgets v0.4.0 ${folder}/SHA256SUMS`));
+  assert.deepEqual(w.calls("just").filter((c) => c.recipe === "pin-widgets").at(-1).args, ["v0.4.0", folder]);
+  // The folder holds the sums, their signature and each file the pins name — bars.html of the try
+  // before is gone —, not the release's others.
+  assert.deepEqual(fs.readdirSync(folder).sort(), ["SHA256SUMS", "SHA256SUMS.sigstore.json", "cards.bundle.json", "cards.handles.json", "cards.html", "withdrawn-bundles.json"]);
   assert.equal(JSON.parse(read(path.join(modules, "package.json"))).devDependencies["@altnovatrail/widgets"], "0.4.0");
   assert.deepEqual(git(modules, ["show", "--name-only", "--format=", "HEAD"]).split("\n").filter(Boolean).sort(), ["modules/olympiad-tasks-1/widgets/cards.html", "package-lock.json", "package.json", "widgets/SHA256SUMS", "widgets/withdrawn-bundles.json"]);
   assert.match(git(modules, ["log", "-1", "--format=%s", "HEAD"]).trim(), /^Pin widgets v0\.4\.0$/);
