@@ -8,7 +8,7 @@ Table 4 of [RUN.md](../RUN.md): what was put off on purpose, its risk, when to r
 
 ## Table 4. Technical debt
 
-Numbers are not reused: next — Д363.
+Numbers are not reused: next — Д364.
 
 | ID | Debt | From | Risk while open | When to return |
 |---|---|---|---|---|
@@ -122,5 +122,5 @@ Numbers are not reused: next — Д363.
 | Д357 | The marker's pop-over in `app` has no arrow and no flag icon (a text «Report a problem»), buttons 44 px, not 40; its new states are not yet in `mockup-compare` | T638 | The look departs from the mockup | `xrepo gate --epic e40`; the flag — the author's word on the icon set |
 | Д358 | `canvas` `#landed`: a pen press in a line marker's frame — the whole marked line, 44 px high at least — that lifts within 10 CSS px is the marker's: a dot written on that line writes no stroke and opens the pop-over | T633 | A correction there loses its dots | Next change of the marker in `canvas`: a press only on its strip, or with no ink under it |
 | Д360 | In a task of Сам whose answer is `choice` (the tasks of Сам on a widget in `olympiad-tasks-1`), `app` gives a touch on the sheet to the pen, not to the widget: Pip's way of `cells` and its `choose` do not move; the answer is the task's buttons, the sheet a draft | T679 | The briefs of `positions` and `dominoes` want the finger to walk Pip's way or lay a tile in Сам; a child who taps the widget sees a dot | When a lesson needs a move of the widget in a task with `choice`: `app` gives a finger's touch to the widget where the scene allows a move |
-| Д361 | `sim` reads formats 0.4, 0.6, 0.7, not 0.8 (`internal/pack/read.go`); `modules`' CI runs its gate at `SIM_TAG` v0.1.46. A 0.8 package against a published 0.7 passes as a transition; once `modules` releases at 0.8, against a published 0.8 it is refused (GitHub main, read 2026-12-14) | T689 | The first `modules` PR after its 0.8 release that changes a module fails sim's gate | Before E49's first `modules` task: `sim` on 0.8, released, then `SIM_TAG`, `SIM_COMMIT` of `modules`' CI |
 | Д362 | `tutor` at format 0.7: `internal/openview/openview.go` `ModuleFormatVersion`, `eval/open-tasks.json`, its test; only `cmd/tutor-eval` reads them, so `api` builds (GitHub main, read 2026-12-14) | T689 | tutor's release carries open views of format 0.7 | `tutor`'s next move to a spec tag |
+| Д363 | The module format (`joined`), the types `tapJoined` and `keepStep`, and the card of `canvas` in `docs/architecture.md` say «next to each other in `tap_on`»; `canvas` joins the rings of a step only round neighbours in `tap_on` that lie on one line of the panel — a row or a column, the same through the run (`joinedRuns`). Option (a) of В91 `canvas`: they say «next to each other in `tap_on` and on one line of the panel» | В91 `canvas`, T717 | A module author reading the format expects one ring round the end of a row and the start of the next, and orders `tap_on` by it | The next version of the module format |
