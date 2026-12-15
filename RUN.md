@@ -81,7 +81,7 @@ The last done epic is E49, [docs/plan/E49.md](docs/plan/E49.md).
 | [x] | T722 | `app`: «Пока не знаю» на Загадке любого вида | Claude | — | — |
 | [x] | T723 | `widgets`: курсор клавиш — только после клавиш | Claude | — | — |
 | [x] | T724 | `spec` + `widgets` + `canvas` + `app`: протокол виджета 1.4 — «Отменить» и «Заново», где ходы не ученика | Claude | да | — |
-| [ ] | T725 | `spec`: бриф и макет урока `alternation` | Claude, проверяю я | да | T718 |
+| [x] | T725 | `spec`: бриф и макет урока `alternation` | Claude, проверяю я | да | T718 |
 | [ ] | T726 | `widgets` + `modules`: урок `alternation` | я + Claude | да | T718–T725 |
 | [x] | T727 | `spec`: бриф и макет урока `ciphers` | Claude, проверяю я | да | T718 |
 | [ ] | T728 | `widgets` + `modules`: урок `ciphers` | я + Claude | да | T726, T727 |
@@ -104,13 +104,6 @@ The last done epic is E49, [docs/plan/E49.md](docs/plan/E49.md).
 - **Сделать:** `canvas` — вердикт варианта развилки и неверного состояния несёт `trap` по формату 0.9 и типам `canvas`; `app` — чип «Ловушка» над любым шагом, чья неверная метка, вариант или состояние — ловушка, без полоски ролей там, где у шага нет роли (вариант (a) брифов E49); облик чипа без полоски — сначала состояние `draft/mockup/` в клоне `spec` (R148); тесты.
 - **Как проверить:** `xrepo test canvas --epic e50`, `xrepo test app --epic e50`; `just mockup-test` в клоне `spec`; `/code-review high`.
 - **Разделы:** пункт «The chip «Ловушка» outside Ключ» брифов E49 (`draft/lesson-dominoes/`, `draft/lesson-calendar/`); формат 0.9 (T718); R189.
-
-#### T725. `spec`: бриф и макет урока `alternation`
-
-- **Цель:** бриф `alternation` ведёт ребёнка тапами по шестерёнкам `line` (Д332: одиночный выбор при тапе вместо «последняя петля — ответ»); урок по правилу уроков и его макет.
-- **Сделать:** как T691 (E49), для `draft/lesson-alternation/README.md` на `line` в режиме шестерёнок; что `line` не хватает — разделом «What this lesson needs…».
-- **Как проверить:** `just mockup-test`; `just docs-check`; автор — состояния в браузере.
-- **Разделы:** бриф `alternation`; R189, R193; Д332; T691, T692 (E49) — образец; бриф и макет `posts-and-gaps` и `ordering` — уроки на `line`.
 
 #### T726. `widgets` + `modules`: урок `alternation`
 
