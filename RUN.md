@@ -95,15 +95,8 @@ The last done epic is E49, [docs/plan/E49.md](docs/plan/E49.md).
 | [x] | T736 | `spec`: бриф и макет урока `coins` | Claude, проверяю я | да | T734 |
 | [x] | T737 | `widgets` + `modules`: урок `coins` | я + Claude | да | T735, T736 |
 | [x] | T738 | `spec`: бриф и макет урока `sure-to-get` | Claude, проверяю я | да | T718 |
-| [ ] | T739 | `widgets` + `modules`: урок `sure-to-get` | я + Claude | да | T726, T738 |
+| [x] | T739 | `widgets` + `modules`: урок `sure-to-get` | я + Claude | да | T726, T738 |
 | [ ] | T740 | Закрытие яруса трудных задач: гейт, выпуск, деплой, строка следующего эпика | я + Claude | — | T718–T739 |
-
-#### T739. `widgets` + `modules`: урок `sure-to-get`
-
-- **Цель:** урок `sure-to-get` в `olympiad-tasks-1`.
-- **Сделать:** в `widgets` — что бриф записал `boxes`, с векторами и тестами; `lessons/sure-to-get.yaml`, как T726; гейт; стенд.
-- **Как проверить:** `xrepo test widgets --epic e50`, `xrepo test modules --epic e50`; стенд — автор; `/code-review high`.
-- **Разделы:** бриф и макет `sure-to-get`; T726 — образец.
 
 #### T740. Закрытие яруса трудных задач: гейт, выпуск, деплой, строка следующего эпика
 

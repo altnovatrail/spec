@@ -56,7 +56,7 @@ body{margin:0}
 <span aria-hidden="true" style="position: absolute; bottom: -9px; right: 14px; height: 18px; padding: 0 8px; border-radius: 9px; background: #F2F2F7; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.1); font-size: 10.5px; font-weight: 600; line-height: 18px; color: #8E8E93; white-space: nowrap; z-index: 1">макет · виджет «Мешок» · MCP</span>
 <sc-if value="{{G.barOn}}" hint-placeholder-val="{{ false }}">
 <div style="position: absolute; left: {{G.barX}}px; top: {{G.barY}}px; display: flex; gap: 6px">
-<sc-for list="{{G.barButtons}}" as="bb" hint-placeholder-count="2"><button type="button" data-hit="{{bb.id}}" onClick="{{bb.tap}}" style="height: {{G.barH}}px; padding: 0 10px; border: 0; border-radius: 8px; background: rgba(118,118,128,0.12); color: #1D1D1F; font-family: inherit; font-size: {{G.barFont}}px; font-weight: 600; cursor: pointer">{{bb.text}}</button></sc-for>
+<sc-for list="{{G.barButtons}}" as="bb" hint-placeholder-count="2"><button type="button" data-hit="{{bb.id}}" onClick="{{bb.tap}}" style="height: {{G.barH}}px; padding: 0 14px; border: 0; border-radius: 18px; background: rgba(118,118,128,0.12); color: #1D1D1F; font-family: inherit; font-size: {{G.barFont}}px; font-weight: 600; cursor: pointer">{{bb.text}}</button></sc-for>
 </div>
 </sc-if>
 <svg aria-hidden="true" width="{{G.W}}" height="{{G.H}}" style="position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible"><sc-for list="{{G.figs}}" as="fg" hint-placeholder-count="4"><path d="{{fg.d}}" fill="{{fg.f}}" stroke="{{fg.s}}" stroke-width="{{fg.w}}" stroke-dasharray="{{fg.dash}}" stroke-linecap="round" stroke-linejoin="round"></path></sc-for></svg>
@@ -381,9 +381,9 @@ var CHECK = {
   },
   'key-4': {
     tap: 'loop', parts: ['option-1', 'option-6', 'option-7', 'option-9'], one: true, places: KEPT.concat(each(['box-blue', 'option-7'], 'loop')),
-    praise: 'Seven: six balls that do not help, then a blue one must come. Now Pip is sure.',
+    praise: 'Seven: six that do not help, then a blue one must come. Now Pip is sure.',
     wrong: [
-      { place: 'option-6', mark: 'loop', trap: true, text: 'Six balls and no blue yet. One more must come.' },
+      { place: 'option-6', mark: 'loop', trap: true, text: 'Six on the table and no blue yet. One more must come.' },
       { place: 'option-9', mark: 'loop', text: 'That is every ball in the box. Pip stops once a blue one comes.' },
       { place: 'option-1', mark: 'loop', text: 'The first ball could be red.' }
     ],
@@ -426,15 +426,17 @@ var STATES = {
     otherwise: 'Is a green ball still in the jar? Is a yellow one out?'
   }
 };
+// Шкатулка's instruction, which app gives as the words of its untouched step, the first of its segment.
+var BOX_INSTR = 'Take out every ball that does not help: tap its row.';
 // The handful the views of steps 3 and 4 lay again, the moves `out` played from the scene.
 var KEY_HANDFUL = ['red', 'red', 'red', 'red', 'yellow', 'yellow'];
 
 // The fork's options, each the move draw {n} played from the step's position, and the balls the trickster bag gives,
 // each the colour that keeps two alike farthest away, the first in the scene's order on a tie; the second a trap.
 var FORKS = [
-  { text: '2 balls', n: 2, balls: ['red', 'green'], say: 'Red, then green: no two alike. The bag can do that.' },
-  { text: '3 balls', n: 3, balls: ['red', 'green', 'white'], trap: true, say: 'One of each colour, and still no two alike. One more!' },
-  { text: '4 balls', n: 4, balls: ['red', 'green', 'white', 'red'], say: 'One of each colour, then the fourth must match one of them.' }
+  { text: 'Take 2', n: 2, balls: ['red', 'green'], say: 'Red, then green: no two alike. The bag can do that.' },
+  { text: 'Take 3', n: 3, balls: ['red', 'green', 'white'], trap: true, say: 'One of each colour, and still no two alike. One more!' },
+  { text: 'Take 4', n: 4, balls: ['red', 'green', 'white', 'red'], say: 'One of each colour, then the fourth must match one of them.' }
 ];
 var FORK_RIGHT = 2;
 
@@ -480,14 +482,14 @@ function sceneOf(s) {
   return null;
 }
 
-// The panel's sizes, as boxes lays it: the bar's room over the bag; the bag's balls, their pitch, a row's height and the
+// The panel's sizes, as boxes lays it: the bar's buttons, 36 high on any width, and the room under them over the bag; the bag's balls, their pitch, a row's height and the
 // room between rows, the bag's pad, rim and least width; the hairline's room; a box's slot, pitch, height and small ball,
 // the room between boxes; the button; the numbers.
 var SIZES = {
-  phone: { W: 298, edge: 0, top: 8, bar: 30, barFont: 13, ball: 22, pitch: 24, row: 26, between: 2, pad: 5, rim: 4, least: 120, rule: 8,
+  phone: { W: 298, edge: 0, top: 8, bar: 36, barGap: 8, barFont: 13, ball: 22, pitch: 24, row: 26, between: 2, pad: 5, rim: 4, least: 120, rule: 8,
     slot: 22, spitch: 24, tray: 26, chip: 14, trays: 6, bh: 36, bw: 298, bpad: 10, bicon: 24, bfont: 15, above: 10,
     oh: 36, oleast: 44, opad: 10, ofont: 15, ogap: 6 },
-  ipad: { W: 630, edge: 8, top: 12, bar: 36, barFont: 14, ball: 36, pitch: 40, row: 42, between: 4, pad: 10, rim: 6, least: 200, rule: 12,
+  ipad: { W: 630, edge: 8, top: 12, bar: 36, barGap: 8, barFont: 14, ball: 36, pitch: 40, row: 42, between: 4, pad: 10, rim: 6, least: 200, rule: 12,
     slot: 36, spitch: 40, tray: 42, chip: 24, trays: 8, bh: 44, bw: 400, bpad: 12, bicon: 30, bfont: 17, above: 14,
     oh: 44, oleast: 56, opad: 14, ofont: 18, ogap: 12 }
 };
@@ -496,8 +498,8 @@ var SIZES = {
 // the top, then the bag with a row for each colour, a hairline, the table with a box for each colour, the button, the numbers.
 function geom(sc, phone) {
   var S = SIZES[phone ? 'phone' : 'ipad'], W = S.W, g = { W: W, S: S, rows: [], trays: [], pills: [] };
-  g.barY = S.top; g.barX = S.edge + 4;
-  var top = S.top + S.bar;
+  g.barY = S.top; g.barX = 12;
+  var top = S.top + S.bar + S.barGap;
   var longest = Math.max.apply(null, sc.balls.map(function (b) { return b[1]; })) * S.pitch;
   var bagW = Math.min(W - 2 * S.edge, Math.max(S.least, longest + 2 * S.pad));
   var bagH = S.rim + 2 * S.pad + sc.balls.length * (S.row + S.between) - S.between;
@@ -664,9 +666,11 @@ class Component extends DCLogic {
     if (!c || s.ok || c.parts.indexOf(id) < 0) { return false; }
     return !this.progOf(s).some(function (m) { return m.place === id && m.fixed; });
   }
-  // Whether the widget takes a move now: the riddle's guess and its balls, step 2 of Ключ and Шкатулка's step until right —
-  // a row with a ball still in, a number on the riddle, and the bar's undo and reset. A task of Сам gives its touches to the pen.
-  widgetOpen(s) { return s.stage === 'riddle' || (!s.ok && !!this.stateKey(s)); }
+  // Whether the widget takes a move now, its bar in sight: the riddle's guess and its balls, the whole of step 2 of Ключ, «Верно»
+  // too, as a move there takes the verdict back, and Шкатулка's step until right, after which its why is a step of Pip's panel —
+  // a row with a ball still in, a number on the riddle, and the bar's undo and reset. Elsewhere the bar is hidden, its room kept;
+  // a task of Сам gives its touches to the pen.
+  widgetOpen(s) { return s.stage === 'riddle' || (!!this.stateKey(s) && !(s.stage === 'box' && s.ok)); }
   widgetTakes(s, id) {
     if (!this.widgetOpen(s)) { return false; }
     var sc = sceneOf(s);
@@ -692,6 +696,7 @@ class Component extends DCLogic {
     else { list.push('choose:' + id.slice(7)); }
     var wm = Object.assign({}, s.wm); wm[s.stage] = list;
     var patch = { wm: wm, verdict: s.stage === 'riddle' ? s.verdict : null, rings: [], role: null };
+    if (s.stage !== 'riddle') { patch.ok = false; }
     // The riddle's guess is the number its widget holds chosen; balls out are the child's own work and no guess.
     if (s.stage === 'riddle') { var c = this.chosenOf(Object.assign({}, s, { wm: wm })); patch.pick1 = c || (s.pick1 === 'none' ? 'none' : null); }
     this.put(patch);
@@ -768,8 +773,9 @@ class Component extends DCLogic {
       var st = STATES[this.stateKey(s)], sc = sceneOf(s);
       var got = JSON.stringify(stateOf(sc, this.outOf(s)));
       var hit = st.wrong.filter(function (w) { return JSON.stringify(stateOf(sc, w.out)) === got; })[0];
-      // The state the step's view laid: «Лист пуст», with the step's own words for it, and no mistake counted.
-      if (hit === st.wrong[0]) { return { verdict: { kind: 'info', title: 'Лист пуст', text: hit.text }, rings: [] }; }
+      // The state the step's view laid: «Лист пуст», with the step's own words for it, and no mistake counted; on Шкатулка's
+      // step, the first of its segment, which app knows no state of before a move, its instruction, as app says it.
+      if (hit === st.wrong[0]) { return { verdict: { kind: 'info', title: 'Лист пуст', text: s.stage === 'box' ? BOX_INSTR : hit.text }, rings: [] }; }
       res = got === JSON.stringify(stateOf(sc, st.want)) ? { kind: 'ok', text: st.praise, ring: [] } : { kind: 'no', text: hit ? hit.text : st.otherwise, ring: [], role: hit && hit.trap ? 'trap' : null };
     }
     var V = res.kind === 'ok' ? { kind: 'ok', title: 'Верно', text: res.text } : { kind: 'no', title: 'Пока нет', text: res.text };
@@ -870,7 +876,7 @@ class Component extends DCLogic {
       s.ok = tried.indexOf(SOLO_KEY) >= 0;
       s.wrongN = wrongs.length;
       s.verdict = lastTry === undefined ? null : (s.ok ? { kind: 'ok', title: 'Верно', text: 'Nine! All 8 green balls can come first, then an orange one must.' }
-        : { kind: 'no', title: 'Пока нет', text: 'Выбран ответ: ' + lastTry + '. ' + TRAP[lastTry], rung: { label: 'Подсказка ' + Math.min(wrongs.length, 2), text: RUNG[Math.min(wrongs.length, 2) - 1] } });
+        : { kind: 'no', title: 'Пока нет', text: 'Убран ответ: ' + lastTry + '. ' + TRAP[lastTry], rung: { label: 'Подсказка ' + Math.min(wrongs.length, 2), text: RUNG[Math.min(wrongs.length, 2) - 1] } });
     }
 
     var L = phone ? {
@@ -985,13 +991,13 @@ class Component extends DCLogic {
 
     if (s.stage === 'fork') {
       var picked = s.forkPick;
-      v.segs = plain('A jar holds 4 red, 2 green and 1 white ball. Pip wants two balls of one colour — any colour. He takes balls without looking. How many must he take to be sure?');
+      v.segs = plain('A jar holds 4 red, 2 green and 1 white ball. Pip wants two of one colour — any colour. He takes balls without looking. How many must he take to be sure?');
       v.instr = forkTwo ? 'Tap the box on the table that holds the two alike.' : 'How many balls must Pip take to be sure? Choose in Pip’s panel: the trickster bag plays your choice.';
       // An option's words are a line of Pip's panel, with no verdict: only its button takes the tone, and a trap its chip.
       // The right option's words stay over the box's step, which follows them with its own line.
-      pip = forkTwo ? [FORKS[FORK_RIGHT].say, 'Which box holds the two alike? Tap it.'] : ['Now a trickster bag! It always gives the ball I least want. I want two balls of one colour. How many must I take?'];
+      pip = forkTwo ? [FORKS[FORK_RIGHT].say, 'Which box holds the two alike? Tap it.'] : ['Now a trickster bag! It always gives the ball I least want. I want two of one colour. How many must I take?'];
       if (picked !== null && !forkTwo) { pip.push(FORKS[picked].say); }
-      hintText = forkTwo ? 'Count the balls in each box. Where are two of one colour?' : 'Can the bag give two balls that are not alike? How many?';
+      hintText = forkTwo ? 'Count the balls in each box. Where are two of one colour?' : 'Can the bag give balls that are not alike? How many?';
       // The box is a step of its own: once the right option is shown, the fork's options are gone, as in the lesson.
       v.hasChoices = !forkTwo; v.choicesCaption = 'Выбор';
       v.choices = FORKS.map(function (f, j) { return choice(f.text, picked === j, j === FORK_RIGHT ? 'right' : 'wrong', function () { set({ forkPick: j, verdict: null, rings: [], ok: false, role: f.trap ? 'trap' : null, hint: false, prog: Object.assign({}, s.prog, { fork: [] }) }); }); });
@@ -1054,7 +1060,7 @@ class Component extends DCLogic {
     if (s.stage === 'box') {
       if (!s.boxed) {
         v.segs = plain('A jar holds 4 green and 2 yellow balls. Pip wants a yellow ball. He takes balls with his eyes shut. How many must he take to be sure?');
-        v.instr = 'Take out every ball that does not help: tap its row.';
+        v.instr = BOX_INSTR;
         pip = ['Back to my jar! Be as unlucky as can be: take out every ball that does not help me.'];
         hintText = 'Which balls does Pip not want? Take them out first.';
         v.showTrapChip = s.role === 'trap';
@@ -1087,7 +1093,7 @@ class Component extends DCLogic {
       var holds = function (id, mark) { return progNow.some(function (m) { return m.place === id && m.mark === mark; }); };
       G.W = g.W; G.H = g.H;
       // The widget's bar: its undo and reset, shown where the learner makes the moves, hidden with its room kept elsewhere.
-      G.barOn = this.widgetOpen(s); G.barX = g.barX; G.barY = g.barY; G.barH = S.bar - 6; G.barFont = S.barFont;
+      G.barOn = this.widgetOpen(s); G.barX = g.barX; G.barY = g.barY; G.barH = S.bar; G.barFont = S.barFont;
       G.barButtons = [{ id: 'w-undo', text: 'Отменить' }, { id: 'w-reset', text: 'Заново' }].map(function (b) { return { id: b.id, text: b.text, tap: function () { self.tapPart(b.id); } }; });
       G.figs = bagFigs(sc.look, g.bag).concat([{ d: 'M' + S.edge + ' ' + r2(g.ruleY) + 'H' + (g.W - S.edge), f: 'none', s: '#E5E5EA', w: 1, dash: 'none' }]);
       G.bag = g.bag;
