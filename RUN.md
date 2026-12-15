@@ -88,7 +88,7 @@ The last done epic is E49, [docs/plan/E49.md](docs/plan/E49.md).
 | [x] | T729 | `spec`: бриф и макет урока `rows-and-columns` | Claude, проверяю я | да | T718 |
 | [ ] | T730 | `app` + `canvas`: касание пальцем виджета в Сам на `cells` (Д360) | Claude | да | T724, T729 |
 | [ ] | T731 | `widgets` + `modules`: урок `rows-and-columns` | я + Claude | да | T726, T729, T730 |
-| [ ] | T732 | `spec`: бриф и макет урока `matchsticks` | Claude, проверяю я | да | T718 |
+| [x] | T732 | `spec`: бриф и макет урока `matchsticks` | Claude, проверяю я | да | T718 |
 | [ ] | T733 | `widgets` + `modules`: урок `matchsticks` | я + Claude | да | T726, T732 |
 | [ ] | T734 | `spec`: бриф и макет урока `enumeration` | Claude, проверяю я | да | T718 |
 | [ ] | T735 | `widgets` + `modules`: урок `enumeration`, `parts.ts` вида `tree` | я + Claude | да | T726, T734 |
@@ -125,13 +125,6 @@ The last done epic is E49, [docs/plan/E49.md](docs/plan/E49.md).
 - **Сделать:** в `widgets` — что бриф записал `cells` (латинский квадрат, пересечение ряда и столбца), с векторами и тестами; `lessons/rows-and-columns.yaml`, как T726; гейт; стенд.
 - **Как проверить:** `xrepo test widgets --epic e50`, `xrepo test modules --epic e50`; стенд — автор; `/code-review high`.
 - **Разделы:** бриф и макет `rows-and-columns`; T696 (E49) — урок на `cells`; T726 — образец.
-
-#### T732. `spec`: бриф и макет урока `matchsticks`
-
-- **Цель:** бриф `matchsticks` ведёт ребёнка тапами по палочкам `dots` (Д332: одиночный выбор при тапе, группа держится ходом, один тап — шаг и второе действие — свой шаг); урок по правилу уроков и его макет.
-- **Сделать:** как T705 (E49), для `draft/lesson-matchsticks/README.md` на `dots` с палочками и цифрами; что `dots` не хватает — разделом «What this lesson needs…».
-- **Как проверить:** `just mockup-test`; `just docs-check`; автор — состояния в браузере.
-- **Разделы:** бриф `matchsticks`; бриф и макет `figure-counting` — урок на `dots`; R189, R193; Д332; T705 (E49) — образец.
 
 #### T733. `widgets` + `modules`: урок `matchsticks`
 
