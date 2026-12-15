@@ -80,7 +80,7 @@ The last done epic is E49, [docs/plan/E49.md](docs/plan/E49.md).
 | [ ] | T721 | `canvas` + `app`: ловушка 0.9 и чип «Ловушка» над любым шагом | Claude | да | T718 |
 | [x] | T722 | `app`: «Пока не знаю» на Загадке любого вида | Claude | — | — |
 | [x] | T723 | `widgets`: курсор клавиш — только после клавиш | Claude | — | — |
-| [ ] | T724 | `spec` + `widgets` + `canvas` + `app`: протокол виджета 1.4 — «Отменить» и «Заново», где ходы не ученика | Claude | да | — |
+| [x] | T724 | `spec` + `widgets` + `canvas` + `app`: протокол виджета 1.4 — «Отменить» и «Заново», где ходы не ученика | Claude | да | — |
 | [ ] | T725 | `spec`: бриф и макет урока `alternation` | Claude, проверяю я | да | T718 |
 | [ ] | T726 | `widgets` + `modules`: урок `alternation` | я + Claude | да | T718–T725 |
 | [ ] | T727 | `spec`: бриф и макет урока `ciphers` | Claude, проверяю я | да | T718 |
@@ -113,13 +113,6 @@ The last done epic is E49, [docs/plan/E49.md](docs/plan/E49.md).
 - **Сделать:** `canvas` — вердикт варианта развилки и неверного состояния несёт `trap` по формату 0.9 и типам `canvas`; `app` — чип «Ловушка» над любым шагом, чья неверная метка, вариант или состояние — ловушка, без полоски ролей там, где у шага нет роли (вариант (a) брифов E49); облик чипа без полоски — сначала состояние `draft/mockup/` в клоне `spec` (R148); тесты.
 - **Как проверить:** `xrepo test canvas --epic e50`, `xrepo test app --epic e50`; `just mockup-test` в клоне `spec`; `/code-review high`.
 - **Разделы:** пункт «The chip «Ловушка» outside Ключ» брифов E49 (`draft/lesson-dominoes/`, `draft/lesson-calendar/`); формат 0.9 (T718); R189.
-
-#### T724. `spec` + `widgets` + `canvas` + `app`: протокол виджета 1.4 — «Отменить» и «Заново», где ходы не ученика
-
-- **Цель:** на шагах меток и в задачах Сам, где виджет хода не берёт, его «Отменить» и «Заново» не видны.
-- **Сделать:** `widget-protocol/` 1.4 — хозяин сообщает виджету, что ходы сейчас не ученика (необязательный параметр или сообщение — по правилу минорной версии), конформные тесты; `widgets` — оболочка прячет свои кнопки у каждого вида с такой панелью, бандлы говорят 1.4; `canvas` — хозяин 1.4 шлёт это на шаге меток и где касание берёт лист, бандл 1.3 грузит по-прежнему; `app` — что нужно хозяину; тесты.
-- **Как проверить:** правило `.claude/rules/widget-protocol.md`; `just docs-check`; `xrepo test widgets --epic e50`, `xrepo test canvas --epic e50`, `xrepo test app --epic e50`; `/code-review high`.
-- **Разделы:** `widget-protocol/` о версиях; пункт «The widget's «Отменить» and «Заново» on a step that takes no move» брифов `draft/lesson-posts-and-gaps/` и `draft/lesson-ordering/`; Д360 и T730 — палец в Сам делает ходы ученика.
 
 #### T725. `spec`: бриф и макет урока `alternation`
 
