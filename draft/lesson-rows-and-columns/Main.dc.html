@@ -796,8 +796,8 @@ class Component extends DCLogic {
     var phone = this.phone();
     var s = this.cur();
     var set = function (patch) { self.put(patch); };
-    var ANS = ['Kite', 'Drum', 'Bell'], SOLO_KEY = 'Bell';
-    var TRAP = { Kite: 'The kite is already in this row.', Drum: 'The drum is already in this row.' };
+    var ANS = ['Kite', 'Drum', 'Bell', 'Balloon', 'It cannot be told'], SOLO_KEY = 'Bell';
+    var TRAP = { Kite: 'The kite is already in this row.', Drum: 'The drum is already in this row.', Balloon: 'The table holds only kites, drums and bells.', 'It cannot be told': 'Each row holds every toy once.' };
     var RUNG = ['Which toys does the bottom row have already?', 'A row has a cup, a spoon and one empty square. Each row has a cup, a spoon and a pot. What goes in it?', 'Point along the bottom row and say each toy. Which one have you not met?'];
     var tried = s.tried || [], lastTry = tried[tried.length - 1];
     if (s.stage === 'riddle') {

@@ -87,7 +87,7 @@ The last done epic is E49, [docs/plan/E49.md](docs/plan/E49.md).
 | [x] | T728 | `widgets` + `modules`: урок `ciphers` | я + Claude | да | T726, T727 |
 | [x] | T729 | `spec`: бриф и макет урока `rows-and-columns` | Claude, проверяю я | да | T718 |
 | [x] | T730 | `app` + `canvas`: касание пальцем виджета в Сам на `cells` (Д360) | Claude | да | T724, T729 |
-| [ ] | T731 | `widgets` + `modules`: урок `rows-and-columns` | я + Claude | да | T726, T729, T730 |
+| [x] | T731 | `widgets` + `modules`: урок `rows-and-columns` | я + Claude | да | T726, T729, T730 |
 | [x] | T732 | `spec`: бриф и макет урока `matchsticks` | Claude, проверяю я | да | T718 |
 | [x] | T733 | `widgets` + `modules`: урок `matchsticks` | я + Claude | да | T726, T732 |
 | [x] | T734 | `spec`: бриф и макет урока `enumeration` | Claude, проверяю я | да | T718 |
@@ -97,13 +97,6 @@ The last done epic is E49, [docs/plan/E49.md](docs/plan/E49.md).
 | [x] | T738 | `spec`: бриф и макет урока `sure-to-get` | Claude, проверяю я | да | T718 |
 | [ ] | T739 | `widgets` + `modules`: урок `sure-to-get` | я + Claude | да | T726, T738 |
 | [ ] | T740 | Закрытие яруса трудных задач: гейт, выпуск, деплой, строка следующего эпика | я + Claude | — | T718–T739 |
-
-#### T731. `widgets` + `modules`: урок `rows-and-columns`
-
-- **Цель:** урок `rows-and-columns` в `olympiad-tasks-1`.
-- **Сделать:** в `widgets` — что бриф записал `cells` (латинский квадрат, пересечение ряда и столбца), с векторами и тестами; `lessons/rows-and-columns.yaml`, как T726; гейт; стенд.
-- **Как проверить:** `xrepo test widgets --epic e50`, `xrepo test modules --epic e50`; стенд — автор; `/code-review high`.
-- **Разделы:** бриф и макет `rows-and-columns`; T696 (E49) — урок на `cells`; T726 — образец.
 
 #### T735. `widgets` + `modules`: урок `enumeration`, `parts.ts` вида `tree`
 
