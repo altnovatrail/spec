@@ -96,15 +96,8 @@ The last done epic is E38, [docs/plan/E38.md](docs/plan/E38.md).
 | [x] | T713 | `widgets` + `modules`: урок `compare-groups` | я + Claude | да | T693, T711 |
 | [x] | T714 | `widgets` + `modules`: урок `legs-and-ears` | я + Claude | да | T712, T713 |
 | [x] | T715 | `spec`: бриф и макет урока `dominoes` | Claude, проверяю я | да | — |
-| [ ] | T716 | `widgets` + `modules`: урок `dominoes` | я + Claude | да | T693, T715 |
+| [x] | T716 | `widgets` + `modules`: урок `dominoes` | я + Claude | да | T693, T715 |
 | [ ] | T717 | Закрытие яруса правил: гейт, выпуск, деплой, строка E50 | я + Claude | — | T690–T716 |
-
-#### T716. `widgets` + `modules`: урок `dominoes`
-
-- **Цель:** урок `dominoes` в `olympiad-tasks-1`.
-- **Сделать:** в `widgets` — что T715 записал `cards`; `lessons/dominoes.yaml`, как T693; гейт; стенд.
-- **Как проверить:** как T693.
-- **Разделы:** бриф и макет `dominoes`; T673 (E38).
 
 #### T717. Закрытие яруса правил: гейт, выпуск, деплой, строка E50
 
