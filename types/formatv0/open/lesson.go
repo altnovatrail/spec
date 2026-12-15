@@ -320,9 +320,9 @@ type ExpectedMarks struct {
 	// ring there, and the step is judged at each tap, with no Check: right when the ring stands on
 	// any part on which places expects loop.
 	Pick *formatv0.ExpectedMarksPick `json:"pick,omitzero"`
-	// Of a step of tap loop with no pick: true draws the rings on parts next to each other in
-	// tap_on as one ring round them all. Each part still holds its own loop, and the check is the
-	// same.
+	// Of a step of tap loop with no pick: true draws one ring round each run of parts next to each
+	// other in tap_on and on one line of the panel, a row or a column, the same through the run.
+	// Each part still holds its own loop, and the check is the same.
 	Joined *bool `json:"joined,omitzero"`
 	// Of a step with tap of cross_out or tick: the marks the program lays on parts once the step is
 	// right, as a ring round the one card left, which stay for the stage as the tapped marks do.

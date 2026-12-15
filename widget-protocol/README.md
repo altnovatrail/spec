@@ -19,7 +19,7 @@
 - Version 1.1 adds the schema of a kind's handles file, `handles.schema.json` (section 8), and changes no message: a bundle of 1.0 and one of 1.1 speak the same.
 - Version 1.2 adds a part's optional `outline` and changes nothing else: a host of 1.2 reads a part without an outline by its box, as before.
 - Version 1.3 adds a step's optional `hidden` in a lesson's segment (section 9) and changes nothing else: a host of 1.3 sends it to a bundle of 1.3 alone.
-- Version 1.4 adds the optional `learner_moves` of `init` and of `settings` (section 7) and changes nothing else: a host of 1.4 sends it to a bundle of 1.4 alone, and a bundle before 1.4 shows its buttons as before.
+- Version 1.4 adds the optional `learner_moves` of `init` and of `settings` (section 7) and changes nothing else: a host of 1.4 sends it to a bundle of 1.4 or later alone, and a bundle before 1.4 shows its buttons as before.
 
 ## 3. Files
 

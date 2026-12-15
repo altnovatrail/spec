@@ -1593,8 +1593,9 @@ export interface ExpectedMarks {
    */
   readonly pick?: ExpectedMarksPick;
   /**
-   * Of a step of tap loop with no pick: true draws the rings on parts next to each other in tap_on
-   * as one ring round them all. Each part still holds its own loop, and the check is the same.
+   * Of a step of tap loop with no pick: true draws one ring round each run of parts next to each
+   * other in tap_on and on one line of the panel, a row or a column, the same through the run. Each
+   * part still holds its own loop, and the check is the same.
    */
   readonly joined?: boolean;
   /**
