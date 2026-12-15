@@ -965,7 +965,7 @@ export interface WidgetBundle {
   readonly kind: string;
   /** The version of the kind's scene schema, MAJOR.MINOR: "2.0". */
   readonly kind_version: string;
-  /** The protocol version the bundle speaks, MAJOR.MINOR: "1.0" to "1.3" for this element. */
+  /** The protocol version the bundle speaks, MAJOR.MINOR: "1.0" to "1.4" for this element. */
   readonly protocol: string;
   readonly digest: string;
   readonly script: string;
@@ -1358,7 +1358,7 @@ export interface CanvasElement extends HTMLElement {
    * keeps the widget running, whatever its `resume`, which is read as a widget loads alone; an
    * element taken off the page and put back loads its widget again from the state it last told, on
    * the step that state stands on. A widget given without a paper of a
-   * module or a lesson, or whose bundle speaks a protocol version other than 1.0 to 1.3, or with both or neither of
+   * module or a lesson, or whose bundle speaks a protocol version other than 1.0 to 1.4, or with both or neither of
    * `scene` and `segment`, or with a segment whose step hides a part, `hidden`, for a bundle before
    * 1.3, which has no such member, is a TypeError.
    */
@@ -1391,7 +1391,10 @@ export interface CanvasElement extends HTMLElement {
    * widget's, and every other the sheet's, so the pen writes beside it; the ink under the panel is
    * out of sight while the step lasts. A browser sends a press to
    * the frame on top before it tells the pointer's type, so the element cannot give a finger to a
-   * widget of another origin and keep the pen. While no widget stands on the paper it changes
+   * widget of another origin and keep the pen. A widget whose bundle speaks the protocol 1.4 or
+   * later is told it as the protocol's `learner_moves`, in `init` and then by `settings` once it is
+   * ready, so that it hides its own buttons of moves, its undo and reset among them, while the panel
+   * takes no pointer; one before 1.4 is told nothing. While no widget stands on the paper it changes
    * nothing. What is not a boolean is a TypeError.
    */
   widgetActive: boolean;
@@ -1453,12 +1456,15 @@ export interface CanvasElement extends HTMLElement {
   tapPick: boolean;
   /**
    * Whether the rings of the step of a lesson shown are joined, as its check's `joined` says: `true`
-   * with `tapMark` "loop" draws the rings on parts that stand next to each other in `tapOn` as one
-   * ring round them all; each part still holds its own "loop", in the history and in
-   * `checkMarks`. `false`, as an element comes, draws a ring round each. The rings a step moved on
-   * fixed stay as they were drawn, by `joined` of its `keep`, whatever a later step sets, and a
-   * history given again draws them so. The consumer sets it with `tapMark`, for each step. What is
-   * not a boolean is a TypeError.
+   * with `tapMark` "loop" draws the rings on parts that stand next to each other in `tapOn` and on
+   * one line of the panel as one ring round them all: a run of two parts or more, each part's box
+   * overlapping the box of the one before it top to bottom, a row, or left to right, a column, the
+   * same line through the run, so that a corner stays with the run before it, and no ring goes round
+   * the last part of one row and the first of the next, which would take in the parts between; each
+   * part still holds its own "loop", in the history and in `checkMarks`. `false`, as an element
+   * comes, draws a ring round each. The rings a step moved on fixed stay as they were drawn, by
+   * `joined` of its `keep`, whatever a later step sets, and a history given again draws them so. The
+   * consumer sets it with `tapMark`, for each step. What is not a boolean is a TypeError.
    */
   tapJoined: boolean;
   /**
@@ -1490,7 +1496,7 @@ export interface CanvasElement extends HTMLElement {
    * not — leaves the paper, and the marks of the program put since the last `keep` are fixed,
    * one action of the history, a `keep`, with a `historychange`; with `tapJoined` and `tapMark`
    * "loop", its `joined` holds the runs of the rings it fixes that stand next to each other in
-   * `tapOn`, as they were drawn. Undo takes back neither it nor
+   * `tapOn` and on one line of the panel, as they were drawn. Undo takes back neither it nor
    * anything before it: a step moved on is not undone, and the Undo button stands unavailable until
    * the next action. A word kept stays lit by the history alone, so a history given again shows it,
    * and `checkMarks` reads it marked, as the marker shows

@@ -1033,7 +1033,7 @@ class Component extends DCLogic {
       s.ok = tried.indexOf(3) >= 0;
       s.wrongN = wrongs.length;
       s.verdict = lastTry === undefined ? null : (s.ok ? { kind: 'ok', title: 'Верно', text: '3: the roof, and the two halves of the wall. The wall itself has four corners.' }
-        : { kind: 'no', title: 'Пока нет', text: 'Выбран ответ: ' + lastTry + '. ' + TRAP[lastTry], rung: { label: 'Подсказка ' + Math.min(wrongs.length, 3), text: RUNG[Math.min(wrongs.length, 3) - 1] } });
+        : { kind: 'no', title: 'Пока нет', text: 'Убран ответ: ' + lastTry + '. ' + TRAP[lastTry], rung: { label: 'Подсказка ' + Math.min(wrongs.length, 3), text: RUNG[Math.min(wrongs.length, 3) - 1] } });
     }
     if (s.stage === 'fork' && s.step === 1 && s.forkPick !== null) {
       var fp = FORKS[s.forkPick];

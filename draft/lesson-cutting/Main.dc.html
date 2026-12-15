@@ -903,10 +903,10 @@ class Component extends DCLogic {
       var stp = s.step;
       v.segs = plain('Pip and Mo share this chocolate bar along the lines. The two parts must be the same shape, and each must have a nut. A part may be turned. Which cut is right?');
       var KS = [
-        { role: 'Заметь', instr: 'Tap each cut whose two parts have not as many squares.', pip: 'Count the squares of each part, row by row. Tap a cut whose parts are not six and six, and I’ll cross it out.', hint: 'Count A’s left part row by row: two, four, six. Now its right part, then each other cut.' },
-        { role: 'Попробуй', instr: 'Of the cuts left, tap each whose parts are not one shape.', pip: 'Six and six is not enough: the parts must be one shape. A part may be turned. Tap a cut whose parts are not.', hint: 'Turn one part of B half round in your mind: does it lie on the other?' },
+        { role: 'Заметить', instr: 'Tap each cut whose two parts have not as many squares.', pip: 'Count the squares of each part, row by row. Tap a cut whose parts are not six and six, and I’ll cross it out.', hint: 'Count A’s left part row by row: two, four, six. Now its right part, then each other cut.' },
+        { role: 'Проба', instr: 'Of the cuts left, tap each whose parts are not one shape.', pip: 'Six and six is not enough: the parts must be one shape. A part may be turned. Tap a cut whose parts are not.', hint: 'Turn one part of B half round in your mind: does it lie on the other?' },
         { role: 'Вывод', instr: 'Tap the cut whose parts each have a nut.', pip: 'Two cuts are left. Which one gives Mo a nut too? Tap it.', hint: 'Where are the nuts? Is there one on each part?' },
-        { role: 'В тетради', instr: 'Cut the bar like B: tap each side B’s thick line runs along.', pip: 'Now cut the real bar, as in your notebook. Tap a side between two squares, and it splits; tap it again, and it mends.', hint: 'Follow B’s thick line on the bar, side by side.' }
+        { role: 'Запись', instr: 'Cut the bar like B: tap each side B’s thick line runs along.', pip: 'Now cut the real bar, as in your notebook. Tap a side between two squares, and it splits; tap it again, and it mends.', hint: 'Follow B’s thick line on the bar, side by side.' }
       ];
       var ks = KS[stp - 1];
       v.instr = ks.instr; pip = [ks.pip]; hintText = ks.hint;

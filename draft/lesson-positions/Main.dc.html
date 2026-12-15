@@ -999,10 +999,10 @@ class Component extends DCLogic {
       var stp = s.step;
       v.segs = plain('Start at the drum. Go one square down, then one square left. Which toy is there?');
       var KS = [
-        { role: 'Заметь', instr: 'Tap the toy the question starts at.', pip: 'These are my toys on the shelves of my cupboard. Read the question with me: where does it start? Tap that toy.', hint: 'Read the question: which toy does it start at? It is on the top shelf.' },
-        { role: 'Попробуй', instr: 'Tap the square just under the drum: my finger walks there.', pip: 'My finger is on the drum. Walk it one square down: tap the square it goes to.', hint: 'Put your finger on the drum. Which square is just under it?' },
+        { role: 'Заметить', instr: 'Tap the toy the question starts at.', pip: 'These are my toys on the shelves of my cupboard. Read the question with me: where does it start? Tap that toy.', hint: 'Read the question: which toy does it start at? It is on the top shelf.' },
+        { role: 'Проба', instr: 'Tap the square just under the drum: my finger walks there.', pip: 'My finger is on the drum. Walk it one square down: tap the square it goes to.', hint: 'Put your finger on the drum. Which square is just under it?' },
         { role: 'Вывод', instr: 'Tap the toy one square left of my finger.', pip: 'The question has one more word: left. Which toy is one square left of my finger? Tap it.', hint: 'Stand at the boat. Which way is left?' },
-        { role: 'В тетради', instr: 'Tap an empty arrow, then an arrow of my box. Then tap ▶.', pip: 'Write the way as arrows, like in your notebook — then tap ▶, and my finger walks it.', hint: 'Which way did your finger go first?' }
+        { role: 'Запись', instr: 'Tap an empty arrow, then an arrow of my box. Then tap ▶.', pip: 'Write the way as arrows, like in your notebook — then tap ▶, and my finger walks it.', hint: 'Which way did your finger go first?' }
       ];
       var ks = KS[stp - 1];
       v.instr = ks.instr; pip = [ks.pip]; hintText = ks.hint;

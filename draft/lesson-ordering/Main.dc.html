@@ -966,7 +966,7 @@ class Component extends DCLogic {
       s.ok = tried.indexOf('Max') >= 0;
       s.wrongN = wrongs.length;
       s.verdict = lastTry === undefined ? null : (s.ok ? { kind: 'ok', title: 'Верно', text: 'Max! The two question marks are first and second. Max is not first, so Ida is first and Max is second.' }
-        : { kind: 'no', title: 'Пока нет', text: 'Выбран ответ: ' + lastTry + '. ' + TRAP[lastTry], rung: { label: 'Подсказка ' + Math.min(wrongs.length, 3), text: RUNG[Math.min(wrongs.length, 3) - 1] } });
+        : { kind: 'no', title: 'Пока нет', text: 'Убран ответ: ' + lastTry + '. ' + TRAP[lastTry], rung: { label: 'Подсказка ' + Math.min(wrongs.length, 3), text: RUNG[Math.min(wrongs.length, 3) - 1] } });
     }
     // The fork's first step, a pick of all that are right: each pick supposes its queue, and the step is right once both that fit are picked.
     // A fork option's words are a line of Pip's panel, with no verdict; the pick that ends a fork of all says the step's praise.

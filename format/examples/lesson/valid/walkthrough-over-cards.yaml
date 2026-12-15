@@ -1,7 +1,7 @@
 # An interactive segment over the widget kind cards: the stage key of a lesson on signs, four steps
 # on one scene, the first three hiding the table of signs — its two columns — and the fourth showing
-# it, the marks staying from step to step and the table filled in by taps, then a fork of ways, rings put on
-# cards by taps, and a tap that the widget's state shows. The scenes are written by the kind's scene schema in widgets, which the format does
+# it, the marks staying from step to step and the table filled in by taps, then a fork of ways, one a trap, rings put on
+# cards by taps, and a tap that the widget's state shows, a wrong one a trap. The scenes are written by the kind's scene schema in widgets, which the format does
 # not hold: modules' gate checks them and proves the key ["B"] by the kind solver. The lesson names the class
 # it teaches to recognize and the technique it gives, and its adult's card.
 id: signs-and-creatures
@@ -180,6 +180,7 @@ segments:
                   feedback: One sign at a time — nothing slips past.
                 - text: Both signs at a glance
                   feedback: At a glance, a hat is easy to miss.
+                  trap: true
           - stage: fork
             statement:
               - text: Which creatures have horns?
@@ -204,5 +205,5 @@ segments:
             state:
               state: {chosen: [B]}
               wrong:
-                - {state: {chosen: [A]}, text: A has a hat.}
+                - {state: {chosen: [A]}, text: A has a hat., trap: true}
               otherwise: Check both signs on the card you tapped.

@@ -1038,10 +1038,10 @@ class Component extends DCLogic {
         return { t: p.t, hit: p.w, bg: lit ? '#FFEB99' : 'transparent', ring: bad ? '0 0 0 3px #FF9F0A' : (lit ? '0 0 0 2px #FFEB99' : 'none') };
       });
       var KS = [
-        { role: 'Заметь', instr: 'Mark the word that says what we count.', pip: 'Before we count, we say what we count. Which word of the question tells it? Mark it with your pen.', hint: 'What does Pip count: the baskets, or what is in them?' },
-        { role: 'Попробуй', instr: 'Tap each thing that is no fruit. Tap it again to take the cross off.', pip: 'Now leave out what we don’t count: tap each thing that is no fruit, and I’ll cross it out.', hint: 'Is this a fruit? Ask it of every thing.' },
+        { role: 'Заметить', instr: 'Mark the word that says what we count.', pip: 'Before we count, we say what we count. Which word of the question tells it? Mark it with your pen.', hint: 'What does Pip count: the baskets, or what is in them?' },
+        { role: 'Проба', instr: 'Tap each thing that is no fruit. Tap it again to take the cross off.', pip: 'Now leave out what we don’t count: tap each thing that is no fruit, and I’ll cross it out.', hint: 'Is this a fruit? Ask it of every thing.' },
         { role: 'Вывод', instr: 'Tap the number of fruits among Pip’s numbers.', pip: 'Count what is left, in both baskets. Which of my numbers is it? Tap it.', hint: 'Did you count this basket too?' },
-        { role: 'В тетради', instr: 'Tap each fruit once. I’ll write its number on it.', pip: 'Now like in your notebook: tap each fruit once, and I’ll write its number on it — basket A first.', hint: 'Tap each fruit once, here first.' }
+        { role: 'Запись', instr: 'Tap each fruit once. I’ll write its number on it.', pip: 'Now like in your notebook: tap each fruit once, and I’ll write its number on it — basket A first.', hint: 'Tap each fruit once, here first.' }
       ];
       var ks = KS[stp - 1];
       v.instr = ks.instr; pip = [ks.pip]; hintText = ks.hint;

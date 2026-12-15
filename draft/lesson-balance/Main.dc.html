@@ -1033,10 +1033,10 @@ class Component extends DCLogic {
       var stp = s.step;
       v.segs = plain('Pip weighs three toys. Which toy is the lightest?');
       var KS = [
-        { role: 'Заметь', instr: 'On each balance, tap the pan that went down.', pip: 'Look at the balances with me. The pan that goes down holds the heavier toy. Tap it on each balance, and I’ll ring it.', hint: 'Which pan went down?' },
-        { role: 'Попробуй', instr: 'Tap the toy you see on both balances — on each of them.', pip: 'One toy stands on both balances. Tap it on each: two rings join the balances into one line.', hint: 'Where else do you see this toy?' },
+        { role: 'Заметить', instr: 'On each balance, tap the pan that went down.', pip: 'Look at the balances with me. The pan that goes down holds the heavier toy. Tap it on each balance, and I’ll ring it.', hint: 'Which pan went down?' },
+        { role: 'Проба', instr: 'Tap the toy you see on both balances — on each of them.', pip: 'One toy stands on both balances. Tap it on each: two rings join the balances into one line.', hint: 'Where else do you see this toy?' },
         { role: 'Вывод', instr: 'Tap the lightest toy among Pip’s options.', pip: 'Read along your rings: the drum, the teddy bear, the bell. Which is the lightest?', hint: 'Say both balances as one line: the drum, then …?' },
-        { role: 'В тетради', instr: 'Tap a place of the row, then a toy among the options. Fill the row heaviest first.', pip: 'Now write the line as in your notebook: the heaviest first, then the next, then the lightest.', hint: 'Which toy is heavier than every other?' }
+        { role: 'Запись', instr: 'Tap a place of the row, then a toy among the options. Fill the row heaviest first.', pip: 'Now write the line as in your notebook: the heaviest first, then the next, then the lightest.', hint: 'Which toy is heavier than every other?' }
       ];
       var ks = KS[stp - 1];
       v.instr = ks.instr; pip = [ks.pip]; hintText = ks.hint;

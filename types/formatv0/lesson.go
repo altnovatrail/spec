@@ -358,9 +358,9 @@ type ExpectedMarks struct {
 	// ring there, and the step is judged at each tap, with no Check: right when the ring stands on
 	// any part on which places expects loop.
 	Pick *ExpectedMarksPick `json:"pick,omitzero"`
-	// Of a step of tap loop with no pick: true draws the rings on parts next to each other in
-	// tap_on as one ring round them all. Each part still holds its own loop, and the check is the
-	// same.
+	// Of a step of tap loop with no pick: true draws one ring round each run of parts next to each
+	// other in tap_on and on one line of the panel, a row or a column, the same through the run.
+	// Each part still holds its own loop, and the check is the same.
 	Joined *bool `json:"joined,omitzero"`
 	// Of a step with tap of cross_out or tick: the marks the program lays on parts once the step is
 	// right, as a ring round the one card left, which stay for the stage as the tapped marks do.
@@ -515,6 +515,9 @@ type WrongState struct {
 	State json.RawMessage `json:"state"`
 	// What the buddy says on it.
 	Text Text `json:"text"`
+	// Whether the mistake is the trap of the step, which the app shows on the step's chip, as a
+	// wrong mark's. Never on the state the step expects.
+	Trap *bool `json:"trap,omitzero"`
 }
 
 // Fork is the type of lesson.schema.json#/$defs/fork.
@@ -547,6 +550,9 @@ type ForkOption struct {
 	Right *bool `json:"right,omitzero"`
 	// What the buddy says when the option is picked.
 	Feedback *Text `json:"feedback,omitzero"`
+	// Whether picking the option is the trap of the step, which the app shows on the step's chip,
+	// as a wrong mark's. Never on a right option.
+	Trap *bool `json:"trap,omitzero"`
 }
 
 // ForkPick is the type of lesson.schema.json#/$defs/fork/properties/pick.

@@ -898,7 +898,7 @@ class Component extends DCLogic {
       s.ok = tried.indexOf('12:30') >= 0;
       s.wrongN = wrongs.length;
       s.verdict = lastTry === undefined ? null : (s.ok ? { kind: 'ok', title: 'Верно', text: '12:30! Two hops on from half past 10, the long hand down at 6 all the way.' }
-        : { kind: 'no', title: 'Пока нет', text: 'Выбран ответ: ' + lastTry + '. ' + TRAP[lastTry], rung: { label: 'Подсказка ' + Math.min(wrongs.length, 3), text: RUNG[Math.min(wrongs.length, 3) - 1] } });
+        : { kind: 'no', title: 'Пока нет', text: 'Убран ответ: ' + lastTry + '. ' + TRAP[lastTry], rung: { label: 'Подсказка ' + Math.min(wrongs.length, 3), text: RUNG[Math.min(wrongs.length, 3) - 1] } });
     }
     // The fork's first step: a pick plays its hop; a pick that is not right shows its words and leaves the step open.
     if (s.stage === 'fork' && s.step === 1 && s.forkPick !== null) {

@@ -1,26 +1,26 @@
 # A course that left: the release holds no file of the times course, and its entries leave the index
 # with it. The modules, built again from the same files, keep their entries.
 previous:
-  module_format_version: "0.8"
+  module_format_version: "0.9"
   modules:
     example/smallest:
       "0.1.0":
-        module_format_version: "0.8"
-        package_digest: sha256:92eb796f9477eaee17942cac4d17d312e66d49de7de63b8a2176d868724b0dac
+        module_format_version: "0.9"
+        package_digest: sha256:0da245f30a7257fbe69b9d14626c9a07d9e6c8c278466babcbec5f2b842b2eca
         release: v0.1.0
     example/times-tables:
       "0.1.0":
-        module_format_version: "0.8"
-        package_digest: sha256:1e34ad4ad8255bc489801e13ca9a08e330692d24d4b6509f30b5b9273238e8a0
+        module_format_version: "0.9"
+        package_digest: sha256:3b0a4a1fc8f7214185170b47a3f738f32d5b6c661906e2530d61b7610376c746
         release: v0.1.0
         teaches: [core.division-with-remainder, core.multiplication-table]
   courses:
     example/times-course:
       "0.1.0":
-        module_format_version: "0.8"
+        module_format_version: "0.9"
         release: v0.1.0
         course:
-          module_format_version: "0.8"
+          module_format_version: "0.9"
           id: example/times-course
           version: "0.1.0"
           title: Times tables, step by step
@@ -35,16 +35,16 @@ previous:
               module: example/times-tables
 release: v0.2.0
 index:
-  module_format_version: "0.8"
+  module_format_version: "0.9"
   modules:
     example/smallest:
       "0.1.0":
-        module_format_version: "0.8"
-        package_digest: sha256:92eb796f9477eaee17942cac4d17d312e66d49de7de63b8a2176d868724b0dac
+        module_format_version: "0.9"
+        package_digest: sha256:0da245f30a7257fbe69b9d14626c9a07d9e6c8c278466babcbec5f2b842b2eca
         release: v0.1.0
     example/times-tables:
       "0.1.0":
-        module_format_version: "0.8"
-        package_digest: sha256:1e34ad4ad8255bc489801e13ca9a08e330692d24d4b6509f30b5b9273238e8a0
+        module_format_version: "0.9"
+        package_digest: sha256:3b0a4a1fc8f7214185170b47a3f738f32d5b6c661906e2530d61b7610376c746
         release: v0.1.0
         teaches: [core.division-with-remainder, core.multiplication-table]
