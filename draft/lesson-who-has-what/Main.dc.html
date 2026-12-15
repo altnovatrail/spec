@@ -1,0 +1,1242 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Урок · Who has what</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="position: relative; width: {{L.w}}px; height: {{L.h}}px; overflow: hidden; background: #F2F2F7; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif; color: #1D1D1F; font-size: 14px; line-height: 1.4">
+
+<div style="position: absolute; left: 16px; top: 14px; height: 48px; max-width: {{L.barW}}px; box-sizing: border-box; display: flex; align-items: center; gap: 2px; padding: 0 14px 0 2px; border-radius: 24px; background: rgba(255,255,255,0.76); backdrop-filter: blur(22px) saturate(180%); -webkit-backdrop-filter: blur(22px) saturate(180%); box-shadow: 0 0 0 0.5px rgba(0,0,0,0.08), 0 8px 28px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04); z-index: 5">
+<button type="button" aria-label="Назад" style="flex: none; width: 44px; height: 44px; border: 0; border-radius: 22px; background: transparent; display: flex; align-items: center; justify-content: center; color: #1D1D1F; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button>
+<button type="button" onClick="{{v.toggleStages}}" aria-haspopup="dialog" aria-expanded="{{v.stagesOpen}}" style="min-width: 0; height: 44px; border: 0; background: transparent; padding: 0 4px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 1px; cursor: pointer; font-family: inherit; text-align: left">
+<span style="font-size: 14px; font-weight: 600; line-height: 17px; color: #1D1D1F; white-space: nowrap">Who has what</span>
+<span style="display: flex; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 600; line-height: 16px; color: #0066CC; white-space: nowrap">{{v.stageLine}}<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></span>
+</button>
+<div style="display: flex; gap: 4px; margin-left: 8px" aria-hidden="true">
+<sc-for list="{{v.dots}}" as="d" hint-placeholder-count="6"><span style="width: {{d.w}}px; height: 6px; border-radius: 3px; background: {{d.bg}}"></span></sc-for>
+</div>
+</div>
+
+<sc-if value="{{v.canDraw}}" hint-placeholder-val="{{ true }}">
+
+<div style="position: absolute; left: {{L.toolX}}px; top: {{L.toolY}}px; width: 52px; box-sizing: border-box; padding: 4px; display: flex; flex-direction: column; gap: 4px; border-radius: 26px; background: rgba(255,255,255,0.76); backdrop-filter: blur(22px) saturate(180%); -webkit-backdrop-filter: blur(22px) saturate(180%); box-shadow: 0 0 0 0.5px rgba(0,0,0,0.08), 0 8px 28px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04); z-index: 4">
+<button type="button" onClick="{{v.pen}}" aria-label="Ручка" aria-pressed="{{v.penOn}}" style="width: 44px; height: 44px; border: 0; border-radius: 22px; background: {{v.penBg}}; color: {{v.penFg}}; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l4.5-1 10.5-10.5-3.5-3.5-10.5 10.5z"></path><path d="M13.5 6.5l3.5 3.5"></path></svg></button>
+<button type="button" onClick="{{v.eraser}}" aria-label="Ластик" aria-pressed="{{v.eraserOn}}" style="width: 44px; height: 44px; border: 0; border-radius: 22px; background: {{v.eraserBg}}; color: {{v.eraserFg}}; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 20h12"></path><path d="M5.5 15.5l8-8 5 5-6.5 6.5h-3.5z"></path></svg></button>
+<button type="button" onClick="{{v.undo}}" aria-label="Отменить" style="width: 44px; height: 44px; border: 0; border-radius: 22px; background: transparent; color: #1D1D1F; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14l-5-5 5-5"></path><path d="M4 9h10a6 6 0 0 1 0 12h-3"></path></svg></button>
+</div>
+</sc-if>
+
+<div data-sheet="1" style="position: absolute; left: {{L.sheetX}}px; top: {{L.sheetY}}px; width: {{L.sheetW}}px; height: {{L.sheetH}}px; box-sizing: border-box; padding: {{L.pad}}px; border-radius: 18px; background-color: #FFFFFF; background-image: radial-gradient(circle, #C5CEDB 1px, transparent 1.4px); background-size: {{L.dot}}; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.06), 0 1px 3px rgba(0,0,0,0.05); display: flex; flex-direction: column; gap: {{L.gap}}px; overflow-x: hidden; overflow-y: {{L.sheetScroll}}">
+
+<sc-if value="{{v.showPaper}}" hint-placeholder-val="{{ true }}">
+<div style="flex: none; display: flex; flex-direction: column; gap: {{L.paperGap}}px; padding: {{L.paperPad}}; border-radius: 14px; background: #FFFFFF; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.08), 0 2px 10px rgba(0,0,0,0.06)">
+<div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap">
+<span style="font-size: 12px; font-weight: 700; line-height: 16px; padding: 4px 10px; border-radius: 999px; background: {{v.chip.bg}}; color: {{v.chip.fg}}">{{v.chip.text}}</span>
+<sc-if value="{{v.showLadder}}" hint-placeholder-val="{{ false }}">
+<span style="display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; color: #3A3A3C">{{v.ladderText}}<span style="display: flex; gap: 4px" aria-hidden="true"><sc-for list="{{v.ladder}}" as="t" hint-placeholder-count="4"><span style="width: 8px; height: 8px; border-radius: 4px; background: {{t.bg}}; box-shadow: {{t.ring}}"></span></sc-for></span></span>
+</sc-if>
+</div>
+<div style="font-size: {{L.stmt}}px; line-height: 1.25; font-weight: 700; letter-spacing: -0.3px"><sc-for list="{{v.segs}}" as="sg" hint-placeholder-count="1"><span data-hit="{{sg.hit}}" style="border-radius: 5px; background: {{sg.bg}}; box-shadow: {{sg.ring}}">{{sg.t}}</span></sc-for></div>
+<sc-if value="{{v.hasInstr}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; gap: 7px; align-items: flex-start; min-height: {{L.instrMin}}px; font-size: {{L.instr}}px; line-height: 1.35; font-weight: 600; color: #0066CC"><svg style="flex: none; margin-top: 2px" width="{{L.instrIcon}}" height="{{L.instrIcon}}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l4.5-1 10.5-10.5-3.5-3.5-10.5 10.5z"></path></svg><span>{{v.instr}}</span></div>
+</sc-if>
+</div>
+</sc-if>
+
+
+<sc-if value="{{v.showLogic}}" hint-placeholder-val="{{ true }}">
+<div data-widget="logic" role="group" aria-label="{{v.widgetAria}}" style="position: relative; flex: none; width: {{G.W}}px; height: {{G.HT}}px; margin: {{L.lineMargin}}; border-radius: 16px; background: #FFFFFF; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.08), 0 2px 10px rgba(0,0,0,0.06)">
+<span aria-hidden="true" style="position: absolute; bottom: -9px; right: 14px; height: 18px; padding: 0 8px; border-radius: 9px; background: #F2F2F7; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.1); font-size: 10.5px; font-weight: 600; line-height: 18px; color: #8E8E93; white-space: nowrap; z-index: 1">макет · виджет «Логика» · MCP</span>
+<svg width="{{G.W}}" height="{{G.H}}" style="position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible" aria-hidden="true">
+<sc-for list="{{G.figs}}" as="f" hint-placeholder-count="0"><path d="{{f.d}}" fill="{{f.f}}" stroke="{{f.s}}" stroke-width="{{f.w}}" stroke-dasharray="{{f.da}}" opacity="{{f.o}}"></path></sc-for>
+<sc-for list="{{G.stamps}}" as="st" hint-placeholder-count="0"><svg x="{{st.x}}" y="{{st.y}}" width="{{st.w}}" height="{{st.h}}" viewBox="0 0 100 100" opacity="{{st.o}}" style="overflow: visible"><sc-for list="{{st.f}}" as="sf" hint-placeholder-count="0"><path d="{{sf.d}}" fill="{{sf.c}}" fill-rule="evenodd"></path></sc-for></svg></sc-for>
+<sc-for list="{{G.texts}}" as="t" hint-placeholder-count="0"><text x="{{t.x}}" y="{{t.y}}" font-size="{{t.s}}" font-weight="{{t.b}}" fill="{{t.c}}" opacity="{{t.o}}" text-anchor="{{t.a}}" dominant-baseline="central" style="font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif">{{t.t}}</text></sc-for>
+<sc-for list="{{G.boxes}}" as="bx" hint-placeholder-count="0"><rect x="{{bx.x}}" y="{{bx.y}}" width="{{bx.w}}" height="{{bx.h}}" rx="{{bx.r}}" fill="{{bx.f}}" stroke="{{bx.s}}" stroke-width="{{bx.sw}}" stroke-dasharray="{{bx.da}}"></rect></sc-for>
+<sc-for list="{{G.marks}}" as="mk" hint-placeholder-count="0"><path d="{{mk.d}}" fill="none" stroke="{{mk.c}}" stroke-width="{{mk.w}}" stroke-linecap="round" stroke-linejoin="round"></path></sc-for>
+</svg>
+<sc-for list="{{G.hits}}" as="h" hint-placeholder-count="0">
+<button type="button" data-hit="{{h.id}}" onClick="{{h.tap}}" aria-label="{{h.aria}}" aria-pressed="{{h.pressed}}" tabindex="{{h.tab}}" style="position: absolute; left: {{h.x}}px; top: {{h.y}}px; width: {{h.w}}px; height: {{h.h}}px; margin: 0; padding: 0; border: 0; border-radius: 6px; background: transparent; font-family: inherit; cursor: {{h.cursor}}"></button>
+</sc-for>
+<sc-for list="{{G.tags}}" as="tg" hint-placeholder-count="0">
+<span aria-hidden="true" style="position: absolute; left: {{tg.x}}px; top: {{tg.y}}px; transform: translateX(-50%); white-space: nowrap; font-size: 11px; font-weight: 700; line-height: 14px; padding: 2px 7px; border-radius: 999px; background: {{tg.bg}}; color: #FFFFFF; pointer-events: none; z-index: 1">{{tg.text}}</span>
+</sc-for>
+<sc-for list="{{G.rings}}" as="rg" hint-placeholder-count="0"><span aria-hidden="true" style="position: absolute; left: {{rg.x}}px; top: {{rg.y}}px; width: {{rg.w}}px; height: {{rg.h}}px; box-sizing: border-box; border: {{rg.bw}}px solid #1D8F4E; border-radius: {{rg.r}}px; pointer-events: none"></span></sc-for>
+<sc-for list="{{G.wrong}}" as="wr" hint-placeholder-count="0"><span aria-hidden="true" style="position: absolute; left: {{wr.x}}px; top: {{wr.y}}px; width: {{wr.w}}px; height: {{wr.h}}px; box-sizing: border-box; border: 2.5px solid #FF9F0A; border-radius: {{wr.r}}px; pointer-events: none"></span></sc-for>
+<sc-for list="{{G.shown}}" as="sh" hint-placeholder-count="0">
+<div aria-hidden="true" style="position: absolute; left: {{sh.x}}px; top: {{sh.y}}px; width: {{sh.w}}px; height: {{sh.h}}px; box-sizing: border-box; border-radius: {{sh.r}}px; border: 2.5px dashed #0071E3; pointer-events: none"></div>
+<sc-if value="{{sh.hasTag}}" hint-placeholder-val="{{ false }}">
+<span style="position: absolute; left: {{sh.tagX}}px; top: {{sh.tagY}}px; transform: translateX(-50%); white-space: nowrap; font-size: 11px; font-weight: 700; line-height: 14px; padding: 2px 7px; border-radius: 999px; background: #0071E3; color: #FFFFFF; pointer-events: none; z-index: 1">Пип показывает</span>
+</sc-if>
+</sc-for>
+<span role="status" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">{{G.say}}</span>
+<sc-if value="{{G.hasLine}}" hint-placeholder-val="{{ false }}">
+<p aria-hidden="true" style="position: absolute; left: 0; top: {{G.H}}px; width: {{G.W}}px; height: {{G.line}}px; box-sizing: border-box; margin: 0; padding: {{G.linePad}}px 4px 0; font-size: {{G.lineFont}}px; line-height: 16px; text-align: center; color: #5D6862">{{G.say}}</p>
+</sc-if>
+</div>
+</sc-if>
+<sc-if value="{{v.showThumbs}}" hint-placeholder-val="{{ false }}">
+<div data-widget="cards" role="group" aria-label="Виджет «Карточки»: карточки задач" style="position: relative; flex: none; display: flex; flex-direction: column; gap: {{L.wGap}}px; padding: {{L.wPad}}; border-radius: 16px; background: #FFFFFF; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.08), 0 2px 10px rgba(0,0,0,0.06)">
+<span aria-hidden="true" style="position: absolute; top: -9px; right: 14px; height: 18px; padding: 0 8px; border-radius: 9px; background: #F2F2F7; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.1); font-size: 10.5px; font-weight: 600; line-height: 18px; color: #8E8E93; white-space: nowrap">макет · виджет «Карточки» · MCP</span>
+<div style="flex: none; display: flex; gap: {{L.thumbGap}}px">
+<sc-for list="{{v.thumbs}}" as="t" hint-placeholder-count="3">
+<button type="button" data-hit="{{t.hit}}" onClick="{{t.pick}}" aria-pressed="{{t.pressed}}" style="flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: stretch; gap: 8px; padding: {{L.thumbPad}}px; border: 0; border-radius: 16px; background: #F5F5F7; box-shadow: {{t.ring}}; font-family: inherit; color: #1D1D1F; text-align: left; cursor: pointer">
+<span style="display: flex; justify-content: center; align-items: center; height: {{L.thumbPic}}px; border-radius: 12px; background: #FFFFFF">
+<sc-if value="{{t.isTable}}" hint-placeholder-val="{{ false }}"><svg width="{{L.picW}}" height="{{L.picH}}" viewBox="0 0 84 64" aria-hidden="true"><rect x="8" y="6" width="68" height="52" rx="3" fill="#FFFFFF" stroke="#8A948E" stroke-width="1.4"></rect><rect x="8" y="6" width="68" height="13" fill="#F1F3EE"></rect><rect x="8" y="6" width="20" height="52" fill="#F1F3EE"></rect><path d="M28 6v52M44 6v52M60 6v52M8 19h68M8 32h68M8 45h68" stroke="#D3DAD2" stroke-width="1"></path><circle cx="36" cy="12.5" r="4" fill="#E0453C"></circle><circle cx="52" cy="12.5" r="4" fill="#2E9A52"></circle><circle cx="68" cy="12.5" r="4" fill="#8A4FD0"></circle><path d="M47 39l3 3l6 -7M63 26l3 3l6 -7" stroke="#1D8F4E" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"></path><path d="M65 36l6 6M71 36l-6 6M33 23l6 6M39 23l-6 6" stroke="#C2402A" stroke-width="1.8" stroke-linecap="round"></path></svg></sc-if>
+<sc-if value="{{t.isQueue}}" hint-placeholder-val="{{ false }}"><svg width="{{L.picW}}" height="{{L.picH}}" viewBox="0 0 84 64" aria-hidden="true"><path d="M6 50h72" stroke="#C7CDD6" stroke-width="1.5"></path><path d="M10 50v-30" stroke="#5B6B8C" stroke-width="2.2"></path><path d="M11 21h12l-3 4l3 4h-12z" fill="#E5484D"></path><circle cx="34" cy="30" r="6" fill="#F5CBA7"></circle><path d="M27 50v-8q0 -5 7 -5t7 5v8z" fill="#E05A8A"></path><circle cx="52" cy="32" r="5.5" fill="#F5CBA7"></circle><path d="M46 50v-7q0 -4 6 -4t6 4v7z" fill="#3D7BD9"></path><circle cx="69" cy="34" r="5" fill="#F5CBA7"></circle><path d="M64 50v-6q0 -4 5 -4t5 4v6z" fill="#4CAF50"></path></svg></sc-if>
+<sc-if value="{{t.isCreature}}" hint-placeholder-val="{{ false }}"><svg width="{{L.picW}}" height="{{L.picH}}" viewBox="0 0 84 64" aria-hidden="true"><path d="M20 20l-4 -12l9 8zM44 20l4 -12l-9 8z" fill="#8B5A2B"></path><ellipse cx="32" cy="38" rx="16" ry="18" fill="#2E9A52"></ellipse><circle cx="26" cy="33" r="3" fill="#FFFFFF"></circle><circle cx="38" cy="33" r="3" fill="#FFFFFF"></circle><circle cx="26" cy="33" r="1.4" fill="#1B2320"></circle><circle cx="38" cy="33" r="1.4" fill="#1B2320"></circle><path d="M56 26h16l-3 -10h-10z" fill="#2F6FDC"></path><path d="M54 26h20" stroke="#2F6FDC" stroke-width="3" stroke-linecap="round"></path><ellipse cx="64" cy="42" rx="12" ry="14" fill="#F28C28"></ellipse><circle cx="60" cy="40" r="1.6" fill="#1B2320"></circle><circle cx="68" cy="40" r="1.6" fill="#1B2320"></circle></svg></sc-if>
+</span>
+<span style="font-size: {{L.thumbFont}}px; font-weight: 600; line-height: 1.3">{{t.text}}</span>
+</button>
+</sc-for>
+</div>
+<sc-if value="{{v.showSigns}}" hint-placeholder-val="{{ false }}">
+<div style="flex: none; display: flex; flex-direction: column; gap: 8px; padding-top: {{L.wGap}}px; border-top: 1px solid #E5E5EA">
+<span style="font-size: 13px; font-weight: 700; color: #1F7A35">Как узнать: Tasks on who has what</span>
+<div style="display: flex; flex-wrap: wrap; gap: 6px">
+<sc-for list="{{v.signs}}" as="sg" hint-placeholder-count="4"><span style="font-size: {{L.signFont}}px; font-weight: 600; line-height: 18px; padding: 6px 10px; border-radius: 10px; background: #E3F5E8">{{sg.text}}</span></sc-for>
+</div>
+</div>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{v.showTrick}}" hint-placeholder-val="{{ false }}">
+<div style="align-self: center; margin: auto 0; width: {{L.trickW}}px; max-width: 100%; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px; padding: {{L.trickPad}}px; border-radius: 22px; background: #F7F2FE; box-shadow: 0 0 0 1px #D9C8F5, 0 12px 32px rgba(103,61,201,0.14)">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+<span style="font-size: 12px; font-weight: 700; line-height: 16px; padding: 4px 10px; border-radius: 999px; background: #5B2FB0; color: #FFFFFF">Новый приём</span>
+<span style="font-size: 12.5px; font-weight: 600; color: #5B2FB0">кладём в шкатулку</span>
+</div>
+<div style="font-size: {{L.trickTitle}}px; font-weight: 700; letter-spacing: -0.4px; line-height: 1.15">Make a table</div>
+<div style="font-size: 15px; line-height: 1.4; color: #3A3A3C">Names down the side, things along the top. A tick for “has”, a cross for “has no” — and after a tick, cross out the rest of its row and its column.</div>
+<div style="align-self: flex-start; max-width: 100%; box-sizing: border-box; padding: 6px 10px; border-radius: 10px; background-color: #FFFDF6; background-image: linear-gradient(#DCE6F2 1px, transparent 1px), linear-gradient(90deg, #DCE6F2 1px, transparent 1px); background-size: 18px 18px; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.12)"><svg width="150" height="94" viewBox="0 0 150 94" aria-hidden="true" style="font-family: 'Caveat', 'Comic Sans MS', cursive; font-weight: 700"><path d="M2 22h146M46 2v86" stroke="#23308C" stroke-width="1.6" fill="none" stroke-linecap="round"></path><text x="63" y="15" font-size="15" text-anchor="middle" fill="#23308C">cat</text><text x="97" y="15" font-size="15" text-anchor="middle" fill="#23308C">frog</text><text x="131" y="15" font-size="15" text-anchor="middle" fill="#23308C">hen</text><text x="4" y="38" font-size="16" fill="#23308C">Nia</text><path d="M57 33l4 5l9 -10" stroke="#1F7A35" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"></path><path d="M92 28l10 10M102 28l-10 10" stroke="#23308C" stroke-width="1.8" fill="none" stroke-linecap="round"></path><path d="M126 28l10 10M136 28l-10 10" stroke="#23308C" stroke-width="1.8" fill="none" stroke-linecap="round"></path><text x="4" y="60" font-size="16" fill="#23308C">Otto</text><path d="M58 50l10 10M68 50l-10 10" stroke="#23308C" stroke-width="1.8" fill="none" stroke-linecap="round"></path><path d="M91 55l4 5l9 -10" stroke="#1F7A35" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"></path><path d="M126 50l10 10M136 50l-10 10" stroke="#23308C" stroke-width="1.8" fill="none" stroke-linecap="round"></path><text x="4" y="82" font-size="16" fill="#23308C">Suri</text><path d="M58 72l10 10M68 72l-10 10" stroke="#23308C" stroke-width="1.8" fill="none" stroke-linecap="round"></path><path d="M92 72l10 10M102 72l-10 10" stroke="#23308C" stroke-width="1.8" fill="none" stroke-linecap="round"></path><path d="M125 77l4 5l9 -10" stroke="#1F7A35" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"></path></svg></div>
+<div style="display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 12.5px; font-weight: 700; color: #5B2FB0">Когда пригодится</span>
+<span style="font-size: 14.5px; line-height: 1.4">Children and their pets, toys or houses · has · has no · who has …?</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 12.5px; font-weight: 700; color: #5B2FB0">Пример</span>
+<span style="font-size: 14.5px; line-height: 1.4">Otto has the frog: a tick — so a cross for the rest of his row and the rest of the frog’s column</span>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{v.isEnd}}" hint-placeholder-val="{{ false }}">
+<div style="flex: 1; display: flex; flex-direction: column; gap: 0">
+<div style="width: {{L.endCircle}}px; height: {{L.endCircle}}px; border-radius: 50%; background: #E3F5E8; color: #248A3D; display: flex; align-items: center; justify-content: center"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></div>
+<h1 style="margin: {{L.endTitleMt}}px 0 0; height: {{L.endTitleH}}px; font-size: {{L.endTitleF}}px; line-height: {{L.endTitleH}}px; font-weight: 700; letter-spacing: -0.6px">Урок пройден</h1>
+<div style="margin-top: 4px; height: 20px; font-size: 15px; line-height: 20px; color: #6E6E73">Who has what · все 6 этапов</div>
+<div style="margin-top: {{L.endGap}}px; display: flex; flex-wrap: wrap; gap: 6px">
+<sc-for list="{{v.doneChips}}" as="dc" hint-placeholder-count="6"><span style="display: flex; align-items: center; gap: 5px; height: 28px; padding: 0 10px; border-radius: 14px; font-size: 13px; font-weight: 600; background: #F5F5F7; color: #3A3A3C"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#248A3D" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>{{dc.text}}</span></sc-for>
+</div>
+<div style="margin-top: 16px; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; background: #F7F2FE">
+<span style="flex: none; width: 36px; height: 36px; border-radius: 10px; background: #5B2FB0; color: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>
+<span style="font-size: 14.5px; line-height: 1.35">В шкатулке новый приём: <b>Make a table</b></span>
+</div>
+<div style="margin-top: auto; display: flex; gap: 10px">
+<button type="button" style="flex: 1; height: 52px; border: 0; border-radius: 14px; background: rgba(118,118,128,0.12); color: #1D1D1F; font-family: inherit; font-size: 16px; font-weight: 600; cursor: pointer">На главную</button>
+<button type="button" onClick="{{v.restart}}" style="flex: 1; height: 52px; border: 0; border-radius: 14px; background: #0071E3; color: #FFFFFF; font-family: inherit; font-size: 16px; font-weight: 600; cursor: pointer">Следующий урок</button>
+</div>
+</div>
+</sc-if>
+
+<sc-for list="{{v.paths}}" as="p" hint-placeholder-count="0">
+<svg width="{{L.sheetW}}" height="{{L.sheetH}}" style="position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible" aria-hidden="true"><path d="{{p.d}}" style="fill: none; stroke: #1D1D1F; stroke-width: {{L.inkW}}px; stroke-linecap: round; stroke-linejoin: round"></path></svg>
+</sc-for>
+<sc-if value="{{v.hasLive}}" hint-placeholder-val="{{ false }}">
+<svg width="{{L.sheetW}}" height="{{L.sheetH}}" style="position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible" aria-hidden="true"><path d="{{v.live}}" style="fill: none; stroke: #1D1D1F; stroke-width: {{L.inkW}}px; stroke-linecap: round; stroke-linejoin: round"></path></svg>
+</sc-if>
+
+<sc-if value="{{v.canDraw}}" hint-placeholder-val="{{ true }}">
+<div data-ink="1" data-w="{{L.sheetW}}" onPointerDown="{{inkDown}}" onPointerMove="{{inkMove}}" onPointerUp="{{inkUp}}" onPointerCancel="{{inkUp}}" aria-label="{{v.inkAria}}" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; touch-action: none; cursor: {{v.cursor}}"></div>
+</sc-if>
+
+<sc-if value="{{v.showOpts}}" hint-placeholder-val="{{ false }}">
+<sc-if value="{{v.optsOpen}}" hint-placeholder-val="{{ false }}">
+<div role="group" aria-label="Варианты ответа" style="position: absolute; right: {{L.optsRight}}px; bottom: 14px; width: {{L.optsW}}px; display: flex; flex-direction: column; gap: {{L.optGap}}px; padding: 6px; border-radius: 20px; background: rgba(255,255,255,0.86); backdrop-filter: blur(22px) saturate(180%); -webkit-backdrop-filter: blur(22px) saturate(180%); box-shadow: 0 0 0 0.5px rgba(0,0,0,0.08), 0 8px 28px rgba(0,0,0,0.10); z-index: 2">
+<sc-for list="{{v.opts}}" as="o" hint-placeholder-count="5">
+<button type="button" onClick="{{o.pick}}" aria-pressed="{{o.pressed}}" aria-disabled="{{o.off}}" style="min-height: {{L.optSize}}px; box-sizing: border-box; padding: 0 14px; border: 0; border-radius: 14px; background: {{o.bg}}; color: {{o.fg}}; box-shadow: {{o.ring}}; font-family: inherit; font-size: 15px; font-weight: 600; line-height: 1.25; text-align: left; text-decoration: {{o.strike}}; cursor: {{o.cursor}}">{{o.label}}</button>
+</sc-for>
+</div>
+</sc-if>
+<button type="button" onClick="{{v.toggleOpts}}" aria-label="Варианты ответа" aria-expanded="{{v.optsOpenAttr}}" style="position: absolute; right: 14px; bottom: 14px; width: 52px; height: 52px; border: 0; border-radius: 26px; background: #0071E3; color: #FFFFFF; display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 18px rgba(0,113,227,0.35); cursor: pointer; z-index: 2"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"></path><circle cx="4.5" cy="6" r="1.2" fill="currentColor"></circle><circle cx="4.5" cy="12" r="1.2" fill="currentColor"></circle><circle cx="4.5" cy="18" r="1.2" fill="currentColor"></circle></svg></button>
+</sc-if>
+</div>
+
+
+<div style="position: absolute; left: {{L.panelX}}px; top: {{L.panelY}}px; width: {{L.panelW}}px; height: {{L.panelH}}px; box-sizing: border-box; padding: {{L.panelPad}}px; border-radius: {{L.panelRadius}}; background: rgba(255,255,255,0.86); backdrop-filter: blur(22px) saturate(180%); -webkit-backdrop-filter: blur(22px) saturate(180%); box-shadow: 0 0 0 0.5px rgba(0,0,0,0.08), 0 8px 28px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04); display: flex; flex-direction: column; gap: 12px; z-index: 3">
+<div style="display: flex; align-items: center; gap: 10px">
+<span style="flex: none; width: {{L.avatar}}px; height: {{L.avatar}}px; border-radius: 50%; overflow: hidden; display: flex"><svg width="{{L.avatar}}" height="{{L.avatar}}" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#FFE3C2"></circle><path d="M7.5 6.5L17 13l-7.5 6.5z" fill="#F76707"></path><path d="M32.5 6.5L23 13l7.5 6.5z" fill="#F76707"></path><path d="M9.4 9.7l5.1 3.6-4 3.5z" fill="#FFD8A8"></path><path d="M30.6 9.7l-5.1 3.6 4 3.5z" fill="#FFD8A8"></path><path d="M7 20.5C7 14.5 12.5 11.5 20 11.5s13 3 13 9c0 6.5-6 12-13 12s-13-5.5-13-12z" fill="#F76707"></path><path d="M7.6 22.5c3.9-.5 8.9 1.5 12.4 6 3.5-4.5 8.5-6.5 12.4-6-1.4 6-6.4 10-12.4 10s-11-4-12.4-10z" fill="#FFFFFF"></path><circle cx="15" cy="20.3" r="1.7" fill="#1D1D1F"></circle><circle cx="25" cy="20.3" r="1.7" fill="#1D1D1F"></circle><ellipse cx="20" cy="28.4" rx="1.9" ry="1.4" fill="#1D1D1F"></ellipse></svg></span>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column">
+<span style="font-size: 17px; font-weight: 700; line-height: 20px">Пип</span>
+<span style="font-size: 12.5px; line-height: 16px; color: #6E6E73">{{v.pipSub}}</span>
+</div>
+<button type="button" aria-label="Прочитать вслух" style="flex: none; width: 44px; height: 44px; border: 0; border-radius: 22px; background: rgba(0,113,227,0.10); color: #0071E3; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"></path><path d="M15.5 9.2a4 4 0 0 1 0 5.6"></path><path d="M18.2 6.6a7.6 7.6 0 0 1 0 10.8"></path></svg></button>
+</div>
+
+<div style="flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 10px">
+<sc-if value="{{v.showSteps}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
+<span style="font-size: 12.5px; font-weight: 600; color: #3A3A3C">Шаг {{v.stepN}} из {{v.stepOf}}</span>
+<span style="display: flex; gap: 3px" aria-hidden="true"><sc-for list="{{v.stepBars}}" as="sb" hint-placeholder-count="4"><span style="width: 22px; height: 5px; border-radius: 3px; background: {{sb.bg}}"></span></sc-for></span>
+<span style="font-size: 12px; font-weight: 700; line-height: 16px; padding: 3px 9px; border-radius: 999px; background: {{v.roleBg}}; color: {{v.roleFg}}">{{v.role}}</span>
+</div>
+</sc-if>
+
+<sc-for list="{{v.bubbles}}" as="b" hint-placeholder-count="2">
+<div style="align-self: flex-start; max-width: 100%; box-sizing: border-box; padding: 11px 14px; border-radius: 4px 18px 18px 18px; background: #FFFFFF; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.06); font-size: {{L.bubbleFont}}px; line-height: 1.4; color: #1D1D1F">{{b.text}}</div>
+</sc-for>
+
+<sc-if value="{{v.verdict.show}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 6px; padding: 11px 14px; border-radius: 14px; background: {{v.verdict.bg}}">
+<span style="display: flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 700; color: {{v.verdict.fg}}"><span style="width: 7px; height: 7px; border-radius: 4px; background: {{v.verdict.fg}}"></span>{{v.verdict.title}}</span>
+<span style="font-size: 15px; line-height: 1.4; color: #1D1D1F">{{v.verdict.text}}</span>
+<sc-if value="{{v.verdict.hasRung}}" hint-placeholder-val="{{ false }}">
+<span style="display: flex; gap: 8px; align-items: flex-start; font-size: 15px; line-height: 1.4; color: #1D1D1F"><span style="flex: none; margin-top: 1px; font-size: 11.5px; font-weight: 700; line-height: 16px; padding: 1px 7px; border-radius: 999px; background: rgba(255,204,0,0.20); color: #9A5B00">{{v.verdict.rungLabel}}</span>{{v.verdict.rung}}</span>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{v.callAdult}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; align-items: center; gap: 10px; padding: 11px 14px; border-radius: 14px; background: #FBE5EC; color: #8A1F43; font-size: 15px; font-weight: 600; line-height: 1.35"><svg style="flex: none" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7.5" r="3"></circle><path d="M3.5 20c0-3.3 2.5-6 5.5-6s5.5 2.7 5.5 6"></path><circle cx="17" cy="10" r="2.2"></circle><path d="M15 20c0-2.4 1-4.2 2.5-4.9 2.1.4 3.5 2.4 3.5 4.9"></path></svg>Позови взрослого — решите эту задачу вместе.</div>
+</sc-if>
+
+<sc-if value="{{v.hasChoices}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 8px; margin-top: 2px">
+<span style="font-size: 12.5px; font-weight: 600; color: #6E6E73">{{v.choicesCaption}}</span>
+<sc-for list="{{v.choices}}" as="ch" hint-placeholder-count="3">
+<button type="button" onClick="{{ch.pick}}" aria-pressed="{{ch.pressed}}" style="min-height: 48px; box-sizing: border-box; padding: 11px 14px; border: 0; border-radius: 14px; background: {{ch.bg}}; color: {{ch.fg}}; box-shadow: {{ch.ring}}; font-family: inherit; font-size: 15px; font-weight: 600; line-height: 1.35; text-align: left; cursor: pointer">{{ch.text}}</button>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{v.hasTold}}" hint-placeholder-val="{{ false }}">
+<button type="button" onClick="{{v.tell}}" aria-pressed="{{v.toldPressed}}" style="align-self: flex-start; display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border: 0; border-radius: 22px; background: {{v.toldBg}}; color: {{v.toldFg}}; font-family: inherit; font-size: 14.5px; font-weight: 600; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18.5V6.5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H8z"></path></svg>{{v.toldText}}</button>
+</sc-if>
+</div>
+
+<sc-if value="{{v.pointing}}" hint-placeholder-val="{{ false }}">
+<span style="align-self: flex-start; max-width: 100%; box-sizing: border-box; display: flex; align-items: center; gap: 6px; min-height: 28px; padding: 4px 10px; border-radius: 14px; background: rgba(118,118,128,0.10); font-size: 11.5px; font-weight: 600; line-height: 14px; color: #8E8E93"><span style="flex: none; width: 7px; height: 7px; border-radius: 4px; background: #0071E3"></span>{{v.pointText}}</span>
+</sc-if>
+<sc-if value="{{v.showDemo}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; align-items: center; gap: 4px; align-self: flex-start; padding: 3px; border-radius: 16px; background: rgba(118,118,128,0.10)">
+<span style="font-size: 11.5px; font-weight: 600; color: #8E8E93; padding: 0 4px 0 8px">макет · нажать за ребёнка</span>
+<button type="button" onClick="{{v.demoWrong}}" style="height: 28px; padding: 0 10px; border: 0; border-radius: 14px; background: #FFFFFF; color: #C93400; font-family: inherit; font-size: 12px; font-weight: 600; cursor: pointer">с ошибкой</button>
+<button type="button" onClick="{{v.demoRight}}" style="height: 28px; padding: 0 10px; border: 0; border-radius: 14px; background: #FFFFFF; color: #1F7A35; font-family: inherit; font-size: 12px; font-weight: 600; cursor: pointer">верно</button>
+</div>
+</sc-if>
+<div style="display: flex; gap: 10px">
+<sc-if value="{{v.showHint}}" hint-placeholder-val="{{ true }}">
+<button type="button" onClick="{{v.askHint}}" style="flex: none; height: 52px; padding: 0 16px; border: 0; border-radius: 14px; background: rgba(255,204,0,0.20); color: #9A5B00; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer">Подсказка</button>
+</sc-if>
+<button type="button" onClick="{{v.primary}}" aria-disabled="{{v.primaryOff}}" style="flex: 1; min-width: 0; height: 52px; border: 0; border-radius: 14px; background: {{v.primaryBg}}; color: {{v.primaryFg}}; font-family: inherit; font-size: 16px; font-weight: 600; cursor: {{v.primaryCursor}}">{{v.primaryLabel}}</button>
+</div>
+</div>
+
+<sc-if value="{{v.popOpen}}" hint-placeholder-val="{{ false }}">
+<button type="button" aria-label="Закрыть" onClick="{{v.closePop}}" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; border: 0; padding: 0; background: {{L.scrim}}; z-index: 20; cursor: default"></button>
+<div role="dialog" aria-label="{{v.popTitle}}" style="{{v.popStyle}} box-sizing: border-box; overflow-y: auto; background: #FFFFFF; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.08), 0 18px 48px rgba(0,0,0,0.18); z-index: 21; display: flex; flex-direction: column; gap: 12px; padding: 18px">
+<div style="display: flex; align-items: center; gap: 10px">
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column">
+<span style="font-size: 17px; font-weight: 700; line-height: 22px">{{v.popTitle}}</span>
+<span style="font-size: 12.5px; line-height: 16px; color: #6E6E73">{{v.popSub}}</span>
+</div>
+<button type="button" aria-label="Закрыть" onClick="{{v.closePop}}" style="flex: none; width: 44px; height: 44px; border: 0; border-radius: 22px; background: rgba(118,118,128,0.12); color: #6E6E73; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+</div>
+
+<sc-if value="{{v.popIsStages}}" hint-placeholder-val="{{ false }}">
+<sc-if value="{{v.notEnd}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<sc-for list="{{v.stageItems}}" as="si" hint-placeholder-count="6">
+<button type="button" onClick="{{si.jump}}" aria-current="{{si.current}}" aria-disabled="{{si.shut}}" style="display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 6px 10px; border: 0; border-radius: 12px; background: {{si.bg}}; font-family: inherit; text-align: left; cursor: {{si.cursor}}; color: #1D1D1F">
+<span style="flex: none; width: 28px; height: 28px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; background: {{si.dotBg}}; color: {{si.dotFg}}; box-shadow: {{si.dotRing}}"><sc-if value="{{si.isShut}}" hint-placeholder-val="{{ false }}"><svg viewBox="0 0 24 24" aria-hidden="true" style="width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg></sc-if><sc-if value="{{si.notShut}}" hint-placeholder-val="{{ true }}">{{si.mark}}</sc-if></span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column">
+<span style="font-size: 15px; font-weight: 600; line-height: 19px; color: {{si.nameFg}}">{{si.name}}</span>
+<span style="font-size: 12.5px; line-height: 16px; color: #6E6E73">{{si.desc}}</span>
+</span>
+<span style="flex: none; font-size: 12.5px; color: #6E6E73">{{si.mins}}</span>
+</button>
+</sc-for>
+</div>
+</sc-if>
+<sc-if value="{{v.isEnd}}" hint-placeholder-val="{{ false }}">
+<ul aria-label="Этапы урока, все пройдены" style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px">
+<sc-for list="{{v.stageItems}}" as="si" hint-placeholder-count="6">
+<li style="box-sizing: border-box; display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 6px 10px; color: #1D1D1F">
+<span aria-hidden="true" style="flex: none; width: 28px; height: 28px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; background: #34C759; color: #FFFFFF">✓</span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column">
+<span style="font-size: 15px; font-weight: 600; line-height: 19px">{{si.name}}</span>
+<span style="font-size: 12.5px; line-height: 16px; color: #6E6E73">{{si.desc}}</span>
+</span>
+<span style="flex: none; font-size: 12.5px; color: #6E6E73">{{si.mins}}</span>
+</li>
+</sc-for>
+</ul>
+<span style="padding: 0 10px; font-size: 13px; line-height: 18px; color: #6E6E73">Чтобы пройти этап снова, повтори урок со страницы уроков модуля.</span>
+</sc-if>
+<button type="button" onClick="{{v.openAdult}}" aria-haspopup="dialog" style="display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 6px 10px; border: 0; border-top: 0.5px solid rgba(60,60,67,0.18); border-radius: 0; background: transparent; font-family: inherit; text-align: left; cursor: pointer; color: #1D1D1F">
+<span aria-hidden="true" style="flex: none; width: 28px; height: 28px; border-radius: 14px; display: flex; align-items: center; justify-content: center; background: #FCE8EF; color: #B3305A"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="7.5" r="3"></circle><circle cx="17" cy="10" r="2.2"></circle><path d="M3.5 19.5c.6-3.6 2.8-5.5 5.5-5.5s4.9 1.9 5.5 5.5"></path><path d="M15 15.2c.6-.3 1.3-.5 2-.5 2.1 0 3.6 1.5 4 4.3"></path></svg></span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column">
+<span style="font-size: 15px; font-weight: 600; line-height: 19px">Для взрослого</span>
+<span style="font-size: 12.5px; line-height: 16px; color: #6E6E73">Как помочь с этим уроком · 2 минуты чтения</span>
+</span>
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8E8E93" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M9 6l6 6-6 6"></path></svg>
+</button>
+</sc-if>
+
+<sc-if value="{{v.popIsAdult}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 14px">
+<sc-for list="{{v.adult}}" as="sec" hint-placeholder-count="6">
+<div style="display: flex; flex-direction: column; gap: 5px">
+<span style="font-size: 13px; font-weight: 700; line-height: 16px; color: #B3305A">{{sec.title}}</span>
+<sc-if value="{{sec.hasText}}" hint-placeholder-val="{{ true }}"><span style="font-size: 14.5px; line-height: 1.45">{{sec.text}}</span></sc-if>
+<sc-if value="{{sec.hasDrawing}}" hint-placeholder-val="{{ false }}">
+<div aria-hidden="true" style="align-self: flex-start; max-width: 100%; box-sizing: border-box; padding: 6px 10px; border-radius: 10px; background-color: #FFFDF6; background-image: linear-gradient(#DCE6F2 1px, transparent 1px), linear-gradient(90deg, #DCE6F2 1px, transparent 1px); background-size: 18px 18px; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.12)"><svg width="140" height="88" viewBox="0 0 150 94" aria-hidden="true" style="font-family: 'Caveat', 'Comic Sans MS', cursive; font-weight: 700"><path d="M2 22h146M46 2v86" stroke="#23308C" stroke-width="1.6" fill="none" stroke-linecap="round"></path><text x="63" y="15" font-size="15" text-anchor="middle" fill="#23308C">cat</text><text x="97" y="15" font-size="15" text-anchor="middle" fill="#23308C">frog</text><text x="131" y="15" font-size="15" text-anchor="middle" fill="#23308C">hen</text><text x="4" y="38" font-size="16" fill="#23308C">Nia</text><path d="M57 33l4 5l9 -10" stroke="#1F7A35" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"></path><path d="M92 28l10 10M102 28l-10 10" stroke="#23308C" stroke-width="1.8" fill="none" stroke-linecap="round"></path><path d="M126 28l10 10M136 28l-10 10" stroke="#23308C" stroke-width="1.8" fill="none" stroke-linecap="round"></path><text x="4" y="60" font-size="16" fill="#23308C">Otto</text><path d="M58 50l10 10M68 50l-10 10" stroke="#23308C" stroke-width="1.8" fill="none" stroke-linecap="round"></path><path d="M91 55l4 5l9 -10" stroke="#1F7A35" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"></path><path d="M126 50l10 10M136 50l-10 10" stroke="#23308C" stroke-width="1.8" fill="none" stroke-linecap="round"></path><text x="4" y="82" font-size="16" fill="#23308C">Suri</text><path d="M58 72l10 10M68 72l-10 10" stroke="#23308C" stroke-width="1.8" fill="none" stroke-linecap="round"></path><path d="M92 72l10 10M102 72l-10 10" stroke="#23308C" stroke-width="1.8" fill="none" stroke-linecap="round"></path><path d="M125 77l4 5l9 -10" stroke="#1F7A35" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"></path></svg></div>
+</sc-if>
+<sc-if value="{{sec.hasItems}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<sc-for list="{{sec.items}}" as="it" hint-placeholder-count="3"><span style="display: flex; gap: 8px; font-size: 14.5px; line-height: 1.45"><span style="flex: none; color: #B3305A" aria-hidden="true">•</span><span>{{it.text}}</span></span></sc-for>
+</div>
+</sc-if>
+</div>
+</sc-for>
+<a href="#" style="font-size: 14.5px; font-weight: 600; color: #0066CC; text-decoration: none">Памятка: как помогать с любой задачей ›</a>
+</div>
+</sc-if>
+</div>
+</sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"device":{"editor":"enum","options":["ipad","phone"],"default":"ipad"},"at":{"editor":"enum","options":["riddle","riddle-picked","stages","key-1","key-1-wrong","key-1-hint","key-1-right","key-2","key-2-wrong","key-2-right","key-3","key-3-trap","key-4","key-4-pick","key-4-wrong","key-4-right","fork","fork-three","fork-two","fork-one","fork-2","fork-2-trap","fork-2-right","solo","solo-wrong","recog","recog-right","box","box-wrong","box-right","box-2-wrong","box-why","box-card","end","end-stages","end-adult"],"default":"riddle"},"$preview":{"width":1194,"height":834}}'>
+// The pen's stroke as a smooth path: quadratic curves through the midpoints of the points.
+function toD(pts) {
+  var f = function (n) { return Math.round(n * 10) / 10; };
+  if (pts.length === 1) { return 'M' + f(pts[0][0]) + ' ' + f(pts[0][1]) + ' l0.1 0'; }
+  var d = 'M' + f(pts[0][0]) + ' ' + f(pts[0][1]);
+  for (var i = 1; i < pts.length - 1; i++) {
+    var a = pts[i], b = pts[i + 1];
+    d += ' Q' + f(a[0]) + ' ' + f(a[1]) + ' ' + f((a[0] + b[0]) / 2) + ' ' + f((a[1] + b[1]) / 2);
+  }
+  var l = pts[pts.length - 1];
+  return d + ' L' + f(l[0]) + ' ' + f(l[1]);
+}
+function mk(pts) {
+  var xs = pts.map(function (p) { return p[0]; }), ys = pts.map(function (p) { return p[1]; });
+  var bb = [Math.min.apply(null, xs), Math.min.apply(null, ys), Math.max.apply(null, xs), Math.max.apply(null, ys)];
+  return { d: toD(pts), pts: pts, bb: bb };
+}
+// Scratch on Сам, as a hand would draw it for the demo.
+function wob(i, a) { return Math.sin(i * 1.7 + a) * 1.2; }
+function scribble(x1, y1, x2, y2, seed) {
+  var pts = [];
+  for (var i = 0; i <= 12; i++) { var t = i / 12; pts.push([x1 + (x2 - x1) * t + wob(i, seed), y1 + (y2 - y1) * t + wob(i, seed + 2)]); }
+  return mk(pts);
+}
+
+var each = function (ids, mark) { return ids.map(function (id) { return { place: id, mark: mark }; }); };
+var isBox = function (id) { return /^box-/.test(id); };
+var isSlot = function (id) { return /^slot:/.test(id); };
+var isCell = function (id) { return /^cell:/.test(id); };
+var cellOf = function (n, t) { return 'cell:' + n + ':' + t; };
+var cellsOf = function (names, things) { var out = []; names.forEach(function (n) { things.forEach(function (t) { out.push(cellOf(n, t)); }); }); return out; };
+var without = function (list, drop) { return list.filter(function (x) { return drop.indexOf(x) < 0; }); };
+var NAME = { kit: 'Kit', remy: 'Remy', zuri: 'Zuri', nia: 'Nia', otto: 'Otto', suri: 'Suri', lio: 'Lio', mae: 'Mae', teo: 'Teo', una: 'Una' };
+
+// The panel of `logic` for each scene, at 298 (phone) and 630 (iPad), as `widgets`' drawing/logic/layout.ts lays it, baked from the
+// kind's vectors logic-lesson-riddle, logic-lesson-key, logic-lesson-fork, logic-lesson-fork-answer and
+// who-has-what-hat-scarf-umbrella: the figures, the pictures (in a square of 100) and the words of the layout, in the light theme;
+// each part with its box and label; on `key`, the name each fill lays in each slot; on `fork`, what each supposition lays and the places it rings.
+var WG = {"riddle":{"phone":{"W":298,"H":240,"figs":[{"d":"M9 6h280v160h-280z","f":"#ffffff","s":"none","w":0,"da":"","o":1},{"d":"M9 6h280v40h-280z","f":"#f1f3ee","s":"none","w":0,"da":"","o":1},{"d":"M9 46h64v120h-64z","f":"#f1f3ee","s":"none","w":0,"da":"","o":1},{"d":"M9 45.5h280v1h-280z","f":"#d3dad2","s":"none","w":0,"da":"","o":1},{"d":"M9 85.5h280v1h-280z","f":"#d3dad2","s":"none","w":0,"da":"","o":1},{"d":"M9 125.5h280v1h-280z","f":"#d3dad2","s":"none","w":0,"da":"","o":1},{"d":"M72.5 6h1v160h-1z","f":"#d3dad2","s":"none","w":0,"da":"","o":1},{"d":"M144.5 6h1v160h-1z","f":"#d3dad2","s":"none","w":0,"da":"","o":1},{"d":"M216.5 6h1v160h-1z","f":"#d3dad2","s":"none","w":0,"da":"","o":1},{"d":"M9 6h280v160h-280z","f":"none","s":"#8a948e","w":1.5,"da":"","o":1},{"d":"M12 181.5h274v1h-274z","f":"#dadfd6","s":"none","w":0,"da":"","o":1},{"d":"M175.5 194h1v32h-1z","f":"#dadfd6","s":"none","w":0,"da":"","o":1},{"d":"M221.5 194h1v32h-1z","f":"#dadfd6","s":"none","w":0,"da":"","o":1}],"stamps":[{"x":93,"y":10,"w":32,"h":32,"o":1,"f":[{"d":"M18 44 L20 10 L44 28 Z","c":"#9aa3a8"},{"d":"M82 44 L80 10 L56 28 Z","c":"#9aa3a8"},{"d":"M24 34 L25 18 L37 28 Z","c":"#f29bc0"},{"d":"M76 34 L75 18 L63 28 Z","c":"#f29bc0"},{"d":"M16 56a34 30 0 1 0 68 0a34 30 0 1 0 -68 0z","c":"#9aa3a8"},{"d":"M32 50a5 5 0 1 0 10 0a5 5 0 1 0 -10 0z","c":"#2e9a52"},{"d":"M58 50a5 5 0 1 0 10 0a5 5 0 1 0 -10 0z","c":"#2e9a52"},{"d":"M35.5 50a1.5 4 0 1 0 3 0a1.5 4 0 1 0 -3 0z","c":"#2a2f2c"},{"d":"M61.5 50a1.5 4 0 1 0 3 0a1.5 4 0 1 0 -3 0z","c":"#2a2f2c"},{"d":"M45 62 L55 62 L50 68 Z","c":"#f29bc0"},{"d":"M30.1 65.4 L8.1 61.4 L7.9 62.6 L29.9 66.6 Z","c":"#2a2f2c"},{"d":"M29.9 69.4 L7.9 73.4 L8.1 74.6 L30.1 70.6 Z","c":"#2a2f2c"},{"d":"M70.1 66.6 L92.1 62.6 L91.9 61.4 L69.9 65.4 Z","c":"#2a2f2c"},{"d":"M69.9 70.6 L91.9 74.6 L92.1 73.4 L70.1 69.4 Z","c":"#2a2f2c"}]},{"x":165,"y":10,"w":32,"h":32,"o":1,"f":[{"d":"M17 36a13 13 0 1 0 26 0a13 13 0 1 0 -26 0z","c":"#2e9a52"},{"d":"M57 36a13 13 0 1 0 26 0a13 13 0 1 0 -26 0z","c":"#2e9a52"},{"d":"M14 60a36 25 0 1 0 72 0a36 25 0 1 0 -72 0z","c":"#2e9a52"},{"d":"M22 35a8 8 0 1 0 16 0a8 8 0 1 0 -16 0z","c":"#fbfbf8"},{"d":"M62 35a8 8 0 1 0 16 0a8 8 0 1 0 -16 0z","c":"#fbfbf8"},{"d":"M26 35a4 4 0 1 0 8 0a4 4 0 1 0 -8 0z","c":"#2a2f2c"},{"d":"M66 35a4 4 0 1 0 8 0a4 4 0 1 0 -8 0z","c":"#2a2f2c"},{"d":"M32 64 Q50 76 68 64 L68 67 Q50 79 32 67 Z","c":"#2a2f2c"},{"d":"M19 62a5 5 0 1 0 10 0a5 5 0 1 0 -10 0z","c":"#f29bc0"},{"d":"M71 62a5 5 0 1 0 10 0a5 5 0 1 0 -10 0z","c":"#f29bc0"}]},{"x":237,"y":10,"w":32,"h":32,"o":1,"f":[{"d":"M64 52 L88 24 L90 60 Z","c":"#fbfbf8"},{"d":"M44.5 75.8 L42.5 91.8 L45.5 92.2 L47.5 76.2 Z","c":"#f28c28"},{"d":"M58.5 76.2 L60.5 92.2 L63.5 91.8 L61.5 75.8 Z","c":"#f28c28"},{"d":"M26 58a28 22 0 1 0 56 0a28 22 0 1 0 -56 0z","c":"#fbfbf8"},{"d":"M48 56 Q64 48 74 60 Q62 72 48 62 Z","c":"#9aa3a8"},{"d":"M17 34a13 13 0 1 0 26 0a13 13 0 1 0 -26 0z","c":"#fbfbf8"},{"d":"M22 24 Q22 14 28 18 Q30 10 36 16 Q42 14 40 24 Z","c":"#e0453c"},{"d":"M19 46a3 5 0 1 0 6 0a3 5 0 1 0 -6 0z","c":"#e0453c"},{"d":"M18 32 L8 36 L18 40 Z","c":"#f28c28"},{"d":"M25.5 32a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0z","c":"#2a2f2c"}]}],"texts":[{"x":41,"y":66,"s":12,"t":"Nia","c":"#1b2320","b":700,"o":1,"a":"middle"},{"x":41,"y":106,"s":12,"t":"Otto","c":"#1b2320","b":700,"o":1,"a":"middle"},{"x":41,"y":146,"s":12,"t":"Suri","c":"#1b2320","b":700,"o":1,"a":"middle"},{"x":153,"y":210,"s":12,"t":"Nia","c":"#1b2320","b":700,"o":1,"a":"middle"},{"x":199,"y":210,"s":12,"t":"Otto","c":"#1b2320","b":700,"o":1,"a":"middle"},{"x":245,"y":210,"s":12,"t":"Suri","c":"#1b2320","b":700,"o":1,"a":"middle"},{"x":120,"y":210,"s":12,"t":"Коробка Пипа","c":"#5d6862","b":600,"o":1,"a":"end"}],"parts":{"head:nia":[9,46,64,40,"Nia"],"head:otto":[9,86,64,40,"Otto"],"head:suri":[9,126,64,40,"Suri"],"head:cat":[73,6,72,40,"кошка"],"head:frog":[145,6,72,40,"лягушка"],"head:hen":[217,6,72,40,"курица"],"row:nia":[9,46,280,40,"Строка: Nia"],"row:otto":[9,86,280,40,"Строка: Otto"],"row:suri":[9,126,280,40,"Строка: Suri"],"col:cat":[73,6,72,160,"Столбец: кошка"],"col:frog":[145,6,72,160,"Столбец: лягушка"],"col:hen":[217,6,72,160,"Столбец: курица"],"cell:nia:cat":[73,46,72,40,"Nia, кошка"],"cell:nia:frog":[145,46,72,40,"Nia, лягушка"],"cell:nia:hen":[217,46,72,40,"Nia, курица"],"cell:otto:cat":[73,86,72,40,"Otto, кошка"],"cell:otto:frog":[145,86,72,40,"Otto, лягушка"],"cell:otto:hen":[217,86,72,40,"Otto, курица"],"cell:suri:cat":[73,126,72,40,"Suri, кошка"],"cell:suri:frog":[145,126,72,40,"Suri, лягушка"],"cell:suri:hen":[217,126,72,40,"Suri, курица"],"box":[130,190,138,40,"Коробка Пипа"],"box-nia":[130,190,46,40,"Коробка Пипа: Nia"],"box-otto":[176,190,46,40,"Коробка Пипа: Otto"],"box-suri":[222,190,46,40,"Коробка Пипа: Suri"]}},"ipad":{"W":630,"H":298,"figs":[{"d":"M85 12h460v208h-460z","f":"#ffffff","s":"none","w":0,"da":"","o":1},{"d":"M85 12h460v52h-460z","f":"#f1f3ee","s":"none","w":0,"da":"","o":1},{"d":"M85 64h100v156h-100z","f":"#f1f3ee","s":"none","w":0,"da":"","o":1},{"d":"M85 63.5h460v1h-460z","f":"#d3dad2","s":"none","w":0,"da":"","o":1},{"d":"M85 115.5h460v1h-460z","f":"#d3dad2","s":"none","w":0,"da":"","o":1},{"d":"M85 167.5h460v1h-460z","f":"#d3dad2","s":"none","w":0,"da":"","o":1},{"d":"M184.5 12h1v208h-1z","f":"#d3dad2","s":"none","w":0,"da":"","o":1},{"d":"M304.5 12h1v208h-1z","f":"#d3dad2","s":"none","w":0,"da":"","o":1},{"d":"M424.5 12h1v208h-1z","f":"#d3dad2","s":"none","w":0,"da":"","o":1},{"d":"M85 12h460v208h-460z","f":"none","s":"#8a948e","w":1.5,"da":"","o":1},{"d":"M12 239.5h606v1h-606z","f":"#dadfd6","s":"none","w":0,"da":"","o":1},{"d":"M341.5 252h1v32h-1z","f":"#dadfd6","s":"none","w":0,"da":"","o":1},{"d":"M387.5 252h1v32h-1z","f":"#dadfd6","s":"none","w":0,"da":"","o":1}],"stamps":[{"x":225,"y":18,"w":40,"h":40,"o":1,"f":[{"d":"M18 44 L20 10 L44 28 Z","c":"#9aa3a8"},{"d":"M82 44 L80 10 L56 28 Z","c":"#9aa3a8"},{"d":"M24 34 L25 18 L37 28 Z","c":"#f29bc0"},{"d":"M76 34 L75 18 L63 28 Z","c":"#f29bc0"},{"d":"M16 56a34 30 0 1 0 68 0a34 30 0 1 0 -68 0z","c":"#9aa3a8"},{"d":"M32 50a5 5 0 1 0 10 0a5 5 0 1 0 -10 0z","c":"#2e9a52"},{"d":"M58 50a5 5 0 1 0 10 0a5 5 0 1 0 -10 0z","c":"#2e9a52"},{"d":"M35.5 50a1.5 4 0 1 0 3 0a1.5 4 0 1 0 -3 0z","c":"#2a2f2c"},{"d":"M61.5 50a1.5 4 0 1 0 3 0a1.5 4 0 1 0 -3 0z","c":"#2a2f2c"},{"d":"M45 62 L55 62 L50 68 Z","c":"#f29bc0"},{"d":"M30.1 65.4 L8.1 61.4 L7.9 62.6 L29.9 66.6 Z","c":"#2a2f2c"},{"d":"M29.9 69.4 L7.9 73.4 L8.1 74.6 L30.1 70.6 Z","c":"#2a2f2c"},{"d":"M70.1 66.6 L92.1 62.6 L91.9 61.4 L69.9 65.4 Z","c":"#2a2f2c"},{"d":"M69.9 70.6 L91.9 74.6 L92.1 73.4 L70.1 69.4 Z","c":"#2a2f2c"}]},{"x":345,"y":18,"w":40,"h":40,"o":1,"f":[{"d":"M17 36a13 13 0 1 0 26 0a13 13 0 1 0 -26 0z","c":"#2e9a52"},{"d":"M57 36a13 13 0 1 0 26 0a13 13 0 1 0 -26 0z","c":"#2e9a52"},{"d":"M14 60a36 25 0 1 0 72 0a36 25 0 1 0 -72 0z","c":"#2e9a52"},{"d":"M22 35a8 8 0 1 0 16 0a8 8 0 1 0 -16 0z","c":"#fbfbf8"},{"d":"M62 35a8 8 0 1 0 16 0a8 8 0 1 0 -16 0z","c":"#fbfbf8"},{"d":"M26 35a4 4 0 1 0 8 0a4 4 0 1 0 -8 0z","c":"#2a2f2c"},{"d":"M66 35a4 4 0 1 0 8 0a4 4 0 1 0 -8 0z","c":"#2a2f2c"},{"d":"M32 64 Q50 76 68 64 L68 67 Q50 79 32 67 Z","c":"#2a2f2c"},{"d":"M19 62a5 5 0 1 0 10 0a5 5 0 1 0 -10 0z","c":"#f29bc0"},{"d":"M71 62a5 5 0 1 0 10 0a5 5 0 1 0 -10 0z","c":"#f29bc0"}]},{"x":465,"y":18,"w":40,"h":40,"o":1,"f":[{"d":"M64 52 L88 24 L90 60 Z","c":"#fbfbf8"},{"d":"M44.5 75.8 L42.5 91.8 L45.5 92.2 L47.5 76.2 Z","c":"#f28c28"},{"d":"M58.5 76.2 L60.5 92.2 L63.5 91.8 L61.5 75.8 Z","c":"#f28c28"},{"d":"M26 58a28 22 0 1 0 56 0a28 22 0 1 0 -56 0z","c":"#fbfbf8"},{"d":"M48 56 Q64 48 74 60 Q62 72 48 62 Z","c":"#9aa3a8"},{"d":"M17 34a13 13 0 1 0 26 0a13 13 0 1 0 -26 0z","c":"#fbfbf8"},{"d":"M22 24 Q22 14 28 18 Q30 10 36 16 Q42 14 40 24 Z","c":"#e0453c"},{"d":"M19 46a3 5 0 1 0 6 0a3 5 0 1 0 -6 0z","c":"#e0453c"},{"d":"M18 32 L8 36 L18 40 Z","c":"#f28c28"},{"d":"M25.5 32a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0z","c":"#2a2f2c"}]}],"texts":[{"x":135,"y":90,"s":15,"t":"Nia","c":"#1b2320","b":700,"o":1,"a":"middle"},{"x":135,"y":142,"s":15,"t":"Otto","c":"#1b2320","b":700,"o":1,"a":"middle"},{"x":135,"y":194,"s":15,"t":"Suri","c":"#1b2320","b":700,"o":1,"a":"middle"},{"x":319,"y":268,"s":12,"t":"Nia","c":"#1b2320","b":700,"o":1,"a":"middle"},{"x":365,"y":268,"s":12,"t":"Otto","c":"#1b2320","b":700,"o":1,"a":"middle"},{"x":411,"y":268,"s":12,"t":"Suri","c":"#1b2320","b":700,"o":1,"a":"middle"},{"x":286,"y":268,"s":13,"t":"Коробка Пипа","c":"#5d6862","b":600,"o":1,"a":"end"}],"parts":{"head:nia":[85,64,100,52,"Nia"],"head:otto":[85,116,100,52,"Otto"],"head:suri":[85,168,100,52,"Suri"],"head:cat":[185,12,120,52,"кошка"],"head:frog":[305,12,120,52,"лягушка"],"head:hen":[425,12,120,52,"курица"],"row:nia":[85,64,460,52,"Строка: Nia"],"row:otto":[85,116,460,52,"Строка: Otto"],"row:suri":[85,168,460,52,"Строка: Suri"],"col:cat":[185,12,120,208,"Столбец: кошка"],"col:frog":[305,12,120,208,"Столбец: лягушка"],"col:hen":[425,12,120,208,"Столбец: курица"],"cell:nia:cat":[185,64,120,52,"Nia, кошка"],"cell:nia:frog":[305,64,120,52,"Nia, лягушка"],"cell:nia:hen":[425,64,120,52,"Nia, курица"],"cell:otto:cat":[185,116,120,52,"Otto, кошка"],"cell:otto:frog":[305,116,120,52,"Otto, лягушка"],"cell:otto:hen":[425,116,120,52,"Otto, курица"],"cell:suri:cat":[185,168,120,52,"Suri, кошка"],"cell:suri:frog":[305,168,120,52,"Suri, лягушка"],"cell:suri:hen":[425,168,120,52,"Suri, курица"],"box":[296,248,138,40,"Коробка Пипа"],"box-nia":[296,248,46,40,"Коробка Пипа: Nia"],"box-otto":[342,248,46,40,"Коробка Пипа: Otto"],"box-suri":[388,248,46,40,"Коробка Пипа: Suri"]}}},"key":{"phone":{"W":298,"H":280,"figs":[{"d":"M9 6h280v160h-280z","f":"#ffffff","s":"none","w":0,"da":"","o":1},{"d":"M9 6h280v40h-280z","f":"#f1f3ee","s":"none","w":0,"da":"","o":1},{"d":"M9 46h64v120h-64z","f":"#f1f3ee","s":"none","w":0,"da":"","o":1},{"d":"M9 45.5h280v1h-280z","f":"#d3dad2","s":"none","w":0,"da":"","o":1},{"d":"M9 85.5h280v1h-280z","f":"#d3dad2","s":"none","w":0,"da":"","o":1},{"d":"M9 125.5h280v1h-280z","f":"#d3dad2","s":"none","w":0,"da":"","o":1},{"d":"M72.5 6h1v160h-1z","f":"#d3dad2","s":"none","w":0,"da":"","o":1},{"d":"M144.5 6h1v160h-1z","f":"#d3dad2","s":"none","w":0,"da":"","o":1},{"d":"M216.5 6h1v160h-1z","f":"#d3dad2","s":"none","w":0,"da":"","o":1},{"d":"M9 6h280v160h-280z","f":"none","s":"#8a948e","w":1.5,"da":"","o":1},{"d":"M87 174h44a6 6 0 0 1 6 6v20a6 6 0 0 1 -6 6h-44a6 6 0 0 1 -6 -6v-20a6 6 0 0 1 6 -6z","f":"#ffffff","s":"#8a948e","w":1.5,"da":"4 3","o":1},{"d":"M159 174h44a6 6 0 0 1 6 6v20a6 6 0 0 1 -6 6h-44a6 6 0 0 1 -6 -6v-20a6 6 0 0 1 6 -6z","f":"#ffffff","s":"#8a948e","w":1.5,"da":"4 3","o":1},{"d":"M231 174h44a6 6 0 0 1 6 6v20a6 6 0 0 1 -6 6h-44a6 6 0 0 1 -6 -6v-20a6 6 0 0 1 6 -6z","f":"#ffffff","s":"#8a948e","w":1.5,"da":"4 3","o":1},{"d":"M12 221.5h274v1h-274z","f":"#dadfd6","s":"none","w":0,"da":"","o":1},{"d":"M175.5 234h1v32h-1z","f":"#dadfd6","s":"none","w":0,"da":"","o":1},{"d":"M221.5 234h1v32h-1z","f":"#dadfd6","s":"none","w":0,"da":"","o":1}],"stamps":[{"x":93,"y":10,"w":32,"h":32,"o":1,"f":[{"d":"M26.4 17.2 L42.4 37.2 L45.6 34.8 L29.6 14.8 Z","c":"#8b5a2b"},{"d":"M70.4 14.8 L54.4 34.8 L57.6 37.2 L73.6 17.2 Z","c":"#8b5a2b"},{"d":"M22 40h56a4 4 0 0 1 4 4v32a4 4 0 0 1 -4 4h-56a4 4 0 0 1 -4 -4v-32a4 4 0 0 1 4 -4z","c":"#e0453c"},{"d":"M18 48 L34 70 L50 48 L66 70 L82 48 L82 56 L66 78 L50 56 L34 78 L18 56 Z","c":"#f5c935"},{"d":"M18 80a32 6 0 1 0 64 0a32 6 0 1 0 -64 0z","c":"#f5c935"},{"d":"M18 40a32 9 0 1 0 64 0a32 9 0 1 0 -64 0z","c":"#fbfbf8"}]},{"x":165,"y":10,"w":32,"h":32,"o":1,"f":[{"d":"M49 72 Q57 82 49 90 Q43 96 50 98 L52 97 Q47 95 52 90 Q60 82 51 72 Z","c":"#2a2f2c"},{"d":"M46 82 L42 78 L42 86 Z","c":"#e0453c"},{"d":"M54 90 L58 86 L58 94 Z","c":"#e0453c"},{"d":"M50 8 L78 38 L50 74 L22 38 Z","c":"#f28c28"},{"d":"M50 8 L78 38 L50 38 Z","c":"#f5c935"},{"d":"M50 38 L50 74 L22 38 Z","c":"#f5c935"}]},{"x":237,"y":10,"w":32,"h":32,"o":1,"f":[{"d":"M49 4 L49 14 L51 14 L51 4 Z","c":"#2a2f2c"},{"d":"M46 5a4 4 0 1 0 8 0a4 4 0 1 0 -8 0z","c":"#e0453c"},{"d":"M35 12h30a5 5 0 0 1 5 5v18a5 5 0 0 1 -5 5h-30a5 5 0 0 1 -5 -5v-18a5 5 0 0 1 5 -5z","c":"#9aa3a8"},{"d":"M38 18h24a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-24a3 3 0 0 1 -3 -3v-8a3 3 0 0 1 3 -3z","c":"#a9d8f2"},{"d":"M39.5 25a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0 -7 0z","c":"#2a2f2c"},{"d":"M53.5 25a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0 -7 0z","c":"#2a2f2c"},{"d":"M17 46h2a5 5 0 0 1 5 5v18a5 5 0 0 1 -5 5h-2a5 5 0 0 1 -5 -5v-18a5 5 0 0 1 5 -5z","c":"#9aa3a8"},{"d":"M81 46h2a5 5 0 0 1 5 5v18a5 5 0 0 1 -5 5h-2a5 5 0 0 1 -5 -5v-18a5 5 0 0 1 5 -5z","c":"#9aa3a8"},{"d":"M35 76h8a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2z","c":"#9aa3a8"},{"d":"M57 76h8a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2z","c":"#9aa3a8"},{"d":"M29 42h42a5 5 0 0 1 5 5v26a5 5 0 0 1 -5 5h-42a5 5 0 0 1 -5 -5v-26a5 5 0 0 1 5 -5z","c":"#2f6fdc"},{"d":"M40 50h20a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-20a2 2 0 0 1 -2 -2v-6a2 2 0 0 1 2 -2z","c":"#f5c935"},{"d":"M39 68a3 3 0 1 0 6 0a3 3 0 1 0 -6 0z","c":"#e0453c"},{"d":"M47 68a3 3 0 1 0 6 0a3 3 0 1 0 -6 0z","c":"#2e9a52"},{"d":"M55 68a3 3 0 1 0 6 0a3 3 0 1 0 -6 0z","c":"#f5c935"}]}],"texts":[{"x":41,"y":66,"s":12,"t":"Kit","c":"#1b2320","b":700,"o":1,"a":"middle"},{"x":41,"y":106,"s":12,"t":"Remy","c":"#1b2320","b":700,"o":1,"a":"middle"},{"x":41,"y":146,"s":12,"t":"Zuri","c":"#1b2320","b":700,"o":1,"a":"middle"},{"x":153,"y":250,"s":12,"t":"Kit","c":"#1b2320","b":700,"o":1,"a":"middle"},{"x":199,"y":250,"s":12,"t":"Remy","c":"#1b2320","b":700,"o":1,"a":"middle"},{"x":245,"y":250,"s":12,"t":"Zuri","c":"#1b2320","b":700,"o":1,"a":"middle"},{"x":120,"y":250,"s":12,"t":"Коробка Пипа","c":"#5d6862","b":600,"o":1,"a":"end"}],"parts":{"head:kit":[9,46,64,40,"Kit"],"head:remy":[9,86,64,40,"Remy"],"head:zuri":[9,126,64,40,"Zuri"],"head:drum":[73,6,72,40,"барабан"],"head:kite":[145,6,72,40,"воздушный змей"],"head:robot":[217,6,72,40,"робот"],"row:kit":[9,46,280,40,"Строка: Kit"],"row:remy":[9,86,280,40,"Строка: Remy"],"row:zuri":[9,126,280,40,"Строка: Zuri"],"col:drum":[73,6,72,160,"Столбец: барабан"],"col:kite":[145,6,72,160,"Столбец: воздушный змей"],"col:robot":[217,6,72,160,"Столбец: робот"],"cell:kit:drum":[73,46,72,40,"Kit, барабан"],"cell:kit:kite":[145,46,72,40,"Kit, воздушный змей"],"cell:kit:robot":[217,46,72,40,"Kit, робот"],"cell:remy:drum":[73,86,72,40,"Remy, барабан"],"cell:remy:kite":[145,86,72,40,"Remy, воздушный змей"],"cell:remy:robot":[217,86,72,40,"Remy, робот"],"cell:zuri:drum":[73,126,72,40,"Zuri, барабан"],"cell:zuri:kite":[145,126,72,40,"Zuri, воздушный змей"],"cell:zuri:robot":[217,126,72,40,"Zuri, робот"],"slot:drum":[81,174,56,32,"Ячейка: барабан"],"slot:kite":[153,174,56,32,"Ячейка: воздушный змей"],"slot:robot":[225,174,56,32,"Ячейка: робот"],"box":[130,230,138,40,"Коробка Пипа"],"box-kit":[130,230,46,40,"Коробка Пипа: Kit"],"box-remy":[176,230,46,40,"Коробка Пипа: Remy"],"box-zuri":[222,230,46,40,"Коробка Пипа: Zuri"]},"fill":{"drum":{"kit":[{"x":109,"y":190,"s":12,"t":"Kit","c":"#1b2320","b":700,"o":1,"a":"middle"}],"remy":[{"x":109,"y":190,"s":12,"t":"Remy","c":"#1b2320","b":700,"o":1,"a":"middle"}],"zuri":[{"x":109,"y":190,"s":12,"t":"Zuri","c":"#1b2320","b":700,"o":1,"a":"middle"}]},"kite":{"kit":[{"x":181,"y":190,"s":12,"t":"Kit","c":"#1b2320","b":700,"o":1,"a":"middle"}],"remy":[{"x":181,"y":190,"s":12,"t":"Remy","c":"#1b2320","b":700,"o":1,"a":"middle"}],"zuri":[{"x":181,"y":190,"s":12,"t":"Zuri","c":"#1b2320","b":700,"o":1,"a":"middle"}]},"robot":{"kit":[{"x":253,"y":190,"s":12,"t":"Kit","c":"#1b2320","b":700,"o":1,"a":"middle"}],"remy":[{"x":253,"y":190,"s":12,"t":"Remy","c":"#1b2320","b":700,"o":1,"a":"middle"}],"zuri":[{"x":253,"y":190,"s":12,"t":"Zuri","c":"#1b2320","b":700,"o":1,"a":"middle"}]}}},"ipad":{"W":630,"H":350,"figs":[{"d":"M85 12h460v208h-460z","f":"#ffffff","s":"none","w":0,"da":"","o":1},{"d":"M85 12h460v52h-460z","f":"#f1f3ee","s":"none","w":0,"da":"","o":1},{"d":"M85 64h100v156h-100z","f":"#f1f3ee","s":"none","w":0,"da":"","o":1},{"d":"M85 63.5h460v1h-460z","f":"#d3dad2","s":"none","w":0,"da":"","o":1},{"d":"M85 115.5h460v1h-460z","f":"#d3dad2","s":"none","w":0,"da":"","o":1},{"d":"M85 167.5h460v1h-460z","f":"#d3dad2","s":"none","w":0,"da":"","o":1},{"d":"M184.5 12h1v208h-1z","f":"#d3dad2","s":"none","w":0,"da":"","o":1},{"d":"M304.5 12h1v208h-1z","f":"#d3dad2","s":"none","w":0,"da":"","o":1},{"d":"M424.5 12h1v208h-1z","f":"#d3dad2","s":"none","w":0,"da":"","o":1},{"d":"M85 12h460v208h-460z","f":"none","s":"#8a948e","w":1.5,"da":"","o":1},{"d":"M209 232h72a6 6 0 0 1 6 6v28a6 6 0 0 1 -6 6h-72a6 6 0 0 1 -6 -6v-28a6 6 0 0 1 6 -6z","f":"#ffffff","s":"#8a948e","w":1.5,"da":"4 3","o":1},{"d":"M329 232h72a6 6 0 0 1 6 6v28a6 6 0 0 1 -6 6h-72a6 6 0 0 1 -6 -6v-28a6 6 0 0 1 6 -6z","f":"#ffffff","s":"#8a948e","w":1.5,"da":"4 3","o":1},{"d":"M449 232h72a6 6 0 0 1 6 6v28a6 6 0 0 1 -6 6h-72a6 6 0 0 1 -6 -6v-28a6 6 0 0 1 6 -6z","f":"#ffffff","s":"#8a948e","w":1.5,"da":"4 3","o":1},{"d":"M12 291.5h606v1h-606z","f":"#dadfd6","s":"none","w":0,"da":"","o":1},{"d":"M341.5 304h1v32h-1z","f":"#dadfd6","s":"none","w":0,"da":"","o":1},{"d":"M387.5 304h1v32h-1z","f":"#dadfd6","s":"none","w":0,"da":"","o":1}],"stamps":[{"x":225,"y":18,"w":40,"h":40,"o":1,"f":[{"d":"M26.4 17.2 L42.4 37.2 L45.6 34.8 L29.6 14.8 Z","c":"#8b5a2b"},{"d":"M70.4 14.8 L54.4 34.8 L57.6 37.2 L73.6 17.2 Z","c":"#8b5a2b"},{"d":"M22 40h56a4 4 0 0 1 4 4v32a4 4 0 0 1 -4 4h-56a4 4 0 0 1 -4 -4v-32a4 4 0 0 1 4 -4z","c":"#e0453c"},{"d":"M18 48 L34 70 L50 48 L66 70 L82 48 L82 56 L66 78 L50 56 L34 78 L18 56 Z","c":"#f5c935"},{"d":"M18 80a32 6 0 1 0 64 0a32 6 0 1 0 -64 0z","c":"#f5c935"},{"d":"M18 40a32 9 0 1 0 64 0a32 9 0 1 0 -64 0z","c":"#fbfbf8"}]},{"x":345,"y":18,"w":40,"h":40,"o":1,"f":[{"d":"M49 72 Q57 82 49 90 Q43 96 50 98 L52 97 Q47 95 52 90 Q60 82 51 72 Z","c":"#2a2f2c"},{"d":"M46 82 L42 78 L42 86 Z","c":"#e0453c"},{"d":"M54 90 L58 86 L58 94 Z","c":"#e0453c"},{"d":"M50 8 L78 38 L50 74 L22 38 Z","c":"#f28c28"},{"d":"M50 8 L78 38 L50 38 Z","c":"#f5c935"},{"d":"M50 38 L50 74 L22 38 Z","c":"#f5c935"}]},{"x":465,"y":18,"w":40,"h":40,"o":1,"f":[{"d":"M49 4 L49 14 L51 14 L51 4 Z","c":"#2a2f2c"},{"d":"M46 5a4 4 0 1 0 8 0a4 4 0 1 0 -8 0z","c":"#e0453c"},{"d":"M35 12h30a5 5 0 0 1 5 5v18a5 5 0 0 1 -5 5h-30a5 5 0 0 1 -5 -5v-18a5 5 0 0 1 5 -5z","c":"#9aa3a8"},{"d":"M38 18h24a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-24a3 3 0 0 1 -3 -3v-8a3 3 0 0 1 3 -3z","c":"#a9d8f2"},{"d":"M39.5 25a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0 -7 0z","c":"#2a2f2c"},{"d":"M53.5 25a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0 -7 0z","c":"#2a2f2c"},{"d":"M17 46h2a5 5 0 0 1 5 5v18a5 5 0 0 1 -5 5h-2a5 5 0 0 1 -5 -5v-18a5 5 0 0 1 5 -5z","c":"#9aa3a8"},{"d":"M81 46h2a5 5 0 0 1 5 5v18a5 5 0 0 1 -5 5h-2a5 5 0 0 1 -5 -5v-18a5 5 0 0 1 5 -5z","c":"#9aa3a8"},{"d":"M35 76h8a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2z","c":"#9aa3a8"},{"d":"M57 76h8a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2z","c":"#9aa3a8"},{"d":"M29 42h42a5 5 0 0 1 5 5v26a5 5 0 0 1 -5 5h-42a5 5 0 0 1 -5 -5v-26a5 5 0 0 1 5 -5z","c":"#2f6fdc"},{"d":"M40 50h20a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-20a2 2 0 0 1 -2 -2v-6a2 2 0 0 1 2 -2z","c":"#f5c935"},{"d":"M39 68a3 3 0 1 0 6 0a3 3 0 1 0 -6 0z","c":"#e0453c"},{"d":"M47 68a3 3 0 1 0 6 0a3 3 0 1 0 -6 0z","c":"#2e9a52"},{"d":"M55 68a3 3 0 1 0 6 0a3 3 0 1 0 -6 0z","c":"#f5c935"}]}],"texts":[{"x":135,"y":90,"s":15,"t":"Kit","c":"#1b2320","b":700,"o":1,"a":"middle"},{"x":135,"y":142,"s":15,"t":"Remy","c":"#1b2320","b":700,"o":1,"a":"middle"},{"x":135,"y":194,"s":15,"t":"Zuri","c":"#1b2320","b":700,"o":1,"a":"middle"},{"x":319,"y":320,"s":12,"t":"Kit","c":"#1b2320","b":700,"o":1,"a":"middle"},{"x":365,"y":320,"s":12,"t":"Remy","c":"#1b2320","b":700,"o":1,"a":"middle"},{"x":411,"y":320,"s":12,"t":"Zuri","c":"#1b2320","b":700,"o":1,"a":"middle"},{"x":286,"y":320,"s":13,"t":"Коробка Пипа","c":"#5d6862","b":600,"o":1,"a":"end"}],"parts":{"head:kit":[85,64,100,52,"Kit"],"head:remy":[85,116,100,52,"Remy"],"head:zuri":[85,168,100,52,"Zuri"],"head:drum":[185,12,120,52,"барабан"],"head:kite":[305,12,120,52,"воздушный змей"],"head:robot":[425,12,120,52,"робот"],"row:kit":[85,64,460,52,"Строка: Kit"],"row:remy":[85,116,460,52,"Строка: Remy"],"row:zuri":[85,168,460,52,"Строка: Zuri"],"col:drum":[185,12,120,208,"Столбец: барабан"],"col:kite":[305,12,120,208,"Столбец: воздушный змей"],"col:robot":[425,12,120,208,"Столбец: робот"],"cell:kit:drum":[185,64,120,52,"Kit, барабан"],"cell:kit:kite":[305,64,120,52,"Kit, воздушный змей"],"cell:kit:robot":[425,64,120,52,"Kit, робот"],"cell:remy:drum":[185,116,120,52,"Remy, барабан"],"cell:remy:kite":[305,116,120,52,"Remy, воздушный змей"],"cell:remy:robot":[425,116,120,52,"Remy, робот"],"cell:zuri:drum":[185,168,120,52,"Zuri, барабан"],"cell:zuri:kite":[305,168,120,52,"Zuri, воздушный змей"],"cell:zuri:robot":[425,168,120,52,"Zuri, робот"],"slot:drum":[203,232,84,40,"Ячейка: барабан"],"slot:kite":[323,232,84,40,"Ячейка: воздушный змей"],"slot:robot":[443,232,84,40,"Ячейка: робот"],"box":[296,300,138,40,"Коробка Пипа"],"box-kit":[296,300,46,40,"Коробка Пипа: Kit"],"box-remy":[342,300,46,40,"Коробка Пипа: Remy"],"box-zuri":[388,300,46,40,"Коробка Пипа: Zuri"]},"fill":{"drum":{"kit":[{"x":245,"y":252,"s":15,"t":"Kit","c":"#1b2320","b":700,"o":1,"a":"middle"}],"remy":[{"x":245,"y":252,"s":15,"t":"Remy","c":"#1b2320","b":700,"o":1,"a":"middle"}],"zuri":[{"x":245,"y":252,"s":15,"t":"Zuri","c":"#1b2320","b":700,"o":1,"a":"middle"}]},"kite":{"kit":[{"x":365,"y":252,"s":15,"t":"Kit","c":"#1b2320","b":700,"o":1,"a":"middle"}],"remy":[{"x":365,"y":252,"s":15,"t":"Remy","c":"#1b2320","b":700,"o":1,"a":"middle"}],"zuri":[{"x":365,"y":252,"s":15,"t":"Zuri","c":"#1b2320","b":700,"o":1,"a":"middle"}]},"robot":{"kit":[{"x":485,"y":252,"s":15,"t":"Kit","c":"#1b2320","b":700,"o":1,"a":"middle"}],"remy":[{"x":485,"y":252,"s":15,"t":"Remy","c":"#1b2320","b":700,"o":1,"a":"middle"}],"zuri":[{"x":485,"y":252,"s":15,"t":"Zuri","c":"#1b2320","b":700,"o":1,"a":"middle"}]}}}},"fork":{"phone":{"W":298,"H":185,"figs":[{"d":"M31 67h44a6 6 0 0 1 6 6v20a6 6 0 0 1 -6 6h-44a6 6 0 0 1 -6 -6v-20a6 6 0 0 1 6 -6z","f":"#ffffff","s":"#8a948e","w":1.5,"da":"4 3","o":1},{"d":"M95 67h44a6 6 0 0 1 6 6v20a6 6 0 0 1 -6 6h-44a6 6 0 0 1 -6 -6v-20a6 6 0 0 1 6 -6z","f":"#ffffff","s":"#8a948e","w":1.5,"da":"4 3","o":1},{"d":"M159 67h44a6 6 0 0 1 6 6v20a6 6 0 0 1 -6 6h-44a6 6 0 0 1 -6 -6v-20a6 6 0 0 1 6 -6z","f":"#ffffff","s":"#8a948e","w":1.5,"da":"4 3","o":1},{"d":"M223 67h44a6 6 0 0 1 6 6v20a6 6 0 0 1 -6 6h-44a6 6 0 0 1 -6 -6v-20a6 6 0 0 1 6 -6z","f":"#ffffff","s":"#8a948e","w":1.5,"da":"","o":1},{"d":"M12 126.5h274v1h-274z","f":"#dadfd6","s":"none","w":0,"da":"","o":1},{"d":"M175.5 139h1v32h-1z","f":"#dadfd6","s":"none","w":0,"da":"","o":1},{"d":"M221.5 139h1v32h-1z","f":"#dadfd6","s":"none","w":0,"da":"","o":1}],"stamps":[{"x":31,"y":6,"w":44,"h":44,"o":1,"f":[{"d":"M64 18h10v22h-10z","c":"#8b5a2b"},{"d":"M20 46h60v46h-60z","c":"#f5c935"},{"d":"M10 50 L50 12 L90 50 Z","c":"#e0453c"},{"d":"M46 64h10a2 2 0 0 1 2 2v24a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-24a2 2 0 0 1 2 -2z","c":"#8b5a2b"},{"d":"M28 56h9a2 2 0 0 1 2 2v9a2 2 0 0 1 -2 2h-9a2 2 0 0 1 -2 -2v-9a2 2 0 0 1 2 -2z","c":"#a9d8f2"},{"d":"M65 56h7a2 2 0 0 1 2 2v9a2 2 0 0 1 -2 2h-7a2 2 0 0 1 -2 -2v-9a2 2 0 0 1 2 -2z","c":"#a9d8f2"}]},{"x":95,"y":6,"w":44,"h":44,"o":1,"f":[{"d":"M64 18h10v22h-10z","c":"#8b5a2b"},{"d":"M20 46h60v46h-60z","c":"#f5c935"},{"d":"M10 50 L50 12 L90 50 Z","c":"#e0453c"},{"d":"M46 64h10a2 2 0 0 1 2 2v24a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-24a2 2 0 0 1 2 -2z","c":"#8b5a2b"},{"d":"M28 56h9a2 2 0 0 1 2 2v9a2 2 0 0 1 -2 2h-9a2 2 0 0 1 -2 -2v-9a2 2 0 0 1 2 -2z","c":"#a9d8f2"},{"d":"M65 56h7a2 2 0 0 1 2 2v9a2 2 0 0 1 -2 2h-7a2 2 0 0 1 -2 -2v-9a2 2 0 0 1 2 -2z","c":"#a9d8f2"}]},{"x":159,"y":6,"w":44,"h":44,"o":1,"f":[{"d":"M64 18h10v22h-10z","c":"#8b5a2b"},{"d":"M20 46h60v46h-60z","c":"#f5c935"},{"d":"M10 50 L50 12 L90 50 Z","c":"#e0453c"},{"d":"M46 64h10a2 2 0 0 1 2 2v24a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-24a2 2 0 0 1 2 -2z","c":"#8b5a2b"},{"d":"M28 56h9a2 2 0 0 1 2 2v9a2 2 0 0 1 -2 2h-9a2 2 0 0 1 -2 -2v-9a2 2 0 0 1 2 -2z","c":"#a9d8f2"},{"d":"M65 56h7a2 2 0 0 1 2 2v9a2 2 0 0 1 -2 2h-7a2 2 0 0 1 -2 -2v-9a2 2 0 0 1 2 -2z","c":"#a9d8f2"}]},{"x":223,"y":6,"w":44,"h":44,"o":1,"f":[{"d":"M64 18h10v22h-10z","c":"#8b5a2b"},{"d":"M20 46h60v46h-60z","c":"#f5c935"},{"d":"M10 50 L50 12 L90 50 Z","c":"#e0453c"},{"d":"M46 64h10a2 2 0 0 1 2 2v24a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-24a2 2 0 0 1 2 -2z","c":"#8b5a2b"},{"d":"M28 56h9a2 2 0 0 1 2 2v9a2 2 0 0 1 -2 2h-9a2 2 0 0 1 -2 -2v-9a2 2 0 0 1 2 -2z","c":"#a9d8f2"},{"d":"M65 56h7a2 2 0 0 1 2 2v9a2 2 0 0 1 -2 2h-7a2 2 0 0 1 -2 -2v-9a2 2 0 0 1 2 -2z","c":"#a9d8f2"}]}],"texts":[{"x":53,"y":57.5,"s":11,"t":"1","c":"#5d6862","b":400,"o":1,"a":"middle"},{"x":117,"y":57.5,"s":11,"t":"2","c":"#5d6862","b":400,"o":1,"a":"middle"},{"x":181,"y":57.5,"s":11,"t":"3","c":"#5d6862","b":400,"o":1,"a":"middle"},{"x":245,"y":57.5,"s":11,"t":"4","c":"#5d6862","b":400,"o":1,"a":"middle"},{"x":245,"y":83,"s":12,"t":"Una","c":"#1b2320","b":700,"o":1,"a":"middle"},{"x":153,"y":155,"s":12,"t":"Lio","c":"#1b2320","b":700,"o":1,"a":"middle"},{"x":199,"y":155,"s":12,"t":"Mae","c":"#1b2320","b":700,"o":1,"a":"middle"},{"x":245,"y":155,"s":12,"t":"Teo","c":"#1b2320","b":700,"o":1,"a":"middle"},{"x":120,"y":155,"s":12,"t":"Коробка Пипа","c":"#5d6862","b":600,"o":1,"a":"end"}],"parts":{"1":[21,6,64,93,"Место 1"],"2":[85,6,64,93,"Место 2"],"3":[149,6,64,93,"Место 3"],"4":[213,6,64,93,"Место 4"],"slot:1":[25,67,56,32,"Ячейка: Место 1"],"slot:2":[89,67,56,32,"Ячейка: Место 2"],"slot:3":[153,67,56,32,"Ячейка: Место 3"],"slot:4":[217,67,56,32,"Ячейка: Место 4"],"box":[130,135,138,40,"Коробка Пипа"],"box-lio":[130,135,46,40,"Коробка Пипа: Lio"],"box-mae":[176,135,46,40,"Коробка Пипа: Mae"],"box-teo":[222,135,46,40,"Коробка Пипа: Teo"]},"sup":[{"figs":[],"stamps":[],"texts":[{"x":181,"y":83,"s":12,"t":"Mae","c":"#1b2320","b":700,"o":0.45,"a":"middle"}],"breaks":["3","4"]},{"figs":[],"stamps":[],"texts":[{"x":117,"y":83,"s":12,"t":"Mae","c":"#1b2320","b":700,"o":0.45,"a":"middle"},{"x":149,"y":109,"s":12,"t":"Не осталось места для Teo.","c":"#d23f2a","b":600,"o":1,"a":"middle"}],"breaks":["1","3"]},{"figs":[],"stamps":[],"texts":[{"x":53,"y":83,"s":12,"t":"Mae","c":"#1b2320","b":700,"o":0.45,"a":"middle"},{"x":117,"y":83,"s":12,"t":"Lio","c":"#1b2320","b":700,"o":0.45,"a":"middle"},{"x":181,"y":83,"s":12,"t":"Teo","c":"#1b2320","b":700,"o":0.45,"a":"middle"}],"breaks":[]}]},"ipad":{"W":630,"H":225,"figs":[{"d":"M135 95h72a6 6 0 0 1 6 6v28a6 6 0 0 1 -6 6h-72a6 6 0 0 1 -6 -6v-28a6 6 0 0 1 6 -6z","f":"#ffffff","s":"#8a948e","w":1.5,"da":"4 3","o":1},{"d":"M231 95h72a6 6 0 0 1 6 6v28a6 6 0 0 1 -6 6h-72a6 6 0 0 1 -6 -6v-28a6 6 0 0 1 6 -6z","f":"#ffffff","s":"#8a948e","w":1.5,"da":"4 3","o":1},{"d":"M327 95h72a6 6 0 0 1 6 6v28a6 6 0 0 1 -6 6h-72a6 6 0 0 1 -6 -6v-28a6 6 0 0 1 6 -6z","f":"#ffffff","s":"#8a948e","w":1.5,"da":"4 3","o":1},{"d":"M423 95h72a6 6 0 0 1 6 6v28a6 6 0 0 1 -6 6h-72a6 6 0 0 1 -6 -6v-28a6 6 0 0 1 6 -6z","f":"#ffffff","s":"#8a948e","w":1.5,"da":"","o":1},{"d":"M12 166.5h606v1h-606z","f":"#dadfd6","s":"none","w":0,"da":"","o":1},{"d":"M341.5 179h1v32h-1z","f":"#dadfd6","s":"none","w":0,"da":"","o":1},{"d":"M387.5 179h1v32h-1z","f":"#dadfd6","s":"none","w":0,"da":"","o":1}],"stamps":[{"x":139,"y":12,"w":64,"h":64,"o":1,"f":[{"d":"M64 18h10v22h-10z","c":"#8b5a2b"},{"d":"M20 46h60v46h-60z","c":"#f5c935"},{"d":"M10 50 L50 12 L90 50 Z","c":"#e0453c"},{"d":"M46 64h10a2 2 0 0 1 2 2v24a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-24a2 2 0 0 1 2 -2z","c":"#8b5a2b"},{"d":"M28 56h9a2 2 0 0 1 2 2v9a2 2 0 0 1 -2 2h-9a2 2 0 0 1 -2 -2v-9a2 2 0 0 1 2 -2z","c":"#a9d8f2"},{"d":"M65 56h7a2 2 0 0 1 2 2v9a2 2 0 0 1 -2 2h-7a2 2 0 0 1 -2 -2v-9a2 2 0 0 1 2 -2z","c":"#a9d8f2"}]},{"x":235,"y":12,"w":64,"h":64,"o":1,"f":[{"d":"M64 18h10v22h-10z","c":"#8b5a2b"},{"d":"M20 46h60v46h-60z","c":"#f5c935"},{"d":"M10 50 L50 12 L90 50 Z","c":"#e0453c"},{"d":"M46 64h10a2 2 0 0 1 2 2v24a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-24a2 2 0 0 1 2 -2z","c":"#8b5a2b"},{"d":"M28 56h9a2 2 0 0 1 2 2v9a2 2 0 0 1 -2 2h-9a2 2 0 0 1 -2 -2v-9a2 2 0 0 1 2 -2z","c":"#a9d8f2"},{"d":"M65 56h7a2 2 0 0 1 2 2v9a2 2 0 0 1 -2 2h-7a2 2 0 0 1 -2 -2v-9a2 2 0 0 1 2 -2z","c":"#a9d8f2"}]},{"x":331,"y":12,"w":64,"h":64,"o":1,"f":[{"d":"M64 18h10v22h-10z","c":"#8b5a2b"},{"d":"M20 46h60v46h-60z","c":"#f5c935"},{"d":"M10 50 L50 12 L90 50 Z","c":"#e0453c"},{"d":"M46 64h10a2 2 0 0 1 2 2v24a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-24a2 2 0 0 1 2 -2z","c":"#8b5a2b"},{"d":"M28 56h9a2 2 0 0 1 2 2v9a2 2 0 0 1 -2 2h-9a2 2 0 0 1 -2 -2v-9a2 2 0 0 1 2 -2z","c":"#a9d8f2"},{"d":"M65 56h7a2 2 0 0 1 2 2v9a2 2 0 0 1 -2 2h-7a2 2 0 0 1 -2 -2v-9a2 2 0 0 1 2 -2z","c":"#a9d8f2"}]},{"x":427,"y":12,"w":64,"h":64,"o":1,"f":[{"d":"M64 18h10v22h-10z","c":"#8b5a2b"},{"d":"M20 46h60v46h-60z","c":"#f5c935"},{"d":"M10 50 L50 12 L90 50 Z","c":"#e0453c"},{"d":"M46 64h10a2 2 0 0 1 2 2v24a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-24a2 2 0 0 1 2 -2z","c":"#8b5a2b"},{"d":"M28 56h9a2 2 0 0 1 2 2v9a2 2 0 0 1 -2 2h-9a2 2 0 0 1 -2 -2v-9a2 2 0 0 1 2 -2z","c":"#a9d8f2"},{"d":"M65 56h7a2 2 0 0 1 2 2v9a2 2 0 0 1 -2 2h-7a2 2 0 0 1 -2 -2v-9a2 2 0 0 1 2 -2z","c":"#a9d8f2"}]}],"texts":[{"x":171,"y":84.5,"s":13,"t":"1","c":"#5d6862","b":400,"o":1,"a":"middle"},{"x":267,"y":84.5,"s":13,"t":"2","c":"#5d6862","b":400,"o":1,"a":"middle"},{"x":363,"y":84.5,"s":13,"t":"3","c":"#5d6862","b":400,"o":1,"a":"middle"},{"x":459,"y":84.5,"s":13,"t":"4","c":"#5d6862","b":400,"o":1,"a":"middle"},{"x":459,"y":115,"s":15,"t":"Una","c":"#1b2320","b":700,"o":1,"a":"middle"},{"x":319,"y":195,"s":12,"t":"Lio","c":"#1b2320","b":700,"o":1,"a":"middle"},{"x":365,"y":195,"s":12,"t":"Mae","c":"#1b2320","b":700,"o":1,"a":"middle"},{"x":411,"y":195,"s":12,"t":"Teo","c":"#1b2320","b":700,"o":1,"a":"middle"},{"x":286,"y":195,"s":13,"t":"Коробка Пипа","c":"#5d6862","b":600,"o":1,"a":"end"}],"parts":{"1":[123,12,96,123,"Место 1"],"2":[219,12,96,123,"Место 2"],"3":[315,12,96,123,"Место 3"],"4":[411,12,96,123,"Место 4"],"slot:1":[129,95,84,40,"Ячейка: Место 1"],"slot:2":[225,95,84,40,"Ячейка: Место 2"],"slot:3":[321,95,84,40,"Ячейка: Место 3"],"slot:4":[417,95,84,40,"Ячейка: Место 4"],"box":[296,175,138,40,"Коробка Пипа"],"box-lio":[296,175,46,40,"Коробка Пипа: Lio"],"box-mae":[342,175,46,40,"Коробка Пипа: Mae"],"box-teo":[388,175,46,40,"Коробка Пипа: Teo"]},"sup":[{"figs":[],"stamps":[],"texts":[{"x":363,"y":115,"s":15,"t":"Mae","c":"#1b2320","b":700,"o":0.45,"a":"middle"}],"breaks":["3","4"]},{"figs":[],"stamps":[],"texts":[{"x":267,"y":115,"s":15,"t":"Mae","c":"#1b2320","b":700,"o":0.45,"a":"middle"},{"x":315,"y":147,"s":15,"t":"Не осталось места для Teo.","c":"#d23f2a","b":600,"o":1,"a":"middle"}],"breaks":["1","3"]},{"figs":[],"stamps":[],"texts":[{"x":171,"y":115,"s":15,"t":"Mae","c":"#1b2320","b":700,"o":0.45,"a":"middle"},{"x":267,"y":115,"s":15,"t":"Lio","c":"#1b2320","b":700,"o":0.45,"a":"middle"},{"x":363,"y":115,"s":15,"t":"Teo","c":"#1b2320","b":700,"o":0.45,"a":"middle"}],"breaks":[]}]}},"forkAnswer":{"phone":{"W":298,"H":185,"figs":[{"d":"M31 67h44a6 6 0 0 1 6 6v20a6 6 0 0 1 -6 6h-44a6 6 0 0 1 -6 -6v-20a6 6 0 0 1 6 -6z","f":"#ffffff","s":"#8a948e","w":1.5,"da":"","o":1},{"d":"M95 67h44a6 6 0 0 1 6 6v20a6 6 0 0 1 -6 6h-44a6 6 0 0 1 -6 -6v-20a6 6 0 0 1 6 -6z","f":"#ffffff","s":"#8a948e","w":1.5,"da":"","o":1},{"d":"M159 67h44a6 6 0 0 1 6 6v20a6 6 0 0 1 -6 6h-44a6 6 0 0 1 -6 -6v-20a6 6 0 0 1 6 -6z","f":"#ffffff","s":"#8a948e","w":1.5,"da":"","o":1},{"d":"M223 67h44a6 6 0 0 1 6 6v20a6 6 0 0 1 -6 6h-44a6 6 0 0 1 -6 -6v-20a6 6 0 0 1 6 -6z","f":"#ffffff","s":"#8a948e","w":1.5,"da":"","o":1},{"d":"M12 126.5h274v1h-274z","f":"#dadfd6","s":"none","w":0,"da":"","o":1},{"d":"M175.5 139h1v32h-1z","f":"#dadfd6","s":"none","w":0,"da":"","o":1},{"d":"M221.5 139h1v32h-1z","f":"#dadfd6","s":"none","w":0,"da":"","o":1}],"stamps":[{"x":31,"y":6,"w":44,"h":44,"o":1,"f":[{"d":"M64 18h10v22h-10z","c":"#8b5a2b"},{"d":"M20 46h60v46h-60z","c":"#f5c935"},{"d":"M10 50 L50 12 L90 50 Z","c":"#e0453c"},{"d":"M46 64h10a2 2 0 0 1 2 2v24a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-24a2 2 0 0 1 2 -2z","c":"#8b5a2b"},{"d":"M28 56h9a2 2 0 0 1 2 2v9a2 2 0 0 1 -2 2h-9a2 2 0 0 1 -2 -2v-9a2 2 0 0 1 2 -2z","c":"#a9d8f2"},{"d":"M65 56h7a2 2 0 0 1 2 2v9a2 2 0 0 1 -2 2h-7a2 2 0 0 1 -2 -2v-9a2 2 0 0 1 2 -2z","c":"#a9d8f2"}]},{"x":95,"y":6,"w":44,"h":44,"o":1,"f":[{"d":"M64 18h10v22h-10z","c":"#8b5a2b"},{"d":"M20 46h60v46h-60z","c":"#f5c935"},{"d":"M10 50 L50 12 L90 50 Z","c":"#e0453c"},{"d":"M46 64h10a2 2 0 0 1 2 2v24a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-24a2 2 0 0 1 2 -2z","c":"#8b5a2b"},{"d":"M28 56h9a2 2 0 0 1 2 2v9a2 2 0 0 1 -2 2h-9a2 2 0 0 1 -2 -2v-9a2 2 0 0 1 2 -2z","c":"#a9d8f2"},{"d":"M65 56h7a2 2 0 0 1 2 2v9a2 2 0 0 1 -2 2h-7a2 2 0 0 1 -2 -2v-9a2 2 0 0 1 2 -2z","c":"#a9d8f2"}]},{"x":159,"y":6,"w":44,"h":44,"o":1,"f":[{"d":"M64 18h10v22h-10z","c":"#8b5a2b"},{"d":"M20 46h60v46h-60z","c":"#f5c935"},{"d":"M10 50 L50 12 L90 50 Z","c":"#e0453c"},{"d":"M46 64h10a2 2 0 0 1 2 2v24a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-24a2 2 0 0 1 2 -2z","c":"#8b5a2b"},{"d":"M28 56h9a2 2 0 0 1 2 2v9a2 2 0 0 1 -2 2h-9a2 2 0 0 1 -2 -2v-9a2 2 0 0 1 2 -2z","c":"#a9d8f2"},{"d":"M65 56h7a2 2 0 0 1 2 2v9a2 2 0 0 1 -2 2h-7a2 2 0 0 1 -2 -2v-9a2 2 0 0 1 2 -2z","c":"#a9d8f2"}]},{"x":223,"y":6,"w":44,"h":44,"o":1,"f":[{"d":"M64 18h10v22h-10z","c":"#8b5a2b"},{"d":"M20 46h60v46h-60z","c":"#f5c935"},{"d":"M10 50 L50 12 L90 50 Z","c":"#e0453c"},{"d":"M46 64h10a2 2 0 0 1 2 2v24a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-24a2 2 0 0 1 2 -2z","c":"#8b5a2b"},{"d":"M28 56h9a2 2 0 0 1 2 2v9a2 2 0 0 1 -2 2h-9a2 2 0 0 1 -2 -2v-9a2 2 0 0 1 2 -2z","c":"#a9d8f2"},{"d":"M65 56h7a2 2 0 0 1 2 2v9a2 2 0 0 1 -2 2h-7a2 2 0 0 1 -2 -2v-9a2 2 0 0 1 2 -2z","c":"#a9d8f2"}]}],"texts":[{"x":53,"y":57.5,"s":11,"t":"1","c":"#5d6862","b":400,"o":1,"a":"middle"},{"x":117,"y":57.5,"s":11,"t":"2","c":"#5d6862","b":400,"o":1,"a":"middle"},{"x":181,"y":57.5,"s":11,"t":"3","c":"#5d6862","b":400,"o":1,"a":"middle"},{"x":245,"y":57.5,"s":11,"t":"4","c":"#5d6862","b":400,"o":1,"a":"middle"},{"x":245,"y":83,"s":12,"t":"Una","c":"#1b2320","b":700,"o":1,"a":"middle"},{"x":153,"y":155,"s":12,"t":"Lio","c":"#1b2320","b":700,"o":1,"a":"middle"},{"x":199,"y":155,"s":12,"t":"Mae","c":"#1b2320","b":700,"o":1,"a":"middle"},{"x":245,"y":155,"s":12,"t":"Teo","c":"#1b2320","b":700,"o":1,"a":"middle"},{"x":120,"y":155,"s":12,"t":"Коробка Пипа","c":"#5d6862","b":600,"o":1,"a":"end"}],"parts":{"1":[21,6,64,93,"Место 1"],"2":[85,6,64,93,"Место 2"],"3":[149,6,64,93,"Место 3"],"4":[213,6,64,93,"Место 4"],"box":[130,135,138,40,"Коробка Пипа"],"box-lio":[130,135,46,40,"Коробка Пипа: Lio"],"box-mae":[176,135,46,40,"Коробка Пипа: Mae"],"box-teo":[222,135,46,40,"Коробка Пипа: Teo"]}},"ipad":{"W":630,"H":225,"figs":[{"d":"M135 95h72a6 6 0 0 1 6 6v28a6 6 0 0 1 -6 6h-72a6 6 0 0 1 -6 -6v-28a6 6 0 0 1 6 -6z","f":"#ffffff","s":"#8a948e","w":1.5,"da":"","o":1},{"d":"M231 95h72a6 6 0 0 1 6 6v28a6 6 0 0 1 -6 6h-72a6 6 0 0 1 -6 -6v-28a6 6 0 0 1 6 -6z","f":"#ffffff","s":"#8a948e","w":1.5,"da":"","o":1},{"d":"M327 95h72a6 6 0 0 1 6 6v28a6 6 0 0 1 -6 6h-72a6 6 0 0 1 -6 -6v-28a6 6 0 0 1 6 -6z","f":"#ffffff","s":"#8a948e","w":1.5,"da":"","o":1},{"d":"M423 95h72a6 6 0 0 1 6 6v28a6 6 0 0 1 -6 6h-72a6 6 0 0 1 -6 -6v-28a6 6 0 0 1 6 -6z","f":"#ffffff","s":"#8a948e","w":1.5,"da":"","o":1},{"d":"M12 166.5h606v1h-606z","f":"#dadfd6","s":"none","w":0,"da":"","o":1},{"d":"M341.5 179h1v32h-1z","f":"#dadfd6","s":"none","w":0,"da":"","o":1},{"d":"M387.5 179h1v32h-1z","f":"#dadfd6","s":"none","w":0,"da":"","o":1}],"stamps":[{"x":139,"y":12,"w":64,"h":64,"o":1,"f":[{"d":"M64 18h10v22h-10z","c":"#8b5a2b"},{"d":"M20 46h60v46h-60z","c":"#f5c935"},{"d":"M10 50 L50 12 L90 50 Z","c":"#e0453c"},{"d":"M46 64h10a2 2 0 0 1 2 2v24a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-24a2 2 0 0 1 2 -2z","c":"#8b5a2b"},{"d":"M28 56h9a2 2 0 0 1 2 2v9a2 2 0 0 1 -2 2h-9a2 2 0 0 1 -2 -2v-9a2 2 0 0 1 2 -2z","c":"#a9d8f2"},{"d":"M65 56h7a2 2 0 0 1 2 2v9a2 2 0 0 1 -2 2h-7a2 2 0 0 1 -2 -2v-9a2 2 0 0 1 2 -2z","c":"#a9d8f2"}]},{"x":235,"y":12,"w":64,"h":64,"o":1,"f":[{"d":"M64 18h10v22h-10z","c":"#8b5a2b"},{"d":"M20 46h60v46h-60z","c":"#f5c935"},{"d":"M10 50 L50 12 L90 50 Z","c":"#e0453c"},{"d":"M46 64h10a2 2 0 0 1 2 2v24a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-24a2 2 0 0 1 2 -2z","c":"#8b5a2b"},{"d":"M28 56h9a2 2 0 0 1 2 2v9a2 2 0 0 1 -2 2h-9a2 2 0 0 1 -2 -2v-9a2 2 0 0 1 2 -2z","c":"#a9d8f2"},{"d":"M65 56h7a2 2 0 0 1 2 2v9a2 2 0 0 1 -2 2h-7a2 2 0 0 1 -2 -2v-9a2 2 0 0 1 2 -2z","c":"#a9d8f2"}]},{"x":331,"y":12,"w":64,"h":64,"o":1,"f":[{"d":"M64 18h10v22h-10z","c":"#8b5a2b"},{"d":"M20 46h60v46h-60z","c":"#f5c935"},{"d":"M10 50 L50 12 L90 50 Z","c":"#e0453c"},{"d":"M46 64h10a2 2 0 0 1 2 2v24a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-24a2 2 0 0 1 2 -2z","c":"#8b5a2b"},{"d":"M28 56h9a2 2 0 0 1 2 2v9a2 2 0 0 1 -2 2h-9a2 2 0 0 1 -2 -2v-9a2 2 0 0 1 2 -2z","c":"#a9d8f2"},{"d":"M65 56h7a2 2 0 0 1 2 2v9a2 2 0 0 1 -2 2h-7a2 2 0 0 1 -2 -2v-9a2 2 0 0 1 2 -2z","c":"#a9d8f2"}]},{"x":427,"y":12,"w":64,"h":64,"o":1,"f":[{"d":"M64 18h10v22h-10z","c":"#8b5a2b"},{"d":"M20 46h60v46h-60z","c":"#f5c935"},{"d":"M10 50 L50 12 L90 50 Z","c":"#e0453c"},{"d":"M46 64h10a2 2 0 0 1 2 2v24a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-24a2 2 0 0 1 2 -2z","c":"#8b5a2b"},{"d":"M28 56h9a2 2 0 0 1 2 2v9a2 2 0 0 1 -2 2h-9a2 2 0 0 1 -2 -2v-9a2 2 0 0 1 2 -2z","c":"#a9d8f2"},{"d":"M65 56h7a2 2 0 0 1 2 2v9a2 2 0 0 1 -2 2h-7a2 2 0 0 1 -2 -2v-9a2 2 0 0 1 2 -2z","c":"#a9d8f2"}]}],"texts":[{"x":171,"y":84.5,"s":13,"t":"1","c":"#5d6862","b":400,"o":1,"a":"middle"},{"x":267,"y":84.5,"s":13,"t":"2","c":"#5d6862","b":400,"o":1,"a":"middle"},{"x":363,"y":84.5,"s":13,"t":"3","c":"#5d6862","b":400,"o":1,"a":"middle"},{"x":459,"y":84.5,"s":13,"t":"4","c":"#5d6862","b":400,"o":1,"a":"middle"},{"x":459,"y":115,"s":15,"t":"Una","c":"#1b2320","b":700,"o":1,"a":"middle"},{"x":319,"y":195,"s":12,"t":"Lio","c":"#1b2320","b":700,"o":1,"a":"middle"},{"x":365,"y":195,"s":12,"t":"Mae","c":"#1b2320","b":700,"o":1,"a":"middle"},{"x":411,"y":195,"s":12,"t":"Teo","c":"#1b2320","b":700,"o":1,"a":"middle"},{"x":286,"y":195,"s":13,"t":"Коробка Пипа","c":"#5d6862","b":600,"o":1,"a":"end"}],"parts":{"1":[123,12,96,123,"Место 1"],"2":[219,12,96,123,"Место 2"],"3":[315,12,96,123,"Место 3"],"4":[411,12,96,123,"Место 4"],"box":[296,175,138,40,"Коробка Пипа"],"box-lio":[296,175,46,40,"Коробка Пипа: Lio"],"box-mae":[342,175,46,40,"Коробка Пипа: Mae"],"box-teo":[388,175,46,40,"Коробка Пипа: Teo"]}}},"solo":{"phone":{"W":298,"H":316,"figs":[{"d":"M9 6h280v160h-280z","f":"#ffffff","s":"none","w":0,"da":"","o":1},{"d":"M9 6h280v40h-280z","f":"#f1f3ee","s":"none","w":0,"da":"","o":1},{"d":"M9 46h64v120h-64z","f":"#f1f3ee","s":"none","w":0,"da":"","o":1},{"d":"M9 45.5h280v1h-280z","f":"#d3dad2","s":"none","w":0,"da":"","o":1},{"d":"M9 85.5h280v1h-280z","f":"#d3dad2","s":"none","w":0,"da":"","o":1},{"d":"M9 125.5h280v1h-280z","f":"#d3dad2","s":"none","w":0,"da":"","o":1},{"d":"M72.5 6h1v160h-1z","f":"#d3dad2","s":"none","w":0,"da":"","o":1},{"d":"M144.5 6h1v160h-1z","f":"#d3dad2","s":"none","w":0,"da":"","o":1},{"d":"M216.5 6h1v160h-1z","f":"#d3dad2","s":"none","w":0,"da":"","o":1},{"d":"M9 6h280v160h-280z","f":"none","s":"#8a948e","w":1.5,"da":"","o":1},{"d":"M55 192h44a6 6 0 0 1 6 6v20a6 6 0 0 1 -6 6h-44a6 6 0 0 1 -6 -6v-20a6 6 0 0 1 6 -6z","f":"#ffffff","s":"#8a948e","w":1.5,"da":"4 3","o":1},{"d":"M127 192h44a6 6 0 0 1 6 6v20a6 6 0 0 1 -6 6h-44a6 6 0 0 1 -6 -6v-20a6 6 0 0 1 6 -6z","f":"#ffffff","s":"#8a948e","w":1.5,"da":"4 3","o":1},{"d":"M199 192h44a6 6 0 0 1 6 6v20a6 6 0 0 1 -6 6h-44a6 6 0 0 1 -6 -6v-20a6 6 0 0 1 6 -6z","f":"#ffffff","s":"#8a948e","w":1.5,"da":"4 3","o":1},{"d":"M12 239.5h274v1h-274z","f":"#dadfd6","s":"none","w":0,"da":"","o":1},{"d":"M45.8 270h1v32h-1z","f":"#dadfd6","s":"none","w":0,"da":"","o":1},{"d":"M87.2 270h1v32h-1z","f":"#dadfd6","s":"none","w":0,"da":"","o":1},{"d":"M192.2 270h1v32h-1z","f":"#dadfd6","s":"none","w":0,"da":"","o":1},{"d":"M233.5 270h1v32h-1z","f":"#dadfd6","s":"none","w":0,"da":"","o":1}],"stamps":[{"x":93,"y":10,"w":32,"h":32,"o":1,"f":[{"d":"M6 72a44 10 0 1 0 88 0a44 10 0 1 0 -88 0z","c":"#2f6fdc"},{"d":"M26 72 L30 32 Q50 24 70 32 L74 72 Z","c":"#2f6fdc"},{"d":"M28 56h44v9h-44z","c":"#e0453c"}]},{"x":165,"y":10,"w":32,"h":32,"o":1,"f":[{"d":"M50 2 A30 30 0 1 0 50 62 A30 30 0 1 0 50 2 Z M50 16 A16 16 0 1 0 50 48 A16 16 0 1 0 50 16 Z","c":"#e0453c"},{"d":"M32 44 L48 50 L42 86 L24 82 Z","c":"#e0453c"},{"d":"M52 50 L68 44 L76 82 L58 86 Z","c":"#e0453c"},{"d":"M29.4 62.4 L44.4 66.4 L45.6 61.6 L30.6 57.6 Z","c":"#fbfbf8"},{"d":"M55.6 66.4 L70.6 62.4 L69.4 57.6 L54.4 61.6 Z","c":"#fbfbf8"},{"d":"M27 83.8 L25 93.8 L27 94.2 L29 84.2 Z","c":"#e0453c"},{"d":"M35 86 L35 96 L37 96 L37 86 Z","c":"#e0453c"},{"d":"M63 86 L63 96 L65 96 L65 86 Z","c":"#e0453c"},{"d":"M71 84.2 L73 94.2 L75 93.8 L73 83.8 Z","c":"#e0453c"}]},{"x":237,"y":10,"w":32,"h":32,"o":1,"f":[{"d":"M48.5 6 L48.5 16 L51.5 16 L51.5 6 Z","c":"#2a2f2c"},{"d":"M48 40 L48 84 L52 84 L52 40 Z","c":"#8b5a2b"},{"d":"M48 82 L52 82 L52 86 Q52 96 42 96 Q33 96 33 87 L37 87 Q37 92 42 92 Q48 92 48 86 Z","c":"#8b5a2b"},{"d":"M6 52 Q8 14 50 14 Q92 14 94 52 Q86 42 79 52 Q72 42 64.5 52 Q57 42 50 52 Q43 42 35.5 52 Q28 42 21 52 Q14 42 6 52 Z","c":"#8a4fd0"},{"d":"M35.5 52 Q36 26 50 14 Q64 26 64.5 52 Q57 42 50 52 Q43 42 35.5 52 Z","c":"#f5c935"}]},{"x":9.7,"y":270,"w":32,"h":32,"o":1,"f":[{"d":"M6 72a44 10 0 1 0 88 0a44 10 0 1 0 -88 0z","c":"#2f6fdc"},{"d":"M26 72 L30 32 Q50 24 70 32 L74 72 Z","c":"#2f6fdc"},{"d":"M28 56h44v9h-44z","c":"#e0453c"}]},{"x":51,"y":270,"w":32,"h":32,"o":1,"f":[{"d":"M50 2 A30 30 0 1 0 50 62 A30 30 0 1 0 50 2 Z M50 16 A16 16 0 1 0 50 48 A16 16 0 1 0 50 16 Z","c":"#e0453c"},{"d":"M32 44 L48 50 L42 86 L24 82 Z","c":"#e0453c"},{"d":"M52 50 L68 44 L76 82 L58 86 Z","c":"#e0453c"},{"d":"M29.4 62.4 L44.4 66.4 L45.6 61.6 L30.6 57.6 Z","c":"#fbfbf8"},{"d":"M55.6 66.4 L70.6 62.4 L69.4 57.6 L54.4 61.6 Z","c":"#fbfbf8"},{"d":"M27 83.8 L25 93.8 L27 94.2 L29 84.2 Z","c":"#e0453c"},{"d":"M35 86 L35 96 L37 96 L37 86 Z","c":"#e0453c"},{"d":"M63 86 L63 96 L65 96 L65 86 Z","c":"#e0453c"},{"d":"M71 84.2 L73 94.2 L75 93.8 L73 83.8 Z","c":"#e0453c"}]},{"x":197.3,"y":270,"w":32,"h":32,"o":1,"f":[{"d":"M48.5 6 L48.5 16 L51.5 16 L51.5 6 Z","c":"#2a2f2c"},{"d":"M48 40 L48 84 L52 84 L52 40 Z","c":"#8b5a2b"},{"d":"M48 82 L52 82 L52 86 Q52 96 42 96 Q33 96 33 87 L37 87 Q37 92 42 92 Q48 92 48 86 Z","c":"#8b5a2b"},{"d":"M6 52 Q8 14 50 14 Q92 14 94 52 Q86 42 79 52 Q72 42 64.5 52 Q57 42 50 52 Q43 42 35.5 52 Q28 42 21 52 Q14 42 6 52 Z","c":"#8a4fd0"},{"d":"M35.5 52 Q36 26 50 14 Q64 26 64.5 52 Q57 42 50 52 Q43 42 35.5 52 Z","c":"#f5c935"}]}],"texts":[{"x":41,"y":66,"s":12,"t":"Yuki","c":"#1b2320","b":700,"o":1,"a":"middle"},{"x":41,"y":106,"s":12,"t":"Oskar","c":"#1b2320","b":700,"o":1,"a":"middle"},{"x":41,"y":146,"s":12,"t":"Priya","c":"#1b2320","b":700,"o":1,"a":"middle"},{"x":77,"y":182,"s":12,"t":"Yuki","c":"#1b2320","b":700,"o":1,"a":"middle"},{"x":149,"y":182,"s":12,"t":"Oskar","c":"#1b2320","b":700,"o":1,"a":"middle"},{"x":221,"y":182,"s":12,"t":"Priya","c":"#1b2320","b":700,"o":1,"a":"middle"},{"x":140.2,"y":286,"s":12,"t":"It cannot be told","c":"#1b2320","b":400,"o":1,"a":"middle"},{"x":263.5,"y":286,"s":12,"t":"Nothing","c":"#1b2320","b":400,"o":1,"a":"middle"},{"x":5,"y":255,"s":12,"t":"Коробка Пипа","c":"#5d6862","b":600,"o":1,"a":"start"}],"parts":{"head:yuki":[9,46,64,40,"Yuki"],"head:oskar":[9,86,64,40,"Oskar"],"head:priya":[9,126,64,40,"Priya"],"head:hat":[73,6,72,40,"шляпа"],"head:scarf":[145,6,72,40,"шарф"],"head:umbrella":[217,6,72,40,"зонт"],"row:yuki":[9,46,280,40,"Строка: Yuki"],"row:oskar":[9,86,280,40,"Строка: Oskar"],"row:priya":[9,126,280,40,"Строка: Priya"],"col:hat":[73,6,72,160,"Столбец: шляпа"],"col:scarf":[145,6,72,160,"Столбец: шарф"],"col:umbrella":[217,6,72,160,"Столбец: зонт"],"cell:yuki:hat":[73,46,72,40,"Yuki, шляпа"],"cell:yuki:scarf":[145,46,72,40,"Yuki, шарф"],"cell:yuki:umbrella":[217,46,72,40,"Yuki, зонт"],"cell:oskar:hat":[73,86,72,40,"Oskar, шляпа"],"cell:oskar:scarf":[145,86,72,40,"Oskar, шарф"],"cell:oskar:umbrella":[217,86,72,40,"Oskar, зонт"],"cell:priya:hat":[73,126,72,40,"Priya, шляпа"],"cell:priya:scarf":[145,126,72,40,"Priya, шарф"],"cell:priya:umbrella":[217,126,72,40,"Priya, зонт"],"slot:yuki":[49,192,56,32,"Ячейка: Yuki"],"slot:oskar":[121,192,56,32,"Ячейка: Oskar"],"slot:priya":[193,192,56,32,"Ячейка: Priya"],"box":[5,266,288,40,"Коробка Пипа"],"box-hat":[5,266,41.3,40,"Коробка Пипа: шляпа"],"box-scarf":[46.3,266,41.3,40,"Коробка Пипа: шарф"],"box-untold":[87.7,266,105,40,"Коробка Пипа: It cannot be told"],"box-umbrella":[192.7,266,41.3,40,"Коробка Пипа: зонт"],"box-none":[234,266,59,40,"Коробка Пипа: Nothing"]}},"ipad":{"W":630,"H":372,"figs":[{"d":"M85 12h460v208h-460z","f":"#ffffff","s":"none","w":0,"da":"","o":1},{"d":"M85 12h460v52h-460z","f":"#f1f3ee","s":"none","w":0,"da":"","o":1},{"d":"M85 64h100v156h-100z","f":"#f1f3ee","s":"none","w":0,"da":"","o":1},{"d":"M85 63.5h460v1h-460z","f":"#d3dad2","s":"none","w":0,"da":"","o":1},{"d":"M85 115.5h460v1h-460z","f":"#d3dad2","s":"none","w":0,"da":"","o":1},{"d":"M85 167.5h460v1h-460z","f":"#d3dad2","s":"none","w":0,"da":"","o":1},{"d":"M184.5 12h1v208h-1z","f":"#d3dad2","s":"none","w":0,"da":"","o":1},{"d":"M304.5 12h1v208h-1z","f":"#d3dad2","s":"none","w":0,"da":"","o":1},{"d":"M424.5 12h1v208h-1z","f":"#d3dad2","s":"none","w":0,"da":"","o":1},{"d":"M85 12h460v208h-460z","f":"none","s":"#8a948e","w":1.5,"da":"","o":1},{"d":"M159 254h72a6 6 0 0 1 6 6v28a6 6 0 0 1 -6 6h-72a6 6 0 0 1 -6 -6v-28a6 6 0 0 1 6 -6z","f":"#ffffff","s":"#8a948e","w":1.5,"da":"4 3","o":1},{"d":"M279 254h72a6 6 0 0 1 6 6v28a6 6 0 0 1 -6 6h-72a6 6 0 0 1 -6 -6v-28a6 6 0 0 1 6 -6z","f":"#ffffff","s":"#8a948e","w":1.5,"da":"4 3","o":1},{"d":"M399 254h72a6 6 0 0 1 6 6v28a6 6 0 0 1 -6 6h-72a6 6 0 0 1 -6 -6v-28a6 6 0 0 1 6 -6z","f":"#ffffff","s":"#8a948e","w":1.5,"da":"4 3","o":1},{"d":"M12 313.5h606v1h-606z","f":"#dadfd6","s":"none","w":0,"da":"","o":1},{"d":"M259.5 326h1v32h-1z","f":"#dadfd6","s":"none","w":0,"da":"","o":1},{"d":"M305.5 326h1v32h-1z","f":"#dadfd6","s":"none","w":0,"da":"","o":1},{"d":"M410.5 326h1v32h-1z","f":"#dadfd6","s":"none","w":0,"da":"","o":1},{"d":"M456.5 326h1v32h-1z","f":"#dadfd6","s":"none","w":0,"da":"","o":1}],"stamps":[{"x":225,"y":18,"w":40,"h":40,"o":1,"f":[{"d":"M6 72a44 10 0 1 0 88 0a44 10 0 1 0 -88 0z","c":"#2f6fdc"},{"d":"M26 72 L30 32 Q50 24 70 32 L74 72 Z","c":"#2f6fdc"},{"d":"M28 56h44v9h-44z","c":"#e0453c"}]},{"x":345,"y":18,"w":40,"h":40,"o":1,"f":[{"d":"M50 2 A30 30 0 1 0 50 62 A30 30 0 1 0 50 2 Z M50 16 A16 16 0 1 0 50 48 A16 16 0 1 0 50 16 Z","c":"#e0453c"},{"d":"M32 44 L48 50 L42 86 L24 82 Z","c":"#e0453c"},{"d":"M52 50 L68 44 L76 82 L58 86 Z","c":"#e0453c"},{"d":"M29.4 62.4 L44.4 66.4 L45.6 61.6 L30.6 57.6 Z","c":"#fbfbf8"},{"d":"M55.6 66.4 L70.6 62.4 L69.4 57.6 L54.4 61.6 Z","c":"#fbfbf8"},{"d":"M27 83.8 L25 93.8 L27 94.2 L29 84.2 Z","c":"#e0453c"},{"d":"M35 86 L35 96 L37 96 L37 86 Z","c":"#e0453c"},{"d":"M63 86 L63 96 L65 96 L65 86 Z","c":"#e0453c"},{"d":"M71 84.2 L73 94.2 L75 93.8 L73 83.8 Z","c":"#e0453c"}]},{"x":465,"y":18,"w":40,"h":40,"o":1,"f":[{"d":"M48.5 6 L48.5 16 L51.5 16 L51.5 6 Z","c":"#2a2f2c"},{"d":"M48 40 L48 84 L52 84 L52 40 Z","c":"#8b5a2b"},{"d":"M48 82 L52 82 L52 86 Q52 96 42 96 Q33 96 33 87 L37 87 Q37 92 42 92 Q48 92 48 86 Z","c":"#8b5a2b"},{"d":"M6 52 Q8 14 50 14 Q92 14 94 52 Q86 42 79 52 Q72 42 64.5 52 Q57 42 50 52 Q43 42 35.5 52 Q28 42 21 52 Q14 42 6 52 Z","c":"#8a4fd0"},{"d":"M35.5 52 Q36 26 50 14 Q64 26 64.5 52 Q57 42 50 52 Q43 42 35.5 52 Z","c":"#f5c935"}]},{"x":221,"y":326,"w":32,"h":32,"o":1,"f":[{"d":"M6 72a44 10 0 1 0 88 0a44 10 0 1 0 -88 0z","c":"#2f6fdc"},{"d":"M26 72 L30 32 Q50 24 70 32 L74 72 Z","c":"#2f6fdc"},{"d":"M28 56h44v9h-44z","c":"#e0453c"}]},{"x":267,"y":326,"w":32,"h":32,"o":1,"f":[{"d":"M50 2 A30 30 0 1 0 50 62 A30 30 0 1 0 50 2 Z M50 16 A16 16 0 1 0 50 48 A16 16 0 1 0 50 16 Z","c":"#e0453c"},{"d":"M32 44 L48 50 L42 86 L24 82 Z","c":"#e0453c"},{"d":"M52 50 L68 44 L76 82 L58 86 Z","c":"#e0453c"},{"d":"M29.4 62.4 L44.4 66.4 L45.6 61.6 L30.6 57.6 Z","c":"#fbfbf8"},{"d":"M55.6 66.4 L70.6 62.4 L69.4 57.6 L54.4 61.6 Z","c":"#fbfbf8"},{"d":"M27 83.8 L25 93.8 L27 94.2 L29 84.2 Z","c":"#e0453c"},{"d":"M35 86 L35 96 L37 96 L37 86 Z","c":"#e0453c"},{"d":"M63 86 L63 96 L65 96 L65 86 Z","c":"#e0453c"},{"d":"M71 84.2 L73 94.2 L75 93.8 L73 83.8 Z","c":"#e0453c"}]},{"x":418,"y":326,"w":32,"h":32,"o":1,"f":[{"d":"M48.5 6 L48.5 16 L51.5 16 L51.5 6 Z","c":"#2a2f2c"},{"d":"M48 40 L48 84 L52 84 L52 40 Z","c":"#8b5a2b"},{"d":"M48 82 L52 82 L52 86 Q52 96 42 96 Q33 96 33 87 L37 87 Q37 92 42 92 Q48 92 48 86 Z","c":"#8b5a2b"},{"d":"M6 52 Q8 14 50 14 Q92 14 94 52 Q86 42 79 52 Q72 42 64.5 52 Q57 42 50 52 Q43 42 35.5 52 Q28 42 21 52 Q14 42 6 52 Z","c":"#8a4fd0"},{"d":"M35.5 52 Q36 26 50 14 Q64 26 64.5 52 Q57 42 50 52 Q43 42 35.5 52 Z","c":"#f5c935"}]}],"texts":[{"x":135,"y":90,"s":15,"t":"Yuki","c":"#1b2320","b":700,"o":1,"a":"middle"},{"x":135,"y":142,"s":15,"t":"Oskar","c":"#1b2320","b":700,"o":1,"a":"middle"},{"x":135,"y":194,"s":15,"t":"Priya","c":"#1b2320","b":700,"o":1,"a":"middle"},{"x":195,"y":242,"s":15,"t":"Yuki","c":"#1b2320","b":700,"o":1,"a":"middle"},{"x":315,"y":242,"s":15,"t":"Oskar","c":"#1b2320","b":700,"o":1,"a":"middle"},{"x":435,"y":242,"s":15,"t":"Priya","c":"#1b2320","b":700,"o":1,"a":"middle"},{"x":358.5,"y":342,"s":12,"t":"It cannot be told","c":"#1b2320","b":400,"o":1,"a":"middle"},{"x":486.5,"y":342,"s":12,"t":"Nothing","c":"#1b2320","b":400,"o":1,"a":"middle"},{"x":204,"y":342,"s":13,"t":"Коробка Пипа","c":"#5d6862","b":600,"o":1,"a":"end"}],"parts":{"head:yuki":[85,64,100,52,"Yuki"],"head:oskar":[85,116,100,52,"Oskar"],"head:priya":[85,168,100,52,"Priya"],"head:hat":[185,12,120,52,"шляпа"],"head:scarf":[305,12,120,52,"шарф"],"head:umbrella":[425,12,120,52,"зонт"],"row:yuki":[85,64,460,52,"Строка: Yuki"],"row:oskar":[85,116,460,52,"Строка: Oskar"],"row:priya":[85,168,460,52,"Строка: Priya"],"col:hat":[185,12,120,208,"Столбец: шляпа"],"col:scarf":[305,12,120,208,"Столбец: шарф"],"col:umbrella":[425,12,120,208,"Столбец: зонт"],"cell:yuki:hat":[185,64,120,52,"Yuki, шляпа"],"cell:yuki:scarf":[305,64,120,52,"Yuki, шарф"],"cell:yuki:umbrella":[425,64,120,52,"Yuki, зонт"],"cell:oskar:hat":[185,116,120,52,"Oskar, шляпа"],"cell:oskar:scarf":[305,116,120,52,"Oskar, шарф"],"cell:oskar:umbrella":[425,116,120,52,"Oskar, зонт"],"cell:priya:hat":[185,168,120,52,"Priya, шляпа"],"cell:priya:scarf":[305,168,120,52,"Priya, шарф"],"cell:priya:umbrella":[425,168,120,52,"Priya, зонт"],"slot:yuki":[153,254,84,40,"Ячейка: Yuki"],"slot:oskar":[273,254,84,40,"Ячейка: Oskar"],"slot:priya":[393,254,84,40,"Ячейка: Priya"],"box":[214,322,302,40,"Коробка Пипа"],"box-hat":[214,322,46,40,"Коробка Пипа: шляпа"],"box-scarf":[260,322,46,40,"Коробка Пипа: шарф"],"box-untold":[306,322,105,40,"Коробка Пипа: It cannot be told"],"box-umbrella":[411,322,46,40,"Коробка Пипа: зонт"],"box-none":[457,322,59,40,"Коробка Пипа: Nothing"]}}}};
+
+// The scene of each stage and step: the riddle's table; Ключ's table with its line of pairs; the fork's row, and the row of its answer;
+// the task of Сам the mockup shows; Шкатулка on the riddle's table.
+function sceneKey(s) {
+  if (s.stage === 'riddle') { return 'riddle'; }
+  if (s.stage === 'key') { return 'key'; }
+  if (s.stage === 'fork') { return s.step === 1 ? 'fork' : 'forkAnswer'; }
+  if (s.stage === 'solo') { return 'solo'; }
+  if (s.stage === 'box' && !s.boxed) { return 'riddle'; }
+  return null;
+}
+
+// What each step of marks expects, as the module would write its check marks: `tap`, the mark a tap puts — `tick` (✓, then ✗,
+// then nothing) or `loop`; `parts`, the parts the tap takes, in their order on the panel; `one`, a single choice judged at the tap,
+// a tap on another moving the ring. The marks of earlier steps of a stage stay, so a later step expects them again.
+var KEY_CELLS = cellsOf(['kit', 'remy', 'zuri'], ['drum', 'kite', 'robot']);
+var BOX_CELLS = cellsOf(['nia', 'otto', 'suri'], ['cat', 'frog', 'hen']);
+var KEY1 = [{ place: cellOf('zuri', 'kite'), mark: 'tick' }, { place: cellOf('kit', 'robot'), mark: 'cross' }];
+var KEY2 = KEY1.concat(each([cellOf('zuri', 'drum'), cellOf('zuri', 'robot'), cellOf('kit', 'kite'), cellOf('remy', 'kite')], 'cross'));
+var BOX_TICKS = [cellOf('nia', 'cat'), cellOf('otto', 'frog'), cellOf('suri', 'hen')];
+var BOX1 = each(BOX_TICKS, 'tick').concat(each(without(BOX_CELLS, BOX_TICKS), 'cross'));
+var SAME_ROW = 'Which toy does the first clue give Zuri?';
+var ONE_EACH = 'Zuri has the kite. One toy, one child: can anyone else take it?';
+var SECOND = 'Zuri has the kite already. Can she take a second toy?';
+var COLUMN = 'Can Kit or Remy take the kite too? Zuri has it.';
+var ROW = 'Zuri has one toy. Cross out the rest of her row.';
+var OTTO = 'Otto has the frog: one pet each.';
+var FROG = 'Otto has the frog. Can anyone else have it?';
+var CHECK = {
+  'key-1': {
+    tap: 'tick', parts: KEY_CELLS, places: KEY1,
+    praise: 'Yes: a tick for “takes”, a cross for “not”. That is all the two clues say for sure.',
+    wrong: [
+      { place: cellOf('kit', 'robot'), mark: 'tick', trap: true, text: 'Read it again: Kit does not take the robot. A “not” is a cross.' },
+      { place: cellOf('zuri', 'drum'), mark: 'tick', text: SAME_ROW },
+      { place: cellOf('zuri', 'robot'), mark: 'tick', text: SAME_ROW },
+      { place: cellOf('zuri', 'kite'), mark: 'cross', text: 'Zuri takes the kite: that is a tick.' },
+      { place: cellOf('zuri', 'kite'), mark: 'none', text: 'The first clue tells for sure what Zuri takes. Put its tick in.' },
+      { place: cellOf('kit', 'robot'), mark: 'none', text: 'The second clue has a “not”. Put its cross in Kit’s row.' }
+    ],
+    otherwise: 'Put in only what the two clues say: a tick for “takes”, a cross for “not”.'
+  },
+  'key-2': {
+    tap: 'tick', parts: without(KEY_CELLS, [cellOf('zuri', 'kite'), cellOf('kit', 'robot')]), places: KEY2,
+    praise: 'Yes! One tick crossed out a whole row and a whole column.',
+    wrong: [
+      { place: cellOf('kit', 'kite'), mark: 'tick', text: ONE_EACH },
+      { place: cellOf('remy', 'kite'), mark: 'tick', text: ONE_EACH },
+      { place: cellOf('zuri', 'drum'), mark: 'tick', text: SECOND },
+      { place: cellOf('zuri', 'robot'), mark: 'tick', text: SECOND },
+      { place: cellOf('remy', 'robot'), mark: 'cross', text: 'Does a clue say Remy has no robot? Cross out only what Zuri’s tick rules out.' },
+      { place: cellOf('kit', 'kite'), mark: 'none', text: COLUMN },
+      { place: cellOf('remy', 'kite'), mark: 'none', text: COLUMN },
+      { place: cellOf('zuri', 'drum'), mark: 'none', text: ROW },
+      { place: cellOf('zuri', 'robot'), mark: 'none', text: ROW }
+    ],
+    otherwise: 'Cross out what Zuri’s tick rules out: the rest of her row and the rest of the kite’s column.'
+  },
+  'key-3': {
+    tap: 'loop', one: true, parts: ['box-kit', 'box-remy', 'box-zuri'], places: KEY2.concat(each(['box-remy'], 'loop')),
+    praise: 'Remy! The robot’s column has two crosses — Remy’s cell is the one left.',
+    wrong: [
+      { place: 'box-zuri', mark: 'loop', trap: true, text: 'Zuri takes the kite — that was the first clue. The question asks about the robot: go down its column.' },
+      { place: 'box-kit', mark: 'loop', text: 'Kit does not take the robot: there is a cross in Kit’s row under it.' }
+    ],
+    otherwise: 'Read the robot’s column: whose cell has no cross?'
+  },
+  'fork-2': {
+    tap: 'loop', one: true, parts: ['box-lio', 'box-mae', 'box-teo'], places: each(['box-teo'], 'loop'),
+    praise: 'Teo! Mae is in house 1, so Teo cannot be in house 2.',
+    wrong: [
+      { place: 'box-mae', mark: 'loop', trap: true, text: 'Mae lives in house 1. The question asks about house 3.' },
+      { place: 'box-lio', mark: 'loop', text: 'Lio lives in house 2, next to Mae. Who is left for house 3?' }
+    ],
+    otherwise: 'Read the try that fit: who was in house 3?'
+  },
+  'box-1': {
+    tap: 'tick', parts: BOX_CELLS, places: BOX1,
+    praise: 'The whole table: one tick in each row and each column.',
+    wrong: [
+      { place: cellOf('nia', 'hen'), mark: 'tick', trap: true, text: 'Nia has no hen. That is a cross.' },
+      { place: cellOf('otto', 'cat'), mark: 'tick', text: OTTO },
+      { place: cellOf('otto', 'hen'), mark: 'tick', text: OTTO },
+      { place: cellOf('nia', 'frog'), mark: 'tick', text: FROG },
+      { place: cellOf('suri', 'frog'), mark: 'tick', text: FROG },
+      { place: cellOf('nia', 'hen'), mark: 'none', text: 'The second clue has a “no”. Put its cross in.' }
+    ],
+    otherwise: 'One tick in each row and each column. Put in the clues first, then cross out, then tick the cell that is left.'
+  },
+  'box-2': {
+    tap: 'loop', one: true, parts: ['box-nia', 'box-otto', 'box-suri'], places: BOX1.concat(each(['box-suri'], 'loop')),
+    praise: 'Suri! The hen’s column has its tick in Suri’s row.',
+    wrong: [
+      { place: 'box-nia', mark: 'loop', text: 'Nia has no hen: look at the cross in her row.' },
+      { place: 'box-otto', mark: 'loop', text: OTTO }
+    ],
+    otherwise: 'Read the hen’s column: where is its tick?'
+  }
+};
+
+// Step 4 of Ключ expects the widget's state, the line of pairs filled — each toy's slot with its child; a wrong state the module
+// names gets its words; the line as the view laid it is «Лист пуст».
+var KEY_PAIRS = { drum: 'kit', kite: 'zuri', robot: 'remy' };
+var KITE_AWAY = 'Zuri takes the kite: the first clue.';
+var KEY_WRONG = [
+  { pairs: { drum: 'remy', kite: 'zuri', robot: 'kit' }, text: 'Kit does not take the robot — see the cross. Which toy is left in Kit’s row?' },
+  { pairs: { drum: 'zuri', kite: 'kit', robot: 'remy' }, text: KITE_AWAY },
+  { pairs: { drum: 'remy', kite: 'kit', robot: 'zuri' }, text: KITE_AWAY },
+  { pairs: { drum: 'kit', kite: 'remy', robot: 'zuri' }, text: KITE_AWAY },
+  { pairs: { drum: 'zuri', kite: 'remy', robot: 'kit' }, text: KITE_AWAY }
+];
+var samePairs = function (a, b) { return ['drum', 'kite', 'robot'].every(function (k) { return (a[k] || '') === (b[k] || ''); }); };
+// The state the widget reports for the line: the pairs by the name, names sorted, as the kind keeps them.
+function stateJson(fills) {
+  var by = {};
+  Object.keys(fills).forEach(function (t) { by[fills[t]] = t; });
+  var names = Object.keys(by).sort();
+  return '{"pairs": {' + names.map(function (n) { return '"' + n + '": "' + by[n] + '"'; }).join(', ') + '}, "chosen": null}';
+}
+
+// The fork's options, picks of Pip's panel: each the move suppose {pairs}, laid as the kind lays it; the last is right.
+var FORKS = [
+  { text: 'Mae in house 3', right: false, say: 'Mae would live next to Una. The clue says not.' },
+  { text: 'Mae in house 2', right: false, say: 'Mae fits — but then where can Teo go? Teo cannot live next to Mae.' },
+  { text: 'Mae in house 1', right: true, say: 'Every clue holds! Lio and Teo fit in the houses left.' }
+];
+
+// The check marks of a step, as the format gives it: each place named holds its mark and no other, and no other place holds one.
+// The first entry of wrong that matches a wrong place gives the words; a ring goes round a place that holds a wrong mark, none round
+// one that only lacks its own, as it would show the answer.
+function judgeMarks(check, got) {
+  var held = {};
+  got.forEach(function (m) { (held[m.place] = held[m.place] || []).push(m.mark); });
+  var named = {}, wrong = [];
+  check.places.forEach(function (e) {
+    named[e.place] = true;
+    var marks = held[e.place] || [];
+    if (marks.indexOf(e.mark) < 0) { wrong.push({ at: e.place, mark: 'none' }); }
+    marks.forEach(function (m) { if (m !== e.mark) { wrong.push({ at: e.place, mark: m }); } });
+  });
+  got.forEach(function (m) { if (!named[m.place]) { wrong.push({ at: m.place, mark: m.mark }); } });
+  if (!wrong.length) { return { right: true }; }
+  var entry = (check.wrong || []).filter(function (e) {
+    return wrong.some(function (w) { return w.at === e.place && (e.mark === undefined || e.mark === w.mark); });
+  })[0];
+  var rings = [];
+  wrong.forEach(function (w) { if (w.mark !== 'none' && rings.indexOf(w.at) < 0) { rings.push(w.at); } });
+  return { right: false, text: entry ? entry.text : check.otherwise, trap: !!(entry && entry.trap), rings: rings };
+}
+
+var r1 = function (x) { return Math.round(x * 10) / 10; };
+// ✓ in a cell, by three points of a square of 0.6 of its shorter side at its middle, and ✗ by two strokes, as canvas draws them.
+function signD(b, mark) {
+  var side = Math.min(b[2], b[3]) * 0.6, cx = b[0] + b[2] / 2, cy = b[1] + b[3] / 2, h = side / 2;
+  if (mark === 'cross') { return 'M' + r1(cx - h) + ' ' + r1(cy - h) + 'L' + r1(cx + h) + ' ' + r1(cy + h) + 'M' + r1(cx + h) + ' ' + r1(cy - h) + 'L' + r1(cx - h) + ' ' + r1(cy + h); }
+  var P = [[-0.45, 0.02], [-0.12, 0.36], [0.48, -0.38]];
+  return 'M' + P.map(function (p) { return r1(cx + p[0] * side) + ' ' + r1(cy + p[1] * side); }).join('L');
+}
+
+class Component extends DCLogic {
+  fromAt(at) {
+    var A = {
+      'riddle': { stage: 'riddle' },
+      'riddle-picked': { stage: 'riddle', pick1: 'otto' },
+      'stages': { stage: 'key', step: 2, pick1: 'otto', pop: 'stages' },
+      'key-1': { stage: 'key', step: 1, pick1: 'otto' },
+      'key-1-wrong': { stage: 'key', step: 1, pick1: 'otto' },
+      'key-1-hint': { stage: 'key', step: 1, pick1: 'otto', hint: true },
+      'key-1-right': { stage: 'key', step: 1, pick1: 'otto' },
+      'key-2': { stage: 'key', step: 2, pick1: 'otto' },
+      'key-2-wrong': { stage: 'key', step: 2, pick1: 'otto' },
+      'key-2-right': { stage: 'key', step: 2, pick1: 'otto' },
+      'key-3': { stage: 'key', step: 3, pick1: 'otto' },
+      'key-3-trap': { stage: 'key', step: 3, pick1: 'otto' },
+      'key-4': { stage: 'key', step: 4, pick1: 'otto' },
+      'key-4-pick': { stage: 'key', step: 4, pick1: 'otto' },
+      'key-4-wrong': { stage: 'key', step: 4, pick1: 'otto' },
+      'key-4-right': { stage: 'key', step: 4, pick1: 'otto' },
+      'fork': { stage: 'fork', step: 1, pick1: 'otto' },
+      'fork-three': { stage: 'fork', step: 1, pick1: 'otto', forkPicks: [0] },
+      'fork-two': { stage: 'fork', step: 1, pick1: 'otto', forkPicks: [0, 1] },
+      'fork-one': { stage: 'fork', step: 1, pick1: 'otto', forkPicks: [0, 1, 2] },
+      'fork-2': { stage: 'fork', step: 2, pick1: 'otto' },
+      'fork-2-trap': { stage: 'fork', step: 2, pick1: 'otto' },
+      'fork-2-right': { stage: 'fork', step: 2, pick1: 'otto' },
+      'solo': { stage: 'solo', pick1: 'otto' },
+      'solo-wrong': { stage: 'solo', pick1: 'otto', tried: ['Hat'], opts: true },
+      'recog': { stage: 'recog', pick1: 'otto' },
+      'recog-right': { stage: 'recog', pick1: 'otto', recog: 0 },
+      'box': { stage: 'box', step: 1, pick1: 'otto' },
+      'box-wrong': { stage: 'box', step: 1, pick1: 'otto' },
+      'box-right': { stage: 'box', step: 1, pick1: 'otto' },
+      'box-2-wrong': { stage: 'box', step: 2, pick1: 'otto' },
+      'box-why': { stage: 'box', step: 2, pick1: 'otto', explain: 0 },
+      'box-card': { stage: 'box', step: 2, pick1: 'otto', ok: true, explain: 0, boxed: true },
+      'end': { stage: 'end', pick1: 'otto' },
+      'end-stages': { stage: 'end', pick1: 'otto', pop: 'stages' },
+      'end-adult': { stage: 'end', pick1: 'otto', pop: 'adult' }
+    };
+    return A[at] || A.riddle;
+  }
+  // The places that open with marks or moves made: the demo's, then a check or not; a single choice is judged at its tap.
+  // 'prior' puts the earlier steps' right marks, fixed, as moving on left them; 'pick' fills one slot and chooses another.
+  demoOf(at) {
+    var D = { 'stages': ['prior', false], 'key-1-wrong': ['wrong', true], 'key-1-right': ['right', true], 'key-2': ['prior', false], 'key-2-wrong': ['wrong', true], 'key-2-right': ['right', true], 'key-3': ['prior', false], 'key-3-trap': ['wrong', false], 'key-4': ['prior', false], 'key-4-pick': ['pick', false], 'key-4-wrong': ['wrong', true], 'key-4-right': ['right', true], 'fork-2-trap': ['wrong', false], 'fork-2-right': ['right', false], 'solo-wrong': ['wrong', false], 'box-wrong': ['wrong', true], 'box-right': ['right', true], 'box-2-wrong': ['wrong', false], 'box-why': ['right', false] };
+    return D[at] || null;
+  }
+  defaults() {
+    return { stage: 'riddle', step: 1, tool: 'pen', ink: {}, fills: {}, hist: {}, prog: {}, sel: null, live: null, verdict: null, rings: [], ok: false, wrongN: 0, pick1: null, tried: [], recog: null, opts: false, hint: false, explain: null, boxed: false, tech: null, pop: null, role: null, forkPicks: [], say: '' };
+  }
+  cur() { return Object.assign(this.defaults(), this.fromAt(this.props.at || 'riddle'), this.state || {}); }
+  put(patch) { this.setState(Object.assign({}, this.cur(), patch)); }
+  later(fn, ms) { this.timers = this.timers || []; this.timers.push(setTimeout(fn, ms)); }
+  phone() { return (this.props.device || 'ipad') === 'phone'; }
+
+  componentDidMount() {
+    var d = this.demoOf(this.props.at || 'riddle');
+    var self = this;
+    if (d) { this.later(function () { self.runDemo(d[0], d[1], null, 0); }, 80); }
+    this.fitSheet();
+  }
+  componentDidUpdate() { this.fitSheet(); }
+  // On the phone the sheet scrolls: a step answered in Pip's box brings the panel's foot into view, once as it opens;
+  // any other step shows the statement from its top.
+  fitSheet() {
+    if (!this.phone()) { return; }
+    var s = this.cur(), at = s.stage + ':' + s.step;
+    if (this.fitAt === at) { return; }
+    var host = this.__dc && this.__dc.host, sh = host && host.querySelector ? host.querySelector('[data-sheet]') : null;
+    if (!sh) { return; }
+    this.fitAt = at;
+    var boxed = (s.stage === 'key' && s.step >= 3) || ((s.stage === 'fork' || s.stage === 'box') && s.step === 2);
+    sh.scrollTop = boxed ? sh.scrollHeight : 0;
+  }
+  componentWillUnmount() { (this.timers || []).forEach(function (t) { clearTimeout(t); }); }
+
+  findInk(from) {
+    if (from && from.closest) {
+      var sh = from.closest('[data-sheet]');
+      if (sh) { var i = sh.querySelector('[data-ink]'); if (i) { return i; } }
+    }
+    if (this.inkEl && this.inkEl.isConnected) { return this.inkEl; }
+    var deep = function (root) {
+      if (!root || !root.querySelector) { return null; }
+      var f = root.querySelector('[data-ink]');
+      if (f) { return f; }
+      var all = root.querySelectorAll('*');
+      for (var k = 0; k < all.length; k++) { if (all[k].shadowRoot) { var g = deep(all[k].shadowRoot); if (g) { return g; } } }
+      return null;
+    };
+    try { return deep(globalThis.document); } catch (e) { return null; }
+  }
+  // The parts of the panel on the sheet, in the sheet's own units, whatever the canvas's zoom.
+  measure(el) {
+    var R = el.getBoundingClientRect();
+    if (!R.width) { return null; }
+    var k = Number(el.getAttribute('data-w')) / R.width;
+    var sheet = el.closest('[data-sheet]') || el.parentElement;
+    var T = {};
+    sheet.querySelectorAll('[data-hit]').forEach(function (n) {
+      var id = n.getAttribute('data-hit');
+      if (!id) { return; }
+      var r = n.getBoundingClientRect();
+      T[id] = { x: (r.left - R.left) * k, y: (r.top - R.top) * k, w: r.width * k, h: r.height * k };
+    });
+    return T;
+  }
+
+  // The step open now, by the name of its check, or null where it waits on no mark.
+  stepKey(s) {
+    if (s.stage === 'key' && s.step < 4) { return 'key-' + s.step; }
+    if (s.stage === 'fork' && s.step === 2) { return 'fork-2'; }
+    if (s.stage === 'box' && !s.boxed) { return 'box-' + s.step; }
+    return null;
+  }
+  checkOf(s) { return CHECK[this.stepKey(s)] || null; }
+  progOf(s) { return (s.prog || {})[s.stage] || []; }
+  // Whether a tap on a part puts the step's mark now: a part of the step's tap, not fixed by an earlier step, until the step is right.
+  takesTap(s, id) {
+    var c = this.checkOf(s);
+    if (!c || s.ok || c.parts.indexOf(id) < 0) { return false; }
+    return !this.progOf(s).some(function (m) { return m.place === id && m.fixed; });
+  }
+  canFill(s) { return s.stage === 'key' && s.step === 4 && !s.ok; }
+  // A tap of the widget: the riddle's guess; on step 4 a slot, then a name.
+  takesWidget(s, id) {
+    if (s.stage === 'riddle') { return isBox(id); }
+    if (this.canFill(s)) { return isBox(id) || isSlot(id); }
+    return false;
+  }
+  tapPart(id) {
+    var s = this.cur();
+    if (s.stage === 'riddle') { if (isBox(id)) { var t = id.slice(4); this.put({ pick1: s.pick1 === t ? null : t }); } return; }
+    if (this.checkOf(s)) { this.tapMark(id); return; }
+    if (!this.takesWidget(s, id)) { return; }
+    var f = (s.fills || {}).key || {};
+    if (isSlot(id)) { var at = id.slice(5); this.put({ sel: s.sel === at ? null : at, say: s.sel === at ? '' : 'Ячейка выбрана: коснитесь имени в коробке Пипа.' }); return; }
+    var name = id.slice(4);
+    // On a scene that plays fill, a name with no slot chosen goes nowhere: the panel says so, and plays no choose.
+    if (!s.sel) { this.put({ say: 'Сначала коснитесь ячейки, потом имени или вещи.' }); return; }
+    // fill: the name goes in the slot chosen and leaves any other, so the line stays one to one.
+    var nf = {};
+    Object.keys(f).forEach(function (k) { if (f[k] !== name && k !== s.sel) { nf[k] = f[k]; } });
+    nf[s.sel] = name;
+    var fills = Object.assign({}, s.fills); fills.key = nf;
+    this.put({ fills: fills, sel: null, rings: [], verdict: null, say: '' });
+  }
+  // A tap of the step's mark: ✓, then ✗, then nothing, in a cell; a single choice moves its ring, and is judged at once.
+  tapMark(id) {
+    var s = this.cur(), key = this.stepKey(s), c = CHECK[key];
+    if (!this.takesTap(s, id)) { return; }
+    var list = this.progOf(s), held = list.filter(function (m) { return m.place === id; })[0], next;
+    if (c.one) {
+      if (held) { return; }
+      next = list.filter(function (m) { return m.of !== key; }).concat([{ place: id, mark: c.tap, of: key, fixed: false }]);
+    } else if (c.tap === 'tick') {
+      var rest = list.filter(function (m) { return m !== held; });
+      next = !held ? rest.concat([{ place: id, mark: 'tick', of: key, fixed: false }]) : (held.mark === 'tick' ? rest.concat([{ place: id, mark: 'cross', of: key, fixed: false }]) : rest);
+    } else {
+      next = held ? list.filter(function (m) { return m !== held; }) : list.concat([{ place: id, mark: c.tap, of: key, fixed: false }]);
+    }
+    var prog = Object.assign({}, s.prog); prog[s.stage] = next;
+    var patch = { prog: prog, verdict: null, rings: [], role: null };
+    if (c.one) { Object.assign(patch, this.judgeStep(Object.assign({}, s, patch))); }
+    this.put(patch);
+  }
+  // A stage entered afresh starts clean: its marks, the widget's state, the ink and their history.
+  cleared(s, stage) {
+    var out = {};
+    ['prog', 'fills', 'ink', 'hist'].forEach(function (k) { out[k] = Object.assign({}, s[k]); out[k][stage] = k === 'fills' ? {} : []; });
+    return out;
+  }
+  // The sheet's Undo takes the last stroke alone: no tap of a mark and no fill; a step judged right stays as it was judged.
+  undo() {
+    var s = this.cur(), st = s.stage;
+    if (s.ok) { return; }
+    var h = (s.hist[st] || []).slice();
+    h.pop();
+    var hist = Object.assign({}, s.hist); hist[st] = h;
+    var all = Object.assign({}, s.ink); all[st] = (s.ink[st] || []).slice(0, -1);
+    this.put({ ink: all, hist: hist });
+  }
+
+  runDemo(kind, check, from, n) {
+    var self = this;
+    var s = this.cur();
+    if (s.stage === 'fork' && s.step === 1) { this.put({ forkPicks: kind === 'wrong' ? [1] : [2], verdict: null, ok: false }); return; }
+    // Scratch on a task of Сам needs the boxes measured on the sheet.
+    var strokes = [];
+    if (s.stage === 'solo') {
+      var el = this.findInk(from);
+      var T = el && this.measure(el);
+      var a = T && T['cell:yuki:hat'], b = T && T['cell:yuki:umbrella'];
+      if (!a || !b) {
+        if (n < 15) { this.later(function () { self.runDemo(kind, check, from, n + 1); }, 120); }
+        return;
+      }
+      this.inkEl = el;
+      strokes = [scribble(b.x + 0.25 * b.w, b.y + 0.25 * b.h, b.x + 0.75 * b.w, b.y + 0.75 * b.h, 2), scribble(b.x + 0.75 * b.w, b.y + 0.25 * b.h, b.x + 0.25 * b.w, b.y + 0.75 * b.h, 5)];
+    }
+    var plan = this.demoPlan(s, kind);
+    var prog = Object.assign({}, s.prog); prog[s.stage] = plan.prog;
+    var ink = Object.assign({}, s.ink); ink[s.stage] = strokes;
+    var hist = Object.assign({}, s.hist); hist[s.stage] = strokes.map(function () { return 'i'; });
+    var patch = { prog: prog, ink: ink, hist: hist, verdict: null, rings: [], ok: false, wrongN: 0, role: null, sel: plan.sel || null, say: plan.sel ? 'Ячейка выбрана: коснитесь имени в коробке Пипа.' : '' };
+    if (plan.fills) { var fills = Object.assign({}, s.fills); fills[s.stage] = plan.fills; patch.fills = fills; }
+    var then = Object.assign({}, s, patch), c = this.checkOf(then);
+    if (check || (c && c.one && plan.prog.some(function (m) { return m.of === self.stepKey(then); }))) { Object.assign(patch, this.judgeStep(then)); }
+    if (s.stage === 'solo' && from) { var said = kind === 'right' ? 'Umbrella' : 'Hat'; patch.tried = (s.tried || []).indexOf(said) >= 0 ? s.tried : (s.tried || []).concat([said]); patch.opts = true; }
+    this.put(patch);
+  }
+
+  // The demo's marks and moves, by the parts' IDs: the marks of the stage so far, those of earlier steps fixed.
+  demoPlan(s, kind) {
+    var wrong = kind === 'wrong', plan = { prog: [], fills: null, sel: null };
+    var put = function (key, marks, fixed) { marks.forEach(function (m) { plan.prog.push({ place: m.place, mark: m.mark, of: key, fixed: fixed }); }); };
+    if (s.stage === 'key') {
+      var st = s.step, now = function (k) { return kind !== 'prior' && st === k; }, upto = function (k) { return st > k || now(k); };
+      if (upto(1)) { put('key-1', now(1) && wrong ? [{ place: cellOf('zuri', 'kite'), mark: 'tick' }, { place: cellOf('kit', 'robot'), mark: 'tick' }] : KEY1, st > 1); }
+      if (upto(2)) { put('key-2', now(2) && wrong ? each([cellOf('zuri', 'drum'), cellOf('zuri', 'robot'), cellOf('remy', 'robot')], 'cross') : KEY2.slice(2), st > 2); }
+      if (upto(3)) { put('key-3', [{ place: now(3) && wrong ? 'box-zuri' : 'box-remy', mark: 'loop' }], st > 3); }
+      if (st === 4 && kind === 'pick') { plan.fills = { kite: 'zuri' }; plan.sel = 'drum'; }
+      else if (st === 4 && kind !== 'prior') { plan.fills = Object.assign({}, wrong ? KEY_WRONG[0].pairs : KEY_PAIRS); }
+    }
+    if (s.stage === 'fork') { put('fork-2', [{ place: wrong ? 'box-mae' : 'box-teo', mark: 'loop' }], false); }
+    if (s.stage === 'box') {
+      if (s.step === 1) {
+        put('box-1', wrong ? each([cellOf('otto', 'frog'), cellOf('nia', 'hen')], 'tick').concat(each([cellOf('otto', 'cat'), cellOf('otto', 'hen'), cellOf('nia', 'frog'), cellOf('suri', 'frog')], 'cross')) : BOX1, false);
+      } else {
+        put('box-1', BOX1, true);
+        put('box-2', [{ place: wrong ? 'box-otto' : 'box-suri', mark: 'loop' }], false);
+      }
+    }
+    return plan;
+  }
+
+  // The verdict: on a step of marks by its check marks; on step 4 by the widget's state, whole. Where its rings go, by the parts' IDs;
+  // nothing the child put is corrected.
+  judgeStep(s) {
+    var c = this.checkOf(s), res;
+    if (c) {
+      // Check before any mark of the step's own says what to do, and counts no mistake, though the earlier steps' marks stand.
+      var list = this.progOf(s), key = this.stepKey(s);
+      if (!list.some(function (m) { return m.of === key && !m.fixed; })) {
+        return { verdict: { kind: 'info', title: 'Лист пуст', text: 'Сначала нажми на картинку: нажатие ставит отметку на часть, второе её снимает.' }, rings: [] };
+      }
+      var r = judgeMarks(c, list);
+      res = r.right ? { kind: 'ok', text: c.praise, ring: [] } : { kind: 'no', text: r.text, ring: r.rings, role: r.trap ? 'trap' : null };
+    } else {
+      var f = (s.fills || {}).key || {}, nm = KEY_WRONG.filter(function (w) { return samePairs(f, w.pairs); })[0];
+      // The line untouched is the state the view laid: «Лист пуст» with its words, and no mistake counted.
+      if (samePairs(f, {})) { return { verdict: { kind: 'info', title: 'Лист пуст', text: 'Tap the slot under a toy, then the name of the child who takes it.' }, rings: [] }; }
+      if (samePairs(f, KEY_PAIRS)) { res = { kind: 'ok', text: 'Kit — the drum, Zuri — the kite, Remy — the robot. One toy each.', ring: [] }; }
+      else if (nm) { res = { kind: 'no', text: nm.text, ring: [] }; }
+      else { res = { kind: 'no', text: 'Each toy needs its child. Read each row: which cell is left with no cross?', ring: [] }; }
+    }
+    var V = res.kind === 'ok' ? { kind: 'ok', title: 'Верно', text: res.text } : { kind: 'no', title: 'Пока нет', text: res.text };
+    var patch = { verdict: V, rings: res.ring, ok: res.kind === 'ok', role: res.role || null };
+    if (res.kind === 'no') { patch.wrongN = (s.wrongN || 0) + 1; }
+    return patch;
+  }
+
+  check() { this.put(Object.assign(this.judgeStep(this.cur()), { sel: null })); }
+
+  inkDown = (e) => {
+    var el = e.currentTarget;
+    this.inkEl = el;
+    var r = el.getBoundingClientRect();
+    var k = Number(el.getAttribute('data-w')) / r.width;
+    var p = [(e.clientX - r.left) * k, (e.clientY - r.top) * k];
+    try { el.setPointerCapture(e.pointerId); } catch (err) { /* no capture */ }
+    var s = this.cur();
+    if (s.tool === 'eraser') { this.erasing = { r: r, k: k }; this.eraseAt(p); return; }
+    this.ink = { r: r, k: k, pts: [p] };
+    this.setState(Object.assign({}, s, { live: toD(this.ink.pts) }));
+  };
+  inkMove = (e) => {
+    if (this.erasing) { var er = this.erasing; this.eraseAt([(e.clientX - er.r.left) * er.k, (e.clientY - er.r.top) * er.k]); return; }
+    var ink = this.ink;
+    if (!ink) { return; }
+    var p = [(e.clientX - ink.r.left) * ink.k, (e.clientY - ink.r.top) * ink.k];
+    var l = ink.pts[ink.pts.length - 1];
+    if (Math.hypot(p[0] - l[0], p[1] - l[1]) < 1.5) { return; }
+    ink.pts.push(p);
+    this.setState(Object.assign({}, this.cur(), { live: toD(ink.pts) }));
+  };
+  // A press released within 10 px over a part that takes a tap now is a tap, with no stroke: the step's mark, or the widget's move.
+  // Anything else is a stroke, scratch that nothing reads. Of the parts a tap may take, the one whose box, grown to 24 by 24 where it is
+  // smaller, holds the press and whose middle is nearest.
+  inkUp = () => {
+    if (this.erasing) { this.erasing = null; return; }
+    var ink = this.ink;
+    if (!ink) { return; }
+    this.ink = null;
+    var s = this.cur(), self = this;
+    var st = mk(ink.pts);
+    var T = this.inkEl && this.measure(this.inkEl);
+    if (Math.max(st.bb[2] - st.bb[0], st.bb[3] - st.bb[1]) < 10) {
+      var q = ink.pts[0], c = this.checkOf(s);
+      var takes = function (id) { return c ? self.takesTap(s, id) : self.takesWidget(s, id); };
+      var best = null, bd = Infinity;
+      Object.keys(T || {}).filter(takes).forEach(function (id) {
+        var r = T[id], px = Math.max(0, (24 - r.w) / 2), py = Math.max(0, (24 - r.h) / 2);
+        if (q[0] < r.x - px || q[0] > r.x + r.w + px || q[1] < r.y - py || q[1] > r.y + r.h + py) { return; }
+        var dd = Math.hypot(q[0] - (r.x + r.w / 2), q[1] - (r.y + r.h / 2));
+        if (dd < bd) { bd = dd; best = id; }
+      });
+      if (best) { this.setState(Object.assign({}, s, { live: null })); this.tapPart(best); return; }
+    }
+    var all = Object.assign({}, s.ink); all[s.stage] = (all[s.stage] || []).concat([st]);
+    var hist = Object.assign({}, s.hist); hist[s.stage] = (hist[s.stage] || []).concat(['i']);
+    this.setState(Object.assign({}, s, { ink: all, hist: hist, live: null }));
+  };
+  eraseAt(p) {
+    var s = this.cur();
+    if (s.ok) { return; }
+    var list = s.ink[s.stage] || [];
+    var keep = list.filter(function (st) { return !st.pts.some(function (q) { return Math.hypot(q[0] - p[0], q[1] - p[1]) < 12; }); });
+    if (keep.length !== list.length) { var all = Object.assign({}, s.ink); all[s.stage] = keep; this.setState(Object.assign({}, s, { ink: all })); }
+  }
+
+  renderVals() {
+    var self = this;
+    var phone = this.phone();
+    var s = this.cur();
+    var set = function (patch) { self.put(patch); };
+    var ANS = ['Hat', 'Scarf', 'It cannot be told', 'Umbrella', 'Nothing'];
+    var TRAP = { Hat: 'Yuki does not pick the umbrella.', Scarf: 'The scarf is Oskar\'s.', 'It cannot be told': 'Join the two clues.', Nothing: 'Each child picks one thing.' };
+    var RUNG = ['Which thing can Yuki still pick?', 'Oskar has the scarf, and Yuki has no umbrella. What is left for Yuki?', 'Yuki and Oskar each have a thing now. What is left for Priya?'];
+    var tried = s.tried || [], lastTry = tried[tried.length - 1];
+    var picks = s.forkPicks || [];
+    if (s.stage === 'riddle') {
+      s.ok = !!s.pick1;
+      s.verdict = s.pick1 ? { kind: 'keep', title: 'Запомнено', text: 'Выбор — ' + NAME[s.pick1] + '. Сохраним его и вернёмся к нему в конце.' } : null;
+    }
+    if (s.stage === 'recog') {
+      var WHY = ['', 'That one puts names in one line — it is Who is first.', 'That one checks each creature’s signs — it is Find it by its signs.'];
+      s.ok = s.recog === 0;
+      s.verdict = s.recog === null ? null : (s.ok ? { kind: 'ok', title: 'Верно', text: 'Yes! Two groups — children and fruit —, one each, and clues of “brings” and “no”.' } : { kind: 'no', title: 'Пока нет', text: WHY[s.recog] });
+    }
+    if (s.stage === 'solo') {
+      var wrongs = tried.filter(function (x) { return x !== 'Umbrella'; });
+      s.ok = tried.indexOf('Umbrella') >= 0;
+      s.wrongN = wrongs.length;
+      s.verdict = lastTry === undefined ? null : (s.ok ? { kind: 'ok', title: 'Верно', text: 'Umbrella! Oskar has the scarf and Yuki the hat — one thing is left.' }
+        : { kind: 'no', title: 'Пока нет', text: 'Выбран ответ: ' + lastTry + '. ' + TRAP[lastTry], rung: { label: 'Подсказка ' + Math.min(wrongs.length, 3), text: RUNG[Math.min(wrongs.length, 3) - 1] } });
+    }
+    // The fork's first step: each pick supposes Mae's house, and the step is right at the house that fits; its picks then stay.
+    var supposed = -1;
+    if (s.stage === 'fork' && s.step === 1 && picks.length) {
+      supposed = picks[picks.length - 1];
+      s.ok = picks.indexOf(2) >= 0;
+      // A pick says its words as a line of Pip, under the step's lines, its button tinted: no verdict.
+      s.verdict = null;
+    }
+
+    var L = phone ? {
+      w: 390, h: 844, barW: 358, sheetScroll: 'auto', sheetX: 68, sheetY: 72, sheetW: 306, sheetH: 430, pad: 12, gap: 10, dot: '16px 16px',
+      paperPad: '10px 12px', paperGap: 6, stmt: 16, instr: 13.5, instrIcon: 14, instrMin: 36, lineMargin: '0 -8px',
+      panelX: 0, panelY: 514, panelW: 390, panelH: 330, panelPad: 16, panelRadius: '28px 28px 0 0',
+      toolX: 8, toolY: 170, wGap: 8, wPad: '10px 6px 8px', optsRight: 72, optsW: 210, optGap: 4, optSize: 40, inkW: 2.4,
+      thumbGap: 6, thumbPad: 6, thumbPic: 52, picW: 62, picH: 48, thumbFont: 11.5, signFont: 12.5, trickW: 282, trickPad: 14, trickTitle: 22, trickHand: 19, avatar: 36, bubbleFont: 15,
+      endCircle: 48, endTitleMt: 12, endTitleH: 32, endTitleF: 26, endGap: 18, scrim: 'rgba(0,0,0,0.25)'
+    } : {
+      w: 1194, h: 834, barW: 700, sheetScroll: 'hidden', sheetX: 84, sheetY: 78, sheetW: 678, sheetH: 740, pad: 24, gap: 18, dot: '24px 24px',
+      paperPad: '14px 18px', paperGap: 8, stmt: 24, instr: 16, instrIcon: 17, instrMin: 22, lineMargin: '0',
+      panelX: 778, panelY: 78, panelW: 400, panelH: 740, panelPad: 20, panelRadius: '28px',
+      toolX: 16, toolY: 318, wGap: 16, wPad: '18px 16px 16px', optsRight: 76, optsW: 240, optGap: 6, optSize: 48, inkW: 3,
+      thumbGap: 14, thumbPad: 12, thumbPic: 104, picW: 110, picH: 84, thumbFont: 15, signFont: 14, trickW: 470, trickPad: 22, trickTitle: 28, trickHand: 24, avatar: 44, bubbleFont: 16.5,
+      endCircle: 56, endTitleMt: 14, endTitleH: 36, endTitleF: 30, endGap: 28, scrim: 'transparent'
+    };
+
+    var ST = [
+      { key: 'riddle', name: 'Загадка', desc: 'нажми имя, как думаешь — без оценки', mins: '2 мин', chip: { bg: '#FFF0E0', fg: '#A14700' } },
+      { key: 'key', name: 'Ключ', desc: 'поставь подсказки в таблицу, зачеркни, нажми ответ; запиши пары', mins: '5 мин', chip: { bg: '#E5F0FF', fg: '#0058B8' } },
+      { key: 'fork', name: 'Развилка', desc: 'попробуй дом для Мэй — Пип покажет, где ломается', mins: '2 мин', chip: { bg: '#E5F0FF', fg: '#0058B8' } },
+      { key: 'solo', name: 'Сам', desc: 'задачи на листе, лесенка подсказок', mins: '4 мин', chip: { bg: '#E3F5E8', fg: '#1F7A35' } },
+      { key: 'recog', name: 'Узнай', desc: 'найди похожую задачу, не решая', mins: '1 мин', chip: { bg: '#E3F5E8', fg: '#1F7A35' } },
+      { key: 'box', name: 'Шкатулка', desc: 'заполни таблицу, нажми ответ, объясни', mins: '1 мин', chip: { bg: '#F1EBFD', fg: '#5B2FB0' } }
+    ];
+    var idx = 6;
+    for (var i = 0; i < ST.length; i++) { if (ST[i].key === s.stage) { idx = i; } }
+    var isEnd = s.stage === 'end';
+    var cur = isEnd ? null : ST[idx];
+
+    var POINT = { 'riddle-1': ['col:hen'], 'key-1': ['row:zuri'], 'key-2': ['col:kite'], 'key-3': ['col:robot'], 'key-4': ['row:kit'], 'fork-1': ['4'], 'fork-2': ['3'], 'box-1': ['row:otto'], 'box-2': ['col:hen'] };
+    var pointAt = s.hint && !s.ok ? (POINT[s.stage + '-' + s.step] || []) : [];
+    var plain = function (t) { return [{ t: t, hit: '', bg: 'transparent', ring: 'none' }]; };
+
+    var tapNow = this.checkOf(s);
+    var drawStage = !isEnd && s.stage !== 'riddle' && s.stage !== 'recog' && !(s.stage === 'box' && s.boxed);
+    var v = {
+      stageLine: isEnd ? 'Урок пройден · 6 из 6' : (cur.name + ' · ' + (idx + 1) + ' из 6'),
+      dots: ST.map(function (x, j) { return { w: j === idx ? 22 : 14, bg: j < idx ? '#34C759' : (j === idx ? '#0071E3' : 'rgba(118,118,128,0.24)') }; }),
+      stagesOpen: s.pop === 'stages',
+      toggleStages: function () { set({ pop: s.pop === 'stages' ? null : 'stages' }); },
+      openAdult: function () { set({ pop: 'adult' }); },
+      closePop: function () { set({ pop: null }); },
+      restart: function () { self.setState(Object.assign(self.defaults(), { stage: 'riddle' })); },
+      canDraw: drawStage, cursor: s.tool === 'eraser' ? 'cell' : 'crosshair',
+      inkAria: tapNow ? (tapNow.tap === 'tick' ? 'Лист: перо — черновик; нажми клетку таблицы: раз — галочка, два — крестик' : 'Лист: перо — черновик; нажми один вариант')
+        : (this.canFill(s) ? 'Лист: перо — черновик; нажми ячейку под игрушкой, потом имя в коробке Пипа' : 'Лист: перо — черновик'),
+      pen: function () { set({ tool: 'pen' }); }, eraser: function () { set({ tool: 'eraser' }); },
+      penOn: s.tool === 'pen' ? 'true' : 'false', eraserOn: s.tool === 'eraser' ? 'true' : 'false',
+      penBg: s.tool === 'pen' ? '#0071E3' : 'transparent', penFg: s.tool === 'pen' ? '#FFFFFF' : '#1D1D1F',
+      eraserBg: s.tool === 'eraser' ? '#0071E3' : 'transparent', eraserFg: s.tool === 'eraser' ? '#FFFFFF' : '#1D1D1F',
+      undo: function () { self.undo(); },
+      demoWrong: function (e) { self.runDemo('wrong', false, e && e.currentTarget, 0); },
+      demoRight: function (e) { self.runDemo('right', false, e && e.currentTarget, 0); },
+      paths: (s.ink[s.stage] || []).map(function (st) { return { d: st.d }; }),
+      hasLive: !!s.live, live: s.live || '',
+      showPaper: !isEnd, chip: cur ? { text: cur.name, bg: cur.chip.bg, fg: cur.chip.fg } : { text: '', bg: '', fg: '' },
+      showLadder: false, ladderText: '', ladder: [], segs: [], hasInstr: true, instr: '',
+      showLogic: false, showThumbs: false, thumbs: [], showSigns: false, signs: [],
+      showTrick: false, widgetAria: '', isEnd: isEnd, notEnd: !isEnd, showOpts: false, optsOpen: false, optsOpenAttr: 'false', opts: [], toggleOpts: null,
+      doneChips: ST.map(function (x) { return { text: x.name }; }),
+      pipSub: isEnd ? 'урок пройден' : ('ведёт урок · ' + cur.name),
+      showSteps: false, stepN: s.step, stepOf: 4, stepBars: [], role: '', roleBg: '#E5F0FF', roleFg: '#0058B8',
+      bubbles: [], callAdult: false,
+      pointing: false, pointText: '', hasChoices: false, choicesCaption: '', choices: [], hasTold: false, tell: null, toldText: '', toldBg: '', toldFg: '', toldPressed: 'false'
+    };
+
+    var choice = function (text, picked, state, pick) {
+      var c = { bg: '#FFFFFF', fg: '#1D1D1F', ring: 'inset 0 0 0 1px #D1D1D6' };
+      if (picked && state === 'right') { c = { bg: '#E3F5E8', fg: '#1F5F2C', ring: 'inset 0 0 0 2px #248A3D' }; }
+      if (picked && state === 'wrong') { c = { bg: '#FFF1EB', fg: '#9F2A00', ring: 'inset 0 0 0 2px #C93400' }; }
+      if (picked && state === 'neutral') { c = { bg: '#E5F0FF', fg: '#0058B8', ring: 'inset 0 0 0 2px #0071E3' }; }
+      return { text: text, pick: pick, pressed: picked ? 'true' : 'false', bg: c.bg, fg: c.fg, ring: c.ring };
+    };
+
+    var sk = sceneKey(s);
+    var pip = [], hintText = '', nextLabel = 'Дальше', nextOff = false, afterOk = [];
+    var RIDDLE_STMT = 'Nia, Otto and Suri each have one pet: a cat, a frog and a hen. Otto has the frog. Nia has no hen. Who has the hen?';
+
+    if (s.stage === 'riddle') {
+      v.segs = plain(RIDDLE_STMT);
+      v.instr = 'Tap the name in Pip’s box you think has the hen.';
+      pip = ['My friends came to the toy swap, and I lost my list! Who has the hen? Just try — there is no score for this one.'];
+      nextOff = !s.ok;
+      hintText = 'Who could have the hen? Read each clue.';
+    }
+
+    if (s.stage === 'key') {
+      var stp = s.step;
+      v.segs = plain('Kit, Remy and Zuri each take one toy: a drum, a kite and a robot. Zuri takes the kite. Kit does not take the robot. Who takes the robot?');
+      var KS = [
+        { role: 'Заметить', instr: 'Put each clue into the table: tap a cell once for ✓, twice for ✗.', pip: 'Each clue tells one thing for sure. A tick for “takes”, a cross for “not”.', hint: 'A clue that says “takes” is a tick, and a “not” is a cross. Start with Zuri.' },
+        { role: 'Проба', instr: 'Cross out what Zuri’s tick rules out.', pip: 'One child, one toy. If Zuri has the kite, what else is out? Tap a cell twice for a cross.', hint: 'Zuri has the kite. Can anyone else take it? Can Zuri take another toy?' },
+        { role: 'Вывод', instr: 'Tap the name in Pip’s box who takes the robot.', pip: 'Now look down the robot’s column. Who takes the robot? Tap the name.', hint: 'Read the robot’s column: whose cell has no cross?' },
+        { role: 'Запись', instr: 'Tap the slot under a toy, then the child who takes it.', pip: 'Now write it as in your notebook: under each toy, the child who takes it.', hint: 'Kit’s row has one cell with no cross. Which toy is it?' }
+      ];
+      var ks = KS[stp - 1];
+      v.instr = ks.instr; pip = [ks.pip]; hintText = ks.hint;
+      v.showSteps = true;
+      var trapRole = s.role === 'trap';
+      v.role = trapRole ? 'Ловушка' : ks.role;
+      v.roleBg = trapRole ? '#FFF1EB' : '#E5F0FF'; v.roleFg = trapRole ? '#C93400' : '#0058B8';
+      v.stepBars = KS.map(function (x, j) { return { bg: j < stp ? '#0071E3' : 'rgba(118,118,128,0.24)' }; });
+      nextLabel = stp < 4 ? 'Следующий шаг' : 'К развилке';
+    }
+
+    if (s.stage === 'fork') {
+      v.segs = plain('Lio, Mae, Teo and Una live in four houses in a row. Una lives at the right end. Mae does not live next to Una. Teo does not live next to Mae. Who lives in house 3?');
+      if (s.step === 1) {
+        v.instr = 'Where can Mae live? Try a house in Pip’s panel.';
+        pip = ['Una is in house 4. Try a house for Mae — I’ll lay it in, and show where a clue breaks.'];
+        hintText = 'Una lives here. Which house is next to hers?';
+        v.hasChoices = true; v.choicesCaption = 'Выбор';
+        v.choices = FORKS.map(function (f, j) {
+          var on = picks.indexOf(j) >= 0;
+          // Once the house that fits is picked, the step is right and its picks stay as they were judged.
+          return choice(f.text, on, f.right ? 'right' : 'wrong', function () { if (s.ok) { return; } set({ forkPicks: picks.filter(function (x) { return x !== j; }).concat([j]), verdict: null }); });
+        });
+        if (picks.length) { afterOk.push(FORKS[picks[picks.length - 1]].say); }
+      } else {
+        v.instr = 'Tap the name in Pip’s box who lives in house 3.';
+        pip = ['Mae in house 1 fits every clue. So who lives in house 3?'];
+        hintText = 'Read the try that fit: who was in this house?';
+      }
+    }
+
+    if (s.stage === 'solo') {
+      v.showLadder = true; v.ladderText = 'Задача 1 из 4';
+      v.ladder = [0, 1, 2, 3].map(function (j) { return { bg: j === 0 ? '#0071E3' : '#FFFFFF', ring: j > 0 ? 'inset 0 0 0 1.5px #C7C7CC' : 'none' }; });
+      v.segs = plain('Yuki, Oskar and Priya each pick one thing. The things are a hat, a scarf and an umbrella. Oskar picks the scarf. Yuki does not pick the umbrella. What does Priya pick?');
+      v.instr = 'Your marks are notes: the answer goes in the blue button.';
+      pip = ['Your turn. Make a table if it helps. The answer goes in the blue button.'];
+      nextOff = !s.ok;
+      v.showOpts = true; v.optsOpen = !!s.opts; v.optsOpenAttr = s.opts ? 'true' : 'false';
+      v.toggleOpts = function () { set({ opts: !s.opts }); };
+      v.opts = ANS.map(function (n) {
+        var was = tried.indexOf(n) >= 0, right = was && n === 'Umbrella', bad = was && !right, off = s.ok || bad;
+        return {
+          label: n, pressed: was ? 'true' : 'false', off: off ? 'true' : 'false', cursor: off ? 'default' : 'pointer',
+          bg: right ? '#248A3D' : (bad ? '#FFF1E6' : '#FFFFFF'), fg: right ? '#FFFFFF' : (bad ? '#A04100' : '#1D1D1F'),
+          ring: right ? 'none' : (bad ? 'inset 0 0 0 2px #FF9500' : '0 0 0 0.5px rgba(0,0,0,0.08), 0 1px 3px rgba(0,0,0,0.08)'),
+          strike: bad ? 'line-through' : 'none',
+          pick: function () { if (off) { return; } set({ tried: tried.concat([n]), hint: false }); }
+        };
+      });
+      hintText = 'Trick: Make a table — names down the side, things along the top, a tick for “picks” and a cross for “not”.';
+      if (s.ok) {
+        v.hasChoices = true; v.choicesCaption = 'Какой приём помог?';
+        var TECH = [['table', 'Make a table'], ['chain', 'Make a chain'], ['point', 'Point and say']];
+        v.choices = TECH.map(function (t) { return choice(t[1], s.tech === t[0], 'neutral', function () { set({ tech: t[0] }); }); });
+        if (s.tech) { pip = ['Good. That trick goes with you to the next task.']; }
+      }
+    }
+
+    if (s.stage === 'recog') {
+      v.segs = plain('Which task is like today’s?');
+      v.instr = 'Tap it. Don’t solve it — just find it.';
+      v.showThumbs = true;
+      var TH = [
+        { kind: 'table', text: 'Ida, Jo and Kai each bring one fruit: an apple, a pear and a plum. Jo brings the pear. Ida brings no plum. What does Kai bring?' },
+        { kind: 'queue', text: 'Leo is taller than Max. Max is taller than Sam. Who is the tallest?' },
+        { kind: 'creature', text: 'Which creature has horns but no hat?' }
+      ];
+      v.thumbs = TH.map(function (t, j) {
+        var on = s.recog === j;
+        return { hit: 'th' + j, text: t.text, isTable: t.kind === 'table', isQueue: t.kind === 'queue', isCreature: t.kind === 'creature',
+          pressed: on ? 'true' : 'false', ring: on ? (j === 0 ? '0 0 0 3px #34C759' : '0 0 0 3px #FF9F0A') : '0 0 0 0.5px rgba(0,0,0,0.06)',
+          pick: function () { set({ recog: j }); } };
+      });
+      pip = ['Which task is like today’s? No need to solve it — just tap it.'];
+      nextOff = !s.ok;
+      hintText = 'Look for two groups, one thing each, and clues of “has” and “has no”.';
+      if (s.ok) {
+        v.showSigns = true;
+        v.signs = [{ text: 'two groups: children and pets, toys or houses' }, { text: 'each has exactly one' }, { text: 'has · has no · next to · not next to' }, { text: 'who has …? · what does … have? · who lives in …? · It cannot be told' }];
+      }
+    }
+
+    if (s.stage === 'box') {
+      // The lesson's file cannot name the riddle's guess: Шкатулка neither recalls it nor tags its option.
+      if (!s.boxed) {
+        v.segs = plain(RIDDLE_STMT);
+        // Шкатулка's steps have no role, and `app` shows a step's row — its count, its role and the chip «Ловушка» — only on a
+        // step with one: none here, though the first step flags a trap.
+        var BS = [
+          { instr: 'Fill the whole table: the clues, then the crosses, then the cell that is left.', pip: 'The riddle again! Now you have a trick for it: make the table.', hint: 'Otto has the frog: a tick. Then cross out the rest of his row and the frog’s column.' },
+          { instr: 'Tap the name in Pip’s box who has the hen.', pip: 'The table is full. Who has the hen? Tap the name.', hint: 'Read the hen’s column: where is its tick?' }
+        ];
+        var bs = BS[s.step - 1];
+        v.instr = bs.instr; pip = [bs.pip]; hintText = bs.hint;
+        if (s.ok && s.step === 1) { nextLabel = 'Следующий шаг'; }
+        if (s.ok && s.step === 2) {
+          pip = ['Why Suri? Tell your grown-up — or choose the reason.'];
+          v.hasChoices = true; v.choicesCaption = 'Выбор';
+          var EX = [['One tick in each row and each column: the hen’s column had one cell left', 'right'], ['Nia has no hen, so it must be Otto', 'wrong'], ['Suri is the last name in the list', 'wrong'], ['I told my grown-up', 'right']];
+          v.choices = EX.map(function (e, j) { return choice(e[0], s.explain === j, e[1], function () { set({ explain: j }); }); });
+          if (s.explain === 1) { afterOk.push('Otto has the frog — one pet each. Look at the cross in his row.'); }
+          if (s.explain === 2) { afterOk.push('The order of the names tells nothing. Read the hen’s column.'); }
+          if (s.explain === 0 || s.explain === 3) { afterOk.push('That’s it — one tick crosses out a row and a column.'); }
+          nextLabel = 'Положить приём в шкатулку';
+          nextOff = !(s.explain === 0 || s.explain === 3);
+        }
+      } else {
+        sk = null;
+        v.segs = plain('Your trick box');
+        v.hasInstr = false;
+        v.showTrick = true;
+        pip = ['A new trick for the box: Make a table. Names down the side, things along the top — one tick crosses out a row and a column.'];
+      }
+    }
+
+    // The panel of `logic`, as `widgets` lays it for the scene, with what the state lays over it — a fill's names, a supposition, the
+    // item and the slot chosen —, then the program's marks of the stage as canvas lays them over the panel.
+    var G = { W: 0, H: 0, HT: 0, figs: [], stamps: [], texts: [], boxes: [], marks: [], hits: [], tags: [], rings: [], wrong: [], shown: [], say: '', hasLine: false, line: 0, linePad: 0, lineFont: 0 };
+    if (sk) {
+      var wg = WG[sk][phone ? 'phone' : 'ipad'], P = wg.parts;
+      v.showLogic = true;
+      v.widgetAria = 'Виджет «Логика»: ' + (sk === 'fork' || sk === 'forkAnswer' ? 'четыре дома в ряд, коробка Пипа' : 'таблица 3 × 3' + (sk === 'key' || sk === 'solo' ? ', строка пар' : '') + ', коробка Пипа');
+      G.W = wg.W; G.H = wg.H;
+      G.figs = wg.figs.slice(); G.stamps = wg.stamps.slice(); G.texts = wg.texts.slice();
+      var fillsNow = (s.fills || {}).key || {};
+      if (sk === 'key') { Object.keys(fillsNow).forEach(function (t) { G.texts = G.texts.concat(wg.fill[t][fillsNow[t]] || []); }); }
+      var sup = sk === 'fork' && supposed >= 0 ? wg.sup[supposed] : null;
+      if (sup) { G.figs = G.figs.concat(sup.figs); G.stamps = G.stamps.concat(sup.stamps); G.texts = G.texts.concat(sup.texts); }
+      var bx = function (id, out, r, f, st, sw, da) { var b = P[id]; return b ? { x: r1(b[0] - out), y: r1(b[1] - out), w: r1(b[2] + 2 * out), h: r1(b[3] + 2 * out), r: r, f: f, s: st, sw: sw, da: da || '' } : null; };
+      // The widget's own marks: the places a supposition's broken clue rings, in red within them; the item chosen, in blue within its cell;
+      // the slot chosen, in violet on a tint.
+      if (sup) { sup.breaks.forEach(function (id) { G.boxes.push(bx(id, -2, 4, 'none', '#D23F2A', 3)); }); }
+      if (s.stage === 'riddle' && s.pick1) { G.boxes.push(bx('box-' + s.pick1, -3, 3, 'none', '#0071E3', 3)); }
+      if (sk === 'key' && s.sel) { G.boxes.push(bx('slot:' + s.sel, 0, 6, 'rgba(104,68,212,0.12)', '#6844D4', 2.5)); }
+      G.boxes = G.boxes.filter(Boolean);
+      var progNow = this.progOf(s);
+      progNow.forEach(function (m) {
+        var b = P[m.place];
+        if (b && (m.mark === 'tick' || m.mark === 'cross')) { G.marks.push({ d: signD(b, m.mark), c: m.mark === 'tick' ? '#1D8F4E' : '#C2402A', w: phone ? 3 : 3.5 }); }
+      });
+      var takesNow = function (id) { return tapNow ? self.takesTap(s, id) : self.takesWidget(s, id); };
+      var holds = function (id) { var m = progNow.filter(function (x) { return x.place === id; })[0]; return m ? m.mark : null; };
+      var SAY = { tick: ', галочка', cross: ', крестик', loop: ', в кольце' };
+      G.hits = Object.keys(P).filter(function (id) { return isCell(id) || isSlot(id) || isBox(id) || /^\d$/.test(id); }).map(function (id) {
+        var b = P[id], on = takesNow(id), held = holds(id);
+        var filled = isSlot(id) ? fillsNow[id.slice(5)] : null;
+        return { id: id, x: b[0], y: b[1], w: b[2], h: b[3], tab: on ? '0' : '-1', cursor: on ? 'pointer' : 'default', tap: on ? function () { self.tapPart(id); } : null,
+          pressed: held || (s.stage === 'riddle' && s.pick1 === id.slice(4)) || (isSlot(id) && s.sel === id.slice(5)) ? 'true' : 'false',
+          aria: b[4] + (filled ? ': ' + NAME[filled] : '') + (held ? SAY[held] : '') };
+      });
+      if (s.stage === 'riddle' && s.pick1) { var pb = P['box-' + s.pick1]; G.tags.push({ x: r1(pb[0] + pb[2] / 2), y: r1(pb[1] - 16), text: 'мой выбор', bg: '#0071E3' }); }
+      // The program's ring round a name tapped, green; an orange ring round each part that holds a wrong mark — within a cell, as the
+      // cells of a table touch, round any other part outside it.
+      var RW = phone ? 2.5 : 3.5;
+      var around = function (id, out, r) { var b = P[id]; return b ? { x: r1(b[0] - out), y: r1(b[1] - out), w: r1(b[2] + 2 * out), h: r1(b[3] + 2 * out), r: r } : null; };
+      G.rings = progNow.filter(function (m) { return m.mark === 'loop'; }).map(function (m) { var a = around(m.place, 2, 12); return a && Object.assign(a, { bw: RW }); }).filter(Boolean);
+      G.wrong = (s.rings || []).map(function (id) { return isCell(id) ? around(id, -3, 6) : around(id, 6, 14); }).filter(Boolean);
+      var tagged = false, clampX = function (x) { return Math.max(54, Math.min(G.W - 54, x)); };
+      G.shown = pointAt.map(function (id) {
+        var a = around(id, 3, 10);
+        var hasTag = !tagged; tagged = true;
+        return { x: a.x, y: a.y, w: a.w, h: a.h, r: a.r, hasTag: hasTag, tagX: r1(clampX(a.x + a.w / 2)), tagY: r1(Math.max(-8, a.y - 20)) };
+      });
+      // The line under Pip's box, where the scene plays fill or lays a row: what a tap that played no move says, in the interface's
+      // language; its room stands empty too, so the sheet under the panel never jumps.
+      G.say = s.say || '';
+      G.hasLine = sk === 'key' || sk === 'fork' || sk === 'forkAnswer' || sk === 'solo';
+      G.line = G.hasLine ? (phone ? 30 : 34) : 0; G.linePad = phone ? 2 : 6; G.lineFont = phone ? 11.5 : 13;
+    }
+    G.HT = G.H + G.line;
+
+    if (isEnd) { pip = ['Well done! You made a table: a tick for “has”, a cross for “has no” — and one tick crossed out a whole row and a whole column.']; }
+
+    v.bubbles = pip.map(function (t) { return { text: t }; });
+    if (s.hint && hintText && !s.ok) { v.bubbles.push({ text: hintText }); }
+    v.pointing = pointAt.length > 0;
+    v.pointText = 'макет · Пип вызвал у виджета highlight(' + pointAt.map(function (id) { return '"' + id + '"'; }).join(', ') + ')';
+
+    var V = s.verdict;
+    var VC = { ok: ['#E3F5E8', '#1F7A35'], no: ['#FFF1EB', '#C93400'], info: ['#F2F2F7', '#6E6E73'], keep: ['#E5F0FF', '#0058B8'] };
+    v.verdict = V ? { show: true, title: V.title, text: V.text, bg: VC[V.kind][0], fg: VC[V.kind][1], hasRung: !!V.rung, rungLabel: V.rung ? V.rung.label : '', rung: V.rung ? V.rung.text : '' } : { show: false, title: '', text: '', bg: '', fg: '', hasRung: false, rungLabel: '', rung: '' };
+    afterOk.forEach(function (t) { v.bubbles.push({ text: t }); });
+    v.callAdult = !s.ok && (s.wrongN || 0) >= 3;
+
+    // Check judges a step of marks that is no single choice — the table's steps — and step 4's state; a single choice is judged at its tap.
+    var stateStep = s.stage === 'key' && s.step === 4;
+    var canCheck = drawStage && !s.ok && s.stage !== 'solo' && (tapNow ? !tapNow.one : stateStep);
+    v.showHint = !isEnd && !s.ok && !s.hint && !!hintText;
+    v.showDemo = drawStage && !s.ok;
+    v.askHint = function () { set({ hint: true }); };
+    if (canCheck) {
+      v.primaryLabel = 'Проверить';
+      v.primary = function () { self.check(); };
+      nextOff = false;
+    } else if (isEnd) {
+      v.primaryLabel = 'Следующий урок'; v.primary = v.restart; nextOff = false;
+    } else {
+      if ((s.stage === 'fork' || tapNow) && !s.ok) { nextOff = true; }
+      v.primaryLabel = nextLabel;
+      v.primary = function () {
+        if (nextOff) { return; }
+        var fresh = { verdict: null, rings: [], ok: false, wrongN: 0, hint: false, role: null, pop: null, sel: null, say: '' };
+        // A stage entered afresh opens at its first step, with none of its marks from an earlier pass.
+        var enter = function (stage) { return Object.assign(fresh, { stage: stage, step: 1 }, self.cleared(s, stage)); };
+        // Moving on fixes the stage's marks: they stay drawn, read on every later step of the stage, and take no tap.
+        var moveOn = function () {
+          var prog = Object.assign({}, s.prog);
+          prog[s.stage] = self.progOf(s).map(function (m) { return Object.assign({}, m, { fixed: true }); });
+          return { prog: prog };
+        };
+        if (s.stage === 'riddle') { set(enter('key')); }
+        else if (s.stage === 'key') {
+          if (s.step < 4) { set(Object.assign(fresh, { step: s.step + 1 }, moveOn())); }
+          else { set(Object.assign(enter('fork'), { forkPicks: [] })); }
+        }
+        else if (s.stage === 'fork') {
+          if (s.step === 1) { set(Object.assign(fresh, { step: 2 })); }
+          else { set(Object.assign(enter('solo'), { tried: [], opts: false, tech: null })); }
+        }
+        else if (s.stage === 'solo') { set(Object.assign(enter('recog'), { recog: null })); }
+        else if (s.stage === 'recog') { set(Object.assign(enter('box'), { boxed: false, explain: null })); }
+        else if (s.stage === 'box') {
+          if (!s.boxed && s.step === 1) { set(Object.assign(fresh, { step: 2 }, moveOn())); }
+          else if (!s.boxed) { set({ boxed: true, verdict: null, rings: [] }); }
+          else { set(enter('end')); }
+        }
+      };
+    }
+    v.primaryOff = nextOff ? 'true' : 'false';
+    v.primaryBg = nextOff ? 'rgba(118,118,128,0.12)' : '#0071E3';
+    v.primaryFg = nextOff ? '#8E8E93' : '#FFFFFF';
+    v.primaryCursor = nextOff ? 'default' : 'pointer';
+
+    // The stages' pop-over, and the adult's card from its foot, which opens in the place of the stages.
+    v.popOpen = !!s.pop;
+    v.popIsStages = s.pop === 'stages'; v.popIsAdult = s.pop === 'adult';
+    v.popTitle = s.pop === 'stages' ? 'Этапы урока' : 'Для взрослого';
+    v.popSub = s.pop !== 'stages' ? 'Who has what · 2 минуты чтения' : (isEnd ? 'около 15 минут · все пройдены' : 'около 15 минут · пройденные можно повторить');
+    if (phone) { v.popStyle = 'position: absolute; left: 0; bottom: 0; width: 390px; max-height: 640px; border-radius: 28px 28px 0 0;'; }
+    else if (s.pop === 'stages') { v.popStyle = 'position: absolute; left: 16px; top: 68px; width: 400px; max-height: 620px; border-radius: 18px;'; }
+    else { v.popStyle = 'position: absolute; left: 16px; top: 68px; width: 460px; max-height: 700px; border-radius: 18px;'; }
+
+    // A stage passed and the current one open afresh; a later one is shut; on the end the stages are a list with no action.
+    v.stageItems = ST.map(function (x, j) {
+      var state = j < idx ? 'done' : (j === idx ? 'now' : 'todo'), shut = state === 'todo' && !isEnd;
+      return {
+        name: (j + 1) + ' · ' + x.name, desc: x.desc, mins: x.mins, current: state === 'now' ? 'step' : 'false',
+        bg: state === 'now' ? '#E5F0FF' : 'transparent', shut: shut ? 'true' : 'false', isShut: shut, notShut: !shut, cursor: shut ? 'default' : 'pointer', nameFg: shut ? '#6E6E73' : '#1D1D1F',
+        mark: state === 'done' ? '✓' : String(j + 1),
+        dotBg: state === 'done' ? '#34C759' : (state === 'now' ? '#0071E3' : '#FFFFFF'),
+        dotFg: state === 'todo' ? '#6E6E73' : '#FFFFFF',
+        dotRing: state === 'todo' ? 'inset 0 0 0 1.5px #C7C7CC' : 'none',
+        jump: shut ? function () { set({ pop: null }); } : function () { set(Object.assign({ stage: x.key, step: 1, pop: null, hint: false, verdict: null, rings: [], ok: false, wrongN: 0, role: null, tech: null, explain: null, boxed: false, tried: [], recog: null, opts: false, forkPicks: [], sel: null, say: '' }, self.cleared(s, x.key))); }
+      };
+    });
+    var sec = function (title, text, items, drawing) { return { title: title, hasText: !!text, text: text || '', hasItems: !!items, items: (items || []).map(function (t) { return { text: t }; }), hasDrawing: !!drawing }; };
+    v.adult = [
+      sec('Идея урока', 'Two groups matched one to one; a table of names and things holds every clue, and one tick rules out a whole row and a whole column.'),
+      sec('Как нарисовать на бумаге', 'The children down the side, the things along the top; a tick for “has”, a cross for “has no”; after a tick, cross out the rest of its row and its column; a row with one empty cell gets its tick there; read the answer off the column of the thing asked.', null, true),
+      sec('Как узнать такую задачу', null, ['two groups: children and pets, toys or houses', 'each has exactly one', 'has · has no · next to · not next to', 'who has …? · what does … have? · who lives in …? · It cannot be told']),
+      sec('Спрашивать, а не подсказывать', null, ['“Which clue tells for sure?”', '“Can anyone else have it now?”', '“Which cell is left in this row?”']),
+      sec('Частые ошибки и что сказать', null, ['Answers from one clue — “Did you use every clue?”', 'Reads “has no” as “has” — “Read it again: is that a tick or a cross?”', 'Names the child of the first clue — “Whose thing does the question ask?”', 'Picks one child where two still fit — “Could the other one have it too? Then it cannot be told.”']),
+      sec('Не стоит', null, ['fill the table for the child', 'say the answer', 'skip the crosses after a tick']),
+      sec('Игра на 5 минут без экрана', 'Three cups and three small toys hidden under them; give one clue at a time — “the car is not under the red cup” — and the child lifts a cup only when the clues tell for sure.'),
+      sec('Как хвалить', 'The way, not the answer — “Your cross there told you the last one.”')
+    ];
+
+    return { L: L, v: v, G: G, inkDown: this.inkDown, inkMove: this.inkMove, inkUp: this.inkUp };
+  }
+}
+</script>
+</body>
+</html>

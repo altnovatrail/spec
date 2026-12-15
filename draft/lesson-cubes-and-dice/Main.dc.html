@@ -1,0 +1,1213 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Урок · Cubes and dice</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="position: relative; width: {{L.w}}px; height: {{L.h}}px; overflow: hidden; background: #F2F2F7; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif; color: #1D1D1F; font-size: 14px; line-height: 1.4">
+
+<div style="position: absolute; left: 16px; top: 14px; height: 48px; max-width: {{L.barW}}px; box-sizing: border-box; display: flex; align-items: center; gap: 2px; padding: 0 14px 0 2px; border-radius: 24px; background: rgba(255,255,255,0.76); backdrop-filter: blur(22px) saturate(180%); -webkit-backdrop-filter: blur(22px) saturate(180%); box-shadow: 0 0 0 0.5px rgba(0,0,0,0.08), 0 8px 28px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04); z-index: 5">
+<button type="button" aria-label="Назад" style="flex: none; width: 44px; height: 44px; border: 0; border-radius: 22px; background: transparent; display: flex; align-items: center; justify-content: center; color: #1D1D1F; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button>
+<button type="button" onClick="{{v.toggleStages}}" aria-haspopup="dialog" aria-expanded="{{v.stagesOpen}}" style="min-width: 0; overflow: hidden; height: 44px; border: 0; background: transparent; padding: 0 4px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 1px; cursor: pointer; font-family: inherit; text-align: left">
+<span style="font-size: 14px; font-weight: 600; line-height: 17px; color: #1D1D1F; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%">Cubes and dice</span>
+<span style="display: flex; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 600; line-height: 16px; color: #0066CC; white-space: nowrap">{{v.stageLine}}<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></span>
+</button>
+<div style="display: flex; gap: 4px; margin-left: 8px" aria-hidden="true">
+<sc-for list="{{v.dots}}" as="d" hint-placeholder-count="6"><span style="width: {{d.w}}px; height: 6px; border-radius: 3px; background: {{d.bg}}"></span></sc-for>
+</div>
+</div>
+
+<sc-if value="{{v.canDraw}}" hint-placeholder-val="{{ true }}">
+<div style="position: absolute; left: {{L.toolX}}px; top: {{L.toolY}}px; width: 52px; box-sizing: border-box; padding: 4px; display: flex; flex-direction: column; gap: 4px; border-radius: 26px; background: rgba(255,255,255,0.76); backdrop-filter: blur(22px) saturate(180%); -webkit-backdrop-filter: blur(22px) saturate(180%); box-shadow: 0 0 0 0.5px rgba(0,0,0,0.08), 0 8px 28px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04); z-index: 4">
+<button type="button" onClick="{{v.pen}}" aria-label="Ручка" aria-pressed="{{v.penOn}}" style="width: 44px; height: 44px; border: 0; border-radius: 22px; background: {{v.penBg}}; color: {{v.penFg}}; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l4.5-1 10.5-10.5-3.5-3.5-10.5 10.5z"></path><path d="M13.5 6.5l3.5 3.5"></path></svg></button>
+<button type="button" onClick="{{v.eraser}}" aria-label="Ластик" aria-pressed="{{v.eraserOn}}" style="width: 44px; height: 44px; border: 0; border-radius: 22px; background: {{v.eraserBg}}; color: {{v.eraserFg}}; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 20h12"></path><path d="M5.5 15.5l8-8 5 5-6.5 6.5h-3.5z"></path></svg></button>
+<button type="button" onClick="{{v.undo}}" aria-label="Отменить" style="width: 44px; height: 44px; border: 0; border-radius: 22px; background: transparent; color: #1D1D1F; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14l-5-5 5-5"></path><path d="M4 9h10a6 6 0 0 1 0 12h-3"></path></svg></button>
+</div>
+</sc-if>
+
+<div data-sheet="1" style="position: absolute; left: {{L.sheetX}}px; top: {{L.sheetY}}px; width: {{L.sheetW}}px; height: {{L.sheetH}}px; box-sizing: border-box; padding: {{L.pad}}px; border-radius: 18px; background-color: #FFFFFF; background-image: radial-gradient(circle, #C5CEDB 1px, transparent 1.4px); background-size: {{L.dot}}; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.06), 0 1px 3px rgba(0,0,0,0.05); display: flex; flex-direction: column; gap: {{L.gap}}px; overflow-x: hidden; overflow-y: {{L.sheetScroll}}">
+
+<sc-if value="{{v.showPaper}}" hint-placeholder-val="{{ true }}">
+<div style="flex: none; display: flex; flex-direction: column; gap: {{L.paperGap}}px; padding: {{L.paperPad}}; border-radius: 14px; background: #FFFFFF; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.08), 0 2px 10px rgba(0,0,0,0.06)">
+<div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap">
+<span style="font-size: 12px; font-weight: 700; line-height: 16px; padding: 4px 10px; border-radius: 999px; background: {{v.chip.bg}}; color: {{v.chip.fg}}">{{v.chip.text}}</span>
+<sc-if value="{{v.showLadder}}" hint-placeholder-val="{{ false }}">
+<span style="display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; color: #3A3A3C">{{v.ladderText}}<span style="display: flex; gap: 4px" aria-hidden="true"><sc-for list="{{v.ladder}}" as="t" hint-placeholder-count="4"><span style="width: 8px; height: 8px; border-radius: 4px; background: {{t.bg}}; box-shadow: {{t.ring}}"></span></sc-for></span></span>
+</sc-if>
+</div>
+<div style="font-size: {{L.stmt}}px; line-height: 1.25; font-weight: 700; letter-spacing: -0.3px"><sc-for list="{{v.segs}}" as="sg" hint-placeholder-count="1"><span data-hit="{{sg.hit}}">{{sg.t}}</span></sc-for></div>
+<sc-if value="{{v.hasInstr}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; gap: 7px; align-items: flex-start; min-height: {{L.instrMin}}px; font-size: {{L.instr}}px; line-height: 1.35; font-weight: 600; color: #0066CC"><svg style="flex: none; margin-top: 2px" width="{{L.instrIcon}}" height="{{L.instrIcon}}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l4.5-1 10.5-10.5-3.5-3.5-10.5 10.5z"></path></svg><span>{{v.instr}}</span></div>
+</sc-if>
+</div>
+</sc-if>
+
+
+<sc-if value="{{v.showPanel}}" hint-placeholder-val="{{ true }}">
+<div data-widget="solids" data-panel="1" role="group" aria-label="{{v.widgetAria}}" style="position: relative; flex: none; width: {{G.W}}px; height: {{G.H}}px; margin: {{L.lineMargin}}; border-radius: 16px; background: #FFFFFF; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.08), 0 2px 10px rgba(0,0,0,0.06)">
+<span aria-hidden="true" style="position: absolute; bottom: -9px; right: 14px; height: 18px; padding: 0 8px; border-radius: 9px; background: #F2F2F7; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.1); font-size: 10.5px; font-weight: 600; line-height: 18px; color: #8E8E93; white-space: nowrap; z-index: 1">макет · виджет «Тела» · MCP</span>
+<svg width="{{G.W}}" height="{{G.H}}" aria-hidden="true" style="position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none">
+<sc-for list="{{G.polys}}" as="f" hint-placeholder-count="0"><path d="{{f.d}}" fill="{{f.fill}}" stroke="{{f.stroke}}" stroke-width="{{f.sw}}" stroke-linejoin="round" opacity="{{f.op}}"></path></sc-for>
+<sc-for list="{{G.rects}}" as="q" hint-placeholder-count="0"><rect x="{{q.x}}" y="{{q.y}}" width="{{q.w}}" height="{{q.h}}" rx="{{q.rx}}" fill="{{q.fill}}" stroke="{{q.stroke}}" stroke-width="{{q.sw}}" stroke-dasharray="{{q.dash}}" opacity="{{q.op}}"></rect></sc-for>
+<sc-for list="{{G.texts}}" as="t" hint-placeholder-count="0"><text x="{{t.x}}" y="{{t.y}}" font-size="{{t.size}}" font-weight="{{t.weight}}" fill="#1D2433" text-anchor="middle" dominant-baseline="central">{{t.text}}</text></sc-for>
+</svg>
+<sc-for list="{{G.hits}}" as="h" hint-placeholder-count="0">
+<button type="button" data-hit="{{h.id}}" onClick="{{h.tap}}" aria-label="{{h.aria}}" aria-pressed="{{h.pressed}}" tabindex="{{h.tab}}" style="position: absolute; left: {{h.x}}px; top: {{h.y}}px; width: {{h.w}}px; height: {{h.h}}px; box-sizing: border-box; margin: 0; padding: 0; border: 0; background: transparent; font-family: inherit; cursor: {{h.cursor}}"></button>
+</sc-for>
+<sc-for list="{{G.chosen}}" as="ch" hint-placeholder-count="0"><span aria-hidden="true" style="position: absolute; left: {{ch.x}}px; top: {{ch.y}}px; width: {{ch.w}}px; height: {{ch.h}}px; box-sizing: border-box; border-radius: 10px; box-shadow: 0 0 0 2.5px #0071E3; pointer-events: none"></span></sc-for>
+<svg width="{{G.W}}" height="{{G.H}}" aria-hidden="true" style="position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none">
+<sc-for list="{{G.marks}}" as="mk" hint-placeholder-count="0"><path d="{{mk.d}}" fill="{{mk.fill}}" fill-opacity="{{mk.fop}}" stroke="{{mk.stroke}}" stroke-width="{{mk.sw}}" stroke-linecap="round" stroke-linejoin="round"></path></sc-for>
+</svg>
+<sc-for list="{{G.shown}}" as="sh" hint-placeholder-count="0">
+<div aria-hidden="true" style="position: absolute; left: {{sh.x}}px; top: {{sh.y}}px; width: {{sh.w}}px; height: {{sh.h}}px; box-sizing: border-box; border-radius: 8px; border: 2.5px dashed #0071E3; pointer-events: none"></div>
+<sc-if value="{{sh.hasTag}}" hint-placeholder-val="{{ false }}">
+<span style="position: absolute; left: {{sh.tagX}}px; top: {{sh.tagY}}px; transform: translateX(-50%); white-space: nowrap; font-size: 11px; font-weight: 700; line-height: 14px; padding: 2px 7px; border-radius: 999px; background: #0071E3; color: #FFFFFF; pointer-events: none; z-index: 1">Пип показывает</span>
+</sc-if>
+</sc-for>
+<sc-if value="{{v.hasSaid}}" hint-placeholder-val="{{ false }}"><span data-said="1" style="position: absolute; left: 0; right: 0; bottom: 12px; text-align: center; font-size: {{L.saidFont}}px; line-height: 16px; color: #5D6862; pointer-events: none">{{v.said}}</span></sc-if>
+<sc-for list="{{G.tags}}" as="tg" hint-placeholder-count="0"><span style="position: absolute; left: {{tg.x}}px; top: {{tg.y}}px; transform: translateX(-50%); white-space: nowrap; font-size: 11px; font-weight: 700; line-height: 14px; padding: 2px 7px; border-radius: 999px; background: {{tg.bg}}; color: #FFFFFF; pointer-events: none; z-index: 1">{{tg.text}}</span></sc-for>
+</div>
+</sc-if>
+
+
+<sc-if value="{{v.showThumbs}}" hint-placeholder-val="{{ false }}">
+<div data-widget="cards" role="group" aria-label="Виджет «Карточки»: карточки задач" style="position: relative; flex: none; display: flex; flex-direction: column; gap: {{L.wGap}}px; padding: {{L.wPad}}; border-radius: 16px; background: #FFFFFF; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.08), 0 2px 10px rgba(0,0,0,0.06)">
+<span aria-hidden="true" style="position: absolute; top: -9px; right: 14px; height: 18px; padding: 0 8px; border-radius: 9px; background: #F2F2F7; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.1); font-size: 10.5px; font-weight: 600; line-height: 18px; color: #8E8E93; white-space: nowrap">макет · виджет «Карточки» · MCP</span>
+<div style="flex: none; display: flex; gap: {{L.thumbGap}}px">
+<sc-for list="{{v.thumbs}}" as="t" hint-placeholder-count="3">
+<button type="button" data-hit="{{t.hit}}" onClick="{{t.pick}}" aria-pressed="{{t.pressed}}" style="flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: stretch; gap: 8px; padding: {{L.thumbPad}}px; border: 0; border-radius: 16px; background: #F5F5F7; box-shadow: {{t.ring}}; font-family: inherit; color: #1D1D1F; text-align: left; cursor: pointer">
+<span style="display: flex; justify-content: center; align-items: center; height: {{L.thumbPic}}px; border-radius: 12px; background: #FFFFFF">
+<sc-if value="{{t.isCubes}}" hint-placeholder-val="{{ false }}"><svg width="{{L.picW}}" height="{{L.picH}}" viewBox="0 0 84 64" aria-hidden="true"><g stroke="#5B6577" stroke-width="1.3" stroke-linejoin="round"><path d="M22 40h16v16h-16z" fill="#E9EDF3"></path><path d="M38 40h16v16h-16z" fill="#E9EDF3"></path><path d="M54 40l8-8v16l-8 8z" fill="#C9D0DC"></path><path d="M30 16h16v16h-16z" fill="#E9EDF3"></path><path d="M46 16l8-8v16l-8 8z" fill="#C9D0DC"></path><path d="M30 16l8-8h16l-8 8z" fill="#FFFFFF"></path><path d="M22 40l8-8h32l-8 8z" fill="#FFFFFF"></path></g><text x="70" y="20" font-size="16" font-weight="700" fill="#1D2433" text-anchor="middle">?</text></svg></sc-if>
+<sc-if value="{{t.isTop}}" hint-placeholder-val="{{ false }}"><svg width="{{L.picW}}" height="{{L.picH}}" viewBox="0 0 84 64" aria-hidden="true"><g stroke="#5B6577" stroke-width="1.3" stroke-linejoin="round"><path d="M10 44h14v14h-14z" fill="#E9EDF3"></path><path d="M10 30h14v14h-14z" fill="#E9EDF3"></path><path d="M24 30l7-7v28l-7 7z" fill="#C9D0DC"></path><path d="M10 30l7-7h14l-7 7z" fill="#FFFFFF"></path></g><path d="M38 34h7" stroke="#0071E3" stroke-width="2" stroke-linecap="round"></path><path d="M42 31l3 3-3 3" stroke="#0071E3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"></path><g fill="none" stroke="#1D2433" stroke-width="1.5"><path d="M52 20h24v24h-24z"></path><path d="M64 20v24M52 32h24"></path></g><text x="64" y="58" font-size="9" font-weight="600" fill="#1D2433" text-anchor="middle">?</text></svg></sc-if>
+<sc-if value="{{t.isSquares}}" hint-placeholder-val="{{ false }}"><svg width="{{L.picW}}" height="{{L.picH}}" viewBox="0 0 84 64" aria-hidden="true"><g fill="none" stroke="#1D2433" stroke-width="1.8"><path d="M18 10h48v44h-48z"></path><path d="M42 10v44M18 32h48"></path><path d="M30 21h24v22h-24z" stroke="#0071E3"></path></g></svg></sc-if>
+</span>
+<span style="font-size: {{L.thumbFont}}px; font-weight: 600; line-height: 1.3">{{t.text}}</span>
+</button>
+</sc-for>
+</div>
+<sc-if value="{{v.showSigns}}" hint-placeholder-val="{{ false }}">
+<div style="flex: none; display: flex; flex-direction: column; gap: 8px; padding-top: {{L.wGap}}px; border-top: 1px solid #E5E5EA">
+<span style="font-size: 13px; font-weight: 700; color: #1F7A35">Как узнать: Tasks on cubes and dice</span>
+<div style="display: flex; flex-wrap: wrap; gap: 6px">
+<sc-for list="{{v.signs}}" as="sg" hint-placeholder-count="4"><span style="font-size: {{L.signFont}}px; font-weight: 600; line-height: 18px; padding: 6px 10px; border-radius: 10px; background: #E3F5E8">{{sg.text}}</span></sc-for>
+</div>
+</div>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{v.showTrick}}" hint-placeholder-val="{{ false }}">
+<div style="align-self: center; margin: auto 0; width: {{L.trickW}}px; max-width: 100%; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px; padding: {{L.trickPad}}px; border-radius: 22px; background: #F7F2FE; box-shadow: 0 0 0 1px #D9C8F5, 0 12px 32px rgba(103,61,201,0.14)">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+<span style="font-size: 12px; font-weight: 700; line-height: 16px; padding: 4px 10px; border-radius: 999px; background: #5B2FB0; color: #FFFFFF">Приём в шкатулке</span>
+<span style="font-size: 12.5px; font-weight: 600; color: #5B2FB0">он уже был — пригодился снова</span>
+</div>
+<div style="font-size: {{L.trickTitle}}px; font-weight: 700; letter-spacing: -0.4px; line-height: 1.15">Count in order</div>
+<div style="font-size: 15px; line-height: 1.4; color: #3A3A3C">Count or add in one fixed order, row by row, by size or one by one, so that nothing is missed. Here: tower by tower, from the top cube down to the table.</div>
+<div style="align-self: flex-start; max-width: 100%; box-sizing: border-box; display: flex; align-items: center; gap: 7px; padding: 6px 12px 8px; border-radius: 10px; background-color: #FFFDF6; background-image: linear-gradient(#DCE6F2 1px, transparent 1px), linear-gradient(90deg, #DCE6F2 1px, transparent 1px); background-size: 18px 18px; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.12); font-family: 'Caveat', 'Comic Sans MS', cursive; font-size: {{L.trickHand}}px; font-weight: 700; line-height: 1.1; color: #23308C; white-space: nowrap">
+<span>plan</span><svg width="72" height="48" viewBox="0 0 72 48" aria-hidden="true"><path d="M2 2h66v22h-66z M2 24h66v22h-66z M24 2v44 M46 2v44" fill="none" stroke="#23308C" stroke-width="2" stroke-linejoin="round"></path><path d="M3 25h20v20h-20z" fill="#FFFDF6"></path><path d="M2 24v22h22" fill="none" stroke="#23308C" stroke-width="1.5" stroke-dasharray="2 3"></path><g font-family="Caveat, Comic Sans MS, cursive" font-size="19" font-weight="700" fill="#23308C" text-anchor="middle"><text x="13" y="19">2</text><text x="35" y="19">2</text><text x="57" y="19">1</text><text x="35" y="41">1</text><text x="57" y="41">1</text></g></svg><span>2 + 2 + 1 + 1 + 1 = 7</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 12.5px; font-weight: 700; color: #5B2FB0">Когда пригодится</span>
+<span style="font-size: 14.5px; line-height: 1.4">A building of cubes on squares, or a die · how many cubes? · how many dots can you not see? · the top and the bottom add up to 7</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 12.5px; font-weight: 700; color: #5B2FB0">Пример</span>
+<span style="font-size: 14.5px; line-height: 1.4">Back row 2, 2 and 1, front row 1 and 1: 2 + 2 + 1 + 1 + 1 = 7, the cube under the back middle one too</span>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{v.isEnd}}" hint-placeholder-val="{{ false }}">
+<div style="flex: 1; display: flex; flex-direction: column; gap: 0">
+<div style="width: {{L.endCircle}}px; height: {{L.endCircle}}px; border-radius: 50%; background: #E3F5E8; color: #248A3D; display: flex; align-items: center; justify-content: center"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></div>
+<h1 style="margin: {{L.endTitleMt}}px 0 0; height: {{L.endTitleH}}px; font-size: {{L.endTitleF}}px; line-height: {{L.endTitleH}}px; font-weight: 700; letter-spacing: -0.6px">Урок пройден</h1>
+<div style="margin-top: 4px; min-height: 20px; font-size: 15px; line-height: 20px; color: #6E6E73">Cubes and dice · все 6 этапов</div>
+<div style="margin-top: {{L.endGap}}px; display: flex; flex-wrap: wrap; gap: 6px">
+<sc-for list="{{v.doneChips}}" as="dc" hint-placeholder-count="6"><span style="display: flex; align-items: center; gap: 5px; height: 28px; padding: 0 10px; border-radius: 14px; font-size: 13px; font-weight: 600; background: #F5F5F7; color: #3A3A3C"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#248A3D" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>{{dc.text}}</span></sc-for>
+</div>
+<div style="margin-top: 16px; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; background: #F7F2FE">
+<span style="flex: none; width: 36px; height: 36px; border-radius: 10px; background: #5B2FB0; color: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>
+<span style="font-size: 14.5px; line-height: 1.35">Приём в шкатулке: <b>Count in order</b></span>
+</div>
+<div style="margin-top: auto; display: flex; gap: 10px">
+<button type="button" style="flex: 1; height: 52px; border: 0; border-radius: 14px; background: rgba(118,118,128,0.12); color: #1D1D1F; font-family: inherit; font-size: 16px; font-weight: 600; cursor: pointer">На главную</button>
+<button type="button" onClick="{{v.restart}}" style="flex: 1; height: 52px; border: 0; border-radius: 14px; background: #0071E3; color: #FFFFFF; font-family: inherit; font-size: 16px; font-weight: 600; cursor: pointer">Следующий урок</button>
+</div>
+</div>
+</sc-if>
+
+<sc-for list="{{v.paths}}" as="p" hint-placeholder-count="0">
+<svg width="{{L.sheetW}}" height="{{L.sheetH}}" style="position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible" aria-hidden="true"><path d="{{p.d}}" style="fill: none; stroke: #1D1D1F; stroke-width: {{L.inkW}}px; stroke-linecap: round; stroke-linejoin: round"></path></svg>
+</sc-for>
+<sc-if value="{{v.hasLive}}" hint-placeholder-val="{{ false }}">
+<svg width="{{L.sheetW}}" height="{{L.sheetH}}" style="position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible" aria-hidden="true"><path d="{{v.live}}" style="fill: none; stroke: #1D1D1F; stroke-width: {{L.inkW}}px; stroke-linecap: round; stroke-linejoin: round"></path></svg>
+</sc-if>
+
+<sc-if value="{{v.canDraw}}" hint-placeholder-val="{{ true }}">
+<div data-ink="1" data-w="{{L.sheetW}}" onPointerDown="{{inkDown}}" onPointerMove="{{inkMove}}" onPointerUp="{{inkUp}}" onPointerCancel="{{inkUp}}" aria-label="{{v.inkAria}}" style="position: absolute; left: 0; top: 0; width: 100%; height: {{v.inkH}}; touch-action: none; cursor: {{v.cursor}}"></div>
+</sc-if>
+
+<sc-if value="{{v.showOpts}}" hint-placeholder-val="{{ false }}">
+<sc-if value="{{v.optsOpen}}" hint-placeholder-val="{{ false }}">
+<div role="group" aria-label="Варианты ответа" style="position: absolute; right: {{L.optsRight}}px; bottom: 14px; display: flex; gap: {{L.optGap}}px; padding: 6px; border-radius: 20px; background: rgba(255,255,255,0.86); backdrop-filter: blur(22px) saturate(180%); -webkit-backdrop-filter: blur(22px) saturate(180%); box-shadow: 0 0 0 0.5px rgba(0,0,0,0.08), 0 8px 28px rgba(0,0,0,0.10); z-index: 2">
+<sc-for list="{{v.opts}}" as="o" hint-placeholder-count="5">
+<button type="button" onClick="{{o.pick}}" aria-pressed="{{o.pressed}}" aria-disabled="{{o.off}}" style="width: {{L.optSize}}px; height: {{L.optSize}}px; border: 0; border-radius: 14px; background: {{o.bg}}; color: {{o.fg}}; box-shadow: {{o.ring}}; font-family: inherit; font-size: 18px; font-weight: 700; text-decoration: {{o.strike}}; cursor: {{o.cursor}}">{{o.label}}</button>
+</sc-for>
+</div>
+</sc-if>
+<button type="button" onClick="{{v.toggleOpts}}" aria-label="Варианты ответа" aria-expanded="{{v.optsOpenAttr}}" style="position: absolute; right: 14px; bottom: 14px; width: 52px; height: 52px; border: 0; border-radius: 26px; background: #0071E3; color: #FFFFFF; display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 18px rgba(0,113,227,0.35); cursor: pointer; z-index: 2"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"></path><circle cx="4.5" cy="6" r="1.2" fill="currentColor"></circle><circle cx="4.5" cy="12" r="1.2" fill="currentColor"></circle><circle cx="4.5" cy="18" r="1.2" fill="currentColor"></circle></svg></button>
+</sc-if>
+</div>
+
+<div style="position: absolute; left: {{L.panelX}}px; top: {{L.panelY}}px; width: {{L.panelW}}px; height: {{L.panelH}}px; box-sizing: border-box; padding: {{L.panelPad}}px; border-radius: {{L.panelRadius}}; background: rgba(255,255,255,0.86); backdrop-filter: blur(22px) saturate(180%); -webkit-backdrop-filter: blur(22px) saturate(180%); box-shadow: 0 0 0 0.5px rgba(0,0,0,0.08), 0 8px 28px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04); display: flex; flex-direction: column; gap: 12px; z-index: 3">
+<div style="display: flex; align-items: center; gap: 10px">
+<span style="flex: none; width: {{L.avatar}}px; height: {{L.avatar}}px; border-radius: 50%; overflow: hidden; display: flex"><svg width="{{L.avatar}}" height="{{L.avatar}}" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#FFE3C2"></circle><path d="M7.5 6.5L17 13l-7.5 6.5z" fill="#F76707"></path><path d="M32.5 6.5L23 13l7.5 6.5z" fill="#F76707"></path><path d="M9.4 9.7l5.1 3.6-4 3.5z" fill="#FFD8A8"></path><path d="M30.6 9.7l-5.1 3.6 4 3.5z" fill="#FFD8A8"></path><path d="M7 20.5C7 14.5 12.5 11.5 20 11.5s13 3 13 9c0 6.5-6 12-13 12s-13-5.5-13-12z" fill="#F76707"></path><path d="M7.6 22.5c3.9-.5 8.9 1.5 12.4 6 3.5-4.5 8.5-6.5 12.4-6-1.4 6-6.4 10-12.4 10s-11-4-12.4-10z" fill="#FFFFFF"></path><circle cx="15" cy="20.3" r="1.7" fill="#1D1D1F"></circle><circle cx="25" cy="20.3" r="1.7" fill="#1D1D1F"></circle><ellipse cx="20" cy="28.4" rx="1.9" ry="1.4" fill="#1D1D1F"></ellipse></svg></span>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column">
+<span style="font-size: 17px; font-weight: 700; line-height: 20px">Пип</span>
+<span style="font-size: 12.5px; line-height: 16px; color: #6E6E73">{{v.pipSub}}</span>
+</div>
+<button type="button" aria-label="Прочитать вслух" style="flex: none; width: 44px; height: 44px; border: 0; border-radius: 22px; background: rgba(0,113,227,0.10); color: #0071E3; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"></path><path d="M15.5 9.2a4 4 0 0 1 0 5.6"></path><path d="M18.2 6.6a7.6 7.6 0 0 1 0 10.8"></path></svg></button>
+</div>
+
+<div style="flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 10px">
+<sc-if value="{{v.showSteps}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
+<span style="font-size: 12.5px; font-weight: 600; color: #3A3A3C">Шаг {{v.stepN}} из 4</span>
+<span style="display: flex; gap: 3px" aria-hidden="true"><sc-for list="{{v.stepBars}}" as="sb" hint-placeholder-count="4"><span style="width: 22px; height: 5px; border-radius: 3px; background: {{sb.bg}}"></span></sc-for></span>
+<span style="font-size: 12px; font-weight: 700; line-height: 16px; padding: 3px 9px; border-radius: 999px; background: {{v.roleBg}}; color: {{v.roleFg}}">{{v.role}}</span>
+</div>
+</sc-if>
+
+<sc-for list="{{v.bubbles}}" as="b" hint-placeholder-count="2">
+<div style="align-self: flex-start; max-width: 100%; box-sizing: border-box; padding: 11px 14px; border-radius: 4px 18px 18px 18px; background: #FFFFFF; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.06); font-size: {{L.bubbleFont}}px; line-height: 1.4; color: #1D1D1F">{{b.text}}</div>
+</sc-for>
+
+<sc-if value="{{v.verdict.show}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 6px; padding: 11px 14px; border-radius: 14px; background: {{v.verdict.bg}}">
+<span style="display: flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 700; color: {{v.verdict.fg}}"><span style="width: 7px; height: 7px; border-radius: 4px; background: {{v.verdict.fg}}"></span>{{v.verdict.title}}</span>
+<span style="font-size: 15px; line-height: 1.4; color: #1D1D1F">{{v.verdict.text}}</span>
+<sc-if value="{{v.verdict.hasRung}}" hint-placeholder-val="{{ false }}">
+<span style="display: flex; gap: 8px; align-items: flex-start; font-size: 15px; line-height: 1.4; color: #1D1D1F"><span style="flex: none; margin-top: 1px; font-size: 11.5px; font-weight: 700; line-height: 16px; padding: 1px 7px; border-radius: 999px; background: rgba(255,204,0,0.20); color: #9A5B00">{{v.verdict.rungLabel}}</span>{{v.verdict.rung}}</span>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{v.callAdult}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; align-items: center; gap: 10px; padding: 11px 14px; border-radius: 14px; background: #FBE5EC; color: #8A1F43; font-size: 15px; font-weight: 600; line-height: 1.35"><svg style="flex: none" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7.5" r="3"></circle><path d="M3.5 20c0-3.3 2.5-6 5.5-6s5.5 2.7 5.5 6"></path><circle cx="17" cy="10" r="2.2"></circle><path d="M15 20c0-2.4 1-4.2 2.5-4.9 2.1.4 3.5 2.4 3.5 4.9"></path></svg>Позови взрослого — решите эту задачу вместе.</div>
+</sc-if>
+
+<sc-if value="{{v.hasChoices}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 8px; margin-top: 2px">
+<span style="font-size: 12.5px; font-weight: 600; color: #6E6E73">{{v.choicesCaption}}</span>
+<div style="display: flex; flex-direction: {{v.choicesDir}}; gap: 8px">
+<sc-for list="{{v.choices}}" as="ch" hint-placeholder-count="3">
+<button type="button" onClick="{{ch.pick}}" aria-pressed="{{ch.pressed}}" style="flex: {{v.choiceFlex}}; min-height: 48px; box-sizing: border-box; padding: 11px 14px; border: 0; border-radius: 14px; background: {{ch.bg}}; color: {{ch.fg}}; box-shadow: {{ch.ring}}; font-family: inherit; font-size: 15px; font-weight: 600; line-height: 1.35; text-align: {{v.choiceAlign}}; cursor: pointer">{{ch.text}}</button>
+</sc-for>
+</div>
+</div>
+</sc-if>
+
+</div>
+
+<sc-if value="{{v.pointing}}" hint-placeholder-val="{{ false }}">
+<span style="align-self: flex-start; max-width: 100%; box-sizing: border-box; display: flex; align-items: center; gap: 6px; min-height: 28px; padding: 4px 10px; border-radius: 14px; background: rgba(118,118,128,0.10); font-size: 11.5px; font-weight: 600; line-height: 14px; color: #8E8E93"><span style="flex: none; width: 7px; height: 7px; border-radius: 4px; background: #0071E3"></span>{{v.pointText}}</span>
+</sc-if>
+<sc-if value="{{v.showDemo}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; align-items: center; gap: 4px; align-self: flex-start; padding: 3px; border-radius: 16px; background: rgba(118,118,128,0.10)">
+<span style="font-size: 11.5px; font-weight: 600; color: #8E8E93; padding: 0 4px 0 8px">макет · нажать за ребёнка</span>
+<button type="button" onClick="{{v.demoWrong}}" style="height: 28px; padding: 0 10px; border: 0; border-radius: 14px; background: #FFFFFF; color: #C93400; font-family: inherit; font-size: 12px; font-weight: 600; cursor: pointer">с ошибкой</button>
+<button type="button" onClick="{{v.demoRight}}" style="height: 28px; padding: 0 10px; border: 0; border-radius: 14px; background: #FFFFFF; color: #1F7A35; font-family: inherit; font-size: 12px; font-weight: 600; cursor: pointer">верно</button>
+</div>
+</sc-if>
+<div style="display: flex; gap: 10px">
+<sc-if value="{{v.showHint}}" hint-placeholder-val="{{ true }}">
+<button type="button" onClick="{{v.askHint}}" style="flex: none; height: 52px; padding: 0 16px; border: 0; border-radius: 14px; background: rgba(255,204,0,0.20); color: #9A5B00; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer">Подсказка</button>
+</sc-if>
+<button type="button" onClick="{{v.primary}}" aria-disabled="{{v.primaryOff}}" style="flex: 1; min-width: 0; height: 52px; border: 0; border-radius: 14px; background: {{v.primaryBg}}; color: {{v.primaryFg}}; font-family: inherit; font-size: 16px; font-weight: 600; cursor: {{v.primaryCursor}}">{{v.primaryLabel}}</button>
+</div>
+</div>
+
+<sc-if value="{{v.popOpen}}" hint-placeholder-val="{{ false }}">
+<button type="button" aria-label="Закрыть" onClick="{{v.closePop}}" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; border: 0; padding: 0; background: {{L.scrim}}; z-index: 20; cursor: default"></button>
+<div role="dialog" aria-label="{{v.popTitle}}" style="{{v.popStyle}} box-sizing: border-box; overflow-y: auto; background: #FFFFFF; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.08), 0 18px 48px rgba(0,0,0,0.18); z-index: 21; display: flex; flex-direction: column; gap: 12px; padding: 18px">
+<div style="display: flex; align-items: center; gap: 10px">
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column">
+<span style="font-size: 17px; font-weight: 700; line-height: 22px">{{v.popTitle}}</span>
+<span style="font-size: 12.5px; line-height: 16px; color: #6E6E73">{{v.popSub}}</span>
+</div>
+<button type="button" aria-label="Закрыть" onClick="{{v.closePop}}" style="flex: none; width: 44px; height: 44px; border: 0; border-radius: 22px; background: rgba(118,118,128,0.12); color: #6E6E73; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+</div>
+
+<sc-if value="{{v.popIsStages}}" hint-placeholder-val="{{ false }}">
+<sc-if value="{{v.stagesAct}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<sc-for list="{{v.stageItems}}" as="si" hint-placeholder-count="6">
+<button type="button" onClick="{{si.jump}}" aria-current="{{si.current}}" style="display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 6px 10px; border: 0; border-radius: 12px; background: {{si.bg}}; font-family: inherit; text-align: left; cursor: pointer; color: #1D1D1F">
+<span style="flex: none; width: 28px; height: 28px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; background: {{si.dotBg}}; color: {{si.dotFg}}; box-shadow: {{si.dotRing}}">{{si.mark}}</span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column">
+<span style="font-size: 15px; font-weight: 600; line-height: 19px">{{si.name}}</span>
+<span style="font-size: 12.5px; line-height: 16px; color: #6E6E73">{{si.desc}}</span>
+</span>
+<span style="flex: none; font-size: 12.5px; color: #6E6E73">{{si.mins}}</span>
+</button>
+</sc-for>
+</div>
+</sc-if>
+<sc-if value="{{v.stagesDone}}" hint-placeholder-val="{{ false }}">
+<ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px">
+<sc-for list="{{v.stageItems}}" as="si" hint-placeholder-count="6">
+<li style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 4px 10px">
+<span aria-hidden="true" style="flex: none; width: 28px; height: 28px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; background: #34C759; color: #FFFFFF">✓</span>
+<span style="flex: 1; min-width: 0; font-size: 15px; font-weight: 600; line-height: 19px">{{si.name}}</span>
+<span style="flex: none; font-size: 12.5px; color: #6E6E73">{{si.mins}}</span>
+</li>
+</sc-for>
+</ul>
+<span style="font-size: 13.5px; line-height: 1.4; color: #6E6E73">Чтобы пройти этап снова, повтори урок со страницы уроков модуля.</span>
+</sc-if>
+<button type="button" onClick="{{v.openAdult}}" aria-haspopup="dialog" style="display: flex; align-items: center; gap: 12px; min-height: 52px; margin-top: 4px; padding: 8px 10px; border: 0; border-top: 1px solid #E5E5EA; border-radius: 0; background: transparent; font-family: inherit; text-align: left; color: #1D1D1F; cursor: pointer"><span style="flex: none; width: 32px; height: 32px; border-radius: 10px; background: #FCE8EF; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B3305A" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7.5" r="3"></circle><path d="M3.5 20c0-3.3 2.5-6 5.5-6s5.5 2.7 5.5 6"></path><circle cx="17" cy="10" r="2.2"></circle><path d="M15 20c0-2.4 1-4.2 2.5-4.9 2.1.4 3.5 2.4 3.5 4.9"></path></svg></span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="font-size: 15px; font-weight: 600; line-height: 19px">Для взрослого</span><span style="font-size: 12.5px; line-height: 16px; color: #6E6E73">Как помочь с этим уроком · 2 минуты чтения</span></span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8E8E93" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button>
+</sc-if>
+
+<sc-if value="{{v.popIsAdult}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 14px">
+<sc-for list="{{v.adult}}" as="sec" hint-placeholder-count="6">
+<div style="display: flex; flex-direction: column; gap: 5px">
+<span style="font-size: 13px; font-weight: 700; line-height: 16px; color: #B3305A">{{sec.title}}</span>
+<sc-if value="{{sec.hasText}}" hint-placeholder-val="{{ true }}"><span style="font-size: 14.5px; line-height: 1.45">{{sec.text}}</span></sc-if>
+<sc-if value="{{sec.hasDrawing}}" hint-placeholder-val="{{ false }}">
+<div style="align-self: flex-start; display: flex; align-items: center; gap: 6px; padding: 4px 10px 6px; border-radius: 8px; background-color: #FFFDF6; background-image: linear-gradient(#DCE6F2 1px, transparent 1px), linear-gradient(90deg, #DCE6F2 1px, transparent 1px); background-size: 16px 16px; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.12); font-family: 'Caveat', 'Comic Sans MS', cursive; font-size: 21px; font-weight: 700; line-height: 1.1; color: #23308C; white-space: nowrap"><span>plan</span><svg width="60" height="40" viewBox="0 0 72 48" aria-hidden="true"><path d="M2 2h66v22h-66z M2 24h66v22h-66z M24 2v44 M46 2v44" fill="none" stroke="#23308C" stroke-width="2"></path><g font-family="Caveat, Comic Sans MS, cursive" font-size="19" font-weight="700" fill="#23308C" text-anchor="middle"><text x="13" y="19">2</text><text x="35" y="19">2</text><text x="57" y="19">1</text><text x="35" y="41">1</text><text x="57" y="41">1</text></g></svg><span>= 7</span></div>
+</sc-if>
+<sc-if value="{{sec.hasItems}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<sc-for list="{{sec.items}}" as="it" hint-placeholder-count="3"><span style="display: flex; gap: 8px; font-size: 14.5px; line-height: 1.45"><span style="flex: none; color: #B3305A" aria-hidden="true">•</span><span>{{it.text}}</span></span></sc-for>
+</div>
+</sc-if>
+</div>
+</sc-for>
+<a href="#" style="font-size: 14.5px; font-weight: 600; color: #0066CC; text-decoration: none">Памятка: как помогать с любой задачей ›</a>
+</div>
+</sc-if>
+</div>
+</sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"device":{"editor":"enum","options":["ipad","phone"],"default":"ipad"},"at":{"editor":"enum","options":["riddle","riddle-picked","stages","key-1","key-1-wrong","key-1-hint","key-2","key-2-wrong","key-2-right","key-3-trap","key-4","key-4-pick","key-4-wrong","key-4-right","fork","fork-three","fork-six","fork-one","fork-2","fork-2-wrong","fork-2-right","solo","solo-wrong","recog","recog-right","box","box-wrong","box-trap","box-right","box-card","end","end-adult"],"default":"riddle"},"$preview":{"width":1194,"height":834}}'>
+// The pen's stroke as a smooth path: quadratic curves through the midpoints of the points.
+function toD(pts) {
+  var f = function (n) { return Math.round(n * 10) / 10; };
+  if (pts.length === 1) { return 'M' + f(pts[0][0]) + ' ' + f(pts[0][1]) + ' l0.1 0'; }
+  var d = 'M' + f(pts[0][0]) + ' ' + f(pts[0][1]);
+  for (var i = 1; i < pts.length - 1; i++) {
+    var a = pts[i], b = pts[i + 1];
+    d += ' Q' + f(a[0]) + ' ' + f(a[1]) + ' ' + f((a[0] + b[0]) / 2) + ' ' + f((a[1] + b[1]) / 2);
+  }
+  var l = pts[pts.length - 1];
+  return d + ' L' + f(l[0]) + ' ' + f(l[1]);
+}
+function mk(pts) {
+  var xs = pts.map(function (p) { return p[0]; }), ys = pts.map(function (p) { return p[1]; });
+  return { d: toD(pts), pts: pts, bb: [Math.min.apply(null, xs), Math.min.apply(null, ys), Math.max.apply(null, xs), Math.max.apply(null, ys)] };
+}
+var r1 = function (x) { return Math.round(x * 10) / 10; };
+
+// What the panel of solids lays for each scene of the lesson and each supposition of the fork, at a panel 298 wide on
+// the phone and 630 on an iPad, as widgets' layout and drawing of the kind give it: its height; its figures, back to
+// front — paths [d, fill, stroke, width, opacity], rects [x, y, w, h, rx, fill, stroke, width, dash] and texts
+// [x, y, size, weight, text] —, in the light theme; and each part by its ID, [x, y, w, h, label] and, for a part drawn
+// in depth, its faces in sight as polygons. The marks, the numbers written on the plan and the square chosen are the
+// mockup's, below.
+var PANELS = {
+  "riddle-phone": {"H":151,"parts":{"back-1":[123,8,39,39,"Задний ряд, место 1, 2 кубика",[[[123,47],[123,21],[136,8],[162,8],[149,21],[149,47]]]],"back-1-2":[123,8,39,39,"Задний ряд, место 1, кубик 2 от стола",[[[123,47],[123,21],[136,8],[162,8],[149,21],[149,47]]]],"back-2":[149,8,39,65,"Задний ряд, место 2, 2 кубика",[[[188,60],[175,73],[175,47],[149,47],[149,21],[162,8],[188,8]]]],"back-2-1":[175,34,13,39,"Задний ряд, место 2, кубик 1 от стола",[[[188,34],[188,60],[175,73],[175,47]]]],"back-2-2":[149,8,39,39,"Задний ряд, место 2, кубик 2 от стола",[[[149,47],[149,21],[162,8],[188,8],[188,34],[175,47]]]],"front-1":[110,47,39,39,"Передний ряд, место 1, 1 кубик",[[[123,47],[149,47],[136,60],[136,86],[110,86],[110,60]]]],"front-1-1":[110,47,39,39,"Передний ряд, место 1, кубик 1 от стола",[[[123,47],[149,47],[136,60],[136,86],[110,86],[110,60]]]],"front-2":[136,47,39,39,"Передний ряд, место 2, 1 кубик",[[[136,60],[149,47],[175,47],[175,73],[162,86],[136,86]]]],"front-2-1":[136,47,39,39,"Передний ряд, место 2, кубик 1 от стола",[[[136,60],[149,47],[175,47],[175,73],[162,86],[136,86]]]],"box":[79,105,140,40,"Коробка Пипа"],"box-4":[79,105,46,40,"4"],"box-5":[126,105,46,40,"5"],"box-6":[173,105,46,40,"6"]},"p":[["M136 60 L162 60 L149 73 L123 73 Z","#EEF1F6","#C9D0DC",1,1],["M162 60 L188 60 L175 73 L149 73 Z","#EEF1F6","#C9D0DC",1,1],["M123 73 L149 73 L136 86 L110 86 Z","#EEF1F6","#C9D0DC",1,1],["M149 73 L175 73 L162 86 L136 86 Z","#EEF1F6","#C9D0DC",1,1],["M136 8 L162 8 L149 21 L123 21 Z","#FFFFFF","#5B6577",1.5,1],["M123 21 L149 21 L149 47 L123 47 Z","#E9EDF3","#5B6577",1.5,1],["M175 47 L188 34 L188 60 L175 73 Z","#C9D0DC","#5B6577",1.5,1],["M162 8 L188 8 L175 21 L149 21 Z","#FFFFFF","#5B6577",1.5,1],["M149 21 L175 21 L175 47 L149 47 Z","#E9EDF3","#5B6577",1.5,1],["M175 21 L188 8 L188 34 L175 47 Z","#C9D0DC","#5B6577",1.5,1],["M123 47 L149 47 L136 60 L110 60 Z","#FFFFFF","#5B6577",1.5,1],["M110 60 L136 60 L136 86 L110 86 Z","#E9EDF3","#5B6577",1.5,1],["M149 47 L175 47 L162 60 L136 60 Z","#FFFFFF","#5B6577",1.5,1],["M136 60 L162 60 L162 86 L136 86 Z","#E9EDF3","#5B6577",1.5,1],["M162 60 L175 47 L175 73 L162 86 Z","#C9D0DC","#5B6577",1.5,1]],"r":[[0,98,298,1,0,"#DADFD6","none",0,"none"],[125,111,1,28,0,"#DADFD6","none",0,"none"],[172,111,1,28,0,"#DADFD6","none",0,"none"],[81,107,42,36,4,"#FFFFFF","#C4CBC2",1,"none"],[128,107,42,36,4,"#FFFFFF","#C4CBC2",1,"none"],[175,107,42,36,4,"#FFFFFF","#C4CBC2",1,"none"]],"t":[[102,125,20,700,"4"],[149,125,20,700,"5"],[196,125,20,700,"6"]]},
+  "riddle-ipad": {"H":247,"parts":{"back-1":[271,16,66,66,"Задний ряд, место 1, 2 кубика",[[[271,82],[271,38],[293,16],[337,16],[315,38],[315,82]]]],"back-1-2":[271,16,66,66,"Задний ряд, место 1, кубик 2 от стола",[[[271,82],[271,38],[293,16],[337,16],[315,38],[315,82]]]],"back-2":[315,16,66,110,"Задний ряд, место 2, 2 кубика",[[[381,104],[359,126],[359,82],[315,82],[315,38],[337,16],[381,16]]]],"back-2-1":[359,60,22,66,"Задний ряд, место 2, кубик 1 от стола",[[[381,60],[381,104],[359,126],[359,82]]]],"back-2-2":[315,16,66,66,"Задний ряд, место 2, кубик 2 от стола",[[[315,82],[315,38],[337,16],[381,16],[381,60],[359,82]]]],"front-1":[249,82,66,66,"Передний ряд, место 1, 1 кубик",[[[271,82],[315,82],[293,104],[293,148],[249,148],[249,104]]]],"front-1-1":[249,82,66,66,"Передний ряд, место 1, кубик 1 от стола",[[[271,82],[315,82],[293,104],[293,148],[249,148],[249,104]]]],"front-2":[293,82,66,66,"Передний ряд, место 2, 1 кубик",[[[293,104],[315,82],[359,82],[359,126],[337,148],[293,148]]]],"front-2-1":[293,82,66,66,"Передний ряд, место 2, кубик 1 от стола",[[[293,104],[315,82],[359,82],[359,126],[337,148],[293,148]]]],"box":[209,177,212,60,"Коробка Пипа"],"box-4":[209,177,70,60,"4"],"box-5":[280,177,70,60,"5"],"box-6":[351,177,70,60,"6"]},"p":[["M293 104 L337 104 L315 126 L271 126 Z","#EEF1F6","#C9D0DC",1,1],["M337 104 L381 104 L359 126 L315 126 Z","#EEF1F6","#C9D0DC",1,1],["M271 126 L315 126 L293 148 L249 148 Z","#EEF1F6","#C9D0DC",1,1],["M315 126 L359 126 L337 148 L293 148 Z","#EEF1F6","#C9D0DC",1,1],["M293 16 L337 16 L315 38 L271 38 Z","#FFFFFF","#5B6577",1.5,1],["M271 38 L315 38 L315 82 L271 82 Z","#E9EDF3","#5B6577",1.5,1],["M359 82 L381 60 L381 104 L359 126 Z","#C9D0DC","#5B6577",1.5,1],["M337 16 L381 16 L359 38 L315 38 Z","#FFFFFF","#5B6577",1.5,1],["M315 38 L359 38 L359 82 L315 82 Z","#E9EDF3","#5B6577",1.5,1],["M359 38 L381 16 L381 60 L359 82 Z","#C9D0DC","#5B6577",1.5,1],["M271 82 L315 82 L293 104 L249 104 Z","#FFFFFF","#5B6577",1.5,1],["M249 104 L293 104 L293 148 L249 148 Z","#E9EDF3","#5B6577",1.5,1],["M315 82 L359 82 L337 104 L293 104 Z","#FFFFFF","#5B6577",1.5,1],["M293 104 L337 104 L337 148 L293 148 Z","#E9EDF3","#5B6577",1.5,1],["M337 104 L359 82 L359 126 L337 148 Z","#C9D0DC","#5B6577",1.5,1]],"r":[[0,166,630,1,0,"#DADFD6","none",0,"none"],[279,183,1,48,0,"#DADFD6","none",0,"none"],[350,183,1,48,0,"#DADFD6","none",0,"none"],[212,180,64,54,6,"#FFFFFF","#C4CBC2",1,"none"],[283,180,64,54,6,"#FFFFFF","#C4CBC2",1,"none"],[354,180,64,54,6,"#FFFFFF","#C4CBC2",1,"none"]],"t":[[244,207,30,700,"4"],[315,207,30,700,"5"],[386,207,30,700,"6"]]},
+  "key-phone": {"H":151,"parts":{"back-1":[62,8,39,65,"Задний ряд, место 1, 2 кубика",[[[62,21],[75,8],[101,8],[88,21],[88,47],[75,60],[75,73],[62,73]]]],"back-1-1":[62,47,26,26,"Задний ряд, место 1, кубик 1 от стола",[[[62,47],[88,47],[75,60],[75,73],[62,73]]]],"back-1-2":[62,8,39,39,"Задний ряд, место 1, кубик 2 от стола",[[[62,47],[62,21],[75,8],[101,8],[88,21],[88,47]]]],"back-2":[88,8,39,39,"Задний ряд, место 2, 2 кубика",[[[88,47],[88,21],[101,8],[127,8],[127,34],[114,47]]]],"back-2-2":[88,8,39,39,"Задний ряд, место 2, кубик 2 от стола",[[[88,47],[88,21],[101,8],[127,8],[127,34],[114,47]]]],"back-3":[114,34,39,39,"Задний ряд, место 3, 1 кубик",[[[114,47],[127,34],[153,34],[153,60],[140,73],[140,47]]]],"back-3-1":[114,34,39,39,"Задний ряд, место 3, кубик 1 от стола",[[[114,47],[127,34],[153,34],[153,60],[140,73],[140,47]]]],"front-2":[75,47,39,39,"Передний ряд, место 2, 1 кубик",[[[75,60],[88,47],[114,47],[101,60],[101,86],[75,86]]]],"front-2-1":[75,47,39,39,"Передний ряд, место 2, кубик 1 от стола",[[[75,60],[88,47],[114,47],[101,60],[101,86],[75,86]]]],"front-3":[101,47,39,39,"Передний ряд, место 3, 1 кубик",[[[101,60],[114,47],[140,47],[140,73],[127,86],[101,86]]]],"front-3-1":[101,47,39,39,"Передний ряд, место 3, кубик 1 от стола",[[[101,60],[114,47],[140,47],[140,73],[127,86],[101,86]]]],"box":[8.5,105,281,40,"Коробка Пипа"],"box-1":[8.5,105,46,40,"1"],"box-2":[55.5,105,46,40,"2"],"box-3":[102.5,105,46,40,"3"],"box-5":[149.5,105,46,40,"5"],"box-6":[196.5,105,46,40,"6"],"box-7":[243.5,105,46,40,"7"]},"p":[["M75 60 L101 60 L88 73 L62 73 Z","#EEF1F6","#C9D0DC",1,1],["M101 60 L127 60 L114 73 L88 73 Z","#EEF1F6","#C9D0DC",1,1],["M127 60 L153 60 L140 73 L114 73 Z","#EEF1F6","#C9D0DC",1,1],["M62 73 L88 73 L75 86 L49 86 Z","#EEF1F6","#C9D0DC",1,1],["M88 73 L114 73 L101 86 L75 86 Z","#EEF1F6","#C9D0DC",1,1],["M114 73 L140 73 L127 86 L101 86 Z","#EEF1F6","#C9D0DC",1,1],["M62 47 L88 47 L88 73 L62 73 Z","#E9EDF3","#5B6577",1.5,1],["M75 8 L101 8 L88 21 L62 21 Z","#FFFFFF","#5B6577",1.5,1],["M62 21 L88 21 L88 47 L62 47 Z","#E9EDF3","#5B6577",1.5,1],["M101 8 L127 8 L114 21 L88 21 Z","#FFFFFF","#5B6577",1.5,1],["M88 21 L114 21 L114 47 L88 47 Z","#E9EDF3","#5B6577",1.5,1],["M114 21 L127 8 L127 34 L114 47 Z","#C9D0DC","#5B6577",1.5,1],["M127 34 L153 34 L140 47 L114 47 Z","#FFFFFF","#5B6577",1.5,1],["M140 47 L153 34 L153 60 L140 73 Z","#C9D0DC","#5B6577",1.5,1],["M88 47 L114 47 L101 60 L75 60 Z","#FFFFFF","#5B6577",1.5,1],["M75 60 L101 60 L101 86 L75 86 Z","#E9EDF3","#5B6577",1.5,1],["M114 47 L140 47 L127 60 L101 60 Z","#FFFFFF","#5B6577",1.5,1],["M101 60 L127 60 L127 86 L101 86 Z","#E9EDF3","#5B6577",1.5,1],["M127 60 L140 47 L140 73 L127 86 Z","#C9D0DC","#5B6577",1.5,1]],"r":[[0,98,298,1,0,"#DADFD6","none",0,"none"],[54.5,111,1,28,0,"#DADFD6","none",0,"none"],[101.5,111,1,28,0,"#DADFD6","none",0,"none"],[148.5,111,1,28,0,"#DADFD6","none",0,"none"],[195.5,111,1,28,0,"#DADFD6","none",0,"none"],[242.5,111,1,28,0,"#DADFD6","none",0,"none"],[10.5,107,42,36,4,"#FFFFFF","#C4CBC2",1,"none"],[57.5,107,42,36,4,"#FFFFFF","#C4CBC2",1,"none"],[104.5,107,42,36,4,"#FFFFFF","#C4CBC2",1,"none"],[151.5,107,42,36,4,"#FFFFFF","#C4CBC2",1,"none"],[198.5,107,42,36,4,"#FFFFFF","#C4CBC2",1,"none"],[245.5,107,42,36,4,"#FFFFFF","#C4CBC2",1,"none"]],"t":[[31.5,125,20,700,"1"],[78.5,125,20,700,"2"],[125.5,125,20,700,"3"],[172.5,125,20,700,"5"],[219.5,125,20,700,"6"],[266.5,125,20,700,"7"]]},
+  "key-ipad": {"H":247,"parts":{"back-1":[153,16,66,110,"Задний ряд, место 1, 2 кубика",[[[153,38],[175,16],[219,16],[197,38],[197,82],[175,104],[175,126],[153,126]]]],"back-1-1":[153,82,44,44,"Задний ряд, место 1, кубик 1 от стола",[[[153,82],[197,82],[175,104],[175,126],[153,126]]]],"back-1-2":[153,16,66,66,"Задний ряд, место 1, кубик 2 от стола",[[[153,82],[153,38],[175,16],[219,16],[197,38],[197,82]]]],"back-2":[197,16,66,66,"Задний ряд, место 2, 2 кубика",[[[197,82],[197,38],[219,16],[263,16],[263,60],[241,82]]]],"back-2-2":[197,16,66,66,"Задний ряд, место 2, кубик 2 от стола",[[[197,82],[197,38],[219,16],[263,16],[263,60],[241,82]]]],"back-3":[241,60,66,66,"Задний ряд, место 3, 1 кубик",[[[241,82],[263,60],[307,60],[307,104],[285,126],[285,82]]]],"back-3-1":[241,60,66,66,"Задний ряд, место 3, кубик 1 от стола",[[[241,82],[263,60],[307,60],[307,104],[285,126],[285,82]]]],"front-2":[175,82,66,66,"Передний ряд, место 2, 1 кубик",[[[175,104],[197,82],[241,82],[219,104],[219,148],[175,148]]]],"front-2-1":[175,82,66,66,"Передний ряд, место 2, кубик 1 от стола",[[[175,104],[197,82],[241,82],[219,104],[219,148],[175,148]]]],"front-3":[219,82,66,66,"Передний ряд, место 3, 1 кубик",[[[219,104],[241,82],[285,82],[285,126],[263,148],[219,148]]]],"front-3-1":[219,82,66,66,"Передний ряд, место 3, кубик 1 от стола",[[[219,104],[241,82],[285,82],[285,126],[263,148],[219,148]]]],"box":[102.5,177,425,60,"Коробка Пипа"],"box-1":[102.5,177,70,60,"1"],"box-2":[173.5,177,70,60,"2"],"box-3":[244.5,177,70,60,"3"],"box-5":[315.5,177,70,60,"5"],"box-6":[386.5,177,70,60,"6"],"box-7":[457.5,177,70,60,"7"]},"p":[["M175 104 L219 104 L197 126 L153 126 Z","#EEF1F6","#C9D0DC",1,1],["M219 104 L263 104 L241 126 L197 126 Z","#EEF1F6","#C9D0DC",1,1],["M263 104 L307 104 L285 126 L241 126 Z","#EEF1F6","#C9D0DC",1,1],["M153 126 L197 126 L175 148 L131 148 Z","#EEF1F6","#C9D0DC",1,1],["M197 126 L241 126 L219 148 L175 148 Z","#EEF1F6","#C9D0DC",1,1],["M241 126 L285 126 L263 148 L219 148 Z","#EEF1F6","#C9D0DC",1,1],["M153 82 L197 82 L197 126 L153 126 Z","#E9EDF3","#5B6577",1.5,1],["M175 16 L219 16 L197 38 L153 38 Z","#FFFFFF","#5B6577",1.5,1],["M153 38 L197 38 L197 82 L153 82 Z","#E9EDF3","#5B6577",1.5,1],["M219 16 L263 16 L241 38 L197 38 Z","#FFFFFF","#5B6577",1.5,1],["M197 38 L241 38 L241 82 L197 82 Z","#E9EDF3","#5B6577",1.5,1],["M241 38 L263 16 L263 60 L241 82 Z","#C9D0DC","#5B6577",1.5,1],["M263 60 L307 60 L285 82 L241 82 Z","#FFFFFF","#5B6577",1.5,1],["M285 82 L307 60 L307 104 L285 126 Z","#C9D0DC","#5B6577",1.5,1],["M197 82 L241 82 L219 104 L175 104 Z","#FFFFFF","#5B6577",1.5,1],["M175 104 L219 104 L219 148 L175 148 Z","#E9EDF3","#5B6577",1.5,1],["M241 82 L285 82 L263 104 L219 104 Z","#FFFFFF","#5B6577",1.5,1],["M219 104 L263 104 L263 148 L219 148 Z","#E9EDF3","#5B6577",1.5,1],["M263 104 L285 82 L285 126 L263 148 Z","#C9D0DC","#5B6577",1.5,1]],"r":[[0,166,630,1,0,"#DADFD6","none",0,"none"],[172.5,183,1,48,0,"#DADFD6","none",0,"none"],[243.5,183,1,48,0,"#DADFD6","none",0,"none"],[314.5,183,1,48,0,"#DADFD6","none",0,"none"],[385.5,183,1,48,0,"#DADFD6","none",0,"none"],[456.5,183,1,48,0,"#DADFD6","none",0,"none"],[105.5,180,64,54,6,"#FFFFFF","#C4CBC2",1,"none"],[176.5,180,64,54,6,"#FFFFFF","#C4CBC2",1,"none"],[247.5,180,64,54,6,"#FFFFFF","#C4CBC2",1,"none"],[318.5,180,64,54,6,"#FFFFFF","#C4CBC2",1,"none"],[389.5,180,64,54,6,"#FFFFFF","#C4CBC2",1,"none"],[460.5,180,64,54,6,"#FFFFFF","#C4CBC2",1,"none"]],"t":[[137.5,207,30,700,"1"],[208.5,207,30,700,"2"],[279.5,207,30,700,"3"],[350.5,207,30,700,"5"],[421.5,207,30,700,"6"],[492.5,207,30,700,"7"]]},
+  "plan-phone": {"H":151,"parts":{"back-1":[62,8,39,65,"Задний ряд, место 1, 2 кубика",[[[62,21],[75,8],[101,8],[88,21],[88,47],[75,60],[75,73],[62,73]]]],"back-1-1":[62,47,26,26,"Задний ряд, место 1, кубик 1 от стола",[[[62,47],[88,47],[75,60],[75,73],[62,73]]]],"back-1-2":[62,8,39,39,"Задний ряд, место 1, кубик 2 от стола",[[[62,47],[62,21],[75,8],[101,8],[88,21],[88,47]]]],"back-2":[88,8,39,39,"Задний ряд, место 2, 2 кубика",[[[88,47],[88,21],[101,8],[127,8],[127,34],[114,47]]]],"back-2-2":[88,8,39,39,"Задний ряд, место 2, кубик 2 от стола",[[[88,47],[88,21],[101,8],[127,8],[127,34],[114,47]]]],"back-3":[114,34,39,39,"Задний ряд, место 3, 1 кубик",[[[114,47],[127,34],[153,34],[153,60],[140,73],[140,47]]]],"back-3-1":[114,34,39,39,"Задний ряд, место 3, кубик 1 от стола",[[[114,47],[127,34],[153,34],[153,60],[140,73],[140,47]]]],"front-2":[75,47,39,39,"Передний ряд, место 2, 1 кубик",[[[75,60],[88,47],[114,47],[101,60],[101,86],[75,86]]]],"front-2-1":[75,47,39,39,"Передний ряд, место 2, кубик 1 от стола",[[[75,60],[88,47],[114,47],[101,60],[101,86],[75,86]]]],"front-3":[101,47,39,39,"Передний ряд, место 3, 1 кубик",[[[101,60],[114,47],[140,47],[140,73],[127,86],[101,86]]]],"front-3-1":[101,47,39,39,"Передний ряд, место 3, кубик 1 от стола",[[[101,60],[114,47],[140,47],[140,73],[127,86],[101,86]]]],"plan":[169,11,108,72,"План"],"plan-back-1":[169,11,36,36,"Задний ряд, место 1: пусто"],"plan-back-2":[205,11,36,36,"Задний ряд, место 2: пусто"],"plan-back-3":[241,11,36,36,"Задний ряд, место 3: пусто"],"plan-front-1":[169,47,36,36,"Передний ряд, место 1: не под постройкой"],"plan-front-2":[205,47,36,36,"Передний ряд, место 2: пусто"],"plan-front-3":[241,47,36,36,"Передний ряд, место 3: пусто"],"box":[8.5,105,281,40,"Коробка Пипа"],"box-1":[8.5,105,46,40,"1"],"box-2":[55.5,105,46,40,"2"],"box-3":[102.5,105,46,40,"3"],"box-5":[149.5,105,46,40,"5"],"box-6":[196.5,105,46,40,"6"],"box-7":[243.5,105,46,40,"7"]},"p":[["M75 60 L101 60 L88 73 L62 73 Z","#EEF1F6","#C9D0DC",1,1],["M101 60 L127 60 L114 73 L88 73 Z","#EEF1F6","#C9D0DC",1,1],["M127 60 L153 60 L140 73 L114 73 Z","#EEF1F6","#C9D0DC",1,1],["M62 73 L88 73 L75 86 L49 86 Z","#EEF1F6","#C9D0DC",1,1],["M88 73 L114 73 L101 86 L75 86 Z","#EEF1F6","#C9D0DC",1,1],["M114 73 L140 73 L127 86 L101 86 Z","#EEF1F6","#C9D0DC",1,1],["M62 47 L88 47 L88 73 L62 73 Z","#E9EDF3","#5B6577",1.5,1],["M75 8 L101 8 L88 21 L62 21 Z","#FFFFFF","#5B6577",1.5,1],["M62 21 L88 21 L88 47 L62 47 Z","#E9EDF3","#5B6577",1.5,1],["M101 8 L127 8 L114 21 L88 21 Z","#FFFFFF","#5B6577",1.5,1],["M88 21 L114 21 L114 47 L88 47 Z","#E9EDF3","#5B6577",1.5,1],["M114 21 L127 8 L127 34 L114 47 Z","#C9D0DC","#5B6577",1.5,1],["M127 34 L153 34 L140 47 L114 47 Z","#FFFFFF","#5B6577",1.5,1],["M140 47 L153 34 L153 60 L140 73 Z","#C9D0DC","#5B6577",1.5,1],["M88 47 L114 47 L101 60 L75 60 Z","#FFFFFF","#5B6577",1.5,1],["M75 60 L101 60 L101 86 L75 86 Z","#E9EDF3","#5B6577",1.5,1],["M114 47 L140 47 L127 60 L101 60 Z","#FFFFFF","#5B6577",1.5,1],["M101 60 L127 60 L127 86 L101 86 Z","#E9EDF3","#5B6577",1.5,1],["M127 60 L140 47 L140 73 L127 86 Z","#C9D0DC","#5B6577",1.5,1]],"r":[[169,47,36,36,0,"#FFFFFF","#C9D0DC",1.5,"2 4"],[169,11,36,36,0,"#FFFFFF","#1D2433",2,"none"],[205,11,36,36,0,"#FFFFFF","#1D2433",2,"none"],[241,11,36,36,0,"#FFFFFF","#1D2433",2,"none"],[205,47,36,36,0,"#FFFFFF","#1D2433",2,"none"],[241,47,36,36,0,"#FFFFFF","#1D2433",2,"none"],[0,98,298,1,0,"#DADFD6","none",0,"none"],[54.5,111,1,28,0,"#DADFD6","none",0,"none"],[101.5,111,1,28,0,"#DADFD6","none",0,"none"],[148.5,111,1,28,0,"#DADFD6","none",0,"none"],[195.5,111,1,28,0,"#DADFD6","none",0,"none"],[242.5,111,1,28,0,"#DADFD6","none",0,"none"],[10.5,107,42,36,4,"#FFFFFF","#C4CBC2",1,"none"],[57.5,107,42,36,4,"#FFFFFF","#C4CBC2",1,"none"],[104.5,107,42,36,4,"#FFFFFF","#C4CBC2",1,"none"],[151.5,107,42,36,4,"#FFFFFF","#C4CBC2",1,"none"],[198.5,107,42,36,4,"#FFFFFF","#C4CBC2",1,"none"],[245.5,107,42,36,4,"#FFFFFF","#C4CBC2",1,"none"]],"t":[[31.5,125,20,700,"1"],[78.5,125,20,700,"2"],[125.5,125,20,700,"3"],[172.5,125,20,700,"5"],[219.5,125,20,700,"6"],[266.5,125,20,700,"7"]]},
+  "plan-ipad": {"H":247,"parts":{"back-1":[153,16,66,110,"Задний ряд, место 1, 2 кубика",[[[153,38],[175,16],[219,16],[197,38],[197,82],[175,104],[175,126],[153,126]]]],"back-1-1":[153,82,44,44,"Задний ряд, место 1, кубик 1 от стола",[[[153,82],[197,82],[175,104],[175,126],[153,126]]]],"back-1-2":[153,16,66,66,"Задний ряд, место 1, кубик 2 от стола",[[[153,82],[153,38],[175,16],[219,16],[197,38],[197,82]]]],"back-2":[197,16,66,66,"Задний ряд, место 2, 2 кубика",[[[197,82],[197,38],[219,16],[263,16],[263,60],[241,82]]]],"back-2-2":[197,16,66,66,"Задний ряд, место 2, кубик 2 от стола",[[[197,82],[197,38],[219,16],[263,16],[263,60],[241,82]]]],"back-3":[241,60,66,66,"Задний ряд, место 3, 1 кубик",[[[241,82],[263,60],[307,60],[307,104],[285,126],[285,82]]]],"back-3-1":[241,60,66,66,"Задний ряд, место 3, кубик 1 от стола",[[[241,82],[263,60],[307,60],[307,104],[285,126],[285,82]]]],"front-2":[175,82,66,66,"Передний ряд, место 2, 1 кубик",[[[175,104],[197,82],[241,82],[219,104],[219,148],[175,148]]]],"front-2-1":[175,82,66,66,"Передний ряд, место 2, кубик 1 от стола",[[[175,104],[197,82],[241,82],[219,104],[219,148],[175,148]]]],"front-3":[219,82,66,66,"Передний ряд, место 3, 1 кубик",[[[219,104],[241,82],[285,82],[285,126],[263,148],[219,148]]]],"front-3-1":[219,82,66,66,"Передний ряд, место 3, кубик 1 от стола",[[[219,104],[241,82],[285,82],[285,126],[263,148],[219,148]]]],"plan":[331,26,168,112,"План"],"plan-back-1":[331,26,56,56,"Задний ряд, место 1: пусто"],"plan-back-2":[387,26,56,56,"Задний ряд, место 2: пусто"],"plan-back-3":[443,26,56,56,"Задний ряд, место 3: пусто"],"plan-front-1":[331,82,56,56,"Передний ряд, место 1: не под постройкой"],"plan-front-2":[387,82,56,56,"Передний ряд, место 2: пусто"],"plan-front-3":[443,82,56,56,"Передний ряд, место 3: пусто"],"box":[102.5,177,425,60,"Коробка Пипа"],"box-1":[102.5,177,70,60,"1"],"box-2":[173.5,177,70,60,"2"],"box-3":[244.5,177,70,60,"3"],"box-5":[315.5,177,70,60,"5"],"box-6":[386.5,177,70,60,"6"],"box-7":[457.5,177,70,60,"7"]},"p":[["M175 104 L219 104 L197 126 L153 126 Z","#EEF1F6","#C9D0DC",1,1],["M219 104 L263 104 L241 126 L197 126 Z","#EEF1F6","#C9D0DC",1,1],["M263 104 L307 104 L285 126 L241 126 Z","#EEF1F6","#C9D0DC",1,1],["M153 126 L197 126 L175 148 L131 148 Z","#EEF1F6","#C9D0DC",1,1],["M197 126 L241 126 L219 148 L175 148 Z","#EEF1F6","#C9D0DC",1,1],["M241 126 L285 126 L263 148 L219 148 Z","#EEF1F6","#C9D0DC",1,1],["M153 82 L197 82 L197 126 L153 126 Z","#E9EDF3","#5B6577",1.5,1],["M175 16 L219 16 L197 38 L153 38 Z","#FFFFFF","#5B6577",1.5,1],["M153 38 L197 38 L197 82 L153 82 Z","#E9EDF3","#5B6577",1.5,1],["M219 16 L263 16 L241 38 L197 38 Z","#FFFFFF","#5B6577",1.5,1],["M197 38 L241 38 L241 82 L197 82 Z","#E9EDF3","#5B6577",1.5,1],["M241 38 L263 16 L263 60 L241 82 Z","#C9D0DC","#5B6577",1.5,1],["M263 60 L307 60 L285 82 L241 82 Z","#FFFFFF","#5B6577",1.5,1],["M285 82 L307 60 L307 104 L285 126 Z","#C9D0DC","#5B6577",1.5,1],["M197 82 L241 82 L219 104 L175 104 Z","#FFFFFF","#5B6577",1.5,1],["M175 104 L219 104 L219 148 L175 148 Z","#E9EDF3","#5B6577",1.5,1],["M241 82 L285 82 L263 104 L219 104 Z","#FFFFFF","#5B6577",1.5,1],["M219 104 L263 104 L263 148 L219 148 Z","#E9EDF3","#5B6577",1.5,1],["M263 104 L285 82 L285 126 L263 148 Z","#C9D0DC","#5B6577",1.5,1]],"r":[[331,82,56,56,0,"#FFFFFF","#C9D0DC",1.5,"2 4"],[331,26,56,56,0,"#FFFFFF","#1D2433",2,"none"],[387,26,56,56,0,"#FFFFFF","#1D2433",2,"none"],[443,26,56,56,0,"#FFFFFF","#1D2433",2,"none"],[387,82,56,56,0,"#FFFFFF","#1D2433",2,"none"],[443,82,56,56,0,"#FFFFFF","#1D2433",2,"none"],[0,166,630,1,0,"#DADFD6","none",0,"none"],[172.5,183,1,48,0,"#DADFD6","none",0,"none"],[243.5,183,1,48,0,"#DADFD6","none",0,"none"],[314.5,183,1,48,0,"#DADFD6","none",0,"none"],[385.5,183,1,48,0,"#DADFD6","none",0,"none"],[456.5,183,1,48,0,"#DADFD6","none",0,"none"],[105.5,180,64,54,6,"#FFFFFF","#C4CBC2",1,"none"],[176.5,180,64,54,6,"#FFFFFF","#C4CBC2",1,"none"],[247.5,180,64,54,6,"#FFFFFF","#C4CBC2",1,"none"],[318.5,180,64,54,6,"#FFFFFF","#C4CBC2",1,"none"],[389.5,180,64,54,6,"#FFFFFF","#C4CBC2",1,"none"],[460.5,180,64,54,6,"#FFFFFF","#C4CBC2",1,"none"]],"t":[[137.5,207,30,700,"1"],[208.5,207,30,700,"2"],[279.5,207,30,700,"3"],[350.5,207,30,700,"5"],[421.5,207,30,700,"6"],[492.5,207,30,700,"7"]]},
+  "fork-phone": {"H":171.8,"parts":{"die":[71.1,12.4,90,90,"Кубик",[[[101.1,12.4],[161.1,12.4],[131.1,42.4],[71.1,42.4]],[[71.1,42.4],[131.1,42.4],[131.1,102.4],[71.1,102.4]],[[131.1,42.4],[161.1,12.4],[161.1,72.4],[131.1,102.4]]]],"die-top":[71.1,12.4,90,30,"Верхняя грань, 6 точек",[[[101.1,12.4],[161.1,12.4],[131.1,42.4],[71.1,42.4]]]],"die-front":[71.1,42.4,60,60,"Передняя грань, 4 точки",[[[71.1,42.4],[131.1,42.4],[131.1,102.4],[71.1,102.4]]]],"die-right":[131.1,12.4,30,90,"Правая грань, 5 точек",[[[131.1,42.4],[161.1,12.4],[161.1,72.4],[131.1,102.4]]]],"face-bottom":[180,35.4,44,44,"bottom: ?"],"box":[79,125.8,140,40,"Коробка Пипа"],"box-2":[79,125.8,46,40,"2"],"box-3":[126,125.8,46,40,"3"],"box-5":[173,125.8,46,40,"5"]},"p":[["M101.1 12.4 L161.1 12.4 L131.1 42.4 L71.1 42.4 Z","#FFFFFF","#5B6577",1.5,1],["M116.7 20.2 C115.2 21.7 111.6 22.9 108.6 22.9 C105.6 22.9 104.4 21.7 105.9 20.2 C107.4 18.7 111 17.5 114 17.5 C117 17.5 118.2 18.7 116.7 20.2 Z","#1D2433","none",0,1],["M109.5 27.4 C108 28.9 104.4 30.1 101.4 30.1 C98.4 30.1 97.2 28.9 98.7 27.4 C100.2 25.9 103.8 24.7 106.8 24.7 C109.8 24.7 111 25.9 109.5 27.4 Z","#1D2433","none",0,1],["M102.3 34.6 C100.8 36.1 97.2 37.3 94.2 37.3 C91.2 37.3 90 36.1 91.5 34.6 C93 33.1 96.6 31.9 99.6 31.9 C102.6 31.9 103.8 33.1 102.3 34.6 Z","#1D2433","none",0,1],["M140.7 20.2 C139.2 21.7 135.6 22.9 132.6 22.9 C129.6 22.9 128.4 21.7 129.9 20.2 C131.4 18.7 135 17.5 138 17.5 C141 17.5 142.2 18.7 140.7 20.2 Z","#1D2433","none",0,1],["M133.5 27.4 C132 28.9 128.4 30.1 125.4 30.1 C122.4 30.1 121.2 28.9 122.7 27.4 C124.2 25.9 127.8 24.7 130.8 24.7 C133.8 24.7 135 25.9 133.5 27.4 Z","#1D2433","none",0,1],["M126.3 34.6 C124.8 36.1 121.2 37.3 118.2 37.3 C115.2 37.3 114 36.1 115.5 34.6 C117 33.1 120.6 31.9 123.6 31.9 C126.6 31.9 127.8 33.1 126.3 34.6 Z","#1D2433","none",0,1],["M71.1 42.4 L131.1 42.4 L131.1 102.4 L71.1 102.4 Z","#F1F3F7","#5B6577",1.5,1],["M94.5 58 C94.5 61 92.1 63.4 89.1 63.4 C86.1 63.4 83.7 61 83.7 58 C83.7 55 86.1 52.6 89.1 52.6 C92.1 52.6 94.5 55 94.5 58 Z","#1D2433","none",0,1],["M118.5 58 C118.5 61 116.1 63.4 113.1 63.4 C110.1 63.4 107.7 61 107.7 58 C107.7 55 110.1 52.6 113.1 52.6 C116.1 52.6 118.5 55 118.5 58 Z","#1D2433","none",0,1],["M94.5 86.8 C94.5 89.8 92.1 92.2 89.1 92.2 C86.1 92.2 83.7 89.8 83.7 86.8 C83.7 83.8 86.1 81.4 89.1 81.4 C92.1 81.4 94.5 83.8 94.5 86.8 Z","#1D2433","none",0,1],["M118.5 86.8 C118.5 89.8 116.1 92.2 113.1 92.2 C110.1 92.2 107.7 89.8 107.7 86.8 C107.7 83.8 110.1 81.4 113.1 81.4 C116.1 81.4 118.5 83.8 118.5 86.8 Z","#1D2433","none",0,1],["M131.1 42.4 L161.1 12.4 L161.1 72.4 L131.1 102.4 Z","#DFE4EB","#5B6577",1.5,1],["M142.8 46.3 C142.8 49.3 141.6 52.9 140.1 54.4 C138.6 55.9 137.4 54.7 137.4 51.7 C137.4 48.7 138.6 45.1 140.1 43.6 C141.6 42.1 142.8 43.3 142.8 46.3 Z","#1D2433","none",0,1],["M154.8 34.3 C154.8 37.3 153.6 40.9 152.1 42.4 C150.6 43.9 149.4 42.7 149.4 39.7 C149.4 36.7 150.6 33.1 152.1 31.6 C153.6 30.1 154.8 31.3 154.8 34.3 Z","#1D2433","none",0,1],["M148.8 54.7 C148.8 57.7 147.6 61.3 146.1 62.8 C144.6 64.3 143.4 63.1 143.4 60.1 C143.4 57.1 144.6 53.5 146.1 52 C147.6 50.5 148.8 51.7 148.8 54.7 Z","#1D2433","none",0,1],["M142.8 75.1 C142.8 78.1 141.6 81.7 140.1 83.2 C138.6 84.7 137.4 83.5 137.4 80.5 C137.4 77.5 138.6 73.9 140.1 72.4 C141.6 70.9 142.8 72.1 142.8 75.1 Z","#1D2433","none",0,1],["M154.8 63.1 C154.8 66.1 153.6 69.7 152.1 71.2 C150.6 72.7 149.4 71.5 149.4 68.5 C149.4 65.5 150.6 61.9 152.1 60.4 C153.6 58.9 154.8 60.1 154.8 63.1 Z","#1D2433","none",0,1]],"r":[[180,35.4,44,44,4.4,"#FFFFFF","#5B6577",1.5,"none"],[0,118.8,298,1,0,"#DADFD6","none",0,"none"],[125,131.8,1,28,0,"#DADFD6","none",0,"none"],[172,131.8,1,28,0,"#DADFD6","none",0,"none"],[81,127.8,42,36,4,"#FFFFFF","#C4CBC2",1,"none"],[128,127.8,42,36,4,"#FFFFFF","#C4CBC2",1,"none"],[175,127.8,42,36,4,"#FFFFFF","#C4CBC2",1,"none"]],"t":[[202,57.4,22,700,"?"],[202,95,12,600,"bottom"],[102,145.8,20,700,"2"],[149,145.8,20,700,"3"],[196,145.8,20,700,"5"]]},
+  "fork-ipad": {"H":268.6,"parts":{"die":[199,22.8,140,140,"Кубик",[[[245.7,22.8],[339,22.8],[292.3,69.5],[199,69.5]],[[199,69.5],[292.3,69.5],[292.3,162.8],[199,162.8]],[[292.3,69.5],[339,22.8],[339,116.1],[292.3,162.8]]]],"die-top":[199,22.8,140,46.7,"Верхняя грань, 6 точек",[[[245.7,22.8],[339,22.8],[292.3,69.5],[199,69.5]]]],"die-front":[199,69.5,93.3,93.3,"Передняя грань, 4 точки",[[[199,69.5],[292.3,69.5],[292.3,162.8],[199,162.8]]]],"die-right":[292.3,22.8,46.7,140,"Правая грань, 5 точек",[[[292.3,69.5],[339,22.8],[339,116.1],[292.3,162.8]]]],"face-bottom":[363,58.8,68,68,"bottom: ?"],"box":[209,198.6,212,60,"Коробка Пипа"],"box-2":[209,198.6,70,60,"2"],"box-3":[280,198.6,70,60,"3"],"box-5":[351,198.6,70,60,"5"]},"p":[["M245.7 22.8 L339 22.8 L292.3 69.5 L199 69.5 Z","#FFFFFF","#5B6577",1.5,1],["M269.9 34.9 C267.6 37.3 262 39.1 257.3 39.1 C252.7 39.1 250.8 37.3 253.1 34.9 C255.5 32.6 261.1 30.7 265.7 30.7 C270.4 30.7 272.3 32.6 269.9 34.9 Z","#1D2433","none",0,1],["M258.7 46.1 C256.4 48.5 250.8 50.3 246.1 50.3 C241.5 50.3 239.6 48.5 241.9 46.1 C244.3 43.8 249.9 41.9 254.5 41.9 C259.2 41.9 261.1 43.8 258.7 46.1 Z","#1D2433","none",0,1],["M247.5 57.3 C245.2 59.7 239.6 61.5 234.9 61.5 C230.3 61.5 228.4 59.7 230.7 57.3 C233.1 55 238.7 53.1 243.3 53.1 C248 53.1 249.9 55 247.5 57.3 Z","#1D2433","none",0,1],["M307.3 34.9 C304.9 37.3 299.3 39.1 294.7 39.1 C290 39.1 288.1 37.3 290.5 34.9 C292.8 32.6 298.4 30.7 303.1 30.7 C307.7 30.7 309.6 32.6 307.3 34.9 Z","#1D2433","none",0,1],["M296.1 46.1 C293.7 48.5 288.1 50.3 283.5 50.3 C278.8 50.3 276.9 48.5 279.3 46.1 C281.6 43.8 287.2 41.9 291.9 41.9 C296.5 41.9 298.4 43.8 296.1 46.1 Z","#1D2433","none",0,1],["M284.9 57.3 C282.5 59.7 276.9 61.5 272.3 61.5 C267.6 61.5 265.7 59.7 268.1 57.3 C270.4 55 276 53.1 280.7 53.1 C285.3 53.1 287.2 55 284.9 57.3 Z","#1D2433","none",0,1],["M199 69.5 L292.3 69.5 L292.3 162.8 L199 162.8 Z","#F1F3F7","#5B6577",1.5,1],["M235.4 93.7 C235.4 98.4 231.6 102.1 227 102.1 C222.4 102.1 218.6 98.4 218.6 93.7 C218.6 89.1 222.4 85.3 227 85.3 C231.6 85.3 235.4 89.1 235.4 93.7 Z","#1D2433","none",0,1],["M272.7 93.7 C272.7 98.4 269 102.1 264.3 102.1 C259.7 102.1 255.9 98.4 255.9 93.7 C255.9 89.1 259.7 85.3 264.3 85.3 C269 85.3 272.7 89.1 272.7 93.7 Z","#1D2433","none",0,1],["M235.4 138.5 C235.4 143.2 231.6 146.9 227 146.9 C222.4 146.9 218.6 143.2 218.6 138.5 C218.6 133.9 222.4 130.1 227 130.1 C231.6 130.1 235.4 133.9 235.4 138.5 Z","#1D2433","none",0,1],["M272.7 138.5 C272.7 143.2 269 146.9 264.3 146.9 C259.7 146.9 255.9 143.2 255.9 138.5 C255.9 133.9 259.7 130.1 264.3 130.1 C269 130.1 272.7 133.9 272.7 138.5 Z","#1D2433","none",0,1],["M292.3 69.5 L339 22.8 L339 116.1 L292.3 162.8 Z","#DFE4EB","#5B6577",1.5,1],["M310.5 75.5 C310.5 80.2 308.7 85.8 306.3 88.1 C304 90.5 302.1 88.6 302.1 83.9 C302.1 79.3 304 73.7 306.3 71.3 C308.7 69 310.5 70.9 310.5 75.5 Z","#1D2433","none",0,1],["M329.2 56.9 C329.2 61.5 327.3 67.1 325 69.5 C322.7 71.8 320.8 69.9 320.8 65.3 C320.8 60.6 322.7 55 325 52.7 C327.3 50.3 329.2 52.2 329.2 56.9 Z","#1D2433","none",0,1],["M319.9 88.6 C319.9 93.2 318 98.9 315.7 101.2 C313.3 103.5 311.5 101.6 311.5 97 C311.5 92.4 313.3 86.7 315.7 84.4 C318 82.1 319.9 84 319.9 88.6 Z","#1D2433","none",0,1],["M310.5 120.3 C310.5 125 308.7 130.6 306.3 132.9 C304 135.3 302.1 133.4 302.1 128.7 C302.1 124.1 304 118.5 306.3 116.1 C308.7 113.8 310.5 115.7 310.5 120.3 Z","#1D2433","none",0,1],["M329.2 101.7 C329.2 106.3 327.3 111.9 325 114.3 C322.7 116.6 320.8 114.7 320.8 110.1 C320.8 105.4 322.7 99.8 325 97.5 C327.3 95.1 329.2 97 329.2 101.7 Z","#1D2433","none",0,1]],"r":[[363,58.8,68,68,6.8,"#FFFFFF","#5B6577",1.5,"none"],[0,187.6,630,1,0,"#DADFD6","none",0,"none"],[279,204.6,1,48,0,"#DADFD6","none",0,"none"],[350,204.6,1,48,0,"#DADFD6","none",0,"none"],[212,201.6,64,54,6,"#FFFFFF","#C4CBC2",1,"none"],[283,201.6,64,54,6,"#FFFFFF","#C4CBC2",1,"none"],[354,201.6,64,54,6,"#FFFFFF","#C4CBC2",1,"none"]],"t":[[397,92.8,34,700,"?"],[397,148.6,15,600,"bottom"],[244,228.6,30,700,"2"],[315,228.6,30,700,"3"],[386,228.6,30,700,"5"]]},
+  "fork-3-phone": {"H":171.8,"parts":{"die":[71.1,12.4,90,90,"Кубик",[[[101.1,12.4],[161.1,12.4],[131.1,42.4],[71.1,42.4]],[[71.1,42.4],[131.1,42.4],[131.1,102.4],[71.1,102.4]],[[131.1,42.4],[161.1,12.4],[161.1,72.4],[131.1,102.4]]]],"die-top":[71.1,12.4,90,30,"Верхняя грань, 6 точек",[[[101.1,12.4],[161.1,12.4],[131.1,42.4],[71.1,42.4]]]],"die-front":[71.1,42.4,60,60,"Передняя грань, 4 точки",[[[71.1,42.4],[131.1,42.4],[131.1,102.4],[71.1,102.4]]]],"die-right":[131.1,12.4,30,90,"Правая грань, 5 точек",[[[131.1,42.4],[161.1,12.4],[161.1,72.4],[131.1,102.4]]]],"face-bottom":[180,35.4,44,44,"bottom: ?, предположение 3 точки"],"box":[79,125.8,140,40,"Коробка Пипа"],"box-2":[79,125.8,46,40,"2"],"box-3":[126,125.8,46,40,"3"],"box-5":[173,125.8,46,40,"5"]},"p":[["M101.1 12.4 L161.1 12.4 L131.1 42.4 L71.1 42.4 Z","#FFFFFF","#5B6577",1.5,1],["M116.7 20.2 C115.2 21.7 111.6 22.9 108.6 22.9 C105.6 22.9 104.4 21.7 105.9 20.2 C107.4 18.7 111 17.5 114 17.5 C117 17.5 118.2 18.7 116.7 20.2 Z","#1D2433","none",0,1],["M109.5 27.4 C108 28.9 104.4 30.1 101.4 30.1 C98.4 30.1 97.2 28.9 98.7 27.4 C100.2 25.9 103.8 24.7 106.8 24.7 C109.8 24.7 111 25.9 109.5 27.4 Z","#1D2433","none",0,1],["M102.3 34.6 C100.8 36.1 97.2 37.3 94.2 37.3 C91.2 37.3 90 36.1 91.5 34.6 C93 33.1 96.6 31.9 99.6 31.9 C102.6 31.9 103.8 33.1 102.3 34.6 Z","#1D2433","none",0,1],["M140.7 20.2 C139.2 21.7 135.6 22.9 132.6 22.9 C129.6 22.9 128.4 21.7 129.9 20.2 C131.4 18.7 135 17.5 138 17.5 C141 17.5 142.2 18.7 140.7 20.2 Z","#1D2433","none",0,1],["M133.5 27.4 C132 28.9 128.4 30.1 125.4 30.1 C122.4 30.1 121.2 28.9 122.7 27.4 C124.2 25.9 127.8 24.7 130.8 24.7 C133.8 24.7 135 25.9 133.5 27.4 Z","#1D2433","none",0,1],["M126.3 34.6 C124.8 36.1 121.2 37.3 118.2 37.3 C115.2 37.3 114 36.1 115.5 34.6 C117 33.1 120.6 31.9 123.6 31.9 C126.6 31.9 127.8 33.1 126.3 34.6 Z","#1D2433","none",0,1],["M71.1 42.4 L131.1 42.4 L131.1 102.4 L71.1 102.4 Z","#F1F3F7","#5B6577",1.5,1],["M94.5 58 C94.5 61 92.1 63.4 89.1 63.4 C86.1 63.4 83.7 61 83.7 58 C83.7 55 86.1 52.6 89.1 52.6 C92.1 52.6 94.5 55 94.5 58 Z","#1D2433","none",0,1],["M118.5 58 C118.5 61 116.1 63.4 113.1 63.4 C110.1 63.4 107.7 61 107.7 58 C107.7 55 110.1 52.6 113.1 52.6 C116.1 52.6 118.5 55 118.5 58 Z","#1D2433","none",0,1],["M94.5 86.8 C94.5 89.8 92.1 92.2 89.1 92.2 C86.1 92.2 83.7 89.8 83.7 86.8 C83.7 83.8 86.1 81.4 89.1 81.4 C92.1 81.4 94.5 83.8 94.5 86.8 Z","#1D2433","none",0,1],["M118.5 86.8 C118.5 89.8 116.1 92.2 113.1 92.2 C110.1 92.2 107.7 89.8 107.7 86.8 C107.7 83.8 110.1 81.4 113.1 81.4 C116.1 81.4 118.5 83.8 118.5 86.8 Z","#1D2433","none",0,1],["M131.1 42.4 L161.1 12.4 L161.1 72.4 L131.1 102.4 Z","#DFE4EB","#5B6577",1.5,1],["M142.8 46.3 C142.8 49.3 141.6 52.9 140.1 54.4 C138.6 55.9 137.4 54.7 137.4 51.7 C137.4 48.7 138.6 45.1 140.1 43.6 C141.6 42.1 142.8 43.3 142.8 46.3 Z","#1D2433","none",0,1],["M154.8 34.3 C154.8 37.3 153.6 40.9 152.1 42.4 C150.6 43.9 149.4 42.7 149.4 39.7 C149.4 36.7 150.6 33.1 152.1 31.6 C153.6 30.1 154.8 31.3 154.8 34.3 Z","#1D2433","none",0,1],["M148.8 54.7 C148.8 57.7 147.6 61.3 146.1 62.8 C144.6 64.3 143.4 63.1 143.4 60.1 C143.4 57.1 144.6 53.5 146.1 52 C147.6 50.5 148.8 51.7 148.8 54.7 Z","#1D2433","none",0,1],["M142.8 75.1 C142.8 78.1 141.6 81.7 140.1 83.2 C138.6 84.7 137.4 83.5 137.4 80.5 C137.4 77.5 138.6 73.9 140.1 72.4 C141.6 70.9 142.8 72.1 142.8 75.1 Z","#1D2433","none",0,1],["M154.8 63.1 C154.8 66.1 153.6 69.7 152.1 71.2 C150.6 72.7 149.4 71.5 149.4 68.5 C149.4 65.5 150.6 61.9 152.1 60.4 C153.6 58.9 154.8 60.1 154.8 63.1 Z","#1D2433","none",0,1],["M197.2 46.8 C197.2 49 195.4 50.8 193.2 50.8 C191 50.8 189.2 49 189.2 46.8 C189.2 44.7 191 42.9 193.2 42.9 C195.4 42.9 197.2 44.7 197.2 46.8 Z","#1D2433","none",0,0.35],["M206 57.4 C206 59.6 204.2 61.4 202 61.4 C199.8 61.4 198 59.6 198 57.4 C198 55.2 199.8 53.4 202 53.4 C204.2 53.4 206 55.2 206 57.4 Z","#1D2433","none",0,0.35],["M214.8 68 C214.8 70.1 213 71.9 210.8 71.9 C208.6 71.9 206.8 70.1 206.8 68 C206.8 65.8 208.6 64 210.8 64 C213 64 214.8 65.8 214.8 68 Z","#1D2433","none",0,0.35],["M98 9.3 L165.3 11 L134.2 45.5 L66.9 43.8 Z","none","#D23F2A",2.5,1]],"r":[[180,35.4,44,44,4.4,"#FFFFFF","#5B6577",1.5,"none"],[175.6,31,52.8,52.8,8.8,"none","#D23F2A",2.5,"none"],[0,118.8,298,1,0,"#DADFD6","none",0,"none"],[125,131.8,1,28,0,"#DADFD6","none",0,"none"],[172,131.8,1,28,0,"#DADFD6","none",0,"none"],[81,127.8,42,36,4,"#FFFFFF","#C4CBC2",1,"none"],[128,127.8,42,36,4,"#FFFFFF","#C4CBC2",1,"none"],[175,127.8,42,36,4,"#FFFFFF","#C4CBC2",1,"none"]],"t":[[202,95,12,600,"bottom"],[102,145.8,20,700,"2"],[149,145.8,20,700,"3"],[196,145.8,20,700,"5"]]},
+  "fork-3-ipad": {"H":268.6,"parts":{"die":[199,22.8,140,140,"Кубик",[[[245.7,22.8],[339,22.8],[292.3,69.5],[199,69.5]],[[199,69.5],[292.3,69.5],[292.3,162.8],[199,162.8]],[[292.3,69.5],[339,22.8],[339,116.1],[292.3,162.8]]]],"die-top":[199,22.8,140,46.7,"Верхняя грань, 6 точек",[[[245.7,22.8],[339,22.8],[292.3,69.5],[199,69.5]]]],"die-front":[199,69.5,93.3,93.3,"Передняя грань, 4 точки",[[[199,69.5],[292.3,69.5],[292.3,162.8],[199,162.8]]]],"die-right":[292.3,22.8,46.7,140,"Правая грань, 5 точек",[[[292.3,69.5],[339,22.8],[339,116.1],[292.3,162.8]]]],"face-bottom":[363,58.8,68,68,"bottom: ?, предположение 3 точки"],"box":[209,198.6,212,60,"Коробка Пипа"],"box-2":[209,198.6,70,60,"2"],"box-3":[280,198.6,70,60,"3"],"box-5":[351,198.6,70,60,"5"]},"p":[["M245.7 22.8 L339 22.8 L292.3 69.5 L199 69.5 Z","#FFFFFF","#5B6577",1.5,1],["M269.9 34.9 C267.6 37.3 262 39.1 257.3 39.1 C252.7 39.1 250.8 37.3 253.1 34.9 C255.5 32.6 261.1 30.7 265.7 30.7 C270.4 30.7 272.3 32.6 269.9 34.9 Z","#1D2433","none",0,1],["M258.7 46.1 C256.4 48.5 250.8 50.3 246.1 50.3 C241.5 50.3 239.6 48.5 241.9 46.1 C244.3 43.8 249.9 41.9 254.5 41.9 C259.2 41.9 261.1 43.8 258.7 46.1 Z","#1D2433","none",0,1],["M247.5 57.3 C245.2 59.7 239.6 61.5 234.9 61.5 C230.3 61.5 228.4 59.7 230.7 57.3 C233.1 55 238.7 53.1 243.3 53.1 C248 53.1 249.9 55 247.5 57.3 Z","#1D2433","none",0,1],["M307.3 34.9 C304.9 37.3 299.3 39.1 294.7 39.1 C290 39.1 288.1 37.3 290.5 34.9 C292.8 32.6 298.4 30.7 303.1 30.7 C307.7 30.7 309.6 32.6 307.3 34.9 Z","#1D2433","none",0,1],["M296.1 46.1 C293.7 48.5 288.1 50.3 283.5 50.3 C278.8 50.3 276.9 48.5 279.3 46.1 C281.6 43.8 287.2 41.9 291.9 41.9 C296.5 41.9 298.4 43.8 296.1 46.1 Z","#1D2433","none",0,1],["M284.9 57.3 C282.5 59.7 276.9 61.5 272.3 61.5 C267.6 61.5 265.7 59.7 268.1 57.3 C270.4 55 276 53.1 280.7 53.1 C285.3 53.1 287.2 55 284.9 57.3 Z","#1D2433","none",0,1],["M199 69.5 L292.3 69.5 L292.3 162.8 L199 162.8 Z","#F1F3F7","#5B6577",1.5,1],["M235.4 93.7 C235.4 98.4 231.6 102.1 227 102.1 C222.4 102.1 218.6 98.4 218.6 93.7 C218.6 89.1 222.4 85.3 227 85.3 C231.6 85.3 235.4 89.1 235.4 93.7 Z","#1D2433","none",0,1],["M272.7 93.7 C272.7 98.4 269 102.1 264.3 102.1 C259.7 102.1 255.9 98.4 255.9 93.7 C255.9 89.1 259.7 85.3 264.3 85.3 C269 85.3 272.7 89.1 272.7 93.7 Z","#1D2433","none",0,1],["M235.4 138.5 C235.4 143.2 231.6 146.9 227 146.9 C222.4 146.9 218.6 143.2 218.6 138.5 C218.6 133.9 222.4 130.1 227 130.1 C231.6 130.1 235.4 133.9 235.4 138.5 Z","#1D2433","none",0,1],["M272.7 138.5 C272.7 143.2 269 146.9 264.3 146.9 C259.7 146.9 255.9 143.2 255.9 138.5 C255.9 133.9 259.7 130.1 264.3 130.1 C269 130.1 272.7 133.9 272.7 138.5 Z","#1D2433","none",0,1],["M292.3 69.5 L339 22.8 L339 116.1 L292.3 162.8 Z","#DFE4EB","#5B6577",1.5,1],["M310.5 75.5 C310.5 80.2 308.7 85.8 306.3 88.1 C304 90.5 302.1 88.6 302.1 83.9 C302.1 79.3 304 73.7 306.3 71.3 C308.7 69 310.5 70.9 310.5 75.5 Z","#1D2433","none",0,1],["M329.2 56.9 C329.2 61.5 327.3 67.1 325 69.5 C322.7 71.8 320.8 69.9 320.8 65.3 C320.8 60.6 322.7 55 325 52.7 C327.3 50.3 329.2 52.2 329.2 56.9 Z","#1D2433","none",0,1],["M319.9 88.6 C319.9 93.2 318 98.9 315.7 101.2 C313.3 103.5 311.5 101.6 311.5 97 C311.5 92.4 313.3 86.7 315.7 84.4 C318 82.1 319.9 84 319.9 88.6 Z","#1D2433","none",0,1],["M310.5 120.3 C310.5 125 308.7 130.6 306.3 132.9 C304 135.3 302.1 133.4 302.1 128.7 C302.1 124.1 304 118.5 306.3 116.1 C308.7 113.8 310.5 115.7 310.5 120.3 Z","#1D2433","none",0,1],["M329.2 101.7 C329.2 106.3 327.3 111.9 325 114.3 C322.7 116.6 320.8 114.7 320.8 110.1 C320.8 105.4 322.7 99.8 325 97.5 C327.3 95.1 329.2 97 329.2 101.7 Z","#1D2433","none",0,1],["M389.5 76.5 C389.5 79.9 386.8 82.6 383.4 82.6 C380 82.6 377.3 79.9 377.3 76.5 C377.3 73.1 380 70.4 383.4 70.4 C386.8 70.4 389.5 73.1 389.5 76.5 Z","#1D2433","none",0,0.35],["M403.1 92.8 C403.1 96.2 400.4 98.9 397 98.9 C393.6 98.9 390.9 96.2 390.9 92.8 C390.9 89.4 393.6 86.7 397 86.7 C400.4 86.7 403.1 89.4 403.1 92.8 Z","#1D2433","none",0,0.35],["M416.7 109.1 C416.7 112.5 414 115.2 410.6 115.2 C407.2 115.2 404.5 112.5 404.5 109.1 C404.5 105.7 407.2 103 410.6 103 C414 103 416.7 105.7 416.7 109.1 Z","#1D2433","none",0,0.35],["M240.9 18 L345.5 20.6 L297.1 74.3 L192.5 71.6 Z","none","#D23F2A",2.5,1]],"r":[[363,58.8,68,68,6.8,"#FFFFFF","#5B6577",1.5,"none"],[356.2,52,81.6,81.6,13.6,"none","#D23F2A",2.5,"none"],[0,187.6,630,1,0,"#DADFD6","none",0,"none"],[279,204.6,1,48,0,"#DADFD6","none",0,"none"],[350,204.6,1,48,0,"#DADFD6","none",0,"none"],[212,201.6,64,54,6,"#FFFFFF","#C4CBC2",1,"none"],[283,201.6,64,54,6,"#FFFFFF","#C4CBC2",1,"none"],[354,201.6,64,54,6,"#FFFFFF","#C4CBC2",1,"none"]],"t":[[397,148.6,15,600,"bottom"],[244,228.6,30,700,"2"],[315,228.6,30,700,"3"],[386,228.6,30,700,"5"]]},
+  "fork-6-phone": {"H":171.8,"parts":{"die":[71.1,12.4,90,90,"Кубик",[[[101.1,12.4],[161.1,12.4],[131.1,42.4],[71.1,42.4]],[[71.1,42.4],[131.1,42.4],[131.1,102.4],[71.1,102.4]],[[131.1,42.4],[161.1,12.4],[161.1,72.4],[131.1,102.4]]]],"die-top":[71.1,12.4,90,30,"Верхняя грань, 6 точек",[[[101.1,12.4],[161.1,12.4],[131.1,42.4],[71.1,42.4]]]],"die-front":[71.1,42.4,60,60,"Передняя грань, 4 точки",[[[71.1,42.4],[131.1,42.4],[131.1,102.4],[71.1,102.4]]]],"die-right":[131.1,12.4,30,90,"Правая грань, 5 точек",[[[131.1,42.4],[161.1,12.4],[161.1,72.4],[131.1,102.4]]]],"face-bottom":[180,35.4,44,44,"bottom: ?, предположение 6 точек"],"box":[79,125.8,140,40,"Коробка Пипа"],"box-2":[79,125.8,46,40,"2"],"box-3":[126,125.8,46,40,"3"],"box-5":[173,125.8,46,40,"5"]},"p":[["M101.1 12.4 L161.1 12.4 L131.1 42.4 L71.1 42.4 Z","#FFFFFF","#5B6577",1.5,1],["M116.7 20.2 C115.2 21.7 111.6 22.9 108.6 22.9 C105.6 22.9 104.4 21.7 105.9 20.2 C107.4 18.7 111 17.5 114 17.5 C117 17.5 118.2 18.7 116.7 20.2 Z","#1D2433","none",0,1],["M109.5 27.4 C108 28.9 104.4 30.1 101.4 30.1 C98.4 30.1 97.2 28.9 98.7 27.4 C100.2 25.9 103.8 24.7 106.8 24.7 C109.8 24.7 111 25.9 109.5 27.4 Z","#1D2433","none",0,1],["M102.3 34.6 C100.8 36.1 97.2 37.3 94.2 37.3 C91.2 37.3 90 36.1 91.5 34.6 C93 33.1 96.6 31.9 99.6 31.9 C102.6 31.9 103.8 33.1 102.3 34.6 Z","#1D2433","none",0,1],["M140.7 20.2 C139.2 21.7 135.6 22.9 132.6 22.9 C129.6 22.9 128.4 21.7 129.9 20.2 C131.4 18.7 135 17.5 138 17.5 C141 17.5 142.2 18.7 140.7 20.2 Z","#1D2433","none",0,1],["M133.5 27.4 C132 28.9 128.4 30.1 125.4 30.1 C122.4 30.1 121.2 28.9 122.7 27.4 C124.2 25.9 127.8 24.7 130.8 24.7 C133.8 24.7 135 25.9 133.5 27.4 Z","#1D2433","none",0,1],["M126.3 34.6 C124.8 36.1 121.2 37.3 118.2 37.3 C115.2 37.3 114 36.1 115.5 34.6 C117 33.1 120.6 31.9 123.6 31.9 C126.6 31.9 127.8 33.1 126.3 34.6 Z","#1D2433","none",0,1],["M71.1 42.4 L131.1 42.4 L131.1 102.4 L71.1 102.4 Z","#F1F3F7","#5B6577",1.5,1],["M94.5 58 C94.5 61 92.1 63.4 89.1 63.4 C86.1 63.4 83.7 61 83.7 58 C83.7 55 86.1 52.6 89.1 52.6 C92.1 52.6 94.5 55 94.5 58 Z","#1D2433","none",0,1],["M118.5 58 C118.5 61 116.1 63.4 113.1 63.4 C110.1 63.4 107.7 61 107.7 58 C107.7 55 110.1 52.6 113.1 52.6 C116.1 52.6 118.5 55 118.5 58 Z","#1D2433","none",0,1],["M94.5 86.8 C94.5 89.8 92.1 92.2 89.1 92.2 C86.1 92.2 83.7 89.8 83.7 86.8 C83.7 83.8 86.1 81.4 89.1 81.4 C92.1 81.4 94.5 83.8 94.5 86.8 Z","#1D2433","none",0,1],["M118.5 86.8 C118.5 89.8 116.1 92.2 113.1 92.2 C110.1 92.2 107.7 89.8 107.7 86.8 C107.7 83.8 110.1 81.4 113.1 81.4 C116.1 81.4 118.5 83.8 118.5 86.8 Z","#1D2433","none",0,1],["M131.1 42.4 L161.1 12.4 L161.1 72.4 L131.1 102.4 Z","#DFE4EB","#5B6577",1.5,1],["M142.8 46.3 C142.8 49.3 141.6 52.9 140.1 54.4 C138.6 55.9 137.4 54.7 137.4 51.7 C137.4 48.7 138.6 45.1 140.1 43.6 C141.6 42.1 142.8 43.3 142.8 46.3 Z","#1D2433","none",0,1],["M154.8 34.3 C154.8 37.3 153.6 40.9 152.1 42.4 C150.6 43.9 149.4 42.7 149.4 39.7 C149.4 36.7 150.6 33.1 152.1 31.6 C153.6 30.1 154.8 31.3 154.8 34.3 Z","#1D2433","none",0,1],["M148.8 54.7 C148.8 57.7 147.6 61.3 146.1 62.8 C144.6 64.3 143.4 63.1 143.4 60.1 C143.4 57.1 144.6 53.5 146.1 52 C147.6 50.5 148.8 51.7 148.8 54.7 Z","#1D2433","none",0,1],["M142.8 75.1 C142.8 78.1 141.6 81.7 140.1 83.2 C138.6 84.7 137.4 83.5 137.4 80.5 C137.4 77.5 138.6 73.9 140.1 72.4 C141.6 70.9 142.8 72.1 142.8 75.1 Z","#1D2433","none",0,1],["M154.8 63.1 C154.8 66.1 153.6 69.7 152.1 71.2 C150.6 72.7 149.4 71.5 149.4 68.5 C149.4 65.5 150.6 61.9 152.1 60.4 C153.6 58.9 154.8 60.1 154.8 63.1 Z","#1D2433","none",0,1],["M197.2 46.8 C197.2 49 195.4 50.8 193.2 50.8 C191 50.8 189.2 49 189.2 46.8 C189.2 44.7 191 42.9 193.2 42.9 C195.4 42.9 197.2 44.7 197.2 46.8 Z","#1D2433","none",0,0.35],["M197.2 57.4 C197.2 59.6 195.4 61.4 193.2 61.4 C191 61.4 189.2 59.6 189.2 57.4 C189.2 55.2 191 53.4 193.2 53.4 C195.4 53.4 197.2 55.2 197.2 57.4 Z","#1D2433","none",0,0.35],["M197.2 68 C197.2 70.1 195.4 71.9 193.2 71.9 C191 71.9 189.2 70.1 189.2 68 C189.2 65.8 191 64 193.2 64 C195.4 64 197.2 65.8 197.2 68 Z","#1D2433","none",0,0.35],["M214.8 46.8 C214.8 49 213 50.8 210.8 50.8 C208.6 50.8 206.8 49 206.8 46.8 C206.8 44.7 208.6 42.9 210.8 42.9 C213 42.9 214.8 44.7 214.8 46.8 Z","#1D2433","none",0,0.35],["M214.8 57.4 C214.8 59.6 213 61.4 210.8 61.4 C208.6 61.4 206.8 59.6 206.8 57.4 C206.8 55.2 208.6 53.4 210.8 53.4 C213 53.4 214.8 55.2 214.8 57.4 Z","#1D2433","none",0,0.35],["M214.8 68 C214.8 70.1 213 71.9 210.8 71.9 C208.6 71.9 206.8 70.1 206.8 68 C206.8 65.8 208.6 64 210.8 64 C213 64 214.8 65.8 214.8 68 Z","#1D2433","none",0,0.35],["M98 9.3 L165.3 11 L134.2 45.5 L66.9 43.8 Z","none","#D23F2A",2.5,1]],"r":[[180,35.4,44,44,4.4,"#FFFFFF","#5B6577",1.5,"none"],[175.6,31,52.8,52.8,8.8,"none","#D23F2A",2.5,"none"],[0,118.8,298,1,0,"#DADFD6","none",0,"none"],[125,131.8,1,28,0,"#DADFD6","none",0,"none"],[172,131.8,1,28,0,"#DADFD6","none",0,"none"],[81,127.8,42,36,4,"#FFFFFF","#C4CBC2",1,"none"],[128,127.8,42,36,4,"#FFFFFF","#C4CBC2",1,"none"],[175,127.8,42,36,4,"#FFFFFF","#C4CBC2",1,"none"]],"t":[[202,95,12,600,"bottom"],[102,145.8,20,700,"2"],[149,145.8,20,700,"3"],[196,145.8,20,700,"5"]]},
+  "fork-6-ipad": {"H":268.6,"parts":{"die":[199,22.8,140,140,"Кубик",[[[245.7,22.8],[339,22.8],[292.3,69.5],[199,69.5]],[[199,69.5],[292.3,69.5],[292.3,162.8],[199,162.8]],[[292.3,69.5],[339,22.8],[339,116.1],[292.3,162.8]]]],"die-top":[199,22.8,140,46.7,"Верхняя грань, 6 точек",[[[245.7,22.8],[339,22.8],[292.3,69.5],[199,69.5]]]],"die-front":[199,69.5,93.3,93.3,"Передняя грань, 4 точки",[[[199,69.5],[292.3,69.5],[292.3,162.8],[199,162.8]]]],"die-right":[292.3,22.8,46.7,140,"Правая грань, 5 точек",[[[292.3,69.5],[339,22.8],[339,116.1],[292.3,162.8]]]],"face-bottom":[363,58.8,68,68,"bottom: ?, предположение 6 точек"],"box":[209,198.6,212,60,"Коробка Пипа"],"box-2":[209,198.6,70,60,"2"],"box-3":[280,198.6,70,60,"3"],"box-5":[351,198.6,70,60,"5"]},"p":[["M245.7 22.8 L339 22.8 L292.3 69.5 L199 69.5 Z","#FFFFFF","#5B6577",1.5,1],["M269.9 34.9 C267.6 37.3 262 39.1 257.3 39.1 C252.7 39.1 250.8 37.3 253.1 34.9 C255.5 32.6 261.1 30.7 265.7 30.7 C270.4 30.7 272.3 32.6 269.9 34.9 Z","#1D2433","none",0,1],["M258.7 46.1 C256.4 48.5 250.8 50.3 246.1 50.3 C241.5 50.3 239.6 48.5 241.9 46.1 C244.3 43.8 249.9 41.9 254.5 41.9 C259.2 41.9 261.1 43.8 258.7 46.1 Z","#1D2433","none",0,1],["M247.5 57.3 C245.2 59.7 239.6 61.5 234.9 61.5 C230.3 61.5 228.4 59.7 230.7 57.3 C233.1 55 238.7 53.1 243.3 53.1 C248 53.1 249.9 55 247.5 57.3 Z","#1D2433","none",0,1],["M307.3 34.9 C304.9 37.3 299.3 39.1 294.7 39.1 C290 39.1 288.1 37.3 290.5 34.9 C292.8 32.6 298.4 30.7 303.1 30.7 C307.7 30.7 309.6 32.6 307.3 34.9 Z","#1D2433","none",0,1],["M296.1 46.1 C293.7 48.5 288.1 50.3 283.5 50.3 C278.8 50.3 276.9 48.5 279.3 46.1 C281.6 43.8 287.2 41.9 291.9 41.9 C296.5 41.9 298.4 43.8 296.1 46.1 Z","#1D2433","none",0,1],["M284.9 57.3 C282.5 59.7 276.9 61.5 272.3 61.5 C267.6 61.5 265.7 59.7 268.1 57.3 C270.4 55 276 53.1 280.7 53.1 C285.3 53.1 287.2 55 284.9 57.3 Z","#1D2433","none",0,1],["M199 69.5 L292.3 69.5 L292.3 162.8 L199 162.8 Z","#F1F3F7","#5B6577",1.5,1],["M235.4 93.7 C235.4 98.4 231.6 102.1 227 102.1 C222.4 102.1 218.6 98.4 218.6 93.7 C218.6 89.1 222.4 85.3 227 85.3 C231.6 85.3 235.4 89.1 235.4 93.7 Z","#1D2433","none",0,1],["M272.7 93.7 C272.7 98.4 269 102.1 264.3 102.1 C259.7 102.1 255.9 98.4 255.9 93.7 C255.9 89.1 259.7 85.3 264.3 85.3 C269 85.3 272.7 89.1 272.7 93.7 Z","#1D2433","none",0,1],["M235.4 138.5 C235.4 143.2 231.6 146.9 227 146.9 C222.4 146.9 218.6 143.2 218.6 138.5 C218.6 133.9 222.4 130.1 227 130.1 C231.6 130.1 235.4 133.9 235.4 138.5 Z","#1D2433","none",0,1],["M272.7 138.5 C272.7 143.2 269 146.9 264.3 146.9 C259.7 146.9 255.9 143.2 255.9 138.5 C255.9 133.9 259.7 130.1 264.3 130.1 C269 130.1 272.7 133.9 272.7 138.5 Z","#1D2433","none",0,1],["M292.3 69.5 L339 22.8 L339 116.1 L292.3 162.8 Z","#DFE4EB","#5B6577",1.5,1],["M310.5 75.5 C310.5 80.2 308.7 85.8 306.3 88.1 C304 90.5 302.1 88.6 302.1 83.9 C302.1 79.3 304 73.7 306.3 71.3 C308.7 69 310.5 70.9 310.5 75.5 Z","#1D2433","none",0,1],["M329.2 56.9 C329.2 61.5 327.3 67.1 325 69.5 C322.7 71.8 320.8 69.9 320.8 65.3 C320.8 60.6 322.7 55 325 52.7 C327.3 50.3 329.2 52.2 329.2 56.9 Z","#1D2433","none",0,1],["M319.9 88.6 C319.9 93.2 318 98.9 315.7 101.2 C313.3 103.5 311.5 101.6 311.5 97 C311.5 92.4 313.3 86.7 315.7 84.4 C318 82.1 319.9 84 319.9 88.6 Z","#1D2433","none",0,1],["M310.5 120.3 C310.5 125 308.7 130.6 306.3 132.9 C304 135.3 302.1 133.4 302.1 128.7 C302.1 124.1 304 118.5 306.3 116.1 C308.7 113.8 310.5 115.7 310.5 120.3 Z","#1D2433","none",0,1],["M329.2 101.7 C329.2 106.3 327.3 111.9 325 114.3 C322.7 116.6 320.8 114.7 320.8 110.1 C320.8 105.4 322.7 99.8 325 97.5 C327.3 95.1 329.2 97 329.2 101.7 Z","#1D2433","none",0,1],["M389.5 76.5 C389.5 79.9 386.8 82.6 383.4 82.6 C380 82.6 377.3 79.9 377.3 76.5 C377.3 73.1 380 70.4 383.4 70.4 C386.8 70.4 389.5 73.1 389.5 76.5 Z","#1D2433","none",0,0.35],["M389.5 92.8 C389.5 96.2 386.8 98.9 383.4 98.9 C380 98.9 377.3 96.2 377.3 92.8 C377.3 89.4 380 86.7 383.4 86.7 C386.8 86.7 389.5 89.4 389.5 92.8 Z","#1D2433","none",0,0.35],["M389.5 109.1 C389.5 112.5 386.8 115.2 383.4 115.2 C380 115.2 377.3 112.5 377.3 109.1 C377.3 105.7 380 103 383.4 103 C386.8 103 389.5 105.7 389.5 109.1 Z","#1D2433","none",0,0.35],["M416.7 76.5 C416.7 79.9 414 82.6 410.6 82.6 C407.2 82.6 404.5 79.9 404.5 76.5 C404.5 73.1 407.2 70.4 410.6 70.4 C414 70.4 416.7 73.1 416.7 76.5 Z","#1D2433","none",0,0.35],["M416.7 92.8 C416.7 96.2 414 98.9 410.6 98.9 C407.2 98.9 404.5 96.2 404.5 92.8 C404.5 89.4 407.2 86.7 410.6 86.7 C414 86.7 416.7 89.4 416.7 92.8 Z","#1D2433","none",0,0.35],["M416.7 109.1 C416.7 112.5 414 115.2 410.6 115.2 C407.2 115.2 404.5 112.5 404.5 109.1 C404.5 105.7 407.2 103 410.6 103 C414 103 416.7 105.7 416.7 109.1 Z","#1D2433","none",0,0.35],["M240.9 18 L345.5 20.6 L297.1 74.3 L192.5 71.6 Z","none","#D23F2A",2.5,1]],"r":[[363,58.8,68,68,6.8,"#FFFFFF","#5B6577",1.5,"none"],[356.2,52,81.6,81.6,13.6,"none","#D23F2A",2.5,"none"],[0,187.6,630,1,0,"#DADFD6","none",0,"none"],[279,204.6,1,48,0,"#DADFD6","none",0,"none"],[350,204.6,1,48,0,"#DADFD6","none",0,"none"],[212,201.6,64,54,6,"#FFFFFF","#C4CBC2",1,"none"],[283,201.6,64,54,6,"#FFFFFF","#C4CBC2",1,"none"],[354,201.6,64,54,6,"#FFFFFF","#C4CBC2",1,"none"]],"t":[[397,148.6,15,600,"bottom"],[244,228.6,30,700,"2"],[315,228.6,30,700,"3"],[386,228.6,30,700,"5"]]},
+  "fork-1-phone": {"H":171.8,"parts":{"die":[71.1,12.4,90,90,"Кубик",[[[101.1,12.4],[161.1,12.4],[131.1,42.4],[71.1,42.4]],[[71.1,42.4],[131.1,42.4],[131.1,102.4],[71.1,102.4]],[[131.1,42.4],[161.1,12.4],[161.1,72.4],[131.1,102.4]]]],"die-top":[71.1,12.4,90,30,"Верхняя грань, 6 точек",[[[101.1,12.4],[161.1,12.4],[131.1,42.4],[71.1,42.4]]]],"die-front":[71.1,42.4,60,60,"Передняя грань, 4 точки",[[[71.1,42.4],[131.1,42.4],[131.1,102.4],[71.1,102.4]]]],"die-right":[131.1,12.4,30,90,"Правая грань, 5 точек",[[[131.1,42.4],[161.1,12.4],[161.1,72.4],[131.1,102.4]]]],"face-bottom":[180,35.4,44,44,"bottom: ?, предположение 1 точка"],"box":[79,125.8,140,40,"Коробка Пипа"],"box-2":[79,125.8,46,40,"2"],"box-3":[126,125.8,46,40,"3"],"box-5":[173,125.8,46,40,"5"]},"p":[["M101.1 12.4 L161.1 12.4 L131.1 42.4 L71.1 42.4 Z","#FFFFFF","#5B6577",1.5,1],["M116.7 20.2 C115.2 21.7 111.6 22.9 108.6 22.9 C105.6 22.9 104.4 21.7 105.9 20.2 C107.4 18.7 111 17.5 114 17.5 C117 17.5 118.2 18.7 116.7 20.2 Z","#1D2433","none",0,1],["M109.5 27.4 C108 28.9 104.4 30.1 101.4 30.1 C98.4 30.1 97.2 28.9 98.7 27.4 C100.2 25.9 103.8 24.7 106.8 24.7 C109.8 24.7 111 25.9 109.5 27.4 Z","#1D2433","none",0,1],["M102.3 34.6 C100.8 36.1 97.2 37.3 94.2 37.3 C91.2 37.3 90 36.1 91.5 34.6 C93 33.1 96.6 31.9 99.6 31.9 C102.6 31.9 103.8 33.1 102.3 34.6 Z","#1D2433","none",0,1],["M140.7 20.2 C139.2 21.7 135.6 22.9 132.6 22.9 C129.6 22.9 128.4 21.7 129.9 20.2 C131.4 18.7 135 17.5 138 17.5 C141 17.5 142.2 18.7 140.7 20.2 Z","#1D2433","none",0,1],["M133.5 27.4 C132 28.9 128.4 30.1 125.4 30.1 C122.4 30.1 121.2 28.9 122.7 27.4 C124.2 25.9 127.8 24.7 130.8 24.7 C133.8 24.7 135 25.9 133.5 27.4 Z","#1D2433","none",0,1],["M126.3 34.6 C124.8 36.1 121.2 37.3 118.2 37.3 C115.2 37.3 114 36.1 115.5 34.6 C117 33.1 120.6 31.9 123.6 31.9 C126.6 31.9 127.8 33.1 126.3 34.6 Z","#1D2433","none",0,1],["M71.1 42.4 L131.1 42.4 L131.1 102.4 L71.1 102.4 Z","#F1F3F7","#5B6577",1.5,1],["M94.5 58 C94.5 61 92.1 63.4 89.1 63.4 C86.1 63.4 83.7 61 83.7 58 C83.7 55 86.1 52.6 89.1 52.6 C92.1 52.6 94.5 55 94.5 58 Z","#1D2433","none",0,1],["M118.5 58 C118.5 61 116.1 63.4 113.1 63.4 C110.1 63.4 107.7 61 107.7 58 C107.7 55 110.1 52.6 113.1 52.6 C116.1 52.6 118.5 55 118.5 58 Z","#1D2433","none",0,1],["M94.5 86.8 C94.5 89.8 92.1 92.2 89.1 92.2 C86.1 92.2 83.7 89.8 83.7 86.8 C83.7 83.8 86.1 81.4 89.1 81.4 C92.1 81.4 94.5 83.8 94.5 86.8 Z","#1D2433","none",0,1],["M118.5 86.8 C118.5 89.8 116.1 92.2 113.1 92.2 C110.1 92.2 107.7 89.8 107.7 86.8 C107.7 83.8 110.1 81.4 113.1 81.4 C116.1 81.4 118.5 83.8 118.5 86.8 Z","#1D2433","none",0,1],["M131.1 42.4 L161.1 12.4 L161.1 72.4 L131.1 102.4 Z","#DFE4EB","#5B6577",1.5,1],["M142.8 46.3 C142.8 49.3 141.6 52.9 140.1 54.4 C138.6 55.9 137.4 54.7 137.4 51.7 C137.4 48.7 138.6 45.1 140.1 43.6 C141.6 42.1 142.8 43.3 142.8 46.3 Z","#1D2433","none",0,1],["M154.8 34.3 C154.8 37.3 153.6 40.9 152.1 42.4 C150.6 43.9 149.4 42.7 149.4 39.7 C149.4 36.7 150.6 33.1 152.1 31.6 C153.6 30.1 154.8 31.3 154.8 34.3 Z","#1D2433","none",0,1],["M148.8 54.7 C148.8 57.7 147.6 61.3 146.1 62.8 C144.6 64.3 143.4 63.1 143.4 60.1 C143.4 57.1 144.6 53.5 146.1 52 C147.6 50.5 148.8 51.7 148.8 54.7 Z","#1D2433","none",0,1],["M142.8 75.1 C142.8 78.1 141.6 81.7 140.1 83.2 C138.6 84.7 137.4 83.5 137.4 80.5 C137.4 77.5 138.6 73.9 140.1 72.4 C141.6 70.9 142.8 72.1 142.8 75.1 Z","#1D2433","none",0,1],["M154.8 63.1 C154.8 66.1 153.6 69.7 152.1 71.2 C150.6 72.7 149.4 71.5 149.4 68.5 C149.4 65.5 150.6 61.9 152.1 60.4 C153.6 58.9 154.8 60.1 154.8 63.1 Z","#1D2433","none",0,1],["M206 57.4 C206 59.6 204.2 61.4 202 61.4 C199.8 61.4 198 59.6 198 57.4 C198 55.2 199.8 53.4 202 53.4 C204.2 53.4 206 55.2 206 57.4 Z","#1D2433","none",0,0.35]],"r":[[180,35.4,44,44,4.4,"#FFFFFF","#5B6577",1.5,"none"],[0,118.8,298,1,0,"#DADFD6","none",0,"none"],[125,131.8,1,28,0,"#DADFD6","none",0,"none"],[172,131.8,1,28,0,"#DADFD6","none",0,"none"],[81,127.8,42,36,4,"#FFFFFF","#C4CBC2",1,"none"],[128,127.8,42,36,4,"#FFFFFF","#C4CBC2",1,"none"],[175,127.8,42,36,4,"#FFFFFF","#C4CBC2",1,"none"]],"t":[[202,95,12,600,"bottom"],[102,145.8,20,700,"2"],[149,145.8,20,700,"3"],[196,145.8,20,700,"5"]]},
+  "fork-1-ipad": {"H":268.6,"parts":{"die":[199,22.8,140,140,"Кубик",[[[245.7,22.8],[339,22.8],[292.3,69.5],[199,69.5]],[[199,69.5],[292.3,69.5],[292.3,162.8],[199,162.8]],[[292.3,69.5],[339,22.8],[339,116.1],[292.3,162.8]]]],"die-top":[199,22.8,140,46.7,"Верхняя грань, 6 точек",[[[245.7,22.8],[339,22.8],[292.3,69.5],[199,69.5]]]],"die-front":[199,69.5,93.3,93.3,"Передняя грань, 4 точки",[[[199,69.5],[292.3,69.5],[292.3,162.8],[199,162.8]]]],"die-right":[292.3,22.8,46.7,140,"Правая грань, 5 точек",[[[292.3,69.5],[339,22.8],[339,116.1],[292.3,162.8]]]],"face-bottom":[363,58.8,68,68,"bottom: ?, предположение 1 точка"],"box":[209,198.6,212,60,"Коробка Пипа"],"box-2":[209,198.6,70,60,"2"],"box-3":[280,198.6,70,60,"3"],"box-5":[351,198.6,70,60,"5"]},"p":[["M245.7 22.8 L339 22.8 L292.3 69.5 L199 69.5 Z","#FFFFFF","#5B6577",1.5,1],["M269.9 34.9 C267.6 37.3 262 39.1 257.3 39.1 C252.7 39.1 250.8 37.3 253.1 34.9 C255.5 32.6 261.1 30.7 265.7 30.7 C270.4 30.7 272.3 32.6 269.9 34.9 Z","#1D2433","none",0,1],["M258.7 46.1 C256.4 48.5 250.8 50.3 246.1 50.3 C241.5 50.3 239.6 48.5 241.9 46.1 C244.3 43.8 249.9 41.9 254.5 41.9 C259.2 41.9 261.1 43.8 258.7 46.1 Z","#1D2433","none",0,1],["M247.5 57.3 C245.2 59.7 239.6 61.5 234.9 61.5 C230.3 61.5 228.4 59.7 230.7 57.3 C233.1 55 238.7 53.1 243.3 53.1 C248 53.1 249.9 55 247.5 57.3 Z","#1D2433","none",0,1],["M307.3 34.9 C304.9 37.3 299.3 39.1 294.7 39.1 C290 39.1 288.1 37.3 290.5 34.9 C292.8 32.6 298.4 30.7 303.1 30.7 C307.7 30.7 309.6 32.6 307.3 34.9 Z","#1D2433","none",0,1],["M296.1 46.1 C293.7 48.5 288.1 50.3 283.5 50.3 C278.8 50.3 276.9 48.5 279.3 46.1 C281.6 43.8 287.2 41.9 291.9 41.9 C296.5 41.9 298.4 43.8 296.1 46.1 Z","#1D2433","none",0,1],["M284.9 57.3 C282.5 59.7 276.9 61.5 272.3 61.5 C267.6 61.5 265.7 59.7 268.1 57.3 C270.4 55 276 53.1 280.7 53.1 C285.3 53.1 287.2 55 284.9 57.3 Z","#1D2433","none",0,1],["M199 69.5 L292.3 69.5 L292.3 162.8 L199 162.8 Z","#F1F3F7","#5B6577",1.5,1],["M235.4 93.7 C235.4 98.4 231.6 102.1 227 102.1 C222.4 102.1 218.6 98.4 218.6 93.7 C218.6 89.1 222.4 85.3 227 85.3 C231.6 85.3 235.4 89.1 235.4 93.7 Z","#1D2433","none",0,1],["M272.7 93.7 C272.7 98.4 269 102.1 264.3 102.1 C259.7 102.1 255.9 98.4 255.9 93.7 C255.9 89.1 259.7 85.3 264.3 85.3 C269 85.3 272.7 89.1 272.7 93.7 Z","#1D2433","none",0,1],["M235.4 138.5 C235.4 143.2 231.6 146.9 227 146.9 C222.4 146.9 218.6 143.2 218.6 138.5 C218.6 133.9 222.4 130.1 227 130.1 C231.6 130.1 235.4 133.9 235.4 138.5 Z","#1D2433","none",0,1],["M272.7 138.5 C272.7 143.2 269 146.9 264.3 146.9 C259.7 146.9 255.9 143.2 255.9 138.5 C255.9 133.9 259.7 130.1 264.3 130.1 C269 130.1 272.7 133.9 272.7 138.5 Z","#1D2433","none",0,1],["M292.3 69.5 L339 22.8 L339 116.1 L292.3 162.8 Z","#DFE4EB","#5B6577",1.5,1],["M310.5 75.5 C310.5 80.2 308.7 85.8 306.3 88.1 C304 90.5 302.1 88.6 302.1 83.9 C302.1 79.3 304 73.7 306.3 71.3 C308.7 69 310.5 70.9 310.5 75.5 Z","#1D2433","none",0,1],["M329.2 56.9 C329.2 61.5 327.3 67.1 325 69.5 C322.7 71.8 320.8 69.9 320.8 65.3 C320.8 60.6 322.7 55 325 52.7 C327.3 50.3 329.2 52.2 329.2 56.9 Z","#1D2433","none",0,1],["M319.9 88.6 C319.9 93.2 318 98.9 315.7 101.2 C313.3 103.5 311.5 101.6 311.5 97 C311.5 92.4 313.3 86.7 315.7 84.4 C318 82.1 319.9 84 319.9 88.6 Z","#1D2433","none",0,1],["M310.5 120.3 C310.5 125 308.7 130.6 306.3 132.9 C304 135.3 302.1 133.4 302.1 128.7 C302.1 124.1 304 118.5 306.3 116.1 C308.7 113.8 310.5 115.7 310.5 120.3 Z","#1D2433","none",0,1],["M329.2 101.7 C329.2 106.3 327.3 111.9 325 114.3 C322.7 116.6 320.8 114.7 320.8 110.1 C320.8 105.4 322.7 99.8 325 97.5 C327.3 95.1 329.2 97 329.2 101.7 Z","#1D2433","none",0,1],["M403.1 92.8 C403.1 96.2 400.4 98.9 397 98.9 C393.6 98.9 390.9 96.2 390.9 92.8 C390.9 89.4 393.6 86.7 397 86.7 C400.4 86.7 403.1 89.4 403.1 92.8 Z","#1D2433","none",0,0.35]],"r":[[363,58.8,68,68,6.8,"#FFFFFF","#5B6577",1.5,"none"],[0,187.6,630,1,0,"#DADFD6","none",0,"none"],[279,204.6,1,48,0,"#DADFD6","none",0,"none"],[350,204.6,1,48,0,"#DADFD6","none",0,"none"],[212,201.6,64,54,6,"#FFFFFF","#C4CBC2",1,"none"],[283,201.6,64,54,6,"#FFFFFF","#C4CBC2",1,"none"],[354,201.6,64,54,6,"#FFFFFF","#C4CBC2",1,"none"]],"t":[[397,148.6,15,600,"bottom"],[244,228.6,30,700,"2"],[315,228.6,30,700,"3"],[386,228.6,30,700,"5"]]},
+  "solo-phone": {"H":177,"parts":{"back-1":[123,60,26,13,"Задний ряд, место 1, 1 кубик",[[[123,73],[136,60],[149,60],[149,73]]]],"back-1-1":[123,60,26,13,"Задний ряд, место 1, кубик 1 от стола",[[[123,73],[136,60],[149,60],[149,73]]]],"back-2":[149,8,39,91,"Задний ряд, место 2, 3 кубика",[[[188,86],[175,99],[175,73],[149,73],[149,21],[162,8],[188,8]]]],"back-2-1":[175,60,13,39,"Задний ряд, место 2, кубик 1 от стола",[[[188,60],[188,86],[175,99],[175,73]]]],"back-2-2":[149,34,39,39,"Задний ряд, место 2, кубик 2 от стола",[[[149,73],[149,47],[175,47],[188,34],[188,60],[175,73]]]],"back-2-3":[149,8,39,39,"Задний ряд, место 2, кубик 3 от стола",[[[149,47],[149,21],[162,8],[188,8],[188,34],[175,47]]]],"front-1":[110,73,39,39,"Передний ряд, место 1, 1 кубик",[[[123,73],[149,73],[136,86],[136,112],[110,112],[110,86]]]],"front-1-1":[110,73,39,39,"Передний ряд, место 1, кубик 1 от стола",[[[123,73],[149,73],[136,86],[136,112],[110,112],[110,86]]]],"front-2":[136,73,39,39,"Передний ряд, место 2, 1 кубик",[[[136,86],[149,73],[175,73],[175,99],[162,112],[136,112]]]],"front-2-1":[136,73,39,39,"Передний ряд, место 2, кубик 1 от стола",[[[136,86],[149,73],[175,73],[175,99],[162,112],[136,112]]]],"box":[32,131,234,40,"Коробка Пипа"],"box-3":[32,131,46,40,"3"],"box-4":[79,131,46,40,"4"],"box-5":[126,131,46,40,"5"],"box-6":[173,131,46,40,"6"],"box-7":[220,131,46,40,"7"]},"p":[["M136 86 L162 86 L149 99 L123 99 Z","#EEF1F6","#C9D0DC",1,1],["M162 86 L188 86 L175 99 L149 99 Z","#EEF1F6","#C9D0DC",1,1],["M123 99 L149 99 L136 112 L110 112 Z","#EEF1F6","#C9D0DC",1,1],["M149 99 L175 99 L162 112 L136 112 Z","#EEF1F6","#C9D0DC",1,1],["M136 60 L162 60 L149 73 L123 73 Z","#FFFFFF","#5B6577",1.5,1],["M175 73 L188 60 L188 86 L175 99 Z","#C9D0DC","#5B6577",1.5,1],["M149 47 L175 47 L175 73 L149 73 Z","#E9EDF3","#5B6577",1.5,1],["M175 47 L188 34 L188 60 L175 73 Z","#C9D0DC","#5B6577",1.5,1],["M123 73 L149 73 L136 86 L110 86 Z","#FFFFFF","#5B6577",1.5,1],["M110 86 L136 86 L136 112 L110 112 Z","#E9EDF3","#5B6577",1.5,1],["M162 8 L188 8 L175 21 L149 21 Z","#FFFFFF","#5B6577",1.5,1],["M149 21 L175 21 L175 47 L149 47 Z","#E9EDF3","#5B6577",1.5,1],["M175 21 L188 8 L188 34 L175 47 Z","#C9D0DC","#5B6577",1.5,1],["M149 73 L175 73 L162 86 L136 86 Z","#FFFFFF","#5B6577",1.5,1],["M136 86 L162 86 L162 112 L136 112 Z","#E9EDF3","#5B6577",1.5,1],["M162 86 L175 73 L175 99 L162 112 Z","#C9D0DC","#5B6577",1.5,1]],"r":[[0,124,298,1,0,"#DADFD6","none",0,"none"],[78,137,1,28,0,"#DADFD6","none",0,"none"],[125,137,1,28,0,"#DADFD6","none",0,"none"],[172,137,1,28,0,"#DADFD6","none",0,"none"],[219,137,1,28,0,"#DADFD6","none",0,"none"],[34,133,42,36,4,"#FFFFFF","#C4CBC2",1,"none"],[81,133,42,36,4,"#FFFFFF","#C4CBC2",1,"none"],[128,133,42,36,4,"#FFFFFF","#C4CBC2",1,"none"],[175,133,42,36,4,"#FFFFFF","#C4CBC2",1,"none"],[222,133,42,36,4,"#FFFFFF","#C4CBC2",1,"none"]],"t":[[55,151,20,700,"3"],[102,151,20,700,"4"],[149,151,20,700,"5"],[196,151,20,700,"6"],[243,151,20,700,"7"]]},
+  "solo-ipad": {"H":291,"parts":{"back-1":[271,104,44,22,"Задний ряд, место 1, 1 кубик",[[[271,126],[293,104],[315,104],[315,126]]]],"back-1-1":[271,104,44,22,"Задний ряд, место 1, кубик 1 от стола",[[[271,126],[293,104],[315,104],[315,126]]]],"back-2":[315,16,66,154,"Задний ряд, место 2, 3 кубика",[[[381,148],[359,170],[359,126],[315,126],[315,38],[337,16],[381,16]]]],"back-2-1":[359,104,22,66,"Задний ряд, место 2, кубик 1 от стола",[[[381,104],[381,148],[359,170],[359,126]]]],"back-2-2":[315,60,66,66,"Задний ряд, место 2, кубик 2 от стола",[[[315,126],[315,82],[359,82],[381,60],[381,104],[359,126]]]],"back-2-3":[315,16,66,66,"Задний ряд, место 2, кубик 3 от стола",[[[315,82],[315,38],[337,16],[381,16],[381,60],[359,82]]]],"front-1":[249,126,66,66,"Передний ряд, место 1, 1 кубик",[[[271,126],[315,126],[293,148],[293,192],[249,192],[249,148]]]],"front-1-1":[249,126,66,66,"Передний ряд, место 1, кубик 1 от стола",[[[271,126],[315,126],[293,148],[293,192],[249,192],[249,148]]]],"front-2":[293,126,66,66,"Передний ряд, место 2, 1 кубик",[[[293,148],[315,126],[359,126],[359,170],[337,192],[293,192]]]],"front-2-1":[293,126,66,66,"Передний ряд, место 2, кубик 1 от стола",[[[293,148],[315,126],[359,126],[359,170],[337,192],[293,192]]]],"box":[138,221,354,60,"Коробка Пипа"],"box-3":[138,221,70,60,"3"],"box-4":[209,221,70,60,"4"],"box-5":[280,221,70,60,"5"],"box-6":[351,221,70,60,"6"],"box-7":[422,221,70,60,"7"]},"p":[["M293 148 L337 148 L315 170 L271 170 Z","#EEF1F6","#C9D0DC",1,1],["M337 148 L381 148 L359 170 L315 170 Z","#EEF1F6","#C9D0DC",1,1],["M271 170 L315 170 L293 192 L249 192 Z","#EEF1F6","#C9D0DC",1,1],["M315 170 L359 170 L337 192 L293 192 Z","#EEF1F6","#C9D0DC",1,1],["M293 104 L337 104 L315 126 L271 126 Z","#FFFFFF","#5B6577",1.5,1],["M359 126 L381 104 L381 148 L359 170 Z","#C9D0DC","#5B6577",1.5,1],["M315 82 L359 82 L359 126 L315 126 Z","#E9EDF3","#5B6577",1.5,1],["M359 82 L381 60 L381 104 L359 126 Z","#C9D0DC","#5B6577",1.5,1],["M271 126 L315 126 L293 148 L249 148 Z","#FFFFFF","#5B6577",1.5,1],["M249 148 L293 148 L293 192 L249 192 Z","#E9EDF3","#5B6577",1.5,1],["M337 16 L381 16 L359 38 L315 38 Z","#FFFFFF","#5B6577",1.5,1],["M315 38 L359 38 L359 82 L315 82 Z","#E9EDF3","#5B6577",1.5,1],["M359 38 L381 16 L381 60 L359 82 Z","#C9D0DC","#5B6577",1.5,1],["M315 126 L359 126 L337 148 L293 148 Z","#FFFFFF","#5B6577",1.5,1],["M293 148 L337 148 L337 192 L293 192 Z","#E9EDF3","#5B6577",1.5,1],["M337 148 L359 126 L359 170 L337 192 Z","#C9D0DC","#5B6577",1.5,1]],"r":[[0,210,630,1,0,"#DADFD6","none",0,"none"],[208,227,1,48,0,"#DADFD6","none",0,"none"],[279,227,1,48,0,"#DADFD6","none",0,"none"],[350,227,1,48,0,"#DADFD6","none",0,"none"],[421,227,1,48,0,"#DADFD6","none",0,"none"],[141,224,64,54,6,"#FFFFFF","#C4CBC2",1,"none"],[212,224,64,54,6,"#FFFFFF","#C4CBC2",1,"none"],[283,224,64,54,6,"#FFFFFF","#C4CBC2",1,"none"],[354,224,64,54,6,"#FFFFFF","#C4CBC2",1,"none"],[425,224,64,54,6,"#FFFFFF","#C4CBC2",1,"none"]],"t":[[173,251,30,700,"3"],[244,251,30,700,"4"],[315,251,30,700,"5"],[386,251,30,700,"6"],[457,251,30,700,"7"]]}
+};
+
+// Each part as the panel reports it: its box, its label, and its outline where it has one.
+function partsOf(P) {
+  var out = {};
+  Object.keys(P.parts).forEach(function (id) { var q = P.parts[id]; out[id] = { x: q[0], y: q[1], w: q[2], h: q[3], label: q[4], outline: q[5] || null }; });
+  return out;
+}
+// Whether a point lies in a polygon, by the crossings of a ray to its right.
+function inPoly(pt, poly) {
+  var inside = false;
+  for (var i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    var a = poly[i], b = poly[j];
+    if ((a[1] > pt[1]) !== (b[1] > pt[1]) && pt[0] < (b[0] - a[0]) * (pt[1] - a[1]) / (b[1] - a[1]) + a[0]) { inside = !inside; }
+  }
+  return inside;
+}
+// How far a point is from the nearest edge of an outline.
+function clearOf(pt, polys) {
+  var best = Infinity;
+  polys.forEach(function (poly) {
+    for (var i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+      var a = poly[j], b = poly[i], dx = b[0] - a[0], dy = b[1] - a[1], len = dx * dx + dy * dy;
+      var t = len ? Math.max(0, Math.min(1, ((pt[0] - a[0]) * dx + (pt[1] - a[1]) * dy) / len)) : 0;
+      best = Math.min(best, Math.hypot(pt[0] - a[0] - t * dx, pt[1] - a[1] - t * dy));
+    }
+  });
+  return best;
+}
+// Where the program's cross stands on a part, and the room about it: for a part drawn in depth, the point of its outline farthest from its edges,
+// on a grid of 16 by 16 over its box, since a cube half hidden shows an L of two faces whose mean of corners lies on
+// its neighbour; else its box's middle and half its smaller side.
+function innerOf(q) {
+  if (!q.outline) { return [q.x + q.w / 2, q.y + q.h / 2, Math.min(q.w, q.h) / 2]; }
+  var best = [q.x + q.w / 2, q.y + q.h / 2, 0];
+  for (var i = 0; i < 16; i++) {
+    for (var j = 0; j < 16; j++) {
+      var pt = [q.x + q.w * (i + 0.5) / 16, q.y + q.h * (j + 0.5) / 16];
+      if (!q.outline.some(function (poly) { return inPoly(pt, poly); })) { continue; }
+      var c = clearOf(pt, q.outline);
+      if (c > best[2]) { best = [pt[0], pt[1], c]; }
+    }
+  }
+  return best;
+}
+// A part's middle, as the format weighs a tap between two targets: the centroid of its outline, the polygons'
+// areas taken together, where it has one, else its box's middle.
+function midOf(q) {
+  if (!q.outline) { return [q.x + q.w / 2, q.y + q.h / 2]; }
+  // Each polygon's own centroid, weighted by its area whichever way it winds.
+  var A = 0, X = 0, Y = 0;
+  q.outline.forEach(function (poly) {
+    var a = 0, x = 0, y = 0;
+    for (var i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+      var c = poly[j][0] * poly[i][1] - poly[i][0] * poly[j][1];
+      a += c; x += (poly[j][0] + poly[i][0]) * c; y += (poly[j][1] + poly[i][1]) * c;
+    }
+    if (a) { A += Math.abs(a); X += Math.abs(a) * x / (3 * a); Y += Math.abs(a) * y / (3 * a); }
+  });
+  return A ? [X / A, Y / A] : [q.x + q.w / 2, q.y + q.h / 2];
+}
+// A part's target: its outline where it has one, else its box; and, where its box is under 24 CSS px across or high,
+// also its box widened about its middle to 24.
+function targetHolds(pt, q) {
+  var on = q.outline ? q.outline.some(function (poly) { return inPoly(pt, poly); }) : pt[0] >= q.x && pt[0] <= q.x + q.w && pt[1] >= q.y && pt[1] <= q.y + q.h;
+  if (on || (q.w >= 24 && q.h >= 24)) { return on; }
+  return Math.abs(pt[0] - q.x - q.w / 2) <= Math.max(12, q.w / 2) && Math.abs(pt[1] - q.y - q.h / 2) <= Math.max(12, q.h / 2);
+}
+// The part a press lands on, of the IDs that take it, in one pass: of those whose target holds it, the nearest middle,
+// then the smaller box, then the first.
+function landOn(pt, parts, ids) {
+  var best = null, bd = Infinity, ba = Infinity;
+  ids.forEach(function (id) {
+    var q = parts[id];
+    if (!q || !targetHolds(pt, q)) { return; }
+    var m = midOf(q), dd = Math.hypot(pt[0] - m[0], pt[1] - m[1]), area = q.w * q.h;
+    if (dd < bd - 1e-9 || (Math.abs(dd - bd) <= 1e-9 && area < ba)) { best = id; bd = dd; ba = area; }
+  });
+  return best;
+}
+var polyD = function (polys) { return polys.map(function (pts) { return 'M' + pts.map(function (p) { return r1(p[0]) + ' ' + r1(p[1]); }).join(' L') + ' Z'; }).join(' '); };
+var roundD = function (x, y, w, h, r) { return 'M' + r1(x + r) + ' ' + r1(y) + ' H' + r1(x + w - r) + ' Q' + r1(x + w) + ' ' + r1(y) + ' ' + r1(x + w) + ' ' + r1(y + r) + ' V' + r1(y + h - r) + ' Q' + r1(x + w) + ' ' + r1(y + h) + ' ' + r1(x + w - r) + ' ' + r1(y + h) + ' H' + r1(x + r) + ' Q' + r1(x) + ' ' + r1(y + h) + ' ' + r1(x) + ' ' + r1(y + h - r) + ' V' + r1(y + r) + ' Q' + r1(x) + ' ' + r1(y) + ' ' + r1(x + r) + ' ' + r1(y) + ' Z'; };
+
+var CUBES_IN_SIGHT = { key: ['back-1-1', 'back-1-2', 'back-2-2', 'back-3-1', 'front-2-1', 'front-3-1'], riddle: ['back-1-2', 'back-2-1', 'back-2-2', 'front-1-1', 'front-2-1'] };
+var GROUND = ['back-1', 'back-2', 'back-3', 'front-2', 'front-3'];
+// The highest a tower may be: a card above it writes nothing on the plan.
+var TALLEST = 4;
+var isCard = function (id) { return /^box-\d+$/.test(id); };
+var isSquare = function (id) { return /^plan-(back|front)-\d$/.test(id); };
+var cardNumber = function (id) { return Number(id.slice(4)); };
+
+// Each step of a tap, as the module would write its check marks: `tap`, the mark a tap puts; `parts`, the parts the
+// tap takes, in their order on the panel; `one`, a single choice judged at the tap, a tap on another moving the ring.
+// The marks a tap put stay for the stage, so a later step expects them again, and a part an earlier step marked takes
+// no tap. The pen reads nothing: no step expects a word, and a stroke on a part is scratch.
+var ring = function (ids) { return ids.map(function (id) { return { place: id, mark: 'loop' }; }); };
+var cross = function (ids) { return ids.map(function (id) { return { place: id, mark: 'cross_out' }; }); };
+var CROSSED = ['back-1-1', 'back-1-2', 'back-3-1', 'front-2-1', 'front-3-1'];
+var TABLE = 'This one stands on the table. Look higher up.';
+var CHECK = {
+  'key-1': {
+    tap: 'loop', one: true, parts: CUBES_IN_SIGHT.key, places: ring(['back-2-2']),
+    praise: 'Yes! Nobody can see what this cube stands on — but a cube cannot float. A cube hides under it.',
+    wrong: [
+      { place: 'back-1-2', mark: 'loop', text: 'Look under it. You can see the cube it stands on.' },
+      { place: 'back-1-1', mark: 'loop', text: TABLE }, { place: 'back-3-1', mark: 'loop', text: TABLE },
+      { place: 'front-2-1', mark: 'loop', text: TABLE }, { place: 'front-3-1', mark: 'loop', text: TABLE }
+    ],
+    otherwise: 'Which cube stands high up with no cube under it in sight?'
+  },
+  'key-2': {
+    tap: 'cross_out', parts: CROSSED, places: ring(['back-2-2']).concat(cross(CROSSED)),
+    praise: 'Five crossed out and one ringed — every cube you can see is marked.',
+    empty: 'Сначала нажми на картинку: нажатие ставит отметку на часть, второе её снимает.',
+    wrong: [{ place: 'back-1-1', mark: 'none', text: 'Count the tower at the back on the left down to the table. Is its bottom cube crossed out?' }],
+    otherwise: 'Point at each tower and count down to the table. Is a cube you can see not crossed out yet?'
+  },
+  'key-3': {
+    tap: 'loop', one: true, parts: ['box-1', 'box-2', 'box-3', 'box-5', 'box-6', 'box-7'], places: ring(['back-2-2', 'box-7']).concat(cross(CROSSED)),
+    praise: '7! Six you can see, and one hidden under the cube you ringed.',
+    wrong: [
+      { place: 'box-6', mark: 'loop', trap: true, text: 'You counted every cube you can see. What holds up the cube you ringed?' },
+      { place: 'box-5', mark: 'loop', text: 'That is the squares. Count the cubes.' }
+    ],
+    otherwise: 'Count again, tower by tower, from the top cube down to the table.'
+  },
+  'fork-2': {
+    tap: 'loop', one: true, parts: ['box-2', 'box-3', 'box-5'], places: ring(['box-3']),
+    praise: '3! The front has 4, and 4 and 3 make 7.',
+    wrong: [
+      { place: 'box-5', mark: 'loop', text: '5 is the right face, and you can see it. The back is across from the front.' },
+      { place: 'box-2', mark: 'loop', text: '2 goes with the right face’s 5. Look at the front.' }
+    ],
+    otherwise: 'Which face is across from the back?'
+  },
+  'box-1': {
+    tap: 'loop', one: true, parts: CUBES_IN_SIGHT.riddle, places: ring(['back-1-2']),
+    praise: 'Yes! Nobody can see what it stands on, so a cube hides under it.',
+    wrong: [
+      { place: 'back-2-2', mark: 'loop', text: 'Look under it. You can see the cube it stands on.' },
+      { place: 'back-2-1', mark: 'loop', text: TABLE }, { place: 'front-1-1', mark: 'loop', text: TABLE }, { place: 'front-2-1', mark: 'loop', text: TABLE }
+    ],
+    otherwise: 'Which cube stands high up with no cube under it in sight?'
+  },
+  'box-2': {
+    tap: 'loop', one: true, parts: ['box-4', 'box-5', 'box-6'], places: ring(['back-1-2', 'box-6']),
+    praise: '6! Five you can see, and one hidden under the cube you ringed.',
+    wrong: [
+      { place: 'box-5', mark: 'loop', trap: true, text: 'You counted the cubes you can see. What holds up the cube you ringed?' },
+      { place: 'box-4', mark: 'loop', text: 'That is the squares. Count the cubes.' }
+    ],
+    otherwise: 'Count tower by tower, down to the table.'
+  }
+};
+
+// Step 4 expects a state of the widget, which the app compares as JSON: the numbers written on the plan's squares.
+// Each wrong state is a whole state with its words; the plan as it opened counts no mistake.
+var WANT = { 'back-1': 2, 'back-2': 2, 'back-3': 1, 'front-2': 1, 'front-3': 1 };
+var plus = function (patch) { return Object.assign({}, WANT, patch); };
+var PLAN = {
+  want: WANT, praise: '2, 2 and 1 behind, 1 and 1 in front: 7, the hidden cube too.',
+  wrong: [
+    { state: {}, free: true, text: 'Tap a square of the plan, then the card of how many cubes stand on it.' },
+    { state: plus({ 'back-2': 1 }), text: 'Count down from the top cube to the table. Can a cube float?' },
+    { state: plus({ 'back-1': 1 }), text: 'Count the tower at the back on the left from its top cube down to the table.' }
+  ],
+  otherwise: 'Each framed square needs a number: count each tower down to the table.'
+};
+var sameMap = function (a, b) { var ka = Object.keys(a).sort(), kb = Object.keys(b).sort(); return ka.join() === kb.join() && ka.every(function (k) { return a[k] === b[k]; }); };
+// The widget's words on its line under the panel, in the interface's language, as solids says a refusal.
+var SAID = { height: 'Башен выше 4 кубиков нет: выберите меньше.', first: 'Сначала клетка плана, потом карточка.' };
+
+// The fork's options, each the move suppose played from the step's position: the dots on the bottom, what Pip says,
+// whether it fits. The panel lays each as widgets draws it, the dots faded and the faces that break them ringed.
+var FORKS = [
+  { text: '3 dots', dots: 3, say: '6 and 3 make 9, not 7. 3 goes with the 4 in front.' },
+  { text: '6 dots', dots: 6, say: 'The top shows 6 already. A die has one 6.' },
+  { text: '1 dot', dots: 1, say: '6 and 1 make 7. That fits!', right: true }
+];
+
+// The check marks of a step, as the format gives it: each place named holds its mark and no other, and no other
+// place holds one. The first entry of wrong that matches gives the words; a ring goes round a place that holds a
+// wrong mark, none round one that only lacks its own, as it would show the answer.
+function judgeMarks(check, got) {
+  var held = {};
+  got.forEach(function (m) { (held[m.place] = held[m.place] || []).push(m.mark); });
+  var named = {}, wrong = [];
+  check.places.forEach(function (e) {
+    named[e.place] = true;
+    var marks = held[e.place] || [];
+    if (marks.indexOf(e.mark) < 0) { wrong.push({ at: e.place, mark: 'none' }); }
+    marks.forEach(function (m) { if (m !== e.mark) { wrong.push({ at: e.place, mark: m }); } });
+  });
+  got.forEach(function (m) { if (!named[m.place]) { wrong.push({ at: m.place, mark: m.mark }); } });
+  if (!wrong.length) { return { right: true }; }
+  var entry = (check.wrong || []).filter(function (e) {
+    return wrong.some(function (w) { return w.at === e.place && (e.mark === undefined || e.mark === w.mark); });
+  })[0];
+  var rings = [];
+  wrong.forEach(function (w) { if (w.mark !== 'none' && rings.indexOf(w.at) < 0) { rings.push(w.at); } });
+  return { right: false, text: entry ? entry.text : check.otherwise, trap: !!(entry && entry.trap), rings: rings };
+}
+
+// The panel open now, by the stage and step: the scene, or the fork's scene with its supposition.
+function sceneOf(s) {
+  if (s.stage === 'riddle' || s.stage === 'box') { return s.boxed ? null : 'riddle'; }
+  if (s.stage === 'key') { return s.step === 4 ? 'plan' : 'key'; }
+  if (s.stage === 'fork') { if (s.step === 2) { return 'fork-1'; } return s.forkPick === null ? 'fork' : 'fork-' + FORKS[s.forkPick].dots; }
+  if (s.stage === 'solo') { return 'solo'; }
+  return null;
+}
+
+class Component extends DCLogic {
+  fromAt(at) {
+    var A = {
+      'riddle': { stage: 'riddle' },
+      'riddle-picked': { stage: 'riddle', pick1: '5' },
+      'stages': { stage: 'key', step: 2, pick1: '5', pop: 'stages' },
+      'key-1': { stage: 'key', step: 1, pick1: '5' },
+      'key-1-wrong': { stage: 'key', step: 1, pick1: '5' },
+      'key-1-hint': { stage: 'key', step: 1, pick1: '5', hint: true },
+      'key-2': { stage: 'key', step: 2, pick1: '5' },
+      'key-2-wrong': { stage: 'key', step: 2, pick1: '5' },
+      'key-2-right': { stage: 'key', step: 2, pick1: '5' },
+      'key-3-trap': { stage: 'key', step: 3, pick1: '5' },
+      'key-4': { stage: 'key', step: 4, pick1: '5' },
+      'key-4-pick': { stage: 'key', step: 4, pick1: '5' },
+      'key-4-wrong': { stage: 'key', step: 4, pick1: '5' },
+      'key-4-right': { stage: 'key', step: 4, pick1: '5' },
+      'fork': { stage: 'fork', pick1: '5' },
+      'fork-three': { stage: 'fork', pick1: '5', forkPick: 0 },
+      'fork-six': { stage: 'fork', pick1: '5', forkPick: 1 },
+      'fork-one': { stage: 'fork', pick1: '5', forkPick: 2 },
+      'fork-2': { stage: 'fork', step: 2, pick1: '5', forkPick: 2 },
+      'fork-2-wrong': { stage: 'fork', step: 2, pick1: '5', forkPick: 2 },
+      'fork-2-right': { stage: 'fork', step: 2, pick1: '5', forkPick: 2 },
+      'solo': { stage: 'solo', pick1: '5' },
+      'solo-wrong': { stage: 'solo', pick1: '5' },
+      'recog': { stage: 'recog', pick1: '5' },
+      'recog-right': { stage: 'recog', pick1: '5', recog: 0 },
+      'box': { stage: 'box', step: 1, pick1: '5' },
+      'box-wrong': { stage: 'box', step: 1, pick1: '5' },
+      'box-trap': { stage: 'box', step: 2, pick1: '5' },
+      'box-right': { stage: 'box', step: 2, pick1: '5' },
+      'box-card': { stage: 'box', step: 2, pick1: '5', ok: true, explain: 0, boxed: true },
+      'end': { stage: 'end', pick1: '5' },
+      'end-adult': { stage: 'end', pick1: '5', pop: 'adult' }
+    };
+    return A[at] || A.riddle;
+  }
+  // The places that open with taps or numbers made: the demo's, then a check or not; a single choice is judged at its
+  // tap. 'prior' puts the earlier steps' right marks, fixed, as moving on left them; 'pick' half fills the plan.
+  demoOf(at) {
+    var D = { 'stages': ['prior', false], 'key-1-wrong': ['wrong', true], 'key-2': ['prior', false], 'key-2-wrong': ['wrong', true], 'key-2-right': ['right', true], 'key-3-trap': ['wrong', true], 'key-4': ['prior', false], 'key-4-pick': ['pick', false], 'key-4-wrong': ['wrong', true], 'key-4-right': ['right', true], 'fork-2-wrong': ['wrong', true], 'fork-2-right': ['right', true], 'solo-wrong': ['wrong', false], 'box-wrong': ['wrong', true], 'box-trap': ['wrong', true], 'box-right': ['right', true] };
+    return D[at] || null;
+  }
+  defaults() {
+    return { stage: 'riddle', step: 1, tool: 'pen', ink: {}, filled: {}, square: null, said: null, chosen: {}, hist: {}, prog: {}, live: null, verdict: null, rings: [], ok: false, wrongN: 0, pick1: null, tried: [], recog: null, opts: false, hint: false, explain: null, boxed: false, tech: null, pop: null, role: null, forkPick: null };
+  }
+  cur() { return Object.assign(this.defaults(), this.fromAt(this.props.at || 'riddle'), this.state || {}); }
+  put(patch) { this.setState(Object.assign({}, this.cur(), patch)); }
+  later(fn, ms) { this.timers = this.timers || []; this.timers.push(setTimeout(fn, ms)); }
+  phone() { return (this.props.device || 'ipad') === 'phone'; }
+
+  componentDidMount() {
+    var d = this.demoOf(this.props.at || 'riddle');
+    var self = this;
+    if (d) { this.later(function () { self.runDemo(d[0], d[1]); }, 80); }
+  }
+  componentWillUnmount() { (this.timers || []).forEach(function (t) { clearTimeout(t); }); }
+
+  // The panel as it stands now, or null where the stage shows none.
+  panelNow(s) { var sc = sceneOf(s); if (!sc) { return null; } var P = PANELS[sc + '-' + (this.phone() ? 'phone' : 'ipad')]; return { scene: sc, P: P, parts: partsOf(P) }; }
+  // Where the panel stands on the ink's layer, in the sheet's own units, whatever the canvas's zoom.
+  panelAt(el) {
+    var R = el.getBoundingClientRect();
+    var sheet = el.closest('[data-sheet]') || el.parentElement, p = sheet.querySelector('[data-panel]');
+    if (!R.width || !p) { return null; }
+    var k = Number(el.getAttribute('data-w')) / R.width, r = p.getBoundingClientRect();
+    return { x: (r.left - R.left) * k, y: (r.top - R.top) * k };
+  }
+
+  // The step open now, by the name of its check, or null where it waits on no tap of a mark.
+  stepKey(s) {
+    if (s.stage === 'key' && s.step <= 3) { return 'key-' + s.step; }
+    if (s.stage === 'fork' && s.step === 2) { return 'fork-2'; }
+    if (s.stage === 'box' && !s.boxed) { return 'box-' + s.step; }
+    return null;
+  }
+  checkOf(s) { return CHECK[this.stepKey(s)] || null; }
+  progOf(s) { return (s.prog || {})[s.stage] || []; }
+  // Whether a tap on a part puts the step's mark now: a part of the step's tap, not fixed by an earlier step, until the step is right.
+  takesTap(s, id) {
+    var c = this.checkOf(s);
+    if (!c || s.ok || c.parts.indexOf(id) < 0) { return false; }
+    return !this.progOf(s).some(function (m) { return m.place === id && m.fixed; });
+  }
+  // The plan takes the widget's taps on step 4 until it is right.
+  plansNow(s) { return s.stage === 'key' && s.step === 4 && !s.ok; }
+  // The widget chooses a card of Pip's box in the riddle and in a task of Сам.
+  choosesNow(s) { return s.stage === 'riddle' || (s.stage === 'solo' && !s.ok); }
+  // The parts a tap may land on now, of those the panel reports.
+  tapIds(s, parts) {
+    var self = this, ids = Object.keys(parts);
+    if (this.checkOf(s)) { return ids.filter(function (id) { return self.takesTap(s, id); }); }
+    if (this.plansNow(s)) { return ids.filter(function (id) { return isCard(id) || (isSquare(id) && GROUND.indexOf(id.slice(5)) >= 0); }); }
+    return ids.filter(function (id) { return self.choosesNow(s) && isCard(id); });
+  }
+
+  // A tap: the riddle's guess, the step's mark, or the widget's own — a square chosen, a number written, a card chosen.
+  tapPart(id) {
+    var s = this.cur();
+    if (s.stage === 'riddle') { if (isCard(id)) { var n = id.slice(4); this.put({ pick1: s.pick1 === n ? null : n }); } return; }
+    if (this.checkOf(s)) { this.tapMark(id); return; }
+    if (this.plansNow(s)) { this.tapPlan(id); return; }
+    if (this.choosesNow(s) && isCard(id)) { var ch = Object.assign({}, s.chosen); ch[s.stage] = ch[s.stage] === id ? null : id; this.put({ chosen: ch }); }
+  }
+  // The move fill, as solids takes it: a square chosen, then a card writes its number there; a card above any tower,
+  // or one with no square chosen, writes nothing, and the widget says why on its line.
+  tapPlan(id) {
+    var s = this.cur();
+    if (isSquare(id)) { var sq = id.slice(5); this.put({ square: s.square === sq ? null : sq, said: null }); return; }
+    if (!s.square) { this.put({ said: 'first' }); return; }
+    var n = cardNumber(id);
+    if (n > TALLEST) { this.put({ said: 'height' }); return; }
+    var filled = Object.assign({}, s.filled); filled[s.square] = n;
+    this.put({ filled: filled, square: null, said: null, verdict: null, rings: [], role: null });
+  }
+  // A tap of the step's mark: a single choice moves its ring and is judged at once; a cross goes on or comes off.
+  tapMark(id) {
+    var s = this.cur(), key = this.stepKey(s), c = CHECK[key];
+    if (!this.takesTap(s, id)) { return; }
+    var list = this.progOf(s), prog = Object.assign({}, s.prog), patch;
+    if (c.one) {
+      if (list.some(function (m) { return m.place === id; })) { return; }
+      prog[s.stage] = list.filter(function (m) { return m.of !== key; }).concat([{ place: id, mark: c.tap, of: key, fixed: false }]);
+      patch = { prog: prog, verdict: null, rings: [], role: null };
+      Object.assign(patch, this.judgeStep(Object.assign({}, s, patch)));
+    } else {
+      var had = list.some(function (m) { return m.place === id && m.of === key; });
+      prog[s.stage] = had ? list.filter(function (m) { return !(m.place === id && m.of === key); }) : list.concat([{ place: id, mark: c.tap, of: key, fixed: false }]);
+      patch = { prog: prog, verdict: null, rings: [], role: null };
+    }
+    this.put(patch);
+  }
+  // The sheet's Undo takes the last stroke alone: no tap of a mark and no number written, which another card writes over.
+  undo() {
+    var s = this.cur(), st = s.stage, h = (s.hist[st] || []).slice(), last = h.pop();
+    var hist = Object.assign({}, s.hist); hist[st] = h;
+    var id = last ? last.slice(2) : null;
+    var all = Object.assign({}, s.ink); all[st] = (s.ink[st] || []).filter(function (k) { return k.id !== id; });
+    this.put({ ink: all, hist: hist });
+  }
+
+  runDemo(kind, check) {
+    var s = this.cur();
+    if (s.stage === 'fork' && s.step === 1) { this.put({ forkPick: kind === 'right' ? 2 : 0, verdict: null, rings: [], ok: false, role: null }); return; }
+    var plan = this.demoPlan(s, kind);
+    var prog = Object.assign({}, s.prog); prog[s.stage] = plan.prog;
+    var patch = { prog: prog, verdict: null, rings: [], ok: false, wrongN: 0, role: null };
+    if (plan.filled) { patch.filled = plan.filled; patch.square = plan.square || null; patch.said = plan.said || null; }
+    var then = Object.assign({}, s, patch), c = this.checkOf(then), mine = plan.prog.some(function (m) { return !m.fixed; });
+    if (check || (c && c.one && mine && kind !== 'prior')) { Object.assign(patch, this.judgeStep(then)); }
+    if (s.stage === 'solo') { var ans = kind === 'right' ? '6' : '7'; patch.tried = (s.tried || []).filter(function (x) { return x !== ans; }).concat([ans]); patch.opts = true; patch.ok = ans === '6'; }
+    this.put(patch);
+  }
+
+  // The demo's taps and numbers, by the parts' IDs: the marks of the stage so far, those of earlier steps fixed.
+  demoPlan(s, kind) {
+    var wrong = kind === 'wrong', plan = { prog: [] };
+    var put = function (key, mark, ids, fixed) { ids.forEach(function (id) { plan.prog.push({ place: id, mark: mark, of: key, fixed: fixed }); }); };
+    if (s.stage === 'key') {
+      var st = s.step, now = function (k) { return kind !== 'prior' && kind !== 'pick' && st === k; }, upto = function (k) { return st > k || now(k); };
+      put('key-1', 'loop', [now(1) && wrong ? 'back-1-2' : 'back-2-2'], st > 1);
+      if (upto(2)) { put('key-2', 'cross_out', now(2) && wrong ? CROSSED.slice(1) : CROSSED, st > 2); }
+      if (upto(3)) { put('key-3', 'loop', [now(3) && wrong ? 'box-6' : 'box-7'], st > 3); }
+      if (st === 4) {
+        plan.filled = {};
+        if (kind === 'pick') { plan.filled = { 'back-1': 2, 'back-2': 2 }; plan.square = 'back-3'; plan.said = 'height'; }
+        if (now(4)) { plan.filled = wrong ? Object.assign({}, PLAN.wrong[1].state) : Object.assign({}, WANT); }
+      }
+    }
+    if (s.stage === 'fork') { put('fork-2', 'loop', [wrong ? 'box-5' : 'box-3'], false); }
+    if (s.stage === 'box') {
+      var two = s.step === 2;
+      put('box-1', 'loop', [two || !wrong ? 'back-1-2' : 'back-2-2'], two);
+      if (two) { put('box-2', 'loop', [wrong ? 'box-5' : 'box-6'], false); }
+    }
+    return plan;
+  }
+
+  // The verdict: on a step of tap by its check marks, on the program's marks alone; at step 4 on the widget's state.
+  judgeStep(s) {
+    var c = this.checkOf(s), res;
+    if (c) {
+      // Check before any mark of the step's own gives the sheet empty, whatever marks earlier steps left.
+      if (!c.one && !this.progOf(s).some(function (m) { return !m.fixed; })) { return { verdict: { kind: 'info', title: 'Лист пуст', text: c.empty }, rings: [] }; }
+      var r = judgeMarks(c, this.progOf(s));
+      res = r.right ? { kind: 'ok', text: c.praise, ring: [] } : { kind: 'no', text: r.text, ring: r.rings, role: r.trap ? 'trap' : null };
+    } else {
+      var got = s.filled || {};
+      // The plan as it opened gives its words and counts no mistake, as an empty sheet does.
+      if (!Object.keys(got).length) { return { verdict: { kind: 'info', title: 'Лист пуст', text: PLAN.wrong[0].text }, rings: [] }; }
+      var w = PLAN.wrong.filter(function (x) { return !x.free && sameMap(x.state, got); })[0];
+      // A wrong state names its mistake in words alone: the format gives it no trap, so the role chip stays.
+      res = sameMap(got, PLAN.want) ? { kind: 'ok', text: PLAN.praise, ring: [] } : { kind: 'no', text: w ? w.text : PLAN.otherwise, ring: [] };
+    }
+    var V = res.kind === 'ok' ? { kind: 'ok', title: 'Верно', text: res.text } : { kind: 'no', title: 'Пока нет', text: res.text };
+    var patch = { verdict: V, rings: res.ring, ok: res.kind === 'ok', role: res.role || null };
+    if (res.kind === 'no') { patch.wrongN = (s.wrongN || 0) + 1; }
+    return patch;
+  }
+
+  check() { this.put(this.judgeStep(this.cur())); }
+
+  inkDown = (e) => {
+    var el = e.currentTarget;
+    this.inkEl = el;
+    var r = el.getBoundingClientRect();
+    var k = Number(el.getAttribute('data-w')) / r.width;
+    var p = [(e.clientX - r.left) * k, (e.clientY - r.top) * k];
+    try { el.setPointerCapture(e.pointerId); } catch (err) { /* no capture */ }
+    var s = this.cur();
+    if (s.tool === 'eraser') { this.erasing = { r: r, k: k }; this.eraseAt(p); return; }
+    this.ink = { r: r, k: k, pts: [p] };
+    this.setState(Object.assign({}, s, { live: toD(this.ink.pts) }));
+  };
+  inkMove = (e) => {
+    if (this.erasing) { var er = this.erasing; this.eraseAt([(e.clientX - er.r.left) * er.k, (e.clientY - er.r.top) * er.k]); return; }
+    var ink = this.ink;
+    if (!ink) { return; }
+    var p = [(e.clientX - ink.r.left) * ink.k, (e.clientY - ink.r.top) * ink.k];
+    var l = ink.pts[ink.pts.length - 1];
+    if (Math.hypot(p[0] - l[0], p[1] - l[1]) < 1.5) { return; }
+    ink.pts.push(p);
+    this.setState(Object.assign({}, this.cur(), { live: toD(ink.pts) }));
+  };
+  // A press released within 10 px over a part that takes a tap now is a tap, with no stroke: the step's mark, or the
+  // widget's own. Anything else is a stroke, scratch on every step. In the mockup a mouse is both pen and finger.
+  inkUp = () => {
+    if (this.erasing) { this.erasing = null; return; }
+    var ink = this.ink;
+    if (!ink) { return; }
+    this.ink = null;
+    var s = this.cur();
+    var st = mk(ink.pts);
+    if (Math.max(st.bb[2] - st.bb[0], st.bb[3] - st.bb[1]) < 10) {
+      var G = this.panelNow(s), at = this.inkEl && this.panelAt(this.inkEl), q = ink.pts[0];
+      var best = G && at ? landOn([q[0] - at.x, q[1] - at.y], G.parts, this.tapIds(s, G.parts)) : null;
+      if (best) { this.setState(Object.assign({}, s, { live: null })); this.tapPart(best); return; }
+    }
+    st.id = 'k' + (this.strokes = (this.strokes || 0) + 1);
+    var all = Object.assign({}, s.ink); all[s.stage] = (all[s.stage] || []).concat([st]);
+    var hist = Object.assign({}, s.hist); hist[s.stage] = (hist[s.stage] || []).concat(['i:' + st.id]);
+    this.setState(Object.assign({}, s, { ink: all, hist: hist, live: null }));
+  };
+  eraseAt(p) {
+    var s = this.cur();
+    var list = s.ink[s.stage] || [];
+    var keep = list.filter(function (st) { return !st.pts.some(function (q) { return Math.hypot(q[0] - p[0], q[1] - p[1]) < 12; }); });
+    if (keep.length !== list.length) {
+      // An erased stroke leaves the history too, so undo never takes another stroke in its place.
+      var gone = list.filter(function (st) { return keep.indexOf(st) < 0; }).map(function (st) { return 'i:' + st.id; });
+      var all = Object.assign({}, s.ink); all[s.stage] = keep;
+      var hist = Object.assign({}, s.hist); hist[s.stage] = (hist[s.stage] || []).filter(function (e) { return gone.indexOf(e) < 0; });
+      this.setState(Object.assign({}, s, { ink: all, hist: hist }));
+    }
+  }
+
+  renderVals() {
+    var self = this;
+    var phone = this.phone();
+    var s = this.cur();
+    var set = function (patch) { self.put(patch); };
+    var ANS = ['3', '4', '5', '6', '7'];
+    var TRAP = { '3': 'That is the tall tower. Add the rest.', '4': 'Count the cubes, not the squares.', '5': 'Count the tall tower down to the table.', '7': 'Every cube here is in sight.' };
+    var RUNG = ['Point at each tower and count it from the top cube down to the table.', 'Is any cube hidden here? Look for a cube high up with nothing in sight under it.', 'Add the towers behind, then the cubes in front.'];
+    var tried = s.tried || [], lastTry = tried[tried.length - 1];
+    if (s.stage === 'riddle') {
+      s.ok = !!s.pick1;
+      s.verdict = s.pick1 ? { kind: 'keep', title: 'Запомнено', text: 'Выбор — ' + s.pick1 + '. Сохраним его и вернёмся к нему в конце.' } : null;
+    }
+    if (s.stage === 'recog') {
+      var WHY = ['', 'That one asks what the building looks like — it is Seen from above, from behind.', 'That one counts squares in a flat figure — it is How many triangles or squares.'];
+      s.ok = s.recog === 0;
+      s.verdict = s.recog === null ? null : (s.ok ? { kind: 'ok', title: 'Верно', text: 'Yes! A building of cubes, and how many cubes — the hidden ones too.' } : { kind: 'no', title: 'Пока нет', text: WHY[s.recog] });
+    }
+    if (s.stage === 'solo') {
+      var wrongs = tried.filter(function (x) { return x !== '6'; });
+      s.ok = tried.indexOf('6') >= 0;
+      s.wrongN = wrongs.length;
+      s.verdict = lastTry === undefined ? null : (s.ok ? { kind: 'ok', title: 'Верно', text: 'Yes! 4 behind and 2 in front, and no cube hides here.' }
+        : { kind: 'no', title: 'Пока нет', text: 'Выбран ответ: ' + lastTry + '. ' + TRAP[lastTry], rung: { label: 'Подсказка ' + Math.min(wrongs.length, 3), text: RUNG[Math.min(wrongs.length, 3) - 1] } });
+    }
+    if (s.stage === 'fork' && s.step === 1 && s.forkPick !== null) {
+      var fp = FORKS[s.forkPick];
+      s.ok = !!fp.right;
+      // An option's words are a line of Pip's, with no verdict box: the option's button takes the right or wrong tone.
+      s.verdict = null;
+    }
+
+    var L = phone ? {
+      w: 390, h: 844, barW: 358, sheetScroll: 'auto', sheetX: 68, sheetY: 72, sheetW: 306, sheetH: 430, pad: 12, gap: 10, dot: '16px 16px',
+      paperPad: '10px 12px', paperGap: 6, stmt: 16, instr: 13.5, instrIcon: 14, instrMin: 36, lineMargin: '0 -8px',
+      panelX: 0, panelY: 514, panelW: 390, panelH: 330, panelPad: 16, panelRadius: '28px 28px 0 0',
+      toolX: 8, toolY: 170, wGap: 8, wPad: '10px 6px 8px', optsRight: 72, optGap: 4, optSize: 36, inkW: 2.4,
+      thumbGap: 6, thumbPad: 6, thumbPic: 52, picW: 62, picH: 48, thumbFont: 11.5, signFont: 12.5, trickW: 282, trickPad: 14, trickTitle: 22, trickHand: 19, avatar: 36, bubbleFont: 15,
+      endCircle: 48, endTitleMt: 12, endTitleH: 32, endTitleF: 26, endGap: 18, scrim: 'rgba(0,0,0,0.25)', saidFont: 11.5, saidRoom: 30
+    } : {
+      w: 1194, h: 834, barW: 700, sheetScroll: 'hidden', sheetX: 84, sheetY: 78, sheetW: 678, sheetH: 740, pad: 24, gap: 18, dot: '24px 24px',
+      paperPad: '14px 18px', paperGap: 8, stmt: 24, instr: 16, instrIcon: 17, instrMin: 22, lineMargin: '0',
+      panelX: 778, panelY: 78, panelW: 400, panelH: 740, panelPad: 20, panelRadius: '28px',
+      toolX: 16, toolY: 318, wGap: 16, wPad: '18px 16px 16px', optsRight: 76, optGap: 8, optSize: 48, inkW: 3,
+      thumbGap: 14, thumbPad: 12, thumbPic: 104, picW: 110, picH: 84, thumbFont: 15, signFont: 14, trickW: 470, trickPad: 22, trickTitle: 28, trickHand: 24, avatar: 44, bubbleFont: 16.5,
+      endCircle: 56, endTitleMt: 14, endTitleH: 36, endTitleF: 30, endGap: 28, scrim: 'transparent', saidFont: 13, saidRoom: 34
+    };
+
+    var ST = [
+      { key: 'riddle', name: 'Загадка', desc: 'нажми карточку, как думаешь — без оценки', mins: '2 мин', chip: { bg: '#FFF0E0', fg: '#A14700' } },
+      { key: 'key', name: 'Ключ', desc: 'найди кубик над спрятанным, зачеркни видные, выбери число, запиши план', mins: '5 мин', chip: { bg: '#E5F0FF', fg: '#0058B8' } },
+      { key: 'fork', name: 'Развилка', desc: 'что на дне кубика? — примерь каждое', mins: '2 мин', chip: { bg: '#E5F0FF', fg: '#0058B8' } },
+      { key: 'solo', name: 'Сам', desc: 'задачи на листе, лесенка подсказок', mins: '4 мин', chip: { bg: '#E3F5E8', fg: '#1F7A35' } },
+      { key: 'recog', name: 'Узнай', desc: 'найди похожую задачу, не решая', mins: '1 мин', chip: { bg: '#E3F5E8', fg: '#1F7A35' } },
+      { key: 'box', name: 'Шкатулка', desc: 'отметь кубик и число, объясни, сохрани приём', mins: '1 мин', chip: { bg: '#F1EBFD', fg: '#5B2FB0' } }
+    ];
+    var idx = 6;
+    for (var i = 0; i < ST.length; i++) { if (ST[i].key === s.stage) { idx = i; } }
+    var isEnd = s.stage === 'end';
+    var cur = isEnd ? null : ST[idx];
+
+    var POINT = { 'riddle-1': ['back-2'], 'key-1': ['back-1'], 'key-2': ['back-1'], 'key-3': ['back-2-2'], 'key-4': ['plan-back-2'], 'fork-1': ['die-top'], 'fork-2': ['die-front'], 'box-1': ['back-2'], 'box-2': ['back-1-2'] };
+    var pointAt = s.hint && !s.ok ? (POINT[s.stage + '-' + s.step] || []) : [];
+    var plain = function (t) { return [{ t: t, hit: '' }]; };
+
+    var tapNow = this.checkOf(s);
+    var drawStage = !isEnd && s.stage !== 'riddle' && s.stage !== 'recog' && !(s.stage === 'box' && s.boxed);
+    var v = {
+      stageLine: isEnd ? 'Урок пройден · 6 из 6' : (cur.name + ' · ' + (idx + 1) + ' из 6'),
+      dots: ST.map(function (x, j) { return { w: j === idx ? 22 : 14, bg: j < idx ? '#34C759' : (j === idx ? '#0071E3' : 'rgba(118,118,128,0.24)') }; }),
+      stagesOpen: s.pop === 'stages',
+      toggleStages: function () { set({ pop: s.pop === 'stages' ? null : 'stages' }); },
+      // The adult's card opens from the foot of the stages' pop-over, in the lesson and on its end alike.
+      openAdult: function () { set({ pop: 'adult' }); },
+      stagesAct: !isEnd, stagesDone: isEnd,
+      closePop: function () { set({ pop: null }); },
+      restart: function () { self.setState(Object.assign(self.defaults(), { stage: 'riddle' })); },
+      canDraw: drawStage, cursor: s.tool === 'eraser' ? 'cell' : 'crosshair',
+      inkAria: tapNow ? (tapNow.parts[0].indexOf('box-') === 0 ? 'Лист: перо — черновик; нажми карточку' : (tapNow.one ? 'Лист: перо — черновик; нажми кубик' : 'Лист: перо — черновик; нажми кубик — зачеркнуть, ещё раз — снять'))
+        : (this.plansNow(s) ? 'Лист: перо — черновик; нажми клетку плана, потом карточку' : 'Лист: перо — черновик'),
+      pen: function () { set({ tool: 'pen' }); }, eraser: function () { set({ tool: 'eraser' }); },
+      penOn: s.tool === 'pen' ? 'true' : 'false', eraserOn: s.tool === 'eraser' ? 'true' : 'false',
+      penBg: s.tool === 'pen' ? '#0071E3' : 'transparent', penFg: s.tool === 'pen' ? '#FFFFFF' : '#1D1D1F',
+      eraserBg: s.tool === 'eraser' ? '#0071E3' : 'transparent', eraserFg: s.tool === 'eraser' ? '#FFFFFF' : '#1D1D1F',
+      undo: function () { self.undo(); },
+      demoWrong: function () { self.runDemo('wrong', false); },
+      demoRight: function () { self.runDemo('right', false); },
+      paths: (s.ink[s.stage] || []).map(function (st) { return { d: st.d }; }),
+      hasLive: !!s.live, live: s.live || '',
+      showPaper: !isEnd, chip: cur ? { text: cur.name, bg: cur.chip.bg, fg: cur.chip.fg } : { text: '', bg: '', fg: '' },
+      showLadder: false, ladderText: '', ladder: [], segs: [], hasInstr: true, instr: '',
+      showPanel: false, showThumbs: false, thumbs: [], showSigns: false, signs: [], hasSaid: false, said: '',
+      showTrick: false, widgetAria: '', isEnd: isEnd, showOpts: false, optsOpen: false, optsOpenAttr: 'false', opts: [], toggleOpts: null,
+      doneChips: ST.map(function (x) { return { text: x.name }; }),
+      pipSub: isEnd ? 'урок пройден' : ('ведёт урок · ' + cur.name),
+      showSteps: false, stepN: s.step, stepBars: [], role: '', roleBg: '#E5F0FF', roleFg: '#0058B8',
+      bubbles: [], callAdult: false,
+      pointing: false, pointText: '', hasChoices: false, choicesCaption: '', choicesDir: 'column', choiceFlex: 'none', choiceAlign: 'left', choices: []
+    };
+
+    var choice = function (text, picked, state, pick) {
+      var c = { bg: '#FFFFFF', fg: '#1D1D1F', ring: 'inset 0 0 0 1px #D1D1D6' };
+      if (picked && state === 'right') { c = { bg: '#E3F5E8', fg: '#1F5F2C', ring: 'inset 0 0 0 2px #248A3D' }; }
+      if (picked && state === 'wrong') { c = { bg: '#FFF1EB', fg: '#9F2A00', ring: 'inset 0 0 0 2px #C93400' }; }
+      if (picked && state === 'neutral') { c = { bg: '#E5F0FF', fg: '#0058B8', ring: 'inset 0 0 0 2px #0071E3' }; }
+      return { text: text, pick: pick, pressed: picked ? 'true' : 'false', bg: c.bg, fg: c.fg, ring: c.ring };
+    };
+
+    var pip = [], hintText = '', nextLabel = 'Дальше', nextOff = false, afterOk = [];
+    var RIDDLE = 'Each cube stands on the table or on a cube. Pip’s building stands on 4 squares, two in front and two behind. How many cubes are there?';
+
+    if (s.stage === 'riddle') {
+      v.segs = plain(RIDDLE);
+      v.instr = 'Tap the card you think.';
+      pip = ['I built a little house of cubes on 4 squares. How many cubes did I use? Just try — there is no score for this one.'];
+      nextOff = !s.ok;
+      hintText = 'Count this tower from its top cube down to the table.';
+    }
+
+    if (s.stage === 'key') {
+      var stp = s.step;
+      v.segs = plain('Each cube stands on the table or on a cube. Pip’s building stands on 5 squares: three behind, and two in front on the right. How many cubes are there?');
+      var KS = [
+        { role: 'Заметить', instr: 'Tap a cube that must stand on a cube you cannot see.', pip: 'Every cube stands on the table or on another cube. One cube here stands on a cube nobody can see. Tap it, and I’ll ring it.', hint: 'This tower has 2 cubes, and you can see both. Is there a cube high up whose cube below you cannot see?' },
+        { role: 'Проба', instr: 'Tap each other cube you can see to cross it out. Tap again to take a cross off.', pip: 'Now mark what you can see: cross out each cube, tower by tower, from the top down to the table.', hint: 'Start here, and go tower by tower, down to the table.' },
+        { role: 'Вывод', instr: 'Tap the card that tells how many cubes there are.', pip: 'You crossed out the cubes you can see, and ringed one more. How many cubes does my building have? Tap the card.', hint: 'What holds this cube up?' },
+        { role: 'Запись', instr: 'Tap a square of the plan, then the card of how many cubes stand on it.', pip: 'Now draw it as in your notebook: the floor seen from above, and on each square how many cubes stand there.', hint: 'Count the tower on this square from its top cube down to the table.' }
+      ];
+      var ks = KS[stp - 1];
+      v.instr = ks.instr; pip = [ks.pip]; hintText = ks.hint;
+      v.showSteps = true;
+      var trapRole = s.role === 'trap';
+      v.role = trapRole ? 'Ловушка' : ks.role;
+      v.roleBg = trapRole ? '#FFF1EB' : '#E5F0FF'; v.roleFg = trapRole ? '#C93400' : '#0058B8';
+      v.stepBars = KS.map(function (x, j) { return { bg: j < stp ? '#0071E3' : 'rgba(118,118,128,0.24)' }; });
+      nextLabel = stp < 4 ? 'Следующий шаг' : 'К развилке';
+    }
+
+    if (s.stage === 'fork') {
+      var picked = s.forkPick;
+      if (s.step === 1) {
+        v.segs = plain('On a die, the top and the bottom always add up to 7. What is on the bottom of Pip’s die?');
+        v.instr = 'What shall Pip try on the bottom? Tap your choice in Pip’s panel.';
+        pip = ['Let’s put each choice on the bottom of my die and see if it fits.'];
+        hintText = 'Hold up fingers: what makes 7 with the top?';
+        v.hasChoices = true; v.choicesCaption = 'Выбор';
+        v.choices = FORKS.map(function (f, j) { return choice(f.text, picked === j, f.right ? 'right' : 'wrong', function () { set({ forkPick: j, verdict: null, rings: [], ok: false, role: null }); }); });
+        // Options of a few signs stand in one row, as app lays them.
+        v.choicesDir = 'row'; v.choiceFlex = '1'; v.choiceAlign = 'center';
+        if (picked !== null) { afterOk.push(FORKS[picked].say); }
+        nextLabel = 'Следующий шаг';
+      } else {
+        v.segs = plain('The front and the back add up to 7 too. How many dots are on the back?');
+        v.instr = 'Tap the card of the dots on the back.';
+        pip = ['The bottom has 1. Now the back: it is across from the front. Tap its card.'];
+        hintText = 'Which face is across from the back? Count its dots.';
+      }
+    }
+
+    if (s.stage === 'solo') {
+      v.showLadder = true; v.ladderText = 'Задача 1 из 4';
+      v.ladder = [0, 1, 2, 3].map(function (j) { return { bg: j === 0 ? '#0071E3' : '#FFFFFF', ring: j > 0 ? 'inset 0 0 0 1.5px #C7C7CC' : 'none' }; });
+      v.segs = plain('Each cube stands on the table or on a cube. The building stands on 4 squares, two in front and two behind. How many cubes are there?');
+      v.instr = 'Draw on the sheet if it helps. Then choose the answer.';
+      pip = ['Your turn. The answer goes in the blue button.'];
+      nextOff = !s.ok;
+      v.showOpts = true; v.optsOpen = !!s.opts; v.optsOpenAttr = s.opts ? 'true' : 'false';
+      v.toggleOpts = function () { set({ opts: !s.opts }); };
+      v.opts = ANS.map(function (n) {
+        var was = tried.indexOf(n) >= 0, right = was && n === '6', bad = was && !right, off = s.ok || bad;
+        return {
+          label: n, pressed: was ? 'true' : 'false', off: off ? 'true' : 'false', cursor: off ? 'default' : 'pointer',
+          bg: right ? '#248A3D' : (bad ? '#FFF1E6' : '#FFFFFF'), fg: right ? '#FFFFFF' : (bad ? '#A04100' : '#1D1D1F'),
+          ring: right ? 'none' : (bad ? 'inset 0 0 0 2px #FF9500' : '0 0 0 0.5px rgba(0,0,0,0.08), 0 1px 3px rgba(0,0,0,0.08)'),
+          strike: bad ? 'line-through' : 'none',
+          pick: function () { if (off) { return; } set({ tried: tried.concat([n]), hint: false, ok: n === '6' }); }
+        };
+      });
+      hintText = 'Trick: Count in order — tower by tower, from the top cube down to the table.';
+      if (s.ok) {
+        v.hasChoices = true; v.choicesCaption = 'Какой приём помог?';
+        var TECH = [['count-in-order', 'Count in order'], ['draw', 'Draw it'], ['try', 'Try and check']];
+        v.choices = TECH.map(function (t) { return choice(t[1], s.tech === t[0], 'neutral', function () { set({ tech: t[0] }); }); });
+        if (s.tech) { pip = ['Good. That trick goes with you to the next task.']; }
+      }
+    }
+
+    if (s.stage === 'recog') {
+      v.segs = plain('Which task is like today’s?');
+      v.instr = 'Tap it. Don’t solve it — just find it.';
+      v.showThumbs = true;
+      var TH = [
+        { kind: 'cubes', text: 'Each cube stands on the table or on a cube. How many cubes are in Ben’s building?' },
+        { kind: 'top', text: 'What does the building look like from above?' },
+        { kind: 'squares', text: 'How many squares are in the picture?' }
+      ];
+      v.thumbs = TH.map(function (t, j) {
+        var on = s.recog === j;
+        return { hit: 'th' + j, text: t.text, isCubes: t.kind === 'cubes', isTop: t.kind === 'top', isSquares: t.kind === 'squares',
+          pressed: on ? 'true' : 'false', ring: on ? (j === 0 ? '0 0 0 3px #34C759' : '0 0 0 3px #FF9F0A') : '0 0 0 0.5px rgba(0,0,0,0.06)',
+          pick: function () { set({ recog: j }); } };
+      });
+      pip = ['Which task is like today’s? No need to solve it — just tap it.'];
+      nextOff = !s.ok;
+      hintText = 'Look for cubes to count, or a die.';
+      if (s.ok) {
+        v.showSigns = true;
+        v.signs = [{ text: 'a building of cubes on squares, or a die' }, { text: 'how many cubes? · how many dots can you not see?' }, { text: 'the top and the bottom add up to seven' }];
+      }
+    }
+
+    if (s.stage === 'box') {
+      // The lesson's file cannot name the riddle's guess: Шкатулка neither recalls it nor tags its card.
+      if (!s.boxed) {
+        v.segs = plain(RIDDLE);
+        var b1 = s.step === 1;
+        v.instr = b1 ? 'Tap the cube that stands on a cube you cannot see.' : 'Tap the card that tells how many cubes there are.';
+        pip = [b1 ? 'My little house again! First: which cube stands on a cube nobody can see? Tap it.' : 'Now how many cubes are there? Tap the card.'];
+        hintText = b1 ? 'This tower has 2 cubes, and you can see both. Which cube high up stands on a cube you cannot see?' : 'What holds this cube up?';
+        if (s.ok && !b1) {
+          pip = ['Why 6? Tell your grown-up — or choose the reason.'];
+          v.hasChoices = true; v.choicesCaption = 'Выбор';
+          var EX = [['A cube cannot float: one hides under it', 'right'], ['I counted the cubes I can see', 'wrong'], ['I counted the squares', 'wrong'], ['I told my grown-up', 'right']];
+          v.choices = EX.map(function (e, j) { return choice(e[0], s.explain === j, e[1], function () { set({ explain: j }); }); });
+          if (s.explain === 1) { afterOk.push('And the cube under the one you ringed? Nobody sees it, but it is there.'); }
+          if (s.explain === 2) { afterOk.push('A square can hold a tower of two. Count the cubes on it.'); }
+          if (s.explain === 0 || s.explain === 3) { afterOk.push('That’s it — count each tower down to the table, the hidden cube too.'); }
+          nextLabel = 'Положить приём в шкатулку';
+          nextOff = !(s.explain === 0 || s.explain === 3);
+        }
+      } else {
+        v.segs = plain('Your trick box');
+        v.hasInstr = false;
+        v.showTrick = true;
+        pip = ['Count in order helped again: tower by tower, from the top cube down to the table.'];
+      }
+    }
+
+    // The panel itself, with the widget's own marks and the program's over it.
+    var G = { W: 0, H: 0, polys: [], rects: [], texts: [], hits: [], chosen: [], marks: [], shown: [], tags: [] };
+    var N = this.panelNow(s);
+    if (N) {
+      var P = N.P, parts = N.parts, progNow = self.progOf(s), chosen = (s.chosen || {})[s.stage] || null;
+      var planned = N.scene === 'key' || N.scene === 'plan';
+      v.showPanel = true;
+      v.widgetAria = 'Виджет «Тела»: ' + (/^fork/.test(N.scene) ? 'кубик с точками и его дно' : 'постройка из кубиков' + (N.scene === 'plan' ? ', план' : '')) + ', коробка Пипа';
+      // Where the scene lays the plan or keeps its room, the panel keeps a line under it for the widget's words.
+      G.W = phone ? 298 : 630; G.H = P.H + (planned ? L.saidRoom : 0);
+      G.polys = P.p.map(function (q) { return { d: q[0], fill: q[1], stroke: q[2], sw: q[3], op: q[4] }; });
+      G.rects = P.r.map(function (q) { return { x: q[0], y: q[1], w: q[2], h: q[3], rx: q[4], fill: q[5], stroke: q[6], sw: q[7], dash: q[8], op: 1 }; });
+      G.texts = P.t.map(function (q) { return { x: q[0], y: q[1], size: q[2], weight: q[3], text: q[4] }; });
+      if (N.scene === 'plan') {
+        // The square chosen, tinted under its number, and the numbers written, as solids draws them.
+        if (s.square && parts['plan-' + s.square]) { var cs = parts['plan-' + s.square]; G.rects.push({ x: cs.x + 2, y: cs.y + 2, w: cs.w - 4, h: cs.h - 4, rx: 0, fill: '#FBE3A6', stroke: 'none', sw: 0, dash: 'none', op: 1 }); }
+        Object.keys(s.filled || {}).forEach(function (sq) { var q = parts['plan-' + sq]; if (q) { G.texts.push({ x: q.x + q.w / 2, y: q.y + q.h / 2, size: phone ? 20 : 30, weight: 700, text: String(s.filled[sq]) }); } });
+        v.hasSaid = !!s.said; v.said = s.said ? SAID[s.said] : '';
+      }
+      var holds = function (id) { return progNow.some(function (m) { return m.place === id; }); };
+      var takes = this.tapIds(s, parts);
+      G.hits = Object.keys(parts).filter(function (id) { return /^(back|front)-\d-\d$/.test(id) || isCard(id) || isSquare(id) || /^die-/.test(id) || id === 'face-bottom'; }).map(function (id) {
+        var q = parts[id], on = takes.indexOf(id) >= 0, aria = q.label;
+        if (isSquare(id) && s.filled && s.filled[id.slice(5)]) { aria = aria.replace('пусто', 'написано ' + s.filled[id.slice(5)]); }
+        if (holds(id)) { aria += progNow.some(function (m) { return m.place === id && m.mark === 'cross_out'; }) ? ' — зачёркнут' : ' — в кольце'; }
+        if (chosen === id || (s.stage === 'riddle' && s.pick1 && id === 'box-' + s.pick1)) { aria += ' — выбрана'; }
+        return { id: id, x: r1(q.x), y: r1(q.y), w: r1(q.w), h: r1(q.h), aria: aria, pressed: (holds(id) || chosen === id) ? 'true' : 'false', tab: on ? '0' : '-1', cursor: on ? 'pointer' : 'default', tap: on ? function () { self.tapPart(id); } : null };
+      });
+      // The widget's own blue ring round a card it chose.
+      var pickId = s.stage === 'riddle' && s.pick1 ? 'box-' + s.pick1 : chosen;
+      if (pickId && parts[pickId]) { var cq = parts[pickId]; G.chosen = [{ x: cq.x, y: cq.y, w: cq.w, h: cq.h }]; }
+      // The program's marks: a cube crossed out faded within its faces in sight, its cross about their middle; a ring
+      // along a cube's outline, or round a card's box; an orange ring round each part with a wrong mark, outside a card's
+      // ring, and on a cube a wider stroke along its outline drawn under the marks, so that the child's ring shows within it.
+      var RW = phone ? 2.5 : 3.5, RING = phone ? 4 : 6;
+      var around = function (q, out, color, sw) {
+        if (q.outline) { return { d: polyD(q.outline), fill: 'none', fop: 0, stroke: color, sw: sw + 1.5 + 2 * (out - RING) }; }
+        return { d: roundD(q.x - out, q.y - out, q.w + 2 * out, q.h + 2 * out, 10), fill: 'none', fop: 0, stroke: color, sw: sw };
+      };
+      (s.rings || []).forEach(function (id) { var q = parts[id]; if (q) { G.marks.push(around(q, RING + 3, '#FF9F0A', 3)); } });
+      progNow.forEach(function (m) {
+        var q = parts[m.place];
+        if (!q) { return; }
+        if (m.mark === 'cross_out') {
+          var c = innerOf(q), half = Math.min(0.26 * Math.min(q.w, q.h), 0.75 * c[2]);
+          G.marks.push({ d: polyD(q.outline || [[[q.x, q.y], [q.x + q.w, q.y], [q.x + q.w, q.y + q.h], [q.x, q.y + q.h]]]), fill: '#FFFFFF', fop: 0.6, stroke: 'none', sw: 0 });
+          G.marks.push({ d: 'M' + r1(c[0] - half) + ' ' + r1(c[1] - half) + ' L' + r1(c[0] + half) + ' ' + r1(c[1] + half) + ' M' + r1(c[0] + half) + ' ' + r1(c[1] - half) + ' L' + r1(c[0] - half) + ' ' + r1(c[1] + half), fill: 'none', fop: 0, stroke: '#3A3A3C', sw: phone ? 2.2 : 3 });
+        } else { G.marks.push(around(q, RING, '#1D8F4E', RW)); }
+      });
+      // The tag goes over the topmost part shown.
+      var clampX = function (x) { return Math.max(54, Math.min(G.W - 54, x)); };
+      var top = pointAt.filter(function (id) { return parts[id]; }).sort(function (x, y) { return parts[x].y - parts[y].y; })[0];
+      G.shown = pointAt.map(function (id) {
+        var b = parts[id];
+        if (!b) { return null; }
+        var hasTag = id === top;
+        return { x: r1(b.x - 4), y: r1(b.y - 4), w: r1(b.w + 8), h: r1(b.h + 8), hasTag: hasTag, tagX: r1(clampX(b.x + b.w / 2)), tagY: r1(Math.max(-8, b.y - 24)) };
+      }).filter(Boolean);
+      if (s.stage === 'riddle' && s.pick1 && parts['box-' + s.pick1]) { var tb = parts['box-' + s.pick1]; G.tags = [{ x: r1(tb.x + tb.w / 2), y: r1(tb.y - 16), bg: '#0071E3', text: 'мой выбор' }]; }
+    }
+
+    // On the phone the panel may be taller than the room under the statement: the sheet scrolls, as it does, and the ink covers what it scrolls to.
+    v.inkH = phone ? Math.max(L.sheetH, 230 + G.H) + 'px' : '100%';
+
+    if (isEnd) { pip = ['Well done! You found the cubes nobody can see — and the dots under a die.']; }
+
+    v.bubbles = pip.map(function (t) { return { text: t }; });
+    if (s.hint && hintText && !s.ok) { v.bubbles.push({ text: hintText }); }
+    v.pointing = pointAt.length > 0;
+    v.pointText = 'макет · Пип вызвал у виджета highlight(' + pointAt.map(function (id) { return '"' + id + '"'; }).join(', ') + ')';
+
+    var V = s.verdict;
+    var VC = { ok: ['#E3F5E8', '#1F7A35'], no: ['#FFF1EB', '#C93400'], info: ['#F2F2F7', '#6E6E73'], keep: ['#E5F0FF', '#0058B8'] };
+    v.verdict = V ? { show: true, title: V.title, text: V.text, bg: VC[V.kind][0], fg: VC[V.kind][1], hasRung: !!V.rung, rungLabel: V.rung ? V.rung.label : '', rung: V.rung ? V.rung.text : '' } : { show: false, title: '', text: '', bg: '', fg: '', hasRung: false, rungLabel: '', rung: '' };
+    afterOk.forEach(function (t) { v.bubbles.push({ text: t }); });
+    v.callAdult = !s.ok && (s.wrongN || 0) >= 3;
+
+    // Check judges step 2 on its marks and step 4 on the widget's state; a single choice is judged at its tap.
+    var canCheck = drawStage && !s.ok && s.stage === 'key' && (s.step === 2 || s.step === 4);
+    v.showHint = !isEnd && !s.ok && !s.hint && !!hintText && !(s.stage === 'fork' && s.step === 1 && s.forkPick !== null);
+    v.showDemo = drawStage && !s.ok;
+    v.askHint = function () { set({ hint: true }); };
+    if (canCheck) {
+      v.primaryLabel = 'Проверить';
+      v.primary = function () { self.check(); };
+      nextOff = false;
+    } else if (isEnd) {
+      v.primaryLabel = 'Следующий урок'; v.primary = v.restart; nextOff = false;
+    } else {
+      if ((s.stage === 'fork' || tapNow) && !s.ok) { nextOff = true; }
+      v.primaryLabel = nextLabel;
+      v.primary = function () {
+        if (nextOff) { return; }
+        var fresh = { verdict: null, rings: [], ok: false, wrongN: 0, hint: false, role: null, pop: null };
+        // A stage entered afresh opens at its first step, with none of its marks, numbers or choices from an earlier pass.
+        var enter = function (stage) { var prog = Object.assign({}, s.prog), ch = Object.assign({}, s.chosen), ink = Object.assign({}, s.ink), hist = Object.assign({}, s.hist); prog[stage] = []; ch[stage] = null; ink[stage] = []; hist[stage] = []; return Object.assign(fresh, { stage: stage, step: 1, prog: prog, chosen: ch, ink: ink, hist: hist, filled: {}, square: null, said: null }); };
+        // Moving on fixes the stage's marks: they stay drawn, read on every later step of the stage, and take no tap.
+        var fixed = function () { var prog = Object.assign({}, s.prog); prog[s.stage] = self.progOf(s).map(function (m) { return Object.assign({}, m, { fixed: true }); }); return prog; };
+        if (s.stage === 'riddle') { set(enter('key')); }
+        else if (s.stage === 'key') {
+          if (s.step < 4) { set(Object.assign(fresh, { step: s.step + 1, prog: fixed() })); }
+          else { set(Object.assign(enter('fork'), { forkPick: null })); }
+        }
+        else if (s.stage === 'fork') {
+          if (s.step === 1) { set(Object.assign(fresh, { step: 2 })); }
+          else { set(enter('solo')); }
+        }
+        else if (s.stage === 'solo') { set(enter('recog')); }
+        else if (s.stage === 'recog') { set(Object.assign(enter('box'), { boxed: false, explain: null })); }
+        else if (s.stage === 'box') {
+          if (!s.boxed && s.step === 1) { set(Object.assign(fresh, { step: 2, prog: fixed() })); }
+          else if (!s.boxed) { set({ boxed: true, verdict: null, rings: [] }); }
+          else { set(enter('end')); }
+        }
+      };
+    }
+    v.primaryOff = nextOff ? 'true' : 'false';
+    v.primaryBg = nextOff ? 'rgba(118,118,128,0.12)' : '#0071E3';
+    v.primaryFg = nextOff ? '#8E8E93' : '#FFFFFF';
+    v.primaryCursor = nextOff ? 'default' : 'pointer';
+
+    v.popOpen = !!s.pop;
+    v.popIsStages = s.pop === 'stages'; v.popIsAdult = s.pop === 'adult';
+    v.popTitle = s.pop === 'stages' ? 'Этапы урока' : 'Для взрослого';
+    v.popSub = s.pop === 'stages' ? (isEnd ? 'около 15 минут · все пройдены' : 'около 15 минут · пройденные можно повторить') : 'Cubes and dice · 2 минуты чтения';
+    var sheet = 'position: absolute; left: 0; bottom: 0; width: 390px; max-height: 640px; border-radius: 28px 28px 0 0;';
+    if (phone) { v.popStyle = sheet; }
+    else if (s.pop === 'stages') { v.popStyle = 'position: absolute; left: 16px; top: 68px; width: 400px; max-height: 560px; border-radius: 18px;'; }
+    else { v.popStyle = 'position: absolute; left: 246px; top: 300px; width: 460px; max-height: 518px; border-radius: 18px;'; }
+
+    v.stageItems = ST.map(function (x, j) {
+      var state = j < idx ? 'done' : (j === idx ? 'now' : 'todo');
+      return {
+        name: (j + 1) + ' · ' + x.name, desc: x.desc, mins: x.mins, current: state === 'now' ? 'step' : 'false',
+        bg: state === 'now' ? '#E5F0FF' : 'transparent',
+        mark: state === 'done' ? '✓' : String(j + 1),
+        dotBg: state === 'done' ? '#34C759' : (state === 'now' ? '#0071E3' : '#FFFFFF'),
+        dotFg: state === 'todo' ? '#6E6E73' : '#FFFFFF',
+        dotRing: state === 'todo' ? 'inset 0 0 0 1.5px #C7C7CC' : 'none',
+        jump: function () { var prog = Object.assign({}, s.prog), ch = Object.assign({}, s.chosen), ink = Object.assign({}, s.ink), hist = Object.assign({}, s.hist); prog[x.key] = []; ch[x.key] = null; ink[x.key] = []; hist[x.key] = []; set({ stage: x.key, step: 1, prog: prog, chosen: ch, ink: ink, hist: hist, filled: {}, square: null, said: null, pop: null, hint: false, verdict: null, rings: [], ok: false, wrongN: 0, role: null, tech: null, explain: null, boxed: false, tried: [], recog: null, opts: false, forkPick: null }); }
+      };
+    });
+    var sec = function (title, text, items, drawing) { return { title: title, hasText: !!text, text: text || '', hasItems: !!items, items: (items || []).map(function (t) { return { text: t }; }), hasDrawing: !!drawing }; };
+    v.adult = [
+      sec('Идея урока', 'Count tower by tower, from the top cube down to the table — a cube high up must stand on something, so it tells of a cube you cannot see. On a die, the top and the bottom make 7, and so do the front and the back.'),
+      sec('Как нарисовать на бумаге', 'Draw the floor’s squares from above and write in each how many cubes stand on it, then add them up.', null, true),
+      sec('Как узнать такую задачу', null, ['a building of cubes on squares, or a die', 'how many cubes? · how many dots can you not see?', 'the top and the bottom add up to seven']),
+      sec('Спрашивать, а не подсказывать', null, ['“Could this cube float in the air?”', '“How many cubes are in this tower, down to the table?”', '“What makes 7 with the top?”']),
+      sec('Частые ошибки и что сказать', null, ['Counts only the cubes in sight — “What holds up this cube?”', 'Counts the towers or the squares — “Count the cubes, not the squares.”', 'Misses a cube — “Point and count again, tower by tower.”', 'Answers another face — “Which face is across from the one asked?”', 'Answers 7 — “7 is the two faces together.”']),
+      sec('Не стоит', null, ['count for the child', 'take the building apart before the child has counted', 'say the answer']),
+      sec('Игра на 5 минут без экрана', 'Build with real cubes, hide one under others, and let the child count; turn a real die over and check that the top and the bottom make 7.'),
+      sec('Как хвалить', 'The way, not the answer — “You found the cube nobody can see.”')
+    ];
+
+    return { L: L, v: v, G: G, inkDown: this.inkDown, inkMove: this.inkMove, inkUp: this.inkUp };
+  }
+}
+</script>
+</body>
+</html>
