@@ -57,7 +57,7 @@ body{margin:0}
 <span aria-hidden="true" style="position: absolute; bottom: -9px; right: 14px; height: 18px; padding: 0 8px; border-radius: 9px; background: #F2F2F7; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.1); font-size: 10.5px; font-weight: 600; line-height: 18px; color: #8E8E93; white-space: nowrap; z-index: 1">макет · виджет «Дерево» · монеты · MCP</span>
 <sc-if value="{{G.barOn}}" hint-placeholder-val="{{ false }}">
 <div style="position: absolute; left: {{G.barX}}px; top: {{G.barY}}px; display: flex; gap: 6px; z-index: 1">
-<sc-for list="{{G.barButtons}}" as="bb" hint-placeholder-count="2"><button type="button" data-hit="{{bb.id}}" onClick="{{bb.tap}}" style="height: {{G.barH}}px; padding: 0 10px; border: 0; border-radius: 8px; background: rgba(118,118,128,0.12); color: #1D1D1F; font-family: inherit; font-size: {{G.barFont}}px; font-weight: 600; cursor: pointer">{{bb.text}}</button></sc-for>
+<sc-for list="{{G.barButtons}}" as="bb" hint-placeholder-count="2"><button type="button" data-hit="{{bb.id}}" onClick="{{bb.tap}}" style="height: {{G.barH}}px; padding: 0 14px; border: 0; border-radius: 18px; background: rgba(118,118,128,0.12); color: #1D1D1F; font-family: inherit; font-size: {{G.barFont}}px; font-weight: 600; cursor: pointer">{{bb.text}}</button></sc-for>
 </div>
 </sc-if>
 <div aria-hidden="true" style="position: absolute; left: 12px; right: 12px; top: {{G.sepY}}px; height: 1px; background: #E5E5EA; display: {{G.sepShow}}"></div>
@@ -426,7 +426,7 @@ var CHECK = {
     tap: 'loop', one: true, others: 'ignored', parts: OPT(['2', '3', '4', '6']), places: [loop('option-3')],
     praise: 'Three coins: 5, 2 and 1. No two coins of the purse make 8.',
     wrong: [
-      { place: 'option-4', mark: 'loop', trap: true, text: 'Four coins pay 8 too: 5, 1, 1, 1. Count the coins in Pip’s tray.' },
+      { place: 'option-4', mark: 'loop', trap: true, text: '5, 1, 1, 1 pays 8 too, but with more coins. Count the coins in Pip’s tray.' },
       { place: 'option-2', mark: 'loop', trap: true, text: 'Which two coins make 8 exactly? 5 and 5 make 10.' },
       { place: 'option-6', mark: 'loop', trap: true, text: 'That is every coin in the purse.' }
     ],
@@ -434,7 +434,7 @@ var CHECK = {
   },
   'fork-2': {
     tap: 'loop', one: true, parts: OPT(['2', '3', '4']), places: [loop('option-4')],
-    praise: 'Four coins of 2: 2, 4, 6, 8. The biggest coin was not the best start here!',
+    praise: '2, 4, 6, 8 — the coins of 2 pay exactly. The biggest coin was not the best start here!',
     wrong: [
       { place: 'option-3', mark: 'loop', text: '2, 4, 6 — is that 8? Count on once more.' },
       { place: 'option-2', mark: 'loop', trap: true, text: 'Which two coins make 8 exactly? 5 and 5 make 10.' }
@@ -444,14 +444,14 @@ var CHECK = {
   'box-1': {
     tap: 'loop', joined: true, parts: ['hand.1', 'hand.2', 'hand.3', 'hand.4'], places: [loop('hand.2'), loop('hand.3'), loop('hand.4')],
     praise: 'Three coins of 2 make 6 exactly: 2, 4, 6.',
-    wrong: [{ place: 'hand.1', mark: 'loop', trap: true, text: '5 and 2 make 7, and 5 alone leaves 1 to pay — the hand has no coin of 1.' }],
+    wrong: [{ place: 'hand.1', mark: 'loop', trap: true, text: 'The 5 leaves 1 to pay, and the hand has no coin of 1. Which coins make 6 exactly?' }],
     otherwise: 'Count on in twos: 2, 4, … Which coins make 6 exactly?'
   },
   'box-2': {
     tap: 'loop', one: true, parts: OPT(['2', '3', '4']), places: [loop('hand.2'), loop('hand.3'), loop('hand.4'), loop('option-3')],
     praise: 'Three coins of 2: 2, 4, 6.',
     wrong: [
-      { place: 'option-2', mark: 'loop', trap: true, text: 'Which two coins make 6 exactly? 5 and 2 make 7.' },
+      { place: 'option-2', mark: 'loop', trap: true, text: 'Which two coins make 6 exactly? The 5 with a 2 is too much, and two coins of 2 too little.' },
       { place: 'option-4', mark: 'loop', trap: true, text: 'That is every coin in the hand.' }
     ],
     otherwise: 'Count the coins in your ring.'
@@ -462,20 +462,20 @@ var CHECK = {
 var TAKEN = {
   'key-2': {
     view: [], right: [5, 2, 1],
-    praise: '5, 7, 8 — three coins pay exactly!',
+    praise: '5, 7, 8 — the boat is paid exactly!',
     empty: 'Tap the coin of 5: it goes to the tray.',
     wrong: [
       { taken: [5, 5], trap: true, text: '5 and 5 make 10. Pip pays 8, not more.' },
-      { taken: [5, 1, 1, 1], trap: true, text: 'That pays 8 with four coins. Which coin does the work of two coins of 1?' },
+      { taken: [5, 1, 1, 1], trap: true, text: 'That pays 8, but with more coins. Which coin does the work of two coins of 1?' },
       { taken: [5], text: '5 is paid. How much is still to pay?' },
-      { taken: [5, 2], text: '5 and 2 make 7. How much is still to pay?' }
+      { taken: [5, 2], text: 'That is 7 so far. How much is still to pay?' }
     ],
     otherwise: 'Start with a coin of 5, then count on: is it 8 exactly?'
   }
 };
 // The fork's options: two are moves the widget plays from the step's position, a coin taken to the tray; one is words alone.
 var FORKS = [
-  { text: 'A coin of 5, the biggest', taken: [5], say: 'From 5, Pip gets stuck: 5 and 5 make 10, 5 and 2 leave 1, and the hand has no coin of 1. Go back and try the next coin.' },
+  { text: 'A coin of 5, the biggest', taken: [5], say: 'From 5, Pip gets stuck: 5 and 5 make 10, and a 5 with coins of 2 leaves 1 to pay or goes past 8 — the hand has no coin of 1. Go back and try the next coin.' },
   { text: 'A coin of 2', taken: [2], right: true, say: 'From 2, coins of 2 can make 8 exactly.' },
   { text: 'Two coins of 5', taken: null, trap: true, say: '5 and 5 make 10. Pip pays 8, not more.' }
 ];
@@ -517,8 +517,8 @@ function judgeMarks(check, got, key) {
 
 // The sizes of the panel, as widgets lays a scene of coins on a phone's panel of 298 and on an iPad's of 630.
 var SIZES = {
-  phone: { W: 298, edge: 4, top: 8, bar: 30, barFont: 13, between: 12, rule: 8, coin: 32, pitch: 36, holder: { pad: 4, edge: 3 }, good: { side: 44, gap: 12, plank: 3, tagW: 36, tagH: 24, tagF: 15, tagGap: 4 }, tray: { slot: 32, pitch: 36, pad: 3 }, op: { above: 10, height: 36, least: 44, pad: 10, size: 15, gap: 8 } },
-  ipad: { W: 630, edge: 8, top: 12, bar: 36, barFont: 14, between: 16, rule: 12, coin: 48, pitch: 54, holder: { pad: 6, edge: 5 }, good: { side: 64, gap: 16, plank: 4, tagW: 52, tagH: 34, tagF: 21, tagGap: 6 }, tray: { slot: 48, pitch: 54, pad: 4 }, op: { above: 14, height: 44, least: 56, pad: 14, size: 18, gap: 12 } }
+  phone: { W: 298, edge: 4, top: 8, bar: 36, barGap: 8, barFont: 13, between: 12, rule: 8, coin: 32, pitch: 36, holder: { pad: 4, edge: 3 }, good: { side: 44, gap: 12, plank: 3, tagW: 36, tagH: 24, tagF: 15, tagGap: 4 }, tray: { slot: 32, pitch: 36, pad: 3 }, op: { above: 10, height: 36, least: 44, pad: 10, size: 15, gap: 8 } },
+  ipad: { W: 630, edge: 8, top: 12, bar: 36, barGap: 8, barFont: 14, between: 16, rule: 12, coin: 48, pitch: 54, holder: { pad: 6, edge: 5 }, good: { side: 64, gap: 16, plank: 4, tagW: 52, tagH: 34, tagF: 21, tagGap: 6 }, tray: { slot: 48, pitch: 54, pad: 4 }, op: { above: 14, height: 44, least: 56, pad: 14, size: 18, gap: 12 } }
 };
 // The room a holder's frame keeps round its coins, as the shared holders of widgets draw them: a hand's fingers along its
 // top and its thumb at its left; a purse's knobs and clasp along its top.
@@ -572,8 +572,9 @@ function geom(sc, phone, st) {
   var g = { W: W, ink: [], labels: [], pills: [], parts: [], byId: {}, sepY: 0, sepShow: 'none' };
   var add = function (Q) { g.parts.push(Q); g.byId[Q.id] = Q; };
   var taken = desc(st.taken || []);
-  g.barX = Z.edge + 4; g.barY = Z.top;
-  var y = Z.top + Z.bar;
+  // The bar's room only over a scene where the learner moves: none over Шкатулка's, which plays nothing.
+  g.barX = 12; g.barY = Z.top;
+  var y = Z.top + (sc.plays || sc === SCENES.solo ? Z.bar + Z.barGap : 0);
   // The shelf: the good's picture on its plank, its price tag under it.
   var cell = Math.max(G.side, G.tagW), gx = (W - cell) / 2, pic = { x: gx + (cell - G.side) / 2, y: y, w: G.side, h: G.side };
   var k = G.side / 24;
@@ -798,14 +799,17 @@ class Component extends DCLogic {
     if (!c || s.ok || c.parts.indexOf(id) < 0) { return false; }
     return !this.progOf(s).some(function (m) { return m.place === id && m.fixed; });
   }
+  // Where the widget lays its undo and reset in sight: the riddle, and the whole step that takes coins, as the host gives the
+  // learner the moves there; on a step of marks and on the fork they are hidden, their room kept.
+  barShown(s) { return !this.checkOf(s) && (s.stage === 'riddle' || !!this.takeStep(s)); }
   // Where the learner makes the moves on the widget: the riddle's choice, and the step that takes coins until it is right.
   widgetOpen(s) { return !this.checkOf(s) && (s.stage === 'riddle' || (!!this.takeStep(s) && !s.ok)); }
   // A tap of the widget, where it is open: its bar's undo and reset; on the riddle an option, chosen; on the step that takes
   // coins a coin of the holder, while one of its value is left and the tray has room. None on a step of marks, none on the
   // fork, whose options are moves, and none in Сам, where a touch on the sheet goes to the pen.
   takesWidget(s, id, g) {
+    if ((id === 'w-undo' || id === 'w-reset') && g) { return this.barShown(s); }
     if (!this.widgetOpen(s) || !g) { return false; }
-    if (id === 'w-undo' || id === 'w-reset') { return true; }
     if (s.stage === 'riddle') { return id.indexOf('option-') === 0; }
     var Q = g.byId[id];
     return !!(Q && Q.kind === 'coin' && canTake(SCENES.key, this.coinState(s).taken, Q.value));
@@ -825,7 +829,7 @@ class Component extends DCLogic {
     var all = Object.assign({}, s.taken), list = (s.taken[s.stage] || []).slice();
     if (id === 'w-undo') { list.pop(); } else if (id === 'w-reset') { list = []; } else { list.push(g.byId[id].value); }
     all[s.stage] = list;
-    this.put({ taken: all, verdict: null, rings: [], role: null });
+    this.put({ taken: all, verdict: null, rings: [], role: null, ok: false });
   }
   // A tap of the step's mark: a ring goes on a part and a second tap takes it off; a single choice rings the part, moves
   // its ring from another, does nothing on the part ringed, and is judged at once.
@@ -1016,7 +1020,7 @@ class Component extends DCLogic {
       s.ok = tried.indexOf(KEY) >= 0;
       s.wrongN = wrongs.length;
       s.verdict = lastTry === undefined ? null : (s.ok ? { kind: 'ok', title: 'Верно', text: 'Two coins: 5 and 2 make 7. One coin cannot.' }
-        : { kind: 'no', title: 'Пока нет', text: 'Выбран ответ: ' + lastTry + '. ' + TRAP[lastTry], rung: { label: 'Подсказка ' + Math.min(wrongs.length, 3), text: RUNG[Math.min(wrongs.length, 3) - 1] } });
+        : { kind: 'no', title: 'Пока нет', text: 'Убран ответ: ' + lastTry + '. ' + TRAP[lastTry], rung: { label: 'Подсказка ' + Math.min(wrongs.length, 3), text: RUNG[Math.min(wrongs.length, 3) - 1] } });
     }
     if (s.stage === 'fork' && s.step === 1 && s.forkPick !== null) {
       s.ok = !!FORKS[s.forkPick].right;
@@ -1247,7 +1251,7 @@ class Component extends DCLogic {
       v.widgetAria = 'Виджет «Дерево»: монеты. Полка — ' + RU[sc.good.id] + ', цена ' + sc.good.price + '; ' + RU[sc.holder.id] + ': ' + sc.holder.coins.join(', ') + (sc.tray ? '; поднос на ' + sc.tray + ' монет' : '') + (sc.options.length ? '; числа ' + sc.options.join(', ') : '');
       // The widget's bar: its undo and reset, shown where the learner makes the moves, hidden with its room kept elsewhere.
       var Zb = phone ? SIZES.phone : SIZES.ipad;
-      G.barOn = self.widgetOpen(s); G.barX = g.barX; G.barY = g.barY; G.barH = Zb.bar - 6; G.barFont = Zb.barFont;
+      G.barOn = self.barShown(s); G.barX = g.barX; G.barY = g.barY; G.barH = Zb.bar; G.barFont = Zb.barFont;
       G.barButtons = [{ id: 'w-undo', text: 'Отменить' }, { id: 'w-reset', text: 'Заново' }].map(function (b) { return { id: b.id, text: b.text, tap: function () { self.tapPart(b.id); } }; });
       Object.assign(G, { W: g.W, H: g.H, ink: g.ink, labels: g.labels, pills: g.pills, sepY: g.sepY, sepShow: g.sepShow });
       G.places = g.parts.map(function (Q) {

@@ -93,17 +93,10 @@ The last done epic is E49, [docs/plan/E49.md](docs/plan/E49.md).
 | [x] | T734 | `spec`: бриф и макет урока `enumeration` | Claude, проверяю я | да | T718 |
 | [x] | T735 | `widgets` + `modules`: урок `enumeration`, `parts.ts` вида `tree` | я + Claude | да | T726, T734 |
 | [x] | T736 | `spec`: бриф и макет урока `coins` | Claude, проверяю я | да | T734 |
-| [ ] | T737 | `widgets` + `modules`: урок `coins` | я + Claude | да | T735, T736 |
+| [x] | T737 | `widgets` + `modules`: урок `coins` | я + Claude | да | T735, T736 |
 | [x] | T738 | `spec`: бриф и макет урока `sure-to-get` | Claude, проверяю я | да | T718 |
 | [ ] | T739 | `widgets` + `modules`: урок `sure-to-get` | я + Claude | да | T726, T738 |
 | [ ] | T740 | Закрытие яруса трудных задач: гейт, выпуск, деплой, строка следующего эпика | я + Claude | — | T718–T739 |
-
-#### T737. `widgets` + `modules`: урок `coins`
-
-- **Цель:** урок `coins` в `olympiad-tasks-1`.
-- **Сделать:** в `widgets` — что бриф записал `tree` в режиме монет, с векторами и тестами, части — в `parts.ts` T735; `lessons/coins.yaml`, как T726; гейт; стенд.
-- **Как проверить:** `xrepo test widgets --epic e50`, `xrepo test modules --epic e50`; стенд — автор; `/code-review high`.
-- **Разделы:** бриф и макет `coins`; T735 — тот же вид.
 
 #### T739. `widgets` + `modules`: урок `sure-to-get`
 
