@@ -46,8 +46,22 @@ const RUNS_MS = 10 * MINUTE;
 // How long a head pushed reaches the pull request: GitHub names it a little after the push.
 const HEAD_MS = 3 * MINUTE;
 const MAIN_MS = 90 * MINUTE;
+// How many times ship reruns a failure of one run of GitHub Actions, by its reason: a job no
+// runner took, up to three times, five minutes apart — GitHub's shortage of runners lasts from
+// minutes to hours, and beyond three a question to the author is better than a wait with no sign;
+// a check left pending once its run has ended, and any other failure, once: a flake passes on
+// the rerun, and a failure of the code fails again.
+export const RERUNS = { runner: 3, stuck: 1, failure: 1 };
+const RERUN_PAUSE_MS = 5 * MINUTE;
+// How long a check may stay pending after its run has ended before ship takes it for stuck.
+const STUCK_MS = 5 * MINUTE;
+// The annotation GitHub puts on a job that no runner took (sources 6.5). A job cancelled by a
+// person before it started has no step and no runner either, so neither tells the two apart.
+const NO_RUNNER = /^The job was not acquired by Runner\b/;
+const GREEN = ["success", "skipped", "neutral"];
 
-const pause = (deps) => new Promise((resolve) => setTimeout(resolve, deps.pollMs ?? MINUTE));
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const pause = (deps) => sleep(deps.pollMs ?? MINUTE);
 const gh = (deps, args) => deps.gh(args);
 const json = (deps, args) => JSON.parse(gh(deps, args));
 
@@ -436,13 +450,129 @@ class Stop extends Error {
   }
 }
 
-// The pull request's checks until they are green and the merge can go: a failed check, SonarCloud's
-// issue, a conflict or a block stops the ship; BEHIND takes main by GitHub's update and starts again.
-async function awaitChecks(dir, repo, number, epic, deps) {
+// A check's link to a job of GitHub Actions: its run and its job, each a number, or null.
+function jobOf(link) {
+  const found = /^https:\/\/github\.com\/altnovatrail\/[\w.-]+\/actions\/runs\/(\d+)\/job\/(\d+)(?:[/?#]|$)/.exec(link ?? "");
+  return found ? { run: found[1], job: found[2] } : null;
+}
+
+// The jobs of a run's latest attempt.
+const jobsOf = (repo, run, deps) => json(deps, ["api", "--", `repos/${OWNER}/${repo}/actions/runs/${run}/jobs?per_page=100`]).jobs ?? [];
+
+// Why a run's latest attempt failed, by its jobs: "runner" where a job that did not pass ran no
+// step and holds GitHub's annotation of no runner, else "failure".
+function reasonOf(repo, jobs, deps) {
+  for (const job of jobs.filter((j) => j.status === "completed" && !GREEN.includes(j.conclusion) && !j.steps?.length)) {
+    const id = /\/check-runs\/(\d+)$/.exec(job.check_run_url ?? "")?.[1] ?? String(job.id);
+    if (!/^\d+$/.test(id)) continue;
+    if (json(deps, ["api", "--", `repos/${OWNER}/${repo}/check-runs/${id}/annotations`]).some((a) => NO_RUNNER.test(a.message ?? ""))) return "runner";
+  }
+  return "failure";
+}
+
+// Whether ship has rerun this attempt of the run already: GitHub shows the attempt before for a
+// little while after the rerun.
+const rerunAlready = (node, run, attempt) => node.reruns.some((r) => r.run === run && r.runAttempt === attempt);
+
+// Each rerun of the runs named, of those not yet judged, judged so.
+function settle(node, result, runs) {
+  for (const r of node.reruns) if (r.result === "pending" && runs.has(r.run)) r.result = result;
+}
+
+// The runs planned — each { run, runAttempt, reason, checks, job } — rerun once every one is
+// within the limit of its reason, a job no runner took after the pause; each rerun recorded in the
+// node. What this ship has rerun of each run, whatever the reason, is counted in counts, so a
+// failure of the code beside a job no runner took gets no rerun more. A run read again after the
+// pause and found under way, or at another attempt, is left: someone reran it. The plans beyond
+// their limits, their reruns judged failed, or null; the first names the reason.
+async function rerun(repo, plans, node, counts, deps, say) {
+  const over = plans.filter((p) => (counts.get(p.run) ?? 0) >= RERUNS[p.reason]);
+  if (over.length) {
+    settle(node, "failed", new Set(over.map((p) => p.run)));
+    return { reason: over[0].reason, checks: over.flatMap((p) => p.checks) };
+  }
+  const paused = plans.some((p) => p.reason === "runner");
+  if (paused) await sleep(deps.rerunPauseMs ?? RERUN_PAUSE_MS);
+  for (const p of plans) {
+    if (paused) {
+      const now = json(deps, ["api", "--", `repos/${OWNER}/${repo}/actions/runs/${p.run}`]);
+      if (now.status !== "completed" || now.run_attempt !== p.runAttempt) continue;
+    }
+    try {
+      gh(deps, ["run", "rerun", p.run, "-R", `${OWNER}/${repo}`, ...(p.job ? ["--job", p.job] : ["--failed"])]);
+    } catch (error) {
+      throw new Stop(`${repo}: GitHub refused the rerun of run ${p.run} (${p.checks.map((c) => c.name).join(", ")}): ${error.message.trim().split("\n").at(-1)} — read it, then ship again`);
+    }
+    counts.set(p.run, (counts.get(p.run) ?? 0) + 1);
+    settle(node, "failed", new Set([p.run]));
+    const entry = { check: p.checks.map((c) => c.name).join(", "), reason: p.reason, attempt: counts.get(p.run), run: p.run, runAttempt: p.runAttempt, result: "pending" };
+    node.reruns.push(entry);
+    say({ rerun: entry });
+  }
+  return null;
+}
+
+// The checks that failed written with their links and the ends of their logs; the file's path.
+function writeFailures(dir, repo, number, failed, deps) {
+  const failures = failuresOf(repo, failed, deps);
+  const file = path.join(dir, STAND, `ship-${repo}-${number}-failed.json`);
+  fs.writeFileSync(file, `${JSON.stringify(failures, null, 1)}\n`);
+  return { file, failures };
+}
+
+// What to rerun of the checks of GitHub Actions, by run: each run that ended with a check failed,
+// by reasonOf; else a check left pending for STUCK_MS after its run ended, by its job alone. A
+// check of a run under way again, or of an attempt before the run's latest — GitHub shows it a
+// little while after a rerun —, or of an attempt ship has rerun already, waits as pending.
+function plansOf(repo, node, checks, stuckSince, deps) {
+  const runs = new Map();
+  const runOf = (id) => {
+    if (!runs.has(id)) {
+      const { status, run_attempt: attempt } = json(deps, ["api", "--", `repos/${OWNER}/${repo}/actions/runs/${id}`]);
+      runs.set(id, { status, attempt, jobs: status === "completed" ? jobsOf(repo, id, deps) : [] });
+    }
+    return runs.get(id);
+  };
+  const plans = new Map();
+  const now = deps.now().getTime();
+  for (const bucket of ["fail", "pending"]) {
+    for (const check of checks.filter((c) => c.bucket === bucket)) {
+      const at = jobOf(check.link);
+      if (!at) continue;
+      const run = runOf(at.run);
+      const job = run.jobs.find((j) => String(j.id) === at.job);
+      const before = rerunAlready(node, at.run, run.attempt);
+      if (bucket === "fail") {
+        if (before || !job || GREEN.includes(job.conclusion)) {
+          check.bucket = "pending";
+          continue;
+        }
+        const plan = plans.get(at.run) ?? { run: at.run, runAttempt: run.attempt, reason: reasonOf(repo, run.jobs, deps), checks: [] };
+        plan.checks.push(check);
+        plans.set(at.run, plan);
+        check.bucket = "rerun";
+      } else if (!before && job && job.status !== "completed" && !plans.has(at.run)) {
+        const since = stuckSince.get(at.job) ?? now;
+        stuckSince.set(at.job, since);
+        if (now - since >= (deps.stuckMs ?? STUCK_MS)) plans.set(at.run, { run: at.run, runAttempt: run.attempt, reason: "stuck", checks: [check], job: at.job });
+      }
+    }
+  }
+  return [...plans.values()];
+}
+
+// The pull request's checks until they are green and the merge can go. A check of GitHub Actions
+// that failed, or was left pending once its run ended, is rerun within RERUNS; beyond them, any
+// other failed check, SonarCloud's issue, a conflict or a block stops the ship; BEHIND takes main
+// by GitHub's update and starts again.
+async function awaitChecks(dir, repo, number, epic, node, persist, deps, say) {
   const late = lateChecks(repo, deps);
-  const deadline = deps.now().getTime() + (deps.checksMs ?? CHECKS_MS);
+  const window = () => deps.now().getTime() + (deps.checksMs ?? CHECKS_MS);
+  let deadline = window();
   let settled = null;
   let lagging = null;
+  const counts = new Map();
+  const stuckSince = new Map();
   for (;;) {
     const view = json(deps, ["pr", "view", String(number), "-R", `${OWNER}/${repo}`, "--json", "state,mergeStateStatus,headRefOid,statusCheckRollup"]);
     if (view.state === "MERGED") return "merged";
@@ -459,16 +589,38 @@ async function awaitChecks(dir, repo, number, epic, deps) {
       continue;
     }
     const checks = (view.statusCheckRollup ?? []).map(bucketOf);
+    const plans = plansOf(repo, node, checks, stuckSince, deps);
+    // A check of no job of GitHub Actions, as codecov/patch, may fail by a job that is to be
+    // rerun or under way: it stops the ship only once none is.
     const failed = checks.filter((c) => c.bucket === "fail");
-    if (failed.length) {
-      const failures = failuresOf(repo, failed, deps);
-      const file = path.join(dir, STAND, `ship-${repo}-${number}-failed.json`);
-      fs.writeFileSync(file, `${JSON.stringify(failures, null, 1)}\n`);
-      throw new Stop(`${repo} #${number}: ${failed.map((c) => c.name).join(", ")} failed; what failed is ${file}. A failure of the infrastructure is rerun (gh run rerun --failed), any other fixed and pushed; then ship again`, { failures });
+    if (failed.length && !plans.length && !checks.some((c) => c.bucket === "pending")) {
+      const { file, failures } = writeFailures(dir, repo, number, failed, deps);
+      throw new Stop(`${repo} #${number}: ${failed.map((c) => c.name).join(", ")} failed; what failed is ${file}: fix and push, then ship again`, { failures });
+    }
+    if (plans.length) {
+      const over = await rerun(repo, plans, node, counts, deps, say);
+      if (over) {
+        persist();
+        const names = over.checks.map((c) => c.name).join(", ");
+        if (over.reason === "stuck") throw new Stop(`${repo} #${number}: ${names} stayed pending after its run ended, again after a rerun of its job: a question to the author, then ship again`);
+        const { file, failures } = writeFailures(dir, repo, number, over.checks, deps);
+        if (over.reason === "runner") throw new Stop(`${repo} #${number}: no runner took ${names}, though ship reran it ${RERUNS.runner} times ${(deps.rerunPauseMs ?? RERUN_PAUSE_MS) / MINUTE} minutes apart; what failed is ${file}: GitHub is short of runners — a question to the author, then ship again`, { failures });
+        throw new Stop(`${repo} #${number}: ${names} failed again after a rerun; what failed is ${file}: fix and push, then ship again`, { failures });
+      }
+      persist();
+      deadline = window();
+      settled = null;
+      stuckSince.clear();
+      await pause(deps);
+      continue;
     }
     const missing = late.filter((n) => !checks.some((c) => c.name === n));
     const pending = checks.filter((c) => c.bucket === "pending");
     if (checks.length && !pending.length) {
+      if (node.reruns.some((r) => r.result === "pending")) {
+        settle(node, "passed", new Set(checks.map((c) => jobOf(c.link)?.run).filter(Boolean)));
+        persist();
+      }
       settled ??= deps.now().getTime();
       if (!missing.length || deps.now().getTime() - settled > (deps.lateMs ?? LATE_MS)) {
         if (missing.length) throw new Stop(`${repo} #${number}: ${missing.join(", ")} never came, though its last merged pull request had them`);
@@ -493,21 +645,40 @@ async function awaitChecks(dir, repo, number, epic, deps) {
   }
 }
 
-// The runs of main on the merge commit: each must end green; then the repository's release — its
-// workflow Release, on the merge, after CI —, and the tag of a release that holds the merge, or
-// null where Release made none: no path it releases changed.
-async function awaitMain(repo, sha, deps) {
-  const start = deps.now().getTime();
+// The runs of main on the merge commit: each must end green, a red one rerun within RERUNS; then
+// the repository's release — its workflow Release, on the merge, after CI —, and the tag of a
+// release that holds the merge, or null where Release made none: no path it releases changed.
+async function awaitMain(repo, sha, node, persist, deps, say) {
+  let start = deps.now().getTime();
   const workflows = json(deps, ["api", "--", `repos/${OWNER}/${repo}/actions/workflows`]).workflows.map((w) => w.name);
   const releases = workflows.includes("Release");
+  const counts = new Map();
   for (;;) {
-    const runs = json(deps, ["run", "list", "-R", `${OWNER}/${repo}`, "--branch", "main", "--commit", sha, "--json", "databaseId,workflowName,status,conclusion"]);
-    const red = runs.filter((r) => r.status === "completed" && !["success", "skipped", "neutral"].includes(r.conclusion));
-    if (red.length) throw new Stop(`${repo}: ${red.map((r) => r.workflowName).join(", ")} of main on ${sha} failed — a question to the author: ship mends no main`);
-    const going = runs.filter((r) => r.status !== "completed");
-    const release = runs.find((r) => r.workflowName === "Release");
+    const runs = json(deps, ["run", "list", "-R", `${OWNER}/${repo}`, "--branch", "main", "--commit", sha, "--json", "databaseId,workflowName,status,conclusion,attempt"]);
+    const red = runs.filter((r) => r.status === "completed" && !GREEN.includes(r.conclusion));
+    const fresh = red.filter((r) => !rerunAlready(node, String(r.databaseId), r.attempt));
+    if (fresh.length) {
+      const plans = fresh.map((r) => ({ run: String(r.databaseId), runAttempt: r.attempt, reason: reasonOf(repo, jobsOf(repo, r.databaseId, deps), deps), checks: [{ name: r.workflowName }] }));
+      const over = await rerun(repo, plans, node, counts, deps, say);
+      persist();
+      if (over) throw new Stop(`${repo}: ${over.checks.map((c) => c.name).join(", ")} of main on ${sha} failed again after ship reran it — a question to the author: ship mends no main`);
+      start = deps.now().getTime();
+      await pause(deps);
+      continue;
+    }
+    // A run rerun already is under way again, though GitHub may show it red a little while.
+    const going = runs.filter((r) => r.status !== "completed" || red.includes(r));
+    // Release follows each run of CI on main and is skipped after one that did not pass: after a
+    // rerun of CI, the release is the Release that follows the rerun.
+    const release = runs.find((r) => r.workflowName === "Release" && r.conclusion !== "skipped");
     const elapsed = deps.now().getTime() - start;
-    if (runs.length && !going.length && (!releases || release)) break;
+    if (runs.length && !going.length && (!releases || release)) {
+      if (node.reruns.some((r) => r.result === "pending")) {
+        settle(node, "passed", new Set(runs.map((r) => String(r.databaseId))));
+        persist();
+      }
+      break;
+    }
     if (!runs.length && elapsed > (deps.runsMs ?? RUNS_MS)) throw new Stop(`${repo}: no run of main on ${sha} in ${(deps.runsMs ?? RUNS_MS) / MINUTE} minutes — a question to the author`);
     if (elapsed > (deps.mainMs ?? MAIN_MS)) throw new Stop(`${repo}: the runs of main on ${sha} did not end in ${(deps.mainMs ?? MAIN_MS) / MINUTE} minutes`);
     await pause(deps);
@@ -561,10 +732,22 @@ export function shipStateOf(raw, epic, clones) {
       pr: Number.isInteger(pr) && pr > 0 ? pr : null,
       merge: /^[0-9a-f]{40}$/.test(node.merge ?? "") ? node.merge : null,
       tag: tag ? `v${Number(tag[1])}.${Number(tag[2])}.${Number(tag[3])}` : null,
+      reruns: Array.isArray(node.reruns) ? node.reruns.map(rerunOf).filter(Boolean) : [],
     };
   }
   return { epic, order, nodes };
 }
+
+// A rerun of ship.json held to its form, or null: its run goes into gh.
+function rerunOf(raw) {
+  const run = String(raw?.run ?? "");
+  if (!/^\d{1,20}$/.test(run) || !Object.hasOwn(RERUNS, raw.reason) || !["pending", "passed", "failed"].includes(raw.result)) return null;
+  const count = (n) => (Number.isInteger(n) && n > 0 ? n : null);
+  return { check: typeof raw.check === "string" ? raw.check : "", reason: raw.reason, attempt: count(raw.attempt), run, runAttempt: count(raw.runAttempt), result: raw.result };
+}
+
+// What passed on a rerun, by repository: the flakes, each a debt of its repository.
+const flakesOf = (state) => state.order.flatMap((repo) => (state.nodes[repo]?.reruns ?? []).filter((r) => r.result === "passed").map((r) => ({ repo, check: r.check, reason: r.reason, attempt: r.attempt })));
 
 const save = (file, state) => fs.writeFileSync(file, `${JSON.stringify(state, null, 1)}\n`);
 
@@ -587,6 +770,7 @@ function setAside(dir, state) {
 async function shipOne(dir, epic, repo, state, deps) {
   const node = state.nodes[repo];
   const say = (event) => deps.progress?.({ repo, ...event });
+  const persist = () => save(shipFile(dir), state);
   if (node.phase === "gated") {
     const upstream = state.order.slice(0, state.order.indexOf(repo)).filter((r) => dependsOn(dir, repo).has(r));
     for (const r of upstream) {
@@ -616,7 +800,7 @@ async function shipOne(dir, epic, repo, state, deps) {
     say({ pr: node.pr });
   }
   if (node.phase === "checks") {
-    const checked = await awaitChecks(dir, repo, node.pr, epic, deps);
+    const checked = await awaitChecks(dir, repo, node.pr, epic, node, persist, deps, say);
     if (checked !== "merged") {
       gh(deps, ["pr", "merge", String(node.pr), "-R", `${OWNER}/${repo}`, "--merge"]);
       say({ merged: node.pr, sonar: checked.sonar });
@@ -626,7 +810,7 @@ async function shipOne(dir, epic, repo, state, deps) {
     save(shipFile(dir), state);
   }
   if (node.phase === "merged") {
-    node.tag = await awaitMain(repo, node.merge, deps);
+    node.tag = await awaitMain(repo, node.merge, node, persist, deps, say);
     if (node.tag) say({ release: await waitRelease(repo, node.tag, deps) });
     if (repo === "spec" && deps.home && deps.specUrl) say({ orchestrator: syncOwn({ home: deps.home, url: deps.specUrl }) });
     node.phase = "done";
@@ -662,7 +846,7 @@ export async function ship(named, deps) {
       if (GATES[repo] && !gatedAt(dir, repo, deps)) throw new Error(`${repo} has not passed the gate at its head: xrepo gate first`);
       textOf(dir, repo);
     }
-    state = { epic, order, nodes: Object.fromEntries(order.map((r) => [r, { phase: "gated", pinned: [], pr: null, merge: null, tag: null }])) };
+    state = { epic, order, nodes: Object.fromEntries(order.map((r) => [r, { phase: "gated", pinned: [], pr: null, merge: null, tag: null, reruns: [] }])) };
   }
   // infra deploys the releases of api and app: its pins are edited by the session, and infra ships
   // only once its committed deploy/production.json names each release this ship made. A ship that
@@ -680,14 +864,14 @@ export async function ship(named, deps) {
     if (deployed.length && !state.order.includes("infra")) {
       undeployed(dir, released, deps);
       state.order.push("infra");
-      state.nodes.infra = { phase: "gated", pinned: [], pr: null, merge: null, tag: null };
+      state.nodes.infra = { phase: "gated", pinned: [], pr: null, merge: null, tag: null, reruns: [] };
       save(file, state);
       await shipOne(dir, epic, "infra", state, deps);
     }
   } catch (error) {
     save(file, state);
-    if (error instanceof Stop) return { epic, stopped: error.message, ...error.details, nodes: state.nodes };
+    if (error instanceof Stop) return { epic, stopped: error.message, ...error.details, flakes: flakesOf(state), nodes: state.nodes };
     throw error;
   }
-  return { epic, shipped: true, nodes: state.nodes, record: setAside(dir, state) };
+  return { epic, shipped: true, flakes: flakesOf(state), nodes: state.nodes, record: setAside(dir, state) };
 }

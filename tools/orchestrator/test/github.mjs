@@ -14,10 +14,31 @@ const ID = ["-c", "user.name=t", "-c", "user.email=t@example.com"];
 // The service: `releases` names the tag a merge into each repository releases, none for a
 // repository that releases nothing; `on` lets a test change a pull request as gh views it — its
 // `stale`, a head GitHub names in place of the branch's; `assets` the files of a repository's
-// releases, by name, which a download writes as they are and leaves out where none is named.
-export function github(w, { releases = {}, on = {}, assets = {} } = {}) {
+// releases, by name, which a download writes as they are and leaves out where none is named;
+// `rerun` what a job rerun by gh comes to, by its run and its name — passed by default.
+export function github(w, { releases = {}, on = {}, assets = {}, rerun = () => ({}) } = {}) {
   const prs = [];
   const runs = new Map();
+  // The runs of GitHub Actions behind a pull request's checks, by id: their status, attempt and
+  // the jobs of their latest attempt. A job no runner took ran no step and holds GitHub's
+  // annotation of it.
+  const actions = new Map();
+  let ids = 1000;
+  const jobOf = (name, { status = "completed", conclusion = "success", noRunner = false, cancelled = false } = {}) => {
+    const id = ids++;
+    const none = noRunner || cancelled;
+    const annotations = noRunner ? [{ message: "The job was not acquired by Runner of type hosted even after multiple attempts" }] : cancelled ? [{ message: "The run was canceled by @someone." }] : [];
+    return { id, name, status, conclusion: none ? "cancelled" : conclusion, steps: none ? [] : [{ name: "Run" }], check_run_url: `https://api.github.com/repos/altnovatrail/x/check-runs/${id}`, annotations };
+  };
+  // A run of a pull request's checks, with a job of each name and how it went.
+  const action = (run, jobs, status = "completed") => {
+    actions.set(String(run), { status, attempt: 1, jobs: Object.entries(jobs).map(([name, how]) => jobOf(name, how)) });
+  };
+  const checksOf = (...ids) =>
+    ids.flatMap((run) =>
+      actions.get(String(run)).jobs.map((j) => ({ __typename: "CheckRun", name: j.name, status: j.status.toUpperCase(), conclusion: j.conclusion.toUpperCase(), detailsUrl: `https://github.com/altnovatrail/x/actions/runs/${run}/job/${j.id}` })),
+    );
+  const mainRun = (id) => [...runs.values()].flat().find((r) => String(r.databaseId) === String(id));
   const tags = new Map();
   const calls = [];
   const repoOf = (args) => args[args.indexOf("-R") + 1].split("/")[1];
@@ -44,6 +65,17 @@ export function github(w, { releases = {}, on = {}, assets = {} } = {}) {
         return { status: "behind" };
       }
     }
+    const run = /^actions\/runs\/(\d+)(\/jobs\?per_page=100)?$/.exec(tail);
+    if (run && actions.has(run[1])) {
+      const a = actions.get(run[1]);
+      return run[2] ? { jobs: a.jobs.map(({ annotations, ...j }) => j) } : { status: a.status, run_attempt: a.attempt };
+    }
+    if (run && mainRun(run[1])) {
+      const r = mainRun(run[1]);
+      return run[2] ? { jobs: [{ id: r.databaseId * 10, name: r.workflowName, status: r.status, conclusion: r.conclusion, steps: [{ name: "Run" }] }] } : { status: r.status, run_attempt: r.attempt };
+    }
+    const notes = /^check-runs\/(\d+)\/annotations$/.exec(tail);
+    if (notes) return [...actions.values()].flatMap((a) => a.jobs).find((j) => String(j.id) === notes[1])?.annotations ?? [];
     if (tail.startsWith("contents/go.mod?ref=")) {
       return git(w.origin(repo), ["show", `${tail.split("=")[1]}:go.mod`]);
     }
@@ -96,7 +128,7 @@ export function github(w, { releases = {}, on = {}, assets = {} } = {}) {
         git(origin, ["tag", tag, p.merge]);
         tags.set(p.repo, [...(tags.get(p.repo) ?? []), tag]);
       }
-      runs.set(p.merge, [{ databaseId: 1, workflowName: "CI", status: "completed", conclusion: "success" }, ...(p.repo === "infra" ? [] : [{ databaseId: 2, workflowName: "Release", status: "completed", conclusion: "success" }])]);
+      runs.set(p.merge, [{ databaseId: ids++, workflowName: "CI", status: "completed", conclusion: "success", attempt: 1 }, ...(p.repo === "infra" ? [] : [{ databaseId: ids++, workflowName: "Release", status: "completed", conclusion: "success", attempt: 1 }])]);
       return "";
     }
     // spec's release: its deployment's archive and signature, and another asset; a download writes
@@ -108,7 +140,33 @@ export function github(w, { releases = {}, on = {}, assets = {} } = {}) {
       args.forEach((a, i) => args[i - 1] === "--pattern" && (!own || Object.hasOwn(own, a)) && fs.writeFileSync(path.join(into, a), own ? own[a] : `${repoOf(args)} ${args[2]}: ${a}\n`));
       return "";
     }
-    if (what === "run" && verb === "list") return JSON.stringify(runs.get(args[args.indexOf("--commit") + 1]) ?? []);
+    if (what === "run" && verb === "list") {
+      const list = runs.get(args[args.indexOf("--commit") + 1]) ?? [];
+      const out = JSON.stringify(list);
+      if (list.later) list.unshift(list.later);
+      delete list.later;
+      return out;
+    }
+    // A rerun of the failed jobs of a run, or of one job: each a new job, as `rerun` says; a run
+    // of main's CI rerun green is followed by a Release of its own, as workflow_run does.
+    if (what === "run" && verb === "rerun") {
+      const id = args[2];
+      const only = args.includes("--job") ? args[args.indexOf("--job") + 1] : null;
+      if (actions.has(id)) {
+        const a = actions.get(id);
+        a.attempt += 1;
+        a.jobs = a.jobs.map((j) => (only ? String(j.id) === only : !["success", "skipped"].includes(j.conclusion) || j.status !== "completed") ? jobOf(j.name, rerun(id, j.name)) : j);
+        return "";
+      }
+      const r = mainRun(id);
+      if (!r) throw new Error(`fake gh: no run ${id}`);
+      r.attempt += 1;
+      r.conclusion = rerun(id, r.workflowName).conclusion ?? "success";
+      const list = [...runs.values()].find((l) => l.includes(r));
+      // The Release that follows comes a list later, as GitHub makes it a little after CI ends.
+      if (r.workflowName === "CI" && r.conclusion === "success" && list.some((x) => x.workflowName === "Release" && x.conclusion === "skipped")) list.later = { databaseId: ids++, workflowName: "Release", status: "completed", conclusion: "success", attempt: 1 };
+      return "";
+    }
     if (what === "run" && verb === "view") return "test\n--- FAIL: TestX\nFAIL\n";
     throw new Error(`fake gh: no ${args.join(" ")}`);
   };
@@ -124,5 +182,5 @@ export function github(w, { releases = {}, on = {}, assets = {} } = {}) {
     if (url.includes("/api/qualitygates/")) return answer({ projectStatus: { status: sonar.gate } });
     return answer({}, false);
   };
-  return { gh, fetch, prs, runs, tags, calls, sonar, fetched };
+  return { gh, fetch, prs, runs, tags, calls, sonar, fetched, actions, action, checksOf };
 }
