@@ -897,10 +897,10 @@ class Component extends DCLogic {
       var stp = s.step;
       v.segs = plain('Pip turns its card a quarter, the way clock hands go: its top edge goes to the right. Which picture shows the card now?');
       var KS = [
-        { role: 'Заметь', instr: 'Follow the yellow square. Tap each picture where yellow is not where the turn takes it.', pip: 'Put your finger on the yellow square and turn it like a clock hand. Tap a picture where yellow ended up somewhere else, and I’ll cross it out.', hint: 'Yellow is at the top left. When the top goes to the right, where does the top left corner go?' },
-        { role: 'Попробуй', instr: 'Now follow the blue square. Tap each picture left where blue is not where the turn takes it.', pip: 'Blue is at the bottom left. Turn it like a clock hand: where does it go?', hint: 'Blue is at the bottom left. When the top goes to the right, where does the left side go?' },
+        { role: 'Заметить', instr: 'Follow the yellow square. Tap each picture where yellow is not where the turn takes it.', pip: 'Put your finger on the yellow square and turn it like a clock hand. Tap a picture where yellow ended up somewhere else, and I’ll cross it out.', hint: 'Yellow is at the top left. When the top goes to the right, where does the top left corner go?' },
+        { role: 'Проба', instr: 'Now follow the blue square. Tap each picture left where blue is not where the turn takes it.', pip: 'Blue is at the bottom left. Turn it like a clock hand: where does it go?', hint: 'Blue is at the bottom left. When the top goes to the right, where does the left side go?' },
         { role: 'Вывод', instr: 'Now follow the dot. Tap the picture where every part went along.', pip: 'Two pictures are left. The dot is at the top right corner. Where does the turn take it?', hint: 'Where does the dot’s corner go when the top goes to the right?' },
-        { role: 'В тетради', instr: 'Turn Pip’s card: tap ⟳ until it lies like A.', pip: 'Now turn Pip’s card, as you would a real one. Each tap on ⟳ turns it a quarter, the way clock hands go.', hint: 'One tap is one quarter.' }
+        { role: 'Запись', instr: 'Turn Pip’s card: tap ⟳ until it lies like A.', pip: 'Now turn Pip’s card, as you would a real one. Each tap on ⟳ turns it a quarter, the way clock hands go.', hint: 'One tap is one quarter.' }
       ];
       var ks = KS[stp - 1];
       v.instr = ks.instr; pip = [ks.pip]; hintText = ks.hint;
@@ -1139,7 +1139,7 @@ class Component extends DCLogic {
     v.popOpen = !!s.pop;
     v.popIsStages = s.pop === 'stages'; v.popIsAdult = s.pop === 'adult';
     v.popTitle = s.pop === 'stages' ? 'Этапы урока' : 'Для взрослого';
-    v.popSub = s.pop === 'stages' ? (isEnd ? 'урок пройден' : 'около 15 минут · можно перейти на любой') : 'Mirrors, folds and turns · прочитать за 2 минуты';
+    v.popSub = s.pop === 'stages' ? (isEnd ? 'около 15 минут · все пройдены' : 'около 15 минут · пройденные можно повторить') : 'Mirrors, folds and turns · 2 минуты чтения';
     var sheet = 'position: absolute; left: 0; bottom: 0; width: 390px; max-height: 640px; border-radius: 28px 28px 0 0;';
     if (phone) { v.popStyle = sheet; }
     else if (s.pop === 'stages') { v.popStyle = 'position: absolute; left: 16px; top: 68px; width: 400px; max-height: 560px; border-radius: 18px;'; }
@@ -1160,14 +1160,14 @@ class Component extends DCLogic {
     });
     var sec = function (title, text, items, drawing) { return { title: title, hasText: !!text, text: text || '', hasItems: !!items, items: (items || []).map(function (t) { return { text: t }; }), hasDrawing: !!drawing }; };
     v.adult = [
-      sec('Today’s idea', 'Every part of the picture moves together — the colours and the dot alike. A mirror at the side swaps left and right and keeps top and bottom, a mirror below swaps top and bottom, and a turn goes the way clock hands go.'),
-      sec('Draw it', 'Follow one part at a time — “the dot is at the top right; turned, it is at the bottom right”; draw the card again as it comes out, part by part; cross out each picture where a part went wrong.', null, true),
-      sec('Spot such a task', null, ['a card or a picture and what is done to it', 'a mirror at a side or below · a turn the way clock hands go', 'which picture shows it?']),
-      sec('Ask, don’t tell', null, ['“Which part is nearest the mirror?”', '“Where does the top go in this turn?”', '“And the dot?”']),
-      sec('Mistakes, and what to say', null, ['Moves the colours and leaves the dot: “Does the dot go along?”', 'Turns where it mirrors: “A mirror at the side: does the top go down?”', 'Turns against the clock: “Which way do clock hands go?”', 'A half turn for a quarter: “One quarter: the top goes to the side.”', 'Takes a mirror below for one at the side: “Where is the mirror?”']),
-      sec('Please don’t', null, ['turn the picture for the child in words', 'say “it’s just upside down”', 'hurry past the real card']),
-      sec('A game for 5 minutes, no screen', 'Draw a card of four squares with a dot and cut it out; one turns it a quarter or holds it to a mirror behind their back, and the other draws what it shows before it is uncovered.'),
-      sec('How to praise', 'The way, not the answer — “You followed the dot too.”')
+      sec('Идея урока', 'Every part of the picture moves together — the colours and the dot alike. A mirror at the side swaps left and right and keeps top and bottom, a mirror below swaps top and bottom, and a turn goes the way clock hands go.'),
+      sec('Как нарисовать на бумаге', 'Follow one part at a time — “the dot is at the top right; turned, it is at the bottom right”; draw the card again as it comes out, part by part; cross out each picture where a part went wrong.', null, true),
+      sec('Как узнать такую задачу', null, ['a card or a picture and what is done to it', 'a mirror at a side or below · a turn the way clock hands go', 'which picture shows it?']),
+      sec('Спрашивать, а не подсказывать', null, ['“Which part is nearest the mirror?”', '“Where does the top go in this turn?”', '“And the dot?”']),
+      sec('Частые ошибки и что сказать', null, ['Moves the colours and leaves the dot — “Does the dot go along?”', 'Turns where it mirrors — “A mirror at the side: does the top go down?”', 'Turns against the clock — “Which way do clock hands go?”', 'A half turn for a quarter — “One quarter: the top goes to the side.”', 'Takes a mirror below for one at the side — “Where is the mirror?”']),
+      sec('Не стоит', null, ['turn the picture for the child in words', 'say “it’s just upside down”', 'hurry past the real card']),
+      sec('Игра на 5 минут без экрана', 'Draw a card of four squares with a dot and cut it out; one turns it a quarter or holds it to a mirror behind their back, and the other draws what it shows before it is uncovered.'),
+      sec('Как хвалить', 'The way, not the answer — “You followed the dot too.”')
     ];
 
     return { L: L, v: v, G: G, inkDown: this.inkDown, inkMove: this.inkMove, inkUp: this.inkUp };

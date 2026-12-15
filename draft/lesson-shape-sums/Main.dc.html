@@ -1039,10 +1039,10 @@ class Component extends DCLogic {
       var stp = s.step;
       v.segs = plain('The same shape always stands for the same number. Which number is the star?');
       var KS = [
-        { role: 'Заметь', instr: 'Tap the row to start from.', pip: 'Each row is a balance that stays level. Find the row you can work out first: the one with just one kind of shape.', hint: 'Row 3 is the question. Which other row has just one kind of shape?' },
-        { role: 'Попробуй', instr: 'Tap a circle, then its number in Pip’s box.', pip: 'Two circles make 8. Which number is one circle? Write it in: tap a circle, then the number.', hint: 'Two circles make 8. Share 8 into two equal piles.' },
+        { role: 'Заметить', instr: 'Tap the row to start from.', pip: 'Each row is a balance that stays level. Find the row you can work out first: the one with just one kind of shape.', hint: 'Row 3 is the question. Which other row has just one kind of shape?' },
+        { role: 'Проба', instr: 'Tap a circle, then its number in Pip’s box.', pip: 'Two circles make 8. Which number is one circle? Write it in: tap a circle, then the number.', hint: 'Two circles make 8. Share 8 into two equal piles.' },
         { role: 'Вывод', instr: 'Tap the star’s number in Pip’s box.', pip: 'Now every circle is 4. Read row 1 again: 4 and the star make 11.', hint: 'Read row 1 with the circle’s number in it: 4 and the star make 11.' },
-        { role: 'В тетради', instr: 'Tap a star, then its number. Fill the rows as in your notebook.', pip: 'Write the star’s number in, as in your notebook: every star gets it.', hint: 'Which number did you ring for the star?' }
+        { role: 'Запись', instr: 'Tap a star, then its number. Fill the rows as in your notebook.', pip: 'Write the star’s number in, as in your notebook: every star gets it.', hint: 'Which number did you ring for the star?' }
       ];
       var ks = KS[stp - 1];
       v.instr = ks.instr; pip = [ks.pip]; hintText = ks.hint;
@@ -1292,7 +1292,7 @@ class Component extends DCLogic {
     v.popOpen = !!s.pop;
     v.popIsStages = s.pop === 'stages'; v.popIsAdult = s.pop === 'adult';
     v.popTitle = s.pop === 'stages' ? 'Этапы урока' : 'Для взрослого';
-    v.popSub = s.pop !== 'stages' ? 'A row is a level balance · прочитать за 2 минуты' : (isEnd ? 'около 15 минут · все пройдены' : 'около 15 минут · можно вернуться к пройденному');
+    v.popSub = s.pop !== 'stages' ? 'A row is a level balance · 2 минуты чтения' : (isEnd ? 'около 15 минут · все пройдены' : 'около 15 минут · пройденные можно повторить');
     if (phone) { v.popStyle = 'position: absolute; left: 0; bottom: 0; width: 390px; max-height: 640px; border-radius: 28px 28px 0 0;'; }
     else if (s.pop === 'stages') { v.popStyle = 'position: absolute; left: 16px; top: 68px; width: 400px; max-height: 620px; border-radius: 18px;'; }
     else { v.popStyle = 'position: absolute; left: 16px; top: 68px; width: 460px; max-height: 700px; border-radius: 18px;'; }
@@ -1312,14 +1312,14 @@ class Component extends DCLogic {
     });
     var sec = function (title, text, items, drawing) { return { title: title, hasText: !!text, text: text || '', hasItems: !!items, items: (items || []).map(function (t) { return { text: t }; }), hasDrawing: !!drawing }; };
     v.adult = [
-      sec('Today’s idea', 'Each row is a level balance — what is before “=” weighs as much as what is after it. Start from the row with one kind of shape, then write its number into every copy and read the next row.'),
-      sec('Draw it', 'Ring the row to start from, share its total into equal piles, and write the number inside every copy of that shape; cross out a shape that is on both sides.', null, true),
-      sec('Spot such a task', null, ['rows of shapes with + and =', 'the same shape is the same number', 'which number is …? · a row that ends “= ?”']),
-      sec('Ask, don’t tell', null, ['“Which row can you start from?”', '“If two make 8, what is one?”', '“What is left if you take the same off both sides?”']),
-      sec('Mistakes, and what to say', null, ['Gives the total: “That is what they make together. What is one?”', 'Stops at the first shape found: “Which shape does the question ask?”', 'Adds where it should take away: “What goes with the 4 to make 11?”', 'Reads two shapes as 2: “Each shape is a number, not a 1.”']),
-      sec('Please don’t', null, ['tell the number of a shape', 'do the sharing for the child', 'hurry past the row to start from']),
-      sec('A game for five minutes, no screen', 'Hide the same number of beans under two cups and say how many in all — the child finds how many under one; then swap roles.'),
-      sec('How to praise', 'The way, not the answer — “You started from the row you could work out.”')
+      sec('Идея урока', 'Each row is a level balance — what is before “=” weighs as much as what is after it. Start from the row with one kind of shape, then write its number into every copy and read the next row.'),
+      sec('Как нарисовать на бумаге', 'Ring the row to start from, share its total into equal piles, and write the number inside every copy of that shape; cross out a shape that is on both sides.', null, true),
+      sec('Как узнать такую задачу', null, ['rows of shapes with + and =', 'the same shape is the same number', 'which number is …? · a row that ends “= ?”']),
+      sec('Спрашивать, а не подсказывать', null, ['“Which row can you start from?”', '“If two make 8, what is one?”', '“What is left if you take the same off both sides?”']),
+      sec('Частые ошибки и что сказать', null, ['Gives the total — “That is what they make together. What is one?”', 'Stops at the first shape found — “Which shape does the question ask?”', 'Adds where it should take away — “What goes with the 4 to make 11?”', 'Reads two shapes as 2 — “Each shape is a number, not a 1.”']),
+      sec('Не стоит', null, ['tell the number of a shape', 'do the sharing for the child', 'hurry past the row to start from']),
+      sec('Игра на 5 минут без экрана', 'Hide the same number of beans under two cups and say how many in all — the child finds how many under one; then swap roles.'),
+      sec('Как хвалить', 'The way, not the answer — “You started from the row you could work out.”')
     ];
 
     return { L: L, v: v, G: G, inkDown: this.inkDown, inkMove: this.inkMove, inkUp: this.inkUp };

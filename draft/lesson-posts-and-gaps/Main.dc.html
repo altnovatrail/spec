@@ -286,7 +286,7 @@ body{margin:0}
 <span aria-hidden="true" style="flex: none; width: 28px; height: 28px; border-radius: 14px; display: flex; align-items: center; justify-content: center; background: #FCE8EF; color: #B3305A"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="7.5" r="3"></circle><circle cx="17" cy="10" r="2.2"></circle><path d="M3.5 19.5c.6-3.6 2.8-5.5 5.5-5.5s4.9 1.9 5.5 5.5"></path><path d="M15 15.2c.6-.3 1.3-.5 2-.5 2.1 0 3.6 1.5 4 4.3"></path></svg></span>
 <span style="flex: 1; min-width: 0; display: flex; flex-direction: column">
 <span style="font-size: 15px; font-weight: 600; line-height: 19px">Для взрослого</span>
-<span style="font-size: 12.5px; line-height: 16px; color: #6E6E73">Как помочь с этим уроком · прочитать за 2 минуты</span>
+<span style="font-size: 12.5px; line-height: 16px; color: #6E6E73">Как помочь с этим уроком · 2 минуты чтения</span>
 </span>
 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8E8E93" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M9 6l6 6-6 6"></path></svg>
 </button>
@@ -1004,10 +1004,10 @@ class Component extends DCLogic {
       var stp = s.step;
       v.segs = plain(stp === 4 ? 'Pip wants the row of flags to be 18 metres long. Put up flags at the end, 3 metres apart, until it is.' : KEY_STMT);
       var KS = [
-        { role: 'Заметь', instr: 'Tap each gap between two flags: a bar goes in it.', pip: 'Five flags stand in a row. The metres live between them, in the gaps. Tap each gap between two flags.', hint: 'Put a finger between two flags. Is that a gap?' },
-        { role: 'Попробуй', instr: 'Tap the number of gaps in Pip’s box.', pip: 'How many gaps are there? Count your bars, then tap the number in my box.', hint: 'Count your bars aloud, from here.' },
+        { role: 'Заметить', instr: 'Tap each gap between two flags: a bar goes in it.', pip: 'Five flags stand in a row. The metres live between them, in the gaps. Tap each gap between two flags.', hint: 'Put a finger between two flags. Is that a gap?' },
+        { role: 'Проба', instr: 'Tap the number of gaps in Pip’s box.', pip: 'How many gaps are there? Count your bars, then tap the number in my box.', hint: 'Count your bars aloud, from here.' },
         { role: 'Вывод', instr: 'Tap how far it is, in metres.', pip: 'Each gap is 3 metres. How far is it from the first flag to the last? Tap it in my box.', hint: 'Say the metres along: 3 for this gap, then …' },
-        { role: 'В тетради', instr: 'Tap an empty place to put up a flag; tap your flag again to take it down.', pip: 'Now the other way round, as in your notebook: I want my row to be 18 metres long. Put up flags at the end, 3 metres apart.', hint: 'Count by threes along the gaps from flag 1. Where is 18?' }
+        { role: 'Запись', instr: 'Tap an empty place to put up a flag; tap your flag again to take it down.', pip: 'Now the other way round, as in your notebook: I want my row to be 18 metres long. Put up flags at the end, 3 metres apart.', hint: 'Count by threes along the gaps from flag 1. Where is 18?' }
       ];
       var ks = KS[stp - 1];
       if (stp === 4) { v.say = s.say || ''; }
@@ -1251,7 +1251,7 @@ class Component extends DCLogic {
     v.popOpen = !!s.pop;
     v.popIsStages = s.pop === 'stages'; v.popIsAdult = s.pop === 'adult';
     v.popTitle = s.pop === 'stages' ? 'Этапы урока' : 'Для взрослого';
-    v.popSub = s.pop !== 'stages' ? 'Posts and gaps · прочитать за 2 минуты' : (isEnd ? 'около 15 минут · все пройдены' : 'около 15 минут · вернуться на пройденный');
+    v.popSub = s.pop !== 'stages' ? 'Posts and gaps · 2 минуты чтения' : (isEnd ? 'около 15 минут · все пройдены' : 'около 15 минут · пройденные можно повторить');
     var sheet = 'position: absolute; left: 0; bottom: 0; width: 390px; max-height: 640px; border-radius: 28px 28px 0 0;';
     if (phone) { v.popStyle = sheet; }
     else if (s.pop === 'stages') { v.popStyle = 'position: absolute; left: 16px; top: 68px; width: 400px; max-height: 620px; border-radius: 18px;'; }
@@ -1273,14 +1273,14 @@ class Component extends DCLogic {
     });
     var sec = function (title, text, items, drawing) { return { title: title, hasText: !!text, text: text || '', hasItems: !!items, items: (items || []).map(function (t) { return { text: t }; }), hasDrawing: !!drawing }; };
     v.adult = [
-      sec('Today’s idea', 'Before counting, ask what is counted — the posts or the spaces between them. In a row there is one space fewer than posts; round a ring, as many. Metres and minutes live in the spaces.'),
-      sec('Draw it', 'Draw the posts as dots and put a short bar in each space, then count the bars; write the metres over the bars, 3, 6, 9, …', null, true),
-      sec('Spot such a task', null, ['posts, trees, flags or balloons in a row or round a ring; cuts across a log', '“how many gaps?”, “how far from the first to the last?”', '“how many minutes?”, “how many pieces?”']),
-      sec('Ask, don’t tell', null, ['“Are you counting the posts or the spaces?”', '“Is there a space after the last one?”', '“Does the ring close?”']),
-      sec('Mistakes, and what to say', null, ['Counts the posts for the spaces: “Put a finger in each space and count.”', 'One too many or too few: “Is there a space at the end?”', 'One space too few round a ring: “Does the last post touch the first?”', 'Stops at the spaces when metres are asked: “How many metres is that?”', 'Adds the count and one length: “Add the length once for each space.”']),
-      sec('Please don’t', null, ['draw the bars for the child', 'say the answer', 'skip asking what is counted before counting']),
-      sec('A game for 5 minutes, no screen', 'Spread your fingers — five fingers, four spaces —, then touch thumb to little finger to close a ring: one more space. Or hold hands in a ring with toys and count the hands held.'),
-      sec('How to praise', 'The way, not the answer — “You counted the spaces, not the posts.”')
+      sec('Идея урока', 'Before counting, ask what is counted — the posts or the spaces between them. In a row there is one space fewer than posts; round a ring, as many. Metres and minutes live in the spaces.'),
+      sec('Как нарисовать на бумаге', 'Draw the posts as dots and put a short bar in each space, then count the bars; write the metres over the bars, 3, 6, 9, …', null, true),
+      sec('Как узнать такую задачу', null, ['things at points in a row or round a ring — posts, trees, flags, balloons', 'cuts across a log', 'how many gaps? · how far from the first to the last?', 'how many minutes? · how many pieces?']),
+      sec('Спрашивать, а не подсказывать', null, ['“Are you counting the posts or the spaces?”', '“Is there a space after the last one?”', '“Does the ring close?”']),
+      sec('Частые ошибки и что сказать', null, ['Counts the posts for the spaces — “Put a finger in each space and count.”', 'One too many or too few — “Is there a space at the end?”', 'One space too few round a ring — “Does the last post touch the first?”', 'Stops at the spaces when metres are asked — “How many metres is that?”', 'Adds the count and one length — “Add the length once for each space.”']),
+      sec('Не стоит', null, ['draw the bars for the child', 'say the answer', 'skip asking what is counted before counting']),
+      sec('Игра на 5 минут без экрана', 'Spread your fingers — five fingers, four spaces —, then touch thumb to little finger to close a ring: one more space. Or hold hands in a ring with toys and count the hands held.'),
+      sec('Как хвалить', 'The way, not the answer — “You counted the spaces, not the posts.”')
     ];
 
     return { L: L, v: v, G: G, inkDown: this.inkDown, inkMove: this.inkMove, inkUp: this.inkUp };

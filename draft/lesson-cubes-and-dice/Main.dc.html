@@ -936,10 +936,10 @@ class Component extends DCLogic {
       var stp = s.step;
       v.segs = plain('Each cube stands on the table or on a cube. Pip’s building stands on 5 squares: three behind, and two in front on the right. How many cubes are there?');
       var KS = [
-        { role: 'Заметь', instr: 'Tap a cube that must stand on a cube you cannot see.', pip: 'Every cube stands on the table or on another cube. One cube here stands on a cube nobody can see. Tap it, and I’ll ring it.', hint: 'This tower has 2 cubes, and you can see both. Is there a cube high up whose cube below you cannot see?' },
-        { role: 'Попробуй', instr: 'Tap each other cube you can see to cross it out. Tap again to take a cross off.', pip: 'Now mark what you can see: cross out each cube, tower by tower, from the top down to the table.', hint: 'Start here, and go tower by tower, down to the table.' },
+        { role: 'Заметить', instr: 'Tap a cube that must stand on a cube you cannot see.', pip: 'Every cube stands on the table or on another cube. One cube here stands on a cube nobody can see. Tap it, and I’ll ring it.', hint: 'This tower has 2 cubes, and you can see both. Is there a cube high up whose cube below you cannot see?' },
+        { role: 'Проба', instr: 'Tap each other cube you can see to cross it out. Tap again to take a cross off.', pip: 'Now mark what you can see: cross out each cube, tower by tower, from the top down to the table.', hint: 'Start here, and go tower by tower, down to the table.' },
         { role: 'Вывод', instr: 'Tap the card that tells how many cubes there are.', pip: 'You crossed out the cubes you can see, and ringed one more. How many cubes does my building have? Tap the card.', hint: 'What holds this cube up?' },
-        { role: 'В тетради', instr: 'Tap a square of the plan, then the card of how many cubes stand on it.', pip: 'Now draw it as in your notebook: the floor seen from above, and on each square how many cubes stand there.', hint: 'Count the tower on this square from its top cube down to the table.' }
+        { role: 'Запись', instr: 'Tap a square of the plan, then the card of how many cubes stand on it.', pip: 'Now draw it as in your notebook: the floor seen from above, and on each square how many cubes stand there.', hint: 'Count the tower on this square from its top cube down to the table.' }
       ];
       var ks = KS[stp - 1];
       v.instr = ks.instr; pip = [ks.pip]; hintText = ks.hint;
@@ -1175,7 +1175,7 @@ class Component extends DCLogic {
     v.popOpen = !!s.pop;
     v.popIsStages = s.pop === 'stages'; v.popIsAdult = s.pop === 'adult';
     v.popTitle = s.pop === 'stages' ? 'Этапы урока' : 'Для взрослого';
-    v.popSub = s.pop === 'stages' ? (isEnd ? 'около 15 минут · все пройдены' : 'около 15 минут · можно перейти на любой') : 'Cubes and dice · прочитать за 2 минуты';
+    v.popSub = s.pop === 'stages' ? (isEnd ? 'около 15 минут · все пройдены' : 'около 15 минут · пройденные можно повторить') : 'Cubes and dice · 2 минуты чтения';
     var sheet = 'position: absolute; left: 0; bottom: 0; width: 390px; max-height: 640px; border-radius: 28px 28px 0 0;';
     if (phone) { v.popStyle = sheet; }
     else if (s.pop === 'stages') { v.popStyle = 'position: absolute; left: 16px; top: 68px; width: 400px; max-height: 560px; border-radius: 18px;'; }
@@ -1195,14 +1195,14 @@ class Component extends DCLogic {
     });
     var sec = function (title, text, items, drawing) { return { title: title, hasText: !!text, text: text || '', hasItems: !!items, items: (items || []).map(function (t) { return { text: t }; }), hasDrawing: !!drawing }; };
     v.adult = [
-      sec('Today’s idea', 'Count tower by tower, from the top cube down to the table — a cube high up must stand on something, so it tells of a cube you cannot see. On a die, the top and the bottom make 7, and so do the front and the back.'),
-      sec('Draw it', 'Draw the floor’s squares from above and write in each how many cubes stand on it, then add them up.', null, true),
-      sec('Spot such a task', null, ['a building of cubes on squares, or a die', 'how many cubes? · how many dots can you not see?', 'the top and the bottom add up to seven']),
-      sec('Ask, don’t tell', null, ['“Could this cube float in the air?”', '“How many cubes are in this tower, down to the table?”', '“What makes 7 with the top?”']),
-      sec('Mistakes, and what to say', null, ['Counts only the cubes in sight: “What holds up this cube?”', 'Counts the towers or the squares: “Count the cubes, not the squares.”', 'Misses a cube: “Point and count again, tower by tower.”', 'Answers another face: “Which face is across from the one asked?”', 'Answers 7: “7 is the two faces together.”']),
-      sec('Please don’t', null, ['count for the child', 'take the building apart before the child has counted', 'say the answer']),
-      sec('A game for 5 minutes, no screen', 'Build with real cubes, hide one under others, and let the child count; turn a real die over and check that the top and the bottom make 7.'),
-      sec('How to praise', 'The way, not the answer — “You found the cube nobody can see.”')
+      sec('Идея урока', 'Count tower by tower, from the top cube down to the table — a cube high up must stand on something, so it tells of a cube you cannot see. On a die, the top and the bottom make 7, and so do the front and the back.'),
+      sec('Как нарисовать на бумаге', 'Draw the floor’s squares from above and write in each how many cubes stand on it, then add them up.', null, true),
+      sec('Как узнать такую задачу', null, ['a building of cubes on squares, or a die', 'how many cubes? · how many dots can you not see?', 'the top and the bottom add up to seven']),
+      sec('Спрашивать, а не подсказывать', null, ['“Could this cube float in the air?”', '“How many cubes are in this tower, down to the table?”', '“What makes 7 with the top?”']),
+      sec('Частые ошибки и что сказать', null, ['Counts only the cubes in sight — “What holds up this cube?”', 'Counts the towers or the squares — “Count the cubes, not the squares.”', 'Misses a cube — “Point and count again, tower by tower.”', 'Answers another face — “Which face is across from the one asked?”', 'Answers 7 — “7 is the two faces together.”']),
+      sec('Не стоит', null, ['count for the child', 'take the building apart before the child has counted', 'say the answer']),
+      sec('Игра на 5 минут без экрана', 'Build with real cubes, hide one under others, and let the child count; turn a real die over and check that the top and the bottom make 7.'),
+      sec('Как хвалить', 'The way, not the answer — “You found the cube nobody can see.”')
     ];
 
     return { L: L, v: v, G: G, inkDown: this.inkDown, inkMove: this.inkMove, inkUp: this.inkUp };

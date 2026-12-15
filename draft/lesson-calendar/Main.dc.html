@@ -923,7 +923,7 @@ class Component extends DCLogic {
       s.ok = tried.indexOf('Tuesday') >= 0;
       s.wrongN = wrongs.length;
       s.verdict = lastTry === undefined ? null : (s.ok ? { kind: 'ok', title: 'Верно', text: 'Tuesday! A week after Thursday is Thursday again, then 5 days more.' }
-        : { kind: 'no', title: 'Пока нет', text: 'You chose ' + lastTry + '. ' + TRAP[lastTry], rung: { label: 'Подсказка ' + Math.min(wrongs.length, 3), text: RUNG[Math.min(wrongs.length, 3) - 1] } });
+        : { kind: 'no', title: 'Пока нет', text: 'Выбран ответ: ' + lastTry + '. ' + TRAP[lastTry], rung: { label: 'Подсказка ' + Math.min(wrongs.length, 3), text: RUNG[Math.min(wrongs.length, 3) - 1] } });
     }
     // The fork's first step: a pick plays its hop; a pick that is not right shows its words and leaves the step open.
     if (s.stage === 'fork' && s.step === 1 && s.forkPick !== null) {
@@ -1031,10 +1031,10 @@ class Component extends DCLogic {
       var stp = s.step;
       v.segs = plain('Today is Saturday. Pip’s kite party is 10 days after today. On which day of the week is it?');
       var KS = [
-        { role: 'Заметь', instr: 'Tap the day Pip stands on today.', pip: 'Find today first: that is where you stand, and where the count starts. Which day is it?', hint: 'Which sheet says today?' },
-        { role: 'Попробуй', instr: 'Tap a hop in every gap, from Saturday all the way round to Saturday.', pip: 'A week is seven days. Walk one whole week: tap the gap between two days for each day, and I’ll draw the hop.', hint: 'Hop from Saturday to the next day. Go on until you are on Saturday again.' },
+        { role: 'Заметить', instr: 'Tap the day Pip stands on today.', pip: 'Find today first: that is where you stand, and where the count starts. Which day is it?', hint: 'Which sheet says today?' },
+        { role: 'Проба', instr: 'Tap a hop in every gap, from Saturday all the way round to Saturday.', pip: 'A week is seven days. Walk one whole week: tap the gap between two days for each day, and I’ll draw the hop.', hint: 'Hop from Saturday to the next day. Go on until you are on Saturday again.' },
         { role: 'Вывод', instr: 'Tap the day of the party.', pip: 'Seven of the ten days are walked, and you stand on Saturday again. Three days are left. Where do they take you?', hint: 'Seven of the ten days are walked. Where does the next hop land?' },
-        { role: 'В тетради', instr: 'Tap «+7» for a whole week, then «+1» for each day more.', pip: 'Now hop my peg, as in your notebook: «+7» walks a whole week at once, «+1» a day. I’ll number the hops and count the days.', hint: 'One tap of +7 walks a whole week.' }
+        { role: 'Запись', instr: 'Tap «+7» for a whole week, then «+1» for each day more.', pip: 'Now hop my peg, as in your notebook: «+7» walks a whole week at once, «+1» a day. I’ll number the hops and count the days.', hint: 'One tap of +7 walks a whole week.' }
       ];
       var ks = KS[stp - 1];
       v.instr = ks.instr; pip = [ks.pip]; hintText = ks.hint;
@@ -1299,7 +1299,7 @@ class Component extends DCLogic {
     v.popOpen = !!s.pop;
     v.popIsStages = s.pop === 'stages'; v.popIsAdult = s.pop === 'adult';
     v.popTitle = s.pop === 'stages' ? 'Этапы урока' : 'Для взрослого';
-    v.popSub = s.pop !== 'stages' ? 'Days of the week · прочитать за 2 минуты' : (isEnd ? 'около 15 минут · все пройдены' : 'около 15 минут · можно вернуться к пройденному');
+    v.popSub = s.pop !== 'stages' ? 'Days of the week · 2 минуты чтения' : (isEnd ? 'около 15 минут · все пройдены' : 'около 15 минут · пройденные можно повторить');
     if (phone) { v.popStyle = 'position: absolute; left: 0; bottom: 0; width: 390px; max-height: 640px; border-radius: 28px 28px 0 0;'; }
     else if (s.pop === 'stages') { v.popStyle = 'position: absolute; left: 16px; top: 68px; width: 400px; max-height: 620px; border-radius: 18px;'; }
     else { v.popStyle = 'position: absolute; left: 16px; top: 68px; width: 460px; max-height: 700px; border-radius: 18px;'; }
@@ -1319,14 +1319,14 @@ class Component extends DCLogic {
     });
     var sec = function (title, text, items, drawing) { return { title: title, hasText: !!text, text: text || '', hasItems: !!items, items: (items || []).map(function (t) { return { text: t }; }), hasDrawing: !!drawing }; };
     v.adult = [
-      sec('Today’s idea', 'The week goes round — seven days on is the same day again; you stand on today, so your first hop lands on tomorrow.'),
-      sec('Draw it', 'Draw the seven days as a circle and circle today; draw a hop for each day; for more than seven, walk once round — back on the same day — and hop on the days left.', null, true),
-      sec('Spot such a task', null, ['days of the week, a torn-off sheet, a month’s page', '“today”, “yesterday”, “tomorrow”', '“days after”, “days before”, “on which day”, “what date”']),
-      sec('Ask, don’t tell', null, ['“Which day is today?”', '“Where does your first hop land?”', '“Once round — where are you?”', '“How many days are left?”']),
-      sec('Mistakes, and what to say', null, ['Counts today as a day: “Where do you stand? Hop first.”', 'Starts from yesterday or tomorrow: “Which day is today?”', 'Stops after a week: “Is that all the days?”', 'Counts back for “after”: “After is later in the week.”', 'Reads the next column on a month’s page: “Slide your finger straight up.”']),
-      sec('Please don’t', null, ['say the days for the child', 'count on your fingers for them', 'skip the circle for a long count']),
-      sec('A game for 5 minutes, no screen', 'Seven chairs in a ring, each a day — the child sits on today, the adult says “4 days after today”, and the child moves a chair a day, saying each day aloud; then “9 days after”.'),
-      sec('How to praise', 'The way, not the answer — “You walked a whole week and knew you were back.”')
+      sec('Идея урока', 'The week goes round — seven days on is the same day again; you stand on today, so your first hop lands on tomorrow.'),
+      sec('Как нарисовать на бумаге', 'Draw the seven days as a circle and circle today; draw a hop for each day; for more than seven, walk once round — back on the same day — and hop on the days left.', null, true),
+      sec('Как узнать такую задачу', null, ['days of the week', 'a torn-off sheet · a month’s page', 'today · yesterday · tomorrow', 'days after · days before · on which day · what date']),
+      sec('Спрашивать, а не подсказывать', null, ['“Which day is today?”', '“Where does your first hop land?”', '“Once round — where are you?”', '“How many days are left?”']),
+      sec('Частые ошибки и что сказать', null, ['Counts today as a day — “Where do you stand? Hop first.”', 'Starts from yesterday or tomorrow — “Which day is today?”', 'Stops after a week — “Is that all the days?”', 'Counts back for “after” — “After is later in the week.”', 'Reads the next column on a month’s page — “Slide your finger straight up.”']),
+      sec('Не стоит', null, ['say the days for the child', 'count on your fingers for them', 'skip the circle for a long count']),
+      sec('Игра на 5 минут без экрана', 'Seven chairs in a ring, each a day — the child sits on today, the adult says “4 days after today”, and the child moves a chair a day, saying each day aloud; then “9 days after”.'),
+      sec('Как хвалить', 'The way, not the answer — “You walked a whole week and knew you were back.”')
     ];
 
     return { L: L, v: v, G: G, inkDown: this.inkDown, inkMove: this.inkMove, inkUp: this.inkUp };

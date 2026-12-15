@@ -280,7 +280,7 @@ body{margin:0}
 <span aria-hidden="true" style="flex: none; width: 28px; height: 28px; border-radius: 14px; display: flex; align-items: center; justify-content: center; background: #FCE8EF; color: #B3305A"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="7.5" r="3"></circle><circle cx="17" cy="10" r="2.2"></circle><path d="M3.5 19.5c.6-3.6 2.8-5.5 5.5-5.5s4.9 1.9 5.5 5.5"></path><path d="M15 15.2c.6-.3 1.3-.5 2-.5 2.1 0 3.6 1.5 4 4.3"></path></svg></span>
 <span style="flex: 1; min-width: 0; display: flex; flex-direction: column">
 <span style="font-size: 15px; font-weight: 600; line-height: 19px">Для взрослого</span>
-<span style="font-size: 12.5px; line-height: 16px; color: #6E6E73">Как помочь с этим уроком · прочитать за 2 минуты</span>
+<span style="font-size: 12.5px; line-height: 16px; color: #6E6E73">Как помочь с этим уроком · 2 минуты чтения</span>
 </span>
 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8E8E93" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M9 6l6 6-6 6"></path></svg>
 </button>
@@ -1095,7 +1095,7 @@ class Component extends DCLogic {
       s.ok = tried.indexOf(3) >= 0;
       s.wrongN = wrongs.length;
       s.verdict = lastTry === undefined ? null : (s.ok ? { kind: 'ok', title: 'Верно', text: 'Yes! The ducks take 2, 4, 6 of the legs; the rest go in fours: 4, 8, 12.' }
-        : { kind: 'no', title: 'Пока нет', text: 'You chose ' + lastTry + '. ' + TRAP[lastTry], rung: { label: 'Подсказка ' + Math.min(wrongs.length, 3), text: RUNG[Math.min(wrongs.length, 3) - 1] } });
+        : { kind: 'no', title: 'Пока нет', text: 'Выбран ответ: ' + lastTry + '. ' + TRAP[lastTry], rung: { label: 'Подсказка ' + Math.min(wrongs.length, 3), text: RUNG[Math.min(wrongs.length, 3) - 1] } });
     }
     if (s.stage === 'fork' && s.step === 1 && s.forkPick !== null) {
       var fp = FORKS[s.forkPick];
@@ -1196,10 +1196,10 @@ class Component extends DCLogic {
       var stp = s.step;
       v.segs = plain(KEY_STMT);
       var KS = [
-        { role: 'Заметь', instr: 'Tap the socks Pip knits for the dog.', pip: 'Pip knits the dog’s socks first. Tap them on the bar, one tap for each sock.', hint: 'Touch the dog’s legs and count them.' },
-        { role: 'Попробуй', instr: 'Tap a gap after every 2 socks left: a bar splits off each duck’s pair.', pip: 'The socks left are the ducks’. Each duck wears 2: put a bar after every pair.', hint: 'Say two, four, … as you go along the socks left.' },
+        { role: 'Заметить', instr: 'Tap the socks Pip knits for the dog.', pip: 'Pip knits the dog’s socks first. Tap them on the bar, one tap for each sock.', hint: 'Touch the dog’s legs and count them.' },
+        { role: 'Проба', instr: 'Tap a gap after every 2 socks left: a bar splits off each duck’s pair.', pip: 'The socks left are the ducks’. Each duck wears 2: put a bar after every pair.', hint: 'Say two, four, … as you go along the socks left.' },
         { role: 'Вывод', instr: 'Tap how many ducks are behind the fence.', pip: 'Each pair is one duck. How many ducks hide behind the fence?', hint: 'Each pair you split off is one duck. Count the pairs.' },
-        { role: 'В тетради', instr: 'Tap «+» under the fence once for each duck.', pip: 'Now as in your notebook: the fence opens. Tap «+» once for each duck, and watch the socks fill.', hint: 'Tap once for each pair of socks.' }
+        { role: 'Запись', instr: 'Tap «+» under the fence once for each duck.', pip: 'Now as in your notebook: the fence opens. Tap «+» once for each duck, and watch the socks fill.', hint: 'Tap once for each pair of socks.' }
       ];
       var ks = KS[stp - 1];
       v.instr = ks.instr; pip = [ks.pip]; hintText = ks.hint;
@@ -1219,6 +1219,8 @@ class Component extends DCLogic {
         pip = ['Every head starts as a hen, with 2 legs. Try a number of cats, and the bar shows the socks.'];
         hintText = 'Give each head 2 legs first. How many socks are left?';
         v.hasChoices = true; v.choicesCaption = 'Выбор';
+        // Options of a few signs stand in one row, as app lays them.
+        v.choicesDir = 'row'; v.choiceFlex = '1'; v.choiceAlign = 'center';
         v.choices = FORKS.map(function (f, j) { return choice(f.text, picked === j, f.right ? 'right' : 'wrong', function () { set({ forkPick: j, verdict: null, rings: [], ok: false, role: null, hint: false }); }); });
         if (picked !== null) { afterOk.push(FORKS[picked].say); }
         nextLabel = 'Следующий шаг';
@@ -1467,7 +1469,7 @@ class Component extends DCLogic {
     v.popOpen = !!s.pop;
     v.popIsStages = s.pop === 'stages'; v.popIsAdult = s.pop === 'adult';
     v.popTitle = s.pop === 'stages' ? 'Этапы урока' : 'Для взрослого';
-    v.popSub = s.pop !== 'stages' ? 'Legs, ears and wheels · прочитать за 2 минуты' : (isEnd ? 'около 15 минут · все пройдены' : 'около 15 минут · вернуться на пройденный');
+    v.popSub = s.pop !== 'stages' ? 'Legs, ears and wheels · 2 минуты чтения' : (isEnd ? 'около 15 минут · все пройдены' : 'около 15 минут · пройденные можно повторить');
     var sheet = 'position: absolute; left: 0; bottom: 0; width: 390px; max-height: 640px; border-radius: 28px 28px 0 0;';
     if (phone) { v.popStyle = sheet; }
     else if (s.pop === 'stages') { v.popStyle = 'position: absolute; left: 16px; top: 68px; width: 400px; max-height: 620px; border-radius: 18px;'; }
@@ -1489,14 +1491,14 @@ class Component extends DCLogic {
     });
     var sec = function (title, text, items, drawing) { return { title: title, hasText: !!text, text: text || '', hasItems: !!items, items: (items || []).map(function (t) { return { text: t }; }), hasDrawing: !!drawing }; };
     v.adult = [
-      sec('Today’s idea', 'Every animal of a kind has the same number of legs. Count them on in twos or fours, and go back from the legs to the animals by counting in steps until you reach the number.'),
-      sec('Draw it', 'A circle for each head and a stroke for each leg. For animals behind a fence, take away the legs you can see, then split the rest into twos or fours — each group is one animal.', null, true),
-      sec('Spot such a task', null, ['animals or vehicles, and “a hen has 2 legs”, “a car has 4 wheels”', '“how many legs in all”, “how many more come”, “how many behind the fence”', 'heads and legs']),
-      sec('Ask, don’t tell', null, ['“How many legs does each one have?”', '“Whose legs come first?”', '“How many are left?”', '“How many twos is that?”']),
-      sec('Mistakes, and what to say', null, ['Counts the animals, not the legs: “Does the question ask animals or legs?”', 'Gives every animal 2 legs: “How many legs does a dog have?”', 'Answers with the legs left: “Who wears those legs?”', 'Gives a number from the statement: “Is that what the question asks?”', 'Counts one step too many or too few: “Point at each and say two, four, …”']),
-      sec('Please don’t', null, ['count the legs on the pictures — the statement tells them', 'use “times”', 'do the counting in steps for the child']),
-      sec('A game for 5 minutes, no screen', 'Socks or paper strips on the floor — the adult lays 10 and says “these are hens’ socks”, and the child pairs them up and says how many hens; then one dog’s four, and the rest for hens.'),
-      sec('How to praise', 'The way, not the answer — “You took the dog’s legs first and counted the rest in twos.”')
+      sec('Идея урока', 'Every animal of a kind has the same number of legs. Count them on in twos or fours, and go back from the legs to the animals by counting in steps until you reach the number.'),
+      sec('Как нарисовать на бумаге', 'A circle for each head and a stroke for each leg. For animals behind a fence, take away the legs you can see, then split the rest into twos or fours — each group is one animal.', null, true),
+      sec('Как узнать такую задачу', null, ['animals or vehicles, each with its legs, wheels or ears', 'how many legs in all · how many more come', 'how many behind the fence', 'heads and legs']),
+      sec('Спрашивать, а не подсказывать', null, ['“How many legs does each one have?”', '“Whose legs come first?”', '“How many are left?”', '“How many twos is that?”']),
+      sec('Частые ошибки и что сказать', null, ['Counts the animals, not the legs — “Does the question ask animals or legs?”', 'Gives every animal 2 legs — “How many legs does a dog have?”', 'Answers with the legs left — “Who wears those legs?”', 'Gives a number from the statement — “Is that what the question asks?”', 'Counts one step too many or too few — “Point at each and say two, four, …”']),
+      sec('Не стоит', null, ['count the legs on the pictures — the statement tells them', 'use “times”', 'do the counting in steps for the child']),
+      sec('Игра на 5 минут без экрана', 'Socks or paper strips on the floor — the adult lays 10 and says “these are hens’ socks”, and the child pairs them up and says how many hens; then one dog’s four, and the rest for hens.'),
+      sec('Как хвалить', 'The way, not the answer — “You took the dog’s legs first and counted the rest in twos.”')
     ];
 
     return { L: L, v: v, G: G, inkDown: this.inkDown, inkMove: this.inkMove, inkUp: this.inkUp };

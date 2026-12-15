@@ -898,7 +898,7 @@ class Component extends DCLogic {
       s.ok = tried.indexOf('12:30') >= 0;
       s.wrongN = wrongs.length;
       s.verdict = lastTry === undefined ? null : (s.ok ? { kind: 'ok', title: 'Верно', text: '12:30! Two hops on from half past 10, the long hand down at 6 all the way.' }
-        : { kind: 'no', title: 'Пока нет', text: 'You chose ' + lastTry + '. ' + TRAP[lastTry], rung: { label: 'Подсказка ' + Math.min(wrongs.length, 3), text: RUNG[Math.min(wrongs.length, 3) - 1] } });
+        : { kind: 'no', title: 'Пока нет', text: 'Выбран ответ: ' + lastTry + '. ' + TRAP[lastTry], rung: { label: 'Подсказка ' + Math.min(wrongs.length, 3), text: RUNG[Math.min(wrongs.length, 3) - 1] } });
     }
     // The fork's first step: a pick plays its hop; a pick that is not right shows its words and leaves the step open.
     if (s.stage === 'fork' && s.step === 1 && s.forkPick !== null) {
@@ -1006,10 +1006,10 @@ class Component extends DCLogic {
       var stp = s.step;
       v.segs = plain('Pip’s dough starts to rise at the time on clock A. It rises for 4 hours. Which clock shows when it is ready?');
       var KS = [
-        { role: 'Заметь', instr: 'Tap the number the short hand has just passed.', pip: 'The short hand tells the hour. It goes slowly — which number has it just passed?', hint: 'Which hand is short? Follow it from the middle to the numbers.' },
-        { role: 'Попробуй', instr: 'Tap the gap between two numbers for each hour, from 9 on.', pip: 'Each hour the short hand hops to the next number. Show the hops: tap the gap between two numbers for each hour, and I’ll draw the hop.', hint: 'Put your finger on 9 and hop to the next number: that is one hour.' },
+        { role: 'Заметить', instr: 'Tap the number the short hand has just passed.', pip: 'The short hand tells the hour. It goes slowly — which number has it just passed?', hint: 'Which hand is short? Follow it from the middle to the numbers.' },
+        { role: 'Проба', instr: 'Tap the gap between two numbers for each hour, from 9 on.', pip: 'Each hour the short hand hops to the next number. Show the hops: tap the gap between two numbers for each hour, and I’ll draw the hop.', hint: 'Put your finger on 9 and hop to the next number: that is one hour.' },
         { role: 'Вывод', instr: 'Tap the clock that shows when the dough is ready.', pip: 'Four hops from half past 9. Which of my three clocks shows when the dough is ready?', hint: 'Where did your last hop land? Find the clock whose short hand has just passed it.' },
-        { role: 'В тетради', instr: 'Tap «1 ▶» under clock A once for each hour.', pip: 'Now turn clock A, as in your notebook: one tap for each hour, and I’ll number the hops.', hint: 'Tap once for each hour the dough rises.' }
+        { role: 'Запись', instr: 'Tap «1 ▶» under clock A once for each hour.', pip: 'Now turn clock A, as in your notebook: one tap for each hour, and I’ll number the hops.', hint: 'Tap once for each hour the dough rises.' }
       ];
       var ks = KS[stp - 1];
       v.instr = ks.instr; pip = [ks.pip]; hintText = ks.hint;
@@ -1310,7 +1310,7 @@ class Component extends DCLogic {
     v.popOpen = !!s.pop;
     v.popIsStages = s.pop === 'stages'; v.popIsAdult = s.pop === 'adult';
     v.popTitle = s.pop === 'stages' ? 'Этапы урока' : 'Для взрослого';
-    v.popSub = s.pop !== 'stages' ? 'Clock times · прочитать за 2 минуты' : (isEnd ? 'около 15 минут · все пройдены' : 'около 15 минут · можно вернуться к пройденному');
+    v.popSub = s.pop !== 'stages' ? 'Clock times · 2 минуты чтения' : (isEnd ? 'около 15 минут · все пройдены' : 'около 15 минут · пройденные можно повторить');
     if (phone) { v.popStyle = 'position: absolute; left: 0; bottom: 0; width: 390px; max-height: 640px; border-radius: 28px 28px 0 0;'; }
     else if (s.pop === 'stages') { v.popStyle = 'position: absolute; left: 16px; top: 68px; width: 400px; max-height: 620px; border-radius: 18px;'; }
     else { v.popStyle = 'position: absolute; left: 16px; top: 68px; width: 460px; max-height: 700px; border-radius: 18px;'; }
@@ -1330,14 +1330,14 @@ class Component extends DCLogic {
     });
     var sec = function (title, text, items, drawing) { return { title: title, hasText: !!text, text: text || '', hasItems: !!items, items: (items || []).map(function (t) { return { text: t }; }), hasDrawing: !!drawing }; };
     v.adult = [
-      sec('Today’s idea', 'The short hand tells the hour, the long hand “o’clock” or “half past”; to go on some hours, hop round the face and count the hops, not the number you start on; after 12 the next hop lands on 1.'),
-      sec('Draw it', 'Circle the number the short hand has just passed, draw a little hop from number to number for each hour, and write the hop’s count beside it — 9 → 10 → 11 → 12 → 1, four hops.', null, true),
-      sec('Spot such a task', null, ['a clock face', '“o’clock”, “half past”', '“hours later”, “hours earlier”, “how long”, “which clock shows”']),
-      sec('Ask, don’t tell', null, ['“Which hand is short?”', '“Which number has it just passed?”', '“Where does your first hop land?”', '“Is it later or earlier?”']),
-      sec('Mistakes, and what to say', null, ['Reads the long hand as the hour: “Which hand is the slow one?”', 'Names the next hour at half past: “Has the short hand got there yet?”', 'Stops at 12 or says 13: “What comes after 12 on the clock?”', 'Counts the start number: “Hop first, then count.”', 'Counts on for “earlier”: “Did it happen before or after?”', 'Gives the time for “how long”: “How many hops was it?”']),
-      sec('Please don’t', null, ['turn the hands for the child', 'say the time aloud before the child reads it', 'teach quarter past yet']),
-      sec('A game for 5 minutes, no screen', 'A paper plate clock with two paper hands — the adult says “3 o’clock and 2 hours on”, the child turns the short hand one hop an hour and says where it lands; then swap.'),
-      sec('How to praise', 'The way, not the answer — “You counted the hops, not the start.”')
+      sec('Идея урока', 'The short hand tells the hour, the long hand “o’clock” or “half past”; to go on some hours, hop round the face and count the hops, not the number you start on; after 12 the next hop lands on 1.'),
+      sec('Как нарисовать на бумаге', 'Circle the number the short hand has just passed, draw a little hop from number to number for each hour, and write the hop’s count beside it — 9 → 10 → 11 → 12 → 1, four hops.', null, true),
+      sec('Как узнать такую задачу', null, ['a clock face', 'o’clock · half past', 'hours later · hours earlier · how long', 'which clock shows the time']),
+      sec('Спрашивать, а не подсказывать', null, ['“Which hand is short?”', '“Which number has it just passed?”', '“Where does your first hop land?”', '“Is it later or earlier?”']),
+      sec('Частые ошибки и что сказать', null, ['Reads the long hand as the hour — “Which hand is the slow one?”', 'Names the next hour at half past — “Has the short hand got there yet?”', 'Stops at 12 or says 13 — “What comes after 12 on the clock?”', 'Counts the start number — “Hop first, then count.”', 'Counts on for “earlier” — “Did it happen before or after?”', 'Gives the time for “how long” — “How many hops was it?”']),
+      sec('Не стоит', null, ['turn the hands for the child', 'say the time aloud before the child reads it', 'teach quarter past yet']),
+      sec('Игра на 5 минут без экрана', 'A paper plate clock with two paper hands — the adult says “3 o’clock and 2 hours on”, the child turns the short hand one hop an hour and says where it lands; then swap.'),
+      sec('Как хвалить', 'The way, not the answer — “You counted the hops, not the start.”')
     ];
 
     return { L: L, v: v, G: G, inkDown: this.inkDown, inkMove: this.inkMove, inkUp: this.inkUp };

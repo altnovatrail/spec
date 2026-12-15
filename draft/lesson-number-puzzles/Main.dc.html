@@ -959,10 +959,10 @@ class Component extends DCLogic {
       var stp = s.step;
       v.segs = plain('Two bricks side by side add up to the brick on top of them. The top brick is 15. The bottom row is 2, a sticker and 7. Which number is under the sticker?');
       var KS = [
-        { role: 'Заметь', instr: 'Tap the bricks the top brick sits on.', pip: 'Every brick sits on two bricks. Which two hold up the top? Tap them.', hint: 'Which two bricks is this brick sitting on?' },
-        { role: 'Попробуй', instr: 'Tap the sticker, then the card 5. Then fill the two bricks above it the same way.', pip: 'Let’s try 5 under the sticker, and write the wall with it, as in your notebook.', hint: 'Put 5 here. Which two bricks does it help to make?' },
+        { role: 'Заметить', instr: 'Tap the bricks the top brick sits on.', pip: 'Every brick sits on two bricks. Which two hold up the top? Tap them.', hint: 'Which two bricks is this brick sitting on?' },
+        { role: 'Проба', instr: 'Tap the sticker, then the card 5. Then fill the two bricks above it the same way.', pip: 'Let’s try 5 under the sticker, and write the wall with it, as in your notebook.', hint: 'Put 5 here. Which two bricks does it help to make?' },
         { role: 'Вывод', instr: 'Tap the card that makes the top 15.', pip: '7 and 12 make 19 — not 15! So 5 does not fit. Try the cards in your head: which one makes the top 15?', hint: 'Your top came out 19. Is that more or less than 15?' },
-        { role: 'В тетради', instr: 'Tap the sticker, then 3. Then fill the two bricks above it again.', pip: 'Now try your card: write the wall again with it, and check the top.', hint: 'The 3 helps this brick too. Add it again.' }
+        { role: 'Запись', instr: 'Tap the sticker, then 3. Then fill the two bricks above it again.', pip: 'Now try your card: write the wall again with it, and check the top.', hint: 'The 3 helps this brick too. Add it again.' }
       ];
       var ks = KS[stp - 1];
       v.instr = ks.instr; pip = [ks.pip]; hintText = ks.hint;
@@ -1213,7 +1213,7 @@ class Component extends DCLogic {
     v.popOpen = !!s.pop;
     v.popIsStages = s.pop === 'stages'; v.popIsAdult = s.pop === 'adult';
     v.popTitle = s.pop === 'stages' ? 'Этапы урока' : 'Для взрослого';
-    v.popSub = s.pop !== 'stages' ? 'Number figures · прочитать за 2 минуты' : (isEnd ? 'около 15 минут · все пройдены' : 'около 15 минут · можно вернуться к пройденному');
+    v.popSub = s.pop !== 'stages' ? 'Number figures · 2 минуты чтения' : (isEnd ? 'около 15 минут · все пройдены' : 'около 15 минут · пройденные можно повторить');
     if (phone) { v.popStyle = 'position: absolute; left: 0; bottom: 0; width: 390px; max-height: 640px; border-radius: 28px 28px 0 0;'; }
     else if (s.pop === 'stages') { v.popStyle = 'position: absolute; left: 16px; top: 68px; width: 400px; max-height: 620px; border-radius: 18px;'; }
     else { v.popStyle = 'position: absolute; left: 16px; top: 68px; width: 460px; max-height: 700px; border-radius: 18px;'; }
@@ -1233,14 +1233,14 @@ class Component extends DCLogic {
     });
     var sec = function (title, text, items, drawing) { return { title: title, hasText: !!text, text: text || '', hasItems: !!items, items: (items || []).map(function (t) { return { text: t }; }), hasDrawing: !!drawing }; };
     v.adult = [
-      sec('Today’s idea', 'Every brick sits on two bricks, like a child on two friends’ shoulders, and its number is theirs added together. When a number is hidden at the bottom, try one, fill the wall up, and check; in a triangle, start at the side with one empty circle.'),
-      sec('Draw it', 'Write the wall again with the number you try, row by row from the bottom — 2 + 3 = 5, 3 + 7 = 10, 5 + 10 = 15; in a triangle, start at the side that has one empty circle and count up to the sum.', null, true),
-      sec('Spot such a task', null, ['a wall of bricks, a triangle or a cross of circles, a target with darts', '“adds up to”, “the two bricks under it”, “each side”, “each dart scores”']),
-      sec('Ask, don’t tell', null, ['“Which two bricks is it sitting on?”', '“Which side has only one empty circle?”', '“Try a number: what comes out on top?”']),
-      sec('Mistakes, and what to say', null, ['Adds the whole bottom row for the top: “What is just under the top?”', 'Checks one brick above the tried number, not both: “The number holds up two bricks.”', 'Fills a line other than the asked one: “Which circle has the question mark?”', 'Stops at a part of the sum: “Is that the whole side?”', 'Counts the darts, not their points: “What does each dart score?”']),
-      sec('Please don’t', null, ['fill the wall for the child', 'say whether a try is too big before the child checks it', 'say the answer']),
-      sec('A game for 5 minutes, no screen', 'Build a wall of three paper bricks — you write the bottom row, the child the rest; then swap, and you hide one bottom number for the child to find.'),
-      sec('How to praise', 'The way, not the answer — “You tried it and checked both bricks.”')
+      sec('Идея урока', 'Every brick sits on two bricks, like a child on two friends’ shoulders, and its number is theirs added together. When a number is hidden at the bottom, try one, fill the wall up, and check; in a triangle, start at the side with one empty circle.'),
+      sec('Как нарисовать на бумаге', 'Write the wall again with the number you try, row by row from the bottom — 2 + 3 = 5, 3 + 7 = 10, 5 + 10 = 15; in a triangle, start at the side that has one empty circle and count up to the sum.', null, true),
+      sec('Как узнать такую задачу', null, ['numbers in a figure: a wall of bricks, a triangle or a cross of circles, a target with darts', 'adds up to · the two bricks under it · each side', 'each dart scores', 'which number goes in the “?”']),
+      sec('Спрашивать, а не подсказывать', null, ['“Which two bricks is it sitting on?”', '“Which side has only one empty circle?”', '“Try a number: what comes out on top?”']),
+      sec('Частые ошибки и что сказать', null, ['Adds the whole bottom row for the top — “What is just under the top?”', 'Checks one brick above the tried number, not both — “The number holds up two bricks.”', 'Fills a line other than the asked one — “Which circle has the question mark?”', 'Stops at a part of the sum — “Is that the whole side?”', 'Counts the darts, not their points — “What does each dart score?”']),
+      sec('Не стоит', null, ['fill the wall for the child', 'say whether a try is too big before the child checks it', 'say the answer']),
+      sec('Игра на 5 минут без экрана', 'Build a wall of three paper bricks — you write the bottom row, the child the rest; then swap, and you hide one bottom number for the child to find.'),
+      sec('Как хвалить', 'The way, not the answer — “You tried it and checked both bricks.”')
     ];
 
     return { L: L, v: v, G: G, inkDown: this.inkDown, inkMove: this.inkMove, inkUp: this.inkUp };

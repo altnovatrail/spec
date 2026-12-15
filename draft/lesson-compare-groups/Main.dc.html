@@ -280,7 +280,7 @@ body{margin:0}
 <span aria-hidden="true" style="flex: none; width: 28px; height: 28px; border-radius: 14px; display: flex; align-items: center; justify-content: center; background: #FCE8EF; color: #B3305A"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="7.5" r="3"></circle><circle cx="17" cy="10" r="2.2"></circle><path d="M3.5 19.5c.6-3.6 2.8-5.5 5.5-5.5s4.9 1.9 5.5 5.5"></path><path d="M15 15.2c.6-.3 1.3-.5 2-.5 2.1 0 3.6 1.5 4 4.3"></path></svg></span>
 <span style="flex: 1; min-width: 0; display: flex; flex-direction: column">
 <span style="font-size: 15px; font-weight: 600; line-height: 19px">Для взрослого</span>
-<span style="font-size: 12.5px; line-height: 16px; color: #6E6E73">Как помочь с этим уроком · прочитать за 2 минуты</span>
+<span style="font-size: 12.5px; line-height: 16px; color: #6E6E73">Как помочь с этим уроком · 2 минуты чтения</span>
 </span>
 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8E8E93" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M9 6l6 6-6 6"></path></svg>
 </button>
@@ -1004,7 +1004,7 @@ class Component extends DCLogic {
       s.ok = tried.indexOf(2) >= 0;
       s.wrongN = wrongs.length;
       s.verdict = lastTry === undefined ? null : (s.ok ? { kind: 'ok', title: 'Верно', text: '2: pond B has 7 now and pond A has 5 — two are left with no partner.' }
-        : { kind: 'no', title: 'Пока нет', text: 'You chose ' + lastTry + '. ' + TRAP[lastTry], rung: { label: 'Подсказка ' + Math.min(wrongs.length, 3), text: RUNG[Math.min(wrongs.length, 3) - 1] } });
+        : { kind: 'no', title: 'Пока нет', text: 'Выбран ответ: ' + lastTry + '. ' + TRAP[lastTry], rung: { label: 'Подсказка ' + Math.min(wrongs.length, 3), text: RUNG[Math.min(wrongs.length, 3) - 1] } });
     }
     if (s.stage === 'fork' && s.step === 1 && s.forkPick !== null) {
       var fp = FORKS[s.forkPick];
@@ -1105,10 +1105,10 @@ class Component extends DCLogic {
       var stp = s.step;
       v.segs = plain(KEY_STMT);
       var KS = [
-        { role: 'Заметь', instr: 'Tap a cupcake, then the guest just above it: a line joins them.', pip: 'One cupcake for one guest. Join each cupcake to the guest just above it.', hint: 'Put a finger on the first cupcake and the guest just above it.' },
-        { role: 'Попробуй', instr: 'Tap each guest with no cupcake.', pip: 'Who has no cupcake yet? Tap each guest with no line.', hint: 'Look along the guests: who has no line?' },
+        { role: 'Заметить', instr: 'Tap a cupcake, then the guest just above it: a line joins them.', pip: 'One cupcake for one guest. Join each cupcake to the guest just above it.', hint: 'Put a finger on the first cupcake and the guest just above it.' },
+        { role: 'Проба', instr: 'Tap each guest with no cupcake.', pip: 'Who has no cupcake yet? Tap each guest with no line.', hint: 'Look along the guests: who has no line?' },
         { role: 'Вывод', instr: 'Tap how many more cupcakes Pip must bake.', pip: 'How many more cupcakes must I bake? Tap the number under the plate.', hint: 'Each guest with no line needs one cupcake.' },
-        { role: 'В тетради', instr: 'Tap «+» under the plate once for each cupcake Pip bakes.', pip: 'Now as in your notebook: I bake the cupcakes. Tap «+» once for each, until the rows end level.', hint: 'Tap once for each guest who waits.' }
+        { role: 'Запись', instr: 'Tap «+» under the plate once for each cupcake Pip bakes.', pip: 'Now as in your notebook: I bake the cupcakes. Tap «+» once for each, until the rows end level.', hint: 'Tap once for each guest who waits.' }
       ];
       var ks = KS[stp - 1];
       v.instr = ks.instr; pip = [ks.pip]; hintText = ks.hint;
@@ -1353,7 +1353,7 @@ class Component extends DCLogic {
     v.popOpen = !!s.pop;
     v.popIsStages = s.pop === 'stages'; v.popIsAdult = s.pop === 'adult';
     v.popTitle = s.pop === 'stages' ? 'Этапы урока' : 'Для взрослого';
-    v.popSub = s.pop !== 'stages' ? 'More, fewer, the same · прочитать за 2 минуты' : (isEnd ? 'около 15 минут · все пройдены' : 'около 15 минут · вернуться на пройденный');
+    v.popSub = s.pop !== 'stages' ? 'More, fewer, the same · 2 минуты чтения' : (isEnd ? 'около 15 минут · все пройдены' : 'около 15 минут · пройденные можно повторить');
     var sheet = 'position: absolute; left: 0; bottom: 0; width: 390px; max-height: 640px; border-radius: 28px 28px 0 0;';
     if (phone) { v.popStyle = sheet; }
     else if (s.pop === 'stages') { v.popStyle = 'position: absolute; left: 16px; top: 68px; width: 400px; max-height: 620px; border-radius: 18px;'; }
@@ -1375,14 +1375,14 @@ class Component extends DCLogic {
     });
     var sec = function (title, text, items, drawing) { return { title: title, hasText: !!text, text: text || '', hasItems: !!items, items: (items || []).map(function (t) { return { text: t }; }), hasDrawing: !!drawing }; };
     v.adult = [
-      sec('Today’s idea', 'To compare two groups, pair the things one to one; the ones with no partner are the difference — and a thing that moves makes one group smaller and the other bigger at once.'),
-      sec('Draw it', 'Draw both groups as rows of dots, one under the other, and join each dot to the one below it; for a move, cross out the dots that leave and draw them at the end of the other row.', null, true),
-      sec('Spot such a task', null, ['two to four groups', '“how many more”, “how many fewer”, “which has the most”, “make them the same”', 'something that flies, swims or moves across']),
-      sec('Ask, don’t tell', null, ['“Can you give each one a partner?”', '“Who is left over?”', '“When it moves, which group loses it?”', '“Are they the same now?”']),
-      sec('Mistakes, and what to say', null, ['Gives a group’s count: “Is that how many more?”', 'Adds the groups: “Are we putting them together or comparing them?”', 'Adds the moved things to one group only: “And the group they left?”', 'Goes by the longer row: “Join them up and see.”', 'Moves them the wrong way: “Where do they go from, and to?”']),
-      sec('Please don’t', null, ['count for the child', 'line the things up for them', 'call the smaller group sad or left out']),
-      sec('A game for 5 minutes, no screen', 'Spoons and cups on the table — the child guesses which there are more of, then puts a spoon in each cup to check; then the adult moves two cups to the other side and asks again.'),
-      sec('How to praise', 'The way, not the answer — “You paired them up instead of guessing.”')
+      sec('Идея урока', 'To compare two groups, pair the things one to one; the ones with no partner are the difference — and a thing that moves makes one group smaller and the other bigger at once.'),
+      sec('Как нарисовать на бумаге', 'Draw both groups as rows of dots, one under the other, and join each dot to the one below it; for a move, cross out the dots that leave and draw them at the end of the other row.', null, true),
+      sec('Как узнать такую задачу', null, ['two to four groups side by side', 'how many more · how many fewer', 'which has the most · how many to make them the same', 'something moves from one group to another']),
+      sec('Спрашивать, а не подсказывать', null, ['“Can you give each one a partner?”', '“Who is left over?”', '“When it moves, which group loses it?”', '“Are they the same now?”']),
+      sec('Частые ошибки и что сказать', null, ['Gives a group’s count — “Is that how many more?”', 'Adds the groups — “Are we putting them together or comparing them?”', 'Adds the moved things to one group only — “And the group they left?”', 'Goes by the longer row — “Join them up and see.”', 'Moves them the wrong way — “Where do they go from, and to?”']),
+      sec('Не стоит', null, ['count for the child', 'line the things up for them', 'call the smaller group sad or left out']),
+      sec('Игра на 5 минут без экрана', 'Spoons and cups on the table — the child guesses which there are more of, then puts a spoon in each cup to check; then the adult moves two cups to the other side and asks again.'),
+      sec('Как хвалить', 'The way, not the answer — “You paired them up instead of guessing.”')
     ];
 
     return { L: L, v: v, G: G, inkDown: this.inkDown, inkMove: this.inkMove, inkUp: this.inkUp };

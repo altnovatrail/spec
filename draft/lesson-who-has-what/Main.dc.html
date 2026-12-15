@@ -861,7 +861,7 @@ class Component extends DCLogic {
       s.ok = tried.indexOf('Umbrella') >= 0;
       s.wrongN = wrongs.length;
       s.verdict = lastTry === undefined ? null : (s.ok ? { kind: 'ok', title: 'Верно', text: 'Umbrella! Oskar has the scarf and Yuki the hat — one thing is left.' }
-        : { kind: 'no', title: 'Пока нет', text: 'You chose ' + lastTry + '. ' + TRAP[lastTry], rung: { label: 'Подсказка ' + Math.min(wrongs.length, 3), text: RUNG[Math.min(wrongs.length, 3) - 1] } });
+        : { kind: 'no', title: 'Пока нет', text: 'Выбран ответ: ' + lastTry + '. ' + TRAP[lastTry], rung: { label: 'Подсказка ' + Math.min(wrongs.length, 3), text: RUNG[Math.min(wrongs.length, 3) - 1] } });
     }
     // The fork's first step: each pick supposes Mae's house, and the step is right at the house that fits; its picks then stay.
     var supposed = -1;
@@ -962,10 +962,10 @@ class Component extends DCLogic {
       var stp = s.step;
       v.segs = plain('Kit, Remy and Zuri each take one toy: a drum, a kite and a robot. Zuri takes the kite. Kit does not take the robot. Who takes the robot?');
       var KS = [
-        { role: 'Заметь', instr: 'Put each clue into the table: tap a cell once for ✓, twice for ✗.', pip: 'Each clue tells one thing for sure. A tick for “takes”, a cross for “not”.', hint: 'A clue that says “takes” is a tick, and a “not” is a cross. Start with Zuri.' },
-        { role: 'Попробуй', instr: 'Cross out what Zuri’s tick rules out.', pip: 'One child, one toy. If Zuri has the kite, what else is out? Tap a cell twice for a cross.', hint: 'Zuri has the kite. Can anyone else take it? Can Zuri take another toy?' },
+        { role: 'Заметить', instr: 'Put each clue into the table: tap a cell once for ✓, twice for ✗.', pip: 'Each clue tells one thing for sure. A tick for “takes”, a cross for “not”.', hint: 'A clue that says “takes” is a tick, and a “not” is a cross. Start with Zuri.' },
+        { role: 'Проба', instr: 'Cross out what Zuri’s tick rules out.', pip: 'One child, one toy. If Zuri has the kite, what else is out? Tap a cell twice for a cross.', hint: 'Zuri has the kite. Can anyone else take it? Can Zuri take another toy?' },
         { role: 'Вывод', instr: 'Tap the name in Pip’s box who takes the robot.', pip: 'Now look down the robot’s column. Who takes the robot? Tap the name.', hint: 'Read the robot’s column: whose cell has no cross?' },
-        { role: 'В тетради', instr: 'Tap the slot under a toy, then the child who takes it.', pip: 'Now write it as in your notebook: under each toy, the child who takes it.', hint: 'Kit’s row has one cell with no cross. Which toy is it?' }
+        { role: 'Запись', instr: 'Tap the slot under a toy, then the child who takes it.', pip: 'Now write it as in your notebook: under each toy, the child who takes it.', hint: 'Kit’s row has one cell with no cross. Which toy is it?' }
       ];
       var ks = KS[stp - 1];
       v.instr = ks.instr; pip = [ks.pip]; hintText = ks.hint;
@@ -1204,7 +1204,7 @@ class Component extends DCLogic {
     v.popOpen = !!s.pop;
     v.popIsStages = s.pop === 'stages'; v.popIsAdult = s.pop === 'adult';
     v.popTitle = s.pop === 'stages' ? 'Этапы урока' : 'Для взрослого';
-    v.popSub = s.pop !== 'stages' ? 'Who has what · прочитать за 2 минуты' : (isEnd ? 'около 15 минут · все пройдены' : 'около 15 минут · можно вернуться к пройденному');
+    v.popSub = s.pop !== 'stages' ? 'Who has what · 2 минуты чтения' : (isEnd ? 'около 15 минут · все пройдены' : 'около 15 минут · пройденные можно повторить');
     if (phone) { v.popStyle = 'position: absolute; left: 0; bottom: 0; width: 390px; max-height: 640px; border-radius: 28px 28px 0 0;'; }
     else if (s.pop === 'stages') { v.popStyle = 'position: absolute; left: 16px; top: 68px; width: 400px; max-height: 620px; border-radius: 18px;'; }
     else { v.popStyle = 'position: absolute; left: 16px; top: 68px; width: 460px; max-height: 700px; border-radius: 18px;'; }
@@ -1224,14 +1224,14 @@ class Component extends DCLogic {
     });
     var sec = function (title, text, items, drawing) { return { title: title, hasText: !!text, text: text || '', hasItems: !!items, items: (items || []).map(function (t) { return { text: t }; }), hasDrawing: !!drawing }; };
     v.adult = [
-      sec('Today’s idea', 'Two groups matched one to one; a table of names and things holds every clue, and one tick rules out a whole row and a whole column.'),
-      sec('Draw it', 'The children down the side, the things along the top; a tick for “has”, a cross for “has no”; after a tick, cross out the rest of its row and its column; a row with one empty cell gets its tick there; read the answer off the column of the thing asked.', null, true),
-      sec('Spot such a task', null, ['a few children, each with exactly one pet, toy or house', 'clues of “has”, “has no”, “next to”', '“who has …?”, “what does … have?”, “who lives in house 3?”']),
-      sec('Ask, don’t tell', null, ['“Which clue tells for sure?”', '“Can anyone else have it now?”', '“Which cell is left in this row?”']),
-      sec('Mistakes, and what to say', null, ['Answers from one clue: “Did you use every clue?”', 'Reads “has no” as “has”: “Read it again: is that a tick or a cross?”', 'Names the child of the first clue: “Whose thing does the question ask?”', 'Picks one child where two still fit: “Could the other one have it too? Then it cannot be told.”']),
-      sec('Please don’t', null, ['fill the table for the child', 'say the answer', 'skip the crosses after a tick']),
-      sec('A game for 5 minutes, no screen', 'Three cups and three small toys hidden under them; give one clue at a time — “the car is not under the red cup” — and the child lifts a cup only when the clues tell for sure.'),
-      sec('How to praise', 'The way, not the answer — “Your cross there told you the last one.”')
+      sec('Идея урока', 'Two groups matched one to one; a table of names and things holds every clue, and one tick rules out a whole row and a whole column.'),
+      sec('Как нарисовать на бумаге', 'The children down the side, the things along the top; a tick for “has”, a cross for “has no”; after a tick, cross out the rest of its row and its column; a row with one empty cell gets its tick there; read the answer off the column of the thing asked.', null, true),
+      sec('Как узнать такую задачу', null, ['two groups: children and pets, toys or houses', 'each has exactly one', 'has · has no · next to · not next to', 'who has …? · what does … have? · who lives in …? · It cannot be told']),
+      sec('Спрашивать, а не подсказывать', null, ['“Which clue tells for sure?”', '“Can anyone else have it now?”', '“Which cell is left in this row?”']),
+      sec('Частые ошибки и что сказать', null, ['Answers from one clue — “Did you use every clue?”', 'Reads “has no” as “has” — “Read it again: is that a tick or a cross?”', 'Names the child of the first clue — “Whose thing does the question ask?”', 'Picks one child where two still fit — “Could the other one have it too? Then it cannot be told.”']),
+      sec('Не стоит', null, ['fill the table for the child', 'say the answer', 'skip the crosses after a tick']),
+      sec('Игра на 5 минут без экрана', 'Three cups and three small toys hidden under them; give one clue at a time — “the car is not under the red cup” — and the child lifts a cup only when the clues tell for sure.'),
+      sec('Как хвалить', 'The way, not the answer — “Your cross there told you the last one.”')
     ];
 
     return { L: L, v: v, G: G, inkDown: this.inkDown, inkMove: this.inkMove, inkUp: this.inkUp };

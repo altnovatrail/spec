@@ -1077,10 +1077,10 @@ class Component extends DCLogic {
         return { t: p.t, hit: p.w, bg: lit ? '#FFEB99' : 'transparent', ring: bad ? '0 0 0 3px #FF9F0A' : (lit ? '0 0 0 2px #FFEB99' : 'none') };
       });
       var KS = [
-        { role: 'Заметь', instr: 'In each clue, mark with your pen the name both clues talk about.', pip: 'Two clues, and one name is in both of them. Find it, and mark it with your pen in each clue.', hint: 'Say each name in the box. Which one is in both clues?' },
-        { role: 'Попробуй', instr: 'Tap the ? Nia must stand on.', pip: 'Ben is just in front of Nia, and Rio just behind her. Which ? leaves room for both? Tap it.', hint: 'Ben is in front of Nia and Rio is behind her. Where is there room for all three?' },
+        { role: 'Заметить', instr: 'In each clue, mark with your pen the name both clues talk about.', pip: 'Two clues, and one name is in both of them. Find it, and mark it with your pen in each clue.', hint: 'Say each name in the box. Which one is in both clues?' },
+        { role: 'Проба', instr: 'Tap the ? Nia must stand on.', pip: 'Ben is just in front of Nia, and Rio just behind her. Which ? leaves room for both? Tap it.', hint: 'Ben is in front of Nia and Rio is behind her. Where is there room for all three?' },
         { role: 'Вывод', instr: 'Tap the name in Pip’s box that is first.', pip: 'Now say the line from the bell. Who is first? Tap the name.', hint: 'Say the line from the bell.' },
-        { role: 'В тетради', instr: 'Tap a ?, then a name in Pip’s box. Fill the line from the bell.', pip: 'Now write the line as in your notebook: tap a ?, then the name that stands there.', hint: 'Put the names in as your line goes, from the bell.' }
+        { role: 'Запись', instr: 'Tap a ?, then a name in Pip’s box. Fill the line from the bell.', pip: 'Now write the line as in your notebook: tap a ?, then the name that stands there.', hint: 'Put the names in as your line goes, from the bell.' }
       ];
       var ks = KS[stp - 1];
       v.instr = ks.instr; pip = [ks.pip]; hintText = ks.hint;
@@ -1328,7 +1328,7 @@ class Component extends DCLogic {
     v.popOpen = !!s.pop;
     v.popIsStages = s.pop === 'stages'; v.popIsAdult = s.pop === 'adult';
     v.popTitle = s.pop === 'stages' ? 'Этапы урока' : 'Для взрослого';
-    v.popSub = s.pop !== 'stages' ? 'Who is first · прочитать за 2 минуты' : (isEnd ? 'около 15 минут · все пройдены' : 'около 15 минут · можно вернуться к пройденному');
+    v.popSub = s.pop !== 'stages' ? 'Who is first · 2 минуты чтения' : (isEnd ? 'около 15 минут · все пройдены' : 'около 15 минут · пройденные можно повторить');
     if (phone) { v.popStyle = 'position: absolute; left: 0; bottom: 0; width: 390px; max-height: 640px; border-radius: 28px 28px 0 0;'; }
     else if (s.pop === 'stages') { v.popStyle = 'position: absolute; left: 16px; top: 68px; width: 400px; max-height: 620px; border-radius: 18px;'; }
     else { v.popStyle = 'position: absolute; left: 16px; top: 68px; width: 460px; max-height: 700px; border-radius: 18px;'; }
@@ -1348,14 +1348,14 @@ class Component extends DCLogic {
     });
     var sec = function (title, text, items, drawing) { return { title: title, hasText: !!text, text: text || '', hasItems: !!items, items: (items || []).map(function (t) { return { text: t }; }), hasDrawing: !!drawing }; };
     v.adult = [
-      sec('Today’s idea', 'Clues about pairs join into one line through the name they share; a change moves only the ones it names; and when two lines fit every clue, the answer is “we cannot tell”.'),
-      sec('Draw it', 'Draw the places as boxes and write a name only where it must go; write the chain, Ben > Nia > Rio, and read it from the front; a “not” crosses a box out; for a pass, swap the two names; for a queue counted from both ends, draw it and count the one in the middle once.', null, true),
-      sec('Spot such a task', null, ['names in a queue, a race or heights', '“taller”, “behind”, “just in front of”, “not first”', 'someone passes, leaves or joins', '“who is first?”, “in which place?”']),
-      sec('Ask, don’t tell', null, ['“Which name is in both clues?”', '“Who stands nearer the front?”', '“Is there another line that fits too?”']),
-      sec('Mistakes, and what to say', null, ['Reads behind as in front: “Which way is the front?”', 'Uses one clue only: “Did you use every clue?”', 'Picks a name when two lines fit: “Does another line fit too?”', 'Drops a “not” or a change: “Read that clue again.”', 'Lets one who passes jump the whole line: “Passing takes one place: the place of the one passed.”']),
-      sec('Please don’t', null, ['put the names in for the child', 'say the answer', 'skip trying a second line when the child says “it cannot be told”']),
-      sec('A game for 5 minutes, no screen', 'Line up three toys by clues the child gives you, then swap roles; act out a race with fingers — one passes, one leaves — and ask who is third.'),
-      sec('How to praise', 'The way, not the answer — “You joined the two clues through Nia.”')
+      sec('Идея урока', 'Clues about pairs join into one line through the name they share; a change moves only the ones it names; and when two lines fit every clue, the answer is “we cannot tell”.'),
+      sec('Как нарисовать на бумаге', 'Draw the places as boxes and write a name only where it must go; write the chain, Ben > Nia > Rio, and read it from the front; a “not” crosses a box out; for a pass, swap the two names; for a queue counted from both ends, draw it and count the one in the middle once.', null, true),
+      sec('Как узнать такую задачу', null, ['names in a queue, a race or heights', 'taller · behind · just in front · not first', 'passes · leaves · joins', 'who is first? · in which place? · It cannot be told']),
+      sec('Спрашивать, а не подсказывать', null, ['“Which name is in both clues?”', '“Who stands nearer the front?”', '“Is there another line that fits too?”']),
+      sec('Частые ошибки и что сказать', null, ['Reads behind as in front — “Which way is the front?”', 'Uses one clue only — “Did you use every clue?”', 'Picks a name when two lines fit — “Does another line fit too?”', 'Drops a “not” or a change — “Read that clue again.”', 'Lets one who passes jump the whole line — “Passing takes one place: the place of the one passed.”']),
+      sec('Не стоит', null, ['put the names in for the child', 'say the answer', 'skip trying a second line when the child says “it cannot be told”']),
+      sec('Игра на 5 минут без экрана', 'Line up three toys by clues the child gives you, then swap roles; act out a race with fingers — one passes, one leaves — and ask who is third.'),
+      sec('Как хвалить', 'The way, not the answer — “You joined the two clues through Nia.”')
     ];
 
     return { L: L, v: v, G: G, inkDown: this.inkDown, inkMove: this.inkMove, inkUp: this.inkUp };

@@ -102,7 +102,7 @@ body{margin:0}
 </div>
 <sc-if value="{{v.showSigns}}" hint-placeholder-val="{{ false }}">
 <div style="flex: none; display: flex; flex-direction: column; gap: 8px; padding-top: {{L.wGap}}px; border-top: 1px solid #E5E5EA">
-<span style="font-size: 13px; font-weight: 700; color: #1F7A35">Признаки класса — так узнают задачу на домино</span>
+<span style="font-size: 13px; font-weight: 700; color: #1F7A35">Как узнать: Tasks on dominoes</span>
 <div style="display: flex; flex-wrap: wrap; gap: 6px">
 <sc-for list="{{v.signs}}" as="sg" hint-placeholder-count="4"><span style="font-size: {{L.signFont}}px; font-weight: 600; line-height: 18px; padding: 6px 10px; border-radius: 10px; background: #E3F5E8">{{sg.text}}</span></sc-for>
 </div>
@@ -215,15 +215,14 @@ body{margin:0}
 <sc-if value="{{v.hasChoices}}" hint-placeholder-val="{{ false }}">
 <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 2px">
 <span style="font-size: 12.5px; font-weight: 600; color: #6E6E73">{{v.choicesCaption}}</span>
+<div style="display: flex; flex-direction: {{v.choicesDir}}; gap: 8px">
 <sc-for list="{{v.choices}}" as="ch" hint-placeholder-count="3">
-<button type="button" onClick="{{ch.pick}}" aria-pressed="{{ch.pressed}}" style="min-height: 48px; box-sizing: border-box; padding: 11px 14px; border: 0; border-radius: 14px; background: {{ch.bg}}; color: {{ch.fg}}; box-shadow: {{ch.ring}}; font-family: inherit; font-size: 15px; font-weight: 600; line-height: 1.35; text-align: left; cursor: pointer">{{ch.text}}</button>
+<button type="button" onClick="{{ch.pick}}" aria-pressed="{{ch.pressed}}" style="flex: {{v.choiceFlex}}; min-height: 48px; box-sizing: border-box; padding: 11px 14px; border: 0; border-radius: 14px; background: {{ch.bg}}; color: {{ch.fg}}; box-shadow: {{ch.ring}}; font-family: inherit; font-size: 15px; font-weight: 600; line-height: 1.35; text-align: {{v.choiceAlign}}; cursor: pointer">{{ch.text}}</button>
 </sc-for>
+</div>
 </div>
 </sc-if>
 
-<sc-if value="{{v.hasTold}}" hint-placeholder-val="{{ false }}">
-<button type="button" onClick="{{v.tell}}" aria-pressed="{{v.toldPressed}}" style="align-self: flex-start; display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border: 0; border-radius: 22px; background: {{v.toldBg}}; color: {{v.toldFg}}; font-family: inherit; font-size: 14.5px; font-weight: 600; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18.5V6.5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H8z"></path></svg>{{v.toldText}}</button>
-</sc-if>
 </div>
 
 <sc-if value="{{v.pointing}}" hint-placeholder-val="{{ false }}">
@@ -290,7 +289,7 @@ body{margin:0}
 <span aria-hidden="true" style="flex: none; width: 28px; height: 28px; border-radius: 14px; display: flex; align-items: center; justify-content: center; background: #FCE8EF; color: #B3305A"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="7.5" r="3"></circle><circle cx="17" cy="10" r="2.2"></circle><path d="M3.5 19.5c.6-3.6 2.8-5.5 5.5-5.5s4.9 1.9 5.5 5.5"></path><path d="M15 15.2c.6-.3 1.3-.5 2-.5 2.1 0 3.6 1.5 4 4.3"></path></svg></span>
 <span style="flex: 1; min-width: 0; display: flex; flex-direction: column">
 <span style="font-size: 15px; font-weight: 600; line-height: 19px">Для взрослого</span>
-<span style="font-size: 12.5px; line-height: 16px; color: #6E6E73">Как помочь с этим уроком · прочитать за 2 минуты</span>
+<span style="font-size: 12.5px; line-height: 16px; color: #6E6E73">Как помочь с этим уроком · 2 минуты чтения</span>
 </span>
 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8E8E93" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M9 6l6 6-6 6"></path></svg>
 </button>
@@ -575,11 +574,11 @@ class Component extends DCLogic {
       'key-4-wrong': { stage: 'key', step: 4 },
       'key-4-right': { stage: 'key', step: 4 },
       'fork': { stage: 'fork' },
-      'fork-trap': { stage: 'fork', forkPick: 0 },
-      'fork-turned': { stage: 'fork', forkPick: 1 },
-      'fork-right': { stage: 'fork', forkPick: 2 },
-      'fork-2-wrong': { stage: 'fork', forkPick: 2 },
-      'fork-2-right': { stage: 'fork', forkPick: 2 },
+      'fork-trap': { stage: 'fork', forkPicks: [0] },
+      'fork-turned': { stage: 'fork', forkPicks: [0, 1] },
+      'fork-right': { stage: 'fork', forkPicks: [0, 1, 2], ok: true },
+      'fork-2-wrong': { stage: 'fork', step: 2, forkPicks: [2] },
+      'fork-2-right': { stage: 'fork', step: 2, forkPicks: [2] },
       'solo': { stage: 'solo' },
       'solo-wrong': { stage: 'solo', tried: ['A'], opts: true },
       'recog': { stage: 'recog' },
@@ -587,7 +586,7 @@ class Component extends DCLogic {
       'box': { stage: 'box', step: 1 },
       'box-trap': { stage: 'box', step: 2 },
       'box-why': { stage: 'box', step: 2 },
-      'box-card': { stage: 'box', step: 2, ok: true, explain: 0, boxed: true },
+      'box-card': { stage: 'box', step: 2, ok: true, explain: [0], boxed: true },
       'end': { stage: 'end' },
       'end-adult': { stage: 'end', pop: 'adult' }
     };
@@ -600,7 +599,7 @@ class Component extends DCLogic {
     return D[at] || null;
   }
   defaults() {
-    return { stage: 'riddle', step: 1, tool: 'pen', ink: {}, hist: {}, prog: {}, laid: null, gapSel: false, say: null, live: null, verdict: null, rings: [], ok: false, wrongN: 0, pick1: null, tried: [], recog: null, opts: false, hint: false, explain: null, told: false, boxed: false, tech: null, pop: null, role: null, forkPick: null };
+    return { stage: 'riddle', step: 1, tool: 'pen', ink: {}, hist: {}, prog: {}, laid: null, gapSel: false, say: null, live: null, verdict: null, rings: [], ok: false, wrongN: 0, pick1: null, tried: [], recog: null, opts: false, hint: false, explain: [], boxed: false, tech: null, pop: null, role: null, forkPicks: [] };
   }
   cur() { return Object.assign(this.defaults(), this.fromAt(this.props.at || 'riddle'), this.state || {}); }
   put(patch) { this.setState(Object.assign({}, this.cur(), patch)); }
@@ -649,7 +648,7 @@ class Component extends DCLogic {
   // The step open now, by the name of its check, or null where it waits on no mark.
   stepKey(s) {
     if (s.stage === 'key' && s.step < 4) { return 'key-' + s.step; }
-    if (s.stage === 'fork' && s.forkPick === 2) { return 'fork-2'; }
+    if (s.stage === 'fork' && s.step === 2) { return 'fork-2'; }
     if (s.stage === 'box' && !s.boxed) { return 'box-' + s.step; }
     return null;
   }
@@ -684,6 +683,12 @@ class Component extends DCLogic {
     else if (!(s.laid && s.laid.card === id)) { patch.laid = { card: id, turned: false }; }
     this.put(patch);
   }
+  // A pick of the fork plays its try; every pick keeps its tone, as app keeps them, and once the right one is picked the picks stand.
+  pickFork(j) {
+    var s = this.cur(), picks = s.forkPicks || [];
+    if (s.ok || picks.indexOf(j) >= 0) { return; }
+    this.put({ forkPicks: picks.concat([j]), ok: j === 2, verdict: null, rings: [] });
+  }
   // A tap of the step's mark: a second tap on the part takes it off; a single choice moves its ring, and is judged at once.
   tapMark(id) {
     var s = this.cur(), key = this.stepKey(s), c = CHECK[key];
@@ -711,7 +716,7 @@ class Component extends DCLogic {
   runDemo(kind, check, from, n) {
     var self = this;
     var s = this.cur();
-    if (s.stage === 'fork' && s.forkPick !== 2) { this.put({ forkPick: kind === 'wrong' ? 0 : 2, verdict: null, rings: [], ok: false, role: null }); return; }
+    if (s.stage === 'fork' && s.step === 1) { if (!s.ok) { this.pickFork(kind === 'wrong' ? 0 : 2); } return; }
     var strokes = [];
     if (s.stage === 'solo') {
       // The scratch of a child who rings the halves beside the gap, wherever the panel stands on the sheet.
@@ -765,7 +770,7 @@ class Component extends DCLogic {
       var list = this.progOf(s);
       // Check before any tap of the step's own says what to do, and counts no mistake, though the earlier steps' marks stand.
       if (!list.some(function (m) { return m.of === key && !m.fixed; })) {
-        return { verdict: { kind: 'info', title: 'Лист пуст', text: 'Сначала нажми: нажатие ставит метку, второе снимает.' }, rings: [] };
+        return { verdict: { kind: 'info', title: 'Лист пуст', text: 'Сначала нажми на картинку: нажатие ставит отметку на часть, второе её снимает.' }, rings: [] };
       }
       var r = judgeMarks(c, list);
       res = r.right ? { kind: 'ok', text: c.praise, ring: [] } : { kind: 'no', text: r.text, ring: r.rings, role: r.trap ? 'trap' : null };
@@ -862,11 +867,12 @@ class Component extends DCLogic {
     var tried = s.tried || [], lastTry = tried[tried.length - 1];
     if (s.stage === 'riddle') {
       s.ok = !!s.pick1;
-      s.verdict = s.pick1 === 'unsure' ? { kind: 'keep', title: 'Хорошо', text: 'Not sure yet? That’s fine — we’ll find out together.' }
-        : (s.pick1 ? { kind: 'keep', title: 'Запомнено', text: 'You chose tile ' + s.pick1 + '. Let’s keep it.' } : null);
+      // app's lines in the interface's language, the tile named by its ID.
+      s.verdict = s.pick1 === 'unsure' ? { kind: 'keep', title: 'Хорошо', text: 'Пока неясно? Ничего страшного — разберёмся вместе.' }
+        : (s.pick1 ? { kind: 'keep', title: 'Запомнено', text: 'Выбор — ' + s.pick1 + '. Сохраним его и вернёмся к нему в конце.' } : null);
     }
     if (s.stage === 'recog') {
-      var WHY = ['That one counts what is in baskets — it is a task on counting.', '', 'That one weighs toys on balances — it is a task on balances.'];
+      var WHY = ['That one counts what is in baskets — it is Count what is asked.', '', 'That one weighs toys on balances — it is Follow the balances.'];
       s.ok = s.recog === 1;
       s.verdict = s.recog === null ? null : (s.ok ? { kind: 'ok', title: 'Верно', text: 'Yes! Tiles in a snake, and halves that touch match — a task on dominoes.' } : { kind: 'no', title: 'Пока нет', text: WHY[s.recog] });
     }
@@ -875,11 +881,7 @@ class Component extends DCLogic {
       s.ok = tried.indexOf('D') >= 0;
       s.wrongN = wrongs.length;
       s.verdict = lastTry === undefined ? null : (s.ok ? { kind: 'ok', title: 'Верно', text: 'D: its 3 meets the 3, and its 2 meets the 2.' }
-        : { kind: 'no', title: 'Пока нет', text: 'You chose ' + lastTry + '. ' + TRAP[lastTry], rung: { label: 'Подсказка ' + Math.min(wrongs.length, 3), text: RUNG[Math.min(wrongs.length, 3) - 1] } });
-    }
-    if (s.stage === 'fork' && !s.verdict && s.forkPick !== null) {
-      var fp = FORKS[s.forkPick];
-      s.verdict = s.forkPick === 2 ? { kind: 'keep', title: 'Подходит', text: fp.say } : { kind: 'no', title: 'Пока нет', text: fp.say };
+        : { kind: 'no', title: 'Пока нет', text: 'Выбран ответ: ' + lastTry + '. ' + TRAP[lastTry], rung: { label: 'Подсказка ' + Math.min(wrongs.length, 3), text: RUNG[Math.min(wrongs.length, 3) - 1] } });
     }
 
     var L = phone ? {
@@ -912,7 +914,7 @@ class Component extends DCLogic {
     var cur = isEnd ? null : ST[idx];
 
     var POINT = { 'riddle-1': ['gap'], 'key-1': ['gap'], 'key-2': ['half:t1:2'], 'key-3': ['half:t3:1'], 'key-4': ['join:t1:gap'], 'fork-0': ['gap'], 'fork-1': ['join:t3:t4'], 'box-1': ['gap'], 'box-2': ['gap'] };
-    var pointKey = s.stage === 'key' || s.stage === 'box' || s.stage === 'riddle' ? s.stage + '-' + s.step : (s.stage === 'fork' ? 'fork-' + (s.forkPick === 2 ? 1 : 0) : s.stage);
+    var pointKey = s.stage === 'key' || s.stage === 'box' || s.stage === 'riddle' ? s.stage + '-' + s.step : (s.stage === 'fork' ? 'fork-' + (s.step === 2 ? 1 : 0) : s.stage);
     var pointAt = s.hint && !s.ok ? (POINT[pointKey] || []) : [];
     var plain = function (t) { return [{ t: t, hit: '', bg: 'transparent', ring: 'none' }]; };
 
@@ -946,7 +948,7 @@ class Component extends DCLogic {
       pipSub: isEnd ? 'урок пройден' : ('ведёт урок · ' + cur.name),
       showSteps: false, stepN: s.step, stepOf: 4, stepBars: [], role: '', roleBg: '#E5F0FF', roleFg: '#0058B8',
       bubbles: [], callAdult: false,
-      pointing: false, pointText: '', hasChoices: false, choicesCaption: '', choices: [], hasTold: false, tell: null, toldText: '', toldBg: '', toldFg: '', toldPressed: 'false'
+      pointing: false, pointText: '', hasChoices: false, choicesCaption: '', choicesDir: 'column', choiceFlex: 'none', choiceAlign: 'left', choices: []
     };
 
     var choice = function (text, picked, state, pick) {
@@ -967,8 +969,10 @@ class Component extends DCLogic {
     var sc = SCENES[s.stage] || null;
     var pip = [], hintText = '', nextLabel = 'Дальше', nextOff = false, afterOk = [];
     if (sc && sc.lays && s.laid) { inGap = s.laid; }
-    if (s.stage === 'fork' && s.forkPick !== null) {
-      var fc = FORKS[s.forkPick].card, ft = sc.pip.filter(function (t) { return t.id === fc; })[0].tile;
+    // The fork's first step lays the tile of the last pick tried; its second lays C tried, by its view's moves.
+    var forkPicks = s.forkPicks || [], lastPick = s.stage !== 'fork' ? null : (s.step === 2 ? 2 : (forkPicks.length ? forkPicks[forkPicks.length - 1] : null));
+    if (lastPick !== null) {
+      var fc = FORKS[lastPick].card, ft = sc.pip.filter(function (t) { return t.id === fc; })[0].tile;
       triedCard = { card: fc, turned: ft[0] !== 3 && ft[1] === 3 };
     }
 
@@ -984,10 +988,10 @@ class Component extends DCLogic {
       var stp = s.step;
       v.segs = plain('Pip’s snake has a gap. Touching halves have the same dots. Which tile fills the gap?');
       var KS = [
-        { role: 'Заметь', instr: 'Tap the two halves that touch the gap.', pip: 'A new snake, and a gap again. First find what the gap must hold hands with: tap the two halves that touch it.', hint: 'Which halves touch the gap, on the left and on the right?' },
-        { role: 'Попробуй', instr: 'Tap each tile with no 5. Tap it again to take the cross off.', pip: 'The gap needs a 5 on its left. Tap each of my tiles with no 5 at all, and I’ll cross it out.', hint: 'The gap needs a 5 on its left. Which tiles have no 5 at all?' },
+        { role: 'Заметить', instr: 'Tap the two halves that touch the gap.', pip: 'A new snake, and a gap again. First find what the gap must hold hands with: tap the two halves that touch it.', hint: 'Which halves touch the gap, on the left and on the right?' },
+        { role: 'Проба', instr: 'Tap each tile with no 5. Tap it again to take the cross off.', pip: 'The gap needs a 5 on its left. Tap each of my tiles with no 5 at all, and I’ll cross it out.', hint: 'The gap needs a 5 on its left. Which tiles have no 5 at all?' },
         { role: 'Вывод', instr: 'Tap each tile left with no 2.', pip: 'The gap needs a 2 on its right too. Tap each tile left with no 2.', hint: 'The gap needs a 2 on its right too. Which tiles left have no 2?' },
-        { role: 'В тетради', instr: 'Tap the gap, then the tile you kept. Tap the gap again to turn it.', pip: 'Now like in your notebook: lay the tile you kept in the gap. Tap the gap, then the tile — and tap the gap again to turn it round.', hint: 'Do the halves that touch here match?' }
+        { role: 'Запись', instr: 'Tap the gap, then the tile you kept. Tap the gap again to turn it.', pip: 'Now like in your notebook: lay the tile you kept in the gap. Tap the gap, then the tile — and tap the gap again to turn it round.', hint: 'Do the halves that touch here match?' }
       ];
       var ks = KS[stp - 1];
       v.instr = ks.instr; pip = [ks.pip]; hintText = ks.hint;
@@ -996,16 +1000,25 @@ class Component extends DCLogic {
       nextLabel = stp < 4 ? 'Следующий шаг' : 'К развилке';
     }
 
+    // Развилка's steps have no role, so app draws no step bar over them. A pick's words are a line of Pip's panel,
+    // with no verdict box: its button takes the tone.
     if (s.stage === 'fork') {
-      var picked = s.forkPick, two = picked === 2;
       v.segs = plain('Which tile fills the gap?');
-      v.instr = two ? 'Ring each place where two tiles hold hands.' : 'Which tile do you try? Tap it in Pip’s panel.';
-      pip = ['Another snake! Which tile do you try in the gap? Choose — the snake will try it for you.'];
-      hintText = two ? 'Look between every two tiles, to the end of the snake.' : 'Try a tile and check both ends.';
-      v.hasChoices = true; v.choicesCaption = 'Выбор';
-      v.choices = FORKS.map(function (f, j) { return choice(f.card, picked === j, j === 2 ? 'right' : 'wrong', function () { if (two) { return; } set({ forkPick: j, verdict: null, rings: [], ok: false, role: null, hint: false, prog: Object.assign({}, s.prog, { fork: [] }) }); }); });
-      if (two) { v.showSteps = true; v.stepN = 2; v.stepOf = 2; roleChip('Вывод'); v.stepBars = [{ bg: '#0071E3' }, { bg: '#0071E3' }]; }
-      if (s.ok) { pip = ['Try a tile, then check every joint: that is how a gap is filled.']; }
+      if (s.step === 1) {
+        v.instr = 'Which tile do you try? Tap it in Pip’s panel.';
+        pip = ['Another snake! Which tile do you try in the gap? Choose — the snake will try it for you.'];
+        hintText = 'Try a tile and check both ends.';
+        v.hasChoices = true; v.choicesCaption = 'Выбор';
+        // Options of a few signs stand in one row, as app lays them.
+        v.choicesDir = 'row'; v.choiceFlex = '1'; v.choiceAlign = 'center';
+        v.choices = FORKS.map(function (f, j) { return choice(f.card, forkPicks.indexOf(j) >= 0, j === 2 ? 'right' : 'wrong', function () { self.pickFork(j); }); });
+        if (lastPick !== null) { afterOk.push(FORKS[lastPick].say); }
+        nextLabel = 'Следующий шаг';
+      } else {
+        v.instr = 'Ring each place where two tiles hold hands.';
+        pip = ['C it is. Now look along the whole snake: ring each place where two tiles hold hands.'];
+        hintText = 'Look between every two tiles, to the end of the snake.';
+      }
     }
 
     if (s.stage === 'solo') {
@@ -1042,7 +1055,7 @@ class Component extends DCLogic {
       v.showThumbs = true;
       var TH = [
         { kind: 'basket', text: 'Which basket holds the most fruit?' },
-        { kind: 'tile', text: 'Ana’s tiles make a snake, and the halves that touch match. How many dots hide under the star?' },
+        { kind: 'tile', text: 'Ana\'s tiles make a snake, and the halves that touch match. How many dots hide under the star?' },
         { kind: 'scale', text: 'Which toy is the heaviest?' }
       ];
       v.thumbs = TH.map(function (t, j) {
@@ -1067,22 +1080,20 @@ class Component extends DCLogic {
         v.instr = b1 ? 'Tap the two halves that touch the gap.' : 'Tap the tile that fills the gap.';
         pip = [b1 ? 'The riddle’s snake again! Which halves touch the gap? Tap them.' : 'Now which of my tiles fills the gap? Tap it — turn it in your head if it helps.'];
         hintText = b1 ? 'Which halves touch the gap, on the left and on the right?' : 'Check both ends of the gap.';
-        v.showSteps = true; v.stepOf = 2; roleChip(b1 ? 'Заметь' : 'Вывод');
-        v.stepBars = [{ bg: '#0071E3' }, { bg: b1 ? 'rgba(118,118,128,0.24)' : '#0071E3' }];
+        // Шкатулка's steps have no role, so app draws no step bar over them, and no chip «Ловушка» either.
+        if (s.ok && b1) { nextLabel = 'Следующий шаг'; }
         if (s.ok && !b1) {
           pip = ['Why B? Tell your grown-up — or choose the reason.'];
-          v.hasChoices = true; v.choicesCaption = 'Почему B?';
-          var EX = [['B, turned round: 4 meets 4, and 3 meets 3.', 'right'], ['A: its 4 meets the 4.', 'wrong'], ['C: it lies the right way.', 'wrong']];
-          v.choices = EX.map(function (e, j) { return choice(e[0], s.explain === j, e[1], function () { set({ explain: j }); }); });
-          if (s.explain === 1) { afterOk.push('And on the right? A’s 1 meets a 3.'); }
-          if (s.explain === 2) { afterOk.push('As it lies, C’s 6 meets the 4. Check both ends.'); }
-          if (s.explain === 0 || s.told) { afterOk.push('That’s it — try the tile, check both ends, and turn it if it helps.'); }
-          v.hasTold = true;
-          v.tell = function () { set({ told: !s.told }); };
-          v.toldText = s.told ? 'Рассказал(а) взрослому ✓' : 'Я рассказал(а) взрослому';
-          v.toldBg = s.told ? '#E3F5E8' : 'rgba(118,118,128,0.12)'; v.toldFg = s.told ? '#1F5F2C' : '#1D1D1F'; v.toldPressed = s.told ? 'true' : 'false';
+          v.hasChoices = true; v.choicesCaption = 'Выбор';
+          var EX = [['B, turned round: 4 meets 4, and 3 meets 3.', 'right'], ['A: its 4 meets the 4.', 'wrong'], ['C: it lies the right way.', 'wrong'], ['I told my grown-up', 'right']];
+          // Every pick keeps its tone, as app keeps a fork's picks, and once a right one is picked the picks stand.
+          var whys = s.explain || [], lastWhy = whys[whys.length - 1], whyDone = whys.indexOf(0) >= 0 || whys.indexOf(3) >= 0;
+          v.choices = EX.map(function (e, j) { return choice(e[0], whys.indexOf(j) >= 0, e[1], function () { if (whyDone || whys.indexOf(j) >= 0) { return; } set({ explain: whys.concat([j]) }); }); });
+          if (lastWhy === 1) { afterOk.push('And on the right? A’s 1 meets a 3.'); }
+          if (lastWhy === 2) { afterOk.push('As it lies, C’s 6 meets the 4. Check both ends.'); }
+          if (lastWhy === 0 || lastWhy === 3) { afterOk.push('That’s it — try the tile, check both ends, and turn it if it helps.'); }
           nextLabel = 'Положить приём в шкатулку';
-          nextOff = !(s.explain === 0 || s.told);
+          nextOff = !whyDone;
         }
       } else {
         sc = null;
@@ -1212,11 +1223,14 @@ class Component extends DCLogic {
         if (s.stage === 'riddle') { set(enter('key')); }
         else if (s.stage === 'key') {
           if (s.step < 4) { set(Object.assign(fresh, { step: s.step + 1 }, moveOn())); }
-          else { set(Object.assign(enter('fork'), { forkPick: null })); }
+          else { set(Object.assign(enter('fork'), { forkPicks: [] })); }
         }
-        else if (s.stage === 'fork') { set(Object.assign(enter('solo'), { tried: [], opts: false })); }
+        else if (s.stage === 'fork') {
+          if (s.step === 1) { set(Object.assign(fresh, { step: 2 })); }
+          else { set(Object.assign(enter('solo'), { tried: [], opts: false })); }
+        }
         else if (s.stage === 'solo') { set(enter('recog')); }
-        else if (s.stage === 'recog') { set(Object.assign(enter('box'), { boxed: false, explain: null, told: false })); }
+        else if (s.stage === 'recog') { set(Object.assign(enter('box'), { boxed: false, explain: [] })); }
         else if (s.stage === 'box') {
           if (!s.boxed && s.step === 1) { set(Object.assign(fresh, { step: 2 }, moveOn())); }
           else if (!s.boxed) { set({ boxed: true, verdict: null, rings: [] }); }
@@ -1232,7 +1246,7 @@ class Component extends DCLogic {
     v.popOpen = !!s.pop;
     v.popIsStages = s.pop === 'stages'; v.popIsAdult = s.pop === 'adult';
     v.popTitle = s.pop === 'stages' ? 'Этапы урока' : 'Для взрослого';
-    v.popSub = s.pop !== 'stages' ? 'Tiles hold hands · прочитать за 2 минуты' : (isEnd ? 'около 15 минут · все пройдены' : 'около 15 минут · вернуться на пройденный');
+    v.popSub = s.pop !== 'stages' ? 'Tiles hold hands · 2 минуты чтения' : (isEnd ? 'около 15 минут · все пройдены' : 'около 15 минут · пройденные можно повторить');
     var sheet = 'position: absolute; left: 0; bottom: 0; width: 390px; max-height: 640px; border-radius: 28px 28px 0 0;';
     if (phone) { v.popStyle = sheet; }
     else if (s.pop === 'stages') { v.popStyle = 'position: absolute; left: 16px; top: 68px; width: 400px; max-height: 620px; border-radius: 18px;'; }
@@ -1249,19 +1263,19 @@ class Component extends DCLogic {
         dotBg: state === 'done' ? '#34C759' : (state === 'now' ? '#0071E3' : '#FFFFFF'),
         dotFg: state === 'todo' ? '#6E6E73' : '#FFFFFF',
         dotRing: state === 'todo' ? 'inset 0 0 0 1.5px #C7C7CC' : 'none',
-        jump: function () { if (shut) { set({ pop: null }); return; } var prog = Object.assign({}, s.prog); prog[x.key] = []; var ink = Object.assign({}, s.ink); ink[x.key] = []; set({ stage: x.key, step: 1, prog: prog, ink: ink, laid: null, gapSel: false, say: null, pop: null, hint: false, verdict: null, rings: [], ok: false, wrongN: 0, role: null, tech: null, explain: null, told: false, boxed: false, tried: [], recog: null, opts: false, forkPick: null }); }
+        jump: function () { if (shut) { set({ pop: null }); return; } var prog = Object.assign({}, s.prog); prog[x.key] = []; var ink = Object.assign({}, s.ink); ink[x.key] = []; set({ stage: x.key, step: 1, prog: prog, ink: ink, laid: null, gapSel: false, say: null, pop: null, hint: false, verdict: null, rings: [], ok: false, wrongN: 0, role: null, tech: null, explain: [], boxed: false, tried: [], recog: null, opts: false, forkPicks: [] }); }
       };
     });
     var sec = function (title, text, items, drawing) { return { title: title, hasText: !!text, text: text || '', hasItems: !!items, items: (items || []).map(function (t) { return { text: t }; }), hasDrawing: !!drawing }; };
     v.adult = [
-      sec('Today’s idea', 'In a chain the tiles hold hands — the halves that touch show the same dots —, so a tile for a gap must hold hands on both sides, and may have to turn round.'),
-      sec('Draw it', 'Circle the two halves that touch the gap; cross out each tile that misses one side; draw the tile in the gap the right way round.', null, true),
-      sec('Spot such a task', null, ['domino tiles end to end or in a ring', 'a gap, a “?” or a cloud', '“which tile fits?”, “how many dots go here?”']),
-      sec('Ask, don’t tell', null, ['“Which half touches the gap?”', '“Does it hold hands on the other side too?”', '“Can it turn round?”']),
-      sec('Mistakes, and what to say', null, ['Matches the far half of the tile: “Put two fingers on the halves that touch.”', 'Checks one side only: “Now the other end.”', 'Rules a tile out because it lies the wrong way: “Turn it in your head.”']),
-      sec('Please don’t', null, ['lay the tile for the child', 'point at the matching half', 'hurry past checking both ends']),
-      sec('A game for 5 minutes, no screen', 'Play real dominoes — each in turn lays a tile that holds hands, and says the matching number aloud; or hide a tile and ask which fits the gap.'),
-      sec('How to praise', 'The way, not the answer: “You checked both ends.”')
+      sec('Идея урока', 'In a chain the tiles hold hands — the halves that touch show the same dots —, so a tile for a gap must hold hands on both sides, and may have to turn round.'),
+      sec('Как нарисовать на бумаге', 'Circle the two halves that touch the gap; cross out each tile that misses one side; draw the tile in the gap the right way round.', null, true),
+      sec('Как узнать такую задачу', null, ['domino tiles end to end, in a row or a ring', 'halves that touch', 'a gap, a “?” or a cloud', 'which tile fits? · how many dots?']),
+      sec('Спрашивать, а не подсказывать', null, ['“Which half touches the gap?”', '“Does it hold hands on the other side too?”', '“Can it turn round?”']),
+      sec('Частые ошибки и что сказать', null, ['Matches the far half of the tile — “Put two fingers on the halves that touch.”', 'Checks one side only — “Now the other end.”', 'Rules a tile out because it lies the wrong way — “Turn it in your head.”']),
+      sec('Не стоит', null, ['lay the tile for the child', 'point at the matching half', 'hurry past checking both ends']),
+      sec('Игра на 5 минут без экрана', 'Play real dominoes — each in turn lays a tile that holds hands, and says the matching number aloud; or hide a tile and ask which fits the gap.'),
+      sec('Как хвалить', 'The way, not the answer — “You checked both ends.”')
     ];
 
     return { L: L, v: v, G: G, inkDown: this.inkDown, inkMove: this.inkMove, inkUp: this.inkUp };
