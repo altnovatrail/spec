@@ -86,7 +86,7 @@ The last done epic is E49, [docs/plan/E49.md](docs/plan/E49.md).
 | [x] | T727 | `spec`: бриф и макет урока `ciphers` | Claude, проверяю я | да | T718 |
 | [ ] | T728 | `widgets` + `modules`: урок `ciphers` | я + Claude | да | T726, T727 |
 | [x] | T729 | `spec`: бриф и макет урока `rows-and-columns` | Claude, проверяю я | да | T718 |
-| [ ] | T730 | `app` + `canvas`: касание пальцем виджета в Сам на `cells` (Д360) | Claude | да | T724, T729 |
+| [x] | T730 | `app` + `canvas`: касание пальцем виджета в Сам на `cells` (Д360) | Claude | да | T724, T729 |
 | [ ] | T731 | `widgets` + `modules`: урок `rows-and-columns` | я + Claude | да | T726, T729, T730 |
 | [x] | T732 | `spec`: бриф и макет урока `matchsticks` | Claude, проверяю я | да | T718 |
 | [ ] | T733 | `widgets` + `modules`: урок `matchsticks` | я + Claude | да | T726, T732 |
@@ -104,13 +104,6 @@ The last done epic is E49, [docs/plan/E49.md](docs/plan/E49.md).
 - **Сделать:** в `widgets` — что бриф записал `cipher`, с векторами и тестами; `lessons/ciphers.yaml`, как T726; гейт; стенд.
 - **Как проверить:** `xrepo test widgets --epic e50`, `xrepo test modules --epic e50`; стенд — автор; `/code-review high`.
 - **Разделы:** бриф и макет `ciphers`; T726 — образец.
-
-#### T730. `app` + `canvas`: касание пальцем виджета в Сам на `cells` (Д360)
-
-- **Цель:** в задаче Сам с ответом `choice` на `cells` касание пальцем двигает виджет, где сцена разрешает ход; перо — по-прежнему черновик.
-- **Сделать:** если бриф T729 это просит — `app` (и `canvas`, если касание листа делит он) отдаёт касание пальца виджету в Сам, где сцена разрешает ход, перо — листу; Д360 закрывается и удаляется; тесты. Если бриф не просит — задача `[-]` с причиной из брифа, Д360 остаётся.
-- **Как проверить:** `xrepo test app --epic e50`, `xrepo test canvas --epic e50`; `/code-review high`.
-- **Разделы:** Д360; бриф T729; T679 (E38); протокол 1.4 (T724).
 
 #### T731. `widgets` + `modules`: урок `rows-and-columns`
 
