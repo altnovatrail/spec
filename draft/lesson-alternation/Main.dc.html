@@ -909,8 +909,8 @@ class Component extends DCLogic {
     var phone = this.phone();
     var s = this.cur();
     var set = function (patch) { self.put(patch); };
-    var ANS = ['clockwise', 'anticlockwise', 'not at all', 'It cannot be told'], KEY = 'not at all';
-    var TRAP = { 'clockwise': 'This gear touches no other gear.', 'anticlockwise': 'Look at the gap before this gear.', 'It cannot be told': 'The gap tells you. Look closely.' };
+    var ANS = ['clockwise', 'anticlockwise', 'not at all', 'back and forth', 'It cannot be told'], KEY = 'not at all';
+    var TRAP = { 'clockwise': 'This gear touches no other gear.', 'anticlockwise': 'Look at the gap before this gear.', 'back and forth': 'Does this gear touch any gear that turns?', 'It cannot be told': 'The gap tells you. Look closely.' };
     var RUNG = ['Does the last gear touch the green gear?', 'Put a finger on gear C, then on gear D. Do their teeth meet?', 'Nothing turns a gear that touches no other gear.'];
     var tried = s.tried || [], lastTry = tried[tried.length - 1];
     if (s.stage === 'riddle') {

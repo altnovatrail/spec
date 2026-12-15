@@ -82,7 +82,7 @@ The last done epic is E49, [docs/plan/E49.md](docs/plan/E49.md).
 | [x] | T723 | `widgets`: курсор клавиш — только после клавиш | Claude | — | — |
 | [x] | T724 | `spec` + `widgets` + `canvas` + `app`: протокол виджета 1.4 — «Отменить» и «Заново», где ходы не ученика | Claude | да | — |
 | [x] | T725 | `spec`: бриф и макет урока `alternation` | Claude, проверяю я | да | T718 |
-| [ ] | T726 | `widgets` + `modules`: урок `alternation` | я + Claude | да | T718–T725 |
+| [x] | T726 | `widgets` + `modules`: урок `alternation` | я + Claude | да | T718–T725 |
 | [x] | T727 | `spec`: бриф и макет урока `ciphers` | Claude, проверяю я | да | T718 |
 | [ ] | T728 | `widgets` + `modules`: урок `ciphers` | я + Claude | да | T726, T727 |
 | [x] | T729 | `spec`: бриф и макет урока `rows-and-columns` | Claude, проверяю я | да | T718 |
@@ -97,13 +97,6 @@ The last done epic is E49, [docs/plan/E49.md](docs/plan/E49.md).
 | [ ] | T738 | `spec`: бриф и макет урока `sure-to-get` | Claude, проверяю я | да | T718 |
 | [ ] | T739 | `widgets` + `modules`: урок `sure-to-get` | я + Claude | да | T726, T738 |
 | [ ] | T740 | Закрытие яруса трудных задач: гейт, выпуск, деплой, строка следующего эпика | я + Claude | — | T718–T739 |
-
-#### T726. `widgets` + `modules`: урок `alternation`
-
-- **Цель:** первый урок яруса трудных задач — `alternation` — в `olympiad-tasks-1`, на формате 0.9 и протоколе 1.4.
-- **Сделать:** в `widgets` — что бриф записал `line` (шестерёнки), с векторами урока и тестами; `lessons/alternation.yaml`, как T693 (E49); гейт; стенд.
-- **Как проверить:** `xrepo test widgets --epic e50`, `xrepo test modules --epic e50`; стенд — автор; `/code-review high`.
-- **Разделы:** бриф и макет `alternation`; T693 (E49) — образец.
 
 #### T728. `widgets` + `modules`: урок `ciphers`
 
