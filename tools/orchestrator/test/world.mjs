@@ -70,6 +70,7 @@ if (recipe === "_install" || recipe === "_tasks-install") {
       fs.mkdirSync(path.dirname(file), { recursive: true });
       fs.copyFileSync("spec/tree.txt", file);
     }
+    if (gate[repo + ":" + recipe] === "remove") fs.rmSync("format", { recursive: true });
   } else {
     const [, tag, folder] = argv;
     const kept = execFileSync("git", ["ls-files", "--", "widgets/withdrawn-bundles.json", ":(glob)modules/*/widgets/*"], { encoding: "utf8" }).split("\\n").filter(Boolean);

@@ -425,7 +425,9 @@ function pinClean(dir, clone, dependent, repo, tag, deps) {
   const files = [...(done.includes("submodule") ? ["spec"] : []), ...(done.includes("go.mod") ? ["go.mod", "go.sum"] : []), ...(done.includes("package.json") ? ["package.json", "package-lock.json"] : []), ...retagged];
   const outside = changedOf(deps, clone).filter((f) => !files.some((p) => f === p || f.startsWith(`${p}/`)));
   if (outside.length) throw new Error(`${dependent}: the pin of ${repo} ${tag} wrote ${outside.join(", ")}, outside what it commits${own ? ` and the paths its ${PINS} names` : ""}`);
-  git(deps, clone, ["add", "--", ...files.filter((f) => fs.existsSync(path.join(clone, f)))]);
+  // A path the recipe removed is gone from the tree but still in the index, and its removal is
+  // committed with the rest.
+  git(deps, clone, ["add", "--", ...files.filter((f) => fs.existsSync(path.join(clone, f)) || git(deps, clone, ["ls-files", "--", f]).trim())]);
   if (!git(deps, clone, ["diff", "--cached", "--name-only"]).trim()) return { repo: dependent, pinned: done, commit: null };
   git(deps, clone, [...(deps.identity ?? []), "commit", "--quiet", "--signoff", "-m", `Pin ${repo} ${tag}\n\nxrepo ship: ${repo}'s release ${tag}, which this branch builds against.`]);
   return { repo: dependent, pinned: done, commit: git(deps, clone, ["rev-parse", "HEAD"]).trim() };
@@ -701,6 +703,10 @@ async function awaitMain(repo, sha, node, persist, deps, say) {
     const runs = json(deps, ["run", "list", "-R", `${OWNER}/${repo}`, "--branch", "main", "--commit", sha, "--json", "databaseId,workflowName,status,conclusion,attempt"]);
     const red = runs.filter((r) => r.status === "completed" && !GREEN.includes(r.conclusion));
     const fresh = red.filter((r) => !rerunAlready(node, String(r.databaseId), r.attempt));
+    // A deployment is no failure of the infrastructure to run again unasked: a red one is a
+    // question to the author.
+    const deploy = fresh.find((r) => r.workflowName === "Deploy");
+    if (deploy) throw new Stop(`${repo}: Deploy of main on ${sha} failed — a question to the author: ship reruns no deployment`);
     if (fresh.length) {
       const plans = fresh.map((r) => ({ run: String(r.databaseId), runAttempt: r.attempt, reason: reasonOf(repo, jobsOf(repo, r.databaseId, deps), deps), checks: [{ name: r.workflowName }] }));
       const over = await rerun(repo, plans, node, counts, deps, say);

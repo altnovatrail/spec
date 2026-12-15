@@ -149,6 +149,23 @@ test("a pin's recipe that writes outside its paths, or fails, stops the pin, and
   assert.equal(read(path.join(widgets, "widget-protocol", "VERSION")), "second\n");
 });
 
+test("a path its recipe removes is committed with the pin, removed", async (t) => {
+  const { w, g, widgets } = await widgetsEpic(t);
+  for (const tag of ["v0.20.1", "v0.20.2"]) {
+    write(w.origin("spec"), { "tree.txt": tag + "\n" });
+    commit(w.origin("spec"), "spec: " + tag);
+    git(w.origin("spec"), ["tag", tag]);
+  }
+  g.tags.set("spec", ["v0.20.1", "v0.20.2"]);
+  assert.equal((await run(w, ["xrepo", "pin", "spec", "v0.20.1"])).status, 0);
+  assert.equal(read(path.join(widgets, "format", "vectors.yaml")), "v0.20.1\n");
+  w.deps.env = { ...w.deps.env, XREPO_TEST_GATE: JSON.stringify({ "widgets:pin-spec": "remove" }) };
+  const pin = await run(w, ["xrepo", "pin", "spec", "v0.20.2"]);
+  assert.equal(pin.status, 0, pin.err);
+  assert.equal(git(widgets, ["status", "--porcelain", "--ignore-submodules=all"]).trim(), "");
+  assert.match(git(widgets, ["show", "--name-status", "--format=", "HEAD"]), /^D\tformat\/vectors\.yaml$/m);
+});
+
 test("a pin with no file of pins that writes outside what it commits stops too, and says so without naming pins", async (t) => {
   const w = await world(t);
   const g = github(w);
@@ -804,6 +821,20 @@ test("ship's last node is infra, once api or app released: its pins raise the de
   // infra's text, which the session did not write: the releases its pins raised.
   assert.equal(g.prs.at(-1).title, "Deploy app v0.1.44");
   assert.match(g.prs.at(-1).body, /^deploy\/production\.json raised to app v0\.1\.44 by xrepo ship/);
+});
+
+test("a red Deploy of infra's main is no failure ship reruns: it stops, a question to the author", async (t) => {
+  const { w, g } = await changed(t, { releases: { spec: "v0.20.1", app: "v0.1.44" }, repos: ["module-kit", "app", "infra"], assets: { app: APP_RELEASE } });
+  w.deps.gh = (args) => {
+    const out = g.gh(args);
+    const pr = g.prs.find((p) => p.repo === "infra");
+    if (args[0] === "pr" && args[1] === "merge" && pr && args[2] === String(pr.number)) g.runs.get(pr.merge).push({ databaseId: 9999, workflowName: "Deploy", status: "completed", conclusion: "failure", attempt: 1 });
+    return out;
+  };
+  const ship = await run(w, ["xrepo", "ship"]);
+  assert.equal(ship.status, 1);
+  assert.match(stopOf(ship).stopped, /^infra: Deploy of main on [0-9a-f]+ failed — a question to the author: ship reruns no deployment/);
+  assert.deepEqual(reruns(g), []);
 });
 
 test("infra's pins that raise no list, or fail, stop the ship before its pull request; a release of app with no signed sums stops the pin and names them", async (t) => {
