@@ -1,6 +1,7 @@
 // xrepo's ship, after the author's «да»: the pull requests of the repositories the epic
 // changed, by the graph of their dependencies — each once all it depends on is released, beside
-// any other that can go —, infra last; each merged on green checks and SonarCloud's word, as the
+// any other that can go —, infra last, and spec first only where its release changes what the
+// others read, else after infra; each merged on green checks and SonarCloud's word, as the
 // orchestrator merges an executor's pull request; its release awaited — GitHub's, npm's and the Go
 // proxy's —, and the dependents pinned to it before their own pull request, then gated again
 // without the wiring, one gate at a time. Its state is .stand/ship.json, so that a ship stopped —
@@ -12,7 +13,7 @@ import path from "node:path";
 import { byCodeUnits } from "../shared.mjs";
 import { STAND } from "./stand.mjs";
 import { sync as syncOwn } from "./runs.mjs";
-import { gate, gatedAt, GATES, push, touchedOf } from "./gate.mjs";
+import { gate, gatedAt, GATES, push, specLinkOf, touchedOf } from "./gate.mjs";
 import { matches, PINS, pinsOf, RELEASING } from "./pins.mjs";
 import { checkRepo, clonesOf, containerId, docker, epicOf, git, laidOf, pinnedOf, REQUIRED, wireGo } from "./xrepo.mjs";
 
@@ -106,10 +107,27 @@ export function dependsOn(dir, repo) {
   return on;
 }
 
+// What spec's release gives the others, by its packers: the Go module of the package spec, with the
+// parts it embeds and the packages of the types, and that of the contracts; the npm packages of the
+// types, with the widget protocol's files, and of the contracts, with the runtime tools/package.json
+// pins; the parts' archives; LICENSE in each; and the packers' own code. A folder ends in /, a root
+// file of Go code that is no test is one too. A test holds the list to the packers.
+export const SPEC_RELEASED = ["LICENSE", "go.mod", "format/", "admission/", "deployment/", "legal/", "consent-age/", "export/", "widget-protocol/", "types/", "contracts/", "tools/package.json", "tools/npm-package.mjs", "tools/types/npm.mjs", "tools/types/npm/", "tools/contracts/npm.mjs", "tools/contracts/npm/", "tools/release/files.mjs"];
+export const releasedBy = (file) => SPEC_RELEASED.some((p) => (p.endsWith("/") ? file.startsWith(p) : file === p)) || (/^[^/]+\.go$/.test(file) && !file.endsWith("_test.go"));
+
+// The files the epic changed in spec, from main, that its release gives the others: none, and spec
+// ships last, as no dependent needs its new release.
+function specReleasedOf(dir, deps) {
+  const changed = git(deps, path.join(dir, "spec"), ["diff", "--name-only", "-z", "--no-renames", "origin/main...HEAD"]).split("\0").filter(Boolean);
+  return changed.filter(releasedBy);
+}
+
 // The repositories in the order of their dependencies among themselves, spec first, each other in
-// the order of its name once all it depends on is before it; infra last, the deployment.
-export function orderOf(dir, repos) {
-  const left = new Set(repos);
+// the order of its name once all it depends on is before it; infra last, the deployment, or, with
+// spec last, before spec, which then waits for every other and none waits for it.
+export function orderOf(dir, repos, spec = "first") {
+  const last = spec === "last" && repos.includes("spec");
+  const left = new Set(repos.filter((r) => !last || r !== "spec"));
   const order = [];
   while (left.size) {
     const ready = [...left].filter((r) => r !== "infra" || left.size === 1).filter((r) => ![...dependsOn(dir, r)].some((d) => left.has(d) && d !== r));
@@ -118,7 +136,7 @@ export function orderOf(dir, repos) {
     order.push(next);
     left.delete(next);
   }
-  return order;
+  return last ? [...order, "spec"] : order;
 }
 
 // The Go modules a repository releases at a tag: spec's root and its contracts, another's root by
@@ -762,7 +780,7 @@ export function shipStateOf(raw, epic, clones) {
       reruns: Array.isArray(node.reruns) ? node.reruns.map(rerunOf).filter(Boolean) : [],
     };
   }
-  return { epic, order, nodes };
+  return { epic, order, nodes, spec: raw.spec === "last" ? "last" : "first", booked: raw.booked === true };
 }
 
 // A rerun of ship.json held to its form, or null: its run goes into gh.
@@ -804,13 +822,19 @@ async function prepare(dir, epic, repo, state, deps, say) {
   }
   if (repo === "infra") checkDeployed(dir, state, deps);
   const wired = fs.existsSync(path.join(dir, repo, "go.work")) || laidOf(path.join(dir, repo)).length > 0;
+  // The gate before ship had the submodule at the clone of spec; CI takes the commit its link names.
+  const link = specLinkOf(deps, path.join(dir, repo));
+  const away = Boolean(link) && link !== git(deps, path.join(dir, "spec"), ["rev-parse", "HEAD"]).trim();
   // At ship, a node builds against releases alone: what its go.work still replaces is a clone
   // the epic did not change, which CI takes from go.mod too.
   for (const f of ["go.work", "go.work.sum"]) fs.rmSync(path.join(dir, repo, f), { force: true });
   unwireNpm(dir, repo);
-  if (GATES[repo] && (wired || node.pinned.length || !gatedAt(dir, repo, deps))) {
-    const result = await (deps.gate ?? gate)(epic, [repo], deps);
+  if (GATES[repo] && (wired || away || node.pinned.length || !gatedAt(dir, repo, deps))) {
+    const result = await (deps.gate ?? gate)(epic, [repo], deps, { atLink: true });
     say({ gate: result.pass });
+    if (!result.pass && state.spec === "last" && repo !== "spec" && dependsOn(dir, repo).has("spec")) {
+      throw new Stop(`${repo}: the gate without the wiring failed, on spec's release before this epic, since spec ships last: .stand/gate.json says what; if it needs this epic's spec, ship again with --spec first, while spec has not passed its gate in this ship; else fix, commit, then ship again`, { gate: result.repos[0], spec: "last" });
+    }
     if (!result.pass) throw new Stop(`${repo}: the gate without the wiring failed: .stand/gate.json says what; fix, commit, then ship again`, { gate: result.repos[0] });
   }
 }
@@ -890,10 +914,10 @@ function queueOf() {
 }
 
 // What a node waits for: each node before it in the order that it depends on; infra, the
-// deployment, every node before it.
+// deployment, and spec every node before it — none, where spec is first.
 function sourcesOf(dir, order, repo) {
   const before = order.slice(0, order.indexOf(repo));
-  if (repo === "infra") return before;
+  if (repo === "infra" || repo === "spec") return before;
   const on = dependsOn(dir, repo);
   return before.filter((r) => on.has(r));
 }
@@ -901,13 +925,13 @@ function sourcesOf(dir, order, repo) {
 // The nodes by their graph: each begins once every node it waits for is done, beside every other
 // that can, and goes on from its phase. A node that stops — by a Stop or any other error — holds
 // back only the nodes that wait for it; the others go on to their releases. Each stop, by its node,
-// and each node held back, with the nodes it still waits for.
-async function shipGraph(dir, epic, state, deps) {
+// and each node held back, with the nodes it still waits for. A node held begins not at all.
+async function shipGraph(dir, epic, state, deps, hold = null) {
   const sources = Object.fromEntries(state.order.map((r) => [r, sourcesOf(dir, state.order, r)]));
   const gates = queueOf();
   const running = new Map();
   const stops = [];
-  const ready = (repo) => state.nodes[repo].phase !== "done" && !running.has(repo) && !stops.some((s) => s.repo === repo) && sources[repo].every((r) => state.nodes[r].phase === "done");
+  const ready = (repo) => repo !== hold && state.nodes[repo].phase !== "done" && !running.has(repo) && !stops.some((s) => s.repo === repo) && sources[repo].every((r) => state.nodes[r].phase === "done");
   for (;;) {
     for (const repo of state.order.filter(ready)) {
       const going = shipOne(dir, epic, repo, state, deps, gates)
@@ -926,23 +950,53 @@ async function shipGraph(dir, epic, state, deps) {
   return { stops, waiting: Object.fromEntries(held.map((r) => [r, sources[r].filter((s) => state.nodes[s].phase !== "done")])) };
 }
 
+// Where spec goes in the ship: first, where the epic changed what its release gives the others, else
+// last; by the session's --spec, asked, over either. A ship under way keeps its own, and --spec
+// changes it only while spec has not passed its gate in it.
+function placeSpec(dir, state, asked, deps) {
+  if (!state.order.includes("spec")) {
+    if (asked) throw new Error(`--spec ${asked}: spec is not in this ship`);
+    return;
+  }
+  if (!asked || asked === state.spec) return;
+  if (state.nodes.spec.phase !== "gated") throw new Error(`--spec ${asked}: spec is ${state.nodes.spec.phase} in this ship already, ${state.spec}`);
+  state.spec = asked;
+  state.booked = false;
+  state.order = orderOf(dir, state.order, asked);
+  state.nodes = nodesOf(state.order, state.nodes);
+}
+
+// The nodes by the order, each as it stands, a new one gated.
+const nodesOf = (order, nodes = {}) => Object.fromEntries(order.map((r) => [r, nodes[r] ?? { phase: "gated", pinned: [], pr: null, merge: null, tag: null, reruns: [] }]));
+
 // The ship of the epic: the repositories it changed, by .stand/ship.json when a ship began already.
 // Before the first pull request, each must have passed the gate at its head and have its text.
-export async function ship(named, deps) {
+// spec last, after every other and infra, stops once before it, planned: the session commits the
+// epic's bookkeeping in spec's clone, and the ship again gates spec at its new head and ships it, so
+// that the bookkeeping goes in spec's one pull request.
+export async function ship(named, deps, { spec: asked = null } = {}) {
   const { epic, dir } = epicOf(deps, named);
   const file = shipFile(dir);
   let state = shipStateOf(readJson(file), epic, clonesOf(dir));
   if (!state) {
     const touched = touchedOf(dir, deps);
     if (!touched.length) throw new Error("no clone has commits beyond main: nothing to ship");
-    const order = orderOf(dir, touched);
+    if (asked && !touched.includes("spec")) throw new Error(`--spec ${asked}: spec is not in this ship`);
+    const released = touched.includes("spec") ? specReleasedOf(dir, deps) : [];
+    const place = asked ?? (released.length ? "first" : "last");
+    const order = orderOf(dir, touched, place);
     for (const repo of order) {
       if (GATES[repo] && !gatedAt(dir, repo, deps)) throw new Error(`${repo} has not passed the gate at its head: xrepo gate first`);
       textOf(dir, repo);
     }
-    state = { epic, order, nodes: Object.fromEntries(order.map((r) => [r, { phase: "gated", pinned: [], pr: null, merge: null, tag: null, reruns: [] }])) };
-  }
-  let { stops, waiting } = await shipGraph(dir, epic, state, deps);
+    state = { epic, order, nodes: nodesOf(order), spec: place, booked: false };
+    if (touched.includes("spec")) deps.progress?.({ repo: "spec", place, by: asked ? "--spec" : released.slice(0, 10) });
+  } else placeSpec(dir, state, asked, deps);
+  save(file, state);
+  // spec last waits for every other: held until the stop for the bookkeeping is behind it.
+  const last = state.spec === "last" && state.order.length > 1 && state.order.at(-1) === "spec";
+  const hold = last && !state.booked ? "spec" : null;
+  let { stops, waiting } = await shipGraph(dir, epic, state, deps, hold);
   // infra deploys the releases of api and app: its pins raise deploy/production.json, and infra ships
   // only once its head names each release this ship made. A ship that released either is not done
   // before infra has shipped.
@@ -951,10 +1005,15 @@ export async function ship(named, deps) {
   if (deployed.length && !clonesOf(dir).includes("infra")) {
     stops.push({ repo: "infra", stopped: `infra: ${deployed.map((r) => `${r} ${released[r]}`).join(", ")} reach the deployment, and the epic has no clone of infra: xrepo up ${epic} infra, then ship again` });
   } else if (!stops.length && deployed.length && !state.order.includes("infra")) {
-    state.order.push("infra");
-    state.nodes.infra = { phase: "gated", pinned: [], pr: null, merge: null, tag: null, reruns: [] };
+    state.order.splice(last ? state.order.length - 1 : state.order.length, 0, "infra");
+    state.nodes = nodesOf(state.order, state.nodes);
     save(file, state);
-    ({ stops, waiting } = await shipGraph(dir, epic, state, deps));
+    ({ stops, waiting } = await shipGraph(dir, epic, state, deps, hold));
+  }
+  if (hold && !stops.length) {
+    state.booked = true;
+    save(file, state);
+    return { epic, paused: { repo: "spec", why: "bookkeeping", next: `every other node is done: commit the epic's bookkeeping in spec's clone, then ship again, which gates spec at its new head and ships it` }, flakes: flakesOf(state), nodes: state.nodes };
   }
   save(file, state);
   if (stops.length) return { epic, stops, waiting, flakes: flakesOf(state), nodes: state.nodes };
