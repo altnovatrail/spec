@@ -58,9 +58,9 @@ body{margin:0}
 <span aria-hidden="true" style="position: absolute; bottom: -9px; right: 14px; height: 18px; padding: 0 8px; border-radius: 9px; background: #F2F2F7; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.1); font-size: 10.5px; font-weight: 600; line-height: 18px; color: #8E8E93; white-space: nowrap; z-index: 1">макет · виджет «Точки» · MCP</span>
 <span data-hit="dots-panel" aria-hidden="true" style="position: absolute; left: 0; top: 0; width: {{G.W}}px; height: {{G.H}}px; pointer-events: none"></span>
 <sc-if value="{{G.hasBar}}" hint-placeholder-val="{{ false }}">
-<div style="position: absolute; left: 12px; top: {{G.barY}}px; display: flex; gap: 6px; visibility: {{G.barVis}}; z-index: 2">
-<button type="button" onClick="{{G.undo}}" tabindex="{{G.barTab}}" aria-disabled="{{G.undoOff}}" style="height: 32px; padding: 0 12px; border: 0; border-radius: 16px; background: rgba(118,118,128,0.12); color: {{G.undoFg}}; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Отменить</button>
-<button type="button" onClick="{{G.reset}}" tabindex="{{G.barTab}}" aria-disabled="{{G.undoOff}}" style="height: 32px; padding: 0 12px; border: 0; border-radius: 16px; background: rgba(118,118,128,0.12); color: {{G.undoFg}}; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Заново</button>
+<div style="position: absolute; left: 12px; top: {{G.barY}}px; display: flex; gap: 8px; visibility: {{G.barVis}}; z-index: 2">
+<button type="button" onClick="{{G.undo}}" tabindex="{{G.barTab}}" style="height: 36px; padding: 0 14px; border: 1px solid rgba(60,60,67,0.29); border-radius: 18px; background: #FFFFFF; color: #1D1D1F; font-family: inherit; font-size: 14px; cursor: pointer">Отменить</button>
+<button type="button" onClick="{{G.reset}}" tabindex="{{G.barTab}}" style="height: 36px; padding: 0 14px; border: 1px solid rgba(60,60,67,0.29); border-radius: 18px; background: #FFFFFF; color: #1D1D1F; font-family: inherit; font-size: 14px; cursor: pointer">Заново</button>
 </div>
 </sc-if>
 <svg aria-hidden="true" width="{{G.W}}" height="{{G.H}}" viewBox="0 0 {{G.W}} {{G.H}}" style="position: absolute; left: 0; top: 0; pointer-events: none"><sc-for list="{{G.ink}}" as="k" hint-placeholder-count="8"><path d="{{k.d}}" fill="{{k.f}}" stroke="{{k.s}}" stroke-width="{{k.w}}" stroke-dasharray="{{k.dash}}" stroke-linecap="round" stroke-linejoin="round" opacity="{{k.o}}"></path></sc-for></svg>
@@ -428,7 +428,7 @@ var STATES = {
       { st: T(DIGITS[2], 1), text: 'That is a 2. Which stick of the 3 stands where a 5 has none?' },
       { st: T(DIGITS[5], 2), trap: true, text: 'That is a 5 — in two moves. Can one stick do it?' }
     ],
-    otherwise: 'Read your digit: is it a 5? Undo your move and try another stick.'
+    otherwise: 'Is it a 5, with just one stick moved? Start again, and move one stick.'
   }
 };
 var canon = function (st) { return st.symbols ? JSON.stringify({ symbols: { s1: byCode(st.symbols.s1) }, moves: st.moves }) : JSON.stringify({ laid: byCode(st.laid || []) }); };
@@ -600,8 +600,8 @@ function geom(sc, phone, st, lifted) {
     }
   } else {
     // The widget's «Отменить» and «Заново» over the digit, their room kept whether they show or not.
-    g.hasBar = true; g.barY = top;
-    var step = phone ? 88 : 144, x0 = (W - step) / 2, y0 = top + 32 + 8 + H, th2 = phone ? 6 : 8;
+    g.hasBar = true; g.barY = 8;
+    var step = phone ? 88 : 144, x0 = (W - step) / 2, y0 = 8 + 36 + top + H, th2 = phone ? 6 : 8;
     var Q = function (p) { return [x0 + p[0] * step, y0 + p[1] * step]; };
     var spots = st.symbols.s1;
     add({ id: 's1', kind: 'symbol', x: x0 - H, y: y0 - H, w: step + 2 * H, h: 2 * step + 2 * H, r: 10 });
@@ -1031,7 +1031,7 @@ class Component extends DCLogic {
     var cur = isEnd ? null : ST[idx];
 
     // What Pip's hint shows, by highlight: a part, never the answer.
-    var POINT = { 'riddle': ['1.0-1.1'], 'key-1': ['cell-0.0', 'cell-1.0'], 'key-2': ['cell-2.0'], 'key-3': SQ3, 'key-4': ['cell-3.0'], 'fork-1': ['s1:lower-left'], 'fork-2': ['s1'], 'box-1': ['1.0-1.1'], 'box-2': BIG };
+    var POINT = { 'riddle': ['1.0-1.1'], 'key-1': ['cell-0.0', 'cell-1.0'], 'key-2': ['cell-2.0'], 'key-3': SQ3, 'key-4': ['cell-3.0'], 'fork-1': ['s1:lower-right'], 'fork-2': ['s1'], 'box-1': ['1.0-1.1'], 'box-2': BIG };
     var pointKey = s.stage === 'key' || s.stage === 'box' || s.stage === 'fork' ? s.stage + '-' + s.step : s.stage;
     var pointAt = s.hint && !s.ok ? (POINT[pointKey] || []) : [];
     var plain = function (t) { return [{ t: t, hit: '', bg: 'transparent', ring: 'none' }]; };
@@ -1218,7 +1218,7 @@ class Component extends DCLogic {
     v.trapOnly = !v.showSteps && s.role === 'trap' && (s.stage === 'fork' || (s.stage === 'box' && !s.boxed));
 
     // The panel itself.
-    var G = { W: 0, H: 0, ink: [], labels: [], places: [], over: [], hasBox: false, hasCaption: false, sepY: 0, capX: 0, capY: 0, capW: 0, boxX: 0, boxY: 0, boxW: 0, boxH: 0, rings: [], wrong: [], shown: [], tags: [], hasSaid: false, saidY: 0, said: '', hasBar: false, barY: 0, barVis: 'hidden', barTab: '-1', undo: null, reset: null, undoOff: 'true', undoFg: '#8E8E93' };
+    var G = { W: 0, H: 0, ink: [], labels: [], places: [], over: [], hasBox: false, hasCaption: false, sepY: 0, capX: 0, capY: 0, capW: 0, boxX: 0, boxY: 0, boxW: 0, boxH: 0, rings: [], wrong: [], shown: [], tags: [], hasSaid: false, saidY: 0, said: '', hasBar: false, barY: 0, barVis: 'hidden', barTab: '-1', undo: null, reset: null };
     if (sc) {
       var ws = this.wsOf(s);
       var g = geom(sc, phone, ws, s.lifted);
@@ -1231,8 +1231,8 @@ class Component extends DCLogic {
       // The widget's «Отменить» and «Заново»: shown where the moves are the learner's, the fork's second part; hidden
       // with their room kept on its first part, where the moves are the options'.
       if (g.hasBar) {
-        var mine = s.stage === 'fork' && s.step === 2 && !s.ok, some = mine && s.wsHist.length > 0;
-        Object.assign(G, { hasBar: true, barY: g.barY, barVis: mine ? 'visible' : 'hidden', barTab: mine ? '0' : '-1', undoOff: some ? 'false' : 'true', undoFg: some ? '#1D1D1F' : '#8E8E93',
+        var mine = s.stage === 'fork' && s.step === 2 && !s.ok;
+        Object.assign(G, { hasBar: true, barY: g.barY, barVis: mine ? 'visible' : 'hidden', barTab: mine ? '0' : '-1',
           undo: mine ? function () { self.widgetUndo(); } : null, reset: mine ? function () { self.widgetReset(); } : null });
       }
       var cardFont = phone ? 17 : 20;

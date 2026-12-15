@@ -89,7 +89,7 @@ The last done epic is E49, [docs/plan/E49.md](docs/plan/E49.md).
 | [x] | T730 | `app` + `canvas`: касание пальцем виджета в Сам на `cells` (Д360) | Claude | да | T724, T729 |
 | [ ] | T731 | `widgets` + `modules`: урок `rows-and-columns` | я + Claude | да | T726, T729, T730 |
 | [x] | T732 | `spec`: бриф и макет урока `matchsticks` | Claude, проверяю я | да | T718 |
-| [ ] | T733 | `widgets` + `modules`: урок `matchsticks` | я + Claude | да | T726, T732 |
+| [x] | T733 | `widgets` + `modules`: урок `matchsticks` | я + Claude | да | T726, T732 |
 | [x] | T734 | `spec`: бриф и макет урока `enumeration` | Claude, проверяю я | да | T718 |
 | [ ] | T735 | `widgets` + `modules`: урок `enumeration`, `parts.ts` вида `tree` | я + Claude | да | T726, T734 |
 | [x] | T736 | `spec`: бриф и макет урока `coins` | Claude, проверяю я | да | T734 |
@@ -104,13 +104,6 @@ The last done epic is E49, [docs/plan/E49.md](docs/plan/E49.md).
 - **Сделать:** в `widgets` — что бриф записал `cells` (латинский квадрат, пересечение ряда и столбца), с векторами и тестами; `lessons/rows-and-columns.yaml`, как T726; гейт; стенд.
 - **Как проверить:** `xrepo test widgets --epic e50`, `xrepo test modules --epic e50`; стенд — автор; `/code-review high`.
 - **Разделы:** бриф и макет `rows-and-columns`; T696 (E49) — урок на `cells`; T726 — образец.
-
-#### T733. `widgets` + `modules`: урок `matchsticks`
-
-- **Цель:** урок `matchsticks` в `olympiad-tasks-1`.
-- **Сделать:** в `widgets` — что бриф записал `dots` (палочки, цифры из палочек), с векторами и тестами; `lessons/matchsticks.yaml`, как T726; гейт; стенд.
-- **Как проверить:** `xrepo test widgets --epic e50`, `xrepo test modules --epic e50`; стенд — автор; `/code-review high`.
-- **Разделы:** бриф и макет `matchsticks`; T706 (E49) — урок на `dots`; T726 — образец.
 
 #### T735. `widgets` + `modules`: урок `enumeration`, `parts.ts` вида `tree`
 
