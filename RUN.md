@@ -85,7 +85,7 @@ The last done epic is E49, [docs/plan/E49.md](docs/plan/E49.md).
 | [ ] | T726 | `widgets` + `modules`: урок `alternation` | я + Claude | да | T718–T725 |
 | [x] | T727 | `spec`: бриф и макет урока `ciphers` | Claude, проверяю я | да | T718 |
 | [ ] | T728 | `widgets` + `modules`: урок `ciphers` | я + Claude | да | T726, T727 |
-| [ ] | T729 | `spec`: бриф и макет урока `rows-and-columns` | Claude, проверяю я | да | T718 |
+| [x] | T729 | `spec`: бриф и макет урока `rows-and-columns` | Claude, проверяю я | да | T718 |
 | [ ] | T730 | `app` + `canvas`: касание пальцем виджета в Сам на `cells` (Д360) | Claude | да | T724, T729 |
 | [ ] | T731 | `widgets` + `modules`: урок `rows-and-columns` | я + Claude | да | T726, T729, T730 |
 | [ ] | T732 | `spec`: бриф и макет урока `matchsticks` | Claude, проверяю я | да | T718 |
@@ -111,13 +111,6 @@ The last done epic is E49, [docs/plan/E49.md](docs/plan/E49.md).
 - **Сделать:** в `widgets` — что бриф записал `cipher`, с векторами и тестами; `lessons/ciphers.yaml`, как T726; гейт; стенд.
 - **Как проверить:** `xrepo test widgets --epic e50`, `xrepo test modules --epic e50`; стенд — автор; `/code-review high`.
 - **Разделы:** бриф и макет `ciphers`; T726 — образец.
-
-#### T729. `spec`: бриф и макет урока `rows-and-columns`
-
-- **Цель:** бриф `rows-and-columns` ведёт ребёнка тапами по частям `cells` (Д332: одиночный выбор при тапе, группа — часть вида, один тап — шаг и второе действие — свой шаг, две петли, что сходятся на «?»); урок по правилу уроков и его макет.
-- **Сделать:** как T695 (E49), для `draft/lesson-rows-and-columns/README.md` на плоской панели `cells`; что `cells` не хватает — разделом «What this lesson needs…»; нужен ли пальцу ход виджета в задачах Сам (Д360) — решение брифа для T730.
-- **Как проверить:** `just mockup-test`; `just docs-check`; автор — состояния в браузере.
-- **Разделы:** бриф `rows-and-columns`; бриф `positions` — общая основа `cells`; R189, R193; Д332, Д360; T695 (E49) — образец.
 
 #### T730. `app` + `canvas`: касание пальцем виджета в Сам на `cells` (Д360)
 
