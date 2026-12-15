@@ -83,7 +83,7 @@ The last done epic is E49, [docs/plan/E49.md](docs/plan/E49.md).
 | [x] | T724 | `spec` + `widgets` + `canvas` + `app`: протокол виджета 1.4 — «Отменить» и «Заново», где ходы не ученика | Claude | да | — |
 | [ ] | T725 | `spec`: бриф и макет урока `alternation` | Claude, проверяю я | да | T718 |
 | [ ] | T726 | `widgets` + `modules`: урок `alternation` | я + Claude | да | T718–T725 |
-| [ ] | T727 | `spec`: бриф и макет урока `ciphers` | Claude, проверяю я | да | T718 |
+| [x] | T727 | `spec`: бриф и макет урока `ciphers` | Claude, проверяю я | да | T718 |
 | [ ] | T728 | `widgets` + `modules`: урок `ciphers` | я + Claude | да | T726, T727 |
 | [ ] | T729 | `spec`: бриф и макет урока `rows-and-columns` | Claude, проверяю я | да | T718 |
 | [ ] | T730 | `app` + `canvas`: касание пальцем виджета в Сам на `cells` (Д360) | Claude | да | T724, T729 |
@@ -118,13 +118,6 @@ The last done epic is E49, [docs/plan/E49.md](docs/plan/E49.md).
 - **Сделать:** в `widgets` — что бриф записал `line` (шестерёнки), с векторами урока и тестами; `lessons/alternation.yaml`, как T693 (E49); гейт; стенд.
 - **Как проверить:** `xrepo test widgets --epic e50`, `xrepo test modules --epic e50`; стенд — автор; `/code-review high`.
 - **Разделы:** бриф и макет `alternation`; T693 (E49) — образец.
-
-#### T727. `spec`: бриф и макет урока `ciphers`
-
-- **Цель:** бриф `ciphers` ведёт ребёнка тапами по частям `cipher` (Д332: одиночный выбор при тапе); урок по правилу уроков и его макет — первый на виде `cipher`.
-- **Сделать:** как T691 (E49), для `draft/lesson-ciphers/README.md` на `cipher`, как вид собран в клоне `widgets`; что `cipher` не хватает — разделом «What this lesson needs…».
-- **Как проверить:** `just mockup-test`; `just docs-check`; автор — состояния в браузере.
-- **Разделы:** бриф `ciphers`; R189, R193; Д332; T691 (E49) — образец.
 
 #### T728. `widgets` + `modules`: урок `ciphers`
 
