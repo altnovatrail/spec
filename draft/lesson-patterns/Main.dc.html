@@ -954,10 +954,10 @@ class Component extends DCLogic {
       var stp = s.step;
       v.segs = plain('Pip threads a string: red, red, blue, red, red, blue, red, red, ? Which bead comes next?');
       var KS = [
-        { role: 'Заметь', instr: 'Tap each bead of the part that repeats, from the first bead.', pip: 'Say the string aloud with me: red, red, blue… Which part comes back? Tap its beads, and I’ll loop them.', hint: 'Say the beads aloud from here. When do you hear the start again?' },
-        { role: 'Попробуй', instr: 'Tap the gap between two beads where a new copy begins.', pip: 'Now show where each new copy starts: tap between two beads, and I’ll put a bar there.', hint: 'Does a copy end here? Say the part aloud.' },
+        { role: 'Заметить', instr: 'Tap each bead of the part that repeats, from the first bead.', pip: 'Say the string aloud with me: red, red, blue… Which part comes back? Tap its beads, and I’ll loop them.', hint: 'Say the beads aloud from here. When do you hear the start again?' },
+        { role: 'Проба', instr: 'Tap the gap between two beads where a new copy begins.', pip: 'Now show where each new copy starts: tap between two beads, and I’ll put a bar there.', hint: 'Does a copy end here? Say the part aloud.' },
         { role: 'Вывод', instr: 'Tap the bead of Pip’s box that goes at the ?.', pip: 'Which bead goes at the ? Find it in Pip’s box and tap it.', hint: 'Say the last copy aloud from here.' },
-        { role: 'В тетради', instr: 'Tap a place, then a bead of the box. Fill places 9 to 12.', pip: 'The string is longer now — like in your notebook. Fill the empty places; I’ll write the letters under them.', hint: 'Say the part aloud along the empty places.' }
+        { role: 'Запись', instr: 'Tap a place, then a bead of the box. Fill places 9 to 12.', pip: 'The string is longer now — like in your notebook. Fill the empty places; I’ll write the letters under them.', hint: 'Say the part aloud along the empty places.' }
       ];
       var ks = KS[stp - 1];
       v.instr = ks.instr; pip = [ks.pip]; hintText = ks.hint;

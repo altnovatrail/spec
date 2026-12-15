@@ -983,10 +983,10 @@ class Component extends DCLogic {
       var stp = s.step;
       v.segs = plain('Pip built two rows of towers. Pip looks at them from the front. What does Pip see?');
       var KS = [
-        { role: 'Заметь', instr: 'Tap the tower the tall one hides from Pip.', pip: 'Pip looks from the front, low, where the arrow is. One tower hides behind another. Tap it, and I’ll ring it.', hint: 'Put your eye low at the front. What does this tall tower hide?' },
-        { role: 'Попробуй', instr: 'Tap the squares of the grid to draw what Pip sees. Tap again to empty one.', pip: 'Now draw what Pip sees: one column for each place, as high as its tallest tower. Tap a square to fill it.', hint: 'Which tower is the tallest in this column, front or back?' },
+        { role: 'Заметить', instr: 'Tap the tower the tall one hides from Pip.', pip: 'Pip looks from the front, low, where the arrow is. One tower hides behind another. Tap it, and I’ll ring it.', hint: 'Put your eye low at the front. What does this tall tower hide?' },
+        { role: 'Проба', instr: 'Tap the squares of the grid to draw what Pip sees. Tap again to empty one.', pip: 'Now draw what Pip sees: one column for each place, as high as its tallest tower. Tap a square to fill it.', hint: 'Which tower is the tallest in this column, front or back?' },
         { role: 'Вывод', instr: 'Tap the picture Lia sees from behind.', pip: 'Lia walks round to the back. Which of my pictures does Lia see? Tap it.', hint: 'Walk round to the back with your finger. Which tower is on your left now?' },
-        { role: 'В тетради', instr: 'Tap a square of the new grid for each tower a bird sees.', pip: 'A bird flies over the town. Draw what it sees, as you would in your notebook: one square for each tower.', hint: 'From above, every tower is one square. Point at each one.' }
+        { role: 'Запись', instr: 'Tap a square of the new grid for each tower a bird sees.', pip: 'A bird flies over the town. Draw what it sees, as you would in your notebook: one square for each tower.', hint: 'From above, every tower is one square. Point at each one.' }
       ];
       var ks = KS[stp - 1];
       v.instr = ks.instr; pip = [ks.pip]; hintText = ks.hint;

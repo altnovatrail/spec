@@ -901,10 +901,10 @@ class Component extends DCLogic {
       var stp = s.step;
       v.segs = plain('Pip lays a floor for its toy house. Four squares are missing. A piece may be turned. Which piece fills the hole?');
       var KS = [
-        { role: 'Заметь', instr: 'Tap each empty square of the hole as you count it.', pip: 'First count the hole. Tap each empty square as you say its number, and I’ll cross it out.', hint: 'Start at this empty square. Which empty squares touch it?' },
-        { role: 'Попробуй', instr: 'Tap each piece that has not as many squares as the hole.', pip: 'Now count each piece. Tap a piece that has not as many squares as the hole, and I’ll cross it out.', hint: 'How many squares has A? And the hole?' },
+        { role: 'Заметить', instr: 'Tap each empty square of the hole as you count it.', pip: 'First count the hole. Tap each empty square as you say its number, and I’ll cross it out.', hint: 'Start at this empty square. Which empty squares touch it?' },
+        { role: 'Проба', instr: 'Tap each piece that has not as many squares as the hole.', pip: 'Now count each piece. Tap a piece that has not as many squares as the hole, and I’ll cross it out.', hint: 'How many squares has A? And the hole?' },
         { role: 'Вывод', instr: 'Tap the piece that fills the hole.', pip: 'Two pieces are left. Which one fills the hole? Lay each on it in your mind, turning it.', hint: 'Lay each in your mind on the hole, turning it a quarter at a time.' },
-        { role: 'В тетради', instr: 'Tap C, tap it again to turn it, then tap the hole’s first square.', pip: 'Now lay it in, as you would draw it in your notebook: tap C, turn it with more taps, then tap the hole.', hint: 'Turn C until its long arm lies along the bottom.' }
+        { role: 'Запись', instr: 'Tap C, tap it again to turn it, then tap the hole’s first square.', pip: 'Now lay it in, as you would draw it in your notebook: tap C, turn it with more taps, then tap the hole.', hint: 'Turn C until its long arm lies along the bottom.' }
       ];
       var ks = KS[stp - 1];
       v.instr = ks.instr; pip = [ks.pip]; hintText = ks.hint;

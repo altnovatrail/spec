@@ -927,10 +927,10 @@ class Component extends DCLogic {
       var stp = s.step;
       v.stmt = 'Pip’s snail does every arrow of the strip, one square for each: right, right, down, down, left. On which flower does it stop?';
       var KS = [
-        { role: 'Заметь', instr: 'Tap the square the first arrow takes the snail to.', pip: 'My snail follows the arrows, one square for each. Where does the first arrow take it? Tap that square — the board draws the snail’s trail.', hint: 'Which way does the first arrow point? One square that way.' },
-        { role: 'Попробуй', instr: 'Tap a square for each of arrows 2, 3 and 4.', pip: 'Go on: say each arrow aloud and tap its square. Stop after arrow 4.', hint: 'Say each arrow aloud as you tap its square.' },
+        { role: 'Заметить', instr: 'Tap the square the first arrow takes the snail to.', pip: 'My snail follows the arrows, one square for each. Where does the first arrow take it? Tap that square — the board draws the snail’s trail.', hint: 'Which way does the first arrow point? One square that way.' },
+        { role: 'Проба', instr: 'Tap a square for each of arrows 2, 3 and 4.', pip: 'Go on: say each arrow aloud and tap its square. Stop after arrow 4.', hint: 'Say each arrow aloud as you tap its square.' },
         { role: 'Вывод', instr: 'Tap the flower the snail stops on.', pip: 'One arrow is left. Where does the snail stop? Tap that flower.', hint: 'Which way does the last arrow point? Go one square that way from the snail.' },
-        { role: 'В тетради', instr: 'Tap each arrow whose square is on the trail, to cross it out.', pip: 'The snail did the last arrow — here it is on the tulip. In your notebook you cross out each arrow once it is done: tap each arrow here.', hint: 'Put a finger on arrow 1. Is its square on the trail?' }
+        { role: 'Запись', instr: 'Tap each arrow whose square is on the trail, to cross it out.', pip: 'The snail did the last arrow — here it is on the tulip. In your notebook you cross out each arrow once it is done: tap each arrow here.', hint: 'Put a finger on arrow 1. Is its square on the trail?' }
       ];
       var ks = KS[stp - 1];
       v.instr = ks.instr; pip = [ks.pip]; hintText = ks.hint;
