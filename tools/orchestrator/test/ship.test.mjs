@@ -8,6 +8,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { git } from "../../shared.mjs";
+import { gate } from "../gate.mjs";
 import { main } from "../main.mjs";
 import { bucketOf, dependsOn, orderOf, shipStateOf, unwireNpm } from "../ship.mjs";
 import { github } from "./github.mjs";
@@ -25,6 +26,13 @@ async function run(w, argv) {
 }
 
 const read = (file) => fs.readFileSync(file, "utf8");
+
+// The one stop of a ship's result, with its node and details.
+function stopOf(ship) {
+  const { stops } = ship.out.at(-1) ?? {};
+  assert.equal(stops?.length, 1, ship.err + JSON.stringify(ship.out.at(-1)));
+  return stops[0];
+}
 
 // An epic that changed spec, module-kit — with spec as a submodule — and app, gated, its texts
 // written: what ship takes.
@@ -322,6 +330,76 @@ test("ship: spec's pull request, merged and released, then each dependent pinned
   assert.equal(g.prs.length, 3);
 });
 
+test("ship goes by the graph: nodes that wait for nothing undone go side by side, a dependent waits for its source's release, the gates one at a time; a stop holds back only those that wait for its node, and each node goes on from where it stopped", async (t) => {
+  const fail = { spec: true, app: true };
+  const DCO = { __typename: "StatusContext", context: "DCO", state: "FAILURE", targetUrl: "https://example.com/dco" };
+  const pending = { __typename: "CheckRun", name: "CI / test", status: "IN_PROGRESS" };
+  const { w, g, dir } = await changed(t, {
+    repos: ["module-kit", "app", "tutor"],
+    on: {
+      spec: (p) => (p.checks = fail.spec ? [DCO] : undefined),
+      // app's checks end only once module-kit's pull request is open: had ship waited for app's
+      // merge before module-kit's turn, app would wait for ever, and fails after many views.
+      app: (p) => {
+        const beside = g.prs.some((x) => x.repo === "module-kit");
+        p.checks = !beside ? [p.views > 20_000 ? { ...DCO, context: "never beside" } : pending] : fail.app ? [DCO] : undefined;
+      },
+    },
+  });
+  // tutor, which requires module-kit, changed too.
+  write(path.join(dir, "tutor"), { "tutor.go": "package tutor\n" });
+  commit(path.join(dir, "tutor"), "tutor: the epic's change");
+  write(dir, { "pr-tutor.md": PR("tutor") });
+  assert.equal((await run(w, ["xrepo", "gate", "tutor"])).status, 0);
+  // The gates ship runs, and how many of them run at once.
+  const gates = { running: 0, most: 0, repos: [] };
+  w.deps.gate = async (...args) => {
+    gates.running += 1;
+    gates.most = Math.max(gates.most, gates.running);
+    gates.repos.push(...args[1]);
+    try {
+      return await gate(...args);
+    } finally {
+      gates.running -= 1;
+    }
+  };
+
+  // spec stops: every node waits for it, and none begins.
+  let ship = await run(w, ["xrepo", "ship"]);
+  assert.equal(ship.status, 1);
+  assert.match(stopOf(ship).stopped, /^spec #101: DCO failed/);
+  assert.equal(stopOf(ship).repo, "spec");
+  assert.deepEqual(ship.out.at(-1).waiting, { app: ["spec"], "module-kit": ["spec"], tutor: ["spec", "module-kit"] });
+  assert.deepEqual(g.prs.map((p) => p.repo), ["spec"]);
+  // As a ship one node at a time left it: one node at work, the rest gated.
+  const file = JSON.parse(read(path.join(dir, ".stand", "ship.json")));
+  assert.deepEqual(file.order, ["spec", "app", "module-kit", "tutor"]);
+  assert.deepEqual(Object.values(file.nodes).map((n) => n.phase), ["checks", "gated", "gated", "gated"]);
+
+  // spec goes on from its checks; app and module-kit, side by side; app stops, and module-kit goes on
+  // to its release, then tutor, pinned to it.
+  fail.spec = false;
+  ship = await run(w, ["xrepo", "ship"]);
+  assert.equal(ship.status, 1);
+  assert.match(stopOf(ship).stopped, /^app #102: DCO failed/);
+  assert.deepEqual(ship.out.at(-1).waiting, {});
+  assert.deepEqual(Object.entries(ship.out.at(-1).nodes).map(([r, n]) => [r, n.phase]), [["spec", "done"], ["app", "checks"], ["module-kit", "done"], ["tutor", "done"]]);
+  const at = (match) => ship.out.findIndex(match);
+  assert.ok(at((e) => e.repo === "module-kit" && e.release) < at((e) => e.repo === "tutor"));
+  assert.match(read(path.join(dir, "tutor", "go.mod")), /module-kit v0\.3\.18/);
+  // The gates again without the wiring, of app and module-kit side by side, one at a time, and
+  // module-kit's pins after app's gate.
+  assert.ok(at((e) => e.repo === "app" && "gate" in e) < at((e) => e.repo === "module-kit" && e.pin));
+  assert.deepEqual(gates.repos, ["app", "module-kit", "tutor"]);
+  assert.equal(gates.most, 1);
+
+  // app goes on from its checks, with the pull request it had.
+  fail.app = false;
+  ship = await run(w, ["xrepo", "ship"]);
+  assert.equal(ship.out.at(-1).shipped, true, ship.err + JSON.stringify(ship.out.at(-1)));
+  assert.deepEqual(g.prs.map((p) => [p.repo, p.state]), [["spec", "MERGED"], ["app", "MERGED"], ["module-kit", "MERGED"], ["tutor", "MERGED"]]);
+});
+
 test("ship stops on a check that failed again after a rerun, on SonarCloud's issues, on a check that never came, and goes on from where it stopped; BEHIND takes main", async (t) => {
   let fail = true;
   const { w, g, dir } = await changed(t, {
@@ -342,7 +420,7 @@ test("ship stops on a check that failed again after a rerun, on SonarCloud's iss
   g.action(99, { "CI / test": { conclusion: "failure" } });
   let ship = await run(w, ["xrepo", "ship"]);
   assert.equal(ship.status, 1);
-  const stopped = ship.out.at(-1);
+  const stopped = stopOf(ship);
   assert.match(stopped.stopped, /^spec #101: CI \/ test failed again after a rerun; what failed is .*ship-spec-101-failed\.json: fix and push/);
   assert.match(stopped.failures[0].log, /--- FAIL: TestX/);
   assert.ok(g.calls.some((c) => c[0] === "run" && c[1] === "view" && c[2] === "99" && c.includes("--log-failed")));
@@ -357,7 +435,7 @@ test("ship stops on a check that failed again after a rerun, on SonarCloud's iss
     return args[0] === "pr" && args[1] === "view" && !args.includes("mergeCommit") ? JSON.stringify({ ...JSON.parse(out), statusCheckRollup: [status] }) : out;
   };
   ship = await run(w, ["xrepo", "ship"]);
-  assert.match(ship.out.at(-1).stopped, /^spec #101: DCO failed; what failed is .*: fix and push, then ship again/);
+  assert.match(stopOf(ship).stopped, /^spec #101: DCO failed; what failed is .*: fix and push, then ship again/);
   assert.equal(g.calls.filter((c) => c[0] === "run" && c[1] === "rerun").length, 1);
   w.deps.gh = g.gh;
 
@@ -365,13 +443,13 @@ test("ship stops on a check that failed again after a rerun, on SonarCloud's iss
   g.sonar.total = 1;
   g.sonar.issues = [{ rule: "javascript:S1", component: "spec:a.mjs", line: 3, message: "a smell" }];
   ship = await run(w, ["xrepo", "ship"]);
-  assert.match(ship.out.at(-1).stopped, /SonarCloud has 1 issues/);
-  assert.deepEqual(ship.out.at(-1).sonar.issues, ["javascript:S1 spec:a.mjs:3 a smell"]);
+  assert.match(stopOf(ship).stopped, /SonarCloud has 1 issues/);
+  assert.deepEqual(stopOf(ship).sonar.issues, ["javascript:S1 spec:a.mjs:3 a smell"]);
 
   g.sonar.total = 0;
   g.sonar.down = true;
   ship = await run(w, ["xrepo", "ship"]);
-  assert.match(ship.out.at(-1).stopped, /SonarCloud's API did not answer/);
+  assert.match(stopOf(ship).stopped, /SonarCloud's API did not answer/);
   g.sonar.down = false;
   ship = await run(w, ["xrepo", "ship"]);
   assert.equal(ship.out.at(-1).shipped, true, JSON.stringify(ship.out.at(-1)));
@@ -389,20 +467,20 @@ test("ship stops on a conflict, a block, a head not the clone's, a check that ne
     state.stale = false;
   } } });
   let ship = await run(w, ["xrepo", "ship"]);
-  assert.match(ship.out.at(-1).stopped, /conflicts with main: xrepo sync/);
+  assert.match(stopOf(ship).stopped, /conflicts with main: xrepo sync/);
   state.spec = "BLOCKED";
   ship = await run(w, ["xrepo", "ship"]);
-  assert.match(ship.out.at(-1).stopped, /blocked with every check green/);
+  assert.match(stopOf(ship).stopped, /blocked with every check green/);
   state.spec = "CLEAN";
   state.late = true;
   w.deps.lateMs = -1;
   ship = await run(w, ["xrepo", "ship"]);
-  assert.match(ship.out.at(-1).stopped, /codecov\/patch, SonarCloud Code Analysis never came/);
+  assert.match(stopOf(ship).stopped, /codecov\/patch, SonarCloud Code Analysis never came/);
   state.late = false;
   write(path.join(dir, "spec"), { "more.txt": "x\n" });
   commit(path.join(dir, "spec"), "spec: after the pull request");
   ship = await run(w, ["xrepo", "ship"]);
-  assert.match(ship.out.at(-1).stopped, /is not the clone's/);
+  assert.match(stopOf(ship).stopped, /is not the clone's/);
   git(path.join(dir, "spec"), ["reset", "--quiet", "--hard", "HEAD~1"]);
   // A head GitHub does not name yet, though origin has it, is waited for; then main's CI red on
   // the merge, and red again after a rerun.
@@ -414,7 +492,7 @@ test("ship stops on a conflict, a block, a head not the clone's, a check that ne
     return out;
   };
   ship = await run(w, ["xrepo", "ship"]);
-  assert.match(ship.out.at(-1).stopped, /^spec: CI, Release of main on \S+ failed again after ship reran it — a question to the author/);
+  assert.match(stopOf(ship).stopped, /^spec: CI, Release of main on \S+ failed again after ship reran it — a question to the author/);
   assert.deepEqual(ship.out.at(-1).nodes.spec.reruns.map((r) => [r.check, r.reason, r.result]), [["CI", "failure", "failed"], ["Release", "failure", "failed"]]);
 
   const fresh = await world(t);
@@ -426,7 +504,7 @@ test("ship stops on a conflict, a block, a head not the clone's, a check that ne
   assert.match(ship.err, /module-kit has not passed the gate at its head/);
   await run(fresh, ["xrepo", "gate"]);
   ship = await run(fresh, ["xrepo", "ship"]);
-  assert.match(ship.out.at(-1)?.stopped ?? ship.err, /pr-module-kit\.md/);
+  assert.match(ship.err, /pr-module-kit\.md/);
   git(path.join(fresh.epics, "e1", "module-kit"), ["reset", "--quiet", "--hard", "origin/main"]);
   fs.rmSync(path.join(fresh.epics, "e1", ".stand", "ship.json"), { force: true });
   ship = await run(fresh, ["xrepo", "ship"]);
@@ -449,7 +527,7 @@ test("a job no runner took is rerun up to three times, a pause before each; beyo
   let ship = await run(w, ["xrepo", "ship"]);
   assert.ok(Date.now() - started >= 120);
   assert.equal(ship.status, 1);
-  assert.match(ship.out.at(-1).stopped, /^spec #101: no runner took Binaries \/ darwin_arm64, Binaries, though ship reran it 3 times .*: GitHub is short of runners — a question to the author/);
+  assert.match(stopOf(ship).stopped, /^spec #101: no runner took Binaries \/ darwin_arm64, Binaries, though ship reran it 3 times .*: GitHub is short of runners — a question to the author/);
   assert.deepEqual(reruns(g), Array(3).fill("run rerun 50 -R altnovatrail/spec --failed"));
   const node = JSON.parse(read(path.join(dir, ".stand", "ship.json"))).nodes.spec;
   assert.equal(node.phase, "checks");
@@ -501,12 +579,12 @@ test("a check pending while its run goes on is no stuck one; one stuck again aft
   w.deps.stuckMs = 0;
   w.deps.checksMs = -1;
   let ship = await run(w, ["xrepo", "ship"]);
-  assert.match(ship.out.at(-1).stopped, /^spec #101: its checks did not end in/);
+  assert.match(stopOf(ship).stopped, /^spec #101: its checks did not end in/);
   assert.deepEqual(reruns(g), []);
   g.actions.get("80").status = "completed";
   w.deps.checksMs = 60_000;
   ship = await run(w, ["xrepo", "ship"]);
-  assert.match(ship.out.at(-1).stopped, /^spec #101: CI \/ test stayed pending after its run ended, again after a rerun of its job: a question to the author/);
+  assert.match(stopOf(ship).stopped, /^spec #101: CI \/ test stayed pending after its run ended, again after a rerun of its job: a question to the author/);
   assert.equal(reruns(g).length, 1);
   assert.deepEqual(ship.out.at(-1).nodes.spec.reruns.map((r) => [r.reason, r.result]), [["stuck", "failed"]]);
 });
@@ -520,7 +598,7 @@ test("a run counts its reruns whatever their reason: a failure of the code besid
   g.action(90, { "Binaries / darwin_arm64": { noRunner: true }, lint: { conclusion: "failure" } });
   w.deps.rerunPauseMs = 1;
   const ship = await run(w, ["xrepo", "ship"]);
-  assert.match(ship.out.at(-1).stopped, /^spec #101: lint failed again after a rerun/);
+  assert.match(stopOf(ship).stopped, /^spec #101: lint failed again after a rerun/);
   assert.deepEqual(reruns(g), ["run rerun 90 -R altnovatrail/spec --failed"]);
 });
 
@@ -549,7 +627,7 @@ test("a run rerun by someone else during the pause is left to that rerun; a reru
     return again.g.gh(args);
   };
   ship = await run(again.w, ["xrepo", "ship"]);
-  assert.match(ship.out.at(-1).stopped, /^spec: GitHub refused the rerun of run 96 \(CI \/ test\): gh: run 96 cannot be rerun; its workflow file may be broken — read it, then ship again/);
+  assert.match(stopOf(ship).stopped, /^spec: GitHub refused the rerun of run 96 \(CI \/ test\): gh: run 96 cannot be rerun; its workflow file may be broken — read it, then ship again/);
 });
 
 test("a red run of main is rerun, and the release is the Release after CI's rerun, not the one skipped before it", async (t) => {
@@ -601,14 +679,14 @@ test("infra's pins that raise no list, or fail, stop the ship before its pull re
   // app's release before its release-files wrote SHA256SUMS: the pin stops, and says what it lacks.
   let ship = await run(w, ["xrepo", "ship"]);
   assert.equal(ship.status, 1);
-  assert.match(ship.err, /infra: app v0\.1\.44 has no SHA256SUMS and no SHA256SUMS\.sigstore\.json, by which its \.github\/pins\.json takes the files of a release: its pins take no such release, and ship stops on it each time — a question to the author/);
+  assert.match(stopOf(ship).stopped, /infra: app v0\.1\.44 has no SHA256SUMS and no SHA256SUMS\.sigstore\.json, by which its \.github\/pins\.json takes the files of a release: its pins take no such release, and ship stops on it each time — a question to the author/);
   assert.equal(git(infra, ["status", "--porcelain"]).trim(), "");
   assert.deepEqual(g.prs.map((p) => p.repo), ["spec", "app", "module-kit"]);
   Object.assign(g.assets.app, APP_RELEASE);
   // A recipe that writes no list: the check after the pins stops the ship.
   w.deps.env = { ...w.deps.env, XREPO_TEST_GATE: JSON.stringify({ "infra:pin-app": "stale" }) };
   ship = await run(w, ["xrepo", "ship"]);
-  assert.match(ship.out.at(-1).stopped, /^infra: its deploy\/production\.json names not app v0\.1\.44 after its pins: its \.github\/pins\.json and the recipes it names raise the list/);
+  assert.match(stopOf(ship).stopped, /^infra: its deploy\/production\.json names not app v0\.1\.44 after its pins: its \.github\/pins\.json and the recipes it names raise the list/);
   // The node remembers the pin it made; the session fixes the list by hand, commits, and ships again.
   write(infra, { "deploy/production.json": '{"app":{"release":"v0.1.44"}}\n' });
   commit(infra, "infra: deploy app v0.1.44");
@@ -663,7 +741,7 @@ test("pin moves the dependents to a release, by default the latest; wait-release
 test("a release of app with no clone of infra stops the ship until infra is cloned and ships", async (t) => {
   const { w, g, dir } = await changed(t, { releases: { spec: "v0.20.1", app: "v0.1.44" }, repos: ["module-kit", "app"], assets: { app: APP_RELEASE } });
   let ship = await run(w, ["xrepo", "ship"]);
-  assert.match(ship.out.at(-1).stopped, /^infra: app v0\.1\.44 reach the deployment, and the epic has no clone of infra: xrepo up e1 infra/);
+  assert.match(stopOf(ship).stopped, /^infra: app v0\.1\.44 reach the deployment, and the epic has no clone of infra: xrepo up e1 infra/);
   assert.equal(ship.status, 1);
   assert.equal((await run(w, ["xrepo", "up", "e1", "infra"])).status, 0);
   // A text the session wrote goes before infra's own.

@@ -207,7 +207,7 @@ export async function main(argv, overrides = {}) {
     } else if (command === "xrepo ship") {
       const result = await ship(values.epic ?? null, { ...deps, progress: (event) => deps.out(JSON.stringify(event)) });
       deps.out(JSON.stringify(result));
-      if (result.stopped) return 1;
+      if (result.stops) return 1;
     } else {
       deps.out(JSON.stringify(await xrepoDown(values.epic ?? null, deps)));
     }

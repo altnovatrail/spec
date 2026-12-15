@@ -1,9 +1,10 @@
 // xrepo's ship, after the author's «да»: the pull requests of the repositories the epic
-// changed, one at a time in the order of their dependencies, spec first; each merged on green
-// checks and SonarCloud's word, as the orchestrator merges an executor's pull request; its release
-// awaited — GitHub's, npm's and the Go proxy's —, and the dependents pinned to it before their own
-// pull request, then gated again without the wiring. Its state is .stand/ship.json, so that a ship
-// stopped — by a red check, a conflict, the clock — goes on from where it stopped.
+// changed, by the graph of their dependencies — each once all it depends on is released, beside
+// any other that can go —, infra last; each merged on green checks and SonarCloud's word, as the
+// orchestrator merges an executor's pull request; its release awaited — GitHub's, npm's and the Go
+// proxy's —, and the dependents pinned to it before their own pull request, then gated again
+// without the wiring, one gate at a time. Its state is .stand/ship.json, so that a ship stopped —
+// by a red check, a conflict, the clock — goes on from where each node stopped.
 
 import { createHash } from "node:crypto";
 import fs from "node:fs";
@@ -791,31 +792,38 @@ function setAside(dir, state) {
   return `${STAND}/ship-${n}.json`;
 }
 
-// One node to its release: the pins of what it depends on and its gate again without the wiring,
-// its pull request, its checks, the merge, main and the release.
-async function shipOne(dir, epic, repo, state, deps) {
+// The pins of what a node depends on and its gate again without the wiring.
+async function prepare(dir, epic, repo, state, deps, say) {
+  const node = state.nodes[repo];
+  const upstream = state.order.slice(0, state.order.indexOf(repo)).filter((r) => dependsOn(dir, repo).has(r));
+  for (const r of upstream) {
+    if (state.nodes[r].tag && !node.pinned.includes(r)) {
+      say({ pin: pin(epic, r, state.nodes[r].tag, deps, [repo]).dependents });
+      node.pinned.push(r);
+    }
+  }
+  if (repo === "infra") checkDeployed(dir, state, deps);
+  const wired = fs.existsSync(path.join(dir, repo, "go.work")) || laidOf(path.join(dir, repo)).length > 0;
+  // At ship, a node builds against releases alone: what its go.work still replaces is a clone
+  // the epic did not change, which CI takes from go.mod too.
+  for (const f of ["go.work", "go.work.sum"]) fs.rmSync(path.join(dir, repo, f), { force: true });
+  unwireNpm(dir, repo);
+  if (GATES[repo] && (wired || node.pinned.length || !gatedAt(dir, repo, deps))) {
+    const result = await (deps.gate ?? gate)(epic, [repo], deps);
+    say({ gate: result.pass });
+    if (!result.pass) throw new Stop(`${repo}: the gate without the wiring failed: .stand/gate.json says what; fix, commit, then ship again`, { gate: result.repos[0] });
+  }
+}
+
+// One node to its release: its pins and gate, in the queue of one — a pin's recipe, as api's
+// ci-modules, loads the host as a gate does —, its pull request, its checks, the merge, main and
+// the release.
+async function shipOne(dir, epic, repo, state, deps, gates) {
   const node = state.nodes[repo];
   const say = (event) => deps.progress?.({ repo, ...event });
   const persist = () => save(shipFile(dir), state);
   if (node.phase === "gated") {
-    const upstream = state.order.slice(0, state.order.indexOf(repo)).filter((r) => dependsOn(dir, repo).has(r));
-    for (const r of upstream) {
-      if (state.nodes[r].tag && !node.pinned.includes(r)) {
-        say({ pin: pin(epic, r, state.nodes[r].tag, deps, [repo]).dependents });
-        node.pinned.push(r);
-      }
-    }
-    if (repo === "infra") checkDeployed(dir, state, deps);
-    const wired = fs.existsSync(path.join(dir, repo, "go.work")) || laidOf(path.join(dir, repo)).length > 0;
-    // At ship, a node builds against releases alone: what its go.work still replaces is a clone
-    // the epic did not change, which CI takes from go.mod too.
-    for (const f of ["go.work", "go.work.sum"]) fs.rmSync(path.join(dir, repo, f), { force: true });
-    unwireNpm(dir, repo);
-    if (GATES[repo] && (wired || node.pinned.length || !gatedAt(dir, repo, deps))) {
-      const result = await gate(epic, [repo], deps);
-      say({ gate: result.pass });
-      if (!result.pass) throw new Stop(`${repo}: the gate without the wiring failed: .stand/gate.json says what; fix, commit, then ship again`, { gate: result.repos[0] });
-    }
+    await gates(() => prepare(dir, epic, repo, state, deps, say));
     say({ push: push(epic, deps, [repo]) });
     node.phase = "pushed";
     save(shipFile(dir), state);
@@ -869,6 +877,55 @@ function checkDeployed(dir, state, deps) {
   if (left.length) throw new Stop(`infra: its deploy/production.json names not ${left.map((r) => `${r} ${released[r]}`).join(", ")} after its pins: its ${PINS} and the recipes it names raise the list — fix them, commit, then ship again`);
 }
 
+// A queue of one: each task begins once the task before it has ended, however it ended. The pins
+// and gates of nodes side by side go through it: beside another's suite, the browsers' tests fail
+// their time limits under the host's load.
+function queueOf() {
+  let tail = Promise.resolve();
+  return (task) => {
+    const next = tail.then(task);
+    tail = next.catch(() => {});
+    return next;
+  };
+}
+
+// What a node waits for: each node before it in the order that it depends on; infra, the
+// deployment, every node before it.
+function sourcesOf(dir, order, repo) {
+  const before = order.slice(0, order.indexOf(repo));
+  if (repo === "infra") return before;
+  const on = dependsOn(dir, repo);
+  return before.filter((r) => on.has(r));
+}
+
+// The nodes by their graph: each begins once every node it waits for is done, beside every other
+// that can, and goes on from its phase. A node that stops — by a Stop or any other error — holds
+// back only the nodes that wait for it; the others go on to their releases. Each stop, by its node,
+// and each node held back, with the nodes it still waits for.
+async function shipGraph(dir, epic, state, deps) {
+  const sources = Object.fromEntries(state.order.map((r) => [r, sourcesOf(dir, state.order, r)]));
+  const gates = queueOf();
+  const running = new Map();
+  const stops = [];
+  const ready = (repo) => state.nodes[repo].phase !== "done" && !running.has(repo) && !stops.some((s) => s.repo === repo) && sources[repo].every((r) => state.nodes[r].phase === "done");
+  for (;;) {
+    for (const repo of state.order.filter(ready)) {
+      const going = shipOne(dir, epic, repo, state, deps, gates)
+        .catch((error) => {
+          // Any other error is a stop of its node too, its stack with it: it may be a fault of ship.
+          stops.push({ repo, stopped: error?.message ?? String(error), ...(error instanceof Stop ? error.details : { stack: error?.stack ?? null }) });
+          save(shipFile(dir), state);
+        })
+        .finally(() => running.delete(repo));
+      running.set(repo, going);
+    }
+    if (!running.size) break;
+    await Promise.race(running.values());
+  }
+  const held = state.order.filter((r) => state.nodes[r].phase !== "done" && !stops.some((s) => s.repo === r));
+  return { stops, waiting: Object.fromEntries(held.map((r) => [r, sources[r].filter((s) => state.nodes[s].phase !== "done")])) };
+}
+
 // The ship of the epic: the repositories it changed, by .stand/ship.json when a ship began already.
 // Before the first pull request, each must have passed the gate at its head and have its text.
 export async function ship(named, deps) {
@@ -885,27 +942,21 @@ export async function ship(named, deps) {
     }
     state = { epic, order, nodes: Object.fromEntries(order.map((r) => [r, { phase: "gated", pinned: [], pr: null, merge: null, tag: null, reruns: [] }])) };
   }
+  let { stops, waiting } = await shipGraph(dir, epic, state, deps);
   // infra deploys the releases of api and app: its pins raise deploy/production.json, and infra ships
   // only once its head names each release this ship made. A ship that released either is not done
   // before infra has shipped.
-  try {
-    for (const repo of state.order) {
-      if (state.nodes[repo].phase === "done") continue;
-      await shipOne(dir, epic, repo, state, deps);
-    }
-    const released = deployedOf(state);
-    const deployed = Object.keys(released);
-    if (deployed.length && !clonesOf(dir).includes("infra")) throw new Stop(`infra: ${deployed.map((r) => `${r} ${released[r]}`).join(", ")} reach the deployment, and the epic has no clone of infra: xrepo up ${epic} infra, then ship again`);
-    if (deployed.length && !state.order.includes("infra")) {
-      state.order.push("infra");
-      state.nodes.infra = { phase: "gated", pinned: [], pr: null, merge: null, tag: null, reruns: [] };
-      save(file, state);
-      await shipOne(dir, epic, "infra", state, deps);
-    }
-  } catch (error) {
+  const released = deployedOf(state);
+  const deployed = Object.keys(released);
+  if (deployed.length && !clonesOf(dir).includes("infra")) {
+    stops.push({ repo: "infra", stopped: `infra: ${deployed.map((r) => `${r} ${released[r]}`).join(", ")} reach the deployment, and the epic has no clone of infra: xrepo up ${epic} infra, then ship again` });
+  } else if (!stops.length && deployed.length && !state.order.includes("infra")) {
+    state.order.push("infra");
+    state.nodes.infra = { phase: "gated", pinned: [], pr: null, merge: null, tag: null, reruns: [] };
     save(file, state);
-    if (error instanceof Stop) return { epic, stopped: error.message, ...error.details, flakes: flakesOf(state), nodes: state.nodes };
-    throw error;
+    ({ stops, waiting } = await shipGraph(dir, epic, state, deps));
   }
+  save(file, state);
+  if (stops.length) return { epic, stops, waiting, flakes: flakesOf(state), nodes: state.nodes };
   return { epic, shipped: true, flakes: flakesOf(state), nodes: state.nodes, record: setAside(dir, state) };
 }
