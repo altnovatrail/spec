@@ -90,7 +90,7 @@ The last done epic is E49, [docs/plan/E49.md](docs/plan/E49.md).
 | [ ] | T731 | `widgets` + `modules`: урок `rows-and-columns` | я + Claude | да | T726, T729, T730 |
 | [x] | T732 | `spec`: бриф и макет урока `matchsticks` | Claude, проверяю я | да | T718 |
 | [ ] | T733 | `widgets` + `modules`: урок `matchsticks` | я + Claude | да | T726, T732 |
-| [ ] | T734 | `spec`: бриф и макет урока `enumeration` | Claude, проверяю я | да | T718 |
+| [x] | T734 | `spec`: бриф и макет урока `enumeration` | Claude, проверяю я | да | T718 |
 | [ ] | T735 | `widgets` + `modules`: урок `enumeration`, `parts.ts` вида `tree` | я + Claude | да | T726, T734 |
 | [ ] | T736 | `spec`: бриф и макет урока `coins` | Claude, проверяю я | да | T734 |
 | [ ] | T737 | `widgets` + `modules`: урок `coins` | я + Claude | да | T735, T736 |
@@ -132,13 +132,6 @@ The last done epic is E49, [docs/plan/E49.md](docs/plan/E49.md).
 - **Сделать:** в `widgets` — что бриф записал `dots` (палочки, цифры из палочек), с векторами и тестами; `lessons/matchsticks.yaml`, как T726; гейт; стенд.
 - **Как проверить:** `xrepo test widgets --epic e50`, `xrepo test modules --epic e50`; стенд — автор; `/code-review high`.
 - **Разделы:** бриф и макет `matchsticks`; T706 (E49) — урок на `dots`; T726 — образец.
-
-#### T734. `spec`: бриф и макет урока `enumeration`
-
-- **Цель:** бриф `enumeration` ведёт ребёнка тапами по узлам `tree` (Д332: одиночный выбор при тапе, группа — часть вида); урок по правилу уроков и его макет — первый на виде `tree`.
-- **Сделать:** как T691 (E49), для `draft/lesson-enumeration/README.md` на `tree` в режиме путей, как вид собран в клоне `widgets`; части `tree`, что называют шаги, — для `parts.ts` T735; что `tree` не хватает — разделом «What this lesson needs…».
-- **Как проверить:** `just mockup-test`; `just docs-check`; автор — состояния в браузере.
-- **Разделы:** бриф `enumeration`; R189, R193; Д332; T691 (E49) — образец.
 
 #### T735. `widgets` + `modules`: урок `enumeration`, `parts.ts` вида `tree`
 
