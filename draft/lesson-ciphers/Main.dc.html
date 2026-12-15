@@ -418,7 +418,7 @@ var FISH = { 1: 'key-1', 2: 'key-2', 3: 'key-3', 4: 'key-4' };
 var SHIP = { 1: 'key-3', 2: 'key-4', 3: 'key-2', 4: 'key-6' };
 var lines = function (n) { var a = []; for (var i = 1; i <= n; i++) { a.push('key-' + i); } return a; };
 var ring = function (id) { return { place: id, mark: 'loop' }; };
-var FIRST = 'Сначала коснись места.';
+var FIRST = 'Сначала коснись места.', NEXT = 'Теперь коснись строки ключа.';
 
 // What each step of marks expects, as the module would write its check marks: `tap`, the mark a tap
 // puts; `parts`, the parts the tap takes, in their order on the panel; `one`, a single choice judged
@@ -563,7 +563,7 @@ function codeIn(code, b, side) {
 // Where every part of the panel stands, in the panel's own units: what the widget reports to the host.
 // Top to bottom: the key, its lines in one column or, past three, two filled down each column; past a
 // hairline, the note and the row of its slots; the word and the row of its slots; past a hairline, Pip's
-// box; and, on a scene of slots, the room of the line the panel says its words on.
+// box; and, on a scene of slots, the room of the line the panel says its words on, on every step of the scene.
 function geom(sc, phone, sayRoom) {
   var s = SIZES[phone ? 'phone' : 'ipad'], W = s.W;
   var g = { W: W, s: s, lines: [], codes: [], letters: [], things: [], seps: [], byId: {} };
@@ -791,14 +791,15 @@ class Component extends DCLogic {
     if (s.stage === 'riddle') { if (this.takesWidget(s, id)) { this.put({ pick1: id.slice(4) }); } return; }
     if (this.checkOf(s)) { this.tapMark(id); return; }
     if (!this.takesWidget(s, id)) { return; }
-    // A slot chosen, let go or moved; a line fills the slot chosen, or with none says a slot comes first; a strip plays nothing.
+    // A slot chosen, let go or moved; a line fills the slot chosen, or with none says a slot comes first; a strip plays
+    // nothing, and says a slot comes first, or with a slot chosen, which stays chosen, that a line of the key comes next.
     var patch = { verdict: null, rings: [], role: null, say: null };
     if (/^(read|write)-\d$/.test(id)) { patch.sel = s.sel === id ? null : id; }
     else if (/^key-\d$/.test(id) && s.sel) {
       var row = s.sel.indexOf('read') === 0 ? 'read' : 'written', n = s.sel.split('-')[1];
       var fill = { read: Object.assign({}, s.fill.read), written: Object.assign({}, s.fill.written) };
       fill[row][n] = id; patch.fill = fill; patch.sel = null;
-    } else { patch.say = FIRST; }
+    } else { patch.say = s.sel && id.indexOf('box-') === 0 ? NEXT : FIRST; }
     this.put(patch);
   }
   // A pick of the fork supposes its word; every pick keeps its tone, and once the right one is picked the picks stand.
@@ -955,8 +956,8 @@ class Component extends DCLogic {
         if (dd < bd || (dd === bd && better(id, best))) { bd = dd; best = id; }
       });
       if (best) { this.setState(Object.assign({}, s, { live: null })); this.tapPart(best); return; }
-      // A tap off every target lets the chosen slot go, as the kind does.
-      if (this.stateKey(s) && s.sel) { this.setState(Object.assign({}, s, { live: null, sel: null, say: null })); return; }
+      // A tap off every target lets the chosen slot go and wipes the line under the panel, as the kind does.
+      if (this.stateKey(s) && (s.sel || s.say)) { this.setState(Object.assign({}, s, { live: null, sel: null, say: null })); return; }
     }
     var all = Object.assign({}, s.ink); all[s.stage] = (all[s.stage] || []).concat([st]);
     this.setState(Object.assign({}, s, { ink: all, live: null }));
@@ -1220,14 +1221,14 @@ class Component extends DCLogic {
     // The panel itself.
     var G = { W: 0, H: 0, seps: [], cells: [], bars: [], signs: [], parts: [], inner: [], hasSay: false, say: '', sayY: 0, sayFont: 12, sayH: 16, own: [], rings: [], wrong: [], shown: [] };
     if (sc) {
-      var g = geom(sc, phone, !!slots);
+      var g = geom(sc, phone, !!(sc.read || sc.write));
       var sz = g.s;
       v.showPanel = true;
       v.widgetAria = 'Виджет «Шифр»: ключ из ' + sc.key.length + ' строк' + (sc.note ? '; запись из ' + sc.note.length + ' знаков' : '') + (sc.word ? '; слово ' + sc.word : '') + (sc.box ? '; коробка Пипа' : '');
       var progNow = self.progOf(s);
       var signsAt = function (list, op) { list.forEach(function (sg) { G.signs.push({ tr: 'translate(' + r1(sg.x) + ' ' + r1(sg.y) + ') scale(' + r1(sg.s / 100 * 1000) / 1000 + ')', op: op, figs: signFigs(sg.id, sc.signs) }); }); };
       var cellOf = function (b, o) { return Object.assign({ x: r1(b.x), y: r1(b.y), w: r1(b.w), h: r1(b.h), bg: 'transparent', bs: 'solid', bc: 'transparent', fs: sz.type, lh: r1(b.h - 3), fg: '#1D1D1F', op: 1, text: '' }, o || {}); };
-      Object.assign(G, { W: g.W, H: r1(g.H), seps: g.seps.map(function (p) { return { y: r1(p.y) }; }), sayY: r1(g.sayY), sayFont: g.sayFont, sayH: g.sayH, hasSay: !!(s.say && slots), say: s.say || '' });
+      Object.assign(G, { W: g.W, H: r1(g.H), seps: g.seps.map(function (p) { return { y: r1(p.y) }; }), sayY: r1(g.sayY), sayFont: g.sayFont, sayH: g.sayH, hasSay: !!(s.say && (sc.read || sc.write)), say: s.say || '' });
       var fillRead = s.stage === 'key' ? s.fill.read : {}, fillWritten = s.stage === 'key' && s.step === 4 ? s.fill.written : {};
       var lineIdx = function (id) { return Number(String(id).split('-')[1]) - 1; };
       var tapAt = function (id) { var m = self.takesTap(s, id), w = self.takesWidget(s, id); return m || w; };
