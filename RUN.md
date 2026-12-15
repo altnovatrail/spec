@@ -91,19 +91,12 @@ The last done epic is E49, [docs/plan/E49.md](docs/plan/E49.md).
 | [x] | T732 | `spec`: бриф и макет урока `matchsticks` | Claude, проверяю я | да | T718 |
 | [x] | T733 | `widgets` + `modules`: урок `matchsticks` | я + Claude | да | T726, T732 |
 | [x] | T734 | `spec`: бриф и макет урока `enumeration` | Claude, проверяю я | да | T718 |
-| [ ] | T735 | `widgets` + `modules`: урок `enumeration`, `parts.ts` вида `tree` | я + Claude | да | T726, T734 |
+| [x] | T735 | `widgets` + `modules`: урок `enumeration`, `parts.ts` вида `tree` | я + Claude | да | T726, T734 |
 | [x] | T736 | `spec`: бриф и макет урока `coins` | Claude, проверяю я | да | T734 |
 | [ ] | T737 | `widgets` + `modules`: урок `coins` | я + Claude | да | T735, T736 |
 | [x] | T738 | `spec`: бриф и макет урока `sure-to-get` | Claude, проверяю я | да | T718 |
 | [ ] | T739 | `widgets` + `modules`: урок `sure-to-get` | я + Claude | да | T726, T738 |
 | [ ] | T740 | Закрытие яруса трудных задач: гейт, выпуск, деплой, строка следующего эпика | я + Claude | — | T718–T739 |
-
-#### T735. `widgets` + `modules`: урок `enumeration`, `parts.ts` вида `tree`
-
-- **Цель:** урок `enumeration` в `olympiad-tasks-1`; гейт `modules` называет части `tree`.
-- **Сделать:** в `widgets` — `kinds/tree/parts.ts` с тестом против панели на всех векторах и состояниях, как T704 (E49) для `logic`; что бриф записал `tree`, с векторами и тестами; `lessons/enumeration.yaml`, как T726; гейт; стенд.
-- **Как проверить:** `xrepo test widgets --epic e50`, `xrepo test modules --epic e50`; стенд — автор; `/code-review high`.
-- **Разделы:** бриф и макет `enumeration`; T704 (E49) — `parts.ts`; T726 — образец.
 
 #### T737. `widgets` + `modules`: урок `coins`
 

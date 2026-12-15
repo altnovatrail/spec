@@ -1307,13 +1307,14 @@ class Component extends DCLogic {
         if (rg) { rg.bw = RW; G.rings.push(rg); }
       });
       G.wrong = (s.rings || []).map(function (id) { return ringOf(id, phone ? 6 : 8); }).filter(Boolean);
-      // A highlight's run of nodes in one column, cells one under another, is one outline round them all.
+      // A highlight's run of nodes in one column, cells one under another with no row between, is one outline round them all;
+      // cells rows apart, as the three rides before any is grown, get a ring each.
       var runs = [];
       pointAt.forEach(function (id) {
         var b = g.byId[id];
         if (!b) { return; }
         var last = runs[runs.length - 1];
-        if (last && b.kind === 'node' && last.kind === 'node' && Math.abs(b.x - last.x0) < 0.5) { last.y1 = b.y + b.h; }
+        if (last && b.kind === 'node' && last.kind === 'node' && Math.abs(b.x - last.x0) < 0.5 && Math.abs(b.y - last.y1) < 1) { last.y1 = b.y + b.h; }
         else { runs.push({ kind: b.kind, x0: b.x, y0: b.y, w: b.w, y1: b.y + b.h, r: b.r }); }
       });
       var tagged = false, clampX = function (x) { return Math.max(54, Math.min(g.W - 54, x)); };
