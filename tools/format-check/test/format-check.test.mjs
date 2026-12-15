@@ -1207,7 +1207,7 @@ test("a vector of packages gives the results of a solver on every instance, and 
   assert.deepEqual(realErrorsOf([[solver, first, ""]]), ["format/vectors/packages/with-solver/package.yaml:0: the results of the solver of number-thought-of are given for 34 instances, and it has 35"]);
   assert.deepEqual(realErrorsOf([[solver, first, first.replace("        sweets: 10\n", "")]]), ["format/vectors/packages/with-solver/package.yaml:0: the results of the solver of number-thought-of are not all given on instance 0: each of sweets is"]);
   // A wrong result is the vector's: spec cannot tell it, but the digests that pin the server part can.
-  const digests = [/with-solver\/package\.yaml:0: inventory is not the inventory of the module: they differ at #\/inventory\/server_part\/digest/, /with-solver\/package\.yaml:0: the digest of the package is sha256:[0-9a-f]{64}, not sha256:32a9c943/];
+  const digests = [/with-solver\/package\.yaml:0: inventory is not the inventory of the module: they differ at #\/inventory\/server_part\/digest/, /with-solver\/package\.yaml:0: the digest of the package is sha256:[0-9a-f]{64}, not sha256:982e83a7/];
   expectEachOf(realErrorsOf([[solver, first, first.replace("sweets: 10", "sweets: 11")]]), digests);
   // A result that makes its instance break a rule of a task: a key of 5 is the trap value before_ben.
   expectEachOf(realErrorsOf([[solver, first, first.replace("sweets: 10", "sweets: 5")]]), [...digests, /with-solver\/package\.yaml:0: the instance left = 2, to_ben = 3 of number-thought-of, with the results of its solver that the vector gives, breaks task\.trap-values/]);
@@ -1644,7 +1644,7 @@ test("an example is a task of the module, no template and with no age categories
 test("a course: its examples pass its schema and its rule, its vectors break the rule, and it names the version in VERSION", () => {
   const example = "format/examples/course/valid/olympiad-tasks.yaml";
   assert.deepEqual(realErrorsOf([[example, "  - grade: 2\n", "  - grade: 1\n"]]), [`${example}:0: breaks course.grades, #/grades/1: grade 1 stands after grade 1, and the grades stand in ascending order, each once`]);
-  assert.deepEqual(realErrorsOf([[example, 'module_format_version: "0.8"', 'module_format_version: "0.4"']]), [`${example}:0: names the format version 0.4: it names 0.8, as format/VERSION has it, or it breaks manifest.format-version`]);
+  assert.deepEqual(realErrorsOf([[example, 'module_format_version: "0.9"', 'module_format_version: "0.4"']]), [`${example}:0: names the format version 0.4: it names 0.9, as format/VERSION has it, or it breaks manifest.format-version`]);
   const vector = "format/vectors/rules/course.grades/module-twice.yaml";
   assert.deepEqual(realErrorsOf([[vector, "module: example/early-grades\n  - grade: 2\n    module: example/early-grades", "module: example/early-grades\n  - grade: 2\n    module: example/later-grades"]]), [`${vector}:0: breaks no course.grades`]);
   assert.deepEqual(realErrorsOf([[vector, "title: A course\n", ""]]), [`${vector}:0: does not pass the schema of course: required at #: must have required property 'title'`]);
@@ -1778,6 +1778,18 @@ test("the steps of an interactive segment name its scenes, their places once eac
   assert.deepEqual(breaches(lessonOf([choice([{ place: "blue", mark: "loop" }], { tap_on: ["red", "blue", "green"], others: "ignored" }), crossGreen([{ place: "blue", mark: "loop" }])])), {}, "a single choice ignoring others leaves no ring on another part");
   assert.deepEqual(breaches(lessonOf([step({ fork: { options: [{ text: "One", right: false }, { text: "Two" }] } })])), { "lesson.fork-right": "#/segments/1/interactive/walkthrough/steps/0/fork: no option is right" });
   assert.deepEqual(breaches(lessonOf([step({ fork: { options: [{ text: "One" }, { text: "Two", right: true }] } })])), {});
+  assert.deepEqual(breaches(lessonOf([step({ fork: { options: [{ text: "One", trap: true }, { text: "Two", right: true, trap: false }] } })])), {}, "a trap on a wrong option");
+  assert.deepEqual(breaches(lessonOf([step({ fork: { options: [{ text: "One", trap: true }, { text: "Two", right: true, trap: true }] } })])), {
+    "lesson.trap-wrong": "#/segments/1/interactive/walkthrough/steps/0/fork/options/1: a right option is marked a trap, and a trap marks a mistake",
+  });
+  const state = (wrong) => step({ state: { state: { chosen: ["B"], seen: true }, wrong, otherwise: "Look again." } });
+  assert.deepEqual(breaches(lessonOf([state([{ state: { chosen: ["A"], seen: true }, text: "A?", trap: true }, { state: { seen: true, chosen: ["B"] }, text: "B." }])])), {}, "a trap on a wrong state, and words with no trap on the state expected");
+  assert.deepEqual(breaches(lessonOf([state([{ state: { chosen: ["A"], seen: true }, text: "A?", trap: true }, { state: { seen: true, chosen: ["B"] }, text: "B.", trap: true }])])), {
+    "lesson.trap-wrong": "#/segments/1/interactive/walkthrough/steps/0/state/wrong/1: the state the step expects is marked a trap, and a trap marks a mistake",
+  }, "the state expected, its keys in another order, as a trap");
+  assert.deepEqual(breaches(lessonOf([step({ state: { state: { count: 0 }, wrong: [{ state: { count: -0 }, text: "Zero.", trap: true }], otherwise: "Count." } })])), {
+    "lesson.trap-wrong": "#/segments/1/interactive/walkthrough/steps/0/state/wrong/0: the state the step expects is marked a trap, and a trap marks a mistake",
+  }, "-0 is 0 as JSON");
 });
 
 // task.scene-vectors, which spans a task and its scene vectors: a trial schema of scene vectors, a

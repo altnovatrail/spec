@@ -1,6 +1,6 @@
 # Scene vectors of card-by-signs, whose answer is a choice, not the widget's state: no predicate
 # runs on them.
-module_format_version: "0.8"
+module_format_version: "0.9"
 id: example/with-a-widget
 version: "0.1.0"
 title: A module with widgets

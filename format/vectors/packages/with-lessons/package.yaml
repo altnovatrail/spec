@@ -3,7 +3,7 @@
 # no file writes: one skill stands on another, so they stand in tiers 1 and 2.
 server_part:
   manifest:
-    module_format_version: "0.8"
+    module_format_version: "0.9"
     id: "example/with-lessons"
     version: "0.1.0"
     title: "A module with lessons"
@@ -146,13 +146,13 @@ device_part:
       digest: "sha256:064b66188821584121784c30ca28eadbc5f265e025c6dd9eeed64cf1ef8e1f46"
       size: 67
 inventory:
-  module_format_version: "0.8"
+  module_format_version: "0.9"
   id: "example/with-lessons"
   version: "0.1.0"
   server_part:
-    digest: "sha256:d713811401fe421e8d6d6c6be45f3aa987d951d8a4246aabbaecbfbc5af7b475"
+    digest: "sha256:6f1f1cf7cd06663a77bd36fdf4f52184a6c721eb87f1255e2d844fea51a430e9"
     size: 3418
   device_part:
     digest: "sha256:af6eef318606293bccb44b66f404094224d0ae46df2a7d813cbcd60b87189a11"
     size: 373
-digest: "sha256:e64d876da107a249fda3dd218917a1eda7662102e57493f140b8ef0a291e42d1"
+digest: "sha256:04b0df7ee7de33191109771a86528f5ccb2e9b0c12fd902650cfd23261b46ad3"

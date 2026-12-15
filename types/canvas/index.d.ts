@@ -1453,12 +1453,15 @@ export interface CanvasElement extends HTMLElement {
   tapPick: boolean;
   /**
    * Whether the rings of the step of a lesson shown are joined, as its check's `joined` says: `true`
-   * with `tapMark` "loop" draws the rings on parts that stand next to each other in `tapOn` as one
-   * ring round them all; each part still holds its own "loop", in the history and in
-   * `checkMarks`. `false`, as an element comes, draws a ring round each. The rings a step moved on
-   * fixed stay as they were drawn, by `joined` of its `keep`, whatever a later step sets, and a
-   * history given again draws them so. The consumer sets it with `tapMark`, for each step. What is
-   * not a boolean is a TypeError.
+   * with `tapMark` "loop" draws the rings on parts that stand next to each other in `tapOn` and on
+   * one line of the panel as one ring round them all: a run of two parts or more, each part's box
+   * overlapping the box of the one before it top to bottom, a row, or left to right, a column, the
+   * same line through the run, so that a corner stays with the run before it, and no ring goes round
+   * the last part of one row and the first of the next, which would take in the parts between; each
+   * part still holds its own "loop", in the history and in `checkMarks`. `false`, as an element
+   * comes, draws a ring round each. The rings a step moved on fixed stay as they were drawn, by
+   * `joined` of its `keep`, whatever a later step sets, and a history given again draws them so. The
+   * consumer sets it with `tapMark`, for each step. What is not a boolean is a TypeError.
    */
   tapJoined: boolean;
   /**
@@ -1490,7 +1493,7 @@ export interface CanvasElement extends HTMLElement {
    * not — leaves the paper, and the marks of the program put since the last `keep` are fixed,
    * one action of the history, a `keep`, with a `historychange`; with `tapJoined` and `tapMark`
    * "loop", its `joined` holds the runs of the rings it fixes that stand next to each other in
-   * `tapOn`, as they were drawn. Undo takes back neither it nor
+   * `tapOn` and on one line of the panel, as they were drawn. Undo takes back neither it nor
    * anything before it: a step moved on is not undone, and the Undo button stands unavailable until
    * the next action. A word kept stays lit by the history alone, so a history given again shows it,
    * and `checkMarks` reads it marked, as the marker shows

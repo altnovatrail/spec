@@ -1,0 +1,23 @@
+# The right option of the fork is marked a trap, and a trap marks a mistake.
+id: signs
+title: Signs
+skills: [attributes]
+segments:
+  - interactive:
+      kind: cards
+      scene_schema: 1
+      scenes:
+        horns:
+          scene:
+            groups:
+              - id: cards
+                cards: [{id: A}, {id: B}]
+      walkthrough:
+        steps:
+          - stage: fork
+            lines: [Choose your way.]
+            view: {scene: horns, moves: []}
+            fork:
+              options:
+                - {text: One sign at a time, right: true, trap: true}
+                - {text: Both signs at once, trap: true}

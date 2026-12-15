@@ -397,6 +397,9 @@ type WrongState struct {
 	State json.RawMessage `json:"state"`
 	// What the buddy says on it.
 	Text formatv0.Text `json:"text"`
+	// Whether the mistake is the trap of the step, which the app shows on the step's chip, as a
+	// wrong mark's. Never on the state the step expects.
+	Trap *bool `json:"trap,omitzero"`
 }
 
 // Fork is the open view of formatv0.Fork, the type of lesson.schema.json#/$defs/fork: its fields
@@ -431,6 +434,9 @@ type ForkOption struct {
 	Right *bool `json:"right,omitzero"`
 	// What the buddy says when the option is picked.
 	Feedback *formatv0.Text `json:"feedback,omitzero"`
+	// Whether picking the option is the trap of the step, which the app shows on the step's chip,
+	// as a wrong mark's. Never on a right option.
+	Trap *bool `json:"trap,omitzero"`
 }
 
 // ForAdult is the open view of formatv0.ForAdult, the type of lesson.schema.json#/$defs/for_adult:

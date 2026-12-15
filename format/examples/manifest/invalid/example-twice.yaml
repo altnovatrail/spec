@@ -1,6 +1,6 @@
 # error: uniqueItems at #/examples
 # The page of a module shows each example once.
-module_format_version: "0.8"
+module_format_version: "0.9"
 id: example/number-puzzles
 version: "0.1.0"
 title: Number puzzles

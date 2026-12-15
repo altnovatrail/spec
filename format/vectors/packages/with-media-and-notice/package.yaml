@@ -4,7 +4,7 @@
 # whatever order its folder lists its files in.
 server_part:
   manifest:
-    module_format_version: "0.8"
+    module_format_version: "0.9"
     id: "example/with-media-and-notice"
     version: "0.1.0"
     title: "With media and notice"
@@ -30,13 +30,13 @@ device_part:
       digest: "sha256:064b66188821584121784c30ca28eadbc5f265e025c6dd9eeed64cf1ef8e1f46"
       size: 67
 inventory:
-  module_format_version: "0.8"
+  module_format_version: "0.9"
   id: "example/with-media-and-notice"
   version: "0.1.0"
   server_part:
-    digest: "sha256:3e56a2fdfba5c1ffe266aceb38a68f1b960bcee860c6caa515aa0fe33986829c"
+    digest: "sha256:79836fb6696822931e46931835ba842e69499b3793f5a2945ce7de81fa36a5ce"
     size: 307
   device_part:
     digest: "sha256:2f2a19ffef131ef087c1fe31fc0d92b55a782554a453f7398d6503b8496b5d94"
     size: 338
-digest: "sha256:374e87c371422bc8990ca3abeb9b1575c5a017d821df243ad969a860fcb92552"
+digest: "sha256:ff28e170603f11fd0b82d30c128a2d997f376748560e281f84ac08fb516d0aab"

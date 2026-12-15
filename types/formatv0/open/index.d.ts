@@ -3,7 +3,7 @@
 /**
  * The open view of each part of a module, as format/README.md defines it: the type of each struct
  * the open view of a part reaches, by the name it has in formatv0, with the fields marked x-open
- * alone, of version 0.8. An open view has no check, no template and no solver; a task's has its
+ * alone, of version 0.9. An open view has no check, no template and no solver; a task's has its
  * givens and its unknown. Strings, integers and enumerations are formatv0's.
  *
  * @packageDocumentation
@@ -1222,6 +1222,11 @@ export interface WrongState {
    * What the buddy says on it.
    */
   readonly text: formatv0.Text;
+  /**
+   * Whether the mistake is the trap of the step, which the app shows on the step's chip, as a wrong
+   * mark's. Never on the state the step expects.
+   */
+  readonly trap?: boolean;
 }
 
 /**
@@ -1272,6 +1277,11 @@ export interface ForkOption {
    * What the buddy says when the option is picked.
    */
   readonly feedback?: formatv0.Text;
+  /**
+   * Whether picking the option is the trap of the step, which the app shows on the step's chip, as
+   * a wrong mark's. Never on a right option.
+   */
+  readonly trap?: boolean;
 }
 
 /**

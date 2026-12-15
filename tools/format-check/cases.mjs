@@ -37,7 +37,7 @@ const LESSON_PART = "lesson";
 // Spans a lesson and its tasks, so its cases are laid out as modules.
 export const LESSON_LEAKS = "lesson.no-leaks";
 // Checked on a lesson's file alone.
-const LESSON_RULES = ["lesson.example-fills", "lesson.workbook-page", "lesson.scene-names", "lesson.step-places", "lesson.fork-right"];
+const LESSON_RULES = ["lesson.example-fills", "lesson.workbook-page", "lesson.scene-names", "lesson.step-places", "lesson.fork-right", "lesson.trap-wrong"];
 // The scene vectors of the tasks on a widget whose answer is the widget's state, a part of a file for
 // each, and the rule that ties each to its task, which spans files, so its cases are laid out as modules.
 export const SCENE_VECTORS_PART = "scene-vectors";
@@ -636,8 +636,9 @@ export function lessonRuleBreaches(lesson) {
 // stage names none of them, a word of its own aside, and ignores others; the marks the program lays stand only with
 // a tap of cross_out or tick, each on a part no entry of places names, once; and a step that does not ignore others
 // expects every mark an earlier step of its stage expects or lays, as those marks stay for the
-// stage (lesson.step-places); and a fork has a right option
-// (lesson.fork-right). What only the kind knows — its parts, moves and states — is the gate's.
+// stage (lesson.step-places); a fork has a right option (lesson.fork-right); and a trap marks a
+// mistake, neither a right option of a fork nor the state a step expects (lesson.trap-wrong). What
+// only the kind knows — its parts, moves and states — is the gate's.
 function interactiveBreaches(segment, where, breaches) {
   const set = (rule, detail) => breaches.has(rule) || breaches.set(rule, detail);
   const scenes = Object.keys(segment.scenes ?? {});
@@ -720,6 +721,12 @@ function interactiveBreaches(segment, where, breaches) {
       chosen.set(step.stage, new Set([...among, ...unknown]));
     }
     if (step.fork && !step.fork.options.some((option) => option.right === true)) set("lesson.fork-right", `${at}/fork: no option is right`);
+    const rightTrap = (step.fork?.options ?? []).findIndex((option) => option.right === true && option.trap === true);
+    if (rightTrap !== -1) set("lesson.trap-wrong", `${at}/fork/options/${rightTrap}: a right option is marked a trap, and a trap marks a mistake`);
+    // As JSON, so -0 equals 0, as the app compares the states.
+    const asJson = (value) => JSON.parse(JSON.stringify(value) ?? "null");
+    const expectedTrap = (step.state?.wrong ?? []).findIndex((entry) => entry.trap === true && differenceOf(asJson(entry.state), asJson(step.state.state)) === null);
+    if (expectedTrap !== -1) set("lesson.trap-wrong", `${at}/state/wrong/${expectedTrap}: the state the step expects is marked a trap, and a trap marks a mistake`);
   }
   const unseen = scenes.find((name) => !viewed.has(name));
   if (unseen !== undefined) set("lesson.scene-names", `${where}/scenes: ${JSON.stringify(unseen)} is the scene of no step's view`);

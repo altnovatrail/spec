@@ -515,6 +515,9 @@ type WrongState struct {
 	State json.RawMessage `json:"state"`
 	// What the buddy says on it.
 	Text Text `json:"text"`
+	// Whether the mistake is the trap of the step, which the app shows on the step's chip, as a
+	// wrong mark's. Never on the state the step expects.
+	Trap *bool `json:"trap,omitzero"`
 }
 
 // Fork is the type of lesson.schema.json#/$defs/fork.
@@ -547,6 +550,9 @@ type ForkOption struct {
 	Right *bool `json:"right,omitzero"`
 	// What the buddy says when the option is picked.
 	Feedback *Text `json:"feedback,omitzero"`
+	// Whether picking the option is the trap of the step, which the app shows on the step's chip,
+	// as a wrong mark's. Never on a right option.
+	Trap *bool `json:"trap,omitzero"`
 }
 
 // ForkPick is the type of lesson.schema.json#/$defs/fork/properties/pick.
