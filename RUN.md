@@ -94,7 +94,7 @@ The last done epic is E49, [docs/plan/E49.md](docs/plan/E49.md).
 | [ ] | T735 | `widgets` + `modules`: урок `enumeration`, `parts.ts` вида `tree` | я + Claude | да | T726, T734 |
 | [ ] | T736 | `spec`: бриф и макет урока `coins` | Claude, проверяю я | да | T734 |
 | [ ] | T737 | `widgets` + `modules`: урок `coins` | я + Claude | да | T735, T736 |
-| [ ] | T738 | `spec`: бриф и макет урока `sure-to-get` | Claude, проверяю я | да | T718 |
+| [x] | T738 | `spec`: бриф и макет урока `sure-to-get` | Claude, проверяю я | да | T718 |
 | [ ] | T739 | `widgets` + `modules`: урок `sure-to-get` | я + Claude | да | T726, T738 |
 | [ ] | T740 | Закрытие яруса трудных задач: гейт, выпуск, деплой, строка следующего эпика | я + Claude | — | T718–T739 |
 
@@ -146,13 +146,6 @@ The last done epic is E49, [docs/plan/E49.md](docs/plan/E49.md).
 - **Сделать:** в `widgets` — что бриф записал `tree` в режиме монет, с векторами и тестами, части — в `parts.ts` T735; `lessons/coins.yaml`, как T726; гейт; стенд.
 - **Как проверить:** `xrepo test widgets --epic e50`, `xrepo test modules --epic e50`; стенд — автор; `/code-review high`.
 - **Разделы:** бриф и макет `coins`; T735 — тот же вид.
-
-#### T738. `spec`: бриф и макет урока `sure-to-get`
-
-- **Цель:** бриф `sure-to-get` ведёт ребёнка тапами по частям `boxes` (Д332: одиночный выбор при тапе, вложенные части, что называет шаг); урок по правилу уроков и его макет — первый на виде `boxes`.
-- **Сделать:** как T691 (E49), для `draft/lesson-sure-to-get/README.md` на `boxes`, как вид собран в клоне `widgets` (мешок, что играет против ребёнка); что `boxes` не хватает — разделом «What this lesson needs…».
-- **Как проверить:** `just mockup-test`; `just docs-check`; автор — состояния в браузере.
-- **Разделы:** бриф `sure-to-get`; R189, R193; Д332; T691 (E49) — образец.
 
 #### T739. `widgets` + `modules`: урок `sure-to-get`
 
