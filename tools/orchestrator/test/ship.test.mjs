@@ -28,9 +28,9 @@ const read = (file) => fs.readFileSync(file, "utf8");
 
 // An epic that changed spec, module-kit — with spec as a submodule — and app, gated, its texts
 // written: what ship takes.
-async function changed(t, { releases = { spec: "v0.20.1", "module-kit": "v0.3.18" }, on = {}, rerun, repos = ["module-kit", "app"] } = {}) {
+async function changed(t, { releases = { spec: "v0.20.1", "module-kit": "v0.3.18" }, on = {}, rerun, repos = ["module-kit", "app"], assets = {} } = {}) {
   const w = await world(t);
-  const g = github(w, { releases, on, rerun });
+  const g = github(w, { releases, on, rerun, assets });
   Object.assign(w.deps, { identity: ID, gh: g.gh, fetch: g.fetch, pollMs: 1, specUrl: w.origin("spec") });
   const up = await run(w, ["xrepo", "up", "e1", ...repos]);
   assert.equal(up.status, 0, up.err);
@@ -282,9 +282,11 @@ test("ship: spec's pull request, merged and released, then each dependent pinned
   const manifest = JSON.parse(read(path.join(app, "package.json")));
   assert.deepEqual([manifest.dependencies["@altnovatrail/contracts"], manifest.devDependencies["@altnovatrail/spec"], manifest.dependencies["@altnovatrail/canvas"]], ["0.20.1", "0.20.1", "0.3.36"]);
   assert.equal(read(path.join(app, "justfile")), 'spec_tag := "v0.20.1"\n');
-  // NOTICE's lines of the packages moved, but a version the lock file still holds nested; the tag
-  // named in backticks or after «tag», not a link's or a move's; parts/ from spec's release, verified.
-  assert.equal(read(path.join(app, "NOTICE")), "@altnovatrail/canvas 0.3.36 — Apache-2.0\n@altnovatrail/contracts 0.19.4 — Apache-2.0\n@altnovatrail/spec 0.19.0 — Apache-2.0\n@altnovatrail/spec 0.20.1 — Apache-2.0\n");
+  // NOTICE as app's own recipe of its pins writes it, by the lock file, the version canvas holds
+  // nested too; the tag named in backticks or after «tag», not a link's or a move's; parts/ from
+  // spec's release, verified.
+  assert.equal(read(path.join(app, "NOTICE")), "@altnovatrail/canvas 0.3.36 — Apache-2.0\n@altnovatrail/contracts 0.19.4 — Apache-2.0\n@altnovatrail/contracts 0.20.1 — Apache-2.0\n@altnovatrail/spec 0.20.1 — Apache-2.0\n");
+  assert.ok(w.calls("just").some((c) => c.recipe === "pin-notice" && c.cwd === app && c.args.join(" ") === `v0.20.1 ${path.join(dir, ".stand", "release-app-spec")}`));
   assert.equal(read(path.join(app, "RUN.md")), "# app\n\nspec at tag v0.20.1, `v0.20.1`; tag v0.19.40 is another; moved to spec v0.19.4 by T1, [notes](https://github.com/altnovatrail/spec/releases/tag/v0.19.4).\n");
   assert.equal(read(path.join(app, "parts", "deployment-1.tar.gz")), "spec v0.20.1: deployment-1.tar.gz\n");
   assert.equal(read(path.join(app, "parts", "deployment-1.tar.gz.sigstore.json")), "spec v0.20.1: deployment-1.tar.gz.sigstore.json\n");
@@ -572,21 +574,48 @@ test("a red run of main is rerun, and the release is the Release after CI's reru
   assert.deepEqual(result.flakes, [{ repo: "spec", check: "CI", reason: "failure", attempt: 1 }]);
 });
 
-test("ship's last node is infra, once api or app released: it stops for the session's edit of the deployment, then ships it", async (t) => {
-  const { w, g, dir } = await changed(t, { releases: { spec: "v0.20.1", app: "v0.1.44" }, repos: ["module-kit", "app", "infra"] });
-  let ship = await run(w, ["xrepo", "ship"]);
-  assert.match(ship.out.at(-1).stopped, /^infra: raise deploy\/production\.json to app v0\.1\.44/);
-  write(path.join(dir, "infra"), { "deploy/production.json": '{"app":{"release":"v0.1.43"}}\n' });
-  commit(path.join(dir, "infra"), "infra: a wrong release");
-  ship = await run(w, ["xrepo", "ship"]);
-  assert.match(ship.out.at(-1).stopped, /^infra: raise deploy\/production\.json to app v0\.1\.44/);
-  write(path.join(dir, "infra"), { "deploy/production.json": '{"app":{"release":"v0.1.44"}}\n' });
-  commit(path.join(dir, "infra"), "infra: deploy app v0.1.44");
-  write(dir, { "pr-infra.md": PR("infra") });
-  ship = await run(w, ["xrepo", "ship"]);
-  assert.equal(ship.out.at(-1).shipped, true, JSON.stringify(ship.out.at(-1)));
+// The files of app's release v0.1.44 as its release carries them: the archive and its signed sums.
+const APP_RELEASE = { "app_v0.1.44.tar.gz": "the build\n", SHA256SUMS: `${createHash("sha256").update("the build\n").digest("hex")}  app_v0.1.44.tar.gz\n`, "SHA256SUMS.sigstore.json": "{}\n" };
+
+test("ship's last node is infra, once api or app released: its pins raise the deployment by the release's verified files, and its pull request goes with a text of its own", async (t) => {
+  const { w, g, dir } = await changed(t, { releases: { spec: "v0.20.1", app: "v0.1.44" }, repos: ["module-kit", "app", "infra"], assets: { app: APP_RELEASE } });
+  const ship = await run(w, ["xrepo", "ship"]);
+  assert.equal(ship.out.at(-1).shipped, true, ship.err + JSON.stringify(ship.out.at(-1)));
   assert.deepEqual(g.prs.map((p) => p.repo), ["spec", "app", "module-kit", "infra"]);
   assert.equal(ship.out.at(-1).nodes.infra.tag, null);
+  const infra = path.join(dir, "infra");
+  const folder = path.join(dir, ".stand", "release-infra-app");
+  assert.ok(w.calls("just").some((c) => c.recipe === "release-verify" && c.cwd === infra && c.args.join(" ") === `app v0.1.44 ${folder}/SHA256SUMS`));
+  assert.deepEqual(w.calls("just").filter((c) => c.recipe === "pin-app").map((c) => c.args), [["v0.1.44", folder]]);
+  assert.deepEqual(fs.readdirSync(folder).sort(), ["SHA256SUMS", "SHA256SUMS.sigstore.json", "app_v0.1.44.tar.gz"]);
+  assert.equal(git(infra, ["show", "HEAD:deploy/production.json"]), '{"app":{"release":"v0.1.44"}}\n');
+  assert.match(git(infra, ["log", "--format=%s"]), /^Pin app v0\.1\.44$/m);
+  // infra's text, which the session did not write: the releases its pins raised.
+  assert.equal(g.prs.at(-1).title, "Deploy app v0.1.44");
+  assert.match(g.prs.at(-1).body, /^deploy\/production\.json raised to app v0\.1\.44 by xrepo ship/);
+});
+
+test("infra's pins that raise no list, or fail, stop the ship before its pull request; a release of app with no signed sums stops the pin and names them", async (t) => {
+  const { w, g, dir } = await changed(t, { releases: { spec: "v0.20.1", app: "v0.1.44" }, repos: ["module-kit", "app", "infra"], assets: { app: { "app_v0.1.44.tar.gz": "the build\n", "app_v0.1.44.tar.gz.sigstore.json": "{}\n" } } });
+  const infra = path.join(dir, "infra");
+  // app's release before its release-files wrote SHA256SUMS: the pin stops, and says what it lacks.
+  let ship = await run(w, ["xrepo", "ship"]);
+  assert.equal(ship.status, 1);
+  assert.match(ship.err, /infra: app v0\.1\.44 has no SHA256SUMS and no SHA256SUMS\.sigstore\.json, by which its \.github\/pins\.json takes the files of a release: its pins take no such release, and ship stops on it each time — a question to the author/);
+  assert.equal(git(infra, ["status", "--porcelain"]).trim(), "");
+  assert.deepEqual(g.prs.map((p) => p.repo), ["spec", "app", "module-kit"]);
+  Object.assign(g.assets.app, APP_RELEASE);
+  // A recipe that writes no list: the check after the pins stops the ship.
+  w.deps.env = { ...w.deps.env, XREPO_TEST_GATE: JSON.stringify({ "infra:pin-app": "stale" }) };
+  ship = await run(w, ["xrepo", "ship"]);
+  assert.match(ship.out.at(-1).stopped, /^infra: its deploy\/production\.json names not app v0\.1\.44 after its pins: its \.github\/pins\.json and the recipes it names raise the list/);
+  // The node remembers the pin it made; the session fixes the list by hand, commits, and ships again.
+  write(infra, { "deploy/production.json": '{"app":{"release":"v0.1.44"}}\n' });
+  commit(infra, "infra: deploy app v0.1.44");
+  w.deps.env = { ...w.deps.env, XREPO_TEST_GATE: "{}" };
+  ship = await run(w, ["xrepo", "ship"]);
+  assert.equal(ship.out.at(-1).shipped, true, ship.err + JSON.stringify(ship.out.at(-1)));
+  assert.deepEqual(g.prs.map((p) => p.repo), ["spec", "app", "module-kit", "infra"]);
 });
 
 test("pin moves the dependents to a release, by default the latest; wait-release waits for its files and gives up at its time", async (t) => {
@@ -632,24 +661,22 @@ test("pin moves the dependents to a release, by default the latest; wait-release
 });
 
 test("a release of app with no clone of infra stops the ship until infra is cloned and ships", async (t) => {
-  const { w, g, dir } = await changed(t, { releases: { spec: "v0.20.1", app: "v0.1.44" }, repos: ["module-kit", "app"] });
+  const { w, g, dir } = await changed(t, { releases: { spec: "v0.20.1", app: "v0.1.44" }, repos: ["module-kit", "app"], assets: { app: APP_RELEASE } });
   let ship = await run(w, ["xrepo", "ship"]);
   assert.match(ship.out.at(-1).stopped, /^infra: app v0\.1\.44 reach the deployment, and the epic has no clone of infra: xrepo up e1 infra/);
   assert.equal(ship.status, 1);
   assert.equal((await run(w, ["xrepo", "up", "e1", "infra"])).status, 0);
-  ship = await run(w, ["xrepo", "ship"]);
-  assert.match(ship.out.at(-1).stopped, /^infra: raise deploy\/production\.json to app v0\.1\.44/);
-  write(path.join(dir, "infra"), { "deploy/production.json": '{"app":{"release":"v0.1.44"}}\n' });
-  commit(path.join(dir, "infra"), "infra: deploy app v0.1.44");
+  // A text the session wrote goes before infra's own.
   write(dir, { "pr-infra.md": PR("infra") });
   ship = await run(w, ["xrepo", "ship"]);
-  assert.equal(ship.out.at(-1).shipped, true, JSON.stringify(ship.out.at(-1)));
+  assert.equal(g.prs.at(-1).title, "infra: the epic's change");
+  assert.equal(ship.out.at(-1).shipped, true, ship.err + JSON.stringify(ship.out.at(-1)));
   assert.deepEqual(g.prs.map((p) => p.repo), ["spec", "app", "module-kit", "infra"]);
 });
 
-test("infra the epic changed itself waits for the deployment of the releases too", async (t) => {
+test("infra the epic changed itself is pinned to the releases too", async (t) => {
   const w = await world(t);
-  const g = github(w, { releases: { app: "v0.1.44" } });
+  const g = github(w, { releases: { app: "v0.1.44" }, assets: { app: APP_RELEASE } });
   Object.assign(w.deps, { identity: ID, gh: g.gh, fetch: g.fetch, pollMs: 1 });
   await run(w, ["xrepo", "up", "e1", "app", "infra"]);
   const dir = path.join(w.epics, "e1");
@@ -659,14 +686,13 @@ test("infra the epic changed itself waits for the deployment of the releases too
   commit(path.join(dir, "infra"), "infra: the epic's change");
   for (const repo of ["app", "infra"]) write(dir, { [`pr-${repo}.md`]: PR(repo) });
   assert.equal((await run(w, ["xrepo", "gate"])).status, 0);
-  let ship = await run(w, ["xrepo", "ship"]);
-  assert.match(ship.out.at(-1).stopped, /^infra: raise deploy\/production\.json to app v0\.1\.44/);
-  assert.deepEqual(g.prs.map((p) => p.repo), ["app"]);
-  write(path.join(dir, "infra"), { "deploy/production.json": '{"app":{"release":"v0.1.44"}}\n' });
-  commit(path.join(dir, "infra"), "infra: deploy app v0.1.44");
-  ship = await run(w, ["xrepo", "ship"]);
-  assert.equal(ship.out.at(-1).shipped, true, JSON.stringify(ship.out.at(-1)));
+  const ship = await run(w, ["xrepo", "ship"]);
+  assert.equal(ship.out.at(-1).shipped, true, ship.err + JSON.stringify(ship.out.at(-1)));
   assert.deepEqual(g.prs.map((p) => p.repo), ["app", "infra"]);
+  // Pinned after its own change, by its own text.
+  const infra = path.join(dir, "infra");
+  assert.equal(git(infra, ["show", "HEAD:deploy/production.json"]), '{"app":{"release":"v0.1.44"}}\n');
+  assert.equal(g.prs.at(-1).title, "infra: the epic's change");
 });
 
 test("ship.json is read back held to its form: names of clones, phases, numbers, a commit and tags", () => {

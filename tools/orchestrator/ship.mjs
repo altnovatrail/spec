@@ -249,21 +249,6 @@ function retag(clone, before, tag) {
   return changed;
 }
 
-// NOTICE's lines of the npm packages the pin moved, at their new versions: each package of the lock
-// file is a line «<name> <version> — …», and one that holds a NOTICE of its own «Notice of <name>
-// <version>:». A version the lock file still holds, nested under another package, keeps its line.
-function renotice(clone, moved) {
-  const file = path.join(clone, "NOTICE");
-  let text = readText(file);
-  if (text === null || !moved.length) return [];
-  const held = Object.entries(readJson(path.join(clone, "package-lock.json"))?.packages ?? {}).map(([where, p]) => `${where.split("node_modules/").at(-1)} ${p?.version}`);
-  const before = text;
-  for (const { name, from, to } of moved.filter((m) => !held.includes(`${m.name} ${m.from}`))) for (const end of [" ", ":"]) text = text.split(`${name} ${from}${end}`).join(`${name} ${to}${end}`);
-  if (text === before) return [];
-  fs.writeFileSync(file, text);
-  return ["NOTICE"];
-}
-
 // The files of parts/ that come from spec's release — the dependent's justfile verifies them at its
 // spec_tag —, each with its signature downloaded from the new release into the epic's .stand/
 // and verified there, before the pin writes anything in the clone. What to lay into parts/.
@@ -309,7 +294,15 @@ function releaseOf(deps, dir, clone, dependent, repo, tag, wanted) {
     const assets = json(deps, ["release", "view", tag, "-R", `${OWNER}/spec`, "--json", "assets"]).assets.map((a) => a.name);
     listed = new Map(assets.filter((name) => !name.endsWith(".sigstore.json")).map((name) => [name, assets.includes(`${name}.sigstore.json`)]));
   } else {
-    download(["SHA256SUMS", "SHA256SUMS.sigstore.json"]);
+    // A release with no signed sums stops the pin by what it lacks: gh's words name no file it did
+    // not find.
+    try {
+      download(["SHA256SUMS", "SHA256SUMS.sigstore.json"]);
+    } catch (error) {
+      if (!/no assets match/i.test(error.message)) throw error;
+    }
+    const absent = ["SHA256SUMS", "SHA256SUMS.sigstore.json"].filter((name) => !fs.existsSync(path.join(staged, name)));
+    if (absent.length) throw new Error(`${dependent}: ${repo} ${tag} has no ${absent.join(" and no ")}, by which its ${PINS} takes the files of a release: its pins take no such release, and ship stops on it each time — a question to the author`);
     const sums = path.join(staged, "SHA256SUMS");
     verify(sums);
     listed = new Map((readText(sums) ?? "").split("\n").map((l) => /^([0-9a-f]{64}) [ *](\S+)$/.exec(l)).filter(Boolean).map((m) => [m[2], m[1]]));
@@ -339,8 +332,7 @@ function changedOf(deps, clone) {
 }
 
 // One dependent pinned to a release of repo: the submodule spec, go.mod by go get without the
-// workspace, package.json and its lock file by npm and release-verify-npm, NOTICE's lines of
-// those packages; for spec, the lines that name its tag and the files of parts/ from its release;
+// workspace, package.json and its lock file by npm and release-verify-npm; for spec, the lines that name its tag and the files of parts/ from its release;
 // by its .github/pins.json, the files of the release verified and its own recipe run on them; the
 // go.work without the repository; a commit, signed off. Nothing when it pins nothing. The clone is
 // clean before it, so a pin that fails takes back what it wrote in git's tree, and the stamp of the
@@ -394,7 +386,6 @@ function pinClean(dir, clone, dependent, repo, tag, deps) {
     inContainer(deps, dependent, clone, {}, 'npm install --save-exact --ignore-scripts --no-audit --no-fund "$@" && just -f spec/justfile release-verify-npm package-lock.json', names.map((n) => `${n}@${tag.slice(1)}`));
     done.push("package.json");
   }
-  const moved = names.filter((name) => named[name] !== tag.slice(1)).map((name) => ({ name, from: named[name], to: tag.slice(1) }));
   for (const part of parts) {
     fs.mkdirSync(path.dirname(path.join(clone, part.to)), { recursive: true });
     fs.copyFileSync(part.from, path.join(clone, part.to));
@@ -406,7 +397,7 @@ function pinClean(dir, clone, dependent, repo, tag, deps) {
       throw new Error(`${dependent}: just ${own.recipe} ${tag} failed, and the pin wrote nothing: ${error.message}`);
     }
   }
-  const retagged = [...(before && before !== tag ? retag(clone, before, tag) : []), ...renotice(clone, moved), ...parts.map((p) => p.to), ...(own?.paths ?? [])];
+  const retagged = [...(before && before !== tag ? retag(clone, before, tag) : []), ...parts.map((p) => p.to), ...(own?.paths ?? [])];
   done.push(...retagged);
   wireGo(dir, dependent);
   if (!done.length) return null;
@@ -733,11 +724,12 @@ function textOf(dir, repo) {
   return { title: title.replace(/^#\s*/, "").trim(), file, body: body.join("\n").trim() };
 }
 
-// The pull request of the epic's branch, the open one or a new one.
-function pullRequestOf(dir, repo, epic, deps) {
+// The pull request of the epic's branch, the open one or a new one: by the session's text, or by
+// the text given where the session wrote none.
+function pullRequestOf(dir, repo, epic, deps, given = null) {
   const [open] = json(deps, ["pr", "list", "-R", `${OWNER}/${repo}`, "--head", epic, "--state", "open", "--json", "number"]);
   if (open) return open.number;
-  const { title, body } = textOf(dir, repo);
+  const { title, body } = given && !fs.existsSync(path.join(dir, `pr-${repo}.md`)) ? given : textOf(dir, repo);
   const bodyFile = path.join(dir, STAND, `pr-${repo}-body.md`);
   fs.writeFileSync(bodyFile, `${body}\n`);
   const url = gh(deps, ["pr", "create", "-R", `${OWNER}/${repo}`, "--base", "main", "--head", epic, "--title", title, "--body-file", bodyFile]).trim();
@@ -813,6 +805,7 @@ async function shipOne(dir, epic, repo, state, deps) {
         node.pinned.push(r);
       }
     }
+    if (repo === "infra") checkDeployed(dir, state, deps);
     const wired = fs.existsSync(path.join(dir, repo, "go.work")) || laidOf(path.join(dir, repo)).length > 0;
     // At ship, a node builds against releases alone: what its go.work still replaces is a clone
     // the epic did not change, which CI takes from go.mod too.
@@ -828,7 +821,7 @@ async function shipOne(dir, epic, repo, state, deps) {
     save(shipFile(dir), state);
   }
   if (node.phase === "pushed") {
-    node.pr = pullRequestOf(dir, repo, epic, deps);
+    node.pr = pullRequestOf(dir, repo, epic, deps, repo === "infra" ? deployTextOf(state) : null);
     node.phase = "checks";
     save(shipFile(dir), state);
     say({ pr: node.pr });
@@ -852,18 +845,28 @@ async function shipOne(dir, epic, repo, state, deps) {
   }
 }
 
-// A stop unless infra's deploy/production.json, at its committed head, names each release of api
-// and app this ship made.
-function undeployed(dir, released, deps) {
-  const deployed = ["api", "app"].filter((r) => released[r]);
+// The releases of api and app this ship made, by repository.
+const deployedOf = (state) => Object.fromEntries(["api", "app"].filter((r) => state.nodes[r]?.tag).map((r) => [r, state.nodes[r].tag]));
+
+// The text of infra's pull request where the epic changed nothing else in it: the releases its pins
+// raised.
+function deployTextOf(state) {
+  const named = Object.entries(deployedOf(state)).map(([r, tag]) => `${r} ${tag}`).join(", ");
+  return { title: `Deploy ${named}`, body: `deploy/production.json raised to ${named} by xrepo ship, through the recipes .github/pins.json names: each file's name and sha256 from its release's verified SHA256SUMS.` };
+}
+
+// A stop unless infra's deploy/production.json, at its committed head after its pins, names each
+// release of api and app this ship made: what its .github/pins.json and recipes should have raised.
+function checkDeployed(dir, state, deps) {
+  const released = deployedOf(state);
   let production = {};
   try {
     production = JSON.parse(git(deps, path.join(dir, "infra"), ["show", "HEAD:deploy/production.json"]));
   } catch {
     // no such file at the head: every release is still to be named
   }
-  const left = deployed.filter((r) => production[r]?.release !== released[r]);
-  if (left.length) throw new Stop(`infra: raise deploy/production.json to ${left.map((r) => `${r} ${released[r]}`).join(", ")} — the tags and the sha256 of their files by each release's SHA256SUMS —, commit, then ship again`);
+  const left = Object.keys(released).filter((r) => production[r]?.release !== released[r]);
+  if (left.length) throw new Stop(`infra: its deploy/production.json names not ${left.map((r) => `${r} ${released[r]}`).join(", ")} after its pins: its ${PINS} and the recipes it names raise the list — fix them, commit, then ship again`);
 }
 
 // The ship of the epic: the repositories it changed, by .stand/ship.json when a ship began already.
@@ -882,21 +885,18 @@ export async function ship(named, deps) {
     }
     state = { epic, order, nodes: Object.fromEntries(order.map((r) => [r, { phase: "gated", pinned: [], pr: null, merge: null, tag: null, reruns: [] }])) };
   }
-  // infra deploys the releases of api and app: its pins are edited by the session, and infra ships
-  // only once its committed deploy/production.json names each release this ship made. A ship that
-  // released either is not done before infra has shipped.
-  const released = Object.fromEntries(Object.entries(state.nodes).filter(([, n]) => n.tag).map(([r, n]) => [r, n.tag]));
+  // infra deploys the releases of api and app: its pins raise deploy/production.json, and infra ships
+  // only once its head names each release this ship made. A ship that released either is not done
+  // before infra has shipped.
   try {
     for (const repo of state.order) {
       if (state.nodes[repo].phase === "done") continue;
-      if (repo === "infra" && state.nodes.infra.phase === "gated") undeployed(dir, released, deps);
       await shipOne(dir, epic, repo, state, deps);
-      if (state.nodes[repo].tag) released[repo] = state.nodes[repo].tag;
     }
-    const deployed = ["api", "app"].filter((r) => released[r]);
+    const released = deployedOf(state);
+    const deployed = Object.keys(released);
     if (deployed.length && !clonesOf(dir).includes("infra")) throw new Stop(`infra: ${deployed.map((r) => `${r} ${released[r]}`).join(", ")} reach the deployment, and the epic has no clone of infra: xrepo up ${epic} infra, then ship again`);
     if (deployed.length && !state.order.includes("infra")) {
-      undeployed(dir, released, deps);
       state.order.push("infra");
       state.nodes.infra = { phase: "gated", pinned: [], pr: null, merge: null, tag: null, reruns: [] };
       save(file, state);

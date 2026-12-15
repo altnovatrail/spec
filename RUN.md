@@ -70,28 +70,13 @@ The last done epic is E50, [docs/plan/E50.md](docs/plan/E50.md).
 |---|---|---|---|---|---|
 | [x] | T741 | `spec`: `ship` сам перезапускает сбои инфраструктуры | Claude | да | — |
 | [x] | T742 | `spec` + `widgets` + `modules`: файл пинов репозитория и его исполнение в `ship` | Claude | да | — |
-| [ ] | T743 | `canvas` + `app` + `infra`: пины выпуска `spec` и деплоя — по файлу | Claude | да | T742 |
+| [x] | T743 | `canvas` + `app` + `infra`: пины выпуска `spec` и деплоя — по файлу | Claude | да | T742 |
 | [x] | T744 | `modules` + `api`: пины цепочки `module-kit` → `modules` → `api` — по файлу | Claude | да | T742 |
 | [ ] | T745 | `spec`: `ship` ведёт независимые узлы рядом | Claude | да | T741, T742 |
 | [ ] | T746 | `spec`: `spec` в отгрузке первым — только при смене формата или протокола | Claude | да | T745 |
 | [x] | T747 | `module-kit`: бинарники macOS arm64 — вне проверок, которых ждёт слияние | я + Claude | да | — |
 | [x] | T748 | `widgets`: свой предел времени у теста по всем векторам вида — проверкой до гейта | Claude | — | — |
 | [ ] | T749 | Закрытие эпика: гейт, отгрузка новым `ship`, замер | я + Claude | — | T741–T748 |
-
-#### T743. `canvas` + `app` + `infra`: пины выпуска `spec` и деплоя — по файлу
-
-- **Цель:** выпуск `spec` и выпуски `api` и `app` больше не останавливают `ship` ради правки руками: `LEGAL_FILE` `canvas`, строки `NOTICE` `app`, `deploy/production.json` `infra`.
-- **Сделать:**
-  - `canvas`: на выпуск `spec` — `LEGAL_FILE` в `scripts/legal.ts` (тег и sha256) и `tasks/spec-<tag>/legal-3.tar.gz` с подписью, старая папка убрана; рецепт и запись в файле пинов T742; тест (Д294);
-  - `app`: на любой пин пакета `@altnovatrail` — все его строки `NOTICE` заново по lock-файлу, вложенные версии тоже (Д295); `renotice` уходит из `ship.mjs`, если решено рецептом;
-  - `infra`: на выпуск `api` и `app` — `deploy/production.json` (`release`, `archive.name`, `archive.sha256`; `deployment` не трогается) по файлам выпуска, затем `deploy-check` (Д282); `ship` больше не останавливается перед `infra` ради правки — `undeployed` уходит, остаётся проверка, что файл называет каждый выпуск;
-  - README оркестратора и R166 — без «the session raises it».
-- **Решить при планировании:**
-  - у выпуска `app` нет `SHA256SUMS` — только архив и его `.sigstore.json`: (a) выпуск `app` публикует подписанный `SHA256SUMS`, как остальные, — рекомендую: механизм T742 один для всех; (b) `ship` берёт digest ассета GitHub и проверяет подпись архива `release-verify` — исключение в механизме;
-  - где бежит рецепт `infra`, у которого контейнер не поднят: в контейнере `spec`, как `deploy-check` в E43, или контейнер `infra`;
-  - `NOTICE` — рецепт `app` (`scripts/notice.ts`, что сейчас только проверяет, пишет) или правка `renotice` в `ship.mjs` — рекомендую рецепт `app`: правило `NOTICE` — его, и его тест его держит.
-- **Как проверить:** `xrepo test canvas --epic e51`, `xrepo test app --epic e51`; `just deploy-check` клона `infra`; `just orchestrator-test`; `/code-review high`.
-- **Разделы:** Д282, Д294, Д295; `undeployed` и `renotice` в `tools/orchestrator/ship.mjs`; README оркестратора, раздел о `xrepo`, `pin` и `ship`.
 
 #### T745. `spec`: `ship` ведёт независимые узлы рядом
 

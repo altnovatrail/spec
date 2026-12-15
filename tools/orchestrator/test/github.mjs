@@ -182,5 +182,5 @@ export function github(w, { releases = {}, on = {}, assets = {}, rerun = () => (
     if (url.includes("/api/qualitygates/")) return answer({ projectStatus: { status: sonar.gate } });
     return answer({}, false);
   };
-  return { gh, fetch, prs, runs, tags, calls, sonar, fetched, actions, action, checksOf };
+  return { gh, fetch, prs, runs, tags, calls, sonar, fetched, actions, action, checksOf, assets };
 }

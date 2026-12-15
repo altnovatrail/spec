@@ -28,7 +28,9 @@ import { container, host, HOST } from "./fakes.mjs";
 // modules' pin-widgets lays each file of widgets/withdrawn-bundles.json and modules/*/widgets/ it
 // tracks from the folder, and the folder's SHA256SUMS in widgets/, or fails, writing nothing, when
 // the folder lacks one. Either fails where XREPO_TEST_GATE says "fail" of it, and with "outside"
-// writes a file of no path of the pins too.
+// writes a file of no path of the pins too. app's pin-notice writes NOTICE anew, a line of each
+// package of the lock file, nested too; infra's pin-api and pin-app raise the release in
+// deploy/production.json, or fail where XREPO_TEST_GATE says "fail", or write nothing with "stale".
 const JUST = `#!/usr/bin/env node
 const fs = require("node:fs");
 const http = require("node:http");
@@ -75,6 +77,21 @@ if (recipe === "_install" || recipe === "_tasks-install") {
     if (missing.length) { console.error("pin-widgets: widgets " + tag + " holds no " + missing.join(", ") + ", which modules keeps"); process.exit(1); }
     for (const f of kept) fs.copyFileSync(path.join(folder, path.basename(f)), f);
     fs.copyFileSync(path.join(folder, "SHA256SUMS"), "widgets/SHA256SUMS");
+  }
+} else if (recipe === "pin-notice") {
+  const lock = JSON.parse(fs.readFileSync("package-lock.json", "utf8"));
+  const lines = Object.entries(lock.packages).filter(([where]) => where).map(([where, p]) => where.split("node_modules/").at(-1) + " " + p.version + " — Apache-2.0");
+  fs.writeFileSync("NOTICE", [...new Set(lines)].sort().join("\\n") + "\\n");
+} else if (recipe === "pin-api" || recipe === "pin-app") {
+  const [, tag, folder] = argv;
+  const how = gate[repo + ":" + recipe];
+  if (how === "fail") { console.error(recipe + ": deploy-check refused the list"); process.exit(1); }
+  const name = recipe === "pin-app" ? "app_" + tag + ".tar.gz" : "api_" + tag + "_linux_amd64";
+  if (!fs.readFileSync(path.join(folder, "SHA256SUMS"), "utf8").includes("  " + name + "\\n")) { console.error(recipe + ": no " + name); process.exit(1); }
+  if (how !== "stale") {
+    const list = JSON.parse(fs.readFileSync("deploy/production.json", "utf8"));
+    list[recipe.slice(4)] = { release: tag };
+    fs.writeFileSync("deploy/production.json", JSON.stringify(list) + "\\n");
   }
 } else if (recipe === "dev-app") {
   // A run on the models logs the cost of each call, as api does.
@@ -221,7 +238,12 @@ const ORIGINS = {
   },
   "module-kit": { "go.mod": `module github.com/altnovatrail/module-kit\n\ngo 1.27.0\n\n${requires(["spec v0.19.4", "spec/contracts v0.19.4"])}`, "CLAUDE.md": "# module-kit\n\n- `spec/` — spec at `v0.19.4`.\n- An example: `v0.19.4`.\n" },
   tutor: { "go.mod": `module github.com/altnovatrail/tutor\n\ngo 1.27.0\n\n${requires(["module-kit v0.3.16", "spec v0.19.4", "spec/contracts v0.19.4"])}` },
-  infra: { "README.md": "# infra\n" },
+  // infra raises its list of the deployment on a release of api or app, by its pins.
+  infra: {
+    "README.md": "# infra\n",
+    "deploy/production.json": '{"app":{"release":"v0.1.43"}}\n',
+    ".github/pins.json": JSON.stringify({ api: { files: ["api_*_linux_amd64", "Dockerfile"], recipe: "pin-api", paths: ["deploy/production.json"] }, app: { files: ["app_*.tar.gz"], recipe: "pin-app", paths: ["deploy/production.json"] } }),
+  },
   modules: {
     ".gitignore": "/dist/\n/node_modules/\n",
     "package.json": JSON.stringify({ devDependencies: { "@altnovatrail/widgets": "0.3.0" } }),
@@ -241,7 +263,8 @@ const ORIGINS = {
     NOTICE: "@altnovatrail/canvas 0.3.36 — Apache-2.0\n@altnovatrail/contracts 0.19.4 — Apache-2.0\n@altnovatrail/spec 0.19.0 — Apache-2.0\n@altnovatrail/spec 0.19.4 — Apache-2.0\n",
     "RUN.md": "# app\n\nspec at tag v0.19.4, `v0.19.4`; tag v0.19.40 is another; moved to spec v0.19.4 by T1, [notes](https://github.com/altnovatrail/spec/releases/tag/v0.19.4).\n",
     // canvas holds contracts 0.19.4 of its own, which keeps its line of NOTICE.
-    "package-lock.json": JSON.stringify({ lockfileVersion: 3, packages: { "node_modules/@altnovatrail/canvas/node_modules/@altnovatrail/contracts": { version: "0.19.4" } } }),
+    "package-lock.json": JSON.stringify({ lockfileVersion: 3, packages: { "node_modules/@altnovatrail/canvas": { version: "0.3.36" }, "node_modules/@altnovatrail/canvas/node_modules/@altnovatrail/contracts": { version: "0.19.4" } } }),
+    ".github/pins.json": JSON.stringify(Object.fromEntries(["spec", "canvas", "skill-map"].map((r) => [r, { recipe: "pin-notice", paths: ["NOTICE"] }]))),
     "parts/deployment-1.tar.gz": "spec v0.19.4\n",
     "parts/deployment-1.tar.gz.sigstore.json": "{}\n",
     "package.json": JSON.stringify({ dependencies: { "@altnovatrail/canvas": "0.3.36", "@altnovatrail/contracts": "0.19.4", "@altnovatrail/skill-map": "0.1.20" }, devDependencies: { "@altnovatrail/spec": "0.19.4" } }),
