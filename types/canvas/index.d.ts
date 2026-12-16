@@ -377,6 +377,16 @@ export type TracingReading =
 export type TracingReadEvent = CustomEvent<null>;
 
 /**
+ * The event the element sends from its host, bubbling and composed, on a step of words, while
+ * `wordStep` is true and the step is not right, when the learner presses the pen and lifts it
+ * with a speck's span, as the module format's reading of marks calls one, which marks no word: on
+ * the widget's panel, on the blank paper, on a word or on the sheet. The element writes no stroke:
+ * the consumer answers with its own line and `statementFramed`, with no verdict. Its detail is
+ * null.
+ */
+export type OffWordsEvent = CustomEvent<null>;
+
+/**
  * A point of a stroke: where it lies on the sheet, in its logical units, when it was written and
  * how hard the pointer pressed.
  */
@@ -1089,6 +1099,7 @@ export interface CanvasEventMap {
   demochange: DemoChangeEvent;
   tracingchange: TracingChangeEvent;
   tracingread: TracingReadEvent;
+  offwords: OffWordsEvent;
   gridchange: GridChangeEvent;
   optiontap: OptionTapEvent;
   markpress: MarkPressEvent;
@@ -1467,6 +1478,24 @@ export interface CanvasElement extends HTMLElement {
    * consumer sets it with `tapMark`, for each step. What is not a boolean is a TypeError.
    */
   tapJoined: boolean;
+  /**
+   * Whether the step of a lesson shown is a step of words: one with no tap whose check expects
+   * marks on words of its statement alone. `true` on a paper of a lesson draws a dotted line
+   * under each of the paper's `words` that no stroke marks and no `keep` holds, under none once
+   * `checkMarks` gave "right" till the step moves on, and makes a press of the pen whose span is a
+   * speck's, by the module format's reading of marks, measured in the paper's units, write no stroke
+   * and send an `offwords`, till a "right"; a stroke of a larger span is written, as any, and one
+   * that marks no word is scratch. `false`, as an element comes, draws no dots and sends none. The
+   * consumer sets it for each step. What is not a boolean is a TypeError.
+   */
+  wordStep: boolean;
+  /**
+   * Whether the step's picture on the tracing paper of a lesson stands framed in the accent, the
+   * statement and the instruction, not the widget's panel: the consumer's answer to an `offwords`,
+   * which it holds till the next stroke or Check. `false`, as an element comes. What is not a
+   * boolean is a TypeError.
+   */
+  statementFramed: boolean;
   /**
    * Judges the learner's marks on a step of a lesson by its check marks, `marks` of the step, at
    * once and on the device: the element reads the strokes on the tracing paper, by the module

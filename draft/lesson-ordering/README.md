@@ -70,11 +70,10 @@ Each is said here so that the epics that build it plan it; none is decided by th
 1. **Touches in Сам**, the debt row Д360. In a task whose answer is a choice `app` gives a touch on the sheet to the pen, so the child cannot fill the "?" of the panel there; the answer's buttons work. `app`, when Д360 is taken up.
 2. **The two tasks counted from both ends**, `ordering-brick-tower-both-ends` and `ordering-efe-in-front-behind`, answer a number written on the sheet, with no option to tap, so Сам takes none of them, and the lesson teaches no count from both ends; the adult's card says how to draw it. Options: (a) so it stays, the count from both ends left to the adult's card and to the topic's tasks outside the lesson; (b) a fifth task of Сам on `line` that answers by cards of the places' numbers in the box, as `ordering-line-balloon-joins` does; (c) a lesson of its own on counting from both ends. Recommended: (a), as the lesson's ideas are the chain, the pass and the undecided line, and a fifth task would make Сам longer than the first lessons'. The lesson as built follows (a).
 3. **Pip's box hidden.** `line` cannot hide its box yet, so Ключ's steps 1 and 2 and Развилка's first step lay it: `line` hides the box a step's `hidden` names, its caption and its things, the panel ending at the row's hairline, and moves no place; then `lessons/ordering.yaml` hides it on those steps, and step 1's hint loses its `highlight` of the box and takes the leading question above.
-4. **The step of words.** `canvas`'s dotted line under each name of the clues that is a place and its event of a press that marks no word, and `app`'s line «Мимо слов» with the frame round the statement.
 
 ## Where the work falls
 
-The lesson is built in `modules` on what `widgets`, `canvas` and `app` give; what remains falls to `app` — the touches of Сам by Д360 —, to `widgets`, `line` hiding its box, then `modules`, the box hidden and step 1's hint, and to `canvas` and `app`, the step of words. `api` and `tutor` have nothing beyond this brief and its mockup.
+The lesson is built in `modules` on what `widgets`, `canvas` and `app` give; what remains falls to `app` — the touches of Сам by Д360 —, to `widgets`, `line` hiding its box, then `modules`, the box hidden and step 1's hint. `api` and `tutor` have nothing beyond this brief and its mockup.
 
 ## The adult's card
 
