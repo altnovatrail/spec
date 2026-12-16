@@ -438,7 +438,7 @@ export function readmeOf(epic, rows) {
     "- `xrepo serve [--ai] [--limit <usd>] [--mockup]` — the stand on http://127.0.0.1:5173, forwarded by the orchestrator's window; `xrepo stop`;",
     "- `xrepo sync` — `main` into the epic's branch of each clone, by a merge commit; `xrepo push` — each clone's branch to GitHub;",
     "- `xrepo gate [<repo>…]` — the full CI of each touched repository in its container, then `patchcov`; `.stand/gate.json`;",
-    "- after the author's «да»: `xrepo ship` — the pull requests one at a time, `spec` first, each merged on green checks, its release awaited and its dependents pinned to it; `xrepo pin <repo> [<tag>]` and `xrepo wait-release <repo> <tag>` are its steps;",
+    "- after the author's «да»: `xrepo ship [--spec first|last]` — the pull requests by the graph of their dependencies, `spec` first where the epic changed what its release gives the others, else last, after a stop for the bookkeeping, side by side where none waits for another, each merged on green checks, its release awaited and its dependents pinned to it; `xrepo pin <repo> [<tag>]` and `xrepo wait-release <repo> <tag>` are its steps;",
     "- `xrepo down` — the end of the task.",
     "",
   ];

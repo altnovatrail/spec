@@ -15,7 +15,8 @@
 //   node tools/orchestrator/main.mjs xrepo status|stop|down [--epic <epic>]
 //   node tools/orchestrator/main.mjs xrepo test <repo> [<target>…] [--epic <epic>]
 //   node tools/orchestrator/main.mjs xrepo serve [--ai] [--limit <usd>] [--mockup] [--epic <epic>]
-//   node tools/orchestrator/main.mjs xrepo sync|push|ship [--epic <epic>]
+//   node tools/orchestrator/main.mjs xrepo sync|push [--epic <epic>]
+//   node tools/orchestrator/main.mjs xrepo ship [--spec first|last] [--epic <epic>]
 //   node tools/orchestrator/main.mjs xrepo gate [<repo>…] [--epic <epic>]
 //   node tools/orchestrator/main.mjs xrepo pin <repo> [<tag>] [--epic <epic>]
 //   node tools/orchestrator/main.mjs xrepo wait-release <repo> <tag>
@@ -27,8 +28,9 @@
 // repository's task, by GitHub and the runs; sync, the path and the commit of the orchestrator's
 // clone of spec; rebuild and create, the container before and after, once the Dev Containers CLI
 // has built it; xrepo, a task across repositories in the clones of .epics and its stand,
-// xrepo.mjs, its gate, gate.mjs, and its ship after the author's «да», ship.mjs. Exits 0 when done,
-// 1 when what it was asked cannot be done or wait's time ran out, 2 on a wrong command line.
+// xrepo.mjs, its gate, gate.mjs, and its ship after the author's «да», ship.mjs. Exits 0 when done —
+// ship at its planned stop for the bookkeeping too —, 1 when what it was asked cannot be done or
+// wait's time ran out, 2 on a wrong command line.
 // README.md says what each file of a run holds. It takes only Node's own modules, so that it runs
 // from the clone that sync keeps, which has no node_modules.
 
@@ -47,7 +49,7 @@ import { pin, ship, waitRelease } from "./ship.mjs";
 import { allRuns, DEFAULT_CEILING, homeOf, loadRun, openRuns, resume, SPEC_URL, start, stateOf, stop, sync, waitFor } from "./runs.mjs";
 
 const USAGE =
-  "orchestrator: start <repo> <task> [--ceiling <usd>] [--prompt <file>] [--container <name>] [--folder <folder>], resume <run> [--answers <file>] [--ceiling <usd>], stop <run>, status [<run>…], wait <run>… [--timeout <seconds>], next <repo>, rebuild <repo> [--container <name>] [--folder <folder>], create <repo> [--folder <folder>], sync, or xrepo up <epic> [<repo>…], xrepo status|stop|down [<epic>], xrepo test <repo> [<target>…] [--browser] [--epic <epic>], xrepo serve [<epic>] [--ai] [--limit <usd>] [--mockup], xrepo sync|push|ship [<epic>], xrepo gate [<repo>…] [--epic <epic>], xrepo pin <repo> [<tag>] [--epic <epic>], xrepo wait-release <repo> <tag>";
+  "orchestrator: start <repo> <task> [--ceiling <usd>] [--prompt <file>] [--container <name>] [--folder <folder>], resume <run> [--answers <file>] [--ceiling <usd>], stop <run>, status [<run>…], wait <run>… [--timeout <seconds>], next <repo>, rebuild <repo> [--container <name>] [--folder <folder>], create <repo> [--folder <folder>], sync, or xrepo up <epic> [<repo>…], xrepo status|stop|down [<epic>], xrepo test <repo> [<target>…] [--browser] [--epic <epic>], xrepo serve [<epic>] [--ai] [--limit <usd>] [--mockup], xrepo sync|push [<epic>], xrepo ship [<epic>] [--spec first|last], xrepo gate [<repo>…] [--epic <epic>], xrepo pin <repo> [<tag>] [--epic <epic>], xrepo wait-release <repo> <tag>";
 
 const COMMANDS = {
   start: { options: { ceiling: { type: "string" }, prompt: { type: "string" }, container: { type: "string" }, folder: { type: "string" } }, min: 2, max: 2 },
@@ -70,7 +72,7 @@ const COMMANDS = {
   "xrepo gate": { options: { epic: { type: "string" } }, min: 0, max: Infinity },
   "xrepo pin": { options: { epic: { type: "string" } }, min: 1, max: 2 },
   "xrepo wait-release": { options: {}, min: 2, max: 2 },
-  "xrepo ship": { options: { epic: { type: "string" } }, min: 0, max: 1, epic: true },
+  "xrepo ship": { options: { epic: { type: "string" }, spec: { type: "string" } }, min: 0, max: 1, epic: true },
 };
 
 class UsageError extends Error {}
@@ -103,6 +105,7 @@ export function argumentsOf(argv) {
     values.epic = words[0];
     words = [];
   }
+  if (values.spec !== undefined && !["first", "last"].includes(values.spec)) throw new UsageError("--spec: first or last");
   for (const key of ["ceiling", "timeout", "limit"]) {
     if (values[key] === undefined) continue;
     if (!/^\d+(\.\d+)?$/.test(values[key]) || Number(values[key]) <= 0) throw new UsageError(`--${key}: not a positive number`);
@@ -205,9 +208,9 @@ export async function main(argv, overrides = {}) {
     } else if (command === "xrepo wait-release") {
       deps.out(JSON.stringify(await waitRelease(words[0], words[1], deps)));
     } else if (command === "xrepo ship") {
-      const result = await ship(values.epic ?? null, { ...deps, progress: (event) => deps.out(JSON.stringify(event)) });
+      const result = await ship(values.epic ?? null, { ...deps, progress: (event) => deps.out(JSON.stringify(event)) }, { spec: values.spec ?? null });
       deps.out(JSON.stringify(result));
-      if (result.stopped) return 1;
+      if (result.stops) return 1;
     } else {
       deps.out(JSON.stringify(await xrepoDown(values.epic ?? null, deps)));
     }

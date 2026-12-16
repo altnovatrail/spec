@@ -256,6 +256,12 @@ GitHub's documentation at a commit of [github/docs](https://github.com/github/do
 
 Read 2026-11-13, for the cache of the image of the stage `toolchain`: [GitHub Docs, Dependency caching reference](https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching), "Usage limits and eviction policy": "By default, the limit is 10 GB per repository"; "Once a repository has reached its maximum cache storage, the cache eviction policy will create space by deleting the caches in order of last access date, from oldest to most recent"; "GitHub will remove any cache entries that have not been accessed in over 7 days".
 
+### 6.5. GitHub Actions: a job no runner took, and a check left pending
+
+Read 2026-12-15 by GitHub's REST API, for the reruns of `xrepo ship`. The schema of a job, in [the description of the REST API](https://github.com/github/rest-api-description/blob/7db997cac272a2d8cf27670b12b56b12bed010b1/descriptions/api.github.com/api.github.com.2022-11-28.yaml) at that commit, says of `runner_id`: "The ID of the runner to which this job has been assigned. (If a runner hasn't yet been assigned, this will be null.)", and names no field for why a job ended. The answers, which no page documents:
+- `GET /repos/altnovatrail/module-kit/actions/runs/49549636167/attempts/1/jobs`: the job "Binaries / darwin_arm64", `labels` `["macos-15"]`, `"conclusion":"cancelled"`, `"runner_id":0`, `"runner_name":""`, no step; `GET /repos/altnovatrail/module-kit/check-runs/152560868161/annotations`, its check run: "The job was not acquired by Runner of type hosted even after multiple attempts", at `annotation_level` `failure`, beside the notice "Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times." The job "Binaries" of the same attempt, which waits on it, ran three steps and failed. Attempts 2 and 3 of the run answer the same.
+- `GET /repos/altnovatrail/spec/actions/runs/45377475372/attempts/1/jobs`: the job "DCO / sign-off", `"status":"in_progress"` with `"conclusion":"success"` and a `completed_at`, its run ended; the pull request's check stayed pending until that job was rerun alone.
+
 ## 7. Go, licenses and rights to texts
 
 ### 7.2. MathNet

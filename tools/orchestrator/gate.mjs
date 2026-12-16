@@ -176,20 +176,27 @@ function replacedOf(dir, repo) {
   }
 }
 
+// The commit a clone's link of its submodule spec names, or null where it has none.
+export function specLinkOf(deps, clone) {
+  const link = git(deps, clone, ["ls-files", "--stage", "--", "spec"]);
+  return link.startsWith("160000 ") ? link.split(/\s+/)[1] : null;
+}
+
 // Each submodule spec of the clones at the clone of spec's HEAD, in its working tree only: the
 // gate checks with spec's rules, recipes and files of the epic, and pin commits the move. Once
-// spec is pinned to its release, at the commit each clone's own link names, as its CI checks out.
-function alignSubmodules(dir, repos, deps) {
+// spec is pinned to its release, or at ship, at the commit each clone's own link names, as its CI
+// checks out.
+function alignSubmodules(dir, repos, deps, atLink) {
   const head = git(deps, path.join(dir, "spec"), ["rev-parse", "HEAD"]).trim();
-  const released = Boolean(pinnedOf(dir).spec);
+  const released = atLink || Boolean(pinnedOf(dir).spec);
   const aligned = [];
   for (const repo of repos.filter((r) => r !== "spec")) {
     const clone = path.join(dir, repo);
-    const link = git(deps, clone, ["ls-files", "--stage", "--", "spec"]);
-    if (!link.startsWith("160000 ")) continue;
+    const link = specLinkOf(deps, clone);
+    if (!link) continue;
     if (!fs.existsSync(path.join(clone, "spec", ".git"))) git(deps, clone, ["submodule", "update", "--init", "--quiet", "--", "spec"]);
     const sub = path.join(clone, "spec");
-    const want = released ? link.split(/\s+/)[1] : head;
+    const want = released ? link : head;
     if (git(deps, sub, ["rev-parse", "HEAD"]).trim() !== want) {
       if (released) git(deps, clone, ["submodule", "update", "--quiet", "--", "spec"]);
       else {
@@ -260,8 +267,9 @@ async function gateOne(dir, repo, deps, { licenses }) {
 // The gate: the repositories named, or those the epic changed, each clean, their submodules spec at
 // the clone of spec; each repository's recipes in its own container, one repository after another:
 // beside another's suite, the browsers' tests of app and canvas pass their time limits.
-// Its record is .stand/gate.json, each repository's result by the head it checked.
-export async function gate(named, repos, deps) {
+// Its record is .stand/gate.json, each repository's result by the head it checked. Ship's gate
+// takes each submodule at its link, atLink.
+export async function gate(named, repos, deps, { atLink = false } = {}) {
   for (const repo of repos) checkRepo(repo);
   const { epic, dir } = epicOf(deps, named);
   const all = touchedOf(dir, deps, repos);
@@ -273,7 +281,7 @@ export async function gate(named, repos, deps) {
     const changed = git(deps, path.join(dir, repo), ["status", "--porcelain", "--ignore-submodules=all"]).trim();
     if (changed) throw new Error(`${repo} has changes not committed: the gate checks commits, as CI does`);
   }
-  const submodules = alignSubmodules(dir, clonesOf(dir), deps);
+  const submodules = alignSubmodules(dir, clonesOf(dir), deps, atLink);
   const licenses = touched.some((r) => r !== "spec" && GATES[r]?.includes("ci-licenses")) ? allowedLicenses(dir, deps) : "";
   const results = [];
   for (const repo of touched) results.push(await gateOne(dir, repo, deps, { licenses }));
