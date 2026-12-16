@@ -97,7 +97,6 @@ The sheet, the tool bar, «Проверить», the verdicts and their rings, P
 - **`spec`**: nothing beyond this brief and its mockup; the lesson's states in `draft/mockup/` once it is built.
 - **`widgets`**, `cards`: the option a step hides and the line of the options of counts; the vectors `lesson-count-fork`, `lesson-count-box` and `lesson-count-solo` as above; a release that `modules` pins.
 - **`modules`**: `lessons/count-objects.yaml`, the class `count-what-is-asked`, the four tasks of Сам on `cards`; by hand to the first lessons' reference, or by `module-pipeline` if it is there by then.
-- **`modules`**, again: the numbers hidden on steps 1 and 2 of Ключ and on the fork's choice, as item 5 has them — `cards` hides an option already.
 - **`canvas`**, **`app`**: the step of words, item 4.
 - **`api`**, **`tutor`**: nothing beyond format 0.8 but `cards`' handles among the tutor's tools in a lesson, which they have.
 
