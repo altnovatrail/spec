@@ -38,14 +38,14 @@ body{margin:0}
 <div data-sheet="1" style="position: absolute; left: {{L.sheetX}}px; top: {{L.sheetY}}px; width: {{L.sheetW}}px; height: {{L.sheetH}}px; box-sizing: border-box; padding: {{L.pad}}px; border-radius: 18px; background-color: #FFFFFF; background-image: radial-gradient(circle, #C5CEDB 1px, transparent 1.4px); background-size: {{L.dot}}; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.06), 0 1px 3px rgba(0,0,0,0.05); display: flex; flex-direction: column; gap: {{L.gap}}px; overflow: hidden">
 
 <sc-if value="{{v.showPaper}}" hint-placeholder-val="{{ true }}">
-<div style="flex: none; display: flex; flex-direction: column; gap: {{L.paperGap}}px; padding: {{L.paperPad}}; border-radius: 14px; background: #FFFFFF; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.08), 0 2px 10px rgba(0,0,0,0.06)">
+<div style="flex: none; display: flex; flex-direction: column; gap: {{L.paperGap}}px; padding: {{L.paperPad}}; border-radius: 14px; background: #FFFFFF; box-shadow: {{v.paperShadow}}; transition: box-shadow 0.3s">
 <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap">
 <span style="font-size: 12px; font-weight: 700; line-height: 16px; padding: 4px 10px; border-radius: 999px; background: {{v.chip.bg}}; color: {{v.chip.fg}}">{{v.chip.text}}</span>
 <sc-if value="{{v.showLadder}}" hint-placeholder-val="{{ false }}">
 <span style="display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; color: #3A3A3C">{{v.ladderText}}<span style="display: flex; gap: 4px" aria-hidden="true"><sc-for list="{{v.ladder}}" as="t" hint-placeholder-count="4"><span style="width: 8px; height: 8px; border-radius: 4px; background: {{t.bg}}; box-shadow: {{t.ring}}"></span></sc-for></span></span>
 </sc-if>
 </div>
-<div style="font-size: {{L.stmt}}px; line-height: 1.25; font-weight: 700; letter-spacing: -0.3px"><sc-for list="{{v.segs}}" as="sg" hint-placeholder-count="1"><span data-hit="{{sg.hit}}" style="border-radius: 5px; background: {{sg.bg}}; box-shadow: {{sg.ring}}">{{sg.t}}</span></sc-for></div>
+<div style="font-size: {{L.stmt}}px; line-height: 1.25; font-weight: 700; letter-spacing: -0.3px"><sc-for list="{{v.segs}}" as="sg" hint-placeholder-count="1"><span data-hit="{{sg.hit}}" style="border-radius: 5px; background: {{sg.bg}}; box-shadow: {{sg.ring}}; text-decoration: {{sg.deco}}; text-underline-offset: {{L.ulOff}}px; text-decoration-skip-ink: none">{{sg.t}}</span></sc-for></div>
 <sc-if value="{{v.hasInstr}}" hint-placeholder-val="{{ true }}">
 <div style="display: flex; gap: 7px; align-items: flex-start; min-height: {{L.instrMin}}px; font-size: {{L.instr}}px; line-height: 1.35; font-weight: 600; color: #0066CC"><svg style="flex: none; margin-top: 2px" width="{{L.instrIcon}}" height="{{L.instrIcon}}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l4.5-1 10.5-10.5-3.5-3.5-10.5 10.5z"></path></svg><span>{{v.instr}}</span></div>
 </sc-if>
@@ -67,6 +67,7 @@ body{margin:0}
 <span style="position: absolute; left: {{p.tagX}}px; top: {{p.tagY}}px; transform: translateX(-50%); white-space: nowrap; font-size: 11px; font-weight: 700; line-height: 14px; padding: 2px 7px; border-radius: 999px; background: {{p.tagBg}}; color: #FFFFFF; pointer-events: none; z-index: 1">{{p.tag}}</span>
 </sc-if>
 </sc-for>
+<sc-if value="{{G.showBox}}" hint-placeholder-val="{{ true }}">
 <div aria-hidden="true" style="position: absolute; left: 12px; right: 12px; top: {{G.sepY}}px; height: 1px; background: #E5E5EA"></div>
 <div data-hit="box" aria-hidden="true" style="position: absolute; left: {{G.boxX}}px; top: {{G.boxY}}px; width: {{G.boxW}}px; height: {{G.boxH}}px; pointer-events: none"></div>
 <span style="position: absolute; left: {{G.capX}}px; top: {{G.capY}}px; font-size: 13px; font-weight: 600; line-height: 16px; color: #3A3A3C; white-space: nowrap">Pip’s box</span>
@@ -80,6 +81,7 @@ body{margin:0}
 <span style="position: absolute; left: {{c.tagX}}px; top: {{c.tagY}}px; transform: translateX(-50%); white-space: nowrap; font-size: 11px; font-weight: 700; line-height: 14px; padding: 2px 7px; border-radius: 999px; background: #0071E3; color: #FFFFFF; pointer-events: none; z-index: 1">{{c.tag}}</span>
 </sc-if>
 </sc-for>
+</sc-if>
 <sc-for list="{{G.breaks}}" as="bk" hint-placeholder-count="0">
 <div aria-hidden="true" style="position: absolute; left: {{bk.x}}px; top: {{bk.y}}px; width: {{bk.w}}px; height: {{bk.h}}px; box-sizing: border-box; border-radius: 14px; border: 3px solid #FF9F0A; pointer-events: none"></div>
 <sc-if value="{{bk.hasTag}}" hint-placeholder-val="{{ false }}">
@@ -334,7 +336,7 @@ body{margin:0}
 
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"device":{"editor":"enum","options":["ipad","phone"],"default":"ipad"},"at":{"editor":"enum","options":["riddle","riddle-picked","stages","key-1","key-1-wrong","key-1-hint","key-2","key-2-wrong","key-3-trap","key-4","key-4-right","fork","fork-trap","fork-two","fork-wrong","fork-right","solo","solo-wrong","recog","recog-right","box","box-wrong","box-right","box-trap","box-why","box-card","end","end-stages","end-adult"],"default":"riddle"},"$preview":{"width":1194,"height":834}}'>
+<script type="text/x-dc" data-dc-script data-props='{"device":{"editor":"enum","options":["ipad","phone"],"default":"ipad"},"at":{"editor":"enum","options":["riddle","riddle-picked","stages","key-1","key-1-tap","key-1-wrong","key-1-hint","key-2","key-2-wrong","key-3-trap","key-4","key-4-right","fork","fork-trap","fork-two","fork-wrong","fork-right","solo","solo-wrong","recog","recog-right","box","box-wrong","box-right","box-trap","box-why","box-card","end","end-stages","end-adult"],"default":"riddle"},"$preview":{"width":1194,"height":834}}'>
 // The pen's stroke as a smooth path: quadratic curves through the midpoints of the points.
 function toD(pts) {
   var f = function (n) { return Math.round(n * 10) / 10; };
@@ -597,6 +599,7 @@ class Component extends DCLogic {
       'key-1': { stage: 'key', step: 1, pick1: 'owl' },
       'key-1-wrong': { stage: 'key', step: 1, pick1: 'owl' },
       'key-1-hint': { stage: 'key', step: 1, pick1: 'owl', hint: true },
+      'key-1-tap': { stage: 'key', step: 1, pick1: 'owl', nudge: true },
       'key-2': { stage: 'key', step: 2, pick1: 'owl' },
       'key-2-wrong': { stage: 'key', step: 2, pick1: 'owl' },
       'key-3-trap': { stage: 'key', step: 3, pick1: 'owl' },
@@ -630,7 +633,7 @@ class Component extends DCLogic {
     return D[at] || null;
   }
   defaults() {
-    return { stage: 'riddle', step: 1, tool: 'pen', ink: {}, fills: {}, hist: {}, prog: {}, queue: RACE.slice(), sel: null, live: null, verdict: null, rings: [], good: [], ok: false, wrongN: 0, pick1: null, tried: [], recog: null, opts: false, hint: false, explain: null, boxed: false, tech: null, pop: null, role: null, forkPicks: [], soloPick: null, say: '' };
+    return { nudge: false, stage: 'riddle', step: 1, tool: 'pen', ink: {}, fills: {}, hist: {}, prog: {}, queue: RACE.slice(), sel: null, live: null, verdict: null, rings: [], good: [], ok: false, wrongN: 0, pick1: null, tried: [], recog: null, opts: false, hint: false, explain: null, boxed: false, tech: null, pop: null, role: null, forkPicks: [], soloPick: null, say: '' };
   }
   cur() { return Object.assign(this.defaults(), this.fromAt(this.props.at || 'riddle'), this.state || {}); }
   put(patch) { this.setState(Object.assign({}, this.cur(), patch)); }
@@ -879,7 +882,7 @@ class Component extends DCLogic {
     return patch;
   }
 
-  check() { this.put(Object.assign(this.judgeStep(this.cur()), { sel: null })); }
+  check() { this.put(Object.assign(this.judgeStep(this.cur()), { sel: null, nudge: false })); }
 
   inkDown = (e) => {
     var el = e.currentTarget;
@@ -904,7 +907,8 @@ class Component extends DCLogic {
     this.setState(Object.assign({}, this.cur(), { live: toD(ink.pts) }));
   };
   // A press released within 10 px over a part that takes a tap now is a tap, with no stroke: the step's mark,
-  // or the widget's move. Anything else is a stroke: on a word of a clue at step 1 it marks the word, elsewhere it is scratch.
+  // or the widget's move; on the step of words, a press that marks no word writes no stroke and gets app's line, with no verdict.
+  // Anything else is a stroke: on a word of a clue at step 1 it marks the word, elsewhere it is scratch.
   // Of the parts a tap may take, the one whose box, grown to 24 by 24 where it is smaller, holds the press and whose middle is nearest.
   inkUp = () => {
     if (this.erasing) { this.erasing = null; return; }
@@ -914,7 +918,7 @@ class Component extends DCLogic {
     var s = this.cur(), self = this;
     var st = mk(ink.pts);
     var T = this.inkEl && this.measure(this.inkEl);
-    if (Math.max(st.bb[2] - st.bb[0], st.bb[3] - st.bb[1]) < 10) {
+    if (Math.max(st.bb[2] - st.bb[0], st.bb[3] - st.bb[1]) <= 10) {
       var q = ink.pts[0], c = this.checkOf(s);
       var takes = function (id) { return c ? self.takesTap(s, id) : self.takesWidget(s, id); };
       var best = null, bd = Infinity;
@@ -925,11 +929,12 @@ class Component extends DCLogic {
         if (dd < bd) { bd = dd; best = id; }
       });
       if (best) { this.setState(Object.assign({}, s, { live: null })); this.tapPart(best); return; }
+      if (s.stage === 'key' && s.step === 1 && !s.ok) { this.setState(Object.assign({}, s, { live: null, nudge: true, verdict: null, rings: [], role: null })); return; }
     }
     st.words = wordsOf(st, this.wordsOfStage(s), T);
     var all = Object.assign({}, s.ink); all[s.stage] = (all[s.stage] || []).concat([st]);
     var hist = Object.assign({}, s.hist); hist[s.stage] = (hist[s.stage] || []).concat(['i']);
-    var patch = { ink: all, hist: hist, live: null };
+    var patch = { ink: all, hist: hist, live: null, nudge: false };
     // A word newly marked takes back the verdict on the marks it judged.
     if (st.words.length) { Object.assign(patch, { verdict: null, rings: [], role: null }); }
     this.setState(Object.assign({}, s, patch));
@@ -1008,9 +1013,11 @@ class Component extends DCLogic {
     var isEnd = s.stage === 'end';
     var cur = isEnd ? null : ST[idx];
 
-    var POINT = { 'riddle-1': ['4'], 'key-1': ['box'], 'key-2': ['1', '2', '3'], 'key-3': ['0'], 'key-4': ['1'], 'fork-1': ['1'], 'fork-2': ['box'], 'box-1': [String((s.queue || RACE).indexOf('rabbit') + 1)], 'box-2': ['0'] };
+    var POINT = { 'riddle-1': ['4'], 'key-2': ['1', '2', '3'], 'key-3': ['0'], 'key-4': ['1'], 'fork-1': ['1'], 'fork-2': ['box'], 'box-1': [String((s.queue || RACE).indexOf('rabbit') + 1)], 'box-2': ['0'] };
     var pointAt = s.hint && !s.ok ? (POINT[s.stage + '-' + s.step] || []) : [];
-    var plain = function (t) { return [{ t: t, hit: '', bg: 'transparent', ring: 'none' }]; };
+    var plain = function (t) { return [{ t: t, hit: '', bg: 'transparent', ring: 'none', deco: 'none' }]; };
+    var wstep = s.stage === 'key' && s.step === 1 && !s.ok;
+    L.ulOff = phone ? 5 : 7;
 
     var tapNow = this.checkOf(s);
     var drawStage = !isEnd && s.stage !== 'riddle' && s.stage !== 'recog' && !(s.stage === 'box' && s.boxed);
@@ -1035,7 +1042,7 @@ class Component extends DCLogic {
       paths: (s.ink[s.stage] || []).map(function (st) { return { d: st.d }; }),
       hasLive: !!s.live, live: s.live || '',
       showPaper: !isEnd, chip: cur ? { text: cur.name, bg: cur.chip.bg, fg: cur.chip.fg } : { text: '', bg: '', fg: '' },
-      showLadder: false, ladderText: '', ladder: [], segs: [], hasInstr: true, instr: '',
+      showLadder: false, ladderText: '', ladder: [], segs: [], hasInstr: true, instr: '', paperShadow: '0 0 0 0.5px rgba(0,0,0,0.08), 0 2px 10px rgba(0,0,0,0.06)',
       showLine: false, showThumbs: false, thumbs: [], showSigns: false, signs: [],
       showTrick: false, widgetAria: '', isEnd: isEnd, notEnd: !isEnd, showOpts: false, optsOpen: false, optsOpenAttr: 'false', opts: [], toggleOpts: null,
       doneChips: ST.map(function (x) { return { text: x.name }; }),
@@ -1072,12 +1079,14 @@ class Component extends DCLogic {
     if (s.stage === 'key') {
       var stp = s.step;
       v.segs = KEY_STMT.map(function (p) {
-        if (!p.w) { return { t: p.t, hit: '', bg: 'transparent', ring: 'none' }; }
+        if (!p.w) { return { t: p.t, hit: '', bg: 'transparent', ring: 'none', deco: 'none' }; }
         var lit = marked.indexOf(p.w) >= 0, bad = (s.rings || []).indexOf(p.w) >= 0;
-        return { t: p.t, hit: p.w, bg: lit ? '#FFEB99' : 'transparent', ring: bad ? '0 0 0 3px #FF9F0A' : (lit ? '0 0 0 2px #FFEB99' : 'none') };
+        // A word that is a place of the step of words has a dotted line under it until it holds a mark.
+        var dotted = wstep && !lit ? (phone ? 'underline dotted 2px #5B9BEF' : 'underline dotted 3px #5B9BEF') : 'none';
+        return { t: p.t, hit: p.w, bg: lit ? '#FFEB99' : 'transparent', ring: bad ? '0 0 0 3px #FF9F0A' : (lit ? '0 0 0 2px #FFEB99' : 'none'), deco: dotted };
       });
       var KS = [
-        { role: 'Заметить', instr: 'In each clue, mark with your pen the name both clues talk about.', pip: 'Two clues, and one name is in both of them. Find it, and mark it with your pen in each clue.', hint: 'Say each name in the box. Which one is in both clues?' },
+        { role: 'Заметить', instr: 'In each clue, mark with your pen the name both clues talk about.', pip: 'Two clues, and one name is in both of them. Find it, and mark it with your pen in each clue.', hint: 'Read both clues aloud. Which name do you hear in both?' },
         { role: 'Проба', instr: 'Tap the ? Nia must stand on.', pip: 'Ben is just in front of Nia, and Rio just behind her. Which ? leaves room for both? Tap it.', hint: 'Ben is in front of Nia and Rio is behind her. Where is there room for all three?' },
         { role: 'Вывод', instr: 'Tap the name in Pip’s box that is first.', pip: 'Now say the line from the bell. Who is first? Tap the name.', hint: 'Say the line from the bell.' },
         { role: 'Запись', instr: 'Tap a ?, then a name in Pip’s box. Fill the line from the bell.', pip: 'Now write the line as in your notebook: tap a ?, then the name that stands there.', hint: 'Put the names in as your line goes, from the bell.' }
@@ -1199,18 +1208,21 @@ class Component extends DCLogic {
     }
 
     // The panel of `line`, laid from its geometry and what the lesson asks of it now.
-    var G = { W: 0, H: 0, thing: 48, qFont: 22, qLine: 45, hairX: 0, hairY: 0, hairW: 0, slots: [], sepY: 0, boxX: 0, boxY: 0, boxW: 0, boxH: 0, capX: 0, capY: 0, cells: [], breaks: [], rings: [], wrong: [], shown: [], say: '', hasSay: false, sayY: 0 };
+    var G = { showBox: true, W: 0, H: 0, thing: 48, qFont: 22, qLine: 45, hairX: 0, hairY: 0, hairW: 0, slots: [], sepY: 0, boxX: 0, boxY: 0, boxW: 0, boxH: 0, capX: 0, capY: 0, cells: [], breaks: [], rings: [], wrong: [], shown: [], say: '', hasSay: false, sayY: 0 };
     if (sc) {
       var g = geom(sc, phone), S = g.S;
+      // A step shows no part its kind hides that a later step of its stage takes and its own tap does not: Pip's box on steps 1 and 2 of Ключ and on the fork's tries.
+      var hideBox = (s.stage === 'key' && s.step <= 2) || (s.stage === 'fork' && s.step === 1);
+      if (hideBox) { g.H = g.hairY + S.bottom; g.cells = []; }
       v.showLine = true;
       var progNow = self.progOf(s), good = s.good || [];
       var holds = function (id) { return progNow.some(function (m) { return m.place === id && m.mark === 'loop'; }); };
       var queue = self.queueOf(s);
       var sup = supposed ? supposed.queue : null;
-      v.widgetAria = 'Виджет «Линия»: очередь из ' + sc.holds.length + (sc.front ? ' мест за ' + (sc.front === 'flag' ? 'флажком' : (sc.front === 'bell' ? 'колокольчиком' : 'барабаном')) : ' мест') + ', коробка Пипа';
+      v.widgetAria = 'Виджет «Линия»: очередь из ' + sc.holds.length + (sc.front ? ' мест за ' + (sc.front === 'flag' ? 'флажком' : (sc.front === 'bell' ? 'колокольчиком' : 'барабаном')) : ' мест') + (hideBox ? '' : ', коробка Пипа');
       // The widget's line: `line` writes it in its bar over the panel, beside its Undo and «Заново», which the mockup leaves out; here it takes a row under the panel while it says something.
       var sayRow = s.say ? (phone ? 38 : 22) : 0;
-      G = Object.assign(G, { W: g.W, H: r1(g.H + sayRow), hasSay: !!s.say, sayY: r1(g.H - S.bottom + 8), thing: S.thing, qFont: S.q, qLine: S.thing - 3, hairX: r1(g.hairX), hairY: r1(g.hairY), hairW: r1(g.hairW), sepY: r1(g.sepY), capX: g.capX, capY: g.capY,
+      G = Object.assign(G, { showBox: !hideBox, W: g.W, H: r1(g.H + sayRow), hasSay: !!s.say, sayY: r1(g.H - S.bottom + 8), thing: S.thing, qFont: S.q, qLine: S.thing - 3, hairX: r1(g.hairX), hairY: r1(g.hairY), hairW: r1(g.hairW), sepY: r1(g.sepY), capX: g.capX, capY: g.capY,
         boxX: r1(g.box.box.x), boxY: r1(g.box.box.y), boxW: r1(g.box.box.w), boxH: r1(g.box.box.h), say: s.say || '' });
       var cursorOf = function (on) { return on ? 'pointer' : 'default'; };
       var takesNow = function (id) { return tapNow ? self.takesTap(s, id) : self.takesWidget(s, id); };
@@ -1270,6 +1282,10 @@ class Component extends DCLogic {
     var V = s.verdict;
     var VC = { ok: ['#E3F5E8', '#1F7A35'], no: ['#FFF1EB', '#C93400'], info: ['#F2F2F7', '#6E6E73'], keep: ['#E5F0FF', '#0058B8'] };
     v.verdict = V ? { show: true, title: V.title, text: V.text, bg: VC[V.kind][0], fg: VC[V.kind][1], hasRung: !!V.rung, rungLabel: V.rung ? V.rung.label : '', rung: V.rung ? V.rung.text : '' } : { show: false, title: '', text: '', bg: '', fg: '', hasRung: false, rungLabel: '', rung: '' };
+    if (s.nudge && wstep && !V) {
+      v.verdict = { show: true, title: 'Мимо слов', text: 'Отметь ручкой слово вопроса: подчеркни, обведи или зачеркни.', bg: '#E5F0FF', fg: '#0058B8', hasRung: false, rungLabel: '', rung: '' };
+      v.paperShadow = phone ? '0 0 0 2px #0071E3' : '0 0 0 3px #0071E3';
+    }
     afterOk.forEach(function (t) { v.bubbles.push({ text: t }); });
     v.callAdult = !s.ok && (s.wrongN || 0) >= 3;
 

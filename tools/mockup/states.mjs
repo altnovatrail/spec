@@ -139,6 +139,12 @@ const toSigns = (t) => {
   t.v().mods[0].gradesToggle();
   t.v().mods[0].gradesList[0].pick();
 };
+// A tap of the pen on the middle of card A, off the words of the question: a press that does not move.
+const offWords = (t) => {
+  const c = sgC(t), b = c.boxes().A;
+  c.pen = { pts: [[b.x + b.width / 2, b.y + b.height / 2]] };
+  c.inkUp();
+};
 const next = (t) => sg(t).v.primary();
 const check = next;
 
@@ -488,8 +494,9 @@ export const STATES = [
   { name: "signs-riddle-picked", title: "Riddle, a card tapped: my pick, kept with no score, and Next", from: "signs-riddle", shows: "You chose E.", run: (t) => sg(t).W.cards.find((c) => c.id === "E").pick() },
   { name: "signs-stages", title: "The lesson's stages from the line under its title: what each asks and its minutes, a stage passed and the current one opened afresh, one after it shut, and For the grown-up at their foot", from: "signs-riddle-picked", shows: "The stages of the lesson", run: (t) => (next(t), sg(t).v.toggleStages()) },
   { name: "signs-adult", title: "For the grown-up, from the foot of the stages: the adult's card by its parts, the class's signals, the link to the memo, in the place of the stages", from: "signs-stages", shows: "How to spot such a task", run: (t) => sg(t).v.openAdult() },
-  { name: "signs-empty", title: "Key, step 1, Check on an empty sheet: what to mark, and nothing checked", from: "signs-riddle-picked", shows: "First mark the words of the question", run: (t) => (next(t), check(t)) },
-  { name: "signs-key-1-lit", title: "Key, step 1 of 4, Notice: a wave over horns — the word under the marker as soon as the stroke lands, no verdict yet", from: "signs-riddle-picked", shows: "Underline or circle the two signs in the question.", run: (t) => (next(t), draw(t, [["wave", "horns"]])) },
+  { name: "signs-empty", title: "Key, step 1, Check on an empty sheet: what to mark, the dotted lines under the two signs, and nothing checked", from: "signs-riddle-picked", shows: "First mark the words of the question", run: (t) => (next(t), check(t)) },
+  { name: "signs-key-1-lit", title: "Key, step 1 of 4, Notice: a wave over horns — the word under the marker as soon as the stroke lands, its dotted line gone, no hat's still there, no verdict yet", from: "signs-riddle-picked", shows: "Underline or circle the two signs in the question.", run: (t) => (next(t), draw(t, [["wave", "horns"]])) },
+  { name: "signs-key-1-miss", title: "Key, step 1 of 4, Notice: a tap on a card, off the words — no stroke, the line Off the words and the paper framed, no verdict and no mistake", from: "signs-riddle-picked", shows: "Mark a word of the question with the pen", run: (t) => (next(t), offWords(t)) },
   { name: "signs-key-1-right", title: "Key, step 1 of 4, Notice: a wave over horns and a ring round no hat with its question mark, both under the marker, Correct, and Next step", from: "signs-key-1-lit", shows: "Two signs to check on every card.", run: (t) => (draw(t, [["ring", "no-hat"]]), check(t)) },
   { name: "signs-key-2-not-yet", title: "Key, step 2, Try: the question clean, horns and no hat under the marker; A, with horns, and C tapped, each faded under a red cross — Not yet, its words, a ring round A alone", from: "signs-key-1-right", shows: "A has horns. Tap only the ones without horns.", run: (t) => (next(t), tap(t, "A", "C"), check(t)) },
   { name: "signs-key-2-hint", title: "Key, step 2, Hint before a verdict: the question clean, its signs under the marker; the leading question, and the tutor shows card A on the widget by show", from: "signs-key-1-right", shows: "Point at each card and ask: horns?", run: (t) => (next(t), sg(t).v.askHint()) },
