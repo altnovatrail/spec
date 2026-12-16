@@ -51,6 +51,43 @@ A task starts with «Выполни задачу T01 из RUN.md» in a new sess
 - **DPIA** ([docs/dpia.md](docs/dpia.md), R129): a task that changes what it rests on — a kind of data or retention, a provider or processor, an AI capability or route, opening an age, a country or a feature to children — reviews it; its «Сделано» names the review, the DPIA's log the version. Also before the beta, before the public launch and at least yearly.
 - **Token savings** (R145): the limits of `docs-check` — [tools/docs-check/budgets.json](tools/docs-check/budgets.json), a raise shows in review, and only for one topic all in force: a section or entry over its limit is first split by topic and loses what it retells; measure at an epic's archive and monthly (`just inbox` reminds, rule 13); a task of analysis goes to `run/TASKS.md` by the threshold of R145, and its planning decides whether it needs an epic; baselines, dates, last analysis — measurements 1.9.
 
-## Table 1. Current epic — none
+## Table 1. Current epic — E52. Children's profiles, up to three
 
 The last done epic is E51, [docs/plan/E51.md](docs/plan/E51.md).
+
+**Эпик E52, профили детей.** Владелец аккаунта добавляет в свой аккаунт профили своих детей, не больше трёх, рядом со своим профилем владельца. У ребёнка нет своего входа: он — профиль в аккаунте родителя, выбирается на «Кто учится?», а раздел для взрослых закрыт от него PIN (П-13 — свой аккаунт подростка — не трогаем). Основа: контракт `AccountService` (R98) с путём согласия — `RequestChildConsent`, `SendConsentForm`, `CancelChildConsent`, `CreateChildProfile`, `GiveOwnConsent`; согласие родителя подписанной формой (R116); таблица `consent-age/`; заготовки макета «Later · E4 app» — `later-who`, `later-add`, `later-pin`; эпик E4 `app` «Before the first child». Предела числа профилей в документах пока нет. Сначала макет механики в Claude Artifacts (T750); остальные задачи — после него, отдельным планированием.
+
+**Общее для задач:**
+- одна ветка `e52` на весь эпик в каждом репозитории, который он трогает; клоны — `xrepo up e52 <repo>…`, когда задаче нужен код другого репозитория; план и учёт эпика — в ветке `e52` `spec`;
+- одна задача — один коммит `-s` в `e52` каждого тронутого репозитория; в `spec` учёт задачи — `[x]`, «Сделано», архив `docs/plan/E52.md` (первая сделанная задача заводит его по образцу `E51.md`) — в том же коммите; коммит путей задачи, без `add -A`, `stash`, `reset` и force push; push в `e52` сразу после коммита; pull request, выпуск и деплой — только последняя задача эпика;
+- дизайн — сначала макет в Claude Artifacts и выбор автора, затем состояние `draft/mockup` (R148), затем код;
+- данные ребёнка — по `docs/privacy.md`; задача, что меняет то, на чём стоит DPIA, пересматривает его (RUN.md, Epics, DPIA);
+- отгрузка — новым `xrepo ship` (README оркестратора, раздел о `xrepo`): пины — по `.github/pins.json` каждого репозитория его рецептами; `spec` последним, если эпик не трогает входов его выпуска, с плановым стопом `bookkeeping`, на котором учёт эпика входит в его pull request; перед гейтом эпика с клонами и `modules`, и `widgets` — обход Д368: в контейнере `modules` убрать `node_modules/@altnovatrail/widgets` и `.installed-from`, затем `just _tasks-install`;
+- отчёт задачи кончается промптом следующей сессии.
+
+| Status | ID | Task | Who | Plan | Depends on |
+|---|---|---|---|---|---|
+| [ ] | T750 | Макет профилей детей в Claude Artifacts: вид и механика | я + Claude | — | — |
+
+#### T750. Макет профилей детей в Claude Artifacts: вид и механика
+
+- **Цель:** автор видит и щёлкает весь путь «родитель добавляет ребёнка» — до трёх профилей детей — на интерактивном макете и выбирает вид и механику, по которым потом раскладываются остальные задачи эпика.
+- **Сделать:**
+  - приватная страница Claude Artifacts (`Artifact`), интерактивная, на iPad 1194 × 834 и на телефоне 390 × 844, в облике `draft/mockup/` — его стиль, размеры и тексты из README макета и `Main.dc.html`; по образцу холстов E44;
+  - путь, экран за экраном, с переходами по нажатию:
+    - «Кто учится?» — владелец и «Добавить ученика», затем 1, 2 и 3 ребёнка (`later-who` — четыре узкие карточки);
+    - PIN раздела для взрослых — задаётся при первом ребёнке, если его ещё нет (`SetPin`);
+    - шаги добавления (`later-add`): псевдоним, не настоящее имя; аватар из набора; возраст в годах и страна → возрастная категория по `consent-age/`; язык интерфейса; согласие — форма родителя с кодом запроса `ABCDE-FGHJK`, отправка скана, ожидание подтверждения оператора, отмена; подросток с возраста согласия своей страны — профиль сразу, ждёт своего согласия;
+    - предел: при трёх детях «Добавить ученика» закрыто, рядом сказано почему и как освободить место; удаление профиля ребёнка — свежим входом (`DeleteProfile`), место освобождается;
+    - те же места в «Настройках» — список профилей;
+  - на странице — варианты там, где есть выбор (не меньше двух на вопросы ниже), с рекомендацией, и короткий список механики: что отправляется в `api` на каждом шаге, по `account.proto`, и что пока не решено документами;
+  - ссылку на страницу — в «Сделано» и в отчёт; выбор автора — «Решено автором (дата)» этой задачи.
+- **Решить в макете** (вариантами, автор выбирает):
+  - занимает ли место согласие, что ещё ждёт подтверждения: рекомендую — да, иначе четвёртый ребёнок появится, когда подтвердят три ждущих;
+  - где живёт «Добавить ученика»: на «Кто учится?» и в «Настройках» за PIN — рекомендую оба места, добавление всегда за PIN, если он уже задан;
+  - что видит родитель, пока согласие ждёт: карточка-заглушка на «Кто учится?» со статусом или только строка в «Настройках» — рекомендую карточку: место занято, это видно;
+  - что говорит экран при пределе — один текст на iPad и телефоне.
+- **Не делать:** код `app` и `api`, состояния `draft/mockup`, правки документов и контракта — это следующие задачи эпика; свой вход ребёнка (П-13).
+- **Как проверить:** страница открывается по ссылке на обоих размерах, весь путь проходится нажатиями без тупиков, при трёх детях добавить нельзя; `just docs-check` на учёте задачи.
+- **Разделы:** `docs/concepts.md` — learner, adults, age, languages; глоссарий: profile, account, owner profile, child consent, consent request code, pseudonym, avatar, section for adults, fresh sign-in; `docs/privacy.md` — данные ребёнка и согласие; `contracts/novatrail/api/v1/account.proto`; `consent-age/README.md`; `draft/mockup/README.md` — состояния `who`, `owner*`, `settings*`, `later-*`; R98, R116, R148.
+- **Мой шаг:** пройти путь на макете и выбрать варианты.
