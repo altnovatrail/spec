@@ -200,7 +200,7 @@ Beside it stands the module of the check board, «Ознакомительный
 - a skill map for the modules;
 - each module started from its own card on Home: the tile of its lesson, with the ring of the lessons passed and Continue, and the tile of its tasks, on the skill the tutor picks or the learner chose for it;
 - an adult learner's account and the account of an adult with a child — this may be one account;
-- verifiable parental consent and agreements with AI providers — before the first child (П-1, П-3);
+- up to three children's profiles in an account, with a parent's consent by the owner's mark; agreements with AI providers before the first child, and a method that verifies a parent under COPPA before the first child outside the author's family (П-1, П-3);
 - platform AI — without payment, within a quota, for the participants of the closed slice (О-14); an own key — for adults (О-4);
 - a web app for a phone, a tablet and a computer.
 
