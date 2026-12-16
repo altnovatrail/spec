@@ -621,6 +621,7 @@ Next check of Claude Code's changelog: by 2027-02-12.
 | `-workspaces-spec` — epic E38, before its gate and ship | 2026-12-13T16:08 … 2026-12-14T07:32 | 10 | 1,349 / 5,847 | 191.4 / 171.5 | 15 | $461.65 | 151.3 |
 | `-workspaces-spec` — epic E49, before its ship | 2026-12-14T07:32 … 2026-12-15T01:03 | 2 | 485 / 9,575 | 220.5 / 171.4 | 18 | $645.51 | 162.1 |
 | `-workspaces-spec` — epic E50, before its ship | 2026-12-15T01:03 … 2026-12-15T11:57 | 3 | 607 / 5,888 | 201.6 / 165.6 | 10 | $391.22 | 135.3 |
+| `-workspaces-spec` — epic E51, with its gate and ship | 2026-12-15T20:23 … 2026-12-16T02:24 | 1 | 210 / 931 | 218.6 / 161.8 | 0 | $80.66 | 137.3 |
 
 #### 1.9.2. What the rows say
 
@@ -664,6 +665,7 @@ Next check of Claude Code's changelog: by 2027-02-12.
 - E38: from E48's archive to the measurement in its last task, before the end of `rules`' lesson and the gate, ship and archive, which the next row holds; by the word «автономно», the orchestrator with a subagent for each task, the other repositories' clones in its container; 1% above the reference, 7% above among the first 80; no raise.
 - E49: from E38's measurement, with E38's gate and ship, to the measurement in its last task, before its ship; by the word «автономно», the orchestrator with a subagent for each part of a task, the other repositories' clones in its container; 16% above the reference, 14% above among the first 80; no raise.
 - E50: from E49's measurement, with E49's ship, to the measurement in its last task, before its gate and ship; by the word «автономно», the orchestrator with a subagent for each part of a task, the other repositories' clones in its container; 6% above the reference, 5% below among the first 80; no raise.
+- E51: from its unfolding to its deployment, with E50's archive before it in another window, and its gate and ship; by the word «автономно», the orchestrator with a subagent for each task, the other repositories' clones in its container; 15% above the reference, 3% below among the first 80; no raise.
 - The monthly row of `module-kit` needs the fix of 2026-11-12: a path the user may not look at is not a file for the recipe, and the report is printed (`tools/tokens/report.mjs`, `fileCheck`).
 
 ### 1.10. After E10: what each change gave
@@ -2191,6 +2193,22 @@ What the changes for the speed of CI gave, measured 2026-11-16 in `spec`'s devco
 - **apt.** The `RUN` of `repo-template/kinds/typescript.Dockerfile` run as root as it is, but with the state of apt in a temporary folder, an empty state of dpkg and `install -s`. With the base image's `ubuntu.sources` and `--snapshot 20261021T000000Z`, as before: "Fetched 67.6 MB", 106 MB of lists, the files of `archive.ubuntu.com` and `security.ubuntu.com` among them. With the source of its own: "Fetched 33.6 MB", 53 MB of lists, and the same 431 packages at the same versions, from the same suites. With `APT::Architecture=arm64`, the same source: "Fetched 35.6 MB", and the 78 packages resolve, 427 with what they need, with no error.
 - **CI.** The run 43817645422 of CI on pull request #163, the commit of the changes, read from the GitHub API: 3.5 minutes from its start to the end of "Coverage", against 8.1–10.6 of measurements 3.1. "Checks" took 177 s, of them 35 s the build of `toolchain` over `toolchain-core` from the Dockerfile — a miss of the cache, the Dockerfile being new — and 14 s `docs-check`; "Tests (1/3)", "(2/3)" and "(3/3)" took 104 s, 115 s and 122 s, of them 23–25 s the image, built too, and 66 s, 83 s and 87 s the step Tests, against 425 s for all of it; "Documents and tools" 11 s and "Coverage" 15 s, after "Checks". `codecov/patch` came from the one upload of the three reports and Go's.
 - **Not measured.** The time of a release, and the build of the kind's stage by docker: the release of `spec` builds `toolchain-core` once the changes are on `main`, and the first copy of the kind `typescript` that takes the tag builds its stage (rows 7.22–7.24 of [COORDINATION.md](../COORDINATION.md)).
+
+### 3.3. A ship by `xrepo ship`: E51 against E50, 2026-12-16
+
+What E51's changes of `xrepo ship` gave its first real run, against E50's ship the day before. Measured 2026-12-16 by `gh` on the pull requests and the runs of `main`, and on the epics' notes, `~/.claude/novatrail-orchestrator/epics/<epic>/notes.md`. The time is from the first pull request opened to the end of `infra`'s run Deploy; `spec`'s own pull request is not in it, being first in E50 and last in E51.
+
+| | E50 | E51 |
+|---|---|---|
+| Nodes to the deployment | 9, `spec` first, by a `ship.json` written by hand | 7, `spec` last, by `ship`'s own order |
+| First pull request → Deploy ended | 12:48 → 18:59, 6 h 11 min | 23:33 → 02:24, 2 h 51 min |
+| Pins written by hand | six windows: `canvas`'s legal texts, `app`'s NOTICE, `modules`' `module-kit`, `canvas` and `sim`, `api`'s `modules.json`, `infra`'s list | none: each by its repository's `.github/pins.json` |
+| Reruns | each by hand: seven waits for a runner of macOS arm64 at `module-kit`, a stuck `Go / toolchain` at `sim` | two by `ship` itself: a stuck «Secrets / gitleaks» at `canvas`, a failed Mockup at `app`; none of `module-kit`'s macOS arm64, now nightly |
+| Stops by hand | the pins and reruns above | four: CodeQL at `module-kit` on the new nightly workflow, false positives dismissed on the author's word; SonarCloud's reliability at `widgets`; Mockup at `app` failing again on another state, shipped again; CodeQL at `infra`, a race of a check before a read, fixed |
+| Runs of `ship` to the planned stop before `spec` | one | four |
+
+- **Side by side.** `canvas`, `module-kit`, `widgets` and then `app` were open at once: `canvas` merged in 11 minutes, `module-kit` waited 1 h 50 min on its CodeQL and the author's answer, and `modules`, `api` and `infra` followed it in 54 minutes, their pins written by their recipes.
+- **Not measured.** A ship whose `spec` goes first: E51 changed no input of `spec`'s release, so `canvas`'s pin of spec's legal texts did not run; the time of one round of CI, which differs by repository (measurements 3.1).
 
 ## 4. Tools and services, as seen
 

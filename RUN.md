@@ -51,37 +51,6 @@ A task starts with «Выполни задачу T01 из RUN.md» in a new sess
 - **DPIA** ([docs/dpia.md](docs/dpia.md), R129): a task that changes what it rests on — a kind of data or retention, a provider or processor, an AI capability or route, opening an age, a country or a feature to children — reviews it; its «Сделано» names the review, the DPIA's log the version. Also before the beta, before the public launch and at least yearly.
 - **Token savings** (R145): the limits of `docs-check` — [tools/docs-check/budgets.json](tools/docs-check/budgets.json), a raise shows in review, and only for one topic all in force: a section or entry over its limit is first split by topic and loses what it retells; measure at an epic's archive and monthly (`just inbox` reminds, rule 13); a task of analysis goes to `run/TASKS.md` by the threshold of R145, and its planning decides whether it needs an epic; baselines, dates, last analysis — measurements 1.9.
 
-## Table 1. Current epic — E51. A faster, steadier ship
+## Table 1. Current epic — none
 
-The last done epic is E50, [docs/plan/E50.md](docs/plan/E50.md).
-
-**Эпик E51, отгрузка быстрее и ровнее.** `xrepo ship` доводит эпик от `spec` до прода без остановок, которые человек чинит руками там, где починка известна, и быстрее: сбои инфраструктуры перезапускает сам; пины, что выпуск требует от следующего репозитория, поднимает сам — каждый репозиторий говорит в своём файле, что поднять на чей выпуск; независимые узлы идут рядом; `spec` первым — только при смене формата или протокола виджета; бинарники macOS arm64 `module-kit` не держат слияние; тест по всем векторам вида получает свой предел времени до гейта. Основа — отгрузка E50 (T740, «Сделано (отгрузка)», `docs/plan/E50.md`): шесть ожиданий раннера macOS arm64 у `module-kit`, зависший статус `Go / toolchain` у `sim`, таймауты тестов `dots` у `widgets` под нагрузкой хоста и шесть окон пинов руками (W0–W5), как в E38 и E49; устройство `ship` — `tools/orchestrator/README.md`, раздел о `xrepo`, и R166.
-
-**Общее для задач:**
-- задача через репозитории (R166): ветка `e51` в каждом репозитории, который задача трогает; клоны `.epics/e51/<repo>` — `xrepo up e51 spec` в T741, каждая следующая задача добавляет свои (`xrepo up e51 <repo>…`); план и учёт эпика — в клоне `.epics/e51/spec`, не в `/workspaces/spec`;
-- код `tools/orchestrator/` эпика живёт в клоне `spec`, и `just xrepo` эпика, когда задаче он нужен, — из этого клона; собственный клон оркестратора и `/workspaces/spec` остаются на прежнем `ship` до T749;
-- одна задача — один коммит с `-s` в `e51` каждого репозитория, который она тронула; в `spec` учёт задачи — `[x]`, «Сделано», архив `docs/plan/E51.md` (первая сделанная задача заводит его по образцу `E50.md`) — в том же коммите; коммит путей задачи, без `add -A`, `stash`, `reset` и force push; push в `e51` сразу после коммита; pull request, выпуск и деплой — только T749;
-- до T749 ни одна задача не трогает настоящий GitHub сверх push в `e51`: поведение `ship` проверяется на выдуманном мире `tools/orchestrator/test/world.mjs` и выдуманном GitHub `test/github.mjs`;
-- задача, что меняет поведение `ship` или `pin`, переписывает на месте раздел о `xrepo` README оркестратора и R166; долг, что она закрыла, удаляет из `run/DEBT.md` и называет в «Сделано»;
-- конец задачи — тесты, `just orchestrator-test` при правке `tools/orchestrator/`, `xrepo test <repo> --epic e51` в других репозиториях, `just docs-check` (`docs-check-repo`), `/code-review high` по диффу задачи, один раунд; полные наборы — гейтом T749;
-- отчёт задачи кончается промптом следующей сессии: что прочитать, ветка и клоны, что сделано и что дальше.
-
-| Status | ID | Task | Who | Plan | Depends on |
-|---|---|---|---|---|---|
-| [x] | T741 | `spec`: `ship` сам перезапускает сбои инфраструктуры | Claude | да | — |
-| [x] | T742 | `spec` + `widgets` + `modules`: файл пинов репозитория и его исполнение в `ship` | Claude | да | — |
-| [x] | T743 | `canvas` + `app` + `infra`: пины выпуска `spec` и деплоя — по файлу | Claude | да | T742 |
-| [x] | T744 | `modules` + `api`: пины цепочки `module-kit` → `modules` → `api` — по файлу | Claude | да | T742 |
-| [x] | T745 | `spec`: `ship` ведёт независимые узлы рядом | Claude | да | T741, T742 |
-| [x] | T746 | `spec`: `spec` в отгрузке первым — только при смене формата или протокола | Claude | да | T745 |
-| [x] | T747 | `module-kit`: бинарники macOS arm64 — вне проверок, которых ждёт слияние | я + Claude | да | — |
-| [x] | T748 | `widgets`: свой предел времени у теста по всем векторам вида — проверкой до гейта | Claude | — | — |
-| [ ] | T749 | Закрытие эпика: гейт, отгрузка новым `ship`, замер | я + Claude | — | T741–T748 |
-
-#### T749. Закрытие эпика: гейт, отгрузка новым `ship`, замер
-
-- **Цель:** изменения E51 в `main` и в проде, отгруженные самим новым `ship`, и замер того, что он дал против E50.
-- **Сделать:** `xrepo gate` по всем тронутым репозиториям; тексты `pr-<repo>.md`; учёт эпика — архив, замер `just tokens-report --since <день начала T741> --row` в measurements 1.9, входящие (rule 13) — до отгрузки или в pull request `spec`, если он последний (T746); по «да» автора — `xrepo ship` из клона `.epics/e51/spec`: независимые узлы рядом (T745), цепочки по порядку, пины по файлам (T742–T744), сбои — перезапуском (T741), `spec` последним — формат и протокол не меняются (T746); деплой `infra` — по слову автора; каждая остановка руками — запись: что, почему, задача или долг. Замер отгрузки — время от первого pull request до деплоя, остановки руками, перезапуски — новой записью `docs/measurements.md`, база — отгрузка E50 по «Сделано (отгрузка)» T740.
-- **Риски:** первый настоящий прогон нового `ship` — его остановки чинятся в клоне `spec`, коммитом и `ship` снова; пины выпуска `spec` (T743, `canvas`) этой отгрузкой не проверяются, если `spec` идёт последним; собственный клон оркестратора получает новый `ship` только после слияния `spec` и `orchestrator sync`.
-- **Как проверить:** зелёные проверки каждого pull request; `site-check` `app` на проде, если был деплой; `just docs-check`.
-- **Разделы:** RUN.md, Epics; `tools/orchestrator/README.md` — раздел о `xrepo`; T740 (`docs/plan/E50.md`) — образец закрытия и его остановки.
+The last done epic is E51, [docs/plan/E51.md](docs/plan/E51.md).
