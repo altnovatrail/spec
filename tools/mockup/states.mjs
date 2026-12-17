@@ -89,6 +89,15 @@ function ownConsent(t, off) {
   const comet = t.c.state.kids.find((k) => k.name === "Comet");
   t.c.setState({ kids: t.c.state.kids.map((k) => (k.name === "Pebble" ? { ...k, own: false, self: true, ...(off ? { off: comet.off } : {}) } : k)) });
 }
+// What api gives of the children once a year has passed or their country raised its age of digital consent: Comet's profile shut
+// till the age is given again, CONSENT_NEED_AGE, and Juniper's open, age_check_due; with teen Pebble whose parent consented and who
+// now decides, CONSENT_GIVER_PARENT with CONSENT_NEED_OWN.
+function ageDue(t) {
+  t.c.setState({ kids: t.c.state.kids.map((k) => (k.name === "Comet" ? { ...k, need: "age" } : k.name === "Juniper" ? { ...k, due: true } : k)) });
+}
+function fromParent(t) {
+  t.c.setState({ kids: t.c.state.kids.map((k) => (k.name === "Pebble" ? { ...k, own: true, fromParent: true } : k)) });
+}
 // A child's made-up name, avatar, age and country, the steps of Add a learner up to the owner's mark: synthetic, no learner is real.
 function addKid(t, name, avatar, age) {
   t.v().ad.onName({ target: { value: name } });
@@ -251,6 +260,14 @@ export const STATES = [
   { name: "teen-consent-menu", title: "A teen who agreed: the profile's menu with Withdraw my consent", from: "teen-consent", shows: "Withdraw my consent", run: (t) => (t.v().oc.agree(), t.settle(), t.v().hs.toggleAccount()) },
   { name: "teen-consent-withdraw", title: "A teen's Withdraw your consent? from their own menu — Withdraw, Export first, Cancel", from: "teen-consent-menu", shows: "Withdraw your consent, Pebble?", run: (t) => t.v().hs.withdraw() },
   { name: "teen-consent-withdrawn", title: "The consent withdrawn: Who's learning? with two children, Add a learner open again", from: "teen-consent-withdraw", shows: "A child or a teen", run: (t) => (t.v().aq.yes(), t.settle()) },
+  // The age given again (RestateAge): a profile shut till then, past the PIN, by the steps of Add a learner from the age; and a teen
+  // whose parent consented, who now agrees or withdraws.
+  { name: "who-age-due", title: "Who's learning?: Comet's age to give again, the profile shut; Juniper's due, still open", from: "who-3", shows: "Age to give again", run: ageDue },
+  { name: "who-age-pin", title: "Who's learning?: a profile shut till its age is given again asks the PIN", from: "who-age-due", shows: "To give Comet’s age again.", run: (t) => t.v().profiles.find((p) => p.name === "Comet").pick() },
+  { name: "who-age", title: "The age given again: Age and country, step 1 of 2, the country the profile's", from: "who-age-pin", shows: "Comet’s age · 1 of 2", run: (t) => (whoPin(t), t.settle()) },
+  { name: "who-age-consent", title: "The age given again: the gist of parent-consent and the owner's mark, Give the age", from: "who-age", shows: "Give the age", run: (t) => (t.v().ad.toggleAge(), t.v().ad.ages.find((g) => g.n === "9").choose(), t.v().ad.ageNext(), t.v().ad.toggleMark()) },
+  { name: "teen-confirm", title: "A teen whose parent consented now decides: I agree, Not now, Withdraw my consent", from: "who-3", shows: "until now a parent’s consent stood for you", run: (t) => (fromParent(t), t.v().profiles.find((p) => p.name === "Pebble").pick()) },
+  { name: "teen-confirm-withdraw", title: "Withdraw my consent from the teen's consent: Withdraw your consent? — Withdraw, Export first, Cancel", from: "teen-confirm", shows: "Withdraw your consent, Pebble?", run: (t) => t.v().oc.withdraw() },
   { name: "home", title: "Home", from: "who", shows: "The tutor picks the skill", run: (t) => t.v().profiles[0].pick() },
   { name: "home-loading", title: "Home, while it is read", from: "home", shows: "Tasks from my paper", run: (t) => t.c.setState({ homeLoading: true }) },
   { name: "home-switch", title: "Home, the profile's menu: who is learning, Settings, Help, Sign out", from: "home", shows: "Switch learner", run: (t) => t.v().hs.toggleAccount() },
@@ -264,6 +281,7 @@ export const STATES = [
   { name: "settings-children", title: "Settings with two children: the profiles and Add a learner", from: "who-2", shows: "A child or a teen", run: toSettings },
   { name: "settings-full", title: "Settings with three children: Add a learner shut, with the count", from: "who-3", shows: "3 of 3 children. To add another, delete a profile in Settings.", run: toSettings },
   { name: "settings-child", title: "Settings: a child's page, Delete profile at its foot", from: "settings-full", shows: "Delete profile", run: (t) => t.v().st.profiles.find((p) => p.name === "Comet").open() },
+  { name: "settings-child-age", title: "Settings: a child's page with Age and country, a year past", from: "who-age-due", shows: "A year has passed since the age was given", run: (t) => (toSettings(t), t.v().st.profiles.find((p) => p.name === "Juniper").open()) },
   { name: "settings-delete", title: "Settings: Delete a child's profile? — Delete, Export first, Cancel", from: "settings-child", shows: "Delete Comet’s profile?", run: (t) => t.v().st.page.groups.at(-1).rows[0].go() },
   { name: "settings-delete-signin", title: "Settings: deleting a child's profile asks a fresh sign-in with Google", from: "settings-delete", shows: "Sign in again", run: (t) => t.v().aq.yes() },
   { name: "settings-deleted", title: "Settings: the child's profile deleted, Add a learner open again", from: "settings-delete-signin", shows: "A child or a teen", run: (t) => t.v().aq.google() },

@@ -287,6 +287,61 @@ test("three children at most: the count in place of the card, the mark, a teen's
   await close(teen.doc);
 });
 
+// The age given again, RestateAge: a profile shut till then opens with the PIN on the steps from the age, its country the profile's,
+// and Give the age with the owner's mark opens it; one only due stays open; from Settings the steps come back to the page; a teen
+// whose parent consented confirms or withdraws, and the withdrawal deletes the profile.
+test("the age given again: a shut profile past the PIN, Settings' row, and a teen whose parent consented", async () => {
+  const close = async (d) => (d.defaultView.close(), await new Promise((resolve) => setImmediate(resolve)));
+  const kid = (comp, name) => comp.state.kids.find((k) => k.name === name);
+
+  const due = await drawState("who-age-due", "ipad");
+  const v = due.app.vals("Main");
+  assert.deepEqual(v.profiles.slice(1).map((p) => [p.name, p.cap, p.locked]),
+    [["Comet", "Age to give again", true], ["Juniper", "Learner · age to give again", false], ["Pebble", "Waits for their own consent", false]]);
+  v.profiles.find((p) => p.name === "Juniper").pick();
+  assert.equal(due.app.find("Main")[0].comp.state.screen, "home", "a profile only due opens");
+  await close(due.doc);
+
+  const steps = await drawState("who-age-consent", "phone");
+  const comp = steps.app.find("Main")[0].comp, ad = () => steps.app.vals("Main").ad;
+  assert.deepEqual([comp.state.add.d.country, comp.state.add.d.age, ad().stepLbl], ["US", 9, "Comet’s age · 2 of 2"]);
+  ad().back();
+  assert.equal(ad().noBack, true, "no Back at the age: the steps start there");
+  ad().ageNext();
+  ad().toggleMark();
+  ad().create();
+  steps.app.settle();
+  assert.deepEqual([comp.state.screen, kid(comp, "Comet").need, kid(comp, "Comet").own], ["who", null, false], "Comet learns again");
+  await close(steps.doc);
+
+  const forgot = await drawState("who-age-pin", "ipad");
+  const fc = forgot.app.find("Main")[0].comp, fv = () => forgot.app.vals("Main");
+  fv().forgotPin();
+  fv().aq.google();
+  for (let i = 0; i < 2; i++) {
+    for (const k of "4321") fv().ad.keys.find((x) => x.label === k).go();
+    forgot.app.settle();
+  }
+  assert.deepEqual([fc.state.screen, fc.state.add.again, fc.state.add.id], ["add", true, "comet"], "a forgotten PIN set anew opens the steps of the age");
+  await close(forgot.doc);
+
+  const row = await drawState("settings-child-age", "ipad");
+  const rc = row.app.find("Main")[0].comp, st = () => row.app.vals("Main").st;
+  assert.equal(st().page.groups[1].rows[0].label, "Age and country");
+  st().page.groups[1].rows[0].go();
+  assert.deepEqual([rc.state.screen, rc.state.add.again, rc.state.add.from], ["add", true, "settings"]);
+  row.app.vals("Main").ad.close();
+  assert.deepEqual([rc.state.screen, rc.state.stWho], ["settings", "juniper"], "Close goes back to the page");
+  await close(row.doc);
+
+  const teen = await drawState("teen-confirm-withdraw", "ipad");
+  const tc = teen.app.find("Main")[0].comp;
+  teen.app.vals("Main").aq.yes();
+  teen.app.settle();
+  assert.deepEqual([tc.state.kids.map((k) => k.name), tc.state.screen], [["Comet", "Juniper"], "who"], "the withdrawal deletes Pebble's profile");
+  await close(teen.doc);
+});
+
 // Deactivation: a child's profile behind the PIN keeps its place and comes back as it was; the account by a fresh sign-in, its
 // screen at every sign-in, a profile deactivated on its own before still so once the account is back; a teen who agreed
 // themselves withdraws with no PIN; and the account's deletion leaves nothing of it.
@@ -317,7 +372,7 @@ test("deactivation: a child's profile behind the PIN, its muted card, the accoun
   const edits = await drawState("settings-child", "ipad");
   comp = edits.app.find("Main")[0].comp;
   const ev = () => edits.app.vals("Main");
-  ev().st.page.groups[1].rows[0].go();
+  ev().st.page.groups[2].rows[0].go();
   assert.equal(ev().st.saveOff, false, "a change not saved");
   ev().st.page.groups.at(-2).rows[0].go();
   ev().aq.yes();

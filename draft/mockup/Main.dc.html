@@ -2542,7 +2542,7 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
         <span>{{ad.markLabel}}</span>
       </button>
       <p style="align-self: stretch; margin: 6px 0 0; padding: 0 4px; font-size: 13px; line-height: 1.45; color: rgba(255,255,255,0.55); text-align: left">From the age of digital consent in their country, a teen agrees in their own profile instead.</p>
-      <button onClick="{{ad.create}}" disabled="{{ad.createOff}}" style="align-self: stretch; margin-top: 16px; height: 54px; border-radius: 27px; background: {{ad.createBtn.bg}}; color: {{ad.createBtn.fg}}; font-size: 18px; font-weight: 600; transition: background 0.2s">Create the profile</button>
+      <button onClick="{{ad.create}}" disabled="{{ad.createOff}}" style="align-self: stretch; margin-top: 16px; height: 54px; border-radius: 27px; background: {{ad.createBtn.bg}}; color: {{ad.createBtn.fg}}; font-size: 18px; font-weight: 600; transition: background 0.2s">{{ad.createCap}}</button>
     </sc-if>
 
     <!-- The answer for a learner from the age of digital consent of their country: the profile made, waiting for their own consent. -->
@@ -2645,6 +2645,10 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
     <p style="align-self: stretch; margin: 2px 0 0; padding: 0 4px; font-size: 13px; line-height: 1.45; color: rgba(255,255,255,0.55); text-align: left">You can withdraw it any time, in one step, from your profile’s menu: that deletes your profile and its data.</p>
     <button onClick="{{oc.agree}}" disabled="{{oc.loading}}" style="align-self: stretch; margin-top: 16px; height: 54px; border-radius: 27px; background: {{oc.agreeBtn.bg}}; color: {{oc.agreeBtn.fg}}; font-size: 18px; font-weight: 600; transition: background 0.2s">I agree</button>
     <button onClick="{{oc.notNow}}" style="margin-top: 6px; height: 44px; padding: 0 16px; border-radius: 22px; font-size: 16px; font-weight: 600; color: #8FB8FF">Not now</button>
+    <!-- A parent's consent stands and the teen's own is asked: they may withdraw it instead, which deletes the profile (WithdrawOwnConsent). -->
+    <sc-if value="{{oc.before}}" hint-placeholder-val="{{ false }}">
+      <button onClick="{{oc.withdraw}}" style="height: 44px; padding: 0 16px; border-radius: 22px; font-size: 16px; font-weight: 600; color: #FF8A80">Withdraw my consent</button>
+    </sc-if>
   </div>
 </div>
 </sc-if>
@@ -5222,7 +5226,8 @@ class Component extends DCLogic {
   }
   // The owner first, then the children in the order they were added.
   profilesNow() {
-    return [this.owner()].concat((this.state.kids || []).map((k) => ({ ...k, cap: k.off ? 'Deactivated' : k.own ? 'Waits for their own consent' : 'Learner' })));
+    return [this.owner()].concat((this.state.kids || []).map((k) => ({ ...k, cap: k.off ? 'Deactivated' : k.need === 'age' ? 'Age to give again' : k.need === 'parent' ? 'Waits for a grown-up’s consent'
+      : k.own ? 'Waits for their own consent' : k.due ? 'Learner · age to give again' : 'Learner' })));
   }
   // A request of the account's: at once the clear cover, which takes no second press, after 0.3 s the window of what is being done,
   // and the answer.
@@ -5244,6 +5249,27 @@ class Component extends DCLogic {
     this.setState({ screen: 'add', stDel: null, pinOpen: false, pin: '', add: { from: 'who', reset: true, step: 'pin1', pop: null, buf: '', first: '', err: '', mark: false, id: null,
       d: { name: '', avatar: null, lang: 'en', age: null, country: this.state.ownerCountry || 'US' } } });
   }
+  // The age and the country given again, RestateAge, for a child's profile — from "Who's learning?" past the PIN, or from its page in
+  // Settings —: the steps of Add a learner from the age, its country at first, then the owner's mark.
+  startAge(id, from) {
+    const k = (this.state.kids || []).find((x) => x.id === id);
+    if (k) this.setState(this.ageSteps(k, from));
+  }
+  ageSteps(k, from) {
+    return { screen: 'add', pinOpen: false, pin: '', add: { from, again: true, id: k.id, step: 'age', pop: null, buf: '', first: '', err: '', mark: false,
+      d: { name: k.name, avatar: k.avatar, lang: k.lang, age: null, country: k.country } } };
+  }
+  // RestateAge with the owner's mark: the demo's api works the category out again; a learner from the age of digital consent of
+  // their country waits for their own consent, which the last screen says, and a younger one learns at once.
+  ageGive() {
+    if (this.state.acctBusy) return;
+    const a = this.state.add, d = a.d, own = d.age >= (CONSENT_AGE[d.country] || 18);
+    this.acctReq('Giving the age…', (s) => {
+      const kids = (s.kids || []).map((k) => (k.id === a.id ? { ...k, country: d.country, need: null, due: false, own, fromParent: own } : k));
+      if (own) return { kids, add: { ...s.add, step: 'teen' } };
+      return a.from === 'settings' ? { kids, screen: 'settings', add: null, stPage: 'profile', stWho: a.id, stRoot: false } : { kids, screen: 'who', add: null };
+    });
+  }
   addSet(o) { this.setState({ add: { ...this.state.add, ...o } }); }
   addDraft(o) { this.addSet({ d: { ...this.state.add.d, ...o }, pop: null }); }
   // Back where the adding began: "Who's learning?", or Settings on the new child's page.
@@ -5263,9 +5289,10 @@ class Component extends DCLogic {
     this.later(() => {
       if (a.step === 'pin1') return this.addSet({ step: 'pin2', first: buf, buf: '' });
       if (buf !== a.first) return this.addSet({ step: 'pin1', first: '', buf: '', err: 'The two PINs differ. Set it again.' });
-      // A new PIN by a fresh sign-in, ResetPin, opens what the PIN was asked for — the steps of adding at the name, a deactivated
+      // A new PIN by a fresh sign-in, ResetPin, opens what the PIN was asked for — the steps of adding at the name, those of the age, a deactivated
       // profile's question, else the owner's home —; the first, SetPin, the steps of the child.
       if (a.reset) return this.acctReq('Setting the PIN…', (s) => (s.pinFor === 'add' ? { pinSet: true, add: { ...s.add, reset: false, step: 'name', first: '', buf: '' } }
+        : s.pinFor === 'age' ? { pinSet: true, ...this.ageSteps((s.kids || []).find((x) => x.id === s.pinKid), 'who') }
         : s.pinFor === 'off' ? { pinSet: true, add: null, screen: 'who', stDel: { kind: 'kid', id: s.pinKid, step: 'ask' } }
         : { pinSet: true, add: null, learner: 'owner', screen: 'home', chat: [] }));
       this.acctReq('Setting the PIN…', (s) => ({ pinSet: true, add: { ...s.add, step: 'name', first: '', buf: '' } }));
@@ -5301,7 +5328,12 @@ class Component extends DCLogic {
   // is read —, "I agree", GiveOwnConsent behind the cover and then the profile's home, and "Not now", back to "Who's learning?".
   ownConsentVals(s) {
     const k = (s.kids || []).find((x) => x.id === s.learner), name = k ? k.name : '', loading = !!s.ocLoading;
-    return { region: name + '’s consent', av: AV(k ? k.avatar : null), lede: name + ', read what NovaTrail keeps, and why, before you agree.',
+    const before = !!(k && k.fromParent), inCountry = k && k.country !== 'US' ? (COUNTRIES.find((c) => c[0] === k.country) || COUNTRIES[0])[1] : 'the United States';
+    return { region: name + '’s consent', av: AV(k ? k.avatar : null),
+      lede: before ? name + ', until now a parent’s consent stood for you. At your age in ' + inCountry + ', you decide: read what NovaTrail keeps, and why, then agree or withdraw it.'
+        : name + ', read what NovaTrail keeps, and why, before you agree.',
+      // A parent's consent stands, and the profile waits for the teen's own: WithdrawOwnConsent, its question, deletes the profile.
+      before, withdraw: () => k && this.setState({ stDel: { kind: 'withdraw', id: k.id, step: 'ask' } }),
       gist: TEEN_GIST, loading, ready: !loading,
       agreeBtn: loading ? { bg: 'rgba(255,255,255,0.12)', fg: 'rgba(255,255,255,0.5)' } : { bg: '#2B66F6', fg: '#FFFFFF' },
       agree: () => !loading && k && this.acctReq('Giving the consent…', (st) => ({ kids: (st.kids || []).map((x) => (x.id === k.id ? { ...x, own: false, self: true } : x)), screen: 'home' })),
@@ -5338,6 +5370,7 @@ class Component extends DCLogic {
     this.setState({ pin });
     if (pin.length !== 4) return;
     this.later(() => (this.state.pinFor === 'add' ? this.startAdd('who')
+      : this.state.pinFor === 'age' ? this.startAge(this.state.pinKid, 'who')
       : this.state.pinFor === 'off' ? this.setState({ pin: '', pinOpen: false, stDel: { kind: 'kid', id: this.state.pinKid, step: 'ask' } }) : this.setState({ pin: '', pinOpen: false, learner: 'owner', screen: 'home', chat: [] })), 260);
   }
 
@@ -6928,10 +6961,11 @@ class Component extends DCLogic {
     const pick = (on) => ({ bg: on ? 'rgba(0,113,227,0.10)' : 'transparent', ring: on ? '0 0 0 3px #FFFFFF, 0 0 0 5px #0071E3' : 'none' });
     const kid = (s.kids || []).find((k) => k.id === a.id) || { name, avatar: d.avatar };
     return {
-      stepLbl: pin ? (a.reset ? 'A new PIN' : 'Before the first child') : n ? 'Add a learner · ' + n + ' of 3' : 'Add a learner',
-      hasBack: step === 'pin2' || step === 'age' || step === 'consent', noBack: !(step === 'pin2' || step === 'age' || step === 'consent'),
+      stepLbl: pin ? (a.reset ? 'A new PIN' : 'Before the first child') : a.again ? (step === 'teen' ? name + '’s age' : name + '’s age · ' + (n - 1) + ' of 2')
+        : n ? 'Add a learner · ' + n + ' of 3' : 'Add a learner',
+      hasBack: step === 'pin2' || (step === 'age' && !a.again) || step === 'consent', noBack: !(step === 'pin2' || (step === 'age' && !a.again) || step === 'consent'),
       back: () => this.addSet({ step: { pin2: 'pin1', age: 'name', consent: 'age' }[this.state.add.step], buf: '', first: '', err: '', pop: null }),
-      close: () => this.addEnd(step === 'teen' ? a.id : null),
+      close: () => this.addEnd(step === 'teen' || a.again ? a.id : null),
       isPin: pin, isName: step === 'name', isAge: step === 'age', isConsent: step === 'consent', isTeen: step === 'teen',
       // SetPin: four digits, twice.
       pinTitle: step === 'pin2' ? 'Enter the PIN again' : a.reset ? 'Set a new PIN' : 'Set a PIN for grown-ups',
@@ -6961,10 +6995,12 @@ class Component extends DCLogic {
       gist: PARENT_GIST, markLabel: 'I am ' + name + '’s parent or legal guardian and I agree', mark: a.mark,
       markBg: a.mark ? '#0071E3' : 'transparent', markBd: a.mark ? 'none' : 'inset 0 0 0 1.5px rgba(255,255,255,0.55)', markTick: a.mark ? 'visible' : 'hidden',
       toggleMark: () => this.addSet({ mark: !this.state.add.mark }),
-      createOff: !a.mark, createBtn: go(a.mark), create: () => this.state.add.mark && this.addCreate(),
+      createOff: !a.mark, createBtn: go(a.mark), create: () => this.state.add.mark && (this.state.add.again ? this.ageGive() : this.addCreate()),
+      createCap: a.again ? 'Give the age' : 'Create the profile',
       // A learner from the age of digital consent of their country: the profile made, waiting for their own consent.
       teenAv: AV(kid.avatar || AVATARS[0].id), teenTitle: kid.name + ' agrees in their profile',
-      teenLine: 'At ' + kid.name + '’s age in ' + inCountry + ', a learner decides about their own data. The profile is made; before the first task, ' + kid.name + ' reads what NovaTrail keeps and agrees in it.',
+      teenLine: 'At ' + kid.name + '’s age in ' + inCountry + ', a learner decides about their own data. ' + (a.again ? 'Before the next task, ' + kid.name + ' reads what NovaTrail keeps and agrees in their profile, or withdraws the consent.'
+        : 'The profile is made; before the first task, ' + kid.name + ' reads what NovaTrail keeps and agrees in it.'),
       teenDone: () => this.addEnd(a.id)
     };
   }
@@ -7010,9 +7046,14 @@ class Component extends DCLogic {
         sub: who.owner ? 'Your profile · grown-up' : kidSub(who),
         groups: [
           g('', [nav('Name', form.name || who.name)]),
+        ].concat(child ? [
+          // RestateAge, by the steps of Add a learner from the age: the country is the profile's, the age none, since none is kept.
+          g('', [nav('Age and country', (COUNTRIES.find((c) => c[0] === who.country) || COUNTRIES[0])[1], () => this.startAge(who.id, 'settings'))],
+            who.due ? 'A year has passed since the age was given: give it again. Only the age category is kept, never the age.'
+              : 'Only the age category is kept, never the age. Give it again when the country changes.')] : []).concat([
           g('Hints', [check('Questions only', 'The tutor asks about a step of the work', form.hints === 'questions', set('hints', 'questions')),
             check('Show where', 'After “Not yet” the tutor also underlines where the mistake is — and corrects nothing', form.hints === 'where', set('hints', 'where'))]),
-        ].concat([
+        ]).concat([
           g('Voice', [sw('Read the tutor’s words aloud', form.voice, set('voice', !form.voice))].concat(form.voice
             ? [seg('Speed', [['Normal', form.speed === 'normal', set('speed', 'normal')], ['Slow', form.speed === 'slow', set('speed', 'slow')]])] : []),
           'A voice of this ' + dev + ' reads the words: choose it in This device. With a screen reader, turn this off.'),
@@ -7525,19 +7566,20 @@ class Component extends DCLogic {
       // The owner's profile opens without the PIN while the account holds no child's profile.
       // A deactivated child's card, muted, opens its own window: behind the PIN, but for a teen who agreed themselves.
       profiles: this.profilesNow().map((p) => {
-        const off = !!p.off, pinned = (!!p.owner && locked) || (off && !p.self);
+        const off = !!p.off, closed = !off && !!p.need, pinned = (!!p.owner && locked) || (off && !p.self) || closed;
         return { ...p, grad: AV(p.avatar).grad, glyph: AV(p.avatar).glyph, locked: pinned,
           cardBg: off ? 'rgba(22,26,61,0.75)' : '#161A3D', cardBd: off ? '1px dashed rgba(255,255,255,0.3)' : '1px solid rgba(255,255,255,0.14)', dim: off ? 1 : 0,
           startCap: off ? 'Open' : 'Start', startBg: off ? 'rgba(255,255,255,0.14)' : '#2B66F6', startRing: off ? 'inset 0 0 0 1px rgba(255,255,255,0.3)' : 'none',
-          aria: p.owner ? p.name + ', your profile' + (locked ? ', opens with the PIN' : '') : p.name + (off ? ', deactivated' + (pinned ? ', opens with the PIN' : '') : ''),
+          aria: p.owner ? p.name + ', your profile' + (locked ? ', opens with the PIN' : '') : p.name + (off ? ', deactivated' + (pinned ? ', opens with the PIN' : '') : closed ? ', opens with the PIN' : ''),
           pick: () => (p.owner && locked ? this.setState({ pinOpen: true, pin: '', pinFor: 'owner' })
             : off ? (pinned ? this.setState({ pinOpen: true, pin: '', pinFor: 'off', pinKid: p.id }) : this.setState({ stDel: { kind: 'own', id: p.id, step: 'ask' } }))
+            : closed ? this.setState({ pinOpen: true, pin: '', pinFor: 'age', pinKid: p.id })
             : p.own ? this.setState({ learner: p.id, screen: 'own', ocLoading: false, chat: [] })
             : this.setState({ learner: p.id, screen: 'home', chat: [] })) };
       }),
       // "Add a learner": behind the PIN once it is set, its first step setting it while it is not.
       openAdd: () => (this.state.pinSet ? this.setState({ pinOpen: true, pin: '', pinFor: 'add' }) : this.startAdd('who')),
-      pinWhyLine: s.pinFor === 'add' ? 'To add a learner.' : s.pinFor === 'off' ? ((k) => (k ? 'To open ' + k.name + '’s deactivated profile.' : 'To open a deactivated profile.'))(kids.find((x) => x.id === s.pinKid)) : 'Your profile opens with the grown-ups’ PIN while children learn on this ' + this.devName() + '.',
+      pinWhyLine: s.pinFor === 'add' ? 'To add a learner.' : s.pinFor === 'age' ? ((k) => 'To give ' + (k ? k.name : 'the learner') + '’s age again.')(kids.find((x) => x.id === s.pinKid)) : s.pinFor === 'off' ? ((k) => (k ? 'To open ' + k.name + '’s deactivated profile.' : 'To open a deactivated profile.'))(kids.find((x) => x.id === s.pinKid)) : 'Your profile opens with the grown-ups’ PIN while children learn on this ' + this.devName() + '.',
       isAdd: s.screen === 'add' && !!s.add, ad: this.addVals(s), aq: this.aqVals(s),
       isOwnConsent: s.screen === 'own', oc: this.ownConsentVals(s),
       // A deactivated account, after sign-in: Reactivate and the deletion by a fresh sign-in; a teen who agreed themselves withdraws here too.
