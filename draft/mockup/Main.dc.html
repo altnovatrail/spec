@@ -130,6 +130,9 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
 /* The owner's profile and "Who's learning?": one column; the profiles' cards two by two. */
 .nt-phone .ph-owncol{left:16px!important;right:16px!important;width:auto!important;margin-left:0!important;top:76px!important;padding:28px 20px 24px!important;border-radius:28px!important}
 .nt-phone .ph-owncol>div:first-child{font-size:32px!important;line-height:40px!important;letter-spacing:-0.6px!important}
+/* Add a learner on the phone: the steps of the card under the owner profile's rules, their headings as its, the gist's frame lower. */
+.nt-phone .ph-addh{font-size:32px!important;line-height:40px!important;letter-spacing:-0.6px!important}
+.nt-phone .ph-gistbox{max-height:168px!important}
 .ph-own .chat-in::placeholder{color:rgba(255,255,255,0.55)}
 /* Over the dark sky a pop-over is opaque white: at 0.96 or 0.98 the sky shows through it. */
 .nt-phone .ph-own .ph-sheet{background:#FFFFFF!important}
@@ -2389,13 +2392,15 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
         <span class="ph-pstart" style="padding: 12px 32px; border-radius: 999px; background: #2B66F6; font-size: 16px; font-weight: 600">Start</span>
       </button>
     </sc-for>
-    <!-- Shown but not open in the first slice: a child's profile waits for a parent's consent, epic E4 of app (R148). -->
-    <button onClick="{{openAdd}}" disabled="{{addOff}}" aria-describedby="nt-add-why" class="pf ph-pcard ph-addp" style="width: {{whoCardW}}px; height: 380px; flex: none; border-radius: 36px; box-sizing: border-box; padding: 0 28px; background: rgba(255,255,255,0.12); -webkit-backdrop-filter: blur(30px); backdrop-filter: blur(30px); border: 1px solid rgba(255,255,255,0.25); color: #FFFFFF; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; text-align: center">
+    <!-- Behind the PIN once it is set; at three children the card is gone, and the count under the title says why. -->
+    <sc-if value="{{showAdd}}" hint-placeholder-val="{{ true }}">
+    <button onClick="{{openAdd}}" aria-describedby="nt-add-why" class="pf ph-pcard ph-addp" style="width: {{whoCardW}}px; height: 380px; flex: none; border-radius: 36px; box-sizing: border-box; padding: 0 28px; background: rgba(255,255,255,0.12); -webkit-backdrop-filter: blur(30px); backdrop-filter: blur(30px); border: 1px solid rgba(255,255,255,0.25); color: #FFFFFF; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; text-align: center">
       <span class="ph-addring" style="flex: none; width: 110px; height: 110px; border-radius: 55px; box-sizing: border-box; border: 2px dashed rgba(255,255,255,0.35); color: rgba(255,255,255,0.55); display: flex; align-items: center; justify-content: center">
         <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
       </span>
-      <span style="display: flex; flex-direction: column; gap: 8px"><span class="ph-addname" style="font-size: 22px; font-weight: 600; color: {{addFg}}">Add a learner</span><span id="nt-add-why" class="ph-addwhy" style="font-size: 14px; line-height: 1.45; color: rgba(255,255,255,0.9)">{{addCap}}</span></span>
+      <span style="display: flex; flex-direction: column; gap: 8px"><span class="ph-addname" style="font-size: 22px; font-weight: 600">Add a learner</span><span id="nt-add-why" class="ph-addwhy" style="font-size: 14px; line-height: 1.45; color: rgba(255,255,255,0.9)">A child or a teen</span></span>
     </button>
+    </sc-if>
   </div>
   <!-- A switch of the demo, not of the app: the first slice, or what epics E4 of app and E11 bring. -->
   <div class="glass ph-demo" style="position: absolute; left: 50%; top: 690px; transform: translateX(-50%); height: 52px; border-radius: 26px; padding: 4px; box-sizing: border-box; display: flex; align-items: center; gap: 2px; color: #1D1D1F">
@@ -2404,35 +2409,13 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
     <button onClick="{{sliceLater}}" aria-pressed="{{isLater}}" style="height: 44px; padding: 0 14px; border-radius: 22px; font-size: 13px; font-weight: 600; white-space: nowrap; background: {{sl.later.bg}}; box-shadow: {{sl.later.sh}}"><span class="pad-only">Later · E4 app, E5</span><span class="ph-only">Later · E4, E5</span></button>
   </div>
 
-  <sc-if value="{{addOpen}}" hint-placeholder-val="{{ false }}">
-    <button aria-label="Close" onClick="{{closeAdd}}" style="position: absolute; inset: 0; background: rgba(0,0,0,0.22); cursor: default"></button>
-    <div class="nt-pop ph-sheet ph-sheetx" style="position: absolute; left: 50%; top: 50%; width: 520px; margin: -250px 0 0 -260px; border-radius: 28px; background: #FFFFFF; box-shadow: 0 30px 80px rgba(0,0,0,0.25); padding: 28px; box-sizing: border-box; transform-origin: 50% 50%">
-      <button class="ib tip tip-bl ph-only ph-x" aria-label="Close" data-tip="Close" onClick="{{closeAdd}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
-      <div style="font-size: 24px; font-weight: 700; letter-spacing: -0.4px">Add a learner</div>
-      <div style="margin-top: 6px; font-size: 14.5px; line-height: 1.4; color: #6E6E73">A child’s profile appears only after a parent’s consent is checked.</div>
-      <div style="margin-top: 20px; display: flex; flex-direction: column; gap: 14px">
-        <sc-for list="{{addSteps}}" as="st" hint-placeholder-count="4">
-          <div style="display: flex; gap: 14px; align-items: flex-start">
-            <span style="flex: none; width: 28px; height: 28px; border-radius: 14px; background: rgba(0,113,227,0.10); color: #0071E3; font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{st.n}}</span>
-            <span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 600">{{st.t}}</span><span style="font-size: 13px; line-height: 1.4; color: #6E6E73">{{st.s}}</span></span>
-          </div>
-        </sc-for>
-      </div>
-      <div style="margin-top: 18px; padding: 10px 12px; border-radius: 12px; background: #F5F5F7; font-size: 12.5px; line-height: 1.4; color: #3A3A3C">From the age of digital consent in their country, a teen agrees in their own profile instead.</div>
-      <div style="margin-top: 22px; display: flex; justify-content: flex-end; gap: 10px">
-        <button onClick="{{closeAdd}}" style="height: 44px; padding: 0 18px; border-radius: 22px; font-size: 15px; font-weight: 600; color: #0071E3">Not now</button>
-        <button onClick="{{closeAdd}}" style="height: 44px; padding: 0 22px; border-radius: 22px; background: #0071E3; color: #FFFFFF; font-size: 15px; font-weight: 600">Start</button>
-      </div>
-    </div>
-  </sc-if>
-
   <sc-if value="{{pinOpen}}" hint-placeholder-val="{{ false }}">
     <button aria-label="Close" onClick="{{closePin}}" style="position: absolute; inset: 0; background: rgba(0,0,0,0.22); cursor: default"></button>
     <div class="nt-pop ph-sheet ph-sheetx" style="position: absolute; left: 50%; top: 50%; width: 340px; margin: -262px 0 0 -170px; border-radius: 30px; background: rgba(255,255,255,0.96); box-shadow: 0 30px 80px rgba(0,0,0,0.25); padding: 26px 26px 20px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; transform-origin: 50% 50%">
       <button class="ib tip tip-bl ph-only ph-x" aria-label="Close" data-tip="Close" onClick="{{closePin}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
       <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1D1D1F" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg>
       <div style="margin-top: 10px; font-size: 19px; font-weight: 700">Enter your PIN</div>
-      <div style="margin-top: 4px; font-size: 13px; color: #6E6E73; text-align: center">Your profile opens with the grown-ups’ PIN while children learn on this {{devName}}.</div>
+      <div style="margin-top: 4px; font-size: 13px; color: #6E6E73; text-align: center">{{pinWhyLine}}</div>
       <div style="margin: 18px 0 16px; display: flex; gap: 14px">
         <sc-for list="{{pinDots}}" as="d" hint-placeholder-count="4">
           <span style="width: 13px; height: 13px; border-radius: 7px; box-sizing: border-box; border: 1.5px solid #1D1D1F; background: {{d.bg}}; transition: background 0.1s"></span>
@@ -2444,6 +2427,168 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
         </sc-for>
       </div>
       <button onClick="{{signOut}}" style="margin-top: 8px; height: 44px; padding: 0 12px; border-radius: 22px; font-size: 13px; color: #0071E3">Forgot the PIN? Sign in again</button>
+    </div>
+  </sc-if>
+</div>
+</sc-if>
+
+<!-- ============ Add a learner: the PIN at the first child, the made-up name, the age and the country, and the owner's mark ============ -->
+<!-- The sky of "Who's learning?" and the dark card of the owner's profile: its bar — Back, the step, Close —, then one step at a time. "Create the profile" sends RequestChildConsent with the owner's mark and CreateChildProfile right after it; a learner from the age of digital consent of their country gets a profile that waits for their own consent, which the last screen says. -->
+<sc-if value="{{isAdd}}" hint-placeholder-val="{{ false }}">
+<div class="ph-who ph-own" style="position: absolute; inset: 0; overflow: hidden; color: #FFFFFF; background-color: #0B0D2E; background-image: radial-gradient(circle at 18% 28%, #5B5FE0 0, rgba(91,95,224,0) 38%), radial-gradient(circle at 88% 42%, #0A6BD6 0, rgba(10,107,214,0) 34%), radial-gradient(circle at 8% 100%, #B8325A 0, rgba(184,50,90,0) 34%), radial-gradient(circle at 58% 108%, #E0901E 0, rgba(224,144,30,0) 44%)">
+  <div aria-hidden="true">
+    <sc-for list="{{whoStars}}" as="st" hint-placeholder-count="6">
+      <span style="position: absolute; left: {{st.x}}px; top: {{st.y}}px; width: {{st.r}}px; height: {{st.r}}px; border-radius: 50%; background: rgba(255,255,255,{{st.a}}); box-shadow: {{st.sh}}"></span>
+    </sc-for>
+  </div>
+  <div class="ph-whobrand" style="position: absolute; left: 0; right: 0; top: 50px; height: 44px; display: flex; justify-content: center; align-items: center; gap: 10px; font-size: 22px; font-weight: 700; letter-spacing: -0.3px; pointer-events: none">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="#7B7FFF" aria-hidden="true"><path d="M12 4l1.9 6.1 6.1 1.9-6.1 1.9L12 20l-1.9-6.1L4 12l6.1-1.9z"></path></svg>
+    <span>NovaTrail</span>
+  </div>
+  <div class="ph-owncol" role="region" aria-label="Add a learner" style="position: absolute; left: 50%; top: 118px; width: 520px; margin-left: -260px; padding: 24px 32px 32px; border-radius: 36px; box-sizing: border-box; background: #161A3D; border: 1px solid rgba(255,255,255,0.12); box-shadow: 0 30px 80px rgba(0,0,0,0.35); display: flex; flex-direction: column; align-items: center; text-align: center">
+    <header style="align-self: stretch; height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 8px">
+      <sc-if value="{{ad.hasBack}}" hint-placeholder-val="{{ false }}">
+        <button onClick="{{ad.back}}" style="height: 44px; padding: 0 10px 0 2px; border-radius: 22px; display: flex; align-items: center; gap: 2px; font-size: 16px; font-weight: 600; color: #8FB8FF"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>Back</button>
+      </sc-if>
+      <sc-if value="{{ad.noBack}}" hint-placeholder-val="{{ true }}"><span style="width: 44px"></span></sc-if>
+      <span style="font-size: 13px; font-weight: 600; letter-spacing: 0.2px; color: rgba(255,255,255,0.7)">{{ad.stepLbl}}</span>
+      <button class="tip tip-bl" onClick="{{ad.close}}" aria-label="Close" data-tip="Close" style="width: 44px; height: 44px; border-radius: 22px; display: flex; align-items: center; justify-content: center; color: rgba(255,255,255,0.8)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+    </header>
+
+    <!-- SetPin, at the first child: four digits, then the same four again. -->
+    <sc-if value="{{ad.isPin}}" hint-placeholder-val="{{ false }}">
+      <svg style="margin-top: 4px" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg>
+      <h1 class="ph-addh" style="margin: 10px 0 0; font-size: 32px; font-weight: 700; letter-spacing: -0.6px; line-height: 40px">{{ad.pinTitle}}</h1>
+      <p style="margin: 8px 0 0; max-width: 380px; font-size: 15px; line-height: 1.45; color: rgba(255,255,255,0.7)">{{ad.pinLine}}</p>
+      <div style="margin: 20px 0 8px; display: flex; gap: 14px" aria-hidden="true">
+        <sc-for list="{{ad.dots}}" as="d" hint-placeholder-count="4">
+          <span style="width: 13px; height: 13px; border-radius: 7px; box-sizing: border-box; border: 1.5px solid #FFFFFF; background: {{d.bg}}; transition: background 0.1s"></span>
+        </sc-for>
+      </div>
+      <div role="status" style="min-height: 20px; font-size: 14px; color: #FF8A80">{{ad.pinErr}}</div>
+      <div style="margin-top: 6px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 18px">
+        <sc-for list="{{ad.keys}}" as="k" hint-placeholder-count="12">
+          <button onClick="{{k.go}}" aria-label="{{k.aria}}" style="width: 68px; height: 68px; border-radius: 34px; background: {{k.bg}}; font-size: 28px; font-weight: 400; color: #FFFFFF; display: flex; align-items: center; justify-content: center; visibility: {{k.vis}}">{{k.label}}</button>
+        </sc-for>
+      </div>
+    </sc-if>
+
+    <!-- The made-up name, the avatar of the set and the language of the profile's screens. -->
+    <sc-if value="{{ad.isName}}" hint-placeholder-val="{{ true }}">
+      <h1 class="ph-addh" style="margin: 8px 0 0; font-size: 40px; font-weight: 700; letter-spacing: -0.8px; line-height: 48px">A new learner</h1>
+      <span style="margin-top: 18px; width: 120px; height: 120px; border-radius: 60px; background: {{ad.av.grad}}; color: #FFFFFF; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 10px rgba(255,255,255,0.08), 0 20px 50px rgba(30,90,230,0.45)">
+        <svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ad.av.glyph}}"></path></svg>
+      </span>
+      <button onClick="{{ad.toggleAv}}" aria-expanded="{{ad.avOpen}}" style="height: 44px; padding: 0 16px; border-radius: 22px; font-size: 16px; font-weight: 600; color: #8FB8FF">{{ad.avBtn}}</button>
+      <div style="align-self: stretch; margin-top: 14px; border-radius: 18px; background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.1); overflow: hidden; text-align: left">
+        <label style="display: flex; align-items: center; gap: 24px; height: 58px; padding: 0 20px">
+          <span style="flex: none; width: 84px; font-size: 17px; font-weight: 600">Name</span>
+          <input class="chat-in" placeholder="A made-up name" maxlength="30" value="{{ad.name}}" onChange="{{ad.onName}}" style="flex: 1; min-width: 0; height: 44px; border: 0; outline: 0; padding: 0; background: transparent; font: inherit; font-size: 17px; color: rgba(255,255,255,0.85); user-select: text; -webkit-user-select: text">
+        </label>
+        <button onClick="{{ad.toggleLang}}" aria-expanded="{{ad.langOpen}}" style="width: 100%; display: flex; align-items: center; gap: 24px; height: 58px; padding: 0 18px 0 20px; border-top: 1px solid rgba(255,255,255,0.1); text-align: left">
+          <span style="flex: none; width: 84px; font-size: 17px; font-weight: 600">Language</span>
+          <span style="flex: 1; font-size: 17px; color: rgba(255,255,255,0.85)">{{ad.langName}}</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg>
+        </button>
+      </div>
+      <p style="align-self: stretch; margin: 14px 0 0; padding: 0 4px; font-size: 13px; line-height: 1.45; color: rgba(255,255,255,0.55); text-align: left">A made-up name, never a real one: it shows on the profile and its work. The language is that of the profile’s screens.</p>
+      <button onClick="{{ad.nameNext}}" disabled="{{ad.nameOff}}" style="align-self: stretch; margin-top: 20px; height: 54px; border-radius: 27px; background: {{ad.nameBtn.bg}}; color: {{ad.nameBtn.fg}}; font-size: 18px; font-weight: 600; transition: background 0.2s">Continue</button>
+    </sc-if>
+
+    <!-- The age in years and the country: api works out the age category from them and keeps the age nowhere. -->
+    <sc-if value="{{ad.isAge}}" hint-placeholder-val="{{ false }}">
+      <h1 class="ph-addh" style="margin: 8px 0 0; font-size: 40px; font-weight: 700; letter-spacing: -0.8px; line-height: 48px">Age and country</h1>
+      <p style="margin: 6px 0 0; font-size: 16px; line-height: 22px; color: rgba(255,255,255,0.7)">{{ad.ageLede}}</p>
+      <div style="align-self: stretch; margin-top: 18px; border-radius: 18px; background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.1); overflow: hidden; text-align: left">
+        <button onClick="{{ad.toggleAge}}" aria-expanded="{{ad.ageOpen}}" style="width: 100%; display: flex; align-items: center; gap: 24px; height: 58px; padding: 0 18px 0 20px; text-align: left">
+          <span style="flex: none; width: 84px; font-size: 17px; font-weight: 600">Age</span>
+          <span style="flex: 1; font-size: 17px; color: {{ad.ageFg}}">{{ad.ageName}}</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg>
+        </button>
+        <button onClick="{{ad.toggleCountry}}" aria-expanded="{{ad.countryOpen}}" style="width: 100%; display: flex; align-items: center; gap: 24px; height: 58px; padding: 0 18px 0 20px; border-top: 1px solid rgba(255,255,255,0.1); text-align: left">
+          <span style="flex: none; width: 84px; font-size: 17px; font-weight: 600">Country</span>
+          <span style="flex: 1; font-size: 17px; color: rgba(255,255,255,0.85)">{{ad.countryName}}</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg>
+        </button>
+      </div>
+      <p style="align-self: stretch; margin: 14px 0 0; padding: 0 4px; font-size: 13px; line-height: 1.45; color: rgba(255,255,255,0.55); text-align: left">We keep only the age category, never the age or a date of birth. From the age of digital consent in their country, a teen agrees in their own profile.</p>
+      <button onClick="{{ad.ageNext}}" disabled="{{ad.ageOff}}" style="align-self: stretch; margin-top: 20px; height: 54px; border-radius: 27px; background: {{ad.ageBtn.bg}}; color: {{ad.ageBtn.fg}}; font-size: 18px; font-weight: 600; transition: background 0.2s">Continue</button>
+    </sc-if>
+
+    <!-- The owner's mark under parent-consent: its gist, word for word, in a frame that scrolls, and the mark that lights Create. -->
+    <sc-if value="{{ad.isConsent}}" hint-placeholder-val="{{ false }}">
+      <h1 class="ph-addh" style="margin: 8px 0 0; font-size: 40px; font-weight: 700; letter-spacing: -0.8px; line-height: 48px">A parent’s consent</h1>
+      <p style="margin: 6px 0 0; font-size: 15px; line-height: 1.4; color: rgba(255,255,255,0.7)">Read what NovaTrail keeps, and why, before you agree.</p>
+      <div class="ph-gistbox" role="region" aria-label="The gist of the parent’s consent" tabindex="0" style="align-self: stretch; margin-top: 14px; max-height: 196px; overflow-y: auto; padding: 14px 16px; border-radius: 18px; box-sizing: border-box; background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.1); text-align: left">
+        <div style="font-size: 11px; font-weight: 600; letter-spacing: 0.6px; color: rgba(255,255,255,0.55)">THE GIST</div>
+        <p style="margin: 6px 0 0; font-size: 14px; line-height: 1.5; color: rgba(255,255,255,0.85)">{{ad.gist}}</p>
+      </div>
+      <button onClick="{{hs.noop}}" style="height: 44px; padding: 0 12px; border-radius: 22px; font-size: 15px; font-weight: 600; color: #8FB8FF">Read the whole text</button>
+      <button role="checkbox" aria-checked="{{ad.mark}}" onClick="{{ad.toggleMark}}" style="align-self: stretch; min-height: 52px; padding: 6px 4px; display: flex; align-items: center; gap: 14px; text-align: left; font-size: 16px; font-weight: 600; line-height: 1.35; color: #FFFFFF">
+        <span style="flex: none; width: 26px; height: 26px; border-radius: 8px; box-sizing: border-box; background: {{ad.markBg}}; box-shadow: {{ad.markBd}}; display: flex; align-items: center; justify-content: center">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="visibility: {{ad.markTick}}"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+        </span>
+        <span>{{ad.markLabel}}</span>
+      </button>
+      <p style="align-self: stretch; margin: 6px 0 0; padding: 0 4px; font-size: 13px; line-height: 1.45; color: rgba(255,255,255,0.55); text-align: left">From the age of digital consent in their country, a teen agrees in their own profile instead.</p>
+      <button onClick="{{ad.create}}" disabled="{{ad.createOff}}" style="align-self: stretch; margin-top: 16px; height: 54px; border-radius: 27px; background: {{ad.createBtn.bg}}; color: {{ad.createBtn.fg}}; font-size: 18px; font-weight: 600; transition: background 0.2s">Create the profile</button>
+    </sc-if>
+
+    <!-- The answer for a learner from the age of digital consent of their country: the profile made, waiting for their own consent. -->
+    <sc-if value="{{ad.isTeen}}" hint-placeholder-val="{{ false }}">
+      <span style="margin-top: 12px; width: 120px; height: 120px; border-radius: 60px; background: {{ad.teenAv.grad}}; color: #FFFFFF; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 10px rgba(255,255,255,0.08), 0 20px 50px rgba(30,90,230,0.45)">
+        <svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ad.teenAv.glyph}}"></path></svg>
+      </span>
+      <h1 class="ph-addh" style="margin: 22px 0 0; font-size: 32px; font-weight: 700; letter-spacing: -0.6px; line-height: 40px">{{ad.teenTitle}}</h1>
+      <p style="margin: 10px 0 0; max-width: 400px; font-size: 16px; line-height: 1.45; color: rgba(255,255,255,0.75)">{{ad.teenLine}}</p>
+      <button onClick="{{ad.teenDone}}" style="align-self: stretch; margin-top: 26px; height: 54px; border-radius: 27px; background: #2B66F6; color: #FFFFFF; font-size: 18px; font-weight: 600">Done</button>
+    </sc-if>
+  </div>
+
+  <!-- The pop-overs of the steps, under the row that opens each; on the phone a sheet from the bottom. -->
+  <sc-if value="{{ad.avOpen}}" hint-placeholder-val="{{ false }}">
+    <button class="ph-scrim" aria-label="Close" onClick="{{ad.toggleAv}}" style="position: absolute; inset: 0; cursor: default"></button>
+    <div class="glass nt-pop ph-sheet" role="radiogroup" aria-label="Avatar" style="color: #1D1D1F; position: absolute; left: 50%; top: 430px; width: 372px; margin-left: -186px; border-radius: 22px; padding: 12px; box-sizing: border-box; background: #FFFFFF; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; transform-origin: 50% 0">
+      <sc-for list="{{ad.avatars}}" as="a" hint-placeholder-count="8">
+        <button role="radio" aria-checked="{{a.on}}" onClick="{{a.choose}}" style="height: 84px; border-radius: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; background: {{a.bg}}">
+          <span style="width: 48px; height: 48px; border-radius: 24px; background: {{a.grad}}; color: #FFFFFF; display: flex; align-items: center; justify-content: center; box-shadow: {{a.ring}}">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{a.glyph}}"></path></svg>
+          </span>
+          <span style="font-size: 12.5px; font-weight: 500">{{a.name}}</span>
+        </button>
+      </sc-for>
+    </div>
+  </sc-if>
+  <sc-if value="{{ad.langOpen}}" hint-placeholder-val="{{ false }}">
+    <button class="ph-scrim" aria-label="Close" onClick="{{ad.toggleLang}}" style="position: absolute; inset: 0; cursor: default"></button>
+    <div class="glass nt-pop ph-sheet" role="listbox" aria-label="Language" style="color: #1D1D1F; position: absolute; left: 50%; top: 568px; width: 300px; margin-left: -90px; border-radius: 20px; padding: 8px; box-sizing: border-box; background: #FFFFFF; transform-origin: 30% 0">
+      <sc-for list="{{ad.langs}}" as="c" hint-placeholder-count="2">
+        <button class="row" role="option" aria-selected="{{c.on}}" onClick="{{c.choose}}" style="width: 100%; height: 44px; border-radius: 12px; padding: 0 10px; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; font-size: 15px; text-align: left">
+          {{c.name}}
+          <sc-if value="{{c.on}}" hint-placeholder-val="{{ false }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0071E3" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></sc-if>
+        </button>
+      </sc-for>
+    </div>
+  </sc-if>
+  <sc-if value="{{ad.ageOpen}}" hint-placeholder-val="{{ false }}">
+    <button class="ph-scrim" aria-label="Close" onClick="{{ad.toggleAge}}" style="position: absolute; inset: 0; cursor: default"></button>
+    <div class="glass nt-pop ph-sheet" role="listbox" aria-label="Age in years" style="color: #1D1D1F; position: absolute; left: 50%; top: 360px; width: 340px; margin-left: -110px; border-radius: 20px; padding: 12px; box-sizing: border-box; background: #FFFFFF; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; transform-origin: 30% 0">
+      <sc-for list="{{ad.ages}}" as="g" hint-placeholder-count="15">
+        <button role="option" aria-selected="{{g.on}}" onClick="{{g.choose}}" style="height: 48px; border-radius: 14px; background: {{g.bg}}; color: {{g.fg}}; font-size: 17px; font-weight: 600">{{g.n}}</button>
+      </sc-for>
+      <div style="grid-column: 1 / -1; padding: 2px 4px 0; font-size: 12px; line-height: 1.35; color: #6E6E73">Years. Only the age category is kept.</div>
+    </div>
+  </sc-if>
+  <sc-if value="{{ad.countryOpen}}" hint-placeholder-val="{{ false }}">
+    <button class="ph-scrim" aria-label="Close" onClick="{{ad.toggleCountry}}" style="position: absolute; inset: 0; cursor: default"></button>
+    <div class="glass nt-pop ph-sheet" role="listbox" aria-label="Country" style="color: #1D1D1F; position: absolute; left: 50%; top: 418px; width: 300px; margin-left: -90px; border-radius: 20px; padding: 8px; box-sizing: border-box; background: #FFFFFF; transform-origin: 30% 0">
+      <sc-for list="{{ad.countries}}" as="c" hint-placeholder-count="5">
+        <button class="row" role="option" aria-selected="{{c.on}}" onClick="{{c.choose}}" style="width: 100%; height: 44px; border-radius: 12px; padding: 0 10px; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; font-size: 15px; text-align: left">
+          {{c.name}}
+          <sc-if value="{{c.on}}" hint-placeholder-val="{{ false }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0071E3" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></sc-if>
+        </button>
+      </sc-for>
+      <div style="padding: 6px 10px 4px; font-size: 12px; line-height: 1.35; color: #6E6E73">The countries the platform takes now.</div>
     </div>
   </sc-if>
 </div>
@@ -3310,6 +3455,11 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
           <span class="st-chev" style="color: {{p.chevFg}}"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></span>
         </button>
       </sc-for>
+      <!-- Add a learner: its steps over the sky, back here on the new child's page; at three children shut, the count saying why. -->
+      <button class="st-row" onClick="{{st.addRow.go}}" disabled="{{st.addRow.off}}" aria-describedby="st-add-sub" style="background: #FFFFFF; color: {{st.addRow.fg}}">
+        <span class="st-tile" style="background: {{st.addRow.tile}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></span>
+        <span class="st-text"><span class="st-label">Add a learner</span><span id="st-add-sub" class="st-sub">{{st.addRow.sub}}</span></span>
+      </button>
     </div>
     <sc-for list="{{st.sideGroups}}" as="g" hint-placeholder-count="2">
       <div class="st-group">
@@ -3421,6 +3571,32 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
       <button onClick="{{st.ask.drop}}" style="margin-top: 8px; height: 44px; border-radius: 22px; background: rgba(120,120,128,0.12); color: #C93400; font-size: 15px; font-weight: 600">Don’t Save</button>
       <button onClick="{{st.ask.cancel}}" style="margin-top: 8px; height: 44px; border-radius: 22px; background: rgba(120,120,128,0.12); color: #1D1D1F; font-size: 15px; font-weight: 500">Cancel</button>
     </div>
+  </div>
+  </sc-if>
+  <!-- Deleting a child's profile: the question, with the export offered first, then a fresh sign-in with Google, which DeleteProfile asks. -->
+  <sc-if value="{{st.del.on}}" hint-placeholder-val="{{ false }}">
+  <div style="position: absolute; inset: 0; z-index: 30; background: rgba(0,0,0,0.28); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center; padding: 16px">
+    <sc-if value="{{st.del.ask}}" hint-placeholder-val="{{ true }}">
+    <div role="alertdialog" aria-modal="true" aria-labelledby="st-del-title" aria-describedby="st-del-line" style="box-sizing: border-box; width: 320px; max-width: 100%; padding: 22px 20px 16px; border-radius: 28px; background: #FAF9F6; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.08), 0 20px 60px rgba(0,0,0,0.22); display: flex; flex-direction: column; align-items: stretch; text-align: center">
+      <h2 id="st-del-title" style="margin: 0; font-size: 18px; font-weight: 700; line-height: 1.3; color: #1D1D1F">{{st.del.title}}</h2>
+      <p id="st-del-line" style="margin: 6px 0 18px; font-size: 13px; line-height: 1.35; color: #6E6E73">{{st.del.line}}</p>
+      <button onClick="{{st.del.yes}}" style="height: 44px; border-radius: 22px; background: #D70015; color: #FFFFFF; font-size: 15px; font-weight: 600">Delete</button>
+      <button onClick="{{hs.noop}}" style="margin-top: 8px; height: 44px; border-radius: 22px; background: rgba(120,120,128,0.12); color: #0071E3; font-size: 15px; font-weight: 600">Export first</button>
+      <button onClick="{{st.del.cancel}}" style="margin-top: 8px; height: 44px; border-radius: 22px; background: rgba(120,120,128,0.12); color: #1D1D1F; font-size: 15px; font-weight: 500">Cancel</button>
+    </div>
+    </sc-if>
+    <sc-if value="{{st.del.signin}}" hint-placeholder-val="{{ false }}">
+    <div role="alertdialog" aria-modal="true" aria-labelledby="st-fresh-title" aria-describedby="st-fresh-line" style="box-sizing: border-box; width: 320px; max-width: 100%; padding: 22px 20px 16px; border-radius: 28px; background: #FAF9F6; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.08), 0 20px 60px rgba(0,0,0,0.22); display: flex; flex-direction: column; align-items: stretch; text-align: center">
+      <h2 id="st-fresh-title" style="margin: 0; font-size: 18px; font-weight: 700; line-height: 1.3; color: #1D1D1F">Sign in again</h2>
+      <p id="st-fresh-line" style="margin: 6px 0 18px; font-size: 13px; line-height: 1.35; color: #6E6E73">To delete a profile, sign in with Google once more: it shows that the account’s grown-up is here.</p>
+      <!-- Google's own button, the light theme of its rules, as on the sign-in. -->
+      <button onClick="{{st.del.google}}" style="height: 48px; border-radius: 24px; background: #FFFFFF; box-shadow: inset 0 0 0 1px #747775; display: flex; align-items: center; justify-content: center; gap: 12px; font-size: 16px; font-weight: 600; color: #1F1F1F">
+        <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"></path><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"></path><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"></path><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"></path></svg>
+        Sign in with Google
+      </button>
+      <button onClick="{{st.del.cancel}}" style="margin-top: 8px; height: 44px; border-radius: 22px; background: rgba(120,120,128,0.12); color: #1D1D1F; font-size: 15px; font-weight: 500">Cancel</button>
+    </div>
+    </sc-if>
   </div>
   </sc-if>
 </div>
@@ -3598,11 +3774,22 @@ const AVATARS = [
   { id: 'bolt', name: 'Bolt', grad: 'linear-gradient(135deg, #FF375F 0%, #AF52DE 100%)', glyph: 'M13.5 2.5L5 13.5h6l-1 8 8.5-11h-6z' }
 ];
 const AV = (id) => AVATARS.find((x) => x.id === id) || AVATARS[0];
-// The children wait for epic E4 of app: in the demo they show under "Later". Synthetic: no learner is real.
+// The children "Later" starts with when the account has none, so that a child's home, Pip and a child's map open at once.
+// Synthetic: no learner is real.
 const CHILDREN = [
-  { id: 'comet', name: 'Comet', cap: 'Learner', avatar: 'comet' },
-  { id: 'juniper', name: 'Juniper', cap: 'Learner', avatar: 'leaf' }
+  { id: 'comet', name: 'Comet', avatar: 'comet', lang: 'en', country: 'US', own: false },
+  { id: 'juniper', name: 'Juniper', avatar: 'leaf', lang: 'en', country: 'US', own: false }
 ];
+// An account holds three children's profiles at most; at three the same line stands on "Who's learning?" and in Settings.
+const MAX_CHILDREN = 3;
+const CHILDREN_FULL = '3 of 3 children. To add another, delete a profile in Settings.';
+// The age of digital consent the demo's api takes, by the table of consent-age/; a country outside the table has 18. Only api
+// works the age category out: app shows the owner's mark to every child, and learns from the answer whose consent it is.
+const CONSENT_AGE = { US: 13 };
+const LANGS = [['en', 'English'], ['ru', 'Русский']];
+// The gist of parent-consent, word for word the summary of version 2 in legal/legal.yaml: the first version written for the
+// owner's mark, which app offers the mark under once it is in force.
+const PARENT_GIST = "You ask NovaTrail to let your child learn. ALT EdTech LLC, in Texas, is the controller. We keep a pseudonym, an avatar, the age category and country, the profile's settings, the tutor's goal you may set and what your child has done — never a name, birth date or photo — in the US. The work stays on the device; to be checked, its picture goes, with no name or ID, to OpenAI or Anthropic. An AI letter from counts, not work, may err; you both read it. Data goes to our providers alone, but by law or to save a life. Your child is told the tutor is an AI, that you see their progress, and where to find help. You consent by your mark below; we keep it and the text version. It verifies nobody, so only the operator's family's children learn. You may deactivate the profile: data kept, no learning, deleted 12 months on unless returned. Name no child in email. Withdrawing, in one step, deletes the profile; the consent record stays 5 years, a problem report a year.";
 // The countries of the demo; a country the deployment does not take, api refuses (CAUSE_COUNTRY_NOT_ACCEPTED).
 const COUNTRIES = [['US', 'United States'], ['CA', 'Canada'], ['AU', 'Australia'], ['NZ', 'New Zealand'], ['SG', 'Singapore']];
 // The first slice's three modules (product 10). The skills' states — mastered, time to review, in progress,
@@ -3904,12 +4091,6 @@ const LEGAL = {
   access: { title: 'Accessibility', ver: 'WCAG 2.2 · level AA', next: '', head: 'THE STANDARD', foot: false,
     gist: 'NovaTrail is built to WCAG 2.2 level AA, and beyond it to targets of at least 44 by 44 pixels and to motion that follows your device’s “Reduce motion”. What the app does not meet yet, this page lists: each item names the criterion, what there is instead, and when it goes away.' }
 };
-const ADD_STEPS = [
-  { n: 1, t: 'Age and country', s: 'Only the age category is kept — never a date of birth.' },
-  { n: 2, t: 'A parent’s consent', s: 'Sign the consent form, with this request’s code on it.' },
-  { n: 3, t: 'Upload the signed form', s: 'A scan or a photo. We check it before the profile is made.' },
-  { n: 4, t: 'A made-up name and an avatar', s: 'Never a real name or a photo.' }
-];
 const WAVE = [8, 14, 20, 12, 18, 10, 22, 16, 9, 19, 13, 21, 11, 17, 8, 15].map((h, i) => ({ h, d: -(i * 0.11).toFixed(2) }));
 
 // ---- The lessons of the first slice, one of each module (product 10; R41; RUN.md, T155). Synthetic: written in the style
@@ -4018,7 +4199,7 @@ class Component extends DCLogic {
   // hintMode is the profile's setting, 'questions' or 'where'; the demo's profile has "Show where" on.
   state = { finding: false, pageSays: null, surface: 'sheet', back: 'sheet', paperBack: 'home', stage: 'camera', demo: 'worksheet', captured: null, selected: [], frames: {}, boxes: {}, current: 1, tool: 'pen', strokes: {}, live: null, liveBox: null, answers: {}, status: {}, ptries: {}, pmark: null, vmarks: null, verdict: null, more: false, cardOpen: true, flash: false, tasksOpen: false, hintMode: 'where', clipPos: null, clipDrag: false,
     chatOpen: false, chat: [], typing: false, listening: false, speaking: null, voiceOn: true, micOn: true, unread: false, draft: '', dictated: null, said: {}, hinted: {}, prung: null, pfind: null, qrung: {},
-    screen: 'signin', waitOn: 'sky', auth: 'welcome', code: false, ok18: false, okTerms: false, legal: null, pinOpen: false, pin: '', learner: 'owner', addOpen: false, switchOpen: false, helpOpen: false, lesson: null, mapMod: 'Olympiad maths 1–6',
+    screen: 'signin', waitOn: 'sky', auth: 'welcome', code: false, ok18: false, okTerms: false, legal: null, pinOpen: false, pin: '', pinFor: 'owner', learner: 'owner', add: null, kids: [], pinSet: false, acctBusy: null, stDel: null, switchOpen: false, helpOpen: false, lesson: null, mapMod: 'Olympiad maths 1–6',
     // slice: the demo's switch — 'first', the first slice with adults, or 'later', with what epics E4 of app and E11 bring.
     courseOn: false, courseGrade: 3, courseConn: [1, 2, 3, 4, 5],
     // cellsMode: each card's choice of what its cells show, skills or lessons, by module; lessonsDone: the demo's every lesson passed; lessonsRepeat: its begun lesson a repeat of one passed.
@@ -4901,15 +5082,79 @@ class Component extends DCLogic {
     const s = this.state;
     return { id: 'owner', name: s.ownerName.trim() || 'Sam', cap: 'You · grown-up', avatar: s.ownerAvatar || 'peak', owner: true };
   }
-  profilesNow() { return this.state.slice === 'later' ? CHILDREN.concat([this.owner()]) : [this.owner()]; }
+  // The owner first, then the children in the order they were added.
+  profilesNow() {
+    return [this.owner()].concat((this.state.kids || []).map((k) => ({ ...k, cap: k.own ? 'Waits for their own consent' : 'Learner' })));
+  }
+  // A request of the account's: at once the clear cover, which takes no second press, after 0.3 s the window of what is being done,
+  // and the answer.
+  acctReq(words, then) {
+    if (this.state.acctBusy) return;
+    this.setState({ acctBusy: { words, card: false } });
+    this.later(() => this.state.acctBusy && this.setState({ acctBusy: { words, card: true } }), 300);
+    this.later(() => this.setState({ ...then(this.state), acctBusy: null }), 1100);
+  }
+  // "Add a learner", from "Who's learning?" or Settings: the PIN set first while the account has none (SetPin), then the
+  // made-up name, the avatar and the language, the age and the country, and the owner's mark under parent-consent.
+  startAdd(from) {
+    const s = this.state;
+    this.setState({ screen: 'add', pinOpen: false, pin: '', add: { from, step: s.pinSet ? 'name' : 'pin1', pop: null, buf: '', first: '', err: '', mark: false, id: null,
+      d: { name: '', avatar: null, lang: 'en', age: null, country: s.ownerCountry || 'US' } } });
+  }
+  addSet(o) { this.setState({ add: { ...this.state.add, ...o } }); }
+  addDraft(o) { this.addSet({ d: { ...this.state.add.d, ...o }, pop: null }); }
+  // Back where the adding began: "Who's learning?", or Settings on the new child's page.
+  addEnd(id) {
+    const a = this.state.add;
+    this.setState(a.from === 'settings' ? { screen: 'settings', add: null, ...(id ? { stPage: 'profile', stWho: id, stRoot: false } : {}) }
+      : { screen: 'who', add: null });
+  }
+  addPinKey(k) {
+    const a = this.state.add;
+    // Four digits wait for their step: nothing, not even ⌫, changes them meanwhile.
+    if (a.buf.length >= 4) return;
+    if (k === 'del') return this.addSet({ buf: a.buf.slice(0, -1) });
+    const buf = a.buf + k;
+    this.addSet({ buf, err: '' });
+    if (buf.length < 4) return;
+    this.later(() => {
+      if (a.step === 'pin1') return this.addSet({ step: 'pin2', first: buf, buf: '' });
+      if (buf !== a.first) return this.addSet({ step: 'pin1', first: '', buf: '', err: 'The two PINs differ. Set it again.' });
+      this.acctReq('Setting the PIN…', (s) => ({ pinSet: true, add: { ...s.add, step: 'name', first: '', buf: '' } }));
+    }, 180);
+  }
+  // RequestChildConsent with the owner's mark, then CreateChildProfile: the demo's api works the age category out, and a learner
+  // from the age of digital consent of their country gets a profile that waits for their own consent.
+  addCreate() {
+    if (this.state.acctBusy) return;
+    const d = this.state.add.d, own = d.age >= (CONSENT_AGE[d.country] || 18);
+    const base = d.name.trim().toLowerCase().replace(/[^a-z0-9]/g, '') || 'learner';
+    const taken = (id) => (this.state.kids || []).some((k) => k.id === id);
+    let id = base, n = 2;
+    while (taken(id)) id = base + n++;
+    this.acctReq('Creating the profile…', (s) => {
+      const kids = (s.kids || []).concat([{ id, name: d.name.trim(), avatar: d.avatar || AVATARS[0].id, lang: d.lang, country: d.country, own }]);
+      if (own) return { kids, add: { ...s.add, step: 'teen', id } };
+      const a = s.add;
+      return a.from === 'settings' ? { kids, screen: 'settings', add: null, stPage: 'profile', stWho: id, stRoot: false } : { kids, screen: 'who', add: null };
+    });
+  }
+  // DeleteProfile of a child, by a fresh sign-in: the profile and its data go, and its place among the three is free.
+  deleteKid(id) {
+    const drop = (m) => Object.fromEntries(Object.entries(m || {}).filter(([k]) => k !== id));
+    this.acctReq('Deleting the profile…', (s) => ({ kids: (s.kids || []).filter((k) => k.id !== id), stDel: null, stPage: 'profile', stWho: 'owner', stRoot: true,
+      stSaved: drop(s.stSaved), stForm: drop(s.stForm),
+      learner: s.learner === id ? 'owner' : s.learner }));
+  }
   signIn = () => { this.setState({ auth: 'signing' }); this.later(() => this.setState({ auth: 'invite' }), 1100); };
   authBack = () => this.setState({ auth: this.state.auth === 'agree' ? 'invite' : 'welcome' });
-  signOut = () => this.setState({ grownOpen: false, bellOpen: false, modsOpen: false, gOk: false, screen: 'signin', auth: 'welcome', langOpen: false, code: false, ok18: false, okTerms: false, pinOpen: false, pin: '', addOpen: false, switchOpen: false, helpOpen: false, cogOpen: false, cogAsk: null });
+  signOut = () => this.setState({ grownOpen: false, bellOpen: false, modsOpen: false, gOk: false, screen: 'signin', auth: 'welcome', langOpen: false, code: false, ok18: false, okTerms: false, pinOpen: false, pin: '', add: null, stDel: null, switchOpen: false, helpOpen: false, cogOpen: false, cogAsk: null });
 
   pinKey(d) {
     const pin = this.state.pin + d;
     this.setState({ pin });
-    if (pin.length === 4) this.later(() => this.setState({ pin: '', pinOpen: false, learner: 'owner', screen: 'home', chat: [] }), 260);
+    if (pin.length !== 4) return;
+    this.later(() => (this.state.pinFor === 'add' ? this.startAdd('who') : this.setState({ pin: '', pinOpen: false, learner: 'owner', screen: 'home', chat: [] })), 260);
   }
 
   // From home into a canvas: the camera of Take from my paper, or a module's lesson.
@@ -6355,8 +6600,8 @@ class Component extends DCLogic {
     const map = { w: W, h: bottom + (sel ? (PH ? 380 : chosen.hasEx ? 380 : 230) : 0), cols, under: edges.filter((e) => !e.on), lit: edges.filter((e) => e.on), nameWrap: PH ? 'display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden' : 'overflow: hidden; text-overflow: ellipsis; white-space: nowrap', nodes, edges, card: chosen, hasCard: !!chosen, hint: PH ? 'Tap a skill to see what it builds on and what it opens' : 'Tap a skill: what it builds on and what it opens light up',
       noTasks: M.skills.some((k) => k.st === 'notasks') ? NO_TASKS.why : '', noTasksIcon: NO_TASKS.line };
 
-    // A child's profile opens For grown-ups behind the PIN, under "Later" (epic E4 of app).
-    const pin = s.gPin || '', pinNeeded = pip && !s.gOk;
+    // Settings of a child's profile are behind the PIN, in the first slice too; Pip and a child's Help wait under "Later".
+    const kidHere = s.learner !== 'owner', pin = s.gPin || '', pinNeeded = kidHere && !s.gOk;
     const lay = (on) => ({ on, bg: on ? 'rgba(0,113,227,0.1)' : PH ? '#FFFFFF' : 'transparent', sh: on ? 'inset 0 0 0 1.5px #0071E3' : 'none' });
 
     return {
@@ -6451,7 +6696,7 @@ class Component extends DCLogic {
       grownOpen: !!s.grownOpen, bellOpen: !!s.bellOpen, tutorOpen: !!s.chatOpen, modsOpen: !!s.modsOpen,
       toggleGrown: tog('grownOpen'), toggleAccount: tog('switchOpen'), toggleBell: () => (this.setState({ bellSeen: ['privacy-3'].concat(this.goalEnds(s).map((e) => e.key)) }), tog('bellOpen')()), toggleHelp: tog('helpOpen'), togglePages: tog('pagesOpen'), pageCount: 2, pageCountWords: '2 pages',
       toggleMods: tog('modsOpen'), toggleTutor: () => (this.state.chatOpen ? this.closeChat() : (this.setState({ ...SHUT }), this.openChat())),
-      meCap: pip ? 'Learner' : 'Your profile',
+      meCap: kidHere ? 'Learner' : 'Your profile',
       // The menu's views: its first, and Hints, Help and the PIN inside it, each with a way back to it.
       menuName: { help: 'Help', pin: 'For grown-ups' }[s.menuView] || 'Profile',
       menuMain: !s.menuView || s.menuView === 'main', menuSub: !!s.menuView && s.menuView !== 'main', menuBackTo: 'Profile',
@@ -6462,7 +6707,7 @@ class Component extends DCLogic {
 
       pinNeeded, pinPassed: !pinNeeded, pinLen: pin.length,
       hasPinWhy: !!s.pinWhy, pinWhy: { goal: 'To set the goal for the tutor', report: 'To report the tutor’s letter' }[s.pinWhy] || '',
-      grownWho: pip ? 'Settings of this profile and of this ' + this.devName() : 'Your profile and this ' + this.devName(),
+      grownWho: kidHere ? 'Settings of this profile and of this ' + this.devName() : 'Your profile and this ' + this.devName(),
       pinDots: [0, 1, 2, 3].map((i) => ({ bg: i < pin.length ? '#1D1D1F' : 'transparent' })),
       pinKeys: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', 'del'].map((k) => ({
         label: k === 'del' ? '⌫' : k, aria: k === 'del' ? 'Delete' : k || 'none', vis: k === '' ? 'hidden' : 'visible',
@@ -6485,6 +6730,56 @@ class Component extends DCLogic {
 
   // Settings, the section for adults (RUN.md, T305): the page chosen — a profile's, This device, Language, the own key, Privacy and legal —,
   // on the phone the list until a row is pressed, and a profile's choices as the form holds them until Save sends what changed.
+  // The steps of "Add a learner", each on the dark card of the owner's profile over the sky.
+  addVals(s) {
+    const a = s.add || { step: 'name', pop: null, buf: '', err: '', mark: false, id: null, d: { name: '', avatar: null, lang: 'en', age: null, country: 'US' } };
+    const d = a.d, step = a.step, pin = step === 'pin1' || step === 'pin2', n = { name: 1, age: 2, consent: 3 }[step];
+    const name = d.name.trim(), nameOk = !!name, ageOk = d.age != null, dev = this.devName();
+    const country = (COUNTRIES.find((c) => c[0] === d.country) || COUNTRIES[0])[1], inCountry = d.country === 'US' ? 'the United States' : country;
+    const go = (ok) => ({ bg: ok ? '#2B66F6' : 'rgba(255,255,255,0.12)', fg: ok ? '#FFFFFF' : 'rgba(255,255,255,0.5)' });
+    const pop = (k) => () => this.addSet({ pop: this.state.add.pop === k ? null : k });
+    const pick = (on) => ({ bg: on ? 'rgba(0,113,227,0.10)' : 'transparent', ring: on ? '0 0 0 3px #FFFFFF, 0 0 0 5px #0071E3' : 'none' });
+    const kid = (s.kids || []).find((k) => k.id === a.id) || { name, avatar: d.avatar };
+    return {
+      stepLbl: pin ? 'Before the first child' : n ? 'Add a learner · ' + n + ' of 3' : 'Add a learner',
+      hasBack: step === 'pin2' || step === 'age' || step === 'consent', noBack: !(step === 'pin2' || step === 'age' || step === 'consent'),
+      back: () => this.addSet({ step: { pin2: 'pin1', age: 'name', consent: 'age' }[this.state.add.step], buf: '', first: '', err: '', pop: null }),
+      close: () => this.addEnd(step === 'teen' ? a.id : null),
+      isPin: pin, isName: step === 'name', isAge: step === 'age', isConsent: step === 'consent', isTeen: step === 'teen',
+      // SetPin: four digits, twice.
+      pinTitle: step === 'pin2' ? 'Enter the PIN again' : 'Set a PIN for grown-ups',
+      pinLine: 'Children will learn on this ' + dev + '. Your profile, Settings and adding a learner open with this PIN.',
+      pinErr: a.err, hasErr: !!a.err,
+      dots: [0, 1, 2, 3].map((i) => ({ bg: i < a.buf.length ? '#FFFFFF' : 'transparent' })),
+      keys: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', 'del'].map((k) => ({
+        label: k === 'del' ? '⌫' : k, aria: k === 'del' ? 'Delete' : k || 'none', vis: k === '' ? 'hidden' : 'visible',
+        bg: k === 'del' || k === '' ? 'transparent' : 'rgba(255,255,255,0.14)', go: () => k && this.addPinKey(k) })),
+      // The made-up name, the avatar of the set — its own while none is chosen — and the language of the profile's screens.
+      av: AV(d.avatar || AVATARS[0].id), avBtn: d.avatar ? 'Change the avatar' : 'Choose an avatar', avOpen: a.pop === 'avatar', toggleAv: pop('avatar'),
+      avatars: AVATARS.map((x) => ({ ...x, on: d.avatar === x.id, ...pick(d.avatar === x.id), choose: () => this.addDraft({ avatar: x.id }) })),
+      name: d.name, onName: (e) => this.addSet({ d: { ...this.state.add.d, name: e.target.value } }),
+      langName: (LANGS.find((l) => l[0] === d.lang) || LANGS[0])[1], langOpen: a.pop === 'lang', toggleLang: pop('lang'),
+      langs: LANGS.map(([id, label]) => ({ name: label, on: d.lang === id, choose: () => this.addDraft({ lang: id }) })),
+      nameOff: !nameOk, nameBtn: go(nameOk), nameNext: () => nameOk && this.addSet({ step: 'age', pop: null }),
+      // The age in years and the country, from which api works out the age category; the age it keeps nowhere.
+      ageLede: name + ' · how old, and where they live',
+      ageName: ageOk ? d.age + ' years' : 'Choose', ageFg: ageOk ? 'rgba(255,255,255,0.85)' : '#8FB8FF', ageOpen: a.pop === 'age', toggleAge: pop('age'),
+      ages: [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17].map((g) => ({ n: String(g), on: d.age === g, bg: d.age === g ? '#0071E3' : 'rgba(118,118,128,0.12)',
+        fg: d.age === g ? '#FFFFFF' : '#1D1D1F', choose: () => this.addDraft({ age: g }) })),
+      countryName: country, countryOpen: a.pop === 'country', toggleCountry: pop('country'),
+      countries: COUNTRIES.map(([code, label]) => ({ name: label, on: d.country === code, choose: () => this.addDraft({ country: code }) })),
+      ageOff: !ageOk, ageBtn: go(ageOk), ageNext: () => ageOk && this.addSet({ step: 'consent', pop: null, mark: false }),
+      // The owner's mark under parent-consent, which app sends for every child: only api works out whose consent it is.
+      gist: PARENT_GIST, markLabel: 'I am ' + name + '’s parent or legal guardian and I agree', mark: a.mark,
+      markBg: a.mark ? '#0071E3' : 'transparent', markBd: a.mark ? 'none' : 'inset 0 0 0 1.5px rgba(255,255,255,0.55)', markTick: a.mark ? 'visible' : 'hidden',
+      toggleMark: () => this.addSet({ mark: !this.state.add.mark }),
+      createOff: !a.mark, createBtn: go(a.mark), create: () => this.state.add.mark && this.addCreate(),
+      // A learner from the age of digital consent of their country: the profile made, waiting for their own consent.
+      teenAv: AV(kid.avatar || AVATARS[0].id), teenTitle: kid.name + ' agrees in their profile',
+      teenLine: 'At ' + kid.name + '’s age in ' + inCountry + ', a learner decides about their own data. The profile is made; before the first task, ' + kid.name + ' reads what NovaTrail keeps and agrees in it.',
+      teenDone: () => this.addEnd(a.id)
+    };
+  }
   settingsVals(s, PH, later) {
     // The owner first, as the section lists the profiles.
     const all = this.profilesNow().slice().sort((a, b) => (b.owner ? 1 : 0) - (a.owner ? 1 : 0)), mine = all[0];
@@ -6509,10 +6804,11 @@ class Component extends DCLogic {
     const sw = (label, on, go) => ({ ...R, isSwitch: true, label, on, swBg: on ? '#248A3D' : '#D1D1D6', swRing: on ? 'none' : 'inset 0 0 0 1px #8E8E93', swX: on ? 22 : 2, go });
     const seg = (label, opts) => ({ ...R, isSeg: true, label, opts: opts.map(([l, on, go]) => ({ label: l, on, go, bg: on ? '#FFFFFF' : 'transparent', sh: on ? '0 1px 3px rgba(0,0,0,0.14)' : 'none', fw: on ? '600' : '400' })) });
     const g = (head, rows, foot) => ({ head, rows, foot });
-    const child = !who.owner;
+    const child = !who.owner, kidSub = (p) => (p.owner ? 'Your profile' : p.own ? 'Learner · waits for their own consent' : 'Learner');
+    const kids = s.kids || [], full = kids.length >= MAX_CHILDREN;
     const pages = {
       profile: { title: who.name, isProfile: true, save: true, name: who.name, grad: AV(who.avatar).grad, glyph: AV(who.avatar).glyph,
-        sub: who.owner ? 'Your profile · grown-up' : 'Learner',
+        sub: who.owner ? 'Your profile · grown-up' : kidSub(who),
         groups: [
           g('', [nav('Name', form.name || who.name)]),
           g('Hints', [check('Questions only', 'The tutor asks about a step of the work', form.hints === 'questions', set('hints', 'questions')),
@@ -6528,7 +6824,10 @@ class Component extends DCLogic {
             { ...R, isBar: true, label: 'The whole account', value: '35% used', pct: 35, fill: '#0071E3' },
             { ...R, isInfo: true, label: 'Tutor time renews tomorrow at 0:00', icon: ST_ICON.clock, tile: '#FF9500' }],
           'How much of today’s tutor time this profile and the whole account have used.')
-        ]) },
+        ]).concat(child ? [
+          // DeleteProfile, by a fresh sign-in: the profile goes with its data, and its place among the three is free.
+          g('', [act('Delete profile', '#D70015', () => this.setState({ stDel: { id: who.id, step: 'ask' } }))],
+            'Deletes ' + who.name + '’s profile and its data on every device, and frees its place: an account has three children at most.')] : []) },
       device: { title: 'This ' + dev, groups: [
         g('Voice', [nav('Voice for English', 'Samantha')], 'The voice of this ' + dev + ' that reads the tutor’s words.'),
         g('On this ' + dev, all.map((p) => nav(p.name, p.owner ? '12 works · 3 pages' : '4 works'))), 
@@ -6567,7 +6866,19 @@ class Component extends DCLogic {
         drop: () => { this.setState({ stForm: { ...(this.state.stForm || {}), [who.id]: {} } }); goTo(this.state.stAsk); },
         cancel: () => this.setState({ stAsk: null }) },
       privacy: () => this.setState({ legal: 'privacy' }),
-      profiles: all.map((p) => ({ name: p.name, grad: AV(p.avatar).grad, glyph: AV(p.avatar).glyph, sub: p.owner ? 'Your profile' : 'Learner',
+      // "Add a learner" under the profiles; at three children shut, with the count's line.
+      addRow: { off: full, sub: full ? CHILDREN_FULL : 'A child or a teen', fg: full ? '#8E8E93' : '#0071E3', tile: full ? '#AEAEB2' : '#0071E3',
+        go: () => (full ? null : this.startAdd('settings')) },
+      // Deleting a child's profile: the question, with the export first, then a fresh sign-in with Google.
+      del: (() => {
+        const d = s.stDel, k = d && kids.find((x) => x.id === d.id);
+        return { on: !!k, ask: !!k && d.step === 'ask', signin: !!k && d.step === 'signin',
+          title: k ? 'Delete ' + k.name + '’s profile?' : '',
+          line: k ? 'Everything of it is deleted on every device, and the consent given for it is withdrawn. Export it first to keep the work.' : '',
+          yes: () => this.setState({ stDel: { ...this.state.stDel, step: 'signin' } }), cancel: () => this.setState({ stDel: null }),
+          google: () => k && this.deleteKid(k.id) };
+      })(),
+      profiles: all.map((p) => ({ name: p.name, grad: AV(p.avatar).grad, glyph: AV(p.avatar).glyph, sub: kidSub(p),
         aria: p.name + (p.owner ? ', your profile' : ''), open: open('profile', p.id), ...sel(sp === 'profile' && p.id === who.id) })),
       sideGroups: [
         { rows: [['device', 'This ' + dev, '', ST_ICON.device, '#8E8E93'], ['language', 'Language', 'English', ST_ICON.globe, '#0A84FF'], ['key', 'Own AI key', s.stKeyOn ? 'On' : 'Off', ST_ICON.key, '#FF9500']]
@@ -6751,7 +7062,8 @@ class Component extends DCLogic {
     const lastLine = (s.chat || [])[(s.chat || []).length - 1];
     const stoppable = !!(s.awaited && s.typing && !s.drawing && lastLine && lastLine.id === s.awaited.id);
 
-    const profs = this.profilesNow(), me = profs.find((p) => p.id === s.learner) || profs[profs.length - 1];
+    const profs = this.profilesNow(), me = profs.find((p) => p.id === s.learner) || profs[0];
+    const kids = s.kids || [], full = kids.length >= MAX_CHILDREN, locked = !!s.pinSet && kids.length > 0;
     // The sign-in's checkboxes and buttons stand on its dark card.
     const on = (x) => ({ bg: x ? '#0071E3' : 'transparent', bd: x ? 'none' : 'inset 0 0 0 1.5px rgba(255,255,255,0.55)' });
     const btnD = (x) => ({ bg: x ? '#0071E3' : 'rgba(255,255,255,0.12)', fg: x ? '#FFFFFF' : 'rgba(255,255,255,0.5)' });
@@ -6894,10 +7206,11 @@ class Component extends DCLogic {
       openChat: this.openChat, closeChat: this.closeChat, askHint: this.askHint,
 
       isSignin: s.screen === 'signin', isOwner: s.screen === 'owner', isWho: s.screen === 'who', isWait: s.screen === 'wait', isHome: s.screen === 'home',
-      isSigns: s.screen === 'signs', signsDevice: this.phone() ? 'phone' : 'ipad', signsPip: this.isPip(), signsHintMode: s.hintMode, signsBack: () => this.setState({ screen: 'home' }), openingShow: (!!s.taskOpening && s.screen === 'home') || (!!s.cogOpening && s.screen === 'cog'),
-      // The map's goal: before 0.3 s a clear cover alone, then the window, saying what is being done.
-      openingCard: !(s.screen === 'cog' && s.cogOpening === 'cover'), openingBg: s.screen === 'cog' && s.cogOpening === 'cover' ? 'transparent' : 'rgba(15,18,40,0.28)',
-      openingWords: s.screen === 'cog' ? 'Saving the goal…' : 'Getting the task ready…',
+      isSigns: s.screen === 'signs', signsDevice: this.phone() ? 'phone' : 'ipad', signsPip: this.isPip(), signsHintMode: s.hintMode, signsBack: () => this.setState({ screen: 'home' }), openingShow: (!!s.taskOpening && s.screen === 'home') || (!!s.cogOpening && s.screen === 'cog') || !!s.acctBusy,
+      // The map's goal and a request of the account's: before 0.3 s a clear cover alone, then the window, saying what is being done.
+      openingCard: s.acctBusy ? s.acctBusy.card : !(s.screen === 'cog' && s.cogOpening === 'cover'),
+      openingBg: (s.acctBusy ? !s.acctBusy.card : s.screen === 'cog' && s.cogOpening === 'cover') ? 'transparent' : 'rgba(15,18,40,0.28)',
+      openingWords: s.acctBusy ? s.acctBusy.words : s.screen === 'cog' ? 'Saving the goal…' : 'Getting the task ready…',
       askShow: !!s.cogAsk && s.screen === 'cog', askStart: () => ('skill' in s.cogAsk ? this.cogPractise(s.cogAsk.skill, true) : this.cogStart(s.cogAsk.goalFor, true)), askCancel: () => this.setState({ cogAsk: null }), isMap: s.screen === 'map',
       aWelcome: s.auth === 'welcome' || s.auth === 'signing', aInvite: s.auth === 'invite', aAgree: s.auth === 'agree',
       signing: s.auth === 'signing', notSigning: s.auth !== 'signing', signIn: this.signIn, authBack: this.authBack, signOut: this.signOut,
@@ -6932,26 +7245,31 @@ class Component extends DCLogic {
       // The demo's switch on "Who's learning?".
       isFirst: !later, isLater: later,
       sl: { first: seg(!later), later: seg(later) },
-      sliceFirst: () => this.setState({ slice: 'first', learner: 'owner', pinOpen: false, addOpen: false, chat: [] }), sliceLater: () => this.setState({ slice: 'later' }),
+      sliceFirst: () => this.setState({ slice: 'first', learner: 'owner', pinOpen: false, chat: [] }),
+      sliceLater: () => this.setState((this.state.kids || []).length ? { slice: 'later' } : { slice: 'later', kids: CHILDREN, pinSet: true }),
       // Waiting: the sky of the way in and of "Who's learning?", or the page of the learner's screens.
       waitSky: s.waitOn !== 'page',
       waitBg: s.waitOn === 'page' ? 'background: #F2F2F7' : 'background-color: #0B0D2E; background-image: radial-gradient(circle at 18% 28%, #5B5FE0 0, rgba(91,95,224,0) 38%), radial-gradient(circle at 88% 42%, #0A6BD6 0, rgba(10,107,214,0) 34%), radial-gradient(circle at 8% 100%, #B8325A 0, rgba(184,50,90,0) 34%), radial-gradient(circle at 58% 108%, #E0901E 0, rgba(224,144,30,0) 44%)',
       waitHalo: s.waitOn === 'page' ? 'rgba(91,95,224,0.1)' : 'rgba(255,255,255,0.08)',
       waitFill: s.waitOn === 'page' ? '#5B5FE0' : '#FFFFFF',
       waitGlow: s.waitOn === 'page' ? 'none' : 'drop-shadow(0 0 10px rgba(123,127,255,0.9))',
-      whoStars: WHO_STARS.map((st) => ({ ...st, sh: st.glow ? '0 0 8px rgba(255,255,255,0.8)' : 'none' })), whoCardW: later ? 250 : 300,
-      whoSub: later ? 'Choose a profile. Yours opens with the PIN while children learn on this ' + this.devName() + '.' : 'Choose a profile.',
-      addOff: !later, addFg: later ? '#FFFFFF' : 'rgba(255,255,255,0.8)',
-      addCap: later ? 'A child or a teen' : 'Comes later: a child’s profile waits for a parent’s consent',
+      whoStars: WHO_STARS.map((st) => ({ ...st, sh: st.glow ? '0 0 8px rgba(255,255,255,0.8)' : 'none' })),
+      // Four cards narrower; at three children no card to add, and the count in its place under the title.
+      whoCardW: kids.length + 1 + (full ? 0 : 1) >= 4 ? 250 : 300,
+      whoSub: full ? CHILDREN_FULL : locked ? 'Choose a profile. Yours opens with the PIN while children learn on this ' + this.devName() + '.' : 'Choose a profile.',
+      showAdd: !full,
       helpAdult: !pip, helpChild: pip,
       isMap: s.screen === 'map', mapBack: () => this.setState({ screen: 'home' }),
       mapName: s.mapMod,
       openPrivacy: () => this.setState({ legal: 'privacy', helpOpen: false }), openTerms: () => this.setState({ legal: 'terms', helpOpen: false }), closeLegal: () => this.setState({ legal: null }),
-      // The owner's profile opens without the PIN while the account holds no profile of another category (R84).
-      profiles: this.profilesNow().map((p) => ({ ...p, grad: AV(p.avatar).grad, glyph: AV(p.avatar).glyph, locked: !!p.owner && later,
-        aria: p.owner ? p.name + ', your profile' + (later ? ', opens with the PIN' : '') : p.name,
-        pick: () => (p.owner && later ? this.setState({ pinOpen: true, pin: '' }) : this.setState({ learner: p.id, screen: 'home', chat: [] })) })),
-      addOpen: s.addOpen, openAdd: () => this.setState({ addOpen: true }), closeAdd: () => this.setState({ addOpen: false }), addSteps: ADD_STEPS,
+      // The owner's profile opens without the PIN while the account holds no child's profile.
+      profiles: this.profilesNow().map((p) => ({ ...p, grad: AV(p.avatar).grad, glyph: AV(p.avatar).glyph, locked: !!p.owner && locked,
+        aria: p.owner ? p.name + ', your profile' + (locked ? ', opens with the PIN' : '') : p.name,
+        pick: () => (p.owner && locked ? this.setState({ pinOpen: true, pin: '', pinFor: 'owner' }) : this.setState({ learner: p.id, screen: 'home', chat: [] })) })),
+      // "Add a learner": behind the PIN once it is set, its first step setting it while it is not.
+      openAdd: () => (this.state.pinSet ? this.setState({ pinOpen: true, pin: '', pinFor: 'add' }) : this.startAdd('who')),
+      pinWhyLine: s.pinFor === 'add' ? 'To add a learner.' : 'Your profile opens with the grown-ups’ PIN while children learn on this ' + this.devName() + '.',
+      isAdd: s.screen === 'add' && !!s.add, ad: this.addVals(s),
       pinOpen: s.pinOpen, closePin: () => this.setState({ pinOpen: false, pin: '' }),
       pinDots: [0, 1, 2, 3].map((i) => ({ bg: i < s.pin.length ? '#1D1D1F' : 'transparent' })),
       pinKeys: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', 'del'].map((k) => ({

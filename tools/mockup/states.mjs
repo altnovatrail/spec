@@ -78,6 +78,36 @@ function ring(t) {
 const abRow = (t, name) => t.vals("CognitiveMap").rows.find((r) => r.name === name);
 // Four digits on the keypad of the PIN in the profile's menu.
 const pinIn = (t) => { for (const k of "1234") t.v().hs.pinKeys.find((x) => x.label === k).go(); };
+// Four digits on the keypad of a step of Add a learner, and on that of the PIN on "Who's learning?".
+const addPin = (t) => { for (const k of "1234") t.v().ad.keys.find((x) => x.label === k).go(); };
+const whoPin = (t) => { for (const k of "1234") t.v().pinKeys.find((x) => x.label === k).go(); };
+// A child's made-up name, avatar, age and country, the steps of Add a learner up to the owner's mark: synthetic, no learner is real.
+function addKid(t, name, avatar, age) {
+  t.v().ad.onName({ target: { value: name } });
+  t.v().ad.toggleAv();
+  t.v().ad.avatars.find((a) => a.id === avatar).choose();
+  t.v().ad.nameNext();
+  t.v().ad.toggleAge();
+  t.v().ad.ages.find((g) => g.n === String(age)).choose();
+  t.v().ad.ageNext();
+}
+// Another child from "Who's learning?", past the PIN, up to Create the profile with the owner's mark.
+function addAnother(t, name, avatar, age) {
+  t.v().openAdd();
+  whoPin(t);
+  t.settle();
+  addKid(t, name, avatar, age);
+  t.v().ad.toggleMark();
+  t.v().ad.create();
+}
+// Settings from "Who's learning?": the owner's profile past the PIN, then Settings of its profile's menu.
+function toSettings(t) {
+  t.v().profiles.find((p) => p.owner).pick();
+  whoPin(t);
+  t.settle();
+  t.v().hs.toggleAccount();
+  t.v().hs.openSettings();
+}
 const lesson = (name) => (t) => t.c.openLesson(name);
 const cont = (t) => t.les().cont();
 
@@ -180,6 +210,32 @@ export const STATES = [
   // "Who's learning?" and home, in the first slice: the owner's profile alone.
   { name: "wait-home", title: "Waiting on the page", from: "signin", shows: "Loading", run: (t) => t.c.setState({ screen: "wait", waitOn: "page" }) },
   { name: "who", title: "Who's learning?", from: "owner-filled", shows: "Add a learner", run: (t) => t.v().ownerDone() },
+  // The children's profiles, up to three: Add a learner, its PIN at the first child, the steps and the owner's mark.
+  { name: "add-pin", title: "Add a learner: the PIN for grown-ups set at the first child", from: "who", shows: "Set a PIN for grown-ups", run: (t) => t.v().openAdd() },
+  { name: "add-pin-again", title: "Add a learner: the PIN entered again", from: "add-pin", shows: "Enter the PIN again", run: addPin },
+  { name: "add-name", title: "Add a learner: a made-up name, the avatar and the language", from: "add-pin-again", shows: "A new learner", run: addPin },
+  { name: "add-avatars", title: "Add a learner: the avatars of the set", from: "add-name", shows: "Bolt", run: (t) => t.v().ad.toggleAv() },
+  {
+    name: "add-age",
+    title: "Add a learner: the age and the country",
+    from: "add-name",
+    shows: "Comet · how old, and where they live",
+    run: (t) => {
+      t.v().ad.onName({ target: { value: "Comet" } });
+      t.v().ad.toggleAv();
+      t.v().ad.avatars.find((a) => a.id === "comet").choose();
+      t.v().ad.nameNext();
+    },
+  },
+  { name: "add-ages", title: "Add a learner: the age in years", from: "add-age", shows: "Only the age category is kept", run: (t) => t.v().ad.toggleAge() },
+  { name: "add-consent", title: "Add a learner: the gist of parent-consent and the owner's mark", from: "add-ages", shows: "A parent’s consent", run: (t) => (t.v().ad.ages.find((g) => g.n === "8").choose(), t.v().ad.ageNext()) },
+  { name: "add-consent-ticked", title: "Add a learner: the owner's mark given, Create the profile on", from: "add-consent", shows: "I am Comet’s parent or legal guardian and I agree", run: (t) => t.v().ad.toggleMark() },
+  { name: "who-1", title: "Who's learning? with one child: the owner behind the PIN", from: "add-consent-ticked", shows: "Yours opens with the PIN", run: (t) => t.v().ad.create() },
+  { name: "who-pin", title: "Who's learning?: the owner's profile behind the PIN", from: "who-1", shows: "Your profile opens with the grown-ups’ PIN", run: (t) => t.v().profiles.find((p) => p.owner).pick() },
+  { name: "who-add-pin", title: "Who's learning?: Add a learner behind the PIN", from: "who-1", shows: "To add a learner.", run: (t) => t.v().openAdd() },
+  { name: "who-2", title: "Who's learning? with two children: four narrower cards", from: "who-add-pin", shows: "Juniper", run: (t) => (whoPin(t), t.settle(), addKid(t, "Juniper", "leaf", 11), t.v().ad.toggleMark(), t.v().ad.create()) },
+  { name: "add-teen", title: "Add a learner: a teen's profile made, waiting for their own consent", from: "who-2", shows: "Pebble agrees in their profile", run: (t) => addAnother(t, "Pebble", "star", 14) },
+  { name: "who-3", title: "Who's learning? with three children: no card to add, the count under the title", from: "add-teen", shows: "3 of 3 children. To add another, delete a profile in Settings.", run: (t) => t.v().ad.teenDone() },
   { name: "home", title: "Home", from: "who", shows: "The tutor picks the skill", run: (t) => t.v().profiles[0].pick() },
   { name: "home-loading", title: "Home, while it is read", from: "home", shows: "Tasks from my paper", run: (t) => t.c.setState({ homeLoading: true }) },
   { name: "home-switch", title: "Home, the profile's menu: who is learning, Settings, Help, Sign out", from: "home", shows: "Switch learner", run: (t) => t.v().hs.toggleAccount() },
@@ -190,6 +246,12 @@ export const STATES = [
   { name: "settings-device", title: "Settings: this device — its voice, what each profile keeps on it, and erasing it", from: "settings", shows: "Erase this", run: (t) => t.v().st.sideGroups[0].rows[0].open() },
   { name: "settings-key", title: "Settings: own AI key — the provider, the key, keeping it here, Connect, and what happens to it", from: "settings", shows: "About the key", run: (t) => t.v().st.sideGroups[0].rows[2].open() },
   { name: "settings-key-on", title: "Settings: own AI key connected — the provider and its last four, keeping it here, Replace and Remove", from: "settings-key", shows: "Replace the key", run: (t) => t.c.setState({ stKeyText: "sk-ant-api03", stKeyKeep: true, stKeyOn: true }) },
+  { name: "settings-children", title: "Settings with two children: the profiles and Add a learner", from: "who-2", shows: "A child or a teen", run: toSettings },
+  { name: "settings-full", title: "Settings with three children: Add a learner shut, with the count", from: "who-3", shows: "3 of 3 children. To add another, delete a profile in Settings.", run: toSettings },
+  { name: "settings-child", title: "Settings: a child's page, Delete profile at its foot", from: "settings-full", shows: "Delete profile", run: (t) => t.v().st.profiles.find((p) => p.name === "Comet").open() },
+  { name: "settings-delete", title: "Settings: Delete a child's profile? — Delete, Export first, Cancel", from: "settings-child", shows: "Delete Comet’s profile?", run: (t) => t.v().st.page.groups.at(-1).rows[0].go() },
+  { name: "settings-delete-signin", title: "Settings: deleting a child's profile asks a fresh sign-in with Google", from: "settings-delete", shows: "Sign in again", run: (t) => t.v().st.del.yes() },
+  { name: "settings-deleted", title: "Settings: the child's profile deleted, Add a learner open again", from: "settings-delete-signin", shows: "A child or a teen", run: (t) => t.v().st.del.google() },
   { name: "home-bell", title: "Home, the notifications: under Documents the next version of the privacy policy, its day, the way to it and its ×; the trash of the heading", from: "home", shows: "Privacy Policy: version 3", run: (t) => t.v().hs.toggleBell() },
   { name: "home-bell-keep", title: "Home, the notifications while a profile keeps its works on the server: that it can be turned off before the day", from: "home", shows: "turn that off in Settings", run: (t) => (t.c.setState({ stSaved: { [t.c.profilesNow()[0].id]: { keep: true } } }), t.v().hs.toggleBell()) },
   { name: "home-bell-none", title: "Home, the notifications with nothing new", from: "home", shows: "Nothing new yet", run: (t) => (t.c.setState({ bellNone: true }), t.v().hs.toggleBell()) },
@@ -783,10 +845,7 @@ export const STATES = [
   },
 
   // What comes later — the children and the canvases of other authors — under "Later".
-  { name: "later-who", title: "Later: Who's learning?, with the children", slice: "later", from: "who", shows: "Juniper", run: (t) => t.v().sliceLater() },
-  { name: "later-add", title: "Later: Add a learner, a parent's consent", slice: "later", from: "later-who", shows: "A parent’s consent", run: (t) => t.v().openAdd() },
-  { name: "later-pin", title: "Later: the owner's PIN", slice: "later", from: "later-who", shows: "Enter your PIN", run: (t) => t.v().profiles.find((p) => p.owner).pick() },
-  { name: "later-home", title: "Later: a child's home", slice: "later", from: "later-who", shows: "Tasks from my paper", run: (t) => t.v().profiles[0].pick() },
+  { name: "later-home", title: "Later: a child's home", slice: "later", from: "who-2", shows: "Tasks from my paper", run: (t) => (t.v().sliceLater(), t.v().profiles.find((p) => p.name === "Comet").pick()) },
   { name: "later-switch", title: "Later: a child's profile menu, Settings behind the PIN", slice: "later", from: "later-home", shows: "Switch learner", run: (t) => t.v().hs.toggleAccount() },
   { name: "later-help", title: "Later: a child's Help in the profile's menu, outside the PIN", slice: "later", from: "later-switch", shows: "call a helpline", run: (t) => t.v().hs.openHelp() },
   { name: "later-grownups", title: "Later: Settings, the PIN inside the profile's menu", slice: "later", from: "later-switch", shows: "Enter the PIN", run: (t) => t.v().hs.openSettings() },
@@ -798,9 +857,10 @@ export const STATES = [
     name: "later-map-no-tasks",
     title: "Later: a child's skill map, a skill with no tasks for the profile grey, the legend's line why, the skills after it ready to start",
     slice: "later",
-    from: "later-who",
+    from: "who-2",
     shows: "Its tasks need the tutor, not open for this profile yet",
     run: (t) => {
+      t.v().sliceLater();
       t.v().profiles.find((p) => p.name === "Juniper").pick();
       t.settle();
       t.v().hs.goSubjects();

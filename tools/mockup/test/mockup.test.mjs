@@ -243,6 +243,50 @@ for (const device of Object.keys(BOARDS)) {
   });
 }
 
+// The children's profiles: three at most, the same count on both devices in place of the card to add, a place freed by a
+// deletion; the owner's mark lights Create the profile, under the gist of parent-consent's version 2, word for word; and a
+// learner from the age of digital consent of their country gets a profile that waits for their own consent.
+test("three children at most: the count in place of the card, the mark, a teen's profile, a deletion freeing a place", async () => {
+  const close = async (d) => (d.defaultView.close(), await new Promise((resolve) => setImmediate(resolve)));
+  for (const device of ["ipad", "phone"]) {
+    const full = await drawState("who-3", device);
+    const v = full.app.vals("Main");
+    assert.equal(v.whoSub, "3 of 3 children. To add another, delete a profile in Settings.", device);
+    assert.ok(![...full.frame.querySelectorAll("button")].some((b) => b.textContent.includes("Add a learner")), `${device}: no card to add`);
+    assert.deepEqual(v.profiles.map((p) => [p.name, p.cap, p.locked]),
+      [[v.profiles[0].name, "You · grown-up", true], ["Comet", "Learner", false], ["Juniper", "Learner", false], ["Pebble", "Waits for their own consent", false]], device);
+    assert.equal(v.whoCardW, 250, `${device}: four narrower cards`);
+    await close(full.doc);
+  }
+  const shut = await drawState("settings-full", "ipad");
+  assert.deepEqual([shut.app.vals("Main").st.addRow.off, shut.app.vals("Main").st.addRow.sub], [true, "3 of 3 children. To add another, delete a profile in Settings."]);
+  await close(shut.doc);
+  const freed = await drawState("settings-deleted", "ipad");
+  const comp = freed.app.find("Main")[0].comp;
+  assert.deepEqual(comp.state.kids.map((k) => k.name), ["Juniper", "Pebble"], "Comet deleted");
+  assert.equal(freed.app.vals("Main").st.addRow.off, false, "a place free again");
+  comp.setState({ screen: "who" });
+  assert.equal(freed.app.vals("Main").showAdd, true, "the card to add is back");
+  await close(freed.doc);
+
+  const mark = await drawState("add-consent", "phone");
+  const ad = () => mark.app.vals("Main").ad;
+  assert.equal(ad().createOff, true, "no Create without the mark");
+  ad().create();
+  assert.equal(mark.app.find("Main")[0].comp.state.add.step, "consent", "Create does nothing without the mark");
+  const legal = YAML.parse(fs.readFileSync(path.join(ROOT, "legal", "legal.yaml"), "utf8"));
+  const v2 = legal.texts["parent-consent"].versions.find((x) => x.version === 2);
+  assert.equal(ad().gist, v2.summary.en, "the gist of parent-consent version 2, word for word");
+  ad().toggleMark();
+  assert.equal(ad().createOff, false, "the mark lights Create");
+  await close(mark.doc);
+
+  const teen = await drawState("add-teen", "ipad");
+  const kid = teen.app.find("Main")[0].comp.state.kids.find((k) => k.name === "Pebble");
+  assert.deepEqual([kid.own, teen.app.find("Main")[0].comp.state.pinSet], [true, true], "Pebble's profile waits for their own consent");
+  await close(teen.doc);
+});
+
 test("the phone is Main.dc.html in Phone.dc.html, with its prop device", async () => {
   const { app, frame } = await drawState("home", "phone");
   const [main] = app.find("Main");
