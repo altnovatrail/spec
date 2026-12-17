@@ -83,8 +83,8 @@ const addPin = (t) => { for (const k of "1234") t.v().ad.keys.find((x) => x.labe
 const whoPin = (t) => { for (const k of "1234") t.v().pinKeys.find((x) => x.label === k).go(); };
 // Four digits on the keypad of the account's questions.
 const aqPin = (t) => { for (const k of "1234") t.v().aq.keys.find((x) => x.label === k).go(); };
-// Pebble's own consent given, as api would give the profile once Pebble agrees in it — a step the mockup does not draw yet —, and
-// with off Pebble's profile deactivated as Comet's was.
+// Pebble's own consent given, as api gives the profile once Pebble agrees in it — the step of teen-consent —, for a state whose
+// way does not pass that step; with off Pebble's profile deactivated as Comet's was.
 function ownConsent(t, off) {
   const comet = t.c.state.kids.find((k) => k.name === "Comet");
   t.c.setState({ kids: t.c.state.kids.map((k) => (k.name === "Pebble" ? { ...k, own: false, self: true, ...(off ? { off: comet.off } : {}) } : k)) });
@@ -244,6 +244,11 @@ export const STATES = [
   { name: "who-2", title: "Who's learning? with two children: four narrower cards", from: "who-add-pin", shows: "Juniper", run: (t) => (whoPin(t), t.settle(), addKid(t, "Juniper", "leaf", 11), t.v().ad.toggleMark(), t.v().ad.create()) },
   { name: "add-teen", title: "Add a learner: a teen's profile made, waiting for their own consent", from: "who-2", shows: "Pebble agrees in their profile", run: (t) => addAnother(t, "Pebble", "star", 14) },
   { name: "who-3", title: "Who's learning? with three children: no card to add, the count under the title", from: "add-teen", shows: "3 of 3 children. To add another, delete a profile in Settings.", run: (t) => t.v().ad.teenDone() },
+  { name: "teen-consent", title: "A teen's own consent: Pebble chosen, the gist of teen-consent, I agree and Not now", from: "who-3", shows: "Pebble, read what NovaTrail keeps, and why, before you agree.", run: (t) => t.v().profiles.find((p) => p.name === "Pebble").pick() },
+  { name: "teen-consent-loading", title: "A teen's own consent while the text is read: the gist's shapes, I agree shut", from: "teen-consent", shows: "Your consent", run: (t) => t.c.setState({ ocLoading: true }) },
+  { name: "teen-consent-menu", title: "A teen who agreed: the profile's menu with Withdraw my consent", from: "teen-consent", shows: "Withdraw my consent", run: (t) => (t.v().oc.agree(), t.settle(), t.v().hs.toggleAccount()) },
+  { name: "teen-consent-withdraw", title: "A teen's Withdraw your consent? from their own menu — Withdraw, Export first, Cancel", from: "teen-consent-menu", shows: "Withdraw your consent, Pebble?", run: (t) => t.v().hs.withdraw() },
+  { name: "teen-consent-withdrawn", title: "The consent withdrawn: Who's learning? with two children, Add a learner open again", from: "teen-consent-withdraw", shows: "A child or a teen", run: (t) => (t.v().aq.yes(), t.settle()) },
   { name: "home", title: "Home", from: "who", shows: "The tutor picks the skill", run: (t) => t.v().profiles[0].pick() },
   { name: "home-loading", title: "Home, while it is read", from: "home", shows: "Tasks from my paper", run: (t) => t.c.setState({ homeLoading: true }) },
   { name: "home-switch", title: "Home, the profile's menu: who is learning, Settings, Help, Sign out", from: "home", shows: "Switch learner", run: (t) => t.v().hs.toggleAccount() },

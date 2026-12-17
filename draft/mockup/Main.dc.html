@@ -133,6 +133,9 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
 /* Add a learner on the phone: the steps of the card under the owner profile's rules, their headings as its, the gist's frame lower. */
 .nt-phone .ph-addh{font-size:32px!important;line-height:40px!important;letter-spacing:-0.6px!important}
 .nt-phone .ph-gistbox{max-height:168px!important}
+/* A teen's own consent while its text is read: the gist's shapes, white at 0.14 on the dark card; its word for a screen reader alone. */
+.ph-gsk{display:block;align-self:stretch;height:14px;border-radius:4px;background:rgba(255,255,255,0.14)}
+.ph-own .nt-hidden-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .ph-own .chat-in::placeholder{color:rgba(255,255,255,0.55)}
 /* Over the dark sky a pop-over is opaque white: at 0.96 or 0.98 the sky shows through it. */
 .nt-phone .ph-own .ph-sheet{background:#FFFFFF!important}
@@ -2601,6 +2604,50 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
 </div>
 </sc-if>
 
+<!-- ============ A teen's own consent: in their profile, before their first work ============ -->
+<!-- A profile that waits for the learner's own consent, chosen on "Who's learning?": the sky and the dark card of Add a learner, the teen's avatar, the gist of teen-consent — its shapes while the text is read —, the whole text, "I agree", which sends GiveOwnConsent behind the cover and opens the profile's home, and "Not now", back to "Who's learning?". -->
+<sc-if value="{{isOwnConsent}}" hint-placeholder-val="{{ false }}">
+<div class="ph-who ph-own" style="position: absolute; inset: 0; overflow: hidden; color: #FFFFFF; background-color: #0B0D2E; background-image: radial-gradient(circle at 18% 28%, #5B5FE0 0, rgba(91,95,224,0) 38%), radial-gradient(circle at 88% 42%, #0A6BD6 0, rgba(10,107,214,0) 34%), radial-gradient(circle at 8% 100%, #B8325A 0, rgba(184,50,90,0) 34%), radial-gradient(circle at 58% 108%, #E0901E 0, rgba(224,144,30,0) 44%)">
+  <div aria-hidden="true">
+    <sc-for list="{{whoStars}}" as="st" hint-placeholder-count="6">
+      <span style="position: absolute; left: {{st.x}}px; top: {{st.y}}px; width: {{st.r}}px; height: {{st.r}}px; border-radius: 50%; background: rgba(255,255,255,{{st.a}}); box-shadow: {{st.sh}}"></span>
+    </sc-for>
+  </div>
+  <div class="ph-whobrand" style="position: absolute; left: 0; right: 0; top: 50px; height: 44px; display: flex; justify-content: center; align-items: center; gap: 10px; font-size: 22px; font-weight: 700; letter-spacing: -0.3px; pointer-events: none">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="#7B7FFF" aria-hidden="true"><path d="M12 4l1.9 6.1 6.1 1.9-6.1 1.9L12 20l-1.9-6.1L4 12l6.1-1.9z"></path></svg>
+    <span>NovaTrail</span>
+  </div>
+  <div class="ph-owncol" role="region" aria-label="{{oc.region}}" style="position: absolute; left: 50%; top: 118px; width: 520px; margin-left: -260px; padding: 28px 32px 28px; border-radius: 36px; box-sizing: border-box; background: #161A3D; border: 1px solid rgba(255,255,255,0.12); box-shadow: 0 30px 80px rgba(0,0,0,0.35); display: flex; flex-direction: column; align-items: center; text-align: center">
+    <span style="width: 64px; height: 64px; border-radius: 32px; background: {{oc.av.grad}}; color: #FFFFFF; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 6px rgba(255,255,255,0.08), 0 12px 30px rgba(30,90,230,0.4)">
+      <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{oc.av.glyph}}"></path></svg>
+    </span>
+    <h1 class="ph-addh" style="margin: 14px 0 0; font-size: 32px; font-weight: 700; letter-spacing: -0.6px; line-height: 40px">Your consent</h1>
+    <p style="margin: 6px 0 0; font-size: 15px; line-height: 1.4; color: rgba(255,255,255,0.7)">{{oc.lede}}</p>
+    <!-- While GetLegalTexts is read: the frame of the gist with its caption's and its lines' shapes, no way to the whole text yet, and "I agree" shut. -->
+    <sc-if value="{{oc.loading}}" hint-placeholder-val="{{ false }}">
+      <div class="ph-gistbox" aria-busy="true" style="align-self: stretch; margin-top: 14px; padding: 14px 16px; border-radius: 18px; box-sizing: border-box; background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.1); display: flex; flex-direction: column; gap: 8px">
+        <span class="nt-hidden-label">Loading</span>
+        <i class="ph-gsk" aria-hidden="true" style="width: 64px; height: 11px"></i>
+        <i class="ph-gsk" aria-hidden="true"></i>
+        <i class="ph-gsk" aria-hidden="true"></i>
+        <i class="ph-gsk" aria-hidden="true"></i>
+        <i class="ph-gsk" aria-hidden="true" style="width: 60%"></i>
+      </div>
+    </sc-if>
+    <sc-if value="{{oc.ready}}" hint-placeholder-val="{{ true }}">
+      <div class="ph-gistbox" role="region" aria-label="The gist of your consent" tabindex="0" style="align-self: stretch; margin-top: 14px; max-height: 196px; overflow-y: auto; padding: 14px 16px; border-radius: 18px; box-sizing: border-box; background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.1); text-align: left">
+        <div style="font-size: 11px; font-weight: 600; letter-spacing: 0.6px; color: rgba(255,255,255,0.55)">THE GIST</div>
+        <p style="margin: 6px 0 0; font-size: 14px; line-height: 1.5; color: rgba(255,255,255,0.85)">{{oc.gist}}</p>
+      </div>
+      <button onClick="{{hs.noop}}" style="height: 44px; padding: 0 12px; border-radius: 22px; font-size: 15px; font-weight: 600; color: #8FB8FF">Read the whole text</button>
+    </sc-if>
+    <p style="align-self: stretch; margin: 2px 0 0; padding: 0 4px; font-size: 13px; line-height: 1.45; color: rgba(255,255,255,0.55); text-align: left">You can withdraw it any time, in one step, from your profile’s menu: that deletes your profile and its data.</p>
+    <button onClick="{{oc.agree}}" disabled="{{oc.loading}}" style="align-self: stretch; margin-top: 16px; height: 54px; border-radius: 27px; background: {{oc.agreeBtn.bg}}; color: {{oc.agreeBtn.fg}}; font-size: 18px; font-weight: 600; transition: background 0.2s">I agree</button>
+    <button onClick="{{oc.notNow}}" style="margin-top: 6px; height: 44px; padding: 0 16px; border-radius: 22px; font-size: 16px; font-weight: 600; color: #8FB8FF">Not now</button>
+  </div>
+</div>
+</sc-if>
+
 <!-- ============ A deactivated account: Reactivate, the export and the deletion, and a teen's own withdrawal ============ -->
 <!-- After sign-in, in place of "Who's learning?": the sky and one dark card. Reactivate and the deletion ask a fresh sign-in; the export asks nothing. A teen who agreed themselves exports their profile or withdraws their consent here too, with no PIN. -->
 <sc-if value="{{isOff}}" hint-placeholder-val="{{ false }}">
@@ -3172,6 +3219,10 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
       <!-- One way to everything of the grown-ups: the section for adults — the profiles and each one's hints, this device, the rest —, behind the PIN on a child's profile (epic E4 of app). -->
       <button class="nt-menu-row" onClick="{{hs.openSettings}}" aria-label="{{hs.settingsName}}"><span class="nt-menu-icon"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="{{hs.ai.cog}}"></path></svg></span><span class="nt-menu-label">Settings</span><sc-if value="{{hs.pinNeeded}}" hint-placeholder-val="{{ false }}"><span class="nt-menu-more"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="{{hs.ai.grown}}"></path></svg></span></sc-if><span class="nt-menu-more"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></span></button>
       <button class="nt-menu-row" onClick="{{hs.openHelp}}"><span class="nt-menu-icon"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="{{hs.ai.help}}"></path></svg></span><span class="nt-menu-label">Help</span><span class="nt-menu-more"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></span></button>
+      <!-- A teen who agreed in their own profile withdraws the consent here, with no PIN: WithdrawOwnConsent, which deletes the profile. -->
+      <sc-if value="{{hs.ownWithdraw}}" hint-placeholder-val="{{ false }}">
+      <button class="nt-menu-row" onClick="{{hs.withdraw}}" style="color: #D70015"><span class="nt-menu-icon"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M8 12h8"></path></svg></span><span class="nt-menu-label">Withdraw my consent</span></button>
+      </sc-if>
       <hr>
       <button class="nt-menu-row" onClick="{{signOut}}"><span class="nt-menu-icon"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"></path><path d="M10 8l-4 4 4 4M6 12h10"></path></svg></span>Sign out</button>
     </sc-if>
@@ -3871,6 +3922,9 @@ const LANGS = [['en', 'English'], ['ru', 'Русский']];
 // The gist of parent-consent, word for word the summary of version 2 in legal/legal.yaml: the first version written for the
 // owner's mark, which app offers the mark under once it is in force.
 const PARENT_GIST = "You ask NovaTrail to let your child learn. ALT EdTech LLC, in Texas, is the controller. We keep a pseudonym, an avatar, the age category and country, the profile's settings, the tutor's goal you may set and what your child has done — never a name, birth date or photo — in the US. The work stays on the device; to be checked, its picture goes, with no name or ID, to OpenAI or Anthropic. An AI letter from counts, not work, may err; you both read it. Data goes to our providers alone, but by law or to save a life. Your child is told the tutor is an AI, that you see their progress, and where to find help. You consent by your mark below; we keep it and the text version. It verifies nobody, so only the operator's family's children learn. You may deactivate the profile: data kept, no learning, deleted 12 months on unless returned. Name no child in email. Withdrawing, in one step, deletes the profile; the consent record stays 5 years, a problem report a year.";
+// The gist of teen-consent, word for word the summary of version 2 in legal/legal.yaml, which names the deactivation as
+// parent-consent's version 2 does.
+const TEEN_GIST = "You have reached the age at which you decide about your data, so NovaTrail asks you; if a parent consented before, you confirm or withdraw it here. ALT EdTech LLC, in Texas, is the controller. We keep a pseudonym, an avatar, your age category and country, your settings, the tutor's goal the adult may set, and what you have done — never your name, date of birth or school — in the US. Your work stays on your device; to be checked, its picture goes, with no name or ID, to OpenAI or Anthropic. The tutor is an AI; the adult sees your progress, and both of you your map. From counts of what you did, never your work, an AI writes a letter; it may err; you and the adult read it; your export holds it. Keeping your works on our server is your own choice, asked separately; say no, and you are not asked again for a year. Withdrawing, in one step in your profile, deletes it and its data; the adult can delete it too, or deactivate it: kept, no learning, deleted 12 months on unless returned.";
 // The countries of the demo; a country the deployment does not take, api refuses (CAUSE_COUNTRY_NOT_ACCEPTED).
 const COUNTRIES = [['US', 'United States'], ['CA', 'Canada'], ['AU', 'Australia'], ['NZ', 'New Zealand'], ['SG', 'Singapore']];
 // The first slice's three modules (product 10). The skills' states — mastered, time to review, in progress,
@@ -5228,7 +5282,19 @@ class Component extends DCLogic {
     const drop = (m) => Object.fromEntries(Object.entries(m || {}).filter(([k]) => k !== id));
     this.acctReq(words || 'Deleting the profile…', (s) => ({ kids: (s.kids || []).filter((k) => k.id !== id), stDel: null, stPage: 'profile', stWho: 'owner', stRoot: true,
       stSaved: drop(s.stSaved), stForm: drop(s.stForm),
-      learner: s.learner === id ? 'owner' : s.learner }));
+      learner: s.learner === id ? 'owner' : s.learner,
+      // A teen who withdrew from their own profile's menu: their home is gone with it.
+      ...(s.learner === id && !['who', 'off', 'settings'].includes(s.screen) ? { ...HOME_SHUT, screen: 'who' } : {}) }));
+  }
+  // A teen's own consent, in their profile, before their first work: the gist of teen-consent — its shapes while GetLegalTexts
+  // is read —, "I agree", GiveOwnConsent behind the cover and then the profile's home, and "Not now", back to "Who's learning?".
+  ownConsentVals(s) {
+    const k = (s.kids || []).find((x) => x.id === s.learner), name = k ? k.name : '', loading = !!s.ocLoading;
+    return { region: name + '’s consent', av: AV(k ? k.avatar : null), lede: name + ', read what NovaTrail keeps, and why, before you agree.',
+      gist: TEEN_GIST, loading, ready: !loading,
+      agreeBtn: loading ? { bg: 'rgba(255,255,255,0.12)', fg: 'rgba(255,255,255,0.5)' } : { bg: '#2B66F6', fg: '#FFFFFF' },
+      agree: () => !loading && k && this.acctReq('Giving the consent…', (st) => ({ kids: (st.kids || []).map((x) => (x.id === k.id ? { ...x, own: false, self: true } : x)), screen: 'home' })),
+      notNow: () => this.setState({ screen: 'who', learner: 'owner' }) };
   }
   // A child's profile, behind the PIN: DeactivateProfile keeps its data and its place among the three, ReactivateProfile returns it.
   offKid(id, off) {
@@ -6804,6 +6870,9 @@ class Component extends DCLogic {
       toggleGrown: tog('grownOpen'), toggleAccount: tog('switchOpen'), toggleBell: () => (this.setState({ bellSeen: ['privacy-3'].concat(this.goalEnds(s).map((e) => e.key)) }), tog('bellOpen')()), toggleHelp: tog('helpOpen'), togglePages: tog('pagesOpen'), pageCount: 2, pageCountWords: '2 pages',
       toggleMods: tog('modsOpen'), toggleTutor: () => (this.state.chatOpen ? this.closeChat() : (this.setState({ ...SHUT }), this.openChat())),
       meCap: kidHere ? 'Learner' : 'Your profile',
+      // A teen who agreed in their own profile withdraws the consent from its menu, with no PIN.
+      ownWithdraw: kidHere && (s.kids || []).some((k) => k.id === s.learner && k.self && !k.off),
+      withdraw: () => this.setState({ ...SHUT, stDel: { kind: 'withdraw', id: s.learner, step: 'ask' } }),
       // The menu's views: its first, and Hints, Help and the PIN inside it, each with a way back to it.
       menuName: { help: 'Help', pin: 'For grown-ups' }[s.menuView] || 'Profile',
       menuMain: !s.menuView || s.menuView === 'main', menuSub: !!s.menuView && s.menuView !== 'main', menuBackTo: 'Profile',
@@ -7449,12 +7518,14 @@ class Component extends DCLogic {
           aria: p.owner ? p.name + ', your profile' + (locked ? ', opens with the PIN' : '') : p.name + (off ? ', deactivated' + (pinned ? ', opens with the PIN' : '') : ''),
           pick: () => (p.owner && locked ? this.setState({ pinOpen: true, pin: '', pinFor: 'owner' })
             : off ? (pinned ? this.setState({ pinOpen: true, pin: '', pinFor: 'off', pinKid: p.id }) : this.setState({ stDel: { kind: 'own', id: p.id, step: 'ask' } }))
+            : p.own ? this.setState({ learner: p.id, screen: 'own', ocLoading: false, chat: [] })
             : this.setState({ learner: p.id, screen: 'home', chat: [] })) };
       }),
       // "Add a learner": behind the PIN once it is set, its first step setting it while it is not.
       openAdd: () => (this.state.pinSet ? this.setState({ pinOpen: true, pin: '', pinFor: 'add' }) : this.startAdd('who')),
       pinWhyLine: s.pinFor === 'add' ? 'To add a learner.' : s.pinFor === 'off' ? ((k) => (k ? 'To open ' + k.name + '’s deactivated profile.' : 'To open a deactivated profile.'))(kids.find((x) => x.id === s.pinKid)) : 'Your profile opens with the grown-ups’ PIN while children learn on this ' + this.devName() + '.',
       isAdd: s.screen === 'add' && !!s.add, ad: this.addVals(s), aq: this.aqVals(s),
+      isOwnConsent: s.screen === 'own', oc: this.ownConsentVals(s),
       // A deactivated account, after sign-in: Reactivate and the deletion by a fresh sign-in; a teen who agreed themselves withdraws here too.
       isOff: s.screen === 'off',
       off: { line: 'Since ' + OFF_AT + ', no one learns in it and the tutor is off, on every device. Every profile and its data are kept. Unless you reactivate it, it is deleted on ' + OFF_DUE + '.',
