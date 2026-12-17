@@ -154,6 +154,11 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
 .nt-phone .ph-addname{font-size:17px!important}
 .nt-phone .ph-addwhy{font-size:12.5px!important;line-height:1.35!important}
 .nt-phone .ph-demo{top:724px!important}
+/* A deactivated account on the phone: the card to the foot of the screen, a teen's buttons under the name. */
+.nt-phone .ph-offcol{max-height:calc(100% - 92px)!important}
+.nt-phone .ph-offown{flex-wrap:wrap}
+.nt-phone .ph-offname{flex-basis:calc(100% - 56px)!important}
+.nt-phone .ph-offbtn{flex:1 1 0!important}
 /* A legal text: the whole screen. */
 .nt-phone .ph-legal{left:0!important;right:0!important;top:0!important;bottom:0!important;width:auto!important;max-height:none!important;margin:0!important;border-radius:0!important;padding:52px 20px 20px!important;display:flex;flex-direction:column}
 .nt-phone .ph-chip{height:auto!important;min-height:24px;padding:3px 10px!important}
@@ -2378,10 +2383,12 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
   </div>
   <div class="ph-prow" style="position: absolute; left: 0; right: 0; top: 293px; display: flex; justify-content: center; gap: 24px">
     <sc-for list="{{profiles}}" as="p" hint-placeholder-count="3">
-      <!-- The whole card is the profile's one button; "Start" is its look, not a second button. -->
-      <button onClick="{{p.pick}}" aria-label="{{p.aria}}" class="pf ph-pcard" style="width: {{whoCardW}}px; height: 380px; flex: none; border-radius: 36px; box-sizing: border-box; background: #161A3D; border: 1px solid rgba(255,255,255,0.14); box-shadow: 0 30px 80px rgba(0,0,0,0.35); color: #FFFFFF; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; text-align: center">
+      <!-- The whole card is the profile's one button; "Start" is its look, not a second button. A deactivated child's card is muted —
+           its avatar grey, "Deactivated" under the name, "Open" a pill of glass —, behind the PIN but for a teen who agreed themselves. -->
+      <button onClick="{{p.pick}}" aria-label="{{p.aria}}" class="pf ph-pcard" style="width: {{whoCardW}}px; height: 380px; flex: none; border-radius: 36px; box-sizing: border-box; background: {{p.cardBg}}; border: {{p.cardBd}}; box-shadow: 0 30px 80px rgba(0,0,0,0.35); color: #FFFFFF; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; text-align: center">
         <span class="ph-pav" style="position: relative; flex: none; width: 140px; height: 140px; border-radius: 70px; background: {{p.grad}}; box-shadow: 0 0 0 11px rgba(255,255,255,0.16), 0 20px 50px rgba(30,60,200,0.4); display: flex; align-items: center; justify-content: center">
-          <svg class="ph-pglyph" width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{p.glyph}}"></path></svg>
+          <span style="position: absolute; inset: 0; border-radius: 70px; background: rgba(60,62,80,0.72); opacity: {{p.dim}}"></span>
+          <svg class="ph-pglyph" width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="position: relative"><path d="{{p.glyph}}"></path></svg>
           <sc-if value="{{p.locked}}" hint-placeholder-val="{{ false }}">
             <span style="position: absolute; right: 0; bottom: 0; width: 38px; height: 38px; border-radius: 19px; background: #FFFFFF; color: #1D1D1F; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(0,0,0,0.25)">
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg>
@@ -2389,7 +2396,7 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
           </sc-if>
         </span>
         <span style="display: flex; flex-direction: column; gap: 6px"><span class="ph-pname" style="font-size: 26px; font-weight: 700">{{p.name}}</span><span class="ph-pcap" style="font-size: 15px; color: rgba(255,255,255,0.6)">{{p.cap}}</span></span>
-        <span class="ph-pstart" style="padding: 12px 32px; border-radius: 999px; background: #2B66F6; font-size: 16px; font-weight: 600">Start</span>
+        <span class="ph-pstart" style="padding: 12px 32px; border-radius: 999px; background: {{p.startBg}}; box-shadow: {{p.startRing}}; font-size: 16px; font-weight: 600">{{p.startCap}}</span>
       </button>
     </sc-for>
     <!-- Behind the PIN once it is set; at three children the card is gone, and the count under the title says why. -->
@@ -2591,6 +2598,52 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
       <div style="padding: 6px 10px 4px; font-size: 12px; line-height: 1.35; color: #6E6E73">The countries the platform takes now.</div>
     </div>
   </sc-if>
+</div>
+</sc-if>
+
+<!-- ============ A deactivated account: Reactivate, the export and the deletion, and a teen's own withdrawal ============ -->
+<!-- After sign-in, in place of "Who's learning?": the sky and one dark card. Reactivate and the deletion ask a fresh sign-in; the export asks nothing. A teen who agreed themselves exports their profile or withdraws their consent here too, with no PIN. -->
+<sc-if value="{{isOff}}" hint-placeholder-val="{{ false }}">
+<div class="ph-who" style="position: absolute; inset: 0; overflow: hidden; color: #FFFFFF; background-color: #0B0D2E; background-image: radial-gradient(circle at 18% 28%, #5B5FE0 0, rgba(91,95,224,0) 38%), radial-gradient(circle at 88% 42%, #0A6BD6 0, rgba(10,107,214,0) 34%), radial-gradient(circle at 8% 100%, #B8325A 0, rgba(184,50,90,0) 34%), radial-gradient(circle at 58% 108%, #E0901E 0, rgba(224,144,30,0) 44%)">
+  <div aria-hidden="true">
+    <sc-for list="{{whoStars}}" as="st" hint-placeholder-count="6">
+      <span style="position: absolute; left: {{st.x}}px; top: {{st.y}}px; width: {{st.r}}px; height: {{st.r}}px; border-radius: 50%; background: rgba(255,255,255,{{st.a}}); box-shadow: {{st.sh}}"></span>
+    </sc-for>
+  </div>
+  <div class="ph-whobrand" style="position: absolute; left: 0; right: 0; top: 50px; height: 44px; display: flex; justify-content: center; align-items: center; gap: 10px; font-size: 22px; font-weight: 700; letter-spacing: -0.3px; pointer-events: none">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="#7B7FFF" aria-hidden="true"><path d="M12 4l1.9 6.1 6.1 1.9-6.1 1.9L12 20l-1.9-6.1L4 12l6.1-1.9z"></path></svg>
+    <span>NovaTrail</span>
+  </div>
+  <button class="ph-signout" onClick="{{signOut}}" style="position: absolute; right: 40px; top: 50px; height: 44px; padding: 0 18px 0 14px; border-radius: 22px; box-sizing: border-box; background: rgba(255,255,255,0.12); -webkit-backdrop-filter: blur(30px); backdrop-filter: blur(30px); border: 1px solid rgba(255,255,255,0.25); display: flex; align-items: center; gap: 8px; color: #FFFFFF; font-size: 16px; font-weight: 600">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4M16 16l4-4-4-4M20 12H9"></path></svg>
+    <span>Sign out</span>
+  </button>
+  <div class="ph-owncol ph-offcol" role="region" aria-label="The account is deactivated" tabindex="{{scrollTab}}" style="position: absolute; left: 50%; top: 118px; width: 520px; margin-left: -260px; max-height: calc(100% - 134px); overflow-y: auto; padding: 32px 32px 28px; border-radius: 36px; box-sizing: border-box; background: #161A3D; border: 1px solid rgba(255,255,255,0.12); box-shadow: 0 30px 80px rgba(0,0,0,0.35); display: flex; flex-direction: column; align-items: center; text-align: center">
+    <span style="flex: none; width: 76px; height: 76px; border-radius: 38px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center">
+      <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6v12M15 6v12"></path></svg>
+    </span>
+    <h1 class="ph-addh" style="margin: 18px 0 0; font-size: 36px; font-weight: 700; letter-spacing: -0.7px; line-height: 44px">The account is deactivated</h1>
+    <p style="margin: 10px 0 0; max-width: 420px; font-size: 16px; line-height: 1.45; color: rgba(255,255,255,0.75)">{{off.line}}</p>
+    <button onClick="{{off.reactivate}}" style="align-self: stretch; margin-top: 24px; height: 54px; flex: none; border-radius: 27px; background: #2B66F6; color: #FFFFFF; font-size: 18px; font-weight: 600">Reactivate</button>
+    <button onClick="{{hs.noop}}" style="align-self: stretch; margin-top: 10px; height: 48px; flex: none; border-radius: 24px; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.22); color: #FFFFFF; font-size: 16px; font-weight: 600">Export the account</button>
+    <button onClick="{{off.del}}" style="margin-top: 6px; height: 44px; flex: none; padding: 0 16px; border-radius: 22px; color: #FF8A80; font-size: 16px; font-weight: 600">Delete the account</button>
+    <!-- A teen who gave their own consent: their own profile's export and withdrawal, by their own learning request. -->
+    <sc-if value="{{off.hasOwn}}" hint-placeholder-val="{{ false }}">
+      <div style="align-self: stretch; margin-top: 14px; padding-top: 16px; border-top: 1px solid rgba(255,255,255,0.12); text-align: left">
+        <div style="font-size: 13px; line-height: 1.45; color: rgba(255,255,255,0.7)">A teen who agreed in their own profile exports it or withdraws the consent here, with no PIN.</div>
+        <sc-for list="{{off.own}}" as="k" hint-placeholder-count="1">
+          <div class="ph-offown" style="margin-top: 12px; display: flex; align-items: center; gap: 12px">
+            <span style="flex: none; width: 44px; height: 44px; border-radius: 22px; background: {{k.grad}}; color: #FFFFFF; display: flex; align-items: center; justify-content: center">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{k.glyph}}"></path></svg>
+            </span>
+            <span class="ph-offname" style="flex: 1; min-width: 0; font-size: 17px; font-weight: 600">{{k.name}}</span>
+            <button class="ph-offbtn" onClick="{{hs.noop}}" aria-label="{{k.exportAria}}" style="flex: none; height: 44px; padding: 0 14px; border-radius: 22px; background: rgba(255,255,255,0.12); color: #FFFFFF; font-size: 14px; font-weight: 600">Export</button>
+            <button class="ph-offbtn" onClick="{{k.withdraw}}" aria-label="{{k.withdrawAria}}" style="flex: none; height: 44px; padding: 0 14px; border-radius: 22px; background: rgba(255,255,255,0.12); color: #FF8A80; font-size: 14px; font-weight: 600">Withdraw consent</button>
+          </div>
+        </sc-for>
+      </div>
+    </sc-if>
+  </div>
 </div>
 </sc-if>
 
@@ -3573,30 +3626,56 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
     </div>
   </div>
   </sc-if>
-  <!-- Deleting a child's profile: the question, with the export offered first, then a fresh sign-in with Google, which DeleteProfile asks. -->
-  <sc-if value="{{st.del.on}}" hint-placeholder-val="{{ false }}">
-  <div style="position: absolute; inset: 0; z-index: 30; background: rgba(0,0,0,0.28); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center; padding: 16px">
-    <sc-if value="{{st.del.ask}}" hint-placeholder-val="{{ true }}">
-    <div role="alertdialog" aria-modal="true" aria-labelledby="st-del-title" aria-describedby="st-del-line" style="box-sizing: border-box; width: 320px; max-width: 100%; padding: 22px 20px 16px; border-radius: 28px; background: #FAF9F6; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.08), 0 20px 60px rgba(0,0,0,0.22); display: flex; flex-direction: column; align-items: stretch; text-align: center">
-      <h2 id="st-del-title" style="margin: 0; font-size: 18px; font-weight: 700; line-height: 1.3; color: #1D1D1F">{{st.del.title}}</h2>
-      <p id="st-del-line" style="margin: 6px 0 18px; font-size: 13px; line-height: 1.35; color: #6E6E73">{{st.del.line}}</p>
-      <button onClick="{{st.del.yes}}" style="height: 44px; border-radius: 22px; background: #D70015; color: #FFFFFF; font-size: 15px; font-weight: 600">Delete</button>
-      <button onClick="{{hs.noop}}" style="margin-top: 8px; height: 44px; border-radius: 22px; background: rgba(120,120,128,0.12); color: #0071E3; font-size: 15px; font-weight: 600">Export first</button>
-      <button onClick="{{st.del.cancel}}" style="margin-top: 8px; height: 44px; border-radius: 22px; background: rgba(120,120,128,0.12); color: #1D1D1F; font-size: 15px; font-weight: 500">Cancel</button>
-    </div>
+</div>
+</sc-if>
+
+<!-- ============ The account's questions: deactivating, returning and deleting, with the PIN or a fresh sign-in ============ -->
+<!-- One window over Settings, "Who's learning?" and a deactivated account's screen: the question and its buttons — a deactivated child's own, or a teen's who agreed themselves —, then the PIN for a child's profile, DeactivateProfile and ReactivateProfile, or a fresh sign-in with Google for the account and for a deletion, which DeactivateAccount, ReactivateAccount, DeleteProfile and DeleteAccount ask. -->
+<sc-if value="{{aq.on}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; z-index: 30; background: rgba(0,0,0,0.28); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center; padding: 16px">
+  <sc-if value="{{aq.ask}}" hint-placeholder-val="{{ true }}">
+  <div role="alertdialog" aria-modal="true" aria-labelledby="aq-title" aria-describedby="aq-line" style="box-sizing: border-box; width: 340px; max-width: 100%; padding: 22px 20px 16px; border-radius: 28px; background: #FAF9F6; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.08), 0 20px 60px rgba(0,0,0,0.22); display: flex; flex-direction: column; align-items: stretch; text-align: center">
+    <sc-if value="{{aq.hasAv}}" hint-placeholder-val="{{ false }}">
+      <span style="align-self: center; margin-bottom: 12px; position: relative; width: 64px; height: 64px; border-radius: 32px; background: {{aq.av.grad}}; color: #FFFFFF; display: flex; align-items: center; justify-content: center">
+        <span style="position: absolute; inset: 0; border-radius: 32px; background: rgba(60,62,80,0.72)"></span>
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="position: relative"><path d="{{aq.av.glyph}}"></path></svg>
+      </span>
     </sc-if>
-    <sc-if value="{{st.del.signin}}" hint-placeholder-val="{{ false }}">
-    <div role="alertdialog" aria-modal="true" aria-labelledby="st-fresh-title" aria-describedby="st-fresh-line" style="box-sizing: border-box; width: 320px; max-width: 100%; padding: 22px 20px 16px; border-radius: 28px; background: #FAF9F6; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.08), 0 20px 60px rgba(0,0,0,0.22); display: flex; flex-direction: column; align-items: stretch; text-align: center">
-      <h2 id="st-fresh-title" style="margin: 0; font-size: 18px; font-weight: 700; line-height: 1.3; color: #1D1D1F">Sign in again</h2>
-      <p id="st-fresh-line" style="margin: 6px 0 18px; font-size: 13px; line-height: 1.35; color: #6E6E73">To delete a profile, sign in with Google once more: it shows that the account’s grown-up is here.</p>
-      <!-- Google's own button, the light theme of its rules, as on the sign-in. -->
-      <button onClick="{{st.del.google}}" style="height: 48px; border-radius: 24px; background: #FFFFFF; box-shadow: inset 0 0 0 1px #747775; display: flex; align-items: center; justify-content: center; gap: 12px; font-size: 16px; font-weight: 600; color: #1F1F1F">
-        <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"></path><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"></path><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"></path><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"></path></svg>
-        Sign in with Google
-      </button>
-      <button onClick="{{st.del.cancel}}" style="margin-top: 8px; height: 44px; border-radius: 22px; background: rgba(120,120,128,0.12); color: #1D1D1F; font-size: 15px; font-weight: 500">Cancel</button>
+    <h2 id="aq-title" style="margin: 0; font-size: 18px; font-weight: 700; line-height: 1.3; color: #1D1D1F">{{aq.title}}</h2>
+    <p id="aq-line" style="margin: 6px 0 18px; font-size: 13px; line-height: 1.4; color: #6E6E73">{{aq.line}}</p>
+    <sc-for list="{{aq.btns}}" as="b" hint-placeholder-count="3">
+      <button onClick="{{b.go}}" style="margin-top: {{b.mt}}px; min-height: 44px; padding: 0 12px; border-radius: 22px; background: {{b.bg}}; color: {{b.fg}}; font-size: 15px; font-weight: {{b.fw}}">{{b.cap}}</button>
+    </sc-for>
+  </div>
+  </sc-if>
+  <sc-if value="{{aq.pin}}" hint-placeholder-val="{{ false }}">
+  <div role="dialog" aria-modal="true" aria-labelledby="aq-pin-title" aria-describedby="aq-pin-line" style="box-sizing: border-box; width: 340px; max-width: 100%; padding: 22px 20px 14px; border-radius: 28px; background: #FAF9F6; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.08), 0 20px 60px rgba(0,0,0,0.22); display: flex; flex-direction: column; align-items: center; text-align: center">
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1D1D1F" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg>
+    <h2 id="aq-pin-title" style="margin: 10px 0 0; font-size: 19px; font-weight: 700; color: #1D1D1F">Enter your PIN</h2>
+    <p id="aq-pin-line" style="margin: 4px 0 0; font-size: 13px; color: #6E6E73">{{aq.pinLine}}</p>
+    <div style="margin: 18px 0 16px; display: flex; gap: 14px" aria-hidden="true">
+      <sc-for list="{{aq.dots}}" as="d" hint-placeholder-count="4">
+        <span style="width: 13px; height: 13px; border-radius: 7px; box-sizing: border-box; border: 1.5px solid #1D1D1F; background: {{d.bg}}; transition: background 0.1s"></span>
+      </sc-for>
     </div>
-    </sc-if>
+    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 18px">
+      <sc-for list="{{aq.keys}}" as="k" hint-placeholder-count="12">
+        <button onClick="{{k.go}}" aria-label="{{k.aria}}" style="width: 68px; height: 68px; border-radius: 34px; background: {{k.bg}}; font-size: 28px; font-weight: 400; color: #1D1D1F; display: flex; align-items: center; justify-content: center; visibility: {{k.vis}}">{{k.label}}</button>
+      </sc-for>
+    </div>
+    <button onClick="{{aq.cancel}}" style="margin-top: 8px; height: 44px; padding: 0 16px; border-radius: 22px; font-size: 15px; color: #0066CC">Cancel</button>
+  </div>
+  </sc-if>
+  <sc-if value="{{aq.signin}}" hint-placeholder-val="{{ false }}">
+  <div role="alertdialog" aria-modal="true" aria-labelledby="aq-fresh-title" aria-describedby="aq-fresh-line" style="box-sizing: border-box; width: 340px; max-width: 100%; padding: 22px 20px 16px; border-radius: 28px; background: #FAF9F6; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.08), 0 20px 60px rgba(0,0,0,0.22); display: flex; flex-direction: column; align-items: stretch; text-align: center">
+    <h2 id="aq-fresh-title" style="margin: 0; font-size: 18px; font-weight: 700; line-height: 1.3; color: #1D1D1F">Sign in again</h2>
+    <p id="aq-fresh-line" style="margin: 6px 0 18px; font-size: 13px; line-height: 1.35; color: #6E6E73">{{aq.freshLine}}</p>
+    <!-- Google's own button, the light theme of its rules, as on the sign-in. -->
+    <button onClick="{{aq.google}}" style="height: 48px; border-radius: 24px; background: #FFFFFF; box-shadow: inset 0 0 0 1px #747775; display: flex; align-items: center; justify-content: center; gap: 12px; font-size: 16px; font-weight: 600; color: #1F1F1F">
+      <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"></path><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"></path><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"></path><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"></path></svg>
+      Sign in with Google
+    </button>
+    <button onClick="{{aq.cancel}}" style="margin-top: 8px; height: 44px; border-radius: 22px; background: rgba(120,120,128,0.12); color: #1D1D1F; font-size: 15px; font-weight: 500">Cancel</button>
   </div>
   </sc-if>
 </div>
@@ -3783,6 +3862,8 @@ const CHILDREN = [
 // An account holds three children's profiles at most; at three the same line stands on "Who's learning?" and in Settings.
 const MAX_CHILDREN = 3;
 const CHILDREN_FULL = '3 of 3 children. To add another, delete a profile in Settings.';
+// The demo's day of a deactivation, and the day api deletes what is deactivated unless it is returned: 12 months after.
+const OFF_AT = 'December 17, 2026', OFF_DUE = 'December 17, 2027';
 // The age of digital consent the demo's api takes, by the table of consent-age/; a country outside the table has 18. Only api
 // works the age category out: app shows the owner's mark to every child, and learns from the answer whose consent it is.
 const CONSENT_AGE = { US: 13 };
@@ -4191,7 +4272,9 @@ const ST_ICON = {
   server: 'M4 5h16v5H4zM4 14h16v5H4zM8 7.5h.01M8 16.5h.01',
   card: 'M3 6h18v12H3zM3 10h18M7 15h4',
   lock: 'M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5z',
-  gauge: 'M4 16a8 8 0 1 1 16 0M12 16l4-5'
+  gauge: 'M4 16a8 8 0 1 1 16 0M12 16l4-5',
+  person: 'M12 12a4 4 0 1 0-.01 0zM4 21c1.5-4 4.5-6 8-6s6.5 2 8 6',
+  pause: 'M9 6v12M15 6v12'
 };
 
 class Component extends DCLogic {
@@ -4199,7 +4282,7 @@ class Component extends DCLogic {
   // hintMode is the profile's setting, 'questions' or 'where'; the demo's profile has "Show where" on.
   state = { finding: false, pageSays: null, surface: 'sheet', back: 'sheet', paperBack: 'home', stage: 'camera', demo: 'worksheet', captured: null, selected: [], frames: {}, boxes: {}, current: 1, tool: 'pen', strokes: {}, live: null, liveBox: null, answers: {}, status: {}, ptries: {}, pmark: null, vmarks: null, verdict: null, more: false, cardOpen: true, flash: false, tasksOpen: false, hintMode: 'where', clipPos: null, clipDrag: false,
     chatOpen: false, chat: [], typing: false, listening: false, speaking: null, voiceOn: true, micOn: true, unread: false, draft: '', dictated: null, said: {}, hinted: {}, prung: null, pfind: null, qrung: {},
-    screen: 'signin', waitOn: 'sky', auth: 'welcome', code: false, ok18: false, okTerms: false, legal: null, pinOpen: false, pin: '', pinFor: 'owner', learner: 'owner', add: null, kids: [], pinSet: false, acctBusy: null, stDel: null, switchOpen: false, helpOpen: false, lesson: null, mapMod: 'Olympiad maths 1–6',
+    screen: 'signin', waitOn: 'sky', auth: 'welcome', code: false, ok18: false, okTerms: false, legal: null, pinOpen: false, pin: '', pinFor: 'owner', learner: 'owner', add: null, kids: [], pinSet: false, acctOff: false, acctBusy: null, stDel: null, switchOpen: false, helpOpen: false, lesson: null, mapMod: 'Olympiad maths 1–6',
     // slice: the demo's switch — 'first', the first slice with adults, or 'later', with what epics E4 of app and E11 bring.
     courseOn: false, courseGrade: 3, courseConn: [1, 2, 3, 4, 5],
     // cellsMode: each card's choice of what its cells show, skills or lessons, by module; lessonsDone: the demo's every lesson passed; lessonsRepeat: its begun lesson a repeat of one passed.
@@ -5084,7 +5167,7 @@ class Component extends DCLogic {
   }
   // The owner first, then the children in the order they were added.
   profilesNow() {
-    return [this.owner()].concat((this.state.kids || []).map((k) => ({ ...k, cap: k.own ? 'Waits for their own consent' : 'Learner' })));
+    return [this.owner()].concat((this.state.kids || []).map((k) => ({ ...k, cap: k.off ? 'Deactivated' : k.own ? 'Waits for their own consent' : 'Learner' })));
   }
   // A request of the account's: at once the clear cover, which takes no second press, after 0.3 s the window of what is being done,
   // and the answer.
@@ -5139,22 +5222,46 @@ class Component extends DCLogic {
       return a.from === 'settings' ? { kids, screen: 'settings', add: null, stPage: 'profile', stWho: id, stRoot: false } : { kids, screen: 'who', add: null };
     });
   }
-  // DeleteProfile of a child, by a fresh sign-in: the profile and its data go, and its place among the three is free.
-  deleteKid(id) {
+  // DeleteProfile of a child, by a fresh sign-in, or WithdrawOwnConsent of a teen who agreed themselves, with no PIN: the profile
+  // and its data go, and its place among the three is free.
+  deleteKid(id, words) {
     const drop = (m) => Object.fromEntries(Object.entries(m || {}).filter(([k]) => k !== id));
-    this.acctReq('Deleting the profile…', (s) => ({ kids: (s.kids || []).filter((k) => k.id !== id), stDel: null, stPage: 'profile', stWho: 'owner', stRoot: true,
+    this.acctReq(words || 'Deleting the profile…', (s) => ({ kids: (s.kids || []).filter((k) => k.id !== id), stDel: null, stPage: 'profile', stWho: 'owner', stRoot: true,
       stSaved: drop(s.stSaved), stForm: drop(s.stForm),
       learner: s.learner === id ? 'owner' : s.learner }));
   }
-  signIn = () => { this.setState({ auth: 'signing' }); this.later(() => this.setState({ auth: 'invite' }), 1100); };
+  // A child's profile, behind the PIN: DeactivateProfile keeps its data and its place among the three, ReactivateProfile returns it.
+  offKid(id, off) {
+    // Changes of its page not saved are dropped: a deactivated profile takes none.
+    this.acctReq(off ? 'Deactivating the profile…' : 'Reactivating the profile…', (s) => ({ kids: (s.kids || []).map((k) => (k.id === id ? { ...k, off } : k)), stDel: null,
+      stForm: { ...(s.stForm || {}), [id]: {} },
+      learner: off && s.learner === id ? 'owner' : s.learner }));
+  }
+  // The account, by a fresh sign-in: DeactivateAccount, its screen in place of "Who's learning?", and ReactivateAccount, back to it. A
+  // child's profile deactivated on its own before stays so.
+  offAccount(off) {
+    this.acctReq(off ? 'Deactivating the account…' : 'Reactivating the account…', () => ({ acctOff: off, screen: off ? 'off' : 'who', stDel: null, learner: 'owner', pinOpen: false, pin: '', pinFor: 'owner' }));
+  }
+  // DeleteAccount, by a fresh sign-in: everything of the account goes, on the device too, and the sign-in comes back.
+  deleteAccount() {
+    this.acctReq('Deleting the account…', () => ({ ...this.signedOut(), kids: [], pinSet: false, acctOff: false, stSaved: {}, stForm: {}, learner: 'owner',
+      ownerName: '', ownerAvatar: null, ownerCountry: null,
+      stPage: 'profile', stWho: 'owner', stRoot: true, stDone: false, stKeyOn: false, stKeyText: '', stKeyKeep: false, pinKid: null }));
+  }
+  // Signing in to a deactivated account opens its screen, not the invite code.
+  signIn = () => { this.setState({ auth: 'signing' }); this.later(() => this.setState(this.state.acctOff ? { screen: 'off', auth: 'welcome' } : { auth: 'invite' }), 1100); };
   authBack = () => this.setState({ auth: this.state.auth === 'agree' ? 'invite' : 'welcome' });
-  signOut = () => this.setState({ grownOpen: false, bellOpen: false, modsOpen: false, gOk: false, screen: 'signin', auth: 'welcome', langOpen: false, code: false, ok18: false, okTerms: false, pinOpen: false, pin: '', add: null, stDel: null, switchOpen: false, helpOpen: false, cogOpen: false, cogAsk: null });
+  signedOut() {
+    return { grownOpen: false, bellOpen: false, modsOpen: false, gOk: false, screen: 'signin', auth: 'welcome', langOpen: false, code: false, ok18: false, okTerms: false, pinOpen: false, pin: '', add: null, stDel: null, switchOpen: false, helpOpen: false, cogOpen: false, cogAsk: null };
+  }
+  signOut = () => this.setState(this.signedOut());
 
   pinKey(d) {
     const pin = this.state.pin + d;
     this.setState({ pin });
     if (pin.length !== 4) return;
-    this.later(() => (this.state.pinFor === 'add' ? this.startAdd('who') : this.setState({ pin: '', pinOpen: false, learner: 'owner', screen: 'home', chat: [] })), 260);
+    this.later(() => (this.state.pinFor === 'add' ? this.startAdd('who')
+      : this.state.pinFor === 'off' ? this.setState({ pin: '', pinOpen: false, stDel: { kind: 'kid', id: this.state.pinKid, step: 'ask' } }) : this.setState({ pin: '', pinOpen: false, learner: 'owner', screen: 'home', chat: [] })), 260);
   }
 
   // From home into a canvas: the camera of Take from my paper, or a module's lesson.
@@ -6790,7 +6897,7 @@ class Component extends DCLogic {
     // Where a press leads: the page of a row, the list on the phone, or out of the section; with a profile's changes not saved, the question first.
     const goTo = (to) => this.setState(to.kind === 'close' ? { screen: this.state.stFrom || 'home', stRoot: true, stAsk: null }
       : to.kind === 'root' ? { stRoot: true, stAsk: null } : { stPage: to.page, stWho: to.id || this.state.stWho, stRoot: false, stDone: false, stAsk: null });
-    const leave = (to) => () => (dirty && sp === 'profile' && !(to.kind === 'open' && to.page === 'profile' && (to.id || who.id) === who.id) ? this.setState({ stAsk: to }) : goTo(to));
+    const leave = (to) => () => (dirty && sp === 'profile' && !who.off && !(to.kind === 'open' && to.page === 'profile' && (to.id || who.id) === who.id) ? this.setState({ stAsk: to }) : goTo(to));
     const open = (page, id) => leave({ kind: 'open', page, id });
     const sel = (on) => (PH || !on ? { bg: '#FFFFFF', fg: '#1D1D1F', valFg: '#6E6E73', chevFg: '#C4C4C7', subFg: '#6E6E73', cur: undefined }
       : { bg: '#0071E3', fg: '#FFFFFF', valFg: 'rgba(255,255,255,0.85)', chevFg: 'rgba(255,255,255,0.7)', subFg: 'rgba(255,255,255,0.85)', cur: 'page' });
@@ -6804,7 +6911,18 @@ class Component extends DCLogic {
     const sw = (label, on, go) => ({ ...R, isSwitch: true, label, on, swBg: on ? '#248A3D' : '#D1D1D6', swRing: on ? 'none' : 'inset 0 0 0 1px #8E8E93', swX: on ? 22 : 2, go });
     const seg = (label, opts) => ({ ...R, isSeg: true, label, opts: opts.map(([l, on, go]) => ({ label: l, on, go, bg: on ? '#FFFFFF' : 'transparent', sh: on ? '0 1px 3px rgba(0,0,0,0.14)' : 'none', fw: on ? '600' : '400' })) });
     const g = (head, rows, foot) => ({ head, rows, foot });
-    const child = !who.owner, kidSub = (p) => (p.owner ? 'Your profile' : p.own ? 'Learner · waits for their own consent' : 'Learner');
+    const child = !who.owner, kidSub = (p) => (p.owner ? 'Your profile' : p.off ? 'Learner · deactivated' : p.own ? 'Learner · waits for their own consent' : 'Learner');
+    const ask = (kind, step) => () => this.setState({ stDel: { kind, id: who.id, step: step || 'ask', pin: '' } });
+    // DeleteProfile, by a fresh sign-in: the profile goes with its data, and its place among the three is free.
+    const delGroup = g('', [act('Delete profile', '#D70015', ask('delete'))],
+      'Deletes ' + who.name + '’s profile and its data on every device, and frees its place: an account has three children at most.');
+    // A deactivated child's page: when, until when, and what is left open to it — the return behind the PIN, the export, the deletion.
+    const offPage = who.off && { title: who.name, isProfile: true, save: false, name: who.name, grad: AV(who.avatar).grad, glyph: AV(who.avatar).glyph, sub: kidSub(who),
+      groups: [
+        g('', [info('Deactivated on ' + who.off.at, who.name + ' doesn’t learn and the tutor is off, on every device. Unless you reactivate it, it is deleted on ' + who.off.due + '.', ST_ICON.pause, '#8E8E93')]),
+        g('', [act('Reactivate profile', '#0071E3', ask('react', 'pin'))], 'With the PIN. ' + who.name + ' learns again, with everything kept.'),
+        g('', [act('Export the profile', '#0071E3', () => {})], 'Its data and works in one file, to keep.'),
+        delGroup] };
     const kids = s.kids || [], full = kids.length >= MAX_CHILDREN;
     const pages = {
       profile: { title: who.name, isProfile: true, save: true, name: who.name, grad: AV(who.avatar).grad, glyph: AV(who.avatar).glyph,
@@ -6825,9 +6943,17 @@ class Component extends DCLogic {
             { ...R, isInfo: true, label: 'Tutor time renews tomorrow at 0:00', icon: ST_ICON.clock, tile: '#FF9500' }],
           'How much of today’s tutor time this profile and the whole account have used.')
         ]).concat(child ? [
-          // DeleteProfile, by a fresh sign-in: the profile goes with its data, and its place among the three is free.
-          g('', [act('Delete profile', '#D70015', () => this.setState({ stDel: { id: who.id, step: 'ask' } }))],
-            'Deletes ' + who.name + '’s profile and its data on every device, and frees its place: an account has three children at most.')] : []) },
+          // DeactivateProfile, behind the PIN: nothing is lost, and the profile keeps its place.
+          g('', [act('Deactivate profile', '#C93400', ask('deact'))],
+            'Pauses ' + who.name + '’s learning and the tutor on every device. Nothing is lost: you reactivate it with the PIN.'),
+          delGroup] : []) },
+      // The account itself: its export, its deactivation and its deletion, each by a fresh sign-in but the export.
+      account: { title: 'Account', groups: [
+        g('', [act('Export the account', '#0071E3', () => {})], 'Every profile’s data and works in one file, to keep.'),
+        g('', [act('Deactivate account', '#C93400', () => this.setState({ stDel: { kind: 'acct-off', step: 'ask' } }))],
+          'Pauses the whole account on every device: no one learns in it, and the tutor is off. Every profile and its data are kept: after signing in, Reactivate brings it back.'),
+        g('', [act('Delete account', '#D70015', () => this.setState({ stDel: { kind: 'acct-del', step: 'ask' } }))],
+          'Deletes the account, every profile in it and their data on every device.')] },
       device: { title: 'This ' + dev, groups: [
         g('Voice', [nav('Voice for English', 'Samantha')], 'The voice of this ' + dev + ' that reads the tutor’s words.'),
         g('On this ' + dev, all.map((p) => nav(p.name, p.owner ? '12 works · 3 pages' : '4 works'))), 
@@ -6856,7 +6982,7 @@ class Component extends DCLogic {
           about] };
       })()
     };
-    const page = { save: false, isProfile: false, name: '', sub: '', grad: '', glyph: '', ...(pages[sp] || pages.profile) }, root = PH && s.stRoot !== false;
+    const page = { save: false, isProfile: false, name: '', sub: '', grad: '', glyph: '', ...(sp === 'profile' && offPage ? offPage : pages[sp] || pages.profile) }, root = PH && s.stRoot !== false;
     return {
       on: s.screen === 'settings', side: !PH || root, detail: !root, back: PH,
       close: leave({ kind: 'close' }),
@@ -6869,23 +6995,74 @@ class Component extends DCLogic {
       // "Add a learner" under the profiles; at three children shut, with the count's line.
       addRow: { off: full, sub: full ? CHILDREN_FULL : 'A child or a teen', fg: full ? '#8E8E93' : '#0071E3', tile: full ? '#AEAEB2' : '#0071E3',
         go: () => (full ? null : this.startAdd('settings')) },
-      // Deleting a child's profile: the question, with the export first, then a fresh sign-in with Google.
-      del: (() => {
-        const d = s.stDel, k = d && kids.find((x) => x.id === d.id);
-        return { on: !!k, ask: !!k && d.step === 'ask', signin: !!k && d.step === 'signin',
-          title: k ? 'Delete ' + k.name + '’s profile?' : '',
-          line: k ? 'Everything of it is deleted on every device, and the consent given for it is withdrawn. Export it first to keep the work.' : '',
-          yes: () => this.setState({ stDel: { ...this.state.stDel, step: 'signin' } }), cancel: () => this.setState({ stDel: null }),
-          google: () => k && this.deleteKid(k.id) };
-      })(),
       profiles: all.map((p) => ({ name: p.name, grad: AV(p.avatar).grad, glyph: AV(p.avatar).glyph, sub: kidSub(p),
         aria: p.name + (p.owner ? ', your profile' : ''), open: open('profile', p.id), ...sel(sp === 'profile' && p.id === who.id) })),
       sideGroups: [
         { rows: [['device', 'This ' + dev, '', ST_ICON.device, '#8E8E93'], ['language', 'Language', 'English', ST_ICON.globe, '#0A84FF'], ['key', 'Own AI key', s.stKeyOn ? 'On' : 'Off', ST_ICON.key, '#FF9500']]
-          .map(([id, label, value, icon, tile]) => ({ label, value, icon, tile, open: open(id), ...sel(sp === id) })) }
+          .map(([id, label, value, icon, tile]) => ({ label, value, icon, tile, open: open(id), ...sel(sp === id) })) },
+        { rows: [{ label: 'Account', value: '', icon: ST_ICON.person, tile: '#5856D6', open: open('account'), ...sel(sp === 'account') }] }
       ],
       page, saveOff: !dirty, saveFg: dirty ? '#0071E3' : '#AEAEB2', saveCap: s.stDone && !dirty ? 'Saved' : 'Save',
       save: () => { if (dirty) this.setState({ stSaved: { ...(this.state.stSaved || {}), [who.id]: form }, stForm: { ...(this.state.stForm || {}), [who.id]: {} }, stDone: true, hintMode: who.id === mine.id ? form.hints : this.state.hintMode }); }
+    };
+  }
+
+  // The account's questions, one window over Settings, "Who's learning?" and a deactivated account's screen. stDel names the
+  // question: a child's profile deleted, deactivated or returned from Settings; a deactivated child's own, from its muted card
+  // past the PIN, and a teen's who agreed themselves, with no PIN, and their withdrawal; the account deactivated, returned or
+  // deleted. Its step is the question, the PIN — a child's profile —, or a fresh sign-in — the account and every deletion.
+  aqVals(s) {
+    const d = s.stDel, kids = s.kids || [], k = d && kids.find((x) => x.id === d.id);
+    const acct = !!d && /^acct-/.test(d.kind), on = !!d && (acct || !!k);
+    const set = (o) => this.setState({ stDel: { ...this.state.stDel, ...o } }), cancel = () => this.setState({ stDel: null });
+    const STY = { red: ['#D70015', '#FFFFFF', 600], orange: ['#C93400', '#FFFFFF', 600], blue: ['#0071E3', '#FFFFFF', 600],
+      link: ['rgba(120,120,128,0.12)', '#0066CC', 600], warn: ['rgba(120,120,128,0.12)', '#B33000', 600], plain: ['rgba(120,120,128,0.12)', '#1D1D1F', 500] };
+    const btns = (list) => list.map(([cap, sty, go], i) => ({ cap, go, mt: i ? 8 : 0, bg: STY[sty][0], fg: STY[sty][1], fw: STY[sty][2] }));
+    const noop = () => {}, name = k ? k.name : '', off = (k && k.off) || { at: OFF_AT, due: OFF_DUE };
+    const fresh = (what) => 'To ' + what + ', sign in with Google once more: it shows that the account’s grown-up is here.';
+    const Q = !on ? null : {
+      delete: { title: 'Delete ' + name + '’s profile?', line: 'Everything of it is deleted on every device, and the consent given for it is withdrawn. Export it first to keep the work.',
+        btns: [['Delete', 'red', () => set({ step: 'signin' })], ['Export first', 'link', noop], ['Cancel', 'plain', cancel]],
+        fresh: fresh('delete a profile'), google: () => this.deleteKid(k.id) },
+      deact: { title: 'Deactivate ' + name + '’s profile?', line: name + ' stops learning and the tutor is off, on every device. Nothing is lost, and the profile keeps its place among the three children. Unless you reactivate it with the PIN, it is deleted on ' + OFF_DUE + '.',
+        btns: [['Deactivate', 'orange', () => set({ step: 'pin', pin: '' })], ['Cancel', 'plain', cancel]],
+        pinLine: 'To deactivate ' + name + '’s profile.', pinDone: () => this.offKid(k.id, { at: OFF_AT, due: OFF_DUE }) },
+      react: { pinLine: 'To reactivate ' + name + '’s profile.', pinDone: () => this.offKid(k.id, null) },
+      kid: { av: true, title: name + '’s profile is deactivated', line: 'Since ' + off.at + ', ' + name + ' doesn’t learn and the tutor is off. Nothing is lost. Unless you reactivate it, it is deleted on ' + off.due + '.',
+        btns: [['Reactivate', 'blue', () => this.offKid(k.id, null)], ['Export the profile', 'link', noop], ['Delete the profile', 'warn', () => set({ step: 'signin' })], ['Cancel', 'plain', cancel]],
+        fresh: fresh('delete a profile'), google: () => this.deleteKid(k.id) },
+      own: { av: true, title: name + '’s profile is deactivated', line: 'Since ' + off.at + ', no learning and no tutor; nothing is lost. A grown-up reactivates it with the PIN. You agreed yourself, so you may export your profile, or withdraw your consent, which deletes it.',
+        btns: [['Export my profile', 'blue', noop], ['Withdraw my consent', 'warn', () => set({ kind: 'withdraw' })],
+          ['A grown-up: reactivate or delete', 'link', () => this.setState({ stDel: null, pinOpen: true, pin: '', pinFor: 'off', pinKid: k.id })], ['Cancel', 'plain', cancel]] },
+      withdraw: { title: 'Withdraw your consent, ' + name + '?', line: 'Your profile and everything of it are deleted on every device. Export it first to keep your work.',
+        btns: [['Withdraw', 'red', () => this.deleteKid(k.id, 'Withdrawing the consent…')], ['Export first', 'link', noop], ['Cancel', 'plain', cancel]] },
+      'acct-off': { title: 'Deactivate the account?', line: 'No one learns in it and the tutor is off, on every device. Every profile and its data are kept: after signing in, Reactivate brings it back. Unless you reactivate it, it is deleted on ' + OFF_DUE + '.',
+        btns: [['Deactivate', 'orange', () => set({ step: 'signin' })], ['Export first', 'link', noop], ['Cancel', 'plain', cancel]],
+        fresh: fresh('deactivate the account'), google: () => this.offAccount(true) },
+      'acct-on': { fresh: fresh('reactivate the account'), google: () => this.offAccount(false) },
+      'acct-del': { title: 'Delete the account?', line: 'The account, every profile in it and all their data are deleted on every device, and the consents given are withdrawn. Export it first to keep the work.',
+        btns: [['Delete', 'red', () => set({ step: 'signin' })], ['Export first', 'link', noop], ['Cancel', 'plain', cancel]],
+        fresh: fresh('delete the account'), google: () => this.deleteAccount() }
+    }[d.kind];
+    const q = Q || {}, pin = (d && d.pin) || '';
+    return { on: !!Q, ask: !!Q && d.step === 'ask', pin: !!Q && d.step === 'pin', signin: !!Q && d.step === 'signin',
+      title: q.title || '', line: q.line || '', btns: btns(q.btns || []), hasAv: !!q.av, av: AV(k ? k.avatar : null),
+      // The main button of the question, as a state takes it.
+      yes: () => q.btns && q.btns[0][2](),
+      freshLine: q.fresh || '', google: () => q.google && q.google(), cancel, pinLine: q.pinLine || '',
+      dots: [0, 1, 2, 3].map((i) => ({ bg: i < pin.length ? '#1D1D1F' : 'transparent' })),
+      // Four digits, then the step: nothing, not even ⌫, changes them meanwhile.
+      keys: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', 'del'].map((x) => ({
+        label: x === 'del' ? '⌫' : x, aria: x === 'del' ? 'Delete' : x, vis: x === '' ? 'hidden' : 'visible',
+        bg: x === 'del' || x === '' ? 'transparent' : 'rgba(118,118,128,0.12)',
+        go: () => {
+          const now = (this.state.stDel && this.state.stDel.pin) || '';
+          if (!x || now.length >= 4) return;
+          if (x === 'del') return set({ pin: now.slice(0, -1) });
+          set({ pin: now + x });
+          // Cancel within the pause takes it back: the step runs only while the question still waits on its PIN.
+          if (now.length === 3) this.later(() => { const w = this.state.stDel; if (w === d || (w && w.kind === d.kind && w.id === d.id && w.step === 'pin' && (w.pin || '').length === 4)) q.pinDone && q.pinDone(); }, 260);
+        } }))
     };
   }
 
@@ -7263,13 +7440,28 @@ class Component extends DCLogic {
       mapName: s.mapMod,
       openPrivacy: () => this.setState({ legal: 'privacy', helpOpen: false }), openTerms: () => this.setState({ legal: 'terms', helpOpen: false }), closeLegal: () => this.setState({ legal: null }),
       // The owner's profile opens without the PIN while the account holds no child's profile.
-      profiles: this.profilesNow().map((p) => ({ ...p, grad: AV(p.avatar).grad, glyph: AV(p.avatar).glyph, locked: !!p.owner && locked,
-        aria: p.owner ? p.name + ', your profile' + (locked ? ', opens with the PIN' : '') : p.name,
-        pick: () => (p.owner && locked ? this.setState({ pinOpen: true, pin: '', pinFor: 'owner' }) : this.setState({ learner: p.id, screen: 'home', chat: [] })) })),
+      // A deactivated child's card, muted, opens its own window: behind the PIN, but for a teen who agreed themselves.
+      profiles: this.profilesNow().map((p) => {
+        const off = !!p.off, pinned = (!!p.owner && locked) || (off && !p.self);
+        return { ...p, grad: AV(p.avatar).grad, glyph: AV(p.avatar).glyph, locked: pinned,
+          cardBg: off ? 'rgba(22,26,61,0.75)' : '#161A3D', cardBd: off ? '1px dashed rgba(255,255,255,0.3)' : '1px solid rgba(255,255,255,0.14)', dim: off ? 1 : 0,
+          startCap: off ? 'Open' : 'Start', startBg: off ? 'rgba(255,255,255,0.14)' : '#2B66F6', startRing: off ? 'inset 0 0 0 1px rgba(255,255,255,0.3)' : 'none',
+          aria: p.owner ? p.name + ', your profile' + (locked ? ', opens with the PIN' : '') : p.name + (off ? ', deactivated' + (pinned ? ', opens with the PIN' : '') : ''),
+          pick: () => (p.owner && locked ? this.setState({ pinOpen: true, pin: '', pinFor: 'owner' })
+            : off ? (pinned ? this.setState({ pinOpen: true, pin: '', pinFor: 'off', pinKid: p.id }) : this.setState({ stDel: { kind: 'own', id: p.id, step: 'ask' } }))
+            : this.setState({ learner: p.id, screen: 'home', chat: [] })) };
+      }),
       // "Add a learner": behind the PIN once it is set, its first step setting it while it is not.
       openAdd: () => (this.state.pinSet ? this.setState({ pinOpen: true, pin: '', pinFor: 'add' }) : this.startAdd('who')),
-      pinWhyLine: s.pinFor === 'add' ? 'To add a learner.' : 'Your profile opens with the grown-ups’ PIN while children learn on this ' + this.devName() + '.',
-      isAdd: s.screen === 'add' && !!s.add, ad: this.addVals(s),
+      pinWhyLine: s.pinFor === 'add' ? 'To add a learner.' : s.pinFor === 'off' ? ((k) => (k ? 'To open ' + k.name + '’s deactivated profile.' : 'To open a deactivated profile.'))(kids.find((x) => x.id === s.pinKid)) : 'Your profile opens with the grown-ups’ PIN while children learn on this ' + this.devName() + '.',
+      isAdd: s.screen === 'add' && !!s.add, ad: this.addVals(s), aq: this.aqVals(s),
+      // A deactivated account, after sign-in: Reactivate and the deletion by a fresh sign-in; a teen who agreed themselves withdraws here too.
+      isOff: s.screen === 'off',
+      off: { line: 'Since ' + OFF_AT + ', no one learns in it and the tutor is off, on every device. Every profile and its data are kept. Unless you reactivate it, it is deleted on ' + OFF_DUE + '.',
+        reactivate: () => this.setState({ stDel: { kind: 'acct-on', step: 'signin' } }), del: () => this.setState({ stDel: { kind: 'acct-del', step: 'ask' } }),
+        hasOwn: kids.some((k) => k.self),
+        own: kids.filter((k) => k.self).map((k) => ({ name: k.name, grad: AV(k.avatar).grad, glyph: AV(k.avatar).glyph, exportAria: 'Export ' + k.name + '’s profile',
+          withdrawAria: 'Withdraw ' + k.name + '’s consent', withdraw: () => this.setState({ stDel: { kind: 'withdraw', id: k.id, step: 'ask' } }) })) },
       pinOpen: s.pinOpen, closePin: () => this.setState({ pinOpen: false, pin: '' }),
       pinDots: [0, 1, 2, 3].map((i) => ({ bg: i < s.pin.length ? '#1D1D1F' : 'transparent' })),
       pinKeys: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', 'del'].map((k) => ({

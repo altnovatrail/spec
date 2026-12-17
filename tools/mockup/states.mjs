@@ -81,6 +81,14 @@ const pinIn = (t) => { for (const k of "1234") t.v().hs.pinKeys.find((x) => x.la
 // Four digits on the keypad of a step of Add a learner, and on that of the PIN on "Who's learning?".
 const addPin = (t) => { for (const k of "1234") t.v().ad.keys.find((x) => x.label === k).go(); };
 const whoPin = (t) => { for (const k of "1234") t.v().pinKeys.find((x) => x.label === k).go(); };
+// Four digits on the keypad of the account's questions.
+const aqPin = (t) => { for (const k of "1234") t.v().aq.keys.find((x) => x.label === k).go(); };
+// Pebble's own consent given, as api would give the profile once Pebble agrees in it — a step the mockup does not draw yet —, and
+// with off Pebble's profile deactivated as Comet's was.
+function ownConsent(t, off) {
+  const comet = t.c.state.kids.find((k) => k.name === "Comet");
+  t.c.setState({ kids: t.c.state.kids.map((k) => (k.name === "Pebble" ? { ...k, own: false, self: true, ...(off ? { off: comet.off } : {}) } : k)) });
+}
 // A child's made-up name, avatar, age and country, the steps of Add a learner up to the owner's mark: synthetic, no learner is real.
 function addKid(t, name, avatar, age) {
   t.v().ad.onName({ target: { value: name } });
@@ -250,8 +258,25 @@ export const STATES = [
   { name: "settings-full", title: "Settings with three children: Add a learner shut, with the count", from: "who-3", shows: "3 of 3 children. To add another, delete a profile in Settings.", run: toSettings },
   { name: "settings-child", title: "Settings: a child's page, Delete profile at its foot", from: "settings-full", shows: "Delete profile", run: (t) => t.v().st.profiles.find((p) => p.name === "Comet").open() },
   { name: "settings-delete", title: "Settings: Delete a child's profile? — Delete, Export first, Cancel", from: "settings-child", shows: "Delete Comet’s profile?", run: (t) => t.v().st.page.groups.at(-1).rows[0].go() },
-  { name: "settings-delete-signin", title: "Settings: deleting a child's profile asks a fresh sign-in with Google", from: "settings-delete", shows: "Sign in again", run: (t) => t.v().st.del.yes() },
-  { name: "settings-deleted", title: "Settings: the child's profile deleted, Add a learner open again", from: "settings-delete-signin", shows: "A child or a teen", run: (t) => t.v().st.del.google() },
+  { name: "settings-delete-signin", title: "Settings: deleting a child's profile asks a fresh sign-in with Google", from: "settings-delete", shows: "Sign in again", run: (t) => t.v().aq.yes() },
+  { name: "settings-deleted", title: "Settings: the child's profile deleted, Add a learner open again", from: "settings-delete-signin", shows: "A child or a teen", run: (t) => t.v().aq.google() },
+  // Deactivation: a child's profile behind the PIN, from Settings, then its muted card on "Who's learning?"; the account by a fresh sign-in.
+  { name: "settings-deactivate", title: "Settings: Deactivate a child's profile? — Deactivate, Cancel", from: "settings-child", shows: "Deactivate Comet’s profile?", run: (t) => t.v().st.page.groups.at(-2).rows[0].go() },
+  { name: "settings-deactivate-pin", title: "Settings: deactivating a child's profile asks the PIN", from: "settings-deactivate", shows: "To deactivate Comet’s profile.", run: (t) => t.v().aq.yes() },
+  { name: "settings-child-off", title: "Settings: a deactivated child's page — since when, until when, Reactivate, the export, Delete", from: "settings-deactivate-pin", shows: "Reactivate profile", run: aqPin },
+  { name: "settings-reactivate-pin", title: "Settings: reactivating a child's profile asks the PIN", from: "settings-child-off", shows: "To reactivate Comet’s profile.", run: (t) => t.v().st.page.groups[1].rows[0].go() },
+  { name: "settings-account", title: "Settings: Account — the export, Deactivate account and Delete account", from: "settings-full", shows: "Deactivate account", run: (t) => t.v().st.sideGroups[1].rows[0].open() },
+  { name: "settings-account-deactivate", title: "Settings: Deactivate the account? — Deactivate, Export first, Cancel", from: "settings-account", shows: "Deactivate the account?", run: (t) => t.v().st.page.groups[1].rows[0].go() },
+  { name: "settings-account-signin", title: "Settings: deactivating the account asks a fresh sign-in with Google", from: "settings-account-deactivate", shows: "To deactivate the account, sign in", run: (t) => t.v().aq.yes() },
+  { name: "account-off", title: "A deactivated account: since when, until when, Reactivate, the export and the deletion", from: "settings-account-signin", shows: "The account is deactivated", run: (t) => t.v().aq.google() },
+  { name: "account-off-reactivate", title: "A deactivated account: Reactivate asks a fresh sign-in", from: "account-off", shows: "To reactivate the account", run: (t) => t.v().off.reactivate() },
+  { name: "account-off-delete", title: "A deactivated account: Delete the account? — Delete, Export first, Cancel", from: "account-off", shows: "Delete the account?", run: (t) => t.v().off.del() },
+  { name: "account-off-own", title: "A deactivated account with a teen who agreed themselves: their export and withdrawal, with no PIN", from: "account-off", shows: "Withdraw consent", run: (t) => ownConsent(t) },
+  { name: "account-off-withdraw", title: "A deactivated account: a teen's Withdraw your consent? — Withdraw, Export first, Cancel", from: "account-off-own", shows: "Withdraw your consent, Pebble?", run: (t) => t.v().off.own[0].withdraw() },
+  { name: "who-off", title: "Who's learning? with Comet deactivated: a muted card", from: "settings-child-off", shows: "Deactivated", run: (t) => (t.v().st.close(), t.v().hs.toggleAccount(), t.v().switchLearner()) },
+  { name: "who-off-pin", title: "Who's learning?: a deactivated child's card asks the PIN", from: "who-off", shows: "To open Comet’s deactivated profile.", run: (t) => t.v().profiles.find((p) => p.name === "Comet").pick() },
+  { name: "who-off-card", title: "Who's learning?: a deactivated child's profile past the PIN — Reactivate, the export, the deletion", from: "who-off-pin", shows: "Comet’s profile is deactivated", run: whoPin },
+  { name: "who-off-own", title: "Who's learning?: the deactivated profile of a teen who agreed themselves, with no PIN — the export and the withdrawal", from: "who-off", shows: "Withdraw my consent", run: (t) => (ownConsent(t, true), t.v().profiles.find((p) => p.name === "Pebble").pick()) },
   { name: "home-bell", title: "Home, the notifications: under Documents the next version of the privacy policy, its day, the way to it and its ×; the trash of the heading", from: "home", shows: "Privacy Policy: version 3", run: (t) => t.v().hs.toggleBell() },
   { name: "home-bell-keep", title: "Home, the notifications while a profile keeps its works on the server: that it can be turned off before the day", from: "home", shows: "turn that off in Settings", run: (t) => (t.c.setState({ stSaved: { [t.c.profilesNow()[0].id]: { keep: true } } }), t.v().hs.toggleBell()) },
   { name: "home-bell-none", title: "Home, the notifications with nothing new", from: "home", shows: "Nothing new yet", run: (t) => (t.c.setState({ bellNone: true }), t.v().hs.toggleBell()) },
