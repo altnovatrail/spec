@@ -1,5 +1,5 @@
 # Synthetic: no learner's data. IDs, times and values are made up.
-format: 12
+format: 13
 account_id: "account-1"
 adult_stated_at: "2026-11-10T09:30:00Z"
 tariff: "invite"
@@ -10,15 +10,13 @@ consents:
   - consent_id: "consent-1"
     giver: "parent"
     state: "confirmed"
-    request_code: "7K2QD-M4XHB"
-    form: "sent"
     age_category: "under_13"
     country: "US"
     requested_at: "2026-11-10T09:30:00Z"
     texts:
       - id: "parent-consent"
         version: 1
-    method: "signed_form"
+    method: "owner_statement"
     confirmed_at: "2026-11-10T10:00:00Z"
 quota_counters:
   - day_start: "2026-11-10T00:00:00Z"

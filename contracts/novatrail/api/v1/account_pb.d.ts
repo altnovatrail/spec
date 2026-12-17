@@ -4,20 +4,21 @@
 
 // The account and its profiles in the contract between `app` and `api`: the account and the list of
 // its profiles, by which `app` erases on the device what was deleted elsewhere; the profile of the
-// account's owner and a child's profile, which a consent comes before; how a consent is given,
-// confirmed by a parent's signed form, withdrawn and taken back, and the age given again; the PIN
-// of the section for adults; the voicing and the hint mode a learner sets; the goal for the tutor
-// an adult sets, with its ends of the last 30 days; the storage of works;
-// the own key checked when it is connected; the share of the quota of platform AI; deletion and
-// export. What each message means, and what `app` does on each refusal, are the rules of
-// contracts/README.md for the contract between `app` and `api`.
+// account's owner and a child's profile, which a consent comes before, three children at most; how
+// a consent is given — a parent's by the owner's mark —, withdrawn and taken back, and the age
+// given again; the PIN of the section for adults; the voicing and the hint mode a learner sets; the
+// goal for the tutor an adult sets, with its ends of the last 30 days; the storage of works; the
+// own key checked when it is connected; the share of the quota of platform AI; deletion, export,
+// and the deactivation of the account or of a child's profile and its return. What each message
+// means, and what `app` does on each refusal, are the rules of contracts/README.md for the contract
+// between `app` and `api`.
 
 import type { GenEnum, GenFile, GenMessage, GenService } from "@bufbuild/protobuf/codegenv2";
 import type { Message } from "@bufbuild/protobuf";
 import type { LegalTextRef } from "./legal_pb.js";
+import type { Timestamp } from "@bufbuild/protobuf/wkt";
 import type { LessonRunRef, OpenAttemptRef } from "./learning_pb.js";
 import type { Goal, GoalEnd, Outcome } from "./cause_pb.js";
-import type { Timestamp } from "@bufbuild/protobuf/wkt";
 import type { Action, OwnKey } from "./attempt_pb.js";
 
 /**
@@ -152,6 +153,13 @@ export declare type Account = Message<"novatrail.api.v1.Account"> & {
    * @generated from field: repeated novatrail.api.v1.ChildConsent child_consents = 4;
    */
   childConsents: ChildConsent[];
+
+  /**
+   * The deactivation of the account, with every profile in it: absent while it is not deactivated.
+   *
+   * @generated from field: novatrail.api.v1.Deactivation deactivation = 5;
+   */
+  deactivation?: Deactivation | undefined;
 };
 
 /**
@@ -159,6 +167,35 @@ export declare type Account = Message<"novatrail.api.v1.Account"> & {
  * Use `create(AccountSchema)` to create a new message.
  */
 export declare const AccountSchema: GenMessage<Account>;
+
+/**
+ * A deactivation of an account or of a child's profile, by the owner: its data stay as they were,
+ * and it neither learns nor calls AI until the owner returns it.
+ *
+ * @generated from message novatrail.api.v1.Deactivation
+ */
+export declare type Deactivation = Message<"novatrail.api.v1.Deactivation"> & {
+  /**
+   * When it was deactivated.
+   *
+   * @generated from field: google.protobuf.Timestamp deactivated_at = 1;
+   */
+  deactivatedAt?: Timestamp | undefined;
+
+  /**
+   * When `api` deletes it, unless it is returned first: 12 months after `deactivated_at`. The
+   * requests that stay open to it do not move it.
+   *
+   * @generated from field: google.protobuf.Timestamp deletion_due = 2;
+   */
+  deletionDue?: Timestamp | undefined;
+};
+
+/**
+ * Describes the message novatrail.api.v1.Deactivation.
+ * Use `create(DeactivationSchema)` to create a new message.
+ */
+export declare const DeactivationSchema: GenMessage<Deactivation>;
 
 /**
  * A profile, a learner in the account, as `api` keeps it, with its open attempt and
@@ -313,6 +350,15 @@ export declare type Profile = Message<"novatrail.api.v1.Profile"> & {
    * @generated from field: repeated novatrail.api.v1.GoalEnd goal_ends = 19;
    */
   goalEnds: GoalEnd[];
+
+  /**
+   * The deactivation of a child's profile on its own: absent while it has none. A profile of a
+   * deactivated account is deactivated with it, as `Account.deactivation` says, and keeps this
+   * field as it was, so that the account's return leaves a profile deactivated before deactivated.
+   *
+   * @generated from field: novatrail.api.v1.Deactivation deactivation = 20;
+   */
+  deactivation?: Deactivation | undefined;
 };
 
 /**
@@ -342,12 +388,18 @@ export declare type ProfileConsent = Message<"novatrail.api.v1.ProfileConsent"> 
   need: ConsentNeed;
 
   /**
-   * Beside `CONSENT_NEED_PARENT`: the parent's consent that the profile waits for, with the code
-   * of its request.
+   * No longer used: no parent's consent waits for a form. `api` gives none, and `app` reads none.
    *
    * @generated from field: novatrail.api.v1.ChildConsent waiting = 3;
    */
   waiting?: ChildConsent | undefined;
+
+  /**
+   * Beside a parent's consent: how it was given.
+   *
+   * @generated from field: novatrail.api.v1.ConsentMethod method = 4;
+   */
+  method: ConsentMethod;
 };
 
 /**
@@ -527,20 +579,27 @@ export declare type ChildConsent = Message<"novatrail.api.v1.ChildConsent"> & {
   giver: ConsentGiver;
 
   /**
-   * The code of the request, which the parent writes on the signed form and the operator checks the
-   * scan by: ten characters of Crockford's base32 in two groups of five, as "ABCDE-FGHJK", unique
-   * among the consents that wait. Empty at a consent that the learner gives.
+   * No longer used: a parent's consent has no code of a request. `api` gives it empty, and `app`
+   * reads none.
    *
    * @generated from field: string request_code = 6;
    */
   requestCode: string;
 
   /**
-   * Where the parent's form stands; `FORM_STATE_UNSPECIFIED` at a consent that the learner gives.
+   * No longer used: a parent's consent has no form. `api` gives `FORM_STATE_UNSPECIFIED`, and
+   * `app` reads none.
    *
    * @generated from field: novatrail.api.v1.FormState form = 7;
    */
   form: FormState;
+
+  /**
+   * Beside a parent's consent: how it was given.
+   *
+   * @generated from field: novatrail.api.v1.ConsentMethod method = 8;
+   */
+  method: ConsentMethod;
 };
 
 /**
@@ -845,13 +904,24 @@ export declare type RequestChildConsentRequest = Message<"novatrail.api.v1.Reque
   country: string;
 
   /**
-   * The version of `parent-consent` that `app` shows with the form, as `GetLegalTexts` gave it:
-   * `app` sends it whenever the text has a current version, whoever the category makes give the
-   * consent, since only `api` works it out; `api` records it with a parent's consent alone.
+   * The version of `parent-consent` that `app` shows with the owner's mark, as `GetLegalTexts`
+   * gave it: `app` sends it whenever the text has a current version, whoever the category makes
+   * give the consent, since only `api` works it out; `api` records it with a parent's consent
+   * alone.
    *
    * @generated from field: novatrail.api.v1.LegalTextRef parent_consent_text = 4;
    */
   parentConsentText?: LegalTextRef | undefined;
+
+  /**
+   * The owner's mark "I am the child's parent or legal guardian and I agree" under that text, which
+   * gives a parent's consent: `app` sends it with the text, since only `api` works the category
+   * out, and `api` records it with a parent's consent alone. False when the category needs a
+   * parent's consent, the request is refused `invalid_argument`.
+   *
+   * @generated from field: bool parent_stated = 5;
+   */
+  parentStated: boolean;
 };
 
 /**
@@ -867,7 +937,7 @@ export declare const RequestChildConsentRequestSchema: GenMessage<RequestChildCo
  */
 export declare type RequestChildConsentResponse = Message<"novatrail.api.v1.RequestChildConsentResponse"> & {
   /**
-   * The consent, which waits.
+   * The consent: a parent's confirmed, or the learner's own, which waits.
    *
    * @generated from field: novatrail.api.v1.ChildConsent consent = 1;
    */
@@ -881,7 +951,7 @@ export declare type RequestChildConsentResponse = Message<"novatrail.api.v1.Requ
 export declare const RequestChildConsentResponseSchema: GenMessage<RequestChildConsentResponse>;
 
 /**
- * The scan of a parent's signed form.
+ * No longer used: the scan of a parent's signed form, which `app` sends none of.
  *
  * @generated from message novatrail.api.v1.SendConsentFormRequest
  */
@@ -922,7 +992,7 @@ export declare type SendConsentFormRequest = Message<"novatrail.api.v1.SendConse
 export declare const SendConsentFormRequestSchema: GenMessage<SendConsentFormRequest>;
 
 /**
- * The form received.
+ * No longer used: the form received.
  *
  * @generated from message novatrail.api.v1.SendConsentFormResponse
  */
@@ -1147,6 +1217,15 @@ export declare type RestateAgeRequest = Message<"novatrail.api.v1.RestateAgeRequ
    * @generated from field: novatrail.api.v1.LegalTextRef parent_consent_text = 5;
    */
   parentConsentText?: LegalTextRef | undefined;
+
+  /**
+   * The owner's mark under that text, as at `RequestChildConsent`: with it a new category that
+   * asks for a parent's consent gets it at once, and without it the profile waits for it,
+   * `CONSENT_NEED_PARENT`. `api` records it with a parent's consent alone.
+   *
+   * @generated from field: bool parent_stated = 6;
+   */
+  parentStated: boolean;
 };
 
 /**
@@ -1815,6 +1894,182 @@ export declare type QuotaShare = Message<"novatrail.api.v1.QuotaShare"> & {
 export declare const QuotaShareSchema: GenMessage<QuotaShare>;
 
 /**
+ * The deactivation of the account: the account is the token's.
+ *
+ * @generated from message novatrail.api.v1.DeactivateAccountRequest
+ */
+export declare type DeactivateAccountRequest = Message<"novatrail.api.v1.DeactivateAccountRequest"> & {
+};
+
+/**
+ * Describes the message novatrail.api.v1.DeactivateAccountRequest.
+ * Use `create(DeactivateAccountRequestSchema)` to create a new message.
+ */
+export declare const DeactivateAccountRequestSchema: GenMessage<DeactivateAccountRequest>;
+
+/**
+ * The account deactivated.
+ *
+ * @generated from message novatrail.api.v1.DeactivateAccountResponse
+ */
+export declare type DeactivateAccountResponse = Message<"novatrail.api.v1.DeactivateAccountResponse"> & {
+  /**
+   * The account, with its deactivation.
+   *
+   * @generated from field: novatrail.api.v1.Account account = 1;
+   */
+  account?: Account | undefined;
+};
+
+/**
+ * Describes the message novatrail.api.v1.DeactivateAccountResponse.
+ * Use `create(DeactivateAccountResponseSchema)` to create a new message.
+ */
+export declare const DeactivateAccountResponseSchema: GenMessage<DeactivateAccountResponse>;
+
+/**
+ * The return of a deactivated account: the account is the token's.
+ *
+ * @generated from message novatrail.api.v1.ReactivateAccountRequest
+ */
+export declare type ReactivateAccountRequest = Message<"novatrail.api.v1.ReactivateAccountRequest"> & {
+};
+
+/**
+ * Describes the message novatrail.api.v1.ReactivateAccountRequest.
+ * Use `create(ReactivateAccountRequestSchema)` to create a new message.
+ */
+export declare const ReactivateAccountRequestSchema: GenMessage<ReactivateAccountRequest>;
+
+/**
+ * The account returned.
+ *
+ * @generated from message novatrail.api.v1.ReactivateAccountResponse
+ */
+export declare type ReactivateAccountResponse = Message<"novatrail.api.v1.ReactivateAccountResponse"> & {
+  /**
+   * The account, with no deactivation.
+   *
+   * @generated from field: novatrail.api.v1.Account account = 1;
+   */
+  account?: Account | undefined;
+};
+
+/**
+ * Describes the message novatrail.api.v1.ReactivateAccountResponse.
+ * Use `create(ReactivateAccountResponseSchema)` to create a new message.
+ */
+export declare const ReactivateAccountResponseSchema: GenMessage<ReactivateAccountResponse>;
+
+/**
+ * The deactivation of a child's profile.
+ *
+ * @generated from message novatrail.api.v1.DeactivateProfileRequest
+ */
+export declare type DeactivateProfileRequest = Message<"novatrail.api.v1.DeactivateProfileRequest"> & {
+  /**
+   * The profile, a child's.
+   *
+   * @generated from field: string profile_id = 1;
+   */
+  profileId: string;
+};
+
+/**
+ * Describes the message novatrail.api.v1.DeactivateProfileRequest.
+ * Use `create(DeactivateProfileRequestSchema)` to create a new message.
+ */
+export declare const DeactivateProfileRequestSchema: GenMessage<DeactivateProfileRequest>;
+
+/**
+ * The child's profile deactivated.
+ *
+ * @generated from message novatrail.api.v1.DeactivateProfileResponse
+ */
+export declare type DeactivateProfileResponse = Message<"novatrail.api.v1.DeactivateProfileResponse"> & {
+  /**
+   * The profile, with its deactivation.
+   *
+   * @generated from field: novatrail.api.v1.Profile profile = 1;
+   */
+  profile?: Profile | undefined;
+};
+
+/**
+ * Describes the message novatrail.api.v1.DeactivateProfileResponse.
+ * Use `create(DeactivateProfileResponseSchema)` to create a new message.
+ */
+export declare const DeactivateProfileResponseSchema: GenMessage<DeactivateProfileResponse>;
+
+/**
+ * The return of a deactivated child's profile.
+ *
+ * @generated from message novatrail.api.v1.ReactivateProfileRequest
+ */
+export declare type ReactivateProfileRequest = Message<"novatrail.api.v1.ReactivateProfileRequest"> & {
+  /**
+   * The profile, a child's.
+   *
+   * @generated from field: string profile_id = 1;
+   */
+  profileId: string;
+};
+
+/**
+ * Describes the message novatrail.api.v1.ReactivateProfileRequest.
+ * Use `create(ReactivateProfileRequestSchema)` to create a new message.
+ */
+export declare const ReactivateProfileRequestSchema: GenMessage<ReactivateProfileRequest>;
+
+/**
+ * The child's profile returned.
+ *
+ * @generated from message novatrail.api.v1.ReactivateProfileResponse
+ */
+export declare type ReactivateProfileResponse = Message<"novatrail.api.v1.ReactivateProfileResponse"> & {
+  /**
+   * The profile, with no deactivation of its own.
+   *
+   * @generated from field: novatrail.api.v1.Profile profile = 1;
+   */
+  profile?: Profile | undefined;
+};
+
+/**
+ * Describes the message novatrail.api.v1.ReactivateProfileResponse.
+ * Use `create(ReactivateProfileResponseSchema)` to create a new message.
+ */
+export declare const ReactivateProfileResponseSchema: GenMessage<ReactivateProfileResponse>;
+
+/**
+ * How a parent's consent was given. A method its build does not know `app` reads as the owner's
+ * statement.
+ *
+ * @generated from enum novatrail.api.v1.ConsentMethod
+ */
+export enum ConsentMethod {
+  /**
+   * Not named: a consent that is not a parent's.
+   *
+   * @generated from enum value: CONSENT_METHOD_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * The owner's statement, the mark "I am the child's parent or legal guardian and I agree" under
+   * `parent-consent`, which verifies nobody.
+   *
+   * @generated from enum value: CONSENT_METHOD_OWNER_STATEMENT = 1;
+   */
+  OWNER_STATEMENT = 1,
+}
+
+/**
+ * Describes the enum novatrail.api.v1.ConsentMethod.
+ */
+export declare const ConsentMethodSchema: GenEnum<ConsentMethod>;
+
+/**
  * Who gave a consent. A giver its build does not know `app` reads as a parent.
  *
  * @generated from enum novatrail.api.v1.ConsentGiver
@@ -1835,7 +2090,7 @@ export enum ConsentGiver {
   OWNER = 1,
 
   /**
-   * A parent, by the signed form.
+   * A parent, the owner of the account, by the mark under `parent-consent`.
    *
    * @generated from enum value: CONSENT_GIVER_PARENT = 2;
    */
@@ -1883,7 +2138,8 @@ export enum ConsentNeed {
   OWN = 2,
 
   /**
-   * A parent's consent, by a signed form for the code of the request.
+   * A parent's consent, which `RestateAge` gives by the owner's mark: a new category asked for
+   * it, and the request came without the mark.
    *
    * @generated from enum value: CONSENT_NEED_PARENT = 3;
    */
@@ -2007,36 +2263,35 @@ export enum HintMode {
 export declare const HintModeSchema: GenEnum<HintMode>;
 
 /**
- * Where the scan of a parent's signed form stands. A state its build does not know `app` reads as
- * a form sent.
+ * No longer used: where the scan of a parent's signed form stood, when a parent's consent waited
+ * for one. `api` gives `FORM_STATE_UNSPECIFIED` alone.
  *
  * @generated from enum novatrail.api.v1.FormState
  */
 export enum FormState {
   /**
-   * Not named: a consent with no form.
+   * Not named: the one value `api` gives.
    *
    * @generated from enum value: FORM_STATE_UNSPECIFIED = 0;
    */
   UNSPECIFIED = 0,
 
   /**
-   * No form is sent yet.
+   * Not given: no form was sent yet.
    *
    * @generated from enum value: FORM_STATE_NOT_SENT = 1;
    */
   NOT_SENT = 1,
 
   /**
-   * A form is sent: the operator checks it, or accepted it once the consent is confirmed.
+   * Not given: a form was sent.
    *
    * @generated from enum value: FORM_STATE_SENT = 2;
    */
   SENT = 2,
 
   /**
-   * The operator did not accept the form — it is not legible, or does not name the code of the
-   * request —, and a new one is sent.
+   * Not given: the operator did not accept the form.
    *
    * @generated from enum value: FORM_STATE_NOT_ACCEPTED = 3;
    */
@@ -2062,7 +2317,7 @@ export enum ConsentState {
   UNSPECIFIED = 0,
 
   /**
-   * It waits: the parent's form is not confirmed yet, or the learner has not given it yet.
+   * It waits: the learner has not given it yet. A parent's consent never waits.
    *
    * @generated from enum value: CONSENT_STATE_WAITING = 1;
    */
@@ -2136,14 +2391,15 @@ export declare const OwnKeyCheckSchema: GenEnum<OwnKeyCheck>;
  * session. Every method carries the ID token of the sign-in service in the header `Authorization`,
  * as `Bearer <token>`, and every one may get the refusals of every request with a token:
  * `unauthenticated` with no `Refusal`, when the token has expired, is revoked or its user is
- * disabled; `CAUSE_ACCOUNT_GONE`; `CAUSE_NO_ACCESS`, but for `CreateAccount`; and `unavailable`
- * with no `Refusal`, when the token could not be checked. A method on a profile names the right it
- * needs, `can_manage`, `can_learn` or `can_view`; a method on the account itself needs the account
- * of the token alone: it is an action of an adult, and the PIN in front of it is a barrier of the
- * interface. A request without the right it needs
- * gets the code `permission_denied` with no `Refusal`, and a request whose form the contract
- * refuses the code `invalid_argument` with no `Refusal`. `app` reads the cause of a refusal before
- * it refreshes any token:
+ * disabled; `CAUSE_ACCOUNT_GONE`; `CAUSE_NO_ACCESS`, but for `CreateAccount`; `CAUSE_DEACTIVATED`,
+ * on a deactivated account or child's profile, but for the requests that contracts/README.md leaves
+ * open to it; and `unavailable` with no `Refusal`, when the token could not be checked. A method on
+ * a profile names the right it needs, `can_manage`, `can_learn` or `can_view`; a method on the
+ * account itself needs the account of the token alone: it is an action of an adult, and the PIN in
+ * front of it is a barrier of the interface. A request without the right it needs gets the code
+ * `permission_denied` with no `Refusal`, and a request whose form the contract refuses the code
+ * `invalid_argument` with no `Refusal`. `app` reads the cause of a refusal before it refreshes any
+ * token:
  * - `unauthenticated` with no `Refusal`: it refreshes the token and repeats the request, and opens
  *   the sign-in window only if the refresh failed. Signing in again is signing in as the same
  *   user, without signing out: signing out erases everything of the account on the device;
@@ -2155,6 +2411,7 @@ export declare const OwnKeyCheckSchema: GenEnum<OwnKeyCheck>;
  *   the token;
  * - `CAUSE_NO_ACCESS` while the registry of the device holds an account: another account has
  *   signed in, and `app` erases what is left of the one before it opens anything;
+ * - `CAUSE_DEACTIVATED`: it erases nothing, and reads by `GetAccount` what is deactivated;
  * - `unavailable`: it repeats the request after a growing pause, for a short while.
  *
  * @generated from service novatrail.api.v1.AccountService
@@ -2162,11 +2419,12 @@ export declare const OwnKeyCheckSchema: GenEnum<OwnKeyCheck>;
 export declare const AccountService: GenService<{
   /**
    * The account and its profiles, each with its fields, its open attempt and its open lesson runs,
-   * and the consents that have no profile yet. `app` reads it when it starts and after signing in,
-   * and erases the databases of the profiles that the list does not hold: only by an answer that
-   * came, and for the account the registry of the device names; a failure of the network erases
-   * nothing. By the open attempt and runs a device that keeps no state of them finds them. A user
-   * with no account gets `CAUSE_NO_ACCESS`, and `app` asks for an invite code.
+   * and the consents that have no profile yet; a deactivated account, and a deactivated profile,
+   * with its deactivation, so that no device erases it. `app` reads it when it starts and after
+   * signing in, and erases the databases of the profiles that the list does not hold: only by an
+   * answer that came, and for the account the registry of the device names; a failure of the
+   * network erases nothing. By the open attempt and runs a device that keeps no state of them finds
+   * them. A user with no account gets `CAUSE_NO_ACCESS`, and `app` asks for an invite code.
    *
    * @generated from rpc novatrail.api.v1.AccountService.GetAccount
    */
@@ -2258,14 +2516,16 @@ export declare const AccountService: GenService<{
   },
   /**
    * The first of a child's profile's two steps: the owner gives the child's age in years and the
-   * child's country, and `api` works out the age category and records a consent that waits, with
-   * the category and the country alone: no pseudonym and no other field of the profile. The age in
+   * child's country, and `api` works out the age category and records the consent, with the
+   * category and the country alone: no pseudonym and no other field of the profile. The age in
    * years `api` keeps nowhere. Below the age of digital consent of the country the consent is a
-   * parent's, with the code of the request that the signed form names; from it on, the learner's
-   * own, which they give in their profile. Refusals: `CAUSE_COUNTRY_NOT_ACCEPTED`,
-   * `CAUSE_TOO_MANY_CONSENTS`, checked after the key, `CAUSE_TEXT_NOT_CURRENT`,
-   * `CAUSE_KEY_ALREADY_USED` and `CAUSE_STILL_GOING`. A repeat with the same idempotency key gets
-   * the same consent, at the limit too.
+   * parent's, given at once by the owner's mark, `parent_stated`, under `parent-consent`, and
+   * confirmed with its method; from that age on, the learner's own, which waits for them to give it
+   * in their profile. Refusals: `CAUSE_COUNTRY_NOT_ACCEPTED`, `CAUSE_TOO_MANY_CONSENTS` once the
+   * account has three children, checked after the key, `CAUSE_TEXT_NOT_CURRENT`,
+   * `CAUSE_KEY_ALREADY_USED` and `CAUSE_STILL_GOING`; a parent's consent without the mark gets
+   * `invalid_argument`. A repeat with the same idempotency key gets the same consent, at the limit
+   * too.
    *
    * @generated from rpc novatrail.api.v1.AccountService.RequestChildConsent
    */
@@ -2275,12 +2535,8 @@ export declare const AccountService: GenService<{
     output: typeof RequestChildConsentResponseSchema;
   },
   /**
-   * Sends the scan of a parent's signed form, a photo or a PDF, for a consent of a parent that
-   * waits: `api` keeps it apart from its database, where the operator checks it against the code of
-   * the request and confirms the consent or does not accept the form. A form sent again
-   * takes the place of the one before. Refusals: `CAUSE_NOT_FOUND`, `CAUSE_ALREADY_EXISTS` when
-   * the consent is confirmed, `CAUSE_KEY_ALREADY_USED` and `CAUSE_STILL_GOING`. A repeat with the
-   * same idempotency key gets the same consent.
+   * No longer used: a parent's consent is given by the owner's mark, with no form. `app` sends
+   * none, and `api` answers `unimplemented`.
    *
    * @generated from rpc novatrail.api.v1.AccountService.SendConsentForm
    */
@@ -2290,11 +2546,12 @@ export declare const AccountService: GenService<{
     output: typeof SendConsentFormResponseSchema;
   },
   /**
-   * Takes back a consent with no profile, waiting or confirmed: one that waits `api` erases with
-   * its form, and keeps nothing of it; one confirmed leaves its minimal record and its form for
-   * their term, as a withdrawal does. Either no longer counts toward the limit. Refusals:
-   * `CAUSE_NOT_FOUND`, which is the answer of a repeat too: `app` reads it as taken back already.
-   * It carries no idempotency key: it repeats by the consent's state.
+   * Takes back a consent with no profile, one left when `app` failed between the two steps,
+   * waiting or confirmed: one that waits `api` erases, and keeps nothing of it; one confirmed leaves
+   * its minimal record for its term, as a withdrawal does. Either frees its place among the three
+   * children. It goes on a deactivated account too. Refusals: `CAUSE_NOT_FOUND`, which is the
+   * answer of a repeat too: `app` reads it as taken back already. It carries no idempotency key:
+   * it repeats by the consent's state.
    *
    * @generated from rpc novatrail.api.v1.AccountService.CancelChildConsent
    */
@@ -2304,11 +2561,12 @@ export declare const AccountService: GenService<{
     output: typeof CancelChildConsentResponseSchema;
   },
   /**
-   * The second step: creates a child's profile by its consent, once a parent's consent is
-   * confirmed, or at once by a consent that the learner gives themselves, which the profile then
-   * waits for. Refusals: `CAUSE_NOT_FOUND`, `CAUSE_NO_CONSENT` while a parent's consent waits, and
-   * `CAUSE_ALREADY_EXISTS`, when the consent has its profile already; `app` then reads the account.
-   * It carries no idempotency key: it repeats by the consent's state.
+   * The second step, right after the first: creates a child's profile by its consent, a parent's,
+   * which is confirmed, or one that the learner gives themselves, which the profile then waits for.
+   * The consent holds its place among the three children already, so the limit refuses none.
+   * Refusals: `CAUSE_NOT_FOUND`, and `CAUSE_ALREADY_EXISTS`, when the consent has its profile
+   * already; `app` then reads the account. It carries no idempotency key: it repeats by the
+   * consent's state.
    *
    * @generated from rpc novatrail.api.v1.AccountService.CreateChildProfile
    */
@@ -2336,12 +2594,12 @@ export declare const AccountService: GenService<{
    * Withdraws the learner's own consent, as easily as it was given: a learning request with the
    * right `can_learn`, which deletes the profile and everything of it, as `DeleteProfile` does, and
    * leaves the minimal record of the consent and the reports of a problem, as `DeleteProfile` does.
-   * `app` offers the export first. Neither `CAUSE_NO_CONSENT` nor `CAUSE_AGE_NEEDED`
-   * refuses it, nor `GiveOwnConsent`, nor the learner's `ExportProfile`, `ListWorks` and `GetWork`,
-   * by which `app` builds the export, nor the other requests on the consent that
-   * contracts/README.md names. A learner who reached the age of digital consent of their country
-   * while a parent's consent stands, whose profile waits for their own consent, withdraws that
-   * consent by it too, instead of confirming it.
+   * `app` offers the export first. It goes on a deactivated account or profile too, with no PIN.
+   * Neither `CAUSE_NO_CONSENT` nor `CAUSE_AGE_NEEDED` refuses it, nor `GiveOwnConsent`, nor the
+   * learner's `ExportProfile`, `ListWorks` and `GetWork`, by which `app` builds the export, nor the
+   * other requests on the consent that contracts/README.md names. A learner who reached the age of
+   * digital consent of their country while a parent's consent stands, whose profile waits for their
+   * own consent, withdraws that consent by it too, instead of confirming it.
    * Refusals: `CAUSE_ADULT_NEEDED` at a profile whose consent an adult gave and that waits for no
    * consent of the learner — the adult withdraws it by `DeleteProfile` —, and `CAUSE_NO_PROFILE`,
    * which is the answer of a repeat too. It carries no
@@ -2360,7 +2618,9 @@ export declare const AccountService: GenService<{
    * yearly refinement of the category, and with a new country. The owner's
    * profile gives its country alone. `api` works out the category again, as `RequestChildConsent`
    * does, and keeps the age nowhere. A category that needs another consent leaves the profile
-   * waiting for it: the learner's own, or a parent's, asked for with a new code of the request.
+   * waiting for it: the learner's own; or a parent's, which the owner's mark, `parent_stated`,
+   * gives at once, and without the mark the profile waits for it, `CONSENT_NEED_PARENT`, until
+   * `RestateAge` comes again with the mark.
    * Refusals: `CAUSE_NO_PROFILE`, `CAUSE_COUNTRY_NOT_ACCEPTED`, `CAUSE_TEXT_NOT_CURRENT`,
    * `CAUSE_KEY_ALREADY_USED` and `CAUSE_STILL_GOING`. A repeat with the same idempotency key gets
    * the same profile.
@@ -2442,8 +2702,10 @@ export declare const AccountService: GenService<{
    * too; switching it on then gets `CAUSE_NO_CONSENT`. At a profile whose learner gave their own
    * consent, the learner switching on a storage that an adult switched on is no repeat: it records
    * the learner's own consent by `storage-consent`, the learner its giver, in place of the
-   * adult's. Refusals: `CAUSE_NO_PROFILE`, `CAUSE_TEXT_NOT_CURRENT`, `CAUSE_ADULT_NEEDED`
-   * and `CAUSE_LEARNER_DECIDES`. It carries no idempotency key: it repeats by the profile's state.
+   * adult's. Switching it off goes on a deactivated account or profile too, and switching it on
+   * there gets `CAUSE_DEACTIVATED`. Refusals: `CAUSE_NO_PROFILE`, `CAUSE_TEXT_NOT_CURRENT`,
+   * `CAUSE_ADULT_NEEDED` and `CAUSE_LEARNER_DECIDES`. It carries no idempotency key: it repeats by
+   * the profile's state.
    *
    * @generated from rpc novatrail.api.v1.AccountService.SetWorkStorage
    */
@@ -2458,7 +2720,9 @@ export declare const AccountService: GenService<{
    * and leaves its minimal record. The reports of a problem stay to their term without
    * the IDs of the account, the profile and the attempt. It deletes a profile whose learner
    * gave their own consent too: the owner holds the account. The profile of the owner is
-   * deleted the same way, and the last profile leaves the account without profiles. The answer is
+   * deleted the same way, and the last profile leaves the account without profiles. It goes on a
+   * deactivated account or profile too, and a child's profile deleted frees its place among the
+   * three children. The answer is
    * "deleted", and `app` erases the profile's database. Refusals: `CAUSE_FRESH_SIGN_IN_NEEDED`, and
    * `CAUSE_NO_PROFILE`, which is the answer of a repeat too: `app` reads it as deleted already. It
    * carries no idempotency key: it repeats by the profile's state.
@@ -2475,8 +2739,9 @@ export declare const AccountService: GenService<{
    * sign-in, checked last; the reports of a problem stay to their term without the IDs of the
    * account, the profile and the attempt. The answer is "deleted", and `app` erases
    * everything of the account on the device and signs out, without refreshing the token. Other
-   * devices learn of it by `CAUSE_ACCOUNT_GONE`. Refusals: `CAUSE_FRESH_SIGN_IN_NEEDED`; a repeat
-   * gets `CAUSE_ACCOUNT_GONE`. It carries no idempotency key: it repeats by the account's state.
+   * devices learn of it by `CAUSE_ACCOUNT_GONE`. It goes on a deactivated account too. Refusals:
+   * `CAUSE_FRESH_SIGN_IN_NEEDED`; a repeat gets `CAUSE_ACCOUNT_GONE`. It carries no idempotency
+   * key: it repeats by the account's state.
    *
    * @generated from rpc novatrail.api.v1.AccountService.DeleteAccount
    */
@@ -2490,8 +2755,8 @@ export declare const AccountService: GenService<{
    * `can_manage`, with no fresh sign-in, and at a profile whose learner gave their own consent, by
    * the learner's learning request with the right `can_learn` too. `app` makes the file of
    * the export of it, of what the device holds and of the stored works its profile's file names,
-   * each by `WorkService.GetWork`. Refusals: `CAUSE_NO_PROFILE` and
-   * `CAUSE_ADULT_NEEDED`.
+   * each by `WorkService.GetWork`. It goes on a deactivated account or profile too. Refusals:
+   * `CAUSE_NO_PROFILE` and `CAUSE_ADULT_NEEDED`.
    *
    * @generated from rpc novatrail.api.v1.AccountService.ExportProfile
    */
@@ -2502,7 +2767,7 @@ export declare const AccountService: GenService<{
   },
   /**
    * The part of the account's export that `api` holds: the fields of the account and the parts of
-   * every profile, with no fresh sign-in.
+   * every profile, with no fresh sign-in. It goes on a deactivated account too.
    *
    * @generated from rpc novatrail.api.v1.AccountService.ExportAccount
    */
@@ -2559,6 +2824,68 @@ export declare const AccountService: GenService<{
     methodKind: "unary";
     input: typeof GetQuotaRequestSchema;
     output: typeof GetQuotaResponseSchema;
+  },
+  /**
+   * Deactivates the account, with every profile in it, by a fresh sign-in, checked last: its data
+   * stay as they were, the consents among them, and no profile of it learns or calls AI, but by the
+   * requests that contracts/README.md leaves open. A child's profile deactivated on its own before
+   * keeps its own deactivation. `api` deletes the account once its `deletion_due` comes, 12 months
+   * after, unless it is returned. The answer is the account. Refusals:
+   * `CAUSE_FRESH_SIGN_IN_NEEDED`. It carries no idempotency key: it repeats by the account's
+   * state, and a repeat gets the account as it is, with the date of its deactivation unchanged.
+   *
+   * @generated from rpc novatrail.api.v1.AccountService.DeactivateAccount
+   */
+  deactivateAccount: {
+    methodKind: "unary";
+    input: typeof DeactivateAccountRequestSchema;
+    output: typeof DeactivateAccountResponseSchema;
+  },
+  /**
+   * Returns a deactivated account, by a fresh sign-in, checked last: the profiles deactivated with
+   * it learn again, and a child's profile deactivated on its own before stays so, with its own
+   * date. The answer is the account. Refusals: `CAUSE_FRESH_SIGN_IN_NEEDED`. It carries no
+   * idempotency key: it repeats by the account's state, and an account not deactivated is the
+   * answer.
+   *
+   * @generated from rpc novatrail.api.v1.AccountService.ReactivateAccount
+   */
+  reactivateAccount: {
+    methodKind: "unary";
+    input: typeof ReactivateAccountRequestSchema;
+    output: typeof ReactivateAccountResponseSchema;
+  },
+  /**
+   * Deactivates a child's profile, by an action of an adult with the right `can_manage`, behind the
+   * PIN, a barrier of the interface: its data stay as they were, and it neither learns nor calls AI,
+   * but by the requests that contracts/README.md leaves open. The owner's profile and the other
+   * children's do not change, and the profile keeps its place among the three children. `api`
+   * deletes it once its `deletion_due` comes, 12 months after, unless it is returned. The
+   * owner's profile, which is deactivated only with the account, gets `invalid_argument`. The
+   * answer is the profile. Refusals: `CAUSE_NO_PROFILE`, and `CAUSE_DEACTIVATED` on a
+   * deactivated account. It carries no idempotency key: it repeats by the profile's state, and a
+   * repeat gets the profile as it is, with the date of its deactivation unchanged.
+   *
+   * @generated from rpc novatrail.api.v1.AccountService.DeactivateProfile
+   */
+  deactivateProfile: {
+    methodKind: "unary";
+    input: typeof DeactivateProfileRequestSchema;
+    output: typeof DeactivateProfileResponseSchema;
+  },
+  /**
+   * Returns a deactivated child's profile, by an action of an adult with the right `can_manage`,
+   * behind the PIN. The answer is the profile. Refusals: `CAUSE_NO_PROFILE`, and
+   * `CAUSE_DEACTIVATED` on a deactivated account, which is returned first. It carries no
+   * idempotency key: it repeats by the profile's state, and a profile not deactivated on its own —
+   * the owner's among them, which never is — is the answer as it is.
+   *
+   * @generated from rpc novatrail.api.v1.AccountService.ReactivateProfile
+   */
+  reactivateProfile: {
+    methodKind: "unary";
+    input: typeof ReactivateProfileRequestSchema;
+    output: typeof ReactivateProfileResponseSchema;
   },
 }>;
 

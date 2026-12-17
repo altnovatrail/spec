@@ -1,6 +1,6 @@
 # error: required at #
 # A device's file names its profile.
-format: 12
+format: 13
 attempts:
   - attempt_id: "attempt-2"
     history:

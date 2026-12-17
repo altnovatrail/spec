@@ -653,8 +653,7 @@ export enum Cause {
 
   /**
    * What the request creates is there already: the account of the user, the owner's profile, the
-   * profile of a consent, the attempt of an engine's choice of a task, or the confirmation of a
-   * consent that a form is sent for. Code `already_exists`.
+   * profile of a consent, or the attempt of an engine's choice of a task. Code `already_exists`.
    *
    * @generated from enum value: CAUSE_ALREADY_EXISTS = 26;
    */
@@ -669,9 +668,9 @@ export enum Cause {
   COUNTRY_NOT_ACCEPTED = 27,
 
   /**
-   * The consent is not confirmed: a child's profile asked for by a consent of a parent that still
-   * waits, or a learning request of a profile without consent — one that waits for the learner's
-   * own consent or for a parent's form —, but for the requests on the consent itself, which
+   * The consent is not confirmed: a learning request of a profile without consent — one that waits
+   * for the learner's own consent, or for a parent's that `RestateAge` asked for and the owner's
+   * mark has not given yet —, but for the requests on the consent itself, which
    * contracts/README.md names; or the adult's correction of a module's level at such a
    * profile. Code `failed_precondition`.
    *
@@ -766,9 +765,11 @@ export enum Cause {
   SEGMENT_UNAVAILABLE = 38,
 
   /**
-   * The account has as many consents that wait, without a profile, as `api` lets it have: one is
-   * taken back by `CancelChildConsent`, or confirmed, before another is asked for. `api` holds the
-   * number. Code `resource_exhausted`, with no data.
+   * The account has three children, the most it may have: the children's profiles, deactivated
+   * ones among them, and the consents without a profile, the owner's profile not counted. A child's
+   * profile is deleted, or a consent without a profile taken back by `CancelChildConsent`, before
+   * another is asked for; `app` answers it by the count of children. Code `resource_exhausted`,
+   * with no data.
    *
    * @generated from enum value: CAUSE_TOO_MANY_CONSENTS = 39;
    */
@@ -875,6 +876,16 @@ export enum Cause {
    * @generated from enum value: CAUSE_LETTER_TODAY = 50;
    */
   LETTER_TODAY = 50,
+
+  /**
+   * The account, or the child's profile the request names, is deactivated by its owner: it keeps its
+   * data, but neither learns nor calls AI, and only the requests that contracts/README.md leaves
+   * open go. `app` erases nothing on the device, and reads by `GetAccount` what is deactivated.
+   * Code `failed_precondition`, with no data.
+   *
+   * @generated from enum value: CAUSE_DEACTIVATED = 51;
+   */
+  DEACTIVATED = 51,
 }
 
 /**

@@ -1,12 +1,12 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/spec/export/12/profile.schema.json",
+  "$id": "https://altnovatrail.github.io/spec/export/13/profile.schema.json",
   "title": "Profile",
   "description": "A profile and every record of it, api/profiles/<id>.json.",
   "type": "object",
   "properties": {
     "format": {
-      "const": 12,
+      "const": 13,
       "description": "The version of the part, the integer in export/VERSION."
     },
     "profile_id": {

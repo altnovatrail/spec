@@ -1,7 +1,7 @@
 # Synthetic: no learner's data. IDs, times and values are made up. The profile's portrait's letter:
 # three paragraphs of words and names of skills and areas, a book of a module's reading list with
 # why, the skill where it is hard; and a report of a problem with the letter, which names no attempt.
-format: 12
+format: 13
 profile_id: "p-2"
 owner: false
 pseudonym: "Orbit"
@@ -20,8 +20,6 @@ consent:
   consent_id: "consent-1"
   giver: "parent"
   state: "confirmed"
-  request_code: "7K2QD-M4XHB"
-  form: "sent"
   age_category: "under_13"
   country: "US"
   requested_at: "2026-11-10T09:30:00Z"

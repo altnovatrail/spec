@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/spec/export/12/common.schema.json",
+  "$id": "https://altnovatrail.github.io/spec/export/13/common.schema.json",
   "title": "Common definitions",
   "description": "What the files of an export share: IDs, times, days, the age categories, consents, counters of quota, what a stored work is, and an image and a frame of a page from paper.",
   "$defs": {
@@ -108,7 +108,7 @@
             "parent",
             "learner"
           ],
-          "description": "Who gave the consent: the owner of the account of their own profile, by the statement that they are 18 or older; a parent, by the signed form; or the learner themselves, from the age of digital consent of their country."
+          "description": "Who gave the consent: the owner of the account of their own profile, by the statement that they are 18 or older; a parent, the owner, by the mark under parent-consent; or the learner themselves, from the age of digital consent of their country."
         },
         "state": {
           "enum": [
@@ -116,19 +116,6 @@
             "confirmed"
           ],
           "description": "Where the consent stands."
-        },
-        "request_code": {
-          "type": "string",
-          "pattern": "^[0-9A-HJKMNP-TV-Z]{5}-[0-9A-HJKMNP-TV-Z]{5}$",
-          "description": "Beside a parent's consent, and only there: the code of the request, which the signed form names — ten characters of Crockford's base32 in two groups of five."
-        },
-        "form": {
-          "enum": [
-            "not_sent",
-            "sent",
-            "not_accepted"
-          ],
-          "description": "Beside a parent's consent: where the scan of the signed form stands — none sent; sent, and checked by the operator or accepted once the consent is confirmed; or not accepted, so that a new one is sent."
         },
         "age_category": {
           "$ref": "#/$defs/age_category",
@@ -142,7 +129,7 @@
         "method": {
           "type": "string",
           "maxLength": 10000,
-          "description": "How the consent was checked: the owner's dated statement for an adult, the signed form (and later a card transaction) for a child."
+          "description": "How the consent was given: the owner's dated statement for an adult, and for a child's parent the owner's statement by the mark under parent-consent (and later a method that verifies a parent)."
         },
         "requested_at": {
           "$ref": "#/$defs/time",
@@ -170,39 +157,7 @@
         "country",
         "requested_at",
         "texts"
-      ],
-      "if": {
-        "properties": {
-          "giver": {
-            "const": "parent"
-          }
-        },
-        "required": [
-          "giver"
-        ]
-      },
-      "then": {
-        "required": [
-          "request_code",
-          "form"
-        ]
-      },
-      "else": {
-        "not": {
-          "anyOf": [
-            {
-              "required": [
-                "request_code"
-              ]
-            },
-            {
-              "required": [
-                "form"
-              ]
-            }
-          ]
-        }
-      }
+      ]
     },
     "quota_counter": {
       "type": "object",
