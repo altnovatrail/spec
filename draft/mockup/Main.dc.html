@@ -2436,7 +2436,8 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
           <button onClick="{{k.go}}" aria-label="{{k.aria}}" style="width: 68px; height: 68px; border-radius: 34px; background: {{k.bg}}; font-size: 28px; font-weight: 400; color: #1D1D1F; display: flex; align-items: center; justify-content: center; visibility: {{k.vis}}">{{k.label}}</button>
         </sc-for>
       </div>
-      <button onClick="{{signOut}}" style="margin-top: 8px; height: 44px; padding: 0 12px; border-radius: 22px; font-size: 13px; color: #0071E3">Forgot the PIN? Sign in again</button>
+      <!-- A forgotten PIN: a fresh sign-in, then a new PIN twice on the dark card of Add a learner, ResetPin, and the owner's home. -->
+      <button onClick="{{forgotPin}}" style="margin-top: 8px; height: 44px; padding: 0 12px; border-radius: 22px; font-size: 13px; color: #0071E3">Forgot the PIN? Sign in again</button>
     </div>
   </sc-if>
 </div>
@@ -3681,7 +3682,7 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
 </sc-if>
 
 <!-- ============ The account's questions: deactivating, returning and deleting, with the PIN or a fresh sign-in ============ -->
-<!-- One window over Settings, "Who's learning?" and a deactivated account's screen: the question and its buttons — a deactivated child's own, or a teen's who agreed themselves —, then the PIN for a child's profile, DeactivateProfile and ReactivateProfile, or a fresh sign-in with Google for the account and for a deletion, which DeactivateAccount, ReactivateAccount, DeleteProfile and DeleteAccount ask. -->
+<!-- One window over Settings, "Who's learning?" and a deactivated account's screen: the question and its buttons — a deactivated child's own, or a teen's who agreed themselves —, then the PIN for a child's profile, DeactivateProfile and ReactivateProfile, or a fresh sign-in with Google for the account, for a deletion and for a forgotten PIN, which DeactivateAccount, ReactivateAccount, DeleteProfile, DeleteAccount and ResetPin ask. -->
 <sc-if value="{{aq.on}}" hint-placeholder-val="{{ false }}">
 <div style="position: absolute; inset: 0; z-index: 30; background: rgba(0,0,0,0.28); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center; padding: 16px">
   <sc-if value="{{aq.ask}}" hint-placeholder-val="{{ true }}">
@@ -5238,6 +5239,11 @@ class Component extends DCLogic {
     this.setState({ screen: 'add', pinOpen: false, pin: '', add: { from, step: s.pinSet ? 'name' : 'pin1', pop: null, buf: '', first: '', err: '', mark: false, id: null,
       d: { name: '', avatar: null, lang: 'en', age: null, country: s.ownerCountry || 'US' } } });
   }
+  // "Forgot the PIN?", past the fresh sign-in: a new PIN, four digits twice, on the dark card of Add a learner; Close back to "Who's learning?".
+  startReset() {
+    this.setState({ screen: 'add', stDel: null, pinOpen: false, pin: '', add: { from: 'who', reset: true, step: 'pin1', pop: null, buf: '', first: '', err: '', mark: false, id: null,
+      d: { name: '', avatar: null, lang: 'en', age: null, country: this.state.ownerCountry || 'US' } } });
+  }
   addSet(o) { this.setState({ add: { ...this.state.add, ...o } }); }
   addDraft(o) { this.addSet({ d: { ...this.state.add.d, ...o }, pop: null }); }
   // Back where the adding began: "Who's learning?", or Settings on the new child's page.
@@ -5257,6 +5263,11 @@ class Component extends DCLogic {
     this.later(() => {
       if (a.step === 'pin1') return this.addSet({ step: 'pin2', first: buf, buf: '' });
       if (buf !== a.first) return this.addSet({ step: 'pin1', first: '', buf: '', err: 'The two PINs differ. Set it again.' });
+      // A new PIN by a fresh sign-in, ResetPin, opens what the PIN was asked for — the steps of adding at the name, a deactivated
+      // profile's question, else the owner's home —; the first, SetPin, the steps of the child.
+      if (a.reset) return this.acctReq('Setting the PIN…', (s) => (s.pinFor === 'add' ? { pinSet: true, add: { ...s.add, reset: false, step: 'name', first: '', buf: '' } }
+        : s.pinFor === 'off' ? { pinSet: true, add: null, screen: 'who', stDel: { kind: 'kid', id: s.pinKid, step: 'ask' } }
+        : { pinSet: true, add: null, learner: 'owner', screen: 'home', chat: [] }));
       this.acctReq('Setting the PIN…', (s) => ({ pinSet: true, add: { ...s.add, step: 'name', first: '', buf: '' } }));
     }, 180);
   }
@@ -6917,14 +6928,15 @@ class Component extends DCLogic {
     const pick = (on) => ({ bg: on ? 'rgba(0,113,227,0.10)' : 'transparent', ring: on ? '0 0 0 3px #FFFFFF, 0 0 0 5px #0071E3' : 'none' });
     const kid = (s.kids || []).find((k) => k.id === a.id) || { name, avatar: d.avatar };
     return {
-      stepLbl: pin ? 'Before the first child' : n ? 'Add a learner · ' + n + ' of 3' : 'Add a learner',
+      stepLbl: pin ? (a.reset ? 'A new PIN' : 'Before the first child') : n ? 'Add a learner · ' + n + ' of 3' : 'Add a learner',
       hasBack: step === 'pin2' || step === 'age' || step === 'consent', noBack: !(step === 'pin2' || step === 'age' || step === 'consent'),
       back: () => this.addSet({ step: { pin2: 'pin1', age: 'name', consent: 'age' }[this.state.add.step], buf: '', first: '', err: '', pop: null }),
       close: () => this.addEnd(step === 'teen' ? a.id : null),
       isPin: pin, isName: step === 'name', isAge: step === 'age', isConsent: step === 'consent', isTeen: step === 'teen',
       // SetPin: four digits, twice.
-      pinTitle: step === 'pin2' ? 'Enter the PIN again' : 'Set a PIN for grown-ups',
-      pinLine: 'Children will learn on this ' + dev + '. Your profile, Settings and adding a learner open with this PIN.',
+      pinTitle: step === 'pin2' ? 'Enter the PIN again' : a.reset ? 'Set a new PIN' : 'Set a PIN for grown-ups',
+      pinLine: a.reset ? 'The old PIN no longer opens anything. Your profile, Settings and adding a learner open with the new one.'
+        : 'Children will learn on this ' + dev + '. Your profile, Settings and adding a learner open with this PIN.',
       pinErr: a.err, hasErr: !!a.err,
       dots: [0, 1, 2, 3].map((i) => ({ bg: i < a.buf.length ? '#FFFFFF' : 'transparent' })),
       keys: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', 'del'].map((k) => ({
@@ -7082,7 +7094,7 @@ class Component extends DCLogic {
   // deleted. Its step is the question, the PIN — a child's profile —, or a fresh sign-in — the account and every deletion.
   aqVals(s) {
     const d = s.stDel, kids = s.kids || [], k = d && kids.find((x) => x.id === d.id);
-    const acct = !!d && /^acct-/.test(d.kind), on = !!d && (acct || !!k);
+    const acct = !!d && /^(acct-|pin-)/.test(d.kind), on = !!d && (acct || !!k);
     const set = (o) => this.setState({ stDel: { ...this.state.stDel, ...o } }), cancel = () => this.setState({ stDel: null });
     const STY = { red: ['#D70015', '#FFFFFF', 600], orange: ['#C93400', '#FFFFFF', 600], blue: ['#0071E3', '#FFFFFF', 600],
       link: ['rgba(120,120,128,0.12)', '#0066CC', 600], warn: ['rgba(120,120,128,0.12)', '#B33000', 600], plain: ['rgba(120,120,128,0.12)', '#1D1D1F', 500] };
@@ -7109,6 +7121,8 @@ class Component extends DCLogic {
         btns: [['Deactivate', 'orange', () => set({ step: 'signin' })], ['Export first', 'link', noop], ['Cancel', 'plain', cancel]],
         fresh: fresh('deactivate the account'), google: () => this.offAccount(true) },
       'acct-on': { fresh: fresh('reactivate the account'), google: () => this.offAccount(false) },
+      // A forgotten PIN: ResetPin asks a fresh sign-in, and a new PIN follows it.
+      'pin-reset': { fresh: fresh('set a new PIN'), google: () => this.startReset() },
       'acct-del': { title: 'Delete the account?', line: 'The account, every profile in it and all their data are deleted on every device, and the consents given are withdrawn. Export it first to keep the work.',
         btns: [['Delete', 'red', () => set({ step: 'signin' })], ['Export first', 'link', noop], ['Cancel', 'plain', cancel]],
         fresh: fresh('delete the account'), google: () => this.deleteAccount() }
@@ -7534,6 +7548,7 @@ class Component extends DCLogic {
         own: kids.filter((k) => k.self).map((k) => ({ name: k.name, grad: AV(k.avatar).grad, glyph: AV(k.avatar).glyph, exportAria: 'Export ' + k.name + '’s profile',
           withdrawAria: 'Withdraw ' + k.name + '’s consent', withdraw: () => this.setState({ stDel: { kind: 'withdraw', id: k.id, step: 'ask' } }) })) },
       pinOpen: s.pinOpen, closePin: () => this.setState({ pinOpen: false, pin: '' }),
+      forgotPin: () => this.setState({ pinOpen: false, pin: '', stDel: { kind: 'pin-reset', step: 'signin' } }),
       pinDots: [0, 1, 2, 3].map((i) => ({ bg: i < s.pin.length ? '#1D1D1F' : 'transparent' })),
       pinKeys: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', 'del'].map((k) => ({
         label: k === 'del' ? '⌫' : k, aria: k === 'del' ? 'Delete' : k, vis: k === '' ? 'hidden' : 'visible',

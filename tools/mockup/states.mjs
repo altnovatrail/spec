@@ -240,6 +240,8 @@ export const STATES = [
   { name: "add-consent-ticked", title: "Add a learner: the owner's mark given, Create the profile on", from: "add-consent", shows: "I am Comet’s parent or legal guardian and I agree", run: (t) => t.v().ad.toggleMark() },
   { name: "who-1", title: "Who's learning? with one child: the owner behind the PIN", from: "add-consent-ticked", shows: "Yours opens with the PIN", run: (t) => t.v().ad.create() },
   { name: "who-pin", title: "Who's learning?: the owner's profile behind the PIN", from: "who-1", shows: "Your profile opens with the grown-ups’ PIN", run: (t) => t.v().profiles.find((p) => p.owner).pick() },
+  { name: "who-pin-forgot", title: "Who's learning?: Forgot the PIN? — a fresh sign-in with Google", from: "who-pin", shows: "To set a new PIN", run: (t) => t.v().forgotPin() },
+  { name: "who-pin-new", title: "Who's learning?: a new PIN past the fresh sign-in, on the dark card", from: "who-pin-forgot", shows: "Set a new PIN", run: (t) => t.v().aq.google() },
   { name: "who-add-pin", title: "Who's learning?: Add a learner behind the PIN", from: "who-1", shows: "To add a learner.", run: (t) => t.v().openAdd() },
   { name: "who-2", title: "Who's learning? with two children: four narrower cards", from: "who-add-pin", shows: "Juniper", run: (t) => (whoPin(t), t.settle(), addKid(t, "Juniper", "leaf", 11), t.v().ad.toggleMark(), t.v().ad.create()) },
   { name: "add-teen", title: "Add a learner: a teen's profile made, waiting for their own consent", from: "who-2", shows: "Pebble agrees in their profile", run: (t) => addAnother(t, "Pebble", "star", 14) },
