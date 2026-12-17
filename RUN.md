@@ -78,7 +78,7 @@ The last done epic is E51, [docs/plan/E51.md](docs/plan/E51.md).
 | [x] | T756 | `spec`: контракт `AccountService` — согласие без формы, предел, деактивация | Claude | да | T751, T752 |
 | [x] | T757 | `spec`: `draft/mockup` — профили детей: «Кто учится?», добавление, счётчик, «Настройки» | я + Claude | да | T751 |
 | [x] | T758 | `spec`: `draft/mockup` — деактивация аккаунта и профиля ребёнка | я + Claude | — | T752, T757 |
-| [ ] | T759 | `api` (+ `infra`): согласие отметкой владельца и предел трёх | Claude | да | T756 |
+| [x] | T759 | `api` (+ `infra`): согласие отметкой владельца и предел трёх | Claude | да | T756 |
 | [ ] | T760 | `api`: деактивация аккаунта и профиля ребёнка | Claude | да | T756, T759 |
 | [ ] | T761 | `app`: «Кто учится?» с детьми, добавление ребёнка, PIN, счётчик | Claude | да | T757, T759 |
 | [ ] | T762 | `app`: «Настройки» — профили детей, удаление, согласие подростка | Claude | да | T761 |
@@ -92,17 +92,6 @@ The last done epic is E51, [docs/plan/E51.md](docs/plan/E51.md).
 | [x] | T770 | `modules`: остальные уроки по таблице T766 | Claude | — | T768, T769 |
 | [x] | T771 | `app` + `canvas`: шаг разметки слов — пунктир под местами, ответ на нажатие мимо слов | Claude | да | T767 |
 | [x] | T772 | `spec` + `modules`: правило проверки скрытых частей | Claude | да | T770 |
-
-#### T759. `api` (+ `infra`): согласие отметкой владельца и предел трёх
-
-- **Цель:** `api` создаёт профиль ребёнка по отметке владельца и не даёт аккаунту больше трёх профилей детей.
-- **Сделать:**
-  - `api`: `RequestChildConsent` родителя — сразу CONFIRMED, с методом и версией `parent-consent`; предел — профили детей и согласия без профиля, не больше трёх, в `RequestChildConsent` и `CreateChildProfile` (сейчас — 10 ждущих, `internal/account/consents.go`); `SendConsentForm` — отказ по T756; убрать `internal/forms`, команду оператора `api consents`, конфигурацию бакета сканов и его срок в `api sweep`; миграция; тесты, что без правки падают;
-  - `infra`: бакет сканов и переменные `api` — если T751 их убрал;
-  - экспорт — по T756.
-- **Не делать:** деактивацию — T760.
-- **Как проверить:** `xrepo test api --epic e52` (`infra` — так же, если тронут); `docs-check-repo` в каждом тронутом; `/code-review high`.
-- **Разделы:** решение T751; контракт T756; `api` — `internal/account/consents.go`, `internal/store/consents.go`, `internal/store/agreements.go`, `internal/forms/`, `cmd/api/operator.go`; карточки `api` и `infra` в `docs/architecture.md`.
 
 #### T760. `api`: деактивация аккаунта и профиля ребёнка
 
