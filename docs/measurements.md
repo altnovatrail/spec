@@ -622,6 +622,7 @@ Next check of Claude Code's changelog: by 2027-02-12.
 | `-workspaces-spec` — epic E49, before its ship | 2026-12-14T07:32 … 2026-12-15T01:03 | 2 | 485 / 9,575 | 220.5 / 171.4 | 18 | $645.51 | 162.1 |
 | `-workspaces-spec` — epic E50, before its ship | 2026-12-15T01:03 … 2026-12-15T11:57 | 3 | 607 / 5,888 | 201.6 / 165.6 | 10 | $391.22 | 135.3 |
 | `-workspaces-spec` — epic E51, with its gate and ship | 2026-12-15T20:23 … 2026-12-16T02:24 | 1 | 210 / 931 | 218.6 / 161.8 | 0 | $80.66 | 137.3 |
+| `-workspaces-spec` — epic E52, before its gate and ship | 2026-12-16T02:24 … 2026-12-17T09:08 | 20 | 1,772 / 3,681 | 190.7 / 170.9 | 9 | $353.55 | 159.2 |
 
 #### 1.9.2. What the rows say
 
@@ -666,6 +667,7 @@ Next check of Claude Code's changelog: by 2027-02-12.
 - E49: from E38's measurement, with E38's gate and ship, to the measurement in its last task, before its ship; by the word «автономно», the orchestrator with a subagent for each part of a task, the other repositories' clones in its container; 16% above the reference, 14% above among the first 80; no raise.
 - E50: from E49's measurement, with E49's ship, to the measurement in its last task, before its gate and ship; by the word «автономно», the orchestrator with a subagent for each part of a task, the other repositories' clones in its container; 6% above the reference, 5% below among the first 80; no raise.
 - E51: from its unfolding to its deployment, with E50's archive before it in another window, and its gate and ship; by the word «автономно», the orchestrator with a subagent for each task, the other repositories' clones in its container; 15% above the reference, 3% below among the first 80; no raise.
+- E52: from E51's measurement, with E51's archive, to the measurement in its last task, before its gate and ship; by the word «автономно», the orchestrator with a subagent for each task, the other repositories' clones in its container; 1% above the reference, 12% above among the first 80; no raise — the budgets file lost a limit, `privacy 7.1`.
 - The monthly row of `module-kit` needs the fix of 2026-11-12: a path the user may not look at is not a file for the recipe, and the report is printed (`tools/tokens/report.mjs`, `fileCheck`).
 
 ### 1.10. After E10: what each change gave

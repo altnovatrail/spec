@@ -4740,7 +4740,7 @@ Normative — format 0.3, from line 0.9 of `spec`: the [format text](../format/R
 — *Rejected:*
 - **detection and a report to an adult** — an inference about health and feelings (Art. 9), and if the harm comes from the adult themselves, the report would do harm;
 - **nothing beyond the adult's report and the operator's escalation path** — below the minimum of Samaritans;
-- **a reminder before each Check of work that goes to AI whole**, as `modules` proposed — the camera's reminder stands where names come that the learner did not write. What that leaves is the risk of names on the sheet or the page that go to the provider, medium in [docs/dpia.md](dpia.md), and `parent-consent` version 1, in force, says "the app reminds your child": its next version, or the reminder back, is a condition before the first child (Д288).
+- **a reminder before each Check of work that goes to AI whole**, as `modules` proposed — the camera's reminder stands where names come that the learner did not write. What that leaves is the risk of names on the sheet or the page that go to the provider, medium in [docs/dpia.md](dpia.md), and `parent-consent` version 2, in force, says the app reminds the child only on the camera, before a photo of a page.
 
 — *Consequence:* `docs/privacy.md`; `docs/dpia.md`; `legal/`; `run/DEBT.md`.
 
