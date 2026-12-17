@@ -80,7 +80,7 @@ The last done epic is E51, [docs/plan/E51.md](docs/plan/E51.md).
 | [x] | T758 | `spec`: `draft/mockup` — деактивация аккаунта и профиля ребёнка | я + Claude | — | T752, T757 |
 | [x] | T759 | `api` (+ `infra`): согласие отметкой владельца и предел трёх | Claude | да | T756 |
 | [x] | T760 | `api`: деактивация аккаунта и профиля ребёнка | Claude | да | T756, T759 |
-| [ ] | T761 | `app`: «Кто учится?» с детьми, добавление ребёнка, PIN, счётчик | Claude | да | T757, T759 |
+| [x] | T761 | `app`: «Кто учится?» с детьми, добавление ребёнка, PIN, счётчик | Claude | да | T757, T759 |
 | [ ] | T762 | `app`: «Настройки» — профили детей, удаление, согласие подростка | Claude | да | T761 |
 | [ ] | T763 | `app`: детский режим — минимум до ребёнка: PIN, «Help», возраст заново | Claude | да | T762 |
 | [ ] | T764 | `app`: деактивация аккаунта и профиля ребёнка | Claude | да | T758, T760, T762 |
@@ -92,13 +92,6 @@ The last done epic is E51, [docs/plan/E51.md](docs/plan/E51.md).
 | [x] | T770 | `modules`: остальные уроки по таблице T766 | Claude | — | T768, T769 |
 | [x] | T771 | `app` + `canvas`: шаг разметки слов — пунктир под местами, ответ на нажатие мимо слов | Claude | да | T767 |
 | [x] | T772 | `spec` + `modules`: правило проверки скрытых частей | Claude | да | T770 |
-
-#### T761. `app`: «Кто учится?» с детьми, добавление ребёнка, PIN, счётчик
-
-- **Цель:** владелец в `app` добавляет до трёх детей с «Кто учится?» за PIN, как в состояниях T757.
-- **Сделать:** `src/account/ChooseScreen.tsx` — карточки детей, «Add a learner» за PIN, счётчик при трёх; поток добавления — `SetPin` у первого ребёнка, псевдоним, аватар, возраст и страна, язык, отметка по `parent-consent`, `RequestChildConsent` и `CreateChildProfile`; подросток — профиль сразу; отказ при пределе — счётчиком; строки во всех языках интерфейса; `mockup-compare` по состояниям T757; строку E4 в `run/EPICS.md` `app` сократить до того, что E52 не взял.
-- **Как проверить:** тесты, что без правки падают; `xrepo test app --epic e52` (и `--browser`); `mockup-compare`; `docs-check-repo`; `/code-review high`.
-- **Разделы:** состояния T757; контракт T756; `api` T759; `app` — `src/account/`, `src/i18n/`, `src/legal/texts.ts`.
 
 #### T762. `app`: «Настройки» — профили детей, удаление, согласие подростка
 
@@ -112,6 +105,7 @@ The last done epic is E51, [docs/plan/E51.md](docs/plan/E51.md).
 - **Цель:** в профиле ребёнка есть то, без чего ребёнку нельзя учиться по `docs/privacy.md`.
 - **Сделать:** PIN при переходе в профиль владельца и в раздел для взрослых (П-17; `later-switch`, `later-grownups`); «Help» — куда обратиться, для младше 18 (`later-help`); возраст заново — раз в год и при поднятом возрасте согласия страны (`RestateAge`); строки во всех языках; `mockup-compare`.
 - **Решить при планировании:** что из этого `app` уже умеет; что остаётся за E4 `app` — Pip и прочее «Later».
+- **Решено оркестратором (2026-12-17):** ссылка "Forgot the PIN? Sign in again" на who-pin — свежий вход, новый PIN, ResetPin — делается здесь (из планирования T761).
 - **Как проверить:** тесты; `xrepo test app --epic e52`; `mockup-compare`; `docs-check-repo`; `/code-review high`.
 - **Разделы:** `docs/privacy.md` — «What depends on the age category», «How age is given», П-17; `draft/mockup/README.md` — `later-switch`, `later-help`, `later-grownups`.
 
