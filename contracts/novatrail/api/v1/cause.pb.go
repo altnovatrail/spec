@@ -124,15 +124,14 @@ const (
 	// The invite code is not valid, or was redeemed already. Code `invalid_argument`.
 	Cause_CAUSE_CODE_NOT_ACCEPTED Cause = 25
 	// What the request creates is there already: the account of the user, the owner's profile, the
-	// profile of a consent, the attempt of an engine's choice of a task, or the confirmation of a
-	// consent that a form is sent for. Code `already_exists`.
+	// profile of a consent, or the attempt of an engine's choice of a task. Code `already_exists`.
 	Cause_CAUSE_ALREADY_EXISTS Cause = 26
 	// The deployment does not take learners from the country named (П-2). Code
 	// `failed_precondition`.
 	Cause_CAUSE_COUNTRY_NOT_ACCEPTED Cause = 27
-	// The consent is not confirmed: a child's profile asked for by a consent of a parent that still
-	// waits, or a learning request of a profile without consent — one that waits for the learner's
-	// own consent or for a parent's form —, but for the requests on the consent itself, which
+	// The consent is not confirmed: a learning request of a profile without consent — one that waits
+	// for the learner's own consent, or for a parent's that `RestateAge` asked for and the owner's
+	// mark has not given yet —, but for the requests on the consent itself, which
 	// contracts/README.md names; or the adult's correction of a module's level at such a
 	// profile. Code `failed_precondition`.
 	Cause_CAUSE_NO_CONSENT Cause = 28
@@ -172,9 +171,11 @@ const (
 	// has ended itself. The refusal holds the places of the task segments that have ended. Code
 	// `failed_precondition`.
 	Cause_CAUSE_SEGMENT_UNAVAILABLE Cause = 38
-	// The account has as many consents that wait, without a profile, as `api` lets it have: one is
-	// taken back by `CancelChildConsent`, or confirmed, before another is asked for. `api` holds the
-	// number. Code `resource_exhausted`, with no data.
+	// The account has three children, the most it may have: the children's profiles, deactivated
+	// ones among them, and the consents without a profile, the owner's profile not counted. A child's
+	// profile is deleted, or a consent without a profile taken back by `CancelChildConsent`, before
+	// another is asked for; `app` answers it by the count of children. Code `resource_exhausted`,
+	// with no data.
 	Cause_CAUSE_TOO_MANY_CONSENTS Cause = 39
 	// The age of the profile is to be given again before its next work: the country of a learner who
 	// gave their own consent now asks for an older age of digital consent than the one the category
@@ -223,6 +224,11 @@ const (
 	// "Refresh" of the portrait's letter on the day the letter was written, by the time zone of the
 	// request: a letter is written at most once a day. Code `failed_precondition`.
 	Cause_CAUSE_LETTER_TODAY Cause = 50
+	// The account, or the child's profile the request names, is deactivated by its owner: it keeps its
+	// data, but neither learns nor calls AI, and only the requests that contracts/README.md leaves
+	// open go. `app` erases nothing on the device, and reads by `GetAccount` what is deactivated.
+	// Code `failed_precondition`, with no data.
+	Cause_CAUSE_DEACTIVATED Cause = 51
 )
 
 // Enum value maps for Cause.
@@ -279,6 +285,7 @@ var (
 		48: "CAUSE_NO_PORTRAIT",
 		49: "CAUSE_NO_NEW_TASKS",
 		50: "CAUSE_LETTER_TODAY",
+		51: "CAUSE_DEACTIVATED",
 	}
 	Cause_value = map[string]int32{
 		"CAUSE_UNSPECIFIED":          0,
@@ -332,6 +339,7 @@ var (
 		"CAUSE_NO_PORTRAIT":          48,
 		"CAUSE_NO_NEW_TASKS":         49,
 		"CAUSE_LETTER_TODAY":         50,
+		"CAUSE_DEACTIVATED":          51,
 	}
 )
 
@@ -1624,7 +1632,7 @@ const file_novatrail_api_v1_cause_proto_rawDesc = "" +
 	"\x06reason\x18\x01 \x01(\x0e2\x1e.novatrail.api.v1.RunEndReasonR\x06reason\x126\n" +
 	"\x06choice\x18\x02 \x01(\v2\x1e.novatrail.api.v1.EngineChoiceR\x06choice\"'\n" +
 	"\rEndedSegments\x12\x16\n" +
-	"\x06places\x18\x01 \x03(\x05R\x06places*\x82\n" +
+	"\x06places\x18\x01 \x03(\x05R\x06places*\x99\n" +
 	"\n" +
 	"\x05Cause\x12\x15\n" +
 	"\x11CAUSE_UNSPECIFIED\x10\x00\x12\x14\n" +
@@ -1678,7 +1686,8 @@ const file_novatrail_api_v1_cause_proto_rawDesc = "" +
 	"\fCAUSE_NO_KEY\x10/\x12\x15\n" +
 	"\x11CAUSE_NO_PORTRAIT\x100\x12\x16\n" +
 	"\x12CAUSE_NO_NEW_TASKS\x101\x12\x16\n" +
-	"\x12CAUSE_LETTER_TODAY\x102*\x88\x01\n" +
+	"\x12CAUSE_LETTER_TODAY\x102\x12\x15\n" +
+	"\x11CAUSE_DEACTIVATED\x103*\x88\x01\n" +
 	"\n" +
 	"LimitCause\x12\x1b\n" +
 	"\x17LIMIT_CAUSE_UNSPECIFIED\x10\x00\x12\x15\n" +

@@ -37,7 +37,7 @@ body{margin:0}
 <div data-sheet="1" style="position: absolute; left: {{L.sheetX}}px; top: {{L.sheetY}}px; width: {{L.sheetW}}px; height: {{L.sheetH}}px; box-sizing: border-box; padding: {{L.pad}}px; border-radius: 18px; background-color: #FFFFFF; background-image: radial-gradient(circle, #C5CEDB 1px, transparent 1.4px); background-size: {{L.dot}}; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.06), 0 1px 3px rgba(0,0,0,0.05); display: flex; flex-direction: column; gap: {{L.gap}}px; overflow: hidden">
 
 <sc-if value="{{v.showPaper}}" hint-placeholder-val="{{ true }}">
-<div style="flex: none; display: flex; flex-direction: column; gap: {{L.paperGap}}px; padding: {{L.paperPad}}; border-radius: 14px; background: #FFFFFF; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.08), 0 2px 10px rgba(0,0,0,0.06)">
+<div style="flex: none; display: flex; flex-direction: column; gap: {{L.paperGap}}px; padding: {{L.paperPad}}; border-radius: 14px; background: #FFFFFF; box-shadow: {{v.paperShadow}}; transition: box-shadow 0.3s">
 <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap">
 <span style="font-size: 12px; font-weight: 700; line-height: 16px; padding: 4px 10px; border-radius: 999px; background: {{v.chip.bg}}; color: {{v.chip.fg}}">{{v.chip.text}}</span>
 <sc-if value="{{v.showLadder}}" hint-placeholder-val="{{ false }}">
@@ -45,7 +45,7 @@ body{margin:0}
 </sc-if>
 </div>
 <!-- A piece of the statement that is a place, a word, is a span of its own with its box: a stroke on it marks it, and it lies under the marker at once. -->
-<div style="font-size: {{L.stmt}}px; line-height: 1.25; font-weight: 700; letter-spacing: -0.3px"><sc-for list="{{v.segs}}" as="sg" hint-placeholder-count="1"><span data-hit="{{sg.hit}}" style="border-radius: 5px; background: {{sg.bg}}; box-shadow: {{sg.ring}}">{{sg.t}}</span></sc-for></div>
+<div style="font-size: {{L.stmt}}px; line-height: 1.25; font-weight: 700; letter-spacing: -0.3px"><sc-for list="{{v.segs}}" as="sg" hint-placeholder-count="1"><span data-hit="{{sg.hit}}" style="border-radius: 5px; background: {{sg.bg}}; box-shadow: {{sg.ring}}; text-decoration: {{sg.deco}}; text-underline-offset: {{L.ulOff}}px; text-decoration-skip-ink: none">{{sg.t}}</span></sc-for></div>
 <sc-if value="{{v.hasInstr}}" hint-placeholder-val="{{ true }}">
 <div style="display: flex; gap: 7px; align-items: flex-start; min-height: {{L.instrMin}}px; font-size: {{L.instr}}px; line-height: 1.35; font-weight: 600; color: #0066CC"><svg style="flex: none; margin-top: 2px" width="{{L.instrIcon}}" height="{{L.instrIcon}}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l4.5-1 10.5-10.5-3.5-3.5-10.5 10.5z"></path></svg><span>{{v.instr}}</span></div>
 </sc-if>
@@ -323,7 +323,7 @@ body{margin:0}
 
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"device":{"editor":"enum","options":["ipad","phone"],"default":"ipad"},"at":{"editor":"enum","options":["riddle","riddle-picked","stages","key-1","key-1-wrong","key-2","key-2-hint","key-2-wrong","key-3-trap","key-4","key-4-right","fork","fork-trap","fork-number","fork-right","solo","solo-wrong","recog","recog-right","box","box-basket-wrong","box-right","box-card","end","end-adult"],"default":"riddle"},"$preview":{"width":1194,"height":834}}'>
+<script type="text/x-dc" data-dc-script data-props='{"device":{"editor":"enum","options":["ipad","phone"],"default":"ipad"},"at":{"editor":"enum","options":["riddle","riddle-picked","stages","key-1","key-1-tap","key-1-wrong","key-2","key-2-hint","key-2-wrong","key-3-trap","key-4","key-4-right","fork","fork-trap","fork-number","fork-right","solo","solo-wrong","recog","recog-right","box","box-basket-wrong","box-right","box-card","end","end-adult"],"default":"riddle"},"$preview":{"width":1194,"height":834}}'>
 // The pen's stroke as a smooth path: quadratic curves through the midpoints of the points.
 function toD(pts) {
   var f = function (n) { return Math.round(n * 10) / 10; };
@@ -603,6 +603,7 @@ class Component extends DCLogic {
       'riddle-picked': { stage: 'riddle', pick1: 'a' },
       'stages': { stage: 'key', step: 2, pick1: 'a', pop: 'stages' },
       'key-1': { stage: 'key', step: 1, pick1: 'a' },
+      'key-1-tap': { stage: 'key', step: 1, pick1: 'a', nudge: true },
       'key-1-wrong': { stage: 'key', step: 1, pick1: 'a' },
       'key-2': { stage: 'key', step: 2, pick1: 'a' },
       'key-2-hint': { stage: 'key', step: 2, pick1: 'a', hint: true },
@@ -634,7 +635,7 @@ class Component extends DCLogic {
     return D[at] || null;
   }
   defaults() {
-    return { stage: 'riddle', step: 1, tool: 'pen', ink: {}, hist: {}, prog: {}, chosen: [], live: null, verdict: null, rings: [], ok: false, wrongN: 0, pick1: null, tried: [], recog: null, opts: false, hint: false, explain: null, told: false, boxed: false, tech: null, pop: null, role: null, forkPick: null };
+    return { nudge: false, stage: 'riddle', step: 1, tool: 'pen', ink: {}, hist: {}, prog: {}, chosen: [], live: null, verdict: null, rings: [], ok: false, wrongN: 0, pick1: null, tried: [], recog: null, opts: false, hint: false, explain: null, told: false, boxed: false, tech: null, pop: null, role: null, forkPick: null };
   }
   cur() { return Object.assign(this.defaults(), this.fromAt(this.props.at || 'riddle'), this.state || {}); }
   put(patch) { this.setState(Object.assign({}, this.cur(), patch)); }
@@ -843,7 +844,9 @@ class Component extends DCLogic {
     return patch;
   }
 
-  check() { this.put(this.judgeStep(this.cur())); }
+  check() { this.put(Object.assign({ nudge: false }, this.judgeStep(this.cur()))); }
+  // A step shows no part its kind hides that a later step of its stage takes and its own tap does not: Pip's numbers on steps 1 and 2 of Ключ and on the fork's choice.
+  hides(s) { return (s.stage === 'key' && s.step <= 2) || (s.stage === 'fork' && s.forkPick !== 2); }
 
   inkDown = (e) => {
     var el = e.currentTarget;
@@ -878,7 +881,7 @@ class Component extends DCLogic {
     var s = this.cur(), self = this;
     var st = mk(ink.pts);
     var T = this.inkEl && this.measure(this.inkEl);
-    if (Math.max(st.bb[2] - st.bb[0], st.bb[3] - st.bb[1]) < 10) {
+    if (Math.max(st.bb[2] - st.bb[0], st.bb[3] - st.bb[1]) <= 10) {
       var q = ink.pts[0], c = this.checkOf(s);
       var takes = function (id) { return c ? self.takesTap(s, id) : self.takesWidget(s, id); };
       var best = null, bd = Infinity;
@@ -889,11 +892,13 @@ class Component extends DCLogic {
         if (dd < bd) { bd = dd; best = id; }
       });
       if (best) { this.setState(Object.assign({}, s, { live: null })); this.tapPart(best); return; }
+      // On the step of words, a press that marks no word writes no stroke: app's line, with no verdict.
+      if (s.stage === 'key' && s.step === 1 && !s.ok) { this.setState(Object.assign({}, s, { live: null, nudge: true, verdict: null, rings: [] })); return; }
     }
     st.words = wordsOf(st, this.wordsOfStage(s), T);
     var all = Object.assign({}, s.ink); all[s.stage] = (all[s.stage] || []).concat([st]);
     var hist = Object.assign({}, s.hist); hist[s.stage] = (hist[s.stage] || []).concat(['i']);
-    this.setState(Object.assign({}, s, { ink: all, hist: hist, live: null }));
+    this.setState(Object.assign({}, s, { ink: all, hist: hist, live: null, nudge: false }));
   };
   eraseAt(p) {
     var s = this.cur();
@@ -973,7 +978,9 @@ class Component extends DCLogic {
     var POINT = { 'key-1': ['A'], 'key-2': ['A-carrot-1'], 'key-3': ['B'], 'key-4': ['A'], 'fork-0': ['g-lemon-2'], 'fork-1': ['g'], 'box-1': ['A-carrot-1'], 'box-2': ['B'] };
     var pointKey = s.stage === 'key' || s.stage === 'box' ? s.stage + '-' + s.step : (s.stage === 'fork' ? 'fork-' + (s.forkPick === 2 ? 1 : 0) : s.stage);
     var pointAt = s.hint && !s.ok ? (POINT[pointKey] || []) : [];
-    var plain = function (t) { return [{ t: t, hit: '', bg: 'transparent', ring: 'none' }]; };
+    var plain = function (t) { return [{ t: t, hit: '', bg: 'transparent', ring: 'none', deco: 'none' }]; };
+    var wstep = s.stage === 'key' && s.step === 1 && !s.ok;
+    L.ulOff = phone ? 5 : 7;
 
     var tapNow = this.checkOf(s);
     var drawStage = !isEnd && s.stage !== 'riddle' && s.stage !== 'recog' && !(s.stage === 'box' && s.boxed);
@@ -998,7 +1005,7 @@ class Component extends DCLogic {
       paths: (s.ink[s.stage] || []).map(function (st) { return { d: st.d }; }),
       hasLive: !!s.live, live: s.live || '',
       showPaper: !isEnd, chip: cur ? { text: cur.name, bg: cur.chip.bg, fg: cur.chip.fg } : { text: '', bg: '', fg: '' },
-      showLadder: false, ladderText: '', ladder: [], segs: [], hasInstr: true, instr: '',
+      showLadder: false, ladderText: '', ladder: [], segs: [], hasInstr: true, instr: '', paperShadow: '0 0 0 0.5px rgba(0,0,0,0.08), 0 2px 10px rgba(0,0,0,0.06)',
       showCards: false, showThumbs: false, thumbs: [], showSigns: false, signs: [],
       showTrick: false, widgetAria: '', isEnd: isEnd, showOpts: false, optsOpen: false, optsOpenAttr: 'false', opts: [], toggleOpts: null,
       doneChips: ST.map(function (x) { return { text: x.name }; }),
@@ -1033,9 +1040,11 @@ class Component extends DCLogic {
     if (s.stage === 'key') {
       var stp = s.step;
       v.segs = KEY_STMT.map(function (p) {
-        if (!p.w) { return { t: p.t, hit: '', bg: 'transparent', ring: 'none' }; }
+        if (!p.w) { return { t: p.t, hit: '', bg: 'transparent', ring: 'none', deco: 'none' }; }
         var lit = marked.indexOf(p.w) >= 0, bad = (s.rings || []).indexOf(p.w) >= 0;
-        return { t: p.t, hit: p.w, bg: lit ? '#FFEB99' : 'transparent', ring: bad ? '0 0 0 3px #FF9F0A' : (lit ? '0 0 0 2px #FFEB99' : 'none') };
+        // A word that is a place of the step of words has a dotted line under it until it holds a mark.
+        var dotted = wstep && !lit ? (phone ? 'underline dotted 2px #5B9BEF' : 'underline dotted 3px #5B9BEF') : 'none';
+        return { t: p.t, hit: p.w, bg: lit ? '#FFEB99' : 'transparent', ring: bad ? '0 0 0 3px #FF9F0A' : (lit ? '0 0 0 2px #FFEB99' : 'none'), deco: dotted };
       });
       var KS = [
         { role: 'Заметить', instr: 'Mark the word that says what we count.', pip: 'Before we count, we say what we count. Which word of the question tells it? Mark it with your pen.', hint: 'What does Pip count: the baskets, or what is in them?' },
@@ -1155,6 +1164,8 @@ class Component extends DCLogic {
       }
     }
 
+    // The numbers go from the panel while the step hides them; the panel grows at its bottom alone when they come.
+    if (sc && self.hides(s)) { sc = Object.assign({}, sc, { opts: [], caption: false }); }
     // The panel itself.
     var G = { W: 0, H: 0, side: 28, corner: 6, pic: 22, numH: 14, numFont: 10, labelH: 16, labelFont: 13, groups: [], things: [], hasOpts: false, hasCaption: false, sepY: 0, capX: 0, capY: 0, capW: 0, capFont: 12, opts: [], crosses: [], rings: [], wrong: [], shown: [] };
     if (sc) {
@@ -1240,6 +1251,10 @@ class Component extends DCLogic {
     var V = s.verdict;
     var VC = { ok: ['#E3F5E8', '#1F7A35'], no: ['#FFF1EB', '#C93400'], info: ['#F2F2F7', '#6E6E73'], keep: ['#E5F0FF', '#0058B8'] };
     v.verdict = V ? { show: true, title: V.title, text: V.text, bg: VC[V.kind][0], fg: VC[V.kind][1], hasRung: !!V.rung, rungLabel: V.rung ? V.rung.label : '', rung: V.rung ? V.rung.text : '' } : { show: false, title: '', text: '', bg: '', fg: '', hasRung: false, rungLabel: '', rung: '' };
+    if (s.nudge && wstep && !s.verdict) {
+      v.verdict = { show: true, title: 'Мимо слов', text: 'Отметь ручкой слово вопроса: подчеркни, обведи или зачеркни.', bg: '#E5F0FF', fg: '#0058B8', hasRung: false, rungLabel: '', rung: '' };
+      v.paperShadow = phone ? '0 0 0 2px #0071E3' : '0 0 0 3px #0071E3';
+    }
     afterOk.forEach(function (t) { v.bubbles.push({ text: t }); });
     v.callAdult = !s.ok && (s.wrongN || 0) >= 3;
 

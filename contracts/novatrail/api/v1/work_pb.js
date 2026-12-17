@@ -116,7 +116,9 @@ export const WorkKind = /*@__PURE__*/
  * that is not the profile's `CAUSE_NOT_FOUND`, a learning request of a profile whose consent is not
  * confirmed `CAUSE_NO_CONSENT` and one of a profile whose age is to be given again
  * `CAUSE_AGE_NEEDED` — but for `DeleteWork` and the learner's `ListWorks` and `GetWork`, which
- * neither refuses —, a request without the right it needs the code `permission_denied`
+ * neither refuses —, a request of a deactivated account or profile `CAUSE_DEACTIVATED` — but for
+ * `ListWorks`, `GetWork` and `DeleteWork`, by which the export is built and the storage erased —, a
+ * request without the right it needs the code `permission_denied`
  * with no `Refusal`, and a request whose form the contract refuses the code `invalid_argument`
  * with no `Refusal`. Each repeats by the state of the profile's works, with no idempotency key.
  * The server reads no work and gives none to an AI provider.

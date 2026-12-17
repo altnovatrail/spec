@@ -44,16 +44,16 @@ body{margin:0}
 <div data-sheet="1" style="position: absolute; left: {{L.sheetX}}px; top: {{L.sheetY}}px; width: {{L.sheetW}}px; height: {{L.sheetH}}px; box-sizing: border-box; border-radius: 18px; background-color: #FFFFFF; background-image: radial-gradient(circle, #C5CEDB 1px, transparent 1.4px); background-size: {{L.dot}}; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.06), 0 1px 3px rgba(0,0,0,0.05); overflow: hidden">
 
 <!-- ============ The tracing paper: the stage, the statement and its words, the instruction ============ -->
-<!-- Each piece of the statement is drawn to the width the script gives it, so that a word's box is the place a mark is read against, whatever the font. A word that a stroke marks lies under the marker as soon as the stroke lands, before Check. -->
+<!-- Each piece of the statement is drawn to the width the script gives it, so that a word's box is the place a mark is read against, whatever the font. A word that a stroke marks lies under the marker as soon as the stroke lands, before Check. On a step of words a dotted line lies under each word that is a place while it holds no mark, and a tap off the words frames the paper. -->
 <sc-if value="{{v.showPaper}}" hint-placeholder-val="{{ true }}">
-<div style="position: absolute; left: {{P.x}}px; top: {{P.y}}px; width: {{P.w}}px; height: {{P.h}}px; border-radius: 14px; background: #FFFFFF; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.08), 0 2px 10px rgba(0,0,0,0.06)">
+<div style="position: absolute; left: {{P.x}}px; top: {{P.y}}px; width: {{P.w}}px; height: {{P.h}}px; border-radius: 14px; background: #FFFFFF; box-shadow: {{P.shadow}}">
 <span style="position: absolute; left: {{P.padX}}px; top: {{P.padT}}px; height: 24px; box-sizing: border-box; font-size: 12px; font-weight: 700; line-height: 16px; padding: 4px 10px; border-radius: 999px; background: {{v.chip.bg}}; color: {{v.chip.fg}}; white-space: nowrap">{{v.chip.text}}</span>
 <sc-if value="{{v.showLadder}}" hint-placeholder-val="{{ false }}">
 <span style="position: absolute; left: {{P.ladderX}}px; top: {{P.padT}}px; height: 24px; display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; color: #3A3A3C; white-space: nowrap">{{v.ladderText}}<span style="display: flex; gap: 4px" aria-hidden="true"><sc-for list="{{v.ladder}}" as="t" hint-placeholder-count="4"><span style="width: 8px; height: 8px; border-radius: 4px; background: {{t.bg}}; box-shadow: {{t.ring}}"></span></sc-for></span></span>
 </sc-if>
 <span class="ls-sr">{{P.text}}</span>
 <sc-for list="{{P.tokens}}" as="tk" hint-placeholder-count="5">
-<svg aria-hidden="true" width="{{tk.w}}" height="{{P.lh}}" style="position: absolute; left: {{tk.x}}px; top: {{tk.y}}px; overflow: visible"><rect x="-3" y="{{P.litY}}" width="{{tk.litW}}" height="{{P.litH}}" rx="6" fill="#FFEB99" style="opacity: {{tk.litOp}}"></rect><text x="0" y="{{P.base}}" textLength="{{tk.w}}" lengthAdjust="spacingAndGlyphs" style="font-size: {{P.font}}px; font-weight: 700; letter-spacing: -0.3px; fill: #1D1D1F">{{tk.t}}</text></svg>
+<svg aria-hidden="true" width="{{tk.w}}" height="{{P.lh}}" style="position: absolute; left: {{tk.x}}px; top: {{tk.y}}px; overflow: visible"><rect x="-3" y="{{P.litY}}" width="{{tk.litW}}" height="{{P.litH}}" rx="6" fill="#FFEB99" style="opacity: {{tk.litOp}}"></rect><line x1="0" y1="{{P.dotY}}" x2="{{tk.w}}" y2="{{P.dotY}}" stroke="#5B9BEF" stroke-width="{{P.dotW}}" stroke-dasharray="{{P.dotDash}}" stroke-linecap="round" style="opacity: {{tk.dotOp}}"></line><text x="0" y="{{P.base}}" textLength="{{tk.w}}" lengthAdjust="spacingAndGlyphs" style="font-size: {{P.font}}px; font-weight: 700; letter-spacing: -0.3px; fill: #1D1D1F">{{tk.t}}</text></svg>
 </sc-for>
 <sc-if value="{{P.hasInstr}}" hint-placeholder-val="{{ true }}">
 <div style="position: absolute; left: {{P.padX}}px; top: {{P.instrY}}px; width: {{P.innerW}}px; display: flex; gap: 7px; align-items: flex-start; font-size: {{L.instr}}px; line-height: 1.35; font-weight: 600; color: #0066CC"><svg style="flex: none; margin-top: 2px" width="{{L.instrIcon}}" height="{{L.instrIcon}}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l4.5-1 10.5-10.5-3.5-3.5-10.5 10.5z"></path></svg><span>{{P.instr}}</span></div>
@@ -920,7 +920,8 @@ class Component extends DCLogic {
     this.setState({ live: toD(pen.pts) });
   };
   // A press that does not move, on a part, on a step whose marks have tap, is a tap on the part, not a
-  // stroke; any other press draws, on the parts as scratch.
+  // stroke; on a step of words, before it is right, a press whose span is a speck's marks no word and writes nothing, and
+  // app answers by its line with no verdict; any other press draws, on the parts as scratch.
   inkUp = () => {
     if (this.erasing) { this.erasing = null; return; }
     const pen = this.pen;
@@ -929,8 +930,12 @@ class Component extends DCLogic {
     this.setState({ live: null });
     const p0 = pen.pts[0], still = pen.pts.every((q) => squared(q, p0) <= TAP_REACH * TAP_REACH), part = (this.step().marks || {}).tap && still ? this.partAt(p0) : null;
     if (part) return this.tapPart(part);
+    const span = Math.max(...[0, 1].map((k) => Math.max(...pen.pts.map((q) => q[k])) - Math.min(...pen.pts.map((q) => q[k]))));
+    if (span <= 10 && this.wordStep() && !this.state.ok) return this.setState({ verdict: { kind: 'keep', miss: true, title: 'Off the words', text: 'Mark a word of the question with the pen: underline, circle or cross it out.' }, rings: [] });
     this.addStrokes([pen.pts]);
   };
+  // A step that expects marks on words of its statement alone, with no tap.
+  wordStep() { const m = (this.step() || {}).marks; return !!m && !m.tap && this.layout().P.words.length > 0; }
   eraseAt(p) {
     const s = this.state, key = inkOf(s.at), list = s.ink[key] || [];
     const keep = list.filter((st) => !st.pts.some((q) => (q[0] - p[0]) * (q[0] - p[0]) + (q[1] - p[1]) * (q[1] - p[1]) < 144));
@@ -1171,7 +1176,10 @@ class Component extends DCLogic {
     v.dock = fits ? { x: L.dockMidX, w: L.dockMidW } : { x: L.dockSideX, w: L.dockSideW };
     // The words the strokes of the paper mark, read as at Check, each under the marker at once, and those a step moved on keeps.
     const lit = new Set(readMarks(P.words, drawStage ? (s.ink[inkOf(at)] || []).map((st) => st.pts) : []).concat(drawStage ? s.kept[inkOf(at)] || [] : []));
-    const Pv = { ...P, tokens: P.tokens.map((tk) => ({ ...tk, litW: tk.w + 6, litOp: tk.word && lit.has(tk.word) ? 1 : 0 })) };
+    const dots = this.wordStep() && !s.ok, miss = !!(s.verdict && s.verdict.miss);
+    const shadow = miss ? (phone ? '0 0 0 2px #0071E3' : '0 0 0 3px #0071E3') : '0 0 0 0.5px rgba(0,0,0,0.08), 0 2px 10px rgba(0,0,0,0.06)';
+    const Pv = { ...P, shadow, dotY: P.base + (phone ? 5 : 7), dotW: phone ? 2 : 3, dotDash: phone ? '0.1 5' : '0.1 7',
+      tokens: P.tokens.map((tk) => ({ ...tk, litW: tk.w + 6, litOp: tk.word && lit.has(tk.word) ? 1 : 0, dotOp: dots && tk.word && !lit.has(tk.word) ? 1 : 0 })) };
     return { L, P: Pv, W: Wv, v, inkDown: this.inkDown, inkMove: this.inkMove, inkUp: this.inkUp };
   }
 }

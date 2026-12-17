@@ -4,13 +4,14 @@
 
 // The account and its profiles in the contract between `app` and `api`: the account and the list of
 // its profiles, by which `app` erases on the device what was deleted elsewhere; the profile of the
-// account's owner and a child's profile, which a consent comes before; how a consent is given,
-// confirmed by a parent's signed form, withdrawn and taken back, and the age given again; the PIN
-// of the section for adults; the voicing and the hint mode a learner sets; the goal for the tutor
-// an adult sets, with its ends of the last 30 days; the storage of works;
-// the own key checked when it is connected; the share of the quota of platform AI; deletion and
-// export. What each message means, and what `app` does on each refusal, are the rules of
-// contracts/README.md for the contract between `app` and `api`.
+// account's owner and a child's profile, which a consent comes before, three children at most; how
+// a consent is given — a parent's by the owner's mark —, withdrawn and taken back, and the age
+// given again; the PIN of the section for adults; the voicing and the hint mode a learner sets; the
+// goal for the tutor an adult sets, with its ends of the last 30 days; the storage of works; the
+// own key checked when it is connected; the share of the quota of platform AI; deletion, export,
+// and the deactivation of the account or of a child's profile and its return. What each message
+// means, and what `app` does on each refusal, are the rules of contracts/README.md for the contract
+// between `app` and `api`.
 package apiv1connect
 
 import (
@@ -100,6 +101,18 @@ const (
 	AccountServiceListOwnKeyProvidersProcedure = "/novatrail.api.v1.AccountService/ListOwnKeyProviders"
 	// AccountServiceGetQuotaProcedure is the procedure name of the AccountService's GetQuota RPC.
 	AccountServiceGetQuotaProcedure = "/novatrail.api.v1.AccountService/GetQuota"
+	// AccountServiceDeactivateAccountProcedure is the procedure name of the AccountService's
+	// DeactivateAccount RPC.
+	AccountServiceDeactivateAccountProcedure = "/novatrail.api.v1.AccountService/DeactivateAccount"
+	// AccountServiceReactivateAccountProcedure is the procedure name of the AccountService's
+	// ReactivateAccount RPC.
+	AccountServiceReactivateAccountProcedure = "/novatrail.api.v1.AccountService/ReactivateAccount"
+	// AccountServiceDeactivateProfileProcedure is the procedure name of the AccountService's
+	// DeactivateProfile RPC.
+	AccountServiceDeactivateProfileProcedure = "/novatrail.api.v1.AccountService/DeactivateProfile"
+	// AccountServiceReactivateProfileProcedure is the procedure name of the AccountService's
+	// ReactivateProfile RPC.
+	AccountServiceReactivateProfileProcedure = "/novatrail.api.v1.AccountService/ReactivateProfile"
 )
 
 var (
@@ -285,16 +298,45 @@ var (
 			Procedure:  AccountServiceGetQuotaProcedure,
 		}
 	})
+	accountServiceDeactivateAccountSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_novatrail_api_v1_account_proto.Services().ByName("AccountService").Methods().ByName("DeactivateAccount"),
+			Procedure:  AccountServiceDeactivateAccountProcedure,
+		}
+	})
+	accountServiceReactivateAccountSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_novatrail_api_v1_account_proto.Services().ByName("AccountService").Methods().ByName("ReactivateAccount"),
+			Procedure:  AccountServiceReactivateAccountProcedure,
+		}
+	})
+	accountServiceDeactivateProfileSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_novatrail_api_v1_account_proto.Services().ByName("AccountService").Methods().ByName("DeactivateProfile"),
+			Procedure:  AccountServiceDeactivateProfileProcedure,
+		}
+	})
+	accountServiceReactivateProfileSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_novatrail_api_v1_account_proto.Services().ByName("AccountService").Methods().ByName("ReactivateProfile"),
+			Procedure:  AccountServiceReactivateProfileProcedure,
+		}
+	})
 )
 
 // AccountServiceClient is a client for the novatrail.api.v1.AccountService service.
 type AccountServiceClient interface {
 	// The account and its profiles, each with its fields, its open attempt and its open lesson runs,
-	// and the consents that have no profile yet. `app` reads it when it starts and after signing in,
-	// and erases the databases of the profiles that the list does not hold: only by an answer that
-	// came, and for the account the registry of the device names; a failure of the network erases
-	// nothing. By the open attempt and runs a device that keeps no state of them finds them. A user
-	// with no account gets `CAUSE_NO_ACCESS`, and `app` asks for an invite code.
+	// and the consents that have no profile yet; a deactivated account, and a deactivated profile,
+	// with its deactivation, so that no device erases it. `app` reads it when it starts and after
+	// signing in, and erases the databases of the profiles that the list does not hold: only by an
+	// answer that came, and for the account the registry of the device names; a failure of the
+	// network erases nothing. By the open attempt and runs a device that keeps no state of them finds
+	// them. A user with no account gets `CAUSE_NO_ACCESS`, and `app` asks for an invite code.
 	GetAccount(context.Context, *v1.GetAccountRequest) (*v1.GetAccountResponse, error)
 	// Creates the account of the user signed in, by an invite code, the owner's statement that they
 	// are 18 or older, and the versions of the privacy policy and the terms of use the owner
@@ -330,33 +372,33 @@ type AccountServiceClient interface {
 	// carries no idempotency key: it repeats by the account's state.
 	CreateOwnerProfile(context.Context, *v1.CreateOwnerProfileRequest) (*v1.CreateOwnerProfileResponse, error)
 	// The first of a child's profile's two steps: the owner gives the child's age in years and the
-	// child's country, and `api` works out the age category and records a consent that waits, with
-	// the category and the country alone: no pseudonym and no other field of the profile. The age in
+	// child's country, and `api` works out the age category and records the consent, with the
+	// category and the country alone: no pseudonym and no other field of the profile. The age in
 	// years `api` keeps nowhere. Below the age of digital consent of the country the consent is a
-	// parent's, with the code of the request that the signed form names; from it on, the learner's
-	// own, which they give in their profile. Refusals: `CAUSE_COUNTRY_NOT_ACCEPTED`,
-	// `CAUSE_TOO_MANY_CONSENTS`, checked after the key, `CAUSE_TEXT_NOT_CURRENT`,
-	// `CAUSE_KEY_ALREADY_USED` and `CAUSE_STILL_GOING`. A repeat with the same idempotency key gets
-	// the same consent, at the limit too.
+	// parent's, given at once by the owner's mark, `parent_stated`, under `parent-consent`, and
+	// confirmed with its method; from that age on, the learner's own, which waits for them to give it
+	// in their profile. Refusals: `CAUSE_COUNTRY_NOT_ACCEPTED`, `CAUSE_TOO_MANY_CONSENTS` once the
+	// account has three children, checked after the key, `CAUSE_TEXT_NOT_CURRENT`,
+	// `CAUSE_KEY_ALREADY_USED` and `CAUSE_STILL_GOING`; a parent's consent without the mark gets
+	// `invalid_argument`. A repeat with the same idempotency key gets the same consent, at the limit
+	// too.
 	RequestChildConsent(context.Context, *v1.RequestChildConsentRequest) (*v1.RequestChildConsentResponse, error)
-	// Sends the scan of a parent's signed form, a photo or a PDF, for a consent of a parent that
-	// waits: `api` keeps it apart from its database, where the operator checks it against the code of
-	// the request and confirms the consent or does not accept the form. A form sent again
-	// takes the place of the one before. Refusals: `CAUSE_NOT_FOUND`, `CAUSE_ALREADY_EXISTS` when
-	// the consent is confirmed, `CAUSE_KEY_ALREADY_USED` and `CAUSE_STILL_GOING`. A repeat with the
-	// same idempotency key gets the same consent.
+	// No longer used: a parent's consent is given by the owner's mark, with no form. `app` sends
+	// none, and `api` answers `unimplemented`.
 	SendConsentForm(context.Context, *v1.SendConsentFormRequest) (*v1.SendConsentFormResponse, error)
-	// Takes back a consent with no profile, waiting or confirmed: one that waits `api` erases with
-	// its form, and keeps nothing of it; one confirmed leaves its minimal record and its form for
-	// their term, as a withdrawal does. Either no longer counts toward the limit. Refusals:
-	// `CAUSE_NOT_FOUND`, which is the answer of a repeat too: `app` reads it as taken back already.
-	// It carries no idempotency key: it repeats by the consent's state.
+	// Takes back a consent with no profile, one left when `app` failed between the two steps,
+	// waiting or confirmed: one that waits `api` erases, and keeps nothing of it; one confirmed leaves
+	// its minimal record for its term, as a withdrawal does. Either frees its place among the three
+	// children. It goes on a deactivated account too. Refusals: `CAUSE_NOT_FOUND`, which is the
+	// answer of a repeat too: `app` reads it as taken back already. It carries no idempotency key:
+	// it repeats by the consent's state.
 	CancelChildConsent(context.Context, *v1.CancelChildConsentRequest) (*v1.CancelChildConsentResponse, error)
-	// The second step: creates a child's profile by its consent, once a parent's consent is
-	// confirmed, or at once by a consent that the learner gives themselves, which the profile then
-	// waits for. Refusals: `CAUSE_NOT_FOUND`, `CAUSE_NO_CONSENT` while a parent's consent waits, and
-	// `CAUSE_ALREADY_EXISTS`, when the consent has its profile already; `app` then reads the account.
-	// It carries no idempotency key: it repeats by the consent's state.
+	// The second step, right after the first: creates a child's profile by its consent, a parent's,
+	// which is confirmed, or one that the learner gives themselves, which the profile then waits for.
+	// The consent holds its place among the three children already, so the limit refuses none.
+	// Refusals: `CAUSE_NOT_FOUND`, and `CAUSE_ALREADY_EXISTS`, when the consent has its profile
+	// already; `app` then reads the account. It carries no idempotency key: it repeats by the
+	// consent's state.
 	CreateChildProfile(context.Context, *v1.CreateChildProfileRequest) (*v1.CreateChildProfileResponse, error)
 	// The learner's own consent, in their profile, before their first work: a learner from the age
 	// of digital consent of their country gives it, and one who reached that age confirms by it the
@@ -368,12 +410,12 @@ type AccountServiceClient interface {
 	// Withdraws the learner's own consent, as easily as it was given: a learning request with the
 	// right `can_learn`, which deletes the profile and everything of it, as `DeleteProfile` does, and
 	// leaves the minimal record of the consent and the reports of a problem, as `DeleteProfile` does.
-	// `app` offers the export first. Neither `CAUSE_NO_CONSENT` nor `CAUSE_AGE_NEEDED`
-	// refuses it, nor `GiveOwnConsent`, nor the learner's `ExportProfile`, `ListWorks` and `GetWork`,
-	// by which `app` builds the export, nor the other requests on the consent that
-	// contracts/README.md names. A learner who reached the age of digital consent of their country
-	// while a parent's consent stands, whose profile waits for their own consent, withdraws that
-	// consent by it too, instead of confirming it.
+	// `app` offers the export first. It goes on a deactivated account or profile too, with no PIN.
+	// Neither `CAUSE_NO_CONSENT` nor `CAUSE_AGE_NEEDED` refuses it, nor `GiveOwnConsent`, nor the
+	// learner's `ExportProfile`, `ListWorks` and `GetWork`, by which `app` builds the export, nor the
+	// other requests on the consent that contracts/README.md names. A learner who reached the age of
+	// digital consent of their country while a parent's consent stands, whose profile waits for their
+	// own consent, withdraws that consent by it too, instead of confirming it.
 	// Refusals: `CAUSE_ADULT_NEEDED` at a profile whose consent an adult gave and that waits for no
 	// consent of the learner — the adult withdraws it by `DeleteProfile` —, and `CAUSE_NO_PROFILE`,
 	// which is the answer of a repeat too. It carries no
@@ -384,7 +426,9 @@ type AccountServiceClient interface {
 	// yearly refinement of the category, and with a new country. The owner's
 	// profile gives its country alone. `api` works out the category again, as `RequestChildConsent`
 	// does, and keeps the age nowhere. A category that needs another consent leaves the profile
-	// waiting for it: the learner's own, or a parent's, asked for with a new code of the request.
+	// waiting for it: the learner's own; or a parent's, which the owner's mark, `parent_stated`,
+	// gives at once, and without the mark the profile waits for it, `CONSENT_NEED_PARENT`, until
+	// `RestateAge` comes again with the mark.
 	// Refusals: `CAUSE_NO_PROFILE`, `CAUSE_COUNTRY_NOT_ACCEPTED`, `CAUSE_TEXT_NOT_CURRENT`,
 	// `CAUSE_KEY_ALREADY_USED` and `CAUSE_STILL_GOING`. A repeat with the same idempotency key gets
 	// the same profile.
@@ -426,15 +470,19 @@ type AccountServiceClient interface {
 	// too; switching it on then gets `CAUSE_NO_CONSENT`. At a profile whose learner gave their own
 	// consent, the learner switching on a storage that an adult switched on is no repeat: it records
 	// the learner's own consent by `storage-consent`, the learner its giver, in place of the
-	// adult's. Refusals: `CAUSE_NO_PROFILE`, `CAUSE_TEXT_NOT_CURRENT`, `CAUSE_ADULT_NEEDED`
-	// and `CAUSE_LEARNER_DECIDES`. It carries no idempotency key: it repeats by the profile's state.
+	// adult's. Switching it off goes on a deactivated account or profile too, and switching it on
+	// there gets `CAUSE_DEACTIVATED`. Refusals: `CAUSE_NO_PROFILE`, `CAUSE_TEXT_NOT_CURRENT`,
+	// `CAUSE_ADULT_NEEDED` and `CAUSE_LEARNER_DECIDES`. It carries no idempotency key: it repeats by
+	// the profile's state.
 	SetWorkStorage(context.Context, *v1.SetWorkStorageRequest) (*v1.SetWorkStorageResponse, error)
 	// Deletes a profile and everything of it, by an action of an adult with the right `can_manage`
 	// and a fresh sign-in, checked last. For a child it is the withdrawal of the parent's consent,
 	// and leaves its minimal record. The reports of a problem stay to their term without
 	// the IDs of the account, the profile and the attempt. It deletes a profile whose learner
 	// gave their own consent too: the owner holds the account. The profile of the owner is
-	// deleted the same way, and the last profile leaves the account without profiles. The answer is
+	// deleted the same way, and the last profile leaves the account without profiles. It goes on a
+	// deactivated account or profile too, and a child's profile deleted frees its place among the
+	// three children. The answer is
 	// "deleted", and `app` erases the profile's database. Refusals: `CAUSE_FRESH_SIGN_IN_NEEDED`, and
 	// `CAUSE_NO_PROFILE`, which is the answer of a repeat too: `app` reads it as deleted already. It
 	// carries no idempotency key: it repeats by the profile's state.
@@ -443,18 +491,19 @@ type AccountServiceClient interface {
 	// sign-in, checked last; the reports of a problem stay to their term without the IDs of the
 	// account, the profile and the attempt. The answer is "deleted", and `app` erases
 	// everything of the account on the device and signs out, without refreshing the token. Other
-	// devices learn of it by `CAUSE_ACCOUNT_GONE`. Refusals: `CAUSE_FRESH_SIGN_IN_NEEDED`; a repeat
-	// gets `CAUSE_ACCOUNT_GONE`. It carries no idempotency key: it repeats by the account's state.
+	// devices learn of it by `CAUSE_ACCOUNT_GONE`. It goes on a deactivated account too. Refusals:
+	// `CAUSE_FRESH_SIGN_IN_NEEDED`; a repeat gets `CAUSE_ACCOUNT_GONE`. It carries no idempotency
+	// key: it repeats by the account's state.
 	DeleteAccount(context.Context, *v1.DeleteAccountRequest) (*v1.DeleteAccountResponse, error)
 	// The part of a profile's export that `api` holds, by an action of an adult with the right
 	// `can_manage`, with no fresh sign-in, and at a profile whose learner gave their own consent, by
 	// the learner's learning request with the right `can_learn` too. `app` makes the file of
 	// the export of it, of what the device holds and of the stored works its profile's file names,
-	// each by `WorkService.GetWork`. Refusals: `CAUSE_NO_PROFILE` and
-	// `CAUSE_ADULT_NEEDED`.
+	// each by `WorkService.GetWork`. It goes on a deactivated account or profile too. Refusals:
+	// `CAUSE_NO_PROFILE` and `CAUSE_ADULT_NEEDED`.
 	ExportProfile(context.Context, *v1.ExportProfileRequest) (*v1.ExportProfileResponse, error)
 	// The part of the account's export that `api` holds: the fields of the account and the parts of
-	// every profile, with no fresh sign-in.
+	// every profile, with no fresh sign-in. It goes on a deactivated account too.
 	ExportAccount(context.Context, *v1.ExportAccountRequest) (*v1.ExportAccountResponse, error)
 	// Checks a key of the owner's at its provider, when it is connected, by a request with nothing of
 	// a learner's: on the page where the key is entered, an action of an adult with the right
@@ -481,6 +530,36 @@ type AccountServiceClient interface {
 	// `CAUSE_AGE_NEEDED`. Refusals: `CAUSE_NO_PROFILE`. It carries no idempotency key: it repeats
 	// by the state of the quota.
 	GetQuota(context.Context, *v1.GetQuotaRequest) (*v1.GetQuotaResponse, error)
+	// Deactivates the account, with every profile in it, by a fresh sign-in, checked last: its data
+	// stay as they were, the consents among them, and no profile of it learns or calls AI, but by the
+	// requests that contracts/README.md leaves open. A child's profile deactivated on its own before
+	// keeps its own deactivation. `api` deletes the account once its `deletion_due` comes, 12 months
+	// after, unless it is returned. The answer is the account. Refusals:
+	// `CAUSE_FRESH_SIGN_IN_NEEDED`. It carries no idempotency key: it repeats by the account's
+	// state, and a repeat gets the account as it is, with the date of its deactivation unchanged.
+	DeactivateAccount(context.Context, *v1.DeactivateAccountRequest) (*v1.DeactivateAccountResponse, error)
+	// Returns a deactivated account, by a fresh sign-in, checked last: the profiles deactivated with
+	// it learn again, and a child's profile deactivated on its own before stays so, with its own
+	// date. The answer is the account. Refusals: `CAUSE_FRESH_SIGN_IN_NEEDED`. It carries no
+	// idempotency key: it repeats by the account's state, and an account not deactivated is the
+	// answer.
+	ReactivateAccount(context.Context, *v1.ReactivateAccountRequest) (*v1.ReactivateAccountResponse, error)
+	// Deactivates a child's profile, by an action of an adult with the right `can_manage`, behind the
+	// PIN, a barrier of the interface: its data stay as they were, and it neither learns nor calls AI,
+	// but by the requests that contracts/README.md leaves open. The owner's profile and the other
+	// children's do not change, and the profile keeps its place among the three children. `api`
+	// deletes it once its `deletion_due` comes, 12 months after, unless it is returned. The
+	// owner's profile, which is deactivated only with the account, gets `invalid_argument`. The
+	// answer is the profile. Refusals: `CAUSE_NO_PROFILE`, and `CAUSE_DEACTIVATED` on a
+	// deactivated account. It carries no idempotency key: it repeats by the profile's state, and a
+	// repeat gets the profile as it is, with the date of its deactivation unchanged.
+	DeactivateProfile(context.Context, *v1.DeactivateProfileRequest) (*v1.DeactivateProfileResponse, error)
+	// Returns a deactivated child's profile, by an action of an adult with the right `can_manage`,
+	// behind the PIN. The answer is the profile. Refusals: `CAUSE_NO_PROFILE`, and
+	// `CAUSE_DEACTIVATED` on a deactivated account, which is returned first. It carries no
+	// idempotency key: it repeats by the profile's state, and a profile not deactivated on its own —
+	// the owner's among them, which never is — is the answer as it is.
+	ReactivateProfile(context.Context, *v1.ReactivateProfileRequest) (*v1.ReactivateProfileResponse, error)
 }
 
 // NewAccountServiceClient constructs a client for the novatrail.api.v1.AccountService service.
@@ -492,11 +571,12 @@ func NewAccountServiceClient(client *connect.Client) AccountServiceClient {
 // AccountServiceHandler is an implementation of the novatrail.api.v1.AccountService service.
 type AccountServiceHandler interface {
 	// The account and its profiles, each with its fields, its open attempt and its open lesson runs,
-	// and the consents that have no profile yet. `app` reads it when it starts and after signing in,
-	// and erases the databases of the profiles that the list does not hold: only by an answer that
-	// came, and for the account the registry of the device names; a failure of the network erases
-	// nothing. By the open attempt and runs a device that keeps no state of them finds them. A user
-	// with no account gets `CAUSE_NO_ACCESS`, and `app` asks for an invite code.
+	// and the consents that have no profile yet; a deactivated account, and a deactivated profile,
+	// with its deactivation, so that no device erases it. `app` reads it when it starts and after
+	// signing in, and erases the databases of the profiles that the list does not hold: only by an
+	// answer that came, and for the account the registry of the device names; a failure of the
+	// network erases nothing. By the open attempt and runs a device that keeps no state of them finds
+	// them. A user with no account gets `CAUSE_NO_ACCESS`, and `app` asks for an invite code.
 	GetAccount(context.Context, *v1.GetAccountRequest) (*v1.GetAccountResponse, error)
 	// Creates the account of the user signed in, by an invite code, the owner's statement that they
 	// are 18 or older, and the versions of the privacy policy and the terms of use the owner
@@ -532,33 +612,33 @@ type AccountServiceHandler interface {
 	// carries no idempotency key: it repeats by the account's state.
 	CreateOwnerProfile(context.Context, *v1.CreateOwnerProfileRequest) (*v1.CreateOwnerProfileResponse, error)
 	// The first of a child's profile's two steps: the owner gives the child's age in years and the
-	// child's country, and `api` works out the age category and records a consent that waits, with
-	// the category and the country alone: no pseudonym and no other field of the profile. The age in
+	// child's country, and `api` works out the age category and records the consent, with the
+	// category and the country alone: no pseudonym and no other field of the profile. The age in
 	// years `api` keeps nowhere. Below the age of digital consent of the country the consent is a
-	// parent's, with the code of the request that the signed form names; from it on, the learner's
-	// own, which they give in their profile. Refusals: `CAUSE_COUNTRY_NOT_ACCEPTED`,
-	// `CAUSE_TOO_MANY_CONSENTS`, checked after the key, `CAUSE_TEXT_NOT_CURRENT`,
-	// `CAUSE_KEY_ALREADY_USED` and `CAUSE_STILL_GOING`. A repeat with the same idempotency key gets
-	// the same consent, at the limit too.
+	// parent's, given at once by the owner's mark, `parent_stated`, under `parent-consent`, and
+	// confirmed with its method; from that age on, the learner's own, which waits for them to give it
+	// in their profile. Refusals: `CAUSE_COUNTRY_NOT_ACCEPTED`, `CAUSE_TOO_MANY_CONSENTS` once the
+	// account has three children, checked after the key, `CAUSE_TEXT_NOT_CURRENT`,
+	// `CAUSE_KEY_ALREADY_USED` and `CAUSE_STILL_GOING`; a parent's consent without the mark gets
+	// `invalid_argument`. A repeat with the same idempotency key gets the same consent, at the limit
+	// too.
 	RequestChildConsent(context.Context, *v1.RequestChildConsentRequest) (*v1.RequestChildConsentResponse, error)
-	// Sends the scan of a parent's signed form, a photo or a PDF, for a consent of a parent that
-	// waits: `api` keeps it apart from its database, where the operator checks it against the code of
-	// the request and confirms the consent or does not accept the form. A form sent again
-	// takes the place of the one before. Refusals: `CAUSE_NOT_FOUND`, `CAUSE_ALREADY_EXISTS` when
-	// the consent is confirmed, `CAUSE_KEY_ALREADY_USED` and `CAUSE_STILL_GOING`. A repeat with the
-	// same idempotency key gets the same consent.
+	// No longer used: a parent's consent is given by the owner's mark, with no form. `app` sends
+	// none, and `api` answers `unimplemented`.
 	SendConsentForm(context.Context, *v1.SendConsentFormRequest) (*v1.SendConsentFormResponse, error)
-	// Takes back a consent with no profile, waiting or confirmed: one that waits `api` erases with
-	// its form, and keeps nothing of it; one confirmed leaves its minimal record and its form for
-	// their term, as a withdrawal does. Either no longer counts toward the limit. Refusals:
-	// `CAUSE_NOT_FOUND`, which is the answer of a repeat too: `app` reads it as taken back already.
-	// It carries no idempotency key: it repeats by the consent's state.
+	// Takes back a consent with no profile, one left when `app` failed between the two steps,
+	// waiting or confirmed: one that waits `api` erases, and keeps nothing of it; one confirmed leaves
+	// its minimal record for its term, as a withdrawal does. Either frees its place among the three
+	// children. It goes on a deactivated account too. Refusals: `CAUSE_NOT_FOUND`, which is the
+	// answer of a repeat too: `app` reads it as taken back already. It carries no idempotency key:
+	// it repeats by the consent's state.
 	CancelChildConsent(context.Context, *v1.CancelChildConsentRequest) (*v1.CancelChildConsentResponse, error)
-	// The second step: creates a child's profile by its consent, once a parent's consent is
-	// confirmed, or at once by a consent that the learner gives themselves, which the profile then
-	// waits for. Refusals: `CAUSE_NOT_FOUND`, `CAUSE_NO_CONSENT` while a parent's consent waits, and
-	// `CAUSE_ALREADY_EXISTS`, when the consent has its profile already; `app` then reads the account.
-	// It carries no idempotency key: it repeats by the consent's state.
+	// The second step, right after the first: creates a child's profile by its consent, a parent's,
+	// which is confirmed, or one that the learner gives themselves, which the profile then waits for.
+	// The consent holds its place among the three children already, so the limit refuses none.
+	// Refusals: `CAUSE_NOT_FOUND`, and `CAUSE_ALREADY_EXISTS`, when the consent has its profile
+	// already; `app` then reads the account. It carries no idempotency key: it repeats by the
+	// consent's state.
 	CreateChildProfile(context.Context, *v1.CreateChildProfileRequest) (*v1.CreateChildProfileResponse, error)
 	// The learner's own consent, in their profile, before their first work: a learner from the age
 	// of digital consent of their country gives it, and one who reached that age confirms by it the
@@ -570,12 +650,12 @@ type AccountServiceHandler interface {
 	// Withdraws the learner's own consent, as easily as it was given: a learning request with the
 	// right `can_learn`, which deletes the profile and everything of it, as `DeleteProfile` does, and
 	// leaves the minimal record of the consent and the reports of a problem, as `DeleteProfile` does.
-	// `app` offers the export first. Neither `CAUSE_NO_CONSENT` nor `CAUSE_AGE_NEEDED`
-	// refuses it, nor `GiveOwnConsent`, nor the learner's `ExportProfile`, `ListWorks` and `GetWork`,
-	// by which `app` builds the export, nor the other requests on the consent that
-	// contracts/README.md names. A learner who reached the age of digital consent of their country
-	// while a parent's consent stands, whose profile waits for their own consent, withdraws that
-	// consent by it too, instead of confirming it.
+	// `app` offers the export first. It goes on a deactivated account or profile too, with no PIN.
+	// Neither `CAUSE_NO_CONSENT` nor `CAUSE_AGE_NEEDED` refuses it, nor `GiveOwnConsent`, nor the
+	// learner's `ExportProfile`, `ListWorks` and `GetWork`, by which `app` builds the export, nor the
+	// other requests on the consent that contracts/README.md names. A learner who reached the age of
+	// digital consent of their country while a parent's consent stands, whose profile waits for their
+	// own consent, withdraws that consent by it too, instead of confirming it.
 	// Refusals: `CAUSE_ADULT_NEEDED` at a profile whose consent an adult gave and that waits for no
 	// consent of the learner — the adult withdraws it by `DeleteProfile` —, and `CAUSE_NO_PROFILE`,
 	// which is the answer of a repeat too. It carries no
@@ -586,7 +666,9 @@ type AccountServiceHandler interface {
 	// yearly refinement of the category, and with a new country. The owner's
 	// profile gives its country alone. `api` works out the category again, as `RequestChildConsent`
 	// does, and keeps the age nowhere. A category that needs another consent leaves the profile
-	// waiting for it: the learner's own, or a parent's, asked for with a new code of the request.
+	// waiting for it: the learner's own; or a parent's, which the owner's mark, `parent_stated`,
+	// gives at once, and without the mark the profile waits for it, `CONSENT_NEED_PARENT`, until
+	// `RestateAge` comes again with the mark.
 	// Refusals: `CAUSE_NO_PROFILE`, `CAUSE_COUNTRY_NOT_ACCEPTED`, `CAUSE_TEXT_NOT_CURRENT`,
 	// `CAUSE_KEY_ALREADY_USED` and `CAUSE_STILL_GOING`. A repeat with the same idempotency key gets
 	// the same profile.
@@ -628,15 +710,19 @@ type AccountServiceHandler interface {
 	// too; switching it on then gets `CAUSE_NO_CONSENT`. At a profile whose learner gave their own
 	// consent, the learner switching on a storage that an adult switched on is no repeat: it records
 	// the learner's own consent by `storage-consent`, the learner its giver, in place of the
-	// adult's. Refusals: `CAUSE_NO_PROFILE`, `CAUSE_TEXT_NOT_CURRENT`, `CAUSE_ADULT_NEEDED`
-	// and `CAUSE_LEARNER_DECIDES`. It carries no idempotency key: it repeats by the profile's state.
+	// adult's. Switching it off goes on a deactivated account or profile too, and switching it on
+	// there gets `CAUSE_DEACTIVATED`. Refusals: `CAUSE_NO_PROFILE`, `CAUSE_TEXT_NOT_CURRENT`,
+	// `CAUSE_ADULT_NEEDED` and `CAUSE_LEARNER_DECIDES`. It carries no idempotency key: it repeats by
+	// the profile's state.
 	SetWorkStorage(context.Context, *v1.SetWorkStorageRequest) (*v1.SetWorkStorageResponse, error)
 	// Deletes a profile and everything of it, by an action of an adult with the right `can_manage`
 	// and a fresh sign-in, checked last. For a child it is the withdrawal of the parent's consent,
 	// and leaves its minimal record. The reports of a problem stay to their term without
 	// the IDs of the account, the profile and the attempt. It deletes a profile whose learner
 	// gave their own consent too: the owner holds the account. The profile of the owner is
-	// deleted the same way, and the last profile leaves the account without profiles. The answer is
+	// deleted the same way, and the last profile leaves the account without profiles. It goes on a
+	// deactivated account or profile too, and a child's profile deleted frees its place among the
+	// three children. The answer is
 	// "deleted", and `app` erases the profile's database. Refusals: `CAUSE_FRESH_SIGN_IN_NEEDED`, and
 	// `CAUSE_NO_PROFILE`, which is the answer of a repeat too: `app` reads it as deleted already. It
 	// carries no idempotency key: it repeats by the profile's state.
@@ -645,18 +731,19 @@ type AccountServiceHandler interface {
 	// sign-in, checked last; the reports of a problem stay to their term without the IDs of the
 	// account, the profile and the attempt. The answer is "deleted", and `app` erases
 	// everything of the account on the device and signs out, without refreshing the token. Other
-	// devices learn of it by `CAUSE_ACCOUNT_GONE`. Refusals: `CAUSE_FRESH_SIGN_IN_NEEDED`; a repeat
-	// gets `CAUSE_ACCOUNT_GONE`. It carries no idempotency key: it repeats by the account's state.
+	// devices learn of it by `CAUSE_ACCOUNT_GONE`. It goes on a deactivated account too. Refusals:
+	// `CAUSE_FRESH_SIGN_IN_NEEDED`; a repeat gets `CAUSE_ACCOUNT_GONE`. It carries no idempotency
+	// key: it repeats by the account's state.
 	DeleteAccount(context.Context, *v1.DeleteAccountRequest) (*v1.DeleteAccountResponse, error)
 	// The part of a profile's export that `api` holds, by an action of an adult with the right
 	// `can_manage`, with no fresh sign-in, and at a profile whose learner gave their own consent, by
 	// the learner's learning request with the right `can_learn` too. `app` makes the file of
 	// the export of it, of what the device holds and of the stored works its profile's file names,
-	// each by `WorkService.GetWork`. Refusals: `CAUSE_NO_PROFILE` and
-	// `CAUSE_ADULT_NEEDED`.
+	// each by `WorkService.GetWork`. It goes on a deactivated account or profile too. Refusals:
+	// `CAUSE_NO_PROFILE` and `CAUSE_ADULT_NEEDED`.
 	ExportProfile(context.Context, *v1.ExportProfileRequest) (*v1.ExportProfileResponse, error)
 	// The part of the account's export that `api` holds: the fields of the account and the parts of
-	// every profile, with no fresh sign-in.
+	// every profile, with no fresh sign-in. It goes on a deactivated account too.
 	ExportAccount(context.Context, *v1.ExportAccountRequest) (*v1.ExportAccountResponse, error)
 	// Checks a key of the owner's at its provider, when it is connected, by a request with nothing of
 	// a learner's: on the page where the key is entered, an action of an adult with the right
@@ -683,6 +770,36 @@ type AccountServiceHandler interface {
 	// `CAUSE_AGE_NEEDED`. Refusals: `CAUSE_NO_PROFILE`. It carries no idempotency key: it repeats
 	// by the state of the quota.
 	GetQuota(context.Context, *v1.GetQuotaRequest) (*v1.GetQuotaResponse, error)
+	// Deactivates the account, with every profile in it, by a fresh sign-in, checked last: its data
+	// stay as they were, the consents among them, and no profile of it learns or calls AI, but by the
+	// requests that contracts/README.md leaves open. A child's profile deactivated on its own before
+	// keeps its own deactivation. `api` deletes the account once its `deletion_due` comes, 12 months
+	// after, unless it is returned. The answer is the account. Refusals:
+	// `CAUSE_FRESH_SIGN_IN_NEEDED`. It carries no idempotency key: it repeats by the account's
+	// state, and a repeat gets the account as it is, with the date of its deactivation unchanged.
+	DeactivateAccount(context.Context, *v1.DeactivateAccountRequest) (*v1.DeactivateAccountResponse, error)
+	// Returns a deactivated account, by a fresh sign-in, checked last: the profiles deactivated with
+	// it learn again, and a child's profile deactivated on its own before stays so, with its own
+	// date. The answer is the account. Refusals: `CAUSE_FRESH_SIGN_IN_NEEDED`. It carries no
+	// idempotency key: it repeats by the account's state, and an account not deactivated is the
+	// answer.
+	ReactivateAccount(context.Context, *v1.ReactivateAccountRequest) (*v1.ReactivateAccountResponse, error)
+	// Deactivates a child's profile, by an action of an adult with the right `can_manage`, behind the
+	// PIN, a barrier of the interface: its data stay as they were, and it neither learns nor calls AI,
+	// but by the requests that contracts/README.md leaves open. The owner's profile and the other
+	// children's do not change, and the profile keeps its place among the three children. `api`
+	// deletes it once its `deletion_due` comes, 12 months after, unless it is returned. The
+	// owner's profile, which is deactivated only with the account, gets `invalid_argument`. The
+	// answer is the profile. Refusals: `CAUSE_NO_PROFILE`, and `CAUSE_DEACTIVATED` on a
+	// deactivated account. It carries no idempotency key: it repeats by the profile's state, and a
+	// repeat gets the profile as it is, with the date of its deactivation unchanged.
+	DeactivateProfile(context.Context, *v1.DeactivateProfileRequest) (*v1.DeactivateProfileResponse, error)
+	// Returns a deactivated child's profile, by an action of an adult with the right `can_manage`,
+	// behind the PIN. The answer is the profile. Refusals: `CAUSE_NO_PROFILE`, and
+	// `CAUSE_DEACTIVATED` on a deactivated account, which is returned first. It carries no
+	// idempotency key: it repeats by the profile's state, and a profile not deactivated on its own —
+	// the owner's among them, which never is — is the answer as it is.
+	ReactivateProfile(context.Context, *v1.ReactivateProfileRequest) (*v1.ReactivateProfileResponse, error)
 }
 
 // RegisterAccountServiceHandler registers svc as the novatrail.api.v1.AccountService implementation
@@ -716,6 +833,10 @@ func RegisterAccountServiceHandler(server *connect.Server, svc AccountServiceHan
 		connect.Method{Spec: accountServiceCheckOwnKeySpec(), Handler: adapter.checkOwnKey},
 		connect.Method{Spec: accountServiceListOwnKeyProvidersSpec(), Handler: adapter.listOwnKeyProviders},
 		connect.Method{Spec: accountServiceGetQuotaSpec(), Handler: adapter.getQuota},
+		connect.Method{Spec: accountServiceDeactivateAccountSpec(), Handler: adapter.deactivateAccount},
+		connect.Method{Spec: accountServiceReactivateAccountSpec(), Handler: adapter.reactivateAccount},
+		connect.Method{Spec: accountServiceDeactivateProfileSpec(), Handler: adapter.deactivateProfile},
+		connect.Method{Spec: accountServiceReactivateProfileSpec(), Handler: adapter.reactivateProfile},
 	)
 }
 
@@ -824,6 +945,22 @@ func (UnimplementedAccountServiceHandler) ListOwnKeyProviders(context.Context, *
 
 func (UnimplementedAccountServiceHandler) GetQuota(context.Context, *v1.GetQuotaRequest) (*v1.GetQuotaResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, "novatrail.api.v1.AccountService.GetQuota is not implemented")
+}
+
+func (UnimplementedAccountServiceHandler) DeactivateAccount(context.Context, *v1.DeactivateAccountRequest) (*v1.DeactivateAccountResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "novatrail.api.v1.AccountService.DeactivateAccount is not implemented")
+}
+
+func (UnimplementedAccountServiceHandler) ReactivateAccount(context.Context, *v1.ReactivateAccountRequest) (*v1.ReactivateAccountResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "novatrail.api.v1.AccountService.ReactivateAccount is not implemented")
+}
+
+func (UnimplementedAccountServiceHandler) DeactivateProfile(context.Context, *v1.DeactivateProfileRequest) (*v1.DeactivateProfileResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "novatrail.api.v1.AccountService.DeactivateProfile is not implemented")
+}
+
+func (UnimplementedAccountServiceHandler) ReactivateProfile(context.Context, *v1.ReactivateProfileRequest) (*v1.ReactivateProfileResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "novatrail.api.v1.AccountService.ReactivateProfile is not implemented")
 }
 
 type accountServiceClient struct {
@@ -1033,6 +1170,38 @@ func (c *accountServiceClient) ListOwnKeyProviders(ctx context.Context, req *v1.
 func (c *accountServiceClient) GetQuota(ctx context.Context, req *v1.GetQuotaRequest) (*v1.GetQuotaResponse, error) {
 	var res v1.GetQuotaResponse
 	if err := c.client.CallUnary(ctx, accountServiceGetQuotaSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *accountServiceClient) DeactivateAccount(ctx context.Context, req *v1.DeactivateAccountRequest) (*v1.DeactivateAccountResponse, error) {
+	var res v1.DeactivateAccountResponse
+	if err := c.client.CallUnary(ctx, accountServiceDeactivateAccountSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *accountServiceClient) ReactivateAccount(ctx context.Context, req *v1.ReactivateAccountRequest) (*v1.ReactivateAccountResponse, error) {
+	var res v1.ReactivateAccountResponse
+	if err := c.client.CallUnary(ctx, accountServiceReactivateAccountSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *accountServiceClient) DeactivateProfile(ctx context.Context, req *v1.DeactivateProfileRequest) (*v1.DeactivateProfileResponse, error) {
+	var res v1.DeactivateProfileResponse
+	if err := c.client.CallUnary(ctx, accountServiceDeactivateProfileSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *accountServiceClient) ReactivateProfile(ctx context.Context, req *v1.ReactivateProfileRequest) (*v1.ReactivateProfileResponse, error) {
+	var res v1.ReactivateProfileResponse
+	if err := c.client.CallUnary(ctx, accountServiceReactivateProfileSpec(), req, &res); err != nil {
 		return nil, err
 	}
 	return &res, nil
@@ -1346,6 +1515,54 @@ func (h accountServiceHandler) getQuota(ctx context.Context, _ connect.Spec, str
 		return err
 	}
 	res, err := h.svc.GetQuota(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h accountServiceHandler) deactivateAccount(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.DeactivateAccountRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.DeactivateAccount(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h accountServiceHandler) reactivateAccount(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ReactivateAccountRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ReactivateAccount(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h accountServiceHandler) deactivateProfile(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.DeactivateProfileRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.DeactivateProfile(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h accountServiceHandler) reactivateProfile(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ReactivateProfileRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ReactivateProfile(ctx, &req)
 	if err != nil {
 		return err
 	}

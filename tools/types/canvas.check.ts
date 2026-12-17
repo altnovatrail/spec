@@ -60,6 +60,8 @@ declare class Sheet extends HTMLElement implements canvas.CanvasElement {
   tapOn: readonly string[] | undefined;
   tapPick: boolean;
   tapJoined: boolean;
+  wordStep: boolean;
+  statementFramed: boolean;
   checkMarks(check: open.ExpectedMarks): canvas.MarksVerdict;
   keepStep(words: readonly string[]): boolean;
   showHint(call: canvas.WidgetCall): Promise<canvas.WidgetCallOutcome>;
@@ -288,6 +290,14 @@ sheet.addEventListener("tracingread", (event) => {
   sheet.reading = { state: "busy" };
   return none;
 });
+sheet.wordStep = true;
+sheet.addEventListener("offwords", (event) => {
+  const none: null = event.detail;
+  sheet.statementFramed = true;
+  return none;
+});
+// @ts-expect-error: whether a step is one of words is a boolean
+sheet.wordStep = "words";
 export const grid: canvas.PaperGrid | undefined = sheet.grid;
 sheet.grid = "blank";
 sheet.grid = undefined;

@@ -3,13 +3,13 @@
 cases:
   - files:
       manifest.json:
-        format: 12
+        format: 13
         scope: "account"
         built_at: "2026-11-10T09:30:00Z"
         app_version: "0.1.0"
-        api_format: "12"
+        api_format: "13"
       api/profiles/p-1.json:
-        format: 12
+        format: 13
         profile_id: "p-1"
         owner: false
         pseudonym: "Comet"
@@ -28,15 +28,13 @@ cases:
           consent_id: "consent-1"
           giver: "parent"
           state: "confirmed"
-          request_code: "7K2QD-M4XHB"
-          form: "sent"
           age_category: "under_13"
           country: "US"
           requested_at: "2026-11-10T09:30:00Z"
           texts:
             - id: "parent-consent"
               version: 1
-          method: "signed_form"
+          method: "owner_statement"
           confirmed_at: "2026-11-10T10:00:00Z"
         goal_ends: []
         connected_modules: []
@@ -131,7 +129,7 @@ cases:
 
         syntax = \"proto3\";\n"
       device/p-1.json:
-        format: 12
+        format: 13
         profile_id: "p-1"
         attempts:
           - attempt_id: "attempt-2"
@@ -153,13 +151,13 @@ cases:
       - "api/account.json"
   - files:
       manifest.json:
-        format: 12
+        format: 13
         scope: "profile"
         built_at: "2026-11-10T09:30:00Z"
         app_version: "0.1.0"
-        api_format: "12"
+        api_format: "13"
       api/account.json:
-        format: 12
+        format: 13
         account_id: "account-1"
         adult_stated_at: "2026-11-10T09:30:00Z"
         tariff: "invite"
@@ -170,22 +168,20 @@ cases:
           - consent_id: "consent-1"
             giver: "parent"
             state: "confirmed"
-            request_code: "7K2QD-M4XHB"
-            form: "sent"
             age_category: "under_13"
             country: "US"
             requested_at: "2026-11-10T09:30:00Z"
             texts:
               - id: "parent-consent"
                 version: 1
-            method: "signed_form"
+            method: "owner_statement"
             confirmed_at: "2026-11-10T10:00:00Z"
         quota_counters:
           - day_start: "2026-11-10T00:00:00Z"
             spent_micro_usd: 12000
             reserved_micro_usd: 0
       api/profiles/p-1.json:
-        format: 12
+        format: 13
         profile_id: "p-1"
         owner: false
         pseudonym: "Comet"
@@ -204,15 +200,13 @@ cases:
           consent_id: "consent-1"
           giver: "parent"
           state: "confirmed"
-          request_code: "7K2QD-M4XHB"
-          form: "sent"
           age_category: "under_13"
           country: "US"
           requested_at: "2026-11-10T09:30:00Z"
           texts:
             - id: "parent-consent"
               version: 1
-          method: "signed_form"
+          method: "owner_statement"
           confirmed_at: "2026-11-10T10:00:00Z"
         goal_ends: []
         connected_modules: []
@@ -307,7 +301,7 @@ cases:
 
         syntax = \"proto3\";\n"
       device/p-1.json:
-        format: 12
+        format: 13
         profile_id: "p-1"
         attempts:
           - attempt_id: "attempt-2"
@@ -329,13 +323,13 @@ cases:
       - "api/account.json"
   - files:
       manifest.json:
-        format: 12
+        format: 13
         scope: "profile"
         built_at: "2026-11-10T09:30:00Z"
         app_version: "0.1.0"
-        api_format: "12"
+        api_format: "13"
       api/profiles/p-1.json:
-        format: 12
+        format: 13
         profile_id: "p-1"
         owner: false
         pseudonym: "Comet"
@@ -354,15 +348,13 @@ cases:
           consent_id: "consent-1"
           giver: "parent"
           state: "confirmed"
-          request_code: "7K2QD-M4XHB"
-          form: "sent"
           age_category: "under_13"
           country: "US"
           requested_at: "2026-11-10T09:30:00Z"
           texts:
             - id: "parent-consent"
               version: 1
-          method: "signed_form"
+          method: "owner_statement"
           confirmed_at: "2026-11-10T10:00:00Z"
         goal_ends: []
         connected_modules: []
@@ -457,7 +449,7 @@ cases:
 
         syntax = \"proto3\";\n"
       device/p-1.json:
-        format: 12
+        format: 13
         profile_id: "p-1"
         attempts:
           - attempt_id: "attempt-2"
@@ -475,7 +467,7 @@ cases:
             submissions: []
         lessons: []
       api/profiles/p-2.json:
-        format: 12
+        format: 13
         profile_id: "p-2"
         owner: false
         pseudonym: "Orbit"
@@ -494,8 +486,6 @@ cases:
           consent_id: "consent-1"
           giver: "parent"
           state: "waiting"
-          request_code: "7K2QD-M4XHB"
-          form: "not_sent"
           age_category: "under_13"
           country: "US"
           requested_at: "2026-11-10T09:30:00Z"

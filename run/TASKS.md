@@ -131,3 +131,12 @@ Open tasks outside the current epic, each as its body, in Russian (R154, R155).
 - **Сделать:** `docs-check --room` в `spec` и `docs-check-repo --room` в другом репозитории печатают каждый файл, раздел, запись и строку в пределах пятой части от предела — размер и предел — и ни от чего не падают; тесты; строка в CLAUDE.md о `docs-check` и правило RUN.md о планировании эпика называют `--room`.
 - **Как проверить:** тесты `tools/docs-check`, `just docs-check`, пробный `--room` в `spec` и в клоне другого репозитория.
 - **Разделы:** `tools/docs-check/`; `tools/docs-check/budgets.json`; `.claude/rules/tools.md`; В19 `widgets`.
+
+#### T773. Брифы и макеты 21 урока: шаг не показывает частей, которые берёт более поздний шаг
+
+- **Цель:** брифы и макеты уроков говорят то же, что данные `modules` после T770: шаг прячет коробку Пипа, варианты и ответы вида до шага, что их берёт.
+- **Почему:** T770 спрятала их данными во всех уроках по таблице проверки T766 (R189), а брифы `draft/lesson-<урок>/` и их макеты 21 урока — alternation, balance, ciphers, clocks, coins, compare-groups, cubes-and-dice, dominoes, enumeration, figure-counting, legs-and-ears, matchsticks, number-puzzles, patterns, pieces, posts-and-gaps, rows-and-columns, shape-sums, sure-to-get, views, who-has-what — ещё показывают их на этих шагах и молчат о правиле; правило говорят только count-objects, ordering (T767) и rules (T768). Задача, построенная по такому брифу, вернёт лишние части; автор видит, что макет расходится со стендом, — документы в силе.
+- **Сделать:** в README каждого брифа — какие шаги что прячут (`hidden` по `modules/olympiad-tasks-1/lessons/<урок>.yaml` на ветке, где T770 слита), как у rules; макеты — по выбору при планировании.
+- **Решить при планировании:** менять ли макеты `Main.dc.html` или только README, со строкой «макет ещё рисует их» — рекомендую только README: макеты урока перерисуются вместе с уроком.
+- **Как проверить:** `just mockup-test`, `just docs-check`.
+- **Разделы:** R189; T770 (`docs/plan/E52.md`) — что спрятано; `draft/lesson-rules/README.md` — образец.

@@ -1,7 +1,7 @@
 # Synthetic: no learner's data. IDs, times and values are made up. An adult's correction of a module's
 # level in the evidence log, and an open attempt of a task from paper, without the model's hidden
 # solution and answer.
-format: 12
+format: 13
 profile_id: "p-2"
 owner: false
 pseudonym: "Orbit"
@@ -20,8 +20,6 @@ consent:
   consent_id: "consent-1"
   giver: "parent"
   state: "confirmed"
-  request_code: "7K2QD-M4XHB"
-  form: "sent"
   age_category: "under_13"
   country: "US"
   requested_at: "2026-11-10T09:30:00Z"
