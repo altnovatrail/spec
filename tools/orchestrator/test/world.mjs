@@ -59,6 +59,8 @@ if (recipe === "_install" || recipe === "_tasks-install") {
   program("node_modules/.bin/vitest", "console.log('vitest ' + JSON.stringify(process.argv.slice(2)));");
   program("node_modules/.bin/tsc", "console.log('tsc watching'); setInterval(() => {}, 1000); process.on('SIGINT', () => process.exit(0));");
   for (const name of ["spec", "contracts"]) fs.mkdirSync("node_modules/@altnovatrail/" + name, { recursive: true });
+  const sum = (f) => require("node:crypto").createHash("sha256").update(fs.readFileSync(f)).digest("hex") + "  " + f;
+  fs.writeFileSync("node_modules/.installed-from", ["package.json", "package-lock.json"].filter((f) => fs.existsSync(f)).map(sum).join("\\n") + "\\n");
 } else if (recipe === "build") {
   fs.mkdirSync("lib", { recursive: true });
   if (fs.existsSync("tree.txt")) fs.copyFileSync("tree.txt", "lib/tree.txt");
@@ -73,6 +75,8 @@ if (recipe === "_install" || recipe === "_tasks-install") {
     if (gate[repo + ":" + recipe] === "remove") fs.rmSync("format", { recursive: true });
   } else {
     const [, tag, folder] = argv;
+    const pinned = JSON.parse(fs.readFileSync("package.json", "utf8")).devDependencies["@altnovatrail/widgets"];
+    if ("v" + pinned !== tag) { console.error("pin-widgets: package.json pins @altnovatrail/widgets " + pinned + ", not " + tag); process.exit(1); }
     const kept = execFileSync("git", ["ls-files", "--", "widgets/withdrawn-bundles.json", ":(glob)modules/*/widgets/*"], { encoding: "utf8" }).split("\\n").filter(Boolean);
     const missing = kept.map((f) => path.basename(f)).filter((n) => !fs.existsSync(path.join(folder, n)));
     if (missing.length) { console.error("pin-widgets: widgets " + tag + " holds no " + missing.join(", ") + ", which modules keeps"); process.exit(1); }
@@ -110,6 +114,51 @@ if (recipe === "_install" || recipe === "_tasks-install") {
     res.statusCode = req.url === "/" ? 200 : req.url === "/deployment.json" && fs.existsSync("deployment.local.json") ? 200 : 404;
     res.end();
   });
+} else if (recipe === "release-version") {
+  const versions = JSON.parse(process.env.XREPO_TEST_VERSIONS || "{}");
+  console.log("version=" + (Object.hasOwn(versions, repo) ? versions[repo] : "v0.9.1"));
+  console.log("released=");
+} else if (recipe === "release-files" && repo === "spec") {
+  const [, , dir, tag] = argv;
+  fs.mkdirSync(dir, { recursive: true });
+  const legal = fs.existsSync("legal/text.md") ? fs.readFileSync("legal/text.md", "utf8") : "";
+  fs.writeFileSync(path.join(dir, "legal-3.tar.gz"), "spec " + tag + " legal: " + legal);
+  fs.writeFileSync(path.join(dir, "deployment-1.tar.gz"), "spec " + tag + " deployment\\n");
+  console.log("release-files: " + dir);
+} else if (recipe === "release-files" && repo === "widgets") {
+  const [, version, previous] = argv;
+  const number = version.slice(1);
+  fs.rmSync("dist", { recursive: true, force: true });
+  fs.mkdirSync("dist/package", { recursive: true });
+  fs.writeFileSync("dist/package/package.json", JSON.stringify({ name: "@altnovatrail/widgets", version: number }));
+  fs.copyFileSync("tree.txt", "dist/package/tree.txt");
+  execFileSync("tar", ["-czf", "dist/altnovatrail-widgets-" + number + ".tgz", "-C", "dist", "package"]);
+  fs.rmSync("dist/package", { recursive: true });
+  fs.writeFileSync("dist/withdrawn-bundles.json", "widgets " + version + " after " + (previous ? fs.readFileSync(previous, "utf8").trim() : "none") + "\\n");
+  for (const n of ["cards.html", "cards.bundle.json", "cards.handles.json"]) fs.writeFileSync("dist/" + n, "widgets " + version + ": " + fs.readFileSync("tree.txt", "utf8"));
+  const sum = (n) => require("node:crypto").createHash("sha256").update(fs.readFileSync("dist/" + n)).digest("hex") + "  " + n;
+  fs.writeFileSync("dist/SHA256SUMS", fs.readdirSync("dist").sort().map(sum).join("\\n") + "\\n");
+} else if (recipe === "pin-legal") {
+  const [, tag, folder] = argv;
+  const archive = fs.readdirSync(folder).find((n) => /^legal-\\d+\\.tar\\.gz$/.test(n));
+  if (!archive || !fs.existsSync(path.join(folder, archive + ".sigstore.json"))) { console.error("pin-legal: no legal file with its bundle in " + folder); process.exit(1); }
+  fs.rmSync("tasks", { recursive: true, force: true });
+  fs.mkdirSync("tasks/spec-" + tag, { recursive: true });
+  for (const n of [archive, archive + ".sigstore.json"]) fs.copyFileSync(path.join(folder, n), path.join("tasks/spec-" + tag, n));
+} else if (repo === "modules" && /^(module-kit-verify|canvas-verify|tasks-\\w+|widgets-verify|test|modules-check|eval-check|eval-match)$/.test(recipe)) {
+  const how = gate[repo + ":" + recipe];
+  const fail = (line) => { console.error(line); console.error("error: recipe \x60" + recipe + "\x60 failed with exit code 1"); process.exit(1); };
+  const pinned = JSON.parse(fs.readFileSync("package.json", "utf8")).devDependencies["@altnovatrail/widgets"];
+  if (recipe === "test") report();
+  // As modules' gate of the widgets reads the release package.json pins: by the version of the package installed.
+  if (how === "release") {
+    const laid = "node_modules/@altnovatrail/widgets/package.json";
+    const version = fs.existsSync(laid) ? JSON.parse(fs.readFileSync(laid, "utf8")).version : pinned;
+    if (!fs.readFileSync("widgets/SHA256SUMS", "utf8").includes("altnovatrail-widgets-" + version + ".tgz")) fail("widgets gate: widgets/SHA256SUMS lists no altnovatrail-widgets-" + version + ".tgz: it is not the release of the widgets " + version + " that package.json pins");
+  }
+  if (how === "fetch") fail("_fetch: https://github.com/altnovatrail/widgets/releases/download/v" + pinned + "/SHA256SUMS answers 404");
+  if (how === "fail") fail(recipe + " failed");
+  console.log("just " + recipe);
 } else if (recipe === "release-files") {
   if (process.env.XREPO_TEST_MODULES_FAIL) { console.error("release-files: modules/x: refused"); process.exit(1); }
   if (process.env.XREPO_TEST_MODULES_SLOW) { process.on("SIGINT", () => process.exit(130)); setInterval(() => {}, 1000); }
@@ -137,6 +186,11 @@ if (recipe === "_install" || recipe === "_tasks-install") {
   const noLicense = (m) => fail("release-licenses: " + m + " has no LICENSE, LICENSE.txt, LICENSE.md or COPYING", "error: recipe \x60release-licenses\x60 failed with exit code 1");
   if (how === "release-licenses") noLicense("github.com/altnovatrail/spec/contracts");
   if (how === "release-licenses-other") noLicense("github.com/x/y");
+  if (how === "legal") {
+    const held = fs.existsSync("tasks") ? fs.readdirSync("tasks").filter((d) => d.startsWith("spec-")).flatMap((d) => fs.readdirSync("tasks/" + d).map((n) => "tasks/" + d + "/" + n)) : [];
+    for (const f of held.filter((f) => f.endsWith(".tar.gz"))) if (fs.readFileSync(f, "utf8").includes("bad")) fail("legal.test.ts: the texts in force are not those of " + f);
+    for (const f of held.filter((f) => f.endsWith(".sigstore.json"))) if (fs.readFileSync(f, "utf8").includes("xrepo/local-release")) fail("release-verify: the bundle is no Sigstore bundle: invalid bundle");
+  }
   if (how === "fail") fail(recipe + " failed");
   console.log("just " + recipe);
 } else process.exit(1);

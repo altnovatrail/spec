@@ -95,6 +95,7 @@ test("up clones each repository and spec on the epic's branch, wires Go and npm 
   for (const guard of ["TestSpecVersion", "TestReadingLogOfTheStub", "TestAdmitExamples", "TestMeasuresOfSpecExamples", "TestTheVersionOfModuleKitIsTheOneGoModPins", "TestSpecAndItsContractsAreAtOneTag"]) assert.match(readme, new RegExp(`\\| \`${guard}\` \\|`));
   assert.match(readme, /\| module-kit \| `just ci-lint: the pin of spec` \|/);
   assert.match(readme, /\| tutor \| `just ci-lint: release-licenses` \|/);
+  assert.match(readme, /## Guards of the gate as released\n[^#]*\| `release-verify`: the bundle is no Sigstore bundle \|/);
 
   // Again: the clones are kept, and the packages are not laid again while spec's tree is the same.
   const before = unpacks(w).length;

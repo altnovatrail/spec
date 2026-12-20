@@ -62,7 +62,7 @@ const STAND_WAIT_S = 5 * 40 + 10;
 
 // ci-lint's check of the pin of spec, by the last line it prints when it fails: its last step, so
 // that every step before it passed.
-const SPEC_PIN = /^ci-lint: the submodule spec\/ is at .*; move them to one tag together \(R64 spec; R\d+\)$/;
+export const SPEC_PIN = /^ci-lint: the submodule spec\/ is at .*; move them to one tag together \(R64 spec; R\d+\)$/;
 
 // The guards of pins that fail under the wiring, by repository: each reads the version of a module
 // that the go.work replaces. Only these may fail at the gate, and only while the clone has a
@@ -428,6 +428,17 @@ export function readmeOf(epic, rows) {
       `| ${r.repo} | \`just ci-licenses\` | allowed to fail, only on libraries of the modules go.work replaces | go-licenses finds no LICENSE in a replaced module, as spec/contracts, whose LICENSE is at spec's root |`,
       `| ${r.repo} | \`just ci-lint: release-licenses\` | allowed to fail, only as its last line naming a module go.work replaces | its step release-licenses stops at the first module with no LICENSE in its folder, as spec/contracts; the licenses after it and the pin of spec go unchecked until ship |`,
     ]),
+    "",
+    "## Guards of the gate as released",
+    "",
+    "A clone whose upstream the epic changed is gated in a copy pinned to that upstream's next release, built here, as `xrepo gate` says; there, and only there, these may fail, each only as its log's last line, the version the one built here:",
+    "",
+    "| Guard | Why |",
+    "|---|---|",
+    "| `release-verify`: the bundle is no Sigstore bundle | the files built here carry a stand-in for their signature, which ship's gate after the real pin checks |",
+    "| `release-verify`: the package at the version built here answered HTTP 404 | the package is on npm only once the upstream is released |",
+    "| `_fetch`: the release's `SHA256SUMS` at the version built here answers 404 | the release is on GitHub only once the upstream is released |",
+    "| `just ci-lint: the pin of spec, built here` | a Go repository's spec is at the next version, its `go.mod` at the tag before until ship pins it |",
     "",
     "## Commands",
     "",

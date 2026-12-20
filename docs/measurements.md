@@ -2212,6 +2212,28 @@ What E51's changes of `xrepo ship` gave its first real run, against E50's ship t
 - **Side by side.** `canvas`, `module-kit`, `widgets` and then `app` were open at once: `canvas` merged in 11 minutes, `module-kit` waited 1 h 50 min on its CodeQL and the author's answer, and `modules`, `api` and `infra` followed it in 54 minutes, their pins written by their recipes.
 - **Not measured.** A ship whose `spec` goes first: E51 changed no input of `spec`'s release, so `canvas`'s pin of spec's legal texts did not run; the time of one round of CI, which differs by repository (measurements 3.1).
 
+### 3.4. Where E52's ship lost its time, 2026-12-17
+
+E52's ship, `spec` first, read 2026-12-20 from the epic's notes, `~/.claude/novatrail-orchestrator/epics/e52/notes.md`, which name each pull request's opening and merge, UTC of 2026-12-17.
+
+| Node | Pull request | Opened → merged | What held it |
+|---|---|---|---|
+| `spec` | #285 | 10:31 → 10:42 | — |
+| `api` | #184 | 11:08 → 11:16 | — |
+| `canvas` | #203 | 12:06 → 12:17 | its gate after the pin of spec failed at 11:08: the recipe of its pins laid spec's legal texts, and its tests of the texts in force refused them; fixed and gated again at 12:04 |
+| `widgets` | #28 | 11:21 → 11:39 | — |
+| `app` | #169 | 13:02 → 14:40 | two rounds of SonarCloud, whose findings came only once the pull request was open, after the releases it waited for |
+| `app` | #170 | 15:51 → 16:13 | Mockup failing on `main` three times, fixed in a second pull request |
+| `infra` | #177 | 17:30 → 17:34 | — |
+| `modules` | #149 | 17:45 → 17:49 | three runs of `ship`: while `widgets` was a clone, the wiring laid its package at 0.0.0, and `modules`' gate of the widgets reads the release its `package.json` pins, which `pin-widgets` writes only on a release |
+| `api` | #185 | 18:04 → 18:12 | — |
+| `infra` | #178 | 18:30 → 18:34 | — |
+
+- **Gates again after the pins**: `api` 4 minutes, `widgets` 12, `app` 4.5, `modules` 2, `api` 5, twice.
+- **Where the time went.** From the first pull request to the last merge, 8 hours 3 minutes; the failures that a gate before the first pull request did not see — `canvas`'s legal texts, `modules`' release of the widgets, `app`'s findings of SonarCloud — cost about an hour, three runs and one hour 38 minutes.
+- **A draft.** Pull request #286 of `spec`, opened as a draft on 2026-12-20 with four new lines and closed: SonarCloud's API gave its analysis — `new_ncloc` 4 — and its quality gate `OK`, and CI and CodeQL ran on it as on any pull request.
+- **Not measured.** A ship with the gate as released and the draft pull requests: none had run when this was written.
+
 ## 4. Tools and services, as seen
 
 What a run of a tool or a service showed, where its documentation says nothing or something else. Each holds the program's version or the service's day, and a link to the code or the page it was read against.
