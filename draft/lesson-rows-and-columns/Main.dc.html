@@ -81,7 +81,7 @@ body{margin:0}
 </sc-for>
 <div aria-hidden="true" style="position: absolute; left: 12px; right: 12px; top: {{G.sepY}}px; height: 1px; background: #E5E5EA"></div>
 <div data-hit="box" aria-hidden="true" style="position: absolute; left: {{G.box.x}}px; top: {{G.box.y}}px; width: {{G.box.w}}px; height: {{G.box.h}}px; pointer-events: none"></div>
-<span style="position: absolute; left: {{G.capX}}px; top: {{G.capY}}px; width: {{G.capW}}px; font-size: {{G.capFont}}px; font-weight: 600; line-height: 16px; color: #3A3A3C">Коробка Пипа</span>
+<span style="position: absolute; left: {{G.capX}}px; top: {{G.capY}}px; width: {{G.capW}}px; font-size: {{G.capFont}}px; font-weight: 600; line-height: 16px; color: #3A3A3C">Ряд вариантов</span>
 <sc-for list="{{G.boxThings}}" as="b" hint-placeholder-count="3">
 <button type="button" data-hit="{{b.id}}" onClick="{{b.tap}}" aria-label="{{b.aria}}" aria-pressed="{{b.pressed}}" tabindex="{{b.tab}}" style="position: absolute; left: {{b.x}}px; top: {{b.y}}px; width: {{b.w}}px; height: {{b.h}}px; margin: 0; padding: 0; border: 0; border-radius: 8px; background: #F2F2F7; cursor: {{b.cursor}}">
 <svg aria-hidden="true" width="{{b.ts}}" height="{{b.ts}}" viewBox="0 0 100 100" style="position: absolute; left: {{b.tx}}px; top: {{b.ty}}px; opacity: {{b.op}}; pointer-events: none"><sc-for list="{{b.shapes}}" as="sh" hint-placeholder-count="4"><path d="{{sh.d}}" fill="{{sh.f}}" stroke="{{sh.s}}" stroke-width="{{sh.w}}" stroke-linecap="round" stroke-linejoin="round"></path></sc-for></svg>
@@ -94,7 +94,7 @@ body{margin:0}
 <sc-for list="{{G.shown}}" as="sh" hint-placeholder-count="0">
 <div aria-hidden="true" style="position: absolute; left: {{sh.x}}px; top: {{sh.y}}px; width: {{sh.w}}px; height: {{sh.h}}px; box-sizing: border-box; border-radius: {{sh.r}}px; border: 2.5px dashed #0071E3; pointer-events: none"></div>
 <sc-if value="{{sh.hasTag}}" hint-placeholder-val="{{ false }}">
-<span style="position: absolute; left: {{sh.tagX}}px; top: {{sh.tagY}}px; transform: translateX(-50%); white-space: nowrap; font-size: 11px; font-weight: 700; line-height: 14px; padding: 2px 7px; border-radius: 999px; background: #0071E3; color: #FFFFFF; pointer-events: none; z-index: 1">Пип показывает</span>
+<span style="position: absolute; left: {{sh.tagX}}px; top: {{sh.tagY}}px; transform: translateX(-50%); white-space: nowrap; font-size: 11px; font-weight: 700; line-height: 14px; padding: 2px 7px; border-radius: 999px; background: #0071E3; color: #FFFFFF; pointer-events: none; z-index: 1">Подсказка</span>
 </sc-if>
 </sc-for>
 </div>
@@ -143,7 +143,7 @@ body{margin:0}
 </div>
 <div style="display: flex; flex-direction: column; gap: 4px">
 <span style="font-size: 12.5px; font-weight: 700; color: #5B2FB0">Пример</span>
-<span style="font-size: 14.5px; line-height: 1.4">Pip’s forest square: along the row of the ? — an owl; down its column — a fox; the rabbit is left.</span>
+<span style="font-size: 14.5px; line-height: 1.4">Tom’s forest square: along the row of the ? — an owl; down its column — a fox; the rabbit is left.</span>
 </div>
 </div>
 </sc-if>
@@ -194,8 +194,8 @@ body{margin:0}
 <div style="display: flex; align-items: center; gap: 10px">
 <span style="flex: none; width: {{L.avatar}}px; height: {{L.avatar}}px; border-radius: 50%; overflow: hidden; display: flex"><svg width="{{L.avatar}}" height="{{L.avatar}}" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#FFE3C2"></circle><path d="M7.5 6.5L17 13l-7.5 6.5z" fill="#F76707"></path><path d="M32.5 6.5L23 13l7.5 6.5z" fill="#F76707"></path><path d="M9.4 9.7l5.1 3.6-4 3.5z" fill="#FFD8A8"></path><path d="M30.6 9.7l-5.1 3.6 4 3.5z" fill="#FFD8A8"></path><path d="M7 20.5C7 14.5 12.5 11.5 20 11.5s13 3 13 9c0 6.5-6 12-13 12s-13-5.5-13-12z" fill="#F76707"></path><path d="M7.6 22.5c3.9-.5 8.9 1.5 12.4 6 3.5-4.5 8.5-6.5 12.4-6-1.4 6-6.4 10-12.4 10s-11-4-12.4-10z" fill="#FFFFFF"></path><circle cx="15" cy="20.3" r="1.7" fill="#1D1D1F"></circle><circle cx="25" cy="20.3" r="1.7" fill="#1D1D1F"></circle><ellipse cx="20" cy="28.4" rx="1.9" ry="1.4" fill="#1D1D1F"></ellipse></svg></span>
 <div style="flex: 1; min-width: 0; display: flex; flex-direction: column">
-<span style="font-size: 17px; font-weight: 700; line-height: 20px">Пип</span>
-<span style="font-size: 12.5px; line-height: 16px; color: #6E6E73">{{v.pipSub}}</span>
+<span style="font-size: 17px; font-weight: 700; line-height: 20px">Наставник</span>
+<span style="font-size: 12.5px; line-height: 16px; color: #6E6E73">{{v.cueSub}}</span>
 </div>
 <button type="button" aria-label="Прочитать вслух" style="flex: none; width: 44px; height: 44px; border: 0; border-radius: 22px; background: rgba(0,113,227,0.10); color: #0071E3; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"></path><path d="M15.5 9.2a4 4 0 0 1 0 5.6"></path><path d="M18.2 6.6a7.6 7.6 0 0 1 0 10.8"></path></svg></button>
 </div>
@@ -355,7 +355,7 @@ var PIC = {
 };
 
 // The scenes of `cells`, seen flat, as the kind's vectors lay them: the square's side, the things the sheet
-// gives by cell, the "?", and Pip's box in its order.
+// gives by cell, the "?", and the row of options in its order.
 var SCENES = {
   riddle: { n: 3, holds: { A1: 'star', A3: 'heart', B3: 'circle', C1: 'circle', C2: 'heart' }, asked: 'B2', box: ['star', 'circle', 'heart'] },
   key: { n: 3, holds: { A1: 'owl', A2: 'fox', B3: 'owl', C1: 'rabbit' }, asked: 'B2', box: ['owl', 'fox', 'rabbit'] },
@@ -441,7 +441,7 @@ var STATE4 = {
   filled: { A3: 'rabbit', B1: 'fox', B2: 'rabbit', C2: 'owl', C3: 'fox' },
   praise: 'Every row and every column has an owl, a fox and a rabbit once — just like your notebook.',
   wrong: [
-    { filled: {}, text: 'Tap an empty square, then an animal in Pip’s box.' },
+    { filled: {}, text: 'Tap an empty square, then an animal in the row of options.' },
     { filled: { B2: 'rabbit' }, text: 'The ? is right. Now fill every other empty square, as in your notebook.' }
   ],
   otherwise: 'Point along each row and down each column: does each have an owl, a fox and a rabbit once?'
@@ -494,12 +494,12 @@ function sceneOf(s) {
 }
 
 // The square's sizes, as cells lays a square to fill seen flat: a cell, a thing at most, the rooms above, at the sides
-// and under the square; Pip's box: a cell, its row's height, its caption's width, the gaps.
+// and under the square; the row of options: a cell, its row's height, its caption's width, the gaps.
 var FLAT = { phone: { cell3: 72, cell4: 64, top: 6, gap: 10, bottom: 8, cand: 18 }, ipad: { cell3: 96, cell4: 96, top: 12, gap: 14, bottom: 14, cand: 24 } };
 var BOX = { cell: 46, row: 40, cap: 100, edge: 5, pad: 4 };
 
 // Where every part of the panel stands, in the panel's own units: what the widget reports to the host.
-// The square at the top, its rows and columns as runs of cells; under a hairline, Pip's box with its caption beside it.
+// The square at the top, its rows and columns as runs of cells; under a hairline, the row of options with its caption beside it.
 function geom(sc, phone) {
   var on = phone ? 'phone' : 'ipad', F = FLAT[on];
   var W = phone ? 298 : 630, n = sc.n, cs = n === 3 ? F.cell3 : F.cell4, side = n * cs;
@@ -619,7 +619,7 @@ class Component extends DCLogic {
     return !this.progOf(s).some(function (m) { return m.place === id && m.fixed; });
   }
   // Whether the widget takes a move now: the riddle's guess, step 4 of Ключ until right, and a task of Сам —
-  // the finger's touch, once Д360 gives it to the widget — take a cell to fill and a thing of Pip's box.
+  // the finger's touch, once Д360 gives it to the widget — take a cell to fill and a thing among the options.
   widgetTakes(s, id) {
     var open = s.stage === 'riddle' || s.stage === 'solo' || (s.stage === 'key' && s.step === 4 && !s.ok);
     if (!open) { return false; }
@@ -880,7 +880,7 @@ class Component extends DCLogic {
       showCells: false, showThumbs: false, thumbs: [], showSigns: false, signs: [],
       showTrick: false, widgetAria: '', isEnd: isEnd, showOpts: false, optsOpen: false, optsOpenAttr: 'false', opts: [], toggleOpts: null,
       doneChips: ST.map(function (x) { return { text: x.name }; }),
-      pipSub: isEnd ? 'урок пройден' : ('ведёт урок · ' + cur.name),
+      cueSub: isEnd ? 'урок пройден' : ('ведёт урок · ' + cur.name),
       showSteps: false, stepN: s.step, stepBars: [], role: '', roleBg: '#E5F0FF', roleFg: '#0058B8', showTrapChip: false,
       bubbles: [], callAdult: false,
       pointing: false, pointText: '', hasChoices: false, choicesCaption: '', choices: []
@@ -895,12 +895,12 @@ class Component extends DCLogic {
     };
 
     var sc = sceneOf(s);
-    var pip = [], hintText = '', nextLabel = 'Дальше', nextOff = false, afterOk = [];
+    var cue = [], hintText = '', nextLabel = 'Дальше', nextOff = false, afterOk = [];
 
     if (s.stage === 'riddle') {
       v.segs = plain('Each row and each column has a star, a circle and a heart. Which shape goes in the square with ?');
       v.instr = 'Tap the ?, then the shape you think goes there.';
-      pip = ['I’m planting a square garden: each row and each column gets a star, a circle and a heart. Which goes in the “?” square? Just try — there is no score for this one.'];
+      cue = ['I’m planting a square garden: each row and each column gets a star, a circle and a heart. Which goes in the “?” square? Just try — there is no score for this one.'];
       nextOff = !s.ok;
       hintText = 'Put a finger on the ?. What is in its row? In its column?';
       // «Пока не знаю» is app's own button on every Riddle, under «Или»; a shape on the "?" takes its place.
@@ -911,15 +911,15 @@ class Component extends DCLogic {
 
     if (s.stage === 'key') {
       var stp = s.step;
-      v.segs = plain('In Pip’s forest each row and each column has an owl, a fox and a rabbit. Which animal goes in the square with ?');
+      v.segs = plain('In Tom’s forest each row and each column has an owl, a fox and a rabbit. Which animal goes in the square with ?');
       var KS = [
-        { role: 'Заметить', instr: 'Tap the row the ? stands in.', pip: 'Put your finger on the ? and slide it left and right. That is its row. Tap it, and I’ll ring it.', hint: 'Put your finger on the ?. Which row goes through it, left to right?' },
-        { role: 'Проба', instr: 'Now tap the column the ? stands in.', pip: 'Now slide your finger up and down from the ?. That is its column. Tap it.', hint: 'From the ?, run your finger up and down. Which column is that?' },
-        { role: 'Вывод', instr: 'Tap the animal in my box that goes at the ?.', pip: 'Point along the ringed row and say each animal. Then down the ringed column. Which animal have you not met?', hint: 'Which animals are in the ringed row? And in the ringed column? The one left goes in.' },
-        { role: 'Запись', instr: 'Fill every empty square: tap a square, then an animal in my box.', pip: 'Now fill the whole square, as in your notebook. Tap an empty square, then an animal in my box.', hint: 'Which row has only one empty square? Start there.' }
+        { role: 'Заметить', instr: 'Tap the row the ? stands in.', cue: 'Put your finger on the ? and slide it left and right. That is its row. Tap it, and I’ll ring it.', hint: 'Put your finger on the ?. Which row goes through it, left to right?' },
+        { role: 'Проба', instr: 'Now tap the column the ? stands in.', cue: 'Now slide your finger up and down from the ?. That is its column. Tap it.', hint: 'From the ?, run your finger up and down. Which column is that?' },
+        { role: 'Вывод', instr: 'Tap the animal among the options that goes at the ?.', cue: 'Point along the ringed row and say each animal. Then down the ringed column. Which animal have you not met?', hint: 'Which animals are in the ringed row? And in the ringed column? The one left goes in.' },
+        { role: 'Запись', instr: 'Fill every empty square: tap a square, then an animal among the options.', cue: 'Now fill the whole square, as in your notebook. Tap an empty square, then an animal among the options.', hint: 'Which row has only one empty square? Start there.' }
       ];
       var ks = KS[stp - 1];
-      v.instr = ks.instr; pip = [ks.pip]; hintText = ks.hint;
+      v.instr = ks.instr; cue = [ks.cue]; hintText = ks.hint;
       v.showSteps = true;
       var trapRole = s.role === 'trap';
       v.role = trapRole ? 'Ловушка' : ks.role;
@@ -930,12 +930,12 @@ class Component extends DCLogic {
 
     if (s.stage === 'fork') {
       var picked = s.forkPick;
-      v.segs = plain('Each row and each column of Pip’s toy box has a bell, a drum, a kite and a balloon. Which toy goes in the square with ?');
-      v.instr = forkTwo ? 'Tap the toy in my box that goes at the ?.' : 'Which square can you fill first? Choose in Pip’s panel: the square shows what can go there.';
-      // An option's words are a line of Pip's panel, with no verdict: only its button takes the tone, and a trap its chip.
+      v.segs = plain('Each row and each column of Tom’s toy box has a bell, a drum, a kite and a balloon. Which toy goes in the square with ?');
+      v.instr = forkTwo ? 'Tap the toy among the options that goes at the ?.' : 'Which square can you fill first? Choose in the tutor’s panel: the square shows what can go there.';
+      // An option's words are a line of the tutor's panel, with no verdict: only its button takes the tone, and a trap its chip.
       // The right option's words stay over the toy's step, which follows them with its own line.
-      pip = forkTwo ? [FORKS[FORK_RIGHT].say, 'So which toy goes in the “?” square? Tap it in my box.'] : ['Two toys still fit the “?” square. Which square can we be sure of first? Choose one, and watch the square.'];
-      if (picked !== null && !forkTwo) { pip.push(FORKS[picked].say); }
+      cue = forkTwo ? [FORKS[FORK_RIGHT].say, 'So which toy goes in the “?” square? Tap it among the options.'] : ['Two toys still fit the “?” square. Which square can we be sure of first? Choose one, and watch the square.'];
+      if (picked !== null && !forkTwo) { cue.push(FORKS[picked].say); }
       hintText = forkTwo ? 'Go down the ?’s column: what is in it now?' : 'How many toys still fit the “?” square? If more than one, look for a line with one gap.';
       // The toy is a step of its own: once the right square is shown, the fork's options are gone, as in the lesson.
       v.hasChoices = !forkTwo; v.choicesCaption = 'Выбор';
@@ -949,7 +949,7 @@ class Component extends DCLogic {
       v.ladder = [0, 1, 2, 3].map(function (j) { return { bg: j === 0 ? '#0071E3' : '#FFFFFF', ring: j > 0 ? 'inset 0 0 0 1.5px #C7C7CC' : 'none' }; });
       v.segs = plain('Look at the toys. Each row holds a kite, a drum and a bell. Each column does too. Which toy is missing at the question mark?');
       v.instr = 'Fill squares if it helps. Then choose the answer.';
-      pip = ['Your turn. Tap a square, then a toy, to try it — the answer goes in the blue button.'];
+      cue = ['Your turn. Tap a square, then a toy, to try it — the answer goes in the blue button.'];
       nextOff = !s.ok;
       v.showOpts = true; v.optsOpen = !!s.opts; v.optsOpenAttr = s.opts ? 'true' : 'false';
       v.toggleOpts = function () { set({ opts: !s.opts }); };
@@ -968,7 +968,7 @@ class Component extends DCLogic {
         v.hasChoices = true; v.choicesCaption = 'Какой приём помог?';
         var TECH = [['point', 'Point and say'], ['mark-off', 'Tick them off'], ['count-in-order', 'Count in order']];
         v.choices = TECH.map(function (t) { return choice(t[1], s.tech === t[0], 'neutral', function () { set({ tech: t[0] }); }); });
-        if (s.tech) { pip = ['Good. That trick goes with you to the next task.']; }
+        if (s.tech) { cue = ['Good. That trick goes with you to the next task.']; }
       }
     }
 
@@ -987,7 +987,7 @@ class Component extends DCLogic {
           pressed: on ? 'true' : 'false', ring: on ? (j === 0 ? '0 0 0 3px #34C759' : '0 0 0 3px #FF9F0A') : '0 0 0 0.5px rgba(0,0,0,0.06)',
           pick: function () { set({ recog: j }); } };
       });
-      pip = ['Which task is like today’s? No need to solve it — just tap it.'];
+      cue = ['Which task is like today’s? No need to solve it — just tap it.'];
       nextOff = !s.ok;
       hintText = 'Look for a square of rows and columns with a ?.';
       if (s.ok) {
@@ -999,12 +999,12 @@ class Component extends DCLogic {
     if (s.stage === 'box') {
       if (!s.boxed) {
         v.segs = plain('Each row and each column has a star, a circle and a heart. Which shape goes in the square with ?');
-        v.instr = 'Tap away in my box each shape the ?’s row or column already holds. The one left gets a ring.';
-        pip = ['Pip’s garden square again! Tap away in my box each shape the ?’s row or column already holds.'];
+        v.instr = 'Tap away among the options each shape the ?’s row or column already holds. The one left gets a ring.';
+        cue = ['Tom’s garden square again! Tap away among the options each shape the ?’s row or column already holds.'];
         hintText = 'Point along the ?’s row, then down its column. What do they hold?';
         v.showTrapChip = s.role === 'trap';
         if (s.ok) {
-          pip = ['Why the star? Tell your grown-up — or choose the reason.'];
+          cue = ['Why the star? Tell your grown-up — or choose the reason.'];
           v.hasChoices = true; v.choicesCaption = 'Выбор';
           // The reasons are the step's fork, its last option the grown-up told, right as the first.
           var EX = [['Its row has a circle, its column a heart', 'right'], ['The star is far from the ?', 'wrong'], ['The heart fits the row', 'wrong'], ['I told my grown-up', 'right']];
@@ -1019,7 +1019,7 @@ class Component extends DCLogic {
         v.segs = plain('Your trick box');
         v.hasInstr = false;
         v.showTrick = true;
-        pip = ['Point and say helped again: along the row, down the column, and the one left goes in.'];
+        cue = ['Point and say helped again: along the row, down the column, and the one left goes in.'];
       }
     }
 
@@ -1027,7 +1027,7 @@ class Component extends DCLogic {
     if (sc) {
       var g = geom(sc, phone), fills = this.fillsOf(s), cand = this.candOf(s);
       v.showCells = true;
-      v.widgetAria = 'Виджет «Клетки»: квадрат ' + sc.n + ' на ' + sc.n + ' и коробка Пипа';
+      v.widgetAria = 'Виджет «Клетки»: квадрат ' + sc.n + ' на ' + sc.n + ' и ряд вариантов';
       var progNow = self.progOf(s);
       var holds = function (id, mark) { return progNow.some(function (m) { return m.place === id && m.mark === mark; }); };
       var r2 = function (x) { return Math.round(x * 10) / 10; };
@@ -1063,7 +1063,7 @@ class Component extends DCLogic {
         var crossed = holds(b.id, 'cross_out'), tappable = self.widgetTakes(s, b.id) || self.takesTap(s, b.id), ts = 30;
         return {
           id: b.id, x: b.x, y: b.y, w: b.w, h: b.h, ts: ts, tx: (b.w - ts) / 2, ty: (b.h - ts) / 2, op: crossed ? 0.4 : 1, shapes: PIC[b.thing], crossed: crossed,
-          aria: 'Коробка Пипа: ' + b.thing + (crossed ? ' — зачёркнута' : '') + (holds(b.id, 'loop') ? ' — обведена' : ''),
+          aria: 'Ряд вариантов: ' + b.thing + (crossed ? ' — зачёркнута' : '') + (holds(b.id, 'loop') ? ' — обведена' : ''),
           pressed: crossed || holds(b.id, 'loop') ? 'true' : 'false', tab: tappable ? '0' : '-1', cursor: tappable ? 'pointer' : 'default',
           tap: tappable ? function () { self.tapPart(b.id); } : null, hasTag: guess === b.thing
         };
@@ -1099,12 +1099,12 @@ class Component extends DCLogic {
       });
     }
 
-    if (isEnd) { pip = ['Well done! You pointed along the row and down the column, and found what was left.']; }
+    if (isEnd) { cue = ['Well done! You pointed along the row and down the column, and found what was left.']; }
 
-    v.bubbles = pip.map(function (t) { return { text: t }; });
+    v.bubbles = cue.map(function (t) { return { text: t }; });
     if (s.hint && hintText && !s.ok) { v.bubbles.push({ text: hintText }); }
     v.pointing = pointAt.length > 0;
-    v.pointText = 'макет · Пип вызвал у виджета show(' + pointAt.map(function (id) { return '"' + id + '"'; }).join(', ') + ')';
+    v.pointText = 'макет · наставник вызвал у виджета show(' + pointAt.map(function (id) { return '"' + id + '"'; }).join(', ') + ')';
 
     var V = s.verdict;
     var VC = { ok: ['#E3F5E8', '#1F7A35'], no: ['#FFF1EB', '#C93400'], info: ['#F2F2F7', '#6E6E73'], keep: ['#E5F0FF', '#0058B8'] };

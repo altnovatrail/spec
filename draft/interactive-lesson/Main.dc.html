@@ -215,8 +215,8 @@ body{margin:0}
 <div style="display: flex; align-items: center; gap: 10px">
 <span style="flex: none; width: {{L.avatar}}px; height: {{L.avatar}}px; border-radius: 50%; overflow: hidden; display: flex"><svg width="{{L.avatar}}" height="{{L.avatar}}" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#FFE3C2"></circle><path d="M7.5 6.5L17 13l-7.5 6.5z" fill="#F76707"></path><path d="M32.5 6.5L23 13l7.5 6.5z" fill="#F76707"></path><path d="M9.4 9.7l5.1 3.6-4 3.5z" fill="#FFD8A8"></path><path d="M30.6 9.7l-5.1 3.6 4 3.5z" fill="#FFD8A8"></path><path d="M7 20.5C7 14.5 12.5 11.5 20 11.5s13 3 13 9c0 6.5-6 12-13 12s-13-5.5-13-12z" fill="#F76707"></path><path d="M7.6 22.5c3.9-.5 8.9 1.5 12.4 6 3.5-4.5 8.5-6.5 12.4-6-1.4 6-6.4 10-12.4 10s-11-4-12.4-10z" fill="#FFFFFF"></path><circle cx="15" cy="20.3" r="1.7" fill="#1D1D1F"></circle><circle cx="25" cy="20.3" r="1.7" fill="#1D1D1F"></circle><ellipse cx="20" cy="28.4" rx="1.9" ry="1.4" fill="#1D1D1F"></ellipse></svg></span>
 <div style="flex: 1; min-width: 0; display: flex; flex-direction: column">
-<span style="font-size: 17px; font-weight: 700; line-height: 20px">Пип</span>
-<span style="font-size: 12.5px; line-height: 16px; color: #6E6E73">{{v.pipSub}}</span>
+<span style="font-size: 17px; font-weight: 700; line-height: 20px">Наставник</span>
+<span style="font-size: 12.5px; line-height: 16px; color: #6E6E73">{{v.cueSub}}</span>
 </div>
 <button type="button" aria-label="Прочитать вслух" style="flex: none; width: 44px; height: 44px; border: 0; border-radius: 22px; background: rgba(0,113,227,0.10); color: #0071E3; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"></path><path d="M15.5 9.2a4 4 0 0 1 0 5.6"></path><path d="M18.2 6.6a7.6 7.6 0 0 1 0 10.8"></path></svg></button>
 </div>
@@ -800,7 +800,7 @@ class Component extends DCLogic {
         id: c.id, k: look(c), label: c.id, hasLabel: !!c.id, w: sz.w, size: sz.svg, labelSize: sz.lab, padB: c.id ? 7 : 5,
         bg: '#F5F5F7', ring: 'none', hasTag: false, tag: '', tagBg: '#636366', aria: desc(c), pick: null, tab: '-1', pressed: 'false', cursor: 'default', outline: 'none'
       }, extra || {});
-      if (c.id && shown(c.id)) { o.outline = '2.5px dashed #0071E3'; if (!o.hasTag) { o.hasTag = true; o.tag = 'Пип показывает'; o.tagBg = '#0071E3'; } }
+      if (c.id && shown(c.id)) { o.outline = '2.5px dashed #0071E3'; if (!o.hasTag) { o.hasTag = true; o.tag = 'Подсказка'; o.tagBg = '#0071E3'; } }
       return o;
     };
 
@@ -866,7 +866,7 @@ class Component extends DCLogic {
       showScene: false, scene: [], showTable: false, cells: [], showThumbs: false, thumbs: [], showSigns: false, signs: [],
       showTrick: false, showWidget: false, widgetAria: '', isEnd: isEnd, showOpts: false, optsOpen: false, optsOpenAttr: 'false', opts: [], toggleOpts: null,
       doneChips: ST.map(function (x) { return { text: x.name }; }),
-      pipSub: isEnd ? 'урок пройден' : ('ведёт урок · ' + cur.name),
+      cueSub: isEnd ? 'урок пройден' : ('ведёт урок · ' + cur.name),
       showSteps: false, stepN: s.step, stepBars: [], role: '', roleBg: '#E5F0FF', roleFg: '#0058B8',
       bubbles: [], callAdult: false,
       pointing: false, pointText: '', hasChoices: false, choicesCaption: '', choices: [], hasTold: false, tell: null, toldText: '', toldBg: '', toldFg: '', toldPressed: 'false'
@@ -880,7 +880,7 @@ class Component extends DCLogic {
       return { text: text, pick: pick, pressed: picked ? 'true' : 'false', bg: c.bg, fg: c.fg, ring: c.ring };
     };
 
-    var pip = [], hintText = '', nextLabel = 'Дальше', nextOff = false, afterOk = [];
+    var cue = [], hintText = '', nextLabel = 'Дальше', nextOff = false, afterOk = [];
 
     if (s.stage === 'riddle') {
       v.segs = plain('These are Bips. These are not Bips. Which one is a Bip?');
@@ -890,7 +890,7 @@ class Component extends DCLogic {
         var on = s.pick1 === c.id;
         return card(c, SZ.opt, { pick: function () { set({ pick1: c.id }); }, tab: '0', cursor: 'pointer', pressed: on ? 'true' : 'false', ring: on ? '0 0 0 3px #0071E3' : 'none', hasTag: on, tag: 'мой выбор', tagBg: '#0071E3' });
       }));
-      pip = ['These are Bips, and these are not. Which of the five is a Bip? Just try — there is no score for this one.'];
+      cue = ['These are Bips, and these are not. Which of the five is a Bip? Just try — there is no score for this one.'];
       nextOff = !s.ok;
       hintText = 'Look at the three Bips. What do all of them have?';
       v.hasChoices = true; v.choicesCaption = 'Или';
@@ -901,13 +901,13 @@ class Component extends DCLogic {
       var stp = s.step;
       v.segs = [{ t: 'Which creature has ', hit: '' }, { t: 'horns', hit: 'w-horns' }, { t: ' but ', hit: '' }, { t: 'no hat', hit: 'w-nohat' }, { t: '?', hit: '' }];
       var KS = [
-        { role: 'Заметь', instr: 'Underline the two signs in the question.', pip: 'First find the signs. Underline them in the question.', hint: 'What does the creature need to have? And what must it not have?' },
-        { role: 'Попробуй', instr: 'Cross out every creature without horns.', pip: 'First sign: horns. Cross out every creature that has no horns.', hint: 'Point at each card and ask: horns?' },
-        { role: 'Вывод', instr: 'Cross out every creature with a hat. Circle the one that is left.', pip: 'Second sign: no hat. Cross out every creature with a hat. Who is left? Circle it.', hint: 'Point at each card that is left and ask: a hat?' },
-        { role: 'В тетради', instr: 'Put ✓ or ✗ in every cell of the table.', pip: 'Now the same as a table, like in your notebook: ✓ if the card fits the sign, ✗ if not.', hint: 'Row A: horns? Then: no hat?' }
+        { role: 'Заметь', instr: 'Underline the two signs in the question.', cue: 'First find the signs. Underline them in the question.', hint: 'What does the creature need to have? And what must it not have?' },
+        { role: 'Попробуй', instr: 'Cross out every creature without horns.', cue: 'First sign: horns. Cross out every creature that has no horns.', hint: 'Point at each card and ask: horns?' },
+        { role: 'Вывод', instr: 'Cross out every creature with a hat. Circle the one that is left.', cue: 'Second sign: no hat. Cross out every creature with a hat. Who is left? Circle it.', hint: 'Point at each card that is left and ask: a hat?' },
+        { role: 'В тетради', instr: 'Put ✓ or ✗ in every cell of the table.', cue: 'Now the same as a table, like in your notebook: ✓ if the card fits the sign, ✗ if not.', hint: 'Row A: horns? Then: no hat?' }
       ];
       var ks = KS[stp - 1];
-      v.instr = ks.instr; pip = [ks.pip]; hintText = ks.hint;
+      v.instr = ks.instr; cue = [ks.cue]; hintText = ks.hint;
       v.showScene = true;
       v.scene = oneRow(KEY.map(function (c) { return card(c, SZ.opt, {}); }), SZ.opt);
       if (stp === 4) {
@@ -936,9 +936,9 @@ class Component extends DCLogic {
       v.instr = 'Circle every creature with spots and two eyes.';
       v.showScene = true;
       v.scene = oneRow(FORK.map(function (c) { return card(c, SZ.six, {}); }), SZ.six);
-      pip = ['How many creatures have spots and two eyes? Choose your own way — and circle each of them.'];
+      cue = ['How many creatures have spots and two eyes? Choose your own way — and circle each of them.'];
       hintText = 'Which two signs does the question name? Check both on every card.';
-      if (s.ok) { pip = ['Two signs, checked one at a time — that is the safe way.']; }
+      if (s.ok) { cue = ['Two signs, checked one at a time — that is the safe way.']; }
     }
 
     if (s.stage === 'solo') {
@@ -951,7 +951,7 @@ class Component extends DCLogic {
         var badLast = !s.ok && lastTry === c.id, good = s.ok && c.id === 'D';
         return card(c, SZ.opt, { bg: 'rgba(245,245,247,0.92)', ring: badLast ? '0 0 0 2.5px #FF9F0A' : (good ? '0 0 0 2.5px #34C759' : 'none') });
       }), SZ.opt);
-      pip = ['Your turn. Cross out the cards that go in pairs — one sign at a time. The answer goes in the blue button.'];
+      cue = ['Your turn. Cross out the cards that go in pairs — one sign at a time. The answer goes in the blue button.'];
       nextOff = !s.ok;
       v.showOpts = true; v.optsOpen = !!s.opts; v.optsOpenAttr = s.opts ? 'true' : 'false';
       v.toggleOpts = function () { set({ opts: !s.opts }); };
@@ -970,7 +970,7 @@ class Component extends DCLogic {
         v.hasChoices = true; v.choicesCaption = 'Какой приём помог?';
         var TECH = [['mark-off', 'Tick them off'], ['point', 'Point and say'], ['try', 'Try and check']];
         v.choices = TECH.map(function (t) { return choice(t[1], s.tech === t[0], 'neutral', function () { set({ tech: t[0] }); }); });
-        if (s.tech) { pip = ['Good. That trick goes with you to the next task.']; }
+        if (s.tech) { cue = ['Good. That trick goes with you to the next task.']; }
       }
     }
 
@@ -989,7 +989,7 @@ class Component extends DCLogic {
           pressed: on ? 'true' : 'false', ring: on ? (j === 1 ? '0 0 0 3px #34C759' : '0 0 0 3px #FF9F0A') : '0 0 0 0.5px rgba(0,0,0,0.06)',
           pick: function () { set({ recog: j }); } };
       });
-      pip = ['Which task is like today’s? No need to solve it — just tap it.'];
+      cue = ['Which task is like today’s? No need to solve it — just tap it.'];
       nextOff = !s.ok;
       hintText = 'Look for a task that names several signs at once.';
       if (s.ok) {
@@ -1005,10 +1005,10 @@ class Component extends DCLogic {
         v.instr = 'Cross out every one that is not a Bip. Circle the Bip.';
         v.showScene = true;
         v.scene = bipsRows(BOPT.map(function (c) { var mine = first === c.id; return card(c, SZ.opt, { hasTag: mine, tag: 'в начале', tagBg: '#8E8E93' }); }));
-        pip = [first ? ('Bips again! At the start you circled ' + first + '. Now check every sign: cross out the ones that are not Bips, and circle the Bip.') : 'Bips again! Now check every sign: cross out the ones that are not Bips, and circle the Bip.'];
+        cue = [first ? ('Bips again! At the start you circled ' + first + '. Now check every sign: cross out the ones that are not Bips, and circle the Bip.') : 'Bips again! Now check every sign: cross out the ones that are not Bips, and circle the Bip.'];
         hintText = 'What do all three Bips have? Check those signs on A, then on B…';
         if (s.ok) {
-          pip = ['Why is C a Bip? Tell your grown-up — or choose the reason.'];
+          cue = ['Why is C a Bip? Tell your grown-up — or choose the reason.'];
           v.hasChoices = true; v.choicesCaption = 'Почему C — Бип?';
           var EX = [['It’s green, like a Bip', 'wrong'], ['It has stripes and two eyes, like every Bip', 'right'], ['It has stripes, so it’s a Bip', 'wrong']];
           v.choices = EX.map(function (e, j) { return choice(e[0], s.explain === j, e[1], function () { set({ explain: j }); }); });
@@ -1026,19 +1026,19 @@ class Component extends DCLogic {
         v.segs = plain('Your trick box');
         v.hasInstr = false;
         v.showTrick = true;
-        pip = ['A new trick for your box: Tick them off. It works whenever a task names several signs.'];
+        cue = ['A new trick for your box: Tick them off. It works whenever a task names several signs.'];
       }
     }
 
     v.showWidget = v.showScene || v.showThumbs;
     v.widgetAria = 'Виджет «Карточки»';
 
-    if (isEnd) { pip = ['Well done! You checked every sign, one at a time — like a detective.']; }
+    if (isEnd) { cue = ['Well done! You checked every sign, one at a time — like a detective.']; }
 
-    v.bubbles = pip.map(function (t) { return { text: t }; });
+    v.bubbles = cue.map(function (t) { return { text: t }; });
     if (s.hint && hintText && !s.ok) { v.bubbles.push({ text: hintText }); }
     v.pointing = pointAt.length > 0;
-    v.pointText = 'макет · Пип вызвал у виджета show(' + pointAt.map(function (id) { return id === 'g-bips' ? 'Bips' : id; }).join(', ') + ')';
+    v.pointText = 'макет · наставник вызвал у виджета show(' + pointAt.map(function (id) { return id === 'g-bips' ? 'Bips' : id; }).join(', ') + ')';
 
     var V = s.verdict;
     var VC = { ok: ['#E3F5E8', '#1F7A35'], no: ['#FFF1EB', '#C93400'], info: ['#F2F2F7', '#6E6E73'], keep: ['#E5F0FF', '#0058B8'] };

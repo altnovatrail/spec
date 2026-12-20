@@ -69,7 +69,7 @@ body{margin:0}
 <sc-for list="{{G.shown}}" as="sh" hint-placeholder-count="0">
 <div aria-hidden="true" style="position: absolute; left: {{sh.x}}px; top: {{sh.y}}px; width: {{sh.w}}px; height: {{sh.h}}px; box-sizing: border-box; border-radius: 8px; border: 2.5px dashed #0071E3; pointer-events: none"></div>
 <sc-if value="{{sh.hasTag}}" hint-placeholder-val="{{ false }}">
-<span style="position: absolute; left: {{sh.tagX}}px; top: {{sh.tagY}}px; transform: translateX(-50%); white-space: nowrap; font-size: 11px; font-weight: 700; line-height: 14px; padding: 2px 7px; border-radius: 999px; background: #0071E3; color: #FFFFFF; pointer-events: none; z-index: 1">Пип показывает</span>
+<span style="position: absolute; left: {{sh.tagX}}px; top: {{sh.tagY}}px; transform: translateX(-50%); white-space: nowrap; font-size: 11px; font-weight: 700; line-height: 14px; padding: 2px 7px; border-radius: 999px; background: #0071E3; color: #FFFFFF; pointer-events: none; z-index: 1">Подсказка</span>
 </sc-if>
 </sc-for>
 <sc-for list="{{G.tags}}" as="tg" hint-placeholder-count="0"><span style="position: absolute; left: {{tg.x}}px; top: {{tg.y}}px; transform: translateX(-50%); white-space: nowrap; font-size: 11px; font-weight: 700; line-height: 14px; padding: 2px 7px; border-radius: 999px; background: {{tg.bg}}; color: #FFFFFF; pointer-events: none; z-index: 1">{{tg.text}}</span></sc-for>
@@ -171,8 +171,8 @@ body{margin:0}
 <div style="display: flex; align-items: center; gap: 10px">
 <span style="flex: none; width: {{L.avatar}}px; height: {{L.avatar}}px; border-radius: 50%; overflow: hidden; display: flex"><svg width="{{L.avatar}}" height="{{L.avatar}}" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#FFE3C2"></circle><path d="M7.5 6.5L17 13l-7.5 6.5z" fill="#F76707"></path><path d="M32.5 6.5L23 13l7.5 6.5z" fill="#F76707"></path><path d="M9.4 9.7l5.1 3.6-4 3.5z" fill="#FFD8A8"></path><path d="M30.6 9.7l-5.1 3.6 4 3.5z" fill="#FFD8A8"></path><path d="M7 20.5C7 14.5 12.5 11.5 20 11.5s13 3 13 9c0 6.5-6 12-13 12s-13-5.5-13-12z" fill="#F76707"></path><path d="M7.6 22.5c3.9-.5 8.9 1.5 12.4 6 3.5-4.5 8.5-6.5 12.4-6-1.4 6-6.4 10-12.4 10s-11-4-12.4-10z" fill="#FFFFFF"></path><circle cx="15" cy="20.3" r="1.7" fill="#1D1D1F"></circle><circle cx="25" cy="20.3" r="1.7" fill="#1D1D1F"></circle><ellipse cx="20" cy="28.4" rx="1.9" ry="1.4" fill="#1D1D1F"></ellipse></svg></span>
 <div style="flex: 1; min-width: 0; display: flex; flex-direction: column">
-<span style="font-size: 17px; font-weight: 700; line-height: 20px">Пип</span>
-<span style="font-size: 12.5px; line-height: 16px; color: #6E6E73">{{v.pipSub}}</span>
+<span style="font-size: 17px; font-weight: 700; line-height: 20px">Наставник</span>
+<span style="font-size: 12.5px; line-height: 16px; color: #6E6E73">{{v.cueSub}}</span>
 </div>
 <button type="button" aria-label="Прочитать вслух" style="flex: none; width: 44px; height: 44px; border: 0; border-radius: 22px; background: rgba(0,113,227,0.10); color: #0071E3; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"></path><path d="M15.5 9.2a4 4 0 0 1 0 5.6"></path><path d="M18.2 6.6a7.6 7.6 0 0 1 0 10.8"></path></svg></button>
 </div>
@@ -321,7 +321,7 @@ var r1 = function (x) { return Math.round(x * 10) / 10; };
 // Where the panel of solids lays each figure, in CSS px, as widgets' layout of the kind lays the scene at a panel 298
 // wide on the phone and 630 on an iPad: the panel's height, a cube's edge and the floor's back left corner, the arrow,
 // the squares of each view by their parts, a filled one marked, the dashed box asked and its "?", the grounds, the
-// captions, the hairlines of Pip's box, its pictures' small squares and grounds, the rings of the eye's view and the
+// captions, the hairlines among the options, its pictures' small squares and grounds, the rings of the eye's view and the
 // cells of the box. A building's faces are worked out below, as the kind works them out, not kept here. Each key is a
 // scene of the lesson — the riddle's, Ключ's steps 1–3, its step 4, the fork's with each look, Сам's task — and a device.
 var PANELS = {
@@ -420,7 +420,7 @@ function inTri(p, t) {
 }
 
 // The parts of the panel by their IDs, as the kind reports them: each tower with its outline, each square of a view,
-// the arrow, each view, Pip's box and each of its pictures; and what the panel draws, back to front.
+// the arrow, each view, the row of options and each of its pictures; and what the panel draws, back to front.
 function panelOf(scene, eye, phone, paint) {
   var P = PANELS[scene + (eye ? '-' + eye : '') + '-' + (phone ? 'phone' : 'ipad')];
   var W = phone ? 298 : 630, b = building(ROWS[scene], eye, P.s, P.o[0], P.o[1]);
@@ -446,7 +446,7 @@ function panelOf(scene, eye, phone, paint) {
   if (P.arrowBox) { parts.arrow = { x: P.arrowBox[0], y: P.arrowBox[1], w: P.arrowBox[2], h: P.arrowBox[3] }; }
   (P.views || []).forEach(function (q) { parts[q[0]] = { x: q[1], y: q[2], w: q[3], h: q[4] }; });
   (P.things || []).forEach(function (q) { parts[q[0]] = { x: q[1], y: q[2], w: q[3], h: q[4], thing: q[0].slice(4) }; });
-  // Each picture of Pip's box with its letter in its cell's top left corner, as the answers and Pip name it.
+  // Each picture of the row of options with its letter in its cell's top left corner, as the answers and the lesson name it.
   (P.things || []).forEach(function (q) { texts.push({ x: r1(q[1] + (phone ? 6 : 9)), y: r1(q[2] + (phone ? 8 : 11)), size: phone ? 10 : 12, weight: 700, text: q[0].slice(4).toUpperCase() }); });
   return { W: W, H: P.H, polys: polys, rects: rects, texts: texts, parts: parts, towers: b.towers };
 }
@@ -498,8 +498,8 @@ var CHECK = {
     tap: 'loop', one: true, parts: ['back-1', 'back-2', 'front-1', 'front-3'], places: ring(['back-1']),
     praise: 'Yes! The tower of three hides the little one behind it. Only a corner of its top shows.',
     wrong: [
-      { place: 'back-2', mark: 'loop', text: 'Nothing stands in front of it. Pip sees it over the empty square.' },
-      { place: 'front-1', mark: 'loop', text: 'That is the tallest tower. Pip sees it first of all.' },
+      { place: 'back-2', mark: 'loop', text: 'Nothing stands in front of it. Tom sees it over the empty square.' },
+      { place: 'front-1', mark: 'loop', text: 'That is the tallest tower. Tom sees it first of all.' },
       { place: 'front-3', mark: 'loop', text: 'It stands at the front. Nothing hides it.' }
     ],
     otherwise: 'Which tower stands behind a taller one?'
@@ -508,7 +508,7 @@ var CHECK = {
     tap: 'loop', one: true, parts: ['box-a', 'box-b', 'box-c'], places: ring(['back-1', 'box-a']),
     praise: 'A! From behind, the tall tower is on Lia’s right. The little one stands in front of it, and it is lower.',
     wrong: [
-      { place: 'box-b', mark: 'loop', trap: true, text: 'That is Pip’s picture. Lia stands behind: what is on Pip’s left is on Lia’s right.' },
+      { place: 'box-b', mark: 'loop', trap: true, text: 'That is Tom’s picture. Lia stands behind: what is on Tom’s left is on Lia’s right.' },
       { place: 'box-c', mark: 'loop', text: 'That is what a bird sees from above. Lia stands on the floor.' }
     ],
     otherwise: 'Walk round to the back with your finger.'
@@ -548,10 +548,10 @@ var CHECK = {
 var KEY_STATES = {
   'key-2': { grid: 'front', want: ['1-1', '1-2', '1-3', '2-1', '3-1'], praise: 'Columns of 3, 1 and 1: the tall tower makes the first column, the little one behind it does not show.',
     wrong: [
-      { state: [], free: true, text: 'Tap the squares of the grid to draw what Pip sees from the front.' },
+      { state: [], free: true, text: 'Tap the squares of the grid to draw what Tom sees from the front.' },
       { state: ['1-1', '1-2', '1-3', '3-1'], text: 'Look past the empty square. What stands behind it?' },
       { state: ['1-1', '1-2', '2-1', '3-1'], text: 'Count the cubes of the tall tower again, from the top to the floor.' },
-      { state: ['1-1', '2-1', '3-1', '3-2', '3-3'], text: 'That is the building seen from behind. Pip stands at the front, where the arrow is.' }
+      { state: ['1-1', '2-1', '3-1', '3-2', '3-3'], text: 'That is the building seen from behind. Tom stands at the front, where the arrow is.' }
     ],
     otherwise: 'Each column is as high as the tallest tower in it, and its squares stand on the floor.' },
   'key-4': { grid: 'top', want: ['1-1', '1-2', '2-2', '3-1'], praise: 'Four towers, four squares — the little one too: a bird sees every tower.',
@@ -698,7 +698,7 @@ class Component extends DCLogic {
     if (s.stage === 'solo') { return 'front'; }
     return null;
   }
-  // The widget chooses a picture of Pip's box in the riddle and in a task of Сам.
+  // The widget chooses a picture among the options in the riddle and in a task of Сам.
   choosesNow(s) { return s.stage === 'riddle' || (s.stage === 'solo' && !s.ok); }
   // The parts a tap may land on now, of those the panel reports.
   tapIds(s, G) {
@@ -952,7 +952,7 @@ class Component extends DCLogic {
       showPanel: false, showThumbs: false, thumbs: [], showSigns: false, signs: [],
       showTrick: false, widgetAria: '', isEnd: isEnd, showOpts: false, optsOpen: false, optsOpenAttr: 'false', opts: [], toggleOpts: null,
       doneChips: ST.map(function (x) { return { text: x.name }; }),
-      pipSub: isEnd ? 'урок пройден' : ('ведёт урок · ' + cur.name),
+      cueSub: isEnd ? 'урок пройден' : ('ведёт урок · ' + cur.name),
       showSteps: false, stepN: s.step, stepBars: [], role: '', roleBg: '#E5F0FF', roleFg: '#0058B8',
       bubbles: [], callAdult: false,
       pointing: false, pointText: '', hasChoices: false, choicesCaption: '', choices: []
@@ -967,13 +967,13 @@ class Component extends DCLogic {
     };
 
     var deco = { pick: null };
-    var pip = [], hintText = '', nextLabel = 'Дальше', nextOff = false, afterOk = [];
-    var RIDDLE = 'Pip built three towers in a row. Mo walks round to the back. Which picture does Mo see?';
+    var cue = [], hintText = '', nextLabel = 'Дальше', nextOff = false, afterOk = [];
+    var RIDDLE = 'Tom built three towers in a row. Mo walks round to the back. Which picture does Mo see?';
 
     if (s.stage === 'riddle') {
       v.segs = plain(RIDDLE);
       v.instr = 'Tap the picture you think Mo sees.';
-      pip = ['Mo is walking round my towers to look from behind. Which picture will Mo see? Just try — there is no score for this one.'];
+      cue = ['Mo is walking round my towers to look from behind. Which picture will Mo see? Just try — there is no score for this one.'];
       nextOff = !s.ok;
       hintText = 'Which tower will be on Mo’s left?';
       deco.pick = s.pick1 || null;
@@ -981,15 +981,15 @@ class Component extends DCLogic {
 
     if (s.stage === 'key') {
       var stp = s.step;
-      v.segs = plain('Pip built two rows of towers. Pip looks at them from the front. What does Pip see?');
+      v.segs = plain('Tom built two rows of towers. Tom looks at them from the front. What does Tom see?');
       var KS = [
-        { role: 'Заметить', instr: 'Tap the tower the tall one hides from Pip.', pip: 'Pip looks from the front, low, where the arrow is. One tower hides behind another. Tap it, and I’ll ring it.', hint: 'Put your eye low at the front. What does this tall tower hide?' },
-        { role: 'Проба', instr: 'Tap the squares of the grid to draw what Pip sees. Tap again to empty one.', pip: 'Now draw what Pip sees: one column for each place, as high as its tallest tower. Tap a square to fill it.', hint: 'Which tower is the tallest in this column, front or back?' },
-        { role: 'Вывод', instr: 'Tap the picture Lia sees from behind.', pip: 'Lia walks round to the back. Which of my pictures does Lia see? Tap it.', hint: 'Walk round to the back with your finger. Which tower is on your left now?' },
-        { role: 'Запись', instr: 'Tap a square of the new grid for each tower a bird sees.', pip: 'A bird flies over the town. Draw what it sees, as you would in your notebook: one square for each tower.', hint: 'From above, every tower is one square. Point at each one.' }
+        { role: 'Заметить', instr: 'Tap the tower the tall one hides from Tom.', cue: 'Tom looks from the front, low, where the arrow is. One tower hides behind another. Tap it, and I’ll ring it.', hint: 'Put your eye low at the front. What does this tall tower hide?' },
+        { role: 'Проба', instr: 'Tap the squares of the grid to draw what Tom sees. Tap again to empty one.', cue: 'Now draw what Tom sees: one column for each place, as high as its tallest tower. Tap a square to fill it.', hint: 'Which tower is the tallest in this column, front or back?' },
+        { role: 'Вывод', instr: 'Tap the picture Lia sees from behind.', cue: 'Lia walks round to the back. Which of my pictures does Lia see? Tap it.', hint: 'Walk round to the back with your finger. Which tower is on your left now?' },
+        { role: 'Запись', instr: 'Tap a square of the new grid for each tower a bird sees.', cue: 'A bird flies over the town. Draw what it sees, as you would in your notebook: one square for each tower.', hint: 'From above, every tower is one square. Point at each one.' }
       ];
       var ks = KS[stp - 1];
-      v.instr = ks.instr; pip = [ks.pip]; hintText = ks.hint;
+      v.instr = ks.instr; cue = [ks.cue]; hintText = ks.hint;
       v.showSteps = true;
       var trapRole = s.role === 'trap';
       v.role = trapRole ? 'Ловушка' : ks.role;
@@ -1000,17 +1000,17 @@ class Component extends DCLogic {
 
     if (s.stage === 'fork') {
       var picked = s.forkPick;
-      v.segs = plain('Ben drew Pip’s new building from one side. Where did Ben stand?');
+      v.segs = plain('Ben drew Tom’s new building from one side. Where did Ben stand?');
       if (s.step === 1) {
-        v.instr = 'Where shall Pip look from? Tap your choice in Pip’s panel.';
-        pip = ['Let’s look from each side and lay what we see beside Ben’s picture. Where shall I stand?'];
+        v.instr = 'Where shall Tom look from? Tap your choice in the tutor’s panel.';
+        cue = ['Let’s look from each side and lay what we see beside Ben’s picture. Where shall I stand?'];
         hintText = 'Look at Ben’s tallest column. Where is it from each side?';
         v.hasChoices = true; v.choicesCaption = 'Где стоял Бен?';
         v.choices = FORKS.map(function (f, j) { return choice(f.text, picked === j, f.right ? 'right' : 'wrong', function () { set({ forkPick: j, verdict: null, rings: [], ok: false, role: null }); }); });
         nextLabel = 'Следующий шаг';
       } else {
         v.instr = 'Tap the tower that makes Ben’s left column.';
-        pip = ['Ben stood behind. Which tower makes the left column of his picture? Tap it.'];
+        cue = ['Ben stood behind. Which tower makes the left column of his picture? Tap it.'];
         hintText = 'Ben stands behind. Walk round with your finger: which end is on his left?';
       }
     }
@@ -1020,7 +1020,7 @@ class Component extends DCLogic {
       v.ladder = [0, 1, 2, 3].map(function (j) { return { bg: j === 0 ? '#0071E3' : '#FFFFFF', ring: j > 0 ? 'inset 0 0 0 1.5px #C7C7CC' : 'none' }; });
       v.segs = plain('Tomas built two rows of towers. A tall tower stands at the back. Which picture shows the front?');
       v.instr = 'Paint the grid if it helps: tap a square. Then choose the answer.';
-      pip = ['Your turn. The answer goes in the blue button.'];
+      cue = ['Your turn. The answer goes in the blue button.'];
       nextOff = !s.ok;
       v.showOpts = true; v.optsOpen = !!s.opts; v.optsOpenAttr = s.opts ? 'true' : 'false';
       v.toggleOpts = function () { set({ opts: !s.opts }); };
@@ -1039,7 +1039,7 @@ class Component extends DCLogic {
         v.hasChoices = true; v.choicesCaption = 'Какой приём помог?';
         var TECH = [['draw', 'Draw it'], ['try', 'Try and check'], ['count-in-order', 'Count in order']];
         v.choices = TECH.map(function (t) { return choice(t[1], s.tech === t[0], 'neutral', function () { set({ tech: t[0] }); }); });
-        if (s.tech) { pip = ['Good. That trick goes with you to the next task.']; }
+        if (s.tech) { cue = ['Good. That trick goes with you to the next task.']; }
       }
     }
 
@@ -1058,7 +1058,7 @@ class Component extends DCLogic {
           pressed: on ? 'true' : 'false', ring: on ? (j === 0 ? '0 0 0 3px #34C759' : '0 0 0 3px #FF9F0A') : '0 0 0 0.5px rgba(0,0,0,0.06)',
           pick: function () { set({ recog: j }); } };
       });
-      pip = ['Which task is like today’s? No need to solve it — just tap it.'];
+      cue = ['Which task is like today’s? No need to solve it — just tap it.'];
       nextOff = !s.ok;
       hintText = 'Look for a building, and someone looking at it.';
       if (s.ok) {
@@ -1073,10 +1073,10 @@ class Component extends DCLogic {
         v.segs = plain(RIDDLE);
         var b1 = s.step === 1;
         v.instr = b1 ? 'Tap the tower Mo sees on his left.' : 'Tap the picture Mo sees.';
-        pip = [b1 ? 'Mo again! First: which tower is on Mo’s left? Tap it.' : 'Now which picture does Mo see? Tap it.'];
+        cue = [b1 ? 'Mo again! First: which tower is on Mo’s left? Tap it.' : 'Now which picture does Mo see? Tap it.'];
         hintText = b1 ? 'Walk round to the back with your finger. Which tower is on your left now?' : 'Mo’s left column is the tower you ringed. Which picture starts with a column that high?';
         if (s.ok && !b1) {
-          pip = ['Why B? Tell your grown-up — or choose the reason.'];
+          cue = ['Why B? Tell your grown-up — or choose the reason.'];
           v.hasChoices = true; v.choicesCaption = 'Почему B?';
           var EX = [['From behind, left and right swap places', 'right'], ['The tallest tower is the biggest', 'wrong'], ['I guessed', 'wrong'], ['I told my grown-up', 'right']];
           v.choices = EX.map(function (e, j) { return choice(e[0], s.explain === j, e[1], function () { set({ explain: j }); }); });
@@ -1090,7 +1090,7 @@ class Component extends DCLogic {
         v.segs = plain('Your trick box');
         v.hasInstr = false;
         v.showTrick = true;
-        pip = ['A new trick for your box: Draw it. Put your eye where the person stands, and draw what they see on squares.'];
+        cue = ['A new trick for your box: Draw it. Put your eye where the person stands, and draw what they see on squares.'];
       }
     }
 
@@ -1100,7 +1100,7 @@ class Component extends DCLogic {
     if (P) {
       var sc = sceneOf(s), progNow = self.progOf(s), names = THING_ARIA[sc.scene] || {}, chosen = (s.chosen || {})[s.stage] || null;
       v.showPanel = true;
-      v.widgetAria = 'Виджет «Тела»: башни из кубиков' + (sc.eye ? ', взгляд ' + { front: 'спереди', right: 'справа', back: 'сзади' }[sc.eye] : '') + (Object.keys(P.parts).some(isThing) ? ', коробка Пипа' : '');
+      v.widgetAria = 'Виджет «Тела»: башни из кубиков' + (sc.eye ? ', взгляд ' + { front: 'спереди', right: 'справа', back: 'сзади' }[sc.eye] : '') + (Object.keys(P.parts).some(isThing) ? ', ряд вариантов' : '');
       Object.assign(G, { W: P.W, H: P.H, polys: P.polys, rects: P.rects, texts: P.texts });
       var holds = function (id) { return progNow.some(function (m) { return m.place === id; }); };
       var takes = this.tapIds(s, P);
@@ -1140,12 +1140,12 @@ class Component extends DCLogic {
     // On the phone the panel may be taller than the room under the statement: the sheet scrolls, as it does, and the ink covers what it scrolls to.
     v.inkH = phone ? Math.max(L.sheetH, 210 + G.H) + 'px' : '100%';
 
-    if (isEnd) { pip = ['Well done! You walked round the towers in your head — and drew what each friend sees.']; }
+    if (isEnd) { cue = ['Well done! You walked round the towers in your head — and drew what each friend sees.']; }
 
-    v.bubbles = pip.map(function (t) { return { text: t }; });
+    v.bubbles = cue.map(function (t) { return { text: t }; });
     if (s.hint && hintText && !s.ok) { v.bubbles.push({ text: hintText }); }
     v.pointing = pointAt.length > 0;
-    v.pointText = 'макет · Пип вызвал у виджета highlight(' + pointAt.map(function (id) { return '"' + id + '"'; }).join(', ') + ')';
+    v.pointText = 'макет · наставник вызвал у виджета highlight(' + pointAt.map(function (id) { return '"' + id + '"'; }).join(', ') + ')';
 
     var V = s.verdict;
     var VC = { ok: ['#E3F5E8', '#1F7A35'], no: ['#FFF1EB', '#C93400'], info: ['#F2F2F7', '#6E6E73'], keep: ['#E5F0FF', '#0058B8'] };

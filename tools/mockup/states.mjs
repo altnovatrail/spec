@@ -600,7 +600,7 @@ export const STATES = [
     run: (t) => cont(t),
   },
 
-  // The interactive lesson on the sheet, grade 1 of the course "Olympiad Maths": six stages, Pip's panel neutral to a grown-up.
+  // The interactive lesson on the sheet, grade 1 of the course "Olympiad Maths": six stages, the tutor's panel neutral.
   { name: "home-course-signs", title: "Home, the course's card on grade 1: its lesson Find it by its signs, open", from: "home", shows: "Find it by its signs", run: toSigns },
   { name: "signs-riddle", title: "The lesson on the sheet, Riddle: the Bips, the not-Bips and five cards to guess among, in one panel of the widget", from: "home-course-signs", shows: "Which of the five is a Bip?", run: (t) => t.v().mods[0].open() },
   { name: "signs-riddle-picked", title: "Riddle, a card tapped: my pick, kept with no score, and Next", from: "signs-riddle", shows: "You chose E.", run: (t) => sg(t).W.cards.find((c) => c.id === "E").pick() },
@@ -900,7 +900,7 @@ export const STATES = [
   { name: "later-help", title: "Later: a child's Help in the profile's menu, outside the PIN", slice: "later", from: "later-switch", shows: "call a helpline", run: (t) => t.v().hs.openHelp() },
   { name: "later-grownups", title: "Later: Settings, the PIN inside the profile's menu", slice: "later", from: "later-switch", shows: "Enter the PIN", run: (t) => t.v().hs.openSettings() },
   { name: "later-settings", title: "Later: Settings past the PIN, a child's page", slice: "later", from: "later-grownups", shows: "Learner", run: (t) => { pinIn(t); t.v().st.profiles.find((p) => p.name === t.v().me.name).open(); } },
-  { name: "later-pip", title: "Later: Pip, a child's tutor", slice: "later", from: "later-home", shows: "Hi, I’m Pip", run: (t) => (t.v().openCamera(), t.v().capture(), t.settle(), t.v().start(), t.c.openChat()) },
+  { name: "later-tutor", title: "Later: a child's tutor, with no name", slice: "later", from: "later-home", shows: "the tutor helps you find the answer", run: (t) => (t.v().openCamera(), t.v().capture(), t.settle(), t.v().start(), t.c.openChat()) },
   { name: "later-kinds", title: "Later: the canvas kinds of other authors", slice: "later", from: "later-home", shows: "Number line", run: (t) => (t.v().openCamera(), t.v().capture(), t.settle(), t.v().start(), t.v().toggleMore()) },
   // Juniper, whose age category the deployment admits no AI for: Enumeration, whose tasks the tutor alone reads, has none for her.
   {
@@ -945,13 +945,13 @@ export const STATES = [
       card.dots.find((d) => d.name === "Enumeration").at();
     },
   },
-  // The interactive lesson on a child's profile: Pip leads it.
+  // The interactive lesson on a child's profile: the tutor leads it, neutral as to a grown-up.
   {
     name: "later-signs-key-2-hint",
-    title: "Later: the lesson on a child's profile, Key step 2 with Hint — Pip leads it, and Pip shows card A",
+    title: "Later: the lesson on a child's profile, Key step 2 with Hint — the tutor shows card A",
     slice: "later",
     from: "later-home",
-    shows: "Pip shows",
+    shows: "Point at each card and ask: horns?",
     run: (t) => {
       toSigns(t);
       t.v().mods[0].open();

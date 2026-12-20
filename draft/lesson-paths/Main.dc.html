@@ -69,7 +69,7 @@ body{margin:0}
 <sc-for list="{{G.shown}}" as="sh" hint-placeholder-count="0">
 <div aria-hidden="true" style="position: absolute; left: {{sh.x}}px; top: {{sh.y}}px; width: {{sh.w}}px; height: {{sh.h}}px; box-sizing: border-box; border-radius: 10px; border: 2.5px dashed #0071E3; pointer-events: none"></div>
 <sc-if value="{{sh.hasTag}}" hint-placeholder-val="{{ false }}">
-<span style="position: absolute; left: {{sh.tagX}}px; top: {{sh.tagY}}px; transform: translateX(-50%); white-space: nowrap; font-size: 11px; font-weight: 700; line-height: 14px; padding: 2px 7px; border-radius: 999px; background: #0071E3; color: #FFFFFF; pointer-events: none; z-index: 1">Пип показывает</span>
+<span style="position: absolute; left: {{sh.tagX}}px; top: {{sh.tagY}}px; transform: translateX(-50%); white-space: nowrap; font-size: 11px; font-weight: 700; line-height: 14px; padding: 2px 7px; border-radius: 999px; background: #0071E3; color: #FFFFFF; pointer-events: none; z-index: 1">Подсказка</span>
 </sc-if>
 </sc-for>
 <sc-if value="{{G.hasSay}}" hint-placeholder-val="{{ false }}">
@@ -172,8 +172,8 @@ body{margin:0}
 <div style="display: flex; align-items: center; gap: 10px">
 <span style="flex: none; width: {{L.avatar}}px; height: {{L.avatar}}px; border-radius: 50%; overflow: hidden; display: flex"><svg width="{{L.avatar}}" height="{{L.avatar}}" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#FFE3C2"></circle><path d="M7.5 6.5L17 13l-7.5 6.5z" fill="#F76707"></path><path d="M32.5 6.5L23 13l7.5 6.5z" fill="#F76707"></path><path d="M9.4 9.7l5.1 3.6-4 3.5z" fill="#FFD8A8"></path><path d="M30.6 9.7l-5.1 3.6 4 3.5z" fill="#FFD8A8"></path><path d="M7 20.5C7 14.5 12.5 11.5 20 11.5s13 3 13 9c0 6.5-6 12-13 12s-13-5.5-13-12z" fill="#F76707"></path><path d="M7.6 22.5c3.9-.5 8.9 1.5 12.4 6 3.5-4.5 8.5-6.5 12.4-6-1.4 6-6.4 10-12.4 10s-11-4-12.4-10z" fill="#FFFFFF"></path><circle cx="15" cy="20.3" r="1.7" fill="#1D1D1F"></circle><circle cx="25" cy="20.3" r="1.7" fill="#1D1D1F"></circle><ellipse cx="20" cy="28.4" rx="1.9" ry="1.4" fill="#1D1D1F"></ellipse></svg></span>
 <div style="flex: 1; min-width: 0; display: flex; flex-direction: column">
-<span style="font-size: 17px; font-weight: 700; line-height: 20px">Пип</span>
-<span style="font-size: 12.5px; line-height: 16px; color: #6E6E73">{{v.pipSub}}</span>
+<span style="font-size: 17px; font-weight: 700; line-height: 20px">Наставник</span>
+<span style="font-size: 12.5px; line-height: 16px; color: #6E6E73">{{v.cueSub}}</span>
 </div>
 <button type="button" aria-label="Прочитать вслух" style="flex: none; width: 44px; height: 44px; border: 0; border-radius: 22px; background: rgba(0,113,227,0.10); color: #0071E3; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"></path><path d="M15.5 9.2a4 4 0 0 1 0 5.6"></path><path d="M18.2 6.6a7.6 7.6 0 0 1 0 10.8"></path></svg></button>
 </div>
@@ -855,7 +855,7 @@ class Component extends DCLogic {
     var ST = [
       { key: 'riddle', name: 'Загадка', desc: 'нажми полоску, как думаешь — без оценки', mins: '2 мин', chip: { bg: '#FFF0E0', fg: '#A14700' } },
       { key: 'key', name: 'Ключ', desc: 'проведи улитку по клеткам, нажми цветок, зачеркни стрелки', mins: '5 мин', chip: { bg: '#E5F0FF', fg: '#0058B8' } },
-      { key: 'fork', name: 'Развилка', desc: 'выбери первый шаг — Пип скажет, сколько осталось', mins: '2 мин', chip: { bg: '#E5F0FF', fg: '#0058B8' } },
+      { key: 'fork', name: 'Развилка', desc: 'выбери первый шаг — урок скажет, сколько осталось', mins: '2 мин', chip: { bg: '#E5F0FF', fg: '#0058B8' } },
       { key: 'solo', name: 'Сам', desc: 'задачи на листе, лесенка подсказок', mins: '4 мин', chip: { bg: '#E3F5E8', fg: '#1F7A35' } },
       { key: 'recog', name: 'Узнай', desc: 'найди похожую задачу, не решая', mins: '1 мин', chip: { bg: '#E3F5E8', fg: '#1F7A35' } },
       { key: 'box', name: 'Шкатулка', desc: 'зачеркни неверные полоски, объясни, сохрани приём', mins: '1 мин', chip: { bg: '#F1EBFD', fg: '#5B2FB0' } }
@@ -895,7 +895,7 @@ class Component extends DCLogic {
       showBoard: false, showThumbs: false, thumbs: [], showSigns: false, signs: [],
       showTrick: false, widgetAria: '', isEnd: isEnd, notEnd: !isEnd, showOpts: false, optsOpen: false, optsOpenAttr: 'false', opts: [], toggleOpts: null,
       doneChips: ST.map(function (x) { return { text: x.name }; }),
-      pipSub: isEnd ? 'урок пройден' : ('ведёт урок · ' + cur.name),
+      cueSub: isEnd ? 'урок пройден' : ('ведёт урок · ' + cur.name),
       showSteps: false, stepN: s.step, stepBars: [], role: '', roleBg: '#E5F0FF', roleFg: '#0058B8',
       bubbles: [], callAdult: false,
       pointing: false, pointText: '', hasChoices: false, choicesCaption: '', choices: [], hasTold: false, tell: null, toldText: '', toldBg: '', toldFg: '', toldPressed: 'false'
@@ -911,13 +911,13 @@ class Component extends DCLogic {
 
     var deco = { pick: null };
     var sc = sceneOf(s);
-    var pip = [], hintText = '', nextLabel = 'Дальше', nextOff = false, afterOk = [];
+    var cue = [], hintText = '', nextLabel = 'Дальше', nextOff = false, afterOk = [];
     var RIDDLE_Q = 'Which strip brings the robot to the gift without stepping on a rock?';
 
     if (s.stage === 'riddle') {
       v.stmt = RIDDLE_Q;
       v.instr = 'Tap the strip you think works.';
-      pip = ['My robot follows a strip of arrows, one square for each. Which strip gets it to the gift without bumping a rock? Just try — there is no score for this one.'];
+      cue = ['My robot follows a strip of arrows, one square for each. Which strip gets it to the gift without bumping a rock? Just try — there is no score for this one.'];
       nextOff = !s.ok;
       hintText = 'Put a finger on the robot and walk a strip, arrow by arrow.';
       deco.pick = s.pick1 ? 'option-' + s.pick1 : null;
@@ -925,15 +925,15 @@ class Component extends DCLogic {
 
     if (s.stage === 'key') {
       var stp = s.step;
-      v.stmt = 'Pip’s snail does every arrow of the strip, one square for each: right, right, down, down, left. On which flower does it stop?';
+      v.stmt = 'Tom’s snail does every arrow of the strip, one square for each: right, right, down, down, left. On which flower does it stop?';
       var KS = [
-        { role: 'Заметить', instr: 'Tap the square the first arrow takes the snail to.', pip: 'My snail follows the arrows, one square for each. Where does the first arrow take it? Tap that square — the board draws the snail’s trail.', hint: 'Which way does the first arrow point? One square that way.' },
-        { role: 'Проба', instr: 'Tap a square for each of arrows 2, 3 and 4.', pip: 'Go on: say each arrow aloud and tap its square. Stop after arrow 4.', hint: 'Say each arrow aloud as you tap its square.' },
-        { role: 'Вывод', instr: 'Tap the flower the snail stops on.', pip: 'One arrow is left. Where does the snail stop? Tap that flower.', hint: 'Which way does the last arrow point? Go one square that way from the snail.' },
-        { role: 'Запись', instr: 'Tap each arrow whose square is on the trail, to cross it out.', pip: 'The snail did the last arrow — here it is on the tulip. In your notebook you cross out each arrow once it is done: tap each arrow here.', hint: 'Put a finger on arrow 1. Is its square on the trail?' }
+        { role: 'Заметить', instr: 'Tap the square the first arrow takes the snail to.', cue: 'My snail follows the arrows, one square for each. Where does the first arrow take it? Tap that square — the board draws the snail’s trail.', hint: 'Which way does the first arrow point? One square that way.' },
+        { role: 'Проба', instr: 'Tap a square for each of arrows 2, 3 and 4.', cue: 'Go on: say each arrow aloud and tap its square. Stop after arrow 4.', hint: 'Say each arrow aloud as you tap its square.' },
+        { role: 'Вывод', instr: 'Tap the flower the snail stops on.', cue: 'One arrow is left. Where does the snail stop? Tap that flower.', hint: 'Which way does the last arrow point? Go one square that way from the snail.' },
+        { role: 'Запись', instr: 'Tap each arrow whose square is on the trail, to cross it out.', cue: 'The snail did the last arrow — here it is on the tulip. In your notebook you cross out each arrow once it is done: tap each arrow here.', hint: 'Put a finger on arrow 1. Is its square on the trail?' }
       ];
       var ks = KS[stp - 1];
-      v.instr = ks.instr; pip = [ks.pip]; hintText = ks.hint;
+      v.instr = ks.instr; cue = [ks.cue]; hintText = ks.hint;
       v.showSteps = true;
       var trapRole = s.role === 'trap';
       v.role = trapRole ? 'Ловушка' : ks.role;
@@ -947,8 +947,8 @@ class Component extends DCLogic {
       v.stmt = 'The hedgehog steps up, down, left or right, never onto a rock. What is the fewest steps to the apple?';
       // The fork's step, then the walk on from A1, a step of its own once Up is chosen and the child walks on.
       var walking = fp === 'up' && (fw.length > 2 || s.ok || (!!s.verdict && s.verdict.kind !== 'keep'));
-      v.instr = fp === 'up' ? 'Tap the squares to walk the hedgehog on to the apple.' : 'Which way first? Tap your choice in Pip’s panel.';
-      pip = [walking ? 'Up it is. Now walk the hedgehog on to the apple, square by square.' : 'My hedgehog wants the apple, but two rocks are in the way. Which way first? Try one — I’ll count the steps left.'];
+      v.instr = fp === 'up' ? 'Tap the squares to walk the hedgehog on to the apple.' : 'Which way first? Tap your choice in the tutor’s panel.';
+      cue = [walking ? 'Up it is. Now walk the hedgehog on to the apple, square by square.' : 'My hedgehog wants the apple, but two rocks are in the way. Which way first? Try one — I’ll count the steps left.'];
       hintText = fp === 'up' ? 'The rocks stand in the middle. Which square next to the hedgehog is free?' : 'The rock is in the way. Which way round is shorter?';
       // The walk is a step of its own: once it starts, the fork's options are gone, as in the lesson.
       v.hasChoices = !walking; v.choicesCaption = 'Куда сначала?';
@@ -960,7 +960,7 @@ class Component extends DCLogic {
       v.ladder = [0, 1, 2, 3].map(function (j) { return { bg: j === 0 ? '#0071E3' : '#FFFFFF', ring: j > 0 ? 'inset 0 0 0 1.5px #C7C7CC' : 'none' }; });
       v.stmt = 'Each step moves the penguin one square up, down, left or right. What is the fewest steps to the fish?';
       v.instr = 'Walk the penguin if it helps: tap a square next to it. The pen is for your notes. Then choose the answer.';
-      pip = ['Your turn. The answer goes in the blue button.'];
+      cue = ['Your turn. The answer goes in the blue button.'];
       nextOff = !s.ok;
       v.showOpts = true; v.optsOpen = !!s.opts; v.optsOpenAttr = s.opts ? 'true' : 'false';
       v.toggleOpts = function () { set({ opts: !s.opts }); };
@@ -979,7 +979,7 @@ class Component extends DCLogic {
         v.hasChoices = true; v.choicesCaption = 'Какой приём помог?';
         var TECH = [['draw', 'Draw it'], ['point', 'Point and say'], ['count-in-order', 'Count in order']];
         v.choices = TECH.map(function (t) { return choice(t[1], s.tech === t[0], 'neutral', function () { set({ tech: t[0] }); }); });
-        if (s.tech) { pip = ['Good. That trick goes with you to the next task.']; }
+        if (s.tech) { cue = ['Good. That trick goes with you to the next task.']; }
       }
     }
 
@@ -998,7 +998,7 @@ class Component extends DCLogic {
           pressed: on ? 'true' : 'false', ring: on ? (j === 0 ? '0 0 0 3px #34C759' : '0 0 0 3px #FF9F0A') : '0 0 0 0.5px rgba(0,0,0,0.06)',
           pick: function () { set({ recog: j }); } };
       });
-      pip = ['Which task is like today’s? No need to solve it — just tap it.'];
+      cue = ['Which task is like today’s? No need to solve it — just tap it.'];
       nextOff = !s.ok;
       hintText = 'Look for a walker on a board of squares.';
       if (s.ok) {
@@ -1011,10 +1011,10 @@ class Component extends DCLogic {
       if (!s.boxed) {
         v.stmt = RIDDLE_Q;
         v.instr = 'Tap each strip that fails, to cross it out.';
-        pip = ['The robot’s strips again! Walk each strip with your finger, and cross out the ones that fail.'];
+        cue = ['The robot’s strips again! Walk each strip with your finger, and cross out the ones that fail.'];
         hintText = 'Where are the rocks? Does a way step on one?';
         if (s.ok) {
-          pip = ['Why A? Tell your grown-up — or choose the reason.'];
+          cue = ['Why A? Tell your grown-up — or choose the reason.'];
           v.hasChoices = true; v.choicesCaption = 'Почему A?';
           // The reasons are the step's fork, its last option the grown-up told, right as the first.
           var EX = [['I walked every square and looked for rocks', 'right'], ['It ended at the gift', 'wrong'], ['It was the shortest', 'wrong'], ['I told my grown-up', 'right']];
@@ -1029,7 +1029,7 @@ class Component extends DCLogic {
         v.stmt = 'Your trick box';
         v.hasInstr = false;
         v.showTrick = true;
-        pip = ['A new trick for your box: Draw it. It works whenever a walker follows arrows or looks for a way on a board.'];
+        cue = ['A new trick for your box: Draw it. It works whenever a walker follows arrows or looks for a way on a board.'];
       }
     }
 
@@ -1111,12 +1111,12 @@ class Component extends DCLogic {
       G.hasSay = !!s.say; G.say = s.say || '';
     }
 
-    if (isEnd) { pip = ['Well done! You walked every square — and crossed out each arrow once it was done.']; }
+    if (isEnd) { cue = ['Well done! You walked every square — and crossed out each arrow once it was done.']; }
 
-    v.bubbles = pip.map(function (t) { return { text: t }; });
+    v.bubbles = cue.map(function (t) { return { text: t }; });
     if (s.hint && hintText && !s.ok) { v.bubbles.push({ text: hintText }); }
     v.pointing = pointAt.length > 0;
-    v.pointText = 'макет · Пип вызвал у виджета highlight(' + pointAt.map(function (id) { return '"' + id + '"'; }).join(', ') + ')';
+    v.pointText = 'макет · наставник вызвал у виджета highlight(' + pointAt.map(function (id) { return '"' + id + '"'; }).join(', ') + ')';
 
     var V = s.verdict;
     var VC = { ok: ['#E3F5E8', '#1F7A35'], no: ['#FFF1EB', '#C93400'], info: ['#F2F2F7', '#6E6E73'], keep: ['#E5F0FF', '#0058B8'] };

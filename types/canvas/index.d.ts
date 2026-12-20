@@ -1538,8 +1538,8 @@ export interface CanvasElement extends HTMLElement {
   /**
    * Sends a step's hint, one call of a handle of the class `show` from the step's `hint`, as a batch
    * of its own, as `callWidget` does, and once it is done outlines the parts its `arguments.parts`
-   * names among the widget's parts — a dashed outline round each, over the widget, labelled "Pip
-   * shows" in the element's language —, as the shell's handles of the class `show` name them; a call
+   * names among the widget's parts — a dashed outline round each, over the widget, labelled
+   * "Hint" in the element's language —, as the shell's handles of the class `show` name them; a call
    * that names none outlines nothing. The outline holds while the part has not changed since the
    * call, and goes with a new view, a new picture or words, a new widget, a "right" of `checkMarks`
    * or another hint; one that comes back after any of them outlines nothing. That the handle is of

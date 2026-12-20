@@ -1,6 +1,6 @@
 # The interactive lesson on the sheet
 
-A mockup of 2026-12-03 of a lesson the platform does not have yet. It is the first interactive lesson of the course "Olympiad Maths", grade 1, on the topic `attributes` — "Find it by its signs". The child does the lesson with a pen on the sheet, the same sheet a task is solved on. They mark the signs in a question — underline or circle them, any mark —, cross out the creatures that fail a sign, circle the one that is left, and fill a table of ✓ and ✗. When the child presses «Проверить», a program on the device reads the marks at once, with no AI, and Pip says «Верно» or «Пока нет», with a ring where to look again. The reasoning is drawn. A single choice among options — a guess, the class of a task, the final answer — is a tap. Every component the child works with on the sheet — the cards to choose or to mark, the table of signs, the cards of tasks — is one standard widget, «Карточки», in one panel, with handles over MCP, so that the AI can act on it as the child does.
+A mockup of 2026-12-03 of a lesson the platform does not have yet. It is the first interactive lesson of the course "Olympiad Maths", grade 1, on the topic `attributes` — "Find it by its signs". The child does the lesson with a pen on the sheet, the same sheet a task is solved on. They mark the signs in a question — underline or circle them, any mark —, cross out the creatures that fail a sign, circle the one that is left, and fill a table of ✓ and ✗. When the child presses «Проверить», a program on the device reads the marks at once, with no AI, and the lesson says «Верно» or «Пока нет», with a ring where to look again. The reasoning is drawn. A single choice among options — a guess, the class of a task, the final answer — is a tap. Every component the child works with on the sheet — the cards to choose or to mark, the table of signs, the cards of tasks — is one standard widget, «Карточки», in one panel, with handles over MCP, so that the AI can act on it as the child does.
 
 The author asked for it after reading the research «Урок олимпиадных задач», [course/lesson-research.html](../course/lesson-research.html). The research, the author's eight answers that follow it, and the rule "the reasoning is drawn, a single choice is tapped" are what this lesson is built on. The rule came from the author's two reviews of the mockup, on the same day.
 
@@ -27,7 +27,7 @@ Every place of `at` renders on both devices through spec's own runtime of `tools
 
 ## The lesson
 
-About 15 minutes, in six stages. An adult sits beside the child, but the child can pass the lesson alone. Pip, the learner's buddy, leads it with a small story. The words of the lesson and of Pip are English, the module's language; the interface is Russian, as `app` is.
+About 15 minutes, in six stages. An adult sits beside the child, but the child can pass the lesson alone. The lesson comes with a small story. The words of the lesson are English, the module's language; the interface is Russian, as `app` is.
 
 | Stage | What the child does | How | What is checked | Evidence for the learner model |
 |---|---|---|---|---|
@@ -40,7 +40,7 @@ About 15 minutes, in six stages. An adult sits beside the child, but the child c
 
 **The steps of Ключ**, on the question "Which creature has **horns** but **no hat**?", with five creatures A–E: A horns and hat, B horns, C hat, D neither, E horns and hat.
 
-| Step | Role | The child | Right | A wrong mark and Pip's answer |
+| Step | Role | The child | Right | A wrong mark and the lesson's answer |
 |---|---|---|---|---|
 | 1 | Заметь | marks the two signs in the question, any way — underline, circle, a wave over the word; a word lights up under the marker as soon as the stroke lands | both `horns` and `no hat` marked | one of them: "Horns, yes. And what does the question say about the hat? Mark that too." |
 | 2 | Попробуй | taps every creature without horns: it fades under an even cross, and a second tap brings it back; the pen is scratch | C and D tapped, no other | a horned one tapped, ringed: "A has horns. Tap only the ones without horns." |
@@ -70,12 +70,12 @@ The technique the lesson gives is `mark-off`, "Tick them off", of the module's t
     - in Узнай, the three cards of tasks and, after the right tap, the signs of the class.
   - A tap on a card is the widget's move: the choice of Загадка and of Узнай.
   - The pen draws over the widget, on the sheet. The widget reports where each of its parts is — a card, a cell, a group —, and those are the places the marks are read against, beside the words of the statement on the tracing paper.
-  - Its handles are MCP tools the AI calls on it as the learner acts on it. `show` outlines a part in dashed blue with «Пип показывает»; `rewind` takes the step back to its start; `solve` stays shut to a child.
-  - In the mockup «Подсказка» calls `show`: on Ключ step 2 Pip shows card A, at step 3 card A, at step 4 the cells of row A, in Развилка card A, in Загадка and Шкатулка the group of Bips.
+  - Its handles are MCP tools the AI calls on it as the learner acts on it. `show` outlines a part in dashed blue with «Подсказка»; `rewind` takes the step back to its start; `solve` stays shut to a child.
+  - In the mockup «Подсказка» calls `show`: on Ключ step 2 the tutor shows card A, at step 3 card A, at step 4 the cells of row A, in Развилка card A, in Загадка and Шкатулка the group of Bips.
 - **«Проверить».**
-  - It is the primary button of Pip's panel on a stage drawn with the pen. On an empty sheet it says «Сначала отметь на листе: обведи, зачеркни или подчеркни.» and checks nothing.
+  - It is the primary button of the tutor's panel on a stage drawn with the pen. On an empty sheet it says «Сначала отметь на листе: обведи, зачеркни или подчеркни.» and checks nothing.
   - Otherwise the device reads the marks and the verdict comes at once: no wait, no sweep and no call to a server.
-  - «Верно» is green; then the primary button becomes «Дальше», «Следующий шаг» in Ключ. «Пока нет» is orange, with Pip's words, and an orange ring round each place to look at again. The mark on the sheet is never corrected.
+  - «Верно» is green; then the primary button becomes «Дальше», «Следующий шаг» in Ключ. «Пока нет» is orange, with the lesson's words, and an orange ring round each place to look at again. The mark on the sheet is never corrected.
 - **Taps on the cards.** At steps 2 and 3 of Ключ a card is a button: a tap that does not move puts the program's crossing on it — the card faded under an even cross —, a second tap takes it off; a card out at step 2 stays out at step 3 and takes no tap. The pen still draws there, as scratch, and no stroke on a card is read. Once step 3 is right, the program rings B, the card left, which stays ringed at step 4. Шкатулка sifts the same way: a tap takes a not-Bip out, a tap on C, the Bip, gives «Пока нет», and once the step is right the program rings C. Only the cards to sift take a tap — on Шкатулка the five under «A to E», never the Bips and not-Bips over them, which are the clue: a tap there does nothing. Each step of taps names the parts that take them, `tap_on`.
 - **Rings by a tap.** In Развилка a card is a button too: a tap puts the program's ring round it, green as the ring of B, a second takes it off, and the child rings as many cards as they choose. The pen draws there as scratch — the child's own way, a table or crossings — and no stroke on a card is read. Ringing C, spotted but one-eyed, is the trap: «Пока нет», the trap on the step's chip, and the orange ring round C.
 - **Taps in the table.** At step 4 of Ключ a cell of the table is a button: a tap puts the program's ✓ in it, a second turns it to ✗, a third empties it — a cell told by a tap, not by the count of the pen's strokes, which a ✓ drawn in two strokes could fool. The cards stay as steps 2 and 3 left them, taking no tap, and the step judges the cells alone. The pen is scratch there too.
@@ -85,13 +85,13 @@ The technique the lesson gives is `mark-off`, "Tick them off", of the module's t
   - In Загадка the chosen creature gets a blue ring and «мой выбор», and «Дальше» opens.
   - The answer of Сам sits in the round blue button of the answer options at the sheet's bottom right, as on a task of the module in `app`. It opens the options A–E, and the key checks the one tapped. A wrong option turns orange and struck out, and stays so; its creature on the sheet gets the orange ring.
   - In Узнай the tapped task gets a green or an orange ring; the right one shows the signs of the class.
-- **Pip's panel.**
-  - It holds Pip with "ведёт урок · <stage>", and the button to read aloud.
+- **The tutor's panel.**
+  - It holds the tutor with "ведёт урок · <stage>", and the button to read aloud.
   - In Ключ it also holds "Шаг n из 4", four bars and the role chip.
-  - Then come Pip's lines, the verdict and the choices, and at the bottom «Подсказка» and the primary button.
+  - Then come the lesson's lines, the verdict and the choices, and at the bottom «Подсказка» and the primary button.
   - On the phone, the panel is a sheet from the bottom, 330 high.
 - **Hints.**
-  - «Подсказка», before a verdict, gives the step's leading question once — on Ключ step 2: "Point at each card and ask: horns?" —, and Pip shows its part on the widget.
+  - «Подсказка», before a verdict, gives the step's leading question once — on Ключ step 2: "Point at each card and ask: horns?" —, and the tutor shows its part on the widget.
   - In Сам a wrong answer gives the rung of the ladder by the number of wrong answers: 1 "Is there another card like the one you chose?", 2 "Look for a sign that every card has but one.", 3 "Take just two cards. How are they alike?".
   - After the third wrong answer the panel adds «Позови взрослого — решите эту задачу вместе.». The documents win: from the fourth wrong answer the program offers a child to call an adult or to show the solution.
 - **Stages.** The line under the lesson's title, «Загадка · 1 из 6», opens a pop-over of the six stages, each with what the child does and its minutes. A stage passed and the current one can be opened from it, afresh; a stage after the current one is shut, a lock in place of its number.
@@ -101,10 +101,10 @@ The technique the lesson gives is `mark-off`, "Tick them off", of the module's t
   - After «Верно» the child picks why C is a Bip, of three, or presses «Я рассказал(а) взрослому». Either opens «Положить приём в шкатулку».
   - The card of the technique follows: its title, what it does, a drawing of a table in the child's hand, when it helps and an example.
 - **The end.**
-  - Over the whole screen, with no sheet and no Pip's panel: the sky of the way in with «Урок пройден» and the six stages ticked, the new technique rising out of the box — its title, «новый» and its picture — with what it does on the box's front under «Приём в шкатулке», and «На главную».
+  - Over the whole screen, with no sheet and no the tutor's panel: the sky of the way in with «Урок пройден» and the six stages ticked, the new technique rising out of the box — its title, «новый» and its picture — with what it does on the box's front under «Приём в шкатулке», and «На главную».
   - Neither the box of techniques nor the adult's card opens from the end. The box — the technique of each lesson of the module passed, in the order of the lessons, each with its picture — opens from «Приёмы» in the top row of the page of the module's lessons. The adult's card opens from «Для взрослого» at the foot of the lesson's stages, the pop-over of the line under its title, at every stage and on the end, with no PIN; on the end the stages are a list with no action. The adult's card holds today's idea, what the child marks in the lesson, how to draw it on paper, how to spot such a task, ask don't tell, frequent mistakes and what to say, please don't, a game of five minutes with no screen, how to praise, and a link to the module's memo.
 - **The phone.** It is 390 × 844: the sheet at 68, 72, 306 × 430 beside the tool bar, with smaller cards, a table of 30 + 76 + 76 by 28, and the pop-overs as sheets from the bottom.
-- **Only in the mockup.** The buttons «макет · нарисовать за ребёнка», «с ошибкой» and «верно», under Pip's lines, draw a typical mistake or the right marks on the sheet. In Сам they also choose an answer. The boards use them to show a drawn sheet. So are the grey tag «макет · виджет «Карточки» · MCP» on the panel's edge and the grey line «макет · Пип вызвал у виджета show(A)» in Pip's panel. The app has none of them.
+- **Only in the mockup.** The buttons «макет · нарисовать за ребёнка», «с ошибкой» and «верно», under the lesson's lines, draw a typical mistake or the right marks on the sheet. In Сам they also choose an answer. The boards use them to show a drawn sheet. So are the grey tag «макет · виджет «Карточки» · MCP» on the panel's edge and the grey line «макет · наставник вызвал у виджета show(A)» in the tutor's panel. The app has none of them.
 
 ## What the documents hold
 
@@ -133,7 +133,7 @@ The technique the lesson gives is `mark-off`, "Tick them off", of the module's t
 
 ## What the author decided
 
-**Who reads the marks.** The author decided it at the mockup, and on the stand: a step is deterministic or checked by AI alone. A choice among given parts is a tap, and a word of the question is marked with the pen, the marker showing at once what was chosen; a drawing is read by AI alone. The program reads no drawing on a part: on the stand a child crossed A out, circled B and struck C, D and E with one line, and the program read A as out. Of the prototypes of the sifting (https://claude.ai/artifact/S2pGVYxLxQLeWNMPMJN42f) the author chose the tap; Pip asking card by card, a tray and the pen read by AI were rejected. No step of the lesson reads the pen on the cards now; the reading below is the reader's, which stays in the mockup and in `canvas`:
+**Who reads the marks.** The author decided it at the mockup, and on the stand: a step is deterministic or checked by AI alone. A choice among given parts is a tap, and a word of the question is marked with the pen, the marker showing at once what was chosen; a drawing is read by AI alone. The program reads no drawing on a part: on the stand a child crossed A out, circled B and struck C, D and E with one line, and the program read A as out. Of the prototypes of the sifting (https://claude.ai/artifact/S2pGVYxLxQLeWNMPMJN42f) the author chose the tap; the lesson asking card by card, a tray and the pen read by AI were rejected. No step of the lesson reads the pen on the cards now; the reading below is the reader's, which stays in the mockup and in `canvas`:
 - A program on the device, in `canvas`, reads the marks made on the places — the widget's parts, a card, a cell, a group, and the statement's words — at «Проверить», as the mockup does.
   - At once and free; the same on every device; held by test vectors.
   - The strokes of a walkthrough need not leave the device.
@@ -147,7 +147,7 @@ The technique the lesson gives is `mark-off`, "Tick them off", of the module's t
   - cards in groups, each card a scene of signs, and options to choose among;
   - a table of signs, its rows the cards and its columns the signs;
   - the kind solver says which card has which sign, and so proves the keys.
-- The pen draws over it, and the program reads the marks against its parts. Pip's lines stay the lesson's texts.
+- The pen draws over it, and the program reads the marks against its parts. The lesson's lines stay the lesson's texts.
 - So the lesson rests on the widget protocol: the host on the sheet, the parts with their boxes, the handles over MCP.
 - Rejected:
   - pictures of `picture-kit` with the boxes of their objects, and a table printed on the sheet — the AI could not act on them;
@@ -160,7 +160,7 @@ Both decisions are written into `docs/decisions.md` by the epic's first task in 
 Each is decided at the epic's planning, in plan mode, with the author.
 
 1. **How the lesson is written in the format.**
-   - (a) The segment `interactive`, its widget hosted on the handwriting sheet. Its walkthrough's steps each expect marks or a tap, with the role, instruction, Pip's line, leading question, the part a hint shows and the words for each wrong mark. Загадка, Узнай and Шкатулка are steps that give no evidence. Сам stays `task` segments.
+   - (a) The segment `interactive`, its widget hosted on the handwriting sheet. Its walkthrough's steps each expect marks or a tap, with the role, instruction, the lesson's line, leading question, the part a hint shows and the words for each wrong mark. Загадка, Узнай and Шкатулка are steps that give no evidence. Сам stays `task` segments.
    - (b) New segments beside `interactive` — `probe` (Загадка), `walkthrough` (Ключ, Развилка), `recognize` (Узнай), `reflect` (Шкатулка) —, each naming its widget scene.
    - (c) An explanation, a worked example and tasks only, as E38 planned.
 
@@ -178,7 +178,7 @@ Each is decided at the epic's planning, in plan mode, with the author.
    - (b) The module's tasks as they are, a picture of `picture-kit` on the sheet.
 
    *Recommendation: (a)* for the lesson's four tasks, written as scenes of the kind. The module's pool stays pictures until a decision moves it.
-5. **Pip's words.**
+5. **The lesson's words.**
    - (a) Texts of the lesson, written with it, searched by the leak check.
    - (b) Words of the tutor's AI at each step.
 
@@ -233,7 +233,7 @@ A task across repositories, one branch `e40` in each, by `xrepo`. Its order and 
   - The reading of marks and its vectors.
   - The rings of a verdict, and the outline of `show`.
 - **`app`.**
-  - The lesson's screen: the stages and their pop-over, Pip's panel with steps and roles, the verdicts, the hints that show a part, and the options of Сам as on a task.
+  - The lesson's screen: the stages and their pop-over, the tutor's panel with steps and roles, the verdicts, the hints that show a part, and the options of Сам as on a task.
   - Шкатулка and the technique's card, and the end over the whole screen; the box of techniques and the adult's card in a place of their own.
   - Home's lessons open for a module that has such a lesson.
 - **`api`.** It gives the lesson's open view and its tasks' attempts as now, and the lesson progress of branch `e32`. It gives no new data, unless open question 7 or 8 decides otherwise.

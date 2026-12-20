@@ -52,7 +52,7 @@ body{margin:0}
 </div>
 </sc-if>
 
-<!-- The kind line of widgets with posts: the line, a post on each place it holds — a bare post of a fence, or the scene's picture, a flag or a balloon —, the rails between neighbouring posts where the scene has them, the place numbers under the line, the first gap's length with its unit over it; on a ring the places go round from the top, clockwise. Under it, past a hairline, Pip's box of numbers. The program's marks — a green bar in a gap, a green ring round a number, an orange ring round a wrong place — lie over the panel, never drawn by the widget; the faded rails supposed and the solid red ring round the gap a supposition breaks at are the widget's. -->
+<!-- The kind line of widgets with posts: the line, a post on each place it holds — a bare post of a fence, or the scene's picture, a flag or a balloon —, the rails between neighbouring posts where the scene has them, the place numbers under the line, the first gap's length with its unit over it; on a ring the places go round from the top, clockwise. Under it, past a hairline, the row of options of numbers. The program's marks — a green bar in a gap, a green ring round a number, an orange ring round a wrong place — lie over the panel, never drawn by the widget; the faded rails supposed and the solid red ring round the gap a supposition breaks at are the widget's. -->
 <sc-if value="{{v.showLine}}" hint-placeholder-val="{{ true }}">
 <div data-widget="line" role="group" aria-label="{{v.widgetAria}}" style="position: relative; flex: none; width: {{G.W}}px; height: {{G.H}}px; margin: {{L.lineMargin}}; border-radius: 16px; background: #FFFFFF; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.08), 0 2px 10px rgba(0,0,0,0.06)">
 <span role="status" style="position: absolute; left: 12px; right: 12px; top: 6px; font-size: 13px; font-weight: 600; line-height: 16px; text-align: center; color: #6E6E73; pointer-events: none">{{v.say}}</span>
@@ -61,7 +61,7 @@ body{margin:0}
 <sc-for list="{{G.labels}}" as="lb" hint-placeholder-count="8"><span aria-hidden="true" style="position: absolute; left: {{lb.x}}px; top: {{lb.y}}px; width: {{lb.w}}px; font-size: {{lb.f}}px; font-weight: {{lb.fw}}; line-height: 14px; text-align: center; color: {{lb.c}}; white-space: nowrap; pointer-events: none">{{lb.t}}</span></sc-for>
 <sc-if value="{{G.hasBox}}" hint-placeholder-val="{{ true }}">
 <div aria-hidden="true" style="position: absolute; left: 12px; right: 12px; top: {{G.sepY}}px; height: 1px; background: #E5E5EA"></div>
-<sc-if value="{{G.hasCaption}}" hint-placeholder-val="{{ true }}"><span style="position: absolute; left: {{G.capX}}px; top: {{G.capY}}px; width: {{G.capW}}px; font-size: 14px; font-weight: 600; line-height: 16px; color: #3A3A3C">Pip’s box</span></sc-if>
+<sc-if value="{{G.hasCaption}}" hint-placeholder-val="{{ true }}"><span style="position: absolute; left: {{G.capX}}px; top: {{G.capY}}px; width: {{G.capW}}px; font-size: 14px; font-weight: 600; line-height: 16px; color: #3A3A3C">The row of options</span></sc-if>
 <div aria-hidden="true" style="position: absolute; left: {{G.boxX}}px; top: {{G.boxY}}px; width: {{G.boxW}}px; height: {{G.boxH}}px; box-sizing: border-box; border-radius: 12px; background: #F5F5F7; box-shadow: inset 0 0 0 1px rgba(0,0,0,0.08)"></div>
 </sc-if>
 <sc-for list="{{G.places}}" as="p" hint-placeholder-count="8">
@@ -76,7 +76,7 @@ body{margin:0}
 <sc-for list="{{G.shown}}" as="sh" hint-placeholder-count="0">
 <div aria-hidden="true" style="position: absolute; left: {{sh.x}}px; top: {{sh.y}}px; width: {{sh.w}}px; height: {{sh.h}}px; box-sizing: border-box; border-radius: {{sh.r}}px; border: 2.5px dashed #0071E3; pointer-events: none"></div>
 <sc-if value="{{sh.hasTag}}" hint-placeholder-val="{{ false }}">
-<span style="position: absolute; left: {{sh.tagX}}px; top: {{sh.tagY}}px; transform: translateX(-50%); white-space: nowrap; font-size: 11px; font-weight: 700; line-height: 14px; padding: 2px 7px; border-radius: 999px; background: #0071E3; color: #FFFFFF; pointer-events: none; z-index: 1">Пип показывает</span>
+<span style="position: absolute; left: {{sh.tagX}}px; top: {{sh.tagY}}px; transform: translateX(-50%); white-space: nowrap; font-size: 11px; font-weight: 700; line-height: 14px; padding: 2px 7px; border-radius: 999px; background: #0071E3; color: #FFFFFF; pointer-events: none; z-index: 1">Подсказка</span>
 </sc-if>
 </sc-for>
 </div>
@@ -176,8 +176,8 @@ body{margin:0}
 <div style="display: flex; align-items: center; gap: 10px">
 <span style="flex: none; width: {{L.avatar}}px; height: {{L.avatar}}px; border-radius: 50%; overflow: hidden; display: flex"><svg width="{{L.avatar}}" height="{{L.avatar}}" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#FFE3C2"></circle><path d="M7.5 6.5L17 13l-7.5 6.5z" fill="#F76707"></path><path d="M32.5 6.5L23 13l7.5 6.5z" fill="#F76707"></path><path d="M9.4 9.7l5.1 3.6-4 3.5z" fill="#FFD8A8"></path><path d="M30.6 9.7l-5.1 3.6 4 3.5z" fill="#FFD8A8"></path><path d="M7 20.5C7 14.5 12.5 11.5 20 11.5s13 3 13 9c0 6.5-6 12-13 12s-13-5.5-13-12z" fill="#F76707"></path><path d="M7.6 22.5c3.9-.5 8.9 1.5 12.4 6 3.5-4.5 8.5-6.5 12.4-6-1.4 6-6.4 10-12.4 10s-11-4-12.4-10z" fill="#FFFFFF"></path><circle cx="15" cy="20.3" r="1.7" fill="#1D1D1F"></circle><circle cx="25" cy="20.3" r="1.7" fill="#1D1D1F"></circle><ellipse cx="20" cy="28.4" rx="1.9" ry="1.4" fill="#1D1D1F"></ellipse></svg></span>
 <div style="flex: 1; min-width: 0; display: flex; flex-direction: column">
-<span style="font-size: 17px; font-weight: 700; line-height: 20px">Пип</span>
-<span style="font-size: 12.5px; line-height: 16px; color: #6E6E73">{{v.pipSub}}</span>
+<span style="font-size: 17px; font-weight: 700; line-height: 20px">Наставник</span>
+<span style="font-size: 12.5px; line-height: 16px; color: #6E6E73">{{v.cueSub}}</span>
 </div>
 <button type="button" aria-label="Прочитать вслух" style="flex: none; width: 44px; height: 44px; border: 0; border-radius: 22px; background: rgba(0,113,227,0.10); color: #0071E3; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"></path><path d="M15.5 9.2a4 4 0 0 1 0 5.6"></path><path d="M18.2 6.6a7.6 7.6 0 0 1 0 10.8"></path></svg></button>
 </div>
@@ -344,14 +344,14 @@ function dash(x, y1, y2) {
 
 var range = function (a, b) { var r = []; for (var i = a; i <= b; i++) { r.push(i); } return r; };
 var gapId = function (a, b) { return a + '-' + b; };
-// A number of Pip's box as line names its part: the thing "n12" in the box, the part "box-n12".
+// A number of the row of options as line names its part: the thing "n12" in the box, the part "box-n12".
 var cardPart = function (n) { return 'box-n' + n; };
 var each = function (ids, mark) { return ids.map(function (id) { return { place: id, mark: mark }; }); };
 var sameList = function (a, b) { return a.length === b.length && a.every(function (x, i) { return x === b[i]; }); };
 
 // The scenes of line, as the lesson's vectors of widgets would hold them: the places, open or round a ring;
 // the posts the scene gives; the spacing and its unit, written over the first gap; how a post looks; whether
-// the rails between neighbouring posts are drawn; and Pip's box of numbers. No scene shows a counter.
+// the rails between neighbouring posts are drawn; and the row of options of numbers. No scene shows a counter.
 var SCENES = {
   riddle: { places: 6, posts: range(1, 6), spacing: 2, unit: 'm', look: 'post', rails: true, box: [6, 10, 12] },
   key: { places: 8, posts: range(1, 5), spacing: 3, unit: 'm', look: 'flag', rails: false, box: [4, 5, 7, 12, 15] },
@@ -498,7 +498,7 @@ function drawPost(ink, look, x, base, h, n, phone) {
 // what it draws. An open line: the places at one pitch, a post standing on each place it holds, the numbers
 // under the line, the first gap's length with its unit over it; a gap's box centred between two places, as
 // high as a post and at least 12 along. A ring: the places round a circle from the top, clockwise, the
-// numbers outside. Under either, past a hairline, Pip's box, its numbers in cells of 46 by 40. `flags` are
+// numbers outside. Under either, past a hairline, the row of options, its numbers in cells of 46 by 40. `flags` are
 // the posts the learner put; `sup` the rails a supposition lays, and `at` the gap it breaks at.
 function geom(sc, phone, flags, sup) {
   var W = phone ? 298 : 630, edge = phone ? 12 : 24, top = phone ? 6 : 12;
@@ -906,7 +906,7 @@ class Component extends DCLogic {
     if (s.stage === 'fork' && s.step === 1 && s.forkPick !== null) {
       var fp = FORKS[s.forkPick];
       s.ok = !!fp.right;
-      // An option's words are a line of Pip's panel, with no verdict box: its button takes the tone.
+      // An option's words are a line of the tutor's panel, with no verdict box: its button takes the tone.
       s.verdict = null;
     }
 
@@ -928,7 +928,7 @@ class Component extends DCLogic {
 
     var ST = [
       { key: 'riddle', name: 'Загадка', desc: 'нажми число, как думаешь — без оценки', mins: '2 мин', chip: { bg: '#FFF0E0', fg: '#A14700' } },
-      { key: 'key', name: 'Ключ', desc: 'черты в промежутках, числа Пипа, флажки до 18 метров', mins: '5 мин', chip: { bg: '#E5F0FF', fg: '#0058B8' } },
+      { key: 'key', name: 'Ключ', desc: 'черты в промежутках, числа на выбор, флажки до 18 метров', mins: '5 мин', chip: { bg: '#E5F0FF', fg: '#0058B8' } },
       { key: 'fork', name: 'Развилка', desc: 'выбери, сколько перекладин, — забор их покажет', mins: '2 мин', chip: { bg: '#E5F0FF', fg: '#0058B8' } },
       { key: 'solo', name: 'Сам', desc: 'задачи на листе, лесенка подсказок', mins: '4 мин', chip: { bg: '#E3F5E8', fg: '#1F7A35' } },
       { key: 'recog', name: 'Узнай', desc: 'найди похожую задачу, не решая', mins: '1 мин', chip: { bg: '#E3F5E8', fg: '#1F7A35' } },
@@ -971,7 +971,7 @@ class Component extends DCLogic {
       say: '', showLine: false, showThumbs: false, thumbs: [], showSigns: false, signs: [],
       showTrick: false, widgetAria: '', isEnd: isEnd, showOpts: false, optsOpen: false, optsOpenAttr: 'false', opts: [], toggleOpts: null,
       doneChips: ST.map(function (x) { return { text: x.name }; }),
-      pipSub: isEnd ? 'урок пройден' : ('ведёт урок · ' + cur.name),
+      cueSub: isEnd ? 'урок пройден' : ('ведёт урок · ' + cur.name),
       showSteps: false, stepN: s.step, stepBars: [], role: '', roleBg: '#E5F0FF', roleFg: '#0058B8',
       bubbles: [], callAdult: false,
       pointing: false, pointText: '', hasChoices: false, choicesCaption: '', choicesDir: 'column', choiceFlex: 'none', choiceAlign: 'left', choices: []
@@ -986,32 +986,32 @@ class Component extends DCLogic {
     };
 
     var sc = this.sceneOf(s);
-    var pip = [], hintText = '', nextLabel = 'Дальше', nextOff = false, afterOk = [];
-    var RIDDLE_STMT = 'Pip’s fence has six posts in a row, 2 metres apart. How long is the fence from the first post to the last?';
-    var KEY_STMT = 'Pip puts up five flags along the race track, 3 metres apart. How far is it from the first flag to the last?';
+    var cue = [], hintText = '', nextLabel = 'Дальше', nextOff = false, afterOk = [];
+    var RIDDLE_STMT = 'Tom’s fence has six posts in a row, 2 metres apart. How long is the fence from the first post to the last?';
+    var KEY_STMT = 'Tom puts up five flags along the race track, 3 metres apart. How far is it from the first flag to the last?';
     // What a supposition lays now: the rails, and the gap it breaks at.
     var sup = 0, broke = null;
 
     if (s.stage === 'riddle') {
       v.segs = plain(RIDDLE_STMT);
-      v.instr = 'Tap your guess in Pip’s box.';
-      pip = ['This is my new fence! Six posts in a row, 2 metres from one post to the next. How long is it? Just guess — there is no score for this one.'];
+      v.instr = 'Tap your guess in the row of options.';
+      cue = ['This is my new fence! Six posts in a row, 2 metres from one post to the next. How long is it? Just guess — there is no score for this one.'];
       nextOff = !s.ok;
       hintText = 'Put a finger in each gap of the fence. How many metres does each one hold?';
     }
 
     if (s.stage === 'key') {
       var stp = s.step;
-      v.segs = plain(stp === 4 ? 'Pip wants the row of flags to be 18 metres long. Put up flags at the end, 3 metres apart, until it is.' : KEY_STMT);
+      v.segs = plain(stp === 4 ? 'Tom wants the row of flags to be 18 metres long. Put up flags at the end, 3 metres apart, until it is.' : KEY_STMT);
       var KS = [
-        { role: 'Заметить', instr: 'Tap each gap between two flags: a bar goes in it.', pip: 'Five flags stand in a row. The metres live between them, in the gaps. Tap each gap between two flags.', hint: 'Put a finger between two flags. Is that a gap?' },
-        { role: 'Проба', instr: 'Tap the number of gaps in Pip’s box.', pip: 'How many gaps are there? Count your bars, then tap the number in my box.', hint: 'Count your bars aloud, from here.' },
-        { role: 'Вывод', instr: 'Tap how far it is, in metres.', pip: 'Each gap is 3 metres. How far is it from the first flag to the last? Tap it in my box.', hint: 'Say the metres along: 3 for this gap, then …' },
-        { role: 'Запись', instr: 'Tap an empty place to put up a flag; tap your flag again to take it down.', pip: 'Now the other way round, as in your notebook: I want my row to be 18 metres long. Put up flags at the end, 3 metres apart.', hint: 'Count by threes along the gaps from flag 1. Where is 18?' }
+        { role: 'Заметить', instr: 'Tap each gap between two flags: a bar goes in it.', cue: 'Five flags stand in a row. The metres live between them, in the gaps. Tap each gap between two flags.', hint: 'Put a finger between two flags. Is that a gap?' },
+        { role: 'Проба', instr: 'Tap the number of gaps in the row of options.', cue: 'How many gaps are there? Count your bars, then tap the number among the options.', hint: 'Count your bars aloud, from here.' },
+        { role: 'Вывод', instr: 'Tap how far it is, in metres.', cue: 'Each gap is 3 metres. How far is it from the first flag to the last? Tap it among the options.', hint: 'Say the metres along: 3 for this gap, then …' },
+        { role: 'Запись', instr: 'Tap an empty place to put up a flag; tap your flag again to take it down.', cue: 'Now the other way round, as in your notebook: I want my row to be 18 metres long. Put up flags at the end, 3 metres apart.', hint: 'Count by threes along the gaps from flag 1. Where is 18?' }
       ];
       var ks = KS[stp - 1];
       if (stp === 4) { v.say = s.say || ''; }
-      v.instr = ks.instr; pip = [ks.pip]; hintText = ks.hint;
+      v.instr = ks.instr; cue = [ks.cue]; hintText = ks.hint;
       v.showSteps = true;
       var trapRole = s.role === 'trap';
       v.role = trapRole ? 'Ловушка' : ks.role;
@@ -1022,10 +1022,10 @@ class Component extends DCLogic {
 
     if (s.stage === 'fork') {
       var picked = s.forkPick;
-      v.segs = plain('Pip puts 5 posts round a round flowerbed, 3 metres apart, and a rail joins each post to the next, all the way round. How far is it once round the flowerbed?');
+      v.segs = plain('Tom puts 5 posts round a round flowerbed, 3 metres apart, and a rail joins each post to the next, all the way round. How far is it once round the flowerbed?');
       if (s.step === 1) {
-        v.instr = 'How many rails go round? Tap one in Pip’s panel — the fence shows it.';
-        pip = ['A round fence! Choose how many rails you think go round, and I lay them, one gap after another.'];
+        v.instr = 'How many rails go round? Tap one in the tutor’s panel — the fence shows it.';
+        cue = ['A round fence! Choose how many rails you think go round, and I lay them, one gap after another.'];
         hintText = 'Go round from post 1, one gap at a time.';
         v.hasChoices = true; v.choicesCaption = 'Выбор';
         // Options of a few signs stand in one row, as app lays them.
@@ -1036,7 +1036,7 @@ class Component extends DCLogic {
       } else {
         // How far round is a step of its own: the fork's options are gone, the five rails supposed stay laid.
         v.instr = 'Tap how far it is once round, in metres.';
-        pip = ['5 rails, all the way round! Each rail is 3 metres. How far is it once round? Tap it in my box.'];
+        cue = ['5 rails, all the way round! Each rail is 3 metres. How far is it once round? Tap it among the options.'];
         hintText = 'Is the gap from post 5 back to post 1 counted?';
         sup = 5;
       }
@@ -1047,7 +1047,7 @@ class Component extends DCLogic {
       v.ladder = [0, 1, 2, 3].map(function (j) { return { bg: j === 0 ? '#0071E3' : '#FFFFFF', ring: j > 0 ? 'inset 0 0 0 1.5px #C7C7CC' : 'none' }; });
       v.segs = plain('Zoe ties eight balloons in a row. A ribbon goes from each balloon to the next one. How many ribbons does she need?');
       v.instr = 'Draw with the pen if it helps. Then choose the answer.';
-      pip = ['Your turn. The answer goes in the blue button.'];
+      cue = ['Your turn. The answer goes in the blue button.'];
       nextOff = !s.ok;
       v.showOpts = true; v.optsOpen = !!s.opts; v.optsOpenAttr = s.opts ? 'true' : 'false';
       v.toggleOpts = function () { set({ opts: !s.opts }); };
@@ -1066,7 +1066,7 @@ class Component extends DCLogic {
         v.hasChoices = true; v.choicesCaption = 'Какой приём помог?';
         var TECH = [['draw', 'Draw it'], ['point', 'Point and say'], ['count-in-steps', 'Count in steps']];
         v.choices = TECH.map(function (t) { return choice(t[1], s.tech === t[0], 'neutral', function () { set({ tech: t[0] }); }); });
-        if (s.tech) { pip = ['Good. That trick goes with you to the next task.']; }
+        if (s.tech) { cue = ['Good. That trick goes with you to the next task.']; }
       }
     }
 
@@ -1085,7 +1085,7 @@ class Component extends DCLogic {
           pressed: on ? 'true' : 'false', ring: on ? (j === 1 ? '0 0 0 3px #34C759' : '0 0 0 3px #FF9F0A') : '0 0 0 0.5px rgba(0,0,0,0.06)',
           pick: function () { set({ recog: j }); } };
       });
-      pip = ['Which task is like today’s? No need to solve it — just tap it.'];
+      cue = ['Which task is like today’s? No need to solve it — just tap it.'];
       nextOff = !s.ok;
       hintText = 'Look for things in a row — and a question about what lies between them.';
       if (s.ok) {
@@ -1100,10 +1100,10 @@ class Component extends DCLogic {
         v.segs = plain(RIDDLE_STMT);
         var b1 = s.step === 1;
         v.instr = b1 ? 'Tap each gap of the fence: a bar goes in it.' : 'Tap how long the fence is.';
-        pip = [b1 ? 'My fence from the riddle! Where do the metres live? Put a bar in each gap.' : 'Each gap is 2 metres. How long is the fence? Tap it in my box.'];
+        cue = [b1 ? 'My fence from the riddle! Where do the metres live? Put a bar in each gap.' : 'Each gap is 2 metres. How long is the fence? Tap it among the options.'];
         hintText = b1 ? 'Put a finger between two posts. Is that a gap?' : 'Say the metres along the gaps: 2, 4, …';
         if (s.ok && !b1) {
-          pip = ['Why 10? Tell your grown-up — or choose the reason.'];
+          cue = ['Why 10? Tell your grown-up — or choose the reason.'];
           v.hasChoices = true; v.choicesCaption = 'Выбор';
           var EX = [['5 gaps, 2 metres each: 2, 4, 6, 8, 10.', 'right'], ['6 posts, 2 metres each.', 'wrong'], ['I guessed.', 'wrong'], ['I told my grown-up', 'right']];
           v.choices = EX.map(function (e, j) { return choice(e[0], s.explain === j, e[1], function () { set({ explain: j }); }); });
@@ -1117,7 +1117,7 @@ class Component extends DCLogic {
         v.segs = plain('Your trick box');
         v.hasInstr = false;
         v.showTrick = true;
-        pip = ['Draw it is in your box already — and today it found the gaps: a dot for each post, a bar in each gap, then count the bars.'];
+        cue = ['Draw it is in your box already — and today it found the gaps: a dot for each post, a bar in each gap, then count the bars.'];
       }
     }
 
@@ -1132,7 +1132,7 @@ class Component extends DCLogic {
       var progNow = self.progOf(s);
       var holds = function (id, mark) { return progNow.some(function (m) { return m.place === id && m.mark === mark; }); };
       var lookName = { post: 'столб', flag: 'флажок', balloon: 'шарик' }[sc.look];
-      v.widgetAria = 'Виджет «Линия»: ' + (sc.ring ? 'круг из ' + sc.places + ' мест' : 'ряд из ' + sc.places + ' мест') + ', на местах ' + lookName + (g.hasBox ? ', и коробка Пипа' : '');
+      v.widgetAria = 'Виджет «Линия»: ' + (sc.ring ? 'круг из ' + sc.places + ' мест' : 'ряд из ' + sc.places + ' мест') + ', на местах ' + lookName + (g.hasBox ? ', и ряд вариантов' : '');
       Object.assign(G, { W: g.W, H: r2(g.H), ink: g.ink, labels: g.labels, hasBox: g.hasBox, hasCaption: g.hasCaption, sepY: r2(g.sepY), capX: g.capX, capY: r2(g.capY), capW: g.capW, boxX: r2(g.boxX), boxY: r2(g.boxY), boxW: g.boxW, boxH: g.boxH });
       var on = this.postsOf(s);
       var cardFont = phone ? 17 : 20;
@@ -1183,14 +1183,14 @@ class Component extends DCLogic {
       }).filter(Boolean);
     }
 
-    if (isEnd) { pip = ['Well done! You counted the gaps, not the posts: in a row one fewer than the posts, round a ring as many.']; }
+    if (isEnd) { cue = ['Well done! You counted the gaps, not the posts: in a row one fewer than the posts, round a ring as many.']; }
 
-    // On a phone a verdict takes the place of Pip's opening words, which the sheet's instruction already says.
-    if (phone && s.verdict && s.stage !== 'box') { pip = []; }
-    v.bubbles = pip.map(function (t) { return { text: t }; });
+    // On a phone a verdict takes the place of the lesson's opening words, which the sheet's instruction already says.
+    if (phone && s.verdict && s.stage !== 'box') { cue = []; }
+    v.bubbles = cue.map(function (t) { return { text: t }; });
     if (s.hint && hintText && !s.ok) { v.bubbles.push({ text: hintText }); }
     v.pointing = pointAt.length > 0;
-    v.pointText = 'макет · Пип вызвал у виджета highlight(' + pointAt.map(function (id) { return '"' + id + '"'; }).join(', ') + ')';
+    v.pointText = 'макет · наставник вызвал у виджета highlight(' + pointAt.map(function (id) { return '"' + id + '"'; }).join(', ') + ')';
 
     var V = s.verdict;
     var VC = { ok: ['#E3F5E8', '#1F7A35'], no: ['#FFF1EB', '#C93400'], info: ['#F2F2F7', '#6E6E73'], keep: ['#E5F0FF', '#0058B8'] };

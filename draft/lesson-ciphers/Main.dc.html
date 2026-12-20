@@ -53,7 +53,7 @@ body{margin:0}
 </sc-if>
 
 
-<!-- The kind cipher of widgets: the key's lines, each its code's shapes, an "=" and its letter in a cell, in one column or two; past a hairline, the note, its codes from the left and the row of a slot under each; the word's letters and the row of their slots; past a hairline, Pip's box of words in pills or strips in cells. The widget's own marks — the slot chosen in violet, the letters and shapes in the slots, the thing chosen ringed in blue, a supposition's codes faded with the code it breaks ringed in red — are its; the program's — a green ring, an orange ring round a wrong place — lie over the panel, never drawn by the widget. -->
+<!-- The kind cipher of widgets: the key's lines, each its code's shapes, an "=" and its letter in a cell, in one column or two; past a hairline, the note, its codes from the left and the row of a slot under each; the word's letters and the row of their slots; past a hairline, the row of options of words in pills or strips in cells. The widget's own marks — the slot chosen in violet, the letters and shapes in the slots, the thing chosen ringed in blue, a supposition's codes faded with the code it breaks ringed in red — are its; the program's — a green ring, an orange ring round a wrong place — lie over the panel, never drawn by the widget. -->
 <sc-if value="{{v.showPanel}}" hint-placeholder-val="{{ true }}">
 <div data-widget="cipher" role="group" aria-label="{{v.widgetAria}}" style="position: relative; flex: none; width: {{G.W}}px; height: {{G.H}}px; margin: {{L.lineMargin}}; border-radius: 16px; background: #FFFFFF; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.08), 0 2px 10px rgba(0,0,0,0.06)">
 <span aria-hidden="true" style="position: absolute; bottom: -9px; right: 14px; height: 18px; padding: 0 8px; border-radius: 9px; background: #F2F2F7; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.1); font-size: 10.5px; font-weight: 600; line-height: 18px; color: #8E8E93; white-space: nowrap; z-index: 1">макет · виджет «Шифр» · MCP</span>
@@ -71,7 +71,7 @@ body{margin:0}
 <sc-for list="{{G.shown}}" as="sh" hint-placeholder-count="0">
 <div aria-hidden="true" style="position: absolute; left: {{sh.x}}px; top: {{sh.y}}px; width: {{sh.w}}px; height: {{sh.h}}px; box-sizing: border-box; border-radius: {{sh.r}}px; border: 2.5px dashed #0071E3; pointer-events: none"></div>
 <sc-if value="{{sh.hasTag}}" hint-placeholder-val="{{ false }}">
-<span style="position: absolute; left: {{sh.tagX}}px; top: {{sh.tagY}}px; transform: translateX(-50%); white-space: nowrap; font-size: 11px; font-weight: 700; line-height: 14px; padding: 2px 7px; border-radius: 999px; background: #0071E3; color: #FFFFFF; pointer-events: none; z-index: 1">Пип показывает</span>
+<span style="position: absolute; left: {{sh.tagX}}px; top: {{sh.tagY}}px; transform: translateX(-50%); white-space: nowrap; font-size: 11px; font-weight: 700; line-height: 14px; padding: 2px 7px; border-radius: 999px; background: #0071E3; color: #FFFFFF; pointer-events: none; z-index: 1">Подсказка</span>
 </sc-if>
 </sc-for>
 </div>
@@ -171,8 +171,8 @@ body{margin:0}
 <div style="display: flex; align-items: center; gap: 10px">
 <span style="flex: none; width: {{L.avatar}}px; height: {{L.avatar}}px; border-radius: 50%; overflow: hidden; display: flex"><svg width="{{L.avatar}}" height="{{L.avatar}}" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#FFE3C2"></circle><path d="M7.5 6.5L17 13l-7.5 6.5z" fill="#F76707"></path><path d="M32.5 6.5L23 13l7.5 6.5z" fill="#F76707"></path><path d="M9.4 9.7l5.1 3.6-4 3.5z" fill="#FFD8A8"></path><path d="M30.6 9.7l-5.1 3.6 4 3.5z" fill="#FFD8A8"></path><path d="M7 20.5C7 14.5 12.5 11.5 20 11.5s13 3 13 9c0 6.5-6 12-13 12s-13-5.5-13-12z" fill="#F76707"></path><path d="M7.6 22.5c3.9-.5 8.9 1.5 12.4 6 3.5-4.5 8.5-6.5 12.4-6-1.4 6-6.4 10-12.4 10s-11-4-12.4-10z" fill="#FFFFFF"></path><circle cx="15" cy="20.3" r="1.7" fill="#1D1D1F"></circle><circle cx="25" cy="20.3" r="1.7" fill="#1D1D1F"></circle><ellipse cx="20" cy="28.4" rx="1.9" ry="1.4" fill="#1D1D1F"></ellipse></svg></span>
 <div style="flex: 1; min-width: 0; display: flex; flex-direction: column">
-<span style="font-size: 17px; font-weight: 700; line-height: 20px">Пип</span>
-<span style="font-size: 12.5px; line-height: 16px; color: #6E6E73">{{v.pipSub}}</span>
+<span style="font-size: 17px; font-weight: 700; line-height: 20px">Наставник</span>
+<span style="font-size: 12.5px; line-height: 16px; color: #6E6E73">{{v.cueSub}}</span>
 </div>
 <button type="button" aria-label="Прочитать вслух" style="flex: none; width: 44px; height: 44px; border: 0; border-radius: 22px; background: rgba(0,113,227,0.10); color: #0071E3; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"></path><path d="M15.5 9.2a4 4 0 0 1 0 5.6"></path><path d="M18.2 6.6a7.6 7.6 0 0 1 0 10.8"></path></svg></button>
 </div>
@@ -382,7 +382,7 @@ var RU_SHAPE = { heart: 'сердце', circle: 'круг', triangle: 'треу�
 function signName(id, signs) { if (id === '?') { return 'смазан'; } var s = signs[id]; return (RU[s.color] || s.color) + ' ' + RU_SHAPE[s.shape]; }
 
 // The scenes of cipher, as the vectors cipher-riddle, cipher-key-read, -encode, -write, cipher-fork-*
-// and ciphers-note-hen of widgets give them. Step 4's scene lays Pip's strips with no choose, as the
+// and ciphers-note-hen of widgets give them. Step 4's scene lays the strips to choose with no choose, as the
 // brief's second need asks of cipher-key-write.
 var S = function (shape, color) { return { shape: shape, color: color }; };
 var KEY_SIGNS = { 'heart-red': S('heart', 'red'), 'circle-blue': S('circle', 'blue'), 'triangle-green': S('triangle', 'green'), 'star-yellow': S('star', 'yellow'), 'moon-orange': S('moon', 'orange'), 'heart-pink': S('heart', 'pink') };
@@ -562,8 +562,8 @@ function codeIn(code, b, side) {
 
 // Where every part of the panel stands, in the panel's own units: what the widget reports to the host.
 // Top to bottom: the key, its lines in one column or, past three, two filled down each column; past a
-// hairline, the note and the row of its slots; the word and the row of its slots; past a hairline, Pip's
-// box; and, on a scene of slots, the room of the line the panel says its words on, on every step of the scene.
+// hairline, the note and the row of its slots; the word and the row of its slots; past a hairline, the row
+// of options; and, on a scene of slots, the room of the line the panel says its words on, on every step of the scene.
 function geom(sc, phone, sayRoom) {
   var s = SIZES[phone ? 'phone' : 'ipad'], W = s.W;
   var g = { W: W, s: s, lines: [], codes: [], letters: [], things: [], seps: [], byId: {} };
@@ -1018,7 +1018,7 @@ class Component extends DCLogic {
     var ST = [
       { key: 'riddle', name: 'Загадка', desc: 'нажми слово, как думаешь — без оценки', mins: '2 мин', chip: { bg: '#FFF0E0', fg: '#A14700' } },
       { key: 'key', name: 'Ключ', desc: 'найди строку, прочитай запись, напиши слово', mins: '5 мин', chip: { bg: '#E5F0FF', fg: '#0058B8' } },
-      { key: 'fork', name: 'Развилка', desc: 'выбери слово — Пип положит его под запись', mins: '2 мин', chip: { bg: '#E5F0FF', fg: '#0058B8' } },
+      { key: 'fork', name: 'Развилка', desc: 'выбери слово — урок положит его под запись', mins: '2 мин', chip: { bg: '#E5F0FF', fg: '#0058B8' } },
       { key: 'solo', name: 'Сам', desc: 'задачи на листе, лесенка подсказок', mins: '4 мин', chip: { bg: '#E3F5E8', fg: '#1F7A35' } },
       { key: 'recog', name: 'Узнай', desc: 'найди похожую задачу, не решая', mins: '1 мин', chip: { bg: '#E3F5E8', fg: '#1F7A35' } },
       { key: 'box', name: 'Шкатулка', desc: 'строка ключа, слово, объясни', mins: '1 мин', chip: { bg: '#F1EBFD', fg: '#5B2FB0' } }
@@ -1059,7 +1059,7 @@ class Component extends DCLogic {
       showPanel: false, showThumbs: false, thumbs: [], showSigns: false, signs: [],
       showTrick: false, widgetAria: '', isEnd: isEnd, showOpts: false, optsOpen: false, optsOpenAttr: 'false', opts: [], toggleOpts: null,
       doneChips: ST.map(function (x) { return { text: x.name }; }),
-      pipSub: isEnd ? 'урок пройден' : ('ведёт урок · ' + cur.name),
+      cueSub: isEnd ? 'урок пройден' : ('ведёт урок · ' + cur.name),
       showStepRow: false, showSteps: false, stepN: s.step, stepOf: 4, stepBars: [], role: '', roleBg: '#E5F0FF', roleFg: '#0058B8',
       bubbles: [], callAdult: false,
       pointing: false, pointText: '', hasChoices: false, choicesCaption: '', choicesDir: 'column', choiceFlex: 'none', choiceAlign: 'left', choices: []
@@ -1080,7 +1080,7 @@ class Component extends DCLogic {
     };
 
     var sc = this.sceneOf(s);
-    var pip = [], hintText = '', nextLabel = 'Дальше', nextOff = false, afterOk = [];
+    var cue = [], hintText = '', nextLabel = 'Дальше', nextOff = false, afterOk = [];
     // The fork's first step lays the word of the last pick supposed; its second lays POT chosen, by its view's moves.
     var forkPicks = s.forkPicks || [], supposed = null, chosenThing = null;
     if (s.stage === 'fork' && s.step === 1 && forkPicks.length) { supposed = FORKS[forkPicks[forkPicks.length - 1]].word; }
@@ -1088,9 +1088,9 @@ class Component extends DCLogic {
     if (s.stage === 'riddle' && s.pick1 && s.pick1 !== 'unsure') { chosenThing = s.pick1; }
 
     if (s.stage === 'riddle') {
-      v.segs = plain('Pip found a note in code and a key. What does the note say?');
+      v.segs = plain('Tom found a note in code and a key. What does the note say?');
       v.instr = 'Tap your guess under the note.';
-      pip = ['Look, a note in code! The key says which shape stands for which letter. What does it say? Just guess — there is no score for this one.'];
+      cue = ['Look, a note in code! The key says which shape stands for which letter. What does it say? Just guess — there is no score for this one.'];
       nextOff = !s.ok;
       hintText = 'Point at the first shape. Where is the same shape in the key?';
       // app's own «Пока не знаю», under «Или», on a riddle of any kind.
@@ -1101,25 +1101,25 @@ class Component extends DCLogic {
     if (s.stage === 'key') {
       var stp = s.step;
       var KS = [
-        { role: 'Заметить', stmt: 'Fin sends Pip a note in code. Use the key. What does the note say?', instr: 'Tap the line of the key with the note’s first shape.', pip: 'Fin the fish sent me a note in code! The key says which shape stands for which letter. Where is the note’s first shape in the key? Tap its line.', hint: 'Point at this shape. Where is the same shape in the key?' },
-        { role: 'Проба', stmt: 'Fin sends Pip a note in code. Use the key. What does the note say?', instr: 'Tap the slot under a shape, then its line in the key. Fill every slot.', pip: 'F! Now read the whole note: tap the slot under each shape, then the line of the key with the same shape — its letter goes in the slot.', hint: 'Point and say: which letter is this shape?' },
-        { role: 'Вывод', stmt: 'Pip writes back DISH. Which strip writes DISH in the code?', instr: 'Tap the strip that writes DISH.', pip: 'FISH! I’ll write back DISH. Which of my strips writes DISH in the code? Tap it.', hint: 'Which shape stands for D? Which strip starts with it?' },
-        { role: 'Запись', stmt: 'Fin answers SHIP. Write SHIP in the code.', instr: 'Tap the slot under a letter, then its line in the key.', pip: 'Fin answers SHIP! Now like in your notebook: write SHIP in the code. Tap the slot under each letter, then the line of the key with that letter.', hint: 'Find P in the key. Which heart is beside it?' }
+        { role: 'Заметить', stmt: 'Fin sends Tom a note in code. Use the key. What does the note say?', instr: 'Tap the line of the key with the note’s first shape.', cue: 'Fin the fish sent me a note in code! The key says which shape stands for which letter. Where is the note’s first shape in the key? Tap its line.', hint: 'Point at this shape. Where is the same shape in the key?' },
+        { role: 'Проба', stmt: 'Fin sends Tom a note in code. Use the key. What does the note say?', instr: 'Tap the slot under a shape, then its line in the key. Fill every slot.', cue: 'F! Now read the whole note: tap the slot under each shape, then the line of the key with the same shape — its letter goes in the slot.', hint: 'Point and say: which letter is this shape?' },
+        { role: 'Вывод', stmt: 'Tom writes back DISH. Which strip writes DISH in the code?', instr: 'Tap the strip that writes DISH.', cue: 'FISH! I’ll write back DISH. Which of my strips writes DISH in the code? Tap it.', hint: 'Which shape stands for D? Which strip starts with it?' },
+        { role: 'Запись', stmt: 'Fin answers SHIP. Write SHIP in the code.', instr: 'Tap the slot under a letter, then its line in the key.', cue: 'Fin answers SHIP! Now like in your notebook: write SHIP in the code. Tap the slot under each letter, then the line of the key with that letter.', hint: 'Find P in the key. Which heart is beside it?' }
       ];
       var ks = KS[stp - 1];
-      v.segs = plain(ks.stmt); v.instr = ks.instr; pip = [ks.pip]; hintText = ks.hint;
+      v.segs = plain(ks.stmt); v.instr = ks.instr; cue = [ks.cue]; hintText = ks.hint;
       v.showSteps = true; roleChip(ks.role);
       v.stepBars = KS.map(function (x, j) { return { bg: j < stp ? '#0071E3' : 'rgba(118,118,128,0.24)' }; });
       nextLabel = stp < 4 ? 'Следующий шаг' : 'К развилке';
     }
 
     // Развилка's steps have no role, so app draws no step bar over them, but the chip «Ловушка» at a trap's pick.
-    // A pick's words are a line of Pip's panel, with no verdict box: its button takes the tone.
+    // A pick's words are a line of the tutor's panel, with no verdict box: its button takes the tone.
     if (s.stage === 'fork') {
-      v.segs = plain('Rain smudged one shape of Pip’s note. Which word could it be?');
+      v.segs = plain('Rain smudged one shape of Tom’s note. Which word could it be?');
       if (s.step === 1) {
-        v.instr = 'Which word do you try? Tap it in Pip’s panel.';
-        pip = ['Oh no, rain smudged my note! Which word do you try? Choose — I’ll lay its shapes under the note.'];
+        v.instr = 'Which word do you try? Tap it in the tutor’s panel.';
+        cue = ['Oh no, rain smudged my note! Which word do you try? Choose — I’ll lay its shapes under the note.'];
         hintText = 'Lay each word’s shapes under the note in your head. Where do they differ?';
         v.hasChoices = true; v.choicesCaption = 'Выбор';
         v.choicesDir = 'row'; v.choiceFlex = '1'; v.choiceAlign = 'center';
@@ -1128,7 +1128,7 @@ class Component extends DCLogic {
         nextLabel = 'Следующий шаг';
       } else {
         v.instr = 'Tap the line of the key that hides under the smudge.';
-        pip = ['POT it is! So which shape hides under the smudge? Tap its line in the key.'];
+        cue = ['POT it is! So which shape hides under the smudge? Tap its line in the key.'];
         hintText = 'Which letter of POT stands in the middle?';
       }
       if (s.role === 'trap') { roleChip(''); }
@@ -1139,7 +1139,7 @@ class Component extends DCLogic {
       v.ladder = [0, 1, 2, 3].map(function (j) { return { bg: j === 0 ? '#0071E3' : '#FFFFFF', ring: j > 0 ? 'inset 0 0 0 1.5px #C7C7CC' : 'none' }; });
       v.segs = plain('Nuri hangs a sign in code on the farm shed. Each shape stands for one letter of the key. What does the sign say?');
       v.instr = 'Point and draw for your own notes. Then choose the answer.';
-      pip = ['Your turn. Point at each shape and find it in the key. The answer goes in the blue button.'];
+      cue = ['Your turn. Point at each shape and find it in the key. The answer goes in the blue button.'];
       nextOff = !s.ok;
       v.showOpts = true; v.optsOpen = !!s.opts; v.optsOpenAttr = s.opts ? 'true' : 'false';
       v.toggleOpts = function () { set({ opts: !s.opts }); };
@@ -1158,7 +1158,7 @@ class Component extends DCLogic {
         v.hasChoices = true; v.choicesCaption = 'Какой приём помог?';
         var TECH = [['point', 'Point and say'], ['try', 'Try and check'], ['look-for-pattern', 'Look for a pattern']];
         v.choices = TECH.map(function (t) { return choice(t[1], s.tech === t[0], 'neutral', function () { set({ tech: t[0] }); }); });
-        if (s.tech) { pip = ['Good. That trick goes with you to the next task.']; }
+        if (s.tech) { cue = ['Good. That trick goes with you to the next task.']; }
       }
     }
 
@@ -1177,7 +1177,7 @@ class Component extends DCLogic {
           pressed: on ? 'true' : 'false', ring: on ? (j === 1 ? '0 0 0 3px #34C759' : '0 0 0 3px #FF9F0A') : '0 0 0 0.5px rgba(0,0,0,0.06)',
           pick: function () { set({ recog: j }); } };
       });
-      pip = ['Which task is like today’s? No need to solve it — just tap it.'];
+      cue = ['Which task is like today’s? No need to solve it — just tap it.'];
       nextOff = !s.ok;
       hintText = 'Look for a key and a note written in signs.';
       if (s.ok) {
@@ -1188,15 +1188,15 @@ class Component extends DCLogic {
 
     if (s.stage === 'box') {
       if (!s.boxed) {
-        v.segs = plain('Pip found a note in code and a key. What does the note say?');
+        v.segs = plain('Tom found a note in code and a key. What does the note say?');
         var b1 = s.step === 1;
         v.instr = b1 ? 'Tap the line of the key with the note’s first shape.' : 'Tap the word the note says.';
-        pip = [b1 ? 'The riddle’s note again! Which line of the key is its first shape? Tap it.' : 'Now which word does the note say? Tap it.'];
+        cue = [b1 ? 'The riddle’s note again! Which line of the key is its first shape? Tap it.' : 'Now which word does the note say? Tap it.'];
         hintText = b1 ? 'Point at this shape. Where is the same shape in the key?' : 'Read each shape from the left.';
         if (s.role === 'trap') { roleChip(''); }
         if (s.ok && b1) { nextLabel = 'Следующий шаг'; }
         if (s.ok && !b1) {
-          pip = ['Why SUN? Tell your grown-up — or choose the reason.'];
+          cue = ['Why SUN? Tell your grown-up — or choose the reason.'];
           v.hasChoices = true; v.choicesCaption = 'Выбор';
           var EX = [['I found each shape in the key, from the left.', 'right'], ['I guessed the word by its look.', 'wrong'], ['I read it from the right.', 'wrong'], ['I told my grown-up', 'right']];
           // Every pick keeps its tone, as app keeps a fork's picks, and once a right one is picked the picks stand.
@@ -1213,7 +1213,7 @@ class Component extends DCLogic {
         v.segs = plain('Your trick box');
         v.hasInstr = false;
         v.showTrick = true;
-        pip = ['Point and say helped again: point at each shape, find it in the key, and say its letter.'];
+        cue = ['Point and say helped again: point at each shape, find it in the key, and say its letter.'];
       }
     }
     v.showStepRow = v.showSteps || s.role === 'trap';
@@ -1224,7 +1224,7 @@ class Component extends DCLogic {
       var g = geom(sc, phone, !!(sc.read || sc.write));
       var sz = g.s;
       v.showPanel = true;
-      v.widgetAria = 'Виджет «Шифр»: ключ из ' + sc.key.length + ' строк' + (sc.note ? '; запись из ' + sc.note.length + ' знаков' : '') + (sc.word ? '; слово ' + sc.word : '') + (sc.box ? '; коробка Пипа' : '');
+      v.widgetAria = 'Виджет «Шифр»: ключ из ' + sc.key.length + ' строк' + (sc.note ? '; запись из ' + sc.note.length + ' знаков' : '') + (sc.word ? '; слово ' + sc.word : '') + (sc.box ? '; ряд вариантов' : '');
       var progNow = self.progOf(s);
       var signsAt = function (list, op) { list.forEach(function (sg) { G.signs.push({ tr: 'translate(' + r1(sg.x) + ' ' + r1(sg.y) + ') scale(' + r1(sg.s / 100 * 1000) / 1000 + ')', op: op, figs: signFigs(sg.id, sc.signs) }); }); };
       var cellOf = function (b, o) { return Object.assign({ x: r1(b.x), y: r1(b.y), w: r1(b.w), h: r1(b.h), bg: 'transparent', bs: 'solid', bc: 'transparent', fs: sz.type, lh: r1(b.h - 3), fg: '#1D1D1F', op: 1, text: '' }, o || {}); };
@@ -1273,15 +1273,15 @@ class Component extends DCLogic {
           part(lt.slot.id, lt.slot, 'Место под буквой ' + (i + 1) + ': ' + (f ? sc.key[lineIdx(f)].code.map(function (x) { return signName(x, sc.signs); }).join(', ') : 'пусто'), 6, s.sel === lt.slot.id);
         }
       });
-      // Pip's box: words in pills, strips in cells of their codes.
+      // the row of options: words in pills, strips in cells of their codes.
       g.things.forEach(function (t) {
         if (t.form === 'word') {
           G.cells.push(cellOf(t, { bg: '#F5F5F7', bc: 'rgba(0,0,0,0.10)', fs: r1(t.size), lh: r1(t.h - 3), text: t.text, r: t.h / 2 }));
-          part(t.id, t, 'Коробка Пипа: ' + t.text + (chosenThing === t.thing ? ' — выбрано' : ''), t.h / 2, chosenThing === t.thing || holds(t.id));
+          part(t.id, t, 'Ряд вариантов: ' + t.text + (chosenThing === t.thing ? ' — выбрано' : ''), t.h / 2, chosenThing === t.thing || holds(t.id));
         } else {
           G.cells.push(cellOf(t, { bg: '#F5F5F7', bc: 'rgba(0,0,0,0.10)' }));
           signsAt(t.signs, 1);
-          part(t.id, t, 'Коробка Пипа: полоса ' + t.thing.toUpperCase() + ': ' + t.strip.map(function (c) { return c.map(function (x) { return signName(x, sc.signs); }).join(', '); }).join('; '), 6, holds(t.id));
+          part(t.id, t, 'Ряд вариантов: полоса ' + t.thing.toUpperCase() + ': ' + t.strip.map(function (c) { return c.map(function (x) { return signName(x, sc.signs); }).join(', '); }).join('; '), 6, holds(t.id));
         }
       });
       // The cells laid round: a pill's ends round.
@@ -1307,14 +1307,14 @@ class Component extends DCLogic {
       }).filter(Boolean);
     }
 
-    if (isEnd) { pip = ['Well done! You pointed at each shape, found it in the key and said its letter.']; }
+    if (isEnd) { cue = ['Well done! You pointed at each shape, found it in the key and said its letter.']; }
 
-    // On a phone a verdict takes the place of Pip's opening words, which the sheet's instruction already says.
-    if (phone && s.verdict && s.stage !== 'box') { pip = []; }
-    v.bubbles = pip.map(function (t) { return { text: t }; });
+    // On a phone a verdict takes the place of the lesson's opening words, which the sheet's instruction already says.
+    if (phone && s.verdict && s.stage !== 'box') { cue = []; }
+    v.bubbles = cue.map(function (t) { return { text: t }; });
     if (s.hint && hintText && !s.ok) { v.bubbles.push({ text: hintText }); }
     v.pointing = pointAt.length > 0;
-    v.pointText = 'макет · Пип вызвал у виджета highlight(' + pointAt.map(function (id) { return '"' + id + '"'; }).join(', ') + ')';
+    v.pointText = 'макет · наставник вызвал у виджета highlight(' + pointAt.map(function (id) { return '"' + id + '"'; }).join(', ') + ')';
 
     var V = s.verdict;
     var VC = { ok: ['#E3F5E8', '#1F7A35'], no: ['#FFF1EB', '#C93400'], info: ['#F2F2F7', '#6E6E73'], keep: ['#E5F0FF', '#0058B8'] };

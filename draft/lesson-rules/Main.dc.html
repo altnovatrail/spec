@@ -52,14 +52,14 @@ body{margin:0}
 </div>
 </sc-if>
 
-<!-- The kind expr of widgets, its chain: tiles and boxes in one line with arrows between them; under it the room of the machine turned round, its boxes under the boxes with arrows pointing left; under them, past a hairline, Pip's box, the numbers on a line and the operations on a line of their own. The program's marks — a green ring, an orange ring round a wrong place — lie over the panel, never drawn by the widget; the solid red ring round the part a supposition breaks at and the line of a refusal are the widget's. -->
+<!-- The kind expr of widgets, its chain: tiles and boxes in one line with arrows between them; under it the room of the machine turned round, its boxes under the boxes with arrows pointing left; under them, past a hairline, the row of options, the numbers on a line and the operations on a line of their own. The program's marks — a green ring, an orange ring round a wrong place — lie over the panel, never drawn by the widget; the solid red ring round the part a supposition breaks at and the line of a refusal are the widget's. -->
 <sc-if value="{{v.showExpr}}" hint-placeholder-val="{{ true }}">
 <div data-widget="expr" role="group" aria-label="{{v.widgetAria}}" style="position: relative; flex: none; width: {{G.W}}px; height: {{G.H}}px; margin: {{L.lineMargin}}; border-radius: 16px; background: #FFFFFF; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.08), 0 2px 10px rgba(0,0,0,0.06)">
 <span aria-hidden="true" style="position: absolute; bottom: -9px; right: 14px; height: 18px; padding: 0 8px; border-radius: 9px; background: #F2F2F7; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.1); font-size: 10.5px; font-weight: 600; line-height: 18px; color: #8E8E93; white-space: nowrap; z-index: 1">макет · виджет «Выражение» · MCP</span>
 <svg aria-hidden="true" width="{{G.W}}" height="{{G.H}}" viewBox="0 0 {{G.W}} {{G.H}}" style="position: absolute; left: 0; top: 0; pointer-events: none"><sc-for list="{{G.arrows}}" as="ar" hint-placeholder-count="4"><path d="{{ar.d}}" fill="none" stroke="{{ar.c}}" stroke-width="{{ar.w}}" stroke-linecap="round" stroke-linejoin="round"></path></sc-for></svg>
 <sc-if value="{{G.hasBox}}" hint-placeholder-val="{{ true }}">
 <div aria-hidden="true" style="position: absolute; left: 12px; right: 12px; top: {{G.sepY}}px; height: 1px; background: #E5E5EA"></div>
-<sc-if value="{{G.hasCaption}}" hint-placeholder-val="{{ true }}"><span style="position: absolute; left: {{G.capX}}px; top: {{G.capY}}px; width: {{G.capW}}px; font-size: 14px; font-weight: 600; line-height: 16px; color: #3A3A3C">Pip’s box</span></sc-if>
+<sc-if value="{{G.hasCaption}}" hint-placeholder-val="{{ true }}"><span style="position: absolute; left: {{G.capX}}px; top: {{G.capY}}px; width: {{G.capW}}px; font-size: 14px; font-weight: 600; line-height: 16px; color: #3A3A3C">The row of options</span></sc-if>
 <sc-for list="{{G.lines}}" as="ln" hint-placeholder-count="2"><div aria-hidden="true" style="position: absolute; left: {{ln.x}}px; top: {{ln.y}}px; width: {{ln.w}}px; height: {{ln.h}}px; box-sizing: border-box; border-radius: 12px; background: #F5F5F7; box-shadow: inset 0 0 0 1px rgba(0,0,0,0.08)"></div></sc-for>
 </sc-if>
 <sc-for list="{{G.places}}" as="p" hint-placeholder-count="5">
@@ -74,7 +74,7 @@ body{margin:0}
 <sc-for list="{{G.shown}}" as="sh" hint-placeholder-count="0">
 <div aria-hidden="true" style="position: absolute; left: {{sh.x}}px; top: {{sh.y}}px; width: {{sh.w}}px; height: {{sh.h}}px; box-sizing: border-box; border-radius: {{sh.r}}px; border: 2.5px dashed #0071E3; pointer-events: none"></div>
 <sc-if value="{{sh.hasTag}}" hint-placeholder-val="{{ false }}">
-<span style="position: absolute; left: {{sh.tagX}}px; top: {{sh.tagY}}px; transform: translateX(-50%); white-space: nowrap; font-size: 11px; font-weight: 700; line-height: 14px; padding: 2px 7px; border-radius: 999px; background: #0071E3; color: #FFFFFF; pointer-events: none; z-index: 1">Пип показывает</span>
+<span style="position: absolute; left: {{sh.tagX}}px; top: {{sh.tagY}}px; transform: translateX(-50%); white-space: nowrap; font-size: 11px; font-weight: 700; line-height: 14px; padding: 2px 7px; border-radius: 999px; background: #0071E3; color: #FFFFFF; pointer-events: none; z-index: 1">Подсказка</span>
 </sc-if>
 </sc-for>
 <span role="status" style="position: absolute; left: 12px; right: 12px; top: {{G.saidY}}px; height: {{G.saidH}}px; font-size: {{G.saidFont}}px; font-weight: 600; line-height: {{G.saidH}}px; text-align: center; color: #6E6E73; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{G.said}}</span>
@@ -175,8 +175,8 @@ body{margin:0}
 <div style="display: flex; align-items: center; gap: 10px">
 <span style="flex: none; width: {{L.avatar}}px; height: {{L.avatar}}px; border-radius: 50%; overflow: hidden; display: flex"><svg width="{{L.avatar}}" height="{{L.avatar}}" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#FFE3C2"></circle><path d="M7.5 6.5L17 13l-7.5 6.5z" fill="#F76707"></path><path d="M32.5 6.5L23 13l7.5 6.5z" fill="#F76707"></path><path d="M9.4 9.7l5.1 3.6-4 3.5z" fill="#FFD8A8"></path><path d="M30.6 9.7l-5.1 3.6 4 3.5z" fill="#FFD8A8"></path><path d="M7 20.5C7 14.5 12.5 11.5 20 11.5s13 3 13 9c0 6.5-6 12-13 12s-13-5.5-13-12z" fill="#F76707"></path><path d="M7.6 22.5c3.9-.5 8.9 1.5 12.4 6 3.5-4.5 8.5-6.5 12.4-6-1.4 6-6.4 10-12.4 10s-11-4-12.4-10z" fill="#FFFFFF"></path><circle cx="15" cy="20.3" r="1.7" fill="#1D1D1F"></circle><circle cx="25" cy="20.3" r="1.7" fill="#1D1D1F"></circle><ellipse cx="20" cy="28.4" rx="1.9" ry="1.4" fill="#1D1D1F"></ellipse></svg></span>
 <div style="flex: 1; min-width: 0; display: flex; flex-direction: column">
-<span style="font-size: 17px; font-weight: 700; line-height: 20px">Пип</span>
-<span style="font-size: 12.5px; line-height: 16px; color: #6E6E73">{{v.pipSub}}</span>
+<span style="font-size: 17px; font-weight: 700; line-height: 20px">Наставник</span>
+<span style="font-size: 12.5px; line-height: 16px; color: #6E6E73">{{v.cueSub}}</span>
 </div>
 <button type="button" aria-label="Прочитать вслух" style="flex: none; width: 44px; height: 44px; border: 0; border-radius: 22px; background: rgba(0,113,227,0.10); color: #0071E3; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"></path><path d="M15.5 9.2a4 4 0 0 1 0 5.6"></path><path d="M18.2 6.6a7.6 7.6 0 0 1 0 10.8"></path></svg></button>
 </div>
@@ -347,7 +347,7 @@ var opVal = function (op) { return Number(op); };
 var cardPart = function (c) { return typeof c === 'number' ? 'box-' + c : 'box-' + (opVal(c) > 0 ? 'add' : 'take') + '-' + Math.abs(opVal(c)); };
 
 // The scenes of expr, as the vectors expr-lesson-* and rules-machine-* of widgets hold them: the chain's
-// boxes and tiles — "?" asked, null empty —, whether the machine is turned round, and Pip's box.
+// boxes and tiles — "?" asked, null empty —, whether the machine is turned round, and the row of options.
 var SCENES = {
   riddle: { ops: ['+4', '-6'], tiles: ['?', null, 9], turned: false, box: [7, 11, 19] },
   key: { ops: ['+5', '-3'], tiles: ['?', null, 12], turned: true, box: [9, 10, 15, 20, '+3', '-3', '-5'] },
@@ -420,7 +420,7 @@ var STATE = {
       { state: { 'tile-2': 10 }, text: '10 is further back. What was in the middle, just before −3?' }
     ],
     otherwise: 'Only the middle tile for now: which number was there before −3? To take a card off, tap its tile, then the same card.',
-    empty: 'Tap the empty middle tile, then a number in Pip’s box.'
+    empty: 'Tap the empty middle tile, then a number in the row of options.'
   },
   4: {
     start: { 'tile-2': 15 }, right: { 'tile-2': 15, 'turn-op-1': '-5', 'turn-op-2': '+3' },
@@ -432,7 +432,7 @@ var STATE = {
       { state: { 'tile-2': 15, 'turn-op-1': '-5' }, text: 'One box is still empty.' }
     ],
     otherwise: 'Under each box, put the one that undoes it. To take a card off, tap its box, then the same card.',
-    empty: 'Tap an empty turned box, then a card in Pip’s box.'
+    empty: 'Tap an empty turned box, then a card in the row of options.'
   }
 };
 var sameState = function (a, b) {
@@ -485,7 +485,7 @@ function judgeMarks(check, got) {
 // Where every part of the panel stands, in the panel's own units: what the widget reports to the host.
 // The sizes are expr's for the lesson of rules: on a phone tiles of 40, boxes of 52 by 40, arrows of 16;
 // on an iPad tiles of 56, boxes of 72, arrows of 28; the cards in cells of 46 by 40 on both. The
-// turned row keeps its room under every chain; Pip's operations lie on a line of their own under its
+// turned row keeps its room under every chain; the operations to choose lie on a line of their own under its
 // numbers, so hiding them takes the bottom line alone. The line of the widget's refusals keeps its room.
 function geom(sc, phone, hidden) {
   var W = phone ? 298 : 630, tile = phone ? 40 : 56, op = phone ? 52 : 72, arrow = phone ? 16 : 28, font = phone ? 18 : 24;
@@ -678,7 +678,7 @@ class Component extends DCLogic {
     var patch = { verdict: null, rings: [], said: null };
     if (card === undefined) {
       // A tap on a place chooses it, and on the place chosen lets it go.
-      Object.assign(patch, s.sel === id ? { sel: null } : { sel: id, said: 'Коснись карточки в коробке Пипа, чтобы поставить её сюда.' });
+      Object.assign(patch, s.sel === id ? { sel: null } : { sel: id, said: 'Коснись карточки в ряду вариантов, чтобы поставить её сюда.' });
     } else if (!s.sel) {
       // A card with no place chosen is chosen itself, the move choose; again, it is let go.
       patch.card = s.card === card ? null : card;
@@ -732,7 +732,7 @@ class Component extends DCLogic {
     var hist = Object.assign({}, s.hist); hist[s.stage] = [];
     var patch = { prog: prog, hist: hist, filled: plan.filled, sel: null, card: null, said: null, verdict: null, rings: [], ok: false, wrongN: 0, role: null };
     if (s.stage === 'solo') {
-      // A child's scratch on Сам: 7 put in the tile in from Pip's box, and a loop round the box with the pen; then 7 chosen as the answer.
+      // A child's scratch on Сам: 7 put in the tile in from the row of options, and a loop round the box with the pen; then 7 chosen as the answer.
       var ink = this.findInk(from), T = ink && this.measure(ink);
       var ink2 = Object.assign({}, s.ink);
       if (T && T['op-1']) { var b = T['op-1']; ink2.solo = [ellipse(b.x + b.w / 2, b.y + b.h / 2, b.w / 2 + 12, b.h / 2 + 10)]; patch.ink = ink2; hist.solo = ['i']; }
@@ -931,7 +931,7 @@ class Component extends DCLogic {
       restart: function () { self.setState(Object.assign(self.defaults(), { stage: 'riddle' })); },
       canDraw: drawStage, cursor: s.tool === 'eraser' ? 'cell' : 'crosshair',
       inkAria: tapNow ? 'Лист: перо — черновик; нажми один вариант'
-        : (stateNow ? 'Лист: перо — черновик; нажми место в машине, потом карточку в коробке Пипа' : 'Лист: перо — черновик'),
+        : (stateNow ? 'Лист: перо — черновик; нажми место в машине, потом карточку в ряду вариантов' : 'Лист: перо — черновик'),
       pen: function () { set({ tool: 'pen' }); }, eraser: function () { set({ tool: 'eraser' }); },
       penOn: s.tool === 'pen' ? 'true' : 'false', eraserOn: s.tool === 'eraser' ? 'true' : 'false',
       penBg: s.tool === 'pen' ? '#0071E3' : 'transparent', penFg: s.tool === 'pen' ? '#FFFFFF' : '#1D1D1F',
@@ -946,7 +946,7 @@ class Component extends DCLogic {
       showExpr: false, showThumbs: false, thumbs: [], showSigns: false, signs: [],
       showTrick: false, widgetAria: '', isEnd: isEnd, showOpts: false, optsOpen: false, optsOpenAttr: 'false', opts: [], toggleOpts: null,
       doneChips: ST.map(function (x) { return { text: x.name }; }),
-      pipSub: isEnd ? 'урок пройден' : ('ведёт урок · ' + cur.name),
+      cueSub: isEnd ? 'урок пройден' : ('ведёт урок · ' + cur.name),
       showSteps: false, stepN: s.step, stepBars: [], role: '', roleBg: '#E5F0FF', roleFg: '#0058B8',
       bubbles: [], callAdult: false,
       pointing: false, pointText: '', hasChoices: false, choicesCaption: '', choices: []
@@ -963,14 +963,14 @@ class Component extends DCLogic {
     // What the widget lays now beyond the scene: a supposition run faded, and the part it breaks at.
     var run = null;
     var sc = this.sceneOf(s);
-    var pip = [], hintText = '', nextLabel = 'Дальше', nextOff = false, afterOk = [];
-    var KEY_STMT = 'A number went into Pip’s machine. The first box adds 5, the second takes away 3, and 12 came out. What number went in?';
-    var RIDDLE_STMT = 'A number went into Pip’s machine. The first box adds 4, the second takes away 6, and 9 came out. What number went in?';
+    var cue = [], hintText = '', nextLabel = 'Дальше', nextOff = false, afterOk = [];
+    var KEY_STMT = 'A number went into Tom’s machine. The first box adds 5, the second takes away 3, and 12 came out. What number went in?';
+    var RIDDLE_STMT = 'A number went into Tom’s machine. The first box adds 4, the second takes away 6, and 9 came out. What number went in?';
 
     if (s.stage === 'riddle') {
       v.segs = plain(RIDDLE_STMT);
-      v.instr = 'Tap your guess in Pip’s box.';
-      pip = ['This is my number machine! A number goes in, each box changes it, and a number comes out. 9 came out — which number went in? Just guess — there is no score for this one.'];
+      v.instr = 'Tap your guess in the row of options.';
+      cue = ['This is my number machine! A number goes in, each box changes it, and a number comes out. 9 came out — which number went in? Just guess — there is no score for this one.'];
       nextOff = !s.ok;
       hintText = 'Try a number: what would the boxes do to it?';
     }
@@ -979,13 +979,13 @@ class Component extends DCLogic {
       var stp = s.step;
       v.segs = plain(KEY_STMT);
       var KS = [
-        { role: 'Заметить', instr: 'Tap the box the number met last.', pip: 'Let’s find what went in. Going back, where do we start? Follow the arrows and tap the box the number went through last.', hint: 'Put your finger on 12. Which box is just before it?' },
-        { role: 'Проба', instr: phone ? 'Tap the middle tile, then a number.' : 'Tap the middle tile, then the number that was there before −3.', pip: 'Going back through −3: what was in the middle tile before the box took 3 away? Tap the tile, then a number of my box.', hint: 'What is the opposite of taking away 3?' },
-        { role: 'Вывод', instr: 'Tap the number that went in.', pip: 'Now go back through the first box too. Which number went in? Tap it in my box.', hint: 'Now go back through this box. What is its opposite?' },
-        { role: 'Запись', instr: phone ? 'Under each box, put its opposite.' : 'Tap each turned box, then the card that undoes the box above it.', pip: 'Now like in your notebook: write my machine backwards. Under each box goes the box that undoes it.', hint: 'Say the box above aloud, then its opposite.' }
+        { role: 'Заметить', instr: 'Tap the box the number met last.', cue: 'Let’s find what went in. Going back, where do we start? Follow the arrows and tap the box the number went through last.', hint: 'Put your finger on 12. Which box is just before it?' },
+        { role: 'Проба', instr: phone ? 'Tap the middle tile, then a number.' : 'Tap the middle tile, then the number that was there before −3.', cue: 'Going back through −3: what was in the middle tile before the box took 3 away? Tap the tile, then a number among the options.', hint: 'What is the opposite of taking away 3?' },
+        { role: 'Вывод', instr: 'Tap the number that went in.', cue: 'Now go back through the first box too. Which number went in? Tap it among the options.', hint: 'Now go back through this box. What is its opposite?' },
+        { role: 'Запись', instr: phone ? 'Under each box, put its opposite.' : 'Tap each turned box, then the card that undoes the box above it.', cue: 'Now like in your notebook: write my machine backwards. Under each box goes the box that undoes it.', hint: 'Say the box above aloud, then its opposite.' }
       ];
       var ks = KS[stp - 1];
-      v.instr = ks.instr; pip = [ks.pip]; hintText = ks.hint;
+      v.instr = ks.instr; cue = [ks.cue]; hintText = ks.hint;
       v.showSteps = true;
       var trapRole = s.role === 'trap';
       v.role = trapRole ? 'Ловушка' : ks.role;
@@ -998,8 +998,8 @@ class Component extends DCLogic {
       var picked = s.forkPick;
       v.segs = plain('A number went into the machine: −4, then +6, and 13 came out. Which number went in?');
       if (s.step === 1) {
-        v.instr = 'Which number went in? Tap one in Pip’s panel — the machine runs it.';
-        pip = ['Let’s try numbers in! Choose one, and my machine runs it through.'];
+        v.instr = 'Which number went in? Tap one in the tutor’s panel — the machine runs it.';
+        cue = ['Let’s try numbers in! Choose one, and my machine runs it through.'];
         hintText = 'Which number would come out as 13? Try one.';
         v.hasChoices = true; v.choicesCaption = 'Что положим в машину?';
         v.choices = FORKS.map(function (f, j) { return choice(String(f.n), picked === j, j === 2 ? 'right' : 'wrong', function () { set({ forkPick: j, verdict: null, rings: [], ok: false, role: null, hint: false }); }); });
@@ -1007,7 +1007,7 @@ class Component extends DCLogic {
       } else {
         // The box to undo first is a step of its own: the fork's options are gone, the supposition of 11 stays laid.
         v.instr = 'Going back, which box do you undo first? Tap it.';
-        pip = ['11 fits! Now walk back from 13. Which box do you undo first? Tap it.'];
+        cue = ['11 fits! Now walk back from 13. Which box do you undo first? Tap it.'];
         hintText = 'Start at 13 and walk back.';
       }
       if (picked !== null) { run = runOf(SCENES.fork, FORKS[picked].n); }
@@ -1018,7 +1018,7 @@ class Component extends DCLogic {
       v.ladder = [0, 1, 2, 3].map(function (j) { return { bg: j === 0 ? '#0071E3' : '#FFFFFF', ring: j > 0 ? 'inset 0 0 0 1.5px #C7C7CC' : 'none' }; });
       v.segs = plain('A number went into Bao’s machine. What number was it?');
       v.instr = 'Fill the machine or write with the pen. Then choose the answer.';
-      pip = ['Your turn. Bao’s machine has one box. The answer goes in the blue button.'];
+      cue = ['Your turn. Bao’s machine has one box. The answer goes in the blue button.'];
       nextOff = !s.ok;
       v.showOpts = true; v.optsOpen = !!s.opts; v.optsOpenAttr = s.opts ? 'true' : 'false';
       v.toggleOpts = function () { set({ opts: !s.opts }); };
@@ -1037,7 +1037,7 @@ class Component extends DCLogic {
         v.hasChoices = true; v.choicesCaption = 'Какой приём помог?';
         var TECH = [['work-backwards', 'Work backwards'], ['try', 'Try and check'], ['draw', 'Draw it']];
         v.choices = TECH.map(function (t) { return choice(t[1], s.tech === t[0], 'neutral', function () { set({ tech: t[0] }); }); });
-        if (s.tech) { pip = ['Good. That trick goes with you to the next task.']; }
+        if (s.tech) { cue = ['Good. That trick goes with you to the next task.']; }
       }
     }
 
@@ -1056,7 +1056,7 @@ class Component extends DCLogic {
           pressed: on ? 'true' : 'false', ring: on ? (j === 1 ? '0 0 0 3px #34C759' : '0 0 0 3px #FF9F0A') : '0 0 0 0.5px rgba(0,0,0,0.06)',
           pick: function () { set({ recog: j }); } };
       });
-      pip = ['Which task is like today’s? No need to solve it — just tap it.'];
+      cue = ['Which task is like today’s? No need to solve it — just tap it.'];
       nextOff = !s.ok;
       hintText = 'Look for something that changes a number — and a question of what went in or came out.';
       if (s.ok) {
@@ -1071,10 +1071,10 @@ class Component extends DCLogic {
         v.segs = plain(RIDDLE_STMT);
         var b1 = s.step === 1;
         v.instr = b1 ? 'Tap the box the number met last.' : 'Tap the number that went in.';
-        pip = [b1 ? 'My machine from the riddle! Going back, where do we start? Tap that box.' : 'Now walk back through both boxes. Which number went in? Tap it.'];
+        cue = [b1 ? 'My machine from the riddle! Going back, where do we start? Tap that box.' : 'Now walk back through both boxes. Which number went in? Tap it.'];
         hintText = b1 ? 'Which box is just before 9?' : 'Go back through every box, not only the last.';
         if (s.ok && !b1) {
-          pip = ['Why 11? Tell your grown-up — or choose the reason.'];
+          cue = ['Why 11? Tell your grown-up — or choose the reason.'];
           v.hasChoices = true; v.choicesCaption = 'Почему 11?';
           var EX = [['I went back from the end and did the opposite of each box.', 'right'], ['I did each box again, from the end.', 'wrong'], ['I guessed.', 'wrong'], ['I told my grown-up', 'right']];
           v.choices = EX.map(function (e, j) { return choice(e[0], s.explain === j, e[1], function () { set({ explain: j }); }); });
@@ -1088,7 +1088,7 @@ class Component extends DCLogic {
         v.segs = plain('Your trick box');
         v.hasInstr = false;
         v.showTrick = true;
-        pip = ['A new trick for your box: Work backwards. Start from what came out, and undo the boxes, the last one first.'];
+        cue = ['A new trick for your box: Work backwards. Start from what came out, and undo the boxes, the last one first.'];
       }
     }
 
@@ -1101,7 +1101,7 @@ class Component extends DCLogic {
       var progNow = self.progOf(s);
       var holds = function (id, mark) { return progNow.some(function (m) { return m.place === id && m.mark === mark; }); };
       var fillsShown = s.stage === 'key' || s.stage === 'solo' ? s.filled : {};
-      v.widgetAria = 'Виджет «Выражение»: числовая машина, ' + sc.ops.map(opText).join(', ') + (g.hasBox ? ', и коробка Пипа' : '');
+      v.widgetAria = 'Виджет «Выражение»: числовая машина, ' + sc.ops.map(opText).join(', ') + (g.hasBox ? ', и ряд вариантов' : '');
       Object.assign(G, { W: g.W, H: g.H, arrows: g.arrows, hasBox: g.hasBox, hasCaption: g.hasCaption, sepY: r2(g.sepY), capX: g.capX, capY: r2(g.capY), capW: g.capW, saidY: r2(g.saidY), saidH: g.saidH, saidFont: g.saidFont, said: s.said || '' });
       G.lines = g.lines.map(function (ln) { return { x: r2(ln.x), y: r2(ln.y), w: ln.w, h: ln.h }; });
       var font = phone ? 18 : 24, cardFont = phone ? 17 : 20;
@@ -1177,14 +1177,14 @@ class Component extends DCLogic {
       }).filter(Boolean);
     }
 
-    if (isEnd) { pip = ['Well done! You walked the machine back from the end — the opposite of each box, the last box first.']; }
+    if (isEnd) { cue = ['Well done! You walked the machine back from the end — the opposite of each box, the last box first.']; }
 
-    // On a phone a verdict takes the place of Pip's opening words, which the sheet's instruction already says.
-    if (phone && s.verdict && s.stage !== 'box') { pip = []; }
-    v.bubbles = pip.map(function (t) { return { text: t }; });
+    // On a phone a verdict takes the place of the lesson's opening words, which the sheet's instruction already says.
+    if (phone && s.verdict && s.stage !== 'box') { cue = []; }
+    v.bubbles = cue.map(function (t) { return { text: t }; });
     if (s.hint && hintText && !s.ok) { v.bubbles.push({ text: hintText }); }
     v.pointing = pointAt.length > 0;
-    v.pointText = 'макет · Пип вызвал у виджета highlight(' + pointAt.map(function (id) { return '"' + id + '"'; }).join(', ') + ')';
+    v.pointText = 'макет · наставник вызвал у виджета highlight(' + pointAt.map(function (id) { return '"' + id + '"'; }).join(', ') + ')';
 
     var V = s.verdict;
     var VC = { ok: ['#E3F5E8', '#1F7A35'], no: ['#FFF1EB', '#C93400'], info: ['#F2F2F7', '#6E6E73'], keep: ['#E5F0FF', '#0058B8'] };

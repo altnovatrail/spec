@@ -80,7 +80,7 @@ body{margin:0}
 <sc-for list="{{G.shown}}" as="sh" hint-placeholder-count="0">
 <div aria-hidden="true" style="position: absolute; left: {{sh.x}}px; top: {{sh.y}}px; width: {{sh.w}}px; height: {{sh.h}}px; box-sizing: border-box; border-radius: {{sh.r}}px; border: 2.5px dashed #0071E3; pointer-events: none"></div>
 <sc-if value="{{sh.hasTag}}" hint-placeholder-val="{{ false }}">
-<span style="position: absolute; left: {{sh.tagX}}px; top: {{sh.tagY}}px; transform: translateX(-50%); white-space: nowrap; font-size: 11px; font-weight: 700; line-height: 14px; padding: 2px 7px; border-radius: 999px; background: #0071E3; color: #FFFFFF; pointer-events: none; z-index: 1">Пип показывает</span>
+<span style="position: absolute; left: {{sh.tagX}}px; top: {{sh.tagY}}px; transform: translateX(-50%); white-space: nowrap; font-size: 11px; font-weight: 700; line-height: 14px; padding: 2px 7px; border-radius: 999px; background: #0071E3; color: #FFFFFF; pointer-events: none; z-index: 1">Подсказка</span>
 </sc-if>
 </sc-for>
 </div>
@@ -127,7 +127,7 @@ body{margin:0}
 </div>
 <div style="display: flex; flex-direction: column; gap: 4px">
 <span style="font-size: 12.5px; font-weight: 700; color: #5B2FB0">Пример</span>
-<span style="font-size: 14.5px; line-height: 1.4">Pip’s jar: all 4 green balls can come first, then a yellow one must — 5 balls make Pip sure.</span>
+<span style="font-size: 14.5px; line-height: 1.4">Tom’s jar: all 4 green balls can come first, then a yellow one must — 5 balls make Tom sure.</span>
 </div>
 </div>
 </sc-if>
@@ -178,8 +178,8 @@ body{margin:0}
 <div style="display: flex; align-items: center; gap: 10px">
 <span style="flex: none; width: {{L.avatar}}px; height: {{L.avatar}}px; border-radius: 50%; overflow: hidden; display: flex"><svg width="{{L.avatar}}" height="{{L.avatar}}" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#FFE3C2"></circle><path d="M7.5 6.5L17 13l-7.5 6.5z" fill="#F76707"></path><path d="M32.5 6.5L23 13l7.5 6.5z" fill="#F76707"></path><path d="M9.4 9.7l5.1 3.6-4 3.5z" fill="#FFD8A8"></path><path d="M30.6 9.7l-5.1 3.6 4 3.5z" fill="#FFD8A8"></path><path d="M7 20.5C7 14.5 12.5 11.5 20 11.5s13 3 13 9c0 6.5-6 12-13 12s-13-5.5-13-12z" fill="#F76707"></path><path d="M7.6 22.5c3.9-.5 8.9 1.5 12.4 6 3.5-4.5 8.5-6.5 12.4-6-1.4 6-6.4 10-12.4 10s-11-4-12.4-10z" fill="#FFFFFF"></path><circle cx="15" cy="20.3" r="1.7" fill="#1D1D1F"></circle><circle cx="25" cy="20.3" r="1.7" fill="#1D1D1F"></circle><ellipse cx="20" cy="28.4" rx="1.9" ry="1.4" fill="#1D1D1F"></ellipse></svg></span>
 <div style="flex: 1; min-width: 0; display: flex; flex-direction: column">
-<span style="font-size: 17px; font-weight: 700; line-height: 20px">Пип</span>
-<span style="font-size: 12.5px; line-height: 16px; color: #6E6E73">{{v.pipSub}}</span>
+<span style="font-size: 17px; font-weight: 700; line-height: 20px">Наставник</span>
+<span style="font-size: 12.5px; line-height: 16px; color: #6E6E73">{{v.cueSub}}</span>
 </div>
 <button type="button" aria-label="Прочитать вслух" style="flex: none; width: 44px; height: 44px; border: 0; border-radius: 22px; background: rgba(0,113,227,0.10); color: #0071E3; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"></path><path d="M15.5 9.2a4 4 0 0 1 0 5.6"></path><path d="M18.2 6.6a7.6 7.6 0 0 1 0 10.8"></path></svg></button>
 </div>
@@ -362,13 +362,13 @@ var KEPT = each(['in-red', 'in-yellow'], 'cross_out').concat(each(['in-blue'], '
 var CHECK = {
   'key-1': {
     tap: 'cross_out', parts: ['in-red', 'in-blue', 'in-yellow'], places: each(['in-red', 'in-yellow'], 'cross_out'), lays: ['in-blue'],
-    praise: 'Yes: red and yellow balls do not help. Pip wants a blue one — I ring its row.',
+    praise: 'Yes: red and yellow balls do not help. Tom wants a blue one — I ring its row.',
     wrong: [
-      { place: 'in-blue', mark: 'cross_out', text: 'Blue is the ball Pip wants. Which balls do not help him?' },
-      { place: 'in-yellow', mark: 'none', text: 'Does a yellow ball help Pip? Tap it away too.' },
-      { place: 'in-red', mark: 'none', text: 'Does a red ball help Pip? Tap it away too.' }
+      { place: 'in-blue', mark: 'cross_out', text: 'Blue is the ball Tom wants. Which balls do not help him?' },
+      { place: 'in-yellow', mark: 'none', text: 'Does a yellow ball help Tom? Tap it away too.' },
+      { place: 'in-red', mark: 'none', text: 'Does a red ball help Tom? Tap it away too.' }
     ],
-    otherwise: 'Which balls does Pip not want?'
+    otherwise: 'Which balls does Tom not want?'
   },
   'key-3': {
     tap: 'loop', parts: ['box-red', 'box-blue', 'box-yellow'], one: true, places: KEPT.concat(each(['box-blue'], 'loop')),
@@ -381,10 +381,10 @@ var CHECK = {
   },
   'key-4': {
     tap: 'loop', parts: ['option-1', 'option-6', 'option-7', 'option-9'], one: true, places: KEPT.concat(each(['box-blue', 'option-7'], 'loop')),
-    praise: 'Seven: six that do not help, then a blue one must come. Now Pip is sure.',
+    praise: 'Seven: six that do not help, then a blue one must come. Now Tom is sure.',
     wrong: [
       { place: 'option-6', mark: 'loop', trap: true, text: 'Six on the table and no blue yet. One more must come.' },
-      { place: 'option-9', mark: 'loop', text: 'That is every ball in the box. Pip stops once a blue one comes.' },
+      { place: 'option-9', mark: 'loop', text: 'That is every ball in the box. Tom stops once a blue one comes.' },
       { place: 'option-1', mark: 'loop', text: 'The first ball could be red.' }
     ],
     otherwise: 'Count the table, then the next ball.'
@@ -408,10 +408,10 @@ var STATES = {
     praise: 'That is the unluckiest handful: every red and every yellow ball, and still no blue.',
     wrong: [
       { out: {}, text: 'Tap a crossed-out row: one of its balls goes to its box on the table.' },
-      { out: { blue: 1 }, trap: true, text: 'A blue ball — lucky! The unluckiest Pip gets every ball he does not want first. Take it back.' },
+      { out: { blue: 1 }, trap: true, text: 'A blue ball — lucky! The unluckiest Tom gets every ball he does not want first. Take it back.' },
       { out: { red: 4 }, text: 'The yellow balls do not help either.' },
       { out: { yellow: 2 }, text: 'The red balls do not help either.' },
-      { out: { red: 4, blue: 1, yellow: 2 }, text: 'That blue ball makes Pip sure. The unluckiest Pip has no blue yet: take it back.' }
+      { out: { red: 4, blue: 1, yellow: 2 }, text: 'That blue ball makes Tom sure. The unluckiest Tom has no blue yet: take it back.' }
     ],
     otherwise: 'Is a ball that does not help still in the box? Is a blue one out?'
   },
@@ -420,8 +420,8 @@ var STATES = {
     praise: 'The unluckiest handful: all four green balls, and no yellow yet.',
     wrong: [
       { out: {}, text: 'Tap the green row: its balls come out one by one.' },
-      { out: { yellow: 1 }, trap: true, text: 'A yellow ball — lucky! The unluckiest Pip gets every green one first.' },
-      { out: { green: 4, yellow: 1 }, text: 'That yellow ball makes Pip sure — but the unluckiest handful has no yellow yet. Take it back.' }
+      { out: { yellow: 1 }, trap: true, text: 'A yellow ball — lucky! The unluckiest Tom gets every green one first.' },
+      { out: { green: 4, yellow: 1 }, text: 'That yellow ball makes Tom sure — but the unluckiest handful has no yellow yet. Take it back.' }
     ],
     otherwise: 'Is a green ball still in the jar? Is a yellow one out?'
   }
@@ -667,7 +667,7 @@ class Component extends DCLogic {
     return !this.progOf(s).some(function (m) { return m.place === id && m.fixed; });
   }
   // Whether the widget takes a move now, its bar in sight: the riddle's guess and its balls, the whole of step 2 of Ключ, «Верно»
-  // too, as a move there takes the verdict back, and Шкатулка's step until right, after which its why is a step of Pip's panel —
+  // too, as a move there takes the verdict back, and Шкатулка's step until right, after which its why is a step of the tutor's panel —
   // a row with a ball still in, a number on the riddle, and the bar's undo and reset. Elsewhere the bar is hidden, its room kept;
   // a task of Сам gives its touches to the pen.
   widgetOpen(s) { return s.stage === 'riddle' || (!!this.stateKey(s) && !(s.stage === 'box' && s.ok)); }
@@ -941,7 +941,7 @@ class Component extends DCLogic {
       showBoxes: false, showThumbs: false, thumbs: [], showSigns: false, signs: [],
       showTrick: false, widgetAria: '', isEnd: isEnd, showOpts: false, optsOpen: false, optsOpenAttr: 'false', opts: [], toggleOpts: null,
       doneChips: ST.map(function (x) { return { text: x.name }; }),
-      pipSub: isEnd ? 'урок пройден' : ('ведёт урок · ' + cur.name),
+      cueSub: isEnd ? 'урок пройден' : ('ведёт урок · ' + cur.name),
       showSteps: false, stepN: s.step, stepBars: [], role: '', roleBg: '#E5F0FF', roleFg: '#0058B8', showTrapChip: false,
       bubbles: [], callAdult: false,
       pointing: false, pointText: '', hasChoices: false, choicesCaption: '', choices: []
@@ -956,14 +956,14 @@ class Component extends DCLogic {
     };
 
     var sc = sceneOf(s);
-    var pip = [], hintText = '', nextLabel = 'Дальше', nextOff = false, afterOk = [];
+    var cue = [], hintText = '', nextLabel = 'Дальше', nextOff = false, afterOk = [];
 
     if (s.stage === 'riddle') {
-      v.segs = plain('A jar holds 4 green and 2 yellow balls. Pip wants a yellow ball. He takes balls with his eyes shut. How many must he take to be sure?');
+      v.segs = plain('A jar holds 4 green and 2 yellow balls. Tom wants a yellow ball. He takes balls with his eyes shut. How many must he take to be sure?');
       v.instr = 'Tap the number you think. You may take balls out too.';
-      pip = ['I play with my eyes shut: I take balls from the jar until I have a yellow one. How many must I take to be sure? Just guess — there is no score for this one.'];
+      cue = ['I play with my eyes shut: I take balls from the jar until I have a yellow one. How many must I take to be sure? Just guess — there is no score for this one.'];
       nextOff = !s.ok;
-      hintText = 'Which balls does Pip not want? How many of them can come out first?';
+      hintText = 'Which balls does Tom not want? How many of them can come out first?';
       // «Пока не знаю» is app's own button on every Riddle, under «Или»; a number chosen takes its place.
       v.hasChoices = true; v.choicesCaption = 'Или';
       // It takes the guess back: the widget's number is let go.
@@ -972,15 +972,15 @@ class Component extends DCLogic {
 
     if (s.stage === 'key') {
       var stp = s.step;
-      v.segs = plain('A box holds 4 red, 3 blue and 2 yellow balls. Pip wants a blue ball. He takes balls with his eyes shut. How many must he take to be sure?');
+      v.segs = plain('A box holds 4 red, 3 blue and 2 yellow balls. Tom wants a blue ball. He takes balls with his eyes shut. How many must he take to be sure?');
       var KS = [
-        { role: 'Заметить', instr: 'Tap away the rows of balls that do not help Pip.', pip: 'I want a blue ball, but I take balls with my eyes shut. Which balls do not help me? Tap their rows away.', hint: 'Which ball does Pip want? And the others?' },
-        { role: 'Проба', instr: 'Take out every ball that does not help: tap a crossed-out row.', pip: 'Be as unlucky as can be! Tap a crossed-out row: one of its balls comes out. Take out every ball that does not help me.', hint: 'Pretend you are as unlucky as can be. Which balls come out first?' },
-        { role: 'Вывод', instr: 'Tap the box on the table the next ball must go to.', pip: 'Every ball that does not help is on the table. What can the next ball be? Tap its box.', hint: 'Look in the box: which balls are still in it?' },
-        { role: 'Запись', instr: 'Tap how many balls make Pip sure.', pip: 'So how many balls must I take to be sure of a blue one? Count the table, then the next ball.', hint: 'Count the balls on the table. Then the one that must come next.' }
+        { role: 'Заметить', instr: 'Tap away the rows of balls that do not help Tom.', cue: 'I want a blue ball, but I take balls with my eyes shut. Which balls do not help me? Tap their rows away.', hint: 'Which ball does Tom want? And the others?' },
+        { role: 'Проба', instr: 'Take out every ball that does not help: tap a crossed-out row.', cue: 'Be as unlucky as can be! Tap a crossed-out row: one of its balls comes out. Take out every ball that does not help me.', hint: 'Pretend you are as unlucky as can be. Which balls come out first?' },
+        { role: 'Вывод', instr: 'Tap the box on the table the next ball must go to.', cue: 'Every ball that does not help is on the table. What can the next ball be? Tap its box.', hint: 'Look in the box: which balls are still in it?' },
+        { role: 'Запись', instr: 'Tap how many balls make Tom sure.', cue: 'So how many balls must I take to be sure of a blue one? Count the table, then the next ball.', hint: 'Count the balls on the table. Then the one that must come next.' }
       ];
       var ks = KS[stp - 1];
-      v.instr = ks.instr; pip = [ks.pip]; hintText = ks.hint;
+      v.instr = ks.instr; cue = [ks.cue]; hintText = ks.hint;
       v.showSteps = true;
       var trapRole = s.role === 'trap';
       v.role = trapRole ? 'Ловушка' : ks.role;
@@ -991,12 +991,12 @@ class Component extends DCLogic {
 
     if (s.stage === 'fork') {
       var picked = s.forkPick;
-      v.segs = plain('A jar holds 4 red, 2 green and 1 white ball. Pip wants two of one colour — any colour. He takes balls without looking. How many must he take to be sure?');
-      v.instr = forkTwo ? 'Tap the box on the table that holds the two alike.' : 'How many balls must Pip take to be sure? Choose in Pip’s panel: the trickster bag plays your choice.';
-      // An option's words are a line of Pip's panel, with no verdict: only its button takes the tone, and a trap its chip.
+      v.segs = plain('A jar holds 4 red, 2 green and 1 white ball. Tom wants two of one colour — any colour. He takes balls without looking. How many must he take to be sure?');
+      v.instr = forkTwo ? 'Tap the box on the table that holds the two alike.' : 'How many balls must Tom take to be sure? Choose in the tutor’s panel: the trickster bag plays your choice.';
+      // An option's words are a line of the tutor's panel, with no verdict: only its button takes the tone, and a trap its chip.
       // The right option's words stay over the box's step, which follows them with its own line.
-      pip = forkTwo ? [FORKS[FORK_RIGHT].say, 'Which box holds the two alike? Tap it.'] : ['Now a trickster bag! It always gives the ball I least want. I want two of one colour. How many must I take?'];
-      if (picked !== null && !forkTwo) { pip.push(FORKS[picked].say); }
+      cue = forkTwo ? [FORKS[FORK_RIGHT].say, 'Which box holds the two alike? Tap it.'] : ['Now a trickster bag! It always gives the ball I least want. I want two of one colour. How many must I take?'];
+      if (picked !== null && !forkTwo) { cue.push(FORKS[picked].say); }
       hintText = forkTwo ? 'Count the balls in each box. Where are two of one colour?' : 'Can the bag give balls that are not alike? How many?';
       // The box is a step of its own: once the right option is shown, the fork's options are gone, as in the lesson.
       v.hasChoices = !forkTwo; v.choicesCaption = 'Выбор';
@@ -1010,7 +1010,7 @@ class Component extends DCLogic {
       v.ladder = [0, 1, 2, 3].map(function (j) { return { bg: j === 0 ? '#0071E3' : '#FFFFFF', ring: j > 0 ? 'inset 0 0 0 1.5px #C7C7CC' : 'none' }; });
       v.segs = plain('Yuki is making a toy pumpkin. She needs an orange ball. She takes balls from the jar without looking. How many must she take to be sure?');
       v.instr = 'Draw on the sheet if it helps. Then choose the answer.';
-      pip = ['Your turn. Cross out in the jar each ball that could come first — the answer goes in the blue button.'];
+      cue = ['Your turn. Cross out in the jar each ball that could come first — the answer goes in the blue button.'];
       nextOff = !s.ok;
       v.showOpts = true; v.optsOpen = !!s.opts; v.optsOpenAttr = s.opts ? 'true' : 'false';
       v.toggleOpts = function () { set({ opts: !s.opts }); };
@@ -1029,7 +1029,7 @@ class Component extends DCLogic {
         v.hasChoices = true; v.choicesCaption = 'Какой приём помог?';
         var TECH = [['worst-case', 'Think of the worst luck'], ['act-it-out', 'Act it out'], ['count-in-order', 'Count in order']];
         v.choices = TECH.map(function (t) { return choice(t[1], s.tech === t[0], 'neutral', function () { set({ tech: t[0] }); }); });
-        if (s.tech) { pip = ['Good. That trick goes with you to the next task.']; }
+        if (s.tech) { cue = ['Good. That trick goes with you to the next task.']; }
       }
     }
 
@@ -1039,8 +1039,8 @@ class Component extends DCLogic {
       v.showThumbs = true;
       var TH = [
         { kind: 'coins', text: 'A purse holds a coin of 10 and two coins of 2. How much money is in it?' },
-        { kind: 'jar', text: 'A jar holds 5 red and 2 blue marbles. Pip takes marbles with his eyes shut. How many must he take to be sure of a blue one?' },
-        { kind: 'ways', text: 'Pip picks a cap or a hat, and a red or a blue scarf. How many different ways?' }
+        { kind: 'jar', text: 'A jar holds 5 red and 2 blue marbles. Tom takes marbles with his eyes shut. How many must he take to be sure of a blue one?' },
+        { kind: 'ways', text: 'Tom picks a cap or a hat, and a red or a blue scarf. How many different ways?' }
       ];
       v.thumbs = TH.map(function (t, j) {
         var on = s.recog === j;
@@ -1048,7 +1048,7 @@ class Component extends DCLogic {
           pressed: on ? 'true' : 'false', ring: on ? (j === 1 ? '0 0 0 3px #34C759' : '0 0 0 3px #FF9F0A') : '0 0 0 0.5px rgba(0,0,0,0.06)',
           pick: function () { set({ recog: j }); } };
       });
-      pip = ['Which task is like today’s? No need to solve it — just tap it.'];
+      cue = ['Which task is like today’s? No need to solve it — just tap it.'];
       nextOff = !s.ok;
       hintText = 'Look for balls taken without looking.';
       if (s.ok) {
@@ -1059,19 +1059,19 @@ class Component extends DCLogic {
 
     if (s.stage === 'box') {
       if (!s.boxed) {
-        v.segs = plain('A jar holds 4 green and 2 yellow balls. Pip wants a yellow ball. He takes balls with his eyes shut. How many must he take to be sure?');
+        v.segs = plain('A jar holds 4 green and 2 yellow balls. Tom wants a yellow ball. He takes balls with his eyes shut. How many must he take to be sure?');
         v.instr = BOX_INSTR;
-        pip = ['Back to my jar! Be as unlucky as can be: take out every ball that does not help me.'];
-        hintText = 'Which balls does Pip not want? Take them out first.';
+        cue = ['Back to my jar! Be as unlucky as can be: take out every ball that does not help me.'];
+        hintText = 'Which balls does Tom not want? Take them out first.';
         v.showTrapChip = s.role === 'trap';
         if (s.ok) {
-          pip = ['Why five? Tell your grown-up — or choose the reason.'];
+          cue = ['Why five? Tell your grown-up — or choose the reason.'];
           v.hasChoices = true; v.choicesCaption = 'Выбор';
           // The reasons are the step's fork, its last option the grown-up told, right as the first.
           var EX = [['Every green one can come first, then a yellow one must: 4 and 1, five.', 'right'], ['The first ball may be yellow.', 'wrong'], ['I counted all the balls.', 'wrong'], ['I told my grown-up', 'right']];
           v.choices = EX.map(function (e, j) { return choice(e[0], s.explain === j, e[1], function () { set({ explain: j }); }); });
-          if (s.explain === 1) { afterOk.push('It may — but Pip wants to be sure, not lucky.'); }
-          if (s.explain === 2) { afterOk.push('Six is more than Pip needs. He stops once a yellow one comes.'); }
+          if (s.explain === 1) { afterOk.push('It may — but Tom wants to be sure, not lucky.'); }
+          if (s.explain === 2) { afterOk.push('Six is more than Tom needs. He stops once a yellow one comes.'); }
           if (s.explain === 0 || s.explain === 3) { afterOk.push('That’s it — every ball that does not help first, then one more.'); }
           nextLabel = 'Положить приём в шкатулку';
           nextOff = !(s.explain === 0 || s.explain === 3);
@@ -1080,7 +1080,7 @@ class Component extends DCLogic {
         v.segs = plain('Your trick box');
         v.hasInstr = false;
         v.showTrick = true;
-        pip = ['A new trick for the box: think of the worst luck — every ball that does not help first, then one more.'];
+        cue = ['A new trick for the box: think of the worst luck — every ball that does not help first, then one more.'];
       }
     }
 
@@ -1163,12 +1163,12 @@ class Component extends DCLogic {
     // On the phone the sheet scrolls: the layer that turns presses into taps reaches under the panel's last part, the numbers.
     if (phone && sc) { v.inkH = Math.max(L.sheetH, 240 + G.H) + 'px'; }
 
-    if (isEnd) { pip = ['Well done! You took out every ball that does not help, and then one more.']; }
+    if (isEnd) { cue = ['Well done! You took out every ball that does not help, and then one more.']; }
 
-    v.bubbles = pip.map(function (t) { return { text: t }; });
+    v.bubbles = cue.map(function (t) { return { text: t }; });
     if (s.hint && hintText && !s.ok) { v.bubbles.push({ text: hintText }); }
     v.pointing = pointAt.length > 0;
-    v.pointText = 'макет · Пип вызвал у виджета highlight(' + pointAt.map(function (id) { return '"' + id + '"'; }).join(', ') + ')';
+    v.pointText = 'макет · наставник вызвал у виджета highlight(' + pointAt.map(function (id) { return '"' + id + '"'; }).join(', ') + ')';
 
     var V = s.verdict;
     var VC = { ok: ['#E3F5E8', '#1F7A35'], no: ['#FFF1EB', '#C93400'], info: ['#F2F2F7', '#6E6E73'], keep: ['#E5F0FF', '#0058B8'] };

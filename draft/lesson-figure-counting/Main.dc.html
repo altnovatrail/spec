@@ -52,7 +52,7 @@ body{margin:0}
 </div>
 </sc-if>
 
-<!-- The kind dots of widgets: a drawing of points and straight lines, no dot at a point and no letter, the pieces the learner shades filled under the lines; or a lattice of pegs with its rubber bands, and what a check of a band lays — each side's steps on a pill, a small square in each square corner, a red ring round the side that breaks a square. Under it, past a hairline, Pip's box of numbers; under the box, where the scene keeps copies, the line of copies, the empty copy first, and the line where the widget says a refusal. The program's marks — a green ring round a number or a band tapped, an orange ring round a wrong one — lie over the panel, never drawn by the widget; the dashed outline of Pip's highlight runs along a piece's shape or a stretch's band. -->
+<!-- The kind dots of widgets: a drawing of points and straight lines, no dot at a point and no letter, the pieces the learner shades filled under the lines; or a lattice of pegs with its rubber bands, and what a check of a band lays — each side's steps on a pill, a small square in each square corner, a red ring round the side that breaks a square. Under it, past a hairline, the row of options of numbers; under the box, where the scene keeps copies, the line of copies, the empty copy first, and the line where the widget says a refusal. The program's marks — a green ring round a number or a band tapped, an orange ring round a wrong one — lie over the panel, never drawn by the widget; the dashed outline of the hint's highlight runs along a piece's shape or a stretch's band. -->
 <sc-if value="{{v.showLine}}" hint-placeholder-val="{{ true }}">
 <div data-widget="dots" role="group" aria-label="{{v.widgetAria}}" style="position: relative; flex: none; width: {{G.W}}px; height: {{G.H}}px; margin: {{L.lineMargin}}; border-radius: 16px; background: #FFFFFF; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.08), 0 2px 10px rgba(0,0,0,0.06)">
 <span aria-hidden="true" style="position: absolute; bottom: -9px; right: 14px; height: 18px; padding: 0 8px; border-radius: 9px; background: #F2F2F7; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.1); font-size: 10.5px; font-weight: 600; line-height: 18px; color: #8E8E93; white-space: nowrap; z-index: 1">макет · виджет «Точки» · MCP</span>
@@ -61,7 +61,7 @@ body{margin:0}
 <sc-for list="{{G.labels}}" as="lb" hint-placeholder-count="0"><span aria-hidden="true" style="position: absolute; left: {{lb.x}}px; top: {{lb.y}}px; width: {{lb.w}}px; font-size: {{lb.f}}px; font-weight: {{lb.fw}}; line-height: {{lb.lh}}px; text-align: center; color: {{lb.c}}; white-space: nowrap; pointer-events: none">{{lb.t}}</span></sc-for>
 <sc-if value="{{G.hasBox}}" hint-placeholder-val="{{ true }}">
 <div aria-hidden="true" style="position: absolute; left: 12px; right: 12px; top: {{G.sepY}}px; height: 1px; background: #E5E5EA"></div>
-<sc-if value="{{G.hasCaption}}" hint-placeholder-val="{{ true }}"><span style="position: absolute; left: {{G.capX}}px; top: {{G.capY}}px; width: {{G.capW}}px; font-size: 14px; font-weight: 600; line-height: 16px; color: #3A3A3C">Pip’s box</span></sc-if>
+<sc-if value="{{G.hasCaption}}" hint-placeholder-val="{{ true }}"><span style="position: absolute; left: {{G.capX}}px; top: {{G.capY}}px; width: {{G.capW}}px; font-size: 14px; font-weight: 600; line-height: 16px; color: #3A3A3C">The row of options</span></sc-if>
 <div aria-hidden="true" style="position: absolute; left: {{G.boxX}}px; top: {{G.boxY}}px; width: {{G.boxW}}px; height: {{G.boxH}}px; box-sizing: border-box; border-radius: 12px; background: #F5F5F7; box-shadow: inset 0 0 0 1px rgba(0,0,0,0.08)"></div>
 </sc-if>
 <sc-if value="{{G.hasCopies}}" hint-placeholder-val="{{ false }}">
@@ -75,7 +75,7 @@ body{margin:0}
 <sc-for list="{{G.rings}}" as="rg" hint-placeholder-count="0"><span aria-hidden="true" style="position: absolute; left: {{rg.x}}px; top: {{rg.y}}px; width: {{rg.w}}px; height: {{rg.h}}px; box-sizing: border-box; border: {{rg.bw}}px solid #1D8F4E; border-radius: {{rg.r}}px; pointer-events: none"></span></sc-for>
 <sc-for list="{{G.wrong}}" as="wr" hint-placeholder-count="0"><span aria-hidden="true" style="position: absolute; left: {{wr.x}}px; top: {{wr.y}}px; width: {{wr.w}}px; height: {{wr.h}}px; border-radius: {{wr.r}}px; box-shadow: 0 0 0 3px #FF9F0A; pointer-events: none"></span></sc-for>
 <svg aria-hidden="true" width="{{G.W}}" height="{{G.H}}" viewBox="0 0 {{G.W}} {{G.H}}" style="position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible"><sc-for list="{{G.shown}}" as="sh" hint-placeholder-count="0"><path d="{{sh.d}}" fill="none" stroke="#0071E3" stroke-width="2.5" stroke-dasharray="6 4" stroke-linejoin="round"></path></sc-for></svg>
-<sc-for list="{{G.tags}}" as="tg" hint-placeholder-count="0"><span style="position: absolute; left: {{tg.x}}px; top: {{tg.y}}px; transform: translateX(-50%); white-space: nowrap; font-size: 11px; font-weight: 700; line-height: 14px; padding: 2px 7px; border-radius: 999px; background: #0071E3; color: #FFFFFF; pointer-events: none; z-index: 1">Пип показывает</span></sc-for>
+<sc-for list="{{G.tags}}" as="tg" hint-placeholder-count="0"><span style="position: absolute; left: {{tg.x}}px; top: {{tg.y}}px; transform: translateX(-50%); white-space: nowrap; font-size: 11px; font-weight: 700; line-height: 14px; padding: 2px 7px; border-radius: 999px; background: #0071E3; color: #FFFFFF; pointer-events: none; z-index: 1">Подсказка</span></sc-for>
 <sc-if value="{{G.hasSaid}}" hint-placeholder-val="{{ false }}">
 <p role="status" style="position: absolute; left: 12px; right: 12px; top: {{G.saidY}}px; margin: 0; min-height: 18px; font-size: 13px; font-weight: 600; line-height: 18px; color: #D23F2A">{{G.said}}</p>
 </sc-if>
@@ -125,7 +125,7 @@ body{margin:0}
 </div>
 <div style="display: flex; flex-direction: column; gap: 4px">
 <span style="font-size: 12.5px; font-weight: 700; color: #5B2FB0">Пример</span>
-<span style="font-size: 14.5px; line-height: 1.4">Pip’s flag: four small pieces, then four halves of two pieces — 8 triangles</span>
+<span style="font-size: 14.5px; line-height: 1.4">Tom’s flag: four small pieces, then four halves of two pieces — 8 triangles</span>
 </div>
 </div>
 </sc-if>
@@ -176,8 +176,8 @@ body{margin:0}
 <div style="display: flex; align-items: center; gap: 10px">
 <span style="flex: none; width: {{L.avatar}}px; height: {{L.avatar}}px; border-radius: 50%; overflow: hidden; display: flex"><svg width="{{L.avatar}}" height="{{L.avatar}}" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#FFE3C2"></circle><path d="M7.5 6.5L17 13l-7.5 6.5z" fill="#F76707"></path><path d="M32.5 6.5L23 13l7.5 6.5z" fill="#F76707"></path><path d="M9.4 9.7l5.1 3.6-4 3.5z" fill="#FFD8A8"></path><path d="M30.6 9.7l-5.1 3.6 4 3.5z" fill="#FFD8A8"></path><path d="M7 20.5C7 14.5 12.5 11.5 20 11.5s13 3 13 9c0 6.5-6 12-13 12s-13-5.5-13-12z" fill="#F76707"></path><path d="M7.6 22.5c3.9-.5 8.9 1.5 12.4 6 3.5-4.5 8.5-6.5 12.4-6-1.4 6-6.4 10-12.4 10s-11-4-12.4-10z" fill="#FFFFFF"></path><circle cx="15" cy="20.3" r="1.7" fill="#1D1D1F"></circle><circle cx="25" cy="20.3" r="1.7" fill="#1D1D1F"></circle><ellipse cx="20" cy="28.4" rx="1.9" ry="1.4" fill="#1D1D1F"></ellipse></svg></span>
 <div style="flex: 1; min-width: 0; display: flex; flex-direction: column">
-<span style="font-size: 17px; font-weight: 700; line-height: 20px">Пип</span>
-<span style="font-size: 12.5px; line-height: 16px; color: #6E6E73">{{v.pipSub}}</span>
+<span style="font-size: 17px; font-weight: 700; line-height: 20px">Наставник</span>
+<span style="font-size: 12.5px; line-height: 16px; color: #6E6E73">{{v.cueSub}}</span>
 </div>
 <button type="button" aria-label="Прочитать вслух" style="flex: none; width: 44px; height: 44px; border: 0; border-radius: 22px; background: rgba(0,113,227,0.10); color: #0071E3; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"></path><path d="M15.5 9.2a4 4 0 0 1 0 5.6"></path><path d="M18.2 6.6a7.6 7.6 0 0 1 0 10.8"></path></svg></button>
 </div>
@@ -344,7 +344,7 @@ function tick(x, y) {
 
 var r2 = function (x) { return Math.round(x * 10) / 10; };
 var each = function (ids, mark) { return ids.map(function (id) { return { place: id, mark: mark }; }); };
-// A number of Pip's box as dots names its part: the number 6, the part "box-6".
+// A number of the row of options as dots names its part: the number 6, the part "box-6".
 var boxPart = function (n) { return 'box-' + n; };
 // A copy of pieces as dots names its part: pieces 1 and 2, "copy:1.2".
 var copyPart = function (c) { return 'copy:' + c.join('.'); };
@@ -374,7 +374,7 @@ var BANDS = [
   { id: 'd', color: 'orange', corners: [[1, 3], [3, 3], [4, 4], [2, 4]] }
 ];
 var COLOR = { red: '#E5484D', blue: '#2F6FE0', green: '#2E9E4F', orange: '#F08A24' };
-// The scenes: the riddle chooses a number of Pip's box; Ключ and Шкатулка shade pieces and keep copies, with no
+// The scenes: the riddle chooses a number among the options; Ключ and Шкатулка shade pieces and keep copies, with no
 // choice, so that a tap on the box changes no state a step compares; the fork checks bands; Сам's drawing plays
 // nothing, as a touch on its sheet goes to the pen.
 var SCENES = {
@@ -577,7 +577,7 @@ function checkOf(band) {
 // by 300 — and centred: the pieces shaded under the lines, the lines 2 px in the text colour, no dot and no letter;
 // each piece a part with its shape as its outline, each stretch between neighbouring points a part with a band 12 px
 // wide. Or a lattice of pegs, its bands closed lines of their colours 3 px wide, and what a check lays round each band
-// checked. Under it, past a hairline, Pip's box, its numbers in cells of 46 by 40; under the box, where the scene keeps
+// checked. Under it, past a hairline, the row of options, its numbers in cells of 46 by 40; under the box, where the scene keeps
 // copies, the line of copies, the empty copy first and then the copies by size and by their pieces, each the drawing
 // again with its pieces shaded; and the line of a refusal. `st` is the widget's state; `checked` the bands checked.
 function geom(sc, phone, st, checked) {
@@ -1037,7 +1037,7 @@ class Component extends DCLogic {
     }
     if (s.stage === 'fork' && s.step === 1 && s.forkPick !== null) {
       var fp = FORKS[s.forkPick];
-      // An option picked says its words as a line of Pip, under the step's lines, its button tinted: no verdict.
+      // An option picked says its words as a line of the lesson, under the step's lines, its button tinted: no verdict.
       s.ok = !!fp.right;
       s.verdict = null;
     }
@@ -1071,7 +1071,7 @@ class Component extends DCLogic {
     var isEnd = s.stage === 'end';
     var cur = isEnd ? null : ST[idx];
 
-    // What Pip's hint shows, by highlight: a part, never the answer.
+    // What the hint shows, by highlight: a part, never the answer.
     var POINT = { 'riddle': ['piece-2'], 'key-1': ['piece-1'], 'key-2': ['seg:T-P'], 'key-3': ['piece-1', 'piece-2', 'piece-3'], 'key-4': ['copy-new'], 'fork-1': ['band-c'], 'fork-2': ['band-a'], 'box-1': ['seg:A-O'], 'box-2': ['copies'] };
     var pointKey = s.stage === 'key' || s.stage === 'box' || s.stage === 'fork' ? s.stage + '-' + s.step : s.stage;
     var pointAt = s.hint && !s.ok ? (POINT[pointKey] || []) : [];
@@ -1104,7 +1104,7 @@ class Component extends DCLogic {
       showLine: false, showThumbs: false, thumbs: [], showSigns: false, signs: [],
       showTrick: false, widgetAria: '', isEnd: isEnd, showOpts: false, optsOpen: false, optsOpenAttr: 'false', opts: [], toggleOpts: null,
       doneChips: ST.map(function (x) { return { text: x.name }; }),
-      pipSub: isEnd ? 'урок пройден' : ('ведёт урок · ' + cur.name),
+      cueSub: isEnd ? 'урок пройден' : ('ведёт урок · ' + cur.name),
       showSteps: false, stepN: s.step, stepBars: [], role: '', roleBg: '#E5F0FF', roleFg: '#0058B8',
       bubbles: [], callAdult: false,
       pointing: false, pointText: '', hasChoices: false, choicesCaption: '', choicesDir: 'column', choiceFlex: 'none', choiceAlign: 'left', choices: []
@@ -1119,14 +1119,14 @@ class Component extends DCLogic {
     };
 
     var sc = this.sceneOf(s);
-    var pip = [], hintText = '', nextLabel = 'Дальше', nextOff = false, afterOk = [];
-    var RIDDLE_STMT = 'Pip’s flag is a square with a line from each corner to the corner across. How many triangles can you see?';
-    var KEY_STMT = 'Pip draws a big triangle and two lines from its top to its bottom side. How many triangles can you see?';
+    var cue = [], hintText = '', nextLabel = 'Дальше', nextOff = false, afterOk = [];
+    var RIDDLE_STMT = 'Tom’s flag is a square with a line from each corner to the corner across. How many triangles can you see?';
+    var KEY_STMT = 'Tom draws a big triangle and two lines from its top to its bottom side. How many triangles can you see?';
 
     if (s.stage === 'riddle') {
       v.segs = plain(RIDDLE_STMT);
-      v.instr = 'Tap your guess in Pip’s box.';
-      pip = ['Here is my party flag! A square, and two lines from corner to corner. How many triangles hide in it? Just guess — there is no score for this one.'];
+      v.instr = 'Tap your guess in the row of options.';
+      cue = ['Here is my party flag! A square, and two lines from corner to corner. How many triangles hide in it? Just guess — there is no score for this one.'];
       nextOff = !s.ok;
       hintText = 'Touch the corners of the top piece: one, two, three. Are there more like it?';
     }
@@ -1135,13 +1135,13 @@ class Component extends DCLogic {
       var stp = s.step;
       v.segs = plain(KEY_STMT);
       var KS = [
-        { role: 'Заметить', instr: 'Tap a piece to shade it, then tap the empty copy to keep it.', pip: 'My ruler cut the big triangle into small pieces. Keep each small piece on a copy of its own: tap a piece to shade it, then tap the empty copy.', hint: 'Touch its corners: one, two, three. How many pieces like it?' },
-        { role: 'Проба', instr: 'Shade two pieces side by side, then tap the empty copy. Find every such pair.', pip: 'Two pieces side by side can make a triangle too! Shade both and keep them on a copy. Find every such pair.', hint: 'Which two pieces lie on each side of this line?' },
-        { role: 'Вывод', instr: 'Tap how many triangles there are in all.', pip: 'Look at your copies and at the drawing. How many triangles are there in all? Tap the number in my box.', hint: 'Is the whole drawing a triangle too?' },
-        { role: 'Запись', instr: 'Keep the triangle that has no copy yet: shade its pieces, then tap the empty copy.', pip: 'In your notebook every triangle gets a drawing of its own, from the small ones to the whole. Which one has no copy yet?', hint: 'Which triangle has no copy yet? Look at the whole drawing.' }
+        { role: 'Заметить', instr: 'Tap a piece to shade it, then tap the empty copy to keep it.', cue: 'My ruler cut the big triangle into small pieces. Keep each small piece on a copy of its own: tap a piece to shade it, then tap the empty copy.', hint: 'Touch its corners: one, two, three. How many pieces like it?' },
+        { role: 'Проба', instr: 'Shade two pieces side by side, then tap the empty copy. Find every such pair.', cue: 'Two pieces side by side can make a triangle too! Shade both and keep them on a copy. Find every such pair.', hint: 'Which two pieces lie on each side of this line?' },
+        { role: 'Вывод', instr: 'Tap how many triangles there are in all.', cue: 'Look at your copies and at the drawing. How many triangles are there in all? Tap the number among the options.', hint: 'Is the whole drawing a triangle too?' },
+        { role: 'Запись', instr: 'Keep the triangle that has no copy yet: shade its pieces, then tap the empty copy.', cue: 'In your notebook every triangle gets a drawing of its own, from the small ones to the whole. Which one has no copy yet?', hint: 'Which triangle has no copy yet? Look at the whole drawing.' }
       ];
       var ks = KS[stp - 1];
-      v.instr = ks.instr; pip = [ks.pip]; hintText = ks.hint;
+      v.instr = ks.instr; cue = [ks.cue]; hintText = ks.hint;
       v.showSteps = true;
       var trapRole = s.role === 'trap';
       v.role = trapRole ? 'Ловушка' : ks.role;
@@ -1152,10 +1152,10 @@ class Component extends DCLogic {
 
     if (s.stage === 'fork') {
       var picked = s.forkPick;
-      v.segs = plain('Pip stretched four rubber bands on the pegs. How many of them are squares?');
+      v.segs = plain('Tom stretched four rubber bands on the pegs. How many of them are squares?');
       if (s.step === 1) {
-        v.instr = 'How many are squares? Tap one in Pip’s panel — Pip checks those bands.';
-        pip = ['Rubber bands on a peg board! Choose how many squares you see, and I check those bands: each side counted peg to peg, and a little square in each square corner.'];
+        v.instr = 'How many are squares? Tap one in the tutor’s panel — the lesson checks those bands.';
+        cue = ['Rubber bands on a peg board! Choose how many squares you see, and I check those bands: each side counted peg to peg, and a little square in each square corner.'];
         hintText = 'Count each side of the green one, peg to peg.';
         // Options as long as these stand a line each, on a phone too.
         v.hasChoices = true; v.choicesCaption = 'Выбор';
@@ -1165,7 +1165,7 @@ class Component extends DCLogic {
       } else {
         // A step of its own: the fork's options are gone, A and C stay checked.
         v.instr = 'Tap the band with four square corners that is not a square.';
-        pip = ['The red and the green are squares. One more band has four square corners, but it is no square. Tap it.'];
+        cue = ['The red and the green are squares. One more band has four square corners, but it is no square. Tap it.'];
         hintText = 'The red one’s sides are all the same. Count the sides of each band, peg to peg.';
       }
     }
@@ -1175,7 +1175,7 @@ class Component extends DCLogic {
       v.ladder = [0, 1, 2, 3].map(function (j) { return { bg: j === 0 ? '#0071E3' : '#FFFFFF', ring: j > 0 ? 'inset 0 0 0 1.5px #C7C7CC' : 'none' }; });
       v.segs = plain('Tariq drew a house with a roof. A line crosses the wall from corner to corner. How many triangles are in his drawing?');
       v.instr = 'Draw with the pen if it helps. Then choose the answer.';
-      pip = ['Your turn. The answer goes in the blue button.'];
+      cue = ['Your turn. The answer goes in the blue button.'];
       nextOff = !s.ok;
       v.showOpts = true; v.optsOpen = !!s.opts; v.optsOpenAttr = s.opts ? 'true' : 'false';
       v.toggleOpts = function () { set({ opts: !s.opts }); };
@@ -1194,7 +1194,7 @@ class Component extends DCLogic {
         v.hasChoices = true; v.choicesCaption = 'Какой приём помог?';
         var TECH = [['count-in-order', 'Count in order'], ['point', 'Point and say'], ['mark-off', 'Tick them off']];
         v.choices = TECH.map(function (t) { return choice(t[1], s.tech === t[0], 'neutral', function () { set({ tech: t[0] }); }); });
-        if (s.tech) { pip = ['Good. That trick goes with you to the next task.']; }
+        if (s.tech) { cue = ['Good. That trick goes with you to the next task.']; }
       }
     }
 
@@ -1213,7 +1213,7 @@ class Component extends DCLogic {
           pressed: on ? 'true' : 'false', ring: on ? (j === 1 ? '0 0 0 3px #34C759' : '0 0 0 3px #FF9F0A') : '0 0 0 0.5px rgba(0,0,0,0.06)',
           pick: function () { set({ recog: j }); } };
       });
-      pip = ['Which task is like today’s? No need to solve it — just tap it.'];
+      cue = ['Which task is like today’s? No need to solve it — just tap it.'];
       nextOff = !s.ok;
       hintText = 'Look for a drawing of straight lines — and a question about the shapes hiding in it.';
       if (s.ok) {
@@ -1228,10 +1228,10 @@ class Component extends DCLogic {
         v.segs = plain(RIDDLE_STMT);
         var b1 = s.step === 1;
         v.instr = b1 ? 'Shade two pieces side by side, then tap the empty copy: keep each half of the flag.' : 'Tap how many triangles there are in all.';
-        pip = [b1 ? 'My flag from the riddle! Two pieces side by side make half of the flag. Keep each half on a copy.' : 'Four small pieces, and your halves. How many triangles are there in all? Tap it in my box.'];
+        cue = [b1 ? 'My flag from the riddle! Two pieces side by side make half of the flag. Keep each half on a copy.' : 'Four small pieces, and your halves. How many triangles are there in all? Tap it among the options.'];
         hintText = b1 ? 'Which two pieces lie on each side of this line?' : 'Count the small pieces, then your copies.';
         if (s.ok && !b1) {
-          pip = ['Why 8? Tell your grown-up — or choose the reason.'];
+          cue = ['Why 8? Tell your grown-up — or choose the reason.'];
           v.hasChoices = true; v.choicesCaption = 'Выбор';
           var EX = [['4 small pieces and 4 halves: 8.', 'right'], ['I counted the small ones.', 'wrong'], ['I guessed.', 'wrong'], ['I told my grown-up', 'right']];
           v.choices = EX.map(function (e, j) { return choice(e[0], s.explain === j, e[1], function () { set({ explain: j }); }); });
@@ -1245,7 +1245,7 @@ class Component extends DCLogic {
         v.segs = plain('Your trick box');
         v.hasInstr = false;
         v.showTrick = true;
-        pip = ['Count in order is in your box already — and today it found the hidden triangles: the small pieces, then two together, then the whole.'];
+        cue = ['Count in order is in your box already — and today it found the hidden triangles: the small pieces, then two together, then the whole.'];
       }
     }
 
@@ -1259,7 +1259,7 @@ class Component extends DCLogic {
       v.showLine = true;
       var progNow = self.progOf(s);
       var holds = function (id, mark) { return progNow.some(function (m) { return m.place === id && m.mark === mark; }); };
-      v.widgetAria = 'Виджет «Точки»: ' + (sc.draw ? 'рисунок из прямых линий, ' + sc.draw.pieces.length + ' куска' : 'доска с колышками и ' + sc.bands.length + ' резинки') + (g.hasBox ? ', коробка Пипа' : '') + (g.hasCopies ? ', ряд копий' : '');
+      v.widgetAria = 'Виджет «Точки»: ' + (sc.draw ? 'рисунок из прямых линий, ' + sc.draw.pieces.length + ' куска' : 'доска с колышками и ' + sc.bands.length + ' резинки') + (g.hasBox ? ', ряд вариантов' : '') + (g.hasCopies ? ', ряд копий' : '');
       Object.assign(G, { W: g.W, H: r2(g.H), ink: g.ink, labels: g.labels, hasBox: g.hasBox, hasCaption: g.hasCaption, sepY: r2(g.sepY), capX: g.capX, capY: r2(g.capY), capW: g.capW, boxX: r2(g.boxX), boxY: r2(g.boxY), boxW: g.boxW, boxH: g.boxH, hasCopies: g.hasCopies, copySepY: r2(g.copySepY) });
       G.hasSaid = g.hasCopies; G.saidY = r2(g.saidY); G.said = s.said ? SAID[s.said] : '';
       var cardFont = phone ? 17 : 20, NAME = { red: 'красная', blue: 'синяя', green: 'зелёная', orange: 'оранжевая' };
@@ -1283,7 +1283,7 @@ class Component extends DCLogic {
           Object.assign(o, { text: String(P.n), fg: chosen ? '#0058B8' : '#1D1D1F', bg: chosen ? '#E5F0FF' : 'transparent',
             hair: P.first ? 'none' : '1px solid rgba(0,0,0,0.10)', rad: (P.first ? '12px ' : '0 ') + (P.last ? '12px 12px ' : '0 0 ') + (P.first ? '12px' : '0'),
             sel: chosen ? 'inset 0 0 0 2px #0071E3' : 'none', pressed: chosen || holds(P.id, 'loop') ? 'true' : 'false',
-            aria: 'Коробка Пипа: ' + P.n + (holds(P.id, 'loop') ? ' — обведено' : '') + (chosen ? ' — выбрано' : '') });
+            aria: 'Ряд вариантов: ' + P.n + (holds(P.id, 'loop') ? ' — обведено' : '') + (chosen ? ' — выбрано' : '') });
         }
         return o;
       });
@@ -1298,7 +1298,7 @@ class Component extends DCLogic {
       });
       var ringOf = function (id, o) { var b = g.byId[id]; return b ? { x: r2(b.x - o), y: r2(b.y - o), w: r2(b.w + 2 * o), h: r2(b.h + 2 * o), r: b.r + o } : null; };
       G.wrong = (s.rings || []).map(function (id) { return ringOf(id, phone ? 5 : 7); }).filter(Boolean);
-      // Pip's highlight runs along a piece's shape and a stretch's band, and round any other part's box.
+      // the hint's highlight runs along a piece's shape and a stretch's band, and round any other part's box.
       var tagged = false, clampX = function (x) { return Math.max(54, Math.min(g.W - 54, x)); };
       pointAt.forEach(function (id) {
         var b = g.byId[id];
@@ -1308,14 +1308,14 @@ class Component extends DCLogic {
       });
     }
 
-    if (isEnd) { pip = ['Well done! You counted in order: the small pieces, then two together, then the whole — none missed, none twice.']; }
+    if (isEnd) { cue = ['Well done! You counted in order: the small pieces, then two together, then the whole — none missed, none twice.']; }
 
-    // On a phone a verdict takes the place of Pip's opening words, which the sheet's instruction already says.
-    if (phone && s.verdict && s.stage !== 'box') { pip = []; }
-    v.bubbles = pip.map(function (t) { return { text: t }; });
+    // On a phone a verdict takes the place of the lesson's opening words, which the sheet's instruction already says.
+    if (phone && s.verdict && s.stage !== 'box') { cue = []; }
+    v.bubbles = cue.map(function (t) { return { text: t }; });
     if (s.hint && hintText && !s.ok) { v.bubbles.push({ text: hintText }); }
     v.pointing = pointAt.length > 0;
-    v.pointText = 'макет · Пип вызвал у виджета highlight(' + pointAt.map(function (id) { return '"' + id + '"'; }).join(', ') + ')';
+    v.pointText = 'макет · наставник вызвал у виджета highlight(' + pointAt.map(function (id) { return '"' + id + '"'; }).join(', ') + ')';
 
     var V = s.verdict;
     var VC = { ok: ['#E3F5E8', '#1F7A35'], no: ['#FFF1EB', '#C93400'], info: ['#F2F2F7', '#6E6E73'], keep: ['#E5F0FF', '#0058B8'] };

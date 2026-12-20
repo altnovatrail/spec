@@ -53,7 +53,7 @@ body{margin:0}
 </sc-if>
 
 
-<!-- The kind cards of widgets in its mode of domino tiles: the snake end to end, a hairline across each tile between its halves, the gap's halves dashed with a "?"; past a hairline, Pip's tiles apart, each with its letter under it; on the riddle an option past another. The widget's own marks — the gap chosen in violet, a tile laid or tried, a joint a try breaks ringed in red — are its; the program's — a red cross, a green ring, an orange ring round a wrong place — lie over the panel, never drawn by the widget. -->
+<!-- The kind cards of widgets in its mode of domino tiles: the snake end to end, a hairline across each tile between its halves, the gap's halves dashed with a "?"; past a hairline, the tiles to choose apart, each with its letter under it; on the riddle an option past another. The widget's own marks — the gap chosen in violet, a tile laid or tried, a joint a try breaks ringed in red — are its; the program's — a red cross, a green ring, an orange ring round a wrong place — lie over the panel, never drawn by the widget. -->
 <sc-if value="{{v.showCards}}" hint-placeholder-val="{{ true }}">
 <div data-widget="cards" role="group" aria-label="{{v.widgetAria}}" style="position: relative; flex: none; width: {{G.W}}px; height: {{G.H}}px; margin: {{L.lineMargin}}; border-radius: 16px; background: #FFFFFF; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.08), 0 2px 10px rgba(0,0,0,0.06)">
 <span aria-hidden="true" style="position: absolute; bottom: -9px; right: 14px; height: 18px; padding: 0 8px; border-radius: 9px; background: #F2F2F7; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.1); font-size: 10.5px; font-weight: 600; line-height: 18px; color: #8E8E93; white-space: nowrap; z-index: 1">макет · виджет «Карточки» · домино · MCP</span>
@@ -79,7 +79,7 @@ body{margin:0}
 <sc-for list="{{G.shown}}" as="sh" hint-placeholder-count="0">
 <div aria-hidden="true" style="position: absolute; left: {{sh.x}}px; top: {{sh.y}}px; width: {{sh.w}}px; height: {{sh.h}}px; box-sizing: border-box; border-radius: {{sh.r}}px; border: 2.5px dashed #0071E3; pointer-events: none"></div>
 <sc-if value="{{sh.hasTag}}" hint-placeholder-val="{{ false }}">
-<span style="position: absolute; left: {{sh.tagX}}px; top: {{sh.tagY}}px; transform: translateX(-50%); white-space: nowrap; font-size: 11px; font-weight: 700; line-height: 14px; padding: 2px 7px; border-radius: 999px; background: #0071E3; color: #FFFFFF; pointer-events: none; z-index: 1">Пип показывает</span>
+<span style="position: absolute; left: {{sh.tagX}}px; top: {{sh.tagY}}px; transform: translateX(-50%); white-space: nowrap; font-size: 11px; font-weight: 700; line-height: 14px; padding: 2px 7px; border-radius: 999px; background: #0071E3; color: #FFFFFF; pointer-events: none; z-index: 1">Подсказка</span>
 </sc-if>
 </sc-for>
 </div>
@@ -179,8 +179,8 @@ body{margin:0}
 <div style="display: flex; align-items: center; gap: 10px">
 <span style="flex: none; width: {{L.avatar}}px; height: {{L.avatar}}px; border-radius: 50%; overflow: hidden; display: flex"><svg width="{{L.avatar}}" height="{{L.avatar}}" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#FFE3C2"></circle><path d="M7.5 6.5L17 13l-7.5 6.5z" fill="#F76707"></path><path d="M32.5 6.5L23 13l7.5 6.5z" fill="#F76707"></path><path d="M9.4 9.7l5.1 3.6-4 3.5z" fill="#FFD8A8"></path><path d="M30.6 9.7l-5.1 3.6 4 3.5z" fill="#FFD8A8"></path><path d="M7 20.5C7 14.5 12.5 11.5 20 11.5s13 3 13 9c0 6.5-6 12-13 12s-13-5.5-13-12z" fill="#F76707"></path><path d="M7.6 22.5c3.9-.5 8.9 1.5 12.4 6 3.5-4.5 8.5-6.5 12.4-6-1.4 6-6.4 10-12.4 10s-11-4-12.4-10z" fill="#FFFFFF"></path><circle cx="15" cy="20.3" r="1.7" fill="#1D1D1F"></circle><circle cx="25" cy="20.3" r="1.7" fill="#1D1D1F"></circle><ellipse cx="20" cy="28.4" rx="1.9" ry="1.4" fill="#1D1D1F"></ellipse></svg></span>
 <div style="flex: 1; min-width: 0; display: flex; flex-direction: column">
-<span style="font-size: 17px; font-weight: 700; line-height: 20px">Пип</span>
-<span style="font-size: 12.5px; line-height: 16px; color: #6E6E73">{{v.pipSub}}</span>
+<span style="font-size: 17px; font-weight: 700; line-height: 20px">Наставник</span>
+<span style="font-size: 12.5px; line-height: 16px; color: #6E6E73">{{v.cueSub}}</span>
 </div>
 <button type="button" aria-label="Прочитать вслух" style="flex: none; width: 44px; height: 44px; border: 0; border-radius: 22px; background: rgba(0,113,227,0.10); color: #0071E3; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"></path><path d="M15.5 9.2a4 4 0 0 1 0 5.6"></path><path d="M18.2 6.6a7.6 7.6 0 0 1 0 10.8"></path></svg></button>
 </div>
@@ -339,17 +339,17 @@ function mk(pts) {
 }
 
 // The scenes of cards in the mode of tiles, as the vectors lesson-dominoes-* of widgets lay them: the
-// snake end to end, Pip's tiles apart, the options. Ключ's lays no choose, as the brief asks of the
+// snake end to end, the tiles to choose apart, the options. Ключ's lays no choose, as the brief asks of the
 // vector; the fork's options of tries are hidden on both its steps, so the panel lays none.
 var T = function (id, a, b) { return { id: id, tile: [a, b] }; };
 var GAP = T('gap', '?', '?');
-var RIDDLE_SNAKE = [T('t1', 1, 4), GAP, T('t3', 3, 6)], RIDDLE_PIP = [T('A', 4, 1), T('B', 3, 4), T('C', 6, 3)];
+var RIDDLE_SNAKE = [T('t1', 1, 4), GAP, T('t3', 3, 6)], RIDDLE_TRAY = [T('A', 4, 1), T('B', 3, 4), T('C', 6, 3)];
 var SCENES = {
-  riddle: { snake: RIDDLE_SNAKE, pip: RIDDLE_PIP, opts: [{ id: 'unsure', label: 'Not sure yet' }] },
-  key: { snake: [T('t1', 3, 5), GAP, T('t3', 2, 6), T('t4', 6, 1)], pip: [T('A', 3, 2), T('B', 5, 4), T('C', 2, 5), T('D', 1, 2), T('E', 5, 6)], opts: [], lays: true },
-  fork: { snake: [T('t1', 1, 3), GAP, T('t3', 3, 4), T('t4', 4, 6)], pip: [T('A', 3, 1), T('B', 4, 3), T('C', 3, 3)], opts: [] },
-  solo: { snake: [T('t1', 5, 3), GAP, T('t3', 2, 4)], pip: [T('A', 5, 2), T('B', 3, 4), T('C', 3, 6), T('D', 3, 2), T('E', 1, 2)], opts: [], lays: true },
-  box: { snake: RIDDLE_SNAKE, pip: RIDDLE_PIP, opts: [] }
+  riddle: { snake: RIDDLE_SNAKE, tray: RIDDLE_TRAY, opts: [{ id: 'unsure', label: 'Not sure yet' }] },
+  key: { snake: [T('t1', 3, 5), GAP, T('t3', 2, 6), T('t4', 6, 1)], tray: [T('A', 3, 2), T('B', 5, 4), T('C', 2, 5), T('D', 1, 2), T('E', 5, 6)], opts: [], lays: true },
+  fork: { snake: [T('t1', 1, 3), GAP, T('t3', 3, 4), T('t4', 4, 6)], tray: [T('A', 3, 1), T('B', 4, 3), T('C', 3, 3)], opts: [] },
+  solo: { snake: [T('t1', 5, 3), GAP, T('t3', 2, 4)], tray: [T('A', 5, 2), T('B', 3, 4), T('C', 3, 6), T('D', 3, 2), T('E', 1, 2)], opts: [], lays: true },
+  box: { snake: RIDDLE_SNAKE, tray: RIDDLE_TRAY, opts: [] }
 };
 var halvesOf = function (ids) { var a = []; ids.forEach(function (id) { a.push('half:' + id + ':1', 'half:' + id + ':2'); }); return a; };
 var KEY_HALVES = halvesOf(['t1', 'gap', 't3', 't4']), BOX_HALVES = halvesOf(['t1', 'gap', 't3']);
@@ -492,11 +492,11 @@ var DIE = { 0: [], 1: [[50, 50]], 2: [[30, 26], [70, 74]], 3: [[30, 26], [50, 50
 // Where every part of the panel stands, in the panel's own units: what the widget reports to the host.
 // The sizes are cards' own for tiles: a half of 28 on a phone and 44 on an iPad, or the largest whole
 // side at which every line fits — a row apart no lower than 24 —; the snake end to end, centred; a
-// joint 12 across, centred on the edges that touch, as high as a half; Pip's row past a hairline, each
+// joint 12 across, centred on the edges that touch, as high as a half; the row of options past a hairline, each
 // tile's ID under it; the options past another.
 function geom(sc, phone, sayRoom) {
   var W = phone ? 298 : 630, side = phone ? 6 : 16, top = phone ? 12 : 18, bottom = phone ? 8 : 16, section = phone ? 8 : 14, apart = phone ? 6 : 12, inner = W - 2 * side;
-  var n = sc.snake.length, k = sc.pip.length, half = phone ? 28 : 44;
+  var n = sc.snake.length, k = sc.tray.length, half = phone ? 28 : 44;
   var rowW = function (h) { return k * 2 * h + (k - 1) * apart; };
   if (rowW(24) <= inner) { while (half > 24 && rowW(half) > inner) { half -= 1; } }
   while (half > 1 && 2 * n * half > inner) { half -= 1; }
@@ -519,9 +519,9 @@ function geom(sc, phone, sayRoom) {
   }
   y += half + section; g.seps.push({ y: y }); y += section;
   var rx = side + (inner - rowW(half)) / 2;
-  sc.pip.forEach(function (t, j) {
+  sc.tray.forEach(function (t, j) {
     var x = rx + j * (2 * half + apart);
-    addTile(t, x, y, 'pip');
+    addTile(t, x, y, 'tray');
     g.ids.push({ text: t.id, x: x, y: y + half + idGap, w: 2 * half, fs: idFont, lh: idH });
   });
   y += half + idGap + idH;
@@ -662,10 +662,10 @@ class Component extends DCLogic {
   }
   // Whether the scene lets a tap lay tiles now: step 4 of Ключ, and a task of Сам as it means it.
   lays(s) { return (s.stage === 'key' && s.step === 4 && !s.ok) || (s.stage === 'solo' && !s.ok); }
-  // A tap of the widget: the riddle's tile or option; the gap and Pip's tiles where a tap lays tiles; none on a step of marks.
+  // A tap of the widget: the riddle's tile or option; the gap and the tiles to choose where a tap lays tiles; none on a step of marks.
   takesWidget(s, id) {
     if (s.stage === 'riddle') { return ['A', 'B', 'C', 'unsure'].indexOf(id) >= 0; }
-    if (this.lays(s)) { var sc = SCENES[s.stage]; return id === 'gap' || sc.pip.some(function (t) { return t.id === id; }); }
+    if (this.lays(s)) { var sc = SCENES[s.stage]; return id === 'gap' || sc.tray.some(function (t) { return t.id === id; }); }
     return false;
   }
   tapPart(id) {
@@ -673,7 +673,7 @@ class Component extends DCLogic {
     if (s.stage === 'riddle') { if (this.takesWidget(s, id)) { this.put({ pick1: id }); } return; }
     if (this.checkOf(s)) { this.tapMark(id); return; }
     if (!this.takesWidget(s, id)) { return; }
-    // The gap chosen turns the tile in it, or, empty, is let go; a tile of Pip's lies in the gap chosen as it lies; with none chosen the panel says to tap the gap first.
+    // The gap chosen turns the tile in it, or, empty, is let go; a tile to choose lies in the gap chosen as it lies; with none chosen the panel says to tap the gap first.
     var patch = { verdict: null, rings: [], say: null };
     if (id === 'gap') {
       if (!s.gapSel) { patch.gapSel = true; }
@@ -945,7 +945,7 @@ class Component extends DCLogic {
       showCards: false, showThumbs: false, thumbs: [], showSigns: false, signs: [],
       showTrick: false, widgetAria: '', isEnd: isEnd, showOpts: false, optsOpen: false, optsOpenAttr: 'false', opts: [], toggleOpts: null,
       doneChips: ST.map(function (x) { return { text: x.name }; }),
-      pipSub: isEnd ? 'урок пройден' : ('ведёт урок · ' + cur.name),
+      cueSub: isEnd ? 'урок пройден' : ('ведёт урок · ' + cur.name),
       showSteps: false, stepN: s.step, stepOf: 4, stepBars: [], role: '', roleBg: '#E5F0FF', roleFg: '#0058B8',
       bubbles: [], callAdult: false,
       pointing: false, pointText: '', hasChoices: false, choicesCaption: '', choicesDir: 'column', choiceFlex: 'none', choiceAlign: 'left', choices: []
@@ -967,46 +967,46 @@ class Component extends DCLogic {
     // What the widget lays in the gap now: a tile laid by the taps of step 4 or of Сам, or a tile the fork tries.
     var inGap = null, triedCard = null;
     var sc = SCENES[s.stage] || null;
-    var pip = [], hintText = '', nextLabel = 'Дальше', nextOff = false, afterOk = [];
+    var cue = [], hintText = '', nextLabel = 'Дальше', nextOff = false, afterOk = [];
     if (sc && sc.lays && s.laid) { inGap = s.laid; }
     // The fork's first step lays the tile of the last pick tried; its second lays C tried, by its view's moves.
     var forkPicks = s.forkPicks || [], lastPick = s.stage !== 'fork' ? null : (s.step === 2 ? 2 : (forkPicks.length ? forkPicks[forkPicks.length - 1] : null));
     if (lastPick !== null) {
-      var fc = FORKS[lastPick].card, ft = sc.pip.filter(function (t) { return t.id === fc; })[0].tile;
+      var fc = FORKS[lastPick].card, ft = sc.tray.filter(function (t) { return t.id === fc; })[0].tile;
       triedCard = { card: fc, turned: ft[0] !== 3 && ft[1] === 3 };
     }
 
     if (s.stage === 'riddle') {
-      v.segs = plain('Pip’s snake has a gap. Touching halves have the same dots. Which of Pip’s tiles fills the gap?');
+      v.segs = plain('Tom’s snake has a gap. Touching halves have the same dots. Which of the tiles to choose fills the gap?');
       v.instr = 'Tap your guess under the snake.';
-      pip = ['I’m building a domino snake! In a snake the tiles hold hands: the halves that touch show the same dots. Which of my tiles fills the gap? Just guess — there is no score for this one.'];
+      cue = ['I’m building a domino snake! In a snake the tiles hold hands: the halves that touch show the same dots. Which of my tiles fills the gap? Just guess — there is no score for this one.'];
       nextOff = !s.ok;
       hintText = 'Which halves touch the gap, on the left and on the right?';
     }
 
     if (s.stage === 'key') {
       var stp = s.step;
-      v.segs = plain('Pip’s snake has a gap. Touching halves have the same dots. Which tile fills the gap?');
+      v.segs = plain('Tom’s snake has a gap. Touching halves have the same dots. Which tile fills the gap?');
       var KS = [
-        { role: 'Заметить', instr: 'Tap the two halves that touch the gap.', pip: 'A new snake, and a gap again. First find what the gap must hold hands with: tap the two halves that touch it.', hint: 'Which halves touch the gap, on the left and on the right?' },
-        { role: 'Проба', instr: 'Tap each tile with no 5. Tap it again to take the cross off.', pip: 'The gap needs a 5 on its left. Tap each of my tiles with no 5 at all, and I’ll cross it out.', hint: 'The gap needs a 5 on its left. Which tiles have no 5 at all?' },
-        { role: 'Вывод', instr: 'Tap each tile left with no 2.', pip: 'The gap needs a 2 on its right too. Tap each tile left with no 2.', hint: 'The gap needs a 2 on its right too. Which tiles left have no 2?' },
-        { role: 'Запись', instr: 'Tap the gap, then the tile you kept. Tap the gap again to turn it.', pip: 'Now like in your notebook: lay the tile you kept in the gap. Tap the gap, then the tile — and tap the gap again to turn it round.', hint: 'Do the halves that touch here match?' }
+        { role: 'Заметить', instr: 'Tap the two halves that touch the gap.', cue: 'A new snake, and a gap again. First find what the gap must hold hands with: tap the two halves that touch it.', hint: 'Which halves touch the gap, on the left and on the right?' },
+        { role: 'Проба', instr: 'Tap each tile with no 5. Tap it again to take the cross off.', cue: 'The gap needs a 5 on its left. Tap each of my tiles with no 5 at all, and I’ll cross it out.', hint: 'The gap needs a 5 on its left. Which tiles have no 5 at all?' },
+        { role: 'Вывод', instr: 'Tap each tile left with no 2.', cue: 'The gap needs a 2 on its right too. Tap each tile left with no 2.', hint: 'The gap needs a 2 on its right too. Which tiles left have no 2?' },
+        { role: 'Запись', instr: 'Tap the gap, then the tile you kept. Tap the gap again to turn it.', cue: 'Now like in your notebook: lay the tile you kept in the gap. Tap the gap, then the tile — and tap the gap again to turn it round.', hint: 'Do the halves that touch here match?' }
       ];
       var ks = KS[stp - 1];
-      v.instr = ks.instr; pip = [ks.pip]; hintText = ks.hint;
+      v.instr = ks.instr; cue = [ks.cue]; hintText = ks.hint;
       v.showSteps = true; roleChip(ks.role);
       v.stepBars = KS.map(function (x, j) { return { bg: j < stp ? '#0071E3' : 'rgba(118,118,128,0.24)' }; });
       nextLabel = stp < 4 ? 'Следующий шаг' : 'К развилке';
     }
 
-    // Развилка's steps have no role, so app draws no step bar over them. A pick's words are a line of Pip's panel,
+    // Развилка's steps have no role, so app draws no step bar over them. A pick's words are a line of the tutor's panel,
     // with no verdict box: its button takes the tone.
     if (s.stage === 'fork') {
       v.segs = plain('Which tile fills the gap?');
       if (s.step === 1) {
-        v.instr = 'Which tile do you try? Tap it in Pip’s panel.';
-        pip = ['Another snake! Which tile do you try in the gap? Choose — the snake will try it for you.'];
+        v.instr = 'Which tile do you try? Tap it in the tutor’s panel.';
+        cue = ['Another snake! Which tile do you try in the gap? Choose — the snake will try it for you.'];
         hintText = 'Try a tile and check both ends.';
         v.hasChoices = true; v.choicesCaption = 'Выбор';
         // Options of a few signs stand in one row, as app lays them.
@@ -1016,7 +1016,7 @@ class Component extends DCLogic {
         nextLabel = 'Следующий шаг';
       } else {
         v.instr = 'Ring each place where two tiles hold hands.';
-        pip = ['C it is. Now look along the whole snake: ring each place where two tiles hold hands.'];
+        cue = ['C it is. Now look along the whole snake: ring each place where two tiles hold hands.'];
         hintText = 'Look between every two tiles, to the end of the snake.';
       }
     }
@@ -1026,7 +1026,7 @@ class Component extends DCLogic {
       v.ladder = [0, 1, 2, 3].map(function (j) { return { bg: j === 0 ? '#0071E3' : '#FFFFFF', ring: j > 0 ? 'inset 0 0 0 1.5px #C7C7CC' : 'none' }; });
       v.segs = plain('Juan left a gap in his chain of tiles. Touching halves must match. Which tile fills the gap?');
       v.instr = 'Lay tiles and draw for your own notes. Then choose the answer.';
-      pip = ['Your turn. Lay a tile in the gap if it helps, and check both ends. The answer goes in the blue button.'];
+      cue = ['Your turn. Lay a tile in the gap if it helps, and check both ends. The answer goes in the blue button.'];
       nextOff = !s.ok;
       v.showOpts = true; v.optsOpen = !!s.opts; v.optsOpenAttr = s.opts ? 'true' : 'false';
       v.toggleOpts = function () { set({ opts: !s.opts }); };
@@ -1045,7 +1045,7 @@ class Component extends DCLogic {
         v.hasChoices = true; v.choicesCaption = 'Какой приём помог?';
         var TECH = [['try', 'Try and check'], ['point', 'Point and say'], ['count-in-order', 'Count in order']];
         v.choices = TECH.map(function (t) { return choice(t[1], s.tech === t[0], 'neutral', function () { set({ tech: t[0] }); }); });
-        if (s.tech) { pip = ['Good. That trick goes with you to the next task.']; }
+        if (s.tech) { cue = ['Good. That trick goes with you to the next task.']; }
       }
     }
 
@@ -1064,7 +1064,7 @@ class Component extends DCLogic {
           pressed: on ? 'true' : 'false', ring: on ? (j === 1 ? '0 0 0 3px #34C759' : '0 0 0 3px #FF9F0A') : '0 0 0 0.5px rgba(0,0,0,0.06)',
           pick: function () { set({ recog: j }); } };
       });
-      pip = ['Which task is like today’s? No need to solve it — just tap it.'];
+      cue = ['Which task is like today’s? No need to solve it — just tap it.'];
       nextOff = !s.ok;
       hintText = 'Look for tiles that touch, and a gap or a “?”.';
       if (s.ok) {
@@ -1075,15 +1075,15 @@ class Component extends DCLogic {
 
     if (s.stage === 'box') {
       if (!s.boxed) {
-        v.segs = plain('Pip’s snake has a gap. Touching halves have the same dots. Which of Pip’s tiles fills the gap?');
+        v.segs = plain('Tom’s snake has a gap. Touching halves have the same dots. Which of the tiles to choose fills the gap?');
         var b1 = s.step === 1;
         v.instr = b1 ? 'Tap the two halves that touch the gap.' : 'Tap the tile that fills the gap.';
-        pip = [b1 ? 'The riddle’s snake again! Which halves touch the gap? Tap them.' : 'Now which of my tiles fills the gap? Tap it — turn it in your head if it helps.'];
+        cue = [b1 ? 'The riddle’s snake again! Which halves touch the gap? Tap them.' : 'Now which of my tiles fills the gap? Tap it — turn it in your head if it helps.'];
         hintText = b1 ? 'Which halves touch the gap, on the left and on the right?' : 'Check both ends of the gap.';
         // Шкатулка's steps have no role, so app draws no step bar over them, and no chip «Ловушка» either.
         if (s.ok && b1) { nextLabel = 'Следующий шаг'; }
         if (s.ok && !b1) {
-          pip = ['Why B? Tell your grown-up — or choose the reason.'];
+          cue = ['Why B? Tell your grown-up — or choose the reason.'];
           v.hasChoices = true; v.choicesCaption = 'Выбор';
           var EX = [['B, turned round: 4 meets 4, and 3 meets 3.', 'right'], ['A: its 4 meets the 4.', 'wrong'], ['C: it lies the right way.', 'wrong'], ['I told my grown-up', 'right']];
           // Every pick keeps its tone, as app keeps a fork's picks, and once a right one is picked the picks stand.
@@ -1100,7 +1100,7 @@ class Component extends DCLogic {
         v.segs = plain('Your trick box');
         v.hasInstr = false;
         v.showTrick = true;
-        pip = ['Try and check helped again: lay the tile in the gap, check both ends, and turn it round if it helps.'];
+        cue = ['Try and check helped again: lay the tile in the gap, check both ends, and turn it round if it helps.'];
       }
     }
 
@@ -1109,21 +1109,21 @@ class Component extends DCLogic {
     if (sc) {
       var g = geom(sc, phone, !!sc.lays);
       v.showCards = true;
-      v.widgetAria = 'Виджет «Карточки»: змейка из ' + sc.snake.length + ' плиток с пропуском' + (s.stage === 'solo' ? '; плитки на выбор ' : '; плитки Пипа ') + sc.pip.map(function (t) { return t.id; }).join(', ') + (g.opts.length ? '; вариант' : '');
+      v.widgetAria = 'Виджет «Карточки»: змейка из ' + sc.snake.length + ' плиток с пропуском' + '; плитки на выбор ' + sc.tray.map(function (t) { return t.id; }).join(', ') + (g.opts.length ? '; вариант' : '');
       var progNow = self.progOf(s), r2 = function (x) { return Math.round(x * 10) / 10; };
       var holds = function (id, mark) { return progNow.some(function (m) { return m.place === id && m.mark === mark; }); };
       var fixedHas = function (id, mark) { return progNow.some(function (m) { return m.place === id && m.mark === mark && m.fixed; }); };
-      var pipOf = function (id) { return sc.pip.filter(function (t) { return t.id === id; })[0]; };
+      var trayOf = function (id) { return sc.tray.filter(function (t) { return t.id === id; })[0]; };
       Object.assign(G, { W: g.W, H: r2(g.H), seps: g.seps.map(function (p) { return { y: r2(p.y) }; }), hasSay: !!(sc.lays && s.say), say: s.say || '', sayY: r2(g.sayY || 0), sayFont: g.sayFont, sayH: g.sayH });
-      // The tiles as the state shows them: the gap holds the tile laid, solid, or the tile tried, faded; a tile of Pip's laid in the gap is faded in its row.
+      // The tiles as the state shows them: the gap holds the tile laid, solid, or the tile tried, faded; a tile to choose laid in the gap is faded in its row.
       var shownHalves = {};
       G.tiles = g.tiles.map(function (t) {
         var tile = t.tile, figOp = 1, op = 1, bs = 'solid', bc = '#3D4541', bg = '#FBFAF5';
         var isGap = t.id === 'gap';
         var lying = isGap ? (inGap || triedCard) : null;
-        if (lying) { var src = pipOf(lying.card).tile; tile = lying.turned ? [src[1], src[0]] : src; if (!inGap) { figOp = 0.45; bs = 'dashed'; } }
+        if (lying) { var src = trayOf(lying.card).tile; tile = lying.turned ? [src[1], src[0]] : src; if (!inGap) { figOp = 0.45; bs = 'dashed'; } }
         else if (isGap) { bs = 'dashed'; bc = '#8A948E'; bg = '#F5F5F2'; }
-        if (t.group === 'pip' && inGap && inGap.card === t.id) { op = 0.35; figOp = 0.35; }
+        if (t.group === 'tray' && inGap && inGap.card === t.id) { op = 0.35; figOp = 0.35; }
         if (holds(t.id, 'cross_out')) { op = Math.min(op, 0.5); figOp = Math.min(figOp, 0.5); }
         if (t.group === 'snake') { shownHalves[t.id] = tile; }
         var out = { dots: '', asks: [] };
@@ -1180,14 +1180,14 @@ class Component extends DCLogic {
       }).filter(Boolean);
     }
 
-    if (isEnd) { pip = ['Well done! You tried each tile and checked both ends — and turned it round when it helped.']; }
+    if (isEnd) { cue = ['Well done! You tried each tile and checked both ends — and turned it round when it helped.']; }
 
-    // On a phone a verdict takes the place of Pip's opening words, which the sheet's instruction already says.
-    if (phone && s.verdict && s.stage !== 'box') { pip = []; }
-    v.bubbles = pip.map(function (t) { return { text: t }; });
+    // On a phone a verdict takes the place of the lesson's opening words, which the sheet's instruction already says.
+    if (phone && s.verdict && s.stage !== 'box') { cue = []; }
+    v.bubbles = cue.map(function (t) { return { text: t }; });
     if (s.hint && hintText && !s.ok) { v.bubbles.push({ text: hintText }); }
     v.pointing = pointAt.length > 0;
-    v.pointText = 'макет · Пип вызвал у виджета highlight(' + pointAt.map(function (id) { return '"' + id + '"'; }).join(', ') + ')';
+    v.pointText = 'макет · наставник вызвал у виджета highlight(' + pointAt.map(function (id) { return '"' + id + '"'; }).join(', ') + ')';
 
     var V = s.verdict;
     var VC = { ok: ['#E3F5E8', '#1F7A35'], no: ['#FFF1EB', '#C93400'], info: ['#F2F2F7', '#6E6E73'], keep: ['#E5F0FF', '#0058B8'] };
