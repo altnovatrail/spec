@@ -975,7 +975,7 @@ export interface WidgetBundle {
   readonly kind: string;
   /** The version of the kind's scene schema, MAJOR.MINOR: "2.0". */
   readonly kind_version: string;
-  /** The protocol version the bundle speaks, MAJOR.MINOR: "1.0" to "1.4" for this element. */
+  /** The protocol version the bundle speaks, MAJOR.MINOR: "1.0" to "1.5" for this element. */
   readonly protocol: string;
   readonly digest: string;
   readonly script: string;
@@ -1257,8 +1257,10 @@ export interface CanvasElement extends HTMLElement {
   /**
    * The open view of the manifest of the module of the task or of the worked example. The element
    * reads its version of the module format, the height of a digit on the crop for checking,
-   * `canvas.digit_height`, and its explanation language. A canvas setting it does not know is a
-   * TypeError.
+   * `canvas.digit_height`, and its explanation language, which is the language of the statement and of
+   * the lines, and which a widget whose bundle speaks the protocol 1.5 or later is told as its
+   * `text_language`, in `init` and then by `settings` as it changes. A canvas setting it does not
+   * know is a TypeError.
    */
   manifest: open.Manifest | undefined;
   /**
@@ -1369,7 +1371,7 @@ export interface CanvasElement extends HTMLElement {
    * keeps the widget running, whatever its `resume`, which is read as a widget loads alone; an
    * element taken off the page and put back loads its widget again from the state it last told, on
    * the step that state stands on. A widget given without a paper of a
-   * module or a lesson, or whose bundle speaks a protocol version other than 1.0 to 1.4, or with both or neither of
+   * module or a lesson, or whose bundle speaks a protocol version other than 1.0 to 1.5, or with both or neither of
    * `scene` and `segment`, or with a segment whose step hides a part, `hidden`, for a bundle before
    * 1.3, which has no such member, is a TypeError.
    */

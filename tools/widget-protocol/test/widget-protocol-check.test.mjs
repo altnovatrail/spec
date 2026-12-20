@@ -76,8 +76,8 @@ test("a root with no widget-protocol/ says so", () => {
 });
 
 test("VERSION is MAJOR.MINOR from 1.0, which every $id names", () => {
-  expectSome([[`${W}/VERSION`, "1.4\n", "0.4\n"]], /VERSION:1: the protocol's version is MAJOR\.MINOR and a newline, its major version 1 or more/);
-  expectSome([[`${W}/VERSION`, "1.4\n", "1.5\n"]], /\$id is https:\/\/altnovatrail\.github\.io\/spec\/widget-protocol\/1\.5\/bundle\.schema\.json/);
+  expectSome([[`${W}/VERSION`, "1.5\n", "0.5\n"]], /VERSION:1: the protocol's version is MAJOR\.MINOR and a newline, its major version 1 or more/);
+  expectSome([[`${W}/VERSION`, "1.5\n", "1.6\n"]], /\$id is https:\/\/altnovatrail\.github\.io\/spec\/widget-protocol\/1\.6\/bundle\.schema\.json/);
   expectSome([[`${W}/VERSION`, null, null]], /VERSION:0: no VERSION/);
 });
 
