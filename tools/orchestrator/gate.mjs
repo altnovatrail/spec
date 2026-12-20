@@ -167,10 +167,11 @@ function onlyReplaced(lines, replaced) {
 const NO_LICENSE = /^release-licenses: (\S+) has no LICENSE, LICENSE\.txt, LICENSE\.md or COPYING$/;
 const replacedWithoutLicense = (lines, replaced) => replaced.includes(NO_LICENSE.exec(lines.at(-1) ?? "")?.[1]);
 
-// The modules a clone's go.work replaces with a clone of the epic.
-function replacedOf(dir, repo) {
+// The modules the go.work of a tree replaces with a clone of the epic: by a path from the clone, or
+// whole, as a copy of the gate as released has it.
+function replacedOf(tree) {
   try {
-    return [...fs.readFileSync(path.join(dir, repo, "go.work"), "utf8").matchAll(/^[ \t]*(?:replace[ \t]+)?(\S+)[ \t]+=>[ \t]+\.\.\//gm)].map((m) => m[1]);
+    return [...fs.readFileSync(path.join(tree, "go.work"), "utf8").matchAll(/^[ \t]*(?:replace[ \t]+)?(\S+)[ \t]+=>[ \t]+(?:\.\.)?\//gm)].map((m) => m[1]);
   } catch {
     return [];
   }
@@ -215,22 +216,24 @@ function allowedLicenses(dir, deps) {
   return out.split("\n").map((l) => l.trim()).filter((l) => /^[\w.+-]+$/.test(l)).join(",");
 }
 
-// The guards a repository's gate passes by: only while its clone has a go.work. A wired Go clone's
+// The guards a repository's gate passes by: only while its tree has a go.work. A wired Go clone's
 // ci-licenses is one too, by onlyReplaced.
-function guardsOf(dir, repo) {
-  if (!fs.existsSync(path.join(dir, repo, "go.work"))) return null;
+function guardsOf(tree, repo) {
+  if (!fs.existsSync(path.join(tree, "go.work"))) return null;
   return GUARDS[repo] ?? [];
 }
 
-// The gate of one repository: its recipes one after another in its container, then patchcov.
-async function gateOne(dir, repo, deps, { licenses }) {
-  const clone = path.join(dir, repo);
+// The gate of one repository: its recipes one after another in its container, then patchcov; in
+// the clone, or in the copy of the gate as released, local, whose own guards it passes by too. A
+// guard of kind "any" holds for any recipe.
+async function gateOne(dir, repo, deps, { licenses, local = null }) {
+  const clone = local?.copy ?? path.join(dir, repo);
   const recipes = GATES[repo];
   const id = containerId(repo, deps);
-  const wired = guardsOf(dir, repo);
-  const guards = wired ?? [];
+  const wired = guardsOf(clone, repo);
+  const guards = [...(wired ?? []), ...(local?.guards ?? [])];
   const skipped = guards.filter((g) => g.kind === "test").map((g) => g.name);
-  const head = git(deps, clone, ["rev-parse", "HEAD"]).trim();
+  const head = git(deps, path.join(dir, repo), ["rev-parse", "HEAD"]).trim();
   const results = [];
   for (const recipe of recipes) {
     const env = {};
@@ -241,10 +244,10 @@ async function gateOne(dir, repo, deps, { licenses }) {
     const row = { recipe, status: status === 0 ? "passed" : status === "timeout" ? "timeout" : "failed", log };
     if (row.status === "failed") {
       const lines = logOf(log);
-      const guard = guards.find((g) => g.kind === recipe && g.pattern.test(lines.at(-1) ?? ""));
+      const guard = guards.find((g) => (g.kind === recipe || g.kind === "any") && g.pattern.test(lines.at(-1) ?? ""));
       if (guard) row.status = `allowed: ${guard.name}`;
-      else if (recipe === "ci-licenses" && wired && onlyReplaced(lines, replacedOf(dir, repo))) row.status = "allowed: just ci-licenses: the modules go.work replaces";
-      else if (recipe === "ci-lint" && wired && replacedWithoutLicense(lines, replacedOf(dir, repo))) row.status = "allowed: just ci-lint: release-licenses of the modules go.work replaces";
+      else if (recipe === "ci-licenses" && wired && onlyReplaced(lines, replacedOf(clone))) row.status = "allowed: just ci-licenses: the modules go.work replaces";
+      else if (recipe === "ci-lint" && wired && replacedWithoutLicense(lines, replacedOf(clone))) row.status = "allowed: just ci-lint: release-licenses of the modules go.work replaces";
     }
     results.push(row);
   }
@@ -261,7 +264,27 @@ async function gateOne(dir, repo, deps, { licenses }) {
     patchcov = { status: status === 0 ? "passed" : "failed", log, ...(measured ? { coverage: measured.coverage, target: measured.target, hits: measured.hits, misses: measured.misses, partials: measured.partials, files: measured.files.filter((f) => f.misses.length || f.partials.length) } : {}) };
   }
   const pass = results.every((r) => r.status === "passed" || r.status.startsWith("allowed")) && (patchcov === null || patchcov.status === "passed");
-  return { repo, head, spec: git(deps, path.join(dir, "spec"), ["rev-parse", "HEAD"]).trim(), pass, wired: Boolean(wired), skipped, recipes: results, patchcov };
+  const released = local ? { copy: local.copy, released: local.released } : {};
+  return { repo, head, spec: git(deps, path.join(dir, "spec"), ["rev-parse", "HEAD"]).trim(), pass, wired: Boolean(wired), skipped, ...released, recipes: results, patchcov };
+}
+
+// A repository's gate as released: its copy pinned to the upstreams' releases built here, then its
+// gate there. A release that cannot be built, or a pin that fails, fails the repository's gate and
+// says why; a repository with nothing to play is gated in its clone.
+async function gateReleased(dir, repo, upstreams, deps, { licenses, builds }) {
+  const { rehearse } = await import("./local.mjs");
+  let local;
+  try {
+    local = rehearse(dir, repo, upstreams, deps, builds);
+  } catch (error) {
+    const head = git(deps, path.join(dir, repo), ["rev-parse", "HEAD"]).trim();
+    return { repo, head, spec: git(deps, path.join(dir, "spec"), ["rev-parse", "HEAD"]).trim(), pass: false, wired: false, skipped: [], rehearsal: error.message, recipes: [], patchcov: null };
+  }
+  const result = await gateOne(dir, repo, deps, { licenses, local });
+  // A copy that passed is of no more use, and its node_modules may be large; one that failed stays
+  // for the session to read.
+  if (local && result.pass) docker(deps, ["exec", "--user", "vscode", "--workdir", dir, containerId(repo, deps), "rm", "-rf", "--", local.copy]);
+  return result;
 }
 
 // The gate: the repositories named, or those the epic changed, each clean, their submodules spec at
@@ -281,10 +304,22 @@ export async function gate(named, repos, deps, { atLink = false } = {}) {
     const changed = git(deps, path.join(dir, repo), ["status", "--porcelain", "--ignore-submodules=all"]).trim();
     if (changed) throw new Error(`${repo} has changes not committed: the gate checks commits, as CI does`);
   }
+  // The gate as released, but in ship's gate, whose upstreams are released and pinned: which
+  // upstreams each repository plays, among the clones the epic changed, each clean as well.
+  let rehearsal = {};
+  if (!atLink) {
+    const changed = repos.length ? touchedOf(dir, deps) : all;
+    const { rehearsalOf } = await import("./local.mjs");
+    rehearsal = rehearsalOf(dir, touched, changed, deps);
+    for (const up of new Set(Object.values(rehearsal).flat())) {
+      if (git(deps, path.join(dir, up), ["status", "--porcelain", "--ignore-submodules=all"]).trim()) throw new Error(`${up} has changes not committed: its release is built here from its commits, as its release is`);
+    }
+  }
   const submodules = alignSubmodules(dir, clonesOf(dir), deps, atLink);
   const licenses = touched.some((r) => r !== "spec" && GATES[r]?.includes("ci-licenses")) ? allowedLicenses(dir, deps) : "";
   const results = [];
-  for (const repo of touched) results.push(await gateOne(dir, repo, deps, { licenses }));
+  const builds = new Map();
+  for (const repo of touched) results.push(rehearsal[repo]?.length ? await gateReleased(dir, repo, rehearsal[repo], deps, { licenses, builds }) : await gateOne(dir, repo, deps, { licenses }));
   const file = path.join(dir, STAND, "gate.json");
   let record = {};
   try {
@@ -297,7 +332,8 @@ export async function gate(named, repos, deps, { atLink = false } = {}) {
   return { epic, pass: results.every((r) => r.pass), submodules: submodules.aligned, repos: results, unchecked: unchecked.map((repo) => ({ repo, why: "no gate is known: its CI is read by hand, then by its pull request" })) };
 }
 
-// Whether the last gate passed the clone at its head now, with spec's clone where it was.
+// Whether the last gate passed the clone at its head now, with spec's clone where it was, and each
+// upstream whose release it played built from the head its clone is at.
 export function gatedAt(dir, repo, deps) {
   let record;
   try {
@@ -305,5 +341,7 @@ export function gatedAt(dir, repo, deps) {
   } catch {
     return false;
   }
-  return Boolean(record?.pass) && record.head === git(deps, path.join(dir, repo), ["rev-parse", "HEAD"]).trim() && record.spec === git(deps, path.join(dir, "spec"), ["rev-parse", "HEAD"]).trim();
+  const headOf = (r) => git(deps, path.join(dir, r), ["rev-parse", "HEAD"]).trim();
+  const upstreams = Object.entries(record?.released ?? {});
+  return Boolean(record?.pass) && record.head === headOf(repo) && record.spec === headOf("spec") && upstreams.every(([up, r]) => fs.existsSync(path.join(dir, up, ".git")) && r?.head === headOf(up));
 }

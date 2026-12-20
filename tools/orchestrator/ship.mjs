@@ -94,17 +94,37 @@ const goMod = (clone) => {
 };
 
 // The repositories of NovaTrail a clone depends on: by its go.mod, its package.json, its
-// submodule spec and its .github/pins.json.
-export function dependsOn(dir, repo) {
+// submodule spec and, unless pins is false, its .github/pins.json.
+export function dependsOn(dir, repo, pins = true) {
   const clone = path.join(dir, repo);
   const on = new Set();
   for (const [, module] of (goMod(clone) ?? "").matchAll(REQUIRED)) on.add(module.slice(MODULE.length).split("/")[0]);
   const manifest = readJson(path.join(clone, "package.json")) ?? {};
   for (const name of Object.keys({ ...manifest.dependencies, ...manifest.devDependencies })) if (REPO_OF[name]) on.add(REPO_OF[name]);
   if (fs.existsSync(path.join(clone, ".gitmodules")) && /path\s*=\s*spec\s*$/m.test(fs.readFileSync(path.join(clone, ".gitmodules"), "utf8"))) on.add("spec");
-  for (const source of Object.keys(pinsOf(clone))) on.add(source);
+  if (pins) for (const source of Object.keys(pinsOf(clone))) on.add(source);
   on.delete(repo);
   return on;
+}
+
+// What a clone depends on as far as it can be read: a .github/pins.json against its schema leaves
+// out the sources it names, and ship stops that node alone on it before anything of it runs.
+function readableOf(dir, repo) {
+  try {
+    return dependsOn(dir, repo);
+  } catch {
+    return dependsOn(dir, repo, false);
+  }
+}
+
+// The error of a clone's .github/pins.json, or null.
+function pinsErrorOf(dir, repo) {
+  try {
+    pinsOf(path.join(dir, repo));
+    return null;
+  } catch (error) {
+    return error;
+  }
 }
 
 // What spec's release gives the others, by its packers: the Go module of the package spec, with the
@@ -130,7 +150,7 @@ export function orderOf(dir, repos, spec = "first") {
   const left = new Set(repos.filter((r) => !last || r !== "spec"));
   const order = [];
   while (left.size) {
-    const ready = [...left].filter((r) => r !== "infra" || left.size === 1).filter((r) => ![...dependsOn(dir, r)].some((d) => left.has(d) && d !== r));
+    const ready = [...left].filter((r) => r !== "infra" || left.size === 1).filter((r) => ![...readableOf(dir, r)].some((d) => left.has(d) && d !== r));
     if (!ready.length) throw new Error(`the repositories depend on each other in a circle: ${[...left].join(", ")}`);
     const next = ready.includes("spec") ? "spec" : ready.sort(byCodeUnits)[0];
     order.push(next);
@@ -218,7 +238,7 @@ export function unwireNpm(dir, repo, names) {
 // The tag of spec a clone is on before the pin: its go.mod's, its package.json's, its justfile's
 // spec_tag, or the tag of the commit its submodule's link names — not the submodule's working tree,
 // which the gate moved to the clone of spec.
-function specTagOf(deps, clone, mod, named) {
+export function specTagOf(deps, clone, mod, named) {
   const go = mod ? /^[ \t]*(?:require[ \t]+)?github\.com\/altnovatrail\/spec[ \t]+(v\S+)/m.exec(mod)?.[1] : null;
   if (go) return go;
   if (named["@altnovatrail/spec"]) return `v${named["@altnovatrail/spec"]}`;
@@ -244,7 +264,7 @@ function retagLine(line, before, tag) {
 
 // The lines of CLAUDE.md and RUN.md that name spec at the tag before, and the justfile's spec_tag,
 // at the new tag.
-function retag(clone, before, tag) {
+export function retag(clone, before, tag) {
   const changed = [];
   for (const file of ["CLAUDE.md", "RUN.md"]) {
     const full = path.join(clone, file);
@@ -346,7 +366,7 @@ function releaseOf(deps, dir, clone, dependent, repo, tag, wanted) {
 }
 
 // The files a clone has changed, untracked ones too, its submodules aside.
-function changedOf(deps, clone) {
+export function changedOf(deps, clone) {
   return git(deps, clone, ["status", "--porcelain=v1", "-z", "--no-renames", "--ignore-submodules=all", "--untracked-files=all"]).split("\0").filter(Boolean).map((entry) => entry.slice(3));
 }
 
@@ -440,10 +460,28 @@ export function pin(named, asked, tag, deps, only = null) {
   const { epic, dir } = epicOf(deps, named);
   const repo = releasingOf(asked);
   const release = checkTag(tag ?? json(deps, ["api", "--", `repos/${OWNER}/${repo}/releases/latest`]).tag_name);
-  const pinned = { ...pinnedOf(dir), [repo]: release };
-  fs.writeFileSync(path.join(dir, STAND, "pinned.json"), `${JSON.stringify(pinned, null, 1)}\n`);
-  const dependents = (only ?? clonesOf(dir)).filter((r) => r !== repo && dependsOn(dir, r).has(repo));
-  return { epic, repo, tag: release, dependents: dependents.map((d) => pinOne(dir, d, repo, release, deps)).filter(Boolean) };
+  const file = path.join(dir, STAND, "pinned.json");
+  const before = readText(file);
+  // Written before the pins, as the go.work each pin writes leaves out what it names; taken back
+  // where the first pin fails, so that no release stands as pinned that no dependent took. Once one
+  // has committed its pin, the release stays: wired to the clone again, that dependent would build
+  // against what its commit no longer names.
+  fs.writeFileSync(file, `${JSON.stringify({ ...pinnedOf(dir), [repo]: release }, null, 1)}\n`);
+  const pinned = [];
+  try {
+    const dependents = (only ?? clonesOf(dir)).filter((r) => r !== repo && dependsOn(dir, r).has(repo));
+    for (const d of dependents) {
+      const done = pinOne(dir, d, repo, release, deps);
+      if (done) pinned.push(done);
+    }
+    return { epic, repo, tag: release, dependents: pinned };
+  } catch (error) {
+    if (!pinned.length) {
+      if (before === null) fs.rmSync(file, { force: true });
+      else fs.writeFileSync(file, before);
+    }
+    throw error;
+  }
 }
 
 // A check of a pull request, by its bucket: pending, pass, fail or skipping.
@@ -476,7 +514,7 @@ async function sonarOf(repo, number, deps) {
 // What failed, from GitHub's log of each failed job, cut to its end.
 function failuresOf(repo, failed, deps) {
   return failed.map((c) => {
-    const run = /\/actions\/runs\/(\d+)/.exec(c.link ?? "")?.[1];
+    const run = runsOf(repo).exec(c.link ?? "")?.[1];
     let log = null;
     if (run) {
       try {
@@ -496,9 +534,14 @@ class Stop extends Error {
   }
 }
 
-// A check's link to a job of GitHub Actions: its run and its job, each a number, or null.
-function jobOf(link) {
-  const found = /^https:\/\/github\.com\/altnovatrail\/[\w.-]+\/actions\/runs\/(\d+)\/job\/(\d+)(?:[/?#]|$)/.exec(link ?? "");
+// The start of a link to a run of GitHub Actions of the repository, the run's number captured. A
+// run of another repository is none of the pull request's: gh would look for it in the wrong one.
+const runsOf = (repo) => new RegExp(`^https://github\\.com/${OWNER}/${repo.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}/actions/runs/(\\d+)`);
+
+// A check's link to a job of GitHub Actions of the repository: its run and its job, each a number,
+// or null.
+function jobOf(link, repo) {
+  const found = new RegExp(`${runsOf(repo).source}/job/(\\d+)(?:[/?#]|$)`).exec(link ?? "");
   return found ? { run: found[1], job: found[2] } : null;
 }
 
@@ -523,6 +566,16 @@ const rerunAlready = (node, run, attempt) => node.reruns.some((r) => r.run === r
 // Each rerun of the runs named, of those not yet judged, judged so.
 function settle(node, result, runs) {
   for (const r of node.reruns) if (r.result === "pending" && runs.has(r.run)) r.result = result;
+}
+
+// Each rerun not yet judged whose run has no check failed or pending, judged passed.
+function settleGreen(repo, node, checks) {
+  const green = new Map();
+  for (const c of checks) {
+    const run = jobOf(c.link, repo)?.run;
+    if (run) green.set(run, (green.get(run) ?? true) && !["fail", "pending"].includes(c.bucket));
+  }
+  settle(node, "passed", new Set([...green].filter(([, ok]) => ok).map(([run]) => run)));
 }
 
 // The runs planned — each { run, runAttempt, reason, checks, job } — rerun once every one is
@@ -583,7 +636,7 @@ function plansOf(repo, node, checks, stuckSince, deps) {
   const now = deps.now().getTime();
   for (const bucket of ["fail", "pending"]) {
     for (const check of checks.filter((c) => c.bucket === bucket)) {
-      const at = jobOf(check.link);
+      const at = jobOf(check.link, repo);
       if (!at) continue;
       const run = runOf(at.run);
       const job = run.jobs.find((j) => String(j.id) === at.job);
@@ -640,6 +693,11 @@ async function awaitChecks(dir, repo, number, epic, node, persist, deps, say) {
     // rerun or under way: it stops the ship only once none is.
     const failed = checks.filter((c) => c.bucket === "fail");
     if (failed.length && !plans.length && !checks.some((c) => c.bucket === "pending")) {
+      // A rerun that passed in this same reading is a flake, though a check of no rerun stops the ship.
+      if (node.reruns.some((r) => r.result === "pending")) {
+        settleGreen(repo, node, checks);
+        persist();
+      }
       const { file, failures } = writeFailures(dir, repo, number, failed, deps);
       throw new Stop(`${repo} #${number}: ${failed.map((c) => c.name).join(", ")} failed; what failed is ${file}: fix and push, then ship again`, { failures });
     }
@@ -664,7 +722,7 @@ async function awaitChecks(dir, repo, number, epic, node, persist, deps, say) {
     const pending = checks.filter((c) => c.bucket === "pending");
     if (checks.length && !pending.length) {
       if (node.reruns.some((r) => r.result === "pending")) {
-        settle(node, "passed", new Set(checks.map((c) => jobOf(c.link)?.run).filter(Boolean)));
+        settleGreen(repo, node, checks);
         persist();
       }
       settled ??= deps.now().getTime();
@@ -686,7 +744,9 @@ async function awaitChecks(dir, repo, number, epic, node, persist, deps, say) {
         }
       }
     }
-    if (deps.now().getTime() > deadline) throw new Stop(`${repo} #${number}: its checks did not end in ${(deps.checksMs ?? CHECKS_MS) / MINUTE} minutes`);
+    // DRAFT, right after `gh pr ready`, and UNKNOWN, while GitHub works the state out, are waited
+    // for as a check pending is.
+    if (deps.now().getTime() > deadline) throw new Stop(view.mergeStateStatus === "DRAFT" ? `${repo} #${number}: still a draft ${(deps.checksMs ?? CHECKS_MS) / MINUTE} minutes after ship marked it ready: a question to the author` : `${repo} #${number}: its checks did not end in ${(deps.checksMs ?? CHECKS_MS) / MINUTE} minutes`);
     await pause(deps);
   }
 }
@@ -721,6 +781,11 @@ async function awaitMain(repo, sha, node, persist, deps, say) {
     // Release follows each run of CI on main and is skipped after one that did not pass: after a
     // rerun of CI, the release is the Release that follows the rerun.
     const release = runs.find((r) => r.workflowName === "Release" && r.conclusion !== "skipped");
+    // A Release skipped after a green CI that ship is not rerunning released nothing: no other
+    // Release follows it.
+    const skipped = runs.some((r) => r.workflowName === "Release") && runs.every((r) => r.workflowName !== "Release" || r.conclusion === "skipped");
+    const rerunning = node.reruns.some((r) => r.result === "pending" && runs.some((x) => String(x.databaseId) === r.run));
+    if (releases && !release && skipped && !going.length && !rerunning) return null;
     const elapsed = deps.now().getTime() - start;
     if (runs.length && !going.length && (!releases || release)) {
       if (node.reruns.some((r) => r.result === "pending")) {
@@ -749,18 +814,64 @@ function textOf(dir, repo) {
   return { title: title.replace(/^#\s*/, "").trim(), file, body: body.join("\n").trim() };
 }
 
-// The pull request of the epic's branch, the open one or a new one: by the session's text, or by
-// the text given where the session wrote none.
-function pullRequestOf(dir, repo, epic, deps, given = null) {
-  const [open] = json(deps, ["pr", "list", "-R", `${OWNER}/${repo}`, "--head", epic, "--state", "open", "--json", "number"]);
-  if (open) return open.number;
+// The pull request of the epic's branch, the open one or a new one, and whether it is a draft: by
+// the session's text, or by the text given where the session wrote none; a new one a draft where
+// draft says so.
+function pullRequestOf(dir, repo, epic, deps, given = null, draft = false) {
+  const [open] = json(deps, ["pr", "list", "-R", `${OWNER}/${repo}`, "--head", epic, "--state", "open", "--json", "number,isDraft"]);
+  if (open) return { number: open.number, draft: open.isDraft === true };
   const { title, body } = given && !fs.existsSync(path.join(dir, `pr-${repo}.md`)) ? given : textOf(dir, repo);
   const bodyFile = path.join(dir, STAND, `pr-${repo}-body.md`);
   fs.writeFileSync(bodyFile, `${body}\n`);
-  const url = gh(deps, ["pr", "create", "-R", `${OWNER}/${repo}`, "--base", "main", "--head", epic, "--title", title, "--body-file", bodyFile]).trim();
+  const url = gh(deps, ["pr", "create", "-R", `${OWNER}/${repo}`, "--base", "main", "--head", epic, "--title", title, "--body-file", bodyFile, ...(draft ? ["--draft"] : [])]).trim();
   const number = Number(/\/pull\/(\d+)\s*$/.exec(url)?.[1]);
   if (!number) throw new Stop(`${repo}: gh pr create printed no pull request: ${url}`);
-  return number;
+  return { number, draft };
+}
+
+// The states of SonarCloud's quality gate.
+const SONAR_GATES = ["OK", "WARN", "ERROR", "NONE"];
+// How many of SonarCloud's issues of a draft ship.json keeps, and how long each.
+const EARLY_ISSUES = 50;
+const ISSUE_CHARS = 500;
+
+// SonarCloud's word on a draft at a head, held to its form, or null.
+function earlyOf(raw) {
+  if (!/^[0-9a-f]{40}$/.test(raw?.head ?? "") || !Number.isInteger(raw.total) || raw.total < 0) return null;
+  const issues = Array.isArray(raw.issues) ? raw.issues.filter((i) => typeof i === "string").slice(0, EARLY_ISSUES).map((i) => i.slice(0, ISSUE_CHARS)) : [];
+  return { head: raw.head, total: raw.total, gate: SONAR_GATES.find((g) => g === raw.gate) ?? null, issues };
+}
+
+// A node that waits for others, its branch pushed and its pull request opened as a draft, so that
+// SonarCloud, which reads a draft, has its word before the node's turn: infra's text names the
+// releases, and spec last waits for the bookkeeping, so neither goes early.
+function openDraft(dir, epic, repo, state, deps) {
+  const node = state.nodes[repo];
+  deps.progress?.({ repo, push: push(epic, deps, [repo]) });
+  const open = pullRequestOf(dir, repo, epic, deps, null, true);
+  node.pr = open.number;
+  node.draft = open.draft;
+  save(shipFile(dir), state);
+  deps.progress?.({ repo, draft: node.pr });
+}
+
+// SonarCloud's word on a draft, once its check has ended at the draft's head, recorded once a head:
+// never a stop, as the draft builds against releases still to come. Whether it recorded one.
+async function pollEarly(dir, repo, state, deps, late) {
+  const node = state.nodes[repo];
+  if (!late.has(repo)) late.set(repo, lateChecks(repo, deps).some((n) => SONAR.test(n)));
+  if (!late.get(repo)) return false;
+  const view = json(deps, ["pr", "view", String(node.pr), "-R", `${OWNER}/${repo}`, "--json", "headRefOid,statusCheckRollup"]);
+  if (node.early?.head === view.headRefOid) return false;
+  const check = (view.statusCheckRollup ?? []).map(bucketOf).find((c) => SONAR.test(c.name));
+  if (!check || check.bucket === "pending") return false;
+  const sonar = await sonarOf(repo, node.pr, deps);
+  const early = earlyOf({ head: view.headRefOid, ...sonar });
+  if (!early) return false;
+  node.early = early;
+  save(shipFile(dir), state);
+  deps.progress?.({ repo, early });
+  return true;
 }
 
 const shipFile = (dir) => path.join(dir, STAND, "ship.json");
@@ -784,6 +895,8 @@ export function shipStateOf(raw, epic, clones) {
       merge: /^[0-9a-f]{40}$/.test(node.merge ?? "") ? node.merge : null,
       tag: tag ? `v${Number(tag[1])}.${Number(tag[2])}.${Number(tag[3])}` : null,
       reruns: Array.isArray(node.reruns) ? node.reruns.map(rerunOf).filter(Boolean) : [],
+      draft: node.draft === true,
+      early: earlyOf(node.early),
     };
   }
   return { epic, order, nodes, spec: raw.spec === "last" ? "last" : "first", booked: raw.booked === true };
@@ -859,7 +972,13 @@ async function shipOne(dir, epic, repo, state, deps, gates) {
     save(shipFile(dir), state);
   }
   if (node.phase === "pushed") {
-    node.pr = pullRequestOf(dir, repo, epic, deps, repo === "infra" ? deployTextOf(state) : null);
+    const open = pullRequestOf(dir, repo, epic, deps, repo === "infra" ? deployTextOf(state) : null);
+    node.pr = open.number;
+    if (open.draft) {
+      gh(deps, ["pr", "ready", String(node.pr), "-R", `${OWNER}/${repo}`]);
+      say({ ready: node.pr });
+    }
+    node.draft = false;
     node.phase = "checks";
     save(shipFile(dir), state);
     say({ pr: node.pr });
@@ -924,33 +1043,76 @@ function queueOf() {
 function sourcesOf(dir, order, repo) {
   const before = order.slice(0, order.indexOf(repo));
   if (repo === "infra" || repo === "spec") return before;
-  const on = dependsOn(dir, repo);
+  const on = readableOf(dir, repo);
   return before.filter((r) => on.has(r));
 }
+
+// A stop of a node by an error: any other than a Stop with its stack, as it may be a fault of ship.
+const stopOf = (repo, error) => ({ repo, stopped: error?.message ?? String(error), ...(error instanceof Stop ? error.details : { stack: error?.stack ?? null }) });
 
 // The nodes by their graph: each begins once every node it waits for is done, beside every other
 // that can, and goes on from its phase. A node that stops — by a Stop or any other error — holds
 // back only the nodes that wait for it; the others go on to their releases. Each stop, by its node,
-// and each node held back, with the nodes it still waits for. A node held begins not at all.
+// and each node held back, with the nodes it still waits for. A node held begins not at all; a node
+// whose .github/pins.json is against its schema stops before anything of it runs. A node that waits
+// goes as a draft first, and its SonarCloud is read while it waits.
 async function shipGraph(dir, epic, state, deps, hold = null) {
   const sources = Object.fromEntries(state.order.map((r) => [r, sourcesOf(dir, state.order, r)]));
   const gates = queueOf();
   const running = new Map();
   const stops = [];
-  const ready = (repo) => repo !== hold && state.nodes[repo].phase !== "done" && !running.has(repo) && !stops.some((s) => s.repo === repo) && sources[repo].every((r) => state.nodes[r].phase === "done");
+  const stopped = (repo) => stops.some((s) => s.repo === repo);
+  for (const repo of state.order.filter((r) => state.nodes[r].phase !== "done")) {
+    const error = pinsErrorOf(dir, repo);
+    if (error) stops.push(stopOf(repo, new Stop(`${error.message}: fix it, commit, then ship again`)));
+  }
+  const waits = (repo) => !sources[repo].every((r) => state.nodes[r].phase === "done");
+  const early = (repo) => repo !== "infra" && !(repo === "spec" && state.spec === "last") && state.nodes[repo].phase === "gated" && !stopped(repo) && waits(repo);
+  for (const repo of state.order.filter((r) => early(r) && !state.nodes[r].pr)) {
+    try {
+      openDraft(dir, epic, repo, state, deps);
+    } catch (error) {
+      stops.push(stopOf(repo, error));
+      save(shipFile(dir), state);
+    }
+  }
+  const ready = (repo) => repo !== hold && state.nodes[repo].phase !== "done" && !running.has(repo) && !stopped(repo) && !waits(repo);
+  // Whether a repository's pull requests have SonarCloud's check, as ship learns it.
+  const late = new Map();
+  let due = true;
   for (;;) {
     for (const repo of state.order.filter(ready)) {
       const going = shipOne(dir, epic, repo, state, deps, gates)
         .catch((error) => {
-          // Any other error is a stop of its node too, its stack with it: it may be a fault of ship.
-          stops.push({ repo, stopped: error?.message ?? String(error), ...(error instanceof Stop ? error.details : { stack: error?.stack ?? null }) });
+          stops.push(stopOf(repo, error));
           save(shipFile(dir), state);
         })
         .finally(() => running.delete(repo));
       running.set(repo, going);
     }
     if (!running.size) break;
-    await Promise.race(running.values());
+    const drafts = state.order.filter((r) => state.nodes[r].draft && state.nodes[r].pr && !running.has(r) && early(r));
+    if (!drafts.length) {
+      await Promise.race(running.values());
+      continue;
+    }
+    if (due) {
+      for (const repo of drafts) {
+        try {
+          await pollEarly(dir, repo, state, deps, late);
+        } catch {
+          // GitHub or SonarCloud did not answer: the next poll asks again.
+        }
+      }
+    }
+    // The timer is cleared once the race is over, so that it holds the process no longer than
+    // the graph.
+    let timer;
+    const tick = new Promise((resolve) => {
+      timer = setTimeout(() => resolve(true), deps.pollMs ?? MINUTE);
+    });
+    due = (await Promise.race([...running.values(), tick])) === true;
+    clearTimeout(timer);
   }
   const held = state.order.filter((r) => state.nodes[r].phase !== "done" && !stops.some((s) => s.repo === r));
   return { stops, waiting: Object.fromEntries(held.map((r) => [r, sources[r].filter((s) => state.nodes[s].phase !== "done")])) };
@@ -973,7 +1135,7 @@ function placeSpec(dir, state, asked, deps) {
 }
 
 // The nodes by the order, each as it stands, a new one gated.
-const nodesOf = (order, nodes = {}) => Object.fromEntries(order.map((r) => [r, nodes[r] ?? { phase: "gated", pinned: [], pr: null, merge: null, tag: null, reruns: [] }]));
+const nodesOf = (order, nodes = {}) => Object.fromEntries(order.map((r) => [r, nodes[r] ?? { phase: "gated", pinned: [], pr: null, merge: null, tag: null, reruns: [], draft: false, early: null }]));
 
 // The ship of the epic: the repositories it changed, by .stand/ship.json when a ship began already.
 // Before the first pull request, each must have passed the gate at its head and have its text.
@@ -997,7 +1159,13 @@ export async function ship(named, deps, { spec: asked = null } = {}) {
     }
     state = { epic, order, nodes: nodesOf(order), spec: place, booked: false };
     if (touched.includes("spec")) deps.progress?.({ repo: "spec", place, by: asked ? "--spec" : released.slice(0, 10) });
-  } else placeSpec(dir, state, asked, deps);
+  } else {
+    placeSpec(dir, state, asked, deps);
+    // Ordered again by what the clones depend on now: a .github/pins.json fixed since names
+    // sources that the order of the run before, which could not read it, left out.
+    state.order = orderOf(dir, state.order, state.spec);
+    state.nodes = nodesOf(state.order, state.nodes);
+  }
   save(file, state);
   // spec last waits for every other: held until the stop for the bookkeeping is behind it.
   const last = state.spec === "last" && state.order.length > 1 && state.order.at(-1) === "spec";

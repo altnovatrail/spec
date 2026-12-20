@@ -1,5 +1,5 @@
 // A made-up GitHub for xrepo's ship, over the origins of world.mjs: gh's pull requests — opened,
-// checked, brought up to date and merged into the origin's main —, the runs of main, the releases
+// as drafts too, marked ready, checked, brought up to date and merged into the origin's main —, the runs of main, the releases
 // a merge makes, and fetch's npm, Go proxy and SonarCloud. None is a real service.
 
 import fs from "node:fs";
@@ -18,6 +18,8 @@ const ID = ["-c", "user.name=t", "-c", "user.email=t@example.com"];
 // `rerun` what a job rerun by gh comes to, by its run and its name — passed by default.
 export function github(w, { releases = {}, on = {}, assets = {}, rerun = () => ({}) } = {}) {
   const prs = [];
+  // The checks of a repository's last merged pull request, by name, where a test gives them.
+  const merged = {};
   const runs = new Map();
   // The runs of GitHub Actions behind a pull request's checks, by id: their status, attempt and
   // the jobs of their latest attempt. A job no runner took ran no step and holds GitHub's
@@ -44,12 +46,17 @@ export function github(w, { releases = {}, on = {}, assets = {}, rerun = () => (
   const repoOf = (args) => args[args.indexOf("-R") + 1].split("/")[1];
   const pr = (args) => prs.find((p) => p.number === Number(args[2]) && p.repo === repoOf(args));
   const head = (p) => git(w.origin(p.repo), ["rev-parse", p.head]).trim();
-  const rollup = (p) => (p.checks ?? CHECKS.map(PASS));
+  // A link to the Actions of the made-up repository x is one of the pull request's own repository.
+  const rollup = (p) => (p.checks ?? CHECKS.map(PASS)).map((c) => (c.detailsUrl?.startsWith("https://github.com/altnovatrail/x/") ? { ...c, detailsUrl: c.detailsUrl.replace("/altnovatrail/x/", `/altnovatrail/${p.repo}/`) } : c));
   const api = (endpoint) => {
     const [, , repo, ...rest] = endpoint.split("/");
     const tail = rest.join("/");
     if (tail === "actions/workflows") return { workflows: (repo === "infra" ? ["CI", "Deploy"] : ["CI", "Release"]).map((name) => ({ name })) };
-    if (tail === "releases/latest") return { tag_name: [...(tags.get(repo) ?? ["v0.0.1"])].at(-1) };
+    if (tail === "releases/latest") {
+      const listed = tags.get(repo) ?? ["v0.0.1"];
+      if (!listed.length) throw new Error("gh: Not Found (HTTP 404)");
+      return { tag_name: [...listed].at(-1) };
+    }
     if (tail.startsWith("releases/tags/")) {
       if (!(tags.get(repo) ?? []).includes(tail.slice("releases/tags/".length))) throw new Error("gh: Not Found (HTTP 404)");
       return { draft: false };
@@ -91,14 +98,22 @@ export function github(w, { releases = {}, on = {}, assets = {}, rerun = () => (
     }
     if (what === "pr" && verb === "list") {
       const repo = repoOf(args);
-      if (args.includes("merged")) return JSON.stringify([{ number: 1, statusCheckRollup: CHECKS.map(PASS) }]);
-      return JSON.stringify(prs.filter((p) => p.repo === repo && p.state === "OPEN" && p.head === args[args.indexOf("--head") + 1]).map((p) => ({ number: p.number })));
+      if (args.includes("merged")) return JSON.stringify([{ number: 1, statusCheckRollup: (merged[repo] ?? CHECKS).map(PASS) }]);
+      return JSON.stringify(prs.filter((p) => p.repo === repo && p.state === "OPEN" && p.head === args[args.indexOf("--head") + 1]).map((p) => ({ number: p.number, isDraft: p.isDraft })));
     }
+    // Numbered by repository, as GitHub numbers them; a draft's merge state is DRAFT.
     if (what === "pr" && verb === "create") {
       const repo = repoOf(args);
-      const p = { repo, number: prs.length + 101, head: args[args.indexOf("--head") + 1], title: args[args.indexOf("--title") + 1], body: fs.readFileSync(args[args.indexOf("--body-file") + 1], "utf8"), state: "OPEN", mergeState: "CLEAN", views: 0 };
+      const isDraft = args.includes("--draft");
+      const p = { repo, number: prs.filter((x) => x.repo === repo).length + 101, head: args[args.indexOf("--head") + 1], title: args[args.indexOf("--title") + 1], body: fs.readFileSync(args[args.indexOf("--body-file") + 1], "utf8"), state: "OPEN", isDraft, mergeState: isDraft ? "DRAFT" : "CLEAN", views: 0 };
       prs.push(p);
       return `https://github.com/altnovatrail/${repo}/pull/${p.number}\n`;
+    }
+    if (what === "pr" && verb === "ready") {
+      const p = pr(args);
+      p.isDraft = false;
+      if (p.mergeState === "DRAFT") p.mergeState = "CLEAN";
+      return "";
     }
     if (what === "pr" && verb === "view") {
       const p = pr(args);
@@ -170,7 +185,8 @@ export function github(w, { releases = {}, on = {}, assets = {}, rerun = () => (
     if (what === "run" && verb === "view") return "test\n--- FAIL: TestX\nFAIL\n";
     throw new Error(`fake gh: no ${args.join(" ")}`);
   };
-  const sonar = { total: 0, issues: [], gate: "OK" };
+  // SonarCloud's word on every pull request; `of`, given a pull request, may answer for it instead.
+  const sonar = { total: 0, issues: [], gate: "OK", of: () => null };
   const answer = (body, ok = true) => ({ ok, json: async () => body, arrayBuffer: async () => new ArrayBuffer(0) });
   const fetched = [];
   const fetch = async (url) => {
@@ -178,9 +194,13 @@ export function github(w, { releases = {}, on = {}, assets = {}, rerun = () => (
     if (url.startsWith("https://registry.npmjs.org/")) return answer({ dist: { tarball: "https://registry.npmjs.org/a.tgz" } });
     if (url.startsWith("https://proxy.golang.org/")) return answer({});
     if (url.includes("/api/") && sonar.down) return answer({}, false);
-    if (url.includes("/api/issues/search")) return answer({ total: sonar.total, issues: sonar.issues });
-    if (url.includes("/api/qualitygates/")) return answer({ projectStatus: { status: sonar.gate } });
+    const repo = /(?:componentKeys|projectKey)=altnovatrail_([\w.-]+)/.exec(url)?.[1];
+    const number = Number(/pullRequest=(\d+)/.exec(url)?.[1]);
+    const p = prs.find((x) => x.repo === repo && x.number === number);
+    const said = { total: sonar.total, issues: sonar.issues, gate: sonar.gate, ...(p && sonar.of(p)) };
+    if (url.includes("/api/issues/search")) return answer({ total: said.total, issues: said.issues });
+    if (url.includes("/api/qualitygates/")) return answer({ projectStatus: { status: said.gate } });
     return answer({}, false);
   };
-  return { gh, fetch, prs, runs, tags, calls, sonar, fetched, actions, action, checksOf, assets };
+  return { gh, fetch, prs, runs, tags, calls, sonar, fetched, actions, action, checksOf, assets, merged };
 }
