@@ -189,11 +189,13 @@ jobs:
   # the job Coverage. The image is the one the job Checks builds and saves: a part loads it from the
   # cache on a hit, and on a miss builds it and writes no file, so that one job saves the entry; on
   # a miss the four jobs build at once, each from the network. Each part runs even when another
-  # fails, so that a run names every failure.
+  # fails, so that a run names every failure. The part that draws the mockup's states, one file of
+  # 12 to 16 minutes on a runner, takes whichever heavy files the shard puts beside it, and so
+  # needs more than the 20 minutes the rest of the jobs keep.
   tests:
     name: Tests (${{ matrix.part }}/3)
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
