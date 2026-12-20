@@ -4,7 +4,7 @@
 # without running an expression.
 server_part:
   manifest:
-    module_format_version: "0.9"
+    module_format_version: "0.10"
     id: "example/with-templates"
     version: "0.1.0"
     title: "A module with a template"
@@ -353,13 +353,13 @@ device_part:
     digest: "sha256:c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
     size: 11357
 inventory:
-  module_format_version: "0.9"
+  module_format_version: "0.10"
   id: "example/with-templates"
   version: "0.1.0"
   server_part:
-    digest: "sha256:2dfd4460fc13e25452d91e6d9fbfa880925134d31071f22e47e333384e374829"
-    size: 5150
+    digest: "sha256:aef491262dff11cff64c8a834ccf111c80405592afa72d51512b5d77f4a4c1ab"
+    size: 5151
   device_part:
     digest: "sha256:7866e51fff6d6b0cdab46531f4097231479159ab0667ad71f5ab4a8c88d33e74"
     size: 109
-digest: "sha256:d58d1708ab59e0e8431147defbc2139c30a6291898e1da9bf15eb1be293d1cd2"
+digest: "sha256:028c89c9555b14335beeb00d7b100cb3e36590d89ddf8e34956eb4507f983ba4"

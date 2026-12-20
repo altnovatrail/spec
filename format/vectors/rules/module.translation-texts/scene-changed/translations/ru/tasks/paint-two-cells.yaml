@@ -1,0 +1,8 @@
+statement:
+  - text: Сложи лист не больше одного раза и закрась две клетки звезды.
+widget:
+  scene:
+    cells: [a1, a2, b1, b2]
+    goal: {painted: [a1, b2], folds: 1}
+solution:
+  - text: Сложи по диагонали, чтобы a1 легла на b2, и закрась обе сразу.

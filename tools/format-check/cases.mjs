@@ -24,6 +24,7 @@ import { proofMaps } from "./scenekeys.mjs";
 import { THRESHOLDS, readMarks } from "./marks.mjs";
 import { judgeMarks } from "./checks.mjs";
 import { TARGET, landTap } from "./taps.mjs";
+import { TEXTS_RULE, TRANSLATIONS, TRANSLATIONS_RULE, skeletonOf, translatedOf, translationProblems } from "./translations.mjs";
 
 // What an invalid example never names: it names the keyword that failed inside them instead.
 const NEVER_NAMED = new Set(["$ref", "allOf", "properties", "items", "if", "then", "else"]);
@@ -260,8 +261,15 @@ function readModuleCase(folder, { rule, layout, validatorOf, version, forms }) {
   else unchecked.add("module.widgets");
   if (values.partsOk && forms.describedOnly) breaches.push(...widgetNumberBreaches(values.parts, forms.describedOnly));
   else unchecked.add("module.widget-numbers");
+  // The translations are read against the parts that passed their schemas, each in its language.
+  const translated = values.partsOk && forms.schemaContext ? readTranslations(folder, rows, values, { validatorOf, ctx: forms.schemaContext }) : null;
+  if (translated) {
+    breaches.push(...translated.breaches);
+    problems.push(...translated.problems);
+    if (Object.keys(translated.members).length) members.translations = translated.members;
+  } else for (const rule of [TRANSLATIONS_RULE, TEXTS_RULE]) unchecked.add(rule);
   problems.push(...wholeModuleProblems(breaches, rule, unchecked));
-  if (values.partsOk) problems.push(...moduleRuleProblems(values, rule, values.tasks.length ? validatorOf(TASK_PART) : undefined));
+  if (values.partsOk) problems.push(...moduleRuleProblems([values, ...(translated?.languages ?? [])], rule, values.tasks.length ? validatorOf(TASK_PART) : undefined));
   const part = rule === null ? null : partOf(rule);
   if (part !== null && part !== "yaml" && part !== "module" && !parts.has(part)) {
     problems.push({ file: "", line: 0, message: `holds no file of the part ${part}, whose rule ${rule} it is a case of` });
@@ -536,6 +544,46 @@ export function checkPageFile(bytes, { validate }) {
 // area. A key names neither twice, by the YAML rules, nor anything else, by the schema. An enum that
 // is null goes unchecked. { problems, value }: value, the list, once it passes its schema, so that a
 // title missing or a subject without a fallback is reported once, not again by every package.
+// format/anchor-titles.yaml: it follows the YAML rules and passes its schema, by validate, and gives
+// a title to each anchor skill of the shared taxonomy, whose English title is the one the taxonomy
+// gives it: anchors, each { id, title }, the branches of shared-taxonomy.schema.json.
+export function checkAnchorTitlesFile(bytes, { validate, anchors }) {
+  const { problems, value } = vectorStart(bytes, validate, "the titles of the anchor skills");
+  if (!value) return { problems, value: null };
+  for (const { id, title } of anchors) {
+    if (!Object.hasOwn(value.anchors, id)) problems.push({ line: 0, message: `the anchor skill ${id} has no titles: the file gives every anchor skill of the shared taxonomy its title in each language of the interface` });
+    else if (value.anchors[id].title.en !== title) problems.push({ line: 0, message: `the English title of ${id} is ${JSON.stringify(value.anchors[id].title.en)}, and the shared taxonomy gives it ${JSON.stringify(title)}` });
+  }
+  return { problems, value };
+}
+
+// A vector of translations, part.yaml, translation.yaml and translated.yaml, the files' bytes: each
+// follows the YAML rules; the part passes the schema of term, by validate, and so does the part
+// that the translation gives, translated.yaml; the translation holds the part's texts at their
+// places and nothing else; and the part in its language is translated.yaml, whatever the order of
+// keys. ctx is as openViewOf takes it. Problems, each { file, line, message }.
+export function checkTranslationVector(partBytes, translationBytes, translatedBytes, { term, validate, ctx }) {
+  const problems = [];
+  const read = (file, bytes, schema) => {
+    const value = readModuleFile(bytes);
+    const own = yamlProblems(value.violations, value.notYaml);
+    if (!own.length && schema && !schema(value.value)) for (const error of schema.errors) own.push({ line: 0, message: `does not pass the schema of ${term}: ${describe(error)}` });
+    problems.push(...own.map((problem) => ({ file, ...problem })));
+    return own.length ? undefined : value.value;
+  };
+  const part = read("part.yaml", partBytes, validate);
+  const translation = read("translation.yaml", translationBytes, null);
+  const expected = read("translated.yaml", translatedBytes, validate);
+  if (part === undefined || translation === undefined || expected === undefined || !validate) return problems;
+  const skeleton = skeletonOf(part, `${term}.schema.json`, ctx);
+  if (skeleton === undefined) return [{ file: "part.yaml", line: 0, message: "holds no text, and so has no translation" }];
+  const wrong = translationProblems(skeleton, translation);
+  if (wrong.length) return wrong.map(({ at, message }) => ({ file: "translation.yaml", line: 0, message: `${at}: ${message}` }));
+  const at = differenceOf(translatedOf(part, skeleton, translation, term), expected);
+  if (at) problems.push({ file: "translated.yaml", line: 0, message: `is not the part that the translation gives: they differ at ${fragmentOf(at)}` });
+  return problems;
+}
+
 export function checkAreasFile(bytes, { validate, areas, subjects }) {
   const { problems, value } = vectorStart(bytes, validate, "the areas");
   if (!value) return { problems, value: null };
@@ -1169,8 +1217,23 @@ const READING_LIST_FILE = `${READING_LIST_PART}.yaml`;
 // The same for the tasks, the lessons and the reading list of a case laid out as a module, with its
 // manifest, its trap catalog, its technique catalog, its class catalog, its solving steps, its memo
 // and its skill graph: one of them breaks the rule of the case.
-function moduleRuleProblems({ tasks, lessons, sceneVectors, manifest, traps, techniques, classes, memo, "solving-steps": solvingSteps, "skill-graph": skillGraph, [READING_LIST_PART]: readingList }, rule, validateTask) {
+function moduleRuleProblems(views, rule, validateTask) {
   const own = IMPLEMENTED_RULES.includes(rule) ? rule : null;
+  const files = views.flatMap((view) => moduleRuleFiles(view, validateTask));
+  const problems = [];
+  let ownBroken = false;
+  for (const { file, breaches } of files) {
+    if (breaches.has(own)) ownBroken = true;
+    for (const [breach, detail] of sortedBreaches(breaches).filter(([breach]) => breach !== own)) problems.push({ file, line: 0, message: breachShown(breach, detail, own !== null) });
+  }
+  if (own && !ownBroken) problems.push({ file: "", line: 0, message: `breaks no ${own}` });
+  return problems;
+}
+
+// The files of one view of a module — the module itself, or the module in the language of a
+// translation, its files named by their translations — each with the rules format-check implements
+// that it breaks: { file, breaches }.
+function moduleRuleFiles({ tasks, lessons, sceneVectors, manifest, traps, techniques, classes, memo, "solving-steps": solvingSteps, "skill-graph": skillGraph, [READING_LIST_PART]: readingList, fileOf = (file) => file }, validateTask) {
   const parts = leakPartsOf(manifest, traps, techniques, solvingSteps, classes, memo);
   const expanded = tasks.map(({ file, id, task }) => ({ file, id, ...expandedOf(task, parts, validateTask) }));
   const onState = new Set(tasks.filter(({ task }) => answeredByState(task)).map(({ id }) => id));
@@ -1186,14 +1249,86 @@ function moduleRuleProblems({ tasks, lessons, sceneVectors, manifest, traps, tec
     ...(readingList ? [{ file: READING_LIST_FILE, breaches: readingListBreaches(readingList, skillGraph ?? null) }] : []),
     ...orphans,
   ];
+  return files.map(({ file, breaches }) => ({ file: fileOf(file), breaches }));
+}
+
+// The translations of a module, translations/<language>/<path>, against the module's parts that
+// passed their schemas, values as readModuleCase reads them, and rows, the row of each file: what
+// breaks module.translations — a folder of a language the manifest does not name, a file at no path
+// of a part's file of the module that holds a text, a file of such a part missing —, the YAML
+// problems of each file, what breaks module.translation-texts — a file that holds other than its
+// base's texts at their places, or a part that in its language does not pass its schema —, the
+// member translations of the canonical view, and each language whose files break nothing, as a view
+// of the module in that language for the rules of its parts. ctx is as openViewOf takes it.
+function readTranslations(folder, rows, values, { validatorOf, ctx }) {
+  const breaches = [];
   const problems = [];
-  let ownBroken = false;
-  for (const { file, breaches } of files) {
-    if (breaches.has(own)) ownBroken = true;
-    for (const [breach, detail] of sortedBreaches(breaches).filter(([breach]) => breach !== own)) problems.push({ file, line: 0, message: breachShown(breach, detail, own !== null) });
+  const members = {};
+  const named = new Set(values.manifest?.languages?.translations ?? []);
+  const bases = new Map();
+  for (const { file, part, value } of values.parts) {
+    if (part === SCENE_VECTORS_PART) continue;
+    const skeleton = skeletonOf(value, `${part}.schema.json`, ctx);
+    if (skeleton !== undefined) bases.set(file, { part, value, skeleton, row: rows.get(file) });
   }
-  if (own && !ownBroken) problems.push({ file: "", line: 0, message: `breaks no ${own}` });
-  return problems;
+  const byLanguage = new Map([...named].map((language) => [language, new Map()]));
+  // A file that breaks the YAML rules is reported for that alone, not as missing too.
+  const unread = new Set();
+  for (const [file, row] of rows) {
+    if (!row || row.names[0] !== TRANSLATIONS) continue;
+    const [, language, ...rest] = file.split("/");
+    const base = rest.join("/");
+    if (!rest.length) breaches.push({ rule: TRANSLATIONS_RULE, file, message: `stands outside a folder of a language: ${TRANSLATIONS}/ holds a folder for each language of the manifest's languages.translations` });
+    else if (!named.has(language)) breaches.push({ rule: TRANSLATIONS_RULE, file, message: `is of the language ${language}, which the manifest's languages.translations does not name` });
+    else if (!bases.has(base)) breaches.push({ rule: TRANSLATIONS_RULE, file, message: `translates ${base}, which is no file of a part of the module that holds a text` });
+    else {
+      const read = readModuleFile(fs.readFileSync(path.join(folder, file)));
+      const own = yamlProblems(read.violations, read.notYaml);
+      problems.push(...own.map((problem) => ({ file, ...problem })));
+      if (own.length) unread.add(file);
+      else byLanguage.get(language).set(base, read.value);
+    }
+  }
+  const languages = [];
+  for (const [language, files] of [...byLanguage].sort(([a], [b]) => byCodeUnits(a, b))) {
+    const prefix = `${TRANSLATIONS}/${language}/`;
+    const view = { ...values, tasks: [], lessons: [], fileOf: (file) => (file ? `${prefix}${file}` : file) };
+    let whole = true;
+    for (const [base, { part, value, skeleton, row }] of bases) {
+      const at = `${prefix}${base}`;
+      if (!files.has(base)) {
+        whole = false;
+        if (unread.has(at)) continue;
+        breaches.push({ rule: TRANSLATIONS_RULE, file: base, message: `holds a text, and ${at} is missing: a translation gives every text of the module` });
+        continue;
+      }
+      const given = files.get(base);
+      const member = (members[language] ??= {});
+      if (row.id === null) member[memberOf(row)] = given;
+      else (member[memberOf(row)] ??= {})[idOf(base, row)] = given;
+      const wrong = translationProblems(skeleton, given);
+      for (const { at: place, message } of wrong) breaches.push({ rule: TEXTS_RULE, file: at, message: `${place}: ${message}` });
+      if (wrong.length) {
+        whole = false;
+        continue;
+      }
+      const part_ = translatedOf(value, skeleton, given, part);
+      const validate = validatorOf(part);
+      if (validate && !validate(part_)) {
+        for (const error of validate.errors) breaches.push({ rule: TEXTS_RULE, file: at, message: `in ${language}, ${base} does not pass the schema of ${part}: ${describe(error)}` });
+        whole = false;
+        continue;
+      }
+      if (part === TASK_PART) view.tasks.push({ file: base, id: idOf(base, row), task: part_ });
+      else if (part === LESSON_PART) view.lessons.push({ file: base, lesson: part_ });
+      else view[part] = part_;
+    }
+    if (!whole) continue;
+    for (const task of values.tasks) if (!view.tasks.some(({ file }) => file === task.file)) view.tasks.push(task);
+    for (const lesson of values.lessons) if (!view.lessons.some(({ file }) => file === lesson.file)) view.lessons.push(lesson);
+    languages.push(view);
+  }
+  return { breaches, problems, members, languages };
 }
 
 // Whether a task's answer is the state of its widget: an answer slot of it is bound widget.

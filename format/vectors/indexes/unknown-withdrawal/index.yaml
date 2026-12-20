@@ -1,15 +1,15 @@
 # A release that withdraws the smallest module 0.2.0, which no release has published.
 previous:
-  module_format_version: "0.9"
+  module_format_version: "0.10"
   modules:
     example/smallest:
       "0.1.0":
-        module_format_version: "0.9"
-        package_digest: sha256:0da245f30a7257fbe69b9d14626c9a07d9e6c8c278466babcbec5f2b842b2eca
+        module_format_version: "0.10"
+        package_digest: sha256:1c5aff28e28e3ef63463358895202f5aca3fa6486e90f93b82d9e4218dce631e
         release: v0.1.0
     example/times-tables:
       "0.1.0":
-        module_format_version: "0.9"
+        module_format_version: "0.10"
         package_digest: sha256:860ba9ff55af668cb068de2cb8b6e99d86f8739ed40e00d3c40bba34d71f7555
         release: v0.1.0
         teaches: [core.division-with-remainder, core.multiplication-table]

@@ -1,5 +1,5 @@
 # The bundle's file of cells is no JSON: a comma ends its last member.
-module_format_version: "0.9"
+module_format_version: "0.10"
 id: example/with-a-widget
 version: "0.1.0"
 title: A module with widgets

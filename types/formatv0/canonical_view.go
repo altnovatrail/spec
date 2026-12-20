@@ -2,6 +2,8 @@
 
 package formatv0
 
+import "encoding/json"
+
 // CanonicalView is the type of canonical-view.schema.json.
 //
 // The canonical view of a module, the server part of its package: each part of the module as its
@@ -43,6 +45,9 @@ type CanonicalView struct {
 	// local ID. The server picks the instance of an attempt among them and puts its numbers in the
 	// place of the template's placeholders, and so runs no Starlark when an attempt begins.
 	Instances map[TaskID][]Numbers `json:"instances,omitzero"`
+	// The module's translations, when it has any, each under its language, as the manifest names
+	// them in languages.translations.
+	Translations map[LanguageTag]ModuleTranslation `json:"translations,omitzero"`
 }
 
 // SkillTiers is the type of canonical-view.schema.json#/$defs/skill_tiers.
@@ -61,3 +66,30 @@ type SkillAreas map[SkillID]Area
 // The numbers of an instance of a template: every parameter, every derived number and every result
 // of the solver of the template, by its name.
 type Numbers map[TemplateName]int64
+
+// ModuleTranslation is the type of canonical-view.schema.json#/$defs/module_translation.
+//
+// A translation of a module: the value of each of its files, under the member of the canonical view
+// that holds the part it translates.
+type ModuleTranslation struct {
+	// The translation of the manifest, the value of translations/<language>/manifest.yaml as it is.
+	Manifest json.RawMessage `json:"manifest"`
+	// The translation of the skill graph, when the module has one.
+	SkillGraph *json.RawMessage `json:"skill_graph,omitzero"`
+	// The translation of the trap catalog, when the module has one.
+	Traps *json.RawMessage `json:"traps,omitzero"`
+	// The translation of the technique catalog, when the module has one.
+	Techniques *json.RawMessage `json:"techniques,omitzero"`
+	// The translation of the class catalog, when the module has one.
+	Classes *json.RawMessage `json:"classes,omitzero"`
+	// The translation of the solving steps, when the module has them.
+	SolvingSteps *json.RawMessage `json:"solving_steps,omitzero"`
+	// The translation of the reading list, when the module has one.
+	ReadingList *json.RawMessage `json:"reading_list,omitzero"`
+	// The translation of the memo, when the module has one.
+	Memo *json.RawMessage `json:"memo,omitzero"`
+	// The translations of the tasks that hold a text, each under its local ID.
+	Tasks map[TaskID]json.RawMessage `json:"tasks,omitzero"`
+	// The translations of the lessons that hold a text, each under its local ID.
+	Lessons map[LessonID]json.RawMessage `json:"lessons,omitzero"`
+}

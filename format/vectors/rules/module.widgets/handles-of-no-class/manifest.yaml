@@ -1,6 +1,6 @@
 # The handles file of cards gives the handle highlight no class: it is not valid against the widget
 # protocol's schema of a handles file.
-module_format_version: "0.9"
+module_format_version: "0.10"
 id: example/with-a-widget
 version: "0.1.0"
 title: A module with widgets

@@ -53,11 +53,11 @@ export function describedOnlyValues(value, schemaName, ctx) {
   return found;
 }
 
-const isDescribedOnly = (ref) => isObject(ref.node) && Object.keys(ref.node).every((key) => key === "description" || key === "x-open");
+const isDescribedOnly = (ref) => isObject(ref.node) && Object.keys(ref.node).every((key) => key === "description" || key === "x-open" || key === "x-text");
 
 // The subschemas of a field that the subschemas of its object give: properties, every matching
 // patternProperties, and additionalProperties where neither of them matched in the same subschema.
-function fieldRefs(refs, key) {
+export function fieldRefs(refs, key) {
   const subs = [];
   for (const ref of refs) {
     const { node } = ref;
@@ -81,7 +81,7 @@ function fieldRefs(refs, key) {
 
 // The subschemas that apply to the element at index of an array, and pass: prefixItems at the index,
 // or else items.
-function elementRefs(refs, index, element, ctx) {
+export function elementRefs(refs, index, element, ctx) {
   const subs = [];
   for (const ref of refs) {
     const { node } = ref;
@@ -92,7 +92,7 @@ function elementRefs(refs, index, element, ctx) {
 }
 
 // A subschema and every subschema it brings to the same place that applies to value and passes.
-function applicable(start, value, ctx) {
+export function applicable(start, value, ctx) {
   const found = [];
   const visit = (ref) => {
     const { node } = ref;

@@ -229,6 +229,10 @@ function compareManifests(before, after, change) {
     });
     if (added.length > kept.length) change(`#/manifest/bands/${kept.length}`, "minor", "a band comes after the last");
   }
+  // A translation into a new language gives more, and is a minor change; a translation dropped is
+  // module-version.languages-kept's.
+  const languages = without(setOf(after.languages?.translations), setOf(before.languages?.translations));
+  if (languages.length) change("#/manifest/languages/translations", "minor", `a translation into ${languages.join(", ")} is added`);
   const height = (manifest) => manifest.canvas?.digit_height ?? 24;
   if (height(before) !== height(after)) change("#/manifest/canvas/digit_height", "minor", "the height of a digit on a crop changes");
   // Whether the engine chooses the tasks or the module is a fixed set: the work is evidence of other things.
@@ -486,7 +490,11 @@ function placeBreaches(versions, next) {
     for (const id of next[kind]) if (gone.has(id)) breach(IDS_KEPT, `${id} names one of the ${kind} again, which the newest published version, ${newest.version}, does not have: a published ID never names another entry`);
   }
   for (const { places } of versions) {
-    if (differ(places.languages, next.languages)) breach(LANGUAGES_KEPT, `the languages differ from those of ${places.version}: a module in other languages is another module`);
+    const { translations: before = [], ...base } = places.languages;
+    const { translations: after = [], ...nextBase } = next.languages;
+    if (differ(base, nextBase)) breach(LANGUAGES_KEPT, `the explanation or target language differs from that of ${places.version}: a module in other languages is another module`);
+    const dropped = without(setOf(before), setOf(after));
+    if (dropped.length) breach(LANGUAGES_KEPT, `the translation into ${dropped.join(", ")} of ${places.version} is gone: a learner who reads the module in a language keeps it`);
     if (places.bands.some((band, at) => next.bands[at] !== band)) breach(BANDS_KEPT, `the bands of ${places.version}, ${places.bands.join(", ")}, are not the first bands of the new version, ${next.bands.join(", ") || "none"}`);
   }
   return breaches;

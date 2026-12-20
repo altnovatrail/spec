@@ -1,0 +1,19 @@
+# A course in English with its title and description in Russian: every module of its grades has
+# a translation into Russian, which the build of the index asks.
+module_format_version: "0.10"
+id: example/with-translations
+version: "0.1.0"
+title: Olympiad tasks
+description: Tasks of mathematical olympiads for grades 3 and 4.
+subject: mathematics
+languages:
+  explanation: en
+translations:
+  ru:
+    title: Олимпиадные задачи
+    description: Задачи математических олимпиад для 3 и 4 классов.
+grades:
+  - grade: 3
+    module: example/olympiad-3
+  - grade: 4
+    module: example/olympiad-4

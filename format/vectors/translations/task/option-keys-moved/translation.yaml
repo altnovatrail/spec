@@ -1,0 +1,19 @@
+statement:
+  - text: У какого существа нет ни рогов, ни шляпы? Нажми на его букву.
+widget:
+  scene:
+    signs:
+      - {id: horns, label: рога, values: [{id: "no", label: без рогов}, {id: "yes", label: с рогами}]}
+      - {id: hat, label: шляпа, values: [{id: "no", label: без шляпы}, {id: "yes", label: в шляпе}]}
+    groups:
+      - id: cards
+        cards:
+          - {id: A, signs: {horns: "yes", hat: "yes"}}
+          - {id: C, signs: {horns: "no", hat: "yes"}}
+          - {id: D, signs: {horns: "no", hat: "no"}}
+    goal: {signs: {horns: "no", hat: "no"}}
+items:
+  - answer_slots:
+      - options: [А, В, Г]
+solution:
+  - text: "У А есть рога, у В — шляпа. Только у Г нет ни того, ни другого."

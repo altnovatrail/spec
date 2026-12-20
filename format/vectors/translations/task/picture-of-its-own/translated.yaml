@@ -1,0 +1,33 @@
+id: ladder
+statement:
+  - text: Ступеньки лестницы стоят через 30 см. От нижней ступеньки до верхней 180 см. Сколько ступенек у лестницы?
+  - picture: pictures/ladder-ru.png
+    alt: Лестница, между двумя ступеньками «30 см», от нижней до верхней «180 см».
+    width: 120
+    height: 240
+givens:
+  - Ступеньки стоят через 30 см.
+  - От нижней ступеньки до верхней 180 см.
+unknown: Сколько ступенек у лестницы.
+canvas:
+  kind: handwriting_sheet
+  grid: squares
+items:
+  - answer_slots:
+      - binding: anywhere
+        check:
+          kind: number
+          key: "7"
+          units: [ступенька, ступеньки, ступенек]
+          trap_values:
+            - value: "6"
+              trap: off-by-one
+              text: Это число промежутков между ступеньками. Сколько ступенек их держат?
+solution:
+  - text: "От нижней ступеньки до верхней 180 : 30 = 6 промежутков, а ступенек у лестницы на одну больше, чем промежутков: 7."
+traps: [off-by-one]
+leak_phrases: [семь ступенек]
+skills:
+  primary: [counting-gaps]
+band: grade-3
+difficulty: 2

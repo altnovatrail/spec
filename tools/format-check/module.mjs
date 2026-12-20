@@ -9,7 +9,7 @@ import { isKebabCase } from "./schemas.mjs";
 import { firstInvalidByte } from "./yaml.mjs";
 
 // In the order of the format text.
-export const MODULE_RULES = ["module.manifest", "module.layout", "module.file-ids", "module.media", "module.license", "module.plain-text", "module.fixed-set", "module.examples", "module.widgets", "module.widget-numbers"];
+export const MODULE_RULES = ["module.manifest", "module.layout", "module.file-ids", "module.media", "module.license", "module.plain-text", "module.fixed-set", "module.examples", "module.widgets", "module.widget-numbers", "module.translations", "module.translation-texts"];
 
 // The field that names the format version stands at the same place in every version of the format.
 // The rule that refuses a version the reader does not read is a rule of the part manifest, and its

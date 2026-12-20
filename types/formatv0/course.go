@@ -27,6 +27,10 @@ type Course struct {
 	Subject Subject `json:"subject"`
 	// The languages of the course.
 	Languages CourseLanguages `json:"languages"`
+	// The translations of the course's texts, each under its language, other than its explanation
+	// language: the title and the description of the course in that language. A course with no
+	// translation leaves it out.
+	Translations map[LanguageTag]CourseTranslation `json:"translations,omitzero"`
 	// Whether the course evolves: its authors let AI write its tasks from the idea of each class of
 	// tasks, and improve the course between versions from how learners solve it. The learner's app
 	// marks such a course. Whether a solution is right is still decided by the platform's program.
@@ -45,6 +49,16 @@ type Course struct {
 type CourseLanguages struct {
 	// The explanation language of the course: the language of its title and description.
 	Explanation LanguageTag `json:"explanation"`
+}
+
+// CourseTranslation is the type of course.schema.json#/$defs/course_translation.
+//
+// A translation of the course: its title and its description in one more language.
+type CourseTranslation struct {
+	// What the course is called, in the language of the translation.
+	Title Text `json:"title"`
+	// What the course is, in one paragraph in the language of the translation.
+	Description Text `json:"description"`
 }
 
 // CourseGrade is the type of course.schema.json#/properties/grades/items.

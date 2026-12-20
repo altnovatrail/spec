@@ -1,0 +1,59 @@
+# A lesson over cards: the translation gives the scene whole, its labels in Russian and its IDs and
+# key as the base's; the pieces of a statement in their order, each with the base's word; and the
+# texts of the marks and the fork. The kind, the steps' views and the places stay.
+id: signs-and-creatures
+title: Who has which signs
+skills: [attributes]
+segments:
+  - interactive:
+      kind: cards
+      scene_schema: 1
+      scenes:
+        horns_no_hat:
+          scene:
+            signs:
+              - {id: horns, label: horns, values: [{id: "no", label: no horns}, {id: "yes", label: horns}]}
+              - {id: hat, label: hat, values: [{id: "no", label: no hat}, {id: "yes", label: a hat}]}
+            groups:
+              - id: cards
+                cards:
+                  - {id: A, signs: {horns: "yes", hat: "yes"}}
+                  - {id: B, signs: {horns: "yes", hat: "no"}}
+            choose: {from: [cards]}
+            goal:
+              signs: {all: [{sign: horns, is: "yes"}, {sign: hat, not: "yes"}]}
+          key: [B]
+      walkthrough:
+        steps:
+          - stage: key
+            role: notice
+            statement:
+              - text: "Which creature has "
+              - {word: horns, text: horns}
+              - text: " but "
+              - {word: no-hat, text: no hat}
+              - text: "?"
+            instruction: Underline or circle the two signs in the question.
+            lines: ["Find the two signs in the question and mark them with the pen."]
+            leading_question: What does the creature need to have? And what must it not have?
+            view: {scene: horns_no_hat, moves: []}
+            marks:
+              places:
+                - {place: horns, mark: mark}
+                - {place: no-hat, mark: mark}
+              wrong:
+                - {place: horns, text: What must the creature have? Mark that word in the question.}
+              otherwise: Mark only the two signs.
+          - stage: fork
+            statement:
+              - text: Which way do you check the cards?
+            lines: [Choose your own way.]
+            view: {scene: horns_no_hat, moves: []}
+            fork:
+              options:
+                - text: One sign at a time
+                  right: true
+                  feedback: One sign at a time — nothing slips past.
+                - text: Both signs at a glance
+                  feedback: At a glance, a hat is easy to miss.
+                  trap: true

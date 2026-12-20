@@ -62,7 +62,9 @@ From 0.31.0 on, it holds the closed list of icons too, `@altnovatrail/spec/forma
 
 From 0.33.0 on, it holds the test vectors of the check `marks` of a lesson's step and of taps too, `@altnovatrail/spec/format/vectors/checks/<case>.json` and `@altnovatrail/spec/format/vectors/taps/<case>.json`: the JSON of the format's vectors `format/vectors/checks/`, each a step's check, the marks that stay from earlier steps of its stage, the step's own marks and the outcome — the verdict, the words, the trap, the rings and the marks the program lays —, and `format/vectors/taps/`, each the parts of a step, its `tap_on` and where each tap lands ([the format's text](https://github.com/altnovatrail/spec/blob/main/format/README.md)). A canvas's tests check its judging of a step and its landing of a tap against them; their types are `CheckVector` and `TapVector` of `formatv0`.
 
-The types are declarations alone, with no code to run, so import them with `import type`; the JSON of the page, of the areas, of the icons and of the vectors is data, which a module imports with `with { type: "json" }` or reads as a file:
+From 0.36.0 on, it holds the titles of the anchor skills too, `@altnovatrail/spec/format/anchor-titles.json`: the JSON of the format's [`anchor-titles.yaml`](https://github.com/altnovatrail/spec/blob/main/format/anchor-titles.yaml), the title of each anchor skill of the shared taxonomy in each language of the interface ([the format's text](https://github.com/altnovatrail/spec/blob/main/format/README.md)). An interface shows an anchor skill's title in its own language from it; its type is `AnchorTitles` of `formatv0`.
+
+The types are declarations alone, with no code to run, so import them with `import type`; the JSON of the page, of the areas, of the icons, of the titles of the anchor skills and of the vectors is data, which a module imports with `with { type: "json" }` or reads as a file:
 
 ```ts
 import type { Manifest, Task } from "@altnovatrail/spec/formatv0";

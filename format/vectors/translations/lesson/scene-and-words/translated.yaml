@@ -1,0 +1,56 @@
+id: signs-and-creatures
+title: У кого какие признаки
+skills: [attributes]
+segments:
+  - interactive:
+      kind: cards
+      scene_schema: 1
+      scenes:
+        horns_no_hat:
+          scene:
+            signs:
+              - {id: horns, label: рога, values: [{id: "no", label: без рогов}, {id: "yes", label: с рогами}]}
+              - {id: hat, label: шляпа, values: [{id: "no", label: без шляпы}, {id: "yes", label: в шляпе}]}
+            groups:
+              - id: cards
+                cards:
+                  - {id: A, signs: {horns: "yes", hat: "yes"}}
+                  - {id: B, signs: {horns: "yes", hat: "no"}}
+            choose: {from: [cards]}
+            goal:
+              signs: {all: [{sign: horns, is: "yes"}, {sign: hat, not: "yes"}]}
+          key: [B]
+      walkthrough:
+        steps:
+          - stage: key
+            role: notice
+            statement:
+              - text: "У какого существа есть "
+              - {word: horns, text: рога}
+              - text: ", но нет "
+              - {word: no-hat, text: шляпы}
+              - text: "?"
+            instruction: Подчеркни или обведи два признака в вопросе.
+            lines: ["Найди в вопросе два признака и отметь их ручкой."]
+            leading_question: Что у существа должно быть? А чего быть не должно?
+            view: {scene: horns_no_hat, moves: []}
+            marks:
+              places:
+                - {place: horns, mark: mark}
+                - {place: no-hat, mark: mark}
+              wrong:
+                - {place: horns, text: Что у существа должно быть? Отметь это слово в вопросе.}
+              otherwise: Отметь только два признака.
+          - stage: fork
+            statement:
+              - text: Как ты проверяешь карточки?
+            lines: [Выбери свой способ.]
+            view: {scene: horns_no_hat, moves: []}
+            fork:
+              options:
+                - text: По одному признаку
+                  right: true
+                  feedback: По одному признаку — ничего не пропустишь.
+                - text: Оба признака сразу
+                  feedback: Если смотреть сразу на всё, шляпу легко не заметить.
+                  trap: true

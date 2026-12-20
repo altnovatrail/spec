@@ -1,0 +1,211 @@
+# The package of a module with a translation into Russian: its server part holds the files of
+# translations/ru/ under translations, each under the member of the part it translates, and its
+# device part the picture of the translation beside the base's.
+server_part:
+  manifest:
+    module_format_version: "0.10"
+    id: "example/with-translations"
+    version: "0.1.0"
+    title: "A module with a translation"
+    tagline: "Rungs, gaps and even numbers"
+    description:
+      - "Two tasks of counting, in English and in Russian."
+    subject: "mathematics"
+    audience:
+      age_categories:
+        - "under_13"
+      grades:
+        - 3
+    bands:
+      - id: "grade-3"
+        title: "Grade 3"
+        grades:
+          - 3
+    languages:
+      explanation: "en"
+      translations:
+        - "ru"
+    authors:
+      - name: "The NovaTrail authors"
+    license: "Apache-2.0"
+    rung_templates:
+      - "Which step of your work gave you this answer?"
+      - "Read the task again slowly. Is there anything it says that your work does not use yet?"
+  skill_graph:
+    skills:
+      counting-gaps:
+        title: "Gaps and boundaries"
+        assessability: "verdict"
+      even-and-odd:
+        title: "Even and odd numbers"
+        assessability: "verdict"
+  tasks:
+    even-or-odd:
+      id: "even-or-odd"
+      statement:
+        - text: "Is the number of fingers on two hands even or odd?"
+      canvas:
+        kind: "handwriting_sheet"
+      items:
+        - answer_slots:
+            - binding: "choice"
+              options:
+                - "even"
+                - "odd"
+              check:
+                kind: "choice"
+                key: "even"
+                trap_values:
+                  - value: "odd"
+                    trap: "odd-for-even"
+                    text: "Ten fingers make five pairs, with none left over."
+      solution:
+        - text: "Two hands have ten fingers, five pairs with none left over, so the number is even."
+      skills:
+        primary:
+          - "even-and-odd"
+      band: "grade-3"
+      difficulty: 1
+    ladder:
+      id: "ladder"
+      statement:
+        - text: "The rungs of a ladder are 30 cm apart. From the lowest rung to the highest it is 180 cm. How many rungs are there?"
+        - picture: "pictures/ladder.png"
+          alt: "A ladder, with \"30 cm\" between two rungs and \"180 cm\" from the lowest to the highest."
+          width: 120
+          height: 240
+      givens:
+        - "The rungs are 30 cm apart."
+        - "It is 180 cm from the lowest rung to the highest."
+      unknown: "How many rungs there are."
+      canvas:
+        kind: "handwriting_sheet"
+        grid: "squares"
+      items:
+        - answer_slots:
+            - binding: "anywhere"
+              check:
+                kind: "number"
+                key: "7"
+                units:
+                  - "rung"
+                  - "rungs"
+                trap_values:
+                  - value: "6"
+                    trap: "off-by-one"
+                    text: "That is how many gaps there are between the rungs. How many rungs hold those gaps?"
+      solution:
+        - text: "From the lowest rung to the highest there are 180 ÷ 30 = 6 gaps, and a ladder has one more rung than gaps: 7 rungs."
+      traps:
+        - "off-by-one"
+      leak_phrases:
+        - "seven rungs"
+      skills:
+        primary:
+          - "counting-gaps"
+      band: "grade-3"
+      difficulty: 2
+  traps:
+    traps:
+      off-by-one:
+        description: "Counted the gaps where the rungs were asked for."
+        skills:
+          - "counting-gaps"
+        trap_advice: "Draw the rungs as dots and the gaps as lines between them, and count each."
+      odd-for-even:
+        description: "Took a number of pairs for odd when no finger is left over."
+        skills:
+          - "even-and-odd"
+        trap_advice: "Put the things in pairs, and look whether one is left over."
+  translations:
+    ru:
+      manifest:
+        title: "Модуль с переводом"
+        tagline: "Ступеньки, промежутки и чётные числа"
+        description:
+          - "Две задачи на счёт, на английском и на русском."
+        bands:
+          - title: "3 класс"
+        rung_templates:
+          - "На каком шаге твоего решения получился этот ответ?"
+          - "Прочитай задачу ещё раз медленно. Есть ли в ней что-то, чего твоё решение ещё не использует?"
+      skill_graph:
+        skills:
+          counting-gaps:
+            title: "Промежутки и границы"
+          even-and-odd:
+            title: "Чётные и нечётные числа"
+      tasks:
+        even-or-odd:
+          statement:
+            - text: "Число пальцев на двух руках чётное или нечётное?"
+          items:
+            - answer_slots:
+                - options:
+                    - "чётное"
+                    - "нечётное"
+                  check:
+                    trap_values:
+                      - text: "Десять пальцев — это пять пар, и лишних не остаётся."
+          solution:
+            - text: "На двух руках десять пальцев, пять пар без остатка, значит, число чётное."
+        ladder:
+          statement:
+            - text: "Ступеньки лестницы стоят через 30 см. От нижней ступеньки до верхней 180 см. Сколько ступенек у лестницы?"
+            - picture: "pictures/ladder-ru.png"
+              alt: "Лестница, между двумя ступеньками «30 см», от нижней до верхней «180 см»."
+              width: 120
+              height: 240
+          givens:
+            - "Ступеньки стоят через 30 см."
+            - "От нижней ступеньки до верхней 180 см."
+          unknown: "Сколько ступенек у лестницы."
+          items:
+            - answer_slots:
+                - check:
+                    units:
+                      - "ступенька"
+                      - "ступеньки"
+                      - "ступенек"
+                    trap_values:
+                      - text: "Это число промежутков между ступеньками. Сколько ступенек их держат?"
+          solution:
+            - text: "От нижней ступеньки до верхней 180 : 30 = 6 промежутков, а ступенек у лестницы на одну больше, чем промежутков: 7."
+          leak_phrases:
+            - "семь ступенек"
+      traps:
+        traps:
+          off-by-one:
+            description: "Посчитал промежутки там, где спрашивали о ступеньках."
+            trap_advice: "Нарисуй ступеньки точками, а промежутки линиями между ними и посчитай и те и другие."
+          odd-for-even:
+            description: "Принял число пар за нечётное, хотя лишнего пальца не осталось."
+            trap_advice: "Разложи предметы парами и посмотри, остался ли один лишний."
+  skill_tiers:
+    counting-gaps: 1
+    even-and-odd: 1
+  skill_areas:
+    counting-gaps: "numbers"
+    even-and-odd: "numbers"
+device_part:
+  license:
+    digest: "sha256:c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+    size: 11357
+  media:
+    "pictures/ladder-ru.png":
+      digest: "sha256:064b66188821584121784c30ca28eadbc5f265e025c6dd9eeed64cf1ef8e1f46"
+      size: 67
+    "pictures/ladder.png":
+      digest: "sha256:064b66188821584121784c30ca28eadbc5f265e025c6dd9eeed64cf1ef8e1f46"
+      size: 67
+inventory:
+  module_format_version: "0.10"
+  id: "example/with-translations"
+  version: "0.1.0"
+  server_part:
+    digest: "sha256:ed642c0864ee15419e20edfacbe836dcab9828b90452f891fca944499a76c1c5"
+    size: 5950
+  device_part:
+    digest: "sha256:8a514c963dcaf1e74608b93d1111b940beab034e73d1ecce7fc168e4c7047219"
+    size: 356
+digest: "sha256:a280a77c9cb516db1aba0c4b2b423929eb9f7ab182608b2874f020fe6416449f"

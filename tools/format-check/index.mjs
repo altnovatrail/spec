@@ -7,6 +7,7 @@
 
 import { byCodeUnits } from "../shared.mjs";
 import { canonicalText } from "./canonical.mjs";
+import { courseLanguagesOf } from "./course.mjs";
 import { VERSION_FIELD } from "./module.mjs";
 import { formatVersionCompare, semverCompare } from "./versions.mjs";
 
@@ -21,7 +22,8 @@ export const ONE_COURSE = "module-index.one-course";
 export const COURSE_VERSION_ABOVE = "module-index.course-version-above";
 export const COURSE_MODULES = "module-index.course-modules";
 export const COURSE_ID = "module-index.course-id";
-export const COURSE_INDEX_RULES = [ONE_COURSE, COURSE_VERSION_ABOVE, COURSE_MODULES, COURSE_ID];
+export const COURSE_LANGUAGES = "module-index.course-languages";
+export const COURSE_INDEX_RULES = [ONE_COURSE, COURSE_VERSION_ABOVE, COURSE_MODULES, COURSE_ID, COURSE_LANGUAGES];
 // The rule of the index that the widget bundles of its entries break, which a format whose index
 // names no bundles has not.
 export const BUNDLES_NOT_WITHDRAWN = "module-index.bundles-not-withdrawn";
@@ -131,7 +133,7 @@ export function indexOf({ version, previous, packages, courses = [], release, wi
   const index = { [VERSION_FIELD]: version, modules };
   const published = coursesOf(previous?.courses ?? {}, courses, release, breaches);
   if (Object.keys(published).length) index.courses = published;
-  breaches.push(...courseIndexBreaches(published, modules));
+  breaches.push(...courseIndexBreaches(published, modules), ...courseLanguageBreaches(courses, packages));
   return { index, breaches };
 }
 
@@ -204,6 +206,34 @@ function courseIndexBreaches(courses, modules) {
     for (const courseVersion of Object.keys(courses[id]).sort(semverCompare)) {
       for (const { module } of courses[id][courseVersion].course.grades ?? []) {
         if (!Object.hasOwn(modules, module)) breaches.push({ rule: COURSE_MODULES, message: `${id} ${courseVersion} names the module ${module}, which the index does not name` });
+      }
+    }
+  }
+  return breaches;
+}
+
+// The languages of a package: its explanation language and the language of each translation.
+const packageLanguagesOf = (pkg) => [pkg.server.manifest.languages.explanation, ...(pkg.server.manifest.languages.translations ?? [])];
+
+// What the course files of a release break against its packages: a course speaks a language — its
+// explanation language or a translation's — that the module of one of its grades lacks, in the
+// newest version the release builds of it (module-index.course-languages). The release builds a
+// package of every module it holds, so a grade's module the release does not build is
+// module-index.course-modules' to refuse.
+function courseLanguageBreaches(courses, packages) {
+  const newest = new Map();
+  for (const pkg of packages) {
+    const { id, version } = pkg.inventory;
+    if (!newest.has(id) || semverCompare(version, newest.get(id).inventory.version) > 0) newest.set(id, pkg);
+  }
+  const breaches = [];
+  for (const course of courses) {
+    for (const { module } of course.grades ?? []) {
+      if (!newest.has(module)) continue;
+      const pkg = newest.get(module);
+      const has = new Set(packageLanguagesOf(pkg));
+      for (const language of courseLanguagesOf(course)) {
+        if (!has.has(language)) breaches.push({ rule: COURSE_LANGUAGES, message: `${course.id} ${course.version} speaks ${language}, and ${module} ${pkg.inventory.version}, the module of one of its grades, has no text in it: a course speaks the languages of its grades` });
       }
     }
   }

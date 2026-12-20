@@ -54,7 +54,7 @@ export function partOfId(id) {
 
 // What a subschema beside a $ref may say without changing the shape of the type it refers to: it
 // narrows the values, or names a field the type has.
-const NARROWING = new Set(["$ref", "description", "x-open", "unevaluatedProperties", "pattern", "not", "required", "if", "then", "else", "properties", "minItems", "maxItems", "minLength", "maxLength", "minimum", "maximum"]);
+const NARROWING = new Set(["$ref", "description", "x-open", "x-text", "unevaluatedProperties", "pattern", "not", "required", "if", "then", "else", "properties", "minItems", "maxItems", "minLength", "maxLength", "minimum", "maximum"]);
 // What an object may hold that the model takes no fields from: they would be left out silently.
 const UNKNOWN_OBJECT_FORMS = ["$ref", "patternProperties", "dependentSchemas", "additionalProperties"];
 // What gives a subschema a shape of its own: without any of them it only constrains a value whose
@@ -157,7 +157,9 @@ export function buildModel(schemas, parts, { anyValue = false } = {}) {
     if (node.type === "object" && isObject(node.additionalProperties) && node.properties === undefined) {
       const key = node.propertyNames === undefined ? { primitive: "string" } : refOf(node.propertyNames, schema, `${pointer}/propertyNames`, null);
       if (!isStringRef(key)) throw new ModelError(at(schema, `${pointer}/propertyNames`), "names keys by no string type");
-      const value = refOf(node.additionalProperties, schema, `${pointer}/additionalProperties`, name) ?? fail(schema, `${pointer}/additionalProperties`);
+      // A map whose every value holds a description alone holds any JSON value under each key, where
+      // anyValue lets it, as a field does.
+      const value = anyValue && isDescribedOnly(node.additionalProperties) ? { any: true } : (refOf(node.additionalProperties, schema, `${pointer}/additionalProperties`, name) ?? fail(schema, `${pointer}/additionalProperties`));
       return { map: { key, value, open: node.additionalProperties["x-open"] === true } };
     }
     if (isStruct(node)) return { named: typeAt(schema, pointer) };
@@ -459,7 +461,7 @@ function docOf(node) {
 
 // Whether a subschema holds a description alone, and the mark of an open field: with anyValue, any
 // JSON value stands there.
-const isDescribedOnly = (node) => isObject(node) && Object.keys(node).every((key) => key === "description" || key === "x-open");
+const isDescribedOnly = (node) => isObject(node) && Object.keys(node).every((key) => key === "description" || key === "x-open" || key === "x-text");
 
 function isObject(value) {
   return typeof value === "object" && value !== null && !Array.isArray(value);

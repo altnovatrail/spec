@@ -1,3 +1,4 @@
-# The explanation language changes from en to de: a module in another language is another module.
+# The explanation language changes from en to de: the base of a module stays, and another language
+# comes as a translation.
 # The new version is 2.0.0, and the published one is 1.0.0.
 refusal: module-version.languages-kept
