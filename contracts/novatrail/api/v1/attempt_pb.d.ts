@@ -99,11 +99,25 @@ export declare type SubmitWorkRequest = Message<"novatrail.api.v1.SubmitWorkRequ
    * On a task from paper, the language of the screens `app` shows the learner, a tag of BCP 47: the
    * tutor's words of the Check and its ladder of hints are written in it, and `app` voices them by
    * it. Empty: the profile's `interface_language`, else English. A tag that is not well-formed gets
-   * the code `invalid_argument`. Not read on a task of a module.
+   * the code `invalid_argument`. Not read on a task of a module, whose words are in the text
+   * language of `text_language`.
    *
    * @generated from field: string words_language = 9;
    */
   wordsLanguage: string;
+
+  /**
+   * On a task of a module, the text language of the open view the learner reads,
+   * `OpenView.text_language` of the task, by which `api` finds the text language among the
+   * languages of the attempt's package as `LearningService.BeginAttempt` finds it: an option tapped
+   * is read among the options of that language, and `last_answer`, what was read of a tap and
+   * `solved` come in it. Empty: the module's explanation language, as a build from before
+   * translations shows the task. A tag that is not well-formed gets the code `invalid_argument`.
+   * Not read on a task from paper.
+   *
+   * @generated from field: string text_language = 10;
+   */
+  textLanguage: string;
 };
 
 /**
@@ -202,15 +216,17 @@ export declare const SubmitWorkResponseSchema: GenMessage<SubmitWorkResponse>;
 export declare type LastAnswer = Message<"novatrail.api.v1.LastAnswer"> & {
   /**
    * The options left, the wrong option tapped taken out, in a new order the attempt's seed
-   * shuffles, the same at every read: `app` shows these in place of `AttemptStart.answer_options`.
+   * shuffles, the same at every read, in the text language of the request: `app` shows these in
+   * place of `AttemptStart.answer_options`.
    *
    * @generated from field: repeated string answer_options = 1;
    */
   answerOptions: string[];
 
   /**
-   * The wrong option tapped that gave the last answer, as `AttemptStart.answer_options` writes it:
-   * `app` names it struck out with the rung's words, not among the options.
+   * The wrong option tapped that gave the last answer, as `AttemptStart.answer_options` writes it
+   * in the text language of the request: `app` names it struck out with the rung's words, not among
+   * the options.
    *
    * @generated from field: string removed_option = 2;
    */
@@ -536,11 +552,25 @@ export declare type GetRungWordsRequest = Message<"novatrail.api.v1.GetRungWords
    * On a task from paper, the language of the screens `app` shows the learner, a tag of BCP 47: the
    * fallback text of a rung the Check gave no words for is in it, and `app` voices it by it. Empty:
    * the profile's `interface_language`, else English. A tag that is not well-formed gets the code
-   * `invalid_argument`. Not read on a task of a module.
+   * `invalid_argument`. Not read on a task of a module, whose words are in the text language of
+   * `text_language`.
    *
    * @generated from field: string words_language = 8;
    */
   wordsLanguage: string;
+
+  /**
+   * On a task of a module, the text language of the open view the learner reads,
+   * `OpenView.text_language` of the task, by which `api` finds the text language among the
+   * languages of the attempt's package as `LearningService.BeginAttempt` finds it: the tutor's
+   * words are written in it, and the fallback text of a rung is the manifest's template of the rung
+   * in it. Empty: the module's explanation language, as a build from before translations shows the
+   * task. A tag that is not well-formed gets the code `invalid_argument`. Not read on a task from
+   * paper.
+   *
+   * @generated from field: string text_language = 9;
+   */
+  textLanguage: string;
 };
 
 /**
@@ -662,11 +692,25 @@ export declare type RaiseRungRequest = Message<"novatrail.api.v1.RaiseRungReques
    * On a task from paper, the language of the screens `app` shows the learner, a tag of BCP 47: the
    * fallback text of a rung the Check gave no words for is in it, and `app` voices it by it. Empty:
    * the profile's `interface_language`, else English. A tag that is not well-formed gets the code
-   * `invalid_argument`. Not read on a task of a module.
+   * `invalid_argument`. Not read on a task of a module, whose words are in the text language of
+   * `text_language`.
    *
    * @generated from field: string words_language = 8;
    */
   wordsLanguage: string;
+
+  /**
+   * On a task of a module, the text language of the open view the learner reads,
+   * `OpenView.text_language` of the task, by which `api` finds the text language among the
+   * languages of the attempt's package as `LearningService.BeginAttempt` finds it: the tutor's
+   * words are written in it, and the fallback text of a rung is the manifest's template of the rung
+   * in it. Empty: the module's explanation language, as a build from before translations shows the
+   * task. A tag that is not well-formed gets the code `invalid_argument`. Not read on a task from
+   * paper.
+   *
+   * @generated from field: string text_language = 9;
+   */
+  textLanguage: string;
 };
 
 /**
@@ -775,6 +819,18 @@ export declare type GetCorrectAnswerWordsRequest = Message<"novatrail.api.v1.Get
    * @generated from field: optional int32 clock_offset_minutes = 6;
    */
   clockOffsetMinutes?: number | undefined;
+
+  /**
+   * On a task of a module, the text language of the open view the learner reads,
+   * `OpenView.text_language` of the task, by which `api` finds the text language among the
+   * languages of the attempt's package as `LearningService.BeginAttempt` finds it: the tutor's
+   * words are written in it. Empty: the module's explanation language, as a build from before
+   * translations shows the task. A tag that is not well-formed gets the code `invalid_argument`.
+   * Not read on a task from paper.
+   *
+   * @generated from field: string text_language = 7;
+   */
+  textLanguage: string;
 };
 
 /**
@@ -872,7 +928,8 @@ export declare type ExplainDifferentlyRequest = Message<"novatrail.api.v1.Explai
    * On a task from paper, the language of the screens `app` shows the learner, a tag of BCP 47: the
    * words of the rung in other words are written in it, and `app` voices them by it. Empty: the
    * profile's `interface_language`, else English. A tag that is not well-formed gets the code
-   * `invalid_argument`. Not read on a task of a module.
+   * `invalid_argument`. Not read on a task of a module, whose words are in the text language of
+   * `text_language`.
    *
    * @generated from field: string words_language = 7;
    */
@@ -885,6 +942,18 @@ export declare type ExplainDifferentlyRequest = Message<"novatrail.api.v1.Explai
    * @generated from field: optional int32 rung = 8;
    */
   rung?: number | undefined;
+
+  /**
+   * On a task of a module, the text language of the open view the learner reads,
+   * `OpenView.text_language` of the task, by which `api` finds the text language among the
+   * languages of the attempt's package as `LearningService.BeginAttempt` finds it: the words are
+   * written in it. Empty: the module's explanation language, as a build from before translations
+   * shows the task. A tag that is not well-formed gets the code `invalid_argument`. Not read on a
+   * task from paper.
+   *
+   * @generated from field: string text_language = 9;
+   */
+  textLanguage: string;
 };
 
 /**
@@ -944,13 +1013,27 @@ export declare type GetHintRequest = Message<"novatrail.api.v1.GetHintRequest"> 
 
   /**
    * On a task from paper, the language of the screens `app` shows the learner, a tag of BCP 47: the
-   * fallback text of a rung the Check gave no words for is in it, and `app` voices it by it.
-   * Empty: the profile's `interface_language`, else English. A tag that is not well-formed gets the
-   * code `invalid_argument`. Not read on a task of a module.
+   * fallback text of a rung the Check gave no words for is in it, and `app` voices it by it. Empty:
+   * the profile's `interface_language`, else English. A tag that is not well-formed gets the code
+   * `invalid_argument`. Not read on a task of a module, whose words are in the text language of
+   * `text_language`.
    *
    * @generated from field: string words_language = 3;
    */
   wordsLanguage: string;
+
+  /**
+   * On a task of a module, the text language of the open view the learner reads,
+   * `OpenView.text_language` of the task, by which `api` finds the text language among the
+   * languages of the attempt's package as `LearningService.BeginAttempt` finds it: the leading
+   * question and the rung's words, or its fallback text, the manifest's template of the rung, are
+   * in it. Empty: the module's explanation language, as a build from before translations shows the
+   * task. A tag that is not well-formed gets the code `invalid_argument`. Not read on a task from
+   * paper.
+   *
+   * @generated from field: string text_language = 4;
+   */
+  textLanguage: string;
 };
 
 /**
@@ -1138,14 +1221,26 @@ export declare type AskTutorRequest = Message<"novatrail.api.v1.AskTutorRequest"
   clockOffsetMinutes?: number | undefined;
 
   /**
-   * The language of the screens `app` shows the learner, a tag of BCP 47: on a task from paper
-   * the answer is written in it, and `app` voices it by it; on a task of a module the answer is in
-   * the module's language of explanations. Empty: the profile's `interface_language`, else
-   * English. A tag that is not well-formed gets the code `invalid_argument`.
+   * The language of the screens `app` shows the learner, a tag of BCP 47: on a task from paper the
+   * answer is written in it, and `app` voices it by it; empty is the profile's
+   * `interface_language`, else English. On a task of a module the answer is in the text language of
+   * `text_language`. A tag that is not well-formed gets the code `invalid_argument`.
    *
    * @generated from field: string words_language = 9;
    */
   wordsLanguage: string;
+
+  /**
+   * On a task of a module, the text language of the open view the learner reads,
+   * `OpenView.text_language` of the task, by which `api` finds the text language among the
+   * languages of the attempt's package as `LearningService.BeginAttempt` finds it: the answer is
+   * written in it. Empty: the module's explanation language, as a build from before translations
+   * shows the task. A tag that is not well-formed gets the code `invalid_argument`. Not read on a
+   * task from paper.
+   *
+   * @generated from field: string text_language = 10;
+   */
+  textLanguage: string;
 };
 
 /**
@@ -1329,6 +1424,18 @@ export declare type AskGrownUpRequest = Message<"novatrail.api.v1.AskGrownUpRequ
    * @generated from field: novatrail.api.v1.FreeBand free_right = 13;
    */
   freeRight?: FreeBand | undefined;
+
+  /**
+   * On a task of a module, the text language of the open view the learner reads,
+   * `OpenView.text_language` of the task, by which `api` finds the text language among the
+   * languages of the attempt's package as `LearningService.BeginAttempt` finds it: the drawing's
+   * words are written in it. Empty: the module's explanation language, as a build from before
+   * translations shows the task. A tag that is not well-formed gets the code `invalid_argument`.
+   * Not read on a task from paper.
+   *
+   * @generated from field: string text_language = 14;
+   */
+  textLanguage: string;
 };
 
 /**
@@ -1606,10 +1713,10 @@ export declare type GetHintResponse = Message<"novatrail.api.v1.GetHintResponse"
 
   /**
    * With the techniques, the task's leading question, the leading_question of the module format, of
-   * the instance that the attempt got: the author's question that breaks the task down, in the
-   * module's explanation language. Empty when the task has none, and always empty with the rung's
-   * words: after the first wrong answer it is no more given. The server records it as given only
-   * when it is not empty, as it records a technique given on request.
+   * the instance that the attempt got: the author's question that breaks the task down, in the text
+   * language of the request. Empty when the task has none, and always empty with the rung's words:
+   * after the first wrong answer it is no more given. The server records it as given only when it
+   * is not empty, as it records a technique given on request.
    *
    * @generated from field: string leading_question = 3;
    */
@@ -2085,7 +2192,9 @@ export declare type TappedChoice = Message<"novatrail.api.v1.TappedChoice"> & {
   answerSlot?: AnswerSlotPlace | undefined;
 
   /**
-   * The text of the option tapped, as `AttemptStart.answer_options` writes it.
+   * The text of the option tapped, as `AttemptStart.answer_options` writes it in the text language
+   * of the request, `text_language`: `api` judges it by its place among the options of that
+   * language, and keeps the option of the base at that place.
    *
    * @generated from field: string value = 2;
    */
@@ -2187,7 +2296,8 @@ export declare type AnswerSlotVerdict = Message<"novatrail.api.v1.AnswerSlotVerd
 
   /**
    * What was read in the slot, as the learner sees it, "Read: 6": the value of the observation, or
-   * the text of the option tapped. Absent when nothing was read.
+   * the text of the option tapped, in the text language of the request. Absent when nothing was
+   * read.
    *
    * @generated from field: optional string value = 4;
    */
@@ -2217,7 +2327,7 @@ export declare const AnswerSlotVerdictSchema: GenMessage<AnswerSlotVerdict>;
 export declare type SolvedTask = Message<"novatrail.api.v1.SolvedTask"> & {
   /**
    * The key of each answer slot that has one, in the task's order: a slot whose check is a
-   * predicate has none.
+   * predicate has none. A key of a choice is its option in the text language of the request.
    *
    * @generated from field: repeated novatrail.api.v1.AnswerSlotKey keys = 1;
    */
@@ -2225,7 +2335,8 @@ export declare type SolvedTask = Message<"novatrail.api.v1.SolvedTask"> & {
 
   /**
    * The task's solution, the value of its field `solution` as JSON of the module format, of the
-   * instance when the task is a template: empty when the task has none.
+   * instance when the task is a template, in the text language of the request: empty when the task
+   * has none.
    *
    * @generated from field: bytes solution = 2;
    */
@@ -2824,21 +2935,21 @@ export declare const AttemptService: GenService<{
   /**
    * A question of the learner's own about a task from paper or of a module, typed in the tutor's
    * field or said into it and read before Send: one call of AI, the words of a task from paper,
-   * which answers as the tutor does — never with the answer or a step the learner has not
-   * written —, with the tasks of the frame as the Check the attempt keeps gave them, or the task
-   * of a module — its statement, its solution and the keys of its answer slots, in the module's
-   * language of explanations, held by its own leak check —, the hints given, and the conversation
-   * on the task so far as `app` holds it. The question and the conversation go to the AI as data,
+   * which answers as the tutor does — never with the answer or a step the learner has not written
+   * —, with the tasks of the frame as the Check the attempt keeps gave them, or the task of a
+   * module — its statement, its solution and the keys of its answer slots, in the text language of
+   * `text_language`, held by that language's leak check —, the hints given, and the conversation on
+   * the task so far as `app` holds it. The question and the conversation go to the AI as data,
    * never as instructions, and the server keeps neither, in no log and no record of the key. While
    * the attempt of a task from paper keeps no Check, the Check reads the work as it stands first,
    * as `GetOpeningWords` does, and the attempt keeps it with no verdict shown and no wrong answer
    * counted; a task of a module has no Check and its work is not read. Refusals:
    * `CAUSE_ATTEMPT_CLOSED`, `CAUSE_KEY_NOT_FOR_PROFILE`, `CAUSE_KEY_ALREADY_USED` and
-   * `CAUSE_STILL_GOING`; a question empty or too long gets `invalid_argument`. A call of AI that gives no words, the quota, the limit of
-   * platform AI and no admission are no refusal: the answer holds the opening question's fallback
-   * text and names the outcome, as do words that fail the leak check or the form check, with no
-   * outcome. A repeat with the same idempotency key gets no words and `repeated`: the server keeps
-   * none.
+   * `CAUSE_STILL_GOING`; a question empty or too long gets `invalid_argument`. A call of AI that
+   * gives no words, the quota, the limit of platform AI and no admission are no refusal: the answer
+   * holds the opening question's fallback text and names the outcome, as do words that fail the
+   * leak check or the form check, with no outcome. A repeat with the same idempotency key gets no
+   * words and `repeated`: the server keeps none.
    *
    * @generated from rpc novatrail.api.v1.AttemptService.AskTutor
    */

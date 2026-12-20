@@ -38,6 +38,16 @@ export declare type OpenView = Message<"novatrail.api.v1.OpenView"> & {
    * @generated from field: string module_format_version = 2;
    */
   moduleFormatVersion: string;
+
+  /**
+   * The text language of the view, its tag as the module's manifest writes it: the language of the
+   * translation that the request's language finds by the Lookup of RFC 4647, or the module's
+   * explanation language. The view is the part in that language, its translation laid over its base
+   * as the module format lays them: its IDs, keys and numbers are the same in every language.
+   *
+   * @generated from field: string text_language = 3;
+   */
+  textLanguage: string;
 };
 
 /**
@@ -58,6 +68,17 @@ export declare type GetManifestRequest = Message<"novatrail.api.v1.GetManifestRe
    * @generated from field: string package_digest = 1;
    */
   packageDigest: string;
+
+  /**
+   * The language of the screen the texts stand on, a tag of BCP 47: the profile's interface
+   * language on a learner's screen, the device's in the section for adults and before a learner is
+   * chosen. The view is in the text language it finds among the module's languages, which
+   * `OpenView.text_language` names. Empty: the module's explanation language. A tag that is not
+   * well-formed gets `invalid_argument` with no `Refusal`.
+   *
+   * @generated from field: string screen_language = 2;
+   */
+  screenLanguage: string;
 };
 
 /**
@@ -124,6 +145,17 @@ export declare type GetSkillGraphRequest = Message<"novatrail.api.v1.GetSkillGra
    * @generated from field: string package_digest = 1;
    */
   packageDigest: string;
+
+  /**
+   * The language of the screen the texts stand on, a tag of BCP 47: the profile's interface
+   * language on a learner's screen, the device's in the section for adults and before a learner is
+   * chosen. The view is in the text language it finds among the module's languages, which
+   * `OpenView.text_language` names. Empty: the module's explanation language. A tag that is not
+   * well-formed gets `invalid_argument` with no `Refusal`.
+   *
+   * @generated from field: string screen_language = 2;
+   */
+  screenLanguage: string;
 };
 
 /**
@@ -184,6 +216,17 @@ export declare type GetTechniquesRequest = Message<"novatrail.api.v1.GetTechniqu
    * @generated from field: string package_digest = 1;
    */
   packageDigest: string;
+
+  /**
+   * The language of the screen the texts stand on, a tag of BCP 47: the profile's interface
+   * language on a learner's screen, the device's in the section for adults and before a learner is
+   * chosen. The view is in the text language it finds among the module's languages, which
+   * `OpenView.text_language` names. Empty: the module's explanation language. A tag that is not
+   * well-formed gets `invalid_argument` with no `Refusal`.
+   *
+   * @generated from field: string screen_language = 2;
+   */
+  screenLanguage: string;
 };
 
 /**
@@ -224,6 +267,17 @@ export declare type GetClassesRequest = Message<"novatrail.api.v1.GetClassesRequ
    * @generated from field: string package_digest = 1;
    */
   packageDigest: string;
+
+  /**
+   * The language of the screen the texts stand on, a tag of BCP 47: the profile's interface
+   * language on a learner's screen, the device's in the section for adults and before a learner is
+   * chosen. The view is in the text language it finds among the module's languages, which
+   * `OpenView.text_language` names. Empty: the module's explanation language. A tag that is not
+   * well-formed gets `invalid_argument` with no `Refusal`.
+   *
+   * @generated from field: string screen_language = 2;
+   */
+  screenLanguage: string;
 };
 
 /**
@@ -264,6 +318,17 @@ export declare type GetMemoRequest = Message<"novatrail.api.v1.GetMemoRequest"> 
    * @generated from field: string package_digest = 1;
    */
   packageDigest: string;
+
+  /**
+   * The language of the screen the texts stand on, a tag of BCP 47: the profile's interface
+   * language on a learner's screen, the device's in the section for adults and before a learner is
+   * chosen. The view is in the text language it finds among the module's languages, which
+   * `OpenView.text_language` names. Empty: the module's explanation language. A tag that is not
+   * well-formed gets `invalid_argument` with no `Refusal`.
+   *
+   * @generated from field: string screen_language = 2;
+   */
+  screenLanguage: string;
 };
 
 /**
@@ -304,6 +369,17 @@ export declare type GetExamplesRequest = Message<"novatrail.api.v1.GetExamplesRe
    * @generated from field: string package_digest = 1;
    */
   packageDigest: string;
+
+  /**
+   * The language of the screen the texts stand on, a tag of BCP 47: the profile's interface
+   * language on a learner's screen, the device's in the section for adults and before a learner is
+   * chosen. The view is in the text language it finds among the module's languages, which
+   * `OpenView.text_language` names. Empty: the module's explanation language. A tag that is not
+   * well-formed gets `invalid_argument` with no `Refusal`.
+   *
+   * @generated from field: string screen_language = 2;
+   */
+  screenLanguage: string;
 };
 
 /**
@@ -389,6 +465,17 @@ export declare type GetSkillExamplesRequest = Message<"novatrail.api.v1.GetSkill
    * @generated from field: string package_digest = 1;
    */
   packageDigest: string;
+
+  /**
+   * The language of the screen the texts stand on, a tag of BCP 47: the profile's interface
+   * language on a learner's screen, the device's in the section for adults and before a learner is
+   * chosen. The view is in the text language it finds among the module's languages, which
+   * `OpenView.text_language` names. Empty: the module's explanation language. A tag that is not
+   * well-formed gets `invalid_argument` with no `Refusal`.
+   *
+   * @generated from field: string screen_language = 2;
+   */
+  screenLanguage: string;
 };
 
 /**
@@ -595,12 +682,13 @@ export enum PackageStatus {
 export declare const PackageStatusSchema: GenEnum<PackageStatus>;
 
 /**
- * What a package of a module gives by its digest. The open views go without a token and
- * without the ID of a profile, by Connect GET: each method has the idempotency level
- * `NO_SIDE_EFFECTS`, and `app` calls it with no header — no `Connect-Timeout-Ms` either, which would
- * make the request not simple and send a preflight before it. They go for any package that the
- * image of `api` gives: the package of an attempt or of a lesson run, and the current version of a
- * module in the catalog or connected. Their refusals: `CAUSE_VERSION_NOT_GIVEN`, and
+ * What a package of a module gives by its digest. The open views go without a token and without the
+ * ID of a profile, by Connect GET, each in the language of the screen that the request names,
+ * `screen_language`, or else in the module's explanation language: each method has the idempotency
+ * level `NO_SIDE_EFFECTS`, and `app` calls it with no header — no `Connect-Timeout-Ms` either,
+ * which would make the request not simple and send a preflight before it. They go for any package
+ * that the image of `api` gives: the package of an attempt or of a lesson run, and the current
+ * version of a module in the catalog or connected. Their refusals: `CAUSE_VERSION_NOT_GIVEN`, and
  * `CAUSE_PACKAGE_UNKNOWN`; a digest that is not one, `invalid_argument` with no `Refusal`.
  * `CheckPackages` carries the token of the sign-in service and may get the refusals of every
  * request with a token, which the comment of `AccountService` names.
@@ -609,10 +697,10 @@ export declare const PackageStatusSchema: GenEnum<PackageStatus>;
  */
 export declare const PackageService: GenService<{
   /**
-   * The open view of the manifest of a package, with how many tasks the package holds: `app`
-   * caches it by the digest, gives it to the canvas with each task of the package, and reads in it
-   * the title and the explanation language of a module before its first attempt, and the page of
-   * the module.
+   * The open view of the manifest of a package, with how many tasks the package holds: `app` caches
+   * it by the digest and the text language, gives it to the canvas with each task of the package,
+   * and reads in it the title and the languages of a module — `languages`, its explanation language
+   * and its translations' — before its first attempt, and the page of the module.
    *
    * @generated from rpc novatrail.api.v1.PackageService.GetManifest
    */

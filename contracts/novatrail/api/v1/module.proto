@@ -14,13 +14,13 @@ import "google/protobuf/timestamp.proto";
 // which the comment of `AccountService` names with what `app` does on each; a profile that is not
 // the account's gets `CAUSE_NO_PROFILE`, a request of a profile whose consent is not confirmed
 // `CAUSE_NO_CONSENT`, and one of a profile whose age is to be given again `CAUSE_AGE_NEEDED`. A
-// module is named by its ID, and a version by the digest of its package: `app` reads its title and
-// explanation language in the open view of its manifest, `PackageService`.
+// module is named by its ID, and a version by the digest of its package: `app` reads its title, in
+// the text language, and its languages in the open view of its manifest, `PackageService`.
 service ModuleService {
   // The catalog: the modules of the pinned index of `api` whose current version suits the profile
-  // by its audience, the age category of the profile, connected ones too. The explanation
-  // language goes into no choice: the card of a module names it when it is not the language of the
-  // screen, and the adult chooses.
+  // by its audience, the age category of the profile, connected ones too. The module's languages go
+  // into no choice: the card of a module names them, and its explanation language when the module
+  // has no translation into the language of the screen, and the adult chooses.
   rpc ListCatalog(ListCatalogRequest) returns (ListCatalogResponse);
   // Connects a module to the profile, with no version: the attempts outside a lesson and new lesson
   // runs go on its current version. The answer is the modules connected; a module connected
@@ -164,6 +164,12 @@ message ConnectedModule {
 message ListCoursesRequest {
   // The profile.
   string profile_id = 1;
+  // The language of the screen the courses stand on, a tag of BCP 47: the profile's interface
+  // language on a learner's screen, the device's in the section for adults. Each course's title and
+  // description are in the text language it finds among the course's languages, which
+  // `Course.text_language` names. Empty: each course's explanation language. A tag that is not
+  // well-formed gets `invalid_argument` with no `Refusal`.
+  string screen_language = 2;
 }
 
 // The courses of the catalog of a profile.
@@ -173,15 +179,16 @@ message ListCoursesResponse {
 }
 
 // A course: modules joined one for each school grade, by the current version of the course in the
-// pinned index. Its texts are in its explanation language, as a module's are in its own.
+// pinned index. Its title and description are in its text language, found among its languages as a
+// module's is.
 message Course {
   // The course's ID, as its file writes it: "novatrail/olympiad-tasks". No module has it.
   string course_id = 1;
   // The version of the course, X.Y.Z.
   string version = 2;
-  // The title of the course.
+  // The title of the course, in its text language.
   string title = 3;
-  // What the course is, a paragraph for the catalog.
+  // What the course is, a paragraph for the catalog, in its text language.
   string description = 4;
   // The subject's code, as a manifest writes it: "mathematics".
   string subject = 5;
@@ -197,6 +204,13 @@ message Course {
   // glyph or a colour that its `@altnovatrail/spec` does not hold. A module's icon comes in the open
   // view of its manifest, which `GetManifest` gives.
   Icon icon = 9;
+  // The languages of the course's translations, BCP 47 tags as its file writes them, other than its
+  // explanation language: empty when it has none. Each of them, and its explanation language, is a
+  // language of the module of every grade of the course.
+  repeated string translations = 10;
+  // The course's text language, the tag of its title and description: its translation that the
+  // request's language finds by the Lookup of RFC 4647, or else its explanation language.
+  string text_language = 11;
 }
 
 // The icon of a course or of a module: a glyph and a colour of the module format's closed list of

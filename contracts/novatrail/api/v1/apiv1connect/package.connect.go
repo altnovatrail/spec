@@ -130,10 +130,10 @@ var (
 
 // PackageServiceClient is a client for the novatrail.api.v1.PackageService service.
 type PackageServiceClient interface {
-	// The open view of the manifest of a package, with how many tasks the package holds: `app`
-	// caches it by the digest, gives it to the canvas with each task of the package, and reads in it
-	// the title and the explanation language of a module before its first attempt, and the page of
-	// the module.
+	// The open view of the manifest of a package, with how many tasks the package holds: `app` caches
+	// it by the digest and the text language, gives it to the canvas with each task of the package,
+	// and reads in it the title and the languages of a module — `languages`, its explanation language
+	// and its translations' — before its first attempt, and the page of the module.
 	GetManifest(context.Context, *v1.GetManifestRequest) (*v1.GetManifestResponse, error)
 	// The open view of the skill graph of a package, with the tier and the area of each skill: what
 	// the skill map and the cognitive map draw, and what `app` reads a sequential module by.
@@ -175,10 +175,10 @@ func NewPackageServiceClient(client *connect.Client) PackageServiceClient {
 
 // PackageServiceHandler is an implementation of the novatrail.api.v1.PackageService service.
 type PackageServiceHandler interface {
-	// The open view of the manifest of a package, with how many tasks the package holds: `app`
-	// caches it by the digest, gives it to the canvas with each task of the package, and reads in it
-	// the title and the explanation language of a module before its first attempt, and the page of
-	// the module.
+	// The open view of the manifest of a package, with how many tasks the package holds: `app` caches
+	// it by the digest and the text language, gives it to the canvas with each task of the package,
+	// and reads in it the title and the languages of a module — `languages`, its explanation language
+	// and its translations' — before its first attempt, and the page of the module.
 	GetManifest(context.Context, *v1.GetManifestRequest) (*v1.GetManifestResponse, error)
 	// The open view of the skill graph of a package, with the tier and the area of each skill: what
 	// the skill map and the cognitive map draw, and what `app` reads a sequential module by.

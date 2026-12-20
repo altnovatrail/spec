@@ -240,6 +240,17 @@ export declare type BeginPaperAttemptsRequest = Message<"novatrail.api.v1.BeginP
    * @generated from field: string renews = 7;
    */
   renews: string;
+
+  /**
+   * With `module_id`, the language of the learner's screen, a tag of BCP 47: the profile's
+   * interface language. The open view of each task is in the text language it finds among the
+   * languages of the module's package, as `LearningService.BeginAttempt` finds it. Empty: the
+   * module's explanation language. A tag that is not well-formed gets `invalid_argument` with no
+   * `Refusal`. Not read on a page from paper.
+   *
+   * @generated from field: string screen_language = 8;
+   */
+  screenLanguage: string;
 };
 
 /**

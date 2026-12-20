@@ -354,6 +354,17 @@ export declare type ListCoursesRequest = Message<"novatrail.api.v1.ListCoursesRe
    * @generated from field: string profile_id = 1;
    */
   profileId: string;
+
+  /**
+   * The language of the screen the courses stand on, a tag of BCP 47: the profile's interface
+   * language on a learner's screen, the device's in the section for adults. Each course's title and
+   * description are in the text language it finds among the course's languages, which
+   * `Course.text_language` names. Empty: each course's explanation language. A tag that is not
+   * well-formed gets `invalid_argument` with no `Refusal`.
+   *
+   * @generated from field: string screen_language = 2;
+   */
+  screenLanguage: string;
 };
 
 /**
@@ -384,7 +395,8 @@ export declare const ListCoursesResponseSchema: GenMessage<ListCoursesResponse>;
 
 /**
  * A course: modules joined one for each school grade, by the current version of the course in the
- * pinned index. Its texts are in its explanation language, as a module's are in its own.
+ * pinned index. Its title and description are in its text language, found among its languages as a
+ * module's is.
  *
  * @generated from message novatrail.api.v1.Course
  */
@@ -404,14 +416,14 @@ export declare type Course = Message<"novatrail.api.v1.Course"> & {
   version: string;
 
   /**
-   * The title of the course.
+   * The title of the course, in its text language.
    *
    * @generated from field: string title = 3;
    */
   title: string;
 
   /**
-   * What the course is, a paragraph for the catalog.
+   * What the course is, a paragraph for the catalog, in its text language.
    *
    * @generated from field: string description = 4;
    */
@@ -455,6 +467,23 @@ export declare type Course = Message<"novatrail.api.v1.Course"> & {
    * @generated from field: novatrail.api.v1.Icon icon = 9;
    */
   icon?: Icon | undefined;
+
+  /**
+   * The languages of the course's translations, BCP 47 tags as its file writes them, other than its
+   * explanation language: empty when it has none. Each of them, and its explanation language, is a
+   * language of the module of every grade of the course.
+   *
+   * @generated from field: repeated string translations = 10;
+   */
+  translations: string[];
+
+  /**
+   * The course's text language, the tag of its title and description: its translation that the
+   * request's language finds by the Lookup of RFC 4647, or else its explanation language.
+   *
+   * @generated from field: string text_language = 11;
+   */
+  textLanguage: string;
 };
 
 /**
@@ -525,17 +554,17 @@ export declare const CourseGradeSchema: GenMessage<CourseGrade>;
  * which the comment of `AccountService` names with what `app` does on each; a profile that is not
  * the account's gets `CAUSE_NO_PROFILE`, a request of a profile whose consent is not confirmed
  * `CAUSE_NO_CONSENT`, and one of a profile whose age is to be given again `CAUSE_AGE_NEEDED`. A
- * module is named by its ID, and a version by the digest of its package: `app` reads its title and
- * explanation language in the open view of its manifest, `PackageService`.
+ * module is named by its ID, and a version by the digest of its package: `app` reads its title, in
+ * the text language, and its languages in the open view of its manifest, `PackageService`.
  *
  * @generated from service novatrail.api.v1.ModuleService
  */
 export declare const ModuleService: GenService<{
   /**
    * The catalog: the modules of the pinned index of `api` whose current version suits the profile
-   * by its audience, the age category of the profile, connected ones too. The explanation
-   * language goes into no choice: the card of a module names it when it is not the language of the
-   * screen, and the adult chooses.
+   * by its audience, the age category of the profile, connected ones too. The module's languages go
+   * into no choice: the card of a module names them, and its explanation language when the module
+   * has no translation into the language of the screen, and the adult chooses.
    *
    * @generated from rpc novatrail.api.v1.ModuleService.ListCatalog
    */

@@ -93,9 +93,9 @@ var (
 // ModuleServiceClient is a client for the novatrail.api.v1.ModuleService service.
 type ModuleServiceClient interface {
 	// The catalog: the modules of the pinned index of `api` whose current version suits the profile
-	// by its audience, the age category of the profile, connected ones too. The explanation
-	// language goes into no choice: the card of a module names it when it is not the language of the
-	// screen, and the adult chooses.
+	// by its audience, the age category of the profile, connected ones too. The module's languages go
+	// into no choice: the card of a module names them, and its explanation language when the module
+	// has no translation into the language of the screen, and the adult chooses.
 	ListCatalog(context.Context, *v1.ListCatalogRequest) (*v1.ListCatalogResponse, error)
 	// Connects a module to the profile, with no version: the attempts outside a lesson and new lesson
 	// runs go on its current version. The answer is the modules connected; a module connected
@@ -136,9 +136,9 @@ func NewModuleServiceClient(client *connect.Client) ModuleServiceClient {
 // ModuleServiceHandler is an implementation of the novatrail.api.v1.ModuleService service.
 type ModuleServiceHandler interface {
 	// The catalog: the modules of the pinned index of `api` whose current version suits the profile
-	// by its audience, the age category of the profile, connected ones too. The explanation
-	// language goes into no choice: the card of a module names it when it is not the language of the
-	// screen, and the adult chooses.
+	// by its audience, the age category of the profile, connected ones too. The module's languages go
+	// into no choice: the card of a module names them, and its explanation language when the module
+	// has no translation into the language of the screen, and the adult chooses.
 	ListCatalog(context.Context, *v1.ListCatalogRequest) (*v1.ListCatalogResponse, error)
 	// Connects a module to the profile, with no version: the attempts outside a lesson and new lesson
 	// runs go on its current version. The answer is the modules connected; a module connected
