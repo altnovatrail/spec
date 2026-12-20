@@ -79,7 +79,7 @@ The last done epic is E52, [docs/plan/E52.md](docs/plan/E52.md).
 | [x] | T779 | `widgets`, `modules`, `canvas`, `app`, `picture-kit`: Пип — код и содержимое | Claude | — | T778 |
 | [x] | T780 | `spec`: решение — переводы модуля и язык профиля | Claude | да | — |
 | [x] | T781 | `spec`: формат 0.10 — переводы модуля | Claude | да | T780 |
-| [ ] | T782 | `spec`: контракт — тексты модуля на языке ученика | Claude | — | T781 |
+| [x] | T782 | `spec`: контракт — тексты модуля на языке ученика | Claude | — | T781 |
 | [ ] | T783 | `module-kit`: читает и проверяет переводы | Claude | — | T781, T782 |
 | [ ] | T784 | `picture-kit`: alt и слова картинок по языку | Claude | — | T781 |
 | [ ] | T785 | `modules`: конвейер переводов, словарь, малые части, курс, классы 2–6, `check-board` на английском | Claude | да | T783, T784 |
@@ -96,13 +96,6 @@ The last done epic is E52, [docs/plan/E52.md](docs/plan/E52.md).
 | [ ] | T796 | Стенд: обход экранов и уроков на двух языках, правка найденного | Claude | — | T791, T792, T794, T795 |
 | [ ] | T797 | Автор проходит стенд на двух языках | я + Claude | — | T796 |
 | [ ] | T798 | Закрытие эпика: гейт, отгрузка, деплой, учёт, замер | я + Claude | — | T797 |
-
-#### T782. `spec`: контракт — тексты модуля на языке ученика
-
-- **Цель:** `app` просит тексты модуля на языке ученика, а `api` отдаёт их и говорит, какие языки есть у модуля.
-- **Сделать:** язык в запросах `PackageService.Get*`, уроков и задач модуля, что отдают тексты; языки модуля в манифесте, карточке каталога и курсе (`module.proto`, `package.proto`); `words_language` задачи модуля — язык текстов (`attempt.proto`); экспорт — если в нём тексты модуля; линия выпусков контракта.
-- **Как проверить:** `just contracts-check`; `just contracts`; `just export-check`, если тронут; `just docs-check`; `/code-review high`.
-- **Разделы:** T780, T781; `contracts/novatrail/api/v1/module.proto`, `package.proto`, `attempt.proto`, `progress.proto`; `contracts/README.md`; `.claude/rules/contracts.md`.
 
 #### T783. `module-kit`: читает и проверяет переводы
 
