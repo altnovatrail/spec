@@ -103,7 +103,7 @@ export function versionOf(dir, repo, deps) {
 // it: the one its release workflow names by previous-file.
 function previousFileOf(clone) {
   try {
-    return /^\s*previous-file:\s*["']?([\w.-]+)["']?\s*$/m.exec(fs.readFileSync(path.join(clone, ".github", "workflows", "release.yml"), "utf8"))?.[1] ?? null;
+    return /^[ \t]*previous-file:[ \t]*["']?([\w.-]+)["']?[ \t]*$/m.exec(fs.readFileSync(path.join(clone, ".github", "workflows", "release.yml"), "utf8"))?.[1] ?? null;
   } catch {
     return null;
   }
@@ -236,16 +236,29 @@ function stageLocal(dir, dependent, repo, wanted, built) {
   return staged;
 }
 
-const sha256 = (file) => createHash("sha256").update(fs.readFileSync(file)).digest("hex");
+// A file's contents, or null where it is missing: read at once, not after a check that it exists,
+// which another container writing the folder could make wrong in between.
+function readOrNull(file, encoding) {
+  try {
+    return fs.readFileSync(file, encoding);
+  } catch (error) {
+    if (error.code === "ENOENT") return null;
+    throw error;
+  }
+}
 
 // node_modules/.installed-from with each sum of its lines, as sha256sum writes them, of the files
 // now: the recipe of install then takes node_modules for installed from package.json and the lock
 // file the pin wrote, and runs no npm ci, which would look for a release not yet published.
 function restamp(copy) {
   const file = path.join(copy, "node_modules", ".installed-from");
-  if (!fs.existsSync(file)) throw new Error(`${path.basename(copy)}: node_modules holds no .installed-from: its recipe of install would install anew from the registry`);
-  const text = fs.readFileSync(file, "utf8");
-  fs.writeFileSync(file, text.replace(/^[0-9a-f]{64}(\s+\*?)(\S+)$/gm, (line, gap, name) => (fs.existsSync(path.join(copy, name)) ? `${sha256(path.join(copy, name))}${gap}${name}` : line)));
+  const text = readOrNull(file, "utf8");
+  if (text === null) throw new Error(`${path.basename(copy)}: node_modules holds no .installed-from: its recipe of install would install anew from the registry`);
+  const stamped = text.replace(/^[0-9a-f]{64}(\s+\*?)(\S+)$/gm, (line, gap, name) => {
+    const bytes = readOrNull(path.join(copy, name));
+    return bytes === null ? line : `${createHash("sha256").update(bytes).digest("hex")}${gap}${name}`;
+  });
+  fs.writeFileSync(file, stamped);
 }
 
 // A library's package of a release built here laid in the copy: its archive over node_modules, as
