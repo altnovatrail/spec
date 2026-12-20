@@ -76,7 +76,7 @@ The last done epic is E52, [docs/plan/E52.md](docs/plan/E52.md).
 | Status | ID | Task | Who | Plan | Depends on |
 |---|---|---|---|---|---|
 | [x] | T778 | `spec`: Пип — решения, документы, макет и черновики | Claude | — | — |
-| [ ] | T779 | `widgets`, `modules`, `canvas`, `app`, `picture-kit`: Пип — код и содержимое | Claude | — | T778 |
+| [x] | T779 | `widgets`, `modules`, `canvas`, `app`, `picture-kit`: Пип — код и содержимое | Claude | — | T778 |
 | [x] | T780 | `spec`: решение — переводы модуля и язык профиля | Claude | да | — |
 | [ ] | T781 | `spec`: формат 0.10 — переводы модуля | Claude | да | T780 |
 | [ ] | T782 | `spec`: контракт — тексты модуля на языке ученика | Claude | — | T781 |
@@ -96,19 +96,6 @@ The last done epic is E52, [docs/plan/E52.md](docs/plan/E52.md).
 | [ ] | T796 | Стенд: обход экранов и уроков на двух языках, правка найденного | Claude | — | T791, T792, T794, T795 |
 | [ ] | T797 | Автор проходит стенд на двух языках | я + Claude | — | T796 |
 | [ ] | T798 | Закрытие эпика: гейт, отгрузка, деплой, учёт, замер | я + Claude | — | T797 |
-
-#### T779. `widgets`, `modules`, `canvas`, `app`, `picture-kit`: Пип — код и содержимое
-
-- **Цель:** ни на одном экране и ни в одном тексте модуля нет Пипа; ряд вариантов под картинкой задачи — без подписи.
-- **Сделать** (задача через репозитории, R166; ветка `e53`; `xrepo up e53 spec widgets modules canvas app picture-kit api`):
-  - `widgets`: таблицы слов `drawing/*/text.ts` — видимой подписи у ряда вариантов нет, для экранного диктора и журнала вызовов — нейтральное имя («Варианты» / "Options"); отказы — нейтрально («Этого нет среди вариантов» / "That is not one of the options"); «Пип показывает» — по `canvas` ниже; идентификаторы `pipTag`, `pipTagged`, `pipShows`, класс `tag pip`, id сцены `"pip"` — нейтральными; описания схем видов, `handles.json`, векторы, тесты, документы, `run/`; выпуск;
-  - `modules`: реплики уроков — без говорящего, голосом урока; Пип-персонаж в условиях и уроках («Pip threads a string», «Pip's dad», «Pip's music box») — имя из тех, что модуль уже даёт детям, или без имени; `lessons/dominoes.yaml` `id: pip` → `box`; `techniques.yaml`; исходники `sources/olympiad-tasks-1/topics/*`, из которых `convert.ts` пишет задачи; перепин бандлов виджетов; комментарии, `tools/widgets/gate.ts`, документы; новая версия модуля;
-  - `canvas`: `pipShows` в `src/element/labels.ts` → «Подсказка» / "Hint", тесты, фикстура `tasks/modules-v0.2.23/open-views.json`, документы;
-  - `app`: комментарии `src/lesson/interactive/`, тесты, документы, строки `run/`;
-  - `picture-kit`: имя в `test/solve-round.test.ts`;
-- **Не делать:** точки попыток «pip» в `canvas` и `app`, точки кубиков и домино `pips` в `picture-kit` и `widgets` — это не Пип; архивы `docs/plan/` репозиториев.
-- **Как проверить:** тот же `grep` в каждом клоне находит только точки; `xrepo test <repo> --epic e53` для каждого; гейт `modules` зелёный; на стенде задача с рядом вариантов — без подписи, урок `dominoes` проходится; `/code-review high`.
-- **Разделы:** T778; `widgets` — `drawing/*/text.ts`, `kinds/cards`; `modules` — `modules/olympiad-tasks-1/lessons/`, `tasks/calendar-dad-home-sixteen-days.yaml`, `sources/olympiad-tasks-1/topics/`; `canvas` — `src/element/labels.ts`, `src/element/index.ts`; README оркестратора, раздел о `xrepo`.
 
 #### T781. `spec`: формат 0.10 — переводы модуля
 
