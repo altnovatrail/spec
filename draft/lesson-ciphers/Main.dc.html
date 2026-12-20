@@ -1277,11 +1277,11 @@ class Component extends DCLogic {
       g.things.forEach(function (t) {
         if (t.form === 'word') {
           G.cells.push(cellOf(t, { bg: '#F5F5F7', bc: 'rgba(0,0,0,0.10)', fs: r1(t.size), lh: r1(t.h - 3), text: t.text, r: t.h / 2 }));
-          part(t.id, t, 'Ряд вариантов: ' + t.text + (chosenThing === t.thing ? ' — выбрано' : ''), t.h / 2, chosenThing === t.thing || holds(t.id));
+          part(t.id, t, 'Варианты: ' + t.text + (chosenThing === t.thing ? ' — выбрано' : ''), t.h / 2, chosenThing === t.thing || holds(t.id));
         } else {
           G.cells.push(cellOf(t, { bg: '#F5F5F7', bc: 'rgba(0,0,0,0.10)' }));
           signsAt(t.signs, 1);
-          part(t.id, t, 'Ряд вариантов: полоса ' + t.thing.toUpperCase() + ': ' + t.strip.map(function (c) { return c.map(function (x) { return signName(x, sc.signs); }).join(', '); }).join('; '), 6, holds(t.id));
+          part(t.id, t, 'Варианты: полоса ' + t.thing.toUpperCase() + ': ' + t.strip.map(function (c) { return c.map(function (x) { return signName(x, sc.signs); }).join(', '); }).join('; '), 6, holds(t.id));
         }
       });
       // The cells laid round: a pill's ends round.

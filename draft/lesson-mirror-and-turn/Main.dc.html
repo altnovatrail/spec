@@ -885,7 +885,7 @@ class Component extends DCLogic {
     var cue = [], hintText = '', nextLabel = 'Дальше', nextOff = false, afterOk = [], chosenOpt = null;
 
     if (s.stage === 'riddle') {
-      v.segs = plain('Tom puts a mirror by the bottom edge of its card. Which picture shows the card in the mirror?');
+      v.segs = plain('Tom puts a mirror by the bottom edge of his card. Which picture shows the card in the mirror?');
       v.instr = 'Tap the picture you think.';
       cue = ['I have a picture card, and I hold it to a mirror. What will I see? Just try — there is no score for this one.'];
       nextOff = !s.ok;
@@ -980,7 +980,7 @@ class Component extends DCLogic {
 
     if (s.stage === 'box') {
       if (!s.boxed) {
-        v.segs = plain('Tom puts a mirror by the bottom edge of its card. Which picture shows the card in the mirror?');
+        v.segs = plain('Tom puts a mirror by the bottom edge of his card. Which picture shows the card in the mirror?');
         v.instr = 'Tap each picture the mirror cannot show. The one left gets a ring.';
         cue = ['Tom’s card and its mirror again! Tap away the pictures the mirror cannot show.'];
         hintText = 'Where is the green square: near the mirror, or far from it?';

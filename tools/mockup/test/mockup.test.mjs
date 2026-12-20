@@ -372,7 +372,7 @@ test("deactivation: a child's profile behind the PIN, its muted card, the accoun
   const edits = await drawState("settings-child", "ipad");
   comp = edits.app.find("Main")[0].comp;
   const ev = () => edits.app.vals("Main");
-  ev().st.page.groups[2].rows[0].go();
+  ev().st.page.groups.find((g) => g.head === "Hints").rows[0].go();
   assert.equal(ev().st.saveOff, false, "a change not saved");
   ev().st.page.groups.at(-2).rows[0].go();
   ev().aq.yes();
@@ -475,14 +475,14 @@ test("a card of Subjects opens its module page by About the module alone, and th
   const buttons = (d) => [...d.frame.querySelectorAll(".nt-mp button")].map((b) => b.textContent.trim());
   const full = await drawState("module-page", "ipad");
   assert.deepEqual(blocks(full), ["About the module", "Example tasks", "What it teaches", "Information"]);
-  assert.deepEqual(facts(full), ["Bands", "Skills", "Tasks", "Lessons", "For", "Language"]);
+  assert.deepEqual(facts(full), ["Bands", "Skills", "Tasks", "Lessons", "For", "Languages"]);
   assert.ok(full.frame.querySelector(".nt-mp-chips"), "the techniques");
   assert.ok(buttons(full).includes("Disconnect the module"));
   assert.ok(full.frame.querySelector(".ph-home > [role=region]").hasAttribute("inert"), "Subjects under the page is inert");
   assert.match(full.frame.querySelector(".nt-mp-tier li").textContent, /^Counting on, Mastered6 tasks$/, "a skill's state in words");
   const board = await drawState("module-page-connect", "ipad");
   assert.deepEqual(blocks(board), ["About the module", "Example tasks", "What it teaches", "Information"]);
-  assert.deepEqual(facts(board), ["Skills", "Tasks", "For", "Language"], "one band and no lessons: no fact of them");
+  assert.deepEqual(facts(board), ["Skills", "Tasks", "For", "Languages"], "one band and no lessons: no fact of them");
   assert.equal(board.frame.querySelector(".nt-mp-chips"), null, "no technique catalog");
   assert.ok(!buttons(board).includes("Disconnect the module") && buttons(board).includes("Connect"));
   assert.equal(board.frame.querySelector(".nt-mp-skill .nt-dots"), null, "no state before it is connected");
@@ -497,6 +497,60 @@ test("a card of Subjects opens its module page by About the module alone, and th
   main.renderVals().hs.page.down(at(8));
   main.renderVals().hs.page.up(at(120));
   assert.equal(main.state.modPage, null);
+});
+
+// A module's card and page name its languages, its explanation language first; one with no translation into the screen's
+// language says its texts come in its explanation language, and the rest say nothing of it.
+test("a module's languages on its card and page, and its explanation language where it has no translation into the screen's", async () => {
+  const flat = (el) => el.textContent.replace(/\s+/g, " ").trim();
+  const NOTE = "Explanation language: Russian · no English translation";
+  const info = (d) => Object.fromEntries([...d.frame.querySelectorAll(".nt-mp-info > div")].map((x) => [x.querySelector("dt").textContent, x.querySelector("dd").textContent]));
+  const fact = (d) => [...[...d.frame.querySelectorAll(".nt-mp-facts li")].at(-1).children].map(flat).join(" ");
+  for (const device of ["ipad", "phone"]) {
+    const both = await drawState("subjects", device);
+    const card = (d, name) => d.frame.querySelector(`[data-card='${name}']`);
+    assert.match(flat(card(both, "Olympiad maths 1–6")), /Mathematics · Grades 1–6 · English, Russian/, device);
+    assert.match(flat(card(both, "Introductory block")), /Mathematics · Grown-ups · Russian, English/, device);
+    assert.equal(both.frame.querySelector(".nt-lang-note"), null, `${device}: every module has English`);
+    const one = await drawState("subjects-no-translation", device);
+    assert.deepEqual([...one.frame.querySelectorAll(".nt-lang-note")].map(flat), [NOTE], `${device}: the check board's card alone`);
+    assert.ok(card(one, "Introductory block").contains(one.frame.querySelector(".nt-lang-note")), device);
+  }
+  const page = await drawState("module-page", "ipad");
+  assert.equal(fact(page), "Languages EN · RU English, Russian");
+  assert.match(flat(page.frame.querySelector(".nt-mp-line")), /· Adaptive · English, Russian$/);
+  assert.equal(page.frame.querySelector(".nt-mp-lang"), null, "a module with English says nothing of it");
+  assert.deepEqual([info(page)["Explanation language"], info(page).Translations], ["English", "Russian"]);
+  const one = await drawState("module-page-no-translation", "ipad");
+  assert.equal(fact(one), "Language RU Russian");
+  assert.equal(flat(one.frame.querySelector(".nt-mp-lang")), NOTE);
+  assert.deepEqual([info(one)["Explanation language"], "Translations" in info(one)], ["Russian", false], "no translation, no row of them");
+  const grade = await drawState("module-page-grade", "ipad");
+  assert.equal(fact(grade), "Languages EN · RU English, Russian", "a grade's module has the course's languages");
+  const course = await drawState("course-page", "ipad");
+  assert.match(flat(course.frame.querySelector(".nt-mp-line")), /· Evolving · English, Russian$/);
+  assert.deepEqual([info(course)["Explanation language"], info(course).Translations], ["English", "Russian"]);
+});
+
+// A profile's language is a setting of its page, saved with the rest, and each language is named in itself; the language of the
+// device is Settings' own, for the screens before a learner is chosen and for Settings.
+test("the language of a profile: on its page in Settings, each language in its own tongue, saved by Save", async () => {
+  const d = await drawState("settings-language", "ipad");
+  const comp = d.app.find("Main")[0].comp, v = () => d.app.vals("Main");
+  const group = () => v().st.page.groups.find((g) => g.head === "Language");
+  assert.deepEqual(group().rows.map((r) => [r.label, r.on, r.lang]), [["English", false, "en"], ["Русский", true, "ru"]]);
+  assert.ok(d.frame.querySelector("[role=radio][aria-checked=true] [lang=ru]"), "Русский ticked, in its own language");
+  assert.equal(v().st.saveOff, false, "Save lit");
+  v().st.save();
+  assert.equal(comp.state.stSaved.comet.lang, "ru", "saved with the profile's settings");
+  assert.equal(v().st.saveOff, true);
+  v().st.sideGroups[0].rows[1].open();
+  assert.match(v().st.page.groups[0].foot, /A learner’s screens are in the language of their profile/);
+  const owner = await drawState("settings-profile", "ipad");
+  const og = owner.app.vals("Main").st.page.groups;
+  assert.deepEqual([og[1].head, og[1].rows.find((r) => r.on).label], ["Language", "English"], "the owner's profile too, by default English");
+  assert.ok(!/no switch/.test(og[1].foot), "the owner is the grown-up");
+  assert.equal(owner.app.vals("Main").st.page.groups[2].rows[0].on, true, "a hint mode changed: Questions only");
 });
 
 test("N of M mastered counts the skills time to review too, and the course's page says the course's own facts", async () => {

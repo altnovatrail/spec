@@ -81,7 +81,6 @@ body{margin:0}
 </sc-for>
 <div aria-hidden="true" style="position: absolute; left: 12px; right: 12px; top: {{G.sepY}}px; height: 1px; background: #E5E5EA"></div>
 <div data-hit="box" aria-hidden="true" style="position: absolute; left: {{G.box.x}}px; top: {{G.box.y}}px; width: {{G.box.w}}px; height: {{G.box.h}}px; pointer-events: none"></div>
-<span style="position: absolute; left: {{G.capX}}px; top: {{G.capY}}px; width: {{G.capW}}px; font-size: {{G.capFont}}px; font-weight: 600; line-height: 16px; color: #3A3A3C">Ряд вариантов</span>
 <sc-for list="{{G.boxThings}}" as="b" hint-placeholder-count="3">
 <button type="button" data-hit="{{b.id}}" onClick="{{b.tap}}" aria-label="{{b.aria}}" aria-pressed="{{b.pressed}}" tabindex="{{b.tab}}" style="position: absolute; left: {{b.x}}px; top: {{b.y}}px; width: {{b.w}}px; height: {{b.h}}px; margin: 0; padding: 0; border: 0; border-radius: 8px; background: #F2F2F7; cursor: {{b.cursor}}">
 <svg aria-hidden="true" width="{{b.ts}}" height="{{b.ts}}" viewBox="0 0 100 100" style="position: absolute; left: {{b.tx}}px; top: {{b.ty}}px; opacity: {{b.op}}; pointer-events: none"><sc-for list="{{b.shapes}}" as="sh" hint-placeholder-count="4"><path d="{{sh.d}}" fill="{{sh.f}}" stroke="{{sh.s}}" stroke-width="{{sh.w}}" stroke-linecap="round" stroke-linejoin="round"></path></sc-for></svg>
@@ -494,12 +493,12 @@ function sceneOf(s) {
 }
 
 // The square's sizes, as cells lays a square to fill seen flat: a cell, a thing at most, the rooms above, at the sides
-// and under the square; the row of options: a cell, its row's height, its caption's width, the gaps.
+// and under the square; the row of options, with no caption: a cell, its row's height, the gaps.
 var FLAT = { phone: { cell3: 72, cell4: 64, top: 6, gap: 10, bottom: 8, cand: 18 }, ipad: { cell3: 96, cell4: 96, top: 12, gap: 14, bottom: 14, cand: 24 } };
-var BOX = { cell: 46, row: 40, cap: 100, edge: 5, pad: 4 };
+var BOX = { cell: 46, row: 40, edge: 5, pad: 4 };
 
 // Where every part of the panel stands, in the panel's own units: what the widget reports to the host.
-// The square at the top, its rows and columns as runs of cells; under a hairline, the row of options with its caption beside it.
+// The square at the top, its rows and columns as runs of cells; under a hairline, the row of options.
 function geom(sc, phone) {
   var on = phone ? 'phone' : 'ipad', F = FLAT[on];
   var W = phone ? 298 : 630, n = sc.n, cs = n === 3 ? F.cell3 : F.cell4, side = n * cs;
@@ -514,10 +513,9 @@ function geom(sc, phone) {
     g.lines.push({ id: id, x: a.x, y: a.y, w: b.x + b.w - a.x, h: b.y + b.h - a.y });
   });
   g.sepY = sy + side + F.gap;
-  var k = sc.box.length, wide = BOX.cap + k * BOX.cell + (k - 1) * BOX.pad, bx = Math.round((W - wide) / 2), by = g.sepY + 8;
-  g.cap = { x: bx, y: by + (BOX.row - 16) / 2, w: BOX.cap - 8 };
-  g.box = { id: 'box', x: bx + BOX.cap, y: by, w: k * BOX.cell + (k - 1) * BOX.pad, h: BOX.row };
-  g.boxThings = sc.box.map(function (t, i) { return { id: 'box-' + t, thing: t, x: bx + BOX.cap + i * (BOX.cell + BOX.pad), y: by, w: BOX.cell, h: BOX.row }; });
+  var k = sc.box.length, wide = k * BOX.cell + (k - 1) * BOX.pad, bx = Math.round((W - wide) / 2), by = g.sepY + 8;
+  g.box = { id: 'box', x: bx, y: by, w: wide, h: BOX.row };
+  g.boxThings = sc.box.map(function (t, i) { return { id: 'box-' + t, thing: t, x: bx + i * (BOX.cell + BOX.pad), y: by, w: BOX.cell, h: BOX.row }; });
   g.H = by + BOX.row + F.bottom;
   g.thing = Math.min(48, cs - 8);
   g.cand = F.cand;
@@ -840,7 +838,7 @@ class Component extends DCLogic {
       { key: 'fork', name: 'Развилка', desc: 'выбери, какую клетку заполнить первой, — квадрат покажет', mins: '2 мин', chip: { bg: '#E5F0FF', fg: '#0058B8' } },
       { key: 'solo', name: 'Сам', desc: 'задачи на листе, лесенка подсказок', mins: '4 мин', chip: { bg: '#E3F5E8', fg: '#1F7A35' } },
       { key: 'recog', name: 'Узнай', desc: 'найди похожую задачу, не решая', mins: '1 мин', chip: { bg: '#E3F5E8', fg: '#1F7A35' } },
-      { key: 'box', name: 'Шкатулка', desc: 'зачеркни в коробке, что есть в ряду и столбце «?», объясни, сохрани приём', mins: '1 мин', chip: { bg: '#F1EBFD', fg: '#5B2FB0' } }
+      { key: 'box', name: 'Шкатулка', desc: 'зачеркни среди вариантов, что есть в ряду и столбце «?», объясни, сохрани приём', mins: '1 мин', chip: { bg: '#F1EBFD', fg: '#5B2FB0' } }
     ];
     var idx = 6;
     for (var i = 0; i < ST.length; i++) { if (ST[i].key === s.stage) { idx = i; } }
@@ -864,8 +862,8 @@ class Component extends DCLogic {
       restart: function () { self.setState(Object.assign(self.defaults(), { stage: 'riddle' })); },
       // The riddle's sheet takes no pen, but a tap there is the widget's: the layer lies over the panel to hand it on.
       canDraw: drawStage || s.stage === 'riddle', showTools: drawStage, cursor: s.tool === 'eraser' ? 'cell' : 'crosshair', inkH: '100%',
-      inkAria: tapNow ? (tapNow.one ? 'Лист: перо — черновик; нажми ряд, столбец или вещь коробки' : 'Лист: перо — черновик; нажми вещь коробки — она зачёркнута, ещё раз — снять')
-        : (fillNow || s.stage === 'solo' || s.stage === 'riddle' ? 'Лист: перо — черновик; нажми клетку, затем вещь коробки — она встанет в клетку' : 'Лист: перо — черновик'),
+      inkAria: tapNow ? (tapNow.one ? 'Лист: перо — черновик; нажми ряд, столбец или вещь среди вариантов' : 'Лист: перо — черновик; нажми вещь среди вариантов — она зачёркнута, ещё раз — снять')
+        : (fillNow || s.stage === 'solo' || s.stage === 'riddle' ? 'Лист: перо — черновик; нажми клетку, затем вещь среди вариантов — она встанет в клетку' : 'Лист: перо — черновик'),
       pen: function () { set({ tool: 'pen' }); }, eraser: function () { set({ tool: 'eraser' }); },
       penOn: s.tool === 'pen' ? 'true' : 'false', eraserOn: s.tool === 'eraser' ? 'true' : 'false',
       penBg: s.tool === 'pen' ? '#0071E3' : 'transparent', penFg: s.tool === 'pen' ? '#FFFFFF' : '#1D1D1F',
@@ -1023,7 +1021,7 @@ class Component extends DCLogic {
       }
     }
 
-    var G = { W: 0, H: 0, sx: 0, sy: 0, sw: 0, side: 0, lines: [], cells: [], sepY: 0, box: { x: 0, y: 0, w: 0, h: 0 }, capX: 0, capY: 0, capW: 0, capFont: 13, boxThings: [], rings: [], wrong: [], shown: [], qBig: 0, qSmall: 0, qBox: 0 };
+    var G = { W: 0, H: 0, sx: 0, sy: 0, sw: 0, side: 0, lines: [], cells: [], sepY: 0, box: { x: 0, y: 0, w: 0, h: 0 }, boxThings: [], rings: [], wrong: [], shown: [], qBig: 0, qSmall: 0, qBox: 0 };
     if (sc) {
       var g = geom(sc, phone), fills = this.fillsOf(s), cand = this.candOf(s);
       v.showCells = true;
@@ -1057,13 +1055,13 @@ class Component extends DCLogic {
           tap: tappable ? function () { self.tapPart(c.id); } : null
         };
       });
-      G.sepY = g.sepY; G.box = g.box; G.capX = g.cap.x; G.capY = g.cap.y; G.capW = g.cap.w; G.capFont = phone ? 12.5 : 13;
+      G.sepY = g.sepY; G.box = g.box;
       var guess = s.stage === 'riddle' && s.pick1 && s.pick1 !== 'none' ? s.pick1 : null;
       G.boxThings = g.boxThings.map(function (b) {
         var crossed = holds(b.id, 'cross_out'), tappable = self.widgetTakes(s, b.id) || self.takesTap(s, b.id), ts = 30;
         return {
           id: b.id, x: b.x, y: b.y, w: b.w, h: b.h, ts: ts, tx: (b.w - ts) / 2, ty: (b.h - ts) / 2, op: crossed ? 0.4 : 1, shapes: PIC[b.thing], crossed: crossed,
-          aria: 'Ряд вариантов: ' + b.thing + (crossed ? ' — зачёркнута' : '') + (holds(b.id, 'loop') ? ' — обведена' : ''),
+          aria: 'Варианты: ' + b.thing + (crossed ? ' — зачёркнута' : '') + (holds(b.id, 'loop') ? ' — обведена' : ''),
           pressed: crossed || holds(b.id, 'loop') ? 'true' : 'false', tab: tappable ? '0' : '-1', cursor: tappable ? 'pointer' : 'default',
           tap: tappable ? function () { self.tapPart(b.id); } : null, hasTag: guess === b.thing
         };

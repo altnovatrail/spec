@@ -1283,7 +1283,7 @@ class Component extends DCLogic {
           Object.assign(o, { text: String(P.n), fg: chosen ? '#0058B8' : '#1D1D1F', bg: chosen ? '#E5F0FF' : 'transparent',
             hair: P.first ? 'none' : '1px solid rgba(0,0,0,0.10)', rad: (P.first ? '12px ' : '0 ') + (P.last ? '12px 12px ' : '0 0 ') + (P.first ? '12px' : '0'),
             sel: chosen ? 'inset 0 0 0 2px #0071E3' : 'none', pressed: chosen || holds(P.id, 'loop') ? 'true' : 'false',
-            aria: 'Ряд вариантов: ' + P.n + (holds(P.id, 'loop') ? ' — обведено' : '') + (chosen ? ' — выбрано' : '') });
+            aria: 'Варианты: ' + P.n + (holds(P.id, 'loop') ? ' — обведено' : '') + (chosen ? ' — выбрано' : '') });
         }
         return o;
       });

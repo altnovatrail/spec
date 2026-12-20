@@ -14,7 +14,7 @@ Its design is outdated. The newest design is in the mockups below: for sign-in, 
 
 - **The header.**
   - The logo and the name lead home, to *My subjects*.
-  - The learner's buddy — a fox, a robot, an owl, a cat, a dino, or one the child draws — with a voice and a speed to choose.
+  - The learner's buddy — a robot, an owl, a cat, a dino, or one the child draws — with a voice and a speed to choose.
   - The learner's pseudonym and overall rank.
   - Grown-ups, behind a PIN.
 - **My subjects**, the home screen.

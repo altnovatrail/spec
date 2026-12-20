@@ -343,13 +343,13 @@ function mk(pts) {
 // vector; the fork's options of tries are hidden on both its steps, so the panel lays none.
 var T = function (id, a, b) { return { id: id, tile: [a, b] }; };
 var GAP = T('gap', '?', '?');
-var RIDDLE_SNAKE = [T('t1', 1, 4), GAP, T('t3', 3, 6)], RIDDLE_TRAY = [T('A', 4, 1), T('B', 3, 4), T('C', 6, 3)];
+var RIDDLE_SNAKE = [T('t1', 1, 4), GAP, T('t3', 3, 6)], RIDDLE_BOX = [T('A', 4, 1), T('B', 3, 4), T('C', 6, 3)];
 var SCENES = {
-  riddle: { snake: RIDDLE_SNAKE, tray: RIDDLE_TRAY, opts: [{ id: 'unsure', label: 'Not sure yet' }] },
-  key: { snake: [T('t1', 3, 5), GAP, T('t3', 2, 6), T('t4', 6, 1)], tray: [T('A', 3, 2), T('B', 5, 4), T('C', 2, 5), T('D', 1, 2), T('E', 5, 6)], opts: [], lays: true },
-  fork: { snake: [T('t1', 1, 3), GAP, T('t3', 3, 4), T('t4', 4, 6)], tray: [T('A', 3, 1), T('B', 4, 3), T('C', 3, 3)], opts: [] },
-  solo: { snake: [T('t1', 5, 3), GAP, T('t3', 2, 4)], tray: [T('A', 5, 2), T('B', 3, 4), T('C', 3, 6), T('D', 3, 2), T('E', 1, 2)], opts: [], lays: true },
-  box: { snake: RIDDLE_SNAKE, tray: RIDDLE_TRAY, opts: [] }
+  riddle: { snake: RIDDLE_SNAKE, box: RIDDLE_BOX, opts: [{ id: 'unsure', label: 'Not sure yet' }] },
+  key: { snake: [T('t1', 3, 5), GAP, T('t3', 2, 6), T('t4', 6, 1)], box: [T('A', 3, 2), T('B', 5, 4), T('C', 2, 5), T('D', 1, 2), T('E', 5, 6)], opts: [], lays: true },
+  fork: { snake: [T('t1', 1, 3), GAP, T('t3', 3, 4), T('t4', 4, 6)], box: [T('A', 3, 1), T('B', 4, 3), T('C', 3, 3)], opts: [] },
+  solo: { snake: [T('t1', 5, 3), GAP, T('t3', 2, 4)], box: [T('A', 5, 2), T('B', 3, 4), T('C', 3, 6), T('D', 3, 2), T('E', 1, 2)], opts: [], lays: true },
+  box: { snake: RIDDLE_SNAKE, box: RIDDLE_BOX, opts: [] }
 };
 var halvesOf = function (ids) { var a = []; ids.forEach(function (id) { a.push('half:' + id + ':1', 'half:' + id + ':2'); }); return a; };
 var KEY_HALVES = halvesOf(['t1', 'gap', 't3', 't4']), BOX_HALVES = halvesOf(['t1', 'gap', 't3']);
@@ -496,7 +496,7 @@ var DIE = { 0: [], 1: [[50, 50]], 2: [[30, 26], [70, 74]], 3: [[30, 26], [50, 50
 // tile's ID under it; the options past another.
 function geom(sc, phone, sayRoom) {
   var W = phone ? 298 : 630, side = phone ? 6 : 16, top = phone ? 12 : 18, bottom = phone ? 8 : 16, section = phone ? 8 : 14, apart = phone ? 6 : 12, inner = W - 2 * side;
-  var n = sc.snake.length, k = sc.tray.length, half = phone ? 28 : 44;
+  var n = sc.snake.length, k = sc.box.length, half = phone ? 28 : 44;
   var rowW = function (h) { return k * 2 * h + (k - 1) * apart; };
   if (rowW(24) <= inner) { while (half > 24 && rowW(half) > inner) { half -= 1; } }
   while (half > 1 && 2 * n * half > inner) { half -= 1; }
@@ -519,9 +519,9 @@ function geom(sc, phone, sayRoom) {
   }
   y += half + section; g.seps.push({ y: y }); y += section;
   var rx = side + (inner - rowW(half)) / 2;
-  sc.tray.forEach(function (t, j) {
+  sc.box.forEach(function (t, j) {
     var x = rx + j * (2 * half + apart);
-    addTile(t, x, y, 'tray');
+    addTile(t, x, y, 'box');
     g.ids.push({ text: t.id, x: x, y: y + half + idGap, w: 2 * half, fs: idFont, lh: idH });
   });
   y += half + idGap + idH;
@@ -665,7 +665,7 @@ class Component extends DCLogic {
   // A tap of the widget: the riddle's tile or option; the gap and the tiles to choose where a tap lays tiles; none on a step of marks.
   takesWidget(s, id) {
     if (s.stage === 'riddle') { return ['A', 'B', 'C', 'unsure'].indexOf(id) >= 0; }
-    if (this.lays(s)) { var sc = SCENES[s.stage]; return id === 'gap' || sc.tray.some(function (t) { return t.id === id; }); }
+    if (this.lays(s)) { var sc = SCENES[s.stage]; return id === 'gap' || sc.box.some(function (t) { return t.id === id; }); }
     return false;
   }
   tapPart(id) {
@@ -972,7 +972,7 @@ class Component extends DCLogic {
     // The fork's first step lays the tile of the last pick tried; its second lays C tried, by its view's moves.
     var forkPicks = s.forkPicks || [], lastPick = s.stage !== 'fork' ? null : (s.step === 2 ? 2 : (forkPicks.length ? forkPicks[forkPicks.length - 1] : null));
     if (lastPick !== null) {
-      var fc = FORKS[lastPick].card, ft = sc.tray.filter(function (t) { return t.id === fc; })[0].tile;
+      var fc = FORKS[lastPick].card, ft = sc.box.filter(function (t) { return t.id === fc; })[0].tile;
       triedCard = { card: fc, turned: ft[0] !== 3 && ft[1] === 3 };
     }
 
@@ -1109,11 +1109,11 @@ class Component extends DCLogic {
     if (sc) {
       var g = geom(sc, phone, !!sc.lays);
       v.showCards = true;
-      v.widgetAria = 'Виджет «Карточки»: змейка из ' + sc.snake.length + ' плиток с пропуском' + '; плитки на выбор ' + sc.tray.map(function (t) { return t.id; }).join(', ') + (g.opts.length ? '; вариант' : '');
+      v.widgetAria = 'Виджет «Карточки»: змейка из ' + sc.snake.length + ' плиток с пропуском' + '; плитки на выбор ' + sc.box.map(function (t) { return t.id; }).join(', ') + (g.opts.length ? '; вариант' : '');
       var progNow = self.progOf(s), r2 = function (x) { return Math.round(x * 10) / 10; };
       var holds = function (id, mark) { return progNow.some(function (m) { return m.place === id && m.mark === mark; }); };
       var fixedHas = function (id, mark) { return progNow.some(function (m) { return m.place === id && m.mark === mark && m.fixed; }); };
-      var trayOf = function (id) { return sc.tray.filter(function (t) { return t.id === id; })[0]; };
+      var boxOf = function (id) { return sc.box.filter(function (t) { return t.id === id; })[0]; };
       Object.assign(G, { W: g.W, H: r2(g.H), seps: g.seps.map(function (p) { return { y: r2(p.y) }; }), hasSay: !!(sc.lays && s.say), say: s.say || '', sayY: r2(g.sayY || 0), sayFont: g.sayFont, sayH: g.sayH });
       // The tiles as the state shows them: the gap holds the tile laid, solid, or the tile tried, faded; a tile to choose laid in the gap is faded in its row.
       var shownHalves = {};
@@ -1121,9 +1121,9 @@ class Component extends DCLogic {
         var tile = t.tile, figOp = 1, op = 1, bs = 'solid', bc = '#3D4541', bg = '#FBFAF5';
         var isGap = t.id === 'gap';
         var lying = isGap ? (inGap || triedCard) : null;
-        if (lying) { var src = trayOf(lying.card).tile; tile = lying.turned ? [src[1], src[0]] : src; if (!inGap) { figOp = 0.45; bs = 'dashed'; } }
+        if (lying) { var src = boxOf(lying.card).tile; tile = lying.turned ? [src[1], src[0]] : src; if (!inGap) { figOp = 0.45; bs = 'dashed'; } }
         else if (isGap) { bs = 'dashed'; bc = '#8A948E'; bg = '#F5F5F2'; }
-        if (t.group === 'tray' && inGap && inGap.card === t.id) { op = 0.35; figOp = 0.35; }
+        if (t.group === 'box' && inGap && inGap.card === t.id) { op = 0.35; figOp = 0.35; }
         if (holds(t.id, 'cross_out')) { op = Math.min(op, 0.5); figOp = Math.min(figOp, 0.5); }
         if (t.group === 'snake') { shownHalves[t.id] = tile; }
         var out = { dots: '', asks: [] };

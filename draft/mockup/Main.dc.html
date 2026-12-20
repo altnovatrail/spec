@@ -392,6 +392,9 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
 :where(.ph-home) .nt-mp-words { display: flex; flex: 1 1 auto; flex-direction: column; gap: 6px; min-inline-size: 0; }
 :where(.ph-home) .nt-mp-tagline { color: #3a3a3c; font-size: 19px; }
 :where(.ph-home) .nt-mp-line { color: #6e6e73; }
+:where(.ph-home) .nt-mp-lang { display: flex; align-items: center; gap: 6px; margin: 0; color: #3a3a3c; font-size: 15px; }
+:where(.ph-home) .nt-mp-lang svg, :where(.ph-home) .nt-lang-note svg { flex: none; color: #6e6e73; }
+:where(.ph-home) .nt-lang-note { display: flex; align-items: center; gap: 6px; margin-top: 4px; color: #3a3a3c; font-size: 13px; line-height: 1.35; }
 :where(.ph-home) .nt-mp-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-top: 14px; }
 :where(.ph-home) button.nt-mp-go { display: inline-flex; align-items: center; gap: 8px; block-size: 44px; padding: 0 26px; border-radius: 22px; background: #0071e3; color: #ffffff; font-size: 17px; font-weight: 600; }
 :where(.ph-home) .nt-mp-on { display: inline-flex; align-items: center; gap: 6px; color: #1e7a35; font-weight: 600; }
@@ -2488,7 +2491,7 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg>
         </button>
       </div>
-      <p style="align-self: stretch; margin: 14px 0 0; padding: 0 4px; font-size: 13px; line-height: 1.45; color: rgba(255,255,255,0.55); text-align: left">A made-up name, never a real one: it shows on the profile and its work. The language is that of the profile’s screens.</p>
+      <p style="align-self: stretch; margin: 14px 0 0; padding: 0 4px; font-size: 13px; line-height: 1.45; color: rgba(255,255,255,0.55); text-align: left">A made-up name, never a real one: it shows on the profile and its work. The language is that of the profile’s screens and of a module’s texts on them, and Settings change it.</p>
       <button onClick="{{ad.nameNext}}" disabled="{{ad.nameOff}}" style="align-self: stretch; margin-top: 20px; height: 54px; border-radius: 27px; background: {{ad.nameBtn.bg}}; color: {{ad.nameBtn.fg}}; font-size: 18px; font-weight: 600; transition: background 0.2s">Continue</button>
     </sc-if>
 
@@ -3015,6 +3018,8 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
               <span style="flex: 1 1 auto; display: flex; flex-direction: column; min-width: 0; padding-top: 4px">
                 <span class="nt-subject-name" data-tight="{{m.tight}}" style="column-gap: 8px"><span style="font-size: 17px; font-weight: 600; letter-spacing: -0.2px">{{m.name}}</span><span class="nt-kind-marks"><sc-if value="{{m.explains}}" hint-placeholder-val="{{ true }}"><button class="nt-subject-kind" data-kind="{{m.kind}}" onClick="{{m.kindOpen}}" aria-haspopup="dialog" aria-expanded="{{m.kindStr}}" aria-label="{{m.kindAria}}" style="margin-block: -9px"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="{{m.kindIcon}}"></path></svg><span class="nt-kind-word">{{m.kindName}}</span></button></sc-if></span></span>
                 <span style="margin-top: 3px; font-size: 13px; color: #6E6E73">{{m.line}}</span>
+                <!-- A module with no translation into the screen's language: its texts come in its explanation language, and the card says so. -->
+                <sc-if value="{{m.langNote}}" hint-placeholder-val="{{ false }}"><span class="nt-lang-note"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 .01 0zM3.5 12h17M12 3c2.4 2.6 3.5 5.6 3.5 9s-1.1 6.4-3.5 9M12 3c-2.4 2.6-3.5 5.6-3.5 9s1.1 6.4 3.5 9"></path></svg>{{m.langNote}}</span></sc-if>
               </span>
             </span>
             <span style="margin-top: 12px; font-size: 14px; line-height: 1.45; color: #3A3A3C">{{m.desc}}</span>
@@ -3408,6 +3413,8 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
           <h1>{{hs.page.name}}</h1>
           <sc-if value="{{hs.page.tagline}}" hint-placeholder-val="{{ true }}"><p class="nt-mp-tagline">{{hs.page.tagline}}</p></sc-if>
           <p class="nt-mp-line">{{hs.page.line}}</p>
+          <!-- A module with no translation into the screen's language: its texts come in its explanation language, and the page says so under its languages. -->
+          <sc-if value="{{hs.page.langNote}}" hint-placeholder-val="{{ false }}"><p class="nt-mp-lang"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 .01 0zM3.5 12h17M12 3c2.4 2.6 3.5 5.6 3.5 9s-1.1 6.4-3.5 9M12 3c-2.4 2.6-3.5 5.6-3.5 9s1.1 6.4 3.5 9"></path></svg>{{hs.page.langNote}}</p></sc-if>
           <div class="nt-mp-acts">
             <sc-if value="{{hs.page.isOn}}" hint-placeholder-val="{{ true }}">
             <button class="nt-mp-go" onClick="{{hs.page.go}}">Continue</button>
@@ -3609,7 +3616,7 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
               </sc-if>
               <sc-if value="{{r.isCheck}}" hint-placeholder-val="{{ false }}">
                 <button class="st-row" role="radio" aria-checked="{{r.on}}" onClick="{{r.go}}">
-                  <span class="st-text"><span class="st-label">{{r.label}}</span><sc-if value="{{r.sub}}" hint-placeholder-val="{{ false }}"><span class="st-sub">{{r.sub}}</span></sc-if></span>
+                  <span class="st-text"><span class="st-label" lang="{{r.lang}}">{{r.label}}</span><sc-if value="{{r.sub}}" hint-placeholder-val="{{ false }}"><span class="st-sub">{{r.sub}}</span></sc-if></span>
                   <span class="st-tick" style="visibility: {{r.tickVis}}"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>
                 </button>
               </sc-if>
@@ -3968,7 +3975,7 @@ const BOARD_MOD = { name: 'Introductory block', meta: 'NovaTrail · for grown-up
 // grade, with the tagline of its module. Its versions, skills, lessons and progress are examples, as the course's canvas draws them; sk counts the squares of each
 // state, as a module's, and "mastered" counts those to review too. The demo has no tasks, lessons or map of its own: its grade opens
 // those of the olympiad module.
-const COURSE = { id: 'novatrail/olympiad-tasks', ver: '1.0.0', name: 'Olympiad Maths', glyph: 'O', color: 'linear-gradient(135deg, #64D2FF 0%, #0A84FF 100%)', ic: iconOf({ glyph: 'star', colour: 'blue' }), base: 'Olympiad maths 1–6',
+const COURSE = { id: 'novatrail/olympiad-tasks', ver: '1.0.0', langs: ['en', 'ru'], name: 'Olympiad Maths', glyph: 'O', color: 'linear-gradient(135deg, #64D2FF 0%, #0A84FF 100%)', ic: iconOf({ glyph: 'star', colour: 'blue' }), base: 'Olympiad maths 1–6',
   desc: 'Olympiad problems by grade. Each grade is a module of its own, and the higher grades build on the skills of the lower ones. AI writes the tasks, and the course improves as learners work.',
   grades: [
     { n: 1, ver: '1.2.0', skills: 14, sk: [14, 0, 0, 0, 0], lesson: 'Find it by its signs', tagline: 'Counting, patterns and the first logic puzzles' },
@@ -3988,20 +3995,28 @@ const masteredOf = (g) => g.sk[0] + g.sk[1];
 // what each module's author words. A field a module lacks is left out, and its block is not drawn. forK is whom it is for:
 // its grades where it names them, else its youngest age group — a category of consent, not an age —, and forSub the age groups beyond it. tasks counts each skill's tasks, a skill in its order.
 const PAGES = {
-  'Olympiad maths 1–6': { line: 'Mathematics · Grades 1–6 · Adaptive · English', tagline: 'Puzzles with one idea inside: find it, and the answer follows.',
+  'Olympiad maths 1–6': { line: 'Mathematics · Grades 1–6 · Adaptive', tagline: 'Puzzles with one idea inside: find it, and the answer follows.',
     desc: ['Problems that look simple and hide one idea: matches that share their sides, months that wrap round the year, rows that grow by the same step. Each task asks the learner to find that idea, not to count faster.',
       'The tasks grow with the learner, band by band, and a skill opens once the skills it builds on are mastered. A program checks every answer; the tutor asks a question and never gives the answer away.'],
     techs: ['Draw the problem', 'Make a table', 'Start with small numbers', 'List systematically', 'Work from the end', 'Look for a pattern', 'Suppose the opposite', 'Watch the parity', 'Pigeons and pigeonholes', 'Mirror the moves'],
-    bands: ['Grades 1–2', 'Grades 3–4', 'Grades 5–6'], lessons: 8, forK: 'Grades 1–6', forSub: 'and grown-ups', lang: ['EN', 'English'],
+    bands: ['Grades 1–2', 'Grades 3–4', 'Grades 5–6'], lessons: 8, forK: 'Grades 1–6', forSub: 'and grown-ups', langs: ['en', 'ru'],
     examples: [{ task: 1, band: 0, diff: 2 }, { task: 2, band: 1, diff: 1 }, { task: 3, band: 2, diff: 3 }],
-    info: [['Version', '0.1.0'], ['Authors', 'The NovaTrail authors'], ['License', 'Apache-2.0'], ['For', 'Under 13 · grades 1–6'], ['Explanation language', 'English']] },
-  'Introductory block': { line: 'Mathematics · Fixed set · Russian', tagline: 'Ready-made tasks to try the sheet and the tutor on.',
+    info: [['Version', '0.1.0'], ['Authors', 'The NovaTrail authors'], ['License', 'Apache-2.0'], ['For', 'Under 13 · grades 1–6']] },
+  'Introductory block': { line: 'Mathematics · Fixed set', tagline: 'Ready-made tasks to try the sheet and the tutor on.',
     desc: ['A fixed set of tasks, the same for everyone and always in the same order — arithmetic, word problems and equations —, each solved on the sheet of a task from paper. The AI reads each solution and checks it.'],
-    bands: ['Tasks of the board'], forK: 'Grown-ups', forSub: '18 and up', lang: ['RU', 'Russian'], tasksSub: 'in order',
+    bands: ['Tasks of the board'], forK: 'Grown-ups', forSub: '18 and up', langs: ['ru', 'en'], tasksSub: 'in order',
     examples: [{ sheet: 2, skill: 'Word problems', band: 0, diff: 2 }, { sheet: 4, skill: 'Equations', band: 0, diff: 1 }],
     tiers: [['Tasks', ['Arithmetic', 'Word problems', 'Equations']]], tasks: [4, 5, 2],
-    info: [['Version', '0.1.0'], ['Authors', 'The NovaTrail authors'], ['License', 'Apache-2.0'], ['For', 'Grown-ups'], ['Explanation language', 'Russian']] }
+    info: [['Version', '0.1.0'], ['Authors', 'The NovaTrail authors'], ['License', 'Apache-2.0'], ['For', 'Grown-ups']] }
 };
+// The languages of a module, its explanation language first and then its translations', and how its card and page name them. The
+// mockup's screens are in English: a module with no English translation is read in its explanation language, and its card and page say so.
+const SCREEN_LANG = 'en', LANG_NAME = { en: 'English', ru: 'Russian' };
+const langsOf = (langs) => ({ names: langs.map((l) => LANG_NAME[l]).join(', '), codes: langs.map((l) => l.toUpperCase()).join(' · '),
+  cap: langs.length > 1 ? 'Languages' : 'Language', base: LANG_NAME[langs[0]], more: langs.slice(1).map((l) => LANG_NAME[l]).join(', '),
+  note: langs.includes(SCREEN_LANG) ? '' : 'Explanation language: ' + LANG_NAME[langs[0]] + ' · no ' + LANG_NAME[SCREEN_LANG] + ' translation' });
+// A module's Information ends in its explanation language and, where it has any, its translations.
+const langInfo = (L) => [['Explanation language', L.base]].concat(L.more ? [['Translations', L.more]] : []);
 // A module's picture, in its units, 96 × 30: the same as on the tracing paper of its task.
 function picOf(pic) {
   if (pic === 'matches') {
@@ -4308,7 +4323,7 @@ const dbgUsd = (x) => '$' + (x < 0.01 ? x.toFixed(5) : x.toFixed(4));
 const dbgNum = (n) => n.toLocaleString('en-US');
 
 // Settings (RUN.md, T305): a profile's choices as a new profile has them, and the glyphs of the rows' tiles, drawn white on their colour.
-const ST_FORM = { hints: 'where', voice: true, speed: 'normal', keep: false };
+const ST_FORM = { lang: 'en', hints: 'where', voice: true, speed: 'normal', keep: false };
 const ST_ICON = {
   device: 'M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM11 18h2',
   globe: 'M12 3a9 9 0 1 0 .01 0zM3.5 12h17M12 3c2.4 2.6 3.5 5.6 3.5 9s-1.1 6.4-3.5 9M12 3c-2.4 2.6-3.5 5.6-3.5 9s1.1 6.4 3.5 9',
@@ -4781,8 +4796,8 @@ class Component extends DCLogic {
   // The solving steps of a task: its own, or its lesson's (concepts 7).
   stepsOf(st) { st = st || this.state; const g = this.segNow(st); return (g && g.steps) || this.lesNow(st).steps; }
   taskNo(st) { st = st || this.state; const L = this.lesNow(st), ts = L.segs.filter((g) => g.k === 'task'); return { n: ts.indexOf(this.segNow(st)) + 1, of: ts.length }; }
-  // A child's tutor, epic E4 of app: neutral and without a name, as an adult's (О-13); a child's profile changes only
-  // what the panel lets the child do — the microphone a grown-up turns on, no report, the hint mode a grown-up sets.
+  // A child's tutor, epic E4 of app: neutral and without a name, as an adult's (О-13); on a child's profile the panel
+  // lets the child do less — the microphone a grown-up turns on, no report, the hint mode a grown-up sets — and speaks to a child.
   isChild(st) { st = st || this.state; return st.slice === 'later' && st.learner !== 'owner'; }
 
   ctx(st) {
@@ -4809,7 +4824,7 @@ class Component extends DCLogic {
     // A task passed by with nothing said leaves no divider behind.
     if (list.length && list[list.length - 1].who === 'div') return list.slice(0, -1).concat(add);
     // On the page to pick from, the tutor takes a request about the frames alone, and says so (R165).
-    if (c.page) add.push({ id: this.mid++, who: 'tutor', text: 'Tell me which tasks to take from this page and how to split them: a column, a row, each example on its own. I only change the frames.' });
+    if (c.page) add.push({ id: this.mid++, who: 'tutor', text: 'Say which tasks to take from this page and how to split them: a column, a row, each example on its own. Only the frames change.' });
     // Home holds no work: the tutor says that it is an AI and where it helps.
     else if (c.home) this.homeLines(st).forEach((text) => add.push({ id: this.mid++, who: 'tutor', text }));
     // A task of a module opens on no line: that the tutor is an AI, Help says (R123); a task from paper says where hints come.
@@ -6529,6 +6544,9 @@ class Component extends DCLogic {
   // The module page over Subjects: the module's own data, a block drawn only where the module has data for it — the header,
   // Information and, on a connected module, Disconnect always. A grade of the course shows the olympiad module's description,
   // examples and skills, as the demo has no module of the course; its title, version, connection and progress are the grade's.
+  modLangs(s, name) {
+    return (s.modLangs || {})[name] || PAGES[name].langs;
+  }
   pageVals(s, PH, cards) {
     const key = s.modPage;
     if (!key) return { on: false };
@@ -6536,6 +6554,7 @@ class Component extends DCLogic {
     if (key === 'course') return this.coursePageVals(s, PH);
     const grade = COURSE.grades.find((g) => 'grade:' + g.n === key) || null, card = grade ? null : cards.find((c) => c.name === key);
     const base = grade ? COURSE.base : key, d = PAGES[base], on = grade ? conn.includes(grade.n) : card.own;
+    const L = langsOf(grade ? COURSE.langs : this.modLangs(s, base));
     const bands = grade ? ['Grade ' + grade.n] : d.bands, banded = bands.length > 1;
     // The skills by tier, with the profile's state on a connected module — none on the fixed set, whose tasks master no skill — and each one's count of tasks.
     const WORD = { mastered: 'Mastered', 'time-to-review': 'Time to review', 'in-progress': 'In progress', 'ready-to-start': 'Ready to start', locked: 'Locked' };
@@ -6559,7 +6578,7 @@ class Component extends DCLogic {
     const facts = (banded ? [['Bands', String(bands.length), bands.map((b, j) => (j ? b.replace(/^Grades /, '') : b)).join(' · ')]] : []).concat([
       ['Skills', String(skillsN), 'in ' + tiers.length + (tiers.length === 1 ? ' tier' : ' tiers')], ['Tasks', String(tasksN), d.tasksSub || 'difficulty 1–5']],
       lessons ? [['Lessons', String(lessons), lessons === 1 ? 'with a worked example' : 'with worked examples']] : [],
-      [grade ? ['For', 'Grade ' + grade.n, ''] : ['For', d.forK, d.forSub], ['Language', d.lang[0], d.lang[1]]]).map(([k, v, sub]) => ({ k, v, sub }));
+      [grade ? ['For', 'Grade ' + grade.n, ''] : ['For', d.forK, d.forSub], [L.cap, L.codes, L.names]]).map(([k, v, sub]) => ({ k, v, sub }));
     // The profile's progress: those to review count as mastered, as for a grade of the course; the fixed set counts its tasks solved.
     let progress = '';
     if (on && grade) progress = 'Mastered ' + masteredOf(grade) + ' of ' + grade.skills + ' · in progress: ' + grade.sk[2];
@@ -6582,7 +6601,7 @@ class Component extends DCLogic {
     return { on: true, loading: !!s.pageLoading, ready: !s.pageLoading, name: grade ? 'Olympiad Maths, grade ' + grade.n : key,
       ic: grade ? grade.ic : card.ic,
       tagline: grade ? 'Olympiad problems for grade ' + grade.n + ', which AI writes from the idea of each topic.' : d.tagline,
-      line: grade ? 'Mathematics · Grade ' + grade.n + ' · Adaptive · English' : d.line, isOn: on, isOff: !on, progress,
+      line: (grade ? 'Mathematics · Grade ' + grade.n + ' · Adaptive' : d.line) + ' · ' + L.names, langNote: L.note, isOn: on, isOff: !on, progress,
       // The skill map of a connected module; the check board has none of its own.
       hasMap: on && base !== BOARD_MOD.name,
       facts, factCols: PH ? cols(facts.length, facts.length === 4 ? 2 : 3) : cols(facts.length, 6),
@@ -6591,7 +6610,7 @@ class Component extends DCLogic {
       hasEx: examples.length > 0, examples, exSub: banded ? 'one for each band' : '',
       skillsHead: 'What it teaches · ' + skillsN + (skillsN === 1 ? ' skill' : ' skills'), tiers,
       legend: Object.keys(WORD).filter((k) => shown.has(k)).map((st) => ({ st, word: WORD[st] })),
-      info: (grade ? [['Version', grade.ver], ['Authors', 'The NovaTrail authors'], ['License', 'Apache-2.0'], ['For', 'Under 13 · grade ' + grade.n], ['Explanation language', 'English']] : d.info).map(([k, v]) => ({ k, v })),
+      info: (grade ? [['Version', grade.ver], ['Authors', 'The NovaTrail authors'], ['License', 'Apache-2.0'], ['For', 'Under 13 · grade ' + grade.n]] : d.info).concat(langInfo(L)).map(([k, v]) => ({ k, v })),
       infoCols: PH ? cols(1, 1) : cols(3, 3),
       isModule: true, isCourse: false, backName: s.pageFrom === 'course' ? COURSE.name : 'Subjects',
       back: () => this.setState({ ...SHUT, ...(s.pageFrom ? { modPage: s.pageFrom } : {}) }), go: () => (this.setState({ ...SHUT }), open()),
@@ -6612,14 +6631,15 @@ class Component extends DCLogic {
     const SHUT = HOME_SHUT, conn = s.courseConn || [], n = COURSE.grades.length;
     const skills = COURSE.grades.reduce((a, g) => a + g.skills, 0);
     const cols = (k, most) => 'repeat(' + Math.min(k, most) + ', minmax(0, 1fr))';
-    const facts = [['Grades', String(n), 'a module each'], ['Skills', String(skills), 'in ' + n + ' grades'], ['For', 'Grades 1–6', ''], ['Language', 'EN', 'English']]
+    const L = langsOf(COURSE.langs);
+    const facts = [['Grades', String(n), 'a module each'], ['Skills', String(skills), 'in ' + n + ' grades'], ['For', 'Grades 1–6', ''], [L.cap, L.codes, L.names]]
       .map(([k, v, sub]) => ({ k, v, sub }));
     const back = () => this.setState({ ...SHUT });
     return { on: true, loading: false, ready: true, isModule: false, isCourse: true, name: COURSE.name, ic: COURSE.ic,
-      line: 'Mathematics · Grades 1–6 · Adaptive · Evolving · English', progress: conn.length + ' of ' + n + ' grades connected',
+      line: 'Mathematics · Grades 1–6 · Adaptive · Evolving · ' + L.names, langNote: '', progress: conn.length + ' of ' + n + ' grades connected',
       facts, factCols: PH ? cols(facts.length, 2) : cols(facts.length, 6), desc: [{ t: COURSE.desc }], gradesHead: 'Grades · ' + n,
-      // What a course says of itself: its ID, version, grades and language; the authors and the license are each grade's module's, on its page and in its Connect.
-      info: [['Course', COURSE.id], ['Version', COURSE.ver], ['Grades', '1–6, a module each'], ['Explanation language', 'English']].map(([k, v]) => ({ k, v })),
+      // What a course says of itself: its ID, version, grades and languages; the authors and the license are each grade's module's, on its page and in its Connect.
+      info: [['Course', COURSE.id], ['Version', COURSE.ver], ['Grades', '1–6, a module each']].concat(langInfo(L)).map(([k, v]) => ({ k, v })),
       infoCols: PH ? cols(1, 1) : cols(2, 2), hasMap: false, backName: 'Subjects', back,
       down: (e) => { this.edgeX = e.clientX - e.currentTarget.getBoundingClientRect().left < 24 ? e.clientX : null; },
       up: (e) => { if (this.edgeX != null && e.clientX - this.edgeX > 72) back(); this.edgeX = null; },
@@ -6663,7 +6683,8 @@ class Component extends DCLogic {
       const total = a.skills, shown = a.chips.length, sk = m.sk || a.sk || [0, 0, 0, 0, 0];
       const tiers = a.tiers || (MAPS[m.name] ? MAPS[m.name].tiers.map((name, t) => ({ name: name.toUpperCase(), skills: MAPS[m.name].skills.filter((k) => k.t === t).map((k) => k.name) })) : []);
       const progress = !own ? '' : masteredOf({ sk }) + ' of ' + total + ' mastered' + (sk[2] ? ' · ' + sk[2] + ' in progress' : '');
-      return { ...m, ...a, ...kinds, own, off: !own, map: toMap(m.name === BOARD.name ? MODS[0].name : m.name), mapAria: 'Skill map of ' + m.name,
+      const L = langsOf(this.modLangs(s, m.name));
+      return { ...m, ...a, ...kinds, own, off: !own, line: a.line + ' · ' + L.names, langNote: L.note, map: toMap(m.name === BOARD.name ? MODS[0].name : m.name), mapAria: 'Skill map of ' + m.name,
         skillsHead: 'SKILLS · ' + total, chips: a.chips.map((t) => ({ t })), rest: total > shown ? '+' + (total - shown) + ' more' : 'All',
         dots: sk.flatMap((n, i) => Array.from({ length: n }, () => ({ st: ST[i] }))),
         aria: 'All the skills: ' + STATES.map((x, i) => x[1] + ': ' + sk[i]).join(', '), progress,
@@ -6995,7 +7016,7 @@ class Component extends DCLogic {
     // The owner first, as the section lists the profiles.
     const all = this.profilesNow().slice().sort((a, b) => (b.owner ? 1 : 0) - (a.owner ? 1 : 0)), mine = all[0];
     const sp = s.stPage || 'profile', who = all.find((p) => p.id === s.stWho) || mine;
-    const saved = { ...ST_FORM, ...(s.stSaved || {})[who.id] }, form = { ...saved, ...(s.stForm || {})[who.id] };
+    const saved = { ...ST_FORM, lang: who.lang || ST_FORM.lang, ...(s.stSaved || {})[who.id] }, form = { ...saved, ...(s.stForm || {})[who.id] };
     const dirty = Object.keys(form).some((k) => form[k] !== saved[k]);
     const set = (k, v) => () => this.setState({ stForm: { ...(this.state.stForm || {}), [who.id]: { ...(this.state.stForm || {})[who.id], [k]: v } }, stDone: false });
     // Where a press leads: the page of a row, the list on the phone, or out of the section; with a profile's changes not saved, the question first.
@@ -7007,11 +7028,11 @@ class Component extends DCLogic {
       : { bg: '#0071E3', fg: '#FFFFFF', valFg: 'rgba(255,255,255,0.85)', chevFg: 'rgba(255,255,255,0.7)', subFg: 'rgba(255,255,255,0.85)', cur: 'page' });
     const dev = this.devName();
     // Each row says what it is, so that the template asks no value it lacks.
-    const R = { isNav: false, isCheck: false, isSwitch: false, isSeg: false, isBar: false, isInfo: false, isField: false, isAction: false, icon: '', tile: '', sub: '', value: '' };
+    const R = { isNav: false, isCheck: false, isSwitch: false, isSeg: false, isBar: false, isInfo: false, isField: false, isAction: false, icon: '', tile: '', sub: '', value: '', lang: 'en' };
     const info = (label, sub, icon, tile) => ({ ...R, isInfo: true, label, sub, icon, tile });
     const act = (label, fg, go) => ({ ...R, isAction: true, label, fg, go });
     const nav = (label, value, go, icon, tile) => ({ ...R, isNav: true, label, value: value || '', go: go || (() => {}), icon: icon || '', tile: tile || '' });
-    const check = (label, sub, on, go) => ({ ...R, isCheck: true, label, sub, on, tickVis: on ? 'visible' : 'hidden', go });
+    const check = (label, sub, on, go, lang) => ({ ...R, isCheck: true, label, sub, on, tickVis: on ? 'visible' : 'hidden', go, lang: lang || 'en' });
     const sw = (label, on, go) => ({ ...R, isSwitch: true, label, on, swBg: on ? '#248A3D' : '#D1D1D6', swRing: on ? 'none' : 'inset 0 0 0 1px #8E8E93', swX: on ? 22 : 2, go });
     const seg = (label, opts) => ({ ...R, isSeg: true, label, opts: opts.map(([l, on, go]) => ({ label: l, on, go, bg: on ? '#FFFFFF' : 'transparent', sh: on ? '0 1px 3px rgba(0,0,0,0.14)' : 'none', fw: on ? '600' : '400' })) });
     const g = (head, rows, foot) => ({ head, rows, foot });
@@ -7038,6 +7059,10 @@ class Component extends DCLogic {
           g('', [nav('Age and country', (COUNTRIES.find((c) => c[0] === who.country) || COUNTRIES[0])[1], () => this.startAge(who.id, 'settings'))],
             who.due ? 'A year has passed since the age was given: give it again. Only the age category is kept, never the age.'
               : 'Only the age category is kept, never the age. Give it again when the country changes.')] : []).concat([
+          // The language of the profile's screens and of a module's texts on them, which a grown-up sets here alone: a learner has no switch.
+          g('Language', LANGS.map(([id, label]) => check(label, '', form.lang === id, set('lang', id), id)),
+            (who.owner ? 'Your' : who.name + '’s') + ' screens and a module’s texts are in it; a module without it is in its explanation language.'
+              + (child ? ' ' + who.name + ' has no switch of their own.' : '')),
           g('Hints', [check('Questions only', 'The tutor asks about a step of the work', form.hints === 'questions', set('hints', 'questions')),
             check('Show where', 'After “Not yet” the tutor also underlines where the mistake is — and corrects nothing', form.hints === 'where', set('hints', 'where'))]),
         ]).concat([
@@ -7068,7 +7093,8 @@ class Component extends DCLogic {
         g('On this ' + dev, all.map((p) => nav(p.name, p.owner ? '12 works · 3 pages' : '4 works'))), 
         g('', [{ ...R, isAction: true, label: 'Erase this ' + dev + '’s data', fg: '#D70015', go: () => {} }], 'Works whose profile does not keep them on the server are only here, and go with them.')] },
       language: { title: 'Language', groups: [
-        g('', [check('English', '', true, () => {}), check('Русский', '', false, () => {})], 'Every screen of this ' + dev + ' is in it, a learner’s too.')] },
+        g('', [check('English', '', true, () => {}, 'en'), check('Русский', '', false, () => {}, 'ru')],
+          'Sign-in, choosing the learner and Settings on this ' + dev + ' are in it. A learner’s screens are in the language of their profile, set on its page.')] },
       key: (() => {
         const on = !!s.stKeyOn, keep = !!s.stKeyKeep, text = s.stKeyText || '';
         const about = g('About the key', [
