@@ -61,9 +61,53 @@ The last done epic is E53, [docs/plan/E53.md](docs/plan/E53.md).
 
 **Решено при разбиении** (рекомендации, автор может поменять):
 - путь 1 класса без изменений: замыслы тем, решатели и сцены `picture-kit`, эталоны, пулы, ворота-программы и два агента — слепое решение и оригинальность —, вердикт автора у каждой задачи; переписывается только то, что в R181 и карточках говорит «1 класс»;
-- темы выбирает автор по исследованию олимпиад 2 класса — T800, как E39 выбирал новые темы 1 класса; разбиение пулов и переводов по темам ниже — на 30 тем, иное число тем меняет диапазоны в T800;
+- темы выбирает автор по исследованию олимпиад 2 класса — T800, как E39 выбирал новые темы 1 класса; разбиение пулов и переводов по темам ниже — на 30 тем, иное число тем меняет диапазоны T804–T811;
 - уроки по ступеням и задачи на виджете 2 класса — не здесь, а эпик E55 таблицы 2: у 1 класса уроки тоже пришли после задач (E38, E49, E50); без урока навык учится задачами;
 - классы не связываются: граф 2 класса не называет навыков 1 класса, О-30 остаётся открытым.
+
+**Исследование (2026-12-21)** — типы задач олимпиад 2 класса по работам, прочитанным целиком, 21 вариант, 271 задача:
+- «Смарт Кенгуру» 2 класса 2021, 2023–2026 — <https://files.mathkang.ru/2026/2_2026.pdf>, `2025/2_2025.pdf`, `2024/2-2024.pdf`, `2023/2-2023.pdf`, `2021/2_2021.pdf`;
+- Kangaroo Pre-Ecolier: международный 2021 (<https://www.mentalup.co/img/blog/kangaroo-questions/2021_Grade-1-2.pdf>), Пакистан 2023 (<https://ikmc.kangaroo.org.pk/uploads/ikmc/documents/8-PreEcolier_compressed.pdf>), Швеция Milou 2024 и 2025 (<https://ncm.gu.se/media/namnaren/kanguru/2024/problem_facit/K2024_milou_problem.pdf>, <https://ncm.gu.se/media/namnaren/kanguru/2025/problem_7769/2025_milou_problem.pdf>), Норвегия 2024–2026 (matematikksenteret.no); образцы Math Kangaroo USA 2024 и Noetic 2 класса;
+- олимпиада лаборатории «2×2» 2 класса 2023–2025 (<https://mathbaby.ru/sites/default/files/olimpiada2023_2klass_resh.pdf>, `olimpiada2025_2klass_resh.pdf`, 2024 — <https://nnov.hse.ru/mirror/pubs/share/896533498.pdf>), «Бельчонок» 2023/24 (<https://dovuz.sfu.ru/upload/iblock/55d/hvzxe170zzcb5l29ocr3c14qkeemy9h4.pdf>), три школьных тура 2 класса;
+- задачи MathTrail 1–2 класса — `mathtrail-standalone` 8f61025e, `content/examples`: 214 задач в 10 темах — суммы-хитрости, перебор, столбы и распилы, порядок, чётность и чередование, «наверняка», календарь, часы, фигуры, кубик;
+- не открылись: полные варианты Math Kangaroo USA и Noetic — платные, Эстония — 403, сборники Узоровой и Нефёдовой — только в магазинах.
+
+Чаще всего: повороты и зеркала; длины, линейки и периметр; счёт в картинке; равные группы, удвоение и половина; наложение и слои; детали; больше, меньше, уравнять; порядок и места; разряды и цифры; цепочки действий и обратный ход; лабиринты и маршруты; признаки и круги Венна; пропущенные цифры; равные суммы; весы. Редко: часы и календарь, ноги и головы, столбы, возраст, правда и ложь — у «2×2» каждый год. Ни в одном варианте: переливания, развёртки куба, кости и домино, игры с выигрышным ходом. Числа до 100; умножения нет — повторное сложение по 2, 3, 5 и 10 и половина; условие — 5–30 слов у «Кенгуру», 15–50 у российских олимпиад; картинка у 67 % задач. Для каждой темы у `picture-kit` есть вид, у большинства — со сценами 2 класса; чего нет — в таблице.
+
+**Решено автором (2026-12-21):** 30 тем в три яруса, 11 / 10 / 9, по таблице ниже; её порядок — номера тем в задачах T804–T811; тема, продолжающая тему 1 класса, носит её ID — навыки модулей независимы, — новых тем восемь; пределы чтения 2 класса — 15 слов в предложении, 50 в условии, числа до 100, уровень чтения 4; задач с картинкой не меньше 70 %; новых видов `picture-kit` нет; чего ему недостаёт — недостающие решатели, вопросы и сцены 2 класса в последнем столбце — делает T802. Из тем 1 класса во 2-й не идут `positions`, `dominoes`, `matchsticks`, `sure-to-get`; `count-objects` — в `figure-counting` и `layers`, `cubes-and-dice` — в `views`, `ciphers` — в `missing-digits`, `rows-and-columns` — в `number-puzzles`.
+
+| № | Тема | Название | Ярус | Предпосылки | Виды картинок | Чего нет у `picture-kit` для 2 класса |
+|---|---|---|---|---|---|---|
+| 1 | `balance` | Balances and swaps | 1 | — | `balance` | — |
+| 2 | `digits` | Tens, ones and digits | 1 | — | `bits`, `column` | сцены `bits` 2 класса; вопросы разрядов и цифр; решатель `column` |
+| 3 | `patterns` | What comes in place 27 | 1 | — | `necklace`, `line`, `tiles`, `choices` | — |
+| 4 | `attributes` | Sorting by signs | 1 | — | `features`, `venn`, `branches` | решатели `venn` и `branches` |
+| 5 | `lengths` | Lengths, rulers and perimeter | 1 | — | `gauges`, `plane`, `map`, `dotgrid` | решатели `gauges` и `plane`; вопросы длин у `map` и `dotgrid` |
+| 6 | `figure-counting` | Shapes to count | 1 | — | `countfig`, `dotgrid`, `grid` | — |
+| 7 | `pieces` | Pieces that fit | 1 | — | `pieces`, `tangram`, `tiles`, `choices` | — |
+| 8 | `layers` | What lies on top | 1 | — | `layers`, `overlay` | — |
+| 9 | `mirror-and-turn` | Mirrors, folds and turns | 1 | — | `figure`, `fold`, `overlay`, `tiles`, `choices` | вопрос поворота у `tiles` |
+| 10 | `views` | Cube buildings and views | 1 | — | `cubes`, `views`, `solids` | сцены `views` 2 класса; решатель `solids` |
+| 11 | `paths` | Mazes, routes and arrows | 1 | — | `grid`, `commands`, `streets` | — |
+| 12 | `compare-groups` | More, fewer, make it equal | 2 | `digits`, `attributes` | `groups`, `containers` | вопрос «уравнять»; решатель `containers` |
+| 13 | `equal-groups` | Equal groups, doubles and halves | 2 | `digits`, `patterns` | `groups`, `fraction` | вопросы равных групп; решатель `fraction` |
+| 14 | `ordering` | Places, order and swaps | 2 | `balance`, `lengths` | `line` | вопрос обменов |
+| 15 | `shape-sums` | Shapes stand for numbers | 2 | `balance`, `digits` | `shapes`, `balance` | — |
+| 16 | `number-puzzles` | Walls, magic and equal sums | 2 | `digits` | `pyramid`, `magic`, `target` | — |
+| 17 | `rules` | Number chains, forwards and back | 2 | `digits`, `patterns` | `machine`, `states` | сцены 2 класса; обратный ход |
+| 18 | `clocks` | Clock times and durations | 2 | `digits` | `clock` | — |
+| 19 | `calendar` | Dates and days of the week | 2 | `digits`, `patterns` | `calendar` | — |
+| 20 | `cutting` | Equal parts and squares | 2 | `figure-counting`, `pieces` | `cut`, `shade`, `dotgrid`, `grid` | сцены `cut` и `shade` 2 класса; вопрос равных частей у `dotgrid` и `grid` |
+| 21 | `posts-and-gaps` | Posts, gaps and cuts | 2 | `lengths` | `line`, `necklace` | — |
+| 22 | `coins` | Prices, coins and points | 3 | `digits`, `equal-groups` | `coins`, `target` | — |
+| 23 | `legs-and-ears` | Heads, legs and wheels | 3 | `equal-groups` | `groups` | — |
+| 24 | `who-has-what` | Who has what | 3 | `attributes`, `ordering` | `puzzlegrid`, `line`, `features` | сцены `puzzlegrid` 2 класса |
+| 25 | `missing-digits` | Missing digits and letter sums | 3 | `number-puzzles`, `shape-sums` | `column`, `codes` | решатель `column`; сцены `codes` 2 класса |
+| 26 | `enumeration` | How many ways | 3 | `figure-counting`, `ordering` | `groups`, `streets`, `choices` | — |
+| 27 | `alternation` | Even and odd, taking turns | 3 | `patterns`, `equal-groups` | `line`, `necklace`, `round`, `gears` | — |
+| 28 | `true-and-false` | Who tells the truth | 3 | `attributes`, `ordering` | `signs` | — |
+| 29 | `ages` | How old | 3 | `compare-groups`, `rules` | своего вида нет | решатель по данным |
+| 30 | `round` | Places round a circle | 3 | `ordering`, `patterns` | `round` | — |
 
 **Общее для задач:**
 - задача через репозитории (R166): ветка `e54` в `spec`, `modules`, `picture-kit` и в каждом репозитории, что тронет стенд; клоны — `xrepo up e54 modules picture-kit`, стенду — ещё `api app canvas`; учёт — в `.epics/e54/spec`;
@@ -76,7 +120,7 @@ The last done epic is E53, [docs/plan/E53.md](docs/plan/E53.md).
 
 | Status | ID | Task | Who | Plan | Depends on |
 |---|---|---|---|---|---|
-| [ ] | T800 | `spec`: 2 класс — исследование олимпиад, темы, пределы чтения; R181 на курс | я + Claude | да | — |
+| [x] | T800 | `spec`: 2 класс — исследование олимпиад, темы, пределы чтения; R181 на курс | я + Claude | да | — |
 | [ ] | T801 | `modules`: источник 2 класса — правила, ворота, замыслы тем, каталоги, граф навыков | Claude, проверяю я | — | T800 |
 | [ ] | T802 | `picture-kit`: сцены и решатели тем 2 класса | Claude | — | T801 |
 | [ ] | T803 | `modules`: эталонные задачи тем 2 класса | Claude, проверяю я | — | T802 |
@@ -92,21 +136,6 @@ The last done epic is E53, [docs/plan/E53.md](docs/plan/E53.md).
 | [ ] | T813 | Стенд: обход 2 класса на двух языках, правка найденного | Claude | — | T812 |
 | [ ] | T814 | Автор проходит 2 класс на стенде | я + Claude | — | T813 |
 | [ ] | T815 | Закрытие эпика: гейт, отгрузка, деплой, учёт, замер | я + Claude | — | T814 |
-
-#### T800. `spec`: 2 класс — исследование олимпиад, темы, пределы чтения; R181 на курс
-
-- **Цель:** автор выбрал темы 2 класса — ID, название, ярус, предпосылки, виды картинок каждой — и подтвердил пределы чтения; решения и карточки говорят, что 2 класс пишется тем же путём, что 1-й.
-- **Сделать:**
-  - исследование, как в E39 (архив `docs/plan/E39.md`, «Исследование»): типы задач олимпиад 2 класса по работам, прочитанным целиком, — «Кенгуру» 2 класса (mathkang.ru) и Pre-Ecolier, Math Kangaroo USA уровня 1–2, сборники для 1–4 классов; задачи MathTrail 2 класса — клон во временную папку (RULES.md, Citations); что чаще повторяется, что редко или выше 2 класса;
-  - что из 30 тем 1 класса продолжается во 2 классе на его уровне — числа до 100, длиннее цепочки, больше условий, — и что ново: E39 отложил для старших классов правду и ложь, переливания, возраст и родство, чётность, развёртки куба; слоган заглушки обещает «чёт и нечет, простую логику и первый перебор»;
-  - список ≈30 тем в три яруса по предпосылкам — таблицей в описании эпика, как в E39: ID, название, ярус, предпосылки, виды `picture-kit` и чего у вида нет для 2 класса;
-  - пределы чтения 2 класса — предложение `course.md` `modules`: 15 слов в предложении, 50 в условии, числа до 100, уровень чтения 4; доля картинок 70 % (R181) — автор подтверждает или меняет;
-  - R181 — переписать на месте на класс курса: 1 и 2 классы пишутся одним путём, пределы чтения каждого класса — в его `gates.json`; `docs/architecture.md` — карточка `modules` (у остальных классов «a stub task each» — теперь кроме 2-го) и `picture-kit`, если её меняет T802; `docs/product.md` — где о курсе говорится только о 1 классе.
-- **Решить при планировании** (вариантами, с рекомендацией): число тем — если не 30, переписать диапазоны T804–T811 в таблице 1; тема 1 класса во 2 классе — тот же ID и продолжение идеи на большем уровне (рекомендую: навыки модулей независимы, ID в модуле свой) или новое имя.
-- **Не делать:** связь классов (О-30) — граф 2 класса не называет навыков 1 класса; уроки 2 класса — E55; ни одного текста олимпиады или MathTrail — только идеи.
-- **Мой шаг:** выбрать темы, подтвердить пределы чтения и долю картинок.
-- **Как проверить:** `just docs-check`; `/code-review high`.
-- **Разделы:** R178, R181, R183; О-30; `docs/architecture.md` — карточки `modules`, `picture-kit`; `modules` — `sources/olympiad-tasks/course.md`, `sources/olympiad-tasks-1/module.md`.
 
 #### T801. `modules`: источник 2 класса — правила, ворота, замыслы тем, каталоги, граф навыков
 
@@ -139,7 +168,7 @@ The last done epic is E53, [docs/plan/E53.md](docs/plan/E53.md).
 
 #### T804. `modules`: пулы 2 класса — темы 1–6
 
-- **Цель:** у тем 1–6 2 класса (по алфавиту `sources/olympiad-tasks-2/topics/`) по ≈20 задач, каждая прошла ворота и одобрена автором.
+- **Цель:** у тем 1–6 2 класса (по порядку таблицы тем в описании эпика) по ≈20 задач, каждая прошла ворота и одобрена автором.
 - **Сделать:** `topics/<тема>.tasks.json` — агент на тему, из замысла и эталонов, на несколько задач больше пула; ворота-программы, слепое решение, оригинальность; трудности 1–5 в каждой теме, больше всего 2 и 3; доля картинок темы — по её шапке; не прошедшее — правка или `drop` с ID в `retired.json`; страница проверки.
 - **Мой шаг:** «годятся» или правки на странице проверки.
 - **Как проверить:** ворота зелёные у всех задач тем; вердикт автора у каждой; отчёт доли картинок и трудностей по темам; `xrepo test modules --epic e54`.
