@@ -272,6 +272,8 @@ test("test runs widgets' one Vitest without --project and modules' node --test, 
   assert.ok(w.calls("just").some((c) => c.recipe === "_tasks-install" && c.cwd === path.join(dir, "modules")));
   assert.ok(w.h.dockerCalls().at(-1).includes("./test/a.test.mjs"));
   assert.match((await run(w, ["xrepo", "test", "modules", "--browser"])).err, /--browser: modules has no Vitest of its own/);
+  // picture-kit has none either: its tests import the sources, so no build comes first.
+  assert.deepEqual(quickCheckOf(dir, "picture-kit", []), { script: 'JUST="$(command -v just)" exec node --test "$@"', args: ["test/**/*.test.ts"], npm: true });
 });
 
 test("down keeps a clone with work not in main, removes the others, keeps the README and notes, and pulls the host's clones on a clean main", async (t) => {
