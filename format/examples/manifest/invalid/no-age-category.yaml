@@ -1,5 +1,5 @@
 # error: minItems at #/audience/age_categories
-module_format_version: "0.9"
+module_format_version: "0.10"
 id: example/number-puzzles
 version: "0.1.0"
 title: Number puzzles

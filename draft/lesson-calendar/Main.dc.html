@@ -165,8 +165,8 @@ body{margin:0}
 <div style="display: flex; align-items: center; gap: 10px">
 <span style="flex: none; width: {{L.avatar}}px; height: {{L.avatar}}px; border-radius: 50%; overflow: hidden; display: flex"><svg width="{{L.avatar}}" height="{{L.avatar}}" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#FFE3C2"></circle><path d="M7.5 6.5L17 13l-7.5 6.5z" fill="#F76707"></path><path d="M32.5 6.5L23 13l7.5 6.5z" fill="#F76707"></path><path d="M9.4 9.7l5.1 3.6-4 3.5z" fill="#FFD8A8"></path><path d="M30.6 9.7l-5.1 3.6 4 3.5z" fill="#FFD8A8"></path><path d="M7 20.5C7 14.5 12.5 11.5 20 11.5s13 3 13 9c0 6.5-6 12-13 12s-13-5.5-13-12z" fill="#F76707"></path><path d="M7.6 22.5c3.9-.5 8.9 1.5 12.4 6 3.5-4.5 8.5-6.5 12.4-6-1.4 6-6.4 10-12.4 10s-11-4-12.4-10z" fill="#FFFFFF"></path><circle cx="15" cy="20.3" r="1.7" fill="#1D1D1F"></circle><circle cx="25" cy="20.3" r="1.7" fill="#1D1D1F"></circle><ellipse cx="20" cy="28.4" rx="1.9" ry="1.4" fill="#1D1D1F"></ellipse></svg></span>
 <div style="flex: 1; min-width: 0; display: flex; flex-direction: column">
-<span style="font-size: 17px; font-weight: 700; line-height: 20px">Пип</span>
-<span style="font-size: 12.5px; line-height: 16px; color: #6E6E73">{{v.pipSub}}</span>
+<span style="font-size: 17px; font-weight: 700; line-height: 20px">Наставник</span>
+<span style="font-size: 12.5px; line-height: 16px; color: #6E6E73">{{v.cueSub}}</span>
 </div>
 <button type="button" aria-label="Прочитать вслух" style="flex: none; width: 44px; height: 44px; border: 0; border-radius: 22px; background: rgba(0,113,227,0.10); color: #0071E3; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"></path><path d="M15.5 9.2a4 4 0 0 1 0 5.6"></path><path d="M18.2 6.6a7.6 7.6 0 0 1 0 10.8"></path></svg></button>
 </div>
@@ -365,7 +365,7 @@ function sceneOf(s) {
 // The days from the peg's start to today: 1 where it starts on yesterday's sheet, -1 on tomorrow's.
 var toToday = function (sc) { var on = ((placeOf(sc.today) - placeOf(sc.start)) % 7 + 7) % 7; return on === 1 ? 1 : (on === 6 ? -1 : 0); };
 
-// The fork's options, picks of Pip's panel: each the move hop {by}, which hops the peg from yesterday's sheet,
+// The fork's options, picks of the tutor's panel: each the move hop {by}, which hops the peg from yesterday's sheet,
 // fades its start and numbers each hop by the days its landing lies from today.
 var FORKS = [
   { text: 'From Monday, 2 days on', by: 2, right: false, say: 'Monday was yesterday. The peg stands on Wednesday — only 1 day after today.' },
@@ -929,7 +929,7 @@ class Component extends DCLogic {
     if (s.stage === 'fork' && s.step === 1 && s.forkPick !== null) {
       var fp = FORKS[s.forkPick];
       s.ok = fp.right;
-      // An option picked says its words as a line of Pip, under the step's lines, its button tinted: no verdict.
+      // An option picked says its words as a line of the lesson, under the step's lines, its button tinted: no verdict.
       s.verdict = null;
     }
 
@@ -994,7 +994,7 @@ class Component extends DCLogic {
       showFigure: false, showThumbs: false, thumbs: [], showSigns: false, signs: [],
       showTrick: false, widgetAria: '', isEnd: isEnd, notEnd: !isEnd, showOpts: false, optsOpen: false, optsOpenAttr: 'false', opts: [], toggleOpts: null,
       doneChips: ST.map(function (x) { return { text: x.name }; }),
-      pipSub: isEnd ? 'урок пройден' : ('ведёт урок · ' + cur.name),
+      cueSub: isEnd ? 'урок пройден' : ('ведёт урок · ' + cur.name),
       showSteps: false, stepN: s.step, stepOf: 4, stepBars: [], role: '', roleBg: '#E5F0FF', roleFg: '#0058B8',
       bubbles: [], callAdult: false,
       pointing: false, pointText: '', hasChoices: false, choicesCaption: '', choices: [], hasTold: false, tell: null, toldText: '', toldBg: '', toldFg: '', toldPressed: 'false'
@@ -1016,37 +1016,37 @@ class Component extends DCLogic {
     };
 
     var sc = sceneOf(s);
-    var pip = [], hintText = '', nextLabel = 'Дальше', nextOff = false, afterOk = [];
+    var cue = [], hintText = '', nextLabel = 'Дальше', nextOff = false, afterOk = [];
     var RIDDLE_STMT = 'Today is Friday. Granny Owl’s cake is ready 8 days after today. On which day of the week is it ready?';
 
     if (s.stage === 'riddle') {
       v.segs = plain(RIDDLE_STMT);
       v.instr = 'Tap the day you think the cake is ready.';
-      pip = ['I keep a wheel of the seven days on my wall, and my peg moves one day every morning. Granny Owl’s cake takes 8 days! Just guess — there is no score for this one.'];
+      cue = ['I keep a wheel of the seven days on my wall, and my peg moves one day every morning. Granny Owl’s cake takes 8 days! Just guess — there is no score for this one.'];
       nextOff = !s.ok;
       hintText = 'Which sheet says today?';
     }
 
     if (s.stage === 'key') {
       var stp = s.step;
-      v.segs = plain('Today is Saturday. Pip’s kite party is 10 days after today. On which day of the week is it?');
+      v.segs = plain('Today is Saturday. Tom’s kite party is 10 days after today. On which day of the week is it?');
       var KS = [
-        { role: 'Заметить', instr: 'Tap the day Pip stands on today.', pip: 'Find today first: that is where you stand, and where the count starts. Which day is it?', hint: 'Which sheet says today?' },
-        { role: 'Проба', instr: 'Tap a hop in every gap, from Saturday all the way round to Saturday.', pip: 'A week is seven days. Walk one whole week: tap the gap between two days for each day, and I’ll draw the hop.', hint: 'Hop from Saturday to the next day. Go on until you are on Saturday again.' },
-        { role: 'Вывод', instr: 'Tap the day of the party.', pip: 'Seven of the ten days are walked, and you stand on Saturday again. Three days are left. Where do they take you?', hint: 'Seven of the ten days are walked. Where does the next hop land?' },
-        { role: 'Запись', instr: 'Tap «+7» for a whole week, then «+1» for each day more.', pip: 'Now hop my peg, as in your notebook: «+7» walks a whole week at once, «+1» a day. I’ll number the hops and count the days.', hint: 'One tap of +7 walks a whole week.' }
+        { role: 'Заметить', instr: 'Tap the day Tom stands on today.', cue: 'Find today first: that is where you stand, and where the count starts. Which day is it?', hint: 'Which sheet says today?' },
+        { role: 'Проба', instr: 'Tap a hop in every gap, from Saturday all the way round to Saturday.', cue: 'A week is seven days. Walk one whole week: tap the gap between two days for each day, and I’ll draw the hop.', hint: 'Hop from Saturday to the next day. Go on until you are on Saturday again.' },
+        { role: 'Вывод', instr: 'Tap the day of the party.', cue: 'Seven of the ten days are walked, and you stand on Saturday again. Three days are left. Where do they take you?', hint: 'Seven of the ten days are walked. Where does the next hop land?' },
+        { role: 'Запись', instr: 'Tap «+7» for a whole week, then «+1» for each day more.', cue: 'Now hop my peg, as in your notebook: «+7» walks a whole week at once, «+1» a day. I’ll number the hops and count the days.', hint: 'One tap of +7 walks a whole week.' }
       ];
       var ks = KS[stp - 1];
-      v.instr = ks.instr; pip = [ks.pip]; hintText = ks.hint;
+      v.instr = ks.instr; cue = [ks.cue]; hintText = ks.hint;
       steps(4, KS.map(function (x) { return x.role; }), stp);
       nextLabel = stp < 4 ? 'Следующий шаг' : 'К развилке';
     }
 
     if (s.stage === 'fork') {
-      v.segs = plain('The sheet is from yesterday: Monday. Pip’s swim class is 2 days after today. On which day of the week is it?');
+      v.segs = plain('The sheet is from yesterday: Monday. Tom’s swim class is 2 days after today. On which day of the week is it?');
       if (s.step === 1) {
-        v.instr = 'Where do you start? Pick in Pip’s panel, and the peg shows you.';
-        pip = ['The sheet is yesterday’s. Where do we start counting the 2 days? Try one — the peg will show you.'];
+        v.instr = 'Where do you start? Pick in the tutor’s panel, and the peg shows you.';
+        cue = ['The sheet is yesterday’s. Where do we start counting the 2 days? Try one — the peg will show you.'];
         hintText = 'The sheet is yesterday. Which day is today?';
         v.hasChoices = true; v.choicesCaption = 'Выбор';
         v.choices = FORKS.map(function (f, j) {
@@ -1055,7 +1055,7 @@ class Component extends DCLogic {
         if (s.forkPick !== null) { afterOk.push(FORKS[s.forkPick].say); }
       } else {
         v.instr = 'Tap the day of the swim class.';
-        pip = ['From today, 2 days on — the peg shows the swim class. Which day is it?'];
+        cue = ['From today, 2 days on — the peg shows the swim class. Which day is it?'];
         hintText = 'Follow the peg: which day does it stand beside now?';
       }
       nextLabel = s.step === 1 ? 'Следующий шаг' : 'К задачам';
@@ -1066,7 +1066,7 @@ class Component extends DCLogic {
       v.ladder = [0, 1, 2, 3].map(function (j) { return { bg: j === 0 ? '#0071E3' : '#FFFFFF', ring: j > 0 ? 'inset 0 0 0 1.5px #C7C7CC' : 'none' }; });
       v.segs = plain('Today is Thursday. The school play is 12 days after today. On which day of the week is the play?');
       v.instr = 'Your hops and strokes are notes: the answer goes in the blue button.';
-      pip = ['Your turn. Hop the peg in your head or with the buttons. The answer goes in the blue button.'];
+      cue = ['Your turn. Hop the peg in your head or with the buttons. The answer goes in the blue button.'];
       nextOff = !s.ok;
       v.showOpts = true; v.optsOpen = !!s.opts; v.optsOpenAttr = s.opts ? 'true' : 'false';
       v.toggleOpts = function () { set({ opts: !s.opts }); };
@@ -1085,7 +1085,7 @@ class Component extends DCLogic {
         v.hasChoices = true; v.choicesCaption = 'Какой приём помог?';
         var TECH = [['look-for-pattern', 'Look for what repeats'], ['count-in-order', 'Count in order'], ['draw', 'Draw it']];
         v.choices = TECH.map(function (t) { return choice(t[1], s.tech === t[0], 'neutral', function () { set({ tech: t[0] }); }); });
-        if (s.tech) { pip = ['Good. That trick goes with you to the next task.']; }
+        if (s.tech) { cue = ['Good. That trick goes with you to the next task.']; }
       }
     }
 
@@ -1104,7 +1104,7 @@ class Component extends DCLogic {
           pressed: on ? 'true' : 'false', ring: on ? (j === 0 ? '0 0 0 3px #34C759' : '0 0 0 3px #FF9F0A') : '0 0 0 0.5px rgba(0,0,0,0.06)',
           pick: function () { set({ recog: j }); } };
       });
-      pip = ['Which task is like today’s? No need to solve it — just tap it.'];
+      cue = ['Which task is like today’s? No need to solve it — just tap it.'];
       nextOff = !s.ok;
       hintText = 'Look for days of the week, and days after or before today.';
       if (s.ok) {
@@ -1119,14 +1119,14 @@ class Component extends DCLogic {
         v.segs = plain(RIDDLE_STMT);
         // Шкатулка's steps have no role, so app draws no row of steps and no role chip, a trap's chip neither.
         var BS = [
-          { instr: 'Tap a hop in every gap: walk a whole week, from Friday round to Friday.', pip: 'The riddle’s wheel again! First walk a whole week: that is 7 of the cake’s 8 days.', hint: 'Hop from Friday to the next day. Go on until you are on Friday again.' },
-          { instr: 'Tap the day the cake is ready.', pip: 'A week is 7 days. The cake takes 8: which day is one more?', hint: 'A week on is Friday again. Where does one more hop land?' }
+          { instr: 'Tap a hop in every gap: walk a whole week, from Friday round to Friday.', cue: 'The riddle’s wheel again! First walk a whole week: that is 7 of the cake’s 8 days.', hint: 'Hop from Friday to the next day. Go on until you are on Friday again.' },
+          { instr: 'Tap the day the cake is ready.', cue: 'A week is 7 days. The cake takes 8: which day is one more?', hint: 'A week on is Friday again. Where does one more hop land?' }
         ];
         var bs = BS[s.step - 1];
-        v.instr = bs.instr; pip = [bs.pip]; hintText = bs.hint;
+        v.instr = bs.instr; cue = [bs.cue]; hintText = bs.hint;
         if (s.ok && s.step === 1) { nextLabel = 'Следующий шаг'; }
         if (s.ok && s.step === 2) {
-          pip = ['Why that day? Tell your grown-up — or choose the reason.'];
+          cue = ['Why that day? Tell your grown-up — or choose the reason.'];
           v.hasChoices = true; v.choicesCaption = 'Выбор';
           var EX = [['A week on is Friday again, then one more day.', 'right'], ['I count today too.', 'wrong'], ['8 days is one day on.', 'wrong'], ['I told my grown-up', 'right']];
           v.choices = EX.map(function (e, j) { return choice(e[0], s.explain === j, e[1], function () { set({ explain: j }); }); });
@@ -1141,7 +1141,7 @@ class Component extends DCLogic {
         v.segs = plain('Your trick box');
         v.hasInstr = false;
         v.showTrick = true;
-        pip = ['Look for what repeats works on a calendar too: the week repeats, so seven days on is the same day — jump a week, then hop the days left.'];
+        cue = ['Look for what repeats works on a calendar too: the week repeats, so seven days on is the same day — jump a week, then hop the days left.'];
       }
     }
 
@@ -1153,7 +1153,7 @@ class Component extends DCLogic {
       var progNow = self.progOf(s), hopsNow = self.hopsOf(s), chosenNow = self.chosenOf(s);
       var pegDay = dayAfter(sc.start, hopsNow), pegAt = laidDay(g, pegDay).peg;
       var takesNow = function (id) { return tapNow ? self.takesTap(s, id) : self.takesWidget(s, id); };
-      v.widgetAria = 'Виджет «Цикл», колесо дней: ' + sc.sheets.map(function (sh) { return 'листок ' + sh.tag + ' у ' + dayOf(sh.at).label; }).join(', ') + '; колышек Пипа у ' + dayOf(pegDay).label;
+      v.widgetAria = 'Виджет «Цикл», колесо дней: ' + sc.sheets.map(function (sh) { return 'листок ' + sh.tag + ' у ' + dayOf(sh.at).label; }).join(', ') + '; колышек у ' + dayOf(pegDay).label;
       G = Object.assign(G, { W: g.W, H: r1(g.H), hasSay: !!s.say, say: s.say || '' });
       var paths = [], texts = [], hits = [];
       var byId = {};
@@ -1228,18 +1228,18 @@ class Component extends DCLogic {
         if (j === 0 && d) {
           var p = byId[id];
           var at = p.kind === 'gap' ? p.gp.mid : (p.kind === 'peg' ? p.at : { x: p.box.x + p.box.w / 2, y: p.box.y });
-          G.tags.push({ x: r1(Math.max(54, Math.min(g.W - 54, at.x))), y: r1(Math.max(-8, at.y - 30)), text: 'Пип показывает', bg: '#0071E3' });
+          G.tags.push({ x: r1(Math.max(54, Math.min(g.W - 54, at.x))), y: r1(Math.max(-8, at.y - 30)), text: 'Подсказка', bg: '#0071E3' });
         }
       });
       G.marks = marks;
     }
 
-    if (isEnd) { pip = ['Well done! You walked the week round the wheel — seven days on is the same day — and hopped on from today.']; }
+    if (isEnd) { cue = ['Well done! You walked the week round the wheel — seven days on is the same day — and hopped on from today.']; }
 
-    v.bubbles = pip.map(function (t) { return { text: t }; });
+    v.bubbles = cue.map(function (t) { return { text: t }; });
     if (s.hint && hintText && !s.ok) { v.bubbles.push({ text: hintText }); }
     v.pointing = pointAt.length > 0;
-    v.pointText = 'макет · Пип вызвал у виджета highlight(' + pointAt.map(function (id) { return '"' + id + '"'; }).join(', ') + ')';
+    v.pointText = 'макет · наставник вызвал у виджета highlight(' + pointAt.map(function (id) { return '"' + id + '"'; }).join(', ') + ')';
 
     var V = s.verdict;
     var VC = { ok: ['#E3F5E8', '#1F7A35'], no: ['#FFF1EB', '#C93400'], info: ['#F2F2F7', '#6E6E73'], keep: ['#E5F0FF', '#0058B8'] };

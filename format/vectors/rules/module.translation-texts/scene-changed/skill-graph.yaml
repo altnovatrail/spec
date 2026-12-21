@@ -1,0 +1,8 @@
+# Two skills, each trained on a widget.
+skills:
+  attributes:
+    title: Things by their signs
+    assessability: verdict
+  folding:
+    title: Folding and painting
+    assessability: verdict

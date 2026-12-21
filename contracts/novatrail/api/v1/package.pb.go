@@ -97,8 +97,13 @@ type OpenView struct {
 	// The version of the module format the view is written in, MAJOR.MINOR: `app` reads a view of a
 	// version its build reads, and offers to reload for another.
 	ModuleFormatVersion string `protobuf:"bytes,2,opt,name=module_format_version,json=moduleFormatVersion,proto3" json:"module_format_version,omitempty"`
-	unknownFields       protoimpl.UnknownFields
-	sizeCache           protoimpl.SizeCache
+	// The text language of the view, its tag as the module's manifest writes it: the language of the
+	// translation that the request's language finds by the Lookup of RFC 4647, or the module's
+	// explanation language. The view is the part in that language, its translation laid over its base
+	// as the module format lays them: its IDs, keys and numbers are the same in every language.
+	TextLanguage  string `protobuf:"bytes,3,opt,name=text_language,json=textLanguage,proto3" json:"text_language,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *OpenView) Reset() {
@@ -145,13 +150,26 @@ func (x *OpenView) GetModuleFormatVersion() string {
 	return ""
 }
 
+func (x *OpenView) GetTextLanguage() string {
+	if x != nil {
+		return x.TextLanguage
+	}
+	return ""
+}
+
 // A request for the open view of a manifest.
 type GetManifestRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The package digest, `sha256:` and 64 lowercase hexadecimal digits.
 	PackageDigest string `protobuf:"bytes,1,opt,name=package_digest,json=packageDigest,proto3" json:"package_digest,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	// The language of the screen the texts stand on, a tag of BCP 47: the profile's interface
+	// language on a learner's screen, the device's in the section for adults and before a learner is
+	// chosen. The view is in the text language it finds among the module's languages, which
+	// `OpenView.text_language` names. Empty: the module's explanation language. A tag that is not
+	// well-formed gets `invalid_argument` with no `Refusal`.
+	ScreenLanguage string `protobuf:"bytes,2,opt,name=screen_language,json=screenLanguage,proto3" json:"screen_language,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *GetManifestRequest) Reset() {
@@ -187,6 +205,13 @@ func (*GetManifestRequest) Descriptor() ([]byte, []int) {
 func (x *GetManifestRequest) GetPackageDigest() string {
 	if x != nil {
 		return x.PackageDigest
+	}
+	return ""
+}
+
+func (x *GetManifestRequest) GetScreenLanguage() string {
+	if x != nil {
+		return x.ScreenLanguage
 	}
 	return ""
 }
@@ -274,8 +299,14 @@ type GetSkillGraphRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The package digest.
 	PackageDigest string `protobuf:"bytes,1,opt,name=package_digest,json=packageDigest,proto3" json:"package_digest,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	// The language of the screen the texts stand on, a tag of BCP 47: the profile's interface
+	// language on a learner's screen, the device's in the section for adults and before a learner is
+	// chosen. The view is in the text language it finds among the module's languages, which
+	// `OpenView.text_language` names. Empty: the module's explanation language. A tag that is not
+	// well-formed gets `invalid_argument` with no `Refusal`.
+	ScreenLanguage string `protobuf:"bytes,2,opt,name=screen_language,json=screenLanguage,proto3" json:"screen_language,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *GetSkillGraphRequest) Reset() {
@@ -311,6 +342,13 @@ func (*GetSkillGraphRequest) Descriptor() ([]byte, []int) {
 func (x *GetSkillGraphRequest) GetPackageDigest() string {
 	if x != nil {
 		return x.PackageDigest
+	}
+	return ""
+}
+
+func (x *GetSkillGraphRequest) GetScreenLanguage() string {
+	if x != nil {
+		return x.ScreenLanguage
 	}
 	return ""
 }
@@ -390,8 +428,14 @@ type GetTechniquesRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The package digest.
 	PackageDigest string `protobuf:"bytes,1,opt,name=package_digest,json=packageDigest,proto3" json:"package_digest,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	// The language of the screen the texts stand on, a tag of BCP 47: the profile's interface
+	// language on a learner's screen, the device's in the section for adults and before a learner is
+	// chosen. The view is in the text language it finds among the module's languages, which
+	// `OpenView.text_language` names. Empty: the module's explanation language. A tag that is not
+	// well-formed gets `invalid_argument` with no `Refusal`.
+	ScreenLanguage string `protobuf:"bytes,2,opt,name=screen_language,json=screenLanguage,proto3" json:"screen_language,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *GetTechniquesRequest) Reset() {
@@ -427,6 +471,13 @@ func (*GetTechniquesRequest) Descriptor() ([]byte, []int) {
 func (x *GetTechniquesRequest) GetPackageDigest() string {
 	if x != nil {
 		return x.PackageDigest
+	}
+	return ""
+}
+
+func (x *GetTechniquesRequest) GetScreenLanguage() string {
+	if x != nil {
+		return x.ScreenLanguage
 	}
 	return ""
 }
@@ -482,8 +533,14 @@ type GetClassesRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The package digest.
 	PackageDigest string `protobuf:"bytes,1,opt,name=package_digest,json=packageDigest,proto3" json:"package_digest,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	// The language of the screen the texts stand on, a tag of BCP 47: the profile's interface
+	// language on a learner's screen, the device's in the section for adults and before a learner is
+	// chosen. The view is in the text language it finds among the module's languages, which
+	// `OpenView.text_language` names. Empty: the module's explanation language. A tag that is not
+	// well-formed gets `invalid_argument` with no `Refusal`.
+	ScreenLanguage string `protobuf:"bytes,2,opt,name=screen_language,json=screenLanguage,proto3" json:"screen_language,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *GetClassesRequest) Reset() {
@@ -519,6 +576,13 @@ func (*GetClassesRequest) Descriptor() ([]byte, []int) {
 func (x *GetClassesRequest) GetPackageDigest() string {
 	if x != nil {
 		return x.PackageDigest
+	}
+	return ""
+}
+
+func (x *GetClassesRequest) GetScreenLanguage() string {
+	if x != nil {
+		return x.ScreenLanguage
 	}
 	return ""
 }
@@ -574,8 +638,14 @@ type GetMemoRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The package digest.
 	PackageDigest string `protobuf:"bytes,1,opt,name=package_digest,json=packageDigest,proto3" json:"package_digest,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	// The language of the screen the texts stand on, a tag of BCP 47: the profile's interface
+	// language on a learner's screen, the device's in the section for adults and before a learner is
+	// chosen. The view is in the text language it finds among the module's languages, which
+	// `OpenView.text_language` names. Empty: the module's explanation language. A tag that is not
+	// well-formed gets `invalid_argument` with no `Refusal`.
+	ScreenLanguage string `protobuf:"bytes,2,opt,name=screen_language,json=screenLanguage,proto3" json:"screen_language,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *GetMemoRequest) Reset() {
@@ -611,6 +681,13 @@ func (*GetMemoRequest) Descriptor() ([]byte, []int) {
 func (x *GetMemoRequest) GetPackageDigest() string {
 	if x != nil {
 		return x.PackageDigest
+	}
+	return ""
+}
+
+func (x *GetMemoRequest) GetScreenLanguage() string {
+	if x != nil {
+		return x.ScreenLanguage
 	}
 	return ""
 }
@@ -666,8 +743,14 @@ type GetExamplesRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The package digest.
 	PackageDigest string `protobuf:"bytes,1,opt,name=package_digest,json=packageDigest,proto3" json:"package_digest,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	// The language of the screen the texts stand on, a tag of BCP 47: the profile's interface
+	// language on a learner's screen, the device's in the section for adults and before a learner is
+	// chosen. The view is in the text language it finds among the module's languages, which
+	// `OpenView.text_language` names. Empty: the module's explanation language. A tag that is not
+	// well-formed gets `invalid_argument` with no `Refusal`.
+	ScreenLanguage string `protobuf:"bytes,2,opt,name=screen_language,json=screenLanguage,proto3" json:"screen_language,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *GetExamplesRequest) Reset() {
@@ -703,6 +786,13 @@ func (*GetExamplesRequest) Descriptor() ([]byte, []int) {
 func (x *GetExamplesRequest) GetPackageDigest() string {
 	if x != nil {
 		return x.PackageDigest
+	}
+	return ""
+}
+
+func (x *GetExamplesRequest) GetScreenLanguage() string {
+	if x != nil {
+		return x.ScreenLanguage
 	}
 	return ""
 }
@@ -835,8 +925,14 @@ type GetSkillExamplesRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The package digest.
 	PackageDigest string `protobuf:"bytes,1,opt,name=package_digest,json=packageDigest,proto3" json:"package_digest,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	// The language of the screen the texts stand on, a tag of BCP 47: the profile's interface
+	// language on a learner's screen, the device's in the section for adults and before a learner is
+	// chosen. The view is in the text language it finds among the module's languages, which
+	// `OpenView.text_language` names. Empty: the module's explanation language. A tag that is not
+	// well-formed gets `invalid_argument` with no `Refusal`.
+	ScreenLanguage string `protobuf:"bytes,2,opt,name=screen_language,json=screenLanguage,proto3" json:"screen_language,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *GetSkillExamplesRequest) Reset() {
@@ -872,6 +968,13 @@ func (*GetSkillExamplesRequest) Descriptor() ([]byte, []int) {
 func (x *GetSkillExamplesRequest) GetPackageDigest() string {
 	if x != nil {
 		return x.PackageDigest
+	}
+	return ""
+}
+
+func (x *GetSkillExamplesRequest) GetScreenLanguage() string {
+	if x != nil {
+		return x.ScreenLanguage
 	}
 	return ""
 }
@@ -1218,12 +1321,14 @@ var File_novatrail_api_v1_package_proto protoreflect.FileDescriptor
 
 const file_novatrail_api_v1_package_proto_rawDesc = "" +
 	"\n" +
-	"\x1enovatrail/api/v1/package.proto\x12\x10novatrail.api.v1\"R\n" +
+	"\x1enovatrail/api/v1/package.proto\x12\x10novatrail.api.v1\"w\n" +
 	"\bOpenView\x12\x12\n" +
 	"\x04json\x18\x01 \x01(\fR\x04json\x122\n" +
-	"\x15module_format_version\x18\x02 \x01(\tR\x13moduleFormatVersion\";\n" +
+	"\x15module_format_version\x18\x02 \x01(\tR\x13moduleFormatVersion\x12#\n" +
+	"\rtext_language\x18\x03 \x01(\tR\ftextLanguage\"d\n" +
 	"\x12GetManifestRequest\x12%\n" +
-	"\x0epackage_digest\x18\x01 \x01(\tR\rpackageDigest\"\xbb\x02\n" +
+	"\x0epackage_digest\x18\x01 \x01(\tR\rpackageDigest\x12'\n" +
+	"\x0fscreen_language\x18\x02 \x01(\tR\x0escreenLanguage\"\xbb\x02\n" +
 	"\x13GetManifestResponse\x126\n" +
 	"\bmanifest\x18\x01 \x01(\v2\x1a.novatrail.api.v1.OpenViewR\bmanifest\x12\x1d\n" +
 	"\n" +
@@ -1232,9 +1337,10 @@ const file_novatrail_api_v1_package_proto_rawDesc = "" +
 	"\flesson_count\x18\x04 \x01(\x05R\vlessonCount\x1aB\n" +
 	"\x14SkillTaskCountsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\x05R\x05value:\x028\x01\"=\n" +
+	"\x05value\x18\x02 \x01(\x05R\x05value:\x028\x01\"f\n" +
 	"\x14GetSkillGraphRequest\x12%\n" +
-	"\x0epackage_digest\x18\x01 \x01(\tR\rpackageDigest\"\x86\x03\n" +
+	"\x0epackage_digest\x18\x01 \x01(\tR\rpackageDigest\x12'\n" +
+	"\x0fscreen_language\x18\x02 \x01(\tR\x0escreenLanguage\"\x86\x03\n" +
 	"\x15GetSkillGraphResponse\x12;\n" +
 	"\vskill_graph\x18\x01 \x01(\v2\x1a.novatrail.api.v1.OpenViewR\n" +
 	"skillGraph\x12X\n" +
@@ -1247,23 +1353,27 @@ const file_novatrail_api_v1_package_proto_rawDesc = "" +
 	"\x05value\x18\x02 \x01(\x05R\x05value:\x028\x01\x1a=\n" +
 	"\x0fSkillAreasEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"=\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"f\n" +
 	"\x14GetTechniquesRequest\x12%\n" +
-	"\x0epackage_digest\x18\x01 \x01(\tR\rpackageDigest\"S\n" +
+	"\x0epackage_digest\x18\x01 \x01(\tR\rpackageDigest\x12'\n" +
+	"\x0fscreen_language\x18\x02 \x01(\tR\x0escreenLanguage\"S\n" +
 	"\x15GetTechniquesResponse\x12:\n" +
 	"\n" +
 	"techniques\x18\x01 \x01(\v2\x1a.novatrail.api.v1.OpenViewR\n" +
-	"techniques\":\n" +
+	"techniques\"c\n" +
 	"\x11GetClassesRequest\x12%\n" +
-	"\x0epackage_digest\x18\x01 \x01(\tR\rpackageDigest\"J\n" +
+	"\x0epackage_digest\x18\x01 \x01(\tR\rpackageDigest\x12'\n" +
+	"\x0fscreen_language\x18\x02 \x01(\tR\x0escreenLanguage\"J\n" +
 	"\x12GetClassesResponse\x124\n" +
-	"\aclasses\x18\x01 \x01(\v2\x1a.novatrail.api.v1.OpenViewR\aclasses\"7\n" +
+	"\aclasses\x18\x01 \x01(\v2\x1a.novatrail.api.v1.OpenViewR\aclasses\"`\n" +
 	"\x0eGetMemoRequest\x12%\n" +
-	"\x0epackage_digest\x18\x01 \x01(\tR\rpackageDigest\"A\n" +
+	"\x0epackage_digest\x18\x01 \x01(\tR\rpackageDigest\x12'\n" +
+	"\x0fscreen_language\x18\x02 \x01(\tR\x0escreenLanguage\"A\n" +
 	"\x0fGetMemoResponse\x12.\n" +
-	"\x04memo\x18\x01 \x01(\v2\x1a.novatrail.api.v1.OpenViewR\x04memo\";\n" +
+	"\x04memo\x18\x01 \x01(\v2\x1a.novatrail.api.v1.OpenViewR\x04memo\"d\n" +
 	"\x12GetExamplesRequest\x12%\n" +
-	"\x0epackage_digest\x18\x01 \x01(\tR\rpackageDigest\"L\n" +
+	"\x0epackage_digest\x18\x01 \x01(\tR\rpackageDigest\x12'\n" +
+	"\x0fscreen_language\x18\x02 \x01(\tR\x0escreenLanguage\"L\n" +
 	"\x13GetExamplesResponse\x125\n" +
 	"\bexamples\x18\x01 \x03(\v2\x19.novatrail.api.v1.ExampleR\bexamples\"\x8f\x01\n" +
 	"\aExample\x12.\n" +
@@ -1272,9 +1382,10 @@ const file_novatrail_api_v1_package_proto_rawDesc = "" +
 	"\n" +
 	"difficulty\x18\x03 \x01(\x05R\n" +
 	"difficulty\x12\x1b\n" +
-	"\tskill_ids\x18\x04 \x03(\tR\bskillIds\"@\n" +
+	"\tskill_ids\x18\x04 \x03(\tR\bskillIds\"i\n" +
 	"\x17GetSkillExamplesRequest\x12%\n" +
-	"\x0epackage_digest\x18\x01 \x01(\tR\rpackageDigest\"\xc6\x01\n" +
+	"\x0epackage_digest\x18\x01 \x01(\tR\rpackageDigest\x12'\n" +
+	"\x0fscreen_language\x18\x02 \x01(\tR\x0escreenLanguage\"\xc6\x01\n" +
 	"\x18GetSkillExamplesResponse\x12N\n" +
 	"\x06skills\x18\x01 \x03(\v26.novatrail.api.v1.GetSkillExamplesResponse.SkillsEntryR\x06skills\x1aZ\n" +
 	"\vSkillsEntry\x12\x10\n" +

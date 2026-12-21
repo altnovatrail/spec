@@ -1,0 +1,16 @@
+# A translation into the explanation language: the title and the description already stand in English.
+module_format_version: "0.10"
+id: example/course
+version: "0.1.0"
+title: A course
+description: A course of an example.
+subject: mathematics
+languages:
+  explanation: en
+translations:
+  en:
+    title: Another course
+    description: Another course of an example.
+grades:
+  - grade: 3
+    module: example/grade-3

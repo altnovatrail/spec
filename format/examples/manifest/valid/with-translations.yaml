@@ -1,0 +1,20 @@
+# A module in English with translations into Russian and Brazilian Portuguese, each a folder of
+# translations/.
+module_format_version: "0.10"
+id: example/with-translations
+version: "0.1.0"
+title: A module with translations
+subject: mathematics
+audience:
+  age_categories: [under_13]
+  grades: [3]
+bands:
+  - id: grade-3
+    title: Grade 3
+    grades: [3]
+languages:
+  explanation: en
+  translations: [ru, pt-BR]
+authors:
+  - name: The NovaTrail authors
+license: Apache-2.0

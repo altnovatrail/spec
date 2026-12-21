@@ -83,7 +83,7 @@ body{margin:0}
 <sc-for list="{{G.shown}}" as="sh" hint-placeholder-count="0">
 <div aria-hidden="true" style="position: absolute; left: {{sh.x}}px; top: {{sh.y}}px; width: {{sh.w}}px; height: {{sh.h}}px; box-sizing: border-box; border-radius: {{sh.r}}; border: 2.5px dashed #0071E3; pointer-events: none"></div>
 <sc-if value="{{sh.hasTag}}" hint-placeholder-val="{{ false }}">
-<span style="position: absolute; left: {{sh.tagX}}px; top: {{sh.tagY}}px; transform: translateX(-50%); white-space: nowrap; font-size: 11px; font-weight: 700; line-height: 14px; padding: 2px 7px; border-radius: 999px; background: #0071E3; color: #FFFFFF; pointer-events: none; z-index: 1">Пип показывает</span>
+<span style="position: absolute; left: {{sh.tagX}}px; top: {{sh.tagY}}px; transform: translateX(-50%); white-space: nowrap; font-size: 11px; font-weight: 700; line-height: 14px; padding: 2px 7px; border-radius: 999px; background: #0071E3; color: #FFFFFF; pointer-events: none; z-index: 1">Подсказка</span>
 </sc-if>
 </sc-for>
 </div>
@@ -135,7 +135,7 @@ body{margin:0}
 </div>
 <div style="display: flex; flex-direction: column; gap: 4px">
 <span style="font-size: 12.5px; font-weight: 700; color: #5B2FB0">Пример</span>
-<span style="font-size: 14.5px; line-height: 1.4">Pip’s card turned a quarter: follow the yellow, then the blue, then the dot — each goes a quarter round.</span>
+<span style="font-size: 14.5px; line-height: 1.4">Tom’s card turned a quarter: follow the yellow, then the blue, then the dot — each goes a quarter round.</span>
 </div>
 </div>
 </sc-if>
@@ -186,8 +186,8 @@ body{margin:0}
 <div style="display: flex; align-items: center; gap: 10px">
 <span style="flex: none; width: {{L.avatar}}px; height: {{L.avatar}}px; border-radius: 50%; overflow: hidden; display: flex"><svg width="{{L.avatar}}" height="{{L.avatar}}" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#FFE3C2"></circle><path d="M7.5 6.5L17 13l-7.5 6.5z" fill="#F76707"></path><path d="M32.5 6.5L23 13l7.5 6.5z" fill="#F76707"></path><path d="M9.4 9.7l5.1 3.6-4 3.5z" fill="#FFD8A8"></path><path d="M30.6 9.7l-5.1 3.6 4 3.5z" fill="#FFD8A8"></path><path d="M7 20.5C7 14.5 12.5 11.5 20 11.5s13 3 13 9c0 6.5-6 12-13 12s-13-5.5-13-12z" fill="#F76707"></path><path d="M7.6 22.5c3.9-.5 8.9 1.5 12.4 6 3.5-4.5 8.5-6.5 12.4-6-1.4 6-6.4 10-12.4 10s-11-4-12.4-10z" fill="#FFFFFF"></path><circle cx="15" cy="20.3" r="1.7" fill="#1D1D1F"></circle><circle cx="25" cy="20.3" r="1.7" fill="#1D1D1F"></circle><ellipse cx="20" cy="28.4" rx="1.9" ry="1.4" fill="#1D1D1F"></ellipse></svg></span>
 <div style="flex: 1; min-width: 0; display: flex; flex-direction: column">
-<span style="font-size: 17px; font-weight: 700; line-height: 20px">Пип</span>
-<span style="font-size: 12.5px; line-height: 16px; color: #6E6E73">{{v.pipSub}}</span>
+<span style="font-size: 17px; font-weight: 700; line-height: 20px">Наставник</span>
+<span style="font-size: 12.5px; line-height: 16px; color: #6E6E73">{{v.cueSub}}</span>
 </div>
 <button type="button" aria-label="Прочитать вслух" style="flex: none; width: 44px; height: 44px; border: 0; border-radius: 22px; background: rgba(0,113,227,0.10); color: #0071E3; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"></path><path d="M15.5 9.2a4 4 0 0 1 0 5.6"></path><path d="M18.2 6.6a7.6 7.6 0 0 1 0 10.8"></path></svg></button>
 </div>
@@ -866,7 +866,7 @@ class Component extends DCLogic {
       showCells: false, showThumbs: false, thumbs: [], showSigns: false, signs: [],
       showTrick: false, widgetAria: '', isEnd: isEnd, showOpts: false, optsOpen: false, optsOpenAttr: 'false', opts: [], toggleOpts: null,
       doneChips: ST.map(function (x) { return { text: x.name }; }),
-      pipSub: isEnd ? 'урок пройден' : ('ведёт урок · ' + cur.name),
+      cueSub: isEnd ? 'урок пройден' : ('ведёт урок · ' + cur.name),
       showSteps: false, stepN: s.step, stepBars: [], role: '', roleBg: '#E5F0FF', roleFg: '#0058B8',
       bubbles: [], callAdult: false,
       pointing: false, pointText: '', hasChoices: false, choicesCaption: '', choices: [], hasTold: false, tell: null, toldText: '', toldBg: '', toldFg: '', toldPressed: 'false',
@@ -882,12 +882,12 @@ class Component extends DCLogic {
     };
 
     var sc = sceneOf(s);
-    var pip = [], hintText = '', nextLabel = 'Дальше', nextOff = false, afterOk = [], chosenOpt = null;
+    var cue = [], hintText = '', nextLabel = 'Дальше', nextOff = false, afterOk = [], chosenOpt = null;
 
     if (s.stage === 'riddle') {
-      v.segs = plain('Pip puts a mirror by the bottom edge of its card. Which picture shows the card in the mirror?');
+      v.segs = plain('Tom puts a mirror by the bottom edge of his card. Which picture shows the card in the mirror?');
       v.instr = 'Tap the picture you think.';
-      pip = ['I have a picture card, and I hold it to a mirror. What will I see? Just try — there is no score for this one.'];
+      cue = ['I have a picture card, and I hold it to a mirror. What will I see? Just try — there is no score for this one.'];
       nextOff = !s.ok;
       hintText = 'Which edge of the card is nearest the mirror? What stays near it?';
       chosenOpt = s.pick1 || null;
@@ -895,15 +895,15 @@ class Component extends DCLogic {
 
     if (s.stage === 'key') {
       var stp = s.step;
-      v.segs = plain('Pip turns its card a quarter, the way clock hands go: its top edge goes to the right. Which picture shows the card now?');
+      v.segs = plain('Tom turns his card a quarter, the way clock hands go: its top edge goes to the right. Which picture shows the card now?');
       var KS = [
-        { role: 'Заметить', instr: 'Follow the yellow square. Tap each picture where yellow is not where the turn takes it.', pip: 'Put your finger on the yellow square and turn it like a clock hand. Tap a picture where yellow ended up somewhere else, and I’ll cross it out.', hint: 'Yellow is at the top left. When the top goes to the right, where does the top left corner go?' },
-        { role: 'Проба', instr: 'Now follow the blue square. Tap each picture left where blue is not where the turn takes it.', pip: 'Blue is at the bottom left. Turn it like a clock hand: where does it go?', hint: 'Blue is at the bottom left. When the top goes to the right, where does the left side go?' },
-        { role: 'Вывод', instr: 'Now follow the dot. Tap the picture where every part went along.', pip: 'Two pictures are left. The dot is at the top right corner. Where does the turn take it?', hint: 'Where does the dot’s corner go when the top goes to the right?' },
-        { role: 'Запись', instr: 'Turn Pip’s card: tap ⟳ until it lies like A.', pip: 'Now turn Pip’s card, as you would a real one. Each tap on ⟳ turns it a quarter, the way clock hands go.', hint: 'One tap is one quarter.' }
+        { role: 'Заметить', instr: 'Follow the yellow square. Tap each picture where yellow is not where the turn takes it.', cue: 'Put your finger on the yellow square and turn it like a clock hand. Tap a picture where yellow ended up somewhere else, and I’ll cross it out.', hint: 'Yellow is at the top left. When the top goes to the right, where does the top left corner go?' },
+        { role: 'Проба', instr: 'Now follow the blue square. Tap each picture left where blue is not where the turn takes it.', cue: 'Blue is at the bottom left. Turn it like a clock hand: where does it go?', hint: 'Blue is at the bottom left. When the top goes to the right, where does the left side go?' },
+        { role: 'Вывод', instr: 'Now follow the dot. Tap the picture where every part went along.', cue: 'Two pictures are left. The dot is at the top right corner. Where does the turn take it?', hint: 'Where does the dot’s corner go when the top goes to the right?' },
+        { role: 'Запись', instr: 'Turn Tom’s card: tap ⟳ until it lies like A.', cue: 'Now turn Tom’s card, as you would a real one. Each tap on ⟳ turns it a quarter, the way clock hands go.', hint: 'One tap is one quarter.' }
       ];
       var ks = KS[stp - 1];
-      v.instr = ks.instr; pip = [ks.pip]; hintText = ks.hint;
+      v.instr = ks.instr; cue = [ks.cue]; hintText = ks.hint;
       v.showSteps = true;
       var trapRole = s.role === 'trap';
       v.role = trapRole ? 'Ловушка' : ks.role;
@@ -914,12 +914,12 @@ class Component extends DCLogic {
 
     if (s.stage === 'fork') {
       var picked = s.forkPick, second = picked === FORK_RIGHT;
-      v.segs = plain(second ? 'Which picture shows what Pip sees?' : 'Pip holds its card to a mirror at its right side. What does the mirror do to the card?');
-      v.instr = second ? 'Tap the picture that shows the card in the mirror.' : 'Choose in Pip’s panel: the card shows it.';
-      pip = [second ? 'Now find the picture. Follow the red, then the green.' : 'A mirror or a turn? Choose one, and watch Pip’s card.'];
-      // An option's words are a line of Pip's panel, with no verdict: only its button takes the tone.
+      v.segs = plain(second ? 'Which picture shows what Tom sees?' : 'Tom holds his card to a mirror at its right side. What does the mirror do to the card?');
+      v.instr = second ? 'Tap the picture that shows the card in the mirror.' : 'Choose in the tutor’s panel: the card shows it.';
+      cue = [second ? 'Now find the picture. Follow the red, then the green.' : 'A mirror or a turn? Choose one, and watch Tom’s card.'];
+      // An option's words are a line of the tutor's panel, with no verdict: only its button takes the tone.
       // The picture is the next step, which opens with its own line alone.
-      if (picked !== null && !second) { pip.push(FORKS[picked].say); }
+      if (picked !== null && !second) { cue.push(FORKS[picked].say); }
       hintText = second ? 'Where is red now? Find the picture with red there.' : 'Which side of the card is nearest the mirror? Does it stay near?';
       // The picture is a step of its own: once the card is flipped, the fork's options are gone, as in the lesson.
       v.hasChoices = !second; v.choicesCaption = 'Выбор';
@@ -931,7 +931,7 @@ class Component extends DCLogic {
       v.ladder = [0, 1, 2, 3].map(function (j) { return { bg: j === 0 ? '#0071E3' : '#FFFFFF', ring: j > 0 ? 'inset 0 0 0 1.5px #C7C7CC' : 'none' }; });
       v.segs = plain('Mei puts a mirror at the right side of her card. Which picture shows the card in the mirror?');
       v.instr = 'Follow each part to the mirror. Then choose the answer.';
-      pip = ['Your turn. Five pictures — the answer goes in the blue button.'];
+      cue = ['Your turn. Five pictures — the answer goes in the blue button.'];
       nextOff = !s.ok;
       v.showOpts = true; v.optsOpen = !!s.opts; v.optsOpenAttr = s.opts ? 'true' : 'false';
       v.toggleOpts = function () { set({ opts: !s.opts }); };
@@ -950,7 +950,7 @@ class Component extends DCLogic {
         v.hasChoices = true; v.choicesCaption = 'Какой приём помог?';
         var TECH = [['act-it-out', 'Act it out'], ['look-for-pattern', 'Look for what repeats'], ['count-in-order', 'Count in order']];
         v.choices = TECH.map(function (t) { return choice(t[1], s.tech === t[0], 'neutral', function () { set({ tech: t[0] }); }); });
-        if (s.tech) { pip = ['Good. That trick goes with you to the next task.']; }
+        if (s.tech) { cue = ['Good. That trick goes with you to the next task.']; }
       }
     }
 
@@ -969,7 +969,7 @@ class Component extends DCLogic {
           pressed: on ? 'true' : 'false', ring: on ? (j === 0 ? '0 0 0 3px #34C759' : '0 0 0 3px #FF9F0A') : '0 0 0 0.5px rgba(0,0,0,0.06)',
           pick: function () { set({ recog: j }); } };
       });
-      pip = ['Which task is like today’s? No need to solve it — just tap it.'];
+      cue = ['Which task is like today’s? No need to solve it — just tap it.'];
       nextOff = !s.ok;
       hintText = 'Look for a card and what is done to it.';
       if (s.ok) {
@@ -980,12 +980,12 @@ class Component extends DCLogic {
 
     if (s.stage === 'box') {
       if (!s.boxed) {
-        v.segs = plain('Pip puts a mirror by the bottom edge of its card. Which picture shows the card in the mirror?');
+        v.segs = plain('Tom puts a mirror by the bottom edge of his card. Which picture shows the card in the mirror?');
         v.instr = 'Tap each picture the mirror cannot show. The one left gets a ring.';
-        pip = ['Pip’s card and its mirror again! Tap away the pictures the mirror cannot show.'];
+        cue = ['Tom’s card and its mirror again! Tap away the pictures the mirror cannot show.'];
         hintText = 'Where is the green square: near the mirror, or far from it?';
         if (s.ok) {
-          pip = ['Why A? Tell your grown-up — or choose the reason.'];
+          cue = ['Why A? Tell your grown-up — or choose the reason.'];
           v.hasChoices = true; v.choicesCaption = 'Выбор';
           // The reasons are the step's fork, its last option the grown-up told, right as the first.
           var EX = [['Top and bottom swap, left and right stay', 'right'], ['It is turned half round', 'wrong'], ['The green went down', 'wrong'], ['I told my grown-up', 'right']];
@@ -1000,7 +1000,7 @@ class Component extends DCLogic {
         v.segs = plain('Your trick box');
         v.hasInstr = false;
         v.showTrick = true;
-        pip = ['A new trick for your box: Act it out. Turn the card, hold it to the mirror, and follow each part.'];
+        cue = ['A new trick for your box: Act it out. Turn the card, hold it to the mirror, and follow each part.'];
       }
     }
 
@@ -1083,12 +1083,12 @@ class Component extends DCLogic {
       });
     }
 
-    if (isEnd) { pip = ['Well done! You followed each part — the colours and the dot — as the card turned and met the mirror.']; }
+    if (isEnd) { cue = ['Well done! You followed each part — the colours and the dot — as the card turned and met the mirror.']; }
 
-    v.bubbles = pip.map(function (t) { return { text: t }; });
+    v.bubbles = cue.map(function (t) { return { text: t }; });
     if (s.hint && hintText && !s.ok) { v.bubbles.push({ text: hintText }); }
     v.pointing = pointAt.length > 0;
-    v.pointText = 'макет · Пип вызвал у виджета show(' + pointAt.map(function (id) { return '"' + id + '"'; }).join(', ') + ')';
+    v.pointText = 'макет · наставник вызвал у виджета show(' + pointAt.map(function (id) { return '"' + id + '"'; }).join(', ') + ')';
 
     var V = s.verdict;
     var VC = { ok: ['#E3F5E8', '#1F7A35'], no: ['#FFF1EB', '#C93400'], info: ['#F2F2F7', '#6E6E73'], keep: ['#E5F0FF', '#0058B8'] };

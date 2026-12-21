@@ -70,7 +70,7 @@ body{margin:0}
 <sc-for list="{{G.shown}}" as="sh" hint-placeholder-count="0">
 <div aria-hidden="true" style="position: absolute; left: {{sh.x}}px; top: {{sh.y}}px; width: {{sh.w}}px; height: {{sh.h}}px; box-sizing: border-box; border-radius: {{sh.r}}px; border: 2.5px dashed #0071E3; pointer-events: none"></div>
 <sc-if value="{{sh.hasTag}}" hint-placeholder-val="{{ false }}">
-<span style="position: absolute; left: {{sh.tagX}}px; top: {{sh.tagY}}px; transform: translateX(-50%); white-space: nowrap; font-size: 11px; font-weight: 700; line-height: 14px; padding: 2px 7px; border-radius: 999px; background: #0071E3; color: #FFFFFF; pointer-events: none; z-index: 1">Пип показывает</span>
+<span style="position: absolute; left: {{sh.tagX}}px; top: {{sh.tagY}}px; transform: translateX(-50%); white-space: nowrap; font-size: 11px; font-weight: 700; line-height: 14px; padding: 2px 7px; border-radius: 999px; background: #0071E3; color: #FFFFFF; pointer-events: none; z-index: 1">Подсказка</span>
 </sc-if>
 </sc-for>
 </div>
@@ -170,8 +170,8 @@ body{margin:0}
 <div style="display: flex; align-items: center; gap: 10px">
 <span style="flex: none; width: {{L.avatar}}px; height: {{L.avatar}}px; border-radius: 50%; overflow: hidden; display: flex"><svg width="{{L.avatar}}" height="{{L.avatar}}" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#FFE3C2"></circle><path d="M7.5 6.5L17 13l-7.5 6.5z" fill="#F76707"></path><path d="M32.5 6.5L23 13l7.5 6.5z" fill="#F76707"></path><path d="M9.4 9.7l5.1 3.6-4 3.5z" fill="#FFD8A8"></path><path d="M30.6 9.7l-5.1 3.6 4 3.5z" fill="#FFD8A8"></path><path d="M7 20.5C7 14.5 12.5 11.5 20 11.5s13 3 13 9c0 6.5-6 12-13 12s-13-5.5-13-12z" fill="#F76707"></path><path d="M7.6 22.5c3.9-.5 8.9 1.5 12.4 6 3.5-4.5 8.5-6.5 12.4-6-1.4 6-6.4 10-12.4 10s-11-4-12.4-10z" fill="#FFFFFF"></path><circle cx="15" cy="20.3" r="1.7" fill="#1D1D1F"></circle><circle cx="25" cy="20.3" r="1.7" fill="#1D1D1F"></circle><ellipse cx="20" cy="28.4" rx="1.9" ry="1.4" fill="#1D1D1F"></ellipse></svg></span>
 <div style="flex: 1; min-width: 0; display: flex; flex-direction: column">
-<span style="font-size: 17px; font-weight: 700; line-height: 20px">Пип</span>
-<span style="font-size: 12.5px; line-height: 16px; color: #6E6E73">{{v.pipSub}}</span>
+<span style="font-size: 17px; font-weight: 700; line-height: 20px">Наставник</span>
+<span style="font-size: 12.5px; line-height: 16px; color: #6E6E73">{{v.cueSub}}</span>
 </div>
 <button type="button" aria-label="Прочитать вслух" style="flex: none; width: 44px; height: 44px; border: 0; border-radius: 22px; background: rgba(0,113,227,0.10); color: #0071E3; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"></path><path d="M15.5 9.2a4 4 0 0 1 0 5.6"></path><path d="M18.2 6.6a7.6 7.6 0 0 1 0 10.8"></path></svg></button>
 </div>
@@ -1042,7 +1042,7 @@ class Component extends DCLogic {
     }
     if (s.stage === 'fork' && s.step === 1 && s.forkPick !== null) {
       s.ok = !!FORKS[s.forkPick].right;
-      // An option's words are a line of Pip's panel, with no verdict box: its button takes the tone.
+      // An option's words are a line of the tutor's panel, with no verdict box: its button takes the tone.
       s.verdict = null;
     }
 
@@ -1109,7 +1109,7 @@ class Component extends DCLogic {
       showTree: false, showThumbs: false, thumbs: [], showSigns: false, signs: [],
       showTrick: false, widgetAria: '', isEnd: isEnd, showOpts: false, optsOpen: false, optsOpenAttr: 'false', opts: [], toggleOpts: null,
       doneChips: ST.map(function (x) { return { text: x.name }; }),
-      pipSub: isEnd ? 'урок пройден' : ('ведёт урок · ' + cur.name),
+      cueSub: isEnd ? 'урок пройден' : ('ведёт урок · ' + cur.name),
       showSteps: false, trapOnly: false, stepN: s.step, stepBars: [], role: '', roleBg: '#E5F0FF', roleFg: '#0058B8',
       bubbles: [], callAdult: false,
       pointing: false, pointText: '', hasChoices: false, choicesCaption: '', choicesDir: 'column', choiceFlex: 'none', choiceAlign: 'left', choices: []
@@ -1124,14 +1124,14 @@ class Component extends DCLogic {
     };
 
     var sc = this.sceneOf(s);
-    var pip = [], hintText = '', nextLabel = 'Дальше', nextOff = false, afterOk = [];
-    var RIDDLE_STMT = 'Pip takes photos of a frog or a duck holding one toy: a kite, a drum, a balloon or a bell. How many different photos can he take?';
-    var KEY_STMT = 'Pip goes on a trip by bus, by ship or by car, and takes one toy: a kite or a drum. How many different trips can he make?';
+    var cue = [], hintText = '', nextLabel = 'Дальше', nextOff = false, afterOk = [];
+    var RIDDLE_STMT = 'Tom takes photos of a frog or a duck holding one toy: a kite, a drum, a balloon or a bell. How many different photos can he take?';
+    var KEY_STMT = 'Tom goes on a trip by bus, by ship or by car, and takes one toy: a kite or a drum. How many different trips can he make?';
 
     if (s.stage === 'riddle') {
       v.segs = plain(RIDDLE_STMT);
       v.instr = 'Tap the number you think.';
-      pip = ['Look at my photos plan! A frog or a duck, each holding one toy. How many different photos? Just guess — there is no score for this one.'];
+      cue = ['Look at my photos plan! A frog or a duck, each holding one toy. How many different photos? Just guess — there is no score for this one.'];
       nextOff = !s.ok;
       hintText = 'The frog can hold each of these toys. How many photos is that? And the duck?';
       // «Пока не знаю» is app's own button, the guess left empty.
@@ -1141,15 +1141,15 @@ class Component extends DCLogic {
 
     if (s.stage === 'key') {
       var stp = s.step;
-      v.segs = plain(stp === 4 ? 'Pip goes on a trip by bus, by ship or by car, and takes one toy: a kite or a drum. The drum does not fit in the car. How many different trips can he make now?' : KEY_STMT);
+      v.segs = plain(stp === 4 ? 'Tom goes on a trip by bus, by ship or by car, and takes one toy: a kite or a drum. The drum does not fit in the car. How many different trips can he make now?' : KEY_STMT);
       var KS = [
-        { role: 'Заметить', instr: 'What does Pip choose first? Tap that group of choices.', pip: 'A trip is one ride and one toy. What does Pip choose first? Tap that group at the top.', hint: 'What grows from the root of the tree?' },
-        { role: 'Проба', instr: 'Tap each ride on the tree: it grows a branch for every toy.', pip: 'Keep the bus and give it every toy. Then the ship, then the car. Tap a ride to grow its branches.', hint: 'Tap the bus. Which toys can go with it?' },
-        { role: 'Вывод', instr: 'How many different trips? Tap the number under the tree.', pip: 'Each end of a branch is one trip. How many trips can Pip make?', hint: 'How many trips start with the bus? And with each ride?' },
-        { role: 'Запись', instr: 'Tap each trip that cannot be: it gets crossed out.', pip: 'Oh no — the drum does not fit in the car! As in your notebook, cross out each trip that cannot be.', hint: 'Say the car’s trips aloud. Which one has the drum?' }
+        { role: 'Заметить', instr: 'What does Tom choose first? Tap that group of choices.', cue: 'A trip is one ride and one toy. What does Tom choose first? Tap that group at the top.', hint: 'What grows from the root of the tree?' },
+        { role: 'Проба', instr: 'Tap each ride on the tree: it grows a branch for every toy.', cue: 'Keep the bus and give it every toy. Then the ship, then the car. Tap a ride to grow its branches.', hint: 'Tap the bus. Which toys can go with it?' },
+        { role: 'Вывод', instr: 'How many different trips? Tap the number under the tree.', cue: 'Each end of a branch is one trip. How many trips can Tom make?', hint: 'How many trips start with the bus? And with each ride?' },
+        { role: 'Запись', instr: 'Tap each trip that cannot be: it gets crossed out.', cue: 'Oh no — the drum does not fit in the car! As in your notebook, cross out each trip that cannot be.', hint: 'Say the car’s trips aloud. Which one has the drum?' }
       ];
       var ks = KS[stp - 1];
-      v.instr = ks.instr; pip = [ks.pip]; hintText = ks.hint;
+      v.instr = ks.instr; cue = [ks.cue]; hintText = ks.hint;
       v.showSteps = true;
       var trapRole = s.role === 'trap';
       v.role = trapRole ? 'Ловушка' : ks.role;
@@ -1162,8 +1162,8 @@ class Component extends DCLogic {
       var picked = s.forkPick;
       v.segs = plain('Ada, Bo, Cy and Di meet. Each two of them shake hands once. How many handshakes are there?');
       if (s.step === 1) {
-        v.instr = 'How does Pip list the handshakes? Tap a way in Pip’s panel — the tree shows it.';
-        pip = ['Four friends, and each two shake hands once. How shall I list the handshakes? Choose a way, and the tree grows by it.'];
+        v.instr = 'How does Tom list the handshakes? Tap a way in the tutor’s panel — the tree shows it.';
+        cue = ['Four friends, and each two shake hands once. How shall I list the handshakes? Choose a way, and the tree grows by it.'];
         hintText = 'Say Ada’s handshakes aloud. Then Bo’s: is Bo with Ada a new one?';
         v.hasChoices = true; v.choicesCaption = 'Выбор';
         v.choices = FORKS.map(function (f, j) { return choice(f.text, picked === j, f.right ? 'right' : 'wrong', function () { set({ forkPick: j, verdict: null, rings: [], ok: false, role: f.trap ? 'trap' : null, hint: false }); }); });
@@ -1172,7 +1172,7 @@ class Component extends DCLogic {
       } else {
         // The number is a step of its own, the tree in the order after by the view's move, the fork's options gone.
         v.instr = 'How many handshakes? Tap the number under the tree.';
-        pip = ['Each friend with the friends after them — none twice. How many handshakes are there?'];
+        cue = ['Each friend with the friends after them — none twice. How many handshakes are there?'];
         hintText = 'Ada has three handshakes. How many has Bo, after Ada? And Cy?';
       }
     }
@@ -1182,7 +1182,7 @@ class Component extends DCLogic {
       v.ladder = [0, 1, 2, 3].map(function (j) { return { bg: j === 0 ? '#0071E3' : '#FFFFFF', ring: j > 0 ? 'inset 0 0 0 1.5px #C7C7CC' : 'none' }; });
       v.segs = plain('Lea makes cards. Each card has one animal and one flower. How many different cards can she make?');
       v.instr = 'Draw with the pen if it helps. Then choose the answer.';
-      pip = ['Your turn. Draw the branches if you like. The answer goes in the blue button.'];
+      cue = ['Your turn. Draw the branches if you like. The answer goes in the blue button.'];
       nextOff = !s.ok;
       v.showOpts = true; v.optsOpen = !!s.opts; v.optsOpenAttr = s.opts ? 'true' : 'false';
       v.toggleOpts = function () { set({ opts: !s.opts }); };
@@ -1201,7 +1201,7 @@ class Component extends DCLogic {
         v.hasChoices = true; v.choicesCaption = 'Какой приём помог?';
         var TECH = [['list-in-order', 'List in order'], ['draw', 'Draw it'], ['act-it-out', 'Act it out']];
         v.choices = TECH.map(function (t) { return choice(t[1], s.tech === t[0], 'neutral', function () { set({ tech: t[0] }); }); });
-        if (s.tech) { pip = ['Good. That trick goes with you to the next task.']; }
+        if (s.tech) { cue = ['Good. That trick goes with you to the next task.']; }
       }
     }
 
@@ -1210,7 +1210,7 @@ class Component extends DCLogic {
       v.instr = 'Tap it. Don’t solve it — just find it.';
       v.showThumbs = true;
       var TH = [
-        { kind: 'cups', text: 'Pip picks a cup, red or blue, and a spoon, big or small. How many different ways can he pick?' },
+        { kind: 'cups', text: 'Tom picks a cup, red or blue, and a spoon, big or small. How many different ways can he pick?' },
         { kind: 'beads', text: 'Which bead comes next: red, blue, red, blue, ?' },
         { kind: 'balance', text: 'The apple is heavier than the pear, and the pear is heavier than the plum. Which is the heaviest?' }
       ];
@@ -1220,7 +1220,7 @@ class Component extends DCLogic {
           pressed: on ? 'true' : 'false', ring: on ? (j === 0 ? '0 0 0 3px #34C759' : '0 0 0 3px #FF9F0A') : '0 0 0 0.5px rgba(0,0,0,0.06)',
           pick: function () { set({ recog: j }); } };
       });
-      pip = ['Which task is like today’s? No need to solve it — just tap it.'];
+      cue = ['Which task is like today’s? No need to solve it — just tap it.'];
       nextOff = !s.ok;
       hintText = 'Look for choices of one thing of each kind — and a question of how many ways.';
       if (s.ok) {
@@ -1235,10 +1235,10 @@ class Component extends DCLogic {
         v.segs = plain(RIDDLE_STMT);
         var b1 = s.step === 1;
         v.instr = b1 ? 'Grow the tree: tap the root, then each animal.' : 'How many different photos? Tap the number under the tree.';
-        pip = [b1 ? 'My photos from the riddle! Grow the tree and count the photos.' : 'Each end of a branch is one photo. How many photos can I take?'];
+        cue = [b1 ? 'My photos from the riddle! Grow the tree and count the photos.' : 'Each end of a branch is one photo. How many photos can I take?'];
         hintText = b1 ? 'Start at the root. What grows from it?' : 'How many ends has the frog’s branch? And the duck’s?';
         if (s.ok && !b1) {
-          pip = ['Why eight? Tell your grown-up — or choose the reason.'];
+          cue = ['Why eight? Tell your grown-up — or choose the reason.'];
           v.hasChoices = true; v.choicesCaption = 'Выбор';
           var EX = [['Each animal holds every toy: four and four.', 'right'], ['Two animals and four toys make six.', 'wrong', true], ['I counted the toys.', 'wrong'], ['I told my grown-up', 'right']];
           v.choices = EX.map(function (e, j) { return choice(e[0], s.explain === j, e[1], function () { set({ explain: j, role: e[2] ? 'trap' : null }); }); });
@@ -1252,7 +1252,7 @@ class Component extends DCLogic {
         v.segs = plain('Your trick box');
         v.hasInstr = false;
         v.showTrick = true;
-        pip = ['A new trick for your box: List in order. Keep the first choice, give it every partner, then move on — none missed, none twice.'];
+        cue = ['A new trick for your box: List in order. Keep the first choice, give it every partner, then move on — none missed, none twice.'];
       }
     }
 
@@ -1326,14 +1326,14 @@ class Component extends DCLogic {
       });
     }
 
-    if (isEnd) { pip = ['Well done! Keep the first choice, give it every partner, then move on — and count the ends of the branches.']; }
+    if (isEnd) { cue = ['Well done! Keep the first choice, give it every partner, then move on — and count the ends of the branches.']; }
 
-    // On a phone a verdict, or the words of a fork option chosen, takes the place of Pip's opening words, which the sheet's instruction already says.
-    if (phone && (s.verdict || (s.stage === 'fork' && s.step === 1 && s.forkPick !== null)) && s.stage !== 'box') { pip = []; }
-    v.bubbles = pip.map(function (t) { return { text: t }; });
+    // On a phone a verdict, or the words of a fork option chosen, takes the place of the lesson's opening words, which the sheet's instruction already says.
+    if (phone && (s.verdict || (s.stage === 'fork' && s.step === 1 && s.forkPick !== null)) && s.stage !== 'box') { cue = []; }
+    v.bubbles = cue.map(function (t) { return { text: t }; });
     if (s.hint && hintText && !s.ok) { v.bubbles.push({ text: hintText }); }
     v.pointing = pointAt.length > 0;
-    v.pointText = 'макет · Пип вызвал у виджета highlight(' + pointAt.map(function (id) { return '"' + id + '"'; }).join(', ') + ')';
+    v.pointText = 'макет · наставник вызвал у виджета highlight(' + pointAt.map(function (id) { return '"' + id + '"'; }).join(', ') + ')';
 
     var V = s.verdict;
     var VC = { ok: ['#E3F5E8', '#1F7A35'], no: ['#FFF1EB', '#C93400'], info: ['#F2F2F7', '#6E6E73'], keep: ['#E5F0FF', '#0058B8'] };
@@ -1419,7 +1419,7 @@ class Component extends DCLogic {
       sec('Идея урока', 'List the ways in a fixed order — keep the first choice, give it every partner, then move on — so that none is missed and none is counted twice.'),
       sec('Как нарисовать на бумаге', 'A tree: each first choice, and from it a branch to every partner; count the ends of the branches. For two of one group, pair each thing only with those after it; cross out an end a rule takes away.', null, true),
       sec('Как узнать такую задачу', null, ['one thing of each kind · two of one group · things in a row', 'how many different ways? · in how many orders?', 'each with each · a rule that takes some away']),
-      sec('Спрашивать, а не подсказывать', null, ['“What does Pip choose first?”', '“Which partners does the bus get?”', '“Is this one new, or did we have it?”']),
+      sec('Спрашивать, а не подсказывать', null, ['“What does Tom choose first?”', '“Which partners does the bus get?”', '“Is this one new, or did we have it?”']),
       sec('Частые ошибки и что сказать', null, ['Adds the two numbers — “Each ride goes with every toy: count the ends.”', 'Gives each thing one partner — “Does the bus get the drum too?”', 'Counts A with B and B with A — “Is that a new handshake?”', 'Forgets a rule — “Read the rule again: which ways does it take away?”']),
       sec('Не стоит', null, ['list the ways for the child', 'say the number', 'skip saying the ways aloud in order']),
       sec('Игра на 5 минут без экрана', 'Lay two hats and three scarves; dress a teddy every way, one at a time, saying each aloud; then three toys on a shelf in every order.'),

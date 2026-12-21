@@ -17,6 +17,7 @@
 //   part's schema;
 // - each vector of verdicts, of the leak check, of the mapping of a scene's key, of the generator,
 //   of templates, of tiers, of packages, of the module index and of versions;
+// - of each vector of translations, its part and the part in the language of the translation;
 // - each vector of the open view: its part, read by the part's type; its open view, read by the
 //   type of open; and its part read by the type of open too, which a closed field of the part fails
 //   when the part holds one;
@@ -44,6 +45,7 @@ import { partOf, readText } from "../format-check/cases.mjs";
 import { idOf, listModule, placeFiles, readLayout } from "../format-check/module.mjs";
 import { canonicalViewOf, memberOf, useAreas } from "../format-check/package.mjs";
 import { compileSchemas, fragmentOf, readSchema } from "../format-check/schemas.mjs";
+import { TRANSLATIONS } from "../format-check/translations.mjs";
 import { isPackageFolder } from "../format-check/versions.mjs";
 import { readModuleFile } from "../format-check/yaml.mjs";
 import { byCodeUnits, isMain } from "../shared.mjs";
@@ -94,11 +96,21 @@ export function corpusOf(root, model) {
   const { read, add, list } = collector(root, { validators, model, packageName: PACKAGE, check: "format-check", cases, problems });
   const yamlFiles = (dir) => list(dir).filter((entry) => entry.isFile() && entry.name.endsWith(".yaml"));
 
-  // The files of the parts of a module's folder; and, when view is true, its canonical view.
+  // The files of the parts of a module's folder; and, when view is true, its canonical view, with the
+  // files of its translations, which have no type of their own, under its member translations.
   const addModule = (dir, view) => {
     const { rows } = placeFiles(listModule(path.join(root, dir)), layout, forms);
     const members = {};
     for (const [file, row] of rows) {
+      const [first, language, ...rest] = file.split("/");
+      const base = rows.get(rest.join("/"));
+      if (first === TRANSLATIONS && base?.part) {
+        const into = ((members.translations ??= {})[language] ??= {});
+        const value = read(`${dir}/${file}`);
+        if (base.id === null) into[memberOf(base)] = value;
+        else (into[memberOf(base)] ??= {})[idOf(rest.join("/"), base)] = value;
+        continue;
+      }
       if (!row?.part) continue;
       const value = read(`${dir}/${file}`);
       add(`${dir}/${file}`, row.part, value);
@@ -123,6 +135,8 @@ export function corpusOf(root, model) {
   }
   // The closed list of icons, the one value of icons.schema.json.
   if (fs.existsSync(path.join(root, FORMAT, "icons.yaml"))) add(`${FORMAT}/icons.yaml`, "icons", read(`${FORMAT}/icons.yaml`));
+  // The titles of the anchor skills, the one value of anchor-titles.schema.json.
+  if (fs.existsSync(path.join(root, FORMAT, "anchor-titles.yaml"))) add(`${FORMAT}/anchor-titles.yaml`, "anchor-titles", read(`${FORMAT}/anchor-titles.yaml`));
 
   for (const term of list(`${FORMAT}/examples`).map((entry) => entry.name)) {
     const dir = `${FORMAT}/examples/${term}/valid`;
@@ -153,6 +167,14 @@ export function corpusOf(root, model) {
           if (!isPackageFolder(list(at).map((file) => file.name))) addModule(at, false);
         }
         add(`${dir}/${entry.name}/version.yaml`, VERSION_VECTOR, read(`${dir}/${entry.name}/version.yaml`));
+      }
+    } else if (folder === TRANSLATIONS) {
+      // The part and the part in the language of the translation, each by the part's type; the
+      // translation itself has none.
+      for (const term of list(dir)) {
+        for (const entry of list(`${dir}/${term.name}`)) {
+          for (const file of ["part.yaml", "translated.yaml"]) add(`${dir}/${term.name}/${entry.name}/${file}`, term.name, read(`${dir}/${term.name}/${entry.name}/${file}`));
+        }
       }
     } else if (folder === OPEN_VIEW) {
       for (const term of list(dir)) for (const entry of list(`${dir}/${term.name}`)) addOpenView(`${dir}/${term.name}/${entry.name}`, term.name);

@@ -392,6 +392,9 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
 :where(.ph-home) .nt-mp-words { display: flex; flex: 1 1 auto; flex-direction: column; gap: 6px; min-inline-size: 0; }
 :where(.ph-home) .nt-mp-tagline { color: #3a3a3c; font-size: 19px; }
 :where(.ph-home) .nt-mp-line { color: #6e6e73; }
+:where(.ph-home) .nt-mp-lang { display: flex; align-items: center; gap: 6px; margin: 0; color: #3a3a3c; font-size: 15px; }
+:where(.ph-home) .nt-mp-lang svg, :where(.ph-home) .nt-lang-note svg { flex: none; color: #6e6e73; }
+:where(.ph-home) .nt-lang-note { display: flex; align-items: center; gap: 6px; margin-top: 4px; color: #3a3a3c; font-size: 13px; line-height: 1.35; }
 :where(.ph-home) .nt-mp-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-top: 14px; }
 :where(.ph-home) button.nt-mp-go { display: inline-flex; align-items: center; gap: 8px; block-size: 44px; padding: 0 26px; border-radius: 22px; background: #0071e3; color: #ffffff; font-size: 17px; font-weight: 600; }
 :where(.ph-home) .nt-mp-on { display: inline-flex; align-items: center; gap: 6px; color: #1e7a35; font-weight: 600; }
@@ -1331,18 +1334,11 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
   <!-- Home opens the panel from its pill at the top right; a task from paper, the check board, a lesson and the page to pick
        from by Ask in their rows; a screen with no row, as the canvases of other authors, by this button at the right edge. -->
   <sc-if value="{{tutorSide}}" hint-placeholder-val="{{ true }}">
-  <button class="glass tip tip-l ph-tutbtn" aria-label="{{tutorName}}" data-tip="{{tutorName}}" aria-expanded="{{chatOpen}}" onClick="{{openChat}}" style="position: absolute; right: 16px; top: 50%; margin-top: -28px; width: 56px; height: 56px; border-radius: 28px; display: flex; align-items: center; justify-content: center; opacity: {{pipBtn.op}}; transform: scale({{pipBtn.sc}}); visibility: {{pipBtn.vis}}; transition: opacity 0.2s, transform 0.3s cubic-bezier(.2,.8,.2,1), visibility 0.3s">
-    <!-- To an adult the tutor is neutral: no name, no fox (R148; О-13). Pip, the children's friend, comes with epic E4 of app. -->
-    <sc-if value="{{isNeutral}}" hint-placeholder-val="{{ true }}">
-      <span class="{{pipRing}}" style="width: 44px; height: 44px; border-radius: 22px; background: linear-gradient(135deg, #5E5CE6 0%, #0A84FF 100%); color: #FFFFFF; display: flex; align-items: center; justify-content: center">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5h14a2 2 0 0 1 2 2v8.5a2 2 0 0 1-2 2h-7.5L7 20.5V17H5a2 2 0 0 1-2-2V6.5a2 2 0 0 1 2-2z"></path><path d="M8 10.8h.01M12 10.8h.01M16 10.8h.01" stroke-width="2.8"></path></svg>
-      </span>
-    </sc-if>
-    <sc-if value="{{isPip}}" hint-placeholder-val="{{ false }}">
-    <span class="{{pipRing}}" style="width: 44px; height: 44px; border-radius: 22px; display: flex; overflow: hidden">
-      <svg width="44" height="44" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#FFE3C2"></circle><path d="M7.5 6.5L17 13l-7.5 6.5z" fill="#F76707"></path><path d="M32.5 6.5L23 13l7.5 6.5z" fill="#F76707"></path><path d="M9.4 9.7l5.1 3.6-4 3.5z" fill="#FFD8A8"></path><path d="M30.6 9.7l-5.1 3.6 4 3.5z" fill="#FFD8A8"></path><path d="M7 20.5C7 14.5 12.5 11.5 20 11.5s13 3 13 9c0 6.5-6 12-13 12s-13-5.5-13-12z" fill="#F76707"></path><path d="M7.6 22.5c3.9-.5 8.9 1.5 12.4 6 3.5-4.5 8.5-6.5 12.4-6-1.4 6-6.4 10-12.4 10s-11-4-12.4-10z" fill="#FFFFFF"></path><circle cx="15" cy="20.3" r="1.7" fill="#1D1D1F"></circle><circle cx="25" cy="20.3" r="1.7" fill="#1D1D1F"></circle><ellipse cx="20" cy="28.4" rx="1.9" ry="1.4" fill="#1D1D1F"></ellipse></svg>
+  <button class="glass tip tip-l ph-tutbtn" aria-label="{{tutorName}}" data-tip="{{tutorName}}" aria-expanded="{{chatOpen}}" onClick="{{openChat}}" style="position: absolute; right: 16px; top: 50%; margin-top: -28px; width: 56px; height: 56px; border-radius: 28px; display: flex; align-items: center; justify-content: center; opacity: {{tutorBtn.op}}; transform: scale({{tutorBtn.sc}}); visibility: {{tutorBtn.vis}}; transition: opacity 0.2s, transform 0.3s cubic-bezier(.2,.8,.2,1), visibility 0.3s">
+    <!-- The tutor is neutral to an adult and a child alike: no name, no fox (О-13). -->
+    <span class="{{tutorRing}}" style="width: 44px; height: 44px; border-radius: 22px; background: linear-gradient(135deg, #5E5CE6 0%, #0A84FF 100%); color: #FFFFFF; display: flex; align-items: center; justify-content: center">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5h14a2 2 0 0 1 2 2v8.5a2 2 0 0 1-2 2h-7.5L7 20.5V17H5a2 2 0 0 1-2-2V6.5a2 2 0 0 1 2-2z"></path><path d="M8 10.8h.01M12 10.8h.01M16 10.8h.01" stroke-width="2.8"></path></svg>
     </span>
-    </sc-if>
     <sc-if value="{{unread}}" hint-placeholder-val="{{ false }}">
       <span style="position: absolute; right: 4px; top: 4px; width: 12px; height: 12px; border-radius: 6px; background: #FF3B30; box-shadow: 0 0 0 2px #FFFFFF"></span>
     </sc-if>
@@ -1370,16 +1366,9 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
     <!-- On the phone the grabber takes the sheet to the whole screen and back (RUN.md, T154). -->
     <button class="ph-only ph-grab tip tip-b" aria-label="{{panel.grab}}" data-tip="{{panel.grab}}" aria-expanded="{{tutorFull}}" onClick="{{toggleTutorFull}}"><span></span></button>
     <div class="ph-tuthead" style="display: flex; align-items: center; gap: 8px; padding: 10px 6px 8px 14px">
-      <sc-if value="{{isNeutral}}" hint-placeholder-val="{{ true }}">
-        <span class="{{pipRing}}" style="flex: none; width: 38px; height: 38px; border-radius: 19px; background: linear-gradient(135deg, #5E5CE6 0%, #0A84FF 100%); color: #FFFFFF; display: flex; align-items: center; justify-content: center">
-          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5h14a2 2 0 0 1 2 2v8.5a2 2 0 0 1-2 2h-7.5L7 20.5V17H5a2 2 0 0 1-2-2V6.5a2 2 0 0 1 2-2z"></path><path d="M8 10.8h.01M12 10.8h.01M16 10.8h.01" stroke-width="2.8"></path></svg>
-        </span>
-      </sc-if>
-      <sc-if value="{{isPip}}" hint-placeholder-val="{{ false }}">
-      <span class="{{pipRing}}" style="flex: none; width: 38px; height: 38px; border-radius: 19px; display: flex; overflow: hidden">
-        <svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#FFE3C2"></circle><path d="M7.5 6.5L17 13l-7.5 6.5z" fill="#F76707"></path><path d="M32.5 6.5L23 13l7.5 6.5z" fill="#F76707"></path><path d="M9.4 9.7l5.1 3.6-4 3.5z" fill="#FFD8A8"></path><path d="M30.6 9.7l-5.1 3.6 4 3.5z" fill="#FFD8A8"></path><path d="M7 20.5C7 14.5 12.5 11.5 20 11.5s13 3 13 9c0 6.5-6 12-13 12s-13-5.5-13-12z" fill="#F76707"></path><path d="M7.6 22.5c3.9-.5 8.9 1.5 12.4 6 3.5-4.5 8.5-6.5 12.4-6-1.4 6-6.4 10-12.4 10s-11-4-12.4-10z" fill="#FFFFFF"></path><circle cx="15" cy="20.3" r="1.7" fill="#1D1D1F"></circle><circle cx="25" cy="20.3" r="1.7" fill="#1D1D1F"></circle><ellipse cx="20" cy="28.4" rx="1.9" ry="1.4" fill="#1D1D1F"></ellipse></svg>
+      <span class="{{tutorRing}}" style="flex: none; width: 38px; height: 38px; border-radius: 19px; background: linear-gradient(135deg, #5E5CE6 0%, #0A84FF 100%); color: #FFFFFF; display: flex; align-items: center; justify-content: center">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5h14a2 2 0 0 1 2 2v8.5a2 2 0 0 1-2 2h-7.5L7 20.5V17H5a2 2 0 0 1-2-2V6.5a2 2 0 0 1 2-2z"></path><path d="M8 10.8h.01M12 10.8h.01M16 10.8h.01" stroke-width="2.8"></path></svg>
       </span>
-      </sc-if>
       <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; line-height: 1.2">
         <span style="font-size: 15px; font-weight: 600">{{tutorTitle}}</span>
         <span style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: {{status.fg}}; white-space: nowrap; overflow: hidden">
@@ -1476,7 +1465,7 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
           <sc-if value="{{m.isDiv}}" hint-placeholder-val="{{ false }}">
             <div style="align-self: center; margin: 10px 0 2px; font-size: 11.5px; font-weight: 600; color: #6E6E73; text-align: center">{{m.text}}</div>
           </sc-if>
-          <sc-if value="{{m.isPip}}" hint-placeholder-val="{{ true }}">
+          <sc-if value="{{m.isTutor}}" hint-placeholder-val="{{ true }}">
             <div class="nt-in" style="align-self: flex-start; max-width: 88%; display: flex; align-items: flex-end; gap: 6px">
               <div style="padding: 9px 13px; border-radius: 18px 18px 18px 6px; background: {{m.bg}}; font-size: 14.5px; line-height: 1.38">
                 <sc-if value="{{m.isGrown}}" hint-placeholder-val="{{ false }}">
@@ -2502,7 +2491,7 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg>
         </button>
       </div>
-      <p style="align-self: stretch; margin: 14px 0 0; padding: 0 4px; font-size: 13px; line-height: 1.45; color: rgba(255,255,255,0.55); text-align: left">A made-up name, never a real one: it shows on the profile and its work. The language is that of the profile’s screens.</p>
+      <p style="align-self: stretch; margin: 14px 0 0; padding: 0 4px; font-size: 13px; line-height: 1.45; color: rgba(255,255,255,0.55); text-align: left">A made-up name, never a real one: it shows on the profile and its work. The language is that of the profile’s screens and of a module’s texts on them, and Settings change it.</p>
       <button onClick="{{ad.nameNext}}" disabled="{{ad.nameOff}}" style="align-self: stretch; margin-top: 20px; height: 54px; border-radius: 27px; background: {{ad.nameBtn.bg}}; color: {{ad.nameBtn.fg}}; font-size: 18px; font-weight: 600; transition: background 0.2s">Continue</button>
     </sc-if>
 
@@ -3029,6 +3018,8 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
               <span style="flex: 1 1 auto; display: flex; flex-direction: column; min-width: 0; padding-top: 4px">
                 <span class="nt-subject-name" data-tight="{{m.tight}}" style="column-gap: 8px"><span style="font-size: 17px; font-weight: 600; letter-spacing: -0.2px">{{m.name}}</span><span class="nt-kind-marks"><sc-if value="{{m.explains}}" hint-placeholder-val="{{ true }}"><button class="nt-subject-kind" data-kind="{{m.kind}}" onClick="{{m.kindOpen}}" aria-haspopup="dialog" aria-expanded="{{m.kindStr}}" aria-label="{{m.kindAria}}" style="margin-block: -9px"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="{{m.kindIcon}}"></path></svg><span class="nt-kind-word">{{m.kindName}}</span></button></sc-if></span></span>
                 <span style="margin-top: 3px; font-size: 13px; color: #6E6E73">{{m.line}}</span>
+                <!-- A module with no translation into the screen's language: its texts come in its explanation language, and the card says so. -->
+                <sc-if value="{{m.langNote}}" hint-placeholder-val="{{ false }}"><span class="nt-lang-note"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 .01 0zM3.5 12h17M12 3c2.4 2.6 3.5 5.6 3.5 9s-1.1 6.4-3.5 9M12 3c-2.4 2.6-3.5 5.6-3.5 9s1.1 6.4 3.5 9"></path></svg>{{m.langNote}}</span></sc-if>
               </span>
             </span>
             <span style="margin-top: 12px; font-size: 14px; line-height: 1.45; color: #3A3A3C">{{m.desc}}</span>
@@ -3422,6 +3413,8 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
           <h1>{{hs.page.name}}</h1>
           <sc-if value="{{hs.page.tagline}}" hint-placeholder-val="{{ true }}"><p class="nt-mp-tagline">{{hs.page.tagline}}</p></sc-if>
           <p class="nt-mp-line">{{hs.page.line}}</p>
+          <!-- A module with no translation into the screen's language: its texts come in its explanation language, and the page says so under its languages. -->
+          <sc-if value="{{hs.page.langNote}}" hint-placeholder-val="{{ false }}"><p class="nt-mp-lang"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 .01 0zM3.5 12h17M12 3c2.4 2.6 3.5 5.6 3.5 9s-1.1 6.4-3.5 9M12 3c-2.4 2.6-3.5 5.6-3.5 9s1.1 6.4 3.5 9"></path></svg>{{hs.page.langNote}}</p></sc-if>
           <div class="nt-mp-acts">
             <sc-if value="{{hs.page.isOn}}" hint-placeholder-val="{{ true }}">
             <button class="nt-mp-go" onClick="{{hs.page.go}}">Continue</button>
@@ -3623,7 +3616,7 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
               </sc-if>
               <sc-if value="{{r.isCheck}}" hint-placeholder-val="{{ false }}">
                 <button class="st-row" role="radio" aria-checked="{{r.on}}" onClick="{{r.go}}">
-                  <span class="st-text"><span class="st-label">{{r.label}}</span><sc-if value="{{r.sub}}" hint-placeholder-val="{{ false }}"><span class="st-sub">{{r.sub}}</span></sc-if></span>
+                  <span class="st-text"><span class="st-label" lang="{{r.lang}}">{{r.label}}</span><sc-if value="{{r.sub}}" hint-placeholder-val="{{ false }}"><span class="st-sub">{{r.sub}}</span></sc-if></span>
                   <span class="st-tick" style="visibility: {{r.tickVis}}"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>
                 </button>
               </sc-if>
@@ -3738,10 +3731,10 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
 </sc-if>
 
 <!-- ============ The interactive lesson: Lesson.dc.html over the screen ============ -->
-<!-- Grade 1's lesson of the course, on the handwriting sheet: a file of its own, laid out by the device; Pip leads it on a child's profile, the neutral tutor on a grown-up's. -->
+<!-- Grade 1's lesson of the course, on the handwriting sheet: a file of its own, laid out by the device; on a child's profile it calls a grown-up after four wrong answers. -->
 <sc-if value="{{isSigns}}" hint-placeholder-val="{{ false }}">
 <div style="position: absolute; inset: 0; z-index: 40; background: #F2F2F7">
-<dc-import name="Lesson" device="{{signsDevice}}" pip="{{signsPip}}" mode="{{signsHintMode}}" back="{{signsBack}}" hint-size="100%,100%"></dc-import>
+<dc-import name="Lesson" device="{{signsDevice}}" child="{{signsChild}}" mode="{{signsHintMode}}" back="{{signsBack}}" hint-size="100%,100%"></dc-import>
 </div>
 </sc-if>
 
@@ -3884,7 +3877,7 @@ const SOL = {
   '(x + 1)/2 = (x − 2)/5': ['5(x + 1) = 2(x − 2)', '5x + 5 = 2x − 4', '3x = −9', 'x = −3']
 };
 const GEN = { hint: 'What do you already know here, and what do you need to find?', alt: 'Can you try a smaller case of the same thing first?' };
-// What the learner says to Pip in the demo, in turn: the microphone is simulated.
+// What the learner says to the tutor in the demo, in turn: the microphone is simulated.
 const SAID = [
   { text: 'I don’t know how to start.', intent: 'hint' },
   { text: 'Can you say it another way?', intent: 'alt' },
@@ -3909,7 +3902,7 @@ const AVATARS = [
   { id: 'bolt', name: 'Bolt', grad: 'linear-gradient(135deg, #FF375F 0%, #AF52DE 100%)', glyph: 'M13.5 2.5L5 13.5h6l-1 8 8.5-11h-6z' }
 ];
 const AV = (id) => AVATARS.find((x) => x.id === id) || AVATARS[0];
-// The children "Later" starts with when the account has none, so that a child's home, Pip and a child's map open at once.
+// The children "Later" starts with when the account has none, so that a child's home, a child's tutor and a child's map open at once.
 // Synthetic: no learner is real.
 const CHILDREN = [
   { id: 'comet', name: 'Comet', avatar: 'comet', lang: 'en', country: 'US', own: false },
@@ -3982,7 +3975,7 @@ const BOARD_MOD = { name: 'Introductory block', meta: 'NovaTrail · for grown-up
 // grade, with the tagline of its module. Its versions, skills, lessons and progress are examples, as the course's canvas draws them; sk counts the squares of each
 // state, as a module's, and "mastered" counts those to review too. The demo has no tasks, lessons or map of its own: its grade opens
 // those of the olympiad module.
-const COURSE = { id: 'novatrail/olympiad-tasks', ver: '1.0.0', name: 'Olympiad Maths', glyph: 'O', color: 'linear-gradient(135deg, #64D2FF 0%, #0A84FF 100%)', ic: iconOf({ glyph: 'star', colour: 'blue' }), base: 'Olympiad maths 1–6',
+const COURSE = { id: 'novatrail/olympiad-tasks', ver: '1.0.0', langs: ['en', 'ru'], name: 'Olympiad Maths', glyph: 'O', color: 'linear-gradient(135deg, #64D2FF 0%, #0A84FF 100%)', ic: iconOf({ glyph: 'star', colour: 'blue' }), base: 'Olympiad maths 1–6',
   desc: 'Olympiad problems by grade. Each grade is a module of its own, and the higher grades build on the skills of the lower ones. AI writes the tasks, and the course improves as learners work.',
   grades: [
     { n: 1, ver: '1.2.0', skills: 14, sk: [14, 0, 0, 0, 0], lesson: 'Find it by its signs', tagline: 'Counting, patterns and the first logic puzzles' },
@@ -4002,20 +3995,28 @@ const masteredOf = (g) => g.sk[0] + g.sk[1];
 // what each module's author words. A field a module lacks is left out, and its block is not drawn. forK is whom it is for:
 // its grades where it names them, else its youngest age group — a category of consent, not an age —, and forSub the age groups beyond it. tasks counts each skill's tasks, a skill in its order.
 const PAGES = {
-  'Olympiad maths 1–6': { line: 'Mathematics · Grades 1–6 · Adaptive · English', tagline: 'Puzzles with one idea inside: find it, and the answer follows.',
+  'Olympiad maths 1–6': { line: 'Mathematics · Grades 1–6 · Adaptive', tagline: 'Puzzles with one idea inside: find it, and the answer follows.',
     desc: ['Problems that look simple and hide one idea: matches that share their sides, months that wrap round the year, rows that grow by the same step. Each task asks the learner to find that idea, not to count faster.',
       'The tasks grow with the learner, band by band, and a skill opens once the skills it builds on are mastered. A program checks every answer; the tutor asks a question and never gives the answer away.'],
     techs: ['Draw the problem', 'Make a table', 'Start with small numbers', 'List systematically', 'Work from the end', 'Look for a pattern', 'Suppose the opposite', 'Watch the parity', 'Pigeons and pigeonholes', 'Mirror the moves'],
-    bands: ['Grades 1–2', 'Grades 3–4', 'Grades 5–6'], lessons: 8, forK: 'Grades 1–6', forSub: 'and grown-ups', lang: ['EN', 'English'],
+    bands: ['Grades 1–2', 'Grades 3–4', 'Grades 5–6'], lessons: 8, forK: 'Grades 1–6', forSub: 'and grown-ups', langs: ['en', 'ru'],
     examples: [{ task: 1, band: 0, diff: 2 }, { task: 2, band: 1, diff: 1 }, { task: 3, band: 2, diff: 3 }],
-    info: [['Version', '0.1.0'], ['Authors', 'The NovaTrail authors'], ['License', 'Apache-2.0'], ['For', 'Under 13 · grades 1–6'], ['Explanation language', 'English']] },
-  'Introductory block': { line: 'Mathematics · Fixed set · Russian', tagline: 'Ready-made tasks to try the sheet and the tutor on.',
+    info: [['Version', '0.1.0'], ['Authors', 'The NovaTrail authors'], ['License', 'Apache-2.0'], ['For', 'Under 13 · grades 1–6']] },
+  'Introductory block': { line: 'Mathematics · Fixed set', tagline: 'Ready-made tasks to try the sheet and the tutor on.',
     desc: ['A fixed set of tasks, the same for everyone and always in the same order — arithmetic, word problems and equations —, each solved on the sheet of a task from paper. The AI reads each solution and checks it.'],
-    bands: ['Tasks of the board'], forK: 'Grown-ups', forSub: '18 and up', lang: ['RU', 'Russian'], tasksSub: 'in order',
+    bands: ['Tasks of the board'], forK: 'Grown-ups', forSub: '18 and up', langs: ['ru', 'en'], tasksSub: 'in order',
     examples: [{ sheet: 2, skill: 'Word problems', band: 0, diff: 2 }, { sheet: 4, skill: 'Equations', band: 0, diff: 1 }],
     tiers: [['Tasks', ['Arithmetic', 'Word problems', 'Equations']]], tasks: [4, 5, 2],
-    info: [['Version', '0.1.0'], ['Authors', 'The NovaTrail authors'], ['License', 'Apache-2.0'], ['For', 'Grown-ups'], ['Explanation language', 'Russian']] }
+    info: [['Version', '0.1.0'], ['Authors', 'The NovaTrail authors'], ['License', 'Apache-2.0'], ['For', 'Grown-ups']] }
 };
+// The languages of a module, its explanation language first and then its translations', and how its card and page name them. The
+// mockup's screens are in English: a module with no English translation is read in its explanation language, and its card and page say so.
+const SCREEN_LANG = 'en', LANG_NAME = { en: 'English', ru: 'Russian' };
+const langsOf = (langs) => ({ names: langs.map((l) => LANG_NAME[l]).join(', '), codes: langs.map((l) => l.toUpperCase()).join(' · '),
+  cap: langs.length > 1 ? 'Languages' : 'Language', base: LANG_NAME[langs[0]], more: langs.slice(1).map((l) => LANG_NAME[l]).join(', '),
+  note: langs.includes(SCREEN_LANG) ? '' : 'Explanation language: ' + LANG_NAME[langs[0]] + ' · no ' + LANG_NAME[SCREEN_LANG] + ' translation' });
+// A module's Information ends in its explanation language and, where it has any, its translations.
+const langInfo = (L) => [['Explanation language', L.base]].concat(L.more ? [['Translations', L.more]] : []);
 // A module's picture, in its units, 96 × 30: the same as on the tracing paper of its task.
 function picOf(pic) {
   if (pic === 'matches') {
@@ -4322,7 +4323,7 @@ const dbgUsd = (x) => '$' + (x < 0.01 ? x.toFixed(5) : x.toFixed(4));
 const dbgNum = (n) => n.toLocaleString('en-US');
 
 // Settings (RUN.md, T305): a profile's choices as a new profile has them, and the glyphs of the rows' tiles, drawn white on their colour.
-const ST_FORM = { hints: 'where', voice: true, speed: 'normal', keep: false };
+const ST_FORM = { lang: 'en', hints: 'where', voice: true, speed: 'normal', keep: false };
 const ST_ICON = {
   device: 'M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM11 18h2',
   globe: 'M12 3a9 9 0 1 0 .01 0zM3.5 12h17M12 3c2.4 2.6 3.5 5.6 3.5 9s-1.1 6.4-3.5 9M12 3c-2.4 2.6-3.5 5.6-3.5 9s1.1 6.4 3.5 9',
@@ -4778,7 +4779,7 @@ class Component extends DCLogic {
       groups, empty: !groups.length, sum: dbgUsd(total), clear: () => this.setState({ dbgLog: [], dbgRow: null, dbgExport: null, dbgSaved: {}, dbgCut: true, dbgLine: null }) };
   }
 
-  // ---- The tutor, Pip. It lives in the app, not in a canvas: the same button and panel on every canvas.
+  // ---- The tutor. It lives in the app, not in a canvas: the same button and panel on every canvas.
   // Its replies are the hint ladder's rung (one question), the same rung in other words (R82), or fixed texts;
   // it never names the answer. Every verdict comes from the program and lands in the conversation too.
   atHome(st) { st = st || this.state; return st.screen === 'home' || st.screen === 'subjects' || st.screen === 'map' || st.screen === 'lessons' || st.screen === 'cog'; }
@@ -4795,8 +4796,9 @@ class Component extends DCLogic {
   // The solving steps of a task: its own, or its lesson's (concepts 7).
   stepsOf(st) { st = st || this.state; const g = this.segNow(st); return (g && g.steps) || this.lesNow(st).steps; }
   taskNo(st) { st = st || this.state; const L = this.lesNow(st), ts = L.segs.filter((g) => g.k === 'task'); return { n: ts.indexOf(this.segNow(st)) + 1, of: ts.length }; }
-  // Pip is the children's friend persona, epic E4 of app; to an adult the tutor is neutral (R148; О-13).
-  isPip(st) { st = st || this.state; return st.slice === 'later' && st.learner !== 'owner'; }
+  // A child's tutor, epic E4 of app: neutral and without a name, as an adult's (О-13); on a child's profile the panel
+  // lets the child do less — the microphone a grown-up turns on, no report, the hint mode a grown-up sets — and speaks to a child.
+  isChild(st) { st = st || this.state; return st.slice === 'later' && st.learner !== 'owner'; }
 
   ctx(st) {
     st = st || this.state;
@@ -4822,12 +4824,12 @@ class Component extends DCLogic {
     // A task passed by with nothing said leaves no divider behind.
     if (list.length && list[list.length - 1].who === 'div') return list.slice(0, -1).concat(add);
     // On the page to pick from, the tutor takes a request about the frames alone, and says so (R165).
-    if (c.page) add.push({ id: this.mid++, who: 'pip', text: 'Tell me which tasks to take from this page and how to split them: a column, a row, each example on its own. I only change the frames.' });
+    if (c.page) add.push({ id: this.mid++, who: 'tutor', text: 'Say which tasks to take from this page and how to split them: a column, a row, each example on its own. Only the frames change.' });
     // Home holds no work: the tutor says that it is an AI and where it helps.
-    else if (c.home) this.homeLines(st).forEach((text) => add.push({ id: this.mid++, who: 'pip', text }));
+    else if (c.home) this.homeLines(st).forEach((text) => add.push({ id: this.mid++, who: 'tutor', text }));
     // A task of a module opens on no line: that the tutor is an AI, Help says (R123); a task from paper says where hints come.
-    else if (!list.length && (this.isPip(st) || !this.lesNow(st))) add.push({ id: this.mid++, who: 'pip', text: this.isPip(st)
-      ? 'Hi, I’m Pip. Ask me ' + (st.micOn ? 'by voice or text' : 'anything') + ' — I’ll help you find the answer, not give it.'
+    else if (!list.length && (this.isChild(st) || !this.lesNow(st))) add.push({ id: this.mid++, who: 'tutor', text: this.isChild(st)
+      ? 'Hi! Ask ' + (st.micOn ? 'by voice or text' : 'anything') + ': the tutor helps you find the answer, never gives it.'
       : 'Ask about this task by text or voice, or take a hint: the tutor answers with a question, never with the answer. A program checks every answer.' });
     return list.concat(add);
   }
@@ -4882,17 +4884,17 @@ class Component extends DCLogic {
   me(text, extra) { this.setState({ chat: this.withCtx(this.state.chat).concat([{ id: this.mid++, who: 'me', text, ...(extra || {}) }]) }); }
 
   homeLines(st) {
-    return this.isPip(st)
-      ? ['Pip is an AI — a computer program, not a person. A program checks your answers.', 'Open a lesson or a page from your book, and Pip helps with the work there.']
+    return this.isChild(st)
+      ? ['The tutor is an AI — a computer program, not a person. A program checks your answers.', 'Open a lesson or a page from your book, and the tutor helps with the work there.']
       : ['The tutor is an AI — a computer program, not a person. A program checks every answer.', 'Open a lesson or a page from your book, and the tutor helps with the work there.'];
   }
 
   // The tutor's panel is one component wherever it stands — Home, the page to pick from, a task from paper, a task of a
-  // module, and Pip under "Later". Its parameters are the context it talks about, which decides what goes with a message,
+  // module, and a child's tutor under "Later". Its parameters are the context it talks about, which decides what goes with a message,
   // what the tutor may answer, its greeting and its buttons, and which of its parts are on. Nothing else differs.
   tutorKit(st) {
     st = st || this.state;
-    const c = this.ctx(st), pip = this.isPip(st), out = !!st.quotaOut && !c.home;
+    const c = this.ctx(st), child = this.isChild(st), out = !!st.quotaOut && !c.home;
     return {
       ctx: c,
       // The round button at the right edge; Home opens the panel from its pill instead.
@@ -4902,13 +4904,13 @@ class Component extends DCLogic {
       // The field with Send, and the microphone: speech into the field. A child's microphone is the grown-up's switch. A task of a
       // module takes a question as a task from paper does.
       field: true,
-      mic: !pip || st.micOn,
+      mic: !child || st.micOn,
       // Both wait while today's tutor time is used up.
       off: out,
       // Grown-up mode, behind the grown-ups' PIN: on a task from paper and of the check board, where the field takes a question.
       grown: !c.home && !c.page && st.surface === 'paper',
-      label: c.page ? 'Which tasks to take, and how to split them' : c.home ? 'Message to the tutor' : pip ? 'Message to Pip' : 'Question about this task',
-      placeholder: out ? 'Today’s tutor time is used up' : st.grown === c.key ? 'Ask for anything, up to the full solution…' : c.page ? 'Say which tasks to take…' : c.home ? 'Ask the tutor…' : pip ? 'Ask Pip…' : 'Ask about this task…',
+      label: c.page ? 'Which tasks to take, and how to split them' : c.home || child ? 'Message to the tutor' : 'Question about this task',
+      placeholder: out ? 'Today’s tutor time is used up' : st.grown === c.key ? 'Ask for anything, up to the full solution…' : c.page ? 'Say which tasks to take…' : c.home || child ? 'Ask the tutor…' : 'Ask about this task…',
     };
   }
 
@@ -4920,12 +4922,12 @@ class Component extends DCLogic {
   }
 
   // A reply that comes after the learner has moved to another task is dropped: it was about the last one.
-  pipSay(text, extra) {
+  tutorSay(text, extra) {
     const key = this.ctx().key;
     this.setState({ typing: true });
     this.later(() => {
       if (this.ctx().key !== key || !this.tutorHere(this.state)) return this.setState({ typing: false });
-      const m = { id: this.mid++, who: 'pip', text, ...(extra || {}) };
+      const m = { id: this.mid++, who: 'tutor', text, ...(extra || {}) };
       this.setState({ typing: false, chat: this.withCtx(this.state.chat).concat([m]), unread: this.state.unread || !this.state.chatOpen });
       this.speak(m);
     }, 700);
@@ -4944,21 +4946,21 @@ class Component extends DCLogic {
   reply(intent) {
     const s = this.state, c = this.ctx();
     if (intent === 'next') return this.next();
-    if (c.home) return this.pipSay('Continue the lesson Number patterns, or take a task from your paper: the tutor helps with the work there.', { ai: true });
+    if (c.home) return this.tutorSay('Continue the lesson Number patterns, or take a task from your paper: the tutor helps with the work there.', { ai: true });
     // In a lesson the hint and the rung in other words are the task's own ladder, as its buttons give them.
     if (this.segNow() && intent === 'hint') return this.lesHint();
     if (this.segNow() && intent === 'alt') return this.lesAlt();
     if (intent === 'hint' || intent === 'alt') {
       this.setState({ hinted: { ...s.hinted, [c.key]: true } });
-      return this.pipSay(intent === 'hint' ? c.tut.hint : c.tut.alt, { kind: 'hint', label: intent === 'hint' ? 'Hint' : 'In other words' });
+      return this.tutorSay(intent === 'hint' ? c.tut.hint : c.tut.alt, { kind: 'hint', label: intent === 'hint' ? 'Hint' : 'In other words' });
     }
-    if (intent === 'answer') return this.pipSay('The answer stays yours to find. A hint?');
-    if (intent === 'check') return this.pipSay(s.surface === 'paper' ? 'Tap Check when ready: the work is read and compared with the key.' : 'Finish it here: the work is read when you check it.');
-    if (intent === 'why') return this.pipSay('Good question. Which line of your work is it about? Say what you did there, and the tutor asks you a question that leads on.', { ai: true });
-    this.pipSay('Which step is it? Say what you tried, or write it down and tap Check.', { ai: true });
+    if (intent === 'answer') return this.tutorSay('The answer stays yours to find. A hint?');
+    if (intent === 'check') return this.tutorSay(s.surface === 'paper' ? 'Tap Check when ready: the work is read and compared with the key.' : 'Finish it here: the work is read when you check it.');
+    if (intent === 'why') return this.tutorSay('Good question. Which line of your work is it about? Say what you did there, and the tutor asks you a question that leads on.', { ai: true });
+    this.tutorSay('Which step is it? Say what you tried, or write it down and tap Check.', { ai: true });
   }
 
-  // Pip speaks with a voice of the device only — a local one, not an "Online" one (privacy 6).
+  // The tutor speaks with a voice of the device only — a local one, not an "Online" one, so that no remote synthesis gets its words.
   voice() {
     try {
       const vs = window.speechSynthesis.getVoices().filter((v) => v.localService && !/online/i.test(v.name) && /^en/i.test(v.lang));
@@ -5101,7 +5103,7 @@ class Component extends DCLogic {
       t = Math.round(t);
       this.setState({ strokes: { ...this.state.strokes, [ik]: next }, drawing: t > 0 });
       this.later(() => {
-        const m = { id: this.mid++, who: 'pip', ai: true, kind: 'grown', text: said };
+        const m = { id: this.mid++, who: 'tutor', ai: true, kind: 'grown', text: said };
         this.setState({ typing: false, drawing: false, chat: this.withCtx(this.state.chat).concat([m]) });
         this.speak(m);
       }, t);
@@ -5425,7 +5427,7 @@ class Component extends DCLogic {
   say(rows, up) {
     const ms = rows.map((r) => ({ id: this.mid++, ...r }));
     this.setState({ ...(up || {}), chat: this.withCtx(this.state.chat).concat(ms), unread: this.state.unread || !(up && up.chatOpen) && !this.state.chatOpen });
-    const first = ms.find((m) => m.who === 'pip');
+    const first = ms.find((m) => m.who === 'tutor');
     if (first) this.speak(first);
   }
   // The AI's words — a rung, "Explain differently", praise, feedback — come after "The tutor is writing…".
@@ -5437,10 +5439,10 @@ class Component extends DCLogic {
       const s = this.state;
       if (this.ctx().key !== key || !this.tutorHere(s)) return this.setState({ typing: false });
       const rows = s.quotaOut ? [{ who: 'res', res: 'info', title: QUOTA_LINE }].concat(fallback || [])
-        : [{ who: 'pip', ai: true, text, ...(extra || {}) }].concat(after || []);
+        : [{ who: 'tutor', ai: true, text, ...(extra || {}) }].concat(after || []);
       const ms = rows.map((r) => ({ id: this.mid++, ...r }));
       this.setState({ typing: false, chat: this.withCtx(s.chat).concat(ms), unread: s.unread || !s.chatOpen });
-      const first = ms.find((m) => m.who === 'pip');
+      const first = ms.find((m) => m.who === 'tutor');
       if (first) this.speak(first);
     }, 1100);
   }
@@ -5448,11 +5450,11 @@ class Component extends DCLogic {
   // Hint: before the first wrong answer the givens, the techniques and the leading question; after it, the rung's words again (concepts 10).
   lesHint() {
     const s = this.state, g = this.segNow(), k = this.lesKey(), w = s.wrongs[k] || 0, base = { chatOpen: true, unread: false, verdict: null };
-    if (w && g.rungs) return this.say([{ who: 'pip', kind: 'hint', label: 'Hint', text: g.rungs[Math.min(w, 3) - 1] }], base);
+    if (w && g.rungs) return this.say([{ who: 'tutor', kind: 'hint', label: 'Hint', text: g.rungs[Math.min(w, 3) - 1] }], base);
     const rows = [];
-    if (g.givens) rows.push({ who: 'pip', kind: 'hint', label: 'What we know', text: g.givens.join(' ') }, { who: 'pip', kind: 'hint', label: 'What to find', text: g.unknown });
-    if (g.techs) rows.push({ who: 'pip', kind: 'hint', label: 'A technique', text: g.techs[0][0] + ': ' + g.techs[0][1] });
-    rows.push({ who: 'pip', kind: 'hint', label: 'Hint', text: g.lead });
+    if (g.givens) rows.push({ who: 'tutor', kind: 'hint', label: 'What we know', text: g.givens.join(' ') }, { who: 'tutor', kind: 'hint', label: 'What to find', text: g.unknown });
+    if (g.techs) rows.push({ who: 'tutor', kind: 'hint', label: 'A technique', text: g.techs[0][0] + ': ' + g.techs[0][1] });
+    rows.push({ who: 'tutor', kind: 'hint', label: 'Hint', text: g.lead });
     this.say(rows, base);
   }
   lesAlt() {
@@ -5511,12 +5513,12 @@ class Component extends DCLogic {
     this.setState({ fromCog: true, cogOpen: true, cogAsk: null });
   };
 
-  // The program's verdict goes to the card, and into the conversation; Pip words only what comes next.
-  settle(v, brief, up, pip, k) {
+  // The program's verdict goes to the card, and into the conversation; the tutor words only what comes next.
+  settle(v, brief, up, next, k) {
     if (k && this.ctx().key !== k) return up && this.setState(up);
     const row = { id: this.mid++, who: 'res', res: v.kind, title: v.title, text: brief };
     this.setState({ ...(up || {}), verdict: v, chat: this.withCtx(this.state.chat).concat([row]) });
-    if (pip) this.pipSay(pip);
+    if (next) this.tutorSay(next);
   }
 
   nudge() {
@@ -6542,6 +6544,9 @@ class Component extends DCLogic {
   // The module page over Subjects: the module's own data, a block drawn only where the module has data for it — the header,
   // Information and, on a connected module, Disconnect always. A grade of the course shows the olympiad module's description,
   // examples and skills, as the demo has no module of the course; its title, version, connection and progress are the grade's.
+  modLangs(s, name) {
+    return (s.modLangs || {})[name] || PAGES[name].langs;
+  }
   pageVals(s, PH, cards) {
     const key = s.modPage;
     if (!key) return { on: false };
@@ -6549,6 +6554,7 @@ class Component extends DCLogic {
     if (key === 'course') return this.coursePageVals(s, PH);
     const grade = COURSE.grades.find((g) => 'grade:' + g.n === key) || null, card = grade ? null : cards.find((c) => c.name === key);
     const base = grade ? COURSE.base : key, d = PAGES[base], on = grade ? conn.includes(grade.n) : card.own;
+    const L = langsOf(grade ? COURSE.langs : this.modLangs(s, base));
     const bands = grade ? ['Grade ' + grade.n] : d.bands, banded = bands.length > 1;
     // The skills by tier, with the profile's state on a connected module — none on the fixed set, whose tasks master no skill — and each one's count of tasks.
     const WORD = { mastered: 'Mastered', 'time-to-review': 'Time to review', 'in-progress': 'In progress', 'ready-to-start': 'Ready to start', locked: 'Locked' };
@@ -6572,7 +6578,7 @@ class Component extends DCLogic {
     const facts = (banded ? [['Bands', String(bands.length), bands.map((b, j) => (j ? b.replace(/^Grades /, '') : b)).join(' · ')]] : []).concat([
       ['Skills', String(skillsN), 'in ' + tiers.length + (tiers.length === 1 ? ' tier' : ' tiers')], ['Tasks', String(tasksN), d.tasksSub || 'difficulty 1–5']],
       lessons ? [['Lessons', String(lessons), lessons === 1 ? 'with a worked example' : 'with worked examples']] : [],
-      [grade ? ['For', 'Grade ' + grade.n, ''] : ['For', d.forK, d.forSub], ['Language', d.lang[0], d.lang[1]]]).map(([k, v, sub]) => ({ k, v, sub }));
+      [grade ? ['For', 'Grade ' + grade.n, ''] : ['For', d.forK, d.forSub], [L.cap, L.codes, L.names]]).map(([k, v, sub]) => ({ k, v, sub }));
     // The profile's progress: those to review count as mastered, as for a grade of the course; the fixed set counts its tasks solved.
     let progress = '';
     if (on && grade) progress = 'Mastered ' + masteredOf(grade) + ' of ' + grade.skills + ' · in progress: ' + grade.sk[2];
@@ -6595,7 +6601,7 @@ class Component extends DCLogic {
     return { on: true, loading: !!s.pageLoading, ready: !s.pageLoading, name: grade ? 'Olympiad Maths, grade ' + grade.n : key,
       ic: grade ? grade.ic : card.ic,
       tagline: grade ? 'Olympiad problems for grade ' + grade.n + ', which AI writes from the idea of each topic.' : d.tagline,
-      line: grade ? 'Mathematics · Grade ' + grade.n + ' · Adaptive · English' : d.line, isOn: on, isOff: !on, progress,
+      line: (grade ? 'Mathematics · Grade ' + grade.n + ' · Adaptive' : d.line) + ' · ' + L.names, langNote: L.note, isOn: on, isOff: !on, progress,
       // The skill map of a connected module; the check board has none of its own.
       hasMap: on && base !== BOARD_MOD.name,
       facts, factCols: PH ? cols(facts.length, facts.length === 4 ? 2 : 3) : cols(facts.length, 6),
@@ -6604,7 +6610,7 @@ class Component extends DCLogic {
       hasEx: examples.length > 0, examples, exSub: banded ? 'one for each band' : '',
       skillsHead: 'What it teaches · ' + skillsN + (skillsN === 1 ? ' skill' : ' skills'), tiers,
       legend: Object.keys(WORD).filter((k) => shown.has(k)).map((st) => ({ st, word: WORD[st] })),
-      info: (grade ? [['Version', grade.ver], ['Authors', 'The NovaTrail authors'], ['License', 'Apache-2.0'], ['For', 'Under 13 · grade ' + grade.n], ['Explanation language', 'English']] : d.info).map(([k, v]) => ({ k, v })),
+      info: (grade ? [['Version', grade.ver], ['Authors', 'The NovaTrail authors'], ['License', 'Apache-2.0'], ['For', 'Under 13 · grade ' + grade.n]] : d.info).concat(langInfo(L)).map(([k, v]) => ({ k, v })),
       infoCols: PH ? cols(1, 1) : cols(3, 3),
       isModule: true, isCourse: false, backName: s.pageFrom === 'course' ? COURSE.name : 'Subjects',
       back: () => this.setState({ ...SHUT, ...(s.pageFrom ? { modPage: s.pageFrom } : {}) }), go: () => (this.setState({ ...SHUT }), open()),
@@ -6625,21 +6631,22 @@ class Component extends DCLogic {
     const SHUT = HOME_SHUT, conn = s.courseConn || [], n = COURSE.grades.length;
     const skills = COURSE.grades.reduce((a, g) => a + g.skills, 0);
     const cols = (k, most) => 'repeat(' + Math.min(k, most) + ', minmax(0, 1fr))';
-    const facts = [['Grades', String(n), 'a module each'], ['Skills', String(skills), 'in ' + n + ' grades'], ['For', 'Grades 1–6', ''], ['Language', 'EN', 'English']]
+    const L = langsOf(COURSE.langs);
+    const facts = [['Grades', String(n), 'a module each'], ['Skills', String(skills), 'in ' + n + ' grades'], ['For', 'Grades 1–6', ''], [L.cap, L.codes, L.names]]
       .map(([k, v, sub]) => ({ k, v, sub }));
     const back = () => this.setState({ ...SHUT });
     return { on: true, loading: false, ready: true, isModule: false, isCourse: true, name: COURSE.name, ic: COURSE.ic,
-      line: 'Mathematics · Grades 1–6 · Adaptive · Evolving · English', progress: conn.length + ' of ' + n + ' grades connected',
+      line: 'Mathematics · Grades 1–6 · Adaptive · Evolving · ' + L.names, langNote: '', progress: conn.length + ' of ' + n + ' grades connected',
       facts, factCols: PH ? cols(facts.length, 2) : cols(facts.length, 6), desc: [{ t: COURSE.desc }], gradesHead: 'Grades · ' + n,
-      // What a course says of itself: its ID, version, grades and language; the authors and the license are each grade's module's, on its page and in its Connect.
-      info: [['Course', COURSE.id], ['Version', COURSE.ver], ['Grades', '1–6, a module each'], ['Explanation language', 'English']].map(([k, v]) => ({ k, v })),
+      // What a course says of itself: its ID, version, grades and languages; the authors and the license are each grade's module's, on its page and in its Connect.
+      info: [['Course', COURSE.id], ['Version', COURSE.ver], ['Grades', '1–6, a module each']].concat(langInfo(L)).map(([k, v]) => ({ k, v })),
       infoCols: PH ? cols(1, 1) : cols(2, 2), hasMap: false, backName: 'Subjects', back,
       down: (e) => { this.edgeX = e.clientX - e.currentTarget.getBoundingClientRect().left < 24 ? e.clientX : null; },
       up: (e) => { if (this.edgeX != null && e.clientX - this.edgeX > 72) back(); this.edgeX = null; },
       cancel: () => { this.edgeX = null; } };
   }
 
-  homeVals(s, PH, pip, later) {
+  homeVals(s, PH, child, later) {
     const SHUT = HOME_SHUT;
     const tog = (k) => () => this.setState({ ...SHUT, [k]: !this.state[k] });
     const go = (screen) => () => this.setState({ ...SHUT, screen });
@@ -6676,7 +6683,8 @@ class Component extends DCLogic {
       const total = a.skills, shown = a.chips.length, sk = m.sk || a.sk || [0, 0, 0, 0, 0];
       const tiers = a.tiers || (MAPS[m.name] ? MAPS[m.name].tiers.map((name, t) => ({ name: name.toUpperCase(), skills: MAPS[m.name].skills.filter((k) => k.t === t).map((k) => k.name) })) : []);
       const progress = !own ? '' : masteredOf({ sk }) + ' of ' + total + ' mastered' + (sk[2] ? ' · ' + sk[2] + ' in progress' : '');
-      return { ...m, ...a, ...kinds, own, off: !own, map: toMap(m.name === BOARD.name ? MODS[0].name : m.name), mapAria: 'Skill map of ' + m.name,
+      const L = langsOf(this.modLangs(s, m.name));
+      return { ...m, ...a, ...kinds, own, off: !own, line: a.line + ' · ' + L.names, langNote: L.note, map: toMap(m.name === BOARD.name ? MODS[0].name : m.name), mapAria: 'Skill map of ' + m.name,
         skillsHead: 'SKILLS · ' + total, chips: a.chips.map((t) => ({ t })), rest: total > shown ? '+' + (total - shown) + ' more' : 'All',
         dots: sk.flatMap((n, i) => Array.from({ length: n }, () => ({ st: ST[i] }))),
         aria: 'All the skills: ' + STATES.map((x, i) => x[1] + ': ' + sk[i]).join(', '), progress,
@@ -6817,7 +6825,7 @@ class Component extends DCLogic {
     const map = { w: W, h: bottom + (sel ? (PH ? 380 : chosen.hasEx ? 380 : 230) : 0), cols, under: edges.filter((e) => !e.on), lit: edges.filter((e) => e.on), nameWrap: PH ? 'display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden' : 'overflow: hidden; text-overflow: ellipsis; white-space: nowrap', nodes, edges, card: chosen, hasCard: !!chosen, hint: PH ? 'Tap a skill to see what it builds on and what it opens' : 'Tap a skill: what it builds on and what it opens light up',
       noTasks: M.skills.some((k) => k.st === 'notasks') ? NO_TASKS.why : '', noTasksIcon: NO_TASKS.line };
 
-    // Settings of a child's profile are behind the PIN, in the first slice too; Pip and a child's Help wait under "Later".
+    // Settings of a child's profile are behind the PIN, in the first slice too; a child's tutor and a child's Help wait under "Later".
     const kidHere = s.learner !== 'owner', pin = s.gPin || '', pinNeeded = kidHere && !s.gOk;
     const lay = (on) => ({ on, bg: on ? 'rgba(0,113,227,0.1)' : PH ? '#FFFFFF' : 'transparent', sh: on ? 'inset 0 0 0 1.5px #0071E3' : 'none' });
 
@@ -6830,7 +6838,7 @@ class Component extends DCLogic {
       // or with subjects none of which is on the map; a module with a skill not assessed;
       // the tutor's letter on Portrait, which app does not build yet; a profile of 17 days, younger than the window of the indicators.
       isCog: s.screen === 'cog', device: PH ? 'phone' : this.props.device, cogLoading: !!s.cogLoading, cogFresh: !!s.cogFresh, cogNone: !!s.cogNone, cogConnected: !!s.cogConnected, cogUnassessed: !!s.cogUnassessed, cogLetters: !!s.cogLetters, cogYoung: !!s.cogYoung, cogWin: this.props.device === 'desktop', cogReport: this.cogReport, cogRewrite: this.cogRewrite, cogReported: !!s.reported['portrait-' + (s.cogLetter || 0)],
-      cogChild: pip, cogPin: this.cogPin, cogStart: this.cogStart, cogPractise: this.cogPractise,
+      cogChild: child, cogPin: this.cogPin, cogStart: this.cogStart, cogPractise: this.cogPractise,
       // How many of the four modules of the tab Skills are connected, by the board's switch alone; the filter's modules, kept on the device.
       cogStage: s.cogStage || 4, cogOpening: this.cogOpening, cogEnded: this.cogEnded, cogSkillMap: this.cogSkillMap, cogKept: s.cogKept || null, cogKeep: this.cogKeep,
       ...this.lessonsVals(s),
@@ -7008,7 +7016,7 @@ class Component extends DCLogic {
     // The owner first, as the section lists the profiles.
     const all = this.profilesNow().slice().sort((a, b) => (b.owner ? 1 : 0) - (a.owner ? 1 : 0)), mine = all[0];
     const sp = s.stPage || 'profile', who = all.find((p) => p.id === s.stWho) || mine;
-    const saved = { ...ST_FORM, ...(s.stSaved || {})[who.id] }, form = { ...saved, ...(s.stForm || {})[who.id] };
+    const saved = { ...ST_FORM, lang: who.lang || ST_FORM.lang, ...(s.stSaved || {})[who.id] }, form = { ...saved, ...(s.stForm || {})[who.id] };
     const dirty = Object.keys(form).some((k) => form[k] !== saved[k]);
     const set = (k, v) => () => this.setState({ stForm: { ...(this.state.stForm || {}), [who.id]: { ...(this.state.stForm || {})[who.id], [k]: v } }, stDone: false });
     // Where a press leads: the page of a row, the list on the phone, or out of the section; with a profile's changes not saved, the question first.
@@ -7020,11 +7028,11 @@ class Component extends DCLogic {
       : { bg: '#0071E3', fg: '#FFFFFF', valFg: 'rgba(255,255,255,0.85)', chevFg: 'rgba(255,255,255,0.7)', subFg: 'rgba(255,255,255,0.85)', cur: 'page' });
     const dev = this.devName();
     // Each row says what it is, so that the template asks no value it lacks.
-    const R = { isNav: false, isCheck: false, isSwitch: false, isSeg: false, isBar: false, isInfo: false, isField: false, isAction: false, icon: '', tile: '', sub: '', value: '' };
+    const R = { isNav: false, isCheck: false, isSwitch: false, isSeg: false, isBar: false, isInfo: false, isField: false, isAction: false, icon: '', tile: '', sub: '', value: '', lang: 'en' };
     const info = (label, sub, icon, tile) => ({ ...R, isInfo: true, label, sub, icon, tile });
     const act = (label, fg, go) => ({ ...R, isAction: true, label, fg, go });
     const nav = (label, value, go, icon, tile) => ({ ...R, isNav: true, label, value: value || '', go: go || (() => {}), icon: icon || '', tile: tile || '' });
-    const check = (label, sub, on, go) => ({ ...R, isCheck: true, label, sub, on, tickVis: on ? 'visible' : 'hidden', go });
+    const check = (label, sub, on, go, lang) => ({ ...R, isCheck: true, label, sub, on, tickVis: on ? 'visible' : 'hidden', go, lang: lang || 'en' });
     const sw = (label, on, go) => ({ ...R, isSwitch: true, label, on, swBg: on ? '#248A3D' : '#D1D1D6', swRing: on ? 'none' : 'inset 0 0 0 1px #8E8E93', swX: on ? 22 : 2, go });
     const seg = (label, opts) => ({ ...R, isSeg: true, label, opts: opts.map(([l, on, go]) => ({ label: l, on, go, bg: on ? '#FFFFFF' : 'transparent', sh: on ? '0 1px 3px rgba(0,0,0,0.14)' : 'none', fw: on ? '600' : '400' })) });
     const g = (head, rows, foot) => ({ head, rows, foot });
@@ -7051,6 +7059,10 @@ class Component extends DCLogic {
           g('', [nav('Age and country', (COUNTRIES.find((c) => c[0] === who.country) || COUNTRIES[0])[1], () => this.startAge(who.id, 'settings'))],
             who.due ? 'A year has passed since the age was given: give it again. Only the age category is kept, never the age.'
               : 'Only the age category is kept, never the age. Give it again when the country changes.')] : []).concat([
+          // The language of the profile's screens and of a module's texts on them, which a grown-up sets here alone: a learner has no switch.
+          g('Language', LANGS.map(([id, label]) => check(label, '', form.lang === id, set('lang', id), id)),
+            (who.owner ? 'Your' : who.name + '’s') + ' screens and a module’s texts are in it; a module without it is in its explanation language.'
+              + (child ? ' ' + who.name + ' has no switch of their own.' : '')),
           g('Hints', [check('Questions only', 'The tutor asks about a step of the work', form.hints === 'questions', set('hints', 'questions')),
             check('Show where', 'After “Not yet” the tutor also underlines where the mistake is — and corrects nothing', form.hints === 'where', set('hints', 'where'))]),
         ]).concat([
@@ -7081,7 +7093,8 @@ class Component extends DCLogic {
         g('On this ' + dev, all.map((p) => nav(p.name, p.owner ? '12 works · 3 pages' : '4 works'))), 
         g('', [{ ...R, isAction: true, label: 'Erase this ' + dev + '’s data', fg: '#D70015', go: () => {} }], 'Works whose profile does not keep them on the server are only here, and go with them.')] },
       language: { title: 'Language', groups: [
-        g('', [check('English', '', true, () => {}), check('Русский', '', false, () => {})], 'Every screen of this ' + dev + ' is in it, a learner’s too.')] },
+        g('', [check('English', '', true, () => {}, 'en'), check('Русский', '', false, () => {}, 'ru')],
+          'Sign-in, choosing the learner and Settings on this ' + dev + ' are in it. A learner’s screens are in the language of their profile, set on its page.')] },
       key: (() => {
         const on = !!s.stKeyOn, keep = !!s.stKeyKeep, text = s.stKeyText || '';
         const about = g('About the key', [
@@ -7320,12 +7333,12 @@ class Component extends DCLogic {
       ticks.push({ x: x - 1, lx: x - 20, ly: nl.y + 22, label: n < 0 ? '−' + (-n) : String(n), top: n % 5 === 0 ? nl.y - 12 : nl.y - 7, h: n % 5 === 0 ? 26 : 16 });
     }
 
-    // Pip: the conversation, its state line and the quick replies.
+    // The tutor: the conversation, its state line and the quick replies.
     const tutorHere = this.tutorHere(s);
     const reading = !!v && v.kind === 'reading', closer = reading && v.step === 2;
     const resDot = { ok: ['#248A3D', '#FFFFFF'], no: ['#C93400', '#FFFFFF'], info: ['rgba(0,113,227,0.14)', '#0071E3'], done: ['#248A3D', '#FFFFFF'], shown: ['rgba(118,118,128,0.16)', '#3A3A3C'], spent: ['#E5F0FF', '#0058B8'], key: ['rgba(255,149,0,0.18)', '#8A3B00'] };
     const msgs = s.chat.map((m) => ({
-      isDiv: m.who === 'div', isPip: m.who === 'pip', isMe: m.who === 'me', isRes: m.who === 'res',
+      isDiv: m.who === 'div', isTutor: m.who === 'tutor', isMe: m.who === 'me', isRes: m.who === 'res',
       text: m.text || '', hasText: !!m.text, title: m.title || '', isHint: m.kind === 'hint', label: m.label || '',
       bg: m.kind === 'hint' ? 'rgba(255,204,0,0.20)' : m.kind === 'grown' ? 'rgba(255,149,0,0.16)' : 'rgba(118,118,128,0.12)',
       talking: s.speaking === m.id, voice: !!m.voice, dur: m.dur || '',
@@ -7334,7 +7347,7 @@ class Component extends DCLogic {
       isGrown: m.kind === 'grown',
       isSol: m.who === 'sol', lines: (m.lines || []).map((t) => ({ t })),
       // "Report a problem" stands at each of the AI's answers, to an adult (R127).
-      report: !!m.ai && !this.isPip(s) && !s.reported[m.id], doReport: () => this.setState({ report: m.id, reportKind: null, reportErr: false })
+      report: !!m.ai && !this.isChild(s) && !s.reported[m.id], doReport: () => this.setState({ report: m.id, reportKind: null, reportErr: false })
     }));
     const c = this.ctx();
     const st = isSolve ? s.status[c.key] : isTask ? s.tstat[c.key] : null;
@@ -7351,7 +7364,7 @@ class Component extends DCLogic {
       : [...(rowHint ? [] : [act('Hint', this.askHint, false, true)]), ...(markOn ? [] : [act('Explain differently', () => this.reply('alt'), !hinted, false)]),
         // With the marker the rung and its two buttons are in its pop-over; under "Questions only" More hint stands here instead.
         ...(isSolve && st === 'wrong' && s.hintMode !== 'where' && (s.qrung[c.key] || 1) < this.rungsOf(this.task()).length ? [act('More hint', this.panelMore, false, true)] : [])];
-    const pip = this.isPip(s), later = s.slice === 'later';
+    const child = this.isChild(s), later = s.slice === 'later';
     const status = s.listening ? { text: 'Listening…', fg: '#0071E3', bars: true }
       : s.drawing || (s.typing && s.grown != null && s.grown === kit.ctx.key) ? { text: 'Writing on the sheet…', fg: '#0071E3', bars: true }
       : s.speaking != null ? { text: 'Speaking…', fg: '#0071E3', bars: true }
@@ -7446,8 +7459,8 @@ class Component extends DCLogic {
         op: s.cardOpen ? 1 : 0, dy: s.cardOpen ? 0 : -16, sc: s.cardOpen ? 1 : 0.97, vis: s.cardOpen ? 'visible' : 'hidden' },
       taskBtn: s.cardOpen ? { bg: 'rgba(0,113,227,0.12)', fg: '#0071E3' } : { bg: 'transparent', fg: '#1D1D1F' },
       // The hint mode: the adult sets their own; a child's is set by a grown-up, behind the PIN (epic E4 of app).
-      modeQ: () => { if (!pip) this.setState({ hintMode: 'questions' }); }, modeW: () => { if (!pip) this.setState({ hintMode: 'where' }); },
-      hm: { q: lay(s.hintMode === 'questions'), w: lay(s.hintMode === 'where'), byAdult: pip }, micRow: pip,
+      modeQ: () => { if (!child) this.setState({ hintMode: 'questions' }); }, modeW: () => { if (!child) this.setState({ hintMode: 'where' }); },
+      hm: { q: lay(s.hintMode === 'questions'), w: lay(s.hintMode === 'where'), byAdult: child }, micRow: child,
       selCount: sel.length + ' of ' + tasks.length + ' selected',
       // Start is shut with no task picked, and while AI is closed to the learner (the state `pick-closed`).
       startDisabled: !canGo, startBg: canGo ? '#0071E3' : 'rgba(118,118,128,0.16)', startFg: canGo ? '#FFFFFF' : '#6E6E73',
@@ -7475,14 +7488,14 @@ class Component extends DCLogic {
       check: this.check, next: this.next, dismiss: () => this.setState({ verdict: null }),
 
       showTutor: tutorHere, chatOpen: s.chatOpen, unread: s.unread && !s.chatOpen,
-      isPip: pip, isNeutral: !pip, tutorName: pip ? 'Pip, your tutor' : 'Tutor', tutorTitle: pip ? 'Pip' : 'Tutor',
-      micSwitch: pip ? 'Talk to Pip by voice' : 'Talk to the tutor by voice',
+      tutorName: 'Tutor', tutorTitle: 'Tutor',
+      micSwitch: 'Talk to the tutor by voice',
       tutorSide: kit.side && !(isPick || isSolve || les.any), voicingShow: kit.voicing,
       // Ask and debug in the rows, while the panel is closed; debug on the paper flow alone, for an account with its right.
-      rowAsk: !s.chatOpen, rowDbg: this.dbgOn() && !s.chatOpen && (isPick || isSolve), askName: pip ? 'Ask Pip' : 'Ask the tutor', askWord: pip ? 'Pip' : 'Ask',
+      rowAsk: !s.chatOpen, rowDbg: this.dbgOn() && !s.chatOpen && (isPick || isSolve), askName: 'Ask the tutor', askWord: 'Ask',
       chatInput: kit.field, fieldOff: kit.off, inputLabel: kit.label, inputPlaceholder: kit.placeholder,
       dictatedShow: !!s.dictated && s.draft === s.dictated.text && !s.listening,
-      pipBtn: { op: s.chatOpen ? 0 : 1, sc: s.chatOpen ? 0.6 : 1, vis: s.chatOpen ? 'hidden' : 'visible' },
+      tutorBtn: { op: s.chatOpen ? 0 : 1, sc: s.chatOpen ? 0.6 : 1, vis: s.chatOpen ? 'hidden' : 'visible' },
       // At the side on the iPad; a sheet from the bottom on the phone, half the height or the whole.
       // Under the top bar of a canvas, and under Home's row of places; over Home, which comes later in the template.
       panel: { op: s.chatOpen ? 1 : 0, vis: s.chatOpen ? 'visible' : 'hidden', cls: PH ? (s.tutorFull ? 'ph-full' : 'ph-half') : '',
@@ -7490,7 +7503,7 @@ class Component extends DCLogic {
         tf: PH ? 'translateY(' + (s.chatOpen ? 0 : 40) + 'px)' : 'translateX(' + (s.chatOpen ? 0 : 24) + 'px) scale(' + (s.chatOpen ? 1 : 0.96) + ')',
         grab: s.tutorFull ? 'Half screen' : 'Full screen' },
       tutorFull: s.tutorFull, toggleTutorFull: () => this.setState({ tutorFull: !this.state.tutorFull }),
-      pipRing: s.speaking != null || s.listening ? 'nt-ring' : '',
+      tutorRing: s.speaking != null || s.listening ? 'nt-ring' : '',
       status, msgs, acts, wave: WAVE,
       typingShow: s.typing || reading, readingShow: reading && !closer && !s.typing, closerShow: closer && !s.typing, findingShow: s.typing && isPick,
       voiceOn: s.voiceOn, voiceOff: !s.voiceOn, voiceFg: s.voiceOn ? '#0071E3' : '#6E6E73', voiceBg: s.voiceOn ? 'rgba(0,113,227,0.10)' : 'transparent',
@@ -7507,7 +7520,7 @@ class Component extends DCLogic {
       openChat: this.openChat, closeChat: this.closeChat, askHint: this.askHint,
 
       isSignin: s.screen === 'signin', isOwner: s.screen === 'owner', isWho: s.screen === 'who', isWait: s.screen === 'wait', isHome: s.screen === 'home',
-      isSigns: s.screen === 'signs', signsDevice: this.phone() ? 'phone' : 'ipad', signsPip: this.isPip(), signsHintMode: s.hintMode, signsBack: () => this.setState({ screen: 'home' }), openingShow: (!!s.taskOpening && s.screen === 'home') || (!!s.cogOpening && s.screen === 'cog') || !!s.acctBusy,
+      isSigns: s.screen === 'signs', signsDevice: this.phone() ? 'phone' : 'ipad', signsChild: this.isChild(), signsHintMode: s.hintMode, signsBack: () => this.setState({ screen: 'home' }), openingShow: (!!s.taskOpening && s.screen === 'home') || (!!s.cogOpening && s.screen === 'cog') || !!s.acctBusy,
       // The map's goal and a request of the account's: before 0.3 s a clear cover alone, then the window, saying what is being done.
       openingCard: s.acctBusy ? s.acctBusy.card : !(s.screen === 'cog' && s.cogOpening === 'cover'),
       openingBg: (s.acctBusy ? !s.acctBusy.card : s.screen === 'cog' && s.cogOpening === 'cover') ? 'transparent' : 'rgba(15,18,40,0.28)',
@@ -7559,7 +7572,7 @@ class Component extends DCLogic {
       whoCardW: kids.length + 1 + (full ? 0 : 1) >= 4 ? 250 : 300,
       whoSub: full ? CHILDREN_FULL : locked ? 'Choose a profile. Yours opens with the PIN while children learn on this ' + this.devName() + '.' : 'Choose a profile.',
       showAdd: !full,
-      helpAdult: !pip, helpChild: pip,
+      helpAdult: !child, helpChild: child,
       isMap: s.screen === 'map', mapBack: () => this.setState({ screen: 'home' }),
       mapName: s.mapMod,
       openPrivacy: () => this.setState({ legal: 'privacy', helpOpen: false }), openTerms: () => this.setState({ legal: 'terms', helpOpen: false }), closeLegal: () => this.setState({ legal: null }),
@@ -7604,7 +7617,7 @@ class Component extends DCLogic {
       pages: [{ when: 'Nov 22, 2026, 4:05 PM', meta: '3 tasks', page: 'worksheet', open: this.openPage }, { when: 'Nov 18, 2026, 9:12 AM', meta: '1 task', page: 'olympiad', open: this.openPage }],
       helpOpen: s.helpOpen, toggleHelp: () => this.setState({ helpOpen: !this.state.helpOpen, switchOpen: false }),
       openCamera: this.openCamera, openFile: this.openFile,
-      hs: this.homeVals(s, PH, pip, later), st: this.settingsVals(s, PH, later), isSubjects: s.screen === 'subjects',
+      hs: this.homeVals(s, PH, child, later), st: this.settingsVals(s, PH, later), isSubjects: s.screen === 'subjects',
       // A card's two ways in: its lesson, and its tasks with the skill they train — the tutor's choice, or one the learner chose, kept for the module.
       // A course connected, its one card first: the demo's switch courseOn brings it.
       mods: (s.courseOn && (s.courseConn || []).length ? [this.courseVals(s)] : []).concat(MODS.concat(s.boardOn ? [BOARD_MOD] : []).map((m) => this.modVals(s, m)))

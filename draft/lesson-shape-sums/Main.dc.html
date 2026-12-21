@@ -79,7 +79,7 @@ body{margin:0}
 <sc-for list="{{G.shown}}" as="sh" hint-placeholder-count="0">
 <div aria-hidden="true" style="position: absolute; left: {{sh.x}}px; top: {{sh.y}}px; width: {{sh.w}}px; height: {{sh.h}}px; box-sizing: border-box; border-radius: {{sh.r}}; border: 2.5px dashed #0071E3; pointer-events: none"></div>
 <sc-if value="{{sh.hasTag}}" hint-placeholder-val="{{ false }}">
-<span style="position: absolute; left: {{sh.tagX}}px; top: {{sh.tagY}}px; transform: translateX(-50%); white-space: nowrap; font-size: 11px; font-weight: 700; line-height: 14px; padding: 2px 7px; border-radius: 999px; background: #0071E3; color: #FFFFFF; pointer-events: none; z-index: 1">Пип показывает</span>
+<span style="position: absolute; left: {{sh.tagX}}px; top: {{sh.tagY}}px; transform: translateX(-50%); white-space: nowrap; font-size: 11px; font-weight: 700; line-height: 14px; padding: 2px 7px; border-radius: 999px; background: #0071E3; color: #FFFFFF; pointer-events: none; z-index: 1">Подсказка</span>
 </sc-if>
 </sc-for>
 </div>
@@ -183,8 +183,8 @@ body{margin:0}
 <div style="display: flex; align-items: center; gap: 10px">
 <span style="flex: none; width: {{L.avatar}}px; height: {{L.avatar}}px; border-radius: 50%; overflow: hidden; display: flex"><svg width="{{L.avatar}}" height="{{L.avatar}}" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#FFE3C2"></circle><path d="M7.5 6.5L17 13l-7.5 6.5z" fill="#F76707"></path><path d="M32.5 6.5L23 13l7.5 6.5z" fill="#F76707"></path><path d="M9.4 9.7l5.1 3.6-4 3.5z" fill="#FFD8A8"></path><path d="M30.6 9.7l-5.1 3.6 4 3.5z" fill="#FFD8A8"></path><path d="M7 20.5C7 14.5 12.5 11.5 20 11.5s13 3 13 9c0 6.5-6 12-13 12s-13-5.5-13-12z" fill="#F76707"></path><path d="M7.6 22.5c3.9-.5 8.9 1.5 12.4 6 3.5-4.5 8.5-6.5 12.4-6-1.4 6-6.4 10-12.4 10s-11-4-12.4-10z" fill="#FFFFFF"></path><circle cx="15" cy="20.3" r="1.7" fill="#1D1D1F"></circle><circle cx="25" cy="20.3" r="1.7" fill="#1D1D1F"></circle><ellipse cx="20" cy="28.4" rx="1.9" ry="1.4" fill="#1D1D1F"></ellipse></svg></span>
 <div style="flex: 1; min-width: 0; display: flex; flex-direction: column">
-<span style="font-size: 17px; font-weight: 700; line-height: 20px">Пип</span>
-<span style="font-size: 12.5px; line-height: 16px; color: #6E6E73">{{v.pipSub}}</span>
+<span style="font-size: 17px; font-weight: 700; line-height: 20px">Наставник</span>
+<span style="font-size: 12.5px; line-height: 16px; color: #6E6E73">{{v.cueSub}}</span>
 </div>
 <button type="button" aria-label="Прочитать вслух" style="flex: none; width: 44px; height: 44px; border: 0; border-radius: 22px; background: rgba(0,113,227,0.10); color: #0071E3; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"></path><path d="M15.5 9.2a4 4 0 0 1 0 5.6"></path><path d="M18.2 6.6a7.6 7.6 0 0 1 0 10.8"></path></svg></button>
 </div>
@@ -347,7 +347,7 @@ var isNumber = function (id) { return /^number-\d+$/.test(id); };
 var isRow = function (id) { return /^row-\d+$/.test(id); };
 var each = function (ids, mark) { return ids.map(function (id) { return { place: id, mark: mark }; }); };
 
-// The scenes of `balance` in rows beside Pip's box, as the kind's vectors give them: each shape by its
+// The scenes of `balance` in rows beside the row of options, as the kind's vectors give them: each shape by its
 // look, each row's sides as the task writes them — a shape by its ID, once for each copy, then its
 // numbers —, the shapes asked at the "?" row, and the box.
 var SCENES = {
@@ -442,7 +442,7 @@ var CHECK = {
 // view laid is «Лист пуст» with the step's own words, and a wrong state the module names gets its words.
 var STATE = {
   'key-2': {
-    expect: { circle: 4 }, start: {}, empty: 'Tap a circle, then its number in Pip’s box.',
+    expect: { circle: 4 }, start: {}, empty: 'Tap a circle, then its number in the row of options.',
     praise: 'Yes: 4 and 4 make 8. Every circle is 4 now.',
     wrong: [{ vals: { circle: 8 }, text: '8 is what two circles make together. Share 8 into two equal piles.' }].concat([3, 4, 7, 8, 11, 15].map(function (n) {
       return { vals: { circle: 4, star: n }, text: 'The circles are right. The star waits for later: tap a star, then its number again, to take it back.' };
@@ -549,7 +549,7 @@ function markOf(color, cy) {
 }
 
 // The sizes of the kind's rows, in CSS px, on a phone and an iPad: an item, a sign's room and its bars,
-// the rows' numbers, a row with its beam and pivot, the panel's room, and Pip's box.
+// the rows' numbers, a row with its beam and pivot, the panel's room, and the row of options.
 var RS = {
   phone: { W: 298, item: 28, sign: 14, stroke: 2, arm: 9, label: 18, labelSize: 13, height: 44, between: 8, beam: 2.5, tip: 5, pivot: 8, foot: 10, top: 6, side: 0, bottom: 8, section: 8, pill: { w: 40, h: 36, gap: 6, line: 6, size: 16 }, written: 12, numFont: 16, ring: 3 },
   ipad: { W: 630, item: 44, sign: 22, stroke: 3, arm: 14, label: 28, labelSize: 18, height: 68, between: 12, beam: 4, tip: 8, pivot: 12, foot: 16, top: 12, side: 16, bottom: 14, section: 14, pill: { w: 56, h: 48, gap: 10, line: 10, size: 22 }, written: 18, numFont: 24, ring: 5 }
@@ -559,7 +559,7 @@ var bar = function (x1, y1, x2, y2, w) { return P('M' + r1(x1) + ' ' + r1(y1) + 
 
 // Where every part of the panel stands, in the panel's own units, as the kind lays rows: each row's
 // items in a line from the column of the rows' numbers, a sign's room between two, a beam under the
-// items with its pivot under the "=", the "?" row last, and under a hairline Pip's box as pills, each
+// items with its pivot under the "=", the "?" row last, and under a hairline the row of options as pills, each
 // line centred. The state moves nothing: only the beam tips.
 function geom(sc, phone) {
   var S = phone ? RS.phone : RS.ipad, W = S.W;
@@ -936,7 +936,7 @@ class Component extends DCLogic {
         : { kind: 'no', title: 'Пока нет', text: 'Убран ответ: ' + lastTry + '. ' + TRAP[lastTry], rung: { label: 'Подсказка ' + Math.min(wrongs.length, 3), text: RUNG[Math.min(wrongs.length, 3) - 1] } });
     }
     // The fork's first step, a pick of one: each pick plays its move from the step's position, and the step is right on the take.
-    // An option's words are Pip's line, with no verdict and no chip.
+    // An option's words are the lesson's line, with no verdict and no chip.
     if (s.stage === 'fork' && s.step === 1 && s.forkPick !== null) {
       s.ok = FORKS[s.forkPick].right;
       s.verdict = null;
@@ -959,7 +959,7 @@ class Component extends DCLogic {
     };
 
     var ST = [
-      { key: 'riddle', name: 'Загадка', desc: 'нажми число в коробке Пипа — без оценки', mins: '2 мин', chip: { bg: '#FFF0E0', fg: '#A14700' } },
+      { key: 'riddle', name: 'Загадка', desc: 'нажми число в ряду вариантов — без оценки', mins: '2 мин', chip: { bg: '#FFF0E0', fg: '#A14700' } },
       { key: 'key', name: 'Ключ', desc: 'найди ряд, впиши число круга, найди звезду, впиши её', mins: '5 мин', chip: { bg: '#E5F0FF', fg: '#0058B8' } },
       { key: 'fork', name: 'Развилка', desc: 'что снять — ряд покажет, ровно ли', mins: '2 мин', chip: { bg: '#E5F0FF', fg: '#0058B8' } },
       { key: 'solo', name: 'Сам', desc: 'задачи на листе, лесенка подсказок', mins: '4 мин', chip: { bg: '#E3F5E8', fg: '#1F7A35' } },
@@ -986,8 +986,8 @@ class Component extends DCLogic {
       closePop: function () { set({ pop: null }); },
       restart: function () { self.setState(Object.assign(self.defaults(), { stage: 'riddle' })); },
       canDraw: drawStage, cursor: s.tool === 'eraser' ? 'cell' : 'crosshair',
-      inkAria: tapNow ? (isRow(tapNow.parts[0]) ? 'Лист: перо — черновик; нажми ряд — кольцо' : 'Лист: перо — черновик; нажми число в коробке Пипа — кольцо')
-        : (widgetNow ? 'Лист: перо — черновик; нажми фигуру, потом её число в коробке Пипа' : 'Лист: перо — черновик'),
+      inkAria: tapNow ? (isRow(tapNow.parts[0]) ? 'Лист: перо — черновик; нажми ряд — кольцо' : 'Лист: перо — черновик; нажми число в ряду вариантов — кольцо')
+        : (widgetNow ? 'Лист: перо — черновик; нажми фигуру, потом её число в ряду вариантов' : 'Лист: перо — черновик'),
       pen: function () { set({ tool: 'pen' }); }, eraser: function () { set({ tool: 'eraser' }); },
       penOn: s.tool === 'pen' ? 'true' : 'false', eraserOn: s.tool === 'eraser' ? 'true' : 'false',
       penBg: s.tool === 'pen' ? '#0071E3' : 'transparent', penFg: s.tool === 'pen' ? '#FFFFFF' : '#1D1D1F',
@@ -1002,7 +1002,7 @@ class Component extends DCLogic {
       showBal: false, hasSaid: !!s.said, said: s.said || '', showThumbs: false, thumbs: [], showSigns: false, signs: [],
       showTrick: false, widgetAria: '', isEnd: isEnd, notEnd: !isEnd, showOpts: false, optsOpen: false, optsOpenAttr: 'false', opts: [], toggleOpts: null,
       doneChips: ST.map(function (x) { return { text: x.name }; }),
-      pipSub: isEnd ? 'урок пройден' : ('ведёт урок · ' + cur.name),
+      cueSub: isEnd ? 'урок пройден' : ('ведёт урок · ' + cur.name),
       showSteps: false, stepN: s.step, stepOf: 4, stepBars: [], role: '', roleBg: '#E5F0FF', roleFg: '#0058B8',
       bubbles: [], callAdult: false,
       pointing: false, pointText: '', hasChoices: false, choicesCaption: '', choices: [], hasTold: false, tell: null, toldText: '', toldBg: '', toldFg: '', toldPressed: 'false'
@@ -1025,12 +1025,12 @@ class Component extends DCLogic {
       v.stepBars = roles.map(function (x, j) { return { bg: j < s.step ? '#0071E3' : 'rgba(118,118,128,0.24)' }; });
     };
     var sc = sceneOf(s);
-    var pip = [], hintText = '', nextLabel = 'Дальше', nextOff = false, afterOk = [];
+    var cue = [], hintText = '', nextLabel = 'Дальше', nextOff = false, afterOk = [];
 
     if (s.stage === 'riddle') {
       v.segs = plain('The same shape always stands for the same number. Which number is the heart?');
-      v.instr = 'Tap the number in Pip’s box you think the heart is.';
-      pip = ['My magic shapes each hide a number, and my old balance tells them: every row stays level. Which number is the heart? Just try — there is no score for this one.'];
+      v.instr = 'Tap the number in the row of options you think the heart is.';
+      cue = ['My magic shapes each hide a number, and my old balance tells them: every row stays level. Which number is the heart? Just try — there is no score for this one.'];
       nextOff = !s.ok;
       hintText = 'Row 3 is the question. Which other row has just one kind of shape?';
     }
@@ -1039,13 +1039,13 @@ class Component extends DCLogic {
       var stp = s.step;
       v.segs = plain('The same shape always stands for the same number. Which number is the star?');
       var KS = [
-        { role: 'Заметить', instr: 'Tap the row to start from.', pip: 'Each row is a balance that stays level. Find the row you can work out first: the one with just one kind of shape.', hint: 'Row 3 is the question. Which other row has just one kind of shape?' },
-        { role: 'Проба', instr: 'Tap a circle, then its number in Pip’s box.', pip: 'Two circles make 8. Which number is one circle? Write it in: tap a circle, then the number.', hint: 'Two circles make 8. Share 8 into two equal piles.' },
-        { role: 'Вывод', instr: 'Tap the star’s number in Pip’s box.', pip: 'Now every circle is 4. Read row 1 again: 4 and the star make 11.', hint: 'Read row 1 with the circle’s number in it: 4 and the star make 11.' },
-        { role: 'Запись', instr: 'Tap a star, then its number. Fill the rows as in your notebook.', pip: 'Write the star’s number in, as in your notebook: every star gets it.', hint: 'Which number did you ring for the star?' }
+        { role: 'Заметить', instr: 'Tap the row to start from.', cue: 'Each row is a balance that stays level. Find the row you can work out first: the one with just one kind of shape.', hint: 'Row 3 is the question. Which other row has just one kind of shape?' },
+        { role: 'Проба', instr: 'Tap a circle, then its number in the row of options.', cue: 'Two circles make 8. Which number is one circle? Write it in: tap a circle, then the number.', hint: 'Two circles make 8. Share 8 into two equal piles.' },
+        { role: 'Вывод', instr: 'Tap the star’s number in the row of options.', cue: 'Now every circle is 4. Read row 1 again: 4 and the star make 11.', hint: 'Read row 1 with the circle’s number in it: 4 and the star make 11.' },
+        { role: 'Запись', instr: 'Tap a star, then its number. Fill the rows as in your notebook.', cue: 'Write the star’s number in, as in your notebook: every star gets it.', hint: 'Which number did you ring for the star?' }
       ];
       var ks = KS[stp - 1];
-      v.instr = ks.instr; pip = [ks.pip]; hintText = ks.hint;
+      v.instr = ks.instr; cue = [ks.cue]; hintText = ks.hint;
       steps(KS.map(function (x) { return x.role; }));
       nextLabel = stp < 4 ? 'Следующий шаг' : 'К развилке';
     }
@@ -1054,8 +1054,8 @@ class Component extends DCLogic {
       v.segs = plain('Which number is the square?');
       // Развилка's steps have no role, so `app` draws no step bar and no chip over them, a flagged trap too.
       if (s.step === 1) {
-        v.instr = 'What do you take off? Try in Pip’s panel.';
-        pip = ['A square stands on both sides of the row. Take something off — the balance shows whether the row stays level.'];
+        v.instr = 'What do you take off? Try in the tutor’s panel.';
+        cue = ['A square stands on both sides of the row. Take something off — the balance shows whether the row stays level.'];
         hintText = 'Whatever you take off, does the row stay level?';
         if (s.forkPick !== null) { afterOk.push(FORKS[s.forkPick].say); }
         v.hasChoices = true; v.choicesCaption = 'Выбор';
@@ -1063,8 +1063,8 @@ class Component extends DCLogic {
           return choice(f.text, s.forkPick === j, f.right ? 'right' : 'wrong', function () { if (s.ok) { return; } set({ forkPick: j, verdict: null }); });
         });
       } else {
-        v.instr = 'Tap the square’s number in Pip’s box.';
-        pip = ['Square + 3 = 10 now. Which number is the square?'];
+        v.instr = 'Tap the square’s number in the row of options.';
+        cue = ['Square + 3 = 10 now. Which number is the square?'];
         hintText = 'What goes with 3 to make 10?';
       }
     }
@@ -1075,7 +1075,7 @@ class Component extends DCLogic {
       v.ladder = [0, 1, 2, 3].map(function (j) { return { bg: j < 2 ? '#34C759' : (j === 2 ? '#0071E3' : '#FFFFFF'), ring: j > 2 ? 'inset 0 0 0 1.5px #C7C7CC' : 'none' }; });
       v.segs = plain('The same shape always stands for the same number. Which number is the star?');
       v.instr = 'Your numbers in the shapes are notes: the answer goes in the blue button.';
-      pip = ['Your turn. Find the row to start from. The answer goes in the blue button.'];
+      cue = ['Your turn. Find the row to start from. The answer goes in the blue button.'];
       nextOff = !s.ok;
       v.showOpts = true; v.optsOpen = !!s.opts; v.optsOpenAttr = s.opts ? 'true' : 'false';
       v.toggleOpts = function () { set({ opts: !s.opts }); };
@@ -1094,7 +1094,7 @@ class Component extends DCLogic {
         v.hasChoices = true; v.choicesCaption = 'Какой приём помог?';
         var TECH = [['swap', 'Swap it'], ['chain', 'Make a chain'], ['look-for-pattern', 'Look for what repeats']];
         v.choices = TECH.map(function (t) { return choice(t[1], s.tech === t[0], 'neutral', function () { set({ tech: t[0] }); }); });
-        if (s.tech) { pip = ['Good. That trick goes with you to the next task.']; }
+        if (s.tech) { cue = ['Good. That trick goes with you to the next task.']; }
       }
     }
 
@@ -1113,7 +1113,7 @@ class Component extends DCLogic {
           pressed: on ? 'true' : 'false', ring: on ? (j === 0 ? '0 0 0 3px #34C759' : '0 0 0 3px #FF9F0A') : '0 0 0 0.5px rgba(0,0,0,0.06)',
           pick: function () { set({ recog: j }); } };
       });
-      pip = ['Which task is like today’s? No need to solve it — just tap it.'];
+      cue = ['Which task is like today’s? No need to solve it — just tap it.'];
       nextOff = !s.ok;
       hintText = 'Look for rows of shapes, and the sign =.';
       if (s.ok) {
@@ -1127,14 +1127,14 @@ class Component extends DCLogic {
       if (!s.boxed) {
         v.segs = plain('The same shape always stands for the same number. Which number is the heart?');
         var BS = [
-          { instr: 'Tap the row to start from.', pip: 'The riddle’s rows again! Which row do you start from?', hint: 'Row 3 is the question. Which other row has just one kind of shape?' },
-          { instr: 'Tap the heart’s number in Pip’s box.', pip: 'Row 1 tells the star. Then read row 2: the star and the heart make 10. Which number is the heart?', hint: 'Row 1 gives the star. Then: the star and the heart make 10.' }
+          { instr: 'Tap the row to start from.', cue: 'The riddle’s rows again! Which row do you start from?', hint: 'Row 3 is the question. Which other row has just one kind of shape?' },
+          { instr: 'Tap the heart’s number in the row of options.', cue: 'Row 1 tells the star. Then read row 2: the star and the heart make 10. Which number is the heart?', hint: 'Row 1 gives the star. Then: the star and the heart make 10.' }
         ];
         var bs = BS[s.step - 1];
-        v.instr = bs.instr; pip = [bs.pip]; hintText = bs.hint;
+        v.instr = bs.instr; cue = [bs.cue]; hintText = bs.hint;
         if (s.ok && s.step < 2) { nextLabel = 'Следующий шаг'; }
         if (s.ok && s.step === 2) {
-          pip = ['Why 4? Tell your grown-up — or choose the reason.'];
+          cue = ['Why 4? Tell your grown-up — or choose the reason.'];
           v.hasChoices = true; v.choicesCaption = 'Выбор';
           var EX = [['Row 1 gives the star, 6; then row 2: 6 and the heart make 10, so the heart is 4', 'right'], ['The star is 6', 'wrong'], ['Row 2 makes 10', 'wrong'], ['I told my grown-up', 'right']];
           v.choices = EX.map(function (e, j) { return choice(e[0], s.explain === j, e[1], function () { set({ explain: j }); }); });
@@ -1149,7 +1149,7 @@ class Component extends DCLogic {
         v.segs = plain('Your trick box');
         v.hasInstr = false;
         v.showTrick = true;
-        pip = ['A new trick for your box: Swap it. Put a shape’s number in its place, and the next row gets easy.'];
+        cue = ['A new trick for your box: Swap it. Put a shape’s number in its place, and the next row gets easy.'];
       }
     }
 
@@ -1159,7 +1159,7 @@ class Component extends DCLogic {
     if (sc) {
       var g = geom(sc, phone), S = g.S, view = viewOf(s), vals = this.valsOf(s);
       v.showBal = true;
-      v.widgetAria = 'Виджет «Весы»: ' + (sc.rows.length + 1) + ' ряда и коробка Пипа из ' + sc.box.length + ' чисел';
+      v.widgetAria = 'Виджет «Весы»: ' + (sc.rows.length + 1) + ' ряда и ряд вариантов из ' + sc.box.length + ' чисел';
       var progNow = self.progOf(s);
       var holds = function (id) { return progNow.some(function (m) { return m.place === id && m.mark === 'loop'; }); };
       var cursorOf = function (on) { return on ? 'pointer' : 'default'; };
@@ -1231,12 +1231,12 @@ class Component extends DCLogic {
       });
     }
 
-    if (isEnd) { pip = ['Well done! You found a shape’s number and put it in every copy — and each row got easier.']; }
+    if (isEnd) { cue = ['Well done! You found a shape’s number and put it in every copy — and each row got easier.']; }
 
-    v.bubbles = pip.map(function (t) { return { text: t }; });
+    v.bubbles = cue.map(function (t) { return { text: t }; });
     if (s.hint && hintText && !s.ok) { v.bubbles.push({ text: hintText }); }
     v.pointing = pointAt.length > 0;
-    v.pointText = 'макет · Пип вызвал у виджета highlight(' + pointAt.map(function (id) { return '"' + id + '"'; }).join(', ') + ')';
+    v.pointText = 'макет · наставник вызвал у виджета highlight(' + pointAt.map(function (id) { return '"' + id + '"'; }).join(', ') + ')';
 
     var V = s.verdict;
     var VC = { ok: ['#E3F5E8', '#1F7A35'], no: ['#FFF1EB', '#C93400'], info: ['#F2F2F7', '#6E6E73'], keep: ['#E5F0FF', '#0058B8'] };

@@ -2,6 +2,12 @@
 
 package formatv0
 
+// Text is the type of common.schema.json#/$defs/text.
+//
+// A text of the module for people to read: in its explanation language, and in a translation in the
+// language of the translation. Not empty.
+type Text string
+
 // Area is the type of common.schema.json#/$defs/area.
 //
 // The code of an area: a group of skills of any subject that the cognitive map shows together, of
@@ -48,11 +54,6 @@ type ModuleID string
 // The version of a module in Semantic Versioning 2.0.0, X.Y.Z, with no pre-release and no build
 // metadata, written as a string: "1.2.0".
 type ModuleVersion string
-
-// Text is the type of common.schema.json#/$defs/text.
-//
-// A text of the module for people to read, in its explanation language. Not empty.
-type Text string
 
 // Icon is the type of common.schema.json#/$defs/icon.
 //

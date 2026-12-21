@@ -205,6 +205,14 @@ message BeginAttemptRequest {
   // later request on the attempt that calls AI goes by the `own_key` it carries, or on platform AI
   // without one, and meets the quota there as an outcome.
   string own_key_provider = 6;
+  // The language of the learner's screen, a tag of BCP 47: the profile's interface language. The
+  // open view of the task and its answer options are in the text language it finds among the
+  // languages of the module's package the attempt goes on, as an open view of `PackageService` is,
+  // and `OpenView.text_language` names it; each later request on the attempt names that text
+  // language, `text_language`. A repeat with the same idempotency key gives the same attempt in the
+  // text language it finds. Empty: the module's explanation language. A tag that is not well-formed
+  // gets `invalid_argument` with no `Refusal`. `api` keeps none of it.
+  string screen_language = 7;
 }
 
 // The attempt begun.
@@ -234,12 +242,12 @@ message AttemptStart {
   SegmentPlace segment = 4;
   // The options of the answer of a task of one answer slot, which `app` keeps behind "Answer
   // options" on the tracing paper and whose tap is the answer, `TappedChoice`, judged by the
-  // program by the key: of a slot bound `choice`, or of a check `choice` with options, its
-  // options; else the key and the slot's trap values not equal to it, the first four by the
-  // module's order: the module writes every wrong value shown, and none is added. Each as the
-  // module writes it, of the instance on a template, in an order the
-  // attempt's seed shuffles, the same at every read. Empty for a task of more than one answer
-  // slot, a slot bound `sheet`, and a check that gives fewer than two.
+  // program by the key: of a slot bound `choice`, or of a check `choice` with options, its options;
+  // else the key and the slot's trap values not equal to it, the first four by the module's order:
+  // the module writes every wrong value shown, and none is added. Each as the module writes it in
+  // the text language of the open view, of the instance on a template, in an order the attempt's
+  // seed shuffles, the same at every read. Empty for a task of more than one answer slot, a slot
+  // bound `sheet`, and a check that gives fewer than two.
   repeated string answer_options = 5;
   // The local IDs of the primary skills of the task's items — an item's own skills, or the task's
   // for an item that names none —, in the order of the items and of their lists, each once, as an
@@ -260,6 +268,13 @@ message GetOpenAttemptRequest {
   string profile_id = 1;
   // The attempt.
   string attempt_id = 2;
+  // The language of the learner's screen, a tag of BCP 47: the profile's interface language. The
+  // open view of the task and the texts of the attempt — its answer options, `last_answer`, what
+  // was read of a tap, the leading question asked for and the fallback text of the rung — are in
+  // the text language it finds, as at `BeginAttempt`; the words the attempt keeps stay in the
+  // language they were written in. Empty: the module's explanation language. A tag that is not
+  // well-formed gets `invalid_argument` with no `Refusal`. `api` keeps none of it.
+  string screen_language = 3;
 }
 
 // The open attempt.
@@ -320,6 +335,12 @@ message OpenLessonRequest {
   // The full ID of the lesson the learner chose, "example/number-puzzles/lesson/counting-gaps-1":
   // empty beside `choice_id`.
   string lesson = 4;
+  // The language of the learner's screen, a tag of BCP 47: the profile's interface language. The
+  // open view of the lesson is in the text language it finds among the languages of the run's
+  // package; the run keeps none, and each request on it names the language again. Empty: the
+  // module's explanation language. A tag that is not well-formed gets `invalid_argument` with no
+  // `Refusal`. `api` keeps none of it.
+  string screen_language = 5;
 }
 
 // The lesson opened.
@@ -334,6 +355,11 @@ message ListLessonsRequest {
   string profile_id = 1;
   // The module's ID.
   string module_id = 2;
+  // The language of the learner's screen, a tag of BCP 47: the profile's interface language. Each
+  // lesson's title is in the text language it finds among the languages of the package the lesson
+  // is listed by. Empty: the module's explanation language. A tag that is not well-formed gets
+  // `invalid_argument` with no `Refusal`. `api` keeps none of it.
+  string screen_language = 3;
 }
 
 // The lessons of a module.
@@ -353,7 +379,7 @@ message ListLessonsResponse {
 message ModuleLesson {
   // The full ID of the lesson.
   string lesson = 1;
-  // What the lesson is called, in the module's explanation language.
+  // What the lesson is called, in the text language that the request's language finds.
   string title = 2;
   // How many segments the lesson has: on the package of its open run when it has one, else on the
   // current version.
@@ -405,6 +431,11 @@ message GetLessonRunRequest {
   // that a refusal `CAUSE_RUN_ENDED` gives goes by that route, though the request calls no AI.
   // Empty on platform AI.
   string own_key_provider = 3;
+  // The language of the learner's screen, a tag of BCP 47: the profile's interface language. The
+  // open view of the lesson is in the text language it finds, as at `OpenLesson`. Empty: the
+  // module's explanation language. A tag that is not well-formed gets `invalid_argument` with no
+  // `Refusal`. `api` keeps none of it.
+  string screen_language = 4;
 }
 
 // The open lesson run.

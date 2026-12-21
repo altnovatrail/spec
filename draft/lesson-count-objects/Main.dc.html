@@ -71,7 +71,7 @@ body{margin:0}
 </sc-for>
 <sc-if value="{{G.hasOpts}}" hint-placeholder-val="{{ true }}">
 <div aria-hidden="true" style="position: absolute; left: 12px; right: 12px; top: {{G.sepY}}px; height: 1px; background: #E5E5EA"></div>
-<sc-if value="{{G.hasCaption}}" hint-placeholder-val="{{ true }}"><span style="position: absolute; left: {{G.capX}}px; top: {{G.capY}}px; width: {{G.capW}}px; font-size: {{G.capFont}}px; font-weight: 600; line-height: 16px; color: #3A3A3C">Pip’s numbers</span></sc-if>
+<sc-if value="{{G.hasCaption}}" hint-placeholder-val="{{ true }}"><span style="position: absolute; left: {{G.capX}}px; top: {{G.capY}}px; width: {{G.capW}}px; font-size: {{G.capFont}}px; font-weight: 600; line-height: 16px; color: #3A3A3C">The numbers to choose</span></sc-if>
 <sc-for list="{{G.opts}}" as="o" hint-placeholder-count="5">
 <button type="button" onClick="{{o.tap}}" aria-label="{{o.aria}}" aria-pressed="{{o.pressed}}" tabindex="{{o.tab}}" style="position: absolute; left: {{o.x}}px; top: {{o.y}}px; width: {{o.w}}px; height: {{o.h}}px; margin: 0; padding: 0; border: 0; background: transparent; font-family: inherit; cursor: {{o.cursor}}"><span data-hit="{{o.id}}" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; box-sizing: border-box; border-radius: 12px; background: {{o.bg}}; color: {{o.fg}}; box-shadow: {{o.ring}}; font-size: {{o.font}}px; font-weight: 700; line-height: {{o.h}}px; text-align: center; white-space: nowrap">{{o.label}}</span></button>
 </sc-for>
@@ -82,7 +82,7 @@ body{margin:0}
 <sc-for list="{{G.shown}}" as="sh" hint-placeholder-count="0">
 <div aria-hidden="true" style="position: absolute; left: {{sh.x}}px; top: {{sh.y}}px; width: {{sh.w}}px; height: {{sh.h}}px; box-sizing: border-box; border-radius: {{sh.r}}px; border: 2.5px dashed #0071E3; pointer-events: none"></div>
 <sc-if value="{{sh.hasTag}}" hint-placeholder-val="{{ false }}">
-<span style="position: absolute; left: {{sh.tagX}}px; top: {{sh.tagY}}px; transform: translateX(-50%); white-space: nowrap; font-size: 11px; font-weight: 700; line-height: 14px; padding: 2px 7px; border-radius: 999px; background: #0071E3; color: #FFFFFF; pointer-events: none; z-index: 1">Пип показывает</span>
+<span style="position: absolute; left: {{sh.tagX}}px; top: {{sh.tagY}}px; transform: translateX(-50%); white-space: nowrap; font-size: 11px; font-weight: 700; line-height: 14px; padding: 2px 7px; border-radius: 999px; background: #0071E3; color: #FFFFFF; pointer-events: none; z-index: 1">Подсказка</span>
 </sc-if>
 </sc-for>
 </div>
@@ -182,8 +182,8 @@ body{margin:0}
 <div style="display: flex; align-items: center; gap: 10px">
 <span style="flex: none; width: {{L.avatar}}px; height: {{L.avatar}}px; border-radius: 50%; overflow: hidden; display: flex"><svg width="{{L.avatar}}" height="{{L.avatar}}" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#FFE3C2"></circle><path d="M7.5 6.5L17 13l-7.5 6.5z" fill="#F76707"></path><path d="M32.5 6.5L23 13l7.5 6.5z" fill="#F76707"></path><path d="M9.4 9.7l5.1 3.6-4 3.5z" fill="#FFD8A8"></path><path d="M30.6 9.7l-5.1 3.6 4 3.5z" fill="#FFD8A8"></path><path d="M7 20.5C7 14.5 12.5 11.5 20 11.5s13 3 13 9c0 6.5-6 12-13 12s-13-5.5-13-12z" fill="#F76707"></path><path d="M7.6 22.5c3.9-.5 8.9 1.5 12.4 6 3.5-4.5 8.5-6.5 12.4-6-1.4 6-6.4 10-12.4 10s-11-4-12.4-10z" fill="#FFFFFF"></path><circle cx="15" cy="20.3" r="1.7" fill="#1D1D1F"></circle><circle cx="25" cy="20.3" r="1.7" fill="#1D1D1F"></circle><ellipse cx="20" cy="28.4" rx="1.9" ry="1.4" fill="#1D1D1F"></ellipse></svg></span>
 <div style="flex: 1; min-width: 0; display: flex; flex-direction: column">
-<span style="font-size: 17px; font-weight: 700; line-height: 20px">Пип</span>
-<span style="font-size: 12.5px; line-height: 16px; color: #6E6E73">{{v.pipSub}}</span>
+<span style="font-size: 17px; font-weight: 700; line-height: 20px">Наставник</span>
+<span style="font-size: 12.5px; line-height: 16px; color: #6E6E73">{{v.cueSub}}</span>
 </div>
 <button type="button" aria-label="Прочитать вслух" style="flex: none; width: 44px; height: 44px; border: 0; border-radius: 22px; background: rgba(0,113,227,0.10); color: #0071E3; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"></path><path d="M15.5 9.2a4 4 0 0 1 0 5.6"></path><path d="M18.2 6.6a7.6 7.6 0 0 1 0 10.8"></path></svg></button>
 </div>
@@ -407,8 +407,8 @@ var SCENES = {
     ],
     opts: nums([3, 4, 6, 7, 11]), caption: true
   },
-  // The fork's options that lay a count are hidden on both its steps: the fork's moves are in Pip's panel.
-  fork: { groups: [{ id: 'g', label: 'Pip’s plate', holder: 'plate', things: things('g', [['strawberry', 4], ['lemon', 2], ['pear', 1]]) }], opts: nums([2, 3, 4, 7]), caption: true },
+  // The fork's options that lay a count are hidden on both its steps: the fork's moves are in the tutor's panel.
+  fork: { groups: [{ id: 'g', label: 'Tom’s plate', holder: 'plate', things: things('g', [['strawberry', 4], ['lemon', 2], ['pear', 1]]) }], opts: nums([2, 3, 4, 7]), caption: true },
   solo: {
     groups: [
       { id: 't1', label: null, holder: 'tree', things: things('t1', [['bird', 3], ['owl', 2]]) },
@@ -425,7 +425,7 @@ var CARROTS = ['A-carrot-1', 'A-carrot-2', 'A-carrot-3', 'A-carrot-4'];
 var each = function (ids, mark) { return ids.map(function (id) { return { place: id, mark: mark }; }); };
 var FRUITS = { place: 'fruits', mark: 'mark' };
 // The statement of Ключ in pieces: a piece with w is a word, a place of its own.
-var KEY_STMT = [{ t: 'Pip packs two baskets for the picnic. How many ' }, { w: 'fruits', t: 'fruits' }, { t: ' are in the ' }, { w: 'two', t: 'two' }, { t: ' ' }, { w: 'baskets', t: 'baskets' }, { t: '?' }];
+var KEY_STMT = [{ t: 'Tom packs two baskets for the picnic. How many ' }, { w: 'fruits', t: 'fruits' }, { t: ' are in the ' }, { w: 'two', t: 'two' }, { t: ' ' }, { w: 'baskets', t: 'baskets' }, { t: '?' }];
 var KEY_WORDS = ['fruits', 'two', 'baskets'];
 
 // What each step of marks expects, as the module would write its check marks: `words`, a step whose
@@ -845,7 +845,7 @@ class Component extends DCLogic {
   }
 
   check() { this.put(Object.assign({ nudge: false }, this.judgeStep(this.cur()))); }
-  // A step shows no part its kind hides that a later step of its stage takes and its own tap does not: Pip's numbers on steps 1 and 2 of Ключ and on the fork's choice.
+  // A step shows no part its kind hides that a later step of its stage takes and its own tap does not: the numbers to choose on steps 1 and 2 of Ключ and on the fork's choice.
   hides(s) { return (s.stage === 'key' && s.step <= 2) || (s.stage === 'fork' && s.forkPick !== 2); }
 
   inkDown = (e) => {
@@ -1009,7 +1009,7 @@ class Component extends DCLogic {
       showCards: false, showThumbs: false, thumbs: [], showSigns: false, signs: [],
       showTrick: false, widgetAria: '', isEnd: isEnd, showOpts: false, optsOpen: false, optsOpenAttr: 'false', opts: [], toggleOpts: null,
       doneChips: ST.map(function (x) { return { text: x.name }; }),
-      pipSub: isEnd ? 'урок пройден' : ('ведёт урок · ' + cur.name),
+      cueSub: isEnd ? 'урок пройден' : ('ведёт урок · ' + cur.name),
       showSteps: false, stepN: s.step, stepBars: [], role: '', roleBg: '#E5F0FF', roleFg: '#0058B8',
       bubbles: [], callAdult: false,
       pointing: false, pointText: '', hasChoices: false, choicesCaption: '', choices: [], hasTold: false, tell: null, toldText: '', toldBg: '', toldFg: '', toldPressed: 'false'
@@ -1026,13 +1026,13 @@ class Component extends DCLogic {
     // What the widget lays on the things now: numbers by the taps of step 4 or a count of the fork, and the things a count fades.
     var laid = { num: {}, faded: {} }, orange = [], tagGroup = null;
     var sc = SCENES[s.stage === 'end' || s.stage === 'recog' ? 'none' : s.stage] || null;
-    var pip = [], hintText = '', nextLabel = 'Дальше', nextOff = false, afterOk = [];
+    var cue = [], hintText = '', nextLabel = 'Дальше', nextOff = false, afterOk = [];
     var marked = this.progOf(s).filter(function (m) { return m.mark === 'mark'; }).map(function (m) { return m.place; }).concat(this.strokeWords(s));
 
     if (s.stage === 'riddle') {
-      v.segs = plain('Pip packs basket A, and Mo packs basket B. Whose basket holds more fruit?');
+      v.segs = plain('Tom packs basket A, and Mo packs basket B. Whose basket holds more fruit?');
       v.instr = 'Tap your guess under the baskets.';
-      pip = ['We’re off on a picnic! I packed basket A, my friend Mo packed basket B. Whose basket holds more fruit? Just guess — there is no score for this one.'];
+      cue = ['We’re off on a picnic! I packed basket A, my friend Mo packed basket B. Whose basket holds more fruit? Just guess — there is no score for this one.'];
       nextOff = !s.ok;
       hintText = 'Which things in the baskets are fruits?';
     }
@@ -1047,13 +1047,13 @@ class Component extends DCLogic {
         return { t: p.t, hit: p.w, bg: lit ? '#FFEB99' : 'transparent', ring: bad ? '0 0 0 3px #FF9F0A' : (lit ? '0 0 0 2px #FFEB99' : 'none'), deco: dotted };
       });
       var KS = [
-        { role: 'Заметить', instr: 'Mark the word that says what we count.', pip: 'Before we count, we say what we count. Which word of the question tells it? Mark it with your pen.', hint: 'What does Pip count: the baskets, or what is in them?' },
-        { role: 'Проба', instr: 'Tap each thing that is no fruit. Tap it again to take the cross off.', pip: 'Now leave out what we don’t count: tap each thing that is no fruit, and I’ll cross it out.', hint: 'Is this a fruit? Ask it of every thing.' },
-        { role: 'Вывод', instr: 'Tap the number of fruits among Pip’s numbers.', pip: 'Count what is left, in both baskets. Which of my numbers is it? Tap it.', hint: 'Did you count this basket too?' },
-        { role: 'Запись', instr: 'Tap each fruit once. I’ll write its number on it.', pip: 'Now like in your notebook: tap each fruit once, and I’ll write its number on it — basket A first.', hint: 'Tap each fruit once, here first.' }
+        { role: 'Заметить', instr: 'Mark the word that says what we count.', cue: 'Before we count, we say what we count. Which word of the question tells it? Mark it with your pen.', hint: 'What does Tom count: the baskets, or what is in them?' },
+        { role: 'Проба', instr: 'Tap each thing that is no fruit. Tap it again to take the cross off.', cue: 'Now leave out what we don’t count: tap each thing that is no fruit, and I’ll cross it out.', hint: 'Is this a fruit? Ask it of every thing.' },
+        { role: 'Вывод', instr: 'Tap the number of fruits among the numbers to choose.', cue: 'Count what is left, in both baskets. Which of my numbers is it? Tap it.', hint: 'Did you count this basket too?' },
+        { role: 'Запись', instr: 'Tap each fruit once. I’ll write its number on it.', cue: 'Now like in your notebook: tap each fruit once, and I’ll write its number on it — basket A first.', hint: 'Tap each fruit once, here first.' }
       ];
       var ks = KS[stp - 1];
-      v.instr = ks.instr; pip = [ks.pip]; hintText = ks.hint;
+      v.instr = ks.instr; cue = [ks.cue]; hintText = ks.hint;
       v.showSteps = true;
       var trapRole = s.role === 'trap';
       v.role = trapRole ? 'Ловушка' : ks.role;
@@ -1065,9 +1065,9 @@ class Component extends DCLogic {
 
     if (s.stage === 'fork') {
       var picked = s.forkPick;
-      v.segs = plain('How many kinds of fruit are on Pip’s plate?');
-      v.instr = picked === 2 ? 'Tap the number of kinds among Pip’s numbers.' : 'What do you count? Tap your choice in Pip’s panel.';
-      pip = ['My plate for the picnic! How many kinds of fruit? First choose what to count — the plate will show you.'];
+      v.segs = plain('How many kinds of fruit are on Tom’s plate?');
+      v.instr = picked === 2 ? 'Tap the number of kinds among the numbers to choose.' : 'What do you count? Tap your choice in the tutor’s panel.';
+      cue = ['My plate for the picnic! How many kinds of fruit? First choose what to count — the plate will show you.'];
       hintText = picked === 2 ? 'Say the numbers on the plate aloud. Which comes last?' : 'Is this a new kind, or one you have?';
       v.hasChoices = true; v.choicesCaption = 'Что считаем?';
       v.choices = FORKS.map(function (f, j) { return choice(f.text, picked === j, j === 2 ? 'right' : 'wrong', function () { set({ forkPick: j, verdict: null, rings: [], ok: false, role: null, hint: false, prog: Object.assign({}, s.prog, { fork: [] }) }); }); });
@@ -1075,7 +1075,7 @@ class Component extends DCLogic {
       if (picked === 0) { plate.forEach(function (t, j) { laid.num[t.id] = j + 1; }); }
       if (picked === 1) { var ns = 0; plate.forEach(function (t) { if (t.kind === 'strawberry') { laid.num[t.id] = ++ns; } }); }
       if (picked === 2) { var seen = {}, nk2 = 0; plate.forEach(function (t) { if (seen[t.kind]) { laid.faded[t.id] = true; } else { seen[t.kind] = true; laid.num[t.id] = ++nk2; } }); }
-      if (s.ok) { pip = ['A new number only for a new kind — that is how kinds are counted.']; }
+      if (s.ok) { cue = ['A new number only for a new kind — that is how kinds are counted.']; }
     }
 
     if (s.stage === 'solo') {
@@ -1083,7 +1083,7 @@ class Component extends DCLogic {
       v.ladder = [0, 1, 2, 3].map(function (j) { return { bg: j < 2 ? '#34C759' : (j === 2 ? '#0071E3' : '#FFFFFF'), ring: j > 2 ? 'inset 0 0 0 1.5px #C7C7CC' : 'none' }; });
       v.segs = plain('How many birds are on the two trees?');
       v.instr = 'The pen is for your own notes. Then choose the answer.';
-      pip = ['Your turn. Two trees — what lives on them? The answer goes in the blue button.'];
+      cue = ['Your turn. Two trees — what lives on them? The answer goes in the blue button.'];
       nextOff = !s.ok;
       if (!s.ok && lastTry === 12) { orange = ['t2-apple-1', 't2-apple-2', 't2-apple-3', 't2-apple-4']; }
       v.showOpts = true; v.optsOpen = !!s.opts; v.optsOpenAttr = s.opts ? 'true' : 'false';
@@ -1103,7 +1103,7 @@ class Component extends DCLogic {
         v.hasChoices = true; v.choicesCaption = 'Какой приём помог?';
         var TECH = [['count-in-order', 'Count in order'], ['mark-off', 'Tick them off'], ['look-for-pattern', 'Look for what repeats']];
         v.choices = TECH.map(function (t) { return choice(t[1], s.tech === t[0], 'neutral', function () { set({ tech: t[0] }); }); });
-        if (s.tech) { pip = ['Good. That trick goes with you to the next task.']; }
+        if (s.tech) { cue = ['Good. That trick goes with you to the next task.']; }
       }
     }
 
@@ -1122,7 +1122,7 @@ class Component extends DCLogic {
           pressed: on ? 'true' : 'false', ring: on ? (j === 1 ? '0 0 0 3px #34C759' : '0 0 0 3px #FF9F0A') : '0 0 0 0.5px rgba(0,0,0,0.06)',
           pick: function () { set({ recog: j }); } };
       });
-      pip = ['Which task is like today’s? No need to solve it — just tap it.'];
+      cue = ['Which task is like today’s? No need to solve it — just tap it.'];
       nextOff = !s.ok;
       hintText = 'Look for things in groups, and a question of how many.';
       if (s.ok) {
@@ -1134,14 +1134,14 @@ class Component extends DCLogic {
     if (s.stage === 'box') {
       var first = s.pick1 === 'a' || s.pick1 === 'b' ? s.pick1.toUpperCase() : null;
       if (!s.boxed) {
-        v.segs = plain('Pip packs basket A, and Mo packs basket B. Whose basket holds more fruit?');
+        v.segs = plain('Tom packs basket A, and Mo packs basket B. Whose basket holds more fruit?');
         var b1 = s.step === 1;
         v.instr = b1 ? 'Tap each thing that is no fruit. Tap it again to take the cross off.' : 'Tap the basket that holds more fruit.';
         tagGroup = first;
-        pip = [b1 ? (first ? ('Our picnic baskets again! At the start you chose basket ' + first + '. First tap each thing that is no fruit.') : 'Our picnic baskets again! First tap each thing that is no fruit.') : 'Now which basket holds more fruit? Tap the basket.'];
+        cue = [b1 ? (first ? ('Our picnic baskets again! At the start you chose basket ' + first + '. First tap each thing that is no fruit.') : 'Our picnic baskets again! First tap each thing that is no fruit.') : 'Now which basket holds more fruit? Tap the basket.'];
         hintText = b1 ? 'Is this a fruit? Ask it of every thing.' : 'Count the fruits, not the things.';
         if (s.ok && !b1) {
-          pip = ['Why basket B? Tell your grown-up — or choose the reason.'];
+          cue = ['Why basket B? Tell your grown-up — or choose the reason.'];
           v.hasChoices = true; v.choicesCaption = 'Почему B?';
           var EX = [['B: four fruits, and A only two.', 'right'], ['A: it holds more things.', 'wrong'], ['B: apples are bigger.', 'wrong']];
           v.choices = EX.map(function (e, j) { return choice(e[0], s.explain === j, e[1], function () { set({ explain: j }); }); });
@@ -1160,7 +1160,7 @@ class Component extends DCLogic {
         v.segs = plain('Your trick box');
         v.hasInstr = false;
         v.showTrick = true;
-        pip = ['A new trick for your box: Count in order. Say what you count, then one number for each thing.'];
+        cue = ['A new trick for your box: Count in order. Say what you count, then one number for each thing.'];
       }
     }
 
@@ -1239,14 +1239,14 @@ class Component extends DCLogic {
       }).filter(Boolean);
     }
 
-    if (isEnd) { pip = ['Well done! You said first what we count — and counted it, one number for each thing.']; }
+    if (isEnd) { cue = ['Well done! You said first what we count — and counted it, one number for each thing.']; }
 
-    // On a phone a verdict takes the place of Pip's opening words, which the sheet's instruction already says.
-    if (phone && s.verdict && s.stage !== 'box') { pip = []; }
-    v.bubbles = pip.map(function (t) { return { text: t }; });
+    // On a phone a verdict takes the place of the lesson's opening words, which the sheet's instruction already says.
+    if (phone && s.verdict && s.stage !== 'box') { cue = []; }
+    v.bubbles = cue.map(function (t) { return { text: t }; });
     if (s.hint && hintText && !s.ok) { v.bubbles.push({ text: hintText }); }
     v.pointing = pointAt.length > 0;
-    v.pointText = 'макет · Пип вызвал у виджета highlight(' + pointAt.map(function (id) { return '"' + id + '"'; }).join(', ') + ')';
+    v.pointText = 'макет · наставник вызвал у виджета highlight(' + pointAt.map(function (id) { return '"' + id + '"'; }).join(', ') + ')';
 
     var V = s.verdict;
     var VC = { ok: ['#E3F5E8', '#1F7A35'], no: ['#FFF1EB', '#C93400'], info: ['#F2F2F7', '#6E6E73'], keep: ['#E5F0FF', '#0058B8'] };

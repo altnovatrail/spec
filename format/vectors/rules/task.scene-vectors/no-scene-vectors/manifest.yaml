@@ -1,6 +1,6 @@
 # A task whose answer is its widget's state, paint-two-cells, has no scene vectors: nothing holds
 # its predicate to the kind solver.
-module_format_version: "0.9"
+module_format_version: "0.10"
 id: example/with-a-widget
 version: "0.1.0"
 title: A module with widgets

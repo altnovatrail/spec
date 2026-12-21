@@ -1,5 +1,5 @@
 # A line of a step before the task holds its key, 7, while the key of the step's own scene is 5.
-module_format_version: "0.9"
+module_format_version: "0.10"
 id: example/lessons
 version: "0.1.0"
 title: Lessons

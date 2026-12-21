@@ -1,0 +1,24 @@
+# A choice of words: the translation gives the options, and in Russian the key and the trap value
+# are the options at the places of the base's, "чётное" and "нечётное".
+id: even-or-odd
+statement:
+  - text: Is the number of fingers on two hands even or odd?
+canvas:
+  kind: handwriting_sheet
+items:
+  - answer_slots:
+      - binding: choice
+        options: [even, odd]
+        check:
+          kind: choice
+          key: even
+          trap_values:
+            - value: odd
+              trap: odd-for-even
+              text: Ten fingers make five pairs, with none left over.
+solution:
+  - text: Two hands have ten fingers, five pairs with none left over, so the number is even.
+skills:
+  primary: [even-and-odd]
+band: grade-3
+difficulty: 1

@@ -51,7 +51,7 @@ body{margin:0}
 </div>
 </sc-if>
 
-<!-- The kind tree of widgets in its mode of coins: at the top the shelf, the good on its plank and its price tag under it; the holder, an open hand or a purse, fitted round its coins in one line; past a hairline Pip's tray, its slots dashed rings, the coins taken in them biggest first; under it the options, white pills. The bar's room at the top holds the widget's «Отменить» and «Заново», shown where the learner makes the moves. The widget's own marks — a coin taken, an empty dashed ring where it lay and a coin in the tray, the option chosen ringed in blue — are its drawing. The program's marks — a green ring round a coin or an option, one ring round neighbours of a joined step on one line, an orange ring round a wrong place — lie over the panel, never drawn by the widget. -->
+<!-- The kind tree of widgets in its mode of coins: at the top the shelf, the good on its plank and its price tag under it; the holder, an open hand or a purse, fitted round its coins in one line; past a hairline the tray, its slots dashed rings, the coins taken in them biggest first; under it the options, white pills. The bar's room at the top holds the widget's «Отменить» and «Заново», shown where the learner makes the moves. The widget's own marks — a coin taken, an empty dashed ring where it lay and a coin in the tray, the option chosen ringed in blue — are its drawing. The program's marks — a green ring round a coin or an option, one ring round neighbours of a joined step on one line, an orange ring round a wrong place — lie over the panel, never drawn by the widget. -->
 <sc-if value="{{v.showTree}}" hint-placeholder-val="{{ true }}">
 <div data-widget="tree" role="group" aria-label="{{v.widgetAria}}" style="position: relative; flex: none; width: {{G.W}}px; height: {{G.H}}px; margin: {{L.lineMargin}}; border-radius: 16px; background: #FFFFFF; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.08), 0 2px 10px rgba(0,0,0,0.06)">
 <span aria-hidden="true" style="position: absolute; bottom: -9px; right: 14px; height: 18px; padding: 0 8px; border-radius: 9px; background: #F2F2F7; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.1); font-size: 10.5px; font-weight: 600; line-height: 18px; color: #8E8E93; white-space: nowrap; z-index: 1">макет · виджет «Дерево» · монеты · MCP</span>
@@ -75,7 +75,7 @@ body{margin:0}
 <sc-for list="{{G.shown}}" as="sh" hint-placeholder-count="0">
 <div aria-hidden="true" style="position: absolute; left: {{sh.x}}px; top: {{sh.y}}px; width: {{sh.w}}px; height: {{sh.h}}px; box-sizing: border-box; border-radius: {{sh.r}}px; border: 2.5px dashed #0071E3; pointer-events: none"></div>
 <sc-if value="{{sh.hasTag}}" hint-placeholder-val="{{ false }}">
-<span style="position: absolute; left: {{sh.tagX}}px; top: {{sh.tagY}}px; transform: translateX(-50%); white-space: nowrap; font-size: 11px; font-weight: 700; line-height: 14px; padding: 2px 7px; border-radius: 999px; background: #0071E3; color: #FFFFFF; pointer-events: none; z-index: 1">Пип показывает</span>
+<span style="position: absolute; left: {{sh.tagX}}px; top: {{sh.tagY}}px; transform: translateX(-50%); white-space: nowrap; font-size: 11px; font-weight: 700; line-height: 14px; padding: 2px 7px; border-radius: 999px; background: #0071E3; color: #FFFFFF; pointer-events: none; z-index: 1">Подсказка</span>
 </sc-if>
 </sc-for>
 </div>
@@ -175,8 +175,8 @@ body{margin:0}
 <div style="display: flex; align-items: center; gap: 10px">
 <span style="flex: none; width: {{L.avatar}}px; height: {{L.avatar}}px; border-radius: 50%; overflow: hidden; display: flex"><svg width="{{L.avatar}}" height="{{L.avatar}}" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#FFE3C2"></circle><path d="M7.5 6.5L17 13l-7.5 6.5z" fill="#F76707"></path><path d="M32.5 6.5L23 13l7.5 6.5z" fill="#F76707"></path><path d="M9.4 9.7l5.1 3.6-4 3.5z" fill="#FFD8A8"></path><path d="M30.6 9.7l-5.1 3.6 4 3.5z" fill="#FFD8A8"></path><path d="M7 20.5C7 14.5 12.5 11.5 20 11.5s13 3 13 9c0 6.5-6 12-13 12s-13-5.5-13-12z" fill="#F76707"></path><path d="M7.6 22.5c3.9-.5 8.9 1.5 12.4 6 3.5-4.5 8.5-6.5 12.4-6-1.4 6-6.4 10-12.4 10s-11-4-12.4-10z" fill="#FFFFFF"></path><circle cx="15" cy="20.3" r="1.7" fill="#1D1D1F"></circle><circle cx="25" cy="20.3" r="1.7" fill="#1D1D1F"></circle><ellipse cx="20" cy="28.4" rx="1.9" ry="1.4" fill="#1D1D1F"></ellipse></svg></span>
 <div style="flex: 1; min-width: 0; display: flex; flex-direction: column">
-<span style="font-size: 17px; font-weight: 700; line-height: 20px">Пип</span>
-<span style="font-size: 12.5px; line-height: 16px; color: #6E6E73">{{v.pipSub}}</span>
+<span style="font-size: 17px; font-weight: 700; line-height: 20px">Наставник</span>
+<span style="font-size: 12.5px; line-height: 16px; color: #6E6E73">{{v.cueSub}}</span>
 </div>
 <button type="button" aria-label="Прочитать вслух" style="flex: none; width: 44px; height: 44px; border: 0; border-radius: 22px; background: rgba(0,113,227,0.10); color: #0071E3; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"></path><path d="M15.5 9.2a4 4 0 0 1 0 5.6"></path><path d="M18.2 6.6a7.6 7.6 0 0 1 0 10.8"></path></svg></button>
 </div>
@@ -426,11 +426,11 @@ var CHECK = {
     tap: 'loop', one: true, others: 'ignored', parts: OPT(['2', '3', '4', '6']), places: [loop('option-3')],
     praise: 'Three coins: 5, 2 and 1. No two coins of the purse make 8.',
     wrong: [
-      { place: 'option-4', mark: 'loop', trap: true, text: '5, 1, 1, 1 pays 8 too, but with more coins. Count the coins in Pip’s tray.' },
+      { place: 'option-4', mark: 'loop', trap: true, text: '5, 1, 1, 1 pays 8 too, but with more coins. Count the coins in the tray.' },
       { place: 'option-2', mark: 'loop', trap: true, text: 'Which two coins make 8 exactly? 5 and 5 make 10.' },
       { place: 'option-6', mark: 'loop', trap: true, text: 'That is every coin in the purse.' }
     ],
-    otherwise: 'Count the coins in Pip’s tray.'
+    otherwise: 'Count the coins in the tray.'
   },
   'fork-2': {
     tap: 'loop', one: true, parts: OPT(['2', '3', '4']), places: [loop('option-4')],
@@ -465,7 +465,7 @@ var TAKEN = {
     praise: '5, 7, 8 — the boat is paid exactly!',
     empty: 'Tap the coin of 5: it goes to the tray.',
     wrong: [
-      { taken: [5, 5], trap: true, text: '5 and 5 make 10. Pip pays 8, not more.' },
+      { taken: [5, 5], trap: true, text: '5 and 5 make 10. Tom pays 8, not more.' },
       { taken: [5, 1, 1, 1], trap: true, text: 'That pays 8, but with more coins. Which coin does the work of two coins of 1?' },
       { taken: [5], text: '5 is paid. How much is still to pay?' },
       { taken: [5, 2], text: 'That is 7 so far. How much is still to pay?' }
@@ -475,9 +475,9 @@ var TAKEN = {
 };
 // The fork's options: two are moves the widget plays from the step's position, a coin taken to the tray; one is words alone.
 var FORKS = [
-  { text: 'A coin of 5, the biggest', taken: [5], say: 'From 5, Pip gets stuck: 5 and 5 make 10, and a 5 with coins of 2 leaves 1 to pay or goes past 8 — the hand has no coin of 1. Go back and try the next coin.' },
+  { text: 'A coin of 5, the biggest', taken: [5], say: 'From 5, Tom gets stuck: 5 and 5 make 10, and a 5 with coins of 2 leaves 1 to pay or goes past 8 — the hand has no coin of 1. Go back and try the next coin.' },
   { text: 'A coin of 2', taken: [2], right: true, say: 'From 2, coins of 2 can make 8 exactly.' },
-  { text: 'Two coins of 5', taken: null, trap: true, say: '5 and 5 make 10. Pip pays 8, not more.' }
+  { text: 'Two coins of 5', taken: null, trap: true, say: '5 and 5 make 10. Tom pays 8, not more.' }
 ];
 
 // The check marks of a step, as the format gives it: each place named holds its mark and no other, and, unless others are
@@ -1024,7 +1024,7 @@ class Component extends DCLogic {
     }
     if (s.stage === 'fork' && s.step === 1 && s.forkPick !== null) {
       s.ok = !!FORKS[s.forkPick].right;
-      // An option's words are a line of Pip's panel, with no verdict box: its button takes the tone.
+      // An option's words are a line of the tutor's panel, with no verdict box: its button takes the tone.
       s.verdict = null;
     }
 
@@ -1091,7 +1091,7 @@ class Component extends DCLogic {
       showTree: false, showThumbs: false, thumbs: [], showSigns: false, signs: [],
       showTrick: false, widgetAria: '', isEnd: isEnd, showOpts: false, optsOpen: false, optsOpenAttr: 'false', opts: [], toggleOpts: null,
       doneChips: ST.map(function (x) { return { text: x.name }; }),
-      pipSub: isEnd ? 'урок пройден' : ('ведёт урок · ' + cur.name),
+      cueSub: isEnd ? 'урок пройден' : ('ведёт урок · ' + cur.name),
       showSteps: false, trapOnly: false, stepN: s.step, stepBars: [], role: '', roleBg: '#E5F0FF', roleFg: '#0058B8',
       bubbles: [], callAdult: false,
       pointing: false, pointText: '', hasChoices: false, choicesCaption: '', choicesDir: 'column', choiceFlex: 'none', choiceAlign: 'left', choices: []
@@ -1106,14 +1106,14 @@ class Component extends DCLogic {
     };
 
     var sc = this.sceneOf(s);
-    var pip = [], hintText = '', nextLabel = 'Дальше', nextOff = false, afterOk = [];
-    var RIDDLE_STMT = 'Pip buys a toy car. It costs 6. He pays exactly with coins from his hand, as few as he can. How many coins does he use?';
-    var KEY_STMT = 'Pip buys a boat. It costs 8. He pays exactly, with as few coins as he can. How many coins does he use?';
+    var cue = [], hintText = '', nextLabel = 'Дальше', nextOff = false, afterOk = [];
+    var RIDDLE_STMT = 'Tom buys a toy car. It costs 6. He pays exactly with coins from his hand, as few as he can. How many coins does he use?';
+    var KEY_STMT = 'Tom buys a boat. It costs 8. He pays exactly, with as few coins as he can. How many coins does he use?';
 
     if (s.stage === 'riddle') {
       v.segs = plain(RIDDLE_STMT);
       v.instr = 'Tap the number you think.';
-      pip = ['Look at my hand: 5, 2, 2, 2. How few coins pay for the car exactly? Just guess — there is no score for this one.'];
+      cue = ['Look at my hand: 5, 2, 2, 2. How few coins pay for the car exactly? Just guess — there is no score for this one.'];
       nextOff = !s.ok;
       hintText = 'The car costs 6. Which coins of the hand make 6 together?';
       // «Пока не знаю» is app's own button, the guess left empty.
@@ -1125,12 +1125,12 @@ class Component extends DCLogic {
       var stp = s.step;
       v.segs = plain(KEY_STMT);
       var KS = [
-        { role: 'Заметить', instr: 'Which coin does Pip take first? Tap the biggest coin that is not more than 8.', pip: 'The boat costs 8. Pip takes the biggest coin that is not more than the price. Which one? Tap it in the purse.', hint: 'How much does Pip pay? Which coins are not more than that?' },
-        { role: 'Проба', instr: 'Tap coins to put them in the tray: each time the biggest coin that still fits, until 8 is paid.', pip: 'Take that coin, then each time the biggest coin that still fits. Count on as you go: 5, then …', hint: 'Count on from the 5. How much is still to pay?' },
-        { role: 'Вывод', instr: 'How many coins does Pip use? Tap the number under the tray.', pip: 'Look at the tray. How many coins pay for the boat?', hint: 'Count the coins in Pip’s tray.' }
+        { role: 'Заметить', instr: 'Which coin does Tom take first? Tap the biggest coin that is not more than 8.', cue: 'The boat costs 8. Tom takes the biggest coin that is not more than the price. Which one? Tap it in the purse.', hint: 'How much does Tom pay? Which coins are not more than that?' },
+        { role: 'Проба', instr: 'Tap coins to put them in the tray: each time the biggest coin that still fits, until 8 is paid.', cue: 'Take that coin, then each time the biggest coin that still fits. Count on as you go: 5, then …', hint: 'Count on from the 5. How much is still to pay?' },
+        { role: 'Вывод', instr: 'How many coins does Tom use? Tap the number under the tray.', cue: 'Look at the tray. How many coins pay for the boat?', hint: 'Count the coins in the tray.' }
       ];
       var ks = KS[stp - 1];
-      v.instr = ks.instr; pip = [ks.pip]; hintText = ks.hint;
+      v.instr = ks.instr; cue = [ks.cue]; hintText = ks.hint;
       v.showSteps = true;
       var trapRole = s.role === 'trap';
       v.role = trapRole ? 'Ловушка' : ks.role;
@@ -1141,10 +1141,10 @@ class Component extends DCLogic {
 
     if (s.stage === 'fork') {
       var picked = s.forkPick;
-      v.segs = plain('Pip buys a trumpet. It costs 8. He pays exactly with coins from his hand, as few as he can. How many coins does he use?');
+      v.segs = plain('Tom buys a trumpet. It costs 8. He pays exactly with coins from his hand, as few as he can. How many coins does he use?');
       if (s.step === 1) {
-        v.instr = 'Which coin does Pip take first? Tap a choice in Pip’s panel — the tray shows it.';
-        pip = ['A trumpet for 8, and my hand of 5, 5, 2, 2, 2, 2. Which coin shall I take first? Choose, and the tray takes it.'];
+        v.instr = 'Which coin does Tom take first? Tap a choice in the tutor’s panel — the tray shows it.';
+        cue = ['A trumpet for 8, and my hand of 5, 5, 2, 2, 2, 2. Which coin shall I take first? Choose, and the tray takes it.'];
         hintText = 'Try the 5 first. What is left to pay? Is there a coin for it?';
         v.hasChoices = true; v.choicesCaption = 'Выбор';
         v.choices = FORKS.map(function (f, j) { return choice(f.text, picked === j, f.right ? 'right' : 'wrong', function () { set({ forkPick: j, verdict: null, rings: [], ok: false, role: f.trap ? 'trap' : null, hint: false }); }); });
@@ -1153,7 +1153,7 @@ class Component extends DCLogic {
       } else {
         // The number is a step of its own, the coin of 2 in the tray by the view's move, the fork's options gone.
         v.instr = 'How many coins pay 8? Tap the number under the tray.';
-        pip = ['Pip goes on with coins of 2. How many coins pay 8?'];
+        cue = ['Tom goes on with coins of 2. How many coins pay 8?'];
         hintText = 'Count on in twos from the coin in the tray: 2, 4, … Stop at 8.';
       }
     }
@@ -1163,7 +1163,7 @@ class Component extends DCLogic {
       v.ladder = [0, 1, 2, 3].map(function (j) { return { bg: j === 0 ? '#0071E3' : '#FFFFFF', ring: j > 0 ? 'inset 0 0 0 1.5px #C7C7CC' : 'none' }; });
       v.segs = plain('You pay for the kite exactly with coins from the hand. Use as few coins as you can. How many coins do you use?');
       v.instr = 'Draw with the pen if it helps. Then choose the answer.';
-      pip = ['Your turn. Ring coins or count on with the pen if you like. The answer goes in the blue button.'];
+      cue = ['Your turn. Ring coins or count on with the pen if you like. The answer goes in the blue button.'];
       nextOff = !s.ok;
       v.showOpts = true; v.optsOpen = !!s.opts; v.optsOpenAttr = s.opts ? 'true' : 'false';
       v.toggleOpts = function () { set({ opts: !s.opts }); };
@@ -1182,7 +1182,7 @@ class Component extends DCLogic {
         v.hasChoices = true; v.choicesCaption = 'Какой приём помог?';
         var TECH = [['try', 'Try and check'], ['count-in-order', 'Count in order'], ['draw', 'Draw it']];
         v.choices = TECH.map(function (t) { return choice(t[1], s.tech === t[0], 'neutral', function () { set({ tech: t[0] }); }); });
-        if (s.tech) { pip = ['Good. That trick goes with you to the next task.']; }
+        if (s.tech) { cue = ['Good. That trick goes with you to the next task.']; }
       }
     }
 
@@ -1191,8 +1191,8 @@ class Component extends DCLogic {
       v.instr = 'Tap it. Don’t solve it — just find it.';
       v.showThumbs = true;
       var TH = [
-        { kind: 'coins', text: 'Pip pays for a ball of 7 exactly with coins of 5, 2 and 1. How few coins can he use?' },
-        { kind: 'cups', text: 'Pip picks a cup, red or blue, and a spoon, big or small. How many different ways can he pick?' },
+        { kind: 'coins', text: 'Tom pays for a ball of 7 exactly with coins of 5, 2 and 1. How few coins can he use?' },
+        { kind: 'cups', text: 'Tom picks a cup, red or blue, and a spoon, big or small. How many different ways can he pick?' },
         { kind: 'beads', text: 'Which bead comes next: red, blue, red, blue, ?' }
       ];
       v.thumbs = TH.map(function (t, j) {
@@ -1201,7 +1201,7 @@ class Component extends DCLogic {
           pressed: on ? 'true' : 'false', ring: on ? (j === 0 ? '0 0 0 3px #34C759' : '0 0 0 3px #FF9F0A') : '0 0 0 0.5px rgba(0,0,0,0.06)',
           pick: function () { set({ recog: j }); } };
       });
-      pip = ['Which task is like today’s? No need to solve it — just tap it.'];
+      cue = ['Which task is like today’s? No need to solve it — just tap it.'];
       nextOff = !s.ok;
       hintText = 'Look for coins with numbers and a price — and a question about money.';
       if (s.ok) {
@@ -1215,16 +1215,16 @@ class Component extends DCLogic {
       if (!s.boxed) {
         v.segs = plain(RIDDLE_STMT);
         var b1 = s.step === 1;
-        v.instr = b1 ? 'Which coins pay 6 exactly? Tap each one: it gets a ring.' : 'How many coins does Pip use? Tap the number under the hand.';
-        pip = [b1 ? 'My car from the riddle! Which coins pay 6 exactly?' : 'Now count them. How many coins does Pip use?'];
+        v.instr = b1 ? 'Which coins pay 6 exactly? Tap each one: it gets a ring.' : 'How many coins does Tom use? Tap the number under the hand.';
+        cue = [b1 ? 'My car from the riddle! Which coins pay 6 exactly?' : 'Now count them. How many coins does Tom use?'];
         hintText = b1 ? 'Which coins make 6? Count on aloud.' : 'Point at each coin in your ring and count.';
         if (s.ok && !b1) {
-          pip = ['Why three? Tell your grown-up — or choose the reason.'];
+          cue = ['Why three? Tell your grown-up — or choose the reason.'];
           v.hasChoices = true; v.choicesCaption = 'Выбор';
           var EX = [['The biggest coin got stuck, so I tried the next one.', 'right'], ['Always take the biggest coin.', 'wrong', true], ['Take the most coins.', 'wrong'], ['I told my grown-up', 'right']];
           v.choices = EX.map(function (e, j) { return choice(e[0], s.explain === j, e[1], function () { set({ explain: j, role: e[2] ? 'trap' : null }); }); });
           if (s.explain === 1) { afterOk.push('The 5 got stuck here: 1 was left, and no coin of 1.'); }
-          if (s.explain === 2) { afterOk.push('Pip wants as few coins as he can.'); }
+          if (s.explain === 2) { afterOk.push('Tom wants as few coins as he can.'); }
           if (s.explain === 0 || s.explain === 3) { afterOk.push('That’s it — try, check, and go back where it gets stuck.'); }
           nextLabel = 'Приём — в шкатулку';
           nextOff = !(s.explain === 0 || s.explain === 3);
@@ -1233,7 +1233,7 @@ class Component extends DCLogic {
         v.segs = plain('Your trick box');
         v.hasInstr = false;
         v.showTrick = true;
-        pip = ['Try and check came back! Take the biggest coin that fits, count on, and where it gets stuck, go back and try the next coin.'];
+        cue = ['Try and check came back! Take the biggest coin that fits, count on, and where it gets stuck, go back and try the next coin.'];
       }
     }
 
@@ -1298,14 +1298,14 @@ class Component extends DCLogic {
       }).filter(Boolean);
     }
 
-    if (isEnd) { pip = ['Well done! Take the biggest coin that fits, count on, and where it gets stuck, try the next coin.']; }
+    if (isEnd) { cue = ['Well done! Take the biggest coin that fits, count on, and where it gets stuck, try the next coin.']; }
 
-    // On a phone a verdict, or the words of a fork option chosen, takes the place of Pip's opening words, which the sheet's instruction already says.
-    if (phone && (s.verdict || (s.stage === 'fork' && s.step === 1 && s.forkPick !== null)) && s.stage !== 'box') { pip = []; }
-    v.bubbles = pip.map(function (t) { return { text: t }; });
+    // On a phone a verdict, or the words of a fork option chosen, takes the place of the lesson's opening words, which the sheet's instruction already says.
+    if (phone && (s.verdict || (s.stage === 'fork' && s.step === 1 && s.forkPick !== null)) && s.stage !== 'box') { cue = []; }
+    v.bubbles = cue.map(function (t) { return { text: t }; });
     if (s.hint && hintText && !s.ok) { v.bubbles.push({ text: hintText }); }
     v.pointing = pointAt.length > 0;
-    v.pointText = 'макет · Пип вызвал у виджета highlight(' + pointAt.map(function (id) { return '"' + id + '"'; }).join(', ') + ')';
+    v.pointText = 'макет · наставник вызвал у виджета highlight(' + pointAt.map(function (id) { return '"' + id + '"'; }).join(', ') + ')';
 
     var V = s.verdict;
     var VC = { ok: ['#E3F5E8', '#1F7A35'], no: ['#FFF1EB', '#C93400'], info: ['#F2F2F7', '#6E6E73'], keep: ['#E5F0FF', '#0058B8'] };

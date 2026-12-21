@@ -999,9 +999,15 @@ type GetAbilityProfileRequest struct {
 	// which the window of the indicators begins at midnight. `api` reads it for this request alone
 	// and writes it nowhere. Needed: empty, or a name `api` does not know, the request is refused
 	// `invalid_argument`.
-	TimeZone      string `protobuf:"bytes,3,opt,name=time_zone,json=timeZone,proto3" json:"time_zone,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	TimeZone string `protobuf:"bytes,3,opt,name=time_zone,json=timeZone,proto3" json:"time_zone,omitempty"`
+	// The language of the screen, a tag of BCP 47: the profile's interface language on the learner's
+	// screen, the device's in the section for adults. The description of each hardest skill's trap is
+	// in the text language it finds among the languages of its module's current version. Empty: the
+	// module's explanation language. A tag that is not well-formed gets `invalid_argument` with no
+	// `Refusal`.
+	ScreenLanguage string `protobuf:"bytes,4,opt,name=screen_language,json=screenLanguage,proto3" json:"screen_language,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *GetAbilityProfileRequest) Reset() {
@@ -1051,6 +1057,13 @@ func (x *GetAbilityProfileRequest) GetAction() Action {
 func (x *GetAbilityProfileRequest) GetTimeZone() string {
 	if x != nil {
 		return x.TimeZone
+	}
+	return ""
+}
+
+func (x *GetAbilityProfileRequest) GetScreenLanguage() string {
+	if x != nil {
+		return x.ScreenLanguage
 	}
 	return ""
 }
@@ -1341,7 +1354,7 @@ type AbilityTrap struct {
 	// The full ID of the trap, "example/number-puzzles/trap/off-by-one".
 	Trap string `protobuf:"bytes,1,opt,name=trap,proto3" json:"trap,omitempty"`
 	// The trap's `description`, what the mistake is, from the trap catalog of the module's current
-	// version, in its explanation language.
+	// version, in the text language that the request's language finds.
 	Description   string `protobuf:"bytes,2,opt,name=description,proto3" json:"description,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -1974,8 +1987,10 @@ type WritePortraitLetterRequest struct {
 	// Why the letter is written: the month's or "Refresh". Needed.
 	Occasion LetterOccasion `protobuf:"varint,5,opt,name=occasion,proto3,enum=novatrail.api.v1.LetterOccasion" json:"occasion,omitempty"`
 	// The language of the screens `app` shows the reader, a tag of BCP 47: the letter is written in
-	// it and keeps it. Empty: the profile's `interface_language`, else English. A tag that is not
-	// well-formed gets the code `invalid_argument`.
+	// it and keeps it, and the texts of a module that go to AI for it — the titles of skills, the
+	// traps, the books of its reading list — are in the text language it finds among the languages of
+	// the module's current version. Empty: the profile's `interface_language`, else English. A tag
+	// that is not well-formed gets the code `invalid_argument`.
 	Language string `protobuf:"bytes,6,opt,name=language,proto3" json:"language,omitempty"`
 	// The learner's own key and its provider: with a profile of its owner, whose letter it writes.
 	OwnKey *OwnKey `protobuf:"bytes,7,opt,name=own_key,json=ownKey,proto3" json:"own_key,omitempty"`
@@ -2300,8 +2315,9 @@ func (x *LetterParagraph) GetPieces() []*LetterPiece {
 type LetterPiece struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The words. Of a name, the skill's `title` from the skill graph of its module's current version
-	// when the letter was written, or the area's words in the letter's language, else English, from
-	// the closed list of areas: `app` shows them when it no longer knows the skill.
+	// when the letter was written, in the text language that the letter's language finds there, or
+	// the area's words in the letter's language, else English, from the closed list of areas: `app`
+	// shows them when it no longer knows the skill.
 	Text string `protobuf:"bytes,1,opt,name=text,proto3" json:"text,omitempty"`
 	// What the words name: absent from plain words.
 	//
@@ -2400,10 +2416,11 @@ type LetterBook struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The ID of the module whose reading list holds the book.
 	ModuleId string `protobuf:"bytes,1,opt,name=module_id,json=moduleId,proto3" json:"module_id,omitempty"`
-	// The book's `title` in that reading list, as it writes it. The title and the author name the
-	// book: it has no ID of its own, and no two books of a list have the same title and author.
+	// The book's `title` in that reading list, as it writes it in the text language that the letter's
+	// language finds in its module, the list `api` holds the book to. The title and the author name
+	// the book: it has no ID of its own, and no two books of a list have the same title and author.
 	Title string `protobuf:"bytes,2,opt,name=title,proto3" json:"title,omitempty"`
-	// The book's `author` in that reading list, as it writes it.
+	// The book's `author` in that reading list, as it writes it in the same text language.
 	Author string `protobuf:"bytes,3,opt,name=author,proto3" json:"author,omitempty"`
 	// Why the letter offers it, from the book's `helps` and what the letter says, in the letter's
 	// language: one line, from 1 to 200 Unicode code points.
@@ -2593,9 +2610,14 @@ type GetProgressRequest struct {
 	// The profile.
 	ProfileId string `protobuf:"bytes,1,opt,name=profile_id,json=profileId,proto3" json:"profile_id,omitempty"`
 	// The page: empty for the first, and otherwise the `next_page_token` of the page before.
-	PageToken     string `protobuf:"bytes,2,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	PageToken string `protobuf:"bytes,2,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	// The language of the screen of the section for adults, a tag of BCP 47: the device's. The titles
+	// of lessons and skills and the descriptions and advice of traps are in the text language it
+	// finds among the languages of the package each comes from. Empty: the module's explanation
+	// language. A tag that is not well-formed gets `invalid_argument` with no `Refusal`.
+	ScreenLanguage string `protobuf:"bytes,3,opt,name=screen_language,json=screenLanguage,proto3" json:"screen_language,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *GetProgressRequest) Reset() {
@@ -2638,6 +2660,13 @@ func (x *GetProgressRequest) GetProfileId() string {
 func (x *GetProgressRequest) GetPageToken() string {
 	if x != nil {
 		return x.PageToken
+	}
+	return ""
+}
+
+func (x *GetProgressRequest) GetScreenLanguage() string {
+	if x != nil {
+		return x.ScreenLanguage
 	}
 	return ""
 }
@@ -2935,19 +2964,19 @@ type AttemptRecord struct {
 	// The reason code of the choice that `chosen_at` names, which the adult sees and a child is not
 	// told: `REASON_CODE_UNSPECIFIED` where `chosen_at` is absent.
 	ReasonCode ReasonCode `protobuf:"varint,10,opt,name=reason_code,json=reasonCode,proto3,enum=novatrail.api.v1.ReasonCode" json:"reason_code,omitempty"`
-	// The lesson's `title` whenever `lesson` is set, of an open attempt and a closed one, in the
-	// module's explanation language, from the package of the version the attempt went on.
-	// Empty outside a lesson, and when `api` no longer reads that package: `app` then names the
+	// The lesson's `title` whenever `lesson` is set, of an open attempt and a closed one, in the text
+	// language that the request's language finds, from the package of the version the attempt went
+	// on. Empty outside a lesson, and when `api` no longer reads that package: `app` then names the
 	// lesson by its ID.
 	LessonTitle string `protobuf:"bytes,11,opt,name=lesson_title,json=lessonTitle,proto3" json:"lesson_title,omitempty"`
 	// The `title` of each skill that the task trains, of a solved attempt alone, one closed
-	// `CLOSE_REASON_CORRECT` or `CLOSE_REASON_SOLUTION_SHOWN`: the primary
-	// skills of its items, each item's own or else the task's, each once, in the order of the items
-	// and of their lists, in the module's explanation language, from the skill graph of the package
-	// of the version the attempt went on. Empty at any other attempt: the skills of a task are
-	// closed, since their titles could tell how to solve it, an attempt open or not solved may be
-	// begun again, and on the owner's profile the adult and the learner are one person.
-	// Empty too when `api` no longer reads that package.
+	// `CLOSE_REASON_CORRECT` or `CLOSE_REASON_SOLUTION_SHOWN`: the primary skills of its items, each
+	// item's own or else the task's, each once, in the order of the items and of their lists, in the
+	// text language that the request's language finds, from the skill graph of the package of the
+	// version the attempt went on. Empty at any other attempt: the skills of a task are closed, since
+	// their titles could tell how to solve it, an attempt open or not solved may be begun again, and
+	// on the owner's profile the adult and the learner are one person. Empty too when `api` no longer
+	// reads that package.
 	SkillTitles   []string `protobuf:"bytes,12,rep,name=skill_titles,json=skillTitles,proto3" json:"skill_titles,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -3140,9 +3169,9 @@ type RepeatingTrap struct {
 	// The full ID of the trap, "example/number-puzzles/trap/off-by-one".
 	Trap string `protobuf:"bytes,1,opt,name=trap,proto3" json:"trap,omitempty"`
 	// The trap's `description`, from the trap catalog of the version of the last attempt that found
-	// it.
+	// it, in the text language that the request's language finds.
 	Description string `protobuf:"bytes,2,opt,name=description,proto3" json:"description,omitempty"`
-	// The trap's `trap_advice`, from the same catalog.
+	// The trap's `trap_advice`, from the same catalog, in the same language.
 	TrapAdvice string `protobuf:"bytes,3,opt,name=trap_advice,json=trapAdvice,proto3" json:"trap_advice,omitempty"`
 	// How many closed attempts found it.
 	AttemptCount int32 `protobuf:"varint,4,opt,name=attempt_count,json=attemptCount,proto3" json:"attempt_count,omitempty"`
@@ -3282,12 +3311,13 @@ const file_novatrail_api_v1_progress_proto_rawDesc = "" +
 	"\fModuleSkills\x12\x1b\n" +
 	"\tmodule_id\x18\x01 \x01(\tR\bmoduleId\x12%\n" +
 	"\x0epackage_digest\x18\x02 \x01(\tR\rpackageDigest\x124\n" +
-	"\x06skills\x18\x03 \x03(\v2\x1c.novatrail.api.v1.SkillStateR\x06skills\"\x88\x01\n" +
+	"\x06skills\x18\x03 \x03(\v2\x1c.novatrail.api.v1.SkillStateR\x06skills\"\xb1\x01\n" +
 	"\x18GetAbilityProfileRequest\x12\x1d\n" +
 	"\n" +
 	"profile_id\x18\x01 \x01(\tR\tprofileId\x120\n" +
 	"\x06action\x18\x02 \x01(\x0e2\x18.novatrail.api.v1.ActionR\x06action\x12\x1b\n" +
-	"\ttime_zone\x18\x03 \x01(\tR\btimeZone\"Z\n" +
+	"\ttime_zone\x18\x03 \x01(\tR\btimeZone\x12'\n" +
+	"\x0fscreen_language\x18\x04 \x01(\tR\x0escreenLanguage\"Z\n" +
 	"\x19GetAbilityProfileResponse\x12=\n" +
 	"\tabilities\x18\x01 \x03(\v2\x1f.novatrail.api.v1.ModuleAbilityR\tabilities\"\x84\x06\n" +
 	"\rModuleAbility\x12\x12\n" +
@@ -3408,12 +3438,13 @@ const file_novatrail_api_v1_progress_proto_rawDesc = "" +
 	"\x12first_try_attempts\x18\x04 \x01(\x05R\x10firstTryAttempts\x12'\n" +
 	"\x0fhinted_attempts\x18\x05 \x01(\x05R\x0ehintedAttempts\x12#\n" +
 	"\rpractice_days\x18\x06 \x01(\x05R\fpracticeDays\x12)\n" +
-	"\x10practice_minutes\x18\a \x01(\x05R\x0fpracticeMinutes\"R\n" +
+	"\x10practice_minutes\x18\a \x01(\x05R\x0fpracticeMinutes\"{\n" +
 	"\x12GetProgressRequest\x12\x1d\n" +
 	"\n" +
 	"profile_id\x18\x01 \x01(\tR\tprofileId\x12\x1d\n" +
 	"\n" +
-	"page_token\x18\x02 \x01(\tR\tpageToken\"\x8b\x02\n" +
+	"page_token\x18\x02 \x01(\tR\tpageToken\x12'\n" +
+	"\x0fscreen_language\x18\x03 \x01(\tR\x0escreenLanguage\"\x8b\x02\n" +
 	"\x13GetProgressResponse\x12;\n" +
 	"\battempts\x18\x01 \x03(\v2\x1f.novatrail.api.v1.AttemptRecordR\battempts\x12H\n" +
 	"\x0frepeating_traps\x18\x02 \x03(\v2\x1f.novatrail.api.v1.RepeatingTrapR\x0erepeatingTraps\x12&\n" +

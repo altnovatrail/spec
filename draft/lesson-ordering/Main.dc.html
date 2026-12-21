@@ -70,7 +70,7 @@ body{margin:0}
 <sc-if value="{{G.showBox}}" hint-placeholder-val="{{ true }}">
 <div aria-hidden="true" style="position: absolute; left: 12px; right: 12px; top: {{G.sepY}}px; height: 1px; background: #E5E5EA"></div>
 <div data-hit="box" aria-hidden="true" style="position: absolute; left: {{G.boxX}}px; top: {{G.boxY}}px; width: {{G.boxW}}px; height: {{G.boxH}}px; pointer-events: none"></div>
-<span style="position: absolute; left: {{G.capX}}px; top: {{G.capY}}px; font-size: 13px; font-weight: 600; line-height: 16px; color: #3A3A3C; white-space: nowrap">Pip’s box</span>
+<span style="position: absolute; left: {{G.capX}}px; top: {{G.capY}}px; font-size: 13px; font-weight: 600; line-height: 16px; color: #3A3A3C; white-space: nowrap">The row of options</span>
 <sc-for list="{{G.cells}}" as="c" hint-placeholder-count="4">
 <sc-if value="{{c.hasSep}}" hint-placeholder-val="{{ true }}"><div aria-hidden="true" style="position: absolute; left: {{c.x}}px; top: {{c.sepY}}px; width: 1px; height: {{c.sepH}}px; background: #E5E5EA"></div></sc-if>
 <button type="button" data-hit="{{c.id}}" onClick="{{c.tap}}" aria-label="{{c.aria}}" aria-pressed="{{c.pressed}}" tabindex="{{c.tab}}" style="position: absolute; left: {{c.x}}px; top: {{c.y}}px; width: {{c.w}}px; height: {{c.h}}px; margin: 0; padding: 0; border: 0; border-radius: 10px; background: transparent; box-shadow: {{c.ring}}; font-family: inherit; color: #1D1D1F; cursor: {{c.cursor}}">
@@ -93,7 +93,7 @@ body{margin:0}
 <sc-for list="{{G.shown}}" as="sh" hint-placeholder-count="0">
 <div aria-hidden="true" style="position: absolute; left: {{sh.x}}px; top: {{sh.y}}px; width: {{sh.w}}px; height: {{sh.h}}px; box-sizing: border-box; border-radius: {{sh.r}}px; border: 2.5px dashed #0071E3; pointer-events: none"></div>
 <sc-if value="{{sh.hasTag}}" hint-placeholder-val="{{ false }}">
-<span style="position: absolute; left: {{sh.tagX}}px; top: {{sh.tagY}}px; transform: translateX(-50%); white-space: nowrap; font-size: 11px; font-weight: 700; line-height: 14px; padding: 2px 7px; border-radius: 999px; background: #0071E3; color: #FFFFFF; pointer-events: none; z-index: 1">Пип показывает</span>
+<span style="position: absolute; left: {{sh.tagX}}px; top: {{sh.tagY}}px; transform: translateX(-50%); white-space: nowrap; font-size: 11px; font-weight: 700; line-height: 14px; padding: 2px 7px; border-radius: 999px; background: #0071E3; color: #FFFFFF; pointer-events: none; z-index: 1">Подсказка</span>
 </sc-if>
 </sc-for>
 <sc-if value="{{G.hasSay}}" hint-placeholder-val="{{ false }}"><span role="status" style="position: absolute; left: 12px; right: 12px; top: {{G.sayY}}px; font-size: 13px; font-weight: 600; line-height: 16px; text-align: center; color: #6E6E73">{{G.say}}</span></sc-if>
@@ -194,8 +194,8 @@ body{margin:0}
 <div style="display: flex; align-items: center; gap: 10px">
 <span style="flex: none; width: {{L.avatar}}px; height: {{L.avatar}}px; border-radius: 50%; overflow: hidden; display: flex"><svg width="{{L.avatar}}" height="{{L.avatar}}" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#FFE3C2"></circle><path d="M7.5 6.5L17 13l-7.5 6.5z" fill="#F76707"></path><path d="M32.5 6.5L23 13l7.5 6.5z" fill="#F76707"></path><path d="M9.4 9.7l5.1 3.6-4 3.5z" fill="#FFD8A8"></path><path d="M30.6 9.7l-5.1 3.6 4 3.5z" fill="#FFD8A8"></path><path d="M7 20.5C7 14.5 12.5 11.5 20 11.5s13 3 13 9c0 6.5-6 12-13 12s-13-5.5-13-12z" fill="#F76707"></path><path d="M7.6 22.5c3.9-.5 8.9 1.5 12.4 6 3.5-4.5 8.5-6.5 12.4-6-1.4 6-6.4 10-12.4 10s-11-4-12.4-10z" fill="#FFFFFF"></path><circle cx="15" cy="20.3" r="1.7" fill="#1D1D1F"></circle><circle cx="25" cy="20.3" r="1.7" fill="#1D1D1F"></circle><ellipse cx="20" cy="28.4" rx="1.9" ry="1.4" fill="#1D1D1F"></ellipse></svg></span>
 <div style="flex: 1; min-width: 0; display: flex; flex-direction: column">
-<span style="font-size: 17px; font-weight: 700; line-height: 20px">Пип</span>
-<span style="font-size: 12.5px; line-height: 16px; color: #6E6E73">{{v.pipSub}}</span>
+<span style="font-size: 17px; font-weight: 700; line-height: 20px">Наставник</span>
+<span style="font-size: 12.5px; line-height: 16px; color: #6E6E73">{{v.cueSub}}</span>
 </div>
 <button type="button" aria-label="Прочитать вслух" style="flex: none; width: 44px; height: 44px; border: 0; border-radius: 22px; background: rgba(0,113,227,0.10); color: #0071E3; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"></path><path d="M15.5 9.2a4 4 0 0 1 0 5.6"></path><path d="M18.2 6.6a7.6 7.6 0 0 1 0 10.8"></path></svg></button>
 </div>
@@ -388,7 +388,7 @@ var isBox = function (id) { return /^box-/.test(id); };
 var isPlace = function (id) { return /^\d+$/.test(id); };
 
 // The scenes of `line` in its mode of a queue, as the module writes them: the front thing on place 0,
-// or none; what each place holds from place 1 on, a name or a "?"; Pip's box, "It cannot be told" its
+// or none; what each place holds from place 1 on, a name or a "?"; the row of options, "It cannot be told" its
 // thing `untold`, whose words the scene gives. A thing of a name has its picture: two boys are one picture.
 var UNTOLD = 'It cannot be told';
 var NAME = { nia: 'Nia', rio: 'Rio', ben: 'Ben', lia: 'Lia', fox: 'Fox', frog: 'Frog', owl: 'Owl', rabbit: 'Rabbit', ema: 'Ema', jon: 'Jon', kai: 'Kai', max: 'Max', ida: 'Ida', tam: 'Tam', liv: 'Liv', bell: 'bell', flag: 'flag', drum: 'drum', untold: UNTOLD };
@@ -407,10 +407,10 @@ function sceneOf(s) {
 }
 
 // The statement of Ключ in pieces: a piece with w is a word of a clue, a place of its own.
-var KEY_STMT = [{ t: 'Pip’s friends queue to ring the bell. Nia, Rio and Ben stand where the question marks are. ' }, { w: 'rio', t: 'Rio' }, { t: ' stands just behind ' }, { w: 'nia-1', t: 'Nia' }, { t: '. ' }, { w: 'ben', t: 'Ben' }, { t: ' stands just in front of ' }, { w: 'nia-2', t: 'Nia' }, { t: '. Who is first?' }];
+var KEY_STMT = [{ t: 'Tom’s friends queue to ring the bell. Nia, Rio and Ben stand where the question marks are. ' }, { w: 'rio', t: 'Rio' }, { t: ' stands just behind ' }, { w: 'nia-1', t: 'Nia' }, { t: '. ' }, { w: 'ben', t: 'Ben' }, { t: ' stands just in front of ' }, { w: 'nia-2', t: 'Nia' }, { t: '. Who is first?' }];
 var KEY_WORDS = ['rio', 'nia-1', 'ben', 'nia-2'];
 
-// The fork's options, picks of Pip's panel: each the move suppose {queue}, the queue laid faded on the "?",
+// The fork's options, picks of the tutor's panel: each the move suppose {queue}, the queue laid faded on the "?",
 // and the places of the first clue it breaks ringed.
 var FORKS = [
   { text: 'Ema first', queue: ['ema', 'jon', 'kai'], right: true, breaks: [] },
@@ -731,7 +731,7 @@ class Component extends DCLogic {
     if (!this.takesWidget(s, id)) { return; }
     if (this.canChange(s)) { this.tapChange(id); return; }
     var f = (s.fills || {})[st] || {};
-    if (isPlace(id)) { this.put({ sel: s.sel === id ? null : id, say: s.sel === id ? '' : id + '. Теперь нажмите вещь в коробке Пипа.' }); return; }
+    if (isPlace(id)) { this.put({ sel: s.sel === id ? null : id, say: s.sel === id ? '' : id + '. Теперь нажмите вещь в ряду вариантов.' }); return; }
     var thing = id.slice(4);
     if (s.sel) {
       // fill refuses "It cannot be told": no place holds it.
@@ -744,7 +744,7 @@ class Component extends DCLogic {
     // On Сам a tap on a thing with no place chosen is the widget's choice, the child's own, checked by nothing;
     // Ключ's scene has no choice: the widget's line says a place comes first, in the interface's language.
     if (st === 'solo') { this.put({ soloPick: s.soloPick === id ? null : id }); return; }
-    this.put({ say: 'Сначала нажмите место, потом вещь в коробке Пипа.' });
+    this.put({ say: 'Сначала нажмите место, потом вещь в ряду вариантов.' });
   }
   // A pass: a name of the queue chosen, then the place just in front of it. A tap on the chosen name lets it go.
   tapChange(id) {
@@ -871,7 +871,7 @@ class Component extends DCLogic {
     } else {
       var f = (s.fills || {}).key || {}, nm = KEY_ROW_WRONG.filter(function (w) { return sameRow(f, w.row); })[0];
       // The row untouched is the state the view laid: «Лист пуст» with its words, and no mistake counted.
-      if (sameRow(f, {})) { return { verdict: { kind: 'info', title: 'Лист пуст', text: 'Tap a ?, then a name in Pip’s box.' }, rings: [], good: [] }; }
+      if (sameRow(f, {})) { return { verdict: { kind: 'info', title: 'Лист пуст', text: 'Tap a ?, then a name in the row of options.' }, rings: [], good: [] }; }
       if (sameRow(f, KEY_ROW)) { res = { kind: 'ok', text: 'Ben, Nia, Rio — the chain laid into the queue, read from the bell.', ring: [], good: ['1', '2', '3'] }; }
       else if (nm) { res = { kind: 'no', text: nm.text, ring: [], good: [] }; }
       else { res = { kind: 'no', text: 'Some places are empty, or a name is off. Say the line from the bell — Ben, then …?', ring: [], good: [] }; }
@@ -974,7 +974,7 @@ class Component extends DCLogic {
         : { kind: 'no', title: 'Пока нет', text: 'Убран ответ: ' + lastTry + '. ' + TRAP[lastTry], rung: { label: 'Подсказка ' + Math.min(wrongs.length, 3), text: RUNG[Math.min(wrongs.length, 3) - 1] } });
     }
     // The fork's first step, a pick of all that are right: each pick supposes its queue, and the step is right once both that fit are picked.
-    // A fork option's words are a line of Pip's panel, with no verdict; the pick that ends a fork of all says the step's praise.
+    // A fork option's words are a line of the tutor's panel, with no verdict; the pick that ends a fork of all says the step's praise.
     var supposed = null, forkSaid = '';
     if (s.stage === 'fork' && s.step === 1 && picks.length) {
       var lastP = FORKS[picks[picks.length - 1]];
@@ -1003,7 +1003,7 @@ class Component extends DCLogic {
     var ST = [
       { key: 'riddle', name: 'Загадка', desc: 'нажми животное, как думаешь — без оценки', mins: '2 мин', chip: { bg: '#FFF0E0', fg: '#A14700' } },
       { key: 'key', name: 'Ключ', desc: 'отметь имя в подсказках, нажми место и первого; заполни очередь', mins: '5 мин', chip: { bg: '#E5F0FF', fg: '#0058B8' } },
-      { key: 'fork', name: 'Развилка', desc: 'попробуй каждую очередь — Пип покажет, где ломается', mins: '2 мин', chip: { bg: '#E5F0FF', fg: '#0058B8' } },
+      { key: 'fork', name: 'Развилка', desc: 'попробуй каждую очередь — урок покажет, где ломается', mins: '2 мин', chip: { bg: '#E5F0FF', fg: '#0058B8' } },
       { key: 'solo', name: 'Сам', desc: 'задачи на листе, лесенка подсказок', mins: '4 мин', chip: { bg: '#E3F5E8', fg: '#1F7A35' } },
       { key: 'recog', name: 'Узнай', desc: 'найди похожую задачу, не решая', mins: '1 мин', chip: { bg: '#E3F5E8', fg: '#1F7A35' } },
       { key: 'box', name: 'Шкатулка', desc: 'разыграй обгоны, нажми третьего, объясни', mins: '1 мин', chip: { bg: '#F1EBFD', fg: '#5B2FB0' } }
@@ -1031,7 +1031,7 @@ class Component extends DCLogic {
       restart: function () { self.setState(Object.assign(self.defaults(), { stage: 'riddle' })); },
       canDraw: drawStage, cursor: s.tool === 'eraser' ? 'cell' : 'crosshair',
       inkAria: tapNow ? (tapNow.words ? 'Лист: отметь ручкой имя в подсказках' : 'Лист: перо — черновик; нажми один вариант')
-        : (this.canFill(s) ? 'Лист: перо — черновик; нажми «?», потом имя в коробке Пипа' : (this.canChange(s) ? 'Лист: перо — черновик; нажми имя в очереди, потом место прямо перед ним' : 'Лист: перо — черновик')),
+        : (this.canFill(s) ? 'Лист: перо — черновик; нажми «?», потом имя в ряду вариантов' : (this.canChange(s) ? 'Лист: перо — черновик; нажми имя в очереди, потом место прямо перед ним' : 'Лист: перо — черновик')),
       pen: function () { set({ tool: 'pen' }); }, eraser: function () { set({ tool: 'eraser' }); },
       penOn: s.tool === 'pen' ? 'true' : 'false', eraserOn: s.tool === 'eraser' ? 'true' : 'false',
       penBg: s.tool === 'pen' ? '#0071E3' : 'transparent', penFg: s.tool === 'pen' ? '#FFFFFF' : '#1D1D1F',
@@ -1046,7 +1046,7 @@ class Component extends DCLogic {
       showLine: false, showThumbs: false, thumbs: [], showSigns: false, signs: [],
       showTrick: false, widgetAria: '', isEnd: isEnd, notEnd: !isEnd, showOpts: false, optsOpen: false, optsOpenAttr: 'false', opts: [], toggleOpts: null,
       doneChips: ST.map(function (x) { return { text: x.name }; }),
-      pipSub: isEnd ? 'урок пройден' : ('ведёт урок · ' + cur.name),
+      cueSub: isEnd ? 'урок пройден' : ('ведёт урок · ' + cur.name),
       showSteps: false, stepN: s.step, stepOf: 4, stepBars: [], role: '', roleBg: '#E5F0FF', roleFg: '#0058B8',
       bubbles: [], callAdult: false,
       pointing: false, pointText: '', hasChoices: false, choicesCaption: '', choicesDir: 'column', choiceFlex: 'none', choiceAlign: 'left', choices: [], hasTold: false, tell: null, toldText: '', toldBg: '', toldFg: '', toldPressed: 'false'
@@ -1065,13 +1065,13 @@ class Component extends DCLogic {
     var canFill = this.canFill(s), canChange = this.canChange(s);
     var marked = s.stage === 'key' ? this.marksOf(s).filter(function (m) { return m.mark === 'mark'; }).map(function (m) { return m.place; }) : [];
 
-    var pip = [], hintText = '', nextLabel = 'Дальше', nextOff = false, afterOk = [];
+    var cue = [], hintText = '', nextLabel = 'Дальше', nextOff = false, afterOk = [];
     var RACE_STMT = 'Animals race to the flag. The rabbit passes the owl. Then the rabbit passes the frog. Who is third now?';
 
     if (s.stage === 'riddle') {
       v.segs = plain(RACE_STMT);
-      v.instr = 'Tap the animal in Pip’s box you think is third.';
-      pip = ['It’s sports day at the pond! I watch the races to the flag. Who is third now? Just try — there is no score for this one.'];
+      v.instr = 'Tap the animal in the row of options you think is third.';
+      cue = ['It’s sports day at the pond! I watch the races to the flag. Who is third now? Just try — there is no score for this one.'];
       nextOff = !s.ok;
       hintText = 'Move the rabbit past one animal at a time.';
     }
@@ -1086,13 +1086,13 @@ class Component extends DCLogic {
         return { t: p.t, hit: p.w, bg: lit ? '#FFEB99' : 'transparent', ring: bad ? '0 0 0 3px #FF9F0A' : (lit ? '0 0 0 2px #FFEB99' : 'none'), deco: dotted };
       });
       var KS = [
-        { role: 'Заметить', instr: 'In each clue, mark with your pen the name both clues talk about.', pip: 'Two clues, and one name is in both of them. Find it, and mark it with your pen in each clue.', hint: 'Read both clues aloud. Which name do you hear in both?' },
-        { role: 'Проба', instr: 'Tap the ? Nia must stand on.', pip: 'Ben is just in front of Nia, and Rio just behind her. Which ? leaves room for both? Tap it.', hint: 'Ben is in front of Nia and Rio is behind her. Where is there room for all three?' },
-        { role: 'Вывод', instr: 'Tap the name in Pip’s box that is first.', pip: 'Now say the line from the bell. Who is first? Tap the name.', hint: 'Say the line from the bell.' },
-        { role: 'Запись', instr: 'Tap a ?, then a name in Pip’s box. Fill the line from the bell.', pip: 'Now write the line as in your notebook: tap a ?, then the name that stands there.', hint: 'Put the names in as your line goes, from the bell.' }
+        { role: 'Заметить', instr: 'In each clue, mark with your pen the name both clues talk about.', cue: 'Two clues, and one name is in both of them. Find it, and mark it with your pen in each clue.', hint: 'Read both clues aloud. Which name do you hear in both?' },
+        { role: 'Проба', instr: 'Tap the ? Nia must stand on.', cue: 'Ben is just in front of Nia, and Rio just behind her. Which ? leaves room for both? Tap it.', hint: 'Ben is in front of Nia and Rio is behind her. Where is there room for all three?' },
+        { role: 'Вывод', instr: 'Tap the name in the row of options that is first.', cue: 'Now say the line from the bell. Who is first? Tap the name.', hint: 'Say the line from the bell.' },
+        { role: 'Запись', instr: 'Tap a ?, then a name in the row of options. Fill the line from the bell.', cue: 'Now write the line as in your notebook: tap a ?, then the name that stands there.', hint: 'Put the names in as your line goes, from the bell.' }
       ];
       var ks = KS[stp - 1];
-      v.instr = ks.instr; pip = [ks.pip]; hintText = ks.hint;
+      v.instr = ks.instr; cue = [ks.cue]; hintText = ks.hint;
       v.showSteps = true;
       var trapRole = s.role === 'trap';
       v.role = trapRole ? 'Ловушка' : ks.role;
@@ -1104,8 +1104,8 @@ class Component extends DCLogic {
     if (s.stage === 'fork') {
       v.segs = plain('Ema is taller than Kai. Jon is taller than Kai. They stand in a line, the tallest first. Who is the tallest?');
       if (s.step === 1) {
-        v.instr = 'Try a line — who could stand first? Try each in Pip’s panel.';
-        pip = ['Try a line for each one first. I’ll put it on the question marks and show where it breaks.'];
+        v.instr = 'Try a line — who could stand first? Try each in the tutor’s panel.';
+        cue = ['Try a line for each one first. I’ll put it on the question marks and show where it breaks.'];
         hintText = 'Put a name here and read both clues.';
         v.hasChoices = true; v.choicesCaption = 'Выбор';
         // Options of no more than 12 signs stand in one row, as app lays them.
@@ -1116,8 +1116,8 @@ class Component extends DCLogic {
           return choice(f.text, on, f.right ? 'right' : 'wrong', function () { if (s.ok) { return; } set({ forkPicks: picks.filter(function (x) { return x !== j; }).concat([j]), verdict: null }); });
         });
       } else {
-        v.instr = 'Two lines fit. Tap the answer in Pip’s box.';
-        pip = ['Ema first fits, and Jon first fits too. So who is the tallest?'];
+        v.instr = 'Two lines fit. Tap the answer in the row of options.';
+        cue = ['Ema first fits, and Jon first fits too. So who is the tallest?'];
         hintText = 'Is there another line that fits too?';
       }
     }
@@ -1128,7 +1128,7 @@ class Component extends DCLogic {
       v.ladder = [0, 1, 2, 3].map(function (j) { return { bg: j < 1 ? '#34C759' : (j === 1 ? '#0071E3' : '#FFFFFF'), ring: j > 1 ? 'inset 0 0 0 1.5px #C7C7CC' : 'none' }; });
       v.segs = plain('Four children wait to play the drum. Max and Ida are hidden by question marks. Max is not first. Who stands second?');
       v.instr = 'Your names and strokes are notes: the answer goes in the blue button.';
-      pip = ['Your turn. Two question marks and one clue. The answer goes in the blue button.'];
+      cue = ['Your turn. Two question marks and one clue. The answer goes in the blue button.'];
       nextOff = !s.ok;
       v.showOpts = true; v.optsOpen = !!s.opts; v.optsOpenAttr = s.opts ? 'true' : 'false';
       v.toggleOpts = function () { set({ opts: !s.opts }); };
@@ -1147,7 +1147,7 @@ class Component extends DCLogic {
         v.hasChoices = true; v.choicesCaption = 'Какой приём помог?';
         var TECH = [['draw', 'Draw it'], ['chain', 'Make a chain'], ['point', 'Point and say']];
         v.choices = TECH.map(function (t) { return choice(t[1], s.tech === t[0], 'neutral', function () { set({ tech: t[0] }); }); });
-        if (s.tech) { pip = ['Good. That trick goes with you to the next task.']; }
+        if (s.tech) { cue = ['Good. That trick goes with you to the next task.']; }
       }
     }
 
@@ -1166,7 +1166,7 @@ class Component extends DCLogic {
           pressed: on ? 'true' : 'false', ring: on ? (j === 0 ? '0 0 0 3px #34C759' : '0 0 0 3px #FF9F0A') : '0 0 0 0.5px rgba(0,0,0,0.06)',
           pick: function () { set({ recog: j }); } };
       });
-      pip = ['Which task is like today’s? No need to solve it — just tap it.'];
+      cue = ['Which task is like today’s? No need to solve it — just tap it.'];
       nextOff = !s.ok;
       hintText = 'Look for names in a line, and clues about two of them.';
       if (s.ok) {
@@ -1181,14 +1181,14 @@ class Component extends DCLogic {
         v.segs = plain(RACE_STMT);
         // Шкатулка's steps have no role, so `app` draws no bar of steps over them, nor the chip of a trap.
         var BS = [
-          { instr: 'Play the two passes — tap the rabbit, then the animal just in front of it.', pip: 'The riddle’s race again! Play the two passes first.', hint: 'Move the rabbit past one animal at a time.' },
-          { instr: 'Tap the animal that is third now.', pip: 'The race is over. Who is third? Count from the flag and tap it.', hint: 'Count from the flag: one, two, three.' }
+          { instr: 'Play the two passes — tap the rabbit, then the animal just in front of it.', cue: 'The riddle’s race again! Play the two passes first.', hint: 'Move the rabbit past one animal at a time.' },
+          { instr: 'Tap the animal that is third now.', cue: 'The race is over. Who is third? Count from the flag and tap it.', hint: 'Count from the flag: one, two, three.' }
         ];
         var bs = BS[s.step - 1];
-        v.instr = bs.instr; pip = [bs.pip]; hintText = bs.hint;
+        v.instr = bs.instr; cue = [bs.cue]; hintText = bs.hint;
         if (s.ok && s.step === 1) { nextLabel = 'Следующий шаг'; }
         if (s.ok && s.step === 2) {
-          pip = ['Why the frog? Tell your grown-up — or choose the reason.'];
+          cue = ['Why the frog? Tell your grown-up — or choose the reason.'];
           v.hasChoices = true; v.choicesCaption = 'Выбор';
           var EX = [['The rabbit takes the place of each one it passes, and that one moves back.', 'right'], ['The rabbit is fast, so it goes to the front.', 'wrong'], ['The third animal in the picture is the owl.', 'wrong'], ['I told my grown-up', 'right']];
           v.choices = EX.map(function (e, j) { return choice(e[0], s.explain === j, e[1], function () { set({ explain: j }); }); });
@@ -1203,7 +1203,7 @@ class Component extends DCLogic {
         v.segs = plain('Your trick box');
         v.hasInstr = false;
         v.showTrick = true;
-        pip = ['Make a chain worked for balances — and it works for a queue too: join two clues through the name they share.'];
+        cue = ['Make a chain worked for balances — and it works for a queue too: join two clues through the name they share.'];
       }
     }
 
@@ -1211,7 +1211,7 @@ class Component extends DCLogic {
     var G = { showBox: true, W: 0, H: 0, thing: 48, qFont: 22, qLine: 45, hairX: 0, hairY: 0, hairW: 0, slots: [], sepY: 0, boxX: 0, boxY: 0, boxW: 0, boxH: 0, capX: 0, capY: 0, cells: [], breaks: [], rings: [], wrong: [], shown: [], say: '', hasSay: false, sayY: 0 };
     if (sc) {
       var g = geom(sc, phone), S = g.S;
-      // A step shows no part its kind hides that a later step of its stage takes and its own tap does not: Pip's box on steps 1 and 2 of Ключ and on the fork's tries.
+      // A step shows no part its kind hides that a later step of its stage takes and its own tap does not: the row of options on steps 1 and 2 of Ключ and on the fork's tries.
       var hideBox = (s.stage === 'key' && s.step <= 2) || (s.stage === 'fork' && s.step === 1);
       if (hideBox) { g.H = g.hairY + S.bottom; g.cells = []; }
       v.showLine = true;
@@ -1219,7 +1219,7 @@ class Component extends DCLogic {
       var holds = function (id) { return progNow.some(function (m) { return m.place === id && m.mark === 'loop'; }); };
       var queue = self.queueOf(s);
       var sup = supposed ? supposed.queue : null;
-      v.widgetAria = 'Виджет «Линия»: очередь из ' + sc.holds.length + (sc.front ? ' мест за ' + (sc.front === 'flag' ? 'флажком' : (sc.front === 'bell' ? 'колокольчиком' : 'барабаном')) : ' мест') + (hideBox ? '' : ', коробка Пипа');
+      v.widgetAria = 'Виджет «Линия»: очередь из ' + sc.holds.length + (sc.front ? ' мест за ' + (sc.front === 'flag' ? 'флажком' : (sc.front === 'bell' ? 'колокольчиком' : 'барабаном')) : ' мест') + (hideBox ? '' : ', ряд вариантов');
       // The widget's line: `line` writes it in its bar over the panel, beside its Undo and «Заново», which the mockup leaves out; here it takes a row under the panel while it says something.
       var sayRow = s.say ? (phone ? 38 : 22) : 0;
       G = Object.assign(G, { showBox: !hideBox, W: g.W, H: r1(g.H + sayRow), hasSay: !!s.say, sayY: r1(g.H - S.bottom + 8), thing: S.thing, qFont: S.q, qLine: S.thing - 3, hairX: r1(g.hairX), hairY: r1(g.hairY), hairW: r1(g.hairW), sepY: r1(g.sepY), capX: g.capX, capY: g.capY,
@@ -1271,13 +1271,13 @@ class Component extends DCLogic {
       });
     }
 
-    if (isEnd) { pip = ['Well done! You joined the clues through the name they share — and saw when two lines fit.']; }
+    if (isEnd) { cue = ['Well done! You joined the clues through the name they share — and saw when two lines fit.']; }
 
-    v.bubbles = pip.map(function (t) { return { text: t }; });
+    v.bubbles = cue.map(function (t) { return { text: t }; });
     if (s.hint && hintText && !s.ok) { v.bubbles.push({ text: hintText }); }
     if (forkSaid) { v.bubbles.push({ text: forkSaid }); }
     v.pointing = pointAt.length > 0;
-    v.pointText = 'макет · Пип вызвал у виджета highlight(' + pointAt.map(function (id) { return '"' + id + '"'; }).join(', ') + ')';
+    v.pointText = 'макет · наставник вызвал у виджета highlight(' + pointAt.map(function (id) { return '"' + id + '"'; }).join(', ') + ')';
 
     var V = s.verdict;
     var VC = { ok: ['#E3F5E8', '#1F7A35'], no: ['#FFF1EB', '#C93400'], info: ['#F2F2F7', '#6E6E73'], keep: ['#E5F0FF', '#0058B8'] };

@@ -1,6 +1,6 @@
 # error: enum at #/icon/colour
 # A colour is a code of the closed list of icons: a colour of its own is none.
-module_format_version: "0.9"
+module_format_version: "0.10"
 id: example/course
 version: "0.1.0"
 title: A course

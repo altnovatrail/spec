@@ -8,7 +8,7 @@ const BOUNDARY = /^(?:#{1,6}\s|\*\*R\d+\.\s)/;
 const PARAGRAPH = /^(?![\s>|]|[-*+]\s|\d+[.)]\s)\S/;
 const ITEM = /^[-*+]\s/;
 const ROW = /^\|/;
-// The row under a table head: pipes, colons, dashes and spaces, with a dash at least.
+// The row under a table head: vertical bars, colons, dashes and spaces, with a dash at least.
 const isDelimiter = (line) => /^[\s|:-]+$/.test(line) && line.includes("-");
 const FENCE = /^\s*(```|~~~)/;
 

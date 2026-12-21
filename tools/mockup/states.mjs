@@ -281,6 +281,7 @@ export const STATES = [
   { name: "settings-children", title: "Settings with two children: the profiles and Add a learner", from: "who-2", shows: "A child or a teen", run: toSettings },
   { name: "settings-full", title: "Settings with three children: Add a learner shut, with the count", from: "who-3", shows: "3 of 3 children. To add another, delete a profile in Settings.", run: toSettings },
   { name: "settings-child", title: "Settings: a child's page, Delete profile at its foot", from: "settings-full", shows: "Delete profile", run: (t) => t.v().st.profiles.find((p) => p.name === "Comet").open() },
+  { name: "settings-language", title: "Settings: a child's page, Русский chosen as the language of the profile, Save lit", from: "settings-child", shows: "Comet has no switch of their own.", run: (t) => t.v().st.page.groups.find((g) => g.head === "Language").rows[1].go() },
   { name: "settings-child-age", title: "Settings: a child's page with Age and country, a year past", from: "who-age-due", shows: "A year has passed since the age was given", run: (t) => (toSettings(t), t.v().st.profiles.find((p) => p.name === "Juniper").open()) },
   { name: "settings-delete", title: "Settings: Delete a child's profile? — Delete, Export first, Cancel", from: "settings-child", shows: "Delete Comet’s profile?", run: (t) => t.v().st.page.groups.at(-1).rows[0].go() },
   { name: "settings-delete-signin", title: "Settings: deleting a child's profile asks a fresh sign-in with Google", from: "settings-delete", shows: "Sign in again", run: (t) => t.v().aq.yes() },
@@ -328,11 +329,14 @@ export const STATES = [
   { name: "subjects", title: "Subjects, the catalog of this server", from: "home", shows: "Introductory block", run: (t) => t.v().hs.goSubjects() },
   { name: "subjects-skills", title: "Subjects, every skill of a module by its tier", from: "subjects", shows: "TIER 4 · OLYMPIAD", run: (t) => t.v().hs.catOn[0].skills() },
   { name: "subjects-course", title: "Subjects, the course's card: a tile a grade, grades 1 to 5 connected", from: "subjects", shows: "Mathematics · Grades 1–6 · 5 of 6 connected", run: (t) => t.c.setState({ courseOn: true }) },
+  // A module with no translation into the screen's language — the check board as api would give it with Russian alone —: its card and page say its texts come in its explanation language.
+  { name: "subjects-no-translation", title: "Subjects, the check board with no English translation: its card names its explanation language", from: "subjects", shows: "Explanation language: Russian · no English translation", run: (t) => t.c.setState({ modLangs: { "Introductory block": ["ru"] } }) },
   // The module page, from "About the module" of a card or ⓘ of a grade: over Subjects, a block only where the module has data for it.
   { name: "module-page", title: "The module page of the olympiad module, connected: every block", from: "subjects", shows: "What it teaches · 45 skills", run: (t) => t.v().hs.catOn[0].page() },
   { name: "module-page-loading", title: "The module page while the module is read: its shapes", from: "subjects", shows: "Reading the module", run: (t) => (t.v().hs.catOn[0].page(), t.c.setState({ pageLoading: true })) },
   { name: "module-page-connect", title: "The module page of the check board, not connected: Connect, no techniques, no bands, no lessons", from: "subjects", shows: "Ready-made tasks to try the sheet and the tutor on.", run: (t) => t.v().hs.catOff[0].page() },
   { name: "module-page-board", title: "The module page of the check board once connected on it: Continue, its tasks solved, and Disconnect", from: "module-page-connect", shows: "Solved 0 of 11", run: (t) => t.v().hs.page.connect() },
+  { name: "module-page-no-translation", title: "The module page of the check board with no English translation: its explanation language under its languages", from: "subjects-no-translation", shows: "Explanation language: Russian · no English translation", run: (t) => t.v().hs.catOff[0].page() },
   { name: "course-page", title: "The course's page, from About the course: its facts, what it is, its grades as tiles and Information", from: "subjects-course", shows: "5 of 6 grades connected", run: (t) => t.v().hs.course.about() },
   { name: "course-page-grade", title: "The module page of grade 6 from the course's page: its way back names the course", from: "course-page", shows: "Olympiad Maths, grade 6", run: (t) => t.v().hs.course.tiles[5].page() },
   { name: "module-page-grade", title: "The module page of grade 6 of the course, from its About the module: Connect", from: "subjects-course", shows: "Olympiad Maths, grade 6", run: (t) => t.v().hs.course.tiles[5].page() },
@@ -600,7 +604,7 @@ export const STATES = [
     run: (t) => cont(t),
   },
 
-  // The interactive lesson on the sheet, grade 1 of the course "Olympiad Maths": six stages, Pip's panel neutral to a grown-up.
+  // The interactive lesson on the sheet, grade 1 of the course "Olympiad Maths": six stages, the tutor's panel neutral.
   { name: "home-course-signs", title: "Home, the course's card on grade 1: its lesson Find it by its signs, open", from: "home", shows: "Find it by its signs", run: toSigns },
   { name: "signs-riddle", title: "The lesson on the sheet, Riddle: the Bips, the not-Bips and five cards to guess among, in one panel of the widget", from: "home-course-signs", shows: "Which of the five is a Bip?", run: (t) => t.v().mods[0].open() },
   { name: "signs-riddle-picked", title: "Riddle, a card tapped: my pick, kept with no score, and Next", from: "signs-riddle", shows: "You chose E.", run: (t) => sg(t).W.cards.find((c) => c.id === "E").pick() },
@@ -682,7 +686,7 @@ export const STATES = [
     name: "pick-ask",
     title: "The tutor on the page: a request about the frames",
     from: "pick",
-    shows: "I only change the frames",
+    shows: "Only the frames change.",
     run: (t) => (t.v().openChat(), t.c.setState({ draft: "Take only the left column, each example as its own task" })),
   },
   { name: "pick-asked", title: "The frames found anew by the request, and Undo", from: "pick-ask", shows: "Found 3 tasks", run: (t) => t.v().send() },
@@ -900,7 +904,7 @@ export const STATES = [
   { name: "later-help", title: "Later: a child's Help in the profile's menu, outside the PIN", slice: "later", from: "later-switch", shows: "call a helpline", run: (t) => t.v().hs.openHelp() },
   { name: "later-grownups", title: "Later: Settings, the PIN inside the profile's menu", slice: "later", from: "later-switch", shows: "Enter the PIN", run: (t) => t.v().hs.openSettings() },
   { name: "later-settings", title: "Later: Settings past the PIN, a child's page", slice: "later", from: "later-grownups", shows: "Learner", run: (t) => { pinIn(t); t.v().st.profiles.find((p) => p.name === t.v().me.name).open(); } },
-  { name: "later-pip", title: "Later: Pip, a child's tutor", slice: "later", from: "later-home", shows: "Hi, I’m Pip", run: (t) => (t.v().openCamera(), t.v().capture(), t.settle(), t.v().start(), t.c.openChat()) },
+  { name: "later-tutor", title: "Later: a child's tutor, with no name", slice: "later", from: "later-home", shows: "the tutor helps you find the answer", run: (t) => (t.v().openCamera(), t.v().capture(), t.settle(), t.v().start(), t.c.openChat()) },
   { name: "later-kinds", title: "Later: the canvas kinds of other authors", slice: "later", from: "later-home", shows: "Number line", run: (t) => (t.v().openCamera(), t.v().capture(), t.settle(), t.v().start(), t.v().toggleMore()) },
   // Juniper, whose age category the deployment admits no AI for: Enumeration, whose tasks the tutor alone reads, has none for her.
   {
@@ -945,13 +949,13 @@ export const STATES = [
       card.dots.find((d) => d.name === "Enumeration").at();
     },
   },
-  // The interactive lesson on a child's profile: Pip leads it.
+  // The interactive lesson on a child's profile: the tutor leads it, neutral as to a grown-up.
   {
     name: "later-signs-key-2-hint",
-    title: "Later: the lesson on a child's profile, Key step 2 with Hint — Pip leads it, and Pip shows card A",
+    title: "Later: the lesson on a child's profile, Key step 2 with Hint — the tutor shows card A",
     slice: "later",
     from: "later-home",
-    shows: "Pip shows",
+    shows: "Point at each card and ask: horns?",
     run: (t) => {
       toSigns(t);
       t.v().mods[0].open();
@@ -962,6 +966,8 @@ export const STATES = [
       check(t);
       next(t);
       sg(t).v.askHint();
+      // Nothing on this step tells a child's lesson from an adult's, the tutor being neutral to both: the lesson's own prop does.
+      if (!sgC(t).props.child) throw new Error("later-signs-key-2-hint: the lesson is not on a child's profile");
     },
   },
   // A child's cognitive map: the same tabs, numbers and letter, which the child reads with no PIN; the goal set and removed by a grown-up and a report of the letter sent by one, each behind the PIN of the profile's menu.

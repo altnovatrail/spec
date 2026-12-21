@@ -114,12 +114,16 @@ type Band struct {
 //
 // The languages of the module.
 type Languages struct {
-	// The explanation language: the one language in which the module explains and the tutor speaks
-	// with the learner. Every text of the module is in it, except the material of a language
-	// module, which is in its target language.
+	// The explanation language: the language in which the module is written, its base, in which
+	// every text of it stands, except the material of a language module, which is in its target
+	// language. A translation gives every text in one more language.
 	Explanation LanguageTag `json:"explanation"`
 	// The target language: the one that a language module teaches. Other modules have none.
 	Target *LanguageTag `json:"target,omitzero"`
+	// The languages of the module's translations: each language into which translations/ holds a
+	// complete translation of every text of the module, other than the explanation language. A
+	// module with no translation leaves it out.
+	Translations []LanguageTag `json:"translations,omitzero"`
 }
 
 // CanvasSettings is the type of manifest.schema.json#/properties/canvas.

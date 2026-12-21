@@ -5,7 +5,7 @@
 # instance, twice left and to_ben together, and module-kit's CI runs the solver and compares.
 server_part:
   manifest:
-    module_format_version: "0.9"
+    module_format_version: "0.10"
     id: "example/with-solver"
     version: "0.1.0"
     title: "A module with a solver"
@@ -267,13 +267,13 @@ device_part:
     digest: "sha256:e884000118cf28fb2bdb2002c8f0cf56e73561848de01bd91a1838851e156ef8"
     size: 1220
 inventory:
-  module_format_version: "0.9"
+  module_format_version: "0.10"
   id: "example/with-solver"
   version: "0.1.0"
   server_part:
-    digest: "sha256:a3a9c569a91a74e57dd8ba0cb024f4328cb4bdd6cd0edf4b798f16771201f308"
-    size: 4592
+    digest: "sha256:dc589d93f37e02867c61b4610a1f17771bb85d23ff8fc8303634c6686228917b"
+    size: 4593
   device_part:
     digest: "sha256:9a1b4e253759e7107617aa66af3edf51351c4f82f161756e2eabb8c4177f784c"
     size: 215
-digest: "sha256:982e83a7e44f5b15cddbe8c4c0a585fdc6b6eae6483d0b5fc411944ad17e8121"
+digest: "sha256:7a017735c293d6aa219e175b28b37aec62116033c8252d618a9d996ae00fdc5c"

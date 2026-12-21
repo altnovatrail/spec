@@ -149,9 +149,9 @@ blockquote cite{font-style:normal;font-size:.85rem;color:var(--muted)}
 .frame-top{display:flex;align-items:center;gap:.55rem;padding:.55rem .85rem;background:var(--cs);color:var(--c);font:800 .95rem/1.2 var(--display)}
 .frame-top .badge{width:1.6rem;height:1.6rem;font-size:.85rem;background:var(--surface)}
 .frame-body{padding:.85rem .95rem 1rem;display:grid;gap:.65rem}
-.pip{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.55rem;align-items:start}
-.pip i{font-style:normal;width:1.7rem;height:1.7rem;border-radius:50%;background:var(--key);color:var(--surface);display:grid;place-items:center;font:900 .85rem/1 var(--display)}
-.pip p{background:var(--sunk);border-radius:4px 12px 12px 12px;padding:.5rem .7rem;font-size:.95rem}
+.cue{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.55rem;align-items:start}
+.cue i{font-style:normal;width:1.7rem;height:1.7rem;border-radius:50%;background:var(--key);color:var(--surface);display:grid;place-items:center;font:900 .85rem/1 var(--display)}
+.cue p{background:var(--sunk);border-radius:4px 12px 12px 12px;padding:.5rem .7rem;font-size:.95rem}
 .opts{display:grid;gap:.4rem}
 .opt{border:1.5px solid var(--line);border-radius:10px;padding:.45rem .7rem;font-size:.92rem;display:grid;gap:.15rem}
 .opt small{font-size:.82rem;color:var(--muted)}
@@ -347,7 +347,7 @@ footer .wrap{display:grid;gap:.5rem}
     <article class="pr">
       <div class="pr-head"><h3>Вопросы к себе</h3><span class="pill strong">сильные данные</span></div>
       <p><b>Что известно.</b> IES 2012 (уровень «сильный»): учить следить за своим решением и показывать это вслух. Их список вопросов: «О чём история в задаче? Что спрашивают? Что я уже знаю? Чем задача похожа на те, что я решал? Работает ли мой способ? Если застрял, как ещё можно подумать? Есть ли смысл в ответе? Почему шаги сработали?» При ошибке они советуют спросить ученика, какие вопросы ему стоило себе задать, вместо того чтобы назвать верный ответ. Фонд EEF относит обучение метакогнитивным стратегиям к самым действенным и недорогим мерам.</p>
-      <p class="in-lesson"><b>В уроке.</b> Вопросы задаёт Пип в ключе и развилке, этап «Узнай» тренирует вопрос «на что похоже?», те же вопросы стоят в карточке для родителя.</p>
+      <p class="in-lesson"><b>В уроке.</b> Вопросы задаёт урок в ключе и развилке, этап «Узнай» тренирует вопрос «на что похоже?», те же вопросы стоят в карточке для родителя.</p>
       <p class="src"><a href="https://ies.ed.gov/ncee/wwc/practiceguide/16">IES 2012</a> · <a href="https://educationendowmentfoundation.org.uk/education-evidence/guidance-reports/metacognition">EEF: Metacognition and self-regulated learning</a></p>
     </article>
 
@@ -399,7 +399,7 @@ footer .wrap{display:grid;gap:.5rem}
     <div class="other">
       <h3>Beast Academy, AoPS, 6–13 лет</h3>
       <p>Глава начинается с объяснения в комиксе, за ним практика и головоломки. Трудные задачи помечены звёздочкой, к ним есть наводящие вопросы. Начинать советуют на уровень ниже школьного класса; на главу 12–15 дней, решать всё не обязательно. Комикс сам показывает ошибки героев и выход из них.</p>
-      <p class="for-us"><b>Для нас:</b> персонаж и сюжет (Пип), трудные задачи по желанию, подсказка вопросом.</p>
+      <p class="for-us"><b>Для нас:</b> маленький сюжет, трудные задачи по желанию, подсказка вопросом.</p>
     </div>
     <div class="other">
       <h3>Desmos и Amplify, цифровые уроки</h3>
@@ -436,8 +436,8 @@ footer .wrap{display:grid;gap:.5rem}
       <div class="stage-head"><span class="badge">1</span><h3>Загадка</h3><span class="mins">2–3 мин</span></div>
       <dl class="rows">
         <dt>Ребёнок</dt><dd>Пробует решить задачу нового класса, двигает виджет, выбирает ответ или говорит «не знаю».</dd>
-        <dt>Экран</dt><dd>Виджет в свободной игре на сцене с целью и одна строчка Пипа, озвученная.</dd>
-        <dt>Тьютор</dt><dd>Молчит, пока не позовут. Если ребёнок ходит по кругу или упёрся в тупик (виджет это видит), Пип спрашивает: «Подсказать немножко?».</dd>
+        <dt>Экран</dt><dd>Виджет в свободной игре на сцене с целью и одна строчка урока, озвученная.</dd>
+        <dt>Тьютор</dt><dd>Молчит, пока не позовут. Если ребёнок ходит по кругу или упёрся в тупик (виджет это видит), наставник спрашивает: «Подсказать немножко?».</dd>
         <dt>Оценка</dt><dd>Нет. Попытка не идёт в модель ученика: интерактивный сегмент свидетельства не даёт.</dd>
         <dt>Откуда</dt><dd>Попытка до объяснения; «вбрасывание» задачи в кружке; стадия «начать» у NRICH; «создать потребность» у Desmos.</dd>
       </dl>
@@ -454,7 +454,7 @@ footer .wrap{display:grid;gap:.5rem}
     <article class="stage c-key">
       <div class="stage-head"><span class="badge">3</span><h3>Развилка</h3><span class="mins">2 мин</span></div>
       <dl class="rows">
-        <dt>Ребёнок</dt><dd>Решает пример вместе с Пипом и в главном месте выбирает, как идти дальше. Виджет показывает, куда ведёт каждый вариант, ловушка тоже.</dd>
+        <dt>Ребёнок</dt><dd>Решает пример вместе с наставником и в главном месте выбирает, как идти дальше. Виджет показывает, куда ведёт каждый вариант, ловушка тоже.</dd>
         <dt>Экран</dt><dd>Вопрос развилки, два-три варианта (текст или ход на виджете), отзыв автора на каждый. Потом «Почему так?» с выбором из двух объяснений.</dd>
         <dt>Откуда</dt><dd>Угасающие примеры; самообъяснение; «быть правым и неправым интересно».</dd>
       </dl>
@@ -523,7 +523,7 @@ footer .wrap{display:grid;gap:.5rem}
         <li>Подсказка по просьбе (данные и неизвестное, приём, наводящий вопрос задачи) и лесенка из трёх ступеней после ошибок: где ошибка, правило или ловушка, более простой случай. Решение ребёнку не показывают, тьютор отвечает вопросом</li>
         <li>Ловушки с текстом у неверных вариантов, каталог ошибок темы</li>
         <li>Каталог приёмов (14 в модуле 1 класса) и вопрос «какой приём помог?»</li>
-        <li>Озвучка для детей до 13 лет, Пип как персонаж для детей, взрослый режим за PIN, список книг в модуле</li>
+        <li>Озвучка для детей до 13 лет, наставник без имени и без персонажа, взрослый режим за PIN, список книг в модуле</li>
       </ul>
     </div>
     <div>
@@ -547,16 +547,16 @@ footer .wrap{display:grid;gap:.5rem}
     <div class="frame c-try">
       <div class="frame-top"><span class="badge">1</span>Загадка</div>
       <div class="frame-body">
-        <div class="pip"><i>П</i><p>Это Бипы. А это не Бипы. Кто из этих пятерых — Бип?</p></div>
+        <div class="cue"><i>Н</i><p>Это Бипы. А это не Бипы. Кто из этих пятерых — Бип?</p></div>
         <p class="small">Наверху три полосатых существа с двумя глазами, все разного цвета. Рядом «не Бипы»: полосатое с тремя глазами и пятнистое с двумя. Внизу пять существ на выбор.</p>
-        <p class="small muted">Среди вариантов ловушки: цвет Бипа без полосок, полоски с тремя глазами, два глаза с пятнами. Ошибиться здесь нормально, ради этого затруднения урок и нужен. Ответ не оценивается; Пип говорит: «Запомним. Вернёмся в конце».</p>
+        <p class="small muted">Среди вариантов ловушки: цвет Бипа без полосок, полоски с тремя глазами, два глаза с пятнами. Ошибиться здесь нормально, ради этого затруднения урок и нужен. Ответ не оценивается; урок говорит: «Запомним. Вернёмся в конце».</p>
       </div>
     </div>
 
     <div class="frame c-key">
       <div class="frame-top"><span class="badge">2</span>Ключ</div>
       <div class="frame-body">
-        <div class="pip"><i>П</i><p>Кто с рогами, но без шапки? Проверим по одному признаку.</p></div>
+        <div class="cue"><i>Н</i><p>Кто с рогами, но без шапки? Проверим по одному признаку.</p></div>
         <p class="small">Шаги разбора: <b>заметь</b> — признаков два, второй со словом «нет»; <b>попробуй</b> — закрой всех без рогов (C, D); <b>вывод</b> — закрой всех в шапке (A, E), осталась B; <b>почему таблица</b> — она не даёт забыть второй признак; <b>ловушка</b> — у A и E рога есть, но шапка тоже.</p>
         <div class="tetrad" aria-label="Таблица признаков в тетради">
           <table>
@@ -577,7 +577,7 @@ footer .wrap{display:grid;gap:.5rem}
     <div class="frame c-key">
       <div class="frame-top"><span class="badge">3</span>Развилка</div>
       <div class="frame-body">
-        <div class="pip"><i>П</i><p>Сколько существ с пятнами и двумя глазами? С чего начнём?</p></div>
+        <div class="cue"><i>Н</i><p>Сколько существ с пятнами и двумя глазами? С чего начнём?</p></div>
         <div class="opts">
           <div class="opt trap">Посчитаю всех пятнистых<small>Виджет подсвечивает троих, но у одного из них не два глаза. Пятна есть, а глаза? Это ловушка «один признак».</small></div>
           <div class="opt right">Закрою всех без пятен, потом тех, у кого не два глаза<small>Остаются двое. Дальше вопрос «Почему так?» с выбором из двух объяснений.</small></div>
@@ -590,14 +590,14 @@ footer .wrap{display:grid;gap:.5rem}
       <div class="frame-body">
         <p class="small">Четыре задачи пула лесенкой: один признак → два признака со словом «нет» → «сколько таких?» → «кто лишний?».</p>
         <p class="small">Неверные варианты отвечают текстом ловушки: «Рога есть. А шапка?» (проверен один признак), «Прочитай ещё раз, что сказано про шапку» («нет» прочитано как «да»), «Цвет в вопросе назван?» (выбор по самому яркому).</p>
-        <p class="small muted">Лесенка после ошибок: «Посмотри на свою карточку ещё раз: всё сходится?» → «Сколько признаков в вопросе? Ты проверил каждый?» → «Возьми только две карточки и проверь их». Решения Пип не показывает.</p>
+        <p class="small muted">Лесенка после ошибок: «Посмотри на свою карточку ещё раз: всё сходится?» → «Сколько признаков в вопросе? Ты проверил каждый?» → «Возьми только две карточки и проверь их». Решения наставник не показывает.</p>
       </div>
     </div>
 
     <div class="frame c-solo">
       <div class="frame-top"><span class="badge">5</span>Узнай</div>
       <div class="frame-body">
-        <div class="pip"><i>П</i><p>Какую задачу решаем сегодняшним приёмом? Решать не надо.</p></div>
+        <div class="cue"><i>Н</i><p>Какую задачу решаем сегодняшним приёмом? Решать не надо.</p></div>
         <div class="thumbs">
           <div class="thumb">Сколько яблок на дереве?</div>
           <div class="thumb right">Какая корзина: три яблока и ни одной груши?</div>
@@ -610,7 +610,7 @@ footer .wrap{display:grid;gap:.5rem}
     <div class="frame c-box">
       <div class="frame-top"><span class="badge">6</span>Шкатулка</div>
       <div class="frame-body">
-        <div class="pip"><i>П</i><p>Снова Бипы. Что есть у всех Бипов и нет ни у кого из не-Бипов? Почему твой — Бип?</p></div>
+        <div class="cue"><i>Н</i><p>Снова Бипы. Что есть у всех Бипов и нет ни у кого из не-Бипов? Почему твой — Бип?</p></div>
         <div class="opts">
           <div class="opt">Он зелёный, как Бип</div>
           <div class="opt right">У него полоски и два глаза, как у всех Бипов</div>
@@ -720,7 +720,7 @@ footer .wrap{display:grid;gap:.5rem}
 
 <section id="widgets" aria-labelledby="h-widgets">
   <h2 id="h-widgets">Виджеты в уроке</h2>
-  <p class="sec-sub">Репозиторий <a href="https://github.com/altnovatrail/widgets">altnovatrail/widgets</a> хранит официальные виджеты модулей: общую оболочку, виды виджетов и шаблон для сторонних авторов. Вид выбирается по тому, что ребёнок видит и двигает, а не по навыку, поэтому один вид служит нескольким темам. Готов первый вид, клетчатое поле <code>cells</code>: сгибы, раскраска, фигуры, пути, ходы фигур. Весы работают в прототипе <a href="https://claude.ai/artifact/TvD5anK2K9XLUYhnC26o25">«Весы Пипа»</a>. Остальные виды строятся в том порядке, в каком их попросят уроки.</p>
+  <p class="sec-sub">Репозиторий <a href="https://github.com/altnovatrail/widgets">altnovatrail/widgets</a> хранит официальные виджеты модулей: общую оболочку, виды виджетов и шаблон для сторонних авторов. Вид выбирается по тому, что ребёнок видит и двигает, а не по навыку, поэтому один вид служит нескольким темам. Готов первый вид, клетчатое поле <code>cells</code>: сгибы, раскраска, фигуры, пути, ходы фигур. Весы работают в <a href="https://claude.ai/artifact/TvD5anK2K9XLUYhnC26o25">прототипе виджета весов</a>. Остальные виды строятся в том порядке, в каком их попросят уроки.</p>
 
   <h3>Что виджет умеет в уроке</h3>
   <ul class="bul">
@@ -817,10 +817,10 @@ footer .wrap{display:grid;gap:.5rem}
       <p class="rec"><b>Решено:</b> на листе; виджет работает в загадке, ключе и развилке, пока формат не умеет проверять его состояние.</p>
     </div>
     <div class="q">
-      <h3>8. Ведёт ли урок Пип</h3>
-      <p>Персонаж для детей уже решён: Пип. Вопрос в том, нужен ли уроку маленький сюжет.</p>
-      <div class="chips"><span>Пип ведёт, одна реплика на экран</span><span>без персонажа</span></div>
-      <p class="rec"><b>Решено:</b> Пип в 1 классе с маленьким сюжетом, как «Бипы» в примере.</p>
+      <h3>8. Ведёт ли урок персонаж</h3>
+      <p>Персонажа у наставника нет: он без имени, у ребёнка и у взрослого. Вопрос в том, нужен ли уроку маленький сюжет.</p>
+      <div class="chips"><span>персонаж ведёт, одна реплика на экран</span><span>без персонажа</span></div>
+      <p class="rec"><b>Решено:</b> в 1 классе — маленький сюжет, как «Бипы» в примере, без персонажа: реплики говорит урок.</p>
     </div>
   </div>
 </section>
@@ -884,7 +884,7 @@ footer .wrap{display:grid;gap:.5rem}
       <h3>NovaTrail</h3>
       <ul>
         <li><a href="https://claude.ai/artifact/2r9T3RFPB5cyf3ZnfwwJWK">«Как строить урок», исследование 1 декабря</a></li>
-        <li><a href="https://claude.ai/artifact/KbPMYGEs8Y9WvEuka2YJju">Обзор видов виджетов</a> · <a href="https://claude.ai/artifact/TvD5anK2K9XLUYhnC26o25">прототип «Весы Пипа»</a></li>
+        <li><a href="https://claude.ai/artifact/KbPMYGEs8Y9WvEuka2YJju">Обзор видов виджетов</a> · <a href="https://claude.ai/artifact/TvD5anK2K9XLUYhnC26o25">прототип виджета весов</a></li>
         <li><a href="https://github.com/altnovatrail/widgets">altnovatrail/widgets</a>: README и <code>docs/architecture.md</code>, раздел об интерактивном сегменте урока</li>
         <li>Модуль <code>olympiad-tasks-1</code>: каталоги приёмов и шагов решения, список книг; идея темы <code>sources/olympiad-tasks-1/topics/attributes.md</code> в ветке e32 репозитория modules</li>
       </ul>

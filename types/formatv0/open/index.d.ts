@@ -3,7 +3,7 @@
 /**
  * The open view of each part of a module, as format/README.md defines it: the type of each struct
  * the open view of a part reaches, by the name it has in formatv0, with the fields marked x-open
- * alone, of version 0.9. An open view has no check, no template and no solver; a task's has its
+ * alone, of version 0.10. An open view has no check, no template and no solver; a task's has its
  * givens and its unknown. Strings, integers and enumerations are formatv0's.
  *
  * @packageDocumentation
@@ -168,15 +168,21 @@ export interface Band {
  */
 export interface Languages {
   /**
-   * The explanation language: the one language in which the module explains and the tutor speaks
-   * with the learner. Every text of the module is in it, except the material of a language module,
-   * which is in its target language.
+   * The explanation language: the language in which the module is written, its base, in which every
+   * text of it stands, except the material of a language module, which is in its target language. A
+   * translation gives every text in one more language.
    */
   readonly explanation: formatv0.LanguageTag;
   /**
    * The target language: the one that a language module teaches. Other modules have none.
    */
   readonly target?: formatv0.LanguageTag;
+  /**
+   * The languages of the module's translations: each language into which translations/ holds a
+   * complete translation of every text of the module, other than the explanation language. A module
+   * with no translation leaves it out.
+   */
+  readonly translations?: readonly formatv0.LanguageTag[];
 }
 
 /**

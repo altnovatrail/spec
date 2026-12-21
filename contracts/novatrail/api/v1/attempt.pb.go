@@ -380,8 +380,17 @@ type SubmitWorkRequest struct {
 	// On a task from paper, the language of the screens `app` shows the learner, a tag of BCP 47: the
 	// tutor's words of the Check and its ladder of hints are written in it, and `app` voices them by
 	// it. Empty: the profile's `interface_language`, else English. A tag that is not well-formed gets
-	// the code `invalid_argument`. Not read on a task of a module.
+	// the code `invalid_argument`. Not read on a task of a module, whose words are in the text
+	// language of `text_language`.
 	WordsLanguage string `protobuf:"bytes,9,opt,name=words_language,json=wordsLanguage,proto3" json:"words_language,omitempty"`
+	// On a task of a module, the text language of the open view the learner reads,
+	// `OpenView.text_language` of the task, by which `api` finds the text language among the
+	// languages of the attempt's package as `LearningService.BeginAttempt` finds it: an option tapped
+	// is read among the options of that language, and `last_answer`, what was read of a tap and
+	// `solved` come in it. Empty: the module's explanation language, as a build from before
+	// translations shows the task. A tag that is not well-formed gets the code `invalid_argument`.
+	// Not read on a task from paper.
+	TextLanguage  string `protobuf:"bytes,10,opt,name=text_language,json=textLanguage,proto3" json:"text_language,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -475,6 +484,13 @@ func (x *SubmitWorkRequest) GetOwnKeyProvider() string {
 func (x *SubmitWorkRequest) GetWordsLanguage() string {
 	if x != nil {
 		return x.WordsLanguage
+	}
+	return ""
+}
+
+func (x *SubmitWorkRequest) GetTextLanguage() string {
+	if x != nil {
+		return x.TextLanguage
 	}
 	return ""
 }
@@ -605,10 +621,12 @@ func (x *SubmitWorkResponse) GetLastAnswer() *LastAnswer {
 type LastAnswer struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The options left, the wrong option tapped taken out, in a new order the attempt's seed
-	// shuffles, the same at every read: `app` shows these in place of `AttemptStart.answer_options`.
+	// shuffles, the same at every read, in the text language of the request: `app` shows these in
+	// place of `AttemptStart.answer_options`.
 	AnswerOptions []string `protobuf:"bytes,1,rep,name=answer_options,json=answerOptions,proto3" json:"answer_options,omitempty"`
-	// The wrong option tapped that gave the last answer, as `AttemptStart.answer_options` writes it:
-	// `app` names it struck out with the rung's words, not among the options.
+	// The wrong option tapped that gave the last answer, as `AttemptStart.answer_options` writes it
+	// in the text language of the request: `app` names it struck out with the rung's words, not among
+	// the options.
 	RemovedOption string `protobuf:"bytes,2,opt,name=removed_option,json=removedOption,proto3" json:"removed_option,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -1122,8 +1140,17 @@ type GetRungWordsRequest struct {
 	// On a task from paper, the language of the screens `app` shows the learner, a tag of BCP 47: the
 	// fallback text of a rung the Check gave no words for is in it, and `app` voices it by it. Empty:
 	// the profile's `interface_language`, else English. A tag that is not well-formed gets the code
-	// `invalid_argument`. Not read on a task of a module.
+	// `invalid_argument`. Not read on a task of a module, whose words are in the text language of
+	// `text_language`.
 	WordsLanguage string `protobuf:"bytes,8,opt,name=words_language,json=wordsLanguage,proto3" json:"words_language,omitempty"`
+	// On a task of a module, the text language of the open view the learner reads,
+	// `OpenView.text_language` of the task, by which `api` finds the text language among the
+	// languages of the attempt's package as `LearningService.BeginAttempt` finds it: the tutor's
+	// words are written in it, and the fallback text of a rung is the manifest's template of the rung
+	// in it. Empty: the module's explanation language, as a build from before translations shows the
+	// task. A tag that is not well-formed gets the code `invalid_argument`. Not read on a task from
+	// paper.
+	TextLanguage  string `protobuf:"bytes,9,opt,name=text_language,json=textLanguage,proto3" json:"text_language,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1210,6 +1237,13 @@ func (x *GetRungWordsRequest) GetClockOffsetMinutes() int32 {
 func (x *GetRungWordsRequest) GetWordsLanguage() string {
 	if x != nil {
 		return x.WordsLanguage
+	}
+	return ""
+}
+
+func (x *GetRungWordsRequest) GetTextLanguage() string {
+	if x != nil {
+		return x.TextLanguage
 	}
 	return ""
 }
@@ -1322,8 +1356,17 @@ type RaiseRungRequest struct {
 	// On a task from paper, the language of the screens `app` shows the learner, a tag of BCP 47: the
 	// fallback text of a rung the Check gave no words for is in it, and `app` voices it by it. Empty:
 	// the profile's `interface_language`, else English. A tag that is not well-formed gets the code
-	// `invalid_argument`. Not read on a task of a module.
+	// `invalid_argument`. Not read on a task of a module, whose words are in the text language of
+	// `text_language`.
 	WordsLanguage string `protobuf:"bytes,8,opt,name=words_language,json=wordsLanguage,proto3" json:"words_language,omitempty"`
+	// On a task of a module, the text language of the open view the learner reads,
+	// `OpenView.text_language` of the task, by which `api` finds the text language among the
+	// languages of the attempt's package as `LearningService.BeginAttempt` finds it: the tutor's
+	// words are written in it, and the fallback text of a rung is the manifest's template of the rung
+	// in it. Empty: the module's explanation language, as a build from before translations shows the
+	// task. A tag that is not well-formed gets the code `invalid_argument`. Not read on a task from
+	// paper.
+	TextLanguage  string `protobuf:"bytes,9,opt,name=text_language,json=textLanguage,proto3" json:"text_language,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1410,6 +1453,13 @@ func (x *RaiseRungRequest) GetClockOffsetMinutes() int32 {
 func (x *RaiseRungRequest) GetWordsLanguage() string {
 	if x != nil {
 		return x.WordsLanguage
+	}
+	return ""
+}
+
+func (x *RaiseRungRequest) GetTextLanguage() string {
+	if x != nil {
+		return x.TextLanguage
 	}
 	return ""
 }
@@ -1516,8 +1566,15 @@ type GetCorrectAnswerWordsRequest struct {
 	OwnKey *OwnKey `protobuf:"bytes,5,opt,name=own_key,json=ownKey,proto3" json:"own_key,omitempty"`
 	// The offset of the device's clock from UTC, in minutes: with a request on platform AI alone.
 	ClockOffsetMinutes *int32 `protobuf:"varint,6,opt,name=clock_offset_minutes,json=clockOffsetMinutes,proto3,oneof" json:"clock_offset_minutes,omitempty"`
-	unknownFields      protoimpl.UnknownFields
-	sizeCache          protoimpl.SizeCache
+	// On a task of a module, the text language of the open view the learner reads,
+	// `OpenView.text_language` of the task, by which `api` finds the text language among the
+	// languages of the attempt's package as `LearningService.BeginAttempt` finds it: the tutor's
+	// words are written in it. Empty: the module's explanation language, as a build from before
+	// translations shows the task. A tag that is not well-formed gets the code `invalid_argument`.
+	// Not read on a task from paper.
+	TextLanguage  string `protobuf:"bytes,7,opt,name=text_language,json=textLanguage,proto3" json:"text_language,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *GetCorrectAnswerWordsRequest) Reset() {
@@ -1590,6 +1647,13 @@ func (x *GetCorrectAnswerWordsRequest) GetClockOffsetMinutes() int32 {
 		return *x.ClockOffsetMinutes
 	}
 	return 0
+}
+
+func (x *GetCorrectAnswerWordsRequest) GetTextLanguage() string {
+	if x != nil {
+		return x.TextLanguage
+	}
+	return ""
 }
 
 // The words after a correct answer.
@@ -1677,11 +1741,19 @@ type ExplainDifferentlyRequest struct {
 	// On a task from paper, the language of the screens `app` shows the learner, a tag of BCP 47: the
 	// words of the rung in other words are written in it, and `app` voices them by it. Empty: the
 	// profile's `interface_language`, else English. A tag that is not well-formed gets the code
-	// `invalid_argument`. Not read on a task of a module.
+	// `invalid_argument`. Not read on a task of a module, whose words are in the text language of
+	// `text_language`.
 	WordsLanguage string `protobuf:"bytes,7,opt,name=words_language,json=wordsLanguage,proto3" json:"words_language,omitempty"`
 	// The rung whose words the learner reads, when "More hint", `RaiseRung`, raised it: absent, the
 	// rung the submission of `wrong_answers` gave.
-	Rung          *int32 `protobuf:"varint,8,opt,name=rung,proto3,oneof" json:"rung,omitempty"`
+	Rung *int32 `protobuf:"varint,8,opt,name=rung,proto3,oneof" json:"rung,omitempty"`
+	// On a task of a module, the text language of the open view the learner reads,
+	// `OpenView.text_language` of the task, by which `api` finds the text language among the
+	// languages of the attempt's package as `LearningService.BeginAttempt` finds it: the words are
+	// written in it. Empty: the module's explanation language, as a build from before translations
+	// shows the task. A tag that is not well-formed gets the code `invalid_argument`. Not read on a
+	// task from paper.
+	TextLanguage  string `protobuf:"bytes,9,opt,name=text_language,json=textLanguage,proto3" json:"text_language,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1772,6 +1844,13 @@ func (x *ExplainDifferentlyRequest) GetRung() int32 {
 	return 0
 }
 
+func (x *ExplainDifferentlyRequest) GetTextLanguage() string {
+	if x != nil {
+		return x.TextLanguage
+	}
+	return ""
+}
+
 // The words of the same rung, in other words.
 type ExplainDifferentlyResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -1837,10 +1916,19 @@ type GetHintRequest struct {
 	// The attempt.
 	AttemptId string `protobuf:"bytes,2,opt,name=attempt_id,json=attemptId,proto3" json:"attempt_id,omitempty"`
 	// On a task from paper, the language of the screens `app` shows the learner, a tag of BCP 47: the
-	// fallback text of a rung the Check gave no words for is in it, and `app` voices it by it.
-	// Empty: the profile's `interface_language`, else English. A tag that is not well-formed gets the
-	// code `invalid_argument`. Not read on a task of a module.
+	// fallback text of a rung the Check gave no words for is in it, and `app` voices it by it. Empty:
+	// the profile's `interface_language`, else English. A tag that is not well-formed gets the code
+	// `invalid_argument`. Not read on a task of a module, whose words are in the text language of
+	// `text_language`.
 	WordsLanguage string `protobuf:"bytes,3,opt,name=words_language,json=wordsLanguage,proto3" json:"words_language,omitempty"`
+	// On a task of a module, the text language of the open view the learner reads,
+	// `OpenView.text_language` of the task, by which `api` finds the text language among the
+	// languages of the attempt's package as `LearningService.BeginAttempt` finds it: the leading
+	// question and the rung's words, or its fallback text, the manifest's template of the rung, are
+	// in it. Empty: the module's explanation language, as a build from before translations shows the
+	// task. A tag that is not well-formed gets the code `invalid_argument`. Not read on a task from
+	// paper.
+	TextLanguage  string `protobuf:"bytes,4,opt,name=text_language,json=textLanguage,proto3" json:"text_language,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1892,6 +1980,13 @@ func (x *GetHintRequest) GetAttemptId() string {
 func (x *GetHintRequest) GetWordsLanguage() string {
 	if x != nil {
 		return x.WordsLanguage
+	}
+	return ""
+}
+
+func (x *GetHintRequest) GetTextLanguage() string {
+	if x != nil {
+		return x.TextLanguage
 	}
 	return ""
 }
@@ -2101,11 +2196,18 @@ type AskTutorRequest struct {
 	OwnKey *OwnKey `protobuf:"bytes,7,opt,name=own_key,json=ownKey,proto3" json:"own_key,omitempty"`
 	// The offset of the device's clock from UTC, in minutes: with a request on platform AI alone.
 	ClockOffsetMinutes *int32 `protobuf:"varint,8,opt,name=clock_offset_minutes,json=clockOffsetMinutes,proto3,oneof" json:"clock_offset_minutes,omitempty"`
-	// The language of the screens `app` shows the learner, a tag of BCP 47: on a task from paper
-	// the answer is written in it, and `app` voices it by it; on a task of a module the answer is in
-	// the module's language of explanations. Empty: the profile's `interface_language`, else
-	// English. A tag that is not well-formed gets the code `invalid_argument`.
+	// The language of the screens `app` shows the learner, a tag of BCP 47: on a task from paper the
+	// answer is written in it, and `app` voices it by it; empty is the profile's
+	// `interface_language`, else English. On a task of a module the answer is in the text language of
+	// `text_language`. A tag that is not well-formed gets the code `invalid_argument`.
 	WordsLanguage string `protobuf:"bytes,9,opt,name=words_language,json=wordsLanguage,proto3" json:"words_language,omitempty"`
+	// On a task of a module, the text language of the open view the learner reads,
+	// `OpenView.text_language` of the task, by which `api` finds the text language among the
+	// languages of the attempt's package as `LearningService.BeginAttempt` finds it: the answer is
+	// written in it. Empty: the module's explanation language, as a build from before translations
+	// shows the task. A tag that is not well-formed gets the code `invalid_argument`. Not read on a
+	// task from paper.
+	TextLanguage  string `protobuf:"bytes,10,opt,name=text_language,json=textLanguage,proto3" json:"text_language,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2199,6 +2301,13 @@ func (x *AskTutorRequest) GetClockOffsetMinutes() int32 {
 func (x *AskTutorRequest) GetWordsLanguage() string {
 	if x != nil {
 		return x.WordsLanguage
+	}
+	return ""
+}
+
+func (x *AskTutorRequest) GetTextLanguage() string {
+	if x != nil {
+		return x.TextLanguage
 	}
 	return ""
 }
@@ -2368,7 +2477,14 @@ type AskGrownUpRequest struct {
 	// The free sheet to the right of the crop of the work, across its whole height, as `free_below`
 	// is below it: from right of the rightmost stroke or task's crop there, or from the crop's right
 	// edge.
-	FreeRight     *FreeBand `protobuf:"bytes,13,opt,name=free_right,json=freeRight,proto3" json:"free_right,omitempty"`
+	FreeRight *FreeBand `protobuf:"bytes,13,opt,name=free_right,json=freeRight,proto3" json:"free_right,omitempty"`
+	// On a task of a module, the text language of the open view the learner reads,
+	// `OpenView.text_language` of the task, by which `api` finds the text language among the
+	// languages of the attempt's package as `LearningService.BeginAttempt` finds it: the drawing's
+	// words are written in it. Empty: the module's explanation language, as a build from before
+	// translations shows the task. A tag that is not well-formed gets the code `invalid_argument`.
+	// Not read on a task from paper.
+	TextLanguage  string `protobuf:"bytes,14,opt,name=text_language,json=textLanguage,proto3" json:"text_language,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2492,6 +2608,13 @@ func (x *AskGrownUpRequest) GetFreeRight() *FreeBand {
 		return x.FreeRight
 	}
 	return nil
+}
+
+func (x *AskGrownUpRequest) GetTextLanguage() string {
+	if x != nil {
+		return x.TextLanguage
+	}
+	return ""
 }
 
 // A band of free sheet beyond the crop of the work, in its pixels: down from `from` to `to`, `y`,
@@ -2929,10 +3052,10 @@ type GetHintResponse struct {
 	//	*GetHintResponse_Rung
 	Hint isGetHintResponse_Hint `protobuf_oneof:"hint"`
 	// With the techniques, the task's leading question, the leading_question of the module format, of
-	// the instance that the attempt got: the author's question that breaks the task down, in the
-	// module's explanation language. Empty when the task has none, and always empty with the rung's
-	// words: after the first wrong answer it is no more given. The server records it as given only
-	// when it is not empty, as it records a technique given on request.
+	// the instance that the attempt got: the author's question that breaks the task down, in the text
+	// language of the request. Empty when the task has none, and always empty with the rung's words:
+	// after the first wrong answer it is no more given. The server records it as given only when it
+	// is not empty, as it records a technique given on request.
 	LeadingQuestion string `protobuf:"bytes,3,opt,name=leading_question,json=leadingQuestion,proto3" json:"leading_question,omitempty"`
 	unknownFields   protoimpl.UnknownFields
 	sizeCache       protoimpl.SizeCache
@@ -3884,7 +4007,9 @@ type TappedChoice struct {
 	// The answer slot: one bound `choice`, or the one slot of a task whose
 	// `AttemptStart.answer_options` the option is of.
 	AnswerSlot *v1.AnswerSlotPlace `protobuf:"bytes,1,opt,name=answer_slot,json=answerSlot,proto3" json:"answer_slot,omitempty"`
-	// The text of the option tapped, as `AttemptStart.answer_options` writes it.
+	// The text of the option tapped, as `AttemptStart.answer_options` writes it in the text language
+	// of the request, `text_language`: `api` judges it by its place among the options of that
+	// language, and keeps the option of the base at that place.
 	Value         string `protobuf:"bytes,2,opt,name=value,proto3" json:"value,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -4060,7 +4185,8 @@ type AnswerSlotVerdict struct {
 	// "no_final_answer" or "several_final_answers". Empty beside the others.
 	Reason string `protobuf:"bytes,3,opt,name=reason,proto3" json:"reason,omitempty"`
 	// What was read in the slot, as the learner sees it, "Read: 6": the value of the observation, or
-	// the text of the option tapped. Absent when nothing was read.
+	// the text of the option tapped, in the text language of the request. Absent when nothing was
+	// read.
 	Value *string `protobuf:"bytes,4,opt,name=value,proto3,oneof" json:"value,omitempty"`
 	// Where on the crop the answer was read, in whole thousandths of the crop's height and width:
 	// on a task from paper alone, the box of what the Check read, and only when it read something,
@@ -4139,10 +4265,11 @@ func (x *AnswerSlotVerdict) GetCropBox() *v1.CropBox {
 type SolvedTask struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The key of each answer slot that has one, in the task's order: a slot whose check is a
-	// predicate has none.
+	// predicate has none. A key of a choice is its option in the text language of the request.
 	Keys []*AnswerSlotKey `protobuf:"bytes,1,rep,name=keys,proto3" json:"keys,omitempty"`
 	// The task's solution, the value of its field `solution` as JSON of the module format, of the
-	// instance when the task is a template: empty when the task has none.
+	// instance when the task is a template, in the text language of the request: empty when the task
+	// has none.
 	Solution []byte `protobuf:"bytes,2,opt,name=solution,proto3" json:"solution,omitempty"`
 	// The version of the module format the solution is written in, MAJOR.MINOR.
 	ModuleFormatVersion string `protobuf:"bytes,3,opt,name=module_format_version,json=moduleFormatVersion,proto3" json:"module_format_version,omitempty"`
@@ -4475,7 +4602,7 @@ var File_novatrail_api_v1_attempt_proto protoreflect.FileDescriptor
 
 const file_novatrail_api_v1_attempt_proto_rawDesc = "" +
 	"\n" +
-	"\x1enovatrail/api/v1/attempt.proto\x12\x10novatrail.api.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1cnovatrail/api/v1/cause.proto\x1a*novatrail/observation/v1/observation.proto\"\xc1\x03\n" +
+	"\x1enovatrail/api/v1/attempt.proto\x12\x10novatrail.api.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1cnovatrail/api/v1/cause.proto\x1a*novatrail/observation/v1/observation.proto\"\xe6\x03\n" +
 	"\x11SubmitWorkRequest\x12\x1d\n" +
 	"\n" +
 	"profile_id\x18\x01 \x01(\tR\tprofileId\x12\x1d\n" +
@@ -4487,7 +4614,9 @@ const file_novatrail_api_v1_attempt_proto_rawDesc = "" +
 	"\aown_key\x18\x06 \x01(\v2\x18.novatrail.api.v1.OwnKeyR\x06ownKey\x125\n" +
 	"\x14clock_offset_minutes\x18\a \x01(\x05H\x00R\x12clockOffsetMinutes\x88\x01\x01\x12(\n" +
 	"\x10own_key_provider\x18\b \x01(\tR\x0eownKeyProvider\x12%\n" +
-	"\x0ewords_language\x18\t \x01(\tR\rwordsLanguageB\x17\n" +
+	"\x0ewords_language\x18\t \x01(\tR\rwordsLanguage\x12#\n" +
+	"\rtext_language\x18\n" +
+	" \x01(\tR\ftextLanguageB\x17\n" +
 	"\x15_clock_offset_minutes\"\x9c\x03\n" +
 	"\x12SubmitWorkResponse\x123\n" +
 	"\x05items\x18\x01 \x03(\v2\x1d.novatrail.api.v1.ItemVerdictR\x05items\x123\n" +
@@ -4541,7 +4670,7 @@ const file_novatrail_api_v1_attempt_proto_rawDesc = "" +
 	"\x10own_key_provider\x18\x03 \x01(\tR\x0eownKeyProvider\"p\n" +
 	"\fDoneResponse\x124\n" +
 	"\x06solved\x18\x01 \x01(\v2\x1c.novatrail.api.v1.SolvedTaskR\x06solved\x12*\n" +
-	"\x04next\x18\x02 \x01(\v2\x16.novatrail.api.v1.NextR\x04next\"\x8e\x03\n" +
+	"\x04next\x18\x02 \x01(\v2\x16.novatrail.api.v1.NextR\x04next\"\xb3\x03\n" +
 	"\x13GetRungWordsRequest\x12\x1d\n" +
 	"\n" +
 	"profile_id\x18\x01 \x01(\tR\tprofileId\x12\x1d\n" +
@@ -4552,7 +4681,8 @@ const file_novatrail_api_v1_attempt_proto_rawDesc = "" +
 	"\x04work\x18\x05 \x01(\v2\x16.novatrail.api.v1.WorkR\x04work\x121\n" +
 	"\aown_key\x18\x06 \x01(\v2\x18.novatrail.api.v1.OwnKeyR\x06ownKey\x125\n" +
 	"\x14clock_offset_minutes\x18\a \x01(\x05H\x01R\x12clockOffsetMinutes\x88\x01\x01\x12%\n" +
-	"\x0ewords_language\x18\b \x01(\tR\rwordsLanguageB\x10\n" +
+	"\x0ewords_language\x18\b \x01(\tR\rwordsLanguage\x12#\n" +
+	"\rtext_language\x18\t \x01(\tR\ftextLanguageB\x10\n" +
 	"\x0e_wrong_answersB\x17\n" +
 	"\x15_clock_offset_minutes\"\xbf\x01\n" +
 	"\x14GetRungWordsResponse\x12\x12\n" +
@@ -4560,7 +4690,7 @@ const file_novatrail_api_v1_attempt_proto_rawDesc = "" +
 	"\x05words\x18\x02 \x01(\tR\x05words\x12,\n" +
 	"\x05marks\x18\x03 \x03(\v2\x16.novatrail.api.v1.MarkR\x05marks\x123\n" +
 	"\aoutcome\x18\x04 \x01(\v2\x19.novatrail.api.v1.OutcomeR\aoutcome\x12\x1a\n" +
-	"\brepeated\x18\x05 \x01(\bR\brepeated\"\xe3\x02\n" +
+	"\brepeated\x18\x05 \x01(\bR\brepeated\"\x88\x03\n" +
 	"\x10RaiseRungRequest\x12\x1d\n" +
 	"\n" +
 	"profile_id\x18\x01 \x01(\tR\tprofileId\x12\x1d\n" +
@@ -4571,14 +4701,15 @@ const file_novatrail_api_v1_attempt_proto_rawDesc = "" +
 	"\x04work\x18\x05 \x01(\v2\x16.novatrail.api.v1.WorkR\x04work\x121\n" +
 	"\aown_key\x18\x06 \x01(\v2\x18.novatrail.api.v1.OwnKeyR\x06ownKey\x125\n" +
 	"\x14clock_offset_minutes\x18\a \x01(\x05H\x00R\x12clockOffsetMinutes\x88\x01\x01\x12%\n" +
-	"\x0ewords_language\x18\b \x01(\tR\rwordsLanguageB\x17\n" +
+	"\x0ewords_language\x18\b \x01(\tR\rwordsLanguage\x12#\n" +
+	"\rtext_language\x18\t \x01(\tR\ftextLanguageB\x17\n" +
 	"\x15_clock_offset_minutes\"\xbc\x01\n" +
 	"\x11RaiseRungResponse\x12\x12\n" +
 	"\x04rung\x18\x01 \x01(\x05R\x04rung\x12\x14\n" +
 	"\x05words\x18\x02 \x01(\tR\x05words\x12,\n" +
 	"\x05marks\x18\x03 \x03(\v2\x16.novatrail.api.v1.MarkR\x05marks\x123\n" +
 	"\aoutcome\x18\x04 \x01(\v2\x19.novatrail.api.v1.OutcomeR\aoutcome\x12\x1a\n" +
-	"\brepeated\x18\x05 \x01(\bR\brepeated\"\xb4\x02\n" +
+	"\brepeated\x18\x05 \x01(\bR\brepeated\"\xd9\x02\n" +
 	"\x1cGetCorrectAnswerWordsRequest\x12\x1d\n" +
 	"\n" +
 	"profile_id\x18\x01 \x01(\tR\tprofileId\x12\x1d\n" +
@@ -4587,13 +4718,14 @@ const file_novatrail_api_v1_attempt_proto_rawDesc = "" +
 	"\x0fidempotency_key\x18\x03 \x01(\tR\x0eidempotencyKey\x12*\n" +
 	"\x04work\x18\x04 \x01(\v2\x16.novatrail.api.v1.WorkR\x04work\x121\n" +
 	"\aown_key\x18\x05 \x01(\v2\x18.novatrail.api.v1.OwnKeyR\x06ownKey\x125\n" +
-	"\x14clock_offset_minutes\x18\x06 \x01(\x05H\x00R\x12clockOffsetMinutes\x88\x01\x01B\x17\n" +
+	"\x14clock_offset_minutes\x18\x06 \x01(\x05H\x00R\x12clockOffsetMinutes\x88\x01\x01\x12#\n" +
+	"\rtext_language\x18\a \x01(\tR\ftextLanguageB\x17\n" +
 	"\x15_clock_offset_minutes\"\x95\x01\n" +
 	"\x1dGetCorrectAnswerWordsResponse\x12\x19\n" +
 	"\x05words\x18\x01 \x01(\tH\x00R\x05words\x88\x01\x01\x123\n" +
 	"\aoutcome\x18\x02 \x01(\v2\x19.novatrail.api.v1.OutcomeR\aoutcome\x12\x1a\n" +
 	"\brepeated\x18\x03 \x01(\bR\brepeatedB\b\n" +
-	"\x06_words\"\x8a\x03\n" +
+	"\x06_words\"\xaf\x03\n" +
 	"\x19ExplainDifferentlyRequest\x12\x1d\n" +
 	"\n" +
 	"profile_id\x18\x01 \x01(\tR\tprofileId\x12\x1d\n" +
@@ -4604,19 +4736,21 @@ const file_novatrail_api_v1_attempt_proto_rawDesc = "" +
 	"\x14clock_offset_minutes\x18\x05 \x01(\x05H\x00R\x12clockOffsetMinutes\x88\x01\x01\x12(\n" +
 	"\rwrong_answers\x18\x06 \x01(\x05H\x01R\fwrongAnswers\x88\x01\x01\x12%\n" +
 	"\x0ewords_language\x18\a \x01(\tR\rwordsLanguage\x12\x17\n" +
-	"\x04rung\x18\b \x01(\x05H\x02R\x04rung\x88\x01\x01B\x17\n" +
+	"\x04rung\x18\b \x01(\x05H\x02R\x04rung\x88\x01\x01\x12#\n" +
+	"\rtext_language\x18\t \x01(\tR\ftextLanguageB\x17\n" +
 	"\x15_clock_offset_minutesB\x10\n" +
 	"\x0e_wrong_answersB\a\n" +
 	"\x05_rung\"g\n" +
 	"\x1aExplainDifferentlyResponse\x12\x14\n" +
 	"\x05words\x18\x01 \x01(\tR\x05words\x123\n" +
-	"\aoutcome\x18\x02 \x01(\v2\x19.novatrail.api.v1.OutcomeR\aoutcome\"u\n" +
+	"\aoutcome\x18\x02 \x01(\v2\x19.novatrail.api.v1.OutcomeR\aoutcome\"\x9a\x01\n" +
 	"\x0eGetHintRequest\x12\x1d\n" +
 	"\n" +
 	"profile_id\x18\x01 \x01(\tR\tprofileId\x12\x1d\n" +
 	"\n" +
 	"attempt_id\x18\x02 \x01(\tR\tattemptId\x12%\n" +
-	"\x0ewords_language\x18\x03 \x01(\tR\rwordsLanguage\"\xf3\x02\n" +
+	"\x0ewords_language\x18\x03 \x01(\tR\rwordsLanguage\x12#\n" +
+	"\rtext_language\x18\x04 \x01(\tR\ftextLanguage\"\xf3\x02\n" +
 	"\x16GetOpeningWordsRequest\x12\x1d\n" +
 	"\n" +
 	"profile_id\x18\x01 \x01(\tR\tprofileId\x12\x1d\n" +
@@ -4632,7 +4766,7 @@ const file_novatrail_api_v1_attempt_proto_rawDesc = "" +
 	"\x17GetOpeningWordsResponse\x12\x14\n" +
 	"\x05words\x18\x01 \x01(\tR\x05words\x123\n" +
 	"\aoutcome\x18\x02 \x01(\v2\x19.novatrail.api.v1.OutcomeR\aoutcome\x12\x1a\n" +
-	"\brepeated\x18\x03 \x01(\bR\brepeated\"\x9d\x03\n" +
+	"\brepeated\x18\x03 \x01(\bR\brepeated\"\xc2\x03\n" +
 	"\x0fAskTutorRequest\x12\x1d\n" +
 	"\n" +
 	"profile_id\x18\x01 \x01(\tR\tprofileId\x12\x1d\n" +
@@ -4644,7 +4778,9 @@ const file_novatrail_api_v1_attempt_proto_rawDesc = "" +
 	"\x04work\x18\x06 \x01(\v2\x16.novatrail.api.v1.WorkR\x04work\x121\n" +
 	"\aown_key\x18\a \x01(\v2\x18.novatrail.api.v1.OwnKeyR\x06ownKey\x125\n" +
 	"\x14clock_offset_minutes\x18\b \x01(\x05H\x00R\x12clockOffsetMinutes\x88\x01\x01\x12%\n" +
-	"\x0ewords_language\x18\t \x01(\tR\rwordsLanguageB\x17\n" +
+	"\x0ewords_language\x18\t \x01(\tR\rwordsLanguage\x12#\n" +
+	"\rtext_language\x18\n" +
+	" \x01(\tR\ftextLanguageB\x17\n" +
 	"\x15_clock_offset_minutes\"9\n" +
 	"\tTutorTurn\x12\x18\n" +
 	"\alearner\x18\x01 \x01(\bR\alearner\x12\x12\n" +
@@ -4652,7 +4788,7 @@ const file_novatrail_api_v1_attempt_proto_rawDesc = "" +
 	"\x10AskTutorResponse\x12\x14\n" +
 	"\x05words\x18\x01 \x01(\tR\x05words\x123\n" +
 	"\aoutcome\x18\x02 \x01(\v2\x19.novatrail.api.v1.OutcomeR\aoutcome\x12\x1a\n" +
-	"\brepeated\x18\x03 \x01(\bR\brepeated\"\xf2\x04\n" +
+	"\brepeated\x18\x03 \x01(\bR\brepeated\"\x97\x05\n" +
 	"\x11AskGrownUpRequest\x12\x1d\n" +
 	"\n" +
 	"profile_id\x18\x01 \x01(\tR\tprofileId\x12\x1d\n" +
@@ -4671,7 +4807,8 @@ const file_novatrail_api_v1_attempt_proto_rawDesc = "" +
 	"\n" +
 	"free_below\x18\f \x01(\v2\x1a.novatrail.api.v1.FreeBandR\tfreeBelow\x129\n" +
 	"\n" +
-	"free_right\x18\r \x01(\v2\x1a.novatrail.api.v1.FreeBandR\tfreeRightB\x17\n" +
+	"free_right\x18\r \x01(\v2\x1a.novatrail.api.v1.FreeBandR\tfreeRight\x12#\n" +
+	"\rtext_language\x18\x0e \x01(\tR\ftextLanguageB\x17\n" +
 	"\x15_clock_offset_minutes\".\n" +
 	"\bFreeBand\x12\x12\n" +
 	"\x04from\x18\x01 \x01(\x02R\x04from\x12\x0e\n" +

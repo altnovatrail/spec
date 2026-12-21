@@ -52,4 +52,5 @@ const (
 	IndexVectorRefusalModuleIndexCourseModules       IndexVectorRefusal = "module-index.course-modules"
 	IndexVectorRefusalModuleIndexCourseID            IndexVectorRefusal = "module-index.course-id"
 	IndexVectorRefusalModuleIndexBundlesNotWithdrawn IndexVectorRefusal = "module-index.bundles-not-withdrawn"
+	IndexVectorRefusalModuleIndexCourseLanguages     IndexVectorRefusal = "module-index.course-languages"
 )

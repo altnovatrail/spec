@@ -184,6 +184,13 @@ test("the part found is the highest that a change raises, and the version alone 
   assert.equal(partOf((view) => (view.manifest = { ...view.manifest, version: "2.0.0" })), "none");
   assert.equal(partOf(() => {}, { license: { digest: DIGEST, size: 12 } }), "patch");
   assert.equal(partOf((view) => (view.manifest = { ...view.manifest, title: "B" })), "patch");
+  // A translation into a new language is minor; its texts changed, a patch.
+  const withRu = (title) => (view) => {
+    view.manifest = { ...view.manifest, languages: { ...view.manifest.languages, translations: ["ru"] } };
+    view.translations = { ru: { manifest: { title } } };
+  };
+  assert.equal(partOf(withRu("Б")), "minor");
+  assert.equal(foundPartOf({ view: (() => { const view = structuredClone(VIEW); withRu("Б")(view); return view; })(), device: DEVICE }, { view: (() => { const view = structuredClone(VIEW); withRu("В")(view); return view; })(), device: DEVICE }).part, "patch");
   assert.equal(partOf((view) => (view.tasks.t = { ...TASK, skills: { primary: ["b", "a"] } })), "patch");
   assert.equal(partOf((view) => (view.tasks.t = { ...TASK, skills: { primary: ["a"] } })), "minor");
   assert.equal(partOf((view) => (view.tasks.t = { ...TASK, age_categories: ["under_13"] })), "patch");
@@ -322,5 +329,12 @@ test("an ID gone from the newest version does not come back, and the languages a
   assert.deepEqual(rulesOf([withU, version("2.0.0")], version("2.1.0", (view) => (view.tasks.u = { ...TASK, id: "u" }))), [IDS_KEPT]);
   assert.deepEqual(rulesOf([version("1.0.0")], version("2.0.0", (view) => (view.manifest.languages = { explanation: "de" }))), [LANGUAGES_KEPT]);
   assert.deepEqual(rulesOf([version("1.0.0")], version("2.0.0", (view) => (view.manifest.bands = [{ id: "hard", title: "Hard" }]))), [BANDS_KEPT]);
+  // A translation is never dropped, and one more is no breach.
+  const translated = (languages) => (view) => (view.manifest.languages = { explanation: "en", translations: languages });
+  assert.deepEqual(rulesOf([version("1.0.0", translated(["ru"]))], version("2.0.0")), [LANGUAGES_KEPT]);
+  assert.deepEqual(rulesOf([version("1.0.0", translated(["ru"]))], version("2.0.0", translated(["de"]))), [LANGUAGES_KEPT]);
+  assert.deepEqual(rulesOf([version("1.0.0", translated(["ru"]))], version("1.1.0", translated(["de", "ru"]))), []);
+  assert.deepEqual(rulesOf([version("1.0.0")], version("1.1.0", translated(["ru"]))), []);
+  assert.deepEqual(rulesOf([version("1.0.0")], version("2.0.0", (view) => (view.manifest.languages = { explanation: "en", target: "es" }))), [LANGUAGES_KEPT]);
   assert.deepEqual(rulesOf([version("1.0.0")], version("1.1.0", (view) => view.manifest.bands.push({ id: "hard", title: "Hard" }))), []);
 });

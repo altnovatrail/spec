@@ -1,0 +1,22 @@
+id: even-or-odd
+statement:
+  - text: Число пальцев на двух руках чётное или нечётное?
+canvas:
+  kind: handwriting_sheet
+items:
+  - answer_slots:
+      - binding: choice
+        options: [чётное, нечётное]
+        check:
+          kind: choice
+          key: чётное
+          trap_values:
+            - value: нечётное
+              trap: odd-for-even
+              text: Десять пальцев — это пять пар, и лишних не остаётся.
+solution:
+  - text: На двух руках десять пальцев, пять пар без остатка, значит, число чётное.
+skills:
+  primary: [even-and-odd]
+band: grade-3
+difficulty: 1

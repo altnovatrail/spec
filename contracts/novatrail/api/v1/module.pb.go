@@ -689,9 +689,15 @@ func (x *ConnectedModule) GetSheetSolved() []bool {
 type ListCoursesRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The profile.
-	ProfileId     string `protobuf:"bytes,1,opt,name=profile_id,json=profileId,proto3" json:"profile_id,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	ProfileId string `protobuf:"bytes,1,opt,name=profile_id,json=profileId,proto3" json:"profile_id,omitempty"`
+	// The language of the screen the courses stand on, a tag of BCP 47: the profile's interface
+	// language on a learner's screen, the device's in the section for adults. Each course's title and
+	// description are in the text language it finds among the course's languages, which
+	// `Course.text_language` names. Empty: each course's explanation language. A tag that is not
+	// well-formed gets `invalid_argument` with no `Refusal`.
+	ScreenLanguage string `protobuf:"bytes,2,opt,name=screen_language,json=screenLanguage,proto3" json:"screen_language,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *ListCoursesRequest) Reset() {
@@ -727,6 +733,13 @@ func (*ListCoursesRequest) Descriptor() ([]byte, []int) {
 func (x *ListCoursesRequest) GetProfileId() string {
 	if x != nil {
 		return x.ProfileId
+	}
+	return ""
+}
+
+func (x *ListCoursesRequest) GetScreenLanguage() string {
+	if x != nil {
+		return x.ScreenLanguage
 	}
 	return ""
 }
@@ -778,16 +791,17 @@ func (x *ListCoursesResponse) GetCourses() []*Course {
 }
 
 // A course: modules joined one for each school grade, by the current version of the course in the
-// pinned index. Its texts are in its explanation language, as a module's are in its own.
+// pinned index. Its title and description are in its text language, found among its languages as a
+// module's is.
 type Course struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The course's ID, as its file writes it: "novatrail/olympiad-tasks". No module has it.
 	CourseId string `protobuf:"bytes,1,opt,name=course_id,json=courseId,proto3" json:"course_id,omitempty"`
 	// The version of the course, X.Y.Z.
 	Version string `protobuf:"bytes,2,opt,name=version,proto3" json:"version,omitempty"`
-	// The title of the course.
+	// The title of the course, in its text language.
 	Title string `protobuf:"bytes,3,opt,name=title,proto3" json:"title,omitempty"`
-	// What the course is, a paragraph for the catalog.
+	// What the course is, a paragraph for the catalog, in its text language.
 	Description string `protobuf:"bytes,4,opt,name=description,proto3" json:"description,omitempty"`
 	// The subject's code, as a manifest writes it: "mathematics".
 	Subject string `protobuf:"bytes,5,opt,name=subject,proto3" json:"subject,omitempty"`
@@ -802,7 +816,14 @@ type Course struct {
 	// colour's gradient, and by the first letter of the title when the course has none or names a
 	// glyph or a colour that its `@altnovatrail/spec` does not hold. A module's icon comes in the open
 	// view of its manifest, which `GetManifest` gives.
-	Icon          *Icon `protobuf:"bytes,9,opt,name=icon,proto3" json:"icon,omitempty"`
+	Icon *Icon `protobuf:"bytes,9,opt,name=icon,proto3" json:"icon,omitempty"`
+	// The languages of the course's translations, BCP 47 tags as its file writes them, other than its
+	// explanation language: empty when it has none. Each of them, and its explanation language, is a
+	// language of the module of every grade of the course.
+	Translations []string `protobuf:"bytes,10,rep,name=translations,proto3" json:"translations,omitempty"`
+	// The course's text language, the tag of its title and description: its translation that the
+	// request's language finds by the Lookup of RFC 4647, or else its explanation language.
+	TextLanguage  string `protobuf:"bytes,11,opt,name=text_language,json=textLanguage,proto3" json:"text_language,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -898,6 +919,20 @@ func (x *Course) GetIcon() *Icon {
 		return x.Icon
 	}
 	return nil
+}
+
+func (x *Course) GetTranslations() []string {
+	if x != nil {
+		return x.Translations
+	}
+	return nil
+}
+
+func (x *Course) GetTextLanguage() string {
+	if x != nil {
+		return x.TextLanguage
+	}
+	return ""
 }
 
 // The icon of a course or of a module: a glyph and a colour of the module format's closed list of
@@ -1055,12 +1090,13 @@ const file_novatrail_api_v1_module_proto_rawDesc = "" +
 	"\bon_sheet\x18\x04 \x01(\bR\aonSheet\x12\x1d\n" +
 	"\n" +
 	"task_skill\x18\x05 \x01(\tR\ttaskSkill\x12!\n" +
-	"\fsheet_solved\x18\x06 \x03(\bR\vsheetSolved\"3\n" +
+	"\fsheet_solved\x18\x06 \x03(\bR\vsheetSolved\"\\\n" +
 	"\x12ListCoursesRequest\x12\x1d\n" +
 	"\n" +
-	"profile_id\x18\x01 \x01(\tR\tprofileId\"I\n" +
+	"profile_id\x18\x01 \x01(\tR\tprofileId\x12'\n" +
+	"\x0fscreen_language\x18\x02 \x01(\tR\x0escreenLanguage\"I\n" +
 	"\x13ListCoursesResponse\x122\n" +
-	"\acourses\x18\x01 \x03(\v2\x18.novatrail.api.v1.CourseR\acourses\"\xac\x02\n" +
+	"\acourses\x18\x01 \x03(\v2\x18.novatrail.api.v1.CourseR\acourses\"\xf5\x02\n" +
 	"\x06Course\x12\x1b\n" +
 	"\tcourse_id\x18\x01 \x01(\tR\bcourseId\x12\x18\n" +
 	"\aversion\x18\x02 \x01(\tR\aversion\x12\x14\n" +
@@ -1070,7 +1106,10 @@ const file_novatrail_api_v1_module_proto_rawDesc = "" +
 	"\blanguage\x18\x06 \x01(\tR\blanguage\x12\x1a\n" +
 	"\bevolving\x18\a \x01(\bR\bevolving\x125\n" +
 	"\x06grades\x18\b \x03(\v2\x1d.novatrail.api.v1.CourseGradeR\x06grades\x12*\n" +
-	"\x04icon\x18\t \x01(\v2\x16.novatrail.api.v1.IconR\x04icon\"4\n" +
+	"\x04icon\x18\t \x01(\v2\x16.novatrail.api.v1.IconR\x04icon\x12\"\n" +
+	"\ftranslations\x18\n" +
+	" \x03(\tR\ftranslations\x12#\n" +
+	"\rtext_language\x18\v \x01(\tR\ftextLanguage\"4\n" +
 	"\x04Icon\x12\x14\n" +
 	"\x05glyph\x18\x01 \x01(\tR\x05glyph\x12\x16\n" +
 	"\x06colour\x18\x02 \x01(\tR\x06colour\"@\n" +

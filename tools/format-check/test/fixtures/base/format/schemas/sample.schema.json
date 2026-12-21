@@ -13,7 +13,8 @@
     "title": {
       "type": "string",
       "description": "What the sample is called.",
-      "x-open": true
+      "x-open": true,
+      "x-text": "text"
     },
     "scene": {
       "description": "JSON by a schema the trial format does not hold, as a widget kind's scene.",

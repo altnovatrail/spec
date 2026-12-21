@@ -422,6 +422,14 @@ type BeginAttemptRequest struct {
 	// later request on the attempt that calls AI goes by the `own_key` it carries, or on platform AI
 	// without one, and meets the quota there as an outcome.
 	OwnKeyProvider string `protobuf:"bytes,6,opt,name=own_key_provider,json=ownKeyProvider,proto3" json:"own_key_provider,omitempty"`
+	// The language of the learner's screen, a tag of BCP 47: the profile's interface language. The
+	// open view of the task and its answer options are in the text language it finds among the
+	// languages of the module's package the attempt goes on, as an open view of `PackageService` is,
+	// and `OpenView.text_language` names it; each later request on the attempt names that text
+	// language, `text_language`. A repeat with the same idempotency key gives the same attempt in the
+	// text language it finds. Empty: the module's explanation language. A tag that is not well-formed
+	// gets `invalid_argument` with no `Refusal`. `api` keeps none of it.
+	ScreenLanguage string `protobuf:"bytes,7,opt,name=screen_language,json=screenLanguage,proto3" json:"screen_language,omitempty"`
 	unknownFields  protoimpl.UnknownFields
 	sizeCache      protoimpl.SizeCache
 }
@@ -507,6 +515,13 @@ func (x *BeginAttemptRequest) GetPreviousAttemptId() string {
 func (x *BeginAttemptRequest) GetOwnKeyProvider() string {
 	if x != nil {
 		return x.OwnKeyProvider
+	}
+	return ""
+}
+
+func (x *BeginAttemptRequest) GetScreenLanguage() string {
+	if x != nil {
+		return x.ScreenLanguage
 	}
 	return ""
 }
@@ -655,12 +670,12 @@ type AttemptStart struct {
 	Segment *SegmentPlace `protobuf:"bytes,4,opt,name=segment,proto3" json:"segment,omitempty"`
 	// The options of the answer of a task of one answer slot, which `app` keeps behind "Answer
 	// options" on the tracing paper and whose tap is the answer, `TappedChoice`, judged by the
-	// program by the key: of a slot bound `choice`, or of a check `choice` with options, its
-	// options; else the key and the slot's trap values not equal to it, the first four by the
-	// module's order: the module writes every wrong value shown, and none is added. Each as the
-	// module writes it, of the instance on a template, in an order the
-	// attempt's seed shuffles, the same at every read. Empty for a task of more than one answer
-	// slot, a slot bound `sheet`, and a check that gives fewer than two.
+	// program by the key: of a slot bound `choice`, or of a check `choice` with options, its options;
+	// else the key and the slot's trap values not equal to it, the first four by the module's order:
+	// the module writes every wrong value shown, and none is added. Each as the module writes it in
+	// the text language of the open view, of the instance on a template, in an order the attempt's
+	// seed shuffles, the same at every read. Empty for a task of more than one answer slot, a slot
+	// bound `sheet`, and a check that gives fewer than two.
 	AnswerOptions []string `protobuf:"bytes,5,rep,name=answer_options,json=answerOptions,proto3" json:"answer_options,omitempty"`
 	// The local IDs of the primary skills of the task's items — an item's own skills, or the task's
 	// for an item that names none —, in the order of the items and of their lists, each once, as an
@@ -762,9 +777,16 @@ type GetOpenAttemptRequest struct {
 	// The profile.
 	ProfileId string `protobuf:"bytes,1,opt,name=profile_id,json=profileId,proto3" json:"profile_id,omitempty"`
 	// The attempt.
-	AttemptId     string `protobuf:"bytes,2,opt,name=attempt_id,json=attemptId,proto3" json:"attempt_id,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	AttemptId string `protobuf:"bytes,2,opt,name=attempt_id,json=attemptId,proto3" json:"attempt_id,omitempty"`
+	// The language of the learner's screen, a tag of BCP 47: the profile's interface language. The
+	// open view of the task and the texts of the attempt — its answer options, `last_answer`, what
+	// was read of a tap, the leading question asked for and the fallback text of the rung — are in
+	// the text language it finds, as at `BeginAttempt`; the words the attempt keeps stay in the
+	// language they were written in. Empty: the module's explanation language. A tag that is not
+	// well-formed gets `invalid_argument` with no `Refusal`. `api` keeps none of it.
+	ScreenLanguage string `protobuf:"bytes,3,opt,name=screen_language,json=screenLanguage,proto3" json:"screen_language,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *GetOpenAttemptRequest) Reset() {
@@ -807,6 +829,13 @@ func (x *GetOpenAttemptRequest) GetProfileId() string {
 func (x *GetOpenAttemptRequest) GetAttemptId() string {
 	if x != nil {
 		return x.AttemptId
+	}
+	return ""
+}
+
+func (x *GetOpenAttemptRequest) GetScreenLanguage() string {
+	if x != nil {
+		return x.ScreenLanguage
 	}
 	return ""
 }
@@ -1059,9 +1088,15 @@ type OpenLessonRequest struct {
 	OwnKeyProvider string `protobuf:"bytes,3,opt,name=own_key_provider,json=ownKeyProvider,proto3" json:"own_key_provider,omitempty"`
 	// The full ID of the lesson the learner chose, "example/number-puzzles/lesson/counting-gaps-1":
 	// empty beside `choice_id`.
-	Lesson        string `protobuf:"bytes,4,opt,name=lesson,proto3" json:"lesson,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Lesson string `protobuf:"bytes,4,opt,name=lesson,proto3" json:"lesson,omitempty"`
+	// The language of the learner's screen, a tag of BCP 47: the profile's interface language. The
+	// open view of the lesson is in the text language it finds among the languages of the run's
+	// package; the run keeps none, and each request on it names the language again. Empty: the
+	// module's explanation language. A tag that is not well-formed gets `invalid_argument` with no
+	// `Refusal`. `api` keeps none of it.
+	ScreenLanguage string `protobuf:"bytes,5,opt,name=screen_language,json=screenLanguage,proto3" json:"screen_language,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *OpenLessonRequest) Reset() {
@@ -1122,6 +1157,13 @@ func (x *OpenLessonRequest) GetLesson() string {
 	return ""
 }
 
+func (x *OpenLessonRequest) GetScreenLanguage() string {
+	if x != nil {
+		return x.ScreenLanguage
+	}
+	return ""
+}
+
 // The lesson opened.
 type OpenLessonResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -1174,9 +1216,14 @@ type ListLessonsRequest struct {
 	// The profile.
 	ProfileId string `protobuf:"bytes,1,opt,name=profile_id,json=profileId,proto3" json:"profile_id,omitempty"`
 	// The module's ID.
-	ModuleId      string `protobuf:"bytes,2,opt,name=module_id,json=moduleId,proto3" json:"module_id,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	ModuleId string `protobuf:"bytes,2,opt,name=module_id,json=moduleId,proto3" json:"module_id,omitempty"`
+	// The language of the learner's screen, a tag of BCP 47: the profile's interface language. Each
+	// lesson's title is in the text language it finds among the languages of the package the lesson
+	// is listed by. Empty: the module's explanation language. A tag that is not well-formed gets
+	// `invalid_argument` with no `Refusal`. `api` keeps none of it.
+	ScreenLanguage string `protobuf:"bytes,3,opt,name=screen_language,json=screenLanguage,proto3" json:"screen_language,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *ListLessonsRequest) Reset() {
@@ -1219,6 +1266,13 @@ func (x *ListLessonsRequest) GetProfileId() string {
 func (x *ListLessonsRequest) GetModuleId() string {
 	if x != nil {
 		return x.ModuleId
+	}
+	return ""
+}
+
+func (x *ListLessonsRequest) GetScreenLanguage() string {
+	if x != nil {
+		return x.ScreenLanguage
 	}
 	return ""
 }
@@ -1288,7 +1342,7 @@ type ModuleLesson struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The full ID of the lesson.
 	Lesson string `protobuf:"bytes,1,opt,name=lesson,proto3" json:"lesson,omitempty"`
-	// What the lesson is called, in the module's explanation language.
+	// What the lesson is called, in the text language that the request's language finds.
 	Title string `protobuf:"bytes,2,opt,name=title,proto3" json:"title,omitempty"`
 	// How many segments the lesson has: on the package of its open run when it has one, else on the
 	// current version.
@@ -1423,6 +1477,11 @@ type GetLessonRunRequest struct {
 	// that a refusal `CAUSE_RUN_ENDED` gives goes by that route, though the request calls no AI.
 	// Empty on platform AI.
 	OwnKeyProvider string `protobuf:"bytes,3,opt,name=own_key_provider,json=ownKeyProvider,proto3" json:"own_key_provider,omitempty"`
+	// The language of the learner's screen, a tag of BCP 47: the profile's interface language. The
+	// open view of the lesson is in the text language it finds, as at `OpenLesson`. Empty: the
+	// module's explanation language. A tag that is not well-formed gets `invalid_argument` with no
+	// `Refusal`. `api` keeps none of it.
+	ScreenLanguage string `protobuf:"bytes,4,opt,name=screen_language,json=screenLanguage,proto3" json:"screen_language,omitempty"`
 	unknownFields  protoimpl.UnknownFields
 	sizeCache      protoimpl.SizeCache
 }
@@ -1474,6 +1533,13 @@ func (x *GetLessonRunRequest) GetLessonRunId() string {
 func (x *GetLessonRunRequest) GetOwnKeyProvider() string {
 	if x != nil {
 		return x.OwnKeyProvider
+	}
+	return ""
+}
+
+func (x *GetLessonRunRequest) GetScreenLanguage() string {
+	if x != nil {
+		return x.ScreenLanguage
 	}
 	return ""
 }
@@ -1867,7 +1933,7 @@ const file_novatrail_api_v1_learning_proto_rawDesc = "" +
 	"\x10own_key_provider\x18\x04 \x01(\tR\x0eownKeyProvider\x12\x1b\n" +
 	"\tmodule_id\x18\x05 \x01(\tR\bmoduleId\"L\n" +
 	"\x12ChooseNextResponse\x126\n" +
-	"\x06choice\x18\x01 \x01(\v2\x1e.novatrail.api.v1.EngineChoiceR\x06choice\"\x9d\x02\n" +
+	"\x06choice\x18\x01 \x01(\v2\x1e.novatrail.api.v1.EngineChoiceR\x06choice\"\xc6\x02\n" +
 	"\x13BeginAttemptRequest\x12\x1d\n" +
 	"\n" +
 	"profile_id\x18\x01 \x01(\tR\tprofileId\x12'\n" +
@@ -1875,7 +1941,8 @@ const file_novatrail_api_v1_learning_proto_rawDesc = "" +
 	"\tchoice_id\x18\x03 \x01(\tH\x00R\bchoiceId\x12:\n" +
 	"\asegment\x18\x04 \x01(\v2\x1e.novatrail.api.v1.SegmentPlaceH\x00R\asegment\x120\n" +
 	"\x13previous_attempt_id\x18\x05 \x01(\tH\x00R\x11previousAttemptId\x12(\n" +
-	"\x10own_key_provider\x18\x06 \x01(\tR\x0eownKeyProviderB\a\n" +
+	"\x10own_key_provider\x18\x06 \x01(\tR\x0eownKeyProvider\x12'\n" +
+	"\x0fscreen_language\x18\a \x01(\tR\x0escreenLanguageB\a\n" +
 	"\x05start\"P\n" +
 	"\x14BeginAttemptResponse\x128\n" +
 	"\aattempt\x18\x01 \x01(\v2\x1e.novatrail.api.v1.AttemptStartR\aattempt\"L\n" +
@@ -1891,12 +1958,13 @@ const file_novatrail_api_v1_learning_proto_rawDesc = "" +
 	"\x0eanswer_options\x18\x05 \x03(\tR\ranswerOptions\x12\x1b\n" +
 	"\tskill_ids\x18\x06 \x03(\tR\bskillIds\x12\x1f\n" +
 	"\vwidget_seed\x18\a \x01(\tR\n" +
-	"widgetSeed\"U\n" +
+	"widgetSeed\"~\n" +
 	"\x15GetOpenAttemptRequest\x12\x1d\n" +
 	"\n" +
 	"profile_id\x18\x01 \x01(\tR\tprofileId\x12\x1d\n" +
 	"\n" +
-	"attempt_id\x18\x02 \x01(\tR\tattemptId\"Q\n" +
+	"attempt_id\x18\x02 \x01(\tR\tattemptId\x12'\n" +
+	"\x0fscreen_language\x18\x03 \x01(\tR\x0escreenLanguage\"Q\n" +
 	"\x16GetOpenAttemptResponse\x127\n" +
 	"\aattempt\x18\x01 \x01(\v2\x1d.novatrail.api.v1.OpenAttemptR\aattempt\"\xb5\x04\n" +
 	"\vOpenAttempt\x124\n" +
@@ -1914,19 +1982,21 @@ const file_novatrail_api_v1_learning_proto_rawDesc = "" +
 	"lastAnswer\"\x83\x01\n" +
 	"\x0fEssaySubmission\x12=\n" +
 	"\fsubmitted_at\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampR\vsubmittedAt\x121\n" +
-	"\x03end\x18\x02 \x01(\x0e2\x1f.novatrail.api.v1.SubmissionEndR\x03end\"\x91\x01\n" +
+	"\x03end\x18\x02 \x01(\x0e2\x1f.novatrail.api.v1.SubmissionEndR\x03end\"\xba\x01\n" +
 	"\x11OpenLessonRequest\x12\x1d\n" +
 	"\n" +
 	"profile_id\x18\x01 \x01(\tR\tprofileId\x12\x1b\n" +
 	"\tchoice_id\x18\x02 \x01(\tR\bchoiceId\x12(\n" +
 	"\x10own_key_provider\x18\x03 \x01(\tR\x0eownKeyProvider\x12\x16\n" +
-	"\x06lesson\x18\x04 \x01(\tR\x06lesson\"C\n" +
+	"\x06lesson\x18\x04 \x01(\tR\x06lesson\x12'\n" +
+	"\x0fscreen_language\x18\x05 \x01(\tR\x0escreenLanguage\"C\n" +
 	"\x12OpenLessonResponse\x12-\n" +
-	"\x03run\x18\x01 \x01(\v2\x1b.novatrail.api.v1.LessonRunR\x03run\"P\n" +
+	"\x03run\x18\x01 \x01(\v2\x1b.novatrail.api.v1.LessonRunR\x03run\"y\n" +
 	"\x12ListLessonsRequest\x12\x1d\n" +
 	"\n" +
 	"profile_id\x18\x01 \x01(\tR\tprofileId\x12\x1b\n" +
-	"\tmodule_id\x18\x02 \x01(\tR\bmoduleId\"p\n" +
+	"\tmodule_id\x18\x02 \x01(\tR\bmoduleId\x12'\n" +
+	"\x0fscreen_language\x18\x03 \x01(\tR\x0escreenLanguage\"p\n" +
 	"\x13ListLessonsResponse\x128\n" +
 	"\alessons\x18\x01 \x03(\v2\x1e.novatrail.api.v1.ModuleLessonR\alessons\x12\x1f\n" +
 	"\vtile_lesson\x18\x02 \x01(\tR\n" +
@@ -1940,12 +2010,13 @@ const file_novatrail_api_v1_learning_proto_rawDesc = "" +
 	"\x0eended_segments\x18\x06 \x03(\x05R\rendedSegments\x12\x12\n" +
 	"\x04tier\x18\a \x01(\x05R\x04tier\x12\x1c\n" +
 	"\ttechnique\x18\b \x01(\tR\ttechnique\x12\x16\n" +
-	"\x06passed\x18\t \x01(\bR\x06passed\"\x82\x01\n" +
+	"\x06passed\x18\t \x01(\bR\x06passed\"\xab\x01\n" +
 	"\x13GetLessonRunRequest\x12\x1d\n" +
 	"\n" +
 	"profile_id\x18\x01 \x01(\tR\tprofileId\x12\"\n" +
 	"\rlesson_run_id\x18\x02 \x01(\tR\vlessonRunId\x12(\n" +
-	"\x10own_key_provider\x18\x03 \x01(\tR\x0eownKeyProvider\"E\n" +
+	"\x10own_key_provider\x18\x03 \x01(\tR\x0eownKeyProvider\x12'\n" +
+	"\x0fscreen_language\x18\x04 \x01(\tR\x0escreenLanguage\"E\n" +
 	"\x14GetLessonRunResponse\x12-\n" +
 	"\x03run\x18\x01 \x01(\v2\x1b.novatrail.api.v1.LessonRunR\x03run\"\xf6\x01\n" +
 	"\tLessonRun\x12\"\n" +

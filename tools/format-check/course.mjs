@@ -3,11 +3,16 @@
 
 export const COURSE_PART = "course";
 export const COURSE_GRADES = "course.grades";
+export const COURSE_TRANSLATIONS = "course.translations";
 // In the order of the format text.
-export const COURSE_RULES = [COURSE_GRADES];
+export const COURSE_RULES = [COURSE_GRADES, COURSE_TRANSLATIONS];
+
+// The languages of a course: its explanation language and the language of each translation.
+export const courseLanguagesOf = (course) => [course?.languages?.explanation, ...Object.keys(course?.translations ?? {})].filter((language) => typeof language === "string");
 
 // Which rules of a course it breaks: a Map from each to what breaks it. Its grades stand in
-// ascending order, no grade twice, and no module stands at two grades (course.grades).
+// ascending order, no grade twice, and no module stands at two grades (course.grades); and no
+// translation is in its explanation language (course.translations).
 export function courseBreaches(course) {
   const breaches = new Map();
   const grades = Array.isArray(course?.grades) ? course.grades : [];
@@ -22,6 +27,10 @@ export function courseBreaches(course) {
       break;
     }
     modules.set(module, grade);
+  }
+  const explanation = course?.languages?.explanation;
+  if (explanation !== undefined && Object.hasOwn(course?.translations ?? {}, explanation)) {
+    breaches.set(COURSE_TRANSLATIONS, `#/translations/${explanation}: a translation into ${explanation}, the course's explanation language, in which its title and description stand already`);
   }
   return breaches;
 }

@@ -23,6 +23,11 @@ export const ID_PREFIX = "https://altnovatrail.github.io/spec/format/";
 // tool's of the Model Context Protocol. The names of $defs stay in snake_case everywhere.
 export const FORMAT_PART = { folder: "format", prefix: ID_PREFIX, open: true };
 
+// What a translation gives at a text place, by the value of its mark x-text: a text, or each text of
+// an array as long; words of its own language, an array of its own; the strings of JSON by a widget
+// kind's schema, the value whole; and, when it gives one, a picture of its own with its size.
+export const TEXT_MARKS = ["text", "words", "strings", "picture"];
+
 // The keywords a schema may use, by what their values hold. Left out of 2020-12: $anchor, $dynamicRef, $dynamicAnchor and $vocabulary, since a reference names only
 // $defs; minContains and maxContains, whose failure ajv names "contains"; unevaluatedItems, whose
 // meeting with contains ajv's own test runner skips in the JSON Schema Test Suite; and the content
@@ -62,7 +67,7 @@ const DATA = new Set([
   "format",
 ]);
 const ROOT_ONLY = new Set(["$schema", "$id"]);
-const KEYWORDS = new Set([...ONE_SUBSCHEMA, ...SUBSCHEMA_LIST, ...SUBSCHEMA_MAP, ...DATA, ...ROOT_ONLY, "x-open"]);
+const KEYWORDS = new Set([...ONE_SUBSCHEMA, ...SUBSCHEMA_LIST, ...SUBSCHEMA_MAP, ...DATA, ...ROOT_ONLY, "x-open", "x-text"]);
 
 // Where a field's subschema stands, which carries a description and may carry x-open.
 const FIELDS = new Set(["properties", "patternProperties", "additionalProperties"]);
@@ -193,7 +198,7 @@ function checkSubschema({ schema, at, under, inCondition, unmarked }, file, byNa
   if (!isObject(schema)) return;
 
   for (const keyword of Object.keys(schema)) {
-    if (!KEYWORDS.has(keyword)) report([...at, keyword], keyword.startsWith("x-") ? `${keyword}: the format's one annotation is x-open` : `${keyword}: no keyword of the format`);
+    if (!KEYWORDS.has(keyword)) report([...at, keyword], keyword.startsWith("x-") ? `${keyword}: the format's annotations are x-open and x-text` : `${keyword}: no keyword of the format`);
     else if (ROOT_ONLY.has(keyword) && !isRoot) report([...at, keyword], `${keyword} stands only at the root`);
   }
   // Two forms that ajv 8.20.0 validates wrongly beside unevaluatedProperties: false, which closes
@@ -212,6 +217,12 @@ function checkSubschema({ schema, at, under, inCondition, unmarked }, file, byNa
     if (schema["x-open"] !== true) report([...at, "x-open"], "x-open is true, or absent");
     if (!FIELDS.has(under)) report([...at, "x-open"], "x-open stands only in a field's subschema: under properties, patternProperties or additionalProperties");
     else if (unmarked) report([...at, "x-open"], "x-open counts for nothing under if, not, contains or propertyNames, so it stands nowhere there");
+  }
+  if ("x-text" in schema && !file.part.open) report([...at, "x-text"], `x-text: ${file.part.folder}/ has no translations, so its schemas mark no text`);
+  else if ("x-text" in schema) {
+    if (!TEXT_MARKS.includes(schema["x-text"])) report([...at, "x-text"], `x-text is one of ${TEXT_MARKS.join(", ")}, or absent`);
+    if (!FIELDS.has(under)) report([...at, "x-text"], "x-text stands only in a field's subschema: under properties, patternProperties or additionalProperties");
+    else if (unmarked) report([...at, "x-text"], "x-text counts for nothing under if, not, contains or propertyNames, so it stands nowhere there");
   }
   if ("$ref" in schema) {
     const problem = refProblem(schema.$ref, file, byName);
@@ -372,6 +383,7 @@ export function compileSchemas(schemas) {
     logger: { log: note, warn: note, error: note },
   });
   ajv.addKeyword("x-open");
+  ajv.addKeyword("x-text");
 
   const sound = new Map();
   for (const schema of schemas) {

@@ -254,6 +254,19 @@ export declare type BeginAttemptRequest = Message<"novatrail.api.v1.BeginAttempt
    * @generated from field: string own_key_provider = 6;
    */
   ownKeyProvider: string;
+
+  /**
+   * The language of the learner's screen, a tag of BCP 47: the profile's interface language. The
+   * open view of the task and its answer options are in the text language it finds among the
+   * languages of the module's package the attempt goes on, as an open view of `PackageService` is,
+   * and `OpenView.text_language` names it; each later request on the attempt names that text
+   * language, `text_language`. A repeat with the same idempotency key gives the same attempt in the
+   * text language it finds. Empty: the module's explanation language. A tag that is not well-formed
+   * gets `invalid_argument` with no `Refusal`. `api` keeps none of it.
+   *
+   * @generated from field: string screen_language = 7;
+   */
+  screenLanguage: string;
 };
 
 /**
@@ -347,12 +360,12 @@ export declare type AttemptStart = Message<"novatrail.api.v1.AttemptStart"> & {
   /**
    * The options of the answer of a task of one answer slot, which `app` keeps behind "Answer
    * options" on the tracing paper and whose tap is the answer, `TappedChoice`, judged by the
-   * program by the key: of a slot bound `choice`, or of a check `choice` with options, its
-   * options; else the key and the slot's trap values not equal to it, the first four by the
-   * module's order: the module writes every wrong value shown, and none is added. Each as the
-   * module writes it, of the instance on a template, in an order the
-   * attempt's seed shuffles, the same at every read. Empty for a task of more than one answer
-   * slot, a slot bound `sheet`, and a check that gives fewer than two.
+   * program by the key: of a slot bound `choice`, or of a check `choice` with options, its options;
+   * else the key and the slot's trap values not equal to it, the first four by the module's order:
+   * the module writes every wrong value shown, and none is added. Each as the module writes it in
+   * the text language of the open view, of the instance on a template, in an order the attempt's
+   * seed shuffles, the same at every read. Empty for a task of more than one answer slot, a slot
+   * bound `sheet`, and a check that gives fewer than two.
    *
    * @generated from field: repeated string answer_options = 5;
    */
@@ -405,6 +418,18 @@ export declare type GetOpenAttemptRequest = Message<"novatrail.api.v1.GetOpenAtt
    * @generated from field: string attempt_id = 2;
    */
   attemptId: string;
+
+  /**
+   * The language of the learner's screen, a tag of BCP 47: the profile's interface language. The
+   * open view of the task and the texts of the attempt — its answer options, `last_answer`, what
+   * was read of a tap, the leading question asked for and the fallback text of the rung — are in
+   * the text language it finds, as at `BeginAttempt`; the words the attempt keeps stay in the
+   * language they were written in. Empty: the module's explanation language. A tag that is not
+   * well-formed gets `invalid_argument` with no `Refusal`. `api` keeps none of it.
+   *
+   * @generated from field: string screen_language = 3;
+   */
+  screenLanguage: string;
 };
 
 /**
@@ -586,6 +611,17 @@ export declare type OpenLessonRequest = Message<"novatrail.api.v1.OpenLessonRequ
    * @generated from field: string lesson = 4;
    */
   lesson: string;
+
+  /**
+   * The language of the learner's screen, a tag of BCP 47: the profile's interface language. The
+   * open view of the lesson is in the text language it finds among the languages of the run's
+   * package; the run keeps none, and each request on it names the language again. Empty: the
+   * module's explanation language. A tag that is not well-formed gets `invalid_argument` with no
+   * `Refusal`. `api` keeps none of it.
+   *
+   * @generated from field: string screen_language = 5;
+   */
+  screenLanguage: string;
 };
 
 /**
@@ -633,6 +669,16 @@ export declare type ListLessonsRequest = Message<"novatrail.api.v1.ListLessonsRe
    * @generated from field: string module_id = 2;
    */
   moduleId: string;
+
+  /**
+   * The language of the learner's screen, a tag of BCP 47: the profile's interface language. Each
+   * lesson's title is in the text language it finds among the languages of the package the lesson
+   * is listed by. Empty: the module's explanation language. A tag that is not well-formed gets
+   * `invalid_argument` with no `Refusal`. `api` keeps none of it.
+   *
+   * @generated from field: string screen_language = 3;
+   */
+  screenLanguage: string;
 };
 
 /**
@@ -687,7 +733,7 @@ export declare type ModuleLesson = Message<"novatrail.api.v1.ModuleLesson"> & {
   lesson: string;
 
   /**
-   * What the lesson is called, in the module's explanation language.
+   * What the lesson is called, in the text language that the request's language finds.
    *
    * @generated from field: string title = 2;
    */
@@ -788,6 +834,16 @@ export declare type GetLessonRunRequest = Message<"novatrail.api.v1.GetLessonRun
    * @generated from field: string own_key_provider = 3;
    */
   ownKeyProvider: string;
+
+  /**
+   * The language of the learner's screen, a tag of BCP 47: the profile's interface language. The
+   * open view of the lesson is in the text language it finds, as at `OpenLesson`. Empty: the
+   * module's explanation language. A tag that is not well-formed gets `invalid_argument` with no
+   * `Refusal`. `api` keeps none of it.
+   *
+   * @generated from field: string screen_language = 4;
+   */
+  screenLanguage: string;
 };
 
 /**

@@ -1,0 +1,35 @@
+# A number with its units and a leak phrase, each language's own, and a picture with words, which
+# the translation draws again with its own words.
+id: ladder
+statement:
+  - text: The rungs of a ladder are 30 cm apart. From the lowest rung to the highest it is 180 cm. How many rungs are there?
+  - picture: pictures/ladder.png
+    alt: A ladder, with "30 cm" between two rungs and "180 cm" from the lowest to the highest.
+    width: 120
+    height: 240
+givens:
+  - The rungs are 30 cm apart.
+  - It is 180 cm from the lowest rung to the highest.
+unknown: How many rungs there are.
+canvas:
+  kind: handwriting_sheet
+  grid: squares
+items:
+  - answer_slots:
+      - binding: anywhere
+        check:
+          kind: number
+          key: "7"
+          units: [rung, rungs]
+          trap_values:
+            - value: "6"
+              trap: off-by-one
+              text: That is how many gaps there are between the rungs. How many rungs hold those gaps?
+solution:
+  - text: "From the lowest rung to the highest there are 180 ÷ 30 = 6 gaps, and a ladder has one more rung than gaps: 7 rungs."
+traps: [off-by-one]
+leak_phrases: [seven rungs]
+skills:
+  primary: [counting-gaps]
+band: grade-3
+difficulty: 2

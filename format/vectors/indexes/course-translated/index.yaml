@@ -1,0 +1,58 @@
+# A course in English and Russian over two modules that each have a translation into Russian: its
+# entry holds the course as its file gives it, translations and all.
+release: v0.1.0
+courses:
+  - module_format_version: "0.10"
+    id: example/times-course
+    version: "0.1.0"
+    title: Times tables, step by step
+    description: The smallest module first, then the times tables.
+    subject: mathematics
+    languages:
+      explanation: en
+    translations:
+      ru:
+        title: Таблица умножения шаг за шагом
+        description: Сначала самый маленький модуль, потом таблица умножения.
+    grades:
+      - grade: 1
+        module: example/smallest
+      - grade: 2
+        module: example/times-tables
+index:
+  module_format_version: "0.10"
+  modules:
+    example/smallest:
+      "0.1.0":
+        module_format_version: "0.10"
+        package_digest: sha256:1445d7df5193cd8f3f9dc4ec186774645270d7c46ff649a92032c8fc265927c3
+        release: v0.1.0
+    example/times-tables:
+      "0.1.0":
+        module_format_version: "0.10"
+        package_digest: sha256:6b357bb1d6b563dc9653090b66c7c47cbda236ed3b8c8dab0fbdb53b71fdf111
+        release: v0.1.0
+        teaches: [core.division-with-remainder, core.multiplication-table]
+  courses:
+    example/times-course:
+      "0.1.0":
+        module_format_version: "0.10"
+        release: v0.1.0
+        course:
+          module_format_version: "0.10"
+          id: example/times-course
+          version: "0.1.0"
+          title: Times tables, step by step
+          description: The smallest module first, then the times tables.
+          subject: mathematics
+          languages:
+            explanation: en
+          translations:
+            ru:
+              title: Таблица умножения шаг за шагом
+              description: Сначала самый маленький модуль, потом таблица умножения.
+          grades:
+            - grade: 1
+              module: example/smallest
+            - grade: 2
+              module: example/times-tables

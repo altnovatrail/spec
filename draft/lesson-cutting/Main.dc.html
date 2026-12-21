@@ -87,7 +87,7 @@ body{margin:0}
 <sc-for list="{{G.shown}}" as="sh" hint-placeholder-count="0">
 <div aria-hidden="true" style="position: absolute; left: {{sh.x}}px; top: {{sh.y}}px; width: {{sh.w}}px; height: {{sh.h}}px; box-sizing: border-box; border-radius: {{sh.r}}; border: 2.5px dashed #0071E3; pointer-events: none"></div>
 <sc-if value="{{sh.hasTag}}" hint-placeholder-val="{{ false }}">
-<span style="position: absolute; left: {{sh.tagX}}px; top: {{sh.tagY}}px; transform: translateX(-50%); white-space: nowrap; font-size: 11px; font-weight: 700; line-height: 14px; padding: 2px 7px; border-radius: 999px; background: #0071E3; color: #FFFFFF; pointer-events: none; z-index: 1">Пип показывает</span>
+<span style="position: absolute; left: {{sh.tagX}}px; top: {{sh.tagY}}px; transform: translateX(-50%); white-space: nowrap; font-size: 11px; font-weight: 700; line-height: 14px; padding: 2px 7px; border-radius: 999px; background: #0071E3; color: #FFFFFF; pointer-events: none; z-index: 1">Подсказка</span>
 </sc-if>
 </sc-for>
 </div>
@@ -187,8 +187,8 @@ body{margin:0}
 <div style="display: flex; align-items: center; gap: 10px">
 <span style="flex: none; width: {{L.avatar}}px; height: {{L.avatar}}px; border-radius: 50%; overflow: hidden; display: flex"><svg width="{{L.avatar}}" height="{{L.avatar}}" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#FFE3C2"></circle><path d="M7.5 6.5L17 13l-7.5 6.5z" fill="#F76707"></path><path d="M32.5 6.5L23 13l7.5 6.5z" fill="#F76707"></path><path d="M9.4 9.7l5.1 3.6-4 3.5z" fill="#FFD8A8"></path><path d="M30.6 9.7l-5.1 3.6 4 3.5z" fill="#FFD8A8"></path><path d="M7 20.5C7 14.5 12.5 11.5 20 11.5s13 3 13 9c0 6.5-6 12-13 12s-13-5.5-13-12z" fill="#F76707"></path><path d="M7.6 22.5c3.9-.5 8.9 1.5 12.4 6 3.5-4.5 8.5-6.5 12.4-6-1.4 6-6.4 10-12.4 10s-11-4-12.4-10z" fill="#FFFFFF"></path><circle cx="15" cy="20.3" r="1.7" fill="#1D1D1F"></circle><circle cx="25" cy="20.3" r="1.7" fill="#1D1D1F"></circle><ellipse cx="20" cy="28.4" rx="1.9" ry="1.4" fill="#1D1D1F"></ellipse></svg></span>
 <div style="flex: 1; min-width: 0; display: flex; flex-direction: column">
-<span style="font-size: 17px; font-weight: 700; line-height: 20px">Пип</span>
-<span style="font-size: 12.5px; line-height: 16px; color: #6E6E73">{{v.pipSub}}</span>
+<span style="font-size: 17px; font-weight: 700; line-height: 20px">Наставник</span>
+<span style="font-size: 12.5px; line-height: 16px; color: #6E6E73">{{v.cueSub}}</span>
 </div>
 <button type="button" aria-label="Прочитать вслух" style="flex: none; width: 44px; height: 44px; border: 0; border-radius: 22px; background: rgba(0,113,227,0.10); color: #0071E3; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"></path><path d="M15.5 9.2a4 4 0 0 1 0 5.6"></path><path d="M18.2 6.6a7.6 7.6 0 0 1 0 10.8"></path></svg></button>
 </div>
@@ -873,7 +873,7 @@ class Component extends DCLogic {
       showCells: false, showThumbs: false, thumbs: [], showSigns: false, signs: [],
       showTrick: false, widgetAria: '', isEnd: isEnd, showOpts: false, optsOpen: false, optsOpenAttr: 'false', opts: [], toggleOpts: null,
       doneChips: ST.map(function (x) { return { text: x.name }; }),
-      pipSub: isEnd ? 'урок пройден' : ('ведёт урок · ' + cur.name),
+      cueSub: isEnd ? 'урок пройден' : ('ведёт урок · ' + cur.name),
       showSteps: false, stepN: s.step, stepBars: [], role: '', roleBg: '#E5F0FF', roleFg: '#0058B8',
       bubbles: [], callAdult: false,
       pointing: false, pointText: '', hasChoices: false, choicesCaption: '', choices: [], hasTold: false, tell: null, toldText: '', toldBg: '', toldFg: '', toldPressed: 'false'
@@ -888,12 +888,12 @@ class Component extends DCLogic {
     };
 
     var sc = sceneOf(s);
-    var pip = [], hintText = '', nextLabel = 'Дальше', nextOff = false, afterOk = [], chosenOpt = null;
+    var cue = [], hintText = '', nextLabel = 'Дальше', nextOff = false, afterOk = [], chosenOpt = null;
 
     if (s.stage === 'riddle') {
-      v.segs = plain('Pip and Mo share the cake along the lines: two parts of one shape, a cherry on each. Which cut is right?');
+      v.segs = plain('Tom and Mo share the cake along the lines: two parts of one shape, a cherry on each. Which cut is right?');
       v.instr = 'Tap the cut you think is fair.';
-      pip = ['I’m sharing my cake with my friend Mo. Which cut is fair? Just try — there is no score for this one.'];
+      cue = ['I’m sharing my cake with my friend Mo. Which cut is fair? Just try — there is no score for this one.'];
       nextOff = !s.ok;
       hintText = 'Look at each part of a cut: how many squares, and a cherry?';
       chosenOpt = s.pick1 || null;
@@ -901,15 +901,15 @@ class Component extends DCLogic {
 
     if (s.stage === 'key') {
       var stp = s.step;
-      v.segs = plain('Pip and Mo share this chocolate bar along the lines. The two parts must be the same shape, and each must have a nut. A part may be turned. Which cut is right?');
+      v.segs = plain('Tom and Mo share this chocolate bar along the lines. The two parts must be the same shape, and each must have a nut. A part may be turned. Which cut is right?');
       var KS = [
-        { role: 'Заметить', instr: 'Tap each cut whose two parts have not as many squares.', pip: 'Count the squares of each part, row by row. Tap a cut whose parts are not six and six, and I’ll cross it out.', hint: 'Count A’s left part row by row: two, four, six. Now its right part, then each other cut.' },
-        { role: 'Проба', instr: 'Of the cuts left, tap each whose parts are not one shape.', pip: 'Six and six is not enough: the parts must be one shape. A part may be turned. Tap a cut whose parts are not.', hint: 'Turn one part of B half round in your mind: does it lie on the other?' },
-        { role: 'Вывод', instr: 'Tap the cut whose parts each have a nut.', pip: 'Two cuts are left. Which one gives Mo a nut too? Tap it.', hint: 'Where are the nuts? Is there one on each part?' },
-        { role: 'Запись', instr: 'Cut the bar like B: tap each side B’s thick line runs along.', pip: 'Now cut the real bar, as in your notebook. Tap a side between two squares, and it splits; tap it again, and it mends.', hint: 'Follow B’s thick line on the bar, side by side.' }
+        { role: 'Заметить', instr: 'Tap each cut whose two parts have not as many squares.', cue: 'Count the squares of each part, row by row. Tap a cut whose parts are not six and six, and I’ll cross it out.', hint: 'Count A’s left part row by row: two, four, six. Now its right part, then each other cut.' },
+        { role: 'Проба', instr: 'Of the cuts left, tap each whose parts are not one shape.', cue: 'Six and six is not enough: the parts must be one shape. A part may be turned. Tap a cut whose parts are not.', hint: 'Turn one part of B half round in your mind: does it lie on the other?' },
+        { role: 'Вывод', instr: 'Tap the cut whose parts each have a nut.', cue: 'Two cuts are left. Which one gives Mo a nut too? Tap it.', hint: 'Where are the nuts? Is there one on each part?' },
+        { role: 'Запись', instr: 'Cut the bar like B: tap each side B’s thick line runs along.', cue: 'Now cut the real bar, as in your notebook. Tap a side between two squares, and it splits; tap it again, and it mends.', hint: 'Follow B’s thick line on the bar, side by side.' }
       ];
       var ks = KS[stp - 1];
-      v.instr = ks.instr; pip = [ks.pip]; hintText = ks.hint;
+      v.instr = ks.instr; cue = [ks.cue]; hintText = ks.hint;
       v.showSteps = true;
       var trapRole = s.role === 'trap';
       v.role = trapRole ? 'Ловушка' : ks.role;
@@ -920,9 +920,9 @@ class Component extends DCLogic {
 
     if (s.stage === 'fork') {
       var picked = s.forkPick;
-      v.segs = plain(picked === 0 ? 'Which part is the same shape as part A?' : 'Pip’s mat is cut into three parts. Which part shall Pip lay on A?');
-      v.instr = picked === 0 ? 'Tap the letter of the part that is the same shape as A.' : 'Choose a part in Pip’s panel: the mat lays it on A.';
-      pip = [picked === 0 ? 'Lay one on the other, and turn it — that is how you see one shape.' : 'Lay a part on A and see whether it covers it. The mat turns it the best way for you.'];
+      v.segs = plain(picked === 0 ? 'Which part is the same shape as part A?' : 'Tom’s mat is cut into three parts. Which part shall Tom lay on A?');
+      v.instr = picked === 0 ? 'Tap the letter of the part that is the same shape as A.' : 'Choose a part in the tutor’s panel: the mat lays it on A.';
+      cue = [picked === 0 ? 'Lay one on the other, and turn it — that is how you see one shape.' : 'Lay a part on A and see whether it covers it. The mat turns it the best way for you.'];
       hintText = picked === 0 ? 'Which part covered A with no square left over?' : 'Which part could lie on A with no square left over?';
       // The letter is a step of its own: once B is laid, the fork's options are gone, as in the lesson.
       v.hasChoices = picked !== 0; v.choicesCaption = 'Какую часть положить на A?';
@@ -934,7 +934,7 @@ class Component extends DCLogic {
       v.ladder = [0, 1, 2, 3].map(function (j) { return { bg: j === 0 ? '#0071E3' : '#FFFFFF', ring: j > 0 ? 'inset 0 0 0 1.5px #C7C7CC' : 'none' }; });
       v.segs = plain('Kofi and Yuna share this biscuit. They break it along the lines into two parts of one shape. A part may be turned. Which way is right?');
       v.instr = 'Tap a side to cut the biscuit, if it helps. Then choose the answer.';
-      pip = ['Your turn. Five ways to break it — the answer goes in the blue button.'];
+      cue = ['Your turn. Five ways to break it — the answer goes in the blue button.'];
       nextOff = !s.ok;
       v.showOpts = true; v.optsOpen = !!s.opts; v.optsOpenAttr = s.opts ? 'true' : 'false';
       v.toggleOpts = function () { set({ opts: !s.opts }); };
@@ -953,7 +953,7 @@ class Component extends DCLogic {
         v.hasChoices = true; v.choicesCaption = 'Какой приём помог?';
         var TECH = [['count-in-order', 'Count in order'], ['look-for-pattern', 'Look for what repeats'], ['mark-off', 'Tick them off']];
         v.choices = TECH.map(function (t) { return choice(t[1], s.tech === t[0], 'neutral', function () { set({ tech: t[0] }); }); });
-        if (s.tech) { pip = ['Good. That trick goes with you to the next task.']; }
+        if (s.tech) { cue = ['Good. That trick goes with you to the next task.']; }
       }
     }
 
@@ -972,7 +972,7 @@ class Component extends DCLogic {
           pressed: on ? 'true' : 'false', ring: on ? (j === 0 ? '0 0 0 3px #34C759' : '0 0 0 3px #FF9F0A') : '0 0 0 0.5px rgba(0,0,0,0.06)',
           pick: function () { set({ recog: j }); } };
       });
-      pip = ['Which task is like today’s? No need to solve it — just tap it.'];
+      cue = ['Which task is like today’s? No need to solve it — just tap it.'];
       nextOff = !s.ok;
       hintText = 'Look for one shape cut along its lines.';
       if (s.ok) {
@@ -983,12 +983,12 @@ class Component extends DCLogic {
 
     if (s.stage === 'box') {
       if (!s.boxed) {
-        v.segs = plain('Pip and Mo share the cake along the lines: two parts of one shape, a cherry on each. Which cut is right?');
+        v.segs = plain('Tom and Mo share the cake along the lines: two parts of one shape, a cherry on each. Which cut is right?');
         v.instr = 'Tap each cut that is not fair. The one left gets a ring.';
-        pip = ['Pip’s cake again! Tap away the cuts that are not fair.'];
+        cue = ['Tom’s cake again! Tap away the cuts that are not fair.'];
         hintText = 'Where are the cherries?';
         if (s.ok) {
-          pip = ['Why B? Tell your grown-up — or choose the reason.'];
+          cue = ['Why B? Tell your grown-up — or choose the reason.'];
           v.hasChoices = true; v.choicesCaption = 'Почему B?';
           // The reasons are the step's fork, its last option the grown-up told, right as the first.
           var EX = [['Same squares, same shape, a cherry each', 'right'], ['The parts look the same', 'wrong'], ['Each part has a cherry', 'wrong'], ['I told my grown-up', 'right']];
@@ -1003,7 +1003,7 @@ class Component extends DCLogic {
         v.segs = plain('Your trick box');
         v.hasInstr = false;
         v.showTrick = true;
-        pip = ['A new trick for your box: Count in order. It works whenever a shape is cut into parts.'];
+        cue = ['A new trick for your box: Count in order. It works whenever a shape is cut into parts.'];
       }
     }
 
@@ -1103,12 +1103,12 @@ class Component extends DCLogic {
       });
     }
 
-    if (isEnd) { pip = ['Well done! You counted, checked the shape, then what lies on each part.']; }
+    if (isEnd) { cue = ['Well done! You counted, checked the shape, then what lies on each part.']; }
 
-    v.bubbles = pip.map(function (t) { return { text: t }; });
+    v.bubbles = cue.map(function (t) { return { text: t }; });
     if (s.hint && hintText && !s.ok) { v.bubbles.push({ text: hintText }); }
     v.pointing = pointAt.length > 0;
-    v.pointText = 'макет · Пип вызвал у виджета show(' + pointAt.map(function (id) { return '"' + id + '"'; }).join(', ') + ')';
+    v.pointText = 'макет · наставник вызвал у виджета show(' + pointAt.map(function (id) { return '"' + id + '"'; }).join(', ') + ')';
 
     var V = s.verdict;
     var VC = { ok: ['#E3F5E8', '#1F7A35'], no: ['#FFF1EB', '#C93400'], info: ['#F2F2F7', '#6E6E73'], keep: ['#E5F0FF', '#0058B8'] };

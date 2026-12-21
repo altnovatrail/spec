@@ -1,0 +1,25 @@
+# translations/ holds a folder for German, which languages.translations does not name.
+module_format_version: "0.10"
+id: example/with-translations
+version: "0.1.0"
+title: A module with a translation
+tagline: Rungs, gaps and even numbers
+description:
+  - Two tasks of counting, in English and in Russian.
+subject: mathematics
+audience:
+  age_categories: [under_13]
+  grades: [3]
+bands:
+  - id: grade-3
+    title: Grade 3
+    grades: [3]
+languages:
+  explanation: en
+  translations: [ru]
+authors:
+  - name: The NovaTrail authors
+license: Apache-2.0
+rung_templates:
+  - Which step of your work gave you this answer?
+  - Read the task again slowly. Is there anything it says that your work does not use yet?

@@ -1,0 +1,24 @@
+module_format_version: "0.10"
+id: example/with-translations
+version: "0.1.0"
+title: Модуль с переводом
+tagline: Ступеньки, промежутки и чётные числа
+description:
+  - Две задачи на счёт, на английском и на русском.
+subject: mathematics
+audience:
+  age_categories: [under_13]
+  grades: [3]
+bands:
+  - id: grade-3
+    title: "3 класс"
+    grades: [3]
+languages:
+  explanation: en
+  translations: [ru]
+authors:
+  - name: The NovaTrail authors
+license: Apache-2.0
+rung_templates:
+  - На каком шаге твоего решения получился этот ответ?
+  - Прочитай задачу ещё раз медленно. Есть ли в ней что-то, чего твоё решение ещё не использует?

@@ -1,0 +1,20 @@
+# The titles of the anchor skills: each anchor skill of the shared taxonomy, by its ID, with its
+# title in each language of the interface. The English title is the one shared-taxonomy.schema.json
+# gives; the description, the skill's meaning, stays English there alone.
+anchors:
+  core.multiplication-table:
+    title:
+      en: Multiplication table
+      ru: Таблица умножения
+  core.division-with-remainder:
+    title:
+      en: Division with a remainder
+      ru: Деление с остатком
+  core.fractions-of-a-whole:
+    title:
+      en: Fractions of a whole
+      ru: Доли целого
+  core.linear-equations:
+    title:
+      en: Linear equations
+      ru: Линейные уравнения

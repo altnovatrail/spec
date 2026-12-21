@@ -1,0 +1,41 @@
+title: У кого какие признаки
+segments:
+  - interactive:
+      scenes:
+        horns_no_hat:
+          scene:
+            signs:
+              - {id: horns, label: рога, values: [{id: "no", label: без рогов}, {id: "yes", label: с рогами}]}
+              - {id: hat, label: шляпа, values: [{id: "no", label: без шляпы}, {id: "yes", label: в шляпе}]}
+            groups:
+              - id: cards
+                cards:
+                  - {id: A, signs: {horns: "yes", hat: "yes"}}
+                  - {id: B, signs: {horns: "yes", hat: "no"}}
+            choose: {from: [cards]}
+            goal:
+              signs: {all: [{sign: horns, is: "yes"}, {sign: hat, not: "yes"}]}
+      walkthrough:
+        steps:
+          - statement:
+              - text: "У какого существа есть "
+              - text: рога
+              - text: ", но нет "
+              - text: шляпы
+              - text: "?"
+            instruction: Подчеркни или обведи два признака в вопросе.
+            lines: ["Найди в вопросе два признака и отметь их ручкой."]
+            leading_question: Что у существа должно быть? А чего быть не должно?
+            marks:
+              wrong:
+                - {text: Что у существа должно быть? Отметь это слово в вопросе.}
+              otherwise: Отметь только два признака.
+          - statement:
+              - text: Как ты проверяешь карточки?
+            lines: [Выбери свой способ.]
+            fork:
+              options:
+                - text: По одному признаку
+                  feedback: По одному признаку — ничего не пропустишь.
+                - text: Оба признака сразу
+                  feedback: Если смотреть сразу на всё, шляпу легко не заметить.

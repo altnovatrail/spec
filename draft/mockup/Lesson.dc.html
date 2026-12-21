@@ -193,7 +193,7 @@ body{margin:0}
 </div>
 
 <!-- ============ The tutor's panel ============ -->
-<!-- A plaque of glass at the foot of the sheet, as tall as what it says: in the middle where it hides nothing of the paper and the widget, else at the left, in the room the sheet leaves beside their column, which stands at the top right. In its row who leads the lesson — the tutor, neutral to a grown-up, or Pip on a child's profile — by the avatar alone, the step and its role on Key over the lesson's lines, the speaker, Hint and the primary button; over the row the verdict, the calm card of answers used up, the call of a grown-up and the choices, which go with the step. Where the row has no room for the buttons beside the lines, they go under them, as on the phone. -->
+<!-- A plaque of glass at the foot of the sheet, as tall as what it says: in the middle where it hides nothing of the paper and the widget, else at the left, in the room the sheet leaves beside their column, which stands at the top right. In its row the tutor's avatar, the step and its role on Key over the lesson's lines, the speaker, Hint and the primary button; over the row the verdict, the calm card of answers used up, the call of a grown-up and the choices, which go with the step. Where the row has no room for the buttons beside the lines, they go under them, as on the phone. -->
 <sc-if value="{{v.notEnd}}" hint-placeholder-val="{{ true }}">
 <div role="region" aria-label="{{v.leader}}" style="position: absolute; left: {{v.dock.x}}px; bottom: {{L.dockB}}px; width: {{v.dock.w}}px; max-height: {{L.dockMax}}px; box-sizing: border-box; padding: 12px; border-radius: 24px; background: rgba(255,255,255,0.86); backdrop-filter: blur(22px) saturate(180%); -webkit-backdrop-filter: blur(22px) saturate(180%); box-shadow: 0 0 0 0.5px rgba(0,0,0,0.08), 0 8px 28px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04); display: flex; flex-direction: column; gap: 10px; z-index: 3">
 <sc-if value="{{v.extras}}" hint-placeholder-val="{{ false }}">
@@ -237,12 +237,7 @@ body{margin:0}
 </div>
 </sc-if>
 <div style="flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px">
-<sc-if value="{{v.isPip}}" hint-placeholder-val="{{ false }}">
-<span style="flex: none; width: {{L.avatar}}px; height: {{L.avatar}}px; border-radius: 50%; overflow: hidden; display: flex"><svg width="{{L.avatar}}" height="{{L.avatar}}" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#FFE3C2"></circle><path d="M7.5 6.5L17 13l-7.5 6.5z" fill="#F76707"></path><path d="M32.5 6.5L23 13l7.5 6.5z" fill="#F76707"></path><path d="M9.4 9.7l5.1 3.6-4 3.5z" fill="#FFD8A8"></path><path d="M30.6 9.7l-5.1 3.6 4 3.5z" fill="#FFD8A8"></path><path d="M7 20.5C7 14.5 12.5 11.5 20 11.5s13 3 13 9c0 6.5-6 12-13 12s-13-5.5-13-12z" fill="#F76707"></path><path d="M7.6 22.5c3.9-.5 8.9 1.5 12.4 6 3.5-4.5 8.5-6.5 12.4-6-1.4 6-6.4 10-12.4 10s-11-4-12.4-10z" fill="#FFFFFF"></path><circle cx="15" cy="20.3" r="1.7" fill="#1D1D1F"></circle><circle cx="25" cy="20.3" r="1.7" fill="#1D1D1F"></circle><ellipse cx="20" cy="28.4" rx="1.9" ry="1.4" fill="#1D1D1F"></ellipse></svg></span>
-</sc-if>
-<sc-if value="{{v.isNeutral}}" hint-placeholder-val="{{ true }}">
 <span style="flex: none; width: {{L.avatar}}px; height: {{L.avatar}}px; border-radius: 50%; background: linear-gradient(135deg, #5E5CE6 0%, #0A84FF 100%); color: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5h14a2 2 0 0 1 2 2v8.5a2 2 0 0 1-2 2h-7.5L7 20.5V17H5a2 2 0 0 1-2-2V6.5a2 2 0 0 1 2-2z"></path><path d="M8 10.8h.01M12 10.8h.01M16 10.8h.01" stroke-width="2.8"></path></svg></span>
-</sc-if>
 <div style="flex: 100 1 0; min-width: {{L.dockText}}px; display: flex; flex-direction: column; gap: 4px">
 <sc-if value="{{v.showChipRow}}" hint-placeholder-val="{{ false }}">
 <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 2px">
@@ -374,7 +369,7 @@ body{margin:0}
 
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"device":{"editor":"enum","options":["ipad","phone"],"default":"ipad"},"pip":{"editor":"boolean","default":false},"$preview":{"width":1194,"height":834}}'>
+<script type="text/x-dc" data-dc-script data-props='{"device":{"editor":"enum","options":["ipad","phone"],"default":"ipad"},"child":{"editor":"boolean","default":false},"$preview":{"width":1194,"height":834}}'>
 // ---------------------------------------------------------------------------------------------
 // The reading of marks, as the format's text on the reading of marks gives it: the learner's strokes
 // read against the words of a step's statement, the same on every device; no stroke on a part is
@@ -943,7 +938,7 @@ class Component extends DCLogic {
   }
 
   renderVals() {
-    const s = this.state, phone = this.phone(), pip = !!this.props.pip, at = s.at, isEnd = at === 'end';
+    const s = this.state, phone = this.phone(), child = !!this.props.child, at = s.at, isEnd = at === 'end';
     const { L, step, P, W } = this.layout();
     const set = (patch) => this.setState(patch);
     const stageIdx = isEnd ? 6 : Math.max(0, STAGES.findIndex((x) => x.key === step.stage));
@@ -1016,7 +1011,7 @@ class Component extends DCLogic {
       hasSigns: at === 'recognize' && ok, signs: W.signs || { x: 0, y: 0, w: 0 }, signsTitle: 'Signs of the class — how to spot a task on signs', signsList: CLASS.signals.map((text) => ({ text }))
     } : { on: false, x: 0, y: 0, w: 0, h: 0, rules: [], titles: [], cards: [], heads: [], cells: [], hasTable: false, table: { x: 0, y: 0, w: 0, h: 0 }, tasks: [], hasSigns: false, signs: { x: 0, y: 0, w: 0 }, signsTitle: '', signsList: [] };
 
-    const leader = pip ? 'Pip' : 'Tutor';
+    const leader = 'Tutor';
     const v = {
       back: () => typeof this.props.back === 'function' && this.props.back(),
       stageLine: isEnd ? 'Lesson complete · 6 of 6' : stage.name + ' · ' + (stageIdx + 1) + ' of 6',
@@ -1038,7 +1033,7 @@ class Component extends DCLogic {
       tech: TECHNIQUE,
       isEnd, notEnd: !isEnd, barBg: isEnd ? 'rgba(22,26,61,0.4)' : 'rgba(255,255,255,0.76)', barFg: isEnd ? '#FFFFFF' : '#1D1D1F', barLink: isEnd ? '#64A8FF' : '#0066CC',
       doneChips: STAGES.map((x) => ({ text: x.name })),
-      isPip: pip, isNeutral: !pip, leader,
+      leader,
       showSteps: step.stage === 'key', showChipRow: step.stage === 'key' || s.trap, stepText: 'Step ' + (Number(at.split('-')[1]) || 1) + ' of 4',
       stepBars: [1, 2, 3, 4].map((j) => ({ bg: j <= (Number(at.split('-')[1]) || 0) ? '#0071E3' : 'rgba(118,118,128,0.24)' })),
       role: s.trap ? 'Trap' : ROLES[step.role] || '', roleBg: s.trap ? '#FFF1EB' : '#E5F0FF', roleFg: s.trap ? '#C93400' : '#0058B8',
@@ -1048,7 +1043,7 @@ class Component extends DCLogic {
     };
     const show = shownIds.length ? box(shownIds[0], 6) : null;
     v.hasShowTag = !!show;
-    v.showTag = show ? { x: show.x + 8, y: Math.max(0, show.y - 10), text: pip ? 'Pip shows' : 'The tutor shows' } : { x: 0, y: 0, text: '' };
+    v.showTag = show ? { x: show.x + 8, y: Math.max(0, show.y - 10), text: 'Hint' } : { x: 0, y: 0, text: '' };
 
     const choice = (text, picked, tone, pick) => {
       const c = picked && tone === 'right' ? ['#E3F5E8', '#1F5F2C', 'inset 0 0 0 2px #248A3D'] : picked && tone === 'wrong' ? ['#FFF1EB', '#9F2A00', 'inset 0 0 0 2px #C93400']
@@ -1075,9 +1070,9 @@ class Component extends DCLogic {
       const n = Math.min(wrongs.length + (s.raised || 0), 3), inkN = (s.ink[inkOf(at)] || []).length, wrongNow = !!last && !soloOk && !spent;
       const mk = wrongNow && s.mark && s.mark.n === inkN ? s.mark : null, finding = wrongNow && s.finding && s.finding.n === inkN, r = mk ? s.rung : null;
       verdict = !last ? null : soloOk ? { kind: 'ok', title: 'Correct', text: solo.right } : spent ? null
-        : mk || finding ? { kind: 'no', title: 'Not yet', text: (s.read ? 'Read: ' : 'You chose ') + last + '. ' + solo.traps[last], gone: cut, note: finding ? (pip ? 'Pip' : 'The tutor') + ' is finding the place of the mistake…' : 'Tap the yellow marker for a hint', noteBusy: finding }
+        : mk || finding ? { kind: 'no', title: 'Not yet', text: (s.read ? 'Read: ' : 'You chose ') + last + '. ' + solo.traps[last], gone: cut, note: finding ? 'The tutor is finding the place of the mistake…' : 'Tap the yellow marker for a hint', noteBusy: finding }
         : { kind: 'no', title: 'Not yet', text: (s.read ? 'Read: ' : 'You chose ') + last + '. ' + solo.traps[last], gone: cut, rung: { label: 'Hint ' + n, text: solo.rungs[n - 1] } };
-      v.callAdult = pip && !soloOk && wrongs.length >= 4;
+      v.callAdult = child && !soloOk && wrongs.length >= 4;
       // The answers used up: the segment ends as a correct answer ends it, calmly, and the key is not shown.
       if (spent) v.over = { show: true, title: 'Not this time', text: 'This task will come back later — you’ll get it then' };
       const all = solo.options || SCENES.solo.cards.map((c) => c.id), left = s.cut ? reshuffled(all.filter((id) => id !== s.cut)) : all, head = !!s.cut && !soloOk || spent;
@@ -1093,12 +1088,12 @@ class Component extends DCLogic {
       if (mk) {
         const [x0, y0, x1, y1] = mk.bb, h = Math.max(y1 - y0 + 12, 44), open = !!(r && r.open), busy = r && r.busy;
         const m = { x: Math.round(x0 - 8), y: Math.round((y0 + y1) / 2 - h / 2), w: Math.round(x1 - x0 + 16), h: Math.round(h) };
-        v.marks = [{ ...m, open: String(open), bg: open ? '#FFE066' : '#FFEB99', label: (pip ? 'Pip' : 'Tutor') + '’s mark: where the mistake is. Open the hint', press: () => set({ rung: { ...r, open: !open } }) }];
+        v.marks = [{ ...m, open: String(open), bg: open ? '#FFE066' : '#FFEB99', label: 'Tutor’s mark: where the mistake is. Open the hint', press: () => set({ rung: { ...r, open: !open } }) }];
         if (open) {
           const PW = Math.min(300, L.sheetW - 32), px = Math.max(16, Math.min(m.x, L.sheetW - PW - 16)), below = m.y + m.h + 10 + 190 <= L.sheetH;
-          v.pop = { on: true, x: px, y: below ? m.y + m.h + 10 : Math.max(8, m.y - 200), w: PW, side: below ? 'top' : 'bottom', edge: below ? '-1px -1px 0 0 rgba(0,0,0,0.05)' : '1px 1px 0 0 rgba(0,0,0,0.05)', ax: Math.max(14, Math.min(m.x + 24 - px, PW - 26)), who: pip ? 'Pip' : 'Tutor',
+          v.pop = { on: true, x: px, y: below ? m.y + m.h + 10 : Math.max(8, m.y - 200), w: PW, side: below ? 'top' : 'bottom', edge: below ? '-1px -1px 0 0 rgba(0,0,0,0.05)' : '1px 1px 0 0 rgba(0,0,0,0.05)', ax: Math.max(14, Math.min(m.x + 24 - px, PW - 26)), who: 'Tutor',
             aria: 'Hint ' + n + ' of 3', step: 'Hint ' + n + ' of 3', dots: [1, 2, 3].map((j) => ({ bg: j <= n ? '#9A5B00' : '#FFFFFF', ring: j <= n ? 'none' : 'inset 0 0 0 1.5px #C7C7CC' })),
-            busy: !!busy, idle: !busy, writing: (pip ? 'Pip' : 'The tutor') + ' is writing…', altOn: !!r.alt, words: r.alt ? solo.alts[n - 1] : solo.rungs[n - 1],
+            busy: !!busy, idle: !busy, writing: 'The tutor is writing…', altOn: !!r.alt, words: r.alt ? solo.alts[n - 1] : solo.rungs[n - 1],
             close: () => set({ rung: { ...r, open: false } }), alt: () => this.rungAsk('alt'), more: () => this.rungAsk('more'),
             moreOn: n < 3, off: String(!!busy), fg: busy ? '#8E8E93' : '#0071E3', moreFg: busy ? '#8E8E93' : '#9A5B00' };
         }

@@ -24,7 +24,8 @@
     "title": {
       "type": "string",
       "description": "What the module is called.",
-      "x-open": true
+      "x-open": true,
+      "x-text": "text"
     },
     "selection": {
       "enum": [
@@ -41,6 +42,24 @@
       },
       "minItems": 1,
       "description": "The example tasks of the module, by local ID.",
+      "x-open": true
+    },
+    "languages": {
+      "type": "object",
+      "properties": {
+        "translations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z]{2}$"
+          },
+          "minItems": 1,
+          "description": "The languages of the module's translations.",
+          "x-open": true
+        }
+      },
+      "unevaluatedProperties": false,
+      "description": "The languages of the module.",
       "x-open": true
     }
   },

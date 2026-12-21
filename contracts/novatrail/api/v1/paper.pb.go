@@ -310,9 +310,15 @@ type BeginPaperAttemptsRequest struct {
 	// anew. An attempt of a task of a module on the sheet passes its task to the new one, so that a
 	// later correct answer counts for that task; one of a page from paper passes nothing. Empty for
 	// a first attempt. An ID that is no attempt of the profile from paper is `invalid_argument`.
-	Renews        string `protobuf:"bytes,7,opt,name=renews,proto3" json:"renews,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Renews string `protobuf:"bytes,7,opt,name=renews,proto3" json:"renews,omitempty"`
+	// With `module_id`, the language of the learner's screen, a tag of BCP 47: the profile's
+	// interface language. The open view of each task is in the text language it finds among the
+	// languages of the module's package, as `LearningService.BeginAttempt` finds it. Empty: the
+	// module's explanation language. A tag that is not well-formed gets `invalid_argument` with no
+	// `Refusal`. Not read on a page from paper.
+	ScreenLanguage string `protobuf:"bytes,8,opt,name=screen_language,json=screenLanguage,proto3" json:"screen_language,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *BeginPaperAttemptsRequest) Reset() {
@@ -390,6 +396,13 @@ func (x *BeginPaperAttemptsRequest) GetModuleId() string {
 func (x *BeginPaperAttemptsRequest) GetRenews() string {
 	if x != nil {
 		return x.Renews
+	}
+	return ""
+}
+
+func (x *BeginPaperAttemptsRequest) GetScreenLanguage() string {
+	if x != nil {
+		return x.ScreenLanguage
 	}
 	return ""
 }
@@ -483,7 +496,7 @@ const file_novatrail_api_v1_paper_proto_rawDesc = "" +
 	"\fturn_degrees\x18\x04 \x01(\x05R\vturnDegrees\"\x85\x01\n" +
 	"\tTaskFrame\x123\n" +
 	"\x03box\x18\x01 \x01(\v2!.novatrail.observation.v1.CropBoxR\x03box\x12C\n" +
-	"\vinstruction\x18\x02 \x01(\v2!.novatrail.observation.v1.CropBoxR\vinstruction\"\xf1\x01\n" +
+	"\vinstruction\x18\x02 \x01(\v2!.novatrail.observation.v1.CropBoxR\vinstruction\"\x9a\x02\n" +
 	"\x19BeginPaperAttemptsRequest\x12\x1d\n" +
 	"\n" +
 	"profile_id\x18\x01 \x01(\tR\tprofileId\x12'\n" +
@@ -492,7 +505,8 @@ const file_novatrail_api_v1_paper_proto_rawDesc = "" +
 	"\x10own_key_provider\x18\x04 \x01(\tR\x0eownKeyProvider\x12\x17\n" +
 	"\apage_id\x18\x05 \x01(\tR\x06pageId\x12\x1b\n" +
 	"\tmodule_id\x18\x06 \x01(\tR\bmoduleId\x12\x16\n" +
-	"\x06renews\x18\a \x01(\tR\x06renews\"\x96\x01\n" +
+	"\x06renews\x18\a \x01(\tR\x06renews\x12'\n" +
+	"\x0fscreen_language\x18\b \x01(\tR\x0escreenLanguage\"\x96\x01\n" +
 	"\x1aBeginPaperAttemptsResponse\x12\x1f\n" +
 	"\vattempt_ids\x18\x01 \x03(\tR\n" +
 	"attemptIds\x120\n" +

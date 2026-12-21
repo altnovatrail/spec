@@ -506,6 +506,17 @@ export declare type GetAbilityProfileRequest = Message<"novatrail.api.v1.GetAbil
    * @generated from field: string time_zone = 3;
    */
   timeZone: string;
+
+  /**
+   * The language of the screen, a tag of BCP 47: the profile's interface language on the learner's
+   * screen, the device's in the section for adults. The description of each hardest skill's trap is
+   * in the text language it finds among the languages of its module's current version. Empty: the
+   * module's explanation language. A tag that is not well-formed gets `invalid_argument` with no
+   * `Refusal`.
+   *
+   * @generated from field: string screen_language = 4;
+   */
+  screenLanguage: string;
 };
 
 /**
@@ -723,7 +734,7 @@ export declare type AbilityTrap = Message<"novatrail.api.v1.AbilityTrap"> & {
 
   /**
    * The trap's `description`, what the mistake is, from the trap catalog of the module's current
-   * version, in its explanation language.
+   * version, in the text language that the request's language finds.
    *
    * @generated from field: string description = 2;
    */
@@ -1106,8 +1117,10 @@ export declare type WritePortraitLetterRequest = Message<"novatrail.api.v1.Write
 
   /**
    * The language of the screens `app` shows the reader, a tag of BCP 47: the letter is written in
-   * it and keeps it. Empty: the profile's `interface_language`, else English. A tag that is not
-   * well-formed gets the code `invalid_argument`.
+   * it and keeps it, and the texts of a module that go to AI for it — the titles of skills, the
+   * traps, the books of its reading list — are in the text language it finds among the languages of
+   * the module's current version. Empty: the profile's `interface_language`, else English. A tag
+   * that is not well-formed gets the code `invalid_argument`.
    *
    * @generated from field: string language = 6;
    */
@@ -1273,8 +1286,9 @@ export declare const LetterParagraphSchema: GenMessage<LetterParagraph>;
 export declare type LetterPiece = Message<"novatrail.api.v1.LetterPiece"> & {
   /**
    * The words. Of a name, the skill's `title` from the skill graph of its module's current version
-   * when the letter was written, or the area's words in the letter's language, else English, from
-   * the closed list of areas: `app` shows them when it no longer knows the skill.
+   * when the letter was written, in the text language that the letter's language finds there, or
+   * the area's words in the letter's language, else English, from the closed list of areas: `app`
+   * shows them when it no longer knows the skill.
    *
    * @generated from field: string text = 1;
    */
@@ -1325,15 +1339,16 @@ export declare type LetterBook = Message<"novatrail.api.v1.LetterBook"> & {
   moduleId: string;
 
   /**
-   * The book's `title` in that reading list, as it writes it. The title and the author name the
-   * book: it has no ID of its own, and no two books of a list have the same title and author.
+   * The book's `title` in that reading list, as it writes it in the text language that the letter's
+   * language finds in its module, the list `api` holds the book to. The title and the author name
+   * the book: it has no ID of its own, and no two books of a list have the same title and author.
    *
    * @generated from field: string title = 2;
    */
   title: string;
 
   /**
-   * The book's `author` in that reading list, as it writes it.
+   * The book's `author` in that reading list, as it writes it in the same text language.
    *
    * @generated from field: string author = 3;
    */
@@ -1452,6 +1467,16 @@ export declare type GetProgressRequest = Message<"novatrail.api.v1.GetProgressRe
    * @generated from field: string page_token = 2;
    */
   pageToken: string;
+
+  /**
+   * The language of the screen of the section for adults, a tag of BCP 47: the device's. The titles
+   * of lessons and skills and the descriptions and advice of traps are in the text language it
+   * finds among the languages of the package each comes from. Empty: the module's explanation
+   * language. A tag that is not well-formed gets `invalid_argument` with no `Refusal`.
+   *
+   * @generated from field: string screen_language = 3;
+   */
+  screenLanguage: string;
 };
 
 /**
@@ -1687,9 +1712,9 @@ export declare type AttemptRecord = Message<"novatrail.api.v1.AttemptRecord"> & 
   reasonCode: ReasonCode;
 
   /**
-   * The lesson's `title` whenever `lesson` is set, of an open attempt and a closed one, in the
-   * module's explanation language, from the package of the version the attempt went on.
-   * Empty outside a lesson, and when `api` no longer reads that package: `app` then names the
+   * The lesson's `title` whenever `lesson` is set, of an open attempt and a closed one, in the text
+   * language that the request's language finds, from the package of the version the attempt went
+   * on. Empty outside a lesson, and when `api` no longer reads that package: `app` then names the
    * lesson by its ID.
    *
    * @generated from field: string lesson_title = 11;
@@ -1698,13 +1723,13 @@ export declare type AttemptRecord = Message<"novatrail.api.v1.AttemptRecord"> & 
 
   /**
    * The `title` of each skill that the task trains, of a solved attempt alone, one closed
-   * `CLOSE_REASON_CORRECT` or `CLOSE_REASON_SOLUTION_SHOWN`: the primary
-   * skills of its items, each item's own or else the task's, each once, in the order of the items
-   * and of their lists, in the module's explanation language, from the skill graph of the package
-   * of the version the attempt went on. Empty at any other attempt: the skills of a task are
-   * closed, since their titles could tell how to solve it, an attempt open or not solved may be
-   * begun again, and on the owner's profile the adult and the learner are one person.
-   * Empty too when `api` no longer reads that package.
+   * `CLOSE_REASON_CORRECT` or `CLOSE_REASON_SOLUTION_SHOWN`: the primary skills of its items, each
+   * item's own or else the task's, each once, in the order of the items and of their lists, in the
+   * text language that the request's language finds, from the skill graph of the package of the
+   * version the attempt went on. Empty at any other attempt: the skills of a task are closed, since
+   * their titles could tell how to solve it, an attempt open or not solved may be begun again, and
+   * on the owner's profile the adult and the learner are one person. Empty too when `api` no longer
+   * reads that package.
    *
    * @generated from field: repeated string skill_titles = 12;
    */
@@ -1769,14 +1794,14 @@ export declare type RepeatingTrap = Message<"novatrail.api.v1.RepeatingTrap"> & 
 
   /**
    * The trap's `description`, from the trap catalog of the version of the last attempt that found
-   * it.
+   * it, in the text language that the request's language finds.
    *
    * @generated from field: string description = 2;
    */
   description: string;
 
   /**
-   * The trap's `trap_advice`, from the same catalog.
+   * The trap's `trap_advice`, from the same catalog, in the same language.
    *
    * @generated from field: string trap_advice = 3;
    */

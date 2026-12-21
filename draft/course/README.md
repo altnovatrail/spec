@@ -45,7 +45,7 @@ The canvases are files of a design canvas of claude.ai, as published on 2026-11-
 - **The interactive lesson**, from `lesson-research.html`: one idea per lesson, on its class of tasks, in six stages of about 15 minutes for grade 1 — «Загадка», a try with no verdict and no evidence; «Ключ», the idea step by step on the widget and the same drawing on the squared sheet; «Развилка», a worked example with a choice whose trap the widget plays out; «Сам», three or four tasks up the ladder; «Узнай», telling the task of today's class among others without solving it; «Шкатулка», back to the first try, the right explanation chosen of three and the technique's card kept. Its mockup, the next step, is decided:
   - the topic `attributes`, "Find it by its signs", its widget, the table of signs, drawn in the mockup, since no such widget kind is built;
   - an adult beside the child, and the lesson passable alone: where it asks the child to tell the adult the solution, a child alone chooses the right explanation of three;
-  - Pip leads it, one short voiced line a screen, with a small story of the topic, as the Bips of the example;
+  - a small story of the topic, as the Bips of the example, one short voiced line a screen in the tutor's panel, with no persona;
   - the tasks of «Сам» stay on the sheet with five options and the hint ladder of today; the widget works in «Загадка», «Ключ» and «Развилка» until the format can check a widget's state;
   - «Узнай» gives no evidence to the learner's model: it is practice inside the lesson;
   - the techniques a child has kept open from a small button «Приёмы» on the module's card, in a pop-over, with no panel of their own;

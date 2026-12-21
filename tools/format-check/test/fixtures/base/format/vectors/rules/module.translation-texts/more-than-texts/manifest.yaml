@@ -1,0 +1,5 @@
+# The German translation of the sample gives its count too, which is no text.
+module_format_version: "0.1"
+title: A trial module
+languages:
+  translations: [de]

@@ -3,12 +3,14 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { BUNDLES_NOT_WITHDRAWN, COURSE_ID, COURSE_MODULES, COURSE_VERSION_ABOVE, ENTRIES_KEPT, KNOWN_WITHDRAWALS, ONE_COURSE, ONE_PACKAGE, VERSION_ABOVE, bundlesOf, entryOf, indexFormProblems, indexOf, teachesOf, unreadablePrevious } from "../index.mjs";
-import { COURSE_GRADES, courseBreaches } from "../course.mjs";
+import { BUNDLES_NOT_WITHDRAWN, COURSE_ID, COURSE_LANGUAGES, COURSE_MODULES, COURSE_VERSION_ABOVE, ENTRIES_KEPT, KNOWN_WITHDRAWALS, ONE_COURSE, ONE_PACKAGE, VERSION_ABOVE, bundlesOf, entryOf, indexFormProblems, indexOf, teachesOf, unreadablePrevious } from "../index.mjs";
+import { COURSE_GRADES, COURSE_TRANSLATIONS, courseBreaches, courseLanguagesOf } from "../course.mjs";
 
 const skill = (teaches) => (teaches ? { title: "A skill", assessability: "verdict", teaches } : { title: "A skill", assessability: "verdict" });
-// A package as packageOf builds it, as far as the index reads it.
-const built = (id, version, digest, server = {}, device = {}) => ({ server, device, inventory: { module_format_version: "0.1", id, version }, digest });
+// A package as packageOf builds it, as far as the index reads it: its manifest in English, unless
+// server gives one.
+const ENGLISH = { languages: { explanation: "en" } };
+const built = (id, version, digest, server = {}, device = {}) => ({ server: { manifest: ENGLISH, ...server }, device, inventory: { module_format_version: "0.1", id, version }, digest });
 // A package that pins the bundles given, one widget kind for each.
 const pinning = (id, version, digest, bundles) => built(id, version, digest, {}, { widgets: Object.fromEntries(bundles.map((bundle, at) => [`kind_${at}`, { bundle: { digest: bundle, size: 1 } }])) });
 const A = "sha256:" + "a".repeat(64);
@@ -211,6 +213,28 @@ test("a course names its grades in ascending order, each once, and each module a
   assert.match(courseBreaches(course("0.1.0", [["example/a", 2], ["example/b", 2]])).get(COURSE_GRADES), /^#\/grades\/1: grade 2 stands after grade 2/);
   assert.match(courseBreaches(course("0.1.0", [["example/a", 1], ["example/a", 2]])).get(COURSE_GRADES), /^#\/grades\/1: example\/a stands at grade 1 already/);
   assert.deepEqual([...courseBreaches({})], []);
+});
+
+test("a course translates its texts into languages other than its own", () => {
+  const ru = { ru: { title: "Курс", description: "Курс для теста." } };
+  assert.deepEqual([...courseBreaches(course("0.1.0", undefined, { translations: ru }))], []);
+  assert.match(courseBreaches(course("0.1.0", undefined, { translations: { ...ru, en: { title: "A", description: "B" } } })).get(COURSE_TRANSLATIONS), /en/);
+  assert.deepEqual(courseLanguagesOf(course("0.1.0", undefined, { translations: ru })), ["en", "ru"]);
+  assert.deepEqual(courseLanguagesOf({}), []);
+});
+
+test("a course speaks only the languages of the newest version the release builds of each grade's module", () => {
+  const ru = { translations: { ru: { title: "Курс", description: "Курс для теста." } } };
+  const withRu = { manifest: { languages: { explanation: "en", translations: ["ru"] } } };
+  const rulesOf = (packages, courses) => indexOf({ version: "0.1", packages, courses, release: "v0.1.0" }).breaches.map((breach) => breach.rule);
+  assert.deepEqual(rulesOf([built("example/a", "0.1.0", A, withRu)], [course("0.1.0", undefined, ru)]), []);
+  assert.deepEqual(rulesOf([built("example/a", "0.1.0", A)], [course("0.1.0", undefined, ru)]), [COURSE_LANGUAGES]);
+  // The newest version decides: a translation that came in later counts, and one an older version had does not.
+  assert.deepEqual(rulesOf([built("example/a", "0.1.0", A), built("example/a", "0.2.0", B, withRu)], [course("0.1.0", undefined, ru)]), []);
+  assert.deepEqual(rulesOf([built("example/a", "0.2.0", B), built("example/a", "0.1.0", A, withRu)], [course("0.1.0", undefined, ru)]), [COURSE_LANGUAGES]);
+  // A course in another explanation language than its module's breaks it too.
+  assert.deepEqual(rulesOf([built("example/a", "0.1.0", A)], [course("0.1.0", undefined, { languages: { explanation: "de" } })]), [COURSE_LANGUAGES]);
+  assert.match(indexOf({ version: "0.1", packages: [built("example/a", "0.1.0", A)], courses: [course("0.1.0", undefined, ru)], release: "v0.1.0" }).breaches[0].message, /example\/course 0\.1\.0 speaks ru, and example\/a 0\.1\.0/);
 });
 
 test("an entry names the bundles its package pins, each once, in the order of code units", () => {

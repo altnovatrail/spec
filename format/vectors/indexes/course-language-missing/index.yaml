@@ -1,0 +1,22 @@
+# A course in English and Russian whose grade 1 names a module in English alone: a course speaks
+# only the languages of every module of its grades, so its card over grade 1 would stand in two.
+release: v0.1.0
+courses:
+  - module_format_version: "0.10"
+    id: example/times-course
+    version: "0.1.0"
+    title: Times tables, step by step
+    description: The smallest module first, then the times tables.
+    subject: mathematics
+    languages:
+      explanation: en
+    translations:
+      ru:
+        title: Таблица умножения шаг за шагом
+        description: Сначала самый маленький модуль, потом таблица умножения.
+    grades:
+      - grade: 1
+        module: example/smallest
+      - grade: 2
+        module: example/times-tables
+refusal: module-index.course-languages

@@ -33,6 +33,7 @@ A small format for the tests of format-check. It lists its rules in tables, as t
 | `samples/<id>.yaml` | `sample` | Samples, a file for each, named by its id. |
 | `media/<path>` | — | Pictures and sound. |
 | `widgets/<path>` | — | The files of widget kinds. |
+| `translations/<path>` | — | The translations of the module, a folder for each language. |
 | `LICENSE` | — | The text of the license. |
 | `NOTICE` | — | The notices of the licenses. |
 
@@ -48,6 +49,8 @@ A small format for the tests of format-check. It lists its rules in tables, as t
 | `module.examples` | Every example the manifest names MUST be a task of the module, no template, with no age categories of its own. |
 | `module.widgets` | Each widget kind a lesson or a task stands on MUST have its bundle, its bundle's file and its handles file in widgets/, and nothing else MAY stand there. |
 | `module.widget-numbers` | Every number of a widget kind's JSON MUST be an integer that the canonical text writes. |
+| `module.translations` | translations/ MUST hold a folder for each language the manifest names, with a file for every file of a part that holds a text, and nothing else. |
+| `module.translation-texts` | A file of a translation MUST hold the texts of its base at their places and nothing else, and the part in its language MUST pass the part's schema. |
 
 ## 11. The manifest
 

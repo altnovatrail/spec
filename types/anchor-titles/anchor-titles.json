@@ -1,0 +1,28 @@
+{
+  "anchors": {
+    "core.multiplication-table": {
+      "title": {
+        "en": "Multiplication table",
+        "ru": "Таблица умножения"
+      }
+    },
+    "core.division-with-remainder": {
+      "title": {
+        "en": "Division with a remainder",
+        "ru": "Деление с остатком"
+      }
+    },
+    "core.fractions-of-a-whole": {
+      "title": {
+        "en": "Fractions of a whole",
+        "ru": "Доли целого"
+      }
+    },
+    "core.linear-equations": {
+      "title": {
+        "en": "Linear equations",
+        "ru": "Линейные уравнения"
+      }
+    }
+  }
+}

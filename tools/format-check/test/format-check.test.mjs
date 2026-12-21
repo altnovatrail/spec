@@ -102,7 +102,7 @@ test("the base fixture is green, and its invalid examples pin how ajv names an e
   try {
     const { errors, stats } = checkFormat(root);
     assert.deepEqual(errors, []);
-    assert.deepEqual(stats, { schemas: 8, examples: 15, vectors: 24, rules: 23, openViews: 1, verdicts: 1, leaks: 1, sceneKeys: 0, marks: 0, checks: 0, taps: 0, random: 1, templates: 1, tiers: 0, pages: 0, packages: 0, indexes: 0, versions: 0 });
+    assert.deepEqual(stats, { schemas: 8, examples: 15, vectors: 26, rules: 25, openViews: 1, verdicts: 1, leaks: 1, sceneKeys: 0, marks: 0, checks: 0, taps: 0, random: 1, templates: 1, tiers: 0, pages: 0, packages: 0, indexes: 0, versions: 0, translations: 0 });
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
@@ -229,7 +229,7 @@ test("only the format's keywords", () => {
   sampleBreaks((s) => (s.properties.count.nullable = true), /nullable: no keyword of the format/);
   sampleBreaks((s) => (s.definitions = {}), /definitions: no keyword of the format/);
   sampleBreaks((s) => (s.properties.tags.minContains = 1), /minContains: no keyword of the format/);
-  sampleBreaks((s) => (s.properties.count["x-hidden"] = true), /x-hidden: the format's one annotation is x-open/);
+  sampleBreaks((s) => (s.properties.count["x-hidden"] = true), /x-hidden: the format's annotations are x-open and x-text/);
 });
 
 test("no dependentSchemas, and no $ref beside oneOf or anyOf: ajv validates them wrongly", () => {
@@ -254,6 +254,14 @@ test("x-open is true, in a field's subschema", () => {
   sampleBreaks((s) => (s.properties.count["x-open"] = false), /x-open is true, or absent/);
   sampleBreaks((s) => (s["x-open"] = true), /x-open stands only in a field's subschema/);
   sampleBreaks((s) => (s.properties.tags.items["x-open"] = true), /x-open stands only in a field's subschema/);
+});
+
+test("x-text is one of its marks, in a field's subschema, and nowhere under if, not, contains or propertyNames", () => {
+  assert.deepEqual(errorsOf([sampleSchema((s) => (s.properties.count["x-text"] = "text"))]), []);
+  sampleBreaks((s) => (s.properties.count["x-text"] = "prose"), /x-text is one of text, words, strings, picture, or absent/);
+  sampleBreaks((s) => (s["x-text"] = "text"), /x-text stands only in a field's subschema/);
+  sampleBreaks((s) => (s.properties.tags.items["x-text"] = "text"), /x-text stands only in a field's subschema/);
+  sampleBreaks((s) => (s.if.properties.level["x-text"] = "text"), /x-text counts for nothing under if, not, contains or propertyNames/);
 });
 
 test("x-open stands nowhere under if, not, contains or propertyNames", () => {
@@ -1207,7 +1215,7 @@ test("a vector of packages gives the results of a solver on every instance, and 
   assert.deepEqual(realErrorsOf([[solver, first, ""]]), ["format/vectors/packages/with-solver/package.yaml:0: the results of the solver of number-thought-of are given for 34 instances, and it has 35"]);
   assert.deepEqual(realErrorsOf([[solver, first, first.replace("        sweets: 10\n", "")]]), ["format/vectors/packages/with-solver/package.yaml:0: the results of the solver of number-thought-of are not all given on instance 0: each of sweets is"]);
   // A wrong result is the vector's: spec cannot tell it, but the digests that pin the server part can.
-  const digests = [/with-solver\/package\.yaml:0: inventory is not the inventory of the module: they differ at #\/inventory\/server_part\/digest/, /with-solver\/package\.yaml:0: the digest of the package is sha256:[0-9a-f]{64}, not sha256:982e83a7/];
+  const digests = [/with-solver\/package\.yaml:0: inventory is not the inventory of the module: they differ at #\/inventory\/server_part\/digest/, /with-solver\/package\.yaml:0: the digest of the package is sha256:[0-9a-f]{64}, not sha256:7a017735/];
   expectEachOf(realErrorsOf([[solver, first, first.replace("sweets: 10", "sweets: 11")]]), digests);
   // A result that makes its instance break a rule of a task: a key of 5 is the trap value before_ben.
   expectEachOf(realErrorsOf([[solver, first, first.replace("sweets: 10", "sweets: 5")]]), [...digests, /with-solver\/package\.yaml:0: the instance left = 2, to_ben = 3 of number-thought-of, with the results of its solver that the vector gives, breaks task\.trap-values/]);
@@ -1292,7 +1300,7 @@ test("the fixture of the module index is green: its example holds, and its vecto
   try {
     const { errors, stats } = checkFormat(root);
     assert.deepEqual(errors, []);
-    assert.deepEqual([stats.schemas, stats.rules, stats.indexes], [14, 23, 5]);
+    assert.deepEqual([stats.schemas, stats.rules, stats.indexes], [14, 25, 5]);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
@@ -1370,7 +1378,7 @@ test("a vector of versions gives the part that the format's rules of versions fi
 
 test("each rule of versions has a refusal among its vectors, and none in vectors/rules/", () => {
   const without = realErrorsWith((root) => {
-    for (const name of ["explanation-language-changed", "target-language-added"]) fs.rmSync(path.join(root, VERSIONS, name), { recursive: true });
+    for (const name of ["explanation-language-changed", "target-language-added", "translation-dropped"]) fs.rmSync(path.join(root, VERSIONS, name), { recursive: true });
   });
   expectEachOf(without, [/^format\/README\.md:\d+: module-version\.languages-kept has no refusal among the vectors of versions of a module in format\/vectors\/versions\//]);
   const ruled = realErrorsWith((root) => {
@@ -1644,7 +1652,7 @@ test("an example is a task of the module, no template and with no age categories
 test("a course: its examples pass its schema and its rule, its vectors break the rule, and it names the version in VERSION", () => {
   const example = "format/examples/course/valid/olympiad-tasks.yaml";
   assert.deepEqual(realErrorsOf([[example, "  - grade: 2\n", "  - grade: 1\n"]]), [`${example}:0: breaks course.grades, #/grades/1: grade 1 stands after grade 1, and the grades stand in ascending order, each once`]);
-  assert.deepEqual(realErrorsOf([[example, 'module_format_version: "0.9"', 'module_format_version: "0.4"']]), [`${example}:0: names the format version 0.4: it names 0.9, as format/VERSION has it, or it breaks manifest.format-version`]);
+  assert.deepEqual(realErrorsOf([[example, 'module_format_version: "0.10"', 'module_format_version: "0.4"']]), [`${example}:0: names the format version 0.4: it names 0.10, as format/VERSION has it, or it breaks manifest.format-version`]);
   const vector = "format/vectors/rules/course.grades/module-twice.yaml";
   assert.deepEqual(realErrorsOf([[vector, "module: example/early-grades\n  - grade: 2\n    module: example/early-grades", "module: example/early-grades\n  - grade: 2\n    module: example/later-grades"]]), [`${vector}:0: breaks no course.grades`]);
   assert.deepEqual(realErrorsOf([[vector, "title: A course\n", ""]]), [`${vector}:0: does not pass the schema of course: required at #: must have required property 'title'`]);
