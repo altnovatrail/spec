@@ -196,7 +196,7 @@ The last done epic is E53, [docs/plan/E53.md](docs/plan/E53.md).
 | [ ] | T847 | `spec`: бриф и макет урока 2 класса `shape-sums` | Claude | — | T818 |
 | [ ] | T848 | `spec`: бриф и макет урока 2 класса `number-puzzles` | Claude | — | T818 |
 | [x] | T849 | `spec`: бриф и макет урока 2 класса `rules` | Claude | — | T818 |
-| [ ] | T850 | `spec`: бриф и макет урока 2 класса `clocks` | Claude | — | T818 |
+| [x] | T850 | `spec`: бриф и макет урока 2 класса `clocks` | Claude | — | T818 |
 | [ ] | T851 | `spec`: бриф и макет урока 2 класса `calendar` | Claude | — | T818 |
 | [ ] | T852 | `spec`: бриф и макет урока 2 класса `cutting` | Claude | — | T818 |
 | [ ] | T853 | `spec`: бриф и макет урока 2 класса `posts-and-gaps` | Claude | — | T818 |
@@ -353,10 +353,6 @@ The last done epic is E53, [docs/plan/E53.md](docs/plan/E53.md).
 #### T848. `spec`: бриф и макет урока 2 класса `number-puzzles`
 
 Как T820: тема `number-puzzles`; вид 1 класса — `sums`, образец — бриф 1 класса `number-puzzles`.
-
-#### T850. `spec`: бриф и макет урока 2 класса `clocks`
-
-Как T820: тема `clocks`; вид 1 класса — `cycle`, образец — бриф 1 класса `clocks`.
 
 #### T851. `spec`: бриф и макет урока 2 класса `calendar`
 

@@ -183,7 +183,7 @@ For the session that writes the brief of a lesson of grade 2 of `olympiad-tasks-
 ### `clocks`
 
 - **Grade 1:** `cycle`, the dial of whole hours and half past, technique `count-in-order`.
-- **Step:** the long hand tells minutes in fives; past 55 minutes comes the next hour; a duration across an hour. Technique `count-in-order`. Key on "starts at 4:50, lasts 25 minutes": 1 tap the number the long hand points at (single choice); 2 a hop on each gap the long hand passes, five of them (`hop`); 3 single choice of the clock at the end; 4 the clock turned five minutes at a time (state).
+- **Step:** the long hand tells minutes in fives; past 55 minutes comes the next hour; a duration across an hour. Technique `count-in-order`. Key on "starts at 2:45, lasts 25 minutes", numbers of its own, not the source's example (brief `draft/lesson-2-clocks/`): 1 tap the number the long hand points at (single choice); 2 a hop on each gap the long hand passes, five of them (`hop`); 3 single choice of the clock at the end; 4 the clock turned five minutes at a time (state).
 - **Fork:** `past-sixty` — the hour kept as the long hand passes 12 —, played as the clock turned with and without the short hand moving on.
 - **Kind:** `cycle`, the dial.
 - **Lacks:** minutes.
@@ -381,7 +381,7 @@ The module's numbers go to 100; each kind's limits rise with its own work, and i
 
 ### `cycle`
 
-- Minutes — Key: the clock turned five minutes at a time, the short hand moving on as the long passes 12; any five-minute time; goals `later` and `earlier` in minutes, `how-long` in hours and minutes, its key `[h, m]`, `which` at any five minutes, `next` by minutes — `clocks`.
+- Minutes — Key: the clock turned five minutes at a time, the short hand moving on as the long passes 12; any five-minute time; goals `later` and `earlier` in minutes, `how-long` in hours and minutes, its key `[h, m]`, `which` at any five minutes, `next` by minutes; the minutes of the hops written past the rim; a turn past two hours refused in words; a supposition of an end with the hour kept, marked as one that does not fit — `clocks`.
 - The wheel of months, sheets with a month, the page's goal of how many of a day — Сам — `calendar`.
 
 ### `expr`
