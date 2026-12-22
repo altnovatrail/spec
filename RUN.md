@@ -179,7 +179,7 @@ The last done epic is E53, [docs/plan/E53.md](docs/plan/E53.md).
 | [x] | T834 | `widgets` + `modules`: урок 2 класса `patterns` | Claude | — | T822, T831, T887 |
 | [x] | T835 | `widgets` + `modules`: урок 2 класса `attributes` | Claude | — | T823, T831, T888 |
 | [x] | T836 | `widgets` + `modules`: урок 2 класса `lengths` | Claude | — | T824, T831, T889 |
-| [ ] | T837 | `widgets` + `modules`: урок 2 класса `figure-counting` | Claude | — | T825, T831, T889 |
+| [x] | T837 | `widgets` + `modules`: урок 2 класса `figure-counting` | Claude | — | T825, T831, T889 |
 | [x] | T838 | `widgets` + `modules`: урок 2 класса `pieces` | Claude | — | T826, T831, T892 |
 | [ ] | T839 | `widgets` + `modules`: урок 2 класса `layers` | Claude | — | T827, T831, T890 |
 | [x] | T840 | `widgets` + `modules`: урок 2 класса `mirror-and-turn` | Claude | — | T828, T831, T890, T892 |
@@ -238,10 +238,6 @@ The last done epic is E53, [docs/plan/E53.md](docs/plan/E53.md).
 | [ ] | T885 | Закрытие яруса трудных задач: гейт и стенд, без отгрузки | Claude | — | T876–T884 |
 | [x] | T901 | Все репозитории: Claude Code 2.1.354 в devcontainer — Opus 5.6 | Claude | — | — |
 | [ ] | T815 | Закрытие эпика: гейт, отгрузка, деплой, учёт, замер | я + Claude | — | T814, T885 |
-
-#### T837. `widgets` + `modules`: урок 2 класса `figure-counting`
-
-Как T832: тема `figure-counting`, бриф T825.
 
 #### T839. `widgets` + `modules`: урок 2 класса `layers`
 
