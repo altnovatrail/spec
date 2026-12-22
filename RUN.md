@@ -207,7 +207,7 @@ The last done epic is E53, [docs/plan/E53.md](docs/plan/E53.md).
 | [ ] | T857 | `widgets` + `modules`: урок 2 класса `ordering` | Claude | — | T846, T854, T894 |
 | [ ] | T858 | `widgets` + `modules`: урок 2 класса `shape-sums` | Claude | — | T847, T854, T886 |
 | [ ] | T859 | `widgets` + `modules`: урок 2 класса `number-puzzles` | Claude | — | T848, T854, T895 |
-| [ ] | T860 | `widgets` + `modules`: урок 2 класса `rules` | Claude | — | T849, T854, T896 |
+| [x] | T860 | `widgets` + `modules`: урок 2 класса `rules` | Claude | — | T849, T854, T896 |
 | [ ] | T861 | `widgets` + `modules`: урок 2 класса `clocks` | Claude | — | T850, T854, T897 |
 | [ ] | T862 | `widgets` + `modules`: урок 2 класса `calendar` | Claude | — | T851, T854, T897 |
 | [ ] | T863 | `widgets` + `modules`: урок 2 класса `cutting` | Claude | — | T852, T854, T892 |
@@ -273,10 +273,6 @@ The last done epic is E53, [docs/plan/E53.md](docs/plan/E53.md).
 #### T859. `widgets` + `modules`: урок 2 класса `number-puzzles`
 
 Как T832: тема `number-puzzles`, бриф T848.
-
-#### T860. `widgets` + `modules`: урок 2 класса `rules`
-
-Как T832: тема `rules`, бриф T849.
 
 #### T861. `widgets` + `modules`: урок 2 класса `clocks`
 
