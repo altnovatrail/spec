@@ -68,7 +68,7 @@ For the session that writes the brief of a lesson of grade 2 of `olympiad-tasks-
 - **Step:** rectangles, a square counted among them, turned squares, sizes to 20, listed by the line a shape starts from. Technique `list-in-order`. Key on a strip of four cells (10 rectangles) or a 2 × 2 window (9): 1 keep each rectangle from the first line (copies, as grade 1); 2 keep those from the second; 3 single choice of the total; 4 the rest kept in order (state).
 - **Fork:** `kind-too-narrow` — the long rectangles counted, the squares not —, on bands that lay sides and square corners.
 - **Kind:** `dots`, lines, paper with copies and bands, as grade 1.
-- **Lacks:** rectangles counted; numbers to 100; up to 20 copies kept on a phone.
+- **Lacks:** rectangles counted; the member `first` of the goal `count`; a band's check that rings the first corner that is not square. The lesson's numbers stay within 10 and its copies within 10 (brief `draft/lesson-2-figure-counting/`).
 - **Сам:** yes — lines (8), squared paper (6) and dot paper (2).
 
 ### `pieces`
@@ -317,7 +317,7 @@ The module's numbers go to 100; each kind's limits rise with its own work, and i
 | `sums` | every number 0–20, keys 0–80, magic sums 0–60, the core's domain 0–20 | 0–100 | `digits`, `number-puzzles`, `missing-digits` |
 | `bars` | 20 things a group and in all, 4 groups, keys 1–80 | 24 a group, 100 in all, 6 groups, keys to 100 | `compare-groups`, `equal-groups`, `legs-and-ears`, `ages` |
 | `expr` | tiles 0–20, boxes ±1–10 | tiles 0–100, boxes ±1–50 | `rules` |
-| `dots` | the box 0–20 | 0–100 | `lengths`, `figure-counting` |
+| `dots` | the box 0–20 | 0–100 | `lengths` |
 | `balance` | a pan's count 1–9 | 20 | `balance`, `shape-sums` |
 | `tree` | coins 1–20, prices and totals 1–20 | a coin of 50, to 100 | `coins` |
 | `cycle` | hops and counts of days ±20 | ±31 at least | `calendar` |
@@ -367,7 +367,7 @@ The module's numbers go to 100; each kind's limits rise with its own work, and i
 
 ### `dots`
 
-- Rectangles counted — Key: the goal `count` of `rectangle`, a square counted among them, on lines, paper and bands; up to 20 copies kept on a phone — `figure-counting`.
+- Rectangles counted — Key: the goal `count` of `rectangle`, a square counted among them, on lines, paper and bands; the member `first` of `count`; a band's check that rings the first corner that is not square — `figure-counting`.
 - The mode plane figure — Key: a figure of whole points, each side a part with its length ("9 cm", "?") and ticks for equal sides; the goals `perimeter` (ticked and opposite sides inferred) and `side-length` (a side from a total); a move writing a side's length; a move pushing a staircase's steps out to its long and tall sides; the perimeter of squared paper — `lengths`.
 
 ### `balance`
