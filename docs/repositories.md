@@ -237,7 +237,7 @@ What is not in `spec`: the code of the platform's services and libraries, the co
 1. **spec** — the vocabulary, decisions, privacy, architecture; then the module format v0, the package, the observation and the eval protocol.
 2. **.github** — the shared checks, before the first repository with code. The shared workflows for code come with the code they are checked on: the Go wrapper and the release with the first code of `module-kit`, the TypeScript wrapper with the first TypeScript code, that of `canvas`.
 3. **modules and module-kit:**
-   - the course Olympiad Maths, a module for each grade 1–6, grade 1 first, its tasks written by AI from the ideas of its topics;
+   - the course Olympiad Maths, a module for each grade 1–6, grade 1 first, then grade 2, its tasks written by AI from the ideas of its topics;
    - the CLI of `module-kit` checks the modules and builds the packages and the index, and the shared release workflow signs them.
 
    So the format v0 is checked at once on two subjects.

@@ -291,8 +291,9 @@ async function gateReleased(dir, repo, upstreams, deps, { licenses, builds }) {
 // the clone of spec; each repository's recipes in its own container, one repository after another:
 // beside another's suite, the browsers' tests of app and canvas pass their time limits.
 // Its record is .stand/gate.json, each repository's result by the head it checked. Ship's gate
-// takes each submodule at its link, atLink.
-export async function gate(named, repos, deps, { atLink = false } = {}) {
+// takes each submodule at its link, atLink. `place`, "first" or "last", is where the ship to come
+// puts spec, by its own --spec: last, no repository is gated as pinned to spec's next release.
+export async function gate(named, repos, deps, { atLink = false, place = null } = {}) {
   for (const repo of repos) checkRepo(repo);
   const { epic, dir } = epicOf(deps, named);
   const all = touchedOf(dir, deps, repos);
@@ -310,7 +311,7 @@ export async function gate(named, repos, deps, { atLink = false } = {}) {
   if (!atLink) {
     const changed = repos.length ? touchedOf(dir, deps) : all;
     const { rehearsalOf } = await import("./local.mjs");
-    rehearsal = rehearsalOf(dir, touched, changed, deps);
+    rehearsal = rehearsalOf(dir, touched, changed, deps, place);
     for (const up of new Set(Object.values(rehearsal).flat())) {
       if (git(deps, path.join(dir, up), ["status", "--porcelain", "--ignore-submodules=all"]).trim()) throw new Error(`${up} has changes not committed: its release is built here from its commits, as its release is`);
     }

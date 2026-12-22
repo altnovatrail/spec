@@ -36,6 +36,7 @@ export const UNREHEARSED = {
     canvas: "pin-canvas lays the release's generator into the container, by sudo, not into the tree",
     sim: "pin-sim reads the release's tag from GitHub",
   },
+  widgets: { spec: "pin-spec downloads the release of spec by its tag from GitHub itself" },
 };
 
 const readJson = (file) => {
@@ -64,13 +65,13 @@ export function specReleases(dir, deps) {
 
 // The upstreams whose next release a repository's gate plays, by the repository: each clone the epic
 // changed that the repository depends on and that ship will pin it to — with a gate, not pinned
-// yet, spec only where its release gives the others something —, by an edge a copy plays beyond
-// what the clone's gate has: of spec, a recipe of the repository's pins or the files of parts/ — its
+// yet, spec only where its release gives the others something, or as `place`, "first" or "last",
+// says for the ship to come —, by an edge a copy plays beyond what the clone's gate has: of spec, a recipe of the repository's pins or the files of parts/ — its
 // submodule the gate aligns in the clone, its packages the wiring lays at the next version —; of a
 // library, its npm package or a recipe of the pins.
-export function rehearsalOf(dir, repos, changed, deps) {
+export function rehearsalOf(dir, repos, changed, deps, place = null) {
   const pinned = pinnedOf(dir);
-  const spec = changed.includes("spec") && specReleases(dir, deps);
+  const spec = changed.includes("spec") && (place ? place === "first" : specReleases(dir, deps));
   return Object.fromEntries(
     repos.map((repo) => {
       const clone = path.join(dir, repo);

@@ -49,7 +49,10 @@ const ONE_PROJECT = new Set(["widgets"]);
 // The repositories with no Vitest, whose tests run by node --test: the files of their recipes,
 // globs node --test expands itself, skipping one that matches nothing. modules' tests of the recipes
 // read the just that runs them.
-export const NODE_TESTS = { modules: ["test/*.test.mjs", "tools/tasks/**/*.test.ts", "tools/widgets/**/*.test.ts"] };
+export const NODE_TESTS = {
+  modules: ["test/*.test.mjs", "tools/tasks/**/*.test.ts", "tools/widgets/**/*.test.ts"],
+  "picture-kit": ["test/**/*.test.ts"],
+};
 const INSTALL_MS = 30 * 60_000;
 const TEST_MS = 60 * 60_000;
 // How long serve waits for the stand: canvas's build, the modules' and the probe, each up to
