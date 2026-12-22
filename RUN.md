@@ -227,7 +227,7 @@ The last done epic is E53, [docs/plan/E53.md](docs/plan/E53.md).
 | [x] | T874 | `spec`: бриф и макет урока 2 класса `round` | Claude | — | T818 |
 | [x] | T875 | Автор смотрит макеты уроков трудных задач | я + Claude | — | T866–T874 |
 | [x] | T876 | `widgets` + `modules`: урок 2 класса `coins` | Claude | — | T866, T875, T896 |
-| [ ] | T877 | `widgets` + `modules`: урок 2 класса `legs-and-ears` | Claude | — | T867, T875, T899 |
+| [x] | T877 | `widgets` + `modules`: урок 2 класса `legs-and-ears` | Claude | — | T867, T875, T899 |
 | [x] | T878 | `widgets` + `modules`: урок 2 класса `who-has-what` | Claude | — | T868, T875, T898 |
 | [x] | T879 | `widgets` + `modules`: урок 2 класса `missing-digits` | Claude | — | T869, T875, T819 |
 | [x] | T880 | `widgets` + `modules`: урок 2 класса `enumeration` | Claude | — | T870, T875 |
@@ -256,10 +256,6 @@ The last done epic is E53, [docs/plan/E53.md](docs/plan/E53.md).
 - **Сделать:** `xrepo gate` тронутых репозиториев; брифы и макеты — к урокам, как они собраны; стенд `--ai` — каждый урок на `en` и `ru`, обход Playwright из контейнера `app`; найденное — правкой или строкой долга. Без отгрузки: она одна, T815.
 - **Как проверить:** гейт зелёный; отчёт обхода.
 - **Разделы:** T689, T717 (E38, E49) — образец.
-
-#### T877. `widgets` + `modules`: урок 2 класса `legs-and-ears`
-
-Как T832: тема `legs-and-ears`, бриф T867.
 
 #### T883. `widgets` + `modules`: урок 2 класса `ages`
 
