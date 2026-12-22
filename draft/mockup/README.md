@@ -668,7 +668,7 @@ The mockup is the look; the documents keep the behaviour. What the mockup shows 
 | Colours that fail the contrast above | WCAG 2.2 AA | `app` by its theme, `canvas` by its style properties; the table above |
 | A tooltip of CSS alone, which Escape does not dismiss | A tooltip that can be dismissed (WCAG 1.4.13) | `app`, `canvas` |
 | Two fixed sizes in absolute px, and on a computer Home's places and the cognitive map alone at the window's size | A layout from the width, down to 320 CSS px | `app`, `canvas`, by the rules of "Two sizes" above |
-| The sheet moves by dragging, with no buttons "Up", "Down", "Left" and "Right" | The same, and 2.5.7 a declared nonconformance | `canvas` drops the buttons and declares it, `app` names it on its page Accessibility (Д242) |
+| The sheet moves by dragging, with no buttons "Up", "Down", "Left" and "Right" | The same, and 2.5.7 a declared nonconformance | `canvas` drops the buttons and declares it, `app` names it on its page Accessibility |
 | The demo's first Check "Not yet", the second "Correct" | The program decides each verdict of a task of a module by the key, and the model's Check each verdict of a task from paper | Nobody: a convention of the demo |
 | The lesson Find it by its signs: its words of a sign laid out by a table of widths of one font, and its places taken from that layout | The widget and the tracing paper give their places as the screen lays them out | Nobody: `app` lays the statement's words as drawn and gives their boxes, and `canvas` reads those places |
 | The lesson Find it by its signs: «Call a grown-up» after four wrong tries, and «my pick» on the Box's card the Riddle chose | The documents name neither | `spec`, once the author has taken the look; then `app` |
