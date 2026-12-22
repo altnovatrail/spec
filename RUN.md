@@ -204,7 +204,7 @@ The last done epic is E53, [docs/plan/E53.md](docs/plan/E53.md).
 | [x] | T854 | Автор смотрит макеты уроков правил | я + Claude | — | T844–T853 |
 | [x] | T855 | `widgets` + `modules`: урок 2 класса `compare-groups` | Claude | — | T844, T854, T893 |
 | [ ] | T856 | `widgets` + `modules`: урок 2 класса `equal-groups` | Claude | — | T845, T854, T893 |
-| [ ] | T857 | `widgets` + `modules`: урок 2 класса `ordering` | Claude | — | T846, T854, T894 |
+| [x] | T857 | `widgets` + `modules`: урок 2 класса `ordering` | Claude | — | T846, T854, T894 |
 | [x] | T858 | `widgets` + `modules`: урок 2 класса `shape-sums` | Claude | — | T847, T854, T886 |
 | [ ] | T859 | `widgets` + `modules`: урок 2 класса `number-puzzles` | Claude | — | T848, T854, T895 |
 | [x] | T860 | `widgets` + `modules`: урок 2 класса `rules` | Claude | — | T849, T854, T896 |
@@ -257,10 +257,6 @@ The last done epic is E53, [docs/plan/E53.md](docs/plan/E53.md).
 #### T856. `widgets` + `modules`: урок 2 класса `equal-groups`
 
 Как T832: тема `equal-groups`, бриф T845.
-
-#### T857. `widgets` + `modules`: урок 2 класса `ordering`
-
-Как T832: тема `ordering`, бриф T846.
 
 #### T859. `widgets` + `modules`: урок 2 класса `number-puzzles`
 
