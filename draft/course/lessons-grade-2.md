@@ -113,10 +113,10 @@ For the session that writes the brief of a lesson of grade 2 of `olympiad-tasks-
 ### `paths`
 
 - **Grade 1:** `cells`, technique `draw`.
-- **Step:** a repeat frame runs its arrows its number of times; a program can end on the goal and still step on a rock. Technique `mark-off`. Key: 1 play the frame's first run, crossing out its run; 2 the runs left, each crossed out as played (state); 3 single choice of the program among strips; 4 cross out every arrow and run done.
+- **Step:** a repeat frame runs its arrows its number of times; a program can end on the goal and still step on a rock. Technique `mark-off`. Key, on one strip (brief `draft/lesson-2-paths/`): 1–2 walk the mouse beside the strip, judged on its trail; 3 single choice of the fruit it ends on; 4 cross out every arrow and run done, a frame's own arrows crossed out being the trap `frame-once`.
 - **Fork:** `ignored-condition` — a program that ends on the gift but steps on a rock, played as the option's strip, the walker stopped at the rock.
 - **Kind:** `cells`, the flat panel of ways.
-- **Lacks:** a frame's runs as parts.
+- **Lacks:** a frame's runs as parts; a move that plays an option's strip; `step` beside a strip with a frame.
 - **Off:** routes along a town's streets (6 tasks).
 - **Сам:** yes — grids (5) and programs (5).
 
@@ -361,7 +361,7 @@ The module's numbers go to 100; each kind's limits rise with its own work, and i
 - The pile drawn and played — Key: the leaves over the sheet, a leaf a part; a move `lift`, refused on a covered leaf; an order row to fill; a triangle leaf; the key `untold` where two orders fit — `layers` (the debt row Д51 of `widgets`).
 - Clear cards drawn — Key: a card a part, a shape in a square beside colours, a card turned over or a quarter before it is laid — `layers`, `mirror-and-turn` (Д51).
 - Letters on a card — Key: a sign `letter`, the scene's own letter in the lesson's language, laid left, middle or right and mirrored as a sign is — `mirror-and-turn`.
-- A frame's runs as parts — Key: each run of a repeat frame a part a tap crosses out — `paths`.
+- A frame's runs as parts — Key: each run of a repeat frame a part a tap crosses out, `run-<n>-<k>`; a move that plays an option's strip, for the Fork; `step` beside a strip with a frame — `paths`.
 - A pair of pieces — Key: `polyomino_fill` with a set and two pieces keying the pair; six pieces of six squares beside a board of 16 laid on a phone — `pieces`.
 - Options of 4 × 4 sheets laid on a phone — Key — `cutting`.
 

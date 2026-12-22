@@ -171,7 +171,7 @@ The last done epic is E53, [docs/plan/E53.md](docs/plan/E53.md).
 | [x] | T827 | `spec`: бриф и макет урока 2 класса `layers` | Claude | — | T818 |
 | [x] | T828 | `spec`: бриф и макет урока 2 класса `mirror-and-turn` | Claude | — | T818 |
 | [ ] | T829 | `spec`: бриф и макет урока 2 класса `views` | Claude | — | T818 |
-| [ ] | T830 | `spec`: бриф и макет урока 2 класса `paths` | Claude | — | T818 |
+| [x] | T830 | `spec`: бриф и макет урока 2 класса `paths` | Claude | — | T818 |
 | [ ] | T831 | Автор смотрит макеты уроков основ | я + Claude | — | T820–T830 |
 | [ ] | T832 | `widgets` + `modules`: урок 2 класса `balance` | Claude | — | T820, T831, T886, T887 |
 | [ ] | T833 | `widgets` + `modules`: урок 2 класса `digits` | Claude | — | T821, T831, T819 |
@@ -248,10 +248,6 @@ The last done epic is E53, [docs/plan/E53.md](docs/plan/E53.md).
 #### T829. `spec`: бриф и макет урока 2 класса `views`
 
 Как T820: тема `views`; вид 1 класса — `solids`, образец — бриф 1 класса `views`.
-
-#### T830. `spec`: бриф и макет урока 2 класса `paths`
-
-Как T820: тема `paths`; вид 1 класса — `cells`, образец — бриф 1 класса `paths`.
 
 #### T831. Автор смотрит макеты уроков основ
 
