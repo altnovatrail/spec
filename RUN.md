@@ -184,7 +184,7 @@ The last done epic is E53, [docs/plan/E53.md](docs/plan/E53.md).
 | [ ] | T839 | `widgets` + `modules`: урок 2 класса `layers` | Claude | — | T827, T831, T890 |
 | [ ] | T840 | `widgets` + `modules`: урок 2 класса `mirror-and-turn` | Claude | — | T828, T831, T890, T892 |
 | [x] | T841 | `widgets` + `modules`: урок 2 класса `views` | Claude | — | T829, T831, T891 |
-| [ ] | T842 | `widgets` + `modules`: урок 2 класса `paths` | Claude | — | T830, T831, T892 |
+| [x] | T842 | `widgets` + `modules`: урок 2 класса `paths` | Claude | — | T830, T831, T892 |
 | [ ] | T843 | Закрытие яруса основ: гейт и стенд, без отгрузки | Claude | — | T832–T842 |
 | [x] | T893 | `widgets`: `bars` I — пачки по десять, ряды строками, уравнять, упаковать и раздать | Claude | да | T818 |
 | [x] | T894 | `widgets`: `line` II — счёт с двух концов, обмены, цена разреза | Claude | — | T887 |
@@ -250,10 +250,6 @@ The last done epic is E53, [docs/plan/E53.md](docs/plan/E53.md).
 #### T840. `widgets` + `modules`: урок 2 класса `mirror-and-turn`
 
 Как T832: тема `mirror-and-turn`, бриф T828.
-
-#### T842. `widgets` + `modules`: урок 2 класса `paths`
-
-Как T832: тема `paths`, бриф T830.
 
 #### T843. Закрытие яруса основ: гейт и стенд
 
