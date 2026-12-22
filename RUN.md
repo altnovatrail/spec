@@ -199,7 +199,7 @@ The last done epic is E53, [docs/plan/E53.md](docs/plan/E53.md).
 | [x] | T849 | `spec`: бриф и макет урока 2 класса `rules` | Claude | — | T818 |
 | [x] | T850 | `spec`: бриф и макет урока 2 класса `clocks` | Claude | — | T818 |
 | [ ] | T851 | `spec`: бриф и макет урока 2 класса `calendar` | Claude | — | T818 |
-| [ ] | T852 | `spec`: бриф и макет урока 2 класса `cutting` | Claude | — | T818 |
+| [x] | T852 | `spec`: бриф и макет урока 2 класса `cutting` | Claude | — | T818 |
 | [x] | T853 | `spec`: бриф и макет урока 2 класса `posts-and-gaps` | Claude | — | T818 |
 | [ ] | T854 | Автор смотрит макеты уроков правил | я + Claude | — | T844–T853 |
 | [ ] | T855 | `widgets` + `modules`: урок 2 класса `compare-groups` | Claude | — | T844, T854, T893 |
@@ -303,10 +303,6 @@ The last done epic is E53, [docs/plan/E53.md](docs/plan/E53.md).
 #### T851. `spec`: бриф и макет урока 2 класса `calendar`
 
 Как T820: тема `calendar`; вид 1 класса — `cycle`, образец — бриф 1 класса `calendar`.
-
-#### T852. `spec`: бриф и макет урока 2 класса `cutting`
-
-Как T820: тема `cutting`; вид 1 класса — `cells`, образец — бриф 1 класса `cutting`.
 
 #### T854. Автор смотрит макеты уроков правил
 
