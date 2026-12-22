@@ -230,7 +230,7 @@ The last done epic is E53, [docs/plan/E53.md](docs/plan/E53.md).
 | [ ] | T877 | `widgets` + `modules`: урок 2 класса `legs-and-ears` | Claude | — | T867, T875, T899 |
 | [ ] | T878 | `widgets` + `modules`: урок 2 класса `who-has-what` | Claude | — | T868, T875, T898 |
 | [ ] | T879 | `widgets` + `modules`: урок 2 класса `missing-digits` | Claude | — | T869, T875, T819 |
-| [ ] | T880 | `widgets` + `modules`: урок 2 класса `enumeration` | Claude | — | T870, T875 |
+| [x] | T880 | `widgets` + `modules`: урок 2 класса `enumeration` | Claude | — | T870, T875 |
 | [ ] | T881 | `widgets` + `modules`: урок 2 класса `alternation` | Claude | — | T871, T875, T887 |
 | [ ] | T882 | `widgets` + `modules`: урок 2 класса `true-and-false` | Claude | — | T872, T875, T898 |
 | [ ] | T883 | `widgets` + `modules`: урок 2 класса `ages` | Claude | — | T873, T875, T899 |
@@ -292,10 +292,6 @@ The last done epic is E53, [docs/plan/E53.md](docs/plan/E53.md).
 #### T879. `widgets` + `modules`: урок 2 класса `missing-digits`
 
 Как T832: тема `missing-digits`, бриф T869.
-
-#### T880. `widgets` + `modules`: урок 2 класса `enumeration`
-
-Как T832: тема `enumeration`, бриф T870.
 
 #### T881. `widgets` + `modules`: урок 2 класса `alternation`
 
