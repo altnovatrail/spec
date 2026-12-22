@@ -93,6 +93,8 @@ The sheet, the tool bar, «Проверить», the verdicts and their rings, t
 
 Сам asks no move of the widget — its figure plays nothing, and a touch on its sheet goes to the pen —, so the debt row Д360 holds nothing of this lesson. `app` has «Пока не знаю», the chip «Ловушка» and `trap` on a fork's option, and nothing in it is missing beyond what the kind gives.
 
+**From the look at the mockup, approved by the author.** The ring of a side runs across its label, «15 см»: the label stands clear of the ring, in `dots`' layout or `canvas`' ring, and the lesson's task checks it on Ключ.
+
 ## Where the work falls
 
 The lesson is built in `widgets` — the plane figure, its moves and goals, the box to 100 — and `modules` — the scenes, the tasks of Сам, the class, the lesson and its Russian translation; `app` sends the widget's refusals in the interface's language, as for every kind. `spec`, `canvas`, `api` and `tutor` have nothing beyond this brief and its mockup.

@@ -77,6 +77,8 @@ Each is said here so that the tasks that build it plan it; none is decided by th
 
 `app`, `canvas`, `api` and `tutor` give the lesson everything else as they give grade 1's: the rings kept on step 4's scene by their parts, `highlight`, «Лист пуст» in the step's instruction, «Пока не знаю», the chip «Ловушка» alone over a step with no role, and on a phone a sheet that scrolls.
 
+**From the look at the mockup, approved by the author.** On the phone the row of pictures at step 4 of Ключ is cut by the sheet's foot: the step's view hides the row of pictures, answered at step 3, or the panel is laid lower, so that nothing stands half cut at 390 × 844.
+
 ## Where the work falls
 
 The lesson is built in `modules` (its lesson and its tasks); `app` takes Д360 when it is taken up; `spec` has nothing beyond this brief and its mockup, and `widgets`, `canvas`, `api` and `tutor` nothing at all.

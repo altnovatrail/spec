@@ -74,6 +74,8 @@ Each is said here so that the epics that build it plan it; none is decided by th
 
 The lesson leaves out on purpose the topic's trees, `branches`, and four of its circle tasks: the trees are another picture and another technique; `attributes-numbers-wrong-part-38` finds a number in the wrong part, a check of signs, not a count; `attributes-apples-pears-fewest-both` asks for a bound, not a count; `attributes-painting-singing-numbers` reads a circle from a picture whose every part is written, and `attributes-bike-scooter-neither` asks for the outside, both on the module's handwriting sheet with no scene of their own. Сам takes four tasks, one of each question the lesson teaches — a circle's count, "or" twice, once on cards, and the whole —, and the rest stay tasks of the module on the handwriting sheet, since a lesson gives one technique.
 
+**From the look at the mockup, approved by the author.** The tag of the whole, «18 детей», touches the label «кошка 10» on both sizes: `widgets` keeps the tag of the box clear of the circles' labels, and the lesson's task checks it on Ключ in both languages.
+
 ## Where the work falls
 
 The lesson is built in `widgets` — the mode two circles with `fill` and the fork's move — and in `modules`: `lessons/attributes.yaml`, the class `find-by-signs` rewritten for grade 2 and the four twins of Сам. What remains falls to `app` alone: the touches of Сам by Д360. `spec` has nothing beyond this brief and its mockup.

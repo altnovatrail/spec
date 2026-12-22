@@ -68,6 +68,8 @@ Each is said here so that the epics that build it plan it; none is decided by th
 4. **The verdict over the set on the phone** (`app`, to look at), as in grade 1's lesson: at 390 × 844 the verdict's plate on Ключ covers the second row of the set, which the child reaches by scrolling the sheet; where it hinders, the plate's layout in `app` changes.
 5. **Not in this lesson.** The tangram — the pool's three tasks of a gap in a picture of tangram pieces — stays on the handwriting sheet, with its pictures, until `cells` draws it, the debt row Д46 of `widgets`.
 
+**From the look at the mockup, approved by the author.** On the phone step 3 of Ключ asks for a pair out of six pieces while D, E and F lie under the sheet's foot: the lesson takes the kind's two lines of smaller cells for a set of six, and its task checks at 390 × 844 that all six are seen at once.
+
 ## Where the work falls
 
 - **`spec`**: nothing beyond this brief and its mockup.
