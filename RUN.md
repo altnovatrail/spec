@@ -190,7 +190,7 @@ The last done epic is E53, [docs/plan/E53.md](docs/plan/E53.md).
 | [x] | T895 | `widgets`: `sums` II — сетка сумм, стена из четырёх рядов, магические фигуры | Claude | — | T819 |
 | [ ] | T896 | `widgets`: `expr` и `tree` — удвоить и пополам; деньги до 100 и сдача | Claude | — | T818 |
 | [ ] | T897 | `widgets`: `cycle` — минуты, дни дальше 20, месяцы | Claude | — | T818 |
-| [ ] | T844 | `spec`: бриф и макет урока 2 класса `compare-groups` | Claude | — | T818 |
+| [x] | T844 | `spec`: бриф и макет урока 2 класса `compare-groups` | Claude | — | T818 |
 | [ ] | T845 | `spec`: бриф и макет урока 2 класса `equal-groups` | Claude | — | T818 |
 | [ ] | T846 | `spec`: бриф и макет урока 2 класса `ordering` | Claude | — | T818 |
 | [ ] | T847 | `spec`: бриф и макет урока 2 класса `shape-sums` | Claude | — | T818 |
@@ -326,10 +326,6 @@ The last done epic is E53, [docs/plan/E53.md](docs/plan/E53.md).
 - **Сделать:** по разделу `cycle` карты T818 — часы поворачиваются по пять минут, короткая стрелка идёт дальше, когда длинная проходит 12; любое время с шагом пять минут; цели `later` и `earlier` в минутах, `how-long` в часах и минутах с ключом `[ч, м]`, `which` и `next` по минутам; прыжки и счёт дней — до ±31; колесо месяцев, листки с месяцем, на странице — сколько таких дней (Сам).
 - **Как проверить:** `xrepo test widgets --epic e54`; `/code-review high`.
 - **Разделы:** карта T818 — `cycle`; Д63 `widgets`; брифы 1 класса `draft/lesson-clocks/`, `draft/lesson-calendar/`. Ждут: T861, T862.
-
-#### T844. `spec`: бриф и макет урока 2 класса `compare-groups`
-
-Как : тема `compare-groups`; вид 1 класса — `bars`, образец — бриф 1 класса `compare-groups`.
 
 #### T845. `spec`: бриф и макет урока 2 класса `equal-groups`
 
