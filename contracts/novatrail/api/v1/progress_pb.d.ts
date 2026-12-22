@@ -601,17 +601,15 @@ export declare type ModuleAbility = Message<"novatrail.api.v1.ModuleAbility"> & 
   level?: number | undefined;
 
   /**
-   * The low end of the band of uncertainty around `level`, 0–100: the same mean, of each skill's
-   * chance with its estimate less the square root of its uncertainty, as `SkillState.uncertainty`
-   * gives it. Absent beside an absent `level`.
+   * No longer used: a level is shown as a step, with no band around it. `api` gives none, and
+   * `app` reads none. The low end of the band of uncertainty around `level`, 0–100.
    *
    * @generated from field: optional int32 level_low = 6;
    */
   levelLow?: number | undefined;
 
   /**
-   * The high end of the band, 0–100: the same, with the estimate plus the square root of its
-   * uncertainty. Absent beside an absent `level`.
+   * No longer used, as `level_low`: the high end of the band.
    *
    * @generated from field: optional int32 level_high = 7;
    */

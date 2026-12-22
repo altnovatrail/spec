@@ -1141,12 +1141,10 @@ type ModuleAbility struct {
 	// the lowest it is taught at. Absent while no skill of the area has evidence, and while
 	// `task_count` is zero.
 	Level *int32 `protobuf:"varint,5,opt,name=level,proto3,oneof" json:"level,omitempty"`
-	// The low end of the band of uncertainty around `level`, 0–100: the same mean, of each skill's
-	// chance with its estimate less the square root of its uncertainty, as `SkillState.uncertainty`
-	// gives it. Absent beside an absent `level`.
+	// No longer used: a level is shown as a step, with no band around it. `api` gives none, and
+	// `app` reads none. The low end of the band of uncertainty around `level`, 0–100.
 	LevelLow *int32 `protobuf:"varint,6,opt,name=level_low,json=levelLow,proto3,oneof" json:"level_low,omitempty"`
-	// The high end of the band, 0–100: the same, with the estimate plus the square root of its
-	// uncertainty. Absent beside an absent `level`.
+	// No longer used, as `level_low`: the high end of the band.
 	LevelHigh *int32 `protobuf:"varint,7,opt,name=level_high,json=levelHigh,proto3,oneof" json:"level_high,omitempty"`
 	// The ability level at the start of the window of the indicators, midnight of its first day by
 	// the time zone of the request, by the state of the skills that the history replays then, as
