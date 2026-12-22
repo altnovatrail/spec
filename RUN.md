@@ -168,7 +168,7 @@ The last done epic is E53, [docs/plan/E53.md](docs/plan/E53.md).
 | [x] | T824 | `spec`: бриф и макет урока 2 класса `lengths` | Claude | — | T818 |
 | [x] | T825 | `spec`: бриф и макет урока 2 класса `figure-counting` | Claude | — | T818 |
 | [x] | T826 | `spec`: бриф и макет урока 2 класса `pieces` | Claude | — | T818 |
-| [ ] | T827 | `spec`: бриф и макет урока 2 класса `layers` | Claude | — | T818 |
+| [x] | T827 | `spec`: бриф и макет урока 2 класса `layers` | Claude | — | T818 |
 | [ ] | T828 | `spec`: бриф и макет урока 2 класса `mirror-and-turn` | Claude | — | T818 |
 | [ ] | T829 | `spec`: бриф и макет урока 2 класса `views` | Claude | — | T818 |
 | [ ] | T830 | `spec`: бриф и макет урока 2 класса `paths` | Claude | — | T818 |
@@ -282,10 +282,6 @@ The last done epic is E53, [docs/plan/E53.md](docs/plan/E53.md).
 #### T823. `spec`: бриф и макет урока 2 класса `attributes`
 
 Как T820: тема `attributes`; вид 1 класса — `cards`, образец — бриф 1 класса `attributes`.
-
-#### T827. `spec`: бриф и макет урока 2 класса `layers`
-
-Как T820: тема `layers`; урока 1 класса у темы нет — вид по карте T818.
 
 #### T828. `spec`: бриф и макет урока 2 класса `mirror-and-turn`
 
