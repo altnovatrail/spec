@@ -191,11 +191,11 @@ For the session that writes the brief of a lesson of grade 2 of `olympiad-tasks-
 
 ### `calendar`
 
-- **Grade 1:** `cycle`, the wheel of days, technique `count-in-order`.
-- **Step:** far counts — 30 days after today, three weeks on —; whole weeks land on the same day; after December comes January. Technique `count-in-order`. Key on "yesterday was Saturday the 6th; what day is 30 days after today?": 1 tap today on the wheel (single choice); 2 single choice of the whole weeks in 30 days; 3 a hop on each of the 2 days left; 4 the peg turned by «+7» and «+1» (state).
-- **Fork:** `stopped-early` — "30 days is four weeks" —, played as the peg moved 28 and 30.
+- **Grade 1:** `cycle`, the wheel of days, technique `look-for-pattern`.
+- **Step:** far counts — 30 days after today, three weeks on —; whole weeks land on the same day; after December comes January. Technique `look-for-pattern`. Key on "yesterday was Thursday; what day is 25 days after today?", numbers of its own, not the source's example (brief `draft/lesson-2-calendar/`): 1 tap today on the wheel (single choice); 2 the whole weeks in 25 days, picked in the panel and played by the peg; 3 a hop on each of the 4 days left; 4 the peg hopped by «+7» and «+1» (state).
+- **Fork:** `stopped-early` — a month of 31 days "is four weeks" —, played as the peg moved 28, 30 and 31.
 - **Kind:** `cycle`, the wheel of days; the page for Сам.
-- **Lacks:** counts past 20 days; months, for Сам.
+- **Lacks:** counts past 20 days, their whole weeks folded into one cell each; months, for Сам.
 - **Сам:** yes — pages now; far counts once the wheel takes them.
 
 ### `cutting`
@@ -382,6 +382,7 @@ The module's numbers go to 100; each kind's limits rise with its own work, and i
 ### `cycle`
 
 - Minutes — Key: the clock turned five minutes at a time, the short hand moving on as the long passes 12; any five-minute time; goals `later` and `earlier` in minutes, `how-long` in hours and minutes, its key `[h, m]`, `which` at any five minutes, `next` by minutes; the minutes of the hops written past the rim; a turn past two hours refused in words; a supposition of an end with the hour kept, marked as one that does not fit — `clocks`.
+- Days past 20 — Key and Fork: the peg to 31 days from its start; a long count's whole weeks folded, a cell of the strip each, only the days left hopped and numbered round the wheel; the refusal past 31 in words — `calendar`.
 - The wheel of months, sheets with a month, the page's goal of how many of a day — Сам — `calendar`.
 
 ### `expr`
