@@ -45,7 +45,7 @@ For the session that writes the brief of a lesson of grade 2 of `olympiad-tasks-
 ### `attributes`
 
 - **Grade 1:** `cards`, technique `mark-off` — the table of signs.
-- **Step:** two signs at once in two overlapping circles: the middle belongs to both, two totals count the middle twice, "or" counts a thing with both once. Technique `middle-first`. Key on "20 children, 11 a cat, 8 a dog, 6 neither: how many both?": 1 ring the middle region (single choice); 2 fill one circle's count from the box; 3 single choice of the middle's count; 4 every region's number written (state).
+- **Step:** two signs at once in two overlapping circles: the middle belongs to both, two totals count the middle twice, "or" counts a thing with both once. Technique `middle-first`. Key on numbers of its own, not the source's example (brief `draft/lesson-2-attributes/`: 18 children, a cat 10, a dog 7, 4 outside): 1 ring the middle region; 2 ring the 14 inside the circles; 3 single choice of the middle's count, 3 (17 the trap `double-count`); 4 every region's number written, middle first (state). No number is written before the middle is known.
 - **Fork:** `double-count` — 11 + 8 with the middle twice —, options as moves that lay each region's count.
 - **Kind:** `cards`, the mode two circles.
 - **Lacks:** two circles.
