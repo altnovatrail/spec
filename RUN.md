@@ -233,7 +233,7 @@ The last done epic is E53, [docs/plan/E53.md](docs/plan/E53.md).
 | [x] | T880 | `widgets` + `modules`: урок 2 класса `enumeration` | Claude | — | T870, T875 |
 | [x] | T881 | `widgets` + `modules`: урок 2 класса `alternation` | Claude | — | T871, T875, T887 |
 | [x] | T882 | `widgets` + `modules`: урок 2 класса `true-and-false` | Claude | — | T872, T875, T898 |
-| [ ] | T883 | `widgets` + `modules`: урок 2 класса `ages` | Claude | — | T873, T875, T899 |
+| [x] | T883 | `widgets` + `modules`: урок 2 класса `ages` | Claude | — | T873, T875, T899 |
 | [ ] | T884 | `widgets` + `modules`: урок 2 класса `round` | Claude | — | T874, T875, T900 |
 | [ ] | T885 | Закрытие яруса трудных задач: гейт и стенд, без отгрузки | Claude | — | T876–T884 |
 | [x] | T901 | Все репозитории: Claude Code 2.1.354 в devcontainer — Opus 5.6 | Claude | — | — |
@@ -252,10 +252,6 @@ The last done epic is E53, [docs/plan/E53.md](docs/plan/E53.md).
 - **Сделать:** `xrepo gate` тронутых репозиториев; брифы и макеты — к урокам, как они собраны; стенд `--ai` — каждый урок на `en` и `ru`, обход Playwright из контейнера `app`; найденное — правкой или строкой долга. Без отгрузки: она одна, T815.
 - **Как проверить:** гейт зелёный; отчёт обхода.
 - **Разделы:** T689, T717 (E38, E49) — образец.
-
-#### T883. `widgets` + `modules`: урок 2 класса `ages`
-
-Как T832: тема `ages`, бриф T873.
 
 #### T884. `widgets` + `modules`: урок 2 класса `round`
 
