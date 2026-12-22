@@ -221,7 +221,7 @@ The last done epic is E53, [docs/plan/E53.md](docs/plan/E53.md).
 | [x] | T868 | `spec`: бриф и макет урока 2 класса `who-has-what` | Claude | — | T818 |
 | [x] | T869 | `spec`: бриф и макет урока 2 класса `missing-digits` | Claude | — | T818 |
 | [x] | T870 | `spec`: бриф и макет урока 2 класса `enumeration` | Claude | — | T818 |
-| [ ] | T871 | `spec`: бриф и макет урока 2 класса `alternation` | Claude | — | T818 |
+| [x] | T871 | `spec`: бриф и макет урока 2 класса `alternation` | Claude | — | T818 |
 | [ ] | T872 | `spec`: бриф и макет урока 2 класса `true-and-false` | Claude | — | T818 |
 | [ ] | T873 | `spec`: бриф и макет урока 2 класса `ages` | Claude | — | T818 |
 | [ ] | T874 | `spec`: бриф и макет урока 2 класса `round` | Claude | — | T818 |
@@ -296,10 +296,6 @@ The last done epic is E53, [docs/plan/E53.md](docs/plan/E53.md).
 - **Сделать:** `xrepo gate` тронутых репозиториев; брифы и макеты — к урокам, как они собраны; стенд `--ai` — каждый урок на `en` и `ru`, обход Playwright из контейнера `app`; найденное — правкой или строкой долга. Без отгрузки: она одна, T815.
 - **Как проверить:** гейт зелёный; отчёт обхода.
 - **Разделы:** T689, T717 (E38, E49) — образец.
-
-#### T871. `spec`: бриф и макет урока 2 класса `alternation`
-
-Как T820: тема `alternation`; вид 1 класса — `line`, образец — бриф 1 класса `alternation`.
 
 #### T872. `spec`: бриф и макет урока 2 класса `true-and-false`
 
