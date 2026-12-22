@@ -219,7 +219,7 @@ The last done epic is E53, [docs/plan/E53.md](docs/plan/E53.md).
 | [x] | T866 | `spec`: бриф и макет урока 2 класса `coins` | Claude | — | T818 |
 | [x] | T867 | `spec`: бриф и макет урока 2 класса `legs-and-ears` | Claude | — | T818 |
 | [ ] | T868 | `spec`: бриф и макет урока 2 класса `who-has-what` | Claude | — | T818 |
-| [ ] | T869 | `spec`: бриф и макет урока 2 класса `missing-digits` | Claude | — | T818 |
+| [x] | T869 | `spec`: бриф и макет урока 2 класса `missing-digits` | Claude | — | T818 |
 | [ ] | T870 | `spec`: бриф и макет урока 2 класса `enumeration` | Claude | — | T818 |
 | [ ] | T871 | `spec`: бриф и макет урока 2 класса `alternation` | Claude | — | T818 |
 | [ ] | T872 | `spec`: бриф и макет урока 2 класса `true-and-false` | Claude | — | T818 |
@@ -349,10 +349,6 @@ The last done epic is E53, [docs/plan/E53.md](docs/plan/E53.md).
 #### T868. `spec`: бриф и макет урока 2 класса `who-has-what`
 
 Как T820: тема `who-has-what`; вид 1 класса — `logic`, образец — бриф 1 класса `who-has-what`.
-
-#### T869. `spec`: бриф и макет урока 2 класса `missing-digits`
-
-Как T820: тема `missing-digits`; урока 1 класса у темы нет — вид по карте T818.
 
 #### T870. `spec`: бриф и макет урока 2 класса `enumeration`
 
