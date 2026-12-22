@@ -211,7 +211,7 @@ The last done epic is E53, [docs/plan/E53.md](docs/plan/E53.md).
 | [x] | T861 | `widgets` + `modules`: урок 2 класса `clocks` | Claude | — | T850, T854, T897 |
 | [x] | T862 | `widgets` + `modules`: урок 2 класса `calendar` | Claude | — | T851, T854, T897 |
 | [x] | T863 | `widgets` + `modules`: урок 2 класса `cutting` | Claude | — | T852, T854, T892 |
-| [ ] | T864 | `widgets` + `modules`: урок 2 класса `posts-and-gaps` | Claude | — | T853, T854, T894 |
+| [x] | T864 | `widgets` + `modules`: урок 2 класса `posts-and-gaps` | Claude | — | T853, T854, T894 |
 | [ ] | T865 | Закрытие яруса правил: гейт и стенд, без отгрузки | Claude | — | T855–T864 |
 | [x] | T898 | `widgets`: `logic` — больше подсказок и таблички правды | Claude | да | T818 |
 | [x] | T899 | `widgets`: `bars` II — двенадцать голов, шесть ног, год для всех | Claude | — | T893 |
@@ -245,10 +245,6 @@ The last done epic is E53, [docs/plan/E53.md](docs/plan/E53.md).
 - **Сделать:** `xrepo gate` тронутых репозиториев; брифы и макеты — к урокам, как они собраны; стенд `--ai` — каждый урок на `en` и `ru`, обход Playwright из контейнера `app`; найденное — правкой или строкой долга. Без отгрузки: она одна, T815.
 - **Как проверить:** гейт зелёный; отчёт обхода.
 - **Разделы:** T689, T717 (E38, E49) — образец.
-
-#### T864. `widgets` + `modules`: урок 2 класса `posts-and-gaps`
-
-Как T832: тема `posts-and-gaps`, бриф T853.
 
 #### T865. Закрытие яруса правил: гейт и стенд
 
