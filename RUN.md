@@ -174,7 +174,7 @@ The last done epic is E53, [docs/plan/E53.md](docs/plan/E53.md).
 | [x] | T829 | `spec`: бриф и макет урока 2 класса `views` | Claude | — | T818 |
 | [x] | T830 | `spec`: бриф и макет урока 2 класса `paths` | Claude | — | T818 |
 | [x] | T831 | Автор смотрит макеты уроков основ | я + Claude | — | T820–T830 |
-| [ ] | T832 | `widgets` + `modules`: урок 2 класса `balance` | Claude | — | T820, T831, T886, T887 |
+| [x] | T832 | `widgets` + `modules`: урок 2 класса `balance` | Claude | — | T820, T831, T886, T887 |
 | [x] | T833 | `widgets` + `modules`: урок 2 класса `digits` | Claude | — | T821, T831, T819 |
 | [x] | T834 | `widgets` + `modules`: урок 2 класса `patterns` | Claude | — | T822, T831, T887 |
 | [x] | T835 | `widgets` + `modules`: урок 2 класса `attributes` | Claude | — | T823, T831, T888 |
@@ -238,13 +238,6 @@ The last done epic is E53, [docs/plan/E53.md](docs/plan/E53.md).
 | [ ] | T885 | Закрытие яруса трудных задач: гейт и стенд, без отгрузки | Claude | — | T876–T884 |
 | [ ] | T901 | Все репозитории: Claude Code 2.1.354 в devcontainer — Opus 5.6 | Claude | — | — |
 | [ ] | T815 | Закрытие эпика: гейт, отгрузка, деплой, учёт, замер | я + Claude | — | T814, T885 |
-
-#### T832. `widgets` + `modules`: урок 2 класса `balance`
-
-- **Цель:** урок `balance` в `olympiad-tasks-2` на двух языках.
-- **Сделать:** в `widgets` — что бриф T820 записал виду, с векторами и тестами; `lessons/balance.yaml` модуля `olympiad-tasks-2` по брифу — сцены — векторы `widgets` один в один, Сам — задачи на виджете, класс урока, приёмы шкатулки; русский — конвейером перевода и словарём `modules`; гейт `modules`, сборка.
-- **Как проверить:** `xrepo test widgets --epic e54`, `xrepo test modules --epic e54`; `/code-review high`.
-- **Разделы:** бриф T820; T671, T693 (E38, E49) — образец.
 
 #### T837. `widgets` + `modules`: урок 2 класса `figure-counting`
 
