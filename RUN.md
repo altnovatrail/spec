@@ -165,7 +165,7 @@ The last done epic is E53, [docs/plan/E53.md](docs/plan/E53.md).
 | [ ] | T821 | `spec`: бриф и макет урока 2 класса `digits` | Claude | — | T818 |
 | [ ] | T822 | `spec`: бриф и макет урока 2 класса `patterns` | Claude | — | T818 |
 | [ ] | T823 | `spec`: бриф и макет урока 2 класса `attributes` | Claude | — | T818 |
-| [ ] | T824 | `spec`: бриф и макет урока 2 класса `lengths` | Claude | — | T818 |
+| [x] | T824 | `spec`: бриф и макет урока 2 класса `lengths` | Claude | — | T818 |
 | [x] | T825 | `spec`: бриф и макет урока 2 класса `figure-counting` | Claude | — | T818 |
 | [ ] | T826 | `spec`: бриф и макет урока 2 класса `pieces` | Claude | — | T818 |
 | [ ] | T827 | `spec`: бриф и макет урока 2 класса `layers` | Claude | — | T818 |
@@ -312,10 +312,6 @@ The last done epic is E53, [docs/plan/E53.md](docs/plan/E53.md).
 #### T823. `spec`: бриф и макет урока 2 класса `attributes`
 
 Как T820: тема `attributes`; вид 1 класса — `cards`, образец — бриф 1 класса `attributes`.
-
-#### T824. `spec`: бриф и макет урока 2 класса `lengths`
-
-Как T820: тема `lengths`; урока 1 класса у темы нет — вид по карте T818.
 
 #### T826. `spec`: бриф и макет урока 2 класса `pieces`
 
