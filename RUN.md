@@ -231,7 +231,7 @@ The last done epic is E53, [docs/plan/E53.md](docs/plan/E53.md).
 | [x] | T878 | `widgets` + `modules`: урок 2 класса `who-has-what` | Claude | — | T868, T875, T898 |
 | [x] | T879 | `widgets` + `modules`: урок 2 класса `missing-digits` | Claude | — | T869, T875, T819 |
 | [x] | T880 | `widgets` + `modules`: урок 2 класса `enumeration` | Claude | — | T870, T875 |
-| [ ] | T881 | `widgets` + `modules`: урок 2 класса `alternation` | Claude | — | T871, T875, T887 |
+| [x] | T881 | `widgets` + `modules`: урок 2 класса `alternation` | Claude | — | T871, T875, T887 |
 | [x] | T882 | `widgets` + `modules`: урок 2 класса `true-and-false` | Claude | — | T872, T875, T898 |
 | [ ] | T883 | `widgets` + `modules`: урок 2 класса `ages` | Claude | — | T873, T875, T899 |
 | [ ] | T884 | `widgets` + `modules`: урок 2 класса `round` | Claude | — | T874, T875, T900 |
@@ -260,10 +260,6 @@ The last done epic is E53, [docs/plan/E53.md](docs/plan/E53.md).
 #### T877. `widgets` + `modules`: урок 2 класса `legs-and-ears`
 
 Как T832: тема `legs-and-ears`, бриф T867.
-
-#### T881. `widgets` + `modules`: урок 2 класса `alternation`
-
-Как T832: тема `alternation`, бриф T871.
 
 #### T883. `widgets` + `modules`: урок 2 класса `ages`
 
