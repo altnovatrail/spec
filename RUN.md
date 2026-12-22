@@ -203,7 +203,7 @@ The last done epic is E53, [docs/plan/E53.md](docs/plan/E53.md).
 | [x] | T853 | `spec`: бриф и макет урока 2 класса `posts-and-gaps` | Claude | — | T818 |
 | [x] | T854 | Автор смотрит макеты уроков правил | я + Claude | — | T844–T853 |
 | [x] | T855 | `widgets` + `modules`: урок 2 класса `compare-groups` | Claude | — | T844, T854, T893 |
-| [ ] | T856 | `widgets` + `modules`: урок 2 класса `equal-groups` | Claude | — | T845, T854, T893 |
+| [x] | T856 | `widgets` + `modules`: урок 2 класса `equal-groups` | Claude | — | T845, T854, T893 |
 | [x] | T857 | `widgets` + `modules`: урок 2 класса `ordering` | Claude | — | T846, T854, T894 |
 | [x] | T858 | `widgets` + `modules`: урок 2 класса `shape-sums` | Claude | — | T847, T854, T886 |
 | [x] | T859 | `widgets` + `modules`: урок 2 класса `number-puzzles` | Claude | — | T848, T854, T895 |
@@ -249,10 +249,6 @@ The last done epic is E53, [docs/plan/E53.md](docs/plan/E53.md).
 - **Сделать:** `xrepo gate` тронутых репозиториев; брифы и макеты — к урокам, как они собраны; стенд `--ai` — каждый урок на `en` и `ru`, обход Playwright из контейнера `app`; найденное — правкой или строкой долга. Без отгрузки: она одна, T815.
 - **Как проверить:** гейт зелёный; отчёт обхода.
 - **Разделы:** T689, T717 (E38, E49) — образец.
-
-#### T856. `widgets` + `modules`: урок 2 класса `equal-groups`
-
-Как T832: тема `equal-groups`, бриф T845.
 
 #### T864. `widgets` + `modules`: урок 2 класса `posts-and-gaps`
 
