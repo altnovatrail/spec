@@ -217,7 +217,7 @@ The last done epic is E53, [docs/plan/E53.md](docs/plan/E53.md).
 | [x] | T899 | `widgets`: `bars` II — двенадцать голов, шесть ног, год для всех | Claude | — | T893 |
 | [ ] | T900 | `widgets`: `line` III — кольцо: напротив, считалка, тарелка | Claude | — | T894 |
 | [x] | T866 | `spec`: бриф и макет урока 2 класса `coins` | Claude | — | T818 |
-| [ ] | T867 | `spec`: бриф и макет урока 2 класса `legs-and-ears` | Claude | — | T818 |
+| [x] | T867 | `spec`: бриф и макет урока 2 класса `legs-and-ears` | Claude | — | T818 |
 | [ ] | T868 | `spec`: бриф и макет урока 2 класса `who-has-what` | Claude | — | T818 |
 | [ ] | T869 | `spec`: бриф и макет урока 2 класса `missing-digits` | Claude | — | T818 |
 | [ ] | T870 | `spec`: бриф и макет урока 2 класса `enumeration` | Claude | — | T818 |
@@ -353,10 +353,6 @@ The last done epic is E53, [docs/plan/E53.md](docs/plan/E53.md).
 - **Сделать:** по разделу `line` карты T818 — цель и подсказка `opposite` на кольце; считалка (`nth-out`, `last-left`) с `cross_out`, повёрнутая тарелка (`after`), невидимое кольцо с хордами, места, куда прыгун попал на кольце (Сам).
 - **Как проверить:** `xrepo test widgets --epic e54`; `/code-review high`.
 - **Разделы:** карта T818 — `line`; Д63 `widgets`. Ждут: T884.
-
-#### T867. `spec`: бриф и макет урока 2 класса `legs-and-ears`
-
-Как T820: тема `legs-and-ears`; вид 1 класса — `bars`, образец — бриф 1 класса `legs-and-ears`.
 
 #### T868. `spec`: бриф и макет урока 2 класса `who-has-what`
 
