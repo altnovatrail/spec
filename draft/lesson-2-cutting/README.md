@@ -66,7 +66,7 @@ The sheet, the tool bar, «Проверить», the verdicts and their rings, t
 Each is said here so that the epics that build it plan it; none is decided by this brief. `cells` has all the lesson asks of it, four copies of a sheet of 4 by 4 on a phone's panel of 298 among it: the flat panel, its things — a strawberry, a tulip and a tomato are of the kind's pictures —, a part's letter, walls, the options' cuts hidden, drawn, tapped or laid with no tap, a cut by touch, the sketch, the goals `parts_alike`, `parts_alike_cells` and `cut_as`, `lay_on` of a part of the sheet, and `highlight` on a cut, a cell and a letter. The format, `module-kit`, `canvas` and `app` have the marks, the state, the forks of words and of moves in any stage with `trap` on an option, and the interface in the profile's language. A finger that bounces on step 4 does no harm: the panel ignores a second tap on the same side within 300 ms. What is left:
 
 1. **The copies on the narrowest phones** (`app`, to look at). The copies lie beside the cake down to a panel 270 wide; on a phone 360 wide the panel may be narrower, and then they lie under the cake in one line and the sheet scrolls to their letters. Where it hinders, a step whose taps are the options opens with the sheet scrolled to them.
-2. **Not in this lesson.** Half squares, shading and dot paper — the seven tasks of the pool named with Сам, where the map counts four — stay on the handwriting sheet, with their pictures, until `cells` draws them, the debt row Д46 of `widgets`.
+2. **Not in this lesson.** Half squares, shading and dot paper — the seven tasks named with Сам — stay on the handwriting sheet, with their pictures, until `cells` draws them, the debt row Д46 of `widgets`.
 
 ## Where the work falls
 

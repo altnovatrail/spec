@@ -4,7 +4,7 @@ A brief and a mockup for an interactive lesson of the course "Olympiad Maths", g
 
 What a lesson on the sheet is, in any kind, is the decision log's entry on the lesson on the sheet; which marks a tap puts, which parts take them and a single choice are the entry on the taps of a lesson's step; what every widget kind must give a lesson is the entry on `widgets`; how a step's marks are put and judged is the format's check `marks`. This brief says what this lesson asks beyond them, and it follows the lesson as built, `lessons/enumeration.yaml` of `modules`' `olympiad-tasks-2` on `widgets`' kind `tree`. Which topic of grade 2 stands on which kind, and what each lesson waits on, is [the map of the lessons of grade 2](../course/lessons-grade-2.md).
 
-The map's draft of Ключ has two rides, three places and two toys, the tree grown in two steps, by places and then by toys. This lesson departs from it in two ways:
+Ключ is not two rides, three places and two toys, the tree grown in two steps, by places and then by toys, for two reasons:
 - **The numbers.** Two, three and two make 12, the answer of three tasks of the module, one of them on the very same numbers of things; and a tree of twelve rows does not stand on the sheet whole while the child taps it. Ключ has two, two and two: eight rows, all in sight on both devices.
 - **The steps.** On a panel of ways the widget has neither undo nor a move that folds a node, so a step that expects the tree half grown is a dead end for a child who tapped one node too far. The tree is grown whole in one step, on which every tap leads to the state expected; the step it frees reads one end of a branch as one story, which grade 1's lesson does not ask.
 

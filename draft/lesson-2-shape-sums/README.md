@@ -70,7 +70,7 @@ The sheet, the tool bar, «Проверить», the verdicts and their rings, t
 
 **Touches in Сам**, the debt row Д360: until `app` widens its rule to `balance`, a touch on the sheet of a task whose answer is a choice goes to the pen, so the panel's taps of Сам's tasks wait; the answer's buttons work.
 
-Everything else the lesson asked is built: in `widgets`, a term taken away in a row, the supposition of a number, shown while the row of options is hidden too, the word «не сходится» beside a row it breaks, the shapes of rows with no colour's mark, and the lesson's scenes among the vectors of `balance`, `shape-sums-2-riddle`, `shape-sums-2-key`, `shape-sums-2-fork` and `shape-sums-2-box-<slug>` for each task of Сам; in `modules`, the lesson, its four tasks of Сам, its class and its Russian. The map's four shapes over four rows are not there (Д86 `widgets`), and no task of this Сам needs them.
+Everything else the lesson asked is built: in `widgets`, a term taken away in a row, the supposition of a number, shown while the row of options is hidden too, the word «не сходится» beside a row it breaks, the shapes of rows with no colour's mark, and the lesson's scenes among the vectors of `balance`, `shape-sums-2-riddle`, `shape-sums-2-key`, `shape-sums-2-fork` and `shape-sums-2-box-<slug>` for each task of Сам; in `modules`, the lesson, its four tasks of Сам, its class and its Russian. Four shapes over four rows are not there (Д86 `widgets`), and no task of this Сам needs them.
 
 The lesson leaves out on purpose the take of a shape off both sides as a step — Сам's third task means it, and the tutor may play it by its handle —, and a "?" that is a sum of shapes, which the pool's tasks ask on the handwriting sheet.
 
