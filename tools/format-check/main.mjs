@@ -16,6 +16,7 @@ import { INDEX_FILE, INDEX_MODULES, LESSON_LEAKS, PACKAGE_FILE, PACKAGE_MODULE, 
 import { hasPage, usePage } from "./page.mjs";
 import { useAreas } from "./package.mjs";
 import { KNOWN_SKILLS } from "./readinglist.mjs";
+import { REFERENCE_RULES } from "./references.mjs";
 import { INDEX_PART } from "./index.mjs";
 import { COURSE_PART } from "./course.mjs";
 import { listFolder, readLayout } from "./module.mjs";
@@ -110,6 +111,9 @@ export function checkFormat(root) {
   readIcons(root, schemas, report);
   readAnchorTitles(root, schemas, report);
   const { rules, layout } = readFormatText(root, schemas, report);
+  // A trial format may have none of the rules by which one part names what another has, as its schemas
+  // have none of the fields that they read: a module is held to those that the text lists.
+  schemas.forms.isListed = (id) => rules?.some((rule) => rule.id === id) ?? false;
   checkCases(root, files, { rules, layout, version, schemas }, report);
 
   errors.sort((a, b) => byCodeUnits(a.file, b.file) || a.line - b.line || byCodeUnits(a.message, b.message));
@@ -210,7 +214,8 @@ function readVersion(root, report) {
 // common's local_id and media_path, by which the layout's <id> and module.media read names, or null
 // when common has no such definition that compiled: then they go unchecked; describedOnly(value,
 // term), the values of a part that JSON by a schema the format does not hold fills, which
-// module.widget-numbers reads; and the widget protocol's validators of widgetValidators. openView holds byName and schemaAt, what the open view is built
+// module.widget-numbers reads; the widget protocol's validators of widgetValidators; and
+// isListed(id), whether the text lists a rule, once it is read. openView holds byName and schemaAt, what the open view is built
 // from. checkKinds is the enum of the task's $defs/check/properties/kind, or null when it has none;
 // enums the enums area, subject, glyph and colour of common, each null when it has none.
 function readSchemas(root, names, version, report) {
@@ -730,6 +735,7 @@ function readVectorFiles(at, dir) {
       const part = partOf(folder.name);
       const only = { yaml: { onlyFile: "a case of a YAML rule is a file, <case>.yaml: the rule is a file's" }, [MODULE]: { onlyFolder: "a case of a rule of a whole module is a folder laid out as a module, <case>/" } };
       const onlyFolders = {
+        ...Object.fromEntries(REFERENCE_RULES.map((rule) => [rule, { onlyFolder: `a case of ${rule} is a folder laid out as a module, <case>/: the rule spans the parts of a module` }])),
         [LESSON_LEAKS]: { onlyFolder: `a case of ${LESSON_LEAKS} is a folder laid out as a module, <case>/: the rule spans a lesson and its tasks` },
         ...Object.fromEntries(SCENE_VECTORS_RULES.map((rule) => [rule, { onlyFolder: `a case of ${rule} is a folder laid out as a module, <case>/: the rule spans a task and its scene vectors` }])),
         [KNOWN_SKILLS]: { onlyFolder: `a case of ${KNOWN_SKILLS} is a folder laid out as a module, <case>/: the rule spans a reading list and the skill graph` },

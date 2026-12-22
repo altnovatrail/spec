@@ -32,7 +32,7 @@ const ID_EXTENSION = /^\.[a-z0-9]+$/;
 const NO_PART = "—";
 // A name in a path of the layout: what a file name of a module may be, with no "." first.
 const NAME = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
-const MEDIA = "media";
+export const MEDIA = "media";
 // The folder of the widget kinds' files, and the three files of a kind, by the end of their names.
 export const WIDGETS = "widgets";
 export const WIDGET_FILES = { bundle: ".html", bundle_file: ".bundle.json", handles: ".handles.json" };

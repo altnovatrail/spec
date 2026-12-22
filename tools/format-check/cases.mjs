@@ -7,8 +7,9 @@ import { markdownTree } from "../docs-check/markdown.mjs";
 import { byCodeUnits } from "../shared.mjs";
 import { BUNDLE_INDEX_RULES, COURSE_INDEX_RULES, INDEX_PART, INDEX_RULES, indexFormProblems, indexOf } from "./index.mjs";
 import { COURSE_PART, COURSE_RULES, courseBreaches } from "./course.mjs";
+import { REFERENCE_RULES, referenceBreaches } from "./references.mjs";
 import { READING_LIST_FILE_RULES, READING_LIST_PART, READING_LIST_RULES, readingListBreaches } from "./readinglist.mjs";
-import { MANIFEST_PART, MODULE_RULES, VERSION_FIELD, VERSION_RULE, exampleBreaches, fixedSetBreaches, idOf, kindsOf, widgetBreaches, widgetNumberBreaches, listFolder, listModule, mediaBreaches, placeFiles, textBreaches, versionProblem } from "./module.mjs";
+import { MANIFEST_PART, MEDIA, MODULE_RULES, VERSION_FIELD, VERSION_RULE, exampleBreaches, fixedSetBreaches, idOf, kindsOf, widgetBreaches, widgetNumberBreaches, listFolder, listModule, mediaBreaches, placeFiles, textBreaches, versionProblem } from "./module.mjs";
 import { canonicalBytes, canonicalTextOrNull, digestOf } from "./canonical.mjs";
 import { differenceOf, openViewOf } from "./openview.mjs";
 import { canonicalViewOf, memberOf, packageOf, tiersOf } from "./package.mjs";
@@ -46,7 +47,10 @@ const SCENE_VECTORS_RULE = "task.scene-vectors";
 // The rules whose cases hold a task and its scene vectors, and so are laid out as modules.
 export const SCENE_VECTORS_RULES = [SCENE_VECTORS_RULE, "task.state-predicate"];
 // A case of one of these breaks it, and a case of any other rule breaks none of them.
-const IMPLEMENTED_RULES = [...TASK_RULES, ...LESSON_RULES, LESSON_LEAKS, SCENE_VECTORS_RULE, ...READING_LIST_RULES];
+const IMPLEMENTED_RULES = [...TASK_RULES, ...LESSON_RULES, LESSON_LEAKS, SCENE_VECTORS_RULE, ...READING_LIST_RULES, ...REFERENCE_RULES];
+
+// Every rule that format-check holds a module, a course or a build to.
+export const HELD_RULES = [...YAML_RULES, ...MODULE_RULES, VERSION_RULE, ...IMPLEMENTED_RULES, ...COURSE_RULES, ...INDEX_RULES, ...COURSE_INDEX_RULES, ...BUNDLE_INDEX_RULES, ...VERSION_RULES];
 
 // The rules, from the rows of each table whose first column is headed ID, and the module layout, from
 // the one table headed Path; other tables are neither, whatever their first cells look like.
@@ -250,6 +254,7 @@ function readModuleCase(folder, { rule, layout, validatorOf, version, forms }) {
     }
   }
   const files = [...rows].filter(([, row]) => row).map(([file]) => file);
+  values.media = new Set(files.filter((file) => file.startsWith(`${MEDIA}/`)).map((file) => file.slice(MEDIA.length + 1)));
   breaches.push(...mediaBreaches(folder, files, forms), ...textBreaches(folder, listing.files));
   // A fixed set is told by its manifest and its tasks, each read from a file that passed its schema.
   // So are its examples.
@@ -269,7 +274,7 @@ function readModuleCase(folder, { rule, layout, validatorOf, version, forms }) {
     if (Object.keys(translated.members).length) members.translations = translated.members;
   } else for (const rule of [TRANSLATIONS_RULE, TEXTS_RULE]) unchecked.add(rule);
   problems.push(...wholeModuleProblems(breaches, rule, unchecked));
-  if (values.partsOk) problems.push(...moduleRuleProblems([values, ...(translated?.languages ?? [])], rule, values.tasks.length ? validatorOf(TASK_PART) : undefined));
+  if (values.partsOk) problems.push(...moduleRuleProblems([values, ...(translated?.languages ?? [])], rule, { validateTask: values.tasks.length ? validatorOf(TASK_PART) : undefined, isListed: forms.isListed }));
   const part = rule === null ? null : partOf(rule);
   if (part !== null && part !== "yaml" && part !== "module" && !parts.has(part)) {
     problems.push({ file: "", line: 0, message: `holds no file of the part ${part}, whose rule ${rule} it is a case of` });
@@ -1217,9 +1222,9 @@ const READING_LIST_FILE = `${READING_LIST_PART}.yaml`;
 // The same for the tasks, the lessons and the reading list of a case laid out as a module, with its
 // manifest, its trap catalog, its technique catalog, its class catalog, its solving steps, its memo
 // and its skill graph: one of them breaks the rule of the case.
-function moduleRuleProblems(views, rule, validateTask) {
+function moduleRuleProblems(views, rule, checks) {
   const own = IMPLEMENTED_RULES.includes(rule) ? rule : null;
-  const files = views.flatMap((view) => moduleRuleFiles(view, validateTask));
+  const files = views.flatMap((view) => moduleRuleFiles(view, checks));
   const problems = [];
   let ownBroken = false;
   for (const { file, breaches } of files) {
@@ -1232,8 +1237,9 @@ function moduleRuleProblems(views, rule, validateTask) {
 
 // The files of one view of a module — the module itself, or the module in the language of a
 // translation, its files named by their translations — each with the rules format-check implements
-// that it breaks: { file, breaches }.
-function moduleRuleFiles({ tasks, lessons, sceneVectors, manifest, traps, techniques, classes, memo, "solving-steps": solvingSteps, "skill-graph": skillGraph, [READING_LIST_PART]: readingList, fileOf = (file) => file }, validateTask) {
+// that it breaks: { file, breaches }; of the rules by which one part names what another has, those that
+// the text lists, by isListed.
+function moduleRuleFiles({ tasks, lessons, sceneVectors, manifest, traps, techniques, classes, memo, "solving-steps": solvingSteps, "skill-graph": skillGraph, [READING_LIST_PART]: readingList, media, fileOf = (file) => file }, { validateTask, isListed }) {
   const parts = leakPartsOf(manifest, traps, techniques, solvingSteps, classes, memo);
   const expanded = tasks.map(({ file, id, task }) => ({ file, id, ...expandedOf(task, parts, validateTask) }));
   const onState = new Set(tasks.filter(({ task }) => answeredByState(task)).map(({ id }) => id));
@@ -1243,11 +1249,14 @@ function moduleRuleFiles({ tasks, lessons, sceneVectors, manifest, traps, techni
   }
   const orphans = sceneVectors.filter(({ id }) => !onState.has(id)).map(({ file, id }) => ({ file, breaches: new Map([[SCENE_VECTORS_RULE, `no task ${id} of the module has an answer slot bound widget`]]) }));
   const byId = new Map(expanded.map(({ id, tasks: theirs }) => [id, theirs]));
+  const references = referenceBreaches({ manifest, skillGraph, traps, techniques, classes, memo, lessons, media, tasks: expanded.map(({ file, id, tasks: instances }, at) => ({ file, id, task: tasks[at].task, instances })) })
+    .map(({ file, breaches }) => ({ file, breaches: new Map([...breaches].filter(([rule]) => isListed(rule))) }));
   const files = [
     ...expanded.map(({ file, breaches }) => ({ file, breaches })),
     ...lessons.map(({ file, lesson }) => ({ file, breaches: new Map([...lessonRuleBreaches(lesson), ...(lessonLeaks(lesson, byId, { techniques, classes }) ? [[LESSON_LEAKS, null]] : [])]) })),
     ...(readingList ? [{ file: READING_LIST_FILE, breaches: readingListBreaches(readingList, skillGraph ?? null) }] : []),
     ...orphans,
+    ...references,
   ];
   return files.map(({ file, breaches }) => ({ file: fileOf(file), breaches }));
 }

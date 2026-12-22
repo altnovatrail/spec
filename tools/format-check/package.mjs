@@ -8,7 +8,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { byCodeUnits } from "../shared.mjs";
 import { canonicalBytes, descriptorOf, digestOf } from "./canonical.mjs";
-import { LICENSE, MANIFEST_PART, NOTICE, VERSION_FIELD, WIDGETS, WIDGET_FILES } from "./module.mjs";
+import { LICENSE, MANIFEST_PART, MEDIA, NOTICE, VERSION_FIELD, WIDGETS, WIDGET_FILES } from "./module.mjs";
 import { resultsOf, templateOf } from "./templates.mjs";
 
 // The members of a canonical view that no part of the layout gives: the tier and the area of each
@@ -20,9 +20,8 @@ const TASKS = "tasks";
 // The member that the files of scene-vectors/ would stand under.
 const OUTSIDE_THE_PACKAGE = "scene-vectors";
 const INSTANCES = "instances";
-const MEDIA = "media";
 // An anchor skill of the shared taxonomy, core.<name>, counts for no tier.
-const isAnchor = (id) => id.startsWith("core.");
+export const isAnchor = (id) => id.startsWith("core.");
 
 // The fallback area of each subject, by its code, as format/areas.yaml gives it: set once for a run
 // by useAreas, as the page is, and null when the run has no closed list of areas.

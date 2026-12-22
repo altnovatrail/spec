@@ -817,6 +817,13 @@ test("the lessons of a case laid out as a module are checked against lesson.no-l
   );
 });
 
+test("a case of a rule between the parts of a module is a folder, never a file, which would go unchecked", () => {
+  expectEach(
+    [["format/README.md", "| `sample.known-tag` |", "| `task.known-band` | A rule between parts. |\n| `sample.known-tag` |"], ["format/vectors/rules/task.known-band/a-case.yaml", null, "id: seven\n"]],
+    [/task\.known-band\/a-case\.yaml:0: a case of task\.known-band is a folder laid out as a module, <case>\/: the rule spans the parts of a module$/, /README\.md:\d+: task\.known-band has no test vectors/],
+  );
+});
+
 // The vectors of the leak check.
 
 const LEAK = "format/vectors/leaks/whole-number.yaml";
@@ -1189,6 +1196,23 @@ function realErrorsWith(change) {
   }
 }
 
+test("the modules of the examples and of the vectors are held to the rules between parts that no case of theirs shows", () => {
+  const example = "format/examples/module/valid/with-tasks";
+  const version = `${VERSIONS}/task-added/module`;
+  const rungs = /\nrung_templates: .*\n/;
+  const errors = realErrorsWith((root) => {
+    fs.rmSync(path.join(root, example, "media/pictures/dots-3-by-3.png"));
+    const file = path.join(root, version, "manifest.yaml");
+    const text = fs.readFileSync(file, "utf8");
+    assert.match(text, rungs);
+    fs.writeFileSync(file, text.replace(rungs, "\n"));
+  });
+  assert.deepEqual(errors, [
+    `${example}/tasks/dots-in-rows.yaml:0: breaks task.known-pictures, #/statement/1/picture: pictures/dots-3-by-3.png is no file of the module in media/`,
+    `${version}/manifest.yaml:0: breaks manifest.rung-templates, #: the module has a task, and the manifest no rung_templates`,
+  ]);
+});
+
 test("on spec's own vectors, a digest is of the open view of its instance, and of its task's", () => {
   // Two attempts of one template whose instances differ in what is open: swapping their digests is
   // found on each, so the digest is the instance's, not the template's.
@@ -1414,7 +1438,10 @@ test("a vector of versions holds module/, published/ and version.yaml, and every
   assert.deepEqual(realErrorsWith((root) => fs.rmSync(path.join(root, at("title-changed"), "published/1.0.0"), { recursive: true })), [`${at("title-changed")}/published:0: published/ holds a folder for each published version of the module, at least one`]);
   assert.deepEqual(realErrorsWith((root) => fs.renameSync(path.join(root, at("title-changed"), "published/1.0.0"), path.join(root, at("title-changed"), "published/0.9.0"))), [`${at("title-changed")}/published/0.9.0:0: holds the version 1.0.0: a folder of published/ is named by the version it holds`]);
   assert.deepEqual(realErrorsOf([[`${at("title-changed")}/published/1.0.0/manifest.yaml`, "id: example/versions", "id: example/other"]]), [`${at("title-changed")}/published/1.0.0:0: is a version of example/other, and module/ of example/versions: every version of a case is of one module`]);
-  const solver = realErrorsWith((root) => fs.cpSync(path.join(root, "format/vectors/packages/with-solver/module/tasks"), path.join(root, at("task-added"), "module/tasks"), { recursive: true }));
+  const solver = realErrorsWith((root) => {
+    fs.rmSync(path.join(root, at("task-added"), "module"), { recursive: true });
+    fs.cpSync(path.join(root, "format/vectors/packages/with-solver/module"), path.join(root, at("task-added"), "module"), { recursive: true });
+  });
   assert.deepEqual(solver, [`${at("task-added")}/module:0: the template number-thought-of has a solver: spec runs none, so a module of a vector of versions has no solver`]);
   assert.deepEqual(realErrorsWith((root) => fs.rmSync(path.join(root, "format/schemas/version-vector.schema.json"))), [`${VERSIONS}:0: no schema version-vector.schema.json for the vectors of versions of a module`]);
 });

@@ -1,5 +1,6 @@
-// The tests of the mockup's runtime, its states, its page and its server. They draw the sources of
-// draft/mockup/ as they are, under jsdom: spec's container has no browser.
+// The tests of the mockup's runtime, its page, its server and what its screens do; every state drawn
+// on each device is in states-<device>.test.mjs. They draw the sources of draft/mockup/ as they are, under
+// jsdom: spec's container has no browser.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -13,14 +14,11 @@ import YAML from "yaml";
 import { readMarks } from "../../format-check/marks.mjs";
 import { App, Clock, compileTemplate, parseSource } from "../runtime.mjs";
 import { STATES, chain, reach } from "../states.mjs";
-import { BOARDS, devicesOf, start, sourceLoader } from "../page.mjs";
+import { BOARDS, start, sourceLoader } from "../page.mjs";
 import { FOLDERS, ROOT, createServer, fileOf, main, portOf, servedFiles } from "../serve.mjs";
+import { SOURCES, drawState, page, readSource } from "./draw.mjs";
 
-const SOURCES = path.join(ROOT, "draft", "mockup");
 const README = path.join(SOURCES, "README.md");
-const readSource = async (name) => fs.readFileSync(path.join(SOURCES, `${name}.dc.html`), "utf8");
-
-const page = (html = "") => new JSDOM(`<!doctype html><html><head></head><body><div id="frame"></div>${html}</body></html>`, { url: "http://127.0.0.1/tools/mockup/" });
 
 // A source of its own, written in the test: the template, the class and its props.
 const source = (template, code, props = "{}") => `<x-dc>\n<helmet><style>.x{}</style></helmet>\n${template}\n</x-dc>\n<script type="text/x-dc" data-dc-script data-props='${props}'>\n${code}\n</script>`;
@@ -34,16 +32,6 @@ async function mountOwn(files, name = "A", props = {}) {
   });
   const inst = await app.mount(name, doc.getElementById("frame"), props);
   return { dom, doc, app, inst, frame: doc.getElementById("frame") };
-}
-
-async function drawState(name, device) {
-  const dom = page();
-  const doc = dom.window.document;
-  const app = new App(doc, readSource);
-  await app.mount(BOARDS[device], doc.getElementById("frame"));
-  app.settle();
-  reach(app, app.find("Main")[0].comp, name);
-  return { doc, app, frame: doc.getElementById("frame") };
 }
 
 // The names of the states in the table "Screens and states" of draft/mockup/README.md.
@@ -222,26 +210,12 @@ test("the next step of Key opens with the question clean and its signs under the
   assert.deepEqual([...new Set(lit)].sort(), ["horns", "no-hat"], "both under the marker");
 });
 
-for (const device of Object.keys(BOARDS)) {
-  test(`every state draws on the ${device}: what it shows, and nothing left of the template`, async (t) => {
-    for (const state of STATES.filter((s) => devicesOf(s).includes(device))) {
-      await t.test(state.name, async () => {
-        const { doc, app, frame } = await drawState(state.name, device);
-        // Each state is a window of its own, closed once read: jsdom lets a closed window go only on a turn of the event loop,
-        // which the steps, all microtasks, never give, so that without the turn the states of the three devices outgrow the heap.
-        try {
-          assert.deepEqual([...app.missing], [], "every {{…}} has its value");
-          assert.ok(!frame.innerHTML.includes("{{"), "no {{ is left in the drawing");
-          assert.ok(frame.textContent.replace(/\s+/g, " ").includes(state.shows), `it shows «${state.shows}»`);
-          if (state.slice === "later") assert.equal(app.find("Main")[0].comp.state.slice, "later");
-        } finally {
-          doc.defaultView.close();
-          await new Promise((resolve) => setImmediate(resolve));
-        }
-      });
-    }
-  });
-}
+// A device whose file is missing would have no state drawn: each has states-<device>.test.mjs.
+test("every device has the file of tests that draws its states", () => {
+  const drawn = fs.readdirSync(import.meta.dirname).filter((name) => /^states-.*\.test\.mjs$/.test(name));
+  assert.deepEqual(drawn, Object.keys(BOARDS).map((device) => `states-${device}.test.mjs`).sort());
+  for (const device of Object.keys(BOARDS)) assert.match(fs.readFileSync(path.join(import.meta.dirname, `states-${device}.test.mjs`), "utf8"), new RegExp(`^everyStateDraws\\("${device}"\\);$`, "m"));
+});
 
 // The children's profiles: three at most, the same count on both devices in place of the card to add, a place freed by a
 // deletion; the owner's mark lights Create the profile, under the gist of parent-consent's version 2, word for word; and a

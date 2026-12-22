@@ -174,7 +174,6 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
 .nt-phone .ph-rowsep{display:none!important}
 .nt-phone .ph-askw{display:none}
 .nt-phone .ph-ask{width:44px;padding:0!important}
-.nt-phone .ph-stepcard{max-height:172px!important}
 .nt-phone .ph-endcard{left:16px!important;right:16px!important;width:auto!important;margin-left:0!important}
 .nt-phone .ph-mode{right:12px!important}
 .nt-phone .ph-report{max-height:none!important}
@@ -776,9 +775,6 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
         <span role="img" aria-label="{{l.b0.lab}}" style="width: 56px; height: 44px; border-radius: 10px; box-shadow: {{l.b0.sh}}; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 500; color: #0058B8">{{l.b0.v}}</span>
         <span style="font-size: 20px; color: #3A3A3C">r</span>
         <span role="img" aria-label="{{l.b1.lab}}" style="width: 56px; height: 44px; border-radius: 10px; box-shadow: {{l.b1.sh}}; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 500; color: #0058B8">{{l.b1.v}}</span>
-        <sc-if value="{{l.hasRead}}" hint-placeholder-val="{{ false }}">
-          <span style="flex: 1 0 auto; display: flex; justify-content: flex-end; align-items: center; gap: 5px; font-size: 13px; font-weight: 500; color: {{l.fg}}"><sc-if value="{{l.ok}}" hint-placeholder-val="{{ false }}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#248A3D" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></sc-if><sc-if value="{{l.no}}" hint-placeholder-val="{{ false }}"><span style="width: 7px; height: 7px; border-radius: 4px; background: #C93400"></span></sc-if>{{l.read}}</span>
-        </sc-if>
       </div>
     </sc-for>
     <sc-if value="{{les.wbParts}}" hint-placeholder-val="{{ false }}">
@@ -916,9 +912,6 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
       <button onClick="{{area.del}}" style="height: 44px; padding: 0 14px; font-size: 14px; font-weight: 600; color: #D70015">Delete</button>
     </div>
   </sc-if>
-  <sc-for list="{{les.marks}}" as="k" hint-placeholder-count="0">
-    <div role="img" aria-label="{{k.label}}" style="position: absolute; left: {{k.x}}px; top: {{k.y}}px; width: {{k.w}}px; height: {{k.h}}px; border-radius: 12px; box-shadow: 0 0 0 2.5px #FF9F0A; pointer-events: none"></div>
-  </sc-for>
   <!-- "Show where": after "Not yet", the line marker under the whole line of the first mistake in the learner's own strokes,
        over them by multiply, so that the ink stays as it is; nothing is corrected. Its tap opens the hint's pop-over. -->
   <sc-for list="{{lineMark}}" as="k" hint-placeholder-count="0">
@@ -1407,57 +1400,6 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
       <button onClick="{{grown.off}}" style="flex: none; height: 44px; padding: 0 14px; border-radius: 22px; background: #FFFFFF; box-shadow: inset 0 0 0 0.5px rgba(0,0,0,0.16); font-size: 13.5px; font-weight: 600; color: #8A3B00">Turn off</button>
     </div>
     </sc-if>
-    <!-- "Step by step": the module's solving steps, the program's, without AI; "Step done" never reads the work (concepts 7; R05 app). -->
-    <sc-if value="{{les.stepShow}}" hint-placeholder-val="{{ false }}">
-    <div class="ph-stepcard" tabindex="0" role="region" aria-label="The step" style="flex: none; max-height: 330px; overflow-y: auto; margin: 10px 12px 0; padding: 4px 4px 12px 14px; border-radius: 18px; background: #FFFFFF; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.08), 0 1px 3px rgba(0,0,0,0.05); display: flex; flex-direction: column; gap: 8px">
-      <div style="display: flex; align-items: center; gap: 2px">
-        <button onClick="{{les.toggleSteps}}" aria-expanded="{{les.stepsOpen}}" style="flex: 1; min-width: 0; min-height: 48px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; text-align: left; line-height: 1.2">
-          <span style="display: flex; align-items: center; gap: 3px; font-size: 11.5px; font-weight: 600; color: #6E6E73">{{les.stepOf}}<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#6E6E73" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></span>
-          <span style="font-size: 15px; font-weight: 600">{{les.step.t}}</span>
-        </button>
-        <button class="ib tip tip-bl" aria-label="Read aloud" data-tip="Read aloud" onClick="{{les.readStep}}" style="flex: none; color: #0071E3"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"></path><path d="M15.5 9.2a4 4 0 0 1 0 5.6M18.2 6.6a7.6 7.6 0 0 1 0 10.8"></path></svg></button>
-      </div>
-      <sc-if value="{{les.stepsOpen}}" hint-placeholder-val="{{ false }}">
-        <div role="list" aria-label="Steps" style="display: flex; flex-direction: column; margin: -4px 8px 2px 0; padding: 4px; border-radius: 14px; background: rgba(118,118,128,0.08)">
-          <sc-for list="{{les.stepList}}" as="x" hint-placeholder-count="4">
-            <div role="listitem" style="display: flex">
-            <button onClick="{{x.go}}" disabled="{{x.off}}" aria-current="{{x.cur}}" style="flex: 1; min-height: 44px; display: flex; align-items: center; gap: 10px; padding: 4px 8px; border-radius: 10px; text-align: left; background: {{x.bg}}">
-              <span style="flex: none; width: 22px; height: 22px; border-radius: 11px; background: {{x.nb}}; color: {{x.nf}}; font-size: 11.5px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{x.n}}</span>
-              <span style="flex: 1; font-size: 13.5px; font-weight: 500">{{x.t}}</span>
-              <span style="font-size: 11.5px; color: #6E6E73">{{x.cap}}</span>
-            </button>
-            </div>
-          </sc-for>
-        </div>
-      </sc-if>
-      <div style="margin-right: 10px; font-size: 13.5px; line-height: 1.4; color: #3A3A3C">{{les.step.d}}</div>
-      <sc-if value="{{les.giveGivens}}" hint-placeholder-val="{{ false }}">
-        <div style="display: flex; flex-direction: column; gap: 6px; margin-right: 10px">
-          <span style="font-size: 11.5px; font-weight: 600; color: #6E6E73">What we know</span>
-          <sc-for list="{{les.givens}}" as="g" hint-placeholder-count="2">
-            <button aria-pressed="{{g.on}}" onClick="{{g.tick}}" style="min-height: 44px; padding: 8px 12px 8px 10px; border-radius: 14px; display: flex; align-items: flex-start; gap: 8px; text-align: left; font-size: 13px; line-height: 1.35; background: {{g.bg}}; box-shadow: {{g.sh}}"><span style="flex: none; width: 18px; height: 18px; border-radius: 9px; margin-top: 1px; box-shadow: {{g.ring}}; background: {{g.dot}}; display: flex; align-items: center; justify-content: center"><sc-if value="{{g.on}}" hint-placeholder-val="{{ false }}"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></sc-if></span>{{g.t}}</button>
-          </sc-for>
-          <span style="margin-top: 2px; font-size: 11.5px; font-weight: 600; color: #6E6E73">What to find</span>
-          <sc-for list="{{les.unknown}}" as="g" hint-placeholder-count="1">
-            <button aria-pressed="{{g.on}}" onClick="{{g.tick}}" style="min-height: 44px; padding: 8px 12px 8px 10px; border-radius: 14px; display: flex; align-items: flex-start; gap: 8px; text-align: left; font-size: 13px; line-height: 1.35; background: {{g.bg}}; box-shadow: {{g.sh}}"><span style="flex: none; width: 18px; height: 18px; border-radius: 9px; margin-top: 1px; box-shadow: {{g.ring}}; background: {{g.dot}}; display: flex; align-items: center; justify-content: center"><sc-if value="{{g.on}}" hint-placeholder-val="{{ false }}"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></sc-if></span>{{g.t}}</button>
-          </sc-for>
-        </div>
-      </sc-if>
-      <sc-if value="{{les.giveTech}}" hint-placeholder-val="{{ false }}">
-        <span style="margin-bottom: -2px; font-size: 11.5px; font-weight: 600; color: #6E6E73">Techniques</span>
-        <div role="list" aria-label="Techniques" style="display: flex; flex-direction: column; gap: 6px; margin-right: 10px">
-          <sc-for list="{{les.techs}}" as="q" hint-placeholder-count="2">
-            <div role="listitem" style="padding: 8px 12px; border-radius: 12px; background: rgba(0,113,227,0.06)"><div style="font-size: 13px; font-weight: 600">{{q.t}}</div><div style="margin-top: 2px; font-size: 12.5px; line-height: 1.35; color: #3A3A3C">{{q.d}}</div></div>
-          </sc-for>
-        </div>
-      </sc-if>
-      <sc-if value="{{les.exitLine}}" hint-placeholder-val="{{ false }}"><span style="margin-right: 10px; font-size: 12px; color: #6E6E73">{{les.exitLine}}</span></sc-if>
-      <sc-if value="{{les.stepDoneShow}}" hint-placeholder-val="{{ false }}">
-        <button onClick="{{les.stepDone}}" aria-disabled="{{les.stepDoneOff}}" style="align-self: flex-start; height: 44px; padding: 0 18px; border-radius: 22px; background: {{les.sdBtn.bg}}; color: {{les.sdBtn.fg}}; font-size: 14px; font-weight: 600">Step done</button>
-      </sc-if>
-    </div>
-    </sc-if>
-
     <!-- The conversation, newest at the bottom: column-reverse keeps it scrolled down. -->
     <div tabindex="0" role="region" aria-label="Conversation" style="flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column-reverse; padding: 0 12px">
       <div style="display: flex; flex-direction: column; gap: 6px; padding: 10px 0 8px">
@@ -1606,7 +1548,7 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
 
 <!-- ============ A lesson: the row and the segments ============ -->
 <sc-if value="{{les.any}}" hint-placeholder-val="{{ false }}">
-  <div class="glass ph-row {{barCls}}" style="position: absolute; left: {{les.rowX}}px; bottom: 16px; transform: translateX(-50%); height: 56px; border-radius: 28px; padding: 6px; box-sizing: border-box; display: flex; align-items: center; gap: 4px; white-space: nowrap">
+  <div class="glass ph-row {{barCls}}" style="position: absolute; left: 597px; bottom: 16px; transform: translateX(-50%); height: 56px; border-radius: 28px; padding: 6px; box-sizing: border-box; display: flex; align-items: center; gap: 4px; white-space: nowrap">
     <!-- The tutor's Ask opens the panel from the row, as on a task from paper; it leaves the row while the panel is open. -->
     <sc-if value="{{rowAsk}}" hint-placeholder-val="{{ true }}">
       <button class="tip tip-t ph-ask" aria-label="{{askName}}" data-tip="{{askName}}" aria-expanded="{{chatOpen}}" onClick="{{openChat}}" style="position: relative; flex: none; height: 44px; min-width: 44px; padding: 0 16px 0 12px; border-radius: 22px; background: rgba(0,113,227,0.10); color: #0071E3; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 14px; font-weight: 600"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5h14a2 2 0 0 1 2 2v8.5a2 2 0 0 1-2 2h-7.5L7 20.5V17H5a2 2 0 0 1-2-2V6.5a2 2 0 0 1 2-2z"></path><path d="M8 10.8h.01M12 10.8h.01M16 10.8h.01" stroke-width="2.8"></path></svg><span class="ph-askw">{{askWord}}</span><sc-if value="{{unread}}" hint-placeholder-val="{{ false }}"><span style="position: absolute; right: 2px; top: 2px; width: 10px; height: 10px; border-radius: 5px; background: #FF3B30; box-shadow: 0 0 0 2px #FFFFFF"></span></sc-if></button>
@@ -1796,14 +1738,13 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
 
 <!-- The program's verdict: a card while the tutor's panel is closed, and a line in it while it is open (R148). -->
   <sc-if value="{{vShow}}" hint-placeholder-val="{{ false }}">
-    <div class="glass nt-up ph-verdict {{vCls}}" style="position: absolute; left: {{vX}}; bottom: {{vB}}px; transform: translateX(-50%); width: 460px; border-radius: 22px; padding: 12px 12px 12px 14px; box-sizing: border-box; display: flex; align-items: center; gap: 12px; background: rgba(255,255,255,0.92)">
+    <div class="glass nt-up ph-verdict ph-vsolve" style="position: absolute; left: 50%; bottom: {{vB}}px; transform: translateX(-50%); width: 460px; border-radius: 22px; padding: 12px 12px 12px 14px; box-sizing: border-box; display: flex; align-items: center; gap: 12px; background: rgba(255,255,255,0.92)">
       <sc-if value="{{vOk}}" hint-placeholder-val="{{ false }}"><span style="flex: none; width: 36px; height: 36px; border-radius: 18px; background: #248A3D; color: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span></sc-if>
       <sc-if value="{{vNo}}" hint-placeholder-val="{{ false }}"><span style="flex: none; width: 36px; height: 36px; border-radius: 18px; background: #C93400; color: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M12 6v8M12 18v.5"></path></svg></span></sc-if>
       <sc-if value="{{vInfo}}" hint-placeholder-val="{{ false }}"><span style="flex: none; width: 36px; height: 36px; border-radius: 18px; background: rgba(0,113,227,0.12); color: #0071E3; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16l-1 4z"></path></svg></span></sc-if>
       <sc-if value="{{vReading}}" hint-placeholder-val="{{ false }}"><span style="flex: none; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center"><span class="nt-spin" style="width: 22px; height: 22px; border-radius: 11px; border: 2.5px solid rgba(0,113,227,0.18); border-top-color: #0071E3; box-sizing: border-box"></span></span></sc-if>
       <!-- The work gone on to the next model: the same spinner in a tinted disc whose ring pulses, and the track of the models in one row under the words: an icon a step, the one reading with its word. -->
       <sc-if value="{{vCloser}}" hint-placeholder-val="{{ false }}"><span class="nt-ring" style="flex: none; width: 36px; height: 36px; border-radius: 18px; background: rgba(0,113,227,0.10); display: flex; align-items: center; justify-content: center"><span class="nt-spin" style="width: 22px; height: 22px; border-radius: 11px; border: 2.5px solid rgba(0,113,227,0.18); border-top-color: #0071E3; box-sizing: border-box"></span></span></sc-if>
-      <sc-if value="{{vShown}}" hint-placeholder-val="{{ false }}"><span style="flex: none; width: 36px; height: 36px; border-radius: 18px; background: rgba(118,118,128,0.14); color: #3A3A3C; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3.5h7l4 4V19a1.5 1.5 0 0 1-1.5 1.5h-9.5A1.5 1.5 0 0 1 5.5 19V5A1.5 1.5 0 0 1 7 3.5z"></path><path d="M8.5 12h7M8.5 15.5h5"></path></svg></span></sc-if>
       <sc-if value="{{vDone}}" hint-placeholder-val="{{ false }}"><span style="flex: none; width: 36px; height: 36px; border-radius: 18px; background: #248A3D; color: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"></path></svg></span></sc-if>
       <!-- The answers used up: a calm sign of a task that comes back, not the red one of Not yet; the key is not shown. -->
       <sc-if value="{{vSpent}}" hint-placeholder-val="{{ false }}"><span style="flex: none; width: 36px; height: 36px; border-radius: 18px; background: #E5F0FF; color: #0058B8; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"></path><path d="M3 4v5h5"></path></svg></span></sc-if>
@@ -1826,7 +1767,6 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
       <sc-if value="{{vNoKey}}" hint-placeholder-val="{{ false }}"><button onClick="{{askHint}}" style="height: 44px; padding: 0 14px; border-radius: 22px; color: #0071E3; font-size: 14px; font-weight: 600">Hint</button><button onClick="{{next}}" style="height: 44px; padding: 0 16px; border-radius: 22px; background: rgba(0,113,227,0.10); color: #0071E3; font-size: 14px; font-weight: 600">Next</button></sc-if>
       <sc-if value="{{vSpent}}" hint-placeholder-val="{{ false }}"><button onClick="{{next}}" style="flex: none; height: 44px; padding: 0 18px; border-radius: 22px; background: #0071E3; color: #FFFFFF; font-size: 14px; font-weight: 600; white-space: nowrap">Next task</button></sc-if>
       <sc-if value="{{vDone}}" hint-placeholder-val="{{ false }}"><button onClick="{{doneGo}}" style="height: 44px; padding: 0 16px; border-radius: 22px; background: #0071E3; color: #FFFFFF; font-size: 14px; font-weight: 600">{{doneWords}}</button></sc-if>
-      <sc-if value="{{vCont}}" hint-placeholder-val="{{ false }}"><button onClick="{{les.cont}}" style="height: 44px; padding: 0 18px 0 22px; border-radius: 22px; background: #0071E3; color: #FFFFFF; display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600">Continue<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M8 12h8M13 8.5l3.5 3.5-3.5 3.5"></path></svg></button></sc-if>
     </div>
   </sc-if>
 
@@ -4235,18 +4175,10 @@ const LEGAL = {
 const WAVE = [8, 14, 20, 12, 18, 10, 22, 16, 9, 19, 13, 21, 11, 17, 8, 15].map((h, i) => ({ h, d: -(i * 0.11).toFixed(2) }));
 
 // ---- The lessons of the first slice, one of each module (product 10; R41; RUN.md, T155). Synthetic: written in the style
-// of the modules, not taken from them. A key (key, right) is only ever compared with; the demo's first Check of a task
-// is "Not yet" and the second "Correct", so that every part shows. The words of the rungs (rungs, alts) and the praise
-// stand for what the AI words; the hint before the first wrong answer — the givens, the techniques, the leading question — is the module's.
-const KINDS = { explanation: 'Explanation', example: 'Worked example', task: 'Task' };
-const POLYA = [
-  { t: 'Understand the task', d: 'Read the task again, and tick what is known and what you are to find.', gives: 'givens', exit: 'givens' },
-  { t: 'Make a plan', d: 'Choose how to go about it. A technique may help.', gives: 'techniques', exit: 'none' },
-  { t: 'Solve it', d: 'Carry out the plan, and give the answer.', exit: 'slots' },
-  { t: 'Check the answer', d: 'Put your answer back into the task, and see whether everything fits.', exit: 'none' }
-];
+// of the modules, not taken from them: the explanation and the worked example of each.
+const KINDS = { explanation: 'Explanation', example: 'Worked example' };
 const LESSONS = {
-  'Olympiad maths 1–6': { title: 'Number patterns', steps: POLYA, segs: [
+  'Olympiad maths 1–6': { title: 'Number patterns', segs: [
     { k: 'explanation', title: 'Patterns that grow', alt: 'Three figures of squares: 1 square, then 3, then 5.', pic: 'stairs',
       paras: ['Some rows of numbers grow by the same amount each time: 1, 3, 5, 7, … grows by 2.', 'To find a number far along the row, you need not write them all. Count the steps from the first number, and add the same amount once for each step.'],
       list: ['Find what is added each time.', 'Count the steps from the first number.', 'Add the amount once for every step.'] },
@@ -4353,10 +4285,9 @@ class Component extends DCLogic {
     areaMode: 'lasso', selMenu: false, area: null, areaLive: null, areaD: null, areaS: null, areaHist: [],
     // The phone's own: the tutor's sheet over the whole screen.
     pagesOpen: false, tutorFull: false,
-    // A lesson (RUN.md, T155): the segment shown and the place reached, the demo, the solving mode and step, and each task's attempt.
-    seg: 0, at: 0, lesEnd: false, demoN: 0, demoHide: false, mode: 'steps', stepI: 0, stepsOpen: false, ticks: {},
-    picks: {}, tries: {}, wrongs: {}, tstat: {}, altAt: {}, segsOpen: false, fold: false,
-    report: null, reportWords: '', cogLetter: 0, reportKind: null, reportErr: false, reported: {}, grown: null, grownPad: null, grownPin: '', grownMiss: false, awaited: null, stopped: false, quotaOut: false, inkN: {},
+    // A lesson (RUN.md, T155): the segment shown and the place reached, and the demo.
+    seg: 0, at: 0, lesEnd: false, demoN: 0, demoHide: false, segsOpen: false, fold: false,
+    report: null, reportWords: '', cogLetter: 0, reportKind: null, reportErr: false, reported: {}, grown: null, grownPad: null, grownPin: '', grownMiss: false, awaited: null, stopped: false, quotaOut: false,
     // The learner's request about the page (R165): the tasks the finding gave on it, by page, and the frames before it, for Undo.
     asked: {}, askUndo: null,
     // Debug (RUN.md, T233): the window, the models chosen, the log of the session's calls.
@@ -4785,17 +4716,13 @@ class Component extends DCLogic {
   atHome(st) { st = st || this.state; return st.screen === 'home' || st.screen === 'subjects' || st.screen === 'map' || st.screen === 'lessons' || st.screen === 'cog'; }
   tutorHere(st) {
     if (this.atHome(st)) return true;
-    if (this.lesNow(st)) return this.segNow(st).k === 'task' && !st.lesEnd;
+    if (this.lesNow(st)) return false;
     return st.screen === 'canvas' && (st.surface !== 'paper' || st.stage === 'solve' || st.stage === 'pick');
   }
-  // ---- A lesson: its segments in the author's order — explanations, worked examples, tasks (concepts 5; R06 app).
+  // ---- A lesson: its segments in the author's order — explanations and worked examples (concepts 5; R06 app).
   lesNow(st) { st = st || this.state; return st.screen === 'canvas' && st.surface === 'sheet' && st.lesson && LESSONS[st.lesson] ? LESSONS[st.lesson] : null; }
   segNow(st) { st = st || this.state; const L = this.lesNow(st); return L ? L.segs[st.seg] : null; }
-  lesKey(st, i) { st = st || this.state; return 'lesson:' + st.lesson + ':' + (i == null ? st.seg : i); }
-  ended(i) { const t = this.state.tstat[this.lesKey(null, i)]; return t === 'done' || t === 'shown' || t === 'ended'; }
-  // The solving steps of a task: its own, or its lesson's (concepts 7).
-  stepsOf(st) { st = st || this.state; const g = this.segNow(st); return (g && g.steps) || this.lesNow(st).steps; }
-  taskNo(st) { st = st || this.state; const L = this.lesNow(st), ts = L.segs.filter((g) => g.k === 'task'); return { n: ts.indexOf(this.segNow(st)) + 1, of: ts.length }; }
+  lesKey(st) { st = st || this.state; return 'lesson:' + st.lesson + ':' + st.seg; }
   // A child's tutor, epic E4 of app: neutral and without a name, as an adult's; on a child's profile the panel
   // lets the child do less — the microphone a grown-up turns on, no report, the hint mode a grown-up sets — and speaks to a child.
   isChild(st) { st = st || this.state; return st.slice === 'later' && st.learner !== 'owner'; }
@@ -4808,8 +4735,6 @@ class Component extends DCLogic {
       const t = this.task(st);
       return { key: st.captured + '-' + t.id, label: this.tname(t, st) + ' · ' + t.label, tut: t.manual ? GEN : t };
     }
-    const g = this.segNow(st);
-    if (g) { const tn = this.taskNo(st); return { key: this.lesKey(st), label: 'Task ' + tn.n + ' of ' + tn.of + ' · ' + g.title, tut: { hint: g.lead, alt: g.lead } }; }
     const names = { numberline: 'Number line', geo: 'Geometry board' };
     const lesson = st.surface === 'sheet' && st.lesson;
     return { key: lesson ? 'lesson:' + lesson : st.surface, label: lesson || names[st.surface] || 'This canvas', tut: GEN };
@@ -4947,9 +4872,6 @@ class Component extends DCLogic {
     const s = this.state, c = this.ctx();
     if (intent === 'next') return this.next();
     if (c.home) return this.tutorSay('Continue the lesson Number patterns, or take a task from your paper: the tutor helps with the work there.', { ai: true });
-    // In a lesson the hint and the rung in other words are the task's own ladder, as its buttons give them.
-    if (this.segNow() && intent === 'hint') return this.lesHint();
-    if (this.segNow() && intent === 'alt') return this.lesAlt();
     if (intent === 'hint' || intent === 'alt') {
       this.setState({ hinted: { ...s.hinted, [c.key]: true } });
       return this.tutorSay(intent === 'hint' ? c.tut.hint : c.tut.alt, { kind: 'hint', label: intent === 'hint' ? 'Hint' : 'In other words' });
@@ -5013,7 +4935,6 @@ class Component extends DCLogic {
   openChat = () => this.setState({ chatOpen: true, dbgOpen: false, tutorFull: false, unread: false, more: false, tasksOpen: false });
   closeChat = () => { this.micCancel(); this.setState({ chatOpen: false, tutorFull: false }); };
   askHint = () => {
-    if (this.segNow()) return this.lesHint();
     this.setState({ chatOpen: true, unread: false, verdict: null, tasksOpen: false, dbgOpen: false }); this.reply('hint');
   };
 
@@ -5394,34 +5315,23 @@ class Component extends DCLogic {
   openSigns = () => this.setState({ screen: 'signs', grownOpen: false, bellOpen: false, modsOpen: false, helpOpen: false, switchOpen: false, pagesOpen: false, quotaOpen: false, tasksPick: null, chatOpen: false, gradesOpen: false });
   openLesson(name) {
     this.setState({ grownOpen: false, bellOpen: false, modsOpen: false, screen: 'canvas', surface: 'sheet', lesson: name, more: false, verdict: null, chatOpen: false, helpOpen: false, switchOpen: false, view: { z: 1, x: 0, y: 0 },
-      seg: 0, at: 0, lesEnd: false, demoN: 0, demoHide: false, mode: 'steps', stepI: 0, stepsOpen: false, ticks: {}, picks: {}, tries: {}, wrongs: {}, tstat: {}, altAt: {}, inkN: {}, strokes: without(this.state.strokes, 'lesson:' + name + ':'),
+      seg: 0, at: 0, lesEnd: false, demoN: 0, demoHide: false, strokes: without(this.state.strokes, 'lesson:' + name + ':'),
       segsOpen: false, fold: false, report: null, reportKind: null, chat: [], typing: false });
   }
 
-  // A segment opens with its demo hidden and, for a task, a new attempt: the solving mode is the adult's default, "Step by step"
-  // for a new profile (product 4), and in it the tutor's panel opens with the first step.
+  // A segment opens with its demo hidden.
   goSeg(i, extra) {
-    const L = this.lesNow(), g = L.segs[i], k = this.lesKey(null, i), over = g.k === 'task' && this.ended(i);
-    this.setState({ ...(extra || {}), seg: i, demoN: 0, demoHide: false, stepI: 0, stepsOpen: false, mode: 'steps', verdict: null, segsOpen: false, fold: false,
-      view: { z: 1, x: 0, y: 0 }, chatOpen: g.k === 'task' && !over, tutorFull: false, unread: false, ticks: without(this.state.ticks, k + ':') });
+    this.setState({ ...(extra || {}), seg: i, demoN: 0, demoHide: false, verdict: null, segsOpen: false, fold: false,
+      view: { z: 1, x: 0, y: 0 }, chatOpen: false, tutorFull: false, unread: false });
   }
 
-  // "Continue": on a segment gone back to, on to the place reached, past the tasks that are over; at the end, the lesson's end (R06 app).
+  // "Continue": on a segment gone back to, on to the next; at the end, the lesson's end (R06 app).
   lesCont = () => {
     const s = this.state, L = this.lesNow();
-    if (s.seg < s.at) { let i = s.seg + 1; while (i < s.at && L.segs[i].k === 'task' && this.ended(i)) i++; return this.goSeg(i); }
+    if (s.seg < s.at) return this.goSeg(s.seg + 1);
     if (s.seg + 1 >= L.segs.length) return this.setState({ lesEnd: true, chatOpen: false, verdict: null, segsOpen: false });
     this.goSeg(s.seg + 1, { at: s.seg + 1 });
   };
-
-  // The work of a task: the strokes on its sheet or page, or the option chosen.
-  lesWork() { const s = this.state, g = this.segNow(); return g.options ? s.picks[this.lesKey()] != null : (s.strokes[this.inkKey()] || []).length > 0; }
-  stepOk() {
-    const s = this.state, g = this.segNow(), st = this.stepsOf()[s.stepI], k = this.lesKey();
-    if (st.exit === 'slots') return this.lesWork();
-    if (st.exit === 'givens') return (g.givens || []).every((_, i) => s.ticks[k + ':g' + i]) && !!s.ticks[k + ':u'];
-    return true;
-  }
 
   // The tutor's rows, put into the conversation at once: the module's words, without AI.
   say(rows, up) {
@@ -5447,29 +5357,6 @@ class Component extends DCLogic {
     }, 1100);
   }
 
-  // Hint: before the first wrong answer the givens, the techniques and the leading question; after it, the rung's words again (concepts 10).
-  lesHint() {
-    const s = this.state, g = this.segNow(), k = this.lesKey(), w = s.wrongs[k] || 0, base = { chatOpen: true, unread: false, verdict: null };
-    if (w && g.rungs) return this.say([{ who: 'tutor', kind: 'hint', label: 'Hint', text: g.rungs[Math.min(w, 3) - 1] }], base);
-    const rows = [];
-    if (g.givens) rows.push({ who: 'tutor', kind: 'hint', label: 'What we know', text: g.givens.join(' ') }, { who: 'tutor', kind: 'hint', label: 'What to find', text: g.unknown });
-    if (g.techs) rows.push({ who: 'tutor', kind: 'hint', label: 'A technique', text: g.techs[0][0] + ': ' + g.techs[0][1] });
-    rows.push({ who: 'tutor', kind: 'hint', label: 'Hint', text: g.lead });
-    this.say(rows, base);
-  }
-  lesAlt() {
-    const s = this.state, g = this.segNow(), k = this.lesKey(), w = s.wrongs[k] || 0;
-    const rung = Math.min(w, 3);
-    if (!w || s.altAt[k] === rung) return;
-    if (!s.quotaOut) this.setState({ altAt: { ...s.altAt, [k]: rung } });
-    this.aiSay(g.alts[Math.min(w, 3) - 1], { kind: 'hint', label: 'In other words' });
-  }
-
-  stepDone = () => {
-    const s = this.state, L = this.lesNow();
-    if (s.stepI >= this.stepsOf().length - 1 || !this.stepOk()) return;
-    this.setState({ stepI: s.stepI + 1, stepsOpen: false });
-  };
   reportSend = () => {
     const s = this.state;
     if (s.reportKind == null) return this.setState({ reportErr: true });
@@ -6365,7 +6252,7 @@ class Component extends DCLogic {
     this.setState({ current: n, verdict: null, cardOpen: true });
   };
 
-  // ---- What a lesson draws: the row, the step, the segments and the pop-overs, on both devices (RUN.md, T155).
+  // ---- What a lesson draws: the row, the segments and the pop-overs, on both devices (RUN.md, T155).
   // "Report a problem" with the tutor's words, on every screen where they stand: a lesson, a task on the sheet.
   repVals(s) {
     const dot = (on) => ({ ring: on ? 'none' : 'inset 0 0 0 1.5px #C7C7CC', dot: on ? '#0071E3' : '#FFFFFF' }), none = s.reportKind == null;
@@ -6378,21 +6265,12 @@ class Component extends DCLogic {
     };
   }
 
-  lesVals(s, L, g, inLes, isTask, PH) {
-    const off = { sheetParts: [], wbParts: false, any: false, on: false, end: false, sq: false, lined: false, wb: false, isExpl: false, stmtShow: false, stepShow: false, rowX: 597, above: 86, parts: [], marks: [], lines: [], seg: { title: '', paras: [], list: [], pic: {} }, sPic: {}, step: { t: '', d: '' }, wbBox: {}, sdBtn: {}, qsw: {}, mSteps: {}, mOwn: {}, sendBtn: {} };
+  lesVals(s, L, g, inLes, PH) {
+    const off = { sheetParts: [], wbParts: false, any: false, on: false, end: false, sq: false, lined: false, wb: false, isExpl: false, stmtShow: false, parts: [], lines: [], seg: { title: '', paras: [], list: [], pic: {} }, sPic: {}, wbBox: {}, qsw: {} };
     if (!L) return off;
-    const k = this.lesKey(s), tstat = s.tstat[k], over = isTask && this.ended(), choice = isTask && !!g.options;
-    const steps = this.stepsOf(s), st = steps[s.stepI] || steps[0], last = s.stepI >= steps.length - 1;
-    const rowX = !PH && s.chatOpen && isTask ? 423 : 597;
-    const rowH = PH && choice && !over ? 108 : 56;
-    const above = 16 + rowH + 14;
-    const stepOk = isTask && this.stepOk();
-    const stepShow = isTask && !over && s.mode === 'steps';
     const pic = (id) => ({ stairs: id === 'stairs', dots: id === 'dots', share: id === 'share' });
-    const dot = (on) => ({ ring: on ? 'none' : 'inset 0 0 0 1.5px #C7C7CC', dot: on ? '#0071E3' : '#FFFFFF' });
-    const chip = (key, t) => { const on = !!s.ticks[key]; return { t, on, ...dot(on), bg: on ? 'rgba(0,113,227,0.08)' : 'rgba(118,118,128,0.08)', sh: on ? 'inset 0 0 0 1.5px rgba(0,113,227,0.5)' : 'none', tick: () => this.setState({ ticks: { ...this.state.ticks, [key]: !this.state.ticks[key] } }) }; };
     // The demo: the parts opened so far, on the sheet under the statement, or under the workbook page.
-    const isEx = inLes && g.k === 'example', wb = (isEx || isTask) && g.canvas === 'workbook';
+    const isEx = inLes && g.k === 'example', wb = isEx && g.canvas === 'workbook';
     // The page stands under the statement, at its left edge and as wide; on the iPad it stays clear of the tutor's panel (400 at the right).
     const wbBox = PH ? { x: 76, y: 236, w: 302, pad: '16px 14px', aw: 92 } : { x: 84, y: 168, w: 620, pad: '20px 28px', aw: 130 };
     const shown = isEx && !s.demoHide ? s.demoN : 0;
@@ -6401,49 +6279,29 @@ class Component extends DCLogic {
       return { n: i + 1, t, x: PH ? 24 : 102, w: PH ? 342 : 800, y: y0 + i * (PH ? 78 : 58), fs: wb ? (PH ? 15 : 18) : PH ? 17 : 20, fw: i === g.parts.length - 1 && !wb ? 600 : 400 };
     }) : [];
     const filled = {};
-    if (isEx && wb) g.parts.slice(0, shown).forEach((p) => (p.fill || []).forEach(([a, b]) => { filled[a + ':' + b] = true; }));
-    // A box's name: its line and answer, and the tutor's mark on it (task.slot, task.mark-box of app).
-    let markN = 0;
-    const markAll = isTask && wb && tstat === 'wrong' ? g.lines.reduce((n, l) => n + (l.bad ? l.boxes.length : 0), 0) : 0;
-    const box = (v, mark, i, j) => ({ v: v || '', lab: 'Line ' + (i + 1) + '. Answer ' + (j + 1) + (mark ? '. Tutor’s mark ' + (++markN) + ' of ' + markAll + ': line ' + (i + 1) + ', box ' + (j + 1) : ''), sh: mark ? '0 0 0 3px #FF9F0A, inset 0 0 0 1px #D1D1D6' : 'inset 0 0 0 1px #D1D1D6' });
-    const wrongNow = tstat === 'wrong' && (s.strokes[this.inkKey()] || []).length === s.inkN[k];
-    const lines = wb ? g.lines.map((l, i) => {
-      if (isEx) return { a: l.a, b0: box(filled[i + ':0'] ? l.v[0] : '', false, i, 0), b1: box(filled[i + ':1'] ? l.v[1] : '', false, i, 1), hasRead: false };
-      const read = tstat === 'done' || tstat === 'shown' ? l.ok : wrongNow ? (l.bad || l.ok) : null;
-      const bad = wrongNow && !!l.bad;
-      return { a: l.a, b0: box('', bad && l.boxes.includes(0), i, 0), b1: box('', bad && l.boxes.includes(1), i, 1), hasRead: !!read && tstat !== 'shown', read: 'Read: ' + read + (bad ? ' · Not yet' : ''), ok: !!read && !bad, no: bad, fg: bad ? '#C93400' : '#1E7A35' };
-    }) : [];
-    // The tutor's marks: on a sheet a box beside the learner's work, by the place the work is in (concepts 8).
-    const marks = [];
-    if (isTask && !wb && !choice && wrongNow) {
-      const ss = s.strokes[this.inkKey()] || [];
-      const bb = ss.filter((x) => x.bb).map((x) => x.bb);
-      if (bb.length) {
-        const x0 = Math.min(...bb.map((b) => b[0])), y0 = Math.min(...bb.map((b) => b[1])), x1 = Math.max(...bb.map((b) => b[2])), y1 = Math.max(...bb.map((b) => b[3]));
-        marks.push({ x: Math.round(x0 - 12), y: Math.round(y0 - 12), w: Math.round(x1 - x0 + 24), h: Math.round(y1 - y0 + 24), label: 'Tutor’s mark 1 of 1' });
-      }
-    }
-    const tn = isTask ? this.taskNo(s) : { n: 0, of: 0 };
+    if (wb) g.parts.slice(0, shown).forEach((p) => (p.fill || []).forEach(([a, b]) => { filled[a + ':' + b] = true; }));
+    // A box's name: its line and answer (task.slot of app).
+    const box = (v, i, j) => ({ v: v || '', lab: 'Line ' + (i + 1) + '. Answer ' + (j + 1), sh: 'inset 0 0 0 1px #D1D1D6' });
+    const lines = wb ? g.lines.map((l, i) => ({ a: l.a, b0: box(filled[i + ':0'] ? l.v[0] : '', i, 0), b1: box(filled[i + ':1'] ? l.v[1] : '', i, 1) })) : [];
     const stmt = inLes && g.statement ? g.statement : '';
     const segRows = L.segs.map((x, i) => {
-      const passed = i < s.at || (i === s.at && x.k === 'task' && this.ended(i)), cur = i === s.seg, later = i > s.at, overT = x.k === 'task' && this.ended(i);
-      const open = !later && !(overT && !cur);
-      return { n: i + 1, kind: KINDS[x.k], t: x.title, lab: later ? (i + 1) + ' ' + KINDS[x.k] + ': not open yet' : overT && !cur ? (i + 1) + ' ' + KINDS[x.k] + ': already over' : (i + 1) + ' ' + KINDS[x.k] + ' · ' + x.title, passed: passed && !cur, notPassed: !(passed && !cur), cur: cur ? 'step' : 'false', off: !open,
-        cap: cur ? 'now' : later ? 'Not open yet' : overT ? 'This task is over' : 'passed', fg: later ? '#6E6E73' : '#1D1D1F',
+      const passed = i < s.at, cur = i === s.seg, later = i > s.at;
+      return { n: i + 1, kind: KINDS[x.k], t: x.title, lab: later ? (i + 1) + ' ' + KINDS[x.k] + ': not open yet' : (i + 1) + ' ' + KINDS[x.k] + ' · ' + x.title, passed: passed && !cur, notPassed: !(passed && !cur), cur: cur ? 'step' : 'false', off: later,
+        cap: cur ? 'now' : later ? 'Not open yet' : 'passed', fg: later ? '#6E6E73' : '#1D1D1F',
         bg: cur ? 'rgba(0,113,227,0.10)' : 'transparent', nb: cur ? '#0071E3' : passed ? '#248A3D' : 'rgba(118,118,128,0.14)', nf: cur || passed ? '#FFFFFF' : '#3A3A3C',
-        go: () => (open && !cur ? this.goSeg(i) : this.setState({ segsOpen: false })) };
+        go: () => (!later && !cur ? this.goSeg(i) : this.setState({ segsOpen: false })) };
     });
     const mod = MODS.find((m) => m.name === s.lesson) || MODS[0];
     return {
-      any: true, on: inLes, end: !!L && s.lesEnd, rowX, above, modName: s.lesson, modIc: mod.ic,
+      any: true, on: inLes, end: !!L && s.lesEnd, modName: s.lesson, modIc: mod.ic,
       segsAria: L.title + ', ' + KINDS[g.k] + ' ' + (s.seg + 1) + ' of ' + L.segs.length + '. The segments of the lesson',
       segsOpen: s.segsOpen && inLes, toggleSegs: () => this.setState({ segsOpen: !this.state.segsOpen }), segRows,
       isExpl: inLes && g.k === 'explanation',
       seg: { title: g.title, paras: (g.paras || []).map((t) => ({ t })), list: (g.list || []).map((t) => ({ t })), hasList: !!g.list, hasPic: !!g.pic && g.k === 'explanation', pic: pic(g.pic), alt: g.alt || '' },
       readSeg: () => this.speak({ id: 'ra', force: true, text: [g.title].concat(g.paras || [], g.list || []).join(' ') }),
-      sq: (isEx || isTask) && g.canvas === 'squares', lined: (isEx || isTask) && g.canvas === 'lined', wb, wbBox, lines, wbEyebrow: !wb ? '' : L.title.toUpperCase() + (isEx ? ' · WORKED EXAMPLE' : ' · ' + g.lines.length + ' LINES'),
-      parts, sheetParts: wb ? [] : parts, wbParts: wb && parts.length > 0, marks,
-      stmtShow: (isEx || isTask) && !!stmt, stmt, stmtCap: isEx ? 'Worked example · ' + g.title : 'Task ' + tn.n + ' of ' + tn.of + ' · ' + g.title,
+      sq: isEx && g.canvas === 'squares', lined: isEx && g.canvas === 'lined', wb, wbBox, lines, wbEyebrow: wb ? L.title.toUpperCase() + ' · WORKED EXAMPLE' : '',
+      parts, sheetParts: wb ? [] : parts, wbParts: wb && parts.length > 0,
+      stmtShow: isEx && !!stmt, stmt, stmtCap: 'Worked example · ' + g.title,
       stmtFull: !(PH && s.fold), stmtFold: PH && s.fold, foldLabel: s.fold ? 'Show all' : 'Show less', toggleFold: () => this.setState({ fold: !this.state.fold }),
       stmtPic: !!g.pic && g.k !== 'explanation', sPic: pic(g.pic), stmtAlt: g.alt || '', stmtNote: g.note || '',
       readStmt: () => this.speak({ id: 'ra', force: true, text: stmt }),
@@ -6451,20 +6309,9 @@ class Component extends DCLogic {
       cont: this.lesCont,
       demoNext: () => this.setState({ demoN: Math.min(g.parts.length, this.state.demoN + 1), demoHide: false }), demoNextOff: isEx && s.demoN >= g.parts.length, demoNextOp: isEx && s.demoN >= g.parts.length ? 0.4 : 1,
       demoOpen: isEx && !s.demoHide, demoShut: isEx && s.demoHide, demoToggle: () => this.setState({ demoHide: !this.state.demoHide }),
-      stepShow, step: { t: st.t, d: st.d }, readStep: () => this.speak({ id: 'ra', force: true, text: st.t + '. ' + st.d }), stepOf: 'Step ' + (s.stepI + 1) + ' of ' + steps.length,
-      stepsOpen: s.stepsOpen && stepShow, toggleSteps: () => this.setState({ stepsOpen: !this.state.stepsOpen }),
-      stepList: steps.map((x, i) => ({ n: i + 1, t: x.t, cur: i === s.stepI ? 'step' : 'false', off: i > s.stepI, cap: i < s.stepI ? 'done' : i === s.stepI ? 'now' : 'later',
-        bg: i === s.stepI ? 'rgba(0,113,227,0.10)' : 'transparent', nb: i < s.stepI ? '#248A3D' : i === s.stepI ? '#0071E3' : 'rgba(118,118,128,0.16)', nf: i <= s.stepI ? '#FFFFFF' : '#3A3A3C',
-        go: () => (i <= this.state.stepI ? this.setState({ stepI: i, stepsOpen: false }) : null) })),
-      giveGivens: stepShow && st.gives === 'givens' && !!g.givens, givens: (g.givens || []).map((t, i) => chip(k + ':g' + i, t)), unknown: g.unknown ? [chip(k + ':u', g.unknown)] : [],
-      giveTech: stepShow && st.gives === 'techniques' && !!g.techs, techs: (g.techs || []).map(([t, d]) => ({ t, d })),
-      exitLine: !stepShow || last ? '' : st.exit === 'givens' ? 'Mark what we know and what to find' : st.exit === 'slots' ? (g.options ? 'Choose an answer in each item' : wb ? 'Write an answer in each slot' : 'Write an answer on the sheet') : '',
-      stepDoneShow: stepShow && !last, stepDone: this.stepDone, stepDoneOff: !stepOk,
-      sdBtn: { bg: stepOk ? '#0071E3' : 'rgba(118,118,128,0.16)', fg: stepOk ? '#FFFFFF' : '#6E6E73', bg2: stepOk ? 'rgba(0,113,227,0.10)' : 'rgba(118,118,128,0.12)', fg2: stepOk ? '#0071E3' : '#6E6E73' },
       quotaOut: s.quotaOut, toggleQuota: () => this.setState({ quotaOut: !this.state.quotaOut }), qsw: { bg: s.quotaOut ? '#34C759' : 'rgba(120,120,128,0.24)', x: s.quotaOut ? 20 : 2 },
       nextLesson: () => { const i = MODS.findIndex((m) => m.name === this.state.lesson); this.openLesson(MODS[(i + 1) % MODS.length].name); },
-      // Solve: the module's tasks, from its first task, as Solve of its tile on Home.
-      solveTasks: () => { const name = this.state.lesson, L = LESSONS[name], i = L ? L.segs.findIndex((g) => g.k === 'task') : -1; this.openLesson(name); if (i >= 0) this.goSeg(i); },
+      solveTasks: () => this.openLesson(this.state.lesson),
       toHome: () => this.setState({ screen: 'home', lesson: null, lesEnd: false, chatOpen: false, verdict: null })
     };
   }
@@ -7246,7 +7093,7 @@ class Component extends DCLogic {
     const seg = (on) => ({ bg: on ? '#FFFFFF' : 'transparent', sh: on ? '0 1px 3px rgba(0,0,0,0.12), 0 0 0 0.5px rgba(0,0,0,0.04)' : 'none', fg: on ? '#1D1D1F' : '#3A3A3C' });
     const moreW = 44;
 
-    const L = this.lesNow(s), g = this.segNow(s), inLes = !!L && !s.lesEnd, isTask = inLes && g.k === 'task';
+    const L = this.lesNow(s), g = this.segNow(s), inLes = !!L && !s.lesEnd;
     let title = L ? L.title : 'Scratch sheet', subtitle = L ? KINDS[g.k] + ' · ' + (s.seg + 1) + ' of ' + L.segs.length : 'Blank canvas';
     if (s.surface === 'numberline') { title = 'Number line'; subtitle = 'by Kite Math'; }
     if (s.surface === 'geo') { title = 'Geometry board'; subtitle = 'by Tangent Lab'; }
@@ -7281,7 +7128,7 @@ class Component extends DCLogic {
     const paths = toPaths(key, sty);
     const clipPaths = isSolve ? toPaths(this.clipKey(), sty) : [];
     const isEraser = s.tool === 'eraser';
-    const showScreenInk = L ? isTask : !isPaper || isSolve;
+    const showScreenInk = !L && (!isPaper || isSolve);
     const showPagePane = isPick;
 
     const tb = (on) => ({ on, bg: on ? 'rgba(0,113,227,0.12)' : 'transparent', fg: on ? '#0071E3' : '#1D1D1F' });
@@ -7350,16 +7197,15 @@ class Component extends DCLogic {
       report: !!m.ai && !this.isChild(s) && !s.reported[m.id], doReport: () => this.setState({ report: m.id, reportKind: null, reportErr: false })
     }));
     const c = this.ctx();
-    const st = isSolve ? s.status[c.key] : isTask ? s.tstat[c.key] : null;
+    const st = isSolve ? s.status[c.key] : null;
     // The tutor's buttons: Hint, and "Explain differently" once there is a rung to word anew (R82). Hint stands in the panel on a
     // phone alone: on a wider screen the row's Hint beside Check stays in sight beside the panel, and a second would only repeat it.
     const rowHint = !this.phone();
-    const hinted = isTask ? !!s.wrongs[c.key] && s.altAt[c.key] !== Math.min(s.wrongs[c.key], 3) : !!s.hinted[c.key] || st === 'wrong';
+    const hinted = !!s.hinted[c.key] || st === 'wrong';
     const act = (label, go, off, bulb) => ({ label, go, off, bulb, bg: off ? 'rgba(118,118,128,0.08)' : 'rgba(255,255,255,0.9)', fg: off ? '#6E6E73' : '#0071E3' });
     const kit = this.tutorKit(s);
     const acts = kit.ctx.home ? [act('Continue · Number patterns', () => this.openLesson('Olympiad maths 1–6'), false, false), act('Take from my paper', this.openCamera, false, false)]
       : isPick ? (s.askUndo && s.askUndo.d === s.captured ? [act('Undo', this.undoAsk, false, false)] : [])
-      : isTask ? (this.ended() ? [] : [...(rowHint ? [] : [act('Hint', this.askHint, false, true)]), act('Explain differently', () => this.lesAlt(), !hinted, false)])
       : pOver ? [act('Next task', () => this.next(), false, false)]
       : [...(rowHint ? [] : [act('Hint', this.askHint, false, true)]), ...(markOn ? [] : [act('Explain differently', () => this.reply('alt'), !hinted, false)]),
         // With the marker the rung and its two buttons are in its pop-over; under "Questions only" More hint stands here instead.
@@ -7388,16 +7234,15 @@ class Component extends DCLogic {
 
     const lay = (on) => ({ on, bg: on ? 'rgba(0,113,227,0.06)' : '#FFFFFF', sh: on ? 'inset 0 0 0 2px #0071E3' : 'inset 0 0 0 1px rgba(0,0,0,0.10)' });
 
-    const les = this.lesVals(s, L, g, inLes, isTask, PH), rep = this.repVals(s);
+    const les = this.lesVals(s, L, g, inLes, PH), rep = this.repVals(s);
     return {
       dbg: this.dbgVals(s, PH, isPick, isSolve),
-      les, rep, ttlPlain: !inLes, backLabel: inLes ? 'Leave the lesson' : s.fromCog ? 'Back to the map' : 'Back', writingShow: s.typing && (inLes || !!s.drawing),
-      vX: isSolve ? '50%' : les.rowX + 'px', vCls: isSolve ? 'ph-vsolve' : '', vB: isSolve ? 86 : les.above, vNext: !!v && v.kind === 'ok' && isSolve,
-      vCont: !!v && isTask && (v.kind === 'ok' || v.kind === 'shown'), vShown: !!v && v.kind === 'shown', vNoKey: !!v && v.kind === 'nokey',
+      les, rep, ttlPlain: !inLes, backLabel: inLes ? 'Leave the lesson' : s.fromCog ? 'Back to the map' : 'Back', writingShow: s.typing && !!s.drawing,
+      vB: 86, vNext: !!v && v.kind === 'ok' && isSolve, vNoKey: !!v && v.kind === 'nokey',
       isNumberline: s.surface === 'numberline', isGeo: s.surface === 'geo', isExt,
       isCamera, isPick, isSolve, isOl, showPagePane, showScreenInk,
 
-      showChrome: !isCamera, showTools: L ? isTask : !isPaper || isSolve,
+      showChrome: !isCamera, showTools: !L && (!isPaper || isSolve),
       showKinds: isSolve && later, showRightBar: (isSolve || isPick || isExt) && !L, countOn: isSolve && !this.isAdaptive(s), skill: this.skillVals(s, PH, isSolve),
       devCls: (PH ? 'nt-phone' : 'nt-pad') + (this.fluid(s) ? ' nt-win' : ''), rootW: this.fluid(s) ? '100%' : dim.W + 'px', rootH: this.fluid(s) ? '100%' : dim.VH + 'px', stage: this.desk() ? { x: (dim.W - 1194) / 2, y: (dim.VH - 834) / 2, w: 1194, h: 834, head: 24 - (dim.VH - 834) / 2, langTop: 76 - (dim.VH - 834) / 2 } : { x: 0, y: 0, w: dim.W, h: dim.VH, head: 24, langTop: 76 }, dim, nl, devName: this.devName(), scrollTab: PH ? '0' : '-1',
       pillCls: isSolve || PH && isPick ? 'ph-backonly' : '', pickMid, pickClear: isPick && !findingPage && nFound + frs.length > 0, barCls: PH && s.chatOpen ? 'nt-hide' : '', railCls: PH && s.chatOpen ? 'nt-hide' : '',
@@ -7440,7 +7285,7 @@ class Component extends DCLogic {
         rectBg: s.areaMode === 'rect' ? 'rgba(0,113,227,0.12)' : 'transparent', rectFg: s.areaMode === 'rect' ? '#0071E3' : '#1D1D1F',
         lasso: () => this.setState({ areaMode: 'lasso', selMenu: false }), rect: () => this.setState({ areaMode: 'rect', selMenu: false }) },
       taskRows,
-      vShow: !!v && !s.chatOpen && (isSolve || isTask), vOk: !!v && v.kind === 'ok', vNo: !!v && v.kind === 'no', vInfo: !!v && v.kind === 'info', vReading: reading && !closer, vCloser: closer, vTrack: closer ? this.trackOf() : [], vDone: !!v && v.kind === 'done',
+      vShow: !!v && !s.chatOpen && isSolve, vOk: !!v && v.kind === 'ok', vNo: !!v && v.kind === 'no', vInfo: !!v && v.kind === 'info', vReading: reading && !closer, vCloser: closer, vTrack: closer ? this.trackOf() : [], vDone: !!v && v.kind === 'done',
       vSpent: !!v && v.kind === 'spent', vGone: !!v && !!v.gone, vGoneText: v && v.gone ? v.gone : '',
       vTitle: v ? v.title : '', vLine: v ? v.line : '', vTail: v && v.kind === 'no' && finding ? ' · The tutor is finding the place of the mistake…' : v && v.kind === 'no' && markOn ? ' · Tap the yellow marker for a hint' : '',
       doneGo: this.isBoard(s) ? this.back : this.retake, doneWords: this.isBoard(s) ? (s.fromCog ? 'Back to the map' : 'Back to Home') : 'New photo',
@@ -7630,7 +7475,6 @@ class Component extends DCLogic {
       // A course's grade has no lessons, tasks or map of its own in the demo: base names the module whose it opens.
       const key = m.base || m.name, P = this.homePops(this.phone());
       const L = LESSONS[key], own = (s.taskSkill || {})[m.name] || '', pickOn = s.tasksPick === m.name;
-      const firstTask = L ? L.segs.findIndex((g) => g.k === 'task') : -1;
       const choose = (name) => this.setState({ tasksPick: null, skillOpen: false, taskSkill: { ...(this.state.taskSkill || {}), [m.name]: name } });
       const skills = MAPS[key] ? mapOf(s, key).skills : BOARD_MOD.skills.map((name) => ({ t: 0, name, st: 'ready' }));
       const tiers = MAPS[key] ? MAPS[key].tiers : ['Tier 1'];
@@ -7648,7 +7492,7 @@ class Component extends DCLogic {
         pickAria: own ? 'Tasks on ' + own + ': choose which tasks to solve' : 'Tasks, the tutor picks the skill: choose which tasks to solve',
         pickOpen: () => this.setState({ tasksPick: pickOn ? null : m.name, helpOpen: false, switchOpen: false, pagesOpen: false, bellOpen: false, quotaOpen: false }),
         reset: () => this.setState({ tasksPick: null, skillOpen: false, taskSkill: { ...(this.state.taskSkill || {}), [m.name]: '' } }),
-        solve: m.sheet ? this.openBoard : key === OLY ? this.openModule : () => (this.openLesson(key), firstTask >= 0 && this.goSeg(firstTask)), solveAria: 'Solve the tasks of ' + m.name,
+        solve: m.sheet ? this.openBoard : key === OLY ? this.openModule : () => this.openLesson(key), solveAria: 'Solve the tasks of ' + m.name,
         rec: rec.map(chip), groups: tiers.map((name, t) => ({ name, chips: skills.filter((k) => k.t === t).map(chip),
           note: skills.some((k) => k.t === t && k.noTasks) ? NO_TASKS.why : '', noteIcon: NO_TASKS.fill })).filter((g) => g.chips.length) };
       const kindOn = s.kindMod === m.name;

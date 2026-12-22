@@ -1,0 +1,21 @@
+# A supporting skill that the skill graph does not have.
+id: seven-times-eight
+statement:
+  - text: What is 7 × 8?
+canvas:
+  kind: workbook
+items:
+  - line:
+      - text: "7 ×"
+      - binding: box
+        check: {kind: number, key: "8"}
+      - text: "= 56"
+    skills:
+      primary: [times-tables]
+      supporting: [comparing-fractions]
+solution:
+  - text: "7 × 8 = 56, so the missing number is 8."
+skills:
+  primary: [times-tables]
+band: grade-3
+difficulty: 1

@@ -129,7 +129,7 @@ orchestrator-test: _tools
 mockup *args:
     node {{quote(justfile_directory() / "tools/mockup/serve.mjs")}} "$@"
 
-# Run the mockup's own tests: every state on the iPad and the phone, under jsdom.
+# Run the mockup's own tests: every state on the iPad, the phone and a computer, under jsdom.
 mockup-test: _tools
     node --test 'tools/mockup/test/*.test.mjs'
 
