@@ -163,7 +163,7 @@ The last done epic is E53, [docs/plan/E53.md](docs/plan/E53.md).
 | [ ] | T892 | `widgets`: `cells` II — буквы на карточке, прогоны рамки, пара фигур, варианты на телефоне | Claude | — | T890 |
 | [x] | T820 | `spec`: бриф и макет урока 2 класса `balance` | Claude | — | T818 |
 | [x] | T821 | `spec`: бриф и макет урока 2 класса `digits` | Claude | — | T818 |
-| [ ] | T822 | `spec`: бриф и макет урока 2 класса `patterns` | Claude | — | T818 |
+| [x] | T822 | `spec`: бриф и макет урока 2 класса `patterns` | Claude | — | T818 |
 | [ ] | T823 | `spec`: бриф и макет урока 2 класса `attributes` | Claude | — | T818 |
 | [x] | T824 | `spec`: бриф и макет урока 2 класса `lengths` | Claude | — | T818 |
 | [x] | T825 | `spec`: бриф и макет урока 2 класса `figure-counting` | Claude | — | T818 |
@@ -278,10 +278,6 @@ The last done epic is E53, [docs/plan/E53.md](docs/plan/E53.md).
 - **Сделать:** по разделу `cells` карты T818 — знак `letter` на карточке: буква сцены на языке урока, слева, посередине или справа, отражается как знак; каждый прогон рамки повтора — часть, которую тап зачёркивает; `polyomino_fill` с набором и двумя фигурами даёт ключ пары, шесть фигур из шести клеток рядом с доской из 16 — на телефоне; варианты разрезов листа 4 × 4 — на телефоне (замер).
 - **Как проверить:** `xrepo test widgets --epic e54`; `/code-review high`.
 - **Разделы:** карта T818 — `cells`; брифы 1 класса `draft/lesson-mirror-and-turn/`, `draft/lesson-paths/`, `draft/lesson-pieces/`, `draft/lesson-cutting/`. Ждут: T838, T840, T842, T863.
-
-#### T822. `spec`: бриф и макет урока 2 класса `patterns`
-
-Как T820: тема `patterns`; вид 1 класса — `line`, образец — бриф 1 класса `patterns`.
 
 #### T823. `spec`: бриф и макет урока 2 класса `attributes`
 
