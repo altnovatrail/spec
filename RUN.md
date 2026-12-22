@@ -180,7 +180,7 @@ The last done epic is E53, [docs/plan/E53.md](docs/plan/E53.md).
 | [x] | T835 | `widgets` + `modules`: урок 2 класса `attributes` | Claude | — | T823, T831, T888 |
 | [x] | T836 | `widgets` + `modules`: урок 2 класса `lengths` | Claude | — | T824, T831, T889 |
 | [ ] | T837 | `widgets` + `modules`: урок 2 класса `figure-counting` | Claude | — | T825, T831, T889 |
-| [ ] | T838 | `widgets` + `modules`: урок 2 класса `pieces` | Claude | — | T826, T831, T892 |
+| [x] | T838 | `widgets` + `modules`: урок 2 класса `pieces` | Claude | — | T826, T831, T892 |
 | [ ] | T839 | `widgets` + `modules`: урок 2 класса `layers` | Claude | — | T827, T831, T890 |
 | [ ] | T840 | `widgets` + `modules`: урок 2 класса `mirror-and-turn` | Claude | — | T828, T831, T890, T892 |
 | [x] | T841 | `widgets` + `modules`: урок 2 класса `views` | Claude | — | T829, T831, T891 |
@@ -242,10 +242,6 @@ The last done epic is E53, [docs/plan/E53.md](docs/plan/E53.md).
 #### T837. `widgets` + `modules`: урок 2 класса `figure-counting`
 
 Как T832: тема `figure-counting`, бриф T825.
-
-#### T838. `widgets` + `modules`: урок 2 класса `pieces`
-
-Как T832: тема `pieces`, бриф T826.
 
 #### T839. `widgets` + `modules`: урок 2 класса `layers`
 
