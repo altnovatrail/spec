@@ -334,6 +334,7 @@ Read 2026-11-15: [alison.legislature.state.al.us](https://alison.legislature.sta
 - reporting agencies — more than 1,000 individuals at a single time: nationwide CRAs, of timing, distribution and content of notices;
 - email — yes, email to the address in the entity's records is a direct method, no E-SIGN condition; substitute notice (website 30 days + print and broadcast media) if cost > $500,000 or excessive relative to resources, > 100,000 people, or lack of contact info: "shall be given in writing, sent to the mailing address of the individual in the records of the covered entity, or by email notice sent to the email address of the individual in the records of the covered entity.";
 - own procedures — no general own-procedures clause;
+- the letter, read 2026-12-22 — §5(d) of the session law (§8-38-5(d)): "(1) The date, estimated date, or estimated date range of the breach. (2) A description of the sensitive personally identifying information that was acquired by an unauthorized person as part of the breach. (3) A general description of the actions taken by a covered entity to restore the security and confidentiality of the personal information involved in the breach. (4) A general description of steps an affected individual can take to protect himself or herself from identity theft. (5) Information that the individual can use to contact the covered entity to inquire about the breach";
 - not read: Current consolidated code text on alison.legislature.state.al.us (JS-only page; the site's API was not used); the session law was read instead, so any amendment after 2018 is not verified.
 
 ### 10.3. Alaska, Alaska Stat. §§45.48.010 to 45.48.090
@@ -375,6 +376,7 @@ Read 2026-11-15: [www.arkleg.state.ar.us 1](https://www.arkleg.state.ar.us/Acts/
 - reporting agencies — none in the act;
 - email — yes, email if consistent with E-SIGN (15 U.S.C. 7001 as of Jan 1, 2005); email also part of substitute notice (cost > $250,000, > 500,000 persons, or insufficient contact info): "Electronic mail notice, if the notice provided is consistent with the provisions regarding electronic records and signatures set forth in 15 U.S.C. § 7001, as it existed on January 1, 2005";
 - own procedures — yes, if consistent with the act's timing requirements;
+- the letter, read 2026-12-22 — neither act has a rule on what it holds;
 - not read: Current consolidated Arkansas Code (official free code by LexisNexis is JS-only); text was assembled from the 2005 and 2019 session laws, so amendments other than Act 1030 of 2019 are not verified.
 
 ### 10.6. California, Cal. Civ. Code §1798.82, with §§1798.80, 1798.84
@@ -418,6 +420,7 @@ Read 2026-11-15: [www.cga.ct.gov, Wayback 1](https://web.archive.org/web/2026100
 - reporting agencies — none in the section;
 - email — electronic notice consistent with 15 USC 7001; email is part of substitute notice (cost > $250,000, > 500,000 persons, or insufficient contact info, shown in the AG notice); credential breach: electronic notice directing a password change: "electronic notice, provided such notice is consistent with the provisions regarding electronic records and signatures set forth in 15 USC 7001";
 - own procedures — yes, if it complies with the timing requirements and also notifies the AG no later than the residents;
+- the letter, read 2026-12-22 — no rule on what it holds, but for the identity theft services and the credit freeze when a social security or a taxpayer number was breached;
 - not read: cga.ct.gov failed TLS verification ('unable to verify the first certificate') for WebFetch and curl; the chapter page, the bill history and P.A. 26-64 were read through Wayback copies (2026-10-01, 2026-10-09, 2026-11-06). Whether SB 117 later passed the House was not confirmed beyond that history.
 
 ### 10.9. Delaware, Del. Code Ann. tit. 6, §§12B-100 to 12B-104
@@ -431,7 +434,8 @@ Read 2026-11-15: [delcode.delaware.gov](https://delcode.delaware.gov/title6/c012
 - authority — Attorney General if more than 500 Delaware residents, not later than notice to residents; also AG notice within 60 days where residents could not be identified in 60 days (unless substitute notice given); 1 year free credit monitoring if SSN breached: "If the affected number of Delaware residents to be notified exceeds 500 residents, the person required to provide notice shall, not later than the time when notice is provided to the resident, also provide notice of the breach of security to the Attorney General.";
 - reporting agencies — none in the chapter;
 - email — yes, electronic notice if consistent with E-SIGN or if the person's primary means of communication with the resident is electronic; substitute notice (email, website, media and social media, AG) if cost > $75,000, > 100,000 residents, or insufficient contact info: "Electronic notice, if the notice provided is consistent with the provisions regarding electronic records and signatures set forth in § 7001 of Title 15 of the United States Code or if the person's primary means of communication with the resident is by electronic means.";
-- own procedures — yes, if consistent with the chapter's timing requirements.
+- own procedures — yes, if consistent with the chapter's timing requirements;
+- the letter, read 2026-12-22 — no rule on what it holds, but for the credit monitoring when a social security number was breached; the Attorney General offers [a model letter](https://attorneygeneral.delaware.gov/fraud/cpu/securitybreachnotification/) and "strongly encourages use of similar headings".
 
 ### 10.10. District of Columbia, D.C. Code §§28-3851 to 28-3853
 
@@ -712,7 +716,8 @@ Read 2026-11-15: [nebraskalegislature.gov 1](https://nebraskalegislature.gov/law
 - authority — Attorney General, whenever resident notice is required (no threshold), not later than the time notice is given to residents. No content prescribed: "the individual or commercial entity shall also, not later than the time when notice is provided to the Nebraska resident, provide notice of the breach of security of the system to the Attorney General.";
 - reporting agencies — None in the Act;
 - email — Electronic notice if consistent with 15 U.S.C. 7001 (E-SIGN) as of Jan 1, 2006. Substitute notice (cost > $75,000, > 100,000 residents, or insufficient contact info; or ≤10 employees and cost > $10,000) requires email plus web posting plus media (or newspaper ads): "(c) Electronic notice, if the notice provided is consistent with the provisions regarding electronic records and signatures set forth in 15 U.S.C. 7001, as such section existed on January 1, 2006";
-- own procedures — Yes: own notice procedures in an information security policy, consistent with 87-803 timing, comply if it notifies residents and the AG under them.
+- own procedures — Yes: own notice procedures in an information security policy, consistent with 87-803 timing, comply if it notifies residents and the AG under them;
+- the letter, read 2026-12-22 — §§87-802 and 87-803 have no rule on what it holds.
 
 ### 10.30. Nevada, NRS 603A.010 to 603A.290
 
@@ -781,8 +786,9 @@ Read 2026-11-15: [www.nysenate.gov 1](https://www.nysenate.gov/legislation/laws/
 - reporting agencies — More than 5,000 NY residents at one time: notify CRAs of timing, content, distribution and approximate number;
 - email — Electronic notice only if the person expressly consented to electronic notice and a log is kept; consent cannot be a condition of the relationship. Substitute notice (shown to the AG: cost > $250,000, > 500,000 persons, or insufficient contact info) uses email, except when the breached data include email plus password: then clear and conspicuous online notice: "electronic notice, provided that the person to whom notice is required has expressly consented to receiving said notice in electronic form and a log of each such notification is kept";
 - own procedures — No general own-procedures clause;
-- the letter and substitute notice — [§899-aa](https://www.nysenate.gov/legislation/laws/GBS/899-AA), read again 2026-11-15 by a fetch tool: "such notice shall include contact information for the person or business making the notification, the telephone numbers and websites of the relevant state and federal agencies that provide information regarding security breach response and identity theft prevention and protection information, and a description of the categories of information that were, or are reasonably believed to have been, accessed or acquired"; "Substitute notice shall consist of all of the following: (1) e-mail notice when such business has an e-mail address for the subject persons … (2) conspicuous posting of the notice on such business's web site page, if such business maintains one; and (3) notification to major statewide media";
-- checked word for word: www.nysenate.gov gives automated reading a Cloudflare page, and only two quotes match the texts of the bills on nyassembly.gov (S02659 and S02376 of 2023, S00804 of 2025) — "Any person or business which owns or licenses…" and "provided that such notification shall be made within thirty days…"; the quotes on medical and biometric information, the authorities, electronic notice, the letter and substitute notice are a reading tool's rendering of §899-aa, not checked word for word.
+- the letter — subdivision 7: "such notice shall include contact information for the person or business making the notification, the telephone numbers and websites of the relevant state and federal agencies that provide information regarding security breach response and identity theft prevention and protection information, and a description of the categories of information that were, or are reasonably believed to have been, accessed or acquired by a person without valid authorization, including specification of which of the elements of personal information and private information were, or are reasonably believed to have been, so accessed or acquired";
+- substitute notice — subdivision 5(d), when the business shows the attorney general that it "does not have sufficient contact information", among other grounds: "(1) e-mail notice when such business has an e-mail address for the subject persons … (2) conspicuous posting of the notice on such business's web site page, if such business maintains one; and (3) notification to major statewide media";
+- checked word for word, read 2026-12-22 — by the texts of the bills on nyassembly.gov, since www.nysenate.gov gives automated reading a Cloudflare page: electronic notice, the letter, substitute notice, the biometric information and the threshold of the consumer reporting agencies — [S5575-B of 2019](https://nyassembly.gov/leg/?default_fld=&leg_video=&bn=S05575&term=2019&Summary=Y&Actions=Y&Text=Y); the medical information — S02376-B of 2023, whose twin A4737-B was enacted; the 30 days — S02659-B of 2023; the authorities — S00804 of 2025.
 
 ### 10.35. North Carolina, N.C. Gen. Stat. §§75-61 and 75-65, with §14-113.20(b)
 
@@ -813,7 +819,8 @@ Read 2026-11-15: [www.ndlegis.gov](https://www.ndlegis.gov/cencode/t51c30.pdf) �
 - reporting agencies — None;
 - email — Electronic notice if consistent with 15 U.S.C. 7001 (E-SIGN). Substitute notice (cost > $250,000, > 500,000 persons, or insufficient contact info) = email plus web posting plus statewide media: "Electronic notice, if the notice provided is consistent with the provisions regarding electronic records and signatures set forth in section 7001 of title 15 of the United States Code";
 - own procedures — Yes: own notification procedures in an information security policy, consistent with the timing requirements, comply if followed;
-- signature — the reader's notes name "digitized or other electronic signature" as an element of 51-30-01 with a name; its words could not be taken from the PDF for a quote in this task, so the element is taken from the notes;
+- signature — §51-30-01(4)(a)(10), with a name, read 2026-12-22: "The individual's digitized or other electronic signature.";
+- the letter, read 2026-12-22 — the chapter has no rule on what it holds;
 - not read: Chapter 51-15 (remedies) not read; amendment history not available in the chapter PDF.
 
 ### 10.37. Ohio, Ohio Rev. Code §§1349.19, 1349.191, 1349.192
@@ -938,7 +945,8 @@ Read 2026-11-15: [tcss.legis.texas.gov 1](https://tcss.legis.texas.gov/Docs/BC/h
 - authority — Attorney General, if at least 250 Texas residents: as soon as practicable and not later than the 30th day after determining the breach; electronically via the AG's website form; content: description, number of Texans affected, number sent notice by mail or other direct method, measures taken and planned, whether law enforcement is investigating; the AG posts a public listing: "shall notify the attorney general of that breach as soon as practicable and not later than the 30th day after the date on which the person determines that the breach occurred if the breach involves at least 250 residents of this state";
 - reporting agencies — more than 10,000 persons at one time: each nationwide CRA, without unreasonable delay, timing, distribution and content;
 - email — electronic notice only if provided in accordance with E-SIGN (15 USC 7001); email alone otherwise only as substitute notice (cost > $250,000, > 500,000 persons, or insufficient contact information), which may be email, website posting, or statewide media: "electronic notice, if the notice is provided in accordance with 15 U.S.C. Section 7001";
-- own procedures — yes, if the policy complies with the timing requirements.
+- own procedures — yes, if the policy complies with the timing requirements;
+- the letter, read 2026-12-22 — §521.053 has no rule on what it holds.
 
 ### 10.46. Utah, Utah Code §§13-44-101 to 13-44-301
 

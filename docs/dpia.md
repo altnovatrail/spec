@@ -97,6 +97,7 @@ Besides, the DPIA is reviewed before the beta, before the public launch and at l
 | 64 | 2026-12-17 | `parent-consent` and `teen-consent` version 2, the policy's version 6 and the terms' version 2 in force, so the family is told of the mark, the three children and deactivation before a child is added by it, and `parent-consent` no longer promises a reminder before Check | — |
 | 65 | 2026-12-20 | a module's translations, its texts in the profile's language: the tag of the language of the words, the profile's interface language where the module has it, goes into each call of the tutor's words on a module's task, as it goes on a task from paper — no new kind of data, provider or capability, risks as they were | — |
 | 66 | 2026-12-22 | the author's answers to open questions: a problem report stays an adult's alone, risk 17 medium with no open question; the disclosure to a child that the tutor is an AI is their own Help, which says so, and is no longer a condition before the first child, risk 4 as it was; no ranks; grown-up mode is to send the strokes' points without order and direction, a condition before the first child, risk 25 as it was | — |
+| 67 | 2026-12-22 | the operator's procedures for a breach, by the strictest of the state laws and Arts. 33 and 34, and for a request about data are written in `infra`; a log of requests, with no name, address or ID, for a year in the operator's closed bucket; the risks as they were | — |
 
 ## 2. The need for a DPIA
 
@@ -337,7 +338,7 @@ The first child comes when all of this is done:
 - zero data retention is approved at OpenAI and Anthropic — the author's step;
 - the texts for adults, for the family and for the child, with the retention policy, written and in force, and with them version 2 of the policy, with US consumer rights and a translation into Russian;
 - the table of the age of digital consent by country — done: part `consent-age/`, and `api` computes the category from it (Д174);
-- for a child from the USA — the analysis of state laws — done, in the privacy document; version 2 of the policy — done; what remains — the order for a breach in `BREACH.md` of `infra` (Д249), the screens of `app` (Д201, Д204), the procedure for answering requests (Д206) and the addenda to the processor agreements (П-30);
+- for a child from the USA — the analysis of state laws — done, in the privacy document; version 2 of the policy — done; the order for a breach, `BREACH.md` of `infra`, and the procedure for answering requests, `DATA-REQUESTS.md` of `infra`, — written; what remains — the screens of `app` (Д201, Д204) and the addenda to the processor agreements (П-30);
 - the operator's mail is no longer a condition: it stays Gmail for families too, and the author accepted risk 18;
 - `api` and `app` have taken version 2 of the part `legal/`, the translation and a teenager's withdrawal of the parent's consent — with a tag of the 0.15 line (Д203 and Д204);
 - the check of this DPIA against the elements of the assessment of Connecticut (§42-529b), Colorado (§6-1-1309.5) and Montana — done: the assessments of the three states below (version 16 in the log);
@@ -440,7 +441,7 @@ What each law calls a heightened risk of harm to minors, and the risks above tha
 - **unfair or deceptive treatment, unlawful disparate impact** (all three) — risks 7, 12, 19, 20, 21, 23 and 27, risks 20 and 21 a false verdict: of one reader on the work, and of a model that judges a task from paper, and risk 23 the tutor's words or a hint that give the answer or point to no mistake, and risk 27 a letter of AI that labels a child;
 - **financial injury** (all three) — none: there are no purchases and no tariffs for the child, and no economic exploitation;
 - **physical injury** (all three) — risk 3: a disclosure of harm in a work or a question to the tutor; **reputational injury** — risks 2 and 13;
-- **unauthorized disclosure in a security breach** (Colorado, Montana) — risks 6 and 13; the order in a breach is the privacy document's, which `BREACH.md` of `infra` takes by Д249;
+- **unauthorized disclosure in a security breach** (Colorado, Montana) — risks 6 and 13; the order in a breach is the privacy document's, which `BREACH.md` of `infra` holds as steps;
 - **intrusion upon seclusion or private affairs** (all three) — risks 1, 2, 13, 15 and 24; there is no geolocation (std 10 of the ICO's code);
 - **physical violence, material harassment, sexual abuse or exploitation** (Connecticut, §42-529(5)(D)–(F)) — there is no communication between users and nothing a child does is public; a disclosure in a work is risk 3, with the operator's escalation path and §2258A (measure 3);
 - **Colorado's further examples, Rule 8.04(A)(6):**
