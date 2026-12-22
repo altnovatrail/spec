@@ -209,7 +209,7 @@ The last done epic is E53, [docs/plan/E53.md](docs/plan/E53.md).
 | [x] | T859 | `widgets` + `modules`: урок 2 класса `number-puzzles` | Claude | — | T848, T854, T895 |
 | [x] | T860 | `widgets` + `modules`: урок 2 класса `rules` | Claude | — | T849, T854, T896 |
 | [x] | T861 | `widgets` + `modules`: урок 2 класса `clocks` | Claude | — | T850, T854, T897 |
-| [ ] | T862 | `widgets` + `modules`: урок 2 класса `calendar` | Claude | — | T851, T854, T897 |
+| [x] | T862 | `widgets` + `modules`: урок 2 класса `calendar` | Claude | — | T851, T854, T897 |
 | [x] | T863 | `widgets` + `modules`: урок 2 класса `cutting` | Claude | — | T852, T854, T892 |
 | [ ] | T864 | `widgets` + `modules`: урок 2 класса `posts-and-gaps` | Claude | — | T853, T854, T894 |
 | [ ] | T865 | Закрытие яруса правил: гейт и стенд, без отгрузки | Claude | — | T855–T864 |
@@ -253,10 +253,6 @@ The last done epic is E53, [docs/plan/E53.md](docs/plan/E53.md).
 #### T856. `widgets` + `modules`: урок 2 класса `equal-groups`
 
 Как T832: тема `equal-groups`, бриф T845.
-
-#### T862. `widgets` + `modules`: урок 2 класса `calendar`
-
-Как T832: тема `calendar`, бриф T851.
 
 #### T864. `widgets` + `modules`: урок 2 класса `posts-and-gaps`
 
