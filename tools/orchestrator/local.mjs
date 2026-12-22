@@ -36,6 +36,7 @@ export const UNREHEARSED = {
     canvas: "pin-canvas lays the release's generator into the container, by sudo, not into the tree",
     sim: "pin-sim reads the release's tag from GitHub",
   },
+  widgets: { spec: "pin-spec downloads the release of spec by its tag from GitHub itself" },
 };
 
 const readJson = (file) => {
