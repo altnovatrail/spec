@@ -74,7 +74,7 @@ For the session that writes the brief of a lesson of grade 2 of `olympiad-tasks-
 ### `pieces`
 
 - **Grade 1:** `cells`, polyomino with tiles, technique `try`.
-- **Step:** boards to 16 squares, pieces to 6, five or six to choose, two pieces that make a shape, a piece turned over only where the statement allows. Technique `count-in-order`. Key on "which two pieces fill the board": 1 cross out each square of the board as it is counted; 2 ring the two pieces whose squares add up (rings); 3 single choice of the pair; 4 both pieces laid on the board (state).
+- **Step:** boards to 16 squares, pieces to 6, five or six to choose, two pieces that make a shape, a piece turned over only where the statement allows. Technique `count-in-order`. Key on "which two pieces fill the board": 1 the board's squares counted, the pieces hidden; 2 cross out the pieces that have no partner to make the count; 3 ring the two pieces of the pair (two rings, at «Проверить»); 4 both pieces laid on the board (state). A pair is two parts, so it is rings, not a single choice (brief `draft/lesson-2-pieces/`).
 - **Fork:** `half-checked` — the count fits, the shape does not —, played by `lay_on`.
 - **Kind:** `cells`, the flat panel of pieces.
 - **Lacks:** a pair of pieces; six pieces on a phone.
