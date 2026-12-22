@@ -206,6 +206,9 @@ test("which upstreams a repository plays: spec only where its release gives some
   // app pins spec by NOTICE and keeps parts/; canvas takes only spec's
   // packages, which the wiring lays; widgets to spec and api to modules are edges the copy does not play.
   assert.deepEqual(rehearsalOf(dir, repos, changed, w.deps), { app: ["spec", "canvas"], canvas: [], modules: ["widgets"], widgets: [], api: [] });
+  // The ship's own --spec goes over what spec changed: last, none is pinned to its next release.
+  assert.deepEqual(rehearsalOf(dir, ["app"], changed, w.deps, "last"), { app: ["canvas"] });
+  assert.deepEqual(rehearsalOf(dir, ["app"], changed, w.deps, "first"), { app: ["spec", "canvas"] });
   assert.ok(UNREHEARSED.api.modules && UNREHEARSED.widgets.spec);
   // A file of pins against its schema: the clone is gated as it is, and ship stops its node.
   change(dir, "modules", { ".github/pins.json": "{\"widgets\": {}}" });

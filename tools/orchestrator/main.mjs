@@ -17,7 +17,7 @@
 //   node tools/orchestrator/main.mjs xrepo serve [--ai] [--limit <usd>] [--mockup] [--epic <epic>]
 //   node tools/orchestrator/main.mjs xrepo sync|push [--epic <epic>]
 //   node tools/orchestrator/main.mjs xrepo ship [--spec first|last] [--epic <epic>]
-//   node tools/orchestrator/main.mjs xrepo gate [<repo>…] [--epic <epic>]
+//   node tools/orchestrator/main.mjs xrepo gate [<repo>…] [--spec first|last] [--epic <epic>]
 //   node tools/orchestrator/main.mjs xrepo pin <repo> [<tag>] [--epic <epic>]
 //   node tools/orchestrator/main.mjs xrepo wait-release <repo> <tag>
 //
@@ -49,7 +49,7 @@ import { pin, ship, waitRelease } from "./ship.mjs";
 import { allRuns, DEFAULT_CEILING, homeOf, loadRun, openRuns, resume, SPEC_URL, start, stateOf, stop, sync, waitFor } from "./runs.mjs";
 
 const USAGE =
-  "orchestrator: start <repo> <task> [--ceiling <usd>] [--prompt <file>] [--container <name>] [--folder <folder>], resume <run> [--answers <file>] [--ceiling <usd>], stop <run>, status [<run>…], wait <run>… [--timeout <seconds>], next <repo>, rebuild <repo> [--container <name>] [--folder <folder>], create <repo> [--folder <folder>], sync, or xrepo up <epic> [<repo>…], xrepo status|stop|down [<epic>], xrepo test <repo> [<target>…] [--browser] [--epic <epic>], xrepo serve [<epic>] [--ai] [--limit <usd>] [--mockup], xrepo sync|push [<epic>], xrepo ship [<epic>] [--spec first|last], xrepo gate [<repo>…] [--epic <epic>], xrepo pin <repo> [<tag>] [--epic <epic>], xrepo wait-release <repo> <tag>";
+  "orchestrator: start <repo> <task> [--ceiling <usd>] [--prompt <file>] [--container <name>] [--folder <folder>], resume <run> [--answers <file>] [--ceiling <usd>], stop <run>, status [<run>…], wait <run>… [--timeout <seconds>], next <repo>, rebuild <repo> [--container <name>] [--folder <folder>], create <repo> [--folder <folder>], sync, or xrepo up <epic> [<repo>…], xrepo status|stop|down [<epic>], xrepo test <repo> [<target>…] [--browser] [--epic <epic>], xrepo serve [<epic>] [--ai] [--limit <usd>] [--mockup], xrepo sync|push [<epic>], xrepo ship [<epic>] [--spec first|last], xrepo gate [<repo>…] [--spec first|last] [--epic <epic>], xrepo pin <repo> [<tag>] [--epic <epic>], xrepo wait-release <repo> <tag>";
 
 const COMMANDS = {
   start: { options: { ceiling: { type: "string" }, prompt: { type: "string" }, container: { type: "string" }, folder: { type: "string" } }, min: 2, max: 2 },
@@ -69,7 +69,7 @@ const COMMANDS = {
   "xrepo down": { options: { epic: { type: "string" } }, min: 0, max: 1, epic: true },
   "xrepo sync": { options: { epic: { type: "string" } }, min: 0, max: 1, epic: true },
   "xrepo push": { options: { epic: { type: "string" } }, min: 0, max: 1, epic: true },
-  "xrepo gate": { options: { epic: { type: "string" } }, min: 0, max: Infinity },
+  "xrepo gate": { options: { epic: { type: "string" }, spec: { type: "string" } }, min: 0, max: Infinity },
   "xrepo pin": { options: { epic: { type: "string" } }, min: 1, max: 2 },
   "xrepo wait-release": { options: {}, min: 2, max: 2 },
   "xrepo ship": { options: { epic: { type: "string" }, spec: { type: "string" } }, min: 0, max: 1, epic: true },
@@ -200,7 +200,7 @@ export async function main(argv, overrides = {}) {
     } else if (command === "xrepo push") {
       for (const row of push(values.epic ?? null, deps)) deps.out(JSON.stringify(row));
     } else if (command === "xrepo gate") {
-      const result = await gate(values.epic ?? null, words, deps);
+      const result = await gate(values.epic ?? null, words, deps, { place: values.spec ?? null });
       deps.out(JSON.stringify(result));
       if (!result.pass) return 1;
     } else if (command === "xrepo pin") {
