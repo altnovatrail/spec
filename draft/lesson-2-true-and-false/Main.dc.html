@@ -380,8 +380,8 @@ var FORK_SC = {
   tellers: [
     { id: 'lulu', label: T('Lulu', 'Лулу'), pic: 'girl', text: T('Romy has the bell.', 'Колокольчик у Роми.') },
     { id: 'enzo', label: T('Enzo', 'Энцо'), pic: 'boy', text: T('Someone next to me has the bell.', 'Колокольчик у кого-то из моих соседей.') },
-    { id: 'toni', label: T('Toni', 'Тони'), pic: 'boy', text: T('Someone to the left of me has the bell.', 'Колокольчик у кого-то слева от меня.') },
-    { id: 'romy', label: T('Romy', 'Роми'), pic: 'girl', text: T('I do not have the bell.', 'Колокольчик не у меня.') }
+    { id: 'toni', label: T('Toni', 'Тони'), pic: 'boy', text: T('I do not have the bell.', 'Колокольчик не у меня.') },
+    { id: 'romy', label: T('Romy', 'Роми'), pic: 'girl', text: T('Enzo is telling the truth.', 'Энцо говорит правду.') }
   ],
   prize: 'bell', rule: T('One of them has the bell. Exactly one of them is lying.', 'У кого-то из них колокольчик. Ровно один из них лжёт.'),
   cases: [], box: ['lulu', 'enzo', 'toni', 'romy'], words: {}
@@ -389,14 +389,14 @@ var FORK_SC = {
 // Сам's task that the mockup shows, the twin of the pool's task of the drum.
 var SOLO_SC = {
   tellers: [
-    { id: 'lea', label: T('Lea', 'Леа'), pic: 'girl', text: T('Someone to the right of me has the drum.', 'Барабан у кого-то справа от меня.') },
+    { id: 'lea', label: T('Lea', 'Леа'), pic: 'girl', text: T('I do not have the drum.', 'Барабан не у меня.') },
     { id: 'olu', label: T('Olu', 'Олу'), pic: 'boy', text: T('Lea has the drum.', 'Барабан у Леа.') },
     { id: 'ren', label: T('Ren', 'Рен'), pic: 'boy', text: T('Lea does not have the drum.', 'Барабан не у Леа.') },
     { id: 'nia', label: T('Nia', 'Ния'), pic: 'girl', text: T('Ren has the drum.', 'Барабан у Рена.') }
   ],
   prize: 'drum', rule: T('One of them has the drum. Exactly one of them is lying.', 'У кого-то из них барабан. Ровно один из них лжёт.'),
   cases: ['lea', 'olu', 'ren', 'nia'].map(function (id) { return { id: 'in-' + id, of: id, is: 'in' }; }),
-  box: ['lea', 'olu', 'ren', 'nia', 'none'], words: { none: T('None of them', 'Ни у кого') }
+  box: ['lea', 'nia', 'olu', 'ren', 'none'], words: { none: T('None of them', 'Ни у кого') }
 };
 // The words of an option: a teller's label, or the scene's words of a set or of an option in words.
 var wordsOf = function (sc, id) { return sc.words[id] || sc.tellers.filter(function (t) { return t.id === id; })[0].label; };
@@ -494,8 +494,8 @@ var CHECK = {
 // The fork's options, each the move `suppose {case}` played on the scene: `at`, the teller the case puts the bell with;
 // `truths`, whose words it makes true, which the widget works out itself; `broken`, whether the widget rings the rule.
 var FORKS = [
-  { text: T('Romy has the bell: Lulu says so.', 'Колокольчик у Роми: так говорит Лулу.'), at: 'romy', truths: [1, 0, 0, 0], broken: true, trap: true, say: T('Then Enzo, Toni and Romy all lie. That is three, and the rule allows one. First check the words, then trust them!', 'Тогда лгут и Энцо, и Тони, и Роми. Это трое, а по правилу лжёт один. Сначала проверь слова, потом верь!') },
-  { text: T('Toni has the bell. Then Lulu lies, and that is one.', 'Колокольчик у Тони. Тогда лжёт Лулу — вот и один.'), at: 'toni', truths: [0, 1, 0, 1], broken: true, trap: true, say: T('Lulu lies, that is so. But Toni lies too: nobody to the left has the bell. Check all four, not just one!', 'Лулу лжёт, это так. Но лжёт и Тони: слева колокольчика ни у кого нет. Проверяй всех четверых, а не одного!') },
+  { text: T('Romy has the bell: Lulu says so.', 'Колокольчик у Роми: так говорит Лулу.'), at: 'romy', truths: [1, 0, 1, 0], broken: true, trap: true, say: T('Then Enzo and Romy lie. That is two, and the rule allows one. First check the words, then trust them!', 'Тогда лгут Энцо и Роми. Это двое, а по правилу лжёт один. Сначала проверь слова, потом верь!') },
+  { text: T('Toni has the bell. Then Lulu lies, and that is one.', 'Колокольчик у Тони. Тогда лжёт Лулу — вот и один.'), at: 'toni', truths: [0, 1, 0, 1], broken: true, trap: true, say: T('Lulu lies, that is so. But Toni says “I do not have the bell”, so Toni lies too. Check all four, not just one!', 'Лулу лжёт, это так. Но Тони говорит «не у меня» — и тоже лжёт. Проверяй всех четверых, а не одного!') },
   { text: T('Lulu has the bell. Check all four: only Lulu lies.', 'Колокольчик у Лулу. Проверяем всех четверых: лжёт только Лулу.'), at: 'lulu', truths: [0, 1, 1, 1], right: true, say: T('Yes! One case, all four checked, and the rule holds. That is how to try.', 'Да! Один случай, проверены все четверо, и правило выполнено. Так и надо пробовать.') }
 ];
 var RIGHT_FORK = 2;
@@ -725,7 +725,7 @@ class Component extends DCLogic {
       'fork': { stage: 'fork' }, 'fork-trusted': { stage: 'fork', forkPick: 0 }, 'fork-unchecked': { stage: 'fork', forkPick: 1 }, 'fork-right': { stage: 'fork', forkPick: 2 },
       'solo': { stage: 'solo' }, 'solo-wrong': { stage: 'solo', tried: ['olu'], opts: true }, 'solo-right': { stage: 'solo', tried: ['olu', 'ren'], opts: true },
       'recog': { stage: 'recog' }, 'recog-wrong': { stage: 'recog', recog: 1 }, 'recog-right': { stage: 'recog', recog: 0 },
-      'box-card': { stage: 'box', step: 2, ok: true, explain: 0, boxed: true },
+      'box-card': { stage: 'box', step: 2, ok: true, explain: 1, boxed: true },
       'end': { stage: 'end' }, 'end-adult': { stage: 'end', pop: 'adult' }
     };
     var m = /^key-([1-5])/.exec(at) || /^box(?:-(2))?(?:-trap|-right)?$/.exec(at);
@@ -1048,7 +1048,7 @@ class Component extends DCLogic {
       v.instr = tr(T('Tap the option you think is right.', 'Нажми на вариант, который кажется верным.'));
       cue = [tr(T('Some of them lie, and some don’t! Who is who? Just try — there is no score for this one.', 'Кто-то здесь лжёт, а кто-то нет! Кто есть кто? Просто попробуй — здесь нет оценки.'))];
       nextOff = !s.ok;
-      hintText = tr(T('Read Nico’s words. What if they are true? And what if they are a lie?', 'Прочитай слова Нико. А если это правда? А если ложь?'));
+      hintText = tr(T('Read Nico’s words. What if they are true, and what if they are a lie?', 'Прочитай слова Нико. Что выйдет, если это правда, а что — если ложь?'));
       point = ['says:nico'];
       v.hasChoices = true; v.choicesCaption = U.or;
       v.choices = [choice(U.unsure, s.pick1 === 'unsure', 'neutral', function () { set({ pick1: 'unsure' }); })];
@@ -1058,10 +1058,10 @@ class Component extends DCLogic {
       var stp = s.step;
       v.stmt = tr(T('Three chests stand in a row, and one of them hides a trophy. Which chest is it?', 'Три сундука стоят в ряд, и в одном из них спрятан кубок. В каком?'));
       var KS = [
-        { instr: T('Tap the line that is surely true.', 'Нажми на строку, которая точно верна.'), cue: T('Careful: a sign can be false here! But one line can be trusted for sure. Which one?', 'Осторожно: надписи здесь могут обманывать! Но одной строке можно верить точно. Какой?'), hint: T('Each sign is about the trophy. One line is about the signs themselves.', 'Каждая надпись — про кубок. А одна строка — про сами надписи.'), point: [] },
-        { instr: T('Say the trophy is in chest 1. Fill in row 1: one tap ✓ true, two taps ✗ false.', 'Пусть кубок в сундуке 1. Заполни строку 1: одно нажатие — ✓ верна, два — ✗ неверна.'), cue: T('We don’t know where the trophy is, so let’s try! Put it in chest 1, in your mind. Now read each sign: is it true or false?', 'Где кубок, неизвестно, поэтому будем пробовать! Представь, что он в сундуке 1. Прочитай каждую надпись: верна она или нет?'), hint: T('Here is row 1: the trophy is in chest 1. Read sign 1. Is the trophy to the right of it?', 'Вот строка 1: кубок в сундуке 1. Прочитай надпись 1. Кубок справа от неё?'), point: ['row:in-c1'] },
-        { instr: T('Do the same for chests 2 and 3: fill in both rows with ✓ and ✗.', 'Сделай то же для сундуков 2 и 3: заполни обе строки знаками ✓ и ✗.'), cue: T('Now move the trophy to chest 2, in your mind, and read all the signs again. Then to chest 3.', 'Теперь представь, что кубок в сундуке 2, и прочитай все надписи снова. Потом — в сундуке 3.'), hint: T('Here is row 2: the trophy is in chest 2. Where is it from chest 1: to the right?', 'Вот строка 2: кубок в сундуке 2. Он справа от сундука 1?'), point: ['row:in-c2'] },
-        { instr: T('Cross out the cases that break the rule: tap them on the left.', 'Вычеркни случаи, которые нарушают правило: нажми на них слева.'), cue: T('The rule says that exactly one sign is true. Count the ✓ in each row. Which rows break the rule?', 'По правилу верна ровно одна надпись. Посчитай ✓ в каждой строке. Какие строки нарушают правило?'), hint: T('Here is row 1. How many ✓ are in it? And how many does the rule allow?', 'Вот строка 1. Сколько в ней ✓? А сколько разрешает правило?'), point: ['row:in-c1'] },
+        { instr: T('Tap the line that is surely true.', 'Нажми на строку, которая точно верна.'), cue: T('Careful: a sign can be false here! But one line can be trusted for sure. Which one?', 'Осторожно: надписи здесь могут обманывать! Но одной строке можно верить точно. Какой?'), hint: T('Each sign is about the trophy. Which line is about the signs themselves?', 'Каждая надпись — про кубок. А какая строка — про сами надписи?'), point: [] },
+        { instr: T('Say the trophy is in chest 1. Fill in row 1: one tap ✓ true, two taps ✗ false.', 'Пусть кубок в сундуке 1. Заполни строку 1: одно нажатие — ✓ верна, два — ✗ неверна.'), cue: T('We don’t know where the trophy is, so let’s try! Put it in chest 1, in your mind. Now read each sign: is it true or false?', 'Где кубок, неизвестно, поэтому будем пробовать! Представь, что он в сундуке 1. Прочитай каждую надпись: верна она или нет?'), hint: T('Here is row 1: the trophy is in chest 1. Is it to the right of sign 1?', 'Вот строка 1: кубок в сундуке 1. Он справа от надписи 1?'), point: ['row:in-c1'] },
+        { instr: T('Do the same for chests 2 and 3: fill in both rows with ✓ and ✗.', 'Сделай то же для сундуков 2 и 3: заполни обе строки знаками ✓ и ✗.'), cue: T('Now move the trophy to chest 2, in your mind, and read all the signs again. Then to chest 3.', 'Теперь представь, что кубок в сундуке 2, и прочитай все надписи снова. Потом — в сундуке 3.'), hint: T('Here is row 2: the trophy is in chest 2. Is it to the right of chest 1?', 'Вот строка 2: кубок в сундуке 2. Он справа от сундука 1?'), point: ['row:in-c2'] },
+        { instr: T('Cross out the cases that break the rule: tap them on the left.', 'Вычеркни случаи, которые нарушают правило: нажми на них слева.'), cue: T('The rule says that exactly one sign is true. Count the ✓ in each row. Which rows break the rule?', 'По правилу верна ровно одна надпись. Посчитай ✓ в каждой строке. Какие строки нарушают правило?'), hint: T('Here is row 1. Does it have as many ✓ as the rule allows?', 'Вот строка 1. В ней столько ✓, сколько разрешает правило?'), point: ['row:in-c1'] },
         { instr: T('Tap the chest among the options.', 'Нажми на сундук среди вариантов.'), cue: T('One case is left. So where is the trophy?', 'Остался один случай. Так где же кубок?'), hint: T('Look at the left of the table. Which case is not crossed out?', 'Посмотри на таблицу слева. Какой случай не вычеркнут?'), point: [] }
       ];
       var ks = KS[stp - 1];
@@ -1080,7 +1080,7 @@ class Component extends DCLogic {
       v.stmt = tr(T('One of these four children has the bell. Who is it?', 'Четверо детей играют, и у одного из них колокольчик. У кого?'));
       v.instr = tr(T('Which way is right? Tap your choice, and the picture checks it.', 'Как рассуждать верно? Нажми свой выбор — картинка проверит.'));
       cue = [tr(T('Now children speak! And look at the rule: this time exactly one is lying. Which way is right?', 'Теперь говорят дети! И посмотри на правило: на этот раз лжёт ровно один. Как рассуждать верно?'))];
-      hintText = tr(T('Here is the rule. For your choice, check the words of all four and count the lies.', 'Вот правило. Проверь для своего выбора слова всех четверых и посчитай, кто лжёт.'));
+      hintText = tr(T('Here is the rule. If the bell is where you choose, how many of the four lie?', 'Вот правило. Если колокольчик там, где ты выбираешь, сколько из четверых лжёт?'));
       point = ['rule'];
       v.hasChoices = true; v.choicesCaption = U.choose;
       // The right option leaves the fork open to look at, its case laid, until the learner moves on.
@@ -1155,17 +1155,17 @@ class Component extends DCLogic {
         if (s.ok && !b1) {
           cue = [tr(T('Why Nico? Tell your grown-up — or choose the reason.', 'Почему Нико? Расскажи взрослому — или выбери причину.'))];
           v.hasChoices = true; v.choicesCaption = U.choose;
-          var EX = [[T('If Nico lies, Hugo is a knight who says there are no knights. That cannot be.', 'Если Нико лжёт, то Хьюго — рыцарь и говорит, что рыцарей нет. Так не бывает.'), 'right'], [T('Nico speaks first.', 'Нико говорит первым.'), 'wrong'], [T('Nobody says that Nico is a knight.', 'Никто не говорит, что Нико — рыцарь.'), 'wrong']];
+          var EX = [[T('Nico speaks first.', 'Нико говорит первым.'), 'wrong'], [T('If Nico lies, Hugo is a knight who says there are no knights. That cannot be.', 'Если Нико лжёт, то Хьюго — рыцарь и говорит, что рыцарей нет. Так не бывает.'), 'right'], [T('Nobody says that Nico is a knight.', 'Никто не говорит, что Нико — рыцарь.'), 'wrong']];
           v.choices = EX.map(function (e, j) { return choice(tr(e[0]), s.explain === j, e[1], function () { set({ explain: j }); }); });
-          if (s.explain === 1) { afterOk.push(tr(T('A liar can speak first too. Which case broke down?', 'Лжец тоже может говорить первым. Какой случай оказался невозможным?'))); }
+          if (s.explain === 0) { afterOk.push(tr(T('A liar can speak first too. Which case broke down?', 'Лжец тоже может говорить первым. Какой случай оказался невозможным?'))); }
           if (s.explain === 2) { afterOk.push(tr(T('True, but nobody has to say so. Which case broke down?', 'Верно, но об этом могут и не сказать. Какой случай оказался невозможным?'))); }
-          if (s.explain === 0 || s.told) { afterOk.push(tr(T('That’s it — one case breaks down, so the other one is right.', 'Именно — один случай невозможен, значит, верен другой.'))); }
+          if (s.explain === 1 || s.told) { afterOk.push(tr(T('That’s it — one case breaks down, so the other one is right.', 'Именно — один случай невозможен, значит, верен другой.'))); }
           v.hasTold = true;
           v.tell = function () { set({ told: !s.told }); };
           v.toldText = s.told ? U.toldDone : U.told;
           v.toldBg = s.told ? '#E3F5E8' : 'rgba(118,118,128,0.12)'; v.toldFg = s.told ? '#1F5F2C' : '#1D1D1F'; v.toldPressed = s.told ? 'true' : 'false';
           nextLabel = U.toBox;
-          nextOff = !(s.explain === 0 || s.told);
+          nextOff = !(s.explain === 1 || s.told);
         }
       } else {
         v.stmt = tr(T('Your box of techniques', 'Твоя шкатулка приёмов'));

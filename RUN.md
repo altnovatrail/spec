@@ -232,7 +232,7 @@ The last done epic is E53, [docs/plan/E53.md](docs/plan/E53.md).
 | [x] | T879 | `widgets` + `modules`: урок 2 класса `missing-digits` | Claude | — | T869, T875, T819 |
 | [x] | T880 | `widgets` + `modules`: урок 2 класса `enumeration` | Claude | — | T870, T875 |
 | [ ] | T881 | `widgets` + `modules`: урок 2 класса `alternation` | Claude | — | T871, T875, T887 |
-| [ ] | T882 | `widgets` + `modules`: урок 2 класса `true-and-false` | Claude | — | T872, T875, T898 |
+| [x] | T882 | `widgets` + `modules`: урок 2 класса `true-and-false` | Claude | — | T872, T875, T898 |
 | [ ] | T883 | `widgets` + `modules`: урок 2 класса `ages` | Claude | — | T873, T875, T899 |
 | [ ] | T884 | `widgets` + `modules`: урок 2 класса `round` | Claude | — | T874, T875, T900 |
 | [ ] | T885 | Закрытие яруса трудных задач: гейт и стенд, без отгрузки | Claude | — | T876–T884 |
@@ -264,10 +264,6 @@ The last done epic is E53, [docs/plan/E53.md](docs/plan/E53.md).
 #### T881. `widgets` + `modules`: урок 2 класса `alternation`
 
 Как T832: тема `alternation`, бриф T871.
-
-#### T882. `widgets` + `modules`: урок 2 класса `true-and-false`
-
-Как T832: тема `true-and-false`, бриф T872.
 
 #### T883. `widgets` + `modules`: урок 2 класса `ages`
 
