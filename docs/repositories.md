@@ -281,7 +281,7 @@ By this order, the cross-repository plan [COORDINATION.md](../COORDINATION.md) l
 
 ## 8. Open questions
 
-Each open question: the gist, the options, a recommendation and what it blocks. The numbers do not change: a closed question keeps its row, its question in a clause, the mark «closed» and at most a clause of the answer; the decision that closed it, with what it decided, rejected and why, is in the decision log; the row keeps only what a decision cites it for and has no other home, such as the quotes of its sources, with their source and date read. New questions get the next number — Т-46.
+Each open question: the gist, the options, a recommendation and what it blocks. The numbers do not change: a closed question keeps its row, its question in a clause, the mark «closed» and at most a clause of the answer; the decision that closed it, with what it decided, rejected and why, is in the decision log; the row keeps only what a decision cites it for and has no other home, such as the quotes of its sources, with their source and date read. New questions get the next number — Т-47.
 
 | No. | Question | Options | Recommendation | Blocks |
 |---|---|---|---|---|
@@ -330,6 +330,7 @@ Each open question: the gist, the options, a recommendation and what it blocks. 
 | Т-43 | How the picture of a task that `picture-kit` draws from its scene reaches the learner — **closed**: a PNG drawn when the module is prepared, into its `media/`, with `picture-kit`'s words as its text alternative | — | — | — |
 | Т-44 | Where a widget kind's solver lives — **closed**: in TypeScript in `widgets`, which also proves a scene's key when a module is built; a kind's scene is its own, not `picture-kit`'s | — | — | — |
 | Т-45 | How a lesson holds an interactive part and where the classes of problems live — **closed**: a segment `interactive` and a catalog `classes.yaml` with a task's field `class`, in a minor version of the format with the first interactive lesson | — | — | — |
+| Т-46 | Does a session that leads an epic, its tasks in subagents, compact before 400 thousand, its state in a file? | (a) no: the one `autoCompactWindow` of a repository stays; (b) at 250 thousand, for such a session alone; (c) at 250 thousand for every session of a repository | (a): by the replay of 18 sessions it saves about 1% of an epic at any limit from 150 to 250 thousand, against a summary that drops what the session knows in the middle of its runs; again if such sessions pass a tenth of an epic's cost (measurements 1.22) | nothing |
 
 ## 9. Claude Code sessions
 

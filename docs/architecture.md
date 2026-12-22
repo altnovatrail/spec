@@ -91,6 +91,8 @@ A repository's detailing may name items beyond its card or skip one of them; the
 
 ### 3.1. app — the learner's and adult's app
 
+#### What `app` does
+
 - **Does:**
   - the shell: sign-in through the sign-in service, the choice of the learner on a shared device, the start of work — age, country, consent; the learner's grade — when the module manifest names grades. The owner's profile offers every code of `Country` of [consent-age/](../consent-age/README.md), and a country the deployment does not accept is answered by the refusal `CAUSE_COUNTRY_NOT_ACCEPTED` of `api`;
   - the places of the app in a row of places at the top left, on the phone a tab bar at the bottom — Home, Subjects, the cognitive map —, from 600 CSS px to 72em each its icon alone with a tooltip of its words, but the place shown, and at the top right the tutor, shut until it comes, the notifications and the profile's menu, which holds everything that is not a place: who is learning and Switch learner, Settings — the section for adults —, Help and Sign out; three entries into the work: the modules' cards on Home — each with the choice of what its cells show, its skills or its lessons, the lessons by tier and state —, the tile of its lesson, and these two only where the build names a widgets' domain, else shut under "Soon", and the tile of its tasks, Solve on the task skill it names —, with no "Next up", the skill map of a module from Subjects, and "A task from my paper", the main one, by the card "Tasks from my paper" on Home, open to every profile (the mockup, `draft/mockup/`);
@@ -114,6 +116,9 @@ A repository's detailing may name items beyond its card or skip one of them; the
   - legal pages and consents: the texts from `api`, by the method `LegalService.GetLegalTexts`, as its own pages, without external links, and for a consent, its gist in the screen's language beside the English text;
   - accessibility by the standard of the UI packages, WCAG 2.2 AA with 2.5.5 and 2.3.3. What `app` and the packages do not meet yet, `app` names on the page "Accessibility", among the legal pages;
   - the look by the interface mockup, `draft/mockup/`, on a phone, a tablet and a computer; where the mockup and the documents differ, the documents win. The tutor's panel opens at the side — part of the app, not of a canvas — with Hint, "Explain differently" and the speaker of voicing, and the program's verdict comes into it as a line, or as a card while it is closed; on the page to pick from its field takes a request about the frames, answered with the program's line and Undo, and on a task from paper a question, answered with the tutor's words and "Report a problem", and to an adult the tutor is neutral, without a name. The panel opens by the tutor's button and by Hint, not by a verdict, and the tutor speaks of the work only while it is open: with it closed, "Check" gives the reading and the program's verdict, and `app` asks neither `GetRungWords` nor `GetCorrectAnswerWords`; on a task from paper and on the check board the verdict is the model's, and the Check's answer holds the tutor's words, which the panel shows when it opens; an opening asks them once, for the last submission of the task on screen when it gave "not yet" or "correct", with the work that `app` holds while the task's screen is open. On a phone the panel is a sheet from the bottom, half the height or, by its grabber, the whole. The lesson's segments open from its title. Every profile shows its avatar, the owner's too: the one chosen, or the set's own. The adult's Help also says what to do when the AI has misread the work, and links to the legal pages and "Accessibility". The module card shows the states of its skills by the function `./states` of `skill-map`. Buttons with an icon alone are only those of a closed list. "Add a learner" is shown disabled, with a line why, until the children are open, and "Take from my paper" is open and opens the camera. `app` sets the accent, glass and band of the tool bar of `canvas` by the element's style properties, hides the bar on a phone while the tutor's sheet is open, and puts its "Continue" of a worked example into the element's slot `actions`. No screen draws a statement as a card above the element: every task's statement is its tracing paper.
+
+#### What `app` does not do, its data and what is left to decide
+
 - **Does not:**
   - does not get the key, the solution and the traps of an unsolved task, and its technique only from `api`, at the learner's request, and the task's leading question also from `api`, on request; of a task from paper it never gets the model's hidden solution and answer, only the verdicts, the boxes of what was read and of the first mistake, the tutor's words and the rungs shown;
   - does not give a verdict;
@@ -231,6 +236,8 @@ A repository's detailing may name items beyond its card or skip one of them; the
 
 ### 3.5. api — the platform's service
 
+#### What `api` does
+
 - **Does:**
   - sign-in: checks the token of the sign-in service;
   - learners: the pseudonym, age category, country, presentation style and hint mode, interface language, grade — if the module asks for it; consent records; permissions;
@@ -275,6 +282,9 @@ A repository's detailing may name items beyond its card or skip one of them; the
     - the cleanup of the tuples and `changelog` of OpenFGA;
     - finishing deletions, deleting an account or a child's profile 12 months after its deactivation, and deleting users of the sign-in service without an account of `api`;
   - in the first slice, holds in its image the module packages — all versions of the index of the pinned release of `modules` in the format's window, withdrawn ones too, — and serves the files of their device parts — media files, `LICENSE`, `NOTICE` and the files of each widget kind a module stands on: its handles file and bundle's file as JSON, its bundle as bytes, never as a page, the origin of `api` being no widgets' domain. A new attempt `api` gives only on a version that the index of the pinned release of `modules` does not mark as withdrawn. It gives the courses of the same index by `ListCourses`. The catalog of a deployment gives only the modules its operator lists in a setting of `api`, when it has one. A withdrawn version stays in the image only for repeating a verdict: the attempts begun on it are closed "unchecked", and `api` no longer serves the files of its device part. The open views are built by `module-kit` from the server part: the manifest with the counts of tasks, the skill graph with tiers, the technique catalog, the class catalog — each class's title, description and signals, without its tools and traps —, the memo, the example tasks and the examples of each skill, which `api` picks the same for every viewer, recording nothing, `api` gives without a token by the digest of any package that the image gives — of an attempt, of a lesson run and of the current version of a module, — a lesson's to a learner whom the lesson suits, a task's with an attempt.
+
+#### What `api` does not do, its data and what is left to decide
+
 - **Does not:**
   - does not store the pictures and sound that go to the check, the photo of a page from paper, nor own keys; stored works only while the storage of the profile's works is on, and by default not, each put, listed, read back and erased one at a time by `WorkService`, at most 4 MiB, and not read by the server;
   - does not call AI providers bypassing `tutor`;
