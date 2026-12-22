@@ -8,7 +8,7 @@ Table 4 of [RUN.md](../RUN.md): what was put off on purpose, its risk, when to r
 
 ## Table 4. Technical debt
 
-Numbers are not reused: next — Д374.
+Numbers are not reused: next — Д375.
 
 | ID | Debt | From | Risk while open | When to return |
 |---|---|---|---|---|
@@ -124,3 +124,4 @@ Numbers are not reused: next — Д374.
 | Д371 | `--test-shard` of `coverage-part` parts the test files of `tools/` by their count, not their time: `tools/mockup/test/mockup.test.mjs` alone takes 12 to 16 minutes on a runner, and a new test file moves every file after it to another part — `local.test.mjs` put `ship.test.mjs` and `xrepo.test.mjs` beside it and took "Tests (3/3)" past 20 minutes, twice; `ci.yml` gives the job 30 | T777 | The part with the mockup bounds the wall time of CI, about 20 minutes; the next file added may put more beside it and past 30 | When a part again nears its time, or the mockup gains states: the mockup's tests split by device into files of their own, or the parts chosen by time |
 | Д372 | The lines of the lesson briefs `draft/lesson-*/` and `draft/interactive-lesson/` — their READMEs and `Main.dc.html` — still speak in the first person of the old mockup's AI friend, about 250 of them («I'm building a domino snake!», «my tiles»), while their statements now name the story's child Tom: the name and its box are gone, the voice is not | T778 | A session that takes a line from a brief writes a speaker no document has; a reader sees a nameless «I» beside Tom | When a lesson's brief or mockup is redrawn, or `modules` gives its lines the lesson's voice: the brief's lines follow, in the lesson's voice, Tom in the third person |
 | Д373 | `xrepo` lacks `picture-kit`: `pin` fails, `ship` stops after its release; and `gate` runs no other repository's `docs-check-repo`, whose budgets fail only in CI | E53 | A pin and a node set `done` by hand; a round of CI | Next change of `tools/orchestrator/` |
+| Д374 | `ship` pushes a pin and marks the draft ready at once, and SonarCloud then analyses the old head and drops the new: its check never comes, and `ship` stops after ten minutes | T815 | The pull request closed and reopened by hand | Next change of `tools/orchestrator/`: `ship` reopens it once itself |
