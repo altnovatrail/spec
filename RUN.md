@@ -182,7 +182,7 @@ The last done epic is E53, [docs/plan/E53.md](docs/plan/E53.md).
 | [ ] | T837 | `widgets` + `modules`: урок 2 класса `figure-counting` | Claude | — | T825, T831, T889 |
 | [x] | T838 | `widgets` + `modules`: урок 2 класса `pieces` | Claude | — | T826, T831, T892 |
 | [ ] | T839 | `widgets` + `modules`: урок 2 класса `layers` | Claude | — | T827, T831, T890 |
-| [ ] | T840 | `widgets` + `modules`: урок 2 класса `mirror-and-turn` | Claude | — | T828, T831, T890, T892 |
+| [x] | T840 | `widgets` + `modules`: урок 2 класса `mirror-and-turn` | Claude | — | T828, T831, T890, T892 |
 | [x] | T841 | `widgets` + `modules`: урок 2 класса `views` | Claude | — | T829, T831, T891 |
 | [x] | T842 | `widgets` + `modules`: урок 2 класса `paths` | Claude | — | T830, T831, T892 |
 | [ ] | T843 | Закрытие яруса основ: гейт и стенд, без отгрузки | Claude | — | T832–T842 |
@@ -246,10 +246,6 @@ The last done epic is E53, [docs/plan/E53.md](docs/plan/E53.md).
 #### T839. `widgets` + `modules`: урок 2 класса `layers`
 
 Как T832: тема `layers`, бриф T827.
-
-#### T840. `widgets` + `modules`: урок 2 класса `mirror-and-turn`
-
-Как T832: тема `mirror-and-turn`, бриф T828.
 
 #### T843. Закрытие яруса основ: гейт и стенд
 
