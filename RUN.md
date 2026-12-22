@@ -210,7 +210,7 @@ The last done epic is E53, [docs/plan/E53.md](docs/plan/E53.md).
 | [x] | T860 | `widgets` + `modules`: урок 2 класса `rules` | Claude | — | T849, T854, T896 |
 | [x] | T861 | `widgets` + `modules`: урок 2 класса `clocks` | Claude | — | T850, T854, T897 |
 | [ ] | T862 | `widgets` + `modules`: урок 2 класса `calendar` | Claude | — | T851, T854, T897 |
-| [ ] | T863 | `widgets` + `modules`: урок 2 класса `cutting` | Claude | — | T852, T854, T892 |
+| [x] | T863 | `widgets` + `modules`: урок 2 класса `cutting` | Claude | — | T852, T854, T892 |
 | [ ] | T864 | `widgets` + `modules`: урок 2 класса `posts-and-gaps` | Claude | — | T853, T854, T894 |
 | [ ] | T865 | Закрытие яруса правил: гейт и стенд, без отгрузки | Claude | — | T855–T864 |
 | [x] | T898 | `widgets`: `logic` — больше подсказок и таблички правды | Claude | да | T818 |
@@ -261,10 +261,6 @@ The last done epic is E53, [docs/plan/E53.md](docs/plan/E53.md).
 #### T862. `widgets` + `modules`: урок 2 класса `calendar`
 
 Как T832: тема `calendar`, бриф T851.
-
-#### T863. `widgets` + `modules`: урок 2 класса `cutting`
-
-Как T832: тема `cutting`, бриф T852.
 
 #### T864. `widgets` + `modules`: урок 2 класса `posts-and-gaps`
 
