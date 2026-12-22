@@ -1335,7 +1335,7 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
        from by Ask in their rows; a screen with no row, as the canvases of other authors, by this button at the right edge. -->
   <sc-if value="{{tutorSide}}" hint-placeholder-val="{{ true }}">
   <button class="glass tip tip-l ph-tutbtn" aria-label="{{tutorName}}" data-tip="{{tutorName}}" aria-expanded="{{chatOpen}}" onClick="{{openChat}}" style="position: absolute; right: 16px; top: 50%; margin-top: -28px; width: 56px; height: 56px; border-radius: 28px; display: flex; align-items: center; justify-content: center; opacity: {{tutorBtn.op}}; transform: scale({{tutorBtn.sc}}); visibility: {{tutorBtn.vis}}; transition: opacity 0.2s, transform 0.3s cubic-bezier(.2,.8,.2,1), visibility 0.3s">
-    <!-- The tutor is neutral to an adult and a child alike: no name, no fox (О-13). -->
+    <!-- The tutor is neutral to an adult and a child alike: no name, no fox. -->
     <span class="{{tutorRing}}" style="width: 44px; height: 44px; border-radius: 22px; background: linear-gradient(135deg, #5E5CE6 0%, #0A84FF 100%); color: #FFFFFF; display: flex; align-items: center; justify-content: center">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5h14a2 2 0 0 1 2 2v8.5a2 2 0 0 1-2 2h-7.5L7 20.5V17H5a2 2 0 0 1-2-2V6.5a2 2 0 0 1 2-2z"></path><path d="M8 10.8h.01M12 10.8h.01M16 10.8h.01" stroke-width="2.8"></path></svg>
     </span>
@@ -4796,7 +4796,7 @@ class Component extends DCLogic {
   // The solving steps of a task: its own, or its lesson's (concepts 7).
   stepsOf(st) { st = st || this.state; const g = this.segNow(st); return (g && g.steps) || this.lesNow(st).steps; }
   taskNo(st) { st = st || this.state; const L = this.lesNow(st), ts = L.segs.filter((g) => g.k === 'task'); return { n: ts.indexOf(this.segNow(st)) + 1, of: ts.length }; }
-  // A child's tutor, epic E4 of app: neutral and without a name, as an adult's (О-13); on a child's profile the panel
+  // A child's tutor, epic E4 of app: neutral and without a name, as an adult's; on a child's profile the panel
   // lets the child do less — the microphone a grown-up turns on, no report, the hint mode a grown-up sets — and speaks to a child.
   isChild(st) { st = st || this.state; return st.slice === 'later' && st.learner !== 'owner'; }
 

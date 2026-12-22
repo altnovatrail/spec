@@ -54,7 +54,7 @@ The canvases are files of a design canvas of claude.ai, as published on 2026-11-
 
 ## What is open
 
-The questions from the canvases are now open questions of `docs/product.md`: the update and the evolution О-28, a version per profile О-29, how the grades are linked О-30, the learners' data for evolution О-31, who connects a child's grades О-32.
+Of the questions from the canvases one is open, the learners' data for evolution, О-31 of `docs/product.md`. The author decided the rest: every version comes by itself, with no button and no version per profile; the grades are linked by direct links of the course; the child connects the grades themselves. The list below is what the canvases asked and proposed.
 
 From the canvases:
 - **Update or evolution.** If the course improves itself, is a button «Обновить до 1.5.0» needed? Proposed: small improvements by AI come by themselves and show in «Что нового»; by the button only a major version, where skills change and progress is carried over.
