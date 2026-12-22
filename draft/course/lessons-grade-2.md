@@ -173,7 +173,7 @@ For the session that writes the brief of a lesson of grade 2 of `olympiad-tasks-
 ### `rules`
 
 - **Grade 1:** `expr`, the machine chain, technique `work-backwards`.
-- **Step:** numbers to 100 across tens through two or three boxes, boxes that double or halve, and back from the end, the last box undone first. Technique `work-backwards`. Key on "? → +6 → □ → double → 40": 1 single choice of the box the number met last; 2 the middle tile filled going back (state); 3 single choice of what went in; 4 the turned machine, each box its opposite (state).
+- **Step:** numbers to 100 across tens through two or three boxes, boxes that double or halve, and back from the end, the last box undone first. Technique `work-backwards`. Key on "? → +18 → □ → double → 60", numbers of its own, not the source's example (brief `draft/lesson-2-rules/`): 1 single choice of the box the number met last; 2 the middle tile filled going back (state); 3 single choice of what went in; 4 the turned machine, each box its opposite (state).
 - **Fork:** `undid-from-the-start`, played by `suppose` of a number, the tile out ringed.
 - **Kind:** `expr`, the chain and the turned machine.
 - **Lacks:** numbers to 100; double and halve.
