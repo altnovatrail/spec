@@ -178,7 +178,7 @@ The last done epic is E53, [docs/plan/E53.md](docs/plan/E53.md).
 | [ ] | T833 | `widgets` + `modules`: урок 2 класса `digits` | Claude | — | T821, T831, T819 |
 | [ ] | T834 | `widgets` + `modules`: урок 2 класса `patterns` | Claude | — | T822, T831, T887 |
 | [x] | T835 | `widgets` + `modules`: урок 2 класса `attributes` | Claude | — | T823, T831, T888 |
-| [ ] | T836 | `widgets` + `modules`: урок 2 класса `lengths` | Claude | — | T824, T831, T889 |
+| [x] | T836 | `widgets` + `modules`: урок 2 класса `lengths` | Claude | — | T824, T831, T889 |
 | [ ] | T837 | `widgets` + `modules`: урок 2 класса `figure-counting` | Claude | — | T825, T831, T889 |
 | [ ] | T838 | `widgets` + `modules`: урок 2 класса `pieces` | Claude | — | T826, T831, T892 |
 | [ ] | T839 | `widgets` + `modules`: урок 2 класса `layers` | Claude | — | T827, T831, T890 |
@@ -253,10 +253,6 @@ The last done epic is E53, [docs/plan/E53.md](docs/plan/E53.md).
 #### T834. `widgets` + `modules`: урок 2 класса `patterns`
 
 Как T832: тема `patterns`, бриф T822.
-
-#### T836. `widgets` + `modules`: урок 2 класса `lengths`
-
-Как T832: тема `lengths`, бриф T824.
 
 #### T837. `widgets` + `modules`: урок 2 класса `figure-counting`
 

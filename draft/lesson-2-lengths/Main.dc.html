@@ -358,7 +358,7 @@ var ARROW = {
   sides: [{ label: '15 cm', ticks: 1 }, { label: '7 cm', ticks: 2 }, { ticks: 2 }, { ticks: 1 }, { label: '9 cm' }]
 };
 var STEP_SIGN_2 = {
-  color: 'green', corners: [[9, 0], [13, 0], [13, 8], [0, 8], [0, 5], [4, 5], [4, 3], [9, 3]],
+  color: 'green', corners: [[9, 0], [13, 0], [13, 9], [0, 9], [0, 6], [4, 6], [4, 3], [9, 3]],
   sides: [{}, { label: '8 cm' }, { label: '13 cm' }, {}, {}, {}, {}, {}]
 };
 var BADGE = {
@@ -430,7 +430,7 @@ var TX = {
     keyTwo: { praise: 'Five sides, each walked once, and the ladybird is back at the start.', last: 'One more side! The ladybird is not back at her corner yet.', on: 'Go on round: the ladybird is not back at her corner yet.', otherwise: 'The lengths come on the next step. Tap a written length, then its number, to take it off.', empty: 'Tap the side that leads on from the ladybird.' },
     keyThree: { praise: '53: 15 + 7 + 7 + 15 + 9. Each side with ticks is as long as its twin.', only: 'Those are only the sides with numbers. The sides with ticks count too.', missed: 'One side is left out. Five sides: is each one in your sum?', one: 'That is one side. Add every side all round.', otherwise: 'Add every side once, all round.' },
     keyFour: { praise: 'Every side has its length now: 15, 7, 7, 15 and 9.', swapped: 'Look at the ticks: two ticks go with 7 cm, one tick with 15 cm.', onlyThree: 'One more side has no length. Which side has one tick, like the top?', onlyFour: 'One more side has no length. Which side has two ticks, like the side of 7 cm?', otherwise: 'A side with ticks is as long as the side with the same ticks.', empty: 'Tap an empty length on a side, then its number in the row.' },
-    fork: { instr: 'How long is the ribbon? Tap one in the tutor’s panel — the steps will move.', cue: 'Only two numbers on this sign! Choose how long the ribbon is, and I push the steps out to see.', hint: 'Push the steps going across up to the top. How long is the top then?' },
+    fork: { instr: 'How long is the ribbon? Tap one in the tutor’s panel — the steps going down will move.', cue: 'Only two numbers on this sign! The steps going across are pushed up to the top already. Choose how long the ribbon is — and the steps going down move out too.', hint: 'This step goes down. Which side are all such steps together as tall as?' },
     forks: [
       { text: '21 — the two sides with numbers', say: 'The steps are sides too. Pushed out, they make a rectangle: 13 and 8, then 13 and 8 again.' },
       { text: '34 — the bottom twice, the right side once', say: 'The steps going down are as tall as the right side. Count them too: 8 more.' },
@@ -478,7 +478,7 @@ var TX = {
     keyTwo: { praise: 'Пять сторон, каждая пройдена один раз, и божья коровка снова в начале.', last: 'Ещё одна сторона! Божья коровка ещё не вернулась в свой угол.', on: 'Иди дальше: божья коровка ещё не вернулась в свой угол.', otherwise: 'Длины — на следующем шаге. Чтобы убрать вписанную длину, нажми её, потом её число.', empty: 'Нажми сторону, которая идёт дальше от божьей коровки.' },
     keyThree: { praise: '53: 15 + 7 + 7 + 15 + 9. Сторона со штрихами такой же длины, как её пара.', only: 'Это только стороны с числами. Стороны со штрихами тоже считаются.', missed: 'Одна сторона пропущена. Сторон пять: каждая есть в сумме?', one: 'Это одна сторона. Сложи все стороны по краю.', otherwise: 'Сложи каждую сторону один раз, по всему краю.' },
     keyFour: { praise: 'Теперь у каждой стороны есть длина: 15, 7, 7, 15 и 9.', swapped: 'Посмотри на штрихи: два штриха — это 7 см, один штрих — 15 см.', onlyThree: 'Ещё у одной стороны нет длины. У какой стороны один штрих, как у верхней?', onlyFour: 'Ещё у одной стороны нет длины. У какой стороны два штриха, как у стороны 7 см?', otherwise: 'Сторона со штрихами такой же длины, как сторона с такими же штрихами.', empty: 'Нажми пустую длину на стороне, потом её число в ряду.' },
-    fork: { instr: 'Сколько ленты? Нажми вариант в панели наставника — ступеньки сдвинутся.', cue: 'На этой вывеске всего два числа! Выбери, сколько ленты, а я вынесу ступеньки, и посмотрим.', hint: 'Вынеси ступеньки поперёк наверх. Какой длины тогда верх?' },
+    fork: { instr: 'Сколько ленты? Нажми на вариант в панели наставника — ступеньки вниз сдвинутся.', cue: 'На этой вывеске всего два числа! Ступеньки поперёк уже вынесены наверх. Выбери, сколько ленты, — и ступеньки вниз тоже сдвинутся.', hint: 'Эта ступенька идёт вниз. Какой стороне равны по высоте все такие ступеньки вместе?' },
     forks: [
       { text: '21 — две стороны с числами', say: 'Ступеньки — тоже стороны. Вынесем их — получится прямоугольник: 13 и 8, и ещё раз 13 и 8.' },
       { text: '34 — низ дважды, правая сторона один раз', say: 'Ступеньки вниз вместе такой же высоты, как правая сторона. Посчитай и их: ещё 8.' },
@@ -864,7 +864,7 @@ class Component extends DCLogic {
   // the steps out, and the step after it lays them back in their places.
   wsOf(s) {
     if (s.ws) { return s.ws; }
-    if (s.stage === 'fork') { return P(s.step === 1 && s.forkPick !== null ? ['across', 'down'] : []); }
+    if (s.stage === 'fork') { return P(s.step !== 1 ? [] : s.forkPick !== null ? ['across', 'down'] : ['across']); }
     return VIEW[this.stepName(s)] || (s.stage === 'box' ? P([]) : K([]));
   }
   // Whether a tap on a part puts the step's mark now: a part of the step's tap, until the step is right.
@@ -1145,7 +1145,7 @@ class Component extends DCLogic {
     var cur = isEnd ? null : ST[idx];
 
     // What the hint shows, by highlight: a part, never the answer.
-    var POINT = { 'riddle': ['side-3'], 'key-1': ['length-1'], 'key-2': ['side-1'], 'key-3': ['side-4'], 'key-4': ['length-3'], 'fork-1': ['side-5'], 'fork-2': ['side-5'], 'box-1': ['side-3'], 'box-2': ['side-7'] };
+    var POINT = { 'riddle': ['side-3'], 'key-1': ['length-1'], 'key-2': ['side-1'], 'key-3': ['side-4'], 'key-4': ['length-3'], 'fork-1': ['side-6'], 'fork-2': ['side-5'], 'box-1': ['side-3'], 'box-2': ['side-7'] };
     var pointKey = s.stage === 'key' || s.stage === 'box' || s.stage === 'fork' ? s.stage + '-' + s.step : s.stage;
     var pointAt = s.hint && !s.ok ? (POINT[pointKey] || []) : [];
     var plain = function (x) { return [{ t: x, hit: '', bg: 'transparent', ring: 'none' }]; };
