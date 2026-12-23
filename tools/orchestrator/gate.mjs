@@ -226,6 +226,9 @@ function allowedLicenses(dir, deps) {
   return out.split("\n").map((l) => l.trim()).filter((l) => /^[\w.+-]+$/.test(l)).join(",");
 }
 
+// Whether a guard passes a failure by: its log's last line, and any line the guard asks for beside it.
+export const passedBy = (guard, lines) => guard.pattern.test(lines.at(-1) ?? "") && (!guard.seen || lines.some((l) => guard.seen.test(l)));
+
 // The guards a repository's gate passes by: only while its tree has a go.work. A wired Go clone's
 // ci-licenses is one too, by onlyReplaced.
 function guardsOf(tree, repo) {
@@ -260,7 +263,7 @@ async function gateOne(dir, repo, deps, { licenses, local = null }) {
     const row = { recipe, status: status === 0 ? "passed" : status === "timeout" ? "timeout" : "failed", log };
     if (row.status === "failed") {
       const lines = logOf(log);
-      const guard = guards.find((g) => (g.kind === recipe || g.kind === "any") && g.pattern.test(lines.at(-1) ?? ""));
+      const guard = guards.find((g) => (g.kind === recipe || g.kind === "any") && passedBy(g, lines));
       if (guard) row.status = `allowed: ${guard.name}`;
       else if (recipe === "ci-licenses" && wired && onlyReplaced(lines, replacedOf(clone))) row.status = "allowed: just ci-licenses: the modules go.work replaces";
       else if (recipe === "ci-lint" && wired && replacedWithoutLicense(lines, replacedOf(clone))) row.status = "allowed: just ci-lint: release-licenses of the modules go.work replaces";

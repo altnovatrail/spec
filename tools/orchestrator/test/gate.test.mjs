@@ -9,7 +9,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { git } from "../../shared.mjs";
 import { main } from "../main.mjs";
-import { GATES, gatedAt, MODULES_GATE, patchcovStatus, recipesOf, SPEC_GATE } from "../gate.mjs";
+import { GATES, gatedAt, MODULES_GATE, passedBy, patchcovStatus, recipesOf, SPEC_GATE } from "../gate.mjs";
 import { GUARDS } from "../xrepo.mjs";
 import { commit, world, write } from "./world.mjs";
 
@@ -53,6 +53,15 @@ test("sim's guards are skipped by their whole names, and each is said to be one 
   const skip = new RegExp(`^(${GUARDS.sim.map((g) => g.name).join("|")})$`);
   assert.ok(GUARDS.sim.every((g) => g.kind === "test" && /version/.test(g.why)));
   assert.deepEqual(["TestRun", "TestGate", "TestRunner", "TestNames"].filter((n) => skip.test(n)), ["TestRun", "TestGate"]);
+});
+
+test("api's packages of modules' pinned release are passed by only where api laid none of them", () => {
+  const guard = GUARDS.api.find((g) => g.kind === "ci-modules");
+  const laid = (n) => `{"severity":"INFO","message":"packages_laid","modules_release":"v0.6.1","packages":${n},"files":0}`;
+  assert.equal(passedBy(guard, [laid(0), "FAIL"]), true);
+  assert.equal(passedBy(guard, [laid(7), "FAIL"]), false);
+  assert.equal(passedBy(guard, ["FAIL"]), false);
+  assert.equal(passedBy(guard, [laid(0), "ci-modules: origin/main is not there to compare with: fetch it"]), false);
 });
 
 test("a coverage below the target is allowed for sim alone, and only while its guards are skipped and patchcov has measured", () => {

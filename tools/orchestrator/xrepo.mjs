@@ -72,6 +72,10 @@ export const SPEC_PIN = /^ci-lint: the submodule spec\/ is at .*; move them to o
 // go.work: a test is skipped, by -skip in GOFLAGS of ci-test, so that ci-test still writes
 // its profile; the check of ci-lint is a failure allowed by its message.
 const SPEC_PIN_GUARD = { kind: "ci-lint", name: "just ci-lint: the pin of spec", why: "go list -m names the replaced modules, not the submodule's tag", pattern: SPEC_PIN };
+// api's check of the packages of modules' pinned release, where api of a new format lays none of it:
+// the release in that format comes out within the ship, whose gate of api, pinned to it and with no
+// go.work, runs the check again. seen is a line its log must hold beside the last.
+const MODULES_PIN_GUARD = { kind: "ci-modules", name: "just ci-modules: the pinned release of modules, none of whose packages this format takes", why: "modules' next release is not out, and pin-modules takes it from GitHub", pattern: /^FAIL$/, seen: /"message":"packages_laid".*"packages":0,/ };
 const testGuard = (name, why) => ({ kind: "test", name, why });
 // sim writes the version of each library in a file of results, and a build under the wiring has none.
 const SIM_RUNS = ["TestGate", "TestMerge", "TestGateModules", "TestCommands", "TestJudge", "TestEvaluateMastery", "TestRun", "TestCompare", "TestWriteFails", "TestParts", "TestPackages"];
@@ -91,6 +95,7 @@ export const GUARDS = {
     testGuard("TestTheVersionOfModuleKitIsTheOneGoModPins", "module-kit replaced is (devel)"),
     testGuard("TestSpecAndItsContractsAreAtOneTag", "a dependency is replaced"),
     SPEC_PIN_GUARD,
+    MODULES_PIN_GUARD,
   ],
   "module-kit": [SPEC_PIN_GUARD],
   sim: SIM_RUNS.map((name) => testGuard(name, "a run names the version of learner-model and engine, and a module go.work replaces has none; -skip names no package, so a test of the same name elsewhere is skipped too")),
