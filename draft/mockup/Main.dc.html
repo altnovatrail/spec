@@ -2607,7 +2607,7 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
     <h1 class="ph-addh" style="margin: 18px 0 0; font-size: 36px; font-weight: 700; letter-spacing: -0.7px; line-height: 44px">The account is deactivated</h1>
     <p style="margin: 10px 0 0; max-width: 420px; font-size: 16px; line-height: 1.45; color: rgba(255,255,255,0.75)">{{off.line}}</p>
     <button onClick="{{off.reactivate}}" style="align-self: stretch; margin-top: 24px; height: 54px; flex: none; border-radius: 27px; background: #2B66F6; color: #FFFFFF; font-size: 18px; font-weight: 600">Reactivate</button>
-    <button onClick="{{hs.noop}}" style="align-self: stretch; margin-top: 10px; height: 48px; flex: none; border-radius: 24px; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.22); color: #FFFFFF; font-size: 16px; font-weight: 600">Export the account</button>
+    <button onClick="{{off.exportIt}}" style="align-self: stretch; margin-top: 10px; height: 48px; flex: none; border-radius: 24px; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.22); color: #FFFFFF; font-size: 16px; font-weight: 600">Export the account</button>
     <button onClick="{{off.del}}" style="margin-top: 6px; height: 44px; flex: none; padding: 0 16px; border-radius: 22px; color: #FF8A80; font-size: 16px; font-weight: 600">Delete the account</button>
     <!-- A teen who gave their own consent: their own profile's export and withdrawal, by their own learning request. -->
     <sc-if value="{{off.hasOwn}}" hint-placeholder-val="{{ false }}">
@@ -2619,7 +2619,7 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{k.glyph}}"></path></svg>
             </span>
             <span class="ph-offname" style="flex: 1; min-width: 0; font-size: 17px; font-weight: 600">{{k.name}}</span>
-            <button class="ph-offbtn" onClick="{{hs.noop}}" aria-label="{{k.exportAria}}" style="flex: none; height: 44px; padding: 0 14px; border-radius: 22px; background: rgba(255,255,255,0.12); color: #FFFFFF; font-size: 14px; font-weight: 600">Export</button>
+            <button class="ph-offbtn" onClick="{{k.exportIt}}" aria-label="{{k.exportAria}}" style="flex: none; height: 44px; padding: 0 14px; border-radius: 22px; background: rgba(255,255,255,0.12); color: #FFFFFF; font-size: 14px; font-weight: 600">Export</button>
             <button class="ph-offbtn" onClick="{{k.withdraw}}" aria-label="{{k.withdrawAria}}" style="flex: none; height: 44px; padding: 0 14px; border-radius: 22px; background: rgba(255,255,255,0.12); color: #FF8A80; font-size: 14px; font-weight: 600">Withdraw consent</button>
           </div>
         </sc-for>
@@ -3158,6 +3158,7 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
       <button class="nt-menu-row" onClick="{{hs.openHelp}}"><span class="nt-menu-icon"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="{{hs.ai.help}}"></path></svg></span><span class="nt-menu-label">Help</span><span class="nt-menu-more"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></span></button>
       <!-- A teen who agreed in their own profile withdraws the consent here, with no PIN: WithdrawOwnConsent, which deletes the profile. -->
       <sc-if value="{{hs.ownWithdraw}}" hint-placeholder-val="{{ false }}">
+      <button class="nt-menu-row" onClick="{{hs.exportOwn}}"><span class="nt-menu-icon"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 20h14"></path></svg></span><span class="nt-menu-label">Export my profile</span></button>
       <button class="nt-menu-row" onClick="{{hs.withdraw}}" style="color: #D70015"><span class="nt-menu-icon"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M8 12h8"></path></svg></span><span class="nt-menu-label">Withdraw my consent</span></button>
       </sc-if>
       <hr>
@@ -3678,6 +3679,30 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
     <button onClick="{{aq.cancel}}" style="margin-top: 8px; height: 44px; border-radius: 22px; background: rgba(120,120,128,0.12); color: #1D1D1F; font-size: 15px; font-weight: 500">Cancel</button>
   </div>
   </sc-if>
+</div>
+</sc-if>
+
+<!-- ============ The export: its file put together, what stopped it, and the file ready ============ -->
+<!-- One window for a profile, the account and a teen's own profile, from Settings, a question's "Export first", a deactivated child's window and a deactivated account: the bar and the works read one at a time by GetWork, begun again when one changed, what stopped it, and the file with its name and size, handed over by a press of its own. From "Export first" it comes back to the question. -->
+<sc-if value="{{ex.on}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; z-index: 30; background: rgba(0,0,0,0.28); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center; padding: 16px">
+  <div role="dialog" aria-modal="true" aria-labelledby="ex-title" aria-describedby="ex-line" style="box-sizing: border-box; width: 340px; max-width: 100%; padding: 22px 20px 16px; border-radius: 28px; background: #FAF9F6; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.08), 0 20px 60px rgba(0,0,0,0.22); display: flex; flex-direction: column; align-items: stretch; text-align: center">
+    <h2 id="ex-title" style="margin: 0; font-size: 18px; font-weight: 700; line-height: 1.3; color: #1D1D1F">{{ex.title}}</h2>
+    <sc-if value="{{ex.building}}" hint-placeholder-val="{{ true }}">
+      <span role="progressbar" aria-label="{{ex.title}}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ex.pct}}" class="st-meter" style="display: block; margin-top: 16px"><span style="width: {{ex.pct}}%; background: #0071E3"></span></span>
+      <p style="margin: 8px 0 0; font-size: 13px; line-height: 1.4; font-variant-numeric: tabular-nums; color: #1D1D1F">{{ex.count}}</p>
+    </sc-if>
+    <sc-if value="{{ex.hasFile}}" hint-placeholder-val="{{ false }}">
+      <span style="margin-top: 16px; padding: 12px; border-radius: 16px; background: #FFFFFF; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.08); display: flex; align-items: center; gap: 12px; text-align: left">
+        <span style="flex: none; width: 36px; height: 36px; border-radius: 9px; background: #0071E3; color: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v13H7zM14 3v5h5M12.5 11v6M10 14.5l2.5 2.5 2.5-2.5"></path></svg></span>
+        <span style="min-width: 0; display: flex; flex-direction: column"><span style="font-size: 14px; font-weight: 600; line-height: 1.3; color: #1D1D1F; overflow-wrap: anywhere">{{ex.file}}</span><span style="font-size: 13px; line-height: 1.4; color: #6E6E73">{{ex.size}}</span></span>
+      </span>
+    </sc-if>
+    <p id="ex-line" style="margin: 10px 0 18px; font-size: 13px; line-height: 1.4; color: #6E6E73">{{ex.line}}</p>
+    <sc-for list="{{ex.btns}}" as="b" hint-placeholder-count="2">
+      <button onClick="{{b.go}}" style="margin-top: {{b.mt}}px; min-height: 44px; padding: 0 12px; border-radius: 22px; background: {{b.bg}}; color: {{b.fg}}; font-size: 15px; font-weight: {{b.fw}}">{{b.cap}}</button>
+    </sc-for>
+  </div>
 </div>
 </sc-if>
 
@@ -4326,7 +4351,7 @@ class Component extends DCLogic {
   // hintMode is the profile's setting, 'questions' or 'where'; the demo's profile has "Show where" on.
   state = { finding: false, pageSays: null, surface: 'sheet', back: 'sheet', paperBack: 'home', stage: 'camera', demo: 'worksheet', captured: null, selected: [], frames: {}, boxes: {}, current: 1, tool: 'pen', strokes: {}, live: null, liveBox: null, answers: {}, status: {}, ptries: {}, pmark: null, vmarks: null, verdict: null, more: false, cardOpen: true, flash: false, tasksOpen: false, hintMode: 'where', clipPos: null, clipDrag: false,
     chatOpen: false, chat: [], typing: false, listening: false, speaking: null, voiceOn: true, micOn: true, unread: false, draft: '', dictated: null, said: {}, hinted: {}, prung: null, pfind: null, qrung: {},
-    screen: 'signin', waitOn: 'sky', auth: 'welcome', code: false, ok18: false, okTerms: false, legal: null, pinOpen: false, pin: '', pinFor: 'owner', learner: 'owner', add: null, kids: [], pinSet: false, acctOff: false, acctBusy: null, stDel: null, switchOpen: false, helpOpen: false, lesson: null, mapMod: 'Olympiad maths 1–6',
+    exp: null, screen: 'signin', waitOn: 'sky', auth: 'welcome', code: false, ok18: false, okTerms: false, legal: null, pinOpen: false, pin: '', pinFor: 'owner', learner: 'owner', add: null, kids: [], pinSet: false, acctOff: false, acctBusy: null, stDel: null, switchOpen: false, helpOpen: false, lesson: null, mapMod: 'Olympiad maths 1–6',
     // slice: the demo's switch — 'first', the first slice with adults, or 'later', with what epics E4 of app and E11 bring.
     courseOn: false, courseGrade: 3, courseConn: [1, 2, 3, 4, 5],
     // cellsMode: each card's choice of what its cells show, skills or lessons, by module; lessonsDone: the demo's every lesson passed; lessonsRepeat: its begun lesson a repeat of one passed.
@@ -5337,7 +5362,7 @@ class Component extends DCLogic {
   signIn = () => { this.setState({ auth: 'signing' }); this.later(() => this.setState(this.state.acctOff ? { screen: 'off', auth: 'welcome' } : { auth: 'invite' }), 1100); };
   authBack = () => this.setState({ auth: this.state.auth === 'agree' ? 'invite' : 'welcome' });
   signedOut() {
-    return { grownOpen: false, bellOpen: false, modsOpen: false, gOk: false, screen: 'signin', auth: 'welcome', langOpen: false, code: false, ok18: false, okTerms: false, pinOpen: false, pin: '', add: null, stDel: null, switchOpen: false, helpOpen: false, cogOpen: false, cogAsk: null };
+    return { grownOpen: false, bellOpen: false, modsOpen: false, gOk: false, screen: 'signin', auth: 'welcome', langOpen: false, code: false, ok18: false, okTerms: false, pinOpen: false, pin: '', add: null, stDel: null, exp: null, switchOpen: false, helpOpen: false, cogOpen: false, cogAsk: null };
   }
   signOut = () => this.setState(this.signedOut());
 
@@ -6825,6 +6850,7 @@ class Component extends DCLogic {
       // A teen who agreed in their own profile withdraws the consent from its menu, with no PIN.
       ownWithdraw: kidHere && (s.kids || []).some((k) => k.id === s.learner && k.self && !k.off),
       withdraw: () => this.setState({ ...SHUT, stDel: { kind: 'withdraw', id: s.learner, step: 'ask' } }),
+      exportOwn: () => { this.setState(SHUT); this.exportIt(s.learner, null, true); },
       // The menu's views: its first, and Hints, Help and the PIN inside it, each with a way back to it.
       menuName: { help: helpWords(s, kidHere).title, pin: 'For grown-ups' }[s.menuView] || 'Profile',
       menuMain: !s.menuView || s.menuView === 'main', menuSub: !!s.menuView && s.menuView !== 'main', menuBackTo: s.menuView === 'help' ? helpWords(s, kidHere).back : 'Profile',
@@ -6941,12 +6967,14 @@ class Component extends DCLogic {
     // DeleteProfile, by a fresh sign-in: the profile goes with its data, and its place among the three is free.
     const delGroup = g('', [act('Delete profile', '#D70015', ask('delete'))],
       'Deletes ' + who.name + '’s profile and its data on every device, and frees its place: an account has three children at most.');
+    // ExportProfile, the file put together on this device: on every profile's page, the owner's and a deactivated child's too.
+    const exportGroup = g('', [act('Export the profile', '#0071E3', () => this.exportIt(who.id))], who.owner ? 'Your data and works in one file, to keep.' : 'Its data and works in one file, to keep.');
     // A deactivated child's page: when, until when, and what is left open to it — the return behind the PIN, the export, the deletion.
     const offPage = who.off && { title: who.name, isProfile: true, save: false, name: who.name, grad: AV(who.avatar).grad, glyph: AV(who.avatar).glyph, sub: kidSub(who),
       groups: [
         g('', [info('Deactivated on ' + who.off.at, who.name + ' doesn’t learn and the tutor is off, on every device. Unless you reactivate it, it is deleted on ' + who.off.due + '.', ST_ICON.pause, '#8E8E93')]),
         g('', [act('Reactivate profile', '#0071E3', ask('react', 'pin'))], 'With the PIN. ' + who.name + ' learns again, with everything kept.'),
-        g('', [act('Export the profile', '#0071E3', () => {})], 'Its data and works in one file, to keep.'),
+        exportGroup,
         delGroup] };
     const kids = s.kids || [], full = kids.length >= MAX_CHILDREN;
     const pages = {
@@ -6979,7 +7007,8 @@ class Component extends DCLogic {
           g('Tutor time', [{ ...R, isBar: true, label: 'This profile', value: '20% used', pct: 20, fill: '#0071E3' },
             { ...R, isBar: true, label: 'The whole account', value: '35% used', pct: 35, fill: '#0071E3' },
             { ...R, isInfo: true, label: 'Tutor time renews tomorrow at 0:00', icon: ST_ICON.clock, tile: '#FF9500' }],
-          'How much of today’s tutor time this profile and the whole account have used.')
+          'How much of today’s tutor time this profile and the whole account have used.'),
+          exportGroup
         ]).concat(child ? [
           // DeactivateProfile, behind the PIN: nothing is lost, and the profile keeps its place.
           g('', [act('Deactivate profile', '#C93400', ask('deact'))],
@@ -6987,7 +7016,7 @@ class Component extends DCLogic {
           delGroup] : []) },
       // The account itself: its export, its deactivation and its deletion, each by a fresh sign-in but the export.
       account: { title: 'Account', groups: [
-        g('', [act('Export the account', '#0071E3', () => {})], 'Every profile’s data and works in one file, to keep.'),
+        g('', [act('Export the account', '#0071E3', () => this.exportIt('account'))], 'Every profile’s data and works in one file, to keep.'),
         g('', [act('Deactivate account', '#C93400', () => this.setState({ stDel: { kind: 'acct-off', step: 'ask' } }))],
           'Pauses the whole account on every device: no one learns in it, and the tutor is off. Every profile and its data are kept: after signing in, Reactivate brings it back.'),
         g('', [act('Delete account', '#D70015', () => this.setState({ stDel: { kind: 'acct-del', step: 'ask' } }))],
@@ -6995,7 +7024,7 @@ class Component extends DCLogic {
       device: { title: 'This ' + dev, groups: [
         g('Voice', [nav('Voice for English', 'Samantha')], 'The voice of this ' + dev + ' that reads the tutor’s words.'),
         g('On this ' + dev, all.map((p) => nav(p.name, p.owner ? '12 works · 3 pages' : '4 works'))), 
-        g('', [{ ...R, isAction: true, label: 'Erase this ' + dev + '’s data', fg: '#D70015', go: () => {} }], 'Works whose profile does not keep them on the server are only here, and go with them.')] },
+        g('', [{ ...R, isAction: true, label: 'Erase this ' + dev + '’s data', fg: '#D70015', go: () => {} }], 'Works whose profile does not keep them on the server are only here, and go with them. Pages from paper are always only here: nobody can bring them back.')] },
       language: { title: 'Language', groups: [
         g('', [check('English', '', true, () => {}, 'en'), check('Русский', '', false, () => {}, 'ru')],
           'Sign-in, choosing the learner and Settings on this ' + dev + ' are in it. A learner’s screens are in the language of their profile, set on its page.')] },
@@ -7046,6 +7075,50 @@ class Component extends DCLogic {
     };
   }
 
+  // The export of a profile or of the account: api's part, then each stored work by GetWork, one at a time, then what this device
+  // holds; the demo's works are counted by a timer. back is the question "Export first" was pressed in; own, a teen's own request.
+  exportIt(who, back, own) {
+    const run = (this.exRun = (this.exRun || 0) + 1), total = who === 'account' ? 16 : 12;
+    this.setState({ stDel: null, exp: { who, own: !!own || !!(back && /^(own|withdraw)$/.test(back.kind)), back: back || null, step: 'build', done: 0, total } });
+    this.exportStep(run);
+  }
+  exportStep(run) {
+    this.later(() => {
+      const e = this.state.exp;
+      if (!e || run !== this.exRun || !/^(build|again)$/.test(e.step)) return;
+      this.setState({ exp: e.done < e.total ? { ...e, step: 'build', done: e.done + 1 } : { ...e, step: 'ready' } });
+      this.exportStep(run);
+    }, 350);
+  }
+  exVals(s) {
+    const e = s.exp;
+    if (!e) return { on: false, building: false, hasFile: false, title: '', count: '', pct: 0, file: '', size: '', line: '', btns: [] };
+    const acct = e.who === 'account', p = this.profilesNow().find((x) => x.id === e.who), self = e.own || !!(p && p.owner), dev = this.devName();
+    const what = acct ? 'the account' : self ? 'your profile' : (p ? p.name : '') + '’s profile';
+    const shut = () => { this.exRun = (this.exRun || 0) + 1; this.setState({ exp: null, stDel: e.back }); };
+    const done = () => { this.exRun = (this.exRun || 0) + 1; this.setState({ exp: null, stDel: e.back && { ...e.back, saved: file } }); };
+    const go = (from) => () => { const run = (this.exRun = (this.exRun || 0) + 1); this.setState({ exp: { ...e, step: 'build', done: from } }); this.exportStep(run); };
+    const file = 'novatrail-' + (acct ? 'account' : p ? p.name : '') + '-2026-12-17.zip';
+    const holds = acct ? 'It holds every profile’s work, handwriting and photos of pages' : self ? 'It holds your work, handwriting and photos of pages' : 'It holds ' + (p ? p.name : '') + '’s work, handwriting and photos of pages';
+    const V = {
+      build: { title: 'Exporting ' + what + '…', building: true, line: 'Keep this page open. The file is put together on this ' + dev + ' and is sent nowhere.', btns: [['Cancel', 'plain', shut]] },
+      again: { title: 'Exporting ' + what + '…', building: true, line: 'A work changed on another device meanwhile: starting again, so that the file is whole.', btns: [['Cancel', 'plain', shut]] },
+      stopped: { title: 'The export has stopped', line: 'There is no connection. What is already copied is kept while this window is open.', btns: [['Continue', 'blue', go(e.done)], ['Cancel', 'plain', shut]] },
+      changing: { title: 'The works are still changing', line: 'Someone is solving on another device, so the file would not be whole. Try again once they have finished.', btns: [['Try again', 'blue', go(0)], ['Cancel', 'plain', shut]] },
+      old: { title: 'NovaTrail has been updated', line: 'This page is of an earlier version, which can’t make the file any more. Reload it, then export again.', btns: [['Reload', 'blue', shut], ['Cancel', 'plain', shut]] },
+      failed: { title: 'The file could not be made', line: 'Something kept on this ' + dev + ' could not be read, so the file would not be whole. Nothing is lost or deleted.', btns: [['Try again', 'blue', go(0)], ['Cancel', 'plain', shut]] },
+      ready: { title: 'The file is ready', hasFile: true, line: holds + ': keep it where only you can open it. Work not finished on another device is not in it: export it there.',
+        btns: [['Save the file', 'blue', () => this.setState({ exp: { ...e, step: 'saved' } })], ['Cancel', 'plain', shut]] },
+      saved: { title: 'Check your downloads', hasFile: true, line: 'The app can’t see whether the file got there: make sure that it is there and opens. Once this window is closed, the file is made anew.',
+        btns: [[e.back ? 'Back to the question' : 'Done', 'blue', done], ['Save again', 'link', () => {}]] }
+    }[e.step];
+    const STY = { blue: ['#0071E3', '#FFFFFF', 600], link: ['rgba(120,120,128,0.12)', '#0066CC', 600], plain: ['rgba(120,120,128,0.12)', '#1D1D1F', 500] };
+    return { on: true, building: false, hasFile: false, ...V, pct: Math.round((e.done / e.total) * 100), count: 'Works copied: ' + e.done + ' of ' + e.total,
+      file, size: acct ? 'ZIP · 21.4 MB' : 'ZIP · 6.8 MB', btns: V.btns.map(([cap, sty, go2], i) => ({ cap, go: go2, mt: i ? 8 : 0, bg: STY[sty][0], fg: STY[sty][1], fw: STY[sty][2] })),
+      // The main button, as a state takes it.
+      yes: () => V.btns[0][2]() };
+  }
+
   // The account's questions, one window over Settings, "Who's learning?" and a deactivated account's screen. stDel names the
   // question: a child's profile deleted, deactivated or returned from Settings; a deactivated child's own, from its muted card
   // past the PIN, and a teen's who agreed themselves, with no PIN, and their withdrawal; the account deactivated, returned or
@@ -7057,27 +7130,30 @@ class Component extends DCLogic {
     const STY = { red: ['#D70015', '#FFFFFF', 600], orange: ['#C93400', '#FFFFFF', 600], blue: ['#0071E3', '#FFFFFF', 600],
       link: ['rgba(120,120,128,0.12)', '#0066CC', 600], warn: ['rgba(120,120,128,0.12)', '#B33000', 600], plain: ['rgba(120,120,128,0.12)', '#1D1D1F', 500] };
     const btns = (list) => list.map(([cap, sty, go], i) => ({ cap, go, mt: i ? 8 : 0, bg: STY[sty][0], fg: STY[sty][1], fw: STY[sty][2] }));
-    const noop = () => {}, name = k ? k.name : '', off = (k && k.off) || { at: OFF_AT, due: OFF_DUE };
+    // "Export first": the export, and back to the question, which then names the copy and offers it again.
+    const first = [d && d.saved ? 'Export again' : 'Export first', 'link', () => this.exportIt(acct ? 'account' : d.id, d)];
+    const kept = (line) => (d && d.saved ? 'You saved a copy: ' + d.saved + '. Check that it is there and opens. ' : '') + line;
+    const name = k ? k.name : '', off = (k && k.off) || { at: OFF_AT, due: OFF_DUE };
     const fresh = (what) => 'To ' + what + ', sign in with Google once more: it shows that the account’s grown-up is here.';
     const NO_PIN = 'No PIN is set yet. Sign in with Google to set one: it shows that a grown-up is here';
     const Q = !on ? null : {
-      delete: { title: 'Delete ' + name + '’s profile?', line: 'Everything of it is deleted on every device, and the consent given for it is withdrawn. Export it first to keep the work.',
-        btns: [['Delete', 'red', () => set({ step: 'signin' })], ['Export first', 'link', noop], ['Cancel', 'plain', cancel]],
+      delete: { title: 'Delete ' + name + '’s profile?', line: 'Everything of it is deleted on every device, and the consent given for it is withdrawn.' + (d.saved ? '' : ' Export it first to keep the work.'),
+        btns: [['Delete', 'red', () => set({ step: 'signin' })], first, ['Cancel', 'plain', cancel]],
         fresh: fresh('delete a profile'), google: () => this.deleteKid(k.id) },
       deact: { title: 'Deactivate ' + name + '’s profile?', line: name + ' stops learning and the tutor is off, on every device. Nothing is lost, and the profile keeps its place among the three children. Unless you reactivate it with the PIN, it is deleted on ' + OFF_DUE + '.',
-        btns: [['Deactivate', 'orange', () => set({ step: 'pin', pin: '' })], ['Cancel', 'plain', cancel]],
+        btns: [['Deactivate', 'orange', () => set({ step: 'pin', pin: '' })], first, ['Cancel', 'plain', cancel]],
         pinLine: 'To deactivate ' + name + '’s profile.', pinDone: () => this.offKid(k.id, { at: OFF_AT, due: OFF_DUE }) },
       react: { pinLine: 'To reactivate ' + name + '’s profile.', pinDone: () => this.offKid(k.id, null) },
       kid: { av: true, title: name + '’s profile is deactivated', line: 'Since ' + off.at + ', ' + name + ' doesn’t learn and the tutor is off. Nothing is lost. Unless you reactivate it, it is deleted on ' + off.due + '.',
-        btns: [['Reactivate', 'blue', () => this.offKid(k.id, null)], ['Export the profile', 'link', noop], ['Delete the profile', 'warn', () => set({ step: 'signin' })], ['Cancel', 'plain', cancel]],
+        btns: [['Reactivate', 'blue', () => this.offKid(k.id, null)], ['Export the profile', 'link', () => this.exportIt(d.id, d)], ['Delete the profile', 'warn', () => set({ step: 'signin' })], ['Cancel', 'plain', cancel]],
         fresh: fresh('delete a profile'), google: () => this.deleteKid(k.id) },
       own: { av: true, title: name + '’s profile is deactivated', line: 'Since ' + off.at + ', no learning and no tutor; nothing is lost. A grown-up reactivates it with the PIN. You agreed yourself, so you may export your profile, or withdraw your consent, which deletes it.',
-        btns: [['Export my profile', 'blue', noop], ['Withdraw my consent', 'warn', () => set({ kind: 'withdraw' })],
+        btns: [['Export my profile', 'blue', () => this.exportIt(d.id, d)], ['Withdraw my consent', 'warn', () => set({ kind: 'withdraw' })],
           ['A grown-up: reactivate or delete', 'link', () => this.setState({ stDel: null, pinOpen: true, pin: '', pinFor: 'off', pinKid: k.id })], ['Cancel', 'plain', cancel]] },
-      withdraw: { title: 'Withdraw your consent, ' + name + '?', line: 'Your profile and everything of it are deleted on every device. Export it first to keep your work.',
-        btns: [['Withdraw', 'red', () => this.deleteKid(k.id, 'Withdrawing the consent…')], ['Export first', 'link', noop], ['Cancel', 'plain', cancel]] },
+      withdraw: { title: 'Withdraw your consent, ' + name + '?', line: 'Your profile and everything of it are deleted on every device.' + (d.saved ? '' : ' Export it first to keep your work.'),
+        btns: [['Withdraw', 'red', () => this.deleteKid(k.id, 'Withdrawing the consent…')], first, ['Cancel', 'plain', cancel]] },
       'acct-off': { title: 'Deactivate the account?', line: 'No one learns in it and the tutor is off, on every device. Every profile and its data are kept: after signing in, Reactivate brings it back. Unless you reactivate it, it is deleted on ' + OFF_DUE + '.',
-        btns: [['Deactivate', 'orange', () => set({ step: 'signin' })], ['Export first', 'link', noop], ['Cancel', 'plain', cancel]],
+        btns: [['Deactivate', 'orange', () => set({ step: 'signin' })], first, ['Cancel', 'plain', cancel]],
         fresh: fresh('deactivate the account'), google: () => this.offAccount(true) },
       'acct-on': { fresh: fresh('reactivate the account'), google: () => this.offAccount(false) },
       // A forgotten PIN: ResetPin asks a fresh sign-in, and a new PIN follows it.
@@ -7086,13 +7162,13 @@ class Component extends DCLogic {
       // card, Add a learner and a child's Settings go on to the dark card, grown-up mode on the sheet to its own dialog.
       'pin-none': { fresh: NO_PIN, google: () => this.startReset(true) },
       'pin-grown': { fresh: NO_PIN, google: () => this.setState({ stDel: null, grownPad: 'set', grownPin: '', grownFirst: '', grownMiss: false }) },
-      'acct-del': { title: 'Delete the account?', line: 'The account, every profile in it and all their data are deleted on every device, and the consents given are withdrawn. Export it first to keep the work.',
-        btns: [['Delete', 'red', () => set({ step: 'signin' })], ['Export first', 'link', noop], ['Cancel', 'plain', cancel]],
+      'acct-del': { title: 'Delete the account?', line: 'The account, every profile in it and all their data are deleted on every device, and the consents given are withdrawn.' + (d.saved ? '' : ' Export it first to keep the work.'),
+        btns: [['Delete', 'red', () => set({ step: 'signin' })], first, ['Cancel', 'plain', cancel]],
         fresh: fresh('delete the account'), google: () => this.deleteAccount() }
     }[d.kind];
     const q = Q || {}, pin = (d && d.pin) || '';
     return { on: !!Q, ask: !!Q && d.step === 'ask', pin: !!Q && d.step === 'pin', signin: !!Q && d.step === 'signin',
-      title: q.title || '', line: q.line || '', btns: btns(q.btns || []), hasAv: !!q.av, av: AV(k ? k.avatar : null),
+      title: q.title || '', line: kept(q.line || ''), btns: btns(q.btns || []), hasAv: !!q.av, av: AV(k ? k.avatar : null),
       // The main button of the question, as a state takes it.
       yes: () => q.btns && q.btns[0][2](),
       freshLine: q.fresh || '', google: () => q.google && q.google(), cancel, pinLine: q.pinLine || '',
@@ -7505,14 +7581,14 @@ class Component extends DCLogic {
       // "Add a learner": behind the PIN once it is set, its first step setting it while it is not.
       openAdd: () => (this.state.pinSet ? this.setState({ pinOpen: true, pin: '', pinFor: 'add' }) : this.startAdd('who')),
       pinWhyLine: s.pinFor === 'add' ? 'To add a learner.' : s.pinFor === 'age' ? ((k) => 'To give ' + (k ? k.name : 'the learner') + '’s age again.')(kids.find((x) => x.id === s.pinKid)) : s.pinFor === 'off' ? ((k) => (k ? 'To open ' + k.name + '’s deactivated profile.' : 'To open a deactivated profile.'))(kids.find((x) => x.id === s.pinKid)) : 'Your profile opens with the grown-ups’ PIN while children learn on this ' + this.devName() + '.',
-      isAdd: s.screen === 'add' && !!s.add, ad: this.addVals(s), aq: this.aqVals(s),
+      isAdd: s.screen === 'add' && !!s.add, ad: this.addVals(s), aq: this.aqVals(s), ex: this.exVals(s),
       isOwnConsent: s.screen === 'own', oc: this.ownConsentVals(s),
       // A deactivated account, after sign-in: Reactivate and the deletion by a fresh sign-in; a teen who agreed themselves withdraws here too.
       isOff: s.screen === 'off',
       off: { line: 'Since ' + OFF_AT + ', no one learns in it and the tutor is off, on every device. Every profile and its data are kept. Unless you reactivate it, it is deleted on ' + OFF_DUE + '.',
-        reactivate: () => this.setState({ stDel: { kind: 'acct-on', step: 'signin' } }), del: () => this.setState({ stDel: { kind: 'acct-del', step: 'ask' } }),
+        reactivate: () => this.setState({ stDel: { kind: 'acct-on', step: 'signin' } }), del: () => this.setState({ stDel: { kind: 'acct-del', step: 'ask' } }), exportIt: () => this.exportIt('account'),
         hasOwn: kids.some((k) => k.self),
-        own: kids.filter((k) => k.self).map((k) => ({ name: k.name, grad: AV(k.avatar).grad, glyph: AV(k.avatar).glyph, exportAria: 'Export ' + k.name + '’s profile',
+        own: kids.filter((k) => k.self).map((k) => ({ name: k.name, grad: AV(k.avatar).grad, glyph: AV(k.avatar).glyph, exportAria: 'Export ' + k.name + '’s profile', exportIt: () => this.exportIt(k.id, null, true),
           withdrawAria: 'Withdraw ' + k.name + '’s consent', withdraw: () => this.setState({ stDel: { kind: 'withdraw', id: k.id, step: 'ask' } }) })) },
       linkLeft: s.linkLeft, pinOpen: s.pinOpen, closePin: () => this.setState({ pinOpen: false, pin: '' }),
       forgotPin: () => this.setState({ pinOpen: false, pin: '', stDel: { kind: 'pin-reset', step: 'signin' } }),

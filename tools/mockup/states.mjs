@@ -83,6 +83,11 @@ const addPin = (t) => { for (const k of "1234") t.v().ad.keys.find((x) => x.labe
 const whoPin = (t) => { for (const k of "1234") t.v().pinKeys.find((x) => x.label === k).go(); };
 // Four digits on the keypad of the account's questions.
 const aqPin = (t) => { for (const k of "1234") t.v().aq.keys.find((x) => x.label === k).go(); };
+// The export's window at a step of its own — how far the works are copied, or what stopped it —, its timer stopped there.
+const exp = (t, step, done) => {
+  t.c.exRun += 1;
+  t.c.setState({ exp: { ...t.c.state.exp, step, done } });
+};
 // Pebble's own consent given, as api gives the profile once Pebble agrees in it — the step of teen-consent —, for a state whose
 // way does not pass that step; with off Pebble's profile deactivated as Comet's was.
 function ownConsent(t, off) {
@@ -260,7 +265,8 @@ export const STATES = [
   { name: "who-3", title: "Who's learning? with three children: no card to add, the count under the title", from: "add-teen", shows: "3 of 3 children. To add another, delete a profile in Settings.", run: (t) => t.v().ad.teenDone() },
   { name: "teen-consent", title: "A teen's own consent: Pebble chosen, the gist of teen-consent, I agree and Not now", from: "who-3", shows: "Pebble, read what NovaTrail keeps, and why, before you agree.", run: (t) => t.v().profiles.find((p) => p.name === "Pebble").pick() },
   { name: "teen-consent-loading", title: "A teen's own consent while the text is read: the gist's shapes, I agree shut", from: "teen-consent", shows: "Your consent", run: (t) => t.c.setState({ ocLoading: true }) },
-  { name: "teen-consent-menu", title: "A teen who agreed: the profile's menu with Withdraw my consent", from: "teen-consent", shows: "Withdraw my consent", run: (t) => (t.v().oc.agree(), t.settle(), t.v().hs.toggleAccount()) },
+  { name: "teen-consent-menu", title: "A teen who agreed: the profile's menu with Export my profile and Withdraw my consent", from: "teen-consent", shows: "Withdraw my consent", run: (t) => (t.v().oc.agree(), t.settle(), t.v().hs.toggleAccount()) },
+  { name: "teen-export", title: "A teen who agreed: Export my profile from the profile's menu, the file ready", from: "teen-consent-menu", shows: "It holds your work", run: (t) => (t.v().hs.exportOwn(), exp(t, "ready", 12)) },
   { name: "teen-consent-withdraw", title: "A teen's Withdraw your consent? from their own menu — Withdraw, Export first, Cancel", from: "teen-consent-menu", shows: "Withdraw your consent, Pebble?", run: (t) => t.v().hs.withdraw() },
   { name: "teen-consent-withdrawn", title: "The consent withdrawn: Who's learning? with two children, Add a learner open again", from: "teen-consent-withdraw", shows: "A child or a teen", run: (t) => (t.v().aq.yes(), t.settle()) },
   // The age given again (RestateAge): a profile shut till then, past the PIN, by the steps of Add a learner from the age; and a teen
@@ -286,18 +292,30 @@ export const STATES = [
   { name: "settings-child", title: "Settings: a child's page, Delete profile at its foot", from: "settings-full", shows: "Delete profile", run: (t) => t.v().st.profiles.find((p) => p.name === "Comet").open() },
   { name: "settings-language", title: "Settings: a child's page, Русский chosen as the language of the profile, Save lit", from: "settings-child", shows: "Comet has no switch of their own.", run: (t) => t.v().st.page.groups.find((g) => g.head === "Language").rows[1].go() },
   { name: "settings-child-age", title: "Settings: a child's page with Age and country, a year past", from: "who-age-due", shows: "A year has passed since the age was given", run: (t) => (toSettings(t), t.v().st.profiles.find((p) => p.name === "Juniper").open()) },
+  { name: "settings-export", title: "Settings: the export of a child's profile — the bar, the works copied one at a time, Cancel", from: "settings-child", shows: "Exporting Comet’s profile…", run: (t) => (t.v().st.page.groups.at(-3).rows[0].go(), exp(t, "build", 3)) },
+  { name: "settings-export-again", title: "Settings: the export begun again, since a work changed on another device", from: "settings-export", shows: "starting again", run: (t) => exp(t, "again", 0) },
+  { name: "settings-export-stopped", title: "Settings: the export stopped with no connection — Continue, Cancel", from: "settings-export", shows: "The export has stopped", run: (t) => exp(t, "stopped", 3) },
+  { name: "settings-export-changing", title: "Settings: the export given up after three beginnings — Try again, Cancel", from: "settings-export", shows: "The works are still changing", run: (t) => exp(t, "changing", 0) },
+  { name: "settings-export-reload", title: "Settings: the export of an earlier build — Reload, Cancel", from: "settings-export", shows: "NovaTrail has been updated", run: (t) => exp(t, "old", 0) },
+  { name: "settings-export-failed", title: "Settings: the file that could not be made — Try again, Cancel", from: "settings-export", shows: "The file could not be made", run: (t) => exp(t, "failed", 12) },
+  { name: "settings-export-ready", title: "Settings: the file ready — its name and size, Save the file", from: "settings-export", shows: "The file is ready", run: (t) => exp(t, "ready", 12) },
+  { name: "settings-export-saved", title: "Settings: the file handed to the downloads — Done, Save again", from: "settings-export-ready", shows: "Check your downloads", run: (t) => t.v().ex.yes() },
   { name: "settings-delete", title: "Settings: Delete a child's profile? — Delete, Export first, Cancel", from: "settings-child", shows: "Delete Comet’s profile?", run: (t) => t.v().st.page.groups.at(-1).rows[0].go() },
+  { name: "settings-delete-export", title: "Settings: Export first pressed in the question of a deletion, the file handed over — Back to the question", from: "settings-delete", shows: "Back to the question", run: (t) => (t.v().aq.btns[1].go(), exp(t, "ready", 12), t.v().ex.yes()) },
+  { name: "settings-delete-exported", title: "Settings: the question of a deletion after Save the file — Delete, Export again, Cancel", from: "settings-delete-export", shows: "You saved a copy", run: (t) => t.v().ex.yes() },
   { name: "settings-delete-signin", title: "Settings: deleting a child's profile asks a fresh sign-in with Google", from: "settings-delete", shows: "Sign in again", run: (t) => t.v().aq.yes() },
   { name: "settings-deleted", title: "Settings: the child's profile deleted, Add a learner open again", from: "settings-delete-signin", shows: "A child or a teen", run: (t) => t.v().aq.google() },
   // Deactivation: a child's profile behind the PIN, from Settings, then its muted card on "Who's learning?"; the account by a fresh sign-in.
-  { name: "settings-deactivate", title: "Settings: Deactivate a child's profile? — Deactivate, Cancel", from: "settings-child", shows: "Deactivate Comet’s profile?", run: (t) => t.v().st.page.groups.at(-2).rows[0].go() },
+  { name: "settings-deactivate", title: "Settings: Deactivate a child's profile? — Deactivate, Export first, Cancel", from: "settings-child", shows: "Deactivate Comet’s profile?", run: (t) => t.v().st.page.groups.at(-2).rows[0].go() },
   { name: "settings-deactivate-pin", title: "Settings: deactivating a child's profile asks the PIN", from: "settings-deactivate", shows: "To deactivate Comet’s profile.", run: (t) => t.v().aq.yes() },
   { name: "settings-child-off", title: "Settings: a deactivated child's page — since when, until when, Reactivate, the export, Delete", from: "settings-deactivate-pin", shows: "Reactivate profile", run: aqPin },
   { name: "settings-reactivate-pin", title: "Settings: reactivating a child's profile asks the PIN", from: "settings-child-off", shows: "To reactivate Comet’s profile.", run: (t) => t.v().st.page.groups[1].rows[0].go() },
   { name: "settings-account", title: "Settings: Account — the export, Deactivate account and Delete account", from: "settings-full", shows: "Deactivate account", run: (t) => t.v().st.sideGroups[1].rows[0].open() },
+  { name: "settings-account-export", title: "Settings: the export of the account — the works of every profile", from: "settings-account", shows: "Exporting the account…", run: (t) => (t.v().st.page.groups[0].rows[0].go(), exp(t, "build", 9)) },
   { name: "settings-account-deactivate", title: "Settings: Deactivate the account? — Deactivate, Export first, Cancel", from: "settings-account", shows: "Deactivate the account?", run: (t) => t.v().st.page.groups[1].rows[0].go() },
   { name: "settings-account-signin", title: "Settings: deactivating the account asks a fresh sign-in with Google", from: "settings-account-deactivate", shows: "To deactivate the account, sign in", run: (t) => t.v().aq.yes() },
   { name: "account-off", title: "A deactivated account: since when, until when, Reactivate, the export and the deletion", from: "settings-account-signin", shows: "The account is deactivated", run: (t) => t.v().aq.google() },
+  { name: "account-off-export", title: "A deactivated account: its export over the dark card", from: "account-off", shows: "Exporting the account…", run: (t) => (t.v().off.exportIt(), exp(t, "build", 9)) },
   { name: "account-off-reactivate", title: "A deactivated account: Reactivate asks a fresh sign-in", from: "account-off", shows: "To reactivate the account", run: (t) => t.v().off.reactivate() },
   { name: "account-off-delete", title: "A deactivated account: Delete the account? — Delete, Export first, Cancel", from: "account-off", shows: "Delete the account?", run: (t) => t.v().off.del() },
   { name: "account-off-own", title: "A deactivated account with a teen who agreed themselves: their export and withdrawal, with no PIN", from: "account-off", shows: "Withdraw consent", run: (t) => ownConsent(t) },
