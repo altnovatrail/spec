@@ -109,7 +109,7 @@ The last done epic is E54, [docs/plan/E54.md](docs/plan/E54.md).
 | [x] | T938 | `picture-kit`, `modules`: картинки — рёбра, подписи, варианты; один просмотр | Claude, проверяю я | да | T903 |
 | [x] | T939 | `canvas`: ошибки ввода и страница образцов | Claude | да | T903, T906, T946 |
 | [x] | T908 | `spec`: долги `xrepo` — гейт, пины, отгрузка | Claude | да | T902 |
-| [ ] | T918 | `spec`: гейт на сборках `module-kit` и `canvas` из клонов эпика | Claude | да | T908 |
+| [x] | T918 | `spec`: гейт на сборках `module-kit` и `canvas` из клонов эпика | Claude | да | T908 |
 | [x] | T926 | `app`: сравнение с макетом — время в CI и что оно не держит | Claude | — | T902 |
 | [ ] | T927 | `app`: проход `just walk` по уроку этапами и настоящему `api` | Claude | — | T902 |
 | [ ] | T928 | `app`: урок этапами сходится с макетом | Claude | да | T903, T926 |
@@ -189,15 +189,6 @@ The last done epic is E54, [docs/plan/E54.md](docs/plan/E54.md).
 - **Решить при планировании:** хватает ли нынешних методов `api`; если вместе больше одного ревью, поправка уровня — своим коммитом.
 - **Как проверить:** макет одобрен; тесты `app`, `mockup-compare`; стенд — профиль ребёнка с попытками.
 - **Разделы:** Д56 `app`; Д259; `docs/privacy.md`, `docs/dpia.md`.
-
-#### T918. `spec`: гейт на сборках `module-kit` и `canvas` из клонов эпика
-
-- **Цель:** эпик, который меняет формат, проходит гейт до выпуска `module-kit` и `canvas`; без этого T915 не отгрузит T906.
-- **Сделать:**
-  - Д349 — `modules-check`, `eval-match` и тесты синтетических образцов берут `module-kit` и генератор `canvas` из клонов: `PATH`, `CANVAS_LIB`;
-  - COORDINATION 3.17 — сопоставляет ли гейт ключ `6` варианту «+6»: проверить на `main` `module-kit`, если нет — сделать.
-- **Как проверить:** тесты `tools/orchestrator`; `xrepo gate` на клонах с T906.
-- **Разделы:** Д349, Д369; [README оркестратора](tools/orchestrator/README.md).
 
 #### T927. `app`: проход `just walk` по уроку этапами и настоящему `api`
 
@@ -329,6 +320,7 @@ The last done epic is E54, [docs/plan/E54.md](docs/plan/E54.md).
   - Д16: когда `spec` и `modules` с форматом 0.11 выпущены, назвать их теги и формат в `scripts/demo-data.ts` и адреса в `scripts/demo-data.test.ts`, запустить `just demo-pin` и `just demo-build`, посмотреть страницу, удалить строку Д16;
   - Д12: `docker exec -u vscode -w /workspaces/skill-map focused_buck bash -lc 'git pull --ff-only && git submodule update --init spec'`, затем в контейнере оркестратора из `/workspaces/spec` — `just orchestrator rebuild skill-map`. Команда удаляет `focused_buck`, у нового контейнера другое имя; ни сессии Claude Code, ни проверок в нём в это время быть не должно. `claude --version` в новом — `CLAUDE_CODE_VERSION` из Dockerfile: удалить строку Д12;
   - после пересборки удалить образ, которым шли браузерные тесты: `docker image rm novatrail-e56-t916-skill-map`.
+- **До гейта (T918):** `logs/T915-gate-findings.md` папки эпика — что красно и чем лечится: копии и версия формата в `tutor` — T912, браузеры в контейнере `skill-map`; там же — что зелёный гейт пропускает и почему. `app` — одним, без других гейтов рядом.
 - **Мой шаг:** «да» на отгрузку; до деплоя эпика — прочитать номера в «Помощи» ребёнка (T932), `shots/T932.html` папки эпика: 988, 1-800-448-3000, 911; посмотреть `shots/T914.html` — числа на маленьких часах; Д38 `infra` и этот запрос; `tofu/bootstrap.sh`; проверка в проде, на iPhone — номер в «Помощи» ребёнка не стал ссылкой.
 - **Как проверить:** проверки и выпуски зелёные; `site-check` — в порядке.
 - **Разделы:** RUN.md, Epics; [README оркестратора](tools/orchestrator/README.md).
