@@ -217,6 +217,31 @@ test("every device has the file of tests that draws its states", () => {
   for (const device of Object.keys(BOARDS)) assert.match(fs.readFileSync(path.join(import.meta.dirname, `states-${device}.test.mjs`), "utf8"), new RegExp(`^everyStateDraws\\("${device}"\\);$`, "m"));
 });
 
+// A child's Help: where to turn, in each language and with no record of the country.
+test("a child's Help names a grown-up first, then the helplines of the country and the emergency number, as text; with no record, no digits; Read aloud says each number digit by digit", async () => {
+  const shown = async (name) => {
+    const { doc, app, frame } = await drawState(name, "phone");
+    const help = frame.querySelector(".nt-menu-help"), hc = app.vals("Main").hc;
+    const out = { text: help.textContent.replace(/\s+/g, " "), links: help.querySelectorAll("a").length, names: [...help.querySelectorAll('[lang="en"]')].map((e) => e.textContent), said: hc.said, read: [...help.querySelectorAll("button")].filter((b) => b.getAttribute("aria-label")).map((b) => b.getAttribute("aria-label")) };
+    doc.defaultView.close();
+    return out;
+  };
+  const en = await shown("later-help"), ru = await shown("later-help-ru"), none = await shown("later-help-none");
+  for (const help of [en, ru]) {
+    const at = ["988 Lifeline", "1-800-448-3000", "911"].map((n) => help.text.indexOf(n));
+    assert.ok(at.every((n) => n > 0) && at[0] < at[1] && at[1] < at[2], help.text);
+    assert.deepEqual(help.names, ["988 Lifeline", "Boys Town National Hotline"]);
+    assert.ok(!/\d/.test(help.said), "no number is left to the voice to read");
+  }
+  assert.ok(en.text.indexOf("a grown-up you trust") < en.text.indexOf("988"));
+  assert.ok(ru.text.indexOf("взрослому, которому доверяешь") < ru.text.indexOf("988"));
+  assert.ok(!en.text.includes("interpreter") && ru.text.includes("Russian interpreter, please"));
+  assert.ok(en.said.includes("nine, eight, eight") && ru.said.includes("девять, восемь, восемь"));
+  assert.ok(!/\d/.test(none.text), "a country with no record: no digits");
+  assert.deepEqual([en.links, ru.links, none.links], [0, 0, 0]);
+  assert.deepEqual([en.read, ru.read, none.read], [["Read aloud"], ["Озвучить"], ["Read aloud"]]);
+});
+
 // The children's profiles: three at most, the same count on both devices in place of the card to add, a place freed by a
 // deletion; the owner's mark lights Create the profile, under the gist of parent-consent's version 2, word for word; and a
 // learner from the age of digital consent of their country gets a profile that waits for their own consent.

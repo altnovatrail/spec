@@ -1134,3 +1134,30 @@ Chromium's style guides at `main` `1e61e2cd62e3`, read through gitiles, `?format
 Gloaguen, Mündler-Sasahara, Müller, Raychev, Vechev, [Evaluating AGENTS.md: Are Repository-Level Context Files Helpful for Coding Agents?](https://arxiv.org/abs/2602.11988), arXiv 2602.11988, v3 of 2026-09-29, its [HTML](https://arxiv.org/html/2602.11988v3). It measures whole context files on the success of tasks, not references in a text, and stands only for "each line costs the reader":
 - the abstract: "Surprisingly, we find that providing context files does not generally improve task success rates, while increasing inference cost by over 20% on average."; "repository overviews, although popular and recommended by model providers, are not helpful";
 - section 6, "Conclusion": "We find that all context files consistently increase the cost and number of steps required to complete tasks."; "Overall, our results suggest that context files don't improve coding agent performance, and should only contain specific additional instructions beyond what is already available in the codebase."
+
+## 13. Child helplines
+
+The numbers a learner under 18 is shown in the Help of `app`, by the country of their profile. A wrong number here can harm a child, so the topic has rules beyond the first section's:
+- a number is read at the helpline's own site, or at its regulator's; Child Helpline International's list is a cross-check alone, and a number known only from an archived copy, a list or memory is not shown;
+- a deployment allows a country only once its record stands here and its row in `app`'s list, which carries the date of the reading;
+- every record is read again by the date below and before its country is allowed. A number that changed goes into the record and into `app`'s list the same day, and `app` is released at once; a line that closed, or whose number is in doubt, leaves the list, and with none left the country is shown as one with no record.
+
+Next check of the helplines: by 2027-03-23.
+
+### 13.1. The United States: 988 Lifeline, Boys Town and 911, 2026-12-23
+
+Read 2026-12-23, each page fetched by `curl` and read in its text; the pages have no date unless named. No number was called.
+- **988 Lifeline — 988**, in full the 988 Suicide & Crisis Lifeline:
+  - [its home page](https://988lifeline.org/): "If you need emotional support, reach out to the national mental health hotline: 988."; "The 988 Lifeline is available 24/7/365. Your conversations are free and confidential."; "The 988 Lifeline is for everyone." No page read names a lowest age;
+  - [Get Help](https://988lifeline.org/get-help/): "counselors across the United States and its territories. People do not have to be suicidal to call.";
+  - [What to Expect](https://988lifeline.org/get-help/what-to-expect/): "First, you’ll hear a message that gives you service selection options", then "A counselor will say hello and introduce themselves.";
+  - an interpreter, by voice alone, in more than 240 languages, day and night. The site's pages by language differ in one word: [the French](https://988lifeline.org/interpretation-services/french/) — "vous ou un(e) de vos ami(e)s ou membres de votre famille pouvez demander un(e) interprète en anglais si vous pouvez dire le nom de la langue dont vous avez besoin", and the Tagalog says the same; [the Russian](https://988lifeline.org/interpretation-services/russian/) — "можете запросить услуги переводчика английского языка, если вы говорите на английском, или указать название другого удобного для вас языка", and the Chinese says "or" too. Asking in English for an interpreter and naming the language is right by all four; that the language's name alone is enough is not;
+  - 47 U.S.C. §251(e)(4), the 2024 edition of the U.S. Code at [govinfo](https://www.govinfo.gov/content/pkg/USCODE-2024-title47/html/USCODE-2024-title47-chap5-subchapII-partII-sec251.htm): "9–8–8 is designated as the universal telephone number within the United States for the purpose of the national suicide prevention and mental health crisis hotline system".
+- **Boys Town National Hotline — 1-800-448-3000:**
+  - [its page](https://www.boystown.org/child-family-services/crisis): "Kids, teens and parents can find support and online resources from trained counselors and mental health experts."; "open 24 hours a day, 365 days a year"; "We take toll-free calls from all 50 states, the District of Columbia, the U.S. Territories and Canada."; "if you’re feeling overwhelmed, having thoughts of hurting yourself or are being abused, please call 1-800-448-3000"; "translation services for more than 100 languages", Russian not named;
+  - [its site for young people](https://www.yourlifeyourvoice.org/): "Calls are private, but if you’re in danger, we may need to get help. Call 800-448-3000.";
+  - cross-check: [Child Helpline International's members](https://childhelplineinternational.org/members/helplines/) give it the same number, and do not list 988.
+- **The emergency number — 911:**
+  - 47 U.S.C. §251(e)(3), the same edition: the Commission "shall designate 9–1–1 as the universal emergency telephone number within the United States for reporting an emergency to appropriate authorities and requesting assistance";
+  - [47 CFR §9.4](https://www.ecfr.gov/current/title-47/chapter-I/subchapter-A/part-9), the eCFR: "All telecommunications carriers shall transmit all 911 calls to a PSAP";
+  - an archived copy, as 911.gov answers 403: [Calling 911](https://web.archive.org/web/20261219104040/https://www.911.gov/calling-911/), "Last Updated: 01/24/2023", copy of 2026-12-19 — "In an emergency, dial 911 from your phone immediately."

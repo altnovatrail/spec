@@ -58,7 +58,7 @@ One person may be both an adult learner and a parent: one account holds their le
 - which AI routes and which providers are available;
 - voice input; a task from paper, with the photo of its page, is open to every category, and which provider may serve its AI is the admission table's;
 - which modules are available: a module may mark content as unsuitable for a category;
-- what the learner is shown: under 18 — in the section "Help", open from any screen, — where to turn if something is wrong: to an adult they trust, and to the helplines of their country.
+- what the learner is shown: under 18 — in the section "Help", open from any screen, — where to turn if something is wrong: to an adult they trust, and to the helplines of their country, by name and number, with the emergency number. `app` chooses them on the device, by the country of the profile. A country with no record of a helpline shows no number, and a deployment allows a country only once it has one (sources 13.1).
 
 ### 3.3. How age is given
 

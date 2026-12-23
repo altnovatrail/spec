@@ -3181,7 +3181,7 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
     </sc-if>
     <sc-if value="{{hs.menuHelp}}" hint-placeholder-val="{{ false }}">
       <div class="nt-menu-help">
-        <h2 class="nt-pop-heading">Help</h2>
+        <h2 class="nt-pop-heading">{{hc.title}}</h2>
         <sc-if value="{{helpAdult}}" hint-placeholder-val="{{ true }}">
           <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 600">The tutor is an AI</span><span style="font-size: 13px; line-height: 1.4; color: #6E6E73">A computer program, not a person — and a program checks every answer. If the AI read your work wrongly, write it again, or tell the operator with “Report a problem” at the task.</span></div>
           <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 600">Your name is made up</span><span style="font-size: 13px; line-height: 1.4; color: #6E6E73">Write no real names in the work.</span></div>
@@ -3193,10 +3193,17 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
           </div>
         </sc-if>
         <sc-if value="{{helpChild}}" hint-placeholder-val="{{ false }}">
-          <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 600">Who is the tutor?</span><span style="font-size: 13px; line-height: 1.4; color: #6E6E73">An AI — a computer program, not a person. A program checks your answers.</span></div>
-          <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 600">If something makes you sad or scared</span><span style="font-size: 13px; line-height: 1.4; color: #6E6E73">Tell a grown-up you trust, or call a helpline.</span></div>
-          <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 600">Your name stays yours</span><span style="font-size: 13px; line-height: 1.4; color: #6E6E73">Here you have a made-up name. Don’t write your real one on your work.</span></div>
-          <div style="display: flex; flex-wrap: wrap; gap: 0 4px; margin: -4px -10px -8px"><button style="height: 44px; padding: 0 10px; border-radius: 22px; font-size: 14px; font-weight: 600; color: #0066CC">How to use the AI tutor safely</button></div>
+          <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 600">{{hc.who}}</span><span style="font-size: 13px; line-height: 1.4; color: #6E6E73">{{hc.whoText}}</span></div>
+          <!-- Where to turn: a grown-up first, then the helplines of the child's country by name and number, as text and no link, and the emergency number; a country with no record names no number. "Read aloud" says the numbers digit by digit. -->
+          <div style="display: flex; flex-direction: column; gap: 6px">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: -10px -10px -12px 0"><span style="font-size: 14px; font-weight: 600">{{hc.sad}}</span><button class="ib tip tip-bl" aria-label="{{hc.read}}" data-tip="{{hc.read}}" onClick="{{hc.speak}}" style="flex: none; color: #0071E3"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"></path><path d="M15.5 9.2a4 4 0 0 1 0 5.6M18.2 6.6a7.6 7.6 0 0 1 0 10.8"></path></svg></button></div>
+            <span style="font-size: 13px; line-height: 1.4; color: #6E6E73">{{hc.turn}}</span>
+            <sc-for list="{{hc.lines}}" as="l" hint-placeholder-count="2"><span style="display: flex; flex-direction: column"><span style="font-size: 20px; line-height: 26px; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums">{{l.number}}</span><span lang="en" style="font-size: 13px; line-height: 1.4; color: #6E6E73">{{l.name}}</span></span></sc-for>
+            <sc-if value="{{hc.hasInterpreter}}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; line-height: 1.4; color: #6E6E73">{{hc.interpreter}}</span></sc-if>
+            <span style="font-size: 13px; line-height: 1.4; color: #1D1D1F">{{hc.danger}}<sc-if value="{{hc.hasEmergency}}" hint-placeholder-val="{{ true }}"> <b style="white-space: nowrap">{{hc.emergency}}</b></sc-if></span>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 600">{{hc.name}}</span><span style="font-size: 13px; line-height: 1.4; color: #6E6E73">{{hc.nameText}}</span></div>
+          <div style="display: flex; flex-wrap: wrap; gap: 0 4px; margin: -4px -10px -8px"><button style="height: 44px; padding: 0 10px; border-radius: 22px; font-size: 14px; font-weight: 600; text-align: left; color: #0066CC">{{hc.safely}}</button></div>
         </sc-if>
       </div>
     </sc-if>
@@ -3861,6 +3868,47 @@ const OFF_AT = 'December 17, 2026', OFF_DUE = 'December 17, 2027';
 // works the age category out: app shows the owner's mark to every child, and learns from the answer whose consent it is.
 const CONSENT_AGE = { US: 13 };
 const LANGS = [['en', 'English'], ['ru', 'Русский']];
+// A child's Help. The helplines by the country of the child's profile, as app keeps them with the date each was checked: a name,
+// a number and how it is said, digit by digit. A country with no record has no entry, and its Help names no number. Russian is
+// drawn here alone of the mockup's screens: a line on the interpreter stands in it, which English has not.
+const HELPLINES = {
+  US: {
+    lines: [
+      { name: '988 Lifeline', number: '988', said: { en: 'nine, eight, eight', ru: 'девять, восемь, восемь' } },
+      { name: 'Boys Town National Hotline', number: '1-800-448-3000', said: { en: 'one. eight, zero, zero. four, four, eight. three, zero, zero, zero', ru: 'один. восемь, ноль, ноль. четыре, четыре, восемь. три, ноль, ноль, ноль' } },
+    ],
+    emergency: { number: '911', said: { en: 'nine, one, one', ru: 'девять, один, один' } },
+  },
+};
+const HELP_WORDS = {
+  en: {
+    title: 'Help', back: 'Profile', readAloud: 'Read aloud', safely: 'How to use the AI tutor safely',
+    who: 'Who is the tutor?', whoText: 'An AI — a computer program, not a person. A program checks your answers.',
+    sad: 'If something makes you sad or scared', turn: 'Tell a grown-up you trust. You can also call. It’s free, day and night:',
+    turnNone: 'Tell a grown-up you trust. They can help you find a helpline.', interpreter: '', interpreterSaid: '',
+    danger: 'In danger right now? Tell a grown-up near you, or call', dangerNone: 'In danger right now? Tell a grown-up near you, or call the emergency number.',
+    name: 'Your name stays yours', nameText: 'Here you have a made-up name. Don’t write your real one on your work.',
+  },
+  ru: {
+    title: 'Помощь', back: 'Профиль', readAloud: 'Озвучить', safely: 'Как безопасно пользоваться ИИ-наставником',
+    who: 'Кто такой наставник?', whoText: 'ИИ — компьютерная программа, а не человек. Твои ответы проверяет программа.',
+    sad: 'Если тебе грустно или страшно', turn: 'Расскажи взрослому, которому доверяешь. Ещё можно позвонить — бесплатно, днём и ночью:',
+    turnNone: 'Расскажи взрослому, которому доверяешь. Он поможет найти телефон доверия.',
+    interpreter: 'По номеру 988 отвечают по-английски. Можно попросить переводчика: скажи «Russian interpreter, please» — «рашен интерпретер, плиз».',
+    interpreterSaid: 'По первому номеру отвечают по-английски. Можно попросить переводчика: скажи «рашен интерпретер, плиз».',
+    danger: 'Опасность прямо сейчас? Скажи взрослому рядом или звони', dangerNone: 'Опасность прямо сейчас? Скажи взрослому рядом или позвони в экстренную службу.',
+    name: 'Твоё имя — только твоё', nameText: 'Здесь у тебя придуманное имя. Не пиши в работе настоящее.',
+  },
+};
+// The words of Help: a child's in the language of their screens, the adult's in the mockup's English.
+const helpWords = (s, child) => {
+  const lang = (child && s.helpLang) || 'en', w = HELP_WORDS[lang], of = HELPLINES[s.helpCountry || 'US'];
+  if (!of) return { ...w, lang, turn: w.turnNone, lines: [], hasInterpreter: false, danger: w.dangerNone, hasEmergency: false, emergency: '', said: [w.sad + '.', w.turnNone, w.dangerNone].join(' ') };
+  return {
+    ...w, lang, lines: of.lines, hasInterpreter: !!w.interpreter, hasEmergency: true, emergency: of.emergency.number,
+    said: [w.sad + '.', w.turn, ...of.lines.map((l) => l.said[lang] + '.'), w.interpreterSaid, w.danger, of.emergency.said[lang] + '.'].filter(Boolean).join(' '),
+  };
+};
 // The gist of parent-consent, word for word the summary of version 2 in legal/legal.yaml: the first version written for the
 // owner's mark, which app offers the mark under once it is in force.
 const PARENT_GIST = "You ask NovaTrail to let your child learn. ALT EdTech LLC, in Texas, is the controller. We keep a pseudonym, an avatar, the age category and country, the profile's settings, the tutor's goal you may set and what your child has done — never a name, birth date or photo — in the US. The work stays on the device; to be checked, its picture goes, with no name or ID, to OpenAI or Anthropic. An AI letter from counts, not work, may err; you both read it. Data goes to our providers alone, but by law or to save a life. Your child is told the tutor is an AI, that you see their progress, and where to find help. You consent by your mark below; we keep it and the text version. It verifies nobody, so only the operator's family's children learn. You may deactivate the profile: data kept, no learning, deleted 12 months on unless returned. Name no child in email. Withdrawing, in one step, deletes the profile; the consent record stays 5 years, a problem report a year.";
@@ -4887,9 +4935,9 @@ class Component extends DCLogic {
   }
 
   // The tutor speaks with a voice of the device only — a local one, not an "Online" one, so that no remote synthesis gets its words.
-  voice() {
+  voice(lang = 'en') {
     try {
-      const vs = window.speechSynthesis.getVoices().filter((v) => v.localService && !/online/i.test(v.name) && /^en/i.test(v.lang));
+      const vs = window.speechSynthesis.getVoices().filter((v) => v.localService && !/online/i.test(v.name) && v.lang.toLowerCase().startsWith(lang));
       return vs.find((v) => /en[-_]US/i.test(v.lang)) || vs[0] || null;
     } catch (e) { return null; }
   }
@@ -4901,7 +4949,7 @@ class Component extends DCLogic {
     const end = () => { if (this.state.speaking === m.id) this.setState({ speaking: null }); };
     let real = false;
     try {
-      const v = this.voice();
+      const v = this.voice(m.lang);
       if (v) {
         const u = new SpeechSynthesisUtterance(m.text);
         u.voice = v; u.lang = v.lang; u.pitch = 1.1; u.onend = end; u.onerror = end;
@@ -6778,8 +6826,8 @@ class Component extends DCLogic {
       ownWithdraw: kidHere && (s.kids || []).some((k) => k.id === s.learner && k.self && !k.off),
       withdraw: () => this.setState({ ...SHUT, stDel: { kind: 'withdraw', id: s.learner, step: 'ask' } }),
       // The menu's views: its first, and Hints, Help and the PIN inside it, each with a way back to it.
-      menuName: { help: 'Help', pin: 'For grown-ups' }[s.menuView] || 'Profile',
-      menuMain: !s.menuView || s.menuView === 'main', menuSub: !!s.menuView && s.menuView !== 'main', menuBackTo: 'Profile',
+      menuName: { help: helpWords(s, kidHere).title, pin: 'For grown-ups' }[s.menuView] || 'Profile',
+      menuMain: !s.menuView || s.menuView === 'main', menuSub: !!s.menuView && s.menuView !== 'main', menuBackTo: s.menuView === 'help' ? helpWords(s, kidHere).back : 'Profile',
       menuHelp: s.menuView === 'help', menuPin: s.menuView === 'pin',
       menuBack: () => this.setState({ menuView: 'main', gPin: '', pinWhy: null, pinThen: null }), openSettings: () => (pinNeeded ? this.setState({ menuView: 'pin', gPin: '', pinWhy: null, pinThen: null }) : this.setState({ ...SHUT, screen: 'settings', stFrom: s.screen, stRoot: true, stPage: 'profile', stWho: s.learner, stDone: false })),
       settingsName: pinNeeded ? 'Settings, behind the PIN' : 'Settings',
@@ -7436,6 +7484,7 @@ class Component extends DCLogic {
       whoSub: full ? CHILDREN_FULL : locked ? 'Choose a profile. Yours opens with the PIN while children learn on this ' + this.devName() + '.' : 'Choose a profile.',
       showAdd: !full,
       helpAdult: !child, helpChild: child,
+      hc: { ...helpWords(s, child), read: helpWords(s, child).readAloud, speak: () => this.speak({ id: 'help', force: true, lang: helpWords(s, child).lang, text: helpWords(s, child).said }) },
       isMap: s.screen === 'map', mapBack: () => this.setState({ screen: 'home' }),
       mapName: s.mapMod,
       openPrivacy: () => this.setState({ legal: 'privacy', helpOpen: false }), openTerms: () => this.setState({ legal: 'terms', helpOpen: false }), closeLegal: () => this.setState({ legal: null }),

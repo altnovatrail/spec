@@ -907,7 +907,10 @@ export const STATES = [
   // What comes later — the children and the canvases of other authors — under "Later".
   { name: "later-home", title: "Later: a child's home", slice: "later", from: "who-2", shows: "Tasks from my paper", run: (t) => (t.v().sliceLater(), t.v().profiles.find((p) => p.name === "Comet").pick()) },
   { name: "later-switch", title: "Later: a child's profile menu, Settings behind the PIN", slice: "later", from: "later-home", shows: "Switch learner", run: (t) => t.v().hs.toggleAccount() },
-  { name: "later-help", title: "Later: a child's Help in the profile's menu, outside the PIN", slice: "later", from: "later-switch", shows: "call a helpline", run: (t) => t.v().hs.openHelp() },
+  { name: "later-help", title: "Later: a child's Help in the profile's menu, outside the PIN", slice: "later", from: "later-switch", shows: "1-800-448-3000", run: (t) => t.v().hs.openHelp() },
+  // The profile's language and country, as the account would give them: no tap of a child's changes either.
+  { name: "later-help-ru", title: "Later: a child's Help in Russian, with the line on an interpreter", slice: "later", from: "later-help", shows: "Russian interpreter, please", run: (t) => t.c.setState({ helpLang: "ru" }) },
+  { name: "later-help-none", title: "Later: a child's Help in a country with no record of a helpline", slice: "later", from: "later-help", shows: "They can help you find a helpline", run: (t) => t.c.setState({ helpCountry: "none" }) },
   { name: "later-grownups", title: "Later: Settings, the PIN inside the profile's menu", slice: "later", from: "later-switch", shows: "Enter the PIN", run: (t) => t.v().hs.openSettings() },
   { name: "later-settings", title: "Later: Settings past the PIN, a child's page", slice: "later", from: "later-grownups", shows: "Learner", run: (t) => { pinIn(t); t.v().st.profiles.find((p) => p.name === t.v().me.name).open(); } },
   { name: "later-tutor", title: "Later: a child's tutor, with no name", slice: "later", from: "later-home", shows: "the tutor helps you find the answer", run: (t) => (t.v().openCamera(), t.v().capture(), t.settle(), t.v().start(), t.c.openChat()) },
