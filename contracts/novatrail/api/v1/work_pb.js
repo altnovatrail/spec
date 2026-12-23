@@ -114,8 +114,7 @@ export const WorkKind = /*@__PURE__*/
  * what `app` does on each; a profile that is not the account's gets `CAUSE_NO_PROFILE`, an attempt
  * that is not the profile's `CAUSE_NOT_FOUND`, a learning request of a profile whose consent is not
  * confirmed `CAUSE_NO_CONSENT` and one of a profile whose age is to be given again
- * `CAUSE_AGE_NEEDED` — but for the learner's `ListWorks` and `GetWork`, which neither refuses —, a
- * request of a deactivated account or profile `CAUSE_DEACTIVATED` — but for `ListWorks` and
+ * `CAUSE_AGE_NEEDED`, a request of a deactivated account or profile `CAUSE_DEACTIVATED` — but for `ListWorks` and
  * `GetWork`, by which the export is built —, a
  * request without the right it needs the code `permission_denied`
  * with no `Refusal`, and a request whose form the contract refuses the code `invalid_argument`

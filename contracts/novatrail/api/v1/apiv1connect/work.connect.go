@@ -94,15 +94,11 @@ type WorkServiceClient interface {
 	PutWork(context.Context, *v1.PutWorkRequest) (*v1.PutWorkResponse, error)
 	// The works of the profile kept on the server, newest first, without their bytes: a learning
 	// request with the right `can_learn`, or an action of an adult with `can_manage`, which gets those
-	// of a learner who gave their own consent too, for the export. While the profile waits for a
-	// consent or for its age, neither `CAUSE_NO_CONSENT` nor `CAUSE_AGE_NEEDED` refuses the
-	// learner's request, by which `app` builds the export, as neither refuses the learner's
-	// `ExportProfile`; nor does `CAUSE_ADULT_NEEDED`, at any profile.
+	// of a learner who gave their own consent too, for the export.
 	ListWorks(context.Context, *v1.ListWorksRequest) (*v1.ListWorksResponse, error)
 	// One work kept on the server, whole, as it was put, to restore it on a device or to export it,
-	// beside the part of the export `ExportProfile` and `ExportAccount` give: as `ListWorks`,
-	// while the profile waits too. Refusals: `CAUSE_NOT_FOUND`, also for an attempt with no work
-	// kept.
+	// beside the part of the export `ExportProfile` and `ExportAccount` give: as
+	// `ListWorks`. Refusals: `CAUSE_NOT_FOUND`, also for an attempt with no work kept.
 	GetWork(context.Context, *v1.GetWorkRequest) (*v1.GetWorkResponse, error)
 	// No longer used: a work goes with the profile, and none alone. `app` sends none, and `api` answers
 	// `unimplemented`.
@@ -140,15 +136,11 @@ type WorkServiceHandler interface {
 	PutWork(context.Context, *v1.PutWorkRequest) (*v1.PutWorkResponse, error)
 	// The works of the profile kept on the server, newest first, without their bytes: a learning
 	// request with the right `can_learn`, or an action of an adult with `can_manage`, which gets those
-	// of a learner who gave their own consent too, for the export. While the profile waits for a
-	// consent or for its age, neither `CAUSE_NO_CONSENT` nor `CAUSE_AGE_NEEDED` refuses the
-	// learner's request, by which `app` builds the export, as neither refuses the learner's
-	// `ExportProfile`; nor does `CAUSE_ADULT_NEEDED`, at any profile.
+	// of a learner who gave their own consent too, for the export.
 	ListWorks(context.Context, *v1.ListWorksRequest) (*v1.ListWorksResponse, error)
 	// One work kept on the server, whole, as it was put, to restore it on a device or to export it,
-	// beside the part of the export `ExportProfile` and `ExportAccount` give: as `ListWorks`,
-	// while the profile waits too. Refusals: `CAUSE_NOT_FOUND`, also for an attempt with no work
-	// kept.
+	// beside the part of the export `ExportProfile` and `ExportAccount` give: as
+	// `ListWorks`. Refusals: `CAUSE_NOT_FOUND`, also for an attempt with no work kept.
 	GetWork(context.Context, *v1.GetWorkRequest) (*v1.GetWorkResponse, error)
 	// No longer used: a work goes with the profile, and none alone. `app` sends none, and `api` answers
 	// `unimplemented`.

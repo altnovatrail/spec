@@ -329,7 +329,8 @@ test("the age given again: a shut profile past the PIN, Settings' row, and a tee
 
   const teen = await drawState("teen-confirm-withdraw", "ipad");
   const tc = teen.app.find("Main")[0].comp;
-  assert.match(teen.doc.querySelector('[role="alertdialog"]').textContent, /Export first/, "a parent consented: the teen still takes a copy first");
+  const asked = teen.doc.querySelector('[role="alertdialog"]').textContent;
+  assert.ok(!asked.includes("Export") && asked.includes("An adult of the account can save a copy first, in Settings."), "no export of the teen's own");
   teen.app.vals("Main").aq.yes();
   teen.app.settle();
   assert.deepEqual([tc.state.kids.map((k) => k.name), tc.state.screen], [["Comet", "Juniper"], "who"], "the withdrawal deletes Pebble's profile");
@@ -2978,7 +2979,7 @@ test("the icons the mockup draws are those of format/icons.yaml", () => {
   for (const [code, [from, to, ink]] of Object.entries(colours)) assert.deepEqual({ from, to, ink }, icons.colours[code], code);
 });
 
-// A changed text asked anew: no answer chosen beforehand, the yes and the no of one look, and the export beside them; a parent's no
+// A changed text asked anew: no answer chosen beforehand, the yes and the no of one look, and the export beside an adult's; a parent's no
 // pauses the profile, a teen's is their withdrawal, asked once more; what is new names the works kept on the server.
 test("a renewed consent chooses nothing beforehand, and a no pauses the profile", async () => {
   const close = async (d) => (d.defaultView.close(), await new Promise((resolve) => setImmediate(resolve)));
@@ -2987,8 +2988,9 @@ test("a renewed consent chooses nothing beforehand, and a no pauses the profile"
     assert.deepEqual(radios.map((r) => r.getAttribute("aria-checked")), ["false", "false"], state + ": none chosen");
     assert.equal(radios[0].getAttribute("style"), radios[1].getAttribute("style"), state + ": the two answers look alike");
     assert.equal(rn.goOff, true, state);
-    assert.ok(at.doc.body.textContent.includes("Export first"), state + ": the export is there");
-    assert.ok(at.doc.querySelector(".ph-rnbox").textContent.includes("Works kept on our server."), state + ": the works are named");
+    assert.equal(at.doc.body.textContent.includes("Export first"), state !== "renew-teen", state + ": the export is an adult's");
+    assert.ok(at.doc.querySelector(".ph-rnbox p").textContent.startsWith("Works kept on our server."), state + ": the works are named first");
+    assert.match(rn.lede, /keeping (your )?works need/, state + ": and above");
     await close(at.doc);
   }
   const ask = await drawState("renew-child", "ipad"), c = ask.app.find("Main")[0].comp, v = () => ask.app.vals("Main");

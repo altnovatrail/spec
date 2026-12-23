@@ -425,8 +425,7 @@ export declare const WorkKindSchema: GenEnum<WorkKind>;
  * what `app` does on each; a profile that is not the account's gets `CAUSE_NO_PROFILE`, an attempt
  * that is not the profile's `CAUSE_NOT_FOUND`, a learning request of a profile whose consent is not
  * confirmed `CAUSE_NO_CONSENT` and one of a profile whose age is to be given again
- * `CAUSE_AGE_NEEDED` — but for the learner's `ListWorks` and `GetWork`, which neither refuses —, a
- * request of a deactivated account or profile `CAUSE_DEACTIVATED` — but for `ListWorks` and
+ * `CAUSE_AGE_NEEDED`, a request of a deactivated account or profile `CAUSE_DEACTIVATED` — but for `ListWorks` and
  * `GetWork`, by which the export is built —, a
  * request without the right it needs the code `permission_denied`
  * with no `Refusal`, and a request whose form the contract refuses the code `invalid_argument`
@@ -468,10 +467,7 @@ export declare const WorkService: GenService<{
   /**
    * The works of the profile kept on the server, newest first, without their bytes: a learning
    * request with the right `can_learn`, or an action of an adult with `can_manage`, which gets those
-   * of a learner who gave their own consent too, for the export. While the profile waits for a
-   * consent or for its age, neither `CAUSE_NO_CONSENT` nor `CAUSE_AGE_NEEDED` refuses the
-   * learner's request, by which `app` builds the export, as neither refuses the learner's
-   * `ExportProfile`; nor does `CAUSE_ADULT_NEEDED`, at any profile.
+   * of a learner who gave their own consent too, for the export.
    *
    * @generated from rpc novatrail.api.v1.WorkService.ListWorks
    */
@@ -482,9 +478,8 @@ export declare const WorkService: GenService<{
   },
   /**
    * One work kept on the server, whole, as it was put, to restore it on a device or to export it,
-   * beside the part of the export `ExportProfile` and `ExportAccount` give: as `ListWorks`,
-   * while the profile waits too. Refusals: `CAUSE_NOT_FOUND`, also for an attempt with no work
-   * kept.
+   * beside the part of the export `ExportProfile` and `ExportAccount` give: as
+   * `ListWorks`. Refusals: `CAUSE_NOT_FOUND`, also for an attempt with no work kept.
    *
    * @generated from rpc novatrail.api.v1.WorkService.GetWork
    */

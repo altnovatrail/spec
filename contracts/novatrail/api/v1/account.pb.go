@@ -3944,9 +3944,8 @@ type ExportProfileRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The profile.
 	ProfileId string `protobuf:"bytes,1,opt,name=profile_id,json=profileId,proto3" json:"profile_id,omitempty"`
-	// Whose action it is: `ACTION_ADULT`, or `ACTION_LEARNING` at a profile whose learner gave their
-	// own consent or that waits for it. `ACTION_UNSPECIFIED` is read as `ACTION_ADULT`: a request of a
-	// build before the field was there names none.
+	// Whose action it is: `ACTION_ADULT`. `ACTION_UNSPECIFIED` is read as it: a request of a build
+	// before the field was there names none. `ACTION_LEARNING` is refused `CAUSE_ADULT_NEEDED`.
 	Action        Action `protobuf:"varint,2,opt,name=action,proto3,enum=novatrail.api.v1.Action" json:"action,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

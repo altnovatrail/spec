@@ -2655,7 +2655,7 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
 </sc-if>
 
 <!-- ============ A text changed: the owner accepts the new terms, a parent consents anew for each child, a teen for themselves ============ -->
-<!-- On the dark card of Add a learner, one text at a time, "1 of 3" at its top: first what is new, in plain words, then the whole text, then two answers of one look with none chosen, and Continue. A parent's yes is the owner's mark of parent-consent, word for word. "Export first" and "Not now" are under it. While GetLegalTexts is read, the shapes of the news; not read, the failure and Try again in their place. -->
+<!-- On the dark card of Add a learner, one text at a time, "1 of 3" at its top: first what is new, in plain words, then the whole text, then two answers of one look with none chosen, and Continue. A parent's yes is the owner's mark of parent-consent, word for word. "Export first" and "Not now" are under it, and for a teen "Not now" alone. While GetLegalTexts is read, the shapes of the news; not read, the failure and Try again in their place. -->
 <sc-if value="{{isRenew}}" hint-placeholder-val="{{ false }}">
 <div class="ph-who ph-own" style="position: absolute; inset: 0; overflow: hidden; color: #FFFFFF; background-color: #0B0D2E; background-image: radial-gradient(circle at 18% 28%, #5B5FE0 0, rgba(91,95,224,0) 38%), radial-gradient(circle at 88% 42%, #0A6BD6 0, rgba(10,107,214,0) 34%), radial-gradient(circle at 8% 100%, #B8325A 0, rgba(184,50,90,0) 34%), radial-gradient(circle at 58% 108%, #E0901E 0, rgba(224,144,30,0) 44%)">
   <div aria-hidden="true">
@@ -2699,7 +2699,7 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
     <p style="margin: 10px 4px 0; align-self: stretch; text-align: left; font-size: 14px; line-height: 1.45; color: rgba(255,255,255,0.7)">{{rn.foot}}</p>
     <button onClick="{{rn.go}}" disabled="{{rn.goOff}}" style="flex: none; align-self: stretch; margin-top: 12px; height: 54px; border-radius: 27px; background: {{rn.goBg}}; color: {{rn.goFg}}; font-size: 18px; font-weight: 600">{{rn.goCap}}</button>
     <div style="flex: none; display: flex; flex-wrap: wrap; justify-content: center; margin-top: 2px">
-      <button onClick="{{rn.exportFirst}}" style="height: 44px; padding: 0 16px; border-radius: 22px; font-size: 15px; font-weight: 600; color: #8FB8FF">{{rn.first}}</button>
+      <sc-if value="{{rn.canExport}}" hint-placeholder-val="{{ true }}"><button onClick="{{rn.exportFirst}}" style="height: 44px; padding: 0 16px; border-radius: 22px; font-size: 15px; font-weight: 600; color: #8FB8FF">{{rn.first}}</button></sc-if>
       <button onClick="{{rn.notNow}}" style="height: 44px; padding: 0 16px; border-radius: 22px; font-size: 15px; font-weight: 600; color: #8FB8FF">{{rn.later}}</button>
     </div>
   </div>
@@ -4110,29 +4110,29 @@ const NOTICE_WORDS = {
 // parent-consent and teen-consent 3, the policy's 7 and the terms' 3. A text is asked again only where what is collected changes.
 const RENEW = {
   en: { step: (i, n) => i + " of " + n, caption: "WHAT IS NEW", whole: "Read the whole text", texts: ["Privacy Policy", "Terms of Use"], ask: "Your answer", go: "Continue", first: "Export first", later: "Not now", fail: "No connection.", retry: "Try again",
-    terms: { title: "New terms and privacy policy", lede: () => "Here are the main things that are new",
-      news: [["Tasks from paper.", "A photo of a page goes to OpenAI or Anthropic, with no name. An AI finds the tasks and checks them itself. It can be wrong, and its verdict does not count in the map. We keep no copy of the photo."],
+    terms: { title: "New terms and privacy policy", lede: () => "The terms, the policy and keeping your works need your yes. Here is what is new",
+      news: [["Works kept on our server.", "Works in modules are now always kept on our server, until the profile is deleted. A work may tell something about health: for your own profile, your yes here covers that too. Nobody at NovaTrail reads them. Work on tasks from paper stays on the device."],
+        ["Tasks from paper.", "A photo of a page goes to OpenAI or Anthropic, with no name. An AI finds the tasks and checks them itself. It can be wrong, and its verdict does not count in the map. We keep no copy of the photo."],
         ["Questions to the tutor.", "What is typed to the tutor goes to the same AI as it was typed. We keep none of it."],
         ["The language of a task.", "We keep in which language each task was read."],
         ["The grown-up mode.", "Behind the PIN an adult can ask the tutor for the whole solution or to write on the sheet. We keep only when it took part in a task."],
         ["Speaking to the tutor.", "In an adult's own profile the browser can turn speech into text. We never get the sound."],
         ["Answers by a tap.", "An adult can let a learner tap an answer instead of writing it. We never ask why."],
-        ["AI can be the one that checks.", "A program checks the tasks of a module by their key. A task from paper an AI checks itself, and it can be wrong."],
-        ["Works kept on our server.", "Works in modules are now always kept on our server, until the profile is deleted. A work may tell something about health: for your own profile, your yes here covers that too. Nobody at NovaTrail reads them. Work on tasks from paper stays on the device."]],
+        ["AI can be the one that checks.", "A program checks the tasks of a module by their key. A task from paper an AI checks itself, and it can be wrong."]],
       yes: () => "I accept the terms of use and the privacy policy", no: () => "I don’t accept", foot: () => "Until you answer, children learn on without what is new" },
-    parent: { title: (n) => n + ": your consent again", lede: () => "Photos of pages and questions in their own words need your yes. Until then they are off",
-      news: [["Photos of pages.", "Your child takes a photo of a page of their own book. It goes to OpenAI or Anthropic, with no name, and an AI finds and checks the tasks. It can be wrong. We keep no copy: the photo stays on the device."],
+    parent: { title: (n) => n + ": your consent again", lede: () => "Photos of pages, questions in their own words and keeping works need your yes. Until then photos and questions are off",
+      news: [["Works kept on our server.", "Your child's works in modules are now always kept on our server, so that they are not lost and go on on another device. A work may tell something about health: your yes covers that too. Nobody at NovaTrail reads them. Work on tasks from paper stays on the device."],
+        ["Photos of pages.", "Your child takes a photo of a page of their own book. It goes to OpenAI or Anthropic, with no name, and an AI finds and checks the tasks. It can be wrong. We keep no copy: the photo stays on the device."],
         ["Questions in their own words.", "What your child types to the tutor goes to the same AI as it was typed. We keep none of it."],
         ["The language of a task.", "We keep in which language your child read each task."],
-        ["Your part.", "We keep when you used the grown-up mode in your child's task."],
-        ["Works kept on our server.", "Your child's works in modules are now always kept on our server, so that they are not lost and go on on another device. A work may tell something about health: your yes covers that too. Nobody at NovaTrail reads them. Work on tasks from paper stays on the device."]],
+        ["Your part.", "We keep when you used the grown-up mode in your child's task."]],
       yes: (n) => "I am " + n + "’s parent or legal guardian and I agree", no: (n) => "No: pause " + n + "’s profile",
       foot: (n) => "After a no " + n + " can’t learn. We keep everything for 12 months, then delete it. A yes within that time brings the profile back" },
-    teen: { title: () => "Your consent again", lede: (n) => n + ", photos of pages and questions in your own words need your yes. Until then they are off",
-      news: [["Photos of pages.", "You take a photo of a page of your own book. It goes to OpenAI or Anthropic, with no name, and an AI finds and checks the tasks. It can be wrong. We keep no copy: the photo stays on your device."],
+    teen: { title: () => "Your consent again", lede: (n) => n + ", photos of pages, questions in your own words and keeping works need your yes. Until then photos and questions are off",
+      news: [["Works kept on our server.", "Your works in modules are now always kept on our server, so that they are not lost and go on on another device. A work may tell something about your health: your yes covers that too. Nobody at NovaTrail reads them. Work on tasks from paper stays on your device."],
+        ["Photos of pages.", "You take a photo of a page of your own book. It goes to OpenAI or Anthropic, with no name, and an AI finds and checks the tasks. It can be wrong. We keep no copy: the photo stays on your device."],
         ["Questions in your own words.", "What you type to the tutor goes to the same AI as you typed it. We keep none of it."],
-        ["The language of a task.", "We keep in which language you read each task."],
-        ["Works kept on our server.", "Your works in modules are now always kept on our server, so that they are not lost and go on on another device. A work may tell something about your health: your yes covers that too. Nobody at NovaTrail reads them. Work on tasks from paper stays on your device."]],
+        ["The language of a task.", "We keep in which language you read each task."]],
       yes: () => "I agree", no: () => "No: delete my profile",
       foot: () => "A no withdraws your whole consent, and your profile is deleted with everything in it. We ask once more first" },
     owner: "New terms to read",
@@ -4142,29 +4142,29 @@ const RENEW = {
     paused: { line: (n, at, due) => n + "’s profile is paused since " + at + ": you did not agree to the new consent. A yes brings it back. On " + due + " it is deleted" },
     no: { title: "You don’t accept the new terms", line: "Then the account can’t go on. Take a copy of everything, then deactivate the account or delete it. Nothing happens until you choose", btns: ["Export the account", "Deactivate account", "Delete account", "Cancel"] } },
   ru: { step: (i, n) => i + " из " + n, caption: "ЧТО НОВОГО", whole: "Прочитать весь текст", texts: ["Политика конфиденциальности", "Условия использования"], ask: "Ответ", go: "Продолжить", first: "Сначала выгрузить", later: "Не сейчас", fail: "Нет связи.", retry: "Ещё раз",
-    terms: { title: "Новые условия и политика", lede: () => "Вот главное из нового",
-      news: [["Задачи с бумаги.", "Фото страницы без имени уходит OpenAI или Anthropic. ИИ находит задачи и сам их проверяет. Он может ошибиться, и его оценка не влияет на карту. Копии фото у нас нет."],
+    terms: { title: "Новые условия и политика", lede: () => "На условия, политику и хранение ваших работ нужно ваше «да». Вот главное из нового",
+      news: [["Работы хранятся на сервере.", "Работы в модулях теперь всегда хранятся на нашем сервере, пока не удалён профиль. В работе может оказаться личное, в том числе о здоровье: за ваш профиль «да» касается и этого. В NovaTrail их никто не читает. Работа над задачами с бумаги остаётся на устройстве."],
+        ["Задачи с бумаги.", "Фото страницы без имени уходит OpenAI или Anthropic. ИИ находит задачи и сам их проверяет. Он может ошибиться, и его оценка не влияет на карту. Копии фото у нас нет."],
         ["Вопросы наставнику.", "То, что пишут наставнику, уходит тому же ИИ так, как написано. Мы этого не храним."],
         ["Язык задачи.", "Мы храним, на каком языке прочитали каждую задачу."],
         ["Взрослый режим.", "По PIN-коду взрослый может попросить у наставника всё решение или запись на листе. Мы храним только то, когда он участвовал в задаче."],
         ["Голос.", "В профиле самого взрослого браузер может превращать речь в текст. Звук к нам не попадает."],
         ["Ответ нажатием.", "Взрослый может разрешить отвечать нажатием вместо письма. Мы не спрашиваем почему."],
-        ["Проверять может и ИИ.", "Задачи модуля проверяет программа по ключу. Задачу с бумаги проверяет сам ИИ, и он может ошибиться."],
-        ["Работы хранятся на сервере.", "Работы в модулях теперь всегда хранятся на нашем сервере, пока не удалён профиль. В работе может оказаться личное, в том числе о здоровье: за ваш профиль «да» касается и этого. В NovaTrail их никто не читает. Работа над задачами с бумаги остаётся на устройстве."]],
+        ["Проверять может и ИИ.", "Задачи модуля проверяет программа по ключу. Задачу с бумаги проверяет сам ИИ, и он может ошибиться."]],
       yes: () => "Принимаю условия и политику конфиденциальности", no: () => "Не принимаю", foot: () => "Пока вы не ответили, дети учатся без нового" },
-    parent: { title: (n) => n + ": согласие заново", lede: () => "На фото страниц и вопросы своими словами нужно ваше «да». Пока его нет, они выключены",
-      news: [["Фото страниц.", "Ребёнок снимает страницу своей книги. Фото без имени уходит OpenAI или Anthropic, и ИИ находит и проверяет задачи. Он может ошибиться. Копии у нас нет: фото остаётся на устройстве."],
+    parent: { title: (n) => n + ": согласие заново", lede: () => "На фото страниц, вопросы своими словами и хранение работ нужно ваше «да». Пока его нет, фото и вопросы выключены",
+      news: [["Работы хранятся на сервере.", "Работы ребёнка в модулях теперь всегда хранятся на нашем сервере: они не пропадут, и задачу можно продолжить на другом устройстве. В работе может оказаться личное, в том числе о здоровье: «да» касается и этого. В NovaTrail их никто не читает. Работа над задачами с бумаги остаётся на устройстве."],
+        ["Фото страниц.", "Ребёнок снимает страницу своей книги. Фото без имени уходит OpenAI или Anthropic, и ИИ находит и проверяет задачи. Он может ошибиться. Копии у нас нет: фото остаётся на устройстве."],
         ["Вопросы своими словами.", "То, что ребёнок пишет наставнику, уходит тому же ИИ так, как написано. Мы этого не храним."],
         ["Язык задачи.", "Мы храним, на каком языке ребёнок прочитал каждую задачу."],
-        ["Ваше участие.", "Мы храним, когда вы включали взрослый режим в задаче ребёнка."],
-        ["Работы хранятся на сервере.", "Работы ребёнка в модулях теперь всегда хранятся на нашем сервере: они не пропадут, и задачу можно продолжить на другом устройстве. В работе может оказаться личное, в том числе о здоровье: «да» касается и этого. В NovaTrail их никто не читает. Работа над задачами с бумаги остаётся на устройстве."]],
+        ["Ваше участие.", "Мы храним, когда вы включали взрослый режим в задаче ребёнка."]],
       yes: (n) => "Я родитель или законный опекун ученика «" + n + "» и даю согласие", no: (n) => "Нет: приостановить профиль «" + n + "»",
       foot: (n) => "После «нет» учиться в профиле «" + n + "» нельзя. Мы храним всё 12 месяцев, потом удаляем. Если за это время ответить «да», профиль вернётся" },
-    teen: { title: () => "Твоё согласие заново", lede: (n) => n + ", на фото страниц и вопросы своими словами нужно твоё «да». Пока его нет, они выключены",
-      news: [["Фото страниц.", "Ты снимаешь страницу своей книги. Фото без имени уходит OpenAI или Anthropic, и ИИ находит и проверяет задачи. Он может ошибиться. Копии у нас нет: фото остаётся на твоём устройстве."],
+    teen: { title: () => "Твоё согласие заново", lede: (n) => n + ", на фото страниц, вопросы своими словами и хранение работ нужно твоё «да». Пока его нет, фото и вопросы выключены",
+      news: [["Работы хранятся на сервере.", "Твои работы в модулях теперь всегда хранятся на нашем сервере: они не пропадут, и задачу можно продолжить на другом устройстве. В работе может оказаться личное, в том числе о здоровье: «да» касается и этого. В NovaTrail их никто не читает. Работа над задачами с бумаги остаётся на устройстве."],
+        ["Фото страниц.", "Ты снимаешь страницу своей книги. Фото без имени уходит OpenAI или Anthropic, и ИИ находит и проверяет задачи. Он может ошибиться. Копии у нас нет: фото остаётся на твоём устройстве."],
         ["Вопросы своими словами.", "То, что ты пишешь наставнику, уходит тому же ИИ так, как написано. Мы этого не храним."],
-        ["Язык задачи.", "Мы храним, на каком языке ты прочитал каждую задачу."],
-        ["Работы хранятся на сервере.", "Твои работы в модулях теперь всегда хранятся на нашем сервере: они не пропадут, и задачу можно продолжить на другом устройстве. В работе может оказаться личное, в том числе о здоровье: «да» касается и этого. В NovaTrail их никто не читает. Работа над задачами с бумаги остаётся на устройстве."]],
+        ["Язык задачи.", "Мы храним, на каком языке ты прочитал каждую задачу."]],
       yes: () => "Соглашаюсь", no: () => "Нет: удалить мой профиль",
       foot: () => "«Нет» отзывает всё согласие, и профиль удаляется со всем, что в нём есть. Сначала спросим ещё раз" },
     owner: "Новые условия",
@@ -5663,7 +5663,7 @@ class Component extends DCLogic {
       loading: !!r.loading, failed: !!r.failed, ready: !shut, shut, shapes: ['100%', '94%', '100%', '62%', '100%', '78%'], failLine: L.fail, retry: () => set({ failed: false, loading: false }), retryCap: L.retry,
       wholes: r.kind === 'terms' ? L.texts : [L.whole], ask: L.ask, answers: [answer('yes', val(w.yes)), answer('no', val(w.no))], ansFg: shut ? 'rgba(255,255,255,0.5)' : '#FFFFFF',
       go: goOn, goOff: !r.pick || shut, goBg: r.pick && !shut ? '#2B66F6' : 'rgba(255,255,255,0.12)', goFg: r.pick && !shut ? '#FFFFFF' : 'rgba(255,255,255,0.5)', goCap: L.go,
-      first: L.first, exportFirst: () => this.exportIt(r.kind === 'terms' ? 'account' : r.kid, null, r.kind === 'teen'), later: L.later, notNow: home, foot: val(w.foot) };
+      canExport: r.kind !== 'teen', first: L.first, exportFirst: () => this.exportIt(r.kind === 'terms' ? 'account' : r.kid), later: L.later, notNow: home, foot: val(w.foot) };
   }
   // The questions begin with the owner's terms and go on to each child whose profile a parent's consent stands for.
   startRenew(o) {
@@ -7494,10 +7494,10 @@ class Component extends DCLogic {
   }
 
   // The export of a profile or of the account: api's part, then each stored work by GetWork, one at a time, then what this device
-  // holds; the demo's works are counted by a timer. back is the question "Export first" was pressed in; own, a teen's own request.
-  exportIt(who, back, own) {
+  // holds; the demo's works are counted by a timer. back is the question "Export first" was pressed in.
+  exportIt(who, back) {
     const run = (this.exRun = (this.exRun || 0) + 1), total = who === 'account' ? 16 : 12;
-    this.setState({ stDel: null, exp: { who, own: !!(back && back.kind === 'withdraw'), back: back || null, step: 'build', done: 0, total } });
+    this.setState({ stDel: null, exp: { who, back: back || null, step: 'build', done: 0, total } });
     this.exportStep(run);
   }
   exportStep(run) {
@@ -7511,7 +7511,7 @@ class Component extends DCLogic {
   exVals(s) {
     const e = s.exp;
     if (!e) return { on: false, building: false, hasFile: false, title: '', count: '', pct: 0, file: '', size: '', line: '', btns: [] };
-    const acct = e.who === 'account', p = this.profilesNow().find((x) => x.id === e.who), self = e.own || !!(p && p.owner), dev = this.devName();
+    const acct = e.who === 'account', p = this.profilesNow().find((x) => x.id === e.who), self = !!(p && p.owner), dev = this.devName();
     const what = acct ? 'the account' : self ? 'your profile' : (p ? p.name : '') + '’s profile';
     const shut = () => { this.exRun = (this.exRun || 0) + 1; this.setState({ exp: null, stDel: e.back }); };
     const done = () => { this.exRun = (this.exRun || 0) + 1; this.setState({ exp: null, stDel: e.back && { ...e.back, saved: file } }); };
@@ -7567,8 +7567,8 @@ class Component extends DCLogic {
         btns: [k && k.refused ? ['Read and answer', 'blue', () => (cancel(), this.startRenew({ kind: 'parent', kid: k.id, i: 1, n: 1, queue: [], from: 'who' }))] : ['Reactivate', 'blue', () => this.offKid(k.id, null)], ['Export the profile', 'link', () => this.exportIt(d.id, d)], ['Delete the profile', 'warn', () => set({ step: 'signin' })], ['Cancel', 'plain', cancel]],
         fresh: fresh('delete a profile'), google: () => this.deleteKid(k.id) },
       // Export first, also of a teen whose parent consented and who decides now: api gives them their own profile's export.
-      withdraw: { title: 'Withdraw your consent, ' + name + '?', line: 'Your profile and everything of it are deleted on every device.' + (d.saved ? '' : ' Export it first to keep your work.'),
-        btns: [['Withdraw', 'red', () => this.deleteKid(k.id, 'Withdrawing the consent…')], first, ['Cancel', 'plain', cancel]] },
+      withdraw: { title: 'Withdraw your consent, ' + name + '?', line: 'Your profile and everything of it are deleted on every device. An adult of the account can save a copy first, in Settings.',
+        btns: [['Withdraw', 'red', () => this.deleteKid(k.id, 'Withdrawing the consent…')], ['Cancel', 'plain', cancel]] },
       'acct-off': { title: 'Deactivate the account?', line: 'No one learns in it and the tutor is off, on every device. Every profile and its data are kept: after signing in, Reactivate brings it back. Unless you reactivate it, it is deleted on ' + OFF_DUE + '.',
         btns: [['Deactivate', 'orange', () => set({ step: 'signin' })], first, ['Cancel', 'plain', cancel]],
         fresh: fresh('deactivate the account'), google: () => this.offAccount(true) },

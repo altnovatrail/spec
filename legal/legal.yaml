@@ -57,6 +57,12 @@ texts:
           - ru
         news:
           - title:
+              en: "Works kept on our server"
+              ru: "Работы хранятся на сервере"
+            text:
+              en: "Works in modules are now always kept on our server, until the profile is deleted. A work may tell something about health: for your own profile, your yes here covers that too. Nobody at NovaTrail reads them. Work on tasks from paper stays on the device."
+              ru: "Работы в модулях теперь всегда хранятся на нашем сервере, пока не удалён профиль. В работе может оказаться личное, в том числе о здоровье: за ваш профиль «да» касается и этого. В NovaTrail их никто не читает. Работа над задачами с бумаги остаётся на устройстве."
+          - title:
               en: "Tasks from paper"
               ru: "Задачи с бумаги"
             text:
@@ -92,12 +98,6 @@ texts:
             text:
               en: "An adult can let a learner tap an answer instead of writing it. We never ask why."
               ru: "Взрослый может разрешить отвечать нажатием вместо письма. Мы не спрашиваем почему."
-          - title:
-              en: "Works kept on our server"
-              ru: "Работы хранятся на сервере"
-            text:
-              en: "Works in modules are now always kept on our server, until the profile is deleted. A work may tell something about health: for your own profile, your yes here covers that too. Nobody at NovaTrail reads them. Work on tasks from paper stays on the device."
-              ru: "Работы в модулях теперь всегда хранятся на нашем сервере, пока не удалён профиль. В работе может оказаться личное, в том числе о здоровье: за ваш профиль «да» касается и этого. В NovaTrail их никто не читает. Работа над задачами с бумаги остаётся на устройстве."
         names:
           - stored_works
         summary:
@@ -158,6 +158,12 @@ texts:
         status: draft
         news:
           - title:
+              en: "Works kept on our server"
+              ru: "Работы хранятся на сервере"
+            text:
+              en: "Your child's works in modules are now always kept on our server, so that they are not lost and go on on another device. A work may tell something about health: your yes covers that too. Nobody at NovaTrail reads them. Work on tasks from paper stays on the device."
+              ru: "Работы ребёнка в модулях теперь всегда хранятся на нашем сервере: они не пропадут, и задачу можно продолжить на другом устройстве. В работе может оказаться личное, в том числе о здоровье: «да» касается и этого. В NovaTrail их никто не читает. Работа над задачами с бумаги остаётся на устройстве."
+          - title:
               en: "Photos of pages"
               ru: "Фото страниц"
             text:
@@ -181,12 +187,6 @@ texts:
             text:
               en: "We keep when you used the grown-up mode in your child's task."
               ru: "Мы храним, когда вы включали взрослый режим в задаче ребёнка."
-          - title:
-              en: "Works kept on our server"
-              ru: "Работы хранятся на сервере"
-            text:
-              en: "Your child's works in modules are now always kept on our server, so that they are not lost and go on on another device. A work may tell something about health: your yes covers that too. Nobody at NovaTrail reads them. Work on tasks from paper stays on the device."
-              ru: "Работы ребёнка в модулях теперь всегда хранятся на нашем сервере: они не пропадут, и задачу можно продолжить на другом устройстве. В работе может оказаться личное, в том числе о здоровье: «да» касается и этого. В NovaTrail их никто не читает. Работа над задачами с бумаги остаётся на устройстве."
         names:
           - page_photos
           - own_questions
@@ -216,6 +216,12 @@ texts:
           - ru
         news:
           - title:
+              en: "Works kept on our server"
+              ru: "Работы хранятся на сервере"
+            text:
+              en: "Your works in modules are now always kept on our server, so that they are not lost and go on on another device. A work may tell something about your health: your yes covers that too. Nobody at NovaTrail reads them. Work on tasks from paper stays on your device."
+              ru: "Твои работы в модулях теперь всегда хранятся на нашем сервере: они не пропадут, и задачу можно продолжить на другом устройстве. В работе может оказаться личное, в том числе о здоровье: «да» касается и этого. В NovaTrail их никто не читает. Работа над задачами с бумаги остаётся на устройстве."
+          - title:
               en: "Photos of pages"
               ru: "Фото страниц"
             text:
@@ -233,12 +239,6 @@ texts:
             text:
               en: "We keep in which language you read each task."
               ru: "Мы храним, на каком языке ты прочитал каждую задачу."
-          - title:
-              en: "Works kept on our server"
-              ru: "Работы хранятся на сервере"
-            text:
-              en: "Your works in modules are now always kept on our server, so that they are not lost and go on on another device. A work may tell something about your health: your yes covers that too. Nobody at NovaTrail reads them. Work on tasks from paper stays on your device."
-              ru: "Твои работы в модулях теперь всегда хранятся на нашем сервере: они не пропадут, и задачу можно продолжить на другом устройстве. В работе может оказаться личное, в том числе о здоровье: «да» касается и этого. В NovaTrail их никто не читает. Работа над задачами с бумаги остаётся на устройстве."
         names:
           - page_photos
           - own_questions

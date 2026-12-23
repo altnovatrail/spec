@@ -452,9 +452,8 @@ type AccountServiceClient interface {
 	// Withdraws the learner's own consent, as easily as it was given: a learning request with the
 	// right `can_learn`, which deletes the profile and everything of it, as `DeleteProfile` does, and
 	// leaves the minimal record of the consent and the reports of a problem, as `DeleteProfile` does.
-	// `app` offers the export first. It goes on a deactivated account or profile too, with no PIN.
+	// `app` asks once more first. It goes on a deactivated account or profile too, with no PIN.
 	// Neither `CAUSE_NO_CONSENT` nor `CAUSE_AGE_NEEDED` refuses it, nor `GiveOwnConsent`, nor the
-	// learner's `ExportProfile`, `ListWorks` and `GetWork`, by which `app` builds the export, nor the
 	// other requests on the consent that contracts/README.md names. A learner who reached the age of
 	// digital consent of their country while a parent's consent stands, whose profile waits for their
 	// own consent, withdraws that consent by it too, instead of confirming it.
@@ -530,12 +529,10 @@ type AccountServiceClient interface {
 	// key: it repeats by the account's state.
 	DeleteAccount(context.Context, *v1.DeleteAccountRequest) (*v1.DeleteAccountResponse, error)
 	// The part of a profile's export that `api` holds, by an action of an adult with the right
-	// `can_manage`, with no fresh sign-in, and at a profile whose learner gave their own consent, or
-	// that waits for it, `CONSENT_NEED_OWN`, by the learner's learning request with the right
-	// `can_learn` too: a learner who may withdraw a parent's consent takes their copy first. `app`
-	// makes the file of the export of it, of what the device holds and of the stored works its
-	// profile's file names, each by `WorkService.GetWork`. It goes on a deactivated account or profile too. Refusals:
-	// `CAUSE_NO_PROFILE` and `CAUSE_ADULT_NEEDED`.
+	// `can_manage`, with no fresh sign-in, at a profile whose learner gave their own consent too.
+	// `app` makes the file of the export of it, of what the device holds and of the stored works its
+	// profile's file names, each by `WorkService.GetWork`. It goes on a deactivated account or
+	// profile too. Refusals: `CAUSE_NO_PROFILE`, and `CAUSE_ADULT_NEEDED` to a learning request.
 	ExportProfile(context.Context, *v1.ExportProfileRequest) (*v1.ExportProfileResponse, error)
 	// The part of the account's export that `api` holds: the fields of the account and the parts of
 	// every profile, with no fresh sign-in. It goes on a deactivated account too.
@@ -710,9 +707,8 @@ type AccountServiceHandler interface {
 	// Withdraws the learner's own consent, as easily as it was given: a learning request with the
 	// right `can_learn`, which deletes the profile and everything of it, as `DeleteProfile` does, and
 	// leaves the minimal record of the consent and the reports of a problem, as `DeleteProfile` does.
-	// `app` offers the export first. It goes on a deactivated account or profile too, with no PIN.
+	// `app` asks once more first. It goes on a deactivated account or profile too, with no PIN.
 	// Neither `CAUSE_NO_CONSENT` nor `CAUSE_AGE_NEEDED` refuses it, nor `GiveOwnConsent`, nor the
-	// learner's `ExportProfile`, `ListWorks` and `GetWork`, by which `app` builds the export, nor the
 	// other requests on the consent that contracts/README.md names. A learner who reached the age of
 	// digital consent of their country while a parent's consent stands, whose profile waits for their
 	// own consent, withdraws that consent by it too, instead of confirming it.
@@ -788,12 +784,10 @@ type AccountServiceHandler interface {
 	// key: it repeats by the account's state.
 	DeleteAccount(context.Context, *v1.DeleteAccountRequest) (*v1.DeleteAccountResponse, error)
 	// The part of a profile's export that `api` holds, by an action of an adult with the right
-	// `can_manage`, with no fresh sign-in, and at a profile whose learner gave their own consent, or
-	// that waits for it, `CONSENT_NEED_OWN`, by the learner's learning request with the right
-	// `can_learn` too: a learner who may withdraw a parent's consent takes their copy first. `app`
-	// makes the file of the export of it, of what the device holds and of the stored works its
-	// profile's file names, each by `WorkService.GetWork`. It goes on a deactivated account or profile too. Refusals:
-	// `CAUSE_NO_PROFILE` and `CAUSE_ADULT_NEEDED`.
+	// `can_manage`, with no fresh sign-in, at a profile whose learner gave their own consent too.
+	// `app` makes the file of the export of it, of what the device holds and of the stored works its
+	// profile's file names, each by `WorkService.GetWork`. It goes on a deactivated account or
+	// profile too. Refusals: `CAUSE_NO_PROFILE`, and `CAUSE_ADULT_NEEDED` to a learning request.
 	ExportProfile(context.Context, *v1.ExportProfileRequest) (*v1.ExportProfileResponse, error)
 	// The part of the account's export that `api` holds: the fields of the account and the parts of
 	// every profile, with no fresh sign-in. It goes on a deactivated account too.
