@@ -220,9 +220,12 @@ type AttemptServiceClient interface {
 	// where", the line marker under the box of the first mistake the Check gave. On a task of a
 	// module its words come by one call of AI with the work, and with "Show where" with the line
 	// marker under the box of the first mistake the model gave: `app` asks them as soon as the
-	// submission is "not yet", whether the tutor's panel is open or not. Refusals:
+	// submission is "not yet", whether the tutor's panel is open or not, and so it does at a child's
+	// fourth wrong answer, which opens the panel. A wrong answer that raises no rung, the attempt at
+	// its last one, gets the last rung's words while the attempt has not given them; on a task from
+	// paper, those of the latest Check's ladder, each Check's being given anew. Refusals:
 	// `CAUSE_NOT_CURRENT`, `CAUSE_NO_RUNG`, `CAUSE_NO_MORE_WORDS` for a wrong answer that raises
-	// no rung, the last one given already, `CAUSE_ATTEMPT_CLOSED`, `CAUSE_KEY_NOT_FOR_PROFILE`,
+	// no rung, the last one's words given already, `CAUSE_ATTEMPT_CLOSED`, `CAUSE_KEY_NOT_FOR_PROFILE`,
 	// `CAUSE_KEY_ALREADY_USED` and `CAUSE_STILL_GOING`. A call of AI that gives no words is no
 	// refusal: the answer holds the rung's fallback text and names the outcome. A repeat with the
 	// same idempotency key, or a request for the same wrong answer, gets the words the attempt
@@ -399,9 +402,12 @@ type AttemptServiceHandler interface {
 	// where", the line marker under the box of the first mistake the Check gave. On a task of a
 	// module its words come by one call of AI with the work, and with "Show where" with the line
 	// marker under the box of the first mistake the model gave: `app` asks them as soon as the
-	// submission is "not yet", whether the tutor's panel is open or not. Refusals:
+	// submission is "not yet", whether the tutor's panel is open or not, and so it does at a child's
+	// fourth wrong answer, which opens the panel. A wrong answer that raises no rung, the attempt at
+	// its last one, gets the last rung's words while the attempt has not given them; on a task from
+	// paper, those of the latest Check's ladder, each Check's being given anew. Refusals:
 	// `CAUSE_NOT_CURRENT`, `CAUSE_NO_RUNG`, `CAUSE_NO_MORE_WORDS` for a wrong answer that raises
-	// no rung, the last one given already, `CAUSE_ATTEMPT_CLOSED`, `CAUSE_KEY_NOT_FOR_PROFILE`,
+	// no rung, the last one's words given already, `CAUSE_ATTEMPT_CLOSED`, `CAUSE_KEY_NOT_FOR_PROFILE`,
 	// `CAUSE_KEY_ALREADY_USED` and `CAUSE_STILL_GOING`. A call of AI that gives no words is no
 	// refusal: the answer holds the rung's fallback text and names the outcome. A repeat with the
 	// same idempotency key, or a request for the same wrong answer, gets the words the attempt

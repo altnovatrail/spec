@@ -622,6 +622,16 @@ export declare type GetRungWordsResponse = Message<"novatrail.api.v1.GetRungWord
    * @generated from field: bool repeated = 5;
    */
   repeated: boolean;
+
+  /**
+   * The last rung of the attempt's ladder, which "More hint" raises no further: 3, or on a task from
+   * paper the length of the ladder the latest Check gave, 2 or 3. `rung` is past it when a later
+   * Check gave a shorter ladder: the words are then those of its last rung. 0 in the answer of an
+   * `api` from before the field, and `app` takes 3.
+   *
+   * @generated from field: int32 last_rung = 6;
+   */
+  lastRung: number;
 };
 
 /**
@@ -763,6 +773,16 @@ export declare type RaiseRungResponse = Message<"novatrail.api.v1.RaiseRungRespo
    * @generated from field: bool repeated = 5;
    */
   repeated: boolean;
+
+  /**
+   * The last rung of the attempt's ladder, which "More hint" raises no further: 3, or on a task from
+   * paper the length of the ladder the latest Check gave, 2 or 3. `rung` is past it when a later
+   * Check gave a shorter ladder: the words are then those of its last rung. 0 in the answer of an
+   * `api` from before the field, and `app` takes 3.
+   *
+   * @generated from field: int32 last_rung = 6;
+   */
+  lastRung: number;
 };
 
 /**
@@ -1368,8 +1388,9 @@ export declare type AskGrownUpRequest = Message<"novatrail.api.v1.AskGrownUpRequ
   work?: Work | undefined;
 
   /**
-   * The strokes the crop of the work shows, in the order of the sheet: at most 3000, each with at
-   * most 128 points.
+   * The strokes the crop of the work shows, in the order of their place on the crop — by the box of
+   * each one's points, its top, then its left, its bottom and its right —, never in the order they
+   * were written: at most 3000, each with at most 128 points.
    *
    * @generated from field: repeated novatrail.api.v1.SheetStroke strokes = 7;
    */
@@ -1480,7 +1501,9 @@ export declare const FreeBandSchema: GenMessage<FreeBand>;
  */
 export declare type SheetStroke = Message<"novatrail.api.v1.SheetStroke"> & {
   /**
-   * The stroke's ID on its sheet.
+   * The stroke's number in this request, from 1 by its place among `strokes`: not its ID on the
+   * sheet, which tells the order of writing and stays on the device. `app` keeps which stroke has
+   * which number, and reads `AskGrownUpResponse.erase` by it.
    *
    * @generated from field: int32 id = 1;
    */
@@ -1488,7 +1511,9 @@ export declare type SheetStroke = Message<"novatrail.api.v1.SheetStroke"> & {
 
   /**
    * Its points across and down in pixels of the crop of the work, `PaperWork.crop`, in pairs:
-   * x1, y1, x2, y2, …, as `app` thinned them to at most 128 points.
+   * x1, y1, x2, y2, …, as `app` thinned them to at most 128 points. They go along the stroke in its
+   * canonical direction, not as it was drawn: of the points and their reverse, the one that comes
+   * first, compared point by point, down and then across.
    *
    * @generated from field: repeated float points = 2;
    */
@@ -1522,7 +1547,7 @@ export declare type AskGrownUpResponse = Message<"novatrail.api.v1.AskGrownUpRes
   strokes: TutorStroke[];
 
   /**
-   * The IDs of the strokes to take off, each one the request named.
+   * The strokes to take off, by their numbers in the request, each one the request named.
    *
    * @generated from field: repeated int32 erase = 3;
    */
@@ -1769,6 +1794,16 @@ export declare type RungHint = Message<"novatrail.api.v1.RungHint"> & {
    * @generated from field: string words = 2;
    */
   words: string;
+
+  /**
+   * The last rung of the attempt's ladder, which "More hint" raises no further: 3, or on a task from
+   * paper the length of the ladder the latest Check gave, 2 or 3. `rung` is past it when a later
+   * Check gave a shorter ladder: the words are then those of its last rung. 0 in the answer of an
+   * `api` from before the field, and `app` takes 3.
+   *
+   * @generated from field: int32 last_rung = 3;
+   */
+  lastRung: number;
 };
 
 /**
@@ -2826,9 +2861,12 @@ export declare const AttemptService: GenService<{
    * where", the line marker under the box of the first mistake the Check gave. On a task of a
    * module its words come by one call of AI with the work, and with "Show where" with the line
    * marker under the box of the first mistake the model gave: `app` asks them as soon as the
-   * submission is "not yet", whether the tutor's panel is open or not. Refusals:
+   * submission is "not yet", whether the tutor's panel is open or not, and so it does at a child's
+   * fourth wrong answer, which opens the panel. A wrong answer that raises no rung, the attempt at
+   * its last one, gets the last rung's words while the attempt has not given them; on a task from
+   * paper, those of the latest Check's ladder, each Check's being given anew. Refusals:
    * `CAUSE_NOT_CURRENT`, `CAUSE_NO_RUNG`, `CAUSE_NO_MORE_WORDS` for a wrong answer that raises
-   * no rung, the last one given already, `CAUSE_ATTEMPT_CLOSED`, `CAUSE_KEY_NOT_FOR_PROFILE`,
+   * no rung, the last one's words given already, `CAUSE_ATTEMPT_CLOSED`, `CAUSE_KEY_NOT_FOR_PROFILE`,
    * `CAUSE_KEY_ALREADY_USED` and `CAUSE_STILL_GOING`. A call of AI that gives no words is no
    * refusal: the answer holds the rung's fallback text and names the outcome. A repeat with the
    * same idempotency key, or a request for the same wrong answer, gets the words the attempt

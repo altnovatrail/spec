@@ -62,9 +62,12 @@ service AttemptService {
   // where", the line marker under the box of the first mistake the Check gave. On a task of a
   // module its words come by one call of AI with the work, and with "Show where" with the line
   // marker under the box of the first mistake the model gave: `app` asks them as soon as the
-  // submission is "not yet", whether the tutor's panel is open or not. Refusals:
+  // submission is "not yet", whether the tutor's panel is open or not, and so it does at a child's
+  // fourth wrong answer, which opens the panel. A wrong answer that raises no rung, the attempt at
+  // its last one, gets the last rung's words while the attempt has not given them; on a task from
+  // paper, those of the latest Check's ladder, each Check's being given anew. Refusals:
   // `CAUSE_NOT_CURRENT`, `CAUSE_NO_RUNG`, `CAUSE_NO_MORE_WORDS` for a wrong answer that raises
-  // no rung, the last one given already, `CAUSE_ATTEMPT_CLOSED`, `CAUSE_KEY_NOT_FOR_PROFILE`,
+  // no rung, the last one's words given already, `CAUSE_ATTEMPT_CLOSED`, `CAUSE_KEY_NOT_FOR_PROFILE`,
   // `CAUSE_KEY_ALREADY_USED` and `CAUSE_STILL_GOING`. A call of AI that gives no words is no
   // refusal: the answer holds the rung's fallback text and names the outcome. A repeat with the
   // same idempotency key, or a request for the same wrong answer, gets the words the attempt
@@ -438,6 +441,11 @@ message GetRungWordsResponse {
   // The answer of a repeat, or of a request for the same wrong answer: the words the attempt keeps,
   // without marks, which the server does not keep.
   bool repeated = 5;
+  // The last rung of the attempt's ladder, which "More hint" raises no further: 3, or on a task from
+  // paper the length of the ladder the latest Check gave, 2 or 3. `rung` is past it when a later
+  // Check gave a shorter ladder: the words are then those of its last rung. 0 in the answer of an
+  // `api` from before the field, and `app` takes 3.
+  int32 last_rung = 6;
 }
 
 // "More hint": the next rung with no new wrong answer.
@@ -491,6 +499,11 @@ message RaiseRungResponse {
   // The answer of a repeat: the words the attempt keeps, without marks, which the server does not
   // keep.
   bool repeated = 5;
+  // The last rung of the attempt's ladder, which "More hint" raises no further: 3, or on a task from
+  // paper the length of the ladder the latest Check gave, 2 or 3. `rung` is past it when a later
+  // Check gave a shorter ladder: the words are then those of its last rung. 0 in the answer of an
+  // `api` from before the field, and `app` takes 3.
+  int32 last_rung = 6;
 }
 
 // A request for the words after a correct answer.
@@ -710,8 +723,9 @@ message AskGrownUpRequest {
   // is the part of the sheet in sight, as the grown-up sees it, with room to write in — not the crop
   // of the Check, which ends at the strokes —, and may hold no stroke.
   Work work = 6;
-  // The strokes the crop of the work shows, in the order of the sheet: at most 3000, each with at
-  // most 128 points.
+  // The strokes the crop of the work shows, in the order of their place on the crop — by the box of
+  // each one's points, its top, then its left, its bottom and its right —, never in the order they
+  // were written: at most 3000, each with at most 128 points.
   repeated SheetStroke strokes = 7;
   // The learner's own key and its provider: with a profile of its owner.
   OwnKey own_key = 8;
@@ -754,10 +768,14 @@ message FreeBand {
 
 // A stroke the crop of the work shows, as data for the drawing: no time and no pressure.
 message SheetStroke {
-  // The stroke's ID on its sheet.
+  // The stroke's number in this request, from 1 by its place among `strokes`: not its ID on the
+  // sheet, which tells the order of writing and stays on the device. `app` keeps which stroke has
+  // which number, and reads `AskGrownUpResponse.erase` by it.
   int32 id = 1;
   // Its points across and down in pixels of the crop of the work, `PaperWork.crop`, in pairs:
-  // x1, y1, x2, y2, …, as `app` thinned them to at most 128 points.
+  // x1, y1, x2, y2, …, as `app` thinned them to at most 128 points. They go along the stroke in its
+  // canonical direction, not as it was drawn: of the points and their reverse, the one that comes
+  // first, compared point by point, down and then across.
   repeated float points = 2;
 }
 
@@ -767,7 +785,7 @@ message AskGrownUpResponse {
   string words = 1;
   // The strokes to write, in the order to draw them.
   repeated TutorStroke strokes = 2;
-  // The IDs of the strokes to take off, each one the request named.
+  // The strokes to take off, by their numbers in the request, each one the request named.
   repeated int32 erase = 3;
   // Why no act came, when a call of AI came to an outcome or none was made. Absent when the act
   // came.
@@ -851,6 +869,11 @@ message RungHint {
   int32 rung = 1;
   // The words the attempt keeps for the rung, or the rung's fallback text.
   string words = 2;
+  // The last rung of the attempt's ladder, which "More hint" raises no further: 3, or on a task from
+  // paper the length of the ladder the latest Check gave, 2 or 3. `rung` is past it when a later
+  // Check gave a shorter ladder: the words are then those of its last rung. 0 in the answer of an
+  // `api` from before the field, and `app` takes 3.
+  int32 last_rung = 3;
 }
 
 // The beginning of a solving step: no longer used, as `BeginStep`.

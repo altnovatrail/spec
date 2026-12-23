@@ -594,8 +594,8 @@ export enum Cause {
   /**
    * The words asked for are not given: the words after a correct answer on an attempt that no
    * correct answer closed, once `api` gave the words, or once the profile began another
-   * attempt; the words of a rung for a wrong answer that raises no rung, the last one given
-   * already, and "More hint" on the last rung. Code `failed_precondition`.
+   * attempt; the words of a rung for a wrong answer that raises no rung, once the attempt gave the
+   * last rung's words, and "More hint" on the last rung. Code `failed_precondition`.
    *
    * @generated from enum value: CAUSE_NO_MORE_WORDS = 19;
    */

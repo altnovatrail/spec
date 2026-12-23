@@ -1268,7 +1268,12 @@ type GetRungWordsResponse struct {
 	Outcome *Outcome `protobuf:"bytes,4,opt,name=outcome,proto3" json:"outcome,omitempty"`
 	// The answer of a repeat, or of a request for the same wrong answer: the words the attempt keeps,
 	// without marks, which the server does not keep.
-	Repeated      bool `protobuf:"varint,5,opt,name=repeated,proto3" json:"repeated,omitempty"`
+	Repeated bool `protobuf:"varint,5,opt,name=repeated,proto3" json:"repeated,omitempty"`
+	// The last rung of the attempt's ladder, which "More hint" raises no further: 3, or on a task from
+	// paper the length of the ladder the latest Check gave, 2 or 3. `rung` is past it when a later
+	// Check gave a shorter ladder: the words are then those of its last rung. 0 in the answer of an
+	// `api` from before the field, and `app` takes 3.
+	LastRung      int32 `protobuf:"varint,6,opt,name=last_rung,json=lastRung,proto3" json:"last_rung,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1336,6 +1341,13 @@ func (x *GetRungWordsResponse) GetRepeated() bool {
 		return x.Repeated
 	}
 	return false
+}
+
+func (x *GetRungWordsResponse) GetLastRung() int32 {
+	if x != nil {
+		return x.LastRung
+	}
+	return 0
 }
 
 // "More hint": the next rung with no new wrong answer.
@@ -1485,7 +1497,12 @@ type RaiseRungResponse struct {
 	Outcome *Outcome `protobuf:"bytes,4,opt,name=outcome,proto3" json:"outcome,omitempty"`
 	// The answer of a repeat: the words the attempt keeps, without marks, which the server does not
 	// keep.
-	Repeated      bool `protobuf:"varint,5,opt,name=repeated,proto3" json:"repeated,omitempty"`
+	Repeated bool `protobuf:"varint,5,opt,name=repeated,proto3" json:"repeated,omitempty"`
+	// The last rung of the attempt's ladder, which "More hint" raises no further: 3, or on a task from
+	// paper the length of the ladder the latest Check gave, 2 or 3. `rung` is past it when a later
+	// Check gave a shorter ladder: the words are then those of its last rung. 0 in the answer of an
+	// `api` from before the field, and `app` takes 3.
+	LastRung      int32 `protobuf:"varint,6,opt,name=last_rung,json=lastRung,proto3" json:"last_rung,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1553,6 +1570,13 @@ func (x *RaiseRungResponse) GetRepeated() bool {
 		return x.Repeated
 	}
 	return false
+}
+
+func (x *RaiseRungResponse) GetLastRung() int32 {
+	if x != nil {
+		return x.LastRung
+	}
+	return 0
 }
 
 // A request for the words after a correct answer.
@@ -2460,8 +2484,9 @@ type AskGrownUpRequest struct {
 	// is the part of the sheet in sight, as the grown-up sees it, with room to write in — not the crop
 	// of the Check, which ends at the strokes —, and may hold no stroke.
 	Work *Work `protobuf:"bytes,6,opt,name=work,proto3" json:"work,omitempty"`
-	// The strokes the crop of the work shows, in the order of the sheet: at most 3000, each with at
-	// most 128 points.
+	// The strokes the crop of the work shows, in the order of their place on the crop — by the box of
+	// each one's points, its top, then its left, its bottom and its right —, never in the order they
+	// were written: at most 3000, each with at most 128 points.
 	Strokes []*SheetStroke `protobuf:"bytes,7,rep,name=strokes,proto3" json:"strokes,omitempty"`
 	// The learner's own key and its provider: with a profile of its owner.
 	OwnKey *OwnKey `protobuf:"bytes,8,opt,name=own_key,json=ownKey,proto3" json:"own_key,omitempty"`
@@ -2682,10 +2707,14 @@ func (x *FreeBand) GetTo() float32 {
 // A stroke the crop of the work shows, as data for the drawing: no time and no pressure.
 type SheetStroke struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The stroke's ID on its sheet.
+	// The stroke's number in this request, from 1 by its place among `strokes`: not its ID on the
+	// sheet, which tells the order of writing and stays on the device. `app` keeps which stroke has
+	// which number, and reads `AskGrownUpResponse.erase` by it.
 	Id int32 `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
 	// Its points across and down in pixels of the crop of the work, `PaperWork.crop`, in pairs:
-	// x1, y1, x2, y2, …, as `app` thinned them to at most 128 points.
+	// x1, y1, x2, y2, …, as `app` thinned them to at most 128 points. They go along the stroke in its
+	// canonical direction, not as it was drawn: of the points and their reverse, the one that comes
+	// first, compared point by point, down and then across.
 	Points        []float32 `protobuf:"fixed32,2,rep,packed,name=points,proto3" json:"points,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -2742,7 +2771,7 @@ type AskGrownUpResponse struct {
 	Words string `protobuf:"bytes,1,opt,name=words,proto3" json:"words,omitempty"`
 	// The strokes to write, in the order to draw them.
 	Strokes []*TutorStroke `protobuf:"bytes,2,rep,name=strokes,proto3" json:"strokes,omitempty"`
-	// The IDs of the strokes to take off, each one the request named.
+	// The strokes to take off, by their numbers in the request, each one the request named.
 	Erase []int32 `protobuf:"varint,3,rep,packed,name=erase,proto3" json:"erase,omitempty"`
 	// Why no act came, when a call of AI came to an outcome or none was made. Absent when the act
 	// came.
@@ -3199,7 +3228,12 @@ type RungHint struct {
 	// The rung, from 1 to 3.
 	Rung int32 `protobuf:"varint,1,opt,name=rung,proto3" json:"rung,omitempty"`
 	// The words the attempt keeps for the rung, or the rung's fallback text.
-	Words         string `protobuf:"bytes,2,opt,name=words,proto3" json:"words,omitempty"`
+	Words string `protobuf:"bytes,2,opt,name=words,proto3" json:"words,omitempty"`
+	// The last rung of the attempt's ladder, which "More hint" raises no further: 3, or on a task from
+	// paper the length of the ladder the latest Check gave, 2 or 3. `rung` is past it when a later
+	// Check gave a shorter ladder: the words are then those of its last rung. 0 in the answer of an
+	// `api` from before the field, and `app` takes 3.
+	LastRung      int32 `protobuf:"varint,3,opt,name=last_rung,json=lastRung,proto3" json:"last_rung,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -3246,6 +3280,13 @@ func (x *RungHint) GetWords() string {
 		return x.Words
 	}
 	return ""
+}
+
+func (x *RungHint) GetLastRung() int32 {
+	if x != nil {
+		return x.LastRung
+	}
+	return 0
 }
 
 // The beginning of a solving step: no longer used, as `BeginStep`.
@@ -4689,13 +4730,14 @@ const file_novatrail_api_v1_attempt_proto_rawDesc = "" +
 	"\x0ewords_language\x18\b \x01(\tR\rwordsLanguage\x12#\n" +
 	"\rtext_language\x18\t \x01(\tR\ftextLanguageB\x10\n" +
 	"\x0e_wrong_answersB\x17\n" +
-	"\x15_clock_offset_minutes\"\xbf\x01\n" +
+	"\x15_clock_offset_minutes\"\xdc\x01\n" +
 	"\x14GetRungWordsResponse\x12\x12\n" +
 	"\x04rung\x18\x01 \x01(\x05R\x04rung\x12\x14\n" +
 	"\x05words\x18\x02 \x01(\tR\x05words\x12,\n" +
 	"\x05marks\x18\x03 \x03(\v2\x16.novatrail.api.v1.MarkR\x05marks\x123\n" +
 	"\aoutcome\x18\x04 \x01(\v2\x19.novatrail.api.v1.OutcomeR\aoutcome\x12\x1a\n" +
-	"\brepeated\x18\x05 \x01(\bR\brepeated\"\x88\x03\n" +
+	"\brepeated\x18\x05 \x01(\bR\brepeated\x12\x1b\n" +
+	"\tlast_rung\x18\x06 \x01(\x05R\blastRung\"\x88\x03\n" +
 	"\x10RaiseRungRequest\x12\x1d\n" +
 	"\n" +
 	"profile_id\x18\x01 \x01(\tR\tprofileId\x12\x1d\n" +
@@ -4708,13 +4750,14 @@ const file_novatrail_api_v1_attempt_proto_rawDesc = "" +
 	"\x14clock_offset_minutes\x18\a \x01(\x05H\x00R\x12clockOffsetMinutes\x88\x01\x01\x12%\n" +
 	"\x0ewords_language\x18\b \x01(\tR\rwordsLanguage\x12#\n" +
 	"\rtext_language\x18\t \x01(\tR\ftextLanguageB\x17\n" +
-	"\x15_clock_offset_minutes\"\xbc\x01\n" +
+	"\x15_clock_offset_minutes\"\xd9\x01\n" +
 	"\x11RaiseRungResponse\x12\x12\n" +
 	"\x04rung\x18\x01 \x01(\x05R\x04rung\x12\x14\n" +
 	"\x05words\x18\x02 \x01(\tR\x05words\x12,\n" +
 	"\x05marks\x18\x03 \x03(\v2\x16.novatrail.api.v1.MarkR\x05marks\x123\n" +
 	"\aoutcome\x18\x04 \x01(\v2\x19.novatrail.api.v1.OutcomeR\aoutcome\x12\x1a\n" +
-	"\brepeated\x18\x05 \x01(\bR\brepeated\"\xd9\x02\n" +
+	"\brepeated\x18\x05 \x01(\bR\brepeated\x12\x1b\n" +
+	"\tlast_rung\x18\x06 \x01(\x05R\blastRung\"\xd9\x02\n" +
 	"\x1cGetCorrectAnswerWordsRequest\x12\x1d\n" +
 	"\n" +
 	"profile_id\x18\x01 \x01(\tR\tprofileId\x12\x1d\n" +
@@ -4856,10 +4899,11 @@ const file_novatrail_api_v1_attempt_proto_rawDesc = "" +
 	"\x04hint\"1\n" +
 	"\n" +
 	"Techniques\x12#\n" +
-	"\rtechnique_ids\x18\x01 \x03(\tR\ftechniqueIds\"4\n" +
+	"\rtechnique_ids\x18\x01 \x03(\tR\ftechniqueIds\"Q\n" +
 	"\bRungHint\x12\x12\n" +
 	"\x04rung\x18\x01 \x01(\x05R\x04rung\x12\x14\n" +
-	"\x05words\x18\x02 \x01(\tR\x05words\"d\n" +
+	"\x05words\x18\x02 \x01(\tR\x05words\x12\x1b\n" +
+	"\tlast_rung\x18\x03 \x01(\x05R\blastRung\"d\n" +
 	"\x10BeginStepRequest\x12\x1d\n" +
 	"\n" +
 	"profile_id\x18\x01 \x01(\tR\tprofileId\x12\x1d\n" +
