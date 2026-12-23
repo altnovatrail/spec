@@ -984,7 +984,7 @@ class Component extends DCLogic {
       s.ok = !!s.pick1;
       // app's lines in the interface's language, the word named by its text.
       s.verdict = s.pick1 === 'unsure' ? { kind: 'keep', title: 'Хорошо', text: 'Пока неясно? Ничего страшного — разберёмся вместе.' }
-        : (s.pick1 ? { kind: 'keep', title: 'Запомнено', text: 'Выбор — ' + WORD[s.pick1] + '. Сохраним его и вернёмся к нему в конце.' } : null);
+        : (s.pick1 ? { kind: 'keep', title: 'Запомнено', text: 'Выбор — ' + WORD[s.pick1] + '. Теперь разберёмся вместе.' } : null);
     }
     if (s.stage === 'recog') {
       var WHY = ['That one adds shapes that stand for numbers — it is A row is a level balance.', '', 'That one has a part that comes back again and again — it is What comes next.'];

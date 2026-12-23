@@ -794,7 +794,7 @@ class Component extends DCLogic {
     var tried = s.tried || [], lastTry = tried[tried.length - 1];
     if (s.stage === 'riddle') {
       s.ok = !!s.pick1;
-      s.verdict = s.pick1 ? { kind: 'keep', title: 'Запомнено', text: 'You chose ' + s.pick1.toUpperCase() + '. Let’s keep it, and come back to it at the end.' } : null;
+      s.verdict = s.pick1 ? { kind: 'keep', title: 'Запомнено', text: 'You chose ' + s.pick1.toUpperCase() + '. Now let’s find out together.' } : null;
     }
     if (s.stage === 'recog') {
       var WHY = ['', 'That one fits a piece into a gap — it is Which piece fits.', 'That one asks what comes next in a row — it is What comes next.'];

@@ -801,7 +801,7 @@ class Component extends DCLogic {
     if (s.stage === 'riddle') {
       s.ok = !!s.pick1;
       s.verdict = s.pick1 === 'none' ? { kind: 'keep', title: 'Хорошо', text: 'Пока неясно? Ничего страшного — разберёмся вместе.' }
-        : (s.pick1 ? { kind: 'keep', title: 'Запомнено', text: 'Выбор — ' + s.pick1 + '. Сохраним его и вернёмся к нему в конце.' } : null);
+        : (s.pick1 ? { kind: 'keep', title: 'Запомнено', text: 'Выбор — ' + s.pick1 + '. Теперь разберёмся вместе.' } : null);
     }
     if (s.stage === 'recog') {
       var WHY = ['', 'That one matches names to pets by clues — it is Who has what.', 'That one finds a place beside a thing — it is Left, right, above, below.'];

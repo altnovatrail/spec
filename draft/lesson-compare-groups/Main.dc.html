@@ -991,7 +991,7 @@ class Component extends DCLogic {
     if (s.stage === 'riddle') {
       s.ok = s.pick1 !== null;
       // app names the guess by its pill's label, in the interface's language.
-      s.verdict = s.pick1 !== null ? { kind: 'keep', title: 'Запомнено', text: 'Выбор — ' + LABEL[s.pick1] + '. Сохраним его и вернёмся к нему в конце.' } : null;
+      s.verdict = s.pick1 !== null ? { kind: 'keep', title: 'Запомнено', text: 'Выбор — ' + LABEL[s.pick1] + '. Теперь разберёмся вместе.' } : null;
     }
     if (s.stage === 'recog') {
       // Each card's class is named by its lesson's title in the module, as the scene's labels give it.

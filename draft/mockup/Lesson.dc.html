@@ -198,10 +198,6 @@ body{margin:0}
 </div>
 </sc-if>
 
-<sc-if value="{{v.callAdult}}" hint-placeholder-val="{{ false }}">
-<div style="display: flex; align-items: center; gap: 10px; padding: 11px 14px; border-radius: 14px; background: #FBE5EC; color: #8A1F43; font-size: 15px; font-weight: 600; line-height: 1.35"><svg style="flex: none" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7.5" r="3"></circle><path d="M3.5 20c0-3.3 2.5-6 5.5-6s5.5 2.7 5.5 6"></path><circle cx="17" cy="10" r="2.2"></circle><path d="M15 20c0-2.4 1-4.2 2.5-4.9 2.1.4 3.5 2.4 3.5 4.9"></path></svg>Call a grown-up — solve this task together.</div>
-</sc-if>
-
 <sc-if value="{{v.hasChoices}}" hint-placeholder-val="{{ false }}">
 <div role="group" aria-label="{{v.choicesCaption}}" style="display: flex; flex-direction: column; gap: 8px; margin-top: 2px">
 <span style="font-size: 12.5px; font-weight: 600; color: #6E6E73">{{v.choicesCaption}}</span>
@@ -373,7 +369,7 @@ body{margin:0}
 
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"device":{"editor":"enum","options":["ipad","phone"],"default":"ipad"},"child":{"editor":"boolean","default":false},"$preview":{"width":1194,"height":834}}'>
+<script type="text/x-dc" data-dc-script data-props='{"device":{"editor":"enum","options":["ipad","phone"],"default":"ipad"},"$preview":{"width":1194,"height":834}}'>
 // ---------------------------------------------------------------------------------------------
 // The reading of marks, as the format's text on the reading of marks gives it: the learner's strokes
 // read against the words of a step's statement, the same on every device; no stroke on a part is
@@ -642,7 +638,6 @@ function dockHeight(L, v, w) {
     const xw = inner - 28, parts = [];
     if (v.verdict.show) parts.push(46 + linesOf(v.verdict.text, 15, xw) * 21 + (v.verdict.hasRung ? 6 + linesOf(v.verdict.rung, 15, xw - 60) * 21 : 0) + (v.verdict.hasNote ? 25 : 0) + (v.verdict.hasGone ? 34 : 0));
     if (v.over.show) parts.push(68);
-    if (v.callAdult) parts.push(64);
     if (v.hasChoices) parts.push(19 + v.choices.length * 56);
     h += 10 + parts.reduce((a, n) => a + n, 0) + 8 * (parts.length - 1);
   }
@@ -942,7 +937,7 @@ class Component extends DCLogic {
   }
 
   renderVals() {
-    const s = this.state, phone = this.phone(), child = !!this.props.child, at = s.at, isEnd = at === 'end';
+    const s = this.state, phone = this.phone(), at = s.at, isEnd = at === 'end';
     const { L, step, P, W } = this.layout();
     const set = (patch) => this.setState(patch);
     const stageIdx = isEnd ? 6 : Math.max(0, STAGES.findIndex((x) => x.key === step.stage));
@@ -993,7 +988,6 @@ class Component extends DCLogic {
         const on = s.pick1 === c.id;
         Object.assign(o, { pick: () => set({ pick1: c.id }), tab: '0', cursor: 'pointer', pressed: String(on), ring: on ? '0 0 0 3px #0071E3' : 'none', hasTag: on, tag: 'my pick', tagBg: '#0071E3' });
       }
-      if (at === 'box' && !group && s.pick1 === c.id) Object.assign(o, { hasTag: true, tag: 'at the start', tagBg: '#8E8E93' });
       if (solo && soloOk && c.id === solo.key) o.ring = '0 0 0 2.5px #34C759';
       return o;
     };
@@ -1041,7 +1035,7 @@ class Component extends DCLogic {
       showSteps: step.stage === 'key', showChipRow: step.stage === 'key' || s.trap, stepText: 'Step ' + (Number(at.split('-')[1]) || 1) + ' of 4',
       stepBars: [1, 2, 3, 4].map((j) => ({ bg: j <= (Number(at.split('-')[1]) || 0) ? '#0071E3' : 'rgba(118,118,128,0.24)' })),
       role: s.trap ? 'Trap' : ROLES[step.role] || '', roleBg: s.trap ? '#FFF1EB' : '#E5F0FF', roleFg: s.trap ? '#C93400' : '#0058B8',
-      bubbles: [], callAdult: false, hasChoices: false, choicesCaption: '', choices: [],
+      bubbles: [], hasChoices: false, choicesCaption: '', choices: [],
       showOpts: !!solo, optsOpen: !!s.opts, optsOpenAttr: String(!!s.opts), toggleOpts: () => set({ opts: !s.opts }), opts: [], marks: [], pop: { on: false }, over: { show: false, title: '', text: '' },
       band: { bg: 'rgba(255,255,255,0.86)', ring: '0 0 0 0.5px rgba(0,0,0,0.08)', head: false, fg: '#0058B8', text: '', aria: '', pips: [] }
     };
@@ -1059,7 +1053,7 @@ class Component extends DCLogic {
     let verdict = s.verdict, nextLabel = 'Next', nextOff = false;
     if (at === 'riddle') {
       verdict = s.pick1 === 'none' ? { kind: 'keep', title: 'Fine', text: 'Not sure yet? That’s fine — we’ll find out together.' }
-        : s.pick1 ? { kind: 'keep', title: 'Kept', text: 'You chose ' + s.pick1 + '. Let’s keep it, and come back to it at the end.' } : null;
+        : s.pick1 ? { kind: 'keep', title: 'Kept', text: 'You chose ' + s.pick1 + '. Now let’s find out together.' } : null;
       v.hasChoices = true; v.choicesCaption = 'Or';
       v.choices = [choice('Not sure yet', s.pick1 === 'none', 'neutral', () => set({ pick1: 'none' }))];
       nextOff = !ok;
@@ -1076,7 +1070,6 @@ class Component extends DCLogic {
       verdict = !last ? null : soloOk ? { kind: 'ok', title: 'Correct', text: solo.right } : spent ? null
         : mk || finding ? { kind: 'no', title: 'Not yet', text: (s.read ? 'Read: ' : 'You chose ') + last + '. ' + solo.traps[last], gone: cut, note: finding ? 'The tutor is finding the place of the mistake…' : 'Tap the yellow marker for a hint', noteBusy: finding }
         : { kind: 'no', title: 'Not yet', text: (s.read ? 'Read: ' : 'You chose ') + last + '. ' + solo.traps[last], gone: cut, rung: { label: 'Hint ' + n, text: solo.rungs[n - 1] } };
-      v.callAdult = child && !soloOk && wrongs.length >= 4;
       // The answers used up: the segment ends as a correct answer ends it, calmly, and the key is not shown.
       if (spent) v.over = { show: true, title: 'Not this time', text: 'This task will come back later — you’ll get it then' };
       const all = solo.options || SCENES.solo.cards.map((c) => c.id), left = s.cut ? reshuffled(all.filter((id) => id !== s.cut)) : all, head = !!s.cut && !soloOk || spent;
@@ -1169,7 +1162,7 @@ class Component extends DCLogic {
       sec('How to praise', { text: FOR_ADULT.praise })
     ];
     // The row over the plaque's line stands only while it holds something.
-    v.extras = !!(v.verdict.show || v.over.show || v.callAdult || v.hasChoices);
+    v.extras = !!(v.verdict.show || v.over.show || v.hasChoices);
     // The plaque stands in the middle of the sheet's foot while it clears the paper and the widget, else beside their column, at the left, as
     // the paper lies at the top right. On a task of On your own the work goes on under the widget, down to the options at the bottom right.
     const colBottom = solo ? L.h : L.sheetY + (W ? W.y + W.h : P.y + P.h), fits = colBottom + 12 <= L.h - L.dockB - dockHeight(L, v, L.dockMidW);

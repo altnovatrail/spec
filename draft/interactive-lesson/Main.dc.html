@@ -577,7 +577,7 @@ class Component extends DCLogic {
       var lc = only(last, five);
       if (!lc.length) { res = { kind: 'info', title: 'Ещё не видно', text: 'Circle one of the five — the one you think is a Bip.', ring: [], good: [] }; }
       else if (lc.length > 1) { res = { kind: 'info', title: 'Ещё не видно', text: 'Circle just one — your best guess.', ring: [], good: [] }; }
-      else { res = { kind: 'keep', title: 'Запомнили', text: 'You circled ' + lc[0] + '. Let’s keep it, and come back to it at the end.', ring: [], good: [], pick: lc[0], blue: [lc[0]] }; }
+      else { res = { kind: 'keep', title: 'Запомнили', text: 'You circled ' + lc[0] + '. Now let’s find out together.', ring: [], good: [], pick: lc[0], blue: [lc[0]] }; }
     }
     if (s.stage === 'key' && s.step === 1) {
       var u1 = has(r.under, 'w-horns'), u2 = has(r.under, 'w-nohat');
@@ -733,7 +733,7 @@ class Component extends DCLogic {
     if (s.stage === 'riddle') {
       s.ok = !!s.pick1;
       s.verdict = s.pick1 === 'none' ? { kind: 'keep', title: 'Хорошо', text: 'Not sure yet? That’s fine — we’ll find out together.' }
-        : (s.pick1 ? { kind: 'keep', title: 'Запомнили', text: 'You chose ' + s.pick1 + '. Let’s keep it, and come back to it at the end.' } : null);
+        : (s.pick1 ? { kind: 'keep', title: 'Запомнили', text: 'You chose ' + s.pick1 + '. Now let’s find out together.' } : null);
     }
     if (s.stage === 'recog') {
       var WHY = ['That one counts one kind of thing — it is Counting in a picture.', '', 'That one compares weights — it is Which is heavier.'];
@@ -999,13 +999,12 @@ class Component extends DCLogic {
     }
 
     if (s.stage === 'box') {
-      var first = s.pick1 && s.pick1 !== 'none' && s.pick1 !== 'C' ? s.pick1 : null;
       if (!s.boxed) {
         v.segs = plain('These are Bips. These are not Bips. Which one is a Bip?');
         v.instr = 'Cross out every one that is not a Bip. Circle the Bip.';
         v.showScene = true;
-        v.scene = bipsRows(BOPT.map(function (c) { var mine = first === c.id; return card(c, SZ.opt, { hasTag: mine, tag: 'в начале', tagBg: '#8E8E93' }); }));
-        cue = [first ? ('Bips again! At the start you circled ' + first + '. Now check every sign: cross out the ones that are not Bips, and circle the Bip.') : 'Bips again! Now check every sign: cross out the ones that are not Bips, and circle the Bip.'];
+        v.scene = bipsRows(BOPT.map(function (c) { return card(c, SZ.opt); }));
+        cue = ['Bips again! Now check every sign: cross out the ones that are not Bips, and circle the Bip.'];
         hintText = 'What do all three Bips have? Check those signs on A, then on B…';
         if (s.ok) {
           cue = ['Why is C a Bip? Tell your grown-up — or choose the reason.'];

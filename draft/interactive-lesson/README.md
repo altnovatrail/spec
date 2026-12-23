@@ -97,7 +97,6 @@ The technique the lesson gives is `mark-off`, "Tick them off", of the module's t
 - **Stages.** The line under the lesson's title, «Загадка · 1 из 6», opens a pop-over of the six stages, each with what the child does and its minutes. A stage passed and the current one can be opened from it, afresh; a stage after the current one is shut, a lock in place of its number.
 - **Шкатулка.**
   - One question in one voice: the statement «These are Bips. These are not Bips. Which one is a Bip?», the way «Find the Bip: tap away the others, one by one.», and the five cards under «A to E», as in Загадка.
-  - The creature the child chose at the start keeps a grey tag «в начале».
   - After «Верно» the child picks why C is a Bip, of three, or presses «Я рассказал(а) взрослому». Either opens «Положить приём в шкатулку».
   - The card of the technique follows: its title, what it does, a drawing of a table in the child's hand, when it helps and an example.
 - **The end.**

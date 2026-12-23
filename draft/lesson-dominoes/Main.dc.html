@@ -869,7 +869,7 @@ class Component extends DCLogic {
       s.ok = !!s.pick1;
       // app's lines in the interface's language, the tile named by its ID.
       s.verdict = s.pick1 === 'unsure' ? { kind: 'keep', title: 'Хорошо', text: 'Пока неясно? Ничего страшного — разберёмся вместе.' }
-        : (s.pick1 ? { kind: 'keep', title: 'Запомнено', text: 'Выбор — ' + s.pick1 + '. Сохраним его и вернёмся к нему в конце.' } : null);
+        : (s.pick1 ? { kind: 'keep', title: 'Запомнено', text: 'Выбор — ' + s.pick1 + '. Теперь разберёмся вместе.' } : null);
     }
     if (s.stage === 'recog') {
       var WHY = ['That one counts what is in baskets — it is Count what is asked.', '', 'That one weighs toys on balances — it is Follow the balances.'];

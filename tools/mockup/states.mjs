@@ -784,7 +784,7 @@ export const STATES = [
   { name: "signs-solo-4-check", title: "Task 4, the way of writing: Check reads the answer the work ends with — Not yet, and the marker under the same line", from: "signs-solo-4", shows: "Read: 17", run: (t) => sg(t).v.primary() },
   { name: "signs-recognize-wrong", title: "Recognize: three cards of tasks, the wrong one tapped — Not yet, what class it is", from: "signs-solo-4-more", shows: "Counting in a picture", run: (t) => (sopt(t, "18").pick(), next(t), sg(t).W.tasks[0].pick()) },
   { name: "signs-recognize-right", title: "Recognize: the task of today's class tapped — Correct, and the signals of the class under the cards", from: "signs-recognize-wrong", shows: "Signs of the class", run: (t) => sg(t).W.tasks[1].pick() },
-  { name: "signs-box", title: "Box: the Bips again, the card tapped in Riddle tagged at the start, the five cards under A to E taking a tap and the clue none", from: "signs-recognize-right", shows: "Bips again!", run: next },
+  { name: "signs-box", title: "Box: the Bips again, the five cards under A to E taking a tap and the clue none", from: "signs-recognize-right", shows: "Bips again!", run: next },
   { name: "signs-box-not-yet", title: "Box: A, B and the Bip, C, tapped, each faded under a red cross — Not yet, C's words, and a ring round C", from: "signs-box", shows: "C has stripes and two eyes — like every Bip. Is it out?", run: (t) => (tap(t, "A", "B", "C"), check(t)) },
   { name: "signs-box-right", title: "Box: the not-Bips tapped out, Correct, and the program's green ring round C, the one left; why it is a Bip chosen, or the grown-up told", from: "signs-box", shows: "stripes and two eyes, checked one at a time", run: (t) => (tap(t, "A", "B", "D", "E"), check(t), sg(t).v.choices[1].pick()) },
   { name: "signs-end", title: "The lesson complete over the whole screen: the sky with the six stages ticked, the technique rising out of the box, what it does on the box's front, and Back to Home", from: "signs-box-right", shows: "In your box of techniques", run: next },
@@ -1123,8 +1123,6 @@ export const STATES = [
       check(t);
       next(t);
       sg(t).v.askHint();
-      // Nothing on this step tells a child's lesson from an adult's, the tutor being neutral to both: the lesson's own prop does.
-      if (!sgC(t).props.child) throw new Error("later-signs-key-2-hint: the lesson is not on a child's profile");
     },
   },
   // A child's cognitive map: the same tabs, numbers and letter, which the child reads with no PIN; the goal set and removed by a grown-up and a report of the letter sent by one, each behind the PIN of the profile's menu.

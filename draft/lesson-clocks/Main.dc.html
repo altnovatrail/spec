@@ -886,7 +886,7 @@ class Component extends DCLogic {
       s.ok = s.pick1 !== null;
       // `app` names the clock chosen by its label, or, where it has none, by the time the scene gives it.
       var picked = s.pick1 !== null ? clockOf(SCENES.riddle, s.pick1) : null;
-      s.verdict = picked ? { kind: 'keep', title: 'Запомнено', text: 'Выбор — ' + (picked.label || timeText(picked.t)) + '. Сохраним его и вернёмся к нему в конце.' } : null;
+      s.verdict = picked ? { kind: 'keep', title: 'Запомнено', text: 'Выбор — ' + (picked.label || timeText(picked.t)) + '. Теперь разберёмся вместе.' } : null;
     }
     if (s.stage === 'recog') {
       var WHY = ['', 'That one counts the gaps between things in a row — it is Posts and gaps.', 'That one puts things in order by clues — it is Who is first.'];

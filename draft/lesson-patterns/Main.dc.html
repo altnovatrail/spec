@@ -834,7 +834,7 @@ class Component extends DCLogic {
     if (s.stage === 'riddle') {
       s.ok = !!s.pick1;
       s.verdict = s.pick1 === 'none' ? { kind: 'keep', title: 'Хорошо', text: 'Not sure yet? That’s fine — we’ll find out together.' }
-        : (s.pick1 ? { kind: 'keep', title: 'Запомнили', text: 'You chose ' + s.pick1 + '. Let’s keep it, and come back to it at the end.' } : null);
+        : (s.pick1 ? { kind: 'keep', title: 'Запомнили', text: 'You chose ' + s.pick1 + '. Now let’s find out together.' } : null);
     }
     if (s.stage === 'recog') {
       var WHY = ['', 'That one checks signs on cards — it is Find it by its signs.', 'That one counts what is in a picture — it is Counting in a picture.'];
@@ -932,7 +932,7 @@ class Component extends DCLogic {
     };
 
     // The panel of `line`, drawn from its geometry and what the lesson asks of it now.
-    var deco = { orange: [], green: [], ghosts: {}, boxPick: null, boxTag: null };
+    var deco = { orange: [], green: [], ghosts: {}, boxPick: null };
     var sc = sceneOf(s);
     var fillsNow = (s.fills || {})[s.stage] || {};
     var canFill = this.canFill(s);
@@ -1039,13 +1039,11 @@ class Component extends DCLogic {
     }
 
     if (s.stage === 'box') {
-      var first = s.pick1 && s.pick1 !== 'none' && s.pick1 !== 'yellow' ? s.pick1 : null;
       if (!s.boxed) {
         v.segs = plain('Tom threads a string: blue, yellow, yellow, blue, yellow, yellow, blue, ? Which bead comes next?');
         var b1 = s.step === 1;
         v.instr = b1 ? 'Tap each bead of the part that repeats, from the first bead.' : 'Tap the bead among the options that goes at the ?.';
-        deco.boxTag = first;
-        cue = [b1 ? (first ? ('Pom’s string again! At the start you chose ' + first + '. Tap the part that repeats first.') : 'Pom’s string again! Tap the part that repeats first.') : 'Now the bead for the ? — tap it in the row of options.'];
+        cue = [b1 ? 'Pom’s string again! Tap the part that repeats first.' : 'Now the bead for the ? — tap it in the row of options.'];
         hintText = b1 ? 'Say the beads aloud from here. When does it start again?' : 'Say the last copy aloud from here.';
         if (s.ok && !b1) {
           cue = ['Why yellow? Tell your grown-up — or choose the reason.'];
@@ -1122,7 +1120,7 @@ class Component extends DCLogic {
       }
       var boxTappable = s.stage === 'riddle' || (canFill && !!s.sel);
       G.boxBeads = g.boxBeads.map(function (b, j) {
-        var bd = BEAD[b.color], id = 'box-' + b.color, mine = deco.boxPick === b.color, then = deco.boxTag === b.color, ringed = holds(id, 'loop');
+        var bd = BEAD[b.color], id = 'box-' + b.color, mine = deco.boxPick === b.color, ringed = holds(id, 'loop');
         var bt = boxTappable || self.takesTap(s, id);
         var tw = b.cell, th = b.d + 8;
         return {
@@ -1132,7 +1130,7 @@ class Component extends DCLogic {
           ring: mine ? '0 0 0 3px #FFFFFF, 0 0 0 5.5px #0071E3' : 'inset 0 0 0 1px rgba(0,0,0,0.18)',
           aria: 'The row of options: ' + b.color + (ringed ? ' — ringed' : ''), pressed: mine || ringed ? 'true' : 'false', tab: bt ? '0' : '-1', cursor: bt ? 'pointer' : 'default',
           tap: bt ? function () { self.tapPart(id); } : null,
-          hasTag: mine || then, tag: mine ? 'мой выбор' : 'в начале', tagBg: mine ? '#0071E3' : '#8E8E93', tagX: r2(b.cx), tagY: r2(g.box.y - 14 - (ringed || (s.rings || []).indexOf(id) >= 0 ? 8 : 0))
+          hasTag: mine, tag: 'мой выбор', tagBg: '#0071E3', tagX: r2(b.cx), tagY: r2(g.box.y - 14 - (ringed || (s.rings || []).indexOf(id) >= 0 ? 8 : 0))
         };
       });
       // The program's marks of the stage, laid over the panel as canvas lays them: a green ring round a part tapped,

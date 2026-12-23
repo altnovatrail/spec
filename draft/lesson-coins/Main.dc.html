@@ -1007,7 +1007,7 @@ class Component extends DCLogic {
     if (s.stage === 'riddle') {
       // The guess is the number chosen on the widget; «Пока не знаю» leaves it empty.
       s.ok = !!s.chosen || !!s.unsure;
-      s.verdict = s.chosen ? { kind: 'keep', title: 'Запомнено', text: 'Выбор — ' + s.chosen + '. Сохраним его и вернёмся к нему в конце.' }
+      s.verdict = s.chosen ? { kind: 'keep', title: 'Запомнено', text: 'Выбор — ' + s.chosen + '. Теперь разберёмся вместе.' }
         : (s.unsure ? { kind: 'info', title: 'Хорошо', text: 'Пока неясно? Ничего страшного — разберёмся вместе.' } : null);
     }
     if (s.stage === 'recog') {

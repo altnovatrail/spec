@@ -915,7 +915,7 @@ class Component extends DCLogic {
     var picks = s.forkPicks || [];
     if (s.stage === 'riddle') {
       s.ok = !!s.pick1;
-      s.verdict = s.pick1 ? { kind: 'keep', title: 'Запомнено', text: 'You chose ' + (WORDS[s.pick1] || NAME[s.pick1]) + '. Let’s keep it, and come back to it at the end.' } : null;
+      s.verdict = s.pick1 ? { kind: 'keep', title: 'Запомнено', text: 'You chose ' + (WORDS[s.pick1] || NAME[s.pick1]) + '. Now let’s find out together.' } : null;
     }
     if (s.stage === 'recog') {
       var WHY = ['', 'That one finds what a shape stands for — it is Shapes stand for numbers.','That one counts what is in a picture — it is Counting in a picture.'];

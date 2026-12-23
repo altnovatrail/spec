@@ -917,7 +917,7 @@ class Component extends DCLogic {
       // The guess is the way marked on gear 7, the gear the riddle asks; a mark on another gear is none.
       var guess = this.turnsOf(s)[String(SCENES.riddle.asks)];
       s.ok = !!guess || !!s.unsure;
-      s.verdict = guess ? { kind: 'keep', title: 'Запомнено', text: 'Выбор — ' + WAY_RU[guess] + '. Сохраним его и вернёмся к нему в конце.' }
+      s.verdict = guess ? { kind: 'keep', title: 'Запомнено', text: 'Выбор — ' + WAY_RU[guess] + '. Теперь разберёмся вместе.' }
         : (s.unsure ? { kind: 'info', title: 'Хорошо', text: 'Пока неясно? Ничего страшного — разберёмся вместе.' } : null);
     }
     if (s.stage === 'recog') {

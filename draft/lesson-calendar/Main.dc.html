@@ -911,7 +911,7 @@ class Component extends DCLogic {
     if (s.stage === 'riddle') {
       s.ok = s.pick1 !== null;
       // app names the guess by the day's name in the scene, its label: «Выбор — Sunday.»
-      s.verdict = s.pick1 !== null ? { kind: 'keep', title: 'Запомнено', text: 'Выбор — ' + dayOf(s.pick1).label + '. Сохраним его и вернёмся к нему в конце.' } : null;
+      s.verdict = s.pick1 !== null ? { kind: 'keep', title: 'Запомнено', text: 'Выбор — ' + dayOf(s.pick1).label + '. Теперь разберёмся вместе.' } : null;
     }
     if (s.stage === 'recog') {
       var WHY = ['', 'That one hops round a clock face — it is Clock times.', 'That one finds what repeats in a row — it is What comes next.'];

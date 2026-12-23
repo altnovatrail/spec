@@ -890,7 +890,7 @@ class Component extends DCLogic {
     if (s.stage === 'riddle') {
       s.ok = !!s.pick1;
       // app names the guess by its thing's name: «You chose hedgehog.»
-      s.verdict = picked1 ? { kind: 'keep', title: 'Запомнено', text: 'You chose ' + nameOf(picked1) + '. Let’s keep it, and come back to it at the end.' } : null;
+      s.verdict = picked1 ? { kind: 'keep', title: 'Запомнено', text: 'You chose ' + nameOf(picked1) + '. Now let’s find out together.' } : null;
     }
     if (s.stage === 'recog') {
       var WHY = ['', 'That one asks what comes next on a string — it is What comes next.', 'That one counts what is in a picture — it is Counting in a picture.'];

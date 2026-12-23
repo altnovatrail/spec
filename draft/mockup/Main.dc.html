@@ -4020,7 +4020,7 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
 <!-- Grade 1's lesson of the course, on the handwriting sheet: a file of its own, laid out by the device; on a child's profile it calls a grown-up after four wrong answers. -->
 <sc-if value="{{isSigns}}" hint-placeholder-val="{{ false }}">
 <div style="position: absolute; inset: 0; z-index: 40; background: #F2F2F7">
-<dc-import name="Lesson" device="{{signsDevice}}" child="{{signsChild}}" mode="{{signsHintMode}}" back="{{signsBack}}" hint-size="100%,100%"></dc-import>
+<dc-import name="Lesson" device="{{signsDevice}}" mode="{{signsHintMode}}" back="{{signsBack}}" hint-size="100%,100%"></dc-import>
 </div>
 </sc-if>
 
@@ -8148,7 +8148,7 @@ class Component extends DCLogic {
       openChat: this.openChat, closeChat: this.closeChat, askHint: this.askHint,
 
       isSignin: s.screen === 'signin', isOwner: s.screen === 'owner', isWho: s.screen === 'who', isWait: s.screen === 'wait', isHome: s.screen === 'home',
-      isSigns: s.screen === 'signs', signsDevice: this.phone() ? 'phone' : 'ipad', signsChild: this.isChild(), signsHintMode: s.hintMode, signsBack: () => this.setState({ screen: 'home' }), openingShow: (!!s.taskOpening && s.screen === 'home') || (!!s.cogOpening && s.screen === 'cog') || !!s.acctBusy,
+      isSigns: s.screen === 'signs', signsDevice: this.phone() ? 'phone' : 'ipad', signsHintMode: s.hintMode, signsBack: () => this.setState({ screen: 'home' }), openingShow: (!!s.taskOpening && s.screen === 'home') || (!!s.cogOpening && s.screen === 'cog') || !!s.acctBusy,
       // The map's goal and a request of the account's: before 0.3 s a clear cover alone, then the window, saying what is being done.
       openingCard: s.acctBusy ? s.acctBusy.card : !(s.screen === 'cog' && s.cogOpening === 'cover'),
       openingBg: (s.acctBusy ? !s.acctBusy.card : s.screen === 'cog' && s.cogOpening === 'cover') ? 'transparent' : 'rgba(15,18,40,0.28)',
