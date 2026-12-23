@@ -20,7 +20,7 @@ Never decide for the author. Whatever RUN.md, RULES.md or a document says to ask
 2. Stop the task where it waits on the answer. Leave the repository as the answer will need it, and commit what is done so far if the work has a branch.
 3. End with the status `waiting` and the question in `questions`. The orchestrator asks the author and resumes this session with the answer.
 
-A question that concerns more than one repository is still a row «В реестр spec». A small technical choice inside this repository, which no document reserves for the author, is yours: make it and name it in the report.
+A question that concerns more than one repository is still a row «For spec's registers». A small technical choice inside this repository, which no document reserves for the author, is yours: make it and name it in the report.
 
 ## Git and the pull request
 

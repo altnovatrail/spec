@@ -12,7 +12,7 @@ The coordinator — a session of `spec` started by «Что дальше по CO
    - RUN.md, `run/EPICS.md`: `gh api repos/altnovatrail/<repo>/contents/<file> -H "Accept: application/vnd.github.raw"`;
    - its `spec` tag: `gh api repos/altnovatrail/<repo>/contents/spec --jq .sha` against `gh api repos/altnovatrail/spec/tags`;
    - open pull requests: `gh pr list -R altnovatrail/<repo> --state open`;
-   - unrecorded rows «в реестр spec»: `just inbox` (R81); spec triages them (RUN.md rule 13).
+   - unrecorded rows «For spec's registers»: `just inbox` (R81); spec triages them (RUN.md rule 13).
 4. A task is done when `[x]` on its repository's `main`. A row whose tasks are all done, or `[-]`, is deleted and leaves «Зависит от»; closed rows are in git, `git log -p -S'| 6.18 |' -- COORDINATION.md`. Numbers are never reused: each item names its next free one. `[?]` stays, with its reason.
 5. Next task: the first open row whose «Зависит от» is done — repository, task, «Выполни задачу Txx из RUN.md», its container (CLAUDE.md, Environment). Rows waiting only on done ones — any order.
 6. A task not yet in its repository: give its session a text in Russian — «Цель», «Сделать», «Как проверить», «Разделы», «Почему» with R76 spec and the row. That session numbers it; write the number into the row.
@@ -53,7 +53,7 @@ The coordinator — a session of `spec` started by «Что дальше по CO
 
 | Статус | № | Репозиторий | Задачи там | Что нужно | Зависит от |
 |---|---|---|---|---|---|
-| [ ] | 6.35 | `infra` | задачи нет | с 2026-11-24: доля попаданий кеша слов наставника в `ai_usage` по `cache_read_tokens` — в отчёт; держится ли среднее `Price` `tutor` — кеш окупается от ≈ 21 % (R131 tutor); далеко от 21 % — строка «в реестр spec» к `tutor`: пересчитать ожидаемые токены | — |
+| [ ] | 6.35 | `infra` | задачи нет | с 2026-11-24: доля попаданий кеша слов наставника в `ai_usage` по `cache_read_tokens` — в отчёт; держится ли среднее `Price` `tutor` — кеш окупается от ≈ 21 % (R131 tutor); далеко от 21 % — строка «For spec's registers» к `tutor`: пересчитать ожидаемые токены | — |
 | [ ] | 6.46 | `app` | задачи нет | по анализу measurements 1.20 (R145): глоссарий — только общие для всех экранов слова, своим разделом, фразы экранов — в словарях `src/i18n`; раздел «что ещё и в каком порядке» — по экранам, без пересказа карточки и контрактов `spec`, вида макета и значений; вход, клиент `api` и режим отладки — из раздела конфигурации развёртывания своими разделами; таблицу цветов — ссылкой на `src/theme/theme.css`; записи о камере и о разделе для взрослых — решение, почему и отвергнутое, без дизайна; снять лимиты `docs-budgets.json` | — |
 
 **Пункт 7 — все репозитории.** Вне порядка repositories 6; `site` возьмёт пункт 8. Следующая — 7.77.

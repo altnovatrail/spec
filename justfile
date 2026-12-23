@@ -20,7 +20,7 @@ docs-check-test: _tools
     node --test 'tools/docs-check/test/*.test.mjs'
 
 # Reads run/QUESTIONS.md of every other NovaTrail repository on GitHub through gh, on main and in
-# each open pull request, and prints the rows «в реестр spec» that run/INBOX.md does not hold
+# each open pull request, and prints the rows «For spec's registers» that run/INBOX.md does not hold
 # yet, and those of run/INBOX.md the source no longer marks. It runs on the author's word or at
 # the end of an epic, not before each task; gh has to be logged in.
 # List what the other repositories hold for spec.

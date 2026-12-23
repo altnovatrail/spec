@@ -1,4 +1,4 @@
-// What inbox reads and compares: the rows «в реестр spec» of table 3 of the other repositories, in
+// What inbox reads and compares: the rows «For spec's registers» of table 3 of the other repositories, in
 // their run/QUESTIONS.md, and table 5 of spec, run/INBOX.md, the rows spec has recorded.
 // Reading GitHub goes through a gh function the caller gives, so that the tests run with no network.
 
@@ -9,11 +9,20 @@ import { ORGANIZATION } from "../release/repositories.mjs";
 import { byCodeUnits, GH } from "../shared.mjs";
 
 // The mark a session puts on a row for spec, at the start of its question. Repositories write it
-// «В реестр spec», **В реестр spec.** or «в реестр spec», so its case does not count. The same words
-// further on — a recommendation that sends something «в реестр spec» later — are no mark. The words
-// may stand after any quote, «, “, „ or ", and with any white space between them, a no-break space
-// too.
-const MARK = /^[«“„"\s]*в\s+реестр\s+spec/iu;
+// «For spec's registers», **For spec's registers.** or «for spec’s registers», so neither its case
+// nor its apostrophe counts. The same words further on — a recommendation that sends something «for
+// spec's registers» later — are no mark. The words may stand after any quote, «, “, „ or ", and with
+// any white space between them, a no-break space too.
+//
+// A repository at a tag of spec from before the English mark writes its former words, «В реестр
+// spec»: they are read as long as a table 3 may hold them.
+const MARK = /^[«“„"\s]*(?:for\s+spec['’]s\s+registers|в\s+реестр\s+spec)(?![\p{L}\p{N}_])/iu;
+const ENGLISH_MARK = /^([«“„"\s]*)(f)or\s+spec['’]s\s+registers/iu;
+
+// A question with the English mark put back into its former words, in the same case. The fingerprints
+// of table 5 were taken of the former words, so a repository that translates the mark of a recorded
+// row, and changes nothing else in it, leaves its fingerprint as it was.
+const withFormerMark = (text) => text.replace(ENGLISH_MARK, (_, quotes, f) => `${quotes}${f === "F" ? "В" : "в"} реестр spec`);
 const ROW = /^В(\d+)$/u;
 // "В7", "В7–В10", "В7–10", with an en dash or a hyphen.
 const NUMBERS = /^В(\d+)(?:\s*[–-]\s*В?(\d+))?$/u;
@@ -31,8 +40,8 @@ export const QUESTIONS = "run/QUESTIONS.md";
 
 // The rows of table 3 marked for spec: { number, text, cells, file, line }, text being the
 // question's cell and cells every cell of the row, each with its white space folded, and file the
-// file read, which the caller names. parseMarkdown gives a cell's plain text, so **В реестр spec.**
-// reads as В реестр spec.
+// file read, which the caller names. parseMarkdown gives a cell's plain text, so **For spec's
+// registers.** reads as For spec's registers.
 export function rowsForSpec(source, file) {
   const rows = [];
   for (const table of tablesUnder(parseMarkdown(source), "Table 3.")) {
@@ -48,11 +57,11 @@ export function rowsForSpec(source, file) {
 // The fingerprint of rows of table 3, as table 5 keeps it: the first 12 hexadecimal digits of the
 // SHA-256 of their cells, in the order of their numbers — a row's cells joined by " | ", the rows
 // by a line break. A change of any word of a row changes it; the row's place in the file and its
-// Markdown marks do not.
+// Markdown marks do not, nor does the mark for spec in English in place of its former words.
 export function fingerprintOf(rows) {
   const text = [...rows]
     .sort((a, b) => a.number - b.number)
-    .map((row) => row.cells.join(" | "))
+    .map((row) => row.cells.map((cell, i) => (i === 1 ? withFormerMark(cell) : cell)).join(" | "))
     .join("\n");
   return createHash("sha256").update(text, "utf8").digest("hex").slice(0, 12);
 }

@@ -2,7 +2,7 @@
 
 > Status: a frame from the template of `spec`, {{date}}.
 >
-> What the component does, what it does not do, and what is still to decide about it. This is the detail of its card in `spec/docs/architecture.md`, the one its heading names `{{name}}`. The card stays the summary: if the detail changes what the card says, the card is changed in `spec` the same way as a question for its registers, by a row «В реестр spec».
+> What the component does, what it does not do, and what is still to decide about it. This is the detail of its card in `spec/docs/architecture.md`, the one its heading names `{{name}}`. The card stays the summary: if the detail changes what the card says, the card is changed in `spec` the same way as a question for its registers, by a row «For spec's registers».
 >
 > Why it was decided so and not otherwise is in [decisions.md](decisions.md); the work plan is in [RUN.md](../RUN.md). The concepts are the glossary of `spec/docs/concepts.md`. The documents and decisions of `spec` are under `spec/docs/`; a text here says in words what it takes from them, and cites none.
 >
@@ -18,7 +18,7 @@ Each claim in words, with no citation of spec's sections or decisions. -->
 
 ## 2. To decide when detailed
 
-The points of the card's *To decide when detailed* — a subsection for each. Each is decided by a task of its own in epic E1 of [RUN.md](../RUN.md). A decided point leaves for the design below, and its why goes into the log. A question that goes beyond this repository goes «в реестр spec».
+The points of the card's *To decide when detailed* — a subsection for each. Each is decided by a task of its own in epic E1 of [RUN.md](../RUN.md). A decided point leaves for the design below, and its why goes into the log. A question that goes beyond this repository is a row «For spec's registers».
 
 <!-- FILL: a subsection "### 2.N. <point>" for each point of the card's *To decide when detailed*, in its order; points that cannot be decided apart — one subsection. In each:
 - **Gist:** what to decide and why it is decided here;

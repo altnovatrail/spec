@@ -98,7 +98,7 @@ A rule of a table says what its schema cannot. A reader MUST refuse a table that
 ## 10. Changing the table
 
 - Only `spec` changes the table, by a pull request (R96).
-- The signal is a row «в реестр spec» of another repository — most often `tutor`'s, which calls the providers — or `spec`'s own check of the terms before a decision on a route to AI (privacy 5.3).
+- The signal is a row «For spec's registers» of another repository — most often `tutor`'s, which calls the providers — or `spec`'s own check of the terms before a decision on a route to AI (privacy 5.3).
 - A pull request that changes a cell or a provider reads the provider's terms again, all of its row of privacy 5.3, and quotes them with the date they were read. It changes the cells and their dates.
 - A pull request that changes only the rules of `capabilities` reads no terms again: a rule rests on its `basis`, not on a provider's terms, and the cells and their dates stay as they are (R96).
 - Either gives the table a new version in a new line (section 2), and records the change in the decision log, in R96 or a decision of its own.

@@ -4,7 +4,7 @@
 //
 // Reads table 3 of each repository on GitHub through gh — its run/QUESTIONS.md, on main and in
 // each open pull request — and table 5 of spec, run/INBOX.md in the working tree, the rows spec
-// has recorded. Prints the rows marked «в реестр spec» that are new on main, those on the way in
+// has recorded. Prints the rows «For spec's registers» that are new on main, those on the way in
 // an open pull request, the rows of table 5 whose rows on main have changed since it recorded them
 // — by the fingerprint it keeps of them —, and the numbers of table 5 that the source no longer
 // marks. A session of spec runs it on the author's word or once every task of the current epic is

@@ -11,7 +11,7 @@ A task starts with «Выполни задачу T01 из RUN.md» in a new sess
 1. Do only the named task; touch other tasks' files only where it requires.
 2. Read first: [CLAUDE.md](CLAUDE.md) with the rules it imports (RULES.md of `spec/`), the task — in table 1, or only its own body of `run/TASKS.md` (its opening says how) —, what it names — its own and spec's —, [docs/decisions.md](docs/decisions.md).
    - Conflict with the documents or something missing — stop and ask; never guess.
-   - A gap in the component itself — a point of what is still to decide in [docs/architecture.md](docs/architecture.md). A gap across repositories — a row of [run/QUESTIONS.md](run/QUESTIONS.md) whose question opens with the mark «В реестр spec»: spec's session finds it on `main`, and it gets its О-, П- or Т- number once the author decides it there.
+   - A gap in the component itself — a point of what is still to decide in [docs/architecture.md](docs/architecture.md). A gap across repositories — a row of [run/QUESTIONS.md](run/QUESTIONS.md) whose question opens with the mark «For spec's registers»: spec's session finds it on `main`, and it gets its О-, П- or Т- number once the author decides it there.
    - From `run/DEBT.md` and `run/QUESTIONS.md` take only the rows the task and its sections name and those `grep -n` finds by the paths and parts it changes.
 3. **Devcontainer only.** If `NOVATRAIL_DEVCONTAINER` is not `1`, stop before the first edit and ask to reopen in the container; "only documents" is no reason to go on. If `spec/` is empty, ask for `git submodule update --init`. Exception: a cloud session the author started for the task runs the checks it can reach, and its report names each one that did not run.
 4. Outside this repository — editing `spec` or other repositories, their settings, anything that costs money — only after a warning (what, where, cost) and the author's confirmation. `spec/` is read only here; a task of its own moves it to a new tag.
@@ -22,7 +22,7 @@ A task starts with «Выполни задачу T01 из RUN.md» in a new sess
 
    Then `/code-review high`, one round: fix the findings, do not rerun. A small change may skip the review even if «Как проверить» names it.
 7. Do not commit: the author commits after review. A run of spec's orchestrator, «Сделай эпик E…», is the author's word otherwise: its executor works by the contract `spec/tools/orchestrator/executor.md` — commits, pushes and opens the pull request, never merges.
-8. End with a short report in Russian: what was done, files, how to check, what the review found or why there was none, what is open and what goes «в реестр spec».
+8. End with a short report in Russian: what was done, files, how to check, what the review found or why there was none, what is open and the rows «For spec's registers».
 9. When done: table 1 `[ ]` → `[x]`; append to the body «Сделано (дата)» — one line, what was done and its pull request, which says how it was checked; where the author commits after review, the report says it. What stays open is rows, not text: a question for the author, of [run/QUESTIONS.md](run/QUESTIONS.md); what is put off, of [run/DEBT.md](run/DEBT.md).
    - Then move the body verbatim, relative links fixed, to the epic archive `docs/plan/<epic>.md`, with a gist sentence — an unheaded list item at the start of the receiving section: «T01 — сделана <дата>: <итог одной фразой>». Neither stays here, and a search by heading finds one body, in the archive.
    - A task outside an epic leaves `run/TASKS.md` for the current epic's archive, section «Задачи вне эпика, сделанные за его время»; with no current epic, to the last done epic's archive, section «Задачи вне эпика, сделанные после него».
@@ -50,7 +50,7 @@ A task starts with «Выполни задачу T01 из RUN.md» in a new sess
 
 **Результат:**
 - каждый пункт «Решить при детализации» из карточки в `spec/docs/architecture.md` решён: в [docs/decisions.md](docs/decisions.md) — запись с тем, почему и что отвергнуто, а решённое — в устройство [docs/architecture.md](docs/architecture.md);
-- вопросы, которые выходят за этот репозиторий, переданы «в реестр spec» ([run/QUESTIONS.md](run/QUESTIONS.md));
+- вопросы, которые выходят за этот репозиторий, записаны с меткой «For spec's registers» ([run/QUESTIONS.md](run/QUESTIONS.md));
 - следующий эпик — первый код или ещё что-то — предложен в [run/EPICS.md](run/EPICS.md).
 
 Кода в эпике нет.
@@ -81,4 +81,4 @@ A task starts with «Выполни задачу T01 из RUN.md» in a new sess
 - **Как проверить:** что видно в документах после задачи.
 - **Разделы:** карточка в spec; Т-…, П-…, О-…; свои разделы.
 
-Последняя задача — «Итог детализации»: docs/architecture.md читается целиком, вопросы «в реестр spec» переданы, следующий эпик предложен в run/EPICS.md. -->
+Последняя задача — «Итог детализации»: docs/architecture.md читается целиком, вопросы с меткой «For spec's registers» записаны, следующий эпик предложен в run/EPICS.md. -->
