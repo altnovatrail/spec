@@ -639,6 +639,7 @@ Next check of Claude Code's changelog: by 2027-02-12.
 | `-workspaces-spec` — epic E52, before its gate and ship | 2026-12-16T02:24 … 2026-12-17T09:08 | 20 | 1,772 / 3,681 | 190.7 / 170.9 | 9 | $353.55 | 159.2 | 218 · 200.5 · 148.5 / 4,286 · 192.0 · 159.7 |
 | `-workspaces-spec` — epic E53, before its gate and ship | 2026-12-17T09:08 … 2026-12-21T02:12 | 6 | 576 / 6,067 | 157.9 / 160.8 | 9 | $445.10 | 144.6 | 186 · 166.7 · 137.1 / 3,715 · 194.0 · 148.1 |
 | `-workspaces-spec` — epic E54, with its ship but for `spec` | 2026-12-21T02:12 … 2026-12-22T15:51 | 8 | 1,939 / 20,328 | 209.5 / 163.1 | 109 | $1,976.25 | 152.9 | 1,662 · 214.3 · 162.5 / 9,738 · 198.4 · 186.8 |
+| `-workspaces-spec` — epic E56, with its gate, ship and deployment | 2026-12-22T15:51 … 2026-12-23T23:48 | 8 | 833 / 7,324 | 217.0 / 209.6 | 101 | $973.23 | 197.2 | 651 · 217.3 · 185.2 / 5,046 · 216.1 · 207.2 |
 
 #### 1.9.2. What the rows say
 
@@ -686,6 +687,7 @@ Next check of Claude Code's changelog: by 2027-02-12.
 - E52: from E51's measurement, with E51's archive, to the measurement in its last task, before its gate and ship; by the word «автономно», the orchestrator with a subagent for each task, the other repositories' clones in its container; 1% above the reference, 12% above among the first 80; no raise — the budgets file lost a limit, `privacy 7.1`.
 - E53: from E52's measurement, with E52's gate and ship, a task outside an epic and E53's unfolding, to the measurement in its last task, before its gate and ship; by the word «автономно», the orchestrator with a subagent for each task, the other repositories' clones in its container; 17% below the reference, 2% above among the first 80; one raise — `concepts 15`, by the term of the language of texts.
 - E54: from E53's measurement, with E53's gate and ship and E54's unfolding, to the pause of its own ship before `spec`; by the word «автономно», the orchestrator with a subagent for each task, up to 15 at once, the other repositories' clones in its container; two halves, grade 2's tasks and its 30 lessons; 10% above the reference, 8% above among the first 80; no raise. By the first condition as it now stands, its tasks' sessions are 5% above the reference and those that lead 1% above theirs.
+- E56: from E54's measurement, with the end of E54's ship and E56's unfolding, to its deployment, but for its archive; by the word «автономно», the orchestrator with a subagent for each task, several at once, the other repositories' clones in its container; 14% above the reference, 39% above among the first 80; no raise — the budgets file lowered four limits and lost five. By the first condition, its tasks' sessions are 14% above the reference and those that lead 2% above theirs: no analysis.
 - The monthly row of `module-kit` needs the fix of 2026-11-12: a path the user may not look at is not a file for the recipe, and the report is printed (`tools/tokens/report.mjs`, `fileCheck`).
 
 ### 1.10. After E10: what each change gave
