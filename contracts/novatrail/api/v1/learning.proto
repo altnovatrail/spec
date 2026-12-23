@@ -260,6 +260,18 @@ message AttemptStart {
   // keeps it with the attempt, so every read of the attempt gives the same. Empty for a task on no
   // widget.
   string widget_seed = 7;
+  // The answer goes by a tap of `answer_options` alone: `app` asks for no writing and sends no work,
+  // as on a slot bound `choice`. True on a task with answer options whose slot is not bound
+  // `choice`, when no AI can read its sheet at this request — none is admitted for the profile's
+  // age category on the route of the request, or platform AI is closed by the quota or its
+  // provider's limit —, or when the profile's `answer_by_tap` is on. `api` works it out at every
+  // read and keeps none of it, so an attempt begun before the admission or the setting changed
+  // follows the change at its next read. A tap of an option is taken whatever the field says.
+  bool by_tap = 8;
+  // No model may word the tutor's hints for the profile on the route of the request: `app` offers
+  // no "explain differently" on the attempt. The quota and the provider's limit, which open again,
+  // do not set it.
+  bool words_not_admitted = 9;
 }
 
 // A request for the open attempt.
@@ -275,6 +287,10 @@ message GetOpenAttemptRequest {
   // language they were written in. Empty: the module's explanation language. A tag that is not
   // well-formed gets `invalid_argument` with no `Refusal`. `api` keeps none of it.
   string screen_language = 3;
+  // The provider of the learner's own key, by its code in the admission table, without the key, as
+  // `BeginAttemptRequest.own_key_provider`: by its route `api` works out `AttemptStart.by_tap` and
+  // `words_not_admitted`. Empty when platform AI checks the task.
+  string own_key_provider = 4;
 }
 
 // The open attempt.

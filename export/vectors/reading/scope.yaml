@@ -3,13 +3,13 @@
 cases:
   - files:
       manifest.json:
-        format: 13
+        format: 14
         scope: "account"
         built_at: "2026-11-10T09:30:00Z"
         app_version: "0.1.0"
-        api_format: "13"
+        api_format: "14"
       api/profiles/p-1.json:
-        format: 13
+        format: 14
         profile_id: "p-1"
         owner: false
         pseudonym: "Comet"
@@ -22,6 +22,7 @@ cases:
             speed: "normal"
         default_mode: "by_steps"
         hint_mode: "show_where"
+        answer_by_tap: false
         ask_before_showing: false
         active_on: "2026-11-10"
         consent:
@@ -129,7 +130,7 @@ cases:
 
         syntax = \"proto3\";\n"
       device/p-1.json:
-        format: 13
+        format: 14
         profile_id: "p-1"
         attempts:
           - attempt_id: "attempt-2"
@@ -151,13 +152,13 @@ cases:
       - "api/account.json"
   - files:
       manifest.json:
-        format: 13
+        format: 14
         scope: "profile"
         built_at: "2026-11-10T09:30:00Z"
         app_version: "0.1.0"
-        api_format: "13"
+        api_format: "14"
       api/account.json:
-        format: 13
+        format: 14
         account_id: "account-1"
         adult_stated_at: "2026-11-10T09:30:00Z"
         tariff: "invite"
@@ -181,7 +182,7 @@ cases:
             spent_micro_usd: 12000
             reserved_micro_usd: 0
       api/profiles/p-1.json:
-        format: 13
+        format: 14
         profile_id: "p-1"
         owner: false
         pseudonym: "Comet"
@@ -194,6 +195,7 @@ cases:
             speed: "normal"
         default_mode: "by_steps"
         hint_mode: "show_where"
+        answer_by_tap: false
         ask_before_showing: false
         active_on: "2026-11-10"
         consent:
@@ -301,7 +303,7 @@ cases:
 
         syntax = \"proto3\";\n"
       device/p-1.json:
-        format: 13
+        format: 14
         profile_id: "p-1"
         attempts:
           - attempt_id: "attempt-2"
@@ -323,13 +325,13 @@ cases:
       - "api/account.json"
   - files:
       manifest.json:
-        format: 13
+        format: 14
         scope: "profile"
         built_at: "2026-11-10T09:30:00Z"
         app_version: "0.1.0"
-        api_format: "13"
+        api_format: "14"
       api/profiles/p-1.json:
-        format: 13
+        format: 14
         profile_id: "p-1"
         owner: false
         pseudonym: "Comet"
@@ -342,6 +344,7 @@ cases:
             speed: "normal"
         default_mode: "by_steps"
         hint_mode: "show_where"
+        answer_by_tap: false
         ask_before_showing: false
         active_on: "2026-11-10"
         consent:
@@ -449,7 +452,7 @@ cases:
 
         syntax = \"proto3\";\n"
       device/p-1.json:
-        format: 13
+        format: 14
         profile_id: "p-1"
         attempts:
           - attempt_id: "attempt-2"
@@ -467,7 +470,7 @@ cases:
             submissions: []
         lessons: []
       api/profiles/p-2.json:
-        format: 13
+        format: 14
         profile_id: "p-2"
         owner: false
         pseudonym: "Orbit"
@@ -480,6 +483,7 @@ cases:
             speed: "normal"
         default_mode: "by_steps"
         hint_mode: "show_where"
+        answer_by_tap: false
         ask_before_showing: false
         active_on: "2026-11-10"
         consent:

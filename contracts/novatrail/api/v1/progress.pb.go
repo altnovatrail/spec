@@ -29,6 +29,60 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+// Why a skill has no tasks for a profile.
+type NoTasksReason int32
+
+const (
+	// Not named: the skill has tasks.
+	NoTasksReason_NO_TASKS_REASON_UNSPECIFIED NoTasksReason = 0
+	// Tasks that suit the learner are there, but only the tutor's AI can check them, and it is not
+	// admitted for the profile.
+	NoTasksReason_NO_TASKS_REASON_NEEDS_AI NoTasksReason = 1
+	// The module's current version has no task of the skill for the profile's age category.
+	NoTasksReason_NO_TASKS_REASON_NONE_FITS NoTasksReason = 2
+)
+
+// Enum value maps for NoTasksReason.
+var (
+	NoTasksReason_name = map[int32]string{
+		0: "NO_TASKS_REASON_UNSPECIFIED",
+		1: "NO_TASKS_REASON_NEEDS_AI",
+		2: "NO_TASKS_REASON_NONE_FITS",
+	}
+	NoTasksReason_value = map[string]int32{
+		"NO_TASKS_REASON_UNSPECIFIED": 0,
+		"NO_TASKS_REASON_NEEDS_AI":    1,
+		"NO_TASKS_REASON_NONE_FITS":   2,
+	}
+)
+
+func (x NoTasksReason) Enum() *NoTasksReason {
+	p := new(NoTasksReason)
+	*p = x
+	return p
+}
+
+func (x NoTasksReason) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (NoTasksReason) Descriptor() protoreflect.EnumDescriptor {
+	return file_novatrail_api_v1_progress_proto_enumTypes[0].Descriptor()
+}
+
+func (NoTasksReason) Type() protoreflect.EnumType {
+	return &file_novatrail_api_v1_progress_proto_enumTypes[0]
+}
+
+func (x NoTasksReason) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use NoTasksReason.Descriptor instead.
+func (NoTasksReason) EnumDescriptor() ([]byte, []int) {
+	return file_novatrail_api_v1_progress_proto_rawDescGZIP(), []int{0}
+}
+
 // Whether a learner holds an anchor skill. A value its build does not know `app` reads as
 // `ANCHOR_SKILL_HOLDING_UNKNOWN`.
 type AnchorSkillHolding int32
@@ -72,11 +126,11 @@ func (x AnchorSkillHolding) String() string {
 }
 
 func (AnchorSkillHolding) Descriptor() protoreflect.EnumDescriptor {
-	return file_novatrail_api_v1_progress_proto_enumTypes[0].Descriptor()
+	return file_novatrail_api_v1_progress_proto_enumTypes[1].Descriptor()
 }
 
 func (AnchorSkillHolding) Type() protoreflect.EnumType {
-	return &file_novatrail_api_v1_progress_proto_enumTypes[0]
+	return &file_novatrail_api_v1_progress_proto_enumTypes[1]
 }
 
 func (x AnchorSkillHolding) Number() protoreflect.EnumNumber {
@@ -85,7 +139,7 @@ func (x AnchorSkillHolding) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use AnchorSkillHolding.Descriptor instead.
 func (AnchorSkillHolding) EnumDescriptor() ([]byte, []int) {
-	return file_novatrail_api_v1_progress_proto_rawDescGZIP(), []int{0}
+	return file_novatrail_api_v1_progress_proto_rawDescGZIP(), []int{1}
 }
 
 // Why a learner does not hold an anchor skill, or why it is unknown. A reason its build does not
@@ -135,11 +189,11 @@ func (x AnchorSkillReason) String() string {
 }
 
 func (AnchorSkillReason) Descriptor() protoreflect.EnumDescriptor {
-	return file_novatrail_api_v1_progress_proto_enumTypes[1].Descriptor()
+	return file_novatrail_api_v1_progress_proto_enumTypes[2].Descriptor()
 }
 
 func (AnchorSkillReason) Type() protoreflect.EnumType {
-	return &file_novatrail_api_v1_progress_proto_enumTypes[1]
+	return &file_novatrail_api_v1_progress_proto_enumTypes[2]
 }
 
 func (x AnchorSkillReason) Number() protoreflect.EnumNumber {
@@ -148,7 +202,7 @@ func (x AnchorSkillReason) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use AnchorSkillReason.Descriptor instead.
 func (AnchorSkillReason) EnumDescriptor() ([]byte, []int) {
-	return file_novatrail_api_v1_progress_proto_rawDescGZIP(), []int{1}
+	return file_novatrail_api_v1_progress_proto_rawDescGZIP(), []int{2}
 }
 
 // Why the portrait's letter is written. An occasion its build does not know is never sent.
@@ -190,11 +244,11 @@ func (x LetterOccasion) String() string {
 }
 
 func (LetterOccasion) Descriptor() protoreflect.EnumDescriptor {
-	return file_novatrail_api_v1_progress_proto_enumTypes[2].Descriptor()
+	return file_novatrail_api_v1_progress_proto_enumTypes[3].Descriptor()
 }
 
 func (LetterOccasion) Type() protoreflect.EnumType {
-	return &file_novatrail_api_v1_progress_proto_enumTypes[2]
+	return &file_novatrail_api_v1_progress_proto_enumTypes[3]
 }
 
 func (x LetterOccasion) Number() protoreflect.EnumNumber {
@@ -203,7 +257,7 @@ func (x LetterOccasion) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use LetterOccasion.Descriptor instead.
 func (LetterOccasion) EnumDescriptor() ([]byte, []int) {
-	return file_novatrail_api_v1_progress_proto_rawDescGZIP(), []int{2}
+	return file_novatrail_api_v1_progress_proto_rawDescGZIP(), []int{3}
 }
 
 // The mark of a criterion in a feedback: no longer used, as `EssayRecord`.
@@ -247,11 +301,11 @@ func (x CriterionMark) String() string {
 }
 
 func (CriterionMark) Descriptor() protoreflect.EnumDescriptor {
-	return file_novatrail_api_v1_progress_proto_enumTypes[3].Descriptor()
+	return file_novatrail_api_v1_progress_proto_enumTypes[4].Descriptor()
 }
 
 func (CriterionMark) Type() protoreflect.EnumType {
-	return &file_novatrail_api_v1_progress_proto_enumTypes[3]
+	return &file_novatrail_api_v1_progress_proto_enumTypes[4]
 }
 
 func (x CriterionMark) Number() protoreflect.EnumNumber {
@@ -260,7 +314,7 @@ func (x CriterionMark) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use CriterionMark.Descriptor instead.
 func (CriterionMark) EnumDescriptor() ([]byte, []int) {
-	return file_novatrail_api_v1_progress_proto_rawDescGZIP(), []int{3}
+	return file_novatrail_api_v1_progress_proto_rawDescGZIP(), []int{4}
 }
 
 // A request for the skill map of a module.
@@ -522,7 +576,10 @@ type SkillState struct {
 	// the history of the cognitive map it counts the attempts before the end of the week. Once it
 	// equals `pool_tasks`, above 0, the skill is mastered, as `mastery_band` says: so a task with
 	// options, which closes correct after wrong tries too, counts toward it as any task solved.
-	SolvedTasks   int32 `protobuf:"varint,14,opt,name=solved_tasks,json=solvedTasks,proto3" json:"solved_tasks,omitempty"`
+	SolvedTasks int32 `protobuf:"varint,14,opt,name=solved_tasks,json=solvedTasks,proto3" json:"solved_tasks,omitempty"`
+	// Why the skill has no tasks for the profile, while `no_tasks` is true; unspecified else, and a
+	// reason its build does not know `app` reads as `NO_TASKS_REASON_NONE_FITS`.
+	NoTasksReason NoTasksReason `protobuf:"varint,15,opt,name=no_tasks_reason,json=noTasksReason,proto3,enum=novatrail.api.v1.NoTasksReason" json:"no_tasks_reason,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -653,6 +710,13 @@ func (x *SkillState) GetSolvedTasks() int32 {
 		return x.SolvedTasks
 	}
 	return 0
+}
+
+func (x *SkillState) GetNoTasksReason() NoTasksReason {
+	if x != nil {
+		return x.NoTasksReason
+	}
+	return NoTasksReason_NO_TASKS_REASON_UNSPECIFIED
 }
 
 // The state of an anchor skill of the shared taxonomy, as `learner-model` reads it from the skills
@@ -3264,7 +3328,7 @@ const file_novatrail_api_v1_progress_proto_rawDesc = "" +
 	"levelSetAt\x12\x1d\n" +
 	"\n" +
 	"pool_tasks\x18\x06 \x01(\x05R\tpoolTasks\x12!\n" +
-	"\fsolved_tasks\x18\a \x01(\x05R\vsolvedTasks\"\xf7\x04\n" +
+	"\fsolved_tasks\x18\a \x01(\x05R\vsolvedTasks\"\xc0\x05\n" +
 	"\n" +
 	"SkillState\x12\x14\n" +
 	"\x05skill\x18\x01 \x01(\tR\x05skill\x12%\n" +
@@ -3284,7 +3348,8 @@ const file_novatrail_api_v1_progress_proto_rawDesc = "" +
 	"\bno_tasks\x18\f \x01(\bR\anoTasks\x12\x1d\n" +
 	"\n" +
 	"pool_tasks\x18\r \x01(\x05R\tpoolTasks\x12!\n" +
-	"\fsolved_tasks\x18\x0e \x01(\x05R\vsolvedTasksB\v\n" +
+	"\fsolved_tasks\x18\x0e \x01(\x05R\vsolvedTasks\x12G\n" +
+	"\x0fno_tasks_reason\x18\x0f \x01(\x0e2\x1f.novatrail.api.v1.NoTasksReasonR\rnoTasksReasonB\v\n" +
 	"\t_estimateB\x0e\n" +
 	"\f_uncertaintyB\f\n" +
 	"\n" +
@@ -3487,7 +3552,11 @@ const file_novatrail_api_v1_progress_proto_rawDesc = "" +
 	"\vtrap_advice\x18\x03 \x01(\tR\n" +
 	"trapAdvice\x12#\n" +
 	"\rattempt_count\x18\x04 \x01(\x05R\fattemptCount\x12@\n" +
-	"\x0elast_closed_at\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\flastClosedAt*\x9e\x01\n" +
+	"\x0elast_closed_at\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\flastClosedAt*m\n" +
+	"\rNoTasksReason\x12\x1f\n" +
+	"\x1bNO_TASKS_REASON_UNSPECIFIED\x10\x00\x12\x1c\n" +
+	"\x18NO_TASKS_REASON_NEEDS_AI\x10\x01\x12\x1d\n" +
+	"\x19NO_TASKS_REASON_NONE_FITS\x10\x02*\x9e\x01\n" +
 	"\x12AnchorSkillHolding\x12$\n" +
 	" ANCHOR_SKILL_HOLDING_UNSPECIFIED\x10\x00\x12\x1d\n" +
 	"\x19ANCHOR_SKILL_HOLDING_HELD\x10\x01\x12!\n" +
@@ -3532,137 +3601,139 @@ func file_novatrail_api_v1_progress_proto_rawDescGZIP() []byte {
 	return file_novatrail_api_v1_progress_proto_rawDescData
 }
 
-var file_novatrail_api_v1_progress_proto_enumTypes = make([]protoimpl.EnumInfo, 4)
+var file_novatrail_api_v1_progress_proto_enumTypes = make([]protoimpl.EnumInfo, 5)
 var file_novatrail_api_v1_progress_proto_msgTypes = make([]protoimpl.MessageInfo, 35)
 var file_novatrail_api_v1_progress_proto_goTypes = []any{
-	(AnchorSkillHolding)(0),             // 0: novatrail.api.v1.AnchorSkillHolding
-	(AnchorSkillReason)(0),              // 1: novatrail.api.v1.AnchorSkillReason
-	(LetterOccasion)(0),                 // 2: novatrail.api.v1.LetterOccasion
-	(CriterionMark)(0),                  // 3: novatrail.api.v1.CriterionMark
-	(*GetSkillMapRequest)(nil),          // 4: novatrail.api.v1.GetSkillMapRequest
-	(*GetSkillMapResponse)(nil),         // 5: novatrail.api.v1.GetSkillMapResponse
-	(*SkillState)(nil),                  // 6: novatrail.api.v1.SkillState
-	(*AnchorSkillState)(nil),            // 7: novatrail.api.v1.AnchorSkillState
-	(*GetCognitiveMapRequest)(nil),      // 8: novatrail.api.v1.GetCognitiveMapRequest
-	(*GetCognitiveMapResponse)(nil),     // 9: novatrail.api.v1.GetCognitiveMapResponse
-	(*WindowStart)(nil),                 // 10: novatrail.api.v1.WindowStart
-	(*ModuleSkills)(nil),                // 11: novatrail.api.v1.ModuleSkills
-	(*GetAbilityProfileRequest)(nil),    // 12: novatrail.api.v1.GetAbilityProfileRequest
-	(*GetAbilityProfileResponse)(nil),   // 13: novatrail.api.v1.GetAbilityProfileResponse
-	(*ModuleAbility)(nil),               // 14: novatrail.api.v1.ModuleAbility
-	(*AbilityTrap)(nil),                 // 15: novatrail.api.v1.AbilityTrap
-	(*GetMapHistoryRequest)(nil),        // 16: novatrail.api.v1.GetMapHistoryRequest
-	(*GetMapHistoryResponse)(nil),       // 17: novatrail.api.v1.GetMapHistoryResponse
-	(*HistoryWeek)(nil),                 // 18: novatrail.api.v1.HistoryWeek
-	(*GoalItemSince)(nil),               // 19: novatrail.api.v1.GoalItemSince
-	(*GetIndicatorsRequest)(nil),        // 20: novatrail.api.v1.GetIndicatorsRequest
-	(*GetIndicatorsResponse)(nil),       // 21: novatrail.api.v1.GetIndicatorsResponse
-	(*GetPortraitLetterRequest)(nil),    // 22: novatrail.api.v1.GetPortraitLetterRequest
-	(*GetPortraitLetterResponse)(nil),   // 23: novatrail.api.v1.GetPortraitLetterResponse
-	(*WritePortraitLetterRequest)(nil),  // 24: novatrail.api.v1.WritePortraitLetterRequest
-	(*WritePortraitLetterResponse)(nil), // 25: novatrail.api.v1.WritePortraitLetterResponse
-	(*PortraitLetter)(nil),              // 26: novatrail.api.v1.PortraitLetter
-	(*LetterParagraph)(nil),             // 27: novatrail.api.v1.LetterParagraph
-	(*LetterPiece)(nil),                 // 28: novatrail.api.v1.LetterPiece
-	(*LetterBook)(nil),                  // 29: novatrail.api.v1.LetterBook
-	(*IndicatorCounts)(nil),             // 30: novatrail.api.v1.IndicatorCounts
-	(*GetProgressRequest)(nil),          // 31: novatrail.api.v1.GetProgressRequest
-	(*GetProgressResponse)(nil),         // 32: novatrail.api.v1.GetProgressResponse
-	(*LevelSetting)(nil),                // 33: novatrail.api.v1.LevelSetting
-	(*SetModuleLevelRequest)(nil),       // 34: novatrail.api.v1.SetModuleLevelRequest
-	(*SetModuleLevelResponse)(nil),      // 35: novatrail.api.v1.SetModuleLevelResponse
-	(*AttemptRecord)(nil),               // 36: novatrail.api.v1.AttemptRecord
-	(*EssayRecord)(nil),                 // 37: novatrail.api.v1.EssayRecord
-	(*RepeatingTrap)(nil),               // 38: novatrail.api.v1.RepeatingTrap
-	(Action)(0),                         // 39: novatrail.api.v1.Action
-	(*timestamppb.Timestamp)(nil),       // 40: google.protobuf.Timestamp
-	(*GoalItem)(nil),                    // 41: novatrail.api.v1.GoalItem
-	(Cause)(0),                          // 42: novatrail.api.v1.Cause
-	(*OwnKey)(nil),                      // 43: novatrail.api.v1.OwnKey
-	(*Outcome)(nil),                     // 44: novatrail.api.v1.Outcome
-	(CloseReason)(0),                    // 45: novatrail.api.v1.CloseReason
-	(ReasonCode)(0),                     // 46: novatrail.api.v1.ReasonCode
-	(SubmissionEnd)(0),                  // 47: novatrail.api.v1.SubmissionEnd
+	(NoTasksReason)(0),                  // 0: novatrail.api.v1.NoTasksReason
+	(AnchorSkillHolding)(0),             // 1: novatrail.api.v1.AnchorSkillHolding
+	(AnchorSkillReason)(0),              // 2: novatrail.api.v1.AnchorSkillReason
+	(LetterOccasion)(0),                 // 3: novatrail.api.v1.LetterOccasion
+	(CriterionMark)(0),                  // 4: novatrail.api.v1.CriterionMark
+	(*GetSkillMapRequest)(nil),          // 5: novatrail.api.v1.GetSkillMapRequest
+	(*GetSkillMapResponse)(nil),         // 6: novatrail.api.v1.GetSkillMapResponse
+	(*SkillState)(nil),                  // 7: novatrail.api.v1.SkillState
+	(*AnchorSkillState)(nil),            // 8: novatrail.api.v1.AnchorSkillState
+	(*GetCognitiveMapRequest)(nil),      // 9: novatrail.api.v1.GetCognitiveMapRequest
+	(*GetCognitiveMapResponse)(nil),     // 10: novatrail.api.v1.GetCognitiveMapResponse
+	(*WindowStart)(nil),                 // 11: novatrail.api.v1.WindowStart
+	(*ModuleSkills)(nil),                // 12: novatrail.api.v1.ModuleSkills
+	(*GetAbilityProfileRequest)(nil),    // 13: novatrail.api.v1.GetAbilityProfileRequest
+	(*GetAbilityProfileResponse)(nil),   // 14: novatrail.api.v1.GetAbilityProfileResponse
+	(*ModuleAbility)(nil),               // 15: novatrail.api.v1.ModuleAbility
+	(*AbilityTrap)(nil),                 // 16: novatrail.api.v1.AbilityTrap
+	(*GetMapHistoryRequest)(nil),        // 17: novatrail.api.v1.GetMapHistoryRequest
+	(*GetMapHistoryResponse)(nil),       // 18: novatrail.api.v1.GetMapHistoryResponse
+	(*HistoryWeek)(nil),                 // 19: novatrail.api.v1.HistoryWeek
+	(*GoalItemSince)(nil),               // 20: novatrail.api.v1.GoalItemSince
+	(*GetIndicatorsRequest)(nil),        // 21: novatrail.api.v1.GetIndicatorsRequest
+	(*GetIndicatorsResponse)(nil),       // 22: novatrail.api.v1.GetIndicatorsResponse
+	(*GetPortraitLetterRequest)(nil),    // 23: novatrail.api.v1.GetPortraitLetterRequest
+	(*GetPortraitLetterResponse)(nil),   // 24: novatrail.api.v1.GetPortraitLetterResponse
+	(*WritePortraitLetterRequest)(nil),  // 25: novatrail.api.v1.WritePortraitLetterRequest
+	(*WritePortraitLetterResponse)(nil), // 26: novatrail.api.v1.WritePortraitLetterResponse
+	(*PortraitLetter)(nil),              // 27: novatrail.api.v1.PortraitLetter
+	(*LetterParagraph)(nil),             // 28: novatrail.api.v1.LetterParagraph
+	(*LetterPiece)(nil),                 // 29: novatrail.api.v1.LetterPiece
+	(*LetterBook)(nil),                  // 30: novatrail.api.v1.LetterBook
+	(*IndicatorCounts)(nil),             // 31: novatrail.api.v1.IndicatorCounts
+	(*GetProgressRequest)(nil),          // 32: novatrail.api.v1.GetProgressRequest
+	(*GetProgressResponse)(nil),         // 33: novatrail.api.v1.GetProgressResponse
+	(*LevelSetting)(nil),                // 34: novatrail.api.v1.LevelSetting
+	(*SetModuleLevelRequest)(nil),       // 35: novatrail.api.v1.SetModuleLevelRequest
+	(*SetModuleLevelResponse)(nil),      // 36: novatrail.api.v1.SetModuleLevelResponse
+	(*AttemptRecord)(nil),               // 37: novatrail.api.v1.AttemptRecord
+	(*EssayRecord)(nil),                 // 38: novatrail.api.v1.EssayRecord
+	(*RepeatingTrap)(nil),               // 39: novatrail.api.v1.RepeatingTrap
+	(Action)(0),                         // 40: novatrail.api.v1.Action
+	(*timestamppb.Timestamp)(nil),       // 41: google.protobuf.Timestamp
+	(*GoalItem)(nil),                    // 42: novatrail.api.v1.GoalItem
+	(Cause)(0),                          // 43: novatrail.api.v1.Cause
+	(*OwnKey)(nil),                      // 44: novatrail.api.v1.OwnKey
+	(*Outcome)(nil),                     // 45: novatrail.api.v1.Outcome
+	(CloseReason)(0),                    // 46: novatrail.api.v1.CloseReason
+	(ReasonCode)(0),                     // 47: novatrail.api.v1.ReasonCode
+	(SubmissionEnd)(0),                  // 48: novatrail.api.v1.SubmissionEnd
 }
 var file_novatrail_api_v1_progress_proto_depIdxs = []int32{
-	39, // 0: novatrail.api.v1.GetSkillMapRequest.action:type_name -> novatrail.api.v1.Action
-	6,  // 1: novatrail.api.v1.GetSkillMapResponse.skills:type_name -> novatrail.api.v1.SkillState
-	7,  // 2: novatrail.api.v1.GetSkillMapResponse.anchor_skills:type_name -> novatrail.api.v1.AnchorSkillState
-	40, // 3: novatrail.api.v1.GetSkillMapResponse.level_set_at:type_name -> google.protobuf.Timestamp
-	40, // 4: novatrail.api.v1.SkillState.last_practiced_at:type_name -> google.protobuf.Timestamp
-	40, // 5: novatrail.api.v1.SkillState.review_date:type_name -> google.protobuf.Timestamp
-	0,  // 6: novatrail.api.v1.AnchorSkillState.holding:type_name -> novatrail.api.v1.AnchorSkillHolding
-	1,  // 7: novatrail.api.v1.AnchorSkillState.reason:type_name -> novatrail.api.v1.AnchorSkillReason
-	39, // 8: novatrail.api.v1.GetCognitiveMapRequest.action:type_name -> novatrail.api.v1.Action
-	11, // 9: novatrail.api.v1.GetCognitiveMapResponse.modules:type_name -> novatrail.api.v1.ModuleSkills
-	10, // 10: novatrail.api.v1.GetCognitiveMapResponse.window_start:type_name -> novatrail.api.v1.WindowStart
-	6,  // 11: novatrail.api.v1.ModuleSkills.skills:type_name -> novatrail.api.v1.SkillState
-	39, // 12: novatrail.api.v1.GetAbilityProfileRequest.action:type_name -> novatrail.api.v1.Action
-	14, // 13: novatrail.api.v1.GetAbilityProfileResponse.abilities:type_name -> novatrail.api.v1.ModuleAbility
-	15, // 14: novatrail.api.v1.ModuleAbility.hardest_trap:type_name -> novatrail.api.v1.AbilityTrap
-	39, // 15: novatrail.api.v1.GetMapHistoryRequest.action:type_name -> novatrail.api.v1.Action
-	18, // 16: novatrail.api.v1.GetMapHistoryResponse.weeks:type_name -> novatrail.api.v1.HistoryWeek
-	19, // 17: novatrail.api.v1.GetMapHistoryResponse.goal_items:type_name -> novatrail.api.v1.GoalItemSince
-	40, // 18: novatrail.api.v1.HistoryWeek.begins_at:type_name -> google.protobuf.Timestamp
-	11, // 19: novatrail.api.v1.HistoryWeek.modules:type_name -> novatrail.api.v1.ModuleSkills
-	41, // 20: novatrail.api.v1.GoalItemSince.item:type_name -> novatrail.api.v1.GoalItem
-	40, // 21: novatrail.api.v1.GoalItemSince.set_at:type_name -> google.protobuf.Timestamp
-	39, // 22: novatrail.api.v1.GetIndicatorsRequest.action:type_name -> novatrail.api.v1.Action
-	30, // 23: novatrail.api.v1.GetIndicatorsResponse.current:type_name -> novatrail.api.v1.IndicatorCounts
-	30, // 24: novatrail.api.v1.GetIndicatorsResponse.previous:type_name -> novatrail.api.v1.IndicatorCounts
-	30, // 25: novatrail.api.v1.GetIndicatorsResponse.weeks:type_name -> novatrail.api.v1.IndicatorCounts
-	40, // 26: novatrail.api.v1.GetIndicatorsResponse.longest_due_practiced_at:type_name -> google.protobuf.Timestamp
-	39, // 27: novatrail.api.v1.GetPortraitLetterRequest.action:type_name -> novatrail.api.v1.Action
-	26, // 28: novatrail.api.v1.GetPortraitLetterResponse.letter:type_name -> novatrail.api.v1.PortraitLetter
-	42, // 29: novatrail.api.v1.GetPortraitLetterResponse.closed:type_name -> novatrail.api.v1.Cause
-	40, // 30: novatrail.api.v1.GetPortraitLetterResponse.next_family_day:type_name -> google.protobuf.Timestamp
-	39, // 31: novatrail.api.v1.WritePortraitLetterRequest.action:type_name -> novatrail.api.v1.Action
-	2,  // 32: novatrail.api.v1.WritePortraitLetterRequest.occasion:type_name -> novatrail.api.v1.LetterOccasion
-	43, // 33: novatrail.api.v1.WritePortraitLetterRequest.own_key:type_name -> novatrail.api.v1.OwnKey
-	26, // 34: novatrail.api.v1.WritePortraitLetterResponse.letter:type_name -> novatrail.api.v1.PortraitLetter
-	44, // 35: novatrail.api.v1.WritePortraitLetterResponse.outcome:type_name -> novatrail.api.v1.Outcome
-	27, // 36: novatrail.api.v1.PortraitLetter.paragraphs:type_name -> novatrail.api.v1.LetterParagraph
-	29, // 37: novatrail.api.v1.PortraitLetter.books:type_name -> novatrail.api.v1.LetterBook
-	40, // 38: novatrail.api.v1.PortraitLetter.written_at:type_name -> google.protobuf.Timestamp
-	28, // 39: novatrail.api.v1.LetterParagraph.pieces:type_name -> novatrail.api.v1.LetterPiece
-	36, // 40: novatrail.api.v1.GetProgressResponse.attempts:type_name -> novatrail.api.v1.AttemptRecord
-	38, // 41: novatrail.api.v1.GetProgressResponse.repeating_traps:type_name -> novatrail.api.v1.RepeatingTrap
-	33, // 42: novatrail.api.v1.GetProgressResponse.level_settings:type_name -> novatrail.api.v1.LevelSetting
-	40, // 43: novatrail.api.v1.LevelSetting.set_at:type_name -> google.protobuf.Timestamp
-	40, // 44: novatrail.api.v1.SetModuleLevelResponse.level_set_at:type_name -> google.protobuf.Timestamp
-	45, // 45: novatrail.api.v1.AttemptRecord.close_reason:type_name -> novatrail.api.v1.CloseReason
-	40, // 46: novatrail.api.v1.AttemptRecord.begun_at:type_name -> google.protobuf.Timestamp
-	40, // 47: novatrail.api.v1.AttemptRecord.closed_at:type_name -> google.protobuf.Timestamp
-	40, // 48: novatrail.api.v1.AttemptRecord.chosen_at:type_name -> google.protobuf.Timestamp
-	37, // 49: novatrail.api.v1.AttemptRecord.essay_submissions:type_name -> novatrail.api.v1.EssayRecord
-	46, // 50: novatrail.api.v1.AttemptRecord.reason_code:type_name -> novatrail.api.v1.ReasonCode
-	40, // 51: novatrail.api.v1.EssayRecord.submitted_at:type_name -> google.protobuf.Timestamp
-	47, // 52: novatrail.api.v1.EssayRecord.end:type_name -> novatrail.api.v1.SubmissionEnd
-	3,  // 53: novatrail.api.v1.EssayRecord.criterion_marks:type_name -> novatrail.api.v1.CriterionMark
-	40, // 54: novatrail.api.v1.RepeatingTrap.last_closed_at:type_name -> google.protobuf.Timestamp
-	4,  // 55: novatrail.api.v1.ProgressService.GetSkillMap:input_type -> novatrail.api.v1.GetSkillMapRequest
-	8,  // 56: novatrail.api.v1.ProgressService.GetCognitiveMap:input_type -> novatrail.api.v1.GetCognitiveMapRequest
-	12, // 57: novatrail.api.v1.ProgressService.GetAbilityProfile:input_type -> novatrail.api.v1.GetAbilityProfileRequest
-	16, // 58: novatrail.api.v1.ProgressService.GetMapHistory:input_type -> novatrail.api.v1.GetMapHistoryRequest
-	20, // 59: novatrail.api.v1.ProgressService.GetIndicators:input_type -> novatrail.api.v1.GetIndicatorsRequest
-	22, // 60: novatrail.api.v1.ProgressService.GetPortraitLetter:input_type -> novatrail.api.v1.GetPortraitLetterRequest
-	24, // 61: novatrail.api.v1.ProgressService.WritePortraitLetter:input_type -> novatrail.api.v1.WritePortraitLetterRequest
-	31, // 62: novatrail.api.v1.ProgressService.GetProgress:input_type -> novatrail.api.v1.GetProgressRequest
-	34, // 63: novatrail.api.v1.ProgressService.SetModuleLevel:input_type -> novatrail.api.v1.SetModuleLevelRequest
-	5,  // 64: novatrail.api.v1.ProgressService.GetSkillMap:output_type -> novatrail.api.v1.GetSkillMapResponse
-	9,  // 65: novatrail.api.v1.ProgressService.GetCognitiveMap:output_type -> novatrail.api.v1.GetCognitiveMapResponse
-	13, // 66: novatrail.api.v1.ProgressService.GetAbilityProfile:output_type -> novatrail.api.v1.GetAbilityProfileResponse
-	17, // 67: novatrail.api.v1.ProgressService.GetMapHistory:output_type -> novatrail.api.v1.GetMapHistoryResponse
-	21, // 68: novatrail.api.v1.ProgressService.GetIndicators:output_type -> novatrail.api.v1.GetIndicatorsResponse
-	23, // 69: novatrail.api.v1.ProgressService.GetPortraitLetter:output_type -> novatrail.api.v1.GetPortraitLetterResponse
-	25, // 70: novatrail.api.v1.ProgressService.WritePortraitLetter:output_type -> novatrail.api.v1.WritePortraitLetterResponse
-	32, // 71: novatrail.api.v1.ProgressService.GetProgress:output_type -> novatrail.api.v1.GetProgressResponse
-	35, // 72: novatrail.api.v1.ProgressService.SetModuleLevel:output_type -> novatrail.api.v1.SetModuleLevelResponse
-	64, // [64:73] is the sub-list for method output_type
-	55, // [55:64] is the sub-list for method input_type
-	55, // [55:55] is the sub-list for extension type_name
-	55, // [55:55] is the sub-list for extension extendee
-	0,  // [0:55] is the sub-list for field type_name
+	40, // 0: novatrail.api.v1.GetSkillMapRequest.action:type_name -> novatrail.api.v1.Action
+	7,  // 1: novatrail.api.v1.GetSkillMapResponse.skills:type_name -> novatrail.api.v1.SkillState
+	8,  // 2: novatrail.api.v1.GetSkillMapResponse.anchor_skills:type_name -> novatrail.api.v1.AnchorSkillState
+	41, // 3: novatrail.api.v1.GetSkillMapResponse.level_set_at:type_name -> google.protobuf.Timestamp
+	41, // 4: novatrail.api.v1.SkillState.last_practiced_at:type_name -> google.protobuf.Timestamp
+	41, // 5: novatrail.api.v1.SkillState.review_date:type_name -> google.protobuf.Timestamp
+	0,  // 6: novatrail.api.v1.SkillState.no_tasks_reason:type_name -> novatrail.api.v1.NoTasksReason
+	1,  // 7: novatrail.api.v1.AnchorSkillState.holding:type_name -> novatrail.api.v1.AnchorSkillHolding
+	2,  // 8: novatrail.api.v1.AnchorSkillState.reason:type_name -> novatrail.api.v1.AnchorSkillReason
+	40, // 9: novatrail.api.v1.GetCognitiveMapRequest.action:type_name -> novatrail.api.v1.Action
+	12, // 10: novatrail.api.v1.GetCognitiveMapResponse.modules:type_name -> novatrail.api.v1.ModuleSkills
+	11, // 11: novatrail.api.v1.GetCognitiveMapResponse.window_start:type_name -> novatrail.api.v1.WindowStart
+	7,  // 12: novatrail.api.v1.ModuleSkills.skills:type_name -> novatrail.api.v1.SkillState
+	40, // 13: novatrail.api.v1.GetAbilityProfileRequest.action:type_name -> novatrail.api.v1.Action
+	15, // 14: novatrail.api.v1.GetAbilityProfileResponse.abilities:type_name -> novatrail.api.v1.ModuleAbility
+	16, // 15: novatrail.api.v1.ModuleAbility.hardest_trap:type_name -> novatrail.api.v1.AbilityTrap
+	40, // 16: novatrail.api.v1.GetMapHistoryRequest.action:type_name -> novatrail.api.v1.Action
+	19, // 17: novatrail.api.v1.GetMapHistoryResponse.weeks:type_name -> novatrail.api.v1.HistoryWeek
+	20, // 18: novatrail.api.v1.GetMapHistoryResponse.goal_items:type_name -> novatrail.api.v1.GoalItemSince
+	41, // 19: novatrail.api.v1.HistoryWeek.begins_at:type_name -> google.protobuf.Timestamp
+	12, // 20: novatrail.api.v1.HistoryWeek.modules:type_name -> novatrail.api.v1.ModuleSkills
+	42, // 21: novatrail.api.v1.GoalItemSince.item:type_name -> novatrail.api.v1.GoalItem
+	41, // 22: novatrail.api.v1.GoalItemSince.set_at:type_name -> google.protobuf.Timestamp
+	40, // 23: novatrail.api.v1.GetIndicatorsRequest.action:type_name -> novatrail.api.v1.Action
+	31, // 24: novatrail.api.v1.GetIndicatorsResponse.current:type_name -> novatrail.api.v1.IndicatorCounts
+	31, // 25: novatrail.api.v1.GetIndicatorsResponse.previous:type_name -> novatrail.api.v1.IndicatorCounts
+	31, // 26: novatrail.api.v1.GetIndicatorsResponse.weeks:type_name -> novatrail.api.v1.IndicatorCounts
+	41, // 27: novatrail.api.v1.GetIndicatorsResponse.longest_due_practiced_at:type_name -> google.protobuf.Timestamp
+	40, // 28: novatrail.api.v1.GetPortraitLetterRequest.action:type_name -> novatrail.api.v1.Action
+	27, // 29: novatrail.api.v1.GetPortraitLetterResponse.letter:type_name -> novatrail.api.v1.PortraitLetter
+	43, // 30: novatrail.api.v1.GetPortraitLetterResponse.closed:type_name -> novatrail.api.v1.Cause
+	41, // 31: novatrail.api.v1.GetPortraitLetterResponse.next_family_day:type_name -> google.protobuf.Timestamp
+	40, // 32: novatrail.api.v1.WritePortraitLetterRequest.action:type_name -> novatrail.api.v1.Action
+	3,  // 33: novatrail.api.v1.WritePortraitLetterRequest.occasion:type_name -> novatrail.api.v1.LetterOccasion
+	44, // 34: novatrail.api.v1.WritePortraitLetterRequest.own_key:type_name -> novatrail.api.v1.OwnKey
+	27, // 35: novatrail.api.v1.WritePortraitLetterResponse.letter:type_name -> novatrail.api.v1.PortraitLetter
+	45, // 36: novatrail.api.v1.WritePortraitLetterResponse.outcome:type_name -> novatrail.api.v1.Outcome
+	28, // 37: novatrail.api.v1.PortraitLetter.paragraphs:type_name -> novatrail.api.v1.LetterParagraph
+	30, // 38: novatrail.api.v1.PortraitLetter.books:type_name -> novatrail.api.v1.LetterBook
+	41, // 39: novatrail.api.v1.PortraitLetter.written_at:type_name -> google.protobuf.Timestamp
+	29, // 40: novatrail.api.v1.LetterParagraph.pieces:type_name -> novatrail.api.v1.LetterPiece
+	37, // 41: novatrail.api.v1.GetProgressResponse.attempts:type_name -> novatrail.api.v1.AttemptRecord
+	39, // 42: novatrail.api.v1.GetProgressResponse.repeating_traps:type_name -> novatrail.api.v1.RepeatingTrap
+	34, // 43: novatrail.api.v1.GetProgressResponse.level_settings:type_name -> novatrail.api.v1.LevelSetting
+	41, // 44: novatrail.api.v1.LevelSetting.set_at:type_name -> google.protobuf.Timestamp
+	41, // 45: novatrail.api.v1.SetModuleLevelResponse.level_set_at:type_name -> google.protobuf.Timestamp
+	46, // 46: novatrail.api.v1.AttemptRecord.close_reason:type_name -> novatrail.api.v1.CloseReason
+	41, // 47: novatrail.api.v1.AttemptRecord.begun_at:type_name -> google.protobuf.Timestamp
+	41, // 48: novatrail.api.v1.AttemptRecord.closed_at:type_name -> google.protobuf.Timestamp
+	41, // 49: novatrail.api.v1.AttemptRecord.chosen_at:type_name -> google.protobuf.Timestamp
+	38, // 50: novatrail.api.v1.AttemptRecord.essay_submissions:type_name -> novatrail.api.v1.EssayRecord
+	47, // 51: novatrail.api.v1.AttemptRecord.reason_code:type_name -> novatrail.api.v1.ReasonCode
+	41, // 52: novatrail.api.v1.EssayRecord.submitted_at:type_name -> google.protobuf.Timestamp
+	48, // 53: novatrail.api.v1.EssayRecord.end:type_name -> novatrail.api.v1.SubmissionEnd
+	4,  // 54: novatrail.api.v1.EssayRecord.criterion_marks:type_name -> novatrail.api.v1.CriterionMark
+	41, // 55: novatrail.api.v1.RepeatingTrap.last_closed_at:type_name -> google.protobuf.Timestamp
+	5,  // 56: novatrail.api.v1.ProgressService.GetSkillMap:input_type -> novatrail.api.v1.GetSkillMapRequest
+	9,  // 57: novatrail.api.v1.ProgressService.GetCognitiveMap:input_type -> novatrail.api.v1.GetCognitiveMapRequest
+	13, // 58: novatrail.api.v1.ProgressService.GetAbilityProfile:input_type -> novatrail.api.v1.GetAbilityProfileRequest
+	17, // 59: novatrail.api.v1.ProgressService.GetMapHistory:input_type -> novatrail.api.v1.GetMapHistoryRequest
+	21, // 60: novatrail.api.v1.ProgressService.GetIndicators:input_type -> novatrail.api.v1.GetIndicatorsRequest
+	23, // 61: novatrail.api.v1.ProgressService.GetPortraitLetter:input_type -> novatrail.api.v1.GetPortraitLetterRequest
+	25, // 62: novatrail.api.v1.ProgressService.WritePortraitLetter:input_type -> novatrail.api.v1.WritePortraitLetterRequest
+	32, // 63: novatrail.api.v1.ProgressService.GetProgress:input_type -> novatrail.api.v1.GetProgressRequest
+	35, // 64: novatrail.api.v1.ProgressService.SetModuleLevel:input_type -> novatrail.api.v1.SetModuleLevelRequest
+	6,  // 65: novatrail.api.v1.ProgressService.GetSkillMap:output_type -> novatrail.api.v1.GetSkillMapResponse
+	10, // 66: novatrail.api.v1.ProgressService.GetCognitiveMap:output_type -> novatrail.api.v1.GetCognitiveMapResponse
+	14, // 67: novatrail.api.v1.ProgressService.GetAbilityProfile:output_type -> novatrail.api.v1.GetAbilityProfileResponse
+	18, // 68: novatrail.api.v1.ProgressService.GetMapHistory:output_type -> novatrail.api.v1.GetMapHistoryResponse
+	22, // 69: novatrail.api.v1.ProgressService.GetIndicators:output_type -> novatrail.api.v1.GetIndicatorsResponse
+	24, // 70: novatrail.api.v1.ProgressService.GetPortraitLetter:output_type -> novatrail.api.v1.GetPortraitLetterResponse
+	26, // 71: novatrail.api.v1.ProgressService.WritePortraitLetter:output_type -> novatrail.api.v1.WritePortraitLetterResponse
+	33, // 72: novatrail.api.v1.ProgressService.GetProgress:output_type -> novatrail.api.v1.GetProgressResponse
+	36, // 73: novatrail.api.v1.ProgressService.SetModuleLevel:output_type -> novatrail.api.v1.SetModuleLevelResponse
+	65, // [65:74] is the sub-list for method output_type
+	56, // [56:65] is the sub-list for method input_type
+	56, // [56:56] is the sub-list for extension type_name
+	56, // [56:56] is the sub-list for extension extendee
+	0,  // [0:56] is the sub-list for field type_name
 }
 
 func init() { file_novatrail_api_v1_progress_proto_init() }
@@ -3684,7 +3755,7 @@ func file_novatrail_api_v1_progress_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_novatrail_api_v1_progress_proto_rawDesc), len(file_novatrail_api_v1_progress_proto_rawDesc)),
-			NumEnums:      4,
+			NumEnums:      5,
 			NumMessages:   35,
 			NumExtensions: 0,
 			NumServices:   1,

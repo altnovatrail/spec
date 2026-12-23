@@ -940,7 +940,10 @@ type Profile struct {
 	// The deactivation of a child's profile on its own: absent while it has none. A profile of a
 	// deactivated account is deactivated with it, as `Account.deactivation` says, and keeps this
 	// field as it was, so that the account's return leaves a profile deactivated before deactivated.
-	Deactivation  *Deactivation `protobuf:"bytes,20,opt,name=deactivation,proto3" json:"deactivation,omitempty"`
+	Deactivation *Deactivation `protobuf:"bytes,20,opt,name=deactivation,proto3" json:"deactivation,omitempty"`
+	// Whether every task of a module with answer options is answered by a tap alone, with no writing:
+	// an adult turns it on in the section for adults. False on a new profile. It goes to no AI.
+	AnswerByTap   bool `protobuf:"varint,21,opt,name=answer_by_tap,json=answerByTap,proto3" json:"answer_by_tap,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1113,6 +1116,13 @@ func (x *Profile) GetDeactivation() *Deactivation {
 		return x.Deactivation
 	}
 	return nil
+}
+
+func (x *Profile) GetAnswerByTap() bool {
+	if x != nil {
+		return x.AnswerByTap
+	}
+	return false
 }
 
 // The consent of a profile.
@@ -1320,7 +1330,9 @@ type ProfileSettings struct {
 	// ignores it.
 	AskBeforeShowing *bool `protobuf:"varint,7,opt,name=ask_before_showing,json=askBeforeShowing,proto3,oneof" json:"ask_before_showing,omitempty"`
 	// The hint mode: `HINT_MODE_UNSPECIFIED` leaves it as it is.
-	HintMode      HintMode `protobuf:"varint,8,opt,name=hint_mode,json=hintMode,proto3,enum=novatrail.api.v1.HintMode" json:"hint_mode,omitempty"`
+	HintMode HintMode `protobuf:"varint,8,opt,name=hint_mode,json=hintMode,proto3,enum=novatrail.api.v1.HintMode" json:"hint_mode,omitempty"`
+	// Whether tasks with answer options are answered by a tap alone: absent leaves it as it is.
+	AnswerByTap   *bool `protobuf:"varint,9,opt,name=answer_by_tap,json=answerByTap,proto3,oneof" json:"answer_by_tap,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1409,6 +1421,13 @@ func (x *ProfileSettings) GetHintMode() HintMode {
 		return x.HintMode
 	}
 	return HintMode_HINT_MODE_UNSPECIFIED
+}
+
+func (x *ProfileSettings) GetAnswerByTap() bool {
+	if x != nil && x.AnswerByTap != nil {
+		return *x.AnswerByTap
+	}
+	return false
 }
 
 // A consent for a child: what `api` records before the child's profile exists.
@@ -4561,7 +4580,7 @@ const file_novatrail_api_v1_account_proto_rawDesc = "" +
 	"\fdeactivation\x18\x05 \x01(\v2\x1e.novatrail.api.v1.DeactivationR\fdeactivation\"\x90\x01\n" +
 	"\fDeactivation\x12A\n" +
 	"\x0edeactivated_at\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampR\rdeactivatedAt\x12=\n" +
-	"\fdeletion_due\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\vdeletionDue\"\xd1\a\n" +
+	"\fdeletion_due\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\vdeletionDue\"\xf5\a\n" +
 	"\aProfile\x12\x1d\n" +
 	"\n" +
 	"profile_id\x18\x01 \x01(\tR\tprofileId\x12\x14\n" +
@@ -4584,7 +4603,8 @@ const file_novatrail_api_v1_account_proto_rawDesc = "" +
 	"\thint_mode\x18\x11 \x01(\x0e2\x1a.novatrail.api.v1.HintModeR\bhintMode\x12*\n" +
 	"\x04goal\x18\x12 \x01(\v2\x16.novatrail.api.v1.GoalR\x04goal\x126\n" +
 	"\tgoal_ends\x18\x13 \x03(\v2\x19.novatrail.api.v1.GoalEndR\bgoalEnds\x12B\n" +
-	"\fdeactivation\x18\x14 \x01(\v2\x1e.novatrail.api.v1.DeactivationR\fdeactivationB\x15\n" +
+	"\fdeactivation\x18\x14 \x01(\v2\x1e.novatrail.api.v1.DeactivationR\fdeactivation\x12\"\n" +
+	"\ranswer_by_tap\x18\x15 \x01(\bR\vanswerByTapB\x15\n" +
 	"\x13_interface_languageB\b\n" +
 	"\x06_grade\"\xec\x01\n" +
 	"\x0eProfileConsent\x124\n" +
@@ -4598,7 +4618,7 @@ const file_novatrail_api_v1_account_proto_rawDesc = "" +
 	"\aenabled\x18\x01 \x01(\bH\x00R\aenabled\x88\x01\x01\x124\n" +
 	"\x05speed\x18\x02 \x01(\x0e2\x1e.novatrail.api.v1.VoicingSpeedR\x05speedB\n" +
 	"\n" +
-	"\b_enabled\"\xcd\x03\n" +
+	"\b_enabled\"\x88\x04\n" +
 	"\x0fProfileSettings\x12!\n" +
 	"\tpseudonym\x18\x01 \x01(\tH\x00R\tpseudonym\x88\x01\x01\x12\x1b\n" +
 	"\x06avatar\x18\x02 \x01(\tH\x01R\x06avatar\x88\x01\x01\x123\n" +
@@ -4607,13 +4627,15 @@ const file_novatrail_api_v1_account_proto_rawDesc = "" +
 	"\x12interface_language\x18\x05 \x01(\tH\x02R\x11interfaceLanguage\x88\x01\x01\x12\x19\n" +
 	"\x05grade\x18\x06 \x01(\x05H\x03R\x05grade\x88\x01\x01\x121\n" +
 	"\x12ask_before_showing\x18\a \x01(\bH\x04R\x10askBeforeShowing\x88\x01\x01\x127\n" +
-	"\thint_mode\x18\b \x01(\x0e2\x1a.novatrail.api.v1.HintModeR\bhintModeB\f\n" +
+	"\thint_mode\x18\b \x01(\x0e2\x1a.novatrail.api.v1.HintModeR\bhintMode\x12'\n" +
+	"\ranswer_by_tap\x18\t \x01(\bH\x05R\vanswerByTap\x88\x01\x01B\f\n" +
 	"\n" +
 	"_pseudonymB\t\n" +
 	"\a_avatarB\x15\n" +
 	"\x13_interface_languageB\b\n" +
 	"\x06_gradeB\x15\n" +
-	"\x13_ask_before_showing\"\xe3\x02\n" +
+	"\x13_ask_before_showingB\x10\n" +
+	"\x0e_answer_by_tap\"\xe3\x02\n" +
 	"\fChildConsent\x12\x1d\n" +
 	"\n" +
 	"consent_id\x18\x01 \x01(\tR\tconsentId\x12!\n" +

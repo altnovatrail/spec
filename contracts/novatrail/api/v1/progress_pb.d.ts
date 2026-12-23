@@ -284,6 +284,14 @@ export declare type SkillState = Message<"novatrail.api.v1.SkillState"> & {
    * @generated from field: int32 solved_tasks = 14;
    */
   solvedTasks: number;
+
+  /**
+   * Why the skill has no tasks for the profile, while `no_tasks` is true; unspecified else, and a
+   * reason its build does not know `app` reads as `NO_TASKS_REASON_NONE_FITS`.
+   *
+   * @generated from field: novatrail.api.v1.NoTasksReason no_tasks_reason = 15;
+   */
+  noTasksReason: NoTasksReason;
 };
 
 /**
@@ -1825,6 +1833,40 @@ export declare type RepeatingTrap = Message<"novatrail.api.v1.RepeatingTrap"> & 
  * Use `create(RepeatingTrapSchema)` to create a new message.
  */
 export declare const RepeatingTrapSchema: GenMessage<RepeatingTrap>;
+
+/**
+ * Why a skill has no tasks for a profile.
+ *
+ * @generated from enum novatrail.api.v1.NoTasksReason
+ */
+export enum NoTasksReason {
+  /**
+   * Not named: the skill has tasks.
+   *
+   * @generated from enum value: NO_TASKS_REASON_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * Tasks that suit the learner are there, but only the tutor's AI can check them, and it is not
+   * admitted for the profile.
+   *
+   * @generated from enum value: NO_TASKS_REASON_NEEDS_AI = 1;
+   */
+  NEEDS_AI = 1,
+
+  /**
+   * The module's current version has no task of the skill for the profile's age category.
+   *
+   * @generated from enum value: NO_TASKS_REASON_NONE_FITS = 2;
+   */
+  NONE_FITS = 2,
+}
+
+/**
+ * Describes the enum novatrail.api.v1.NoTasksReason.
+ */
+export declare const NoTasksReasonSchema: GenEnum<NoTasksReason>;
 
 /**
  * Whether a learner holds an anchor skill. A value its build does not know `app` reads as

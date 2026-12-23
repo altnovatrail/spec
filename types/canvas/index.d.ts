@@ -127,6 +127,13 @@ export interface PaperTask {
    */
   readonly options?: readonly string[];
   /**
+   * Whether the options stand open as the paper comes, with no button to open them, for a learner
+   * who answers by a tap alone; absent is `false`, and they wait behind their button. `true` on a
+   * paper of the same `statement` opens them, and `false` on it shuts none that are open. Given
+   * without options, or not a boolean, it is a TypeError.
+   */
+  readonly optionsOpen?: boolean;
+  /**
    * The area of the learner's goal that the engine chose a task of a module toward, as the consumer
    * words it in the element's language: "To the goal · Logic and reasoning"; absent for a task chosen
    * toward none. The element draws it on the sign after the sign's words and a "·", in `#0058B8`,

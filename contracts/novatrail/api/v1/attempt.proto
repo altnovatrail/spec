@@ -82,9 +82,12 @@ service AttemptService {
   // `rung` is not the attempt's rung, with the attempt's rung, `CAUSE_NO_RUNG` before the first wrong answer,
   // `CAUSE_NO_MORE_WORDS` on the last rung, `CAUSE_ATTEMPT_CLOSED`, `CAUSE_KEY_NOT_FOR_PROFILE`,
   // `CAUSE_KEY_ALREADY_USED` and `CAUSE_STILL_GOING`; on platform AI, on a task of a module,
-  // `CAUSE_QUOTA`, `CAUSE_PLATFORM_LIMIT` and `CAUSE_NOT_ADMITTED` too, and the rung stays as
-  // it was. A call of AI that gives no words is no refusal: the rung is raised, and the answer
-  // holds its fallback text and names the outcome. A repeat with the same idempotency key gets the
+  // `CAUSE_QUOTA` and `CAUSE_PLATFORM_LIMIT` too, and the rung stays as it was. A call of AI that
+  // gives no words is no refusal: the rung is raised, and the answer holds its fallback text and
+  // names the outcome. Where no model is admitted to word a task of a module's hint, on either
+  // route, no call is made: the answer raises the attempt to the last rung at once, with its
+  // fallback text — the module's simpler case — and the outcome `CAUSE_NOT_ADMITTED`, since the
+  // rungs between would repeat the words the learner reads. A repeat with the same idempotency key gets the
   // words the attempt keeps, with no AI and no marks.
   rpc RaiseRung(RaiseRungRequest) returns (RaiseRungResponse);
   // Asks for the tutor's words after a correct answer, sending the work again, on the attempt that

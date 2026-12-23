@@ -326,6 +326,7 @@ export const checking: boolean = sheet.optionChecking;
 sheet.optionVerdicts = ["wrong", null, null];
 // The last answer: the options left, the band blue under its pips and app's words; then spent.
 sheet.paper = { statement, source: "module", options: ["18", "12"] };
+sheet.paper = { statement, source: "module", options: ["18", "12"], optionsOpen: true };
 sheet.optionTries = { state: "last", tries: 2, line: "One more try — the last one" };
 sheet.optionVerdicts = ["not_yet", null];
 sheet.optionTries = { state: "spent", tries: 2, line: "No tries left" };

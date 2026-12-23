@@ -243,6 +243,20 @@ message SkillState {
   // equals `pool_tasks`, above 0, the skill is mastered, as `mastery_band` says: so a task with
   // options, which closes correct after wrong tries too, counts toward it as any task solved.
   int32 solved_tasks = 14;
+  // Why the skill has no tasks for the profile, while `no_tasks` is true; unspecified else, and a
+  // reason its build does not know `app` reads as `NO_TASKS_REASON_NONE_FITS`.
+  NoTasksReason no_tasks_reason = 15;
+}
+
+// Why a skill has no tasks for a profile.
+enum NoTasksReason {
+  // Not named: the skill has tasks.
+  NO_TASKS_REASON_UNSPECIFIED = 0;
+  // Tasks that suit the learner are there, but only the tutor's AI can check them, and it is not
+  // admitted for the profile.
+  NO_TASKS_REASON_NEEDS_AI = 1;
+  // The module's current version has no task of the skill for the profile's age category.
+  NO_TASKS_REASON_NONE_FITS = 2;
 }
 
 // The state of an anchor skill of the shared taxonomy, as `learner-model` reads it from the skills

@@ -6,14 +6,14 @@ import (
 	"github.com/altnovatrail/spec/types/admissionv0"
 	"github.com/altnovatrail/spec/types/consentagev1"
 	"github.com/altnovatrail/spec/types/deploymentv2"
-	"github.com/altnovatrail/spec/types/exportv13"
+	"github.com/altnovatrail/spec/types/exportv14"
 	"github.com/altnovatrail/spec/types/formatv0"
 	"github.com/altnovatrail/spec/types/formatv0/open"
 	"github.com/altnovatrail/spec/types/legalv3"
 )
 
 // typesByName gives a new value of each type of formatv0, of open, of admissionv0, of deploymentv2,
-// of legalv3, of consentagev1 and of exportv13, by its name in the corpus.
+// of legalv3, of consentagev1 and of exportv14, by its name in the corpus.
 var typesByName = map[string]func() any{
 	"admissionv0.AdmissionTable":  func() any { return new(admissionv0.AdmissionTable) },
 	"admissionv0.AnswerVector":    func() any { return new(admissionv0.AnswerVector) },
@@ -22,13 +22,13 @@ var typesByName = map[string]func() any{
 	"consentagev1.ReadingVector":  func() any { return new(consentagev1.ReadingVector) },
 	"deploymentv2.Deployment":     func() any { return new(deploymentv2.Deployment) },
 	"deploymentv2.ReadingVector":  func() any { return new(deploymentv2.ReadingVector) },
-	"exportv13.Account":           func() any { return new(exportv13.Account) },
-	"exportv13.Device":            func() any { return new(exportv13.Device) },
-	"exportv13.Manifest":          func() any { return new(exportv13.Manifest) },
-	"exportv13.Paper":             func() any { return new(exportv13.Paper) },
-	"exportv13.Profile":           func() any { return new(exportv13.Profile) },
-	"exportv13.ReadingVector":     func() any { return new(exportv13.ReadingVector) },
-	"exportv13.Work":              func() any { return new(exportv13.Work) },
+	"exportv14.Account":           func() any { return new(exportv14.Account) },
+	"exportv14.Device":            func() any { return new(exportv14.Device) },
+	"exportv14.Manifest":          func() any { return new(exportv14.Manifest) },
+	"exportv14.Paper":             func() any { return new(exportv14.Paper) },
+	"exportv14.Profile":           func() any { return new(exportv14.Profile) },
+	"exportv14.ReadingVector":     func() any { return new(exportv14.ReadingVector) },
+	"exportv14.Work":              func() any { return new(exportv14.Work) },
 	"formatv0.AnchorTitles":       func() any { return new(formatv0.AnchorTitles) },
 	"formatv0.Areas":              func() any { return new(formatv0.Areas) },
 	"formatv0.CanonicalView":      func() any { return new(formatv0.CanonicalView) },

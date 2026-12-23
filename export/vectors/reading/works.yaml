@@ -3,13 +3,13 @@
 cases:
   - files:
       manifest.json:
-        format: 13
+        format: 14
         scope: "profile"
         built_at: "2026-11-10T09:30:00Z"
         app_version: "0.1.0"
-        api_format: "13"
+        api_format: "14"
       api/profiles/p-1.json:
-        format: 13
+        format: 14
         profile_id: "p-1"
         owner: false
         pseudonym: "Comet"
@@ -22,6 +22,7 @@ cases:
             speed: "normal"
         default_mode: "by_steps"
         hint_mode: "show_where"
+        answer_by_tap: false
         ask_before_showing: false
         active_on: "2026-11-10"
         consent:
@@ -138,7 +139,7 @@ cases:
 
         syntax = \"proto3\";\n"
       device/p-1.json:
-        format: 13
+        format: 14
         profile_id: "p-1"
         attempts:
           - attempt_id: "attempt-2"
@@ -160,13 +161,13 @@ cases:
       - "works/p-1/attempt-1.json"
   - files:
       manifest.json:
-        format: 13
+        format: 14
         scope: "profile"
         built_at: "2026-11-10T09:30:00Z"
         app_version: "0.1.0"
-        api_format: "13"
+        api_format: "14"
       api/profiles/p-1.json:
-        format: 13
+        format: 14
         profile_id: "p-1"
         owner: false
         pseudonym: "Comet"
@@ -179,6 +180,7 @@ cases:
             speed: "normal"
         default_mode: "by_steps"
         hint_mode: "show_where"
+        answer_by_tap: false
         ask_before_showing: false
         active_on: "2026-11-10"
         consent:
@@ -295,7 +297,7 @@ cases:
 
         syntax = \"proto3\";\n"
       device/p-1.json:
-        format: 13
+        format: 14
         profile_id: "p-1"
         attempts:
           - attempt_id: "attempt-2"
@@ -313,7 +315,7 @@ cases:
             submissions: []
         lessons: []
       works/p-1/attempt-1.json:
-        format: 13
+        format: 14
         profile_id: "p-1"
         attempt_id: "attempt-9"
         kind: "drawing"
@@ -338,13 +340,13 @@ cases:
       - "works/p-1/attempt-1.json#stored_at"
   - files:
       manifest.json:
-        format: 13
+        format: 14
         scope: "profile"
         built_at: "2026-11-10T09:30:00Z"
         app_version: "0.1.0"
-        api_format: "13"
+        api_format: "14"
       api/profiles/p-1.json:
-        format: 13
+        format: 14
         profile_id: "p-1"
         owner: false
         pseudonym: "Comet"
@@ -357,6 +359,7 @@ cases:
             speed: "normal"
         default_mode: "by_steps"
         hint_mode: "show_where"
+        answer_by_tap: false
         ask_before_showing: false
         active_on: "2026-11-10"
         consent:
@@ -464,7 +467,7 @@ cases:
 
         syntax = \"proto3\";\n"
       device/p-1.json:
-        format: 13
+        format: 14
         profile_id: "p-1"
         attempts:
           - attempt_id: "attempt-2"
@@ -482,7 +485,7 @@ cases:
             submissions: []
         lessons: []
       works/p-1/attempt-1.json:
-        format: 13
+        format: 14
         profile_id: "p-1"
         attempt_id: "attempt-1"
         kind: "handwriting"
@@ -501,7 +504,7 @@ cases:
         submissions: []
         picture: "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=="
       works/p-9/attempt-1.json:
-        format: 13
+        format: 14
         profile_id: "p-9"
         attempt_id: "attempt-1"
         kind: "handwriting"
@@ -525,13 +528,13 @@ cases:
       - "works/p-9/attempt-1.json"
   - files:
       manifest.json:
-        format: 13
+        format: 14
         scope: "profile"
         built_at: "2026-11-10T09:30:00Z"
         app_version: "0.1.0"
-        api_format: "13"
+        api_format: "14"
       api/profiles/p-1.json:
-        format: 13
+        format: 14
         profile_id: "p-1"
         owner: false
         pseudonym: "Comet"
@@ -544,6 +547,7 @@ cases:
             speed: "normal"
         default_mode: "by_steps"
         hint_mode: "show_where"
+        answer_by_tap: false
         ask_before_showing: false
         active_on: "2026-11-10"
         consent:
@@ -664,7 +668,7 @@ cases:
 
         syntax = \"proto3\";\n"
       device/p-1.json:
-        format: 13
+        format: 14
         profile_id: "p-1"
         attempts:
           - attempt_id: "attempt-2"
@@ -682,7 +686,7 @@ cases:
             submissions: []
         lessons: []
       works/p-1/attempt-1.json:
-        format: 13
+        format: 14
         profile_id: "p-1"
         attempt_id: "attempt-1"
         kind: "handwriting"

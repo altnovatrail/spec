@@ -687,9 +687,21 @@ type AttemptStart struct {
 	// device. `api` draws it from a cryptographically secure source when the attempt begins and
 	// keeps it with the attempt, so every read of the attempt gives the same. Empty for a task on no
 	// widget.
-	WidgetSeed    string `protobuf:"bytes,7,opt,name=widget_seed,json=widgetSeed,proto3" json:"widget_seed,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	WidgetSeed string `protobuf:"bytes,7,opt,name=widget_seed,json=widgetSeed,proto3" json:"widget_seed,omitempty"`
+	// The answer goes by a tap of `answer_options` alone: `app` asks for no writing and sends no work,
+	// as on a slot bound `choice`. True on a task with answer options whose slot is not bound
+	// `choice`, when no AI can read its sheet at this request — none is admitted for the profile's
+	// age category on the route of the request, or platform AI is closed by the quota or its
+	// provider's limit —, or when the profile's `answer_by_tap` is on. `api` works it out at every
+	// read and keeps none of it, so an attempt begun before the admission or the setting changed
+	// follows the change at its next read. A tap of an option is taken whatever the field says.
+	ByTap bool `protobuf:"varint,8,opt,name=by_tap,json=byTap,proto3" json:"by_tap,omitempty"`
+	// No model may word the tutor's hints for the profile on the route of the request: `app` offers
+	// no "explain differently" on the attempt. The quota and the provider's limit, which open again,
+	// do not set it.
+	WordsNotAdmitted bool `protobuf:"varint,9,opt,name=words_not_admitted,json=wordsNotAdmitted,proto3" json:"words_not_admitted,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *AttemptStart) Reset() {
@@ -771,6 +783,20 @@ func (x *AttemptStart) GetWidgetSeed() string {
 	return ""
 }
 
+func (x *AttemptStart) GetByTap() bool {
+	if x != nil {
+		return x.ByTap
+	}
+	return false
+}
+
+func (x *AttemptStart) GetWordsNotAdmitted() bool {
+	if x != nil {
+		return x.WordsNotAdmitted
+	}
+	return false
+}
+
 // A request for the open attempt.
 type GetOpenAttemptRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -785,6 +811,10 @@ type GetOpenAttemptRequest struct {
 	// language they were written in. Empty: the module's explanation language. A tag that is not
 	// well-formed gets `invalid_argument` with no `Refusal`. `api` keeps none of it.
 	ScreenLanguage string `protobuf:"bytes,3,opt,name=screen_language,json=screenLanguage,proto3" json:"screen_language,omitempty"`
+	// The provider of the learner's own key, by its code in the admission table, without the key, as
+	// `BeginAttemptRequest.own_key_provider`: by its route `api` works out `AttemptStart.by_tap` and
+	// `words_not_admitted`. Empty when platform AI checks the task.
+	OwnKeyProvider string `protobuf:"bytes,4,opt,name=own_key_provider,json=ownKeyProvider,proto3" json:"own_key_provider,omitempty"`
 	unknownFields  protoimpl.UnknownFields
 	sizeCache      protoimpl.SizeCache
 }
@@ -836,6 +866,13 @@ func (x *GetOpenAttemptRequest) GetAttemptId() string {
 func (x *GetOpenAttemptRequest) GetScreenLanguage() string {
 	if x != nil {
 		return x.ScreenLanguage
+	}
+	return ""
+}
+
+func (x *GetOpenAttemptRequest) GetOwnKeyProvider() string {
+	if x != nil {
+		return x.OwnKeyProvider
 	}
 	return ""
 }
@@ -1948,7 +1985,7 @@ const file_novatrail_api_v1_learning_proto_rawDesc = "" +
 	"\aattempt\x18\x01 \x01(\v2\x1e.novatrail.api.v1.AttemptStartR\aattempt\"L\n" +
 	"\fSegmentPlace\x12\"\n" +
 	"\rlesson_run_id\x18\x01 \x01(\tR\vlessonRunId\x12\x18\n" +
-	"\asegment\x18\x02 \x01(\x05R\asegment\"\xa3\x02\n" +
+	"\asegment\x18\x02 \x01(\x05R\asegment\"\xe8\x02\n" +
 	"\fAttemptStart\x12\x1d\n" +
 	"\n" +
 	"attempt_id\x18\x01 \x01(\tR\tattemptId\x12.\n" +
@@ -1958,13 +1995,16 @@ const file_novatrail_api_v1_learning_proto_rawDesc = "" +
 	"\x0eanswer_options\x18\x05 \x03(\tR\ranswerOptions\x12\x1b\n" +
 	"\tskill_ids\x18\x06 \x03(\tR\bskillIds\x12\x1f\n" +
 	"\vwidget_seed\x18\a \x01(\tR\n" +
-	"widgetSeed\"~\n" +
+	"widgetSeed\x12\x15\n" +
+	"\x06by_tap\x18\b \x01(\bR\x05byTap\x12,\n" +
+	"\x12words_not_admitted\x18\t \x01(\bR\x10wordsNotAdmitted\"\xa8\x01\n" +
 	"\x15GetOpenAttemptRequest\x12\x1d\n" +
 	"\n" +
 	"profile_id\x18\x01 \x01(\tR\tprofileId\x12\x1d\n" +
 	"\n" +
 	"attempt_id\x18\x02 \x01(\tR\tattemptId\x12'\n" +
-	"\x0fscreen_language\x18\x03 \x01(\tR\x0escreenLanguage\"Q\n" +
+	"\x0fscreen_language\x18\x03 \x01(\tR\x0escreenLanguage\x12(\n" +
+	"\x10own_key_provider\x18\x04 \x01(\tR\x0eownKeyProvider\"Q\n" +
 	"\x16GetOpenAttemptResponse\x127\n" +
 	"\aattempt\x18\x01 \x01(\v2\x1d.novatrail.api.v1.OpenAttemptR\aattempt\"\xb5\x04\n" +
 	"\vOpenAttempt\x124\n" +

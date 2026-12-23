@@ -391,6 +391,9 @@ message Profile {
   // deactivated account is deactivated with it, as `Account.deactivation` says, and keeps this
   // field as it was, so that the account's return leaves a profile deactivated before deactivated.
   Deactivation deactivation = 20;
+  // Whether every task of a module with answer options is answered by a tap alone, with no writing:
+  // an adult turns it on in the section for adults. False on a new profile. It goes to no AI.
+  bool answer_by_tap = 21;
 }
 
 // The consent of a profile.
@@ -509,6 +512,8 @@ message ProfileSettings {
   optional bool ask_before_showing = 7;
   // The hint mode: `HINT_MODE_UNSPECIFIED` leaves it as it is.
   HintMode hint_mode = 8;
+  // Whether tasks with answer options are answered by a tap alone: absent leaves it as it is.
+  optional bool answer_by_tap = 9;
 }
 
 // The hint mode of a profile.

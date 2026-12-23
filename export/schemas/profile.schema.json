@@ -1,12 +1,12 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/spec/export/13/profile.schema.json",
+  "$id": "https://altnovatrail.github.io/spec/export/14/profile.schema.json",
   "title": "Profile",
   "description": "A profile and every record of it, api/profiles/<id>.json.",
   "type": "object",
   "properties": {
     "format": {
-      "const": 13,
+      "const": 14,
       "description": "The version of the part, the integer in export/VERSION."
     },
     "profile_id": {
@@ -64,6 +64,10 @@
         "show_where"
       ],
       "description": "The hint mode: whether a task gets the line marker under the line of the first mistake with the words of a rung, \"show_where\", or the words alone, \"questions_only\"."
+    },
+    "answer_by_tap": {
+      "type": "boolean",
+      "description": "Whether tasks with answer options are answered by a tap alone, as an adult set it."
     },
     "interface_language": {
       "type": "string",
@@ -226,6 +230,7 @@
     "presentation_style",
     "default_mode",
     "hint_mode",
+    "answer_by_tap",
     "ask_before_showing",
     "active_on",
     "consent",

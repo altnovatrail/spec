@@ -391,6 +391,28 @@ export declare type AttemptStart = Message<"novatrail.api.v1.AttemptStart"> & {
    * @generated from field: string widget_seed = 7;
    */
   widgetSeed: string;
+
+  /**
+   * The answer goes by a tap of `answer_options` alone: `app` asks for no writing and sends no work,
+   * as on a slot bound `choice`. True on a task with answer options whose slot is not bound
+   * `choice`, when no AI can read its sheet at this request — none is admitted for the profile's
+   * age category on the route of the request, or platform AI is closed by the quota or its
+   * provider's limit —, or when the profile's `answer_by_tap` is on. `api` works it out at every
+   * read and keeps none of it, so an attempt begun before the admission or the setting changed
+   * follows the change at its next read. A tap of an option is taken whatever the field says.
+   *
+   * @generated from field: bool by_tap = 8;
+   */
+  byTap: boolean;
+
+  /**
+   * No model may word the tutor's hints for the profile on the route of the request: `app` offers
+   * no "explain differently" on the attempt. The quota and the provider's limit, which open again,
+   * do not set it.
+   *
+   * @generated from field: bool words_not_admitted = 9;
+   */
+  wordsNotAdmitted: boolean;
 };
 
 /**
@@ -430,6 +452,15 @@ export declare type GetOpenAttemptRequest = Message<"novatrail.api.v1.GetOpenAtt
    * @generated from field: string screen_language = 3;
    */
   screenLanguage: string;
+
+  /**
+   * The provider of the learner's own key, by its code in the admission table, without the key, as
+   * `BeginAttemptRequest.own_key_provider`: by its route `api` works out `AttemptStart.by_tap` and
+   * `words_not_admitted`. Empty when platform AI checks the task.
+   *
+   * @generated from field: string own_key_provider = 4;
+   */
+  ownKeyProvider: string;
 };
 
 /**

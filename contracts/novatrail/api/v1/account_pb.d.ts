@@ -359,6 +359,14 @@ export declare type Profile = Message<"novatrail.api.v1.Profile"> & {
    * @generated from field: novatrail.api.v1.Deactivation deactivation = 20;
    */
   deactivation?: Deactivation | undefined;
+
+  /**
+   * Whether every task of a module with answer options is answered by a tap alone, with no writing:
+   * an adult turns it on in the section for adults. False on a new profile. It goes to no AI.
+   *
+   * @generated from field: bool answer_by_tap = 21;
+   */
+  answerByTap: boolean;
 };
 
 /**
@@ -529,6 +537,13 @@ export declare type ProfileSettings = Message<"novatrail.api.v1.ProfileSettings"
    * @generated from field: novatrail.api.v1.HintMode hint_mode = 8;
    */
   hintMode: HintMode;
+
+  /**
+   * Whether tasks with answer options are answered by a tap alone: absent leaves it as it is.
+   *
+   * @generated from field: optional bool answer_by_tap = 9;
+   */
+  answerByTap?: boolean | undefined;
 };
 
 /**
