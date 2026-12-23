@@ -2,9 +2,9 @@
 // @generated from file novatrail/eval/v1/sample.proto (package novatrail.eval.v1, syntax proto3)
 /* eslint-disable */
 
-// The sample file of the eval protocol: one sample of writing on a sheet or on a page of a
-// workbook, as the samples page of `canvas` saves it and the eval runner of `tutor` reads it, one
-// JSON file to a sample, with its markup. Which fields a sample holds, by its purpose and by who
+// The sample file of the eval protocol: one sample of writing on a handwriting sheet,
+// as the samples page of `canvas` saves it and the eval runner of `tutor` reads it, one JSON file
+// to a sample, with its markup. Which fields a sample holds, by its purpose and by who
 // wrote it, how the file is written and read, its markup, and where a sample may go are the rules
 // of contracts/README.md for the sample file.
 
@@ -159,7 +159,8 @@ export declare type Sample = Message<"novatrail.eval.v1.Sample"> & {
     case: "sheet";
   } | {
     /**
-     * A page of a workbook.
+     * No longer used: no task is solved on a page of a workbook, and spec's checks refuse a sample
+     * that holds it.
      *
      * @generated from field: novatrail.eval.v1.Workbook workbook = 15;
      */
@@ -183,8 +184,8 @@ export declare type Sample = Message<"novatrail.eval.v1.Sample"> & {
 export declare const SampleSchema: GenMessage<Sample>;
 
 /**
- * The markup of a sample: the truth of the answer slots that AI reads, notes on some of them, and on
- * a sheet the parts of its writing.
+ * The markup of a sample: the truth of the answer slots that AI reads, notes on some of them, and
+ * the parts of its writing.
  *
  * @generated from message novatrail.eval.v1.Markup
  */
@@ -205,8 +206,7 @@ export declare type Markup = Message<"novatrail.eval.v1.Markup"> & {
   notes: AnswerSlotNote[];
 
   /**
-   * What the markup says of the writing beyond its answer slots: on a sheet its parts, and on a
-   * workbook none.
+   * What the markup says of the writing beyond its answer slots: its parts.
    *
    * @generated from oneof novatrail.eval.v1.Markup.writing
    */
@@ -1091,8 +1091,8 @@ export declare type Group = Message<"novatrail.eval.v1.Group"> & {
 export declare const GroupSchema: GenMessage<Group>;
 
 /**
- * A page of a workbook: its size, its boxes, and the filled boxes with their strokes and crops.
- * It has no groups.
+ * A page of a workbook: its size, its boxes, and the filled boxes with their strokes and crops. No
+ * longer used, as `Sample.workbook`.
  *
  * @generated from message novatrail.eval.v1.Workbook
  */
@@ -1127,7 +1127,7 @@ export declare type Workbook = Message<"novatrail.eval.v1.Workbook"> & {
   boxes: PageBox[];
 
   /**
-   * The boxes that strokes fill, by the rule of boxes, in the task's order: the table "box →
+   * The boxes that strokes fill, in the task's order: the table "box →
    * stroke IDs" that the device built, and each box's crops.
    *
    * @generated from field: repeated novatrail.eval.v1.FilledBox filled_boxes = 5;
@@ -1142,7 +1142,7 @@ export declare type Workbook = Message<"novatrail.eval.v1.Workbook"> & {
 export declare const WorkbookSchema: GenMessage<Workbook>;
 
 /**
- * A box of a workbook's page, where it stands.
+ * A box of a workbook's page, where it stands: no longer used, as `Sample.workbook`.
  *
  * @generated from message novatrail.eval.v1.PageBox
  */
@@ -1190,7 +1190,7 @@ export declare type PageBox = Message<"novatrail.eval.v1.PageBox"> & {
 export declare const PageBoxSchema: GenMessage<PageBox>;
 
 /**
- * A box that strokes fill, its strokes and its crops.
+ * A box that strokes fill, its strokes and its crops: no longer used, as `Sample.workbook`.
  *
  * @generated from message novatrail.eval.v1.FilledBox
  */
@@ -1370,8 +1370,7 @@ export declare type Crop = Message<"novatrail.eval.v1.Crop"> & {
   sheetBox?: SheetBox | undefined;
 
   /**
-   * The frames of the groups, in the order of their labels: on a sheet one for each group, and
-   * none on a workbook.
+   * The frames of the groups, in the order of their labels: one for each group.
    *
    * @generated from field: repeated novatrail.eval.v1.Frame frames = 10;
    */

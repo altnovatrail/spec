@@ -1,6 +1,6 @@
 # The predicate of paint-two-cells forgets the folds: it gives True on the state of two folds,
 # which its scene vectors say does not meet the goal.
-module_format_version: "0.10"
+module_format_version: "0.11"
 id: example/with-a-widget
 version: "0.1.0"
 title: A module with widgets

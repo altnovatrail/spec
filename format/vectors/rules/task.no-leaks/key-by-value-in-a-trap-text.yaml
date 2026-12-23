@@ -3,11 +3,11 @@ id: pizza-left
 statement:
   - text: Write the fraction in lowest terms.
 canvas:
-  kind: workbook
+  kind: handwriting_sheet
 items:
-  - line:
-      - text: "2 of 8 slices of the pizza are left: that is"
-      - binding: box
+  - text: "2 of 8 slices of the pizza are left: that is ? of the pizza."
+    answer_slots:
+      - binding: anywhere
         check:
           kind: fraction
           key: "1/4"
@@ -16,7 +16,6 @@ items:
             - value: "2/8"
               trap: not-in-lowest-terms
               text: "2/8 is right in value, and it can still be reduced."
-      - text: of the pizza.
 solution:
   - text: "2 of 8 slices is 2/8 of the pizza, and dividing both 2 and 8 by 2 gives 1/4."
 skills:

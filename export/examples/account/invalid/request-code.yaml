@@ -1,6 +1,6 @@
 # error: unevaluatedProperties at #/consents/0
 # A parent's consent is given by the owner's mark: it has no code of a request and no form.
-format: 13
+format: 14
 account_id: "account-1"
 adult_stated_at: "2026-11-10T09:30:00Z"
 tariff: "invite"

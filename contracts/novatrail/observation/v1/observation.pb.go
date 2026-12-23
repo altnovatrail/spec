@@ -35,7 +35,7 @@ const (
 	// No reason: never sent. An observation that holds it, or a reason its reader does not know, is
 	// not valid.
 	Unreadable_UNREADABLE_UNSPECIFIED Unreadable = 0
-	// Nothing is written in the slot. On a workbook, a box that sends no crop.
+	// Nothing is written in the slot.
 	Unreadable_UNREADABLE_BLANK Unreadable = 1
 	// Something is written, and it cannot be read.
 	Unreadable_UNREADABLE_ILLEGIBLE Unreadable = 2
@@ -100,8 +100,7 @@ type Observation struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Every answer slot whose answer AI reads, each once, in the task's order: items by their place,
 	// and answer slots by their place in the item. On a handwriting sheet these are the slots bound
-	// `anywhere` and `zone`; on a workbook, every box. A slot bound `choice` is tapped, not
-	// read, and is not here.
+	// `anywhere` and `zone`. A slot bound `choice` is tapped, not read, and is not here.
 	AnswerSlots   []*AnswerSlotObservation `protobuf:"bytes,1,rep,name=answer_slots,json=answerSlots,proto3" json:"answer_slots,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -253,7 +252,7 @@ func (*AnswerSlotObservation_Value) isAnswerSlotObservation_Read() {}
 func (*AnswerSlotObservation_Unreadable) isAnswerSlotObservation_Read() {}
 
 // An answer slot by its place, which has no ID: its item's place among the task's items, and its
-// place among the item's answer slots, each from 1. On a workbook an answer slot is a box.
+// place among the item's answer slots, each from 1.
 type AnswerSlotPlace struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The item's place among the task's items, from 1.

@@ -208,6 +208,10 @@ export function timeOf(text) {
 // with its length, and these calls show what it starts and works with before it has grown.
 export const FIRST_CALLS = 80;
 
+// From how many calls of its own a subagent is a task's session, not a search or a review: the
+// session that started it leads tasks, and the report gives the two apart.
+export const TASK_CALLS = 80;
+
 // What a group counts for an entry that carries nothing of its own.
 const NOTHING = Object.freeze({ chars: 0 });
 
@@ -238,6 +242,8 @@ export function measure(transcripts, { read, root, since = null, until = null, p
     // The time of the record before this one, and whether a record at or past --until has come.
     let previous = null;
     let past = false;
+    // A subagent's calls so far.
+    let own = 0;
     for (const r of records) {
       const before = previous;
       if (!r.isSidechain && r.type) previous = Date.parse(r.timestamp ?? "") || previous;
@@ -324,11 +330,10 @@ export function measure(transcripts, { read, root, since = null, until = null, p
         call.counted = inWindow(call.timestamp, since, until);
         // Its place among the session's main calls, those before the window too: a session that
         // began before --since has had its first calls there. A transcript that resumes a session
-        // goes on from the places of the calls it copied.
-        if (!transcript.subagent) {
-          call.place = session.mainCalls += 1;
-          call.first = call.place <= FIRST_CALLS;
-        }
+        // goes on from the places of the calls it copied. A subagent's call has its place among
+        // the subagent's own.
+        call.place = transcript.subagent ? (own += 1) : (session.mainCalls += 1);
+        call.first = call.place <= FIRST_CALLS;
         calls.set(m.id, call);
         window.push(call);
         segment.after = call;
@@ -355,6 +360,12 @@ function emptyTotals() {
   return { calls: 0, input: 0, read: 0, write5m: 0, write1h: 0, output: 0, context: 0, maxContext: 0, cost: 0, unpriced: 0 };
 }
 
+// The calls of the sessions of one role — leading tasks, alone, or a task's subagent —, all of them
+// and those among each one's first FIRST_CALLS.
+function emptyRole() {
+  return { transcripts: new Set(), all: emptyTotals(), first: emptyTotals() };
+}
+
 function add(totals, call, prices) {
   totals.calls += 1;
   totals.input += call.input;
@@ -375,10 +386,21 @@ function summarize({ calls, sessions, segments, costStates, broken, compactions,
   const subagents = emptyTotals();
   const models = new Map();
   const bySession = new Map();
+  // The subagents that are tasks' sessions, by all their calls, those outside the window too, and
+  // the sessions that lead them: those with such a subagent at work in the window.
+  const taskFiles = new Set(calls.filter((c) => c.subagent && c.place === TASK_CALLS).map((c) => c.file));
+  const leaders = new Set(calls.filter((c) => c.counted && taskFiles.has(c.file)).map((c) => c.session));
+  const roles = { leading: emptyRole(), alone: emptyRole(), tasks: emptyRole() };
   for (const call of calls) {
     if (!call.counted) continue;
     add(call.subagent ? subagents : main, call, prices);
-    if (call.first) add(firstCalls, call, prices);
+    if (call.first && !call.subagent) add(firstCalls, call, prices);
+    const role = roles[!call.subagent ? (leaders.has(call.session) ? "leading" : "alone") : taskFiles.has(call.file) ? "tasks" : null];
+    if (role) {
+      role.transcripts.add(call.subagent ? call.file : call.session);
+      add(role.all, call, prices);
+      if (call.first) add(role.first, call, prices);
+    }
     const s = bySession.get(call.session) ?? { main: emptyTotals(), subagents: emptyTotals() };
     bySession.set(call.session, s);
     add(call.subagent ? s.subagents : s.main, call, prices);
@@ -487,6 +509,7 @@ function summarize({ calls, sessions, segments, costStates, broken, compactions,
     main,
     firstCalls,
     subagents,
+    roles: Object.fromEntries(Object.entries(roles).map(([name, r]) => [name, { sessions: r.transcripts.size, all: r.all, first: r.first }])),
     models: Object.fromEntries([...models].sort((a, b) => byCodeUnits(a[0], b[0]))),
     compactions,
     resumed,
@@ -547,6 +570,14 @@ function table(header, rows) {
   return all.map((r) => r.map((cell, i) => (i === 0 ? String(cell).padEnd(widths[i]) : String(cell).padStart(widths[i]))).join("  ").trimEnd());
 }
 
+const averageOf = (t) => (t.calls ? thousands(t.context / t.calls) : "—");
+
+// The sessions of tasks, whichever way they ran: a session that leads none, or a subagent of
+// TASK_CALLS calls or more. The threshold of a new analysis holds their context.
+function taskSessionsOf({ alone, tasks }) {
+  return { sessions: alone.sessions + tasks.sessions, all: totalsOf(alone.all, tasks.all), first: totalsOf(alone.first, tasks.first) };
+}
+
 function totalsOf(a, b) {
   const t = emptyTotals();
   for (const k of Object.keys(t)) t[k] = k === "maxContext" ? Math.max(a[k], b[k]) : a[k] + b[k];
@@ -555,11 +586,14 @@ function totalsOf(a, b) {
 
 // The report as one row of the table of the monthly measurement: the project, the window,
 // sessions, calls, the context of a call, main and subagents apart, compactions, the cost, and the
-// context of the main calls among the first FIRST_CALLS of their session, last, so that a table of
-// seven columns that has not taken it shows the others in place. The window is the one asked for,
-// or else that of the calls counted; a time prints to the minute, in UTC.
+// context of the main calls among the first FIRST_CALLS of their session; then the sessions that lead
+// tasks in subagents and the sessions of tasks, each its calls, their context and that among the
+// first FIRST_CALLS. The last two came later, in this order, so that a table that has not taken them
+// shows the others in place. The window is the one asked for, or else that of the calls counted; a
+// time prints to the minute, in UTC.
 export function row(data, { project = "", since = null, until = null } = {}) {
-  const avg = (t) => (t.calls ? thousands(t.context / t.calls) : "—");
+  const avg = averageOf;
+  const role = (r) => (r.all.calls ? `${int(r.all.calls)} · ${avg(r.all)} · ${avg(r.first)}` : "—");
   const minute = (time) => (time ? time.slice(0, 16) : "—");
   const cost = totalsOf(data.main, data.subagents).cost;
   const cells = [
@@ -571,6 +605,7 @@ export function row(data, { project = "", since = null, until = null } = {}) {
     int(data.compactions),
     `$${cost.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
     avg(data.firstCalls),
+    `${role(data.roles.leading)} / ${role(taskSessionsOf(data.roles))}`,
   ];
   return `| ${cells.join(" | ")} |`;
 }
@@ -579,7 +614,7 @@ export function row(data, { project = "", since = null, until = null } = {}) {
 // and every session. `top` is how many groups of each kind are listed.
 export function format(data, { top = 20, project = "" } = {}) {
   const both = totalsOf(data.main, data.subagents);
-  const avg = (t) => (t.calls ? thousands(t.context / t.calls) : "—");
+  const avg = averageOf;
   const lines = [
     `tokens: ${project} — ${data.sessions} sessions, ${data.subagentTranscripts} subagent transcripts, ${data.first ?? "—"} … ${data.last ?? "—"}`,
     "",
@@ -597,6 +632,17 @@ export function format(data, { top = 20, project = "" } = {}) {
         ["largest context, k", thousands(data.main.maxContext), thousands(data.subagents.maxContext), thousands(both.maxContext)],
         ["cost at API prices", dollars(data.main.cost), dollars(data.subagents.cost), dollars(both.cost)],
       ],
+    ),
+    "",
+    `sessions by role — a subagent of ${TASK_CALLS} calls or more is a task's session, and the session it ran in leads:`,
+    ...table(
+      ["", "sessions", "calls", "context per call, k", `first ${FIRST_CALLS}, k`, "cost"],
+      [
+        ["leading", data.roles.leading],
+        ["tasks, in all", taskSessionsOf(data.roles)],
+        ["— a session of its own", data.roles.alone],
+        ["— a subagent", data.roles.tasks],
+      ].map(([name, r]) => [name, int(r.sessions), int(r.all.calls), avg(r.all), avg(r.first), dollars(r.all.cost)]),
     ),
     "",
     `compactions ${data.compactions}; resumed transcripts ${data.resumed}; calls without a price ${both.unpriced}; lines not JSON ${data.broken}; models ${Object.entries(data.models).map(([m, n]) => `${m} ${int(n)}`).join(", ") || "—"}`,

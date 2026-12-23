@@ -1,12 +1,12 @@
 # A template as an example: an instance of a template is picked by a seed, and the page of the module
 # shows every learner the same example.
-module_format_version: "0.10"
+module_format_version: "0.11"
 id: example/with-tasks
 version: "0.1.0"
 title: A module with tasks
 tagline: Count the dots and fill in the times tables
 description:
-  - Tasks of the times tables, on a sheet and on a page of a workbook.
+  - Tasks of the times tables, on a sheet.
 subject: mathematics
 audience:
   age_categories: [under_13]

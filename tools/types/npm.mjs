@@ -1,6 +1,6 @@
 // The npm package @altnovatrail/spec: the TypeScript of the module format's types, which
 // tools/types writes under types/, with spec's LICENSE and the package's README, tools/types/npm/.
-// It holds declarations, the page's JSON, the areas' and the icons', the test vectors of marks, checks and taps, the widget protocol's files, no code, and exports each package of the types by its
+// It holds declarations, the JSON of the areas' and the icons', the test vectors of marks, checks and taps, the widget protocol's files, no code, and exports each package of the types by its
 // Go path. What a package holds is what the line of its version held, by the constants *_LINE
 // below, so that a release of an earlier line, run again, gets the package it got.
 //
@@ -31,8 +31,11 @@ export const FIRST_CANVAS_LINE = "0.5";
 // spec's first line whose package holds the types of the admission table, as the release holds the
 // table, in tools/release/files.mjs.
 export const FIRST_ADMISSION_LINE = "0.8";
-// spec's first line whose package holds the page of the workbook, by which canvas lays its page out.
+// spec's lines whose package holds the page of the workbook, by which canvas laid a page out: from
+// the first to the one before the last, whose format has no workbook. The package's folder format/
+// is there from the first on.
 export const FIRST_PAGE_LINE = "0.10";
+export const NO_PAGE_LINE = "0.37";
 // spec's first line whose package holds the types of the deployment configuration, as the release
 // holds the configuration's format, in tools/release/files.mjs.
 export const FIRST_DEPLOYMENT_LINE = "0.11";
@@ -51,6 +54,10 @@ const LEGAL_V1 = "legalv1";
 // of legalv2, which the lines 0.15 and 0.16 hold.
 export const LEGAL_V3_LINE = "0.17";
 const LEGAL_V2 = "legalv2";
+// spec's first line whose package holds the types of the legal texts' version 4, legalv4, in place
+// of legalv3, which the lines 0.17 to 0.36 hold.
+export const LEGAL_V4_LINE = "0.37";
+const LEGAL_V3 = "legalv3";
 // spec's first line whose package holds the types of the table of the age of digital consent, as
 // the release holds the table, in tools/release/files.mjs.
 export const FIRST_CONSENT_AGE_LINE = "0.14";
@@ -106,6 +113,11 @@ const EXPORT_V11 = "exportv11";
 // owner's mark, with no code of a request and no form.
 export const EXPORT_V13_LINE = "0.35";
 const EXPORT_V12 = "exportv12";
+// spec's first line whose package holds the types of the format of the export's version 14,
+// exportv14, in place of exportv13, which the lines 0.35 and 0.36 hold: whether a profile's tasks
+// are answered by a tap alone.
+export const EXPORT_V14_LINE = "0.37";
+const EXPORT_V13 = "exportv13";
 // The package's folder of the page, as format/ holds it, and the repository's, which tools/types
 // writes.
 const PAGE = "format";
@@ -139,6 +151,12 @@ const TAPS_DIR = "types/taps";
 // which tools/types writes.
 export const FIRST_ANCHOR_TITLES_LINE = "0.36";
 const ANCHOR_TITLES_DIR = "types/anchor-titles";
+// spec's first line whose package holds the vectors of the generator, as JSON, with their schema, in
+// the package's folder of the page, after the titles of the anchor skills, and the repository's
+// folder of them, which tools/types writes. The schema is the format's own file.
+export const FIRST_RANDOM_LINE = "0.37";
+const RANDOM_DIR = "types/random";
+const RANDOM_SCHEMA = "format/schemas/random-vector.schema.json";
 // What a file missing from the working tree asks for.
 const HINT = "run just types";
 
@@ -153,10 +171,12 @@ export function filesOf(version, tree) {
   ];
   if (holdsCanvas(version)) files.push({ file: `${CANVAS}/${DECLARATIONS}`, from: `${CANVAS_DIR}/${DECLARATIONS}` });
   if (holdsAdmission(version)) files.push({ file: `${ADMISSION_PACKAGE}/${DECLARATIONS}`, from: `${ADMISSION_DIR}/${DECLARATIONS}` });
-  if (holdsPage(version)) {
-    files.push({ file: `${PAGE}/page.json`, from: `${PAGE_DIR}/page.json` });
-    for (const from of (tree?.list(`${PAGE_DIR}/vectors`) ?? []).filter((name) => name.endsWith(".json"))) {
-      files.push({ file: `${PAGE}/vectors/pages/${path.posix.basename(from)}`, from });
+  if (holdsFormatFiles(version)) {
+    if (holdsPage(version)) {
+      files.push({ file: `${PAGE}/page.json`, from: `${PAGE_DIR}/page.json` });
+      for (const from of (tree?.list(`${PAGE_DIR}/vectors`) ?? []).filter((name) => name.endsWith(".json"))) {
+        files.push({ file: `${PAGE}/vectors/pages/${path.posix.basename(from)}`, from });
+      }
     }
     if (holdsAreas(version)) files.push({ file: `${PAGE}/areas.json`, from: `${AREAS_DIR}/areas.json` });
     if (holdsMarks(version)) {
@@ -173,6 +193,12 @@ export function filesOf(version, tree) {
       }
     }
     if (holdsAnchorTitles(version)) files.push({ file: `${PAGE}/anchor-titles.json`, from: `${ANCHOR_TITLES_DIR}/anchor-titles.json` });
+    if (holdsRandom(version)) {
+      files.push({ file: RANDOM_SCHEMA, from: RANDOM_SCHEMA });
+      for (const from of (tree?.list(RANDOM_DIR) ?? []).filter((name) => name.endsWith(".json"))) {
+        files.push({ file: `${PAGE}/vectors/random/${path.posix.basename(from)}`, from });
+      }
+    }
   }
   if (holdsDeployment(version)) files.push({ file: `${deploymentPackageOf(version)}/${DECLARATIONS}`, from: `types/${deploymentPackageOf(version)}/${DECLARATIONS}` });
   if (holdsLegal(version)) files.push({ file: `${legalPackageOf(version)}/${DECLARATIONS}`, from: `types/${legalPackageOf(version)}/${DECLARATIONS}` });
@@ -194,11 +220,12 @@ function fromLine(version, first) {
 
 const holdsCanvas = (version) => fromLine(version, FIRST_CANVAS_LINE);
 const holdsAdmission = (version) => fromLine(version, FIRST_ADMISSION_LINE);
-const holdsPage = (version) => fromLine(version, FIRST_PAGE_LINE);
+const holdsFormatFiles = (version) => fromLine(version, FIRST_PAGE_LINE);
+const holdsPage = (version) => holdsFormatFiles(version) && !fromLine(version, NO_PAGE_LINE);
 const holdsDeployment = (version) => fromLine(version, FIRST_DEPLOYMENT_LINE);
 const deploymentPackageOf = (version) => (fromLine(version, DEPLOYMENT_V2_LINE) ? DEPLOYMENT_PACKAGE : DEPLOYMENT_V1);
 const holdsLegal = (version) => fromLine(version, FIRST_LEGAL_LINE);
-const legalPackageOf = (version) => (fromLine(version, LEGAL_V3_LINE) ? LEGAL_PACKAGE : fromLine(version, LEGAL_V2_LINE) ? LEGAL_V2 : LEGAL_V1);
+const legalPackageOf = (version) => (fromLine(version, LEGAL_V4_LINE) ? LEGAL_PACKAGE : fromLine(version, LEGAL_V3_LINE) ? LEGAL_V3 : fromLine(version, LEGAL_V2_LINE) ? LEGAL_V2 : LEGAL_V1);
 const holdsConsentAge = (version) => fromLine(version, FIRST_CONSENT_AGE_LINE);
 const holdsExport = (version) => fromLine(version, FIRST_EXPORT_LINE);
 const holdsAreas = (version) => fromLine(version, FIRST_AREAS_LINE);
@@ -206,9 +233,10 @@ const holdsMarks = (version) => fromLine(version, FIRST_MARKS_LINE);
 const holdsIcons = (version) => fromLine(version, FIRST_ICONS_LINE);
 const holdsChecks = (version) => fromLine(version, FIRST_CHECKS_LINE);
 const holdsAnchorTitles = (version) => fromLine(version, FIRST_ANCHOR_TITLES_LINE);
+const holdsRandom = (version) => fromLine(version, FIRST_RANDOM_LINE);
 const holdsWidgetProtocol = (version) => fromLine(version, FIRST_WIDGET_PROTOCOL_LINE);
 const exportPackageOf = (version) =>
-  fromLine(version, EXPORT_V13_LINE) ? EXPORT_PACKAGE : fromLine(version, EXPORT_V12_LINE) ? EXPORT_V12 : fromLine(version, EXPORT_V11_LINE) ? EXPORT_V11 : fromLine(version, EXPORT_V10_LINE) ? EXPORT_V10 : fromLine(version, EXPORT_V9_LINE) ? EXPORT_V9 : fromLine(version, EXPORT_V8_LINE) ? EXPORT_V8 : fromLine(version, EXPORT_V7_LINE) ? EXPORT_V7 : fromLine(version, EXPORT_V6_LINE) ? EXPORT_V6 : fromLine(version, EXPORT_V5_LINE) ? EXPORT_V5 : fromLine(version, EXPORT_V4_LINE) ? EXPORT_V4 : fromLine(version, EXPORT_V3_LINE) ? EXPORT_V3 : fromLine(version, EXPORT_V2_LINE) ? EXPORT_V2 : EXPORT_V1;
+  fromLine(version, EXPORT_V14_LINE) ? EXPORT_PACKAGE : fromLine(version, EXPORT_V13_LINE) ? EXPORT_V13 : fromLine(version, EXPORT_V12_LINE) ? EXPORT_V12 : fromLine(version, EXPORT_V11_LINE) ? EXPORT_V11 : fromLine(version, EXPORT_V10_LINE) ? EXPORT_V10 : fromLine(version, EXPORT_V9_LINE) ? EXPORT_V9 : fromLine(version, EXPORT_V8_LINE) ? EXPORT_V8 : fromLine(version, EXPORT_V7_LINE) ? EXPORT_V7 : fromLine(version, EXPORT_V6_LINE) ? EXPORT_V6 : fromLine(version, EXPORT_V5_LINE) ? EXPORT_V5 : fromLine(version, EXPORT_V4_LINE) ? EXPORT_V4 : fromLine(version, EXPORT_V3_LINE) ? EXPORT_V3 : fromLine(version, EXPORT_V2_LINE) ? EXPORT_V2 : EXPORT_V1;
 
 // The name npm pack gives the package's archive of version: the scope's @ dropped, its / a dash.
 export function archiveOf(version) {
@@ -231,8 +259,9 @@ export function manifestOf(version) {
   const icons = holdsIcons(version);
   const checks = holdsChecks(version);
   const anchorTitles = holdsAnchorTitles(version);
+  const random = holdsRandom(version);
   const widgetProtocol = holdsWidgetProtocol(version);
-  const description = [format, canvas ? "And the types of the element <novatrail-canvas>, the contract of the canvas and the app." : "", admission ? "And the types of the admission table, which says which AI provider may serve which age category." : "", page ? "And the numbers and widths of the workbook's page and its test vectors, as JSON, by which a canvas lays the page out." : "", deployment ? "And the types of the deployment configuration, the file /deployment.json that the app reads at its start." : "", legal ? "And the types of the legal texts' passport, which names each text, its versions and the sets of texts of the samples page." : "", consentAge ? "And the types of the table of the age of digital consent, which gives each country's age with the law that sets it." : "", exported ? "And the types of the files of an export, the file the owner of an account gets of a profile or of the account." : "", areas ? "And the closed list of areas, as JSON: the title of each area in each language of the interface and the fallback area of each subject." : "", widgetProtocol ? "And the widget protocol: its schemas, and the cases of its conformance tests with the documents they open." : "", marks ? "And the test vectors of the reading of marks, as JSON, by which a canvas reads a learner's strokes as marks on places." : "", icons ? "And the closed list of icons, as JSON: how each glyph of a module's or a course's icon is drawn and the colours of each colour." : "", checks ? "And the test vectors of the check marks of a lesson's step and of where a tap lands, as JSON, by which a canvas judges a step and lands a tap." : "", anchorTitles ? "And the titles of the anchor skills, as JSON: the title of each anchor skill of the shared taxonomy in each language of the interface." : ""].filter(Boolean).join(" ");
+  const description = [format, canvas ? "And the types of the element <novatrail-canvas>, the contract of the canvas and the app." : "", admission ? "And the types of the admission table, which says which AI provider may serve which age category." : "", page ? "And the numbers and widths of the workbook's page and its test vectors, as JSON, by which a canvas lays the page out." : "", deployment ? "And the types of the deployment configuration, the file /deployment.json that the app reads at its start." : "", legal ? "And the types of the legal texts' passport, which names each text, its versions and the sets of texts of the samples page." : "", consentAge ? "And the types of the table of the age of digital consent, which gives each country's age with the law that sets it." : "", exported ? "And the types of the files of an export, the file the owner of an account gets of a profile or of the account." : "", areas ? "And the closed list of areas, as JSON: the title of each area in each language of the interface and the fallback area of each subject." : "", widgetProtocol ? "And the widget protocol: its schemas, and the cases of its conformance tests with the documents they open." : "", marks ? "And the test vectors of the reading of marks, as JSON, by which a canvas reads a learner's strokes as marks on places." : "", icons ? "And the closed list of icons, as JSON: how each glyph of a module's or a course's icon is drawn and the colours of each colour." : "", checks ? "And the test vectors of the check marks of a lesson's step and of where a tap lands, as JSON, by which a canvas judges a step and lands a tap." : "", anchorTitles ? "And the titles of the anchor skills, as JSON: the title of each anchor skill of the shared taxonomy in each language of the interface." : "", random ? "And the test vectors of the generator, as JSON, with their schema, by which code draws the numbers of a place of randomness." : ""].filter(Boolean).join(" ");
   return {
     name: NAME,
     version: checkedVersion(version),
@@ -255,10 +284,11 @@ export function manifestOf(version) {
       ...(icons ? { "./format/icons.json": "./format/icons.json" } : {}),
       ...(checks ? { "./format/vectors/checks/*.json": "./format/vectors/checks/*.json", "./format/vectors/taps/*.json": "./format/vectors/taps/*.json" } : {}),
       ...(anchorTitles ? { "./format/anchor-titles.json": "./format/anchor-titles.json" } : {}),
+      ...(random ? { [`./${RANDOM_SCHEMA}`]: `./${RANDOM_SCHEMA}`, "./format/vectors/random/*.json": "./format/vectors/random/*.json" } : {}),
       ...(widgetProtocol ? { [`./${WIDGET_PROTOCOL}/schemas/*.json`]: `./${WIDGET_PROTOCOL}/schemas/*.json`, [`./${WIDGET_PROTOCOL}/conformance/*`]: `./${WIDGET_PROTOCOL}/conformance/*` } : {}),
       "./package.json": "./package.json",
     },
-    files: [TYPES, ...(canvas ? [CANVAS] : []), ...(admission ? [ADMISSION_PACKAGE] : []), ...(page ? [PAGE] : []), ...(deployment ? [deploymentPackageOf(version)] : []), ...(legal ? [legalPackageOf(version)] : []), ...(consentAge ? [CONSENT_AGE_PACKAGE] : []), ...(exported ? [exportPackageOf(version)] : []), ...(widgetProtocol ? [WIDGET_PROTOCOL] : [])],
+    files: [TYPES, ...(canvas ? [CANVAS] : []), ...(admission ? [ADMISSION_PACKAGE] : []), ...(holdsFormatFiles(version) ? [PAGE] : []), ...(deployment ? [deploymentPackageOf(version)] : []), ...(legal ? [legalPackageOf(version)] : []), ...(consentAge ? [CONSENT_AGE_PACKAGE] : []), ...(exported ? [exportPackageOf(version)] : []), ...(widgetProtocol ? [WIDGET_PROTOCOL] : [])],
     sideEffects: false,
   };
 }

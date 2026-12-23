@@ -52,6 +52,15 @@ message SlotCheck {
   // The model's own answer of the task, by which the leak check reads the tutor's words and the
   // hints. Hidden: `api` keeps it on the server alone, and never sends it to the device.
   string answer = 9;
+  // Why the answer is not read, beside "unreadable" alone, as a verdict's reason is written:
+  // "illegible", "ambiguous" or "several_final_answers". Empty beside the others, and in a Check
+  // kept before the field, whose "unreadable" is illegible.
+  string reason = 10;
+  // The task as the page prints it, as the model copied it: the learner sees it, so a value it holds
+  // is no leak in the tutor's words that follow, but where it has an equals sign, since the model
+  // may have copied it out solved. Empty when the model copied nothing, and in a Check kept before
+  // the field.
+  string printed = 11;
 }
 
 // One mistake in the work of a task.

@@ -6,8 +6,8 @@
 // container, whose window of VS Code forwards them to the author's browser: each server listens on 127.0.0.1 in its
 // container, which publishes no port and shares no network with the orchestrator's. api is restarted on a change of what its build reads, and the models' spend is
 // held to the stand's limit. With a clone of modules in the epic, api reads that clone's modules,
-// built as a release builds them before api starts, and again on a change of that clone or of
-// module-kit's.
+// built as a release builds them before api starts, with the bundles of the epic's clone of widgets
+// where there is one, and again on a change of those clones or of module-kit's.
 //
 //   node tools/orchestrator/stand.mjs <epic's folder> [--docker <program>] [--hostname <name>]
 //
@@ -47,8 +47,8 @@ const READY_MS = 15 * 60_000;
 export const DEBOUNCE_MS = 2000;
 const STOP_WAIT_S = 30;
 // What api's build does not read: a change there restarts nothing. In api's clone, `spec` is the
-// submodule, which the go.work replaces with the epic's clone, as in module-kit's; in modules', one
-// that release-files does not read.
+// submodule, which the go.work replaces with the epic's clone, as in module-kit's; in modules' and
+// widgets', one that release-files does not read.
 const IGNORED = new Set([".git", ".stand", "node_modules", "bin", "coverage", "lib", "build", "dist", "docs", "draft"]);
 
 const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -85,22 +85,38 @@ export const GROUP = [
   'echo "$n"',
 ].join("\n");
 
-// The modules of a clone of modules, for api, in two jobs, each in its repository's container as
-// a server runs, so that a stop or a time-out ends its group there: the module-kit of the epic's
-// clone of module-kit, when there is one, built static and saying the version that modules'
-// Dockerfile pins, which release-files's guard asks of it; then release-files of the clone of
-// modules, by that module-kit or else by the one its container installs by that pin, its dist/
-// copied to the folder given. An empty previous index is --first, which builds every module and
-// needs neither the network nor a published index that release-verify would have to accept:
-// api's window of the format would leave out the published versions of an older format anyway.
-// The tag is one no release takes. Each job writes its status to the file of its first argument.
+// The modules of a clone of modules, for api, in up to three jobs, each in its repository's
+// container as a server runs, so that a stop or a time-out ends its group there: the module-kit of
+// the epic's clone of module-kit, when there is one, built static and saying the version that
+// modules' Dockerfile pins, which release-files's guard asks of it; the files of a release of the
+// epic's clone of widgets, when there is one; then release-files of the clone of modules, by that
+// module-kit or else by the one its container installs by that pin, its dist/ copied to the folder
+// given. With those files it runs in a tree of its own, the clone's with each file of widgets that
+// modules keeps replaced, as modules' pin-widgets lays a release's: the clone stays on the bundles
+// it pins. The tree leaves out what release-files does not read, a module's eval/ among it. An
+// empty previous index is --first, which builds every module and needs neither the network nor a
+// published index that release-verify would have to accept: api's window of the format would leave
+// out the published versions of an older format anyway. The tag is one no release takes. Each job
+// writes its status to the file of its first argument.
 export const MODULES_RELEASE = "v0.0.0";
-export const JOBS = { "module-kit": "module-kit", modules: "modules" };
+export const JOBS = { "module-kit": "module-kit", widgets: "widgets", modules: "modules" };
 export const KIT = 'status=$1; CGO_ENABLED=0 go build -trimpath -ldflags "-X main.version=$2" -o "$3/module-kit" ./cmd/module-kit; echo $? > "$status"';
+export const WIDGETS = `status=$1; out=$2; just release-files ${MODULES_RELEASE} "" && rm -rf "$out" && cp -R dist "$out"; echo $? > "$status"`;
 export const MODULES = [
-  'status=$1; bin=$2; out=$3',
+  'set -o pipefail; status=$1; bin=$2; out=$3; widgets=$4; tree=$5',
   'if [ -n "$bin" ]; then PATH=$bin:$PATH; fi',
-  `just release-files ${MODULES_RELEASE} "" && rm -rf "$out" && cp -R dist "$out"; echo $? > "$status"`,
+  'lay() {',
+  '  rm -rf "$tree" && mkdir -p "$tree" || return',
+  "  tar -c --no-wildcards-match-slash --exclude=./.git --exclude=./node_modules --exclude=./dist --exclude=./coverage --exclude=./.cache --exclude=./spec --exclude='./modules/*/eval' . | tar -x -C \"$tree\" || return",
+  '  cd "$tree" || return',
+  '  for file in widgets/withdrawn-bundles.json widgets/SHA256SUMS modules/*/widgets/*; do',
+  '    [ -f "$file" ] || continue',
+  '    name=${file##*/}',
+  '    if [ ! -f "$widgets/$name" ]; then echo "the clone of widgets builds no $name, which modules keeps as $file" >&2; return 1; fi',
+  '    cp "$widgets/$name" "$file" || return',
+  '  done',
+  '}',
+  `{ [ -z "$widgets" ] || lay; } && just release-files ${MODULES_RELEASE} "" && rm -rf "$out" && cp -R dist "$out"; echo $? > "$status"`,
 ].join("\n");
 
 // The version of module-kit that modules' Dockerfile pins, held to the form vX.Y.Z: any container
@@ -237,15 +253,15 @@ export function spentOf(logs) {
   return micro / 1e6;
 }
 
-// The folders whose change restarts api: its clone, the clones of modules and module-kit when
-// the epic has modules, whose change builds the modules again, and each folder of the epic its
+// The folders whose change restarts api: its clone, the clones of modules, module-kit and widgets
+// when the epic has modules, whose change builds the modules again, and each folder of the epic its
 // go.work replaces a module with. The go.work is the clone's, which any container can write: a
 // folder outside the epic's is not watched.
 export function watchedOf(epicDir) {
   const api = path.join(epicDir, "api");
   const folders = new Set([api]);
   if (fs.existsSync(path.join(epicDir, "modules", ".git"))) {
-    for (const repo of ["modules", "module-kit"]) if (fs.existsSync(path.join(epicDir, repo, ".git"))) folders.add(path.join(epicDir, repo));
+    for (const repo of ["modules", "module-kit", "widgets"]) if (fs.existsSync(path.join(epicDir, repo, ".git"))) folders.add(path.join(epicDir, repo));
   }
   let work = "";
   try {
@@ -366,19 +382,19 @@ export function runStand(epicDir, { program = DOCKER, env = process.env, hostnam
   let restarting = null;
 
   // The modules of the clone of modules: built into .stand/modules.next/ while api still runs on
-  // those before, moved to .stand/modules/ once it has stopped. One deadline holds both jobs. `job`
-  // is the one that runs, which stop ends.
+  // those before, moved to .stand/modules/ once it has stopped. One deadline holds all the jobs.
+  // `job` is the one that runs, which stop ends.
   const modulesDir = path.join(dir, "modules");
   const nextDir = path.join(dir, "modules.next");
   let job = null;
   const runJob = async (name, args, deadline) => {
     const repo = JOBS[name];
-    const what = name === "modules" ? "just release-files" : "go build of module-kit";
+    const what = { modules: "just release-files", widgets: "just release-files of widgets", "module-kit": "go build of module-kit" }[name];
     const status = path.join(dir, `${name}.status`);
     fs.rmSync(status, { force: true });
     const id = containerOf(repo);
     if (stopping) throw new Error("the stand stopped");
-    const record = await startServer(dir, name, { docker, id, clone: path.join(epicDir, repo), command: ["bash", "-c", name === "modules" ? MODULES : KIT, "bash", status, ...args], now });
+    const record = await startServer(dir, name, { docker, id, clone: path.join(epicDir, repo), command: ["bash", "-c", { modules: MODULES, widgets: WIDGETS, "module-kit": KIT }[name], "bash", status, ...args], now });
     job = { id, record };
     try {
       while (groupOf(docker, id, record) > 0) {
@@ -403,8 +419,10 @@ export function runStand(epicDir, { program = DOCKER, env = process.env, hostnam
       bin = path.join(dir, "bin");
       logs.push(await runJob("module-kit", [pinnedKit(path.join(epicDir, "modules")), bin], deadline));
     }
-    logs.push(await runJob("modules", [bin, nextDir], deadline));
-    return { module_kit: bin ? "clone" : "pinned", logs };
+    const bundles = has("widgets") ? path.join(dir, "widgets") : "";
+    if (bundles) logs.push(await runJob("widgets", [bundles], deadline));
+    logs.push(await runJob("modules", [bin, nextDir, bundles, path.join(dir, "tree", "modules")], deadline));
+    return { module_kit: bin ? "clone" : "pinned", widgets: bundles ? "clone" : "pinned", logs };
   };
   const layModules = (built) => {
     fs.rmSync(modulesDir, { recursive: true, force: true });
@@ -537,7 +555,7 @@ export function runStand(epicDir, { program = DOCKER, env = process.env, hostnam
     }
     // The watchers before ready: a stand that cannot watch fails before serve says it is ready.
     for (const folder of watchedOf(epicDir)) {
-      const submodule = ["api", "modules", "module-kit"].some((repo) => folder === path.join(epicDir, repo));
+      const submodule = ["api", "modules", "module-kit", "widgets"].some((repo) => folder === path.join(epicDir, repo));
       const modules = has("modules") && Object.keys(JOBS).some((repo) => folder === path.join(epicDir, repo));
       watchers.push(fs.watch(folder, { recursive: true }, (_event, file) => file && restarts(String(file), { submodule }) && changed(modules)));
     }

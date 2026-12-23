@@ -1,4 +1,4 @@
-# The simpler case holds 2, the key of every instance with b = 2, whose line shows no 2: 3 × [ ] = 6,
+# The simpler case holds 2, the key of every instance with b = 2, whose item shows no 2: 3 × ? = 6,
 # for one. A text that the learner sees with every instance holds no number that a key can be.
 id: key-of-an-instance-in-the-simpler-case
 template:
@@ -10,15 +10,14 @@ template:
 statement:
   - text: Write the missing number.
 canvas:
-  kind: workbook
+  kind: handwriting_sheet
 items:
-  - line:
-      - text: "{a} ×"
-      - binding: box
+  - text: "{a} × ? = {product}"
+    answer_slots:
+      - binding: anywhere
         check:
           kind: number
           key: "{b}"
-      - text: "= {product}"
     simpler_case: Try 10 × 2 first.
 solution:
   - text: "{a} × {b} = {product}."

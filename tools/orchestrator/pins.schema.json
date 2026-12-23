@@ -5,7 +5,7 @@
   "type": "object",
   "propertyNames": {
     "description": "The repository whose release the pin follows: one whose releases ship waits for, but infra, which ship takes last.",
-    "enum": [".github", "api", "app", "canvas", "engine", "learner-model", "module-kit", "modules", "sim", "skill-map", "spec", "tutor", "widgets"]
+    "enum": [".github", "api", "app", "canvas", "engine", "learner-model", "module-kit", "modules", "picture-kit", "sim", "skill-map", "spec", "tutor", "widgets"]
   },
   "additionalProperties": {
     "type": "object",

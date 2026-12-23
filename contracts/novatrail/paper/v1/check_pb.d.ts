@@ -132,6 +132,25 @@ export declare type SlotCheck = Message<"novatrail.paper.v1.SlotCheck"> & {
    * @generated from field: string answer = 9;
    */
   answer: string;
+
+  /**
+   * Why the answer is not read, beside "unreadable" alone, as a verdict's reason is written:
+   * "illegible", "ambiguous" or "several_final_answers". Empty beside the others, and in a Check
+   * kept before the field, whose "unreadable" is illegible.
+   *
+   * @generated from field: string reason = 10;
+   */
+  reason: string;
+
+  /**
+   * The task as the page prints it, as the model copied it: the learner sees it, so a value it holds
+   * is no leak in the tutor's words that follow, but where it has an equals sign, since the model
+   * may have copied it out solved. Empty when the model copied nothing, and in a Check kept before
+   * the field.
+   *
+   * @generated from field: string printed = 11;
+   */
+  printed: string;
 };
 
 /**

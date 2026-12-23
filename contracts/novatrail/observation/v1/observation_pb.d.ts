@@ -24,8 +24,7 @@ export declare type Observation = Message<"novatrail.observation.v1.Observation"
   /**
    * Every answer slot whose answer AI reads, each once, in the task's order: items by their place,
    * and answer slots by their place in the item. On a handwriting sheet these are the slots bound
-   * `anywhere` and `zone`; on a workbook, every box. A slot bound `choice` is tapped, not
-   * read, and is not here.
+   * `anywhere` and `zone`. A slot bound `choice` is tapped, not read, and is not here.
    *
    * @generated from field: repeated novatrail.observation.v1.AnswerSlotObservation answer_slots = 1;
    */
@@ -93,7 +92,7 @@ export declare const AnswerSlotObservationSchema: GenMessage<AnswerSlotObservati
 
 /**
  * An answer slot by its place, which has no ID: its item's place among the task's items, and its
- * place among the item's answer slots, each from 1. On a workbook an answer slot is a box.
+ * place among the item's answer slots, each from 1.
  *
  * @generated from message novatrail.observation.v1.AnswerSlotPlace
  */
@@ -178,7 +177,7 @@ export enum Unreadable {
   UNSPECIFIED = 0,
 
   /**
-   * Nothing is written in the slot. On a workbook, a box that sends no crop.
+   * Nothing is written in the slot.
    *
    * @generated from enum value: UNREADABLE_BLANK = 1;
    */

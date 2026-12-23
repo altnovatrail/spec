@@ -29,7 +29,6 @@ const marked = (name) => JSON.parse(fs.readFileSync(path.join(root, FOLDER, `${n
 const example = (name) => changed(marked(name), (s) => delete s.markup);
 const measurement = () => example("sheet-measurement");
 const evalSet = () => example("sheet-eval-set");
-const workbook = () => example("workbook-child");
 const styled = () => example("sheet-style");
 
 const bytesOf = (value) => Buffer.from(typeof value === "string" ? value : JSON.stringify(value, null, 2));
@@ -70,7 +69,7 @@ function png(width, height, edit = (chunks) => chunks, { depth = 8, colour = 0, 
   return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), ...edit(chunks).map(([type, data]) => chunk(type, data))]);
 }
 
-test("spec's own examples pass, and together show every purpose, writer, ink, surface and event, and every kind of part", () => {
+test("spec's own examples pass, and together show every purpose, writer, ink and event, and every kind of part", () => {
   const { errors, samples } = checkExamples(root, image, files);
   assert.deepEqual(errors, []);
   assert.deepEqual([...samples.keys()].sort(), files.map((file) => JSON.parse(fs.readFileSync(path.join(root, file), "utf8")).id).sort(), "every example that holds is handed on, by its ID");
@@ -78,10 +77,10 @@ test("spec's own examples pass, and together show every purpose, writer, ink, su
   for (const file of files) assert.ok(JSON.parse(fs.readFileSync(path.join(root, file), "utf8")).markup, `${file} has its markup`);
 });
 
-test("the examples together show every purpose, writer, ink, surface and event, and what a markup holds", () => {
+test("the examples together show every purpose, writer, ink and event, and what a markup holds", () => {
   const { errors } = checkExamples(root, image, [`${FOLDER}/sheet-measurement.json`]);
   const lacking = errors.map((error) => error.message.match(/^no example shows (.+?): together/)?.[1]);
-  assert.deepEqual(lacking.sort(), ["PART_KIND_DRAWING", "PURPOSE_EVAL_SET", "WRITER_ADULT_AS_CHILD", "WRITER_CHILD", "a stroke with a style", "a workbook's truth", "cut", "geometry", "workbook"]);
+  assert.deepEqual(lacking.sort(), ["PART_KIND_DRAWING", "PURPOSE_EVAL_SET", "WRITER_ADULT_AS_CHILD", "WRITER_CHILD", "a stroke with a style", "cut", "geometry"]);
   assert.ok(errors.every((error) => error.file === FOLDER && error.line === 0));
 });
 
@@ -135,8 +134,8 @@ test("a sample is read as JSON, strictly, as a writer writes it", () => {
     delete s.text_set_version;
   });
   assert.match(problemsOf(camel)[0], /^it is not as a writer writes it, with the protobuf names and every field, its zero too \(the sample file in contracts\/README\.md\): at textSetVersion$/);
-  const zero = changed(workbook(), (s) => delete s.workbook.filled_boxes[0].crops.crops[0].frames);
-  assert.match(problemsOf(zero)[0], /^it is not as a writer writes it.*: at workbook\.filled_boxes\.0\.crops\.crops\.0$/);
+  const zero = changed(evalSet(), (s) => delete s.sheet.crops.crops[0].frames);
+  assert.match(problemsOf(zero)[0], /^it is not as a writer writes it.*: at sheet\.crops\.crops\.0$/);
   const string = changed(evalSet(), (s) => (s.sheet.crops.bundle_median = String(s.sheet.crops.bundle_median)));
   assert.match(problemsOf(string)[0], /^it is not as a writer writes it.*: at sheet\.crops\.bundle_median$/);
   const unset = changed(evalSet(), (s) => (s.sheet.groups = null));
@@ -287,7 +286,7 @@ test("strokes with a style, and a cut: their crops are RGB, and the rules hold t
 test("the final geometry", () => {
   expectOnly(changed(evalSet(), (s) => (s.geometry.strokes[2].id = 30)), /^stroke 3 has the ID 30: the final geometry numbers its strokes by place, from 1$/, /names the stroke 3, which the sheet does not show/, /^the stroke 30 is in 0 groups/);
   expectOnly(changed(evalSet(), (s) => (s.geometry.strokes[0].points = [])), /^the stroke 1 has no point$/);
-  expectOnly(changed(workbook(), (s) => (s.geometry.strokes[0].points[0].y = 1400.1)), /^y is 1400\.1, off the page, from 0 to 1400$/);
+  expectOnly(changed(evalSet(), (s) => (s.geometry.strokes[0].points[0].y = 1400.1)), /^y is 1400\.1, off the sheet, from 0 to 1400$/);
 });
 
 test("a sheet: its size, its groups and its crops", () => {
@@ -352,20 +351,12 @@ test("a PNG holds IHDR, IDAT and IEND alone, of the crop's size, grey, 8 bits", 
   assert.deepEqual(pngBreaches(png(3, 2, (c) => [c[0], ["IDAT", zlib.deflateSync(rows)], c[2]]), 3, 2), []);
 });
 
-test("a workbook: its boxes, its filled boxes and its crops", () => {
-  const book = (edit) => changed(workbook(), (s) => edit(s.workbook, s));
-  expectOnly(book((w) => (w.boxes[0].answer_slot = { item: 0, slot: 1 })), /^the box is at \{"item":0,"slot":1\}: an item and a slot, each from 1$/, /^the filled box \{"item":1,"slot":1\} is none of the page's boxes$/);
-  expectOnly(book((w) => w.boxes.reverse()), /^the box \S+ comes after \S+: the boxes go in the task's order, each once$/);
-  expectOnly(book((w) => (w.boxes[3].left = 950)), /^the box 4\.1 at 950, \d+, 100 × 100 is not on the page/);
-  expectOnly(book((w) => (w.filled_boxes[0].answer_slot = { item: 9, slot: 2 })), /^the filled box \{"item":9,"slot":2\} is none of the page's boxes$/, /^the filled box 2\.1 comes after 9\.2/);
-  expectOnly(book((w) => w.filled_boxes.reverse()), /^the filled box \S+ comes after \S+: the filled boxes go in the task's order, each once$/);
-  expectOnly(book((w) => w.filled_boxes[1].stroke_ids.push(w.filled_boxes[0].stroke_ids[0])), /^the stroke \d+ is in two boxes$/);
-  expectOnly(book((w) => w.filled_boxes[0].stroke_ids.reverse()), /^the box 1\.1 names its strokes \[5,4,3\], and they go ascending, each once$/);
-  expectOnly(book((w) => delete w.filled_boxes[0].crops), /^the filled box 1\.1 holds no crops$/);
-  expectOnly(book((w) => (w.filled_boxes[0].crops.crops[0].frames = [{ label: "A", box: { ymin: 0, xmin: 0, ymax: 1000, xmax: 1000 } }])), /^the frames are of \["A"\], and a workbook has none$/);
-  expectOnly(book((w, s) => s.geometry.strokes.push({ id: 17, points: [{ x: 500, y: 1300 }] })), /^the stroke 17 is in no box: the final geometry of a workbook holds the strokes of its boxes alone, and the draft goes nowhere$/);
-  expectOnly(book((w) => (w.height = 0)), /^the page is 1000 × 0 units/, /off the page, from 0 to 0/, /is not on the page/);
-  expectOnly(changed(workbook(), (s) => delete s.workbook), /^the sample holds neither sheet nor workbook$/);
+test("a sample is of a sheet: one without it, and one of a workbook, which is no longer used", () => {
+  expectOnly(changed(evalSet(), (s) => delete s.sheet), /^the sample holds no sheet$/);
+  expectOnly(changed(evalSet(), (s) => {
+    delete s.sheet;
+    s.workbook = { width: 1000, height: 1400, digit_height: 24, boxes: [], filled_boxes: [] };
+  }), /^a sample holds no workbook: no task is solved on a page of a workbook, and it is no longer used$/);
 });
 
 test("the rules the device and the runner share: a history's groups, and every crop's numbers by the strokes the file holds", () => {
@@ -383,8 +374,8 @@ test("the rules the device and the runner share: a history's groups, and every c
   expectOnly(crop((c, set) => (set.ink_box.xmin -= 1)), /^ink_box\.xmin of the crops is \d+, and the rule of the crop gives \d+/);
   expectOnly(crop((c, set) => (set.bundle_median += 1)), /^bundle_median of the crops is \d+, and the rule of the crop gives \d+/);
   expectOnly(crop((c) => (c.sheet_box.xmax += 0.5)), /^crops\.1\.sheet_box\.xmax of the crops is/);
-  const found = breaches(changed(workbook(), (s) => (s.workbook.filled_boxes[2].crops.crops[0].margin_left += 1)));
-  assert.deepEqual(found.map((one) => one.at), [["workbook", "filled_boxes", 2, "crops", "crops", 0, "margin_left"]]);
+  const found = breaches(changed(evalSet(), (s) => (s.sheet.crops.crops[0].margin_left += 1)));
+  assert.deepEqual(found.map((one) => one.at), [["sheet", "crops", "crops", 0, "margin_left"]]);
   assert.match(found[0].message, /^crops\.0\.margin_left of the crops is \d+, and the rule of the crop gives \d+/);
   // A sample whose form breaks is not held to the rules: their numbers would say nothing new.
   expectOnly(changed(evalSet(), (s) => {
@@ -393,46 +384,27 @@ test("the rules the device and the runner share: a history's groups, and every c
   }), /^the sheet is 0 × 1400 units/, /off the sheet, from 0 to 0/);
 });
 
-test("the rules the device and the runner share: a history's boxes on a workbook are what the rule of boxes gives its strokes", () => {
-  // The child's page written as an adult's measurement: the history of the same strokes, a stroke
-  // each 400 ms, a point each 10 ms.
-  const adult = () => changed(workbook(), (s) => {
-    s.writer = "WRITER_ADULT";
-    let time = 0;
-    s.history = {
-      events: s.geometry.strokes.map((stroke) => {
-        const points = stroke.points.map((point, i) => ({ ...point, t_ms: time + 10 * i }));
-        time = points.at(-1).t_ms + 400;
-        return { t_ms: points.at(-1).t_ms, write: { id: stroke.id, pointer: "pen", points } };
-      }),
-    };
-    delete s.geometry;
-  });
-  expectOnly(adult());
-  // A stroke of the draft is no box's, and the history may hold it.
-  expectOnly(changed(adult(), (s) => s.history.events.push({ t_ms: 99999, write: { id: 17, pointer: "pen", points: [{ x: 500, y: 1300, t_ms: 99999 }] } })));
-  expectOnly(changed(adult(), (s) => {
-    const [first, second] = s.workbook.filled_boxes;
-    second.stroke_ids = [...first.stroke_ids.splice(2), ...second.stroke_ids].sort((a, b) => a - b);
-  }), /^the filled boxes are .*, and the rule of boxes gives the strokes the page shows \[\{"answer_slot":\{"item":1,"slot":1\},"stroke_ids":\[3,4,5\]\},/, /^ink_box\.\w+ of the crops is/, /^\w+(?:\.\w+)* of the crops is/);
-});
-
-// The examples with their markup: a solution with a drawing on a history, a workbook.
+// The examples with their markup: a solution with a drawing on a history, and a child's sheet with
+// answers in two zones.
 const drawing = () => marked("sheet-drawing");
-const book = () => marked("workbook-child");
+const zones = () => changed(marked("sheet-child"), (s) => {
+  s.markup.truth.answer_slots = [{ answer_slot: { item: 1, slot: 1 }, value: "66" }, { answer_slot: { item: 2, slot: 1 }, value: "11" }];
+  for (const part of s.markup.parts.parts) part.final_answer = false;
+});
 const markup = (sample, edit) => changed(sample, (s) => edit(s.markup, s));
 const value = (text) => ({ answer_slot: { item: 1, slot: 1 }, value: text });
 const reason = (unreadable) => ({ answer_slot: { item: 1, slot: 1 }, unreadable });
 
 test("a sample without its markup is a sample, and the markup holds a truth", () => {
   expectOnly(evalSet());
-  expectOnly(workbook());
+  expectOnly(example("sheet-child"));
+  expectOnly(zones());
   expectOnly(markup(drawing(), (m) => delete m.truth), /^the markup has no truth: every answer slot that AI reads/);
 });
 
 test("the truth: every answer slot that AI reads, its value as written or why there is none", () => {
   expectOnly(markup(drawing(), (m) => (m.truth.answer_slots[0].answer_slot = { item: 0, slot: 1 })), /^the answer slot is at \{"item":0,"slot":1\}: an item and a slot, each from 1$/);
-  expectOnly(markup(book(), (m) => m.truth.answer_slots.reverse()), /^the answer slot \S+ comes after \S+: the truth goes in the task's order, each once$/, /^the truth names the boxes .*, and on a workbook it names every box of the page, in order: /);
+  expectOnly(markup(zones(), (m) => m.truth.answer_slots.reverse()), /^the answer slot 1\.1 comes after 2\.1: the truth goes in the task's order, each once$/);
   expectOnly(markup(drawing(), (m) => (m.truth.answer_slots[0].value = "  ")), /^the value "  " is empty or only white space: where nothing is written, the slot is blank$/);
   expectOnly(markup(drawing(), (m) => (m.truth.answer_slots[0] = reason(9))), /^the reason 9 is none of the observation's/, /^one part holds the final answer, so its truth is a value, UNREADABLE_ILLEGIBLE or UNREADABLE_AMBIGUOUS, not 9$/);
   expectOnly(markup(drawing(), (m) => delete m.truth.answer_slots[0].value), /^the answer slot 1\.1 gives neither a value nor a reason$/);
@@ -451,20 +423,17 @@ test("the truth: every answer slot that AI reads, its value as written or why th
 });
 
 test("the notes set answer slots apart: a mirrored digit, something crossed out", () => {
-  const note = (one) => markup(book(), (m) => (m.notes = [one]));
+  const note = (one) => markup(zones(), (m) => (m.notes = [one]));
   expectOnly(note({ answer_slot: { item: 1, slot: 1 }, mirrored: false, crossed_out: true }));
-  expectOnly(note({ answer_slot: { item: 1, slot: 1 }, mirrored: true, crossed_out: false }), /^a mirrored digit is read as UNREADABLE_AMBIGUOUS, and the truth of 1\.1 is "14"$/);
+  expectOnly(note({ answer_slot: { item: 1, slot: 1 }, mirrored: true, crossed_out: false }), /^a mirrored digit is read as UNREADABLE_AMBIGUOUS, and the truth of 1\.1 is "66"$/);
   expectOnly(changed(note({ answer_slot: { item: 1, slot: 1 }, mirrored: true, crossed_out: false }), (s) => (s.markup.truth.answer_slots[0] = reason("UNREADABLE_AMBIGUOUS"))));
   expectOnly(note({ answer_slot: { item: 9, slot: 9 }, mirrored: false, crossed_out: true }), /^the note is of \{"item":9,"slot":9\}, which is none of the truth's answer slots$/);
   expectOnly(note({ answer_slot: { item: 1, slot: 1 }, mirrored: false, crossed_out: false }), /^the note of 1\.1 sets nothing apart/);
   const both = [{ answer_slot: { item: 2, slot: 1 }, mirrored: false, crossed_out: true }, { answer_slot: { item: 1, slot: 1 }, mirrored: false, crossed_out: true }];
-  expectOnly(markup(book(), (m) => (m.notes = both)), /^the note of 1\.1 comes after that of 2\.1: the notes go ascending by place, each once$/);
+  expectOnly(markup(zones(), (m) => (m.notes = both)), /^the note of 1\.1 comes after that of 2\.1: the notes go ascending by place, each once$/);
 });
 
-test("a workbook's truth names every box, an empty box blank, and nothing else", () => {
-  expectOnly(markup(book(), (m) => m.truth.answer_slots.pop()), /^the truth names the boxes .*, and on a workbook it names every box of the page, in order: /);
-  expectOnly(markup(book(), (m) => (m.truth.answer_slots[6] = { answer_slot: { item: 6, slot: 1 }, value: "7" })), /^the box 6\.1 holds no stroke, so its truth is UNREADABLE_BLANK$/);
-  expectOnly(markup(book(), (m) => (m.parts = { parts: [] })), /^a workbook's markup has no parts: its places are its boxes$/);
+test("a markup without the parts of the solution", () => {
   expectOnly(markup(drawing(), (m) => delete m.parts), /^a sheet's markup gives the parts of its solution$/);
 });
 
@@ -515,7 +484,6 @@ test("no task is an essay: a markup with the people's marks of its criteria is n
     delete m.parts;
     m.marks = { marks: [{ criterion: 1, met: true }] };
   }), refused);
-  expectOnly(markup(book(), (m) => (m.marks = { marks: [{ criterion: 1, met: true }] })), refused);
 });
 
 test("the image names only the kinds of part the rules know", () => {

@@ -25,9 +25,9 @@ export const documents = {
 // begins. The register's opening names the next free number in the text directly under that
 // heading. A register with `elsewhere`, a list of files and headings, once lived there: a table
 // left under such a heading beside its own file is a second copy, and an error. A register with
-// `gaps` keeps the numbers of rows that left it: no number is reused, so the next free one is
-// above every row. Its numbers are never checked where they are cited:
-// the citation patterns know R, О-, П-, Т- alone.
+// `gaps` keeps the numbers of what left it: no number is given again, so the next free one is
+// above every one in it. An archive of epics may cite a number of R that left; the numbers of В
+// and Д are checked nowhere they are cited: the citation patterns know R, О-, П-, Т- alone.
 export const registers = [
   {
     prefix: "R",
@@ -37,6 +37,7 @@ export const registers = [
     definedBy: "entry",
     width: 2,
     ordered: true,
+    gaps: true,
   },
   {
     prefix: "О-",
@@ -130,11 +131,11 @@ export function componentProfile(specDir) {
     // `раздел 3` in a document with no numbered sections of its own, and no link to tell.
     sectionsDocument: "docs/architecture.md",
     registers: [
-      { prefix: "R", file: "docs/decisions.md", section: null, definedBy: "entry", width: 2, ordered: true, empty: true },
+      { prefix: "R", file: "docs/decisions.md", section: null, definedBy: "entry", width: 2, ordered: true, gaps: true, empty: true },
       ...workRegisters(),
     ],
     // spec's block "repository" of its limits, from the submodule, with what the repository's
-    // docs-budgets.json names in its place; without that file, there is no check yet.
+    // docs-budgets.json names in its place, a file every repository has.
     budgets: { file: inSpec(BUDGETS), path: path.join(specDir, BUDGETS), block: "repository", own: "docs-budgets.json" },
     citations: { plan: PLAN, archives: [ARCHIVES], logs: ["docs/decisions.md"], prose: [] },
     spec: {
@@ -176,3 +177,16 @@ export const novatrailRepositories = [
 // Words after `раздел N` that make it a section of some other text, not of our documents:
 // `раздел 3 лицензии` is section 3 of the Apache License.
 export const otherTexts = ["лицензии"];
+
+// The texts whose name after `section N of the` or `in the` makes it a section of ours, and where
+// they are in spec: `section 15 of the module format`. After any other name it is another text's.
+export const ourTexts = {
+  "module format": "format/README.md",
+  "widget protocol": "widget-protocol/README.md",
+  "admission table": "admission/README.md",
+  "deployment configuration": "deployment/README.md",
+  "table of the age of digital consent": "consent-age/README.md",
+  "format of the export": "export/README.md",
+  "export format": "export/README.md",
+  "API contracts": "contracts/README.md",
+};

@@ -43,7 +43,7 @@ A task starts with «Выполни задачу T01 из RUN.md» in a new sess
 ## Epics
 
 - **Table 1** is the current epic: its tasks in detail, run one at a time.
-- **Next epic.** Once table 1 is all checked: the inbox (rule 13); the author picks the next epic from `run/EPICS.md` and splits it with Claude in plan mode into tasks of one review each, into table 1 and this file.
+- **Next epic.** Once table 1 is all checked: the inbox (rule 13); the author picks the next epic from `run/EPICS.md` and splits it with Claude in plan mode into tasks of one review each, into table 1 and this file. The planning runs `just docs-check --room` once, in another repository of the epic `just -f spec/justfile docs-check-repo --room`: what the epic would push over its budget of size gets a task (R145).
 - **Grouping** (R159; RULES.md, How we work): the plan takes the grouping with the fewest pull requests; a pull request of its own only where a dependency needs it.
   - *A batch*: tasks of one repository in a row, none needing another's release — one branch `<epic>-<repo>`, as `e16-spec`. Where the executor commits (rule 7), a task is one commit with its bookkeeping, «Сделано» naming «ветка …», pushed, with no pull request and no checks. The last runs every local check of the batch's parts, `/code-review high` over the batch, opens one pull request, writes its number into every «Сделано», and waits on CI; the merge is a merge commit. The batch ends early at a task whose release another needs, one after which a container is rebuilt (`.devcontainer/`), or one waiting on the author. A single task has a branch of its own.
   - *A task across repositories* (R166): a task of table 1 that names its repositories, with no row of COORDINATION.md; one branch, the epic's name, in each, all the code there. One session in the orchestrator's container, `.devcontainer/orchestrator/`, works in the clones `.epics/<epic>/<repo>`, which every container mounts at `/workspaces/.epics`; the host's clones stay on `main`. `xrepo up <epic> <repos…>` makes the clones, `spec` among them, and wires them to that one `spec` and to each other outside git; `xrepo test` runs a repository's quick checks in its container (R156); `xrepo serve` is the stand of `api`, `app` and `canvas`, where the author checks the change by hand. Each finished change is committed and pushed — a branch's push runs no CI. Then `xrepo gate`: the full CI of each touched repository in its container, with the coverage of the changed lines (R48). After the author's «да», `xrepo ship`: the pull requests by the graph of dependencies, side by side where none waits for another, each merged on green checks and released, one round of CI each; `spec` first where the epic changed what its release gives the others — the dependents' pins moved to its release —, else last, pinned by none, after a planned stop for the epic's bookkeeping, which then goes in its pull request (`--spec first|last` over it); `infra` last where the change reaches the deployment, before `spec` last. `xrepo down` ends it. A design change is first a state of `draft/mockup`, approved by the author (R148). A task of one of those repositories runs beside it on the host's clone, but none of spec, whose folder the orchestrator's window opens; `xrepo sync` merges `main` into the epic's branch.
@@ -51,6 +51,124 @@ A task starts with «Выполни задачу T01 из RUN.md» in a new sess
 - **DPIA** ([docs/dpia.md](docs/dpia.md), R129): a task that changes what it rests on — a kind of data or retention, a provider or processor, an AI capability or route, opening an age, a country or a feature to children — reviews it; its «Сделано» names the review, the DPIA's log the version. Also before the beta, before the public launch and at least yearly.
 - **Token savings** (R145): the limits of `docs-check` — [tools/docs-check/budgets.json](tools/docs-check/budgets.json), a raise shows in review, and only for one topic all in force: a section or entry over its limit is first split by topic and loses what it retells; measure at an epic's archive and monthly (`just inbox` reminds, rule 13); a task of analysis goes to `run/TASKS.md` by the threshold of R145, and its planning decides whether it needs an epic; baselines, dates, last analysis — measurements 1.9.
 
-## Table 1. Current epic — none
+## Table 1. Current epic — E56. Open questions and technical debt
 
 The last done epic is E54, [docs/plan/E54.md](docs/plan/E54.md).
+
+**Эпик E56, открытые вопросы и техдолг.** Сверка T902 прочла 496 строк — таблицы 3 и 4 всех 15 репозиториев, задачи вне эпика, реестры О-, П-, Т-: закрыто 102, в задачи 170, вопросов автору 56, руками автора 30, на деньги 18, ждут 120; место каждой, закрытия с доказательствами, вопросы и списки автору — в [архиве эпика](docs/plan/E56.md), «Сверка T902». Эпик получает ответы автора и делает то, что можно сделать сейчас: то, что видит ребёнок, — первым, затем отгрузка и проверки, затем долги репозиториев.
+
+**Решено автором (2026-12-22):** эпик об открытых вопросах и техдолге, ветка `e56`; описания эпиков таблицы 2 приведены к нынешнему состоянию — E5, E8, E17, — и в неё добавлен E57, второй предмет.
+
+**Решено автором (2026-12-22):** эпик делает по максимуму — все открытые вопросы и весь техдолг, которые можно сделать сейчас, во всех репозиториях, а не только в таблицах `spec`.
+
+**Что значит «сейчас»** (рекомендация, автор может поменять):
+- «при следующем изменении этого места», «своей задачей», «с переходом на тег» — берём: этот эпик и есть такой случай;
+- «когда попросит урок», «когда понадобится классу старше» — не берём: делать пришлось бы наугад; больше всего таких строк у `widgets`;
+- ждёт не нас — первого ребёнка вне семьи, юриста, 100 учеников, стадий 3–4 — остаётся со сроком, но что можно подготовить заранее, готовим;
+- нужны руки автора — устройства, настройки GitHub, bestpractices.dev, вход в прод — одним списком автору, чтобы сделать за один раз;
+- нужны деньги — платные прогоны моделей — одним вопросом с общей ценой.
+
+**Решено при разбиении** (рекомендации, автор может поменять):
+- сначала сверка (T902) и ответы автора (T903): остальные задачи берут из своих строк только то, что после них открыто; строка, закрытая сверкой, из задачи уходит;
+- ответы автора T903 (2026-12-22) вписаны в тела задач, весь список — в [архиве эпика](docs/plan/E56.md), «Ответы автора»; T903 добавила T427, T946 и T947;
+- долги и вопросы других репозиториев — около 200 строк долга в их `run/DEBT.md` и строки их `run/QUESTIONS.md` — берёт задача своего репозитория; строку, и закрытую сверкой тоже, удаляет она же, в таблице того репозитория;
+- T902 разделила задачи больше одного ревью и добавила T917–T945; строки таблицы 1 — в порядке: ответы, задачи со сроком, что видит ребёнок, отгрузка и проверки, документы, репозитории;
+- сроки сняты: новые `tutor` и `api` и новый ключ Anthropic, без срока действия, в проде с 2026-12-23 (T948);
+- формат и выгрузка меняются в одной новой линии `spec` — T906 и T907 вместе, один выпуск, один переход модулей;
+- номер с именем репозитория, «Д17 `tutor`», — строка его `run/`; без имени — строка `spec`; «COORDINATION 2.8» — строка «Порядка».
+
+**Общее для задач:**
+- задача через репозитории (R166): ветка `e56`, клоны — `xrepo up e56 <репозитории>`; учёт — в клоне `spec`; `/workspaces/spec` после каждого push — `git pull --ff-only`;
+- одна задача — один коммит `-s` в каждом тронутом репозитории, учёт задачи в том же коммите `spec`; закрытая строка удаляется, «Сделано» её называет;
+- pull request, выпуски и деплой — только T915;
+- отчёт задачи кончается промптом следующей сессии.
+
+| Status | ID | Task | Who | Plan | Depends on |
+|---|---|---|---|---|---|
+| [x] | T948 | `tutor`, `api`, `infra`: ранний выпуск — допуск моделей прогоном в прод до 2027-01-17 | Claude | — | T935 |
+| [x] | T902 | `spec`: сверка таблицы 4, задач вне эпика и открытых вопросов с кодом репозиториев | Claude, проверяю я | — | — |
+| [x] | T903 | Ответы автора: таблица 3 и реестры О-, П-, Т- | я + Claude | да | T902 |
+| [x] | T904 | `api`, `app`: задача с пятью числами проверяется нажатием, когда лист читать нельзя | Claude, проверяю я | да | T903 |
+| [x] | T905 | `api`: вводная фраза перед «случаем попроще» | Claude | — | T903 |
+| [x] | T923 | `spec`, `widgets`: замер токенов — порог, бюджеты, дорогие сессии | Claude | да | T902 |
+| [x] | T934 | `tutor`: подготовка платного прогона — наборы и правила допуска | Claude | да | T903 |
+| [x] | T935 | `tutor`: платный прогон шести записей допуска — до 2027-01-17 | я + Claude | — | T934 |
+| [x] | T919 | `spec`: проверка формата, тесты и мёртвый код макета | Claude | — | T902 |
+| [x] | T906 | `spec`, `canvas`, `module-kit`, `modules`: цель касания на телефоне — новая версия формата | Claude | да | T903, T919 |
+| [x] | T946 | Тетрадь и шаги решения уходят из формата: `spec`, `module-kit`, `api`, `canvas`, `tutor` | Claude | да | T906 |
+| [x] | T907 | `spec`, `api`: следующая версия выгрузки — деактивация и взрослый режим | Claude | да | T903 |
+| [x] | T917 | `app`: выгрузка данных профиля и учётной записи | Claude, проверяю я | да | T907 |
+| [x] | T925 | `app`, `api`, `spec`: экран задачи и урока — что мешает ребёнку | Claude | да | T903 |
+| [x] | T910 | `app`: главная, предметы, вход взрослого и мелочи оболочки | Claude | — | T903 |
+| [x] | T929 | `app`, `api`: подросток сам решает о своих данных | Claude, проверяю я | да | T903, T917 |
+| [x] | T930 | `app`: работы ученика на сервере | Claude, проверяю я | да | T917 |
+| [x] | T931 | `app`: портрет ребёнка и конец его цели | Claude, проверяю я | да | T903 |
+| [x] | T947 | `app`: попытки ребёнка для взрослого — в Настройках, за PIN | Claude, проверяю я | да | T907, T917, T924 |
+| [x] | T932 | `spec`, `app`: телефон доверия страны ребёнка в «Помощи» | Claude, проверяю я | да | T903 |
+| [x] | T914 | `widgets`, `app`, `modules`: варианты один раз, касания, части видов | Claude | да | T903 |
+| [x] | T938 | `picture-kit`, `modules`: картинки — рёбра, подписи, варианты; один просмотр | Claude, проверяю я | да | T903 |
+| [x] | T939 | `canvas`: ошибки ввода и страница образцов | Claude | да | T903, T906, T946 |
+| [x] | T908 | `spec`: долги `xrepo` — гейт, пины, отгрузка | Claude | да | T902 |
+| [x] | T918 | `spec`: гейт на сборках `module-kit` и `canvas` из клонов эпика | Claude | да | T908 |
+| [x] | T926 | `app`: сравнение с макетом — время в CI и что оно не держит | Claude | — | T902 |
+| [x] | T927 | `app`: проход `just walk` по уроку этапами и настоящему `api` | Claude | — | T902 |
+| [x] | T928 | `app`: урок этапами сходится с макетом | Claude | да | T903, T926 |
+| [x] | T909 | `spec`: `docs-check`, шаблон, отставшие тексты | Claude | — | T902 |
+| [x] | T920 | `spec`: брифы уроков говорят то, что на экране | Claude | — | T902 |
+| [x] | T921 | `spec`: метка «В реестр spec» — по-английски | Claude | — | T902 |
+| [x] | T922 | `spec`: записи `sources` для внешних фактов | Claude | — | T902 |
+| [x] | T924 | `spec`, `app`: юридические тексты говорят то, что делает платформа | Claude, проверяю я | да | T903 |
+| [x] | T911 | `api`: мёртвая схема одной миграцией, тесты | Claude | — | T902 |
+| [x] | T933 | `api`, `app`, `spec`: отказы контракта и открытые попытки страницы | Claude | да | T903 |
+| [x] | T912 | `tutor`: версия формата, пины, остановка каскада | Claude | — | T906, T946 |
+| [x] | T913 | `engine`, `learner-model`, `sim`: «освоено» в `engine`, пины, тексты | Claude | — | T902 |
+| [x] | T936 | `sim`: «освоено» по всем решённым задачам и справедливость по нему | Claude | да | T913 |
+| [x] | T937 | `sim`: цель кончается так же, как на платформе | Claude | да | T936 |
+| [x] | T916 | `infra`, `skill-map`: их долги, что можно сделать сейчас | Claude | — | T903 |
+| [x] | T942 | `infra`: порядок при утечке и ответы на запросы о данных | Claude, проверяю я | да | T903 |
+| [x] | T943 | `.github` и его вызывающие: проверки браузеров, путь Dockerfile, журнал | Claude | да | T902 |
+| [x] | T940 | `canvas`: журнал решений и архитектура — по коду | Claude | да | T939 |
+| [x] | T941 | `modules`: задание CI на общем действии, журнал без хроники | Claude | да | T938 |
+| [x] | T944 | `tutor`, `app`: архитектура разделена по темам | Claude | — | T902 |
+| [x] | T945 | Девять репозиториев: значок OpenSSF Best Practices | я + Claude | — | T903 |
+| [x] | T427 | «Живой модуль»: анализ требований и серия эпиков | Claude, проверяю я | да | T903 |
+| [x] | T949 | `spec`, `api`, `app`: новое согласие, когда меняется текст | Claude, проверяю я | да | T924, T929 |
+| [x] | T950 | `spec`, `app`, `infra`: в «Помощи» нет телефонов доверия | Claude | да | T932 |
+| [x] | T951 | `spec`, `api`, `app`: работы модулей всегда хранятся на сервере | Claude, проверяю я | да | T930, T949 |
+| [ ] | T915 | Закрытие эпика: гейт, отгрузка, деплой, учёт, замер | я + Claude | — | T427, T904–T914, T916–T951 |
+
+#### T915. Закрытие эпика: гейт, отгрузка, деплой, учёт, замер
+
+- **Цель:** сделанное — в проде, эпик — в архиве.
+- **Сделать:** до гейта — T908, T918 и Д74 `app` (T926) сделаны; `xrepo gate --epic e56 --spec first`; «да» автора; `xrepo ship`; один проход `api sweep` старым образом, раз меняется версия формата (Д27 `api`), затем деплой `infra`; архив `docs/plan/E56.md`, замер `just tokens-report --since <первый день эпика> --row`, входящие (правило 13); `/workspaces/spec` вернуть на свежий `main` без правок.
+- **Ранний выпуск — T948, сделан 2026-12-23:** `tutor` v0.1.80 и `api` v0.1.107 в проде, `main` после них влит в `e56` в `tutor`, `api` и `infra`: перед гейтом проверить, что это так. Здесь выходит то, что в них сделано потом. Журналы прогона до `xrepo down` перенести из клона: `logs/T915-ship.md` папки эпика.
+- **С переходом на выпуск `spec` 0.37 (T946):** `tutor` — новые копии векторов утечек в `internal/leak/testdata/leaks` вместе с подмодулем и без поля `Line` в `leak_test.go`; с новым `CANVAS_TAG` — убрать из `canvas-fetch` отбор образцов тетради и слова о нём в журнале и архитектуре; до перехода с `GOWORK=off` там красны `TestPatterns`, `TestExamplesFollowTheRules` и `TestExamples`, поэтому раньше `spec` ветку `tutor` не вливать. `sim` — `go.mod` и `gate.json` на 0.37, иначе красны `TestFormat` и `TestSchema`. `app` — `@altnovatrail/canvas`, `@altnovatrail/spec`, файл блокировки и подмодуль. Стенд T904, пять мест в её «Сделано», [архив](docs/plan/E56.md), — до отгрузки.
+- **Порядок отгрузки по T943:** `xrepo ship` сам ставит `.github` v0.1.39 после `spec` и до его вызывающих и сам поднимает в них все ссылки на `altnovatrail/.github`, и временные с пометкой «e56, before v0.1.39». Руками: `gh release verify v0.1.39 -R altnovatrail/.github`, а в pull request `learner-model`, `sim`, `engine`, `widgets` и `modules` до слияния — что `grep -rn 'before v0.1.39' .github/workflows` ничего не находит. Ветку `e56` `.github` до слияния не удалять.
+- **Выгрузка (T917):** `app` выходит после `api` с версией 14 и `TUTOR_REPLY_CHECK`: старому `api` он выгрузку не соберёт и предложит перезагрузку, а жалоба на слова «Проверить» получит `invalid_argument`. `ci-licenses` в `app` красный, пока подмодуль `spec` не встал на 0.37: `scripts/export-part.ts --check` сверяет с ним схемы и векторы `src/export`; изменится `export/` до выпуска — `node scripts/export-part.ts <spec>/export`, затем `biome check --write src/export`.
+- **Согласие заново (T949):** `api` и `app` выходят вместе, новые тексты `legal/` в силе с 2026-12-23 и выходят с этим же `spec`, так что `app` спрашивает сразу. Тесты `api` ждут этого дня: `logs/T924/api-dates.patch` папки эпика — до перехода `api` на выпуск `spec`. `app` v0.1.86 на отказ нового `api` говорит «This version of the app doesn't know this yet». `canvas` с переходом на `spec` 0.37 читает `legal/` версии 4: `scripts/legal.ts` держит `legal-3.tar.gz`. После деплоя первым делом открыть карточку владельца: там «Новые условия».
+- **Работы модулей (T951):** работы уходят на сервер, только когда согласие профиля называет `stored_works`, поэтому и здесь `api`, `app` и новые тексты `legal/` — вместе. С этим выпуском в `infra/DATA-REQUESTS.md` становятся неправдой две строки: о том, что подросток сам выгружает, отзывает и выключает хранение, и «keep works on the server — the switch in the profile»; переписать их в том же pull request `infra`. Столбец `work_storage` `api` убирает следующий выпуск (Д56 `api`).
+- **Виджеты (T914):** `widgets` выходит раньше `modules`: в 0.6.4 нет `kinds/<вид>/parts`, и CI `modules` на `e56` красный, пока он не встал на новый выпуск. В заметки выпуска `widgets` — состояния `balance` перечисляют вещи чаши по ID; сцены изданных задач уже в этом порядке. После слияния `widgets` закрыть его pull request Dependabot 25 (rolldown 1.5.1 взят своим коммитом); с ним закрыта строка 7.76 COORDINATION, В108 из его `run/QUESTIONS.md` уже убран. Линия `widgets` теперь 0.7, его пакеты говорят по протоколу 1.6: `app` берёт их только с `canvas` этого эпика, старый откажет; строки `run/INBOX.md`, которых у него больше нет, убирает разбор входящих.
+- **Шаги автора до деплоя — сделаны 2026-12-23:** в `consent_forms` прода 0 строк, миграция `0050` пройдёт; бакет сканов и его роль удалены; `tofu/bootstrap.sh` прошёл, правило 365 дней на `requests/` стоит.
+- **План OpenTofu до слияния `infra` (T916):** pull request его не показывает (Д40 `infra`).
+  - `git -C /workspaces/.epics/e56/infra diff --stat origin/main...HEAD -- 'tofu/*.tf' 'tofu/*.tfvars' tofu/backend.hcl tofu/.terraform.lock.hcl` — на e43ea05 пусто; повторить после того, как `xrepo ship` поднимет список: `production.auto.tfvars` может измениться;
+  - последний `Deploy` на `main`, 90af7dc, изменил только версию ключа: перед ним проект совпадал с `main`. `Deploy` руками на `main` без частей — не показ: он сразу применяет план;
+  - план, который удаляет или заменяет ресурс, `ci-tf-apply` остановит до изменений, и задание `Configuration` покраснеет: прочесть названные ресурсы, а не запускать с `destroy` вслепую. Если среди них сервис или задание `api`, в том же запуске выбрать и `api`. На настоящем деплое отказ ещё не проверялся.
+- **Pull request `infra`:** в `CHANGELOG.md` «Next, not on `main` yet» получает дату и номер этого pull request.
+- **После слияния — `skill-map`, хвост T916:**
+  - Д16: когда `spec` и `modules` с форматом 0.11 выпущены, назвать их теги и формат в `scripts/demo-data.ts` и адреса в `scripts/demo-data.test.ts`, запустить `just demo-pin` и `just demo-build`, посмотреть страницу, удалить строку Д16;
+  - Д12: `docker exec -u vscode -w /workspaces/skill-map focused_buck bash -lc 'git pull --ff-only && git submodule update --init spec'`, затем в контейнере оркестратора из `/workspaces/spec` — `just orchestrator rebuild skill-map`. Команда удаляет `focused_buck`, у нового контейнера другое имя; ни сессии Claude Code, ни проверок в нём в это время быть не должно. `claude --version` в новом — `CLAUDE_CODE_VERSION` из Dockerfile: удалить строку Д12;
+  - после пересборки удалить образ, которым шли браузерные тесты: `docker image rm novatrail-e56-t916-skill-map`.
+- **До гейта (T918):** `logs/T915-gate-findings.md` папки эпика — что красно и чем лечится: копии и версия формата в `tutor` — T912, браузеры в контейнере `skill-map`; там же — что зелёный гейт пропускает и почему. `app` — одним, без других гейтов рядом.
+- **Наставник над листом (T925):** `canvas` выходит раньше `app` — новое свойство `zoom`, без него окно у широкой карточки открывается снизу; `api` раньше `app` — новое поле `last_rung`, без него лестница из двух подсказок зовётся «of 3». На стенде с `--ai`: урок «Сам» в двух вкладках одного профиля — решить в первой, «Проверить» во второй: задача закончена, и открывается следующая; четвёртая ошибка ребёнка в Safari с озвучкой — подсказка, затем предложение позвать взрослого.
+- **`tutor` (T912):** до отгрузки его пины не двигать: нужен формат 0.11, которого нет ни в одном выпуске. Порядок — `spec`, `module-kit`, `tutor`; версию `module-kit` в его эталонном журнале ставит `just pin-module-kit` из `.github/pins.json`; `CANVAS_TAG` остаётся v0.1.6 (Д31 `tutor`). Три отставших комментария о порядке штрихов в его Go — `logs/T912-from-T925.md` папки эпика, с этой же веткой. Когда `e56` `tutor` на `main` — убрать В98 из `run/INBOX.md`.
+- **`docs-check` (T909):** новые проверки ни один репозиторий не красят; необязательные правки в них — `logs/T909-findings.md` папки эпика. После слияния `spec` закрыть его pull request Dependabot 277, 278, 279, 292 и 293: взяты своими коммитами.
+- **Холст макета (Д278)** — один раз, когда T930, T931, T947 и T928 сделаны и `just mockup-test` зелёный:
+  - холст — <https://claude.ai/artifact/Vt9G8W392cMTTMykiByrcb>, slug `e9e3e7da-9e78-4a23-a8d1-0a26033ee6b4`, личный автора; инструменты — MCP-сервер `claude-artifacts`;
+  - до отправки в `draft/mockup/canvas.json` — доска в `boards` и место в `order` для `Desktop`, `CognitiveMap` и `Lesson` (есть только `Main`, `Paper`, `Phone`): размеры — их `$preview`, промежуток 80 px, без наложений;
+  - `list_files` — версия для `base_version`; прочесть `project/Main.dc.html` холста: правка автора, которой нет в `draft/mockup/`, — вопрос ему, не перезапись;
+  - `publish_files` с `slug`, `base_version` и `mode: patch`: шесть `.dc.html` и `canvas.json` из `draft/mockup/` как `project/<файл>`; README не отправлять, остальные файлы холста не трогать;
+  - открыть холст и Play; исправить абзац о холсте в `draft/mockup/README.md` и слова о Д278 в R148, удалить строку Д278.
+- **После слияния — значки (T945, Д34):** автор заводит девять проектов на bestpractices.dev по `logs/T945/author-steps.md` папки эпика — сайт читает `.bestpractices.json` только из `main`; затем сессия сверяет `projects/<ID>.json` каждого с файлом, ставит значок в README и номер проекта в CLAUDE.md, закрывает Д34, Д6 `canvas` и Д26 `infra`. Отгрузку это не держит.
+- **Мой шаг:** посмотреть `shots/T925.html` — окно наставника, экраны без ИИ, строка о цели; «да» на отгрузку; посмотреть `shots/T914.html` — числа на маленьких часах; ответ значка `spec` в форме bestpractices.dev (T909) и, после слияния, девять проектов там же (T945) — `logs/T945/author-steps.md`.
+- **Как проверить:** проверки и выпуски зелёные; `site-check` — в порядке.
+- **Разделы:** RUN.md, Epics; [README оркестратора](tools/orchestrator/README.md).

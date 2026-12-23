@@ -4,7 +4,7 @@ cases:
   # Versions 1 and 3, with no 2.
   - today: "2026-12-15"
     passport:
-      format: 3
+      format: 4
       texts:
         privacy-policy:
           place: app
@@ -82,7 +82,7 @@ cases:
   # A draft before a version in force.
   - today: "2026-12-15"
     passport:
-      format: 3
+      format: 4
       texts:
         privacy-policy:
           place: app
@@ -159,7 +159,7 @@ cases:
   # Version 2 came into force before version 1.
   - today: "2026-12-15"
     passport:
-      format: 3
+      format: 4
       texts:
         privacy-policy:
           place: app
@@ -237,7 +237,7 @@ cases:
   # The versions of a set start at 1 too.
   - today: "2026-12-15"
     passport:
-      format: 3
+      format: 4
       texts:
         privacy-policy:
           place: app

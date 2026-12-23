@@ -1,0 +1,17 @@
+# error: enum at #/canvas/kind
+# A page of lines with boxes, the workbook, is no canvas kind: every task stands on a handwriting sheet.
+id: workbook-canvas
+statement:
+  - text: How many rungs are there?
+canvas:
+  kind: workbook
+items:
+  - answer_slots:
+      - binding: anywhere
+        check: {kind: number, key: "7"}
+solution:
+  - text: "There are 7 rungs."
+skills:
+  primary: [counting]
+band: grade-3
+difficulty: 1

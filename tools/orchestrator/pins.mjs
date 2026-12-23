@@ -10,9 +10,9 @@ import path from "node:path";
 import { GATES } from "./gate.mjs";
 
 export const PINS = ".github/pins.json";
-// The repositories whose releases ship waits for: each that has a gate, and infra. A pin may name
-// each but infra, which ship takes last, after every other.
-export const RELEASING = [...Object.keys(GATES), "infra"];
+// The repositories whose releases ship waits for: each that has a gate, infra among them. A pin may
+// name each but infra, which ship takes last, after every other.
+export const RELEASING = Object.keys(GATES);
 export const SOURCES = RELEASING.filter((r) => r !== "infra");
 // The schema's patterns, as the schema writes them. A file is a name in the release, `*` any run of
 // characters and `?` any one, never a path, an option or a hidden file; a recipe is just's name of

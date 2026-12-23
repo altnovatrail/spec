@@ -1028,10 +1028,10 @@ func (x *GetSkillExamplesResponse) GetSkills() map[string]*SkillExamples {
 
 // The examples of one skill: up to three tasks of the package whose primary skills hold it —
 // neither a template, which needs a seed, nor a task that names age categories of its own, which
-// not every viewer may get, nor a task on a workbook, whose lines the statement alone does not
-// show. A task whose statement holds a picture comes first, and one with no picture and an answer
-// slot bound `choice`, whose options are closed, last; then the easiest first: by the place of the
-// band in the manifest's `bands`, then by difficulty, then by the ID of the task.
+// not every viewer may get. A task whose statement holds a picture comes first, and one with no
+// picture and an answer slot bound `choice`, whose options are closed, last; then the easiest
+// first: by the place of the band in the manifest's `bands`, then by difficulty, then by the ID of
+// the task.
 type SkillExamples struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The open view of each example task, in that order, the same as an attempt of it gets, with no

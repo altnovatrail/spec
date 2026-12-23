@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/spec/legal/3/reading-vector.schema.json",
+  "$id": "https://altnovatrail.github.io/spec/legal/4/reading-vector.schema.json",
   "title": "Reading vector",
   "description": "A test vector of reading: parts, each read on a day and perhaps with the part of the release before, and what the rules of reading the part give. A reader implements those rules and gets exactly this.",
   "type": "object",
@@ -107,6 +107,7 @@
             "schema",
             "legal.files",
             "legal.versions",
+            "legal.renewal",
             "legal.set-texts",
             "legal.markdown",
             "legal.operator",

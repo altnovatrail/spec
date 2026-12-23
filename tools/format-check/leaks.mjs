@@ -2,7 +2,7 @@
 // the test vectors of the leak check and checks task.no-leaks and lesson.no-leaks. The
 // scans are loops over the characters: a regular expression over a text of any length could backtrack.
 
-import { VERDICT_KINDS, absolute, answerSlotsOf, comparableOf, equal, lowercase, normalized, rationalOf, scriptsReplaced, timeOf } from "./verdicts.mjs";
+import { VERDICT_KINDS, absolute, answerSlotsOf, equal, lowercase, normalized, rationalOf, scriptsReplaced, timeOf } from "./verdicts.mjs";
 
 // A character of a word: a letter, a mark or a number, the general categories L, M and N.
 const WORD_CHARACTER = /[\p{L}\p{M}\p{N}]/u;
@@ -147,12 +147,11 @@ const isText = (text) => typeof text === "string";
 const partTexts = (parts) => (parts ?? []).flatMap((part) => [part.text, part.alt]).filter(isText);
 
 // The texts that the learner sees with an item: the paragraphs of the statement and the alt of its
-// pictures, the item's text, the text pieces of its line, the options of its answer slots bound
-// choice, and every string of the scene of the task's widget, which the widget may draw.
+// pictures, the item's text, the options of its answer slots bound choice, and every string of the
+// scene of the task's widget, which the widget may draw.
 function ownTextsOf(task, item) {
-  const line = (item.line ?? []).map((part) => part.text);
   const options = (item.answer_slots ?? []).flatMap((slot) => (slot.binding === "choice" ? slot.options : []));
-  return [...partTexts(task.statement), item.text, ...line, ...options, ...stringsOf(task.widget?.scene)].filter(isText);
+  return [...partTexts(task.statement), item.text, ...options, ...stringsOf(task.widget?.scene)].filter(isText);
 }
 
 // A key of a number or a fraction is searched for only when it is in notation: a key that holds a
@@ -198,16 +197,15 @@ export const trapsNamed = (task) => [...(task.traps ?? []), ...trapValuesOf(task
 // statement and its solution, whose names its numbers fill — not a task's that is no template,
 // whose names the author wrote, often with the numbers of its ID; and, of the module's other
 // parts when they are given, the title, description, example and picture's alt of each technique the task names,
-// the title, description and signals of its class, the advice of each trap it names, the description
-// and title of each solving step, the manifest's tagline and description, which the page of the
+// the title, description and signals of its class, the advice of each trap it names,
+// the manifest's tagline and description, which the page of the
 // module shows, the texts of the memo, and the manifest's rung templates.
-export function textsShownBefore(task, { manifest, traps, techniques, solvingSteps, classes, memo } = {}, instance = false) {
+export function textsShownBefore(task, { manifest, traps, techniques, classes, memo } = {}, instance = false) {
   const texts = [...(task.givens ?? []), task.unknown, task.leading_question, ...(task.items ?? []).map((item) => item.simpler_case), ...trapValuesOf(task).map((trapValue) => trapValue.text)];
   if (instance) texts.push(...[...(task.statement ?? []), ...(task.solution ?? [])].map((part) => part.picture));
   for (const id of task.techniques ?? []) texts.push(...techniqueTexts(techniques, id));
   texts.push(...classTexts(classes, task.class));
   for (const id of trapsNamed(task)) texts.push(traps?.traps?.[id]?.trap_advice);
-  for (const step of solvingSteps?.steps ?? []) texts.push(step.title, step.description);
   texts.push(manifest?.tagline, ...(manifest?.description ?? []), ...explanationTexts(memo?.parts));
   texts.push(...(manifest?.rung_templates ?? []));
   return texts.filter(isText);
@@ -299,30 +297,5 @@ export function lessonLeaks(lesson, tasks, catalogs = {}) {
   const ownKey = (needle, own) => needle.magnitude !== undefined && own.some((key) => equal(key, needle.magnitude));
   const inSteps = (needle) => steps.some((step) => !ownKey(needle, step.own) && step.texts.some((text) => holds(text, needle)));
   const named = new Set((lesson.segments ?? []).map((segment) => segment.task).filter((id) => tasks.has(id)));
-  const lines = exampleLines(lesson);
-  // The text pieces of an example's lines are searched for leak phrases, not for numbers.
-  const pieces = lines.flatMap((line) => line.filter((part) => part.binding === undefined).map((part) => searched(part.text)));
-  const phrase = (needle) => needle.form !== undefined && pieces.some((text) => holds(text, needle));
-  return [...named].some((id) => tasks.get(id).some((task) => needlesOf(task).some((needle) => texts.some((text) => holds(text, needle)) || inSteps(needle) || phrase(needle)) || lines.some((line) => solvesLine(line, task))));
-}
-
-// The lines of the worked examples of a lesson on a workbook, each with the values of its boxes: the
-// leak check searches no number in them, and finds a leak where one solves a line of a task.
-const exampleLines = (lesson) => (lesson.segments ?? []).flatMap((segment) => (segment.worked_example?.canvas?.kind === "workbook" ? (segment.worked_example.lines ?? []).map(({ line }) => line) : []));
-
-// Whether a line of a worked example solves a line of a task: the same pieces, the texts alike in
-// their normal form and each value of a box as its box's check compares it equal to the key.
-function solvesLine(example, task) {
-  if (task.canvas?.kind !== "workbook") return false;
-  return (task.items ?? []).some(({ line }) =>
-    Array.isArray(line) &&
-    line.length === example.length &&
-    line.every((part, n) => {
-      const other = example[n];
-      if (part.binding === undefined) return other.binding === undefined && leakForm(part.text).join("") === leakForm(other.text).join("");
-      if (other.binding === undefined) return false;
-      const key = comparableOf(part, part.check.key);
-      return key !== null && comparableOf(part, other.value) === key;
-    }),
-  );
+  return [...named].some((id) => tasks.get(id).some((task) => needlesOf(task).some((needle) => texts.some((text) => holds(text, needle)) || inSteps(needle))));
 }

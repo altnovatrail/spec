@@ -1,14 +1,14 @@
-# error: pattern at #/items/0/line/1/check/key
+# error: pattern at #/items/0/answer_slots/0/check/key
 # The key of a fraction is a simple fraction: 0.25 is the key of a number.
 id: fraction-key-as-a-decimal
 statement:
   - text: Write the fraction in lowest terms.
 canvas:
-  kind: workbook
+  kind: handwriting_sheet
 items:
-  - line:
-      - text: "2/8 ="
-      - binding: box
+  - text: "2/8 = ?"
+    answer_slots:
+      - binding: anywhere
         check: {kind: fraction, key: "0.25", form: reduced}
 solution:
   - text: Dividing both 2 and 8 by 2 gives 2/8 = 1/4.

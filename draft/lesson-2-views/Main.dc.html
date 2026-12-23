@@ -342,7 +342,7 @@ var UI = {
     roles: { trap: 'Trap', notice: 'Notice', try: 'Try', conclude: 'Conclude', record: 'Record' },
     check: 'Check', next: 'Next', nextStep: 'Next step', toFork: 'On to the Fork', toBox: 'Put it in the box',
     right: 'Correct', notYet: 'Not yet', empty: 'The sheet is empty', kept: 'Kept', whichTrick: 'Which technique helped?',
-    rung: 'Hint ', keptLine: function (n) { return 'You chose ' + n + '. Let’s keep it, and come back to it at the end.'; },
+    rung: 'Hint ', keptLine: function (n) { return 'You chose ' + n + '. Now let’s find out together.'; },
     chose: function (n) { return 'You chose ' + n + '. '; },
     stagesTitle: 'The stages of the lesson', stagesSubAll: 'about 15 minutes · all passed', stagesSubOpen: 'about 15 minutes · go to any of them',
     adultSub: 'Seen from every side · a 2-minute read', myPick: 'my choice',
@@ -383,7 +383,7 @@ var UI = {
     roles: { trap: 'Ловушка', notice: 'Заметить', try: 'Проба', conclude: 'Вывод', record: 'Запись' },
     check: 'Проверить', next: 'Дальше', nextStep: 'Следующий шаг', toFork: 'К развилке', toBox: 'Приём — в шкатулку',
     right: 'Верно', notYet: 'Пока нет', empty: 'Лист пуст', kept: 'Запомнено', whichTrick: 'Какой приём помог?',
-    rung: 'Подсказка ', keptLine: function (n) { return 'Выбор — ' + n + '. Сохраним его и вернёмся к нему в конце.'; },
+    rung: 'Подсказка ', keptLine: function (n) { return 'Выбор — ' + n + '. Теперь разберёмся вместе.'; },
     chose: function (n) { return 'Выбор — ' + n + '. '; },
     stagesTitle: 'Этапы урока', stagesSubAll: 'около 15 минут · все пройдены', stagesSubOpen: 'около 15 минут · можно перейти на любой',
     adultSub: 'Вид с каждой стороны · 2 минуты чтения', myPick: 'мой выбор',
@@ -1200,7 +1200,7 @@ class Component extends DCLogic {
       var stp = s.step;
       v.segs = plain(tr(P('Nora drew a plan of her building. Each number tells how many cubes stand on that square. Bo sits at the left side. What does Bo see?', 'Нора нарисовала план своей постройки. Каждое число — сколько кубиков стоит на этой клетке. Бо сидит слева. Что видит Бо?')));
       var KS = [
-        { role: 'notice', instr: P('Tap the stack that makes Bo’s first column.', 'Нажми стопку, которая даёт первый столбик Бо.'), cue: P('Bo sits at the left side of the plan. His first column is the row on his left hand. Which stack makes it? Tap it, and I’ll ring it.', 'Бо сидит слева от плана. Его первый столбик — ряд у него под левой рукой. Какая стопка его даёт? Нажми — я обведу.'), hint: P('Bo’s left hand points to this row. Which of its stacks is the tallest?', 'Левая рука Бо показывает на этот ряд. Какая стопка в нём самая высокая?') },
+        { role: 'notice', instr: P('Tap the stack that makes Bo’s first column.', 'Нажми стопку, которая даёт первый столбик Бо.'), cue: P('Bo sits at the left side of the plan. His first column is the row on his left hand. Which stack makes it? Tap it, and it gets a ring.', 'Бо сидит слева от плана. Его первый столбик — ряд у него под левой рукой. Какая стопка его даёт? Нажми — вокруг неё появится кольцо.'), hint: P('Bo’s left hand points to this row. Which of its stacks is the tallest?', 'Левая рука Бо показывает на этот ряд. Какая стопка в нём самая высокая?') },
         { role: 'try', instr: P('Tap the squares of the grid to draw what Bo sees. Tap again to empty one.', 'Нажимай клетки сетки — нарисуй, что видит Бо. Нажми ещё раз — клетка опустеет.'), cue: P('Now draw Bo’s picture: one column for each row of the plan, the back row first, as tall as its tallest stack.', 'Теперь нарисуй картинку Бо: столбик на каждый ряд плана, задний ряд первым, высотой с самую высокую стопку.'), hint: P('This row makes Bo’s middle column. Which stack in it is the tallest?', 'Этот ряд даёт средний столбик Бо. Какая стопка в нём самая высокая?') },
         { role: 'conclude', instr: P('Tap the picture Lia sees from behind.', 'Нажми картинку, которую Лия видит сзади.'), cue: P('Lia sits behind, at the back row of the plan. Which of the pictures does Lia see? Tap it.', 'Лия сидит сзади, у заднего ряда плана. Какую из картинок видит Лия? Нажми её.'), hint: P('Walk round to the back with your finger. Which side of the plan is on Lia’s left now?', 'Обойди план пальцем сзади. Какой край плана теперь у Лии слева?') },
         { role: 'record', instr: P('Tap the squares of the new grid to draw what Kim sees from the right.', 'Нажимай клетки новой сетки — нарисуй, что Ким видит справа.'), cue: P('Kim sits at the right side, opposite Bo. Draw what Kim sees, as you would in your notebook.', 'Ким сидит справа, напротив Бо. Нарисуй, что видит Ким, как в тетради.'), hint: P('Kim faces Bo. Which of Bo’s columns comes first for Kim?', 'Ким сидит лицом к Бо. Какой столбик Бо у Кима будет первым?') }
@@ -1220,7 +1220,7 @@ class Component extends DCLogic {
       v.segs = plain(tr(P('Ben drew Nora’s new building from one side. Where did Ben sit?', 'Бен нарисовал новую постройку Норы с одной стороны. Где сидел Бен?')));
       if (s.step === 1) {
         v.instr = tr(P('Where shall we look from? Tap your choice in the tutor’s panel.', 'Откуда посмотрим? Нажми свой выбор в окне наставника.'));
-        cue = [tr(P('Let’s look from each side and lay what we see beside Ben’s picture. Where shall I sit?', 'Посмотрим с каждой стороны и положим то, что видно, рядом с картинкой Бена. Куда мне сесть?'))];
+        cue = [tr(P('Let’s look from each side and lay what we see beside Ben’s picture. Where shall we sit?', 'Посмотрим с каждой стороны и положим то, что видно, рядом с картинкой Бена. Куда нам сесть?'))];
         hintText = tr(P('Look at Ben’s tallest column. Where is it from each side?', 'Посмотри на самый высокий столбик Бена. Где он с каждой стороны?'));
         v.hasChoices = true; v.choicesCaption = tr(P('Where did Ben sit?', 'Где сидел Бен?'));
         v.choices = FORKS.map(function (f, j) { return choice(tr(f.text), picked === j, f.right ? 'right' : 'wrong', function () { set({ forkPick: j, verdict: null, rings: [], ok: false, role: null }); }); });

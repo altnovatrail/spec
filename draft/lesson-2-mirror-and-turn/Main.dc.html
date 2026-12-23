@@ -388,7 +388,7 @@ var UI = {
     roles: { trap: 'Trap', notice: 'Notice', try: 'Try', conclude: 'Conclude', record: 'Record' },
     check: 'Check', next: 'Next', nextStep: 'Next step', toFork: 'On to the Fork', toBox: 'Put it in the box',
     right: 'Correct', notYet: 'Not yet', empty: 'The sheet is empty', kept: 'Kept', choose: 'Choose', whichTrick: 'Which technique helped?',
-    removed: 'Answer removed: ', rung: 'Hint ', keptLine: function (n) { return 'You chose ' + n + '. Let’s keep it, and come back to it at the end.'; },
+    removed: 'Answer removed: ', rung: 'Hint ', keptLine: function (n) { return 'You chose ' + n + '. Now let’s find out together.'; },
     emptyTap: 'Tap a picture first: a tap puts a mark on it, a second tap takes it off.',
     stagesTitle: 'The stages of the lesson', stagesSubAll: 'about 15 minutes · all passed', stagesSubOpen: 'about 15 minutes · go back to any passed',
     adultSub: 'Mirrors, folds and turns · a 2-minute read',
@@ -426,7 +426,7 @@ var UI = {
     roles: { trap: 'Ловушка', notice: 'Заметить', try: 'Проба', conclude: 'Вывод', record: 'Запись' },
     check: 'Проверить', next: 'Дальше', nextStep: 'Следующий шаг', toFork: 'К развилке', toBox: 'Приём — в шкатулку',
     right: 'Верно', notYet: 'Пока нет', empty: 'Лист пуст', kept: 'Запомнено', choose: 'Выбор', whichTrick: 'Какой приём помог?',
-    removed: 'Убран ответ: ', rung: 'Подсказка ', keptLine: function (n) { return 'Выбор — ' + n + '. Сохраним его и вернёмся к нему в конце.'; },
+    removed: 'Убран ответ: ', rung: 'Подсказка ', keptLine: function (n) { return 'Выбор — ' + n + '. Теперь разберёмся вместе.'; },
     emptyTap: 'Сначала нажми на картинку: нажатие ставит на неё отметку, второе нажатие её снимает.',
     stagesTitle: 'Этапы урока', stagesSubAll: 'около 15 минут · все пройдены', stagesSubOpen: 'около 15 минут · пройденные можно повторить',
     adultSub: 'Зеркала, сгибы и повороты · 2 минуты чтения',
@@ -1137,7 +1137,7 @@ class Component extends DCLogic {
       v.segs = plain(P('Ada writes the word TOY on another card. Now the mirror stands at its right edge. Which picture shows the card in the mirror?', 'Ада пишет на другой карточке слово МОХ. Теперь зеркало стоит у правого края. Какая картинка показывает карточку в зеркале?'));
       var KS = [
         { role: 'notice', instr: P('Follow the dot. Tap each picture where the dot is not where the mirror puts it.', 'Следи за точкой. Нажми на каждую картинку, где точка не там, куда её ставит зеркало.'),
-          cue: P('One mark at a time! First the red dot: it is at the bottom right, by the mirror. Tap a picture where the dot went somewhere else, and I’ll cross it out.', 'По одной отметке! Сначала красная точка: она справа внизу, у зеркала. Нажми на картинку, где точка оказалась не там, и я её зачеркну.'),
+          cue: P('One mark at a time! First the red dot: it is at the bottom right, by the mirror. Tap a picture where the dot went somewhere else, and it is crossed out.', 'По одной отметке! Сначала красная точка: она справа внизу, у зеркала. Нажми на картинку, где точка ушла в другое место, и картинка зачеркнётся.'),
           hint: P('A mirror at the right swaps left and right. The dot is at the bottom right: where is it in the mirror?', 'Зеркало справа меняет местами лево и право. Точка справа внизу: где она в зеркале?') },
         { role: 'try', instr: P('Now follow the word. Tap each picture left where it does not read from the other end.', 'Теперь следи за словом. Нажми на каждую оставшуюся картинку, где оно не читается с другого конца.'),
           cue: P('In a mirror a word reads from the other end. The letter by the mirror comes first. Where does the word still read T O Y?', 'В зеркале слово читается с другого конца. Первой идёт буква у зеркала. Где слово всё ещё читается М О Х?'),

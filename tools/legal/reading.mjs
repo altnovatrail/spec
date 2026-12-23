@@ -23,11 +23,12 @@ export { namesOf };
 export const SCHEMA = "schema";
 export const FILES = "legal.files";
 export const VERSIONS = "legal.versions";
+export const RENEWAL = "legal.renewal";
 export const SET_TEXTS = "legal.set-texts";
 export const MARKDOWN = "legal.markdown";
 export const OPERATOR = "legal.operator";
 export const IN_FORCE_UNCHANGED = "legal.in-force-unchanged";
-export const RULES = [FILES, VERSIONS, SET_TEXTS, MARKDOWN, OPERATOR, IN_FORCE_UNCHANGED];
+export const RULES = [FILES, VERSIONS, RENEWAL, SET_TEXTS, MARKDOWN, OPERATOR, IN_FORCE_UNCHANGED];
 
 const IN_FORCE = "in_force";
 // Where the notice and the form of a set stand.
@@ -41,6 +42,13 @@ const FORBIDDEN = new Set(["html", "image", "imageReference", "link", "linkRefer
 // The privacy policy, whose section "Who we are" names the operator, and that section's heading,
 // of the second level.
 export const POLICY = "privacy-policy";
+// The texts whose new version may ask anew: those the account was created on, and the consents a
+// child's profile stands on.
+export const CONSENTS = ["parent-consent", "teen-consent"];
+export const ASKED_ANEW = [POLICY, "terms-of-use", ...CONSENTS];
+// The texts that name what of the learner's data they cover: the consents, and for the owner's own
+// profile, which has none, the policy they accept.
+export const NAMING = [POLICY, ...CONSENTS];
 const WHO_WE_ARE = "Who we are";
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -55,6 +63,7 @@ export function readingOf(validate, part, previous, { today } = {}) {
   for (const [rule, breaches] of [
     [FILES, () => fileBreaches(part)],
     [VERSIONS, () => versionBreaches(part.passport)],
+    [RENEWAL, () => renewalBreaches(part.passport)],
     [SET_TEXTS, () => setTextBreaches(part.passport)],
     [MARKDOWN, () => markdownBreaches(part)],
     [OPERATOR, () => operatorBreaches(part, today)],
@@ -116,6 +125,24 @@ function versionBreaches(passport) {
     }
   }
   return names;
+}
+
+// legal.renewal: only a version from 2 on of a text at the place app that an account or a profile
+// stands on says what is new, and so asks anew; only a consent of a profile or the policy, at that place,
+// names what of the learner's data it covers; and a version that names what the one before does not asks
+// anew, or nobody could open it to a learner whose consent is older.
+function renewalBreaches(passport) {
+  return Object.entries(passport.texts)
+    .filter(([id, { place, versions }]) =>
+      versions.some(({ version, news, names }, index) => {
+        if (news !== undefined && (version === 1 || place !== "app" || !ASKED_ANEW.includes(id))) return true;
+        if (names === undefined) return false;
+        if (place !== "app" || !NAMING.includes(id)) return true;
+        const before = versions[index - 1]?.names ?? [];
+        return version > 1 && news === undefined && names.some((name) => !before.includes(name));
+      }),
+    )
+    .map(([id]) => `texts.${id}`);
 }
 
 // legal.set-texts: a version of a set names versions that exist, of texts of the places of its

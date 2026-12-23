@@ -83,11 +83,18 @@ const addPin = (t) => { for (const k of "1234") t.v().ad.keys.find((x) => x.labe
 const whoPin = (t) => { for (const k of "1234") t.v().pinKeys.find((x) => x.label === k).go(); };
 // Four digits on the keypad of the account's questions.
 const aqPin = (t) => { for (const k of "1234") t.v().aq.keys.find((x) => x.label === k).go(); };
+// A row of the group Learning on a child's page in Settings, by its words, and the ends of two children's goals: synthetic.
+const kidRow = (t, label) => t.v().st.page.groups.find((g) => g.head === "Learning").rows.find((r) => r.label === label).go();
+const KID_ENDS = [{ key: "kid-comet", who: "Comet", area: "Numbers and counting", how: "reached", day: "30 November" }, { key: "kid-juniper", who: "Juniper", area: "Space and shapes", how: "month", day: "24 November" }];
+// The export's window at a step of its own — how far the works are copied, or what stopped it —, its timer stopped there.
+const exp = (t, step, done) => {
+  t.c.exRun += 1;
+  t.c.setState({ exp: { ...t.c.state.exp, step, done } });
+};
 // Pebble's own consent given, as api gives the profile once Pebble agrees in it — the step of teen-consent —, for a state whose
-// way does not pass that step; with off Pebble's profile deactivated as Comet's was.
-function ownConsent(t, off) {
-  const comet = t.c.state.kids.find((k) => k.name === "Comet");
-  t.c.setState({ kids: t.c.state.kids.map((k) => (k.name === "Pebble" ? { ...k, own: false, self: true, ...(off ? { off: comet.off } : {}) } : k)) });
+// way does not pass that step.
+function ownConsent(t) {
+  t.c.setState({ kids: t.c.state.kids.map((k) => (k.name === "Pebble" ? { ...k, own: false, self: true } : k)) });
 }
 // What api gives of the children once a year has passed or their country raised its age of digital consent: Comet's profile shut
 // till the age is given again, CONSENT_NEED_AGE, and Juniper's open, age_check_due; with teen Pebble whose parent consented and who
@@ -95,6 +102,18 @@ function ownConsent(t, off) {
 function ageDue(t) {
   t.c.setState({ kids: t.c.state.kids.map((k) => (k.name === "Comet" ? { ...k, need: "age" } : k.name === "Juniper" ? { ...k, due: true } : k)) });
 }
+// The first time a profile opens on this device: the learner's own text not shown yet; more is what api gives of the profile.
+function firstOpen(t, name, more) {
+  t.c.setState({ kids: t.c.state.kids.map((k) => (k.name === name ? { ...k, tell: true, ...more } : k)) });
+  t.v().profiles.find((p) => p.name === name).pick();
+}
+// A text changed: the owner has new terms to accept, and each child's parent-consent collects more than was agreed to; until the
+// answer the profiles learn on without the new things.
+function renewed(t) {
+  t.c.setState({ newTerms: true, kids: t.c.state.kids.map((k) => (k.own ? k : { ...k, less: true, asked: true })) });
+}
+const rn = (t, o) => t.c.setState({ rn: { ...t.c.state.rn, ...o } });
+const ru = (t) => t.c.setState({ helpLang: "ru" });
 function fromParent(t) {
   t.c.setState({ kids: t.c.state.kids.map((k) => (k.name === "Pebble" ? { ...k, own: true, fromParent: true } : k)) });
 }
@@ -200,6 +219,7 @@ export const STATES = [
   { name: "signin", title: "Sign-in", shows: "Sign in with Google", desktop: true, run: () => {} },
   { name: "signin-language", title: "Sign-in, the language", from: "signin", shows: "Русский", desktop: true, run: (t) => t.v().toggleLang() },
   { name: "signin-signing", title: "Sign-in, Google's window open", from: "signin", shows: "Accounts are for grown-ups", desktop: true, run: (t) => t.c.setState({ auth: "signing" }) },
+  { name: "signin-link-left", title: "Sign-in past the account's deletion, the link with Google maybe left", from: "signin", shows: "Account deleted.", desktop: true, run: (t) => t.c.setState({ linkLeft: true }) },
   { name: "invite", title: "The invite code, empty", from: "signin", shows: "Tap the boxes to paste the code", desktop: true, run: (t) => t.v().signIn() },
   { name: "invite-filled", title: "The invite code, accepted", from: "invite", shows: "Code accepted", desktop: true, run: (t) => t.v().fillCode() },
   { name: "agree", title: "18 or older, and the texts", from: "invite-filled", shows: "I am 18 or older", desktop: true, run: (t) => t.v().codeNext() },
@@ -251,15 +271,15 @@ export const STATES = [
   { name: "who-pin", title: "Who's learning?: the owner's profile behind the PIN", from: "who-1", shows: "Your profile opens with the grown-ups’ PIN", run: (t) => t.v().profiles.find((p) => p.owner).pick() },
   { name: "who-pin-forgot", title: "Who's learning?: Forgot the PIN? — a fresh sign-in with Google", from: "who-pin", shows: "To set a new PIN", run: (t) => t.v().forgotPin() },
   { name: "who-pin-new", title: "Who's learning?: a new PIN past the fresh sign-in, on the dark card", from: "who-pin-forgot", shows: "Set a new PIN", run: (t) => t.v().aq.google() },
+  { name: "who-pin-none", title: "Who's learning?: the owner's card with a child here and no PIN yet — a fresh sign-in with Google", from: "who-1", shows: "No PIN is set yet", run: (t) => t.c.setState({ stDel: { kind: "pin-none", step: "signin" } }) },
+  { name: "who-pin-first", title: "Who's learning?: the first PIN past that sign-in, on the dark card", from: "who-pin-none", shows: "Set a PIN for grown-ups", run: (t) => t.v().aq.google() },
   { name: "who-add-pin", title: "Who's learning?: Add a learner behind the PIN", from: "who-1", shows: "To add a learner.", run: (t) => t.v().openAdd() },
   { name: "who-2", title: "Who's learning? with two children: four narrower cards", from: "who-add-pin", shows: "Juniper", run: (t) => (whoPin(t), t.settle(), addKid(t, "Juniper", "leaf", 11), t.v().ad.toggleMark(), t.v().ad.create()) },
   { name: "add-teen", title: "Add a learner: a teen's profile made, waiting for their own consent", from: "who-2", shows: "Pebble agrees in their profile", run: (t) => addAnother(t, "Pebble", "star", 14) },
   { name: "who-3", title: "Who's learning? with three children: no card to add, the count under the title", from: "add-teen", shows: "3 of 3 children. To add another, delete a profile in Settings.", run: (t) => t.v().ad.teenDone() },
   { name: "teen-consent", title: "A teen's own consent: Pebble chosen, the gist of teen-consent, I agree and Not now", from: "who-3", shows: "Pebble, read what NovaTrail keeps, and why, before you agree.", run: (t) => t.v().profiles.find((p) => p.name === "Pebble").pick() },
   { name: "teen-consent-loading", title: "A teen's own consent while the text is read: the gist's shapes, I agree shut", from: "teen-consent", shows: "Your consent", run: (t) => t.c.setState({ ocLoading: true }) },
-  { name: "teen-consent-menu", title: "A teen who agreed: the profile's menu with Withdraw my consent", from: "teen-consent", shows: "Withdraw my consent", run: (t) => (t.v().oc.agree(), t.settle(), t.v().hs.toggleAccount()) },
-  { name: "teen-consent-withdraw", title: "A teen's Withdraw your consent? from their own menu — Withdraw, Export first, Cancel", from: "teen-consent-menu", shows: "Withdraw your consent, Pebble?", run: (t) => t.v().hs.withdraw() },
-  { name: "teen-consent-withdrawn", title: "The consent withdrawn: Who's learning? with two children, Add a learner open again", from: "teen-consent-withdraw", shows: "A child or a teen", run: (t) => (t.v().aq.yes(), t.settle()) },
+  { name: "teen-consent-menu", title: "A teen who agreed: the profile's menu, the same as a child's", from: "teen-consent", shows: "What we keep about you", run: (t) => (t.v().oc.agree(), t.settle(), t.v().hs.toggleAccount()) },
   // The age given again (RestateAge): a profile shut till then, past the PIN, by the steps of Add a learner from the age; and a teen
   // whose parent consented, who now agrees or withdraws.
   { name: "who-age-due", title: "Who's learning?: Comet's age to give again, the profile shut; Juniper's due, still open", from: "who-3", shows: "Age to give again", run: ageDue },
@@ -267,7 +287,48 @@ export const STATES = [
   { name: "who-age", title: "The age given again: Age and country, step 1 of 2, the country the profile's", from: "who-age-pin", shows: "Comet’s age · 1 of 2", run: (t) => (whoPin(t), t.settle()) },
   { name: "who-age-consent", title: "The age given again: the gist of parent-consent and the owner's mark, Give the age", from: "who-age", shows: "Give the age", run: (t) => (t.v().ad.toggleAge(), t.v().ad.ages.find((g) => g.n === "9").choose(), t.v().ad.ageNext(), t.v().ad.toggleMark()) },
   { name: "teen-confirm", title: "A teen whose parent consented now decides: I agree, Not now, Withdraw my consent", from: "who-3", shows: "until now a parent’s consent stood for you", run: (t) => (fromParent(t), t.v().profiles.find((p) => p.name === "Pebble").pick()) },
-  { name: "teen-confirm-withdraw", title: "Withdraw my consent from the teen's consent: Withdraw your consent? — Withdraw, Export first, Cancel", from: "teen-confirm", shows: "Withdraw your consent, Pebble?", run: (t) => t.v().oc.withdraw() },
+  { name: "teen-confirm-withdraw", title: "Withdraw my consent from the teen's consent: Withdraw your consent? — Withdraw and Cancel, and that an adult can save a copy first", from: "teen-confirm", shows: "Withdraw your consent, Pebble?", run: (t) => t.v().oc.withdraw() },
+  // A changed text: the owner's terms, a parent's consent anew for each child, a teen's own, and what a child sees meanwhile, in
+  // variants. What api gives and no tap makes: the new versions, the profiles' state, the language, a text being read or not read.
+  { name: "renew-who", title: "Who's learning? once the texts have changed: the owner's card says New terms to read", from: "who-2", shows: "New terms to read", run: renewed },
+  { name: "renew-terms", title: "Past the owner's PIN: what is new in the terms and the policy, two answers, none chosen", from: "renew-who", shows: "New terms and privacy policy", run: (t) => (t.v().profiles.find((p) => p.owner).pick(), whoPin(t), t.settle()) },
+  { name: "renew-terms-ru", title: "The same in Russian", from: "renew-terms", shows: "Новые условия и политика", run: ru },
+  { name: "renew-terms-loading", title: "The same while the texts are read: the shapes of what is new, the answers shut", from: "renew-terms", shows: "I don’t accept", run: (t) => rn(t, { loading: true }) },
+  { name: "renew-terms-failed", title: "The same, the texts not read: No connection. and Try again in their place", from: "renew-terms", shows: "No connection.", run: (t) => rn(t, { failed: true }) },
+  { name: "renew-terms-no", title: "I don't accept, and Continue: export, deactivate, delete, or back to the text", from: "renew-terms", shows: "You don’t accept the new terms", run: (t) => (t.v().rn.answers[1].pick(), t.v().rn.go()) },
+  { name: "renew-terms-no-ru", title: "The same in Russian", from: "renew-terms-no", shows: "Вы не принимаете новые условия", run: ru },
+  { name: "renew-child", title: "The terms accepted: a parent's consent anew for Comet, what is new first, two answers, none chosen", from: "renew-terms", shows: "Comet: your consent again", run: (t) => (t.v().rn.answers[0].pick(), t.v().rn.go(), t.settle()) },
+  { name: "renew-child-ru", title: "The same in Russian", from: "renew-child", shows: "Comet: согласие заново", run: ru },
+  { name: "renew-child-yes", title: "The owner's mark chosen: Continue on", from: "renew-child", shows: "Comet: your consent again", run: (t) => t.v().rn.answers[0].pick() },
+  { name: "renew-settings", title: "Not now, and Settings, Comet's page: Photos of pages and own questions, Your answer is needed, which opens the same screen", from: "renew-child", shows: "Your answer is needed", run: (t) => (t.v().rn.notNow(), t.settle(), t.v().hs.toggleAccount(), t.v().hs.openSettings(), t.v().st.profiles.find((p) => p.name === "Comet").open()) },
+  { name: "renew-paused", title: "No for Comet: the profile paused, its card muted, Deactivated", from: "renew-child", shows: "Deactivated", run: (t) => (t.v().rn.answers[1].pick(), t.v().rn.go(), t.settle(), t.v().rn.answers[0].pick(), t.v().rn.go(), t.settle(), t.c.setState({ screen: "who", learner: "owner" })) },
+  { name: "renew-paused-ask", title: "Its card past the PIN: why it is paused, and the way to a yes, which alone brings it back", from: "renew-paused", shows: "you did not agree to the new consent", run: (t) => (t.v().profiles.find((p) => p.name === "Comet").pick(), whoPin(t), t.settle()) },
+  { name: "renew-paused-ask-ru", title: "The same in Russian", from: "renew-paused-ask", shows: "на новое согласие ответили «нет»", run: ru },
+  { name: "renew-teen", title: "A teen who agreed themselves, their profile opened: teen-consent anew, two answers, none chosen", from: "who-3", shows: "Your consent again", run: (t) => { ownConsent(t); t.c.setState({ kids: t.c.state.kids.map((k) => (k.name === "Pebble" ? { ...k, less: true, asked: true } : k)) }); const p = t.c.state.kids.find((k) => k.name === "Pebble"); t.c.startRenew({ kind: "teen", kid: p.id, queue: [] }); } },
+  { name: "renew-teen-ru", title: "The same in Russian", from: "renew-teen", shows: "Твоё согласие заново", run: ru },
+  { name: "renew-teen-no", title: "No, and Continue: the withdrawal of the consent, which deletes the profile, asked once more, with no export", from: "renew-teen", shows: "Withdraw your consent, Pebble?", run: (t) => (t.v().rn.answers[1].pick(), t.v().rn.go()) },
+  { name: "teen-consent-withdrawn", title: "The consent withdrawn: Who's learning? with two children, Add a learner open again", from: "renew-teen-no", shows: "A child or a teen", run: (t) => (t.v().aq.yes(), t.settle()) },
+  { name: "renew-teen-home", title: "Not now: the teen learns on without photos of pages and own questions, the row leads to the answer", from: "renew-teen", shows: "Photos open when you say yes", run: (t) => t.v().rn.notNow() },
+  { name: "renew-less-home", title: "Until the parent answers the child learns on without the new things: Home, the photo row asks for a grown-up", from: "renew-who", shows: "Photos open when your grown-up says yes", run: (t) => t.v().profiles.find((p) => p.name === "Comet").pick() },
+  { name: "renew-less-ask", title: "Ask a grown-up pressed: what opens after a yes, and the way to the PIN", from: "renew-less-home", shows: "Your grown-up says yes first", run: (t) => t.v().hs.askGrown() },
+  { name: "renew-less-ask-ru", title: "The same in Russian", from: "renew-less-ask", shows: "Сначала разрешит взрослый", run: ru },
+  { name: "renew-less-task", title: "The same at a task: hints as always, in the field's place what opens it", from: "renew-less-home", shows: "Your own questions open when your grown-up says yes", run: (t) => (t.v().mods[0].solve(), t.settle(), t.v().askHint(), t.c.openChat()) },
+
+  // The works kept on the server: the list in Settings behind the PIN and in a deciding teen's menu, one erased, and a task
+  // begun on another device. What api gives and no tap makes: the storage on, the list being read, not read or empty.
+  { name: "carry-loading", title: "A task begun on another device, opened: the shapes of its lines, the sheet takes no ink yet", from: "module-task", shows: "Bringing what you wrote on your other device", run: (t) => t.c.setState({ carry: "loading" }) },
+  { name: "carry", title: "Its work is here: the strokes on the sheet, and the line that goes with the first stroke", from: "module-task", shows: "Here is what you wrote on your other device", run: (t) => (lines(t, MODULE_WORK, MODULE_BELOW), t.c.setState({ carry: "here" })) },
+  { name: "carry-ru", title: "The same in Russian", from: "carry", shows: "Вот твоя работа с другого устройства", run: ru },
+  { name: "carry-failed", title: "Its work not read: No connection., Try again, or a clean sheet by the learner's choice", from: "module-task", shows: "It is safe on the server", run: (t) => t.c.setState({ carry: "failed" }) },
+  { name: "carry-failed-ru", title: "The same in Russian", from: "carry-failed", shows: "Она цела на сервере", run: ru },
+
+  // A learner's own text, and a teen's own decision on keeping their works on the server. What api gives and no tap makes: the
+  // text not yet shown on this device, an adult's switch of before, the language of the profile, the browser's signal.
+  { name: "notice-child", title: "The first time a child's profile opens: their own text, read aloud", from: "who-2", shows: "this is what NovaTrail does with your work", run: (t) => firstOpen(t, "Comet") },
+  { name: "notice-child-ru", title: "The same in Russian", from: "notice-child", shows: "вот что NovaTrail делает с твоей работой", run: (t) => t.c.setState({ helpLang: "ru" }) },
+  { name: "notice-child-menu", title: "A child's menu with What we keep about you", from: "notice-child", shows: "What we keep about you", run: (t) => (t.v().nw.go(), t.v().hs.toggleAccount()) },
+  { name: "notice-child-again", title: "The child's text again, from their menu, with Read aloud", from: "notice-child-menu", shows: "Read the full text", run: (t) => t.v().hs.openNotice() },
+  { name: "notice-teen", title: "The first time a teen's profile opens where a parent consents for them: their own text", from: "who-3", shows: "that adult decides about your data", run: (t) => firstOpen(t, "Pebble", { own: false, teen: true }) },
   { name: "home", title: "Home", from: "who", shows: "The tutor picks the skill", run: (t) => t.v().profiles[0].pick() },
   { name: "home-loading", title: "Home, while it is read", from: "home", shows: "Tasks from my paper", run: (t) => t.c.setState({ homeLoading: true }) },
   { name: "home-switch", title: "Home, the profile's menu: who is learning, Settings, Help, Sign out", from: "home", shows: "Switch learner", run: (t) => t.v().hs.toggleAccount() },
@@ -282,29 +343,45 @@ export const STATES = [
   { name: "settings-full", title: "Settings with three children: Add a learner shut, with the count", from: "who-3", shows: "3 of 3 children. To add another, delete a profile in Settings.", run: toSettings },
   { name: "settings-child", title: "Settings: a child's page, Delete profile at its foot", from: "settings-full", shows: "Delete profile", run: (t) => t.v().st.profiles.find((p) => p.name === "Comet").open() },
   { name: "settings-language", title: "Settings: a child's page, Русский chosen as the language of the profile, Save lit", from: "settings-child", shows: "Comet has no switch of their own.", run: (t) => t.v().st.page.groups.find((g) => g.head === "Language").rows[1].go() },
+  { name: "settings-work", title: "Settings: a child's tasks and mistakes, why each task was given on its row", from: "settings-child", shows: "Why: practice after a mistake", run: (t) => kidRow(t, "Tasks and mistakes") },
+  { name: "settings-work-ru", title: "The same in Russian", from: "settings-work", shows: "Почему: закрепить после ошибки", run: (t) => t.c.setState({ helpLang: "ru" }) },
+  { name: "settings-work-mistake", title: "Settings: a mistake that repeats: the module's words and what helps", from: "settings-work", shows: "What helps", run: (t) => t.v().st.kid.secs[0].rows[0].go() },
+  { name: "settings-work-mistake-ru", title: "The same in Russian", from: "settings-work-mistake", shows: "Что поможет", run: (t) => t.c.setState({ helpLang: "ru" }) },
+  { name: "settings-work-loading", title: "Settings: a child's tasks while they are read: the shapes of the rows", from: "settings-work", shows: "Loading", run: (t) => t.c.setState({ kidLoad: "busy" }) },
+  { name: "settings-work-failed", title: "Settings: a child's tasks not read: the failure and Try again", from: "settings-work", shows: "No connection.", run: (t) => t.c.setState({ kidLoad: "failed" }) },
+  { name: "settings-work-none", title: "Settings: a child who has solved nothing yet", from: "settings-work", shows: "Nothing solved yet", run: (t) => t.c.setState({ kidLoad: "none" }) },
+  { name: "settings-work-none-ru", title: "The same in Russian", from: "settings-work-none", shows: "Решённых задач пока нет", run: (t) => t.c.setState({ helpLang: "ru" }) },
   { name: "settings-child-age", title: "Settings: a child's page with Age and country, a year past", from: "who-age-due", shows: "A year has passed since the age was given", run: (t) => (toSettings(t), t.v().st.profiles.find((p) => p.name === "Juniper").open()) },
+  { name: "settings-export", title: "Settings: the export of a child's profile — the bar, the works copied one at a time, Cancel", from: "settings-child", shows: "Exporting Comet’s profile…", run: (t) => (t.v().st.page.groups.at(-3).rows[0].go(), exp(t, "build", 3)) },
+  { name: "settings-export-again", title: "Settings: the export begun again, since a work changed on another device", from: "settings-export", shows: "starting again", run: (t) => exp(t, "again", 0) },
+  { name: "settings-export-stopped", title: "Settings: the export stopped with no connection — Continue, Cancel", from: "settings-export", shows: "The export has stopped", run: (t) => exp(t, "stopped", 3) },
+  { name: "settings-export-changing", title: "Settings: the export given up after three beginnings — Try again, Cancel", from: "settings-export", shows: "The works are still changing", run: (t) => exp(t, "changing", 0) },
+  { name: "settings-export-reload", title: "Settings: the export of an earlier build — Reload, Cancel", from: "settings-export", shows: "NovaTrail has been updated", run: (t) => exp(t, "old", 0) },
+  { name: "settings-export-failed", title: "Settings: the file that could not be made — Try again, Cancel", from: "settings-export", shows: "The file could not be made", run: (t) => exp(t, "failed", 12) },
+  { name: "settings-export-ready", title: "Settings: the file ready — its name and size, Save the file", from: "settings-export", shows: "The file is ready", run: (t) => exp(t, "ready", 12) },
+  { name: "settings-export-saved", title: "Settings: the file handed to the downloads — Done, Save again", from: "settings-export-ready", shows: "Check your downloads", run: (t) => t.v().ex.yes() },
   { name: "settings-delete", title: "Settings: Delete a child's profile? — Delete, Export first, Cancel", from: "settings-child", shows: "Delete Comet’s profile?", run: (t) => t.v().st.page.groups.at(-1).rows[0].go() },
+  { name: "settings-delete-export", title: "Settings: Export first pressed in the question of a deletion, the file handed over — Back to the question", from: "settings-delete", shows: "Back to the question", run: (t) => (t.v().aq.btns[1].go(), exp(t, "ready", 12), t.v().ex.yes()) },
+  { name: "settings-delete-exported", title: "Settings: the question of a deletion after Save the file — Delete, Export again, Cancel", from: "settings-delete-export", shows: "You saved a copy", run: (t) => t.v().ex.yes() },
   { name: "settings-delete-signin", title: "Settings: deleting a child's profile asks a fresh sign-in with Google", from: "settings-delete", shows: "Sign in again", run: (t) => t.v().aq.yes() },
   { name: "settings-deleted", title: "Settings: the child's profile deleted, Add a learner open again", from: "settings-delete-signin", shows: "A child or a teen", run: (t) => t.v().aq.google() },
   // Deactivation: a child's profile behind the PIN, from Settings, then its muted card on "Who's learning?"; the account by a fresh sign-in.
-  { name: "settings-deactivate", title: "Settings: Deactivate a child's profile? — Deactivate, Cancel", from: "settings-child", shows: "Deactivate Comet’s profile?", run: (t) => t.v().st.page.groups.at(-2).rows[0].go() },
+  { name: "settings-deactivate", title: "Settings: Deactivate a child's profile? — Deactivate, Export first, Cancel", from: "settings-child", shows: "Deactivate Comet’s profile?", run: (t) => t.v().st.page.groups.at(-2).rows[0].go() },
   { name: "settings-deactivate-pin", title: "Settings: deactivating a child's profile asks the PIN", from: "settings-deactivate", shows: "To deactivate Comet’s profile.", run: (t) => t.v().aq.yes() },
   { name: "settings-child-off", title: "Settings: a deactivated child's page — since when, until when, Reactivate, the export, Delete", from: "settings-deactivate-pin", shows: "Reactivate profile", run: aqPin },
   { name: "settings-reactivate-pin", title: "Settings: reactivating a child's profile asks the PIN", from: "settings-child-off", shows: "To reactivate Comet’s profile.", run: (t) => t.v().st.page.groups[1].rows[0].go() },
   { name: "settings-account", title: "Settings: Account — the export, Deactivate account and Delete account", from: "settings-full", shows: "Deactivate account", run: (t) => t.v().st.sideGroups[1].rows[0].open() },
+  { name: "settings-account-export", title: "Settings: the export of the account — the works of every profile", from: "settings-account", shows: "Exporting the account…", run: (t) => (t.v().st.page.groups[0].rows[0].go(), exp(t, "build", 9)) },
   { name: "settings-account-deactivate", title: "Settings: Deactivate the account? — Deactivate, Export first, Cancel", from: "settings-account", shows: "Deactivate the account?", run: (t) => t.v().st.page.groups[1].rows[0].go() },
   { name: "settings-account-signin", title: "Settings: deactivating the account asks a fresh sign-in with Google", from: "settings-account-deactivate", shows: "To deactivate the account, sign in", run: (t) => t.v().aq.yes() },
   { name: "account-off", title: "A deactivated account: since when, until when, Reactivate, the export and the deletion", from: "settings-account-signin", shows: "The account is deactivated", run: (t) => t.v().aq.google() },
+  { name: "account-off-export", title: "A deactivated account: its export over the dark card", from: "account-off", shows: "Exporting the account…", run: (t) => (t.v().off.exportIt(), exp(t, "build", 9)) },
   { name: "account-off-reactivate", title: "A deactivated account: Reactivate asks a fresh sign-in", from: "account-off", shows: "To reactivate the account", run: (t) => t.v().off.reactivate() },
   { name: "account-off-delete", title: "A deactivated account: Delete the account? — Delete, Export first, Cancel", from: "account-off", shows: "Delete the account?", run: (t) => t.v().off.del() },
-  { name: "account-off-own", title: "A deactivated account with a teen who agreed themselves: their export and withdrawal, with no PIN", from: "account-off", shows: "Withdraw consent", run: (t) => ownConsent(t) },
-  { name: "account-off-withdraw", title: "A deactivated account: a teen's Withdraw your consent? — Withdraw, Export first, Cancel", from: "account-off-own", shows: "Withdraw your consent, Pebble?", run: (t) => t.v().off.own[0].withdraw() },
   { name: "who-off", title: "Who's learning? with Comet deactivated: a muted card", from: "settings-child-off", shows: "Deactivated", run: (t) => (t.v().st.close(), t.v().hs.toggleAccount(), t.v().switchLearner()) },
   { name: "who-off-pin", title: "Who's learning?: a deactivated child's card asks the PIN", from: "who-off", shows: "To open Comet’s deactivated profile.", run: (t) => t.v().profiles.find((p) => p.name === "Comet").pick() },
   { name: "who-off-card", title: "Who's learning?: a deactivated child's profile past the PIN — Reactivate, the export, the deletion", from: "who-off-pin", shows: "Comet’s profile is deactivated", run: whoPin },
-  { name: "who-off-own", title: "Who's learning?: the deactivated profile of a teen who agreed themselves, with no PIN — the export and the withdrawal", from: "who-off", shows: "Withdraw my consent", run: (t) => (ownConsent(t, true), t.v().profiles.find((p) => p.name === "Pebble").pick()) },
   { name: "home-bell", title: "Home, the notifications: under Documents the next version of the privacy policy, its day, the way to it and its ×; the trash of the heading", from: "home", shows: "Privacy Policy: version 3", run: (t) => t.v().hs.toggleBell() },
-  { name: "home-bell-keep", title: "Home, the notifications while a profile keeps its works on the server: that it can be turned off before the day", from: "home", shows: "turn that off in Settings", run: (t) => (t.c.setState({ stSaved: { [t.c.profilesNow()[0].id]: { keep: true } } }), t.v().hs.toggleBell()) },
   { name: "home-bell-none", title: "Home, the notifications with nothing new", from: "home", shows: "Nothing new yet", run: (t) => (t.c.setState({ bellNone: true }), t.v().hs.toggleBell()) },
   { name: "home-quota", title: "Home, tutor time by its ring at the top right: a fifth used, green", from: "home", shows: "Plenty left today", run: (t) => (t.c.setState({ quotaPct: 20, quotaOut: false }), t.v().hs.toggleQuota()) },
   { name: "home-quota-fresh", title: "Home, tutor time with none used yet: the ring's sign instead of a number", from: "home", shows: "None used yet today", run: (t) => (t.c.setState({ quotaPct: 0, quotaOut: false }), t.v().hs.toggleQuota()) },
@@ -387,6 +464,17 @@ export const STATES = [
   { name: "module-task-marker-2", title: "A task of the olympiad module, More hint: rung 2", from: "module-task-marker", shows: "Is any match counted twice here?", run: (t) => pop(t).more() },
   { name: "module-task-rung", title: "A task of the olympiad module, Not yet, the tutor's panel opened: the rung's words and Explain differently in the marker's pop-over alone", from: "module-task-not-yet", shows: "Not yet Read: 12", run: (t) => t.c.openChat() },
   { name: "module-task-alt", title: "A task of the olympiad module, Explain differently in the pop-over", from: "module-task-marker", shows: "In other words", run: (t) => pop(t).alt() },
+  // An AI key of the owner's own that gives no words: the module's own words of the rung, why, and Ask again.
+  { name: "again-limit", title: "Words without the tutor's AI: the limit of the owner's own key is reached, and Ask again", from: "module-task", shows: "The spending limit set for your AI key is reached", run: (t) => (t.c.setState({ keyOut: { why: "limit" } }), lines(t, MODULE_WORK, MODULE_BELOW), t.v().check()) },
+  { name: "again-limit-ru", title: "The same in Russian: the limit of the owner's own key is reached", from: "module-task", shows: "Достигнут предел трат", run: (t) => (t.c.setState({ keyOut: { why: "limit", lang: "ru" } }), lines(t, MODULE_WORK, MODULE_BELOW), t.v().check()) },
+  { name: "again-refused", title: "Words without the tutor's AI: the provider refused the owner's own key, and Ask again", from: "module-task", shows: "The AI service didn’t accept your key", run: (t) => (t.c.setState({ keyOut: { why: "refused" } }), lines(t, MODULE_WORK, MODULE_BELOW), t.v().check()) },
+  { name: "again-refused-ru", title: "The same in Russian: the provider refused the owner's own key", from: "module-task", shows: "Сервис ИИ не принял ваш ключ", run: (t) => (t.c.setState({ keyOut: { why: "refused", lang: "ru" } }), lines(t, MODULE_WORK, MODULE_BELOW), t.v().check()) },
+  { name: "again-checks", title: "Words without the tutor's AI: the checks of own keys are used up, and Ask again", from: "module-task", shows: "You can try again today at 3:40 PM", run: (t) => (t.c.setState({ keyOut: { why: "checks" } }), lines(t, MODULE_WORK, MODULE_BELOW), t.v().check()) },
+  { name: "again-checks-ru", title: "The same in Russian: the checks of own keys are used up", from: "module-task", shows: "Попробовать снова можно сегодня в 15:40", run: (t) => (t.c.setState({ keyOut: { why: "checks", lang: "ru" } }), lines(t, MODULE_WORK, MODULE_BELOW), t.v().check()) },
+  { name: "again-writing", title: "Ask again pressed: the tutor writes where the reason stood", from: "again-limit", shows: "The tutor is writing", settle: false, run: (t) => t.v().acts.find((a) => a.label === "Ask again").go() },
+  { name: "again-answered", title: "The tutor's words came: Explain differently back in its place", from: "again-limit", shows: "Does each square really need 4 matches", run: (t) => t.v().acts.find((a) => a.label === "Ask again").go() },
+  { name: "again-marker", title: "More hint at the marker gave the module's own words: why, and Ask again in the pop-over", from: "module-task-marker", shows: "Count the matches standing up", run: (t) => (pop(t).more(), t.settle(), t.c.setState({ keyOut: { why: "limit" } })) },
+  { name: "again-marker-ru", title: "The same in Russian: the pop-over", from: "module-task-marker", shows: "Спросить ещё раз", run: (t) => (pop(t).more(), t.settle(), t.c.setState({ keyOut: { why: "limit", lang: "ru" } })) },
   { name: "module-task-report", title: "A task of the olympiad module, Report a problem from the pop-over's flag", from: "module-task-marker", shows: "Send", run: (t) => pop(t).report() },
   { name: "module-task-full", title: "A task of the olympiad module, the tutor's sheet over the whole screen", from: "module-task-rung", shows: "Not yet Read: 12", run: (t) => t.v().toggleTutorFull() },
   { name: "module-task-quota", title: "A task of the olympiad module, the tutor's time used up: Check reads no work", from: "module-task", shows: "the platform’s AI checks no work", run: (t) => (t.c.setState({ quotaOut: true }), t.ink(), t.v().check()) },
@@ -459,6 +547,8 @@ export const STATES = [
   { name: "cog-bell-removed", desktop: true, title: "The bell, a goal's line removed by its ×: the bar Notification removed, with Undo", from: "cog-bell", shows: "Notification removed", run: (t) => t.v().hs.bellGoals[1].remove() },
   { name: "cog-bell-cleared", desktop: true, title: "The bell, all removed by the trash of the heading: Nothing new yet, and the bar Notifications removed, with Undo", from: "cog-bell", shows: "Notifications removed", run: (t) => t.v().hs.bellClear() },
   { name: "home-bell-goal", title: "Home with a goal's end not yet seen: the bell's red dot, then its line", from: "home", shows: "Reached · 30 November", run: (t) => (t.c.setState({ cogEnds: 1, bellSeen: ["privacy-3"] }), t.v().hs.toggleBell()) },
+  { name: "home-bell-child", title: "The owner's Home, the bell: two goals of the children that ended, each with where the next one is set", from: "who-2", shows: "Comet · Numbers and counting", run: (t) => (t.v().profiles.find((p) => p.owner).pick(), whoPin(t), t.settle(), t.c.setState({ bellNone: true, kidEnds: KID_ENDS }), t.v().hs.toggleBell()) },
+  { name: "home-bell-child-ru", title: "The same in Russian", from: "home-bell-child", shows: "Comet · Числа и счёт", run: (t) => t.c.setState({ helpLang: "ru" }) },
   { name: "cog-bell-open", title: "The cognitive map opened by a goal's line of the bell", from: "home-bell-goal", shows: "58 of 100 · until 3 January", run: (t) => t.v().hs.bellGoals[0].open() },
   {
     name: "cog-progress", desktop: true,
@@ -663,7 +753,7 @@ export const STATES = [
   { name: "signs-solo-4-check", title: "Task 4, the way of writing: Check reads the answer the work ends with — Not yet, and the marker under the same line", from: "signs-solo-4", shows: "Read: 17", run: (t) => sg(t).v.primary() },
   { name: "signs-recognize-wrong", title: "Recognize: three cards of tasks, the wrong one tapped — Not yet, what class it is", from: "signs-solo-4-more", shows: "Counting in a picture", run: (t) => (sopt(t, "18").pick(), next(t), sg(t).W.tasks[0].pick()) },
   { name: "signs-recognize-right", title: "Recognize: the task of today's class tapped — Correct, and the signals of the class under the cards", from: "signs-recognize-wrong", shows: "Signs of the class", run: (t) => sg(t).W.tasks[1].pick() },
-  { name: "signs-box", title: "Box: the Bips again, the card tapped in Riddle tagged at the start, the five cards under A to E taking a tap and the clue none", from: "signs-recognize-right", shows: "Bips again!", run: next },
+  { name: "signs-box", title: "Box: the Bips again, the five cards under A to E taking a tap and the clue none", from: "signs-recognize-right", shows: "Bips again!", run: next },
   { name: "signs-box-not-yet", title: "Box: A, B and the Bip, C, tapped, each faded under a red cross — Not yet, C's words, and a ring round C", from: "signs-box", shows: "C has stripes and two eyes — like every Bip. Is it out?", run: (t) => (tap(t, "A", "B", "C"), check(t)) },
   { name: "signs-box-right", title: "Box: the not-Bips tapped out, Correct, and the program's green ring round C, the one left; why it is a Bip chosen, or the grown-up told", from: "signs-box", shows: "stripes and two eyes, checked one at a time", run: (t) => (tap(t, "A", "B", "D", "E"), check(t), sg(t).v.choices[1].pick()) },
   { name: "signs-end", title: "The lesson complete over the whole screen: the sky with the six stages ticked, the technique rising out of the box, what it does on the box's front, and Back to Home", from: "signs-box-right", shows: "In your box of techniques", run: next },
@@ -748,6 +838,9 @@ export const STATES = [
   // Grown-up mode: behind the grown-ups' PIN, which the account sets in its settings (the mockup's is 5555), the tutor's limits lifted on this task until it is turned off.
   { name: "solve-grown-pin", title: "Grown-up mode behind the grown-ups' PIN", from: "solve", shows: "Enter your PIN", run: (t) => (t.v().openChat(), t.v().grown.tap()) },
   { name: "solve-grown-wrong", title: "A wrong PIN: the dots cleared, and why", from: "solve-grown-pin", shows: "Wrong PIN", run: (t) => { for (const d of "1234") t.v().grown.keys.find((k) => k.label === d).go(); } },
+  { name: "solve-grown-set", title: "No PIN on the account and no child: the same dialog sets it", from: "solve", shows: "Set a PIN for grown-ups", run: (t) => (t.v().openChat(), t.c.setState({ grownPad: "set" })) },
+  { name: "solve-grown-again", title: "The first PIN once more", from: "solve-grown-set", shows: "Enter the PIN again", run: (t) => { for (const d of "2580") t.v().grown.keys.find((k) => k.label === d).go(); } },
+  { name: "solve-grown-none", title: "No PIN on an account with a child: a fresh sign-in comes first", from: "solve", shows: "No PIN is set yet", run: (t) => (t.v().openChat(), t.c.setState({ stDel: { kind: "pin-grown", step: "signin" } })) },
   { name: "solve-grown-on", title: "Grown-up mode on: the band, and the field for anything", from: "solve-grown-pin", shows: "Grown-up mode on", run: (t) => { for (const d of "5555") t.v().grown.keys.find((k) => k.label === d).go(); } },
   { name: "solve-grown-written", title: "Asked in grown-up mode: the tutor goes on with the solution on the sheet", from: "solve-grown-on", shows: "the solution goes on", run: (t) => {
     const ph = t.c.phone();
@@ -901,10 +994,29 @@ export const STATES = [
   // What comes later — the children and the canvases of other authors — under "Later".
   { name: "later-home", title: "Later: a child's home", slice: "later", from: "who-2", shows: "Tasks from my paper", run: (t) => (t.v().sliceLater(), t.v().profiles.find((p) => p.name === "Comet").pick()) },
   { name: "later-switch", title: "Later: a child's profile menu, Settings behind the PIN", slice: "later", from: "later-home", shows: "Switch learner", run: (t) => t.v().hs.toggleAccount() },
-  { name: "later-help", title: "Later: a child's Help in the profile's menu, outside the PIN", slice: "later", from: "later-switch", shows: "call a helpline", run: (t) => t.v().hs.openHelp() },
+  { name: "later-help", title: "Later: a child's Help in the profile's menu, outside the PIN", slice: "later", from: "later-switch", shows: "Tell a grown-up you trust right away.", run: (t) => t.v().hs.openHelp() },
+  // The profile's language and country, as the account would give them: no tap of a child's changes either.
+  { name: "later-help-ru", title: "Later: a child's Help in Russian", slice: "later", from: "later-help", shows: "Сразу расскажи взрослому, которому доверяешь.", run: (t) => t.c.setState({ helpLang: "ru" }) },
   { name: "later-grownups", title: "Later: Settings, the PIN inside the profile's menu", slice: "later", from: "later-switch", shows: "Enter the PIN", run: (t) => t.v().hs.openSettings() },
   { name: "later-settings", title: "Later: Settings past the PIN, a child's page", slice: "later", from: "later-grownups", shows: "Learner", run: (t) => { pinIn(t); t.v().st.profiles.find((p) => p.name === t.v().me.name).open(); } },
   { name: "later-tutor", title: "Later: a child's tutor, with no name", slice: "later", from: "later-home", shows: "the tutor helps you find the answer", run: (t) => (t.v().openCamera(), t.v().capture(), t.settle(), t.v().start(), t.c.openChat()) },
+  // The fourth wrong answer to one task: the demo's Check, right from the second on, is told that three were wrong before it.
+  {
+    name: "later-task-call",
+    title: "Later: a child's fourth wrong answer: the tutor's panel opened by itself, the last hint and the offer to call a grown-up",
+    slice: "later",
+    from: "later-home",
+    shows: "Call a grown-up — solve this task together.",
+    run: (t) => {
+      t.v().mods[0].solve();
+      t.settle();
+      lines(t, MODULE_WORK, MODULE_BELOW);
+      t.c.setState({ missed: t.c.tkey(t.c.task().id) });
+      t.v().check();
+    },
+  },
+  { name: "later-task-report-pin", title: "Later: Report a problem under the tutor's words in a child's task, tapped: the grown-ups' PIN", slice: "later", from: "later-task-call", shows: "Enter the PIN to report the tutor’s words", run: (t) => t.v().msgs.filter((m) => m.report).at(-1).doReport() },
+  { name: "later-task-report-form", title: "Later: the PIN entered: the form with the tutor's words", slice: "later", from: "later-task-report-pin", shows: "Report a problem with these words", run: (t) => { for (const k of "5555") t.v().grown.keys.find((x) => x.label === k).go(); } },
   { name: "later-kinds", title: "Later: the canvas kinds of other authors", slice: "later", from: "later-home", shows: "Number line", run: (t) => (t.v().openCamera(), t.v().capture(), t.settle(), t.v().start(), t.v().toggleMore()) },
   // Juniper, whose age category the deployment admits no AI for: Enumeration, whose tasks the tutor alone reads, has none for her.
   {
@@ -949,6 +1061,20 @@ export const STATES = [
       card.dots.find((d) => d.name === "Enumeration").at();
     },
   },
+  // A module's task for her: no model answers a question or words a hint, and the module's own hints stay.
+  {
+    name: "later-task-no-ai",
+    title: "Later: a module's task on a child's profile with no AI: Hint and Check, no Ask",
+    slice: "later",
+    from: "later-map-no-tasks",
+    shows: "Each line in the picture is a match",
+    run: (t) => {
+      t.v().hs.goHome();
+      t.settle();
+      t.v().mods[0].solve();
+    },
+  },
+  { name: "later-task-no-ai-hint", title: "Later: the same task, Hint: the tutor's panel with the hint and no field to ask in, no grown-up mode", slice: "later", from: "later-task-no-ai", shows: "Take a hint: it helps with a question, never with the answer.", run: (t) => t.v().askHint() },
   // The interactive lesson on a child's profile: the tutor leads it, neutral as to a grown-up.
   {
     name: "later-signs-key-2-hint",
@@ -966,8 +1092,6 @@ export const STATES = [
       check(t);
       next(t);
       sg(t).v.askHint();
-      // Nothing on this step tells a child's lesson from an adult's, the tutor being neutral to both: the lesson's own prop does.
-      if (!sgC(t).props.child) throw new Error("later-signs-key-2-hint: the lesson is not on a child's profile");
     },
   },
   // A child's cognitive map: the same tabs, numbers and letter, which the child reads with no PIN; the goal set and removed by a grown-up and a report of the letter sent by one, each behind the PIN of the profile's menu.
@@ -977,6 +1101,11 @@ export const STATES = [
   { name: "later-cog-goal", desktop: true, title: "Later: a child's cognitive map, the PIN entered: the goal saved, Space and shapes", slice: "later", from: "later-cog-pin", shows: "64 of 100 · until 3 January", run: pinIn },
   { name: "later-cog-portrait", desktop: true, title: "Later: a child's cognitive map, Portrait with the tutor's letter: the indicators and the letter, as an adult learner's, with no PIN; to report it, a grown-up's PIN", slice: "later", from: "later-cog", shows: "if it seems wrong, tell a grown-up", run: (t) => (t.c.setState({ cogLetters: true }), t.vals("CognitiveMap").tabs[2].go()) },
   // A child's cognitive map, whose age category the deployment admits no AI for: Rounding and Area of a shape, whose tasks the tutor alone reads.
+  { name: "later-cog-portrait-shut", title: "Later: a child's Portrait with a letter written before AI was closed for their age: it stands, Refresh shut, and why", slice: "later", from: "later-cog", shows: "The tutor’s AI is not open for this profile: the letter stays as it is.", run: (t) => (t.c.setState({ cogLetters: true }), t.comp("CognitiveMap").setState({ cause: "admit" }), t.vals("CognitiveMap").tabs[2].go()) },
+  { name: "later-cog-portrait-no-ai", title: "Later: a child's Portrait while no AI is admitted for their age: the numbers, and in the letter's place that there is none, and why", slice: "later", from: "later-cog", shows: "No letter for now", run: (t) => (t.c.setState({ cogLetters: true }), t.comp("CognitiveMap").setState({ lt: null, cause: "admit" }), t.vals("CognitiveMap").tabs[2].go()) },
+  { name: "later-cog-portrait-no-ai-ru", title: "The same card in Russian", slice: "later", from: "later-cog-portrait-no-ai", shows: "Письма пока нет", run: (t) => t.c.setState({ helpLang: "ru" }) },
+  { name: "later-cog-report-pin", title: "Later: something is wrong here under a child's letter: the PIN of the profile's menu", slice: "later", from: "later-cog-portrait", shows: "To report the tutor’s letter", run: (t) => t.vals("CognitiveMap").p.report() },
+  { name: "later-cog-report", title: "Later: the PIN entered: the form Report a problem with the letter's words", slice: "later", from: "later-cog-report-pin", shows: "Report a problem with these words", run: pinIn },
   { name: "later-cog-no-tasks", desktop: true, title: "Later: a child's cognitive map, Progress and the legend from ?: a skill with no tasks for the profile grey by the hourglass, and why", slice: "later", from: "later-cog", shows: "Needs the tutor", run: (t) => (t.vals("CognitiveMap").tabs[1].go(), t.settle(), t.vals("CognitiveMap").toggleLegend()) },
   { name: "later-cog-no-tasks-skill", desktop: true, title: "Later: a child's cognitive map, the skills of Numbers and counting: a skill with no tasks grey by the hourglass, and why", slice: "later", from: "later-cog", shows: "Its tasks need the tutor, not open for this profile yet", run: (t) => (abRow(t, "Numbers and counting").pick(), t.settle(), t.vals("CognitiveMap").ap.openSkills()) },
 ];

@@ -260,6 +260,18 @@ message AttemptStart {
   // keeps it with the attempt, so every read of the attempt gives the same. Empty for a task on no
   // widget.
   string widget_seed = 7;
+  // The answer goes by a tap of `answer_options` alone: `app` asks for no writing and sends no work,
+  // as on a slot bound `choice`. True on a task with answer options whose slot is not bound
+  // `choice`, when no AI can read its sheet at this request — none is admitted for the profile's
+  // age category on the route of the request, or platform AI is closed by the quota or its
+  // provider's limit —, or when the profile's `answer_by_tap` is on. `api` works it out at every
+  // read and keeps none of it, so an attempt begun before the admission or the setting changed
+  // follows the change at its next read. A tap of an option is taken whatever the field says.
+  bool by_tap = 8;
+  // No model may word the tutor's hints for the profile on the route of the request: `app` offers
+  // no "explain differently" on the attempt. The quota and the provider's limit, which open again,
+  // do not set it.
+  bool words_not_admitted = 9;
 }
 
 // A request for the open attempt.
@@ -275,6 +287,10 @@ message GetOpenAttemptRequest {
   // language they were written in. Empty: the module's explanation language. A tag that is not
   // well-formed gets `invalid_argument` with no `Refusal`. `api` keeps none of it.
   string screen_language = 3;
+  // The provider of the learner's own key, by its code in the admission table, without the key, as
+  // `BeginAttemptRequest.own_key_provider`: by its route `api` works out `AttemptStart.by_tap` and
+  // `words_not_admitted`. Empty when platform AI checks the task.
+  string own_key_provider = 4;
 }
 
 // The open attempt.
@@ -311,6 +327,10 @@ message OpenAttempt {
   string requested_leading_question = 9;
   // The last answer, while the attempt is on it: absent before the first wrong option tapped.
   LastAnswer last_answer = 10;
+  // When the server kept the work of the attempt last, the `stored_at` of `StoredWork`: absent when
+  // it keeps none. A device that holds no work of the attempt, or no more than it knows the server
+  // to have kept before, reads it by `GetWork` and goes on with it.
+  google.protobuf.Timestamp work_stored_at = 11;
 }
 
 // A submission of an essay: no longer used, as `OpenAttempt.essay_submissions`.
@@ -405,6 +425,16 @@ message ModuleLesson {
   // `LESSON_STATE_PASSED`, and beside `LESSON_STATE_OPEN` when the open run repeats a lesson
   // already passed, so that a repeat keeps the lesson among those passed.
   bool passed = 9;
+  // How many stages a lesson by stages has, on the same package as `segments`: the steps a learner
+  // counts on its screen, one interactive segment holding several and the task segments being one.
+  // 0 for a lesson that goes by its segments: one with no interactive segment, or with a segment
+  // that is neither interactive nor a task. `app` then counts `segments`.
+  int32 stages = 10;
+  // The stage, from 1, at which its open run goes on: that of the first step after the last of
+  // `ended_segments`, the last stage once every segment has ended. `api` knows of no step of an
+  // interactive segment, so a run left inside one stands at that segment's first stage. 0 with no
+  // open run, and where `stages` is 0.
+  int32 stage = 11;
 }
 
 // The state of a lesson for a profile. A state its build does not know `app` reads as

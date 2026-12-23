@@ -849,7 +849,7 @@ class Component extends DCLogic {
     var picks = s.forkPicks || [];
     if (s.stage === 'riddle') {
       s.ok = !!s.pick1;
-      s.verdict = s.pick1 ? { kind: 'keep', title: 'Запомнено', text: 'Выбор — ' + NAME[s.pick1] + '. Сохраним его и вернёмся к нему в конце.' } : null;
+      s.verdict = s.pick1 ? { kind: 'keep', title: 'Запомнено', text: 'Выбор — ' + NAME[s.pick1] + '. Теперь разберёмся вместе.' } : null;
     }
     if (s.stage === 'recog') {
       var WHY = ['', 'That one puts names in one line — it is Who is first.', 'That one checks each creature’s signs — it is Find it by its signs.'];
@@ -953,7 +953,7 @@ class Component extends DCLogic {
     if (s.stage === 'riddle') {
       v.segs = plain(RIDDLE_STMT);
       v.instr = 'Tap the name in the row of options you think has the hen.';
-      cue = ['My friends came to the toy swap, and I lost my list! Who has the hen? Just try — there is no score for this one.'];
+      cue = ['Tom’s friends came to the toy swap, and he lost his list! Who has the hen? Just try — there is no score for this one.'];
       nextOff = !s.ok;
       hintText = 'Who could have the hen? Read each clue.';
     }
@@ -981,7 +981,7 @@ class Component extends DCLogic {
       v.segs = plain('Lio, Mae, Teo and Una live in four houses in a row. Una lives at the right end. Mae does not live next to Una. Teo does not live next to Mae. Who lives in house 3?');
       if (s.step === 1) {
         v.instr = 'Where can Mae live? Try a house in the tutor’s panel.';
-        cue = ['Una is in house 4. Try a house for Mae — I’ll lay it in, and show where a clue breaks.'];
+        cue = ['Una is in house 4. Try a house for Mae — it goes in, and the clue it breaks is shown.'];
         hintText = 'Una lives here. Which house is next to hers?';
         v.hasChoices = true; v.choicesCaption = 'Выбор';
         v.choices = FORKS.map(function (f, j) {

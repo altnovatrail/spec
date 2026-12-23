@@ -14,15 +14,22 @@
 //   as `раздел 3`. Its docs/sources.md and docs/measurements.md have numbered sections too, once
 //   they have records, but they are cited by name: `sources 1.1`, `measurements 1`.
 //
+// `section 15 of the module format` and `section 3 of docs/architecture.md` name their document
+// themselves.
+//
 // A record of sources or measurements cited in an archive of epics is not looked up, ours or
-// spec's: a record goes once nothing rests on it, and its number is never given again, so an
-// archive keeps citing a record that is gone.
+// spec's, by its name or as a `раздел N` that the rules above lead to one: a record goes once
+// nothing rests on it, and its number is never given again, so an archive keeps citing a record
+// that is gone.
 
 import { findSections } from "./citations.mjs";
-import { under } from "./config.mjs";
+import { documents, under } from "./config.mjs";
 import { decode, isExternal, resolveLink } from "./links.mjs";
 
 const RECORDS = new Set(["sources", "measurements"]);
+
+// Whether a path is the records of sources or of measurements, the repository's own or spec's.
+export const isRecord = (target) => [...RECORDS].some((name) => target === documents[name] || target === `spec/${documents[name]}`);
 
 // `files` are the documents checked; `context` holds them and whatever they may cite, spec's
 // documents among them in a repository of its own.
@@ -47,8 +54,8 @@ export function checkSections(files, context, profile, report) {
             continue;
           }
         } else {
-          target = targetOf(context, file, block, citation.start, profile.sectionsDocument);
-          if (target === ELSEWHERE) continue;
+          target = citation.kind === "text" ? textTarget(context, file, citation, profile) : targetOf(context, file, block, citation.start, profile.sectionsDocument);
+          if (target === ELSEWHERE || (archive && isRecord(target))) continue;
           // `раздел 9 spec` is a section of spec's: of the spec document linked right before it.
           if (profile.spec && citation.scope === "spec" && !target?.startsWith("spec/")) {
             report(file, line, `"${quoted}": a section of spec's document; cite it by name — "architecture 3.8 spec" — or link the document right before it`);
@@ -91,6 +98,17 @@ export function targetOf(files, file, block, start, fallback) {
   if (files.get(file)?.sections.size) return file;
   const linked = before.filter((l) => l.target).findLast((l) => files.get(l.target)?.sections.size)?.target;
   return linked ?? fallback ?? null;
+}
+
+// The document a `section N of …` names: a text of spec's by its name, or a file by its link or by
+// its path from the root, spec's or another repository's by its scope —; ELSEWHERE for a path that
+// no document here has.
+export function textTarget(context, file, citation, profile) {
+  if (citation.text) return profile.spec ? `spec/${citation.text}` : citation.text;
+  if (citation.url) return markdownTarget(file, citation.url) ?? ELSEWHERE;
+  if (citation.scope === "foreign") return citation.path;
+  const target = profile.spec && citation.scope === "spec" ? `spec/${citation.path}` : citation.path;
+  return context.has(target) ? target : ELSEWHERE;
 }
 
 function markdownTarget(file, url) {

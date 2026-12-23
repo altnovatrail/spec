@@ -1,12 +1,12 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/spec/export/13/paper.schema.json",
+  "$id": "https://altnovatrail.github.io/spec/export/14/paper.schema.json",
   "title": "Page from paper",
   "description": "A page from the learner's paper that the device holds, paper/<profile id>/<page id>.json, which app writes beside api.zip: the photo of the page, its task frames, and each picked task's crop and work. The server keeps none of it.",
   "type": "object",
   "properties": {
     "format": {
-      "const": 13,
+      "const": 14,
       "description": "The version of the part, the integer in export/VERSION."
     },
     "profile_id": {
@@ -63,6 +63,10 @@
           "$ref": "common.schema.json#/$defs/thousandths_box",
           "description": "The frame on the photo."
         },
+        "instruction": {
+          "$ref": "common.schema.json#/$defs/thousandths_box",
+          "description": "The frame on the photo of the instruction printed above the task, as the AI found it: absent when the page prints none above it, and on a frame the learner drew."
+        },
         "by": {
           "enum": [
             "ai",
@@ -75,7 +79,7 @@
         "box",
         "by"
       ],
-      "description": "A rectangle round one task on the photo of the page."
+      "description": "A rectangle round one task on the photo of the page, and the one round its instruction."
     },
     "task": {
       "type": "object",
@@ -94,6 +98,11 @@
           "description": "The task's crop as app cut it by its frame, without the learner's strokes.",
           "unevaluatedProperties": false
         },
+        "instruction": {
+          "$ref": "common.schema.json#/$defs/image",
+          "description": "The crop of the instruction printed above the task, as app cut it by the instruction's frame, without the learner's strokes: absent when the task's frame has none.",
+          "unevaluatedProperties": false
+        },
         "history": {
           "description": "The history of writing as the canvas gave it, the strokes of the sheet and of the tracing paper: write/erase/cut/clear/tutor/undo events with t, a cut with the pieces it left, a tutor event — the tutor's act in grown-up mode — with the strokes it wrote and the IDs it took off; strokes with id, kind, style and points x, y, t, p; on a stroke or a tutor event of the tracing paper, on \"tracing\"."
         },
@@ -108,6 +117,14 @@
             "description": "A submission's context, as the canvas gave it, and the history length when it was sent: one of them."
           },
           "description": "Each submission of the task, in order: its context, as the canvas gave it, and the history length when it was sent."
+        },
+        "over": {
+          "type": "boolean",
+          "description": "Whether the task's attempt is over, solved or closed by api, so that the page shows it and takes no more work: absent meaning false."
+        },
+        "solved": {
+          "type": "boolean",
+          "description": "Whether the task was found solved, as the list of the page's tasks marks it: absent meaning false."
         }
       },
       "required": [

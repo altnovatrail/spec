@@ -6,14 +6,14 @@ import (
 	"github.com/altnovatrail/spec/types/admissionv0"
 	"github.com/altnovatrail/spec/types/consentagev1"
 	"github.com/altnovatrail/spec/types/deploymentv2"
-	"github.com/altnovatrail/spec/types/exportv13"
+	"github.com/altnovatrail/spec/types/exportv14"
 	"github.com/altnovatrail/spec/types/formatv0"
 	"github.com/altnovatrail/spec/types/formatv0/open"
-	"github.com/altnovatrail/spec/types/legalv3"
+	"github.com/altnovatrail/spec/types/legalv4"
 )
 
 // typesByName gives a new value of each type of formatv0, of open, of admissionv0, of deploymentv2,
-// of legalv3, of consentagev1 and of exportv13, by its name in the corpus.
+// of legalv4, of consentagev1 and of exportv14, by its name in the corpus.
 var typesByName = map[string]func() any{
 	"admissionv0.AdmissionTable":  func() any { return new(admissionv0.AdmissionTable) },
 	"admissionv0.AnswerVector":    func() any { return new(admissionv0.AnswerVector) },
@@ -22,13 +22,13 @@ var typesByName = map[string]func() any{
 	"consentagev1.ReadingVector":  func() any { return new(consentagev1.ReadingVector) },
 	"deploymentv2.Deployment":     func() any { return new(deploymentv2.Deployment) },
 	"deploymentv2.ReadingVector":  func() any { return new(deploymentv2.ReadingVector) },
-	"exportv13.Account":           func() any { return new(exportv13.Account) },
-	"exportv13.Device":            func() any { return new(exportv13.Device) },
-	"exportv13.Manifest":          func() any { return new(exportv13.Manifest) },
-	"exportv13.Paper":             func() any { return new(exportv13.Paper) },
-	"exportv13.Profile":           func() any { return new(exportv13.Profile) },
-	"exportv13.ReadingVector":     func() any { return new(exportv13.ReadingVector) },
-	"exportv13.Work":              func() any { return new(exportv13.Work) },
+	"exportv14.Account":           func() any { return new(exportv14.Account) },
+	"exportv14.Device":            func() any { return new(exportv14.Device) },
+	"exportv14.Manifest":          func() any { return new(exportv14.Manifest) },
+	"exportv14.Paper":             func() any { return new(exportv14.Paper) },
+	"exportv14.Profile":           func() any { return new(exportv14.Profile) },
+	"exportv14.ReadingVector":     func() any { return new(exportv14.ReadingVector) },
+	"exportv14.Work":              func() any { return new(exportv14.Work) },
 	"formatv0.AnchorTitles":       func() any { return new(formatv0.AnchorTitles) },
 	"formatv0.Areas":              func() any { return new(formatv0.Areas) },
 	"formatv0.CanonicalView":      func() any { return new(formatv0.CanonicalView) },
@@ -45,15 +45,12 @@ var typesByName = map[string]func() any{
 	"formatv0.Memo":               func() any { return new(formatv0.Memo) },
 	"formatv0.ModuleIndex":        func() any { return new(formatv0.ModuleIndex) },
 	"formatv0.PackageVector":      func() any { return new(formatv0.PackageVector) },
-	"formatv0.Page":               func() any { return new(formatv0.Page) },
-	"formatv0.PageVector":         func() any { return new(formatv0.PageVector) },
 	"formatv0.RandomVector":       func() any { return new(formatv0.RandomVector) },
 	"formatv0.ReadingList":        func() any { return new(formatv0.ReadingList) },
 	"formatv0.SceneKeyVector":     func() any { return new(formatv0.SceneKeyVector) },
 	"formatv0.SceneVectors":       func() any { return new(formatv0.SceneVectors) },
 	"formatv0.SharedTaxonomy":     func() any { return new(formatv0.SharedTaxonomy) },
 	"formatv0.SkillGraph":         func() any { return new(formatv0.SkillGraph) },
-	"formatv0.SolvingSteps":       func() any { return new(formatv0.SolvingSteps) },
 	"formatv0.TapVector":          func() any { return new(formatv0.TapVector) },
 	"formatv0.Task":               func() any { return new(formatv0.Task) },
 	"formatv0.Techniques":         func() any { return new(formatv0.Techniques) },
@@ -62,8 +59,8 @@ var typesByName = map[string]func() any{
 	"formatv0.Traps":              func() any { return new(formatv0.Traps) },
 	"formatv0.VerdictVector":      func() any { return new(formatv0.VerdictVector) },
 	"formatv0.VersionVector":      func() any { return new(formatv0.VersionVector) },
-	"legalv3.Legal":               func() any { return new(legalv3.Legal) },
-	"legalv3.ReadingVector":       func() any { return new(legalv3.ReadingVector) },
+	"legalv4.Legal":               func() any { return new(legalv4.Legal) },
+	"legalv4.ReadingVector":       func() any { return new(legalv4.ReadingVector) },
 	"open.AdultDrawing":           func() any { return new(open.AdultDrawing) },
 	"open.AdultMistake":           func() any { return new(open.AdultMistake) },
 	"open.AnswerSlot":             func() any { return new(open.AnswerSlot) },
@@ -75,10 +72,7 @@ var typesByName = map[string]func() any{
 	"open.CanvasSettings":         func() any { return new(open.CanvasSettings) },
 	"open.Class":                  func() any { return new(open.Class) },
 	"open.Classes":                func() any { return new(open.Classes) },
-	"open.DemoFill":               func() any { return new(open.DemoFill) },
 	"open.DemoPart":               func() any { return new(open.DemoPart) },
-	"open.ExampleLine":            func() any { return new(open.ExampleLine) },
-	"open.ExampleLinePart":        func() any { return new(open.ExampleLinePart) },
 	"open.ExpectedMark":           func() any { return new(open.ExpectedMark) },
 	"open.ExpectedMarks":          func() any { return new(open.ExpectedMarks) },
 	"open.ExpectedState":          func() any { return new(open.ExpectedState) },
@@ -94,7 +88,6 @@ var typesByName = map[string]func() any{
 	"open.LaidMark":               func() any { return new(open.LaidMark) },
 	"open.Languages":              func() any { return new(open.Languages) },
 	"open.Lesson":                 func() any { return new(open.Lesson) },
-	"open.LinePart":               func() any { return new(open.LinePart) },
 	"open.Manifest":               func() any { return new(open.Manifest) },
 	"open.Memo":                   func() any { return new(open.Memo) },
 	"open.Picture":                func() any { return new(open.Picture) },
@@ -104,9 +97,7 @@ var typesByName = map[string]func() any{
 	"open.SheetRectangle":         func() any { return new(open.SheetRectangle) },
 	"open.Skill":                  func() any { return new(open.Skill) },
 	"open.SkillGraph":             func() any { return new(open.SkillGraph) },
-	"open.SolvingSteps":           func() any { return new(open.SolvingSteps) },
 	"open.StatementPart":          func() any { return new(open.StatementPart) },
-	"open.Step":                   func() any { return new(open.Step) },
 	"open.StepStatementPart":      func() any { return new(open.StepStatementPart) },
 	"open.StepView":               func() any { return new(open.StepView) },
 	"open.Task":                   func() any { return new(open.Task) },

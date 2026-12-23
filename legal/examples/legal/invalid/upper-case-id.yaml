@@ -1,6 +1,6 @@
 # error: propertyNames at #/texts
 # An ID is lower-case words joined by hyphens.
-format: 3
+format: 4
 texts:
   Privacy-Policy:
     place: app

@@ -42,8 +42,7 @@ message Report {
 enum Capability {
   // No capability: never written. A report that holds it is not valid.
   CAPABILITY_UNSPECIFIED = 0;
-  // Reading handwriting: the values of the answer slots on a sheet or a workbook, which get a
-  // verdict.
+  // Reading handwriting: the values of the answer slots on a sheet, which get a verdict.
   CAPABILITY_HANDWRITING_READING = 1;
   // Assessing an essay: no longer used, since no task is an essay, and spec's checks refuse a
   // report of it.
@@ -123,8 +122,7 @@ enum Refusal {
 
 // What a run measured on one sample: its answer slots.
 message Measurement {
-  // Every answer slot that a model reads and whose check gives a verdict, in the task's order: on
-  // a workbook, the filled boxes.
+  // Every answer slot that a model reads and whose check gives a verdict, in the task's order.
   repeated AnswerSlotResult answer_slots = 1;
   // No longer used: no task is an essay, and spec's checks refuse a report that holds it.
   EssayResult essay = 2;

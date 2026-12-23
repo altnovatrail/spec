@@ -1,9 +1,9 @@
 {
-  "description": "Boxes checked by a time of day: two values join when their hours and minutes are the same numbers, so 07:30 and 7:30 join, and 7:30 and 19:30 do not; a time of 60 minutes or more is a wrong time, which shows its trap, and is never the sum of its minutes.",
-  "canvas": {"kind": "workbook"},
+  "description": "Zones checked by a time of day: two values join when their hours and minutes are the same numbers, so 07:30 and 7:30 join, and 7:30 and 19:30 do not; a time of 60 minutes or more is a wrong time, which shows its trap, and is never the sum of its minutes.",
+  "canvas": {"kind": "handwriting_sheet"},
   "items": [
-    {"line": [{"text": "Half an hour after 7:00 it is "}, {"binding": "box", "check": {"kind": "time", "key": "7:30"}}]},
-    {"line": [{"text": "An hour after 5:00 it is "}, {"binding": "box", "check": {"kind": "time", "key": "6:00", "trap_values": [{"value": "5:60", "trap": "hundred-minutes-in-an-hour"}]}}]}
+    {"text": "Half an hour after 7:00 it is ?", "answer_slots": [{"binding": "zone", "zone": {"left": 60, "top": 60, "width": 400, "height": 100}, "check": {"kind": "time", "key": "7:30"}}]},
+    {"text": "An hour after 5:00 it is ?", "answer_slots": [{"binding": "zone", "zone": {"left": 540, "top": 60, "width": 400, "height": 100}, "check": {"kind": "time", "key": "6:00", "trap_values": [{"value": "5:60", "trap": "hundred-minutes-in-an-hour"}]}}]}
   ],
   "cases": [
     {

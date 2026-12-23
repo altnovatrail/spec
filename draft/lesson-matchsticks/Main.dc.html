@@ -980,7 +980,7 @@ class Component extends DCLogic {
     var tried = s.tried || [], lastTry = tried[tried.length - 1];
     if (s.stage === 'riddle') {
       s.ok = s.pick1 !== null || !!s.unsure;
-      s.verdict = s.pick1 !== null ? { kind: 'keep', title: 'Запомнено', text: 'Выбор — ' + s.pick1 + '. Сохраним его и вернёмся к нему в конце.' }
+      s.verdict = s.pick1 !== null ? { kind: 'keep', title: 'Запомнено', text: 'Выбор — ' + s.pick1 + '. Теперь разберёмся вместе.' }
         : (s.unsure ? { kind: 'info', title: 'Хорошо', text: 'Пока неясно? Ничего страшного — разберёмся вместе.' } : null);
     }
     if (s.stage === 'recog') {
@@ -1085,7 +1085,7 @@ class Component extends DCLogic {
     if (s.stage === 'riddle') {
       v.segs = plain(RIDDLE_STMT);
       v.instr = 'Tap your guess in the row of options.';
-      cue = ['Whoosh! The wind blew a stick off my big square. How many squares are still whole? Just guess — there is no score for this one.'];
+      cue = ['Whoosh! The wind blew a stick off Tom’s big square. How many squares are still whole? Just guess — there is no score for this one.'];
       nextOff = !s.ok;
       hintText = 'This place lost its stick. Which squares had it as a side?';
       // «Пока не знаю» is app's own button, the guess left empty and a number chosen let go.
@@ -1097,7 +1097,7 @@ class Component extends DCLogic {
       var stp = s.step;
       v.segs = plain(KEY_STMT);
       var KS = [
-        { role: 'Заметить', instr: 'Tap the stick the two squares share.', cue: 'Here are my two squares. They share one stick. Tap it!', hint: 'Which stick is a side of both squares?' },
+        { role: 'Заметить', instr: 'Tap the stick the two squares share.', cue: 'Here are Tom’s two squares. They share one stick. Tap it!', hint: 'Which stick is a side of both squares?' },
         { role: 'Проба', instr: 'Tap each empty place square 3 needs. Tap again to let one go.', cue: 'Square 3 goes next to square 2. Which empty places does it need? Ring each one.', hint: 'Which sides of square 3 are there already?' },
         { role: 'Вывод', instr: 'Tap how many sticks make four squares.', cue: 'The first square took 4 sticks, and each new one takes 3. How many sticks make four squares? Tap the number among the options.', hint: 'How many new sticks did one more square take?' },
         { role: 'Запись', instr: 'Tap each empty place to lay a stick: square 3, then square 4.', cue: 'In your notebook the row grows square by square, and under each one go the sticks so far. Lay squares 3 and 4!', hint: 'Lay square 4 the same way.' }
@@ -1117,7 +1117,7 @@ class Component extends DCLogic {
       if (s.step === 1) {
         v.segs = plain('Tom laid a 2 with sticks. Move one stick to make a 3.');
         v.instr = 'Which stick? Tap one in the tutor’s panel — Tom plays it on the 2.';
-        cue = ['My 2 wants to be a 3! Which stick should move? Choose, and I play your move on the sticks.'];
+        cue = ['Tom’s 2 wants to be a 3! Which stick should move? Choose, and your move is played on the sticks.'];
         hintText = 'Which stick of the 2 is in the way of a 3?';
         // Options as long as these stand a line each, on a phone too.
         v.hasChoices = true; v.choicesCaption = 'Выбор';
@@ -1128,7 +1128,7 @@ class Component extends DCLogic {
         // A step of its own: the fork's options are gone, the 3 options laid anew.
         v.segs = plain('Now move one stick of the 3 to make a 5.');
         v.instr = 'Tap a stick to lift it, then tap an empty place to put it down.';
-        cue = ['Your turn to move! Lift one stick of my 3 and put it where a 5 needs it.'];
+        cue = ['Your turn to move! Lift one stick of Tom’s 3 and put it where a 5 needs it.'];
         hintText = 'Draw a 5 in the air with your finger. After its top, which side does it go down?';
         nextLabel = 'К задачам';
       }
@@ -1192,7 +1192,7 @@ class Component extends DCLogic {
         v.segs = plain(RIDDLE_STMT);
         var b1 = s.step === 1;
         v.instr = b1 ? 'Tap each small square that lost a side to cross it out. Tap again to take a cross off.' : 'Tap how many squares are still whole.';
-        cue = [b1 ? 'My windy square from the riddle! Which small squares lost a side? Cross them out.' : 'Two small squares are broken. How many squares are still whole — small and big? Tap it among the options.'];
+        cue = [b1 ? 'Tom’s windy square from the riddle! Which small squares lost a side? Cross them out.' : 'Two small squares are broken. How many squares are still whole — small and big? Tap it among the options.'];
         hintText = b1 ? 'Which squares had this place as a side?' : 'Look at the sticks all round. Do they make a square too?';
         if (s.ok && !b1) {
           cue = ['Why 3? Tell your grown-up — or choose the reason.'];

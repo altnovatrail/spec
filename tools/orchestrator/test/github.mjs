@@ -83,6 +83,7 @@ export function github(w, { releases = {}, on = {}, assets = {}, rerun = () => (
     }
     const notes = /^check-runs\/(\d+)\/annotations$/.exec(tail);
     if (notes) return [...actions.values()].flatMap((a) => a.jobs).find((j) => String(j.id) === notes[1])?.annotations ?? [];
+    if (tail.startsWith("commits/")) return { sha: git(w.origin(repo), ["rev-parse", `${tail.slice("commits/".length)}^{commit}`]).trim() };
     if (tail.startsWith("contents/go.mod?ref=")) {
       return git(w.origin(repo), ["show", `${tail.split("=")[1]}:go.mod`]);
     }
@@ -121,6 +122,17 @@ export function github(w, { releases = {}, on = {}, assets = {}, rerun = () => (
       p.views += 1;
       on[p.repo]?.(p);
       return JSON.stringify({ state: p.state, mergeStateStatus: p.mergeState, headRefOid: p.stale ?? head(p), statusCheckRollup: rollup(p) });
+    }
+    // Closed and opened again, by the count of it.
+    if (what === "pr" && verb === "close") {
+      pr(args).state = "CLOSED";
+      return "";
+    }
+    if (what === "pr" && verb === "reopen") {
+      const p = pr(args);
+      p.state = "OPEN";
+      p.reopened = (p.reopened ?? 0) + 1;
+      return "";
     }
     if (what === "pr" && verb === "update-branch") {
       const p = pr(args);

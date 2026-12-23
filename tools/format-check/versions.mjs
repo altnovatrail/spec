@@ -200,7 +200,6 @@ export function foundPartOf(before, after) {
   compareSkillGraphs(before.view.skill_graph ?? {}, after.view.skill_graph ?? {}, change);
   compareAreas(before.view.skill_areas ?? {}, after.view.skill_areas ?? {}, change);
   compareCatalogs(before.view, after.view, change);
-  compareSolvingSteps(before.view.solving_steps, after.view.solving_steps, change);
   compareTasks(before.view, after.view, change);
   compareLessons(before.view, after.view, change);
   const part = changes.reduce((highest, { part }) => higherPart(highest, part), "none");
@@ -286,16 +285,6 @@ function compareCatalogs(before, after, change) {
       if (!sameSet(setOf(before.classes.classes[id][field]), setOf(after.classes.classes[id][field]))) change(`#/classes/classes/${id}/${field}`, "minor", `the ${field} of the class ${id} change`);
     }
   }
-}
-
-function compareSolvingSteps(before, after, change) {
-  if (before && !after) return change("#/solving_steps", "major", "the solving steps are removed");
-  if (!before && after) return change("#/solving_steps", "minor", "the solving steps are added");
-  if (!before) return;
-  // Steps have no IDs: their number and, at each place, what the step gives, as a set, and its exit
-  // condition. Their titles and descriptions are words, a patch.
-  const flow = (steps) => steps.map((step) => [[...setOf(step.gives)].sort(byCodeUnits), step.exit_condition]);
-  if (differ(flow(before.steps), flow(after.steps))) change("#/solving_steps/steps", "minor", "the solving steps change their number, order, what they give or their exit conditions");
 }
 
 // The items and answer slots of two tasks, by their places: their number, the binding of each slot,

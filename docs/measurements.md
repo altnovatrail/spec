@@ -41,6 +41,7 @@ How the spending of Claude Code sessions in NovaTrail's repositories is measured
   A path is printed from the root of the repository or from `~`. A session ID in a path is printed as `<session>`, the name of a file with output saved from the context as `*`.
 - **The start of a session** is the median context of the first call and its makeup on average per session: the system prompt, the files CLAUDE.md, RULES.md and MEMORY.md, the list of skills, MCP instructions and other attachments. Their characters are converted into tokens by the ratio of characters to tokens of everything that entered between calls in the same period. The "rest" is what the transcript does not hold: the tool descriptions.
 - **A session's first 80 main calls** are measured apart too: the context of a call among them, beside that of every main call. A session's context grows with its length, so the two apart tell a long task from heavier reading: a call keeps its place among its session's main calls when the window starts after the session did, and the calls before the window are not counted. A session continued in a new transcript goes on from the places of the calls it copied: the transcripts are read in the order their sessions began, by the first time each holds, so the one it copied from has given those calls their places first, when it copied only the tail after a compaction too.
+- **Who worked** — the calls are given by role too. A subagent of 80 calls or more, by all its calls, those outside the window too, is a task's session; the session it ran in leads tasks, in a window where that subagent worked; any other main session is a task's session of its own. Shorter subagents, the searches and the reviews, are in neither. Each role has its calls, their context and that among each session's first 80.
 - **What it does not see** — calls of `claude -p --no-session-persistence`: they have no transcript. graphify calls the model so (section 1.4).
 - **What is printed** — only numbers, paths, the names of tools, attachments and programs, session IDs and the first task number `T…` from the author's first prompt. A program or second word that does not look like a name is printed as `other`.
 - **Flags:**
@@ -48,14 +49,25 @@ How the spending of Claude Code sessions in NovaTrail's repositories is measured
   - `--project` — the transcript folder of another project: a name under `<config>/projects`, which starts with "-" and is therefore written with "=" (`--project=-workspaces-app`). The recipe takes no path and reads nothing outside `<config>/projects`: SonarCloud takes a path from the command line for a directory traversal (S8707), and a name is enough. Paths are printed from the folder where most of its sessions started. Given several times, it reads the folders of several projects as one, each with the paths from its own folder;
   - `--top` — the length of the lists, 20 by default;
   - `--json` — the same numbers in JSON, for comparing baselines, with `classes` among them;
+  - `--row` — one row of the table of section 1.9.1;
   - `--classes` — the table of section 1.14.2: the main calls of the orchestrator's executors, the sessions whose first prompt came by `claude -p` (`entrypoint: sdk-cli`), by what each did, by the class of the paths its tools named. A Bash command's paths are its words alone, as the files of the other repositories are not on this machine; its output and time are shared among its tools;
   - one of `--json`, `--row` and `--classes`.
 
 ### 1.2. The weights
 
-The prices are [Anthropic's pricing page](https://platform.claude.com/docs/en/about-claude/pricing), read 2026-11-11. The rows of its table: "Claude Opus 5.5 | $4 / MTok | $5 / MTok | $8 / MTok | $0.20 / MTok | $20 / MTok" and "Claude Haiku 4.5 | $1 / MTok | $1.25 / MTok | $2 / MTok | $0.10 / MTok | $5 / MTok". The columns are input, a cache write for 5 minutes, for an hour, a cache read and output. On the same page: "Cache hits and refreshes on Claude Opus 5.5 and Claude Sonnet 5.5 are priced at 0.05x the base input price".
+The prices are [Anthropic's pricing page](https://platform.claude.com/docs/en/about-claude/pricing), read 2026-12-22, per million tokens. Its rows:
 
-- A long context does not change the price: "Claude 4.6 and later models (except Claude Haiku 5.5)… include the full 1M token context window at standard pricing".
+| Model | Input | Cache write, 5 minutes | Cache write, 1 hour | Cache read | Output |
+|---|---|---|---|---|---|
+| Claude Opus 5.6, Claude Opus 5.5 | $4 | $5 | $8 | $0.20 | $20 |
+| Claude Fable 5.2 | $8 | $10 | $16 | $0.20 | $40 |
+| Claude Haiku 5.5, a prompt up to 100,000 tokens | $0.10 | $0.125 | $0.20 | $0.01 | $0.50 |
+| Claude Haiku 5.5, a prompt over 100,000 tokens | $0.50 | $0.625 | $1 | $0.05 | $2.50 |
+| Claude Haiku 4.5 | $1 | $1.25 | $2 | $0.10 | $5 |
+
+On the same page: "Cache hits and refreshes on Claude Opus 5.6, Claude Opus 5.5, Claude Sonnet 5.6, and Claude Sonnet 5.5 are priced at 0.05x the base input price", and for Claude Fable 5.2 "at 0.025x the base input price".
+
+- A long context changes the price of Haiku 5.5 alone: "Claude 4.6 and later models (except Claude Haiku 5.5)… include the full 1M token context window at standard pricing"; "Claude Haiku 5.5 is priced by prompt length: a request whose prompt is over 100,000 tokens pays higher prices".
 - Fast mode has prices of its own, and the recipe counts a call in it as a call without a price. `spec`'s transcripts have none: every `speed` is `standard`.
 
 The prices are in `tools/tokens/prices.mjs`; a new model or a new price is an edit both there and here. How spending goes into a subscription's limits, Anthropic does not publish (Т-39). So the measurement weighs a call by these prices, and on the trial of code map tools the weight is checked once against the share of the limit from `/usage`.
@@ -526,13 +538,15 @@ How what epic E10 saved is kept from growing back: budgets of size in `docs-chec
 - `format/` and `legal/` have none: they are texts for people. Nor do the archives of `docs/plan/`: they are not read whole.
 - On `spec` the check measures 579 things on 2026-11-12. A trial: CLAUDE.md with 2,500 bytes added gave «CLAUDE.md:1: 12,929 bytes, over its budget of 12 KB (12,288 bytes) — tools/docs-check/budgets.json».
 
-**The measurement.** `just tokens-report --since … --until … --row` prints one row of the table of section 1.9.1, its last column, a session's first 80 main calls, since 2026-11-18, and "—" in the rows before; a table of seven columns that has not taken it drops the cell and keeps the others in place; `--project` measures another repository's transcripts on this machine. It runs:
+**The measurement.** `just tokens-report --since … --until … --row` prints one row of the table of section 1.9.1, its column of a session's first 80 main calls since 2026-11-18, its last, of the sessions that lead and those of tasks, since 2026-12-22, for the epics whose transcripts were still there, and "—" in the rows before; a table that has not taken the last columns drops their cells and keeps the others in place; `--project` measures another repository's transcripts on this machine. It runs:
 - at the archive of an epic, for the epic's window, in the repository whose epic it is;
 - once a month, from `spec`, for each NovaTrail repository's folder of transcripts on this machine, from the end of its last row — for a repository with none, from its first transcript — to the start of the session. `just inbox` prints the date when it has come, and it runs on the author's word or once every task of the current epic is done, so a monthly row may come later than its date.
 
-**The threshold** of a new analysis: the context of a main call more than 25% above the repository's reference, over at least 300 main calls; or three raises of a budget since the last analysis, by `git log` of the budgets file; or a quarter since the last check of Claude Code's changelog. The analysis then becomes a task outside an epic in `run/TASKS.md`. A raise is a commit of a file of budgets that raises one limit or more; a repository's first `docs-budgets.json`, a limit held only until a translation and a lowering are not raises. The threshold counts every main call; an analysis by its first condition begins with the context of a session's first 80: at the reference or below it, the excess is the length of tasks, which the rules of RUN.md split, not what the sessions read. In `spec`, the window of the reference holds 141.8 thousand for a call among the first 80, read 2026-11-18.
+**The threshold** of a new analysis: the context of a call of the tasks' sessions more than 25% above the repository's reference, over at least 300 of their calls, or that of the sessions that lead, the same way, above a reference of their own; or three raises of a budget since the last analysis, by `git log` of the budgets file; or a quarter since the last check of Claude Code's changelog. The analysis then becomes a task outside an epic in `run/TASKS.md`. A raise is a commit of a file of budgets that raises one limit or more; a repository's first `docs-budgets.json`, a limit held only until a translation and a lowering are not raises. The tasks' sessions are the main sessions that lead none and the subagents of 80 calls or more together, the second half of the row's last column; a row before that column counts by its main calls. An analysis by the first condition begins with the context of a session's first 80: at the reference or below it, the excess is the length of tasks, which the rules of RUN.md split, not what the sessions read. In `spec`, the window of the reference holds 141.8 thousand for a call among the first 80, read 2026-11-18.
 
-Last analysis: in `spec`, E16, section 1.14, 2026-11-18, and its raises since are a task in `run/TASKS.md`; in `app`, `canvas`, `widgets`, `tutor` and `.github`, section 1.20, 2026-12-12.
+**The reference of the sessions that lead**, for every repository: 212.3 thousand a call and 147.0 among the first 80, over the 3,934 calls of the 12 that led `spec`'s epics from 2026-12-13T16:08 to 2026-12-22T15:51, E38 and E49 to E54. Those of `widgets`' epics E3 to E9 are at 196.9 and 115.7 over 3,862. Whether such a session compacts earlier is Т-46, by section 1.22.
+
+Last analysis: in `spec`, section 1.21, 2026-12-22; in `widgets`, its own measurements, 2026-12-22; in `app`, `canvas`, `tutor` and `.github`, section 1.20, 2026-12-12.
 
 Next measurement: by 2027-01-12.
 
@@ -540,91 +554,91 @@ Next check of Claude Code's changelog: by 2027-02-12.
 
 #### 1.9.1. The rows
 
-| Project | Window, UTC | Sessions | Calls, main / subagents | Context of a call, k, main / subagents | Compactions | Cost at API prices | Context of a main call among its session's first 80, k |
-|---|---|---|---|---|---|---|---|
-| `-workspaces-spec` — the baseline, section 1.3 | 2026-11-09T00:00 … 2026-11-11T03:59 | 3 | 2,344 / 3,682 | 448.5 / 109.2 | 9 | $470.99 | — |
-| `-workspaces-spec` — part 2 of E10: the reference until the rows after it | 2026-11-11T17:55 … 2026-11-12T14:27 | 9 | 1,238 / 1,676 | 183.2 / 90.4 | 1 | $156.88 | — |
-| `-workspaces--github` | 2026-10-13T00:00 … 2026-11-12T14:27 | 14 | 4,196 / 2,565 | 397.5 / 124.0 | 10 | $739.31 | — |
-| `-workspaces-api` | 2026-10-13T00:00 … 2026-11-12T14:27 | 23 | 6,109 / 4,741 | 371.4 / 104.4 | 17 | $954.57 | — |
-| `-workspaces-app` | 2026-10-13T00:00 … 2026-11-12T14:27 | 18 | 3,375 / 5,492 | 337.8 / 143.5 | 14 | $673.90 | — |
-| `-workspaces-canvas` | 2026-10-13T00:00 … 2026-11-12T14:27 | 37 | 12,565 / 7,897 | 369.1 / 114.8 | 99 | $2,040.66 | — |
-| `-workspaces-engine` | 2026-10-13T00:00 … 2026-11-12T14:27 | 16 | 3,016 / 1,232 | 328.6 / 79.3 | 3 | $400.70 | — |
-| `-workspaces-infra` | 2026-10-13T00:00 … 2026-11-12T14:27 | 6 | 2,175 / 1,714 | 354.7 / 80.0 | 6 | $321.70 | — |
-| `-workspaces-learner-model` | 2026-10-13T00:00 … 2026-11-12T14:27 | 20 | 3,458 / 2,293 | 292.4 / 101.2 | 2 | $493.54 | — |
-| `-workspaces-module-kit` | 2026-10-13T00:00 … 2026-11-12T14:27 | 29 | 4,374 / 1,969 | 326.5 / 98.4 | 0 | $573.80 | — |
-| `-workspaces-modules` | 2026-10-13T00:00 … 2026-11-12T14:27 | 16 | 3,976 / 2,287 | 351.0 / 91.7 | 6 | $586.03 | — |
-| `-workspaces-sim` | 2026-10-13T00:00 … 2026-11-12T14:27 | 10 | 3,275 / 1,195 | 325.5 / 79.5 | 6 | $397.59 | — |
-| `-workspaces-skill-map` | 2026-10-13T00:00 … 2026-11-12T14:27 | 6 | 1,313 / 402 | 329.5 / 81.4 | 1 | $162.58 | — |
-| `-workspaces-tutor` | 2026-10-13T00:00 … 2026-11-12T14:27 | 28 | 11,509 / 6,806 | 398.5 / 119.5 | 53 | $1,896.62 | — |
-| `-workspaces-spec` — after the release of E10's edits: the reference | 2026-11-12T16:13 … 2026-11-13T21:07 | 9 | 1,062 / 485 | 189.7 / 102.1 | 2 | $92.76 | — |
-| `-workspaces--github` — after row 7.2 | 2026-11-13T05:00 … 2026-11-13T21:07 | 1 | 136 / 25 | 191.4 / 74.7 | 0 | $9.73 | — |
-| `-workspaces-api` — after row 7.3: the reference | 2026-11-13T13:43 … 2026-11-13T21:07 | 10 | 860 / 163 | 162.6 / 72.3 | 1 | $59.34 | — |
-| `-workspaces-app` — after row 7.4 | 2026-11-13T04:29 … 2026-11-13T21:07 | 4 | 188 / 12 | 141.7 / 61.8 | 0 | $11.50 | — |
-| `-workspaces-canvas` — after row 7.5 | 2026-11-12T22:47 … 2026-11-13T21:07 | 1 | 54 / 0 | 95.8 / — | 0 | $2.49 | — |
-| `-workspaces-engine` — after row 7.6 | 2026-11-12T22:50 … 2026-11-13T21:07 | 3 | 92 / 0 | 99.9 / — | 0 | $7.53 | — |
-| `-workspaces-infra` — after row 7.7: the reference | 2026-11-13T03:43 … 2026-11-13T21:07 | 9 | 748 / 200 | 178.4 / 65.6 | 0 | $65.36 | — |
-| `-workspaces-learner-model` — before row 7.8, without E10's files | 2026-11-12T14:27 … 2026-11-13T21:03 | 9 | 612 / 83 | 176.1 / 70.3 | 0 | $44.22 | — |
-| `-workspaces-module-kit` — after row 7.1 | 2026-11-13T04:35 … 2026-11-13T21:07 | 5 | 47 / 0 | 107.0 / — | 0 | $2.52 | — |
-| `-workspaces-modules` — after row 7.9 | 2026-11-13T04:37 … 2026-11-13T21:07 | 1 | 8 / 0 | 46.6 / — | 0 | $0.35 | — |
-| `-workspaces-sim` — after row 7.10 | 2026-11-13T05:35 … 2026-11-13T21:07 | 3 | 215 / 60 | 150.7 / 76.3 | 0 | $18.25 | — |
-| `-workspaces-skill-map` — after row 7.11 | 2026-11-13T03:45 … 2026-11-13T21:07 | 1 | 35 / 0 | 101.4 / — | 0 | $2.12 | — |
-| `-workspaces-tutor` — after row 7.12: the reference | 2026-11-13T15:36 … 2026-11-13T21:07 | 6 | 519 / 90 | 153.2 / 67.4 | 0 | $35.03 | — |
-| `-workspaces-spec` — epic E10, at its archive | 2026-11-11T00:00 … 2026-11-13T21:57 | 26 | 3,385 / 2,804 | 210.9 / 90.0 | 4 | $371.88 | — |
-| `-workspaces-spec` — epic E12, at its archive | 2026-11-14T00:00 … 2026-11-15T01:14 | 12 | 1,124 / 589 | 201.4 / 110.4 | 4 | $128.88 | — |
-| `-workspaces-spec` — epic E14, at its archive | 2026-11-15T00:00 … 2026-11-16T18:54 | 19 | 2,404 / 4,177 | 187.8 / 124.7 | 2 | $348.33 | — |
-| `-workspaces-spec` — epic E15, at its archive | 2026-11-17T00:00 … 2026-11-17T23:32 | 21 | 2,240 / 576 | 161.3 / 67.7 | 3 | $153.80 | — |
-| `-workspaces-spec` — epic E16, at its archive | 2026-11-18T07:06 … 2026-11-18T17:14 | 20 | 1,366 / 868 | 141.6 / 71.4 | 1 | $120.27 | 107.3 |
-| `-workspaces-spec` — epic E11, at its archive | 2026-11-18T18:24 … 2026-11-20T04:58 | 20 | 4,438 / 2,036 | 209.4 / 95.7 | 19 | $424.06 | 168.2 |
-| `-workspaces-spec` — epic E18, at its archive | 2026-11-20T16:34 … 2026-11-21T20:27 | 10 | 1,882 / 773 | 194.8 / 86.4 | 6 | $171.67 | 162.4 |
-| `-workspaces-spec` — epic E19, at its archive | 2026-11-21T21:02 … 2026-11-22T16:20 | 8 | 2,391 / 1,903 | 195.6 / 145.0 | 9 | $254.31 | 133.5 |
-| `-workspaces-spec` — epic E20, at its archive | 2026-11-22T16:45 … 2026-11-23T00:41 | 13 | 1,006 / 216 | 151.2 / 132.6 | 2 | $67.56 | 109.7 |
-| `-workspaces-spec` — epic E22, at its archive | 2026-11-23T01:26 … 2026-11-23T21:52 | 29 | 2,122 / 3,166 | 138.8 / 58.0 | 1 | $273.46 | 108.6 |
-| `-workspaces-spec` — epic E23, at its archive | 2026-11-23T23:36 … 2026-11-24T06:48 | 11 | 1,277 / 1,064 | 197.0 / 163.0 | 7 | $147.33 | 127.8 |
-| `-workspaces-spec` — epic E24, at its archive | 2026-11-25T00:00 … 2026-11-26T05:31 | 4 | 3,446 / 442 | 219.2 / 100.9 | 16 | $263.16 | 142.1 |
-| `-workspaces-spec` — epic E25, at its archive | 2026-11-26T05:31 … 2026-11-26T18:24 | 4 | 1,016 / 40 | 198.2 / 98.9 | 3 | $66.56 | 117.3 |
-| `-workspaces-spec` — epic E26, at its archive | 2026-11-26T18:24 … 2026-11-28T04:43 | 6 | 2,962 / 2,203 | 211.3 / 180.1 | 18 | $342.03 | 150.9 |
-| `-workspaces-spec` — epic E27, at its archive | 2026-11-28T04:43 … 2026-11-28T20:37 | 3 | 750 / 209 | 199.7 / 149.7 | 5 | $68.30 | 129.7 |
-| `-workspaces-spec` — epic E28, at its archive | 2026-11-28T20:37 … 2026-11-29T21:35 | 15 | 2,900 / 962 | 211.5 / 120.2 | 9 | $273.77 | 162.1 |
-| `-workspaces-spec` — epic E30, at its archive | 2026-11-30T20:01 … 2026-11-30T23:44 | 12 | 1,371 / 783 | 202.6 / 121.7 | 4 | $147.27 | 171.1 |
-| `-workspaces-spec` — epic E29, at its archive | 2026-11-29T21:35 … 2026-12-01T13:34 | 28 | 5,208 / 14,311 | 200.9 / 166.6 | 66 | $1,534.71 | 158.6 |
-| `-workspaces-spec` — epic E31, at its archive | 2026-12-01T00:38 … 2026-12-01T23:25 | 10 | 1,842 / 288 | 196.0 / 94.2 | 6 | $156.12 | 151.1 |
-| `-workspaces-spec` — epic E32, at its archive | 2026-12-02T01:40 … 2026-12-02T03:16 | 7 | 528 / 261 | 149.4 / 71.5 | 0 | $45.03 | 140.8 |
-| `-workspaces-spec` — epic E33, at its archive | 2026-12-02T03:00 … 2026-12-02T08:53 | 7 | 366 / 503 | 157.8 / 82.7 | 0 | $46.91 | 135.8 |
-| `-workspaces-spec` — epic E34, at its archive, with the sessions beside it | 2026-12-02T16:20 … 2026-12-02T21:41 | 6 | 674 / 1,037 | 180.0 / 96.9 | 2 | $99.84 | 158.7 |
-| `-workspaces-spec` — epic E39, at its archive, with the sessions beside it | 2026-12-02T00:00 … 2026-12-03T01:29 | 24 | 2,271 / 2,721 | 172.5 / 95.2 | 5 | $292.40 | 150.1 |
-| `-workspaces-spec` — epic E35, at its archive, with the sessions beside it | 2026-12-02T21:50 … 2026-12-03T07:08 | 12 | 1,338 / 1,020 | 193.1 / 106.5 | 5 | $154.64 | 155.8 |
-| `-workspaces-spec` — epic E36, at its archive | 2026-12-03T17:04 … 2026-12-04T02:39 | 5 | 660 / 292 | 188.8 / 63.7 | 2 | $65.82 | 164.3 |
-| `-workspaces-spec` — epic E37, at its archive | 2026-12-04T03:01 … 2026-12-04T19:10 | 6 | 720 / 407 | 187.1 / 90.1 | 1 | $73.25 | 162.1 |
-| `-workspaces-spec` — epic E41, at its archive, with the sessions beside it | 2026-12-04T20:36 … 2026-12-05T16:00 | 8 | 912 / 1,435 | 178.0 / 120.0 | 2 | $174.39 | 151.1 |
-| `-workspaces-spec` — epic E43, at its archive | 2026-12-06T14:53 … 2026-12-07T02:36 | 4 | 509 / 2,145 | 221.2 / 177.3 | 4 | $32.02 | 164.7 |
-| `-workspaces-spec` — epic E44, at its archive | 2026-12-07T15:43 … 2026-12-08T03:34 | 5 | 642 / 782 | 179.6 / 146.0 | 2 | $89.47 | 141.7 |
-| `-workspaces-spec` — epic E40, at its archive | 2026-12-08T13:44 … 2026-12-09T02:33 | 17 | 3,235 / 1,395 | 206.9 / 99.1 | 12 | $302.73 | 167.6 |
-| `-workspaces-spec` — epic E45, at its archive | 2026-12-09T02:38 … 2026-12-10T03:50 | 11 | 1,102 / 2,790 | 163.6 / 157.0 | 6 | $228.25 | 127.7 |
-| `-workspaces-spec` — epic E46, at its archive | 2026-12-10T00:00 … 2026-12-12T05:21 | 37 | 5,077 / 5,114 | 196.5 / 149.1 | 16 | $641.31 | 146.6 |
-| `-workspaces-spec` — monthly, 2026-12-12 | 2026-12-12T05:21 … 2026-12-12T16:12 | 2 | 580 / 0 | 203.0 / — | 1 | $35.10 | 127.5 |
-| `-workspaces--github` — monthly, 2026-12-12 | 2026-11-13T21:07 … 2026-12-12T16:12 | 43 | 3,419 / 627 | 147.4 / 73.1 | 2 | $239.31 | 120.1 |
-| `-workspaces-api` — monthly, 2026-12-12 | 2026-11-13T21:07 … 2026-12-12T16:12 | 102 | 8,173 / 4,543 | 146.1 / 101.2 | 7 | $681.56 | 116.8 |
-| `-workspaces-app` — monthly, 2026-12-12 | 2026-11-13T21:07 … 2026-12-12T16:12 | 116 | 13,598 / 2,920 | 167.8 / 73.4 | 21 | $979.12 | 124.0 |
-| `-workspaces-canvas` — monthly, 2026-12-12: the reference | 2026-11-13T21:07 … 2026-12-12T16:12 | 54 | 4,943 / 3,169 | 144.1 / 82.9 | 4 | $443.50 | 113.9 |
-| `-workspaces-engine` — monthly, 2026-12-12 | 2026-11-13T21:07 … 2026-12-12T16:12 | 53 | 3,443 / 1,124 | 140.7 / 74.0 | 3 | $260.97 | 123.9 |
-| `-workspaces-infra` — monthly, 2026-12-12 | 2026-11-13T21:07 … 2026-12-12T16:12 | 63 | 3,957 / 1,502 | 125.7 / 69.0 | 0 | $282.57 | 111.9 |
-| `-workspaces-module-kit` — monthly, 2026-12-12 | 2026-11-13T21:07 … 2026-12-12T16:12 | 39 | 2,498 / 1,124 | 118.8 / 64.6 | 0 | $179.10 | 112.3 |
-| `-workspaces-modules` — monthly, 2026-12-12 | 2026-11-13T21:07 … 2026-12-12T16:12 | 52 | 3,274 / 2,786 | 125.3 / 70.7 | 1 | $323.43 | 115.5 |
-| `-workspaces-sim` — monthly, 2026-12-12 | 2026-11-13T21:07 … 2026-12-12T16:12 | 73 | 5,441 / 1,540 | 150.1 / 71.4 | 6 | $405.10 | 127.3 |
-| `-workspaces-skill-map` — monthly, 2026-12-12: the reference | 2026-11-13T21:07 … 2026-12-12T16:12 | 38 | 2,485 / 707 | 132.6 / 67.3 | 1 | $173.25 | 112.4 |
-| `-workspaces-tutor` — monthly, 2026-12-12 | 2026-11-13T21:07 … 2026-12-12T16:12 | 64 | 4,735 / 2,351 | 142.0 / 71.6 | 2 | $388.24 | 125.2 |
-| `-workspaces-learner-model` — monthly, 2026-12-12 | 2026-11-13T21:03 … 2026-12-12T16:12 | 55 | 3,873 / 1,601 | 139.8 / 93.6 | 1 | $312.92 | 118.3 |
-| `-workspaces-widgets` — monthly, 2026-12-12 | 2026-12-01T21:53 … 2026-12-12T16:12 | 33 | 5,165 / 43,197 | 184.6 / 179.9 | 49 | $2,692.84 | 132.3 |
-| `-workspaces-picture-kit` — monthly, 2026-12-12 | 2026-12-02T18:43 … 2026-12-12T16:12 | 2 | 110 / 270 | 124.3 / 151.8 | 0 | $21.78 | 121.3 |
-| `-workspaces-spec` — epic E47, at its archive | 2026-12-12T00:00 … 2026-12-12T19:31 | 19 | 3,005 / 760 | 200.9 / 124.5 | 6 | $245.15 | 145.9 |
-| `-workspaces-spec` — epic E48, at its archive | 2026-12-12T19:31 … 2026-12-13T16:08 | 12 | 1,058 / 205 | 170.8 / 90.5 | 1 | $76.13 | 133.4 |
-| `-workspaces-spec` — epic E38, before its gate and ship | 2026-12-13T16:08 … 2026-12-14T07:32 | 10 | 1,349 / 5,847 | 191.4 / 171.5 | 15 | $461.65 | 151.3 |
-| `-workspaces-spec` — epic E49, before its ship | 2026-12-14T07:32 … 2026-12-15T01:03 | 2 | 485 / 9,575 | 220.5 / 171.4 | 18 | $645.51 | 162.1 |
-| `-workspaces-spec` — epic E50, before its ship | 2026-12-15T01:03 … 2026-12-15T11:57 | 3 | 607 / 5,888 | 201.6 / 165.6 | 10 | $391.22 | 135.3 |
-| `-workspaces-spec` — epic E51, with its gate and ship | 2026-12-15T20:23 … 2026-12-16T02:24 | 1 | 210 / 931 | 218.6 / 161.8 | 0 | $80.66 | 137.3 |
-| `-workspaces-spec` — epic E52, before its gate and ship | 2026-12-16T02:24 … 2026-12-17T09:08 | 20 | 1,772 / 3,681 | 190.7 / 170.9 | 9 | $353.55 | 159.2 |
-| `-workspaces-spec` — epic E53, before its gate and ship | 2026-12-17T09:08 … 2026-12-21T02:12 | 6 | 576 / 6,067 | 157.9 / 160.8 | 9 | $445.10 | 144.6 |
-| `-workspaces-spec` — epic E54, with its ship but for `spec` | 2026-12-21T02:12 … 2026-12-22T15:51 | 8 | 1,939 / 20,328 | 209.5 / 163.1 | 109 | $1,120.79 | 152.9 |
+| Project | Window, UTC | Sessions | Calls, main / subagents | Context of a call, k, main / subagents | Compactions | Cost at API prices | Context of a main call among its session's first 80, k | Sessions that lead / tasks' sessions: calls · context, k · among the first 80, k |
+|---|---|---|---|---|---|---|---|---|
+| `-workspaces-spec` — the baseline, section 1.3 | 2026-11-09T00:00 … 2026-11-11T03:59 | 3 | 2,344 / 3,682 | 448.5 / 109.2 | 9 | $470.99 | — | — |
+| `-workspaces-spec` — part 2 of E10: the reference until the rows after it | 2026-11-11T17:55 … 2026-11-12T14:27 | 9 | 1,238 / 1,676 | 183.2 / 90.4 | 1 | $156.88 | — | — |
+| `-workspaces--github` | 2026-10-13T00:00 … 2026-11-12T14:27 | 14 | 4,196 / 2,565 | 397.5 / 124.0 | 10 | $739.31 | — | — |
+| `-workspaces-api` | 2026-10-13T00:00 … 2026-11-12T14:27 | 23 | 6,109 / 4,741 | 371.4 / 104.4 | 17 | $954.57 | — | — |
+| `-workspaces-app` | 2026-10-13T00:00 … 2026-11-12T14:27 | 18 | 3,375 / 5,492 | 337.8 / 143.5 | 14 | $673.90 | — | — |
+| `-workspaces-canvas` | 2026-10-13T00:00 … 2026-11-12T14:27 | 37 | 12,565 / 7,897 | 369.1 / 114.8 | 99 | $2,040.66 | — | — |
+| `-workspaces-engine` | 2026-10-13T00:00 … 2026-11-12T14:27 | 16 | 3,016 / 1,232 | 328.6 / 79.3 | 3 | $400.70 | — | — |
+| `-workspaces-infra` | 2026-10-13T00:00 … 2026-11-12T14:27 | 6 | 2,175 / 1,714 | 354.7 / 80.0 | 6 | $321.70 | — | — |
+| `-workspaces-learner-model` | 2026-10-13T00:00 … 2026-11-12T14:27 | 20 | 3,458 / 2,293 | 292.4 / 101.2 | 2 | $493.54 | — | — |
+| `-workspaces-module-kit` | 2026-10-13T00:00 … 2026-11-12T14:27 | 29 | 4,374 / 1,969 | 326.5 / 98.4 | 0 | $573.80 | — | — |
+| `-workspaces-modules` | 2026-10-13T00:00 … 2026-11-12T14:27 | 16 | 3,976 / 2,287 | 351.0 / 91.7 | 6 | $586.03 | — | — |
+| `-workspaces-sim` | 2026-10-13T00:00 … 2026-11-12T14:27 | 10 | 3,275 / 1,195 | 325.5 / 79.5 | 6 | $397.59 | — | — |
+| `-workspaces-skill-map` | 2026-10-13T00:00 … 2026-11-12T14:27 | 6 | 1,313 / 402 | 329.5 / 81.4 | 1 | $162.58 | — | — |
+| `-workspaces-tutor` | 2026-10-13T00:00 … 2026-11-12T14:27 | 28 | 11,509 / 6,806 | 398.5 / 119.5 | 53 | $1,896.62 | — | — |
+| `-workspaces-spec` — after the release of E10's edits: the reference | 2026-11-12T16:13 … 2026-11-13T21:07 | 9 | 1,062 / 485 | 189.7 / 102.1 | 2 | $92.76 | — | — |
+| `-workspaces--github` — after row 7.2 | 2026-11-13T05:00 … 2026-11-13T21:07 | 1 | 136 / 25 | 191.4 / 74.7 | 0 | $9.73 | — | — |
+| `-workspaces-api` — after row 7.3: the reference | 2026-11-13T13:43 … 2026-11-13T21:07 | 10 | 860 / 163 | 162.6 / 72.3 | 1 | $59.34 | — | — |
+| `-workspaces-app` — after row 7.4 | 2026-11-13T04:29 … 2026-11-13T21:07 | 4 | 188 / 12 | 141.7 / 61.8 | 0 | $11.50 | — | — |
+| `-workspaces-canvas` — after row 7.5 | 2026-11-12T22:47 … 2026-11-13T21:07 | 1 | 54 / 0 | 95.8 / — | 0 | $2.49 | — | — |
+| `-workspaces-engine` — after row 7.6 | 2026-11-12T22:50 … 2026-11-13T21:07 | 3 | 92 / 0 | 99.9 / — | 0 | $7.53 | — | — |
+| `-workspaces-infra` — after row 7.7: the reference | 2026-11-13T03:43 … 2026-11-13T21:07 | 9 | 748 / 200 | 178.4 / 65.6 | 0 | $65.36 | — | — |
+| `-workspaces-learner-model` — before row 7.8, without E10's files | 2026-11-12T14:27 … 2026-11-13T21:03 | 9 | 612 / 83 | 176.1 / 70.3 | 0 | $44.22 | — | — |
+| `-workspaces-module-kit` — after row 7.1 | 2026-11-13T04:35 … 2026-11-13T21:07 | 5 | 47 / 0 | 107.0 / — | 0 | $2.52 | — | — |
+| `-workspaces-modules` — after row 7.9 | 2026-11-13T04:37 … 2026-11-13T21:07 | 1 | 8 / 0 | 46.6 / — | 0 | $0.35 | — | — |
+| `-workspaces-sim` — after row 7.10 | 2026-11-13T05:35 … 2026-11-13T21:07 | 3 | 215 / 60 | 150.7 / 76.3 | 0 | $18.25 | — | — |
+| `-workspaces-skill-map` — after row 7.11 | 2026-11-13T03:45 … 2026-11-13T21:07 | 1 | 35 / 0 | 101.4 / — | 0 | $2.12 | — | — |
+| `-workspaces-tutor` — after row 7.12: the reference | 2026-11-13T15:36 … 2026-11-13T21:07 | 6 | 519 / 90 | 153.2 / 67.4 | 0 | $35.03 | — | — |
+| `-workspaces-spec` — epic E10, at its archive | 2026-11-11T00:00 … 2026-11-13T21:57 | 26 | 3,385 / 2,804 | 210.9 / 90.0 | 4 | $371.88 | — | — |
+| `-workspaces-spec` — epic E12, at its archive | 2026-11-14T00:00 … 2026-11-15T01:14 | 12 | 1,124 / 589 | 201.4 / 110.4 | 4 | $128.88 | — | — |
+| `-workspaces-spec` — epic E14, at its archive | 2026-11-15T00:00 … 2026-11-16T18:54 | 19 | 2,404 / 4,177 | 187.8 / 124.7 | 2 | $348.33 | — | — |
+| `-workspaces-spec` — epic E15, at its archive | 2026-11-17T00:00 … 2026-11-17T23:32 | 21 | 2,240 / 576 | 161.3 / 67.7 | 3 | $153.80 | — | — |
+| `-workspaces-spec` — epic E16, at its archive | 2026-11-18T07:06 … 2026-11-18T17:14 | 20 | 1,366 / 868 | 141.6 / 71.4 | 1 | $120.27 | 107.3 | — |
+| `-workspaces-spec` — epic E11, at its archive | 2026-11-18T18:24 … 2026-11-20T04:58 | 20 | 4,438 / 2,036 | 209.4 / 95.7 | 19 | $424.06 | 168.2 | — |
+| `-workspaces-spec` — epic E18, at its archive | 2026-11-20T16:34 … 2026-11-21T20:27 | 10 | 1,882 / 773 | 194.8 / 86.4 | 6 | $171.67 | 162.4 | — |
+| `-workspaces-spec` — epic E19, at its archive | 2026-11-21T21:02 … 2026-11-22T16:20 | 8 | 2,391 / 1,903 | 195.6 / 145.0 | 9 | $254.31 | 133.5 | — |
+| `-workspaces-spec` — epic E20, at its archive | 2026-11-22T16:45 … 2026-11-23T00:41 | 13 | 1,006 / 216 | 151.2 / 132.6 | 2 | $67.56 | 109.7 | — |
+| `-workspaces-spec` — epic E22, at its archive | 2026-11-23T01:26 … 2026-11-23T21:52 | 29 | 2,122 / 3,166 | 138.8 / 58.0 | 1 | $273.46 | 108.6 | — |
+| `-workspaces-spec` — epic E23, at its archive | 2026-11-23T23:36 … 2026-11-24T06:48 | 11 | 1,277 / 1,064 | 197.0 / 163.0 | 7 | $147.33 | 127.8 | — |
+| `-workspaces-spec` — epic E24, at its archive | 2026-11-25T00:00 … 2026-11-26T05:31 | 4 | 3,446 / 442 | 219.2 / 100.9 | 16 | $263.16 | 142.1 | — |
+| `-workspaces-spec` — epic E25, at its archive | 2026-11-26T05:31 … 2026-11-26T18:24 | 4 | 1,016 / 40 | 198.2 / 98.9 | 3 | $66.56 | 117.3 | — |
+| `-workspaces-spec` — epic E26, at its archive | 2026-11-26T18:24 … 2026-11-28T04:43 | 6 | 2,962 / 2,203 | 211.3 / 180.1 | 18 | $342.03 | 150.9 | — |
+| `-workspaces-spec` — epic E27, at its archive | 2026-11-28T04:43 … 2026-11-28T20:37 | 3 | 750 / 209 | 199.7 / 149.7 | 5 | $68.30 | 129.7 | — |
+| `-workspaces-spec` — epic E28, at its archive | 2026-11-28T20:37 … 2026-11-29T21:35 | 15 | 2,900 / 962 | 211.5 / 120.2 | 9 | $273.77 | 162.1 | — |
+| `-workspaces-spec` — epic E30, at its archive | 2026-11-30T20:01 … 2026-11-30T23:44 | 12 | 1,371 / 783 | 202.6 / 121.7 | 4 | $147.27 | 171.1 | — |
+| `-workspaces-spec` — epic E29, at its archive | 2026-11-29T21:35 … 2026-12-01T13:34 | 28 | 5,208 / 14,311 | 200.9 / 166.6 | 66 | $1,534.71 | 158.6 | — |
+| `-workspaces-spec` — epic E31, at its archive | 2026-12-01T00:38 … 2026-12-01T23:25 | 10 | 1,842 / 288 | 196.0 / 94.2 | 6 | $156.12 | 151.1 | — |
+| `-workspaces-spec` — epic E32, at its archive | 2026-12-02T01:40 … 2026-12-02T03:16 | 7 | 528 / 261 | 149.4 / 71.5 | 0 | $45.03 | 140.8 | — |
+| `-workspaces-spec` — epic E33, at its archive | 2026-12-02T03:00 … 2026-12-02T08:53 | 7 | 366 / 503 | 157.8 / 82.7 | 0 | $46.91 | 135.8 | — |
+| `-workspaces-spec` — epic E34, at its archive, with the sessions beside it | 2026-12-02T16:20 … 2026-12-02T21:41 | 6 | 674 / 1,037 | 180.0 / 96.9 | 2 | $99.84 | 158.7 | — |
+| `-workspaces-spec` — epic E39, at its archive, with the sessions beside it | 2026-12-02T00:00 … 2026-12-03T01:29 | 24 | 2,271 / 2,721 | 172.5 / 95.2 | 5 | $292.40 | 150.1 | — |
+| `-workspaces-spec` — epic E35, at its archive, with the sessions beside it | 2026-12-02T21:50 … 2026-12-03T07:08 | 12 | 1,338 / 1,020 | 193.1 / 106.5 | 5 | $154.64 | 155.8 | — |
+| `-workspaces-spec` — epic E36, at its archive | 2026-12-03T17:04 … 2026-12-04T02:39 | 5 | 660 / 292 | 188.8 / 63.7 | 2 | $65.82 | 164.3 | — |
+| `-workspaces-spec` — epic E37, at its archive | 2026-12-04T03:01 … 2026-12-04T19:10 | 6 | 720 / 407 | 187.1 / 90.1 | 1 | $73.25 | 162.1 | — |
+| `-workspaces-spec` — epic E41, at its archive, with the sessions beside it | 2026-12-04T20:36 … 2026-12-05T16:00 | 8 | 912 / 1,435 | 178.0 / 120.0 | 2 | $174.39 | 151.1 | — |
+| `-workspaces-spec` — epic E43, at its archive | 2026-12-06T14:53 … 2026-12-07T02:36 | 4 | 509 / 2,145 | 221.2 / 177.3 | 4 | $264.49 | 164.7 | 498 · 224.1 · 165.0 / 1,205 · 214.6 · 182.9 |
+| `-workspaces-spec` — epic E44, at its archive | 2026-12-07T15:43 … 2026-12-08T03:34 | 5 | 642 / 782 | 179.6 / 146.0 | 2 | $89.47 | 141.7 | 186 · 208.6 · 135.2 / 717 · 187.8 · 154.6 |
+| `-workspaces-spec` — epic E40, at its archive | 2026-12-08T13:44 … 2026-12-09T02:33 | 17 | 3,235 / 1,395 | 206.9 / 99.1 | 12 | $302.73 | 167.6 | 171 · 182.5 · 116.5 / 3,148 · 206.1 · 168.1 |
+| `-workspaces-spec` — epic E45, at its archive | 2026-12-09T02:38 … 2026-12-10T03:50 | 11 | 1,102 / 2,790 | 163.6 / 157.0 | 6 | $228.25 | 127.7 | 156 · 174.6 · 148.3 / 2,443 · 177.3 · 147.7 |
+| `-workspaces-spec` — epic E46, at its archive | 2026-12-10T00:00 … 2026-12-12T05:21 | 37 | 5,077 / 5,114 | 196.5 / 149.1 | 16 | $641.31 | 146.6 | 855 · 198.7 · 159.4 / 6,617 · 194.9 · 151.9 |
+| `-workspaces-spec` — monthly, 2026-12-12 | 2026-12-12T05:21 … 2026-12-12T16:12 | 2 | 580 / 0 | 203.0 / — | 1 | $35.10 | 127.5 | — |
+| `-workspaces--github` — monthly, 2026-12-12 | 2026-11-13T21:07 … 2026-12-12T16:12 | 43 | 3,419 / 627 | 147.4 / 73.1 | 2 | $239.31 | 120.1 | — |
+| `-workspaces-api` — monthly, 2026-12-12 | 2026-11-13T21:07 … 2026-12-12T16:12 | 102 | 8,173 / 4,543 | 146.1 / 101.2 | 7 | $681.56 | 116.8 | — |
+| `-workspaces-app` — monthly, 2026-12-12 | 2026-11-13T21:07 … 2026-12-12T16:12 | 116 | 13,598 / 2,920 | 167.8 / 73.4 | 21 | $979.12 | 124.0 | — |
+| `-workspaces-canvas` — monthly, 2026-12-12: the reference | 2026-11-13T21:07 … 2026-12-12T16:12 | 54 | 4,943 / 3,169 | 144.1 / 82.9 | 4 | $443.50 | 113.9 | — |
+| `-workspaces-engine` — monthly, 2026-12-12 | 2026-11-13T21:07 … 2026-12-12T16:12 | 53 | 3,443 / 1,124 | 140.7 / 74.0 | 3 | $260.97 | 123.9 | — |
+| `-workspaces-infra` — monthly, 2026-12-12 | 2026-11-13T21:07 … 2026-12-12T16:12 | 63 | 3,957 / 1,502 | 125.7 / 69.0 | 0 | $282.57 | 111.9 | — |
+| `-workspaces-module-kit` — monthly, 2026-12-12 | 2026-11-13T21:07 … 2026-12-12T16:12 | 39 | 2,498 / 1,124 | 118.8 / 64.6 | 0 | $179.10 | 112.3 | — |
+| `-workspaces-modules` — monthly, 2026-12-12 | 2026-11-13T21:07 … 2026-12-12T16:12 | 52 | 3,274 / 2,786 | 125.3 / 70.7 | 1 | $323.43 | 115.5 | — |
+| `-workspaces-sim` — monthly, 2026-12-12 | 2026-11-13T21:07 … 2026-12-12T16:12 | 73 | 5,441 / 1,540 | 150.1 / 71.4 | 6 | $405.10 | 127.3 | — |
+| `-workspaces-skill-map` — monthly, 2026-12-12: the reference | 2026-11-13T21:07 … 2026-12-12T16:12 | 38 | 2,485 / 707 | 132.6 / 67.3 | 1 | $173.25 | 112.4 | — |
+| `-workspaces-tutor` — monthly, 2026-12-12 | 2026-11-13T21:07 … 2026-12-12T16:12 | 64 | 4,735 / 2,351 | 142.0 / 71.6 | 2 | $388.24 | 125.2 | — |
+| `-workspaces-learner-model` — monthly, 2026-12-12 | 2026-11-13T21:03 … 2026-12-12T16:12 | 55 | 3,873 / 1,601 | 139.8 / 93.6 | 1 | $312.92 | 118.3 | — |
+| `-workspaces-widgets` — monthly, 2026-12-12 | 2026-12-01T21:53 … 2026-12-12T16:12 | 33 | 5,165 / 43,197 | 184.6 / 179.9 | 49 | $3,552.83 | 132.3 | 3,903 · 196.8 · 115.7 / 34,628 · 200.6 · 162.4 |
+| `-workspaces-picture-kit` — monthly, 2026-12-12 | 2026-12-02T18:43 … 2026-12-12T16:12 | 2 | 110 / 270 | 124.3 / 151.8 | 0 | $21.78 | 121.3 | — |
+| `-workspaces-spec` — epic E47, at its archive | 2026-12-12T00:00 … 2026-12-12T19:31 | 19 | 3,005 / 760 | 200.9 / 124.5 | 6 | $245.15 | 145.9 | 326 · 222.4 · 161.9 / 2,825 · 198.8 · 149.0 |
+| `-workspaces-spec` — epic E48, at its archive | 2026-12-12T19:31 … 2026-12-13T16:08 | 12 | 1,058 / 205 | 170.8 / 90.5 | 1 | $76.13 | 133.4 | — / 1,057 · 170.9 · 133.4 |
+| `-workspaces-spec` — epic E38, before its gate and ship | 2026-12-13T16:08 … 2026-12-14T07:32 | 10 | 1,349 / 5,847 | 191.4 / 171.5 | 15 | $461.65 | 151.3 | 244 · 161.5 · 128.2 / 5,074 · 199.3 · 166.8 |
+| `-workspaces-spec` — epic E49, before its ship | 2026-12-14T07:32 … 2026-12-15T01:03 | 2 | 485 / 9,575 | 220.5 / 171.4 | 18 | $645.51 | 162.1 | 481 · 220.2 · 162.1 / 6,408 · 191.9 · 167.6 |
+| `-workspaces-spec` — epic E50, before its ship | 2026-12-15T01:03 … 2026-12-15T11:57 | 3 | 607 / 5,888 | 201.6 / 165.6 | 10 | $391.22 | 135.3 | 342 · 191.5 · 122.6 / 4,349 · 193.1 · 159.4 |
+| `-workspaces-spec` — epic E51, with its gate and ship | 2026-12-15T20:23 … 2026-12-16T02:24 | 1 | 210 / 931 | 218.6 / 161.8 | 0 | $80.66 | 137.3 | 203 · 214.7 · 137.3 / 531 · 190.0 · 160.6 |
+| `-workspaces-spec` — epic E52, before its gate and ship | 2026-12-16T02:24 … 2026-12-17T09:08 | 20 | 1,772 / 3,681 | 190.7 / 170.9 | 9 | $353.55 | 159.2 | 218 · 200.5 · 148.5 / 4,286 · 192.0 · 159.7 |
+| `-workspaces-spec` — epic E53, before its gate and ship | 2026-12-17T09:08 … 2026-12-21T02:12 | 6 | 576 / 6,067 | 157.9 / 160.8 | 9 | $445.10 | 144.6 | 186 · 166.7 · 137.1 / 3,715 · 194.0 · 148.1 |
+| `-workspaces-spec` — epic E54, with its ship but for `spec` | 2026-12-21T02:12 … 2026-12-22T15:51 | 8 | 1,939 / 20,328 | 209.5 / 163.1 | 109 | $1,976.25 | 152.9 | 1,662 · 214.3 · 162.5 / 9,738 · 198.4 · 186.8 |
 
 #### 1.9.2. What the rows say
 
@@ -657,12 +671,12 @@ Next check of Claude Code's changelog: by 2027-02-12.
 - E36: from its split to its archive, by the word «работай автономно»; 13% below the reference.
 - E37: from its split to its archive, with an inbox triage and a mockup; its paid eval is `tutor`'s; 15% below the reference.
 - E41: from its split to its archive, with widgets' E6 beside it, by the word «автономно»; 6% below the reference.
-- E43: from its split to its archive; the cost is Opus's alone: 2,097 of 2,655 calls ran on an unpriced model. 17% above the reference.
+- E43: from its split to its archive; 2,097 of 2,655 calls ran on Fable 5.2. 17% above the reference.
 - E44: from its split to its archive, with an inbox triage; 5% below the reference.
 - E40: from its return to table 1 to its archive; 9% above the reference; its budget raises came after the analysis set in `run/TASKS.md`.
 - E45: from E40's archive to its own; 14% below the reference.
 - E46: from its first day, overlapping E45's archive, to its own; 4% above the reference; three raises, after the analysis set in `run/TASKS.md`.
-- Monthly, 2026-12-12: each repository from its last row, `widgets` and `picture-kit` from their first transcript. A main call is 7% above the reference in `spec`, 7% below in `tutor`, 10% in `api`, 30% in `infra`; `canvas` and `skill-map` take this row as their reference, the others had one already in their own measurements, and `picture-kit`, 110 main calls, has none yet. `widgets` ran an epic in subagents, 43,197 calls, which the first condition does not see (a task in `run/TASKS.md`); its cost leaves out 6,691 calls of Fable 5.2, which `tools/tokens/prices.mjs` has no price for — Claude Code's estimate is $3,505.85. Budget raises since 2026-11-18, by `git log` of each `docs-budgets.json`: `app` 18, `canvas` 12, `widgets` 7, `tutor` 5, `.github` 4, the others 2 or fewer; the second condition is met in those five, and their analysis is section 1.20. The changelog is not a quarter old.
+- Monthly, 2026-12-12: each repository from its last row, `widgets` and `picture-kit` from their first transcript. A main call is 7% above the reference in `spec`, 7% below in `tutor`, 10% in `api`, 30% in `infra`; `canvas` and `skill-map` take this row as their reference, the others had one already in their own measurements, and `picture-kit`, 110 main calls, has none yet. `widgets` ran an epic in subagents, 43,197 calls, which the first condition did not see then; 6,691 of its calls ran on Fable 5.2, and Claude Code's estimate of its cost is $3,505.85. Budget raises since 2026-11-18, by `git log` of each `docs-budgets.json`: `app` 18, `canvas` 12, `widgets` 7, `tutor` 5, `.github` 4, the others 2 or fewer; the second condition is met in those five, and their analysis is section 1.20. The changelog is not a quarter old.
 - E47: from its first day, overlapping E46's archive and the monthly row, to its archive; the window also holds that monthly measurement and the analysis of budget raises; 6% above the reference; no raise.
 - E48: from E47's archive to its own; 10% below the reference; no raise.
 - E38: from E48's archive to the measurement in its last task, before the end of `rules`' lesson and the gate, ship and archive, which the next row holds; by the word «автономно», the orchestrator with a subagent for each task, the other repositories' clones in its container; 1% above the reference, 7% above among the first 80; no raise.
@@ -671,7 +685,7 @@ Next check of Claude Code's changelog: by 2027-02-12.
 - E51: from its unfolding to its deployment, with E50's archive before it in another window, and its gate and ship; by the word «автономно», the orchestrator with a subagent for each task, the other repositories' clones in its container; 15% above the reference, 3% below among the first 80; no raise.
 - E52: from E51's measurement, with E51's archive, to the measurement in its last task, before its gate and ship; by the word «автономно», the orchestrator with a subagent for each task, the other repositories' clones in its container; 1% above the reference, 12% above among the first 80; no raise — the budgets file lost a limit, `privacy 7.1`.
 - E53: from E52's measurement, with E52's gate and ship, a task outside an epic and E53's unfolding, to the measurement in its last task, before its gate and ship; by the word «автономно», the orchestrator with a subagent for each task, the other repositories' clones in its container; 17% below the reference, 2% above among the first 80; one raise — `concepts 15`, by the term of the language of texts.
-- E54: from E53's measurement, with E53's gate and ship and E54's unfolding, to the pause of its own ship before `spec`; by the word «автономно», the orchestrator with a subagent for each task, up to 15 at once, the other repositories' clones in its container; two halves, grade 2's tasks and its 30 lessons; 10% above the reference, 8% above among the first 80; no raise.
+- E54: from E53's measurement, with E53's gate and ship and E54's unfolding, to the pause of its own ship before `spec`; by the word «автономно», the orchestrator with a subagent for each task, up to 15 at once, the other repositories' clones in its container; two halves, grade 2's tasks and its 30 lessons; 10% above the reference, 8% above among the first 80; no raise. By the first condition as it now stands, its tasks' sessions are 5% above the reference and those that lead 1% above theirs.
 - The monthly row of `module-kit` needs the fix of 2026-11-12: a path the user may not look at is not a file for the recipe, and the report is printed (`tools/tokens/report.mjs`, `fileCheck`).
 
 ### 1.10. After E10: what each change gave
@@ -823,6 +837,10 @@ What the runs of the orchestrator cost, and how often they stopped for the autho
 **What is not counted.**
 - The first attempt of `learner-model`'s run at 05:34 ran about ten hours of wall, most of it `sim`'s runs in its background. It was stopped by hand and printed no `result`; `stop` now does it and takes such an attempt's spend from its transcript. Its turns and minutes are not in the table, and its $ is counted only as far as the second attempt's total holds it.
 - The orchestrator's own session, interactive in `spec`, is not counted here. The monthly measurement counts it with the others (section 1.9).
+
+**After the changes, 2026-12-22.** Epic E15 gave the author the questions by Remote Control and the orchestrator the commands `rebuild` and `create`. By the runs' folders, 545 runs started from 2026-11-17T23:10 to 2026-12-05.
+- *Questions:* 73, in 23 waits, from the end of the attempt that asked to the start of the next: median 3 minutes, 90th percentile 67, the longest 105; three were over an hour. None waited for a morning, where the pilot's four did, one of them over eight hours. The orchestrator answered some of them itself, by the author's word for the night.
+- *Rebuilds:* the orchestrator's commands made 43 rebuilds and creations from 2026-11-17 to 2026-12-02, each from 0 to 2.5 minutes by its log, median 0.1. The author made none by hand for a run. How long a repository stood between the merge and its rebuild is not recorded.
 
 **The runs.** The time is the start, UTC, on 2026-11-16 unless it says 15. ¹ means no pull request.
 
@@ -1825,7 +1843,25 @@ What the rule of E16 gave against section 1.14. Measured 2026-11-18 on `main` of
 - write documents: 27.3% of the output, against 23.0%;
 - cost: $2.97 a session, with $2.08 of subagents, against $4.90 and $0.83.
 
-They do not measure the rule. The comparison with section 1.14.2 waits for at least 100 sessions after the moves, at the monthly measurement (Д275).
+They do not measure the rule: the sessions after them do.
+
+**The sessions after, 2026-12-22.** The 393 sessions of the executors in the 13 folders that started from 2026-11-23T04:46 to 2026-12-05 and whose transcripts are still there; Claude Code had deleted those of 2026-11-18 to 22, thirty days old. `tokens-report --classes` over them, against section 1.14.2:
+
+| | Before, 246 sessions | After, 393 sessions |
+|---|---|---|
+| Main calls a session / context of a call, k | 85.8 / 146.1 | 74.1 / 144.0 |
+| Cost of a session's main calls / of it input | $4.90 / $3.88 | $4.65 / $3.59 |
+| Wall / model minutes a session | 28.8 / 10.6 | 21.7 / 8.8 |
+| Read documents: context carried / model minutes | 25.5% / 2.2 | 22.5% / 2.0 |
+| — decisions / several at once / plan / architecture | 6.5 / 6.1 / 5.0 / 2.4% | 4.5 / 4.5 / 3.4 / 1.8% |
+| — README / other docs | 1.3 / 1.3% | 2.4 / 3.0% |
+| Write documents: output / model minutes | 23.0% / 2.0 | 19.3% / 1.5 |
+| Read code: context carried | 13.7% | 18.0% |
+| Write code: output | 21.3% | 25.5% |
+
+- The documents read and written cost about $1.01 a session against $1.22, and 3.5 minutes of the model against 4.2: $0.21 and 0.7 minutes less. That is under half of the $0.51–0.85 and 2–3 minutes section 1.14.5 estimated.
+- The logs, the plan and the architecture are read less, as the rule meant; README files and other documents more.
+- It is an upper bound for the rule alone: the tasks differ, and the window holds the rewrite of the logs and the rule of citations of E22 too.
 
 **The commands.**
 - The repositories: section 1.14.6 as it stands.
@@ -2136,7 +2172,7 @@ Why the limits of `docs-budgets.json` in `app`, `canvas`, `widgets`, `tutor` and
 **What grew.** Almost none of it is history or a forbidden citation: the rewrite of 2026-11-18 had taken those out. The growth is of three kinds:
 - *One section takes every new topic.* `app`'s section on what else and in what order went from 69.8 to 90.0 KB with the designs of its new screens — home, the task from paper, the cognitive map —, each 10–23 KB; `canvas`'s section on the docking with `app` from 45.5 to 55.9 with every new property, event and method of the element; `tutor`'s section on the kinds of request with each new kind.
 - *One fact in two or three places.* 78 of the 99 KB of `app`'s section on the languages of the interface are a glossary of 252 rows, of which 97 rows, 56 KB, are the full phrases of single screens, word for word those of `src/i18n/en.ts` and `ru.ts`; the glossary's own definition is the words every screen takes the same way. Decision entries retell the design that the architecture holds: `app`'s on the camera and on the section for adults, `canvas`'s on the tracing paper and the line marker. A table of `tutor` repeats the list above it. Colours, sizes and versions stand where the file that sets them should be named.
-- *A table that is not emptied.* `widgets`'s table 3 is 94.5 KB of 76 rows «В реестр spec», every one of them in spec's `run/INBOX.md` since 2026-12-08; they stayed to wait for spec's delivery, against the file's own rule that a row leaves once spec has recorded it.
+- *A table that is not emptied.* `widgets`'s table 3 is 94.5 KB of 76 rows for spec's registers, every one of them in spec's `run/INBOX.md` since 2026-12-08; they stayed to wait for spec's delivery, against the file's own rule that a row leaves once spec has recorded it.
 - `.github`'s four raises of 2026-11-24 are links to a program's code or documentation at its version in place of a record of `docs/sources.md`, as RULES.md asks: they made its sources 138 KB smaller. Its entries on the wrapper of Go, the release and the checks of TypeScript hold three or four decisions each.
 
 **What to do.** No place needs a new limit: each splits by topic and loses what it retells, and every new section and entry fits the defaults, 24 KB and 12 KB.
@@ -2150,6 +2186,42 @@ Why the limits of `docs-budgets.json` in `app`, `canvas`, `widgets`, `tutor` and
 | `.github` | section `architecture 3.3`; entries `R16`, `R18`, `R19`, `R41`, `R42` | the three long entries split by decision — the wrapper, coverage, `same-bits`; the release, npm, its retries, `previous-file`; the licenses and the browsers of the stage — and lose their releases, trials and retellings; the section keeps the templates and the caller's steps, in subsections | 21 | 5 |
 
 **So that it does not grow back.** By the decision on saving tokens, a limit is raised only for one topic all in force, and the error of a limit says to split by topic and drop what is retold first: in every repository, at the tag of spec it pins. The work is a row of «Порядок» of [COORDINATION.md](../COORDINATION.md) for each of the five.
+
+### 1.21. Raises of budgets in `spec`, 2026-12-22
+
+Why the limits of `tools/docs-check/budgets.json` were raised after E16, the second condition of the threshold of section 1.9. Every commit from 47f538d8, 2026-11-18, to 2026-12-22 that raises a limit of the block `spec`, merges left out: 39. A limit an entry or a section got above the default, 12 KB or 24, counts as a raise. Sizes are KB of 1,024, as `docs-check` measures them.
+
+| The limit | Raises | From → to | What grew | What was done |
+|---|---|---|---|---|
+| `concepts 15`, the glossary | 13 | 80 → 96 | the terms of the cognitive map, widgets, lessons and translations; 352 rows, four of them over 700 characters | kept: one table, all in force, read by `grep` and never whole |
+| `run/DEBT.md` | 7 | 48 → 60 | rows of debt, a few a task | 54: 48.9 now, after the epic of debt closed its rows |
+| the entry on the cognitive map | 5 | 12 → 19 | the goal for the tutor, a topic of its own, by each change of its rule | split: 11.3, and the goal 7.4 |
+| the entry on a task from paper | 4 | 12 → 18 | the Check by a model, a topic of its own, and the line marker told again from the entry on hints | split: 11.6, and the Check 6.9 |
+| `architecture 3.5` and `3.1`, the cards of `api` and `app` | 4 and 3 | 24 → 29 | a paragraph for each new screen and service, with what was already decided about it | each card in two sections, under the default |
+| the entry on hints without a solution | 2 | 13 → 16 | the evidence of an attempt, a topic of its own | split: 11.9, and the evidence 4.5 |
+| the entry on `xrepo` | 2 | 12 → 15 | the gate and the ship, by each epic that ran them | kept: one procedure |
+| the entry on a lesson on the sheet | 2 | 12 → 15 | hidden parts, the reading of marks | kept: one agreement of a lesson with its host |
+| the entries on the module index, an epic that runs itself, accessibility and the widgets' repository | 1 each | by 1 or 2 | withdrawn bundles; the word «Сделай эпик»; the line marker; the kinds of grade 1 | kept, each one topic |
+| `measurements 1.9`, `privacy 7.1` | 2 and 1 | 24 → 26 | rows of epics; the consents | gone before this analysis |
+
+- 15 of the 39 raises were of texts that held two topics: the limit was right, and a new entry or section was due at the first of them. The error says so since 2026-12-12, and the one raise since is the glossary's.
+- The glossary took a third of the raises, 1 or 2 KB each. It is no sign of waste: a term has one home.
+- The limits of three more entries came down to their size.
+
+### 1.22. An earlier compaction of a session that leads, 2026-12-22
+
+What a session that leads tasks would save if it compacted before 400 thousand, `autoCompactWindow` of `.claude/settings.json`, at which it compacts at 365–370 thousand. Each main call of the sessions that lead was replayed: once its context passes the limit it falls to 60 thousand — 20 real compactions left 48 to 75, median 64 — and grows on as it did. A compaction costs one read of the context, a cache write of the 60 thousand and 8 thousand tokens of output; every call is weighed at Opus's prices.
+
+| Compaction at, k | `spec`, E38 and E49 to E54: more compactions / context, k / saved, of the sessions that lead / of the epics | `widgets` E6: the same |
+|---|---|---|
+| as it is | — / 212.3 / — / — | — / 205.5 / — / — |
+| 300 | 18 / 165.9 / 8.5% / 0.6% | 7 / 161.2 / 10.9% / 0.7% |
+| 250 | 21 / 144.5 / 13.8% / 0.9% | 7 / 141.4 / 17.3% / 1.1% |
+| 200 | 39 / 126.3 / 14.6% / 1.0% | 14 / 125.2 / 19.3% / 1.2% |
+| 150 | 63 / 102.4 / 15.7% / 1.1% | 23 / 102.2 / 22.6% / 1.4% |
+
+- The sessions that lead are 6–7% of an epic's cost, so no limit saves more than 1.4% of it.
+- What a compaction loses — a task's state, an answer of the author — is not in the replay: the sessions read some of it again.
 
 ## 2. The browsers of the kind `typescript`
 

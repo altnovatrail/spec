@@ -869,7 +869,7 @@ class Component extends DCLogic {
     var tried = s.tried || [], lastTry = tried[tried.length - 1];
     if (s.stage === 'riddle') {
       s.ok = !!s.pick1;
-      s.verdict = s.pick1 ? { kind: 'keep', title: 'Запомнено', text: 'You chose ' + s.pick1.toUpperCase() + '. Let’s keep it, and come back to it at the end.' } : null;
+      s.verdict = s.pick1 ? { kind: 'keep', title: 'Запомнено', text: 'You chose ' + s.pick1.toUpperCase() + '. Now let’s find out together.' } : null;
     }
     if (s.stage === 'recog') {
       var WHY = ['', 'That one turns a flat card in a mirror — it is Mirrors, folds and turns.', 'That one counts cubes, not what someone sees — it is Cubes and dice.'];
@@ -973,7 +973,7 @@ class Component extends DCLogic {
     if (s.stage === 'riddle') {
       v.segs = plain(RIDDLE);
       v.instr = 'Tap the picture you think Mo sees.';
-      cue = ['Mo is walking round my towers to look from behind. Which picture will Mo see? Just try — there is no score for this one.'];
+      cue = ['Mo is walking round Tom’s towers to look from behind. Which picture will Mo see? Just try — there is no score for this one.'];
       nextOff = !s.ok;
       hintText = 'Which tower will be on Mo’s left?';
       deco.pick = s.pick1 || null;
@@ -983,9 +983,9 @@ class Component extends DCLogic {
       var stp = s.step;
       v.segs = plain('Tom built two rows of towers. Tom looks at them from the front. What does Tom see?');
       var KS = [
-        { role: 'Заметить', instr: 'Tap the tower the tall one hides from Tom.', cue: 'Tom looks from the front, low, where the arrow is. One tower hides behind another. Tap it, and I’ll ring it.', hint: 'Put your eye low at the front. What does this tall tower hide?' },
+        { role: 'Заметить', instr: 'Tap the tower the tall one hides from Tom.', cue: 'Tom looks from the front, low, where the arrow is. One tower hides behind another. Tap it, and it gets a ring.', hint: 'Put your eye low at the front. What does this tall tower hide?' },
         { role: 'Проба', instr: 'Tap the squares of the grid to draw what Tom sees. Tap again to empty one.', cue: 'Now draw what Tom sees: one column for each place, as high as its tallest tower. Tap a square to fill it.', hint: 'Which tower is the tallest in this column, front or back?' },
-        { role: 'Вывод', instr: 'Tap the picture Lia sees from behind.', cue: 'Lia walks round to the back. Which of my pictures does Lia see? Tap it.', hint: 'Walk round to the back with your finger. Which tower is on your left now?' },
+        { role: 'Вывод', instr: 'Tap the picture Lia sees from behind.', cue: 'Lia walks round to the back. Which of the pictures does Lia see? Tap it.', hint: 'Walk round to the back with your finger. Which tower is on your left now?' },
         { role: 'Запись', instr: 'Tap a square of the new grid for each tower a bird sees.', cue: 'A bird flies over the town. Draw what it sees, as you would in your notebook: one square for each tower.', hint: 'From above, every tower is one square. Point at each one.' }
       ];
       var ks = KS[stp - 1];
@@ -1003,7 +1003,7 @@ class Component extends DCLogic {
       v.segs = plain('Ben drew Tom’s new building from one side. Where did Ben stand?');
       if (s.step === 1) {
         v.instr = 'Where shall Tom look from? Tap your choice in the tutor’s panel.';
-        cue = ['Let’s look from each side and lay what we see beside Ben’s picture. Where shall I stand?'];
+        cue = ['Look from each side and lay what Tom sees beside Ben’s picture. Where shall Tom stand?'];
         hintText = 'Look at Ben’s tallest column. Where is it from each side?';
         v.hasChoices = true; v.choicesCaption = 'Где стоял Бен?';
         v.choices = FORKS.map(function (f, j) { return choice(f.text, picked === j, f.right ? 'right' : 'wrong', function () { set({ forkPick: j, verdict: null, rings: [], ok: false, role: null }); }); });

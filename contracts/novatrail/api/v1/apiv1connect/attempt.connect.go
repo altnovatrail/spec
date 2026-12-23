@@ -220,9 +220,12 @@ type AttemptServiceClient interface {
 	// where", the line marker under the box of the first mistake the Check gave. On a task of a
 	// module its words come by one call of AI with the work, and with "Show where" with the line
 	// marker under the box of the first mistake the model gave: `app` asks them as soon as the
-	// submission is "not yet", whether the tutor's panel is open or not. Refusals:
+	// submission is "not yet", whether the tutor's panel is open or not, and so it does at a child's
+	// fourth wrong answer, which opens the panel. A wrong answer that raises no rung, the attempt at
+	// its last one, gets the last rung's words while the attempt has not given them; on a task from
+	// paper, those of the latest Check's ladder, each Check's being given anew. Refusals:
 	// `CAUSE_NOT_CURRENT`, `CAUSE_NO_RUNG`, `CAUSE_NO_MORE_WORDS` for a wrong answer that raises
-	// no rung, the last one given already, `CAUSE_ATTEMPT_CLOSED`, `CAUSE_KEY_NOT_FOR_PROFILE`,
+	// no rung, the last one's words given already, `CAUSE_ATTEMPT_CLOSED`, `CAUSE_KEY_NOT_FOR_PROFILE`,
 	// `CAUSE_KEY_ALREADY_USED` and `CAUSE_STILL_GOING`. A call of AI that gives no words is no
 	// refusal: the answer holds the rung's fallback text and names the outcome. A repeat with the
 	// same idempotency key, or a request for the same wrong answer, gets the words the attempt
@@ -240,9 +243,12 @@ type AttemptServiceClient interface {
 	// `rung` is not the attempt's rung, with the attempt's rung, `CAUSE_NO_RUNG` before the first wrong answer,
 	// `CAUSE_NO_MORE_WORDS` on the last rung, `CAUSE_ATTEMPT_CLOSED`, `CAUSE_KEY_NOT_FOR_PROFILE`,
 	// `CAUSE_KEY_ALREADY_USED` and `CAUSE_STILL_GOING`; on platform AI, on a task of a module,
-	// `CAUSE_QUOTA`, `CAUSE_PLATFORM_LIMIT` and `CAUSE_NOT_ADMITTED` too, and the rung stays as
-	// it was. A call of AI that gives no words is no refusal: the rung is raised, and the answer
-	// holds its fallback text and names the outcome. A repeat with the same idempotency key gets the
+	// `CAUSE_QUOTA` and `CAUSE_PLATFORM_LIMIT` too, and the rung stays as it was. A call of AI that
+	// gives no words is no refusal: the rung is raised, and the answer holds its fallback text and
+	// names the outcome. Where no model is admitted to word a task of a module's hint, on either
+	// route, no call is made: the answer raises the attempt to the last rung at once, with its
+	// fallback text — the module's simpler case — and the outcome `CAUSE_NOT_ADMITTED`, since the
+	// rungs between would repeat the words the learner reads. A repeat with the same idempotency key gets the
 	// words the attempt keeps, with no AI and no marks.
 	RaiseRung(context.Context, *v1.RaiseRungRequest) (*v1.RaiseRungResponse, error)
 	// Asks for the tutor's words after a correct answer, sending the work again, on the attempt that
@@ -263,7 +269,8 @@ type AttemptServiceClient interface {
 	// `CAUSE_ALREADY_ASKED`, `CAUSE_NO_RUNG`, `CAUSE_ATTEMPT_CLOSED`, `CAUSE_KEY_NOT_FOR_PROFILE`,
 	// `CAUSE_KEY_ALREADY_USED` and `CAUSE_STILL_GOING`; on platform AI, `CAUSE_QUOTA`,
 	// `CAUSE_PLATFORM_LIMIT` and `CAUSE_NOT_ADMITTED` too: it makes no call without the reserve of
-	// the quota, and the right to it on the rung stays. A repeat with the same idempotency key gets
+	// the quota, and the right to it on the rung stays, as it does at `CAUSE_KEY_CHECKS_EXHAUSTED` on
+	// an own key. A repeat with the same idempotency key gets
 	// the words the attempt keeps, with no AI.
 	ExplainDifferently(context.Context, *v1.ExplainDifferentlyRequest) (*v1.ExplainDifferentlyResponse, error)
 	// "Hint", a hint the learner asks for, without the work and with no AI: before the first wrong
@@ -340,10 +347,11 @@ type AttemptServiceClient interface {
 	// it and answers `unimplemented`.
 	ShowSolution(context.Context, *v1.ShowSolutionRequest) (*v1.ShowSolutionResponse, error)
 	// Reports a problem with the tutor's words of the attempt, from the screen of the task: a
-	// learning request with the right `can_learn`, on an open attempt or a closed one. Who sees it,
-	// `app` decides (П-26). Or with the profile's portrait's letter, "Something is wrong here",
-	// which names no attempt: by an action of an adult with the right `can_view`, at every profile
-	// of the account, or by a learning action with `can_learn` at a profile of the category
+	// learning request with the right `can_learn`, on an open attempt or a closed one. `app` shows
+	// it to an adult alone, behind the PIN in a minor's profile. Or with the profile's portrait's
+	// letter, "Something is wrong here", which names no attempt: by an action of an adult with the
+	// right `can_view`, at every profile of the account, or by a learning action with `can_learn` at
+	// a profile of the category
 	// `adult`, the adult learner's own. A learning action at a profile of another category gets the
 	// code `permission_denied` with no `Refusal`: a child reads the letter and tells their grown-up
 	// of one that seems wrong, and the adult reports it. A profile with no letter gets
@@ -395,9 +403,12 @@ type AttemptServiceHandler interface {
 	// where", the line marker under the box of the first mistake the Check gave. On a task of a
 	// module its words come by one call of AI with the work, and with "Show where" with the line
 	// marker under the box of the first mistake the model gave: `app` asks them as soon as the
-	// submission is "not yet", whether the tutor's panel is open or not. Refusals:
+	// submission is "not yet", whether the tutor's panel is open or not, and so it does at a child's
+	// fourth wrong answer, which opens the panel. A wrong answer that raises no rung, the attempt at
+	// its last one, gets the last rung's words while the attempt has not given them; on a task from
+	// paper, those of the latest Check's ladder, each Check's being given anew. Refusals:
 	// `CAUSE_NOT_CURRENT`, `CAUSE_NO_RUNG`, `CAUSE_NO_MORE_WORDS` for a wrong answer that raises
-	// no rung, the last one given already, `CAUSE_ATTEMPT_CLOSED`, `CAUSE_KEY_NOT_FOR_PROFILE`,
+	// no rung, the last one's words given already, `CAUSE_ATTEMPT_CLOSED`, `CAUSE_KEY_NOT_FOR_PROFILE`,
 	// `CAUSE_KEY_ALREADY_USED` and `CAUSE_STILL_GOING`. A call of AI that gives no words is no
 	// refusal: the answer holds the rung's fallback text and names the outcome. A repeat with the
 	// same idempotency key, or a request for the same wrong answer, gets the words the attempt
@@ -415,9 +426,12 @@ type AttemptServiceHandler interface {
 	// `rung` is not the attempt's rung, with the attempt's rung, `CAUSE_NO_RUNG` before the first wrong answer,
 	// `CAUSE_NO_MORE_WORDS` on the last rung, `CAUSE_ATTEMPT_CLOSED`, `CAUSE_KEY_NOT_FOR_PROFILE`,
 	// `CAUSE_KEY_ALREADY_USED` and `CAUSE_STILL_GOING`; on platform AI, on a task of a module,
-	// `CAUSE_QUOTA`, `CAUSE_PLATFORM_LIMIT` and `CAUSE_NOT_ADMITTED` too, and the rung stays as
-	// it was. A call of AI that gives no words is no refusal: the rung is raised, and the answer
-	// holds its fallback text and names the outcome. A repeat with the same idempotency key gets the
+	// `CAUSE_QUOTA` and `CAUSE_PLATFORM_LIMIT` too, and the rung stays as it was. A call of AI that
+	// gives no words is no refusal: the rung is raised, and the answer holds its fallback text and
+	// names the outcome. Where no model is admitted to word a task of a module's hint, on either
+	// route, no call is made: the answer raises the attempt to the last rung at once, with its
+	// fallback text — the module's simpler case — and the outcome `CAUSE_NOT_ADMITTED`, since the
+	// rungs between would repeat the words the learner reads. A repeat with the same idempotency key gets the
 	// words the attempt keeps, with no AI and no marks.
 	RaiseRung(context.Context, *v1.RaiseRungRequest) (*v1.RaiseRungResponse, error)
 	// Asks for the tutor's words after a correct answer, sending the work again, on the attempt that
@@ -438,7 +452,8 @@ type AttemptServiceHandler interface {
 	// `CAUSE_ALREADY_ASKED`, `CAUSE_NO_RUNG`, `CAUSE_ATTEMPT_CLOSED`, `CAUSE_KEY_NOT_FOR_PROFILE`,
 	// `CAUSE_KEY_ALREADY_USED` and `CAUSE_STILL_GOING`; on platform AI, `CAUSE_QUOTA`,
 	// `CAUSE_PLATFORM_LIMIT` and `CAUSE_NOT_ADMITTED` too: it makes no call without the reserve of
-	// the quota, and the right to it on the rung stays. A repeat with the same idempotency key gets
+	// the quota, and the right to it on the rung stays, as it does at `CAUSE_KEY_CHECKS_EXHAUSTED` on
+	// an own key. A repeat with the same idempotency key gets
 	// the words the attempt keeps, with no AI.
 	ExplainDifferently(context.Context, *v1.ExplainDifferentlyRequest) (*v1.ExplainDifferentlyResponse, error)
 	// "Hint", a hint the learner asks for, without the work and with no AI: before the first wrong
@@ -515,10 +530,11 @@ type AttemptServiceHandler interface {
 	// it and answers `unimplemented`.
 	ShowSolution(context.Context, *v1.ShowSolutionRequest) (*v1.ShowSolutionResponse, error)
 	// Reports a problem with the tutor's words of the attempt, from the screen of the task: a
-	// learning request with the right `can_learn`, on an open attempt or a closed one. Who sees it,
-	// `app` decides (П-26). Or with the profile's portrait's letter, "Something is wrong here",
-	// which names no attempt: by an action of an adult with the right `can_view`, at every profile
-	// of the account, or by a learning action with `can_learn` at a profile of the category
+	// learning request with the right `can_learn`, on an open attempt or a closed one. `app` shows
+	// it to an adult alone, behind the PIN in a minor's profile. Or with the profile's portrait's
+	// letter, "Something is wrong here", which names no attempt: by an action of an adult with the
+	// right `can_view`, at every profile of the account, or by a learning action with `can_learn` at
+	// a profile of the category
 	// `adult`, the adult learner's own. A learning action at a profile of another category gets the
 	// code `permission_denied` with no `Refusal`: a child reads the letter and tells their grown-up
 	// of one that seems wrong, and the adult reports it. A profile with no letter gets

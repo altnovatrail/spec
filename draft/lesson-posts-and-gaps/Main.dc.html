@@ -889,7 +889,7 @@ class Component extends DCLogic {
     var tried = s.tried || [], lastTry = tried[tried.length - 1];
     if (s.stage === 'riddle') {
       s.ok = s.pick1 !== null;
-      s.verdict = s.pick1 !== null ? { kind: 'keep', title: 'Запомнено', text: 'Выбор — ' + s.pick1 + '. Сохраним его и вернёмся к нему в конце.' } : null;
+      s.verdict = s.pick1 !== null ? { kind: 'keep', title: 'Запомнено', text: 'Выбор — ' + s.pick1 + '. Теперь разберёмся вместе.' } : null;
     }
     if (s.stage === 'recog') {
       var WHY = ['That one finds what comes next in a row — it is What comes next.', '', 'That one walks a machine back — it is Follow the rule.'];
@@ -995,7 +995,7 @@ class Component extends DCLogic {
     if (s.stage === 'riddle') {
       v.segs = plain(RIDDLE_STMT);
       v.instr = 'Tap your guess in the row of options.';
-      cue = ['This is my new fence! Six posts in a row, 2 metres from one post to the next. How long is it? Just guess — there is no score for this one.'];
+      cue = ['This is Tom’s new fence! Six posts in a row, 2 metres from one post to the next. How long is it? Just guess — there is no score for this one.'];
       nextOff = !s.ok;
       hintText = 'Put a finger in each gap of the fence. How many metres does each one hold?';
     }
@@ -1007,7 +1007,7 @@ class Component extends DCLogic {
         { role: 'Заметить', instr: 'Tap each gap between two flags: a bar goes in it.', cue: 'Five flags stand in a row. The metres live between them, in the gaps. Tap each gap between two flags.', hint: 'Put a finger between two flags. Is that a gap?' },
         { role: 'Проба', instr: 'Tap the number of gaps in the row of options.', cue: 'How many gaps are there? Count your bars, then tap the number among the options.', hint: 'Count your bars aloud, from here.' },
         { role: 'Вывод', instr: 'Tap how far it is, in metres.', cue: 'Each gap is 3 metres. How far is it from the first flag to the last? Tap it among the options.', hint: 'Say the metres along: 3 for this gap, then …' },
-        { role: 'Запись', instr: 'Tap an empty place to put up a flag; tap your flag again to take it down.', cue: 'Now the other way round, as in your notebook: I want my row to be 18 metres long. Put up flags at the end, 3 metres apart.', hint: 'Count by threes along the gaps from flag 1. Where is 18?' }
+        { role: 'Запись', instr: 'Tap an empty place to put up a flag; tap your flag again to take it down.', cue: 'Now the other way round, as in your notebook: Tom wants his row to be 18 metres long. Put up flags at the end, 3 metres apart.', hint: 'Count by threes along the gaps from flag 1. Where is 18?' }
       ];
       var ks = KS[stp - 1];
       if (stp === 4) { v.say = s.say || ''; }
@@ -1025,7 +1025,7 @@ class Component extends DCLogic {
       v.segs = plain('Tom puts 5 posts round a round flowerbed, 3 metres apart, and a rail joins each post to the next, all the way round. How far is it once round the flowerbed?');
       if (s.step === 1) {
         v.instr = 'How many rails go round? Tap one in the tutor’s panel — the fence shows it.';
-        cue = ['A round fence! Choose how many rails you think go round, and I lay them, one gap after another.'];
+        cue = ['A round fence! Choose how many rails you think go round, and they are laid, one gap after another.'];
         hintText = 'Go round from post 1, one gap at a time.';
         v.hasChoices = true; v.choicesCaption = 'Выбор';
         // Options of a few signs stand in one row, as app lays them.
@@ -1100,7 +1100,7 @@ class Component extends DCLogic {
         v.segs = plain(RIDDLE_STMT);
         var b1 = s.step === 1;
         v.instr = b1 ? 'Tap each gap of the fence: a bar goes in it.' : 'Tap how long the fence is.';
-        cue = [b1 ? 'My fence from the riddle! Where do the metres live? Put a bar in each gap.' : 'Each gap is 2 metres. How long is the fence? Tap it among the options.'];
+        cue = [b1 ? 'Tom’s fence from the riddle! Where do the metres live? Put a bar in each gap.' : 'Each gap is 2 metres. How long is the fence? Tap it among the options.'];
         hintText = b1 ? 'Put a finger between two posts. Is that a gap?' : 'Say the metres along the gaps: 2, 4, …';
         if (s.ok && !b1) {
           cue = ['Why 10? Tell your grown-up — or choose the reason.'];

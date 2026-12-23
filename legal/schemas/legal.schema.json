@@ -1,12 +1,12 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/spec/legal/3/legal.schema.json",
+  "$id": "https://altnovatrail.github.io/spec/legal/4/legal.schema.json",
   "title": "Legal passport",
   "description": "The passport of the legal texts, legal/legal.yaml: the texts, their versions with their status, date and summary, and the sets of texts of the samples page.",
   "type": "object",
   "properties": {
     "format": {
-      "const": 3,
+      "const": 4,
       "description": "The version of the part, the integer in legal/VERSION."
     },
     "texts": {
@@ -182,6 +182,32 @@
           "minItems": 1,
           "uniqueItems": true,
           "description": "The languages of the interface other than English that the version has a translation in: a file of its own, texts/<id>/<n>.<tag>.md, with no force of its own, which a screen in that language shows beside the English text in force. A version in force keeps its translations as it keeps its file."
+        },
+        "news": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/news",
+            "unevaluatedProperties": false,
+            "description": "One new thing."
+          },
+          "minItems": 1,
+          "maxItems": 8,
+          "description": "What is new in the version against the one before, one thing an item, in plain words: its presence says that the version asks anew — who accepted a version before it is asked again, and app shows these words first. Left out of a version that asks nobody. Only a version from 2 on of a text an account or a child's profile stands on has it (rule legal.renewal)."
+        },
+        "names": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "page_photos",
+              "own_questions",
+              "task_language",
+              "stored_works"
+            ],
+            "description": "page_photos, photos of pages of the learner's own book or worksheet and what is cut out of them; own_questions, what the learner types to the tutor; task_language, the language the learner read a task in; stored_works, the learner's works in the tasks of modules, kept on the server."
+          },
+          "minItems": 1,
+          "uniqueItems": true,
+          "description": "What of the learner's data the version names that a version before it may not have named: a profile whose consent — for the owner's own profile, whose accepted policy — is to a version that does not name it does without it. Only a version of parent-consent, teen-consent or privacy-policy has it (rule legal.renewal)."
         }
       },
       "required": [
@@ -234,6 +260,74 @@
       "type": "string",
       "minLength": 1,
       "maxLength": 1000
+    },
+    "news": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "$ref": "#/$defs/title_by_language",
+          "unevaluatedProperties": false,
+          "description": "The name of the new thing, in each language of the interface."
+        },
+        "text": {
+          "$ref": "#/$defs/text_by_language",
+          "unevaluatedProperties": false,
+          "description": "What it is and what becomes of the data, in each language of the interface."
+        }
+      },
+      "required": [
+        "title",
+        "text"
+      ],
+      "description": "A thing new in a version of a text: its name and its words."
+    },
+    "news_title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60,
+      "description": "A few words, plain text with no Markdown and no full stop, of at most 60 characters."
+    },
+    "news_text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300,
+      "description": "A sentence or a few, plain text with no Markdown, of at most 300 characters."
+    },
+    "title_by_language": {
+      "type": "object",
+      "properties": {
+        "en": {
+          "$ref": "#/$defs/news_title",
+          "description": "The name in English."
+        },
+        "ru": {
+          "$ref": "#/$defs/news_title",
+          "description": "The name in Russian."
+        }
+      },
+      "required": [
+        "en",
+        "ru"
+      ],
+      "description": "The name of the new thing, in each language of the interface."
+    },
+    "text_by_language": {
+      "type": "object",
+      "properties": {
+        "en": {
+          "$ref": "#/$defs/news_text",
+          "description": "The words in English."
+        },
+        "ru": {
+          "$ref": "#/$defs/news_text",
+          "description": "The words in Russian."
+        }
+      },
+      "required": [
+        "en",
+        "ru"
+      ],
+      "description": "What it is and what becomes of the data, in each language of the interface."
     }
   }
 }

@@ -1,4 +1,4 @@
-# error: pattern at #/items/0/line/1/check/key
+# error: pattern at #/items/0/answer_slots/0/check/key
 # A key of a number is a number or a placeholder as a whole: a unit beside it goes in units.
 id: key-with-a-unit-beside-a-placeholder
 template:
@@ -10,13 +10,12 @@ template:
 statement:
   - text: Write the missing number.
 canvas:
-  kind: workbook
+  kind: handwriting_sheet
 items:
-  - line:
-      - text: "{a} ×"
-      - binding: box
+  - text: "{a} × ? = {product}"
+    answer_slots:
+      - binding: anywhere
         check: {kind: number, key: "{b} apples"}
-      - text: "= {product}"
 solution:
   - text: "{a} × {b} = {product}."
 skills:

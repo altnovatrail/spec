@@ -959,7 +959,7 @@ class Component extends DCLogic {
     var picks = s.forkPicks || [];
     if (s.stage === 'riddle') {
       s.ok = !!s.pick1;
-      s.verdict = s.pick1 ? { kind: 'keep', title: 'Запомнено', text: 'Выбор — ' + NAME[s.pick1] + '. Сохраним его и вернёмся к нему в конце.' } : null;
+      s.verdict = s.pick1 ? { kind: 'keep', title: 'Запомнено', text: 'Выбор — ' + NAME[s.pick1] + '. Теперь разберёмся вместе.' } : null;
     }
     if (s.stage === 'recog') {
       var WHY = ['', 'That one is about a row that comes back — it is What comes next.', 'That one counts what is in a picture — it is Counting in a picture.'];
@@ -1071,7 +1071,7 @@ class Component extends DCLogic {
     if (s.stage === 'riddle') {
       v.segs = plain(RACE_STMT);
       v.instr = 'Tap the animal in the row of options you think is third.';
-      cue = ['It’s sports day at the pond! I watch the races to the flag. Who is third now? Just try — there is no score for this one.'];
+      cue = ['It’s sports day at the pond! Tom watches the races to the flag. Who is third now? Just try — there is no score for this one.'];
       nextOff = !s.ok;
       hintText = 'Move the rabbit past one animal at a time.';
     }
@@ -1105,7 +1105,7 @@ class Component extends DCLogic {
       v.segs = plain('Ema is taller than Kai. Jon is taller than Kai. They stand in a line, the tallest first. Who is the tallest?');
       if (s.step === 1) {
         v.instr = 'Try a line — who could stand first? Try each in the tutor’s panel.';
-        cue = ['Try a line for each one first. I’ll put it on the question marks and show where it breaks.'];
+        cue = ['Try a line for each one first. It goes on the question marks, and you see where it breaks.'];
         hintText = 'Put a name here and read both clues.';
         v.hasChoices = true; v.choicesCaption = 'Выбор';
         // Options of no more than 12 signs stand in one row, as app lays them.

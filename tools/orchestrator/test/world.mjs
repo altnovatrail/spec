@@ -28,7 +28,10 @@ import { container, host, HOST } from "./fakes.mjs";
 // modules' pin-widgets lays each file of widgets/withdrawn-bundles.json and modules/*/widgets/ it
 // tracks from the folder, and the folder's SHA256SUMS in widgets/, or fails, writing nothing, when
 // the folder lacks one. Either fails where XREPO_TEST_GATE says "fail" of it, and with "outside"
-// writes a file of no path of the pins too. app's pin-notice writes NOTICE anew, a line of each
+// writes a file of no path of the pins too. modules' pin-module-kit and pin-canvas lay the binary
+// over the module-kit of the PATH and the generator in CANVAS_LIB, and write the tag into the
+// Dockerfile; modules-check and eval-match with "tools" ask for the tools the Dockerfile pins, and
+// print where they lie. app's pin-notice writes NOTICE anew, a line of each
 // package of the lock file, nested too; infra's pin-api and pin-app raise the release in
 // deploy/production.json, or fail where XREPO_TEST_GATE says "fail", or write nothing with "stale".
 const JUST = `#!/usr/bin/env node
@@ -124,6 +127,12 @@ if (recipe === "_install" || recipe === "_tasks-install") {
   const legal = fs.existsSync("legal/text.md") ? fs.readFileSync("legal/text.md", "utf8") : "";
   fs.writeFileSync(path.join(dir, "legal-3.tar.gz"), "spec " + tag + " legal: " + legal);
   fs.writeFileSync(path.join(dir, "deployment-1.tar.gz"), "spec " + tag + " deployment\\n");
+  for (const name of ["spec", "contracts"]) {
+    fs.mkdirSync(path.join(dir, "package"));
+    fs.writeFileSync(path.join(dir, "package/package.json"), JSON.stringify({ name: "@altnovatrail/" + name, version: tag.slice(1) }));
+    execFileSync("tar", ["-czf", path.join(dir, "altnovatrail-" + name + "-" + tag.slice(1) + ".tgz"), "-C", dir, "package"]);
+    fs.rmSync(path.join(dir, "package"), { recursive: true });
+  }
   console.log("release-files: " + dir);
 } else if (recipe === "release-files" && repo === "widgets") {
   const [, version, previous] = argv;
@@ -138,10 +147,33 @@ if (recipe === "_install" || recipe === "_tasks-install") {
   for (const n of ["cards.html", "cards.bundle.json", "cards.handles.json"]) fs.writeFileSync("dist/" + n, "widgets " + version + ": " + fs.readFileSync("tree.txt", "utf8"));
   const sum = (n) => require("node:crypto").createHash("sha256").update(fs.readFileSync("dist/" + n)).digest("hex") + "  " + n;
   fs.writeFileSync("dist/SHA256SUMS", fs.readdirSync("dist").sort().map(sum).join("\\n") + "\\n");
+} else if (recipe === "release-files" && (repo === "module-kit" || repo === "canvas")) {
+  const [, version] = argv;
+  if (repo === "module-kit" && !fs.existsSync("go.work")) { console.error("release-files: go.mod names a spec with no such format"); process.exit(1); }
+  fs.rmSync("dist", { recursive: true, force: true });
+  fs.mkdirSync("dist");
+  if (repo === "canvas") fs.writeFileSync("dist/synthetic-module_" + version + ".mjs", "canvas " + version + ": " + fs.readFileSync("tree.txt", "utf8"));
+  else for (const arch of ["amd64", "arm64"]) fs.writeFileSync("dist/module-kit_" + version + "_linux_" + arch, "#!/bin/sh\\necho 'module-kit " + version + "'\\n", { mode: 0o755 });
+  if (repo === "module-kit") fs.copyFileSync("go.work", "dist/go.work");
+  const sum = (n) => require("node:crypto").createHash("sha256").update(fs.readFileSync("dist/" + n)).digest("hex") + "  " + n;
+  fs.writeFileSync("dist/SHA256SUMS", fs.readdirSync("dist").sort().map(sum).join("\\n") + "\\n");
+} else if (recipe === "pin-module-kit" || recipe === "pin-canvas") {
+  const [, tag, folder] = argv;
+  const kit = recipe === "pin-module-kit";
+  const dockerfile = ".devcontainer/Dockerfile";
+  if (kit) {
+    const to = execFileSync("sh", ["-c", "command -v module-kit"], { encoding: "utf8" }).trim();
+    fs.copyFileSync(path.join(folder, "module-kit_" + tag + "_linux_amd64"), to);
+    fs.chmodSync(to, 0o755);
+  } else fs.copyFileSync(path.join(folder, "synthetic-module_" + tag + ".mjs"), path.join(process.env.CANVAS_LIB, "synthetic-module_" + tag + ".mjs"));
+  const name = kit ? "MODULE_KIT_VERSION" : "CANVAS_VERSION";
+  fs.writeFileSync(dockerfile, fs.readFileSync(dockerfile, "utf8").replace(new RegExp("^ARG " + name + "=.*$", "m"), "ARG " + name + "=" + tag));
 } else if (recipe === "pin-legal") {
   const [, tag, folder] = argv;
   const archive = fs.readdirSync(folder).find((n) => /^legal-\\d+\\.tar\\.gz$/.test(n));
   if (!archive || !fs.existsSync(path.join(folder, archive + ".sigstore.json"))) { console.error("pin-legal: no legal file with its bundle in " + folder); process.exit(1); }
+  const pinned = JSON.parse(fs.readFileSync("package.json", "utf8")).dependencies["@altnovatrail/spec"];
+  if ("v" + pinned !== tag) { console.error("pin-legal: package.json pins @altnovatrail/spec " + pinned + ", not " + tag); process.exit(1); }
   fs.rmSync("tasks", { recursive: true, force: true });
   fs.mkdirSync("tasks/spec-" + tag, { recursive: true });
   for (const n of [archive, archive + ".sigstore.json"]) fs.copyFileSync(path.join(folder, n), path.join("tasks/spec-" + tag, n));
@@ -156,6 +188,15 @@ if (recipe === "_install" || recipe === "_tasks-install") {
     const version = fs.existsSync(laid) ? JSON.parse(fs.readFileSync(laid, "utf8")).version : pinned;
     if (!fs.readFileSync("widgets/SHA256SUMS", "utf8").includes("altnovatrail-widgets-" + version + ".tgz")) fail("widgets gate: widgets/SHA256SUMS lists no altnovatrail-widgets-" + version + ".tgz: it is not the release of the widgets " + version + " that package.json pins");
   }
+  if (how === "tools") {
+    const pin = (name) => new RegExp("^ARG " + name + "=(.*)$", "m").exec(fs.readFileSync(".devcontainer/Dockerfile", "utf8"))[1];
+    const kit = execFileSync("sh", ["-c", "command -v module-kit; module-kit --version"], { encoding: "utf8" }).trim().split("\\n");
+    if (kit[1] !== "module-kit " + pin("MODULE_KIT_VERSION")) fail("_pinned-module-kit: the module-kit on the PATH says " + kit[1]);
+    const generator = path.join(process.env.CANVAS_LIB, "synthetic-module_" + pin("CANVAS_VERSION") + ".mjs");
+    if (!fs.existsSync(generator)) fail("_generator: " + generator + " is not there");
+    console.log(kit[0] + "\\n" + generator);
+  }
+  if (how === "fetch-kit") fail("_fetch: https://github.com/altnovatrail/module-kit/releases/download/" + /^ARG MODULE_KIT_VERSION=(.*)$/m.exec(fs.readFileSync(".devcontainer/Dockerfile", "utf8"))[1] + "/SHA256SUMS answers 404");
   if (how === "fetch") fail("_fetch: https://github.com/altnovatrail/widgets/releases/download/v" + pinned + "/SHA256SUMS answers 404");
   if (how === "fail") fail(recipe + " failed");
   console.log("just " + recipe);
@@ -167,14 +208,15 @@ if (recipe === "_install" || recipe === "_tasks-install") {
   try { kit = execFileSync("module-kit", ["--version"], { encoding: "utf8" }).trim(); } catch {}
   fs.rmSync("dist", { recursive: true, force: true });
   fs.mkdirSync("dist");
-  fs.writeFileSync("dist/module-index.json", JSON.stringify({ release: argv[1], previous: argv[2], modules: fs.readdirSync("modules"), kit }));
+  const cards = fs.readFileSync("modules/olympiad-tasks-1/widgets/cards.html", "utf8").trim();
+  fs.writeFileSync("dist/module-index.json", JSON.stringify({ release: argv[1], previous: argv[2], modules: fs.readdirSync("modules"), kit, cards }));
   console.log("release-files: dist/");
   }
 } else if (recipe === "_tools" || recipe === "release-verify-npm" || recipe === "release-verify") {
   console.log("just " + recipe);
 } else if (recipe === "licenses-allowed") {
   console.log("MIT\\nApache-2.0");
-} else if (/^(ci|ci-.+|.+-check|coverage)$/.test(recipe)) {
+} else if (/^(ci|ci-.+|.+-check|coverage|docs-check-repo)$/.test(recipe)) {
   const how = gate[repo + ":" + recipe];
   if (["ci-test", "coverage", "ci"].includes(recipe)) report();
   // As just, which says a recipe failed after all the recipe said.
@@ -301,7 +343,7 @@ const ORIGINS = {
   },
   modules: {
     ".gitignore": "/dist/\n/node_modules/\n",
-    "package.json": JSON.stringify({ devDependencies: { "@altnovatrail/widgets": "0.3.0" } }),
+    "package.json": JSON.stringify({ dependencies: { "@altnovatrail/picture-kit": "0.4.3" }, devDependencies: { "@altnovatrail/widgets": "0.3.0" } }),
     "widgets/SHA256SUMS": "widgets v0.3.0\n",
     "widgets/withdrawn-bundles.json": "widgets v0.3.0\n",
     "modules/olympiad-tasks-1/widgets/cards.html": "widgets v0.3.0\n",
@@ -326,6 +368,9 @@ const ORIGINS = {
   },
   "skill-map": { ".gitignore": "/node_modules/\n/lib/\n/coverage/\n", "tree.txt": "map first\n", "package.json": JSON.stringify({ name: "@altnovatrail/skill-map", version: "0.0.0", dependencies: { "@altnovatrail/spec": "0.19.4" } }) },
   widgets: { ".gitignore": "/node_modules/\n/lib/\n/coverage/\n", "tree.txt": "widgets first\n", ".github/pins.json": JSON.stringify({ spec: { recipe: "pin-spec", paths: ["widget-protocol", "format", "shell/messages.ts"] } }), "CLAUDE.md": "# widgets\n\n- `spec/` — spec at `v0.19.4`.\n", "package.json": JSON.stringify({ name: "@altnovatrail/widgets", version: "0.0.0" }) },
+  "picture-kit": { ".gitignore": "/node_modules/\n/lib/\n/coverage/\n", "tree.txt": "pictures first\n", "package.json": JSON.stringify({ name: "@altnovatrail/picture-kit", version: "0.0.0" }) },
+  // .github's shared workflows, which the others call at a commit; it takes spec as its submodule.
+  ".github": { ".gitmodules": '[submodule "spec"]\n\tpath = spec\n\turl = https://github.com/altnovatrail/spec.git\n', ".github/workflows/go.yml": "on:\n  workflow_call:\n" },
   canvas: { ".gitignore": "/node_modules/\n/lib/\n/coverage/\n", "tree.txt": "canvas first\n", "package.json": JSON.stringify({ name: "@altnovatrail/canvas", version: "0.0.0", dependencies: { "@altnovatrail/spec": "0.19.4" } }) },
 };
 
@@ -373,7 +418,7 @@ export async function world(t) {
   fs.writeFileSync(path.join(h.bin, "module-kit"), "#!/bin/sh\necho 'module-kit v0.2.9'\n", { mode: 0o755 });
   const work = (repo) => path.join(h.root, "workspaces", repo);
   h.edit((cs) => {
-    for (const [i, repo] of ["api", "app", "canvas", "tutor", "module-kit", "skill-map", "modules", "widgets"].entries()) {
+    for (const [i, repo] of ["api", "app", "canvas", "tutor", "module-kit", "skill-map", "modules", "widgets", "picture-kit"].entries()) {
       fs.mkdirSync(work(repo), { recursive: true });
       const mounts = [
         { Type: "bind", Source: `${HOST}/${repo}`, Destination: work(repo) },

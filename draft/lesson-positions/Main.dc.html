@@ -890,7 +890,7 @@ class Component extends DCLogic {
     if (s.stage === 'riddle') {
       s.ok = !!s.pick1;
       // app names the guess by its thing's name: «You chose hedgehog.»
-      s.verdict = picked1 ? { kind: 'keep', title: 'Запомнено', text: 'You chose ' + nameOf(picked1) + '. Let’s keep it, and come back to it at the end.' } : null;
+      s.verdict = picked1 ? { kind: 'keep', title: 'Запомнено', text: 'You chose ' + nameOf(picked1) + '. Now let’s find out together.' } : null;
     }
     if (s.stage === 'recog') {
       var WHY = ['', 'That one asks what comes next on a string — it is What comes next.', 'That one counts what is in a picture — it is Counting in a picture.'];
@@ -990,7 +990,7 @@ class Component extends DCLogic {
     if (s.stage === 'riddle') {
       v.segs = plain('Tom’s friends wait for the bus. Who stands fourth from the right?');
       v.instr = 'Tap the animal you think it is.';
-      cue = ['My friends are waiting for the bus. Who stands fourth from the right? Just try — there is no score for this one.'];
+      cue = ['Tom’s friends are waiting for the bus. Who stands fourth from the right? Just try — there is no score for this one.'];
       nextOff = !s.ok;
       hintText = 'Where is the right end of the row?';
     }
@@ -999,10 +999,10 @@ class Component extends DCLogic {
       var stp = s.step;
       v.segs = plain('Start at the drum. Go one square down, then one square left. Which toy is there?');
       var KS = [
-        { role: 'Заметить', instr: 'Tap the toy the question starts at.', cue: 'These are my toys on the shelves of my cupboard. Read the question with me: where does it start? Tap that toy.', hint: 'Read the question: which toy does it start at? It is on the top shelf.' },
-        { role: 'Проба', instr: 'Tap the square just under the drum: my finger walks there.', cue: 'My finger is on the drum. Walk it one square down: tap the square it goes to.', hint: 'Put your finger on the drum. Which square is just under it?' },
-        { role: 'Вывод', instr: 'Tap the toy one square left of my finger.', cue: 'The question has one more word: left. Which toy is one square left of my finger? Tap it.', hint: 'Stand at the boat. Which way is left?' },
-        { role: 'Запись', instr: 'Tap an empty arrow, then an arrow among the options. Then tap ▶.', cue: 'Write the way as arrows, like in your notebook — then tap ▶, and my finger walks it.', hint: 'Which way did your finger go first?' }
+        { role: 'Заметить', instr: 'Tap the toy the question starts at.', cue: 'These are Tom’s toys on the shelves of his cupboard. Read the question: where does it start? Tap that toy.', hint: 'Read the question: which toy does it start at? It is on the top shelf.' },
+        { role: 'Проба', instr: 'Tap the square just under the drum: the finger walks there.', cue: 'The finger is on the drum. Walk it one square down: tap the square it goes to.', hint: 'Put your finger on the drum. Which square is just under it?' },
+        { role: 'Вывод', instr: 'Tap the toy one square left of the finger.', cue: 'The question has one more word: left. Which toy is one square left of the finger? Tap it.', hint: 'Stand at the boat. Which way is left?' },
+        { role: 'Запись', instr: 'Tap an empty arrow, then an arrow among the options. Then tap ▶.', cue: 'Write the way as arrows, like in your notebook — then tap ▶, and the finger walks it.', hint: 'Which way did your finger go first?' }
       ];
       var ks = KS[stp - 1];
       v.instr = ks.instr; cue = [ks.cue]; hintText = ks.hint;
@@ -1032,8 +1032,8 @@ class Component extends DCLogic {
       v.showLadder = true; v.ladderText = 'Задача 3 из 4';
       v.ladder = [0, 1, 2, 3].map(function (j) { return { bg: j < 2 ? '#34C759' : (j === 2 ? '#0071E3' : '#FFFFFF'), ring: j > 2 ? 'inset 0 0 0 1.5px #C7C7CC' : 'none' }; });
       v.segs = plain('Toys sit in the squares of a big box. Find the toy just above the teddy bear. Which toy is just right of that toy?');
-      v.instr = 'Walk my finger if it helps: tap a square next to it. Then choose the answer.';
-      cue = ['Your turn. My finger is on the teddy bear. The answer goes in the blue button.'];
+      v.instr = 'Walk the finger if it helps: tap a square next to it. Then choose the answer.';
+      cue = ['Your turn. The finger is on the teddy bear. The answer goes in the blue button.'];
       nextOff = !s.ok;
       v.showOpts = true; v.optsOpen = !!s.opts; v.optsOpenAttr = s.opts ? 'true' : 'false';
       v.toggleOpts = function () { set({ opts: !s.opts }); };
@@ -1085,7 +1085,7 @@ class Component extends DCLogic {
         v.segs = plain('Tom’s friends wait for the bus. Who stands fourth from the right?');
         var b1 = s.step === 1;
         v.instr = b1 ? 'Count from the right: tap each animal you pass to cross it out, and stop before the fourth.' : 'Tap the fourth animal from the right.';
-        cue = [b1 ? 'My friends again! Count from the right, and cross out each animal you pass.' : 'Now the fourth one — tap it.'];
+        cue = [b1 ? 'Tom’s friends again! Count from the right, and cross out each animal you pass.' : 'Now the fourth one — tap it.'];
         hintText = b1 ? 'Where is the right end? Start there.' : 'You crossed out three. Which animal comes next from the right?';
         if (s.ok && !b1) {
           cue = ['Why the owl? Tell your grown-up — or choose the reason.'];

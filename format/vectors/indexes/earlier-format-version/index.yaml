@@ -1,8 +1,8 @@
 # The first release after a new version of the format. The previous index was built by version 0.2,
 # and its entries name 0.1 and 0.2: the index keeps the entries of every version of the format. Both
-# modules moved to 0.9, each to a new version, which gets an entry of 0.9 that names this release;
+# modules moved to 0.11, each to a new version, which gets an entry of 0.11 that names this release;
 # the entries of 0.1 and 0.2 stand as they were, so the index names versions of all three. A reader
-# of 0.9 skips the entries of 0.1 and 0.2, rather than refuse the index.
+# of 0.11 skips the entries of 0.1 and 0.2, rather than refuse the index.
 previous:
   module_format_version: "0.2"
   modules:
@@ -28,7 +28,7 @@ previous:
         teaches: [core.division-with-remainder, core.multiplication-table]
 release: v0.3.0
 index:
-  module_format_version: "0.10"
+  module_format_version: "0.11"
   modules:
     example/smallest:
       "0.1.0":
@@ -40,8 +40,8 @@ index:
         package_digest: sha256:56ff2bf71e668ddf64aba520f6f7c9cc6c8b150a81202cfe8fe8db3669ad4c49
         release: v0.2.0
       "0.3.0":
-        module_format_version: "0.10"
-        package_digest: sha256:5ec752575d66ffe4516c149c3e1ab631dcd59fe53fbd5bd00f31c4eec0124408
+        module_format_version: "0.11"
+        package_digest: sha256:f6370981af1aa7dc4aba10db2a9d853b86c5bde5fac45f957cd384bb96d7ced4
         release: v0.3.0
     example/times-tables:
       "0.1.0":
@@ -55,7 +55,7 @@ index:
         release: v0.2.0
         teaches: [core.division-with-remainder, core.multiplication-table]
       "0.3.0":
-        module_format_version: "0.10"
-        package_digest: sha256:07f70217bd09a3b567357e9f3872fd668888b9dea1993d85ef4ff8657836449b
+        module_format_version: "0.11"
+        package_digest: sha256:ca92b936b34eb2f9d09973c7c1d068a037dbe486ea6ffe57f401a8bc3fd46316
         release: v0.3.0
         teaches: [core.division-with-remainder, core.multiplication-table]

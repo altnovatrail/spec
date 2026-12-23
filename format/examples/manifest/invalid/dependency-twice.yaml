@@ -1,5 +1,5 @@
 # error: uniqueItems at #/dependencies
-module_format_version: "0.10"
+module_format_version: "0.11"
 id: example/number-puzzles
 version: "0.1.0"
 title: Number puzzles

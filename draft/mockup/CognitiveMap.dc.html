@@ -180,6 +180,7 @@
 .cm-leg-sub{display:block;font-size:12px;line-height:16px;color:#6E6E73}
 
 /* Next: the first five skills of the goal’s area, each its module, or that there is no goal; a pop-over from its button on the iPad, a sheet on the phone. */
+.cm-pad .cm-queue .cm-fail{margin-bottom:6px}
 .cm-pad .cm-queue{position:absolute;right:0;top:calc(100% + 8px);width:380px;gap:0;padding:16px;transform-origin:top right}
 .cm-phone .cm-next-anchor{display:contents}
 .cm-queue-title{margin:0;font-size:17px;line-height:22px;font-weight:600}
@@ -197,9 +198,10 @@
 .cm-fine{margin:10px 0 0;font-size:12px;line-height:17px;color:#6E6E73}
 /* Next's list while PreviewGoal is read, as many shapes as it holds, and its failure with Try again in its place. */
 .cm-qi-sk{border-top:1px solid #F2F2F7}
-.cm-fail{margin-top:8px;display:flex;flex-direction:column;align-items:flex-start;gap:8px}
-.cm-fail>.cm-btn{flex:none}
-.cm-err{margin:0;font-size:14px;line-height:20px;font-weight:600;color:#D70015}
+/* A part of a screen not read has one look everywhere: why, in orange, and Try again as the screen's round blue button. */
+.cm-fail{margin:4px 0 16px;display:flex;flex-direction:column;align-items:flex-start}
+.cm-err{margin:0;font-size:14px;line-height:20px;font-weight:600;color:#C93400}
+.cm-retry{flex:none;min-width:44px;height:44px;padding:0 17px;border-radius:22px;font-size:14px;font-weight:600;background:#0071E3;color:#FFFFFF}
 /* Over the map, what Start came to where it opened no task: the engine chose nothing. */
 .cm-status{margin:12px 0 0;font-size:14px;line-height:20px;color:#6E6E73}
 .cm-phone .cm-qi{min-height:48px;gap:10px;padding:5px 0}
@@ -208,7 +210,6 @@
 
 .cm-empty{margin:0;min-height:52px;box-sizing:border-box;border-radius:14px;border:1.5px dashed #C7C7CC;display:flex;align-items:center;padding:8px 14px;font-size:14px;line-height:20px;color:#6E6E73}
 .cm-btn{height:44px;padding:0 18px;border-radius:12px;font-size:15px;font-weight:600}
-.cm-btn-2{background:#F2F2F7;color:#1D1D1F}
 .cm-phone .cm-btn{flex:1 1 0;height:48px;font-size:16px}
 
 /* An area's skills: a sheet in the middle on the iPad, 24 from the window's edges where it is smaller; from the bottom on the phone. */
@@ -290,7 +291,7 @@
 .cm-empty-icon{width:56px;height:56px;border-radius:16px;background:#E8F1FD;color:#0066CC;display:flex;align-items:center;justify-content:center}
 .cm-empty-text{margin:0;max-width:440px;font-size:14px;line-height:20px;color:#6E6E73}
 .cm-prog-empty .cm-change{margin-top:6px}
-.cm-prog-fail>.cm-fail{margin:0;align-items:center}
+.cm-prog-fail>.cm-fail{margin:0;align-items:center;gap:8px}
 .cm-phone .cm-prog{margin-top:10px;flex-direction:column;flex-wrap:nowrap;gap:10px}
 .cm-phone .cm-card-title{font-size:15px;line-height:20px}
 .cm-phone .cm-weekbar{flex:none;order:1;min-height:0;border-radius:16px;padding:12px;justify-content:flex-start;gap:4px}
@@ -346,7 +347,7 @@
    with Try again stands the card's gap below it, clear of the target of "something is wrong here", its button over that target. */
 .cm-l-why{margin:-10px 0 0;font-size:12px;line-height:17px;color:#6E6E73}
 .cm-l-fail{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}
-.cm-l-fail>.cm-btn{flex:none;position:relative}
+.cm-l-fail>.cm-retry{position:relative}
 /* Refresh is a pill of 32 in its target of 44. */
 .cm-refresh{flex:none;height:44px;margin:-6px -6px -6px 0;padding:0 6px;display:inline-flex;align-items:center}
 .cm-refresh>span{height:32px;padding:0 12px;border-radius:16px;background:#F2F2F7;color:#1D1D1F;font-size:13px;font-weight:600;display:inline-flex;align-items:center}
@@ -381,7 +382,7 @@
 .cm-kpis-fail{position:relative}
 .cm-kpis-fail>.cm-kpi{visibility:hidden}
 .cm-kpi-fail{position:absolute;inset:0;border-radius:16px;display:flex;align-items:center;justify-content:center}
-.cm-kpi-fail>.cm-fail{margin:0;align-items:center}
+.cm-kpi-fail>.cm-fail{margin:0;align-items:center;gap:8px}
 .cm-phone .cm-port{margin-top:10px;gap:10px}
 .cm-phone .cm-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .cm-phone .cm-kpi:first-child{grid-column:1 / -1}
@@ -533,7 +534,7 @@
             </div>
           </sc-if>
           <sc-if value="{{pvFail}}" hint-placeholder-val="{{ false }}">
-            <div class="cm-fail"><p class="cm-err" role="alert">No connection.</p><button class="cm-btn cm-btn-2" onClick="{{retryPreview}}">Try again</button></div>
+            <div class="cm-fail"><p class="cm-err" role="alert">No connection.</p><button class="cm-retry" onClick="{{retryPreview}}">Try again</button></div>
           </sc-if>
           <sc-if value="{{queueSome}}" hint-placeholder-val="{{ true }}"><ol class="cm-qs">
             <sc-for list="{{queue}}" as="q" hint-placeholder-count="5">
@@ -544,7 +545,7 @@
               </li>
             </sc-for>
           </ol></sc-if>
-          <sc-if value="{{queueSome}}" hint-placeholder-val="{{ true }}"><p class="cm-fine">{{turnsNote}}</p></sc-if>
+          <sc-if value="{{queueLine}}" hint-placeholder-val="{{ true }}"><p class="cm-fine">{{turnsNote}}</p></sc-if>
           <sc-if value="{{queueNone}}" hint-placeholder-val="{{ false }}"><p class="cm-empty">No skill leads to the goal now: the tutor leads every subject evenly.</p></sc-if>
         </sc-if>
         <sc-if value="{{noGoal}}" hint-placeholder-val="{{ false }}"><p class="cm-empty">No goal — the tutor leads every subject evenly.</p></sc-if>
@@ -696,6 +697,8 @@
         <button class="cm-ap-btn" onClick="{{ap.openSkills}}" aria-haspopup="dialog">{{ap.skills}}</button>
       </div>
       <sc-if value="{{ap.reached}}" hint-placeholder-val="{{ false }}"><p class="cm-fine">{{ap.reachedText}}</p></sc-if>
+      <!-- What a goal is, where an adult sets their own; for a child's it stands behind the PIN, in the profile's menu. -->
+      <sc-if value="{{ap.expect}}" hint-placeholder-val="{{ false }}"><p class="cm-fine">Few master an area in a month. When the month ends, the goal can be set again</p></sc-if>
     </div>
   </sc-if>
   <!-- ============ The filter of modules: All modules, then each module, kept on the device ============ -->
@@ -855,7 +858,7 @@
 <sc-if value="{{h.failed}}" hint-placeholder-val="{{ false }}">
 <div class="cm-prog">
   <section class="cm-card cm-prog-empty cm-prog-fail" aria-label="History">
-    <div class="cm-fail"><p class="cm-err" role="alert">No connection.</p><button class="cm-btn cm-btn-2" onClick="{{h.retry}}">Try again</button></div>
+    <div class="cm-fail"><p class="cm-err" role="alert">No connection.</p><button class="cm-retry" onClick="{{h.retry}}">Try again</button></div>
   </section>
 </div>
 </sc-if>
@@ -897,7 +900,7 @@
   <div class="cm-kpis cm-kpis-fail">
     <sc-for list="{{p.tiles}}" as="m" hint-placeholder-count="5"><span class="cm-kpi" aria-hidden="true"></span></sc-for>
     <section class="cm-card cm-kpi-fail" aria-label="Indicators">
-      <div class="cm-fail"><p class="cm-err" role="alert">No connection.</p><button class="cm-btn cm-btn-2" onClick="{{p.retry}}">Try again</button></div>
+      <div class="cm-fail"><p class="cm-err" role="alert">No connection.</p><button class="cm-retry" onClick="{{p.retry}}">Try again</button></div>
     </section>
   </div>
   </sc-if>
@@ -942,7 +945,7 @@
     <sc-if value="{{p.textReady}}" hint-placeholder-val="{{ true }}"><p class="cm-l-foot">{{p.byLine}}<sc-if value="{{p.canReport}}" hint-placeholder-val="{{ true }}"><button class="cm-wrong" onClick="{{p.report}}" aria-label="{{p.reportLabel}}" aria-haspopup="dialog"><sc-if value="{{p.lock}}" hint-placeholder-val="{{ false }}"><svg class="cm-lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg></sc-if>something is wrong here</button></sc-if><span role="status"><sc-if value="{{p.reported}}" hint-placeholder-val="{{ false }}">thank you: the report is sent.</sc-if></span></p></sc-if>
     <sc-if value="{{p.textBusy}}" hint-placeholder-val="{{ false }}"><div class="cm-l-foot" aria-hidden="true"><sc-for list="{{p.sk.foot}}" as="x" hint-placeholder-count="1"><span class="cm-l-line" style="height: 17px"><i class="cm-sk" style="width: {{x.w}}; height: 11px"></i></span></sc-for></div></sc-if>
     <sc-if value="{{p.why.say}}" hint-placeholder-val="{{ false }}"><p id="cm-l-why" class="cm-l-why">{{p.why.t}}</p></sc-if>
-    <sc-if value="{{p.why.fail}}" hint-placeholder-val="{{ false }}"><div class="cm-l-fail"><p id="cm-l-why" class="cm-err">{{p.why.t}}</p><button class="cm-btn cm-btn-2" onClick="{{p.retryLetter}}">Try again</button></div></sc-if>
+    <sc-if value="{{p.why.fail}}" hint-placeholder-val="{{ false }}"><div class="cm-l-fail"><p id="cm-l-why" class="cm-err">{{p.why.t}}</p><button class="cm-retry" onClick="{{p.retryLetter}}">Try again</button></div></sc-if>
   </section>
   </sc-if>
 <!-- ============ No portrait yet: no letter yet, and a profile younger than 28 days or with fewer than 10 tasks in them, its indicators above ============ -->
@@ -958,15 +961,15 @@
   <sc-if value="{{p.noAi}}" hint-placeholder-val="{{ false }}">
   <section class="cm-card cm-prog-empty cm-port-empty" aria-labelledby="cm-port-ai-title">
     <span class="cm-empty-icon" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3.5 13.8 9l5.7 1.8-5.7 1.9L12 18.3l-1.8-5.6L4.5 10.8 10.2 9z"></path><path d="M18.5 15.5l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"></path></svg></span>
-    <h2 id="cm-port-ai-title" class="cm-card-title">The letter needs the tutor’s AI</h2>
+    <h2 id="cm-port-ai-title" class="cm-card-title">{{p.noAiTitle}}</h2>
     <p class="cm-empty-text">{{p.noAiText}}</p>
-    <button class="cm-change" onClick="{{p.toSkills}}">Open Skills</button>
+    <button class="cm-change" onClick="{{p.toSkills}}">{{p.noAiOpen}}</button>
   </section>
   </sc-if>
 <!-- ============ The letter not written: none yet, and its writing failed; its failure and Try again ============ -->
   <sc-if value="{{p.lost}}" hint-placeholder-val="{{ false }}">
   <section class="cm-card cm-prog-empty cm-port-empty cm-prog-fail" aria-label="The tutor’s letter">
-    <div class="cm-fail"><p class="cm-err">{{p.why.t}}</p><button class="cm-btn cm-btn-2" onClick="{{p.retryLetter}}">Try again</button></div>
+    <div class="cm-fail"><p class="cm-err">{{p.why.t}}</p><button class="cm-retry" onClick="{{p.retryLetter}}">Try again</button></div>
   </section>
   </sc-if>
 </div>
@@ -1020,7 +1023,7 @@
 </sc-if>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"device":{"editor":"enum","options":["ipad","phone","desktop"],"default":"ipad"},"stage":{"editor":"int","min":1,"max":4,"default":4},"loading":{"editor":"boolean","default":false},"fresh":{"editor":"boolean","default":false},"child":{"editor":"boolean","default":false},"none":{"editor":"boolean","default":false},"connected":{"editor":"boolean","default":false},"unassessed":{"editor":"boolean","default":false},"letters":{"editor":"boolean","default":false},"young":{"editor":"boolean","default":false},"win":{"editor":"boolean","default":false},"$preview":{"width":1114,"height":760}}'>
+<script type="text/x-dc" data-dc-script data-props='{"device":{"editor":"enum","options":["ipad","phone","desktop"],"default":"ipad"},"stage":{"editor":"int","min":1,"max":4,"default":4},"loading":{"editor":"boolean","default":false},"fresh":{"editor":"boolean","default":false},"child":{"editor":"boolean","default":false},"none":{"editor":"boolean","default":false},"connected":{"editor":"boolean","default":false},"unassessed":{"editor":"boolean","default":false},"letters":{"editor":"boolean","default":false},"young":{"editor":"boolean","default":false},"win":{"editor":"boolean","default":false},"words":{"editor":"enum","options":["en","ru"],"default":"en"},"$preview":{"width":1114,"height":760}}'>
 // The cognitive map of draft/cognitive-map/, the author's brief, in the interface mockup's runtime: its data are the brief's,
 // synthetic — six areas fed by five modules that are not Home's —, its words in English.
 // Each area: its name, its initial, and its skills as name:state:modules[:A for an anchor skill]:prerequisites.
@@ -1118,6 +1121,11 @@ const NO_AI = {
   quota: 'Today’s tutor time is used up: the letter is written when the portrait is opened after it comes back, tomorrow at 08:00.',
   limit: 'The tutor’s AI is closed on the platform for now: the letter is written when the portrait is opened after it is back.',
   admit: 'The tutor’s AI is not open for this profile, so no letter is written.'
+};
+// A child's own card while the deployment admits no AI for their age: what the letter would be, that AI is not on, and that the numbers need none.
+const KID_NO_AI = {
+  en: { noAiTitle: 'No letter for now', noAiText: 'Once a month the tutor, which is an AI, can write how things are going. For your age, AI is not switched on here yet, so there is no letter. The numbers above are counted without AI.', noAiOpen: 'Open Skills' },
+  ru: { noAiTitle: 'Письма пока нет', noAiText: 'Раз в месяц наставник, а это ИИ, может написать, как идут дела. Для твоего возраста ИИ здесь пока не включён, поэтому письма нет. Числа выше посчитаны без ИИ.', noAiOpen: 'Открыть навыки' }
 };
 const AI_SHUT = ['quota', 'limit', 'admit'];
 // What the reading of the letter gives, the board's by default — a state that no tap makes sets the profile's own: lt, the last
@@ -1416,7 +1424,7 @@ class Component extends DCLogic {
   // first. A goal removed by hand goes to the bell, by the prop ended; one replaced by another area has no end, as api records none.
   saveGoal(area, past) {
     if (this.state.saving) return;
-    if (this.child() && !past) return this.askPin('goal', () => this.saveGoal(area, true));
+    if (this.child() && !past) return this.askPin(area ? 'goal' : 'goal-off', () => this.saveGoal(area, true));
     const was = this.state.goal, open = (x) => typeof this.props.opening === 'function' && this.props.opening(x);
     this.setState({ ab: null, pop: null, saving: true });
     open('cover');
@@ -1564,7 +1572,7 @@ class Component extends DCLogic {
     const due = this._all.filter((k) => k.st === 'R' && !k.nt).sort((a, b) => a.mw - b.mw || a.gi - b.gi)[0];
     return {
       on: S.tab === 'portrait', hasLetter: letter, empty: letters && S.tab === 'portrait' && noMonth, noAi, lost, busy,
-      noAiText: 'The tutor writes this letter with AI once a month, from the tasks of the last 28 days. ' + (NO_AI[S.cause] || ''),
+      ...(lock && S.cause === 'admit' ? KID_NO_AI[this.props.words] || KID_NO_AI.en : { noAiTitle: 'The letter needs the tutor’s AI', noAiText: 'The tutor writes this letter with AI once a month, from the tasks of the last 28 days. ' + (NO_AI[S.cause] || ''), noAiOpen: 'Open Skills' }),
       said, title: 'The tutor’s letter' + (tilesBusy ? '' : ' · ' + (writing ? MONTH_NOW : L ? L.month : MONTH_NOW)), why, retryLetter: () => this.retryLetter(),
       tilesOn: !failed, failed, retry: () => this.readPortrait(),
       tilesBusy, tilesReady: !tilesBusy, textBusy, textReady: !textBusy,
@@ -1633,7 +1641,7 @@ class Component extends DCLogic {
     const ap = P ? { name: P.name, line: STEPS[stepOf(pct(P.lvl))].n + ' · ' + pct(P.lvl) + ' of 100' + (P.prev != null ? ' · a month ago ' + pct(P.prev) : '') + ' · over ' + plural(P.tasks, 'task', 'tasks'),
       mods: P.src.map((s) => ({ c: MODS4[s.k].c, name: MODS4[s.k].name, fill: pct(s.lvl) + '%', meta: (s.t < PALE ? 'few tasks' : STEPS[stepOf(pct(s.lvl))].n) + ' · ' + s.t })),
       ft: P.ft + '%', hint: P.hint + '%', top: P.top, hard: P.hard, trap: P.trap,
-      hasGoalBtn: mine || !reached, reached: !mine && reached, reachedText: 'At “Mastery” already: a goal here would be reached at once.',
+      hasGoalBtn: mine || !reached, reached: !mine && reached, expect: !mine && !reached && !pinLock, reachedText: 'At “Mastery” already: a goal here would be reached at once.',
       goalCls: 'cm-ap-btn' + (mine ? '' : ' cm-ap-goal') + (pinLock ? ' cm-lockb' : ''), goalText, goalLabel: pinLock ? goalText.replace('★ ', '') + ', behind the PIN' : undefined,
       goalGo: () => this.saveGoal(mine ? null : P.name), openSkills: () => this.setState({ sheet: P.name, ab: null }), skills: 'Skills: ' + P.known + ' of ' + P.total } : {};
     // The filter: All modules, or the modules ticked; a tap on one while all are shown shows it alone; the last one ticked stays.
@@ -1699,7 +1707,7 @@ class Component extends DCLogic {
       // While the map is read, Next stands but takes no tap, and Remove the goal is a shape of its size: the goal is not read yet.
       busy: loading || undefined,
       nextOn, nextStr: String(nextOn), toggleNext: () => loading || this.setState({ pop: S.pop === 'next' ? null : 'next', ab: null }),
-      queue, queueSome: queue.length > 0, queueNone: !!G && pvReady && queue.length === 0, pvBusy, pvFail, retryPreview: () => this.setState({ pv: 'ready' }),
+      queue, queueSome: queue.length > 0, queueLine: pvBusy || queue.length > 0, queueNone: !!G && pvReady && queue.length === 0, pvBusy, pvFail, retryPreview: () => this.setState({ pv: 'ready' }),
       // As many shapes as the list holds, five at most.
       pvRows: ['58%', '72%', '52%', '66%', '80%'].map((w) => ({ w })),
       // Start: the engine's choice across the modules, which Main.dc.html opens as a task; one toward the goal names its area. Where the

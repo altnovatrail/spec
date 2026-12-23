@@ -20,7 +20,7 @@ The package is read through its `exports`, under `"moduleResolution": "nodenext"
 
 ## Test vectors
 
-The package carries the test vectors of the rules that the device and the eval runner share — how a history of writing folds, the groups of strokes, the crop, which strokes a box of a model snaps to and which box of a workbook a stroke fills ([the contracts' text](https://github.com/altnovatrail/spec/blob/main/contracts/README.md)) — each exported by its path, as JSON:
+The package carries the test vectors of the rules that the device and the eval runner share — how a history of writing folds, the groups of strokes, the crop, and which strokes a box of a model snaps to ([the contracts' text](https://github.com/altnovatrail/spec/blob/main/contracts/README.md)) — each exported by its path, as JSON:
 
 ```ts
 import { fromJson } from "@bufbuild/protobuf";

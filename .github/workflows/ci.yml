@@ -189,9 +189,9 @@ jobs:
   # the job Coverage. The image is the one the job Checks builds and saves: a part loads it from the
   # cache on a hit, and on a miss builds it and writes no file, so that one job saves the entry; on
   # a miss the four jobs build at once, each from the network. Each part runs even when another
-  # fails, so that a run names every failure. The part that draws the mockup's states, one file of
-  # 12 to 16 minutes on a runner, takes whichever heavy files the shard puts beside it, and so
-  # needs more than the 20 minutes the rest of the jobs keep.
+  # fails, so that a run names every failure. The shard counts files and not their time: a part takes
+  # whichever heavy files fall to it — those that draw the mockup's states, a file for each device,
+  # among them —, and so keeps more than the 20 minutes of the rest of the jobs.
   tests:
     name: Tests (${{ matrix.part }}/3)
     runs-on: ubuntu-24.04
@@ -338,13 +338,13 @@ jobs:
   # Dependabot moves both.
   secrets:
     name: Secrets
-    uses: altnovatrail/.github/.github/workflows/secrets.yml@af2e166dac9b32c0b7bbe0050a19a2840ef07e2f # v0.1.37
+    uses: altnovatrail/.github/.github/workflows/secrets.yml@45458f3ce26972fa48642bf8fc7fa1e2aaefcb8d # v0.1.38
 
   # A pull request's commits are what it checks; a push to main has been checked as one.
   dco:
     name: DCO
     if: github.event_name == 'pull_request'
-    uses: altnovatrail/.github/.github/workflows/dco.yml@af2e166dac9b32c0b7bbe0050a19a2840ef07e2f # v0.1.37
+    uses: altnovatrail/.github/.github/workflows/dco.yml@45458f3ce26972fa48642bf8fc7fa1e2aaefcb8d # v0.1.38
 
   # The Go code — spec's Go module, the module of the contracts and the modules of tools/ — by
   # the ci- recipes of the justfile, in the toolchain stage, as in every Go repository. go.yml's
@@ -356,4 +356,4 @@ jobs:
     permissions:
       contents: read
       id-token: write
-    uses: altnovatrail/.github/.github/workflows/go.yml@af2e166dac9b32c0b7bbe0050a19a2840ef07e2f # v0.1.37
+    uses: altnovatrail/.github/.github/workflows/go.yml@45458f3ce26972fa48642bf8fc7fa1e2aaefcb8d # v0.1.38

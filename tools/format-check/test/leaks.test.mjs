@@ -75,11 +75,11 @@ test("a key is searched for unless the texts of its own item show it, and a leak
   assert.deepEqual(written(rabbits), ["2 rabbits"]);
   const picture = task([anywhere({ kind: "number", key: "7" })], { statement: [{ picture: "pictures/p.png", alt: "Rows of 7 dots", width: 10, height: 10 }] });
   assert.deepEqual(written(picture), [], "the alt of a picture is seen with the item");
-  const lines = task([
-    { line: [{ text: "3 +" }, { binding: "box", check: { kind: "number", key: "3" } }, { text: "= 6" }] },
-    { line: [{ binding: "box", check: { kind: "number", key: "6" } }, { text: "- 3 = 3" }] },
+  const items = task([
+    { text: "3 + ? = 6", answer_slots: [{ binding: "zone", check: { kind: "number", key: "3" } }] },
+    { text: "? - 3 = 3", answer_slots: [{ binding: "zone", check: { kind: "number", key: "6" } }] },
   ]);
-  assert.deepEqual(written(lines), ["6"], "only an item's own line frees its key");
+  assert.deepEqual(written(items), ["6"], "only an item's own text frees its key");
   const tapped = task([{ answer_slots: [{ binding: "choice", options: ["A cat", "A dog"], check: { kind: "choice", key: "A dog" } }] }]);
   assert.deepEqual(written(tapped), []);
   const byHand = task([{ answer_slots: [{ binding: "zone", check: { kind: "choice", key: "odd", options: ["even", "odd"] } }] }]);
@@ -87,7 +87,7 @@ test("a key is searched for unless the texts of its own item show it, and a leak
   const predicate = task([anywhere({ kind: "predicate", predicate: "value > 0" })]);
   assert.deepEqual(written(predicate), []);
   assert.deepEqual(written(task([{ answer_slots: [{ binding: "widget", check: { kind: "state", predicate: "state == scene" } }] }])), [], "a state has no key");
-  const placeholder = task([{ line: [{ binding: "box", check: { kind: "number", key: "{x}" } }, { text: "and" }, { binding: "box", check: { kind: "number", key: "42" } }] }]);
+  const placeholder = task([{ answer_slots: [{ binding: "zone", check: { kind: "number", key: "{x}" } }, { binding: "zone", check: { kind: "number", key: "42" } }] }]);
   assert.deepEqual(written(placeholder), ["42"], "a key that holds a placeholder outside a template is task.placeholders', and the other keys are searched for");
 });
 
@@ -123,15 +123,10 @@ test("task.no-leaks searches the texts that the learner sees before the task is 
   const page = { manifest: { tagline: "Count every rung.", description: ["Ladders of 7 rungs.", "And stairs."] } };
   assert.deepEqual(textsShownBefore(onWidget, page), ["Count every rung.", "Ladders of 7 rungs.", "And stairs."]);
   assert.equal(leaksBefore(fixed, page), true, "the description holds the key");
-  // The leading question of the task, and the description of every solving step (app В13).
+  // The leading question of the task.
   const asked = { ...fixed, leading_question: "Is it 7?" };
   assert.ok(textsShownBefore(asked).includes("Is it 7?"));
   assert.equal(leaksBefore(asked), true, "a hint asked for gives the leading question before the first wrong answer");
-  const steps = { solvingSteps: { steps: [{ title: "Solve it", description: "Count all 7 rungs.", exit_condition: "none" }, { title: "Check", exit_condition: "none" }] } };
-  assert.ok(textsShownBefore(fixed, steps).includes("Count all 7 rungs."));
-  assert.equal(leaksBefore(fixed, steps), true, "a step's description is searched for the keys of every task");
-  // The title of a step is as open, and shown with every task, as its description is.
-  assert.equal(leaksBefore(fixed, { solvingSteps: { steps: [{ title: "Count up to 7", exit_condition: "none" }] } }), true);
   // Of an instance of a template, the paths of the pictures of its statement and solution too.
   const pictured = { ...fixed, statement: [{ text: "How many rungs?" }, { picture: "pictures/ladder-of-7.png", alt: "A ladder.", width: 1, height: 1 }], solution: [{ picture: "pictures/ladder-of-8.png", alt: "", width: 1, height: 1 }] };
   assert.ok(!textsShownBefore(pictured).includes("pictures/ladder-of-7.png"), "a task that is no template");
@@ -233,35 +228,6 @@ test("lesson.no-leaks searches the texts of a walkthrough's steps and the string
   assert.equal(lessonLeaks(labelled("7 rungs", 5), tasks("7")), true, "a scene's label holds the task's key");
   assert.equal(lessonLeaks(labelled("7 rungs", 7), tasks("7")), false, "a scene's label holds its own key");
   assert.equal(lessonLeaks(labelled("rungs", 5), tasks("7")), false, "no number in the scene");
-});
-
-// A worked example on a workbook leaks where one of its lines solves a task's (В19 modules).
-test("lesson.no-leaks searches no number in the lines of a worked example on a workbook, and finds a line that solves a task's", () => {
-  const box = (key) => ({ binding: "box", check: { kind: "number", key } });
-  const workbookTask = (line) => ({ canvas: { kind: "workbook" }, statement: [{ text: "Write the quotient and the remainder." }], items: [{ line }] });
-  const taskLine = [{ text: "17 ÷ 5 =" }, box("3"), { text: "r" }, box("2")];
-  const tasks = new Map([["remainders", [workbookTask(taskLine)]]]);
-  const lessonOf = (line, kind = "workbook") => ({ title: "Remainders", segments: [{ worked_example: { statement: [{ text: "Share the apples." }], canvas: { kind }, lines: [{ line }], demo: [{ fill: { line: 1, box: 1 } }] } }, { task: "remainders" }] });
-  const exampleLine = (q, r, text = "17 ÷ 5 =") => [{ text }, { binding: "box", value: q }, { text: "r" }, { binding: "box", value: r }];
-  // Other numbers hold 3 and 2 and no leak: the lines are searched for no number.
-  assert.equal(lessonLeaks(lessonOf(exampleLine("5", "3", "23 ÷ 4 =")), tasks), false);
-  // The task's line with its keys, by value too, and in another white space.
-  assert.equal(lessonLeaks(lessonOf(exampleLine("3", "2")), tasks), true);
-  assert.equal(lessonLeaks(lessonOf(exampleLine("3.0", "2")), tasks), true);
-  assert.equal(lessonLeaks(lessonOf(exampleLine("3", "2", "17  ÷  5 =")), tasks), true);
-  // One value off, a value out of notation, another piece, a line of another length: no leak.
-  assert.equal(lessonLeaks(lessonOf(exampleLine("3", "1")), tasks), false);
-  assert.equal(lessonLeaks(lessonOf(exampleLine("03", "2")), tasks), false);
-  assert.equal(lessonLeaks(lessonOf([{ binding: "box", value: "17" }, { binding: "box", value: "3" }, { text: "r" }, { binding: "box", value: "2" }]), tasks), false);
-  assert.equal(lessonLeaks(lessonOf(exampleLine("3", "2").slice(0, 2)), tasks), false);
-  // A task on a sheet, and a predicate, which has no key, are solved by no line.
-  assert.equal(lessonLeaks(lessonOf(exampleLine("3", "2")), new Map([["remainders", [{ ...workbookTask(taskLine), canvas: { kind: "handwriting_sheet" } }]]])), false);
-  assert.equal(lessonLeaks(lessonOf(exampleLine("3", "2")), new Map([["remainders", [workbookTask([{ text: "17 ÷ 5 =" }, { binding: "box", check: { kind: "predicate", predicate: "value == 3" } }, { text: "r" }, box("2")])]]])), false);
-  // A text piece of a line is searched for the task's leak phrases, though for no number.
-  const phrased = new Map([["remainders", [{ ...workbookTask(taskLine), leak_phrases: ["three left over"] }]]]);
-  assert.equal(lessonLeaks(lessonOf(exampleLine("5", "3", "23 ÷ 4 =")), phrased), false);
-  assert.equal(lessonLeaks(lessonOf([{ text: "with three left over:" }, { binding: "box", value: "5" }]), phrased), true);
-  assert.equal(lessonLeaks(lessonOf([{ text: "17 ÷ 5 = 3 r 2, and 23 ÷ 4 =" }, { binding: "box", value: "5" }]), tasks), false, "a number in a piece is no leak by the rule: the text says SHOULD NOT");
 });
 
 test("a task on a widget: the strings of its scene free a key they show, and a state has no key", () => {

@@ -370,7 +370,7 @@ var UI = {
     stepOf: function (n) { return 'Step ' + n + ' of 4'; }, taskOf: 'Task 1 of 4', leads: 'leads the lesson · ', doneCue: 'lesson complete',
     roles: { trap: 'Trap' }, check: 'Check', next: 'Next', nextStep: 'Next step', toFork: 'On to the Fork', toBox: 'Put it in the box',
     right: 'Correct', notYet: 'Not yet', empty: 'The sheet is empty', kept: 'Kept', choose: 'Choose', whichTrick: 'Which technique helped?',
-    removed: 'Answer removed: ', rung: 'Hint ', keptLine: function (n) { return 'You chose ' + n + '. Let’s keep it, and come back to it at the end.'; },
+    removed: 'Answer removed: ', rung: 'Hint ', keptLine: function (n) { return 'You chose ' + n + '. Now let’s find out together.'; },
     stagesTitle: 'The stages of the lesson', stagesSubAll: 'about 15 minutes · all passed', stagesSubOpen: 'about 15 minutes · go back to any passed',
     adultSub: 'Shapes to count · a 2-minute read',
     inkTap: function (fork) { return 'The sheet: the pen is scratch; tap ' + (fork ? 'one band' : 'one number'); },
@@ -405,7 +405,7 @@ var UI = {
     stepOf: function (n) { return 'Шаг ' + n + ' из 4'; }, taskOf: 'Задача 1 из 4', leads: 'ведёт урок · ', doneCue: 'урок пройден',
     roles: { trap: 'Ловушка' }, check: 'Проверить', next: 'Дальше', nextStep: 'Следующий шаг', toFork: 'К развилке', toBox: 'Приём — в шкатулку',
     right: 'Верно', notYet: 'Пока нет', empty: 'Лист пуст', kept: 'Запомнено', choose: 'Выбор', whichTrick: 'Какой приём помог?',
-    removed: 'Убран ответ: ', rung: 'Подсказка ', keptLine: function (n) { return 'Выбор — ' + n + '. Сохраним его и вернёмся к нему в конце.'; },
+    removed: 'Убран ответ: ', rung: 'Подсказка ', keptLine: function (n) { return 'Выбор — ' + n + '. Теперь разберёмся вместе.'; },
     stagesTitle: 'Этапы урока', stagesSubAll: 'около 15 минут · все пройдены', stagesSubOpen: 'около 15 минут · пройденные можно повторить',
     adultSub: 'Сосчитай фигуры · 2 минуты чтения',
     inkTap: function (fork) { return 'Лист: перо — черновик; нажми ' + (fork ? 'одну резинку' : 'одно число'); },
@@ -1290,7 +1290,7 @@ class Component extends DCLogic {
       v.segs = plain(P('Eva put four rubber bands on the pegs. A square is a rectangle too. How many bands are rectangles?', 'Ева натянула на гвоздики четыре резинки. Квадрат — тоже прямоугольник. Сколько резинок — прямоугольники?'));
       if (s.step === 1) {
         v.instr = tr(P('How many are rectangles? Tap one in the tutor’s panel — the lesson checks those bands.', 'Сколько прямоугольников? Нажми на ответ на панели наставника — эти резинки проверятся.'));
-        cue = [P('Rubber bands on a peg board! Choose how many rectangles you see. I check each band you name: its sides and its square corners.', 'Резинки на доске с гвоздиками! Выбери, сколько прямоугольников ты видишь. Я проверю каждую резинку, которую ты назовёшь: её стороны и прямые углы.')];
+        cue = [P('Rubber bands on a peg board! Choose how many rectangles you see, and those bands get checked: each side counted peg to peg, a small square in each square corner.', 'Резинки на доске с гвоздиками! Выбери, сколько прямоугольников ты видишь, и эти резинки проверятся: каждая сторона посчитана от гвоздика до гвоздика, а в каждом прямом углу — маленький квадратик.')];
         hintText = P('Look at the blue one’s corners. Are they square?', 'Посмотри на углы синей. Они прямые?');
         // Options as long as these stand a line each, on a phone too.
         v.hasChoices = true; v.choicesCaption = U.choose;

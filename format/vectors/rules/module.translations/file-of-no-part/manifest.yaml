@@ -1,5 +1,5 @@
 # The translation into Russian holds a file of a task the module does not have.
-module_format_version: "0.10"
+module_format_version: "0.11"
 id: example/with-translations
 version: "0.1.0"
 title: A module with a translation

@@ -27,8 +27,8 @@ function takesResults(task, at) {
   const [field, , list, , part, which, , inner] = at;
   if (field === "solution") return at[2] !== "picture";
   if (field === "leak_phrases") return true;
-  if (field !== "items" || part !== "check" || (list !== "answer_slots" && list !== "line")) return false;
-  const { kind } = task.items[at[1]][list][at[3]].check;
+  if (field !== "items" || part !== "check" || list !== "answer_slots") return false;
+  const { kind } = task.items[at[1]].answer_slots[at[3]].check;
   if (kind !== "number" && kind !== "fraction") return false;
   return (which === "key" && at.length === 6) || (which === "trap_values" && inner === "value" && at.length === 8);
 }

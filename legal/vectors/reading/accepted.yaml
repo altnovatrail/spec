@@ -4,7 +4,7 @@ cases:
   # The policy in force, and the terms of use a draft: the policy alone is current.
   - today: "2026-12-15"
     passport:
-      format: 3
+      format: 4
       texts:
         privacy-policy:
           place: app
@@ -47,7 +47,7 @@ cases:
   # A version in force and its next version in draft: the one in force is current.
   - today: "2026-12-15"
     passport:
-      format: 3
+      format: 4
       texts:
         privacy-policy:
           place: app
@@ -131,7 +131,7 @@ cases:
   # The release before had version 1 in force; it is here unchanged, and version 2 now in force is current.
   - today: "2026-12-15"
     passport:
-      format: 3
+      format: 4
       texts:
         privacy-policy:
           place: app
@@ -205,7 +205,7 @@ cases:
         The second wording.
     previous:
       passport:
-        format: 3
+        format: 4
         texts:
           privacy-policy:
             place: app
@@ -276,7 +276,7 @@ cases:
   # The release before had version 1 in draft: a draft may change, and come into force.
   - today: "2026-12-15"
     passport:
-      format: 3
+      format: 4
       texts:
         privacy-policy:
           place: app
@@ -336,7 +336,7 @@ cases:
         The words of this version.
     previous:
       passport:
-        format: 3
+        format: 4
         texts:
           privacy-policy:
             place: app
@@ -406,7 +406,7 @@ cases:
   # A version in force with its translation into Russian, unchanged since the release before.
   - today: "2026-12-15"
     passport:
-      format: 3
+      format: 4
       texts:
         privacy-policy:
           place: app
@@ -472,7 +472,7 @@ cases:
         Слова этой версии.
     previous:
       passport:
-        format: 3
+        format: 4
         texts:
           privacy-policy:
             place: app
@@ -550,7 +550,7 @@ cases:
   # that app shows it before it applies.
   - today: "2026-12-15"
     passport:
-      format: 3
+      format: 4
       texts:
         privacy-policy:
           place: app
@@ -594,7 +594,7 @@ cases:
   # The same part on the day version 2 applies: it is current, and nothing is next.
   - today: "2026-12-20"
     passport:
-      format: 3
+      format: 4
       texts:
         privacy-policy:
           place: app
@@ -638,7 +638,7 @@ cases:
   # becomes current that day.
   - today: "2026-12-15"
     passport:
-      format: 3
+      format: 4
       texts:
         privacy-policy:
           place: app

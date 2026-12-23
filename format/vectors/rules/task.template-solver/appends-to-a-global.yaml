@@ -16,11 +16,11 @@ template:
 statement:
   - text: "Double {a}."
 canvas:
-  kind: workbook
+  kind: handwriting_sheet
 items:
-  - line:
-      - text: "2 × {a} ="
-      - binding: box
+  - text: "2 × {a} = ?"
+    answer_slots:
+      - binding: anywhere
         check:
           kind: number
           key: "{double}"

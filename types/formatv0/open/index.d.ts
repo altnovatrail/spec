@@ -3,7 +3,7 @@
 /**
  * The open view of each part of a module, as format/README.md defines it: the type of each struct
  * the open view of a part reaches, by the name it has in formatv0, with the fields marked x-open
- * alone, of version 0.10. An open view has no check, no template and no solver; a task's has its
+ * alone, of version 0.11. An open view has no check, no template and no solver; a task's has its
  * givens and its unknown. Strings, integers and enumerations are formatv0's.
  *
  * @packageDocumentation
@@ -300,8 +300,7 @@ export interface StatementPart {
  */
 export interface Canvas {
   /**
-   * The canvas kind: a handwriting sheet, a free sheet of 1000 × 1400 units; or a workbook, lines
-   * of items with boxes for the answers.
+   * The canvas kind: a handwriting sheet, a free sheet of 1000 × 1400 units.
    */
   readonly kind: formatv0.CanvasKind;
   /**
@@ -512,55 +511,6 @@ export interface Class {
   readonly signals: readonly formatv0.Text[];
 }
 
-// The open views of the types of solving-steps.schema.json.
-
-/**
- * SolvingSteps is the open view of formatv0.SolvingSteps, the type of solving-steps.schema.json:
- * its fields marked x-open.
- *
- * The solving steps of a module, solving-steps.yaml at the root of its folder: the frame through
- * which the tutor leads a learner within a task, step by step, each with its title, what of the
- * task it gives and when it ends. Every task of the module goes through the same steps. Every field
- * is open, since the learner's app leads the steps itself.
- */
-export interface SolvingSteps {
-  /**
-   * The steps, in order, each named by its place, from 1.
-   */
-  readonly steps: readonly Step[];
-}
-
-/**
- * Step is the open view of formatv0.Step, the type of solving-steps.schema.json#/$defs/step: its
- * fields marked x-open.
- *
- * A solving step: what the learner does in it, what of the task it gives, and when it ends.
- */
-export interface Step {
-  /**
-   * What the learner does in the step, in the module's explanation language.
-   */
-  readonly title: formatv0.Text;
-  /**
-   * How to go through the step, in the module's explanation language, which the learner's app shows
-   * beside its title. Every task of the module goes through the step, so the leak check searches it
-   * for the keys of every task.
-   */
-  readonly description?: formatv0.Text;
-  /**
-   * What of the task the step gives the learner: givens, the task's givens and unknown, which the
-   * learner ticks; techniques, the task's techniques, which the server gives when the step begins.
-   * A step that gives neither leaves this field out.
-   */
-  readonly gives?: readonly formatv0.StepGives[];
-  /**
-   * When the step ends, by an event on the learner's device and with no key: givens_ticked, once
-   * the learner has ticked every given and the unknown; answer_slots_filled, once every answer slot
-   * of the task holds something of the learner's; none, when the learner moves on.
-   */
-  readonly exit_condition: formatv0.StepExitCondition;
-}
-
 // The open views of the types of reading-list.schema.json.
 
 /**
@@ -742,8 +692,8 @@ export interface Segment {
  * WorkedExample is the open view of formatv0.WorkedExample, the type of
  * lesson.schema.json#/$defs/worked_example: its fields marked x-open.
  *
- * A worked example of a lesson: no task, with no answer slots and no key. On a handwriting sheet
- * the demo shows pictures on the sheet; on a workbook it fills the boxes of the example's lines.
+ * A worked example of a lesson: no task, with no answer slots and no key. The demo shows pictures
+ * on the sheet.
  */
 export interface WorkedExample {
   /**
@@ -751,15 +701,10 @@ export interface WorkedExample {
    */
   readonly statement: readonly StatementPart[];
   /**
-   * What the author's demo is shown on: a handwriting sheet and its grid, or a workbook, the
-   * example's lines with their boxes. The learner does not write on it.
+   * What the author's demo is shown on: a handwriting sheet and its grid. The learner does not
+   * write on it.
    */
   readonly canvas: Canvas;
-  /**
-   * On a workbook: the example's lines, each with its boxes and what they hold, laid out on the
-   * page as a task's lines are.
-   */
-  readonly lines?: readonly ExampleLine[];
   /**
    * The author's demo: the parts of how the example is solved, in order, which the learner opens
    * one at a time and may hide.
@@ -768,45 +713,11 @@ export interface WorkedExample {
 }
 
 /**
- * ExampleLine is the open view of formatv0.ExampleLine, the type of
- * lesson.schema.json#/$defs/example_line: its fields marked x-open.
- *
- * A line of a worked example on a workbook.
- */
-export interface ExampleLine {
-  /**
-   * The pieces of the line, in order, a box among them at least.
-   */
-  readonly line: readonly ExampleLinePart[];
-}
-
-/**
- * ExampleLinePart is the open view of formatv0.ExampleLinePart, the type of
- * lesson.schema.json#/$defs/example_line_part: its fields marked x-open.
- *
- * A piece of a line of a worked example: a piece of text, or a box with what the demo writes in it.
- */
-export interface ExampleLinePart {
-  /**
-   * A piece of text of the line.
-   */
-  readonly text?: formatv0.Text;
-  /**
-   * A box of the line.
-   */
-  readonly binding?: string;
-  /**
-   * Of a box: what the demo writes in it when a part fills it.
-   */
-  readonly value?: formatv0.Text;
-}
-
-/**
  * DemoPart is the open view of formatv0.DemoPart, the type of lesson.schema.json#/$defs/demo_part:
  * its fields marked x-open.
  *
  * A part of the author's demo: a paragraph; a picture beside the sheet, with what it shows and its
- * size; a picture on the sheet, with what it shows and its area; or, on a workbook, a box filled.
+ * size; or a picture on the sheet, with what it shows and its area.
  */
 export interface DemoPart {
   /**
@@ -835,27 +746,6 @@ export interface DemoPart {
    * of the author's demo.
    */
   readonly area?: SheetRectangle;
-  /**
-   * Of a worked example on a workbook: the box that this part of the demo fills with its value.
-   */
-  readonly fill?: DemoFill;
-}
-
-/**
- * DemoFill is the open view of formatv0.DemoFill, the type of lesson.schema.json#/$defs/demo_fill:
- * its fields marked x-open.
- *
- * A box of a worked example's lines, by its line and its place in it.
- */
-export interface DemoFill {
-  /**
-   * The line, by its place among the example's lines, from 1.
-   */
-  readonly line: number;
-  /**
-   * The box, by its place among the boxes of the line, from 1.
-   */
-  readonly box: number;
 }
 
 /**
@@ -1402,19 +1292,17 @@ export interface Task {
    */
   readonly widget?: Widget;
   /**
-   * The items of the task, each named by its place, from 1, at most 99. On a handwriting sheet an
-   * item has answer slots; on a workbook it is a line of text and boxes.
+   * The items of the task, each named by its place, from 1, at most 99, each with its answer slots.
    */
   readonly items: readonly Item[];
   /**
-   * What the statement gives, each a short text in the module's explanation language: the chips
-   * that the learner ticks at a solving step that gives them, and what a hint asked for gives
-   * before the first answer.
+   * What the statement gives, each a short text in the module's explanation language: what a hint
+   * asked for gives before the first answer.
    */
   readonly givens?: readonly formatv0.Text[];
   /**
-   * What the task asks to find, in the module's explanation language: the chip that the learner
-   * ticks beside the givens.
+   * What the task asks to find, in the module's explanation language: what a hint asked for gives
+   * beside the givens.
    */
   readonly unknown?: formatv0.Text;
 }
@@ -1447,24 +1335,17 @@ export interface Widget {
  * Item is the open view of formatv0.Item, the type of task.schema.json#/$defs/item: its fields
  * marked x-open.
  *
- * An item of the task: on a handwriting sheet, its answer slots and what it asks; on a workbook, a
- * line of text and boxes.
+ * An item of the task: its answer slots and what it asks.
  */
 export interface Item {
   /**
-   * What the item asks, on a handwriting sheet, beside its answer slots: a) or a question.
+   * What the item asks, beside its answer slots: a) or a question.
    */
   readonly text?: formatv0.Text;
   /**
-   * The answer slots of an item on a handwriting sheet, each named by its place in the item, from
-   * 1.
+   * The answer slots of the item, each named by its place in the item, from 1.
    */
-  readonly answer_slots?: readonly AnswerSlot[];
-  /**
-   * An item of a workbook: pieces of text and boxes in order, as 7 × [ ] = 56, and at least one
-   * box. Its boxes are its answer slots, each named by its place among them, from 1.
-   */
-  readonly line?: readonly LinePart[];
+  readonly answer_slots: readonly AnswerSlot[];
 }
 
 /**
@@ -1489,23 +1370,6 @@ export interface AnswerSlot {
    * The options the learner chooses from, in the order they are shown.
    */
   readonly options?: readonly formatv0.Text[];
-}
-
-/**
- * LinePart is the open view of formatv0.LinePart, the type of task.schema.json#/$defs/line_part:
- * its fields marked x-open.
- *
- * A piece of a line: a piece of text, or a box with its check.
- */
-export interface LinePart {
-  /**
-   * A piece of the line's text.
-   */
-  readonly text?: formatv0.Text;
-  /**
-   * A box of the line, an answer slot where the learner writes the answer.
-   */
-  readonly binding?: formatv0.LinePartBinding;
 }
 
 // The open views of the types of scene-vectors.schema.json.

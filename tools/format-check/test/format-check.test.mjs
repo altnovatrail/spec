@@ -13,8 +13,6 @@ import Ajv2020 from "ajv/dist/2020.js";
 import { canonicalText } from "../canonical.mjs";
 import { checkAreasFile, checkIconsFile, contrastWithWhite, lessonRuleBreaches } from "../cases.mjs";
 import { checkFormat } from "../main.mjs";
-import { hasPage, pageOf, usePage } from "../page.mjs";
-import { readModuleFile } from "../yaml.mjs";
 import { exampleBreaches, fixedSetBreaches, versionProblem } from "../module.mjs";
 import { differenceOf, openViewOf } from "../openview.mjs";
 
@@ -102,7 +100,7 @@ test("the base fixture is green, and its invalid examples pin how ajv names an e
   try {
     const { errors, stats } = checkFormat(root);
     assert.deepEqual(errors, []);
-    assert.deepEqual(stats, { schemas: 8, examples: 15, vectors: 26, rules: 25, openViews: 1, verdicts: 1, leaks: 1, sceneKeys: 0, marks: 0, checks: 0, taps: 0, random: 1, templates: 1, tiers: 0, pages: 0, packages: 0, indexes: 0, versions: 0, translations: 0 });
+    assert.deepEqual(stats, { schemas: 8, examples: 15, vectors: 26, rules: 25, openViews: 1, verdicts: 1, leaks: 1, sceneKeys: 0, marks: 0, checks: 0, taps: 0, random: 1, templates: 1, tiers: 0, packages: 0, indexes: 0, versions: 0, translations: 0 });
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
@@ -817,6 +815,13 @@ test("the lessons of a case laid out as a module are checked against lesson.no-l
   );
 });
 
+test("a case of a rule between the parts of a module is a folder, never a file, which would go unchecked", () => {
+  expectEach(
+    [["format/README.md", "| `sample.known-tag` |", "| `task.known-band` | A rule between parts. |\n| `sample.known-tag` |"], ["format/vectors/rules/task.known-band/a-case.yaml", null, "id: seven\n"]],
+    [/task\.known-band\/a-case\.yaml:0: a case of task\.known-band is a folder laid out as a module, <case>\/: the rule spans the parts of a module$/, /README\.md:\d+: task\.known-band has no test vectors/],
+  );
+});
+
 // The vectors of the leak check.
 
 const LEAK = "format/vectors/leaks/whole-number.yaml";
@@ -933,8 +938,8 @@ test("spec passes over what a solver's results hold, until a vector gives them",
   assert.deepEqual(errorsOf([example(solvedTask(`check: {kind: number, key: "{twice}"${trapOfFour}}`))]), [], "a trap value against a key that only the solver knows");
   expectOnly([example(solvedTask('check: {kind: number, key: "{twice}", trap_values: [{value: "{a}", trap: off-by-one}, {value: "{a}", trap: off-by-one}]}'))], /solved\.yaml:0: breaks task\.trap-values, on the instance a = 1$/);
   expectOnly([example(solvedTask('check: {kind: number, key: "{a}", trap_values: [{value: "{twice}", trap: off-by-one}, {value: "{a}", trap: off-by-one}]}'))], /solved\.yaml:0: breaks task\.trap-values, on the instance a = 1$/);
-  const shown = solvedTask('check: {kind: number, key: "{twice}"}').replace("  - answer_slots:\n      - binding: anywhere\n        check", '  - line:\n      - text: "= {twice}"\n      - binding: box\n        check');
-  expectOnly([example(shown)], /solved\.yaml:0: breaks task\.placeholders, #\/items\/0\/line\/0\/text: \{twice\} is a result of the solver, which stands only in a key/);
+  const shown = solvedTask('check: {kind: number, key: "{twice}"}').replace("  - answer_slots:\n      - binding: anywhere\n        check", '  - text: "= {twice}"\n    answer_slots:\n      - binding: anywhere\n        check');
+  expectOnly([example(shown)], /solved\.yaml:0: breaks task\.placeholders, #\/items\/0\/text: \{twice\} is a result of the solver, which stands only in a key/);
 });
 
 test("the vectors of templates are files, and need the schema of such vectors", () => {
@@ -1189,6 +1194,23 @@ function realErrorsWith(change) {
   }
 }
 
+test("the modules of the examples and of the vectors are held to the rules between parts that no case of theirs shows", () => {
+  const example = "format/examples/module/valid/with-tasks";
+  const version = `${VERSIONS}/task-added/module`;
+  const rungs = /\nrung_templates: .*\n/;
+  const errors = realErrorsWith((root) => {
+    fs.rmSync(path.join(root, example, "media/pictures/dots-3-by-3.png"));
+    const file = path.join(root, version, "manifest.yaml");
+    const text = fs.readFileSync(file, "utf8");
+    assert.match(text, rungs);
+    fs.writeFileSync(file, text.replace(rungs, "\n"));
+  });
+  assert.deepEqual(errors, [
+    `${example}/tasks/dots-in-rows.yaml:0: breaks task.known-pictures, #/statement/1/picture: pictures/dots-3-by-3.png is no file of the module in media/`,
+    `${version}/manifest.yaml:0: breaks manifest.rung-templates, #: the module has a task, and the manifest no rung_templates`,
+  ]);
+});
+
 test("on spec's own vectors, a digest is of the open view of its instance, and of its task's", () => {
   // Two attempts of one template whose instances differ in what is open: swapping their digests is
   // found on each, so the digest is the instance's, not the template's.
@@ -1215,7 +1237,8 @@ test("a vector of packages gives the results of a solver on every instance, and 
   assert.deepEqual(realErrorsOf([[solver, first, ""]]), ["format/vectors/packages/with-solver/package.yaml:0: the results of the solver of number-thought-of are given for 34 instances, and it has 35"]);
   assert.deepEqual(realErrorsOf([[solver, first, first.replace("        sweets: 10\n", "")]]), ["format/vectors/packages/with-solver/package.yaml:0: the results of the solver of number-thought-of are not all given on instance 0: each of sweets is"]);
   // A wrong result is the vector's: spec cannot tell it, but the digests that pin the server part can.
-  const digests = [/with-solver\/package\.yaml:0: inventory is not the inventory of the module: they differ at #\/inventory\/server_part\/digest/, /with-solver\/package\.yaml:0: the digest of the package is sha256:[0-9a-f]{64}, not sha256:7a017735/];
+  const own = fs.readFileSync(path.join(spec, solver), "utf8").match(/^digest: "?(sha256:[0-9a-f]{64})/m)[1];
+  const digests = [/with-solver\/package\.yaml:0: inventory is not the inventory of the module: they differ at #\/inventory\/server_part\/digest/, new RegExp(`with-solver/package\\.yaml:0: the digest of the package is sha256:[0-9a-f]{64}, not ${own}`)];
   expectEachOf(realErrorsOf([[solver, first, first.replace("sweets: 10", "sweets: 11")]]), digests);
   // A result that makes its instance break a rule of a task: a key of 5 is the trap value before_ben.
   expectEachOf(realErrorsOf([[solver, first, first.replace("sweets: 10", "sweets: 5")]]), [...digests, /with-solver\/package\.yaml:0: the instance left = 2, to_ben = 3 of number-thought-of, with the results of its solver that the vector gives, breaks task\.trap-values/]);
@@ -1414,7 +1437,10 @@ test("a vector of versions holds module/, published/ and version.yaml, and every
   assert.deepEqual(realErrorsWith((root) => fs.rmSync(path.join(root, at("title-changed"), "published/1.0.0"), { recursive: true })), [`${at("title-changed")}/published:0: published/ holds a folder for each published version of the module, at least one`]);
   assert.deepEqual(realErrorsWith((root) => fs.renameSync(path.join(root, at("title-changed"), "published/1.0.0"), path.join(root, at("title-changed"), "published/0.9.0"))), [`${at("title-changed")}/published/0.9.0:0: holds the version 1.0.0: a folder of published/ is named by the version it holds`]);
   assert.deepEqual(realErrorsOf([[`${at("title-changed")}/published/1.0.0/manifest.yaml`, "id: example/versions", "id: example/other"]]), [`${at("title-changed")}/published/1.0.0:0: is a version of example/other, and module/ of example/versions: every version of a case is of one module`]);
-  const solver = realErrorsWith((root) => fs.cpSync(path.join(root, "format/vectors/packages/with-solver/module/tasks"), path.join(root, at("task-added"), "module/tasks"), { recursive: true }));
+  const solver = realErrorsWith((root) => {
+    fs.rmSync(path.join(root, at("task-added"), "module"), { recursive: true });
+    fs.cpSync(path.join(root, "format/vectors/packages/with-solver/module"), path.join(root, at("task-added"), "module"), { recursive: true });
+  });
   assert.deepEqual(solver, [`${at("task-added")}/module:0: the template number-thought-of has a solver: spec runs none, so a module of a vector of versions has no solver`]);
   assert.deepEqual(realErrorsWith((root) => fs.rmSync(path.join(root, "format/schemas/version-vector.schema.json"))), [`${VERSIONS}:0: no schema version-vector.schema.json for the vectors of versions of a module`]);
 });
@@ -1464,47 +1490,18 @@ test("task_picture_path is media_path for pictures, with placeholders after a -"
   for (const text of ["pictures/{total}-apples.png", "pictures/split{total}.png", "pictures/split--3.png", "pictures/split-{Total}.png", "sound-{a}.mp3"]) assert.ok(!takes(text), text);
 });
 
-// The page of a workbook: the fixture takes spec's own page.yaml, its two schemas and two of its
-// vectors, a page and a refusal, which refer to no other schema.
-const PAGE_FROM = (file) => fs.readFileSync(path.join(spec, "format", file), "utf8");
-const pageFixture = () => [
-  ["format/schemas/page.schema.json", null, PAGE_FROM("schemas/page.schema.json").replace(/\/format\/[0-9]+\.[0-9]+\//, "/format/0.1/")],
-  ["format/schemas/page-vector.schema.json", null, PAGE_FROM("schemas/page-vector.schema.json").replace(/\/format\/[0-9]+\.[0-9]+\//, "/format/0.1/")],
-  ["format/page.yaml", null, PAGE_FROM("page.yaml")],
-  ["format/vectors/pages/times-ten.yaml", null, PAGE_FROM("vectors/pages/times-ten.yaml")],
-  ["format/vectors/pages/huge-piece.yaml", null, PAGE_FROM("vectors/pages/huge-piece.yaml")],
-];
-
-test("the page: page.yaml, its schema, and the vectors of the page laid out by it", () => {
-  const root = trialCopy(pageFixture());
-  try {
-    const { errors, stats } = checkFormat(root);
-    assert.deepEqual(errors, []);
-    assert.deepEqual([stats.schemas, stats.pages], [10, 2]);
-  } finally {
-    fs.rmSync(root, { recursive: true, force: true });
-  }
-  const times = "format/vectors/pages/times-ten.yaml";
-  expectOnly([...pageFixture(), [times, "bottom: 668", "bottom: 669"]], /times-ten\.yaml:0: the page is not the one that the format lays out: they differ at #\/bottom/);
-  expectOnly([...pageFixture(), [times, "left: 201", "left: 202"]], /times-ten\.yaml:0: the page is not the one that the format lays out: they differ at #\/page\/0\/line\/1\/left/);
-  expectOnly([...pageFixture(), ["format/vectors/pages/huge-piece.yaml", "no_room_at: 0", "no_room_at: 1"]], /huge-piece\.yaml:0: the page has no room at item 0, from 0, and the vector says 1/);
-  expectOnly([...pageFixture(), ["format/vectors/pages/empty.yaml", null, "items: []\nbottom: 40\npage: []\n"]], /empty\.yaml:0: does not pass the schema of page vectors: minItems at #\/items/);
-  expectOnly([...pageFixture(), ["format/vectors/pages/folder/case.yaml", null, "a: 1\n"]], /pages\/folder:0: a vector of the page is a file, <case>\.yaml/);
-  expectOnly([...pageFixture(), ["format/schemas/page-vector.schema.json", "", null]], /^format\/vectors\/pages:0: no schema page-vector\.schema\.json for the vectors of the page/);
-  expectEach([...pageFixture(), ["format/page.yaml", "most_items: 99", "most_items: 0"]], [/^format\/page\.yaml:0: does not pass the schema of the page: minimum at #\/most_items/, /^format\/vectors\/pages:0: the vectors of the page are laid out by format\/page\.yaml, which this run has not/]);
-  expectEach([...pageFixture(), ["format/page.yaml", "", null]], [/^format\/page\.yaml:0: the numbers and widths of the workbook's page are missing/, /^format\/vectors\/pages:0: the vectors of the page are laid out by format\/page\.yaml, which this run has not/]);
-  expectOnly([...pageFixture().filter(([file]) => !file.startsWith("format/vectors/") && !file.includes("page-vector")), ["format/schemas/page.schema.json", "", null]], /^format\/page\.yaml:0: no schema page\.schema\.json for the numbers and widths of the page/);
-});
+// A file of spec's own format/, which a fixture takes as it is.
+const FROM_SPEC = (file) => fs.readFileSync(path.join(spec, "format", file), "utf8");
 
 // The closed list of areas: the fixture takes spec's own areas.yaml and its schema, and the enums
 // area and subject of spec's own common.
-const SPEC_COMMON = JSON.parse(PAGE_FROM("schemas/common.schema.json"));
+const SPEC_COMMON = JSON.parse(FROM_SPEC("schemas/common.schema.json"));
 const AREAS_FILE = "format/areas.yaml";
 const AREAS_SCHEMA = "format/schemas/areas.schema.json";
 const areasFixture = () => [
   commonSchema((schema) => Object.assign(schema.$defs, { area: SPEC_COMMON.$defs.area, subject: SPEC_COMMON.$defs.subject })),
-  [AREAS_SCHEMA, null, PAGE_FROM("schemas/areas.schema.json").replace(/\/format\/[0-9]+\.[0-9]+\//, "/format/0.1/")],
-  [AREAS_FILE, null, PAGE_FROM("areas.yaml")],
+  [AREAS_SCHEMA, null, FROM_SPEC("schemas/areas.schema.json").replace(/\/format\/[0-9]+\.[0-9]+\//, "/format/0.1/")],
+  [AREAS_FILE, null, FROM_SPEC("areas.yaml")],
 ];
 
 test("the areas: areas.yaml, its schema, and every area and subject of common in it", () => {
@@ -1538,8 +1535,8 @@ const ICONS_FILE = "format/icons.yaml";
 const ICONS_SCHEMA = "format/schemas/icons.schema.json";
 const iconsFixture = () => [
   commonSchema((schema) => Object.assign(schema.$defs, { glyph: SPEC_COMMON.$defs.glyph, colour: SPEC_COMMON.$defs.colour })),
-  [ICONS_SCHEMA, null, PAGE_FROM("schemas/icons.schema.json").replace(/\/format\/[0-9]+\.[0-9]+\//, "/format/0.1/")],
-  [ICONS_FILE, null, PAGE_FROM("icons.yaml")],
+  [ICONS_SCHEMA, null, FROM_SPEC("schemas/icons.schema.json").replace(/\/format\/[0-9]+\.[0-9]+\//, "/format/0.1/")],
+  [ICONS_FILE, null, FROM_SPEC("icons.yaml")],
 ];
 
 test("the icons: icons.yaml, its schema, and every glyph and colour of common in it", () => {
@@ -1573,49 +1570,9 @@ test("the icons: icons.yaml, its schema, and every glyph and colour of common in
   assert.equal(contrastWithWhite("#767676").toFixed(2), "4.54");
 });
 
-test("pageOf lays out no page without a table, and the table reads code points and ranges", () => {
-  usePage(null);
-  assert.equal(hasPage(), false);
-  assert.throws(() => pageOf([{ line: [{ text: "1 + 1 =" }, { binding: "box" }] }]), /lays out no page without format\/page\.yaml/);
-  const table = readModuleFile(fs.readFileSync(path.join(spec, "format", "page.yaml"))).value;
-  usePage(table);
-  assert.equal(hasPage(), true);
-  // A page of nothing; a box alone; a line of one word wider than the page, broken by its clusters.
-  assert.deepEqual(pageOf([]), { page: { items: [], bottom: 40 } });
-  assert.equal(pageOf([{ line: [{ binding: "box" }] }]).page.bottom, 140);
-  const long = pageOf([{ line: [{ text: "w".repeat(200) }, { binding: "box" }] }]).page;
-  assert.ok(long.items[0].line.filter((part) => part.text).length > 1, "the word is broken between its clusters");
-  // Twenty rows of short items fill the page; the row after them has no room.
-  assert.equal(pageOf(Array.from({ length: 21 }, () => ({ line: [{ text: "x =" }, { binding: "box" }] }))).noRoomAt, 20);
-  usePage(null);
-});
-
-test("a worked example on a workbook fills each box of its lines once, and its lines and values fit the page", () => {
-  const lessonOf = (fills, lines = [[{ text: "23 ÷ 4 =" }, { binding: "box", value: "5" }, { text: "r" }, { binding: "box", value: "3" }]], kind = "workbook") => ({
-    segments: [{ worked_example: { canvas: { kind }, lines: lines.map((line) => ({ line })), demo: [{ text: "Count." }, ...fills.map(([line, box]) => ({ fill: { line, box } }))] } }],
-  });
-  // Each line takes a row of its own, and the page holds ten such rows.
-  const long = Array.from({ length: 11 }, (_, n) => [{ text: `Share ${23 + n} apples into heaps of four; the apples left over are` }, { binding: "box", value: "1" }]);
-  usePage(readModuleFile(fs.readFileSync(path.join(spec, "format", "page.yaml"))).value);
-  try {
-    assert.deepEqual([...lessonRuleBreaches(lessonOf([[1, 2], [1, 1]]))], []);
-    assert.match(lessonRuleBreaches(lessonOf([[1, 1], [1, 1], [1, 2]])).get("lesson.example-fills"), /box 1 of line 1 is filled 2 times/);
-    assert.match(lessonRuleBreaches(lessonOf([[1, 1], [1, 2], [2, 1]])).get("lesson.example-fills"), /a fill names box 1 of line 2, which the example has not/);
-    assert.match(lessonRuleBreaches(lessonOf([[1, 1]])).get("lesson.example-fills"), /box 2 of line 1 is filled 0 times/);
-    assert.match(lessonRuleBreaches(lessonOf(long.map((_, n) => [n + 1, 1]), long)).get("lesson.workbook-page"), /line 11 of the example has no room on the page/);
-    // A value wider than its box, 100 units at the type size 30.
-    assert.deepEqual([...lessonRuleBreaches(lessonOf([[1, 1]], [[{ text: "7 × 8 =" }, { binding: "box", value: "56" }]]))], []);
-    assert.match(lessonRuleBreaches(lessonOf([[1, 1]], [[{ text: "Left over:" }, { binding: "box", value: "three apples" }]])).get("lesson.workbook-page"), /the value "three apples" is wider than its box/);
-    // The first breach of a lesson is the one named, segment by segment.
-    const two = { segments: [...lessonOf([[1, 1]]).segments, ...lessonOf([[1, 1], [1, 2], [2, 1]]).segments] };
-    assert.match(lessonRuleBreaches(two).get("lesson.example-fills"), /^#\/segments\/0: /);
-    // A worked example on a sheet, and a lesson without one, break neither rule.
-    assert.deepEqual([...lessonRuleBreaches({ segments: [{ worked_example: { canvas: { kind: "handwriting_sheet" }, demo: [{ text: "Count." }] } }, { task: "t" }] })], []);
-    assert.deepEqual([...lessonRuleBreaches({})], []);
-  } finally {
-    usePage(null);
-  }
-  assert.deepEqual([...lessonRuleBreaches(lessonOf(long.map((_, n) => [n + 1, 1]), long))], [], "without page.yaml the page is not checked");
+test("a lesson with no interactive segment breaks none of the rules checked on its file alone", () => {
+  assert.deepEqual([...lessonRuleBreaches({ segments: [{ worked_example: { canvas: { kind: "handwriting_sheet" }, demo: [{ text: "Count." }] } }, { task: "t" }] })], []);
+  assert.deepEqual([...lessonRuleBreaches({})], []);
 });
 
 // A fixed set and a course, on spec's real format/.
@@ -1652,7 +1609,8 @@ test("an example is a task of the module, no template and with no age categories
 test("a course: its examples pass its schema and its rule, its vectors break the rule, and it names the version in VERSION", () => {
   const example = "format/examples/course/valid/olympiad-tasks.yaml";
   assert.deepEqual(realErrorsOf([[example, "  - grade: 2\n", "  - grade: 1\n"]]), [`${example}:0: breaks course.grades, #/grades/1: grade 1 stands after grade 1, and the grades stand in ascending order, each once`]);
-  assert.deepEqual(realErrorsOf([[example, 'module_format_version: "0.10"', 'module_format_version: "0.4"']]), [`${example}:0: names the format version 0.4: it names 0.10, as format/VERSION has it, or it breaks manifest.format-version`]);
+  const version = fs.readFileSync(path.join(spec, "format/VERSION"), "utf8").trim();
+  assert.deepEqual(realErrorsOf([[example, `module_format_version: "${version}"`, 'module_format_version: "0.4"']]), [`${example}:0: names the format version 0.4: it names ${version}, as format/VERSION has it, or it breaks manifest.format-version`]);
   const vector = "format/vectors/rules/course.grades/module-twice.yaml";
   assert.deepEqual(realErrorsOf([[vector, "module: example/early-grades\n  - grade: 2\n    module: example/early-grades", "module: example/early-grades\n  - grade: 2\n    module: example/later-grades"]]), [`${vector}:0: breaks no course.grades`]);
   assert.deepEqual(realErrorsOf([[vector, "title: A course\n", ""]]), [`${vector}:0: does not pass the schema of course: required at #: must have required property 'title'`]);
@@ -1681,15 +1639,20 @@ test("a vector of checks gives the outcome of its check, and one of taps where e
     [`${taps}/a-thing-inside-a-named-basket.yaml`, "  - {id: apple,", "  - {id: basket,"],
     [`${taps}/a-narrow-gap-beside-its-beads.yaml`, "{at: [20, 15], lands: place-1}", "{at: [20, 15], lands: gap-1-2}"],
     [`${taps}/only-the-gaps-take-a-bar.yaml`, "{at: [26, 15], lands: gap-1-2}", "{at: [21.1, 15], lands: gap-1-2}"],
+    [`${taps}/a-narrow-gap-on-a-phone.yaml`, "scale: 0.5\n", ""],
+    [`${taps}/neighbours-on-a-phone.yaml`, "{at: [150, 20]}", "{at: [144.8, 20], lands: gap-3-4}"],
   ]);
   assert.deepEqual(errors, [
     `${checks}/a-bar-in-the-wrong-gap.yaml:0: gap-2-3 stands twice among stayed and marks, and a place holds one mark`,
     `${checks}/a-single-choice-right.yaml:0: the check gives laid [], not undefined`,
     `${checks}/a-single-choice-right.yaml:0: the check gives verdict "right", not "empty"`,
     `${taps}/a-narrow-gap-beside-its-beads.yaml:0: a tap at [20,15] lands on place-1, not gap-1-2`,
+    `${taps}/a-narrow-gap-on-a-phone.yaml:0: a tap at [15,15] lands on nothing, not gap-1-2`,
+    `${taps}/a-narrow-gap-on-a-phone.yaml:0: a tap at [51,15] lands on nothing, not gap-1-2`,
     `${taps}/a-part-inside-a-named-one.yaml:0: a tap at [120,30] lands on apple, which tap_on does not name`,
     `${taps}/a-thing-inside-a-named-basket.yaml:0: tap_on names apple, which is no part of the vector`,
     `${taps}/a-thing-inside-a-named-basket.yaml:0: the part basket is named twice`,
+    `${taps}/neighbours-on-a-phone.yaml:0: a tap at [144.8,20] lands elsewhere with a target of 59.4, 1 percent off 60: a case stands clear of it`,
     `${taps}/only-the-gaps-take-a-bar.yaml:0: a tap at [21.1,15] lands elsewhere with a target of 23.76, 1 percent off 24: a case stands clear of it`,
     `${taps}/two-middles-as-near.yaml:0: tap_on names dot-3, which is no part of the vector`,
   ]);

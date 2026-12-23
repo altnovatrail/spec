@@ -1,7 +1,7 @@
 # Synthetic: no learner's data. IDs, times and values are made up. An adult's correction of a module's
 # level in the evidence log, and an open attempt of a task from paper, without the model's hidden
 # solution and answer.
-format: 13
+format: 14
 profile_id: "p-2"
 owner: false
 pseudonym: "Orbit"
@@ -12,9 +12,8 @@ presentation_style:
   voicing:
     enabled: false
     speed: "normal"
-default_mode: "by_steps"
 hint_mode: "show_where"
-ask_before_showing: false
+answer_by_tap: false
 active_on: "2026-11-10"
 consent:
   consent_id: "consent-1"
@@ -35,6 +34,7 @@ paper_attempts:
     begun_at: "2026-11-18T16:06:00Z"
     last_action_at: "2026-11-18T16:12:00Z"
     wrong_answers: 1
+    rungs_raised: 0
     rungs:
       - rung: 1
         source: "model"
@@ -86,7 +86,14 @@ state:
   last_seq: 0
   modules: []
 works: []
-work_storage: false
 storage_consents: []
-problem_reports: []
+problem_reports:
+  - report_id: "report-2"
+    attempt_id: "attempt-7"
+    reply: "check"
+    words: "Look at the tens once more."
+    kind: "wrong"
+    text: "The tens are right, and the ones are not."
+    reported_at: "2026-11-18T16:12:00Z"
+    review_by: "2026-11-21T16:12:00Z"
 quota_counters: []

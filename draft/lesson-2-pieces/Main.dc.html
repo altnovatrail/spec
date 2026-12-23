@@ -385,11 +385,11 @@ var FIGS = SET.map(function (p) { return p.part; });
 var W = {
   en: {
     riddle: { stmt: 'Some tiles are missing from the floor of Nina’s dolls’ house. Which piece fills the hole?', instr: 'Tap the piece you think fills the hole.',
-      cue: 'My dolls’ floor has a hole! Which piece fills it? Just try — there is no score for this one.', hint: 'Count the squares of the hole. Which pieces have as many?',
-      kept: function (x) { return 'You chose ' + x + '. Let’s keep it, and come back to it at the end.'; } },
+      cue: 'The dolls’ floor has a hole! Which piece fills it? Just try — there is no score for this one.', hint: 'Count the squares of the hole. Which pieces have as many?',
+      kept: function (x) { return 'You chose ' + x + '. Now let’s find out together.'; } },
     key: { stmt: 'Nina makes a boat for her dolls from two of these pieces. A piece may be turned round, but not turned over. Which two pieces make the boat?',
       steps: [
-        { instr: 'Tap each square of the boat as you count it.', cue: 'First count the boat. Tap each square as you say its number, and I’ll cross it out.', hint: 'Start at this corner and go along each row, as you read.' },
+        { instr: 'Tap each square of the boat as you count it.', cue: 'First count the boat. Tap each square as you say its number, and it is crossed out.', hint: 'Start at this corner and go along each row, as you read.' },
         { instr: 'Tap each piece that no other piece makes up to 10.', cue: 'Now count each piece. Two pieces must make 10 together. Cross out a piece that no other piece makes up to 10.', hint: 'A has 3 squares. Which piece has the 7 that would make 10?' },
         { instr: 'Tap the two pieces that make the boat.', cue: 'Two pairs make 10: B and D, and C and F. Which pair makes the boat? Lay them on it in your mind.', hint: 'Lay B on the boat in your mind. Do the squares left make a line, like D?' },
         { instr: 'Tap C, tap it again to turn it, then tap a square. Then F.', cue: 'Now lay them on the boat, as you would draw them in your notebook: tap a piece, turn it with more taps, then tap a square.', hint: 'Turn C until it stands three squares tall.' }
@@ -431,10 +431,10 @@ var W = {
   ru: {
     riddle: { stmt: 'В полу кукольного домика Нины не хватает плиток. Какая фигурка закроет дырку?', instr: 'Нажми на фигурку, которая, по-твоему, закроет дырку.',
       cue: 'В полу у кукол дырка! Какая фигурка её закроет? Просто попробуй — здесь нет оценки.', hint: 'Посчитай клетки дырки. У каких фигурок их столько же?',
-      kept: function (x) { return 'Твой выбор — ' + x + '. Запомним его и вернёмся к нему в конце.'; } },
+      kept: function (x) { return 'Твой выбор — ' + x + '. Теперь разберёмся вместе.'; } },
     key: { stmt: 'Нина складывает лодку для кукол из двух этих фигурок. Фигурку можно поворачивать, но не переворачивать. Какие две фигурки составят лодку?',
       steps: [
-        { instr: 'Нажимай на каждую клетку лодки, когда считаешь её.', cue: 'Сначала посчитай лодку. Нажимай на каждую клетку, когда называешь её номер, а я её зачеркну.', hint: 'Начни с этого угла и иди по каждому ряду, как читаешь.' },
+        { instr: 'Нажимай на каждую клетку лодки, когда считаешь её.', cue: 'Сначала посчитай лодку. Нажимай на каждую клетку, когда называешь её номер, — она зачеркнётся.', hint: 'Начни с этого угла и иди по каждому ряду, как читаешь.' },
         { instr: 'Нажми на каждую фигурку, которую никакая другая не дополнит до 10.', cue: 'Теперь посчитай каждую фигурку. Две фигурки вместе должны дать 10. Вычеркни фигурку, которую никакая другая не дополнит до 10.', hint: 'У A 3 клетки. У какой фигурки есть 7, чтобы стало 10?' },
         { instr: 'Нажми на две фигурки, из которых сложится лодка.', cue: '10 дают две пары: B и D, C и F. Какая пара составит лодку? Приложи их к ней в уме.', hint: 'Приложи B к лодке в уме. Оставшиеся клетки — линия, как D?' },
         { instr: 'Нажми на C, нажми ещё раз, чтобы повернуть, потом нажми на клетку. Потом F.', cue: 'Теперь положи их на лодку, как нарисовал бы в тетради: нажми на фигурку, поверни её ещё нажатиями, потом нажми на клетку.', hint: 'Поворачивай C, пока она не встанет в три клетки высотой.' }

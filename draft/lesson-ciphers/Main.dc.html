@@ -984,7 +984,7 @@ class Component extends DCLogic {
       s.ok = !!s.pick1;
       // app's lines in the interface's language, the word named by its text.
       s.verdict = s.pick1 === 'unsure' ? { kind: 'keep', title: 'Хорошо', text: 'Пока неясно? Ничего страшного — разберёмся вместе.' }
-        : (s.pick1 ? { kind: 'keep', title: 'Запомнено', text: 'Выбор — ' + WORD[s.pick1] + '. Сохраним его и вернёмся к нему в конце.' } : null);
+        : (s.pick1 ? { kind: 'keep', title: 'Запомнено', text: 'Выбор — ' + WORD[s.pick1] + '. Теперь разберёмся вместе.' } : null);
     }
     if (s.stage === 'recog') {
       var WHY = ['That one adds shapes that stand for numbers — it is A row is a level balance.', '', 'That one has a part that comes back again and again — it is What comes next.'];
@@ -1101,9 +1101,9 @@ class Component extends DCLogic {
     if (s.stage === 'key') {
       var stp = s.step;
       var KS = [
-        { role: 'Заметить', stmt: 'Fin sends Tom a note in code. Use the key. What does the note say?', instr: 'Tap the line of the key with the note’s first shape.', cue: 'Fin the fish sent me a note in code! The key says which shape stands for which letter. Where is the note’s first shape in the key? Tap its line.', hint: 'Point at this shape. Where is the same shape in the key?' },
+        { role: 'Заметить', stmt: 'Fin sends Tom a note in code. Use the key. What does the note say?', instr: 'Tap the line of the key with the note’s first shape.', cue: 'Fin the fish sent Tom a note in code! The key says which shape stands for which letter. Where is the note’s first shape in the key? Tap its line.', hint: 'Point at this shape. Where is the same shape in the key?' },
         { role: 'Проба', stmt: 'Fin sends Tom a note in code. Use the key. What does the note say?', instr: 'Tap the slot under a shape, then its line in the key. Fill every slot.', cue: 'F! Now read the whole note: tap the slot under each shape, then the line of the key with the same shape — its letter goes in the slot.', hint: 'Point and say: which letter is this shape?' },
-        { role: 'Вывод', stmt: 'Tom writes back DISH. Which strip writes DISH in the code?', instr: 'Tap the strip that writes DISH.', cue: 'FISH! I’ll write back DISH. Which of my strips writes DISH in the code? Tap it.', hint: 'Which shape stands for D? Which strip starts with it?' },
+        { role: 'Вывод', stmt: 'Tom writes back DISH. Which strip writes DISH in the code?', instr: 'Tap the strip that writes DISH.', cue: 'FISH! Tom writes back DISH. Which of his strips writes DISH in the code? Tap it.', hint: 'Which shape stands for D? Which strip starts with it?' },
         { role: 'Запись', stmt: 'Fin answers SHIP. Write SHIP in the code.', instr: 'Tap the slot under a letter, then its line in the key.', cue: 'Fin answers SHIP! Now like in your notebook: write SHIP in the code. Tap the slot under each letter, then the line of the key with that letter.', hint: 'Find P in the key. Which heart is beside it?' }
       ];
       var ks = KS[stp - 1];
@@ -1119,7 +1119,7 @@ class Component extends DCLogic {
       v.segs = plain('Rain smudged one shape of Tom’s note. Which word could it be?');
       if (s.step === 1) {
         v.instr = 'Which word do you try? Tap it in the tutor’s panel.';
-        cue = ['Oh no, rain smudged my note! Which word do you try? Choose — I’ll lay its shapes under the note.'];
+        cue = ['Oh no, rain smudged Tom’s note! Which word do you try? Choose — its shapes are laid under the note.'];
         hintText = 'Lay each word’s shapes under the note in your head. Where do they differ?';
         v.hasChoices = true; v.choicesCaption = 'Выбор';
         v.choicesDir = 'row'; v.choiceFlex = '1'; v.choiceAlign = 'center';

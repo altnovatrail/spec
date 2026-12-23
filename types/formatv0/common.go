@@ -242,8 +242,7 @@ type TaskPicturePath string
 //
 // A canvas: its kind, and the grid of a handwriting sheet.
 type Canvas struct {
-	// The canvas kind: a handwriting sheet, a free sheet of 1000 × 1400 units; or a workbook, lines
-	// of items with boxes for the answers.
+	// The canvas kind: a handwriting sheet, a free sheet of 1000 × 1400 units.
 	Kind CanvasKind `json:"kind"`
 	// The grid of a handwriting sheet: squares, lines or dots; squares unless given.
 	//
@@ -257,14 +256,12 @@ type Canvas struct {
 
 // CanvasKind is the type of common.schema.json#/$defs/canvas/properties/kind.
 //
-// The canvas kind: a handwriting sheet, a free sheet of 1000 × 1400 units; or a workbook, lines of
-// items with boxes for the answers.
+// The canvas kind: a handwriting sheet, a free sheet of 1000 × 1400 units.
 type CanvasKind string
 
 // The values of CanvasKind.
 const (
 	CanvasKindHandwritingSheet CanvasKind = "handwriting_sheet"
-	CanvasKindWorkbook         CanvasKind = "workbook"
 )
 
 // CanvasGrid is the type of common.schema.json#/$defs/canvas/properties/grid.

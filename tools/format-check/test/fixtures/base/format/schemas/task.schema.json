@@ -29,6 +29,10 @@
     "item": {
       "type": "object",
       "properties": {
+        "text": {
+          "type": "string",
+          "description": "What the item asks."
+        },
         "answer_slots": {
           "type": "array",
           "items": {
@@ -37,15 +41,6 @@
           },
           "minItems": 1,
           "description": "The answer slots of an item on a sheet."
-        },
-        "line": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/line_part",
-            "unevaluatedProperties": false
-          },
-          "minItems": 1,
-          "description": "The line of an item of a workbook: text and boxes."
         }
       },
       "description": "An item of the task."
@@ -70,27 +65,6 @@
         "check"
       ],
       "description": "An answer slot."
-    },
-    "line_part": {
-      "type": "object",
-      "properties": {
-        "text": {
-          "type": "string",
-          "description": "A piece of the line's text."
-        },
-        "binding": {
-          "enum": [
-            "box"
-          ],
-          "description": "A box."
-        },
-        "check": {
-          "$ref": "#/$defs/check",
-          "unevaluatedProperties": false,
-          "description": "The check of the box."
-        }
-      },
-      "description": "A piece of a line: text, or a box with its check."
     },
     "check": {
       "type": "object",

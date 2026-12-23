@@ -1,6 +1,6 @@
 # error: unevaluatedProperties at #
 # The own key never goes into the export (R84).
-format: 13
+format: 14
 profile_id: "p-1"
 owner: false
 pseudonym: "Comet"
@@ -11,9 +11,8 @@ presentation_style:
   voicing:
     enabled: false
     speed: "normal"
-default_mode: "by_steps"
 hint_mode: "show_where"
-ask_before_showing: false
+answer_by_tap: false
 active_on: "2026-11-10"
 consent:
   consent_id: "consent-1"
@@ -41,7 +40,7 @@ attempts:
     begun_at: "2026-11-10T09:30:00Z"
     last_action_at: "2026-11-10T09:30:00Z"
     wrong_answers: 0
-    step_technique_ids: []
+    rungs_raised: 0
     requested_technique_ids: []
     traps: []
     rungs: []
@@ -101,7 +100,6 @@ state:
     - module_id: "example/number-puzzles"
       module_version: "0.2.0"
 works: []
-work_storage: false
 storage_consents: []
 problem_reports: []
 quota_counters: []

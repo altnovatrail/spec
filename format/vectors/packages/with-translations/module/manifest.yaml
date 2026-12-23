@@ -2,7 +2,7 @@
 # part that holds a text has its translation there, at the same path, with the texts alone. Its
 # ladder task gives the Russian words for its units and its leak, and a picture of its own with the
 # words on it in Russian; its choice is judged by the place of its key among the options.
-module_format_version: "0.10"
+module_format_version: "0.11"
 id: example/with-translations
 version: "0.1.0"
 title: A module with a translation

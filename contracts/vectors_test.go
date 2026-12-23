@@ -74,21 +74,16 @@ func TestObservationsReadInGo(t *testing.T) {
 // there or null.
 var (
 	ruleMessages = map[string]func() proto.Message{
-		"history":      func() proto.Message { return &evalv1.History{} },
-		"strokes":      func() proto.Message { return &evalv1.FinalStroke{} },
-		"groups":       func() proto.Message { return &evalv1.Group{} },
-		"group_boxes":  func() proto.Message { return &evalv1.TenthsBox{} },
-		"crops":        func() proto.Message { return &evalv1.CropSet{} },
-		"boxes":        func() proto.Message { return &evalv1.PageBox{} },
-		"filled_boxes": func() proto.Message { return &evalv1.FilledBox{} },
+		"history":     func() proto.Message { return &evalv1.History{} },
+		"strokes":     func() proto.Message { return &evalv1.FinalStroke{} },
+		"groups":      func() proto.Message { return &evalv1.Group{} },
+		"group_boxes": func() proto.Message { return &evalv1.TenthsBox{} },
+		"crops":       func() proto.Message { return &evalv1.CropSet{} },
 	}
 	ruleMembers = map[string]map[string]func() proto.Message{
 		"snaps": {
 			"box":     func() proto.Message { return &observationv1.CropBox{} },
 			"snapped": func() proto.Message { return &evalv1.TenthsBox{} },
-		},
-		"verdicts": {
-			"answer_slot": func() proto.Message { return &observationv1.AnswerSlotPlace{} },
 		},
 	}
 )
@@ -103,8 +98,8 @@ func TestRuleVectorsReadInGo(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(names) != 4 {
-		t.Fatalf("the vectors of the rules are 4 files, and eval/v1/ holds %d", len(names))
+	if len(names) != 3 {
+		t.Fatalf("the vectors of the rules are 3 files, and eval/v1/ holds %d", len(names))
 	}
 	read := 0
 	for _, name := range names {

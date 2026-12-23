@@ -1,0 +1,16 @@
+# Three gaps between tiles, 40 units from middle to middle, on a paper drawn at 0.4 CSS px a unit:
+# their targets, 60 units wide, overlap, and the nearest middle parts them, so each tap on a tile
+# lands on the gap nearer to it.
+scale: 0.4
+parts:
+  - {id: gap-1-2, box: {x: 30, "y": 0, width: 10, height: 40}}
+  - {id: gap-2-3, box: {x: 70, "y": 0, width: 10, height: 40}}
+  - {id: gap-3-4, box: {x: 110, "y": 0, width: 10, height: 40}}
+tap_on: [gap-1-2, gap-2-3, gap-3-4]
+taps:
+  - {at: [50, 20], lands: gap-1-2}
+  - {at: [60, 20], lands: gap-2-3}
+  - {at: [90, 45], lands: gap-2-3}
+  - {at: [100, 20], lands: gap-3-4}
+  - {at: [140, 20], lands: gap-3-4}
+  - {at: [150, 20]}

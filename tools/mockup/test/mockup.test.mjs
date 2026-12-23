@@ -1,5 +1,6 @@
-// The tests of the mockup's runtime, its states, its page and its server. They draw the sources of
-// draft/mockup/ as they are, under jsdom: spec's container has no browser.
+// The tests of the mockup's runtime, its page, its server and what its screens do; every state drawn
+// on each device is in states-<device>.test.mjs. They draw the sources of draft/mockup/ as they are, under
+// jsdom: spec's container has no browser.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -13,14 +14,11 @@ import YAML from "yaml";
 import { readMarks } from "../../format-check/marks.mjs";
 import { App, Clock, compileTemplate, parseSource } from "../runtime.mjs";
 import { STATES, chain, reach } from "../states.mjs";
-import { BOARDS, devicesOf, start, sourceLoader } from "../page.mjs";
+import { BOARDS, start, sourceLoader } from "../page.mjs";
 import { FOLDERS, ROOT, createServer, fileOf, main, portOf, servedFiles } from "../serve.mjs";
+import { SOURCES, drawState, page, readSource } from "./draw.mjs";
 
-const SOURCES = path.join(ROOT, "draft", "mockup");
 const README = path.join(SOURCES, "README.md");
-const readSource = async (name) => fs.readFileSync(path.join(SOURCES, `${name}.dc.html`), "utf8");
-
-const page = (html = "") => new JSDOM(`<!doctype html><html><head></head><body><div id="frame"></div>${html}</body></html>`, { url: "http://127.0.0.1/tools/mockup/" });
 
 // A source of its own, written in the test: the template, the class and its props.
 const source = (template, code, props = "{}") => `<x-dc>\n<helmet><style>.x{}</style></helmet>\n${template}\n</x-dc>\n<script type="text/x-dc" data-dc-script data-props='${props}'>\n${code}\n</script>`;
@@ -34,16 +32,6 @@ async function mountOwn(files, name = "A", props = {}) {
   });
   const inst = await app.mount(name, doc.getElementById("frame"), props);
   return { dom, doc, app, inst, frame: doc.getElementById("frame") };
-}
-
-async function drawState(name, device) {
-  const dom = page();
-  const doc = dom.window.document;
-  const app = new App(doc, readSource);
-  await app.mount(BOARDS[device], doc.getElementById("frame"));
-  app.settle();
-  reach(app, app.find("Main")[0].comp, name);
-  return { doc, app, frame: doc.getElementById("frame") };
 }
 
 // The names of the states in the table "Screens and states" of draft/mockup/README.md.
@@ -222,29 +210,34 @@ test("the next step of Key opens with the question clean and its signs under the
   assert.deepEqual([...new Set(lit)].sort(), ["horns", "no-hat"], "both under the marker");
 });
 
-for (const device of Object.keys(BOARDS)) {
-  test(`every state draws on the ${device}: what it shows, and nothing left of the template`, async (t) => {
-    for (const state of STATES.filter((s) => devicesOf(s).includes(device))) {
-      await t.test(state.name, async () => {
-        const { doc, app, frame } = await drawState(state.name, device);
-        // Each state is a window of its own, closed once read: jsdom lets a closed window go only on a turn of the event loop,
-        // which the steps, all microtasks, never give, so that without the turn the states of the three devices outgrow the heap.
-        try {
-          assert.deepEqual([...app.missing], [], "every {{…}} has its value");
-          assert.ok(!frame.innerHTML.includes("{{"), "no {{ is left in the drawing");
-          assert.ok(frame.textContent.replace(/\s+/g, " ").includes(state.shows), `it shows «${state.shows}»`);
-          if (state.slice === "later") assert.equal(app.find("Main")[0].comp.state.slice, "later");
-        } finally {
-          doc.defaultView.close();
-          await new Promise((resolve) => setImmediate(resolve));
-        }
-      });
-    }
-  });
-}
+// A device whose file is missing would have no state drawn: each has states-<device>.test.mjs.
+test("every device has the file of tests that draws its states", () => {
+  const drawn = fs.readdirSync(import.meta.dirname).filter((name) => /^states-.*\.test\.mjs$/.test(name));
+  assert.deepEqual(drawn, Object.keys(BOARDS).map((device) => `states-${device}.test.mjs`).sort());
+  for (const device of Object.keys(BOARDS)) assert.match(fs.readFileSync(path.join(import.meta.dirname, `states-${device}.test.mjs`), "utf8"), new RegExp(`, everyStateDraws\\("${device}"\\)\\);$`, "m"));
+});
+
+// A child's Help: where to turn, in each language.
+test("a child's Help names a grown-up to tell and no number, in text and as it is read aloud", async () => {
+  const shown = async (name) => {
+    const { doc, app, frame } = await drawState(name, "phone");
+    const help = frame.querySelector(".nt-menu-help"), hc = app.vals("Main").hc;
+    const out = { text: help.textContent.replace(/\s+/g, " "), links: help.querySelectorAll("a").length, said: hc.said, read: [...help.querySelectorAll("button")].map((b) => b.getAttribute("aria-label")).filter(Boolean) };
+    doc.defaultView.close();
+    return out;
+  };
+  const en = await shown("later-help"), ru = await shown("later-help-ru");
+  assert.equal(en.said, "If something makes you sad or scared. Tell a grown-up you trust right away.");
+  assert.equal(ru.said, "Если тебе грустно или страшно. Сразу расскажи взрослому, которому доверяешь.");
+  for (const help of [en, ru]) {
+    assert.ok(!/\d/.test(help.text), help.text);
+    assert.equal(help.links, 0);
+  }
+  assert.deepEqual([en.read, ru.read], [["Read aloud"], ["Озвучить"]]);
+});
 
 // The children's profiles: three at most, the same count on both devices in place of the card to add, a place freed by a
-// deletion; the owner's mark lights Create the profile, under the gist of parent-consent's version 2, word for word; and a
+// deletion; the owner's mark lights Create the profile, under the gist of parent-consent's version 3, word for word; and a
 // learner from the age of digital consent of their country gets a profile that waits for their own consent.
 test("three children at most: the count in place of the card, the mark, a teen's profile, a deletion freeing a place", async () => {
   const close = async (d) => (d.defaultView.close(), await new Promise((resolve) => setImmediate(resolve)));
@@ -275,8 +268,8 @@ test("three children at most: the count in place of the card, the mark, a teen's
   ad().create();
   assert.equal(mark.app.find("Main")[0].comp.state.add.step, "consent", "Create does nothing without the mark");
   const legal = YAML.parse(fs.readFileSync(path.join(ROOT, "legal", "legal.yaml"), "utf8"));
-  const v2 = legal.texts["parent-consent"].versions.find((x) => x.version === 2);
-  assert.equal(ad().gist, v2.summary.en, "the gist of parent-consent version 2, word for word");
+  const v3 = legal.texts["parent-consent"].versions.find((x) => x.version === 3);
+  assert.equal(ad().gist, v3.summary.en, "the gist of parent-consent version 3, word for word");
   ad().toggleMark();
   assert.equal(ad().createOff, false, "the mark lights Create");
   await close(mark.doc);
@@ -327,8 +320,8 @@ test("the age given again: a shut profile past the PIN, Settings' row, and a tee
 
   const row = await drawState("settings-child-age", "ipad");
   const rc = row.app.find("Main")[0].comp, st = () => row.app.vals("Main").st;
-  assert.equal(st().page.groups[1].rows[0].label, "Age and country");
-  st().page.groups[1].rows[0].go();
+  assert.equal(st().page.groups[2].rows[0].label, "Age and country");
+  st().page.groups[2].rows[0].go();
   assert.deepEqual([rc.state.screen, rc.state.add.again, rc.state.add.from], ["add", true, "settings"]);
   row.app.vals("Main").ad.close();
   assert.deepEqual([rc.state.screen, rc.state.stWho], ["settings", "juniper"], "Close goes back to the page");
@@ -336,16 +329,70 @@ test("the age given again: a shut profile past the PIN, Settings' row, and a tee
 
   const teen = await drawState("teen-confirm-withdraw", "ipad");
   const tc = teen.app.find("Main")[0].comp;
+  const asked = teen.doc.querySelector('[role="alertdialog"]').textContent;
+  assert.ok(!asked.includes("Export") && asked.includes("An adult of the account can save a copy first, in Settings."), "no export of the teen's own");
   teen.app.vals("Main").aq.yes();
   teen.app.settle();
   assert.deepEqual([tc.state.kids.map((k) => k.name), tc.state.screen], [["Comet", "Juniper"], "who"], "the withdrawal deletes Pebble's profile");
   await close(teen.doc);
 });
 
+// The learner's own text: shown once, and a teen's menu has neither an export nor a withdrawal nor a switch of keeping their works.
+test("a learner's own text opens once, and a teen's menu is a child's", async () => {
+  const close = async (d) => (d.defaultView.close(), await new Promise((resolve) => setImmediate(resolve)));
+  const first = await drawState("notice-child", "phone"), fc = first.app.find("Main")[0].comp, fv = () => first.app.vals("Main");
+  assert.ok(first.doc.body.textContent.includes("The tutor is an AI: a computer program, not a person."));
+  fv().nw.go();
+  assert.equal(fc.state.screen, "home");
+  fv().switchLearner();
+  fv().profiles.find((p) => p.name === "Comet").pick();
+  assert.equal(fc.state.screen, "home", "the text is not shown a second time");
+  await close(first.doc);
+
+  const teen = await drawState("teen-consent-menu", "ipad"), menu = [...teen.doc.querySelectorAll(".nt-menu-row")].map((b) => b.textContent.replace(/\s+/g, " ").trim());
+  assert.ok(menu.some((t) => t.includes("What we keep about you")), "the text is there");
+  assert.equal(menu.some((t) => /Export|Withdraw|server/.test(t)), false, menu.join("; "));
+  await close(teen.doc);
+});
+
+// A child's learning, for the grown-up: the end of the goal, the tasks with why each was given, and what is said to a child with no AI.
+test("a child's learning, for the grown-up: the goal's end in the owner's bell says where the next one is set, an unsolved task names no topic, and no child reports without the PIN", async () => {
+  const close = async (d) => (d.defaultView.close(), await new Promise((resolve) => setImmediate(resolve)));
+  const flat = (e) => e.textContent.replace(/\s+/g, " ").trim();
+  const bell = await drawState("home-bell-child", "phone");
+  assert.equal(bell.app.vals("Main").hs.bellNew, false, "the bell opened, its lines are seen");
+  const ends = [...bell.doc.querySelectorAll(".nt-bell-item")].filter((e) => /on the cognitive map/.test(flat(e)));
+  assert.equal(ends.length, 2, "each says where the next goal is set");
+  assert.ok(ends.every((e) => e.querySelectorAll("button").length === 1), "its × alone: no button leads to a goal");
+  await close(bell.doc);
+
+  const work = await drawState("settings-work", "ipad"), page = work.doc.querySelector(".st-kid");
+  const rows = [...page.querySelectorAll(".st-row")].map(flat);
+  assert.ok(rows.filter((r) => /not solved/.test(r)).length === 2 && rows.filter((r) => /not solved/.test(r)).every((r) => /^A task, not solved/.test(r)), "a task not solved names no topic");
+  assert.equal(rows.filter((r) => /Why: /.test(r)).length, 7, "why on every task");
+  assert.equal(rows.filter((r) => /With grown-up mode/.test(r)).length, 1);
+  await close(work.doc);
+
+  const task = await drawState("later-task-no-ai-hint", "phone");
+  assert.ok(!flat(task.frame).includes("Report a problem"), "none under the module's own words");
+  await close(task.doc);
+  const pin = await drawState("later-task-report-pin", "phone"), pc = pin.app.find("Main")[0].comp;
+  assert.equal(pc.state.report, null, "no form before the PIN");
+  await close(pin.doc);
+  for (const state of ["later-task-report-form", "later-cog-report", "cog-portrait-report"]) {
+    const form = await drawState(state, "phone");
+    assert.ok(!/emergency/.test(flat(form.frame)), state + ": no emergency number");
+    await close(form.doc);
+  }
+  const none = await drawState("later-cog-portrait-no-ai", "phone");
+  assert.ok(!none.doc.querySelector(".cm-refresh") && !/What to read/.test(flat(none.frame)), "no Refresh and no books without a letter");
+  await close(none.doc);
+});
+
 // Deactivation: a child's profile behind the PIN keeps its place and comes back as it was; the account by a fresh sign-in, its
-// screen at every sign-in, a profile deactivated on its own before still so once the account is back; a teen who agreed
-// themselves withdraws with no PIN; and the account's deletion leaves nothing of it.
-test("deactivation: a child's profile behind the PIN, its muted card, the account by a fresh sign-in, a teen's withdrawal", async () => {
+// screen at every sign-in, a profile deactivated on its own before still so once the account is back, a deciding teen's card behind the PIN as
+// a child's; and the account's deletion leaves nothing of it.
+test("deactivation: a child's profile behind the PIN, its muted card, the account by a fresh sign-in", async () => {
   const close = async (d) => (d.defaultView.close(), await new Promise((resolve) => setImmediate(resolve)));
   const kid = (comp, name) => comp.state.kids.find((k) => k.name === name);
 
@@ -395,19 +442,6 @@ test("deactivation: a child's profile behind the PIN, its muted card, the accoun
   card.app.settle();
   assert.deepEqual([kid(comp, "Comet").off, comp.state.screen], [null, "who"], "Reactivate past the PIN returns it at once");
   await close(card.doc);
-
-  const own = await drawState("who-off-own", "ipad");
-  comp = own.app.find("Main")[0].comp;
-  const pebble = own.app.vals("Main").profiles.find((p) => p.name === "Pebble");
-  assert.deepEqual([pebble.locked, comp.state.pinOpen, comp.state.stDel.kind], [false, false, "own"], "a teen who agreed themselves opens it with no PIN");
-  own.app.vals("Main").aq.btns.find((b) => b.cap === "A grown-up: reactivate or delete").go();
-  assert.deepEqual([comp.state.pinOpen, comp.state.pinFor, comp.state.stDel], [true, "off", null], "a grown-up's way is the PIN");
-  comp.setState({ pinOpen: false, stDel: { kind: "own", id: kid(comp, "Pebble").id, step: "ask" } });
-  own.app.vals("Main").aq.btns.find((b) => b.cap === "Withdraw my consent").go();
-  own.app.vals("Main").aq.yes();
-  own.app.settle();
-  assert.deepEqual(comp.state.kids.map((k) => k.name), ["Comet", "Juniper"], "the withdrawal deletes Pebble's profile");
-  await close(own.doc);
 
   const off = await drawState("account-off", "ipad");
   comp = off.app.find("Main")[0].comp;
@@ -551,6 +585,10 @@ test("the language of a profile: on its page in Settings, each language in its o
   assert.deepEqual([og[1].head, og[1].rows.find((r) => r.on).label], ["Language", "English"], "the owner's profile too, by default English");
   assert.ok(!/no switch/.test(og[1].foot), "the owner is the grown-up");
   assert.equal(owner.app.vals("Main").st.page.groups[2].rows[0].on, true, "a hint mode changed: Questions only");
+  const answers = () => owner.app.vals("Main").st.page.groups[3];
+  assert.deepEqual([answers().head, answers().rows[0].label, answers().rows[0].on], ["Answers", "Answer by a tap", false]);
+  answers().rows[0].go();
+  assert.equal(answers().rows[0].on, true, "the answers by a tap turned on");
 });
 
 test("N of M mastered counts the skills time to review too, and the course's page says the course's own facts", async () => {
@@ -1182,6 +1220,7 @@ test("an ability's window: its level by module, the shares, its strongest and ha
     assert.deepEqual([...pop().querySelectorAll(".cm-ap-mod")].map(flat), ["Olympiad maths Good · 70", "Algorithmics Mastery · 18"]);
     assert.match(flat(pop()), /Right at the first try ?79% Needed a hint ?11% Strongest: If — then Hardest: Truth and lies — believes the first statement without checking it against the others/);
     assert.deepEqual([...pop().querySelectorAll(".cm-ap-acts button")].map(flat), ["★ Make it the goal instead", "Skills: 8 of 19"]);
+    assert.match(flat(pop()), /Few master an area in a month\. When the month ends, the goal can be set again$/, "what a goal is, under the button that sets it");
     assert.equal(w.frame.querySelector(".cm-prof button.cm-ab[aria-expanded=true] .cm-ab-n").textContent, "Logic and reasoning");
     click(w, pop().querySelector(".cm-x"));
     w.app.flush();
@@ -1195,6 +1234,7 @@ test("an ability's window: its level by module, the shares, its strongest and ha
 
     const own = await drawState("cog-ability-goal", device);
     assert.deepEqual([...own.frame.querySelectorAll(".cm-abpop .cm-ap-acts button")].map(flat), ["Remove the goal", "Skills: 2 of 7"], "the goal's own area: Remove the goal");
+    assert.doesNotMatch(flat(own.frame.querySelector(".cm-abpop")), /Few master/);
     assert.equal(flat(own.frame.querySelector(".cm-abpop .cm-ap-line")), "Foundation · 58 of 100 · over 22 tasks", "a new ability: no level a month ago");
     own.doc.defaultView.close();
     const sure = await drawState("cog-ability-confident", device);
@@ -1385,7 +1425,7 @@ test("Next as app has it: its preview read and failed; Start where the engine ch
     const bpop = busy.frame.querySelector(".cm-queue[role=dialog]");
     assert.equal(bpop.querySelectorAll(".cm-qi-sk").length, 5, "the five rows as shapes");
     assert.ok(bpop.querySelector("[aria-busy=true] [role=status]"), "a status says it is read");
-    assert.ok(!/Two tasks of three/.test(flat(bpop)), "no line under the list while it is read");
+    assert.match(flat(bpop), /Two tasks of three/, "the line under the list stands while it is read, so that nothing moves as the list comes");
     if (device === "phone") assert.ok(busy.frame.querySelector(".cm-next-row .cm-sk"), "the card's row a shape");
     busy.doc.defaultView.close();
 
@@ -1512,10 +1552,6 @@ test("the bell: Documents, then Goals, a line for each goal by its latest end, n
     assert.equal(flat(none.frame.querySelector(".nt-bell")), "Notifications Nothing new yet Notifications will appear here");
     assert.equal(none.frame.querySelector(".nt-bell-clear, .nt-bell-list, .nt-bell-undo"), null, "nothing to remove: no trash, no list");
     none.doc.defaultView.close();
-    const keep = await drawState("home-bell-keep", device);
-    assert.deepEqual([...keep.frame.querySelectorAll(".nt-bell-list > *")].map((el) => el.className), ["nt-bell-caption", "nt-bell-item"], "no goal's end: no section Goals");
-    assert.match(flat(keep.frame.querySelector(".nt-bell-item")), /is in force\. A profile keeps its works on the server: if you don’t agree, turn that off in Settings before that day\. Read version 3$/);
-    keep.doc.defaultView.close();
   }
 });
 
@@ -1806,7 +1842,7 @@ test("the cognitive map's Progress: a week with nothing new, the history not rea
     assert.equal(fq(".cm-weekbar, .cm-chart, .cm-wmap, .cm-prog .cm-sk"), null, "no week bar, chart, rows or shapes");
     assert.equal(flat(fq(".cm-prog-fail")), "No connection.Try again", "one line and Try again");
     assert.equal(fq(".cm-prog-fail [role=alert]").textContent, "No connection.");
-    assert.equal(fq(".cm-prog-fail .cm-err").className, "cm-err", "in #D70015, as Next's failure");
+    assert.equal(fq(".cm-prog-fail .cm-err").className, "cm-err", "the one look of a failure");
     assert.equal(flat(fq(".cm-sum")), "23 of 63 mastered · +4 this month · 5 due for review", "the head stands");
     assert.match(flat(fq(".cm-goal")), /Strategy/, "the goal's bar stands");
     assert.ok(device === "phone" ? fq(".cm-next-row") : fq(".cm-next"), "Next stands");
@@ -2022,7 +2058,7 @@ test("the cognitive map's Portrait without the letter: five indicators and nothi
     assert.equal(fq(".cm-tab[aria-selected=true]").textContent, "Portrait");
     assert.equal(flat(fq(".cm-kpi-fail")), "No connection.Try again");
     assert.equal(fq(".cm-kpi-fail [role=alert]").textContent, "No connection.");
-    assert.equal(fq(".cm-kpi-fail .cm-err").className, "cm-err", "in #D70015, as Next's failure");
+    assert.equal(fq(".cm-kpi-fail .cm-err").className, "cm-err", "the one look of a failure");
     assert.equal(fq(".cm-kpi-fail").parentElement.className, "cm-kpis cm-kpis-fail", "over the rows of the indicators");
     assert.deepEqual(fa(".cm-kpis-fail > .cm-kpi").map((k) => [k.getAttribute("aria-hidden"), k.textContent]), Array(5).fill(["true", ""]), "kept unseen, so that the card is as large as they are");
     assert.equal(fq(".cm-kpi-v, .cm-port .cm-sk, .cm-letter"), null);
@@ -2257,7 +2293,7 @@ test("the portrait's letter by what its reading gives: the month's letter writte
     assert.equal(failed.frame.querySelectorAll(".cm-lp").length, 3, "the letter stands");
     assert.equal(flat(failed.q(".cm-l-fail .cm-err")), "The tutor can’t answer right now.");
     assert.equal(said(failed), "The tutor can’t answer right now.");
-    assert.equal(failed.doc.defaultView.getComputedStyle(failed.q(".cm-l-fail .cm-err")).color, "rgb(215, 0, 21)");
+    assert.equal(failed.doc.defaultView.getComputedStyle(failed.q(".cm-l-fail .cm-err")).color, "rgb(201, 52, 0)");
     assert.equal(flat(failed.q("#cm-letter-title")), "The tutor’s letter · December");
     failed.tap(() => failed.map().p.retryLetter());
     assert.equal(failed.comp().state.port, "writing", "Try again writes it again");
@@ -2362,6 +2398,40 @@ test("the portrait's letter by what its reading gives: the month's letter writte
   assert.doesNotMatch(await readSource("CognitiveMap"), /П-38/);
 });
 
+test("a child's module task under Later: the fourth wrong answer opens the panel with the last hint and the offer to call a grown-up; with no AI for the profile no Ask, no field and no grown-up mode, and Hint opens the closed panel again on what it holds", async () => {
+  const flat = (el) => el.textContent.replace(/\s+/g, " ").trim();
+  for (const device of ["ipad", "phone"]) {
+    const call = await drawState("later-task-call", device);
+    const main = call.app.find("Main")[0].comp;
+    assert.equal(main.state.chatOpen, true, "the panel opened by itself");
+    const talk = flat(call.frame.querySelector('.ph-tutor [aria-label="Conversation"]'));
+    assert.match(talk, /Not yet.*Hint Try two squares side by side first\. How many matches do they need\? Report a problem Call a grown-up — solve this task together\.$/);
+    assert.deepEqual([main.renderVals().lineMark.length, main.renderVals().pop.on], [0, false], "no marker holds the hint");
+    assert.ok(!main.renderVals().acts.some((a) => a.label === "More hint"), "the ladder's last rung");
+    call.doc.defaultView.close();
+
+    const bare = await drawState("later-task-no-ai", device);
+    assert.equal(bare.frame.querySelector(".ph-ask"), null);
+    bare.doc.defaultView.close();
+    const hint = await drawState("later-task-no-ai-hint", device);
+    const comp = hint.app.find("Main")[0].comp;
+    const panel = () => hint.frame.querySelector(".ph-tutor");
+    assert.equal(panel().querySelector("textarea, [aria-label='Grown-up mode'], .ph-ask"), null);
+    assert.ok(!comp.renderVals().acts.some((a) => a.label === "Explain differently"), "a model's words");
+    const said = comp.state.chat.length;
+    comp.closeChat();
+    hint.app.settle();
+    comp.askHint();
+    hint.app.settle();
+    assert.equal(comp.state.chatOpen, true);
+    assert.equal(comp.state.chat.length, said, "Hint asked for no new hint");
+    comp.askHint();
+    hint.app.settle();
+    assert.equal(comp.state.chat.length, said + 1, "and asks for one with the panel open");
+    hint.doc.defaultView.close();
+  }
+});
+
 test("a child's cognitive map under Later: the same tabs and numbers; the goal seen, set and removed by a grown-up past the PIN of the profile's menu; the letter read with no PIN, as an adult learner's, and reported by a grown-up past the PIN", async () => {
   const flat = (el) => el.textContent.replace(/\s+/g, " ").trim();
   const closed = async (w) => (w.doc.defaultView.close(), new Promise((resolve) => setImmediate(resolve)));
@@ -2384,7 +2454,8 @@ test("a child's cognitive map under Later: the same tabs and numbers; the goal s
     // Remove the goal: the PIN with what it is for; past it the goal saved, and no Settings opened by it.
     tap(() => map().removeGoal());
     assert.equal(main.state.menuView, "pin");
-    assert.match(flat(kid.frame), /For grown-ups Enter the PIN To set the goal for the tutor/);
+    assert.match(flat(kid.frame), /For grown-ups Enter the PIN To remove the goal for the tutor/);
+    assert.doesNotMatch(flat(kid.frame), /Few master an area in a month/, "a goal removed promises nothing");
     pin(3);
     assert.equal(map().hasGoal, true, "three digits open nothing");
     pin(1);
@@ -2396,14 +2467,16 @@ test("a child's cognitive map under Later: the same tabs and numbers; the goal s
     // ★ of an ability's window: the PIN, then the goal saved.
     tap(() => abRow(map(), "Space and shapes").pick());
     assert.equal(q(".cm-abpop .cm-ap-goal").getAttribute("aria-label"), "Make it the goal, behind the PIN");
+    assert.doesNotMatch(flat(kid.frame), /Few master an area in a month/, "a child's own screen does not say it");
     tap(() => map().ap.goalGo());
+    assert.match(flat(kid.frame), /To set the goal for the tutor Few master an area in a month\. When the month ends, the goal can be set again/);
     assert.equal(q(".cm-abpop"), null, "the window gives way to the PIN");
     pin();
     kid.app.settle();
     assert.match(flat(q(".cm-goal")), /Space and shapes 64 of 100 · until 3 January/);
     tap(() => abRow(map(), "Space and shapes").pick());
     tap(() => map().ap.goalGo());
-    assert.equal(main.state.pinWhy, "goal", "each change asks again");
+    assert.equal(main.state.pinWhy, "goal-off", "each change asks again");
     tap(() => main.renderVals().hs.closePop());
     assert.equal(main.state.pinWhy, null);
     assert.match(flat(q(".cm-goal")), /Space and shapes/, "the PIN closed, nothing changes");
@@ -2904,4 +2977,40 @@ test("the icons the mockup draws are those of format/icons.yaml", () => {
   assert.ok(Object.keys(glyphs).length > 0 && Object.keys(colours).length > 0);
   for (const [code, [stroke, fill]] of Object.entries(glyphs)) assert.deepEqual({ stroke, fill }, { stroke: icons.glyphs[code]?.stroke, fill: icons.glyphs[code]?.fill }, code);
   for (const [code, [from, to, ink]] of Object.entries(colours)) assert.deepEqual({ from, to, ink }, icons.colours[code], code);
+});
+
+// A changed text asked anew: no answer chosen beforehand, the yes and the no of one look, and the export beside an adult's; a parent's no
+// pauses the profile, a teen's is their withdrawal, asked once more; what is new names the works kept on the server.
+test("a renewed consent chooses nothing beforehand, and a no pauses the profile", async () => {
+  const close = async (d) => (d.defaultView.close(), await new Promise((resolve) => setImmediate(resolve)));
+  for (const state of ["renew-terms", "renew-child", "renew-teen"]) {
+    const at = await drawState(state, "phone"), rn = at.app.vals("Main").rn, radios = [...at.doc.querySelectorAll('[role="radio"]')];
+    assert.deepEqual(radios.map((r) => r.getAttribute("aria-checked")), ["false", "false"], state + ": none chosen");
+    assert.equal(radios[0].getAttribute("style"), radios[1].getAttribute("style"), state + ": the two answers look alike");
+    assert.equal(rn.goOff, true, state);
+    assert.equal(at.doc.body.textContent.includes("Export first"), state !== "renew-teen", state + ": the export is an adult's");
+    assert.ok(at.doc.querySelector(".ph-rnbox p").textContent.startsWith("Works kept on our server."), state + ": the works are named first");
+    assert.match(rn.lede, /keeping (your )?works need/, state + ": and above");
+    await close(at.doc);
+  }
+  const ask = await drawState("renew-child", "ipad"), c = ask.app.find("Main")[0].comp, v = () => ask.app.vals("Main");
+  v().rn.answers[1].pick();
+  v().rn.go();
+  ask.app.settle();
+  assert.ok(c.state.kids.find((k) => k.id === "comet").off, "a no pauses the profile");
+  assert.deepEqual([c.state.rn.kid, c.state.rn.pick], ["juniper", null], "the next child is asked, nothing chosen");
+  await close(ask.doc);
+
+  const home = await drawState("renew-less-home", "phone"), row = home.doc.querySelector(".nt-paper").textContent;
+  assert.ok(!row.includes("Open camera") && row.includes("Ask a grown-up"));
+  await close(home.doc);
+  const teen = await drawState("renew-teen-home", "phone"), own = teen.doc.querySelector(".nt-paper").textContent;
+  assert.ok(own.includes("Read and answer") && !own.includes("grown-up"), "a teen who decides asks nobody");
+  teen.app.vals("Main").hs.askGrown();
+  assert.equal(teen.app.find("Main")[0].comp.state.rn.kind, "teen");
+  await close(teen.doc);
+  const no = await drawState("renew-teen-no", "phone"), kids = no.app.find("Main")[0].comp.state;
+  assert.equal(kids.stDel.kind, "withdraw", "a teen's no is asked once more");
+  assert.ok(kids.kids.some((k) => k.name === "Pebble"), "and nothing is deleted before");
+  await close(no.doc);
 });

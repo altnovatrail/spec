@@ -391,6 +391,28 @@ export declare type AttemptStart = Message<"novatrail.api.v1.AttemptStart"> & {
    * @generated from field: string widget_seed = 7;
    */
   widgetSeed: string;
+
+  /**
+   * The answer goes by a tap of `answer_options` alone: `app` asks for no writing and sends no work,
+   * as on a slot bound `choice`. True on a task with answer options whose slot is not bound
+   * `choice`, when no AI can read its sheet at this request — none is admitted for the profile's
+   * age category on the route of the request, or platform AI is closed by the quota or its
+   * provider's limit —, or when the profile's `answer_by_tap` is on. `api` works it out at every
+   * read and keeps none of it, so an attempt begun before the admission or the setting changed
+   * follows the change at its next read. A tap of an option is taken whatever the field says.
+   *
+   * @generated from field: bool by_tap = 8;
+   */
+  byTap: boolean;
+
+  /**
+   * No model may word the tutor's hints for the profile on the route of the request: `app` offers
+   * no "explain differently" on the attempt. The quota and the provider's limit, which open again,
+   * do not set it.
+   *
+   * @generated from field: bool words_not_admitted = 9;
+   */
+  wordsNotAdmitted: boolean;
 };
 
 /**
@@ -430,6 +452,15 @@ export declare type GetOpenAttemptRequest = Message<"novatrail.api.v1.GetOpenAtt
    * @generated from field: string screen_language = 3;
    */
   screenLanguage: string;
+
+  /**
+   * The provider of the learner's own key, by its code in the admission table, without the key, as
+   * `BeginAttemptRequest.own_key_provider`: by its route `api` works out `AttemptStart.by_tap` and
+   * `words_not_admitted`. Empty when platform AI checks the task.
+   *
+   * @generated from field: string own_key_provider = 4;
+   */
+  ownKeyProvider: string;
 };
 
 /**
@@ -539,6 +570,15 @@ export declare type OpenAttempt = Message<"novatrail.api.v1.OpenAttempt"> & {
    * @generated from field: novatrail.api.v1.LastAnswer last_answer = 10;
    */
   lastAnswer?: LastAnswer | undefined;
+
+  /**
+   * When the server kept the work of the attempt last, the `stored_at` of `StoredWork`: absent when
+   * it keeps none. A device that holds no work of the attempt, or no more than it knows the server
+   * to have kept before, reads it by `GetWork` and goes on with it.
+   *
+   * @generated from field: google.protobuf.Timestamp work_stored_at = 11;
+   */
+  workStoredAt?: Timestamp | undefined;
 };
 
 /**
@@ -797,6 +837,26 @@ export declare type ModuleLesson = Message<"novatrail.api.v1.ModuleLesson"> & {
    * @generated from field: bool passed = 9;
    */
   passed: boolean;
+
+  /**
+   * How many stages a lesson by stages has, on the same package as `segments`: the steps a learner
+   * counts on its screen, one interactive segment holding several and the task segments being one.
+   * 0 for a lesson that goes by its segments: one with no interactive segment, or with a segment
+   * that is neither interactive nor a task. `app` then counts `segments`.
+   *
+   * @generated from field: int32 stages = 10;
+   */
+  stages: number;
+
+  /**
+   * The stage, from 1, at which its open run goes on: that of the first step after the last of
+   * `ended_segments`, the last stage once every segment has ended. `api` knows of no step of an
+   * interactive segment, so a run left inside one stands at that segment's first stage. 0 with no
+   * open run, and where `stages` is 0.
+   *
+   * @generated from field: int32 stage = 11;
+   */
+  stage: number;
 };
 
 /**

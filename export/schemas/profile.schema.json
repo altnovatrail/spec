@@ -1,12 +1,12 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/spec/export/13/profile.schema.json",
+  "$id": "https://altnovatrail.github.io/spec/export/14/profile.schema.json",
   "title": "Profile",
   "description": "A profile and every record of it, api/profiles/<id>.json.",
   "type": "object",
   "properties": {
     "format": {
-      "const": 13,
+      "const": 14,
       "description": "The version of the part, the integer in export/VERSION."
     },
     "profile_id": {
@@ -51,19 +51,16 @@
       "unevaluatedProperties": false,
       "description": "How the platform speaks and shows: today only the voicing, on or off, and its speed."
     },
-    "default_mode": {
-      "enum": [
-        "by_steps",
-        "self"
-      ],
-      "description": "The default mode of the screen of a task."
-    },
     "hint_mode": {
       "enum": [
         "questions_only",
         "show_where"
       ],
       "description": "The hint mode: whether a task gets the line marker under the line of the first mistake with the words of a rung, \"show_where\", or the words alone, \"questions_only\"."
+    },
+    "answer_by_tap": {
+      "type": "boolean",
+      "description": "Whether tasks with answer options are answered by a tap alone, as an adult set it."
     },
     "interface_language": {
       "type": "string",
@@ -88,18 +85,29 @@
       },
       "description": "The ends of the goal for the tutor of the last 30 days, the newest first, which the bell of app tells: api keeps each 30 days and deletes it with the profile. A goal replaced by another area has no end."
     },
-    "ask_before_showing": {
-      "type": "boolean",
-      "description": "A child's setting: the solution is shown by an action of an adult; always false at adult."
-    },
     "active_on": {
       "$ref": "common.schema.json#/$defs/day",
       "description": "The date of the last learning request or adult action on the profile, by which an idle profile is deleted after 12 months."
+    },
+    "deactivation": {
+      "$ref": "common.schema.json#/$defs/deactivation",
+      "unevaluatedProperties": false,
+      "description": "The deactivation of a child's profile on its own, by the owner of the account: absent while it is not deactivated so, and never on the owner's profile. The profile of a deactivated account has none for that alone: the account's file says it."
     },
     "consent": {
       "$ref": "common.schema.json#/$defs/consent",
       "unevaluatedProperties": false,
       "description": "The profile's consent record, whole."
+    },
+    "consent_answers": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/consent_answer",
+        "unevaluatedProperties": false,
+        "description": "An answer before the consent in force, or a refusal: one of them."
+      },
+      "minItems": 1,
+      "description": "The consents that the one in force replaced and the refusals of a consent asked anew, by when they were given; absent while there are none."
     },
     "connected_modules": {
       "type": "array",
@@ -176,11 +184,7 @@
         "unevaluatedProperties": false,
         "description": "A stored work named: one of them."
       },
-      "description": "The stored works, the works of the profile kept on the server, newest first, each named without its bytes, as ListWorks names it; each is a file of its own beside api.zip, which app writes. Empty while storage is off."
-    },
-    "work_storage": {
-      "type": "boolean",
-      "description": "Whether the storage of the profile's works on the server is on."
+      "description": "The stored works, the works of the profile kept on the server, newest first, each named without its bytes, as ListWorks names it; each is a file of its own beside api.zip, which app writes."
     },
     "storage_consents": {
       "type": "array",
@@ -189,7 +193,7 @@
         "unevaluatedProperties": false,
         "description": "A consent to the storage of works: one of them."
       },
-      "description": "Each time the storage of works was switched on, by whom, by which version of storage-consent, and when it was switched off: the records live as long as the profile."
+      "description": "Each time the storage of works was switched on while it was a choice of its own, by whom, by which version of storage-consent, and when it was switched off: the records live as long as the profile. Works are kept by the consent the profile learns by since, so a new profile has none."
     },
     "portrait_letter": {
       "$ref": "#/$defs/portrait_letter",
@@ -224,9 +228,8 @@
     "age_category",
     "country",
     "presentation_style",
-    "default_mode",
     "hint_mode",
-    "ask_before_showing",
+    "answer_by_tap",
     "active_on",
     "consent",
     "goal_ends",
@@ -239,7 +242,6 @@
     "evidence",
     "state",
     "works",
-    "work_storage",
     "storage_consents",
     "problem_reports",
     "quota_counters"
@@ -712,18 +714,14 @@
           "type": "integer",
           "description": "How many wrong answers the attempt has."
         },
-        "step_technique_ids": {
-          "type": "array",
-          "items": {
-            "type": "string",
-            "maxLength": 10000,
-            "description": "The technique IDs given at a solving step: one of them."
-          },
-          "description": "The technique IDs given at a solving step."
+        "rungs_raised": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "How many rungs the learner raised by \"More hint\", with no new wrong answer."
         },
-        "step_techniques_at": {
+        "grown_up_at": {
           "$ref": "common.schema.json#/$defs/time",
-          "description": "When the task's techniques were first given at a step."
+          "description": "When grown-up mode first acted on the attempt, the one thing api keeps of a grown-up's request: the attempt then gives no evidence, since its work may be the grown-up's. Absent when it never did."
         },
         "requested_technique_ids": {
           "type": "array",
@@ -761,10 +759,6 @@
           "type": "boolean",
           "description": "Whether the tutor's words after a correct answer were given."
         },
-        "solution_shown_at": {
-          "$ref": "common.schema.json#/$defs/time",
-          "description": "When the solution was shown."
-        },
         "items": {
           "type": "array",
           "items": {
@@ -795,7 +789,7 @@
         "begun_at",
         "last_action_at",
         "wrong_answers",
-        "step_technique_ids",
+        "rungs_raised",
         "requested_technique_ids",
         "traps",
         "rungs",
@@ -865,6 +859,11 @@
           "type": "integer",
           "description": "The attempt's wrong answers."
         },
+        "rungs_raised": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "How many rungs the learner raised by \"More hint\", with no new wrong answer."
+        },
         "rungs": {
           "type": "array",
           "items": {
@@ -893,6 +892,7 @@
         "begun_at",
         "last_action_at",
         "wrong_answers",
+        "rungs_raised",
         "rungs",
         "correct_answer_words_given",
         "submissions"
@@ -1004,6 +1004,12 @@
         "submitted_at": {
           "$ref": "common.schema.json#/$defs/time",
           "description": "When it came."
+        },
+        "text_language": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "The language of the task's texts as the learner read them, a BCP 47 tag of its module's languages: the options and units of the submission's observation are written in it. Absent on a submission of a task from paper, and on one that api kept before it kept the language."
         },
         "items": {
           "type": "array",
@@ -1521,9 +1527,10 @@
             "correct_answer",
             "opening",
             "answer",
+            "check",
             "portrait_letter"
           ],
-          "description": "The answer that brought the words: a rung's, explain differently, after a correct answer, the opening question of a task from paper, the tutor's answer to the learner's question, or the portrait's letter."
+          "description": "The answer that brought the words: a rung's, explain differently, after a correct answer, the opening question of a task from paper, the tutor's answer to the learner's question, the words of a Check of a task from paper, or the portrait's letter."
         },
         "rung": {
           "type": "integer",

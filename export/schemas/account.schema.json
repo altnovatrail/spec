@@ -1,12 +1,12 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/spec/export/13/account.schema.json",
+  "$id": "https://altnovatrail.github.io/spec/export/14/account.schema.json",
   "title": "Account",
   "description": "The account in an export of the account, api/account.json: its fields that are no secret, its consents and its counters of quota.",
   "type": "object",
   "properties": {
     "format": {
-      "const": 13,
+      "const": 14,
       "description": "The version of the part, the integer in export/VERSION."
     },
     "account_id": {
@@ -33,6 +33,11 @@
     "last_request_on": {
       "$ref": "common.schema.json#/$defs/day",
       "description": "The date of the last request with the account's token, by which an idle account is deleted after 12 months."
+    },
+    "deactivation": {
+      "$ref": "common.schema.json#/$defs/deactivation",
+      "unevaluatedProperties": false,
+      "description": "The deactivation of the account by its owner, with every profile it has: absent while the account is not deactivated."
     },
     "profile_ids": {
       "type": "array",

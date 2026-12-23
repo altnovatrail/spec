@@ -9,7 +9,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { git } from "../../shared.mjs";
 import { main } from "../main.mjs";
-import { GATES, gatedAt, MODULES_GATE, SPEC_GATE } from "../gate.mjs";
+import { GATES, gatedAt, MODULES_GATE, passedBy, patchcovStatus, recipesOf, SPEC_GATE } from "../gate.mjs";
+import { GUARDS } from "../xrepo.mjs";
 import { commit, world, write } from "./world.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -40,7 +41,36 @@ test("modules, which holds no Go, is gated by the recipes of its own CI", () => 
 });
 
 test("the TypeScript libraries are gated by their just ci, which runs the browsers", () => {
-  for (const repo of ["canvas", "app", "skill-map", "widgets"]) assert.deepEqual(GATES[repo], ["ci"], repo);
+  for (const repo of ["canvas", "app", "skill-map", "widgets", "picture-kit"]) assert.deepEqual(GATES[repo], ["ci"], repo);
+});
+
+test("every repository's gate but spec's own ends with spec's check of its documents", () => {
+  assert.equal(recipesOf("spec"), SPEC_GATE);
+  for (const repo of Object.keys(GATES).filter((r) => r !== "spec")) assert.deepEqual(recipesOf(repo), [...GATES[repo], "docs-check-repo"], repo);
+});
+
+test("sim's guards are skipped by their whole names, and each is said to be one of a run", () => {
+  const skip = new RegExp(`^(${GUARDS.sim.map((g) => g.name).join("|")})$`);
+  assert.ok(GUARDS.sim.every((g) => g.kind === "test" && /version/.test(g.why)));
+  assert.deepEqual(["TestRun", "TestGate", "TestRunner", "TestNames"].filter((n) => skip.test(n)), ["TestRun", "TestGate"]);
+});
+
+test("api's packages of modules' pinned release are passed by only where api laid none of them", () => {
+  const guard = GUARDS.api.find((g) => g.kind === "ci-modules");
+  const laid = (n) => `{"severity":"INFO","message":"packages_laid","modules_release":"v0.6.1","packages":${n},"files":0}`;
+  assert.equal(passedBy(guard, [laid(0), "FAIL"]), true);
+  assert.equal(passedBy(guard, [laid(7), "FAIL"]), false);
+  assert.equal(passedBy(guard, ["FAIL"]), false);
+  assert.equal(passedBy(guard, [laid(0), "ci-modules: origin/main is not there to compare with: fetch it"]), false);
+});
+
+test("a coverage below the target is allowed for sim alone, and only while its guards are skipped and patchcov has measured", () => {
+  const measured = { coverage: 79.22, target: 90 };
+  assert.equal(patchcovStatus("sim", 0, measured, []), "passed");
+  assert.match(patchcovStatus("sim", 1, measured, ["TestRun"]), /^allowed: patchcov: /);
+  assert.equal(patchcovStatus("sim", 1, measured, []), "failed");
+  assert.equal(patchcovStatus("sim", 1, null, ["TestRun"]), "failed");
+  assert.equal(patchcovStatus("tutor", 1, measured, ["TestSpecVersion"]), "failed");
 });
 
 test("SPEC_GATE is spec's ci.yml: each step toolchain.sh spec <recipe> but the release's, and coverage for the tests' parts", () => {
@@ -130,9 +160,9 @@ test("gate: each changed repository's CI in its container, the guards under the 
   const repos = Object.fromEntries(result.repos.map((r) => [r.repo, r]));
   assert.deepEqual(Object.keys(repos), ["spec", "app", "module-kit", "tutor"]);
   assert.deepEqual(repos.spec.recipes.map((r) => r.recipe), SPEC_GATE);
-  assert.deepEqual(repos.app.recipes.map((r) => [r.recipe, r.status]), [["ci", "passed"]]);
-  assert.deepEqual(repos["module-kit"].recipes.map((r) => [r.recipe, r.status]), [["ci-lint", "allowed: just ci-lint: the pin of spec"], ["ci-test", "passed"], ["ci-vuln", "passed"], ["ci-licenses", "passed"]]);
-  assert.deepEqual(repos.tutor.recipes.map((r) => [r.recipe, r.status]), [["ci-lint", "allowed: just ci-lint: release-licenses of the modules go.work replaces"], ["ci-test", "passed"], ["ci-vuln", "passed"], ["ci-licenses", "allowed: just ci-licenses: the modules go.work replaces"], ["ci-sample-check", "passed"], ["ci-canvas-check", "passed"]]);
+  assert.deepEqual(repos.app.recipes.map((r) => [r.recipe, r.status]), [["ci", "passed"], ["docs-check-repo", "passed"]]);
+  assert.deepEqual(repos["module-kit"].recipes.map((r) => [r.recipe, r.status]), [["ci-lint", "allowed: just ci-lint: the pin of spec"], ["ci-test", "passed"], ["ci-vuln", "passed"], ["ci-licenses", "passed"], ["docs-check-repo", "passed"]]);
+  assert.deepEqual(repos.tutor.recipes.map((r) => [r.recipe, r.status]), [["ci-lint", "allowed: just ci-lint: release-licenses of the modules go.work replaces"], ["ci-test", "passed"], ["ci-vuln", "passed"], ["ci-licenses", "allowed: just ci-licenses: the modules go.work replaces"], ["ci-sample-check", "passed"], ["ci-canvas-check", "passed"], ["docs-check-repo", "passed"]]);
   assert.deepEqual(repos.tutor.skipped, ["TestSpecVersion", "TestReadingLogOfTheStub", "TestAdmitExamples", "TestMeasuresOfSpecExamples", "TestExamplesFollowTheRules", "TestExamplesReadBack", "TestReadStyledSheet", "TestStyledSheetCourse", "TestExamples"]);
   for (const repo of ["app", "module-kit", "tutor"]) assert.deepEqual([repos[repo].patchcov.status, repos[repo].patchcov.coverage], ["passed", 100], repo);
   // spec's change is a file no report holds.
@@ -162,7 +192,7 @@ test("gate: each changed repository's CI in its container, the guards under the 
   // Without its go.work, ci-lint's check of the pin is no longer allowed; a missed line fails
   // patchcov; a failed recipe fails the gate.
   fs.rmSync(path.join(dir, "module-kit", "go.work"));
-  w.deps.env = { ...w.deps.env, XREPO_TEST_GATE: JSON.stringify({ "module-kit:ci-lint": "pin", "app:cover": "miss", "tutor:ci-lint": "release-licenses-other", "tutor:ci-vuln": "fail", "tutor:ci-licenses": "licenses-other" }) };
+  w.deps.env = { ...w.deps.env, XREPO_TEST_GATE: JSON.stringify({ "module-kit:ci-lint": "pin", "app:cover": "miss", "tutor:ci-lint": "release-licenses-other", "tutor:ci-vuln": "fail", "tutor:ci-licenses": "licenses-other", "app:docs-check-repo": "fail" }) };
   const failed = await run(w, ["xrepo", "gate", "module-kit", "app", "tutor"]);
   assert.equal(failed.status, 1);
   const again = Object.fromEntries(failed.out[0].repos.map((r) => [r.repo, r]));
@@ -171,6 +201,9 @@ test("gate: each changed repository's CI in its container, the guards under the 
   assert.deepEqual(again["module-kit"].skipped, []);
   assert.deepEqual([again.app.patchcov.status, again.app.patchcov.coverage, again.app.patchcov.files.map((f) => f.file)], ["failed", 0, ["src/a.ts"]]);
   assert.equal(again.tutor.recipes.find((r) => r.recipe === "ci-vuln").status, "failed");
+  // The documents' check runs from the clone's root, by the submodule's justfile, and fails the gate.
+  assert.equal(again.app.recipes.find((r) => r.recipe === "docs-check-repo").status, "failed");
+  assert.ok(w.h.dockerCalls().some((c) => c[0] === "exec" && c.includes("docs-check-repo") && c.includes(path.join(dir, "app")) && c.some((a) => a.includes("just -f spec/justfile"))));
   // A license not allowed, or a module with no LICENSE that go.work does not replace, is no failure
   // of the wiring.
   assert.equal(again.tutor.recipes.find((r) => r.recipe === "ci-lint").status, "failed");
@@ -197,11 +230,12 @@ test("gate refuses changes not committed and an epic that changed nothing, and n
   commit(path.join(dir, "module-kit"), "module-kit: a change");
   write(path.join(dir, "infra"), { "main.tf": "# a change\n" });
   commit(path.join(dir, "infra"), "infra: a change");
-  // infra has no known gate: named as not checked, and nothing else stops for it.
+  // infra's documents alone are checked, and it is named so; nothing else stops for it.
   gate = await run(w, ["xrepo", "gate"]);
   assert.equal(gate.status, 0, gate.err);
   assert.deepEqual(gate.out[0].unchecked.map((u) => u.repo), ["infra"]);
-  assert.deepEqual(gate.out[0].repos.map((r) => r.repo), ["module-kit"]);
+  assert.match(gate.out[0].unchecked[0].why, /its documents alone are checked here/);
+  assert.deepEqual(gate.out[0].repos.map((r) => [r.repo, r.recipes.map((x) => x.recipe)]), [["infra", ["docs-check-repo"]], ["module-kit", recipesOf("module-kit")]]);
   gate = await run(w, ["xrepo", "gate", "sim"]);
   assert.match(gate.err, /sim has no clone/);
   gate = await run(w, ["xrepo", "gate", "../x"]);

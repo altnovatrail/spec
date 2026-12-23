@@ -59,8 +59,7 @@ type StatementPart struct {
 //
 // A canvas: its kind, and the grid of a handwriting sheet.
 type Canvas struct {
-	// The canvas kind: a handwriting sheet, a free sheet of 1000 × 1400 units; or a workbook, lines
-	// of items with boxes for the answers.
+	// The canvas kind: a handwriting sheet, a free sheet of 1000 × 1400 units.
 	Kind formatv0.CanvasKind `json:"kind"`
 	// The grid of a handwriting sheet: squares, lines or dots; squares unless given.
 	//

@@ -1,4 +1,4 @@
-# What the statement gives and asks is open: the learner ticks it at a solving step. The techniques,
+# What the statement gives and asks is open: a hint asked for gives it. The techniques,
 # the leading question, the traps that AI may suggest, the trap values of the check, the simpler case
 # of the item, the leak phrases and the solution are closed: the server gives them when the program says so.
 id: gaps-ladder-1

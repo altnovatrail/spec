@@ -838,7 +838,7 @@ class Component extends DCLogic {
     var tried = s.tried || [], lastTry = tried[tried.length - 1];
     if (s.stage === 'riddle') {
       s.ok = s.pick1 !== null;
-      s.verdict = s.pick1 !== null ? { kind: 'keep', title: 'Запомнено', text: 'Выбор — ' + s.pick1 + '. Сохраним его и вернёмся к нему в конце.' } : null;
+      s.verdict = s.pick1 !== null ? { kind: 'keep', title: 'Запомнено', text: 'Выбор — ' + s.pick1 + '. Теперь разберёмся вместе.' } : null;
     }
     if (s.stage === 'recog') {
       var WHY = ['', 'That one puts one number through a rule — it is Follow the rule.', 'That one finds what a shape stands for — it is Shapes stand for numbers.'];
@@ -950,7 +950,7 @@ class Component extends DCLogic {
     if (s.stage === 'riddle') {
       v.segs = plain(RIDDLE_STMT);
       v.instr = 'Tap the card in the row of options you think is under the sticker.';
-      cue = ['I build walls of number bricks for the toy town — and a sticker landed on one! Which number is under it? Just guess — there is no score for this one.'];
+      cue = ['Tom builds walls of number bricks for the toy town — and a sticker landed on one! Which number is under it? Just guess — there is no score for this one.'];
       nextOff = !s.ok;
       hintText = 'Which two bricks is the top sitting on?';
     }
@@ -974,7 +974,7 @@ class Component extends DCLogic {
       v.segs = plain('Each side of the triangle adds up to 12. Put the cards 3, 4 and 6 in the empty circles, each once. Which card goes in the circle with the question mark?');
       if (s.step === 1) {
         v.instr = 'Try a card in the tutor’s panel: Tom puts it in and shows what follows.';
-        cue = ['Pick a card for the question mark. I’ll put it in, fill what the sides force — and show where it breaks.'];
+        cue = ['Pick a card for the question mark. It goes in, what the sides force is filled — and you see where it breaks.'];
         hintText = 'Put a card here in your head. What must the corner under it be?';
         v.hasChoices = true; v.choicesCaption = 'Выбор';
         // Options of a few signs stand in one row, as app lays them.

@@ -1,9 +1,9 @@
 {
-  "description": "Boxes checked by fraction, in lowest terms and in any form: two values join only when the check compares them equal and gives them one verdict.",
-  "canvas": {"kind": "workbook"},
+  "description": "Zones checked by fraction, in lowest terms and in any form: two values join only when the check compares them equal and gives them one verdict.",
+  "canvas": {"kind": "handwriting_sheet"},
   "items": [
-    {"line": [{"text": "2/4 in lowest terms: "}, {"binding": "box", "check": {"kind": "fraction", "key": "1/2", "form": "reduced", "trap_values": [{"value": "2/4", "trap": "not-reduced"}]}}]},
-    {"line": [{"text": "A fraction equal to 3/6: "}, {"binding": "box", "check": {"kind": "fraction", "key": "1/2"}}]}
+    {"text": "2/4 in lowest terms: ?", "answer_slots": [{"binding": "zone", "zone": {"left": 60, "top": 60, "width": 400, "height": 100}, "check": {"kind": "fraction", "key": "1/2", "form": "reduced", "trap_values": [{"value": "2/4", "trap": "not-reduced"}]}}]},
+    {"text": "A fraction equal to 3/6: ?", "answer_slots": [{"binding": "zone", "zone": {"left": 540, "top": 60, "width": 400, "height": 100}, "check": {"kind": "fraction", "key": "1/2"}}]}
   ],
   "cases": [
     {

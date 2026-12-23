@@ -1,5 +1,5 @@
 # Synthetic: no learner's data. IDs, times, values and images are made up.
-format: 13
+format: 14
 profile_id: "p-1"
 page_id: "page-1"
 taken_at: "2026-11-18T16:05:00Z"
@@ -8,6 +8,7 @@ photo:
   data: "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=="
 frames:
   - box: [120, 60, 310, 940]
+    instruction: [60, 60, 110, 940]
     by: "ai"
   - box: [420, 60, 560, 620]
     by: "learner"
@@ -15,6 +16,9 @@ tasks:
   - attempt_id: "attempt-7"
     frame: 1
     statement:
+      media_type: "image/png"
+      data: "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=="
+    instruction:
       media_type: "image/png"
       data: "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=="
     history:
@@ -53,6 +57,8 @@ tasks:
             hidden: false
           digest: "00112233445566ff"
         history_length: 2
+    over: true
+    solved: true
   - attempt_id: "attempt-8"
     frame: 2
     statement:

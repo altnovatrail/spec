@@ -1,0 +1,383 @@
+# Parts whose versions say what is new and what they name, and parts that break legal.renewal.
+
+cases:
+  # A second version of the policy and of a parent's consent, each asking anew; the consent names what it covers.
+  - today: "2026-12-15"
+    passport:
+      format: 4
+      texts:
+        parent-consent:
+          place: app
+          versions:
+            - version: 1
+              status: in_force
+              in_force_since: "2026-11-20"
+              summary:
+                en: The gist.
+                ru: Суть.
+            - version: 2
+              status: in_force
+              in_force_since: "2026-12-01"
+              news:
+                - title:
+                    en: Photos of pages
+                    ru: Фото страниц
+                  text:
+                    en: A photo of a page goes to an AI.
+                    ru: Фото страницы уходит ИИ.
+              names:
+                - page_photos
+                - own_questions
+              summary:
+                en: The gist.
+                ru: Суть.
+        privacy-policy:
+          place: app
+          versions:
+            - version: 1
+              status: in_force
+              in_force_since: "2026-11-20"
+              summary:
+                en: The gist.
+                ru: Суть.
+            - version: 2
+              status: draft
+              news:
+                - title:
+                    en: Photos of pages
+                    ru: Фото страниц
+                  text:
+                    en: A photo of a page goes to an AI.
+                    ru: Фото страницы уходит ИИ.
+              summary:
+                en: The gist.
+                ru: Суть.
+      sets: {}
+    files:
+      texts/parent-consent/1.md: |
+        # A text
+
+        The words of this version.
+      texts/parent-consent/2.md: |
+        # A text
+
+        The words of this version.
+      texts/privacy-policy/1.md: |
+        # Privacy policy
+
+        ## Who we are
+
+        ALT EdTech LLC, in Texas.
+      texts/privacy-policy/2.md: |
+        # Privacy policy
+
+        ## Who we are
+
+        ALT EdTech LLC, in Texas.
+    current:
+      texts:
+        parent-consent: 2
+        privacy-policy: 1
+      sets: {}
+    next:
+      texts: {}
+      sets: {}
+  # A first version has nobody to ask anew.
+  - today: "2026-12-15"
+    passport:
+      format: 4
+      texts:
+        privacy-policy:
+          place: app
+          versions:
+            - version: 1
+              status: in_force
+              in_force_since: "2026-11-20"
+              news:
+                - title:
+                    en: Photos of pages
+                    ru: Фото страниц
+                  text:
+                    en: A photo of a page goes to an AI.
+                    ru: Фото страницы уходит ИИ.
+              summary:
+                en: The gist.
+                ru: Суть.
+      sets: {}
+    files:
+      texts/privacy-policy/1.md: |
+        # Privacy policy
+
+        ## Who we are
+
+        ALT EdTech LLC, in Texas.
+    refused_by: legal.renewal
+    names:
+      - texts.privacy-policy
+  # A child's notice is read and not accepted: nobody is asked.
+  - today: "2026-12-15"
+    passport:
+      format: 4
+      texts:
+        child-notice:
+          place: app
+          versions:
+            - version: 1
+              status: in_force
+              in_force_since: "2026-11-20"
+              summary:
+                en: The gist.
+                ru: Суть.
+            - version: 2
+              status: draft
+              news:
+                - title:
+                    en: Photos of pages
+                    ru: Фото страниц
+                  text:
+                    en: A photo of a page goes to an AI.
+                    ru: Фото страницы уходит ИИ.
+              summary:
+                en: The gist.
+                ru: Суть.
+        privacy-policy:
+          place: app
+          versions:
+            - version: 1
+              status: in_force
+              in_force_since: "2026-11-20"
+              summary:
+                en: The gist.
+                ru: Суть.
+      sets: {}
+    files:
+      texts/child-notice/1.md: |
+        # A text
+
+        The words of this version.
+      texts/child-notice/2.md: |
+        # A text
+
+        The words of this version.
+      texts/privacy-policy/1.md: |
+        # Privacy policy
+
+        ## Who we are
+
+        ALT EdTech LLC, in Texas.
+    refused_by: legal.renewal
+    names:
+      - texts.child-notice
+  # A text shown elsewhere than in app asks nobody in it.
+  - today: "2026-12-15"
+    passport:
+      format: 4
+      texts:
+        parent-consent:
+          place: form
+          versions:
+            - version: 1
+              status: in_force
+              in_force_since: "2026-11-20"
+              summary:
+                en: The gist.
+                ru: Суть.
+            - version: 2
+              status: draft
+              news:
+                - title:
+                    en: Photos of pages
+                    ru: Фото страниц
+                  text:
+                    en: A photo of a page goes to an AI.
+                    ru: Фото страницы уходит ИИ.
+              summary:
+                en: The gist.
+                ru: Суть.
+        privacy-policy:
+          place: app
+          versions:
+            - version: 1
+              status: in_force
+              in_force_since: "2026-11-20"
+              summary:
+                en: The gist.
+                ru: Суть.
+      sets: {}
+    files:
+      texts/parent-consent/1.md: |
+        # A text
+
+        The words of this version.
+      texts/parent-consent/2.md: |
+        # A text
+
+        The words of this version.
+      texts/privacy-policy/1.md: |
+        # Privacy policy
+
+        ## Who we are
+
+        ALT EdTech LLC, in Texas.
+    refused_by: legal.renewal
+    names:
+      - texts.parent-consent
+  # A consent that names what the one before did not asks anew, or nobody could open it.
+  - today: "2026-12-15"
+    passport:
+      format: 4
+      texts:
+        parent-consent:
+          place: app
+          versions:
+            - version: 1
+              status: in_force
+              in_force_since: "2026-11-20"
+              summary:
+                en: The gist.
+                ru: Суть.
+            - version: 2
+              status: in_force
+              in_force_since: "2026-12-01"
+              names:
+                - page_photos
+                - own_questions
+              summary:
+                en: The gist.
+                ru: Суть.
+        privacy-policy:
+          place: app
+          versions:
+            - version: 1
+              status: in_force
+              in_force_since: "2026-11-20"
+              summary:
+                en: The gist.
+                ru: Суть.
+            - version: 2
+              status: draft
+              news:
+                - title:
+                    en: Photos of pages
+                    ru: Фото страниц
+                  text:
+                    en: A photo of a page goes to an AI.
+                    ru: Фото страницы уходит ИИ.
+              summary:
+                en: The gist.
+                ru: Суть.
+      sets: {}
+    files:
+      texts/parent-consent/1.md: |
+        # A text
+
+        The words of this version.
+      texts/parent-consent/2.md: |
+        # A text
+
+        The words of this version.
+      texts/privacy-policy/1.md: |
+        # Privacy policy
+
+        ## Who we are
+
+        ALT EdTech LLC, in Texas.
+      texts/privacy-policy/2.md: |
+        # Privacy policy
+
+        ## Who we are
+
+        ALT EdTech LLC, in Texas.
+    refused_by: legal.renewal
+    names:
+      - texts.parent-consent
+  # The owner's own profile has no consent: the policy they accept names what it covers.
+  - today: "2026-12-15"
+    passport:
+      format: 4
+      texts:
+        privacy-policy:
+          place: app
+          versions:
+            - version: 1
+              status: in_force
+              in_force_since: "2026-11-20"
+              summary:
+                en: The gist.
+                ru: Суть.
+            - version: 2
+              status: in_force
+              in_force_since: "2026-12-01"
+              news:
+                - title:
+                    en: Works kept
+                    ru: Хранение работ
+                  text:
+                    en: Works are kept on the server.
+                    ru: Работы хранятся на сервере.
+              names:
+                - stored_works
+              summary:
+                en: The gist.
+                ru: Суть.
+      sets: {}
+    files:
+      texts/privacy-policy/1.md: |
+        # Privacy policy
+
+        ## Who we are
+
+        ALT EdTech LLC, in Texas.
+      texts/privacy-policy/2.md: |
+        # Privacy policy
+
+        ## Who we are
+
+        ALT EdTech LLC, in Texas.
+    current:
+      texts:
+        privacy-policy: 2
+      sets: {}
+    next:
+      texts: {}
+      sets: {}
+  # The terms are accepted for good, and name nothing of the learner's data.
+  - today: "2026-12-15"
+    passport:
+      format: 4
+      texts:
+        privacy-policy:
+          place: app
+          versions:
+            - version: 1
+              status: in_force
+              in_force_since: "2026-11-20"
+              summary:
+                en: The gist.
+                ru: Суть.
+        terms-of-use:
+          place: app
+          versions:
+            - version: 1
+              status: in_force
+              in_force_since: "2026-11-20"
+              names:
+                - stored_works
+              summary:
+                en: The gist.
+                ru: Суть.
+      sets: {}
+    files:
+      texts/privacy-policy/1.md: |
+        # Privacy policy
+
+        ## Who we are
+
+        ALT EdTech LLC, in Texas.
+      texts/terms-of-use/1.md: |
+        # A text
+
+        The words of this version.
+    refused_by: legal.renewal
+    names:
+      - texts.terms-of-use

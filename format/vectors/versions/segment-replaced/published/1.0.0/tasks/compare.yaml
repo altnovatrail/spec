@@ -1,17 +1,16 @@
 id: compare
 statement:
-  - text: Write <, > or = in the box.
+  - text: Write <, > or = in place of the question mark.
 canvas:
-  kind: workbook
+  kind: handwriting_sheet
 items:
-  - line:
-      - text: "3 + 4"
-      - binding: box
+  - text: "3 + 4 ? 5"
+    answer_slots:
+      - binding: anywhere
         check:
           kind: choice
           key: ">"
           options: ["<", ">", "="]
-      - text: "5"
 solution:
   - text: "3 + 4 = 7, and 7 > 5."
 skills:

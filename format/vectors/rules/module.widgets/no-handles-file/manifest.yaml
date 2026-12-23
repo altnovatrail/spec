@@ -1,6 +1,6 @@
 # The module stands on the kind cards, and its widgets/ holds the kind's bundle and bundle's file
 # but no handles file.
-module_format_version: "0.10"
+module_format_version: "0.11"
 id: example/with-a-widget
 version: "0.1.0"
 title: A module with widgets

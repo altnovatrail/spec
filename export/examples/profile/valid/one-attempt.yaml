@@ -1,5 +1,5 @@
 # Synthetic: no learner's data. IDs, times and values are made up.
-format: 13
+format: 14
 profile_id: "p-1"
 owner: false
 pseudonym: "Comet"
@@ -10,9 +10,8 @@ presentation_style:
   voicing:
     enabled: false
     speed: "normal"
-default_mode: "by_steps"
 hint_mode: "show_where"
-ask_before_showing: false
+answer_by_tap: false
 active_on: "2026-11-10"
 consent:
   consent_id: "consent-1"
@@ -43,7 +42,7 @@ attempts:
     begun_at: "2026-11-10T09:30:00Z"
     last_action_at: "2026-11-10T09:30:00Z"
     wrong_answers: 0
-    step_technique_ids: []
+    rungs_raised: 0
     requested_technique_ids: []
     traps: []
     rungs: []
@@ -51,6 +50,7 @@ attempts:
     submissions:
       - number: 1
         submitted_at: "2026-11-10T09:30:00Z"
+        text_language: "en"
         items:
           - verdict: "correct"
             answer_slots:
@@ -134,7 +134,6 @@ state:
     - module_id: "example/number-puzzles"
       module_version: "0.2.0"
 works: []
-work_storage: false
 storage_consents:
   - giver: "parent"
     given_at: "2026-11-10T10:20:00Z"

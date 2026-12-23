@@ -81,7 +81,7 @@ const (
 	// alone: the call does not move to platform AI.
 	Cause_CAUSE_KEY_REFUSED Cause = 12
 	// A learning request on what an adult decides at a profile whose consent an adult gave: the
-	// learner's own consent, its withdrawal, the storage of works and the export. Code
+	// learner's own consent, its withdrawal and the export. Code
 	// `permission_denied`.
 	Cause_CAUSE_ADULT_NEEDED Cause = 13
 	// Not given: no solution is shown on any task, so none is asked for before the fourth wrong
@@ -100,8 +100,8 @@ const (
 	Cause_CAUSE_NO_OTHER_WORDS Cause = 18
 	// The words asked for are not given: the words after a correct answer on an attempt that no
 	// correct answer closed, once `api` gave the words, or once the profile began another
-	// attempt; the words of a rung for a wrong answer that raises no rung, the last one given
-	// already, and "More hint" on the last rung. Code `failed_precondition`.
+	// attempt; the words of a rung for a wrong answer that raises no rung, once the attempt gave the
+	// last rung's words, and "More hint" on the last rung. Code `failed_precondition`.
 	Cause_CAUSE_NO_MORE_WORDS Cause = 19
 	// Not given: no task ends by "Done", and `Done` answers `unimplemented`. Code
 	// `failed_precondition`.
@@ -188,11 +188,10 @@ const (
 	// `GetLegalTexts` again and shows the current version before it asks once more. Code
 	// `failed_precondition`.
 	Cause_CAUSE_TEXT_NOT_CURRENT Cause = 41
-	// An action of an adult on the storage of works at a profile whose learner gave their own
-	// consent: the learner decides it alone. Code `permission_denied`.
+	// The answer of an adult to a consent asked anew at a profile whose learner gives their own: the
+	// learner decides it alone. Code `permission_denied`.
 	Cause_CAUSE_LEARNER_DECIDES Cause = 42
-	// A work put while the storage of the profile's works is off: `app` keeps it on the device alone.
-	// Code `failed_precondition`, with no data.
+	// Not given: a work the profile's consent does not name gets `CAUSE_NOT_IN_CONSENT`.
 	Cause_CAUSE_STORAGE_OFF Cause = 43
 	// A work larger than 4 MiB, as `StoredWork` counts it: `api` keeps none of it, and `app` keeps it
 	// on the device alone. Code `invalid_argument`, with no data. A `PutWork` message larger than
@@ -200,8 +199,10 @@ const (
 	// reads it as this cause.
 	Cause_CAUSE_WORK_TOO_LARGE Cause = 44
 	// A check of an own key beyond the checks that `api` lets an account make in a sliding window:
-	// every check that is not refused before it counts, a provider closed with no call too. `api`
-	// holds the number and the window. The refusal holds when the next check opens. Code
+	// every check that is not refused before it counts, a provider closed with no call too, and so
+	// does every call of AI on an own key that its provider refused. `api` holds the number and the
+	// window. Beyond them a call of AI on an own key is not made either: an outcome, or a refusal where
+	// the quota of platform AI would be one. Both hold when the next check opens. Code
 	// `resource_exhausted`.
 	Cause_CAUSE_KEY_CHECKS_EXHAUSTED Cause = 45
 	// The adult's correction of a module's level names a band that is neither the band of the level
@@ -229,6 +230,17 @@ const (
 	// open go. `app` erases nothing on the device, and reads by `GetAccount` what is deactivated.
 	// Code `failed_precondition`, with no data.
 	Cause_CAUSE_DEACTIVATED Cause = 51
+	// The server does not keep the work that `PutWork` names as the one replaced, but another of the
+	// attempt, put by another device, or none, erased since: nothing was replaced. `app` reads what is
+	// kept by `GetWork` and lets neither work be lost. Code `failed_precondition`.
+	Cause_CAUSE_WORK_CHANGED Cause = 52
+	// The version of the text that the profile's consent was given to does not name what the request
+	// sends — a photo of the learner's own page or a part of it, a question in the learner's own words,
+	// or a work to keep —: nothing
+	// of it is read or kept, and no AI is called. `app` reads `GetAccount`, whose
+	// `ProfileConsent.closed` names it, and shows it closed until a yes to a version that names it.
+	// Everything else of the profile goes on. Code `failed_precondition`, with no data.
+	Cause_CAUSE_NOT_IN_CONSENT Cause = 53
 )
 
 // Enum value maps for Cause.
@@ -286,6 +298,8 @@ var (
 		49: "CAUSE_NO_NEW_TASKS",
 		50: "CAUSE_LETTER_TODAY",
 		51: "CAUSE_DEACTIVATED",
+		52: "CAUSE_WORK_CHANGED",
+		53: "CAUSE_NOT_IN_CONSENT",
 	}
 	Cause_value = map[string]int32{
 		"CAUSE_UNSPECIFIED":          0,
@@ -340,6 +354,8 @@ var (
 		"CAUSE_NO_NEW_TASKS":         49,
 		"CAUSE_LETTER_TODAY":         50,
 		"CAUSE_DEACTIVATED":          51,
+		"CAUSE_WORK_CHANGED":         52,
+		"CAUSE_NOT_IN_CONSENT":       53,
 	}
 )
 
@@ -1031,18 +1047,21 @@ func (*Refusal_CurrentRung) isRefusal_Data() {}
 type Outcome struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The outcome: `CAUSE_AI_FAILURE`, `CAUSE_QUOTA`, `CAUSE_PLATFORM_LIMIT`,
-	// `CAUSE_NOT_ADMITTED`, `CAUSE_LIMIT_REACHED`, `CAUSE_KEY_REFUSED`, `CAUSE_NO_OTHER_WORDS` or,
-	// on a task from paper, `CAUSE_NO_KEY`.
+	// `CAUSE_NOT_ADMITTED`, `CAUSE_LIMIT_REACHED`, `CAUSE_KEY_REFUSED`, `CAUSE_KEY_CHECKS_EXHAUSTED`,
+	// `CAUSE_NO_OTHER_WORDS` or, on a task from paper, `CAUSE_NO_KEY`.
 	// "Explain differently", and "More hint" on a task of a module, make no call without the reserve
-	// of the quota: there the quota, the limit of platform AI and no admission are refusals, and the
-	// right to it on the rung, or the rung, stays. Beside an
+	// of the quota: there the quota, the limit of platform AI and no admission are refusals, and on an
+	// own key so are its checks exhausted; the right to it on the rung, or the rung, stays. Beside an
 	// engine's choice that gives nothing: `CAUSE_QUOTA`, `CAUSE_PLATFORM_LIMIT` or
 	// `CAUSE_NOT_ADMITTED`.
 	Cause Cause `protobuf:"varint,1,opt,name=cause,proto3,enum=novatrail.api.v1.Cause" json:"cause,omitempty"`
 	// Beside `CAUSE_QUOTA`: when the next family day begins.
 	NextFamilyDay *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=next_family_day,json=nextFamilyDay,proto3" json:"next_family_day,omitempty"`
 	// Beside `CAUSE_LIMIT_REACHED`: which limit of the own key ran out.
-	OwnKeyLimit   *OwnKeyLimit `protobuf:"bytes,3,opt,name=own_key_limit,json=ownKeyLimit,proto3" json:"own_key_limit,omitempty"`
+	OwnKeyLimit *OwnKeyLimit `protobuf:"bytes,3,opt,name=own_key_limit,json=ownKeyLimit,proto3" json:"own_key_limit,omitempty"`
+	// Beside `CAUSE_KEY_CHECKS_EXHAUSTED`: when the next call on an own key may go, and the next check
+	// of one.
+	NextKeyCheck  *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=next_key_check,json=nextKeyCheck,proto3" json:"next_key_check,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1094,6 +1113,13 @@ func (x *Outcome) GetNextFamilyDay() *timestamppb.Timestamp {
 func (x *Outcome) GetOwnKeyLimit() *OwnKeyLimit {
 	if x != nil {
 		return x.OwnKeyLimit
+	}
+	return nil
+}
+
+func (x *Outcome) GetNextKeyCheck() *timestamppb.Timestamp {
+	if x != nil {
+		return x.NextKeyCheck
 	}
 	return nil
 }
@@ -1603,11 +1629,12 @@ const file_novatrail_api_v1_cause_proto_rawDesc = "" +
 	"\x0enext_key_check\x18\t \x01(\v2\x1a.google.protobuf.TimestampH\x00R\fnextKeyCheck\x12#\n" +
 	"\fcurrent_rung\x18\n" +
 	" \x01(\x05H\x00R\vcurrentRungB\x06\n" +
-	"\x04data\"\xbf\x01\n" +
+	"\x04data\"\x81\x02\n" +
 	"\aOutcome\x12-\n" +
 	"\x05cause\x18\x01 \x01(\x0e2\x17.novatrail.api.v1.CauseR\x05cause\x12B\n" +
 	"\x0fnext_family_day\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\rnextFamilyDay\x12A\n" +
-	"\rown_key_limit\x18\x03 \x01(\v2\x1d.novatrail.api.v1.OwnKeyLimitR\vownKeyLimit\"\x84\x01\n" +
+	"\rown_key_limit\x18\x03 \x01(\v2\x1d.novatrail.api.v1.OwnKeyLimitR\vownKeyLimit\x12@\n" +
+	"\x0enext_key_check\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\fnextKeyCheck\"\x84\x01\n" +
 	"\vOwnKeyLimit\x122\n" +
 	"\x05cause\x18\x01 \x01(\x0e2\x1c.novatrail.api.v1.LimitCauseR\x05cause\x12A\n" +
 	"\x0eaccess_returns\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\raccessReturns\"\xcb\x01\n" +
@@ -1632,7 +1659,7 @@ const file_novatrail_api_v1_cause_proto_rawDesc = "" +
 	"\x06reason\x18\x01 \x01(\x0e2\x1e.novatrail.api.v1.RunEndReasonR\x06reason\x126\n" +
 	"\x06choice\x18\x02 \x01(\v2\x1e.novatrail.api.v1.EngineChoiceR\x06choice\"'\n" +
 	"\rEndedSegments\x12\x16\n" +
-	"\x06places\x18\x01 \x03(\x05R\x06places*\x99\n" +
+	"\x06places\x18\x01 \x03(\x05R\x06places*\xcb\n" +
 	"\n" +
 	"\x05Cause\x12\x15\n" +
 	"\x11CAUSE_UNSPECIFIED\x10\x00\x12\x14\n" +
@@ -1687,7 +1714,9 @@ const file_novatrail_api_v1_cause_proto_rawDesc = "" +
 	"\x11CAUSE_NO_PORTRAIT\x100\x12\x16\n" +
 	"\x12CAUSE_NO_NEW_TASKS\x101\x12\x16\n" +
 	"\x12CAUSE_LETTER_TODAY\x102\x12\x15\n" +
-	"\x11CAUSE_DEACTIVATED\x103*\x88\x01\n" +
+	"\x11CAUSE_DEACTIVATED\x103\x12\x16\n" +
+	"\x12CAUSE_WORK_CHANGED\x104\x12\x18\n" +
+	"\x14CAUSE_NOT_IN_CONSENT\x105*\x88\x01\n" +
 	"\n" +
 	"LimitCause\x12\x1b\n" +
 	"\x17LIMIT_CAUSE_UNSPECIFIED\x10\x00\x12\x15\n" +
@@ -1785,23 +1814,24 @@ var file_novatrail_api_v1_cause_proto_depIdxs = []int32{
 	0,  // 7: novatrail.api.v1.Outcome.cause:type_name -> novatrail.api.v1.Cause
 	16, // 8: novatrail.api.v1.Outcome.next_family_day:type_name -> google.protobuf.Timestamp
 	9,  // 9: novatrail.api.v1.Outcome.own_key_limit:type_name -> novatrail.api.v1.OwnKeyLimit
-	1,  // 10: novatrail.api.v1.OwnKeyLimit.cause:type_name -> novatrail.api.v1.LimitCause
-	16, // 11: novatrail.api.v1.OwnKeyLimit.access_returns:type_name -> google.protobuf.Timestamp
-	4,  // 12: novatrail.api.v1.EngineChoice.kind:type_name -> novatrail.api.v1.ChoiceKind
-	8,  // 13: novatrail.api.v1.EngineChoice.outcome:type_name -> novatrail.api.v1.Outcome
-	12, // 14: novatrail.api.v1.EngineChoice.goal_item:type_name -> novatrail.api.v1.GoalItem
-	12, // 15: novatrail.api.v1.Goal.items:type_name -> novatrail.api.v1.GoalItem
-	16, // 16: novatrail.api.v1.Goal.set_at:type_name -> google.protobuf.Timestamp
-	16, // 17: novatrail.api.v1.Goal.until:type_name -> google.protobuf.Timestamp
-	3,  // 18: novatrail.api.v1.GoalEnd.reason:type_name -> novatrail.api.v1.GoalEndReason
-	16, // 19: novatrail.api.v1.GoalEnd.ended_at:type_name -> google.protobuf.Timestamp
-	6,  // 20: novatrail.api.v1.RunEnd.reason:type_name -> novatrail.api.v1.RunEndReason
-	10, // 21: novatrail.api.v1.RunEnd.choice:type_name -> novatrail.api.v1.EngineChoice
-	22, // [22:22] is the sub-list for method output_type
-	22, // [22:22] is the sub-list for method input_type
-	22, // [22:22] is the sub-list for extension type_name
-	22, // [22:22] is the sub-list for extension extendee
-	0,  // [0:22] is the sub-list for field type_name
+	16, // 10: novatrail.api.v1.Outcome.next_key_check:type_name -> google.protobuf.Timestamp
+	1,  // 11: novatrail.api.v1.OwnKeyLimit.cause:type_name -> novatrail.api.v1.LimitCause
+	16, // 12: novatrail.api.v1.OwnKeyLimit.access_returns:type_name -> google.protobuf.Timestamp
+	4,  // 13: novatrail.api.v1.EngineChoice.kind:type_name -> novatrail.api.v1.ChoiceKind
+	8,  // 14: novatrail.api.v1.EngineChoice.outcome:type_name -> novatrail.api.v1.Outcome
+	12, // 15: novatrail.api.v1.EngineChoice.goal_item:type_name -> novatrail.api.v1.GoalItem
+	12, // 16: novatrail.api.v1.Goal.items:type_name -> novatrail.api.v1.GoalItem
+	16, // 17: novatrail.api.v1.Goal.set_at:type_name -> google.protobuf.Timestamp
+	16, // 18: novatrail.api.v1.Goal.until:type_name -> google.protobuf.Timestamp
+	3,  // 19: novatrail.api.v1.GoalEnd.reason:type_name -> novatrail.api.v1.GoalEndReason
+	16, // 20: novatrail.api.v1.GoalEnd.ended_at:type_name -> google.protobuf.Timestamp
+	6,  // 21: novatrail.api.v1.RunEnd.reason:type_name -> novatrail.api.v1.RunEndReason
+	10, // 22: novatrail.api.v1.RunEnd.choice:type_name -> novatrail.api.v1.EngineChoice
+	23, // [23:23] is the sub-list for method output_type
+	23, // [23:23] is the sub-list for method input_type
+	23, // [23:23] is the sub-list for extension type_name
+	23, // [23:23] is the sub-list for extension extendee
+	0,  // [0:23] is the sub-list for field type_name
 }
 
 func init() { file_novatrail_api_v1_cause_proto_init() }

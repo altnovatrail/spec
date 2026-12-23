@@ -130,11 +130,11 @@ export declare const RefusalSchema: GenMessage<Refusal>;
 export declare type Outcome = Message<"novatrail.api.v1.Outcome"> & {
   /**
    * The outcome: `CAUSE_AI_FAILURE`, `CAUSE_QUOTA`, `CAUSE_PLATFORM_LIMIT`,
-   * `CAUSE_NOT_ADMITTED`, `CAUSE_LIMIT_REACHED`, `CAUSE_KEY_REFUSED`, `CAUSE_NO_OTHER_WORDS` or,
-   * on a task from paper, `CAUSE_NO_KEY`.
+   * `CAUSE_NOT_ADMITTED`, `CAUSE_LIMIT_REACHED`, `CAUSE_KEY_REFUSED`, `CAUSE_KEY_CHECKS_EXHAUSTED`,
+   * `CAUSE_NO_OTHER_WORDS` or, on a task from paper, `CAUSE_NO_KEY`.
    * "Explain differently", and "More hint" on a task of a module, make no call without the reserve
-   * of the quota: there the quota, the limit of platform AI and no admission are refusals, and the
-   * right to it on the rung, or the rung, stays. Beside an
+   * of the quota: there the quota, the limit of platform AI and no admission are refusals, and on an
+   * own key so are its checks exhausted; the right to it on the rung, or the rung, stays. Beside an
    * engine's choice that gives nothing: `CAUSE_QUOTA`, `CAUSE_PLATFORM_LIMIT` or
    * `CAUSE_NOT_ADMITTED`.
    *
@@ -155,6 +155,14 @@ export declare type Outcome = Message<"novatrail.api.v1.Outcome"> & {
    * @generated from field: novatrail.api.v1.OwnKeyLimit own_key_limit = 3;
    */
   ownKeyLimit?: OwnKeyLimit | undefined;
+
+  /**
+   * Beside `CAUSE_KEY_CHECKS_EXHAUSTED`: when the next call on an own key may go, and the next check
+   * of one.
+   *
+   * @generated from field: google.protobuf.Timestamp next_key_check = 4;
+   */
+  nextKeyCheck?: Timestamp | undefined;
 };
 
 /**
@@ -545,7 +553,7 @@ export enum Cause {
 
   /**
    * A learning request on what an adult decides at a profile whose consent an adult gave: the
-   * learner's own consent, its withdrawal, the storage of works and the export. Code
+   * learner's own consent, its withdrawal and the export. Code
    * `permission_denied`.
    *
    * @generated from enum value: CAUSE_ADULT_NEEDED = 13;
@@ -594,8 +602,8 @@ export enum Cause {
   /**
    * The words asked for are not given: the words after a correct answer on an attempt that no
    * correct answer closed, once `api` gave the words, or once the profile began another
-   * attempt; the words of a rung for a wrong answer that raises no rung, the last one given
-   * already, and "More hint" on the last rung. Code `failed_precondition`.
+   * attempt; the words of a rung for a wrong answer that raises no rung, once the attempt gave the
+   * last rung's words, and "More hint" on the last rung. Code `failed_precondition`.
    *
    * @generated from enum value: CAUSE_NO_MORE_WORDS = 19;
    */
@@ -797,16 +805,15 @@ export enum Cause {
   TEXT_NOT_CURRENT = 41,
 
   /**
-   * An action of an adult on the storage of works at a profile whose learner gave their own
-   * consent: the learner decides it alone. Code `permission_denied`.
+   * The answer of an adult to a consent asked anew at a profile whose learner gives their own: the
+   * learner decides it alone. Code `permission_denied`.
    *
    * @generated from enum value: CAUSE_LEARNER_DECIDES = 42;
    */
   LEARNER_DECIDES = 42,
 
   /**
-   * A work put while the storage of the profile's works is off: `app` keeps it on the device alone.
-   * Code `failed_precondition`, with no data.
+   * Not given: a work the profile's consent does not name gets `CAUSE_NOT_IN_CONSENT`.
    *
    * @generated from enum value: CAUSE_STORAGE_OFF = 43;
    */
@@ -824,8 +831,10 @@ export enum Cause {
 
   /**
    * A check of an own key beyond the checks that `api` lets an account make in a sliding window:
-   * every check that is not refused before it counts, a provider closed with no call too. `api`
-   * holds the number and the window. The refusal holds when the next check opens. Code
+   * every check that is not refused before it counts, a provider closed with no call too, and so
+   * does every call of AI on an own key that its provider refused. `api` holds the number and the
+   * window. Beyond them a call of AI on an own key is not made either: an outcome, or a refusal where
+   * the quota of platform AI would be one. Both hold when the next check opens. Code
    * `resource_exhausted`.
    *
    * @generated from enum value: CAUSE_KEY_CHECKS_EXHAUSTED = 45;
@@ -886,6 +895,27 @@ export enum Cause {
    * @generated from enum value: CAUSE_DEACTIVATED = 51;
    */
   DEACTIVATED = 51,
+
+  /**
+   * The server does not keep the work that `PutWork` names as the one replaced, but another of the
+   * attempt, put by another device, or none, erased since: nothing was replaced. `app` reads what is
+   * kept by `GetWork` and lets neither work be lost. Code `failed_precondition`.
+   *
+   * @generated from enum value: CAUSE_WORK_CHANGED = 52;
+   */
+  WORK_CHANGED = 52,
+
+  /**
+   * The version of the text that the profile's consent was given to does not name what the request
+   * sends — a photo of the learner's own page or a part of it, a question in the learner's own words,
+   * or a work to keep —: nothing
+   * of it is read or kept, and no AI is called. `app` reads `GetAccount`, whose
+   * `ProfileConsent.closed` names it, and shows it closed until a yes to a version that names it.
+   * Everything else of the profile goes on. Code `failed_precondition`, with no data.
+   *
+   * @generated from enum value: CAUSE_NOT_IN_CONSENT = 53;
+   */
+  NOT_IN_CONSENT = 53,
 }
 
 /**

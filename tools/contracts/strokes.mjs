@@ -1,7 +1,6 @@
 // The rules that the device and the runner share: how a history of writing folds into the strokes a
 // sheet shows, the groups of strokes and the groups of a stroke taken off, the crop and its numbers
-// by the strokes' styles, how a box of a model snaps to the strokes, and which box of a workbook a
-// stroke fills. A second implementation, written from the text, beside canvas's, whose CI passes the
+// by the strokes' styles, and how a box of a model snaps to the strokes. A second implementation, written from the text, beside canvas's, whose CI passes the
 // same vectors, and tutor's runner's.
 //
 // Every rule counts in whole numbers: a place in whole tenths of a unit, round(10 × v) with a half
@@ -9,7 +8,7 @@
 // compares, but for the few numbers that are one division of two whole numbers. Every whole number
 // stays below 2^53, so a double holds it exactly.
 //
-// The test vectors of the rules are four JSON files, contracts/vectors/eval/v1/<rule>.json, each
+// The test vectors of the rules are three JSON files, contracts/vectors/eval/v1/<rule>.json, each
 // { description, rule, cases }: rule, the rule's numbers, as the text gives them; and each case
 // { name, description, ... } with the input of the rule and what it gives, the messages of the
 // package as JSON with the protobuf names and every field written, and beside them what no message
@@ -21,10 +20,7 @@
 //   IDs of each bundle; and crops, a CropSet, each PNG empty: the vectors hold no pixels;
 // - snaps.json: digit_height, strokes, groups and crops, as in crops.json; and snaps, each
 //   { digit_height, box, stroke_ids, snapped }, a box of a model, a CropBox, on the crop at that
-//   height, the strokes it takes and the box of their points, a TenthsBox, or null;
-// - boxes.json: boxes, the page's, each a PageBox in the task's order; strokes; verdicts, each
-//   stroke's box, { stroke_id, answer_slot }, an AnswerSlotPlace or null; and filled_boxes, each a
-//   FilledBox without its crops.
+//   height, the strokes it takes and the box of their points, a TenthsBox, or null.
 // The messages are read by @bufbuild/protobuf with the descriptors of the image buf builds of
 // contracts/, as the vectors of the observation are.
 
@@ -44,7 +40,6 @@ const TEXT = "the rules the device and the runner share in contracts/README.md";
 export const GROUP_RULE = { pause: 2000, across: 50, down: 50 };
 export const CROP_RULE = { margin: 12, flat: 15, ceiling: 100, side: 200, edge: 1568, tokens: 1568, patch: 28, heights: [16, 24, 32, 48] };
 export const SNAP_RULE = { margin: 250, share: [2, 3] };
-export const BOX_RULE = { margin: 120, limit: 1600 };
 // A stroke's style: its kinds of pen, its width in tenths of a unit and its opacity in percent, each
 // from and to, bounds in.
 export const PEN_KINDS = ["PEN_KIND_PEN", "PEN_KIND_LINER", "PEN_KIND_MARKER"];
@@ -336,7 +331,7 @@ export const widthOf = (stroke) => (stroke.style ? tenths(stroke.style.width) : 
 
 // The numbers of one crop at the height of a digit asked for, D, of strokes whose points' box is B,
 // whose scale takes H, both in tenths, and whose widths are given, each W or null, and the frames of
-// the groups given — each { label, points, widths }, none on a workbook —, as the message Crop
+// the groups given — each { label, points, widths } —, as the message Crop
 // writes them, its PNG aside. The margin holds half the widest line and a pixel, 12 px at least,
 // and a frame half its group's widest line and a pixel.
 export function cropOf(digit, B, H, groups, rule = CROP_RULE, widths = [null]) {
@@ -389,7 +384,7 @@ export function cropOf(digit, B, H, groups, rule = CROP_RULE, widths = [null]) {
 export const heightsOf = (digit, rule = CROP_RULE) => [...new Set([...rule.heights, digit])].sort(byNumber);
 
 // The crops of one set of strokes, each { id, points: [{ x, y }], style? }, with their groups, each
-// { label, stroke_ids } — on a workbook, none —, at the module's height of a digit: as the message
+// { label, stroke_ids } —, at the module's height of a digit: as the message
 // CropSet writes them, each PNG aside, or null when there is no stroke.
 export function cropSetOf(strokes, groups, digit, rule = CROP_RULE) {
   if (strokes.length === 0) return null;
@@ -430,44 +425,6 @@ export function snapOf(set, crop, box, strokes, rule = SNAP_RULE, cropRule = CRO
   return { stroke_ids: taken.map((stroke) => stroke.id), snapped: taken.length ? extentOf(taken.flatMap((stroke) => stroke.points)) : null };
 }
 
-// The box of a workbook's page that a stroke, { id, points: [{ x, y }] }, fills, of the page's
-// boxes in the task's order, each a PageBox in whole units: its index, or -1 for the draft. A box
-// holds the stroke when the box of its points is no wider and no taller than the rule's limit in
-// thousandths of the box, and its middle lies in the box widened by the rule's margin in
-// thousandths of its size; of those, the one that holds the most of its points in it widened, and
-// of those the earliest.
-export function boxOf(stroke, boxes, rule = BOX_RULE) {
-  const { xmin: x0, xmax: x1, ymin: y0, ymax: y1 } = extentOf(stroke.points);
-  const points = stroke.points.map((point) => [tenths(point.x), tenths(point.y)]);
-  let best = -1;
-  let most = 0;
-  boxes.forEach((box, i) => {
-    const [L, T, W, H] = [10 * box.left, 10 * box.top, 10 * box.width, 10 * box.height];
-    const [left, right] = [1000 * L - rule.margin * W, 1000 * (L + W) + rule.margin * W];
-    const [top, bottom] = [1000 * T - rule.margin * H, 1000 * (T + H) + rule.margin * H];
-    const size = 1000 * (x1 - x0) <= rule.limit * W && 1000 * (y1 - y0) <= rule.limit * H;
-    const middle = 1000 * (x0 + x1) >= 2 * left && 1000 * (x0 + x1) <= 2 * right && 1000 * (y0 + y1) >= 2 * top && 1000 * (y0 + y1) <= 2 * bottom;
-    if (!size || !middle) return;
-    const held = points.filter(([x, y]) => 1000 * x >= left && 1000 * x <= right && 1000 * y >= top && 1000 * y <= bottom).length;
-    if (best < 0 || held > most) [best, most] = [i, held];
-  });
-  return best;
-}
-
-// The boxes the strokes of a page fill: { verdicts, filled_boxes } — each stroke's box by ID
-// ascending, { stroke_id, answer_slot } with null for the draft; and the filled boxes in the task's
-// order, as the message FilledBox writes them without its crops, their IDs ascending.
-export function tableOf(strokes, boxes, rule = BOX_RULE) {
-  const sorted = [...strokes].sort((a, b) => a.id - b.id);
-  const filled = boxes.map(() => []);
-  const verdicts = sorted.map((stroke) => {
-    const i = boxOf(stroke, boxes, rule);
-    if (i >= 0) filled[i].push(stroke.id);
-    return { stroke_id: stroke.id, answer_slot: i >= 0 ? boxes[i].answer_slot : null };
-  });
-  return { verdicts, filled_boxes: boxes.flatMap((box, i) => (filled[i].length ? [{ answer_slot: box.answer_slot, stroke_ids: filled[i] }] : [])) };
-}
-
 // A crop set as the rule of the crop gives it: its PNG aside, since the rule gives no pixels.
 export const numbersOf = (set) => set && { ...set, crops: set.crops.map(({ png, ...numbers }) => numbers) };
 
@@ -486,10 +443,10 @@ const WRITTEN = { useProtoFieldName: true, alwaysEmitImplicit: true };
 const NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const show = (value) => JSON.stringify(value);
 const isIds = (ids) => Array.isArray(ids) && ids.every((id) => Number.isInteger(id) && id >= 1);
-// The sheet, and a workbook's page, in units.
+// The sheet, in units.
 const SHEET = { width: 1000, height: 1400 };
-const MESSAGES = ["History", "FinalStroke", "Group", "TenthsBox", "CropSet", "PageBox", "FilledBox"].map((name) => `${PACKAGE}.${name}`);
-const PLACES = ["novatrail.observation.v1.CropBox", "novatrail.observation.v1.AnswerSlotPlace"];
+const MESSAGES = ["History", "FinalStroke", "Group", "TenthsBox", "CropSet"].map((name) => `${PACKAGE}.${name}`);
+const PLACES = ["novatrail.observation.v1.CropBox"];
 
 // The messages the vectors hold, of the image buf builds of contracts/: { messages }, by their full
 // names, or { error }. The files of the package are read with those they import.
@@ -526,7 +483,6 @@ const VECTORS = {
   "groups.json": { rule: GROUP_RULE, keys: ["history", "visible", "neighbours", "groups", "group_boxes", "erased"], check: checkGroups },
   "crops.json": { rule: CROP_RULE, keys: ["digit_height", "strokes", "groups", "bundles", "crops"], check: checkCrops },
   "snaps.json": { rule: SNAP_RULE, keys: ["digit_height", "strokes", "groups", "crops", "snaps"], check: checkSnaps },
-  "boxes.json": { rule: BOX_RULE, keys: ["boxes", "strokes", "verdicts", "filled_boxes"], check: checkBoxes },
 };
 export const VECTOR_FILES = Object.keys(VECTORS);
 
@@ -564,7 +520,6 @@ function strokesAndGroups(strokes, groups, here) {
     if (stroke.style) styleBreaches(stroke.style, ["strokes", i, "style"], (at, text) => here(text, at));
     stroke.points.forEach((point, j) => onSheet(here, ["strokes", i])(point, ["points", j]));
   });
-  if (!groups) return;
   const counted = new Map();
   groups.forEach((group, i) => {
     if (group.label !== labelOf(i)) here(`group ${i + 1} is labelled ${show(group.label)}, and the labels go A, B and on: ${show(labelOf(i))}`, ["groups", i, "label"]);
@@ -658,40 +613,10 @@ function checkSnaps(value, here, read, rule, seen) {
   });
 }
 
-function checkBoxes(value, here, read, rule, seen) {
-  const boxes = listOf(value, "boxes", "PageBox", here, read);
-  const strokes = listOf(value, "strokes", "FinalStroke", here, read);
-  if (!boxes || !strokes) return;
-  const before = seen.problems;
-  strokesAndGroups(strokes, null, here);
-  boxes.forEach((box, i) => {
-    const place = box.answer_slot;
-    const previous = boxes[i - 1]?.answer_slot;
-    if (!place || place.item < 1 || place.slot < 1 || (previous && (previous.item - place.item || previous.slot - place.slot) >= 0)) here(`the box is at ${show(place)}: an item and a slot, each from 1, in the task's order, each once`, ["boxes", i, "answer_slot"]);
-    if (box.left < 0 || box.top < 0 || box.width < 1 || box.height < 1 || box.left + box.width > SHEET.width || box.top + box.height > SHEET.height) here(`the box at ${box.left}, ${box.top}, ${box.width} × ${box.height} is not on the page, 1000 × 1400, of 1 unit each way at least`, ["boxes", i]);
-  });
-  if (seen.problems > before) return;
-  const table = tableOf(strokes, boxes, rule);
-  if (!Array.isArray(value.verdicts)) return here("verdicts lists each stroke's box", ["verdicts"]);
-  const verdicts = [];
-  for (const [i, verdict] of value.verdicts.entries()) {
-    const wrong = isObject(verdict) ? keysOf(verdict, ["stroke_id", "answer_slot"]) : ["a verdict is an object"];
-    if (wrong.length) return wrong.forEach((text) => here(`verdict ${i + 1}: ${text}`, ["verdicts", i]));
-    const place = verdict.answer_slot === null ? null : read(verdict.answer_slot, "novatrail.observation.v1.AnswerSlotPlace", ["verdicts", i, "answer_slot"]);
-    if (verdict.answer_slot !== null && !place) return;
-    verdicts.push({ stroke_id: verdict.stroke_id, answer_slot: place });
-  }
-  compare(verdicts, table.verdicts, "verdicts", here, "the rule of boxes");
-  const filled = listOf(value, "filled_boxes", "FilledBox", here, read);
-  if (filled) compare(filled, table.filled_boxes, "filled_boxes", here, "the rule of boxes");
-  if (table.verdicts.some((verdict) => verdict.answer_slot === null)) seen.boxes.add("draft");
-  if (table.filled_boxes.length) seen.boxes.add("filled");
-}
-
 // A vector, its bytes and its file's name, against the messages: { problems, seen }, with seen
 // what it holds for the coverage of the rules, and cases, how many it holds.
 export function checkVector(bytes, name, messages) {
-  const seen = { events: new Set(), erased: new Set(), crops: new Set(), snaps: new Set(), boxes: new Set(), cases: 0, problems: 0 };
+  const seen = { events: new Set(), erased: new Set(), crops: new Set(), snaps: new Set(), cases: 0, problems: 0 };
   const kind = VECTORS[name];
   if (!kind) return { problems: [{ line: 0, message: `${TEXT} have no vector ${name}: their vectors are ${VECTOR_FILES.join(", ")}` }], seen };
   const read = readVector(bytes);
@@ -738,19 +663,19 @@ export function checkVector(bytes, name, messages) {
 
 // The vectors of the rules at root, files of contracts/, by the image buf builds: the errors, { file,
 // line, message } — each vector's, and, when every one holds, what they lack together: each of the
-// four files, the events of a history that take strokes off, a stroke taken off in no group and in
+// three files, the events of a history that take strokes off, a stroke taken off in no group and in
 // two, a crop with no bundle, with h_med above the ceiling, drawn smaller than asked, of strokes with
-// a style and with a margin wider than the rule's, a box of a model that takes strokes and one
-// that takes none, and a stroke of the draft and a filled box —, and how many cases they hold.
+// a style and with a margin wider than the rule's, and a box of a model that takes strokes and one
+// that takes none —, and how many cases they hold.
 export function checkVectors(root, image, files) {
   const known = messagesOf(image);
   if (known.error) return { errors: [{ file: FOLDER, line: 0, message: known.error }], cases: 0 };
   const errors = [];
-  const seen = { events: new Set(), erased: new Set(), crops: new Set(), snaps: new Set(), boxes: new Set(), cases: 0 };
+  const seen = { events: new Set(), erased: new Set(), crops: new Set(), snaps: new Set(), cases: 0 };
   for (const file of files) {
     const { problems, seen: found } = checkVector(fs.readFileSync(path.join(root, file)), path.posix.basename(file), known.messages);
     errors.push(...problems.map((one) => ({ file, ...one })));
-    for (const key of ["events", "erased", "crops", "snaps", "boxes"]) for (const each of found[key]) seen[key].add(each);
+    for (const key of ["events", "erased", "crops", "snaps"]) for (const each of found[key]) seen[key].add(each);
     seen.cases += found.cases;
   }
   if (errors.length === 0) {
@@ -764,8 +689,6 @@ export function checkVectors(root, image, files) {
     for (const [what, words] of Object.entries(crops)) if (!seen.crops.has(what)) lack(`has a crop with ${words}`);
     if (!seen.snaps.has("taken")) lack("has a box of a model that takes strokes");
     if (!seen.snaps.has("none")) lack("has a box of a model that takes none");
-    if (!seen.boxes.has("draft")) lack("has a stroke of the draft");
-    if (!seen.boxes.has("filled")) lack("has a filled box");
   }
   return { errors, cases: seen.cases };
 }

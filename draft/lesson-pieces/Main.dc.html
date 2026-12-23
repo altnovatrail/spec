@@ -787,7 +787,7 @@ class Component extends DCLogic {
     var tried = s.tried || [], lastTry = tried[tried.length - 1];
     if (s.stage === 'riddle') {
       s.ok = !!s.pick1;
-      s.verdict = s.pick1 ? { kind: 'keep', title: 'Запомнено', text: 'You chose ' + s.pick1.toUpperCase() + '. Let’s keep it, and come back to it at the end.' } : null;
+      s.verdict = s.pick1 ? { kind: 'keep', title: 'Запомнено', text: 'You chose ' + s.pick1.toUpperCase() + '. Now let’s find out together.' } : null;
     }
     if (s.stage === 'recog') {
       var WHY = ['', 'That one asks where things sit — it is Left, right, above, below.', 'That one counts what is in a picture — it is Counting in a picture.'];
@@ -891,7 +891,7 @@ class Component extends DCLogic {
     if (s.stage === 'riddle') {
       v.segs = plain('Which piece fills the hole in Tom’s mat?');
       v.instr = 'Tap the piece you think fills the hole.';
-      cue = ['My mat has a hole! Which piece fills it? Just try — there is no score for this one.'];
+      cue = ['Tom’s mat has a hole! Which piece fills it? Just try — there is no score for this one.'];
       nextOff = !s.ok;
       hintText = 'Count the squares of the hole. Which pieces have as many?';
       deco.pick = s.pick1 || null;
@@ -901,8 +901,8 @@ class Component extends DCLogic {
       var stp = s.step;
       v.segs = plain('Tom lays a floor for his toy house. Four squares are missing. A piece may be turned. Which piece fills the hole?');
       var KS = [
-        { role: 'Заметить', instr: 'Tap each empty square of the hole as you count it.', cue: 'First count the hole. Tap each empty square as you say its number, and I’ll cross it out.', hint: 'Start at this empty square. Which empty squares touch it?' },
-        { role: 'Проба', instr: 'Tap each piece that has not as many squares as the hole.', cue: 'Now count each piece. Tap a piece that has not as many squares as the hole, and I’ll cross it out.', hint: 'How many squares has A? And the hole?' },
+        { role: 'Заметить', instr: 'Tap each empty square of the hole as you count it.', cue: 'First count the hole. Tap each empty square as you say its number, and it is crossed out.', hint: 'Start at this empty square. Which empty squares touch it?' },
+        { role: 'Проба', instr: 'Tap each piece that has not as many squares as the hole.', cue: 'Now count each piece. Tap a piece that has not as many squares as the hole, and it is crossed out.', hint: 'How many squares has A? And the hole?' },
         { role: 'Вывод', instr: 'Tap the piece that fills the hole.', cue: 'Two pieces are left. Which one fills the hole? Lay each on it in your mind, turning it.', hint: 'Lay each in your mind on the hole, turning it a quarter at a time.' },
         { role: 'Запись', instr: 'Tap C, tap it again to turn it, then tap the hole’s first square.', cue: 'Now lay it in, as you would draw it in your notebook: tap C, turn it with more taps, then tap the hole.', hint: 'Turn C until its long arm lies along the bottom.' }
       ];
@@ -927,7 +927,7 @@ class Component extends DCLogic {
         deco.forkLay = FORKS[2];
       } else {
         v.instr = 'Which piece shall Tom lay on A? Tap your choice in the tutor’s panel.';
-        cue = ['Let’s lay a piece on A and see whether it covers A. Which one shall I try?'];
+        cue = ['Lay a piece on A and see whether it covers A. Which one do you try?'];
         hintText = 'Which piece could lie on A with no square left over?';
         v.hasChoices = true; v.choicesCaption = 'Какой положить на A?';
         v.choices = FORKS.map(function (f, j) { return choice(f.text, picked === j, j === 2 ? 'right' : 'wrong', function () { set({ forkPick: j, verdict: null, rings: [], good: [], ok: false, role: null }); }); });

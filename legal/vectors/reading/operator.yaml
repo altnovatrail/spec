@@ -5,7 +5,7 @@ cases:
   # No privacy policy: the terms of use alone are in force.
   - today: "2026-12-15"
     passport:
-      format: 3
+      format: 4
       texts:
         terms-of-use:
           place: app
@@ -28,7 +28,7 @@ cases:
   # The privacy policy is a draft: no version of it is in force.
   - today: "2026-12-15"
     passport:
-      format: 3
+      format: 4
       texts:
         privacy-policy:
           place: app
@@ -52,7 +52,7 @@ cases:
   # The privacy policy is in force from a day still to come.
   - today: "2026-11-19"
     passport:
-      format: 3
+      format: 4
       texts:
         privacy-policy:
           place: app
@@ -78,7 +78,7 @@ cases:
   # level: each is named by its file.
   - today: "2026-12-15"
     passport:
-      format: 3
+      format: 4
       texts:
         privacy-policy:
           place: app

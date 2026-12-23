@@ -4,11 +4,10 @@
 // 	protoc        (unknown)
 // source: novatrail/api/v1/work.proto
 
-// The stored works in the contract between `app` and `api`: the works of a profile that the server
-// keeps while the storage of its works is on, each as the device holds it — the history of
-// writing, the contexts of its submissions and its picture —, put, listed, read back and erased one
-// at a time. What each message means is the rule of contracts/README.md for the
-// contract between `app` and `api`.
+// The stored works in the contract between `app` and `api`: the works of a profile's tasks of modules
+// that the server keeps, each as the device holds it — the history of writing, the contexts of its
+// submissions and its picture —, put, listed and read back one at a time. What each message means is
+// the rule of contracts/README.md for the contract between `app` and `api`.
 
 package apiv1
 
@@ -102,10 +101,15 @@ type StoredWork struct {
 	// The picture of the work: the PNG of the strokes the surface shows at the end, as the device
 	// draws it, beginning with the signature of PNG.
 	Picture []byte `protobuf:"bytes,5,opt,name=picture,proto3" json:"picture,omitempty"`
-	// When `api` kept it: set by `api`, and not sent by `PutWork`.
-	StoredAt      *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=stored_at,json=storedAt,proto3" json:"stored_at,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	// When `api` kept it: set by `api`, and not sent by `PutWork`. Each time the work of an attempt
+	// is put it is later than the time before, so that it tells one put of it from another.
+	StoredAt *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=stored_at,json=storedAt,proto3" json:"stored_at,omitempty"`
+	// How wide the device that began the attempt draws the statement of its task, in pixels: another
+	// device draws it as wide, so that the strokes on it lie on the same words. 0: not known, as of a
+	// work put by a build from before the field.
+	StatementWidth int32 `protobuf:"varint,7,opt,name=statement_width,json=statementWidth,proto3" json:"statement_width,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *StoredWork) Reset() {
@@ -178,6 +182,13 @@ func (x *StoredWork) GetStoredAt() *timestamppb.Timestamp {
 		return x.StoredAt
 	}
 	return nil
+}
+
+func (x *StoredWork) GetStatementWidth() int32 {
+	if x != nil {
+		return x.StatementWidth
+	}
+	return 0
 }
 
 // A submission of a stored work.
@@ -316,7 +327,16 @@ type PutWorkRequest struct {
 	// The profile.
 	ProfileId string `protobuf:"bytes,1,opt,name=profile_id,json=profileId,proto3" json:"profile_id,omitempty"`
 	// The work, with no `kind` and no `stored_at`.
-	Work          *StoredWork `protobuf:"bytes,2,opt,name=work,proto3" json:"work,omitempty"`
+	Work *StoredWork `protobuf:"bytes,2,opt,name=work,proto3" json:"work,omitempty"`
+	// The work of the attempt that the device knows the server to keep, whose place this one takes.
+	// Absent in a request of a build from before the field: the work takes the place of whatever is
+	// kept.
+	//
+	// Types that are valid to be assigned to Replaces:
+	//
+	//	*PutWorkRequest_ReplacesStoredAt
+	//	*PutWorkRequest_ReplacesNone
+	Replaces      isPutWorkRequest_Replaces `protobuf_oneof:"replaces"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -364,6 +384,49 @@ func (x *PutWorkRequest) GetWork() *StoredWork {
 	}
 	return nil
 }
+
+func (x *PutWorkRequest) GetReplaces() isPutWorkRequest_Replaces {
+	if x != nil {
+		return x.Replaces
+	}
+	return nil
+}
+
+func (x *PutWorkRequest) GetReplacesStoredAt() *timestamppb.Timestamp {
+	if x != nil {
+		if x, ok := x.Replaces.(*PutWorkRequest_ReplacesStoredAt); ok {
+			return x.ReplacesStoredAt
+		}
+	}
+	return nil
+}
+
+func (x *PutWorkRequest) GetReplacesNone() bool {
+	if x != nil {
+		if x, ok := x.Replaces.(*PutWorkRequest_ReplacesNone); ok {
+			return x.ReplacesNone
+		}
+	}
+	return false
+}
+
+type isPutWorkRequest_Replaces interface {
+	isPutWorkRequest_Replaces()
+}
+
+type PutWorkRequest_ReplacesStoredAt struct {
+	// The one put at this time: its `stored_at`, as `api` gave it.
+	ReplacesStoredAt *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=replaces_stored_at,json=replacesStoredAt,proto3,oneof"`
+}
+
+type PutWorkRequest_ReplacesNone struct {
+	// None: `true`, and `false` is refused `invalid_argument`.
+	ReplacesNone bool `protobuf:"varint,4,opt,name=replaces_none,json=replacesNone,proto3,oneof"`
+}
+
+func (*PutWorkRequest_ReplacesStoredAt) isPutWorkRequest_Replaces() {}
+
+func (*PutWorkRequest_ReplacesNone) isPutWorkRequest_Replaces() {}
 
 // The work kept.
 type PutWorkResponse struct {
@@ -623,7 +686,7 @@ func (x *GetWorkResponse) GetWork() *StoredWork {
 	return nil
 }
 
-// The erasure of one stored work.
+// No longer used, as `DeleteWork`.
 type DeleteWorkRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The profile.
@@ -688,7 +751,7 @@ func (x *DeleteWorkRequest) GetAction() Action {
 	return Action_ACTION_UNSPECIFIED
 }
 
-// "Erased": the server keeps no work of the attempt.
+// No longer used, as `DeleteWork`.
 type DeleteWorkResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	unknownFields protoimpl.UnknownFields
@@ -729,7 +792,7 @@ var File_novatrail_api_v1_work_proto protoreflect.FileDescriptor
 
 const file_novatrail_api_v1_work_proto_rawDesc = "" +
 	"\n" +
-	"\x1bnovatrail/api/v1/work.proto\x12\x10novatrail.api.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1enovatrail/api/v1/attempt.proto\"\x8c\x02\n" +
+	"\x1bnovatrail/api/v1/work.proto\x12\x10novatrail.api.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1enovatrail/api/v1/attempt.proto\"\xb5\x02\n" +
 	"\n" +
 	"StoredWork\x12\x1d\n" +
 	"\n" +
@@ -738,7 +801,8 @@ const file_novatrail_api_v1_work_proto_rawDesc = "" +
 	"\ahistory\x18\x03 \x01(\fR\ahistory\x12B\n" +
 	"\vsubmissions\x18\x04 \x03(\v2 .novatrail.api.v1.WorkSubmissionR\vsubmissions\x12\x18\n" +
 	"\apicture\x18\x05 \x01(\fR\apicture\x127\n" +
-	"\tstored_at\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\bstoredAt\"Q\n" +
+	"\tstored_at\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\bstoredAt\x12'\n" +
+	"\x0fstatement_width\x18\a \x01(\x05R\x0estatementWidth\"Q\n" +
 	"\x0eWorkSubmission\x12\x18\n" +
 	"\acontext\x18\x01 \x01(\fR\acontext\x12%\n" +
 	"\x0ehistory_length\x18\x02 \x01(\x05R\rhistoryLength\"\xb7\x01\n" +
@@ -748,11 +812,15 @@ const file_novatrail_api_v1_work_proto_rawDesc = "" +
 	"\x04kind\x18\x02 \x01(\x0e2\x1a.novatrail.api.v1.WorkKindR\x04kind\x127\n" +
 	"\tstored_at\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\bstoredAt\x12\x1d\n" +
 	"\n" +
-	"size_bytes\x18\x04 \x01(\x03R\tsizeBytes\"a\n" +
+	"size_bytes\x18\x04 \x01(\x03R\tsizeBytes\"\xe0\x01\n" +
 	"\x0ePutWorkRequest\x12\x1d\n" +
 	"\n" +
 	"profile_id\x18\x01 \x01(\tR\tprofileId\x120\n" +
-	"\x04work\x18\x02 \x01(\v2\x1c.novatrail.api.v1.StoredWorkR\x04work\"G\n" +
+	"\x04work\x18\x02 \x01(\v2\x1c.novatrail.api.v1.StoredWorkR\x04work\x12J\n" +
+	"\x12replaces_stored_at\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampH\x00R\x10replacesStoredAt\x12%\n" +
+	"\rreplaces_none\x18\x04 \x01(\bH\x00R\freplacesNoneB\n" +
+	"\n" +
+	"\breplaces\"G\n" +
 	"\x0fPutWorkResponse\x124\n" +
 	"\x04work\x18\x01 \x01(\v2 .novatrail.api.v1.StoredWorkInfoR\x04work\"c\n" +
 	"\x10ListWorksRequest\x12\x1d\n" +
@@ -826,25 +894,26 @@ var file_novatrail_api_v1_work_proto_depIdxs = []int32{
 	0,  // 3: novatrail.api.v1.StoredWorkInfo.kind:type_name -> novatrail.api.v1.WorkKind
 	12, // 4: novatrail.api.v1.StoredWorkInfo.stored_at:type_name -> google.protobuf.Timestamp
 	1,  // 5: novatrail.api.v1.PutWorkRequest.work:type_name -> novatrail.api.v1.StoredWork
-	3,  // 6: novatrail.api.v1.PutWorkResponse.work:type_name -> novatrail.api.v1.StoredWorkInfo
-	13, // 7: novatrail.api.v1.ListWorksRequest.action:type_name -> novatrail.api.v1.Action
-	3,  // 8: novatrail.api.v1.ListWorksResponse.works:type_name -> novatrail.api.v1.StoredWorkInfo
-	13, // 9: novatrail.api.v1.GetWorkRequest.action:type_name -> novatrail.api.v1.Action
-	1,  // 10: novatrail.api.v1.GetWorkResponse.work:type_name -> novatrail.api.v1.StoredWork
-	13, // 11: novatrail.api.v1.DeleteWorkRequest.action:type_name -> novatrail.api.v1.Action
-	4,  // 12: novatrail.api.v1.WorkService.PutWork:input_type -> novatrail.api.v1.PutWorkRequest
-	6,  // 13: novatrail.api.v1.WorkService.ListWorks:input_type -> novatrail.api.v1.ListWorksRequest
-	8,  // 14: novatrail.api.v1.WorkService.GetWork:input_type -> novatrail.api.v1.GetWorkRequest
-	10, // 15: novatrail.api.v1.WorkService.DeleteWork:input_type -> novatrail.api.v1.DeleteWorkRequest
-	5,  // 16: novatrail.api.v1.WorkService.PutWork:output_type -> novatrail.api.v1.PutWorkResponse
-	7,  // 17: novatrail.api.v1.WorkService.ListWorks:output_type -> novatrail.api.v1.ListWorksResponse
-	9,  // 18: novatrail.api.v1.WorkService.GetWork:output_type -> novatrail.api.v1.GetWorkResponse
-	11, // 19: novatrail.api.v1.WorkService.DeleteWork:output_type -> novatrail.api.v1.DeleteWorkResponse
-	16, // [16:20] is the sub-list for method output_type
-	12, // [12:16] is the sub-list for method input_type
-	12, // [12:12] is the sub-list for extension type_name
-	12, // [12:12] is the sub-list for extension extendee
-	0,  // [0:12] is the sub-list for field type_name
+	12, // 6: novatrail.api.v1.PutWorkRequest.replaces_stored_at:type_name -> google.protobuf.Timestamp
+	3,  // 7: novatrail.api.v1.PutWorkResponse.work:type_name -> novatrail.api.v1.StoredWorkInfo
+	13, // 8: novatrail.api.v1.ListWorksRequest.action:type_name -> novatrail.api.v1.Action
+	3,  // 9: novatrail.api.v1.ListWorksResponse.works:type_name -> novatrail.api.v1.StoredWorkInfo
+	13, // 10: novatrail.api.v1.GetWorkRequest.action:type_name -> novatrail.api.v1.Action
+	1,  // 11: novatrail.api.v1.GetWorkResponse.work:type_name -> novatrail.api.v1.StoredWork
+	13, // 12: novatrail.api.v1.DeleteWorkRequest.action:type_name -> novatrail.api.v1.Action
+	4,  // 13: novatrail.api.v1.WorkService.PutWork:input_type -> novatrail.api.v1.PutWorkRequest
+	6,  // 14: novatrail.api.v1.WorkService.ListWorks:input_type -> novatrail.api.v1.ListWorksRequest
+	8,  // 15: novatrail.api.v1.WorkService.GetWork:input_type -> novatrail.api.v1.GetWorkRequest
+	10, // 16: novatrail.api.v1.WorkService.DeleteWork:input_type -> novatrail.api.v1.DeleteWorkRequest
+	5,  // 17: novatrail.api.v1.WorkService.PutWork:output_type -> novatrail.api.v1.PutWorkResponse
+	7,  // 18: novatrail.api.v1.WorkService.ListWorks:output_type -> novatrail.api.v1.ListWorksResponse
+	9,  // 19: novatrail.api.v1.WorkService.GetWork:output_type -> novatrail.api.v1.GetWorkResponse
+	11, // 20: novatrail.api.v1.WorkService.DeleteWork:output_type -> novatrail.api.v1.DeleteWorkResponse
+	17, // [17:21] is the sub-list for method output_type
+	13, // [13:17] is the sub-list for method input_type
+	13, // [13:13] is the sub-list for extension type_name
+	13, // [13:13] is the sub-list for extension extendee
+	0,  // [0:13] is the sub-list for field type_name
 }
 
 func init() { file_novatrail_api_v1_work_proto_init() }
@@ -853,6 +922,10 @@ func file_novatrail_api_v1_work_proto_init() {
 		return
 	}
 	file_novatrail_api_v1_attempt_proto_init()
+	file_novatrail_api_v1_work_proto_msgTypes[3].OneofWrappers = []any{
+		(*PutWorkRequest_ReplacesStoredAt)(nil),
+		(*PutWorkRequest_ReplacesNone)(nil),
+	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{

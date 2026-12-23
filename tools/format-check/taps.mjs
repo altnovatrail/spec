@@ -4,8 +4,14 @@
 //
 // Only + − × ÷ and comparisons, so that every implementation of IEEE 754 doubles lands alike.
 
-// The least width and height of a part's target, in the paper's units: a fingertip's.
+// The least side of a part's target, in the paper's units and in CSS px of the screen: a fingertip's.
 export const TARGET = 24;
+
+// The least side of a target in the paper's units, where a unit takes scale CSS px on the screen:
+// TARGET units or TARGET CSS px, whichever is larger.
+export function targetAt(scale = 1) {
+  return scale < 1 ? TARGET / scale : TARGET;
+}
 
 // Twice the signed area of a polygon of corners [x, y], and the sums its centroid divides.
 function moments(polygon) {

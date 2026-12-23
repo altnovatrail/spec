@@ -97,7 +97,7 @@ async function widgetsEpic(t, assets = {}) {
 test("widgets ships after spec, its submodule, and before modules, which pins its package", async (t) => {
   const { dir } = await widgetsEpic(t);
   assert.deepEqual([...dependsOn(dir, "widgets")], ["spec"]);
-  assert.deepEqual([...dependsOn(dir, "modules")], ["widgets"]);
+  assert.deepEqual([...dependsOn(dir, "modules")], ["picture-kit", "widgets"]);
   assert.deepEqual(orderOf(dir, ["modules", "widgets", "spec"]), ["spec", "widgets", "modules"]);
 });
 
@@ -509,7 +509,8 @@ test("spec whose release gives the others nothing ships last, after infra: none 
   // was, and its gate again ran there, as its CI does.
   assert.ok(!Object.hasOwn(JSON.parse(read(path.join(dir, ".stand", "pinned.json"))), "spec"));
   assert.match(read(path.join(kit, "go.mod")), /altnovatrail\/spec v0\.19\.4/);
-  assert.deepEqual(gates, ["app", "module-kit"]);
+  // infra's gate is its documents' check.
+  assert.deepEqual(gates, ["app", "module-kit", "infra"]);
   assert.equal(git(path.join(kit, "spec"), ["rev-parse", "HEAD"]).trim(), git(kit, ["ls-files", "--stage", "--", "spec"]).split(/\s+/)[1]);
   assert.notEqual(git(path.join(kit, "spec"), ["rev-parse", "HEAD"]).trim(), git(path.join(dir, "spec"), ["rev-parse", "HEAD"]).trim());
 
@@ -667,7 +668,12 @@ test("ship stops on a conflict, a block, a head not the clone's, a check that ne
   state.late = true;
   w.deps.lateMs = -1;
   ship = await run(w, ["xrepo", "ship"]);
-  assert.match(stopOf(ship).stopped, /codecov\/patch, SonarCloud Code Analysis never came/);
+  // Closed and reopened once at this head, and no more when ship runs again.
+  assert.match(stopOf(ship).stopped, /codecov\/patch, SonarCloud Code Analysis never came, though its last merged pull request had them and ship closed and reopened it$/);
+  assert.equal(prOf(g, "spec").reopened, 1);
+  ship = await run(w, ["xrepo", "ship"]);
+  assert.match(stopOf(ship).stopped, /never came/);
+  assert.equal(prOf(g, "spec").reopened, 1);
   state.late = false;
   write(path.join(dir, "spec"), { "more.txt": "x\n" });
   commit(path.join(dir, "spec"), "spec: after the pull request");
@@ -701,6 +707,80 @@ test("ship stops on a conflict, a block, a head not the clone's, a check that ne
   fs.rmSync(path.join(fresh.epics, "e1", ".stand", "ship.json"), { force: true });
   ship = await run(fresh, ["xrepo", "ship"]);
   assert.match(ship.err, /nothing to ship/);
+});
+
+test("a pull request whose head SonarCloud dropped is closed and reopened, once a head, and ships once its check comes; a close or a reopening GitHub refuses is taken up by the next ship; one a person closed stays closed; codecov/patch alone missing reopens nothing", async (t) => {
+  const passed = (name) => ({ __typename: "CheckRun", name, status: "COMPLETED", conclusion: "SUCCESS" });
+  let missing = "SonarCloud Code Analysis";
+  const { w, g, dir } = await changed(t, { on: { spec: (p) => {
+    p.checks = missing && !p.reopened ? ["CI / test", ...LATE.map((c) => c.name)].filter((n) => n !== missing).map(passed) : undefined;
+  } } });
+  const closed = () => g.calls.filter((c) => c[0] === "pr" && c[1] === "close").length;
+  w.deps.lateMs = -1;
+  missing = "codecov/patch";
+  let ship = await run(w, ["xrepo", "ship"]);
+  assert.match(stopOf(ship).stopped, /^spec #101: codecov\/patch never came, though its last merged pull request had them$/);
+  assert.equal(closed(), 0);
+  missing = "SonarCloud Code Analysis";
+  const refuse = (verb) => (args) => {
+    if (args[0] === "pr" && args[1] === verb) throw new Error("gh: Bad Gateway (HTTP 502)");
+    return g.gh(args);
+  };
+  // A close refused is asked again by the next ship: nothing has been reopened yet.
+  w.deps.gh = refuse("close");
+  ship = await run(w, ["xrepo", "ship"]);
+  assert.match(stopOf(ship).stopped, /^spec #101: SonarCloud's check never came, and GitHub refused to close it, to be reopened: gh: Bad Gateway \(HTTP 502\) — ship again$/);
+  w.deps.gh = refuse("reopen");
+  ship = await run(w, ["xrepo", "ship"]);
+  assert.match(stopOf(ship).stopped, /^spec #101: ship closed it to have SonarCloud read its head, and GitHub refused to reopen it: gh: Bad Gateway \(HTTP 502\) — ship again/);
+  assert.equal(prOf(g, "spec").state, "CLOSED");
+  // Reopened whatever the clone's head is since; one a person closed after that is left to them.
+  write(path.join(dir, "spec"), { "later.txt": "x\n" });
+  const later = commit(path.join(dir, "spec"), "spec: after the stop");
+  w.deps.gh = g.gh;
+  w.deps.headMs = -1;
+  ship = await run(w, ["xrepo", "ship"]);
+  assert.match(stopOf(ship).stopped, new RegExp(`its head [0-9a-f]+ is not the clone's ${later}`));
+  assert.deepEqual([prOf(g, "spec").reopened, prOf(g, "spec").state], [1, "OPEN"]);
+  git(path.join(dir, "spec"), ["reset", "--quiet", "--hard", "HEAD~1"]);
+  prOf(g, "spec").state = "CLOSED";
+  ship = await run(w, ["xrepo", "ship"]);
+  assert.match(stopOf(ship).stopped, /^spec #101: it is closed, and not by ship: a question to the author/);
+  assert.equal(prOf(g, "spec").reopened, 1);
+  prOf(g, "spec").state = "OPEN";
+  delete w.deps.headMs;
+  ship = await run(w, ["xrepo", "ship"]);
+  assert.equal(ship.out.at(-1).shipped, true, ship.err + JSON.stringify(ship.out.at(-1)));
+  assert.deepEqual([closed(), prOf(g, "spec").reopened, prOf(g, "spec").state], [1, 1, "MERGED"]);
+});
+
+test("a release of .github moves each call of its workflows and actions to its commit, those at an older release too; it ships before those that call it, and after spec, whose own calls stay", async (t) => {
+  const w = await world(t);
+  const g = github(w);
+  Object.assign(w.deps, { identity: ID, gh: g.gh, fetch: g.fetch, pollMs: 1 });
+  assert.equal((await run(w, ["xrepo", "up", "e1", ".github", "tutor", "module-kit"])).status, 0);
+  const dir = path.join(w.epics, "e1");
+  const [old, epic, foreign] = ["4", "8", "a"].map((c) => c.repeat(40));
+  const ci = (a, b) => `jobs:\n  go:\n    uses: altnovatrail/.github/.github/workflows/go.yml@${a}\n  gate:\n    steps:\n      - uses: actions/checkout@${foreign} # v7.0.1\n      - uses: altnovatrail/.github/.github/actions/toolchain@${b}\n        with:\n          stage: toolchain\n`;
+  const calls = { ".github/workflows/ci.yml": ci(`${old} # v0.1.38`, `${epic} # e1, before v0.1.39`), ".github/actions/own/action.yml": `runs:\n  steps:\n    - uses: altnovatrail/.github/.github/actions/toolchain@${old}\n` };
+  for (const repo of ["spec", "tutor"]) {
+    write(path.join(dir, repo), calls);
+    commit(path.join(dir, repo), `${repo}: calls of .github`);
+  }
+  assert.ok(dependsOn(dir, "tutor").has(".github"));
+  assert.ok(!dependsOn(dir, "module-kit").has(".github"));
+  assert.deepEqual(orderOf(dir, [".github", "tutor", "module-kit", "spec"]), ["spec", ".github", "module-kit", "tutor"]);
+  git(w.origin(".github"), ["tag", "v0.1.39"]);
+  const sha = git(w.origin(".github"), ["rev-parse", "v0.1.39"]).trim();
+  const pin = await run(w, ["xrepo", "pin", ".github", "v0.1.39"]);
+  assert.equal(pin.status, 0, pin.err);
+  assert.deepEqual(pin.out[0].dependents.map((d) => [d.repo, d.pinned]), [["tutor", [".github/actions/own/action.yml", ".github/workflows/ci.yml"]]]);
+  const tutor = path.join(dir, "tutor");
+  assert.equal(read(path.join(tutor, ".github/workflows/ci.yml")), ci(`${sha} # v0.1.39`, `${sha} # v0.1.39`));
+  assert.match(git(tutor, ["log", "-1", "--format=%s"]).trim(), /^Pin \.github v0\.1\.39$/);
+  assert.equal(git(tutor, ["status", "--porcelain"]).trim(), "");
+  // Pinned already, it writes nothing.
+  assert.deepEqual((await run(w, ["xrepo", "pin", ".github", "v0.1.39"])).out[0].dependents, []);
 });
 
 // The checks that post late, passed: with them a pull request's rollup is whole.
@@ -1134,13 +1214,13 @@ test("infra the epic changed itself is pinned to the releases too", async (t) =>
 test("ship.json is read back held to its form: names of clones, phases, numbers, a commit and tags", () => {
   const clones = ["app", "spec"];
   const reruns = [{ check: "CI / test", reason: "runner", attempt: 2, run: 99, runAttempt: "1", result: "passed" }, { reason: "runner", run: "99; x", result: "passed" }, { reason: "other", run: "1", result: "passed" }, { reason: "stuck", run: "1", result: "maybe" }, null];
-  const node = { phase: "checks", pinned: ["spec", "../x"], pr: 211, merge: "a".repeat(40), tag: "v0.19.4", reruns };
-  assert.deepEqual(shipStateOf({ epic: "other", order: ["spec", "app"], nodes: { spec: node, app: { phase: "rm -rf", pr: "12; x", merge: "HEAD", tag: "v1.2" } }, file: "/elsewhere" }, "e18", clones), {
+  const node = { phase: "checks", pinned: ["spec", "../x"], pr: 211, merge: "a".repeat(40), tag: "v0.19.4", reruns, closed: "yes", reopened: "HEAD" };
+  assert.deepEqual(shipStateOf({ epic: "other", order: ["spec", "app"], nodes: { spec: node, app: { phase: "rm -rf", pr: "12; x", merge: "HEAD", tag: "v1.2", closed: true, reopened: "c".repeat(40) } }, file: "/elsewhere" }, "e18", clones), {
     epic: "e18",
     order: ["spec", "app"],
     nodes: {
-      spec: { phase: "checks", pinned: ["spec"], pr: 211, merge: "a".repeat(40), tag: "v0.19.4", reruns: [{ check: "CI / test", reason: "runner", attempt: 2, run: "99", runAttempt: null, result: "passed" }], draft: false, early: null },
-      app: { phase: "gated", pinned: [], pr: null, merge: null, tag: null, reruns: [], draft: false, early: null },
+      spec: { phase: "checks", pinned: ["spec"], pr: 211, merge: "a".repeat(40), tag: "v0.19.4", reruns: [{ check: "CI / test", reason: "runner", attempt: 2, run: "99", runAttempt: null, result: "passed" }], draft: false, closed: false, reopened: null, early: null },
+      app: { phase: "gated", pinned: [], pr: null, merge: null, tag: null, reruns: [], draft: false, closed: true, reopened: "c".repeat(40), early: null },
     },
     spec: "first",
     booked: false,

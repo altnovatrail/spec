@@ -124,7 +124,7 @@ test("exit code: 0 when green, 1 with errors", () => {
 test("a path on the command line is refused: the root is never taken from it", () => {
   const run = spawnSync(process.execPath, [main, base], { encoding: "utf8" });
   assert.equal(run.status, 2, run.stdout + run.stderr);
-  assert.match(run.stderr, /the only argument is --component/);
+  assert.match(run.stderr, /the only arguments are --component and --room/);
 });
 
 test("a broken link", async () => {
@@ -195,6 +195,15 @@ test("an archive's records of sources and measurements are not looked up, its ot
     /^docs\/privacy\.md:\d+: docs\/sources\.md has no section 9\.9$/,
   );
   await componentOnly([["docs/notes.md", null, "# Notes\n\nsources 9.9 spec\n"]], /^docs\/notes\.md:\d+: "sources 9\.9 spec": spec\/docs\/sources\.md does not exist$/);
+  // Nor is a «раздел N» whose link, right before it or earlier in the block, leads to one; one whose
+  // link leads to another document is.
+  const far = "[docs/sources.md](../sources.md) прочитан, и запись о нём (раздел 9.9) ушла";
+  for (const text of [far, "[sources](../sources.md), раздел 9.9"]) {
+    assert.deepEqual(await errorsOf([sources, archive(text)]), []);
+    assert.deepEqual(await componentErrors([sources, archive(text)]), []);
+  }
+  await expectOnly([sources, archive("[product](../product.md) прочитан, и запись о нём (раздел 99) ушла")], /^docs\/plan\/E1\.md:\d+: docs\/product\.md has no section 99$/);
+  await expectOnly([sources, ["docs/notes.md", null, "# Notes\n\n[sources](sources.md), раздел 9.9.\n"]], /^docs\/notes\.md:3: docs\/sources\.md has no section 9\.9$/);
 });
 
 test("«раздел N» after a link means that document's section", async () => {
@@ -209,14 +218,46 @@ test("a section of something else — «раздел 3 лицензии» — is
   assert.deepEqual(await errorsOf([["docs/decisions.md", "раздел 3 лицензии", "раздел 99 лицензии"]]), []);
 });
 
+test("«section N of» a text of ours is that text's section, and of any other is not checked", async () => {
+  const format = ["format/README.md", null, "# The module format\n\n## 1. The module\n"];
+  const notes = (text) => ["docs/notes.md", null, `# Notes\n\n${text}.\n`];
+  assert.deepEqual(await errorsOf([format, notes("By section 1 of the module format, sections 1 and 13 of docs/product.md, section 9 in [the privacy](privacy.md)")]), []);
+  await expectOnly([format, notes("By section 15 of the module\nformat")], /^docs\/notes\.md:3: format\/README\.md has no section 15$/);
+  await expectOnly([notes("By sections 13 and 99 of docs/product.md")], /^docs\/notes\.md:3: docs\/product\.md has no section 99$/);
+  await expectOnly([notes("By section 99 in [the privacy](privacy.md)")], /^docs\/notes\.md:3: docs\/privacy\.md has no section 99$/);
+  const others = "section 99 of the license, of [the format](https://example.org/format.md), section 99 of [a file](../run), section 99 of docs/SPEC.md, section 99 of docs/product.md canvas-api, section 99 of the module formats";
+  assert.deepEqual(await errorsOf([notes(others)]), []);
+  // In a repository the texts by name are spec's, and a path its own but with the suffix.
+  const specs = ["spec/format/README.md", null, format[2]];
+  assert.deepEqual(await componentErrors([specs, notes("Section 1 of the module format, section 2.1 of docs/architecture.md, section 3.6 of docs/architecture.md spec, section 3.6 of spec's docs/architecture.md")]), []);
+  await componentOnly([specs, notes("Section 15 of the module format")], /^docs\/notes\.md:3: spec\/format\/README\.md has no section 15$/);
+  await componentOnly([notes("Section 3.6 of docs/architecture.md")], /^docs\/notes\.md:3: docs\/architecture\.md has no section 3\.6$/);
+});
+
 test("a citation of MathTrail's documents is not checked", async () => {
   assert.deepEqual(await errorsOf([["docs/product.md", "product 5.4 и 8 canvas-api", "product 55 и 88 canvas-api"]]), []);
 });
 
-test("a number missing from the register", async () => {
-  const errors = await errorsOf([["docs/decisions.md", "**R02. Второе решение.** Как R38 canvas-api.", "Пусто."]]);
-  assert.ok(errors.some((e) => /^docs\/decisions\.md:1: R02 is missing/.test(e)), errors.join("\n"));
-  assert.ok(errors.some((e) => /R02 does not exist/.test(e)), errors.join("\n"));
+test("a number missing from a register of open questions", async () => {
+  const errors = await errorsOf([["docs/repositories.md", "| Т-1 | Первый | architecture 3, 3.6 |\n", ""]]);
+  assert.ok(errors.some((e) => /^docs\/repositories\.md:\d+: Т-1 is missing: the numbers go 1, 2, 3… without gaps$/.test(e)), errors.join("\n"));
+  assert.ok(errors.some((e) => /Т-1 does not exist/.test(e)), errors.join("\n"));
+});
+
+// An entry that left the decision log leaves its number, which is not given again: an archive goes
+// on citing it, and so does a range between two that are there; nothing else may.
+test("an entry that left the decision log leaves a gap, which only an archive cites", async () => {
+  const left = ["docs/decisions.md", "**R02. Второе решение.** Как R38 canvas-api.\n\n", ""];
+  const errors = await errorsOf([left]);
+  assert.ok(errors.length > 0 && errors.every((e) => /: R02 does not exist \(docs\/decisions\.md\)$/.test(e)), errors.join("\n"));
+  assert.ok(!errors.some((e) => e.startsWith("docs/concepts.md")), "R01–R03 is cited by its two ends");
+  const archive = (text) => ["docs/plan/E1.md", null, `# E1\n\n- T01 — сделана: ${text}.\n`];
+  assert.deepEqual(await errorsOf([left, archive("R02, R2")]), [...errors, "docs/plan/E1.md:3: R2: write R02"].sort());
+  // Not yet given is not left.
+  await expectOnly([archive("R05")], /^docs\/plan\/E1\.md:3: R05 does not exist/);
+  // The next free number stays above every one there, and need not be the very next.
+  assert.deepEqual(await errorsOf([["docs/decisions.md", "Следующий номер — R04.", "Следующий номер — R07."]]), []);
+  await expectOnly([["docs/decisions.md", "Следующий номер — R04.", "Следующий номер — R03."]], /the next free number is R03, but R03 is in the register: it should be above every number in it$/);
 });
 
 test("a number defined twice", async () => {
@@ -246,8 +287,8 @@ test("the next free number in English", async () => {
   assert.deepEqual(await errorsOf([["docs/repositories.md", "следующий номер — Т-3", "the next free number — Т-3"]]), []);
   // spec's tables are in English, and a Russian opening still reads.
   assert.deepEqual(await errorsOf([["run/QUESTIONS.md", "next — В4.", "следующий — В4."]]), []);
-  await expectOnly([["run/QUESTIONS.md", "next — В4.", "next — В2."]], /^run\/QUESTIONS\.md:\d+: the next free number is В2, but В3 is in the table/);
-  await expectOnly([["docs/decisions.md", " Следующий номер — R04.", " Next number — R05."]], /the next free number is R05, but the last is R03: it should be R04$/);
+  await expectOnly([["run/QUESTIONS.md", "next — В4.", "next — В2."]], /^run\/QUESTIONS\.md:\d+: the next free number is В2, but В3 is in the register/);
+  await expectOnly([["docs/decisions.md", " Следующий номер — R04.", " Next number — R02."]], /the next free number is R02, but R03 is in the register/);
   const errors = await errorsOf([["docs/decisions.md", " Следующий номер — R04.", " Nextnumber — R04."]]);
   assert.ok(errors.some((e) => e.includes('does not name the next free number ("Next number — R04")')), errors.join("\n"));
 });
@@ -389,7 +430,7 @@ test("a В defined twice", async () => {
 });
 
 test("a next free В that is not above the table", async () => {
-  await expectOnly([["run/QUESTIONS.md", "next — В4.", "next — В3."]], /^run\/QUESTIONS\.md:7: the next free number is В3, but В3 is in the table: it should be above every number in it$/);
+  await expectOnly([["run/QUESTIONS.md", "next — В4.", "next — В3."]], /^run\/QUESTIONS\.md:7: the next free number is В3, but В3 is in the register: it should be above every number in it$/);
 });
 
 test("a table of debt that names no next free number", async () => {
@@ -397,7 +438,7 @@ test("a table of debt that names no next free number", async () => {
 });
 
 test("a next free Д that is not above the table of debt", async () => {
-  await expectOnly([["run/DEBT.md", "next — Д2.", "next — Д1."]], /^run\/DEBT\.md:\d+: the next free number is Д1, but Д1 is in the table/);
+  await expectOnly([["run/DEBT.md", "next — Д2.", "next — Д1."]], /^run\/DEBT\.md:\d+: the next free number is Д1, but Д1 is in the register/);
 });
 
 const debtTable = "# Debt\n\n## Table 4. Technical debt\n\nNumbers are not reused: next — Д2.\n\n| ID | Debt |\n|---|---|\n| Д1 | The first debt |\n";
@@ -432,10 +473,13 @@ test("a repository of its own: the base component is green", async () => {
   assert.deepEqual(await componentErrors(), []);
 });
 
-test("a gap in the repository's own log", async () => {
-  const log = "> Записей пока нет. Следующий номер — R01.";
-  const errors = await componentErrors([["docs/decisions.md", log, "> Следующий номер — R04.\n\n**R01. Первое.** Да.\n\n**R03. Третье.** Да."]]);
-  assert.ok(errors.some((e) => /^docs\/decisions\.md:1: R02 is missing/.test(e)), errors.join("\n"));
+test("a gap in the repository's own log, and in spec's, which only an archive cites", async () => {
+  const log = ["docs/decisions.md", "> Записей пока нет. Следующий номер — R01.", "> Следующий номер — R04.\n\n**R01. Первое.** Да.\n\n**R03. Третье.** Да."];
+  assert.deepEqual(await componentErrors([log, ["docs/plan/E1.md", null, "# E1\n\nКак R02.\n"]]), []);
+  await componentOnly([log, ["docs/notes.md", null, "# Notes\n\nКак R02.\n"]], /^docs\/notes\.md:3: R02 does not exist \(docs\/decisions\.md\)$/);
+  const specs = ["spec/docs/decisions.md", "**R02. Второе решение.** Как R38 canvas-api.\n\n", ""];
+  const errors = await componentErrors([specs, ["docs/plan/E1.md", null, "# E1\n\nКак R02 spec.\n"]]);
+  assert.ok(!errors.some((e) => e.startsWith("docs/plan/")), errors.join("\n"));
 });
 
 test("a link into spec/ that does not exist, and an anchor in spec/ that does not", async () => {
@@ -509,6 +553,9 @@ test("a repository's table left in RUN.md or DEBT.md beside its file of run/ is 
   assert.deepEqual(await componentErrors([inRun("## Table 4. Technical debt\n\nThe table is in its own file.\n")]), []);
 });
 
+// The budget of the rows of run/DEBT.md, in spec's block of the fixture, holds nothing without it.
+const NO_DEBT = 'spec/tools/docs-check/budgets.json:0: budgets: rows "run/DEBT.md" names no Markdown file of the repository';
+
 test("a repository in the old layout is not read from it: its file of run/ is named", async () => {
   const gone = (file) => [file, null, null];
   const link = (file) => `RUN.md:5: link ${file}: ${file} does not exist`;
@@ -517,13 +564,14 @@ test("a repository in the old layout is not read from it: its file of run/ is na
     link("run/DEBT.md"),
     "run/DEBT.md:0: register Д: the file does not exist",
     "run/QUESTIONS.md:0: register В: the file does not exist",
+    NO_DEBT,
   ]);
-  assert.deepEqual(await componentErrors([gone("run/DEBT.md"), ["DEBT.md", null, `# Debt of the component\n\n${table4("| Д2 | A debt |\n")}`]]), [link("run/DEBT.md"), "run/DEBT.md:0: register Д: the file does not exist"]);
+  assert.deepEqual(await componentErrors([gone("run/DEBT.md"), ["DEBT.md", null, `# Debt of the component\n\n${table4("| Д2 | A debt |\n")}`]]), [link("run/DEBT.md"), "run/DEBT.md:0: register Д: the file does not exist", NO_DEBT]);
 });
 
 test("a repository whose run/DEBT.md is gone, with only the link left in RUN.md, is told of run/DEBT.md", async () => {
   const errors = await componentErrors([["run/DEBT.md", null, null]]);
-  assert.deepEqual(errors, ["RUN.md:5: link run/DEBT.md: run/DEBT.md does not exist", "run/DEBT.md:0: register Д: the file does not exist"]);
+  assert.deepEqual(errors, ["RUN.md:5: link run/DEBT.md: run/DEBT.md does not exist", "run/DEBT.md:0: register Д: the file does not exist", NO_DEBT]);
 });
 
 test("the repository's tables: a В defined twice", async () => {
@@ -605,12 +653,7 @@ test("the tables need no order: a row may stand above a lower number", async () 
 test("--component runs from a repository's spec/ submodule and checks the repository", () => {
   const root = componentCopy();
   try {
-    const tools = path.join(root, "spec", "tools");
-    fs.mkdirSync(tools, { recursive: true });
-    fs.cpSync(path.dirname(main), path.join(tools, "docs-check"), { recursive: true });
-    fs.cpSync(path.join(here, "..", "..", "shared.mjs"), path.join(tools, "shared.mjs"));
-    fs.symlinkSync(path.join(here, "..", "..", "node_modules"), path.join(tools, "node_modules"));
-    const green = spawnSync(process.execPath, [path.join(tools, "docs-check", "main.mjs"), "--component"], { encoding: "utf8" });
+    const green = spawnSync(process.execPath, [toolsInto(path.join(root, "spec")), "--component"], { encoding: "utf8" });
     assert.equal(green.status, 0, green.stdout + green.stderr);
     assert.match(green.stdout, /^docs-check: ok — 6 files,/m);
   } finally {
@@ -919,9 +962,9 @@ test("budgets that are wrong are errors, not a check turned off", async () => {
   await expectOnly([[file, null, null], [`${file}/x`, null, "{}"]], /budgets\.json:0: budgets: the file cannot be read: EISDIR$/);
 });
 
-test("a repository is checked only once it has docs-budgets.json, by spec's block and its own", async () => {
+test("a repository is checked by spec's block and its own docs-budgets.json, which it must have", async () => {
   const big = ["RUN.md", "# План компонента\n", `# План компонента${filler(4200)}`];
-  assert.deepEqual(await componentErrors([big]), []);
+  await componentOnly([["docs-budgets.json", null, null]], /^docs-budgets\.json:0: budgets: the file is not there; it is `\{\}` when nothing differs from spec's limits$/);
   await componentOnly([big, ["docs-budgets.json", null, "{}\n"]], /^RUN\.md:1: 4,\d{3} bytes, over its budget of 4 KB \(4,096 bytes\) — spec\/tools\/docs-check\/budgets\.json: first split it or move out what it retells or has done with; raise the limit only for one topic all in force$/);
   assert.deepEqual(await componentErrors([big, ["docs-budgets.json", null, '{ "files": { "RUN.md": 8 } }\n']]), []);
   await componentOnly([big, ["docs-budgets.json", null, '{ "files": { "RUN.md": 3 } }\n']], /over its budget of 3 KB \(3,072 bytes\) — docs-budgets\.json: first split it or move out what it retells or has done with; raise the limit only for one topic all in force$/);
@@ -941,6 +984,45 @@ test("a repository is checked only once it has docs-budgets.json, by spec's bloc
   await componentOnly([["docs-budgets.json", null, "{}\n"], ["spec/tools/docs-check/budgets.json", '"rows": { "run/DEBT.md": 1, "run/TASKS.md": 1 }', '"rows": { "run/DEBT.MD": 1, "run/TASKS.md": 1 }']], /^spec\/tools\/docs-check\/budgets\.json:0: budgets: rows "run\/DEBT\.MD" names no Markdown file of the repository$/);
   // The repository's own decision log and sections, by the block "repository".
   await componentOnly([["docs-budgets.json", null, "{}\n"], ["docs/architecture.md", "Пока пусто.", `Пока пусто.${filler(1100)}`]], /^docs\/architecture\.md:\d+: section 3: 1,\d{3} bytes/);
+});
+
+test("--room prints what stands within a fifth of its limit or over it, the nearest first, and fails on nothing", () => {
+  const root = trialCopy([
+    ["RUN.md", "# План\n", `# План${filler(3200)}`],
+    ["run/DEBT.md", "| Д1 |", `| Д1 | ${"z".repeat(1100)} |`],
+    ["README.md", "(draft/)", "(drafts/)"],
+  ]);
+  try {
+    const script = toolsInto(root);
+    const room = () => {
+      const run = spawnSync(process.execPath, [script, "--room"], { encoding: "utf8" });
+      return { status: run.status, lines: run.stdout.trimEnd().split("\n") };
+    };
+    const { status, lines } = room();
+    assert.equal(status, 0);
+    assert.match(lines[0], /^run\/DEBT\.md:\d+: a row «Д1» — 1,\d{3} of 1,024 bytes, 1\d\d% of its 1 KB — tools\/docs-check\/budgets\.json$/);
+    assert.match(lines[1], /^RUN\.md:1: 3,\d{3} of 4,096 bytes, 8\d% of its 4 KB — tools\/docs-check\/budgets\.json$/);
+    assert.deepEqual(lines.slice(2), ["docs-check --room: 2 within a fifth of the limit or over it"], "a broken link is not its business");
+    // A wrong file of budgets is told, and fails nothing.
+    applyEdits(root, [["tools/docs-check/budgets.json", '"run/DEBT.md":4', '"run/DEBT.MD":4']]);
+    const wrong = room();
+    assert.equal(wrong.status, 0);
+    assert.equal(wrong.lines[0], 'tools/docs-check/budgets.json:0: budgets: files "run/DEBT.MD" names no file of the repository');
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("--component --room reads the repository by spec's block and its own", () => {
+  const root = componentCopy([["RUN.md", "# План компонента\n", `# План компонента${filler(3200)}`]]);
+  try {
+    const script = toolsInto(path.join(root, "spec"));
+    const run = spawnSync(process.execPath, [script, "--component", "--room"], { encoding: "utf8" });
+    assert.equal(run.status, 0, run.stdout + run.stderr);
+    assert.match(run.stdout, /^RUN\.md:1: 3,\d{3} of 4,096 bytes, 8\d% of its 4 KB — spec\/tools\/docs-check\/budgets\.json\ndocs-check --room: 1 within/);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
 });
 
 // The numbers of decisions in comments of code: the fixture's log holds `R01` to `R03`, and its
@@ -969,7 +1051,6 @@ test("a number of a decision in a comment names an entry of the log", async () =
 
 test("in a repository, comments are checked once its docs-budgets.json turns them on", async () => {
   const code = ["tools/a.mjs", null, "// R01; R02 spec; R03 api.\n// R09 spec.\n"];
-  assert.deepEqual(await componentErrors([code]), []);
   assert.deepEqual(await componentErrors([code, ["docs-budgets.json", null, "{}\n"]]), []);
   assert.deepEqual(await componentErrors([code, ["docs-budgets.json", null, '{ "comments": true }\n']]), [
     "tools/a.mjs:1: R01 in a comment names no entry of the decision log (docs/decisions.md)",
@@ -1058,10 +1139,12 @@ test("by the key citations, a document cites no section and no document, but a r
   const notes = [
     "docs/notes.md",
     null,
-    "# Notes\n\nBy product 13 and architecture 3.6 spec; [the privacy](privacy.md), раздел 9; as RULES.md spec, Citations, says (CLAUDE.md, Environment).\n\n" +
+    "# Notes\n\nBy section 15 of the module format, section 1 of [the sources](sources.md), section 9 of docs/privacy.md; by product 13 and architecture 3.6 spec; [the privacy](privacy.md), раздел 9; as RULES.md spec, Citations, says (CLAUDE.md, Environment).\n\n" +
       "Fine: sources 1.1, measurements 1, [the law](sources.md), раздел 1; [a text](https://example.org), раздел 6; раздел 3 лицензии; (README.md, CLAUDE.md); (RUN.md, Д1); `RULES.md` names the file.\n",
   ];
-  assert.deepEqual(await citationErrors([sourcesFile, measurementsFile, notes], ["docs/notes.md"]), [
+  assert.deepEqual(await citationErrors([sourcesFile, measurementsFile, notes, ["format/README.md", null, "# The module format\n\n## 15. Versions\n"]], ["docs/notes.md"]), [
+    "docs/notes.md:3: section 15 of the module format: a citation of a section; say in words what is needed from it",
+    "docs/notes.md:3: section 9 of docs/privacy.md: a citation of a section; say in words what is needed from it",
     "docs/notes.md:3: product 13: a citation of a section; say in words what is needed from it",
     "docs/notes.md:3: architecture 3.6 spec: a citation of a section; say in words what is needed from it",
     "docs/notes.md:3: раздел 9: a citation of a section; say in words what is needed from it",
@@ -1134,14 +1217,16 @@ test("by the key citations, a comment of code, a .proto file and a schema's desc
     file("tools/a.mjs", 'const a = 1;\n// Done in T12, by R01 and R25 spec, R03 api;\n// see architecture 3.8 spec, decided by the author 2026-11-18.\nconst b = "R01 T12";\n'),
     file(".github/workflows/a.yml", "on: push\n# T7, R99\n"),
     file("a.proto", '// As R01 says.\nsyntax = "proto3";\n'),
+    file("b.go", "// By section 15 of the module format, section 3 of docs/measurements.md and section 4 of the RFC.\npackage b\n"),
     file("tofu/a.tf", 'resource "a" "b" {\n  name = "R01" // As R02 says.\n}\n'),
     file("format/schemas/a.schema.json", '{\n  "title": "A",\n  "type": "object",\n  "properties": {\n    "x": { "description": "By R01; an example, `R02`." },\n    "y": { "oneOf": [{ "description": "T5" }, { "$comment": "\\u0052\\u0030\\u0033" }] },\n    "z": { "description": "T5" }\n  }\n}\n'),
   ];
-  assert.deepEqual(await citationErrors(edits, ["tools/", ".github/", "a.proto", "format/", "tofu/"]), [
+  assert.deepEqual(await citationErrors(edits, ["tools/", ".github/", "a.proto", "b.go", "format/", "tofu/"]), [
     `.github/workflows/a.yml:2: T7 in a comment: ${TASK_HINT}`,
     // A number no entry holds is no longer looked up: no comment cites one.
     ".github/workflows/a.yml:2: R99 in a comment: a decision's number; give the reason in words",
     "a.proto:1: R01 in a comment: a decision's number; give the reason in words",
+    "b.go:1: section 15 of the module format in a comment: a citation of a section; say in words what is needed from it",
     // A text the source writes with escapes is not found in it, and has no line.
     "format/schemas/a.schema.json:0: R03 in a schema's description: a decision's number; give the reason in words",
     "format/schemas/a.schema.json:5: R01 in a schema's description: a decision's number; give the reason in words",

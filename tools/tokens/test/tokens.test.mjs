@@ -9,7 +9,7 @@ import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { GIT } from "../../shared.mjs";
 import { costOf, PRICES } from "../prices.mjs";
-import { FIRST_CALLS, filesOf, fileCheck, format, measure, programOf, row, shownPath, timeOf } from "../report.mjs";
+import { FIRST_CALLS, TASK_CALLS, filesOf, fileCheck, format, measure, programOf, row, shownPath, timeOf } from "../report.mjs";
 import { classesOf, classOf, formatClasses, groupOf, kindOf, pathsOf, writes } from "../classes.mjs";
 import { firstRecordOf, firstTimeOf, projectsRoot, readTranscript, repositoryRoot, slugOf, transcriptsOf } from "../transcripts.mjs";
 import { argumentsOf, rootOfTranscripts, tokensReport } from "../main.mjs";
@@ -249,6 +249,16 @@ test("prices weigh every field of a call", () => {
   assert.equal(costOf("none", { input: 1 }), null);
 });
 
+test("a call of a model with prices by the length of its prompt is weighed by its own", () => {
+  const model = "claude-haiku-5-5";
+  const { long, ...short } = PRICES[model];
+  const at = (read) => ({ input: 0, write5m: 0, write1h: 0, read, output: 1e6 });
+  assert.equal(costOf(model, at(long.above)), (long.above * short.read) / 1e6 + short.output);
+  assert.equal(costOf(model, at(long.above + 1)), ((long.above + 1) * long.read) / 1e6 + long.output);
+  // The prompt is all a call sent, its cache writes and uncached input too, and not its output.
+  assert.equal(costOf(model, { input: long.above, write5m: 1, write1h: 0, read: 0, output: 0 }), (long.above * long.input + long.write5m) / 1e6);
+});
+
 test("a command is grouped by its program, and a word that is not a name by other", () => {
   assert.equal(programOf("cd /r && just docs-check"), "just docs-check");
   assert.equal(programOf("cd /r; just -f spec/justfile docs-check-repo 2>&1 | tail"), "just docs-check-repo");
@@ -366,7 +376,7 @@ test("the report of a repository prints numbers, paths and names, and never what
   const one = tokensReport(["--row", "--until", "2030-01-01T10:20:30Z"], { cwd: repository, env: { CLAUDE_CONFIG_DIR: config } });
   assert.equal(one.status, 0);
   assert.equal(one.lines.length, 1);
-  assert.match(one.lines[0], /^\| -tmp-tokens-repo-\S+ \| \S+ … 2030-01-01T10:20 \| 1 \| 2 \/ 0 \| 1\.\d \/ — \| 0 \| \$\d+\.\d\d \| 1\.\d \|$/);
+  assert.match(one.lines[0], /^\| -tmp-tokens-repo-\S+ \| \S+ … 2030-01-01T10:20 \| 1 \| 2 \/ 0 \| 1\.\d \/ — \| 0 \| \$\d+\.\d\d \| 1\.\d \| — \/ 2 · 1\.\d · 1\.\d \|$/);
   assert.doesNotMatch(one.lines[0], new RegExp(SECRET));
 });
 
@@ -448,7 +458,7 @@ test("the context of a session's first main calls is measured apart, those befor
   assert.equal(data.firstCalls.context, 80 * 1000 + 2 * 2000);
   const cells = row(data, { project: "p" }).split(" | ");
   assert.equal(cells[4], "3.0 / 50.0");
-  assert.equal(cells[7], "1.0 |");
+  assert.equal(cells[7], "1.0");
   assert.ok(format(data).some((l) => /^context per call, first 80 of a session, k\s+1\.0\s+—\s+1\.0$/.test(l)));
   // A window from the 70th call on: the long session's calls 71 to 80 are among its first, the
   // calls before the window are not counted but keep their places.
@@ -669,4 +679,27 @@ test("--classes and --json read the projects --project names, each from its own 
   assert.deepEqual(one.projects, [dir]);
   // Instructions too print from the root of the project.
   assert.ok(one.start.parts.some((p) => p.name === "instructions CLAUDE.md"));
+});
+
+test("a subagent of 80 calls is a task's session, one of 79 is not, and the session it ran in leads", () => {
+  const minute = (i) => `2026-11-09T${String(10 + Math.floor(i / 60)).padStart(2, "0")}:${String(i % 60).padStart(2, "0")}:00Z`;
+  const calls = (id, n, read) => Array.from({ length: n }, (_, i) => call(`${id}${i}`, i < FIRST_CALLS ? read : read * 10, { ts: minute(i) }));
+  assert.equal(TASK_CALLS, 80);
+  const sessions = { lead: calls("l", 3, 3000), alone: calls("o", 2, 5000), other: calls("p", 1, 5000) };
+  const dir = project(sessions, { lead: { task: calls("t", TASK_CALLS + 20, 2000), search: calls("s", TASK_CALLS - 1, 900) }, alone: { review: calls("r", TASK_CALLS - 1, 900) } });
+  const data = run(dir);
+  const { leading, alone, tasks } = data.roles;
+  assert.deepEqual([leading.sessions, leading.all.calls, leading.all.context], [1, 3, 9000]);
+  assert.deepEqual([alone.sessions, alone.all.calls, alone.all.context], [2, 3, 15_000]);
+  assert.deepEqual([tasks.sessions, tasks.all.calls, tasks.first.calls, tasks.first.context], [1, 100, 80, 160_000]);
+  assert.equal(data.firstCalls.calls, 6);
+  // The tasks' sessions in all: 3 calls of the sessions alone and 100 of the subagent.
+  assert.equal(row(data, { project: "p" }).split(" | ")[8], "3 · 3.0 · 3.0 / 103 · 5.6 · 2.1 |");
+  assert.ok(format(data).some((l) => /^leading\s+1\s+3\s+3\.0\s+3\.0\s+\$0\.00$/.test(l)));
+  // A window over the subagent's last calls alone: it is a task's session by all its calls, and keeps their places.
+  const late = run(dir, { since: minute(75) });
+  assert.deepEqual([late.roles.tasks.all.calls, late.roles.tasks.first.calls, late.roles.leading.all.calls], [25, 5, 0]);
+  // A session leads in the windows where its task's subagent worked.
+  const early = run(project({ s: [call("a", 1000, { ts: minute(0) }), call("b", 1000, { ts: minute(200) })] }, { s: { task: calls("t", TASK_CALLS, 2000).map((r, i) => ({ ...r, timestamp: minute(210 + i) })) } }), { until: minute(100) });
+  assert.deepEqual([early.roles.leading.all.calls, early.roles.alone.all.calls], [0, 1]);
 });

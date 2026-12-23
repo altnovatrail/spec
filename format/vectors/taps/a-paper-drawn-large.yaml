@@ -1,0 +1,9 @@
+# On a paper drawn larger than its size, 2 CSS px a unit, a target is 24 units still, 48 CSS px: a tap
+# 10 units from the middle of a dot lands on it.
+scale: 2
+parts:
+  - {id: dot, box: {x: 100, "y": 100, width: 6, height: 6}}
+tap_on: [dot]
+taps:
+  - {at: [113, 103], lands: dot}
+  - {at: [116, 103]}

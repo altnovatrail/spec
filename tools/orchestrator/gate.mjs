@@ -1,8 +1,8 @@
 // xrepo's way to a pull request: sync merges main into the epic's branch of each clone,
 // push sends the branch to GitHub, and gate runs, before any pull request, the CI of each
 // repository the epic changed in that repository's own container — its recipes ci-*, the browsers
-// its CI runs, then patchcov against its codecov.yml — with spec's submodules at the clone of spec.
-// ship.mjs carries the pull requests after the author's «да».
+// its CI runs, spec's check of its documents, then patchcov against its codecov.yml — with spec's
+// submodules at the clone of spec. ship.mjs carries the pull requests after the author's «да».
 
 import { spawn } from "node:child_process";
 import fs from "node:fs";
@@ -10,7 +10,7 @@ import path from "node:path";
 import { DOCKER } from "../shared.mjs";
 import { STAND, stamp } from "./stand.mjs";
 import { GIT_ENV } from "./runs.mjs";
-import { checkRepo, clonesOf, containerId, docker, epicOf, git, GUARDS, pinnedOf, up } from "./xrepo.mjs";
+import { checkRepo, clonesOf, containerId, COVERED_BY_GUARDS, docker, epicOf, git, GUARDS, pinnedOf, up } from "./xrepo.mjs";
 
 // The checks of Go's shared workflow, and of TypeScript's, whose `just ci` runs the browsers.
 const GO = ["ci-lint", "ci-test", "ci-vuln", "ci-licenses"];
@@ -24,6 +24,8 @@ export const SPEC_GATE = ["docs-check", "format-check", "admission-check", "depl
 export const MODULES_GATE = ["module-kit-verify", "canvas-verify", "tasks-lint", "tasks-test", "tasks-vuln", "tasks-licenses", "tasks-sources", "widgets-verify", "test", "modules-check", "eval-check", "eval-match"];
 // The recipes of each repository's gate: its kind's, and the jobs of its ci.yml that run one recipe
 // of its own. The jobs that build on several platforms, an image or a gate of sim stay with CI.
+// infra has none: its CI's own recipes take the tools of OpenTofu and real releases, and its
+// documents alone are checked here.
 export const GATES = {
   spec: SPEC_GATE,
   ".github": GO,
@@ -38,7 +40,15 @@ export const GATES = {
   app: TS,
   "skill-map": TS,
   widgets: TS,
+  "picture-kit": TS,
+  infra: [],
 };
+// spec's check of another repository's documents, their citations and their budgets, which its CI
+// runs by .github's documents.yml: from the root, by the justfile of the submodule spec.
+const DOCUMENTS = "docs-check-repo";
+// What a repository's gate runs: its recipes, then the check of its documents, which spec has of
+// its own.
+export const recipesOf = (repo) => (repo === "spec" ? GATES.spec : [...GATES[repo], DOCUMENTS]);
 // How long one recipe may run: spec's coverage and app's browsers take the longest.
 export const RECIPE_MS = 90 * 60_000;
 const PUSH = Object.entries(GIT_ENV).filter(([k]) => k.startsWith("GIT_CONFIG_VALUE_")).flatMap(([, value]) => ["-c", `credential.helper=${value}`]);
@@ -136,7 +146,7 @@ function execTo(deps, id, workdir, env, script, args, log, timeout) {
   }).then((status) => ({ status, log }));
 }
 
-const shellQuote = (text) => `'${text.replaceAll("'", "'\\''")}'`;
+export const shellQuote = (text) => `'${text.replaceAll("'", "'\\''")}'`;
 
 // A recipe's log, without what just and go run add after the recipe's own last word.
 const JUST_ERROR = /^error: recipe `[^`]+` failed( on line \d+)? with exit code \d+$/i;
@@ -216,6 +226,9 @@ function allowedLicenses(dir, deps) {
   return out.split("\n").map((l) => l.trim()).filter((l) => /^[\w.+-]+$/.test(l)).join(",");
 }
 
+// Whether a guard passes a failure by: its log's last line, and any line the guard asks for beside it.
+export const passedBy = (guard, lines) => guard.pattern.test(lines.at(-1) ?? "") && (!guard.seen || lines.some((l) => guard.seen.test(l)));
+
 // The guards a repository's gate passes by: only while its tree has a go.work. A wired Go clone's
 // ci-licenses is one too, by onlyReplaced.
 function guardsOf(tree, repo) {
@@ -223,28 +236,34 @@ function guardsOf(tree, repo) {
   return GUARDS[repo] ?? [];
 }
 
+// What patchcov says of a repository's gate by its exit status and what it measured: a coverage
+// below the target is allowed only where the tests the wiring skips are those that cover the code.
+export function patchcovStatus(repo, status, measured, skipped) {
+  if (status === 0) return "passed";
+  return measured && skipped.length && COVERED_BY_GUARDS.has(repo) ? "allowed: patchcov: the tests skipped under the wiring cover the code" : "failed";
+}
+
 // The gate of one repository: its recipes one after another in its container, then patchcov; in
-// the clone, or in the copy of the gate as released, local, whose own guards it passes by too. A
-// guard of kind "any" holds for any recipe.
+// the clone, or in the copy of the gate as released, local, whose own guards it passes by too, with
+// what local puts before each recipe, vars. A guard of kind "any" holds for any recipe.
 async function gateOne(dir, repo, deps, { licenses, local = null }) {
   const clone = local?.copy ?? path.join(dir, repo);
-  const recipes = GATES[repo];
   const id = containerId(repo, deps);
   const wired = guardsOf(clone, repo);
   const guards = [...(wired ?? []), ...(local?.guards ?? [])];
   const skipped = guards.filter((g) => g.kind === "test").map((g) => g.name);
   const head = git(deps, path.join(dir, repo), ["rev-parse", "HEAD"]).trim();
   const results = [];
-  for (const recipe of recipes) {
+  for (const recipe of recipesOf(repo)) {
     const env = {};
     if (GO.includes(recipe) && repo !== "spec") env.ALLOWED_LICENSES = licenses;
     if (recipe === "ci-test" && skipped.length) env.GOFLAGS = `-skip=^(${skipped.join("|")})$`;
     const log = path.join(dir, STAND, `gate-${repo}-${recipe}-${stamp(deps.now())}.log`);
-    const { status } = await execTo(deps, id, clone, env, 'just "$1"', [recipe, log], log, deps.recipeMs ?? RECIPE_MS);
+    const { status } = await execTo(deps, id, clone, env, `${local?.vars ?? ""}${recipe === DOCUMENTS ? 'just -f spec/justfile "$1"' : 'just "$1"'}`, [recipe, log], log, deps.recipeMs ?? RECIPE_MS);
     const row = { recipe, status: status === 0 ? "passed" : status === "timeout" ? "timeout" : "failed", log };
     if (row.status === "failed") {
       const lines = logOf(log);
-      const guard = guards.find((g) => (g.kind === recipe || g.kind === "any") && g.pattern.test(lines.at(-1) ?? ""));
+      const guard = guards.find((g) => (g.kind === recipe || g.kind === "any") && passedBy(g, lines));
       if (guard) row.status = `allowed: ${guard.name}`;
       else if (recipe === "ci-licenses" && wired && onlyReplaced(lines, replacedOf(clone))) row.status = "allowed: just ci-licenses: the modules go.work replaces";
       else if (recipe === "ci-lint" && wired && replacedWithoutLicense(lines, replacedOf(clone))) row.status = "allowed: just ci-lint: release-licenses of the modules go.work replaces";
@@ -261,9 +280,10 @@ async function gateOne(dir, repo, deps, { licenses, local = null }) {
     } catch {
       // no JSON: the log says why
     }
-    patchcov = { status: status === 0 ? "passed" : "failed", log, ...(measured ? { coverage: measured.coverage, target: measured.target, hits: measured.hits, misses: measured.misses, partials: measured.partials, files: measured.files.filter((f) => f.misses.length || f.partials.length) } : {}) };
+    patchcov = { status: patchcovStatus(repo, status, measured, skipped), log, ...(measured ? { coverage: measured.coverage, target: measured.target, hits: measured.hits, misses: measured.misses, partials: measured.partials, files: measured.files.filter((f) => f.misses.length || f.partials.length) } : {}) };
   }
-  const pass = results.every((r) => r.status === "passed" || r.status.startsWith("allowed")) && (patchcov === null || patchcov.status === "passed");
+  const passes = (r) => r.status === "passed" || r.status.startsWith("allowed");
+  const pass = results.every(passes) && (patchcov === null || passes(patchcov));
   const released = local ? { copy: local.copy, released: local.released } : {};
   return { repo, head, spec: git(deps, path.join(dir, "spec"), ["rev-parse", "HEAD"]).trim(), pass, wired: Boolean(wired), skipped, ...released, recipes: results, patchcov };
 }
@@ -298,8 +318,9 @@ export async function gate(named, repos, deps, { atLink = false, place = null } 
   const { epic, dir } = epicOf(deps, named);
   const all = touchedOf(dir, deps, repos);
   if (!all.length) throw new Error("no clone has commits beyond main: nothing to gate");
-  // A repository with no known gate, as infra, is checked by its pull request alone.
-  const unchecked = all.filter((r) => !GATES[r]);
+  // A repository with no known gate is checked by its pull request alone, and infra but for its
+  // documents.
+  const unchecked = all.filter((r) => !GATES[r]?.length);
   const touched = all.filter((r) => GATES[r]);
   for (const repo of touched) {
     const changed = git(deps, path.join(dir, repo), ["status", "--porcelain", "--ignore-submodules=all"]).trim();
@@ -330,7 +351,7 @@ export async function gate(named, repos, deps, { atLink = false, place = null } 
   }
   record = { epic, spec: submodules.head, repos: { ...record.repos, ...Object.fromEntries(results.map((r) => [r.repo, { ...r, at: deps.now().toISOString() }])) } };
   fs.writeFileSync(file, `${JSON.stringify(record, null, 1)}\n`);
-  return { epic, pass: results.every((r) => r.pass), submodules: submodules.aligned, repos: results, unchecked: unchecked.map((repo) => ({ repo, why: "no gate is known: its CI is read by hand, then by its pull request" })) };
+  return { epic, pass: results.every((r) => r.pass), submodules: submodules.aligned, repos: results, unchecked: unchecked.map((repo) => ({ repo, why: GATES[repo] ? "its documents alone are checked here: the rest of its CI is read by hand, then by its pull request" : "no gate is known: its CI is read by hand, then by its pull request" })) };
 }
 
 // Whether the last gate passed the clone at its head now, with spec's clone where it was, and each

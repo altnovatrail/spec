@@ -921,7 +921,7 @@ class Component extends DCLogic {
       var asked = ((s.vals || {}).riddle || {})[SCENES.riddle.asked[0]];
       var guess = asked !== undefined ? asked : s.pick1;
       s.ok = guess !== null;
-      s.verdict = s.ok ? { kind: 'keep', title: 'Запомнено', text: 'Выбор — ' + guess + '. Сохраним его и вернёмся к нему в конце.' } : null;
+      s.verdict = s.ok ? { kind: 'keep', title: 'Запомнено', text: 'Выбор — ' + guess + '. Теперь разберёмся вместе.' } : null;
     }
     if (s.stage === 'recog') {
       var WHY = ['', 'That one weighs toys on balances — it is Follow the balances.', 'That one counts what is in a picture — it is Counting in a picture.'];
@@ -1030,7 +1030,7 @@ class Component extends DCLogic {
     if (s.stage === 'riddle') {
       v.segs = plain('The same shape always stands for the same number. Which number is the heart?');
       v.instr = 'Tap the number in the row of options you think the heart is.';
-      cue = ['My magic shapes each hide a number, and my old balance tells them: every row stays level. Which number is the heart? Just try — there is no score for this one.'];
+      cue = ['These magic shapes each hide a number, and an old balance tells them: every row stays level. Which number is the heart? Just try — there is no score for this one.'];
       nextOff = !s.ok;
       hintText = 'Row 3 is the question. Which other row has just one kind of shape?';
     }

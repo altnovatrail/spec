@@ -18,7 +18,8 @@ export const WORKS = "export.works";
 export const PAPER = "export.paper";
 export const CASE = "export.case";
 export const PROTO = "export.proto";
-export const RULES = [FILES, SCOPE, PROFILES, WORKS, PAPER, CASE, PROTO];
+export const IMAGES = "export.images";
+export const RULES = [FILES, SCOPE, PROFILES, WORKS, PAPER, CASE, PROTO, IMAGES];
 
 export const MANIFEST = "manifest.json";
 export const ACCOUNT = "api/account.json";
@@ -65,6 +66,7 @@ export function readingOf(validators, files) {
     [PAPER, () => paperBreaches(files)],
     [CASE, () => caseBreaches(files)],
     [PROTO, () => protoBreaches(files)],
+    [IMAGES, () => imageBreaches(files)],
   ]) {
     const names = breaches();
     if (names.length) return { refused_by: rule, names: [...new Set(names)].sort(byCodeUnits) };
@@ -217,4 +219,23 @@ function protoBreaches(files) {
     if (attempts.some((attempt) => attempt.submissions.length)) for (const proto of OBSERVATION_PROTO) needed.add(proto);
   }
   return [...needed].filter((proto) => !Object.hasOwn(files, proto));
+}
+
+// export.images: every image of the export is a multiple of 4 characters long, which with the
+// schema's pattern makes it base64 with its padding.
+function imageBreaches(files) {
+  const names = [];
+  const hold = (place, data) => {
+    if (data.length % 4 !== 0) names.push(place);
+  };
+  for (const [file, value] of Object.entries(files)) {
+    if (WORK.test(file)) hold(`${file}#picture`, value.picture);
+    if (!PAGE.test(file)) continue;
+    hold(`${file}#photo.data`, value.photo.data);
+    value.tasks.forEach((task, index) => {
+      hold(`${file}#tasks.${index}.statement.data`, task.statement.data);
+      if (task.instruction) hold(`${file}#tasks.${index}.instruction.data`, task.instruction.data);
+    });
+  }
+  return names;
 }

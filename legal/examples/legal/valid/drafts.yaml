@@ -1,5 +1,5 @@
 # A passport whose every version is a draft, with no set: nothing is shown yet.
-format: 3
+format: 4
 texts:
   terms-of-use:
     place: app

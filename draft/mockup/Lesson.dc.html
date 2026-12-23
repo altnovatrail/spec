@@ -146,30 +146,6 @@ body{margin:0}
 <sc-for list="{{v.marks}}" as="k" hint-placeholder-count="0">
 <button type="button" aria-label="{{k.label}}" aria-expanded="{{k.open}}" onClick="{{k.press}}" style="position: absolute; left: {{k.x}}px; top: {{k.y}}px; width: {{k.w}}px; height: {{k.h}}px; padding: 0; border: 0; border-radius: 7px; background: {{k.bg}}; box-shadow: inset 0 -2.5px 0 #A86B00; mix-blend-mode: multiply; cursor: pointer; transition: background 0.15s"></button>
 </sc-for>
-<sc-if value="{{v.pop.on}}" hint-placeholder-val="{{ false }}">
-<div role="dialog" aria-label="{{v.pop.aria}}" style="position: absolute; left: {{v.pop.x}}px; top: {{v.pop.y}}px; width: {{v.pop.w}}px; z-index: 7; box-sizing: border-box; padding: 6px 6px 10px 14px; border-radius: 18px; background: #FFFFFF; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.08), 0 14px 36px rgba(0,0,0,0.16)">
-<span aria-hidden="true" style="position: absolute; left: {{v.pop.ax}}px; {{v.pop.side}}: -6px; width: 12px; height: 12px; background: #FFFFFF; transform: rotate(45deg); box-shadow: {{v.pop.edge}}"></span>
-<div style="display: flex; align-items: center; gap: 8px; height: 44px">
-<span style="font-size: 13px; font-weight: 600; color: #9A5B00">{{v.pop.who}}</span>
-<span role="img" aria-label="{{v.pop.step}}" style="display: flex; gap: 4px"><sc-for list="{{v.pop.dots}}" as="d" hint-placeholder-count="3"><span style="width: 7px; height: 7px; border-radius: 4px; background: {{d.bg}}; box-shadow: {{d.ring}}"></span></sc-for></span>
-<span aria-hidden="true" style="font-size: 12px; color: #6E6E73">{{v.pop.step}}</span>
-<span style="flex: 1"></span>
-<button type="button" aria-label="Close the hint" onClick="{{v.pop.close}}" style="width: 44px; height: 44px; border: 0; background: none; display: flex; align-items: center; justify-content: center; border-radius: 22px; color: #6E6E73; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
-</div>
-<sc-if value="{{v.pop.busy}}" hint-placeholder-val="{{ false }}">
-<div aria-live="polite" style="display: flex; align-items: center; gap: 8px; min-height: 44px; padding-right: 8px"><span style="display: flex; gap: 4px"><span class="nt-dot" style="width: 6px; height: 6px; border-radius: 3px; background: #8E8E93"></span><span class="nt-dot" style="width: 6px; height: 6px; border-radius: 3px; background: #8E8E93; animation-delay: 0.15s"></span><span class="nt-dot" style="width: 6px; height: 6px; border-radius: 3px; background: #8E8E93; animation-delay: 0.3s"></span></span><span style="font-size: 13px; color: #6E6E73">{{v.pop.writing}}</span></div>
-</sc-if>
-<sc-if value="{{v.pop.idle}}" hint-placeholder-val="{{ true }}">
-<p aria-live="polite" style="margin: 0; padding-right: 8px; font-size: 15px; line-height: 1.4; color: #1D1D1F"><sc-if value="{{v.pop.altOn}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; font-weight: 600; color: #9A5B00">In other words · </span></sc-if>{{v.pop.words}}</p>
-</sc-if>
-<div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px">
-<button type="button" onClick="{{v.pop.alt}}" aria-disabled="{{v.pop.off}}" style="height: 40px; padding: 0 14px; border: 0; border-radius: 20px; background: #FFFFFF; box-shadow: inset 0 0 0 0.5px rgba(0,0,0,0.16); font-family: inherit; font-size: 14px; font-weight: 600; color: {{v.pop.fg}}; cursor: pointer">Explain differently</button>
-<sc-if value="{{v.pop.moreOn}}" hint-placeholder-val="{{ true }}">
-<button type="button" onClick="{{v.pop.more}}" aria-disabled="{{v.pop.off}}" style="height: 40px; padding: 0 14px 0 12px; border: 0; border-radius: 20px; display: flex; align-items: center; gap: 6px; background: rgba(255,204,0,0.20); font-family: inherit; font-size: 14px; font-weight: 600; color: {{v.pop.moreFg}}; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"></path><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"></path></svg>More hint</button>
-</sc-if>
-</div>
-</div>
-</sc-if>
 
 <!-- ============ The options of a task's answer ============ -->
 <!-- On a task of On your own: the round blue button at the sheet's bottom right, as on a task of a module, opens the options A–E; the key checks the one tapped.
@@ -220,10 +196,6 @@ body{margin:0}
 <span aria-hidden="true" style="flex: none; width: 36px; height: 36px; border-radius: 50%; background: #E5F0FF; color: #0058B8; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"></path><path d="M3 4v5h5"></path></svg></span>
 <span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px; font-weight: 600; line-height: 1.3; color: #1D1D1F">{{v.over.title}}</span><span style="font-size: 14px; line-height: 1.35; color: #6E6E73">{{v.over.text}}</span></span>
 </div>
-</sc-if>
-
-<sc-if value="{{v.callAdult}}" hint-placeholder-val="{{ false }}">
-<div style="display: flex; align-items: center; gap: 10px; padding: 11px 14px; border-radius: 14px; background: #FBE5EC; color: #8A1F43; font-size: 15px; font-weight: 600; line-height: 1.35"><svg style="flex: none" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7.5" r="3"></circle><path d="M3.5 20c0-3.3 2.5-6 5.5-6s5.5 2.7 5.5 6"></path><circle cx="17" cy="10" r="2.2"></circle><path d="M15 20c0-2.4 1-4.2 2.5-4.9 2.1.4 3.5 2.4 3.5 4.9"></path></svg>Call a grown-up — solve this task together.</div>
 </sc-if>
 
 <sc-if value="{{v.hasChoices}}" hint-placeholder-val="{{ false }}">
@@ -286,6 +258,34 @@ body{margin:0}
 </div>
 <div style="position: absolute; left: 16px; right: 16px; bottom: {{L.endHomeB}}px; display: flex; justify-content: center">
 <button type="button" onClick="{{v.primary}}" style="width: {{L.endHomeW}}px; height: 52px; border: 0; border-radius: 26px; background: #0071E3; color: #FFFFFF; font-family: inherit; font-size: 17px; font-weight: 600; box-shadow: 0 10px 24px rgba(0,113,227,0.28); cursor: pointer">Back to Home</button>
+</div>
+</div>
+</sc-if>
+
+<!-- ============ The hint's pop-over at the line marker ============ -->
+<!-- Beside the marker on the iPad; on the phone a sheet from the bottom, as every pop-over there, the page dimmed over it. -->
+<sc-if value="{{v.pop.on}}" hint-placeholder-val="{{ false }}">
+<sc-if value="{{v.pop.sheet}}" hint-placeholder-val="{{ false }}"><button type="button" aria-label="Close" onClick="{{v.pop.close}}" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; border: 0; padding: 0; background: rgba(0,0,0,0.22); z-index: 20; cursor: default"></button></sc-if>
+<div role="dialog" aria-label="{{v.pop.aria}}" style="{{v.pop.box}} z-index: 21; box-sizing: border-box; background: #FFFFFF">
+<sc-if value="{{v.pop.arrow}}" hint-placeholder-val="{{ true }}"><span aria-hidden="true" style="position: absolute; left: {{v.pop.ax}}px; {{v.pop.side}}: -6px; width: 12px; height: 12px; background: #FFFFFF; transform: rotate(45deg); box-shadow: {{v.pop.edge}}"></span></sc-if>
+<div style="display: flex; align-items: center; gap: 8px; height: 44px">
+<span style="font-size: 13px; font-weight: 600; color: #9A5B00">{{v.pop.who}}</span>
+<span role="img" aria-label="{{v.pop.step}}" style="display: flex; gap: 4px"><sc-for list="{{v.pop.dots}}" as="d" hint-placeholder-count="3"><span style="width: 7px; height: 7px; border-radius: 4px; background: {{d.bg}}; box-shadow: {{d.ring}}"></span></sc-for></span>
+<span aria-hidden="true" style="font-size: 12px; color: #6E6E73">{{v.pop.step}}</span>
+<span style="flex: 1"></span>
+<button type="button" aria-label="Close the hint" onClick="{{v.pop.close}}" style="width: 44px; height: 44px; border: 0; background: none; display: flex; align-items: center; justify-content: center; border-radius: 22px; color: #6E6E73; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+</div>
+<sc-if value="{{v.pop.busy}}" hint-placeholder-val="{{ false }}">
+<div aria-live="polite" style="display: flex; align-items: center; gap: 8px; min-height: 44px; padding-right: 8px"><span style="display: flex; gap: 4px"><span class="nt-dot" style="width: 6px; height: 6px; border-radius: 3px; background: #8E8E93"></span><span class="nt-dot" style="width: 6px; height: 6px; border-radius: 3px; background: #8E8E93; animation-delay: 0.15s"></span><span class="nt-dot" style="width: 6px; height: 6px; border-radius: 3px; background: #8E8E93; animation-delay: 0.3s"></span></span><span style="font-size: 13px; color: #6E6E73">{{v.pop.writing}}</span></div>
+</sc-if>
+<sc-if value="{{v.pop.idle}}" hint-placeholder-val="{{ true }}">
+<p aria-live="polite" style="margin: 0; padding-right: 8px; font-size: 15px; line-height: 1.4; color: #1D1D1F"><sc-if value="{{v.pop.altOn}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; font-weight: 600; color: #9A5B00">In other words · </span></sc-if>{{v.pop.words}}</p>
+</sc-if>
+<div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px">
+<button type="button" onClick="{{v.pop.alt}}" aria-disabled="{{v.pop.off}}" style="height: 44px; padding: 0 14px; border: 0; border-radius: 22px; background: #FFFFFF; box-shadow: inset 0 0 0 0.5px rgba(0,0,0,0.16); font-family: inherit; font-size: 14px; font-weight: 600; color: {{v.pop.fg}}; cursor: pointer">Explain differently</button>
+<sc-if value="{{v.pop.moreOn}}" hint-placeholder-val="{{ true }}">
+<button type="button" onClick="{{v.pop.more}}" aria-disabled="{{v.pop.off}}" style="height: 44px; padding: 0 14px 0 12px; border: 0; border-radius: 22px; display: flex; align-items: center; gap: 6px; background: rgba(255,204,0,0.20); font-family: inherit; font-size: 14px; font-weight: 600; color: {{v.pop.moreFg}}; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"></path><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"></path></svg>More hint</button>
+</sc-if>
 </div>
 </div>
 </sc-if>
@@ -369,7 +369,7 @@ body{margin:0}
 
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"device":{"editor":"enum","options":["ipad","phone"],"default":"ipad"},"child":{"editor":"boolean","default":false},"$preview":{"width":1194,"height":834}}'>
+<script type="text/x-dc" data-dc-script data-props='{"device":{"editor":"enum","options":["ipad","phone"],"default":"ipad"},"$preview":{"width":1194,"height":834}}'>
 // ---------------------------------------------------------------------------------------------
 // The reading of marks, as the format's text on the reading of marks gives it: the learner's strokes
 // read against the words of a step's statement, the same on every device; no stroke on a part is
@@ -638,7 +638,6 @@ function dockHeight(L, v, w) {
     const xw = inner - 28, parts = [];
     if (v.verdict.show) parts.push(46 + linesOf(v.verdict.text, 15, xw) * 21 + (v.verdict.hasRung ? 6 + linesOf(v.verdict.rung, 15, xw - 60) * 21 : 0) + (v.verdict.hasNote ? 25 : 0) + (v.verdict.hasGone ? 34 : 0));
     if (v.over.show) parts.push(68);
-    if (v.callAdult) parts.push(64);
     if (v.hasChoices) parts.push(19 + v.choices.length * 56);
     h += 10 + parts.reduce((a, n) => a + n, 0) + 8 * (parts.length - 1);
   }
@@ -938,7 +937,7 @@ class Component extends DCLogic {
   }
 
   renderVals() {
-    const s = this.state, phone = this.phone(), child = !!this.props.child, at = s.at, isEnd = at === 'end';
+    const s = this.state, phone = this.phone(), at = s.at, isEnd = at === 'end';
     const { L, step, P, W } = this.layout();
     const set = (patch) => this.setState(patch);
     const stageIdx = isEnd ? 6 : Math.max(0, STAGES.findIndex((x) => x.key === step.stage));
@@ -989,7 +988,6 @@ class Component extends DCLogic {
         const on = s.pick1 === c.id;
         Object.assign(o, { pick: () => set({ pick1: c.id }), tab: '0', cursor: 'pointer', pressed: String(on), ring: on ? '0 0 0 3px #0071E3' : 'none', hasTag: on, tag: 'my pick', tagBg: '#0071E3' });
       }
-      if (at === 'box' && !group && s.pick1 === c.id) Object.assign(o, { hasTag: true, tag: 'at the start', tagBg: '#8E8E93' });
       if (solo && soloOk && c.id === solo.key) o.ring = '0 0 0 2.5px #34C759';
       return o;
     };
@@ -1037,7 +1035,7 @@ class Component extends DCLogic {
       showSteps: step.stage === 'key', showChipRow: step.stage === 'key' || s.trap, stepText: 'Step ' + (Number(at.split('-')[1]) || 1) + ' of 4',
       stepBars: [1, 2, 3, 4].map((j) => ({ bg: j <= (Number(at.split('-')[1]) || 0) ? '#0071E3' : 'rgba(118,118,128,0.24)' })),
       role: s.trap ? 'Trap' : ROLES[step.role] || '', roleBg: s.trap ? '#FFF1EB' : '#E5F0FF', roleFg: s.trap ? '#C93400' : '#0058B8',
-      bubbles: [], callAdult: false, hasChoices: false, choicesCaption: '', choices: [],
+      bubbles: [], hasChoices: false, choicesCaption: '', choices: [],
       showOpts: !!solo, optsOpen: !!s.opts, optsOpenAttr: String(!!s.opts), toggleOpts: () => set({ opts: !s.opts }), opts: [], marks: [], pop: { on: false }, over: { show: false, title: '', text: '' },
       band: { bg: 'rgba(255,255,255,0.86)', ring: '0 0 0 0.5px rgba(0,0,0,0.08)', head: false, fg: '#0058B8', text: '', aria: '', pips: [] }
     };
@@ -1055,7 +1053,7 @@ class Component extends DCLogic {
     let verdict = s.verdict, nextLabel = 'Next', nextOff = false;
     if (at === 'riddle') {
       verdict = s.pick1 === 'none' ? { kind: 'keep', title: 'Fine', text: 'Not sure yet? That’s fine — we’ll find out together.' }
-        : s.pick1 ? { kind: 'keep', title: 'Kept', text: 'You chose ' + s.pick1 + '. Let’s keep it, and come back to it at the end.' } : null;
+        : s.pick1 ? { kind: 'keep', title: 'Kept', text: 'You chose ' + s.pick1 + '. Now let’s find out together.' } : null;
       v.hasChoices = true; v.choicesCaption = 'Or';
       v.choices = [choice('Not sure yet', s.pick1 === 'none', 'neutral', () => set({ pick1: 'none' }))];
       nextOff = !ok;
@@ -1072,7 +1070,6 @@ class Component extends DCLogic {
       verdict = !last ? null : soloOk ? { kind: 'ok', title: 'Correct', text: solo.right } : spent ? null
         : mk || finding ? { kind: 'no', title: 'Not yet', text: (s.read ? 'Read: ' : 'You chose ') + last + '. ' + solo.traps[last], gone: cut, note: finding ? 'The tutor is finding the place of the mistake…' : 'Tap the yellow marker for a hint', noteBusy: finding }
         : { kind: 'no', title: 'Not yet', text: (s.read ? 'Read: ' : 'You chose ') + last + '. ' + solo.traps[last], gone: cut, rung: { label: 'Hint ' + n, text: solo.rungs[n - 1] } };
-      v.callAdult = child && !soloOk && wrongs.length >= 4;
       // The answers used up: the segment ends as a correct answer ends it, calmly, and the key is not shown.
       if (spent) v.over = { show: true, title: 'Not this time', text: 'This task will come back later — you’ll get it then' };
       const all = solo.options || SCENES.solo.cards.map((c) => c.id), left = s.cut ? reshuffled(all.filter((id) => id !== s.cut)) : all, head = !!s.cut && !soloOk || spent;
@@ -1090,8 +1087,9 @@ class Component extends DCLogic {
         const m = { x: Math.round(x0 - 8), y: Math.round((y0 + y1) / 2 - h / 2), w: Math.round(x1 - x0 + 16), h: Math.round(h) };
         v.marks = [{ ...m, open: String(open), bg: open ? '#FFE066' : '#FFEB99', label: 'Tutor’s mark: where the mistake is. Open the hint', press: () => set({ rung: { ...r, open: !open } }) }];
         if (open) {
-          const PW = Math.min(300, L.sheetW - 32), px = Math.max(16, Math.min(m.x, L.sheetW - PW - 16)), below = m.y + m.h + 10 + 190 <= L.sheetH;
-          v.pop = { on: true, x: px, y: below ? m.y + m.h + 10 : Math.max(8, m.y - 200), w: PW, side: below ? 'top' : 'bottom', edge: below ? '-1px -1px 0 0 rgba(0,0,0,0.05)' : '1px 1px 0 0 rgba(0,0,0,0.05)', ax: Math.max(14, Math.min(m.x + 24 - px, PW - 26)), who: 'Tutor',
+          const PW = Math.min(300, L.sheetW - 32), px = Math.max(16, Math.min(m.x, L.sheetW - PW - 16)), below = m.y + m.h + 10 + 194 <= L.sheetH, py = below ? m.y + m.h + 10 : Math.max(8, m.y - 204);
+          v.pop = { on: true, sheet: phone, arrow: !phone, box: phone ? 'position: absolute; left: 0; right: 0; bottom: 0; padding: 7px 7px 11px 15px; border-radius: 28px 28px 0 0; box-shadow: 0 -10px 40px rgba(0,0,0,0.16);'
+            : 'position: absolute; left: ' + (L.sheetX + px) + 'px; top: ' + (L.sheetY + py) + 'px; width: ' + PW + 'px; padding: 6px 6px 10px 14px; border-radius: 18px; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.08), 0 14px 36px rgba(0,0,0,0.16);', side: below ? 'top' : 'bottom', edge: below ? '-1px -1px 0 0 rgba(0,0,0,0.05)' : '1px 1px 0 0 rgba(0,0,0,0.05)', ax: Math.max(14, Math.min(m.x + 24 - px, PW - 26)), who: 'Tutor',
             aria: 'Hint ' + n + ' of 3', step: 'Hint ' + n + ' of 3', dots: [1, 2, 3].map((j) => ({ bg: j <= n ? '#9A5B00' : '#FFFFFF', ring: j <= n ? 'none' : 'inset 0 0 0 1.5px #C7C7CC' })),
             busy: !!busy, idle: !busy, writing: 'The tutor is writing…', altOn: !!r.alt, words: r.alt ? solo.alts[n - 1] : solo.rungs[n - 1],
             close: () => set({ rung: { ...r, open: false } }), alt: () => this.rungAsk('alt'), more: () => this.rungAsk('more'),
@@ -1164,7 +1162,7 @@ class Component extends DCLogic {
       sec('How to praise', { text: FOR_ADULT.praise })
     ];
     // The row over the plaque's line stands only while it holds something.
-    v.extras = !!(v.verdict.show || v.over.show || v.callAdult || v.hasChoices);
+    v.extras = !!(v.verdict.show || v.over.show || v.hasChoices);
     // The plaque stands in the middle of the sheet's foot while it clears the paper and the widget, else beside their column, at the left, as
     // the paper lies at the top right. On a task of On your own the work goes on under the widget, down to the options at the bottom right.
     const colBottom = solo ? L.h : L.sheetY + (W ? W.y + W.h : P.y + P.h), fits = colBottom + 12 <= L.h - L.dockB - dockHeight(L, v, L.dockMidW);

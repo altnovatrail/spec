@@ -338,7 +338,7 @@ test("the observation is checked by its vectors, and has some", () => {
   assert.deepEqual(errors, []);
   assert.ok(stats.vectors > 0 && stats.cases > stats.vectors, JSON.stringify(stats));
   assert.match(summary(stats), new RegExp(`, ${stats.vectors} files of test vectors with ${stats.cases} cases, `));
-  edit(dir, "contracts/vectors/observation/v1/times.json", '"canvas": {"kind": "workbook"}', '"canvas": {"kind": "slate"}');
+  edit(dir, "contracts/vectors/observation/v1/times.json", '"canvas": {"kind": "handwriting_sheet"}', '"canvas": {"kind": "slate"}');
   expectEach(dir, /^contracts\/vectors\/observation\/v1\/times\.json:\d+: canvas is not a canvas of the module format: /);
 });
 
@@ -376,13 +376,13 @@ test("the sample file and the runner's report are checked by their examples, and
   assert.deepEqual(errors, []);
   const examples = fs.readdirSync(path.join(root, "contracts/examples/eval/v1")).length;
   assert.equal(stats.examples, examples);
-  assert.equal(stats.packaged, 4);
-  assert.match(summary(stats), new RegExp(` with \\d+ cases, ${examples} examples, .*; tsc and Node take the \\d+ messages of its npm package and the 4 files of vectors it carries$`));
-  const boxes = path.join(dir, "contracts/vectors/eval/v1/boxes.json");
-  const kept = fs.readFileSync(boxes);
-  edit(dir, "contracts/vectors/eval/v1/boxes.json", '"stroke_id": 1, "answer_slot": null', '"stroke_id": 1, "answer_slot": {"item": 1, "slot": 1}');
-  expectEach(dir, /^contracts\/vectors\/eval\/v1\/boxes\.json:\d+: [a-z0-9-]+: verdicts\.0\.answer_slot is \{"item":1,"slot":1\}, and the rule of boxes gives null$/);
-  fs.writeFileSync(boxes, kept);
+  assert.equal(stats.packaged, 3);
+  assert.match(summary(stats), new RegExp(` with \\d+ cases, ${examples} examples, .*; tsc and Node take the \\d+ messages of its npm package and the 3 files of vectors it carries$`));
+  const groups = path.join(dir, "contracts/vectors/eval/v1/groups.json");
+  const kept = fs.readFileSync(groups);
+  edit(dir, "contracts/vectors/eval/v1/groups.json", '"xmax": 1460', '"xmax": 1461');
+  expectEach(dir, /^contracts\/vectors\/eval\/v1\/groups\.json:\d+: [a-z0-9-]+: group_boxes\.0\.xmax is 1461, and the rule of groups gives 1460$/);
+  fs.writeFileSync(groups, kept);
   edit(dir, "contracts/examples/eval/v1/report-reading.json", '"repeats": 2', '"repeats": 3');
   expectEach(dir, /^contracts\/examples\/eval\/v1\/report-reading\.json:\d+: the answer slot has 2 readings, and the run 3 repeats$/);
   edit(dir, "contracts/examples/eval/v1/report-reading.json", '"repeats": 3', '"repeats": 2');

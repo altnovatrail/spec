@@ -3,13 +3,13 @@
 cases:
   - files:
       manifest.json:
-        format: 13
+        format: 14
         scope: "account"
         built_at: "2026-11-10T09:30:00Z"
         app_version: "0.1.0"
-        api_format: "13"
+        api_format: "14"
       api/account.json:
-        format: 13
+        format: 14
         account_id: "account-1"
         adult_stated_at: "2026-11-10T09:30:00Z"
         tariff: "invite"
@@ -45,7 +45,7 @@ cases:
 
         syntax = \"proto3\";\n"
       api/profiles/p-9.json:
-        format: 13
+        format: 14
         profile_id: "p-1"
         owner: false
         pseudonym: "Comet"
@@ -56,9 +56,8 @@ cases:
           voicing:
             enabled: false
             speed: "normal"
-        default_mode: "by_steps"
         hint_mode: "show_where"
-        ask_before_showing: false
+        answer_by_tap: false
         active_on: "2026-11-10"
         consent:
           consent_id: "consent-1"
@@ -86,7 +85,7 @@ cases:
             begun_at: "2026-11-10T09:30:00Z"
             last_action_at: "2026-11-10T09:30:00Z"
             wrong_answers: 0
-            step_technique_ids: []
+            rungs_raised: 0
             requested_technique_ids: []
             traps: []
             rungs: []
@@ -146,14 +145,13 @@ cases:
             - module_id: "example/number-puzzles"
               module_version: "0.2.0"
         works: []
-        work_storage: false
         storage_consents: []
         problem_reports: []
         quota_counters: []
         age_stated_on: "2026-11-10"
         consent_age: 13
       device/p-1.json:
-        format: 13
+        format: 14
         profile_id: "p-1"
         attempts:
           - attempt_id: "attempt-2"

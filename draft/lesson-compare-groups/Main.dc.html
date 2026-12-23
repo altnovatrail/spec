@@ -991,7 +991,7 @@ class Component extends DCLogic {
     if (s.stage === 'riddle') {
       s.ok = s.pick1 !== null;
       // app names the guess by its pill's label, in the interface's language.
-      s.verdict = s.pick1 !== null ? { kind: 'keep', title: 'Запомнено', text: 'Выбор — ' + LABEL[s.pick1] + '. Сохраним его и вернёмся к нему в конце.' } : null;
+      s.verdict = s.pick1 !== null ? { kind: 'keep', title: 'Запомнено', text: 'Выбор — ' + LABEL[s.pick1] + '. Теперь разберёмся вместе.' } : null;
     }
     if (s.stage === 'recog') {
       // Each card's class is named by its lesson's title in the module, as the scene's labels give it.
@@ -1107,8 +1107,8 @@ class Component extends DCLogic {
       var KS = [
         { role: 'Заметить', instr: 'Tap a cupcake, then the guest just above it: a line joins them.', cue: 'One cupcake for one guest. Join each cupcake to the guest just above it.', hint: 'Put a finger on the first cupcake and the guest just above it.' },
         { role: 'Проба', instr: 'Tap each guest with no cupcake.', cue: 'Who has no cupcake yet? Tap each guest with no line.', hint: 'Look along the guests: who has no line?' },
-        { role: 'Вывод', instr: 'Tap how many more cupcakes Tom must bake.', cue: 'How many more cupcakes must I bake? Tap the number under the plate.', hint: 'Each guest with no line needs one cupcake.' },
-        { role: 'Запись', instr: 'Tap «+» under the plate once for each cupcake Tom bakes.', cue: 'Now as in your notebook: I bake the cupcakes. Tap «+» once for each, until the rows end level.', hint: 'Tap once for each guest who waits.' }
+        { role: 'Вывод', instr: 'Tap how many more cupcakes Tom must bake.', cue: 'How many more cupcakes must Tom bake? Tap the number under the plate.', hint: 'Each guest with no line needs one cupcake.' },
+        { role: 'Запись', instr: 'Tap «+» under the plate once for each cupcake Tom bakes.', cue: 'Now as in your notebook: Tom bakes the cupcakes. Tap «+» once for each, until the rows end level.', hint: 'Tap once for each guest who waits.' }
       ];
       var ks = KS[stp - 1];
       v.instr = ks.instr; cue = [ks.cue]; hintText = ks.hint;

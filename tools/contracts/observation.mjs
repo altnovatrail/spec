@@ -1,6 +1,6 @@
 // The test vectors of the observation, novatrail.observation.v1: a second implementation of what
 // module-kit does with observations — which one is valid, how two readers' observations join into
-// one, and which verdict the joined one gives — beside module-kit's own, whose CI passes the same
+// one, and which verdict the joined one, or the one of a reader that reads alone, gives — beside module-kit's own, whose CI passes the same
 // vectors. The verdicts of the check kinds are format-check's: spec has no Starlark, so the
 // verdict of a predicate on a value in its notation is the vector's, while the join of two such
 // values, which compares the integers read, is computed here too.
@@ -8,13 +8,14 @@
 // A vector is a JSON file, contracts/vectors/observation/v1/<case>.json:
 // - description, what the file is about; canvas, the task's canvas as the module format writes it;
 //   and items, the task's items, each an item of the module format with the checks of its answer
-//   slots, on a workbook all lines and on a handwriting sheet all with answer slots;
+//   slots;
 // - cases, each with its description, the observations of the two readers in the order of the
-//   pair, as JSON with the protobuf names and every field written, and valid, whether each is a
-//   valid observation;
+//   pair, or the one of the reading mode single, as JSON with the protobuf names and every field
+//   written, and valid, whether each is a valid observation;
 // - tapped, when the task has answer slots bound choice: the text of the option tapped in each, in
 //   order, or null where the learner tapped none;
-// - joined, the joined observation, null when either is not valid, and verdicts, each item's: its
+// - joined, the joined observation, or the one of a reader alone as given, null when any is not
+//   valid, and verdicts, each item's: its
 //   answer slots' and its own, as a vector of verdicts of the module format writes them.
 // The observations are read by @bufbuild/protobuf with the descriptors of the image buf builds of
 // contracts/: the generated JavaScript beside the .proto files imports the runtime by a bare name,
@@ -52,8 +53,6 @@ export const REASONS = new Map([
 // The reasons that only an answer slot bound anywhere gives.
 const FINAL_ANSWER = new Set(["UNREADABLE_NO_FINAL_ANSWER", "UNREADABLE_SEVERAL_FINAL_ANSWERS"]);
 export const VERDICTS = ["correct", "not_yet", "unreadable", "unchecked"];
-// The form of the items on each canvas kind.
-const ITEM_FORM = { workbook: "line", handwriting_sheet: "answer_slots" };
 // Writing an observation as a vector holds it: the protobuf names, and every field with its zero
 // too, so that a box at 0 says so.
 const WRITTEN = { useProtoFieldName: true, alwaysEmitImplicit: true };
@@ -233,10 +232,10 @@ function observationAt(json, message, which) {
 
 // A vector, its bytes, against the package and the format's validators: { problems, seen }, with
 // seen what the vector holds for the package's coverage — the reasons that joined observations
-// give, the check kinds, whether an observation is not valid, whether a choice is tapped — and
-// cases, how many it holds.
+// give, the check kinds, whether an observation is not valid, whether a choice is tapped, whether a
+// reader reads alone — and cases, how many it holds.
 export function checkVector(bytes, { message, reasons, canvas, item }) {
-  const seen = { reasons: new Set(), kinds: new Set(), invalid: false, tapped: false, cases: 0 };
+  const seen = { reasons: new Set(), kinds: new Set(), invalid: false, tapped: false, single: false, cases: 0 };
   const read = readVector(bytes);
   if (read.problems) return { problems: read.problems, seen };
   const { value, lineOf } = read;
@@ -251,12 +250,10 @@ export function checkVector(bytes, { message, reasons, canvas, item }) {
   if (!Array.isArray(value.cases) || value.cases.length === 0) problem(["cases"], "cases lists the cases, one at least");
   if (problems.length) return { problems, seen };
 
-  // The task: its items are those of the module format, of the form of its canvas, and break no rule
+  // The task: its items are those of the module format, and break no rule
   // of a task that their checks show; an answer slot bound anywhere is its only one.
-  const form = ITEM_FORM[value.canvas.kind];
   value.items.forEach((one, i) => {
     if (!item(one)) problem(["items", i], `item ${i + 1} is not an item of the module format: ${item.errors.map((error) => `${error.instancePath || "it"} ${error.message}`).join("; ")}`);
-    else if (!(form in one)) problem(["items", i], `item ${i + 1} has no ${form}, which an item on a ${value.canvas.kind} has`);
     else for (const [j, slot] of answerSlotsOf(one).entries()) for (const rule of slotBreaches(slot)) problem(["items", i], `answer slot ${i + 1}.${j + 1} breaks ${rule}: the items of a vector are those a task may hold`);
   });
   if (problems.length) return { problems, seen };
@@ -278,8 +275,8 @@ export function checkVector(bytes, { message, reasons, canvas, item }) {
     const wrong = keysOf(one, keys);
     if (wrong.length) return wrong.forEach((text) => here(text));
     if (typeof one.description !== "string" || one.description.trim() === "") return here("description is a text that says what the case shows", ["description"]);
-    if (!Array.isArray(one.observations) || one.observations.length !== 2) return here("observations lists 2 observations: two readers of one provider read the work", ["observations"]);
-    if (!Array.isArray(one.valid) || one.valid.length !== 2 || !one.valid.every((flag) => typeof flag === "boolean")) return here("valid is two of true and false, one for each observation", ["valid"]);
+    if (!Array.isArray(one.observations) || ![1, 2].includes(one.observations.length)) return here("observations lists 2 observations, as two readers of one provider read the work, or 1, as one reads alone in the mode single", ["observations"]);
+    if (!Array.isArray(one.valid) || one.valid.length !== one.observations.length || !one.valid.every((flag) => typeof flag === "boolean")) return here("valid lists true or false, one for each observation", ["valid"]);
 
     const observations = [];
     for (const [n, json] of one.observations.entries()) {
@@ -294,6 +291,8 @@ export function checkVector(bytes, { message, reasons, canvas, item }) {
       return found.length === 0;
     });
     if (valid.includes(false)) seen.invalid = true;
+    const alone = observations.length === 1;
+    if (alone) seen.single = true;
 
     // The options tapped, one for each answer slot bound choice, in order: the text of an option as
     // written, or null.
@@ -313,17 +312,17 @@ export function checkVector(bytes, { message, reasons, canvas, item }) {
       }
     }
 
-    // The joined observation, or none when either is not valid.
-    const joined = valid.every(Boolean) ? join(observations[0], observations[1], places) : null;
+    // The joined observation, or the one of a reader alone, as given; none when any is not valid.
+    const joined = !valid.every(Boolean) ? null : alone ? observations[0] : join(observations[0], observations[1], places);
     if (one.joined === null) {
-      if (joined) here(`the observations join into ${show(joined)}, not null`, ["joined"]);
+      if (joined) here(`${alone ? "the one observation goes to the verdict as it is:" : "the observations join into"} ${show(joined)}, not null`, ["joined"]);
     } else {
       const read = observationAt(one.joined, message, "joined");
       if (read.problem) return here(read.problem, ["joined"]);
       if (!joined) return here("an observation is not valid, so there is no joined one: joined is null", ["joined"]);
-      if (!isDeepStrictEqual(read.observation, joined)) here(`the observations join into ${show(joined)}`, ["joined"]);
+      if (!isDeepStrictEqual(read.observation, joined)) here(`${alone ? "the one observation goes to the verdict as it is:" : "the observations join into"} ${show(joined)}`, ["joined"]);
     }
-    for (const slot of joined?.answer_slots ?? []) if ("unreadable" in slot) seen.reasons.add(slot.unreadable);
+    if (!alone) for (const slot of joined?.answer_slots ?? []) if ("unreadable" in slot) seen.reasons.add(slot.unreadable);
 
     // The verdicts: each answer slot's, of the joined observation or the option tapped, and each
     // item's, made of its answer slots' as the vector gives them, since a predicate's are Starlark's.
@@ -367,14 +366,14 @@ export function checkVector(bytes, { message, reasons, canvas, item }) {
 // The vectors of the observation at root, files of contracts/, by the image buf builds: the
 // errors, { file, line, message } — each vector's, and, when every one holds, what they lack
 // together: every reason that a joined observation gives, every check kind, an observation that is
-// not valid and a choice tapped — and how many cases they hold.
+// not valid, a choice tapped and a reader alone — and how many cases they hold.
 export function checkVectors(root, image, files) {
   const known = packageOf(image);
   if (known.error) return { errors: [{ file: FOLDER, line: 0, message: known.error }], cases: 0 };
   const validators = formatValidators(root);
   if (validators.error) return { errors: [{ file: FOLDER, line: 0, message: validators.error }], cases: 0 };
   const errors = [];
-  const seen = { reasons: new Set(), kinds: new Set(), invalid: false, tapped: false, cases: 0 };
+  const seen = { reasons: new Set(), kinds: new Set(), invalid: false, tapped: false, single: false, cases: 0 };
   for (const file of files) {
     const { problems, seen: found } = checkVector(fs.readFileSync(path.join(root, file)), { ...known, ...validators });
     errors.push(...problems.map((one) => ({ file, ...one })));
@@ -382,6 +381,7 @@ export function checkVectors(root, image, files) {
     for (const kind of found.kinds) seen.kinds.add(kind);
     seen.invalid ||= found.invalid;
     seen.tapped ||= found.tapped;
+    seen.single ||= found.single;
     seen.cases += found.cases;
   }
   if (errors.length === 0) {
@@ -391,6 +391,7 @@ export function checkVectors(root, image, files) {
     for (const kind of VERDICT_KINDS) if (kind !== "state" && !seen.kinds.has(kind)) lack(`has an answer slot checked by ${kind}`);
     if (!seen.invalid) lack("has an observation that is not valid");
     if (!seen.tapped) lack("taps an option of an answer slot bound choice");
+    if (!seen.single) lack("has one observation, of the reading mode single");
   }
   return { errors, cases: seen.cases };
 }

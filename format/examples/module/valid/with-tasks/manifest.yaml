@@ -1,12 +1,12 @@
-# A module with tasks: its bands, its skill graph, a page of its workbook and a task with a picture,
+# A module with tasks: its bands, its skill graph, a task of several items and a task with a picture,
 # two of which its page shows as examples. Its third task, a template, can be no example.
-module_format_version: "0.10"
+module_format_version: "0.11"
 id: example/with-tasks
 version: "0.1.0"
 title: A module with tasks
 tagline: Count the dots and fill in the times tables
 description:
-  - Tasks of the times tables, on a sheet and on a page of a workbook.
+  - Tasks of the times tables, on a sheet.
 subject: mathematics
 audience:
   age_categories: [under_13]

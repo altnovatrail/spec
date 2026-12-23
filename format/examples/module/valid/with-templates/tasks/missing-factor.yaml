@@ -1,5 +1,5 @@
-# A template of a line of the workbook of school mathematics for grade 3: each attempt gets one of its
-# 64 instances, such as "7 × [ ] = 56", whose key is the missing factor. The product is a derived
+# A template of the module of school mathematics for grade 3: each attempt gets one of its
+# 64 instances, such as "7 × ? = 56", whose key is the missing factor. The product is a derived
 # number, and so is the trap value: one more than the missing factor, a slip in the times table. A
 # string that begins with { is quoted, as is one that begins with =, and the trap's text holds no
 # number, since it is searched for the key of every instance.
@@ -14,11 +14,11 @@ template:
 statement:
   - text: Write the missing number.
 canvas:
-  kind: workbook
+  kind: handwriting_sheet
 items:
-  - line:
-      - text: "{first} ×"
-      - binding: box
+  - text: "{first} × ? = {product}"
+    answer_slots:
+      - binding: anywhere
         check:
           kind: number
           key: "{second}"
@@ -26,7 +26,6 @@ items:
             - value: "{one_more}"
               trap: times-table-slip
               text: Count up the times table again, one step at a time, and stop at the product the line asks for.
-      - text: "= {product}"
 solution:
   - text: "{first} × {second} = {product}, so the missing number is {second}."
 skills:

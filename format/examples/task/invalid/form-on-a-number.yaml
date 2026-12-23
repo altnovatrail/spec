@@ -1,16 +1,15 @@
-# error: not at #/items/0/line/1/check
+# error: not at #/items/0/answer_slots/0/check
 # The form of a fraction is a parameter of the kind fraction; a number has none.
 id: form-on-a-number
 statement:
   - text: Write the missing number.
 canvas:
-  kind: workbook
+  kind: handwriting_sheet
 items:
-  - line:
-      - text: "7 ×"
-      - binding: box
+  - text: "7 × ? = 56"
+    answer_slots:
+      - binding: anywhere
         check: {kind: number, key: "8", form: reduced}
-      - text: "= 56"
 solution:
   - text: "7 × 8 = 56, so the missing number is 8."
 skills:

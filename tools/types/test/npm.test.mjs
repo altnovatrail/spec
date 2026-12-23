@@ -9,13 +9,17 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { TAR } from "../../shared.mjs";
-import { EXPORT_V2_LINE, EXPORT_V3_LINE, EXPORT_V4_LINE, EXPORT_V5_LINE, EXPORT_V6_LINE, EXPORT_V7_LINE, EXPORT_V8_LINE, EXPORT_V9_LINE, EXPORT_V10_LINE, EXPORT_V11_LINE, EXPORT_V12_LINE, EXPORT_V13_LINE, DEPLOYMENT_V2_LINE, FIRST_ADMISSION_LINE, FIRST_CANVAS_LINE, FIRST_CONSENT_AGE_LINE, FIRST_DEPLOYMENT_LINE, FIRST_EXPORT_LINE, FIRST_LEGAL_LINE, LEGAL_V2_LINE, LEGAL_V3_LINE, FIRST_PAGE_LINE, FIRST_AREAS_LINE, FIRST_WIDGET_PROTOCOL_LINE, FIRST_MARKS_LINE, FIRST_ICONS_LINE, FIRST_CHECKS_LINE, FIRST_ANCHOR_TITLES_LINE, NAME, archiveOf, checkArchive, filesOf, manifestOf, packOf, writePackage } from "../npm.mjs";
+import { EXPORT_V2_LINE, EXPORT_V3_LINE, EXPORT_V4_LINE, EXPORT_V5_LINE, EXPORT_V6_LINE, EXPORT_V7_LINE, EXPORT_V8_LINE, EXPORT_V9_LINE, EXPORT_V10_LINE, EXPORT_V11_LINE, EXPORT_V12_LINE, EXPORT_V13_LINE, EXPORT_V14_LINE, DEPLOYMENT_V2_LINE, FIRST_ADMISSION_LINE, FIRST_CANVAS_LINE, FIRST_CONSENT_AGE_LINE, FIRST_DEPLOYMENT_LINE, FIRST_EXPORT_LINE, FIRST_LEGAL_LINE, LEGAL_V2_LINE, LEGAL_V3_LINE, LEGAL_V4_LINE, FIRST_PAGE_LINE, NO_PAGE_LINE, FIRST_AREAS_LINE, FIRST_WIDGET_PROTOCOL_LINE, FIRST_MARKS_LINE, FIRST_ICONS_LINE, FIRST_CHECKS_LINE, FIRST_ANCHOR_TITLES_LINE, FIRST_RANDOM_LINE, NAME, archiveOf, checkArchive, filesOf, manifestOf, packOf, writePackage } from "../npm.mjs";
 import { treeOf } from "../../npm-package.mjs";
 import { compareLines } from "../../release/version.mjs";
 import { scratchRepository, writeFile } from "../../release/test/repository.mjs";
 
 // The titles of the anchor skills in the package.
 const ANCHOR_TITLES = "format/anchor-titles.json";
+// The vectors of the generator in the package, and their schema.
+const RANDOM = "format/vectors/random/";
+const RANDOM_SCHEMA = "format/schemas/random-vector.schema.json";
+const isRandom = ({ file }) => file === RANDOM_SCHEMA || file.startsWith(RANDOM);
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const spec = path.join(here, "..", "..", "..");
@@ -42,6 +46,7 @@ const deploymentOfLine = (version) => (compareLines(version.split(".").slice(0, 
 
 const exportOfLine = (version) => {
   const line = version.split(".").slice(0, 2).join(".");
+  if (compareLines(line, EXPORT_V14_LINE) >= 0) return "exportv14";
   if (compareLines(line, EXPORT_V13_LINE) >= 0) return "exportv13";
   if (compareLines(line, EXPORT_V12_LINE) >= 0) return "exportv12";
   if (compareLines(line, EXPORT_V11_LINE) >= 0) return "exportv11";
@@ -101,17 +106,21 @@ test("from the line 0.8 on, the package holds and exports the types of the admis
   assert.doesNotMatch(manifestOf("0.7.9").description, /admission/);
 });
 
-// canvas lays its page out by the workbook's numbers and widths from this package.
-test("from the line 0.10 on, the package holds the page of the workbook and its vectors, as JSON", () => {
+// canvas laid its page out by the workbook's numbers and widths from the packages of these lines,
+// each built of a tree of its own time.
+test("from the line 0.10 to the line 0.36, the package holds the page of the workbook and its vectors, as JSON", () => {
   assert.equal(FIRST_PAGE_LINE, "0.10");
-  const tree = treeOf(spec);
+  assert.equal(NO_PAGE_LINE, "0.37");
+  const names = ["types/page/vectors/eleven-long.json", "types/page/vectors/two-columns.json"];
+  const tree = { ...treeOf(spec), list: (folder) => (folder === "types/page/vectors" ? names : treeOf(spec).list(folder)) };
   for (const version of ["0.10.0", "0.10.7"]) {
     const files = filesOf(version, tree);
     const page = files.filter(({ file }) => file.startsWith("format/"));
-    assert.deepEqual(page[0], { file: "format/page.json", from: "types/page/page.json" });
-    assert.equal(page.length, 1 + fs.readdirSync(path.join(spec, "format", "vectors", "pages")).length, version);
-    assert.deepEqual(page[1], { file: "format/vectors/pages/eleven-long.json", from: "types/page/vectors/eleven-long.json" });
-    assert.equal(JSON.parse(fs.readFileSync(path.join(spec, "types", "page", "page.json"), "utf8")).numbers.size, 30);
+    assert.deepEqual(page, [
+      { file: "format/page.json", from: "types/page/page.json" },
+      { file: "format/vectors/pages/eleven-long.json", from: "types/page/vectors/eleven-long.json" },
+      { file: "format/vectors/pages/two-columns.json", from: "types/page/vectors/two-columns.json" },
+    ], version);
     const manifest = manifestOf(version);
     assert.equal(manifest.exports["./format/page.json"], "./format/page.json");
     assert.equal(manifest.exports["./format/vectors/pages/*.json"], "./format/vectors/pages/*.json");
@@ -121,20 +130,29 @@ test("from the line 0.10 on, the package holds the page of the workbook and its 
     assert.deepEqual(Object.keys(manifest.exports), ["./formatv0", "./formatv0/open", "./canvas", "./admissionv0", "./format/page.json", "./format/vectors/pages/*.json", "./package.json"]);
     assert.match(manifest.description, /the numbers and widths of the workbook's page and its test vectors, as JSON/);
   }
+  assert.ok(filesOf("0.36.9", tree).some(({ file }) => file === "format/page.json"));
+  // The format of the line 0.37 has no workbook: the folder format/ stays, and the page leaves it.
+  for (const version of ["0.37.0", "1.0.0"]) {
+    assert.deepEqual(filesOf(version, tree).filter(({ file }) => file === "format/page.json" || file.startsWith("format/vectors/pages/")), [], version);
+    const manifest = manifestOf(version);
+    assert.deepEqual(Object.keys(manifest.exports).filter((name) => /page/.test(name)), [], version);
+    assert.ok(manifest.files.includes("format"), version);
+    assert.doesNotMatch(manifest.description, /workbook/);
+  }
   // Without a tree, the vectors are not listed.
   assert.deepEqual(filesOf("0.10.0").filter(({ file }) => file.startsWith("format/")).map(({ file }) => file), ["format/page.json"]);
   assert.doesNotMatch(manifestOf("0.9.15").description, /page/);
 });
 
 // An interface reads the titles of the areas from this package.
-test("from the line 0.24 on, the package holds the closed list of areas, as JSON, after the page", () => {
+test("from the line 0.24 on, the package holds the closed list of areas, as JSON, first in its folder but for the page", () => {
   assert.equal(FIRST_AREAS_LINE, "0.24");
   const tree = treeOf(spec);
   for (const version of ["0.24.0", "1.0.0"]) {
     const files = filesOf(version, tree);
-    const format = files.filter(({ file }) => file.startsWith("format/") && !file.startsWith("format/vectors/marks/") && !file.startsWith("format/vectors/checks/") && !file.startsWith("format/vectors/taps/") && file !== "format/icons.json" && file !== ANCHOR_TITLES);
+    const format = files.filter(({ file }) => file.startsWith("format/") && !file.startsWith("format/vectors/marks/") && !file.startsWith("format/vectors/checks/") && !file.startsWith("format/vectors/taps/") && file !== "format/icons.json" && file !== ANCHOR_TITLES && !isRandom({ file }));
     assert.deepEqual(format.at(-1), { file: "format/areas.json", from: "types/areas/areas.json" }, version);
-    assert.equal(format.length, 2 + fs.readdirSync(path.join(spec, "format", "vectors", "pages")).length, version);
+    assert.deepEqual(format.map(({ file }) => file), version === "1.0.0" ? ["format/areas.json"] : ["format/page.json", "format/areas.json"], version);
     assert.equal(JSON.parse(fs.readFileSync(path.join(spec, "types", "areas", "areas.json"), "utf8")).subjects.mathematics, "numbers");
     const manifest = manifestOf(version);
     assert.equal(manifest.exports["./format/areas.json"], "./format/areas.json");
@@ -232,21 +250,21 @@ test("from the line 0.15 on, the package holds and exports the types of the lega
   assert.ok(filesOf("0.14.9", tree).some(({ file }) => file === "legalv1/index.d.ts"));
 });
 
-test("from the line 0.17 on, the package holds and exports the types of the legal texts' version 3, legalv3, in place of legalv2", () => {
+test("from the line 0.17 on, the package holds and exports the types of the legal texts' version 3, legalv3, in place of legalv2, and from the line 0.37 on version 4, legalv4, in place of legalv3", () => {
   assert.equal(LEGAL_V3_LINE, "0.17");
+  assert.equal(LEGAL_V4_LINE, "0.37");
   const tree = treeOf(spec);
-  for (const version of ["0.17.0", "1.0.0"]) {
+  for (const [version, held] of [["0.17.0", "legalv3"], ["0.36.9", "legalv3"], ["0.37.0", "legalv4"], ["1.0.0", "legalv4"]]) {
     const files = filesOf(version, tree);
-    assert.ok(files.some(({ file, from }) => file === "legalv3/index.d.ts" && from === "types/legalv3/index.d.ts"), version);
-    assert.ok(!files.some(({ file }) => file.startsWith("legalv2/") || file.startsWith("legalv1/")), version);
+    assert.deepEqual(files.filter(({ file }) => file.startsWith("legal")), [{ file: `${held}/index.d.ts`, from: `types/${held}/index.d.ts` }], version);
     const manifest = manifestOf(version);
-    assert.deepEqual(manifest.files, ["formatv0", "canvas", "admissionv0", "format", deploymentOfLine(version), "legalv3", "consentagev1", exportOfLine(version), ...(compareLines(version.split(".").slice(0, 2).join("."), FIRST_WIDGET_PROTOCOL_LINE) >= 0 ? ["widget-protocol"] : [])]);
-    assert.deepEqual(manifest.exports["./legalv3"], { types: "./legalv3/index.d.ts" });
-    assert.equal(manifest.exports["./legalv2"], undefined);
+    assert.deepEqual(manifest.files, ["formatv0", "canvas", "admissionv0", "format", deploymentOfLine(version), held, "consentagev1", exportOfLine(version), ...(compareLines(version.split(".").slice(0, 2).join("."), FIRST_WIDGET_PROTOCOL_LINE) >= 0 ? ["widget-protocol"] : [])]);
+    assert.deepEqual(Object.keys(manifest.exports).filter((key) => key.startsWith("./legal")), [`./${held}`], version);
+    assert.deepEqual(manifest.exports[`./${held}`], { types: `./${held}/index.d.ts` });
   }
 });
 
-test("from the line 0.17 on, the package holds and exports the types of the export's version 2, exportv2, in place of exportv1, from the line 0.18 on exportv3 in place of both, from the line 0.19 on exportv4 in place of all three, from the line 0.20 on exportv5 in place of all four, from the line 0.22 on exportv6 in place of all five, from the line 0.23 on exportv7 in place of all six, from the line 0.25 on exportv8 in place of all seven, from the line 0.27 on exportv9 in place of all eight, from the line 0.28 on exportv10 in place of all nine, from the line 0.30 on exportv11 in place of all ten, from the line 0.31 on exportv12 in place of all eleven, and from the line 0.35 on exportv13 in place of all twelve", () => {
+test("from the line 0.17 on, the package holds and exports the types of the export's version 2, exportv2, in place of exportv1, from the line 0.18 on exportv3 in place of both, from the line 0.19 on exportv4 in place of all three, from the line 0.20 on exportv5 in place of all four, from the line 0.22 on exportv6 in place of all five, from the line 0.23 on exportv7 in place of all six, from the line 0.25 on exportv8 in place of all seven, from the line 0.27 on exportv9 in place of all eight, from the line 0.28 on exportv10 in place of all nine, from the line 0.30 on exportv11 in place of all ten, from the line 0.31 on exportv12 in place of all eleven, from the line 0.35 on exportv13 in place of all twelve, and from the line 0.37 on exportv14 in place of all thirteen", () => {
   assert.equal(EXPORT_V2_LINE, "0.17");
   assert.equal(EXPORT_V3_LINE, "0.18");
   assert.equal(EXPORT_V4_LINE, "0.19");
@@ -259,15 +277,16 @@ test("from the line 0.17 on, the package holds and exports the types of the expo
   assert.equal(EXPORT_V11_LINE, "0.30");
   assert.equal(EXPORT_V12_LINE, "0.31");
   assert.equal(EXPORT_V13_LINE, "0.35");
+  assert.equal(EXPORT_V14_LINE, "0.37");
   const tree = treeOf(spec);
-  for (const version of ["0.17.0", "0.18.0", "0.19.0", "0.20.0", "0.22.0", "0.23.0", "0.25.0", "0.27.0", "0.28.0", "0.30.0", "0.31.0", "0.35.0", "1.0.0"]) {
+  for (const version of ["0.17.0", "0.18.0", "0.19.0", "0.20.0", "0.22.0", "0.23.0", "0.25.0", "0.27.0", "0.28.0", "0.30.0", "0.31.0", "0.35.0", "0.37.0", "1.0.0"]) {
     const name = exportOfLine(version);
     const files = filesOf(version, tree).filter(({ file }) => !file.startsWith("widget-protocol/"));
     assert.deepEqual(files.at(-1), { file: `${name}/index.d.ts`, from: `types/${name}/index.d.ts` }, version);
     assert.equal(files.filter(({ file }) => file.startsWith("export")).length, 1, version);
     const manifest = manifestOf(version);
     assert.deepEqual(manifest.exports[`./${name}`], { types: `./${name}/index.d.ts` });
-    for (const other of ["exportv1", "exportv2", "exportv3", "exportv4", "exportv5", "exportv6", "exportv7", "exportv8", "exportv9", "exportv10", "exportv11", "exportv12", "exportv13"].filter((each) => each !== name)) assert.equal(manifest.exports[`./${other}`], undefined, version);
+    for (const other of ["exportv1", "exportv2", "exportv3", "exportv4", "exportv5", "exportv6", "exportv7", "exportv8", "exportv9", "exportv10", "exportv11", "exportv12", "exportv13", "exportv14"].filter((each) => each !== name)) assert.equal(manifest.exports[`./${other}`], undefined, version);
   }
   // A release of the line 0.16 built again must get the same package: exportv1.
   assert.equal(exportOfLine("0.16.9"), "exportv1");
@@ -469,7 +488,7 @@ test("from the line 0.33 on, the package holds the vectors of checks and of taps
   assert.ok(checks.includes("a-single-choice-right.yaml") && taps.includes("a-narrow-gap-beside-its-beads.yaml"));
   const files = (folder, cases) => cases.map((name) => ({ file: `format/vectors/${folder}/${name.replace(/\.yaml$/, ".json")}`, from: `types/${folder}/${name.replace(/\.yaml$/, ".json")}` }));
   for (const version of ["0.33.0", "1.0.0"]) {
-    const format = filesOf(version, tree).filter(({ file }) => file.startsWith("format/") && file !== ANCHOR_TITLES);
+    const format = filesOf(version, tree).filter(({ file }) => file.startsWith("format/") && file !== ANCHOR_TITLES && !isRandom({ file }));
     const at = format.findIndex(({ file }) => file === "format/icons.json");
     assert.deepEqual(format.slice(at + 1), [...files("checks", checks), ...files("taps", taps)], version);
     const manifest = manifestOf(version);
@@ -489,7 +508,7 @@ test("from the line 0.36 on, the package holds the titles of the anchor skills, 
   assert.equal(FIRST_ANCHOR_TITLES_LINE, "0.36");
   const tree = treeOf(spec);
   for (const version of ["0.36.0", "1.0.0"]) {
-    const format = filesOf(version, tree).filter(({ file }) => file.startsWith("format/"));
+    const format = filesOf(version, tree).filter(({ file }) => file.startsWith("format/") && !isRandom({ file }));
     assert.deepEqual(format.at(-1), { file: ANCHOR_TITLES, from: "types/anchor-titles/anchor-titles.json" }, version);
     assert.ok(format.at(-2).file.startsWith("format/vectors/taps/"), version);
     const manifest = manifestOf(version);
@@ -504,12 +523,34 @@ test("from the line 0.36 on, the package holds the titles of the anchor skills, 
   assert.doesNotMatch(manifestOf("0.35.9").description, /anchor skills/);
 });
 
+// widgets checks its generator of a place's numbers against the vectors of this package.
+test("from the line 0.37 on, the package holds the vectors of the generator, as JSON, with their schema, after the titles of the anchor skills", () => {
+  assert.equal(FIRST_RANDOM_LINE, "0.37");
+  const tree = treeOf(spec);
+  const cases = fs.readdirSync(path.join(spec, "format", "vectors", "random")).filter((name) => name.endsWith(".yaml")).sort().map((name) => name.replace(/\.yaml$/, ".json"));
+  assert.ok(cases.includes("standalone.json"));
+  for (const version of ["0.37.0", "1.0.0"]) {
+    const format = filesOf(version, tree).filter(({ file }) => file.startsWith("format/"));
+    const at = format.findIndex(({ file }) => file === ANCHOR_TITLES);
+    assert.deepEqual(format.slice(at + 1), [{ file: RANDOM_SCHEMA, from: RANDOM_SCHEMA }, ...cases.map((name) => ({ file: `${RANDOM}${name}`, from: `types/random/${name}` }))], version);
+    const manifest = manifestOf(version);
+    assert.equal(manifest.exports[`./${RANDOM_SCHEMA}`], `./${RANDOM_SCHEMA}`);
+    assert.equal(manifest.exports["./format/vectors/random/*.json"], "./format/vectors/random/*.json");
+    assert.match(manifest.description, /And the test vectors of the generator, as JSON, with their schema/);
+  }
+  const vector = JSON.parse(fs.readFileSync(path.join(spec, "types", "random", "seed-max.json"), "utf8"));
+  assert.equal(vector.seed, "18446744073709551615", "an integer of 64 bits stays a string");
+  assert.equal(filesOf("0.36.9", tree).some(isRandom), false);
+  assert.equal(manifestOf("0.36.9").exports["./format/vectors/random/*.json"], undefined);
+  assert.doesNotMatch(manifestOf("0.36.9").description, /generator/);
+});
+
 // An interface draws a module's or a course's icon by this package.
 test("from the line 0.31 on, the package holds the closed list of icons, as JSON, after the vectors of the reading of marks", () => {
   assert.equal(FIRST_ICONS_LINE, "0.31");
   const tree = treeOf(spec);
   for (const version of ["0.31.0", "1.0.0"]) {
-    const format = filesOf(version, tree).filter(({ file }) => file.startsWith("format/") && !file.startsWith("format/vectors/checks/") && !file.startsWith("format/vectors/taps/") && file !== ANCHOR_TITLES);
+    const format = filesOf(version, tree).filter(({ file }) => file.startsWith("format/") && !file.startsWith("format/vectors/checks/") && !file.startsWith("format/vectors/taps/") && file !== ANCHOR_TITLES && !isRandom({ file }));
     assert.deepEqual(format.at(-1), { file: "format/icons.json", from: "types/icons/icons.json" }, version);
     assert.ok(format.at(-2).file.startsWith("format/vectors/marks/"), version);
     const manifest = manifestOf(version);

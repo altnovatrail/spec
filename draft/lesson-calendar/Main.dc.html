@@ -911,7 +911,7 @@ class Component extends DCLogic {
     if (s.stage === 'riddle') {
       s.ok = s.pick1 !== null;
       // app names the guess by the day's name in the scene, its label: «Выбор — Sunday.»
-      s.verdict = s.pick1 !== null ? { kind: 'keep', title: 'Запомнено', text: 'Выбор — ' + dayOf(s.pick1).label + '. Сохраним его и вернёмся к нему в конце.' } : null;
+      s.verdict = s.pick1 !== null ? { kind: 'keep', title: 'Запомнено', text: 'Выбор — ' + dayOf(s.pick1).label + '. Теперь разберёмся вместе.' } : null;
     }
     if (s.stage === 'recog') {
       var WHY = ['', 'That one hops round a clock face — it is Clock times.', 'That one finds what repeats in a row — it is What comes next.'];
@@ -1022,7 +1022,7 @@ class Component extends DCLogic {
     if (s.stage === 'riddle') {
       v.segs = plain(RIDDLE_STMT);
       v.instr = 'Tap the day you think the cake is ready.';
-      cue = ['I keep a wheel of the seven days on my wall, and my peg moves one day every morning. Granny Owl’s cake takes 8 days! Just guess — there is no score for this one.'];
+      cue = ['Tom keeps a wheel of the seven days on his wall, and his peg moves one day every morning. Granny Owl’s cake takes 8 days! Just guess — there is no score for this one.'];
       nextOff = !s.ok;
       hintText = 'Which sheet says today?';
     }
@@ -1032,9 +1032,9 @@ class Component extends DCLogic {
       v.segs = plain('Today is Saturday. Tom’s kite party is 10 days after today. On which day of the week is it?');
       var KS = [
         { role: 'Заметить', instr: 'Tap the day Tom stands on today.', cue: 'Find today first: that is where you stand, and where the count starts. Which day is it?', hint: 'Which sheet says today?' },
-        { role: 'Проба', instr: 'Tap a hop in every gap, from Saturday all the way round to Saturday.', cue: 'A week is seven days. Walk one whole week: tap the gap between two days for each day, and I’ll draw the hop.', hint: 'Hop from Saturday to the next day. Go on until you are on Saturday again.' },
+        { role: 'Проба', instr: 'Tap a hop in every gap, from Saturday all the way round to Saturday.', cue: 'A week is seven days. Walk one whole week: tap the gap between two days for each day, and the hop is drawn.', hint: 'Hop from Saturday to the next day. Go on until you are on Saturday again.' },
         { role: 'Вывод', instr: 'Tap the day of the party.', cue: 'Seven of the ten days are walked, and you stand on Saturday again. Three days are left. Where do they take you?', hint: 'Seven of the ten days are walked. Where does the next hop land?' },
-        { role: 'Запись', instr: 'Tap «+7» for a whole week, then «+1» for each day more.', cue: 'Now hop my peg, as in your notebook: «+7» walks a whole week at once, «+1» a day. I’ll number the hops and count the days.', hint: 'One tap of +7 walks a whole week.' }
+        { role: 'Запись', instr: 'Tap «+7» for a whole week, then «+1» for each day more.', cue: 'Now hop the peg, as in your notebook: «+7» walks a whole week at once, «+1» a day. The hops get numbers, and the days are counted.', hint: 'One tap of +7 walks a whole week.' }
       ];
       var ks = KS[stp - 1];
       v.instr = ks.instr; cue = [ks.cue]; hintText = ks.hint;

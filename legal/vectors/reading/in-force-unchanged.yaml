@@ -4,7 +4,7 @@ cases:
   # The file of version 1 in force changed.
   - today: "2026-12-15"
     passport:
-      format: 3
+      format: 4
       texts:
         privacy-policy:
           place: app
@@ -64,7 +64,7 @@ cases:
         The words of this version, edited.
     previous:
       passport:
-        format: 3
+        format: 4
         texts:
           privacy-policy:
             place: app
@@ -128,7 +128,7 @@ cases:
   # The entry of version 1 in force changed: its gist.
   - today: "2026-12-15"
     passport:
-      format: 3
+      format: 4
       texts:
         privacy-policy:
           place: app
@@ -188,7 +188,7 @@ cases:
         The words of this version.
     previous:
       passport:
-        format: 3
+        format: 4
         texts:
           privacy-policy:
             place: app
@@ -252,7 +252,7 @@ cases:
   # A text with a version in force is gone.
   - today: "2026-12-15"
     passport:
-      format: 3
+      format: 4
       texts:
         privacy-policy:
           place: app
@@ -312,7 +312,7 @@ cases:
         The words of this version.
     previous:
       passport:
-        format: 3
+        format: 4
         texts:
           privacy-policy:
             place: app
@@ -389,7 +389,7 @@ cases:
   # The entry of a set in force changed: its date.
   - today: "2026-12-15"
     passport:
-      format: 3
+      format: 4
       texts:
         privacy-policy:
           place: app
@@ -449,7 +449,7 @@ cases:
         The words of this version.
     previous:
       passport:
-        format: 3
+        format: 4
         texts:
           privacy-policy:
             place: app
@@ -513,7 +513,7 @@ cases:
   # The translation of version 1 in force changed.
   - today: "2026-12-15"
     passport:
-      format: 3
+      format: 4
       texts:
         privacy-policy:
           place: app
@@ -579,7 +579,7 @@ cases:
         Другие слова этой версии.
     previous:
       passport:
-        format: 3
+        format: 4
         texts:
           privacy-policy:
             place: app
@@ -649,7 +649,7 @@ cases:
   # Version 1 in force lost its translation: its entry and the file are gone.
   - today: "2026-12-15"
     passport:
-      format: 3
+      format: 4
       texts:
         privacy-policy:
           place: app
@@ -709,7 +709,7 @@ cases:
         The words of this version.
     previous:
       passport:
-        format: 3
+        format: 4
         texts:
           privacy-policy:
             place: app

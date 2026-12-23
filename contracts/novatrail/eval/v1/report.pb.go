@@ -34,8 +34,7 @@ type Capability int32
 const (
 	// No capability: never written. A report that holds it is not valid.
 	Capability_CAPABILITY_UNSPECIFIED Capability = 0
-	// Reading handwriting: the values of the answer slots on a sheet or a workbook, which get a
-	// verdict.
+	// Reading handwriting: the values of the answer slots on a sheet, which get a verdict.
 	Capability_CAPABILITY_HANDWRITING_READING Capability = 1
 	// Assessing an essay: no longer used, since no task is an essay, and spec's checks refuse a
 	// report of it.
@@ -795,8 +794,7 @@ func (*SampleResult_Measured) isSampleResult_Result() {}
 // What a run measured on one sample: its answer slots.
 type Measurement struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Every answer slot that a model reads and whose check gives a verdict, in the task's order: on
-	// a workbook, the filled boxes.
+	// Every answer slot that a model reads and whose check gives a verdict, in the task's order.
 	AnswerSlots []*AnswerSlotResult `protobuf:"bytes,1,rep,name=answer_slots,json=answerSlots,proto3" json:"answer_slots,omitempty"`
 	// No longer used: no task is an essay, and spec's checks refuse a report that holds it.
 	Essay         *EssayResult `protobuf:"bytes,2,opt,name=essay,proto3" json:"essay,omitempty"`

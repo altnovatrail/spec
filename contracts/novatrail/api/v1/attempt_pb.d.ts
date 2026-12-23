@@ -609,7 +609,10 @@ export declare type GetRungWordsResponse = Message<"novatrail.api.v1.GetRungWord
 
   /**
    * Why the words are the fallback text, when a call of AI came to an outcome. Absent when the
-   * model's words came, or when they failed a check.
+   * model's words came, or when they failed a check. Beside `CAUSE_LIMIT_REACHED`,
+   * `CAUSE_KEY_REFUSED` and `CAUSE_KEY_CHECKS_EXHAUSTED`, which the owner of the key may lift, the
+   * attempt does not keep the fallback text: a request for the same rung with a new idempotency key
+   * calls AI again.
    *
    * @generated from field: novatrail.api.v1.Outcome outcome = 4;
    */
@@ -622,6 +625,16 @@ export declare type GetRungWordsResponse = Message<"novatrail.api.v1.GetRungWord
    * @generated from field: bool repeated = 5;
    */
   repeated: boolean;
+
+  /**
+   * The last rung of the attempt's ladder, which "More hint" raises no further: 3, or on a task from
+   * paper the length of the ladder the latest Check gave, 2 or 3. `rung` is past it when a later
+   * Check gave a shorter ladder: the words are then those of its last rung. 0 in the answer of an
+   * `api` from before the field, and `app` takes 3.
+   *
+   * @generated from field: int32 last_rung = 6;
+   */
+  lastRung: number;
 };
 
 /**
@@ -763,6 +776,16 @@ export declare type RaiseRungResponse = Message<"novatrail.api.v1.RaiseRungRespo
    * @generated from field: bool repeated = 5;
    */
   repeated: boolean;
+
+  /**
+   * The last rung of the attempt's ladder, which "More hint" raises no further: 3, or on a task from
+   * paper the length of the ladder the latest Check gave, 2 or 3. `rung` is past it when a later
+   * Check gave a shorter ladder: the words are then those of its last rung. 0 in the answer of an
+   * `api` from before the field, and `app` takes 3.
+   *
+   * @generated from field: int32 last_rung = 6;
+   */
+  lastRung: number;
 };
 
 /**
@@ -978,7 +1001,9 @@ export declare type ExplainDifferentlyResponse = Message<"novatrail.api.v1.Expla
 
   /**
    * What the call came to, when the words are not the model's: a failure of AI, a refusal of the
-   * own key, or `CAUSE_NO_OTHER_WORDS` when they are the words the learner reads already.
+   * own key, or `CAUSE_NO_OTHER_WORDS` when they are the words the learner reads already. Beside
+   * `CAUSE_LIMIT_REACHED` and `CAUSE_KEY_REFUSED` the words are those the learner reads already too,
+   * and the right to it on the rung stays.
    *
    * @generated from field: novatrail.api.v1.Outcome outcome = 2;
    */
@@ -1368,8 +1393,9 @@ export declare type AskGrownUpRequest = Message<"novatrail.api.v1.AskGrownUpRequ
   work?: Work | undefined;
 
   /**
-   * The strokes the crop of the work shows, in the order of the sheet: at most 3000, each with at
-   * most 128 points.
+   * The strokes the crop of the work shows, in the order of their place on the crop — by the box of
+   * each one's points, its top, then its left, its bottom and its right —, never in the order they
+   * were written: at most 3000, each with at most 128 points.
    *
    * @generated from field: repeated novatrail.api.v1.SheetStroke strokes = 7;
    */
@@ -1480,7 +1506,9 @@ export declare const FreeBandSchema: GenMessage<FreeBand>;
  */
 export declare type SheetStroke = Message<"novatrail.api.v1.SheetStroke"> & {
   /**
-   * The stroke's ID on its sheet.
+   * The stroke's number in this request, from 1 by its place among `strokes`: not its ID on the
+   * sheet, which tells the order of writing and stays on the device. `app` keeps which stroke has
+   * which number, and reads `AskGrownUpResponse.erase` by it.
    *
    * @generated from field: int32 id = 1;
    */
@@ -1488,7 +1516,9 @@ export declare type SheetStroke = Message<"novatrail.api.v1.SheetStroke"> & {
 
   /**
    * Its points across and down in pixels of the crop of the work, `PaperWork.crop`, in pairs:
-   * x1, y1, x2, y2, …, as `app` thinned them to at most 128 points.
+   * x1, y1, x2, y2, …, as `app` thinned them to at most 128 points. They go along the stroke in its
+   * canonical direction, not as it was drawn: of the points and their reverse, the one that comes
+   * first, compared point by point, down and then across.
    *
    * @generated from field: repeated float points = 2;
    */
@@ -1522,7 +1552,7 @@ export declare type AskGrownUpResponse = Message<"novatrail.api.v1.AskGrownUpRes
   strokes: TutorStroke[];
 
   /**
-   * The IDs of the strokes to take off, each one the request named.
+   * The strokes to take off, by their numbers in the request, each one the request named.
    *
    * @generated from field: repeated int32 erase = 3;
    */
@@ -1769,6 +1799,16 @@ export declare type RungHint = Message<"novatrail.api.v1.RungHint"> & {
    * @generated from field: string words = 2;
    */
   words: string;
+
+  /**
+   * The last rung of the attempt's ladder, which "More hint" raises no further: 3, or on a task from
+   * paper the length of the ladder the latest Check gave, 2 or 3. `rung` is past it when a later
+   * Check gave a shorter ladder: the words are then those of its last rung. 0 in the answer of an
+   * `api` from before the field, and `app` takes 3.
+   *
+   * @generated from field: int32 last_rung = 3;
+   */
+  lastRung: number;
 };
 
 /**
@@ -2459,7 +2499,8 @@ export declare type Mark = Message<"novatrail.api.v1.Mark"> & {
    */
   place: {
     /**
-     * An answer slot by its place: on a workbook, the box, framed with its strokes.
+     * No longer used: only a box of a workbook was framed by its place, and no task is on a
+     * workbook. `tutor` gives none.
      *
      * @generated from field: novatrail.observation.v1.AnswerSlotPlace answer_slot = 2;
      */
@@ -2467,8 +2508,7 @@ export declare type Mark = Message<"novatrail.api.v1.Mark"> & {
     case: "answerSlot";
   } | {
     /**
-     * A box on the crop the device sent, in whole thousandths: on a handwriting sheet and on a task
-     * from paper alone.
+     * A box on the crop the device sent, in whole thousandths.
      *
      * @generated from field: novatrail.observation.v1.CropBox crop_box = 3;
      */
@@ -2585,6 +2625,14 @@ export enum TutorReply {
    * @generated from enum value: TUTOR_REPLY_PORTRAIT_LETTER = 7;
    */
   PORTRAIT_LETTER = 7,
+
+  /**
+   * The words of a Check of a task from paper, which `SubmitWork` brings with its verdict, right or
+   * wrong: they name no rung. On an attempt of a module the request is refused `invalid_argument`.
+   *
+   * @generated from enum value: TUTOR_REPLY_CHECK = 8;
+   */
+  CHECK = 8,
 }
 
 /**
@@ -2818,9 +2866,12 @@ export declare const AttemptService: GenService<{
    * where", the line marker under the box of the first mistake the Check gave. On a task of a
    * module its words come by one call of AI with the work, and with "Show where" with the line
    * marker under the box of the first mistake the model gave: `app` asks them as soon as the
-   * submission is "not yet", whether the tutor's panel is open or not. Refusals:
+   * submission is "not yet", whether the tutor's panel is open or not, and so it does at a child's
+   * fourth wrong answer, which opens the panel. A wrong answer that raises no rung, the attempt at
+   * its last one, gets the last rung's words while the attempt has not given them; on a task from
+   * paper, those of the latest Check's ladder, each Check's being given anew. Refusals:
    * `CAUSE_NOT_CURRENT`, `CAUSE_NO_RUNG`, `CAUSE_NO_MORE_WORDS` for a wrong answer that raises
-   * no rung, the last one given already, `CAUSE_ATTEMPT_CLOSED`, `CAUSE_KEY_NOT_FOR_PROFILE`,
+   * no rung, the last one's words given already, `CAUSE_ATTEMPT_CLOSED`, `CAUSE_KEY_NOT_FOR_PROFILE`,
    * `CAUSE_KEY_ALREADY_USED` and `CAUSE_STILL_GOING`. A call of AI that gives no words is no
    * refusal: the answer holds the rung's fallback text and names the outcome. A repeat with the
    * same idempotency key, or a request for the same wrong answer, gets the words the attempt
@@ -2846,9 +2897,12 @@ export declare const AttemptService: GenService<{
    * `rung` is not the attempt's rung, with the attempt's rung, `CAUSE_NO_RUNG` before the first wrong answer,
    * `CAUSE_NO_MORE_WORDS` on the last rung, `CAUSE_ATTEMPT_CLOSED`, `CAUSE_KEY_NOT_FOR_PROFILE`,
    * `CAUSE_KEY_ALREADY_USED` and `CAUSE_STILL_GOING`; on platform AI, on a task of a module,
-   * `CAUSE_QUOTA`, `CAUSE_PLATFORM_LIMIT` and `CAUSE_NOT_ADMITTED` too, and the rung stays as
-   * it was. A call of AI that gives no words is no refusal: the rung is raised, and the answer
-   * holds its fallback text and names the outcome. A repeat with the same idempotency key gets the
+   * `CAUSE_QUOTA` and `CAUSE_PLATFORM_LIMIT` too, and the rung stays as it was. A call of AI that
+   * gives no words is no refusal: the rung is raised, and the answer holds its fallback text and
+   * names the outcome. Where no model is admitted to word a task of a module's hint, on either
+   * route, no call is made: the answer raises the attempt to the last rung at once, with its
+   * fallback text — the module's simpler case — and the outcome `CAUSE_NOT_ADMITTED`, since the
+   * rungs between would repeat the words the learner reads. A repeat with the same idempotency key gets the
    * words the attempt keeps, with no AI and no marks.
    *
    * @generated from rpc novatrail.api.v1.AttemptService.RaiseRung
@@ -2885,7 +2939,8 @@ export declare const AttemptService: GenService<{
    * `CAUSE_ALREADY_ASKED`, `CAUSE_NO_RUNG`, `CAUSE_ATTEMPT_CLOSED`, `CAUSE_KEY_NOT_FOR_PROFILE`,
    * `CAUSE_KEY_ALREADY_USED` and `CAUSE_STILL_GOING`; on platform AI, `CAUSE_QUOTA`,
    * `CAUSE_PLATFORM_LIMIT` and `CAUSE_NOT_ADMITTED` too: it makes no call without the reserve of
-   * the quota, and the right to it on the rung stays. A repeat with the same idempotency key gets
+   * the quota, and the right to it on the rung stays, as it does at `CAUSE_KEY_CHECKS_EXHAUSTED` on
+   * an own key. A repeat with the same idempotency key gets
    * the words the attempt keeps, with no AI.
    *
    * @generated from rpc novatrail.api.v1.AttemptService.ExplainDifferently
@@ -3026,10 +3081,11 @@ export declare const AttemptService: GenService<{
   },
   /**
    * Reports a problem with the tutor's words of the attempt, from the screen of the task: a
-   * learning request with the right `can_learn`, on an open attempt or a closed one. Who sees it,
-   * `app` decides (П-26). Or with the profile's portrait's letter, "Something is wrong here",
-   * which names no attempt: by an action of an adult with the right `can_view`, at every profile
-   * of the account, or by a learning action with `can_learn` at a profile of the category
+   * learning request with the right `can_learn`, on an open attempt or a closed one. `app` shows
+   * it to an adult alone, behind the PIN in a minor's profile. Or with the profile's portrait's
+   * letter, "Something is wrong here", which names no attempt: by an action of an adult with the
+   * right `can_view`, at every profile of the account, or by a learning action with `can_learn` at
+   * a profile of the category
    * `adult`, the adult learner's own. A learning action at a profile of another category gets the
    * code `permission_denied` with no `Refusal`: a child reads the letter and tells their grown-up
    * of one that seems wrong, and the adult reports it. A profile with no letter gets

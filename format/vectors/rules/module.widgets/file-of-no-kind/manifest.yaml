@@ -1,5 +1,5 @@
 # widgets/ holds a file that is none of the three files of a widget kind.
-module_format_version: "0.10"
+module_format_version: "0.11"
 id: example/with-a-widget
 version: "0.1.0"
 title: A module with widgets

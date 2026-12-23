@@ -284,6 +284,14 @@ export declare type SkillState = Message<"novatrail.api.v1.SkillState"> & {
    * @generated from field: int32 solved_tasks = 14;
    */
   solvedTasks: number;
+
+  /**
+   * Why the skill has no tasks for the profile, while `no_tasks` is true; unspecified else, and a
+   * reason its build does not know `app` reads as `NO_TASKS_REASON_NONE_FITS`.
+   *
+   * @generated from field: novatrail.api.v1.NoTasksReason no_tasks_reason = 15;
+   */
+  noTasksReason: NoTasksReason;
 };
 
 /**
@@ -601,17 +609,15 @@ export declare type ModuleAbility = Message<"novatrail.api.v1.ModuleAbility"> & 
   level?: number | undefined;
 
   /**
-   * The low end of the band of uncertainty around `level`, 0–100: the same mean, of each skill's
-   * chance with its estimate less the square root of its uncertainty, as `SkillState.uncertainty`
-   * gives it. Absent beside an absent `level`.
+   * No longer used: a level is shown as a step, with no band around it. `api` gives none, and
+   * `app` reads none. The low end of the band of uncertainty around `level`, 0–100.
    *
    * @generated from field: optional int32 level_low = 6;
    */
   levelLow?: number | undefined;
 
   /**
-   * The high end of the band, 0–100: the same, with the estimate plus the square root of its
-   * uncertainty. Absent beside an absent `level`.
+   * No longer used, as `level_low`: the high end of the band.
    *
    * @generated from field: optional int32 level_high = 7;
    */
@@ -1734,6 +1740,15 @@ export declare type AttemptRecord = Message<"novatrail.api.v1.AttemptRecord"> & 
    * @generated from field: repeated string skill_titles = 12;
    */
   skillTitles: string[];
+
+  /**
+   * Whether grown-up mode acted on the attempt: its work may be the grown-up's, so it gives no
+   * evidence and moves no skill, however it closed, and `app` marks it so. When it did, the export
+   * says, and nothing else of the grown-up's request is kept.
+   *
+   * @generated from field: bool grown_up = 13;
+   */
+  grownUp: boolean;
 };
 
 /**
@@ -1827,6 +1842,40 @@ export declare type RepeatingTrap = Message<"novatrail.api.v1.RepeatingTrap"> & 
  * Use `create(RepeatingTrapSchema)` to create a new message.
  */
 export declare const RepeatingTrapSchema: GenMessage<RepeatingTrap>;
+
+/**
+ * Why a skill has no tasks for a profile.
+ *
+ * @generated from enum novatrail.api.v1.NoTasksReason
+ */
+export enum NoTasksReason {
+  /**
+   * Not named: the skill has tasks.
+   *
+   * @generated from enum value: NO_TASKS_REASON_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * Tasks that suit the learner are there, but only the tutor's AI can check them, and it is not
+   * admitted for the profile.
+   *
+   * @generated from enum value: NO_TASKS_REASON_NEEDS_AI = 1;
+   */
+  NEEDS_AI = 1,
+
+  /**
+   * The module's current version has no task of the skill for the profile's age category.
+   *
+   * @generated from enum value: NO_TASKS_REASON_NONE_FITS = 2;
+   */
+  NONE_FITS = 2,
+}
+
+/**
+ * Describes the enum novatrail.api.v1.NoTasksReason.
+ */
+export declare const NoTasksReasonSchema: GenEnum<NoTasksReason>;
 
 /**
  * Whether a learner holds an anchor skill. A value its build does not know `app` reads as

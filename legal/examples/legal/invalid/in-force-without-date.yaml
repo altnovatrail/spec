@@ -1,6 +1,6 @@
 # error: required at #/texts/privacy-policy/versions/0
 # A version in force has the day from which it applies.
-format: 3
+format: 4
 texts:
   privacy-policy:
     place: app

@@ -1,0 +1,25 @@
+# error: required at #/texts/privacy-policy/versions/1/news/0/title
+# What is new is said in each language of the interface.
+format: 4
+texts:
+  privacy-policy:
+    place: app
+    versions:
+      - version: 1
+        status: in_force
+        in_force_since: "2026-11-20"
+        summary:
+          en: The gist.
+          ru: Суть.
+      - version: 2
+        status: draft
+        news:
+          - title:
+              en: Photos of pages
+            text:
+              en: A photo of a page goes to an AI.
+              ru: Фото страницы уходит ИИ.
+        summary:
+          en: The gist.
+          ru: Суть.
+sets: {}

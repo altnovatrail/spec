@@ -3,7 +3,7 @@
 # device part the picture of the translation beside the base's.
 server_part:
   manifest:
-    module_format_version: "0.10"
+    module_format_version: "0.11"
     id: "example/with-translations"
     version: "0.1.0"
     title: "A module with a translation"
@@ -199,13 +199,13 @@ device_part:
       digest: "sha256:064b66188821584121784c30ca28eadbc5f265e025c6dd9eeed64cf1ef8e1f46"
       size: 67
 inventory:
-  module_format_version: "0.10"
+  module_format_version: "0.11"
   id: "example/with-translations"
   version: "0.1.0"
   server_part:
-    digest: "sha256:ed642c0864ee15419e20edfacbe836dcab9828b90452f891fca944499a76c1c5"
+    digest: "sha256:974b43c290328a3e47f54852188efce39f22d2e6ef9f6679a34da31a138b9702"
     size: 5950
   device_part:
     digest: "sha256:8a514c963dcaf1e74608b93d1111b940beab034e73d1ecce7fc168e4c7047219"
     size: 356
-digest: "sha256:a280a77c9cb516db1aba0c4b2b423929eb9f7ab182608b2874f020fe6416449f"
+digest: "sha256:2c011dfdef341e97069b04a2957bd87cbaf45792c124d877b5889edae7754806"

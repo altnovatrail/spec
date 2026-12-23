@@ -10,16 +10,20 @@
 // updates from GitHub. The files built here are not signed: a recipe that wants a signature beside
 // a file finds a stand-in that no verifier takes, and the gate allows each refusal of a file built
 // here by its message, in the copy alone. Go's modules stay replaced by the go.work, as in the clone.
+//
+// A pin that lays a tool its container installs — module-kit's CLI and canvas's generator, in
+// modules — lays it in a toolbox of the gate, .stand/tools-<repo>/, which the copy's recipes meet
+// before the container's own, so that a gate leaves the container on the tools its Dockerfile pins.
 
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { byCodeUnits } from "../shared.mjs";
-import { GATES, specLinkOf } from "./gate.mjs";
+import { GATES, shellQuote, specLinkOf } from "./gate.mjs";
 import { matches, PINS, pinsOf } from "./pins.mjs";
 import { changedOf, dependsOn, NPM_OF, releasedBy, retag, specTagOf } from "./ship.mjs";
 import { STAND, stamp } from "./stand.mjs";
-import { containerId, docker, exclude, git, laidOf, markOf, pinnedOf, SPEC_PIN, UNPACK } from "./xrepo.mjs";
+import { containerId, docker, exclude, git, goWorkOf, laidOf, markOf, pinnedOf, SPEC_PIN, UNPACK } from "./xrepo.mjs";
 
 const MINUTE = 60_000;
 const BUILD_MS = 45 * MINUTE;
@@ -31,12 +35,20 @@ const REGISTRY = "https://registry.npmjs.org/";
 // dependent again once the real pin is made.
 export const UNREHEARSED = {
   api: { modules: "pin-modules downloads the release of modules by its tag from GitHub itself" },
-  modules: {
-    "module-kit": "pin-module-kit lays the release's binary into the container, by sudo, not into the tree",
-    canvas: "pin-canvas lays the release's generator into the container, by sudo, not into the tree",
-    sim: "pin-sim reads the release's tag from GitHub",
-  },
+  modules: { sim: "pin-sim reads the release's tag from GitHub" },
   widgets: { spec: "pin-spec downloads the release of spec by its tag from GitHub itself" },
+};
+
+// The tools of a repository's container that a recipe of its pins lays anew, by the repository: the
+// upstreams that release them; seed, which copies the container's own into the toolbox $1, where
+// the user may write, so that a tool whose upstream is not played stays the pinned one; and vars,
+// by which the repository's recipes, the pins' among them, take the toolbox's.
+export const TOOLS = {
+  modules: {
+    upstreams: ["module-kit", "canvas"],
+    seed: 'set -e; mkdir -p "$1/bin" "$1/canvas"; cp -- "$(command -v module-kit)" "$1/bin/module-kit"; cp -R -- "${CANVAS_LIB:-/usr/local/lib/canvas}/." "$1/canvas/"',
+    vars: (box) => `export PATH=${shellQuote(path.join(box, "bin"))}:"$PATH" CANVAS_LIB=${shellQuote(path.join(box, "canvas"))}; `,
+  },
 };
 
 const readJson = (file) => {
@@ -74,6 +86,8 @@ export function rehearsalOf(dir, repos, changed, deps, place = null) {
   const spec = changed.includes("spec") && (place ? place === "first" : specReleases(dir, deps));
   return Object.fromEntries(
     repos.map((repo) => {
+      // Its documents alone are gated, as infra's, and no pin of an upstream touches them.
+      if (!GATES[repo]?.length) return [repo, []];
       const clone = path.join(dir, repo);
       let on;
       let pins;
@@ -130,25 +144,40 @@ function previousOf(dir, repo, name, folder, deps) {
   return path.join(folder, name);
 }
 
-// The key of a clone's release built here: its head, spec's, the packages the wiring laid in it and
-// the version. Built once for each.
-function keyOf(dir, repo, version, deps) {
+// The go.work of a Go clone with its paths whole, for a tree that lies elsewhere, or null: its
+// release needs the epic's spec, which its go.mod names at a tag to come. A clone it replaces a
+// module with has to be clean, as the release is built from commits.
+function workOf(dir, repo, deps) {
+  const work = goWorkOf(dir, repo, new Set(Object.keys(pinnedOf(dir))));
+  if (!work) return null;
+  const from = [...new Set([...work.matchAll(/=> \.\.\/([^/\s]+)/g)].map((m) => m[1]))];
+  for (const other of from) {
+    if (git(deps, path.join(dir, other), ["status", "--porcelain", "--ignore-submodules=all"]).trim()) throw new Error(`${repo}: its release is built here on ${other}, which has changes not committed`);
+  }
+  return { text: work.replaceAll("=> ../", `=> ${dir}/`), heads: from.map((other) => `${other}=${git(deps, path.join(dir, other), ["rev-parse", "HEAD"]).trim()}`) };
+}
+
+// The key of a clone's release built here: its head, spec's, those of the clones its go.work names,
+// the packages the wiring laid in it and the version. Built once for each.
+function keyOf(dir, repo, version, work, deps) {
   const clone = path.join(dir, repo);
   const laid = laidOf(clone).map((name) => `${name}=${markOf(clone, name)}`);
-  const parts = [git(deps, clone, ["rev-parse", "HEAD"]).trim(), git(deps, path.join(dir, "spec"), ["rev-parse", "HEAD"]).trim(), ...laid, version];
+  const parts = [git(deps, clone, ["rev-parse", "HEAD"]).trim(), git(deps, path.join(dir, "spec"), ["rev-parse", "HEAD"]).trim(), ...(work?.heads ?? []), ...laid, version];
   return createHash("sha256").update(parts.join("\n")).digest("hex").slice(0, 16);
 }
 
 // A clone's next release built here, by its own recipe release-files: spec's from its commit, as
 // its release does; another's in its container on git archive of its head with the clone's
-// node_modules, the wiring's packages among them, as the shared release builds on the commit's tree.
+// node_modules, the wiring's packages among them, and its go.work, as the shared release builds on
+// the commit's tree.
 // { version, files, head }, or null where the head is released already.
 export function releaseLocal(dir, repo, deps) {
   const clone = path.join(dir, repo);
   const version = versionOf(dir, repo, deps);
   if (!version) return null;
   const head = git(deps, clone, ["rev-parse", "HEAD"]).trim();
-  const base = path.join(dir, STAND, "local", repo, keyOf(dir, repo, version, deps));
+  const work = workOf(dir, repo, deps);
+  const base = path.join(dir, STAND, "local", repo, keyOf(dir, repo, version, work, deps));
   const files = path.join(base, "files");
   if (fs.existsSync(path.join(base, "done"))) return { version, files, head };
   fs.rmSync(base, { recursive: true, force: true });
@@ -163,14 +192,15 @@ export function releaseLocal(dir, repo, deps) {
       const tree = path.join(base, repo);
       const script = [
         "set -euo pipefail",
-        'clone=$1; tree=$2; log=$3; shift 3',
+        'clone=$1; tree=$2; log=$3; work=$4; shift 4',
         'mkdir -p "$tree"',
         'git -c core.hooksPath=/dev/null -c core.fsmonitor=false archive --format=tar HEAD | tar -x -C "$tree"',
         '[ ! -d node_modules ] || cp -a --reflink=auto node_modules "$tree/node_modules"',
         'cd "$tree"',
+        '[ -z "$work" ] || printf "%s" "$work" > go.work',
         'just release-files "$@" > "$log" 2>&1',
       ].join("\n");
-      inContainer(deps, repo, clone, script, [clone, tree, log, version, ...(previous ? [previous] : [])], BUILD_MS);
+      inContainer(deps, repo, clone, script, [clone, tree, log, work?.text ?? "", version, ...(previous ? [previous] : [])], BUILD_MS);
       fs.renameSync(path.join(tree, "dist"), files);
       fs.rmSync(tree, { recursive: true, force: true });
     }
@@ -262,7 +292,7 @@ function restamp(copy) {
   fs.writeFileSync(file, stamped);
 }
 
-// A library's package of a release built here laid in the copy: its archive over node_modules, as
+// A package of a release built here laid in the copy: its archive over node_modules, as
 // the wiring lays one, and package.json and the lock file at its version, as npm install writes
 // them, with the archive's integrity.
 function layPackage(deps, copy, dependent, name, built) {
@@ -284,12 +314,28 @@ function layPackage(deps, copy, dependent, name, built) {
   }
 }
 
+// The toolbox of a dependent, seeded anew with its container's own tools, where one of the upstreams
+// played releases a tool: what goes before the copy's recipes, else nothing.
+function toolbox(dir, dependent, upstreams, deps) {
+  const tools = TOOLS[dependent];
+  if (!tools?.upstreams.some((up) => upstreams.includes(up))) return "";
+  const box = path.join(dir, STAND, `tools-${dependent}`);
+  fs.rmSync(box, { recursive: true, force: true });
+  try {
+    inContainer(deps, dependent, dir, tools.seed, [box]);
+  } catch (error) {
+    throw new Error(`${dependent}: the tools its container installs could not be copied to ${box}: ${error.message.split("\n").at(-1)}`);
+  }
+  return tools.vars(box);
+}
+
 // One upstream's release built here pinned in the copy, as ship's pin does it with the release's:
 // spec's submodule at its head, tagged with the version, the files of parts/ from spec's files
-// with a stand-in beside each, and the lines that name its tag; a library's package; the recipe
-// the copy's pins name, on the files built here; a commit, signed off. A change outside what the
-// pin commits stops it, as it stops ship's.
-function pinLocal(dir, copy, dependent, repo, built, deps) {
+// with a stand-in beside each, and the lines that name its tag; its npm packages, spec's too, as a
+// repository's tests may hold package.json to the tag its recipe wrote; the recipe the copy's pins
+// name, on the files built here; a commit, signed off. A change outside what the pin commits stops
+// it, as it stops ship's.
+function pinLocal(dir, copy, dependent, repo, built, vars, deps) {
   const tag = built.version;
   const named = namedOf(copy);
   let mod = null;
@@ -316,7 +362,7 @@ function pinLocal(dir, copy, dependent, repo, built, deps) {
       }
     }
   }
-  const names = repo === "spec" ? [] : (NPM_OF[repo] ?? []).filter((n) => Object.hasOwn(named, n));
+  const names = (NPM_OF[repo] ?? []).filter((n) => Object.hasOwn(named, n));
   for (const name of names) layPackage(deps, copy, dependent, name, built);
   if (names.length) {
     restamp(copy);
@@ -326,7 +372,7 @@ function pinLocal(dir, copy, dependent, repo, built, deps) {
   if (own) {
     const folder = stageLocal(dir, dependent, repo, own.files ?? [], built);
     try {
-      inContainer(deps, dependent, copy, 'just "$1" "$2" "$3"', [own.recipe, tag, folder]);
+      inContainer(deps, dependent, copy, `${vars}just "$1" "$2" "$3"`, [own.recipe, tag, folder]);
     } catch (error) {
       throw new Error(`${dependent}: just ${own.recipe} ${tag} failed on the release built here: ${error.message.split("\n").at(-1)}`);
     }
@@ -360,9 +406,9 @@ export function localGuards(built, goRepository) {
   return guards;
 }
 
-// The copy of a repository pinned to its upstreams' releases built here: { copy, released, guards },
-// released by upstream its head and version. An upstream whose head is released already is left
-// out; none left, null.
+// The copy of a repository pinned to its upstreams' releases built here: { copy, released, guards,
+// vars }, released by upstream its head and version, vars what goes before each of its recipes. An
+// upstream whose head is released already is left out; none left, null.
 export function rehearse(dir, repo, upstreams, deps, builds = new Map()) {
   const built = {};
   for (const up of upstreams) {
@@ -379,6 +425,7 @@ export function rehearse(dir, repo, upstreams, deps, builds = new Map()) {
   }
   if (!Object.keys(built).length) return null;
   const copy = copyOf(dir, repo, deps);
-  for (const [up, b] of Object.entries(built)) pinLocal(dir, copy, repo, up, b, deps);
-  return { copy, released: Object.fromEntries(Object.entries(built).map(([up, b]) => [up, { head: b.head, version: b.version }])), guards: localGuards(built, fs.existsSync(path.join(copy, "go.mod"))) };
+  const vars = toolbox(dir, repo, Object.keys(built), deps);
+  for (const [up, b] of Object.entries(built)) pinLocal(dir, copy, repo, up, b, vars, deps);
+  return { copy, vars, released: Object.fromEntries(Object.entries(built).map(([up, b]) => [up, { head: b.head, version: b.version }])), guards: localGuards(built, fs.existsSync(path.join(copy, "go.mod"))) };
 }

@@ -4,7 +4,7 @@ cases:
   # The set names version 2 of its form, which does not exist.
   - today: "2026-12-15"
     passport:
-      format: 3
+      format: 4
       texts:
         privacy-policy:
           place: app
@@ -68,7 +68,7 @@ cases:
   # The notice of a set is a text with the place samples_page, not form.
   - today: "2026-12-15"
     passport:
-      format: 3
+      format: 4
       texts:
         privacy-policy:
           place: app
@@ -132,7 +132,7 @@ cases:
   # A set in force names its form in draft.
   - today: "2026-12-15"
     passport:
-      format: 3
+      format: 4
       texts:
         privacy-policy:
           place: app
@@ -195,7 +195,7 @@ cases:
   # The set in force names a notice that applies only from a later day than the set.
   - today: "2026-12-15"
     passport:
-      format: 3
+      format: 4
       texts:
         privacy-policy:
           place: app

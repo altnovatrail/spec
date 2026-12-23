@@ -61,7 +61,6 @@ body{margin:0}
 <div aria-hidden="true" style="position: absolute; left: {{gr.bx}}px; top: {{gr.by}}px; width: {{gr.bw}}px; height: {{gr.bh}}px; box-sizing: border-box; border-radius: {{gr.radius}}; background: {{gr.bg}}; box-shadow: {{gr.rim}}; pointer-events: none"></div>
 <sc-if value="{{gr.hasLabel}}" hint-placeholder-val="{{ true }}"><span aria-hidden="true" style="position: absolute; left: {{gr.bx}}px; top: {{gr.ly}}px; width: {{gr.bw}}px; font-size: {{G.labelFont}}px; font-weight: 700; line-height: {{G.labelH}}px; text-align: center; color: #3A3A3C; white-space: nowrap; pointer-events: none">{{gr.label}}</span></sc-if>
 <div data-hit="{{gr.id}}" role="img" aria-label="{{gr.aria}}" style="position: absolute; left: {{gr.hx}}px; top: {{gr.hy}}px; width: {{gr.hw}}px; height: {{gr.hh}}px; pointer-events: none"></div>
-<sc-if value="{{gr.hasTag}}" hint-placeholder-val="{{ false }}"><span style="position: absolute; left: {{gr.tagX}}px; top: {{gr.tagY}}px; transform: translateX(-50%); white-space: nowrap; font-size: 11px; font-weight: 700; line-height: 14px; padding: 2px 7px; border-radius: 999px; background: #8E8E93; color: #FFFFFF; pointer-events: none; z-index: 1">в начале</span></sc-if>
 </sc-for>
 <sc-for list="{{G.things}}" as="t" hint-placeholder-count="11">
 <button type="button" onClick="{{t.tap}}" aria-label="{{t.aria}}" aria-pressed="{{t.pressed}}" tabindex="{{t.tab}}" style="position: absolute; left: {{t.x}}px; top: {{t.y}}px; width: {{G.side}}px; height: {{G.side}}px; margin: 0; padding: 0; border: 0; background: transparent; cursor: {{t.cursor}}">
@@ -926,7 +925,7 @@ class Component extends DCLogic {
     if (s.stage === 'riddle') {
       s.ok = !!s.pick1;
       s.verdict = s.pick1 === 'unsure' ? { kind: 'keep', title: 'Хорошо', text: 'Not sure yet? That’s fine — we’ll find out together.' }
-        : (s.pick1 ? { kind: 'keep', title: 'Запомнили', text: 'You chose ' + RIDDLE_SAY[s.pick1] + '. Let’s keep it, and come back to it at the end.' } : null);
+        : (s.pick1 ? { kind: 'keep', title: 'Запомнили', text: 'You chose ' + RIDDLE_SAY[s.pick1] + '. Now let’s find out together.' } : null);
     }
     if (s.stage === 'recog') {
       var WHY = ['That one compares the dots of tiles — it is a task on dominoes.', '', 'That one is about a row that comes back — it is What comes next.'];
@@ -1024,7 +1023,7 @@ class Component extends DCLogic {
     };
 
     // What the widget lays on the things now: numbers by the taps of step 4 or a count of the fork, and the things a count fades.
-    var laid = { num: {}, faded: {} }, orange = [], tagGroup = null;
+    var laid = { num: {}, faded: {} }, orange = [];
     var sc = SCENES[s.stage === 'end' || s.stage === 'recog' ? 'none' : s.stage] || null;
     var cue = [], hintText = '', nextLabel = 'Дальше', nextOff = false, afterOk = [];
     var marked = this.progOf(s).filter(function (m) { return m.mark === 'mark'; }).map(function (m) { return m.place; }).concat(this.strokeWords(s));
@@ -1032,7 +1031,7 @@ class Component extends DCLogic {
     if (s.stage === 'riddle') {
       v.segs = plain('Tom packs basket A, and Mo packs basket B. Whose basket holds more fruit?');
       v.instr = 'Tap your guess under the baskets.';
-      cue = ['We’re off on a picnic! I packed basket A, my friend Mo packed basket B. Whose basket holds more fruit? Just guess — there is no score for this one.'];
+      cue = ['Tom and Mo are off on a picnic! Tom packed basket A, his friend Mo packed basket B. Whose basket holds more fruit? Just guess — there is no score for this one.'];
       nextOff = !s.ok;
       hintText = 'Which things in the baskets are fruits?';
     }
@@ -1048,9 +1047,9 @@ class Component extends DCLogic {
       });
       var KS = [
         { role: 'Заметить', instr: 'Mark the word that says what we count.', cue: 'Before we count, we say what we count. Which word of the question tells it? Mark it with your pen.', hint: 'What does Tom count: the baskets, or what is in them?' },
-        { role: 'Проба', instr: 'Tap each thing that is no fruit. Tap it again to take the cross off.', cue: 'Now leave out what we don’t count: tap each thing that is no fruit, and I’ll cross it out.', hint: 'Is this a fruit? Ask it of every thing.' },
-        { role: 'Вывод', instr: 'Tap the number of fruits among the numbers to choose.', cue: 'Count what is left, in both baskets. Which of my numbers is it? Tap it.', hint: 'Did you count this basket too?' },
-        { role: 'Запись', instr: 'Tap each fruit once. I’ll write its number on it.', cue: 'Now like in your notebook: tap each fruit once, and I’ll write its number on it — basket A first.', hint: 'Tap each fruit once, here first.' }
+        { role: 'Проба', instr: 'Tap each thing that is no fruit. Tap it again to take the cross off.', cue: 'Now leave out what we don’t count: tap each thing that is no fruit, and it is crossed out.', hint: 'Is this a fruit? Ask it of every thing.' },
+        { role: 'Вывод', instr: 'Tap the number of fruits among the numbers to choose.', cue: 'Count what is left, in both baskets. Which of the numbers is it? Tap it.', hint: 'Did you count this basket too?' },
+        { role: 'Запись', instr: 'Tap each fruit once. Its number is written on it.', cue: 'Now like in your notebook: tap each fruit once, and its number is written on it — basket A first.', hint: 'Tap each fruit once, here first.' }
       ];
       var ks = KS[stp - 1];
       v.instr = ks.instr; cue = [ks.cue]; hintText = ks.hint;
@@ -1067,7 +1066,7 @@ class Component extends DCLogic {
       var picked = s.forkPick;
       v.segs = plain('How many kinds of fruit are on Tom’s plate?');
       v.instr = picked === 2 ? 'Tap the number of kinds among the numbers to choose.' : 'What do you count? Tap your choice in the tutor’s panel.';
-      cue = ['My plate for the picnic! How many kinds of fruit? First choose what to count — the plate will show you.'];
+      cue = ['Tom’s plate for the picnic! How many kinds of fruit? First choose what to count — the plate will show you.'];
       hintText = picked === 2 ? 'Say the numbers on the plate aloud. Which comes last?' : 'Is this a new kind, or one you have?';
       v.hasChoices = true; v.choicesCaption = 'Что считаем?';
       v.choices = FORKS.map(function (f, j) { return choice(f.text, picked === j, j === 2 ? 'right' : 'wrong', function () { set({ forkPick: j, verdict: null, rings: [], ok: false, role: null, hint: false, prog: Object.assign({}, s.prog, { fork: [] }) }); }); });
@@ -1132,13 +1131,11 @@ class Component extends DCLogic {
     }
 
     if (s.stage === 'box') {
-      var first = s.pick1 === 'a' || s.pick1 === 'b' ? s.pick1.toUpperCase() : null;
       if (!s.boxed) {
         v.segs = plain('Tom packs basket A, and Mo packs basket B. Whose basket holds more fruit?');
         var b1 = s.step === 1;
         v.instr = b1 ? 'Tap each thing that is no fruit. Tap it again to take the cross off.' : 'Tap the basket that holds more fruit.';
-        tagGroup = first;
-        cue = [b1 ? (first ? ('Our picnic baskets again! At the start you chose basket ' + first + '. First tap each thing that is no fruit.') : 'Our picnic baskets again! First tap each thing that is no fruit.') : 'Now which basket holds more fruit? Tap the basket.'];
+        cue = [b1 ? 'The picnic baskets again! First tap each thing that is no fruit.' : 'Now which basket holds more fruit? Tap the basket.'];
         hintText = b1 ? 'Is this a fruit? Ask it of every thing.' : 'Count the fruits, not the things.';
         if (s.ok && !b1) {
           cue = ['Why basket B? Tell your grown-up — or choose the reason.'];
@@ -1187,8 +1184,7 @@ class Component extends DCLogic {
           id: gr.id, bx: r2(gr.bx), by: r2(gr.by), bw: r2(gr.bw), bh: r2(gr.bh), ly: r2(gr.ly), label: src.label || '', hasLabel: !!src.label,
           bg: h.bg, rim: h.rim, radius: h.radius, hasTrunk: gr.trunk > 0, tx: r2(gr.bx + gr.bw / 2 - (phone ? 5 : 8)), ty: r2(gr.by + gr.bh - 2), tw: phone ? 10 : 16, th: gr.trunk + 2,
           hx: r2(gr.hx), hy: r2(gr.hy), hw: r2(gr.hw), hh: r2(gr.hh),
-          aria: (src.label ? 'Group ' + src.label : 'Group') + ': ' + src.holder + ' of ' + src.things.length + (holds(gr.id, 'loop') ? ' — ringed' : ''),
-          hasTag: tagGroup === gr.id, tagX: r2(gr.bx + gr.bw / 2 + (phone ? 38 : 50)), tagY: r2(gr.ly + (G.labelH - 18) / 2)
+          aria: (src.label ? 'Group ' + src.label : 'Group') + ': ' + src.holder + ' of ' + src.things.length + (holds(gr.id, 'loop') ? ' — ringed' : '')
         };
       });
       G.things = g.things.map(function (t) {

@@ -1,9 +1,9 @@
 {
-  "description": "Boxes checked by a predicate: two values join when the integers read are the same, and the verdict on a value in notation is Starlark's, which spec does not run.",
-  "canvas": {"kind": "workbook"},
+  "description": "Zones checked by a predicate: two values join when the integers read are the same, and the verdict on a value in notation is Starlark's, which spec does not run.",
+  "canvas": {"kind": "handwriting_sheet"},
   "items": [
-    {"line": [{"text": "A number divisible by 3 and by 4: "}, {"binding": "box", "check": {"kind": "predicate", "predicate": "value % 3 == 0 and value % 4 == 0"}}]},
-    {"line": [{"text": "A divisor of 12: "}, {"binding": "box", "check": {"kind": "predicate", "predicate": "12 % value == 0"}}]}
+    {"text": "A number divisible by 3 and by 4: ?", "answer_slots": [{"binding": "zone", "zone": {"left": 60, "top": 60, "width": 400, "height": 100}, "check": {"kind": "predicate", "predicate": "value % 3 == 0 and value % 4 == 0"}}]},
+    {"text": "A divisor of 12: ?", "answer_slots": [{"binding": "zone", "zone": {"left": 540, "top": 60, "width": 400, "height": 100}, "check": {"kind": "predicate", "predicate": "12 % value == 0"}}]}
   ],
   "cases": [
     {

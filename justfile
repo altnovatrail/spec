@@ -1,22 +1,26 @@
 # Tasks of the NovaTrail spec. Run `just --list` to see them.
 
+# With --room, here and in docs-check-repo, prints what stands within a fifth of its budget of size
+# instead, and fails on nothing.
 # Check the documents: links, sections, registers, wrong-script numbers, Mermaid diagrams.
-docs-check: _tools
-    node tools/docs-check/main.mjs
+[positional-arguments]
+docs-check *args: _tools
+    node tools/docs-check/main.mjs "$@"
 
 # Runs from a NovaTrail repository's root, as `just -f spec/justfile docs-check-repo`: the spec it
 # pins as its submodule checks that repository's documents, and their citations of spec against
 # itself. In spec itself it refuses: there is no repository around it.
 # Check the documents of the repository this spec is the submodule of.
-docs-check-repo: _tools
-    node tools/docs-check/main.mjs --component
+[positional-arguments]
+docs-check-repo *args: _tools
+    node tools/docs-check/main.mjs --component "$@"
 
 # Run docs-check's own tests, on trial copies of a small set of documents.
 docs-check-test: _tools
     node --test 'tools/docs-check/test/*.test.mjs'
 
 # Reads run/QUESTIONS.md of every other NovaTrail repository on GitHub through gh, on main and in
-# each open pull request, and prints the rows «в реестр spec» that run/INBOX.md does not hold
+# each open pull request, and prints the rows «For spec's registers» that run/INBOX.md does not hold
 # yet, and those of run/INBOX.md the source no longer marks. It runs on the author's word or at
 # the end of an epic, not before each task; gh has to be logged in.
 # List what the other repositories hold for spec.
@@ -129,7 +133,7 @@ orchestrator-test: _tools
 mockup *args:
     node {{quote(justfile_directory() / "tools/mockup/serve.mjs")}} "$@"
 
-# Run the mockup's own tests: every state on the iPad and the phone, under jsdom.
+# Run the mockup's own tests: every state on the iPad, the phone and a computer, under jsdom.
 mockup-test: _tools
     node --test 'tools/mockup/test/*.test.mjs'
 

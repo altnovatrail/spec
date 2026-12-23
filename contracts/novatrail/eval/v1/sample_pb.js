@@ -2,9 +2,9 @@
 // @generated from file novatrail/eval/v1/sample.proto (package novatrail.eval.v1, syntax proto3)
 /* eslint-disable */
 
-// The sample file of the eval protocol: one sample of writing on a sheet or on a page of a
-// workbook, as the samples page of `canvas` saves it and the eval runner of `tutor` reads it, one
-// JSON file to a sample, with its markup. Which fields a sample holds, by its purpose and by who
+// The sample file of the eval protocol: one sample of writing on a handwriting sheet,
+// as the samples page of `canvas` saves it and the eval runner of `tutor` reads it, one JSON file
+// to a sample, with its markup. Which fields a sample holds, by its purpose and by who
 // wrote it, how the file is written and read, its markup, and where a sample may go are the rules
 // of contracts/README.md for the sample file.
 

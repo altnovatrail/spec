@@ -300,7 +300,8 @@ type BeginPaperAttemptsRequest struct {
 	OwnKeyProvider string `protobuf:"bytes,4,opt,name=own_key_provider,json=ownKeyProvider,proto3" json:"own_key_provider,omitempty"`
 	// The page the tasks are on, by the ID `app` gives it, which names its file of the export: 1 to
 	// 200 letters, digits, -, _ and dots, the first not a dot. A Start again on the same page, after
-	// "Add", names it again and closes none of its attempts; another page closes them.
+	// "Add", names it again and closes of its attempts those in `replaces` alone; another page closes
+	// them all.
 	PageId string `protobuf:"bytes,5,opt,name=page_id,json=pageId,proto3" json:"page_id,omitempty"`
 	// The module solved on the sheet whose tasks the attempts are of, connected to the profile:
 	// empty for a page from paper. A later attempt of one of its tasks, after the one before closed,
@@ -317,8 +318,14 @@ type BeginPaperAttemptsRequest struct {
 	// module's explanation language. A tag that is not well-formed gets `invalid_argument` with no
 	// `Refusal`. Not read on a page from paper.
 	ScreenLanguage string `protobuf:"bytes,8,opt,name=screen_language,json=screenLanguage,proto3" json:"screen_language,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	// The attempts of the profile from paper that this Start takes the place of, by their IDs, as those
+	// of a task whose frame changed since the Start before: `api` closes each that is open,
+	// `CLOSE_REASON_LEFT`, with the beginning of the new ones. Any other ID changes nothing and is no
+	// refusal: an attempt closed already, another profile's, one of a task of a module off the sheet.
+	// Not read by an `api` from before the field, whose sweep closes such an attempt after 7 days.
+	Replaces      []string `protobuf:"bytes,9,rep,name=replaces,proto3" json:"replaces,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *BeginPaperAttemptsRequest) Reset() {
@@ -405,6 +412,13 @@ func (x *BeginPaperAttemptsRequest) GetScreenLanguage() string {
 		return x.ScreenLanguage
 	}
 	return ""
+}
+
+func (x *BeginPaperAttemptsRequest) GetReplaces() []string {
+	if x != nil {
+		return x.Replaces
+	}
+	return nil
 }
 
 // The attempts begun.
@@ -496,7 +510,7 @@ const file_novatrail_api_v1_paper_proto_rawDesc = "" +
 	"\fturn_degrees\x18\x04 \x01(\x05R\vturnDegrees\"\x85\x01\n" +
 	"\tTaskFrame\x123\n" +
 	"\x03box\x18\x01 \x01(\v2!.novatrail.observation.v1.CropBoxR\x03box\x12C\n" +
-	"\vinstruction\x18\x02 \x01(\v2!.novatrail.observation.v1.CropBoxR\vinstruction\"\x9a\x02\n" +
+	"\vinstruction\x18\x02 \x01(\v2!.novatrail.observation.v1.CropBoxR\vinstruction\"\xb6\x02\n" +
 	"\x19BeginPaperAttemptsRequest\x12\x1d\n" +
 	"\n" +
 	"profile_id\x18\x01 \x01(\tR\tprofileId\x12'\n" +
@@ -506,7 +520,8 @@ const file_novatrail_api_v1_paper_proto_rawDesc = "" +
 	"\apage_id\x18\x05 \x01(\tR\x06pageId\x12\x1b\n" +
 	"\tmodule_id\x18\x06 \x01(\tR\bmoduleId\x12\x16\n" +
 	"\x06renews\x18\a \x01(\tR\x06renews\x12'\n" +
-	"\x0fscreen_language\x18\b \x01(\tR\x0escreenLanguage\"\x96\x01\n" +
+	"\x0fscreen_language\x18\b \x01(\tR\x0escreenLanguage\x12\x1a\n" +
+	"\breplaces\x18\t \x03(\tR\breplaces\"\x96\x01\n" +
 	"\x1aBeginPaperAttemptsResponse\x12\x1f\n" +
 	"\vattempt_ids\x18\x01 \x03(\tR\n" +
 	"attemptIds\x120\n" +

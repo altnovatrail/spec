@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/spec/export/13/common.schema.json",
+  "$id": "https://altnovatrail.github.io/spec/export/14/common.schema.json",
   "title": "Common definitions",
-  "description": "What the files of an export share: IDs, times, days, the age categories, consents, counters of quota, what a stored work is, and an image and a frame of a page from paper.",
+  "description": "What the files of an export share: IDs, times, days, the age categories, consents, a deactivation, counters of quota, what a stored work is, and an image and a frame of a page from paper.",
   "$defs": {
     "work_submission": {
       "type": "object",
@@ -55,8 +55,8 @@
           "type": "string",
           "minLength": 4,
           "maxLength": 5592408,
-          "pattern": "^([A-Za-z0-9+/]{4})*([A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$",
-          "description": "The image's bytes, at most 4 MiB, in base64 by the standard alphabet of RFC 4648, not base64url."
+          "pattern": "^[A-Za-z0-9+/]+={0,2}$",
+          "description": "The image's bytes, at most 4 MiB, in base64 by the standard alphabet of RFC 4648, not base64url; that its length is a multiple of 4 is the rule export.images."
         }
       },
       "required": [
@@ -146,7 +146,7 @@
             "unevaluatedProperties": false,
             "description": "A legal text the person saw: one of them."
           },
-          "description": "The versions of the legal texts the person saw when they gave the consent — privacy-policy and terms-of-use of the owner's, parent-consent of a parent's, teen-consent of the learner's own —, each that had a version in force; empty when none had."
+          "description": "The versions of the legal texts the person saw when they gave the consent — every version of privacy-policy and terms-of-use the owner accepted, of the owner's, parent-consent of a parent's, teen-consent of the learner's own —, each that had a version in force; empty when none had."
         }
       },
       "required": [
@@ -157,6 +157,23 @@
         "country",
         "requested_at",
         "texts"
+      ]
+    },
+    "deactivation": {
+      "type": "object",
+      "properties": {
+        "deactivated_at": {
+          "$ref": "#/$defs/time",
+          "description": "When the owner deactivated it."
+        },
+        "deletion_due": {
+          "$ref": "#/$defs/time",
+          "description": "When api deletes it unless it is returned first: 12 months after deactivated_at."
+        }
+      },
+      "required": [
+        "deactivated_at",
+        "deletion_due"
       ]
     },
     "quota_counter": {
@@ -199,6 +216,43 @@
         "id",
         "version"
       ]
+    },
+    "consent_answer": {
+      "type": "object",
+      "properties": {
+        "giver": {
+          "enum": [
+            "parent",
+            "learner"
+          ],
+          "description": "Who answered: a parent, or the learner who consents themselves."
+        },
+        "consented": {
+          "type": "boolean",
+          "description": "true, a consent that a later one replaced; false, a refusal of a version asked anew."
+        },
+        "answered_at": {
+          "$ref": "#/$defs/time",
+          "description": "When it was given."
+        },
+        "texts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/text_ref",
+            "unevaluatedProperties": false,
+            "description": "The version of the text the person answered: one."
+          },
+          "maxItems": 1,
+          "description": "The version of parent-consent or teen-consent the person answered; empty when it had none."
+        }
+      },
+      "required": [
+        "giver",
+        "consented",
+        "answered_at",
+        "texts"
+      ],
+      "description": "An answer about a consent that is not the consent in force: one replaced, or a refusal."
     }
   }
 }

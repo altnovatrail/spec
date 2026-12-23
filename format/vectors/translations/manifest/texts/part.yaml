@@ -1,6 +1,6 @@
 # A manifest: the translation gives its title, tagline, description, the title of each band and
 # the rung templates; the IDs, the audience, the languages and the authors stay.
-module_format_version: "0.10"
+module_format_version: "0.11"
 id: example/with-translations
 version: "0.1.0"
 title: A module with a translation

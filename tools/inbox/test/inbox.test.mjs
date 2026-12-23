@@ -3,6 +3,7 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { compare, fingerprintOf, ledgerOf, parseNumbers, QUESTIONS, readRepository, report, rowsForSpec, runGh } from "../inbox.mjs";
 import { inbox, OTHERS } from "../main.mjs";
 import { dueOf } from "../due.mjs";
@@ -31,14 +32,16 @@ function questions(...rows) {
     "## Table 4. Technical debt",
     "",
     "| ID | Debt | From | Risk | When to return |\n|---|---|---|---|---|",
-    "| Д1 | «В реестр spec»: a debt, not a question | T01 | — | — |",
+    "| Д1 | «For spec's registers»: a debt, not a question | T01 | — | — |",
     "",
   ].join("\n");
 }
 
 const rowsOf = (source) => rowsForSpec(source, QUESTIONS);
 
-const row = (n, text) => `| В${n} | «В реестр spec»: ${text} | T01 | — | — |`;
+const row = (n, text) => `| В${n} | «For spec's registers»: ${text} | T01 | — | — |`;
+// The same row by a repository that has not moved to the English mark.
+const formerRow = (n, text) => `| В${n} | «В реестр spec»: ${text} | T01 | — | — |`;
 
 // spec's run/INBOX.md with table 5 holding the rows given.
 function spec(...rows) {
@@ -79,7 +82,33 @@ function fakeGh(repositories) {
   };
 }
 
-test("the rows marked for spec, whatever the mark's case, quotes and spaces, at the start of the question and only in table 3", () => {
+test("the rows marked for spec, whatever the mark's case, quotes, apostrophe and spaces, at the start of the question and only in table 3", () => {
+  const rows = rowsOf(
+    questions(
+      "| В1 | «For spec's registers», on П-17: how   a child \t stays out | T01 | a; b | a |",
+      "| В2 | **For spec’s registers.** A limit of spending | T03 | — | — |",
+      "| В3 | Its own, for spec to read | T04 | — | — |",
+      "| В4 | The order of its tasks | T05 | — | (b): T03 sends it «for spec's registers» later |",
+      "| В5 | How T03 stands. Its result goes «for spec's registers» | T06 | — | — |",
+      "| В6 | “for  spec's registers”: typographic quotes | T07 | — | — |",
+      "| В7 | For\u00a0spec's\u00a0registers: no-break spaces | T08 | — | — |",
+      "| В8 | For spec's registered names | T09 | — | — |",
+    ),
+  );
+  assert.deepEqual(
+    rows.map((r) => [r.number, r.text]),
+    [
+      [1, "«For spec's registers», on П-17: how a child stays out"],
+      [2, "For spec’s registers. A limit of spending"],
+      [6, "“for spec's registers”: typographic quotes"],
+      [7, "For spec's registers: no-break spaces"],
+    ],
+  );
+  assert.equal(rows[0].line, 7);
+  assert.deepEqual(rows[0].cells, ["В1", "«For spec's registers», on П-17: how a child stays out", "T01", "a; b", "a"]);
+});
+
+test("the former mark is read too, whatever its case, quotes and spaces, at the start of the question and only in table 3", () => {
   const rows = rowsOf(
     questions(
       "| В1 | «В реестр spec», к П-17: как   ребёнок \t не попадёт | T01 | а; б | а |",
@@ -110,16 +139,44 @@ test("a fingerprint is of every cell of the rows, in the order of their numbers,
   assert.match(print, /^[0-9a-f]{12}$/u);
   assert.equal(fingerprintOf([two, one]), print);
   // Its place in the file, its white space and its Markdown marks are no change of the row.
-  const moved = rowsOf(questions("| В0 | Своё | T01 | — | — |", "| В5 | «В реестр spec»:  **раскладка**   релиза | T01 | — | — |", row(6, "перенос")));
+  const moved = rowsOf(questions("| В0 | Своё | T01 | — | — |", "| В5 | «For spec's registers»:  **раскладка**   релиза | T01 | — | — |", row(6, "перенос")));
   assert.equal(fingerprintOf(moved), print);
   // A word in any cell is.
-  assert.notEqual(fingerprintOf(rowsOf(questions(row(5, "раскладка релиза"), "| В6 | «В реестр spec»: перенос | T01 | — | (а) |"))), print);
+  assert.notEqual(fingerprintOf(rowsOf(questions(row(5, "раскладка релиза"), "| В6 | «For spec's registers»: перенос | T01 | — | (а) |"))), print);
   assert.notEqual(fingerprintOf([one]), print);
+});
+
+test("a repository that puts the English mark in place of the former one changes no fingerprint, and every other word still does", () => {
+  const former = rowsOf(questions("| В5 | «В реестр spec»: layout | T01 | a | a |", "| В6 | **В реестр spec.** Move | T01 | — | — |", "| В7 | в реестр spec — limit | T01 | — | — |"));
+  // The hash of the former words themselves, as table 5 has kept it since before the English mark.
+  assert.equal(
+    fingerprintOf(former),
+    createHash("sha256").update("В5 | «В реестр spec»: layout | T01 | a | a\nВ6 | В реестр spec. Move | T01 | — | —\nВ7 | в реестр spec — limit | T01 | — | —").digest("hex").slice(0, 12),
+  );
+  const english = (from5) => rowsOf(questions(`| В5 | «For spec's registers»: layout | ${from5} | a | a |`, "| В6 | **For spec’s registers.** Move | T01 | — | — |", "| В7 | for spec's registers — limit | T01 | — | — |"));
+  assert.equal(fingerprintOf(english("T01")), fingerprintOf(former));
+  assert.notEqual(fingerprintOf(english("T02")), fingerprintOf(former));
+  // Some rows of a group translated, the others not yet.
+  assert.equal(fingerprintOf([english("T01")[0], former[1], former[2]]), fingerprintOf(former));
+  // The words further in the text are no mark, and a change of them is a change of the row.
+  const [later] = rowsOf(questions(row(8, "then «for spec's registers»")));
+  const [laterFormer] = rowsOf(questions(formerRow(8, "then «в реестр spec»")));
+  assert.notEqual(fingerprintOf([later]), fingerprintOf([laterFormer]));
+});
+
+test("a recorded row whose mark alone was translated is neither new nor changed", () => {
+  const recorded = fingerprintOf(rowsOf(questions(formerRow(5, "layout"), formerRow(6, "move"))));
+  const { ledger, entries } = ledgerOf(spec(`| \`api\` | В5–В6 | \`${recorded}\` | T01 |`));
+  const states = (...table) => [{ name: "api", main: { sha: A, rows: rowsOf(questions(...table)) }, pulls: [] }];
+  const translated = compare(states(row(5, "layout"), row(6, "move")), ledger, ["api"], entries);
+  assert.deepEqual([translated.fresh, translated.changed, translated.gone], [[], [], []]);
+  const edited = compare(states(row(5, "layout"), row(6, "another move")), ledger, ["api"], entries);
+  assert.deepEqual([edited.fresh, edited.changed.length, edited.gone], [[], 1, []]);
 });
 
 test("a file with no table 3, or a row with no number, holds nothing for spec", () => {
   assert.deepEqual(rowsOf("# Questions\n\nNothing.\n"), []);
-  assert.deepEqual(rowsOf(questions("| — | «В реестр spec» без номера | T01 | — | — |")), []);
+  assert.deepEqual(rowsOf(questions("| — | «For spec's registers» без номера | T01 | — | — |")), []);
 });
 
 test("table 3 and table 5 are read under their English headings alone", () => {
