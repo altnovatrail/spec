@@ -130,7 +130,7 @@ The last done epic is E54, [docs/plan/E54.md](docs/plan/E54.md).
 | [x] | T940 | `canvas`: журнал решений и архитектура — по коду | Claude | да | T939 |
 | [x] | T941 | `modules`: задание CI на общем действии, журнал без хроники | Claude | да | T938 |
 | [x] | T944 | `tutor`, `app`: архитектура разделена по темам | Claude | — | T902 |
-| [ ] | T945 | Девять репозиториев: значок OpenSSF Best Practices | я + Claude | — | T903 |
+| [x] | T945 | Девять репозиториев: значок OpenSSF Best Practices | я + Claude | — | T903 |
 | [x] | T427 | «Живой модуль»: анализ требований и серия эпиков | Claude, проверяю я | да | T903 |
 | [ ] | T949 | `spec`, `api`, `app`: новое согласие, когда меняется текст | Claude, проверяю я | да | T924, T929 |
 | [x] | T950 | `spec`, `app`, `infra`: в «Помощи» нет телефонов доверия | Claude | да | T932 |
@@ -207,16 +207,6 @@ The last done epic is E54, [docs/plan/E54.md](docs/plan/E54.md).
 - **Как проверить:** `just contracts-check`; тесты `api` и `app`.
 - **Разделы:** Д165, Д169, Д281, Д302, Д335; Д40, Д41, В87 `api`; `.claude/rules/contracts.md`.
 
-#### T945. Девять репозиториев: значок OpenSSF Best Practices
-
-- **Цель:** значок есть у всех репозиториев с кодом.
-- **Сделать:**
-  - Д34 — `.bestpractices.json` по образцу `spec` для `canvas`, `modules`, `widgets`, `engine`, `learner-model`, `sim`, `skill-map`, `infra`, `.github`; Д6 `canvas`, Д26 `infra`;
-  - файлы — до шага автора, значок в README — после него. Файл `infra` готов, e43ea05: 52 Met, 11 N/A, 4 Unmet, все обязательные закрыты; ждут пять — `canvas`, `modules`, `widgets`, `sim`, `skill-map`.
-- **Мой шаг:** завести девять проектов на bestpractices.dev и сохранить ответы по ссылкам из задачи.
-- **Как проверить:** значок открывается; `docs-check-repo`.
-- **Разделы:** Д34; Д6 `canvas`; Д26 `infra`.
-
 #### T949. `spec`, `api`, `app`: новое согласие, когда меняется текст
 
 - **Цель:** когда меняется юридический текст, приложение спрашивает заново: владельца — о политике и условиях, родителя — о согласии на ребёнка, подростка, который согласился сам, — о его согласии.
@@ -259,6 +249,7 @@ The last done epic is E54, [docs/plan/E54.md](docs/plan/E54.md).
   - `list_files` — версия для `base_version`; прочесть `project/Main.dc.html` холста: правка автора, которой нет в `draft/mockup/`, — вопрос ему, не перезапись;
   - `publish_files` с `slug`, `base_version` и `mode: patch`: шесть `.dc.html` и `canvas.json` из `draft/mockup/` как `project/<файл>`; README не отправлять, остальные файлы холста не трогать;
   - открыть холст и Play; исправить абзац о холсте в `draft/mockup/README.md` и слова о Д278 в R148, удалить строку Д278.
-- **Мой шаг:** посмотреть `shots/T925.html` — окно наставника, экраны без ИИ, строка о цели; «да» на отгрузку; посмотреть `shots/T914.html` — числа на маленьких часах; Д38 `infra` и этот запрос; `tofu/bootstrap.sh`; ответ значка `spec` в форме bestpractices.dev — `logs/T945/author-steps.md` (T909).
+- **После слияния — значки (T945, Д34):** автор заводит девять проектов на bestpractices.dev по `logs/T945/author-steps.md` папки эпика — сайт читает `.bestpractices.json` только из `main`; затем сессия сверяет `projects/<ID>.json` каждого с файлом, ставит значок в README и номер проекта в CLAUDE.md, закрывает Д34, Д6 `canvas` и Д26 `infra`. Отгрузку это не держит.
+- **Мой шаг:** посмотреть `shots/T925.html` — окно наставника, экраны без ИИ, строка о цели; «да» на отгрузку; посмотреть `shots/T914.html` — числа на маленьких часах; Д38 `infra` и этот запрос; `tofu/bootstrap.sh`; ответ значка `spec` в форме bestpractices.dev (T909) и, после слияния, девять проектов там же (T945) — `logs/T945/author-steps.md`.
 - **Как проверить:** проверки и выпуски зелёные; `site-check` — в порядке.
 - **Разделы:** RUN.md, Epics; [README оркестратора](tools/orchestrator/README.md).
