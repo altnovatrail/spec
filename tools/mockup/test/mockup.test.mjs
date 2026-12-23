@@ -320,8 +320,8 @@ test("the age given again: a shut profile past the PIN, Settings' row, and a tee
 
   const row = await drawState("settings-child-age", "ipad");
   const rc = row.app.find("Main")[0].comp, st = () => row.app.vals("Main").st;
-  assert.equal(st().page.groups[1].rows[0].label, "Age and country");
-  st().page.groups[1].rows[0].go();
+  assert.equal(st().page.groups[2].rows[0].label, "Age and country");
+  st().page.groups[2].rows[0].go();
   assert.deepEqual([rc.state.screen, rc.state.add.again, rc.state.add.from], ["add", true, "settings"]);
   row.app.vals("Main").ad.close();
   assert.deepEqual([rc.state.screen, rc.state.stWho], ["settings", "juniper"], "Close goes back to the page");
@@ -372,18 +372,15 @@ test("a learner's own text opens once, and a teen decides on keeping their works
   }
 });
 
-// A child's learning, for the grown-up: the goal and its end, the tasks with why each was given, and what is said to a child with no AI.
-test("a child's learning in Settings: the goal's line in the owner's bell leads to it, an unsolved task names no topic, and no child reports without the PIN", async () => {
+// A child's learning, for the grown-up: the end of the goal, the tasks with why each was given, and what is said to a child with no AI.
+test("a child's learning, for the grown-up: the goal's end in the owner's bell says where the next one is set, an unsolved task names no topic, and no child reports without the PIN", async () => {
   const close = async (d) => (d.defaultView.close(), await new Promise((resolve) => setImmediate(resolve)));
   const flat = (e) => e.textContent.replace(/\s+/g, " ").trim();
-  const bell = await drawState("home-bell-child", "phone"), bv = () => bell.app.vals("Main"), bc = bell.app.find("Main")[0].comp;
-  assert.equal(bv().hs.bellNew, false, "the bell opened, its lines are seen");
-  bv().hs.bellKids[1].open();
-  assert.deepEqual([bc.state.screen, bc.state.stPage, bv().st.backCap], ["settings", "goal", "Juniper"], "the goal of the child the line names");
-  bv().st.kid.secs[0].rows.find((r) => r.off).go();
-  assert.equal(bc.state.acctBusy ?? null, null, "an area mastered saves nothing");
-  bv().st.toRoot();
-  assert.equal(bc.state.stPage, "profile", "back to the child's page");
+  const bell = await drawState("home-bell-child", "phone");
+  assert.equal(bell.app.vals("Main").hs.bellNew, false, "the bell opened, its lines are seen");
+  const ends = [...bell.doc.querySelectorAll(".nt-bell-item")].filter((e) => /on the cognitive map/.test(flat(e)));
+  assert.equal(ends.length, 2, "each says where the next goal is set");
+  assert.ok(ends.every((e) => e.querySelectorAll("button").length === 1), "its × alone: no button leads to a goal");
   await close(bell.doc);
 
   const work = await drawState("settings-work", "ipad"), page = work.doc.querySelector(".st-kid");
@@ -393,15 +390,15 @@ test("a child's learning in Settings: the goal's line in the owner's bell leads 
   assert.equal(rows.filter((r) => /With grown-up mode/.test(r)).length, 1);
   await close(work.doc);
 
-  const task = await drawState("later-task-call", "phone");
-  assert.ok(!flat(task.frame).includes("Report a problem"), "not before the author approves it");
+  const task = await drawState("later-task-no-ai-hint", "phone");
+  assert.ok(!flat(task.frame).includes("Report a problem"), "none under the module's own words");
   await close(task.doc);
   const pin = await drawState("later-task-report-pin", "phone"), pc = pin.app.find("Main")[0].comp;
   assert.equal(pc.state.report, null, "no form before the PIN");
   await close(pin.doc);
-  for (const state of ["later-task-report-form", "later-cog-report"]) {
+  for (const state of ["later-task-report-form", "later-cog-report", "cog-portrait-report"]) {
     const form = await drawState(state, "phone");
-    assert.ok(!/emergency/.test(flat(form.frame)), state + ": no emergency number in a child's profile");
+    assert.ok(!/emergency/.test(flat(form.frame)), state + ": no emergency number");
     await close(form.doc);
   }
   const none = await drawState("later-cog-portrait-no-ai", "phone");
@@ -2442,7 +2439,7 @@ test("a child's module task under Later: the fourth wrong answer opens the panel
     const main = call.app.find("Main")[0].comp;
     assert.equal(main.state.chatOpen, true, "the panel opened by itself");
     const talk = flat(call.frame.querySelector('.ph-tutor [aria-label="Conversation"]'));
-    assert.match(talk, /Not yet.*Hint Try two squares side by side first\. How many matches do they need\? Call a grown-up — solve this task together\.$/);
+    assert.match(talk, /Not yet.*Hint Try two squares side by side first\. How many matches do they need\? Report a problem Call a grown-up — solve this task together\.$/);
     assert.deepEqual([main.renderVals().lineMark.length, main.renderVals().pop.on], [0, false], "no marker holds the hint");
     assert.ok(!main.renderVals().acts.some((a) => a.label === "More hint"), "the ladder's last rung");
     call.doc.defaultView.close();
