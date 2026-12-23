@@ -2692,7 +2692,7 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
         <div style="margin: auto; display: flex; flex-direction: column; align-items: center; gap: 12px"><p role="alert" style="margin: 0; font-size: 15px; color: #FF8A80">{{rn.failLine}}</p><button onClick="{{rn.retry}}" style="height: 44px; padding: 0 22px; border-radius: 22px; background: #2B66F6; color: #FFFFFF; font-size: 15px; font-weight: 600">{{rn.retryCap}}</button></div>
       </sc-if>
     </div>
-    <button onClick="{{hs.noop}}" style="flex: none; height: 44px; padding: 0 12px; border-radius: 22px; font-size: 15px; font-weight: 600; color: #8FB8FF">{{rn.whole}}</button>
+    <div style="flex: none; display: flex; flex-wrap: wrap; justify-content: center"><sc-for list="{{rn.wholes}}" as="w" hint-placeholder-count="1"><button onClick="{{hs.noop}}" style="height: 44px; padding: 0 16px; border-radius: 22px; font-size: 15px; font-weight: 600; color: #8FB8FF">{{w}}</button></sc-for></div>
     <div role="radiogroup" aria-label="{{rn.ask}}" style="flex: none; align-self: stretch; display: flex; flex-direction: column; gap: 8px">
       <sc-for list="{{rn.answers}}" as="a" hint-placeholder-count="2">
         <button role="radio" aria-checked="{{a.on}}" onClick="{{a.pick}}" disabled="{{rn.shut}}" style="min-height: 56px; padding: 8px 14px; border-radius: 18px; box-sizing: border-box; background: rgba(255,255,255,0.07); box-shadow: {{a.ring}}; display: flex; align-items: center; gap: 12px; text-align: left; font-size: 15px; font-weight: 600; line-height: 1.3; color: {{rn.ansFg}}">
@@ -2700,12 +2700,12 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
         </button>
       </sc-for>
     </div>
+    <p style="margin: 10px 4px 0; align-self: stretch; text-align: left; font-size: 14px; line-height: 1.45; color: rgba(255,255,255,0.7)">{{rn.foot}}</p>
     <button onClick="{{rn.go}}" disabled="{{rn.goOff}}" style="flex: none; align-self: stretch; margin-top: 12px; height: 54px; border-radius: 27px; background: {{rn.goBg}}; color: {{rn.goFg}}; font-size: 18px; font-weight: 600">{{rn.goCap}}</button>
     <div style="flex: none; display: flex; flex-wrap: wrap; justify-content: center; margin-top: 2px">
       <button onClick="{{rn.exportFirst}}" style="height: 44px; padding: 0 16px; border-radius: 22px; font-size: 15px; font-weight: 600; color: #8FB8FF">{{rn.first}}</button>
       <button onClick="{{rn.notNow}}" style="height: 44px; padding: 0 16px; border-radius: 22px; font-size: 15px; font-weight: 600; color: #8FB8FF">{{rn.later}}</button>
     </div>
-    <p style="margin: 2px 0 0; font-size: 13px; line-height: 1.45; color: rgba(255,255,255,0.6)">{{rn.foot}}</p>
   </div>
 </div>
 </sc-if>
@@ -4244,15 +4244,15 @@ const NOTICE_WORDS = {
 // A text changed: what is new comes from the text's own passport, legal/legal.yaml, in the language of the screens, of the drafts of
 // parent-consent and teen-consent 3, the policy's 7 and the terms' 3. A text is asked again only where what is collected changes.
 const RENEW = {
-  en: { step: (i, n) => i + " of " + n, caption: "WHAT IS NEW", whole: "Read the whole text", ask: "Your answer", go: "Continue", first: "Export first", later: "Not now", fail: "No connection.", retry: "Try again",
+  en: { step: (i, n) => i + " of " + n, caption: "WHAT IS NEW", whole: "Read the whole text", texts: ["Privacy Policy", "Terms of Use"], ask: "Your answer", go: "Continue", first: "Export first", later: "Not now", fail: "No connection.", retry: "Try again",
     terms: { title: "New terms and privacy policy", lede: () => "Here are the main things that are new",
-      news: [["AI can be the one that checks.", "A program checks the tasks of a module by their key. A task from paper an AI checks itself, and it can be wrong."],
-        ["Tasks from paper.", "A photo of a page goes to OpenAI or Anthropic, with no name. An AI finds the tasks and checks them itself. It can be wrong, and its verdict does not count in the map. We keep no copy of the photo."],
+      news: [["Tasks from paper.", "A photo of a page goes to OpenAI or Anthropic, with no name. An AI finds the tasks and checks them itself. It can be wrong, and its verdict does not count in the map. We keep no copy of the photo."],
         ["Questions to the tutor.", "What is typed to the tutor goes to the same AI as it was typed. We keep none of it."],
         ["The language of a task.", "We keep in which language each task was read."],
         ["The grown-up mode.", "Behind the PIN an adult can ask the tutor for the whole solution or to write on the sheet. We keep only when it took part in a task."],
         ["Speaking to the tutor.", "In an adult's own profile the browser can turn speech into text. We never get the sound."],
-        ["Answers by a tap.", "An adult can let a learner tap an answer instead of writing it. We never ask why."]],
+        ["Answers by a tap.", "An adult can let a learner tap an answer instead of writing it. We never ask why."],
+        ["AI can be the one that checks.", "A program checks the tasks of a module by their key. A task from paper an AI checks itself, and it can be wrong."]],
       yes: () => "I accept the terms of use and the privacy policy", no: () => "I don’t accept", foot: () => "Until you answer, children learn on without what is new" },
     parent: { title: (n) => n + ": your consent again", lede: () => "Photos of pages and questions in their own words need your yes. Until then they are off",
       news: [["Photos of pages.", "Your child takes a photo of a page of their own book. It goes to OpenAI or Anthropic, with no name, and an AI finds and checks the tasks. It can be wrong. We keep no copy: the photo stays on the device."],
@@ -4273,15 +4273,15 @@ const RENEW = {
     own: { sub: "Photos open when you say yes", ask: "Read and answer", field: "Your own questions open when you say yes" },
     paused: { line: (n, at, due) => n + "’s profile is paused since " + at + ": you did not agree to the new consent. A yes brings it back. On " + due + " it is deleted" },
     no: { title: "You don’t accept the new terms", line: "Then the account can’t go on. Take a copy of everything, then deactivate the account or delete it. Nothing happens until you choose", btns: ["Export the account", "Deactivate account", "Delete account", "Cancel"] } },
-  ru: { step: (i, n) => i + " из " + n, caption: "ЧТО НОВОГО", whole: "Прочитать весь текст", ask: "Ответ", go: "Продолжить", first: "Сначала выгрузить", later: "Не сейчас", fail: "Нет связи.", retry: "Ещё раз",
+  ru: { step: (i, n) => i + " из " + n, caption: "ЧТО НОВОГО", whole: "Прочитать весь текст", texts: ["Политика конфиденциальности", "Условия использования"], ask: "Ответ", go: "Продолжить", first: "Сначала выгрузить", later: "Не сейчас", fail: "Нет связи.", retry: "Ещё раз",
     terms: { title: "Новые условия и политика", lede: () => "Вот главное из нового",
-      news: [["Проверять может и ИИ.", "Задачи модуля проверяет программа по ключу. Задачу с бумаги проверяет сам ИИ, и он может ошибиться."],
-        ["Задачи с бумаги.", "Фото страницы без имени уходит OpenAI или Anthropic. ИИ находит задачи и сам их проверяет. Он может ошибиться, и его оценка не влияет на карту. Копии фото у нас нет."],
+      news: [["Задачи с бумаги.", "Фото страницы без имени уходит OpenAI или Anthropic. ИИ находит задачи и сам их проверяет. Он может ошибиться, и его оценка не влияет на карту. Копии фото у нас нет."],
         ["Вопросы наставнику.", "То, что пишут наставнику, уходит тому же ИИ так, как написано. Мы этого не храним."],
         ["Язык задачи.", "Мы храним, на каком языке прочитали каждую задачу."],
         ["Режим взрослого.", "По PIN-коду взрослый может попросить у наставника всё решение или запись на листе. Мы храним только то, когда он участвовал в задаче."],
         ["Голос.", "В профиле самого взрослого браузер может превращать речь в текст. Звук к нам не попадает."],
-        ["Ответ нажатием.", "Взрослый может разрешить отвечать нажатием вместо письма. Мы не спрашиваем почему."]],
+        ["Ответ нажатием.", "Взрослый может разрешить отвечать нажатием вместо письма. Мы не спрашиваем почему."],
+        ["Проверять может и ИИ.", "Задачи модуля проверяет программа по ключу. Задачу с бумаги проверяет сам ИИ, и он может ошибиться."]],
       yes: () => "Принимаю условия и политику конфиденциальности", no: () => "Не принимаю", foot: () => "Пока вы не ответили, дети учатся без нового" },
     parent: { title: (n) => n + ": согласие заново", lede: () => "На фото страниц и вопросы своими словами нужно ваше «да». Пока его нет, они выключены",
       news: [["Фото страниц.", "Ребёнок снимает страницу своей книги. Фото без имени уходит OpenAI или Anthropic, и ИИ находит и проверяет задачи. Он может ошибиться. Копии у нас нет: фото остаётся на устройстве."],
@@ -5833,7 +5833,7 @@ class Component extends DCLogic {
     };
     return { av: AV(k ? k.avatar : this.owner().avatar), steps: r.kind !== 'teen', stepLine: L.step(r.i, r.n), title: val(w.title), lede: val(w.lede), caption: L.caption, news: val(w.news).map(([head, text]) => ({ head, text })),
       loading: !!r.loading, failed: !!r.failed, ready: !shut, shut, shapes: ['100%', '94%', '100%', '62%', '100%', '78%'], failLine: L.fail, retry: () => set({ failed: false, loading: false }), retryCap: L.retry,
-      whole: L.whole, ask: L.ask, answers: [answer('yes', val(w.yes)), answer('no', val(w.no))], ansFg: shut ? 'rgba(255,255,255,0.5)' : '#FFFFFF',
+      wholes: r.kind === 'terms' ? L.texts : [L.whole], ask: L.ask, answers: [answer('yes', val(w.yes)), answer('no', val(w.no))], ansFg: shut ? 'rgba(255,255,255,0.5)' : '#FFFFFF',
       go: goOn, goOff: !r.pick || shut, goBg: r.pick && !shut ? '#2B66F6' : 'rgba(255,255,255,0.12)', goFg: r.pick && !shut ? '#FFFFFF' : 'rgba(255,255,255,0.5)', goCap: L.go,
       first: L.first, exportFirst: () => this.exportIt(r.kind === 'terms' ? 'account' : r.kid, null, r.kind === 'teen'), later: L.later, notNow: home, foot: val(w.foot) };
   }
