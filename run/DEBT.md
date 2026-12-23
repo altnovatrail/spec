@@ -8,7 +8,7 @@ Table 4 of [RUN.md](../RUN.md): what was put off on purpose, its risk, when to r
 
 ## Table 4. Technical debt
 
-Numbers are not reused: next — Д381.
+Numbers are not reused: next — Д382.
 
 | ID | Debt | From | Risk while open | When to return |
 |---|---|---|---|---|
@@ -81,3 +81,4 @@ Numbers are not reused: next — Д381.
 | Д378 | `app`: Connect and Disconnect on Subjects and on a module's page, `useModules.change`, wait on the server with no cover, against R168 — every press that waits on the server takes the cover at once and its window after 0.3 s; Connect of the skill map has it since T910 | T910 | Low: a slow answer looks like a press not taken | The next task of `app` that touches Subjects |
 | Д379 | The goal for the tutor fails one check of fairness by the grade in `sim`, `goal-4`: grade 1's `M11.band` worse by at most 0.031 against the tolerance 0.016, the gap itself 0.042 within the bound 0.05; the author accepted it. Run on synthetic modules of several bands; the area is judged on modules with no `skill_areas` (Д19 `sim`) | T937 | A learner under grade 1 gets fewer of the hardest tasks toward the goal than the same learner under grade 3; the modules in force have one band, so it does not show yet | `sim` pins modules with areas and several bands of difficulty, or the goal's rule changes: run the goal again by `sim`'s criterion, and measure 7 of the DPIA with it |
 | Д380 | Fractions written one over the other, the numerator run into the bar: at a digit of 24 px, the default of a module that gives no `digit_height` and the size the site reads at, Haiku 5.5 · `medium` leaves 9 of 30 synthetic sheets unread, against 4 of 30 at 32 px (p 0.031), with no false "Correct" and no false alarm at either (measurements 3.32 tutor; Д18 `tutor`) | T935 | A right fraction is asked to be written again about twice as often; never a wrong verdict | The next change of the crop of `canvas` or of `digit_height` in the format, or the first module that teaches fractions: raise the default to 32 px, or have that module give it |
+| Д381 | `modules` says that the author reads and approves every task the agents write — the course's rules, `sources/olympiad-tasks/course.md`, and the bullets of the verdict and the gates in its `docs/architecture.md` —, while grade 2's tasks were read by agents and their `good` set by the orchestrator (R181) | T427 | An agent that writes grade 3 rests on a reading nobody did | The next change of `modules`' source, at the latest E59, with the answer to О-34 |
