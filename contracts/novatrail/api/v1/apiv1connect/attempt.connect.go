@@ -269,7 +269,8 @@ type AttemptServiceClient interface {
 	// `CAUSE_ALREADY_ASKED`, `CAUSE_NO_RUNG`, `CAUSE_ATTEMPT_CLOSED`, `CAUSE_KEY_NOT_FOR_PROFILE`,
 	// `CAUSE_KEY_ALREADY_USED` and `CAUSE_STILL_GOING`; on platform AI, `CAUSE_QUOTA`,
 	// `CAUSE_PLATFORM_LIMIT` and `CAUSE_NOT_ADMITTED` too: it makes no call without the reserve of
-	// the quota, and the right to it on the rung stays. A repeat with the same idempotency key gets
+	// the quota, and the right to it on the rung stays, as it does at `CAUSE_KEY_CHECKS_EXHAUSTED` on
+	// an own key. A repeat with the same idempotency key gets
 	// the words the attempt keeps, with no AI.
 	ExplainDifferently(context.Context, *v1.ExplainDifferentlyRequest) (*v1.ExplainDifferentlyResponse, error)
 	// "Hint", a hint the learner asks for, without the work and with no AI: before the first wrong
@@ -451,7 +452,8 @@ type AttemptServiceHandler interface {
 	// `CAUSE_ALREADY_ASKED`, `CAUSE_NO_RUNG`, `CAUSE_ATTEMPT_CLOSED`, `CAUSE_KEY_NOT_FOR_PROFILE`,
 	// `CAUSE_KEY_ALREADY_USED` and `CAUSE_STILL_GOING`; on platform AI, `CAUSE_QUOTA`,
 	// `CAUSE_PLATFORM_LIMIT` and `CAUSE_NOT_ADMITTED` too: it makes no call without the reserve of
-	// the quota, and the right to it on the rung stays. A repeat with the same idempotency key gets
+	// the quota, and the right to it on the rung stays, as it does at `CAUSE_KEY_CHECKS_EXHAUSTED` on
+	// an own key. A repeat with the same idempotency key gets
 	// the words the attempt keeps, with no AI.
 	ExplainDifferently(context.Context, *v1.ExplainDifferentlyRequest) (*v1.ExplainDifferentlyResponse, error)
 	// "Hint", a hint the learner asks for, without the work and with no AI: before the first wrong

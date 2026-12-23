@@ -216,7 +216,8 @@ export declare type BeginPaperAttemptsRequest = Message<"novatrail.api.v1.BeginP
   /**
    * The page the tasks are on, by the ID `app` gives it, which names its file of the export: 1 to
    * 200 letters, digits, -, _ and dots, the first not a dot. A Start again on the same page, after
-   * "Add", names it again and closes none of its attempts; another page closes them.
+   * "Add", names it again and closes of its attempts those in `replaces` alone; another page closes
+   * them all.
    *
    * @generated from field: string page_id = 5;
    */
@@ -251,6 +252,17 @@ export declare type BeginPaperAttemptsRequest = Message<"novatrail.api.v1.BeginP
    * @generated from field: string screen_language = 8;
    */
   screenLanguage: string;
+
+  /**
+   * The attempts of the profile from paper that this Start takes the place of, by their IDs, as those
+   * of a task whose frame changed since the Start before: `api` closes each that is open,
+   * `CLOSE_REASON_LEFT`, with the beginning of the new ones. Any other ID changes nothing and is no
+   * refusal: an attempt closed already, another profile's, one of a task of a module off the sheet.
+   * Not read by an `api` from before the field, whose sweep closes such an attempt after 7 days.
+   *
+   * @generated from field: repeated string replaces = 9;
+   */
+  replaces: string[];
 };
 
 /**

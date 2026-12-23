@@ -1264,7 +1264,10 @@ type GetRungWordsResponse struct {
 	// The tutor's marks that the words come with, on the tutor's layer of the work sent.
 	Marks []*Mark `protobuf:"bytes,3,rep,name=marks,proto3" json:"marks,omitempty"`
 	// Why the words are the fallback text, when a call of AI came to an outcome. Absent when the
-	// model's words came, or when they failed a check.
+	// model's words came, or when they failed a check. Beside `CAUSE_LIMIT_REACHED`,
+	// `CAUSE_KEY_REFUSED` and `CAUSE_KEY_CHECKS_EXHAUSTED`, which the owner of the key may lift, the
+	// attempt does not keep the fallback text: a request for the same rung with a new idempotency key
+	// calls AI again.
 	Outcome *Outcome `protobuf:"bytes,4,opt,name=outcome,proto3" json:"outcome,omitempty"`
 	// The answer of a repeat, or of a request for the same wrong answer: the words the attempt keeps,
 	// without marks, which the server does not keep.
@@ -1887,7 +1890,9 @@ type ExplainDifferentlyResponse struct {
 	// fallback text.
 	Words string `protobuf:"bytes,1,opt,name=words,proto3" json:"words,omitempty"`
 	// What the call came to, when the words are not the model's: a failure of AI, a refusal of the
-	// own key, or `CAUSE_NO_OTHER_WORDS` when they are the words the learner reads already.
+	// own key, or `CAUSE_NO_OTHER_WORDS` when they are the words the learner reads already. Beside
+	// `CAUSE_LIMIT_REACHED` and `CAUSE_KEY_REFUSED` the words are those the learner reads already too,
+	// and the right to it on the rung stays.
 	Outcome       *Outcome `protobuf:"bytes,2,opt,name=outcome,proto3" json:"outcome,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

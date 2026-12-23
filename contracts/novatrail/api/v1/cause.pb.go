@@ -200,8 +200,10 @@ const (
 	// reads it as this cause.
 	Cause_CAUSE_WORK_TOO_LARGE Cause = 44
 	// A check of an own key beyond the checks that `api` lets an account make in a sliding window:
-	// every check that is not refused before it counts, a provider closed with no call too. `api`
-	// holds the number and the window. The refusal holds when the next check opens. Code
+	// every check that is not refused before it counts, a provider closed with no call too, and so
+	// does every call of AI on an own key that its provider refused. `api` holds the number and the
+	// window. Beyond them a call of AI on an own key is not made either: an outcome, or a refusal where
+	// the quota of platform AI would be one. Both hold when the next check opens. Code
 	// `resource_exhausted`.
 	Cause_CAUSE_KEY_CHECKS_EXHAUSTED Cause = 45
 	// The adult's correction of a module's level names a band that is neither the band of the level
@@ -1031,18 +1033,21 @@ func (*Refusal_CurrentRung) isRefusal_Data() {}
 type Outcome struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The outcome: `CAUSE_AI_FAILURE`, `CAUSE_QUOTA`, `CAUSE_PLATFORM_LIMIT`,
-	// `CAUSE_NOT_ADMITTED`, `CAUSE_LIMIT_REACHED`, `CAUSE_KEY_REFUSED`, `CAUSE_NO_OTHER_WORDS` or,
-	// on a task from paper, `CAUSE_NO_KEY`.
+	// `CAUSE_NOT_ADMITTED`, `CAUSE_LIMIT_REACHED`, `CAUSE_KEY_REFUSED`, `CAUSE_KEY_CHECKS_EXHAUSTED`,
+	// `CAUSE_NO_OTHER_WORDS` or, on a task from paper, `CAUSE_NO_KEY`.
 	// "Explain differently", and "More hint" on a task of a module, make no call without the reserve
-	// of the quota: there the quota, the limit of platform AI and no admission are refusals, and the
-	// right to it on the rung, or the rung, stays. Beside an
+	// of the quota: there the quota, the limit of platform AI and no admission are refusals, and on an
+	// own key so are its checks exhausted; the right to it on the rung, or the rung, stays. Beside an
 	// engine's choice that gives nothing: `CAUSE_QUOTA`, `CAUSE_PLATFORM_LIMIT` or
 	// `CAUSE_NOT_ADMITTED`.
 	Cause Cause `protobuf:"varint,1,opt,name=cause,proto3,enum=novatrail.api.v1.Cause" json:"cause,omitempty"`
 	// Beside `CAUSE_QUOTA`: when the next family day begins.
 	NextFamilyDay *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=next_family_day,json=nextFamilyDay,proto3" json:"next_family_day,omitempty"`
 	// Beside `CAUSE_LIMIT_REACHED`: which limit of the own key ran out.
-	OwnKeyLimit   *OwnKeyLimit `protobuf:"bytes,3,opt,name=own_key_limit,json=ownKeyLimit,proto3" json:"own_key_limit,omitempty"`
+	OwnKeyLimit *OwnKeyLimit `protobuf:"bytes,3,opt,name=own_key_limit,json=ownKeyLimit,proto3" json:"own_key_limit,omitempty"`
+	// Beside `CAUSE_KEY_CHECKS_EXHAUSTED`: when the next call on an own key may go, and the next check
+	// of one.
+	NextKeyCheck  *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=next_key_check,json=nextKeyCheck,proto3" json:"next_key_check,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1094,6 +1099,13 @@ func (x *Outcome) GetNextFamilyDay() *timestamppb.Timestamp {
 func (x *Outcome) GetOwnKeyLimit() *OwnKeyLimit {
 	if x != nil {
 		return x.OwnKeyLimit
+	}
+	return nil
+}
+
+func (x *Outcome) GetNextKeyCheck() *timestamppb.Timestamp {
+	if x != nil {
+		return x.NextKeyCheck
 	}
 	return nil
 }
@@ -1603,11 +1615,12 @@ const file_novatrail_api_v1_cause_proto_rawDesc = "" +
 	"\x0enext_key_check\x18\t \x01(\v2\x1a.google.protobuf.TimestampH\x00R\fnextKeyCheck\x12#\n" +
 	"\fcurrent_rung\x18\n" +
 	" \x01(\x05H\x00R\vcurrentRungB\x06\n" +
-	"\x04data\"\xbf\x01\n" +
+	"\x04data\"\x81\x02\n" +
 	"\aOutcome\x12-\n" +
 	"\x05cause\x18\x01 \x01(\x0e2\x17.novatrail.api.v1.CauseR\x05cause\x12B\n" +
 	"\x0fnext_family_day\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\rnextFamilyDay\x12A\n" +
-	"\rown_key_limit\x18\x03 \x01(\v2\x1d.novatrail.api.v1.OwnKeyLimitR\vownKeyLimit\"\x84\x01\n" +
+	"\rown_key_limit\x18\x03 \x01(\v2\x1d.novatrail.api.v1.OwnKeyLimitR\vownKeyLimit\x12@\n" +
+	"\x0enext_key_check\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\fnextKeyCheck\"\x84\x01\n" +
 	"\vOwnKeyLimit\x122\n" +
 	"\x05cause\x18\x01 \x01(\x0e2\x1c.novatrail.api.v1.LimitCauseR\x05cause\x12A\n" +
 	"\x0eaccess_returns\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\raccessReturns\"\xcb\x01\n" +
@@ -1785,23 +1798,24 @@ var file_novatrail_api_v1_cause_proto_depIdxs = []int32{
 	0,  // 7: novatrail.api.v1.Outcome.cause:type_name -> novatrail.api.v1.Cause
 	16, // 8: novatrail.api.v1.Outcome.next_family_day:type_name -> google.protobuf.Timestamp
 	9,  // 9: novatrail.api.v1.Outcome.own_key_limit:type_name -> novatrail.api.v1.OwnKeyLimit
-	1,  // 10: novatrail.api.v1.OwnKeyLimit.cause:type_name -> novatrail.api.v1.LimitCause
-	16, // 11: novatrail.api.v1.OwnKeyLimit.access_returns:type_name -> google.protobuf.Timestamp
-	4,  // 12: novatrail.api.v1.EngineChoice.kind:type_name -> novatrail.api.v1.ChoiceKind
-	8,  // 13: novatrail.api.v1.EngineChoice.outcome:type_name -> novatrail.api.v1.Outcome
-	12, // 14: novatrail.api.v1.EngineChoice.goal_item:type_name -> novatrail.api.v1.GoalItem
-	12, // 15: novatrail.api.v1.Goal.items:type_name -> novatrail.api.v1.GoalItem
-	16, // 16: novatrail.api.v1.Goal.set_at:type_name -> google.protobuf.Timestamp
-	16, // 17: novatrail.api.v1.Goal.until:type_name -> google.protobuf.Timestamp
-	3,  // 18: novatrail.api.v1.GoalEnd.reason:type_name -> novatrail.api.v1.GoalEndReason
-	16, // 19: novatrail.api.v1.GoalEnd.ended_at:type_name -> google.protobuf.Timestamp
-	6,  // 20: novatrail.api.v1.RunEnd.reason:type_name -> novatrail.api.v1.RunEndReason
-	10, // 21: novatrail.api.v1.RunEnd.choice:type_name -> novatrail.api.v1.EngineChoice
-	22, // [22:22] is the sub-list for method output_type
-	22, // [22:22] is the sub-list for method input_type
-	22, // [22:22] is the sub-list for extension type_name
-	22, // [22:22] is the sub-list for extension extendee
-	0,  // [0:22] is the sub-list for field type_name
+	16, // 10: novatrail.api.v1.Outcome.next_key_check:type_name -> google.protobuf.Timestamp
+	1,  // 11: novatrail.api.v1.OwnKeyLimit.cause:type_name -> novatrail.api.v1.LimitCause
+	16, // 12: novatrail.api.v1.OwnKeyLimit.access_returns:type_name -> google.protobuf.Timestamp
+	4,  // 13: novatrail.api.v1.EngineChoice.kind:type_name -> novatrail.api.v1.ChoiceKind
+	8,  // 14: novatrail.api.v1.EngineChoice.outcome:type_name -> novatrail.api.v1.Outcome
+	12, // 15: novatrail.api.v1.EngineChoice.goal_item:type_name -> novatrail.api.v1.GoalItem
+	12, // 16: novatrail.api.v1.Goal.items:type_name -> novatrail.api.v1.GoalItem
+	16, // 17: novatrail.api.v1.Goal.set_at:type_name -> google.protobuf.Timestamp
+	16, // 18: novatrail.api.v1.Goal.until:type_name -> google.protobuf.Timestamp
+	3,  // 19: novatrail.api.v1.GoalEnd.reason:type_name -> novatrail.api.v1.GoalEndReason
+	16, // 20: novatrail.api.v1.GoalEnd.ended_at:type_name -> google.protobuf.Timestamp
+	6,  // 21: novatrail.api.v1.RunEnd.reason:type_name -> novatrail.api.v1.RunEndReason
+	10, // 22: novatrail.api.v1.RunEnd.choice:type_name -> novatrail.api.v1.EngineChoice
+	23, // [23:23] is the sub-list for method output_type
+	23, // [23:23] is the sub-list for method input_type
+	23, // [23:23] is the sub-list for extension type_name
+	23, // [23:23] is the sub-list for extension extendee
+	0,  // [0:23] is the sub-list for field type_name
 }
 
 func init() { file_novatrail_api_v1_cause_proto_init() }

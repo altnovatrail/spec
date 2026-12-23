@@ -130,11 +130,11 @@ export declare const RefusalSchema: GenMessage<Refusal>;
 export declare type Outcome = Message<"novatrail.api.v1.Outcome"> & {
   /**
    * The outcome: `CAUSE_AI_FAILURE`, `CAUSE_QUOTA`, `CAUSE_PLATFORM_LIMIT`,
-   * `CAUSE_NOT_ADMITTED`, `CAUSE_LIMIT_REACHED`, `CAUSE_KEY_REFUSED`, `CAUSE_NO_OTHER_WORDS` or,
-   * on a task from paper, `CAUSE_NO_KEY`.
+   * `CAUSE_NOT_ADMITTED`, `CAUSE_LIMIT_REACHED`, `CAUSE_KEY_REFUSED`, `CAUSE_KEY_CHECKS_EXHAUSTED`,
+   * `CAUSE_NO_OTHER_WORDS` or, on a task from paper, `CAUSE_NO_KEY`.
    * "Explain differently", and "More hint" on a task of a module, make no call without the reserve
-   * of the quota: there the quota, the limit of platform AI and no admission are refusals, and the
-   * right to it on the rung, or the rung, stays. Beside an
+   * of the quota: there the quota, the limit of platform AI and no admission are refusals, and on an
+   * own key so are its checks exhausted; the right to it on the rung, or the rung, stays. Beside an
    * engine's choice that gives nothing: `CAUSE_QUOTA`, `CAUSE_PLATFORM_LIMIT` or
    * `CAUSE_NOT_ADMITTED`.
    *
@@ -155,6 +155,14 @@ export declare type Outcome = Message<"novatrail.api.v1.Outcome"> & {
    * @generated from field: novatrail.api.v1.OwnKeyLimit own_key_limit = 3;
    */
   ownKeyLimit?: OwnKeyLimit | undefined;
+
+  /**
+   * Beside `CAUSE_KEY_CHECKS_EXHAUSTED`: when the next call on an own key may go, and the next check
+   * of one.
+   *
+   * @generated from field: google.protobuf.Timestamp next_key_check = 4;
+   */
+  nextKeyCheck?: Timestamp | undefined;
 };
 
 /**
@@ -824,8 +832,10 @@ export enum Cause {
 
   /**
    * A check of an own key beyond the checks that `api` lets an account make in a sliding window:
-   * every check that is not refused before it counts, a provider closed with no call too. `api`
-   * holds the number and the window. The refusal holds when the next check opens. Code
+   * every check that is not refused before it counts, a provider closed with no call too, and so
+   * does every call of AI on an own key that its provider refused. `api` holds the number and the
+   * window. Beyond them a call of AI on an own key is not made either: an outcome, or a refusal where
+   * the quota of platform AI would be one. Both hold when the next check opens. Code
    * `resource_exhausted`.
    *
    * @generated from enum value: CAUSE_KEY_CHECKS_EXHAUSTED = 45;

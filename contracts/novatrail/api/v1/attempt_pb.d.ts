@@ -609,7 +609,10 @@ export declare type GetRungWordsResponse = Message<"novatrail.api.v1.GetRungWord
 
   /**
    * Why the words are the fallback text, when a call of AI came to an outcome. Absent when the
-   * model's words came, or when they failed a check.
+   * model's words came, or when they failed a check. Beside `CAUSE_LIMIT_REACHED`,
+   * `CAUSE_KEY_REFUSED` and `CAUSE_KEY_CHECKS_EXHAUSTED`, which the owner of the key may lift, the
+   * attempt does not keep the fallback text: a request for the same rung with a new idempotency key
+   * calls AI again.
    *
    * @generated from field: novatrail.api.v1.Outcome outcome = 4;
    */
@@ -998,7 +1001,9 @@ export declare type ExplainDifferentlyResponse = Message<"novatrail.api.v1.Expla
 
   /**
    * What the call came to, when the words are not the model's: a failure of AI, a refusal of the
-   * own key, or `CAUSE_NO_OTHER_WORDS` when they are the words the learner reads already.
+   * own key, or `CAUSE_NO_OTHER_WORDS` when they are the words the learner reads already. Beside
+   * `CAUSE_LIMIT_REACHED` and `CAUSE_KEY_REFUSED` the words are those the learner reads already too,
+   * and the right to it on the rung stays.
    *
    * @generated from field: novatrail.api.v1.Outcome outcome = 2;
    */
@@ -2934,7 +2939,8 @@ export declare const AttemptService: GenService<{
    * `CAUSE_ALREADY_ASKED`, `CAUSE_NO_RUNG`, `CAUSE_ATTEMPT_CLOSED`, `CAUSE_KEY_NOT_FOR_PROFILE`,
    * `CAUSE_KEY_ALREADY_USED` and `CAUSE_STILL_GOING`; on platform AI, `CAUSE_QUOTA`,
    * `CAUSE_PLATFORM_LIMIT` and `CAUSE_NOT_ADMITTED` too: it makes no call without the reserve of
-   * the quota, and the right to it on the rung stays. A repeat with the same idempotency key gets
+   * the quota, and the right to it on the rung stays, as it does at `CAUSE_KEY_CHECKS_EXHAUSTED` on
+   * an own key. A repeat with the same idempotency key gets
    * the words the attempt keeps, with no AI.
    *
    * @generated from rpc novatrail.api.v1.AttemptService.ExplainDifferently

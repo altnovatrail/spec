@@ -125,7 +125,16 @@ type SlotCheck struct {
 	Solution string `protobuf:"bytes,8,opt,name=solution,proto3" json:"solution,omitempty"`
 	// The model's own answer of the task, by which the leak check reads the tutor's words and the
 	// hints. Hidden: `api` keeps it on the server alone, and never sends it to the device.
-	Answer        string `protobuf:"bytes,9,opt,name=answer,proto3" json:"answer,omitempty"`
+	Answer string `protobuf:"bytes,9,opt,name=answer,proto3" json:"answer,omitempty"`
+	// Why the answer is not read, beside "unreadable" alone, as a verdict's reason is written:
+	// "illegible", "ambiguous" or "several_final_answers". Empty beside the others, and in a Check
+	// kept before the field, whose "unreadable" is illegible.
+	Reason string `protobuf:"bytes,10,opt,name=reason,proto3" json:"reason,omitempty"`
+	// The task as the page prints it, as the model copied it: the learner sees it, so a value it holds
+	// is no leak in the tutor's words that follow, but where it has an equals sign, since the model
+	// may have copied it out solved. Empty when the model copied nothing, and in a Check kept before
+	// the field.
+	Printed       string `protobuf:"bytes,11,opt,name=printed,proto3" json:"printed,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -223,6 +232,20 @@ func (x *SlotCheck) GetAnswer() string {
 	return ""
 }
 
+func (x *SlotCheck) GetReason() string {
+	if x != nil {
+		return x.Reason
+	}
+	return ""
+}
+
+func (x *SlotCheck) GetPrinted() string {
+	if x != nil {
+		return x.Printed
+	}
+	return ""
+}
+
 // One mistake in the work of a task.
 type CheckError struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -307,7 +330,7 @@ const file_novatrail_paper_v1_check_proto_rawDesc = "" +
 	"\x05slots\x18\x01 \x03(\v2\x1d.novatrail.paper.v1.SlotCheckR\x05slots\x12\x1f\n" +
 	"\vtutor_words\x18\x02 \x01(\tR\n" +
 	"tutorWords\x12\x14\n" +
-	"\x05hints\x18\x03 \x03(\tR\x05hints\"\xb9\x02\n" +
+	"\x05hints\x18\x03 \x03(\tR\x05hints\"\xeb\x02\n" +
 	"\tSlotCheck\x12\x12\n" +
 	"\x04task\x18\x01 \x01(\x05R\x04task\x12\x18\n" +
 	"\averdict\x18\x02 \x01(\tR\averdict\x12\x1e\n" +
@@ -319,7 +342,10 @@ const file_novatrail_paper_v1_check_proto_rawDesc = "" +
 	"\vassumptions\x18\x06 \x03(\tR\vassumptions\x126\n" +
 	"\x06errors\x18\a \x03(\v2\x1e.novatrail.paper.v1.CheckErrorR\x06errors\x12\x1a\n" +
 	"\bsolution\x18\b \x01(\tR\bsolution\x12\x16\n" +
-	"\x06answer\x18\t \x01(\tR\x06answer\"\x7f\n" +
+	"\x06answer\x18\t \x01(\tR\x06answer\x12\x16\n" +
+	"\x06reason\x18\n" +
+	" \x01(\tR\x06reason\x12\x18\n" +
+	"\aprinted\x18\v \x01(\tR\aprinted\"\x7f\n" +
 	"\n" +
 	"CheckError\x123\n" +
 	"\x03box\x18\x01 \x01(\v2!.novatrail.observation.v1.CropBoxR\x03box\x12\x14\n" +
