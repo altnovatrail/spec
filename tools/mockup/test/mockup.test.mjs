@@ -2488,7 +2488,7 @@ test("a child's cognitive map under Later: the same tabs and numbers; the goal s
     // Remove the goal: the PIN with what it is for; past it the goal saved, and no Settings opened by it.
     tap(() => map().removeGoal());
     assert.equal(main.state.menuView, "pin");
-    assert.match(flat(kid.frame), /For grown-ups Enter the PIN To set the goal for the tutor/);
+    assert.match(flat(kid.frame), /For grown-ups Enter the PIN To remove the goal for the tutor/);
     assert.doesNotMatch(flat(kid.frame), /Few master an area in a month/, "a goal removed promises nothing");
     pin(3);
     assert.equal(map().hasGoal, true, "three digits open nothing");
