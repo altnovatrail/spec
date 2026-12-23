@@ -17,9 +17,9 @@ Table 5 of [RUN.md](../RUN.md): the rows «в реестр spec» of other repos
 | Repository | Rows | Fingerprint | Where the answer is |
 |---|---|---|---|
 | `.github` | В46 | `00d23e55c9f4` | T330 (outside an epic), option (a) without exception: the mark of a row for spec in English, and every quote of a Russian text of spec in English |
-| `api` | В89 | `b0c53de5666b` | T377 (outside an epic), option 1: the export's version 7 drops a profile's `default_mode` and an attempt's `ask_before_showing`, `step_technique_ids` and `solution_shown_at`, and adds a module attempt's `grown_up_at`; `api` writes it once `spec` tags it |
-| `api` | В90 | `6c89427bc7af` | T377 (outside an epic), option 1: `AttemptRecord` gets a flag set by `grown_up_at`, and `app` marks such an attempt in progress |
-| `api` | В92 | `be82aa55721b` | the inbox of E53: option 1, the author's answer, T907: the next version of the export adds the deactivation, when and when it is deleted, to the account's file and a child's profile's |
+| `api` | В89 | `b0c53de5666b` | T377, done, option 1: the export's version 14 drops a profile's `default_mode` and an attempt's `ask_before_showing`, `step_technique_ids` and `solution_shown_at`, and adds a module attempt's `grown_up_at` |
+| `api` | В90 | `6c89427bc7af` | T377, done, option 1: `AttemptRecord` has the flag `grown_up`; `app` marks such an attempt in progress by T947 |
+| `api` | В92 | `be82aa55721b` | the inbox of E53: option 1, the author's answer, T907, done: the export's version 14 adds the deactivation, when and when it is deleted, to the account's file and a child's profile's |
 | `app` | В71 | `634d45c040c5` | T194 (В48), option (a): the README of `draft/mockup/`, «Sizes», names 700 and 22–38 px as the template draws — T198 |
 | `app` | В72 | `9da92a92a0ed` | T194 (В49), option (a): every country, `api`'s refusal the answer — architecture 3.1 and Д271, back to a method of `api` — T198 |
 | `app` | В76 | `8ffcc7a26842` | option (a): R90 — on both screens of a task from paper back stands alone at every width, the screen's name its heading unseen |
