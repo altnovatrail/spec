@@ -100,6 +100,15 @@ function ownConsent(t, off) {
 function ageDue(t) {
   t.c.setState({ kids: t.c.state.kids.map((k) => (k.name === "Comet" ? { ...k, need: "age" } : k.name === "Juniper" ? { ...k, due: true } : k)) });
 }
+// The first time a profile opens on this device: the learner's own text not shown yet; more is what api gives of the profile.
+function firstOpen(t, name, more) {
+  t.c.setState({ kids: t.c.state.kids.map((k) => (k.name === name ? { ...k, tell: true, ...more } : k)) });
+  t.v().profiles.find((p) => p.name === name).pick();
+}
+// Keeping Pebble's works switched on by an adult before Pebble decides: work_storage of the profile.
+function kept(t) {
+  t.c.setState({ kids: t.c.state.kids.map((k) => (k.name === "Pebble" ? { ...k, keep: true } : k)) });
+}
 function fromParent(t) {
   t.c.setState({ kids: t.c.state.kids.map((k) => (k.name === "Pebble" ? { ...k, own: true, fromParent: true } : k)) });
 }
@@ -277,6 +286,20 @@ export const STATES = [
   { name: "who-age-consent", title: "The age given again: the gist of parent-consent and the owner's mark, Give the age", from: "who-age", shows: "Give the age", run: (t) => (t.v().ad.toggleAge(), t.v().ad.ages.find((g) => g.n === "9").choose(), t.v().ad.ageNext(), t.v().ad.toggleMark()) },
   { name: "teen-confirm", title: "A teen whose parent consented now decides: I agree, Not now, Withdraw my consent", from: "who-3", shows: "until now a parent’s consent stood for you", run: (t) => (fromParent(t), t.v().profiles.find((p) => p.name === "Pebble").pick()) },
   { name: "teen-confirm-withdraw", title: "Withdraw my consent from the teen's consent: Withdraw your consent? — Withdraw and Cancel, no export of a profile a parent consented for", from: "teen-confirm", shows: "Withdraw your consent, Pebble?", run: (t) => t.v().oc.withdraw() },
+  // A learner's own text, and a teen's own decision on keeping their works on the server. What api gives and no tap makes: the
+  // text not yet shown on this device, an adult's switch of before, the language of the profile, the browser's signal.
+  { name: "notice-child", title: "The first time a child's profile opens: their own text, read aloud", from: "who-2", shows: "this is what NovaTrail does with your work", run: (t) => firstOpen(t, "Comet") },
+  { name: "notice-child-ru", title: "The same in Russian", from: "notice-child", shows: "вот что NovaTrail делает с твоей работой", run: (t) => t.c.setState({ helpLang: "ru" }) },
+  { name: "notice-child-menu", title: "A child's menu with What we keep about you", from: "notice-child", shows: "What we keep about you", run: (t) => (t.v().nw.go(), t.v().hs.toggleAccount()) },
+  { name: "notice-child-again", title: "The child's text again, from their menu, with Read aloud", from: "notice-child-menu", shows: "Read the full text", run: (t) => t.v().hs.openNotice() },
+  { name: "notice-teen", title: "The first time a teen's profile opens where a parent consents for them: their own text", from: "who-3", shows: "that adult decides about your data", run: (t) => firstOpen(t, "Pebble", { own: false, teen: true }) },
+  { name: "teen-keep", title: "A teen's switch of keeping their works pressed: the question on a screen of its own, No first", from: "teen-consent-menu", shows: "this is up to you", run: (t) => t.v().hs.toggleKeep() },
+  { name: "teen-keep-ru", title: "The same in Russian", from: "teen-keep", shows: "Хранить твои работы на нашем сервере?", run: (t) => t.c.setState({ helpLang: "ru" }) },
+  { name: "teen-keep-on", title: "Yes: the switch on in the teen's menu", from: "teen-keep", shows: "Keep my works on the server", run: (t) => (t.v().kw.onYes(), t.settle(), t.v().hs.toggleAccount()) },
+  { name: "teen-confirm-keep", title: "A teen confirmed a parent's consent, and a grown-up had switched keeping the works on: the teen decides, No first", from: "teen-confirm", shows: "a grown-up switched this on before", run: (t) => (kept(t), t.v().oc.agree(), t.settle()) },
+  { name: "teen-confirm-keep-ru", title: "The same in Russian", from: "teen-confirm-keep", shows: "раньше это включил взрослый", run: (t) => t.c.setState({ helpLang: "ru" }) },
+  { name: "teen-keep-signal", title: "The same where the browser declines what is not needed: taken as a no, with no question", from: "teen-confirm", shows: "We stop keeping your works", run: (t) => (kept(t), t.c.setState({ optOut: true }), t.v().oc.agree(), t.settle()) },
+  { name: "settings-teen-works", title: "Settings: the page of a teen who agreed themselves — keeping works is theirs to decide", from: "settings-full", shows: "Pebble decides about keeping works", run: (t) => (ownConsent(t), t.v().st.profiles.find((p) => p.name === "Pebble").open()) },
   { name: "home", title: "Home", from: "who", shows: "The tutor picks the skill", run: (t) => t.v().profiles[0].pick() },
   { name: "home-loading", title: "Home, while it is read", from: "home", shows: "Tasks from my paper", run: (t) => t.c.setState({ homeLoading: true }) },
   { name: "home-switch", title: "Home, the profile's menu: who is learning, Settings, Help, Sign out", from: "home", shows: "Switch learner", run: (t) => t.v().hs.toggleAccount() },

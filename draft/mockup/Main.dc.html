@@ -135,6 +135,10 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
 /* Add a learner on the phone: the steps of the card under the owner profile's rules, their headings as its, the gist's frame lower. */
 .nt-phone .ph-addh{font-size:32px!important;line-height:40px!important;letter-spacing:-0.6px!important}
 .nt-phone .ph-gistbox{max-height:168px!important}
+.nt-phone .ph-noticebox{max-height:314px!important}
+.nt-phone .ph-keepgist{max-height:84px!important}
+.nt-phone .ph-owncol .ph-keeph{margin-top:10px!important;font-size:24px!important;line-height:30px!important;letter-spacing:-0.3px!important}
+.nt-phone .ph-keepcol{top:64px!important;max-height:calc(100% - 76px)!important;padding:20px 20px 16px!important}
 /* A teen's own consent while its text is read: the gist's shapes, white at 0.14 on the dark card; its word for a screen reader alone. */
 .ph-gsk{display:block;align-self:stretch;height:14px;border-radius:4px;background:rgba(255,255,255,0.14)}
 .ph-own .nt-hidden-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
@@ -2591,6 +2595,76 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
 </div>
 </sc-if>
 
+<!-- ============ A learner's own text, the first time their profile opens ============ -->
+<!-- child-notice under 13, teen-notice from 13 while a parent consents: the sentences of its gist one under another, "Read aloud", the whole text, and "Got it", which opens the home. It asks nothing, and a new version of the text shows it once more. -->
+<sc-if value="{{isNotice}}" hint-placeholder-val="{{ false }}">
+<div class="ph-who ph-own" style="position: absolute; inset: 0; overflow: hidden; color: #FFFFFF; background-color: #0B0D2E; background-image: radial-gradient(circle at 18% 28%, #5B5FE0 0, rgba(91,95,224,0) 38%), radial-gradient(circle at 88% 42%, #0A6BD6 0, rgba(10,107,214,0) 34%), radial-gradient(circle at 8% 100%, #B8325A 0, rgba(184,50,90,0) 34%), radial-gradient(circle at 58% 108%, #E0901E 0, rgba(224,144,30,0) 44%)">
+  <div aria-hidden="true">
+    <sc-for list="{{whoStars}}" as="st" hint-placeholder-count="6">
+      <span style="position: absolute; left: {{st.x}}px; top: {{st.y}}px; width: {{st.r}}px; height: {{st.r}}px; border-radius: 50%; background: rgba(255,255,255,{{st.a}}); box-shadow: {{st.sh}}"></span>
+    </sc-for>
+  </div>
+  <div class="ph-whobrand" style="position: absolute; left: 0; right: 0; top: 50px; height: 44px; display: flex; justify-content: center; align-items: center; gap: 10px; font-size: 22px; font-weight: 700; letter-spacing: -0.3px; pointer-events: none">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="#7B7FFF" aria-hidden="true"><path d="M12 4l1.9 6.1 6.1 1.9-6.1 1.9L12 20l-1.9-6.1L4 12l6.1-1.9z"></path></svg>
+    <span>NovaTrail</span>
+  </div>
+  <div class="ph-owncol ph-offcol" role="region" aria-label="{{nw.region}}" tabindex="{{scrollTab}}" style="position: absolute; left: 50%; top: 96px; width: 520px; margin-left: -260px; max-height: calc(100% - 108px); overflow-y: auto; padding: 20px 32px 20px; border-radius: 36px; box-sizing: border-box; background: #161A3D; border: 1px solid rgba(255,255,255,0.12); box-shadow: 0 30px 80px rgba(0,0,0,0.35); display: flex; flex-direction: column; align-items: center; text-align: center">
+    <span style="flex: none; width: 56px; height: 56px; border-radius: 28px; background: {{nw.av.grad}}; color: #FFFFFF; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 6px rgba(255,255,255,0.08), 0 12px 30px rgba(30,90,230,0.4)">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{nw.av.glyph}}"></path></svg>
+    </span>
+    <h1 class="ph-addh" style="margin: 14px 0 0; font-size: 32px; font-weight: 700; letter-spacing: -0.5px; line-height: 40px">{{nw.title}}</h1>
+    <p style="margin: 6px 0 0; font-size: 15px; line-height: 1.4; color: rgba(255,255,255,0.7)">{{nw.lede}}</p>
+    <button onClick="{{nw.speak}}" style="flex: none; margin-top: 12px; height: 44px; padding: 0 18px; border-radius: 22px; display: flex; align-items: center; gap: 8px; background: rgba(255,255,255,0.12); color: #FFFFFF; font-size: 16px; font-weight: 600"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"></path><path d="M15.5 9.2a4 4 0 0 1 0 5.6M18.2 6.6a7.6 7.6 0 0 1 0 10.8"></path></svg>{{nw.read}}</button>
+    <div class="ph-gistbox ph-noticebox" role="region" aria-label="{{nw.region}}" tabindex="0" style="flex: none; align-self: stretch; margin-top: 12px; max-height: 280px; overflow-y: auto; padding: 14px 16px; border-radius: 18px; box-sizing: border-box; background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.1); text-align: left; display: flex; flex-direction: column; gap: 10px">
+      <sc-for list="{{nw.lines}}" as="l" hint-placeholder-count="6"><p style="margin: 0; font-size: 16px; line-height: 1.45; color: rgba(255,255,255,0.9)">{{l}}</p></sc-for>
+    </div>
+    <button onClick="{{hs.noop}}" style="flex: none; height: 44px; padding: 0 12px; border-radius: 22px; font-size: 15px; font-weight: 600; color: #8FB8FF">{{nw.whole}}</button>
+    <button onClick="{{nw.go}}" style="flex: none; align-self: stretch; margin-top: 6px; height: 54px; border-radius: 27px; background: #2B66F6; color: #FFFFFF; font-size: 18px; font-weight: 600">{{nw.ok}}</button>
+    <p style="margin: 10px 0 0; font-size: 13px; line-height: 1.45; color: rgba(255,255,255,0.6)">{{nw.again}}</p>
+  </div>
+</div>
+</sc-if>
+
+<!-- ============ Keeping the works on the server: asked of a learner who gives their own consent, on a screen of its own ============ -->
+<!-- No is the first button and the plainer one, SetWorkStorage off or nothing at all; yes is SetWorkStorage on under storage-consent. Nothing is ticked, and learning is the same either way, which the screen says. -->
+<sc-if value="{{isKeep}}" hint-placeholder-val="{{ false }}">
+<div class="ph-who ph-own" style="position: absolute; inset: 0; overflow: hidden; color: #FFFFFF; background-color: #0B0D2E; background-image: radial-gradient(circle at 18% 28%, #5B5FE0 0, rgba(91,95,224,0) 38%), radial-gradient(circle at 88% 42%, #0A6BD6 0, rgba(10,107,214,0) 34%), radial-gradient(circle at 8% 100%, #B8325A 0, rgba(184,50,90,0) 34%), radial-gradient(circle at 58% 108%, #E0901E 0, rgba(224,144,30,0) 44%)">
+  <div aria-hidden="true">
+    <sc-for list="{{whoStars}}" as="st" hint-placeholder-count="6">
+      <span style="position: absolute; left: {{st.x}}px; top: {{st.y}}px; width: {{st.r}}px; height: {{st.r}}px; border-radius: 50%; background: rgba(255,255,255,{{st.a}}); box-shadow: {{st.sh}}"></span>
+    </sc-for>
+  </div>
+  <div class="ph-whobrand" style="position: absolute; left: 0; right: 0; top: 50px; height: 44px; display: flex; justify-content: center; align-items: center; gap: 10px; font-size: 22px; font-weight: 700; letter-spacing: -0.3px; pointer-events: none">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="#7B7FFF" aria-hidden="true"><path d="M12 4l1.9 6.1 6.1 1.9-6.1 1.9L12 20l-1.9-6.1L4 12l6.1-1.9z"></path></svg>
+    <span>NovaTrail</span>
+  </div>
+  <div class="ph-owncol ph-offcol ph-keepcol" role="region" aria-label="{{kw.title}}" tabindex="{{scrollTab}}" style="position: absolute; left: 50%; top: 96px; width: 520px; margin-left: -260px; max-height: calc(100% - 108px); overflow-y: auto; padding: 20px 32px 20px; border-radius: 36px; box-sizing: border-box; background: #161A3D; border: 1px solid rgba(255,255,255,0.12); box-shadow: 0 30px 80px rgba(0,0,0,0.35); display: flex; flex-direction: column; align-items: center; text-align: center">
+    <span style="flex: none; width: 56px; height: 56px; border-radius: 28px; background: {{kw.av.grad}}; color: #FFFFFF; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 6px rgba(255,255,255,0.08), 0 12px 30px rgba(30,90,230,0.4)">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{kw.av.glyph}}"></path></svg>
+    </span>
+    <h1 class="ph-addh ph-keeph" style="margin: 14px 0 0; font-size: 26px; font-weight: 700; letter-spacing: -0.5px; line-height: 34px">{{kw.title}}</h1>
+    <p style="margin: 8px 0 0; font-size: 15px; line-height: 1.4; color: rgba(255,255,255,0.75)">{{kw.lede}}</p>
+    <p style="align-self: stretch; margin: 10px 0 0; padding: 0 4px; font-size: 15px; line-height: 1.45; color: rgba(255,255,255,0.85); text-align: left">{{kw.no}}</p>
+    <sc-if value="{{kw.asks}}" hint-placeholder-val="{{ true }}">
+    <p style="align-self: stretch; margin: 10px 0 0; padding: 0 4px; font-size: 15px; line-height: 1.45; color: rgba(255,255,255,0.85); text-align: left">{{kw.yes}}</p>
+    <div class="ph-gistbox ph-keepgist" role="region" aria-label="{{kw.caption}}" tabindex="0" style="flex: none; align-self: stretch; margin-top: 14px; max-height: 100px; overflow-y: auto; padding: 12px 16px; border-radius: 18px; box-sizing: border-box; background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.1); text-align: left">
+      <div style="font-size: 11px; font-weight: 600; letter-spacing: 0.6px; color: rgba(255,255,255,0.55)">{{kw.caption}}</div>
+      <p style="margin: 6px 0 0; font-size: 14px; line-height: 1.5; color: rgba(255,255,255,0.85)">{{kw.gist}}</p>
+    </div>
+    <button onClick="{{hs.noop}}" style="flex: none; height: 44px; padding: 0 12px; border-radius: 22px; font-size: 15px; font-weight: 600; color: #8FB8FF">{{kw.whole}}</button>
+    </sc-if>
+    <button onClick="{{kw.onNo}}" style="flex: none; align-self: stretch; margin-top: 14px; height: 54px; border-radius: 27px; background: #2B66F6; color: #FFFFFF; font-size: 18px; font-weight: 600">{{kw.noBtn}}</button>
+    <sc-if value="{{kw.asks}}" hint-placeholder-val="{{ true }}">
+    <button onClick="{{kw.onYes}}" style="flex: none; align-self: stretch; margin-top: 8px; height: 54px; border-radius: 27px; background: transparent; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.5); color: #FFFFFF; font-size: 17px; font-weight: 500">{{kw.yesBtn}}</button>
+    </sc-if>
+    <sc-if value="{{kw.hasFirst}}" hint-placeholder-val="{{ false }}">
+    <button onClick="{{kw.exportFirst}}" style="flex: none; margin-top: 4px; height: 44px; padding: 0 16px; border-radius: 22px; font-size: 15px; font-weight: 600; color: #8FB8FF">{{kw.first}}</button>
+    </sc-if>
+    <p style="margin: 10px 0 0; font-size: 13px; line-height: 1.45; color: rgba(255,255,255,0.6)">{{kw.after}}</p>
+  </div>
+</div>
+</sc-if>
+
 <!-- ============ A deactivated account: Reactivate, the export and the deletion, and a teen's own withdrawal ============ -->
 <!-- After sign-in, in place of "Who's learning?": the sky and one dark card. Reactivate and the deletion ask a fresh sign-in; the export asks nothing. A teen who agreed themselves exports their profile or withdraws their consent here too, with no PIN. -->
 <sc-if value="{{isOff}}" hint-placeholder-val="{{ false }}">
@@ -3164,8 +3238,14 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
       <!-- One way to everything of the grown-ups: the section for adults — the profiles and each one's hints, this device, the rest —, behind the PIN on a child's profile (epic E4 of app). -->
       <button class="nt-menu-row" onClick="{{hs.openSettings}}" aria-label="{{hs.settingsName}}"><span class="nt-menu-icon"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="{{hs.ai.cog}}"></path></svg></span><span class="nt-menu-label">Settings</span><sc-if value="{{hs.pinNeeded}}" hint-placeholder-val="{{ false }}"><span class="nt-menu-more"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="{{hs.ai.grown}}"></path></svg></span></sc-if><span class="nt-menu-more"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></span></button>
       <button class="nt-menu-row" onClick="{{hs.openHelp}}"><span class="nt-menu-icon"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="{{hs.ai.help}}"></path></svg></span><span class="nt-menu-label">Help</span><span class="nt-menu-more"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></span></button>
-      <!-- A teen who agreed in their own profile withdraws the consent here, with no PIN: WithdrawOwnConsent, which deletes the profile. -->
+      <!-- The learner's own text: child-notice under 13, teen-notice from 13, with "Read aloud". -->
+      <sc-if value="{{hs.hasNotice}}" hint-placeholder-val="{{ false }}">
+      <button class="nt-menu-row" onClick="{{hs.openNotice}}"><span class="nt-menu-icon"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l4 4v14H7zM14 3v4h4M10 12h5M10 16h5"></path></svg></span><span class="nt-menu-label">What we keep about you</span></button>
+      </sc-if>
+      <!-- A teen who agreed in their own profile decides here, with no PIN: keeping their works on the server — on, it asks on a screen of its own; off, it goes at once —, the export, and the withdrawal, WithdrawOwnConsent, which deletes the profile. -->
       <sc-if value="{{hs.ownWithdraw}}" hint-placeholder-val="{{ false }}">
+      <hr>
+      <button class="nt-menu-row" role="switch" aria-checked="{{hs.keepOn}}" onClick="{{hs.toggleKeep}}"><span class="nt-menu-icon"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18a4.5 4.5 0 0 1-.5-9A6 6 0 0 1 18 10.2 4 4 0 0 1 17.5 18zM12 11v5M9.8 13.2L12 11l2.2 2.2"></path></svg></span><span class="nt-menu-label" style="line-height: 1.2">Keep my works on the server</span><span style="flex: none; position: relative; width: 44px; height: 26px; border-radius: 13px; background: {{hs.keepBg}}; box-shadow: {{hs.keepRing}}"><span style="position: absolute; top: 3px; left: {{hs.keepX}}px; width: 20px; height: 20px; border-radius: 10px; background: #FFFFFF; box-shadow: 0 1px 3px rgba(0,0,0,0.3)"></span></span></button>
       <button class="nt-menu-row" onClick="{{hs.exportOwn}}"><span class="nt-menu-icon"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 20h14"></path></svg></span><span class="nt-menu-label">Export my profile</span></button>
       <button class="nt-menu-row" onClick="{{hs.withdraw}}" style="color: #D70015"><span class="nt-menu-icon"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M8 12h8"></path></svg></span><span class="nt-menu-label">Withdraw my consent</span></button>
       </sc-if>
@@ -3785,19 +3865,20 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
         <span style="font-size: 24px; font-weight: 700; letter-spacing: -0.4px">{{legal.title}}</span>
         <span class="ph-chip" style="align-self: flex-start; height: 24px; padding: 0 10px; border-radius: 12px; background: rgba(36,138,61,0.12); color: #1E7A35; font-size: 12.5px; font-weight: 600; display: flex; align-items: center">{{legal.ver}}</span>
       </div>
+      <sc-if value="{{legal.voiced}}" hint-placeholder-val="{{ false }}"><button class="ib tip tip-bl" aria-label="{{legal.read}}" data-tip="{{legal.read}}" onClick="{{legal.speak}}" style="flex: none; background: #F2F2F7; color: #0071E3"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"></path><path d="M15.5 9.2a4 4 0 0 1 0 5.6M18.2 6.6a7.6 7.6 0 0 1 0 10.8"></path></svg></button></sc-if>
       <button class="ib tip tip-bl" aria-label="Close" data-tip="Close" onClick="{{closeLegal}}" style="flex: none; background: #F2F2F7; color: #6E6E73">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
       </button>
     </div>
     <div style="margin-top: 18px; font-size: 12px; font-weight: 600; letter-spacing: 0.3px; color: #6E6E73">{{legal.head}}</div>
-    <div class="ph-gist" role="region" aria-label="{{legal.region}}" style="margin-top: 6px; font-size: 15px; line-height: 1.5; color: #1D1D1F">{{legal.gist}}</div>
+    <div class="ph-gist" role="region" aria-label="{{legal.region}}" style="margin-top: 6px; white-space: pre-line; font-size: 15px; line-height: 1.5; color: #1D1D1F">{{legal.gist}}</div>
     <sc-if value="{{legal.hasNext}}" hint-placeholder-val="{{ false }}">
       <div style="margin-top: 14px; padding: 10px 12px; border-radius: 12px; background: #F5F5F7; font-size: 13px; color: #3A3A3C">{{legal.next}}</div>
     </sc-if>
     <sc-if value="{{legal.foot}}" hint-placeholder-val="{{ true }}">
     <div style="margin-top: 10px; display: flex; align-items: center; justify-content: space-between; font-size: 13px; color: #6E6E73">
-      <span>The English text is the one in force.</span>
-      <button style="height: 44px; margin-right: -10px; padding: 0 10px; border-radius: 22px; font-size: 14px; font-weight: 600; color: #0071E3">Read the full text</button>
+      <span>{{legal.footLine}}</span>
+      <button style="height: 44px; margin-right: -10px; padding: 0 10px; border-radius: 22px; font-size: 14px; font-weight: 600; color: #0071E3">{{legal.footBtn}}</button>
     </div>
     </sc-if>
   </div>
@@ -3934,6 +4015,42 @@ const HELP_WORDS = {
     danger: 'Опасность прямо сейчас? Скажи взрослому рядом или звони', dangerNone: 'Опасность прямо сейчас? Скажи взрослому рядом или позвони в экстренную службу.',
     name: 'Твоё имя — только твоё', nameText: 'Здесь у тебя придуманное имя. Не пиши в работе настоящее.',
   },
+};
+// The gists of the texts a learner reads, in both languages: child-notice and teen-notice, version 2, word for word the summaries of
+// legal/legal.yaml. storage-consent is one text for whoever switches the storage on, an adult or a teen for themselves: its gist here
+// speaks to both, as its version 2 will once it is in force, and the draft's still speaks to an adult.
+const NOTICE_GIST = { child: {"en":"You write and draw your answers, and a computer program checks them. The tutor is an AI: a computer program, not a person. It gets a picture of your work, but not your name, so do not write your name, or the names of people you know, on your work. You can take a photo of a page of your own book: the tutor finds the tasks and checks them, and it can make mistakes. You can type it a question; we do not keep it. Only your grown-up can ask for the whole answer. On NovaTrail you have a made-up name. We keep what you did, to give you the right next task, and your grown-up can delete it. Your map shows what you can do, how it grew and how much you practised; your grown-up sees it too. Nobody else sees how you are doing. If something makes you sad or scared, tell a grown-up you trust, or look for a helpline on the \"Help\" page. If you are in danger right now, tell a grown-up near you, or call the emergency number.","ru":"Ты пишешь и рисуешь ответы, а программа их проверяет. Наставник — ИИ, программа, а не человек. Он получает картинку твоей работы, но не твоё имя, поэтому не пиши на ней своё имя и имена знакомых. Можно снять страницу своей книги: наставник найдёт задачи и проверит их, но он может ошибиться. Ему можно набрать вопрос, мы его не храним. Весь ответ может попросить только твой взрослый. В NovaTrail у тебя придуманное имя. Мы храним, что ты делаешь, чтобы давать подходящие задачи; твой взрослый может это удалить. Твоя карта показывает, что ты умеешь, как она росла и сколько ты занимаешься; взрослый видит её тоже. Больше никто не видит, как у тебя дела. Если тебе грустно или страшно, скажи взрослому, которому доверяешь, или найди телефон помощи на странице «Помощь». Если тебе грозит опасность прямо сейчас, скажи взрослому рядом или позвони в экстренную службу."}, teen: {"en":"What you write stays on your device; to be checked, a picture of it goes, with no name or ID, to OpenAI or Anthropic, and our server does not keep it unless keeping your works there is on. So write no real names. A program decides if the answer to a module's task is right. A task from a photo of your own page the AI checks itself, and it can be wrong. You can type a question to the tutor; it goes to the AI, and we do not keep it. The tutor is an AI; the adult, behind a PIN, can ask it for the whole solution. We keep a pseudonym, an avatar, your age category and country, your settings and what you have done. The adult sees your cognitive map, as you do. The operator is ALT EdTech LLC; no one buys your data. Until your country's age of digital consent, that adult decides about your data; then you confirm or withdraw that consent, and you decide. If something is wrong, tell an adult you trust or call a helpline; if anyone is in danger now, call the emergency number.","ru":"Что ты пишешь, остаётся на твоём устройстве; на проверку его картинка, без имени и идентификаторов, уходит OpenAI или Anthropic, а наш сервер её не хранит, если не включено хранение работ. Поэтому не пиши настоящих имён. Верен ли ответ в задаче модуля, решает программа. Задачу с фото твоей страницы проверяет сам ИИ и может ошибиться. Наставнику можно набрать вопрос: он уходит к ИИ, мы его не храним. Наставник — ИИ; всё решение у него может попросить взрослый, за PIN-кодом. Храним псевдоним, аватар, возрастную категорию и страну, настройки и то, что пройдено в учёбе. Твою когнитивную карту взрослый видит, как и ты. Оператор — ALT EdTech LLC; твоих данных никто не покупает. До возраста цифрового согласия твоей страны о данных решает взрослый, потом — ты сам. Если что-то не так, скажи взрослому, которому доверяешь, или позвони на линию помощи; если кому-то грозит опасность сейчас, звони в экстренную службу."} };
+const KEEP_GIST = {"en":"By switching this on, you agree that NovaTrail keeps the works of this profile, such as drawings and handwritten solutions, on our server, as the device holds them, never their read text; a task from paper is never kept there. Whoever decides about the profile's data agrees: an adult, for themselves or their child, or the learner, from the age at which the law of their country lets them decide. A work may tell something personal, about health too: this is explicit consent to our keeping that as well. ALT EdTech LLC keeps the works on our server in the United States so that they are not lost. Nobody reads the works we keep, and they never go to an AI provider from there. Switching off is one step, and it erases the copies on our server.","ru":"Включение — это согласие на то, что NovaTrail хранит работы этого профиля — рисунки, рукописные решения — на своём сервере, в том виде, в каком их держит устройство, без прочитанного текста; задача с бумаги там не хранится никогда. Согласие даёт тот, кто решает о данных профиля: взрослый — за себя или за своего ребёнка, или сам ученик — с возраста, в котором закон его страны даёт ему решать. В работе может оказаться личное, в том числе о здоровье: это явное согласие и на то, что мы это храним. ALT EdTech LLC хранит работы на сервере в США, чтобы они не пропали. Хранимых работ никто не читает, и к поставщику ИИ они оттуда не уходят. Выключить хранение можно в один шаг, и это стирает копии на сервере."};
+const NOTICE_WORDS = {
+  en: { title: 'For you', region: 'For you', lede: (n) => n + ', this is what NovaTrail does with your work.', read: 'Read aloud', whole: 'Read the whole text', ok: 'Got it', again: 'You can find it again in your menu, any time.',
+    ver: 'Version 2', head: 'THE GIST', foot: 'The English text is the one in force.', footBtn: 'Read the full text' },
+  ru: { title: 'Для тебя', region: 'Для тебя', lede: (n) => n + ', вот что NovaTrail делает с твоей работой.', read: 'Озвучить', whole: 'Прочитать весь текст', ok: 'Понятно', again: 'Найти это снова можно в твоём меню, в любое время.',
+    ver: 'Версия 2', head: 'КОРОТКО', foot: 'Действует текст на английском.', footBtn: 'Прочитать весь текст' },
+};
+// The screen that asks a learner who gives their own consent about keeping their works: No first and the plainer of the two,
+// nothing ticked; from = the switch of the profile's menu, or the step after a parent's consent is confirmed, where an adult had
+// switched it on. signal: the browser says its user declines what is not needed, which is taken as a no, with no question.
+const KEEP_WORDS = {
+  en: { title: 'Keep your works on our server?', caption: 'THE GIST', whole: 'Read the whole text',
+    menu: (n) => n + ', this is up to you. Learning is the same either way.',
+    confirm: (n) => n + ', a grown-up switched this on before. Now you decide. Learning is the same either way.',
+    noMenu: 'No: your works stay on your device alone, as now. The browser may erase them by itself.',
+    noConfirm: 'No: the copies on our server are erased. What is on this device stays.',
+    yes: 'Yes: a copy of each work is on our server too, so that it isn’t lost with the device.',
+    noBtn: 'No, don’t keep them', yesBtn: 'Yes, keep them', first: 'Export my profile first',
+    after: 'After a no we don’t ask again for a year. You can switch it on or off in your menu any time.',
+    sigTitle: 'We stop keeping your works', sigLede: (n) => n + ', a grown-up had switched on keeping your works on our server. This browser tells sites to leave out what isn’t needed, so we take that as your no.',
+    sigNo: 'The copies on our server are erased. What is on this device stays, and learning is the same.', sigOk: 'OK', sigAfter: 'You can switch it on yourself in your menu any time.' },
+  ru: { title: 'Хранить твои работы на нашем сервере?', caption: 'КОРОТКО', whole: 'Прочитать весь текст',
+    menu: (n) => n + ', решать тебе. Учёба от ответа не изменится.',
+    confirm: (n) => n + ', раньше это включил взрослый. Теперь решаешь ты. Учёба от ответа не изменится.',
+    noMenu: 'Нет: работы остаются только на твоём устройстве, как сейчас. Браузер может стереть их сам.',
+    noConfirm: 'Нет: копии на нашем сервере стираются. То, что на этом устройстве, остаётся.',
+    yes: 'Да: копия каждой работы есть и на нашем сервере, чтобы она не пропала вместе с устройством.',
+    noBtn: 'Нет, не хранить', yesBtn: 'Да, хранить', first: 'Сначала выгрузить мой профиль',
+    after: 'Если ответишь «нет», мы не спросим снова год. Включить и выключить можно в твоём меню в любое время.',
+    sigTitle: 'Мы больше не храним твои работы', sigLede: (n) => n + ', раньше взрослый включил хранение твоих работ на нашем сервере. Этот браузер просит сайты обходиться без лишнего, и мы считаем это твоим «нет».',
+    sigNo: 'Копии на нашем сервере стираются. То, что на этом устройстве, остаётся, и учёба та же.', sigOk: 'Хорошо', sigAfter: 'Включить хранение можно в твоём меню в любое время.' },
 };
 // The words of Help: a child's in the language of their screens, the adult's in the mockup's English.
 const helpWords = (s, child) => {
@@ -5355,8 +5472,29 @@ class Component extends DCLogic {
       before, withdraw: () => k && this.setState({ stDel: { kind: 'withdraw', id: k.id, step: 'ask' } }),
       gist: TEEN_GIST, loading, ready: !loading,
       agreeBtn: loading ? { bg: 'rgba(255,255,255,0.12)', fg: 'rgba(255,255,255,0.5)' } : { bg: '#2B66F6', fg: '#FFFFFF' },
-      agree: () => !loading && k && this.acctReq('Giving the consent…', (st) => ({ kids: (st.kids || []).map((x) => (x.id === k.id ? { ...x, own: false, self: true } : x)), screen: 'home' })),
+      agree: () => !loading && k && this.acctReq('Giving the consent…', (st) => ({ kids: (st.kids || []).map((x) => (x.id === k.id ? { ...x, own: false, self: true } : x)), ...(k.keep ? { screen: 'keep', keepFrom: s.optOut ? 'signal' : 'confirm' } : { screen: 'home' }) })),
       notNow: () => this.setState({ screen: 'who', learner: 'owner' }) };
+  }
+  // SetWorkStorage by the learner's own request, behind the cover, and then the profile's home.
+  keepWorks(on) {
+    this.setState({ switchOpen: false });
+    this.acctReq(on ? 'Switching on…' : 'Switching off…', (s) => ({ screen: 'home', kids: (s.kids || []).map((k) => (k.id === s.learner ? { ...k, keep: on } : k)) }));
+  }
+  // The learner's own text and the question of keeping their works, in the language of their screens.
+  noticeOf(s) {
+    const k = (s.kids || []).find((x) => x.id === s.learner), lang = s.helpLang || 'en', w = NOTICE_WORDS[lang], gist = NOTICE_GIST[k && k.teen ? 'teen' : 'child'][lang];
+    return { ...w, k, lang, gist, lines: gist.match(/[^.!?]+[.!?]+(?=\s|$)/g).map((x) => x.trim()), speak: () => this.speak({ id: 'notice', force: true, lang, text: gist }) };
+  }
+  noticeVals(s) {
+    const n = this.noticeOf(s);
+    return { ...n, av: AV(n.k ? n.k.avatar : null), lede: n.lede(n.k ? n.k.name : ''), go: () => this.setState({ screen: 'home', kids: (this.state.kids || []).map((x) => (x.id === this.state.learner ? { ...x, tell: false } : x)) }) };
+  }
+  keepVals(s) {
+    const k = (s.kids || []).find((x) => x.id === s.learner), name = k ? k.name : '', lang = s.helpLang || 'en', w = KEEP_WORDS[lang], from = s.keepFrom || 'menu', sig = from === 'signal';
+    return { av: AV(k ? k.avatar : null), asks: !sig, title: sig ? w.sigTitle : w.title, lede: (sig ? w.sigLede : w[from])(name), no: sig ? w.sigNo : from === 'menu' ? w.noMenu : w.noConfirm, yes: w.yes,
+      caption: w.caption, gist: KEEP_GIST[lang], whole: w.whole, noBtn: sig ? w.sigOk : w.noBtn, yesBtn: w.yesBtn, hasFirst: from !== 'menu', first: w.first, after: sig ? w.sigAfter : w.after,
+      // From the menu it is off already: a no changes nothing and sends nothing.
+      onNo: () => (from === 'menu' ? this.setState({ screen: 'home' }) : this.keepWorks(false)), onYes: () => this.keepWorks(true), exportFirst: () => this.exportIt(s.learner, null, true) };
   }
   // A child's profile, behind the PIN: DeactivateProfile keeps its data and its place among the three, ReactivateProfile returns it.
   offKid(id, off) {
@@ -6876,6 +7014,10 @@ class Component extends DCLogic {
       // A teen who agreed in their own profile withdraws the consent from its menu, with no PIN.
       ownWithdraw: kidHere && (s.kids || []).some((k) => k.id === s.learner && k.self && !k.off),
       withdraw: () => this.setState({ ...SHUT, stDel: { kind: 'withdraw', id: s.learner, step: 'ask' } }),
+      // The learner's own text, and the teen's switch of keeping their works: on, by the screen that asks; off, at once.
+      hasNotice: kidHere, openNotice: () => this.setState({ ...SHUT, legal: 'notice' }),
+      ...((on) => ({ keepOn: String(on), keepBg: on ? '#248A3D' : '#D1D1D6', keepRing: on ? 'none' : 'inset 0 0 0 1px #8E8E93', keepX: on ? 21 : 3,
+        toggleKeep: () => (on ? this.keepWorks(false) : this.setState({ ...SHUT, screen: 'keep', keepFrom: 'menu' })) }))((s.kids || []).some((k) => k.id === s.learner && k.keep)),
       exportOwn: () => { this.setState(SHUT); this.exportIt(s.learner, null, true); },
       // The menu's views: its first, and Hints, Help and the PIN inside it, each with a way back to it.
       menuName: { help: helpWords(s, kidHere).title, pin: 'For grown-ups' }[s.menuView] || 'Profile',
@@ -7027,7 +7169,8 @@ class Component extends DCLogic {
           g('Voice', [sw('Read the tutor’s words aloud', form.voice, set('voice', !form.voice))].concat(form.voice
             ? [seg('Speed', [['Normal', form.speed === 'normal', set('speed', 'normal')], ['Slow', form.speed === 'slow', set('speed', 'slow')]])] : []),
           'A voice of this ' + dev + ' reads the words: choose it in This device. With a screen reader, turn this off.'),
-          g('Works', [sw('Keep works on the server', form.keep, set('keep', !form.keep))],
+          child && who.self ? g('Works', [info(who.name + ' decides about keeping works', who.keep ? 'Kept on the server as well, by ' + who.name + '’s own consent.' : 'Off: ' + who.name + '’s works are only on the device.', ST_ICON.person, '#8E8E93')], 'From the age of digital consent in their country, a learner decides this in their own menu, with no PIN.')
+          : g('Works', [sw('Keep works on the server', form.keep, set('keep', !form.keep))],
             form.keep ? 'This profile’s works are kept on the server as well, by the consent given.' : 'Off: this profile’s works are only on this ' + dev + '. Turning it on asks for your consent first.'),
           // A share each, its bar the accent's, red at a cap; and the hour it renews, by this device's clock.
           g('Tutor time', [{ ...R, isBar: true, label: 'This profile', value: '20% used', pct: 20, fill: '#0071E3' },
@@ -7176,9 +7319,9 @@ class Component extends DCLogic {
       own: { av: true, title: name + '’s profile is deactivated', line: 'Since ' + off.at + ', no learning and no tutor; nothing is lost. A grown-up reactivates it with the PIN. You agreed yourself, so you may export your profile, or withdraw your consent, which deletes it.',
         btns: [['Export my profile', 'blue', () => this.exportIt(d.id, d)], ['Withdraw my consent', 'warn', () => set({ kind: 'withdraw' })],
           ['A grown-up: reactivate or delete', 'link', () => this.setState({ stDel: null, pinOpen: true, pin: '', pinFor: 'off', pinKid: k.id })], ['Cancel', 'plain', cancel]] },
-      // Export first, only of a teen who agreed themselves: where a parent consented, api gives the export to the grown-up alone.
-      withdraw: { title: 'Withdraw your consent, ' + name + '?', line: 'Your profile and everything of it are deleted on every device.' + (d.saved || !(k && k.self) ? '' : ' Export it first to keep your work.'),
-        btns: [['Withdraw', 'red', () => this.deleteKid(k.id, 'Withdrawing the consent…')], ...(k && k.self ? [first] : []), ['Cancel', 'plain', cancel]] },
+      // Export first, also of a teen whose parent consented and who decides now: api gives them their own profile's export.
+      withdraw: { title: 'Withdraw your consent, ' + name + '?', line: 'Your profile and everything of it are deleted on every device.' + (d.saved ? '' : ' Export it first to keep your work.'),
+        btns: [['Withdraw', 'red', () => this.deleteKid(k.id, 'Withdrawing the consent…')], first, ['Cancel', 'plain', cancel]] },
       'acct-off': { title: 'Deactivate the account?', line: 'No one learns in it and the tutor is off, on every device. Every profile and its data are kept: after signing in, Reactivate brings it back. Unless you reactivate it, it is deleted on ' + OFF_DUE + '.',
         btns: [['Deactivate', 'orange', () => set({ step: 'signin' })], first, ['Cancel', 'plain', cancel]],
         fresh: fresh('deactivate the account'), google: () => this.offAccount(true) },
@@ -7399,7 +7542,7 @@ class Component extends DCLogic {
     const btn = (x) => ({ bg: x ? '#0071E3' : 'rgba(118,118,128,0.16)', fg: x ? '#FFFFFF' : '#8E8E93' });
     // Sixteen characters of Crockford's base32 in four groups, as api's codes are (R34 api); synthetic.
     const CODE = 'N7VA-K2QM-9XB4-ZD3H';
-    const legal = s.legal ? LEGAL[s.legal] : LEGAL.terms;
+    const legal = LEGAL[s.legal] || LEGAL.terms;
 
     const lay = (on) => ({ on, bg: on ? 'rgba(0,113,227,0.06)' : '#FFFFFF', sh: on ? 'inset 0 0 0 2px #0071E3' : 'inset 0 0 0 1px rgba(0,0,0,0.10)' });
 
@@ -7555,7 +7698,10 @@ class Component extends DCLogic {
       toggle18: () => this.setState({ ok18: !this.state.ok18 }), toggleTerms: () => this.setState({ okTerms: !this.state.okTerms }),
       createOff: !(s.ok18 && s.okTerms), createBtn: btnD(s.ok18 && s.okTerms),
       createAccount: () => { if (this.state.ok18 && this.state.okTerms) this.setState({ screen: 'owner' }); },
-      legalShow: !!s.legal, legal: { region: legal.head === 'THE GIST' ? 'The gist of the ' + legal.title : 'The standard', title: legal.title, ver: legal.ver, gist: legal.gist, next: legal.next, hasNext: !!legal.next, head: legal.head, foot: legal.foot },
+      legalShow: !!s.legal, legal: { region: legal.head === 'THE GIST' ? 'The gist of the ' + legal.title : 'The standard', title: legal.title, ver: legal.ver, gist: legal.gist, next: legal.next, hasNext: !!legal.next, head: legal.head, foot: legal.foot,
+        voiced: false, footLine: 'The English text is the one in force.', footBtn: 'Read the full text',
+        // A learner's own text, from their menu: read aloud, in the language of their screens.
+        ...(s.legal === 'notice' ? ((n) => ({ region: n.region, title: n.title, ver: n.ver, gist: n.lines.join('\n'), next: '', hasNext: false, head: n.head, foot: true, voiced: true, read: n.read, speak: n.speak, footLine: n.foot, footBtn: n.footBtn }))(this.noticeOf(s)) : {}) },
       openAccess: () => this.setState({ legal: 'access', helpOpen: false }),
 
       // The owner's profile: a made-up name, the country and an avatar of the set; the avatar may stay unchosen (R98).
@@ -7603,13 +7749,15 @@ class Component extends DCLogic {
             : off ? (pinned ? this.setState({ pinOpen: true, pin: '', pinFor: 'off', pinKid: p.id }) : this.setState({ stDel: { kind: 'own', id: p.id, step: 'ask' } }))
             : closed ? this.setState({ pinOpen: true, pin: '', pinFor: 'age', pinKid: p.id })
             : p.own ? this.setState({ learner: p.id, screen: 'own', ocLoading: false, chat: [] })
-            : this.setState({ learner: p.id, screen: 'home', chat: [] })) };
+            // The first time a child's profile opens, and once more at a new version of their text: the text first.
+            : this.setState({ learner: p.id, screen: p.tell ? 'notice' : 'home', chat: [] })) };
       }),
       // "Add a learner": behind the PIN once it is set, its first step setting it while it is not.
       openAdd: () => (this.state.pinSet ? this.setState({ pinOpen: true, pin: '', pinFor: 'add' }) : this.startAdd('who')),
       pinWhyLine: s.pinFor === 'add' ? 'To add a learner.' : s.pinFor === 'age' ? ((k) => 'To give ' + (k ? k.name : 'the learner') + '’s age again.')(kids.find((x) => x.id === s.pinKid)) : s.pinFor === 'off' ? ((k) => (k ? 'To open ' + k.name + '’s deactivated profile.' : 'To open a deactivated profile.'))(kids.find((x) => x.id === s.pinKid)) : 'Your profile opens with the grown-ups’ PIN while children learn on this ' + this.devName() + '.',
       isAdd: s.screen === 'add' && !!s.add, ad: this.addVals(s), aq: this.aqVals(s), ex: this.exVals(s),
       isOwnConsent: s.screen === 'own', oc: this.ownConsentVals(s),
+      isNotice: s.screen === 'notice', nw: this.noticeVals(s), isKeep: s.screen === 'keep', kw: this.keepVals(s),
       // A deactivated account, after sign-in: Reactivate and the deletion by a fresh sign-in; a teen who agreed themselves withdraws here too.
       isOff: s.screen === 'off',
       off: { line: 'Since ' + OFF_AT + ', no one learns in it and the tutor is off, on every device. Every profile and its data are kept. Unless you reactivate it, it is deleted on ' + OFF_DUE + '.',

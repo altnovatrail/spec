@@ -367,6 +367,16 @@ export declare type Profile = Message<"novatrail.api.v1.Profile"> & {
    * @generated from field: bool answer_by_tap = 21;
    */
   answerByTap: boolean;
+
+  /**
+   * Who switched the storage of the profile's works on, the giver of its consent by
+   * `storage-consent`: `CONSENT_GIVER_UNSPECIFIED` while the storage is off. Where the learner gave
+   * their own consent and another person is named here, `app` asks the learner whether to keep it
+   * before their next work, and puts no work until the answer.
+   *
+   * @generated from field: novatrail.api.v1.ConsentGiver work_storage_giver = 22;
+   */
+  workStorageGiver: ConsentGiver;
 };
 
 /**
@@ -1598,8 +1608,8 @@ export declare type ExportProfileRequest = Message<"novatrail.api.v1.ExportProfi
 
   /**
    * Whose action it is: `ACTION_ADULT`, or `ACTION_LEARNING` at a profile whose learner gave their
-   * own consent. `ACTION_UNSPECIFIED` is read as `ACTION_ADULT`: a request of a build before the
-   * field was there names none.
+   * own consent or that waits for it. `ACTION_UNSPECIFIED` is read as `ACTION_ADULT`: a request of a
+   * build before the field was there names none.
    *
    * @generated from field: novatrail.api.v1.Action action = 2;
    */
@@ -2767,10 +2777,11 @@ export declare const AccountService: GenService<{
   },
   /**
    * The part of a profile's export that `api` holds, by an action of an adult with the right
-   * `can_manage`, with no fresh sign-in, and at a profile whose learner gave their own consent, by
-   * the learner's learning request with the right `can_learn` too. `app` makes the file of
-   * the export of it, of what the device holds and of the stored works its profile's file names,
-   * each by `WorkService.GetWork`. It goes on a deactivated account or profile too. Refusals:
+   * `can_manage`, with no fresh sign-in, and at a profile whose learner gave their own consent, or
+   * that waits for it, `CONSENT_NEED_OWN`, by the learner's learning request with the right
+   * `can_learn` too: a learner who may withdraw a parent's consent takes their copy first. `app`
+   * makes the file of the export of it, of what the device holds and of the stored works its
+   * profile's file names, each by `WorkService.GetWork`. It goes on a deactivated account or profile too. Refusals:
    * `CAUSE_NO_PROFILE` and `CAUSE_ADULT_NEEDED`.
    *
    * @generated from rpc novatrail.api.v1.AccountService.ExportProfile

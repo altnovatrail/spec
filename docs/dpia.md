@@ -110,6 +110,7 @@ Besides, the DPIA is reviewed before the beta, before the public launch and at l
 | 77 | 2026-12-23 | grown-up mode sends the strokes' points with neither the order nor the direction of writing, the condition before the first child met; at a child's fourth wrong answer the tutor's panel opens by itself, and the work goes then for the last hint under "Questions only" too, by the same route; no new data; risks as they were | — |
 | 78 | 2026-12-23 | the Check asks no third model when the second judged nothing and is sure of what it could not read; risk 21 as it was | — |
 | 79 | 2026-12-23 | the drafts of the next version of every text for adults, the family and the child, checked against the code: `app` has no problem report in a child's profile and asks no consent anew for a new version of a text — measures 3 and 17, two conditions before the first child; no new data; risks as they were | — |
+| 80 | 2026-12-23 | the learner's own text, a teenager's choice on storing their works and their copy before a withdrawal settled, not built yet; the notice at 18 waits for П-31; no new data; risks as they were | — |
 
 ## 2. The need for a DPIA
 
@@ -350,7 +351,7 @@ The first child comes when all of this is done:
 - zero data retention is approved at OpenAI and Anthropic — the author's step;
 - the texts for adults, for the family and for the child, with the retention policy, written and in force, and with them version 2 of the policy, with US consumer rights and a translation into Russian;
 - the table of the age of digital consent by country — done: part `consent-age/`, and `api` computes the category from it (Д174);
-- for a child from the USA — the analysis of state laws — done, in the privacy document; version 2 of the policy — done; the order for a breach, `BREACH.md` of `infra`, and the procedure for answering requests, `DATA-REQUESTS.md` of `infra`, — written; what remains — the screens of `app` (Д201, Д204) and the addenda to the processor agreements (П-30);
+- for a child from the USA — the analysis of state laws — done, in the privacy document; version 2 of the policy — done; the order for a breach, `BREACH.md` of `infra`, and the procedure for answering requests, `DATA-REQUESTS.md` of `infra`, — written; what remains — the screens of `app` (Д201, Д204), the notice at 18 before a learner turns 18 (Д392; П-31), and the addenda to the processor agreements (П-30);
 - the operator's mail is no longer a condition: it stays Gmail for families too, and the author accepted risk 18;
 - `api` and `app` have taken version 2 of the part `legal/`, the translation and a teenager's withdrawal of the parent's consent — with a tag of the 0.15 line (Д203 and Д204);
 - the check of this DPIA against the elements of the assessment of Connecticut (§42-529b), Colorado (§6-1-1309.5) and Montana — done: the assessments of the three states below (version 16 in the log);

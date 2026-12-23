@@ -496,10 +496,11 @@ type AccountServiceClient interface {
 	// key: it repeats by the account's state.
 	DeleteAccount(context.Context, *v1.DeleteAccountRequest) (*v1.DeleteAccountResponse, error)
 	// The part of a profile's export that `api` holds, by an action of an adult with the right
-	// `can_manage`, with no fresh sign-in, and at a profile whose learner gave their own consent, by
-	// the learner's learning request with the right `can_learn` too. `app` makes the file of
-	// the export of it, of what the device holds and of the stored works its profile's file names,
-	// each by `WorkService.GetWork`. It goes on a deactivated account or profile too. Refusals:
+	// `can_manage`, with no fresh sign-in, and at a profile whose learner gave their own consent, or
+	// that waits for it, `CONSENT_NEED_OWN`, by the learner's learning request with the right
+	// `can_learn` too: a learner who may withdraw a parent's consent takes their copy first. `app`
+	// makes the file of the export of it, of what the device holds and of the stored works its
+	// profile's file names, each by `WorkService.GetWork`. It goes on a deactivated account or profile too. Refusals:
 	// `CAUSE_NO_PROFILE` and `CAUSE_ADULT_NEEDED`.
 	ExportProfile(context.Context, *v1.ExportProfileRequest) (*v1.ExportProfileResponse, error)
 	// The part of the account's export that `api` holds: the fields of the account and the parts of
@@ -736,10 +737,11 @@ type AccountServiceHandler interface {
 	// key: it repeats by the account's state.
 	DeleteAccount(context.Context, *v1.DeleteAccountRequest) (*v1.DeleteAccountResponse, error)
 	// The part of a profile's export that `api` holds, by an action of an adult with the right
-	// `can_manage`, with no fresh sign-in, and at a profile whose learner gave their own consent, by
-	// the learner's learning request with the right `can_learn` too. `app` makes the file of
-	// the export of it, of what the device holds and of the stored works its profile's file names,
-	// each by `WorkService.GetWork`. It goes on a deactivated account or profile too. Refusals:
+	// `can_manage`, with no fresh sign-in, and at a profile whose learner gave their own consent, or
+	// that waits for it, `CONSENT_NEED_OWN`, by the learner's learning request with the right
+	// `can_learn` too: a learner who may withdraw a parent's consent takes their copy first. `app`
+	// makes the file of the export of it, of what the device holds and of the stored works its
+	// profile's file names, each by `WorkService.GetWork`. It goes on a deactivated account or profile too. Refusals:
 	// `CAUSE_NO_PROFILE` and `CAUSE_ADULT_NEEDED`.
 	ExportProfile(context.Context, *v1.ExportProfileRequest) (*v1.ExportProfileResponse, error)
 	// The part of the account's export that `api` holds: the fields of the account and the parts of

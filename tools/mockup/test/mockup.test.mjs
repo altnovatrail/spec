@@ -335,11 +335,47 @@ test("the age given again: a shut profile past the PIN, Settings' row, and a tee
 
   const teen = await drawState("teen-confirm-withdraw", "ipad");
   const tc = teen.app.find("Main")[0].comp;
-  assert.ok(!/Export/.test(teen.doc.querySelector('[role="alertdialog"]').textContent), "a parent consented: the export is the grown-up's");
+  assert.match(teen.doc.querySelector('[role="alertdialog"]').textContent, /Export first/, "a parent consented: the teen still takes a copy first");
   teen.app.vals("Main").aq.yes();
   teen.app.settle();
   assert.deepEqual([tc.state.kids.map((k) => k.name), tc.state.screen], [["Comet", "Juniper"], "who"], "the withdrawal deletes Pebble's profile");
   await close(teen.doc);
+});
+
+// The learner's own text and a teen's decision on keeping their works: the text shown once, the refusal first and the only filled button,
+// nothing ticked, a no of the menu that changes nothing, and after a parent's consent a no that switches the storage off.
+test("a learner's own text opens once, and a teen decides on keeping their works, No first", async () => {
+  const close = async (d) => (d.defaultView.close(), await new Promise((resolve) => setImmediate(resolve)));
+  const first = await drawState("notice-child", "phone"), fc = first.app.find("Main")[0].comp, fv = () => first.app.vals("Main");
+  assert.ok(first.doc.body.textContent.includes("The tutor is an AI: a computer program, not a person."));
+  fv().nw.go();
+  assert.equal(fc.state.screen, "home");
+  fv().switchLearner();
+  fv().profiles.find((p) => p.name === "Comet").pick();
+  assert.equal(fc.state.screen, "home", "the text is not shown a second time");
+  await close(first.doc);
+
+  const pebble = (c) => c.state.kids.find((k) => k.name === "Pebble");
+  const ask = await drawState("teen-keep", "ipad"), ac = ask.app.find("Main")[0].comp;
+  const card = ask.doc.querySelector('[aria-label="Keep your works on our server?"]');
+  const caps = [...card.querySelectorAll("button")].map((b) => b.textContent.trim());
+  assert.ok(caps.indexOf("No, don’t keep them") >= 0 && caps.indexOf("No, don’t keep them") < caps.indexOf("Yes, keep them"), "No stands first");
+  assert.equal(card.querySelectorAll('input, [role="checkbox"], [role="switch"]').length, 0, "nothing to untick");
+  assert.ok(!caps.includes("Export my profile first"), "nothing is on the server yet");
+  ask.app.vals("Main").kw.onNo();
+  assert.deepEqual([ac.state.screen, !!pebble(ac).keep, ac.state.acctBusy], ["home", false, null], "a no from the menu sends nothing");
+  await close(ask.doc);
+
+  for (const state of ["teen-confirm-keep", "teen-keep-signal"]) {
+    const was = await drawState(state, "ipad"), wc = was.app.find("Main")[0].comp;
+    assert.equal(pebble(wc).keep, true, state + ": nothing is erased before the answer");
+    assert.ok(was.doc.body.textContent.includes("Export my profile first"), state + ": the copy first");
+    assert.equal(was.doc.body.textContent.includes("Yes, keep them"), state === "teen-confirm-keep", state + ": a signal is a no, with no question");
+    was.app.vals("Main").kw.onNo();
+    was.app.settle();
+    assert.deepEqual([wc.state.screen, pebble(wc).keep], ["home", false], state);
+    await close(was.doc);
+  }
 });
 
 // Deactivation: a child's profile behind the PIN keeps its place and comes back as it was; the account by a fresh sign-in, its

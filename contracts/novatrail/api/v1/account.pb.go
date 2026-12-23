@@ -943,9 +943,14 @@ type Profile struct {
 	Deactivation *Deactivation `protobuf:"bytes,20,opt,name=deactivation,proto3" json:"deactivation,omitempty"`
 	// Whether every task of a module with answer options is answered by a tap alone, with no writing:
 	// an adult turns it on in the section for adults. False on a new profile. It goes to no AI.
-	AnswerByTap   bool `protobuf:"varint,21,opt,name=answer_by_tap,json=answerByTap,proto3" json:"answer_by_tap,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	AnswerByTap bool `protobuf:"varint,21,opt,name=answer_by_tap,json=answerByTap,proto3" json:"answer_by_tap,omitempty"`
+	// Who switched the storage of the profile's works on, the giver of its consent by
+	// `storage-consent`: `CONSENT_GIVER_UNSPECIFIED` while the storage is off. Where the learner gave
+	// their own consent and another person is named here, `app` asks the learner whether to keep it
+	// before their next work, and puts no work until the answer.
+	WorkStorageGiver ConsentGiver `protobuf:"varint,22,opt,name=work_storage_giver,json=workStorageGiver,proto3,enum=novatrail.api.v1.ConsentGiver" json:"work_storage_giver,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *Profile) Reset() {
@@ -1123,6 +1128,13 @@ func (x *Profile) GetAnswerByTap() bool {
 		return x.AnswerByTap
 	}
 	return false
+}
+
+func (x *Profile) GetWorkStorageGiver() ConsentGiver {
+	if x != nil {
+		return x.WorkStorageGiver
+	}
+	return ConsentGiver_CONSENT_GIVER_UNSPECIFIED
 }
 
 // The consent of a profile.
@@ -3558,8 +3570,8 @@ type ExportProfileRequest struct {
 	// The profile.
 	ProfileId string `protobuf:"bytes,1,opt,name=profile_id,json=profileId,proto3" json:"profile_id,omitempty"`
 	// Whose action it is: `ACTION_ADULT`, or `ACTION_LEARNING` at a profile whose learner gave their
-	// own consent. `ACTION_UNSPECIFIED` is read as `ACTION_ADULT`: a request of a build before the
-	// field was there names none.
+	// own consent or that waits for it. `ACTION_UNSPECIFIED` is read as `ACTION_ADULT`: a request of a
+	// build before the field was there names none.
 	Action        Action `protobuf:"varint,2,opt,name=action,proto3,enum=novatrail.api.v1.Action" json:"action,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -4580,7 +4592,7 @@ const file_novatrail_api_v1_account_proto_rawDesc = "" +
 	"\fdeactivation\x18\x05 \x01(\v2\x1e.novatrail.api.v1.DeactivationR\fdeactivation\"\x90\x01\n" +
 	"\fDeactivation\x12A\n" +
 	"\x0edeactivated_at\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampR\rdeactivatedAt\x12=\n" +
-	"\fdeletion_due\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\vdeletionDue\"\xf5\a\n" +
+	"\fdeletion_due\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\vdeletionDue\"\xc3\b\n" +
 	"\aProfile\x12\x1d\n" +
 	"\n" +
 	"profile_id\x18\x01 \x01(\tR\tprofileId\x12\x14\n" +
@@ -4604,7 +4616,8 @@ const file_novatrail_api_v1_account_proto_rawDesc = "" +
 	"\x04goal\x18\x12 \x01(\v2\x16.novatrail.api.v1.GoalR\x04goal\x126\n" +
 	"\tgoal_ends\x18\x13 \x03(\v2\x19.novatrail.api.v1.GoalEndR\bgoalEnds\x12B\n" +
 	"\fdeactivation\x18\x14 \x01(\v2\x1e.novatrail.api.v1.DeactivationR\fdeactivation\x12\"\n" +
-	"\ranswer_by_tap\x18\x15 \x01(\bR\vanswerByTapB\x15\n" +
+	"\ranswer_by_tap\x18\x15 \x01(\bR\vanswerByTap\x12L\n" +
+	"\x12work_storage_giver\x18\x16 \x01(\x0e2\x1e.novatrail.api.v1.ConsentGiverR\x10workStorageGiverB\x15\n" +
 	"\x13_interface_languageB\b\n" +
 	"\x06_grade\"\xec\x01\n" +
 	"\x0eProfileConsent\x124\n" +
@@ -5020,121 +5033,122 @@ var file_novatrail_api_v1_account_proto_depIdxs = []int32{
 	84, // 14: novatrail.api.v1.Profile.goal:type_name -> novatrail.api.v1.Goal
 	85, // 15: novatrail.api.v1.Profile.goal_ends:type_name -> novatrail.api.v1.GoalEnd
 	14, // 16: novatrail.api.v1.Profile.deactivation:type_name -> novatrail.api.v1.Deactivation
-	1,  // 17: novatrail.api.v1.ProfileConsent.giver:type_name -> novatrail.api.v1.ConsentGiver
-	2,  // 18: novatrail.api.v1.ProfileConsent.need:type_name -> novatrail.api.v1.ConsentNeed
-	20, // 19: novatrail.api.v1.ProfileConsent.waiting:type_name -> novatrail.api.v1.ChildConsent
-	0,  // 20: novatrail.api.v1.ProfileConsent.method:type_name -> novatrail.api.v1.ConsentMethod
-	18, // 21: novatrail.api.v1.PresentationStyle.voicing:type_name -> novatrail.api.v1.Voicing
-	3,  // 22: novatrail.api.v1.Voicing.speed:type_name -> novatrail.api.v1.VoicingSpeed
-	18, // 23: novatrail.api.v1.ProfileSettings.voicing:type_name -> novatrail.api.v1.Voicing
-	4,  // 24: novatrail.api.v1.ProfileSettings.default_mode:type_name -> novatrail.api.v1.Mode
-	5,  // 25: novatrail.api.v1.ProfileSettings.hint_mode:type_name -> novatrail.api.v1.HintMode
-	7,  // 26: novatrail.api.v1.ChildConsent.state:type_name -> novatrail.api.v1.ConsentState
-	1,  // 27: novatrail.api.v1.ChildConsent.giver:type_name -> novatrail.api.v1.ConsentGiver
-	6,  // 28: novatrail.api.v1.ChildConsent.form:type_name -> novatrail.api.v1.FormState
-	0,  // 29: novatrail.api.v1.ChildConsent.method:type_name -> novatrail.api.v1.ConsentMethod
-	27, // 30: novatrail.api.v1.VerifyPinResponse.check:type_name -> novatrail.api.v1.PinCheck
-	27, // 31: novatrail.api.v1.ChangePinResponse.check:type_name -> novatrail.api.v1.PinCheck
-	81, // 32: novatrail.api.v1.PinCheck.locked_until:type_name -> google.protobuf.Timestamp
-	19, // 33: novatrail.api.v1.CreateOwnerProfileRequest.settings:type_name -> novatrail.api.v1.ProfileSettings
-	15, // 34: novatrail.api.v1.CreateOwnerProfileResponse.profile:type_name -> novatrail.api.v1.Profile
-	80, // 35: novatrail.api.v1.RequestChildConsentRequest.parent_consent_text:type_name -> novatrail.api.v1.LegalTextRef
-	20, // 36: novatrail.api.v1.RequestChildConsentResponse.consent:type_name -> novatrail.api.v1.ChildConsent
-	20, // 37: novatrail.api.v1.SendConsentFormResponse.consent:type_name -> novatrail.api.v1.ChildConsent
-	19, // 38: novatrail.api.v1.CreateChildProfileRequest.settings:type_name -> novatrail.api.v1.ProfileSettings
-	15, // 39: novatrail.api.v1.CreateChildProfileResponse.profile:type_name -> novatrail.api.v1.Profile
-	80, // 40: novatrail.api.v1.GiveOwnConsentRequest.text:type_name -> novatrail.api.v1.LegalTextRef
-	15, // 41: novatrail.api.v1.GiveOwnConsentResponse.profile:type_name -> novatrail.api.v1.Profile
-	80, // 42: novatrail.api.v1.RestateAgeRequest.parent_consent_text:type_name -> novatrail.api.v1.LegalTextRef
-	15, // 43: novatrail.api.v1.RestateAgeResponse.profile:type_name -> novatrail.api.v1.Profile
-	19, // 44: novatrail.api.v1.UpdateProfileRequest.settings:type_name -> novatrail.api.v1.ProfileSettings
-	15, // 45: novatrail.api.v1.UpdateProfileResponse.profile:type_name -> novatrail.api.v1.Profile
-	18, // 46: novatrail.api.v1.SetVoicingRequest.voicing:type_name -> novatrail.api.v1.Voicing
-	15, // 47: novatrail.api.v1.SetVoicingResponse.profile:type_name -> novatrail.api.v1.Profile
-	5,  // 48: novatrail.api.v1.SetHintModeRequest.hint_mode:type_name -> novatrail.api.v1.HintMode
-	15, // 49: novatrail.api.v1.SetHintModeResponse.profile:type_name -> novatrail.api.v1.Profile
-	84, // 50: novatrail.api.v1.SetGoalRequest.goal:type_name -> novatrail.api.v1.Goal
-	15, // 51: novatrail.api.v1.SetGoalResponse.profile:type_name -> novatrail.api.v1.Profile
-	86, // 52: novatrail.api.v1.SetWorkStorageRequest.action:type_name -> novatrail.api.v1.Action
-	80, // 53: novatrail.api.v1.SetWorkStorageRequest.text:type_name -> novatrail.api.v1.LegalTextRef
-	15, // 54: novatrail.api.v1.SetWorkStorageResponse.profile:type_name -> novatrail.api.v1.Profile
-	86, // 55: novatrail.api.v1.ExportProfileRequest.action:type_name -> novatrail.api.v1.Action
-	87, // 56: novatrail.api.v1.CheckOwnKeyRequest.own_key:type_name -> novatrail.api.v1.OwnKey
-	8,  // 57: novatrail.api.v1.CheckOwnKeyResponse.check:type_name -> novatrail.api.v1.OwnKeyCheck
-	88, // 58: novatrail.api.v1.CheckOwnKeyResponse.outcome:type_name -> novatrail.api.v1.Outcome
-	68, // 59: novatrail.api.v1.ListOwnKeyProvidersResponse.providers:type_name -> novatrail.api.v1.OwnKeyProvider
-	86, // 60: novatrail.api.v1.GetQuotaRequest.action:type_name -> novatrail.api.v1.Action
-	71, // 61: novatrail.api.v1.GetQuotaResponse.share:type_name -> novatrail.api.v1.QuotaShare
-	81, // 62: novatrail.api.v1.QuotaShare.next_family_day:type_name -> google.protobuf.Timestamp
-	13, // 63: novatrail.api.v1.DeactivateAccountResponse.account:type_name -> novatrail.api.v1.Account
-	13, // 64: novatrail.api.v1.ReactivateAccountResponse.account:type_name -> novatrail.api.v1.Account
-	15, // 65: novatrail.api.v1.DeactivateProfileResponse.profile:type_name -> novatrail.api.v1.Profile
-	15, // 66: novatrail.api.v1.ReactivateProfileResponse.profile:type_name -> novatrail.api.v1.Profile
-	9,  // 67: novatrail.api.v1.AccountService.GetAccount:input_type -> novatrail.api.v1.GetAccountRequest
-	11, // 68: novatrail.api.v1.AccountService.CreateAccount:input_type -> novatrail.api.v1.CreateAccountRequest
-	21, // 69: novatrail.api.v1.AccountService.SetPin:input_type -> novatrail.api.v1.SetPinRequest
-	23, // 70: novatrail.api.v1.AccountService.VerifyPin:input_type -> novatrail.api.v1.VerifyPinRequest
-	25, // 71: novatrail.api.v1.AccountService.ChangePin:input_type -> novatrail.api.v1.ChangePinRequest
-	28, // 72: novatrail.api.v1.AccountService.ResetPin:input_type -> novatrail.api.v1.ResetPinRequest
-	30, // 73: novatrail.api.v1.AccountService.CreateOwnerProfile:input_type -> novatrail.api.v1.CreateOwnerProfileRequest
-	32, // 74: novatrail.api.v1.AccountService.RequestChildConsent:input_type -> novatrail.api.v1.RequestChildConsentRequest
-	34, // 75: novatrail.api.v1.AccountService.SendConsentForm:input_type -> novatrail.api.v1.SendConsentFormRequest
-	36, // 76: novatrail.api.v1.AccountService.CancelChildConsent:input_type -> novatrail.api.v1.CancelChildConsentRequest
-	38, // 77: novatrail.api.v1.AccountService.CreateChildProfile:input_type -> novatrail.api.v1.CreateChildProfileRequest
-	40, // 78: novatrail.api.v1.AccountService.GiveOwnConsent:input_type -> novatrail.api.v1.GiveOwnConsentRequest
-	42, // 79: novatrail.api.v1.AccountService.WithdrawOwnConsent:input_type -> novatrail.api.v1.WithdrawOwnConsentRequest
-	44, // 80: novatrail.api.v1.AccountService.RestateAge:input_type -> novatrail.api.v1.RestateAgeRequest
-	46, // 81: novatrail.api.v1.AccountService.UpdateProfile:input_type -> novatrail.api.v1.UpdateProfileRequest
-	48, // 82: novatrail.api.v1.AccountService.SetVoicing:input_type -> novatrail.api.v1.SetVoicingRequest
-	50, // 83: novatrail.api.v1.AccountService.SetHintMode:input_type -> novatrail.api.v1.SetHintModeRequest
-	52, // 84: novatrail.api.v1.AccountService.SetGoal:input_type -> novatrail.api.v1.SetGoalRequest
-	54, // 85: novatrail.api.v1.AccountService.SetWorkStorage:input_type -> novatrail.api.v1.SetWorkStorageRequest
-	56, // 86: novatrail.api.v1.AccountService.DeleteProfile:input_type -> novatrail.api.v1.DeleteProfileRequest
-	58, // 87: novatrail.api.v1.AccountService.DeleteAccount:input_type -> novatrail.api.v1.DeleteAccountRequest
-	60, // 88: novatrail.api.v1.AccountService.ExportProfile:input_type -> novatrail.api.v1.ExportProfileRequest
-	62, // 89: novatrail.api.v1.AccountService.ExportAccount:input_type -> novatrail.api.v1.ExportAccountRequest
-	64, // 90: novatrail.api.v1.AccountService.CheckOwnKey:input_type -> novatrail.api.v1.CheckOwnKeyRequest
-	66, // 91: novatrail.api.v1.AccountService.ListOwnKeyProviders:input_type -> novatrail.api.v1.ListOwnKeyProvidersRequest
-	69, // 92: novatrail.api.v1.AccountService.GetQuota:input_type -> novatrail.api.v1.GetQuotaRequest
-	72, // 93: novatrail.api.v1.AccountService.DeactivateAccount:input_type -> novatrail.api.v1.DeactivateAccountRequest
-	74, // 94: novatrail.api.v1.AccountService.ReactivateAccount:input_type -> novatrail.api.v1.ReactivateAccountRequest
-	76, // 95: novatrail.api.v1.AccountService.DeactivateProfile:input_type -> novatrail.api.v1.DeactivateProfileRequest
-	78, // 96: novatrail.api.v1.AccountService.ReactivateProfile:input_type -> novatrail.api.v1.ReactivateProfileRequest
-	10, // 97: novatrail.api.v1.AccountService.GetAccount:output_type -> novatrail.api.v1.GetAccountResponse
-	12, // 98: novatrail.api.v1.AccountService.CreateAccount:output_type -> novatrail.api.v1.CreateAccountResponse
-	22, // 99: novatrail.api.v1.AccountService.SetPin:output_type -> novatrail.api.v1.SetPinResponse
-	24, // 100: novatrail.api.v1.AccountService.VerifyPin:output_type -> novatrail.api.v1.VerifyPinResponse
-	26, // 101: novatrail.api.v1.AccountService.ChangePin:output_type -> novatrail.api.v1.ChangePinResponse
-	29, // 102: novatrail.api.v1.AccountService.ResetPin:output_type -> novatrail.api.v1.ResetPinResponse
-	31, // 103: novatrail.api.v1.AccountService.CreateOwnerProfile:output_type -> novatrail.api.v1.CreateOwnerProfileResponse
-	33, // 104: novatrail.api.v1.AccountService.RequestChildConsent:output_type -> novatrail.api.v1.RequestChildConsentResponse
-	35, // 105: novatrail.api.v1.AccountService.SendConsentForm:output_type -> novatrail.api.v1.SendConsentFormResponse
-	37, // 106: novatrail.api.v1.AccountService.CancelChildConsent:output_type -> novatrail.api.v1.CancelChildConsentResponse
-	39, // 107: novatrail.api.v1.AccountService.CreateChildProfile:output_type -> novatrail.api.v1.CreateChildProfileResponse
-	41, // 108: novatrail.api.v1.AccountService.GiveOwnConsent:output_type -> novatrail.api.v1.GiveOwnConsentResponse
-	43, // 109: novatrail.api.v1.AccountService.WithdrawOwnConsent:output_type -> novatrail.api.v1.WithdrawOwnConsentResponse
-	45, // 110: novatrail.api.v1.AccountService.RestateAge:output_type -> novatrail.api.v1.RestateAgeResponse
-	47, // 111: novatrail.api.v1.AccountService.UpdateProfile:output_type -> novatrail.api.v1.UpdateProfileResponse
-	49, // 112: novatrail.api.v1.AccountService.SetVoicing:output_type -> novatrail.api.v1.SetVoicingResponse
-	51, // 113: novatrail.api.v1.AccountService.SetHintMode:output_type -> novatrail.api.v1.SetHintModeResponse
-	53, // 114: novatrail.api.v1.AccountService.SetGoal:output_type -> novatrail.api.v1.SetGoalResponse
-	55, // 115: novatrail.api.v1.AccountService.SetWorkStorage:output_type -> novatrail.api.v1.SetWorkStorageResponse
-	57, // 116: novatrail.api.v1.AccountService.DeleteProfile:output_type -> novatrail.api.v1.DeleteProfileResponse
-	59, // 117: novatrail.api.v1.AccountService.DeleteAccount:output_type -> novatrail.api.v1.DeleteAccountResponse
-	61, // 118: novatrail.api.v1.AccountService.ExportProfile:output_type -> novatrail.api.v1.ExportProfileResponse
-	63, // 119: novatrail.api.v1.AccountService.ExportAccount:output_type -> novatrail.api.v1.ExportAccountResponse
-	65, // 120: novatrail.api.v1.AccountService.CheckOwnKey:output_type -> novatrail.api.v1.CheckOwnKeyResponse
-	67, // 121: novatrail.api.v1.AccountService.ListOwnKeyProviders:output_type -> novatrail.api.v1.ListOwnKeyProvidersResponse
-	70, // 122: novatrail.api.v1.AccountService.GetQuota:output_type -> novatrail.api.v1.GetQuotaResponse
-	73, // 123: novatrail.api.v1.AccountService.DeactivateAccount:output_type -> novatrail.api.v1.DeactivateAccountResponse
-	75, // 124: novatrail.api.v1.AccountService.ReactivateAccount:output_type -> novatrail.api.v1.ReactivateAccountResponse
-	77, // 125: novatrail.api.v1.AccountService.DeactivateProfile:output_type -> novatrail.api.v1.DeactivateProfileResponse
-	79, // 126: novatrail.api.v1.AccountService.ReactivateProfile:output_type -> novatrail.api.v1.ReactivateProfileResponse
-	97, // [97:127] is the sub-list for method output_type
-	67, // [67:97] is the sub-list for method input_type
-	67, // [67:67] is the sub-list for extension type_name
-	67, // [67:67] is the sub-list for extension extendee
-	0,  // [0:67] is the sub-list for field type_name
+	1,  // 17: novatrail.api.v1.Profile.work_storage_giver:type_name -> novatrail.api.v1.ConsentGiver
+	1,  // 18: novatrail.api.v1.ProfileConsent.giver:type_name -> novatrail.api.v1.ConsentGiver
+	2,  // 19: novatrail.api.v1.ProfileConsent.need:type_name -> novatrail.api.v1.ConsentNeed
+	20, // 20: novatrail.api.v1.ProfileConsent.waiting:type_name -> novatrail.api.v1.ChildConsent
+	0,  // 21: novatrail.api.v1.ProfileConsent.method:type_name -> novatrail.api.v1.ConsentMethod
+	18, // 22: novatrail.api.v1.PresentationStyle.voicing:type_name -> novatrail.api.v1.Voicing
+	3,  // 23: novatrail.api.v1.Voicing.speed:type_name -> novatrail.api.v1.VoicingSpeed
+	18, // 24: novatrail.api.v1.ProfileSettings.voicing:type_name -> novatrail.api.v1.Voicing
+	4,  // 25: novatrail.api.v1.ProfileSettings.default_mode:type_name -> novatrail.api.v1.Mode
+	5,  // 26: novatrail.api.v1.ProfileSettings.hint_mode:type_name -> novatrail.api.v1.HintMode
+	7,  // 27: novatrail.api.v1.ChildConsent.state:type_name -> novatrail.api.v1.ConsentState
+	1,  // 28: novatrail.api.v1.ChildConsent.giver:type_name -> novatrail.api.v1.ConsentGiver
+	6,  // 29: novatrail.api.v1.ChildConsent.form:type_name -> novatrail.api.v1.FormState
+	0,  // 30: novatrail.api.v1.ChildConsent.method:type_name -> novatrail.api.v1.ConsentMethod
+	27, // 31: novatrail.api.v1.VerifyPinResponse.check:type_name -> novatrail.api.v1.PinCheck
+	27, // 32: novatrail.api.v1.ChangePinResponse.check:type_name -> novatrail.api.v1.PinCheck
+	81, // 33: novatrail.api.v1.PinCheck.locked_until:type_name -> google.protobuf.Timestamp
+	19, // 34: novatrail.api.v1.CreateOwnerProfileRequest.settings:type_name -> novatrail.api.v1.ProfileSettings
+	15, // 35: novatrail.api.v1.CreateOwnerProfileResponse.profile:type_name -> novatrail.api.v1.Profile
+	80, // 36: novatrail.api.v1.RequestChildConsentRequest.parent_consent_text:type_name -> novatrail.api.v1.LegalTextRef
+	20, // 37: novatrail.api.v1.RequestChildConsentResponse.consent:type_name -> novatrail.api.v1.ChildConsent
+	20, // 38: novatrail.api.v1.SendConsentFormResponse.consent:type_name -> novatrail.api.v1.ChildConsent
+	19, // 39: novatrail.api.v1.CreateChildProfileRequest.settings:type_name -> novatrail.api.v1.ProfileSettings
+	15, // 40: novatrail.api.v1.CreateChildProfileResponse.profile:type_name -> novatrail.api.v1.Profile
+	80, // 41: novatrail.api.v1.GiveOwnConsentRequest.text:type_name -> novatrail.api.v1.LegalTextRef
+	15, // 42: novatrail.api.v1.GiveOwnConsentResponse.profile:type_name -> novatrail.api.v1.Profile
+	80, // 43: novatrail.api.v1.RestateAgeRequest.parent_consent_text:type_name -> novatrail.api.v1.LegalTextRef
+	15, // 44: novatrail.api.v1.RestateAgeResponse.profile:type_name -> novatrail.api.v1.Profile
+	19, // 45: novatrail.api.v1.UpdateProfileRequest.settings:type_name -> novatrail.api.v1.ProfileSettings
+	15, // 46: novatrail.api.v1.UpdateProfileResponse.profile:type_name -> novatrail.api.v1.Profile
+	18, // 47: novatrail.api.v1.SetVoicingRequest.voicing:type_name -> novatrail.api.v1.Voicing
+	15, // 48: novatrail.api.v1.SetVoicingResponse.profile:type_name -> novatrail.api.v1.Profile
+	5,  // 49: novatrail.api.v1.SetHintModeRequest.hint_mode:type_name -> novatrail.api.v1.HintMode
+	15, // 50: novatrail.api.v1.SetHintModeResponse.profile:type_name -> novatrail.api.v1.Profile
+	84, // 51: novatrail.api.v1.SetGoalRequest.goal:type_name -> novatrail.api.v1.Goal
+	15, // 52: novatrail.api.v1.SetGoalResponse.profile:type_name -> novatrail.api.v1.Profile
+	86, // 53: novatrail.api.v1.SetWorkStorageRequest.action:type_name -> novatrail.api.v1.Action
+	80, // 54: novatrail.api.v1.SetWorkStorageRequest.text:type_name -> novatrail.api.v1.LegalTextRef
+	15, // 55: novatrail.api.v1.SetWorkStorageResponse.profile:type_name -> novatrail.api.v1.Profile
+	86, // 56: novatrail.api.v1.ExportProfileRequest.action:type_name -> novatrail.api.v1.Action
+	87, // 57: novatrail.api.v1.CheckOwnKeyRequest.own_key:type_name -> novatrail.api.v1.OwnKey
+	8,  // 58: novatrail.api.v1.CheckOwnKeyResponse.check:type_name -> novatrail.api.v1.OwnKeyCheck
+	88, // 59: novatrail.api.v1.CheckOwnKeyResponse.outcome:type_name -> novatrail.api.v1.Outcome
+	68, // 60: novatrail.api.v1.ListOwnKeyProvidersResponse.providers:type_name -> novatrail.api.v1.OwnKeyProvider
+	86, // 61: novatrail.api.v1.GetQuotaRequest.action:type_name -> novatrail.api.v1.Action
+	71, // 62: novatrail.api.v1.GetQuotaResponse.share:type_name -> novatrail.api.v1.QuotaShare
+	81, // 63: novatrail.api.v1.QuotaShare.next_family_day:type_name -> google.protobuf.Timestamp
+	13, // 64: novatrail.api.v1.DeactivateAccountResponse.account:type_name -> novatrail.api.v1.Account
+	13, // 65: novatrail.api.v1.ReactivateAccountResponse.account:type_name -> novatrail.api.v1.Account
+	15, // 66: novatrail.api.v1.DeactivateProfileResponse.profile:type_name -> novatrail.api.v1.Profile
+	15, // 67: novatrail.api.v1.ReactivateProfileResponse.profile:type_name -> novatrail.api.v1.Profile
+	9,  // 68: novatrail.api.v1.AccountService.GetAccount:input_type -> novatrail.api.v1.GetAccountRequest
+	11, // 69: novatrail.api.v1.AccountService.CreateAccount:input_type -> novatrail.api.v1.CreateAccountRequest
+	21, // 70: novatrail.api.v1.AccountService.SetPin:input_type -> novatrail.api.v1.SetPinRequest
+	23, // 71: novatrail.api.v1.AccountService.VerifyPin:input_type -> novatrail.api.v1.VerifyPinRequest
+	25, // 72: novatrail.api.v1.AccountService.ChangePin:input_type -> novatrail.api.v1.ChangePinRequest
+	28, // 73: novatrail.api.v1.AccountService.ResetPin:input_type -> novatrail.api.v1.ResetPinRequest
+	30, // 74: novatrail.api.v1.AccountService.CreateOwnerProfile:input_type -> novatrail.api.v1.CreateOwnerProfileRequest
+	32, // 75: novatrail.api.v1.AccountService.RequestChildConsent:input_type -> novatrail.api.v1.RequestChildConsentRequest
+	34, // 76: novatrail.api.v1.AccountService.SendConsentForm:input_type -> novatrail.api.v1.SendConsentFormRequest
+	36, // 77: novatrail.api.v1.AccountService.CancelChildConsent:input_type -> novatrail.api.v1.CancelChildConsentRequest
+	38, // 78: novatrail.api.v1.AccountService.CreateChildProfile:input_type -> novatrail.api.v1.CreateChildProfileRequest
+	40, // 79: novatrail.api.v1.AccountService.GiveOwnConsent:input_type -> novatrail.api.v1.GiveOwnConsentRequest
+	42, // 80: novatrail.api.v1.AccountService.WithdrawOwnConsent:input_type -> novatrail.api.v1.WithdrawOwnConsentRequest
+	44, // 81: novatrail.api.v1.AccountService.RestateAge:input_type -> novatrail.api.v1.RestateAgeRequest
+	46, // 82: novatrail.api.v1.AccountService.UpdateProfile:input_type -> novatrail.api.v1.UpdateProfileRequest
+	48, // 83: novatrail.api.v1.AccountService.SetVoicing:input_type -> novatrail.api.v1.SetVoicingRequest
+	50, // 84: novatrail.api.v1.AccountService.SetHintMode:input_type -> novatrail.api.v1.SetHintModeRequest
+	52, // 85: novatrail.api.v1.AccountService.SetGoal:input_type -> novatrail.api.v1.SetGoalRequest
+	54, // 86: novatrail.api.v1.AccountService.SetWorkStorage:input_type -> novatrail.api.v1.SetWorkStorageRequest
+	56, // 87: novatrail.api.v1.AccountService.DeleteProfile:input_type -> novatrail.api.v1.DeleteProfileRequest
+	58, // 88: novatrail.api.v1.AccountService.DeleteAccount:input_type -> novatrail.api.v1.DeleteAccountRequest
+	60, // 89: novatrail.api.v1.AccountService.ExportProfile:input_type -> novatrail.api.v1.ExportProfileRequest
+	62, // 90: novatrail.api.v1.AccountService.ExportAccount:input_type -> novatrail.api.v1.ExportAccountRequest
+	64, // 91: novatrail.api.v1.AccountService.CheckOwnKey:input_type -> novatrail.api.v1.CheckOwnKeyRequest
+	66, // 92: novatrail.api.v1.AccountService.ListOwnKeyProviders:input_type -> novatrail.api.v1.ListOwnKeyProvidersRequest
+	69, // 93: novatrail.api.v1.AccountService.GetQuota:input_type -> novatrail.api.v1.GetQuotaRequest
+	72, // 94: novatrail.api.v1.AccountService.DeactivateAccount:input_type -> novatrail.api.v1.DeactivateAccountRequest
+	74, // 95: novatrail.api.v1.AccountService.ReactivateAccount:input_type -> novatrail.api.v1.ReactivateAccountRequest
+	76, // 96: novatrail.api.v1.AccountService.DeactivateProfile:input_type -> novatrail.api.v1.DeactivateProfileRequest
+	78, // 97: novatrail.api.v1.AccountService.ReactivateProfile:input_type -> novatrail.api.v1.ReactivateProfileRequest
+	10, // 98: novatrail.api.v1.AccountService.GetAccount:output_type -> novatrail.api.v1.GetAccountResponse
+	12, // 99: novatrail.api.v1.AccountService.CreateAccount:output_type -> novatrail.api.v1.CreateAccountResponse
+	22, // 100: novatrail.api.v1.AccountService.SetPin:output_type -> novatrail.api.v1.SetPinResponse
+	24, // 101: novatrail.api.v1.AccountService.VerifyPin:output_type -> novatrail.api.v1.VerifyPinResponse
+	26, // 102: novatrail.api.v1.AccountService.ChangePin:output_type -> novatrail.api.v1.ChangePinResponse
+	29, // 103: novatrail.api.v1.AccountService.ResetPin:output_type -> novatrail.api.v1.ResetPinResponse
+	31, // 104: novatrail.api.v1.AccountService.CreateOwnerProfile:output_type -> novatrail.api.v1.CreateOwnerProfileResponse
+	33, // 105: novatrail.api.v1.AccountService.RequestChildConsent:output_type -> novatrail.api.v1.RequestChildConsentResponse
+	35, // 106: novatrail.api.v1.AccountService.SendConsentForm:output_type -> novatrail.api.v1.SendConsentFormResponse
+	37, // 107: novatrail.api.v1.AccountService.CancelChildConsent:output_type -> novatrail.api.v1.CancelChildConsentResponse
+	39, // 108: novatrail.api.v1.AccountService.CreateChildProfile:output_type -> novatrail.api.v1.CreateChildProfileResponse
+	41, // 109: novatrail.api.v1.AccountService.GiveOwnConsent:output_type -> novatrail.api.v1.GiveOwnConsentResponse
+	43, // 110: novatrail.api.v1.AccountService.WithdrawOwnConsent:output_type -> novatrail.api.v1.WithdrawOwnConsentResponse
+	45, // 111: novatrail.api.v1.AccountService.RestateAge:output_type -> novatrail.api.v1.RestateAgeResponse
+	47, // 112: novatrail.api.v1.AccountService.UpdateProfile:output_type -> novatrail.api.v1.UpdateProfileResponse
+	49, // 113: novatrail.api.v1.AccountService.SetVoicing:output_type -> novatrail.api.v1.SetVoicingResponse
+	51, // 114: novatrail.api.v1.AccountService.SetHintMode:output_type -> novatrail.api.v1.SetHintModeResponse
+	53, // 115: novatrail.api.v1.AccountService.SetGoal:output_type -> novatrail.api.v1.SetGoalResponse
+	55, // 116: novatrail.api.v1.AccountService.SetWorkStorage:output_type -> novatrail.api.v1.SetWorkStorageResponse
+	57, // 117: novatrail.api.v1.AccountService.DeleteProfile:output_type -> novatrail.api.v1.DeleteProfileResponse
+	59, // 118: novatrail.api.v1.AccountService.DeleteAccount:output_type -> novatrail.api.v1.DeleteAccountResponse
+	61, // 119: novatrail.api.v1.AccountService.ExportProfile:output_type -> novatrail.api.v1.ExportProfileResponse
+	63, // 120: novatrail.api.v1.AccountService.ExportAccount:output_type -> novatrail.api.v1.ExportAccountResponse
+	65, // 121: novatrail.api.v1.AccountService.CheckOwnKey:output_type -> novatrail.api.v1.CheckOwnKeyResponse
+	67, // 122: novatrail.api.v1.AccountService.ListOwnKeyProviders:output_type -> novatrail.api.v1.ListOwnKeyProvidersResponse
+	70, // 123: novatrail.api.v1.AccountService.GetQuota:output_type -> novatrail.api.v1.GetQuotaResponse
+	73, // 124: novatrail.api.v1.AccountService.DeactivateAccount:output_type -> novatrail.api.v1.DeactivateAccountResponse
+	75, // 125: novatrail.api.v1.AccountService.ReactivateAccount:output_type -> novatrail.api.v1.ReactivateAccountResponse
+	77, // 126: novatrail.api.v1.AccountService.DeactivateProfile:output_type -> novatrail.api.v1.DeactivateProfileResponse
+	79, // 127: novatrail.api.v1.AccountService.ReactivateProfile:output_type -> novatrail.api.v1.ReactivateProfileResponse
+	98, // [98:128] is the sub-list for method output_type
+	68, // [68:98] is the sub-list for method input_type
+	68, // [68:68] is the sub-list for extension type_name
+	68, // [68:68] is the sub-list for extension extendee
+	0,  // [0:68] is the sub-list for field type_name
 }
 
 func init() { file_novatrail_api_v1_account_proto_init() }
