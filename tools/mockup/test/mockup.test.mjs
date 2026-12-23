@@ -1359,7 +1359,7 @@ test("Next as app has it: its preview read and failed; Start where the engine ch
     const bpop = busy.frame.querySelector(".cm-queue[role=dialog]");
     assert.equal(bpop.querySelectorAll(".cm-qi-sk").length, 5, "the five rows as shapes");
     assert.ok(bpop.querySelector("[aria-busy=true] [role=status]"), "a status says it is read");
-    assert.ok(!/Two tasks of three/.test(flat(bpop)), "no line under the list while it is read");
+    assert.match(flat(bpop), /Two tasks of three/, "the line under the list stands while it is read, so that nothing moves as the list comes");
     if (device === "phone") assert.ok(busy.frame.querySelector(".cm-next-row .cm-sk"), "the card's row a shape");
     busy.doc.defaultView.close();
 

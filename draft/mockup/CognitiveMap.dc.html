@@ -544,7 +544,7 @@
               </li>
             </sc-for>
           </ol></sc-if>
-          <sc-if value="{{queueSome}}" hint-placeholder-val="{{ true }}"><p class="cm-fine">{{turnsNote}}</p></sc-if>
+          <sc-if value="{{queueLine}}" hint-placeholder-val="{{ true }}"><p class="cm-fine">{{turnsNote}}</p></sc-if>
           <sc-if value="{{queueNone}}" hint-placeholder-val="{{ false }}"><p class="cm-empty">No skill leads to the goal now: the tutor leads every subject evenly.</p></sc-if>
         </sc-if>
         <sc-if value="{{noGoal}}" hint-placeholder-val="{{ false }}"><p class="cm-empty">No goal — the tutor leads every subject evenly.</p></sc-if>
@@ -1699,7 +1699,7 @@ class Component extends DCLogic {
       // While the map is read, Next stands but takes no tap, and Remove the goal is a shape of its size: the goal is not read yet.
       busy: loading || undefined,
       nextOn, nextStr: String(nextOn), toggleNext: () => loading || this.setState({ pop: S.pop === 'next' ? null : 'next', ab: null }),
-      queue, queueSome: queue.length > 0, queueNone: !!G && pvReady && queue.length === 0, pvBusy, pvFail, retryPreview: () => this.setState({ pv: 'ready' }),
+      queue, queueSome: queue.length > 0, queueLine: pvBusy || queue.length > 0, queueNone: !!G && pvReady && queue.length === 0, pvBusy, pvFail, retryPreview: () => this.setState({ pv: 'ready' }),
       // As many shapes as the list holds, five at most.
       pvRows: ['58%', '72%', '52%', '66%', '80%'].map((w) => ({ w })),
       // Start: the engine's choice across the modules, which Main.dc.html opens as a task; one toward the goal names its area. Where the
