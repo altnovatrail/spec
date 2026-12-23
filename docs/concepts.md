@@ -73,8 +73,8 @@ A **module** is a versioned set of content by one author: everything the platfor
   - the difficulty bands — the module's scale of difficulty, in order, for a module with grades with the grades of each band;
   - the digit height on a crop — a setting of the module's canvas;
   - the rung templates — two fallback texts of the hint ladder in the module's explanation language and in each translation; a module with tasks cannot do without them.
-- **Contents:** the skill graph, lessons, tasks, the trap, technique and, from format 0.7, class catalogs, the solving steps, from format 0.7 the memo, the canvas settings, media files (pictures, sound), optional widgets and an eval set.
-- **Layout.** A module is a folder: the module manifest `manifest.yaml`, the files of the parts, media files in `media/`, the eval set in `eval/`, the license text in `LICENSE` and the license notices in `NOTICE`. A part that a module has one of is a file at the root, named by its term: the skill graph `skill-graph.yaml`, the trap and technique catalogs `traps.yaml` and `techniques.yaml`, the solving steps `solving-steps.yaml`, and from format 0.7 the class catalog `classes.yaml` and the memo `memo.yaml`. Parts of one kind, of which there are many — tasks and lessons —, have a file each, named by its ID: tasks `tasks/<id>.yaml`, lessons `lessons/<id>.yaml` ([format text](../format/README.md)). Every module has `LICENSE`.
+- **Contents:** the skill graph, lessons, tasks, the trap, technique and, from format 0.7, class catalogs and the memo, the canvas settings, media files (pictures, sound), optional widgets and an eval set.
+- **Layout.** A module is a folder: the module manifest `manifest.yaml`, the files of the parts, media files in `media/`, the eval set in `eval/`, the license text in `LICENSE` and the license notices in `NOTICE`. A part that a module has one of is a file at the root, named by its term: the skill graph `skill-graph.yaml`, the trap and technique catalogs `traps.yaml` and `techniques.yaml`, and from format 0.7 the class catalog `classes.yaml` and the memo `memo.yaml`. Parts of one kind, of which there are many — tasks and lessons —, have a file each, named by its ID: tasks `tasks/<id>.yaml`, lessons `lessons/<id>.yaml` ([format text](../format/README.md)). Every module has `LICENSE`.
 - **Package.** At a release `module-kit` builds the module into a module package. The server part is the canonical view: the module as one JSON object, with the tier of each skill and the numbers of each instance of a template. The device part is `LICENSE`, `NOTICE` and the media files. The package inventory names both parts by their digests, and the package digest is the digest of the inventory: an attempt keeps it. The package depends only on the module's files and the format version of its module manifest ([format text](../format/README.md)).
 - **A module's eval set** — samples of work on which it is checked that the AI reads work in this module correctly. These are synthetic samples or samples that adult volunteers and authors made for eval. Learners' work — children's and adults' — does not go into a module: a module is published under an open license, and it cannot be recalled. Learners' work from `app` is not taken into eval: child samples are made only by a session of the samples page, by a separate form of the parent, and are kept outside the repositories, in the operator's bucket, 2 years from the session. The eval set does not go into the module package. A sample of the set is each file of `eval/` whose name ends in `.json`, with markup, on a task of its own module; which file is a sample and what is in it is said by the eval protocol, not by the format ([contracts text](../contracts/README.md)).
 - **A module gives data, not instructions to a model:**
@@ -124,7 +124,7 @@ A **lesson** is a sequence that the author composed: an explanation, a worked ex
 - **A lesson's skills** are the skills of the module that it teaches. They are closed, like a task's skills: the app needs only the lesson's title, and the engine reads the skills. Each task of the lesson practises at least one of them as primary.
 - **A lesson's segments** go in the author's order, and the engine does not reorder them. A segment is one of four:
   - an explanation — paragraphs and pictures, and from format 0.4 also numbered lists, `numbered_list`: texts in order, whose numbers the app draws;
-  - a worked example — a statement, a handwriting sheet and a demo: the parts of the example's solution that the learner opens one at a time. From format 0.4 an example may also stand on a workbook: lines with boxes, which the demo fills one by one. An example is open: it is not a task of the module, and it has no key;
+  - a worked example — a statement, a handwriting sheet and a demo: the parts of the example's solution that the learner opens one at a time. An example is open: it is not a task of the module, and it has no key;
   - a task of the module by its ID. The next segment comes when the task has ended;
   - from format 0.7, an interactive segment — a walkthrough on a widget: a kind of `widgets`, its scenes with their keys, and steps, each with the buddy's lines, a view of a scene and what the step expects — marks on the sheet, a state of the widget or a fork's option. A step's verdict is given on the device, by the format's data and the kind; it gives no evidence. The segment is open, but for the keys.
 
@@ -147,7 +147,7 @@ A **task** is what the learner solves and what the platform can check or comment
   - A sheet with ten examples on fractions is one task of ten items.
   - Each item has its own area on the canvas, its own answer slots, its own skills and its own state: not begun, begun, checked.
   - An item's verdict is made up of the verdicts of its answer slots, and the task's outcome of the items.
-  - An item is named by its place in the task, from 1. On a handwriting sheet an item has answer slots, and on a workbook an item is a line: pieces of text and boxes in order, "7 × [ ] = 56".
+  - An item is named by its place in the task, from 1, and has answer slots.
 - **An answer slot and its slot binding** — where the learner gives the answer:
   - in a zone — a set-aside place on the sheet;
   - anywhere on the sheet: the AI finds the final answer, as in canvas-api, and if there are several final answers, the learner is asked to circle theirs;
@@ -155,7 +155,7 @@ A **task** is what the learner solves and what the platform can check or comment
   - by edits in the text of the statement — on a text canvas: cross out, insert, rearrange;
   - by keyboard input or by the choice of an option.
 
-  The module sets the slot binding for each answer slot. This removes the dispute "an Answer field or a free sheet" between the prototype and MathTrail Canvas. In format v0: anywhere on the sheet, a zone, a box of a workbook and the choice of an option, and from 0.7 the state of the widget that a task stands on; a zone is a rectangle in units of the sheet. An answer slot "anywhere" or on a widget's state is the only one in its task. Format v0 has no keyboard input or editing.
+  The module sets the slot binding for each answer slot. This removes the dispute "an Answer field or a free sheet" between the prototype and MathTrail Canvas. In format v0: anywhere on the sheet, a zone and the choice of an option, and from 0.7 the state of the widget that a task stands on; a zone is a rectangle in units of the sheet. An answer slot "anywhere" or on a widget's state is the only one in its task. Format v0 has no keyboard input or editing.
 - **The slot check** — each answer slot has its own: a **check kind** and its parameters — a key or a predicate. The app does not get it before the task is solved.
 - **A task's skills** are of two kinds:
   - primary — the task practises them, and an error in it is evidence against them;
@@ -173,14 +173,13 @@ A **task** is what the learner solves and what the platform can check or comment
   - leak phrases — by them the leak check recognizes the answer in a text that the learner will see.
 - **The solution** goes to the device after a correct answer; no task shows it on request, and a grown-up gets it only in grown-up mode, behind the PIN. Before that neither the solution nor the key goes to the device. A task from paper has no key and never shows a solution: the model's hidden solution and answer, which its Check gives, never go to the device. In a task it is texts and pictures, like the statement; it is closed and required in every task.
 - **Difficulty** — on the module's scale: a task names a difficulty band and a difficulty from 1 to 5 within it, as in standalone.
-- **The solving steps** and the exit condition of each step are the module's, data the platform does not run.
 - **The provenance** of the key, the skill tags and the traps: in a module everything is from the author.
 - **File.** A task is the module's file `tasks/<id>.yaml`, named by its ID ([format text](../format/README.md)).
 - **Template.** A task may be a template with parameters: then each attempt gets one of its instances, with numbers from the attempt's seed.
 
 A task without a deterministic check — a drawing, pronunciation, an essay — has no check kind on the platform: a kind for it comes with the module that needs it.
 
-## 7. Trap, technique, solving steps
+## 7. Trap and technique
 
 - **A trap** is a named typical error, shared by many tasks of a module. Examples: "counted the gaps instead of the posts", "mixed up ser and estar", "forgot to convert centimetres to metres".
   - A trap has: an ID, a description, the skills it belongs to, and an advice for the adult or the learner. In a module, the trap catalog `traps.yaml`, traps by local ID; it is closed as a whole.
@@ -192,18 +191,6 @@ A task without a deterministic check — a drawing, pronunciation, an essay — 
   - From format 0.7 a technique has a picture of it at work, which every card of it shows, and may have an example.
 - **A class of problems** is a kind of problem that a learner learns to recognize by its signals in a statement and to solve with its tools, such as "find it by several signs at once". A technique is a tool, not a class. From format 0.7 the class catalog is the module's, the file `classes.yaml`: the title, the signals, the tools — techniques of the catalog — and the traps of each class. A task names its class, closed, and a lesson the class it teaches, open; the tools and the traps of a class are closed.
 - **The memo** is the module's, from format 0.7, the file `memo.yaml`: how an adult helps a learner with any of its tasks, in parts as an explanation is. Open.
-- **The solving steps** are the module's frame of solving one task, data of the format that the platform does not run: every task is solved on the sheet of a task from paper, with no steps. The module sets them:
-
-  | Subject | Steps |
-  |---|---|
-  | olympiad maths | understand → make a plan → solve → check (Pólya) |
-  | physics | hypothesis → experiment → calculation → conclusion |
-  | language | read → find the errors → correct → pronounce |
-
-  - The step "pronounce" requires voice input and will appear together with it (О-6).
-  - In a module, the file `solving-steps.yaml`: the steps in order, each with a title, from format 0.4 a description of how to go by it, what it gives and an exit condition. The steps are open.
-  - A step may give blanks of the task: `givens` — "givens and unknown", `techniques` — its technique.
-  - Each step has an exit condition: an event ("all the givens are ticked"), the state of a widget, a filled answer slot or nothing. In format v0, `givens_ticked`, the learner has ticked all the givens and the unknown; `answer_slots_filled`, there is something in each answer slot; `none`, when the learner goes on by themselves. The state of a widget will come with stage 4.
 
 ## 8. Canvas
 
@@ -213,7 +200,7 @@ The **canvas** is the workplace of a task: what the learner sees and where they 
 
 1. **The author's template** — the task statement, the grid, pictures, sentences, items. The learner does not erase or change it. On the sheet of a task from paper, where every task is solved, the statement is the tracing paper instead.
 2. **The module's widget** — an interactive bench: an optical bench, an electric circuit, a number line.
-3. **The demo** — an example or a demonstration that the author prepared for a lesson. In format v0 this is the demo of a worked example — on a sheet, and from format 0.4 also on a workbook, where it fills the boxes of the example's lines one by one: the learner opens its parts one at a time and may hide the whole demo, and a picture in a sheet area stands on this layer, at the size of the area. The learner does not write on an example's sheet.
+3. **The demo** — an example or a demonstration that the author prepared for a lesson. In format v0 this is the demo of a worked example — on a sheet: the learner opens its parts one at a time and may hide the whole demo, and a picture in a sheet area stands on this layer, at the size of the area. The learner does not write on an example's sheet.
 4. **The learner's work** — strokes, text, drags, voice answers, changes of a widget.
 5. **The tutor's layer** — the tutor's marks: boxes, numbers and short captions, and with "Show where" the line marker under the line of the first mistake, — and a dotted sketch "how to begin".
    - The sketch is drawn under the learner's writing, the marks above it.
@@ -234,12 +221,11 @@ A **task of a module** is solved as a task from paper, on the same screen and sh
 | Kind | What it is | Example |
 |---|---|---|
 | handwriting sheet | a free sheet with squares, lines or dots | an olympiad task, a draft |
-| workbook | items and answer slots that cannot be erased, on one page | ten examples on fractions |
 | text | sentences and words: cross out, insert, rearrange, highlight, listen | finding errors in Spanish |
 | sandbox | the module's widget and a place for calculations | an experiment with the refraction of light |
 | creative | brushes, a palette, layers, pressure | a drawing from life |
 
-In format v0 the canvas kinds are the handwriting sheet, `handwriting_sheet`, and the workbook, `workbook`, which no module of the first slice takes and the platform solves no task on. A code canvas and a check by running the learner's program are О-20.
+In format v0 there is one canvas kind, the handwriting sheet, `handwriting_sheet`. A code canvas and a check by running the learner's program are О-20.
 
 **The tools** are allowed by the task: a pen, an eraser, a ruler, a protractor, a calculator, a keyboard, a microphone. The pen writes with the learner's style: a kind of pen — a pen, whose line its pressure or its speed makes wider and finer, a liner or a marker —, a colour, a width and an opacity. The eraser takes a stroke whole, or only what it passes over: then it cuts the stroke into pieces, each a new stroke, since the tutor's marks, the groups and the IDs are bound to whole strokes. In format v0 each task has a pen and an eraser, and the field of tools will come with the first module that needs it.
 
@@ -275,7 +261,7 @@ flowchart LR
 - **Perception** — the AI turns the learner's work into an observation. In a module this is the only place where the AI takes part in checking; a task from paper has no observation and no key: the AI finds the tasks on the page, and its Check, below, judges the work. Handwriting is read by two readers of one AI provider, without the key, and an answer slot that they read differently is ambiguous. In the reading mode `single`, which a deployment chooses, one reader, Haiku 5.5 · `medium`, reads it, and nothing is joined. A typed or chosen answer is not read by the AI: a program checks it at once.
 - **The observation** is what the AI read in the work, answer slot by answer slot, before the check. For each answer slot whose answer the AI reads:
   - the value, as it is written, — only if it is visible in the writing itself, — or why there is no value: the answer slot is empty, the writing is illegible or ambiguous — so too with a digit written mirrored, — and an answer slot "anywhere" has no final answer or has several;
-  - the place: for an answer slot "anywhere", the box of the final answer in fractions of the crop, if the reader named it, and for a zone and a box of the workbook, the answer slot itself.
+  - the place: for an answer slot "anywhere", the box of the final answer in fractions of the crop, if the reader named it, and for a zone, the answer slot itself.
 
   The writing parts, other readings and mirroring are the reader's affair: by them it decides what to give, and they are not in the observation. The observations of the two readers are joined into one by `module-kit`, by the slot check: an answer slot that they read differently is ambiguous; in the mode `single` the one reader's is the observation. A tapped choice is not read by the AI, and it is not in the observation: `api` gives the check the option the learner chose alongside. The learner sees what was read: "Read: 6".
 - **The check** — a program compares the read value of each answer slot with its slot check: a key or a predicate. The model does not decide whether it is correct. The reader gives the value as it is written, and `module-kit` brings it to the notation of the kind — normalizes it. A value that got "not yet" the program compares in the same way with the trap values of the answer slot, and the one that matched names the trap.
@@ -313,10 +299,10 @@ flowchart LR
 
 - A new check kind is code of the platform, shared by all modules: a module chooses the kind and sets its parameters. This code lives in `module-kit`.
 - **The slot check** — each answer slot has its own: a kind and its parameters. It is closed as a whole, together with the kind: the app does not get it before the task is solved. The signs that a box expects the author may name in the task statement.
-- **In format v0** the check kinds are those of maths on a sheet and on a workbook, and the predicate ([format text](../format/README.md)):
+- **In format v0** the check kinds are those of maths on a sheet, and the predicate ([format text](../format/README.md)):
   - `number`, number — an integer, a decimal fraction with a point or a common fraction; compared by value, exactly. Words of units after the number, `units`, the check drops;
   - `fraction`, fraction and form — a common fraction; the form rule `form` — any fraction of the same value or only an irreducible one;
-  - `choice`, choice — by a tap from the options of an answer slot with the slot binding `choice`, or by hand: then the options are in the check itself, like the signs <, > and = in a box of the workbook;
+  - `choice`, choice — by a tap from the options of an answer slot with the slot binding `choice`, or by hand: then the options are in the check itself, like the signs <, > and =;
   - `time`, time of day — the key `H:MM`, hours 0–23; correct when the hours and the minutes as numbers equal the key, so `07:30` is correct at `7:30`, and a time from 60 minutes, like `5:60`, is a wrong time, which may show a trap. A day has 24 hours: `19:30` is not `7:30`;
   - `predicate`, predicate — a Starlark expression of the read integer `value`, with a limit of steps in the format. Solver programs for the keys of templates are described with templates below;
   - from 0.7, `state`, widget state — a Starlark expression of the task's `scene` and the widget's `state`, only in an answer slot bound `widget`; the task's scene vectors show that it tells the states that meet the scene's goal.
@@ -331,7 +317,7 @@ flowchart LR
 - A task may be a **template** with parameters — the field `template` ([format text](../format/README.md)). Each parameter has a domain, the integers from `from` to `to`. The template computes derived numbers from the parameters, and a constraint selects their combinations; both are expressions of a narrow subset of Starlark, which `spec` itself computes too. A combination that passes the constraint gives an **instance** — a task where numbers stand in place of the placeholders `{name}`.
 - A template is enumerated whole: there are no more than 10,000 combinations, and `module-kit` builds each instance and checks it by all the rules of a task already when checking the module — the key, the trap values, the leak. An attempt gets one instance: its number is chosen by the platform's generator from the attempt's seed, from the place of randomness `template`, the task's ID, `instance` ([format text](../format/README.md)). On an attempt Starlark does not run, and the seed and the numbers that are not in the open fields of the instance do not go to the device.
 - A template's key is a placeholder of a parameter, of a derived number or of a solver's result. A **solver** is a program in Starlark in the field `template.solver`, which computes the key by enumeration when there is no formula, like the solvers of standalone ([format text](../format/README.md)). Its function `solve` gets only the numbers of the open fields of the instance — it solves the task that the learner sees — and returns its results. The results stand only in the key, the trap values, the solution and the leak phrases, and everything that the learner sees before the solution `spec` builds without the solver. The budget is 100,000,000 steps for all the instances of a template, and only `module-kit` runs the solver, when checking the module. The predicate of a check is not a solver but an expression in the slot check itself.
-- A template is one task: a lesson names it as a task, and the learner model and the engine see one task, whichever instance falls. A page of a workbook of independent lines cannot be described by a template v0 — it has too many combinations, and a template has no parameters of an item.
+- A template is one task: a lesson names it as a task, and the learner model and the engine see one task, whichever instance falls. A page of independent items cannot be described by a template v0 — it has too many combinations, and a template has no parameters of an item.
 - Tasks are generated with the help of AI only when a module is prepared, and the author checks them. There is no generation on the fly, as there was in standalone. The module of grade 1 of the course "Olympiad Maths" is so written, and grade 2 by the same path: AI agents write its tasks from the idea of each topic, a topic solver proves each key, gates check each task, and the author approves each before it enters the module.
 
 ### 9.4. Provenance
@@ -547,7 +533,7 @@ The **engine** chooses what comes next: a lesson or a task — for a new skill, 
 | module («модуль») | module | a versioned set of content by one author |
 | module manifest («паспорт модуля») | manifest | a module's file `manifest.yaml`: the format version, ID, version, title, subject, audience, languages, authors and license; for a module for school grades, its grades, and for a module whose skills rest on anchor skills, its module dependencies. For a module with tasks, its difficulty bands, and the module manifest may name the digit height on a crop itself. For a module with tasks, its rung templates; its task selection; its tagline, description and example tasks |
 | module dependencies («зависимости модуля») | dependencies | the anchor skills of the shared taxonomy that a module's skills rest on: exactly those that its skill graph names as prerequisites. In the module manifest, `dependencies` |
-| module layout («раскладка модуля») | module layout | which files a module's folder consists of and where each lies: the module manifest, the files of the parts — the skill graph, the trap, technique and class catalogs, the solving steps, the memo, the tasks and the lessons —, `media/`, `eval/`, `LICENSE` and `NOTICE` |
+| module layout («раскладка модуля») | module layout | which files a module's folder consists of and where each lies: the module manifest, the files of the parts — the skill graph, the trap, technique and class catalogs, the memo, the tasks and the lessons —, `media/`, `eval/`, `LICENSE` and `NOTICE` |
 | subject («предмет») | subject | what a module teaches; in the module manifest, a code: `mathematics`, `physics`, `writing` |
 | audience («аудитория») | audience | which age categories a module suits: the platform offers it only to learners of those categories. For a module for school grades, also which grades |
 | grade («класс») | grade | a school grade — a label of a module, not a property of a learner in general: in the module manifest, `audience.grades`, integers from 1 to 12, as the module's author counts them. A module with grades asks for the learner's grade, and the grade closes no access to the module or its skills |
@@ -631,8 +617,8 @@ The **engine** chooses what comes next: a lesson or a task — for a new skill, 
 | segment place («место звена») | segment place | the number of a segment in a lesson in order, from 1: a segment has no ID, and the contract names a segment's attempt, "what next" and the ended segments by the place |
 | explanation («объяснение») | explanation | a segment of a lesson: paragraphs, pictures and, from format 0.4, numbered lists that the learner reads. Not the explanation language |
 | numbered list («нумерованный список») | numbered list | a part of a lesson's explanation, `numbered_list`, from format 0.4: texts in order, for example the steps of a method, and the app draws the numbers, and the search for leaks does not read them |
-| worked example («пример с разбором») | worked example | a segment of a lesson: the example's statement, a handwriting sheet or, from format 0.4, a workbook, and the demo — how the example is solved; on a workbook the demo fills the boxes of the example's item lines one by one. It is open: it is not a task of the module |
-| demo («показ автора») | demo | the parts of a worked example that the learner opens one at a time and may hide: paragraphs and pictures beside the sheet and pictures in sheet areas — on the layer of the demo, and on a workbook, from format 0.4, the filling of the boxes of the example's item lines one by one |
+| worked example («пример с разбором») | worked example | a segment of a lesson: the example's statement, a handwriting sheet and the demo — how the example is solved. It is open: it is not a task of the module |
+| demo («показ автора») | demo | the parts of a worked example that the learner opens one at a time and may hide: paragraphs and pictures beside the sheet and pictures in sheet areas, on the layer of the demo |
 | interactive segment («интерактивное звено») | interactive | a lesson's segment from format 0.7: a widget kind, its scenes with their keys and the walkthrough's steps. Open but for the keys |
 | lesson by stages («урок по этапам») | lesson with `interactive` | a lesson with interactive segments, which the app leads on the handwriting sheet by its stages, its task segments the stage On your own, each an attempt |
 | task on a widget («задача на виджете») | widget | a task of format 0.7 that stands on a widget kind's scene, in one panel on the handwriting sheet: its field `widget`, open, with one item, answered on the widget's state, anywhere on the sheet or by a choice |
@@ -657,14 +643,12 @@ The **engine** chooses what comes next: a lesson or a task — for a new skill, 
 | difficulty («сложность») | difficulty | a task's place within its difficulty band, from 1 to 5 |
 | open view («открытый вид») | open view | a part of a module without its closed fields — what the learner's app receives; for a task, without the key, the solution and the traps, and also without the skills, the difficulty band, the difficulty and the age categories. The slot checks, with keys and predicates, are not part of it, nor are the task's techniques, its traps, simpler cases, leak phrases and solution, and the open view of a trap catalog is empty. For a lesson, without the skills and the age categories. A task template does not reach the app: it receives the open view of the template's instance. `module-kit` builds the open views on the server from the server part, and they are not part of the package |
 | open field («открытое поле») | open field | a field that is part of the open view: in a schema `x-open` marks it, and a field without the mark is closed |
-| item («пункт») | item | a part of a task with its own answer slots. On a handwriting sheet, answer slots; on a workbook, an item line. An item is named by its place in the task, from 1, and its verdict is made up of the verdicts of its answer slots |
+| item («пункт») | item | a part of a task with its own answer slots. An item is named by its place in the task, from 1, and its verdict is made up of the verdicts of its answer slots |
 | answer slot («ячейка ответа») | answer slot | a place where the answer to an item is given; an answer slot is named by its place among the item's answer slots. Each has its own slot check |
-| slot binding («привязка ячейки») | slot binding | where and how the learner gives the answer. In format v0, `anywhere` — anywhere on the sheet, `zone` — in a zone, `box` — in a box of the workbook, and `choice` — the choice of an option; from 0.7, `widget` — the state of the widget that the task stands on. Format v0 has no editing or keyboard input |
+| slot binding («привязка ячейки») | slot binding | where and how the learner gives the answer. In format v0, `anywhere` — anywhere on the sheet, `zone` — in a zone, and `choice` — the choice of an option; from 0.7, `widget` — the state of the widget that the task stands on. Format v0 has no editing or keyboard input |
 | zone («зона») | zone | a rectangle of a handwriting sheet, in its units, where the learner writes the answer |
 | sheet area («участок листа») | area | a rectangle of a handwriting sheet, in its units, where a picture of the demo stands, at the size of the area |
-| item line («строка пункта») | line | an item of a workbook: pieces of text and boxes in order, "7 × [ ] = 56" |
-| box («окошко») | box | an answer slot in an item line of a workbook; in a line of a worked example on a workbook, a box without a check, which the demo fills with its value, from format 0.4 |
-| options («варианты») | options | the texts from which the learner chooses the answer: by tapping, for an answer slot with the slot binding `choice`, or by hand, for the check kind choice, like the signs <, > and = in a box of the workbook |
+| options («варианты») | options | the texts from which the learner chooses the answer: by tapping, for an answer slot with the slot binding `choice`, or by hand, for the check kind choice, like the signs <, > and = |
 | option keys («ключи вариантов») | option_keys | in a task on a widget, from format 0.7: what each option of a check `choice` means as the kind solver proves the key — a whole number, the sorted IDs of parts, `"untold"`, `"unreachable"` — so that `modules`' gate maps the proof to the option that is the key. Closed, in the check |
 | choice («выбор») | choice | a slot binding: the learner chooses one of its options by tapping; and a check kind: the answer is one of the options, chosen by tapping or written by hand |
 | tapped choice («выбор касанием») | tapped choice | the option that the learner chose by tapping in an answer slot with the slot binding `choice`: in the submission, the text of the option as the task's open view writes it. AI does not read it |
@@ -692,19 +676,15 @@ The **engine** chooses what comes next: a lesson or a task — for a new skill, 
 | class of problems («класс задач») | class | a kind of problem recognized by its signals in a statement and solved with its tools, from format 0.7: a task's `class`, closed, and a lesson's, open. Not a technique, which is a tool, and not the class of a handle — `show`, `rewind` or `solve` |
 | class catalog («каталог классов») | class catalog | a module's classes of problems by local ID — title, description, signals, tools and traps: the part `classes`, the file `classes.yaml`, from format 0.7. Open but for the tools and the traps |
 | signal («признак класса») | signals | a short text by which a learner tells a problem of a class in a statement: "several signs at once", "a no among them". Open |
-| solving steps («шаги решения») | solving steps | a module's frame of solving one task, data of the format that the platform does not run: a module's file `solving-steps.yaml`, the steps in order |
-| solving step («шаг решения») | step | one of a module's solving steps: a name, a description `description` — how to go by it, from format 0.4 —, what the step gives — `givens`, "what is known and what to find", or `techniques`, the task's technique —, and an exit condition. A step is named by its place among the steps, from 1 |
-| exit condition («условие выхода») | exit condition | when a solving step ends — by an event on the device, without the key: `givens_ticked` — the learner has ticked everything in what is known and what to find, `answer_slots_filled` — every answer slot has something in it, `none` — when the learner goes on by themselves |
 | givens («что известно») | givens | the data of the statement in one's own words — the texts `givens` of a task, which the learner ticks at the step "understand". Open |
 | unknown («что найти») | unknown | what the task asks about, in one's own words — the text `unknown` of a task. Open |
 | canvas («канва») | canvas | the workplace of a task |
 | canvas layer («слой канвы») | canvas layer | the template, a widget, the demo, the learner's work, the tutor's layer |
-| canvas kind («вид канвы») | canvas kind | handwriting sheet, workbook, text, sandbox, creative. In format v0, `handwriting_sheet` and `workbook` |
+| canvas kind («вид канвы») | canvas kind | handwriting sheet, text, sandbox, creative. In format v0, `handwriting_sheet` alone |
 | handwriting sheet («лист для рукописи») | handwriting sheet | a canvas kind: a free sheet in squares, lines or dots, whose page of 1000 × 1400 units stands at its left and which goes on past it, right and down |
-| workbook («рабочая тетрадь») | workbook | a canvas kind: item lines with boxes on one page, which the learner does not erase. The page is 1000 × 1400 units, like the sheet, without a grid, and the canvas lays out the lines on it. Writing outside the boxes is a draft: it is on the page and in the writing history, but it does not go to checking |
 | grid («сетка») | grid | the squares, lines or dots of a handwriting sheet — `squares`, `lines`, `dots` |
 | grid step («шаг сетки») | grid step | the distance between the lines of the grid in the sheet's units, from 20 to 500, and 50 without the field |
-| digit height («высота цифры») | digit height | the height of a learner's digit or letter on a crop, in px, by which the crop of a sheet and of a box of the workbook is drawn; the module manifest sets it, without the field it is 24, and in format version 0.1 it was 32 |
+| digit height («высота цифры») | digit height | the height of a learner's digit or letter on a crop, in px, by which the crop of a sheet is drawn; the module manifest sets it, without the field it is 24, and in format version 0.1 it was 32 |
 | widget («виджет») | widget | an interactive component of a module on the canvas |
 | widget kind («вид виджета») | widget kind | the program a widget runs, in `widgets`: its scene schema, the learner's moves, its handles, the drawing and its kind solver. A task or a lesson names a kind and gives it a scene; one kind serves every skill whose tasks share its state, move and verdict. Not the engine, which chooses what comes next |
 | kind solver («решатель вида») | kind solver | a widget kind's program in TypeScript in `widgets`: it proves a scene's key, in the form its scene schema names, at a module's build and, on the device, gives the hints, the state graph and a walkthrough's views; never a verdict. Not a template's or topic solver |
@@ -723,7 +703,7 @@ The **engine** chooses what comes next: a lesson or a task — for a new skill, 
 | step of words («шаг разметки слов») | step of words | a lesson's step with no tap that expects marks on words of its statement alone, its places underlined by dots |
 | place («место») | place | a widget's part or a statement's word that a learner's mark is put on: a word by the pen, a part by a tap. Not the place in the lesson a run stands at, and not where the host lays a widget, its panel |
 | reading of marks («чтение отметок») | reading of marks | how `canvas` reads a step's strokes as marks on the words of its statement, on the device, by the module format's rules and its vectors `format/vectors/marks/`; the marks of its parts come from taps, and its strokes on parts are scratch on every step. Not an observation of AI, nor a reading vector |
-| crop («вырезка») | crop | the part of the picture of the work that goes to checking, each stroke in its style at its width, with no pressure: on a handwriting sheet, the visible strokes, without the grid, the statement and the tutor's layer; on a workbook, the strokes of one filled box, one crop per box; on a photo from paper, the task itself, which `app` cuts on the device and lays over the sheet as tracing paper, and with the strokes on it, the work, and the crop of its instruction above the frame. The server does not store it |
+| crop («вырезка») | crop | the part of the picture of the work that goes to checking, each stroke in its style at its width, with no pressure: on a handwriting sheet, the visible strokes, without the grid, the statement and the tutor's layer; on a photo from paper, the task itself, which `app` cuts on the device and lays over the sheet as tracing paper, and with the strokes on it, the work, and the crop of its instruction above the frame. The server does not store it |
 | writing history («история письма») | writing history | strokes with time, pressure and style, and events of erasing, cutting, clearing, Select's moving, scaling and copying, and undo with their time, in the order in which they happened, and in grown-up mode the tutor's acts. Each event names the IDs of the strokes it adds or takes off, and the history is reduced only so ([contracts text](../contracts/README.md)). A learner's stays on the device and does not go to checking; to the server it goes only within a stored work, while the storage of works is on. The element `<novatrail-canvas>` keeps the pressure to draw the thickness of the pen's line, and in sample files the history is without it. Of the sample files, only measurement samples from adults hold it — they go to the measurement organizer and to the AI providers (П-18) — and synthetic ones. It is treated as biometric data: only adults have it, with explicit consent, and for no one does it serve identification. The order of writing, the pauses and the erasures that it carries beyond the final picture are the writing process: it does not go to AI for checking. In grown-up mode alone the drawing gets the strokes' points, in the sheet's order, without time, pressure and what was erased |
 | final geometry («итоговая геометрия») | final geometry | the visible strokes of a sheet with their style, without time, pressure, the order of writing and what was erased, numbered by place |
 | stroke style («стиль штриха») | `style` | how a stroke looks, as the learner chose it before writing it: the kind of pen — pen, liner or marker —, the colour, any of sRGB, the width in the sheet's units and the opacity. A stroke without one, of a history written before styles, is drawn black, opaque and as a pen. Not the pointer's type, `kind` |
@@ -733,7 +713,7 @@ The **engine** chooses what comes next: a lesson or a task — for a new skill, 
 | stroke bundle («связка штрихов») | stroke bundle | strokes whose boxes touch or overlap, by a chain and without time; a mark below 15 units of the sheet — a dot, a minus, a fraction bar — does not enter a bundle. By the lower median of the bundles' heights the scale of a crop is chosen — the same at the device and at the eval runner. Not a stroke group |
 | group box («рамка группы») | group box | the common rectangle of a group's strokes, in fractions of the crop |
 | group label («метка группы») | group label | a letter — A, B, C… — by which the device names a stroke group on one submission. Not a tutor's mark on the tutor's layer |
-| tutor's mark («пометка наставника») | mark | what the tutor puts on its layer of the canvas over the learner's work: a box, a number or a short caption, and for now there is only the line marker of "Show where" under the line of the first mistake. A tutor's mark has a kind, a place and a name that a screen reader reads: the place is a group label, an answer slot or a box in fractions of the crop, and `app` writes the name in its own words. On a sheet a tutor's mark holds to the learner's strokes, on a workbook to the strokes of the box of its answer slot, and it circles an empty box itself. From `api` it comes as a kind and a place, the message `Mark` of the contract `novatrail.api.v1`, and it belongs to the words it came with: the place is an answer slot or a crop box, and a group label only by Т-31. Not the mark `x-open` in a schema of the format |
+| tutor's mark («пометка наставника») | mark | what the tutor puts on its layer of the canvas over the learner's work: a box, a number or a short caption, and for now there is only the line marker of "Show where" under the line of the first mistake. A tutor's mark has a kind, a place and a name that a screen reader reads: the place is a group label or a box in fractions of the crop, and `app` writes the name in its own words. On a sheet a tutor's mark holds to the learner's strokes. From `api` it comes as a kind and a place, the message `Mark` of the contract `novatrail.api.v1`, and it belongs to the words it came with: the place is a crop box, and a group label only by Т-31. Not the mark `x-open` in a schema of the format |
 | line marker («маркер строки») | line marker | the tutor's mark of the first mistake with "Show where", on every task: a yellow marker under the whole line of the mistake, which `canvas` widens from the model's box by the strokes that share its band of height, at every rung, never narrowed to a number. A tap on it, which writes no stroke, opens the hint pop-over. Not the Key's marker under a word, which is the learner's mark |
 | hint pop-over («окошко подсказки») | hint pop-over | the pop-over at the line marker that its tap opens: the rung's words, the ladder's dots, "Explain differently", "More hint" and "Report a problem". Where it stands, the rung's words are not in the tutor's panel too |
 | snapping («притяжка») | snapping | how a box of the model on a crop takes the learner's strokes: the box is widened by a quarter of the digit height, and a stroke is taken if at least two thirds of its points are in it. The margin and the threshold are parameters of eval, and the rule is one for the device and the runner ([contracts text](../contracts/README.md)) |
@@ -751,7 +731,7 @@ The **engine** chooses what comes next: a lesson or a task — for a new skill, 
 | attempt («попытка») | attempt | a learner's work on one task: from issue to result; it holds one or more submissions |
 | open attempt («открытая попытка») | open attempt | an attempt that is not closed yet. A profile has one: a new one closes the previous one "left", and the learner continues the open one on another device too, with a clean sheet |
 | submission («отправка») | submission | one handing over of work for checking within an attempt |
-| submitted work («работа на проверку») | work | what goes from the device to checking: from a handwriting sheet, one crop without `sheet_box`; from a workbook, the crops of the filled boxes with their places. Without the writing history, the context of the submission, the stroke groups and the item's text |
+| submitted work («работа на проверку») | work | what goes from the device to checking: from a handwriting sheet, one crop without `sheet_box`. Without the writing history, the context of the submission, the stroke groups and the item's text |
 | close reason («причина закрытия попытки») | close reason | why an attempt was closed: "correct", "left", "abandoned" — 7 days without actions —, "unchecked" — its version of the module is gone — and "not suitable". An attempt that is not closed waits, however its submissions ended. "Solution shown" and "done" stay in the contract, unused: no task shows its solution, and none ends by "done" |
 | solved task («решённая задача») | solved task | what goes to the device when an attempt is closed by a correct answer: the key of each answer slot that has one and the task's solution — as bytes of the format's JSON with its version |
 | refusal («отказ») | refusal | the answer of `api` when a request did not go through: a Connect error with a standard code and the message `Refusal` — the cause with its data |
@@ -762,7 +742,7 @@ The **engine** chooses what comes next: a lesson or a task — for a new skill, 
 | reader («читатель») | reader | a call of a model that reads the work without the key and returns an observation. Two readers of one provider read handwriting, or one in the reading mode `single`. A task from paper has none: its Check judges the work |
 | reading mode («режим чтения») | reading mode | how many readers read handwriting on a deployment, which its operator chooses: `pair`, two, by default, or `single`, one, Haiku 5.5 · `medium`, for every learner, which `api` accepts at every rung, the admission of the pair's entry deciding |
 | reading join («сведение чтений») | join | how `module-kit` joins the observations of two readers into one: two values agree when the slot check compares them as equal and gives them one verdict, and otherwise the answer slot is ambiguous |
-| answer slot place («место ячейки») | answer slot place | an answer slot by place: the place of the item in the task and the place of the answer slot in the item, both from 1. By it the observation names each answer slot that AI reads, and on a workbook it is the place of the box — by it a tutor's mark names the box too |
+| answer slot place («место ячейки») | answer slot place | an answer slot by place: the place of the item in the task and the place of the answer slot in the item, both from 1. By it the observation names each answer slot that AI reads |
 | crop box («рамка на вырезке») | crop box | a rectangle on the crop that the device sent, in whole thousandths of its height and width: `[ymin, xmin, ymax, xmax]`, from 0 to 1000, min < max. In an observation, the box of the final answer of an answer slot `anywhere`. Not a group box |
 | read value («прочитанное значение») | value | what was read in an answer slot: what is written, as AI read it — for two readers, the joined value, and in the reading mode `single` the one reader's — or the text of the option that the learner chose by tapping. The program compares it with the slot check |
 | verdict («вердикт») | verdict | correct, not yet, unreadable, unchecked: `correct`, `not_yet`, `unreadable`, `unchecked`. The Check of a task from paper gives `correct`, `incorrect`, `unreadable` or `no_answer` for each answer slot, which the program turns into these, and a slot with `no_answer` and no error into "So far correct", with no verdict |
@@ -899,7 +879,7 @@ The **engine** chooses what comes next: a lesson or a task — for a new skill, 
 
 The task of the section is to show that the same concepts describe dissimilar subjects.
 
-- The first slice, the course Olympiad Maths, and the check board beside it are written down by format v0, and they are shown by its examples — the files of `format/`, which its CI checks, not a write-up from memory. Below, they show olympiad maths, and a page of a workbook of school maths of grade 3, a canvas kind the format keeps and no module of the slice takes. An example changes together with the format, and a reference to it does not go stale.
+- The first slice, the course Olympiad Maths, and the check board beside it are written down by format v0, and they are shown by its examples — the files of `format/`, which its CI checks, not a write-up from memory. Below, they show olympiad maths, and a sheet of several items of school maths of grade 3. An example changes together with the format, and a reference to it does not go stale.
 - Spanish A1 and physics below are illustrations of what v0 does not write down: a text canvas with editing in the text and a widget of a third-party author. This is not the format: the field names and the notation in them are notional.
 
 ### 16.1. Olympiad maths: a child, handwriting
@@ -935,7 +915,6 @@ task:
     primary: [novatrail.es.grammar.ser-estar]
   traps:
     - { id: novatrail.es.trap.ser-for-state, when: "осталось «es cansada»" }
-  solving_steps: [read, find-mistakes, fix]   # "pronounce" — when voice input appears
 ```
 
 ### 16.3. Physics: a teenager, a sandbox with a bench
@@ -963,12 +942,11 @@ task:
   skills:
     primary: [acme.optics.refraction-law]
     supporting: [core.linear-equations]   # an error here does not lower the assessment of algebra
-  solving_steps: [hypothesis, experiment, calculation, conclusion]
 ```
 
-### 16.4. School maths of grade 3: a child, a workbook
+### 16.4. School maths of grade 3: a child, a sheet of several items
 
-The example is a page of a workbook, [`workbook-page.yaml`](../format/examples/task/valid/workbook-page.yaml):
-- the canvas is a workbook. An item is a line of pieces of text and boxes in order, and a box stands at any place of it: "7 × [ ] = 56", "[ ] ÷ 8 = 4", "56 [ ] 65", "Tom has 3 bags of 4 apples. He has [ ] apples.";
-- each box has its own slot check, and the item's verdict is made up of the verdicts of its boxes. The learner writes the sign of comparison by hand, and the options are held by the check `choice`, not by the slot binding. Division with a remainder "47 ÷ 6 = [ ] r [ ]" is two boxes and a skill of the item's own;
-- the boxes have wrong values with traps, and there are no numbers in the trap texts: the keys of all the lines are searched for in them.
+The example is a sheet of five items, [`several-items.yaml`](../format/examples/task/valid/several-items.yaml):
+- the canvas is a handwriting sheet. Each item says what it asks — "7 × ? = 56", "? ÷ 8 = 4", "56 ? 65", "Tom has 3 bags of 4 apples. He has ? apples." — and has zones of the sheet for its answers;
+- each zone has its own slot check, and the item's verdict is made up of the verdicts of its zones. The learner writes the sign of comparison by hand, and the options are held by the check `choice`, not by the slot binding. Division with a remainder "47 ÷ 6 = ? r ?" is two zones and a skill of the item's own;
+- the zones have wrong values with traps, and there are no numbers in the trap texts: the keys of all the items are searched for in them.

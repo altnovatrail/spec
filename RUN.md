@@ -165,6 +165,13 @@ The last done epic is E54, [docs/plan/E54.md](docs/plan/E54.md).
 - **Решить при планировании:** делить ли по репозиториям — вместе больше одного ревью; остаются ли измерения тетради в `docs/measurements.md` записями.
 - **Как проверить:** `just format-check`, `just types-check`, `just contracts-check`, `just docs-check`; тесты четырёх репозиториев; `just modules-check` на клоне `modules`.
 - **Разделы:** R41, R51, R57, R175; [текст формата](format/README.md); `.claude/rules/format.md`, `.claude/rules/contracts.md`.
+- **Часть 1 (2026-12-23):** `spec` 7574e0c0, `module-kit` 404c277, `canvas` 40bd830, `modules` 6eae4ec7 — тетради и шагов нет в формате 0.11, типах, проверках, канве и модулях 1 и 2 класса; `givens` и `unknown` остались; в `contracts/` лишнее помечено «No longer used»; документы и журнал `spec` поправлены, записи измерений тетради остались. Осталось, в этом порядке:
+  - `tutor`, первым, после прогона T935: через `go.work` он не собирается, а с ним и `api`. Убрать чтение тетради целиком (`workbook.go`, `internal/workbook`, генераторы, образцы, отчёты и команды `tutor-eval`, `eval/workbook*.json`), вызов `CallWorkbook` в `price.go`, правило окошек в `internal/protocol`, проверку вида в `internal/openview` и `internal/task`; отпечатки промптов остальных вызовов не должны сдвинуться, иначе допуск T935 пропадёт;
+  - `api`: строки пункта в `internal/catalog` и тестах `internal/learning`, вызов тетради в `internal/debug`, модуль `choices` и версии в `internal/packages/packagestest`, копия `observation.proto` в `internal/export`; методы `GetSolvingSteps` и `BeginStep` остаются в списке `internal/rpc`;
+  - `sim`: не собирается из-за одной строки в `internal/pack/translate.go`; `pack.Format` — 0.11; решить, чем заменить синтетический модуль-тетрадь: он второй пакет пар и учит опорному навыку, а минута на строку против двух на пункт листа может сдвинуть записанные результаты;
+  - `skill-map`: ничего не ломается; версии формата в тестах и путь `format/page.json` в `scripts/package.test.ts`;
+  - `app`: 0.11 в `FORMATS`, шаги решения в `src/packages`, `src/storage`, `src/api` и `src/solving`, тетрадь в `src/paper` и тестах канвы и урока, отступление 1.4.12 на странице «Доступность»: канва его больше не объявляет;
+  - `infra`: журнал, архитектура, `SELF-HOSTING.md` и Д30 называют чтение тетради допущенным словом автора — убрать, когда выйдет `api` без него. Построчные списки — `logs/T946-notes.md` в папке эпика.
 
 #### T907. `spec`, `api`: следующая версия выгрузки — деактивация и взрослый режим
 
