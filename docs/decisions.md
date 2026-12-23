@@ -4833,7 +4833,7 @@ Normative — format 0.3, from line 0.9 of `spec`: the [format text](../format/R
 - **storage for a teenager** — the owner turns it on, the teenager confirms; no storage for them;
 - **the review period** — 24 hours; 7 days.
 
-— *Open:* `app` shows the learner their texts (Д168) and the storage switch (Д183); `api` names the escalation path of a problem report in the operator's review — now only the 3-day period (Д169).
+— *Open:* `api` names the escalation path of a problem report in the operator's review — now only the 3-day period (Д169).
 
 — *Consequence:* `legal/`; `docs/privacy.md`; `docs/dpia.md`; `run/DEBT.md`.
 
@@ -4972,7 +4972,7 @@ Normative — format 0.3, from line 0.9 of `spec`: the [format text](../format/R
 - **Fulfilled across the whole country.** The learner's state is a new kind of data, which `api` does not know and does not ask for. The exception is the measurement's volunteers: the form asks them to declare that they do not live in Colorado or Washington (below). Rejected: asking for the state and closing states — new data and a change of the contract; for now only Texas.
 - **The operator is a small business by the SBA's standards** under any fitting code (13 CFR 121.201): Texas and Nebraska (§541.002, 87-1103) and Minnesota (325M.12) require of it only the ban on selling sensitive data without consent, and the platform sells nothing.
 - **What concerns it now and what is missing:**
-  - New York, GBL §899-ff: for a teenager of 13–17 — only what is strictly necessary for the service, or a separate consent with refusal as the most prominent choice and without asking again for a year; the storage of work is such a consent (Д201); a notice when the learner stops being a minor, and device signals (§899-hh, 899-ii; Д201); processor agreements with deletion within 30 days (§899-gg) — open question П-30;
+  - New York, GBL §899-ff: for a teenager of 13–17 — only what is strictly necessary for the service, or a separate consent with refusal as the most prominent choice and without asking again for a year; the storage of work is such a consent, asked on a screen of its own; a notice when the learner stops being a minor (§899-hh; Д392), and device signals (§899-ii), of which `app` takes Global Privacy Control as a refusal; processor agreements with deletion within 30 days (§899-gg) — open question П-30;
   - Connecticut, Colorado, Montana: care for minors, no advertising, no selling, no features that stretch out use — this is already so: no notification calls the learner back — a goal's end is a line of the bell inside the app, with no push, mail or reminder —, no mailings, and for children no timers and no competitions; the risk assessment for minors is the DPIA, and the learner model is profiling, which the DPIA assesses too. The DPIA is checked against the assessments of the three states from their texts (sources 3.12): it weighs the benefits against the risks, is kept, and assesses the impact of profiling; it names and signs whoever approves it, by Colorado's Rule 8.04(A)(13), and the learner model is evaluated for fairness by a criterion of `sim`, by Rule 9.06(F)(10). Consumer rights with an appeal — in Connecticut, which applies the whole law to the processing of sensitive data, — version 2 of the policy; in Colorado and Montana the general rights apply only above their thresholds;
   - Montana: MCA 30-14-2803(2) applies its section on minors' assessments, 30-14-2819, with no threshold to "persons that conduct business in this state or deliver commercial products or services that are intentionally targeted to residents of this state", read 2026-11-13 (sources 3.12); whether a Texas operator that serves the whole country, by invitation and for free, does either is not verified, and it is taken to apply;
   - Arkansas, Act 952: the right to correct data — by a request to the operator, by version 2 of the policy;
@@ -5018,7 +5018,7 @@ Normative — format 0.3, from line 0.9 of `spec`: the [format text](../format/R
 
 — *Why:* `app` E3 waits for the texts for the family, and the first child from the US waits for what the state laws require of the policy, among what must hold before the first child.
 
-— *Open:* in `api` and `app`, the separate screen for the storage of work and the export before the withdrawal of the parent's consent (Д201, Д204); the notice at 18 (Д392).
+— *Open:* the notice at 18 (Д392).
 
 — *Consequence:* `legal/`; `contracts/README.md`; `types/legalv2`; `docs/privacy.md`; `docs/dpia.md`; `run/DEBT.md`.
 
