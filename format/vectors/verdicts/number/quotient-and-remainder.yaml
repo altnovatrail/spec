@@ -1,16 +1,17 @@
-# Two boxes of one line: the item is right when both are, not yet right when either is clearly wrong,
-# whatever the other holds, and unreadable otherwise. Each box knows a wrong value and its trap.
+# Two answer slots of one item: the item is right when both are, not yet right when either is clearly wrong,
+# whatever the other holds, and unreadable otherwise. Each answer slot knows a wrong value and its trap.
 item:
-  line:
-    - text: "47 ÷ 6 ="
-    - binding: box
+  text: "47 ÷ 6 = ? r ?"
+  answer_slots:
+    - binding: zone
+      zone: {left: 60, top: 60, width: 400, height: 100}
       check:
         kind: number
         key: "7"
         trap_values:
           - {value: "8", trap: times-table-slip}
-    - text: r
-    - binding: box
+    - binding: zone
+      zone: {left: 540, top: 60, width: 400, height: 100}
       check:
         kind: number
         key: "5"

@@ -31,8 +31,6 @@ type CanonicalView struct {
 	Techniques *Techniques `json:"techniques,omitzero"`
 	// The class catalog, classes.yaml, when the module has one.
 	Classes *Classes `json:"classes,omitzero"`
-	// The solving steps, solving-steps.yaml, when the module has them.
-	SolvingSteps *SolvingSteps `json:"solving_steps,omitzero"`
 	// The reading list, reading-list.yaml, when the module has one.
 	ReadingList *ReadingList `json:"reading_list,omitzero"`
 	// The memo, memo.yaml, when the module has one.
@@ -82,8 +80,6 @@ type ModuleTranslation struct {
 	Techniques *json.RawMessage `json:"techniques,omitzero"`
 	// The translation of the class catalog, when the module has one.
 	Classes *json.RawMessage `json:"classes,omitzero"`
-	// The translation of the solving steps, when the module has them.
-	SolvingSteps *json.RawMessage `json:"solving_steps,omitzero"`
 	// The translation of the reading list, when the module has one.
 	ReadingList *json.RawMessage `json:"reading_list,omitzero"`
 	// The translation of the memo, when the module has one.

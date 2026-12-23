@@ -61,7 +61,7 @@ import { buildModel } from "./model.mjs";
 const FORMAT = "format";
 // The vectors whose folders hold a file of a schema's for each case, by folder; those of verdicts in
 // a folder for each check kind.
-const VECTOR_FILES = { leaks: "leak-vector", random: "random-vector", templates: "template-vector", tiers: "tier-vector", pages: "page-vector", "scene-keys": "scene-key-vector", marks: "mark-vector", checks: "check-vector", taps: "tap-vector" };
+const VECTOR_FILES = { leaks: "leak-vector", random: "random-vector", templates: "template-vector", tiers: "tier-vector", "scene-keys": "scene-key-vector", marks: "mark-vector", checks: "check-vector", taps: "tap-vector" };
 const VERDICTS = "verdicts";
 const VERDICT_VECTOR = "verdict-vector";
 // The vectors whose cases are folders: a module and its package, a release and its index.
@@ -123,8 +123,6 @@ export function corpusOf(root, model) {
     else add(`${dir} (its canonical view)`, CANONICAL_VIEW, built.view);
   };
 
-  // The numbers and widths of the workbook's page, the one value of page.schema.json.
-  if (fs.existsSync(path.join(root, FORMAT, "page.yaml"))) add(`${FORMAT}/page.yaml`, "page", read(`${FORMAT}/page.yaml`));
   // The closed list of areas, the one value of areas.schema.json, whose fallback areas the canonical
   // views take, as format-check's do.
   useAreas(null);

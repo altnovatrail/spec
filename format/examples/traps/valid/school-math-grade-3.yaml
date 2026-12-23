@@ -1,5 +1,5 @@
-# The trap catalog of the module of school mathematics for grade 3: the mistakes that its workbook
-# pages catch by a wrong value in a box, each with the skill it belongs to.
+# The trap catalog of the module of school mathematics for grade 3: the mistakes that its
+# tasks catch by a wrong value, each with the skill it belongs to.
 traps:
   times-table-slip:
     description: Took the product of a neighbouring fact of the times table, one step too far or too short.

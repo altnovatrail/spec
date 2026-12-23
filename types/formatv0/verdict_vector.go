@@ -11,8 +11,7 @@ import "encoding/json"
 // it, each the value read in every answer slot, with the verdict and the trap that each answer slot
 // gets and the verdict that the item gets. It describes no part of a module.
 type VerdictVector struct {
-	// The item: on a handwriting sheet its answer slots, on a workbook its line, and every answer
-	// slot with its check.
+	// The item: its answer slots, each with its check.
 	Item Item `json:"item"`
 	// Of a vector of state: the scene of the task on a widget, by its kind's scene schema, which
 	// the predicate reads beside each state.

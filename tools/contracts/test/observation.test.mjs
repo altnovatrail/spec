@@ -32,13 +32,13 @@ const reason = (item, slot, name) => ({ answer_slot: at(item, slot), unreadable:
 const observation = (...slots) => ({ answer_slots: slots });
 const box = (ymin, xmin, ymax, xmax) => ({ ymin, xmin, ymax, xmax });
 
-// A vector of one box checked by number, key 8, with one case that passes; edit changes it.
+// A vector of one zone checked by number, key 8, with one case that passes; edit changes it.
 function vector(edit = () => {}) {
   const right = observation(value(1, 1, "8"));
   const made = {
-    description: "One box.",
-    canvas: { kind: "workbook" },
-    items: [{ line: [{ text: "7 × " }, { binding: "box", check: { kind: "number", key: "8" } }] }],
+    description: "One zone.",
+    canvas: { kind: "handwriting_sheet" },
+    items: [{ text: "7 × 8 = ?", answer_slots: [{ binding: "zone", zone: { left: 100, top: 1000, width: 400, height: 200 }, check: { kind: "number", key: "8" } }] }],
     cases: [{ description: "Read alike.", observations: [right, right], valid: [true, true], joined: right, verdicts: [{ answer_slots: [{ verdict: "correct" }], verdict: "correct" }] }],
   };
   edit(made);
@@ -144,11 +144,10 @@ test("the keys of a vector, its description, canvas, items and cases", () => {
   expectOnly(vector((v) => { v.items = []; v.cases = []; }), /^items lists the task's items/, /^cases lists the cases/);
 });
 
-test("the items of a vector are items of the format, of the form of the canvas, and break no rule of a task", () => {
-  expectOnly(vector((v) => { v.items[0].line[1].check.key = 8; }), /^item 1 is not an item of the module format: \/line\/1\/check\/key must be string/);
-  expectOnly(vector((v) => { v.canvas = { kind: "handwriting_sheet" }; }), /^item 1 has no answer_slots, which an item on a handwriting_sheet has/);
-  expectOnly(vector((v) => { v.items[0].line[1].check = { kind: "choice", key: "8", options: ["7", "9"] }; }), /^answer slot 1\.1 breaks task\.choice-key/);
-  const sheet = (slots) => vector((v) => { v.canvas = { kind: "handwriting_sheet" }; v.items = [{ answer_slots: slots }]; });
+test("the items of a vector are items of the format, and break no rule of a task", () => {
+  expectOnly(vector((v) => { v.items[0].answer_slots[0].check.key = 8; }), /^item 1 is not an item of the module format: \/answer_slots\/0\/check\/key must be string/);
+  expectOnly(vector((v) => { v.items[0].answer_slots[0].check = { kind: "choice", key: "8", options: ["7", "9"] }; }), /^answer slot 1\.1 breaks task\.choice-key/);
+  const sheet = (slots) => vector((v) => { v.items = [{ answer_slots: slots }]; });
   const anywhere = { binding: "anywhere", check: { kind: "number", key: "8" } };
   const tapped = { binding: "choice", options: ["yes", "no"], check: { kind: "choice", key: "yes" } };
   expectOnly(sheet([anywhere, tapped]), /^answer slot 1\.1 is bound anywhere, so it is the only answer slot of its task/);
@@ -185,7 +184,7 @@ test("whether an observation is valid is computed, and one that is not breaks on
   expectOnly(vector((v) => { v.cases[0].valid = [true, false]; }), /^case 1: observation 2 is valid, and valid says false$/);
   expectOnly(
     vector((v) => { v.cases[0].observations[0] = observation(value(1, 1, "8", box(0, 0, 10, 10))); v.cases[0].valid = [true, true]; }),
-    /^case 1: observation 1 is not valid — 1\.1: a crop_box only in a slot bound anywhere, and this one is bound box —, and valid says true/,
+    /^case 1: observation 1 is not valid — 1\.1: a crop_box only in a slot bound anywhere, and this one is bound zone —, and valid says true/,
     /^case 1: an observation is not valid, so there is no joined one: joined is null/,
   );
   expectOnly(
@@ -245,7 +244,7 @@ test("the verdicts of a case: their shape, each answer slot's and each item's", 
 
 test("a predicate's verdict on a value in notation is the vector's, among those Starlark gives", () => {
   const predicate = (verdict) => vector((v) => {
-    v.items[0].line[1].check = { kind: "predicate", predicate: "value % 4 == 0" };
+    v.items[0].answer_slots[0].check = { kind: "predicate", predicate: "value % 4 == 0" };
     v.cases[0].verdicts[0] = { answer_slots: [verdict], verdict: verdict.verdict };
   });
   for (const verdict of ["correct", "not_yet", "unchecked"]) assert.deepEqual(problemsOf(predicate({ verdict })), [], verdict);
@@ -254,7 +253,6 @@ test("a predicate's verdict on a value in notation is the vector's, among those 
 
 test("an essay is no task: an answer slot bound sheet and checked by a rubric is no item of the format", () => {
   const essay = vector((v) => {
-    v.canvas = { kind: "handwriting_sheet" };
     v.items = [{ answer_slots: [{ binding: "sheet", check: { kind: "rubric", criteria: [{ text: "It tells a story." }] } }] }];
   });
   expectOnly(essay, /^item 1 is not an item of the module format:/);
@@ -262,7 +260,6 @@ test("an essay is no task: an answer slot bound sheet and checked by a rubric is
 
 test("the options tapped: one for each answer slot bound choice, an option as written or null", () => {
   const tapped = (taps) => vector((v) => {
-    v.canvas = { kind: "handwriting_sheet" };
     v.items = [{ answer_slots: [{ binding: "zone", zone: { left: 0, top: 0, width: 100, height: 100 }, check: { kind: "number", key: "8" } }, { binding: "choice", options: ["yes", "no"], check: { kind: "choice", key: "yes", trap_values: [{ value: "no", trap: "reversed" }] } }] }];
     v.cases[0].verdicts = [{ answer_slots: [{ verdict: "correct" }, { verdict: "not_yet", trap: "reversed" }], verdict: "not_yet" }];
     if (taps !== undefined) v.cases[0].tapped = taps;

@@ -18,15 +18,14 @@ template:
 statement:
   - text: Write the missing number.
 canvas:
-  kind: workbook
+  kind: handwriting_sheet
 items:
-  - line:
-      - text: "{a} ×"
-      - binding: box
+  - text: "{a} × ? = {product}"
+    answer_slots:
+      - binding: anywhere
         check:
           kind: number
           key: "{factor}"
-      - text: "= {product}"
 solution:
   - text: "{a} × {factor} = {product}"
 skills:

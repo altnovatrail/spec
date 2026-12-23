@@ -32,15 +32,14 @@ type Task struct {
 	// The widget that the task stands on, for a task on a widget: its kind and its scene, which the
 	// widget lays in one panel on the handwriting sheet.
 	Widget *Widget `json:"widget,omitzero"`
-	// The items of the task, each named by its place, from 1, at most 99. On a handwriting sheet an
-	// item has answer slots; on a workbook it is a line of text and boxes.
+	// The items of the task, each named by its place, from 1, at most 99, each with its answer
+	// slots.
 	Items []Item `json:"items"`
-	// What the statement gives, each a short text in the module's explanation language: the chips
-	// that the learner ticks at a solving step that gives them, and what a hint asked for gives
-	// before the first answer.
+	// What the statement gives, each a short text in the module's explanation language: what a hint
+	// asked for gives before the first answer.
 	Givens []formatv0.Text `json:"givens,omitzero"`
-	// What the task asks to find, in the module's explanation language: the chip that the learner
-	// ticks beside the givens.
+	// What the task asks to find, in the module's explanation language: what a hint asked for gives
+	// beside the givens.
 	Unknown *formatv0.Text `json:"unknown,omitzero"`
 }
 
@@ -63,17 +62,12 @@ type Widget struct {
 // Item is the open view of formatv0.Item, the type of task.schema.json#/$defs/item: its fields
 // marked x-open.
 //
-// An item of the task: on a handwriting sheet, its answer slots and what it asks; on a workbook, a
-// line of text and boxes.
+// An item of the task: its answer slots and what it asks.
 type Item struct {
-	// What the item asks, on a handwriting sheet, beside its answer slots: a) or a question.
+	// What the item asks, beside its answer slots: a) or a question.
 	Text *formatv0.Text `json:"text,omitzero"`
-	// The answer slots of an item on a handwriting sheet, each named by its place in the item, from
-	// 1.
-	AnswerSlots []AnswerSlot `json:"answer_slots,omitzero"`
-	// An item of a workbook: pieces of text and boxes in order, as 7 × [ ] = 56, and at least one
-	// box. Its boxes are its answer slots, each named by its place among them, from 1.
-	Line []LinePart `json:"line,omitzero"`
+	// The answer slots of the item, each named by its place in the item, from 1.
+	AnswerSlots []AnswerSlot `json:"answer_slots"`
 }
 
 // AnswerSlot is the open view of formatv0.AnswerSlot, the type of
@@ -90,15 +84,4 @@ type AnswerSlot struct {
 	Zone *SheetRectangle `json:"zone,omitzero"`
 	// The options the learner chooses from, in the order they are shown.
 	Options []formatv0.Text `json:"options,omitzero"`
-}
-
-// LinePart is the open view of formatv0.LinePart, the type of task.schema.json#/$defs/line_part:
-// its fields marked x-open.
-//
-// A piece of a line: a piece of text, or a box with its check.
-type LinePart struct {
-	// A piece of the line's text.
-	Text *formatv0.Text `json:"text,omitzero"`
-	// A box of the line, an answer slot where the learner writes the answer.
-	Binding *formatv0.LinePartBinding `json:"binding,omitzero"`
 }

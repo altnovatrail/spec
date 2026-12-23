@@ -4,9 +4,9 @@
 // 	protoc        (unknown)
 // source: novatrail/eval/v1/sample.proto
 
-// The sample file of the eval protocol: one sample of writing on a sheet or on a page of a
-// workbook, as the samples page of `canvas` saves it and the eval runner of `tutor` reads it, one
-// JSON file to a sample, with its markup. Which fields a sample holds, by its purpose and by who
+// The sample file of the eval protocol: one sample of writing on a handwriting sheet,
+// as the samples page of `canvas` saves it and the eval runner of `tutor` reads it, one JSON file
+// to a sample, with its markup. Which fields a sample holds, by its purpose and by who
 // wrote it, how the file is written and read, its markup, and where a sample may go are the rules
 // of contracts/README.md for the sample file.
 
@@ -532,7 +532,8 @@ type Sample_Sheet struct {
 }
 
 type Sample_Workbook struct {
-	// A page of a workbook.
+	// No longer used: no task is solved on a page of a workbook, and spec's checks refuse a sample
+	// that holds it.
 	Workbook *Workbook `protobuf:"bytes,15,opt,name=workbook,proto3,oneof"`
 }
 
@@ -540,8 +541,8 @@ func (*Sample_Sheet) isSample_Surface() {}
 
 func (*Sample_Workbook) isSample_Surface() {}
 
-// The markup of a sample: the truth of the answer slots that AI reads, notes on some of them, and on
-// a sheet the parts of its writing.
+// The markup of a sample: the truth of the answer slots that AI reads, notes on some of them, and
+// the parts of its writing.
 type Markup struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// What a reader that reads right gives: every answer slot that AI reads, in the task's order, with
@@ -549,8 +550,7 @@ type Markup struct {
 	Truth *v1.Observation `protobuf:"bytes,1,opt,name=truth,proto3" json:"truth,omitempty"`
 	// What sets some answer slots apart, ascending by place: only those it sets apart.
 	Notes []*AnswerSlotNote `protobuf:"bytes,2,rep,name=notes,proto3" json:"notes,omitempty"`
-	// What the markup says of the writing beyond its answer slots: on a sheet its parts, and on a
-	// workbook none.
+	// What the markup says of the writing beyond its answer slots: its parts.
 	//
 	// Types that are valid to be assigned to Writing:
 	//
@@ -2316,8 +2316,8 @@ func (x *Group) GetStrokeIds() []int32 {
 	return nil
 }
 
-// A page of a workbook: its size, its boxes, and the filled boxes with their strokes and crops.
-// It has no groups.
+// A page of a workbook: its size, its boxes, and the filled boxes with their strokes and crops. No
+// longer used, as `Sample.workbook`.
 type Workbook struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The page's width, in units.
@@ -2329,7 +2329,7 @@ type Workbook struct {
 	DigitHeight int32 `protobuf:"varint,3,opt,name=digit_height,json=digitHeight,proto3" json:"digit_height,omitempty"`
 	// Every box of the page, in the task's order.
 	Boxes []*PageBox `protobuf:"bytes,4,rep,name=boxes,proto3" json:"boxes,omitempty"`
-	// The boxes that strokes fill, by the rule of boxes, in the task's order: the table "box →
+	// The boxes that strokes fill, in the task's order: the table "box →
 	// stroke IDs" that the device built, and each box's crops.
 	FilledBoxes   []*FilledBox `protobuf:"bytes,5,rep,name=filled_boxes,json=filledBoxes,proto3" json:"filled_boxes,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -2401,7 +2401,7 @@ func (x *Workbook) GetFilledBoxes() []*FilledBox {
 	return nil
 }
 
-// A box of a workbook's page, where it stands.
+// A box of a workbook's page, where it stands: no longer used, as `Sample.workbook`.
 type PageBox struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The box, by its item and its place in the item.
@@ -2483,7 +2483,7 @@ func (x *PageBox) GetHeight() int32 {
 	return 0
 }
 
-// A box that strokes fill, its strokes and its crops.
+// A box that strokes fill, its strokes and its crops: no longer used, as `Sample.workbook`.
 type FilledBox struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The box, by its item and its place in the item.
@@ -2707,8 +2707,7 @@ type Crop struct {
 	LineWidth float64 `protobuf:"fixed64,8,opt,name=line_width,json=lineWidth,proto3" json:"line_width,omitempty"`
 	// Where the crop with its margins lies on the sheet, `sheet_box`.
 	SheetBox *SheetBox `protobuf:"bytes,9,opt,name=sheet_box,json=sheetBox,proto3" json:"sheet_box,omitempty"`
-	// The frames of the groups, in the order of their labels: on a sheet one for each group, and
-	// none on a workbook.
+	// The frames of the groups, in the order of their labels: one for each group.
 	Frames []*Frame `protobuf:"bytes,10,rep,name=frames,proto3" json:"frames,omitempty"`
 	// The crop, a PNG of 8 bits with no ancillary chunk: grey when none of its strokes has a style,
 	// and RGB when one has.

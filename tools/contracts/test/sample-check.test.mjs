@@ -42,7 +42,7 @@ const evalSet = textOf(example("sheet-eval-set"));
 const good = {
   "eval/sheet eval set.json": evalSet,
   "eval/measurement.json": textOf(example("sheet-measurement")),
-  "eval/workbook.json": textOf(example("workbook-child")),
+  "eval/child.json": textOf(example("sheet-child")),
 };
 
 test("sample-check passes the samples a repository names, by their paths from its root", () => {
@@ -50,7 +50,7 @@ test("sample-check passes the samples a repository names, by their paths from it
   assert.equal(run.status, 0, run.stdout + run.stderr);
   assert.equal(run.stdout, "sample-check: ok — 3 samples\n");
   // A link that stays in the repository is read where it leads, and a file named twice once.
-  const linked = recipe({ ...good, "samples/eval.json": { link: "../eval/workbook.json" } }, ["samples/eval.json", "eval/workbook.json", "./eval/workbook.json"]);
+  const linked = recipe({ ...good, "samples/eval.json": { link: "../eval/child.json" } }, ["samples/eval.json", "eval/child.json", "./eval/child.json"]);
   assert.equal(linked.status, 0, linked.stdout + linked.stderr);
   assert.equal(linked.stdout, "sample-check: ok — 1 sample\n");
 });

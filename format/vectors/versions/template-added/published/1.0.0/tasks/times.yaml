@@ -2,15 +2,14 @@ id: times
 statement:
   - text: Write the missing number.
 canvas:
-  kind: workbook
+  kind: handwriting_sheet
 items:
-  - line:
-      - text: "2 ×"
-      - binding: box
+  - text: "2 × ? = 6"
+    answer_slots:
+      - binding: anywhere
         check:
           kind: number
           key: "3"
-      - text: "= 6"
 solution:
   - text: "2 × 3 = 6"
 skills:

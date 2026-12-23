@@ -196,12 +196,8 @@ test("the part found is the highest that a change raises, and the version alone 
   assert.equal(partOf((view) => (view.tasks.t = { ...TASK, age_categories: ["under_13"] })), "patch");
   assert.equal(partOf((view) => (view.tasks.t = { ...TASK, items: [{ answer_slots: [slot({ kind: "number", key: "8" })] }] })), "major");
   assert.equal(partOf((view) => (view.tasks.t = { ...TASK, items: [{ answer_slots: [slot({ kind: "number", key: "7" }, { binding: "zone" })] }] })), "major");
-  assert.equal(partOf((view) => (view.solving_steps = { steps: [{ title: "Solve", exit_condition: "none" }] })), "minor");
-  // A leading question and the description of a step are words: a patch.
+  // A leading question is words: a patch.
   assert.equal(partOf((view) => (view.tasks.t = { ...TASK, leading_question: "What is one more?" })), "patch");
-  const stepped = (step) => ({ view: { ...VIEW, solving_steps: { steps: [{ title: "Solve", exit_condition: "none", ...step }] } }, device: DEVICE });
-  assert.equal(foundPartOf(stepped({}), stepped({ description: "Write the answer." })).part, "patch");
-  assert.equal(foundPartOf(stepped({}), stepped({ exit_condition: "answer_slots_filled" })).part, "minor");
   assert.equal(partOf((view) => (view.manifest = { ...view.manifest, canvas: { digit_height: 24 } })), "patch");
   // The selection: adaptive when absent, so writing it out is words, and another one is major.
   assert.equal(partOf((view) => (view.manifest = { ...view.manifest, selection: "adaptive" })), "patch");
@@ -258,8 +254,8 @@ test("instances of a template match by the numbers of their parameters", () => {
   const template = {
     ...TASK,
     template: { parameters: { a: { from: 1, to: 2 } } },
-    canvas: { kind: "workbook" },
-    items: [{ line: [{ text: "{a} + 1 =" }, { binding: "box", check: { kind: "number", key: "{b}" } }] }],
+    canvas: { kind: "handwriting_sheet" },
+    items: [{ text: "{a} + 1 = ?", answer_slots: [{ binding: "anywhere", check: { kind: "number", key: "{b}" } }] }],
   };
   const view = (numbers, task = template) => ({ ...VIEW, tasks: { t: task }, instances: { t: numbers } });
   const before = view([{ a: 1, b: 2 }, { a: 2, b: 3 }]);
@@ -269,10 +265,10 @@ test("instances of a template match by the numbers of their parameters", () => {
   assert.equal(part(view([{ a: 1, b: 2 }, { a: 2, b: 4 }])), "major");
   const renamed = { ...template, template: { parameters: { c: { from: 1, to: 2 } } } };
   assert.equal(part(view([{ c: 1, b: 2 }, { c: 2, b: 3 }], renamed)), "major");
-  const plain = { ...template, template: undefined, items: [{ line: [{ text: "1 + 1 =" }, { binding: "box", check: { kind: "number", key: "2" } }] }] };
+  const plain = { ...template, template: undefined, items: [{ text: "1 + 1 = ?", answer_slots: [{ binding: "anywhere", check: { kind: "number", key: "2" } }] }] };
   delete plain.template;
   assert.equal(part({ ...VIEW, tasks: { t: plain } }), "major");
-  assert.equal(part(view([{ a: 1, b: 2 }, { a: 2, b: 3 }], { ...template, canvas: { kind: "handwriting_sheet" } })), "major");
+  assert.equal(part(view([{ a: 1, b: 2 }, { a: 2, b: 3 }], { ...template, canvas: { kind: "of-a-later-version" } })), "major");
 });
 
 // A version to compare: its places, and its view and device listing when it is of format 0.3.

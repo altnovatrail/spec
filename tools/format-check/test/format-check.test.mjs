@@ -13,8 +13,6 @@ import Ajv2020 from "ajv/dist/2020.js";
 import { canonicalText } from "../canonical.mjs";
 import { checkAreasFile, checkIconsFile, contrastWithWhite, lessonRuleBreaches } from "../cases.mjs";
 import { checkFormat } from "../main.mjs";
-import { hasPage, pageOf, usePage } from "../page.mjs";
-import { readModuleFile } from "../yaml.mjs";
 import { exampleBreaches, fixedSetBreaches, versionProblem } from "../module.mjs";
 import { differenceOf, openViewOf } from "../openview.mjs";
 
@@ -102,7 +100,7 @@ test("the base fixture is green, and its invalid examples pin how ajv names an e
   try {
     const { errors, stats } = checkFormat(root);
     assert.deepEqual(errors, []);
-    assert.deepEqual(stats, { schemas: 8, examples: 15, vectors: 26, rules: 25, openViews: 1, verdicts: 1, leaks: 1, sceneKeys: 0, marks: 0, checks: 0, taps: 0, random: 1, templates: 1, tiers: 0, pages: 0, packages: 0, indexes: 0, versions: 0, translations: 0 });
+    assert.deepEqual(stats, { schemas: 8, examples: 15, vectors: 26, rules: 25, openViews: 1, verdicts: 1, leaks: 1, sceneKeys: 0, marks: 0, checks: 0, taps: 0, random: 1, templates: 1, tiers: 0, packages: 0, indexes: 0, versions: 0, translations: 0 });
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
@@ -940,8 +938,8 @@ test("spec passes over what a solver's results hold, until a vector gives them",
   assert.deepEqual(errorsOf([example(solvedTask(`check: {kind: number, key: "{twice}"${trapOfFour}}`))]), [], "a trap value against a key that only the solver knows");
   expectOnly([example(solvedTask('check: {kind: number, key: "{twice}", trap_values: [{value: "{a}", trap: off-by-one}, {value: "{a}", trap: off-by-one}]}'))], /solved\.yaml:0: breaks task\.trap-values, on the instance a = 1$/);
   expectOnly([example(solvedTask('check: {kind: number, key: "{a}", trap_values: [{value: "{twice}", trap: off-by-one}, {value: "{a}", trap: off-by-one}]}'))], /solved\.yaml:0: breaks task\.trap-values, on the instance a = 1$/);
-  const shown = solvedTask('check: {kind: number, key: "{twice}"}').replace("  - answer_slots:\n      - binding: anywhere\n        check", '  - line:\n      - text: "= {twice}"\n      - binding: box\n        check');
-  expectOnly([example(shown)], /solved\.yaml:0: breaks task\.placeholders, #\/items\/0\/line\/0\/text: \{twice\} is a result of the solver, which stands only in a key/);
+  const shown = solvedTask('check: {kind: number, key: "{twice}"}').replace("  - answer_slots:\n      - binding: anywhere\n        check", '  - text: "= {twice}"\n    answer_slots:\n      - binding: anywhere\n        check');
+  expectOnly([example(shown)], /solved\.yaml:0: breaks task\.placeholders, #\/items\/0\/text: \{twice\} is a result of the solver, which stands only in a key/);
 });
 
 test("the vectors of templates are files, and need the schema of such vectors", () => {
@@ -1492,47 +1490,18 @@ test("task_picture_path is media_path for pictures, with placeholders after a -"
   for (const text of ["pictures/{total}-apples.png", "pictures/split{total}.png", "pictures/split--3.png", "pictures/split-{Total}.png", "sound-{a}.mp3"]) assert.ok(!takes(text), text);
 });
 
-// The page of a workbook: the fixture takes spec's own page.yaml, its two schemas and two of its
-// vectors, a page and a refusal, which refer to no other schema.
-const PAGE_FROM = (file) => fs.readFileSync(path.join(spec, "format", file), "utf8");
-const pageFixture = () => [
-  ["format/schemas/page.schema.json", null, PAGE_FROM("schemas/page.schema.json").replace(/\/format\/[0-9]+\.[0-9]+\//, "/format/0.1/")],
-  ["format/schemas/page-vector.schema.json", null, PAGE_FROM("schemas/page-vector.schema.json").replace(/\/format\/[0-9]+\.[0-9]+\//, "/format/0.1/")],
-  ["format/page.yaml", null, PAGE_FROM("page.yaml")],
-  ["format/vectors/pages/times-ten.yaml", null, PAGE_FROM("vectors/pages/times-ten.yaml")],
-  ["format/vectors/pages/huge-piece.yaml", null, PAGE_FROM("vectors/pages/huge-piece.yaml")],
-];
-
-test("the page: page.yaml, its schema, and the vectors of the page laid out by it", () => {
-  const root = trialCopy(pageFixture());
-  try {
-    const { errors, stats } = checkFormat(root);
-    assert.deepEqual(errors, []);
-    assert.deepEqual([stats.schemas, stats.pages], [10, 2]);
-  } finally {
-    fs.rmSync(root, { recursive: true, force: true });
-  }
-  const times = "format/vectors/pages/times-ten.yaml";
-  expectOnly([...pageFixture(), [times, "bottom: 668", "bottom: 669"]], /times-ten\.yaml:0: the page is not the one that the format lays out: they differ at #\/bottom/);
-  expectOnly([...pageFixture(), [times, "left: 201", "left: 202"]], /times-ten\.yaml:0: the page is not the one that the format lays out: they differ at #\/page\/0\/line\/1\/left/);
-  expectOnly([...pageFixture(), ["format/vectors/pages/huge-piece.yaml", "no_room_at: 0", "no_room_at: 1"]], /huge-piece\.yaml:0: the page has no room at item 0, from 0, and the vector says 1/);
-  expectOnly([...pageFixture(), ["format/vectors/pages/empty.yaml", null, "items: []\nbottom: 40\npage: []\n"]], /empty\.yaml:0: does not pass the schema of page vectors: minItems at #\/items/);
-  expectOnly([...pageFixture(), ["format/vectors/pages/folder/case.yaml", null, "a: 1\n"]], /pages\/folder:0: a vector of the page is a file, <case>\.yaml/);
-  expectOnly([...pageFixture(), ["format/schemas/page-vector.schema.json", "", null]], /^format\/vectors\/pages:0: no schema page-vector\.schema\.json for the vectors of the page/);
-  expectEach([...pageFixture(), ["format/page.yaml", "most_items: 99", "most_items: 0"]], [/^format\/page\.yaml:0: does not pass the schema of the page: minimum at #\/most_items/, /^format\/vectors\/pages:0: the vectors of the page are laid out by format\/page\.yaml, which this run has not/]);
-  expectEach([...pageFixture(), ["format/page.yaml", "", null]], [/^format\/page\.yaml:0: the numbers and widths of the workbook's page are missing/, /^format\/vectors\/pages:0: the vectors of the page are laid out by format\/page\.yaml, which this run has not/]);
-  expectOnly([...pageFixture().filter(([file]) => !file.startsWith("format/vectors/") && !file.includes("page-vector")), ["format/schemas/page.schema.json", "", null]], /^format\/page\.yaml:0: no schema page\.schema\.json for the numbers and widths of the page/);
-});
+// A file of spec's own format/, which a fixture takes as it is.
+const FROM_SPEC = (file) => fs.readFileSync(path.join(spec, "format", file), "utf8");
 
 // The closed list of areas: the fixture takes spec's own areas.yaml and its schema, and the enums
 // area and subject of spec's own common.
-const SPEC_COMMON = JSON.parse(PAGE_FROM("schemas/common.schema.json"));
+const SPEC_COMMON = JSON.parse(FROM_SPEC("schemas/common.schema.json"));
 const AREAS_FILE = "format/areas.yaml";
 const AREAS_SCHEMA = "format/schemas/areas.schema.json";
 const areasFixture = () => [
   commonSchema((schema) => Object.assign(schema.$defs, { area: SPEC_COMMON.$defs.area, subject: SPEC_COMMON.$defs.subject })),
-  [AREAS_SCHEMA, null, PAGE_FROM("schemas/areas.schema.json").replace(/\/format\/[0-9]+\.[0-9]+\//, "/format/0.1/")],
-  [AREAS_FILE, null, PAGE_FROM("areas.yaml")],
+  [AREAS_SCHEMA, null, FROM_SPEC("schemas/areas.schema.json").replace(/\/format\/[0-9]+\.[0-9]+\//, "/format/0.1/")],
+  [AREAS_FILE, null, FROM_SPEC("areas.yaml")],
 ];
 
 test("the areas: areas.yaml, its schema, and every area and subject of common in it", () => {
@@ -1566,8 +1535,8 @@ const ICONS_FILE = "format/icons.yaml";
 const ICONS_SCHEMA = "format/schemas/icons.schema.json";
 const iconsFixture = () => [
   commonSchema((schema) => Object.assign(schema.$defs, { glyph: SPEC_COMMON.$defs.glyph, colour: SPEC_COMMON.$defs.colour })),
-  [ICONS_SCHEMA, null, PAGE_FROM("schemas/icons.schema.json").replace(/\/format\/[0-9]+\.[0-9]+\//, "/format/0.1/")],
-  [ICONS_FILE, null, PAGE_FROM("icons.yaml")],
+  [ICONS_SCHEMA, null, FROM_SPEC("schemas/icons.schema.json").replace(/\/format\/[0-9]+\.[0-9]+\//, "/format/0.1/")],
+  [ICONS_FILE, null, FROM_SPEC("icons.yaml")],
 ];
 
 test("the icons: icons.yaml, its schema, and every glyph and colour of common in it", () => {
@@ -1601,49 +1570,9 @@ test("the icons: icons.yaml, its schema, and every glyph and colour of common in
   assert.equal(contrastWithWhite("#767676").toFixed(2), "4.54");
 });
 
-test("pageOf lays out no page without a table, and the table reads code points and ranges", () => {
-  usePage(null);
-  assert.equal(hasPage(), false);
-  assert.throws(() => pageOf([{ line: [{ text: "1 + 1 =" }, { binding: "box" }] }]), /lays out no page without format\/page\.yaml/);
-  const table = readModuleFile(fs.readFileSync(path.join(spec, "format", "page.yaml"))).value;
-  usePage(table);
-  assert.equal(hasPage(), true);
-  // A page of nothing; a box alone; a line of one word wider than the page, broken by its clusters.
-  assert.deepEqual(pageOf([]), { page: { items: [], bottom: 40 } });
-  assert.equal(pageOf([{ line: [{ binding: "box" }] }]).page.bottom, 140);
-  const long = pageOf([{ line: [{ text: "w".repeat(200) }, { binding: "box" }] }]).page;
-  assert.ok(long.items[0].line.filter((part) => part.text).length > 1, "the word is broken between its clusters");
-  // Twenty rows of short items fill the page; the row after them has no room.
-  assert.equal(pageOf(Array.from({ length: 21 }, () => ({ line: [{ text: "x =" }, { binding: "box" }] }))).noRoomAt, 20);
-  usePage(null);
-});
-
-test("a worked example on a workbook fills each box of its lines once, and its lines and values fit the page", () => {
-  const lessonOf = (fills, lines = [[{ text: "23 ÷ 4 =" }, { binding: "box", value: "5" }, { text: "r" }, { binding: "box", value: "3" }]], kind = "workbook") => ({
-    segments: [{ worked_example: { canvas: { kind }, lines: lines.map((line) => ({ line })), demo: [{ text: "Count." }, ...fills.map(([line, box]) => ({ fill: { line, box } }))] } }],
-  });
-  // Each line takes a row of its own, and the page holds ten such rows.
-  const long = Array.from({ length: 11 }, (_, n) => [{ text: `Share ${23 + n} apples into heaps of four; the apples left over are` }, { binding: "box", value: "1" }]);
-  usePage(readModuleFile(fs.readFileSync(path.join(spec, "format", "page.yaml"))).value);
-  try {
-    assert.deepEqual([...lessonRuleBreaches(lessonOf([[1, 2], [1, 1]]))], []);
-    assert.match(lessonRuleBreaches(lessonOf([[1, 1], [1, 1], [1, 2]])).get("lesson.example-fills"), /box 1 of line 1 is filled 2 times/);
-    assert.match(lessonRuleBreaches(lessonOf([[1, 1], [1, 2], [2, 1]])).get("lesson.example-fills"), /a fill names box 1 of line 2, which the example has not/);
-    assert.match(lessonRuleBreaches(lessonOf([[1, 1]])).get("lesson.example-fills"), /box 2 of line 1 is filled 0 times/);
-    assert.match(lessonRuleBreaches(lessonOf(long.map((_, n) => [n + 1, 1]), long)).get("lesson.workbook-page"), /line 11 of the example has no room on the page/);
-    // A value wider than its box, 100 units at the type size 30.
-    assert.deepEqual([...lessonRuleBreaches(lessonOf([[1, 1]], [[{ text: "7 × 8 =" }, { binding: "box", value: "56" }]]))], []);
-    assert.match(lessonRuleBreaches(lessonOf([[1, 1]], [[{ text: "Left over:" }, { binding: "box", value: "three apples" }]])).get("lesson.workbook-page"), /the value "three apples" is wider than its box/);
-    // The first breach of a lesson is the one named, segment by segment.
-    const two = { segments: [...lessonOf([[1, 1]]).segments, ...lessonOf([[1, 1], [1, 2], [2, 1]]).segments] };
-    assert.match(lessonRuleBreaches(two).get("lesson.example-fills"), /^#\/segments\/0: /);
-    // A worked example on a sheet, and a lesson without one, break neither rule.
-    assert.deepEqual([...lessonRuleBreaches({ segments: [{ worked_example: { canvas: { kind: "handwriting_sheet" }, demo: [{ text: "Count." }] } }, { task: "t" }] })], []);
-    assert.deepEqual([...lessonRuleBreaches({})], []);
-  } finally {
-    usePage(null);
-  }
-  assert.deepEqual([...lessonRuleBreaches(lessonOf(long.map((_, n) => [n + 1, 1]), long))], [], "without page.yaml the page is not checked");
+test("a lesson with no interactive segment breaks none of the rules checked on its file alone", () => {
+  assert.deepEqual([...lessonRuleBreaches({ segments: [{ worked_example: { canvas: { kind: "handwriting_sheet" }, demo: [{ text: "Count." }] } }, { task: "t" }] })], []);
+  assert.deepEqual([...lessonRuleBreaches({})], []);
 });
 
 // A fixed set and a course, on spec's real format/.

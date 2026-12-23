@@ -9,15 +9,14 @@ template:
 statement:
   - text: Write the missing number.
 canvas:
-  kind: workbook
+  kind: handwriting_sheet
 items:
-  - line:
-      - text: "{a} ×"
-      - binding: box
+  - text: "{a} × ? = {c}"
+    answer_slots:
+      - binding: anywhere
         check:
           kind: number
           key: "{b}"
-      - text: "= {c}"
 solution:
   - text: "{a} × {b} = {c}"
 skills:

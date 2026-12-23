@@ -72,13 +72,13 @@ test("spec's own package passes: tsc takes it under each resolution, and Node ru
 });
 
 test("the vectors the package carries are read by its code under Node, and one it writes otherwise fails", () => {
-  const vectors = ["groups", "crops", "snaps", "boxes"].map((name) => `contracts/vectors/eval/v1/${name}.json`);
+  const vectors = ["groups", "crops", "snaps"].map((name) => `contracts/vectors/eval/v1/${name}.json`);
   const code = [observation, sample].flatMap((file) => [`${file}.js`, `${file}.d.ts`]);
   const dir = root({ code: {}, more: [...code, ...vectors] });
   try {
     const { errors, messages, vectors: read } = checkTypeScript(dir);
     assert.deepEqual(errors, []);
-    assert.equal(read, 4);
+    assert.equal(read, 3);
     assert.ok(messages > 4);
     const file = path.join(dir, "contracts/vectors/eval/v1/groups.json");
     fs.writeFileSync(file, fs.readFileSync(file, "utf8").replace('"stroke_ids": [1, 3]', '"strokeIds": [1, 3]'));

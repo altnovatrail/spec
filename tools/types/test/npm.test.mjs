@@ -9,7 +9,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { TAR } from "../../shared.mjs";
-import { EXPORT_V2_LINE, EXPORT_V3_LINE, EXPORT_V4_LINE, EXPORT_V5_LINE, EXPORT_V6_LINE, EXPORT_V7_LINE, EXPORT_V8_LINE, EXPORT_V9_LINE, EXPORT_V10_LINE, EXPORT_V11_LINE, EXPORT_V12_LINE, EXPORT_V13_LINE, EXPORT_V14_LINE, DEPLOYMENT_V2_LINE, FIRST_ADMISSION_LINE, FIRST_CANVAS_LINE, FIRST_CONSENT_AGE_LINE, FIRST_DEPLOYMENT_LINE, FIRST_EXPORT_LINE, FIRST_LEGAL_LINE, LEGAL_V2_LINE, LEGAL_V3_LINE, FIRST_PAGE_LINE, FIRST_AREAS_LINE, FIRST_WIDGET_PROTOCOL_LINE, FIRST_MARKS_LINE, FIRST_ICONS_LINE, FIRST_CHECKS_LINE, FIRST_ANCHOR_TITLES_LINE, FIRST_RANDOM_LINE, NAME, archiveOf, checkArchive, filesOf, manifestOf, packOf, writePackage } from "../npm.mjs";
+import { EXPORT_V2_LINE, EXPORT_V3_LINE, EXPORT_V4_LINE, EXPORT_V5_LINE, EXPORT_V6_LINE, EXPORT_V7_LINE, EXPORT_V8_LINE, EXPORT_V9_LINE, EXPORT_V10_LINE, EXPORT_V11_LINE, EXPORT_V12_LINE, EXPORT_V13_LINE, EXPORT_V14_LINE, DEPLOYMENT_V2_LINE, FIRST_ADMISSION_LINE, FIRST_CANVAS_LINE, FIRST_CONSENT_AGE_LINE, FIRST_DEPLOYMENT_LINE, FIRST_EXPORT_LINE, FIRST_LEGAL_LINE, LEGAL_V2_LINE, LEGAL_V3_LINE, FIRST_PAGE_LINE, NO_PAGE_LINE, FIRST_AREAS_LINE, FIRST_WIDGET_PROTOCOL_LINE, FIRST_MARKS_LINE, FIRST_ICONS_LINE, FIRST_CHECKS_LINE, FIRST_ANCHOR_TITLES_LINE, FIRST_RANDOM_LINE, NAME, archiveOf, checkArchive, filesOf, manifestOf, packOf, writePackage } from "../npm.mjs";
 import { treeOf } from "../../npm-package.mjs";
 import { compareLines } from "../../release/version.mjs";
 import { scratchRepository, writeFile } from "../../release/test/repository.mjs";
@@ -106,17 +106,21 @@ test("from the line 0.8 on, the package holds and exports the types of the admis
   assert.doesNotMatch(manifestOf("0.7.9").description, /admission/);
 });
 
-// canvas lays its page out by the workbook's numbers and widths from this package.
-test("from the line 0.10 on, the package holds the page of the workbook and its vectors, as JSON", () => {
+// canvas laid its page out by the workbook's numbers and widths from the packages of these lines,
+// each built of a tree of its own time.
+test("from the line 0.10 to the line 0.36, the package holds the page of the workbook and its vectors, as JSON", () => {
   assert.equal(FIRST_PAGE_LINE, "0.10");
-  const tree = treeOf(spec);
+  assert.equal(NO_PAGE_LINE, "0.37");
+  const names = ["types/page/vectors/eleven-long.json", "types/page/vectors/two-columns.json"];
+  const tree = { ...treeOf(spec), list: (folder) => (folder === "types/page/vectors" ? names : treeOf(spec).list(folder)) };
   for (const version of ["0.10.0", "0.10.7"]) {
     const files = filesOf(version, tree);
     const page = files.filter(({ file }) => file.startsWith("format/"));
-    assert.deepEqual(page[0], { file: "format/page.json", from: "types/page/page.json" });
-    assert.equal(page.length, 1 + fs.readdirSync(path.join(spec, "format", "vectors", "pages")).length, version);
-    assert.deepEqual(page[1], { file: "format/vectors/pages/eleven-long.json", from: "types/page/vectors/eleven-long.json" });
-    assert.equal(JSON.parse(fs.readFileSync(path.join(spec, "types", "page", "page.json"), "utf8")).numbers.size, 30);
+    assert.deepEqual(page, [
+      { file: "format/page.json", from: "types/page/page.json" },
+      { file: "format/vectors/pages/eleven-long.json", from: "types/page/vectors/eleven-long.json" },
+      { file: "format/vectors/pages/two-columns.json", from: "types/page/vectors/two-columns.json" },
+    ], version);
     const manifest = manifestOf(version);
     assert.equal(manifest.exports["./format/page.json"], "./format/page.json");
     assert.equal(manifest.exports["./format/vectors/pages/*.json"], "./format/vectors/pages/*.json");
@@ -126,20 +130,29 @@ test("from the line 0.10 on, the package holds the page of the workbook and its 
     assert.deepEqual(Object.keys(manifest.exports), ["./formatv0", "./formatv0/open", "./canvas", "./admissionv0", "./format/page.json", "./format/vectors/pages/*.json", "./package.json"]);
     assert.match(manifest.description, /the numbers and widths of the workbook's page and its test vectors, as JSON/);
   }
+  assert.ok(filesOf("0.36.9", tree).some(({ file }) => file === "format/page.json"));
+  // The format of the line 0.37 has no workbook: the folder format/ stays, and the page leaves it.
+  for (const version of ["0.37.0", "1.0.0"]) {
+    assert.deepEqual(filesOf(version, tree).filter(({ file }) => file === "format/page.json" || file.startsWith("format/vectors/pages/")), [], version);
+    const manifest = manifestOf(version);
+    assert.deepEqual(Object.keys(manifest.exports).filter((name) => /page/.test(name)), [], version);
+    assert.ok(manifest.files.includes("format"), version);
+    assert.doesNotMatch(manifest.description, /workbook/);
+  }
   // Without a tree, the vectors are not listed.
   assert.deepEqual(filesOf("0.10.0").filter(({ file }) => file.startsWith("format/")).map(({ file }) => file), ["format/page.json"]);
   assert.doesNotMatch(manifestOf("0.9.15").description, /page/);
 });
 
 // An interface reads the titles of the areas from this package.
-test("from the line 0.24 on, the package holds the closed list of areas, as JSON, after the page", () => {
+test("from the line 0.24 on, the package holds the closed list of areas, as JSON, first in its folder but for the page", () => {
   assert.equal(FIRST_AREAS_LINE, "0.24");
   const tree = treeOf(spec);
   for (const version of ["0.24.0", "1.0.0"]) {
     const files = filesOf(version, tree);
     const format = files.filter(({ file }) => file.startsWith("format/") && !file.startsWith("format/vectors/marks/") && !file.startsWith("format/vectors/checks/") && !file.startsWith("format/vectors/taps/") && file !== "format/icons.json" && file !== ANCHOR_TITLES && !isRandom({ file }));
     assert.deepEqual(format.at(-1), { file: "format/areas.json", from: "types/areas/areas.json" }, version);
-    assert.equal(format.length, 2 + fs.readdirSync(path.join(spec, "format", "vectors", "pages")).length, version);
+    assert.deepEqual(format.map(({ file }) => file), version === "1.0.0" ? ["format/areas.json"] : ["format/page.json", "format/areas.json"], version);
     assert.equal(JSON.parse(fs.readFileSync(path.join(spec, "types", "areas", "areas.json"), "utf8")).subjects.mathematics, "numbers");
     const manifest = manifestOf(version);
     assert.equal(manifest.exports["./format/areas.json"], "./format/areas.json");

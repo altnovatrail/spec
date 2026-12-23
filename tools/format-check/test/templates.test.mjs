@@ -80,8 +80,8 @@ test("an instance is the template with its numbers in place, in one pass, and wi
   });
   assert.equal(instanceShown(task, numbers), "a = -3, b = 4", "an instance is shown by its parameters");
   assert.equal(numbersShown(numbers), "a = -3, b = 4, sum = 1", "and its numbers, all of them");
-  const fraction = { id: "part", template: { parameters: { part: domain(1, 1), whole: domain(4, 4) } }, items: [{ line: [{ binding: "box", check: { kind: "fraction", key: "{part}/{whole}" } }] }] };
-  assert.equal(instanceOf(fraction, templateOf(fraction).instances[0]).items[0].line[0].check.key, "1/4", "a fraction's numerator and denominator");
+  const fraction = { id: "part", template: { parameters: { part: domain(1, 1), whole: domain(4, 4) } }, items: [{ answer_slots: [{ binding: "anywhere", check: { kind: "fraction", key: "{part}/{whole}" } }] }] };
+  assert.equal(instanceOf(fraction, templateOf(fraction).instances[0]).items[0].answer_slots[0].check.key, "1/4", "a fraction's numerator and denominator");
 });
 
 test("the seed picks below(count) of the place of the attempt's seed named template, the task's ID and instance", () => {
@@ -100,12 +100,12 @@ test("10 000 instances are counted in well under a second", () => {
   assert.ok(performance.now() - started < 1000);
 });
 
-// A template of the missing factor whose solver finds it: a and product stand in the line, and factor,
+// A template of the missing factor whose solver finds it: a and product stand in the item's text, and factor,
 // the solver's result, in the key.
 const solved = (extra = {}) => ({
   id: "trial",
   template: { parameters: { a: domain(2, 3), b: domain(4, 4) }, derived: { product: "a * b" }, solver: { program: "def solve(numbers): pass", results: ["factor"] } },
-  items: [{ line: [{ text: "{a} ×" }, { binding: "box", check: { kind: "number", key: "{factor}", ...extra.check } }, { text: "= {product}" }] }],
+  items: [{ text: "{a} × ? = {product}", answer_slots: [{ binding: "anywhere", check: { kind: "number", key: "{factor}", ...extra.check } }] }],
   solution: [{ text: "{a} × {factor} = {product}" }],
   leak_phrases: ["factor {factor}", "{{factor}}"],
   ...extra.task,
@@ -116,13 +116,13 @@ test("a result of the solver is named as no parameter or derived number is, and 
   assert.deepEqual(breachesOf(solved()), {}, "the key, the solution and a leak phrase");
   assert.deepEqual(resultsOf(solved()), ["factor"]);
   assert.deepEqual(resultsOf({ id: "plain" }), [], "a task without a solver has no results");
-  const line = [{ text: "{a} ×" }, { binding: "box", check: { kind: "number", key: "{b}" } }, { text: "= {product}" }];
-  const named = (name) => solved({ task: { template: { ...solved().template, solver: { program: "", results: [name] } }, items: [{ line }], solution: [{ text: "{a} × {b} = {product}" }], leak_phrases: undefined } });
+  const items = [{ text: "{a} × ? = {product}", answer_slots: [{ binding: "anywhere", check: { kind: "number", key: "{b}" } }] }];
+  const named = (name) => solved({ task: { template: { ...solved().template, solver: { program: "", results: [name] } }, items, solution: [{ text: "{a} × {b} = {product}" }], leak_phrases: undefined } });
   assert.match(breachesOf(named("a"))["task.template-names"], /a is both a parameter and a result of the solver/);
   assert.match(breachesOf(named("product"))["task.template-names"], /product is both a derived number and a result of the solver/);
   assert.equal(breachesOf(named("product"))["task.placeholders"], undefined, "a name that is a derived number already is not read as a result's where it stands");
   assert.deepEqual(breachesOf(solved({ check: { trap_values: [{ value: "{factor}/2", trap: "t" }, { value: "{product}", trap: "u" }] } })), {}, "a trap value of a number");
-  assert.match(breachesOf(solved({ check: { trap_values: [{ value: "{b}", trap: "t", text: "Not {factor}." }] } }))["task.placeholders"], /#\/items\/0\/line\/1\/check\/trap_values\/0\/text: \{factor\} is a result of the solver, which stands only in a key/);
+  assert.match(breachesOf(solved({ check: { trap_values: [{ value: "{b}", trap: "t", text: "Not {factor}." }] } }))["task.placeholders"], /#\/items\/0\/answer_slots\/0\/check\/trap_values\/0\/text: \{factor\} is a result of the solver, which stands only in a key/);
   assert.match(breachesOf(solved({ task: { statement: [{ text: "Find {factor}." }] } }))["task.placeholders"], /#\/statement\/0\/text: \{factor\} is a result/);
   const choice = solved({ task: { items: [{ answer_slots: [{ binding: "anywhere", check: { kind: "choice", key: "{factor}", options: ["{a}", "{b}"] } }] }] } });
   assert.match(breachesOf(choice)["task.placeholders"], /#\/items\/0\/answer_slots\/0\/check\/key: \{factor\} is a result/, "not the key of a choice");
@@ -138,7 +138,7 @@ test("an instance keeps the placeholders of the results that spec does not know,
   const task = solved();
   const [numbers] = templateOf(task).instances;
   const instance = instanceMaker(task)(numbers);
-  assert.equal(instance.items[0].line[1].check.key, "{factor}");
+  assert.equal(instance.items[0].answer_slots[0].check.key, "{factor}");
   assert.equal(instance.solution[0].text, "2 × {factor} = 8");
   assert.deepEqual(instance.leak_phrases, ["factor {factor}", "{factor}"], "a doubled brace is a brace of the text");
   assert.deepEqual(withoutResults(task)(instance).leak_phrases, ["{factor}"], "only the phrase that names the result is dropped");
@@ -147,12 +147,12 @@ test("an instance keeps the placeholders of the results that spec does not know,
   const plain = { id: "plain", template: { parameters: { a: domain(1, 1) } }, leak_phrases: ["{a}"] };
   assert.equal(withoutResults(plain)(instanceOf(plain, templateOf(plain).instances[0])).leak_phrases[0], "1", "a template without a solver keeps them all");
   const known = instanceMaker(task)(new Map([...numbers, ["factor", 4n]]));
-  assert.equal(known.items[0].line[1].check.key, "4", "and a result that a vector gives takes its place");
+  assert.equal(known.items[0].answer_slots[0].check.key, "4", "and a result that a vector gives takes its place");
 });
 
 test("the solver gets the parameters and the derived numbers that the open view of the template shows, in the order of their names", () => {
   const task = solved();
-  const open = { id: "trial", statement: [{ text: "{product} and {b}, {{a}}" }], items: [{ line: [{ text: "{product} ÷" }, {}] }] };
+  const open = { id: "trial", statement: [{ text: "{product} and {b}, {{a}}" }], items: [{ text: "{product} ÷", answer_slots: [{}] }] };
   assert.deepEqual(solverInputsOf(task, open), ["b", "product"]);
-  assert.deepEqual(solverInputsOf(task, { id: "trial", items: [{ line: [{ text: "{factor}" }] }] }), [], "never a result, nor a name of no number");
+  assert.deepEqual(solverInputsOf(task, { id: "trial", items: [{ text: "{factor}" }] }), [], "never a result, nor a name of no number");
 });

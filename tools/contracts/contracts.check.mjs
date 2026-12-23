@@ -102,12 +102,9 @@ const VECTOR_MESSAGES = {
   groups: "novatrail.eval.v1.Group",
   group_boxes: "novatrail.eval.v1.TenthsBox",
   crops: "novatrail.eval.v1.CropSet",
-  boxes: "novatrail.eval.v1.PageBox",
-  filled_boxes: "novatrail.eval.v1.FilledBox",
 };
 const VECTOR_MEMBERS = {
   snaps: { box: "novatrail.observation.v1.CropBox", snapped: "novatrail.eval.v1.TenthsBox" },
-  verdicts: { answer_slot: "novatrail.observation.v1.AnswerSlotPlace" },
 };
 
 // The failures of the vectors the package carries, [file, vector] each, read with the schemas of its

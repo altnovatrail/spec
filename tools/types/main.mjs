@@ -122,18 +122,6 @@ function jsonOf(root, file) {
   return `${JSON.stringify(value, null, 2)}\n`;
 }
 
-// The page of the workbook as JSON, for code that reads no YAML: format/page.yaml as
-// types/page/page.json, and each vector of the page, format/vectors/pages/<case>.yaml, as
-// types/page/vectors/<case>.json, which the npm package carries. None when the format has no page.
-export const PAGE_DIR = "types/page";
-export function pageFiles(root) {
-  const json = (file) => jsonOf(root, file);
-  if (!fs.existsSync(path.join(root, "format", "page.yaml"))) return [];
-  const vectors = path.join(root, "format", "vectors", "pages");
-  const cases = fs.existsSync(vectors) ? fs.readdirSync(vectors).filter((name) => name.endsWith(".yaml")).sort(byCodeUnits) : [];
-  return [[`${PAGE_DIR}/page.json`, json("format/page.yaml")], ...cases.map((name) => [`${PAGE_DIR}/vectors/${name.replace(/\.yaml$/, ".json")}`, json(`format/vectors/pages/${name}`)])];
-}
-
 // The vectors of the reading of marks as JSON, for code that reads no YAML: each case,
 // format/vectors/marks/<case>.yaml, as types/marks/<case>.json, which the npm package carries. None
 // when the format has no such vectors.
@@ -210,7 +198,7 @@ export function generate(root) {
   const consentAge = { model: buildModel(ages.schemas, [], ages.options), version: ages.version };
   const exportPart = readExport(root);
   const exported = { model: buildModel(exportPart.schemas, [], exportPart.options), version: exportPart.version };
-  const files = new Map([...goFiles(model, version, admission, deployment, legal, consentAge, exported), ...tsFiles(model, version, admission, deployment, legal, consentAge, exported), ...pageFiles(root), ...areasFiles(root), ...marksFiles(root), ...iconsFiles(root), ...checksFiles(root), ...anchorTitlesFiles(root), ...randomFiles(root)]);
+  const files = new Map([...goFiles(model, version, admission, deployment, legal, consentAge, exported), ...tsFiles(model, version, admission, deployment, legal, consentAge, exported), ...areasFiles(root), ...marksFiles(root), ...iconsFiles(root), ...checksFiles(root), ...anchorTitlesFiles(root), ...randomFiles(root)]);
   return { model, admission: admission.model, deployment: deployment.model, legal: legal.model, consentAge: consentAge.model, exported: exported.model, files };
 }
 

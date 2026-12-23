@@ -1,5 +1,5 @@
 # A template whose key is a fraction: its numerator and its denominator are each a placeholder, and
-# each of its 28 instances, such as "3 of 8 slices are left: that is [ ] of the pizza", has the key
+# each of its 28 instances, such as "3 of 8 slices are left: that is ? of the pizza", has the key
 # 3/8. Any form of the value is right, so 6/16 is too; the reversed fraction is the trap value.
 id: fraction-template
 template:
@@ -10,11 +10,11 @@ template:
 statement:
   - text: Write the fraction of the pizza.
 canvas:
-  kind: workbook
+  kind: handwriting_sheet
 items:
-  - line:
-      - text: "{part} of {whole} slices of the pizza are left: that is"
-      - binding: box
+  - text: "{part} of {whole} slices of the pizza are left: that is ? of the pizza."
+    answer_slots:
+      - binding: anywhere
         check:
           kind: fraction
           key: "{part}/{whole}"
@@ -22,7 +22,6 @@ items:
             - value: "{whole}/{part}"
               trap: reversed-fraction
               text: The slices that are left go on top, and all the slices of the pizza below.
-      - text: of the pizza.
 solution:
   - text: "{part} of {whole} slices is {part}/{whole} of the pizza."
 skills:

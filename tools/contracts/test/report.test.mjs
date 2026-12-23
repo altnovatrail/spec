@@ -198,13 +198,8 @@ test("a report of the examples is of the samples beside it", () => {
   // A measured sample's answer slots are those of its truth that a model reads, with its notes.
   assert.deepEqual(ofSamples(changed(reading(), (r) => (r.samples[0].measured.answer_slots[0].answer_slot.slot = 2))), ['the answer slots are ["1.2"], and those of the truth that a model reads ["1.1"]']);
   assert.deepEqual(ofSamples(changed(reading(), (r) => (r.samples[0].measured.answer_slots[0].mirrored = true))), ["the answer slot 1.1 is noted mirrored true and crossed out false, as the markup does not note it"]);
-  const book = sampleMap();
-  const filled = book.get("synthetic-1105");
-  filled.writer = "WRITER_ADULT";
-  const boxes = filled.workbook.filled_boxes.map(({ answer_slot }) => ({ answer_slot, truth: { verdict: "not_yet", reason: "", trap: "" }, mirrored: false, crossed_out: false, readings: [] }));
-  assert.deepEqual(ofSamples(changed(reading(), (r) => (r.samples[2] = { sample: "synthetic-1105", measured: { answer_slots: boxes } })), book), []);
-  // A sheet that shows no stroke has no crops and goes to no model, as an empty box does: it is
-  // measured with no answer slot.
+  // A sheet that shows no stroke has no crops and goes to no model: it is measured with no answer
+  // slot.
   const empty = sampleMap();
   const sheet = empty.get("synthetic-1103");
   delete sheet.sheet.crops;

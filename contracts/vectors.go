@@ -20,7 +20,7 @@ import (
 var files embed.FS
 
 // Vectors is the test vectors of the contracts as the release has them: vectors/ at its tag, with
-// a folder for each package that has them, <part>/vN/, such as observation/v1/boxes.json.
+// a folder for each package that has them, <part>/vN/, such as observation/v1/numbers.json.
 var Vectors = sub("vectors")
 
 func sub(dir string) fs.FS {

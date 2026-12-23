@@ -1,6 +1,6 @@
 // The npm package @altnovatrail/spec: the TypeScript of the module format's types, which
 // tools/types writes under types/, with spec's LICENSE and the package's README, tools/types/npm/.
-// It holds declarations, the page's JSON, the areas' and the icons', the test vectors of marks, checks and taps, the widget protocol's files, no code, and exports each package of the types by its
+// It holds declarations, the JSON of the areas' and the icons', the test vectors of marks, checks and taps, the widget protocol's files, no code, and exports each package of the types by its
 // Go path. What a package holds is what the line of its version held, by the constants *_LINE
 // below, so that a release of an earlier line, run again, gets the package it got.
 //
@@ -31,8 +31,11 @@ export const FIRST_CANVAS_LINE = "0.5";
 // spec's first line whose package holds the types of the admission table, as the release holds the
 // table, in tools/release/files.mjs.
 export const FIRST_ADMISSION_LINE = "0.8";
-// spec's first line whose package holds the page of the workbook, by which canvas lays its page out.
+// spec's lines whose package holds the page of the workbook, by which canvas laid a page out: from
+// the first to the one before the last, whose format has no workbook. The package's folder format/
+// is there from the first on.
 export const FIRST_PAGE_LINE = "0.10";
+export const NO_PAGE_LINE = "0.37";
 // spec's first line whose package holds the types of the deployment configuration, as the release
 // holds the configuration's format, in tools/release/files.mjs.
 export const FIRST_DEPLOYMENT_LINE = "0.11";
@@ -164,10 +167,12 @@ export function filesOf(version, tree) {
   ];
   if (holdsCanvas(version)) files.push({ file: `${CANVAS}/${DECLARATIONS}`, from: `${CANVAS_DIR}/${DECLARATIONS}` });
   if (holdsAdmission(version)) files.push({ file: `${ADMISSION_PACKAGE}/${DECLARATIONS}`, from: `${ADMISSION_DIR}/${DECLARATIONS}` });
-  if (holdsPage(version)) {
-    files.push({ file: `${PAGE}/page.json`, from: `${PAGE_DIR}/page.json` });
-    for (const from of (tree?.list(`${PAGE_DIR}/vectors`) ?? []).filter((name) => name.endsWith(".json"))) {
-      files.push({ file: `${PAGE}/vectors/pages/${path.posix.basename(from)}`, from });
+  if (holdsFormatFiles(version)) {
+    if (holdsPage(version)) {
+      files.push({ file: `${PAGE}/page.json`, from: `${PAGE_DIR}/page.json` });
+      for (const from of (tree?.list(`${PAGE_DIR}/vectors`) ?? []).filter((name) => name.endsWith(".json"))) {
+        files.push({ file: `${PAGE}/vectors/pages/${path.posix.basename(from)}`, from });
+      }
     }
     if (holdsAreas(version)) files.push({ file: `${PAGE}/areas.json`, from: `${AREAS_DIR}/areas.json` });
     if (holdsMarks(version)) {
@@ -211,7 +216,8 @@ function fromLine(version, first) {
 
 const holdsCanvas = (version) => fromLine(version, FIRST_CANVAS_LINE);
 const holdsAdmission = (version) => fromLine(version, FIRST_ADMISSION_LINE);
-const holdsPage = (version) => fromLine(version, FIRST_PAGE_LINE);
+const holdsFormatFiles = (version) => fromLine(version, FIRST_PAGE_LINE);
+const holdsPage = (version) => holdsFormatFiles(version) && !fromLine(version, NO_PAGE_LINE);
 const holdsDeployment = (version) => fromLine(version, FIRST_DEPLOYMENT_LINE);
 const deploymentPackageOf = (version) => (fromLine(version, DEPLOYMENT_V2_LINE) ? DEPLOYMENT_PACKAGE : DEPLOYMENT_V1);
 const holdsLegal = (version) => fromLine(version, FIRST_LEGAL_LINE);
@@ -278,7 +284,7 @@ export function manifestOf(version) {
       ...(widgetProtocol ? { [`./${WIDGET_PROTOCOL}/schemas/*.json`]: `./${WIDGET_PROTOCOL}/schemas/*.json`, [`./${WIDGET_PROTOCOL}/conformance/*`]: `./${WIDGET_PROTOCOL}/conformance/*` } : {}),
       "./package.json": "./package.json",
     },
-    files: [TYPES, ...(canvas ? [CANVAS] : []), ...(admission ? [ADMISSION_PACKAGE] : []), ...(page ? [PAGE] : []), ...(deployment ? [deploymentPackageOf(version)] : []), ...(legal ? [legalPackageOf(version)] : []), ...(consentAge ? [CONSENT_AGE_PACKAGE] : []), ...(exported ? [exportPackageOf(version)] : []), ...(widgetProtocol ? [WIDGET_PROTOCOL] : [])],
+    files: [TYPES, ...(canvas ? [CANVAS] : []), ...(admission ? [ADMISSION_PACKAGE] : []), ...(holdsFormatFiles(version) ? [PAGE] : []), ...(deployment ? [deploymentPackageOf(version)] : []), ...(legal ? [legalPackageOf(version)] : []), ...(consentAge ? [CONSENT_AGE_PACKAGE] : []), ...(exported ? [exportPackageOf(version)] : []), ...(widgetProtocol ? [WIDGET_PROTOCOL] : [])],
     sideEffects: false,
   };
 }

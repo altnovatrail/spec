@@ -29,15 +29,14 @@ type Task struct {
 	// The widget that the task stands on, for a task on a widget: its kind and its scene, which the
 	// widget lays in one panel on the handwriting sheet.
 	Widget *Widget `json:"widget,omitzero"`
-	// The items of the task, each named by its place, from 1, at most 99. On a handwriting sheet an
-	// item has answer slots; on a workbook it is a line of text and boxes.
+	// The items of the task, each named by its place, from 1, at most 99, each with its answer
+	// slots.
 	Items []Item `json:"items"`
-	// What the statement gives, each a short text in the module's explanation language: the chips
-	// that the learner ticks at a solving step that gives them, and what a hint asked for gives
-	// before the first answer.
+	// What the statement gives, each a short text in the module's explanation language: what a hint
+	// asked for gives before the first answer.
 	Givens []Text `json:"givens,omitzero"`
-	// What the task asks to find, in the module's explanation language: the chip that the learner
-	// ticks beside the givens.
+	// What the task asks to find, in the module's explanation language: what a hint asked for gives
+	// beside the givens.
 	Unknown *Text `json:"unknown,omitzero"`
 	// The author's question that breaks the task down, in the module's explanation language: what a
 	// hint asked for gives before the first wrong answer, with the techniques. Closed, since it
@@ -55,8 +54,7 @@ type Task struct {
 	// audience.
 	AgeCategories []AgeCategory `json:"age_categories,omitzero"`
 	// The techniques of the module's technique catalog that help in the task, by local ID. The
-	// server gives them at a solving step that gives them or on request: a technique's title tells
-	// how to solve the task.
+	// server gives them on request: a technique's title tells how to solve the task.
 	Techniques []TechniqueID `json:"techniques,omitzero"`
 	// The traps of the module's trap catalog that AI may suggest from the kind of mistake in the
 	// learner's work, by local ID. A trap that a wrong value shows is named in the check instead,
@@ -96,17 +94,12 @@ type Widget struct {
 
 // Item is the type of task.schema.json#/$defs/item.
 //
-// An item of the task: on a handwriting sheet, its answer slots and what it asks; on a workbook, a
-// line of text and boxes.
+// An item of the task: its answer slots and what it asks.
 type Item struct {
-	// What the item asks, on a handwriting sheet, beside its answer slots: a) or a question.
+	// What the item asks, beside its answer slots: a) or a question.
 	Text *Text `json:"text,omitzero"`
-	// The answer slots of an item on a handwriting sheet, each named by its place in the item, from
-	// 1.
-	AnswerSlots []AnswerSlot `json:"answer_slots,omitzero"`
-	// An item of a workbook: pieces of text and boxes in order, as 7 × [ ] = 56, and at least one
-	// box. Its boxes are its answer slots, each named by its place among them, from 1.
-	Line []LinePart `json:"line,omitzero"`
+	// The answer slots of the item, each named by its place in the item, from 1.
+	AnswerSlots []AnswerSlot `json:"answer_slots"`
 	// The skills that this item trains and needs, in place of the task's.
 	Skills *Skills `json:"skills,omitzero"`
 	// A similar case, simpler than the item, that the learner reads at the third rung of the hint
@@ -257,8 +250,8 @@ type OptionKey struct {
 
 // WrittenCheck is the type of task.schema.json#/$defs/written_check.
 //
-// The check of an answer written by hand, in a box, in a zone or anywhere on the sheet: a choice
-// among them holds its own options.
+// The check of an answer written by hand, in a zone or anywhere on the sheet: a choice among them
+// holds its own options.
 type WrittenCheck = Check
 
 // ChosenCheck is the type of task.schema.json#/$defs/chosen_check.
@@ -272,29 +265,6 @@ type ChosenCheck = Check
 // The check of an answer slot bound widget: a predicate on the task's scene and the state the
 // widget reports.
 type StateCheck = Check
-
-// LinePart is the type of task.schema.json#/$defs/line_part.
-//
-// A piece of a line: a piece of text, or a box with its check.
-type LinePart struct {
-	// A piece of the line's text.
-	Text *Text `json:"text,omitzero"`
-	// A box of the line, an answer slot where the learner writes the answer.
-	Binding *LinePartBinding `json:"binding,omitzero"`
-	// The check of the box: what is right in it, and how the platform tells, the answer being
-	// written by hand. Closed, the kind too: the learner's app does not get it.
-	Check *WrittenCheck `json:"check,omitzero"`
-}
-
-// LinePartBinding is the type of task.schema.json#/$defs/line_part/properties/binding.
-//
-// A box of the line, an answer slot where the learner writes the answer.
-type LinePartBinding string
-
-// The values of LinePartBinding.
-const (
-	LinePartBindingBox LinePartBinding = "box"
-)
 
 // Skills is the type of task.schema.json#/$defs/skills.
 //

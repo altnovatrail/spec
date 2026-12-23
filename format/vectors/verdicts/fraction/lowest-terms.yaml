@@ -2,9 +2,9 @@
 # right. ¾ is 3⁄4 under NFKC, and the fraction slash is the slash. The trap value 6/8 matches every
 # fraction of the key's value but the key, as 9/12, and 1/2 is wrong and shows no trap.
 item:
-  line:
-    - text: "6/8 ="
-    - binding: box
+  text: "6/8 = ?"
+  answer_slots:
+    - binding: anywhere
       check:
         kind: fraction
         key: "3/4"

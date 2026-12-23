@@ -34,19 +34,22 @@ const RU = {
   solution: [{ text: "Пять пар." }],
   leak_phrases: ["десять точек"],
 };
-// Lines of a workbook: units, and a box that holds no text.
-const LINES = {
+// A task of two items: units, and an item that holds no text.
+const ITEMS = {
   id: "w",
   statement: [{ text: "Fill in." }],
-  canvas: { kind: "workbook" },
-  items: [{ line: [{ text: "5 + 5 = " }, { binding: "box", check: { kind: "number", key: "10", units: ["dot", "dots"] } }] }, { line: [{ binding: "box", check: { kind: "number", key: "4" } }, { text: " + 1 = 5" }] }],
+  canvas: { kind: "handwriting_sheet" },
+  items: [
+    { text: "5 + 5 = ?", answer_slots: [{ binding: "zone", zone: { left: 0, top: 0, width: 400, height: 100 }, check: { kind: "number", key: "10", units: ["dot", "dots"] } }] },
+    { answer_slots: [{ binding: "zone", zone: { left: 0, top: 200, width: 400, height: 100 }, check: { kind: "number", key: "4" } }] },
+  ],
   ...OF_A_TASK,
 };
-const lines = skeletonOf(LINES, "task.schema.json", ctx);
+const items = skeletonOf(ITEMS, "task.schema.json", ctx);
 
 test("the schemas mark the texts of a part: a translation holds them at their places, {} where an element holds none", () => {
   assert.equal(validators.get("task")(TASK), true);
-  assert.equal(validators.get("task")(LINES), true);
+  assert.equal(validators.get("task")(ITEMS), true);
   assert.deepEqual(textsOf(skeleton), {
     statement: [{ text: "Is ten even or odd?" }, { alt: "Ten dots." }],
     givens: ["Ten dots."],
@@ -54,15 +57,15 @@ test("the schemas mark the texts of a part: a translation holds them at their pl
     solution: [{ text: "Five pairs." }],
     leak_phrases: ["ten dots"],
   });
-  assert.deepEqual(textsOf(lines), {
+  assert.deepEqual(textsOf(items), {
     statement: [{ text: "Fill in." }],
-    items: [{ line: [{ text: "5 + 5 = " }, { check: { units: ["dot", "dots"] } }] }, { line: [{}, { text: " + 1 = 5" }] }],
+    items: [{ text: "5 + 5 = ?", answer_slots: [{ check: { units: ["dot", "dots"] } }] }, {}],
     solution: [{ text: "Five pairs." }],
   });
-  assert.deepEqual(translationProblems(lines, textsOf(lines)), []);
-  const box = (element) => translationProblems(lines, { ...textsOf(lines), items: [{ line: [{ text: "5 + 5 = " }, { check: { units: ["точек"] } }] }, { line: [element, { text: " + 1 = 5" }] }] }).map(({ at, message }) => `${at}: ${message}`);
-  assert.deepEqual(box({}), []);
-  assert.deepEqual(box({ text: "x" }), ["#/items/1/line/0: its base holds no text here, so the translation holds {}"]);
+  assert.deepEqual(translationProblems(items, textsOf(items)), []);
+  const second = (element) => translationProblems(items, { ...textsOf(items), items: [{ text: "5 + 5 = ?", answer_slots: [{ check: { units: ["точек"] } }] }, element] }).map(({ at, message }) => `${at}: ${message}`);
+  assert.deepEqual(second({}), []);
+  assert.deepEqual(second({ text: "x" }), ["#/items/1: its base holds no text here, so the translation holds {}"]);
   assert.deepEqual(translationProblems(skeleton, textsOf(skeleton)), [], "the base's own texts are a translation of it");
   assert.deepEqual(translationProblems(skeleton, RU), []);
   assert.equal(skeletonOf({ cells: [] }, "scene-vectors.schema.json", ctx), undefined, "a part with no text has no translation");
@@ -116,9 +119,9 @@ test("in the part in a language, a choice's key, trap values and option keys are
   assert.deepEqual(choice.options, ["чётное", "нечётное"]);
   assert.equal(choice.check.key, "чётное");
   assert.deepEqual(choice.check.trap_values, [{ value: "нечётное", trap: "x", text: "Пары." }]);
-  const inLines = translatedOf(LINES, lines, { ...textsOf(lines), items: [{ line: [{ text: "5 + 5 = " }, { check: { units: ["точек"] } }] }, { line: [{}, { text: " + 1 = 5" }] }] }, "task");
-  assert.deepEqual(inLines.items[0].line[1].check, { kind: "number", key: "10", units: ["точек"] });
-  assert.deepEqual(inLines.items[1].line[0], LINES.items[1].line[0], "an element with no text is the base's");
+  const inItems = translatedOf(ITEMS, items, { ...textsOf(items), items: [{ text: "5 + 5 = ?", answer_slots: [{ check: { units: ["точек"] } }] }, {}] }, "task");
+  assert.deepEqual(inItems.items[0].answer_slots[0].check, { kind: "number", key: "10", units: ["точек"] });
+  assert.deepEqual(inItems.items[1], ITEMS.items[1], "an element with no text is the base's");
   assert.deepEqual(translated.statement[1], { picture: "pictures/ten.png", alt: "Десять точек.", width: 100, height: 50 }, "the base's picture stands");
   assert.deepEqual(TASK.items[0].answer_slots[0].check.key, "even", "the base is not changed");
   // Options on the check, and option keys.

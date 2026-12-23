@@ -101,7 +101,7 @@ test("spec's own format gives its types, which are the files in the repository",
   for (const file of files.keys()) assert.ok(fs.existsSync(path.join(spec, file)), `${file} is not in the repository: run just types`);
   const { parts, version } = readFormat(spec);
   assert.equal(version, fs.readFileSync(path.join(spec, "format/VERSION"), "utf8").trim());
-  assert.deepEqual([...parts].sort(), ["classes", "lesson", "manifest", "memo", "reading-list", "scene-vectors", "skill-graph", "solving-steps", "task", "techniques", "traps"]);
+  assert.deepEqual([...parts].sort(), ["classes", "lesson", "manifest", "memo", "reading-list", "scene-vectors", "skill-graph", "task", "techniques", "traps"]);
 });
 
 test("the generator writes its files into a new folder, and refuses to write over one", () => {
@@ -126,10 +126,10 @@ test("the corpus holds every value of format/ that passes a schema, and its open
   const { cases, problems } = corpusOf(spec, buildModel(schemas, parts, options));
   assert.deepEqual(problems, []);
   const types = new Set(cases.map((each) => each.type));
-  for (const name of ["Manifest", "SkillGraph", "Traps", "Techniques", "SolvingSteps", "Task", "Lesson", "CanonicalView", "Inventory", "ModuleIndex", "VerdictVector", "LeakVector", "RandomVector", "TemplateVector", "TierVector", "PackageVector", "IndexVector", "VersionVector"]) {
+  for (const name of ["Manifest", "SkillGraph", "Traps", "Techniques", "Task", "Lesson", "CanonicalView", "Inventory", "ModuleIndex", "VerdictVector", "LeakVector", "RandomVector", "TemplateVector", "TierVector", "PackageVector", "IndexVector", "VersionVector"]) {
     assert.ok(types.has(`formatv0.${name}`), name);
   }
-  for (const name of ["Manifest", "SkillGraph", "Traps", "Techniques", "SolvingSteps", "Task", "Lesson"]) assert.ok(types.has(`open.${name}`), name);
+  for (const name of ["Manifest", "SkillGraph", "Traps", "Techniques", "Task", "Lesson"]) assert.ok(types.has(`open.${name}`), name);
   // The part of a vector of the open view with a closed field is a closed case; a part with none
   // is not.
   assert.ok(cases.some((each) => each.closed && each.type === "open.Task"));

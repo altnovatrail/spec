@@ -1134,10 +1134,10 @@ message Mark {
   // Where the mark stands. A group's label comes only if the frames of the groups go with the work
   // (Т-31).
   oneof place {
-    // An answer slot by its place: on a workbook, the box, framed with its strokes.
+    // No longer used: only a box of a workbook was framed by its place, and no task is on a
+    // workbook. `tutor` gives none.
     novatrail.observation.v1.AnswerSlotPlace answer_slot = 2;
-    // A box on the crop the device sent, in whole thousandths: on a handwriting sheet and on a task
-    // from paper alone.
+    // A box on the crop the device sent, in whole thousandths.
     novatrail.observation.v1.CropBox crop_box = 3;
   }
 }

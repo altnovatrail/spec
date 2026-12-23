@@ -14,7 +14,6 @@ import { canonicalBytes, canonicalTextOrNull, digestOf } from "./canonical.mjs";
 import { differenceOf, openViewOf } from "./openview.mjs";
 import { canonicalViewOf, memberOf, packageOf, tiersOf } from "./package.mjs";
 import { fragmentOf, isKebabCase } from "./schemas.mjs";
-import { fitsBox, hasPage, pageOf } from "./page.mjs";
 import { leaksBefore, leaksIn, lessonLeaks, needlesOf } from "./leaks.mjs";
 import { MAX_SIGNED, MAX_UNSIGNED, MIN_SIGNED, below, between, fraction, permutation, stateOf, streamOf } from "./random.mjs";
 import { holdsPlaceholder, instanceMaker, instanceShown, numbersShown, pickOf, resultsOf, solverInputsOf, templateOf, withoutResults } from "./templates.mjs";
@@ -34,12 +33,12 @@ const TASK_PART = "task";
 // Checked on every task read and on every instance of a template: the rules an answer slot's check
 // shows by itself, task.no-leaks and the template rules. Not task.template-solver: only module-kit
 // runs a solver.
-const TASK_RULES = ["task.choice-key", "task.choice-options", "task.option-keys", "task.fraction-key", "task.trap-values", "task.workbook-page", "task.no-leaks", "task.template-names", "task.template-expressions", "task.placeholders", "task.template-instances", "task.instances"];
+const TASK_RULES = ["task.choice-key", "task.choice-options", "task.option-keys", "task.fraction-key", "task.trap-values", "task.no-leaks", "task.template-names", "task.template-expressions", "task.placeholders", "task.template-instances", "task.instances"];
 const LESSON_PART = "lesson";
 // Spans a lesson and its tasks, so its cases are laid out as modules.
 export const LESSON_LEAKS = "lesson.no-leaks";
 // Checked on a lesson's file alone.
-const LESSON_RULES = ["lesson.example-fills", "lesson.workbook-page", "lesson.scene-names", "lesson.step-places", "lesson.fork-right", "lesson.trap-wrong"];
+const LESSON_RULES = ["lesson.scene-names", "lesson.step-places", "lesson.fork-right", "lesson.trap-wrong"];
 // The scene vectors of the tasks on a widget whose answer is the widget's state, a part of a file for
 // each, and the rule that ties each to its task, which spans files, so its cases are laid out as modules.
 export const SCENE_VECTORS_PART = "scene-vectors";
@@ -506,14 +505,14 @@ function resultsGiven(members, view) {
 
 // The parts of a module beside its tasks whose texts task.no-leaks searches, in one place so that
 // both callers pass the same.
-const leakPartsOf = (manifest, traps, techniques, solvingSteps, classes, memo) => ({ manifest, traps, techniques, solvingSteps, classes, memo });
+const leakPartsOf = (manifest, traps, techniques, classes, memo) => ({ manifest, traps, techniques, classes, memo });
 
 // The implemented task rules on every instance of each template with a solver, filled with the
 // results a vector of packages gives: they make the instances module-kit checks, as an attempt's
 // results do in a vector of templates.
 function solvedProblems(members, instances = {}) {
   const problems = [];
-  const parts = leakPartsOf(members.manifest, members.traps, members.techniques, members.solving_steps, members.classes, members.memo);
+  const parts = leakPartsOf(members.manifest, members.traps, members.techniques, members.classes, members.memo);
   for (const [id, task] of Object.entries(members.tasks ?? {})) {
     if (!resultsOf(task).length) continue;
     const make = instanceMaker(task);
@@ -537,11 +536,6 @@ export function checkTierVector(bytes, { validate }) {
   const at = differenceOf(tiers, value.skill_tiers);
   if (at) problems.push({ line: 0, message: `the tiers are not those that the format computes: they differ at ${fragmentOf(["skill_tiers", ...at])}` });
   return problems;
-}
-
-// format/page.yaml: the YAML rules and its schema, by validate. { problems, value }.
-export function checkPageFile(bytes, { validate }) {
-  return vectorStart(bytes, validate, "the page");
 }
 
 // format/areas.yaml: the YAML rules, its schema, by validate, and the closed list it gives: each
@@ -626,50 +620,13 @@ export function contrastWithWhite(colour) {
   return 1.05 / (luminance + 0.05);
 }
 
-// A vector of the page: the YAML rules, the schema of such vectors, by validate, and the page laid out
-// of its items, or the item at whose row it has no room.
-export function checkPageVector(bytes, { validate }) {
-  const { problems, value } = vectorStart(bytes, validate, "page vectors");
-  if (!value) return problems;
-  const { page, noRoomAt } = pageOf(value.items);
-  if (value.no_room_at !== undefined || noRoomAt !== undefined) {
-    if (value.no_room_at !== noRoomAt) problems.push({ line: 0, message: `the page has no room at item ${noRoomAt ?? "none"}, from 0, and the vector says ${value.no_room_at ?? "none"}` });
-    return problems;
-  }
-  const at = differenceOf({ page: page.items, bottom: page.bottom }, { page: value.page, bottom: value.bottom });
-  if (at) problems.push({ line: 0, message: `the page is not the one that the format lays out: they differ at ${fragmentOf(at)}` });
-  return problems;
-}
-
 // The rules of a lesson that format-check implements on its file alone, a Map from each
-// that it breaks to a detail: on a worked example on a workbook, every fill of its demo names a box
-// of its lines, and fills each box once (lesson.example-fills); and its lines fit the page as a
-// task's do (lesson.workbook-page); and in an interactive segment, the rules of its walkthrough
+// that it breaks to a detail: in an interactive segment, the rules of its walkthrough
 // (interactiveBreaches).
 export function lessonRuleBreaches(lesson) {
   const breaches = new Map();
   for (const [at, segment] of (lesson.segments ?? []).entries()) {
     if (segment.interactive) interactiveBreaches(segment.interactive, `#/segments/${at}/interactive`, breaches);
-    const example = segment.worked_example;
-    if (example?.canvas?.kind !== "workbook" || !Array.isArray(example.lines)) continue;
-    const set = (rule, detail) => breaches.has(rule) || breaches.set(rule, `#/segments/${at}: ${detail}`);
-    const boxes = example.lines.map(({ line }) => line.filter((part) => part.binding !== undefined).length);
-    const filled = boxes.map((count) => new Array(count).fill(0));
-    for (const part of example.demo ?? []) {
-      if (!part.fill) continue;
-      const { line, box } = part.fill;
-      if (line > boxes.length || box > boxes[line - 1]) set("lesson.example-fills", `a fill names box ${box} of line ${line}, which the example has not`);
-      else filled[line - 1][box - 1]++;
-    }
-    for (const [n, counts] of filled.entries()) {
-      const box = counts.findIndex((count) => count !== 1);
-      if (box >= 0) set("lesson.example-fills", `box ${box + 1} of line ${n + 1} is filled ${counts[box]} times, and the demo fills each box once`);
-    }
-    if (!hasPage()) continue;
-    const noRoomAt = noRoomOf(example.lines);
-    if (noRoomAt !== undefined) set("lesson.workbook-page", `line ${noRoomAt + 1} of the example has no room on the page`);
-    const wide = example.lines.flatMap(({ line }) => line).find((part) => part.binding !== undefined && !fitsBox(part.value));
-    if (wide) set("lesson.workbook-page", `the value ${JSON.stringify(wide.value)} is wider than its box`);
   }
   return breaches;
 }
@@ -784,18 +741,6 @@ function interactiveBreaches(segment, where, breaches) {
   const unseen = scenes.find((name) => !viewed.has(name));
   if (unseen !== undefined) set("lesson.scene-names", `${where}/scenes: ${JSON.stringify(unseen)} is the scene of no step's view`);
 }
-
-// The breach of task.workbook-page by a task on a workbook, a detail, or null: its lines do not fit
-// the page format/page.yaml gives. None without the file.
-function pageBreach(task) {
-  if (task.canvas?.kind !== "workbook" || !hasPage() || !Array.isArray(task.items)) return null;
-  const noRoomAt = noRoomOf(task.items);
-  return noRoomAt === undefined ? null : `#/items/${noRoomAt}: no room on the page for its row`;
-}
-
-// The line, from 0, at whose row the page of lines has no room, or undefined: one place for a task's
-// items and a worked example's lines, which the page lays out alike.
-const noRoomOf = (lines) => pageOf(lines).noRoomAt;
 
 // The digest of an open view, as a sample of the eval protocol names it.
 export const openViewDigestOf = (view) => digestOf(canonicalBytes(view));
@@ -1198,8 +1143,6 @@ function expandedOf(task, parts, validateTask, counted = undefined) {
 function plainBreaches(task, parts, unsolved = false, instance = false) {
   const breaches = new Map((task.items ?? []).flatMap((item) => answerSlotsOf(item).flatMap((slot) => slotBreaches(slot, unsolved))).map((rule) => [rule, null]));
   if (leaksBefore(task, parts, instance)) breaches.set("task.no-leaks", null);
-  const page = pageBreach(task);
-  if (page) breaches.set("task.workbook-page", page);
   return breaches;
 }
 
@@ -1222,7 +1165,7 @@ function taskRuleProblems(breaches, rule, rules = TASK_RULES) {
 const READING_LIST_FILE = `${READING_LIST_PART}.yaml`;
 
 // The same for the tasks, the lessons and the reading list of a case laid out as a module, with its
-// manifest, its trap catalog, its technique catalog, its class catalog, its solving steps, its memo
+// manifest, its trap catalog, its technique catalog, its class catalog, its memo
 // and its skill graph: one of them breaks the rule of the case.
 function moduleRuleProblems(views, rule, checks) {
   const own = IMPLEMENTED_RULES.includes(rule) ? rule : null;
@@ -1241,8 +1184,8 @@ function moduleRuleProblems(views, rule, checks) {
 // translation, its files named by their translations — each with the rules format-check implements
 // that it breaks: { file, breaches }; of the rules by which one part names what another has, those that
 // the text lists, by isListed.
-function moduleRuleFiles({ tasks, lessons, sceneVectors, manifest, traps, techniques, classes, memo, "solving-steps": solvingSteps, "skill-graph": skillGraph, [READING_LIST_PART]: readingList, media, fileOf = (file) => file }, { validateTask, isListed }) {
-  const parts = leakPartsOf(manifest, traps, techniques, solvingSteps, classes, memo);
+function moduleRuleFiles({ tasks, lessons, sceneVectors, manifest, traps, techniques, classes, memo, "skill-graph": skillGraph, [READING_LIST_PART]: readingList, media, fileOf = (file) => file }, { validateTask, isListed }) {
+  const parts = leakPartsOf(manifest, traps, techniques, classes, memo);
   const expanded = tasks.map(({ file, id, task }) => ({ file, id, ...expandedOf(task, parts, validateTask) }));
   const onState = new Set(tasks.filter(({ task }) => answeredByState(task)).map(({ id }) => id));
   const withVectors = new Set(sceneVectors.map(({ id }) => id));

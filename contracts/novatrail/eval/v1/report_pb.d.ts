@@ -263,8 +263,7 @@ export declare const SampleResultSchema: GenMessage<SampleResult>;
  */
 export declare type Measurement = Message<"novatrail.eval.v1.Measurement"> & {
   /**
-   * Every answer slot that a model reads and whose check gives a verdict, in the task's order: on
-   * a workbook, the filled boxes.
+   * Every answer slot that a model reads and whose check gives a verdict, in the task's order.
    *
    * @generated from field: repeated novatrail.eval.v1.AnswerSlotResult answer_slots = 1;
    */
@@ -534,8 +533,7 @@ export enum Capability {
   UNSPECIFIED = 0,
 
   /**
-   * Reading handwriting: the values of the answer slots on a sheet or a workbook, which get a
-   * verdict.
+   * Reading handwriting: the values of the answer slots on a sheet, which get a verdict.
    *
    * @generated from enum value: CAPABILITY_HANDWRITING_READING = 1;
    */

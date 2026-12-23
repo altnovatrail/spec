@@ -155,14 +155,12 @@ export function checkReport(bytes, message) {
 export const EXAMPLES = { measured: "the examples its capability measures", none: "no example that holds its rules" };
 
 // What a report is held to of a sample by sampleBreaches, and all it reads of one: its ID, its
-// writer, its markup, whether its sheet has crops, and the answer slots of its workbook's filled
-// boxes — none of its strokes, history or PNG, so that report-check keeps no more of a large set
-// of samples than this.
+// writer, its markup, and whether its sheet has crops — none of its strokes, history or PNG, so
+// that report-check keeps no more of a large set of samples than this.
 export function summaryOf(sample) {
   const summary = { id: sample.id, writer: sample.writer };
   if (sample.markup) summary.markup = sample.markup;
   if (sample.sheet) summary.sheet = sample.sheet.crops ? { crops: true } : {};
-  if (sample.workbook) summary.workbook = { filled_boxes: sample.workbook.filled_boxes.map((box) => ({ answer_slot: box.answer_slot })) };
   return summary;
 }
 
@@ -171,8 +169,8 @@ export function summaryOf(sample) {
 // names in the messages: a report on a capability set names every one of them that its capability
 // measures, every one; each sample it names is one of them; a child's is refused as REFUSAL_CHILD,
 // one without markup as REFUSAL_NO_MARKUP, and any other is measured; a measured sample's answer
-// slots are the truth's that a model reads — on a workbook, its filled boxes, and on a sheet that
-// shows no stroke, which has no crops, none — with the markup's notes.
+// slots are the truth's that a model reads — on a sheet that shows no stroke, which has no crops,
+// none — with the markup's notes.
 export function sampleBreaches(report, samples, of = EXAMPLES) {
   const found = [];
   const breach = (at, message) => found.push({ at, message });
@@ -194,10 +192,9 @@ export function sampleBreaches(report, samples, of = EXAMPLES) {
     if (!expected && !("measured" in result)) breach(at, `the sample ${result.sample} has its markup and goes to AI, so it is measured`);
     if (!("measured" in result) || expected) return;
     const truth = sample.markup.truth?.answer_slots ?? [];
-    // A sheet that shows no stroke has no crops: like an empty box, it goes to no model.
+    // A sheet that shows no stroke has no crops: it goes to no model.
     const blank = sample.sheet && !sample.sheet.crops;
-    const filled = sample.workbook && new Set(sample.workbook.filled_boxes.map((box) => placeOf(box.answer_slot ?? {})));
-    const read = blank ? [] : truth.filter((slot) => !filled || filled.has(placeOf(slot.answer_slot ?? {}))).map((slot) => placeOf(slot.answer_slot ?? {}));
+    const read = blank ? [] : truth.map((slot) => placeOf(slot.answer_slot ?? {}));
     const given = result.measured.answer_slots.map((slot) => placeOf(slot.answer_slot ?? {}));
     if (!isDeepStrictEqual(given, read)) breach([...at, "measured", "answer_slots"], `the answer slots are ${show(given)}, and those of the truth that a model reads ${show(read)}`);
     const notes = new Map((sample.markup.notes ?? []).map((note) => [placeOf(note.answer_slot ?? {}), note]));

@@ -153,7 +153,7 @@ function numberOf(check, value) {
   return number ? { number } : { reason: "notation" };
 }
 
-// The verdict of an answer slot, an answer slot of a handwriting sheet or a box of a line, on the
+// The verdict of an answer slot on the
 // value read, a string or null — of a state, the JSON value the widget reports: { verdict } or
 // { verdict: "unreadable", reason }. null for a predicate whose value is in notation, and for a
 // state that Starlark can read: Starlark decides it.
@@ -305,8 +305,5 @@ export function itemVerdict(verdicts) {
   return "unchecked";
 }
 
-// The answer slots of an item: on a handwriting sheet its answer_slots, on a workbook the boxes of
-// its line.
-export function answerSlotsOf(item) {
-  return item.answer_slots ?? (item.line ?? []).filter((part) => "binding" in part);
-}
+// The answer slots of an item.
+export const answerSlotsOf = (item) => item.answer_slots ?? [];

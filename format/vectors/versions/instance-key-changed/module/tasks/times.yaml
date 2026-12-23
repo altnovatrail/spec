@@ -12,11 +12,11 @@ template:
 statement:
   - text: Write the missing number.
 canvas:
-  kind: workbook
+  kind: handwriting_sheet
 items:
-  - line:
-      - text: "{a} × {b} ="
-      - binding: box
+  - text: "{a} × {b} = ?"
+    answer_slots:
+      - binding: anywhere
         check:
           kind: number
           key: "{product}"

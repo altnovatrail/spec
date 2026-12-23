@@ -167,14 +167,13 @@ export const sheetSubmission: canvas.SheetSubmission = {
   groups: [{ label: "A", ids: [1] }],
   digest: "0123456789abcdef",
 };
-export const workbookSubmission: canvas.WorkbookSubmission = { boxes: [{ item: 1, slot: 2, ids: [1, 3] }], digest: "fedcba9876543210" };
 export const paperSubmission: canvas.PaperSubmission = {
   crop: sheetSubmission.crop,
   groups: [{ label: "A", ids: [1, 2] }],
   tracing: { at: [60, 40], hidden: false },
   digest: "00112233445566ff",
 };
-export const submissions: readonly canvas.Submission[] = [sheetSubmission, workbookSubmission, paperSubmission];
+export const submissions: readonly canvas.Submission[] = [sheetSubmission, paperSubmission];
 
 sheet.tool = "eraser";
 sheet.tool = "select";
@@ -201,8 +200,8 @@ export function markOf(mark: api.Mark, name: string): canvas.Mark | undefined {
   let at: canvas.Anchor;
   switch (place.case) {
     case "answerSlot":
-      at = { cell: { item: place.value.item, slot: place.value.slot } };
-      break;
+      // api sends no answer slot for a place: the element marks a box on the crop alone.
+      return undefined;
     case "cropBox":
       at = { box: [place.value.ymin, place.value.xmin, place.value.ymax, place.value.xmax] };
       break;
@@ -234,7 +233,6 @@ export const given: canvas.Marks = {
   marks: placed.flatMap((mark, n) => markOf(mark, `Tutor's mark ${n + 1} of ${placed.length}`) ?? []),
 };
 sheet.marks = given;
-sheet.marks = { submission: workbookSubmission, marks: [{ kind: "frame", at: { cell: { item: 1, slot: 2 } }, name: "Tutor's mark 1 of 1: line 1, box 2" }] };
 sheet.marks = { submission: sheetSubmission, marks: [{ kind: "frame", at: { group: "A" }, name: "Tutor's mark 1 of 1" }] };
 sheet.marks = { submission: paperSubmission, marks: [{ kind: "line_marker", at: { box: [400, 100, 480, 600] }, name: "Tutor's mark: where the mistake is. Open the hint" }] };
 sheet.marks = { submission: sheetSubmission, marks: [{ kind: "line_marker", at: { box: [400, 100, 480, 600] }, name: "Tutor's mark: where the mistake is. Open the hint" }] };
@@ -347,13 +345,8 @@ sheet.paper = { statement, source: "module", goal: 1 };
 sheet.tool = "hand";
 sheet.paper = undefined;
 
-/**
- * The work's keys tell its kind: the crop of a sheet, the crops of a workbook's boxes, or a task
- * from paper's two images.
- */
-export const sent: Blob | readonly Blob[] =
-  "statement" in done ? [done.statement, done.png] : "png" in done ? done.png : done.cells.map(({ png }) => png);
-export const places: readonly canvas.CellPlace[] = "cells" in done ? done.cells : [];
+/** The work's keys tell its kind: the crop of a sheet, or a task from paper's two images. */
+export const sent: Blob | readonly Blob[] = done.statement === undefined ? done.png : [done.statement, done.png];
 export const context: canvas.Submission = done.submission;
 
 /** The events, on the element and on the document they bubble up to. */
@@ -402,16 +395,14 @@ sheet.marks = null;
 // @ts-expect-error The marks come with the context of their submission, which places them.
 sheet.marks = { marks: [] };
 // @ts-expect-error A mark has a name, which app writes: the element words nothing.
-export const unnamed: canvas.Mark = { kind: "frame", at: { cell: { item: 1, slot: 1 } } };
+export const unnamed: canvas.Mark = { kind: "frame", at: { group: "A" } };
 // @ts-expect-error A frame, a line marker and a verdict are the kinds of a mark.
 export const arrow: canvas.Mark = { kind: "arrow", at: { group: "A" }, name: "Tutor's mark 1 of 1" };
 // @ts-expect-error A verdict says whether the answer is right.
 export const verdictBare: canvas.Mark = { kind: "verdict", at: { box: [100, 600, 180, 700] }, name: "Task 2" };
 // @ts-expect-error A verdict stands at a box on the crop alone.
-export const verdictCell: canvas.Mark = { kind: "verdict", at: { cell: { item: 1, slot: 1 } }, correct: true, name: "Task 1: correct" };
-// @ts-expect-error A line marker stands at a box on the crop alone, never at a cell.
-export const markerCell: canvas.Mark = { kind: "line_marker", at: { cell: { item: 1, slot: 1 } }, name: "Tutor's mark" };
-// @ts-expect-error Nor at a group.
+export const verdictGroup: canvas.Mark = { kind: "verdict", at: { group: "A" }, correct: true, name: "Task 1: correct" };
+// @ts-expect-error A line marker stands at a box on the crop alone, never at a group.
 export const markerGroup: canvas.Mark = { kind: "line_marker", at: { group: "A" }, name: "Tutor's mark" };
 // @ts-expect-error The wavy line is no kind of a mark: api sends none.
 export const wavy: canvas.Mark = { kind: "wavy_line", at: { box: [400, 100, 480, 600] }, name: "Tutor's mark: where the mistake is" };
@@ -457,16 +448,10 @@ document.addEventListener("tracingchange", (change) => {
   // @ts-expect-error The state told is where the learner put the tracing paper, to read.
   change.detail.hidden = true;
 });
-// @ts-expect-error A workbook's work has no PNG of a sheet: its key tells which it is.
-export const png: Blob = done.png;
-if ("cells" in done) {
-  // @ts-expect-error The crops are the element's to give, not the consumer's to change.
-  done.cells.push({ item: 1, slot: 1, png: new Blob() });
-}
-// @ts-expect-error An answer cell has no ID: its place names it.
-export const cell: canvas.CellPlace = { item: 1, slot: "a" };
+// @ts-expect-error An answer slot is no place of a mark: the box on the crop is.
+export const cell: canvas.Anchor = { cell: { item: 1, slot: 1 } };
 // @ts-expect-error A context without its digest is no context of a submission.
-export const undigested: canvas.WorkbookSubmission = { boxes: [] };
+export const undigested: canvas.SheetSubmission = { crop: sheetSubmission.crop, groups: [] };
 // @ts-expect-error An erasing names the strokes it took off, not a stroke.
 export const erased: canvas.HistoryEvent = { kind: "erase", t: 0, stroke: { id: 1, kind: "pen", points: [] } };
 

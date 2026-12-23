@@ -12,8 +12,6 @@ From 0.5.0 on, the package also holds the types of the element `<novatrail-canva
 
 From 0.8.0 on, it holds the types of the admission table too: which AI provider, on which route to AI, may receive the work of a learner of which age category ([the table's text](https://github.com/altnovatrail/spec/blob/main/admission/README.md)). They are generated from its schemas, `admission/schemas`, as the format's are.
 
-From 0.10.0 on, it holds the page of the workbook too, which format 0.4 makes a rule: `@altnovatrail/spec/format/page.json`, the numbers and the widths by which every page is laid out, and `@altnovatrail/spec/format/vectors/pages/<case>.json`, the test vectors of the page, each the JSON of the format's [`page.yaml`](https://github.com/altnovatrail/spec/blob/main/format/page.yaml) and of its vectors, `format/vectors/pages/` ([the format's text](https://github.com/altnovatrail/spec/blob/main/format/README.md)). A canvas reads them to lay its page out, and its tests check its layout against the vectors; their types are `Page` and `PageVector` of `formatv0`.
-
 From 0.11.0 on, it holds the types of the deployment configuration too: the file `/deployment.json`, which the learner's app reads at its start from the root of its origin, with the origin of the platform's API and the parameters of the sign-in service ([the format's text](https://github.com/altnovatrail/spec/blob/main/deployment/README.md)). They are generated from its schemas, `deployment/schemas`, as the format's are, and the fields of the file keep their names in camelCase, such as `signIn.apiKey`.
 
 From 0.13.0 on, it holds the types of the legal texts' passport too, `legal/legal.yaml`: each text of the platform — the privacy policy, the terms of use, the consents and the forms —, where it is shown, its versions with their status, the date each came into force and its gist in each language of the interface, and the sets of texts of the samples page ([the part's text](https://github.com/altnovatrail/spec/blob/main/legal/README.md)). The words of each version are a Markdown file of their own, `legal/texts/<id>/<n>.md`, which no type holds. They are generated from the part's schemas, `legal/schemas`, as the format's are.
@@ -68,7 +66,7 @@ From 0.36.0 on, it holds the titles of the anchor skills too, `@altnovatrail/spe
 
 From 0.37.0 on, it holds the test vectors of the generator too, `@altnovatrail/spec/format/vectors/random/<case>.json`, with their schema, `@altnovatrail/spec/format/schemas/random-vector.schema.json`: the JSON of the format's vectors `format/vectors/random/`, each the seed and the names of a place of randomness, the state they derive and the values of the draws on its stream, an integer of 64 bits a string of decimal digits ([the format's text](https://github.com/altnovatrail/spec/blob/main/format/README.md)). Code that draws a place's numbers checks its generator against them; their type is `RandomVector` of `formatv0`.
 
-The types are declarations alone, with no code to run, so import them with `import type`; the JSON of the page, of the areas, of the icons, of the titles of the anchor skills, of the vectors and of their schema is data, which a module imports with `with { type: "json" }` or reads as a file:
+The types are declarations alone, with no code to run, so import them with `import type`; the JSON of the areas, of the icons, of the titles of the anchor skills, of the vectors and of their schema is data, which a module imports with `with { type: "json" }` or reads as a file:
 
 ```ts
 import type { Manifest, Task } from "@altnovatrail/spec/formatv0";
@@ -101,7 +99,7 @@ function show(task: open.Task, manifest: open.Manifest) {
   - the work for checking, with the context of its submission;
   - the tutor's marks of a submission, `Marks`, `Mark` — a frame, `FrameMark`, the line marker of the first mistake, `LineMarkerMark`, whose press is the event `markpress`, or a verdict, `VerdictMark` — and `Anchor`: their kind and place come from the contract between the app and the platform's API, the message `Mark` of `novatrail.api.v1` in the npm package `@altnovatrail/contracts`, and their name from the app.
 
-  Its unions are exact: an event of the history is told by its `kind`, and the work of a sheet, of a workbook or of a task from paper by its keys: `cells` a workbook, `statement` a task from paper, `png` without it a sheet. The declarations need the DOM's types, so the consumer's `lib` must include `dom`. The package registers nothing. The canvas's own package puts the element in `HTMLElementTagNameMap` and its events in `GlobalEventHandlersEventMap`.
+  Its unions are exact: an event of the history is told by its `kind`, and the work of a sheet or of a task from paper by its keys: `statement` a task from paper, `png` without it a sheet. The declarations need the DOM's types, so the consumer's `lib` must include `dom`. The package registers nothing. The canvas's own package puts the element in `HTMLElementTagNameMap` and its events in `GlobalEventHandlersEventMap`.
 
 A type gives the shape of a value and nothing more: the schemas decide what is valid. Code that reads a value from elsewhere checks it against its schema first.
 

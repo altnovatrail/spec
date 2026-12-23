@@ -1,9 +1,9 @@
 {
-  "description": "Boxes checked by a choice written by hand, a sign and a word: values join by the choice's normal form, in lowercase.",
-  "canvas": {"kind": "workbook"},
+  "description": "Zones checked by a choice written by hand, a sign and a word: values join by the choice's normal form, in lowercase.",
+  "canvas": {"kind": "handwriting_sheet"},
   "items": [
-    {"line": [{"text": "7 + 5 "}, {"binding": "box", "check": {"kind": "choice", "key": ">", "options": ["<", ">", "="], "trap_values": [{"value": "<", "trap": "compared-backwards"}]}}, {"text": " 10"}]},
-    {"line": [{"text": "14 is "}, {"binding": "box", "check": {"kind": "choice", "key": "even", "options": ["even", "odd"]}}, {"text": "."}]}
+    {"text": "7 + 5 ? 10", "answer_slots": [{"binding": "zone", "zone": {"left": 60, "top": 60, "width": 400, "height": 100}, "check": {"kind": "choice", "key": ">", "options": ["<", ">", "="], "trap_values": [{"value": "<", "trap": "compared-backwards"}]}}]},
+    {"text": "14 is ?.", "answer_slots": [{"binding": "zone", "zone": {"left": 540, "top": 60, "width": 400, "height": 100}, "check": {"kind": "choice", "key": "even", "options": ["even", "odd"]}}]}
   ],
   "cases": [
     {

@@ -1,0 +1,88 @@
+# A task of five items of school mathematics for grade 3: each item says what it asks, and its answers
+# are written in zones of the sheet, each with its check. The comparison is a choice written by hand:
+# the learner writes one of the signs the check holds. The division has a zone for the quotient and
+# one for the remainder, and trains a skill of its own. Each answer slot knows a wrong value and its
+# trap, and the texts of the traps hold no number: the keys of every item are searched in them.
+id: tables-and-division-1
+statement:
+  - text: Write the missing numbers, and the sign <, > or = between two numbers.
+canvas:
+  kind: handwriting_sheet
+items:
+  - text: "7 × ? = 56"
+    answer_slots:
+      - binding: zone
+        zone: {left: 60, top: 60, width: 400, height: 100}
+        check:
+          kind: number
+          key: "8"
+          trap_values:
+            - value: "9"
+              trap: times-table-slip
+              text: Count up in sevens again, one at a time, and stop at the product the line asks for.
+  - text: "? ÷ 8 = 4"
+    answer_slots:
+      - binding: zone
+        zone: {left: 540, top: 60, width: 400, height: 100}
+        check:
+          kind: number
+          key: "32"
+          trap_values:
+            - value: "12"
+              trap: wrong-operation
+              text: Adding does not undo a division. What do you multiply to get back the number shared?
+  - text: "56 ? 65"
+    answer_slots:
+      - binding: zone
+        zone: {left: 60, top: 180, width: 400, height: 100}
+        check:
+          kind: choice
+          options: ["<", ">", "="]
+          key: "<"
+          trap_values:
+            - value: ">"
+              trap: reversed-comparison
+              text: Look at the tens first. Which of the two numbers has more of them?
+  - text: Tom has 3 bags of 4 apples. He has ? apples.
+    answer_slots:
+      - binding: zone
+        zone: {left: 540, top: 180, width: 400, height: 100}
+        check:
+          kind: number
+          key: "12"
+          units: [apples]
+          trap_values:
+            - value: "7"
+              trap: wrong-operation
+              text: That adds the bags to the apples in one bag. How many apples are there in all the bags?
+  - text: "47 ÷ 6 = ? r ?"
+    answer_slots:
+      - binding: zone
+        zone: {left: 60, top: 300, width: 400, height: 100}
+        check:
+          kind: number
+          key: "7"
+          trap_values:
+            - value: "8"
+              trap: times-table-slip
+              text: Multiply your answer back. Is the product more than the number shared?
+      - binding: zone
+        zone: {left: 540, top: 300, width: 400, height: 100}
+        check:
+          kind: number
+          key: "5"
+          trap_values:
+            - value: "11"
+              trap: remainder-too-big
+    skills:
+      primary: [division-with-remainder]
+solution:
+  - text: "7 × 8 = 56, so the first missing number is 8."
+  - text: "32 ÷ 8 = 4, since 4 × 8 = 32."
+  - text: "56 has 5 tens and 65 has 6, so 56 < 65."
+  - text: "3 bags of 4 apples are 3 × 4 = 12 apples."
+  - text: "6 × 7 = 42, and 47 − 42 = 5, so 47 ÷ 6 = 7 r 5."
+skills:
+  primary: [times-tables]
+band: grade-3
+difficulty: 2

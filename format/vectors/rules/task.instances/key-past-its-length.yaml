@@ -8,15 +8,14 @@ template:
 statement:
   - text: Write the missing number.
 canvas:
-  kind: workbook
+  kind: handwriting_sheet
 items:
-  - line:
-      - text: "2 ×"
-      - binding: box
+  - text: "2 × ? = {product}"
+    answer_slots:
+      - binding: anywhere
         check:
           kind: number
           key: "{a}"
-      - text: "= {product}"
 solution:
   - text: "2 × {a} = {product}"
 skills:

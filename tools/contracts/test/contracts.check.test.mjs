@@ -100,7 +100,7 @@ test("the vectors the package carries read back by its code, and one it reads ot
   assert.deepEqual(built.errors, []);
   const schemas = Object.values(messagesOf(built.image).messages);
   const read = (name) => JSON.parse(fs.readFileSync(path.join(root, "contracts/vectors/eval/v1", name), "utf8"));
-  const names = ["groups.json", "crops.json", "snaps.json", "boxes.json"];
+  const names = ["groups.json", "crops.json", "snaps.json"];
   assert.deepEqual(checkVectors(names.map((name) => [`vectors/eval/v1/${name}`, read(name)]), schemas), []);
   assert.deepEqual(checkVectors([], schemas), []);
 
@@ -114,7 +114,7 @@ test("the vectors the package carries read back by its code, and one it reads ot
   unknown.cases[0].snaps[0].box.depth = 1;
   assert.match(checkVectors([["vectors/eval/v1/snaps.json", unknown]], schemas)[0], /^vectors\/eval\/v1\/snaps\.json, case 1, snaps 1, box: /);
 
-  const lacking = schemas.filter((schema) => schema.typeName !== "novatrail.eval.v1.PageBox");
-  assert.ok(checkVectors([["vectors/eval/v1/boxes.json", read("boxes.json")]], lacking).every((failure) => / boxes \d+: the package has no novatrail\.eval\.v1\.PageBox$/.test(failure)));
+  const lacking = schemas.filter((schema) => schema.typeName !== "novatrail.eval.v1.TenthsBox");
+  assert.ok(checkVectors([["vectors/eval/v1/groups.json", read("groups.json")]], lacking).every((failure) => / group_boxes \d+: the package has no novatrail\.eval\.v1\.TenthsBox$/.test(failure)));
   assert.deepEqual(checkVectors([["vectors/eval/v1/none.json", { cases: [{ name: "a", description: "b" }] }]], schemas), ["the vectors the package carries hold no message of it"]);
 });

@@ -1,16 +1,16 @@
 // The sample file of the eval protocol, novatrail.eval.v1.Sample: whether a file is a sample as a
 // writer writes it and as its rules let it be — the fields its purpose and its writer give it, its
-// strokes, its sheet or page, its crops and their PNG, and its markup, as far as the file alone
+// strokes, its sheet, its crops and their PNG, and its markup, as far as the file alone
 // holds it. The samples among the examples of contracts/examples/eval/v1/ pass it, and
-// together show every purpose, writer, ink, surface and event of the history of writing, a stroke
+// together show every purpose, writer, ink and event of the history of writing, a stroke
 // with a style and one without, and every kind of part of a markup.
 //
 // A sample is UTF-8 JSON with no key twice, which @bufbuild/protobuf reads strictly by the
 // descriptors of the image buf builds of contracts/ — a field it does not know is refused — and whose
 // text is the one it writes back with the protobuf names and every field, its zero too. Then the
-// rules no descriptor holds, and, once its sheet or page holds its form, the rules the device and
+// rules no descriptor holds, and, once its sheet holds its form, the rules the device and
 // the runner share (strokes.mjs): the numbers of every crop are those the rule of the crop gives the
-// strokes the file holds, and the groups and the boxes of a history those its rules give. A PNG is
+// strokes the file holds, and the groups of a history those the rule of groups gives. A PNG is
 // held to its chunks, its header and its size, not to its pixels.
 
 import fs from "node:fs";
@@ -21,7 +21,7 @@ import { createFileRegistry, fromJson, toJson } from "@bufbuild/protobuf";
 import * as wkt from "@bufbuild/protobuf/wkt";
 import { REASONS, WHITE_SPACE, differenceOf, readVector } from "./observation.mjs";
 import { isObject } from "./rules.mjs";
-import { CROP_RULE, EVENT_KINDS, PEN_KINDS, cropSetOf, fold, groupsOf, heightsOf, historyBreaches, labelOf, numbersOf, ruleDifference, styleBreaches, tableOf } from "./strokes.mjs";
+import { CROP_RULE, EVENT_KINDS, PEN_KINDS, cropSetOf, fold, groupsOf, heightsOf, historyBreaches, labelOf, numbersOf, ruleDifference, styleBreaches } from "./strokes.mjs";
 
 export { labelOf };
 
@@ -44,7 +44,7 @@ const EVENTS = EVENT_KINDS;
 // Each kind of a part of the writing the rules name; MARKUP, what a markup shows of the examples'
 // coverage beside them.
 export const PART_KINDS = ["PART_KIND_TEXT", "PART_KIND_DRAWING"];
-const MARKUP = ["parts", "first_error", "final_answer", "a workbook's truth"];
+const MARKUP = ["parts", "first_error", "final_answer"];
 // What the examples show of the strokes' styles: a stroke with one, and one without.
 const STYLES = ["a stroke with a style", "a stroke without a style"];
 const BLANK = "UNREADABLE_BLANK";
@@ -177,14 +177,14 @@ const writtenOf = (sample) => (sample.history ? [...fold(sample.history.events).
 // The IDs of the strokes of a sample that have a style.
 const styledOf = (sample) => new Set(writtenOf(sample).filter((stroke) => stroke.style).map((stroke) => stroke.id));
 
-// What the strokes of a sample break, on a sheet or page of the size given, and the IDs of the
+// What the strokes of a sample break, on a sheet of the size given, and the IDs of the
 // strokes it shows at the end.
-function strokesOf(sample, size, breach) {
+function strokesOf(sample, sheet, breach) {
   const visible = new Set();
   const onSurface = (point, at) => {
-    for (const [axis, most] of [["x", size.width], ["y", size.height]]) {
+    for (const [axis, most] of [["x", sheet.width], ["y", sheet.height]]) {
       const value = point[axis];
-      if (!Number.isFinite(value) || value < 0 || value > most) breach([...at, axis], `${axis} is ${show(value)}, off the ${size.kind}, from 0 to ${most}`);
+      if (!Number.isFinite(value) || value < 0 || value > most) breach([...at, axis], `${axis} is ${show(value)}, off the sheet, from 0 to ${most}`);
       else if (Math.round(value * 10) / 10 !== value) breach([...at, axis], `${axis} is ${value}, and a place is written to a tenth`);
     }
   };
@@ -207,7 +207,7 @@ function strokesOf(sample, size, breach) {
   return visible;
 }
 
-// IDs of strokes, ascending and each shown on the surface named: what a group, a box or a part names
+// IDs of strokes, ascending and each shown on the surface named: what a group or a part names
 // breaks of that.
 function idsBreaches(ids, visible, at, what, breach, surface = at[0]) {
   if (ids.length === 0) breach(at, `${what} has no stroke`);
@@ -216,8 +216,8 @@ function idsBreaches(ids, visible, at, what, breach, surface = at[0]) {
 }
 
 // What the crops of one set of strokes break: one at each height of eval and at the module's, in
-// order, each of whole and positive sizes, with the frames of the groups' labels given — on a
-// workbook, null, and none — and its PNG, in colour when one of the strokes has a style.
+// order, each of whole and positive sizes, with the frames of the groups' labels given and its PNG,
+// in colour when one of the strokes has a style.
 function cropsBreaches(set, at, digit, labels, colour, breach) {
   const box = set.ink_box;
   if (!box || box.ymin > box.ymax || box.xmin > box.xmax) breach([...at, "ink_box"], `ink_box is ${show(box)}: the box of the points, ymin no more than ymax and xmin no more than xmax`);
@@ -233,7 +233,7 @@ function cropsBreaches(set, at, digit, labels, colour, breach) {
     const sheet = crop.sheet_box;
     if (!sheet || !(sheet.ymin < sheet.ymax) || !(sheet.xmin < sheet.xmax)) breach([...where, "sheet_box"], `sheet_box is ${show(sheet)}: ymin less than ymax, xmin less than xmax`);
     const named = crop.frames.map((frame) => frame.label);
-    if (!isDeepStrictEqual(named, labels ?? [])) breach([...where, "frames"], `the frames are of ${show(named)}, and ${labels ? `the groups are ${show(labels)}` : "a workbook has none"}`);
+    if (!isDeepStrictEqual(named, labels)) breach([...where, "frames"], `the frames are of ${show(named)}, and the groups are ${show(labels)}`);
     crop.frames.forEach((frame, j) => {
       const b = frame.box;
       if (!b || ![b.ymin, b.xmin, b.ymax, b.xmax].every((n) => n >= 0 && n <= 1000) || b.ymin >= b.ymax || b.xmin >= b.xmax) breach([...where, "frames", j], `the frame of ${frame.label} is ${show(b)}: whole thousandths from 0 to 1000, ymin less than ymax and xmin less than xmax`);
@@ -251,37 +251,28 @@ function cropRuleBreaches(given, strokes, groups, digit, at) {
 
 // What a sample, whose form holds, breaks of the rules the device and the runner share. The crops
 // are drawn from the strokes the file holds — those a history shows at the end, or the final
-// geometry —, a sheet's with its groups and a box's with none. A history holds the strokes as they
-// came, so its groups on a sheet and its table of boxes on a workbook are what the rules give them;
-// the final geometry holds them no more as the device saw them, so its groups and table are the
-// device's.
-function rulesBreaches(sample, kind) {
+// geometry — with the sheet's groups. A history holds the strokes as they came, so its groups are
+// what the rule of groups gives them; the final geometry holds them no more as the device saw them,
+// so its groups are the device's.
+function rulesBreaches(sample) {
   const found = [];
-  const surface = sample[kind];
+  const { sheet } = sample;
   let strokes = sample.geometry?.strokes;
   if (sample.history) {
     const { written, visible } = fold(sample.history.events);
     strokes = visible.map((id) => written.get(id));
   }
-  const byId = new Map(strokes.map((stroke) => [stroke.id, stroke]));
-  if (kind === "sheet") {
-    const groups = sample.history && groupsOf(strokes).groups;
-    if (groups && !isDeepStrictEqual(surface.groups, groups)) found.push({ at: ["sheet", "groups"], message: `the groups are ${show(surface.groups)}, and the rule of groups gives the strokes the sheet shows ${show(groups)} (contracts/README.md)` });
-    if (surface.crops) found.push(...cropRuleBreaches(surface.crops, strokes, surface.groups, surface.digit_height, ["sheet", "crops"]));
-  } else {
-    const table = sample.history && tableOf(strokes, surface.boxes).filled_boxes;
-    const given = surface.filled_boxes.map((box) => ({ answer_slot: box.answer_slot, stroke_ids: box.stroke_ids }));
-    if (table && !isDeepStrictEqual(given, table)) found.push({ at: ["workbook", "filled_boxes"], message: `the filled boxes are ${show(given)}, and the rule of boxes gives the strokes the page shows ${show(table)} (contracts/README.md)` });
-    surface.filled_boxes.forEach((box, i) => found.push(...cropRuleBreaches(box.crops, box.stroke_ids.map((id) => byId.get(id)), [], surface.digit_height, ["workbook", "filled_boxes", i, "crops"])));
-  }
+  const groups = sample.history && groupsOf(strokes).groups;
+  if (groups && !isDeepStrictEqual(sheet.groups, groups)) found.push({ at: ["sheet", "groups"], message: `the groups are ${show(sheet.groups)}, and the rule of groups gives the strokes the sheet shows ${show(groups)} (contracts/README.md)` });
+  if (sheet.crops) found.push(...cropRuleBreaches(sheet.crops, strokes, sheet.groups, sheet.digit_height, ["sheet", "crops"]));
   return found;
 }
 
 // What a sample's markup breaks of the rules that the file alone holds: its truth, its notes, and
-// its parts by the surface, with the strokes the surface shows; and the people's marks of an essay,
+// its parts, with the strokes the sheet shows; and the people's marks of an essay,
 // which no sample holds, since no task is an essay. What only the task holds — that the truth is a
 // valid observation of it, a final answer only beside a slot bound anywhere — is the runner's.
-function markupBreaches(sample, kind, visible, breach) {
+function markupBreaches(sample, visible, breach) {
   const { markup } = sample;
   const at = (...rest) => ["markup", ...rest];
   if ("marks" in markup) breach(at("marks"), "a markup holds no marks: no task is an essay, and the people's marks of its criteria are no longer used");
@@ -308,7 +299,7 @@ function markupBreaches(sample, kind, visible, breach) {
   });
   if (visible?.size === 0) {
     truth.forEach((slot, i) => {
-      if (slot.unreadable !== BLANK) breach(at("truth", "answer_slots", i), `the ${kind === "sheet" ? "sheet" : "page"} shows no stroke, so every answer slot is ${BLANK}`);
+      if (slot.unreadable !== BLANK) breach(at("truth", "answer_slots", i), `the sheet shows no stroke, so every answer slot is ${BLANK}`);
     });
   }
   markup.notes.forEach((note, i) => {
@@ -320,17 +311,6 @@ function markupBreaches(sample, kind, visible, breach) {
     if (!note.mirrored && !note.crossed_out) breach(where, `the note of ${placeOf(place ?? {})} sets nothing apart: a note is only of an answer slot it sets apart`);
     if (note.mirrored && slot && slot.unreadable !== "UNREADABLE_AMBIGUOUS") breach([...where, "mirrored"], `a mirrored digit is read as UNREADABLE_AMBIGUOUS, and the truth of ${placeOf(place)} is ${show(slot.value ?? slot.unreadable)}`);
   });
-  if (kind === "workbook") {
-    const boxes = sample.workbook.boxes.map((box) => placeOf(box.answer_slot ?? {}));
-    const given = truth.map((slot) => placeOf(slot.answer_slot ?? {}));
-    if (!isDeepStrictEqual(given, boxes)) breach(at("truth", "answer_slots"), `the truth names the boxes ${show(given)}, and on a workbook it names every box of the page, in order: ${show(boxes)}`);
-    const filled = new Set(sample.workbook.filled_boxes.map((box) => placeOf(box.answer_slot ?? {})));
-    truth.forEach((slot, i) => {
-      if (slot.answer_slot && !filled.has(placeOf(slot.answer_slot)) && slot.unreadable !== BLANK) breach(at("truth", "answer_slots", i), `the box ${placeOf(slot.answer_slot)} holds no stroke, so its truth is ${BLANK}`);
-    });
-    if ("parts" in markup) breach(at("parts"), "a workbook's markup has no parts: its places are its boxes");
-    return;
-  }
   if ("parts" in markup) partsBreaches(markup, truth, visible, at, breach);
   else if (!("marks" in markup)) breach(at(), "a sheet's markup gives the parts of its solution");
 }
@@ -432,70 +412,38 @@ export function breaches(sample) {
     form(["open_view_digest"], task.open_view_digest, DIGEST, "the digest of the open view");
   }
 
-  // The surface, its strokes, and their groups, boxes and crops.
-  const kind = "sheet" in sample ? "sheet" : "workbook" in sample ? "workbook" : null;
-  if (!kind) {
-    breach([], "the sample holds neither sheet nor workbook");
-    return found;
-  }
-  const surface = sample[kind];
+  // The sheet, its strokes, and their groups and crops.
+  if ("workbook" in sample) breach(["workbook"], "a sample holds no workbook: no task is solved on a page of a workbook, and it is no longer used");
+  else if (!("sheet" in sample)) breach([], "the sample holds no sheet");
+  if (!("sheet" in sample)) return found;
+  const { sheet } = sample;
   const formed = found.length;
-  const size = { kind: kind === "sheet" ? "sheet" : "page", width: surface.width, height: surface.height };
-  if (surface.width < 1 || surface.height < 1) breach([kind], `the ${size.kind} is ${surface.width} × ${surface.height} units: 1 unit each way at least`);
-  if (surface.digit_height < 1 || surface.digit_height > TALLEST) breach([kind, "digit_height"], `digit_height is ${surface.digit_height}, from 1 to ${TALLEST} px`);
-  const visible = strokesOf(sample, size, breach);
+  if (sheet.width < 1 || sheet.height < 1) breach(["sheet"], `the sheet is ${sheet.width} × ${sheet.height} units: 1 unit each way at least`);
+  if (sheet.digit_height < 1 || sheet.digit_height > TALLEST) breach(["sheet", "digit_height"], `digit_height is ${sheet.digit_height}, from 1 to ${TALLEST} px`);
+  const visible = strokesOf(sample, sheet, breach);
   const styled = styledOf(sample);
   const coloured = (ids) => ids.some((id) => styled.has(id));
-  if (kind === "sheet") {
-    const counted = new Map();
-    surface.groups.forEach((group, i) => {
-      const at = ["sheet", "groups", i];
-      if (group.label !== labelOf(i)) breach([...at, "label"], `group ${i + 1} is labelled ${show(group.label)}, and the labels go A, B and on: ${show(labelOf(i))}`);
-      idsBreaches(group.stroke_ids, visible, [...at, "stroke_ids"], `the group ${group.label}`, breach);
-      for (const id of group.stroke_ids) counted.set(id, (counted.get(id) ?? 0) + 1);
-    });
-    if (visible) for (const id of visible) if (counted.get(id) !== 1) breach(["sheet", "groups"], `the stroke ${id} is in ${counted.get(id) ?? 0} groups, and every stroke the sheet shows is in one`);
-    if (surface.crops) cropsBreaches(surface.crops, ["sheet", "crops"], surface.digit_height, surface.groups.map((group) => group.label), coloured([...(visible ?? [])]), breach);
-    else if (visible?.size) breach(["sheet"], "the sheet shows strokes and holds no crops");
-    if (surface.crops && visible?.size === 0) breach(["sheet", "crops"], "the sheet shows no stroke, so it has no crop");
-  } else {
-    const places = new Set();
-    surface.boxes.forEach((box, i) => {
-      const at = ["workbook", "boxes", i];
-      const place = box.answer_slot;
-      if (!place || place.item < 1 || place.slot < 1) breach([...at, "answer_slot"], `the box is at ${show(place)}: an item and a slot, each from 1`);
-      else {
-        if (i > 0 && surface.boxes[i - 1].answer_slot && byPlace(surface.boxes[i - 1].answer_slot, place) >= 0) breach([...at, "answer_slot"], `the box ${placeOf(place)} comes after ${placeOf(surface.boxes[i - 1].answer_slot)}: the boxes go in the task's order, each once`);
-        places.add(placeOf(place));
-      }
-      if (box.left < 0 || box.top < 0 || box.width < 1 || box.height < 1 || box.left + box.width > surface.width || box.top + box.height > surface.height) breach(at, `the box ${placeOf(place ?? {})} at ${box.left}, ${box.top}, ${box.width} × ${box.height} is not on the page, of 1 unit each way at least`);
-    });
-    const filled = new Set();
-    surface.filled_boxes.forEach((box, i) => {
-      const at = ["workbook", "filled_boxes", i];
-      const place = box.answer_slot;
-      if (!place || !places.has(placeOf(place))) breach([...at, "answer_slot"], `the filled box ${show(place)} is none of the page's boxes`);
-      else if (i > 0 && surface.filled_boxes[i - 1].answer_slot && byPlace(surface.filled_boxes[i - 1].answer_slot, place) >= 0) breach([...at, "answer_slot"], `the filled box ${placeOf(place)} comes after ${placeOf(surface.filled_boxes[i - 1].answer_slot)}: the filled boxes go in the task's order, each once`);
-      idsBreaches(box.stroke_ids, visible, [...at, "stroke_ids"], `the box ${placeOf(place ?? {})}`, breach);
-      for (const id of box.stroke_ids) {
-        if (filled.has(id)) breach([...at, "stroke_ids"], `the stroke ${id} is in two boxes`);
-        filled.add(id);
-      }
-      if (box.crops) cropsBreaches(box.crops, [...at, "crops"], surface.digit_height, null, coloured(box.stroke_ids), breach);
-      else breach(at, `the filled box ${placeOf(place ?? {})} holds no crops`);
-    });
-    if (visible && "geometry" in sample) for (const id of visible) if (!filled.has(id)) breach(["geometry"], `the stroke ${id} is in no box: the final geometry of a workbook holds the strokes of its boxes alone, and the draft goes nowhere`);
-  }
-  // The rules the device and the runner share, only once the sheet or the page holds its form.
-  if (found.length === formed) found.push(...rulesBreaches(sample, kind));
+  const counted = new Map();
+  sheet.groups.forEach((group, i) => {
+    const at = ["sheet", "groups", i];
+    if (group.label !== labelOf(i)) breach([...at, "label"], `group ${i + 1} is labelled ${show(group.label)}, and the labels go A, B and on: ${show(labelOf(i))}`);
+    idsBreaches(group.stroke_ids, visible, [...at, "stroke_ids"], `the group ${group.label}`, breach);
+    for (const id of group.stroke_ids) counted.set(id, (counted.get(id) ?? 0) + 1);
+  });
+  if (visible) for (const id of visible) if (counted.get(id) !== 1) breach(["sheet", "groups"], `the stroke ${id} is in ${counted.get(id) ?? 0} groups, and every stroke the sheet shows is in one`);
+  if (sheet.crops) cropsBreaches(sheet.crops, ["sheet", "crops"], sheet.digit_height, sheet.groups.map((group) => group.label), coloured([...(visible ?? [])]), breach);
+  else if (visible?.size) breach(["sheet"], "the sheet shows strokes and holds no crops");
+  if (sheet.crops && visible?.size === 0) breach(["sheet", "crops"], "the sheet shows no stroke, so it has no crop");
+  // The rules the device and the runner share, only once the sheet holds its form.
+  if (found.length === formed) found.push(...rulesBreaches(sample));
   // The markup, which a sample may lack: the runner then measures nothing on it.
-  if ("markup" in sample) markupBreaches(sample, kind, visible, breach);
+  if ("markup" in sample) markupBreaches(sample, visible, breach);
   return found;
 }
 
 // A sample, its bytes, against the message: { problems, seen, value }, with seen what it shows of the
-// package for the examples' coverage — its purpose, writer, ink, surface, events and styles, and what its
-// markup shows: its kinds of part, parts, a first error, a final answer, a workbook's truth;
+// package for the examples' coverage — its purpose, writer, ink, events and styles, and what its
+// markup shows: its kinds of part, parts, a first error, a final answer;
 // and value the sample read.
 export function checkSample(bytes, message) {
   const seen = new Set();
@@ -504,7 +452,7 @@ export function checkSample(bytes, message) {
   const { value, lineOf } = read;
   const problems = breaches(value).map(({ at, message: text }) => ({ line: lineOf(at), message: text }));
   seen.add(value.purpose).add(value.writer);
-  for (const key of ["history", "geometry", "sheet", "workbook"]) if (key in value) seen.add(key);
+  for (const key of ["history", "geometry"]) if (key in value) seen.add(key);
   for (const event of value.history?.events ?? []) for (const name of EVENTS) if (name in event) seen.add(name);
   for (const stroke of writtenOf(value)) seen.add(STYLES[stroke.style ? 0 : 1]);
   const { markup } = value;
@@ -516,7 +464,6 @@ export function checkSample(bytes, message) {
     }
     if ("first_error" in markup.parts) seen.add("first_error");
   }
-  if (markup?.truth && "workbook" in value) seen.add("a workbook's truth");
   return { problems, seen, value, lineOf };
 }
 
@@ -586,9 +533,9 @@ export function evalSetBreaches(held) {
 
 // The examples of the sample file at root, files of contracts/, by the image buf builds: the errors,
 // { file, line, message } — each example's, and, when every one holds, what they lack together:
-// every purpose, writer, ink, surface and event of the history of writing, a stroke with a style and
-// one without, and of a markup every kind of part, parts, a first error, a final answer and a
-// workbook's truth, and two of one ID; and samples, what keep gives of those that hold — the sample itself by default —, by
+// every purpose, writer, ink and event of the history of writing, a stroke with a style and one
+// without, and of a markup every kind of part, parts, a first error and a final answer, and two of
+// one ID; and samples, what keep gives of those that hold — the sample itself by default —, by
 // their IDs, which the examples of the runner's report are of.
 export function checkExamples(root, image, files, keep = (sample) => sample) {
   const known = sampleOf(image);
@@ -596,8 +543,8 @@ export function checkExamples(root, image, files, keep = (sample) => sample) {
   const { errors, seen, samples, held } = checkSamples(known.message, files.map((file) => [file, path.join(root, file)]), { keep });
   errors.push(...sameIds(held));
   if (errors.length === 0) {
-    for (const each of [...PURPOSES, ...WRITERS, "history", "geometry", "sheet", "workbook", ...EVENTS, ...STYLES, ...PART_KINDS, ...MARKUP]) {
-      if (!seen.has(each)) errors.push({ file: FOLDER, line: 0, message: `no example shows ${each}: together the examples show every purpose, writer, ink, surface and event of ${TEXT}, a stroke with a style and one without, and of a markup every kind of part, parts, a first error, a final answer and a workbook's truth` });
+    for (const each of [...PURPOSES, ...WRITERS, "history", "geometry", ...EVENTS, ...STYLES, ...PART_KINDS, ...MARKUP]) {
+      if (!seen.has(each)) errors.push({ file: FOLDER, line: 0, message: `no example shows ${each}: together the examples show every purpose, writer, ink and event of ${TEXT}, a stroke with a style and one without, and of a markup every kind of part, parts, a first error and a final answer` });
     }
   }
   return { errors, samples };

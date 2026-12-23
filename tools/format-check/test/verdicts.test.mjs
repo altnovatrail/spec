@@ -190,9 +190,8 @@ test("an item is right when every answer slot is, not yet when one is, then unre
   assert.equal(itemVerdict(["correct", "unchecked"]), "unchecked");
 });
 
-test("the answer slots of an item are its answer_slots, or the boxes of its line", () => {
+test("the answer slots of an item are its answer_slots", () => {
   assert.deepEqual(answerSlotsOf({ answer_slots: [{ binding: "anywhere" }] }), [{ binding: "anywhere" }]);
-  assert.deepEqual(answerSlotsOf({ line: [{ text: "7 \u00D7" }, { binding: "box" }, { text: "= 56" }] }), [{ binding: "box" }]);
   assert.deepEqual(answerSlotsOf({}), []);
 });
 

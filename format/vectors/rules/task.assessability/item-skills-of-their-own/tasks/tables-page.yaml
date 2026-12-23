@@ -1,21 +1,21 @@
-# The task's skill has verdicts, but the second line names skills of its own, and its primary skill
-# is not assessed, while its boxes have keys.
+# The task's skill has verdicts, but the second item names skills of its own, and its primary skill
+# is not assessed, while its answer slots have keys.
 id: tables-page
 statement:
   - text: Write the missing numbers.
 canvas:
-  kind: workbook
+  kind: handwriting_sheet
 items:
-  - line:
-      - text: "7 ×"
-      - binding: box
+  - text: "7 × ? = 56"
+    answer_slots:
+      - binding: zone
+        zone: {left: 60, top: 60, width: 400, height: 100}
         check: {kind: number, key: "8"}
-      - text: "= 56"
-  - line:
-      - text: "8 ×"
-      - binding: box
+  - text: "8 × ? = 56"
+    answer_slots:
+      - binding: zone
+        zone: {left: 540, top: 60, width: 400, height: 100}
         check: {kind: number, key: "7"}
-      - text: "= 56"
     skills:
       primary: [explaining-a-product]
       supporting: [times-tables]

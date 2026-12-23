@@ -329,8 +329,7 @@ export type TaskPicturePath = string;
  */
 export interface Canvas {
   /**
-   * The canvas kind: a handwriting sheet, a free sheet of 1000 × 1400 units; or a workbook, lines
-   * of items with boxes for the answers.
+   * The canvas kind: a handwriting sheet, a free sheet of 1000 × 1400 units.
    */
   readonly kind: CanvasKind;
   /**
@@ -350,10 +349,9 @@ export interface Canvas {
 /**
  * CanvasKind is the type of common.schema.json#/$defs/canvas/properties/kind.
  *
- * The canvas kind: a handwriting sheet, a free sheet of 1000 × 1400 units; or a workbook, lines of
- * items with boxes for the answers.
+ * The canvas kind: a handwriting sheet, a free sheet of 1000 × 1400 units.
  */
-export type CanvasKind = "handwriting_sheet" | "workbook";
+export type CanvasKind = "handwriting_sheet";
 
 /**
  * CanvasGrid is the type of common.schema.json#/$defs/canvas/properties/grid.
@@ -512,10 +510,6 @@ export interface CanonicalView {
    */
   readonly classes?: Classes;
   /**
-   * The solving steps, solving-steps.yaml, when the module has them.
-   */
-  readonly solving_steps?: SolvingSteps;
-  /**
    * The reading list, reading-list.yaml, when the module has one.
    */
   readonly reading_list?: ReadingList;
@@ -594,10 +588,6 @@ export interface ModuleTranslation {
    * The translation of the class catalog, when the module has one.
    */
   readonly classes?: unknown;
-  /**
-   * The translation of the solving steps, when the module has them.
-   */
-  readonly solving_steps?: unknown;
   /**
    * The translation of the reading list, when the module has one.
    */
@@ -1054,67 +1044,6 @@ export interface Class {
   readonly traps?: readonly TrapID[];
 }
 
-// The types of solving-steps.schema.json.
-
-/**
- * SolvingSteps is the type of solving-steps.schema.json.
- *
- * The solving steps of a module, solving-steps.yaml at the root of its folder: the frame through
- * which the tutor leads a learner within a task, step by step, each with its title, what of the
- * task it gives and when it ends. Every task of the module goes through the same steps. Every field
- * is open, since the learner's app leads the steps itself.
- */
-export interface SolvingSteps {
-  /**
-   * The steps, in order, each named by its place, from 1.
-   */
-  readonly steps: readonly Step[];
-}
-
-/**
- * Step is the type of solving-steps.schema.json#/$defs/step.
- *
- * A solving step: what the learner does in it, what of the task it gives, and when it ends.
- */
-export interface Step {
-  /**
-   * What the learner does in the step, in the module's explanation language.
-   */
-  readonly title: Text;
-  /**
-   * How to go through the step, in the module's explanation language, which the learner's app shows
-   * beside its title. Every task of the module goes through the step, so the leak check searches it
-   * for the keys of every task.
-   */
-  readonly description?: Text;
-  /**
-   * What of the task the step gives the learner: givens, the task's givens and unknown, which the
-   * learner ticks; techniques, the task's techniques, which the server gives when the step begins.
-   * A step that gives neither leaves this field out.
-   */
-  readonly gives?: readonly StepGives[];
-  /**
-   * When the step ends, by an event on the learner's device and with no key: givens_ticked, once
-   * the learner has ticked every given and the unknown; answer_slots_filled, once every answer slot
-   * of the task holds something of the learner's; none, when the learner moves on.
-   */
-  readonly exit_condition: StepExitCondition;
-}
-
-/**
- * StepGives is the type of solving-steps.schema.json#/$defs/step/properties/gives/items.
- */
-export type StepGives = "givens" | "techniques";
-
-/**
- * StepExitCondition is the type of solving-steps.schema.json#/$defs/step/properties/exit_condition.
- *
- * When the step ends, by an event on the learner's device and with no key: givens_ticked, once the
- * learner has ticked every given and the unknown; answer_slots_filled, once every answer slot of
- * the task holds something of the learner's; none, when the learner moves on.
- */
-export type StepExitCondition = "givens_ticked" | "answer_slots_filled" | "none";
-
 // The types of reading-list.schema.json.
 
 /**
@@ -1308,8 +1237,8 @@ export interface Segment {
 /**
  * WorkedExample is the type of lesson.schema.json#/$defs/worked_example.
  *
- * A worked example of a lesson: no task, with no answer slots and no key. On a handwriting sheet
- * the demo shows pictures on the sheet; on a workbook it fills the boxes of the example's lines.
+ * A worked example of a lesson: no task, with no answer slots and no key. The demo shows pictures
+ * on the sheet.
  */
 export interface WorkedExample {
   /**
@@ -1317,15 +1246,10 @@ export interface WorkedExample {
    */
   readonly statement: readonly StatementPart[];
   /**
-   * What the author's demo is shown on: a handwriting sheet and its grid, or a workbook, the
-   * example's lines with their boxes. The learner does not write on it.
+   * What the author's demo is shown on: a handwriting sheet and its grid. The learner does not
+   * write on it.
    */
   readonly canvas: Canvas;
-  /**
-   * On a workbook: the example's lines, each with its boxes and what they hold, laid out on the
-   * page as a task's lines are.
-   */
-  readonly lines?: readonly ExampleLine[];
   /**
    * The author's demo: the parts of how the example is solved, in order, which the learner opens
    * one at a time and may hide.
@@ -1334,42 +1258,10 @@ export interface WorkedExample {
 }
 
 /**
- * ExampleLine is the type of lesson.schema.json#/$defs/example_line.
- *
- * A line of a worked example on a workbook.
- */
-export interface ExampleLine {
-  /**
-   * The pieces of the line, in order, a box among them at least.
-   */
-  readonly line: readonly ExampleLinePart[];
-}
-
-/**
- * ExampleLinePart is the type of lesson.schema.json#/$defs/example_line_part.
- *
- * A piece of a line of a worked example: a piece of text, or a box with what the demo writes in it.
- */
-export interface ExampleLinePart {
-  /**
-   * A piece of text of the line.
-   */
-  readonly text?: Text;
-  /**
-   * A box of the line.
-   */
-  readonly binding?: string;
-  /**
-   * Of a box: what the demo writes in it when a part fills it.
-   */
-  readonly value?: Text;
-}
-
-/**
  * DemoPart is the type of lesson.schema.json#/$defs/demo_part.
  *
  * A part of the author's demo: a paragraph; a picture beside the sheet, with what it shows and its
- * size; a picture on the sheet, with what it shows and its area; or, on a workbook, a box filled.
+ * size; or a picture on the sheet, with what it shows and its area.
  */
 export interface DemoPart {
   /**
@@ -1398,26 +1290,6 @@ export interface DemoPart {
    * of the author's demo.
    */
   readonly area?: SheetRectangle;
-  /**
-   * Of a worked example on a workbook: the box that this part of the demo fills with its value.
-   */
-  readonly fill?: DemoFill;
-}
-
-/**
- * DemoFill is the type of lesson.schema.json#/$defs/demo_fill.
- *
- * A box of a worked example's lines, by its line and its place in it.
- */
-export interface DemoFill {
-  /**
-   * The line, by its place among the example's lines, from 1.
-   */
-  readonly line: number;
-  /**
-   * The box, by its place among the boxes of the line, from 1.
-   */
-  readonly box: number;
 }
 
 /**
@@ -2046,19 +1918,17 @@ export interface Task {
    */
   readonly widget?: Widget;
   /**
-   * The items of the task, each named by its place, from 1, at most 99. On a handwriting sheet an
-   * item has answer slots; on a workbook it is a line of text and boxes.
+   * The items of the task, each named by its place, from 1, at most 99, each with its answer slots.
    */
   readonly items: readonly Item[];
   /**
-   * What the statement gives, each a short text in the module's explanation language: the chips
-   * that the learner ticks at a solving step that gives them, and what a hint asked for gives
-   * before the first answer.
+   * What the statement gives, each a short text in the module's explanation language: what a hint
+   * asked for gives before the first answer.
    */
   readonly givens?: readonly Text[];
   /**
-   * What the task asks to find, in the module's explanation language: the chip that the learner
-   * ticks beside the givens.
+   * What the task asks to find, in the module's explanation language: what a hint asked for gives
+   * beside the givens.
    */
   readonly unknown?: Text;
   /**
@@ -2088,8 +1958,7 @@ export interface Task {
   readonly age_categories?: readonly AgeCategory[];
   /**
    * The techniques of the module's technique catalog that help in the task, by local ID. The server
-   * gives them at a solving step that gives them or on request: a technique's title tells how to
-   * solve the task.
+   * gives them on request: a technique's title tells how to solve the task.
    */
   readonly techniques?: readonly TechniqueID[];
   /**
@@ -2148,24 +2017,17 @@ export interface Widget {
 /**
  * Item is the type of task.schema.json#/$defs/item.
  *
- * An item of the task: on a handwriting sheet, its answer slots and what it asks; on a workbook, a
- * line of text and boxes.
+ * An item of the task: its answer slots and what it asks.
  */
 export interface Item {
   /**
-   * What the item asks, on a handwriting sheet, beside its answer slots: a) or a question.
+   * What the item asks, beside its answer slots: a) or a question.
    */
   readonly text?: Text;
   /**
-   * The answer slots of an item on a handwriting sheet, each named by its place in the item, from
-   * 1.
+   * The answer slots of the item, each named by its place in the item, from 1.
    */
-  readonly answer_slots?: readonly AnswerSlot[];
-  /**
-   * An item of a workbook: pieces of text and boxes in order, as 7 × [ ] = 56, and at least one
-   * box. Its boxes are its answer slots, each named by its place among them, from 1.
-   */
-  readonly line?: readonly LinePart[];
+  readonly answer_slots: readonly AnswerSlot[];
   /**
    * The skills that this item trains and needs, in place of the task's.
    */
@@ -2342,8 +2204,8 @@ export interface OptionKey {
 /**
  * WrittenCheck is the type of task.schema.json#/$defs/written_check.
  *
- * The check of an answer written by hand, in a box, in a zone or anywhere on the sheet: a choice
- * among them holds its own options.
+ * The check of an answer written by hand, in a zone or anywhere on the sheet: a choice among them
+ * holds its own options.
  */
 export type WrittenCheck = Check;
 
@@ -2362,34 +2224,6 @@ export type ChosenCheck = Check;
  * widget reports.
  */
 export type StateCheck = Check;
-
-/**
- * LinePart is the type of task.schema.json#/$defs/line_part.
- *
- * A piece of a line: a piece of text, or a box with its check.
- */
-export interface LinePart {
-  /**
-   * A piece of the line's text.
-   */
-  readonly text?: Text;
-  /**
-   * A box of the line, an answer slot where the learner writes the answer.
-   */
-  readonly binding?: LinePartBinding;
-  /**
-   * The check of the box: what is right in it, and how the platform tells, the answer being written
-   * by hand. Closed, the kind too: the learner's app does not get it.
-   */
-  readonly check?: WrittenCheck;
-}
-
-/**
- * LinePartBinding is the type of task.schema.json#/$defs/line_part/properties/binding.
- *
- * A box of the line, an answer slot where the learner writes the answer.
- */
-export type LinePartBinding = "box";
 
 /**
  * Skills is the type of task.schema.json#/$defs/skills.
@@ -3162,349 +2996,6 @@ export interface PackageVector {
   readonly digest: Digest;
 }
 
-// The types of page-vector.schema.json.
-
-/**
- * PageVector is the type of page-vector.schema.json.
- *
- * A test vector of the workbook's page: the lines of a task's items, as the open view holds them,
- * and either the page that the layout makes of them or the item at whose row it has no room. An
- * implementation lays the page out by format/page.yaml and gets exactly these.
- */
-export interface PageVector {
-  /**
-   * The items of the task, in order.
-   */
-  readonly items: readonly PageLine[];
-  /**
-   * The bottom of the last row of the page.
-   */
-  readonly bottom?: number;
-  /**
-   * The items on the page, in the task's order.
-   */
-  readonly page?: readonly PageItem[];
-  /**
-   * The item, counted from 0, at whose row the page has no room: the layout refuses the page there,
-   * and task.workbook-page with it.
-   */
-  readonly no_room_at?: number;
-}
-
-/**
- * PageLine is the type of page-vector.schema.json#/$defs/page_line.
- *
- * An item of a workbook, its line alone.
- */
-export interface PageLine {
-  /**
-   * The pieces of the item's line, in order.
-   */
-  readonly line: readonly PageLinePart[];
-}
-
-/**
- * PageLinePart is the type of page-vector.schema.json#/$defs/page_line_part.
- *
- * A piece of the line: a piece of text, or a box.
- */
-export interface PageLinePart {
-  /**
-   * A piece of text of the line.
-   */
-  readonly text?: string;
-  /**
-   * A box, an answer slot.
-   */
-  readonly binding?: string;
-}
-
-/**
- * PageItem is the type of page-vector.schema.json#/$defs/page_item.
- *
- * An item on the page.
- */
-export interface PageItem {
-  /**
-   * The item's number, n., right in the column of the numbers on the baseline of its first line.
-   */
-  readonly number: PageText;
-  /**
-   * The item's texts and boxes, in the order they are read.
-   */
-  readonly line: readonly PagePart[];
-}
-
-/**
- * PageText is the type of page-vector.schema.json#/$defs/page_text.
- *
- * The item's number, n., right in the column of the numbers on the baseline of its first line.
- */
-export interface PageText {
-  /**
-   * The text, its words joined by single spaces.
-   */
-  readonly text: string;
-  /**
-   * Where it starts.
-   */
-  readonly left: number;
-  /**
-   * Its alphabetic baseline.
-   */
-  readonly baseline: number;
-  /**
-   * The width that it is fitted to.
-   */
-  readonly width: number;
-}
-
-/**
- * PagePart is the type of page-vector.schema.json#/$defs/page_part.
- *
- * A text of the line on one line of the page, with its place, or a box, with its rectangle.
- */
-export interface PagePart {
-  /**
-   * The text, its words joined by single spaces.
-   */
-  readonly text?: string;
-  /**
-   * Where it starts.
-   */
-  readonly left?: number;
-  /**
-   * Its alphabetic baseline.
-   */
-  readonly baseline?: number;
-  /**
-   * The width that it is fitted to.
-   */
-  readonly width?: number;
-  /**
-   * Of a box: its top.
-   */
-  readonly top?: number;
-  /**
-   * Of a box: its height.
-   */
-  readonly height?: number;
-}
-
-// The types of page.schema.json.
-
-/**
- * Page is the type of page.schema.json.
- *
- * The numbers and the table of widths of a workbook's page, format/page.yaml: canvas lays every
- * page out by them, and task.workbook-page holds every task on a workbook to them. Units are those
- * of the page, and a width of a character is in whole hundredths of the type size.
- */
-export interface Page {
-  /**
-   * The page, as large as the handwriting sheet.
-   */
-  readonly sheet: PageSheet;
-  /**
-   * The numbers of the layout, in units of the page.
-   */
-  readonly numbers: PageNumbers;
-  /**
-   * The most items that a page holds, 99 at most: the column of their numbers is two digits and a
-   * full stop wide.
-   */
-  readonly most_items: number;
-  /**
-   * The table of widths, in whole hundredths of the type size.
-   */
-  readonly widths: PageWidths;
-  /**
-   * The marks that glue two neighbours of a line together.
-   */
-  readonly joints: PageJoints;
-}
-
-/**
- * PageSheet is the type of page.schema.json#/$defs/page_sheet.
- *
- * The page, as large as the handwriting sheet.
- */
-export interface PageSheet {
-  /**
-   * The width of the page, in its units.
-   */
-  readonly width: number;
-  /**
-   * The height of the page, in its units.
-   */
-  readonly height: number;
-}
-
-/**
- * PageNumbers is the type of page.schema.json#/$defs/page_numbers.
- *
- * The numbers of the layout, in units of the page.
- */
-export interface PageNumbers {
-  /**
-   * The type size of the text of a line.
-   */
-  readonly size: number;
-  /**
-   * The width of a box, the same for every box of the task.
-   */
-  readonly box_width: number;
-  /**
-   * The height of a box.
-   */
-  readonly box_height: number;
-  /**
-   * The height of a line of text without a box.
-   */
-  readonly line: number;
-  /**
-   * Between a line with a box and one without, in an item that wraps.
-   */
-  readonly lead: number;
-  /**
-   * Between a box and a word beside it, and between an item's number and its line.
-   */
-  readonly gap: number;
-  /**
-   * Between two boxes side by side, and between two lines with boxes in an item that wraps.
-   */
-  readonly apart: number;
-  /**
-   * Between two rows of items.
-   */
-  readonly items: number;
-  /**
-   * Between the two columns of short items.
-   */
-  readonly gutter: number;
-  /**
-   * The margin of the page on its sides, its top and its bottom.
-   */
-  readonly margin: number;
-}
-
-/**
- * PageWidths is the type of page.schema.json#/$defs/page_widths.
- *
- * The table of widths, in whole hundredths of the type size.
- */
-export interface PageWidths {
-  /**
-   * The digits, all of one width.
-   */
-  readonly digits: PageWidthClass;
-  /**
-   * The signs of operations and comparisons, all of one width.
-   */
-  readonly signs: PageWidthClass;
-  /**
-   * The space between two words, which the layout sets itself.
-   */
-  readonly space: number;
-  /**
-   * The characters of a width of their own, each class by its width.
-   */
-  readonly characters: readonly PageWidthClass[];
-  /**
-   * The spaces that do not break, each a character of its word.
-   */
-  readonly spaces: readonly PageSpaceWidth[];
-  /**
-   * The code points of no width, each joining the character before it.
-   */
-  readonly zero: readonly string[];
-  /**
-   * The characters of a square's width: Hangul, CJK, the full-width forms and emoji.
-   */
-  readonly wide: PageWide;
-  /**
-   * The white space that a line breaks at: a run of it is one space between two words, and none at
-   * the ends of a piece.
-   */
-  readonly breaks: readonly string[];
-  /**
-   * The width of a character that the table does not know.
-   */
-  readonly unknown: number;
-  /**
-   * The joiner: the code point after it goes with the one before it.
-   */
-  readonly joiner: string;
-  /**
-   * The regional indicators, two of which make a flag, one cluster.
-   */
-  readonly regional_indicators: string;
-}
-
-/**
- * PageWidthClass is the type of page.schema.json#/$defs/page_width_class.
- *
- * Characters of one width.
- */
-export interface PageWidthClass {
-  /**
-   * The characters of the class.
-   */
-  readonly characters: string;
-  /**
-   * Their width.
-   */
-  readonly width: number;
-}
-
-/**
- * PageSpaceWidth is the type of page.schema.json#/$defs/page_space_width.
- *
- * A space that does not break, of its own width.
- */
-export interface PageSpaceWidth {
-  /**
-   * The code point of the space, U+ and four to six hexadecimal digits.
-   */
-  readonly code_point: string;
-  /**
-   * Its width.
-   */
-  readonly width: number;
-}
-
-/**
- * PageWide is the type of page.schema.json#/$defs/page_wide.
- *
- * The characters of a square's width: Hangul, CJK, the full-width forms and emoji.
- */
-export interface PageWide {
-  /**
-   * The width of such a character, a square.
-   */
-  readonly width: number;
-  /**
-   * The ranges of the wide characters.
-   */
-  readonly ranges: readonly string[];
-}
-
-/**
- * PageJoints is the type of page.schema.json#/$defs/page_joints.
- *
- * The marks that glue two neighbours of a line together.
- */
-export interface PageJoints {
-  /**
-   * The marks that a word glues to the word before it: no space between them, and no break.
-   */
-  readonly closing: string;
-  /**
-   * The marks that glue a word to the word after it, or to a box: no break after them.
-   */
-  readonly opening: string;
-}
-
 // The types of random-vector.schema.json.
 
 /**
@@ -3922,8 +3413,7 @@ export interface TierVector {
  */
 export interface VerdictVector {
   /**
-   * The item: on a handwriting sheet its answer slots, on a workbook its line, and every answer
-   * slot with its check.
+   * The item: its answer slots, each with its check.
    */
   readonly item: Item;
   /**

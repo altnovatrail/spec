@@ -3,15 +3,14 @@ id: placeholder-key-outside-a-template
 statement:
   - text: Write the missing number.
 canvas:
-  kind: workbook
+  kind: handwriting_sheet
 items:
-  - line:
-      - text: "7 ×"
-      - binding: box
+  - text: "7 × ? = 56"
+    answer_slots:
+      - binding: anywhere
         check:
           kind: number
           key: "{b}"
-      - text: "= 56"
 solution:
   - text: "7 × 8 = 56."
 skills:

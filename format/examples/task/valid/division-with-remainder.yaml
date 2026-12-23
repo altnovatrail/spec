@@ -1,7 +1,7 @@
-# A template of a line of the workbook for division with a remainder, "47 ÷ 6 = [ ] r [ ]": the
+# A template of a task of division with a remainder, "47 ÷ 6 = ? r ?": the
 # divisor and the quotient from 2 to 9, and the remainder below the divisor, which the constraint
 # says. The dividend is a derived number. Of the 576 combinations, 352 are instances. A remainder as
-# big as the divisor, or bigger, is the trap of the second box.
+# big as the divisor, or bigger, is the trap of the second answer slot.
 id: division-with-remainder
 template:
   parameters:
@@ -16,16 +16,17 @@ template:
 statement:
   - text: Divide, and write the quotient and the remainder.
 canvas:
-  kind: workbook
+  kind: handwriting_sheet
 items:
-  - line:
-      - text: "{dividend} ÷ {divisor} ="
-      - binding: box
+  - text: "{dividend} ÷ {divisor} = ? r ?"
+    answer_slots:
+      - binding: zone
+        zone: {left: 60, top: 60, width: 400, height: 100}
         check:
           kind: number
           key: "{quotient}"
-      - text: r
-      - binding: box
+      - binding: zone
+        zone: {left: 540, top: 60, width: 400, height: 100}
         check:
           kind: number
           key: "{remainder}"

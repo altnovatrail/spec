@@ -1,11 +1,10 @@
-# A choice written by hand in a box: the signs the check holds. The full-width sign is the sign under
+# A choice written by hand: the signs the check holds. The full-width sign is the sign under
 # NFKC; another sign, or a number, is none of the options, and is not read.
 item:
-  line:
-    - text: "56"
-    - binding: box
+  text: "56 ? 65"
+  answer_slots:
+    - binding: anywhere
       check: {kind: choice, options: ["<", ">", "="], key: "<"}
-    - text: "65"
 readings:
   - answer_slots:
       - {value: "<", verdict: correct}

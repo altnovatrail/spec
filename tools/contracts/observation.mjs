@@ -8,7 +8,7 @@
 // A vector is a JSON file, contracts/vectors/observation/v1/<case>.json:
 // - description, what the file is about; canvas, the task's canvas as the module format writes it;
 //   and items, the task's items, each an item of the module format with the checks of its answer
-//   slots, on a workbook all lines and on a handwriting sheet all with answer slots;
+//   slots;
 // - cases, each with its description, the observations of the two readers in the order of the
 //   pair, or the one of the reading mode single, as JSON with the protobuf names and every field
 //   written, and valid, whether each is a valid observation;
@@ -53,8 +53,6 @@ export const REASONS = new Map([
 // The reasons that only an answer slot bound anywhere gives.
 const FINAL_ANSWER = new Set(["UNREADABLE_NO_FINAL_ANSWER", "UNREADABLE_SEVERAL_FINAL_ANSWERS"]);
 export const VERDICTS = ["correct", "not_yet", "unreadable", "unchecked"];
-// The form of the items on each canvas kind.
-const ITEM_FORM = { workbook: "line", handwriting_sheet: "answer_slots" };
 // Writing an observation as a vector holds it: the protobuf names, and every field with its zero
 // too, so that a box at 0 says so.
 const WRITTEN = { useProtoFieldName: true, alwaysEmitImplicit: true };
@@ -252,12 +250,10 @@ export function checkVector(bytes, { message, reasons, canvas, item }) {
   if (!Array.isArray(value.cases) || value.cases.length === 0) problem(["cases"], "cases lists the cases, one at least");
   if (problems.length) return { problems, seen };
 
-  // The task: its items are those of the module format, of the form of its canvas, and break no rule
+  // The task: its items are those of the module format, and break no rule
   // of a task that their checks show; an answer slot bound anywhere is its only one.
-  const form = ITEM_FORM[value.canvas.kind];
   value.items.forEach((one, i) => {
     if (!item(one)) problem(["items", i], `item ${i + 1} is not an item of the module format: ${item.errors.map((error) => `${error.instancePath || "it"} ${error.message}`).join("; ")}`);
-    else if (!(form in one)) problem(["items", i], `item ${i + 1} has no ${form}, which an item on a ${value.canvas.kind} has`);
     else for (const [j, slot] of answerSlotsOf(one).entries()) for (const rule of slotBreaches(slot)) problem(["items", i], `answer slot ${i + 1}.${j + 1} breaks ${rule}: the items of a vector are those a task may hold`);
   });
   if (problems.length) return { problems, seen };

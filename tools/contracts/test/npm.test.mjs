@@ -86,18 +86,18 @@ test("the package carries the vectors of the rules TypeScript runs, by their pat
   assert.deepEqual(TYPESCRIPT_VECTORS, ["eval"]);
   const root = tree({
     "contracts/vectors/eval/v1/groups.json": "{}\n",
-    "contracts/vectors/eval/v1/boxes.json": "{}\n",
-    "contracts/vectors/observation/v1/boxes.json": "{}\n",
+    "contracts/vectors/eval/v1/crops.json": "{}\n",
+    "contracts/vectors/observation/v1/numbers.json": "{}\n",
     "contracts/vectors/eval/v1/notes.txt": "no vector\n",
     "contracts/examples/eval/v1/sheet.json": "{}\n",
   });
   try {
     const { files, manifest } = packageOf("0.7.8", treeOf(root));
-    assert.deepEqual(files.map(({ file }) => file).filter((file) => !file.startsWith("novatrail/")), ["LICENSE", "README.md", "vectors/eval/v1/boxes.json", "vectors/eval/v1/groups.json"]);
+    assert.deepEqual(files.map(({ file }) => file).filter((file) => !file.startsWith("novatrail/")), ["LICENSE", "README.md", "vectors/eval/v1/crops.json", "vectors/eval/v1/groups.json"]);
     assert.deepEqual(Object.keys(manifest.exports), [
       "./novatrail/place/v2/place_pb.js",
       "./novatrail/trial/v1/trial_pb.js",
-      "./vectors/eval/v1/boxes.json",
+      "./vectors/eval/v1/crops.json",
       "./vectors/eval/v1/groups.json",
       "./package.json",
     ]);

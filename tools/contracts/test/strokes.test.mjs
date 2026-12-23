@@ -10,13 +10,11 @@ import { before, test } from "node:test";
 import { root } from "../../release/test/repository.mjs";
 import { build } from "../buf.mjs";
 import {
-  BOX_RULE,
   CROP_RULE,
   FOLDER,
   GROUP_RULE,
   SNAP_RULE,
   VECTOR_FILES,
-  boxOf,
   bundlesOf,
   ceilDiv,
   checkVector,
@@ -34,7 +32,6 @@ import {
   messagesOf,
   snapOf,
   styleBreaches,
-  tableOf,
   tenths,
 } from "../strokes.mjs";
 
@@ -75,14 +72,14 @@ test("spec's own vectors pass, and together hold every rule", () => {
   assert.deepEqual(files.map((file) => path.posix.basename(file)).sort(), [...VECTOR_FILES].sort());
   const { errors, cases } = checkVectors(root, image, files);
   assert.deepEqual(errors, []);
-  assert.equal(cases, 88);
+  assert.equal(cases, 68);
 });
 
 test("what the vectors lack together is found, once each holds", () => {
   const { errors } = checkVectors(root, image, [`${FOLDER}/groups.json`]);
   const messages = errors.map((error) => error.message);
-  for (const name of ["crops.json", "snaps.json", "boxes.json"]) assert.ok(errors.some((error) => error.file === `${FOLDER}/${name}` && /^the file is missing/.test(error.message)), name);
-  for (const text of ["no bundle", "h_med above the ceiling", "a height drawn below the height asked for", "strokes with a style", "a margin wider than the rule's", "a box of a model that takes strokes", "a box of a model that takes none", "a stroke of the draft", "a filled box"]) assert.ok(messages.some((message) => message.includes(text)), text);
+  for (const name of ["crops.json", "snaps.json"]) assert.ok(errors.some((error) => error.file === `${FOLDER}/${name}` && /^the file is missing/.test(error.message)), name);
+  for (const text of ["no bundle", "h_med above the ceiling", "a height drawn below the height asked for", "strokes with a style", "a margin wider than the rule's", "a box of a model that takes strokes", "a box of a model that takes none"]) assert.ok(messages.some((message) => message.includes(text)), text);
   assert.ok(!messages.some((message) => /history with|taken off/.test(message)), "groups.json holds the history's rules");
   const folder = fs.mkdtempSync(path.join(os.tmpdir(), "strokes-"));
   try {
@@ -99,19 +96,19 @@ test("a vector with a problem leaves the coverage unsaid, and names its file and
   const folder = fs.mkdtempSync(path.join(os.tmpdir(), "strokes-"));
   try {
     fs.mkdirSync(path.join(folder, FOLDER), { recursive: true });
-    fs.writeFileSync(path.join(folder, FOLDER, "boxes.json"), "[]");
+    fs.writeFileSync(path.join(folder, FOLDER, "snaps.json"), "[]");
     fs.writeFileSync(path.join(folder, FOLDER, "lines.json"), "{}");
-    const { errors } = checkVectors(folder, image, [`${FOLDER}/boxes.json`, `${FOLDER}/lines.json`]);
+    const { errors } = checkVectors(folder, image, [`${FOLDER}/snaps.json`, `${FOLDER}/lines.json`]);
     assert.deepEqual(errors, [
-      { file: `${FOLDER}/boxes.json`, line: 1, message: "a vector is an object: description, rule and cases" },
-      { file: `${FOLDER}/lines.json`, line: 0, message: "the rules the device and the runner share in contracts/README.md have no vector lines.json: their vectors are groups.json, crops.json, snaps.json, boxes.json" },
+      { file: `${FOLDER}/snaps.json`, line: 1, message: "a vector is an object: description, rule and cases" },
+      { file: `${FOLDER}/lines.json`, line: 0, message: "the rules the device and the runner share in contracts/README.md have no vector lines.json: their vectors are groups.json, crops.json, snaps.json" },
     ]);
   } finally {
     fs.rmSync(folder, { recursive: true, force: true });
   }
-  const text = JSON.stringify(vector("boxes.json", "across"), null, 2).replace('"stroke_id": 2', '"stroke_id": 9');
-  const [problem] = checkVector(Buffer.from(text), "boxes.json", messages).problems;
-  assert.equal(problem.line, text.split("\n").findIndex((line) => line.includes('"stroke_id": 9')) + 1);
+  const text = JSON.stringify(vector("groups.json", "undone"), null, 2).replace('"xmax": 1460', '"xmax": 1461');
+  const [problem] = checkVector(Buffer.from(text), "groups.json", messages).problems;
+  assert.equal(problem.line, text.split("\n").findIndex((line) => line.includes('"xmax": 1461')) + 1);
 });
 
 test("the messages are read from the image", () => {
@@ -180,20 +177,6 @@ test("snaps.json: the crops of the submission and the strokes each box of a mode
   expectOnly("snaps.json", answer((c) => (c.crops.crops[1].margin_left += 1)), /^answer: crops\.crops\.1\.margin_left is \d+, and the rule of the crop gives \d+$/);
   expectOnly("snaps.json", answer((c) => (c.digit_height = 300)), /^answer: digit_height is 300/);
   expectOnly("snaps.json", answer((c) => (c.groups = [])), /^answer: the stroke 1 is in 0 groups/, /^answer: the stroke 2 is in 0 groups/);
-});
-
-test("boxes.json: the page's boxes, each stroke's box and the filled boxes", () => {
-  const across = (edit) => vector("boxes.json", "across", (v, c) => edit(c));
-  expectOnly("boxes.json", across((c) => (c.verdicts[0].answer_slot = { item: 1, slot: 1 })), /^across: verdicts\.0\.answer_slot is \{"item":1,"slot":1\}, and the rule of boxes gives null$/);
-  expectOnly("boxes.json", across((c) => (c.filled_boxes[0].stroke_ids = [1, 2])), /^across: filled_boxes\.0\.stroke_ids\.0 is 1, and the rule of boxes gives 2$/);
-  expectOnly("boxes.json", across((c) => c.boxes.reverse()), /the box is at \{"item":1,"slot":\d\}: an item and a slot, each from 1, in the task's order, each once$/);
-  expectOnly("boxes.json", across((c) => (c.boxes[0].answer_slot.item = 0)), /^across: the box is at \{"item":0,"slot":1\}/);
-  expectOnly("boxes.json", across((c) => (c.boxes[0].left = 950)), /^across: the box at 950, 40, 100 × 100 is not on the page, 1000 × 1400/);
-  expectOnly("boxes.json", across((c) => (c.verdicts = {})), /^across: verdicts lists each stroke's box$/);
-  expectOnly("boxes.json", across((c) => (c.verdicts[1] = { stroke_id: 2 })), /^across: verdict 2: answer_slot is missing$/);
-  expectOnly("boxes.json", across((c) => (c.verdicts[1] = null)), /^across: verdict 2: a verdict is an object$/);
-  expectOnly("boxes.json", across((c) => (c.verdicts[1].answer_slot = { place: 1 })), /^across: it does not read as novatrail\.observation\.v1\.AnswerSlotPlace/);
-  expectOnly("boxes.json", across((c) => (c.filled_boxes = [{ answer_slot: { item: 1, slot: 2 }, stroke_ids: [2], crops: null }])), /^across: it is not as a writer writes novatrail\.eval\.v1\.FilledBox|^across: filled_boxes\.1 is undefined/);
 });
 
 test("the fold of a history only adds and takes off IDs", () => {
@@ -375,18 +358,4 @@ test("snapping takes a stroke with two thirds of its points in the box widened, 
   assert.deepEqual(snapOf(set, crop, box, strokes).stroke_ids, [1]);
   assert.deepEqual(snapOf(set, crop, box, strokes, { ...SNAP_RULE, share: [1, 3] }).stroke_ids, [1, 2]);
   assert.deepEqual(snapOf(set, crop, { ymin: 0, xmin: 0, ymax: 1, xmax: 1 }, strokes), { stroke_ids: [], snapped: null });
-});
-
-test("a stroke's box: the size, the middle, the most points held, and the earlier of a tie", () => {
-  const page = (left) => ({ answer_slot: { item: 1, slot: left }, left, top: 100, width: 100, height: 100 });
-  const boxes = [page(100), page(150)];
-  const line = (id, x0, x1) => ({ id, points: [{ x: x0, y: 150 }, { x: x1, y: 150 }] });
-  // In both, with as many points held: the earlier.
-  assert.equal(boxOf(line(1, 160, 190), boxes), 0);
-  // Wider than 1.6 boxes: none.
-  assert.equal(boxOf(line(2, 100, 261), boxes, BOX_RULE), -1);
-  assert.deepEqual(tableOf([line(3, 160, 190), line(1, 600, 610)], [boxes[0]]), {
-    verdicts: [{ stroke_id: 1, answer_slot: null }, { stroke_id: 3, answer_slot: { item: 1, slot: 100 } }],
-    filled_boxes: [{ answer_slot: { item: 1, slot: 100 }, stroke_ids: [3] }],
-  });
 });

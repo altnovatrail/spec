@@ -1,7 +1,7 @@
 # A template of one instance whose solver takes 99 999 990 steps, as go.starlark.net
 # v0.0.0-20261021141710-4f4267fb140d counts them: 10 for the top level of the program and 99 999 980
 # for the one call of solve, a loop of 9 999 996 turns. The count stops below the budget, 100 000 000,
-# so the solver gives its result. solve gets a and product, which the line shows, and not b. The result
+# so the solver gives its result. solve gets a and product, which the item shows, and not b. The result
 # factor is the vector's own: spec runs no Starlark, and module-kit's CI runs the solver and compares.
 task:
   id: within-the-budget
@@ -21,15 +21,14 @@ task:
   statement:
     - text: Write the missing number.
   canvas:
-    kind: workbook
+    kind: handwriting_sheet
   items:
-    - line:
-        - text: "{a} ×"
-        - binding: box
+    - text: "{a} × ? = {product}"
+      answer_slots:
+        - binding: anywhere
           check:
             kind: number
             key: "{factor}"
-        - text: "= {product}"
   solution:
     - text: "{a} × {factor} = {product}"
   skills:
@@ -41,21 +40,20 @@ inputs: [a, product]
 attempts:
   - seed: "0"
     numbers: {a: 3, b: 4, product: 12, factor: 4}
-    open_view_digest: sha256:3dce76cf9adb8afc3563f00cb00a1fce03d55ea8e4df5ca589b7e348b3bfe43b
+    open_view_digest: sha256:dc41ced09274631104cba995c709e697f70c316955743380a775b2e1e802d8c0
     instance:
       id: within-the-budget
       statement:
         - text: Write the missing number.
       canvas:
-        kind: workbook
+        kind: handwriting_sheet
       items:
-        - line:
-            - text: "3 ×"
-            - binding: box
+        - text: "3 × ? = 12"
+          answer_slots:
+            - binding: anywhere
               check:
                 kind: number
                 key: "4"
-            - text: "= 12"
       solution:
         - text: "3 × 4 = 12"
       skills:

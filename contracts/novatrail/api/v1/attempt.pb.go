@@ -4584,13 +4584,13 @@ type isMark_Place interface {
 }
 
 type Mark_AnswerSlot struct {
-	// An answer slot by its place: on a workbook, the box, framed with its strokes.
+	// No longer used: only a box of a workbook was framed by its place, and no task is on a
+	// workbook. `tutor` gives none.
 	AnswerSlot *v1.AnswerSlotPlace `protobuf:"bytes,2,opt,name=answer_slot,json=answerSlot,proto3,oneof"`
 }
 
 type Mark_CropBox struct {
-	// A box on the crop the device sent, in whole thousandths: on a handwriting sheet and on a task
-	// from paper alone.
+	// A box on the crop the device sent, in whole thousandths.
 	CropBox *v1.CropBox `protobuf:"bytes,3,opt,name=crop_box,json=cropBox,proto3,oneof"`
 }
 

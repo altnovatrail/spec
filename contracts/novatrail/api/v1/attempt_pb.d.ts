@@ -2459,7 +2459,8 @@ export declare type Mark = Message<"novatrail.api.v1.Mark"> & {
    */
   place: {
     /**
-     * An answer slot by its place: on a workbook, the box, framed with its strokes.
+     * No longer used: only a box of a workbook was framed by its place, and no task is on a
+     * workbook. `tutor` gives none.
      *
      * @generated from field: novatrail.observation.v1.AnswerSlotPlace answer_slot = 2;
      */
@@ -2467,8 +2468,7 @@ export declare type Mark = Message<"novatrail.api.v1.Mark"> & {
     case: "answerSlot";
   } | {
     /**
-     * A box on the crop the device sent, in whole thousandths: on a handwriting sheet and on a task
-     * from paper alone.
+     * A box on the crop the device sent, in whole thousandths.
      *
      * @generated from field: novatrail.observation.v1.CropBox crop_box = 3;
      */

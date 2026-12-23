@@ -3,13 +3,12 @@ id: seven-times-eight
 statement:
   - text: What is 7 × 8?
 canvas:
-  kind: workbook
+  kind: handwriting_sheet
 items:
-  - line:
-      - text: "7 ×"
-      - binding: box
+  - text: "7 × ? = 56"
+    answer_slots:
+      - binding: anywhere
         check: {kind: number, key: "8"}
-      - text: "= 56"
     skills:
       primary: [times-tables]
       supporting: [comparing-fractions]

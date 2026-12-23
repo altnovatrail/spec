@@ -619,25 +619,11 @@ export interface HistoryChange {
 export type HistoryChangeEvent = CustomEvent<HistoryChange>;
 
 /**
- * An answer cell by its place, which has no ID: its item, and its place among the item's cells,
- * each from 1. On a workbook a cell is a box.
- */
-export interface CellPlace {
-  readonly item: number;
-  readonly slot: number;
-}
-
-/**
  * Which answer slots the learner's strokes fill: per item, per slot, in the task's order, whether
- * the slot holds one of the strokes `exportWork()` would take. On a workbook a slot is a box; on a
- * sheet it is the task's one slot bound `anywhere` or `sheet`, and the sheet holds the strokes.
+ * the slot holds one of the strokes `exportWork()` would take. On a sheet it is the task's one slot
+ * bound `anywhere`, and the sheet holds the strokes.
  */
 export type Filled = readonly (readonly boolean[])[];
-
-/** A filled box of a workbook and the IDs of its strokes, in ascending order. */
-export interface Filling extends CellPlace {
-  readonly ids: readonly number[];
-}
 
 /** A rectangle on the sheet, as the whole numbers of a crop hold it: in tenths of a unit. */
 export interface Box {
@@ -712,19 +698,6 @@ export interface SheetSubmission {
 }
 
 /**
- * The context of one submission of a workbook: the table «box → stroke IDs», each filled box by its
- * place, in the task's order, and the digest of its strokes, of every box of the page and of the
- * table's rows. A context of another layout of the page the element does not take back. app keeps
- * it on the device as it is, and sends it only within a stored work, while the storage of the
- * profile's works is on.
- */
-export interface WorkbookSubmission {
-  readonly boxes: readonly Filling[];
-  /** What the submission was made of: 16 hex digits. */
-  readonly digest: string;
-}
-
-/**
  * The context of one submission of a task from paper: the numbers of the crop of the work — the
  * tracing paper at its place with the strokes on it, and the sheet's strokes —, the groups of the
  * strokes of both, where the tracing paper lay, and the digest of it all. A context of the tracing
@@ -739,11 +712,8 @@ export interface PaperSubmission {
   readonly digest: string;
 }
 
-/**
- * The context of one submission, of a sheet, of a workbook or of a task from paper: its keys tell
- * which.
- */
-export type Submission = SheetSubmission | WorkbookSubmission | PaperSubmission;
+/** The context of one submission, of a sheet or of a task from paper: its keys tell which. */
+export type Submission = SheetSubmission | PaperSubmission;
 
 /**
  * A stroke a crop of a task from paper shows, for the tutor in grown-up mode: its ID, and its points
@@ -812,23 +782,6 @@ export interface ExportedSheet {
 }
 
 /**
- * The crop of one filled box of a workbook — by the box's strokes alone, ink only, at the height of
- * a digit the manifest asks for — with its item and its slot.
- */
-export interface ExportedCell extends CellPlace {
-  readonly png: Blob;
-}
-
-/**
- * The work of a workbook for checking: the crop of each filled box, in the task's order, and the
- * context of the submission. The draft, the writing outside the boxes, goes nowhere.
- */
-export interface ExportedWorkbook {
-  readonly cells: readonly ExportedCell[];
-  readonly submission: WorkbookSubmission;
-}
-
-/**
  * The work of a task from paper for checking, the two images of `PaperWork` of the contract: the
  * task's crop as it was given, and the PNG of the crop of the work — the tracing paper at its place
  * with the strokes on it, and the sheet's visible strokes, whether the tracing paper is shown or
@@ -857,20 +810,18 @@ export interface ExportedPaper {
 }
 
 /**
- * The work for checking, of a sheet, of a workbook or of a task from paper: its keys tell which —
- * `cells` a workbook, `statement` a task from paper, and `png` without it a sheet.
+ * The work for checking, of a sheet or of a task from paper: its keys tell which — `statement` a
+ * task from paper, and `png` without it a sheet.
  */
-export type ExportedWork = ExportedSheet | ExportedWorkbook | ExportedPaper;
+export type ExportedWork = ExportedSheet | ExportedPaper;
 
 /**
- * Where a tutor's mark is: a group of strokes by its label, an answer cell by its place, or a box on
- * the crop the model saw, as the contract's mark has its place in `contracts/README.md`. On
- * a workbook a mark stands on a cell alone. A group's label comes from api only if the frames of the
- * groups go with the work (Т-31).
+ * Where a tutor's mark is: a group of strokes by its label, or a box on the crop the model saw, as
+ * the contract's mark has its place in `contracts/README.md`. A group's label comes from api only if
+ * the frames of the groups go with the work (Т-31).
  */
 export type Anchor =
   | { readonly group: string }
-  | { readonly cell: CellPlace }
   /** [ymin, xmin, ymax, xmax] in whole thousandths of the crop's height and width; min < max. */
   | { readonly box: readonly [number, number, number, number] };
 
@@ -879,7 +830,7 @@ export type Anchor =
  */
 export type Mark = FrameMark | LineMarkerMark | VerdictMark;
 
-/** A frame round the place: on a sheet, on a workbook and on a task from paper. */
+/** A frame round the place: on a sheet and on a task from paper. */
 export interface FrameMark {
   readonly kind: "frame";
   readonly at: Anchor;
@@ -938,7 +889,7 @@ export interface VerdictMark {
 
 /**
  * The tutor's marks of one submission, with the context of the submission that the element gave
- * with its work and app kept: a sheet's, a workbook's or a task from paper's. The marks are those of
+ * with its work and app kept: a sheet's or a task from paper's. The marks are those of
  * one answer of api, in its order.
  */
 export interface Marks {
@@ -1264,8 +1215,8 @@ export interface CanvasElement extends HTMLElement {
   /**
    * The open view of the manifest of the module of the task or of the worked example. The element
    * reads its version of the module format, the height of a digit on the crop for checking,
-   * `canvas.digit_height`, and its explanation language, which is the language of the statement and of
-   * the lines, and which a widget whose bundle speaks the protocol 1.5 or later is told as its
+   * `canvas.digit_height`, and its explanation language, which is the language of the statement,
+   * and which a widget whose bundle speaks the protocol 1.5 or later is told as its
    * `text_language`, in `init` and then by `settings` as it changes. A canvas setting it does not
    * know is a TypeError.
    */
@@ -1288,35 +1239,32 @@ export interface CanvasElement extends HTMLElement {
   get history(): readonly HistoryEvent[];
   set history(history: readonly HistoryEvent[] | undefined);
   /**
-   * The tutor's marks of one submission, on the tutor's layer, given after the task and the
-   * history they hold on to. A mark holds on to the strokes the model saw at its place and is drawn
-   * around those of them the sheet shows, and the pieces the eraser has cut of them, as they are now: a box on the crop takes the strokes by
-   * the rule of snapping of `contracts/README.md`, and a cell of a workbook is framed with
-   * its box — round the box alone when the box was empty. A cell on a sheet, and a box that comes
-   * near no stroke, have no frame: the question is asked without one. A submission goes back to the
-   * sheet or the page it was made on, as its digest tells: one of other strokes or other boxes is a
-   * TypeError, and so are marks given before the task and the history, a mark of another kind, a
-   * name empty or of white space alone, a group's label the submission has not, a box that is not
-   * whole thousandths with min < max, on a workbook any place but a cell, a line marker at a cell
-   * or on a workbook. A new history puts the
-   * marks back on their strokes, or takes them off. `undefined` takes the marks off. A worked
-   * example's sheet has nothing to mark: marks are a TypeError there.
+   * The tutor's marks of one submission, on the tutor's layer, given after the task and the history
+   * they hold on to. A mark holds on to the strokes the model saw at its place and is drawn around
+   * those of them the sheet shows, and the pieces the eraser has cut of them, as they are now: a
+   * box on the crop takes the strokes by the rule of snapping of `contracts/README.md`. A box that
+   * comes near no stroke has no frame: the question is asked without one. A submission goes back to
+   * the sheet it was made on, as its digest tells: one of other strokes is a TypeError, and so are
+   * marks given before the task and the history, a mark of another kind, a name empty or of white
+   * space alone, a group's label the submission has not, a box that is not whole thousandths with
+   * min < max. A new history puts the marks back on their strokes, or takes them off. `undefined`
+   * takes the marks off. A worked example's sheet has nothing to mark: marks are a TypeError there.
    */
   get marks(): Marks | undefined;
   set marks(marks: Marks | undefined);
   /**
-   * Which answer slots are filled, frozen: a workbook's boxes, on a sheet the task's one slot
-   * bound `anywhere` or `sheet`, and on a task from paper its one slot, the sheet and the tracing
-   * paper both. `null` on a sheet whose slots are bound `choice`, whose options app
-   * marks, on a sheet with no task, and for a worked example. An action on the sheet changes it
-   * before its `historychange`, and a task or a history given changes it with no event.
+   * Which answer slots are filled, frozen: on a sheet the task's one slot bound `anywhere`, and on
+   * a task from paper its one slot, the sheet and the tracing paper both. `null` on a sheet whose
+   * slots are bound `choice`, whose options app marks, on a sheet with no task, and for a worked
+   * example. An action on the sheet changes it before its `historychange`, and a task or a history
+   * given changes it with no event.
    */
   readonly filled: Filled | null;
   /**
-   * The work for checking, as the sheet is when it is called: a sheet's crop, a workbook's boxes, or
+   * The work for checking, as the sheet is when it is called: a sheet's crop, or
    * a task from paper's crop of its work with the task's crop, with the context of the submission. A
-   * sheet without strokes, a task from paper with no stroke on the sheet or on the tracing paper, a
-   * workbook with no box filled and a worked example give `null`.
+   * sheet without strokes, a task from paper with no stroke on the sheet or on the tracing paper, and
+   * a worked example give `null`.
    */
   exportWork(): Promise<ExportedWork | null>;
   /**
@@ -1352,7 +1300,7 @@ export interface CanvasElement extends HTMLElement {
   /**
    * The picture of the work, which app puts as the stored work's `picture` in the contract between
    * app and api: always a Blob of a PNG, with no condition, of the strokes the surface shows as it is
-   * when it is called — the page, a sheet's or a workbook's, and the ink past it, right and down, with
+   * when it is called — the sheet, and the ink past it, right and down, with
    * the tracing paper of a task from paper where it lies —, each stroke in its style, within the limit
    * of a stored work there. Its size, in its PNG's header, is canvas's.
    */
