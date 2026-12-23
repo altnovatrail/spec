@@ -109,6 +109,14 @@ function firstOpen(t, name, more) {
 function kept(t) {
   t.c.setState({ kids: t.c.state.kids.map((k) => (k.name === "Pebble" ? { ...k, keep: true } : k)) });
 }
+// A text changed: the owner has new terms to accept, and each child's parent-consent collects more than was agreed to; more is what
+// the profiles do meanwhile, by the variant — stop, they wait; less, they learn on without the new things.
+function renewed(t, more) {
+  t.c.setState({ newTerms: true, kids: t.c.state.kids.map((k) => (k.own ? k : { ...k, ...more })) });
+}
+const rn = (t, o) => t.c.setState({ rn: { ...t.c.state.rn, ...o } });
+const wk = (t, o) => t.c.setState({ wk: { ...t.c.state.wk, ...o } });
+const ru = (t) => t.c.setState({ helpLang: "ru" });
 function fromParent(t) {
   t.c.setState({ kids: t.c.state.kids.map((k) => (k.name === "Pebble" ? { ...k, own: true, fromParent: true } : k)) });
 }
@@ -286,6 +294,52 @@ export const STATES = [
   { name: "who-age-consent", title: "The age given again: the gist of parent-consent and the owner's mark, Give the age", from: "who-age", shows: "Give the age", run: (t) => (t.v().ad.toggleAge(), t.v().ad.ages.find((g) => g.n === "9").choose(), t.v().ad.ageNext(), t.v().ad.toggleMark()) },
   { name: "teen-confirm", title: "A teen whose parent consented now decides: I agree, Not now, Withdraw my consent", from: "who-3", shows: "until now a parent’s consent stood for you", run: (t) => (fromParent(t), t.v().profiles.find((p) => p.name === "Pebble").pick()) },
   { name: "teen-confirm-withdraw", title: "Withdraw my consent from the teen's consent: Withdraw your consent? — Withdraw and Cancel, no export of a profile a parent consented for", from: "teen-confirm", shows: "Withdraw your consent, Pebble?", run: (t) => t.v().oc.withdraw() },
+  // A changed text: the owner's terms, a parent's consent anew for each child, a teen's own, and what a child sees meanwhile, in
+  // variants. What api gives and no tap makes: the new versions, the profiles' state, the language, a text being read or not read.
+  { name: "renew-who", title: "Who's learning? once the texts have changed: the owner's card says New terms to read", from: "who-2", shows: "New terms to read", run: (t) => renewed(t, { less: true }) },
+  { name: "renew-terms", title: "Past the owner's PIN: what is new in the terms and the policy, two answers, none chosen", from: "renew-who", shows: "New terms and privacy policy", run: (t) => (t.v().profiles.find((p) => p.owner).pick(), whoPin(t), t.settle()) },
+  { name: "renew-terms-ru", title: "The same in Russian", from: "renew-terms", shows: "Новые условия и политика", run: ru },
+  { name: "renew-terms-loading", title: "The same while the texts are read: the shapes of what is new, the answers shut", from: "renew-terms", shows: "I don’t accept", run: (t) => rn(t, { loading: true }) },
+  { name: "renew-terms-failed", title: "The same, the texts not read: No connection. and Try again in their place", from: "renew-terms", shows: "No connection.", run: (t) => rn(t, { failed: true }) },
+  { name: "renew-terms-no", title: "I don't accept, and Continue: export, deactivate, delete, or back to the text", from: "renew-terms", shows: "You don’t accept the new terms", run: (t) => (t.v().rn.answers[1].pick(), t.v().rn.go()) },
+  { name: "renew-terms-no-ru", title: "The same in Russian", from: "renew-terms-no", shows: "Вы не принимаете новые условия", run: ru },
+  { name: "renew-child", title: "The terms accepted: a parent's consent anew for Comet, what is new first, two answers, none chosen", from: "renew-terms", shows: "Comet: your consent again", run: (t) => (t.v().rn.answers[0].pick(), t.v().rn.go(), t.settle()) },
+  { name: "renew-child-ru", title: "The same in Russian", from: "renew-child", shows: "Comet: согласие заново", run: ru },
+  { name: "renew-child-yes", title: "The owner's mark chosen: Continue on", from: "renew-child", shows: "Comet: your consent again", run: (t) => t.v().rn.answers[0].pick() },
+  { name: "renew-settings", title: "Settings, Comet's page after a no: Photos of pages and own questions, Off, which the same screen changes", from: "renew-child", shows: "You have not agreed to these", run: (t) => (t.v().rn.answers[1].pick(), t.v().rn.go(), t.settle(), t.v().rn.answers[0].pick(), t.v().rn.go(), t.settle(), t.v().hs.toggleAccount(), t.v().hs.openSettings(), t.v().st.profiles.find((p) => p.name === "Comet").open()) },
+  { name: "renew-teen", title: "A teen who agreed themselves, their profile opened: teen-consent anew, two answers, none chosen", from: "who-3", shows: "Your consent again", run: (t) => { ownConsent(t); const p = t.c.state.kids.find((k) => k.name === "Pebble"); t.c.startRenew({ kind: "teen", kid: p.id, queue: [] }); } },
+  { name: "renew-teen-ru", title: "The same in Russian", from: "renew-teen", shows: "Твоё согласие заново", run: ru },
+  { name: "renew-teen-menu", title: "The teen's menu after a no: Photos of pages and own questions, Off, which the same screen changes", from: "renew-teen", shows: "Photos of pages and own questions", run: (t) => (t.v().rn.answers[1].pick(), t.v().rn.go(), t.settle(), t.v().hs.toggleAccount()) },
+  { name: "renew-less-home", title: "Variant: the child learns on without the new things — Home, the photo row asks for a grown-up", from: "renew-who", shows: "Photos open when your grown-up says yes", run: (t) => t.v().profiles.find((p) => p.name === "Comet").pick() },
+  { name: "renew-less-ask", title: "Ask a grown-up pressed: what opens after a yes, and the way to the PIN", from: "renew-less-home", shows: "Your grown-up says yes first", run: (t) => t.v().hs.askGrown() },
+  { name: "renew-less-ask-ru", title: "The same in Russian", from: "renew-less-ask", shows: "Сначала разрешит взрослый", run: ru },
+  { name: "renew-less-task", title: "The same variant at a task: hints as always, in the field's place what opens it", from: "renew-less-home", shows: "Your own questions open when your grown-up says yes", run: (t) => (t.v().mods[0].solve(), t.settle(), t.v().askHint(), t.c.openChat()) },
+  { name: "renew-wait-who", title: "Variant: the profile waits — Who's learning?, the children's cards shut", from: "who-2", shows: "Waits for a grown-up", run: (t) => renewed(t, { stop: true }) },
+  { name: "renew-wait", title: "The child's card tapped: call your grown-up", from: "renew-wait-who", shows: "Comet, call your grown-up", run: (t) => t.v().profiles.find((p) => p.name === "Comet").pick() },
+  { name: "renew-wait-ru", title: "The same in Russian", from: "renew-wait", shows: "Comet, позови взрослого", run: ru },
+  { name: "renew-wait-child", title: "The same variant, the parent's consent anew: a no pauses the profile", from: "renew-child", shows: "No: Comet’s profile is paused, nothing is lost", run: (t) => rn(t, { stop: true }) },
+  { name: "renew-wait-child-ru", title: "The same in Russian", from: "renew-wait-child", shows: "Нет: профиль на паузе, ничего не пропадёт", run: ru },
+
+  // The works kept on the server: the list in Settings behind the PIN and in a deciding teen's menu, one erased, and a task
+  // begun on another device. What api gives and no tap makes: the storage on, the list being read, not read or empty.
+  { name: "works-row", title: "Settings, Comet's page with keeping works on: the row Works on the server", from: "settings-child", shows: "Works on the server", run: (t) => t.c.setState({ stSaved: { ...t.c.state.stSaved, comet: { keep: true } } }) },
+  { name: "works", title: "The row pressed: the works on the server, each with where it lies, and those only on this device and why", from: "works-row", shows: "On the server, not on this", run: (t) => t.v().st.page.groups.flatMap((g) => g.rows).find((r) => r.label === "Works on the server").go() },
+  { name: "works-ru", title: "The same in Russian", from: "works", shows: "Работы на сервере", run: ru },
+  { name: "works-loading", title: "The list being read: the shapes of its rows", from: "works", shows: "Works on the server", run: (t) => wk(t, { loading: true }) },
+  { name: "works-failed", title: "The list not read: No connection. and Try again in its place", from: "works", shows: "No connection.", run: (t) => wk(t, { failed: true }) },
+  { name: "works-empty", title: "Nothing kept yet", from: "works", shows: "No works on the server yet", run: (t) => wk(t, { empty: true }) },
+  { name: "works-open", title: "A work pressed: its picture and Erase from the server", from: "works", shows: "Erase from the server", run: (t) => t.v().wk.groups[0].rows[1].go() },
+  { name: "works-open-ru", title: "The same in Russian", from: "works-open", shows: "Стереть с сервера", run: ru },
+  { name: "works-erase", title: "Erase pressed on a work this device does not hold: that nobody may bring it back", from: "works-open", shows: "nobody can bring it back", run: (t) => t.v().wk.groups[0].rows[1].erase() },
+  { name: "works-erase-ru", title: "The same in Russian", from: "works-erase", shows: "вернуть её не сможет никто", run: ru },
+  { name: "works-teen-menu", title: "The menu of a teen who keeps their works: My works on the server under the switch, with no PIN", from: "teen-keep-on", shows: "My works on the server", run: () => {} },
+  { name: "works-teen", title: "The row pressed: the same list, the teen's own", from: "works-teen-menu", shows: "Pebble · 4 works", run: (t) => t.v().hs.openWorks() },
+  { name: "carry-loading", title: "A task begun on another device, opened: the shapes of its lines, the sheet takes no ink yet", from: "module-task", shows: "Bringing what you wrote on your other device", run: (t) => t.c.setState({ carry: "loading" }) },
+  { name: "carry", title: "Its work is here: the strokes on the sheet, and the line that goes with the first stroke", from: "module-task", shows: "Here is what you wrote on your other device", run: (t) => (lines(t, MODULE_WORK, MODULE_BELOW), t.c.setState({ carry: "here" })) },
+  { name: "carry-ru", title: "The same in Russian", from: "carry", shows: "Вот твоя работа с другого устройства", run: ru },
+  { name: "carry-failed", title: "Its work not read: No connection., Try again, or a clean sheet by the learner's choice", from: "module-task", shows: "It is safe on the server", run: (t) => t.c.setState({ carry: "failed" }) },
+  { name: "carry-failed-ru", title: "The same in Russian", from: "carry-failed", shows: "Она цела на сервере", run: ru },
+
   // A learner's own text, and a teen's own decision on keeping their works on the server. What api gives and no tap makes: the
   // text not yet shown on this device, an adult's switch of before, the language of the profile, the browser's signal.
   { name: "notice-child", title: "The first time a child's profile opens: their own text, read aloud", from: "who-2", shows: "this is what NovaTrail does with your work", run: (t) => firstOpen(t, "Comet") },

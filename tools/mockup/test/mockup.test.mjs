@@ -2984,3 +2984,38 @@ test("the icons the mockup draws are those of format/icons.yaml", () => {
   for (const [code, [stroke, fill]] of Object.entries(glyphs)) assert.deepEqual({ stroke, fill }, { stroke: icons.glyphs[code]?.stroke, fill: icons.glyphs[code]?.fill }, code);
   for (const [code, [from, to, ink]] of Object.entries(colours)) assert.deepEqual({ from, to, ink }, icons.colours[code], code);
 });
+
+// A changed text asked anew: no answer chosen beforehand, the yes and the no of one look, and the export beside them; a no leaves the
+// child learning without the new things, and an erased work leaves the list alone.
+test("a renewed consent chooses nothing beforehand, and a no shuts the new things alone", async () => {
+  const close = async (d) => (d.defaultView.close(), await new Promise((resolve) => setImmediate(resolve)));
+  for (const state of ["renew-terms", "renew-child", "renew-teen"]) {
+    const at = await drawState(state, "phone"), rn = at.app.vals("Main").rn, radios = [...at.doc.querySelectorAll('[role="radio"]')];
+    assert.deepEqual(radios.map((r) => r.getAttribute("aria-checked")), ["false", "false"], state + ": none chosen");
+    assert.equal(radios[0].getAttribute("style"), radios[1].getAttribute("style"), state + ": the two answers look alike");
+    assert.equal(rn.goOff, true, state);
+    assert.ok(at.doc.body.textContent.includes("Export first"), state + ": the export is there");
+    await close(at.doc);
+  }
+  const ask = await drawState("renew-child", "ipad"), c = ask.app.find("Main")[0].comp, v = () => ask.app.vals("Main");
+  v().rn.answers[1].pick();
+  v().rn.go();
+  ask.app.settle();
+  assert.equal(c.state.kids.find((k) => k.id === "comet").less, true);
+  assert.deepEqual([c.state.rn.kid, c.state.rn.pick], ["juniper", null], "the next child is asked, nothing chosen");
+  await close(ask.doc);
+
+  const home = await drawState("renew-less-home", "phone"), row = home.doc.querySelector(".nt-paper").textContent;
+  assert.ok(!row.includes("Open camera") && row.includes("Ask a grown-up"));
+  await close(home.doc);
+  const teen = await drawState("renew-teen-menu", "phone"), own = teen.doc.querySelector(".nt-paper").textContent;
+  assert.ok(own.includes("Read and answer") && !own.includes("grown-up"), "a teen who decides asks nobody");
+  teen.app.vals("Main").hs.askGrown();
+  assert.equal(teen.app.find("Main")[0].comp.state.rn.kind, "teen");
+  await close(teen.doc);
+
+  const works = await drawState("works-erase", "phone"), w = () => works.app.vals("Main").wk;
+  w().erase();
+  assert.deepEqual([w().isList, w().groups[0].rows.length, w().groups[1].rows.length], [true, 3, 2]);
+  await close(works.doc);
+});
