@@ -1186,6 +1186,7 @@ test("an ability's window: its level by module, the shares, its strongest and ha
     assert.deepEqual([...pop().querySelectorAll(".cm-ap-mod")].map(flat), ["Olympiad maths Good · 70", "Algorithmics Mastery · 18"]);
     assert.match(flat(pop()), /Right at the first try ?79% Needed a hint ?11% Strongest: If — then Hardest: Truth and lies — believes the first statement without checking it against the others/);
     assert.deepEqual([...pop().querySelectorAll(".cm-ap-acts button")].map(flat), ["★ Make it the goal instead", "Skills: 8 of 19"]);
+    assert.match(flat(pop()), /Few master an area in a month\. When the month ends, the goal can be set again$/, "what a goal is, under the button that sets it");
     assert.equal(w.frame.querySelector(".cm-prof button.cm-ab[aria-expanded=true] .cm-ab-n").textContent, "Logic and reasoning");
     click(w, pop().querySelector(".cm-x"));
     w.app.flush();
@@ -1199,6 +1200,7 @@ test("an ability's window: its level by module, the shares, its strongest and ha
 
     const own = await drawState("cog-ability-goal", device);
     assert.deepEqual([...own.frame.querySelectorAll(".cm-abpop .cm-ap-acts button")].map(flat), ["Remove the goal", "Skills: 2 of 7"], "the goal's own area: Remove the goal");
+    assert.doesNotMatch(flat(own.frame.querySelector(".cm-abpop")), /Few master/);
     assert.equal(flat(own.frame.querySelector(".cm-abpop .cm-ap-line")), "Foundation · 58 of 100 · over 22 tasks", "a new ability: no level a month ago");
     own.doc.defaultView.close();
     const sure = await drawState("cog-ability-confident", device);
@@ -1810,7 +1812,7 @@ test("the cognitive map's Progress: a week with nothing new, the history not rea
     assert.equal(fq(".cm-weekbar, .cm-chart, .cm-wmap, .cm-prog .cm-sk"), null, "no week bar, chart, rows or shapes");
     assert.equal(flat(fq(".cm-prog-fail")), "No connection.Try again", "one line and Try again");
     assert.equal(fq(".cm-prog-fail [role=alert]").textContent, "No connection.");
-    assert.equal(fq(".cm-prog-fail .cm-err").className, "cm-err", "in #D70015, as Next's failure");
+    assert.equal(fq(".cm-prog-fail .cm-err").className, "cm-err", "the one look of a failure");
     assert.equal(flat(fq(".cm-sum")), "23 of 63 mastered · +4 this month · 5 due for review", "the head stands");
     assert.match(flat(fq(".cm-goal")), /Strategy/, "the goal's bar stands");
     assert.ok(device === "phone" ? fq(".cm-next-row") : fq(".cm-next"), "Next stands");
@@ -2026,7 +2028,7 @@ test("the cognitive map's Portrait without the letter: five indicators and nothi
     assert.equal(fq(".cm-tab[aria-selected=true]").textContent, "Portrait");
     assert.equal(flat(fq(".cm-kpi-fail")), "No connection.Try again");
     assert.equal(fq(".cm-kpi-fail [role=alert]").textContent, "No connection.");
-    assert.equal(fq(".cm-kpi-fail .cm-err").className, "cm-err", "in #D70015, as Next's failure");
+    assert.equal(fq(".cm-kpi-fail .cm-err").className, "cm-err", "the one look of a failure");
     assert.equal(fq(".cm-kpi-fail").parentElement.className, "cm-kpis cm-kpis-fail", "over the rows of the indicators");
     assert.deepEqual(fa(".cm-kpis-fail > .cm-kpi").map((k) => [k.getAttribute("aria-hidden"), k.textContent]), Array(5).fill(["true", ""]), "kept unseen, so that the card is as large as they are");
     assert.equal(fq(".cm-kpi-v, .cm-port .cm-sk, .cm-letter"), null);
@@ -2261,7 +2263,7 @@ test("the portrait's letter by what its reading gives: the month's letter writte
     assert.equal(failed.frame.querySelectorAll(".cm-lp").length, 3, "the letter stands");
     assert.equal(flat(failed.q(".cm-l-fail .cm-err")), "The tutor can’t answer right now.");
     assert.equal(said(failed), "The tutor can’t answer right now.");
-    assert.equal(failed.doc.defaultView.getComputedStyle(failed.q(".cm-l-fail .cm-err")).color, "rgb(215, 0, 21)");
+    assert.equal(failed.doc.defaultView.getComputedStyle(failed.q(".cm-l-fail .cm-err")).color, "rgb(201, 52, 0)");
     assert.equal(flat(failed.q("#cm-letter-title")), "The tutor’s letter · December");
     failed.tap(() => failed.map().p.retryLetter());
     assert.equal(failed.comp().state.port, "writing", "Try again writes it again");
@@ -2366,6 +2368,40 @@ test("the portrait's letter by what its reading gives: the month's letter writte
   assert.doesNotMatch(await readSource("CognitiveMap"), /П-38/);
 });
 
+test("a child's module task under Later: the fourth wrong answer opens the panel with the last hint and the offer to call a grown-up; with no AI for the profile no Ask, no field and no grown-up mode, and Hint opens the closed panel again on what it holds", async () => {
+  const flat = (el) => el.textContent.replace(/\s+/g, " ").trim();
+  for (const device of ["ipad", "phone"]) {
+    const call = await drawState("later-task-call", device);
+    const main = call.app.find("Main")[0].comp;
+    assert.equal(main.state.chatOpen, true, "the panel opened by itself");
+    const talk = flat(call.frame.querySelector('.ph-tutor [aria-label="Conversation"]'));
+    assert.match(talk, /Not yet.*Hint Try two squares side by side first\. How many matches do they need\? Call a grown-up — solve this task together\.$/);
+    assert.deepEqual([main.renderVals().lineMark.length, main.renderVals().pop.on], [0, false], "no marker holds the hint");
+    assert.ok(!main.renderVals().acts.some((a) => a.label === "More hint"), "the ladder's last rung");
+    call.doc.defaultView.close();
+
+    const bare = await drawState("later-task-no-ai", device);
+    assert.equal(bare.frame.querySelector(".ph-ask"), null);
+    bare.doc.defaultView.close();
+    const hint = await drawState("later-task-no-ai-hint", device);
+    const comp = hint.app.find("Main")[0].comp;
+    const panel = () => hint.frame.querySelector(".ph-tutor");
+    assert.equal(panel().querySelector("textarea, [aria-label='Grown-up mode'], .ph-ask"), null);
+    assert.ok(!comp.renderVals().acts.some((a) => a.label === "Explain differently"), "a model's words");
+    const said = comp.state.chat.length;
+    comp.closeChat();
+    hint.app.settle();
+    comp.askHint();
+    hint.app.settle();
+    assert.equal(comp.state.chatOpen, true);
+    assert.equal(comp.state.chat.length, said, "Hint asked for no new hint");
+    comp.askHint();
+    hint.app.settle();
+    assert.equal(comp.state.chat.length, said + 1, "and asks for one with the panel open");
+    hint.doc.defaultView.close();
+  }
+});
+
 test("a child's cognitive map under Later: the same tabs and numbers; the goal seen, set and removed by a grown-up past the PIN of the profile's menu; the letter read with no PIN, as an adult learner's, and reported by a grown-up past the PIN", async () => {
   const flat = (el) => el.textContent.replace(/\s+/g, " ").trim();
   const closed = async (w) => (w.doc.defaultView.close(), new Promise((resolve) => setImmediate(resolve)));
@@ -2389,6 +2425,7 @@ test("a child's cognitive map under Later: the same tabs and numbers; the goal s
     tap(() => map().removeGoal());
     assert.equal(main.state.menuView, "pin");
     assert.match(flat(kid.frame), /For grown-ups Enter the PIN To set the goal for the tutor/);
+    assert.doesNotMatch(flat(kid.frame), /Few master an area in a month/, "a goal removed promises nothing");
     pin(3);
     assert.equal(map().hasGoal, true, "three digits open nothing");
     pin(1);
@@ -2400,14 +2437,16 @@ test("a child's cognitive map under Later: the same tabs and numbers; the goal s
     // ★ of an ability's window: the PIN, then the goal saved.
     tap(() => abRow(map(), "Space and shapes").pick());
     assert.equal(q(".cm-abpop .cm-ap-goal").getAttribute("aria-label"), "Make it the goal, behind the PIN");
+    assert.doesNotMatch(flat(kid.frame), /Few master an area in a month/, "a child's own screen does not say it");
     tap(() => map().ap.goalGo());
+    assert.match(flat(kid.frame), /To set the goal for the tutor Few master an area in a month\. When the month ends, the goal can be set again/);
     assert.equal(q(".cm-abpop"), null, "the window gives way to the PIN");
     pin();
     kid.app.settle();
     assert.match(flat(q(".cm-goal")), /Space and shapes 64 of 100 · until 3 January/);
     tap(() => abRow(map(), "Space and shapes").pick());
     tap(() => map().ap.goalGo());
-    assert.equal(main.state.pinWhy, "goal", "each change asks again");
+    assert.equal(main.state.pinWhy, "goal-off", "each change asks again");
     tap(() => main.renderVals().hs.closePop());
     assert.equal(main.state.pinWhy, null);
     assert.match(flat(q(".cm-goal")), /Space and shapes/, "the PIN closed, nothing changes");

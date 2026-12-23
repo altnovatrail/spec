@@ -932,6 +932,21 @@ export const STATES = [
   { name: "later-grownups", title: "Later: Settings, the PIN inside the profile's menu", slice: "later", from: "later-switch", shows: "Enter the PIN", run: (t) => t.v().hs.openSettings() },
   { name: "later-settings", title: "Later: Settings past the PIN, a child's page", slice: "later", from: "later-grownups", shows: "Learner", run: (t) => { pinIn(t); t.v().st.profiles.find((p) => p.name === t.v().me.name).open(); } },
   { name: "later-tutor", title: "Later: a child's tutor, with no name", slice: "later", from: "later-home", shows: "the tutor helps you find the answer", run: (t) => (t.v().openCamera(), t.v().capture(), t.settle(), t.v().start(), t.c.openChat()) },
+  // The fourth wrong answer to one task: the demo's Check, right from the second on, is told that three were wrong before it.
+  {
+    name: "later-task-call",
+    title: "Later: a child's fourth wrong answer: the tutor's panel opened by itself, the last hint and the offer to call a grown-up",
+    slice: "later",
+    from: "later-home",
+    shows: "Call a grown-up — solve this task together.",
+    run: (t) => {
+      t.v().mods[0].solve();
+      t.settle();
+      lines(t, MODULE_WORK, MODULE_BELOW);
+      t.c.setState({ missed: t.c.tkey(t.c.task().id) });
+      t.v().check();
+    },
+  },
   { name: "later-kinds", title: "Later: the canvas kinds of other authors", slice: "later", from: "later-home", shows: "Number line", run: (t) => (t.v().openCamera(), t.v().capture(), t.settle(), t.v().start(), t.v().toggleMore()) },
   // Juniper, whose age category the deployment admits no AI for: Enumeration, whose tasks the tutor alone reads, has none for her.
   {
@@ -976,6 +991,20 @@ export const STATES = [
       card.dots.find((d) => d.name === "Enumeration").at();
     },
   },
+  // A module's task for her: no model answers a question or words a hint, and the module's own hints stay.
+  {
+    name: "later-task-no-ai",
+    title: "Later: a module's task on a child's profile with no AI: Hint and Check, no Ask",
+    slice: "later",
+    from: "later-map-no-tasks",
+    shows: "Each line in the picture is a match",
+    run: (t) => {
+      t.v().hs.goHome();
+      t.settle();
+      t.v().mods[0].solve();
+    },
+  },
+  { name: "later-task-no-ai-hint", title: "Later: the same task, Hint: the tutor's panel with the hint and no field to ask in, no grown-up mode", slice: "later", from: "later-task-no-ai", shows: "Take a hint: it helps with a question, never with the answer.", run: (t) => t.v().askHint() },
   // The interactive lesson on a child's profile: the tutor leads it, neutral as to a grown-up.
   {
     name: "later-signs-key-2-hint",

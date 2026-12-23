@@ -70,6 +70,8 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
 /* A pop-over is a sheet from the bottom on the phone. */
 .nt-phone .ph-sheet{position:absolute!important;left:0!important;right:0!important;top:auto!important;bottom:0!important;width:auto!important;margin:0!important;border-radius:28px 28px 0 0!important;padding:20px 16px 28px!important;box-sizing:border-box;background:rgba(255,255,255,0.98)!important;box-shadow:0 -10px 40px rgba(0,0,0,0.16)!important;z-index:6}
 .nt-phone .ph-sheetx{padding-top:56px!important}
+/* The hint's pop-over at the line marker: the same sheet, its own insets, no arrow. */
+.nt-phone .ph-sheet.ph-marker{padding:7px 7px 11px 15px!important;background:#FFFFFF!important}
 .ph-x{position:absolute;right:8px;top:8px;color:#6E6E73}
 .nt-phone .ph-scrim{z-index:6!important}
 .nt-phone .ph-sheet{z-index:7!important}
@@ -1013,10 +1015,12 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
     </div>
   </sc-if>
   <!-- The hint's pop-over at the line marker: the tutor, the ladder's dots, the rung's words, Explain differently and More hint.
-       While words come it keeps the tutor's own sign of writing, no skeleton; the close, a tap outside or Esc shut it. -->
+       While words come it keeps the tutor's own sign of writing, no skeleton; the close, a tap outside or Esc shut it.
+       On the phone it is a sheet from the bottom, as every pop-over there, the page dimmed over it. -->
   <sc-if value="{{pop.on}}" hint-placeholder-val="{{ false }}">
-    <div class="nt-in" role="dialog" aria-label="{{pop.aria}}" style="position: absolute; left: {{pop.x}}px; top: {{pop.y}}px; width: {{pop.w}}px; z-index: 7; box-sizing: border-box; padding: 6px 6px 10px 14px; border-radius: 18px; background: #FFFFFF; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.08), 0 14px 36px rgba(0,0,0,0.16); pointer-events: auto">
-      <span aria-hidden="true" style="position: absolute; left: {{pop.ax}}px; top: -6px; width: 12px; height: 12px; background: #FFFFFF; transform: rotate(45deg); box-shadow: -1px -1px 0 0 rgba(0,0,0,0.05)"></span>
+    <button class="ph-only ph-scrim" aria-label="Close" onClick="{{pop.close}}" style="position: absolute; inset: 0; cursor: default"></button>
+    <div class="nt-in ph-sheet ph-marker" role="dialog" aria-label="{{pop.aria}}" style="position: absolute; left: {{pop.x}}px; top: {{pop.y}}px; width: {{pop.w}}px; z-index: 7; box-sizing: border-box; padding: 6px 6px 10px 14px; border-radius: 18px; background: #FFFFFF; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.08), 0 14px 36px rgba(0,0,0,0.16); pointer-events: auto">
+      <span class="ph-hide" aria-hidden="true" style="position: absolute; left: {{pop.ax}}px; top: -6px; width: 12px; height: 12px; background: #FFFFFF; transform: rotate(45deg); box-shadow: -1px -1px 0 0 rgba(0,0,0,0.05)"></span>
       <div style="display: flex; align-items: center; gap: 8px; height: 44px">
         <span style="font-size: 13px; font-weight: 600; color: #9A5B00">Tutor</span>
         <span role="img" aria-label="{{pop.step}}" style="display: flex; gap: 4px">
@@ -1041,9 +1045,9 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
         <p aria-live="polite" style="margin: 0; padding-right: 8px; font-size: 15px; line-height: 1.4; color: #1D1D1F"><sc-if value="{{pop.altOn}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; font-weight: 600; color: #9A5B00">In other words · </span></sc-if>{{pop.words}}</p>
       </sc-if>
       <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px">
-        <button onClick="{{pop.alt}}" disabled="{{pop.altOff}}" style="height: 40px; padding: 0 14px; border-radius: 20px; background: {{pop.altBg}}; box-shadow: inset 0 0 0 0.5px rgba(0,0,0,0.16); font-size: 14px; font-weight: 600; color: {{pop.altFg}}">Explain differently</button>
+        <button onClick="{{pop.alt}}" disabled="{{pop.altOff}}" style="height: 44px; padding: 0 14px; border-radius: 22px; background: {{pop.altBg}}; box-shadow: inset 0 0 0 0.5px rgba(0,0,0,0.16); font-size: 14px; font-weight: 600; color: {{pop.altFg}}">Explain differently</button>
         <sc-if value="{{pop.moreOn}}" hint-placeholder-val="{{ true }}">
-          <button onClick="{{pop.more}}" disabled="{{pop.moreOff}}" style="height: 40px; padding: 0 14px 0 12px; border-radius: 20px; display: flex; align-items: center; gap: 6px; background: {{pop.moreBg}}; font-size: 14px; font-weight: 600; color: {{pop.moreFg}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"></path><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"></path></svg>More hint</button>
+          <button onClick="{{pop.more}}" disabled="{{pop.moreOff}}" style="height: 44px; padding: 0 14px 0 12px; border-radius: 22px; display: flex; align-items: center; gap: 6px; background: {{pop.moreBg}}; font-size: 14px; font-weight: 600; color: {{pop.moreFg}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"></path><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"></path></svg>More hint</button>
         </sc-if>
       </div>
     </div>
@@ -1442,6 +1446,10 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
                 </span>
               </sc-if>
             </div>
+          </sc-if>
+          <!-- From a child's fourth wrong answer, under the last rung's words: the program's own line, no bubble. -->
+          <sc-if value="{{m.isCall}}" hint-placeholder-val="{{ false }}">
+            <div class="nt-in ph-call" style="display: flex; align-items: center; gap: 10px; padding: 11px 14px; border-radius: 14px; background: #FBE5EC; color: #8A1F43; font-size: 15px; font-weight: 600; line-height: 1.35"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><circle cx="9" cy="8" r="3.5"></circle><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 5.2a3.2 3.2 0 0 1 0 5.8M18.5 14.4c1.9.9 3 2.8 3 5.1"></path></svg>Call a grown-up — solve this task together.</div>
           </sc-if>
           <sc-if value="{{m.report}}" hint-placeholder-val="{{ false }}">
             <button onClick="{{m.doReport}}" style="align-self: flex-start; height: 44px; margin: -8px 0 -6px 2px; padding: 0 8px; border-radius: 22px; font-size: 12.5px; font-weight: 500; color: #0066CC">Report a problem</button>
@@ -3172,6 +3180,8 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
         <span style="font-size: 17px; font-weight: 700">For grown-ups</span>
         <span style="margin-top: -8px; font-size: 13px; color: #6E6E73">Enter the PIN</span>
         <sc-if value="{{hs.hasPinWhy}}" hint-placeholder-val="{{ false }}"><span style="margin-top: -10px; font-size: 13px; color: #6E6E73; text-align: center">{{hs.pinWhy}}</span></sc-if>
+        <!-- What a goal is, for the grown-up who sets a child's: behind the PIN alone, never on the child's own screen. -->
+        <sc-if value="{{hs.pinGoal}}" hint-placeholder-val="{{ false }}"><span style="margin-top: -8px; font-size: 12px; line-height: 17px; color: #6E6E73; text-align: center">Few master an area in a month. When the month ends, the goal can be set again</span></sc-if>
         <span role="img" aria-label="{{hs.pinLen}} of 4 digits" style="display: flex; gap: 14px">
           <sc-for list="{{hs.pinDots}}" as="d" hint-placeholder-count="4"><span style="width: 14px; height: 14px; border-radius: 7px; box-shadow: inset 0 0 0 1.5px #1D1D1F; background: {{d.bg}}"></span></sc-for>
         </span>
@@ -4804,6 +4814,10 @@ class Component extends DCLogic {
   // lets the child do less — the microphone a grown-up turns on, no report, the hint mode a grown-up sets — and speaks to a child.
   isChild(st) { st = st || this.state; return st.slice === 'later' && st.learner !== 'owner'; }
 
+  // A task of a module on a profile whose age category the deployment admits no AI for: nobody answers a question and nobody draws, so
+  // the row has no Ask, the panel no field and no grown-up mode, and Hint, the module's own words, opens it — again once closed.
+  silent(st) { st = st || this.state; return this.isChild(st) && !!NO_TUTOR[st.learner] && st.screen === 'canvas' && st.surface === 'paper' && st.stage === 'solve' && this.isAdaptive(st); }
+
   ctx(st) {
     st = st || this.state;
     if (this.atHome(st)) return { key: 'home', label: 'Home', tut: GEN, home: true };
@@ -4830,6 +4844,7 @@ class Component extends DCLogic {
     // Home holds no work: the tutor says that it is an AI and where it helps.
     else if (c.home) this.homeLines(st).forEach((text) => add.push({ id: this.mid++, who: 'tutor', text }));
     // A task of a module opens on no line: that the tutor is an AI, Help says (R123); a task from paper says where hints come.
+    else if (!list.length && this.silent(st)) add.push({ id: this.mid++, who: 'tutor', text: 'Take a hint: it helps with a question, never with the answer. A program checks every answer.' });
     else if (!list.length && (this.isChild(st) || !this.lesNow(st))) add.push({ id: this.mid++, who: 'tutor', text: this.isChild(st)
       ? 'Hi! Ask ' + (st.micOn ? 'by voice or text' : 'anything') + ': the tutor helps you find the answer, never gives it.'
       : 'Ask about this task by text or voice, or take a hint: the tutor answers with a question, never with the answer. A program checks every answer.' });
@@ -4896,7 +4911,7 @@ class Component extends DCLogic {
   // what the tutor may answer, its greeting and its buttons, and which of its parts are on. Nothing else differs.
   tutorKit(st) {
     st = st || this.state;
-    const c = this.ctx(st), child = this.isChild(st), out = !!st.quotaOut && !c.home;
+    const c = this.ctx(st), child = this.isChild(st), silent = this.silent(st), out = !!st.quotaOut && !c.home;
     return {
       ctx: c,
       // The round button at the right edge; Home opens the panel from its pill instead.
@@ -4904,13 +4919,14 @@ class Component extends DCLogic {
       // The speaker in the head: the tutor's words aloud.
       voicing: true,
       // The field with Send, and the microphone: speech into the field. A child's microphone is the grown-up's switch. A task of a
-      // module takes a question as a task from paper does.
-      field: true,
+      // module takes a question as a task from paper does, but where nobody answers one.
+      silent,
+      field: !silent,
       mic: !child || st.micOn,
       // Both wait while today's tutor time is used up.
       off: out,
       // Grown-up mode, behind the grown-ups' PIN: on a task from paper and of the check board, where the field takes a question.
-      grown: !c.home && !c.page && st.surface === 'paper',
+      grown: !c.home && !c.page && st.surface === 'paper' && !silent,
       label: c.page ? 'Which tasks to take, and how to split them' : c.home || child ? 'Message to the tutor' : 'Question about this task',
       placeholder: out ? 'Today’s tutor time is used up' : st.grown === c.key ? 'Ask for anything, up to the full solution…' : c.page ? 'Say which tasks to take…' : c.home || child ? 'Ask the tutor…' : 'Ask about this task…',
     };
@@ -5012,6 +5028,8 @@ class Component extends DCLogic {
   openChat = () => this.setState({ chatOpen: true, dbgOpen: false, tutorFull: false, unread: false, more: false, tasksOpen: false });
   closeChat = () => { this.micCancel(); this.setState({ chatOpen: false, tutorFull: false }); };
   askHint = () => {
+    // With no Ask, Hint opens the closed panel again on the hints it holds, asking for none.
+    if (this.silent() && !this.state.chatOpen && this.state.hinted[this.ctx().key]) return this.openChat();
     this.setState({ chatOpen: true, unread: false, verdict: null, tasksOpen: false, dbgOpen: false }); this.reply('hint');
   };
 
@@ -6187,13 +6205,21 @@ class Component extends DCLogic {
         const v = got.length ? { kind: 'info', title: 'Two answers are circled', line: 'Leave one circled — erase the other — then Check.' } : { kind: 'info', title: 'No circled answer found', line: 'Circle one option on the task, then Check.' };
         return this.settle(v, '', null, v.line, k);
       }
-      const ok = n >= 1 && !lastWrong, brief = ol ? 'You circled (' + got[0] + ')' : t.manual ? 'Your work was read' : 'Read: ' + (ok ? t.ans : t.wrong);
+      // A child's fourth wrong answer, which the demo's state asks for: the panel opens by itself, with the ladder's last rung and
+      // the offer to call a grown-up, and no marker; the offer stands in the conversation from then on.
+      const fourth = this.state.missed === k && this.isChild();
+      const ok = n >= 1 && !lastWrong && !fourth, brief = ol ? 'You circled (' + got[0] + ')' : t.manual ? 'Your work was read' : 'Read: ' + (ok ? t.ans : t.wrong);
       if (ok) {
         this.settle({ kind: 'ok', title: 'Correct', line: brief }, brief, { status: { ...this.state.status, [k]: 'done' }, answers: ol ? { ...this.state.answers, [k]: got[0] } : this.state.answers }, null, k);
         return this.aiSay('That’s it — well done. What helped you most here?');
       }
       // A written answer wrong on the last answer uses the answers up, as a wrong option does.
       if ((this.state.cut || {})[k]) return this.spend(k, brief);
+      if (fourth) {
+        const rungs = this.rungsOf(t), last = rungs.length;
+        this.settle({ kind: 'no', title: 'Not yet', line: brief }, brief, { status: { ...this.state.status, [k]: 'wrong' }, qrung: { ...this.state.qrung, [k]: last }, chatOpen: true, tutorFull: false, dbgOpen: false }, null, k);
+        return this.aiSay(rungs[last - 1], { kind: 'hint', label: 'Hint' }, { who: 'call' });
+      }
       // "Show where": the line marker under the line of the first mistake, by the box the tutor returns — in the demo the line
       // the task names, else the latest stroke's —, and the rung's words in its pop-over, not in the panel. A task from paper has
       // the box from its Check; a task of a module from the call of the rung's words, which comes after the verdict.
@@ -6776,8 +6802,8 @@ class Component extends DCLogic {
       catOn, catOff, catSections, hasMore: catOff.length > 0, connectedN: catOn.length, course, page: this.pageVals(s, PH, catOn.concat(catOff)),
       // What Evolving means, on Home and in Subjects alike; what changed in a grade has no place yet, so no line names it.
       evo: { sub: 'AI runs this course, and it changes over time', lines: [
-        { kind: 'evolving', icon: AI.evo, fill: 'url(#nt-evo)', text: 'AI writes the tasks from the idea of each topic, so they do not repeat' },
-        { kind: '', icon: AI.upgrade, fill: 'currentColor', text: 'The course improves itself: from how learners solve, AI fixes unclear statements and adds new kinds of tasks' },
+        { kind: 'evolving', icon: AI.evo, fill: 'url(#nt-evo)', text: 'AI writes the tasks from the idea of each topic' },
+        { kind: '', icon: AI.upgrade, fill: 'currentColor', text: 'The course changes: its author and AI fix unclear tasks and add new topics' },
         { kind: '', icon: AI.checkCircle, fill: 'currentColor', text: 'Whether a solution is right, a program checks, not AI' }] },
       map, mapMod: MODS.find((m) => m.name === s.mapMod) || BOARD,
       mapLegend: ['mastered', 'review', 'progress', 'ready', 'locked'].concat(M.skills.some((k) => k.st === 'notasks') ? ['notasks'] : []).map((k) => ({ name: word(k), st: DOT[k], n: M.skills.filter((x) => x.st === k).length })),
@@ -6860,7 +6886,7 @@ class Component extends DCLogic {
       openHelp: () => this.setState({ menuView: 'help' }),
 
       pinNeeded, pinPassed: !pinNeeded, pinLen: pin.length,
-      hasPinWhy: !!s.pinWhy, pinWhy: { goal: 'To set the goal for the tutor', report: 'To report the tutor’s letter' }[s.pinWhy] || '',
+      hasPinWhy: !!s.pinWhy, pinGoal: s.pinWhy === 'goal', pinWhy: { goal: 'To set the goal for the tutor', 'goal-off': 'To set the goal for the tutor', report: 'To report the tutor’s letter' }[s.pinWhy] || '',
       grownWho: kidHere ? 'Settings of this profile and of this ' + this.devName() : 'Your profile and this ' + this.devName(),
       pinDots: [0, 1, 2, 3].map((i) => ({ bg: i < pin.length ? '#1D1D1F' : 'transparent' })),
       pinKeys: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', 'del'].map((k) => ({
@@ -7328,7 +7354,7 @@ class Component extends DCLogic {
     const reading = !!v && v.kind === 'reading', closer = reading && v.step === 2;
     const resDot = { ok: ['#248A3D', '#FFFFFF'], no: ['#C93400', '#FFFFFF'], info: ['rgba(0,113,227,0.14)', '#0071E3'], done: ['#248A3D', '#FFFFFF'], shown: ['rgba(118,118,128,0.16)', '#3A3A3C'], spent: ['#E5F0FF', '#0058B8'], key: ['rgba(255,149,0,0.18)', '#8A3B00'] };
     const msgs = s.chat.map((m) => ({
-      isDiv: m.who === 'div', isTutor: m.who === 'tutor', isMe: m.who === 'me', isRes: m.who === 'res',
+      isDiv: m.who === 'div', isTutor: m.who === 'tutor', isMe: m.who === 'me', isRes: m.who === 'res', isCall: m.who === 'call',
       text: m.text || '', hasText: !!m.text, title: m.title || '', isHint: m.kind === 'hint', label: m.label || '',
       bg: m.kind === 'hint' ? 'rgba(255,204,0,0.20)' : m.kind === 'grown' ? 'rgba(255,149,0,0.16)' : 'rgba(118,118,128,0.12)',
       talking: s.speaking === m.id, voice: !!m.voice, dur: m.dur || '',
@@ -7350,7 +7376,7 @@ class Component extends DCLogic {
     const acts = kit.ctx.home ? [act('Continue · Number patterns', () => this.openLesson('Olympiad maths 1–6'), false, false), act('Take from my paper', this.openCamera, false, false)]
       : isPick ? (s.askUndo && s.askUndo.d === s.captured ? [act('Undo', this.undoAsk, false, false)] : [])
       : pOver ? [act('Next task', () => this.next(), false, false)]
-      : [...(rowHint ? [] : [act('Hint', this.askHint, false, true)]), ...(markOn ? [] : [act('Explain differently', () => this.reply('alt'), !hinted, false)]),
+      : [...(rowHint ? [] : [act('Hint', this.askHint, false, true)]), ...(markOn || kit.silent ? [] : [act('Explain differently', () => this.reply('alt'), !hinted, false)]),
         // With the marker the rung and its two buttons are in its pop-over; under "Questions only" More hint stands here instead.
         ...(isSolve && st === 'wrong' && s.hintMode !== 'where' && (s.qrung[c.key] || 1) < this.rungsOf(this.task()).length ? [act('More hint', this.panelMore, false, true)] : [])];
     const child = this.isChild(s), later = s.slice === 'later';
@@ -7480,7 +7506,7 @@ class Component extends DCLogic {
       micSwitch: 'Talk to the tutor by voice',
       tutorSide: kit.side && !(isPick || isSolve || les.any), voicingShow: kit.voicing,
       // Ask and debug in the rows, while the panel is closed; debug on the paper flow alone, for an account with its right.
-      rowAsk: !s.chatOpen, rowDbg: this.dbgOn() && !s.chatOpen && (isPick || isSolve), askName: 'Ask the tutor', askWord: 'Ask',
+      rowAsk: !s.chatOpen && !kit.silent, rowDbg: this.dbgOn() && !s.chatOpen && (isPick || isSolve), askName: 'Ask the tutor', askWord: 'Ask',
       chatInput: kit.field, fieldOff: kit.off, inputLabel: kit.label, inputPlaceholder: kit.placeholder,
       dictatedShow: !!s.dictated && s.draft === s.dictated.text && !s.listening,
       tutorBtn: { op: s.chatOpen ? 0 : 1, sc: s.chatOpen ? 0.6 : 1, vis: s.chatOpen ? 'hidden' : 'visible' },
