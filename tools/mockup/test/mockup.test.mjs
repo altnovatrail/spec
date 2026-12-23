@@ -237,7 +237,7 @@ test("a child's Help names a grown-up to tell and no number, in text and as it i
 });
 
 // The children's profiles: three at most, the same count on both devices in place of the card to add, a place freed by a
-// deletion; the owner's mark lights Create the profile, under the gist of parent-consent's version 2, word for word; and a
+// deletion; the owner's mark lights Create the profile, under the gist of parent-consent's version 3, word for word; and a
 // learner from the age of digital consent of their country gets a profile that waits for their own consent.
 test("three children at most: the count in place of the card, the mark, a teen's profile, a deletion freeing a place", async () => {
   const close = async (d) => (d.defaultView.close(), await new Promise((resolve) => setImmediate(resolve)));
@@ -268,8 +268,8 @@ test("three children at most: the count in place of the card, the mark, a teen's
   ad().create();
   assert.equal(mark.app.find("Main")[0].comp.state.add.step, "consent", "Create does nothing without the mark");
   const legal = YAML.parse(fs.readFileSync(path.join(ROOT, "legal", "legal.yaml"), "utf8"));
-  const v2 = legal.texts["parent-consent"].versions.find((x) => x.version === 2);
-  assert.equal(ad().gist, v2.summary.en, "the gist of parent-consent version 2, word for word");
+  const v3 = legal.texts["parent-consent"].versions.find((x) => x.version === 3);
+  assert.equal(ad().gist, v3.summary.en, "the gist of parent-consent version 3, word for word");
   ad().toggleMark();
   assert.equal(ad().createOff, false, "the mark lights Create");
   await close(mark.doc);
