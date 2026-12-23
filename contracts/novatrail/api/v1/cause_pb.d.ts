@@ -896,6 +896,15 @@ export enum Cause {
    * @generated from enum value: CAUSE_DEACTIVATED = 51;
    */
   DEACTIVATED = 51,
+
+  /**
+   * The server does not keep the work that `PutWork` names as the one replaced, but another of the
+   * attempt, put by another device, or none, erased since: nothing was replaced. `app` reads what is
+   * kept by `GetWork` and lets neither work be lost. Code `failed_precondition`.
+   *
+   * @generated from enum value: CAUSE_WORK_CHANGED = 52;
+   */
+  WORK_CHANGED = 52,
 }
 
 /**

@@ -64,11 +64,21 @@ export declare type StoredWork = Message<"novatrail.api.v1.StoredWork"> & {
   picture: Uint8Array;
 
   /**
-   * When `api` kept it: set by `api`, and not sent by `PutWork`.
+   * When `api` kept it: set by `api`, and not sent by `PutWork`. Each time the work of an attempt
+   * is put it is later than the time before, so that it tells one put of it from another.
    *
    * @generated from field: google.protobuf.Timestamp stored_at = 6;
    */
   storedAt?: Timestamp | undefined;
+
+  /**
+   * How wide the device that began the attempt draws the statement of its task, in pixels: another
+   * device draws it as wide, so that the strokes on it lie on the same words. 0: not known, as of a
+   * work put by a build from before the field.
+   *
+   * @generated from field: int32 statement_width = 7;
+   */
+  statementWidth: number;
 };
 
 /**
@@ -139,6 +149,22 @@ export declare type StoredWorkInfo = Message<"novatrail.api.v1.StoredWorkInfo"> 
    * @generated from field: int64 size_bytes = 4;
    */
   sizeBytes: bigint;
+
+  /**
+   * The ID of the module its task is of, "example/number-puzzles": given by `ListWorks` alone, and
+   * empty when the image no longer holds the version of the attempt.
+   *
+   * @generated from field: string module_id = 5;
+   */
+  moduleId: string;
+
+  /**
+   * The `title` of that module, from the package of the version the attempt went on, in the text
+   * language that the request's language finds: empty beside an empty `module_id`.
+   *
+   * @generated from field: string module_title = 6;
+   */
+  moduleTitle: string;
 };
 
 /**
@@ -166,6 +192,31 @@ export declare type PutWorkRequest = Message<"novatrail.api.v1.PutWorkRequest"> 
    * @generated from field: novatrail.api.v1.StoredWork work = 2;
    */
   work?: StoredWork | undefined;
+
+  /**
+   * The work of the attempt that the device knows the server to keep, whose place this one takes.
+   * Absent in a request of a build from before the field: the work takes the place of whatever is
+   * kept.
+   *
+   * @generated from oneof novatrail.api.v1.PutWorkRequest.replaces
+   */
+  replaces: {
+    /**
+     * The one put at this time: its `stored_at`, as `api` gave it.
+     *
+     * @generated from field: google.protobuf.Timestamp replaces_stored_at = 3;
+     */
+    value: Timestamp;
+    case: "replacesStoredAt";
+  } | {
+    /**
+     * None: `true`, and `false` is refused `invalid_argument`.
+     *
+     * @generated from field: bool replaces_none = 4;
+     */
+    value: boolean;
+    case: "replacesNone";
+  } | { case: undefined; value?: undefined };
 };
 
 /**
@@ -214,6 +265,15 @@ export declare type ListWorksRequest = Message<"novatrail.api.v1.ListWorksReques
    * @generated from field: novatrail.api.v1.Action action = 2;
    */
   action: Action;
+
+  /**
+   * The language of the screen, a tag of BCP 47: the titles of modules are in the text language it
+   * finds among the languages of the package each comes from. Empty: the module's explanation
+   * language. A tag that is not well-formed gets `invalid_argument` with no `Refusal`.
+   *
+   * @generated from field: string screen_language = 3;
+   */
+  screenLanguage: string;
 };
 
 /**
@@ -406,12 +466,14 @@ export declare const WorkService: GenService<{
    * Keeps the work of an attempt of the profile, in place of the one kept of it before: a learning
    * request with the right `can_learn`, while the profile's storage of works is on. `app` puts a
    * work when it writes it to the device — at each submission and when the attempt closes at
-   * least —, and the last one put stands. The kind of the work `api` takes from the attempt's
+   * least —, and names the work it takes the place of, `replaces`: where the server keeps another
+   * one by then, as after a put of another device, or none, as after an erasure, the refusal is
+   * `CAUSE_WORK_CHANGED`, and nothing is replaced. The kind of the work `api` takes from the attempt's
    * task, or from the work kept of it before. `api` checks the form of the work alone, as
    * `StoredWork` names it: a work of another form gets the code `invalid_argument` with no
    * `Refusal`. A message larger than `api` reads gets the code `resource_exhausted` with no
    * `Refusal`, before it is parsed, and `app` reads it as `CAUSE_WORK_TOO_LARGE`. Refusals:
-   * `CAUSE_STORAGE_OFF`, `CAUSE_WORK_TOO_LARGE`, `CAUSE_PACKAGE_UNKNOWN` when the index of the
+   * `CAUSE_STORAGE_OFF`, `CAUSE_WORK_TOO_LARGE`, `CAUSE_WORK_CHANGED`, `CAUSE_PACKAGE_UNKNOWN` when the index of the
    * image does not know the attempt's package digest, whatever work of the attempt was kept before,
    * and `CAUSE_VERSION_NOT_GIVEN` when the attempt's version is out of the window of formats that
    * `api` reads and no work of the attempt was kept before, so that its kind cannot be known; a

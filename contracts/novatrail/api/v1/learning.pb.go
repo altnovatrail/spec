@@ -951,7 +951,11 @@ type OpenAttempt struct {
 	// a device that goes on with the attempt shows it from here.
 	RequestedLeadingQuestion string `protobuf:"bytes,9,opt,name=requested_leading_question,json=requestedLeadingQuestion,proto3" json:"requested_leading_question,omitempty"`
 	// The last answer, while the attempt is on it: absent before the first wrong option tapped.
-	LastAnswer    *LastAnswer `protobuf:"bytes,10,opt,name=last_answer,json=lastAnswer,proto3" json:"last_answer,omitempty"`
+	LastAnswer *LastAnswer `protobuf:"bytes,10,opt,name=last_answer,json=lastAnswer,proto3" json:"last_answer,omitempty"`
+	// When the server kept the work of the attempt last, the `stored_at` of `StoredWork`: absent when
+	// it keeps none. A device that holds no work of the attempt, or no more than it knows the server
+	// to have kept before, reads it by `GetWork` and goes on with it.
+	WorkStoredAt  *timestamppb.Timestamp `protobuf:"bytes,11,opt,name=work_stored_at,json=workStoredAt,proto3" json:"work_stored_at,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1052,6 +1056,13 @@ func (x *OpenAttempt) GetRequestedLeadingQuestion() string {
 func (x *OpenAttempt) GetLastAnswer() *LastAnswer {
 	if x != nil {
 		return x.LastAnswer
+	}
+	return nil
+}
+
+func (x *OpenAttempt) GetWorkStoredAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.WorkStoredAt
 	}
 	return nil
 }
@@ -2006,7 +2017,7 @@ const file_novatrail_api_v1_learning_proto_rawDesc = "" +
 	"\x0fscreen_language\x18\x03 \x01(\tR\x0escreenLanguage\x12(\n" +
 	"\x10own_key_provider\x18\x04 \x01(\tR\x0eownKeyProvider\"Q\n" +
 	"\x16GetOpenAttemptResponse\x127\n" +
-	"\aattempt\x18\x01 \x01(\v2\x1d.novatrail.api.v1.OpenAttemptR\aattempt\"\xb5\x04\n" +
+	"\aattempt\x18\x01 \x01(\v2\x1d.novatrail.api.v1.OpenAttemptR\aattempt\"\xf7\x04\n" +
 	"\vOpenAttempt\x124\n" +
 	"\x05start\x18\x01 \x01(\v2\x1e.novatrail.api.v1.AttemptStartR\x05start\x123\n" +
 	"\x05items\x18\x02 \x03(\v2\x1d.novatrail.api.v1.ItemVerdictR\x05items\x12#\n" +
@@ -2019,7 +2030,8 @@ const file_novatrail_api_v1_learning_proto_rawDesc = "" +
 	"\x1arequested_leading_question\x18\t \x01(\tR\x18requestedLeadingQuestion\x12=\n" +
 	"\vlast_answer\x18\n" +
 	" \x01(\v2\x1c.novatrail.api.v1.LastAnswerR\n" +
-	"lastAnswer\"\x83\x01\n" +
+	"lastAnswer\x12@\n" +
+	"\x0ework_stored_at\x18\v \x01(\v2\x1a.google.protobuf.TimestampR\fworkStoredAt\"\x83\x01\n" +
 	"\x0fEssaySubmission\x12=\n" +
 	"\fsubmitted_at\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampR\vsubmittedAt\x121\n" +
 	"\x03end\x18\x02 \x01(\x0e2\x1f.novatrail.api.v1.SubmissionEndR\x03end\"\xba\x01\n" +
@@ -2165,37 +2177,38 @@ var file_novatrail_api_v1_learning_proto_depIdxs = []int32{
 	31, // 11: novatrail.api.v1.OpenAttempt.rung:type_name -> novatrail.api.v1.RungHint
 	13, // 12: novatrail.api.v1.OpenAttempt.essay_submissions:type_name -> novatrail.api.v1.EssaySubmission
 	32, // 13: novatrail.api.v1.OpenAttempt.last_answer:type_name -> novatrail.api.v1.LastAnswer
-	33, // 14: novatrail.api.v1.EssaySubmission.submitted_at:type_name -> google.protobuf.Timestamp
-	34, // 15: novatrail.api.v1.EssaySubmission.end:type_name -> novatrail.api.v1.SubmissionEnd
-	21, // 16: novatrail.api.v1.OpenLessonResponse.run:type_name -> novatrail.api.v1.LessonRun
-	18, // 17: novatrail.api.v1.ListLessonsResponse.lessons:type_name -> novatrail.api.v1.ModuleLesson
-	0,  // 18: novatrail.api.v1.ModuleLesson.state:type_name -> novatrail.api.v1.LessonState
-	21, // 19: novatrail.api.v1.GetLessonRunResponse.run:type_name -> novatrail.api.v1.LessonRun
-	29, // 20: novatrail.api.v1.LessonRun.lesson:type_name -> novatrail.api.v1.OpenView
-	24, // 21: novatrail.api.v1.LessonRun.open_attempt:type_name -> novatrail.api.v1.OpenAttemptRef
-	35, // 22: novatrail.api.v1.CompleteLessonResponse.end:type_name -> novatrail.api.v1.RunEnd
-	8,  // 23: novatrail.api.v1.OpenAttemptRef.segment:type_name -> novatrail.api.v1.SegmentPlace
-	4,  // 24: novatrail.api.v1.LearningService.ChooseNext:input_type -> novatrail.api.v1.ChooseNextRequest
-	1,  // 25: novatrail.api.v1.LearningService.PreviewGoal:input_type -> novatrail.api.v1.PreviewGoalRequest
-	6,  // 26: novatrail.api.v1.LearningService.BeginAttempt:input_type -> novatrail.api.v1.BeginAttemptRequest
-	10, // 27: novatrail.api.v1.LearningService.GetOpenAttempt:input_type -> novatrail.api.v1.GetOpenAttemptRequest
-	14, // 28: novatrail.api.v1.LearningService.OpenLesson:input_type -> novatrail.api.v1.OpenLessonRequest
-	16, // 29: novatrail.api.v1.LearningService.ListLessons:input_type -> novatrail.api.v1.ListLessonsRequest
-	19, // 30: novatrail.api.v1.LearningService.GetLessonRun:input_type -> novatrail.api.v1.GetLessonRunRequest
-	22, // 31: novatrail.api.v1.LearningService.CompleteLesson:input_type -> novatrail.api.v1.CompleteLessonRequest
-	5,  // 32: novatrail.api.v1.LearningService.ChooseNext:output_type -> novatrail.api.v1.ChooseNextResponse
-	2,  // 33: novatrail.api.v1.LearningService.PreviewGoal:output_type -> novatrail.api.v1.PreviewGoalResponse
-	7,  // 34: novatrail.api.v1.LearningService.BeginAttempt:output_type -> novatrail.api.v1.BeginAttemptResponse
-	11, // 35: novatrail.api.v1.LearningService.GetOpenAttempt:output_type -> novatrail.api.v1.GetOpenAttemptResponse
-	15, // 36: novatrail.api.v1.LearningService.OpenLesson:output_type -> novatrail.api.v1.OpenLessonResponse
-	17, // 37: novatrail.api.v1.LearningService.ListLessons:output_type -> novatrail.api.v1.ListLessonsResponse
-	20, // 38: novatrail.api.v1.LearningService.GetLessonRun:output_type -> novatrail.api.v1.GetLessonRunResponse
-	23, // 39: novatrail.api.v1.LearningService.CompleteLesson:output_type -> novatrail.api.v1.CompleteLessonResponse
-	32, // [32:40] is the sub-list for method output_type
-	24, // [24:32] is the sub-list for method input_type
-	24, // [24:24] is the sub-list for extension type_name
-	24, // [24:24] is the sub-list for extension extendee
-	0,  // [0:24] is the sub-list for field type_name
+	33, // 14: novatrail.api.v1.OpenAttempt.work_stored_at:type_name -> google.protobuf.Timestamp
+	33, // 15: novatrail.api.v1.EssaySubmission.submitted_at:type_name -> google.protobuf.Timestamp
+	34, // 16: novatrail.api.v1.EssaySubmission.end:type_name -> novatrail.api.v1.SubmissionEnd
+	21, // 17: novatrail.api.v1.OpenLessonResponse.run:type_name -> novatrail.api.v1.LessonRun
+	18, // 18: novatrail.api.v1.ListLessonsResponse.lessons:type_name -> novatrail.api.v1.ModuleLesson
+	0,  // 19: novatrail.api.v1.ModuleLesson.state:type_name -> novatrail.api.v1.LessonState
+	21, // 20: novatrail.api.v1.GetLessonRunResponse.run:type_name -> novatrail.api.v1.LessonRun
+	29, // 21: novatrail.api.v1.LessonRun.lesson:type_name -> novatrail.api.v1.OpenView
+	24, // 22: novatrail.api.v1.LessonRun.open_attempt:type_name -> novatrail.api.v1.OpenAttemptRef
+	35, // 23: novatrail.api.v1.CompleteLessonResponse.end:type_name -> novatrail.api.v1.RunEnd
+	8,  // 24: novatrail.api.v1.OpenAttemptRef.segment:type_name -> novatrail.api.v1.SegmentPlace
+	4,  // 25: novatrail.api.v1.LearningService.ChooseNext:input_type -> novatrail.api.v1.ChooseNextRequest
+	1,  // 26: novatrail.api.v1.LearningService.PreviewGoal:input_type -> novatrail.api.v1.PreviewGoalRequest
+	6,  // 27: novatrail.api.v1.LearningService.BeginAttempt:input_type -> novatrail.api.v1.BeginAttemptRequest
+	10, // 28: novatrail.api.v1.LearningService.GetOpenAttempt:input_type -> novatrail.api.v1.GetOpenAttemptRequest
+	14, // 29: novatrail.api.v1.LearningService.OpenLesson:input_type -> novatrail.api.v1.OpenLessonRequest
+	16, // 30: novatrail.api.v1.LearningService.ListLessons:input_type -> novatrail.api.v1.ListLessonsRequest
+	19, // 31: novatrail.api.v1.LearningService.GetLessonRun:input_type -> novatrail.api.v1.GetLessonRunRequest
+	22, // 32: novatrail.api.v1.LearningService.CompleteLesson:input_type -> novatrail.api.v1.CompleteLessonRequest
+	5,  // 33: novatrail.api.v1.LearningService.ChooseNext:output_type -> novatrail.api.v1.ChooseNextResponse
+	2,  // 34: novatrail.api.v1.LearningService.PreviewGoal:output_type -> novatrail.api.v1.PreviewGoalResponse
+	7,  // 35: novatrail.api.v1.LearningService.BeginAttempt:output_type -> novatrail.api.v1.BeginAttemptResponse
+	11, // 36: novatrail.api.v1.LearningService.GetOpenAttempt:output_type -> novatrail.api.v1.GetOpenAttemptResponse
+	15, // 37: novatrail.api.v1.LearningService.OpenLesson:output_type -> novatrail.api.v1.OpenLessonResponse
+	17, // 38: novatrail.api.v1.LearningService.ListLessons:output_type -> novatrail.api.v1.ListLessonsResponse
+	20, // 39: novatrail.api.v1.LearningService.GetLessonRun:output_type -> novatrail.api.v1.GetLessonRunResponse
+	23, // 40: novatrail.api.v1.LearningService.CompleteLesson:output_type -> novatrail.api.v1.CompleteLessonResponse
+	33, // [33:41] is the sub-list for method output_type
+	25, // [25:33] is the sub-list for method input_type
+	25, // [25:25] is the sub-list for extension type_name
+	25, // [25:25] is the sub-list for extension extendee
+	0,  // [0:25] is the sub-list for field type_name
 }
 
 func init() { file_novatrail_api_v1_learning_proto_init() }

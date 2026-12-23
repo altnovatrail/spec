@@ -75,12 +75,14 @@ type WorkServiceClient interface {
 	// Keeps the work of an attempt of the profile, in place of the one kept of it before: a learning
 	// request with the right `can_learn`, while the profile's storage of works is on. `app` puts a
 	// work when it writes it to the device — at each submission and when the attempt closes at
-	// least —, and the last one put stands. The kind of the work `api` takes from the attempt's
+	// least —, and names the work it takes the place of, `replaces`: where the server keeps another
+	// one by then, as after a put of another device, or none, as after an erasure, the refusal is
+	// `CAUSE_WORK_CHANGED`, and nothing is replaced. The kind of the work `api` takes from the attempt's
 	// task, or from the work kept of it before. `api` checks the form of the work alone, as
 	// `StoredWork` names it: a work of another form gets the code `invalid_argument` with no
 	// `Refusal`. A message larger than `api` reads gets the code `resource_exhausted` with no
 	// `Refusal`, before it is parsed, and `app` reads it as `CAUSE_WORK_TOO_LARGE`. Refusals:
-	// `CAUSE_STORAGE_OFF`, `CAUSE_WORK_TOO_LARGE`, `CAUSE_PACKAGE_UNKNOWN` when the index of the
+	// `CAUSE_STORAGE_OFF`, `CAUSE_WORK_TOO_LARGE`, `CAUSE_WORK_CHANGED`, `CAUSE_PACKAGE_UNKNOWN` when the index of the
 	// image does not know the attempt's package digest, whatever work of the attempt was kept before,
 	// and `CAUSE_VERSION_NOT_GIVEN` when the attempt's version is out of the window of formats that
 	// `api` reads and no work of the attempt was kept before, so that its kind cannot be known; a
@@ -122,12 +124,14 @@ type WorkServiceHandler interface {
 	// Keeps the work of an attempt of the profile, in place of the one kept of it before: a learning
 	// request with the right `can_learn`, while the profile's storage of works is on. `app` puts a
 	// work when it writes it to the device — at each submission and when the attempt closes at
-	// least —, and the last one put stands. The kind of the work `api` takes from the attempt's
+	// least —, and names the work it takes the place of, `replaces`: where the server keeps another
+	// one by then, as after a put of another device, or none, as after an erasure, the refusal is
+	// `CAUSE_WORK_CHANGED`, and nothing is replaced. The kind of the work `api` takes from the attempt's
 	// task, or from the work kept of it before. `api` checks the form of the work alone, as
 	// `StoredWork` names it: a work of another form gets the code `invalid_argument` with no
 	// `Refusal`. A message larger than `api` reads gets the code `resource_exhausted` with no
 	// `Refusal`, before it is parsed, and `app` reads it as `CAUSE_WORK_TOO_LARGE`. Refusals:
-	// `CAUSE_STORAGE_OFF`, `CAUSE_WORK_TOO_LARGE`, `CAUSE_PACKAGE_UNKNOWN` when the index of the
+	// `CAUSE_STORAGE_OFF`, `CAUSE_WORK_TOO_LARGE`, `CAUSE_WORK_CHANGED`, `CAUSE_PACKAGE_UNKNOWN` when the index of the
 	// image does not know the attempt's package digest, whatever work of the attempt was kept before,
 	// and `CAUSE_VERSION_NOT_GIVEN` when the attempt's version is out of the window of formats that
 	// `api` reads and no work of the attempt was kept before, so that its kind cannot be known; a

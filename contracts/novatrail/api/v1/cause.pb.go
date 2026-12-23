@@ -231,6 +231,10 @@ const (
 	// open go. `app` erases nothing on the device, and reads by `GetAccount` what is deactivated.
 	// Code `failed_precondition`, with no data.
 	Cause_CAUSE_DEACTIVATED Cause = 51
+	// The server does not keep the work that `PutWork` names as the one replaced, but another of the
+	// attempt, put by another device, or none, erased since: nothing was replaced. `app` reads what is
+	// kept by `GetWork` and lets neither work be lost. Code `failed_precondition`.
+	Cause_CAUSE_WORK_CHANGED Cause = 52
 )
 
 // Enum value maps for Cause.
@@ -288,6 +292,7 @@ var (
 		49: "CAUSE_NO_NEW_TASKS",
 		50: "CAUSE_LETTER_TODAY",
 		51: "CAUSE_DEACTIVATED",
+		52: "CAUSE_WORK_CHANGED",
 	}
 	Cause_value = map[string]int32{
 		"CAUSE_UNSPECIFIED":          0,
@@ -342,6 +347,7 @@ var (
 		"CAUSE_NO_NEW_TASKS":         49,
 		"CAUSE_LETTER_TODAY":         50,
 		"CAUSE_DEACTIVATED":          51,
+		"CAUSE_WORK_CHANGED":         52,
 	}
 )
 
@@ -1645,7 +1651,7 @@ const file_novatrail_api_v1_cause_proto_rawDesc = "" +
 	"\x06reason\x18\x01 \x01(\x0e2\x1e.novatrail.api.v1.RunEndReasonR\x06reason\x126\n" +
 	"\x06choice\x18\x02 \x01(\v2\x1e.novatrail.api.v1.EngineChoiceR\x06choice\"'\n" +
 	"\rEndedSegments\x12\x16\n" +
-	"\x06places\x18\x01 \x03(\x05R\x06places*\x99\n" +
+	"\x06places\x18\x01 \x03(\x05R\x06places*\xb1\n" +
 	"\n" +
 	"\x05Cause\x12\x15\n" +
 	"\x11CAUSE_UNSPECIFIED\x10\x00\x12\x14\n" +
@@ -1700,7 +1706,8 @@ const file_novatrail_api_v1_cause_proto_rawDesc = "" +
 	"\x11CAUSE_NO_PORTRAIT\x100\x12\x16\n" +
 	"\x12CAUSE_NO_NEW_TASKS\x101\x12\x16\n" +
 	"\x12CAUSE_LETTER_TODAY\x102\x12\x15\n" +
-	"\x11CAUSE_DEACTIVATED\x103*\x88\x01\n" +
+	"\x11CAUSE_DEACTIVATED\x103\x12\x16\n" +
+	"\x12CAUSE_WORK_CHANGED\x104*\x88\x01\n" +
 	"\n" +
 	"LimitCause\x12\x1b\n" +
 	"\x17LIMIT_CAUSE_UNSPECIFIED\x10\x00\x12\x15\n" +

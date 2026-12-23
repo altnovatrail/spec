@@ -570,6 +570,15 @@ export declare type OpenAttempt = Message<"novatrail.api.v1.OpenAttempt"> & {
    * @generated from field: novatrail.api.v1.LastAnswer last_answer = 10;
    */
   lastAnswer?: LastAnswer | undefined;
+
+  /**
+   * When the server kept the work of the attempt last, the `stored_at` of `StoredWork`: absent when
+   * it keeps none. A device that holds no work of the attempt, or no more than it knows the server
+   * to have kept before, reads it by `GetWork` and goes on with it.
+   *
+   * @generated from field: google.protobuf.Timestamp work_stored_at = 11;
+   */
+  workStoredAt?: Timestamp | undefined;
 };
 
 /**

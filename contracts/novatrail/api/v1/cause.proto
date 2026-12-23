@@ -210,6 +210,10 @@ enum Cause {
   // open go. `app` erases nothing on the device, and reads by `GetAccount` what is deactivated.
   // Code `failed_precondition`, with no data.
   CAUSE_DEACTIVATED = 51;
+  // The server does not keep the work that `PutWork` names as the one replaced, but another of the
+  // attempt, put by another device, or none, erased since: nothing was replaced. `app` reads what is
+  // kept by `GetWork` and lets neither work be lost. Code `failed_precondition`.
+  CAUSE_WORK_CHANGED = 52;
 }
 
 // A refusal: the detail of an error of Connect when the request was not done.
