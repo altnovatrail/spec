@@ -321,12 +321,15 @@ export type PenChangeEvent = CustomEvent<PenSettings>;
  * the sheet in sight, below the consumer's band over the top and above its bars at the bottom, at its
  * own size on the screen, a CSS pixel a unit — past scale 1 where the sheet is shown smaller than its
  * units, as on a phone, and under it where the sheet is zoomed in —, or as much smaller as fits it
- * whole there: the element tells that place by
+ * whole there. A module's or a lesson's statement, the size of whose letters
+ * `--novatrail-canvas-paper-letters` says, has them no smaller for that than 12 CSS px on the
+ * screen, unless the paper would then be wider than the room: one too tall runs on below the room,
+ * and the learner scrolls the sheet to its rest. The element tells that place by
  * `tracingchange`, and lays it anew as the window or the paper's size changes till the learner
  * moves it or writes; after that, a change of the window, or of the container's width, that leaves
  * the shown paper past that room brings it back in by the least move at its scale, smaller only if
- * it must, down to 0.4, also told by `tracingchange` — but not a paper wholly above or below the
- * sheet in sight, and not while a pointer holds it or writes on it.
+ * it must, down to 0.4 and to those letters, also told by `tracingchange` — but not a paper wholly
+ * above or below the sheet in sight, and not while a pointer holds it or writes on it.
  */
 export interface TracingState {
   /** Its top left corner on the sheet, in the sheet's units: [x, y]. */
@@ -1487,9 +1490,13 @@ export interface CanvasElement extends HTMLElement {
    * the next action. A word kept stays lit by the history alone, so a history given again shows it,
    * and `checkMarks` reads it marked, as the marker shows
    * it, with no stroke on it; a fixed mark stays on its part and takes no tap. It says whether there
-   * was anything to keep, take off or fix; with nothing it does nothing and gives `false`, and while
-   * the step's picture is still being read it keeps no word and takes off no stroke. Without a
-   * paper of a lesson, or with words that are not strings, it is a TypeError.
+   * was anything to keep, take off or fix; with nothing it does nothing and gives `false`. While
+   * the step's picture is still being read no word's place is known, and it fixes the marks alone.
+   * Once the picture is read, the step's strokes leave and its words stay, by its own words though
+   * the paper has moved on to another step's: in a `keep` of its own, with its `historychange`,
+   * while the learner did nothing since, or else within the `keep` of the next step, so that no act
+   * of the learner's loses its undo. Without a paper of a lesson, or with words that are not
+   * strings, it is a TypeError.
    */
   keepStep(words: readonly string[]): boolean;
   /**
