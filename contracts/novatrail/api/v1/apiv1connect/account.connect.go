@@ -7,7 +7,7 @@
 // account's owner and a child's profile, which a consent comes before, three children at most; how
 // a consent is given — a parent's by the owner's mark —, withdrawn and taken back, and the age
 // given again; the PIN of the section for adults; the voicing and the hint mode a learner sets; the
-// goal for the tutor an adult sets, with its ends of the last 30 days; the storage of works; the
+// goal for the tutor an adult sets, with its ends of the last 30 days; the
 // own key checked when it is connected; the share of the quota of platform AI; deletion, export,
 // and the deactivation of the account or of a child's profile and its return. What each message
 // means, and what `app` does on each refusal, are the rules of contracts/README.md for the contract
@@ -504,18 +504,10 @@ type AccountServiceClient interface {
 	// nothing. The answer is the profile. Refusals: `CAUSE_NO_PROFILE`, and `CAUSE_NO_CONSENT` and
 	// `CAUSE_AGE_NEEDED`, as at a learning request: the goal is processing of the learner's data.
 	SetGoal(context.Context, *v1.SetGoalRequest) (*v1.SetGoalResponse, error)
-	// Switches the storage of a profile's works on the server on or off. Switching it on is a
-	// consent by the text `storage-consent`, which the one who consents for the learner gives: an
-	// action of an adult with the right `can_manage`, and at a profile whose learner gave their own
-	// consent, the learner's learning request with the right `can_learn`. Switching it off records
-	// when, and erases the copies on the server, and so goes while the profile waits for a consent
-	// too; switching it on then gets `CAUSE_NO_CONSENT`. At a profile whose learner gave their own
-	// consent, the learner switching on a storage that an adult switched on is no repeat: it records
-	// the learner's own consent by `storage-consent`, the learner its giver, in place of the
-	// adult's. Switching it off goes on a deactivated account or profile too, and switching it on
-	// there gets `CAUSE_DEACTIVATED`. Refusals: `CAUSE_NO_PROFILE`, `CAUSE_TEXT_NOT_CURRENT`,
-	// `CAUSE_ADULT_NEEDED` and `CAUSE_LEARNER_DECIDES`. It carries no idempotency key: it repeats by
-	// the profile's state.
+	// No longer used: the works of the tasks of modules are kept on the server by the consent the
+	// profile learns by, or the version of `privacy-policy` its owner accepted, with no choice of its
+	// own. `app` sends none, and `api` answers `unimplemented` and changes nothing: a storage switched
+	// on by an earlier build stands until that consent names it.
 	SetWorkStorage(context.Context, *v1.SetWorkStorageRequest) (*v1.SetWorkStorageResponse, error)
 	// Deletes a profile and everything of it, by an action of an adult with the right `can_manage`
 	// and a fresh sign-in, checked last. For a child it is the withdrawal of the parent's consent,
@@ -770,18 +762,10 @@ type AccountServiceHandler interface {
 	// nothing. The answer is the profile. Refusals: `CAUSE_NO_PROFILE`, and `CAUSE_NO_CONSENT` and
 	// `CAUSE_AGE_NEEDED`, as at a learning request: the goal is processing of the learner's data.
 	SetGoal(context.Context, *v1.SetGoalRequest) (*v1.SetGoalResponse, error)
-	// Switches the storage of a profile's works on the server on or off. Switching it on is a
-	// consent by the text `storage-consent`, which the one who consents for the learner gives: an
-	// action of an adult with the right `can_manage`, and at a profile whose learner gave their own
-	// consent, the learner's learning request with the right `can_learn`. Switching it off records
-	// when, and erases the copies on the server, and so goes while the profile waits for a consent
-	// too; switching it on then gets `CAUSE_NO_CONSENT`. At a profile whose learner gave their own
-	// consent, the learner switching on a storage that an adult switched on is no repeat: it records
-	// the learner's own consent by `storage-consent`, the learner its giver, in place of the
-	// adult's. Switching it off goes on a deactivated account or profile too, and switching it on
-	// there gets `CAUSE_DEACTIVATED`. Refusals: `CAUSE_NO_PROFILE`, `CAUSE_TEXT_NOT_CURRENT`,
-	// `CAUSE_ADULT_NEEDED` and `CAUSE_LEARNER_DECIDES`. It carries no idempotency key: it repeats by
-	// the profile's state.
+	// No longer used: the works of the tasks of modules are kept on the server by the consent the
+	// profile learns by, or the version of `privacy-policy` its owner accepted, with no choice of its
+	// own. `app` sends none, and `api` answers `unimplemented` and changes nothing: a storage switched
+	// on by an earlier build stands until that consent names it.
 	SetWorkStorage(context.Context, *v1.SetWorkStorageRequest) (*v1.SetWorkStorageResponse, error)
 	// Deletes a profile and everything of it, by an action of an adult with the right `can_manage`
 	// and a fresh sign-in, checked last. For a child it is the withdrawal of the parent's consent,

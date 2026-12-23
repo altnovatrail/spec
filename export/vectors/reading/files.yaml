@@ -43,7 +43,6 @@ cases:
           last_seq: 0
           modules: []
         works: []
-        work_storage: false
         storage_consents: []
         problem_reports: []
         quota_counters: []
@@ -182,7 +181,6 @@ cases:
             - module_id: "example/number-puzzles"
               module_version: "0.2.0"
         works: []
-        work_storage: false
         storage_consents: []
         problem_reports: []
         quota_counters: []

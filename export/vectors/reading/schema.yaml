@@ -133,7 +133,6 @@ cases:
             - module_id: "example/number-puzzles"
               module_version: "0.2.0"
         works: []
-        work_storage: false
         storage_consents: []
         problem_reports: []
         quota_counters: []
@@ -303,7 +302,6 @@ cases:
             - module_id: "example/number-puzzles"
               module_version: "0.2.0"
         works: []
-        work_storage: false
         storage_consents: []
         problem_reports: []
         quota_counters: []
@@ -454,7 +452,6 @@ cases:
             kind: "handwriting"
             stored_at: "2026-11-10T10:45:00Z"
             size_bytes: 168
-        work_storage: true
         storage_consents:
           - giver: "parent"
             given_at: "2026-11-10T10:20:00Z"
@@ -555,7 +552,6 @@ cases:
           last_seq: 1
           modules: []
         works: []
-        work_storage: false
         storage_consents: []
         problem_reports: []
         quota_counters: []

@@ -80,12 +80,12 @@ type Profile struct {
 	State StateEntry `json:"state"`
 	// The stored works, the works of the profile kept on the server, newest first, each named
 	// without its bytes, as ListWorks names it; each is a file of its own beside api.zip, which app
-	// writes. Empty while storage is off.
+	// writes.
 	Works []WorkInfo `json:"works"`
-	// Whether the storage of the profile's works on the server is on.
-	WorkStorage bool `json:"work_storage"`
-	// Each time the storage of works was switched on, by whom, by which version of storage-consent,
-	// and when it was switched off: the records live as long as the profile.
+	// Each time the storage of works was switched on while it was a choice of its own, by whom, by
+	// which version of storage-consent, and when it was switched off: the records live as long as
+	// the profile. Works are kept by the consent the profile learns by since, so a new profile has
+	// none.
 	StorageConsents []StorageConsent `json:"storage_consents"`
 	// The profile's portrait's letter, which AI wrote for the learner and the adult of the account:
 	// the last alone, which a new one replaced; absent while the profile has none.

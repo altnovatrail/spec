@@ -128,7 +128,6 @@ state:
   last_seq: 0
   modules: []
 works: []
-work_storage: false
 storage_consents:
   - giver: "parent"
     given_at: "2026-11-10T10:20:00Z"

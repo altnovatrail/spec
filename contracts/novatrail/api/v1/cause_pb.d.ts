@@ -553,7 +553,7 @@ export enum Cause {
 
   /**
    * A learning request on what an adult decides at a profile whose consent an adult gave: the
-   * learner's own consent, its withdrawal, the storage of works and the export. Code
+   * learner's own consent, its withdrawal and the export. Code
    * `permission_denied`.
    *
    * @generated from enum value: CAUSE_ADULT_NEEDED = 13;
@@ -805,16 +805,15 @@ export enum Cause {
   TEXT_NOT_CURRENT = 41,
 
   /**
-   * An action of an adult on the storage of works at a profile whose learner gave their own
-   * consent: the learner decides it alone. Code `permission_denied`.
+   * The answer of an adult to a consent asked anew at a profile whose learner gives their own: the
+   * learner decides it alone. Code `permission_denied`.
    *
    * @generated from enum value: CAUSE_LEARNER_DECIDES = 42;
    */
   LEARNER_DECIDES = 42,
 
   /**
-   * A work put while the storage of the profile's works is off: `app` keeps it on the device alone.
-   * Code `failed_precondition`, with no data.
+   * Not given: a work the profile's consent does not name gets `CAUSE_NOT_IN_CONSENT`.
    *
    * @generated from enum value: CAUSE_STORAGE_OFF = 43;
    */
@@ -908,7 +907,8 @@ export enum Cause {
 
   /**
    * The version of the text that the profile's consent was given to does not name what the request
-   * sends — a photo of the learner's own page or a part of it, or a question in the learner's own words —: nothing
+   * sends — a photo of the learner's own page or a part of it, a question in the learner's own words,
+   * or a work to keep —: nothing
    * of it is read or kept, and no AI is called. `app` reads `GetAccount`, whose
    * `ProfileConsent.closed` names it, and shows it closed until a yes to a version that names it.
    * Everything else of the profile goes on. Code `failed_precondition`, with no data.

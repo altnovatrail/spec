@@ -105,7 +105,6 @@ works:
     stored_at: "2026-11-10T10:45:00Z"
     size_bytes: 70
     picture: "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=="
-work_storage: true
 storage_consents:
   - giver: "parent"
     given_at: "2026-11-10T10:20:00Z"

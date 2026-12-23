@@ -7,7 +7,7 @@
 // account's owner and a child's profile, which a consent comes before, three children at most; how
 // a consent is given — a parent's by the owner's mark —, withdrawn and taken back, and the age
 // given again; the PIN of the section for adults; the voicing and the hint mode a learner sets; the
-// goal for the tutor an adult sets, with its ends of the last 30 days; the storage of works; the
+// goal for the tutor an adult sets, with its ends of the last 30 days; the
 // own key checked when it is connected; the share of the quota of platform AI; deletion, export,
 // and the deactivation of the account or of a child's profile and its return. What each message
 // means, and what `app` does on each refusal, are the rules of contracts/README.md for the contract
@@ -376,7 +376,8 @@ export declare type Profile = Message<"novatrail.api.v1.Profile"> & {
   ageCheckDue: boolean;
 
   /**
-   * Whether the storage of the profile's works on the server is on.
+   * No longer read by `app`, which goes by `ProfileConsent.closed`: whether the server keeps the
+   * profile's works, for a build from before that scope, which puts a work while it is true.
    *
    * @generated from field: bool work_storage = 16;
    */
@@ -424,16 +425,6 @@ export declare type Profile = Message<"novatrail.api.v1.Profile"> & {
    * @generated from field: bool answer_by_tap = 21;
    */
   answerByTap: boolean;
-
-  /**
-   * Who switched the storage of the profile's works on, the giver of its consent by
-   * `storage-consent`: `CONSENT_GIVER_UNSPECIFIED` while the storage is off. Where the learner gave
-   * their own consent and another person is named here, `app` asks the learner whether to keep it
-   * before their next work, and puts no work until the answer.
-   *
-   * @generated from field: novatrail.api.v1.ConsentGiver work_storage_giver = 22;
-   */
-  workStorageGiver: ConsentGiver;
 };
 
 /**
@@ -507,8 +498,9 @@ export declare type ProfileConsent = Message<"novatrail.api.v1.ProfileConsent"> 
   /**
    * What the text the consent was given to does not name, and the profile so does without until a
    * yes to a version that names it: `app` shows it closed, with the way to the question while
-   * `renewal_due`, and a request for it gets `CAUSE_NOT_IN_CONSENT`. Empty for the owner's, and for
-   * a consent whose text has no current version.
+   * `renewal_due`, and a request for it gets `CAUSE_NOT_IN_CONSENT`. Empty for a consent whose text
+   * has no current version. For the owner's profile the text is `privacy-policy`, by the version the
+   * owner accepted last, and `CONSENT_SCOPE_STORED_WORKS` alone may be closed.
    *
    * @generated from field: repeated novatrail.api.v1.ConsentScope closed = 8;
    */
@@ -1618,7 +1610,7 @@ export declare type SetGoalResponse = Message<"novatrail.api.v1.SetGoalResponse"
 export declare const SetGoalResponseSchema: GenMessage<SetGoalResponse>;
 
 /**
- * The storage of works switched on or off.
+ * No longer used, as `SetWorkStorage`.
  *
  * @generated from message novatrail.api.v1.SetWorkStorageRequest
  */
@@ -1661,7 +1653,7 @@ export declare type SetWorkStorageRequest = Message<"novatrail.api.v1.SetWorkSto
 export declare const SetWorkStorageRequestSchema: GenMessage<SetWorkStorageRequest>;
 
 /**
- * The profile with its storage of works.
+ * No longer used, as `SetWorkStorage`.
  *
  * @generated from message novatrail.api.v1.SetWorkStorageResponse
  */
@@ -2216,8 +2208,8 @@ export declare type ReactivateProfileResponse = Message<"novatrail.api.v1.Reacti
 export declare const ReactivateProfileResponseSchema: GenMessage<ReactivateProfileResponse>;
 
 /**
- * A part of the learner's data that a version of `parent-consent` or `teen-consent` names or does
- * not. A scope its build does not know `app` leaves out.
+ * A part of the learner's data that a version of `parent-consent`, `teen-consent` or, of the owner's
+ * own, `privacy-policy` names or does not. A scope its build does not know `app` leaves out.
  *
  * @generated from enum novatrail.api.v1.ConsentScope
  */
@@ -2244,6 +2236,15 @@ export enum ConsentScope {
    * @generated from enum value: CONSENT_SCOPE_OWN_QUESTIONS = 2;
    */
   OWN_QUESTIONS = 2,
+
+  /**
+   * The works of the tasks of modules on the server: `PutWork`. Not closed where a storage of works
+   * switched on by an earlier build, by the one who gives the consent now, stands: the server keeps
+   * them by that. Nothing shows it closed: a work stays on the device meanwhile.
+   *
+   * @generated from enum value: CONSENT_SCOPE_STORED_WORKS = 3;
+   */
+  STORED_WORKS = 3,
 }
 
 /**
@@ -2977,18 +2978,10 @@ export declare const AccountService: GenService<{
     output: typeof SetGoalResponseSchema;
   },
   /**
-   * Switches the storage of a profile's works on the server on or off. Switching it on is a
-   * consent by the text `storage-consent`, which the one who consents for the learner gives: an
-   * action of an adult with the right `can_manage`, and at a profile whose learner gave their own
-   * consent, the learner's learning request with the right `can_learn`. Switching it off records
-   * when, and erases the copies on the server, and so goes while the profile waits for a consent
-   * too; switching it on then gets `CAUSE_NO_CONSENT`. At a profile whose learner gave their own
-   * consent, the learner switching on a storage that an adult switched on is no repeat: it records
-   * the learner's own consent by `storage-consent`, the learner its giver, in place of the
-   * adult's. Switching it off goes on a deactivated account or profile too, and switching it on
-   * there gets `CAUSE_DEACTIVATED`. Refusals: `CAUSE_NO_PROFILE`, `CAUSE_TEXT_NOT_CURRENT`,
-   * `CAUSE_ADULT_NEEDED` and `CAUSE_LEARNER_DECIDES`. It carries no idempotency key: it repeats by
-   * the profile's state.
+   * No longer used: the works of the tasks of modules are kept on the server by the consent the
+   * profile learns by, or the version of `privacy-policy` its owner accepted, with no choice of its
+   * own. `app` sends none, and `api` answers `unimplemented` and changes nothing: a storage switched
+   * on by an earlier build stands until that consent names it.
    *
    * @generated from rpc novatrail.api.v1.AccountService.SetWorkStorage
    */

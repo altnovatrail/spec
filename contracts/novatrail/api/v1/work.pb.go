@@ -4,11 +4,10 @@
 // 	protoc        (unknown)
 // source: novatrail/api/v1/work.proto
 
-// The stored works in the contract between `app` and `api`: the works of a profile that the server
-// keeps while the storage of its works is on, each as the device holds it — the history of
-// writing, the contexts of its submissions and its picture —, put, listed, read back and erased one
-// at a time. What each message means is the rule of contracts/README.md for the
-// contract between `app` and `api`.
+// The stored works in the contract between `app` and `api`: the works of a profile's tasks of modules
+// that the server keeps, each as the device holds it — the history of writing, the contexts of its
+// submissions and its picture —, put, listed and read back one at a time. What each message means is
+// the rule of contracts/README.md for the contract between `app` and `api`.
 
 package apiv1
 
@@ -259,13 +258,7 @@ type StoredWorkInfo struct {
 	// When `api` kept it.
 	StoredAt *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=stored_at,json=storedAt,proto3" json:"stored_at,omitempty"`
 	// Its size, in bytes, as `StoredWork` counts it.
-	SizeBytes int64 `protobuf:"varint,4,opt,name=size_bytes,json=sizeBytes,proto3" json:"size_bytes,omitempty"`
-	// The ID of the module its task is of, "example/number-puzzles": given by `ListWorks` alone, and
-	// empty when the image no longer holds the version of the attempt.
-	ModuleId string `protobuf:"bytes,5,opt,name=module_id,json=moduleId,proto3" json:"module_id,omitempty"`
-	// The `title` of that module, from the package of the version the attempt went on, in the text
-	// language that the request's language finds: empty beside an empty `module_id`.
-	ModuleTitle   string `protobuf:"bytes,6,opt,name=module_title,json=moduleTitle,proto3" json:"module_title,omitempty"`
+	SizeBytes     int64 `protobuf:"varint,4,opt,name=size_bytes,json=sizeBytes,proto3" json:"size_bytes,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -326,20 +319,6 @@ func (x *StoredWorkInfo) GetSizeBytes() int64 {
 		return x.SizeBytes
 	}
 	return 0
-}
-
-func (x *StoredWorkInfo) GetModuleId() string {
-	if x != nil {
-		return x.ModuleId
-	}
-	return ""
-}
-
-func (x *StoredWorkInfo) GetModuleTitle() string {
-	if x != nil {
-		return x.ModuleTitle
-	}
-	return ""
 }
 
 // A work to keep.
@@ -502,13 +481,9 @@ type ListWorksRequest struct {
 	ProfileId string `protobuf:"bytes,1,opt,name=profile_id,json=profileId,proto3" json:"profile_id,omitempty"`
 	// Whose action it is: `ACTION_LEARNING` or `ACTION_ADULT`. `ACTION_UNSPECIFIED` is refused
 	// `invalid_argument`.
-	Action Action `protobuf:"varint,2,opt,name=action,proto3,enum=novatrail.api.v1.Action" json:"action,omitempty"`
-	// The language of the screen, a tag of BCP 47: the titles of modules are in the text language it
-	// finds among the languages of the package each comes from. Empty: the module's explanation
-	// language. A tag that is not well-formed gets `invalid_argument` with no `Refusal`.
-	ScreenLanguage string `protobuf:"bytes,3,opt,name=screen_language,json=screenLanguage,proto3" json:"screen_language,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	Action        Action `protobuf:"varint,2,opt,name=action,proto3,enum=novatrail.api.v1.Action" json:"action,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *ListWorksRequest) Reset() {
@@ -553,13 +528,6 @@ func (x *ListWorksRequest) GetAction() Action {
 		return x.Action
 	}
 	return Action_ACTION_UNSPECIFIED
-}
-
-func (x *ListWorksRequest) GetScreenLanguage() string {
-	if x != nil {
-		return x.ScreenLanguage
-	}
-	return ""
 }
 
 // The stored works of the profile.
@@ -718,7 +686,7 @@ func (x *GetWorkResponse) GetWork() *StoredWork {
 	return nil
 }
 
-// The erasure of one stored work.
+// No longer used, as `DeleteWork`.
 type DeleteWorkRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The profile.
@@ -783,7 +751,7 @@ func (x *DeleteWorkRequest) GetAction() Action {
 	return Action_ACTION_UNSPECIFIED
 }
 
-// "Erased": the server keeps no work of the attempt.
+// No longer used, as `DeleteWork`.
 type DeleteWorkResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	unknownFields protoimpl.UnknownFields
@@ -837,16 +805,14 @@ const file_novatrail_api_v1_work_proto_rawDesc = "" +
 	"\x0fstatement_width\x18\a \x01(\x05R\x0estatementWidth\"Q\n" +
 	"\x0eWorkSubmission\x12\x18\n" +
 	"\acontext\x18\x01 \x01(\fR\acontext\x12%\n" +
-	"\x0ehistory_length\x18\x02 \x01(\x05R\rhistoryLength\"\xf7\x01\n" +
+	"\x0ehistory_length\x18\x02 \x01(\x05R\rhistoryLength\"\xb7\x01\n" +
 	"\x0eStoredWorkInfo\x12\x1d\n" +
 	"\n" +
 	"attempt_id\x18\x01 \x01(\tR\tattemptId\x12.\n" +
 	"\x04kind\x18\x02 \x01(\x0e2\x1a.novatrail.api.v1.WorkKindR\x04kind\x127\n" +
 	"\tstored_at\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\bstoredAt\x12\x1d\n" +
 	"\n" +
-	"size_bytes\x18\x04 \x01(\x03R\tsizeBytes\x12\x1b\n" +
-	"\tmodule_id\x18\x05 \x01(\tR\bmoduleId\x12!\n" +
-	"\fmodule_title\x18\x06 \x01(\tR\vmoduleTitle\"\xe0\x01\n" +
+	"size_bytes\x18\x04 \x01(\x03R\tsizeBytes\"\xe0\x01\n" +
 	"\x0ePutWorkRequest\x12\x1d\n" +
 	"\n" +
 	"profile_id\x18\x01 \x01(\tR\tprofileId\x120\n" +
@@ -856,12 +822,11 @@ const file_novatrail_api_v1_work_proto_rawDesc = "" +
 	"\n" +
 	"\breplaces\"G\n" +
 	"\x0fPutWorkResponse\x124\n" +
-	"\x04work\x18\x01 \x01(\v2 .novatrail.api.v1.StoredWorkInfoR\x04work\"\x8c\x01\n" +
+	"\x04work\x18\x01 \x01(\v2 .novatrail.api.v1.StoredWorkInfoR\x04work\"c\n" +
 	"\x10ListWorksRequest\x12\x1d\n" +
 	"\n" +
 	"profile_id\x18\x01 \x01(\tR\tprofileId\x120\n" +
-	"\x06action\x18\x02 \x01(\x0e2\x18.novatrail.api.v1.ActionR\x06action\x12'\n" +
-	"\x0fscreen_language\x18\x03 \x01(\tR\x0escreenLanguage\"K\n" +
+	"\x06action\x18\x02 \x01(\x0e2\x18.novatrail.api.v1.ActionR\x06action\"K\n" +
 	"\x11ListWorksResponse\x126\n" +
 	"\x05works\x18\x01 \x03(\v2 .novatrail.api.v1.StoredWorkInfoR\x05works\"\x80\x01\n" +
 	"\x0eGetWorkRequest\x12\x1d\n" +

@@ -72,7 +72,7 @@ test("export.profiles names a profile's file by its ID, and a device's file by a
 test("export.works holds the works a profile names to their files, by the profile, the attempt, the kind and the time", () => {
   const work = example("work/valid/handwriting.yaml");
   const named = { attempt_id: work.attempt_id, kind: work.kind, stored_at: work.stored_at, size_bytes: 168 };
-  const withWork = { ...profile, works: [named], work_storage: true };
+  const withWork = { ...profile, works: [named] };
   const file = `works/${profile.profile_id}/${work.attempt_id}.json`;
   const of = (works, files) => exportOf({ [`api/profiles/${profile.profile_id}.json`]: { ...withWork, works }, ...files });
   assert.deepEqual(readingOf(validators, of([named], { [file]: work })), { accepted: true });
@@ -123,7 +123,7 @@ test("export.images wants each image a multiple of 4 characters long, and the sc
   const work = example("work/valid/handwriting.yaml");
   const named = { attempt_id: work.attempt_id, kind: work.kind, stored_at: work.stored_at, size_bytes: 168 };
   const file = `works/${profile.profile_id}/${work.attempt_id}.json`;
-  const of = (picture) => exportOf({ [`api/profiles/${profile.profile_id}.json`]: { ...profile, works: [named], work_storage: true }, [file]: { ...work, picture } });
+  const of = (picture) => exportOf({ [`api/profiles/${profile.profile_id}.json`]: { ...profile, works: [named] }, [file]: { ...work, picture } });
   // 4 MiB, the most the schemas allow: a pattern that repeats a group runs out of V8's stack on it.
   const longest = "A".repeat(5592408);
   for (const picture of [longest, `${longest.slice(0, -1)}=`, `${longest.slice(0, -2)}==`, "AAAA", "AA=="]) assert.deepEqual(readingOf(validators, of(picture)), { accepted: true });
@@ -140,7 +140,7 @@ test("export.case refuses two profiles, or two works of a profile, whose IDs dif
   const named = { attempt_id: work.attempt_id, kind: work.kind, stored_at: work.stored_at, size_bytes: 168 };
   const upper = work.attempt_id.toUpperCase();
   const file = (attempt) => `works/${profile.profile_id}/${attempt}.json`;
-  const of = (works, files) => exportOf({ [`api/profiles/${profile.profile_id}.json`]: { ...profile, works, work_storage: true }, ...files });
+  const of = (works, files) => exportOf({ [`api/profiles/${profile.profile_id}.json`]: { ...profile, works }, ...files });
   assert.deepEqual(readingOf(validators, of([named, { ...named, attempt_id: upper }], { [file(work.attempt_id)]: work, [file(upper)]: { ...work, attempt_id: upper } })), {
     refused_by: "export.case",
     names: [file(upper), file(work.attempt_id)],

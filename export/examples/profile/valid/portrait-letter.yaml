@@ -43,7 +43,6 @@ state:
   last_seq: 0
   modules: []
 works: []
-work_storage: false
 storage_consents: []
 portrait_letter:
   paragraphs:

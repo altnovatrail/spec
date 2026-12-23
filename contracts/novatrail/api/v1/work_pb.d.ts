@@ -2,11 +2,10 @@
 // @generated from file novatrail/api/v1/work.proto (package novatrail.api.v1, syntax proto3)
 /* eslint-disable */
 
-// The stored works in the contract between `app` and `api`: the works of a profile that the server
-// keeps while the storage of its works is on, each as the device holds it — the history of
-// writing, the contexts of its submissions and its picture —, put, listed, read back and erased one
-// at a time. What each message means is the rule of contracts/README.md for the
-// contract between `app` and `api`.
+// The stored works in the contract between `app` and `api`: the works of a profile's tasks of modules
+// that the server keeps, each as the device holds it — the history of writing, the contexts of its
+// submissions and its picture —, put, listed and read back one at a time. What each message means is
+// the rule of contracts/README.md for the contract between `app` and `api`.
 
 import type { GenEnum, GenFile, GenMessage, GenService } from "@bufbuild/protobuf/codegenv2";
 import type { Message } from "@bufbuild/protobuf";
@@ -149,22 +148,6 @@ export declare type StoredWorkInfo = Message<"novatrail.api.v1.StoredWorkInfo"> 
    * @generated from field: int64 size_bytes = 4;
    */
   sizeBytes: bigint;
-
-  /**
-   * The ID of the module its task is of, "example/number-puzzles": given by `ListWorks` alone, and
-   * empty when the image no longer holds the version of the attempt.
-   *
-   * @generated from field: string module_id = 5;
-   */
-  moduleId: string;
-
-  /**
-   * The `title` of that module, from the package of the version the attempt went on, in the text
-   * language that the request's language finds: empty beside an empty `module_id`.
-   *
-   * @generated from field: string module_title = 6;
-   */
-  moduleTitle: string;
 };
 
 /**
@@ -265,15 +248,6 @@ export declare type ListWorksRequest = Message<"novatrail.api.v1.ListWorksReques
    * @generated from field: novatrail.api.v1.Action action = 2;
    */
   action: Action;
-
-  /**
-   * The language of the screen, a tag of BCP 47: the titles of modules are in the text language it
-   * finds among the languages of the package each comes from. Empty: the module's explanation
-   * language. A tag that is not well-formed gets `invalid_argument` with no `Refusal`.
-   *
-   * @generated from field: string screen_language = 3;
-   */
-  screenLanguage: string;
 };
 
 /**
@@ -357,7 +331,7 @@ export declare type GetWorkResponse = Message<"novatrail.api.v1.GetWorkResponse"
 export declare const GetWorkResponseSchema: GenMessage<GetWorkResponse>;
 
 /**
- * The erasure of one stored work.
+ * No longer used, as `DeleteWork`.
  *
  * @generated from message novatrail.api.v1.DeleteWorkRequest
  */
@@ -392,7 +366,7 @@ export declare type DeleteWorkRequest = Message<"novatrail.api.v1.DeleteWorkRequ
 export declare const DeleteWorkRequestSchema: GenMessage<DeleteWorkRequest>;
 
 /**
- * "Erased": the server keeps no work of the attempt.
+ * No longer used, as `DeleteWork`.
  *
  * @generated from message novatrail.api.v1.DeleteWorkResponse
  */
@@ -451,9 +425,9 @@ export declare const WorkKindSchema: GenEnum<WorkKind>;
  * what `app` does on each; a profile that is not the account's gets `CAUSE_NO_PROFILE`, an attempt
  * that is not the profile's `CAUSE_NOT_FOUND`, a learning request of a profile whose consent is not
  * confirmed `CAUSE_NO_CONSENT` and one of a profile whose age is to be given again
- * `CAUSE_AGE_NEEDED` — but for `DeleteWork` and the learner's `ListWorks` and `GetWork`, which
- * neither refuses —, a request of a deactivated account or profile `CAUSE_DEACTIVATED` — but for
- * `ListWorks`, `GetWork` and `DeleteWork`, by which the export is built and the storage erased —, a
+ * `CAUSE_AGE_NEEDED` — but for the learner's `ListWorks` and `GetWork`, which neither refuses —, a
+ * request of a deactivated account or profile `CAUSE_DEACTIVATED` — but for `ListWorks` and
+ * `GetWork`, by which the export is built —, a
  * request without the right it needs the code `permission_denied`
  * with no `Refusal`, and a request whose form the contract refuses the code `invalid_argument`
  * with no `Refusal`. Each repeats by the state of the profile's works, with no idempotency key.
@@ -464,16 +438,18 @@ export declare const WorkKindSchema: GenEnum<WorkKind>;
 export declare const WorkService: GenService<{
   /**
    * Keeps the work of an attempt of the profile, in place of the one kept of it before: a learning
-   * request with the right `can_learn`, while the profile's storage of works is on. `app` puts a
+   * request with the right `can_learn`, once the profile's consent names the works kept on the
+   * server, as `ProfileConsent.closed` says, or while a storage switched on by an earlier build
+   * stands. `app` puts a
    * work when it writes it to the device — at each submission and when the attempt closes at
    * least —, and names the work it takes the place of, `replaces`: where the server keeps another
-   * one by then, as after a put of another device, or none, as after an erasure, the refusal is
+   * one by then, as after a put of another device, or none, the refusal is
    * `CAUSE_WORK_CHANGED`, and nothing is replaced. The kind of the work `api` takes from the attempt's
    * task, or from the work kept of it before. `api` checks the form of the work alone, as
    * `StoredWork` names it: a work of another form gets the code `invalid_argument` with no
    * `Refusal`. A message larger than `api` reads gets the code `resource_exhausted` with no
    * `Refusal`, before it is parsed, and `app` reads it as `CAUSE_WORK_TOO_LARGE`. Refusals:
-   * `CAUSE_STORAGE_OFF`, `CAUSE_WORK_TOO_LARGE`, `CAUSE_WORK_CHANGED`, `CAUSE_PACKAGE_UNKNOWN` when the index of the
+   * `CAUSE_NOT_IN_CONSENT`, `CAUSE_WORK_TOO_LARGE`, `CAUSE_WORK_CHANGED`, `CAUSE_PACKAGE_UNKNOWN` when the index of the
    * image does not know the attempt's package digest, whatever work of the attempt was kept before,
    * and `CAUSE_VERSION_NOT_GIVEN` when the attempt's version is out of the window of formats that
    * `api` reads and no work of the attempt was kept before, so that its kind cannot be known; a
@@ -491,8 +467,8 @@ export declare const WorkService: GenService<{
   },
   /**
    * The works of the profile kept on the server, newest first, without their bytes: a learning
-   * request with the right `can_learn`, or an action of an adult with `can_manage`. While the
-   * storage is off the list is empty: switching it off erased them. While the profile waits for a
+   * request with the right `can_learn`, or an action of an adult with `can_manage`, which gets those
+   * of a learner who gave their own consent too, for the export. While the profile waits for a
    * consent or for its age, neither `CAUSE_NO_CONSENT` nor `CAUSE_AGE_NEEDED` refuses the
    * learner's request, by which `app` builds the export, as neither refuses the learner's
    * `ExportProfile`; nor does `CAUSE_ADULT_NEEDED`, at any profile.
@@ -518,13 +494,8 @@ export declare const WorkService: GenService<{
     output: typeof GetWorkResponseSchema;
   },
   /**
-   * Erases one work kept on the server, by whoever consents to the storage for the learner, as
-   * `SetWorkStorage`: an action of an adult with `can_manage`, and at a profile whose learner gave
-   * their own consent, the learner's learning request with `can_learn`. The answer is "erased",
-   * and so is a repeat's, of an attempt with no work kept. The work on the device stays. While the
-   * profile waits for a consent or for its age, it goes as switching the storage off goes: neither
-   * `CAUSE_NO_CONSENT` nor `CAUSE_AGE_NEEDED` refuses it. Refusals: `CAUSE_LEARNER_DECIDES`
-   * and `CAUSE_ADULT_NEEDED`.
+   * No longer used: a work goes with the profile, and none alone. `app` sends none, and `api` answers
+   * `unimplemented`.
    *
    * @generated from rpc novatrail.api.v1.WorkService.DeleteWork
    */

@@ -336,9 +336,8 @@ test("the age given again: a shut profile past the PIN, Settings' row, and a tee
   await close(teen.doc);
 });
 
-// The learner's own text and a teen's decision on keeping their works: the text shown once, the refusal first and the only filled button,
-// nothing ticked, a no of the menu that changes nothing, and after a parent's consent a no that switches the storage off.
-test("a learner's own text opens once, and a teen decides on keeping their works, No first", async () => {
+// The learner's own text: shown once, and a teen's menu has neither an export nor a withdrawal nor a switch of keeping their works.
+test("a learner's own text opens once, and a teen's menu is a child's", async () => {
   const close = async (d) => (d.defaultView.close(), await new Promise((resolve) => setImmediate(resolve)));
   const first = await drawState("notice-child", "phone"), fc = first.app.find("Main")[0].comp, fv = () => first.app.vals("Main");
   assert.ok(first.doc.body.textContent.includes("The tutor is an AI: a computer program, not a person."));
@@ -349,27 +348,10 @@ test("a learner's own text opens once, and a teen decides on keeping their works
   assert.equal(fc.state.screen, "home", "the text is not shown a second time");
   await close(first.doc);
 
-  const pebble = (c) => c.state.kids.find((k) => k.name === "Pebble");
-  const ask = await drawState("teen-keep", "ipad"), ac = ask.app.find("Main")[0].comp;
-  const card = ask.doc.querySelector('[aria-label="Keep your works on our server?"]');
-  const caps = [...card.querySelectorAll("button")].map((b) => b.textContent.trim());
-  assert.ok(caps.indexOf("No, don’t keep them") >= 0 && caps.indexOf("No, don’t keep them") < caps.indexOf("Yes, keep them"), "No stands first");
-  assert.equal(card.querySelectorAll('input, [role="checkbox"], [role="switch"]').length, 0, "nothing to untick");
-  assert.ok(!caps.includes("Export my profile first"), "nothing is on the server yet");
-  ask.app.vals("Main").kw.onNo();
-  assert.deepEqual([ac.state.screen, !!pebble(ac).keep, ac.state.acctBusy], ["home", false, null], "a no from the menu sends nothing");
-  await close(ask.doc);
-
-  for (const state of ["teen-confirm-keep", "teen-keep-signal"]) {
-    const was = await drawState(state, "ipad"), wc = was.app.find("Main")[0].comp;
-    assert.equal(pebble(wc).keep, true, state + ": nothing is erased before the answer");
-    assert.ok(was.doc.body.textContent.includes("Export my profile first"), state + ": the copy first");
-    assert.equal(was.doc.body.textContent.includes("Yes, keep them"), state === "teen-confirm-keep", state + ": a signal is a no, with no question");
-    was.app.vals("Main").kw.onNo();
-    was.app.settle();
-    assert.deepEqual([wc.state.screen, pebble(wc).keep], ["home", false], state);
-    await close(was.doc);
-  }
+  const teen = await drawState("teen-consent-menu", "ipad"), menu = [...teen.doc.querySelectorAll(".nt-menu-row")].map((b) => b.textContent.replace(/\s+/g, " ").trim());
+  assert.ok(menu.some((t) => t.includes("What we keep about you")), "the text is there");
+  assert.equal(menu.some((t) => /Export|Withdraw|server/.test(t)), false, menu.join("; "));
+  await close(teen.doc);
 });
 
 // A child's learning, for the grown-up: the end of the goal, the tasks with why each was given, and what is said to a child with no AI.
@@ -407,9 +389,9 @@ test("a child's learning, for the grown-up: the goal's end in the owner's bell s
 });
 
 // Deactivation: a child's profile behind the PIN keeps its place and comes back as it was; the account by a fresh sign-in, its
-// screen at every sign-in, a profile deactivated on its own before still so once the account is back; a teen who agreed
-// themselves withdraws with no PIN; and the account's deletion leaves nothing of it.
-test("deactivation: a child's profile behind the PIN, its muted card, the account by a fresh sign-in, a teen's withdrawal", async () => {
+// screen at every sign-in, a profile deactivated on its own before still so once the account is back, a deciding teen's card behind the PIN as
+// a child's; and the account's deletion leaves nothing of it.
+test("deactivation: a child's profile behind the PIN, its muted card, the account by a fresh sign-in", async () => {
   const close = async (d) => (d.defaultView.close(), await new Promise((resolve) => setImmediate(resolve)));
   const kid = (comp, name) => comp.state.kids.find((k) => k.name === name);
 
@@ -459,19 +441,6 @@ test("deactivation: a child's profile behind the PIN, its muted card, the accoun
   card.app.settle();
   assert.deepEqual([kid(comp, "Comet").off, comp.state.screen], [null, "who"], "Reactivate past the PIN returns it at once");
   await close(card.doc);
-
-  const own = await drawState("who-off-own", "ipad");
-  comp = own.app.find("Main")[0].comp;
-  const pebble = own.app.vals("Main").profiles.find((p) => p.name === "Pebble");
-  assert.deepEqual([pebble.locked, comp.state.pinOpen, comp.state.stDel.kind], [false, false, "own"], "a teen who agreed themselves opens it with no PIN");
-  own.app.vals("Main").aq.btns.find((b) => b.cap === "A grown-up: reactivate or delete").go();
-  assert.deepEqual([comp.state.pinOpen, comp.state.pinFor, comp.state.stDel], [true, "off", null], "a grown-up's way is the PIN");
-  comp.setState({ pinOpen: false, stDel: { kind: "own", id: kid(comp, "Pebble").id, step: "ask" } });
-  own.app.vals("Main").aq.btns.find((b) => b.cap === "Withdraw my consent").go();
-  own.app.vals("Main").aq.yes();
-  own.app.settle();
-  assert.deepEqual(comp.state.kids.map((k) => k.name), ["Comet", "Juniper"], "the withdrawal deletes Pebble's profile");
-  await close(own.doc);
 
   const off = await drawState("account-off", "ipad");
   comp = off.app.find("Main")[0].comp;
@@ -1582,10 +1551,6 @@ test("the bell: Documents, then Goals, a line for each goal by its latest end, n
     assert.equal(flat(none.frame.querySelector(".nt-bell")), "Notifications Nothing new yet Notifications will appear here");
     assert.equal(none.frame.querySelector(".nt-bell-clear, .nt-bell-list, .nt-bell-undo"), null, "nothing to remove: no trash, no list");
     none.doc.defaultView.close();
-    const keep = await drawState("home-bell-keep", device);
-    assert.deepEqual([...keep.frame.querySelectorAll(".nt-bell-list > *")].map((el) => el.className), ["nt-bell-caption", "nt-bell-item"], "no goal's end: no section Goals");
-    assert.match(flat(keep.frame.querySelector(".nt-bell-item")), /is in force\. A profile keeps its works on the server: if you don’t agree, turn that off in Settings before that day\. Read version 3$/);
-    keep.doc.defaultView.close();
   }
 });
 
@@ -3014,7 +2979,7 @@ test("the icons the mockup draws are those of format/icons.yaml", () => {
 });
 
 // A changed text asked anew: no answer chosen beforehand, the yes and the no of one look, and the export beside them; a parent's no
-// pauses the profile, a teen's is their withdrawal, asked once more, and an erased work leaves the list alone.
+// pauses the profile, a teen's is their withdrawal, asked once more; what is new names the works kept on the server.
 test("a renewed consent chooses nothing beforehand, and a no pauses the profile", async () => {
   const close = async (d) => (d.defaultView.close(), await new Promise((resolve) => setImmediate(resolve)));
   for (const state of ["renew-terms", "renew-child", "renew-teen"]) {
@@ -3023,6 +2988,7 @@ test("a renewed consent chooses nothing beforehand, and a no pauses the profile"
     assert.equal(radios[0].getAttribute("style"), radios[1].getAttribute("style"), state + ": the two answers look alike");
     assert.equal(rn.goOff, true, state);
     assert.ok(at.doc.body.textContent.includes("Export first"), state + ": the export is there");
+    assert.ok(at.doc.querySelector(".ph-rnbox").textContent.includes("Works kept on our server."), state + ": the works are named");
     await close(at.doc);
   }
   const ask = await drawState("renew-child", "ipad"), c = ask.app.find("Main")[0].comp, v = () => ask.app.vals("Main");
@@ -3045,9 +3011,4 @@ test("a renewed consent chooses nothing beforehand, and a no pauses the profile"
   assert.equal(kids.stDel.kind, "withdraw", "a teen's no is asked once more");
   assert.ok(kids.kids.some((k) => k.name === "Pebble"), "and nothing is deleted before");
   await close(no.doc);
-
-  const works = await drawState("works-erase", "phone"), w = () => works.app.vals("Main").wk;
-  w().erase();
-  assert.deepEqual([w().isList, w().groups[0].rows.length, w().groups[1].rows.length], [true, 3, 2]);
-  await close(works.doc);
 });

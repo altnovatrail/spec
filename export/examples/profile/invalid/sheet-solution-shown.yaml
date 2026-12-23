@@ -46,7 +46,6 @@ state:
   last_seq: 0
   modules: []
 works: []
-work_storage: false
 storage_consents: []
 problem_reports: []
 quota_counters: []
