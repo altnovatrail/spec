@@ -76,7 +76,7 @@ export type DemoChangeEvent = CustomEvent<DemoState>;
  * from the photo of the page by its task frame. The element lays it over a sheet as tracing paper,
  * in place of a task's statement and template; the sheet's grid is the learner's, `PaperGrid`. It
  * has no answer slot of the format: its one slot is the whole work, at the place 1, 1. The tools
- * are the pen, the eraser and the hand.
+ * are the pen, the eraser, Select and the hand.
  */
 export interface PaperTask {
   /**
@@ -616,8 +616,9 @@ export interface HistoryChange {
 
 /**
  * The event the element sends from its host, bubbling and composed, at once after every action on
- * the sheet: a stroke, an erasing, a cut, a clearing, a move, a copy and an undo. Its detail is frozen. Setting `history`
- * sends none.
+ * the sheet: a stroke, an erasing, a cut, a clearing, a move, a scale, a copy, a mark of the program
+ * put on or taken off, a step of a lesson moved on, a `keep`, and an undo. Its detail is frozen.
+ * Setting `history` sends none.
  */
 export type HistoryChangeEvent = CustomEvent<HistoryChange>;
 
