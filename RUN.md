@@ -43,7 +43,7 @@ A task starts with «Выполни задачу T01 из RUN.md» in a new sess
 ## Epics
 
 - **Table 1** is the current epic: its tasks in detail, run one at a time.
-- **Next epic.** Once table 1 is all checked: the inbox (rule 13); the author picks the next epic from `run/EPICS.md` and splits it with Claude in plan mode into tasks of one review each, into table 1 and this file.
+- **Next epic.** Once table 1 is all checked: the inbox (rule 13); the author picks the next epic from `run/EPICS.md` and splits it with Claude in plan mode into tasks of one review each, into table 1 and this file. The planning runs `just docs-check --room` once, in another repository of the epic `just -f spec/justfile docs-check-repo --room`: what the epic would push over its budget of size gets a task (R145).
 - **Grouping** (R159; RULES.md, How we work): the plan takes the grouping with the fewest pull requests; a pull request of its own only where a dependency needs it.
   - *A batch*: tasks of one repository in a row, none needing another's release — one branch `<epic>-<repo>`, as `e16-spec`. Where the executor commits (rule 7), a task is one commit with its bookkeeping, «Сделано» naming «ветка …», pushed, with no pull request and no checks. The last runs every local check of the batch's parts, `/code-review high` over the batch, opens one pull request, writes its number into every «Сделано», and waits on CI; the merge is a merge commit. The batch ends early at a task whose release another needs, one after which a container is rebuilt (`.devcontainer/`), or one waiting on the author. A single task has a branch of its own.
   - *A task across repositories* (R166): a task of table 1 that names its repositories, with no row of COORDINATION.md; one branch, the epic's name, in each, all the code there. One session in the orchestrator's container, `.devcontainer/orchestrator/`, works in the clones `.epics/<epic>/<repo>`, which every container mounts at `/workspaces/.epics`; the host's clones stay on `main`. `xrepo up <epic> <repos…>` makes the clones, `spec` among them, and wires them to that one `spec` and to each other outside git; `xrepo test` runs a repository's quick checks in its container (R156); `xrepo serve` is the stand of `api`, `app` and `canvas`, where the author checks the change by hand. Each finished change is committed and pushed — a branch's push runs no CI. Then `xrepo gate`: the full CI of each touched repository in its container, with the coverage of the changed lines (R48). After the author's «да», `xrepo ship`: the pull requests by the graph of dependencies, side by side where none waits for another, each merged on green checks and released, one round of CI each; `spec` first where the epic changed what its release gives the others — the dependents' pins moved to its release —, else last, pinned by none, after a planned stop for the epic's bookkeeping, which then goes in its pull request (`--spec first|last` over it); `infra` last where the change reaches the deployment, before `spec` last. `xrepo down` ends it. A design change is first a state of `draft/mockup`, approved by the author (R148). A task of one of those repositories runs beside it on the host's clone, but none of spec, whose folder the orchestrator's window opens; `xrepo sync` merges `main` into the epic's branch.
@@ -113,7 +113,7 @@ The last done epic is E54, [docs/plan/E54.md](docs/plan/E54.md).
 | [x] | T926 | `app`: сравнение с макетом — время в CI и что оно не держит | Claude | — | T902 |
 | [ ] | T927 | `app`: проход `just walk` по уроку этапами и настоящему `api` | Claude | — | T902 |
 | [ ] | T928 | `app`: урок этапами сходится с макетом | Claude | да | T903, T926 |
-| [ ] | T909 | `spec`: `docs-check`, шаблон, отставшие тексты | Claude | — | T902 |
+| [x] | T909 | `spec`: `docs-check`, шаблон, отставшие тексты | Claude | — | T902 |
 | [ ] | T920 | `spec`: брифы уроков говорят то, что на экране | Claude | — | T902 |
 | [ ] | T921 | `spec`: метка «В реестр spec» — по-английски | Claude | — | T902 |
 | [x] | T922 | `spec`: записи `sources` для внешних фактов | Claude | — | T902 |
@@ -184,17 +184,6 @@ The last done epic is E54, [docs/plan/E54.md](docs/plan/E54.md).
 - **Сделать:** Д65 `app` — отдать виджет тесту, снимать `until` по одному состоянию; «Позови взрослого» после четырёх ошибок и пометка «мой выбор» есть только в макете: при планировании показать автору снимки, он решит, делать или убрать.
 - **Как проверить:** `mockup-compare`; стенд.
 - **Разделы:** Д65 `app`; [макет](draft/mockup/README.md).
-
-#### T909. `spec`: `docs-check`, шаблон, отставшие тексты
-
-- **Цель:** проверки `spec` ловят то, что сейчас пропускают, а тексты не отстают от решений.
-- **Сделать:**
-  - `docs-check` — Д276, Д298; T332 с В17 `skill-map` и В59 `learner-model`; T546 с В19 `widgets`;
-  - шаблон — T331 с В89 `canvas`: Playwright 1.65.2;
-  - тексты — Д296 (автор сохраняет в форме), Д297, Д315 без переписывания R05;
-  - Д278 — холст макета на claude.ai: обновить один раз сейчас, с абзацем о нём в README макета, — ответ автора; дальше не обновлять без слова; четыре pull request Dependabot (277, 278, 279, 292) — своими коммитами.
-- **Как проверить:** `just docs-check`, `just docs-check-test`, `just new-repo-test`; `docs-check-repo` на клонах эпика.
-- **Разделы:** Д276, Д278, Д296, Д297, Д298, Д315; T331, T332, T546.
 
 #### T920. `spec`: брифы уроков говорят то, что на экране
 
@@ -277,6 +266,13 @@ The last done epic is E54, [docs/plan/E54.md](docs/plan/E54.md).
 - **До гейта (T918):** `logs/T915-gate-findings.md` папки эпика — что красно и чем лечится: копии и версия формата в `tutor` — T912, браузеры в контейнере `skill-map`; там же — что зелёный гейт пропускает и почему. `app` — одним, без других гейтов рядом.
 - **Наставник над листом (T925):** `canvas` выходит раньше `app` — новое свойство `zoom`, без него окно у широкой карточки открывается снизу; `api` раньше `app` — новое поле `last_rung`, без него лестница из двух подсказок зовётся «of 3». На стенде с `--ai`: урок «Сам» в двух вкладках одного профиля — решить в первой, «Проверить» во второй: задача закончена, и открывается следующая; четвёртая ошибка ребёнка в Safari с озвучкой — подсказка, затем предложение позвать взрослого.
 - **`tutor` (T912):** до отгрузки его пины не двигать: нужен формат 0.11, которого нет ни в одном выпуске. Порядок — `spec`, `module-kit`, `tutor`; версию `module-kit` в его эталонном журнале ставит `just pin-module-kit` из `.github/pins.json`; `CANVAS_TAG` остаётся v0.1.6 (Д31 `tutor`). Три отставших комментария о порядке штрихов в его Go — `logs/T912-from-T925.md` папки эпика, с этой же веткой. Когда `e56` `tutor` на `main` — убрать В98 из `run/INBOX.md`.
-- **Мой шаг:** посмотреть `shots/T925.html` — окно наставника, экраны без ИИ, строка о цели; «да» на отгрузку; до деплоя эпика — прочитать номера в «Помощи» ребёнка (T932), `shots/T932.html` папки эпика: 988, 1-800-448-3000, 911; посмотреть `shots/T914.html` — числа на маленьких часах; Д38 `infra` и этот запрос; `tofu/bootstrap.sh`; проверка в проде, на iPhone — номер в «Помощи» ребёнка не стал ссылкой.
+- **`docs-check` (T909):** новые проверки ни один репозиторий не красят; необязательные правки в них — `logs/T909-findings.md` папки эпика. После слияния `spec` закрыть его pull request Dependabot 277, 278, 279, 292 и 293: взяты своими коммитами.
+- **Холст макета (Д278)** — один раз, когда T930, T931, T947 и T928 сделаны и `just mockup-test` зелёный:
+  - холст — <https://claude.ai/artifact/Vt9G8W392cMTTMykiByrcb>, slug `e9e3e7da-9e78-4a23-a8d1-0a26033ee6b4`, личный автора; инструменты — MCP-сервер `claude-artifacts`;
+  - до отправки в `draft/mockup/canvas.json` — доска в `boards` и место в `order` для `Desktop`, `CognitiveMap` и `Lesson` (есть только `Main`, `Paper`, `Phone`): размеры — их `$preview`, промежуток 80 px, без наложений;
+  - `list_files` — версия для `base_version`; прочесть `project/Main.dc.html` холста: правка автора, которой нет в `draft/mockup/`, — вопрос ему, не перезапись;
+  - `publish_files` с `slug`, `base_version` и `mode: patch`: шесть `.dc.html` и `canvas.json` из `draft/mockup/` как `project/<файл>`; README не отправлять, остальные файлы холста не трогать;
+  - открыть холст и Play; исправить абзац о холсте в `draft/mockup/README.md` и слова о Д278 в R148, удалить строку Д278.
+- **Мой шаг:** посмотреть `shots/T925.html` — окно наставника, экраны без ИИ, строка о цели; «да» на отгрузку; до деплоя эпика — прочитать номера в «Помощи» ребёнка (T932), `shots/T932.html` папки эпика: 988, 1-800-448-3000, 911; посмотреть `shots/T914.html` — числа на маленьких часах; Д38 `infra` и этот запрос; `tofu/bootstrap.sh`; ответ значка `spec` в форме bestpractices.dev — `logs/T945/author-steps.md` (T909); проверка в проде, на iPhone — номер в «Помощи» ребёнка не стал ссылкой.
 - **Как проверить:** проверки и выпуски зелёные; `site-check` — в порядке.
 - **Разделы:** RUN.md, Epics; [README оркестратора](tools/orchestrator/README.md).

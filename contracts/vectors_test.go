@@ -74,11 +74,11 @@ func TestObservationsReadInGo(t *testing.T) {
 // there or null.
 var (
 	ruleMessages = map[string]func() proto.Message{
-		"history":      func() proto.Message { return &evalv1.History{} },
-		"strokes":      func() proto.Message { return &evalv1.FinalStroke{} },
-		"groups":       func() proto.Message { return &evalv1.Group{} },
-		"group_boxes":  func() proto.Message { return &evalv1.TenthsBox{} },
-		"crops":        func() proto.Message { return &evalv1.CropSet{} },
+		"history":     func() proto.Message { return &evalv1.History{} },
+		"strokes":     func() proto.Message { return &evalv1.FinalStroke{} },
+		"groups":      func() proto.Message { return &evalv1.Group{} },
+		"group_boxes": func() proto.Message { return &evalv1.TenthsBox{} },
+		"crops":       func() proto.Message { return &evalv1.CropSet{} },
 	}
 	ruleMembers = map[string]map[string]func() proto.Message{
 		"snaps": {

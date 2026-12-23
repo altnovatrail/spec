@@ -5,10 +5,10 @@
 // docs/measurements.md has it, so 24 KB of English is at most ≈ 9.8 thousand tokens.
 //
 // The limits are tools/docs-check/budgets.json: its block "spec" holds spec's own, and its block
-// "repository" those of a NovaTrail repository, read from its spec/ submodule. A repository is
-// checked only once its root holds docs-budgets.json, which names what differs from the block
-// "repository" — `{}` when nothing does. Raising a limit is an edit of one of the two files, seen
-// in review.
+// "repository" those of a NovaTrail repository, read from its spec/ submodule. The repository's
+// root holds docs-budgets.json, which names what differs from the block "repository" — `{}` when
+// nothing does —; without it the check fails, or a switch it turns on would go off unseen. Raising
+// a limit is an edit of one of the two files, seen in review.
 //
 // What a limit measures:
 // - files — the whole file, by its path from the root;
@@ -31,6 +31,8 @@ import { entriesOf } from "./registers.mjs";
 import { isRule } from "./rules.mjs";
 
 const KB = 1024;
+// The part of a limit that is little room: from four fifths of it on, a thing is near its limit.
+const ROOM = 0.2;
 // The file of the work plan in run/ that a repository may lack: one with no open task outside an
 // epic has no run/TASKS.md. Every repository has the other files of run/, and a limit
 // for one it lacks is an error.
@@ -40,14 +42,13 @@ const SWITCHES = ["comments", "citations"];
 const MAPS = ["files", "entries", "sections", "rows"];
 const bytes = (n) => n.toLocaleString("en-US");
 
-// The limits that hold at root, each { kb, from } with the file it came from, or null when the
-// repository has no budgets of its own yet. `settings` is the profile's: { file, path, block, own }:
+// The limits that hold at root, each { kb, from } with the file it came from, or null when there are
+// none to read, which `report` hears. `settings` is the profile's: { file, path, block, own }:
 // file is budgets.json as errors name it, from root; path is where it is read, when that is not
 // root/file — spec's in a repository, its submodule or a draft's spec; own, in a repository, is its
 // docs-budgets.json.
 export function readBudgets(root, settings, report) {
   if (!settings) return null;
-  if (settings.own && !fs.existsSync(path.join(root, settings.own))) return null;
   const all = readJson(settings.path ?? path.join(root, settings.file), settings.file, report);
   if (all === undefined) return null;
   if (!isObject(all)) {
@@ -84,7 +85,7 @@ export function readBudgets(root, settings, report) {
   };
   take(all[settings.block], settings.file);
   if (settings.own) {
-    const own = readJson(path.join(root, settings.own), settings.own, report);
+    const own = readJson(path.join(root, settings.own), settings.own, report, "; it is `{}` when nothing differs from spec's limits");
     if (isObject(own)) take(own, settings.own);
     else if (own !== undefined) report(settings.own, 0, "budgets: not a JSON object");
   }
@@ -93,19 +94,35 @@ export function readBudgets(root, settings, report) {
 
 // Reports each thing over its limit; returns how many were measured.
 export function checkBudgets(root, files, limits, profile, report) {
-  let count = 0;
+  const measured = measureBudgets(root, files, limits, profile, report);
+  for (const { file, line, what, size, limit } of measured) {
+    if (size <= limit.kb * KB) continue;
+    report(file, line, `${what}${bytes(size)} bytes, over its budget of ${limit.kb} KB (${bytes(limit.kb * KB)} bytes) — ${limit.from}: first split it or move out what it retells or has done with; raise the limit only for one topic all in force`);
+  }
+  return measured.length;
+}
+
+// What stands within ROOM of its limit, or over it, the nearest to its limit first, a line each:
+// for whoever plans an epic, so it fails nothing.
+export function roomOf(measured) {
+  return measured
+    .map((m) => ({ ...m, share: m.size / (m.limit.kb * KB) }))
+    .filter((m) => m.share >= 1 - ROOM)
+    .sort((a, b) => b.share - a.share)
+    .map(({ file, line, what, size, limit, share }) => `${file}:${line}: ${what}${bytes(size)} of ${bytes(limit.kb * KB)} bytes, ${Math.floor(share * 100)}% of its ${limit.kb} KB — ${limit.from}`);
+}
+
+// Everything that has a limit, measured: [{ file, line, what, size, limit }]. A limit that holds
+// nothing is reported.
+export function measureBudgets(root, files, limits, profile, report) {
+  const found = [];
   const lines = new Map();
   const linesOf = (file) => {
     if (!lines.has(file)) lines.set(file, files.get(file).source.split("\n"));
     return lines.get(file);
   };
   const size = (file, from, to) => linesOf(file).slice(from - 1, to - 1).reduce((sum, line) => sum + Buffer.byteLength(line, "utf8") + 1, 0);
-  const over = (file, line, what, measured, limit) => {
-    count++;
-    if (measured > limit.kb * KB) {
-      report(file, line, `${what}${bytes(measured)} bytes, over its budget of ${limit.kb} KB (${bytes(limit.kb * KB)} bytes) — ${limit.from}: first split it or move out what it retells or has done with; raise the limit only for one topic all in force`);
-    }
-  };
+  const measure = (file, line, what, measured, limit) => found.push({ file, line, what, size: measured, limit });
 
   // A limit for a file that is not there would hold nothing, and say nothing. In a repository, a
   // limit of spec's for run/TASKS.md that the repository does not have is none; for any other file,
@@ -113,12 +130,12 @@ export function checkBudgets(root, files, limits, profile, report) {
   const optional = (limit, file) => Boolean(profile.budgets?.own) && limit.from !== profile.budgets.own && OPTIONAL.includes(file);
   for (const [file, limit] of Object.entries(limits.files)) {
     const stat = fs.statSync(path.join(root, file), { throwIfNoEntry: false });
-    if (stat?.isFile()) over(file, 1, "", stat.size, limit);
+    if (stat?.isFile()) measure(file, 1, "", stat.size, limit);
     else if (!optional(limit, file)) report(limit.from, 0, `budgets: files "${file}" names no file of the repository`);
   }
   if (limits.rule) {
     for (const file of files.keys()) {
-      if (isRule(file)) over(file, 1, "a rule: ", fs.statSync(path.join(root, file)).size, limits.rule);
+      if (isRule(file)) measure(file, 1, "a rule: ", fs.statSync(path.join(root, file)).size, limits.rule);
     }
   }
 
@@ -141,7 +158,7 @@ export function checkBudgets(root, files, limits, profile, report) {
       const limit = mine?.limit ?? limits.entry;
       if (!limit) continue;
       const end = bounds.find((line) => line > entry.line) ?? linesOf(log).length + 1;
-      over(log, entry.line, `${entry.name}: `, size(log, entry.line, end), limit);
+      measure(log, entry.line, `${entry.name}: `, size(log, entry.line, end), limit);
     }
   }
   // A limit of its own for an entry that is not in the log would hold nothing, and say nothing.
@@ -154,7 +171,7 @@ export function checkBudgets(root, files, limits, profile, report) {
     const document = files.get(file);
     if (!document) continue;
     const first = document.headings[0]?.line ?? linesOf(file).length + 1;
-    if (limits.section && first > 1) over(file, 1, "above the first heading: ", size(file, 1, first), limits.section);
+    if (limits.section && first > 1) measure(file, 1, "above the first heading: ", size(file, 1, first), limits.section);
     document.headings.forEach((heading, index) => {
       const key = heading.number && `${name} ${heading.number}`;
       const limit = (key && limits.sections[key]) || limits.section;
@@ -162,7 +179,7 @@ export function checkBudgets(root, files, limits, profile, report) {
       if (!limit) return;
       const end = document.headings[index + 1]?.line ?? linesOf(file).length + 1;
       const what = heading.number ? `section ${heading.number}: ` : `under «${heading.text}»: `;
-      over(file, heading.line, what, size(file, heading.line, end), limit);
+      measure(file, heading.line, what, size(file, heading.line, end), limit);
     });
   }
   // A limit of its own for a section that is gone would hold nothing, and say nothing.
@@ -178,20 +195,21 @@ export function checkBudgets(root, files, limits, profile, report) {
     }
     for (const table of document.tables) {
       for (const row of table.rows) {
-        over(file, row.line, `a row ${row.cells[0] ? `«${row.cells[0]}» ` : ""}— `, size(file, row.line, row.line + 1), limit);
+        measure(file, row.line, `a row ${row.cells[0] ? `«${row.cells[0]}» ` : ""}— `, size(file, row.line, row.line + 1), limit);
       }
     }
   }
-  return count;
+  return found;
 }
 
-// The JSON of a file, or undefined when it cannot be read or parsed, which `report` hears.
-function readJson(where, file, report) {
+// The JSON of a file, or undefined when it cannot be read or parsed, which `report` hears, with
+// `hint` for one that is not there.
+function readJson(where, file, report, hint = "") {
   let text;
   try {
     text = fs.readFileSync(where, "utf8");
   } catch (error) {
-    report(file, 0, error.code === "ENOENT" ? "budgets: the file is not there" : `budgets: the file cannot be read: ${error.code ?? error.message}`);
+    report(file, 0, error.code === "ENOENT" ? `budgets: the file is not there${hint}` : `budgets: the file cannot be read: ${error.code ?? error.message}`);
     return undefined;
   }
   try {

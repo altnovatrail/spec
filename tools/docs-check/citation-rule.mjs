@@ -7,8 +7,8 @@
 // - a decision's number, `R25`, `R25 spec`, `R03 api`, MathTrail's `canvas-api: R37`: only an
 //   entry's heading in its own log gives one, and its log's opening the next free number;
 // - a citation of a section or a document — `architecture 3.8 spec`, `раздел 4`,
-//   `RULES.md spec, Citations` —, but a record of the outside world, `sources 2.3` or
-//   `measurements 1.4`, of this repository or another;
+//   `section 15 of the module format`, `RULES.md spec, Citations` —, but a record of the outside
+//   world, `sources 2.3` or `measurements 1.4`, of this repository or another;
 // - a dated attribution or amendment — a date beside a word such as "author", "amendment" or
 //   «решение», `the author's decisions of 2026-10-19`, `решено автором 2026-11-18` —, and an
 //   amendment to a decision, dated or not, `the amendment of the same day to R48`;
@@ -27,9 +27,9 @@ import path from "node:path";
 import { escape, findNumbers, findSections, suffixAfter } from "./citations.mjs";
 import { blankCode, commentKind, commentsOf, isGenerated } from "./comments.mjs";
 import { CODE } from "./markdown.mjs";
-import { ELSEWHERE, targetOf } from "./sections.mjs";
+import { ELSEWHERE, isRecord, targetOf, textTarget } from "./sections.mjs";
 import { nextPhrase } from "./registers.mjs";
-import { documents, under } from "./config.mjs";
+import { under } from "./config.mjs";
 
 // Preceded by no letter, digit, dot or hyphen, so that a time `2026-11-23T10:00` and a name such
 // as `E-T12` are not tasks; a dot and digits go on as MathTrail's subtasks do.
@@ -73,7 +73,6 @@ const DOCUMENT_BY_NAME = new RegExp(
 );
 // What a record of the outside world is cited by: its records are numbered sections.
 const RECORDS = ["sources", "measurements"];
-const RECORD_FILES = RECORDS.map((name) => documents[name]);
 const MOST = 2;
 const QUOTED = 80;
 
@@ -99,7 +98,8 @@ export function checkCitations(root, files, context, listed, profile, report) {
         const document = {
           log,
           heading: log && block.type === "paragraph" && block.strongStart && /^R\d+\.\s/u.test(block.text),
-          section: (start) => targetOf(context, file, block, start, profile.sectionsDocument),
+          links: block.links,
+          section: (s) => (s.kind === "text" ? textTarget(context, file, s, profile) : targetOf(context, file, block, s.start, profile.sectionsDocument)),
           // The number a log's opening names as the next free one: `Next number — R172`.
           next: new Set(log ? [...block.text.matchAll(nextPhrase("R"))].map((m) => m.index + m[0].length - m[1].length - 1) : []),
         };
@@ -128,9 +128,9 @@ export function checkCitations(root, files, context, listed, profile, report) {
 
 // What the rule forbids in one text, a block of a document or a comment, as [{ offset, message }]
 // in the order they stand. `where` is { file, what } for code and schemas, and for a document
-// { log, heading, section(start), next }: whether it is a decision log, whether the block is an
-// entry's heading, which document a `раздел N` at an offset cites, and the offsets of the numbers
-// that name the next free one.
+// { log, heading, links, section(citation), next }: whether it is a decision log, whether the block
+// is an entry's heading, its links, which document a `раздел N` cites, and the offsets of the
+// numbers that name the next free one.
 function breaches(text, where) {
   const found = [];
   const add = (offset, message) => found.push({ offset, message: message.replace(/\s+/gu, " ") });
@@ -153,11 +153,11 @@ function breaches(text, where) {
     add(start, `${text.slice(start, end)}${suffixAfter(text, end)}${what}: a decision's number; ${hint}`);
   }
 
-  for (const s of findSections({ text }, { foreign: true })) {
+  for (const s of findSections({ text, links: where.links }, { foreign: true })) {
     if (s.kind === "document" && RECORDS.includes(s.name)) continue;
-    if (s.kind === "word" && !inCode) {
-      const target = where.section(s.start);
-      if (target === ELSEWHERE || RECORD_FILES.some((f) => target === f || target === `spec/${f}`)) continue;
+    if (inCode ? isRecord(s.path) : s.kind !== "document") {
+      const target = inCode ? s.path : where.section(s);
+      if (target === ELSEWHERE || isRecord(target)) continue;
     }
     const cited = `${text.slice(s.start, s.end)}${suffixAfter(text, s.end)}`;
     add(s.start, `${cited}${what}: a citation of a section; say in words what is needed from it`);

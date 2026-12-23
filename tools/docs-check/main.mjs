@@ -4,6 +4,9 @@
 //   node tools/docs-check/main.mjs             spec itself, where this script lies
 //   node tools/docs-check/main.mjs --component the repository this spec is the submodule of
 //
+// With --room it checks nothing and prints what stands within a fifth of its budget of size, for
+// whoever plans an epic, and exits 0.
+//
 // The root is never a path from the command line: given to git as its working directory, such a
 // path would let whoever writes the command run git in any folder.
 //
@@ -22,7 +25,7 @@ import { checkCitedNumbers, readRegisters } from "./registers.mjs";
 import { findWrongScript, scopeAfter } from "./citations.mjs";
 import { checkDiagrams } from "./mermaid.mjs";
 import { checkRules, isRule, splitFrontMatter } from "./rules.mjs";
-import { checkBudgets, readBudgets } from "./budgets.mjs";
+import { checkBudgets, measureBudgets, readBudgets, roomOf } from "./budgets.mjs";
 import { checkComments } from "./comments.mjs";
 import { checkCitations } from "./citation-rule.mjs";
 import { execFileSync } from "node:child_process";
@@ -64,7 +67,7 @@ export async function check(root, profile = specProfile) {
   // The repository's own registers, read or not: an own number is never looked up in spec's.
   const ownPrefixes = new Set(profile.registers.map((r) => r.prefix));
   const registerOf = (prefix, scope) => (scope === "spec" || !ownPrefixes.has(prefix) ? spec : own).get(prefix);
-  stats.numbers = checkCitedNumbers(files, registerOf, report);
+  stats.numbers = checkCitedNumbers(files, registerOf, report, profile.citations.archives);
   // Only a number the register could hold: P-256 is a curve and T-34 a tank, not П-256 or Т-34.
   for (const [file, doc] of files) {
     for (const block of doc.blocks) {
@@ -88,6 +91,14 @@ export async function check(root, profile = specProfile) {
 
   errors.sort((a, b) => byCodeUnits(a.file, b.file) || a.line - b.line);
   return { errors, stats };
+}
+
+// What stands within a fifth of its budget of size, or over it, a line each; what is wrong in the
+// files of budgets goes to `report`.
+export function room(root, profile, report) {
+  const listed = listFiles(root, profile.excluded, (reason) => report(".git", 0, `git cannot list the repository's files: ${reason}`));
+  const limits = listed && readBudgets(root, profile.budgets, report);
+  return limits ? roomOf(measureBudgets(root, readMarkdown(root, listed), limits, profile, report)) : [];
 }
 
 // The files of root, by their paths relative to it with forward slashes, in a stable order. A
@@ -175,13 +186,13 @@ export function isRepositoryAround(root, specRoot) {
 if (isMain(import.meta.url)) {
   const specRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
   const args = process.argv.slice(2);
-  if (args.length > 1 || (args.length === 1 && args[0] !== "--component")) {
-    console.error("docs-check: the only argument is --component; the root is spec itself or the repository around it");
+  if (new Set(args).size !== args.length || args.some((arg) => arg !== "--component" && arg !== "--room")) {
+    console.error("docs-check: the only arguments are --component and --room; the root is spec itself or the repository around it");
     process.exit(2);
   }
   let root;
   let profile;
-  if (args[0] === "--component") {
+  if (args.includes("--component")) {
     root = path.dirname(specRoot);
     if (!isRepositoryAround(root, specRoot)) {
       console.error(`docs-check: --component runs from the spec/ submodule of a NovaTrail repository, and ${specRoot} is not one`);
@@ -192,9 +203,14 @@ if (isMain(import.meta.url)) {
     root = specRoot;
     profile = specProfile;
   }
-  const { errors, stats } = await check(root, profile);
-  for (const { file, line, message } of errors) console.log(`${file}:${line}: ${message}`);
-  if (errors.length) {
+  const print = ({ file, line, message }) => console.log(`${file}:${line}: ${message}`);
+  const near = args.includes("--room") ? room(root, profile, (file, line, message) => print({ file, line, message })) : null;
+  const { errors, stats } = near ? { errors: [] } : await check(root, profile);
+  errors.forEach(print);
+  if (near) {
+    for (const line of near) console.log(line);
+    console.log(`docs-check --room: ${near.length} within a fifth of the limit or over it`);
+  } else if (errors.length) {
     console.log(`docs-check: ${errors.length} error${errors.length === 1 ? "" : "s"}`);
     process.exitCode = 1;
   } else {

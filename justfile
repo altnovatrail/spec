@@ -1,15 +1,19 @@
 # Tasks of the NovaTrail spec. Run `just --list` to see them.
 
+# With --room, here and in docs-check-repo, prints what stands within a fifth of its budget of size
+# instead, and fails on nothing.
 # Check the documents: links, sections, registers, wrong-script numbers, Mermaid diagrams.
-docs-check: _tools
-    node tools/docs-check/main.mjs
+[positional-arguments]
+docs-check *args: _tools
+    node tools/docs-check/main.mjs "$@"
 
 # Runs from a NovaTrail repository's root, as `just -f spec/justfile docs-check-repo`: the spec it
 # pins as its submodule checks that repository's documents, and their citations of spec against
 # itself. In spec itself it refuses: there is no repository around it.
 # Check the documents of the repository this spec is the submodule of.
-docs-check-repo: _tools
-    node tools/docs-check/main.mjs --component
+[positional-arguments]
+docs-check-repo *args: _tools
+    node tools/docs-check/main.mjs --component "$@"
 
 # Run docs-check's own tests, on trial copies of a small set of documents.
 docs-check-test: _tools

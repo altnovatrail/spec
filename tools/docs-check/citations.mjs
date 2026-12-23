@@ -5,7 +5,7 @@
 // "spec" for spec's, cited with the suffix (`R18 spec`, `concepts 9, 10 spec`); "own" for the rest.
 
 import { CODE } from "./markdown.mjs";
-import { documents, mathtrailRepositories, novatrailRepositories, otherTexts } from "./config.mjs";
+import { documents, mathtrailRepositories, novatrailRepositories, otherTexts, ourTexts } from "./config.mjs";
 
 export const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const mathtrail = mathtrailRepositories.map(escape).join("|");
@@ -65,10 +65,17 @@ const SECTION_MORE = new RegExp(
 // `раздел 3 лицензии`, `разделы 3 и 4 лицензии`, `section 3 of the license`,
 // `sections 9–11 in SB 297`: a section of some other text. Tested on the text after the first
 // number.
+const MORE_SECTIONS = `(?:(?:\\s*,\\s*|\\s+(?:и|and)\\s+|–)${SECTION.source})*`;
 const SECTION_OF_SOMETHING = new RegExp(
-  `^(?:(?:\\s*,\\s*|\\s+(?:и|and)\\s+|–)${SECTION.source})*\\s+(?:${[...otherTexts, "of", "in"].map(escape).join("|")})(?!\\p{L})`,
+  `^${MORE_SECTIONS}\\s+(?:${[...otherTexts, "of", "in"].map(escape).join("|")})(?!\\p{L})`,
   "u",
 );
+
+// `section 15 of the module format`, `sections 3 and 4 in docs/architecture.md`: what stands after
+// `of` or `in` names a text of ours, by its name or its file. Read from the end of the first number.
+// A path in the text goes on neither as an address nor as a longer name.
+const OF_TEXT = new RegExp(`^(${MORE_SECTIONS})\\s+(?:of|in)\\s+`, "u");
+const OUR_TEXT = new RegExp(`^(?:the\\s+|(spec's)\\s+)?(?:(${Object.keys(ourTexts).map((name) => escape(name).replaceAll(" ", "\\s+")).join("|")})(?![\\p{L}\\p{N}_-])|((?:[\\p{L}\\p{N}_.-]+/)*[\\p{L}\\p{N}_-]+\\.md)(?![\\p{L}\\p{N}_/-]))`, "u");
 
 // Cyrillic Р for R, Latin O, P, T for О, П, Т, a hyphen after R, a missing hyphen after О, П, Т.
 // Each match names the register it looks like and the number.
@@ -198,8 +205,12 @@ function sectionList(text, first, at) {
 // Citations of a document's sections in a block, other repositories' left out:
 // { kind: "document", name, sections, count, start, end, scope } for `product 7` and `concepts 9 spec`;
 // { kind: "word", sections, count, start, end, scope } for `раздел 9.4` — the document is resolved by
-// the caller. count is how many citations the list of sections is, a range one. With
-// { foreign: true }, other repositories' are kept too, their scope "foreign".
+// the caller;
+// { kind: "text", sections, count, start, end, scope, text, url, path } for
+// `section 15 of the module format`: text is the file of the text in spec; or url, the link that
+// stands there; or path, the path written there.
+// count is how many citations the list of sections is, a range one. With { foreign: true }, other
+// repositories' are kept too, their scope "foreign".
 export function findSections(block, { foreign: keepForeign = false } = {}) {
   const { text } = block;
   const spans = foreignSpans(text);
@@ -215,10 +226,35 @@ export function findSections(block, { foreign: keepForeign = false } = {}) {
     const { list, count, end } = sectionList(text, m[1], after);
     const foreign = inSpans(spans, m.index) || FOREIGN_BEFORE.test(text.slice(0, m.index));
     const scope = foreign ? "foreign" : scopeAfter(text, end);
+    const ours = !foreign && ourText(block, m[1], after);
+    if (ours) {
+      const whose = scopeAfter(text, ours.end);
+      if (whose !== "foreign" || keepForeign) result.push({ kind: "text", start: m.index, scope: whose, ...ours });
+      continue;
+    }
     if ((scope === "foreign" && !keepForeign) || SECTION_OF_SOMETHING.test(text.slice(after))) continue;
     result.push({ kind: "word", sections: list, count, start: m.index, end, scope });
   }
   return result;
+}
+
+// The sections, their count and the text of ours that `of …` or `in …` names after them, `first` the
+// first number and `at` the offset of its end, and where that name ends; or null. A link there says
+// itself where the text is: one that leads outside the repository, or to no document, is another
+// text's.
+function ourText(block, first, at) {
+  const of = OF_TEXT.exec(block.text.slice(at));
+  if (!of) return null;
+  // Cut at the last number, so that the word after it does not make it a count.
+  const { list: sections, count } = sectionList(block.text.slice(0, at + of[1].length), first, at);
+  const from = at + of[0].length;
+  const link = block.links?.find((l) => l.start === from);
+  if (link) return /^[^:]*\.md(?:#|$)/u.test(link.url) ? { sections, count, url: link.url, end: link.end } : null;
+  const named = OUR_TEXT.exec(block.text.slice(from));
+  if (!named) return null;
+  const [all, spec, name, path] = named;
+  const end = from + all.length;
+  return { sections, count, ...(name ? { text: ourTexts[name.replace(/\s+/gu, " ")] } : { path }), ...(spec && { scope: "spec" }), end };
 }
 
 // [{ text, prefix, number, start }]: prefix is the register the text looks like.

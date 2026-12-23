@@ -8,16 +8,16 @@
 # in spec's repo-template, which a move to its new tag brings here, or here first, in the pull
 # request that raises the package. COPY takes a folder's contents, not the folder, so each
 # browser has a COPY of its own, all three from the one image.
-ARG PLAYWRIGHT_HEADLESS_SHELL_REVISION=1254
-ARG PLAYWRIGHT_WEBKIT_REVISION=2388
-ARG PLAYWRIGHT_FIREFOX_REVISION=1572
-COPY --from=mcr.microsoft.com/playwright:v1.65.0-noble@sha256:9beb546099e11f52d62e505537914870e01a67e0e6b00ae41da4775324e73dbe \
+ARG PLAYWRIGHT_HEADLESS_SHELL_REVISION=1260
+ARG PLAYWRIGHT_WEBKIT_REVISION=2413
+ARG PLAYWRIGHT_FIREFOX_REVISION=1589
+COPY --from=mcr.microsoft.com/playwright:v1.66.1-noble@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199 \
     /ms-playwright/chromium_headless_shell-${PLAYWRIGHT_HEADLESS_SHELL_REVISION} \
     /ms-playwright/chromium_headless_shell-${PLAYWRIGHT_HEADLESS_SHELL_REVISION}
-COPY --from=mcr.microsoft.com/playwright:v1.65.0-noble@sha256:9beb546099e11f52d62e505537914870e01a67e0e6b00ae41da4775324e73dbe \
+COPY --from=mcr.microsoft.com/playwright:v1.66.1-noble@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199 \
     /ms-playwright/webkit-${PLAYWRIGHT_WEBKIT_REVISION} \
     /ms-playwright/webkit-${PLAYWRIGHT_WEBKIT_REVISION}
-COPY --from=mcr.microsoft.com/playwright:v1.65.0-noble@sha256:9beb546099e11f52d62e505537914870e01a67e0e6b00ae41da4775324e73dbe \
+COPY --from=mcr.microsoft.com/playwright:v1.66.1-noble@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199 \
     /ms-playwright/firefox-${PLAYWRIGHT_FIREFOX_REVISION} \
     /ms-playwright/firefox-${PLAYWRIGHT_FIREFOX_REVISION}
 # Where Playwright looks for its browsers, outside any home: in CI the checks run with HOME=/tmp.
