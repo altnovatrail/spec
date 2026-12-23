@@ -735,6 +735,19 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
 .st-sec{margin-bottom:30px}
 .st-foot{padding:7px 16px 0;font-size:13px;line-height:1.35;color:#6E6E73}
 .nt-phone .st-side{width:100%;border-right:0}
+/* The pages of a child's learning in Settings: the goal, the tasks with their mistakes, the levels of the modules. */
+.st-what{font-size:17px;line-height:1.3;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.st-kid .st-row{padding-block:9px}
+.st-kid .st-row:has(.st-end)::after{left:16px}
+.st-end{flex:none;max-width:44%;text-align:right;font-size:15px;line-height:1.3}
+.st-mark{display:flex;align-items:center;gap:6px;font-size:13px;line-height:1.3;color:#8A3B00}
+.st-gsk{display:block;height:14px;border-radius:4px;background:linear-gradient(90deg,#ECECEF 0%,#F7F7F9 45%,#ECECEF 90%) 0 0/220% 100%}
+.st-fail{min-height:220px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:16px;text-align:center}
+.st-fail p{font-size:14px;line-height:20px;font-weight:600;color:#C93400}
+.st-fail button{min-width:44px;height:44px;padding:0 17px;border-radius:22px;font-size:14px;font-weight:600;background:#0071E3;color:#FFFFFF}
+.st-none{display:flex;flex-direction:column;align-items:center;gap:4px;padding:36px 24px;text-align:center}
+.st-none b{font-size:17px;font-weight:600}
+.st-none span{font-size:15px;line-height:1.35;color:#6E6E73}
 .nt-phone .st-col{padding:8px 16px 40px}
 /* A computer's window, past the sign-in: the insets of the row of places and of the page under it run along a line from the phone's at
    390 to the iPad's at 1194, so that at 600, where the layout changes, they do not step; the bottom keeps the room of the tab bar. */
@@ -1458,7 +1471,7 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
             <div class="nt-in ph-call" style="display: flex; align-items: center; gap: 10px; padding: 11px 14px; border-radius: 14px; background: #FBE5EC; color: #8A1F43; font-size: 15px; font-weight: 600; line-height: 1.35"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><circle cx="9" cy="8" r="3.5"></circle><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 5.2a3.2 3.2 0 0 1 0 5.8M18.5 14.4c1.9.9 3 2.8 3 5.1"></path></svg>Call a grown-up — solve this task together.</div>
           </sc-if>
           <sc-if value="{{m.report}}" hint-placeholder-val="{{ false }}">
-            <button onClick="{{m.doReport}}" style="align-self: flex-start; height: 44px; margin: -8px 0 -6px 2px; padding: 0 8px; border-radius: 22px; font-size: 12.5px; font-weight: 500; color: #0066CC">Report a problem</button>
+            <button onClick="{{m.doReport}}" aria-label="{{m.reportName}}" style="align-self: flex-start; height: 44px; margin: -8px 0 -6px 2px; padding: 0 8px; border-radius: 22px; display: flex; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 500; color: #0066CC"><sc-if value="{{m.reportLock}}" hint-placeholder-val="{{ false }}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg></sc-if>{{m.reportCap}}</button>
           </sc-if>
           <sc-if value="{{m.isSol}}" hint-placeholder-val="{{ false }}">
             <div class="nt-in" style="align-self: stretch; margin: 4px 0; padding: 12px 14px; border-radius: 16px; background: #FFFFFF; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.08), 0 1px 3px rgba(0,0,0,0.05); font-size: 14px; line-height: 1.4">
@@ -1645,7 +1658,7 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
       <textarea rows="3" style="font: inherit; font-size: 14px; font-weight: 400; padding: 10px 12px; border: 0; border-radius: 12px; background: rgba(118,118,128,0.10); resize: none; user-select: text; -webkit-user-select: text"></textarea>
     </label>
     <span style="font-size: 11.5px; line-height: 1.35; color: #6E6E73">Up to 1000 characters. Please write no names in it, yours or anyone else’s: the report keeps it as it is written.</span>
-    <span style="font-size: 11.5px; line-height: 1.35; color: #6E6E73">If anyone is in danger now, call your country’s emergency number: don’t wait for the review.</span>
+    <sc-if value="{{rep.danger}}" hint-placeholder-val="{{ true }}"><span style="font-size: 11.5px; line-height: 1.35; color: #6E6E73">If anyone is in danger now, call your country’s emergency number: don’t wait for the review.</span></sc-if>
     <div style="display: flex; gap: 8px; justify-content: flex-end; margin-top: 4px">
       <button onClick="{{rep.cancel}}" style="height: 44px; padding: 0 16px; border-radius: 22px; font-size: 14px; font-weight: 600; color: #0071E3">Cancel</button>
       <button onClick="{{rep.send}}" aria-disabled="{{rep.sendOff}}" style="height: 44px; padding: 0 20px; border-radius: 22px; background: {{rep.sendBtn.bg}}; color: {{rep.sendBtn.fg}}; font-size: 14px; font-weight: 600">Send</button>
@@ -3289,7 +3302,7 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
     </sc-if>
     <!-- The cognitive map, a file of its own: one component laid out by the device, its data the brief's. -->
     <sc-if value="{{hs.isCog}}" hint-placeholder-val="{{ false }}">
-      <dc-import name="CognitiveMap" device="{{hs.device}}" loading="{{hs.cogLoading}}" fresh="{{hs.cogFresh}}" report="{{hs.cogReport}}" rewrite="{{hs.cogRewrite}}" reported="{{hs.cogReported}}" child="{{hs.cogChild}}" pin="{{hs.cogPin}}" start="{{hs.cogStart}}" practise="{{hs.cogPractise}}" stage="{{hs.cogStage}}" opening="{{hs.cogOpening}}" ended="{{hs.cogEnded}}" skillmap="{{hs.cogSkillMap}}" kept="{{hs.cogKept}}" keep="{{hs.cogKeep}}" none="{{hs.cogNone}}" connected="{{hs.cogConnected}}" unassessed="{{hs.cogUnassessed}}" letters="{{hs.cogLetters}}" young="{{hs.cogYoung}}" subjects="{{hs.goSubjects}}" win="{{hs.cogWin}}" hint-size="100%,760px"></dc-import>
+      <dc-import name="CognitiveMap" device="{{hs.device}}" loading="{{hs.cogLoading}}" fresh="{{hs.cogFresh}}" report="{{hs.cogReport}}" rewrite="{{hs.cogRewrite}}" reported="{{hs.cogReported}}" child="{{hs.cogChild}}" pin="{{hs.cogPin}}" start="{{hs.cogStart}}" practise="{{hs.cogPractise}}" stage="{{hs.cogStage}}" opening="{{hs.cogOpening}}" ended="{{hs.cogEnded}}" skillmap="{{hs.cogSkillMap}}" kept="{{hs.cogKept}}" keep="{{hs.cogKeep}}" none="{{hs.cogNone}}" connected="{{hs.cogConnected}}" unassessed="{{hs.cogUnassessed}}" letters="{{hs.cogLetters}}" young="{{hs.cogYoung}}" words="{{hs.cogWords}}" subjects="{{hs.goSubjects}}" win="{{hs.cogWin}}" hint-size="100%,760px"></dc-import>
     </sc-if>
     </main>
     </sc-if>
@@ -3415,7 +3428,7 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
   <div class="nt-pop ph-hpop nt-bell" role="dialog" aria-label="Notifications" style="position: absolute; z-index: 6; box-sizing: border-box; background: rgba(255,255,255,0.98); {{hs.P.bell}}">
     <sc-if value="{{hs.isPhone}}" hint-placeholder-val="{{ false }}"><button class="ib" onClick="{{hs.closePop}}" aria-label="Close" style="position: absolute; top: 8px; right: 8px; color: #6E6E73"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></sc-if>
     <div class="nt-bell-head">
-      <h2 class="nt-pop-heading">Notifications</h2>
+      <h2 class="nt-pop-heading">{{hs.bellWords.title}}</h2>
       <sc-if value="{{hs.bellAny}}" hint-placeholder-val="{{ true }}"><button class="nt-icon-only nt-bell-clear tip tip-bl" onClick="{{hs.bellClear}}" aria-label="Remove all notifications" data-tip="Remove all notifications"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="{{hs.ai.trash}}"></path></svg></button></sc-if>
     </div>
     <sc-if value="{{hs.bellAny}}" hint-placeholder-val="{{ true }}">
@@ -3457,6 +3470,21 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
         </ul>
         </sc-if>
         </sc-if>
+      </div>
+      </sc-for>
+      </sc-if>
+      <!-- A child's goal that has ended, in the owner's bell alone: whose, which area, how and when, and the way to that child's goal in Settings. -->
+      <sc-if value="{{hs.bellHasKids}}" hint-placeholder-val="{{ false }}">
+      <h3 class="nt-bell-caption">{{hs.bellWords.kids}}</h3>
+      <sc-for list="{{hs.bellKids}}" as="g" hint-placeholder-count="2">
+      <div class="nt-bell-item">
+        <span class="nt-bell-tile" data-kind="{{g.kind}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{g.icon}}"></path></svg></span>
+        <span class="nt-bell-text">
+          <b>{{g.title}}</b>
+          <span data-kind="{{g.kind}}"><span>{{g.state}}</span> <span class="nt-bell-day"><span aria-hidden="true">·</span> {{g.day}}</span></span>
+          <button class="nt-bell-read" onClick="{{g.open}}" aria-label="{{g.openName}}">{{g.openCap}}</button>
+        </span>
+        <button class="nt-icon-only nt-bell-remove" onClick="{{g.remove}}" aria-label="{{g.removeCap}}"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="{{hs.ai.close}}"></path></svg></button>
       </div>
       </sc-for>
       </sc-if>
@@ -3697,7 +3725,7 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
   <sc-if value="{{st.side}}" hint-placeholder-val="{{ true }}">
   <nav class="st-side" aria-label="Settings" tabindex="{{scrollTab}}">
     <div class="st-sidehead">
-      <h1>Settings</h1>
+      <h1>{{st.w.title}}</h1>
       <button class="ib glass st-close tip tip-bl" onClick="{{st.close}}" aria-label="Close the settings" data-tip="Close the settings"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
     </div>
     <div class="st-group">
@@ -3711,7 +3739,7 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
       <!-- Add a learner: its steps over the sky, back here on the new child's page; at three children shut, the count saying why. -->
       <button class="st-row" onClick="{{st.addRow.go}}" disabled="{{st.addRow.off}}" aria-describedby="st-add-sub" style="background: #FFFFFF; color: {{st.addRow.fg}}">
         <span class="st-tile" style="background: {{st.addRow.tile}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></span>
-        <span class="st-text"><span class="st-label">Add a learner</span><span id="st-add-sub" class="st-sub">{{st.addRow.sub}}</span></span>
+        <span class="st-text"><span class="st-label">{{st.w.add}}</span><span id="st-add-sub" class="st-sub">{{st.addRow.sub}}</span></span>
       </button>
     </div>
     <sc-for list="{{st.sideGroups}}" as="g" hint-placeholder-count="2">
@@ -3727,16 +3755,16 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
       </div>
     </sc-for>
     <!-- Connecticut's law asks a link with the word "privacy" in the settings: a quiet one under the list; the legal texts are otherwise Help's. -->
-    <button onClick="{{st.privacy}}" style="height: 44px; margin: 0 0 0 8px; padding: 0 8px; border: 0; border-radius: 22px; background: none; font-size: 15px; color: #0066CC">Privacy</button>
+    <button onClick="{{st.privacy}}" style="height: 44px; margin: 0 0 0 8px; padding: 0 8px; border: 0; border-radius: 22px; background: none; font-size: 15px; color: #0066CC">{{st.w.privacy}}</button>
   </nav>
   </sc-if>
 
   <sc-if value="{{st.detail}}" hint-placeholder-val="{{ true }}">
-  <main class="st-page" role="region" aria-label="{{st.page.title}}" tabindex="{{scrollTab}}">
+  <main class="st-page" role="region" aria-label="{{st.page.title}}" aria-busy="{{st.kid.busy}}" tabindex="{{scrollTab}}">
     <!-- The page's bar: the way back on the phone, its title, and Save on a profile's page, which sends only what changed. -->
     <header class="st-bar">
       <sc-if value="{{st.back}}" hint-placeholder-val="{{ false }}">
-        <button class="st-back" onClick="{{st.toRoot}}"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>Settings</button>
+        <button class="st-back" onClick="{{st.toRoot}}"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>{{st.backCap}}</button>
       </sc-if>
       <h2>{{st.page.title}}</h2>
       <sc-if value="{{st.page.save}}" hint-placeholder-val="{{ false }}">
@@ -3811,6 +3839,40 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
           <sc-if value="{{g.foot}}" hint-placeholder-val="{{ true }}"><p class="st-foot">{{g.foot}}</p></sc-if>
         </section>
       </sc-for>
+      <!-- A child's learning, for the grown-up: the goal for the tutor, what the child solved with why each task was given and the mistakes that repeat, and the levels of the modules that have several. While its data are read, shapes of its rows; not read, the failure and Try again in their place; none yet, a line that says so. -->
+      <sc-if value="{{st.kid.on}}" hint-placeholder-val="{{ false }}">
+      <div class="st-kid">
+        <sc-if value="{{st.kid.busy}}" hint-placeholder-val="{{ false }}">
+          <span role="status" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap">{{st.kid.reading}}</span>
+          <sc-for list="{{st.kid.shapes}}" as="g" hint-placeholder-count="2"><section class="st-sec" aria-hidden="true"><sc-if value="{{g.head}}" hint-placeholder-val="{{ true }}"><h3 class="st-head">{{g.head}}</h3></sc-if><div class="st-group"><sc-for list="{{g.rows}}" as="w" hint-placeholder-count="3"><div class="st-row" style="min-height: {{g.h}}px"><span class="st-text" style="gap: 9px"><i class="st-gsk" style="width: {{w}}"></i><i class="st-gsk" style="width: 38%; height: 11px"></i></span></div></sc-for></div></section></sc-for>
+        </sc-if>
+        <sc-if value="{{st.kid.failed}}" hint-placeholder-val="{{ false }}"><div class="st-group st-fail"><p role="alert">{{st.kid.failLine}}</p><button onClick="{{st.kid.retry}}">{{st.kid.retryCap}}</button></div></sc-if>
+        <sc-if value="{{st.kid.none}}" hint-placeholder-val="{{ false }}"><div class="st-group st-none"><b>{{st.kid.noneTitle}}</b><span>{{st.kid.noneLine}}</span></div></sc-if>
+        <sc-for list="{{st.kid.secs}}" as="g" hint-placeholder-count="2">
+          <section class="st-sec">
+            <sc-if value="{{g.head}}" hint-placeholder-val="{{ true }}"><h3 class="st-head">{{g.head}}</h3></sc-if>
+            <div class="st-group" role="{{g.role}}" aria-label="{{g.label}}"><sc-for list="{{g.rows}}" as="r" hint-placeholder-count="3">
+              <sc-if value="{{r.isRow}}" hint-placeholder-val="{{ true }}"><div class="st-row">
+                <span class="st-text"><span class="st-what">{{r.label}}</span><sc-if value="{{r.sub}}" hint-placeholder-val="{{ true }}"><span class="st-sub">{{r.sub}}<sc-if value="{{r.how}}" hint-placeholder-val="{{ true }}"> · <span style="font-weight: 600; color: {{r.howFg}}">{{r.how}}</span></sc-if></span></sc-if><sc-if value="{{r.why}}" hint-placeholder-val="{{ true }}"><span class="st-sub" style="color: #3A3A3C">{{r.why}}</span></sc-if><sc-if value="{{r.grown}}" hint-placeholder-val="{{ false }}"><span class="st-mark"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><circle cx="8" cy="15.5" r="4"></circle><path d="M10.9 12.6L20 3.5M16.5 7l3 3"></path></svg>{{r.grown}}</span></sc-if></span>
+                <sc-if value="{{r.end}}" hint-placeholder-val="{{ true }}"><span class="st-end" style="color: {{r.endFg}}">{{r.end}}</span></sc-if>
+              </div></sc-if>
+              <sc-if value="{{r.isOpen}}" hint-placeholder-val="{{ false }}"><button class="st-row" aria-haspopup="dialog" onClick="{{r.go}}">
+                <span class="st-text"><span class="st-what">{{r.label}}</span><sc-if value="{{r.sub}}" hint-placeholder-val="{{ true }}"><span class="st-sub">{{r.sub}}<sc-if value="{{r.how}}" hint-placeholder-val="{{ true }}"> · <span style="font-weight: 600; color: {{r.howFg}}">{{r.how}}</span></sc-if></span></sc-if><sc-if value="{{r.why}}" hint-placeholder-val="{{ true }}"><span class="st-sub" style="color: #3A3A3C">{{r.why}}</span></sc-if><sc-if value="{{r.grown}}" hint-placeholder-val="{{ false }}"><span class="st-mark"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><circle cx="8" cy="15.5" r="4"></circle><path d="M10.9 12.6L20 3.5M16.5 7l3 3"></path></svg>{{r.grown}}</span></sc-if></span>
+                <sc-if value="{{r.end}}" hint-placeholder-val="{{ true }}"><span class="st-end" style="color: {{r.endFg}}">{{r.end}}</span></sc-if>
+                <span class="st-chev"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></span>
+              </button></sc-if>
+              <sc-if value="{{r.isPick}}" hint-placeholder-val="{{ false }}"><button class="st-row" role="radio" aria-checked="{{r.on}}" aria-disabled="{{r.off}}" onClick="{{r.go}}" style="color: {{r.fg}}">
+                <span class="st-text"><span class="st-what">{{r.label}}</span><sc-if value="{{r.sub}}" hint-placeholder-val="{{ true }}"><span class="st-sub">{{r.sub}}<sc-if value="{{r.how}}" hint-placeholder-val="{{ true }}"> · <span style="font-weight: 600; color: {{r.howFg}}">{{r.how}}</span></sc-if></span></sc-if><sc-if value="{{r.why}}" hint-placeholder-val="{{ true }}"><span class="st-sub" style="color: #3A3A3C">{{r.why}}</span></sc-if><sc-if value="{{r.grown}}" hint-placeholder-val="{{ false }}"><span class="st-mark"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><circle cx="8" cy="15.5" r="4"></circle><path d="M10.9 12.6L20 3.5M16.5 7l3 3"></path></svg>{{r.grown}}</span></sc-if></span>
+                <sc-if value="{{r.end}}" hint-placeholder-val="{{ true }}"><span class="st-end" style="color: {{r.endFg}}">{{r.end}}</span></sc-if>
+                <span class="st-tick" style="visibility: {{r.tickVis}}"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>
+              </button></sc-if>
+              <sc-if value="{{r.isMore}}" hint-placeholder-val="{{ false }}"><button class="st-row st-action" onClick="{{r.go}}" style="color: #0066CC">{{r.label}}</button></sc-if>
+            </sc-for></div>
+            <sc-if value="{{g.foot}}" hint-placeholder-val="{{ true }}"><p class="st-foot">{{g.foot}}</p></sc-if>
+          </section>
+        </sc-for>
+      </div>
+      </sc-if>
     </div>
   </main>
   </sc-if>
@@ -3823,6 +3885,17 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
       <button onClick="{{st.ask.save}}" style="height: 44px; border-radius: 22px; background: #0071E3; color: #FFFFFF; font-size: 15px; font-weight: 600">Save</button>
       <button onClick="{{st.ask.drop}}" style="margin-top: 8px; height: 44px; border-radius: 22px; background: rgba(120,120,128,0.12); color: #C93400; font-size: 15px; font-weight: 600">Don’t Save</button>
       <button onClick="{{st.ask.cancel}}" style="margin-top: 8px; height: 44px; border-radius: 22px; background: rgba(120,120,128,0.12); color: #1D1D1F; font-size: 15px; font-weight: 500">Cancel</button>
+    </div>
+  </div>
+  </sc-if>
+  <!-- The window of a row of a child's page: a mistake that repeats with what helps, why a task was given, or a module's level with Easier and Harder. -->
+  <sc-if value="{{st.kidWin.on}}" hint-placeholder-val="{{ false }}">
+  <div style="position: absolute; inset: 0; z-index: 30; background: rgba(0,0,0,0.28); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center; padding: 16px">
+    <div role="dialog" aria-modal="true" aria-labelledby="st-kid-title" style="box-sizing: border-box; width: 360px; max-width: 100%; max-height: 100%; overflow-y: auto; padding: 22px 20px 16px; border-radius: 28px; background: #FAF9F6; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.08), 0 20px 60px rgba(0,0,0,0.22); display: flex; flex-direction: column; align-items: stretch">
+      <h2 id="st-kid-title" style="margin: 0; font-size: 18px; font-weight: 700; line-height: 1.3; text-align: center">{{st.kidWin.title}}</h2>
+      <p style="margin: 4px 0 0; font-size: 13px; line-height: 1.35; text-align: center; color: #6E6E73">{{st.kidWin.sub}}</p>
+      <sc-for list="{{st.kidWin.parts}}" as="p" hint-placeholder-count="2"><div style="margin-top: 14px"><sc-if value="{{p.head}}" hint-placeholder-val="{{ true }}"><div style="font-size: 13px; font-weight: 600; line-height: 1.35; color: #6E6E73">{{p.head}}</div></sc-if><p style="margin: 2px 0 0; font-size: 15px; line-height: 1.4">{{p.text}}</p></div></sc-for>
+      <div style="margin-top: 18px; display: flex; flex-direction: column; gap: 8px"><sc-for list="{{st.kidWin.btns}}" as="b" hint-placeholder-count="1"><button onClick="{{b.go}}" style="min-height: 44px; padding: 6px 12px; border-radius: 22px; background: {{b.bg}}; color: {{b.fg}}; font-size: 15px; font-weight: {{b.fw}}">{{b.cap}}</button></sc-for></div>
     </div>
   </div>
   </sc-if>
@@ -4712,6 +4785,59 @@ const dbgUsd = (x) => '$' + (x < 0.01 ? x.toFixed(5) : x.toFixed(4));
 const dbgNum = (n) => n.toLocaleString('en-US');
 
 // Settings (RUN.md, T305): a profile's choices as a new profile has them, and the glyphs of the rows' tiles, drawn white on their colour.
+// A child's learning in Settings, for the grown-up, in the device's language: the words of its pages. Why a task was given is the reason
+// code of its choice, in words; a mistake's own words are the module's trap, description and advice.
+const KID_WORDS = {
+  en: {
+    side: { title: 'Settings', add: 'Add a learner', privacy: 'Privacy', device: (d) => 'This ' + d, language: 'Language', english: 'English', key: 'Own AI key', off: 'Off', on: 'On', account: 'Account', own: 'Your profile', learner: 'Learner', waits: 'Learner · waits for their own consent', full: CHILDREN_FULL, kids: 'A child or a teen' },
+    group: 'Learning', goal: 'Goal for the tutor', work: 'Tasks and mistakes', level: 'Level of the tasks', noGoal: 'None',
+    even: 'No goal', evenSub: 'The tutor leads every subject evenly', of: (n) => n + ' of 100', until: ' · until 3 January', full: 'Mastered: there is nothing to lead to here now',
+    goalFoot: (n) => 'The tutor gives tasks of this area first, in every subject, for a month at most. Few master an area in a month: when the month ends, the goal can be set again. ' + n + ' sees the goal and how it ended.',
+    saving: 'Saving the goal…', reading: 'Loading', fail: 'No connection.', retry: 'Try again',
+    noneT: 'Nothing solved yet', noneL: (n) => 'What ' + n + ' solves will be here, with why each task was given.',
+    traps: 'Repeating mistakes', noTraps: 'No mistake has repeated yet', tasks: (n) => (n === 1 ? '1 task' : n + ' tasks'), last: 'last on ', helps: 'What helps', done: 'Done', trapTitle: 'A mistake that repeats',
+    unsolved: 'A task, not solved', topic: 'The topic of a task is named once it is solved: before that, it could give the solution away.', earlier: 'Show earlier', lesson: 'Lesson: ',
+    mod: 'Olympiad Maths, grade 1', whyT: 'Why this task', whyRow: 'Why: ',
+    ends: { reached: 'Reached', nothing: 'Removed: nothing is left to do', month: 'Removed: a month passed', removed: 'Removed' },
+    how: { ok: 'solved at once', ok1: 'solved, 1 mistake', ok2: 'solved, 2 mistakes', going: 'being solved now', left: 'left' }, grown: 'With grown-up mode: does not count',
+    why: { fresh: ['a new topic', 'Comet has not had this topic yet, and what it builds on is ready.'], fix: ['practice after a mistake', 'The task before it on this topic went wrong, so the tutor gave one more on the same topic.'],
+      rev: ['time to review', 'Comet had mastered this topic, and its day to review has come.'], goal: ['towards the goal', 'You set a goal for the tutor, and this topic leads to it.'], pick: ['the topic was chosen on the map', 'The topic was chosen by hand, not by the tutor.'], less: ['the lesson was chosen', 'The lesson was opened from the list of lessons.'] },
+    days: {}, day: ['Today', '2 December'], areas: {}, newGoal: 'Set a new goal', newGoalFor: (n) => 'Set a new goal for ' + n, removeEnd: (n, a) => 'Remove the notification of ' + n + '’s goal “' + a + '”',
+    bell: { title: 'Notifications', kids: 'Children’s goals' }, report: 'Report a problem', reportPin: 'Report a problem, behind the PIN',
+    levelNow: 'Now: ', levelBy: 'set by a grown-up on 28 November', levelFoot: (n) => 'The program moves the level by itself, by the answers. If the tasks are clearly too easy or too hard, move it one step. ' + n + ' sees that a grown-up set it, and when.', easier: 'Easier: ', harder: 'Harder: ', cancel: 'Cancel', savingLevel: 'Setting the level…',
+    oneFoot: (n) => 'Too easy or too hard? Each grade is a subject of its own: connect another one on the page Subjects of ' + n + '’s profile.',
+    bands: ['Grades 1–2', 'Grades 3–4', 'Grades 5–6'], skills: { fig: 'How many triangles or squares', num: 'Pyramids, magic figures, targets', bal: 'Which is heavier', gap: 'Posts and gaps', les: 'Find it by its signs' },
+    trap: [['Counts only the small pieces that the lines cut, and none of the figures made of several pieces, the whole figure among them.', 'Big figures count too. Look for the ones made of small pieces.', 3, '2 December'],
+      ['Lands one place, step or thing too far or too short. Counts the starting day, hour or square as a step, gives every post of a line a gap, or misses or adds one when counting on.', 'Count again slowly, one step at a time. Does the start count?', 2, '29 November']] },
+  ru: {
+    side: { title: 'Настройки', add: 'Добавить ученика', privacy: 'Конфиденциальность', device: (d) => (d === 'phone' ? 'Этот телефон' : 'Этот ' + d), language: 'Язык', english: 'Русский', key: 'Свой ключ ИИ', off: 'Нет', on: 'Есть', account: 'Аккаунт', own: 'Ваш профиль', learner: 'Ученик', waits: 'Ученик · ждёт своего согласия', full: 'Детей трое из трёх. Чтобы добавить ещё, удалите профиль в Настройках.', kids: 'Ребёнок или подросток' },
+    group: 'Учёба', goal: 'Цель для наставника', work: 'Задачи и ошибки', level: 'Уровень задач', noGoal: 'Нет',
+    even: 'Без цели', evenSub: 'Наставник ведёт все предметы поровну', of: (n) => n + ' из 100', until: ' · до 3 января', full: 'Освоено: сейчас вести здесь не к чему',
+    goalFoot: (n) => 'Наставник сначала даёт задачи этой области, по всем предметам, не дольше месяца. За месяц область осваивают немногие: когда он кончится, цель можно поставить снова. ' + n + ' видит цель и чем она закончилась.',
+    saving: 'Сохраняем цель…', reading: 'Загрузка', fail: 'Нет связи.', retry: 'Попробовать снова',
+    noneT: 'Решённых задач пока нет', noneL: (n) => 'Здесь будет то, что решает ' + n + ', и почему дана каждая задача.',
+    traps: 'Повторяющиеся ошибки', noTraps: 'Повторяющихся ошибок пока нет', tasks: (n) => n + (n === 1 ? ' задача' : ' задачи'), last: 'последний раз ', helps: 'Что поможет', done: 'Готово', trapTitle: 'Ошибка повторяется',
+    unsolved: 'Задача, не решена', topic: 'Тема названа только у решённых задач: раньше она могла бы подсказать решение.', earlier: 'Показать более ранние', lesson: 'Урок: ',
+    mod: 'Олимпиадная математика, 1 класс', whyT: 'Почему эта задача', whyRow: 'Почему: ',
+    ends: { reached: 'Достигнута', nothing: 'Снята: делать больше нечего', month: 'Снята: прошёл месяц', removed: 'Снята' },
+    how: { ok: 'решена сразу', ok1: 'решена, 1 ошибка', ok2: 'решена, 2 ошибки', going: 'решается сейчас', left: 'оставлена' }, grown: 'Со взрослым режимом: не в счёт',
+    why: { fresh: ['новая тема', 'Этой темы ещё не было, а то, на чём она стоит, готово.'], fix: ['закрепить после ошибки', 'В прошлой задаче на эту тему была ошибка, и наставник дал ещё одну на неё же.'],
+      rev: ['пора повторить', 'Тема уже была освоена, и подошёл день её повторить.'], goal: ['к цели', 'Вы поставили цель для наставника, и эта тема ведёт к ней.'], pick: ['тему выбрали на карте', 'Тему выбрали вручную, а не наставник.'], less: ['урок выбрали', 'Урок открыли из списка уроков.'] },
+    days: { '30 November': '30 ноября', '24 November': '24 ноября' }, day: ['Сегодня', '2 декабря'],
+    areas: { 'Numbers and counting': 'Числа и счёт', 'Logic and reasoning': 'Логика и рассуждения', 'Space and shapes': 'Пространство и фигуры', 'Language and speech': 'Язык и речь', Strategy: 'Стратегия', Creativity: 'Творчество' },
+    newGoal: 'Поставить новую цель', newGoalFor: (n) => 'Поставить новую цель: ' + n, removeEnd: (n, a) => 'Убрать уведомление: ' + n + ', цель «' + a + '»',
+    bell: { title: 'Уведомления', kids: 'Цели детей' }, report: 'Сообщить о проблеме', reportPin: 'Сообщить о проблеме, по PIN',
+    levelNow: 'Сейчас: ', levelBy: 'поставлен взрослым 28 ноября', levelFoot: (n) => 'Программа сама меняет уровень по ответам. Если задачи явно слишком лёгкие или трудные, сдвиньте его на шаг. ' + n + ' видит, что уровень поставил взрослый и когда.', easier: 'Легче: ', harder: 'Труднее: ', cancel: 'Отмена', savingLevel: 'Меняем уровень…',
+    oneFoot: (n) => 'Слишком легко или трудно? Каждый класс — отдельный предмет: подключите другой на странице «Предметы» в профиле ' + n + '.',
+    bands: ['1–2 класс', '3–4 класс', '5–6 класс'], skills: { fig: 'Сколько треугольников или квадратов', num: 'Пирамиды, магические фигуры, мишени', bal: 'Что тяжелее', gap: 'Столбы и промежутки', les: 'Найди по признакам' },
+    trap: [['Считает только маленькие части, на которые режут линии, и не считает фигуры из нескольких частей, в том числе всю фигуру.', 'Большие фигуры тоже считаются. Найди фигуры из маленьких частей.', 3, '2 декабря'],
+      ['Попадает на одно место, шаг или предмет дальше или ближе, чем нужно. Считает шагом начальный день, час или клетку, даёт каждому столбу линии по промежутку или при счёте дальше теряет либо добавляет один.', 'Посчитай ещё раз медленно, шаг за шагом. Считается ли начало?', 2, '29 ноября']] }
+};
+// The areas a goal may name, with the synthetic child's level in each, and the attempts of the page, newest first: the skill the words name — none
+// while the task is not solved —, how it closed, why it was given, its time; grown, that grown-up mode acted on it.
+const KID_AREAS = [['Logic and reasoning', 75], ['Numbers and counting', 82], ['Space and shapes', 64], ['Language and speech', 100], ['Strategy', 58], ['Creativity', 61]];
+const KID_WORK = [[{ how: 'going', why: 'fix', at: '16:20' }, { sk: 'fig', how: 'ok2', why: 'goal', at: '16:05' }, { sk: 'num', how: 'ok', why: 'fresh', at: '15:52' }],
+  [{ sk: 'bal', how: 'ok', why: 'rev', at: '17:31', grown: true }, { how: 'left', why: 'pick', at: '17:20' }, { sk: 'gap', how: 'ok1', why: 'goal', at: '17:08' }, { les: 'les', sk: 'les', how: 'ok', why: 'less', at: '16:45' }]];
 const ST_FORM = { lang: 'en', hints: 'where', tap: false, voice: true, speed: 'normal', keep: false };
 const ST_ICON = {
   device: 'M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM11 18h2',
@@ -6820,7 +6946,7 @@ class Component extends DCLogic {
     const dot = (on) => ({ ring: on ? 'none' : 'inset 0 0 0 1.5px #C7C7CC', dot: on ? '#0071E3' : '#FFFFFF' }), none = s.reportKind == null;
     return {
       // A message of the conversation by its id, or the cognitive map's letter by its key, with its words.
-      open: s.report != null, words: typeof s.report === 'string' ? s.reportWords : s.report != null ? (s.chat.find((m) => m.id === s.report) || {}).text || '' : '',
+      open: s.report != null, danger: !this.isChild(s), words: typeof s.report === 'string' ? s.reportWords : s.report != null ? (s.chat.find((m) => m.id === s.report) || {}).text || '' : '',
       cancel: () => this.setState({ report: null, reportKind: null, reportErr: false }), send: this.reportSend,
       kinds: REPORT_KINDS.map((t, i) => ({ t, on: s.reportKind === i, ...dot(s.reportKind === i), pick: () => this.setState({ reportKind: i, reportErr: false }) })),
       err: s.reportErr && none, sendOff: none, sendBtn: { bg: none ? 'rgba(118,118,128,0.16)' : '#0071E3', fg: none ? '#6E6E73' : '#FFFFFF' },
@@ -7247,7 +7373,7 @@ class Component extends DCLogic {
       // or with subjects none of which is on the map; a module with a skill not assessed;
       // the tutor's letter on Portrait, which app does not build yet; a profile of 17 days, younger than the window of the indicators.
       isCog: s.screen === 'cog', device: PH ? 'phone' : this.props.device, cogLoading: !!s.cogLoading, cogFresh: !!s.cogFresh, cogNone: !!s.cogNone, cogConnected: !!s.cogConnected, cogUnassessed: !!s.cogUnassessed, cogLetters: !!s.cogLetters, cogYoung: !!s.cogYoung, cogWin: this.props.device === 'desktop', cogReport: this.cogReport, cogRewrite: this.cogRewrite, cogReported: !!s.reported['portrait-' + (s.cogLetter || 0)],
-      cogChild: child, cogPin: this.cogPin, cogStart: this.cogStart, cogPractise: this.cogPractise,
+      cogChild: child, cogWords: s.helpLang || 'en', cogPin: this.cogPin, cogStart: this.cogStart, cogPractise: this.cogPractise,
       // How many of the four modules of the tab Skills are connected, by the board's switch alone; the filter's modules, kept on the device.
       cogStage: s.cogStage || 4, cogOpening: this.cogOpening, cogEnded: this.cogEnded, cogSkillMap: this.cogSkillMap, cogKept: s.cogKept || null, cogKeep: this.cogKeep,
       ...this.lessonsVals(s),
@@ -7297,10 +7423,17 @@ class Component extends DCLogic {
             earlier: earlier.map((e) => ({ state: GOAL_END[e.how], when: e.day + ', ' + e.time })),
             removeCap: 'Remove the notifications of the goal “' + area + '”', remove: () => drop(keys, keys.length > 1) };
         });
-        const all = docs.concat(lines);
+        // The ends of the children's goals, in the owner's bell alone: a line each, with no fold, the way to the child's goal in Settings.
+        const kw = KID_WORDS[s.helpLang || 'en'], kids = (kidHere ? [] : s.kidEnds || []).filter((e) => !gone.includes(e.key)).map((e) => {
+          const p = this.profilesNow().find((x) => x.name === e.who), area = kw.areas[e.area] || e.area;
+          return { keys: [e.key], kind: e.how === 'reached' ? 'reached' : 'ended', icon: e.how === 'reached' ? GOAL_TICK : GOAL_ICON, title: e.who + ' · ' + area, state: kw.ends[e.how], day: kw.days[e.day] || e.day,
+            openCap: kw.newGoal, openName: kw.newGoalFor(e.who), open: () => this.setState({ ...SHUT, screen: 'settings', stFrom: s.screen, stRoot: false, stPage: 'goal', stWho: p.id, stDone: false, kidRows: true, kidGoal: null }),
+            removeCap: kw.removeEnd(e.who, area), remove: () => drop([e.key], false) };
+        });
+        const all = docs.concat(lines, kids);
         // A red dot while a line holds what is not yet seen; the bell opened, every line there is seen.
         const unseen = all.filter((n) => n.keys.some((k) => !seen.includes(k))).length;
-        return { bellDocs: docs, bellHasDocs: docs.length > 0, bellGoals: lines, bellHasGoals: lines.length > 0, bellAny: all.length > 0, bellNone: all.length === 0,
+        return { bellDocs: docs, bellHasDocs: docs.length > 0, bellGoals: lines, bellHasGoals: lines.length > 0, bellKids: kids, bellHasKids: kids.length > 0, bellWords: kw.bell, bellAny: all.length > 0, bellNone: all.length === 0,
           bellNew: unseen > 0, bellAria: unseen ? unseen + ' new' : '', bellClear: () => drop(all.flatMap((n) => n.keys), true),
           bellUndo: !!s.bellUndo, bellUndoLine: s.bellUndo && s.bellUndo.many ? 'Notifications removed' : 'Notification removed',
           bellBack: () => { const back = s.bellUndo ? s.bellUndo.keys : []; this.setState({ bellGone: gone.filter((k) => !back.includes(k)), bellUndo: null }); } };
@@ -7328,7 +7461,7 @@ class Component extends DCLogic {
       })(),
       quotaOpen: !!s.quotaOpen, toggleQuota: tog('quotaOpen'),
       grownOpen: !!s.grownOpen, bellOpen: !!s.bellOpen, tutorOpen: !!s.chatOpen, modsOpen: !!s.modsOpen,
-      toggleGrown: tog('grownOpen'), toggleAccount: tog('switchOpen'), toggleBell: () => (this.setState({ bellSeen: ['privacy-3'].concat(this.goalEnds(s).map((e) => e.key)) }), tog('bellOpen')()), toggleHelp: tog('helpOpen'), togglePages: tog('pagesOpen'), pageCount: 2, pageCountWords: '2 pages',
+      toggleGrown: tog('grownOpen'), toggleAccount: tog('switchOpen'), toggleBell: () => (this.setState({ bellSeen: ['privacy-3'].concat(this.goalEnds(s).concat(s.kidEnds || []).map((e) => e.key)) }), tog('bellOpen')()), toggleHelp: tog('helpOpen'), togglePages: tog('pagesOpen'), pageCount: 2, pageCountWords: '2 pages',
       toggleMods: tog('modsOpen'), toggleTutor: () => (this.state.chatOpen ? this.closeChat() : (this.setState({ ...SHUT }), this.openChat())),
       meCap: kidHere ? 'Learner' : 'Your profile',
       // A teen who agreed in their own profile withdraws the consent from its menu, with no PIN.
@@ -7548,28 +7681,66 @@ class Component extends DCLogic {
           about] };
       })()
     };
+    // The pages of a child's learning: their rows are kid's, so the page itself has no groups; the rows that lead to them stand on the
+    // child's page by the board's switch kidRows until the author approves them.
+    const kid = this.kidPage(s, sp, who), inner = kid.page.on, kidSide = kid.words.side;
+    if (inner) pages[sp] = { title: kid.title, groups: [] };
+    if (child && s.kidRows) pages.profile.groups.splice(1, 0, g(kid.words.group, kid.rows.map(([l, v, id]) => nav(l, v, open(id))), kid.foot));
     const page = { save: false, isProfile: false, name: '', sub: '', grad: '', glyph: '', ...(sp === 'profile' && offPage ? offPage : pages[sp] || pages.profile) }, root = PH && s.stRoot !== false;
     return {
-      on: s.screen === 'settings', side: !PH || root, detail: !root, back: PH,
+      on: s.screen === 'settings', side: !PH || root, detail: !root, back: PH || inner, backCap: inner ? kid.back : kidSide.title, w: kidSide, kid: kid.page, kidWin: kid.win,
       close: leave({ kind: 'close' }),
-      toRoot: leave({ kind: 'root' }),
+      toRoot: inner ? open('profile') : leave({ kind: 'root' }),
       ask: { on: !!s.stAsk, line: 'The changes to ' + (who.owner ? 'your profile' : who.name + '’s profile') + ' are not saved yet.',
         save: () => { this.setState({ stSaved: { ...(this.state.stSaved || {}), [who.id]: form }, stForm: { ...(this.state.stForm || {}), [who.id]: {} }, hintMode: who.id === mine.id ? form.hints : this.state.hintMode }); goTo(this.state.stAsk); },
         drop: () => { this.setState({ stForm: { ...(this.state.stForm || {}), [who.id]: {} } }); goTo(this.state.stAsk); },
         cancel: () => this.setState({ stAsk: null }) },
       privacy: () => this.setState({ legal: 'privacy' }),
       // "Add a learner" under the profiles; at three children shut, with the count's line.
-      addRow: { off: full, sub: full ? CHILDREN_FULL : 'A child or a teen', fg: full ? '#8E8E93' : '#0071E3', tile: full ? '#AEAEB2' : '#0071E3',
+      addRow: { off: full, sub: full ? kidSide.full : kidSide.kids, fg: full ? '#8E8E93' : '#0071E3', tile: full ? '#AEAEB2' : '#0071E3',
         go: () => (full ? null : this.startAdd('settings')) },
-      profiles: all.map((p) => ({ name: p.name, grad: AV(p.avatar).grad, glyph: AV(p.avatar).glyph, sub: kidSub(p),
-        aria: p.name + (p.owner ? ', your profile' : ''), open: open('profile', p.id), ...sel(sp === 'profile' && p.id === who.id) })),
+      profiles: all.map((p) => ({ name: p.name, grad: AV(p.avatar).grad, glyph: AV(p.avatar).glyph, sub: p.owner ? kidSide.own : p.off ? kidSub(p) : p.own ? kidSide.waits : kidSide.learner,
+        aria: p.name + (p.owner ? ', your profile' : ''), open: open('profile', p.id), ...sel((sp === 'profile' || inner) && p.id === who.id) })),
       sideGroups: [
-        { rows: [['device', 'This ' + dev, '', ST_ICON.device, '#8E8E93'], ['language', 'Language', 'English', ST_ICON.globe, '#0A84FF'], ['key', 'Own AI key', s.stKeyOn ? 'On' : 'Off', ST_ICON.key, '#FF9500']]
+        { rows: [['device', kidSide.device(dev), '', ST_ICON.device, '#8E8E93'], ['language', kidSide.language, kidSide.english, ST_ICON.globe, '#0A84FF'], ['key', kidSide.key, s.stKeyOn ? kidSide.on : kidSide.off, ST_ICON.key, '#FF9500']]
           .map(([id, label, value, icon, tile]) => ({ label, value, icon, tile, open: open(id), ...sel(sp === id) })) },
-        { rows: [{ label: 'Account', value: '', icon: ST_ICON.person, tile: '#5856D6', open: open('account'), ...sel(sp === 'account') }] }
+        { rows: [{ label: kidSide.account, value: '', icon: ST_ICON.person, tile: '#5856D6', open: open('account'), ...sel(sp === 'account') }] }
       ],
       page, saveOff: !dirty, saveFg: dirty ? '#0071E3' : '#AEAEB2', saveCap: s.stDone && !dirty ? 'Saved' : 'Save',
       save: () => { if (dirty) this.setState({ stSaved: { ...(this.state.stSaved || {}), [who.id]: form }, stForm: { ...(this.state.stForm || {}), [who.id]: {} }, stDone: true, hintMode: who.id === mine.id ? form.hints : this.state.hintMode }); }
+    };
+  }
+
+  // A child's learning in Settings (kidPage): the goal, the tasks with the mistakes that repeat, and the levels. kidLoad, a state's own, is
+  // the reading, its failure or nothing solved yet; kidWhy, the variant in which a row opens why its task was given; kidLevels, a module of several levels.
+  kidPage(s, sp, who) {
+    const w = KID_WORDS[s.helpLang || 'en'], on = /^(goal|work|level)$/.test(sp), load = s.kidLoad || '';
+    const R = { isRow: false, isOpen: false, isPick: false, isMore: false, off: undefined, sub: '', why: '', grown: '', how: '', howFg: '#6E6E73', end: '', endFg: '#6E6E73', fg: '#1D1D1F' };
+    const win = (kidWin) => () => this.setState({ kidWin }), goal = s.kidGoal === undefined ? 'Strategy' : s.kidGoal;
+    const setGoal = (g) => () => (g === goal ? null : this.acctReq(w.saving, () => ({ kidGoal: g })));
+    const sec = (head, rows, foot, role, label) => ({ head: head || '', rows, foot: foot || '', role, label });
+    const pages = {
+      goal: () => [sec('', [{ ...R, isPick: true, label: w.even, sub: w.evenSub, on: !goal, tickVis: goal ? 'hidden' : 'visible', go: setGoal(null) }].concat(KID_AREAS.map(([a, n]) => {
+        const off = n === 100, cur = a === goal;
+        return { ...R, isPick: true, label: w.areas[a] || a, sub: off ? w.full : w.of(n) + (cur ? w.until : ''), on: cur, off: off || undefined, fg: off ? '#6E6E73' : R.fg, tickVis: cur ? 'visible' : 'hidden', go: off ? () => {} : setGoal(a) };
+      })), w.goalFoot(who.name), 'radiogroup', w.goal)],
+      work: () => [sec(w.traps, s.kidNoTraps ? [{ ...R, isRow: true, label: w.noTraps }] : w.trap.map(([t, , n, d], i) => ({ ...R, isOpen: true, label: t, sub: w.tasks(n) + ' · ' + w.last + d, go: win({ trap: i }) })))].concat(
+        KID_WORK.map((day, i) => sec(w.day[i], day.map((a) => ({ ...R, isRow: !s.kidWhy, isOpen: !!s.kidWhy, label: a.les ? w.lesson + w.skills[a.les] : a.sk ? w.skills[a.sk] : w.unsolved, sub: a.at, how: w.how[a.how], howFg: /^ok/.test(a.how) ? '#1E7B34' : '#6E6E73',
+          why: s.kidWhy ? '' : w.whyRow + w.why[a.why][0], grown: a.grown ? w.grown : '', go: win({ why: a.why }) })).concat(i ? [{ ...R, isMore: true, label: w.earlier, go: () => {} }] : []), i ? w.topic : ''))),
+      level: () => [sec('', [{ ...R, isOpen: true, label: 'Olympiad maths 1–6', sub: w.levelBy, end: w.bands[s.kidBand ?? 1], go: win({ level: true }) }], w.levelFoot(who.name))]
+    };
+    const ready = on && !load, k = s.kidWin, shut = () => this.setState({ kidWin: null }), blue = { bg: '#0071E3', fg: '#FFFFFF', fw: 600 }, plain = { bg: 'rgba(120,120,128,0.12)', fg: '#1D1D1F', fw: 500 };
+    const b = s.kidBand ?? 1, move = (n) => () => { this.setState({ kidWin: null }); this.acctReq(w.savingLevel, () => ({ kidBand: n })); };
+    const t = k && k.trap != null ? w.trap[k.trap] : null;
+    return {
+      title: { goal: w.goal, work: w.work, level: w.level }[sp] || '', back: who.name, words: w,
+      rows: [[w.goal, goal ? w.areas[goal] || goal : w.noGoal, 'goal'], [w.work, '', 'work']].concat(s.kidLevels ? [[w.level, '', 'level']] : []), foot: s.kidLevels ? '' : w.oneFoot(who.name),
+      page: { on, busy: load === 'busy' || undefined, reading: w.reading, failed: load === 'failed', failLine: w.fail, retryCap: w.retry, retry: () => { this.setState({ kidLoad: 'busy' }); this.later(() => this.setState({ kidLoad: '' }), 700); },
+        none: load === 'none', noneTitle: w.noneT, noneLine: w.noneL(who.name), secs: ready ? pages[sp]() : [],
+        shapes: load !== 'busy' ? [] : sp === 'goal' ? [{ head: '', h: 59, rows: ['34%', '52%', '58%', '46%', '50%', '30%', '36%'] }] : [{ head: w.traps, h: 80, rows: ['88%', '80%'] }, { head: w.day[0], h: 78, rows: ['46%', '70%', '62%'] }] },
+      win: !k ? { on: false } : { on: true, title: t ? w.trapTitle : k.why ? w.whyT : 'Olympiad maths 1–6', sub: t ? w.tasks(t[2]) + ' · ' + w.last + t[3] : k.why ? w.mod : w.levelNow + w.bands[b],
+        parts: t ? [{ head: '', text: t[0] }, { head: w.helps, text: t[1] }] : k.why ? [{ head: '', text: w.why[k.why][1] }] : [],
+        btns: k.level ? [b > 0 && { cap: w.easier + w.bands[b - 1], go: move(b - 1), ...blue }, b < 2 && { cap: w.harder + w.bands[b + 1], go: move(b + 1), ...blue }, { cap: w.cancel, go: shut, ...plain }].filter(Boolean) : [{ cap: w.done, go: shut, ...blue }] }
     };
   }
 
@@ -7702,13 +7873,14 @@ class Component extends DCLogic {
         if (next.length < 4) return this.setState({ grownPin: next, grownMiss: false });
         if (pad === 'set') return this.setState({ grownPad: 'again', grownFirst: next, grownPin: '', grownMiss: false });
         if (pad === 'again' && next !== s.grownFirst) return this.setState({ grownPad: 'set', grownFirst: '', grownPin: '', grownMiss: true });
+        if (pad === 'report') return this.setState({ grownPad: null, grownPin: '', report: s.reportFor, reportKind: null, reportErr: false });
         if (pad === 'enter' && next !== '5555') return this.setState({ grownPin: '', grownMiss: true });
         this.grownSet(true);
       } }));
     return {
       show: !!kit.grown, on, pad: !!pad, keys, len: pin.length,
-      title: pad === 'set' ? 'Set a PIN for grown-ups' : pad === 'again' ? 'Enter the PIN again' : 'Grown-up mode',
-      line: pad === 'set' || pad === 'again' ? (s.grownMiss ? 'The two PINs differ. Set it again' : 'From now on, grown-up mode opens with this PIN.')
+      title: pad === 'report' ? 'For grown-ups' : pad === 'set' ? 'Set a PIN for grown-ups' : pad === 'again' ? 'Enter the PIN again' : 'Grown-up mode',
+      line: pad === 'report' ? 'Enter the PIN to report the tutor’s words' : pad === 'set' || pad === 'again' ? (s.grownMiss ? 'The two PINs differ. Set it again' : 'From now on, grown-up mode opens with this PIN.')
         : s.grownMiss ? 'Wrong PIN. 4 more tries' : 'Enter your PIN to lift the tutor’s limits on this task.',
       lineFg: s.grownMiss ? '#C93400' : '#6E6E73', lineRole: s.grownMiss ? 'alert' : undefined,
       dots: [0, 1, 2, 3].map((i) => ({ bg: i < pin.length ? '#1D1D1F' : 'transparent' })),
@@ -7835,7 +8007,9 @@ class Component extends DCLogic {
       isGrown: m.kind === 'grown',
       isSol: m.who === 'sol', lines: (m.lines || []).map((t) => ({ t })),
       // "Report a problem" stands at each of the AI's answers, to an adult (R127).
-      report: !!m.ai && !this.isChild(s) && !s.reported[m.id], doReport: () => this.setState({ report: m.id, reportKind: null, reportErr: false })
+      // In a child's profile it bears a lock and asks for the grown-ups' PIN first, by the board's switch kidReport until the author approves it.
+      report: !!m.ai && (!this.isChild(s) || !!s.kidReport) && !s.reported[m.id], reportLock: this.isChild(s), reportCap: KID_WORDS[s.helpLang || 'en'].report, reportName: this.isChild(s) ? KID_WORDS[s.helpLang || 'en'].reportPin : undefined,
+      doReport: () => (this.isChild(s) ? this.setState({ grownPad: 'report', grownPin: '', grownMiss: false, reportFor: m.id }) : this.setState({ report: m.id, reportKind: null, reportErr: false }))
     }));
     const c = this.ctx();
     const st = isSolve ? s.status[c.key] : null;

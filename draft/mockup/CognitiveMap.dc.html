@@ -961,9 +961,9 @@
   <sc-if value="{{p.noAi}}" hint-placeholder-val="{{ false }}">
   <section class="cm-card cm-prog-empty cm-port-empty" aria-labelledby="cm-port-ai-title">
     <span class="cm-empty-icon" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3.5 13.8 9l5.7 1.8-5.7 1.9L12 18.3l-1.8-5.6L4.5 10.8 10.2 9z"></path><path d="M18.5 15.5l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"></path></svg></span>
-    <h2 id="cm-port-ai-title" class="cm-card-title">The letter needs the tutor’s AI</h2>
+    <h2 id="cm-port-ai-title" class="cm-card-title">{{p.noAiTitle}}</h2>
     <p class="cm-empty-text">{{p.noAiText}}</p>
-    <button class="cm-change" onClick="{{p.toSkills}}">Open Skills</button>
+    <button class="cm-change" onClick="{{p.toSkills}}">{{p.noAiOpen}}</button>
   </section>
   </sc-if>
 <!-- ============ The letter not written: none yet, and its writing failed; its failure and Try again ============ -->
@@ -1023,7 +1023,7 @@
 </sc-if>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"device":{"editor":"enum","options":["ipad","phone","desktop"],"default":"ipad"},"stage":{"editor":"int","min":1,"max":4,"default":4},"loading":{"editor":"boolean","default":false},"fresh":{"editor":"boolean","default":false},"child":{"editor":"boolean","default":false},"none":{"editor":"boolean","default":false},"connected":{"editor":"boolean","default":false},"unassessed":{"editor":"boolean","default":false},"letters":{"editor":"boolean","default":false},"young":{"editor":"boolean","default":false},"win":{"editor":"boolean","default":false},"$preview":{"width":1114,"height":760}}'>
+<script type="text/x-dc" data-dc-script data-props='{"device":{"editor":"enum","options":["ipad","phone","desktop"],"default":"ipad"},"stage":{"editor":"int","min":1,"max":4,"default":4},"loading":{"editor":"boolean","default":false},"fresh":{"editor":"boolean","default":false},"child":{"editor":"boolean","default":false},"none":{"editor":"boolean","default":false},"connected":{"editor":"boolean","default":false},"unassessed":{"editor":"boolean","default":false},"letters":{"editor":"boolean","default":false},"young":{"editor":"boolean","default":false},"win":{"editor":"boolean","default":false},"words":{"editor":"enum","options":["en","ru"],"default":"en"},"$preview":{"width":1114,"height":760}}'>
 // The cognitive map of draft/cognitive-map/, the author's brief, in the interface mockup's runtime: its data are the brief's,
 // synthetic — six areas fed by five modules that are not Home's —, its words in English.
 // Each area: its name, its initial, and its skills as name:state:modules[:A for an anchor skill]:prerequisites.
@@ -1121,6 +1121,11 @@ const NO_AI = {
   quota: 'Today’s tutor time is used up: the letter is written when the portrait is opened after it comes back, tomorrow at 08:00.',
   limit: 'The tutor’s AI is closed on the platform for now: the letter is written when the portrait is opened after it is back.',
   admit: 'The tutor’s AI is not open for this profile, so no letter is written.'
+};
+// A child's own card while the deployment admits no AI for their age: what the letter would be, that AI is not on, and that the numbers need none.
+const KID_NO_AI = {
+  en: { noAiTitle: 'No letter for now', noAiText: 'Once a month the tutor, which is an AI, can write how things are going. For your age, AI is not switched on here yet, so there is no letter. The numbers above are counted without AI.', noAiOpen: 'Open Skills' },
+  ru: { noAiTitle: 'Письма пока нет', noAiText: 'Раз в месяц наставник, а это ИИ, может написать, как идут дела. Для твоего возраста ИИ здесь пока не включён, поэтому письма нет. Числа выше посчитаны без ИИ.', noAiOpen: 'Открыть навыки' }
 };
 const AI_SHUT = ['quota', 'limit', 'admit'];
 // What the reading of the letter gives, the board's by default — a state that no tap makes sets the profile's own: lt, the last
@@ -1567,7 +1572,7 @@ class Component extends DCLogic {
     const due = this._all.filter((k) => k.st === 'R' && !k.nt).sort((a, b) => a.mw - b.mw || a.gi - b.gi)[0];
     return {
       on: S.tab === 'portrait', hasLetter: letter, empty: letters && S.tab === 'portrait' && noMonth, noAi, lost, busy,
-      noAiText: 'The tutor writes this letter with AI once a month, from the tasks of the last 28 days. ' + (NO_AI[S.cause] || ''),
+      ...(lock && S.cause === 'admit' ? KID_NO_AI[this.props.words] || KID_NO_AI.en : { noAiTitle: 'The letter needs the tutor’s AI', noAiText: 'The tutor writes this letter with AI once a month, from the tasks of the last 28 days. ' + (NO_AI[S.cause] || ''), noAiOpen: 'Open Skills' }),
       said, title: 'The tutor’s letter' + (tilesBusy ? '' : ' · ' + (writing ? MONTH_NOW : L ? L.month : MONTH_NOW)), why, retryLetter: () => this.retryLetter(),
       tilesOn: !failed, failed, retry: () => this.readPortrait(),
       tilesBusy, tilesReady: !tilesBusy, textBusy, textReady: !textBusy,

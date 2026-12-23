@@ -83,6 +83,9 @@ const addPin = (t) => { for (const k of "1234") t.v().ad.keys.find((x) => x.labe
 const whoPin = (t) => { for (const k of "1234") t.v().pinKeys.find((x) => x.label === k).go(); };
 // Four digits on the keypad of the account's questions.
 const aqPin = (t) => { for (const k of "1234") t.v().aq.keys.find((x) => x.label === k).go(); };
+// A row of the group Learning on a child's page in Settings, by its words, and the ends of two children's goals: synthetic.
+const kidRow = (t, label) => t.v().st.page.groups.find((g) => g.head === "Learning").rows.find((r) => r.label === label).go();
+const KID_ENDS = [{ key: "kid-comet", who: "Comet", area: "Numbers and counting", how: "reached", day: "30 November" }, { key: "kid-juniper", who: "Juniper", area: "Space and shapes", how: "month", day: "24 November" }];
 // The export's window at a step of its own — how far the works are copied, or what stopped it —, its timer stopped there.
 const exp = (t, step, done) => {
   t.c.exRun += 1;
@@ -368,6 +371,27 @@ export const STATES = [
   { name: "settings-full", title: "Settings with three children: Add a learner shut, with the count", from: "who-3", shows: "3 of 3 children. To add another, delete a profile in Settings.", run: toSettings },
   { name: "settings-child", title: "Settings: a child's page, Delete profile at its foot", from: "settings-full", shows: "Delete profile", run: (t) => t.v().st.profiles.find((p) => p.name === "Comet").open() },
   { name: "settings-language", title: "Settings: a child's page, Русский chosen as the language of the profile, Save lit", from: "settings-child", shows: "Comet has no switch of their own.", run: (t) => t.v().st.page.groups.find((g) => g.head === "Language").rows[1].go() },
+  { name: "settings-kid", title: "Settings: a child's page with Learning: the goal for the tutor, and tasks and mistakes", from: "settings-child", shows: "Tasks and mistakes", run: (t) => t.c.setState({ kidRows: true }) },
+  { name: "settings-goal", title: "Settings: the goal for a child's tutor: no goal, or one area, until its day", from: "settings-kid", shows: "58 of 100 · until 3 January", run: (t) => kidRow(t, "Goal for the tutor") },
+  { name: "settings-goal-ru", title: "The same in Russian", from: "settings-goal", shows: "58 из 100 · до 3 января", run: (t) => t.c.setState({ helpLang: "ru" }) },
+  { name: "settings-goal-loading", title: "Settings: the goal while the areas are read: their shapes", from: "settings-goal", shows: "Loading", run: (t) => t.c.setState({ kidLoad: "busy" }) },
+  { name: "settings-goal-failed", title: "Settings: the goal, the areas not read: the failure and Try again", from: "settings-goal", shows: "No connection.", run: (t) => t.c.setState({ kidLoad: "failed" }) },
+  { name: "settings-goal-set", title: "Settings: another area tapped and saved: the tick and the day on it", from: "settings-goal", shows: "64 of 100 · until 3 January", run: (t) => (t.v().st.kid.secs[0].rows.find((r) => r.label === "Space and shapes").go(), t.settle()) },
+  { name: "settings-work", title: "Settings: a child's tasks and mistakes, why each task was given on its row", from: "settings-kid", shows: "Why: practice after a mistake", run: (t) => kidRow(t, "Tasks and mistakes") },
+  { name: "settings-work-ru", title: "The same in Russian", from: "settings-work", shows: "Почему: закрепить после ошибки", run: (t) => t.c.setState({ helpLang: "ru" }) },
+  { name: "settings-work-mistake", title: "Settings: a mistake that repeats: the module's words and what helps", from: "settings-work", shows: "What helps", run: (t) => t.v().st.kid.secs[0].rows[0].go() },
+  { name: "settings-work-mistake-ru", title: "The same in Russian", from: "settings-work-mistake", shows: "Что поможет", run: (t) => t.c.setState({ helpLang: "ru" }) },
+  { name: "settings-work-tap", title: "Settings, the variant: the rows without why, each opens it", from: "settings-work", shows: "being solved now", run: (t) => t.c.setState({ kidWhy: true }) },
+  { name: "settings-work-why", title: "Settings, the variant: a row tapped: why this task", from: "settings-work-tap", shows: "Why this task", run: (t) => t.v().st.kid.secs[1].rows[1].go() },
+  { name: "settings-work-tap-ru", title: "The variant in Russian", from: "settings-work-tap", shows: "решается сейчас", run: (t) => t.c.setState({ helpLang: "ru" }) },
+  { name: "settings-work-why-ru", title: "Why this task, in Russian", from: "settings-work-why", shows: "Почему эта задача", run: (t) => t.c.setState({ helpLang: "ru" }) },
+  { name: "settings-work-loading", title: "Settings: a child's tasks while they are read: the shapes of the rows", from: "settings-work", shows: "Loading", run: (t) => t.c.setState({ kidLoad: "busy" }) },
+  { name: "settings-work-failed", title: "Settings: a child's tasks not read: the failure and Try again", from: "settings-work", shows: "No connection.", run: (t) => t.c.setState({ kidLoad: "failed" }) },
+  { name: "settings-work-none", title: "Settings: a child who has solved nothing yet", from: "settings-work", shows: "Nothing solved yet", run: (t) => t.c.setState({ kidLoad: "none" }) },
+  { name: "settings-work-none-ru", title: "The same in Russian", from: "settings-work-none", shows: "Решённых задач пока нет", run: (t) => t.c.setState({ helpLang: "ru" }) },
+  { name: "settings-level", title: "Settings, the variant with a module of several levels: the level of its tasks", from: "settings-kid", shows: "Grades 3–4", run: (t) => (t.c.setState({ kidLevels: true }), kidRow(t, "Level of the tasks")) },
+  { name: "settings-level-move", title: "Settings, the variant: the module's window, Easier and Harder, a step each", from: "settings-level", shows: "Easier: Grades 1–2", run: (t) => t.v().st.kid.secs[0].rows[0].go() },
+  { name: "settings-level-move-ru", title: "The same in Russian", from: "settings-level-move", shows: "Легче: 1–2 класс", run: (t) => t.c.setState({ helpLang: "ru" }) },
   { name: "settings-child-age", title: "Settings: a child's page with Age and country, a year past", from: "who-age-due", shows: "A year has passed since the age was given", run: (t) => (toSettings(t), t.v().st.profiles.find((p) => p.name === "Juniper").open()) },
   { name: "settings-export", title: "Settings: the export of a child's profile — the bar, the works copied one at a time, Cancel", from: "settings-child", shows: "Exporting Comet’s profile…", run: (t) => (t.v().st.page.groups.at(-3).rows[0].go(), exp(t, "build", 3)) },
   { name: "settings-export-again", title: "Settings: the export begun again, since a work changed on another device", from: "settings-export", shows: "starting again", run: (t) => exp(t, "again", 0) },
@@ -557,6 +581,8 @@ export const STATES = [
   { name: "cog-bell-removed", desktop: true, title: "The bell, a goal's line removed by its ×: the bar Notification removed, with Undo", from: "cog-bell", shows: "Notification removed", run: (t) => t.v().hs.bellGoals[1].remove() },
   { name: "cog-bell-cleared", desktop: true, title: "The bell, all removed by the trash of the heading: Nothing new yet, and the bar Notifications removed, with Undo", from: "cog-bell", shows: "Notifications removed", run: (t) => t.v().hs.bellClear() },
   { name: "home-bell-goal", title: "Home with a goal's end not yet seen: the bell's red dot, then its line", from: "home", shows: "Reached · 30 November", run: (t) => (t.c.setState({ cogEnds: 1, bellSeen: ["privacy-3"] }), t.v().hs.toggleBell()) },
+  { name: "home-bell-child", title: "The owner's Home, the bell: two goals of the children that ended, each with the way to set a new one", from: "who-2", shows: "Comet · Numbers and counting", run: (t) => (t.v().profiles.find((p) => p.owner).pick(), whoPin(t), t.settle(), t.c.setState({ bellNone: true, kidEnds: KID_ENDS }), t.v().hs.toggleBell()) },
+  { name: "home-bell-child-ru", title: "The same in Russian", from: "home-bell-child", shows: "Comet · Числа и счёт", run: (t) => t.c.setState({ helpLang: "ru" }) },
   { name: "cog-bell-open", title: "The cognitive map opened by a goal's line of the bell", from: "home-bell-goal", shows: "58 of 100 · until 3 January", run: (t) => t.v().hs.bellGoals[0].open() },
   {
     name: "cog-progress", desktop: true,
@@ -1024,6 +1050,9 @@ export const STATES = [
       t.v().check();
     },
   },
+  { name: "later-task-report", title: "Later: the tutor's words in a child's task: Report a problem with a lock under them", slice: "later", from: "later-task-call", shows: "Report a problem", run: (t) => t.c.setState({ kidReport: true, chat: t.c.state.chat.map((m) => (m.kind === "hint" ? { ...m, ai: true } : m)) }) },
+  { name: "later-task-report-pin", title: "Later: it tapped: the grown-ups' PIN", slice: "later", from: "later-task-report", shows: "Enter the PIN to report the tutor’s words", run: (t) => t.v().msgs.filter((m) => m.report).at(-1).doReport() },
+  { name: "later-task-report-form", title: "Later: the PIN entered: the form with the tutor's words", slice: "later", from: "later-task-report-pin", shows: "Report a problem with these words", run: (t) => { for (const k of "5555") t.v().grown.keys.find((x) => x.label === k).go(); } },
   { name: "later-kinds", title: "Later: the canvas kinds of other authors", slice: "later", from: "later-home", shows: "Number line", run: (t) => (t.v().openCamera(), t.v().capture(), t.settle(), t.v().start(), t.v().toggleMore()) },
   // Juniper, whose age category the deployment admits no AI for: Enumeration, whose tasks the tutor alone reads, has none for her.
   {
@@ -1110,6 +1139,11 @@ export const STATES = [
   { name: "later-cog-goal", desktop: true, title: "Later: a child's cognitive map, the PIN entered: the goal saved, Space and shapes", slice: "later", from: "later-cog-pin", shows: "64 of 100 · until 3 January", run: pinIn },
   { name: "later-cog-portrait", desktop: true, title: "Later: a child's cognitive map, Portrait with the tutor's letter: the indicators and the letter, as an adult learner's, with no PIN; to report it, a grown-up's PIN", slice: "later", from: "later-cog", shows: "if it seems wrong, tell a grown-up", run: (t) => (t.c.setState({ cogLetters: true }), t.vals("CognitiveMap").tabs[2].go()) },
   // A child's cognitive map, whose age category the deployment admits no AI for: Rounding and Area of a shape, whose tasks the tutor alone reads.
+  { name: "later-cog-portrait-shut", title: "Later: a child's Portrait with a letter written before AI was closed for their age: it stands, Refresh shut, and why", slice: "later", from: "later-cog", shows: "The tutor’s AI is not open for this profile: the letter stays as it is.", run: (t) => (t.c.setState({ cogLetters: true }), t.comp("CognitiveMap").setState({ cause: "admit" }), t.vals("CognitiveMap").tabs[2].go()) },
+  { name: "later-cog-portrait-no-ai", title: "Later: a child's Portrait while no AI is admitted for their age: the numbers, and in the letter's place that there is none, and why", slice: "later", from: "later-cog", shows: "No letter for now", run: (t) => (t.c.setState({ cogLetters: true }), t.comp("CognitiveMap").setState({ lt: null, cause: "admit" }), t.vals("CognitiveMap").tabs[2].go()) },
+  { name: "later-cog-portrait-no-ai-ru", title: "The same card in Russian", slice: "later", from: "later-cog-portrait-no-ai", shows: "Письма пока нет", run: (t) => t.c.setState({ helpLang: "ru" }) },
+  { name: "later-cog-report-pin", title: "Later: something is wrong here under a child's letter: the PIN of the profile's menu", slice: "later", from: "later-cog-portrait", shows: "To report the tutor’s letter", run: (t) => t.vals("CognitiveMap").p.report() },
+  { name: "later-cog-report", title: "Later: the PIN entered: the form Report a problem with the letter's words", slice: "later", from: "later-cog-report-pin", shows: "Report a problem with these words", run: pinIn },
   { name: "later-cog-no-tasks", desktop: true, title: "Later: a child's cognitive map, Progress and the legend from ?: a skill with no tasks for the profile grey by the hourglass, and why", slice: "later", from: "later-cog", shows: "Needs the tutor", run: (t) => (t.vals("CognitiveMap").tabs[1].go(), t.settle(), t.vals("CognitiveMap").toggleLegend()) },
   { name: "later-cog-no-tasks-skill", desktop: true, title: "Later: a child's cognitive map, the skills of Numbers and counting: a skill with no tasks grey by the hourglass, and why", slice: "later", from: "later-cog", shows: "Its tasks need the tutor, not open for this profile yet", run: (t) => (abRow(t, "Numbers and counting").pick(), t.settle(), t.vals("CognitiveMap").ap.openSkills()) },
 ];

@@ -378,6 +378,43 @@ test("a learner's own text opens once, and a teen decides on keeping their works
   }
 });
 
+// A child's learning, for the grown-up: the goal and its end, the tasks with why each was given, and what is said to a child with no AI.
+test("a child's learning in Settings: the goal's line in the owner's bell leads to it, an unsolved task names no topic, and no child reports without the PIN", async () => {
+  const close = async (d) => (d.defaultView.close(), await new Promise((resolve) => setImmediate(resolve)));
+  const flat = (e) => e.textContent.replace(/\s+/g, " ").trim();
+  const bell = await drawState("home-bell-child", "phone"), bv = () => bell.app.vals("Main"), bc = bell.app.find("Main")[0].comp;
+  assert.equal(bv().hs.bellNew, false, "the bell opened, its lines are seen");
+  bv().hs.bellKids[1].open();
+  assert.deepEqual([bc.state.screen, bc.state.stPage, bv().st.backCap], ["settings", "goal", "Juniper"], "the goal of the child the line names");
+  bv().st.kid.secs[0].rows.find((r) => r.off).go();
+  assert.equal(bc.state.acctBusy ?? null, null, "an area mastered saves nothing");
+  bv().st.toRoot();
+  assert.equal(bc.state.stPage, "profile", "back to the child's page");
+  await close(bell.doc);
+
+  const work = await drawState("settings-work", "ipad"), page = work.doc.querySelector(".st-kid");
+  const rows = [...page.querySelectorAll(".st-row")].map(flat);
+  assert.ok(rows.filter((r) => /not solved/.test(r)).length === 2 && rows.filter((r) => /not solved/.test(r)).every((r) => /^A task, not solved/.test(r)), "a task not solved names no topic");
+  assert.equal(rows.filter((r) => /Why: /.test(r)).length, 7, "why on every task");
+  assert.equal(rows.filter((r) => /With grown-up mode/.test(r)).length, 1);
+  await close(work.doc);
+
+  const task = await drawState("later-task-call", "phone");
+  assert.ok(!flat(task.frame).includes("Report a problem"), "not before the author approves it");
+  await close(task.doc);
+  const pin = await drawState("later-task-report-pin", "phone"), pc = pin.app.find("Main")[0].comp;
+  assert.equal(pc.state.report, null, "no form before the PIN");
+  await close(pin.doc);
+  for (const state of ["later-task-report-form", "later-cog-report"]) {
+    const form = await drawState(state, "phone");
+    assert.ok(!/emergency/.test(flat(form.frame)), state + ": no emergency number in a child's profile");
+    await close(form.doc);
+  }
+  const none = await drawState("later-cog-portrait-no-ai", "phone");
+  assert.ok(!none.doc.querySelector(".cm-refresh") && !/What to read/.test(flat(none.frame)), "no Refresh and no books without a letter");
+  await close(none.doc);
+});
+
 // Deactivation: a child's profile behind the PIN keeps its place and comes back as it was; the account by a fresh sign-in, its
 // screen at every sign-in, a profile deactivated on its own before still so once the account is back; a teen who agreed
 // themselves withdraws with no PIN; and the account's deletion leaves nothing of it.
