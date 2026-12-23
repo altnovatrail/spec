@@ -69,6 +69,7 @@ One person may be both an adult learner and a parent: one account holds their le
 - When the country changes, the age is given again: the age in years is not stored, and there is nothing to recompute the category from.
 - Likewise when the country's age of digital consent has become higher than the one by which the category was given: a learner who gave consent themselves may have ended up below the new age, and before the next work the age is given again — also when the table recorded later a law passed earlier. A lowered age waits for the yearly update: the previous category is stricter ([the part `consent-age/`](../consent-age/README.md)).
 - In all three cases the adult gives the age and the country by one method, `RestateAge`, and a new category that needs a different consent waits for it: the learner's own consent or a parent's consent anew, by the owner's mark.
+- **A consent asked anew.** When a new version of `parent-consent` or `teen-consent` names more of the learner's data than the one agreed to, whoever gave the consent is asked again. Until the answer `api` takes none of what the consent in force does not name — a photo of a page, a question in the learner's own words, the language a task was read in —, and the rest works. A parent's no deactivates the profile, which a yes returns within 12 months; a learner's own no withdraws their consent.
 - The account owner confirms being an adult by the statement "I am 18" with its date, and nothing beyond it confirms it: the mark under `parent-consent` is a statement too.
 - **The presentation style** is not a legal concept: the length of phrases, voicing, the persona, ranks. It can be chosen separately.
 
@@ -417,7 +418,7 @@ The texts for the family need new versions before the first child: run/DEBT.md, 
 | Children | the photo that may go twice, the question; what the learner's own text tells them, with no helpline and no emergency number: an adult they trust; no notice at 18 — Д392; until a teenager answers about the works kept, no new one goes to the server |
 | Your rights | that AI judges a task from paper, and its verdict moves no evidence |
 
-**The terms of use, version 3**, a draft, is version 2 but for "The service" — who judges, the questions, that AI can be wrong in a verdict — and grown-up mode in "Your account". Its "you accept it before you go on", like the policy's and `parent-consent`'s promise to ask for consent again, has no screen yet — Д389.
+**The terms of use, version 3**, a draft, is version 2 but for "The service" — who judges, the questions, that AI can be wrong in a verdict — and grown-up mode in "Your account". A new version is accepted at the owner's own profile or Settings, and a consent is asked again of the parent and of a learner who gave their own before what is new applies to the child: `app` asks, and `api` keeps what is new off until the answer.
 
 #### 7.1.1. The texts for the family
 

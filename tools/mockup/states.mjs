@@ -112,10 +112,10 @@ function firstOpen(t, name, more) {
 function kept(t) {
   t.c.setState({ kids: t.c.state.kids.map((k) => (k.name === "Pebble" ? { ...k, keep: true } : k)) });
 }
-// A text changed: the owner has new terms to accept, and each child's parent-consent collects more than was agreed to; more is what
-// the profiles do meanwhile, by the variant — stop, they wait; less, they learn on without the new things.
-function renewed(t, more) {
-  t.c.setState({ newTerms: true, kids: t.c.state.kids.map((k) => (k.own ? k : { ...k, ...more })) });
+// A text changed: the owner has new terms to accept, and each child's parent-consent collects more than was agreed to; until the
+// answer the profiles learn on without the new things.
+function renewed(t) {
+  t.c.setState({ newTerms: true, kids: t.c.state.kids.map((k) => (k.own ? k : { ...k, less: true, asked: true })) });
 }
 const rn = (t, o) => t.c.setState({ rn: { ...t.c.state.rn, ...o } });
 const wk = (t, o) => t.c.setState({ wk: { ...t.c.state.wk, ...o } });
@@ -299,7 +299,7 @@ export const STATES = [
   { name: "teen-confirm-withdraw", title: "Withdraw my consent from the teen's consent: Withdraw your consent? — Withdraw and Cancel, no export of a profile a parent consented for", from: "teen-confirm", shows: "Withdraw your consent, Pebble?", run: (t) => t.v().oc.withdraw() },
   // A changed text: the owner's terms, a parent's consent anew for each child, a teen's own, and what a child sees meanwhile, in
   // variants. What api gives and no tap makes: the new versions, the profiles' state, the language, a text being read or not read.
-  { name: "renew-who", title: "Who's learning? once the texts have changed: the owner's card says New terms to read", from: "who-2", shows: "New terms to read", run: (t) => renewed(t, { less: true }) },
+  { name: "renew-who", title: "Who's learning? once the texts have changed: the owner's card says New terms to read", from: "who-2", shows: "New terms to read", run: renewed },
   { name: "renew-terms", title: "Past the owner's PIN: what is new in the terms and the policy, two answers, none chosen", from: "renew-who", shows: "New terms and privacy policy", run: (t) => (t.v().profiles.find((p) => p.owner).pick(), whoPin(t), t.settle()) },
   { name: "renew-terms-ru", title: "The same in Russian", from: "renew-terms", shows: "Новые условия и политика", run: ru },
   { name: "renew-terms-loading", title: "The same while the texts are read: the shapes of what is new, the answers shut", from: "renew-terms", shows: "I don’t accept", run: (t) => rn(t, { loading: true }) },
@@ -309,19 +309,18 @@ export const STATES = [
   { name: "renew-child", title: "The terms accepted: a parent's consent anew for Comet, what is new first, two answers, none chosen", from: "renew-terms", shows: "Comet: your consent again", run: (t) => (t.v().rn.answers[0].pick(), t.v().rn.go(), t.settle()) },
   { name: "renew-child-ru", title: "The same in Russian", from: "renew-child", shows: "Comet: согласие заново", run: ru },
   { name: "renew-child-yes", title: "The owner's mark chosen: Continue on", from: "renew-child", shows: "Comet: your consent again", run: (t) => t.v().rn.answers[0].pick() },
-  { name: "renew-settings", title: "Settings, Comet's page after a no: Photos of pages and own questions, Off, which the same screen changes", from: "renew-child", shows: "You have not agreed to these", run: (t) => (t.v().rn.answers[1].pick(), t.v().rn.go(), t.settle(), t.v().rn.answers[0].pick(), t.v().rn.go(), t.settle(), t.v().hs.toggleAccount(), t.v().hs.openSettings(), t.v().st.profiles.find((p) => p.name === "Comet").open()) },
-  { name: "renew-teen", title: "A teen who agreed themselves, their profile opened: teen-consent anew, two answers, none chosen", from: "who-3", shows: "Your consent again", run: (t) => { ownConsent(t); const p = t.c.state.kids.find((k) => k.name === "Pebble"); t.c.startRenew({ kind: "teen", kid: p.id, queue: [] }); } },
+  { name: "renew-settings", title: "Not now, and Settings, Comet's page: Photos of pages and own questions, Your answer is needed, which opens the same screen", from: "renew-child", shows: "Your answer is needed", run: (t) => (t.v().rn.notNow(), t.settle(), t.v().hs.toggleAccount(), t.v().hs.openSettings(), t.v().st.profiles.find((p) => p.name === "Comet").open()) },
+  { name: "renew-paused", title: "No for Comet: the profile paused, its card muted, Deactivated", from: "renew-child", shows: "Deactivated", run: (t) => (t.v().rn.answers[1].pick(), t.v().rn.go(), t.settle(), t.v().rn.answers[0].pick(), t.v().rn.go(), t.settle(), t.c.setState({ screen: "who", learner: "owner" })) },
+  { name: "renew-paused-ask", title: "Its card past the PIN: why it is paused, and the way to a yes, which alone brings it back", from: "renew-paused", shows: "you did not agree to the new consent", run: (t) => (t.v().profiles.find((p) => p.name === "Comet").pick(), whoPin(t), t.settle()) },
+  { name: "renew-paused-ask-ru", title: "The same in Russian", from: "renew-paused-ask", shows: "на новое согласие ответили «нет»", run: ru },
+  { name: "renew-teen", title: "A teen who agreed themselves, their profile opened: teen-consent anew, two answers, none chosen", from: "who-3", shows: "Your consent again", run: (t) => { ownConsent(t); t.c.setState({ kids: t.c.state.kids.map((k) => (k.name === "Pebble" ? { ...k, less: true, asked: true } : k)) }); const p = t.c.state.kids.find((k) => k.name === "Pebble"); t.c.startRenew({ kind: "teen", kid: p.id, queue: [] }); } },
   { name: "renew-teen-ru", title: "The same in Russian", from: "renew-teen", shows: "Твоё согласие заново", run: ru },
-  { name: "renew-teen-menu", title: "The teen's menu after a no: Photos of pages and own questions, Off, which the same screen changes", from: "renew-teen", shows: "Photos of pages and own questions", run: (t) => (t.v().rn.answers[1].pick(), t.v().rn.go(), t.settle(), t.v().hs.toggleAccount()) },
-  { name: "renew-less-home", title: "Variant: the child learns on without the new things — Home, the photo row asks for a grown-up", from: "renew-who", shows: "Photos open when your grown-up says yes", run: (t) => t.v().profiles.find((p) => p.name === "Comet").pick() },
+  { name: "renew-teen-no", title: "No, and Continue: the withdrawal of the consent, which deletes the profile, asked once more, the export beside it", from: "renew-teen", shows: "Withdraw your consent, Pebble?", run: (t) => (t.v().rn.answers[1].pick(), t.v().rn.go()) },
+  { name: "renew-teen-home", title: "Not now: the teen learns on without photos of pages and own questions, the row leads to the answer", from: "renew-teen", shows: "Photos open when you say yes", run: (t) => t.v().rn.notNow() },
+  { name: "renew-less-home", title: "Until the parent answers the child learns on without the new things: Home, the photo row asks for a grown-up", from: "renew-who", shows: "Photos open when your grown-up says yes", run: (t) => t.v().profiles.find((p) => p.name === "Comet").pick() },
   { name: "renew-less-ask", title: "Ask a grown-up pressed: what opens after a yes, and the way to the PIN", from: "renew-less-home", shows: "Your grown-up says yes first", run: (t) => t.v().hs.askGrown() },
   { name: "renew-less-ask-ru", title: "The same in Russian", from: "renew-less-ask", shows: "Сначала разрешит взрослый", run: ru },
-  { name: "renew-less-task", title: "The same variant at a task: hints as always, in the field's place what opens it", from: "renew-less-home", shows: "Your own questions open when your grown-up says yes", run: (t) => (t.v().mods[0].solve(), t.settle(), t.v().askHint(), t.c.openChat()) },
-  { name: "renew-wait-who", title: "Variant: the profile waits — Who's learning?, the children's cards shut", from: "who-2", shows: "Waits for a grown-up", run: (t) => renewed(t, { stop: true }) },
-  { name: "renew-wait", title: "The child's card tapped: call your grown-up", from: "renew-wait-who", shows: "Comet, call your grown-up", run: (t) => t.v().profiles.find((p) => p.name === "Comet").pick() },
-  { name: "renew-wait-ru", title: "The same in Russian", from: "renew-wait", shows: "Comet, позови взрослого", run: ru },
-  { name: "renew-wait-child", title: "The same variant, the parent's consent anew: a no pauses the profile", from: "renew-child", shows: "No: Comet’s profile is paused, nothing is lost", run: (t) => rn(t, { stop: true }) },
-  { name: "renew-wait-child-ru", title: "The same in Russian", from: "renew-wait-child", shows: "Нет: профиль на паузе, ничего не пропадёт", run: ru },
+  { name: "renew-less-task", title: "The same at a task: hints as always, in the field's place what opens it", from: "renew-less-home", shows: "Your own questions open when your grown-up says yes", run: (t) => (t.v().mods[0].solve(), t.settle(), t.v().askHint(), t.c.openChat()) },
 
   // The works kept on the server: the list in Settings behind the PIN and in a deciding teen's menu, one erased, and a task
   // begun on another device. What api gives and no tap makes: the storage on, the list being read, not read or empty.

@@ -3013,9 +3013,9 @@ test("the icons the mockup draws are those of format/icons.yaml", () => {
   for (const [code, [from, to, ink]] of Object.entries(colours)) assert.deepEqual({ from, to, ink }, icons.colours[code], code);
 });
 
-// A changed text asked anew: no answer chosen beforehand, the yes and the no of one look, and the export beside them; a no leaves the
-// child learning without the new things, and an erased work leaves the list alone.
-test("a renewed consent chooses nothing beforehand, and a no shuts the new things alone", async () => {
+// A changed text asked anew: no answer chosen beforehand, the yes and the no of one look, and the export beside them; a parent's no
+// pauses the profile, a teen's is their withdrawal, asked once more, and an erased work leaves the list alone.
+test("a renewed consent chooses nothing beforehand, and a no pauses the profile", async () => {
   const close = async (d) => (d.defaultView.close(), await new Promise((resolve) => setImmediate(resolve)));
   for (const state of ["renew-terms", "renew-child", "renew-teen"]) {
     const at = await drawState(state, "phone"), rn = at.app.vals("Main").rn, radios = [...at.doc.querySelectorAll('[role="radio"]')];
@@ -3029,18 +3029,22 @@ test("a renewed consent chooses nothing beforehand, and a no shuts the new thing
   v().rn.answers[1].pick();
   v().rn.go();
   ask.app.settle();
-  assert.equal(c.state.kids.find((k) => k.id === "comet").less, true);
+  assert.ok(c.state.kids.find((k) => k.id === "comet").off, "a no pauses the profile");
   assert.deepEqual([c.state.rn.kid, c.state.rn.pick], ["juniper", null], "the next child is asked, nothing chosen");
   await close(ask.doc);
 
   const home = await drawState("renew-less-home", "phone"), row = home.doc.querySelector(".nt-paper").textContent;
   assert.ok(!row.includes("Open camera") && row.includes("Ask a grown-up"));
   await close(home.doc);
-  const teen = await drawState("renew-teen-menu", "phone"), own = teen.doc.querySelector(".nt-paper").textContent;
+  const teen = await drawState("renew-teen-home", "phone"), own = teen.doc.querySelector(".nt-paper").textContent;
   assert.ok(own.includes("Read and answer") && !own.includes("grown-up"), "a teen who decides asks nobody");
   teen.app.vals("Main").hs.askGrown();
   assert.equal(teen.app.find("Main")[0].comp.state.rn.kind, "teen");
   await close(teen.doc);
+  const no = await drawState("renew-teen-no", "phone"), kids = no.app.find("Main")[0].comp.state;
+  assert.equal(kids.stDel.kind, "withdraw", "a teen's no is asked once more");
+  assert.ok(kids.kids.some((k) => k.name === "Pebble"), "and nothing is deleted before");
+  await close(no.doc);
 
   const works = await drawState("works-erase", "phone"), w = () => works.app.vals("Main").wk;
   w().erase();
