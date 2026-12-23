@@ -406,7 +406,7 @@ Each state is reached the way a person reaches it in Play, from the state before
 | `later-home` | A child's home, from "Who's learning?" with two children | Later · E4 app |
 | `later-switch` | A child's profile menu: "Settings" with a lock, behind the PIN; Help outside the PIN, open to the child | Later · E4 app |
 | `later-help` | A child's Help inside the profile's menu, of a child in the United States: who the tutor is; where to turn — a grown-up they trust, then the country's helplines, each number large and as text, no link, with its name under it, and the emergency number —, with "Read aloud" at its heading, which says the numbers digit by digit; the made-up name; and at its foot "How to use the AI tutor safely" | Later · E4 app |
-| `later-help-ru` | The same Help of a child whose screens are in Russian: a line more, on asking 988 for an interpreter; the menu alone is drawn in Russian, not the home behind it | Later · E4 app |
+| `later-help-ru` | The same Help of a child whose screens are in Russian: a line more, which sends a child who speaks only Russian to 988, whose site promises an interpreter, with the words to ask for one; the menu alone is drawn in Russian, not the home behind it | Later · E4 app |
 | `later-help-none` | The same Help of a child whose country has no record of a helpline: a grown-up they trust, who can help find one, and the emergency number in words — no digits, never another country's | Later · E4 app |
 | `later-grownups` | "Settings" on a child's home: the PIN inside the profile's menu, past it the section for adults | Later · E4 app |
 | `later-settings` | Settings past the PIN on a child's home: the child's page, "Learner" under the name | Later · E4 app |
