@@ -200,6 +200,7 @@ export const STATES = [
   { name: "signin", title: "Sign-in", shows: "Sign in with Google", desktop: true, run: () => {} },
   { name: "signin-language", title: "Sign-in, the language", from: "signin", shows: "Русский", desktop: true, run: (t) => t.v().toggleLang() },
   { name: "signin-signing", title: "Sign-in, Google's window open", from: "signin", shows: "Accounts are for grown-ups", desktop: true, run: (t) => t.c.setState({ auth: "signing" }) },
+  { name: "signin-link-left", title: "Sign-in past the account's deletion, the link with Google maybe left", from: "signin", shows: "Account deleted.", desktop: true, run: (t) => t.c.setState({ linkLeft: true }) },
   { name: "invite", title: "The invite code, empty", from: "signin", shows: "Tap the boxes to paste the code", desktop: true, run: (t) => t.v().signIn() },
   { name: "invite-filled", title: "The invite code, accepted", from: "invite", shows: "Code accepted", desktop: true, run: (t) => t.v().fillCode() },
   { name: "agree", title: "18 or older, and the texts", from: "invite-filled", shows: "I am 18 or older", desktop: true, run: (t) => t.v().codeNext() },
@@ -251,6 +252,8 @@ export const STATES = [
   { name: "who-pin", title: "Who's learning?: the owner's profile behind the PIN", from: "who-1", shows: "Your profile opens with the grown-ups’ PIN", run: (t) => t.v().profiles.find((p) => p.owner).pick() },
   { name: "who-pin-forgot", title: "Who's learning?: Forgot the PIN? — a fresh sign-in with Google", from: "who-pin", shows: "To set a new PIN", run: (t) => t.v().forgotPin() },
   { name: "who-pin-new", title: "Who's learning?: a new PIN past the fresh sign-in, on the dark card", from: "who-pin-forgot", shows: "Set a new PIN", run: (t) => t.v().aq.google() },
+  { name: "who-pin-none", title: "Who's learning?: the owner's card with a child here and no PIN yet — a fresh sign-in with Google", from: "who-1", shows: "No PIN is set yet", run: (t) => t.c.setState({ stDel: { kind: "pin-none", step: "signin" } }) },
+  { name: "who-pin-first", title: "Who's learning?: the first PIN past that sign-in, on the dark card", from: "who-pin-none", shows: "Set a PIN for grown-ups", run: (t) => t.v().aq.google() },
   { name: "who-add-pin", title: "Who's learning?: Add a learner behind the PIN", from: "who-1", shows: "To add a learner.", run: (t) => t.v().openAdd() },
   { name: "who-2", title: "Who's learning? with two children: four narrower cards", from: "who-add-pin", shows: "Juniper", run: (t) => (whoPin(t), t.settle(), addKid(t, "Juniper", "leaf", 11), t.v().ad.toggleMark(), t.v().ad.create()) },
   { name: "add-teen", title: "Add a learner: a teen's profile made, waiting for their own consent", from: "who-2", shows: "Pebble agrees in their profile", run: (t) => addAnother(t, "Pebble", "star", 14) },
@@ -748,6 +751,9 @@ export const STATES = [
   // Grown-up mode: behind the grown-ups' PIN, which the account sets in its settings (the mockup's is 5555), the tutor's limits lifted on this task until it is turned off.
   { name: "solve-grown-pin", title: "Grown-up mode behind the grown-ups' PIN", from: "solve", shows: "Enter your PIN", run: (t) => (t.v().openChat(), t.v().grown.tap()) },
   { name: "solve-grown-wrong", title: "A wrong PIN: the dots cleared, and why", from: "solve-grown-pin", shows: "Wrong PIN", run: (t) => { for (const d of "1234") t.v().grown.keys.find((k) => k.label === d).go(); } },
+  { name: "solve-grown-set", title: "No PIN on the account and no child: the same dialog sets it", from: "solve", shows: "Set a PIN for grown-ups", run: (t) => (t.v().openChat(), t.c.setState({ grownPad: "set" })) },
+  { name: "solve-grown-again", title: "The first PIN once more", from: "solve-grown-set", shows: "Enter the PIN again", run: (t) => { for (const d of "2580") t.v().grown.keys.find((k) => k.label === d).go(); } },
+  { name: "solve-grown-none", title: "No PIN on an account with a child: a fresh sign-in comes first", from: "solve", shows: "No PIN is set yet", run: (t) => (t.v().openChat(), t.c.setState({ stDel: { kind: "pin-grown", step: "signin" } })) },
   { name: "solve-grown-on", title: "Grown-up mode on: the band, and the field for anything", from: "solve-grown-pin", shows: "Grown-up mode on", run: (t) => { for (const d of "5555") t.v().grown.keys.find((k) => k.label === d).go(); } },
   { name: "solve-grown-written", title: "Asked in grown-up mode: the tutor goes on with the solution on the sheet", from: "solve-grown-on", shows: "the solution goes on", run: (t) => {
     const ph = t.c.phone();

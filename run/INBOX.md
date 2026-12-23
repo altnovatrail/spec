@@ -24,7 +24,7 @@ Table 5 of [RUN.md](../RUN.md): the rows «в реестр spec» of other repos
 | `app` | В72 | `9da92a92a0ed` | T194 (В49), option (a): every country, `api`'s refusal the answer — architecture 3.1 and Д271, back to a method of `api` — T198 |
 | `app` | В76 | `8ffcc7a26842` | option (a): R90 — on both screens of a task from paper back stands alone at every width, the screen's name its heading unseen |
 | `canvas` | В89 | `c1a14214560d` | T331 (outside an epic), option (a): the template of the kind `typescript` raised to Playwright 1.65.1 |
-| `canvas` | В90 | `ed5b4df4866e` | Д310, option (a): `app`'s page «Доступность» names 2.5.5, and 2.5.8 at small sizes, for a task of a module's options on the tracing paper, as `canvas` declares it |
+| `canvas` | В90 | `ed5b4df4866e` | T910, option (a): `app`'s page «Доступность» names 2.5.5, and 2.5.8 at small sizes, for a task of a module's options on the tracing paper, as `canvas` declares it |
 | `canvas` | В91 | `048f876823b8` | option (a), the inbox of E49: Д363 — the format, the types `tapJoined` and `keepStep` and the card of `canvas` say «next to each other in `tap_on` and on one line of the panel», with the next version of the format |
 | `infra` | В61 | `fa29925a7803` | T276 (В89), option (b): `docs-check` reads the comments `#`, `//` and `/* */` of `.tf`, `.tofu`, `.tfvars` and `.hcl`, R32; string literals stay unread, as В84 has it; `infra` turns red at none, by a trial on its `main` |
 | `learner-model` | В59 | `24026412f458` | T332 (outside an epic), option (a): the register R with gaps, a number never given again, archives may cite one that left |

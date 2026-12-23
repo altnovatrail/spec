@@ -1338,7 +1338,7 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
   </button>
   </sc-if>
 
-  <!-- The grown-ups' PIN of grown-up mode, 5555 for now: a dialog over the dimmed screen. -->
+  <!-- The grown-ups' PIN of grown-up mode: a dialog over the dimmed screen; on an account with none and no child the same dialog sets it, twice. -->
   <sc-if value="{{grown.pad}}" hint-placeholder-val="{{ false }}">
   <div style="position: absolute; inset: 0; z-index: 30; background: rgba(0,0,0,0.28); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center; padding: 16px">
     <div role="dialog" aria-modal="true" aria-label="{{grown.title}}" style="box-sizing: border-box; width: 340px; max-width: 100%; padding: 22px 24px 18px; border-radius: 28px; background: #FAF9F6; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.08), 0 20px 60px rgba(0,0,0,0.22); display: flex; flex-direction: column; align-items: center">
@@ -1351,7 +1351,6 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
       <span style="display: grid; grid-template-columns: repeat(3, 72px); column-gap: 14px; row-gap: 12px">
         <sc-for list="{{grown.keys}}" as="k" hint-placeholder-count="12"><button onClick="{{k.go}}" aria-label="{{k.aria}}" style="height: 54px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: {{k.fs}}; font-weight: {{k.fw}}; color: #1D1D1F; background: {{k.bg}}; box-shadow: {{k.bd}}"><sc-if value="{{k.back}}" hint-placeholder-val="{{ false }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 6H9l-6 6 6 6h12z"></path><path d="M12.5 9.5l5 5M17.5 9.5l-5 5"></path></svg></sc-if>{{k.label}}</button></sc-for>
       </span>
-      <span style="margin-top: 10px; font-size: 12px; color: #8E8E93">The PIN is 5555 for now.</span>
     </div>
   </div>
   </sc-if>
@@ -2140,6 +2139,8 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
       </span>
       <div style="margin: 20px 0 12px; font-size: 40px; font-weight: 700; letter-spacing: -0.8px; line-height: 1.1">Sign in</div>
       <div style="font-size: 16px; line-height: 1.45; color: rgba(255,255,255,0.8)">Learn from the best teachers, think on a canvas, find the answers yourself — and the AI tutor will guide you.</div>
+      <!-- Past the account's deletion, where Google did not say that the link of "Sign in with Google" is gone. -->
+      <sc-if value="{{linkLeft}}" hint-placeholder-val="{{ false }}"><div role="status" style="margin-top: 12px; font-size: 16px; line-height: 1.45; color: rgba(255,255,255,0.8)">Account deleted. The link with Google may still be there: you can remove it in your Google Account, on the “Linked apps” page</div></sc-if>
       <!-- Google's own button, the light theme of its rules: the standard "G", a white fill and a stroke of #747775 (sources 4.8). -->
       <button onClick="{{signIn}}" disabled="{{signing}}" style="margin-top: 28px; height: 54px; border-radius: 27px; background: #FFFFFF; box-shadow: inset 0 0 0 1px #747775; display: flex; align-items: center; justify-content: center; gap: 12px; font-size: 17px; font-weight: 600; color: #1F1F1F">
         <sc-if value="{{notSigning}}" hint-placeholder-val="{{ true }}">
@@ -3185,6 +3186,7 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
           <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 600">The tutor is an AI</span><span style="font-size: 13px; line-height: 1.4; color: #6E6E73">A computer program, not a person — and a program checks every answer. If the AI read your work wrongly, write it again, or tell the operator with “Report a problem” at the task.</span></div>
           <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 600">Your name is made up</span><span style="font-size: 13px; line-height: 1.4; color: #6E6E73">Write no real names in the work.</span></div>
           <div style="display: flex; flex-wrap: wrap; gap: 0 4px; margin: -4px -10px -8px">
+            <button style="height: 44px; padding: 0 10px; border-radius: 22px; font-size: 14px; font-weight: 600; color: #0066CC">How to use the AI tutor safely</button>
             <button onClick="{{openPrivacy}}" style="height: 44px; padding: 0 10px; border-radius: 22px; font-size: 14px; font-weight: 600; color: #0066CC">Privacy Policy</button>
             <button onClick="{{openTerms}}" style="height: 44px; padding: 0 10px; border-radius: 22px; font-size: 14px; font-weight: 600; color: #0066CC">Terms of Use</button>
             <button onClick="{{openAccess}}" style="height: 44px; padding: 0 10px; border-radius: 22px; font-size: 14px; font-weight: 600; color: #0066CC">Accessibility</button>
@@ -3194,6 +3196,7 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
           <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 600">Who is the tutor?</span><span style="font-size: 13px; line-height: 1.4; color: #6E6E73">An AI — a computer program, not a person. A program checks your answers.</span></div>
           <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 600">If something makes you sad or scared</span><span style="font-size: 13px; line-height: 1.4; color: #6E6E73">Tell a grown-up you trust, or call a helpline.</span></div>
           <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 600">Your name stays yours</span><span style="font-size: 13px; line-height: 1.4; color: #6E6E73">Here you have a made-up name. Don’t write your real one on your work.</span></div>
+          <div style="display: flex; flex-wrap: wrap; gap: 0 4px; margin: -4px -10px -8px"><button style="height: 44px; padding: 0 10px; border-radius: 22px; font-size: 14px; font-weight: 600; color: #0066CC">How to use the AI tutor safely</button></div>
         </sc-if>
       </div>
     </sc-if>
@@ -3417,7 +3420,8 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
       <!-- Information: the manifest's facts — the version, the authors, the license, whom it is for and the explanation language —, and Disconnect, the one place a module is disconnected. -->
       <section class="nt-mp-sec" aria-label="Information">
         <h2>Information</h2>
-        <dl class="nt-mp-info" style="grid-template-columns: {{hs.page.infoCols}}"><sc-for list="{{hs.page.info}}" as="r" hint-placeholder-count="6"><div><dt>{{r.k}}</dt><dd>{{r.v}}</dd></div></sc-for></dl>
+        <!-- The license leads to its text, as the module's package has it. -->
+        <dl class="nt-mp-info" style="grid-template-columns: {{hs.page.infoCols}}"><sc-for list="{{hs.page.info}}" as="r" hint-placeholder-count="6"><div><dt>{{r.k}}</dt><dd><sc-if value="{{r.plain}}" hint-placeholder-val="{{ true }}">{{r.v}}</sc-if><sc-if value="{{r.leads}}" hint-placeholder-val="{{ false }}"><button style="min-height: 44px; margin: -12px -8px; padding: 0 8px; border-radius: 22px; font: inherit; font-weight: 600; color: #0066CC">{{r.v}}</button></sc-if></dd></div></sc-for></dl>
         <sc-if value="{{hs.page.isOn}}" hint-placeholder-val="{{ true }}">
         <button class="nt-mp-off" onClick="{{hs.page.disconnect}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7.5 12h9"></path><circle cx="12" cy="12" r="8.5"></circle></svg>Disconnect the module</button>
         </sc-if>
@@ -4287,7 +4291,7 @@ class Component extends DCLogic {
     pagesOpen: false, tutorFull: false,
     // A lesson (RUN.md, T155): the segment shown and the place reached, and the demo.
     seg: 0, at: 0, lesEnd: false, demoN: 0, demoHide: false, segsOpen: false, fold: false,
-    report: null, reportWords: '', cogLetter: 0, reportKind: null, reportErr: false, reported: {}, grown: null, grownPad: null, grownPin: '', grownMiss: false, awaited: null, stopped: false, quotaOut: false,
+    report: null, reportWords: '', cogLetter: 0, reportKind: null, reportErr: false, reported: {}, grown: null, grownPad: null, grownPin: '', grownFirst: '', grownMiss: false, linkLeft: false, awaited: null, stopped: false, quotaOut: false,
     // The learner's request about the page (R165): the tasks the finding gave on it, by page, and the frames before it, for Undo.
     asked: {}, askUndo: null,
     // Debug (RUN.md, T233): the window, the models chosen, the log of the session's calls.
@@ -5168,8 +5172,9 @@ class Component extends DCLogic {
       d: { name: '', avatar: null, lang: 'en', age: null, country: s.ownerCountry || 'US' } } });
   }
   // "Forgot the PIN?", past the fresh sign-in: a new PIN, four digits twice, on the dark card of Add a learner; Close back to "Who's learning?".
-  startReset() {
-    this.setState({ screen: 'add', stDel: null, pinOpen: false, pin: '', add: { from: 'who', reset: true, step: 'pin1', pop: null, buf: '', first: '', err: '', mark: false, id: null,
+  // `none`: the account had no PIN, and this one is its first.
+  startReset(none) {
+    this.setState({ screen: 'add', stDel: null, pinOpen: false, pin: '', add: { from: 'who', reset: true, none: !!none, step: 'pin1', pop: null, buf: '', first: '', err: '', mark: false, id: null,
       d: { name: '', avatar: null, lang: 'en', age: null, country: this.state.ownerCountry || 'US' } } });
   }
   // The age and the country given again, RestateAge, for a child's profile — from "Who's learning?" past the PIN, or from its page in
@@ -6457,7 +6462,7 @@ class Component extends DCLogic {
       hasEx: examples.length > 0, examples, exSub: banded ? 'one for each band' : '',
       skillsHead: 'What it teaches · ' + skillsN + (skillsN === 1 ? ' skill' : ' skills'), tiers,
       legend: Object.keys(WORD).filter((k) => shown.has(k)).map((st) => ({ st, word: WORD[st] })),
-      info: (grade ? [['Version', grade.ver], ['Authors', 'The NovaTrail authors'], ['License', 'Apache-2.0'], ['For', 'Under 13 · grade ' + grade.n]] : d.info).concat(langInfo(L)).map(([k, v]) => ({ k, v })),
+      info: (grade ? [['Version', grade.ver], ['Authors', 'The NovaTrail authors'], ['License', 'Apache-2.0'], ['For', 'Under 13 · grade ' + grade.n]] : d.info).concat(langInfo(L)).map(([k, v]) => ({ k, v, leads: k === 'License', plain: k !== 'License' })),
       infoCols: PH ? cols(1, 1) : cols(3, 3),
       isModule: true, isCourse: false, backName: s.pageFrom === 'course' ? COURSE.name : 'Subjects',
       back: () => this.setState({ ...SHUT, ...(s.pageFrom ? { modPage: s.pageFrom } : {}) }), go: () => (this.setState({ ...SHUT }), open()),
@@ -6823,8 +6828,8 @@ class Component extends DCLogic {
       close: () => this.addEnd(step === 'teen' || a.again ? a.id : null),
       isPin: pin, isName: step === 'name', isAge: step === 'age', isConsent: step === 'consent', isTeen: step === 'teen',
       // SetPin: four digits, twice.
-      pinTitle: step === 'pin2' ? 'Enter the PIN again' : a.reset ? 'Set a new PIN' : 'Set a PIN for grown-ups',
-      pinLine: a.reset ? 'The old PIN no longer opens anything. Your profile, Settings and adding a learner open with the new one.'
+      pinTitle: step === 'pin2' ? 'Enter the PIN again' : a.reset && !a.none ? 'Set a new PIN' : 'Set a PIN for grown-ups',
+      pinLine: a.reset && !a.none ? 'The old PIN no longer opens anything. Your profile, Settings and adding a learner open with the new one.'
         : 'Children will learn on this ' + dev + '. Your profile, Settings and adding a learner open with this PIN.',
       pinErr: a.err, hasErr: !!a.err,
       dots: [0, 1, 2, 3].map((i) => ({ bg: i < a.buf.length ? '#FFFFFF' : 'transparent' })),
@@ -7002,6 +7007,7 @@ class Component extends DCLogic {
     const btns = (list) => list.map(([cap, sty, go], i) => ({ cap, go, mt: i ? 8 : 0, bg: STY[sty][0], fg: STY[sty][1], fw: STY[sty][2] }));
     const noop = () => {}, name = k ? k.name : '', off = (k && k.off) || { at: OFF_AT, due: OFF_DUE };
     const fresh = (what) => 'To ' + what + ', sign in with Google once more: it shows that the account’s grown-up is here.';
+    const NO_PIN = 'No PIN is set yet. Sign in with Google to set one: it shows that a grown-up is here';
     const Q = !on ? null : {
       delete: { title: 'Delete ' + name + '’s profile?', line: 'Everything of it is deleted on every device, and the consent given for it is withdrawn. Export it first to keep the work.',
         btns: [['Delete', 'red', () => set({ step: 'signin' })], ['Export first', 'link', noop], ['Cancel', 'plain', cancel]],
@@ -7024,6 +7030,10 @@ class Component extends DCLogic {
       'acct-on': { fresh: fresh('reactivate the account'), google: () => this.offAccount(false) },
       // A forgotten PIN: ResetPin asks a fresh sign-in, and a new PIN follows it.
       'pin-reset': { fresh: fresh('set a new PIN'), google: () => this.startReset() },
+      // A child is on the account and no PIN yet: the first one is set past a fresh sign-in too, so that no child sets it — the owner's
+      // card, Add a learner and a child's Settings go on to the dark card, grown-up mode on the sheet to its own dialog.
+      'pin-none': { fresh: NO_PIN, google: () => this.startReset(true) },
+      'pin-grown': { fresh: NO_PIN, google: () => this.setState({ stDel: null, grownPad: 'set', grownPin: '', grownFirst: '', grownMiss: false }) },
       'acct-del': { title: 'Delete the account?', line: 'The account, every profile in it and all their data are deleted on every device, and the consents given are withdrawn. Export it first to keep the work.',
         btns: [['Delete', 'red', () => set({ step: 'signin' })], ['Export first', 'link', noop], ['Cancel', 'plain', cancel]],
         fresh: fresh('delete the account'), google: () => this.deleteAccount() }
@@ -7050,7 +7060,8 @@ class Component extends DCLogic {
     };
   }
 
-  // The button, the band and the PIN of grown-up mode. The PIN is 5555 for now; a page of all the settings will set it later.
+  // The button, the band and the PIN of grown-up mode: the account's, which api checks; the demo's is 5555. The dialog asks it, `enter`, or sets
+  // the first one, `set` and `again`, SetPin — with a child on the account past a fresh sign-in alone, ResetPin.
   grownVals(kit) {
     const s = this.state, on = s.grown === kit.ctx.key, pad = s.grownPad, pin = s.grownPin;
     const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'cancel', '0', 'del'].map((k) => ({
@@ -7062,13 +7073,16 @@ class Component extends DCLogic {
         if (k === 'del') return this.setState({ grownPin: pin.slice(0, -1) });
         const next = pin + k;
         if (next.length < 4) return this.setState({ grownPin: next, grownMiss: false });
-        if (next !== '5555') return this.setState({ grownPin: '', grownMiss: true });
+        if (pad === 'set') return this.setState({ grownPad: 'again', grownFirst: next, grownPin: '', grownMiss: false });
+        if (pad === 'again' && next !== s.grownFirst) return this.setState({ grownPad: 'set', grownFirst: '', grownPin: '', grownMiss: true });
+        if (pad === 'enter' && next !== '5555') return this.setState({ grownPin: '', grownMiss: true });
         this.grownSet(true);
       } }));
     return {
       show: !!kit.grown, on, pad: !!pad, keys, len: pin.length,
-      title: 'Grown-up mode',
-      line: s.grownMiss ? 'Wrong PIN. Try again.' : 'Enter your PIN to lift the tutor’s limits on this task.',
+      title: pad === 'set' ? 'Set a PIN for grown-ups' : pad === 'again' ? 'Enter the PIN again' : 'Grown-up mode',
+      line: pad === 'set' || pad === 'again' ? (s.grownMiss ? 'The two PINs differ. Set it again' : 'From now on, grown-up mode opens with this PIN.')
+        : s.grownMiss ? 'Wrong PIN. 4 more tries' : 'Enter your PIN to lift the tutor’s limits on this task.',
       lineFg: s.grownMiss ? '#C93400' : '#6E6E73', lineRole: s.grownMiss ? 'alert' : undefined,
       dots: [0, 1, 2, 3].map((i) => ({ bg: i < pin.length ? '#1D1D1F' : 'transparent' })),
       fg: on ? '#FFFFFF' : '#6E6E73', bg: on ? '#C93400' : 'transparent',
@@ -7447,7 +7461,7 @@ class Component extends DCLogic {
         hasOwn: kids.some((k) => k.self),
         own: kids.filter((k) => k.self).map((k) => ({ name: k.name, grad: AV(k.avatar).grad, glyph: AV(k.avatar).glyph, exportAria: 'Export ' + k.name + '’s profile',
           withdrawAria: 'Withdraw ' + k.name + '’s consent', withdraw: () => this.setState({ stDel: { kind: 'withdraw', id: k.id, step: 'ask' } }) })) },
-      pinOpen: s.pinOpen, closePin: () => this.setState({ pinOpen: false, pin: '' }),
+      linkLeft: s.linkLeft, pinOpen: s.pinOpen, closePin: () => this.setState({ pinOpen: false, pin: '' }),
       forgotPin: () => this.setState({ pinOpen: false, pin: '', stDel: { kind: 'pin-reset', step: 'signin' } }),
       pinDots: [0, 1, 2, 3].map((i) => ({ bg: i < s.pin.length ? '#1D1D1F' : 'transparent' })),
       pinKeys: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', 'del'].map((k) => ({
