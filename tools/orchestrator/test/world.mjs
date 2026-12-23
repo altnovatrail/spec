@@ -124,6 +124,12 @@ if (recipe === "_install" || recipe === "_tasks-install") {
   const legal = fs.existsSync("legal/text.md") ? fs.readFileSync("legal/text.md", "utf8") : "";
   fs.writeFileSync(path.join(dir, "legal-3.tar.gz"), "spec " + tag + " legal: " + legal);
   fs.writeFileSync(path.join(dir, "deployment-1.tar.gz"), "spec " + tag + " deployment\\n");
+  for (const name of ["spec", "contracts"]) {
+    fs.mkdirSync(path.join(dir, "package"));
+    fs.writeFileSync(path.join(dir, "package/package.json"), JSON.stringify({ name: "@altnovatrail/" + name, version: tag.slice(1) }));
+    execFileSync("tar", ["-czf", path.join(dir, "altnovatrail-" + name + "-" + tag.slice(1) + ".tgz"), "-C", dir, "package"]);
+    fs.rmSync(path.join(dir, "package"), { recursive: true });
+  }
   console.log("release-files: " + dir);
 } else if (recipe === "release-files" && repo === "widgets") {
   const [, version, previous] = argv;
@@ -142,6 +148,8 @@ if (recipe === "_install" || recipe === "_tasks-install") {
   const [, tag, folder] = argv;
   const archive = fs.readdirSync(folder).find((n) => /^legal-\\d+\\.tar\\.gz$/.test(n));
   if (!archive || !fs.existsSync(path.join(folder, archive + ".sigstore.json"))) { console.error("pin-legal: no legal file with its bundle in " + folder); process.exit(1); }
+  const pinned = JSON.parse(fs.readFileSync("package.json", "utf8")).dependencies["@altnovatrail/spec"];
+  if ("v" + pinned !== tag) { console.error("pin-legal: package.json pins @altnovatrail/spec " + pinned + ", not " + tag); process.exit(1); }
   fs.rmSync("tasks", { recursive: true, force: true });
   fs.mkdirSync("tasks/spec-" + tag, { recursive: true });
   for (const n of [archive, archive + ".sigstore.json"]) fs.copyFileSync(path.join(folder, n), path.join("tasks/spec-" + tag, n));
@@ -174,7 +182,7 @@ if (recipe === "_install" || recipe === "_tasks-install") {
   console.log("just " + recipe);
 } else if (recipe === "licenses-allowed") {
   console.log("MIT\\nApache-2.0");
-} else if (/^(ci|ci-.+|.+-check|coverage)$/.test(recipe)) {
+} else if (/^(ci|ci-.+|.+-check|coverage|docs-check-repo)$/.test(recipe)) {
   const how = gate[repo + ":" + recipe];
   if (["ci-test", "coverage", "ci"].includes(recipe)) report();
   // As just, which says a recipe failed after all the recipe said.
@@ -301,7 +309,7 @@ const ORIGINS = {
   },
   modules: {
     ".gitignore": "/dist/\n/node_modules/\n",
-    "package.json": JSON.stringify({ devDependencies: { "@altnovatrail/widgets": "0.3.0" } }),
+    "package.json": JSON.stringify({ dependencies: { "@altnovatrail/picture-kit": "0.4.3" }, devDependencies: { "@altnovatrail/widgets": "0.3.0" } }),
     "widgets/SHA256SUMS": "widgets v0.3.0\n",
     "widgets/withdrawn-bundles.json": "widgets v0.3.0\n",
     "modules/olympiad-tasks-1/widgets/cards.html": "widgets v0.3.0\n",
@@ -326,6 +334,9 @@ const ORIGINS = {
   },
   "skill-map": { ".gitignore": "/node_modules/\n/lib/\n/coverage/\n", "tree.txt": "map first\n", "package.json": JSON.stringify({ name: "@altnovatrail/skill-map", version: "0.0.0", dependencies: { "@altnovatrail/spec": "0.19.4" } }) },
   widgets: { ".gitignore": "/node_modules/\n/lib/\n/coverage/\n", "tree.txt": "widgets first\n", ".github/pins.json": JSON.stringify({ spec: { recipe: "pin-spec", paths: ["widget-protocol", "format", "shell/messages.ts"] } }), "CLAUDE.md": "# widgets\n\n- `spec/` — spec at `v0.19.4`.\n", "package.json": JSON.stringify({ name: "@altnovatrail/widgets", version: "0.0.0" }) },
+  "picture-kit": { ".gitignore": "/node_modules/\n/lib/\n/coverage/\n", "tree.txt": "pictures first\n", "package.json": JSON.stringify({ name: "@altnovatrail/picture-kit", version: "0.0.0" }) },
+  // .github's shared workflows, which the others call at a commit; it takes spec as its submodule.
+  ".github": { ".gitmodules": '[submodule "spec"]\n\tpath = spec\n\turl = https://github.com/altnovatrail/spec.git\n', ".github/workflows/go.yml": "on:\n  workflow_call:\n" },
   canvas: { ".gitignore": "/node_modules/\n/lib/\n/coverage/\n", "tree.txt": "canvas first\n", "package.json": JSON.stringify({ name: "@altnovatrail/canvas", version: "0.0.0", dependencies: { "@altnovatrail/spec": "0.19.4" } }) },
 };
 
@@ -373,7 +384,7 @@ export async function world(t) {
   fs.writeFileSync(path.join(h.bin, "module-kit"), "#!/bin/sh\necho 'module-kit v0.2.9'\n", { mode: 0o755 });
   const work = (repo) => path.join(h.root, "workspaces", repo);
   h.edit((cs) => {
-    for (const [i, repo] of ["api", "app", "canvas", "tutor", "module-kit", "skill-map", "modules", "widgets"].entries()) {
+    for (const [i, repo] of ["api", "app", "canvas", "tutor", "module-kit", "skill-map", "modules", "widgets", "picture-kit"].entries()) {
       fs.mkdirSync(work(repo), { recursive: true });
       const mounts = [
         { Type: "bind", Source: `${HOST}/${repo}`, Destination: work(repo) },

@@ -74,6 +74,8 @@ export function rehearsalOf(dir, repos, changed, deps, place = null) {
   const spec = changed.includes("spec") && (place ? place === "first" : specReleases(dir, deps));
   return Object.fromEntries(
     repos.map((repo) => {
+      // Its documents alone are gated, as infra's, and no pin of an upstream touches them.
+      if (!GATES[repo]?.length) return [repo, []];
       const clone = path.join(dir, repo);
       let on;
       let pins;
@@ -262,7 +264,7 @@ function restamp(copy) {
   fs.writeFileSync(file, stamped);
 }
 
-// A library's package of a release built here laid in the copy: its archive over node_modules, as
+// A package of a release built here laid in the copy: its archive over node_modules, as
 // the wiring lays one, and package.json and the lock file at its version, as npm install writes
 // them, with the archive's integrity.
 function layPackage(deps, copy, dependent, name, built) {
@@ -286,9 +288,10 @@ function layPackage(deps, copy, dependent, name, built) {
 
 // One upstream's release built here pinned in the copy, as ship's pin does it with the release's:
 // spec's submodule at its head, tagged with the version, the files of parts/ from spec's files
-// with a stand-in beside each, and the lines that name its tag; a library's package; the recipe
-// the copy's pins name, on the files built here; a commit, signed off. A change outside what the
-// pin commits stops it, as it stops ship's.
+// with a stand-in beside each, and the lines that name its tag; its npm packages, spec's too, as a
+// repository's tests may hold package.json to the tag its recipe wrote; the recipe the copy's pins
+// name, on the files built here; a commit, signed off. A change outside what the pin commits stops
+// it, as it stops ship's.
 function pinLocal(dir, copy, dependent, repo, built, deps) {
   const tag = built.version;
   const named = namedOf(copy);
@@ -316,7 +319,7 @@ function pinLocal(dir, copy, dependent, repo, built, deps) {
       }
     }
   }
-  const names = repo === "spec" ? [] : (NPM_OF[repo] ?? []).filter((n) => Object.hasOwn(named, n));
+  const names = (NPM_OF[repo] ?? []).filter((n) => Object.hasOwn(named, n));
   for (const name of names) layPackage(deps, copy, dependent, name, built);
   if (names.length) {
     restamp(copy);

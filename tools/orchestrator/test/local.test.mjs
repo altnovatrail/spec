@@ -140,7 +140,7 @@ test("spec whose release gives the others something: canvas's pins lay spec's le
   assert.equal(gate.status, 0, JSON.stringify(gate.out));
   const canvas = gateOf(gate.out, "canvas");
   assert.equal(canvas.released.spec.version, "v0.20.1");
-  assert.deepEqual(canvas.recipes.map((r) => [r.recipe, r.status]), [["ci", "allowed: a signature of a file built here"]]);
+  assert.deepEqual(canvas.recipes.map((r) => [r.recipe, r.status]), [["ci", "allowed: a signature of a file built here"], ["docs-check-repo", "passed"]]);
   // spec is gated in its clone: nothing upstream of it.
   assert.equal(gateOf(gate.out, "spec").copy, undefined);
   const staged = path.join(dir, ".stand", "released-canvas-spec");
@@ -158,11 +158,16 @@ test("spec whose release gives the others something: canvas's pins lay spec's le
   gate = await run(w, ["xrepo", "gate", "canvas", "tutor"]);
   assert.equal(gate.status, 1);
   const failed = gateOf(gate.out, "canvas");
-  assert.deepEqual(failed.recipes.map((r) => [r.recipe, r.status]), [["ci", "failed"]]);
+  assert.deepEqual(failed.recipes.map((r) => [r.recipe, r.status]), [["ci", "failed"], ["docs-check-repo", "passed"]]);
   assert.match(fs.readFileSync(failed.recipes[0].log, "utf8"), /the texts in force are not those of tasks\/spec-v0\.20\.1\/legal-3\.tar\.gz/);
   const copy = path.join(dir, ".stand", "released", "canvas");
   assert.equal(failed.copy, copy);
   assert.equal(git(copy, ["rev-parse", "HEAD~1"]).trim(), git(path.join(dir, "canvas"), ["rev-parse", "HEAD"]).trim());
+  // spec's package goes with the pin, as npm install writes it: laid, and in package.json and the
+  // lock file at the version, which the recipe that names the release holds it to; the clone's stay.
+  const pinnedSpec = (root) => JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8")).dependencies["@altnovatrail/spec"];
+  assert.deepEqual([pinnedSpec(copy), pinnedSpec(path.join(dir, "canvas"))], ["0.20.1", "0.19.4"]);
+  assert.equal(JSON.parse(fs.readFileSync(path.join(copy, "node_modules", "@altnovatrail", "spec", "package.json"), "utf8")).version, "0.20.1");
   assert.match(git(copy, ["log", "-1", "--format=%B"]), /^Pin spec v0\.20\.1, built here\n[^]*Signed-off-by: t <t@example\.com>/);
   assert.equal(git(copy, ["rev-parse", "origin/main"]).trim(), git(path.join(dir, "canvas"), ["rev-parse", "origin/main"]).trim());
   assert.ok(!fs.existsSync(path.join(copy, "go.work")));
@@ -203,13 +208,17 @@ test("which upstreams a repository plays: spec only where its release gives some
   const changed = ["spec", ...repos];
   assert.deepEqual(rehearsalOf(dir, repos, changed, w.deps), { app: ["canvas"], canvas: [], modules: ["widgets"], widgets: [], api: [] });
   change(dir, "spec", { "legal/text.md": "x\n" });
-  // app pins spec by NOTICE and keeps parts/; canvas takes only spec's
+  // app pins spec by NOTICE and keeps parts/; this canvas, with no pins, takes only spec's
   // packages, which the wiring lays; widgets to spec and api to modules are edges the copy does not play.
   assert.deepEqual(rehearsalOf(dir, repos, changed, w.deps), { app: ["spec", "canvas"], canvas: [], modules: ["widgets"], widgets: [], api: [] });
   // The ship's own --spec goes over what spec changed: last, none is pinned to its next release.
   assert.deepEqual(rehearsalOf(dir, ["app"], changed, w.deps, "last"), { app: ["canvas"] });
   assert.deepEqual(rehearsalOf(dir, ["app"], changed, w.deps, "first"), { app: ["spec", "canvas"] });
   assert.ok(UNREHEARSED.api.modules && UNREHEARSED.widgets.spec);
+  // infra, whose pins name app and api, is gated by its documents alone: no release is built for it.
+  assert.equal((await run(w, ["xrepo", "up", "e1", "infra"])).status, 0);
+  change(dir, "infra", { "x.txt": "x\n" });
+  assert.deepEqual(rehearsalOf(dir, ["infra"], [...changed, "infra"], w.deps), { infra: [] });
   // A file of pins against its schema: the clone is gated as it is, and ship stops its node.
   change(dir, "modules", { ".github/pins.json": "{\"widgets\": {}}" });
   assert.deepEqual(rehearsalOf(dir, ["modules"], changed, w.deps), { modules: [] });

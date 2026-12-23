@@ -168,7 +168,18 @@ test("widgets' package is laid in modules from its clone, installed there by mod
   // modules has no _install: its package.json is its tools', installed by _tasks-install.
   assert.deepEqual(w.calls("just").filter((c) => /install$/.test(c.recipe)).map((c) => [path.basename(c.cwd), c.recipe]), [["modules", "_tasks-install"]]);
   assert.ok(w.calls("just").some((c) => c.recipe === "build" && path.basename(c.cwd) === "widgets"));
-  assert.match(read(path.join(w.epics, "e1", "README.md")), /widgets' in modules/);
+  assert.match(read(path.join(w.epics, "e1", "README.md")), /widgets' and picture-kit's in modules/);
+});
+
+test("picture-kit's package is laid in modules beside widgets'", async (t) => {
+  const w = await world(t);
+  const up = await run(w, ["xrepo", "up", "e1", "widgets", "picture-kit", "modules"]);
+  assert.equal(up.status, 0, up.err);
+  const modules = up.out.find((r) => r.repo === "modules");
+  assert.deepEqual(modules.npm.packages, ["@altnovatrail/widgets", "@altnovatrail/picture-kit"]);
+  const laid = path.join(w.epics, "e1", "modules", "node_modules", "@altnovatrail", "picture-kit");
+  assert.equal(read(path.join(laid, "lib", "tree.txt")), "pictures first\n");
+  assert.equal(read(path.join(laid, ".xrepo")).trim(), modules.npm["picture-kit"]);
 });
 
 test("up refuses names that are not an epic's or a repository's, and the other commands need the epic named once there are two", async (t) => {
@@ -332,7 +343,7 @@ test("laying a package keeps what the consumer's npm nested under it, and drops 
     const consumer = path.join(dir, "node_modules");
     const pkg = path.join(consumer, "@altnovatrail", "canvas");
     write(pkg, { "old.txt": "old\n", "node_modules/@altnovatrail/spec/package.json": '{"version":"0.21.2"}\n' });
-    write(consumer, { ".vite/deps/canvas.js": "stale\n" });
+    write(consumer, { ".vite/deps/canvas.js": "stale\n", ".vite/vitest/01517f4f/deps/canvas.js": "stale\n", ".vite/lock": "" });
     write(dir, { "src/package/package.json": '{"version":"0.0.0"}\n' });
     const archive = path.join(dir, "canvas.tgz");
     execFileSync("tar", ["-czf", archive, "-C", path.join(dir, "src"), "package"]);
@@ -342,7 +353,8 @@ test("laying a package keeps what the consumer's npm nested under it, and drops 
     assert.ok(!fs.existsSync(path.join(pkg, "old.txt")));
     assert.equal(read(path.join(pkg, "node_modules", "@altnovatrail", "spec", "package.json")), '{"version":"0.21.2"}\n');
     assert.ok(!fs.existsSync(`${pkg}.xrepo-keep`));
-    assert.ok(!fs.existsSync(path.join(consumer, ".vite", "deps")));
+    // Both prebundles are dropped, the dev server's and that of Vitest's browsers.
+    assert.deepEqual(fs.readdirSync(path.join(consumer, ".vite")), ["lock"]);
     // A package with nothing nested under it is laid as before.
     fs.rmSync(path.join(pkg, "node_modules"), { recursive: true });
     execFileSync("bash", ["-c", UNPACK, "bash", pkg, archive, "again"]);

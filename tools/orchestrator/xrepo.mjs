@@ -33,8 +33,8 @@ const MODULE = "github.com/altnovatrail/";
 export const PACKAGES = { "@altnovatrail/spec": "spec", "@altnovatrail/contracts": "contracts" };
 // The npm packages of NovaTrail's other libraries, by the repository whose clone packs them, laid
 // as spec's are, so that a consumer's tests meet the library's change before its release: canvas,
-// skill-map and widgets, each packed by its build and npm pack.
-export const LIBRARIES = { canvas: ["@altnovatrail/canvas"], "skill-map": ["@altnovatrail/skill-map"], widgets: ["@altnovatrail/widgets"] };
+// skill-map, widgets and picture-kit, each packed by its build and npm pack.
+export const LIBRARIES = { canvas: ["@altnovatrail/canvas"], "skill-map": ["@altnovatrail/skill-map"], widgets: ["@altnovatrail/widgets"], "picture-kit": ["@altnovatrail/picture-kit"] };
 // The recipe that installs a consumer's packages, where it is not _install: modules' package.json
 // is the tools' alone, installed by _tasks-install.
 export const INSTALL = { modules: "_tasks-install" };
@@ -73,6 +73,8 @@ export const SPEC_PIN = /^ci-lint: the submodule spec\/ is at .*; move them to o
 // its profile; the check of ci-lint is a failure allowed by its message.
 const SPEC_PIN_GUARD = { kind: "ci-lint", name: "just ci-lint: the pin of spec", why: "go list -m names the replaced modules, not the submodule's tag", pattern: SPEC_PIN };
 const testGuard = (name, why) => ({ kind: "test", name, why });
+// sim writes the version of each library in a file of results, and a build under the wiring has none.
+const SIM_RUNS = ["TestGate", "TestMerge", "TestGateModules", "TestCommands", "TestJudge", "TestEvaluateMastery", "TestRun", "TestCompare", "TestWriteFails", "TestParts", "TestPackages"];
 export const GUARDS = {
   tutor: [
     testGuard("TestSpecVersion", "spec and its contracts are replaced by the clone, not at the tag CLAUDE.md names"),
@@ -91,6 +93,7 @@ export const GUARDS = {
     SPEC_PIN_GUARD,
   ],
   "module-kit": [SPEC_PIN_GUARD],
+  sim: SIM_RUNS.map((name) => testGuard(name, "a run names the version of learner-model and engine, and a module go.work replaces has none; -skip names no package, so a test of the same name elsewhere is skipped too")),
 };
 
 // The fingerprint of a clone's tree: its commit, its diff and its files not tracked.
@@ -139,10 +142,10 @@ export const PACK_LIBRARY = [
 // folder's own node_modules is set aside and put back: the archive holds none, and what is there
 // is what the consumer's npm nested under the package by its lock file, which nothing would
 // install again; a nested copy of a package of spec the consumer takes from spec's clone is laid
-// over by the wiring too. It drops the
-// consumer's prebundle of Vite, node_modules/.vite/deps, too: a stand's dev server takes it again
-// at its start while the lock file is the same, and would serve the package it replaced.
-export const UNPACK = 'k="$1.xrepo-keep" && { [ ! -d "$1/node_modules" ] || { rm -rf "$k" && mv "$1/node_modules" "$k"; }; } && rm -rf "$1" && mkdir -p "$1" && tar -xzf "$2" --strip-components=1 -C "$1" && { [ ! -d "$k" ] || mv "$k" "$1/node_modules"; } && printf "%s\\n" "$3" > "$1/.xrepo" && rm -rf "${1%%/node_modules/@altnovatrail/*}/node_modules/.vite/deps"';
+// over by the wiring too. It drops the consumer's prebundles of Vite, node_modules/.vite/deps and
+// Vitest's own in node_modules/.vite/vitest, too: a stand's dev server and the tests in a browser
+// take them again while the lock file is the same, and would serve the package it replaced.
+export const UNPACK = 'k="$1.xrepo-keep" && { [ ! -d "$1/node_modules" ] || { rm -rf "$k" && mv "$1/node_modules" "$k"; }; } && rm -rf "$1" && mkdir -p "$1" && tar -xzf "$2" --strip-components=1 -C "$1" && { [ ! -d "$k" ] || mv "$k" "$1/node_modules"; } && printf "%s\\n" "$3" > "$1/.xrepo" && v="${1%%/node_modules/@altnovatrail/*}/node_modules/.vite" && rm -rf "$v/deps" "$v/vitest"';
 
 // Pulls the host's clone in its own container, only on a clean main.
 export const PULL = [
@@ -418,7 +421,7 @@ export function readmeOf(epic, rows) {
     "|---|---|---|---|",
     ...rows.map((r) => `| ${r.repo} | ${r.from} | ${r.go ? r.go.map((g) => `\`${g}\``).join("<br>") : "—"} | ${r.npm ? r.npm.packages.map((p) => `\`${p}\``).join(", ") : "—"} |`),
     "",
-    "The wiring is out of git: `go.work` and `go.work.sum` by `.git/info/exclude`, the packages — spec's, canvas's and skill-map's in app, and widgets' in modules — inside `node_modules`. `package.json`, the lock files and the `spec` submodules are unchanged, and the gate aligns the submodules.",
+    "The wiring is out of git: `go.work` and `go.work.sum` by `.git/info/exclude`, the packages — spec's, canvas's and skill-map's in app, and widgets' and picture-kit's in modules — inside `node_modules`. `package.json`, the lock files and the `spec` submodules are unchanged, and the gate aligns the submodules.",
     "",
     "## Guards of pins that fail under the wiring",
     "",
@@ -451,7 +454,7 @@ export function readmeOf(epic, rows) {
     "- `xrepo status`; `xrepo test <repo> [targets…]` — the quick checks in the repository's container;",
     "- `xrepo serve [--ai] [--limit <usd>] [--mockup]` — the stand on http://127.0.0.1:5173, forwarded by the orchestrator's window; `xrepo stop`;",
     "- `xrepo sync` — `main` into the epic's branch of each clone, by a merge commit; `xrepo push` — each clone's branch to GitHub;",
-    "- `xrepo gate [<repo>…]` — the full CI of each touched repository in its container, then `patchcov`; `.stand/gate.json`;",
+    "- `xrepo gate [<repo>…]` — the full CI of each touched repository in its container, its documents' check among it, then `patchcov`; `.stand/gate.json`;",
     "- after the author's «да»: `xrepo ship [--spec first|last]` — the pull requests by the graph of their dependencies, `spec` first where the epic changed what its release gives the others, else last, after a stop for the bookkeeping, side by side where none waits for another, each merged on green checks, its release awaited and its dependents pinned to it; `xrepo pin <repo> [<tag>]` and `xrepo wait-release <repo> <tag>` are its steps;",
     "- `xrepo down` — the end of the task.",
     "",

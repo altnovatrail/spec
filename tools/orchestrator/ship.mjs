@@ -20,7 +20,7 @@ import { checkRepo, clonesOf, containerId, docker, epicOf, git, laidOf, pinnedOf
 const OWNER = "altnovatrail";
 const MODULE = "github.com/altnovatrail/";
 // The npm packages each repository releases, and the repository each package comes from.
-export const NPM_OF = { spec: ["@altnovatrail/spec", "@altnovatrail/contracts"], canvas: ["@altnovatrail/canvas"], "skill-map": ["@altnovatrail/skill-map"], widgets: ["@altnovatrail/widgets"] };
+export const NPM_OF = { spec: ["@altnovatrail/spec", "@altnovatrail/contracts"], canvas: ["@altnovatrail/canvas"], "skill-map": ["@altnovatrail/skill-map"], widgets: ["@altnovatrail/widgets"], "picture-kit": ["@altnovatrail/picture-kit"] };
 const REPO_OF = Object.fromEntries(Object.entries(NPM_OF).flatMap(([repo, names]) => names.map((n) => [n, repo])));
 // A release's asset as a dependent names it: a file's basename, which goes into gh as a pattern.
 const ASSET = /^\w[\w.-]*$/;
@@ -93,8 +93,39 @@ const goMod = (clone) => {
   }
 };
 
+// A call of a shared workflow or action of .github, at a full SHA, with the comment that names its
+// release: the workflow or action captured with what stands before it.
+const CALL = /^([ \t]*(?:-[ \t]+)?uses:[ \t]*altnovatrail\/\.github\/[^@\s]+)@[0-9a-f]{40}(?:[ \t]+#.*)?$/gm;
+
+// The workflows and actions of a clone that call those of .github, from the clone's root.
+function callersOf(clone) {
+  let files;
+  try {
+    files = fs.readdirSync(path.join(clone, ".github"), { recursive: true });
+  } catch {
+    return [];
+  }
+  return files.filter((f) => /\.ya?ml$/.test(f)).map((f) => path.join(".github", f)).filter((f) => (readText(path.join(clone, f)) ?? "").search(CALL) >= 0).sort(byCodeUnits);
+}
+
+// Each call of .github in a clone at the commit of its release tag, the comment at the tag; the
+// files changed. All at once, those at an older release too, so that a repository stands on one.
+function recall(deps, clone, tag) {
+  const { sha } = json(deps, ["api", "--", `repos/${OWNER}/.github/commits/${tag}`]);
+  if (!/^[0-9a-f]{40}$/.test(sha ?? "")) throw new Error(`GitHub names no commit of .github ${tag}`);
+  return callersOf(clone).filter((file) => {
+    const full = path.join(clone, file);
+    const text = fs.readFileSync(full, "utf8");
+    const next = text.replace(CALL, (_, call) => `${call}@${sha} # ${tag}`);
+    if (next !== text) fs.writeFileSync(full, next);
+    return next !== text;
+  });
+}
+
 // The repositories of NovaTrail a clone depends on: by its go.mod, its package.json, its
-// submodule spec and, unless pins is false, its .github/pins.json.
+// submodule spec, its calls of .github's workflows and, unless pins is false, its
+// .github/pins.json. spec's own calls are left to Dependabot: .github depends on spec by its
+// submodule, and the two would wait for each other.
 export function dependsOn(dir, repo, pins = true) {
   const clone = path.join(dir, repo);
   const on = new Set();
@@ -102,6 +133,7 @@ export function dependsOn(dir, repo, pins = true) {
   const manifest = readJson(path.join(clone, "package.json")) ?? {};
   for (const name of Object.keys({ ...manifest.dependencies, ...manifest.devDependencies })) if (REPO_OF[name]) on.add(REPO_OF[name]);
   if (fs.existsSync(path.join(clone, ".gitmodules")) && /path\s*=\s*spec\s*$/m.test(fs.readFileSync(path.join(clone, ".gitmodules"), "utf8"))) on.add("spec");
+  if (repo !== "spec" && callersOf(clone).length) on.add(".github");
   if (pins) for (const source of Object.keys(pinsOf(clone))) on.add(source);
   on.delete(repo);
   return on;
@@ -371,8 +403,9 @@ export function changedOf(deps, clone) {
 }
 
 // One dependent pinned to a release of repo: the submodule spec, go.mod by go get without the
-// workspace, package.json and its lock file by npm and release-verify-npm; for spec, the lines that name its tag and the files of parts/ from its release;
-// by its .github/pins.json, the files of the release verified and its own recipe run on them; the
+// workspace, package.json and its lock file by npm and release-verify-npm; for spec, the lines that
+// name its tag and the files of parts/ from its release; for .github, the calls of its workflows and
+// actions; by its .github/pins.json, the files of the release verified and its own recipe run on them; the
 // go.work without the repository; a commit, signed off. Nothing when it pins nothing. The clone is
 // clean before it, so a pin that fails takes back what it wrote in git's tree, and the stamp of the
 // install, so that the next install takes the lock file again: run again, it begins anew. The
@@ -436,7 +469,7 @@ function pinClean(dir, clone, dependent, repo, tag, deps) {
       throw new Error(`${dependent}: just ${own.recipe} ${tag} failed, and the pin wrote nothing: ${error.message}`);
     }
   }
-  const retagged = [...(before && before !== tag ? retag(clone, before, tag) : []), ...parts.map((p) => p.to), ...(own?.paths ?? [])];
+  const retagged = [...(before && before !== tag ? retag(clone, before, tag) : []), ...(repo === ".github" ? recall(deps, clone, tag) : []), ...parts.map((p) => p.to), ...(own?.paths ?? [])];
   done.push(...retagged);
   wireGo(dir, dependent);
   if (!done.length) return null;
@@ -660,16 +693,44 @@ function plansOf(repo, node, checks, stuckSince, deps) {
   return [...plans.values()];
 }
 
+// A pull request closed by ship, to be opened again: node.closed says that ship is the one who
+// closed it, written before the close, so that a ship ended in between opens it when it runs again.
+function closeForSonar(repo, number, node, persist, deps) {
+  node.closed = true;
+  persist();
+  try {
+    gh(deps, ["pr", "close", String(number), "-R", `${OWNER}/${repo}`]);
+  } catch (error) {
+    throw new Stop(`${repo} #${number}: SonarCloud's check never came, and GitHub refused to close it, to be reopened: ${error.message.trim().split("\n").at(-1)} — ship again`);
+  }
+}
+
+// The pull request ship closed, open again, and the head it was reopened at.
+function reopen(repo, number, node, head, persist, deps, say) {
+  try {
+    gh(deps, ["pr", "reopen", String(number), "-R", `${OWNER}/${repo}`]);
+  } catch (error) {
+    throw new Stop(`${repo} #${number}: ship closed it to have SonarCloud read its head, and GitHub refused to reopen it: ${error.message.trim().split("\n").at(-1)} — ship again, which reopens it`);
+  }
+  node.closed = false;
+  node.reopened = head;
+  persist();
+  say({ reopened: number });
+}
+
 // The pull request's checks until they are green and the merge can go. A check of GitHub Actions
 // that failed, or was left pending once its run ended, is rerun within RERUNS; beyond them, any
 // other failed check, SonarCloud's issue, a conflict or a block stops the ship; BEHIND takes main
-// by GitHub's update and starts again.
+// by GitHub's update and starts again. SonarCloud, given a push and the end of a draft at once,
+// may analyse the head before and drop the new one: where its check alone or with codecov/patch
+// never came, the pull request is closed and opened again, once a head, which asks it anew.
 async function awaitChecks(dir, repo, number, epic, node, persist, deps, say) {
   const late = lateChecks(repo, deps);
   const window = () => deps.now().getTime() + (deps.checksMs ?? CHECKS_MS);
   let deadline = window();
   let settled = null;
   let lagging = null;
+  let closed = null;
   const counts = new Map();
   const stuckSince = new Map();
   for (;;) {
@@ -677,6 +738,21 @@ async function awaitChecks(dir, repo, number, epic, node, persist, deps, say) {
     if (view.state === "MERGED") return "merged";
     const clone = path.join(dir, repo);
     const head = git(deps, clone, ["rev-parse", "HEAD"]).trim();
+    // Closed by ship, which was stopped before it opened it again, whatever the clone's head is now;
+    // closed by anyone else it stays, once GitHub has had the time to name it reopened.
+    if (view.state === "CLOSED") {
+      if (node.closed) reopen(repo, number, node, view.headRefOid, persist, deps, say);
+      else closed ??= deps.now().getTime();
+      if (closed !== null && deps.now().getTime() - closed > (deps.headMs ?? HEAD_MS)) throw new Stop(`${repo} #${number}: it is closed, and not by ship: a question to the author; reopened, ship again`);
+      await pause(deps);
+      continue;
+    }
+    closed = null;
+    // Open, though ship was to close it: GitHub refused, or a person has reopened it.
+    if (node.closed) {
+      node.closed = false;
+      persist();
+    }
     if (view.headRefOid !== head) {
       // The clone's head on origin is waited for until GitHub names it, up to HEAD_MS in all; any other
       // is a stop.
@@ -727,7 +803,15 @@ async function awaitChecks(dir, repo, number, epic, node, persist, deps, say) {
       }
       settled ??= deps.now().getTime();
       if (!missing.length || deps.now().getTime() - settled > (deps.lateMs ?? LATE_MS)) {
-        if (missing.length) throw new Stop(`${repo} #${number}: ${missing.join(", ")} never came, though its last merged pull request had them`);
+        if (missing.some((n) => SONAR.test(n)) && node.reopened !== head) {
+          closeForSonar(repo, number, node, persist, deps);
+          reopen(repo, number, node, head, persist, deps, say);
+          deadline = window();
+          settled = null;
+          await pause(deps);
+          continue;
+        }
+        if (missing.length) throw new Stop(`${repo} #${number}: ${missing.join(", ")} never came, though its last merged pull request had them${node.reopened === head ? " and ship closed and reopened it" : ""}`);
         const sonar = late.some((n) => SONAR.test(n)) ? await sonarOf(repo, number, deps) : null;
         if (sonar && (sonar.total !== 0 || sonar.gate !== "OK")) throw new Stop(`${repo} #${number}: SonarCloud has ${sonar.total} issues, its gate ${sonar.gate}: fix them, push, then ship again`, { sonar });
         if (view.mergeStateStatus === "BEHIND") {
@@ -896,6 +980,8 @@ export function shipStateOf(raw, epic, clones) {
       tag: tag ? `v${Number(tag[1])}.${Number(tag[2])}.${Number(tag[3])}` : null,
       reruns: Array.isArray(node.reruns) ? node.reruns.map(rerunOf).filter(Boolean) : [],
       draft: node.draft === true,
+      closed: node.closed === true,
+      reopened: /^[0-9a-f]{40}$/.test(node.reopened ?? "") ? node.reopened : null,
       early: earlyOf(node.early),
     };
   }
@@ -1135,7 +1221,7 @@ function placeSpec(dir, state, asked, deps) {
 }
 
 // The nodes by the order, each as it stands, a new one gated.
-const nodesOf = (order, nodes = {}) => Object.fromEntries(order.map((r) => [r, nodes[r] ?? { phase: "gated", pinned: [], pr: null, merge: null, tag: null, reruns: [], draft: false, early: null }]));
+const nodesOf = (order, nodes = {}) => Object.fromEntries(order.map((r) => [r, nodes[r] ?? { phase: "gated", pinned: [], pr: null, merge: null, tag: null, reruns: [], draft: false, closed: false, reopened: null, early: null }]));
 
 // The ship of the epic: the repositories it changed, by .stand/ship.json when a ship began already.
 // Before the first pull request, each must have passed the gate at its head and have its text.

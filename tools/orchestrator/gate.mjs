@@ -1,8 +1,8 @@
 // xrepo's way to a pull request: sync merges main into the epic's branch of each clone,
 // push sends the branch to GitHub, and gate runs, before any pull request, the CI of each
 // repository the epic changed in that repository's own container — its recipes ci-*, the browsers
-// its CI runs, then patchcov against its codecov.yml — with spec's submodules at the clone of spec.
-// ship.mjs carries the pull requests after the author's «да».
+// its CI runs, spec's check of its documents, then patchcov against its codecov.yml — with spec's
+// submodules at the clone of spec. ship.mjs carries the pull requests after the author's «да».
 
 import { spawn } from "node:child_process";
 import fs from "node:fs";
@@ -24,6 +24,8 @@ export const SPEC_GATE = ["docs-check", "format-check", "admission-check", "depl
 export const MODULES_GATE = ["module-kit-verify", "canvas-verify", "tasks-lint", "tasks-test", "tasks-vuln", "tasks-licenses", "tasks-sources", "widgets-verify", "test", "modules-check", "eval-check", "eval-match"];
 // The recipes of each repository's gate: its kind's, and the jobs of its ci.yml that run one recipe
 // of its own. The jobs that build on several platforms, an image or a gate of sim stay with CI.
+// infra has none: its CI's own recipes take the tools of OpenTofu and real releases, and its
+// documents alone are checked here.
 export const GATES = {
   spec: SPEC_GATE,
   ".github": GO,
@@ -38,7 +40,15 @@ export const GATES = {
   app: TS,
   "skill-map": TS,
   widgets: TS,
+  "picture-kit": TS,
+  infra: [],
 };
+// spec's check of another repository's documents, their citations and their budgets, which its CI
+// runs by .github's documents.yml: from the root, by the justfile of the submodule spec.
+const DOCUMENTS = "docs-check-repo";
+// What a repository's gate runs: its recipes, then the check of its documents, which spec has of
+// its own.
+export const recipesOf = (repo) => (repo === "spec" ? GATES.spec : [...GATES[repo], DOCUMENTS]);
 // How long one recipe may run: spec's coverage and app's browsers take the longest.
 export const RECIPE_MS = 90 * 60_000;
 const PUSH = Object.entries(GIT_ENV).filter(([k]) => k.startsWith("GIT_CONFIG_VALUE_")).flatMap(([, value]) => ["-c", `credential.helper=${value}`]);
@@ -228,19 +238,18 @@ function guardsOf(tree, repo) {
 // guard of kind "any" holds for any recipe.
 async function gateOne(dir, repo, deps, { licenses, local = null }) {
   const clone = local?.copy ?? path.join(dir, repo);
-  const recipes = GATES[repo];
   const id = containerId(repo, deps);
   const wired = guardsOf(clone, repo);
   const guards = [...(wired ?? []), ...(local?.guards ?? [])];
   const skipped = guards.filter((g) => g.kind === "test").map((g) => g.name);
   const head = git(deps, path.join(dir, repo), ["rev-parse", "HEAD"]).trim();
   const results = [];
-  for (const recipe of recipes) {
+  for (const recipe of recipesOf(repo)) {
     const env = {};
     if (GO.includes(recipe) && repo !== "spec") env.ALLOWED_LICENSES = licenses;
     if (recipe === "ci-test" && skipped.length) env.GOFLAGS = `-skip=^(${skipped.join("|")})$`;
     const log = path.join(dir, STAND, `gate-${repo}-${recipe}-${stamp(deps.now())}.log`);
-    const { status } = await execTo(deps, id, clone, env, 'just "$1"', [recipe, log], log, deps.recipeMs ?? RECIPE_MS);
+    const { status } = await execTo(deps, id, clone, env, recipe === DOCUMENTS ? 'just -f spec/justfile "$1"' : 'just "$1"', [recipe, log], log, deps.recipeMs ?? RECIPE_MS);
     const row = { recipe, status: status === 0 ? "passed" : status === "timeout" ? "timeout" : "failed", log };
     if (row.status === "failed") {
       const lines = logOf(log);
@@ -298,8 +307,9 @@ export async function gate(named, repos, deps, { atLink = false, place = null } 
   const { epic, dir } = epicOf(deps, named);
   const all = touchedOf(dir, deps, repos);
   if (!all.length) throw new Error("no clone has commits beyond main: nothing to gate");
-  // A repository with no known gate, as infra, is checked by its pull request alone.
-  const unchecked = all.filter((r) => !GATES[r]);
+  // A repository with no known gate is checked by its pull request alone, and infra but for its
+  // documents.
+  const unchecked = all.filter((r) => !GATES[r]?.length);
   const touched = all.filter((r) => GATES[r]);
   for (const repo of touched) {
     const changed = git(deps, path.join(dir, repo), ["status", "--porcelain", "--ignore-submodules=all"]).trim();
@@ -330,7 +340,7 @@ export async function gate(named, repos, deps, { atLink = false, place = null } 
   }
   record = { epic, spec: submodules.head, repos: { ...record.repos, ...Object.fromEntries(results.map((r) => [r.repo, { ...r, at: deps.now().toISOString() }])) } };
   fs.writeFileSync(file, `${JSON.stringify(record, null, 1)}\n`);
-  return { epic, pass: results.every((r) => r.pass), submodules: submodules.aligned, repos: results, unchecked: unchecked.map((repo) => ({ repo, why: "no gate is known: its CI is read by hand, then by its pull request" })) };
+  return { epic, pass: results.every((r) => r.pass), submodules: submodules.aligned, repos: results, unchecked: unchecked.map((repo) => ({ repo, why: GATES[repo] ? "its documents alone are checked here: the rest of its CI is read by hand, then by its pull request" : "no gate is known: its CI is read by hand, then by its pull request" })) };
 }
 
 // Whether the last gate passed the clone at its head now, with spec's clone where it was, and each
