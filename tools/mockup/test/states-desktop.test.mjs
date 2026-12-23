@@ -1,3 +1,4 @@
+import { test } from "node:test";
 import { everyStateDraws } from "./draw.mjs";
 
-everyStateDraws("desktop");
+test("every state draws on the desktop: what it shows, and nothing left of the template", everyStateDraws("desktop"));

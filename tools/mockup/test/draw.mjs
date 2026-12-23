@@ -2,7 +2,6 @@
 // jsdom, and every state of one device, whose tests are a file for each device, so that they run
 // side by side and part among the jobs of CI.
 
-import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -27,23 +26,22 @@ export async function drawState(name, device) {
   return { doc, app, frame: doc.getElementById("frame") };
 }
 
-export function everyStateDraws(device) {
-  test(`every state draws on the ${device}: what it shows, and nothing left of the template`, async (t) => {
-    for (const state of STATES.filter((s) => devicesOf(s).includes(device))) {
-      await t.test(state.name, async () => {
-        const { doc, app, frame } = await drawState(state.name, device);
-        // Each state is a window of its own, closed once read: jsdom lets a closed window go only on a turn of the event loop,
-        // which the steps, all microtasks, never give, so that without the turn the states of a device outgrow the heap.
-        try {
-          assert.deepEqual([...app.missing], [], "every {{…}} has its value");
-          assert.ok(!frame.innerHTML.includes("{{"), "no {{ is left in the drawing");
-          assert.ok(frame.textContent.replace(/\s+/g, " ").includes(state.shows), `it shows «${state.shows}»`);
-          if (state.slice === "later") assert.equal(app.find("Main")[0].comp.state.slice, "later");
-        } finally {
-          doc.defaultView.close();
-          await new Promise((resolve) => setImmediate(resolve));
-        }
-      });
-    }
-  });
-}
+// The body of a device's test, which its file registers.
+export const everyStateDraws = (device) => async (t) => {
+  for (const state of STATES.filter((s) => devicesOf(s).includes(device))) {
+    await t.test(state.name, async () => {
+      const { doc, app, frame } = await drawState(state.name, device);
+      // Each state is a window of its own, closed once read: jsdom lets a closed window go only on a turn of the event loop,
+      // which the steps, all microtasks, never give, so that without the turn the states of a device outgrow the heap.
+      try {
+        assert.deepEqual([...app.missing], [], "every {{…}} has its value");
+        assert.ok(!frame.innerHTML.includes("{{"), "no {{ is left in the drawing");
+        assert.ok(frame.textContent.replace(/\s+/g, " ").includes(state.shows), `it shows «${state.shows}»`);
+        if (state.slice === "later") assert.equal(app.find("Main")[0].comp.state.slice, "later");
+      } finally {
+        doc.defaultView.close();
+        await new Promise((resolve) => setImmediate(resolve));
+      }
+    });
+  }
+};

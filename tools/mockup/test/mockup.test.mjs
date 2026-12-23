@@ -214,7 +214,7 @@ test("the next step of Key opens with the question clean and its signs under the
 test("every device has the file of tests that draws its states", () => {
   const drawn = fs.readdirSync(import.meta.dirname).filter((name) => /^states-.*\.test\.mjs$/.test(name));
   assert.deepEqual(drawn, Object.keys(BOARDS).map((device) => `states-${device}.test.mjs`).sort());
-  for (const device of Object.keys(BOARDS)) assert.match(fs.readFileSync(path.join(import.meta.dirname, `states-${device}.test.mjs`), "utf8"), new RegExp(`^everyStateDraws\\("${device}"\\);$`, "m"));
+  for (const device of Object.keys(BOARDS)) assert.match(fs.readFileSync(path.join(import.meta.dirname, `states-${device}.test.mjs`), "utf8"), new RegExp(`, everyStateDraws\\("${device}"\\)\\);$`, "m"));
 });
 
 // A child's Help: where to turn, in each language.
