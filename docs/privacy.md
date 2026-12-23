@@ -58,7 +58,7 @@ One person may be both an adult learner and a parent: one account holds their le
 - which AI routes and which providers are available;
 - voice input; a task from paper, with the photo of its page, is open to every category, and which provider may serve its AI is the admission table's;
 - which modules are available: a module may mark content as unsuitable for a category;
-- what the learner is shown: under 18 — in the section "Help", open from any screen, — where to turn if something is wrong: to an adult they trust, and to the helplines of their country, by name and number, with the emergency number. `app` chooses them on the device, by the country of the profile. A country with no record of a helpline shows no number, and a deployment allows a country only once it has one (sources 13.1).
+- what the learner is shown: under 18 — in the section "Help", open from any screen, — where to turn if something is wrong: to an adult they trust. It names no helpline and no emergency number, in any country.
 
 ### 3.3. How age is given
 
@@ -291,7 +291,7 @@ The basis of the privacy policy, whose text is in [the part `legal/`](../legal/R
 - A photo of a page from paper goes to the AI tutor in one request, to find the tasks on it, and then each task picked, to check it; a stronger model of the same provider looks again only when the first could not do it. There the AI tutor itself says whether each answer is right, and it can be wrong. The photo and the work stay on the device, and we keep none of them. Keep names out of the photo — we will remind you.
 - In grown-up mode, behind your PIN, the AI tutor may solve a task from paper and write on the sheet as you ask. For that the shape of the strokes on the sheet goes too, without how fast or how hard they were written, and we keep none of it. It changes no progress.
 - The picture shows everything written on the sheet. Ask your child not to write their name there, nor the real names of people they know: the app does not remind them before a work is checked.
-- We look for nothing personal in your child's works. The child always sees whom to turn to if something is wrong: an adult they trust, and a helpline.
+- We look for nothing personal in your child's works. The child always sees whom to turn to if something is wrong: an adult they trust. The app names no helpline.
 - We store the results of checks to show progress — to you and to the learner, a child too, on the cognitive map — and to choose tasks.
 - You may set a goal for the tutor: one area it leads your child toward first, for a month at most. It ends when reached, when nothing is left to do in it, after the month or when you remove it, and the app's bell says so, inside the app alone. Your child sees the goal, its end, and that a task was chosen toward it. With none, the tutor leads through the modules evenly.
 - Your child sees their cognitive map — a level for each area of their skills, where they are strong and where it is hard, how it grew over the last 12 weeks, and the days and the minutes they practised —, and you see the same. It is drawn from what we keep already: its history is a temporary copy, deleted with the profile, and there is no streak, daily target, reminder, ranking or comparison with others.

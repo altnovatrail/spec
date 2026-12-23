@@ -3407,13 +3407,10 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
         </sc-if>
         <sc-if value="{{helpChild}}" hint-placeholder-val="{{ false }}">
           <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 600">{{hc.who}}</span><span style="font-size: 13px; line-height: 1.4; color: #6E6E73">{{hc.whoText}}</span></div>
-          <!-- Where to turn: a grown-up first, then the helplines of the child's country by name and number, as text and no link, and the emergency number; a country with no record names no number. "Read aloud" says the numbers digit by digit. -->
+          <!-- Where to turn: a grown-up they trust; no helpline and no emergency number. "Read aloud" reads both lines. -->
           <div style="display: flex; flex-direction: column; gap: 6px">
             <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: -10px -10px -12px 0"><span style="font-size: 14px; font-weight: 600">{{hc.sad}}</span><button class="ib tip tip-bl" aria-label="{{hc.read}}" data-tip="{{hc.read}}" onClick="{{hc.speak}}" style="flex: none; color: #0071E3"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"></path><path d="M15.5 9.2a4 4 0 0 1 0 5.6M18.2 6.6a7.6 7.6 0 0 1 0 10.8"></path></svg></button></div>
             <span style="font-size: 13px; line-height: 1.4; color: #6E6E73">{{hc.turn}}</span>
-            <sc-for list="{{hc.lines}}" as="l" hint-placeholder-count="2"><span style="display: flex; flex-direction: column"><span style="font-size: 20px; line-height: 26px; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums">{{l.number}}</span><span lang="en" style="font-size: 13px; line-height: 1.4; color: #6E6E73">{{l.name}}</span></span></sc-for>
-            <sc-if value="{{hc.hasInterpreter}}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; line-height: 1.4; color: #6E6E73">{{hc.interpreter}}</span></sc-if>
-            <span style="font-size: 13px; line-height: 1.4; color: #1D1D1F">{{hc.danger}}<sc-if value="{{hc.hasEmergency}}" hint-placeholder-val="{{ true }}"> <b style="white-space: nowrap">{{hc.emergency}}</b></sc-if></span>
           </div>
           <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 600">{{hc.name}}</span><span style="font-size: 13px; line-height: 1.4; color: #6E6E73">{{hc.nameText}}</span></div>
           <div style="display: flex; flex-wrap: wrap; gap: 0 4px; margin: -4px -10px -8px"><button style="height: 44px; padding: 0 10px; border-radius: 22px; font-size: 14px; font-weight: 600; text-align: left; color: #0066CC">{{hc.safely}}</button></div>
@@ -4240,41 +4237,23 @@ const OFF_AT = 'December 17, 2026', OFF_DUE = 'December 17, 2027';
 // works the age category out: app shows the owner's mark to every child, and learns from the answer whose consent it is.
 const CONSENT_AGE = { US: 13 };
 const LANGS = [['en', 'English'], ['ru', 'Русский']];
-// A child's Help. The helplines by the country of the child's profile, as app keeps them with the date each was checked: a name,
-// a number and how it is said, digit by digit. A country with no record has no entry, and its Help names no number. Russian is
-// drawn here alone of the mockup's screens: a line on the interpreter stands in it, which English has not.
-const HELPLINES = {
-  US: {
-    lines: [
-      { name: '988 Lifeline', number: '988', said: { en: 'nine, eight, eight', ru: 'девять, восемь, восемь' } },
-      { name: 'Boys Town National Hotline', number: '1-800-448-3000', said: { en: 'one. eight, zero, zero. four, four, eight. three, zero, zero, zero', ru: 'один. восемь, ноль, ноль. четыре, четыре, восемь. три, ноль, ноль, ноль' } },
-    ],
-    emergency: { number: '911', said: { en: 'nine, one, one', ru: 'девять, один, один' } },
-  },
-};
+// A child's Help, in both languages of the screens.
 const HELP_WORDS = {
   en: {
     title: 'Help', back: 'Profile', readAloud: 'Read aloud', safely: 'How to use the AI tutor safely',
     who: 'Who is the tutor?', whoText: 'An AI — a computer program, not a person. A program checks your answers.',
-    sad: 'If something makes you sad or scared', turn: 'Tell a grown-up you trust. You can also call. It’s free, day and night:',
-    turnNone: 'Tell a grown-up you trust. They can help you find a helpline.', interpreter: '', interpreterSaid: '',
-    danger: 'In danger right now? Tell a grown-up near you, or call', dangerNone: 'In danger right now? Tell a grown-up near you, or call the emergency number.',
+    sad: 'If something makes you sad or scared', turn: 'Tell a grown-up you trust right away.',
     name: 'Your name stays yours', nameText: 'Here you have a made-up name. Don’t write your real one on your work.',
   },
   ru: {
     title: 'Помощь', back: 'Профиль', readAloud: 'Озвучить', safely: 'Как безопасно пользоваться ИИ-наставником',
     who: 'Кто такой наставник?', whoText: 'ИИ — компьютерная программа, а не человек. Твои ответы проверяет программа.',
-    sad: 'Если тебе грустно или страшно', turn: 'Расскажи взрослому, которому доверяешь. Ещё можно позвонить — бесплатно, днём и ночью:',
-    turnNone: 'Расскажи взрослому, которому доверяешь. Он поможет найти телефон доверия.',
-    interpreter: 'Если говоришь только по-русски, звони 988: там есть переводчик. Скажи «Russian interpreter, please» — «рашен интерпретер, плиз».',
-    interpreterSaid: 'Если говоришь только по-русски, звони девять, восемь, восемь: там есть переводчик. Скажи «рашен интерпретер, плиз».',
-    danger: 'Опасность прямо сейчас? Скажи взрослому рядом или звони', dangerNone: 'Опасность прямо сейчас? Скажи взрослому рядом или позвони в экстренную службу.',
+    sad: 'Если тебе грустно или страшно', turn: 'Сразу расскажи взрослому, которому доверяешь.',
     name: 'Твоё имя — только твоё', nameText: 'Здесь у тебя придуманное имя. Не пиши в работе настоящее.',
   },
 };
-// The gists of the texts a learner reads, in both languages: child-notice and teen-notice, version 2, word for word the summaries of
-// legal/legal.yaml. storage-consent is one text for whoever switches the storage on, an adult or a teen for themselves: its gist here
-// speaks to both, as its version 2 will once it is in force, and the draft's still speaks to an adult.
+// The gists of the texts a learner reads, in both languages, word for word the summaries of legal/legal.yaml: child-notice,
+// teen-notice and storage-consent, version 2 of each.
 const NOTICE_GIST = { child: {"en":"You write and draw your answers, and a computer program checks them. The tutor is an AI: a computer program, not a person. It gets a picture of your work, but not your name, so do not write your name, or the names of people you know, on your work. You can take a photo of a page of your own book: the tutor finds the tasks and checks them, and it can make mistakes. You can type it a question; we do not keep it. Only your grown-up can ask for the whole answer. On NovaTrail you have a made-up name. We keep what you did, to give you the right next task, and your grown-up can delete it. Your map shows what you can do, how it grew and how much you practised; your grown-up sees it too. Nobody else sees how you are doing. If something makes you sad or scared, tell a grown-up you trust. If you are in danger right now, tell a grown-up near you.","ru":"Ты пишешь и рисуешь ответы, а программа их проверяет. Наставник — ИИ, программа, а не человек. Он получает картинку твоей работы, но не твоё имя, поэтому не пиши на ней своё имя и имена знакомых. Можно снять страницу своей книги: наставник найдёт задачи и проверит их, но он может ошибиться. Ему можно набрать вопрос, мы его не храним. Весь ответ может попросить только твой взрослый. В NovaTrail у тебя придуманное имя. Мы храним, что ты делаешь, чтобы давать подходящие задачи; твой взрослый может это удалить. Твоя карта показывает, что ты умеешь, как она росла и сколько ты занимаешься; взрослый видит её тоже. Больше никто не видит, как у тебя дела. Если тебе грустно или страшно, скажи взрослому, которому доверяешь. Если тебе грозит опасность прямо сейчас, скажи взрослому рядом."}, teen: {"en":"What you write stays on your device; to be checked, a picture of it goes, with no name or ID, to OpenAI or Anthropic, and our server does not keep it unless keeping your works there is on. So write no real names. A program decides if the answer to a module's task is right. A task from a photo of your own page the AI checks itself, and it can be wrong. You can type a question to the tutor; it goes to the AI, and we do not keep it. The tutor is an AI; the adult, behind a PIN, can ask it for the whole solution. We keep a pseudonym, an avatar, your age category and country, your settings and what you have done. The adult sees your cognitive map, as you do. The operator is ALT EdTech LLC; no one buys your data. Until your country's age of digital consent, that adult decides about your data; then you confirm or withdraw that consent, and you decide. If something is wrong, tell an adult you trust.","ru":"Что ты пишешь, остаётся на твоём устройстве; на проверку его картинка, без имени и идентификаторов, уходит OpenAI или Anthropic, а наш сервер её не хранит, если не включено хранение работ. Поэтому не пиши настоящих имён. Верен ли ответ в задаче модуля, решает программа. Задачу с фото твоей страницы проверяет сам ИИ и может ошибиться. Наставнику можно набрать вопрос: он уходит к ИИ, мы его не храним. Наставник — ИИ; всё решение у него может попросить взрослый, за PIN-кодом. Храним псевдоним, аватар, возрастную категорию и страну, настройки и то, что пройдено в учёбе. Твою когнитивную карту взрослый видит, как и ты. Оператор — ALT EdTech LLC; твоих данных никто не покупает. До возраста цифрового согласия твоей страны о данных решает взрослый, потом — ты сам. Если что-то не так, скажи взрослому, которому доверяешь."} };
 const KEEP_GIST = {"en":"By switching this on, you agree that NovaTrail keeps the works of this profile, such as drawings and handwritten solutions, on our server, as the device holds them, never their read text; a task from paper is never kept there. Whoever decides about the profile's data agrees: an adult, for themselves or their child, or the learner, from the age at which the law of their country lets them decide. A work may tell something personal, about health too: this is explicit consent to our keeping that as well. ALT EdTech LLC keeps the works on our server in the United States so that they are not lost. Nobody reads the works we keep, and they never go to an AI provider from there. Switching off is one step, and it erases the copies on our server.","ru":"Включение — это согласие на то, что NovaTrail хранит работы этого профиля — рисунки, рукописные решения — на своём сервере, в том виде, в каком их держит устройство, без прочитанного текста; задача с бумаги там не хранится никогда. Согласие даёт тот, кто решает о данных профиля: взрослый — за себя или за своего ребёнка, или сам ученик — с возраста, в котором закон его страны даёт ему решать. В работе может оказаться личное, в том числе о здоровье: это явное согласие и на то, что мы это храним. ALT EdTech LLC хранит работы на сервере в США, чтобы они не пропали. Хранимых работ никто не читает, и к поставщику ИИ они оттуда не уходят. Выключить хранение можно в один шаг, и это стирает копии на сервере."};
 const NOTICE_WORDS = {
@@ -4380,12 +4359,8 @@ const KEEP_WORDS = {
 };
 // The words of Help: a child's in the language of their screens, the adult's in the mockup's English.
 const helpWords = (s, child) => {
-  const lang = (child && s.helpLang) || 'en', w = HELP_WORDS[lang], of = HELPLINES[s.helpCountry || 'US'];
-  if (!of) return { ...w, lang, turn: w.turnNone, lines: [], hasInterpreter: false, danger: w.dangerNone, hasEmergency: false, emergency: '', said: [w.sad + '.', w.turnNone, w.dangerNone].join(' ') };
-  return {
-    ...w, lang, lines: of.lines, hasInterpreter: !!w.interpreter, hasEmergency: true, emergency: of.emergency.number,
-    said: [w.sad + '.', w.turn, ...of.lines.map((l) => l.said[lang] + '.'), w.interpreterSaid, w.danger, of.emergency.said[lang] + '.'].filter(Boolean).join(' '),
-  };
+  const lang = (child && s.helpLang) || 'en', w = HELP_WORDS[lang];
+  return { ...w, lang, said: w.sad + '. ' + w.turn };
 };
 // The gist of parent-consent, word for word the summary of version 2 in legal/legal.yaml: the first version written for the
 // owner's mark, which app offers the mark under once it is in force.

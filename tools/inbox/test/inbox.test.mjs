@@ -10,7 +10,7 @@ import { dueOf } from "../due.mjs";
 
 // The two dates of docs/measurements.md, and a day before both.
 const DATED = "Next measurement: by 2026-12-12.\n\nNext check of Claude Code's changelog: by 2027-02-12.\n";
-const dated = { measurementsSource: DATED, sourcesSource: "Next check of the helplines: by 2027-03-23.\n", today: new Date("2026-11-12T10:00:00Z") };
+const dated = { measurementsSource: DATED, today: new Date("2026-11-12T10:00:00Z") };
 
 const HEADER = "| ID | Question | From | Options | Recommendation |\n|---|---|---|---|---|";
 const A = "a".repeat(40);
@@ -442,14 +442,4 @@ test("inbox prints the monthly measurement and the check of the changelog once t
     'inbox: docs/measurements.md should name "Next measurement: by YYYY-MM-DD." once, and names it 2 times',
     'inbox: docs/measurements.md should name "Next check of Claude Code\'s changelog: by YYYY-MM-DD." once, and names it 0 times',
   ]);
-});
-
-test("inbox prints the reading of the child helplines once its date in docs/sources.md has come, and a missing date is a problem", () => {
-  const run = (more) => inbox({ ...dated, ...more, names: ["app"], ledgerSource: spec(""), gh: fakeGh({ app: { sha: B, questions: { [B]: questions() }, pulls: [] } }) });
-  const of = (lines) => lines.filter((l) => l.includes("helplines"));
-  assert.deepEqual(of(run({ today: new Date("2027-03-22T23:00:00Z") }).lines), []);
-  assert.deepEqual(of(run({ today: new Date("2027-03-23T00:00:00Z") }).lines), ["due: the quarterly reading of the child helplines, by 2027-03-23 (docs/sources.md, Child helplines)"]);
-  const missing = run({ sourcesSource: "" });
-  assert.equal(missing.status, 1);
-  assert.deepEqual(of(missing.lines), ['inbox: docs/sources.md should name "Next check of the helplines: by YYYY-MM-DD." once, and names it 0 times']);
 });
