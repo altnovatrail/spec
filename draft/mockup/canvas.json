@@ -34,12 +34,40 @@
       "title": "Phone · the same screens in portrait, 390 × 844 (interactive)",
       "is_interactive": true,
       "radius": 44
+    },
+    "CognitiveMap.dc.html": {
+      "x": 2424,
+      "y": 0,
+      "w": 1114,
+      "h": 760,
+      "title": "The cognitive map (interactive)",
+      "is_interactive": true
+    },
+    "Lesson.dc.html": {
+      "x": 3618,
+      "y": 0,
+      "w": 1194,
+      "h": 834,
+      "title": "A lesson of a module (interactive)",
+      "is_interactive": true,
+      "radius": 18
+    },
+    "Desktop.dc.html": {
+      "x": 4892,
+      "y": 0,
+      "w": 1920,
+      "h": 1080,
+      "title": "Computer · the same screens, 1920 × 1080 (interactive)",
+      "is_interactive": true
     }
   },
   "order": [
     "Main.dc.html",
     "Paper.dc.html",
-    "Phone.dc.html"
+    "Phone.dc.html",
+    "CognitiveMap.dc.html",
+    "Lesson.dc.html",
+    "Desktop.dc.html"
   ],
   "notes": {
     "title": {
