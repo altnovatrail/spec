@@ -39,6 +39,8 @@ const (
 	// AccountServiceCreateAccountProcedure is the procedure name of the AccountService's CreateAccount
 	// RPC.
 	AccountServiceCreateAccountProcedure = "/novatrail.api.v1.AccountService/CreateAccount"
+	// AccountServiceAcceptTextsProcedure is the procedure name of the AccountService's AcceptTexts RPC.
+	AccountServiceAcceptTextsProcedure = "/novatrail.api.v1.AccountService/AcceptTexts"
 	// AccountServiceSetPinProcedure is the procedure name of the AccountService's SetPin RPC.
 	AccountServiceSetPinProcedure = "/novatrail.api.v1.AccountService/SetPin"
 	// AccountServiceVerifyPinProcedure is the procedure name of the AccountService's VerifyPin RPC.
@@ -62,6 +64,9 @@ const (
 	// AccountServiceCreateChildProfileProcedure is the procedure name of the AccountService's
 	// CreateChildProfile RPC.
 	AccountServiceCreateChildProfileProcedure = "/novatrail.api.v1.AccountService/CreateChildProfile"
+	// AccountServiceRenewChildConsentProcedure is the procedure name of the AccountService's
+	// RenewChildConsent RPC.
+	AccountServiceRenewChildConsentProcedure = "/novatrail.api.v1.AccountService/RenewChildConsent"
 	// AccountServiceGiveOwnConsentProcedure is the procedure name of the AccountService's
 	// GiveOwnConsent RPC.
 	AccountServiceGiveOwnConsentProcedure = "/novatrail.api.v1.AccountService/GiveOwnConsent"
@@ -130,6 +135,13 @@ var (
 			Procedure:  AccountServiceCreateAccountProcedure,
 		}
 	})
+	accountServiceAcceptTextsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_novatrail_api_v1_account_proto.Services().ByName("AccountService").Methods().ByName("AcceptTexts"),
+			Procedure:  AccountServiceAcceptTextsProcedure,
+		}
+	})
 	accountServiceSetPinSpec = sync.OnceValue(func() connect.Spec {
 		return connect.Spec{
 			StreamType: connect.StreamTypeUnary,
@@ -191,6 +203,13 @@ var (
 			StreamType: connect.StreamTypeUnary,
 			Schema:     v1.File_novatrail_api_v1_account_proto.Services().ByName("AccountService").Methods().ByName("CreateChildProfile"),
 			Procedure:  AccountServiceCreateChildProfileProcedure,
+		}
+	})
+	accountServiceRenewChildConsentSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_novatrail_api_v1_account_proto.Services().ByName("AccountService").Methods().ByName("RenewChildConsent"),
+			Procedure:  AccountServiceRenewChildConsentProcedure,
 		}
 	})
 	accountServiceGiveOwnConsentSpec = sync.OnceValue(func() connect.Spec {
@@ -345,6 +364,13 @@ type AccountServiceClient interface {
 	// account by `GetAccount`. And `CAUSE_CODE_NOT_ACCEPTED` and `CAUSE_TEXT_NOT_CURRENT`. It carries
 	// no idempotency key: it repeats by the account's state.
 	CreateAccount(context.Context, *v1.CreateAccountRequest) (*v1.CreateAccountResponse, error)
+	// Accepts anew the privacy policy and the terms of use, by an action of the owner behind the PIN,
+	// a barrier of the interface: `app` asks while `Account.texts_to_accept` names one of them.
+	// `api` records each version not accepted yet with its time, and keeps those accepted before. The
+	// answer is the account. A refusal goes to no request: the owner exports, deactivates or deletes
+	// the account, or answers later. Refusals: `CAUSE_TEXT_NOT_CURRENT`. It carries no idempotency
+	// key: it repeats by the account's state.
+	AcceptTexts(context.Context, *v1.AcceptTextsRequest) (*v1.AcceptTextsResponse, error)
 	// Sets the PIN of the section for adults, while the account has none. Refusals:
 	// `CAUSE_PIN_ALREADY_SET`, `CAUSE_KEY_ALREADY_USED` and `CAUSE_STILL_GOING`. A repeat with the
 	// same idempotency key gets the same answer.
@@ -400,9 +426,25 @@ type AccountServiceClient interface {
 	// already; `app` then reads the account. It carries no idempotency key: it repeats by the
 	// consent's state.
 	CreateChildProfile(context.Context, *v1.CreateChildProfileRequest) (*v1.CreateChildProfileResponse, error)
+	// The answer to a parent's consent asked anew, while `ProfileConsent.renewal_due` is true: an
+	// action of an adult with the right `can_manage`, behind the PIN, by the text `parent-consent`,
+	// one answer for all that is new. A yes is a consent of its own in the place of the one before,
+	// which `api` keeps with its version and its time while the profile lives, and leaves its minimal
+	// record; it returns a profile that a no deactivated. A no is recorded with the version refused,
+	// and deactivates the profile as `DeactivateProfile` does, with its `deletion_due` 12 months
+	// after: nothing of it is lost, and a yes returns it. It goes on a deactivated profile too, and
+	// neither `CAUSE_NO_CONSENT` nor `CAUSE_AGE_NEEDED` refuses it. Refusals: `CAUSE_NO_PROFILE`;
+	// `CAUSE_LEARNER_DECIDES` at a profile whose learner gives their own consent, and
+	// `CAUSE_TEXT_NOT_CURRENT`; `CAUSE_ALREADY_EXISTS`, to a no alone, when the consent to the
+	// current version is given already: `app` then reads the account; and `CAUSE_DEACTIVATED` on a
+	// deactivated account. The owner's profile gets `invalid_argument`. It carries no idempotency
+	// key: it repeats by the consent's state, and an answer given already is the answer.
+	RenewChildConsent(context.Context, *v1.RenewChildConsentRequest) (*v1.RenewChildConsentResponse, error)
 	// The learner's own consent, in their profile, before their first work: a learner from the age
 	// of digital consent of their country gives it, and one who reached that age confirms by it the
-	// consent a parent gave. A learning request with the right `can_learn`, by the text
+	// consent a parent gave. While `ProfileConsent.renewal_due` is true, it is their consent given
+	// anew, in the place of the one before, which `api` keeps as at `RenewChildConsent`; a no is
+	// `WithdrawOwnConsent`. A learning request with the right `can_learn`, by the text
 	// `teen-consent`. Refusals: `CAUSE_NO_PROFILE`, `CAUSE_ADULT_NEEDED` at a profile below that age,
 	// and `CAUSE_TEXT_NOT_CURRENT`. It carries no idempotency key: it repeats by the profile's state,
 	// and a consent given already is the answer.
@@ -556,8 +598,10 @@ type AccountServiceClient interface {
 	// repeat gets the profile as it is, with the date of its deactivation unchanged.
 	DeactivateProfile(context.Context, *v1.DeactivateProfileRequest) (*v1.DeactivateProfileResponse, error)
 	// Returns a deactivated child's profile, by an action of an adult with the right `can_manage`,
-	// behind the PIN. The answer is the profile. Refusals: `CAUSE_NO_PROFILE`, and
-	// `CAUSE_DEACTIVATED` on a deactivated account, which is returned first. It carries no
+	// behind the PIN. The answer is the profile. Refusals: `CAUSE_NO_PROFILE`,
+	// `CAUSE_DEACTIVATED` on a deactivated account, which is returned first, and `CAUSE_NO_CONSENT`
+	// while the adult's last answer to a consent asked anew is a no, `renewal_refused`: a yes by
+	// `RenewChildConsent` returns it. It carries no
 	// idempotency key: it repeats by the profile's state, and a profile not deactivated on its own —
 	// the owner's among them, which never is — is the answer as it is.
 	ReactivateProfile(context.Context, *v1.ReactivateProfileRequest) (*v1.ReactivateProfileResponse, error)
@@ -586,6 +630,13 @@ type AccountServiceHandler interface {
 	// account by `GetAccount`. And `CAUSE_CODE_NOT_ACCEPTED` and `CAUSE_TEXT_NOT_CURRENT`. It carries
 	// no idempotency key: it repeats by the account's state.
 	CreateAccount(context.Context, *v1.CreateAccountRequest) (*v1.CreateAccountResponse, error)
+	// Accepts anew the privacy policy and the terms of use, by an action of the owner behind the PIN,
+	// a barrier of the interface: `app` asks while `Account.texts_to_accept` names one of them.
+	// `api` records each version not accepted yet with its time, and keeps those accepted before. The
+	// answer is the account. A refusal goes to no request: the owner exports, deactivates or deletes
+	// the account, or answers later. Refusals: `CAUSE_TEXT_NOT_CURRENT`. It carries no idempotency
+	// key: it repeats by the account's state.
+	AcceptTexts(context.Context, *v1.AcceptTextsRequest) (*v1.AcceptTextsResponse, error)
 	// Sets the PIN of the section for adults, while the account has none. Refusals:
 	// `CAUSE_PIN_ALREADY_SET`, `CAUSE_KEY_ALREADY_USED` and `CAUSE_STILL_GOING`. A repeat with the
 	// same idempotency key gets the same answer.
@@ -641,9 +692,25 @@ type AccountServiceHandler interface {
 	// already; `app` then reads the account. It carries no idempotency key: it repeats by the
 	// consent's state.
 	CreateChildProfile(context.Context, *v1.CreateChildProfileRequest) (*v1.CreateChildProfileResponse, error)
+	// The answer to a parent's consent asked anew, while `ProfileConsent.renewal_due` is true: an
+	// action of an adult with the right `can_manage`, behind the PIN, by the text `parent-consent`,
+	// one answer for all that is new. A yes is a consent of its own in the place of the one before,
+	// which `api` keeps with its version and its time while the profile lives, and leaves its minimal
+	// record; it returns a profile that a no deactivated. A no is recorded with the version refused,
+	// and deactivates the profile as `DeactivateProfile` does, with its `deletion_due` 12 months
+	// after: nothing of it is lost, and a yes returns it. It goes on a deactivated profile too, and
+	// neither `CAUSE_NO_CONSENT` nor `CAUSE_AGE_NEEDED` refuses it. Refusals: `CAUSE_NO_PROFILE`;
+	// `CAUSE_LEARNER_DECIDES` at a profile whose learner gives their own consent, and
+	// `CAUSE_TEXT_NOT_CURRENT`; `CAUSE_ALREADY_EXISTS`, to a no alone, when the consent to the
+	// current version is given already: `app` then reads the account; and `CAUSE_DEACTIVATED` on a
+	// deactivated account. The owner's profile gets `invalid_argument`. It carries no idempotency
+	// key: it repeats by the consent's state, and an answer given already is the answer.
+	RenewChildConsent(context.Context, *v1.RenewChildConsentRequest) (*v1.RenewChildConsentResponse, error)
 	// The learner's own consent, in their profile, before their first work: a learner from the age
 	// of digital consent of their country gives it, and one who reached that age confirms by it the
-	// consent a parent gave. A learning request with the right `can_learn`, by the text
+	// consent a parent gave. While `ProfileConsent.renewal_due` is true, it is their consent given
+	// anew, in the place of the one before, which `api` keeps as at `RenewChildConsent`; a no is
+	// `WithdrawOwnConsent`. A learning request with the right `can_learn`, by the text
 	// `teen-consent`. Refusals: `CAUSE_NO_PROFILE`, `CAUSE_ADULT_NEEDED` at a profile below that age,
 	// and `CAUSE_TEXT_NOT_CURRENT`. It carries no idempotency key: it repeats by the profile's state,
 	// and a consent given already is the answer.
@@ -797,8 +864,10 @@ type AccountServiceHandler interface {
 	// repeat gets the profile as it is, with the date of its deactivation unchanged.
 	DeactivateProfile(context.Context, *v1.DeactivateProfileRequest) (*v1.DeactivateProfileResponse, error)
 	// Returns a deactivated child's profile, by an action of an adult with the right `can_manage`,
-	// behind the PIN. The answer is the profile. Refusals: `CAUSE_NO_PROFILE`, and
-	// `CAUSE_DEACTIVATED` on a deactivated account, which is returned first. It carries no
+	// behind the PIN. The answer is the profile. Refusals: `CAUSE_NO_PROFILE`,
+	// `CAUSE_DEACTIVATED` on a deactivated account, which is returned first, and `CAUSE_NO_CONSENT`
+	// while the adult's last answer to a consent asked anew is a no, `renewal_refused`: a yes by
+	// `RenewChildConsent` returns it. It carries no
 	// idempotency key: it repeats by the profile's state, and a profile not deactivated on its own —
 	// the owner's among them, which never is — is the answer as it is.
 	ReactivateProfile(context.Context, *v1.ReactivateProfileRequest) (*v1.ReactivateProfileResponse, error)
@@ -811,6 +880,7 @@ func RegisterAccountServiceHandler(server *connect.Server, svc AccountServiceHan
 	server.Register(
 		connect.Method{Spec: accountServiceGetAccountSpec(), Handler: adapter.getAccount},
 		connect.Method{Spec: accountServiceCreateAccountSpec(), Handler: adapter.createAccount},
+		connect.Method{Spec: accountServiceAcceptTextsSpec(), Handler: adapter.acceptTexts},
 		connect.Method{Spec: accountServiceSetPinSpec(), Handler: adapter.setPin},
 		connect.Method{Spec: accountServiceVerifyPinSpec(), Handler: adapter.verifyPin},
 		connect.Method{Spec: accountServiceChangePinSpec(), Handler: adapter.changePin},
@@ -820,6 +890,7 @@ func RegisterAccountServiceHandler(server *connect.Server, svc AccountServiceHan
 		connect.Method{Spec: accountServiceSendConsentFormSpec(), Handler: adapter.sendConsentForm},
 		connect.Method{Spec: accountServiceCancelChildConsentSpec(), Handler: adapter.cancelChildConsent},
 		connect.Method{Spec: accountServiceCreateChildProfileSpec(), Handler: adapter.createChildProfile},
+		connect.Method{Spec: accountServiceRenewChildConsentSpec(), Handler: adapter.renewChildConsent},
 		connect.Method{Spec: accountServiceGiveOwnConsentSpec(), Handler: adapter.giveOwnConsent},
 		connect.Method{Spec: accountServiceWithdrawOwnConsentSpec(), Handler: adapter.withdrawOwnConsent},
 		connect.Method{Spec: accountServiceRestateAgeSpec(), Handler: adapter.restateAge},
@@ -851,6 +922,10 @@ func (UnimplementedAccountServiceHandler) GetAccount(context.Context, *v1.GetAcc
 
 func (UnimplementedAccountServiceHandler) CreateAccount(context.Context, *v1.CreateAccountRequest) (*v1.CreateAccountResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, "novatrail.api.v1.AccountService.CreateAccount is not implemented")
+}
+
+func (UnimplementedAccountServiceHandler) AcceptTexts(context.Context, *v1.AcceptTextsRequest) (*v1.AcceptTextsResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "novatrail.api.v1.AccountService.AcceptTexts is not implemented")
 }
 
 func (UnimplementedAccountServiceHandler) SetPin(context.Context, *v1.SetPinRequest) (*v1.SetPinResponse, error) {
@@ -887,6 +962,10 @@ func (UnimplementedAccountServiceHandler) CancelChildConsent(context.Context, *v
 
 func (UnimplementedAccountServiceHandler) CreateChildProfile(context.Context, *v1.CreateChildProfileRequest) (*v1.CreateChildProfileResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, "novatrail.api.v1.AccountService.CreateChildProfile is not implemented")
+}
+
+func (UnimplementedAccountServiceHandler) RenewChildConsent(context.Context, *v1.RenewChildConsentRequest) (*v1.RenewChildConsentResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "novatrail.api.v1.AccountService.RenewChildConsent is not implemented")
 }
 
 func (UnimplementedAccountServiceHandler) GiveOwnConsent(context.Context, *v1.GiveOwnConsentRequest) (*v1.GiveOwnConsentResponse, error) {
@@ -985,6 +1064,14 @@ func (c *accountServiceClient) CreateAccount(ctx context.Context, req *v1.Create
 	return &res, nil
 }
 
+func (c *accountServiceClient) AcceptTexts(ctx context.Context, req *v1.AcceptTextsRequest) (*v1.AcceptTextsResponse, error) {
+	var res v1.AcceptTextsResponse
+	if err := c.client.CallUnary(ctx, accountServiceAcceptTextsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
 func (c *accountServiceClient) SetPin(ctx context.Context, req *v1.SetPinRequest) (*v1.SetPinResponse, error) {
 	var res v1.SetPinResponse
 	if err := c.client.CallUnary(ctx, accountServiceSetPinSpec(), req, &res); err != nil {
@@ -1052,6 +1139,14 @@ func (c *accountServiceClient) CancelChildConsent(ctx context.Context, req *v1.C
 func (c *accountServiceClient) CreateChildProfile(ctx context.Context, req *v1.CreateChildProfileRequest) (*v1.CreateChildProfileResponse, error) {
 	var res v1.CreateChildProfileResponse
 	if err := c.client.CallUnary(ctx, accountServiceCreateChildProfileSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *accountServiceClient) RenewChildConsent(ctx context.Context, req *v1.RenewChildConsentRequest) (*v1.RenewChildConsentResponse, error) {
+	var res v1.RenewChildConsentResponse
+	if err := c.client.CallUnary(ctx, accountServiceRenewChildConsentSpec(), req, &res); err != nil {
 		return nil, err
 	}
 	return &res, nil
@@ -1235,6 +1330,18 @@ func (h accountServiceHandler) createAccount(ctx context.Context, _ connect.Spec
 	return stream.Send(res)
 }
 
+func (h accountServiceHandler) acceptTexts(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.AcceptTextsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.AcceptTexts(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
 func (h accountServiceHandler) setPin(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
 	var req v1.SetPinRequest
 	if err := stream.Receive(&req); err != nil {
@@ -1337,6 +1444,18 @@ func (h accountServiceHandler) createChildProfile(ctx context.Context, _ connect
 		return err
 	}
 	res, err := h.svc.CreateChildProfile(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h accountServiceHandler) renewChildConsent(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.RenewChildConsentRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.RenewChildConsent(ctx, &req)
 	if err != nil {
 		return err
 	}

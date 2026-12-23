@@ -29,6 +29,17 @@ consent:
       version: 1
   method: "owner_statement"
   confirmed_at: "2026-11-10T10:00:00Z"
+consent_answers:
+  - giver: "parent"
+    consented: true
+    answered_at: "2026-11-05T10:00:00Z"
+    texts: []
+  - giver: "parent"
+    consented: false
+    answered_at: "2026-11-09T10:00:00Z"
+    texts:
+      - id: "parent-consent"
+        version: 1
 goal_ends: []
 connected_modules:
   - module_id: "example/number-puzzles"

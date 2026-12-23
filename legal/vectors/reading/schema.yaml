@@ -4,7 +4,7 @@ cases:
   # A text is shown in app, on the samples page or on a form.
   - today: "2026-12-15"
     passport:
-      format: 3
+      format: 4
       texts:
         privacy-policy:
           place: website
@@ -68,7 +68,7 @@ cases:
   # The gist is in each language of the interface: Russian is missing.
   - today: "2026-12-15"
     passport:
-      format: 3
+      format: 4
       texts:
         privacy-policy:
           place: app
@@ -131,7 +131,7 @@ cases:
   # The passport names no other field: a title belongs in the text itself.
   - today: "2026-12-15"
     passport:
-      format: 3
+      format: 4
       texts:
         privacy-policy:
           place: app
@@ -260,7 +260,7 @@ cases:
   # A translation is into a language of the interface other than English.
   - today: "2026-12-15"
     passport:
-      format: 3
+      format: 4
       texts:
         privacy-policy:
           place: app

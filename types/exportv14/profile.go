@@ -55,6 +55,9 @@ type Profile struct {
 	Deactivation *Deactivation `json:"deactivation,omitzero"`
 	// The profile's consent record, whole.
 	Consent Consent `json:"consent"`
+	// The consents that the one in force replaced and the refusals of a consent asked anew, by when
+	// they were given; absent while there are none.
+	ConsentAnswers []ConsentAnswer `json:"consent_answers,omitzero"`
 	// The modules connected to the profile.
 	ConnectedModules []ConnectedModule `json:"connected_modules"`
 	// The profile's lesson runs, open and ended.

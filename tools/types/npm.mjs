@@ -54,6 +54,10 @@ const LEGAL_V1 = "legalv1";
 // of legalv2, which the lines 0.15 and 0.16 hold.
 export const LEGAL_V3_LINE = "0.17";
 const LEGAL_V2 = "legalv2";
+// spec's first line whose package holds the types of the legal texts' version 4, legalv4, in place
+// of legalv3, which the lines 0.17 to 0.36 hold.
+export const LEGAL_V4_LINE = "0.37";
+const LEGAL_V3 = "legalv3";
 // spec's first line whose package holds the types of the table of the age of digital consent, as
 // the release holds the table, in tools/release/files.mjs.
 export const FIRST_CONSENT_AGE_LINE = "0.14";
@@ -221,7 +225,7 @@ const holdsPage = (version) => holdsFormatFiles(version) && !fromLine(version, N
 const holdsDeployment = (version) => fromLine(version, FIRST_DEPLOYMENT_LINE);
 const deploymentPackageOf = (version) => (fromLine(version, DEPLOYMENT_V2_LINE) ? DEPLOYMENT_PACKAGE : DEPLOYMENT_V1);
 const holdsLegal = (version) => fromLine(version, FIRST_LEGAL_LINE);
-const legalPackageOf = (version) => (fromLine(version, LEGAL_V3_LINE) ? LEGAL_PACKAGE : fromLine(version, LEGAL_V2_LINE) ? LEGAL_V2 : LEGAL_V1);
+const legalPackageOf = (version) => (fromLine(version, LEGAL_V4_LINE) ? LEGAL_PACKAGE : fromLine(version, LEGAL_V3_LINE) ? LEGAL_V3 : fromLine(version, LEGAL_V2_LINE) ? LEGAL_V2 : LEGAL_V1);
 const holdsConsentAge = (version) => fromLine(version, FIRST_CONSENT_AGE_LINE);
 const holdsExport = (version) => fromLine(version, FIRST_EXPORT_LINE);
 const holdsAreas = (version) => fromLine(version, FIRST_AREAS_LINE);

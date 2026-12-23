@@ -60,6 +60,13 @@ service AccountService {
   // account by `GetAccount`. And `CAUSE_CODE_NOT_ACCEPTED` and `CAUSE_TEXT_NOT_CURRENT`. It carries
   // no idempotency key: it repeats by the account's state.
   rpc CreateAccount(CreateAccountRequest) returns (CreateAccountResponse);
+  // Accepts anew the privacy policy and the terms of use, by an action of the owner behind the PIN,
+  // a barrier of the interface: `app` asks while `Account.texts_to_accept` names one of them.
+  // `api` records each version not accepted yet with its time, and keeps those accepted before. The
+  // answer is the account. A refusal goes to no request: the owner exports, deactivates or deletes
+  // the account, or answers later. Refusals: `CAUSE_TEXT_NOT_CURRENT`. It carries no idempotency
+  // key: it repeats by the account's state.
+  rpc AcceptTexts(AcceptTextsRequest) returns (AcceptTextsResponse);
   // Sets the PIN of the section for adults, while the account has none. Refusals:
   // `CAUSE_PIN_ALREADY_SET`, `CAUSE_KEY_ALREADY_USED` and `CAUSE_STILL_GOING`. A repeat with the
   // same idempotency key gets the same answer.
@@ -115,9 +122,25 @@ service AccountService {
   // already; `app` then reads the account. It carries no idempotency key: it repeats by the
   // consent's state.
   rpc CreateChildProfile(CreateChildProfileRequest) returns (CreateChildProfileResponse);
+  // The answer to a parent's consent asked anew, while `ProfileConsent.renewal_due` is true: an
+  // action of an adult with the right `can_manage`, behind the PIN, by the text `parent-consent`,
+  // one answer for all that is new. A yes is a consent of its own in the place of the one before,
+  // which `api` keeps with its version and its time while the profile lives, and leaves its minimal
+  // record; it returns a profile that a no deactivated. A no is recorded with the version refused,
+  // and deactivates the profile as `DeactivateProfile` does, with its `deletion_due` 12 months
+  // after: nothing of it is lost, and a yes returns it. It goes on a deactivated profile too, and
+  // neither `CAUSE_NO_CONSENT` nor `CAUSE_AGE_NEEDED` refuses it. Refusals: `CAUSE_NO_PROFILE`;
+  // `CAUSE_LEARNER_DECIDES` at a profile whose learner gives their own consent, and
+  // `CAUSE_TEXT_NOT_CURRENT`; `CAUSE_ALREADY_EXISTS`, to a no alone, when the consent to the
+  // current version is given already: `app` then reads the account; and `CAUSE_DEACTIVATED` on a
+  // deactivated account. The owner's profile gets `invalid_argument`. It carries no idempotency
+  // key: it repeats by the consent's state, and an answer given already is the answer.
+  rpc RenewChildConsent(RenewChildConsentRequest) returns (RenewChildConsentResponse);
   // The learner's own consent, in their profile, before their first work: a learner from the age
   // of digital consent of their country gives it, and one who reached that age confirms by it the
-  // consent a parent gave. A learning request with the right `can_learn`, by the text
+  // consent a parent gave. While `ProfileConsent.renewal_due` is true, it is their consent given
+  // anew, in the place of the one before, which `api` keeps as at `RenewChildConsent`; a no is
+  // `WithdrawOwnConsent`. A learning request with the right `can_learn`, by the text
   // `teen-consent`. Refusals: `CAUSE_NO_PROFILE`, `CAUSE_ADULT_NEEDED` at a profile below that age,
   // and `CAUSE_TEXT_NOT_CURRENT`. It carries no idempotency key: it repeats by the profile's state,
   // and a consent given already is the answer.
@@ -271,8 +294,10 @@ service AccountService {
   // repeat gets the profile as it is, with the date of its deactivation unchanged.
   rpc DeactivateProfile(DeactivateProfileRequest) returns (DeactivateProfileResponse);
   // Returns a deactivated child's profile, by an action of an adult with the right `can_manage`,
-  // behind the PIN. The answer is the profile. Refusals: `CAUSE_NO_PROFILE`, and
-  // `CAUSE_DEACTIVATED` on a deactivated account, which is returned first. It carries no
+  // behind the PIN. The answer is the profile. Refusals: `CAUSE_NO_PROFILE`,
+  // `CAUSE_DEACTIVATED` on a deactivated account, which is returned first, and `CAUSE_NO_CONSENT`
+  // while the adult's last answer to a consent asked anew is a no, `renewal_refused`: a yes by
+  // `RenewChildConsent` returns it. It carries no
   // idempotency key: it repeats by the profile's state, and a profile not deactivated on its own —
   // the owner's among them, which never is — is the answer as it is.
   rpc ReactivateProfile(ReactivateProfileRequest) returns (ReactivateProfileResponse);
@@ -305,6 +330,19 @@ message CreateAccountResponse {
   Account account = 1;
 }
 
+// The privacy policy and the terms of use accepted anew.
+message AcceptTextsRequest {
+  // The current versions of `privacy-policy` and `terms-of-use`, as `GetLegalTexts` gave them:
+  // each of the two that has one, and no other text.
+  repeated LegalTextRef accepted_texts = 1;
+}
+
+// The texts accepted.
+message AcceptTextsResponse {
+  // The account.
+  Account account = 1;
+}
+
 // An account of `api`, by the token of its user.
 message Account {
   // The ID of the account in `api`: not the user's ID at the sign-in service, which another way of
@@ -321,6 +359,12 @@ message Account {
   repeated ChildConsent child_consents = 4;
   // The deactivation of the account, with every profile in it: absent while it is not deactivated.
   Deactivation deactivation = 5;
+  // The newest versions of `privacy-policy` and `terms-of-use` that the owner accepted.
+  repeated LegalTextRef accepted_texts = 6;
+  // The current versions of `privacy-policy` and `terms-of-use` that the owner is to accept anew,
+  // each while a version of it after the accepted one, up to the current one, says what is new:
+  // empty when there is nothing to accept.
+  repeated LegalTextRef texts_to_accept = 7;
 }
 
 // A deactivation of an account or of a child's profile, by the owner: its data stay as they were,
@@ -412,6 +456,37 @@ message ProfileConsent {
   ChildConsent waiting = 3;
   // Beside a parent's consent: how it was given.
   ConsentMethod method = 4;
+  // The version of the text the consent was given to: of `parent-consent` a parent's, of
+  // `teen-consent` the learner's own. Absent for the owner's, for one that waits, and for one
+  // recorded with no version, which is before every version.
+  LegalTextRef text = 5;
+  // Whether the consent is asked anew: it is given, and a version of its text after the one it was
+  // given to, up to the current one, says what is new. A parent's is answered by
+  // `RenewChildConsent`, the learner's own by `GiveOwnConsent` or `WithdrawOwnConsent`. False
+  // while the profile waits for the learner's own consent in the place of a parent's. After a no it
+  // stays true, until a yes.
+  bool renewal_due = 6;
+  // Beside `renewal_due` of a parent's consent: whether the adult's answer was a no, which
+  // deactivated the profile.
+  bool renewal_refused = 7;
+  // What the text the consent was given to does not name, and the profile so does without until a
+  // yes to a version that names it: `app` shows it closed, with the way to the question while
+  // `renewal_due`, and a request for it gets `CAUSE_NOT_IN_CONSENT`. Empty for the owner's, and for
+  // a consent whose text has no current version.
+  repeated ConsentScope closed = 8;
+}
+
+// A part of the learner's data that a version of `parent-consent` or `teen-consent` names or does
+// not. A scope its build does not know `app` leaves out.
+enum ConsentScope {
+  // Not named: never sent.
+  CONSENT_SCOPE_UNSPECIFIED = 0;
+  // Photos of pages of the learner's own book or worksheet, and what is cut out of them:
+  // `PaperService`, and every request on an attempt of a task from paper that sends a part of the
+  // page.
+  CONSENT_SCOPE_PAGE_PHOTOS = 1;
+  // What the learner types to the tutor: `AskTutor`.
+  CONSENT_SCOPE_OWN_QUESTIONS = 2;
 }
 
 // How a parent's consent was given. A method its build does not know `app` reads as the owner's
@@ -725,6 +800,33 @@ message CreateChildProfileRequest {
 // The child's profile created.
 message CreateChildProfileResponse {
   // The profile, of the consent's age category and country.
+  Profile profile = 1;
+}
+
+// The answer to a parent's consent asked anew.
+message RenewChildConsentRequest {
+  // The child's profile.
+  string profile_id = 1;
+  // The current version of `parent-consent`, which the adult read, as `GetLegalTexts` gave it.
+  LegalTextRef text = 2;
+  // The answer: `RENEWAL_ANSWER_UNSPECIFIED` gets `invalid_argument`.
+  RenewalAnswer answer = 3;
+}
+
+// An answer to a consent asked anew.
+enum RenewalAnswer {
+  // Not named: no answer.
+  RENEWAL_ANSWER_UNSPECIFIED = 0;
+  // Yes, by the owner's mark "I am the child's parent or legal guardian and I agree" under the
+  // text.
+  RENEWAL_ANSWER_CONSENTED = 1;
+  // No: the profile is deactivated.
+  RENEWAL_ANSWER_REFUSED = 2;
+}
+
+// The answer recorded.
+message RenewChildConsentResponse {
+  // The profile, with its consent, and with its deactivation after a no.
   Profile profile = 1;
 }
 

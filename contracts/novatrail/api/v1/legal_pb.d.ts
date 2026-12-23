@@ -143,6 +143,16 @@ export declare type LegalText = Message<"novatrail.api.v1.LegalText"> & {
    * @generated from field: string translation_language = 8;
    */
   translationLanguage: string;
+
+  /**
+   * What is new, by the versions of the text in force up to this one that ask anew those who
+   * accepted a version before, in the order of the versions and of each version's items: empty when
+   * none does. A person asked anew is shown those of the versions after the one they accepted, a
+   * version accepted that is not named being before every one.
+   *
+   * @generated from field: repeated novatrail.api.v1.LegalNews news = 9;
+   */
+  news: LegalNews[];
 };
 
 /**
@@ -150,6 +160,41 @@ export declare type LegalText = Message<"novatrail.api.v1.LegalText"> & {
  * Use `create(LegalTextSchema)` to create a new message.
  */
 export declare const LegalTextSchema: GenMessage<LegalText>;
+
+/**
+ * One thing new in a version of a legal text, in the language of the gist, `summary_language`:
+ * plain text, with no Markdown.
+ *
+ * @generated from message novatrail.api.v1.LegalNews
+ */
+export declare type LegalNews = Message<"novatrail.api.v1.LegalNews"> & {
+  /**
+   * The version that brought it.
+   *
+   * @generated from field: int32 version = 1;
+   */
+  version: number;
+
+  /**
+   * Its name, a few words, of at most 60 characters.
+   *
+   * @generated from field: string title = 2;
+   */
+  title: string;
+
+  /**
+   * What it is and what becomes of the data, of at most 300 characters.
+   *
+   * @generated from field: string text = 3;
+   */
+  text: string;
+};
+
+/**
+ * Describes the message novatrail.api.v1.LegalNews.
+ * Use `create(LegalNewsSchema)` to create a new message.
+ */
+export declare const LegalNewsSchema: GenMessage<LegalNews>;
 
 /**
  * A version of a legal text that a person saw, which a request that gives a consent names and the

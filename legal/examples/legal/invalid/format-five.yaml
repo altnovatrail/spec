@@ -1,6 +1,6 @@
 # error: const at #/format
-# The part's version is 3.
-format: 4
+# The part's version is 4.
+format: 5
 texts:
   privacy-policy:
     place: app

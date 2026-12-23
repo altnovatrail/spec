@@ -1,6 +1,6 @@
 # The passport of the legal texts (section 4 of the legal text). Every version is a draft until
 # T97, T98 and T99 of RUN.md write its words and the author approves it (R112).
-format: 3
+format: 4
 texts:
   privacy-policy:
     place: app
@@ -55,6 +55,43 @@ texts:
         status: draft
         translations:
           - ru
+        news:
+          - title:
+              en: "Tasks from paper"
+              ru: "Задачи с бумаги"
+            text:
+              en: "A photo of a page goes to OpenAI or Anthropic, with no name. An AI finds the tasks and checks them itself. It can be wrong, and its verdict does not count in the map. We keep no copy of the photo."
+              ru: "Фото страницы без имени уходит OpenAI или Anthropic. ИИ находит задачи и сам их проверяет. Он может ошибиться, и его оценка не влияет на карту. Копии фото у нас нет."
+          - title:
+              en: "Questions to the tutor"
+              ru: "Вопросы наставнику"
+            text:
+              en: "What is typed to the tutor goes to the same AI as it was typed. We keep none of it."
+              ru: "То, что пишут наставнику, уходит тому же ИИ так, как написано. Мы этого не храним."
+          - title:
+              en: "The language of a task"
+              ru: "Язык задачи"
+            text:
+              en: "We keep in which language each task was read."
+              ru: "Мы храним, на каком языке прочитали каждую задачу."
+          - title:
+              en: "The grown-up mode"
+              ru: "Режим взрослого"
+            text:
+              en: "Behind the PIN an adult can ask the tutor for the whole solution or to write on the sheet. We keep only when it took part in a task."
+              ru: "По PIN-коду взрослый может попросить у наставника всё решение или запись на листе. Мы храним только то, когда он участвовал в задаче."
+          - title:
+              en: "Speaking to the tutor"
+              ru: "Голос"
+            text:
+              en: "In an adult's own profile the browser can turn speech into text. We never get the sound."
+              ru: "В профиле самого взрослого браузер может превращать речь в текст. Звук к нам не попадает."
+          - title:
+              en: "Answers by a tap"
+              ru: "Ответ нажатием"
+            text:
+              en: "An adult can let a learner tap an answer instead of writing it. We never ask why."
+              ru: "Взрослый может разрешить отвечать нажатием вместо письма. Мы не спрашиваем почему."
         summary:
           en: "We keep what teaching needs: a pseudonym, not a name; an age category, not a birth date; progress, as a map. Work stays on the device unless we are asked to keep it; its picture goes, with no name or ID, to OpenAI or Anthropic. A program judges a module's answers; AI judges a task from paper and can be wrong. Photos of pages and questions to the tutor go to AI; we keep neither. An adult's browser may send speech to its maker; no sound reaches us. Behind a PIN an adult may ask for the whole solution. Providers keep an adult's data up to 30 days, a minor's only out of abuse logs; longer by law or safety. Models are tested on one writer. Up to 3 children, no accounts; under the consent age a parent consents by an unverified mark, so only the operator's family's children learn. A deactivated account or child is deleted in 12 months unless returned. Data is in the US. No ads, sales or AI training. Export, fix, delete; appeal in the US. Operator: ALT EdTech LLC, Texas; Gmail: name no child."
           ru: "Храним нужное учёбе: псевдоним, не имя; возрастную категорию, не дату рождения; успехи на карте. Работа — на устройстве, если не просили хранить её у нас; её картинка без имени и ID — OpenAI или Anthropic. Задачу модуля судит программа, задачу с бумаги — ИИ, он может ошибаться. Фото страниц и вопросы наставнику уходят к ИИ, у нас их нет. Речь взрослого браузер может слать своему производителю, к нам звук не приходит. Всё решение просит только взрослый, за PIN. Поставщик держит данные взрослого до 30 дней, несовершеннолетних — лишь вне журналов надзора; дольше — по закону, для защиты. Модели проверены на одном почерке. До 3 детей, без аккаунтов; до возраста согласия родитель согласен непроверяемой отметкой — учатся лишь дети семьи оператора. Деактивированное без возврата удаляется через год. Данные — в США. Нет рекламы, продаж, обучения ИИ. Выгрузить, править, стереть; в США — обжаловать. Оператор — ALT EdTech LLC, Техас; Gmail: о ребёнке не пишите."
@@ -75,6 +112,13 @@ texts:
           ru: "Договор взрослого, у которого аккаунт NovaTrail, с её оператором — ALT EdTech LLC. Вам должно быть 18 или больше, и по закону места, где вы живёте, вы вправе его заключить. Профиль можно завести себе и не больше чем трём детям, чей вы родитель или опекун: ребёнку ниже возраста цифрового согласия — после вашего согласия отметкой, а ученик с этого возраста соглашается сам, в своём профиле. Пока родителя не проверяют, учатся лишь дети семьи оператора. Пока не названы представители, учеников из ЕС, ЕЭЗ и Великобритании не принимаем. Ответы проверяет программа; ИИ читает работу, пишет слова, может ошибаться. Пока NovaTrail бесплатна, по приглашению, с дневным пределом ИИ. Свой ключ ИИ — только для вашего профиля, по условиям поставщика. Аккаунт или профиль ребёнка можно деактивировать и вернуть или удалить; не возвращённый удаляется через 12 месяцев, как и аккаунт без дела 12 месяцев. Право — Техаса; споры — в судах округа Бексар, Техас, если ваш закон не даёт судиться у себя."
       - version: 3
         status: draft
+        news:
+          - title:
+              en: "AI can be the one that checks"
+              ru: "Проверять может и ИИ"
+            text:
+              en: "A program checks the tasks of a module by their key. A task from paper an AI checks itself, and it can be wrong."
+              ru: "Задачи модуля проверяет программа по ключу. Задачу с бумаги проверяет сам ИИ, и он может ошибиться."
         summary:
           en: "The agreement between the adult who owns a NovaTrail account and its operator, ALT EdTech LLC. You must be 18 or older, and of legal age where you live. You may create a profile for yourself and for up to three children you are the parent or guardian of, a child's below the age of digital consent once you consent by your mark; a learner from that age on consents in their own profile. Until a way verifies parents, only the operator's family's children learn. No learner from the EU, EEA or UK until representatives are named. A program checks a module's tasks, AI a task from paper; AI can err. Behind your PIN you may ask the tutor for the whole solution. For now NovaTrail is free, by invitation, with a daily AI limit. Your own AI key is for your profile only, under its provider's terms. You can deactivate the account or a child's profile, return or delete it; one left 12 months is deleted. Texas law governs; disputes go to Bexar County courts, unless your law lets you sue at home."
           ru: "Договор взрослого, у которого аккаунт NovaTrail, с её оператором — ALT EdTech LLC. Вам должно быть 18 или больше, и по закону места, где вы живёте, вы вправе его заключить. Профиль можно завести себе и не больше чем трём детям, чей вы родитель или опекун: ребёнку ниже возраста цифрового согласия — после вашего согласия отметкой, а ученик с этого возраста соглашается сам. Пока родителя не проверяют, учатся лишь дети семьи оператора. Пока не названы представители, учеников из ЕС, ЕЭЗ и Великобритании не принимаем. Задачи модулей проверяет программа, задачу с бумаги — ИИ; он может ошибаться. Всё решение вы можете попросить у наставника за PIN-кодом. Пока NovaTrail бесплатна, по приглашению, с дневным пределом ИИ. Свой ключ ИИ — только для вашего профиля, по условиям поставщика. Аккаунт или профиль ребёнка можно деактивировать, вернуть, удалить; оставленный на 12 месяцев удаляется. Право — Техаса; споры — в судах округа Бексар, если ваш закон не даёт судиться у себя."
@@ -111,6 +155,35 @@ texts:
           ru: "Вы просите NovaTrail разрешить вашему ребёнку учиться. Контролёр — ALT EdTech LLC, Техас. Мы храним псевдоним, аватар, возрастную категорию и страну, настройки профиля, цель наставника, если зададите, и то, что ребёнок сделал, — никогда имя, дату рождения или фото — в США. Работа остаётся на устройстве; на проверку её картинка, без имени и идентификаторов, уходит OpenAI или Anthropic. Письмо ИИ — по цифрам, не по работе, может ошибаться; его читаете вы оба. Данные — только нашим поставщикам, кроме закона и угрозы жизни. Ребёнку говорят, что наставник — ИИ, что вы видите его успехи, и где искать помощь. Вы соглашаетесь отметкой ниже; мы храним её и версию текста. Она никого не проверяет, поэтому учатся лишь дети семьи оператора. Профиль можно деактивировать: данные хранятся, учёбы нет, без возврата — удаление через 12 месяцев. Не пишите о ребёнке в письмах. Отзыв в один шаг удаляет профиль; запись о согласии остаётся на 5 лет, сообщение о проблеме — на год."
       - version: 3
         status: draft
+        news:
+          - title:
+              en: "Photos of pages"
+              ru: "Фото страниц"
+            text:
+              en: "Your child takes a photo of a page of their own book. It goes to OpenAI or Anthropic, with no name, and an AI finds and checks the tasks. It can be wrong. We keep no copy: the photo stays on the device."
+              ru: "Ребёнок снимает страницу своей книги. Фото без имени уходит OpenAI или Anthropic, и ИИ находит и проверяет задачи. Он может ошибиться. Копии у нас нет: фото остаётся на устройстве."
+          - title:
+              en: "Questions in their own words"
+              ru: "Вопросы своими словами"
+            text:
+              en: "What your child types to the tutor goes to the same AI as it was typed. We keep none of it."
+              ru: "То, что ребёнок пишет наставнику, уходит тому же ИИ так, как написано. Мы этого не храним."
+          - title:
+              en: "The language of a task"
+              ru: "Язык задачи"
+            text:
+              en: "We keep in which language your child read each task."
+              ru: "Мы храним, на каком языке ребёнок прочитал каждую задачу."
+          - title:
+              en: "Your part"
+              ru: "Ваше участие"
+            text:
+              en: "We keep when you used the grown-up mode in your child's task."
+              ru: "Мы храним, когда вы включали режим взрослого в задаче ребёнка."
+        names:
+          - page_photos
+          - own_questions
+          - task_language
         summary:
           en: "You ask NovaTrail to let your child learn. ALT EdTech LLC, in Texas, is the controller. We keep a pseudonym, an avatar, the age category and country, the settings and what your child has done — never a name, birth date or photo of them — in the US. The work stays on the device; its picture, photos of pages from paper and your child's questions to the tutor go, with no name or ID, to OpenAI or Anthropic. AI itself checks a task from paper and can be wrong. Only you, behind your PIN, may ask for the whole solution. Data goes to our providers alone, but by law or to save a life. Your child is told that the tutor is an AI, and to tell an adult of anything wrong. You consent by your mark below; we keep it and the text version. It verifies nobody, so only the operator's family's children learn. You may deactivate the profile: deleted 12 months on unless returned. Name no child in email. Withdrawing, in one step, deletes the profile; the consent record stays 5 years, a problem report a year."
           ru: "Вы просите NovaTrail разрешить вашему ребёнку учиться. Контролёр — ALT EdTech LLC, Техас. Мы храним псевдоним, аватар, возрастную категорию и страну, настройки и то, что ребёнок сделал, — никогда имя, дату рождения или его фото — в США. Работа остаётся на устройстве; её картинка, фото страниц и вопросы ребёнка наставнику уходят, без имени и идентификаторов, OpenAI или Anthropic. Задачу с бумаги проверяет сам ИИ и может ошибиться. Всё решение можете попросить только вы, за PIN-кодом. Данные — только нашим поставщикам, кроме закона и угрозы жизни. Ребёнку говорят, что наставник — ИИ, а если что-то не так — сказать взрослому. Вы соглашаетесь отметкой ниже; мы храним её и версию текста. Она никого не проверяет, поэтому учатся лишь дети семьи оператора. Профиль можно деактивировать: без возврата — удаление через 12 месяцев. Не пишите о ребёнке в письмах. Отзыв в один шаг удаляет профиль; запись о согласии остаётся на 5 лет, сообщение о проблеме — на год."
@@ -133,6 +206,29 @@ texts:
         status: draft
         translations:
           - ru
+        news:
+          - title:
+              en: "Photos of pages"
+              ru: "Фото страниц"
+            text:
+              en: "You take a photo of a page of your own book. It goes to OpenAI or Anthropic, with no name, and an AI finds and checks the tasks. It can be wrong. We keep no copy: the photo stays on your device."
+              ru: "Ты снимаешь страницу своей книги. Фото без имени уходит OpenAI или Anthropic, и ИИ находит и проверяет задачи. Он может ошибиться. Копии у нас нет: фото остаётся на твоём устройстве."
+          - title:
+              en: "Questions in your own words"
+              ru: "Вопросы своими словами"
+            text:
+              en: "What you type to the tutor goes to the same AI as you typed it. We keep none of it."
+              ru: "То, что ты пишешь наставнику, уходит тому же ИИ так, как написано. Мы этого не храним."
+          - title:
+              en: "The language of a task"
+              ru: "Язык задачи"
+            text:
+              en: "We keep in which language you read each task."
+              ru: "Мы храним, на каком языке ты прочитал каждую задачу."
+        names:
+          - page_photos
+          - own_questions
+          - task_language
         summary:
           en: "You have reached the age at which you decide about your data, so NovaTrail asks you; if a parent consented before, you confirm or withdraw it here. ALT EdTech LLC, in Texas, is the controller. We keep a pseudonym, an avatar, your age category and country, your settings and what you have done — never your name, date of birth or school — in the US. Your work stays on your device; its picture, the photos of pages you take and your questions to the tutor go, with no name or ID, to OpenAI or Anthropic, and our server does not keep them. The tutor is an AI: it checks a task from paper itself and can be wrong; a program checks the rest. Behind their PIN the adult may ask it for the whole solution. The adult sees your map, as you do. Keeping your works on our server is your own choice, asked separately. Withdrawing, in one step in your profile, deletes it and its data; the adult can delete it too, or deactivate it: kept, no learning, deleted 12 months on unless returned."
           ru: "В твоём возрасте закон твоей страны даёт тебе решать о своих данных, поэтому NovaTrail спрашивает тебя; если раньше согласие дал родитель, здесь ты его подтверждаешь или отзываешь. Контролёр — ALT EdTech LLC, Техас. Мы храним псевдоним, аватар, возрастную категорию и страну, настройки и то, что пройдено в учёбе, — никогда имя, дату рождения или школу — в США. Работа остаётся на твоём устройстве; её картинка, фото страниц и твои вопросы наставнику уходят, без имени и идентификаторов, OpenAI или Anthropic, а наш сервер их не хранит. Наставник — ИИ: задачу с бумаги он проверяет сам и может ошибиться, остальные проверяет программа. Всё решение у него может попросить взрослый, за PIN-кодом. Твою карту взрослый видит, как и ты. Хранить ли работы на сервере — решаешь ты, отдельным вопросом. Отзыв согласия в один шаг в профиле удаляет профиль с данными; взрослый может его удалить или деактивировать: данные хранятся, учёбы нет, без возврата — удаление через 12 месяцев."

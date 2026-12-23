@@ -35,7 +35,7 @@ const policy = () => "# Privacy policy\n\n## Who we are\n\nALT EdTech LLC, in Te
 // notice and a form in force. Each change is a function of the passport and the files.
 function part(change = () => {}) {
   const passport = {
-    format: 3,
+    format: 4,
     texts: {
       "privacy-policy": { place: "app", versions: [inForce(1), draft(2)] },
       "measure-notice": { place: "samples_page", versions: [inForce(1)] },
@@ -56,7 +56,7 @@ function part(change = () => {}) {
 const refused = (refused_by, ...names) => ({ refused_by, names });
 
 test("the rules are the text's, in its order", () => {
-  assert.deepEqual(RULES, ["legal.files", "legal.versions", "legal.set-texts", "legal.markdown", "legal.operator", "legal.in-force-unchanged"]);
+  assert.deepEqual(RULES, ["legal.files", "legal.versions", "legal.renewal", "legal.set-texts", "legal.markdown", "legal.operator", "legal.in-force-unchanged"]);
   assert.equal(fileOf("privacy-policy", 3), "texts/privacy-policy/3.md");
 });
 
@@ -109,7 +109,7 @@ test("the schema comes first, and names every path it refuses, once, in the orde
     passport.texts["privacy-policy"].place = "website";
     passport.texts["measure-form"].title = "A form";
     delete passport.texts["measure-notice"].versions[0].summary.ru;
-    passport.format = 4;
+    passport.format = 5;
     // A file the passport does not name: the schema refuses first, whatever the rules would say.
   });
   broken.files["texts/other/1.md"] = "no heading";
@@ -176,6 +176,32 @@ test("legal.versions: 1, 2, 3… in order, every draft after the versions in for
     passport.sets.other = { versions: [setVersion(2, "draft")] };
   });
   assert.deepEqual(readingOf(validate, set), refused("legal.versions", "sets.measure", "sets.other"));
+});
+
+test("legal.renewal: only a version from 2 on of a text someone accepted for good says what is new, and a consent that names more asks anew", () => {
+  const news = [{ title: { en: "Photos of pages", ru: "Фото страниц" }, text: { en: "A photo goes to an AI.", ru: "Фото уходит ИИ." } }];
+  const asks = (id, change = () => {}) => part((passport, files) => {
+    passport.texts[id] = { place: "app", versions: [inForce(1), { ...draft(2), news }] };
+    for (const n of [1, 2]) files[`texts/${id}/${n}.md`] = policy();
+    change(passport.texts[id]);
+  });
+  for (const id of ["privacy-policy", "terms-of-use", "parent-consent", "teen-consent"]) assert.ok(readingOf(validate, asks(id)).current, id);
+  for (const id of ["storage-consent", "child-notice", "teen-notice"]) assert.deepEqual(readingOf(validate, asks(id)), refused("legal.renewal", `texts.${id}`));
+  const first = asks("parent-consent", (text) => (text.versions[0].news = news));
+  assert.deepEqual(readingOf(validate, first), refused("legal.renewal", "texts.parent-consent"));
+  const elsewhere = asks("parent-consent", (text) => (text.place = "form"));
+  assert.deepEqual(readingOf(validate, elsewhere), refused("legal.renewal", "texts.parent-consent"));
+  assert.deepEqual(readingOf(validate, asks("parent-consent", (text) => (text.versions[1].news = []))), refused("schema", "texts.parent-consent.versions.1.news"));
+  const names = ["page_photos", "own_questions"];
+  for (const id of ["parent-consent", "teen-consent"]) {
+    // Named with news, named from the first version on, and named again with no news.
+    assert.ok(readingOf(validate, asks(id, (text) => (text.versions[1].names = names))).current, id);
+    assert.ok(readingOf(validate, asks(id, (text) => ((text.versions[0].names = names), (text.versions[1] = { ...draft(2), names: ["own_questions"] })))).current, id);
+    const silent = asks(id, (text) => ((text.versions[0].names = ["own_questions"]), (text.versions[1] = { ...draft(2), names })));
+    assert.deepEqual(readingOf(validate, silent), refused("legal.renewal", `texts.${id}`));
+  }
+  assert.deepEqual(readingOf(validate, asks("terms-of-use", (text) => (text.versions[1].names = names))), refused("legal.renewal", "texts.terms-of-use"));
+  assert.deepEqual(readingOf(validate, asks("parent-consent", (text) => (text.versions[1].names = ["voice"]))), refused("schema", "texts.parent-consent.versions.1.names.0"));
 });
 
 test("legal.set-texts: a set names versions that exist, at the places of a notice and a form, in force when it is", () => {

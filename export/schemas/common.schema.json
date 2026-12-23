@@ -146,7 +146,7 @@
             "unevaluatedProperties": false,
             "description": "A legal text the person saw: one of them."
           },
-          "description": "The versions of the legal texts the person saw when they gave the consent — privacy-policy and terms-of-use of the owner's, parent-consent of a parent's, teen-consent of the learner's own —, each that had a version in force; empty when none had."
+          "description": "The versions of the legal texts the person saw when they gave the consent — every version of privacy-policy and terms-of-use the owner accepted, of the owner's, parent-consent of a parent's, teen-consent of the learner's own —, each that had a version in force; empty when none had."
         }
       },
       "required": [
@@ -216,6 +216,43 @@
         "id",
         "version"
       ]
+    },
+    "consent_answer": {
+      "type": "object",
+      "properties": {
+        "giver": {
+          "enum": [
+            "parent",
+            "learner"
+          ],
+          "description": "Who answered: a parent, or the learner who consents themselves."
+        },
+        "consented": {
+          "type": "boolean",
+          "description": "true, a consent that a later one replaced; false, a refusal of a version asked anew."
+        },
+        "answered_at": {
+          "$ref": "#/$defs/time",
+          "description": "When it was given."
+        },
+        "texts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/text_ref",
+            "unevaluatedProperties": false,
+            "description": "The version of the text the person answered: one."
+          },
+          "maxItems": 1,
+          "description": "The version of parent-consent or teen-consent the person answered; empty when it had none."
+        }
+      },
+      "required": [
+        "giver",
+        "consented",
+        "answered_at",
+        "texts"
+      ],
+      "description": "An answer about a consent that is not the consent in force: one replaced, or a refusal."
     }
   }
 }

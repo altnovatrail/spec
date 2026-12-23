@@ -214,6 +214,12 @@ enum Cause {
   // attempt, put by another device, or none, erased since: nothing was replaced. `app` reads what is
   // kept by `GetWork` and lets neither work be lost. Code `failed_precondition`.
   CAUSE_WORK_CHANGED = 52;
+  // The version of the text that the profile's consent was given to does not name what the request
+  // sends — a photo of the learner's own page or a part of it, or a question in the learner's own words —: nothing
+  // of it is read or kept, and no AI is called. `app` reads `GetAccount`, whose
+  // `ProfileConsent.closed` names it, and shows it closed until a yes to a version that names it.
+  // Everything else of the profile goes on. Code `failed_precondition`, with no data.
+  CAUSE_NOT_IN_CONSENT = 53;
 }
 
 // A refusal: the detail of an error of Connect when the request was not done.

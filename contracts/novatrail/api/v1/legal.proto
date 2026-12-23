@@ -72,6 +72,22 @@ message LegalText {
   // The language the translation is in, its tag as the passport writes it, such as "ru"; empty when
   // there is no translation.
   string translation_language = 8;
+  // What is new, by the versions of the text in force up to this one that ask anew those who
+  // accepted a version before, in the order of the versions and of each version's items: empty when
+  // none does. A person asked anew is shown those of the versions after the one they accepted, a
+  // version accepted that is not named being before every one.
+  repeated LegalNews news = 9;
+}
+
+// One thing new in a version of a legal text, in the language of the gist, `summary_language`:
+// plain text, with no Markdown.
+message LegalNews {
+  // The version that brought it.
+  int32 version = 1;
+  // Its name, a few words, of at most 60 characters.
+  string title = 2;
+  // What it is and what becomes of the data, of at most 300 characters.
+  string text = 3;
 }
 
 // A version of a legal text that a person saw, which a request that gives a consent names and the

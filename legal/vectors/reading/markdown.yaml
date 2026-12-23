@@ -4,7 +4,7 @@ cases:
   # The text begins with no heading of the first level.
   - today: "2026-12-15"
     passport:
-      format: 3
+      format: 4
       texts:
         privacy-policy:
           place: app
@@ -64,7 +64,7 @@ cases:
   # HTML in the text.
   - today: "2026-12-15"
     passport:
-      format: 3
+      format: 4
       texts:
         privacy-policy:
           place: app
@@ -128,7 +128,7 @@ cases:
   # An image.
   - today: "2026-12-15"
     passport:
-      format: 3
+      format: 4
       texts:
         privacy-policy:
           place: app
@@ -192,7 +192,7 @@ cases:
   # A link out.
   - today: "2026-12-15"
     passport:
-      format: 3
+      format: 4
       texts:
         privacy-policy:
           place: app
@@ -256,7 +256,7 @@ cases:
   # An autolink is a link too.
   - today: "2026-12-15"
     passport:
-      format: 3
+      format: 4
       texts:
         privacy-policy:
           place: app
@@ -320,7 +320,7 @@ cases:
   # A link in a translation.
   - today: "2026-12-15"
     passport:
-      format: 3
+      format: 4
       texts:
         privacy-policy:
           place: app

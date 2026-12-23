@@ -8,7 +8,7 @@
 // Reads spec's own format/, two levels above this file: the schemas, the version, and the parts of
 // a module that the layout of the format text names; and admission/, deployment/, legal/,
 // consent-age/ and export/, the schemas and the version of each. Writes the Go of the models — the
-// packages formatv0 and formatv0/open under types/, admissionv0, deploymentv2, legalv3,
+// packages formatv0 and formatv0/open under types/, admissionv0, deploymentv2, legalv4,
 // consentagev1 and exportv14 beside them, and the registry of tools/types/roundtrip — as gofmt
 // leaves it but for the alignment of a struct's fields, and the TypeScript of the same packages
 // beside it, index.d.ts in each: `just types` runs gofmt on them, and `just types-check` compares
@@ -74,12 +74,12 @@ export function readDeployment(root) {
 
 // What the legal texts' model is built of: { schemas, version, options }, of legal/schemas and
 // legal/VERSION, and the options of buildModel: a vector's passport holds any JSON value. It has
-// no open view. Its types are the package legalv3, which holds the part's version 3 alone: another
+// no open view. Its types are the package legalv4, which holds the part's version 4 alone: another
 // version is a change of the part's layout, schema or rules, which would need a package of its
 // own, so another one stops the generator.
 export function readLegal(root) {
   const version = fs.readFileSync(path.join(root, LEGAL, "VERSION"), "utf8").trim();
-  if (version !== "3") throw new Error(`legal/VERSION is ${version}: the types of the legal texts are the package legalv3, of the part's version 3, and another version needs a package of its own`);
+  if (version !== "4") throw new Error(`legal/VERSION is ${version}: the types of the legal texts are the package legalv4, of the part's version 4, and another version needs a package of its own`);
   return { schemas: schemasIn(root, `${LEGAL}/schemas`), version, options: { anyValue: true } };
 }
 

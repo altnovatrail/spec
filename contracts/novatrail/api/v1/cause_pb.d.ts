@@ -905,6 +905,17 @@ export enum Cause {
    * @generated from enum value: CAUSE_WORK_CHANGED = 52;
    */
   WORK_CHANGED = 52,
+
+  /**
+   * The version of the text that the profile's consent was given to does not name what the request
+   * sends — a photo of the learner's own page or a part of it, or a question in the learner's own words —: nothing
+   * of it is read or kept, and no AI is called. `app` reads `GetAccount`, whose
+   * `ProfileConsent.closed` names it, and shows it closed until a yes to a version that names it.
+   * Everything else of the profile goes on. Code `failed_precondition`, with no data.
+   *
+   * @generated from enum value: CAUSE_NOT_IN_CONSENT = 53;
+   */
+  NOT_IN_CONSENT = 53,
 }
 
 /**

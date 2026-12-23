@@ -56,9 +56,10 @@ type Consent struct {
 	RequestedAt Time `json:"requested_at"`
 	// When the consent was confirmed; absent while it waits.
 	ConfirmedAt *Time `json:"confirmed_at,omitzero"`
-	// The versions of the legal texts the person saw when they gave the consent — privacy-policy
-	// and terms-of-use of the owner's, parent-consent of a parent's, teen-consent of the learner's
-	// own —, each that had a version in force; empty when none had.
+	// The versions of the legal texts the person saw when they gave the consent — every version of
+	// privacy-policy and terms-of-use the owner accepted, of the owner's, parent-consent of a
+	// parent's, teen-consent of the learner's own —, each that had a version in force; empty when
+	// none had.
 	Texts []TextRef `json:"texts"`
 }
 
@@ -165,3 +166,28 @@ const (
 //
 // A box [ymin, xmin, ymax, xmax] in whole thousandths of the height and the width of an image.
 type ThousandthsBox []int64
+
+// ConsentAnswer is the type of common.schema.json#/$defs/consent_answer.
+//
+// An answer about a consent that is not the consent in force: one replaced, or a refusal.
+type ConsentAnswer struct {
+	// Who answered: a parent, or the learner who consents themselves.
+	Giver ConsentAnswerGiver `json:"giver"`
+	// true, a consent that a later one replaced; false, a refusal of a version asked anew.
+	Consented bool `json:"consented"`
+	// When it was given.
+	AnsweredAt Time `json:"answered_at"`
+	// The version of parent-consent or teen-consent the person answered; empty when it had none.
+	Texts []TextRef `json:"texts"`
+}
+
+// ConsentAnswerGiver is the type of common.schema.json#/$defs/consent_answer/properties/giver.
+//
+// Who answered: a parent, or the learner who consents themselves.
+type ConsentAnswerGiver string
+
+// The values of ConsentAnswerGiver.
+const (
+	ConsentAnswerGiverParent  ConsentAnswerGiver = "parent"
+	ConsentAnswerGiverLearner ConsentAnswerGiver = "learner"
+)

@@ -1,6 +1,6 @@
 // The corpus of tools/types/roundtrip: every value of format/ that passes a schema, with the type
 // of formatv0 that reads it, every value of admission/, with the type of admissionv0, every value
-// of deployment/, with the type of deploymentv2, every value of legal/, with the type of legalv3,
+// of deployment/, with the type of deploymentv2, every value of legal/, with the type of legalv4,
 // every value of consent-age/, with the type of consentagev1, and every value of export/, with the
 // type of exportv14.
 //

@@ -9,7 +9,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { TAR } from "../../shared.mjs";
-import { EXPORT_V2_LINE, EXPORT_V3_LINE, EXPORT_V4_LINE, EXPORT_V5_LINE, EXPORT_V6_LINE, EXPORT_V7_LINE, EXPORT_V8_LINE, EXPORT_V9_LINE, EXPORT_V10_LINE, EXPORT_V11_LINE, EXPORT_V12_LINE, EXPORT_V13_LINE, EXPORT_V14_LINE, DEPLOYMENT_V2_LINE, FIRST_ADMISSION_LINE, FIRST_CANVAS_LINE, FIRST_CONSENT_AGE_LINE, FIRST_DEPLOYMENT_LINE, FIRST_EXPORT_LINE, FIRST_LEGAL_LINE, LEGAL_V2_LINE, LEGAL_V3_LINE, FIRST_PAGE_LINE, NO_PAGE_LINE, FIRST_AREAS_LINE, FIRST_WIDGET_PROTOCOL_LINE, FIRST_MARKS_LINE, FIRST_ICONS_LINE, FIRST_CHECKS_LINE, FIRST_ANCHOR_TITLES_LINE, FIRST_RANDOM_LINE, NAME, archiveOf, checkArchive, filesOf, manifestOf, packOf, writePackage } from "../npm.mjs";
+import { EXPORT_V2_LINE, EXPORT_V3_LINE, EXPORT_V4_LINE, EXPORT_V5_LINE, EXPORT_V6_LINE, EXPORT_V7_LINE, EXPORT_V8_LINE, EXPORT_V9_LINE, EXPORT_V10_LINE, EXPORT_V11_LINE, EXPORT_V12_LINE, EXPORT_V13_LINE, EXPORT_V14_LINE, DEPLOYMENT_V2_LINE, FIRST_ADMISSION_LINE, FIRST_CANVAS_LINE, FIRST_CONSENT_AGE_LINE, FIRST_DEPLOYMENT_LINE, FIRST_EXPORT_LINE, FIRST_LEGAL_LINE, LEGAL_V2_LINE, LEGAL_V3_LINE, LEGAL_V4_LINE, FIRST_PAGE_LINE, NO_PAGE_LINE, FIRST_AREAS_LINE, FIRST_WIDGET_PROTOCOL_LINE, FIRST_MARKS_LINE, FIRST_ICONS_LINE, FIRST_CHECKS_LINE, FIRST_ANCHOR_TITLES_LINE, FIRST_RANDOM_LINE, NAME, archiveOf, checkArchive, filesOf, manifestOf, packOf, writePackage } from "../npm.mjs";
 import { treeOf } from "../../npm-package.mjs";
 import { compareLines } from "../../release/version.mjs";
 import { scratchRepository, writeFile } from "../../release/test/repository.mjs";
@@ -250,17 +250,17 @@ test("from the line 0.15 on, the package holds and exports the types of the lega
   assert.ok(filesOf("0.14.9", tree).some(({ file }) => file === "legalv1/index.d.ts"));
 });
 
-test("from the line 0.17 on, the package holds and exports the types of the legal texts' version 3, legalv3, in place of legalv2", () => {
+test("from the line 0.17 on, the package holds and exports the types of the legal texts' version 3, legalv3, in place of legalv2, and from the line 0.37 on version 4, legalv4, in place of legalv3", () => {
   assert.equal(LEGAL_V3_LINE, "0.17");
+  assert.equal(LEGAL_V4_LINE, "0.37");
   const tree = treeOf(spec);
-  for (const version of ["0.17.0", "1.0.0"]) {
+  for (const [version, held] of [["0.17.0", "legalv3"], ["0.36.9", "legalv3"], ["0.37.0", "legalv4"], ["1.0.0", "legalv4"]]) {
     const files = filesOf(version, tree);
-    assert.ok(files.some(({ file, from }) => file === "legalv3/index.d.ts" && from === "types/legalv3/index.d.ts"), version);
-    assert.ok(!files.some(({ file }) => file.startsWith("legalv2/") || file.startsWith("legalv1/")), version);
+    assert.deepEqual(files.filter(({ file }) => file.startsWith("legal")), [{ file: `${held}/index.d.ts`, from: `types/${held}/index.d.ts` }], version);
     const manifest = manifestOf(version);
-    assert.deepEqual(manifest.files, ["formatv0", "canvas", "admissionv0", "format", deploymentOfLine(version), "legalv3", "consentagev1", exportOfLine(version), ...(compareLines(version.split(".").slice(0, 2).join("."), FIRST_WIDGET_PROTOCOL_LINE) >= 0 ? ["widget-protocol"] : [])]);
-    assert.deepEqual(manifest.exports["./legalv3"], { types: "./legalv3/index.d.ts" });
-    assert.equal(manifest.exports["./legalv2"], undefined);
+    assert.deepEqual(manifest.files, ["formatv0", "canvas", "admissionv0", "format", deploymentOfLine(version), held, "consentagev1", exportOfLine(version), ...(compareLines(version.split(".").slice(0, 2).join("."), FIRST_WIDGET_PROTOCOL_LINE) >= 0 ? ["widget-protocol"] : [])]);
+    assert.deepEqual(Object.keys(manifest.exports).filter((key) => key.startsWith("./legal")), [`./${held}`], version);
+    assert.deepEqual(manifest.exports[`./${held}`], { types: `./${held}/index.d.ts` });
   }
 });
 

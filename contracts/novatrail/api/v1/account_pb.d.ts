@@ -117,6 +117,47 @@ export declare type CreateAccountResponse = Message<"novatrail.api.v1.CreateAcco
 export declare const CreateAccountResponseSchema: GenMessage<CreateAccountResponse>;
 
 /**
+ * The privacy policy and the terms of use accepted anew.
+ *
+ * @generated from message novatrail.api.v1.AcceptTextsRequest
+ */
+export declare type AcceptTextsRequest = Message<"novatrail.api.v1.AcceptTextsRequest"> & {
+  /**
+   * The current versions of `privacy-policy` and `terms-of-use`, as `GetLegalTexts` gave them:
+   * each of the two that has one, and no other text.
+   *
+   * @generated from field: repeated novatrail.api.v1.LegalTextRef accepted_texts = 1;
+   */
+  acceptedTexts: LegalTextRef[];
+};
+
+/**
+ * Describes the message novatrail.api.v1.AcceptTextsRequest.
+ * Use `create(AcceptTextsRequestSchema)` to create a new message.
+ */
+export declare const AcceptTextsRequestSchema: GenMessage<AcceptTextsRequest>;
+
+/**
+ * The texts accepted.
+ *
+ * @generated from message novatrail.api.v1.AcceptTextsResponse
+ */
+export declare type AcceptTextsResponse = Message<"novatrail.api.v1.AcceptTextsResponse"> & {
+  /**
+   * The account.
+   *
+   * @generated from field: novatrail.api.v1.Account account = 1;
+   */
+  account?: Account | undefined;
+};
+
+/**
+ * Describes the message novatrail.api.v1.AcceptTextsResponse.
+ * Use `create(AcceptTextsResponseSchema)` to create a new message.
+ */
+export declare const AcceptTextsResponseSchema: GenMessage<AcceptTextsResponse>;
+
+/**
  * An account of `api`, by the token of its user.
  *
  * @generated from message novatrail.api.v1.Account
@@ -160,6 +201,22 @@ export declare type Account = Message<"novatrail.api.v1.Account"> & {
    * @generated from field: novatrail.api.v1.Deactivation deactivation = 5;
    */
   deactivation?: Deactivation | undefined;
+
+  /**
+   * The newest versions of `privacy-policy` and `terms-of-use` that the owner accepted.
+   *
+   * @generated from field: repeated novatrail.api.v1.LegalTextRef accepted_texts = 6;
+   */
+  acceptedTexts: LegalTextRef[];
+
+  /**
+   * The current versions of `privacy-policy` and `terms-of-use` that the owner is to accept anew,
+   * each while a version of it after the accepted one, up to the current one, says what is new:
+   * empty when there is nothing to accept.
+   *
+   * @generated from field: repeated novatrail.api.v1.LegalTextRef texts_to_accept = 7;
+   */
+  textsToAccept: LegalTextRef[];
 };
 
 /**
@@ -418,6 +475,44 @@ export declare type ProfileConsent = Message<"novatrail.api.v1.ProfileConsent"> 
    * @generated from field: novatrail.api.v1.ConsentMethod method = 4;
    */
   method: ConsentMethod;
+
+  /**
+   * The version of the text the consent was given to: of `parent-consent` a parent's, of
+   * `teen-consent` the learner's own. Absent for the owner's, for one that waits, and for one
+   * recorded with no version, which is before every version.
+   *
+   * @generated from field: novatrail.api.v1.LegalTextRef text = 5;
+   */
+  text?: LegalTextRef | undefined;
+
+  /**
+   * Whether the consent is asked anew: it is given, and a version of its text after the one it was
+   * given to, up to the current one, says what is new. A parent's is answered by
+   * `RenewChildConsent`, the learner's own by `GiveOwnConsent` or `WithdrawOwnConsent`. False
+   * while the profile waits for the learner's own consent in the place of a parent's. After a no it
+   * stays true, until a yes.
+   *
+   * @generated from field: bool renewal_due = 6;
+   */
+  renewalDue: boolean;
+
+  /**
+   * Beside `renewal_due` of a parent's consent: whether the adult's answer was a no, which
+   * deactivated the profile.
+   *
+   * @generated from field: bool renewal_refused = 7;
+   */
+  renewalRefused: boolean;
+
+  /**
+   * What the text the consent was given to does not name, and the profile so does without until a
+   * yes to a version that names it: `app` shows it closed, with the way to the question while
+   * `renewal_due`, and a request for it gets `CAUSE_NOT_IN_CONSENT`. Empty for the owner's, and for
+   * a consent whose text has no current version.
+   *
+   * @generated from field: repeated novatrail.api.v1.ConsentScope closed = 8;
+   */
+  closed: ConsentScope[];
 };
 
 /**
@@ -1116,6 +1211,60 @@ export declare type CreateChildProfileResponse = Message<"novatrail.api.v1.Creat
  * Use `create(CreateChildProfileResponseSchema)` to create a new message.
  */
 export declare const CreateChildProfileResponseSchema: GenMessage<CreateChildProfileResponse>;
+
+/**
+ * The answer to a parent's consent asked anew.
+ *
+ * @generated from message novatrail.api.v1.RenewChildConsentRequest
+ */
+export declare type RenewChildConsentRequest = Message<"novatrail.api.v1.RenewChildConsentRequest"> & {
+  /**
+   * The child's profile.
+   *
+   * @generated from field: string profile_id = 1;
+   */
+  profileId: string;
+
+  /**
+   * The current version of `parent-consent`, which the adult read, as `GetLegalTexts` gave it.
+   *
+   * @generated from field: novatrail.api.v1.LegalTextRef text = 2;
+   */
+  text?: LegalTextRef | undefined;
+
+  /**
+   * The answer: `RENEWAL_ANSWER_UNSPECIFIED` gets `invalid_argument`.
+   *
+   * @generated from field: novatrail.api.v1.RenewalAnswer answer = 3;
+   */
+  answer: RenewalAnswer;
+};
+
+/**
+ * Describes the message novatrail.api.v1.RenewChildConsentRequest.
+ * Use `create(RenewChildConsentRequestSchema)` to create a new message.
+ */
+export declare const RenewChildConsentRequestSchema: GenMessage<RenewChildConsentRequest>;
+
+/**
+ * The answer recorded.
+ *
+ * @generated from message novatrail.api.v1.RenewChildConsentResponse
+ */
+export declare type RenewChildConsentResponse = Message<"novatrail.api.v1.RenewChildConsentResponse"> & {
+  /**
+   * The profile, with its consent, and with its deactivation after a no.
+   *
+   * @generated from field: novatrail.api.v1.Profile profile = 1;
+   */
+  profile?: Profile | undefined;
+};
+
+/**
+ * Describes the message novatrail.api.v1.RenewChildConsentResponse.
+ * Use `create(RenewChildConsentResponseSchema)` to create a new message.
+ */
+export declare const RenewChildConsentResponseSchema: GenMessage<RenewChildConsentResponse>;
 
 /**
  * The learner's own consent.
@@ -2067,6 +2216,42 @@ export declare type ReactivateProfileResponse = Message<"novatrail.api.v1.Reacti
 export declare const ReactivateProfileResponseSchema: GenMessage<ReactivateProfileResponse>;
 
 /**
+ * A part of the learner's data that a version of `parent-consent` or `teen-consent` names or does
+ * not. A scope its build does not know `app` leaves out.
+ *
+ * @generated from enum novatrail.api.v1.ConsentScope
+ */
+export enum ConsentScope {
+  /**
+   * Not named: never sent.
+   *
+   * @generated from enum value: CONSENT_SCOPE_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * Photos of pages of the learner's own book or worksheet, and what is cut out of them:
+   * `PaperService`, and every request on an attempt of a task from paper that sends a part of the
+   * page.
+   *
+   * @generated from enum value: CONSENT_SCOPE_PAGE_PHOTOS = 1;
+   */
+  PAGE_PHOTOS = 1,
+
+  /**
+   * What the learner types to the tutor: `AskTutor`.
+   *
+   * @generated from enum value: CONSENT_SCOPE_OWN_QUESTIONS = 2;
+   */
+  OWN_QUESTIONS = 2,
+}
+
+/**
+ * Describes the enum novatrail.api.v1.ConsentScope.
+ */
+export declare const ConsentScopeSchema: GenEnum<ConsentScope>;
+
+/**
  * How a parent's consent was given. A method its build does not know `app` reads as the owner's
  * statement.
  *
@@ -2362,6 +2547,40 @@ export enum ConsentState {
 export declare const ConsentStateSchema: GenEnum<ConsentState>;
 
 /**
+ * An answer to a consent asked anew.
+ *
+ * @generated from enum novatrail.api.v1.RenewalAnswer
+ */
+export enum RenewalAnswer {
+  /**
+   * Not named: no answer.
+   *
+   * @generated from enum value: RENEWAL_ANSWER_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * Yes, by the owner's mark "I am the child's parent or legal guardian and I agree" under the
+   * text.
+   *
+   * @generated from enum value: RENEWAL_ANSWER_CONSENTED = 1;
+   */
+  CONSENTED = 1,
+
+  /**
+   * No: the profile is deactivated.
+   *
+   * @generated from enum value: RENEWAL_ANSWER_REFUSED = 2;
+   */
+  REFUSED = 2,
+}
+
+/**
+ * Describes the enum novatrail.api.v1.RenewalAnswer.
+ */
+export declare const RenewalAnswerSchema: GenEnum<RenewalAnswer>;
+
+/**
  * What the check of an own key gave. A value its build does not know `app` words as a check
  * that did not go through.
  *
@@ -2472,6 +2691,21 @@ export declare const AccountService: GenService<{
     methodKind: "unary";
     input: typeof CreateAccountRequestSchema;
     output: typeof CreateAccountResponseSchema;
+  },
+  /**
+   * Accepts anew the privacy policy and the terms of use, by an action of the owner behind the PIN,
+   * a barrier of the interface: `app` asks while `Account.texts_to_accept` names one of them.
+   * `api` records each version not accepted yet with its time, and keeps those accepted before. The
+   * answer is the account. A refusal goes to no request: the owner exports, deactivates or deletes
+   * the account, or answers later. Refusals: `CAUSE_TEXT_NOT_CURRENT`. It carries no idempotency
+   * key: it repeats by the account's state.
+   *
+   * @generated from rpc novatrail.api.v1.AccountService.AcceptTexts
+   */
+  acceptTexts: {
+    methodKind: "unary";
+    input: typeof AcceptTextsRequestSchema;
+    output: typeof AcceptTextsResponseSchema;
   },
   /**
    * Sets the PIN of the section for adults, while the account has none. Refusals:
@@ -2601,9 +2835,33 @@ export declare const AccountService: GenService<{
     output: typeof CreateChildProfileResponseSchema;
   },
   /**
+   * The answer to a parent's consent asked anew, while `ProfileConsent.renewal_due` is true: an
+   * action of an adult with the right `can_manage`, behind the PIN, by the text `parent-consent`,
+   * one answer for all that is new. A yes is a consent of its own in the place of the one before,
+   * which `api` keeps with its version and its time while the profile lives, and leaves its minimal
+   * record; it returns a profile that a no deactivated. A no is recorded with the version refused,
+   * and deactivates the profile as `DeactivateProfile` does, with its `deletion_due` 12 months
+   * after: nothing of it is lost, and a yes returns it. It goes on a deactivated profile too, and
+   * neither `CAUSE_NO_CONSENT` nor `CAUSE_AGE_NEEDED` refuses it. Refusals: `CAUSE_NO_PROFILE`;
+   * `CAUSE_LEARNER_DECIDES` at a profile whose learner gives their own consent, and
+   * `CAUSE_TEXT_NOT_CURRENT`; `CAUSE_ALREADY_EXISTS`, to a no alone, when the consent to the
+   * current version is given already: `app` then reads the account; and `CAUSE_DEACTIVATED` on a
+   * deactivated account. The owner's profile gets `invalid_argument`. It carries no idempotency
+   * key: it repeats by the consent's state, and an answer given already is the answer.
+   *
+   * @generated from rpc novatrail.api.v1.AccountService.RenewChildConsent
+   */
+  renewChildConsent: {
+    methodKind: "unary";
+    input: typeof RenewChildConsentRequestSchema;
+    output: typeof RenewChildConsentResponseSchema;
+  },
+  /**
    * The learner's own consent, in their profile, before their first work: a learner from the age
    * of digital consent of their country gives it, and one who reached that age confirms by it the
-   * consent a parent gave. A learning request with the right `can_learn`, by the text
+   * consent a parent gave. While `ProfileConsent.renewal_due` is true, it is their consent given
+   * anew, in the place of the one before, which `api` keeps as at `RenewChildConsent`; a no is
+   * `WithdrawOwnConsent`. A learning request with the right `can_learn`, by the text
    * `teen-consent`. Refusals: `CAUSE_NO_PROFILE`, `CAUSE_ADULT_NEEDED` at a profile below that age,
    * and `CAUSE_TEXT_NOT_CURRENT`. It carries no idempotency key: it repeats by the profile's state,
    * and a consent given already is the answer.
@@ -2901,8 +3159,10 @@ export declare const AccountService: GenService<{
   },
   /**
    * Returns a deactivated child's profile, by an action of an adult with the right `can_manage`,
-   * behind the PIN. The answer is the profile. Refusals: `CAUSE_NO_PROFILE`, and
-   * `CAUSE_DEACTIVATED` on a deactivated account, which is returned first. It carries no
+   * behind the PIN. The answer is the profile. Refusals: `CAUSE_NO_PROFILE`,
+   * `CAUSE_DEACTIVATED` on a deactivated account, which is returned first, and `CAUSE_NO_CONSENT`
+   * while the adult's last answer to a consent asked anew is a no, `renewal_refused`: a yes by
+   * `RenewChildConsent` returns it. It carries no
    * idempotency key: it repeats by the profile's state, and a profile not deactivated on its own —
    * the owner's among them, which never is — is the answer as it is.
    *

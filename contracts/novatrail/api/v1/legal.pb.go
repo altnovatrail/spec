@@ -166,8 +166,13 @@ type LegalText struct {
 	// The language the translation is in, its tag as the passport writes it, such as "ru"; empty when
 	// there is no translation.
 	TranslationLanguage string `protobuf:"bytes,8,opt,name=translation_language,json=translationLanguage,proto3" json:"translation_language,omitempty"`
-	unknownFields       protoimpl.UnknownFields
-	sizeCache           protoimpl.SizeCache
+	// What is new, by the versions of the text in force up to this one that ask anew those who
+	// accepted a version before, in the order of the versions and of each version's items: empty when
+	// none does. A person asked anew is shown those of the versions after the one they accepted, a
+	// version accepted that is not named being before every one.
+	News          []*LegalNews `protobuf:"bytes,9,rep,name=news,proto3" json:"news,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *LegalText) Reset() {
@@ -256,6 +261,78 @@ func (x *LegalText) GetTranslationLanguage() string {
 	return ""
 }
 
+func (x *LegalText) GetNews() []*LegalNews {
+	if x != nil {
+		return x.News
+	}
+	return nil
+}
+
+// One thing new in a version of a legal text, in the language of the gist, `summary_language`:
+// plain text, with no Markdown.
+type LegalNews struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The version that brought it.
+	Version int32 `protobuf:"varint,1,opt,name=version,proto3" json:"version,omitempty"`
+	// Its name, a few words, of at most 60 characters.
+	Title string `protobuf:"bytes,2,opt,name=title,proto3" json:"title,omitempty"`
+	// What it is and what becomes of the data, of at most 300 characters.
+	Text          string `protobuf:"bytes,3,opt,name=text,proto3" json:"text,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *LegalNews) Reset() {
+	*x = LegalNews{}
+	mi := &file_novatrail_api_v1_legal_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *LegalNews) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*LegalNews) ProtoMessage() {}
+
+func (x *LegalNews) ProtoReflect() protoreflect.Message {
+	mi := &file_novatrail_api_v1_legal_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use LegalNews.ProtoReflect.Descriptor instead.
+func (*LegalNews) Descriptor() ([]byte, []int) {
+	return file_novatrail_api_v1_legal_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *LegalNews) GetVersion() int32 {
+	if x != nil {
+		return x.Version
+	}
+	return 0
+}
+
+func (x *LegalNews) GetTitle() string {
+	if x != nil {
+		return x.Title
+	}
+	return ""
+}
+
+func (x *LegalNews) GetText() string {
+	if x != nil {
+		return x.Text
+	}
+	return ""
+}
+
 // A version of a legal text that a person saw, which a request that gives a consent names and the
 // record of the consent keeps: the current version that `GetLegalTexts` gave. A text
 // with no version in force is named by no request, and a version that is not the current one gets
@@ -272,7 +349,7 @@ type LegalTextRef struct {
 
 func (x *LegalTextRef) Reset() {
 	*x = LegalTextRef{}
-	mi := &file_novatrail_api_v1_legal_proto_msgTypes[3]
+	mi := &file_novatrail_api_v1_legal_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -284,7 +361,7 @@ func (x *LegalTextRef) String() string {
 func (*LegalTextRef) ProtoMessage() {}
 
 func (x *LegalTextRef) ProtoReflect() protoreflect.Message {
-	mi := &file_novatrail_api_v1_legal_proto_msgTypes[3]
+	mi := &file_novatrail_api_v1_legal_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -297,7 +374,7 @@ func (x *LegalTextRef) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LegalTextRef.ProtoReflect.Descriptor instead.
 func (*LegalTextRef) Descriptor() ([]byte, []int) {
-	return file_novatrail_api_v1_legal_proto_rawDescGZIP(), []int{3}
+	return file_novatrail_api_v1_legal_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *LegalTextRef) GetId() string {
@@ -324,7 +401,7 @@ const file_novatrail_api_v1_legal_proto_rawDesc = "" +
 	"\x15GetLegalTextsResponse\x121\n" +
 	"\x05texts\x18\x01 \x03(\v2\x1b.novatrail.api.v1.LegalTextR\x05texts\x12:\n" +
 	"\n" +
-	"next_texts\x18\x02 \x03(\v2\x1b.novatrail.api.v1.LegalTextR\tnextTexts\"\x89\x02\n" +
+	"next_texts\x18\x02 \x03(\v2\x1b.novatrail.api.v1.LegalTextR\tnextTexts\"\xba\x02\n" +
 	"\tLegalText\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x18\n" +
 	"\aversion\x18\x02 \x01(\x05R\aversion\x12$\n" +
@@ -333,7 +410,12 @@ const file_novatrail_api_v1_legal_proto_rawDesc = "" +
 	"\asummary\x18\x05 \x01(\tR\asummary\x12)\n" +
 	"\x10summary_language\x18\x06 \x01(\tR\x0fsummaryLanguage\x12 \n" +
 	"\vtranslation\x18\a \x01(\tR\vtranslation\x121\n" +
-	"\x14translation_language\x18\b \x01(\tR\x13translationLanguage\"8\n" +
+	"\x14translation_language\x18\b \x01(\tR\x13translationLanguage\x12/\n" +
+	"\x04news\x18\t \x03(\v2\x1b.novatrail.api.v1.LegalNewsR\x04news\"O\n" +
+	"\tLegalNews\x12\x18\n" +
+	"\aversion\x18\x01 \x01(\x05R\aversion\x12\x14\n" +
+	"\x05title\x18\x02 \x01(\tR\x05title\x12\x12\n" +
+	"\x04text\x18\x03 \x01(\tR\x04text\"8\n" +
 	"\fLegalTextRef\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x18\n" +
 	"\aversion\x18\x02 \x01(\x05R\aversion2u\n" +
@@ -354,23 +436,25 @@ func file_novatrail_api_v1_legal_proto_rawDescGZIP() []byte {
 	return file_novatrail_api_v1_legal_proto_rawDescData
 }
 
-var file_novatrail_api_v1_legal_proto_msgTypes = make([]protoimpl.MessageInfo, 4)
+var file_novatrail_api_v1_legal_proto_msgTypes = make([]protoimpl.MessageInfo, 5)
 var file_novatrail_api_v1_legal_proto_goTypes = []any{
 	(*GetLegalTextsRequest)(nil),  // 0: novatrail.api.v1.GetLegalTextsRequest
 	(*GetLegalTextsResponse)(nil), // 1: novatrail.api.v1.GetLegalTextsResponse
 	(*LegalText)(nil),             // 2: novatrail.api.v1.LegalText
-	(*LegalTextRef)(nil),          // 3: novatrail.api.v1.LegalTextRef
+	(*LegalNews)(nil),             // 3: novatrail.api.v1.LegalNews
+	(*LegalTextRef)(nil),          // 4: novatrail.api.v1.LegalTextRef
 }
 var file_novatrail_api_v1_legal_proto_depIdxs = []int32{
 	2, // 0: novatrail.api.v1.GetLegalTextsResponse.texts:type_name -> novatrail.api.v1.LegalText
 	2, // 1: novatrail.api.v1.GetLegalTextsResponse.next_texts:type_name -> novatrail.api.v1.LegalText
-	0, // 2: novatrail.api.v1.LegalService.GetLegalTexts:input_type -> novatrail.api.v1.GetLegalTextsRequest
-	1, // 3: novatrail.api.v1.LegalService.GetLegalTexts:output_type -> novatrail.api.v1.GetLegalTextsResponse
-	3, // [3:4] is the sub-list for method output_type
-	2, // [2:3] is the sub-list for method input_type
-	2, // [2:2] is the sub-list for extension type_name
-	2, // [2:2] is the sub-list for extension extendee
-	0, // [0:2] is the sub-list for field type_name
+	3, // 2: novatrail.api.v1.LegalText.news:type_name -> novatrail.api.v1.LegalNews
+	0, // 3: novatrail.api.v1.LegalService.GetLegalTexts:input_type -> novatrail.api.v1.GetLegalTextsRequest
+	1, // 4: novatrail.api.v1.LegalService.GetLegalTexts:output_type -> novatrail.api.v1.GetLegalTextsResponse
+	4, // [4:5] is the sub-list for method output_type
+	3, // [3:4] is the sub-list for method input_type
+	3, // [3:3] is the sub-list for extension type_name
+	3, // [3:3] is the sub-list for extension extendee
+	0, // [0:3] is the sub-list for field type_name
 }
 
 func init() { file_novatrail_api_v1_legal_proto_init() }
@@ -384,7 +468,7 @@ func file_novatrail_api_v1_legal_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_novatrail_api_v1_legal_proto_rawDesc), len(file_novatrail_api_v1_legal_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   4,
+			NumMessages:   5,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

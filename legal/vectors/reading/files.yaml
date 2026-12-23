@@ -4,7 +4,7 @@ cases:
   # Version 1 of the policy has no file.
   - today: "2026-12-15"
     passport:
-      format: 3
+      format: 4
       texts:
         privacy-policy:
           place: app
@@ -60,7 +60,7 @@ cases:
   # A file of a version the passport does not name.
   - today: "2026-12-15"
     passport:
-      format: 3
+      format: 4
       texts:
         privacy-policy:
           place: app
@@ -132,7 +132,7 @@ cases:
   # A file of a text the passport does not name.
   - today: "2026-12-15"
     passport:
-      format: 3
+      format: 4
       texts:
         privacy-policy:
           place: app
@@ -200,7 +200,7 @@ cases:
   # Version 1 of the policy names a translation into Russian, which has no file.
   - today: "2026-12-15"
     passport:
-      format: 3
+      format: 4
       texts:
         privacy-policy:
           place: app
@@ -266,7 +266,7 @@ cases:
   # A translation that the version does not name.
   - today: "2026-12-15"
     passport:
-      format: 3
+      format: 4
       texts:
         privacy-policy:
           place: app

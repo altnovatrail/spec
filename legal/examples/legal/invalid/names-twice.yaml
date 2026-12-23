@@ -1,0 +1,17 @@
+# error: uniqueItems at #/texts/parent-consent/versions/0/names
+# What a version names it names once.
+format: 4
+texts:
+  parent-consent:
+    place: app
+    versions:
+      - version: 1
+        status: in_force
+        in_force_since: "2026-11-20"
+        names:
+          - page_photos
+          - page_photos
+        summary:
+          en: The gist.
+          ru: Суть.
+sets: {}

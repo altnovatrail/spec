@@ -161,9 +161,10 @@ export interface Consent {
    */
   readonly confirmed_at?: Time;
   /**
-   * The versions of the legal texts the person saw when they gave the consent — privacy-policy and
-   * terms-of-use of the owner's, parent-consent of a parent's, teen-consent of the learner's own —,
-   * each that had a version in force; empty when none had.
+   * The versions of the legal texts the person saw when they gave the consent — every version of
+   * privacy-policy and terms-of-use the owner accepted, of the owner's, parent-consent of a
+   * parent's, teen-consent of the learner's own —, each that had a version in force; empty when
+   * none had.
    */
   readonly texts: readonly TextRef[];
 }
@@ -275,6 +276,37 @@ export type ImageMediaType = "image/jpeg" | "image/png";
  * A box [ymin, xmin, ymax, xmax] in whole thousandths of the height and the width of an image.
  */
 export type ThousandthsBox = readonly number[];
+
+/**
+ * ConsentAnswer is the type of common.schema.json#/$defs/consent_answer.
+ *
+ * An answer about a consent that is not the consent in force: one replaced, or a refusal.
+ */
+export interface ConsentAnswer {
+  /**
+   * Who answered: a parent, or the learner who consents themselves.
+   */
+  readonly giver: ConsentAnswerGiver;
+  /**
+   * true, a consent that a later one replaced; false, a refusal of a version asked anew.
+   */
+  readonly consented: boolean;
+  /**
+   * When it was given.
+   */
+  readonly answered_at: Time;
+  /**
+   * The version of parent-consent or teen-consent the person answered; empty when it had none.
+   */
+  readonly texts: readonly TextRef[];
+}
+
+/**
+ * ConsentAnswerGiver is the type of common.schema.json#/$defs/consent_answer/properties/giver.
+ *
+ * Who answered: a parent, or the learner who consents themselves.
+ */
+export type ConsentAnswerGiver = "parent" | "learner";
 
 // The types of device.schema.json.
 
@@ -663,6 +695,11 @@ export interface Profile {
    * The profile's consent record, whole.
    */
   readonly consent: Consent;
+  /**
+   * The consents that the one in force replaced and the refusals of a consent asked anew, by when
+   * they were given; absent while there are none.
+   */
+  readonly consent_answers?: readonly ConsentAnswer[];
   /**
    * The modules connected to the profile.
    */
