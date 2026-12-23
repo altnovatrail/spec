@@ -4259,7 +4259,7 @@ const dbgUsd = (x) => '$' + (x < 0.01 ? x.toFixed(5) : x.toFixed(4));
 const dbgNum = (n) => n.toLocaleString('en-US');
 
 // Settings (RUN.md, T305): a profile's choices as a new profile has them, and the glyphs of the rows' tiles, drawn white on their colour.
-const ST_FORM = { lang: 'en', hints: 'where', voice: true, speed: 'normal', keep: false };
+const ST_FORM = { lang: 'en', hints: 'where', tap: false, voice: true, speed: 'normal', keep: false };
 const ST_ICON = {
   device: 'M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM11 18h2',
   globe: 'M12 3a9 9 0 1 0 .01 0zM3.5 12h17M12 3c2.4 2.6 3.5 5.6 3.5 9s-1.1 6.4-3.5 9M12 3c-2.4 2.6-3.5 5.6-3.5 9s1.1 6.4 3.5 9',
@@ -6917,6 +6917,10 @@ class Component extends DCLogic {
               + (child ? ' ' + who.name + ' has no switch of their own.' : '')),
           g('Hints', [check('Questions only', 'The tutor asks about a step of the work', form.hints === 'questions', set('hints', 'questions')),
             check('Show where', 'After “Not yet” the tutor also underlines where the mistake is — and corrects nothing', form.hints === 'where', set('hints', 'where'))]),
+          // The options of a task's answer stand open at once: for a learner to whom writing comes hard.
+          g('Answers', [sw('Answer by a tap', form.tap, set('tap', !form.tap))],
+            who.owner ? 'In tasks with answer options you tap an answer and need not write it. Tasks from paper are solved in writing, as before.'
+              : 'In tasks with answer options ' + who.name + ' taps an answer and need not write it. Tasks from paper are solved in writing, as before.'),
         ]).concat([
           g('Voice', [sw('Read the tutor’s words aloud', form.voice, set('voice', !form.voice))].concat(form.voice
             ? [seg('Speed', [['Normal', form.speed === 'normal', set('speed', 'normal')], ['Slow', form.speed === 'slow', set('speed', 'slow')]])] : []),

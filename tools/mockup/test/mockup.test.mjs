@@ -525,6 +525,10 @@ test("the language of a profile: on its page in Settings, each language in its o
   assert.deepEqual([og[1].head, og[1].rows.find((r) => r.on).label], ["Language", "English"], "the owner's profile too, by default English");
   assert.ok(!/no switch/.test(og[1].foot), "the owner is the grown-up");
   assert.equal(owner.app.vals("Main").st.page.groups[2].rows[0].on, true, "a hint mode changed: Questions only");
+  const answers = () => owner.app.vals("Main").st.page.groups[3];
+  assert.deepEqual([answers().head, answers().rows[0].label, answers().rows[0].on], ["Answers", "Answer by a tap", false]);
+  answers().rows[0].go();
+  assert.equal(answers().rows[0].on, true, "the answers by a tap turned on");
 });
 
 test("N of M mastered counts the skills time to review too, and the course's page says the course's own facts", async () => {
