@@ -208,7 +208,8 @@ if (recipe === "_install" || recipe === "_tasks-install") {
   try { kit = execFileSync("module-kit", ["--version"], { encoding: "utf8" }).trim(); } catch {}
   fs.rmSync("dist", { recursive: true, force: true });
   fs.mkdirSync("dist");
-  fs.writeFileSync("dist/module-index.json", JSON.stringify({ release: argv[1], previous: argv[2], modules: fs.readdirSync("modules"), kit }));
+  const cards = fs.readFileSync("modules/olympiad-tasks-1/widgets/cards.html", "utf8").trim();
+  fs.writeFileSync("dist/module-index.json", JSON.stringify({ release: argv[1], previous: argv[2], modules: fs.readdirSync("modules"), kit, cards }));
   console.log("release-files: dist/");
   }
 } else if (recipe === "_tools" || recipe === "release-verify-npm" || recipe === "release-verify") {

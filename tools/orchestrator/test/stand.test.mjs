@@ -6,6 +6,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import net from "node:net";
 import path from "node:path";
+import { git } from "../../shared.mjs";
 import { main } from "../main.mjs";
 import { commandsOf, groupOf, isReady, LIMIT_USD, pinnedKit, PORTS, readConfig, readPid, readStatus, restarts, runStand, spentOf, watchedOf } from "../stand.mjs";
 import { world, write } from "./world.mjs";
@@ -54,6 +55,8 @@ test("a server's pid file, what restarts api, what it watches, what the models s
   assert.deepEqual(watchedOf(epic), [path.join(epic, "api"), path.join(epic, "tutor"), path.join(epic, "spec")]);
   fs.mkdirSync(path.join(epic, "modules", ".git"), { recursive: true });
   assert.deepEqual(watchedOf(epic), [path.join(epic, "api"), path.join(epic, "modules"), path.join(epic, "module-kit"), path.join(epic, "tutor"), path.join(epic, "spec")]);
+  fs.mkdirSync(path.join(epic, "widgets", ".git"), { recursive: true });
+  assert.deepEqual(watchedOf(epic).slice(1, 4), ["modules", "module-kit", "widgets"].map((repo) => path.join(epic, repo)));
 
   // The version of module-kit that modules' Dockerfile pins, of the form vX.Y.Z alone.
   write(epic, { "modules/.devcontainer/Dockerfile": "FROM x\nARG MODULE_KIT_VERSION=v0.3.0\nARG OTHER=1\n" });
@@ -203,11 +206,11 @@ test("with a clone of modules, api lays its modules: release-files by the module
   const built = w.calls("go").filter((c) => c.args[0] === "build");
   assert.deepEqual(built.map((c) => [path.basename(c.cwd), c.args]), [["module-kit", ["build", "-trimpath", "-ldflags", "-X main.version=v0.3.0", "-o", path.join(dir, ".stand", "bin", "module-kit"), "./cmd/module-kit"]]]);
   // release-files of the clone, --first, by that module-kit; its dist/ is api's folder.
-  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(laid, "module-index.json"), "utf8")), { release: "v0.0.0", previous: "", modules: ["olympiad-tasks-1"], kit: "module-kit v0.3.0" });
+  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(laid, "module-index.json"), "utf8")), { release: "v0.0.0", previous: "", modules: ["olympiad-tasks-1"], kit: "module-kit v0.3.0", cards: "widgets v0.3.0" });
   const runs = () => w.calls("just").filter((c) => ["release-files", "dev-app"].includes(c.recipe)).map((c) => [path.basename(c.cwd), c.recipe, c.modules]);
   assert.deepEqual(runs(), [["modules", "release-files", null], ["api", "dev-app", laid]]);
   const { logs } = stateOf(dir).modules;
-  assert.deepEqual(stateOf(dir).modules, { dir: laid, module_kit: "clone", logs });
+  assert.deepEqual(stateOf(dir).modules, { dir: laid, module_kit: "clone", widgets: "pinned", logs });
   assert.deepEqual(logs.map((l) => path.basename(l).replace(/-\d{8}T\d{6}Z/, "")), ["module-kit.log", "modules.log"]);
   assert.match(fs.readFileSync(logs[1], "utf8"), /release-files: dist\//);
   for (const name of ["module-kit", "modules"]) assert.ok(!fs.existsSync(path.join(dir, ".stand", `${name}.pid`)), name);
@@ -263,6 +266,41 @@ test("without a clone of module-kit, release-files runs on the module-kit of mod
   assert.match(fs.readFileSync(/its log is (\S+\/modules-\S+\.log)/.exec(failed.err)[1], "utf8"), /modules\/x: refused/);
   // The modules laid before stay; api did not start on them again.
   assert.equal(w.calls("just").filter((c) => c.recipe === "dev-app").length, 1);
+});
+
+test("with a clone of widgets, api's modules carry its bundles: laid in a tree of the stand's, the clone of modules left as it is, and built again at a change of widgets", async (t) => {
+  const w = await world(t);
+  await run(w, ["xrepo", "up", "e1", "api", "app", "modules", "widgets"]);
+  const dir = path.join(w.epics, "e1");
+  const clone = path.join(dir, "modules");
+  write(clone, { "modules/olympiad-tasks-1/eval/case.yaml": "id: x\n" });
+  const before = git(clone, ["status", "--porcelain", "--ignored"]);
+  const index = () => JSON.parse(fs.readFileSync(path.join(dir, ".stand", "modules", "module-index.json"), "utf8"));
+  const served = await run(w, ["xrepo", "serve"]);
+  t.after(() => run(w, ["xrepo", "stop"]));
+  assert.equal(served.status, 0, served.err);
+  assert.equal(index().cards, "widgets v0.0.0: widgets first");
+  assert.deepEqual([stateOf(dir).modules.module_kit, stateOf(dir).modules.widgets], ["pinned", "clone"]);
+  const runs = () => w.calls("just").filter((c) => ["release-files", "dev-app"].includes(c.recipe)).map((c) => [path.relative(dir, c.cwd), c.recipe, ...c.args]);
+  const tree = path.join(".stand", "tree", "modules");
+  assert.deepEqual(runs(), [["widgets", "release-files", "v0.0.0", ""], [tree, "release-files", "v0.0.0", ""], ["api", "dev-app"]]);
+  // The clone keeps the bundles of the release it pins, and the tree has no eval/.
+  assert.equal(git(clone, ["status", "--porcelain", "--ignored"]), before);
+  assert.equal(fs.readFileSync(path.join(clone, "modules/olympiad-tasks-1/widgets/cards.html"), "utf8"), "widgets v0.3.0\n");
+  assert.ok(!fs.existsSync(path.join(dir, tree, "modules/olympiad-tasks-1/eval")));
+
+  // What the build of widgets writes changes nothing; its sources build the modules anew.
+  await pause(2500);
+  assert.equal(stateOf(dir).restarts, 0);
+  fs.writeFileSync(path.join(dir, "widgets", "tree.txt"), "widgets second\n");
+  await until(() => stateOf(dir).restarts === 1 && stateOf(dir).phase === "ready");
+  assert.equal(index().cards, "widgets v0.0.0: widgets second");
+
+  // A file of widgets that modules keeps and the clone of widgets does not build stops the job.
+  write(clone, { "modules/olympiad-tasks-1/widgets/gone.html": "old\n" });
+  await until(() => stateOf(dir).phase === "failed");
+  assert.match(stateOf(dir).error, /modules: just release-files failed; its log is \S+\/modules-\S+\.log/);
+  assert.match(fs.readFileSync(/its log is (\S+\/modules-\S+\.log)/.exec(stateOf(dir).error)[1], "utf8"), /the clone of widgets builds no gone\.html, which modules keeps as modules\/olympiad-tasks-1\/widgets\/gone\.html/);
 });
 
 test("a stop ends the job of the modules that runs, in its container, and so does its time-out", async (t) => {
