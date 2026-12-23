@@ -193,7 +193,7 @@ test("legal.renewal: only a version from 2 on of a text someone accepted for goo
   assert.deepEqual(readingOf(validate, elsewhere), refused("legal.renewal", "texts.parent-consent"));
   assert.deepEqual(readingOf(validate, asks("parent-consent", (text) => (text.versions[1].news = []))), refused("schema", "texts.parent-consent.versions.1.news"));
   const names = ["page_photos", "own_questions"];
-  for (const id of ["parent-consent", "teen-consent"]) {
+  for (const id of ["privacy-policy", "parent-consent", "teen-consent"]) {
     // Named with news, named from the first version on, and named again with no news.
     assert.ok(readingOf(validate, asks(id, (text) => (text.versions[1].names = names))).current, id);
     assert.ok(readingOf(validate, asks(id, (text) => ((text.versions[0].names = names), (text.versions[1] = { ...draft(2), names: ["own_questions"] })))).current, id);

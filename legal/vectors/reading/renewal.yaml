@@ -291,7 +291,7 @@ cases:
     refused_by: legal.renewal
     names:
       - texts.parent-consent
-  # The policy is no consent of a profile: it names nothing.
+  # The owner's own profile has no consent: the policy they accept names what it covers.
   - today: "2026-12-15"
     passport:
       format: 4
@@ -302,8 +302,21 @@ cases:
             - version: 1
               status: in_force
               in_force_since: "2026-11-20"
+              summary:
+                en: The gist.
+                ru: Суть.
+            - version: 2
+              status: in_force
+              in_force_since: "2026-12-01"
+              news:
+                - title:
+                    en: Works kept
+                    ru: Хранение работ
+                  text:
+                    en: Works are kept on the server.
+                    ru: Работы хранятся на сервере.
               names:
-                - page_photos
+                - stored_works
               summary:
                 en: The gist.
                 ru: Суть.
@@ -315,6 +328,56 @@ cases:
         ## Who we are
 
         ALT EdTech LLC, in Texas.
+      texts/privacy-policy/2.md: |
+        # Privacy policy
+
+        ## Who we are
+
+        ALT EdTech LLC, in Texas.
+    current:
+      texts:
+        privacy-policy: 2
+      sets: {}
+    next:
+      texts: {}
+      sets: {}
+  # The terms are accepted for good, and name nothing of the learner's data.
+  - today: "2026-12-15"
+    passport:
+      format: 4
+      texts:
+        privacy-policy:
+          place: app
+          versions:
+            - version: 1
+              status: in_force
+              in_force_since: "2026-11-20"
+              summary:
+                en: The gist.
+                ru: Суть.
+        terms-of-use:
+          place: app
+          versions:
+            - version: 1
+              status: in_force
+              in_force_since: "2026-11-20"
+              names:
+                - stored_works
+              summary:
+                en: The gist.
+                ru: Суть.
+      sets: {}
+    files:
+      texts/privacy-policy/1.md: |
+        # Privacy policy
+
+        ## Who we are
+
+        ALT EdTech LLC, in Texas.
+      texts/terms-of-use/1.md: |
+        # A text
+
+        The words of this version.
     refused_by: legal.renewal
     names:
-      - texts.privacy-policy
+      - texts.terms-of-use

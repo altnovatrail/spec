@@ -94,8 +94,9 @@ export interface TextVersion {
   readonly news?: readonly News[];
   /**
    * What of the learner's data the version names that a version before it may not have named: a
-   * profile whose consent is to a version that does not name it does without it. Only a version of
-   * parent-consent or teen-consent has it (rule legal.renewal).
+   * profile whose consent — for the owner's own profile, whose accepted policy — is to a version
+   * that does not name it does without it. Only a version of parent-consent, teen-consent or
+   * privacy-policy has it (rule legal.renewal).
    */
   readonly names?: readonly TextVersionNames[];
   /**
@@ -242,9 +243,9 @@ export type NewsText = string;
  *
  * page_photos, photos of pages of the learner's own book or worksheet and what is cut out of them;
  * own_questions, what the learner types to the tutor; task_language, the language the learner read
- * a task in.
+ * a task in; stored_works, the learner's works in the tasks of modules, kept on the server.
  */
-export type TextVersionNames = "page_photos" | "own_questions" | "task_language";
+export type TextVersionNames = "page_photos" | "own_questions" | "task_language" | "stored_works";
 
 /**
  * SetID is the type of legal.schema.json#/$defs/set_id.

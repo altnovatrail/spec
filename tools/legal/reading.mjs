@@ -46,6 +46,9 @@ export const POLICY = "privacy-policy";
 // child's profile stands on.
 export const CONSENTS = ["parent-consent", "teen-consent"];
 export const ASKED_ANEW = [POLICY, "terms-of-use", ...CONSENTS];
+// The texts that name what of the learner's data they cover: the consents, and for the owner's own
+// profile, which has none, the policy they accept.
+export const NAMING = [POLICY, ...CONSENTS];
 const WHO_WE_ARE = "Who we are";
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -125,8 +128,8 @@ function versionBreaches(passport) {
 }
 
 // legal.renewal: only a version from 2 on of a text at the place app that an account or a profile
-// stands on says what is new, and so asks anew; only a consent of a profile, at that place, names
-// what of the learner's data it covers; and a version that names what the one before does not asks
+// stands on says what is new, and so asks anew; only a consent of a profile or the policy, at that place,
+// names what of the learner's data it covers; and a version that names what the one before does not asks
 // anew, or nobody could open it to a learner whose consent is older.
 function renewalBreaches(passport) {
   return Object.entries(passport.texts)
@@ -134,7 +137,7 @@ function renewalBreaches(passport) {
       versions.some(({ version, news, names }, index) => {
         if (news !== undefined && (version === 1 || place !== "app" || !ASKED_ANEW.includes(id))) return true;
         if (names === undefined) return false;
-        if (place !== "app" || !CONSENTS.includes(id)) return true;
+        if (place !== "app" || !NAMING.includes(id)) return true;
         const before = versions[index - 1]?.names ?? [];
         return version > 1 && news === undefined && names.some((name) => !before.includes(name));
       }),
