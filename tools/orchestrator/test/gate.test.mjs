@@ -9,7 +9,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { git } from "../../shared.mjs";
 import { main } from "../main.mjs";
-import { GATES, gatedAt, MODULES_GATE, recipesOf, SPEC_GATE } from "../gate.mjs";
+import { GATES, gatedAt, MODULES_GATE, patchcovStatus, recipesOf, SPEC_GATE } from "../gate.mjs";
 import { GUARDS } from "../xrepo.mjs";
 import { commit, world, write } from "./world.mjs";
 
@@ -53,6 +53,15 @@ test("sim's guards are skipped by their whole names, and each is said to be one 
   const skip = new RegExp(`^(${GUARDS.sim.map((g) => g.name).join("|")})$`);
   assert.ok(GUARDS.sim.every((g) => g.kind === "test" && /version/.test(g.why)));
   assert.deepEqual(["TestRun", "TestGate", "TestRunner", "TestNames"].filter((n) => skip.test(n)), ["TestRun", "TestGate"]);
+});
+
+test("a coverage below the target is allowed for sim alone, and only while its guards are skipped and patchcov has measured", () => {
+  const measured = { coverage: 79.22, target: 90 };
+  assert.equal(patchcovStatus("sim", 0, measured, []), "passed");
+  assert.match(patchcovStatus("sim", 1, measured, ["TestRun"]), /^allowed: patchcov: /);
+  assert.equal(patchcovStatus("sim", 1, measured, []), "failed");
+  assert.equal(patchcovStatus("sim", 1, null, ["TestRun"]), "failed");
+  assert.equal(patchcovStatus("tutor", 1, measured, ["TestSpecVersion"]), "failed");
 });
 
 test("SPEC_GATE is spec's ci.yml: each step toolchain.sh spec <recipe> but the release's, and coverage for the tests' parts", () => {

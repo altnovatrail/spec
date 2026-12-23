@@ -8,7 +8,7 @@ import path from "node:path";
 import { byCodeUnits, git } from "../../shared.mjs";
 import { main } from "../main.mjs";
 import { gatedAt } from "../gate.mjs";
-import { localGuards, rehearsalOf, STAND_IN, UNREHEARSED } from "../local.mjs";
+import { localGuards, rehearsalOf, STAND_IN, TOOLS, UNREHEARSED } from "../local.mjs";
 import { github } from "./github.mjs";
 import { commit, world, write } from "./world.mjs";
 
@@ -90,6 +90,59 @@ test("modules with a clone of widgets: the clone's gate fails as modules' gate r
   assert.equal(versions.length, 2);
   gate = await run(w, ["xrepo", "gate", "modules"]);
   assert.equal(w.calls("just").filter((c) => c.recipe === "release-files").length, 2);
+});
+
+test("modules with clones of module-kit and canvas: the copy's recipes run the tools built from the clones, laid in the gate's toolbox by modules' own pins, and the container keeps its own", async (t) => {
+  const { w, dir } = await epic(t, ["module-kit", "canvas", "modules"]);
+  const lib = path.join(w.h.root, "canvas-lib");
+  write(lib, { "synthetic-module_v0.8.0.mjs": "installed\n" });
+  w.deps.env = { ...w.deps.env, CANVAS_LIB: lib, XREPO_TEST_GATE: JSON.stringify({ "modules:modules-check": "tools", "modules:eval-match": "tools", "modules:module-kit-verify": "fetch-kit" }), XREPO_TEST_VERSIONS: JSON.stringify({ "module-kit": "v0.4.0", canvas: "v0.9.1" }) };
+  const container = path.join(w.h.bin, "module-kit");
+  const installed = fs.readFileSync(container, "utf8");
+  change(dir, "modules", {
+    ".gitignore": "/dist/\n/node_modules/\n/coverage/\n",
+    "tools/a.ts": "export const a = 1;\n",
+    ".devcontainer/Dockerfile": "FROM x\nARG MODULE_KIT_VERSION=v0.2.9\nARG CANVAS_VERSION=v0.8.0\n",
+    ".github/pins.json": JSON.stringify({ "module-kit": { files: ["module-kit_*_linux_amd64", "module-kit_*_linux_arm64"], recipe: "pin-module-kit", paths: [".devcontainer/Dockerfile"] }, canvas: { files: ["synthetic-module_*.mjs"], recipe: "pin-canvas", paths: [".devcontainer/Dockerfile"] } }),
+  });
+  const toolsOf = (gate, recipe) => fs.readFileSync(gateOf(gate.out, "modules").recipes.find((r) => r.recipe === recipe).log, "utf8").trim().split("\n").slice(0, 2);
+  // Neither changed by the epic: the clone is gated, on the container's tools.
+  let gate = await run(w, ["xrepo", "gate", "modules"]);
+  assert.deepEqual(toolsOf(gate, "modules-check"), [container, path.join(lib, "synthetic-module_v0.8.0.mjs")]);
+
+  // canvas alone: its generator is the clone's, and module-kit the container's own, in the toolbox.
+  change(dir, "canvas", { "tree.txt": "canvas second\n" });
+  const box = path.join(dir, ".stand", "tools-modules");
+  gate = await run(w, ["xrepo", "gate", "modules"]);
+  assert.deepEqual(Object.keys(gateOf(gate.out, "modules").released), ["canvas"]);
+  assert.deepEqual(toolsOf(gate, "eval-match"), [path.join(box, "bin", "module-kit"), path.join(box, "canvas", "synthetic-module_v0.9.1.mjs")]);
+  assert.equal(fs.readFileSync(path.join(box, "bin", "module-kit"), "utf8"), installed);
+
+  // Both: module-kit is built with the go.work, on the epic's spec, its paths whole.
+  change(dir, "module-kit", { "kit.go": "package kit\n" });
+  gate = await run(w, ["xrepo", "gate", "modules"]);
+  assert.equal(gate.status, 0, JSON.stringify(gate.out));
+  const modules = gateOf(gate.out, "modules");
+  assert.deepEqual(Object.fromEntries(Object.entries(modules.released).map(([up, r]) => [up, r.version])), { canvas: "v0.9.1", "module-kit": "v0.4.0" });
+  assert.deepEqual(toolsOf(gate, "modules-check"), [path.join(box, "bin", "module-kit"), path.join(box, "canvas", "synthetic-module_v0.9.1.mjs")]);
+  assert.deepEqual(modules.recipes.filter((r) => r.status !== "passed").map((r) => [r.recipe, r.status]), [["module-kit-verify", "allowed: a release built here, not on GitHub yet"]]);
+  const built = path.join(dir, ".stand", "local", "module-kit");
+  assert.ok(fs.readFileSync(path.join(built, fs.readdirSync(built)[0], "files", "go.work"), "utf8").includes(`replace github.com/altnovatrail/spec => ${dir}/spec\n`));
+  // The container and the clone stay on the tools pinned.
+  assert.equal(fs.readFileSync(container, "utf8"), installed);
+  assert.deepEqual(fs.readdirSync(lib), ["synthetic-module_v0.8.0.mjs"]);
+  assert.match(fs.readFileSync(path.join(dir, "modules", ".devcontainer", "Dockerfile"), "utf8"), /MODULE_KIT_VERSION=v0\.2\.9/);
+  // A commit of canvas since undoes the gate of modules.
+  assert.ok(gatedAt(dir, "modules", w.deps));
+  change(dir, "canvas", { "tree.txt": "canvas third\n" });
+  assert.ok(!gatedAt(dir, "modules", w.deps));
+
+  // spec with changes not committed is no spec to build module-kit's release on.
+  change(dir, "module-kit", { "kit.go": "package kit // again\n" });
+  write(path.join(dir, "spec"), { "tree.txt": "loose\n" });
+  gate = await run(w, ["xrepo", "gate", "modules"]);
+  assert.equal(gate.status, 1);
+  assert.match(gateOf(gate.out, "modules").rehearsal, /^module-kit: its release is built here on spec, which has changes not committed$/);
 });
 
 test("the file of the release before: none at the first release, GitHub's 404; any other failure to read it stops the gate of the dependent and says so", async (t) => {
@@ -215,6 +268,8 @@ test("which upstreams a repository plays: spec only where its release gives some
   assert.deepEqual(rehearsalOf(dir, ["app"], changed, w.deps, "last"), { app: ["canvas"] });
   assert.deepEqual(rehearsalOf(dir, ["app"], changed, w.deps, "first"), { app: ["spec", "canvas"] });
   assert.ok(UNREHEARSED.api.modules && UNREHEARSED.widgets.spec);
+  // No tool of a toolbox comes from an edge the copy does not play.
+  for (const [repo, tools] of Object.entries(TOOLS)) for (const up of tools.upstreams) assert.equal(UNREHEARSED[repo]?.[up], undefined);
   // infra, whose pins name app and api, is gated by its documents alone: no release is built for it.
   assert.equal((await run(w, ["xrepo", "up", "e1", "infra"])).status, 0);
   change(dir, "infra", { "x.txt": "x\n" });

@@ -10,7 +10,7 @@ import path from "node:path";
 import { DOCKER } from "../shared.mjs";
 import { STAND, stamp } from "./stand.mjs";
 import { GIT_ENV } from "./runs.mjs";
-import { checkRepo, clonesOf, containerId, docker, epicOf, git, GUARDS, pinnedOf, up } from "./xrepo.mjs";
+import { checkRepo, clonesOf, containerId, COVERED_BY_GUARDS, docker, epicOf, git, GUARDS, pinnedOf, up } from "./xrepo.mjs";
 
 // The checks of Go's shared workflow, and of TypeScript's, whose `just ci` runs the browsers.
 const GO = ["ci-lint", "ci-test", "ci-vuln", "ci-licenses"];
@@ -146,7 +146,7 @@ function execTo(deps, id, workdir, env, script, args, log, timeout) {
   }).then((status) => ({ status, log }));
 }
 
-const shellQuote = (text) => `'${text.replaceAll("'", "'\\''")}'`;
+export const shellQuote = (text) => `'${text.replaceAll("'", "'\\''")}'`;
 
 // A recipe's log, without what just and go run add after the recipe's own last word.
 const JUST_ERROR = /^error: recipe `[^`]+` failed( on line \d+)? with exit code \d+$/i;
@@ -233,9 +233,16 @@ function guardsOf(tree, repo) {
   return GUARDS[repo] ?? [];
 }
 
+// What patchcov says of a repository's gate by its exit status and what it measured: a coverage
+// below the target is allowed only where the tests the wiring skips are those that cover the code.
+export function patchcovStatus(repo, status, measured, skipped) {
+  if (status === 0) return "passed";
+  return measured && skipped.length && COVERED_BY_GUARDS.has(repo) ? "allowed: patchcov: the tests skipped under the wiring cover the code" : "failed";
+}
+
 // The gate of one repository: its recipes one after another in its container, then patchcov; in
-// the clone, or in the copy of the gate as released, local, whose own guards it passes by too. A
-// guard of kind "any" holds for any recipe.
+// the clone, or in the copy of the gate as released, local, whose own guards it passes by too, with
+// what local puts before each recipe, vars. A guard of kind "any" holds for any recipe.
 async function gateOne(dir, repo, deps, { licenses, local = null }) {
   const clone = local?.copy ?? path.join(dir, repo);
   const id = containerId(repo, deps);
@@ -249,7 +256,7 @@ async function gateOne(dir, repo, deps, { licenses, local = null }) {
     if (GO.includes(recipe) && repo !== "spec") env.ALLOWED_LICENSES = licenses;
     if (recipe === "ci-test" && skipped.length) env.GOFLAGS = `-skip=^(${skipped.join("|")})$`;
     const log = path.join(dir, STAND, `gate-${repo}-${recipe}-${stamp(deps.now())}.log`);
-    const { status } = await execTo(deps, id, clone, env, recipe === DOCUMENTS ? 'just -f spec/justfile "$1"' : 'just "$1"', [recipe, log], log, deps.recipeMs ?? RECIPE_MS);
+    const { status } = await execTo(deps, id, clone, env, `${local?.vars ?? ""}${recipe === DOCUMENTS ? 'just -f spec/justfile "$1"' : 'just "$1"'}`, [recipe, log], log, deps.recipeMs ?? RECIPE_MS);
     const row = { recipe, status: status === 0 ? "passed" : status === "timeout" ? "timeout" : "failed", log };
     if (row.status === "failed") {
       const lines = logOf(log);
@@ -270,9 +277,10 @@ async function gateOne(dir, repo, deps, { licenses, local = null }) {
     } catch {
       // no JSON: the log says why
     }
-    patchcov = { status: status === 0 ? "passed" : "failed", log, ...(measured ? { coverage: measured.coverage, target: measured.target, hits: measured.hits, misses: measured.misses, partials: measured.partials, files: measured.files.filter((f) => f.misses.length || f.partials.length) } : {}) };
+    patchcov = { status: patchcovStatus(repo, status, measured, skipped), log, ...(measured ? { coverage: measured.coverage, target: measured.target, hits: measured.hits, misses: measured.misses, partials: measured.partials, files: measured.files.filter((f) => f.misses.length || f.partials.length) } : {}) };
   }
-  const pass = results.every((r) => r.status === "passed" || r.status.startsWith("allowed")) && (patchcov === null || patchcov.status === "passed");
+  const passes = (r) => r.status === "passed" || r.status.startsWith("allowed");
+  const pass = results.every(passes) && (patchcov === null || passes(patchcov));
   const released = local ? { copy: local.copy, released: local.released } : {};
   return { repo, head, spec: git(deps, path.join(dir, "spec"), ["rev-parse", "HEAD"]).trim(), pass, wired: Boolean(wired), skipped, ...released, recipes: results, patchcov };
 }

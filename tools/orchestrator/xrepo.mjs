@@ -95,6 +95,10 @@ export const GUARDS = {
   "module-kit": [SPEC_PIN_GUARD],
   sim: SIM_RUNS.map((name) => testGuard(name, "a run names the version of learner-model and engine, and a module go.work replaces has none; -skip names no package, so a test of the same name elsewhere is skipped too")),
 };
+// The repositories whose guards are the tests that cover most of their code: with them skipped,
+// patchcov counts as missed the lines they cover, so that its refusal under the wiring says
+// nothing. ship's gate, with no go.work, runs them and holds the coverage before the pull request.
+export const COVERED_BY_GUARDS = new Set(["sim"]);
 
 // The fingerprint of a clone's tree: its commit, its diff and its files not tracked.
 const PRINT = "print=$( { git -c core.fsmonitor=false rev-parse HEAD; git -c core.fsmonitor=false diff HEAD --binary --no-ext-diff --no-textconv; git -c core.fsmonitor=false ls-files --others --exclude-standard -z | xargs -0r sha256sum; } | sha256sum | cut -c1-16)";
@@ -434,6 +438,7 @@ export function readmeOf(epic, rows) {
       `| ${r.repo} | \`just ci-licenses\` | allowed to fail, only on libraries of the modules go.work replaces | go-licenses finds no LICENSE in a replaced module, as spec/contracts, whose LICENSE is at spec's root |`,
       `| ${r.repo} | \`just ci-lint: release-licenses\` | allowed to fail, only as its last line naming a module go.work replaces | its step release-licenses stops at the first module with no LICENSE in its folder, as spec/contracts; the licenses after it and the pin of spec go unchecked until ship |`,
     ]),
+    ...rows.filter((r) => r.go && COVERED_BY_GUARDS.has(r.repo)).map((r) => `| ${r.repo} | \`patchcov\` | allowed below the target | the tests skipped are those that cover most of its code; ship measures it with them |`),
     "",
     "## Guards of the gate as released",
     "",

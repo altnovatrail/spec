@@ -28,7 +28,10 @@ import { container, host, HOST } from "./fakes.mjs";
 // modules' pin-widgets lays each file of widgets/withdrawn-bundles.json and modules/*/widgets/ it
 // tracks from the folder, and the folder's SHA256SUMS in widgets/, or fails, writing nothing, when
 // the folder lacks one. Either fails where XREPO_TEST_GATE says "fail" of it, and with "outside"
-// writes a file of no path of the pins too. app's pin-notice writes NOTICE anew, a line of each
+// writes a file of no path of the pins too. modules' pin-module-kit and pin-canvas lay the binary
+// over the module-kit of the PATH and the generator in CANVAS_LIB, and write the tag into the
+// Dockerfile; modules-check and eval-match with "tools" ask for the tools the Dockerfile pins, and
+// print where they lie. app's pin-notice writes NOTICE anew, a line of each
 // package of the lock file, nested too; infra's pin-api and pin-app raise the release in
 // deploy/production.json, or fail where XREPO_TEST_GATE says "fail", or write nothing with "stale".
 const JUST = `#!/usr/bin/env node
@@ -144,6 +147,27 @@ if (recipe === "_install" || recipe === "_tasks-install") {
   for (const n of ["cards.html", "cards.bundle.json", "cards.handles.json"]) fs.writeFileSync("dist/" + n, "widgets " + version + ": " + fs.readFileSync("tree.txt", "utf8"));
   const sum = (n) => require("node:crypto").createHash("sha256").update(fs.readFileSync("dist/" + n)).digest("hex") + "  " + n;
   fs.writeFileSync("dist/SHA256SUMS", fs.readdirSync("dist").sort().map(sum).join("\\n") + "\\n");
+} else if (recipe === "release-files" && (repo === "module-kit" || repo === "canvas")) {
+  const [, version] = argv;
+  if (repo === "module-kit" && !fs.existsSync("go.work")) { console.error("release-files: go.mod names a spec with no such format"); process.exit(1); }
+  fs.rmSync("dist", { recursive: true, force: true });
+  fs.mkdirSync("dist");
+  if (repo === "canvas") fs.writeFileSync("dist/synthetic-module_" + version + ".mjs", "canvas " + version + ": " + fs.readFileSync("tree.txt", "utf8"));
+  else for (const arch of ["amd64", "arm64"]) fs.writeFileSync("dist/module-kit_" + version + "_linux_" + arch, "#!/bin/sh\\necho 'module-kit " + version + "'\\n", { mode: 0o755 });
+  if (repo === "module-kit") fs.copyFileSync("go.work", "dist/go.work");
+  const sum = (n) => require("node:crypto").createHash("sha256").update(fs.readFileSync("dist/" + n)).digest("hex") + "  " + n;
+  fs.writeFileSync("dist/SHA256SUMS", fs.readdirSync("dist").sort().map(sum).join("\\n") + "\\n");
+} else if (recipe === "pin-module-kit" || recipe === "pin-canvas") {
+  const [, tag, folder] = argv;
+  const kit = recipe === "pin-module-kit";
+  const dockerfile = ".devcontainer/Dockerfile";
+  if (kit) {
+    const to = execFileSync("sh", ["-c", "command -v module-kit"], { encoding: "utf8" }).trim();
+    fs.copyFileSync(path.join(folder, "module-kit_" + tag + "_linux_amd64"), to);
+    fs.chmodSync(to, 0o755);
+  } else fs.copyFileSync(path.join(folder, "synthetic-module_" + tag + ".mjs"), path.join(process.env.CANVAS_LIB, "synthetic-module_" + tag + ".mjs"));
+  const name = kit ? "MODULE_KIT_VERSION" : "CANVAS_VERSION";
+  fs.writeFileSync(dockerfile, fs.readFileSync(dockerfile, "utf8").replace(new RegExp("^ARG " + name + "=.*$", "m"), "ARG " + name + "=" + tag));
 } else if (recipe === "pin-legal") {
   const [, tag, folder] = argv;
   const archive = fs.readdirSync(folder).find((n) => /^legal-\\d+\\.tar\\.gz$/.test(n));
@@ -164,6 +188,15 @@ if (recipe === "_install" || recipe === "_tasks-install") {
     const version = fs.existsSync(laid) ? JSON.parse(fs.readFileSync(laid, "utf8")).version : pinned;
     if (!fs.readFileSync("widgets/SHA256SUMS", "utf8").includes("altnovatrail-widgets-" + version + ".tgz")) fail("widgets gate: widgets/SHA256SUMS lists no altnovatrail-widgets-" + version + ".tgz: it is not the release of the widgets " + version + " that package.json pins");
   }
+  if (how === "tools") {
+    const pin = (name) => new RegExp("^ARG " + name + "=(.*)$", "m").exec(fs.readFileSync(".devcontainer/Dockerfile", "utf8"))[1];
+    const kit = execFileSync("sh", ["-c", "command -v module-kit; module-kit --version"], { encoding: "utf8" }).trim().split("\\n");
+    if (kit[1] !== "module-kit " + pin("MODULE_KIT_VERSION")) fail("_pinned-module-kit: the module-kit on the PATH says " + kit[1]);
+    const generator = path.join(process.env.CANVAS_LIB, "synthetic-module_" + pin("CANVAS_VERSION") + ".mjs");
+    if (!fs.existsSync(generator)) fail("_generator: " + generator + " is not there");
+    console.log(kit[0] + "\\n" + generator);
+  }
+  if (how === "fetch-kit") fail("_fetch: https://github.com/altnovatrail/module-kit/releases/download/" + /^ARG MODULE_KIT_VERSION=(.*)$/m.exec(fs.readFileSync(".devcontainer/Dockerfile", "utf8"))[1] + "/SHA256SUMS answers 404");
   if (how === "fetch") fail("_fetch: https://github.com/altnovatrail/widgets/releases/download/v" + pinned + "/SHA256SUMS answers 404");
   if (how === "fail") fail(recipe + " failed");
   console.log("just " + recipe);
