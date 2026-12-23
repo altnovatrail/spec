@@ -285,7 +285,7 @@ A repository's detailing may name items beyond its card or skip one of them; the
 #### What `api` does not do, its data and what is left to decide
 
 - **Does not:**
-  - does not store the pictures and sound that go to the check, the photo of a page from paper, nor own keys; stored works only while the storage of the profile's works is on, and by default not, each put, listed, read back and erased one at a time by `WorkService`, at most 4 MiB, and not read by the server;
+  - does not store the pictures and sound that go to the check, the photo of a page from paper, nor own keys; stored works only while the storage of the profile's works is on, and by default not, each put, listed, read back and erased one at a time by `WorkService`, at most 4 MiB, and not read by the server; a put names the work it takes the place of, and is refused where another device's is there;
   - does not call AI providers bypassing `tutor`;
   - does not write direct identifiers, IP addresses and content into logs.
 - **Data and links:**
@@ -624,7 +624,7 @@ Module → CI of `modules` (`module-kit`, `sim`; from stage 2 eval) → package 
 
 - **The export is assembled by `app`.**
   - Strokes, artifacts and tasks from paper lie on the device, and `api` gives its own part, which holds the open attempts of tasks from paper — their counts and rungs — without the model's hidden solution and answer.
-  - Works from other devices are exported from them, but for the stored works: while the storage of works is on, `api` keeps the last work each device put, its part of the export names them, and `app` writes each into the export beside that part, by `GetWork`, one at a time, so that no answer is larger than a work.
+  - Works from other devices are exported from them, but for the stored works: while the storage of works is on, `api` keeps one work an attempt, the last put, its part of the export names them, and `app` writes each into the export beside that part, by `GetWork`, one at a time, so that no answer is larger than a work.
   - The export format is open, in `spec`: [the part `export/`](../export/README.md) — a ZIP of JSON files, where the manifest, the device's files, the stored works and the pages from paper are written by `app`, and `api.zip` is the part of `api`, byte for byte; the evidence log, the state and the observation are the JSON of their protobuf messages with their own `.proto`.
   - There is no own key in the export: the export is learners' data, and the key is a secret of the key's owner.
 - **Deletion is confirmed by a fresh sign-in.**

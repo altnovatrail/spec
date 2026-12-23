@@ -128,23 +128,23 @@ Each state is reached the way a person reaches it in Play, from the state before
 | `renew-less-ask` | Ask a grown-up pressed: what opens after a yes, and the way to the PIN | Epic E56 |
 | `renew-less-ask-ru` | The same in Russian | Epic E56 |
 | `renew-less-task` | The same at a task: hints as always, in the field's place what opens it | Epic E56 |
-| `works-row` | Settings, Comet's page with keeping works on: the row Works on the server | Epic E56, for the author's approval |
-| `works` | The row pressed: the works on the server, each with where it lies, and those only on this device and why | Epic E56, for the author's approval |
-| `works-ru` | The same in Russian | Epic E56, for the author's approval |
-| `works-loading` | The list being read: the shapes of its rows | Epic E56, for the author's approval |
-| `works-failed` | The list not read: No connection. and Try again in its place | Epic E56, for the author's approval |
-| `works-empty` | Nothing kept yet | Epic E56, for the author's approval |
-| `works-open` | A work pressed: its picture and Erase from the server | Epic E56, for the author's approval |
-| `works-open-ru` | The same in Russian | Epic E56, for the author's approval |
-| `works-erase` | Erase pressed on a work this device does not hold: that nobody may bring it back | Epic E56, for the author's approval |
-| `works-erase-ru` | The same in Russian | Epic E56, for the author's approval |
-| `works-teen-menu` | The menu of a teen who keeps their works: My works on the server under the switch, with no PIN | Epic E56, for the author's approval |
-| `works-teen` | The row pressed: the same list, the teen's own | Epic E56, for the author's approval |
-| `carry-loading` | A task begun on another device, opened: the shapes of its lines, the sheet takes no ink yet | Epic E56, for the author's approval |
-| `carry` | Its work is here: the strokes on the sheet, and the line that goes with the first stroke | Epic E56, for the author's approval |
-| `carry-ru` | The same in Russian | Epic E56, for the author's approval |
-| `carry-failed` | Its work not read: No connection., Try again, or a clean sheet by the learner's choice | Epic E56, for the author's approval |
-| `carry-failed-ru` | The same in Russian | Epic E56, for the author's approval |
+| `works-row` | Settings, Comet's page with keeping works on: the row Works on the server | Epic E56 |
+| `works` | The row pressed: the works on the server, each with where it lies, and those only on this device and why | Epic E56 |
+| `works-ru` | The same in Russian | Epic E56 |
+| `works-loading` | The list being read: the shapes of its rows | Epic E56 |
+| `works-failed` | The list not read: No connection. and Try again in its place | Epic E56 |
+| `works-empty` | Nothing kept yet | Epic E56 |
+| `works-open` | A work pressed: its picture and Erase from the server | Epic E56 |
+| `works-open-ru` | The same in Russian | Epic E56 |
+| `works-erase` | Erase pressed on a work this device does not hold: that nobody may bring it back | Epic E56 |
+| `works-erase-ru` | The same in Russian | Epic E56 |
+| `works-teen-menu` | The menu of a teen who keeps their works: My works on the server under the switch, with no PIN | Epic E56 |
+| `works-teen` | The row pressed: the same list, the teen's own | Epic E56 |
+| `carry-loading` | A task begun on another device, opened: the shapes of its lines, the sheet takes no ink yet | Epic E56 |
+| `carry` | Its work is here: the strokes on the sheet, and the line that goes with the first stroke | Epic E56 |
+| `carry-ru` | The same in Russian | Epic E56 |
+| `carry-failed` | Its work not read: No connection., Try again, or a clean sheet by the learner's choice | Epic E56 |
+| `carry-failed-ru` | The same in Russian | Epic E56 |
 | `notice-child` | The first time a child's profile opens: their own text, read aloud | Epic E56, for the author's approval |
 | `notice-child-ru` | The same in Russian | Epic E56, for the author's approval |
 | `notice-child-menu` | A child's menu with What we keep about you | Epic E56, for the author's approval |
