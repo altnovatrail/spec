@@ -74,6 +74,7 @@ test("what the vectors lack together is found, once each holds", () => {
     assert.ok(!messages.some((message) => message.includes("checked by number")));
     assert.ok(messages.some((message) => message.includes("has an observation that is not valid")));
     assert.ok(messages.some((message) => message.includes("taps an option")));
+    assert.ok(messages.some((message) => message.includes("of the reading mode single")));
     const fixed = errors.find((error) => error.message.includes("UNREADABLE_BLANK"));
     assert.deepEqual([fixed.file, fixed.line], [FOLDER, 0]);
   } finally {
@@ -158,8 +159,20 @@ test("the keys of a case, its description, and how many observations and flags i
   expectOnly(vector((v) => { v.cases = [7]; }), /^case 1: a case is an object$/);
   expectOnly(vector((v) => { v.cases[0].tapped = []; delete v.cases[0].joined; }), /^case 1: tapped: no such key$/, /^case 1: joined is missing$/);
   expectOnly(vector((v) => { v.cases[0].description = ""; }), /^case 1: description is a text/);
-  expectOnly(vector((v) => { v.cases[0].observations.pop(); }), /^case 1: observations lists 2 observations: two readers of one provider read the work/);
-  expectOnly(vector((v) => { v.cases[0].valid = [true, "yes"]; }), /^case 1: valid is two of true and false/);
+  expectOnly(vector((v) => { v.cases[0].observations.push(v.cases[0].observations[0]); }), /^case 1: observations lists 2 observations, as two readers of one provider read the work, or 1/);
+  expectOnly(vector((v) => { v.cases[0].valid = [true, "yes"]; }), /^case 1: valid lists true or false, one for each observation/);
+  expectOnly(vector((v) => { v.cases[0].observations.pop(); }), /^case 1: valid lists true or false, one for each observation/);
+});
+
+test("the observation of a reader alone goes to the verdict as it is, with nothing to join", () => {
+  const alone = (read, joined, verdict) => vector((v) => {
+    v.cases = [{ description: "One reader.", observations: [read], valid: [joined !== null], joined, verdicts: [{ answer_slots: [verdict], verdict: verdict.verdict }] }];
+  });
+  const [right, blank, empty] = ["8", ".", ""].map((text) => observation(value(1, 1, text)));
+  expectOnly(alone(right, right, { verdict: "correct" }));
+  expectOnly(alone(blank, blank, { verdict: "unreadable", reason: "blank" }));
+  expectOnly(alone(empty, null, { verdict: "unchecked" }));
+  expectOnly(alone(blank, observation(reason(1, 1, "BLANK")), { verdict: "unreadable", reason: "blank" }), /^case 1: the one observation goes to the verdict as it is: /);
 });
 
 test("an observation reads as the package's message, written with the protobuf names and every field", () => {

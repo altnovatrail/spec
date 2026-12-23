@@ -1,5 +1,5 @@
 # The Russian ladder task gives its picture a width that is no number, so the task in Russian does not pass the schema of a task.
-module_format_version: "0.10"
+module_format_version: "0.11"
 id: example/with-translations
 version: "0.1.0"
 title: A module with a translation

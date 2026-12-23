@@ -2,7 +2,7 @@
 # files give them, classes and memo, and their pictures are files of the device part.
 server_part:
   manifest:
-    module_format_version: "0.10"
+    module_format_version: "0.11"
     id: "example/with-classes-and-memo"
     version: "0.1.0"
     title: "A module with classes"
@@ -158,13 +158,13 @@ device_part:
       digest: "sha256:064b66188821584121784c30ca28eadbc5f265e025c6dd9eeed64cf1ef8e1f46"
       size: 67
 inventory:
-  module_format_version: "0.10"
+  module_format_version: "0.11"
   id: "example/with-classes-and-memo"
   version: "0.1.0"
   server_part:
-    digest: "sha256:592237d468e55012f80757effa54c877b21976cbb297cec1ba490514dbe6a401"
+    digest: "sha256:ef335e2c5a09cf642d9fc01e2fe759c6121ae678d015f809f8efb748c7823136"
     size: 4260
   device_part:
     digest: "sha256:647916824a36e92b7897d5d232d8929b97962e6128d0b0243aadb23174c555d7"
     size: 371
-digest: "sha256:1c94b81a7445dae527965f7dbe9cee47b8b4f3a51854a4e1f1405ed53c13c95f"
+digest: "sha256:4d9ddc7119980a6de3f50134b5802bf48eaf61fdb6cd494fa6ace50905d8a80b"

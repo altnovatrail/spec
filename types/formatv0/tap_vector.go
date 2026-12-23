@@ -4,10 +4,15 @@ package formatv0
 
 // TapVector is the type of tap-vector.schema.json.
 //
-// A test vector of taps, vectors/taps/<case>.yaml: the parts of a panel laid into the paper's
-// frame, the parts a step's tap takes, and taps, each with the part it lands on. It describes no
-// part of a module.
+// A test vector of taps, vectors/taps/<case>.yaml: the scale of the paper on the screen, the parts
+// of a panel laid into the paper's frame, the parts a step's tap takes, and taps, each with the
+// part it lands on. It describes no part of a module.
 type TapVector struct {
+	// How many CSS px of the screen a unit of the paper takes: below 1 where the paper is drawn
+	// small, as on a phone.
+	//
+	// Default: 1.
+	Scale *float64 `json:"scale,omitzero"`
 	// The parts of the panel, each ID once.
 	Parts []Part `json:"parts"`
 	// The parts the step's tap takes, by their IDs, in the step's order: each a part of parts.

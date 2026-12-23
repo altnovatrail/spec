@@ -3,7 +3,7 @@
 # skill graph does not write. The reading list stands in the canonical view as its file gives it.
 server_part:
   manifest:
-    module_format_version: "0.10"
+    module_format_version: "0.11"
     id: "example/with-areas-and-books"
     version: "0.1.0"
     title: "Short stories"
@@ -49,13 +49,13 @@ device_part:
     digest: "sha256:c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
     size: 11357
 inventory:
-  module_format_version: "0.10"
+  module_format_version: "0.11"
   id: "example/with-areas-and-books"
   version: "0.1.0"
   server_part:
-    digest: "sha256:a380e8e5857e759aa2af8c17035d6a32bb85a031779bdd16f972b9230646d8ba"
+    digest: "sha256:1abc694adbe338af1ecdafa2b8fe8e3ed361c8092e45d908fd63745be42e84c3"
     size: 898
   device_part:
     digest: "sha256:7866e51fff6d6b0cdab46531f4097231479159ab0667ad71f5ab4a8c88d33e74"
     size: 109
-digest: "sha256:7fa937ad5f0de674f4566ea877f09f5322030d4f21f6e3129a935132a2bfcbdb"
+digest: "sha256:1651e0e90746315189c7cc699c1962927b9069ecafbc69051febc449bc0ae322"

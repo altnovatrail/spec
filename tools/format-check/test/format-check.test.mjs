@@ -1239,7 +1239,8 @@ test("a vector of packages gives the results of a solver on every instance, and 
   assert.deepEqual(realErrorsOf([[solver, first, ""]]), ["format/vectors/packages/with-solver/package.yaml:0: the results of the solver of number-thought-of are given for 34 instances, and it has 35"]);
   assert.deepEqual(realErrorsOf([[solver, first, first.replace("        sweets: 10\n", "")]]), ["format/vectors/packages/with-solver/package.yaml:0: the results of the solver of number-thought-of are not all given on instance 0: each of sweets is"]);
   // A wrong result is the vector's: spec cannot tell it, but the digests that pin the server part can.
-  const digests = [/with-solver\/package\.yaml:0: inventory is not the inventory of the module: they differ at #\/inventory\/server_part\/digest/, /with-solver\/package\.yaml:0: the digest of the package is sha256:[0-9a-f]{64}, not sha256:7a017735/];
+  const own = fs.readFileSync(path.join(spec, solver), "utf8").match(/^digest: "?(sha256:[0-9a-f]{64})/m)[1];
+  const digests = [/with-solver\/package\.yaml:0: inventory is not the inventory of the module: they differ at #\/inventory\/server_part\/digest/, new RegExp(`with-solver/package\\.yaml:0: the digest of the package is sha256:[0-9a-f]{64}, not ${own}`)];
   expectEachOf(realErrorsOf([[solver, first, first.replace("sweets: 10", "sweets: 11")]]), digests);
   // A result that makes its instance break a rule of a task: a key of 5 is the trap value before_ben.
   expectEachOf(realErrorsOf([[solver, first, first.replace("sweets: 10", "sweets: 5")]]), [...digests, /with-solver\/package\.yaml:0: the instance left = 2, to_ben = 3 of number-thought-of, with the results of its solver that the vector gives, breaks task\.trap-values/]);
@@ -1679,7 +1680,8 @@ test("an example is a task of the module, no template and with no age categories
 test("a course: its examples pass its schema and its rule, its vectors break the rule, and it names the version in VERSION", () => {
   const example = "format/examples/course/valid/olympiad-tasks.yaml";
   assert.deepEqual(realErrorsOf([[example, "  - grade: 2\n", "  - grade: 1\n"]]), [`${example}:0: breaks course.grades, #/grades/1: grade 1 stands after grade 1, and the grades stand in ascending order, each once`]);
-  assert.deepEqual(realErrorsOf([[example, 'module_format_version: "0.10"', 'module_format_version: "0.4"']]), [`${example}:0: names the format version 0.4: it names 0.10, as format/VERSION has it, or it breaks manifest.format-version`]);
+  const version = fs.readFileSync(path.join(spec, "format/VERSION"), "utf8").trim();
+  assert.deepEqual(realErrorsOf([[example, `module_format_version: "${version}"`, 'module_format_version: "0.4"']]), [`${example}:0: names the format version 0.4: it names ${version}, as format/VERSION has it, or it breaks manifest.format-version`]);
   const vector = "format/vectors/rules/course.grades/module-twice.yaml";
   assert.deepEqual(realErrorsOf([[vector, "module: example/early-grades\n  - grade: 2\n    module: example/early-grades", "module: example/early-grades\n  - grade: 2\n    module: example/later-grades"]]), [`${vector}:0: breaks no course.grades`]);
   assert.deepEqual(realErrorsOf([[vector, "title: A course\n", ""]]), [`${vector}:0: does not pass the schema of course: required at #: must have required property 'title'`]);
@@ -1708,15 +1710,20 @@ test("a vector of checks gives the outcome of its check, and one of taps where e
     [`${taps}/a-thing-inside-a-named-basket.yaml`, "  - {id: apple,", "  - {id: basket,"],
     [`${taps}/a-narrow-gap-beside-its-beads.yaml`, "{at: [20, 15], lands: place-1}", "{at: [20, 15], lands: gap-1-2}"],
     [`${taps}/only-the-gaps-take-a-bar.yaml`, "{at: [26, 15], lands: gap-1-2}", "{at: [21.1, 15], lands: gap-1-2}"],
+    [`${taps}/a-narrow-gap-on-a-phone.yaml`, "scale: 0.5\n", ""],
+    [`${taps}/neighbours-on-a-phone.yaml`, "{at: [150, 20]}", "{at: [144.8, 20], lands: gap-3-4}"],
   ]);
   assert.deepEqual(errors, [
     `${checks}/a-bar-in-the-wrong-gap.yaml:0: gap-2-3 stands twice among stayed and marks, and a place holds one mark`,
     `${checks}/a-single-choice-right.yaml:0: the check gives laid [], not undefined`,
     `${checks}/a-single-choice-right.yaml:0: the check gives verdict "right", not "empty"`,
     `${taps}/a-narrow-gap-beside-its-beads.yaml:0: a tap at [20,15] lands on place-1, not gap-1-2`,
+    `${taps}/a-narrow-gap-on-a-phone.yaml:0: a tap at [15,15] lands on nothing, not gap-1-2`,
+    `${taps}/a-narrow-gap-on-a-phone.yaml:0: a tap at [51,15] lands on nothing, not gap-1-2`,
     `${taps}/a-part-inside-a-named-one.yaml:0: a tap at [120,30] lands on apple, which tap_on does not name`,
     `${taps}/a-thing-inside-a-named-basket.yaml:0: tap_on names apple, which is no part of the vector`,
     `${taps}/a-thing-inside-a-named-basket.yaml:0: the part basket is named twice`,
+    `${taps}/neighbours-on-a-phone.yaml:0: a tap at [144.8,20] lands elsewhere with a target of 59.4, 1 percent off 60: a case stands clear of it`,
     `${taps}/only-the-gaps-take-a-bar.yaml:0: a tap at [21.1,15] lands elsewhere with a target of 23.76, 1 percent off 24: a case stands clear of it`,
     `${taps}/two-middles-as-near.yaml:0: tap_on names dot-3, which is no part of the vector`,
   ]);

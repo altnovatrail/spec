@@ -24,7 +24,7 @@ import { YAML_RULES, readModuleFile } from "./yaml.mjs";
 import { proofMaps } from "./scenekeys.mjs";
 import { THRESHOLDS, readMarks } from "./marks.mjs";
 import { judgeMarks } from "./checks.mjs";
-import { TARGET, landTap } from "./taps.mjs";
+import { landTap, targetAt } from "./taps.mjs";
 import { TEXTS_RULE, TRANSLATIONS, TRANSLATIONS_RULE, skeletonOf, translatedOf, translationProblems } from "./translations.mjs";
 
 // What an invalid example never names: it names the keyword that failed inside them instead.
@@ -984,7 +984,8 @@ export function checkCheckVector(bytes, { validate }) {
 }
 
 // A vector of taps: its parts each named once, tap_on and lands naming its parts and lands those of
-// tap_on, and each tap landing where it says, the same with the target 1 percent larger or smaller.
+// tap_on, and each tap landing where it says by the target of the vector's scale, the same with the
+// target 1 percent larger or smaller.
 export function checkTapVector(bytes, { validate }) {
   const { problems, value } = vectorStart(bytes, validate, "tap vectors");
   if (!value) return problems;
@@ -994,14 +995,15 @@ export function checkTapVector(bytes, { validate }) {
   for (const id of value.tap_on) if (!ids.includes(id)) problems.push({ line: 0, message: `tap_on names ${id}, which is no part of the vector` });
   for (const tap of value.taps) if (tap.lands !== undefined && !value.tap_on.includes(tap.lands)) problems.push({ line: 0, message: `a tap at ${JSON.stringify(tap.at)} lands on ${tap.lands}, which tap_on does not name` });
   if (problems.length) return problems;
+  const target = targetAt(value.scale);
   for (const tap of value.taps) {
-    const lands = landTap(value.parts, value.tap_on, tap.at);
+    const lands = landTap(value.parts, value.tap_on, tap.at, target);
     if (lands !== tap.lands) {
       problems.push({ line: 0, message: `a tap at ${JSON.stringify(tap.at)} lands on ${lands ?? "nothing"}, not ${tap.lands ?? "nothing"}` });
       continue;
     }
     for (const factor of [0.99, 1.01]) {
-      if (landTap(value.parts, value.tap_on, tap.at, TARGET * factor) !== lands) problems.push({ line: 0, message: `a tap at ${JSON.stringify(tap.at)} lands elsewhere with a target of ${Number((TARGET * factor).toPrecision(12))}, 1 percent off ${TARGET}: a case stands clear of it` });
+      if (landTap(value.parts, value.tap_on, tap.at, target * factor) !== lands) problems.push({ line: 0, message: `a tap at ${JSON.stringify(tap.at)} lands elsewhere with a target of ${Number((target * factor).toPrecision(12))}, 1 percent off ${Number(target.toPrecision(12))}: a case stands clear of it` });
     }
   }
   return problems;

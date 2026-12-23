@@ -4,7 +4,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { judgeMarks } from "../checks.mjs";
-import { TARGET, landTap } from "../taps.mjs";
+import { TARGET, landTap, targetAt } from "../taps.mjs";
 
 const at = (place, mark) => ({ place, mark });
 
@@ -59,6 +59,8 @@ test("a tap lands on the part whose target holds it, the nearest middle where se
   assert.equal(landTap(parts, ["gap"], [10, 15]), undefined, "a tap off every target");
   assert.equal(landTap(parts, ["missing"], [10, 15]), undefined, "a part tap_on names that is not there");
   assert.equal(landTap(parts, ["gap"], [26, 15], TARGET / 2), undefined, "a smaller target");
+  assert.deepEqual([undefined, 2, 1, 0.5].map(targetAt), [24, 24, 24, 48], "24 units or 24 CSS px, whichever is larger");
+  assert.equal(landTap(parts, ["gap"], [10, 15], targetAt(0.5)), "gap", "on a paper drawn at half its size");
 });
 
 test("a part with an outline takes a tap within its polygons, on their edges too, whichever way their corners run", () => {

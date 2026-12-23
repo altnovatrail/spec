@@ -1450,8 +1450,8 @@ export interface CanvasElement extends HTMLElement {
    * The parts a tap takes on the step of a lesson shown, as its check's `tap_on` says, by their
    * IDs, in its order: each part named alone, a part inside another only where it is named too. A
    * tap lands on one of them at most, as the module format lands a tap: on the part whose target —
-   * its box, or its outline, grown where it is smaller to 24 by 24 CSS px at the paper's own size —
-   * holds the press, the nearest middle where several do, of those as near the smallest box, and
+   * its box, or its outline, grown where it is smaller to a side of 24 units of the paper or 24 CSS
+   * px of the screen, whichever is larger at the scale the paper has when the press comes — holds the press, the nearest middle where several do, of those as near the smallest box, and
    * of those the first named. A press over a part that lands on none does nothing, and writes no
    * stroke. `undefined`, as an element comes, admits
    * every part that holds no other place. The consumer sets it with `tapMark`, for each step. A

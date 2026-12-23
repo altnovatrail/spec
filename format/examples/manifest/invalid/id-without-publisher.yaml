@@ -1,5 +1,5 @@
 # error: pattern at #/id
-module_format_version: "0.10"
+module_format_version: "0.11"
 id: number-puzzles
 version: "0.1.0"
 title: Number puzzles

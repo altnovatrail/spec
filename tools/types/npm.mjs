@@ -139,6 +139,12 @@ const TAPS_DIR = "types/taps";
 // which tools/types writes.
 export const FIRST_ANCHOR_TITLES_LINE = "0.36";
 const ANCHOR_TITLES_DIR = "types/anchor-titles";
+// spec's first line whose package holds the vectors of the generator, as JSON, with their schema, in
+// the package's folder of the page, after the titles of the anchor skills, and the repository's
+// folder of them, which tools/types writes. The schema is the format's own file.
+export const FIRST_RANDOM_LINE = "0.37";
+const RANDOM_DIR = "types/random";
+const RANDOM_SCHEMA = "format/schemas/random-vector.schema.json";
 // What a file missing from the working tree asks for.
 const HINT = "run just types";
 
@@ -173,6 +179,12 @@ export function filesOf(version, tree) {
       }
     }
     if (holdsAnchorTitles(version)) files.push({ file: `${PAGE}/anchor-titles.json`, from: `${ANCHOR_TITLES_DIR}/anchor-titles.json` });
+    if (holdsRandom(version)) {
+      files.push({ file: RANDOM_SCHEMA, from: RANDOM_SCHEMA });
+      for (const from of (tree?.list(RANDOM_DIR) ?? []).filter((name) => name.endsWith(".json"))) {
+        files.push({ file: `${PAGE}/vectors/random/${path.posix.basename(from)}`, from });
+      }
+    }
   }
   if (holdsDeployment(version)) files.push({ file: `${deploymentPackageOf(version)}/${DECLARATIONS}`, from: `types/${deploymentPackageOf(version)}/${DECLARATIONS}` });
   if (holdsLegal(version)) files.push({ file: `${legalPackageOf(version)}/${DECLARATIONS}`, from: `types/${legalPackageOf(version)}/${DECLARATIONS}` });
@@ -206,6 +218,7 @@ const holdsMarks = (version) => fromLine(version, FIRST_MARKS_LINE);
 const holdsIcons = (version) => fromLine(version, FIRST_ICONS_LINE);
 const holdsChecks = (version) => fromLine(version, FIRST_CHECKS_LINE);
 const holdsAnchorTitles = (version) => fromLine(version, FIRST_ANCHOR_TITLES_LINE);
+const holdsRandom = (version) => fromLine(version, FIRST_RANDOM_LINE);
 const holdsWidgetProtocol = (version) => fromLine(version, FIRST_WIDGET_PROTOCOL_LINE);
 const exportPackageOf = (version) =>
   fromLine(version, EXPORT_V13_LINE) ? EXPORT_PACKAGE : fromLine(version, EXPORT_V12_LINE) ? EXPORT_V12 : fromLine(version, EXPORT_V11_LINE) ? EXPORT_V11 : fromLine(version, EXPORT_V10_LINE) ? EXPORT_V10 : fromLine(version, EXPORT_V9_LINE) ? EXPORT_V9 : fromLine(version, EXPORT_V8_LINE) ? EXPORT_V8 : fromLine(version, EXPORT_V7_LINE) ? EXPORT_V7 : fromLine(version, EXPORT_V6_LINE) ? EXPORT_V6 : fromLine(version, EXPORT_V5_LINE) ? EXPORT_V5 : fromLine(version, EXPORT_V4_LINE) ? EXPORT_V4 : fromLine(version, EXPORT_V3_LINE) ? EXPORT_V3 : fromLine(version, EXPORT_V2_LINE) ? EXPORT_V2 : EXPORT_V1;
@@ -231,8 +244,9 @@ export function manifestOf(version) {
   const icons = holdsIcons(version);
   const checks = holdsChecks(version);
   const anchorTitles = holdsAnchorTitles(version);
+  const random = holdsRandom(version);
   const widgetProtocol = holdsWidgetProtocol(version);
-  const description = [format, canvas ? "And the types of the element <novatrail-canvas>, the contract of the canvas and the app." : "", admission ? "And the types of the admission table, which says which AI provider may serve which age category." : "", page ? "And the numbers and widths of the workbook's page and its test vectors, as JSON, by which a canvas lays the page out." : "", deployment ? "And the types of the deployment configuration, the file /deployment.json that the app reads at its start." : "", legal ? "And the types of the legal texts' passport, which names each text, its versions and the sets of texts of the samples page." : "", consentAge ? "And the types of the table of the age of digital consent, which gives each country's age with the law that sets it." : "", exported ? "And the types of the files of an export, the file the owner of an account gets of a profile or of the account." : "", areas ? "And the closed list of areas, as JSON: the title of each area in each language of the interface and the fallback area of each subject." : "", widgetProtocol ? "And the widget protocol: its schemas, and the cases of its conformance tests with the documents they open." : "", marks ? "And the test vectors of the reading of marks, as JSON, by which a canvas reads a learner's strokes as marks on places." : "", icons ? "And the closed list of icons, as JSON: how each glyph of a module's or a course's icon is drawn and the colours of each colour." : "", checks ? "And the test vectors of the check marks of a lesson's step and of where a tap lands, as JSON, by which a canvas judges a step and lands a tap." : "", anchorTitles ? "And the titles of the anchor skills, as JSON: the title of each anchor skill of the shared taxonomy in each language of the interface." : ""].filter(Boolean).join(" ");
+  const description = [format, canvas ? "And the types of the element <novatrail-canvas>, the contract of the canvas and the app." : "", admission ? "And the types of the admission table, which says which AI provider may serve which age category." : "", page ? "And the numbers and widths of the workbook's page and its test vectors, as JSON, by which a canvas lays the page out." : "", deployment ? "And the types of the deployment configuration, the file /deployment.json that the app reads at its start." : "", legal ? "And the types of the legal texts' passport, which names each text, its versions and the sets of texts of the samples page." : "", consentAge ? "And the types of the table of the age of digital consent, which gives each country's age with the law that sets it." : "", exported ? "And the types of the files of an export, the file the owner of an account gets of a profile or of the account." : "", areas ? "And the closed list of areas, as JSON: the title of each area in each language of the interface and the fallback area of each subject." : "", widgetProtocol ? "And the widget protocol: its schemas, and the cases of its conformance tests with the documents they open." : "", marks ? "And the test vectors of the reading of marks, as JSON, by which a canvas reads a learner's strokes as marks on places." : "", icons ? "And the closed list of icons, as JSON: how each glyph of a module's or a course's icon is drawn and the colours of each colour." : "", checks ? "And the test vectors of the check marks of a lesson's step and of where a tap lands, as JSON, by which a canvas judges a step and lands a tap." : "", anchorTitles ? "And the titles of the anchor skills, as JSON: the title of each anchor skill of the shared taxonomy in each language of the interface." : "", random ? "And the test vectors of the generator, as JSON, with their schema, by which code draws the numbers of a place of randomness." : ""].filter(Boolean).join(" ");
   return {
     name: NAME,
     version: checkedVersion(version),
@@ -255,6 +269,7 @@ export function manifestOf(version) {
       ...(icons ? { "./format/icons.json": "./format/icons.json" } : {}),
       ...(checks ? { "./format/vectors/checks/*.json": "./format/vectors/checks/*.json", "./format/vectors/taps/*.json": "./format/vectors/taps/*.json" } : {}),
       ...(anchorTitles ? { "./format/anchor-titles.json": "./format/anchor-titles.json" } : {}),
+      ...(random ? { [`./${RANDOM_SCHEMA}`]: `./${RANDOM_SCHEMA}`, "./format/vectors/random/*.json": "./format/vectors/random/*.json" } : {}),
       ...(widgetProtocol ? { [`./${WIDGET_PROTOCOL}/schemas/*.json`]: `./${WIDGET_PROTOCOL}/schemas/*.json`, [`./${WIDGET_PROTOCOL}/conformance/*`]: `./${WIDGET_PROTOCOL}/conformance/*` } : {}),
       "./package.json": "./package.json",
     },

@@ -1,6 +1,6 @@
 # A step of the lesson on the fence hides the post M, and the bundle of cards speaks the widget
 # protocol 1.2, which has no hidden.
-module_format_version: "0.10"
+module_format_version: "0.11"
 id: example/with-lessons
 version: "0.1.0"
 title: A module with lessons

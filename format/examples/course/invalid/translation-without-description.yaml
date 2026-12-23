@@ -1,6 +1,6 @@
 # error: required at #/translations/ru
 # A translation with its title alone: it gives the title and the description both.
-module_format_version: "0.10"
+module_format_version: "0.11"
 id: example/course
 version: "0.1.0"
 title: A course

@@ -5,23 +5,23 @@
 # The new 0.2.0 pins the bundles of this release of widgets, which the list does not name, and the
 # smallest module pins none: neither is withdrawn.
 previous:
-  module_format_version: "0.10"
+  module_format_version: "0.11"
   modules:
     example/smallest:
       "0.1.0":
-        module_format_version: "0.10"
-        package_digest: "sha256:1c5aff28e28e3ef63463358895202f5aca3fa6486e90f93b82d9e4218dce631e"
+        module_format_version: "0.11"
+        package_digest: "sha256:a3fae9ab5f40ec16e6cadd71eb31e521e56fc76e56b252625f54aae03765455a"
         release: "v0.1.0"
     example/with-a-widget:
       "0.0.9":
-        module_format_version: "0.10"
+        module_format_version: "0.11"
         package_digest: "sha256:39a437bab8995a46407a7ddd819be7fe5eaeeb062e7e407f2b5f20535940f414"
         release: "v0.1.0"
         bundles:
           - "sha256:d536061ebd88c3db7aec74eb9fbb115ac2895b48d22814d4de1dcc4fdd784cd0"
         withdrawn: "answer_leak"
       "0.1.0":
-        module_format_version: "0.10"
+        module_format_version: "0.11"
         package_digest: "sha256:3ce302bce4cb84d3410d1fddc9f34d0a2031e097b33211afd6976a64b509eb7d"
         release: "v0.2.0"
         bundles:
@@ -39,23 +39,23 @@ withdrawn_bundles:
       digest: "sha256:d536061ebd88c3db7aec74eb9fbb115ac2895b48d22814d4de1dcc4fdd784cd0"
       reason: "wrong_key"
 index:
-  module_format_version: "0.10"
+  module_format_version: "0.11"
   modules:
     example/smallest:
       "0.1.0":
-        module_format_version: "0.10"
-        package_digest: "sha256:1c5aff28e28e3ef63463358895202f5aca3fa6486e90f93b82d9e4218dce631e"
+        module_format_version: "0.11"
+        package_digest: "sha256:a3fae9ab5f40ec16e6cadd71eb31e521e56fc76e56b252625f54aae03765455a"
         release: "v0.1.0"
     example/with-a-widget:
       "0.0.9":
-        module_format_version: "0.10"
+        module_format_version: "0.11"
         package_digest: "sha256:39a437bab8995a46407a7ddd819be7fe5eaeeb062e7e407f2b5f20535940f414"
         release: "v0.1.0"
         bundles:
           - "sha256:d536061ebd88c3db7aec74eb9fbb115ac2895b48d22814d4de1dcc4fdd784cd0"
         withdrawn: "answer_leak"
       "0.1.0":
-        module_format_version: "0.10"
+        module_format_version: "0.11"
         package_digest: "sha256:3ce302bce4cb84d3410d1fddc9f34d0a2031e097b33211afd6976a64b509eb7d"
         release: "v0.2.0"
         bundles:
@@ -63,8 +63,8 @@ index:
           - "sha256:d536061ebd88c3db7aec74eb9fbb115ac2895b48d22814d4de1dcc4fdd784cd0"
         withdrawn: "dangerous_bundle"
       "0.2.0":
-        module_format_version: "0.10"
-        package_digest: "sha256:9d9c0fc5bafd06690554a4dda05a036f64e1c7dd057956553007ef3a538674bd"
+        module_format_version: "0.11"
+        package_digest: "sha256:1c466f31b502170ab0253b941d16271a751f589cb71da55dfad366286bbec1ee"
         release: "v0.3.0"
         bundles:
           - "sha256:727d1970e78bca8682561d871bba0a621ca6fe2df201816a05ff4cffba5272a9"

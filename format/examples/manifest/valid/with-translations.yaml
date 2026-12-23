@@ -1,6 +1,6 @@
 # A module in English with translations into Russian and Brazilian Portuguese, each a folder of
 # translations/.
-module_format_version: "0.10"
+module_format_version: "0.11"
 id: example/with-translations
 version: "0.1.0"
 title: A module with translations

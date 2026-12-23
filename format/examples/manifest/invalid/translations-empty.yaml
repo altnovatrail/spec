@@ -1,6 +1,6 @@
 # error: minItems at #/languages/translations
 # A list of translations with none in it: a module with no translation leaves it out.
-module_format_version: "0.10"
+module_format_version: "0.11"
 id: example/no-translations
 version: "0.1.0"
 title: A module with an empty list of translations

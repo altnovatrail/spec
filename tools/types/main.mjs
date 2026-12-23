@@ -151,6 +151,13 @@ export function checksFiles(root) {
   return [...vectorJsonFiles(root, "checks", CHECKS_DIR), ...vectorJsonFiles(root, "taps", TAPS_DIR)];
 }
 
+// The vectors of the generator as JSON, as those of the reading of marks: each case,
+// format/vectors/random/<case>.yaml, as types/random/<case>.json, which the npm package carries.
+export const RANDOM_DIR = "types/random";
+export function randomFiles(root) {
+  return vectorJsonFiles(root, "random", RANDOM_DIR);
+}
+
 // Each case of format/vectors/<folder>/ as JSON under dir; none when the format has no such vectors.
 function vectorJsonFiles(root, folder, dir) {
   const vectors = path.join(root, "format", "vectors", folder);
@@ -203,7 +210,7 @@ export function generate(root) {
   const consentAge = { model: buildModel(ages.schemas, [], ages.options), version: ages.version };
   const exportPart = readExport(root);
   const exported = { model: buildModel(exportPart.schemas, [], exportPart.options), version: exportPart.version };
-  const files = new Map([...goFiles(model, version, admission, deployment, legal, consentAge, exported), ...tsFiles(model, version, admission, deployment, legal, consentAge, exported), ...pageFiles(root), ...areasFiles(root), ...marksFiles(root), ...iconsFiles(root), ...checksFiles(root), ...anchorTitlesFiles(root)]);
+  const files = new Map([...goFiles(model, version, admission, deployment, legal, consentAge, exported), ...tsFiles(model, version, admission, deployment, legal, consentAge, exported), ...pageFiles(root), ...areasFiles(root), ...marksFiles(root), ...iconsFiles(root), ...checksFiles(root), ...anchorTitlesFiles(root), ...randomFiles(root)]);
   return { model, admission: admission.model, deployment: deployment.model, legal: legal.model, consentAge: consentAge.model, exported: exported.model, files };
 }
 
