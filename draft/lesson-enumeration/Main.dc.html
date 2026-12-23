@@ -1131,7 +1131,7 @@ class Component extends DCLogic {
     if (s.stage === 'riddle') {
       v.segs = plain(RIDDLE_STMT);
       v.instr = 'Tap the number you think.';
-      cue = ['Look at my photos plan! A frog or a duck, each holding one toy. How many different photos? Just guess — there is no score for this one.'];
+      cue = ['Look at Tom’s photos plan! A frog or a duck, each holding one toy. How many different photos? Just guess — there is no score for this one.'];
       nextOff = !s.ok;
       hintText = 'The frog can hold each of these toys. How many photos is that? And the duck?';
       // «Пока не знаю» is app's own button, the guess left empty.
@@ -1163,7 +1163,7 @@ class Component extends DCLogic {
       v.segs = plain('Ada, Bo, Cy and Di meet. Each two of them shake hands once. How many handshakes are there?');
       if (s.step === 1) {
         v.instr = 'How does Tom list the handshakes? Tap a way in the tutor’s panel — the tree shows it.';
-        cue = ['Four friends, and each two shake hands once. How shall I list the handshakes? Choose a way, and the tree grows by it.'];
+        cue = ['Four friends, and each two shake hands once. How shall Tom list the handshakes? Choose a way, and the tree grows by it.'];
         hintText = 'Say Ada’s handshakes aloud. Then Bo’s: is Bo with Ada a new one?';
         v.hasChoices = true; v.choicesCaption = 'Выбор';
         v.choices = FORKS.map(function (f, j) { return choice(f.text, picked === j, f.right ? 'right' : 'wrong', function () { set({ forkPick: j, verdict: null, rings: [], ok: false, role: f.trap ? 'trap' : null, hint: false }); }); });
@@ -1235,7 +1235,7 @@ class Component extends DCLogic {
         v.segs = plain(RIDDLE_STMT);
         var b1 = s.step === 1;
         v.instr = b1 ? 'Grow the tree: tap the root, then each animal.' : 'How many different photos? Tap the number under the tree.';
-        cue = [b1 ? 'My photos from the riddle! Grow the tree and count the photos.' : 'Each end of a branch is one photo. How many photos can I take?'];
+        cue = [b1 ? 'Tom’s photos from the riddle! Grow the tree and count the photos.' : 'Each end of a branch is one photo. How many photos can Tom take?'];
         hintText = b1 ? 'Start at the root. What grows from it?' : 'How many ends has the frog’s branch? And the duck’s?';
         if (s.ok && !b1) {
           cue = ['Why eight? Tell your grown-up — or choose the reason.'];

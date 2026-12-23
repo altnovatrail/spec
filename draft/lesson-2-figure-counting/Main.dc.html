@@ -1290,7 +1290,7 @@ class Component extends DCLogic {
       v.segs = plain(P('Eva put four rubber bands on the pegs. A square is a rectangle too. How many bands are rectangles?', 'Ева натянула на гвоздики четыре резинки. Квадрат — тоже прямоугольник. Сколько резинок — прямоугольники?'));
       if (s.step === 1) {
         v.instr = tr(P('How many are rectangles? Tap one in the tutor’s panel — the lesson checks those bands.', 'Сколько прямоугольников? Нажми на ответ на панели наставника — эти резинки проверятся.'));
-        cue = [P('Rubber bands on a peg board! Choose how many rectangles you see. I check each band you name: its sides and its square corners.', 'Резинки на доске с гвоздиками! Выбери, сколько прямоугольников ты видишь. Я проверю каждую резинку, которую ты назовёшь: её стороны и прямые углы.')];
+        cue = [P('Rubber bands on a peg board! Choose how many rectangles you see, and those bands get checked: each side counted peg to peg, a small square in each square corner.', 'Резинки на доске с гвоздиками! Выбери, сколько прямоугольников ты видишь, и эти резинки проверятся: каждая сторона посчитана от гвоздика до гвоздика, а в каждом прямом углу — маленький квадратик.')];
         hintText = P('Look at the blue one’s corners. Are they square?', 'Посмотри на углы синей. Они прямые?');
         // Options as long as these stand a line each, on a phone too.
         v.hasChoices = true; v.choicesCaption = U.choose;

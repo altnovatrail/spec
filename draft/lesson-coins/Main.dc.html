@@ -1113,7 +1113,7 @@ class Component extends DCLogic {
     if (s.stage === 'riddle') {
       v.segs = plain(RIDDLE_STMT);
       v.instr = 'Tap the number you think.';
-      cue = ['Look at my hand: 5, 2, 2, 2. How few coins pay for the car exactly? Just guess — there is no score for this one.'];
+      cue = ['Look at Tom’s hand: 5, 2, 2, 2. How few coins pay for the car exactly? Just guess — there is no score for this one.'];
       nextOff = !s.ok;
       hintText = 'The car costs 6. Which coins of the hand make 6 together?';
       // «Пока не знаю» is app's own button, the guess left empty.
@@ -1144,7 +1144,7 @@ class Component extends DCLogic {
       v.segs = plain('Tom buys a trumpet. It costs 8. He pays exactly with coins from his hand, as few as he can. How many coins does he use?');
       if (s.step === 1) {
         v.instr = 'Which coin does Tom take first? Tap a choice in the tutor’s panel — the tray shows it.';
-        cue = ['A trumpet for 8, and my hand of 5, 5, 2, 2, 2, 2. Which coin shall I take first? Choose, and the tray takes it.'];
+        cue = ['A trumpet for 8, and Tom’s hand of 5, 5, 2, 2, 2, 2. Which coin does Tom take first? Choose, and the tray takes it.'];
         hintText = 'Try the 5 first. What is left to pay? Is there a coin for it?';
         v.hasChoices = true; v.choicesCaption = 'Выбор';
         v.choices = FORKS.map(function (f, j) { return choice(f.text, picked === j, f.right ? 'right' : 'wrong', function () { set({ forkPick: j, verdict: null, rings: [], ok: false, role: f.trap ? 'trap' : null, hint: false }); }); });
@@ -1216,7 +1216,7 @@ class Component extends DCLogic {
         v.segs = plain(RIDDLE_STMT);
         var b1 = s.step === 1;
         v.instr = b1 ? 'Which coins pay 6 exactly? Tap each one: it gets a ring.' : 'How many coins does Tom use? Tap the number under the hand.';
-        cue = [b1 ? 'My car from the riddle! Which coins pay 6 exactly?' : 'Now count them. How many coins does Tom use?'];
+        cue = [b1 ? 'Tom’s car from the riddle! Which coins pay 6 exactly?' : 'Now count them. How many coins does Tom use?'];
         hintText = b1 ? 'Which coins make 6? Count on aloud.' : 'Point at each coin in your ring and count.';
         if (s.ok && !b1) {
           cue = ['Why three? Tell your grown-up — or choose the reason.'];

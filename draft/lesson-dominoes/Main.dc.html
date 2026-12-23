@@ -979,7 +979,7 @@ class Component extends DCLogic {
     if (s.stage === 'riddle') {
       v.segs = plain('Tom’s snake has a gap. Touching halves have the same dots. Which of the tiles to choose fills the gap?');
       v.instr = 'Tap your guess under the snake.';
-      cue = ['I’m building a domino snake! In a snake the tiles hold hands: the halves that touch show the same dots. Which of my tiles fills the gap? Just guess — there is no score for this one.'];
+      cue = ['Tom is building a domino snake! In a snake the tiles hold hands: the halves that touch show the same dots. Which of Tom’s tiles fills the gap? Just guess — there is no score for this one.'];
       nextOff = !s.ok;
       hintText = 'Which halves touch the gap, on the left and on the right?';
     }
@@ -989,7 +989,7 @@ class Component extends DCLogic {
       v.segs = plain('Tom’s snake has a gap. Touching halves have the same dots. Which tile fills the gap?');
       var KS = [
         { role: 'Заметить', instr: 'Tap the two halves that touch the gap.', cue: 'A new snake, and a gap again. First find what the gap must hold hands with: tap the two halves that touch it.', hint: 'Which halves touch the gap, on the left and on the right?' },
-        { role: 'Проба', instr: 'Tap each tile with no 5. Tap it again to take the cross off.', cue: 'The gap needs a 5 on its left. Tap each of my tiles with no 5 at all, and I’ll cross it out.', hint: 'The gap needs a 5 on its left. Which tiles have no 5 at all?' },
+        { role: 'Проба', instr: 'Tap each tile with no 5. Tap it again to take the cross off.', cue: 'The gap needs a 5 on its left. Tap each of Tom’s tiles with no 5 at all, and it is crossed out.', hint: 'The gap needs a 5 on its left. Which tiles have no 5 at all?' },
         { role: 'Вывод', instr: 'Tap each tile left with no 2.', cue: 'The gap needs a 2 on its right too. Tap each tile left with no 2.', hint: 'The gap needs a 2 on its right too. Which tiles left have no 2?' },
         { role: 'Запись', instr: 'Tap the gap, then the tile you kept. Tap the gap again to turn it.', cue: 'Now like in your notebook: lay the tile you kept in the gap. Tap the gap, then the tile — and tap the gap again to turn it round.', hint: 'Do the halves that touch here match?' }
       ];
@@ -1078,7 +1078,7 @@ class Component extends DCLogic {
         v.segs = plain('Tom’s snake has a gap. Touching halves have the same dots. Which of the tiles to choose fills the gap?');
         var b1 = s.step === 1;
         v.instr = b1 ? 'Tap the two halves that touch the gap.' : 'Tap the tile that fills the gap.';
-        cue = [b1 ? 'The riddle’s snake again! Which halves touch the gap? Tap them.' : 'Now which of my tiles fills the gap? Tap it — turn it in your head if it helps.'];
+        cue = [b1 ? 'The riddle’s snake again! Which halves touch the gap? Tap them.' : 'Now which of Tom’s tiles fills the gap? Tap it — turn it in your head if it helps.'];
         hintText = b1 ? 'Which halves touch the gap, on the left and on the right?' : 'Check both ends of the gap.';
         // Шкатулка's steps have no role, so app draws no step bar over them, and no chip «Ловушка» either.
         if (s.ok && b1) { nextLabel = 'Следующий шаг'; }

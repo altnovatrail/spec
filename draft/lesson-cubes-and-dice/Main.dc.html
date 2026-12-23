@@ -927,7 +927,7 @@ class Component extends DCLogic {
     if (s.stage === 'riddle') {
       v.segs = plain(RIDDLE);
       v.instr = 'Tap the card you think.';
-      cue = ['I built a little house of cubes on 4 squares. How many cubes did I use? Just try — there is no score for this one.'];
+      cue = ['Tom built a little house of cubes on 4 squares. How many cubes did he use? Just try — there is no score for this one.'];
       nextOff = !s.ok;
       hintText = 'Count this tower from its top cube down to the table.';
     }
@@ -936,9 +936,9 @@ class Component extends DCLogic {
       var stp = s.step;
       v.segs = plain('Each cube stands on the table or on a cube. Tom’s building stands on 5 squares: three behind, and two in front on the right. How many cubes are there?');
       var KS = [
-        { role: 'Заметить', instr: 'Tap a cube that must stand on a cube you cannot see.', cue: 'Every cube stands on the table or on another cube. One cube here stands on a cube nobody can see. Tap it, and I’ll ring it.', hint: 'This tower has 2 cubes, and you can see both. Is there a cube high up whose cube below you cannot see?' },
+        { role: 'Заметить', instr: 'Tap a cube that must stand on a cube you cannot see.', cue: 'Every cube stands on the table or on another cube. One cube here stands on a cube nobody can see. Tap it, and it gets a ring.', hint: 'This tower has 2 cubes, and you can see both. Is there a cube high up whose cube below you cannot see?' },
         { role: 'Проба', instr: 'Tap each other cube you can see to cross it out. Tap again to take a cross off.', cue: 'Now mark what you can see: cross out each cube, tower by tower, from the top down to the table.', hint: 'Start here, and go tower by tower, down to the table.' },
-        { role: 'Вывод', instr: 'Tap the card that tells how many cubes there are.', cue: 'You crossed out the cubes you can see, and ringed one more. How many cubes does my building have? Tap the card.', hint: 'What holds this cube up?' },
+        { role: 'Вывод', instr: 'Tap the card that tells how many cubes there are.', cue: 'You crossed out the cubes you can see, and ringed one more. How many cubes does Tom’s building have? Tap the card.', hint: 'What holds this cube up?' },
         { role: 'Запись', instr: 'Tap a square of the plan, then the card of how many cubes stand on it.', cue: 'Now draw it as in your notebook: the floor seen from above, and on each square how many cubes stand there.', hint: 'Count the tower on this square from its top cube down to the table.' }
       ];
       var ks = KS[stp - 1];
@@ -956,7 +956,7 @@ class Component extends DCLogic {
       if (s.step === 1) {
         v.segs = plain('On a die, the top and the bottom always add up to 7. What is on the bottom of Tom’s die?');
         v.instr = 'What shall Tom try on the bottom? Tap your choice in the tutor’s panel.';
-        cue = ['Let’s put each choice on the bottom of my die and see if it fits.'];
+        cue = ['Put each choice on the bottom of Tom’s die and see if it fits.'];
         hintText = 'Hold up fingers: what makes 7 with the top?';
         v.hasChoices = true; v.choicesCaption = 'Выбор';
         v.choices = FORKS.map(function (f, j) { return choice(f.text, picked === j, f.right ? 'right' : 'wrong', function () { set({ forkPick: j, verdict: null, rings: [], ok: false, role: null }); }); });
@@ -1030,7 +1030,7 @@ class Component extends DCLogic {
         v.segs = plain(RIDDLE);
         var b1 = s.step === 1;
         v.instr = b1 ? 'Tap the cube that stands on a cube you cannot see.' : 'Tap the card that tells how many cubes there are.';
-        cue = [b1 ? 'My little house again! First: which cube stands on a cube nobody can see? Tap it.' : 'Now how many cubes are there? Tap the card.'];
+        cue = [b1 ? 'Tom’s little house again! First: which cube stands on a cube nobody can see? Tap it.' : 'Now how many cubes are there? Tap the card.'];
         hintText = b1 ? 'This tower has 2 cubes, and you can see both. Which cube high up stands on a cube you cannot see?' : 'What holds this cube up?';
         if (s.ok && !b1) {
           cue = ['Why 6? Tell your grown-up — or choose the reason.'];

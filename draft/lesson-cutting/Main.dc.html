@@ -893,7 +893,7 @@ class Component extends DCLogic {
     if (s.stage === 'riddle') {
       v.segs = plain('Tom and Mo share the cake along the lines: two parts of one shape, a cherry on each. Which cut is right?');
       v.instr = 'Tap the cut you think is fair.';
-      cue = ['I’m sharing my cake with my friend Mo. Which cut is fair? Just try — there is no score for this one.'];
+      cue = ['Tom is sharing his cake with his friend Mo. Which cut is fair? Just try — there is no score for this one.'];
       nextOff = !s.ok;
       hintText = 'Look at each part of a cut: how many squares, and a cherry?';
       chosenOpt = s.pick1 || null;
@@ -903,7 +903,7 @@ class Component extends DCLogic {
       var stp = s.step;
       v.segs = plain('Tom and Mo share this chocolate bar along the lines. The two parts must be the same shape, and each must have a nut. A part may be turned. Which cut is right?');
       var KS = [
-        { role: 'Заметить', instr: 'Tap each cut whose two parts have not as many squares.', cue: 'Count the squares of each part, row by row. Tap a cut whose parts are not six and six, and I’ll cross it out.', hint: 'Count A’s left part row by row: two, four, six. Now its right part, then each other cut.' },
+        { role: 'Заметить', instr: 'Tap each cut whose two parts have not as many squares.', cue: 'Count the squares of each part, row by row. Tap a cut whose parts are not six and six, and it is crossed out.', hint: 'Count A’s left part row by row: two, four, six. Now its right part, then each other cut.' },
         { role: 'Проба', instr: 'Of the cuts left, tap each whose parts are not one shape.', cue: 'Six and six is not enough: the parts must be one shape. A part may be turned. Tap a cut whose parts are not.', hint: 'Turn one part of B half round in your mind: does it lie on the other?' },
         { role: 'Вывод', instr: 'Tap the cut whose parts each have a nut.', cue: 'Two cuts are left. Which one gives Mo a nut too? Tap it.', hint: 'Where are the nuts? Is there one on each part?' },
         { role: 'Запись', instr: 'Cut the bar like B: tap each side B’s thick line runs along.', cue: 'Now cut the real bar, as in your notebook. Tap a side between two squares, and it splits; tap it again, and it mends.', hint: 'Follow B’s thick line on the bar, side by side.' }

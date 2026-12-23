@@ -1024,7 +1024,7 @@ class Component extends DCLogic {
       v.segs = plain(RIDDLE_STMT);
       v.instr = 'Tap gear 7, then the way you think it turns.';
       v.say = s.say || '';
-      cue = ['This is my music box! Seven gears in a row, and gear 1 turns clockwise. Which way does gear 7 turn? Just guess — there is no score for this one.'];
+      cue = ['This is Tom’s music box! Seven gears in a row, and gear 1 turns clockwise. Which way does gear 7 turn? Just guess — there is no score for this one.'];
       nextOff = !s.ok;
       hintText = 'Roll two fists, knuckles together. Which way does the other one turn?';
       // «Пока не знаю» is app's own button, the guess left empty.
@@ -1057,7 +1057,7 @@ class Component extends DCLogic {
       v.segs = plain('Six gears in a row. Gear 1 turns as its arrow shows. Gears 4, 5 and 6 touch each other, but gear 4 does not touch gear 3. Which other gears turn the same way as gear 1?');
       if (s.step === 1) {
         v.instr = 'Which rule is right here? Tap one in the tutor’s panel — the gears show it.';
-        cue = ['The chain breaks in the middle! Choose a rule, and I lay its way on every gear.'];
+        cue = ['The chain breaks in the middle! Choose a rule, and its way is laid on every gear.'];
         hintText = 'Go along from gear 1 and check each gear.';
         v.hasChoices = true; v.choicesCaption = 'Выбор';
         v.choices = FORKS.map(function (f, j) { return choice(f.text, picked === j, f.right ? 'right' : 'wrong', function () { set({ forkPick: j, verdict: null, rings: [], ok: false, role: f.trap ? 'trap' : null, hint: false }); }); });
@@ -1129,7 +1129,7 @@ class Component extends DCLogic {
         v.segs = plain(RIDDLE_STMT);
         var b1 = s.step === 1;
         v.instr = b1 ? 'Tap each other gear that turns like gear 1: it gets a ring.' : 'Tap the way gear 7 turns, under the gears.';
-        cue = [b1 ? 'My music box from the riddle! Which gears turn like gear 1? Ring them, every other one.' : 'Every other one turns like gear 1. So which way does gear 7 turn?'];
+        cue = [b1 ? 'Tom’s music box from the riddle! Which gears turn like gear 1? Ring them, every other one.' : 'Every other one turns like gear 1. So which way does gear 7 turn?'];
         hintText = b1 ? 'Say it along: this way, that way, …' : 'Is gear 7 one of your rings?';
         if (s.ok && !b1) {
           cue = ['Why clockwise? Tell your grown-up — or choose the reason.'];

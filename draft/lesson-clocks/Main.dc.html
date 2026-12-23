@@ -997,7 +997,7 @@ class Component extends DCLogic {
     if (s.stage === 'riddle') {
       v.segs = plain(RIDDLE_STMT);
       v.instr = 'Tap the clock you think shows when the bread is ready.';
-      cue = ['I bake bread in my little bakery, by the big clock on the wall. When will this loaf be ready? Just guess — there is no score for this one.'];
+      cue = ['Tom bakes bread in his little bakery, by the big clock on the wall. When will this loaf be ready? Just guess — there is no score for this one.'];
       nextOff = !s.ok;
       hintText = 'Which hand is short? Follow it to its number.';
     }
@@ -1007,9 +1007,9 @@ class Component extends DCLogic {
       v.segs = plain('Tom’s dough starts to rise at the time on clock A. It rises for 4 hours. Which clock shows when it is ready?');
       var KS = [
         { role: 'Заметить', instr: 'Tap the number the short hand has just passed.', cue: 'The short hand tells the hour. It goes slowly — which number has it just passed?', hint: 'Which hand is short? Follow it from the middle to the numbers.' },
-        { role: 'Проба', instr: 'Tap the gap between two numbers for each hour, from 9 on.', cue: 'Each hour the short hand hops to the next number. Show the hops: tap the gap between two numbers for each hour, and I’ll draw the hop.', hint: 'Put your finger on 9 and hop to the next number: that is one hour.' },
-        { role: 'Вывод', instr: 'Tap the clock that shows when the dough is ready.', cue: 'Four hops from half past 9. Which of my three clocks shows when the dough is ready?', hint: 'Where did your last hop land? Find the clock whose short hand has just passed it.' },
-        { role: 'Запись', instr: 'Tap «1 ▶» under clock A once for each hour.', cue: 'Now turn clock A, as in your notebook: one tap for each hour, and I’ll number the hops.', hint: 'Tap once for each hour the dough rises.' }
+        { role: 'Проба', instr: 'Tap the gap between two numbers for each hour, from 9 on.', cue: 'Each hour the short hand hops to the next number. Show the hops: tap the gap between two numbers for each hour, and the hop is drawn.', hint: 'Put your finger on 9 and hop to the next number: that is one hour.' },
+        { role: 'Вывод', instr: 'Tap the clock that shows when the dough is ready.', cue: 'Four hops from half past 9. Which of the three clocks shows when the dough is ready?', hint: 'Where did your last hop land? Find the clock whose short hand has just passed it.' },
+        { role: 'Запись', instr: 'Tap «1 ▶» under clock A once for each hour.', cue: 'Now turn clock A, as in your notebook: one tap for each hour, and the hops get numbers.', hint: 'Tap once for each hour the dough rises.' }
       ];
       var ks = KS[stp - 1];
       v.instr = ks.instr; cue = [ks.cue]; hintText = ks.hint;

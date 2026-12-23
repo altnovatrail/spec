@@ -942,7 +942,7 @@ class Component extends DCLogic {
     if (s.stage === 'riddle') {
       v.segs = plain('Tom threads a string: blue, yellow, yellow, blue, yellow, yellow, blue, ? Which bead comes next?');
       v.instr = 'Tap the bead in the row of options you think goes at the ?.';
-      cue = ['I’m threading a necklace for my friend Pom. Which bead comes next? Just try — there is no score for this one.'];
+      cue = ['Tom is threading a necklace for his friend Pom. Which bead comes next? Just try — there is no score for this one.'];
       nextOff = !s.ok;
       hintText = 'Say the beads aloud: blue, yellow, yellow… What comes back?';
       deco.boxPick = s.pick1 && s.pick1 !== 'none' ? s.pick1 : null;
@@ -954,10 +954,10 @@ class Component extends DCLogic {
       var stp = s.step;
       v.segs = plain('Tom threads a string: red, red, blue, red, red, blue, red, red, ? Which bead comes next?');
       var KS = [
-        { role: 'Заметить', instr: 'Tap each bead of the part that repeats, from the first bead.', cue: 'Say the string aloud with me: red, red, blue… Which part comes back? Tap its beads, and I’ll loop them.', hint: 'Say the beads aloud from here. When do you hear the start again?' },
-        { role: 'Проба', instr: 'Tap the gap between two beads where a new copy begins.', cue: 'Now show where each new copy starts: tap between two beads, and I’ll put a bar there.', hint: 'Does a copy end here? Say the part aloud.' },
+        { role: 'Заметить', instr: 'Tap each bead of the part that repeats, from the first bead.', cue: 'Say the string aloud: red, red, blue… Which part comes back? Tap its beads, and they get a loop.', hint: 'Say the beads aloud from here. When do you hear the start again?' },
+        { role: 'Проба', instr: 'Tap the gap between two beads where a new copy begins.', cue: 'Now show where each new copy starts: tap between two beads, and a bar goes there.', hint: 'Does a copy end here? Say the part aloud.' },
         { role: 'Вывод', instr: 'Tap the bead among the options that goes at the ?.', cue: 'Which bead goes at the ? Find it in the row of options and tap it.', hint: 'Say the last copy aloud from here.' },
-        { role: 'Запись', instr: 'Tap a place, then a bead of the box. Fill places 9 to 12.', cue: 'The string is longer now — like in your notebook. Fill the empty places; I’ll write the letters under them.', hint: 'Say the part aloud along the empty places.' }
+        { role: 'Запись', instr: 'Tap a place, then a bead of the box. Fill places 9 to 12.', cue: 'The string is longer now — like in your notebook. Fill the ? and the empty places; the letters are written under them.', hint: 'Say the part aloud along the empty places.' }
       ];
       var ks = KS[stp - 1];
       v.instr = ks.instr; cue = [ks.cue]; hintText = ks.hint;

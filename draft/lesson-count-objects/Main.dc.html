@@ -1032,7 +1032,7 @@ class Component extends DCLogic {
     if (s.stage === 'riddle') {
       v.segs = plain('Tom packs basket A, and Mo packs basket B. Whose basket holds more fruit?');
       v.instr = 'Tap your guess under the baskets.';
-      cue = ['We’re off on a picnic! I packed basket A, my friend Mo packed basket B. Whose basket holds more fruit? Just guess — there is no score for this one.'];
+      cue = ['Tom and Mo are off on a picnic! Tom packed basket A, his friend Mo packed basket B. Whose basket holds more fruit? Just guess — there is no score for this one.'];
       nextOff = !s.ok;
       hintText = 'Which things in the baskets are fruits?';
     }
@@ -1048,9 +1048,9 @@ class Component extends DCLogic {
       });
       var KS = [
         { role: 'Заметить', instr: 'Mark the word that says what we count.', cue: 'Before we count, we say what we count. Which word of the question tells it? Mark it with your pen.', hint: 'What does Tom count: the baskets, or what is in them?' },
-        { role: 'Проба', instr: 'Tap each thing that is no fruit. Tap it again to take the cross off.', cue: 'Now leave out what we don’t count: tap each thing that is no fruit, and I’ll cross it out.', hint: 'Is this a fruit? Ask it of every thing.' },
-        { role: 'Вывод', instr: 'Tap the number of fruits among the numbers to choose.', cue: 'Count what is left, in both baskets. Which of my numbers is it? Tap it.', hint: 'Did you count this basket too?' },
-        { role: 'Запись', instr: 'Tap each fruit once. I’ll write its number on it.', cue: 'Now like in your notebook: tap each fruit once, and I’ll write its number on it — basket A first.', hint: 'Tap each fruit once, here first.' }
+        { role: 'Проба', instr: 'Tap each thing that is no fruit. Tap it again to take the cross off.', cue: 'Now leave out what we don’t count: tap each thing that is no fruit, and it is crossed out.', hint: 'Is this a fruit? Ask it of every thing.' },
+        { role: 'Вывод', instr: 'Tap the number of fruits among the numbers to choose.', cue: 'Count what is left, in both baskets. Which of the numbers is it? Tap it.', hint: 'Did you count this basket too?' },
+        { role: 'Запись', instr: 'Tap each fruit once. Its number is written on it.', cue: 'Now like in your notebook: tap each fruit once, and its number is written on it — basket A first.', hint: 'Tap each fruit once, here first.' }
       ];
       var ks = KS[stp - 1];
       v.instr = ks.instr; cue = [ks.cue]; hintText = ks.hint;
@@ -1067,7 +1067,7 @@ class Component extends DCLogic {
       var picked = s.forkPick;
       v.segs = plain('How many kinds of fruit are on Tom’s plate?');
       v.instr = picked === 2 ? 'Tap the number of kinds among the numbers to choose.' : 'What do you count? Tap your choice in the tutor’s panel.';
-      cue = ['My plate for the picnic! How many kinds of fruit? First choose what to count — the plate will show you.'];
+      cue = ['Tom’s plate for the picnic! How many kinds of fruit? First choose what to count — the plate will show you.'];
       hintText = picked === 2 ? 'Say the numbers on the plate aloud. Which comes last?' : 'Is this a new kind, or one you have?';
       v.hasChoices = true; v.choicesCaption = 'Что считаем?';
       v.choices = FORKS.map(function (f, j) { return choice(f.text, picked === j, j === 2 ? 'right' : 'wrong', function () { set({ forkPick: j, verdict: null, rings: [], ok: false, role: null, hint: false, prog: Object.assign({}, s.prog, { fork: [] }) }); }); });
@@ -1138,7 +1138,7 @@ class Component extends DCLogic {
         var b1 = s.step === 1;
         v.instr = b1 ? 'Tap each thing that is no fruit. Tap it again to take the cross off.' : 'Tap the basket that holds more fruit.';
         tagGroup = first;
-        cue = [b1 ? (first ? ('Our picnic baskets again! At the start you chose basket ' + first + '. First tap each thing that is no fruit.') : 'Our picnic baskets again! First tap each thing that is no fruit.') : 'Now which basket holds more fruit? Tap the basket.'];
+        cue = [b1 ? (first ? ('The picnic baskets again! At the start you chose basket ' + first + '. First tap each thing that is no fruit.') : 'The picnic baskets again! First tap each thing that is no fruit.') : 'Now which basket holds more fruit? Tap the basket.'];
         hintText = b1 ? 'Is this a fruit? Ask it of every thing.' : 'Count the fruits, not the things.';
         if (s.ok && !b1) {
           cue = ['Why basket B? Tell your grown-up — or choose the reason.'];

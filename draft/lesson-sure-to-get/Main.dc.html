@@ -362,7 +362,7 @@ var KEPT = each(['in-red', 'in-yellow'], 'cross_out').concat(each(['in-blue'], '
 var CHECK = {
   'key-1': {
     tap: 'cross_out', parts: ['in-red', 'in-blue', 'in-yellow'], places: each(['in-red', 'in-yellow'], 'cross_out'), lays: ['in-blue'],
-    praise: 'Yes: red and yellow balls do not help. Tom wants a blue one — I ring its row.',
+    praise: 'Yes: red and yellow balls do not help. Tom wants a blue one — its row gets a ring.',
     wrong: [
       { place: 'in-blue', mark: 'cross_out', text: 'Blue is the ball Tom wants. Which balls do not help him?' },
       { place: 'in-yellow', mark: 'none', text: 'Does a yellow ball help Tom? Tap it away too.' },
@@ -961,7 +961,7 @@ class Component extends DCLogic {
     if (s.stage === 'riddle') {
       v.segs = plain('A jar holds 4 green and 2 yellow balls. Tom wants a yellow ball. He takes balls with his eyes shut. How many must he take to be sure?');
       v.instr = 'Tap the number you think. You may take balls out too.';
-      cue = ['I play with my eyes shut: I take balls from the jar until I have a yellow one. How many must I take to be sure? Just guess — there is no score for this one.'];
+      cue = ['Tom plays with his eyes shut: he takes balls from the jar until he has a yellow one. How many must he take to be sure? Just guess — there is no score for this one.'];
       nextOff = !s.ok;
       hintText = 'Which balls does Tom not want? How many of them can come out first?';
       // «Пока не знаю» is app's own button on every Riddle, under «Или»; a number chosen takes its place.
@@ -974,10 +974,10 @@ class Component extends DCLogic {
       var stp = s.step;
       v.segs = plain('A box holds 4 red, 3 blue and 2 yellow balls. Tom wants a blue ball. He takes balls with his eyes shut. How many must he take to be sure?');
       var KS = [
-        { role: 'Заметить', instr: 'Tap away the rows of balls that do not help Tom.', cue: 'I want a blue ball, but I take balls with my eyes shut. Which balls do not help me? Tap their rows away.', hint: 'Which ball does Tom want? And the others?' },
-        { role: 'Проба', instr: 'Take out every ball that does not help: tap a crossed-out row.', cue: 'Be as unlucky as can be! Tap a crossed-out row: one of its balls comes out. Take out every ball that does not help me.', hint: 'Pretend you are as unlucky as can be. Which balls come out first?' },
+        { role: 'Заметить', instr: 'Tap away the rows of balls that do not help Tom.', cue: 'Tom wants a blue ball, but he takes balls with his eyes shut. Which balls do not help him? Tap their rows away.', hint: 'Which ball does Tom want? And the others?' },
+        { role: 'Проба', instr: 'Take out every ball that does not help: tap a crossed-out row.', cue: 'Be as unlucky as can be! Tap a crossed-out row: one of its balls comes out. Take out every ball that does not help Tom.', hint: 'Pretend you are as unlucky as can be. Which balls come out first?' },
         { role: 'Вывод', instr: 'Tap the box on the table the next ball must go to.', cue: 'Every ball that does not help is on the table. What can the next ball be? Tap its box.', hint: 'Look in the box: which balls are still in it?' },
-        { role: 'Запись', instr: 'Tap how many balls make Tom sure.', cue: 'So how many balls must I take to be sure of a blue one? Count the table, then the next ball.', hint: 'Count the balls on the table. Then the one that must come next.' }
+        { role: 'Запись', instr: 'Tap how many balls make Tom sure.', cue: 'So how many balls must Tom take to be sure of a blue one? Count the table, then the next ball.', hint: 'Count the balls on the table. Then the one that must come next.' }
       ];
       var ks = KS[stp - 1];
       v.instr = ks.instr; cue = [ks.cue]; hintText = ks.hint;
@@ -995,7 +995,7 @@ class Component extends DCLogic {
       v.instr = forkTwo ? 'Tap the box on the table that holds the two alike.' : 'How many balls must Tom take to be sure? Choose in the tutor’s panel: the trickster bag plays your choice.';
       // An option's words are a line of the tutor's panel, with no verdict: only its button takes the tone, and a trap its chip.
       // The right option's words stay over the box's step, which follows them with its own line.
-      cue = forkTwo ? [FORKS[FORK_RIGHT].say, 'Which box holds the two alike? Tap it.'] : ['Now a trickster bag! It always gives the ball I least want. I want two of one colour. How many must I take?'];
+      cue = forkTwo ? [FORKS[FORK_RIGHT].say, 'Which box holds the two alike? Tap it.'] : ['Now a trickster bag! It always gives the ball Tom least wants. He wants two of one colour. How many must he take?'];
       if (picked !== null && !forkTwo) { cue.push(FORKS[picked].say); }
       hintText = forkTwo ? 'Count the balls in each box. Where are two of one colour?' : 'Can the bag give balls that are not alike? How many?';
       // The box is a step of its own: once the right option is shown, the fork's options are gone, as in the lesson.
@@ -1061,7 +1061,7 @@ class Component extends DCLogic {
       if (!s.boxed) {
         v.segs = plain('A jar holds 4 green and 2 yellow balls. Tom wants a yellow ball. He takes balls with his eyes shut. How many must he take to be sure?');
         v.instr = BOX_INSTR;
-        cue = ['Back to my jar! Be as unlucky as can be: take out every ball that does not help me.'];
+        cue = ['Back to Tom’s jar! Be as unlucky as can be: take out every ball that does not help him.'];
         hintText = 'Which balls does Tom not want? Take them out first.';
         v.showTrapChip = s.role === 'trap';
         if (s.ok) {

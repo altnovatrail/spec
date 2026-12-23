@@ -970,7 +970,7 @@ class Component extends DCLogic {
     if (s.stage === 'riddle') {
       v.segs = plain(RIDDLE_STMT);
       v.instr = 'Tap your guess in the row of options.';
-      cue = ['This is my number machine! A number goes in, each box changes it, and a number comes out. 9 came out — which number went in? Just guess — there is no score for this one.'];
+      cue = ['This is Tom’s number machine! A number goes in, each box changes it, and a number comes out. 9 came out — which number went in? Just guess — there is no score for this one.'];
       nextOff = !s.ok;
       hintText = 'Try a number: what would the boxes do to it?';
     }
@@ -982,7 +982,7 @@ class Component extends DCLogic {
         { role: 'Заметить', instr: 'Tap the box the number met last.', cue: 'Let’s find what went in. Going back, where do we start? Follow the arrows and tap the box the number went through last.', hint: 'Put your finger on 12. Which box is just before it?' },
         { role: 'Проба', instr: phone ? 'Tap the middle tile, then a number.' : 'Tap the middle tile, then the number that was there before −3.', cue: 'Going back through −3: what was in the middle tile before the box took 3 away? Tap the tile, then a number among the options.', hint: 'What is the opposite of taking away 3?' },
         { role: 'Вывод', instr: 'Tap the number that went in.', cue: 'Now go back through the first box too. Which number went in? Tap it among the options.', hint: 'Now go back through this box. What is its opposite?' },
-        { role: 'Запись', instr: phone ? 'Under each box, put its opposite.' : 'Tap each turned box, then the card that undoes the box above it.', cue: 'Now like in your notebook: write my machine backwards. Under each box goes the box that undoes it.', hint: 'Say the box above aloud, then its opposite.' }
+        { role: 'Запись', instr: phone ? 'Under each box, put its opposite.' : 'Tap each turned box, then the card that undoes the box above it.', cue: 'Now like in your notebook: write Tom’s machine backwards. Under each box goes the box that undoes it.', hint: 'Say the box above aloud, then its opposite.' }
       ];
       var ks = KS[stp - 1];
       v.instr = ks.instr; cue = [ks.cue]; hintText = ks.hint;
@@ -999,7 +999,7 @@ class Component extends DCLogic {
       v.segs = plain('A number went into the machine: −4, then +6, and 13 came out. Which number went in?');
       if (s.step === 1) {
         v.instr = 'Which number went in? Tap one in the tutor’s panel — the machine runs it.';
-        cue = ['Let’s try numbers in! Choose one, and my machine runs it through.'];
+        cue = ['Let’s try numbers in! Choose one, and Tom’s machine runs it through.'];
         hintText = 'Which number would come out as 13? Try one.';
         v.hasChoices = true; v.choicesCaption = 'Что положим в машину?';
         v.choices = FORKS.map(function (f, j) { return choice(String(f.n), picked === j, j === 2 ? 'right' : 'wrong', function () { set({ forkPick: j, verdict: null, rings: [], ok: false, role: null, hint: false }); }); });
@@ -1071,7 +1071,7 @@ class Component extends DCLogic {
         v.segs = plain(RIDDLE_STMT);
         var b1 = s.step === 1;
         v.instr = b1 ? 'Tap the box the number met last.' : 'Tap the number that went in.';
-        cue = [b1 ? 'My machine from the riddle! Going back, where do we start? Tap that box.' : 'Now walk back through both boxes. Which number went in? Tap it.'];
+        cue = [b1 ? 'Tom’s machine from the riddle! Going back, where do we start? Tap that box.' : 'Now walk back through both boxes. Which number went in? Tap it.'];
         hintText = b1 ? 'Which box is just before 9?' : 'Go back through every box, not only the last.';
         if (s.ok && !b1) {
           cue = ['Why 11? Tell your grown-up — or choose the reason.'];

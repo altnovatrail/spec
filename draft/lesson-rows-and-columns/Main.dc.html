@@ -898,7 +898,7 @@ class Component extends DCLogic {
     if (s.stage === 'riddle') {
       v.segs = plain('Each row and each column has a star, a circle and a heart. Which shape goes in the square with ?');
       v.instr = 'Tap the ?, then the shape you think goes there.';
-      cue = ['I’m planting a square garden: each row and each column gets a star, a circle and a heart. Which goes in the “?” square? Just try — there is no score for this one.'];
+      cue = ['Tom is planting a square garden: each row and each column gets a star, a circle and a heart. Which goes in the “?” square? Just try — there is no score for this one.'];
       nextOff = !s.ok;
       hintText = 'Put a finger on the ?. What is in its row? In its column?';
       // «Пока не знаю» is app's own button on every Riddle, under «Или»; a shape on the "?" takes its place.
@@ -911,7 +911,7 @@ class Component extends DCLogic {
       var stp = s.step;
       v.segs = plain('In Tom’s forest each row and each column has an owl, a fox and a rabbit. Which animal goes in the square with ?');
       var KS = [
-        { role: 'Заметить', instr: 'Tap the row the ? stands in.', cue: 'Put your finger on the ? and slide it left and right. That is its row. Tap it, and I’ll ring it.', hint: 'Put your finger on the ?. Which row goes through it, left to right?' },
+        { role: 'Заметить', instr: 'Tap the row the ? stands in.', cue: 'Put your finger on the ? and slide it left and right. That is its row. Tap it, and it gets a ring.', hint: 'Put your finger on the ?. Which row goes through it, left to right?' },
         { role: 'Проба', instr: 'Now tap the column the ? stands in.', cue: 'Now slide your finger up and down from the ?. That is its column. Tap it.', hint: 'From the ?, run your finger up and down. Which column is that?' },
         { role: 'Вывод', instr: 'Tap the animal among the options that goes at the ?.', cue: 'Point along the ringed row and say each animal. Then down the ringed column. Which animal have you not met?', hint: 'Which animals are in the ringed row? And in the ringed column? The one left goes in.' },
         { role: 'Запись', instr: 'Fill every empty square: tap a square, then an animal among the options.', cue: 'Now fill the whole square, as in your notebook. Tap an empty square, then an animal among the options.', hint: 'Which row has only one empty square? Start there.' }

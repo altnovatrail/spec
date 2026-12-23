@@ -917,7 +917,7 @@ class Component extends DCLogic {
     if (s.stage === 'riddle') {
       v.stmt = RIDDLE_Q;
       v.instr = 'Tap the strip you think works.';
-      cue = ['My robot follows a strip of arrows, one square for each. Which strip gets it to the gift without bumping a rock? Just try — there is no score for this one.'];
+      cue = ['Tom’s robot follows a strip of arrows, one square for each. Which strip gets it to the gift without bumping a rock? Just try — there is no score for this one.'];
       nextOff = !s.ok;
       hintText = 'Put a finger on the robot and walk a strip, arrow by arrow.';
       deco.pick = s.pick1 ? 'option-' + s.pick1 : null;
@@ -927,7 +927,7 @@ class Component extends DCLogic {
       var stp = s.step;
       v.stmt = 'Tom’s snail does every arrow of the strip, one square for each: right, right, down, down, left. On which flower does it stop?';
       var KS = [
-        { role: 'Заметить', instr: 'Tap the square the first arrow takes the snail to.', cue: 'My snail follows the arrows, one square for each. Where does the first arrow take it? Tap that square — the board draws the snail’s trail.', hint: 'Which way does the first arrow point? One square that way.' },
+        { role: 'Заметить', instr: 'Tap the square the first arrow takes the snail to.', cue: 'Tom’s snail follows the arrows, one square for each. Where does the first arrow take it? Tap that square — the board draws the snail’s trail.', hint: 'Which way does the first arrow point? One square that way.' },
         { role: 'Проба', instr: 'Tap a square for each of arrows 2, 3 and 4.', cue: 'Go on: say each arrow aloud and tap its square. Stop after arrow 4.', hint: 'Say each arrow aloud as you tap its square.' },
         { role: 'Вывод', instr: 'Tap the flower the snail stops on.', cue: 'One arrow is left. Where does the snail stop? Tap that flower.', hint: 'Which way does the last arrow point? Go one square that way from the snail.' },
         { role: 'Запись', instr: 'Tap each arrow whose square is on the trail, to cross it out.', cue: 'The snail did the last arrow — here it is on the tulip. In your notebook you cross out each arrow once it is done: tap each arrow here.', hint: 'Put a finger on arrow 1. Is its square on the trail?' }
@@ -948,7 +948,7 @@ class Component extends DCLogic {
       // The fork's step, then the walk on from A1, a step of its own once Up is chosen and the child walks on.
       var walking = fp === 'up' && (fw.length > 2 || s.ok || (!!s.verdict && s.verdict.kind !== 'keep'));
       v.instr = fp === 'up' ? 'Tap the squares to walk the hedgehog on to the apple.' : 'Which way first? Tap your choice in the tutor’s panel.';
-      cue = [walking ? 'Up it is. Now walk the hedgehog on to the apple, square by square.' : 'My hedgehog wants the apple, but two rocks are in the way. Which way first? Try one — I’ll count the steps left.'];
+      cue = [walking ? 'Up it is. Now walk the hedgehog on to the apple, square by square.' : 'Tom’s hedgehog wants the apple, but two rocks are in the way. Which way first? Try one — the steps left get counted.'];
       hintText = fp === 'up' ? 'The rocks stand in the middle. Which square next to the hedgehog is free?' : 'The rock is in the way. Which way round is shorter?';
       // The walk is a step of its own: once it starts, the fork's options are gone, as in the lesson.
       v.hasChoices = !walking; v.choicesCaption = 'Куда сначала?';

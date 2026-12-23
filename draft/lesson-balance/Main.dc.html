@@ -1023,7 +1023,7 @@ class Component extends DCLogic {
     if (s.stage === 'riddle') {
       v.segs = plain('Tom sorts the toys of a toy shop with an old pan balance. Which toy is the heaviest?');
       v.instr = 'Tap the toy among the options you think is the heaviest.';
-      cue = ['I put the heaviest toys on the bottom shelf, and I never weigh in grams — only the balances tell. Which toy is the heaviest? Just try — there is no score for this one.'];
+      cue = ['Tom puts the heaviest toys on the bottom shelf, and he never weighs in grams — only the balances tell. Which toy is the heaviest? Just try — there is no score for this one.'];
       nextOff = !s.ok;
       hintText = 'Which pan went down on each balance?';
       deco.pick = s.pick1 || null;
@@ -1033,7 +1033,7 @@ class Component extends DCLogic {
       var stp = s.step;
       v.segs = plain('Tom weighs three toys. Which toy is the lightest?');
       var KS = [
-        { role: 'Заметить', instr: 'On each balance, tap the pan that went down.', cue: 'Look at the balances with me. The pan that goes down holds the heavier toy. Tap it on each balance, and I’ll ring it.', hint: 'Which pan went down?' },
+        { role: 'Заметить', instr: 'On each balance, tap the pan that went down.', cue: 'Look at the balances. The pan that goes down holds the heavier toy. Tap it on each balance, and it gets a ring.', hint: 'Which pan went down?' },
         { role: 'Проба', instr: 'Tap the toy you see on both balances — on each of them.', cue: 'One toy stands on both balances. Tap it on each: two rings join the balances into one line.', hint: 'Where else do you see this toy?' },
         { role: 'Вывод', instr: 'Tap the lightest toy among the options.', cue: 'Read along your rings: the drum, the teddy bear, the bell. Which is the lightest?', hint: 'Say both balances as one line: the drum, then …?' },
         { role: 'Запись', instr: 'Tap a place of the row, then a toy among the options. Fill the row heaviest first.', cue: 'Now write the line as in your notebook: the heaviest first, then the next, then the lightest.', hint: 'Which toy is heavier than every other?' }

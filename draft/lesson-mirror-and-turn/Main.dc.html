@@ -887,7 +887,7 @@ class Component extends DCLogic {
     if (s.stage === 'riddle') {
       v.segs = plain('Tom puts a mirror by the bottom edge of his card. Which picture shows the card in the mirror?');
       v.instr = 'Tap the picture you think.';
-      cue = ['I have a picture card, and I hold it to a mirror. What will I see? Just try — there is no score for this one.'];
+      cue = ['Tom has a picture card, and he holds it to a mirror. What will he see? Just try — there is no score for this one.'];
       nextOff = !s.ok;
       hintText = 'Which edge of the card is nearest the mirror? What stays near it?';
       chosenOpt = s.pick1 || null;
@@ -897,7 +897,7 @@ class Component extends DCLogic {
       var stp = s.step;
       v.segs = plain('Tom turns his card a quarter, the way clock hands go: its top edge goes to the right. Which picture shows the card now?');
       var KS = [
-        { role: 'Заметить', instr: 'Follow the yellow square. Tap each picture where yellow is not where the turn takes it.', cue: 'Put your finger on the yellow square and turn it like a clock hand. Tap a picture where yellow ended up somewhere else, and I’ll cross it out.', hint: 'Yellow is at the top left. When the top goes to the right, where does the top left corner go?' },
+        { role: 'Заметить', instr: 'Follow the yellow square. Tap each picture where yellow is not where the turn takes it.', cue: 'Put your finger on the yellow square and turn it like a clock hand. Tap a picture where yellow ended up somewhere else, and it is crossed out.', hint: 'Yellow is at the top left. When the top goes to the right, where does the top left corner go?' },
         { role: 'Проба', instr: 'Now follow the blue square. Tap each picture left where blue is not where the turn takes it.', cue: 'Blue is at the bottom left. Turn it like a clock hand: where does it go?', hint: 'Blue is at the bottom left. When the top goes to the right, where does the left side go?' },
         { role: 'Вывод', instr: 'Now follow the dot. Tap the picture where every part went along.', cue: 'Two pictures are left. The dot is at the top right corner. Where does the turn take it?', hint: 'Where does the dot’s corner go when the top goes to the right?' },
         { role: 'Запись', instr: 'Turn Tom’s card: tap ⟳ until it lies like A.', cue: 'Now turn Tom’s card, as you would a real one. Each tap on ⟳ turns it a quarter, the way clock hands go.', hint: 'One tap is one quarter.' }

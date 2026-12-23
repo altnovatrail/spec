@@ -1126,7 +1126,7 @@ class Component extends DCLogic {
     if (s.stage === 'riddle') {
       v.segs = plain(RIDDLE_STMT);
       v.instr = 'Tap your guess in the row of options.';
-      cue = ['Here is my party flag! A square, and two lines from corner to corner. How many triangles hide in it? Just guess — there is no score for this one.'];
+      cue = ['Here is Tom’s party flag! A square, and two lines from corner to corner. How many triangles hide in it? Just guess — there is no score for this one.'];
       nextOff = !s.ok;
       hintText = 'Touch the corners of the top piece: one, two, three. Are there more like it?';
     }
@@ -1135,7 +1135,7 @@ class Component extends DCLogic {
       var stp = s.step;
       v.segs = plain(KEY_STMT);
       var KS = [
-        { role: 'Заметить', instr: 'Tap a piece to shade it, then tap the empty copy to keep it.', cue: 'My ruler cut the big triangle into small pieces. Keep each small piece on a copy of its own: tap a piece to shade it, then tap the empty copy.', hint: 'Touch its corners: one, two, three. How many pieces like it?' },
+        { role: 'Заметить', instr: 'Tap a piece to shade it, then tap the empty copy to keep it.', cue: 'Tom’s ruler cut the big triangle into small pieces. Keep each small piece on a copy of its own: tap a piece to shade it, then tap the empty copy.', hint: 'Touch its corners: one, two, three. How many pieces like it?' },
         { role: 'Проба', instr: 'Shade two pieces side by side, then tap the empty copy. Find every such pair.', cue: 'Two pieces side by side can make a triangle too! Shade both and keep them on a copy. Find every such pair.', hint: 'Which two pieces lie on each side of this line?' },
         { role: 'Вывод', instr: 'Tap how many triangles there are in all.', cue: 'Look at your copies and at the drawing. How many triangles are there in all? Tap the number among the options.', hint: 'Is the whole drawing a triangle too?' },
         { role: 'Запись', instr: 'Keep the triangle that has no copy yet: shade its pieces, then tap the empty copy.', cue: 'In your notebook every triangle gets a drawing of its own, from the small ones to the whole. Which one has no copy yet?', hint: 'Which triangle has no copy yet? Look at the whole drawing.' }
@@ -1155,7 +1155,7 @@ class Component extends DCLogic {
       v.segs = plain('Tom stretched four rubber bands on the pegs. How many of them are squares?');
       if (s.step === 1) {
         v.instr = 'How many are squares? Tap one in the tutor’s panel — the lesson checks those bands.';
-        cue = ['Rubber bands on a peg board! Choose how many squares you see, and I check those bands: each side counted peg to peg, and a little square in each square corner.'];
+        cue = ['Rubber bands on a peg board! Choose how many squares you see, and those bands get checked: each side counted peg to peg, and a little square in each square corner.'];
         hintText = 'Count each side of the green one, peg to peg.';
         // Options as long as these stand a line each, on a phone too.
         v.hasChoices = true; v.choicesCaption = 'Выбор';
@@ -1228,7 +1228,7 @@ class Component extends DCLogic {
         v.segs = plain(RIDDLE_STMT);
         var b1 = s.step === 1;
         v.instr = b1 ? 'Shade two pieces side by side, then tap the empty copy: keep each half of the flag.' : 'Tap how many triangles there are in all.';
-        cue = [b1 ? 'My flag from the riddle! Two pieces side by side make half of the flag. Keep each half on a copy.' : 'Four small pieces, and your halves. How many triangles are there in all? Tap it among the options.'];
+        cue = [b1 ? 'Tom’s flag from the riddle! Two pieces side by side make half of the flag. Keep each half on a copy.' : 'Four small pieces, and your halves. How many triangles are there in all? Tap it among the options.'];
         hintText = b1 ? 'Which two pieces lie on each side of this line?' : 'Count the small pieces, then your copies.';
         if (s.ok && !b1) {
           cue = ['Why 8? Tell your grown-up — or choose the reason.'];
