@@ -1242,6 +1242,15 @@ export interface CanvasElement extends HTMLElement {
   get history(): readonly HistoryEvent[];
   set history(history: readonly HistoryEvent[] | undefined);
   /**
+   * The page's zoom, one for every sheet of the page: 1 is the fit, from 0.5 to 2, as the learner
+   * sets it with Zoom in, Zoom out and a pinch; no event tells of a change. The consumer may set one
+   * for as long as something of its own lies over a part of the sheet, the point in the middle of what
+   * is in sight staying where it was, and gives the learner's back after it, unless it reads another
+   * than it set. Past the bounds it is kept within them; while a pointer writes or erases it is not
+   * taken, and reading tells. Anything but a number is a TypeError.
+   */
+  zoom: number;
+  /**
    * The tutor's marks of one submission, on the tutor's layer, given after the task and the history
    * they hold on to. A mark holds on to the strokes the model saw at its place and is drawn around
    * those of them the sheet shows, and the pieces the eraser has cut of them, as they are now: a

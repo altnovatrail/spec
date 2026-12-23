@@ -37,6 +37,7 @@ declare class Sheet extends HTMLElement implements canvas.CanvasElement {
   media: canvas.Media | undefined;
   get history(): readonly canvas.HistoryEvent[];
   set history(history: readonly canvas.HistoryEvent[] | undefined);
+  zoom: number;
   get marks(): canvas.Marks | undefined;
   set marks(marks: canvas.Marks | undefined);
   get filled(): canvas.Filled | null;
@@ -245,6 +246,9 @@ sheet.marks = { submission: paperSubmission, marks: [{ kind: "verdict", at: { bo
 sheet.marks = undefined;
 export const shown: canvas.Marks | undefined = sheet.marks;
 export const kept: readonly canvas.HistoryEvent[] = sheet.history;
+/** The page's zoom, drawn back while something of the page lies over the sheet, and given back. */
+const fit: number = sheet.zoom;
+sheet.zoom = 0.85 * fit;
 export const filled: canvas.Filled | null = sheet.filled;
 export const first: boolean | undefined = sheet.filled?.[0]?.[0];
 export const work: Promise<canvas.ExportedWork | null> = sheet.exportWork();
